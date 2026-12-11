@@ -122,6 +122,10 @@ echo "deploying $(git -C "$REPO" rev-parse --short HEAD) · sw.js $(grep -oE 'v[
 # `line` part both came from — and what ships is the machine.
 node "$REPO/tools/build/strip-comments.js" "$TMP/tree/nukernel"
 node "$REPO/tools/build/strip-comments.js" "$TMP/tree/engine"
+# The one faustwasm file the Faust voices import, as in deploy-nukernel-prod.sh.
+FAUSTWASM=engine/faust/node_modules/@grame/faustwasm/dist/esm/index.js
+(cd "$TMP/tree/engine/faust" && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error >/dev/null)
+[ -s "$TMP/tree/$FAUSTWASM" ] || { echo "refusing: npm ci did not produce $FAUSTWASM" >&2; exit 1; }
 cd "$TMP/tree"
 # A DEPLOY MUST NOT BE VISIBLE HALF-DONE (2026-09-06). Paul, mid-round:
 #   "Nothings loading it's just a blank screen" ... then "It's back".
@@ -186,6 +190,7 @@ rsync -aR --delay-updates \
   tools/mine/mine-midi.js tools/mine/mine-melody.js tools/mine/mine-groove.js \
   tools/genres/grammar.js tools/genres/emit.js \
   tools/remix.js "$DEST"
+rsync -aR --delay-updates "$FAUSTWASM" "$DEST"
 
 #   5 · nukernel/genres/ (the 2.5 MB of JSON rows genres.js is built from,
 #       2026-09-03) is source, not shipped: the browser loads the generated

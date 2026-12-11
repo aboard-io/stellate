@@ -138,6 +138,15 @@ done
 # `line` part both came from — and what ships is the machine.
 node "$REPO/tools/build/strip-comments.js" "$TMP/tree/nukernel"
 node "$REPO/tools/build/strip-comments.js" "$TMP/tree/engine"
+# THE ONE FILE OF @grame/faustwasm THE BROWSER IMPORTS (2026-12-11). The Faust
+# voices import engine/faust/node_modules/@grame/faustwasm/dist/esm/index.js at
+# play time. node_modules is gitignored and excluded below, so until now
+# stellate.app never had it: the request fell through `try_files … @old` into
+# the archive's copy, and removing /old/ would have silenced every Faust voice.
+# Installed from the commit's own lockfile, after the stripper, and shipped alone.
+FAUSTWASM=engine/faust/node_modules/@grame/faustwasm/dist/esm/index.js
+(cd "$TMP/tree/engine/faust" && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error >/dev/null)
+[ -s "$TMP/tree/$FAUSTWASM" ] || { echo "refusing: npm ci did not produce $FAUSTWASM" >&2; exit 1; }
 cd "$TMP/tree"
 # The exclude list is deploy-nukernel-staging.sh's, verbatim and for its
 # reasons: no --delete (the tree is pruned), no markdown or sources in the web
@@ -165,6 +174,8 @@ rsync -aR --delay-updates \
   tools/mine/mine-midi.js tools/mine/mine-melody.js tools/mine/mine-groove.js \
   tools/genres/grammar.js tools/genres/emit.js \
   tools/remix.js "$DEST"
+
+rsync -aR --delay-updates "$FAUSTWASM" "$DEST"
 
 rsync -a --delay-updates "${EXCLUDES[@]}" --exclude 'genres/' \
   nukernel/ "$DEST"
@@ -218,6 +229,7 @@ chk "sitemap"         "$SITE/sitemap.xml"         "<urlset"
 chk "feed"            "$SITE/feed.xml"            "<rss"
 chk "manifest"        "$SITE/manifest.webmanifest" "start_url"
 chk "the archive"     "$SITE/old/"                "-"
+chk "faustwasm"       "$SITE/$FAUSTWASM"          "-"   # a 301 to /old/ fails: curl does not follow
 rm -f /tmp/.nuhdr /tmp/.nubody
 if [ "$fail" != "0" ]; then
   echo "SMOKE FAILED. The site may be half-right — roll back by pointing the" >&2
