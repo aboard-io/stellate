@@ -144,7 +144,7 @@ C.defs('zones', [
     tip: (c, a) => (MS.clock[a.p] ? 'Port ' + PN[a.p] + ' gets the clock' : 'Send the clock to port ' + PN[a.p]), gen: (c, r) => ({ p: rnd(r, 4) }),
     run: (c, a) => { MS.clock[a.p] = MS.clock[a.p] ? 0 : 1; A.midiApply(); } },
   { id: 'midi.source', args: { value: 'int?' }, label: 'CLOCK SOURCE', short: 'SOURCE', noIcon: 'a choice', get: () => A.midiSrc(), opts: () => A.midiSrcNames(),
-    tip: () => (M.plugin ? 'Whose tempo leads: the machine or the host' : 'Whose tempo leads: the machine or MIDI clock in'), gen: (c, r) => ({ value: rnd(r, 2) }),
+    tip: () => (M.plugin ? 'Which tempo leads, the machine\'s or the host\'s' : 'Which tempo leads, the machine\'s or MIDI clock in'), gen: (c, r) => ({ value: rnd(r, 2) }),
     run: (c, a) => { MS.src = a.value ? 1 : 0; A.midiApply(); } },
   { id: 'midi.clockIn', args: { value: 'int?' }, label: 'CLOCK INPUT', short: 'INPUT', noIcon: 'a choice', when: () => !M.plugin, whyNot: 'The host sends the clock',
     tip: 'The input the clock comes from', get: () => devAt('inputs', MS.clockIn), opts: () => ['ANY'].concat(devs('inputs').map(d => d.name)),

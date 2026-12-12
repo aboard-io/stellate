@@ -578,7 +578,7 @@ function msegBox(e, id, x, y, w, gh, col, where, k) {
   G.poly(line, 'wellHi', 1);
   const near = (/** @type {number} */ mx, /** @type {number} */ my) => { let b = 0, bd = 1e9; xy.forEach((p, i) => { const dd = Math.abs(p[0] - mx) + Math.abs(p[1] - my) * 0.5; if (dd < bd) { bd = dd; b = i; } }); return b; };
   xy.forEach((p, i) => { const s = i === pk ? 5 : 3; G.fill(p[0] - (s >> 1), p[1] - (s >> 1), s, s, i === pk ? 'ink' : 'wellHi'); });
-  K.region(x, y, w, gh, { id: gid, cmd: 'env.point', cursor: 'hand', tip: 'Drag a point: across, its time; up and down, its level',
+  K.region(x, y, w, gh, { id: gid, cmd: 'env.point', cursor: 'hand', tip: 'Drag a point across to change its time, up or down for its level',
     down: (mx, my) => { const d = /** @type {KitDrag} */ (K.drag), i = near(mx, my); C.exec('env.pick', { where, k, i }); d.env = { i, tot, t: ps[i][0], l: ps[i][1] }; },
     move: (mx, my) => {
       const d = /** @type {KitDrag} */ (K.drag), v = d.env; if (!v || !ps[v.i]) return;

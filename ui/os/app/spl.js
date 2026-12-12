@@ -10,7 +10,7 @@ const U = window.S88State.U;
 const P = window.S88Spl;
 
 /** an example to start from: what a script looks like */
-const EXAMPLE = 'spl 1  # a song written as a program\nsong.bpm value=124\nlet bars = 4\nrepeat 2 as i\n  say "PASS " + (i + 1) + ": " + len(song.tracks) + " TRACKS"\nend\n';
+const EXAMPLE = 'spl 1\nsong.bpm value=124\nlet bars = 4\nrepeat 2 as i\n  say "PASS " + (i + 1) + ": " + len(song.tracks) + " TRACKS"\nend\n';
 
 // a choice by its name: VALUE="MIN" for a command that takes the choice's place in its list (chord.q, fx.type ...),
 // as its control would give it (C.act: the place, or the item's own value); a name it has not got, left for the check

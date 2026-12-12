@@ -283,7 +283,7 @@ function statusBar() {
 const CON_H = 166, conInk = /** @type {Record<string, Colour>} */ ({ in: 'g9', out: 'g13', err: 'rec', say: 'amber' });
 const conOpts = /** @type {Bound<TextOpts, 'get' | 'set'>} */ ({ get: () => U.console.draft || '', set: (/** @type {string} */ v) => { U.console.draft = v; }, upper: false, allowEmpty: true, max: 500, font: 'small', cmd: 'console.line', // (max: a line of SPL, not a name's 24)
   ink: 'ink',
-  tip: 'Type a line: a command, SPL, or help. Return runs it, Tab completes, up and down the lines before', placeholder: 'help · ? song.bpm · ls 0 · in section 1 · song.bpm value=124',
+  tip: 'A command, SPL or help. Return runs it, Tab completes, up and down recall lines', placeholder: 'help · ? song.bpm · ls 0 · in section 1 · song.bpm value=124',
   onKey: (/** @type {KeyboardEvent} */ e, /** @type {KitEdit} */ ed) => {
     const co = U.console, A = window.S88App, set = (/** @type {string} */ v) => { ed.value = v; ed.caret = ed.anchor = v.length; };
     if (e.key === 'Enter' && !(e.metaKey || e.ctrlKey)) { const v = ed.value; set(''); co.draft = ''; co.hi = -1; C.exec('console.line', { value: v }); return true; }
@@ -310,7 +310,7 @@ function consoleStrip() {
 /** @param {any} co @param {any} A @param {number} y0 @param {number} lh @param {number} fy */
 function conDraw(co, A, y0, lh, fy) {
   G.fill(0, y0 - 1, W, 1, 'black'); G.fill(0, y0, W, CON_H, 'g1');
-  K.region(0, y0, W, CON_H, { id: 'console.strip', cmd: 'console.line', tip: 'THE CONSOLE: type to the machine. Escape or ` closes', down: () => { K.startEdit('console.field', conOpts); } });
+  K.region(0, y0, W, CON_H, { id: 'console.strip', cmd: 'console.line', tip: 'Type commands to the machine. Escape or ` closes', down: () => { K.startEdit('console.field', conOpts); } });
   // the hint: what the line being typed will run, or why it will not parse
   if (co.prefill) { const v = co.prefill; co.prefill = ''; co.draft = v; if (K.edit && K.edit.id === 'console.field') { K.edit.value = v; K.edit.caret = K.edit.anchor = v.length; } } // (show: the notes to edit)
   const typing = K.edit && K.edit.id === 'console.field' ? K.edit.value : co.draft || '';

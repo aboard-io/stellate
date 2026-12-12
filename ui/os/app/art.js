@@ -142,7 +142,7 @@ const NO_ROOM = 'The clip memory is full. Empty a slot first';
 const go = (/** @type {string} */ name) => { vid.ui().view = vid.VIEWS.indexOf(name); const lo = /** @type {any} */ (window.S88State.U).lo; if (lo && lo.view) lo.view.vid = name.toLowerCase(); };
 const toPaint = () => go('PAINT');
 C.defs('vid', [
-  { id: 'vid.libKind', args: { value: 'int' }, label: 'LIBRARY', noIcon: 'a choice', tip: 'What the library shows: films, clip art or photos', get: () => ART.kind(), opts: () => ART.KINDS.slice(),
+  { id: 'vid.libKind', args: { value: 'int' }, label: 'LIBRARY', noIcon: 'a choice', tip: 'Show films, clip art or photos', get: () => ART.kind(), opts: () => ART.KINDS.slice(),
     on: (c, a) => ART.kind() === (a.value | 0), gen: (c, r) => ({ value: rnd(r, ART.KINDS.length) }), run: (c, a) => { vid.ui().libKind = clamp(a.value | 0, 0, ART.KINDS.length - 1); } },
   { id: 'vid.libOpen', args: { value: 'int' }, label: (c, a) => (a.value | 0) === 2 ? 'STOCK PHOTOS' : (a.value | 0) === 1 ? 'CLIP ART' : 'THE LIBRARY', icon: 'open',
     tip: (c, a) => (a.value | 0) === 2 ? 'The photo disk on LIBRARY: a stock photo to put in a slot or retouch' : (a.value | 0) === 1 ? 'The clip art disk on LIBRARY: an icon to stamp or put in a slot' : 'The film library',
