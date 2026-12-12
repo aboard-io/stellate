@@ -222,9 +222,10 @@ function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
     const nw = w - (t !== 'OFF' && t !== 'VOICE' && !V.fmIs(op) ? 118 : 96); // (room for the OPERATOR SOUNDS star)
     K.elide('op.t' + k, x + 48, y + 14, nw, !is || G.tw(long, 'head') <= nw ? long : name + ' · ' + is[1], 'ink', 'head'); }
   const wideHere = (t === 'VOICE' && V.voiceWideOp && V.voiceWideOp(pt) === k) || (V.fmIs(op) && V.fmWideOp() === k); // (its NARROW button beside the name)
-  K.region(x + 44, y + 1, wideHere ? w - 200 : w - 92, chainOk(c, k) ? 25 : 42, { id: 'op.sel' + k, /* (above the tabs, when it has them) */ cmd: 'op.select', tip: 'Select operator ' + OPN[k] + (heard ? '' : ', a modulator'), click: () => C.exec('op.select', { k }) });
+  const starHere = t !== 'OFF' && t !== 'VOICE' && !V.fmIs(op); // (OPERATOR SOUNDS' star, left of INIT and COPY)
+  K.region(x + 44, y + 1, wideHere ? w - 200 : w - (starHere ? 114 : 92), chainOk(c, k) ? 25 : 42, { id: 'op.sel' + k, /* (above the tabs, when it has them) */ cmd: 'op.select', tip: 'Select operator ' + OPN[k] + (heard ? '' : ', a modulator'), click: () => C.exec('op.select', { k }) });
   // OPERATOR SOUNDS: this kind's own presets, into this operator alone
-  if (t !== 'OFF' && t !== 'VOICE' && !V.fmIs(op)) K.menuButton('op.preset' + k, x + w - 66, y + 5, 19, 16, { cmd: 'menu.opPreset', args: { k }, icon: 'star', label: '', flat: true, menuW: 200, items: () => { U.op = k; return presetItems({ for: 'op', op: k }, null, { id: 'op.preset' + k, x: x + w - 66, y: y + 22, w: 200 }); } });
+  if (starHere) K.menuButton('op.preset' + k, x + w - 66, y + 5, 19, 16, { cmd: 'menu.opPreset', args: { k }, icon: 'star', label: '', flat: true, menuW: 200, items: () => { U.op = k; return presetItems({ for: 'op', op: k }, null, { id: 'op.preset' + k, x: x + w - 66, y: y + 22, w: 200 }); } });
   K.button('op.init' + k, x + w - 44, y + 5, 19, 16, { cmd: 'op.init', args: { k }, label: '', flat: true });
   K.button('op.copy' + k, x + w - 22, y + 5, 19, 16, { cmd: 'op.copy', args: { k }, label: '', flat: true });
   // DRIVEN (section 38): the driver's tables that reach this operator; a click opens them
