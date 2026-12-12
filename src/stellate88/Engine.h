@@ -543,6 +543,7 @@ private:
     PdcPlan pdc;
     float padPeaks[numTracks][8] = {}, groupPeaks[numGroups] = {};
     Remix remixer;           // ---- DSP-88 REMIX (Remix.h), in the old stutter's place
+    int autoTxSec = -1;      // the transition track: the section whose TRANSITION was last armed (-1: none, stopped)
     bool hostStutter = false; // the STUTTER parameter's last state (its edges trigger and release the REMIX)
 
     // live notes: delayed and generated events, in samples

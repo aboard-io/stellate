@@ -28,6 +28,12 @@
       "cmds": ["section.select", "section.move", "section.bars", "section.launch", "menu.section", "scene.rename", "scene.color", "scene.delete", "menu.scenes", "scene.launch", "menu.toSong", "section.append", "scene.capture"]
     },
     {
+      "name": "TRANSITIONS",
+      "where": "the row under the scenes, over the chords (ARRANGE view)",
+      "text": "The transition track. Click a section's place in the row to pick how the song goes into the next section: STUTTER, SLOWDOWN, BUILD, FILTER DROP and the rest of the TRANSITION's modes, and how many of the section's last bars it takes. As the song plays, the TRANSITION runs over those bars by itself, as a pad pressed in that section would. NONE takes it away.",
+      "cmds": ["section.transition", "section.txLen"]
+    },
+    {
       "name": "CHORDS",
       "where": "the row under the scenes (ARRANGE view)",
       "text": "Each section's chords, as blocks as long as their beats. Click one to edit it in a strip that opens under the row; option-click to choose which chord sequence the scene plays. The CHORDS chapter tells the rest.",

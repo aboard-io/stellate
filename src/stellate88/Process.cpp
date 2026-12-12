@@ -645,6 +645,22 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const float mg = S.master / 100 * float(MASTER_GAIN), mg0 = masterPrev < 0 ? mg : masterPrev, dm = (mg - mg0) / float(n); // (a ramp glides across the block)
     masterPrev = mg;
     for (int i = 0; i < n; ++i) { const float g = mg0 + dm * float(i + 1); mainL[i] *= g; mainR[i] *= g; }
+    // the transition track: a section that has a TRANSITION arms it as it starts playing (SONG), as a pad pressed in it
+    // does, so it runs over the section's last bars into the next
+    if (playing && mode == 1 && !S.sections.empty()) {
+        long into = 0;
+        const int sec = S.sectionAt(long(std::floor(pos16 / 16 + 1e-9)), into);
+        if (sec != autoTxSec) {
+            autoTxSec = sec;
+            const Section* se = sec >= 0 && sec < int(S.sections.size()) ? &S.sections[size_t(sec)] : nullptr;
+            if (se != nullptr && se->tMode >= 0 && remixer.status().state == 0) {
+                RemixOpts o;
+                o.mode = se->tMode; o.length = se->tLen; o.quant = RQ_END; o.mix = se->tMix / 100; o.slice = se->tSlice; o.edit = se->tEdit;
+                o.amount = se->tAmount / 100; o.seed = se->tSeed; o.endAt16 = sceneEnd16();
+                remixer.trigger(o);
+            }
+        }
+    } else autoTxSec = -1;
     if (rsrc < 0 || rsrc >= S.nTracks) remixer.process(mainL, mainR, n, clk); // ---- DSP-88 REMIX hook: on the master
     st.remix = remixer.status();
     st.stutter = remixer.active();

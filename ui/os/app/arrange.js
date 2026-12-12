@@ -26,7 +26,23 @@ const hasSec = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!
 const sceneName = (/** @type {Song} */ s, /** @type {number} */ k) => (E.sceneOf(s, k) || {}).name || '?';
 const soundName = (/** @type {Song} */ s, /** @type {number} */ t, /** @type {number} */ v) => { const tr = s.tracks[t] || {}; return v > 0 ? ((tr.sounds || [])[v - 1] || {}).name || 'SOUND ' + (v + 1) : (tr.patch && tr.patch.name) || tr.name || 'ITS OWN SOUND'; };
 C.need('arrange.section', hasSec, 'a section of the song (k)');
+// each TRANSITION mode's picture (PERFORM's pads draw the same)
+/** @type {Record<string, string>} */
+const TX_ICON = { STUTTER: 'stutter', SLOWDOWN: 'smooth', 'SPEED UP': 'jump', 'HALF TIME': 'down', 'DOUBLE TIME': 'up', REVERSE: 'left', SHUFFLE: 'random', SCRATCH: 'slide', GATE: 'steps', BUILD: 'stairs', 'ECHO OUT': 'loop', 'FILTER DROP': 'fold', PICKUP: 'loop', AUTO: 'dice', CHOPPER: 'steps', SPLICER: 'random' };
+A.txIcon = (/** @type {string} */ m) => TX_ICON[m] || 'right';
 C.defs('arrange', [
+  // the transition track (Paul, 2026-12-12: "I think you should have a transition track where transitions can be added
+  // to arrangements"): a section's TRANSITION, the DSP-88's, run over its last bars into the next as the song plays
+  { id: 'section.transition', args: { k: 'int', mode: 'str' }, requires: ['arrange.section'], label: (c, a) => a.mode ? String(a.mode) : 'NO TRANSITION', icon: (c, a) => a.mode ? TX_ICON[String(a.mode)] || 'right' : 'del',
+    when: (c, a) => hasSec(c, a) && (!a.mode || (M.REMIX_MODES || []).includes(String(a.mode))),
+    tip: (c, a) => a.mode ? 'Into the next section by ' + String(a.mode) + ', over the last bars of ' + sceneName(c.s, a.k) : 'No transition at the end of ' + sceneName(c.s, a.k),
+    gen: (c, r) => c.s.sections.length ? { k: rnd(r, c.s.sections.length), mode: r() < 0.2 ? '' : M.REMIX_MODES[rnd(r, M.REMIX_MODES.length)] } : null,
+    run: (c, a) => { const was = c.s.sections[a.k].transition; return [O.set(['sections', a.k, 'transition'], a.mode ? Object.assign({ length: '1 BAR', mix: 100, seed: 1 + (a.k | 0) }, was || {}, { mode: String(a.mode) }) : null)]; } },
+  { id: 'section.txLen', args: { k: 'int', value: 'int' }, requires: ['arrange.section'], label: (c, a) => a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)] : 'TRANSITION LENGTH', noIcon: 'a length',
+    when: (c, a) => hasSec(c, a) && !!c.s.sections[a.k].transition, whyNot: 'Give the section a transition first',
+    tip: (c, a) => 'The transition over the last ' + (a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)].toLowerCase() : 'bars') + ' of the section',
+    gen: (c, r) => { const k = c.s.sections.findIndex(x => !!x.transition); return k >= 0 ? { k, value: rnd(r, 6) } : null; },
+    run: (c, a) => [O.set(['sections', a.k, 'transition', 'length'], M.REMIX_LENGTHS[clamp(a.value | 0, 0, M.REMIX_LENGTHS.length - 1)])] },
   { id: 'arrange.view', args: { v: 'int' }, label: 'VIEW', noIcon: 'its label', short: (c, a) => (VIEWS[a.v] || VIEWS[0])[0], icon: (c, a) => (VIEWS[a.v] || VIEWS[0])[1], on: (c, a) => (U.arrange.view | 0) === a.v, tip: (c, a) => (VIEWS[a.v] || VIEWS[0])[2], gen: (c, r) => ({ v: rnd(r, 2) }), run: (c, a) => { U.arrange.view = a.v ? 1 : 0; } },
   { id: 'arrange.zoom', args: { d: 'int' }, whyNot: (c, a) => a.d > 0 ? 'Zoomed in all the way' : 'Zoomed out all the way', label: 'ZOOM', noIcon: 'its label is the zoom', short: (c, a) => a.d < 0 ? '−' : '+', tip: (c, a) => a.d < 0 ? 'Zoom out: more of the song' : 'Zoom in: wider bars', when: (c, a) => U.arrange.zoom + a.d >= 0 && U.arrange.zoom + a.d < BW.length,
     gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }), run: (c, a) => { U.arrange.zoom = clamp(U.arrange.zoom + a.d, 0, BW.length - 1); scrollTo(U.arrange.scroll); } },

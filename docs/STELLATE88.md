@@ -1181,6 +1181,15 @@ until the end of the scene. So if it's 2 bars the last 2 bars become the transit
   pressed again while running, the same output; PATTERN, the 2-bar loop's last bar, the first time round and the
   third; held, from the next beat. `renamed.test.mjs`: AUTO REMIX loads as AUTO.
 
+**The transition track** (2026-12-12). Paul: *"I think you should have a transition track where transitions can be
+added to arrangements."* A section may keep a `transition` (`{mode, length, mix, seed, slice, edit, amount}`, the
+TRANSITION's own names; null or missing: none). ARRANGE draws a TRANSITIONS row under the scenes: each section's
+transition over its last `length` bars, in amber with its mode's picture; a click on a section's place opens the modes,
+NONE and the lengths (`section.transition`, `section.txLen`). Playing the song (SONG), the engine arms a section's
+transition as that section starts, exactly as a pad pressed in it (quant END, `Engine::sceneEnd16`), so it runs over
+the section's last bars and hands back as the next begins; a TRANSITION already armed or running is left alone. Test:
+`tests/ui/transitions.js` renders the song with one and without and finds them apart only in the section's last bar.
+
 **CHOPPER and SPLICER** (roadmap 14.7, 2026-12-08), modes 14 and 15, after AUTO REMIX (now AUTO; it does not pick
 them, so its chains are as they were). Both are on the REMIX MODE parameter (now TRANSITION MODE), the PERFORM panel's
 pads and LO-RES's REMIX view (now TRANSITION).
