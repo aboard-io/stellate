@@ -198,6 +198,7 @@ function patch(p, x, y, w, h) {
   K.button('dz.view0', r.x + r.w - 92, r.y, 50, 18, { cmd: 'design.view', args: { value: 0 }, label: 'BOARD', icon: null, on: !asRack && !asText, col: 'select' });
   K.button('dz.view2', r.x + r.w - 38, r.y, 38, 18, { cmd: 'design.view', args: { value: 2 }, label: 'SPL', icon: null, on: asText, col: 'select' });
   if (U.design.wire && !asText) K.label('dz.wiring', r.x + 142, r.y + 9, r.w - 146 - vw, G.fit('PICK AN INPUT', r.w - 146 - vw, 'small'), 'amber', 'small');
+  else if (asRack) K.label('dz.howto', r.x + 142, r.y + 9, r.w - 146 - vw, G.fit('DRAG TO PATCH', r.w - 146 - vw, 'small'), 'g5', 'small');
   if (asText) { asSpl(p, r.x, r.y + 22, r.w, r.h - 22); return; }
   if (asRack) { rack(g, r.x, r.y + 22, r.w, r.h - 22); return; }
   // the board, and when the patch is bigger than it, a bar under it and beside it to pan
@@ -255,6 +256,24 @@ function asSpl(p, x, y, w, h) {
 // own colour. A view only: a knob turned is design.param, a cable plugged design.wire, pulled design.unwire.
 const RK = { cell: 44, top: 14, knob: 30, jack: 24, pad: 4, gap: 6 }, RH = RK.top + 2 * RK.knob + 2 * RK.jack + 2 * RK.pad + 2;
 const rpan = { prog: -1, y: 0 };
+// patching by hand (Paul, 2026-12-12: "There's no way to change patches on the rack synths ... I can't break patch
+// cables"): a drag from an output to an input plugs a cable; a drag from a plugged input pulls its plug out, dropped on
+// another input it moves there, anywhere else it is gone. A click, then a click, still works. The inputs where they
+// are this frame (for the drop) and the cable in the hand
+/** @type {{ node: string, port: string, x: number, y: number, w: number, h: number }[]} */
+const rkIns = [];
+/** @type {{ from: string, out: string, pull: { to: string, in: string } | null, x: number, y: number } | null} */
+let rkHand = null;
+/** where a cable in the hand was let go: an input under it takes it; nowhere, a plug pulled out is gone @param {number} mx @param {number} my */
+function rkDrop(mx, my) {
+  const h = rkHand; rkHand = null; if (!h) return;
+  const at = rkIns.find(r => mx >= r.x && mx < r.x + r.w && my >= r.y && my < r.y + r.h);
+  if (h.pull && at && at.node === h.pull.to && at.port === h.pull.in) return; // (put back where it was)
+  const merge = 'rk.move:' + K.now(), Doc = window.S88Doc; // (a plug moved: the pull and the plug one undo step)
+  if (h.pull) C.exec('design.unwire', { to: h.pull.to, in: h.pull.in }, { merge });
+  if (at) C.exec('design.wire', { from: h.from, out: h.out, to: at.node, in: at.port }, { merge });
+  Doc.seal();
+}
 /** a knob's place along its turn, 0 to 1 (a wide range by ratio) @param {{ value: number, min: number, max: number }} k */
 const turnOf = k => { const log = k.min > 0 && k.max / k.min >= 100, v = clamp(k.value, k.min, k.max); return log ? Math.log(v / k.min) / Math.log(k.max / k.min) : k.max > k.min ? (v - k.min) / (k.max - k.min) : 0; };
 /** @param {{ min: number, max: number }} k @param {number} t */
@@ -263,6 +282,7 @@ const showNum = (/** @type {number} */ v) => Math.abs(v) >= 1000 ? (v / 1000).to
 /** @param {MicroGraph} g @param {number} x @param {number} y @param {number} w @param {number} h */
 function rack(g, x, y, w, h) {
   const R = A.rackOf(g), SB = K.SB();
+  rkIns.length = 0;
   // the modules along the rails, a row after a row
   // (each in the first row with room for it, so a narrow module fills the end of a row a wide one left)
   /** @type {{ m: RackModuleT, x: number, y: number, w: number, cols: number }[]} */ const at = [];
@@ -312,20 +332,32 @@ function rack(g, x, y, w, h) {
       G.disc(hx, hy, 6, lit ? 'white' : 'g13'); G.disc(hx, hy, 4.5, 'g5'); G.disc(hx, hy, 3.5, 'black'); if (col) G.disc(hx, hy, 2.5, col);
       hole.set(key, { x: hx, y: hy });
       if (!shown(jx + 2, jy, RK.cell - 4, RK.jack - 1)) return;
-      if (out) K.region(jx + 2, jy, RK.cell - 4, RK.jack - 1, { id: 'rk.o.' + j.node + '.' + j.port, cursor: 'finger', cmd: 'design.wire', tip: m.name + ' ' + j.name + ' out',
-        click: () => { U.design.wire = lit ? null : { from: j.node, out: j.port }; } });
-      else K.region(jx + 2, jy, RK.cell - 4, RK.jack - 1, { id: 'rk.i.' + j.node + '.' + j.port, cursor: 'finger', cmds: ['design.wire', 'design.unwire'],
-        tip: m.name + ' ' + j.name + (U.design.wire ? ' in: plug' : col ? ' in: unplug' : ' in'),
-        click: () => { const wr = U.design.wire; if (wr) C.exec('design.wire', { from: wr.from, out: wr.out, to: j.node, in: j.port }); else if (col) C.exec('design.unwire', { to: j.node, in: j.port }); } });
+      const hand = { move: (/** @type {number} */ qx, /** @type {number} */ qy) => { const d = /** @type {any} */ (K.drag); if (rkHand && d && d.moved) { rkHand.x = qx; rkHand.y = qy; } },
+        up: (/** @type {number} */ qx, /** @type {number} */ qy, /** @type {any} */ d) => { if (d && d.moved) rkDrop(qx, qy); else rkHand = null; } };
+      if (out) K.region(jx + 2, jy, RK.cell - 4, RK.jack - 1, Object.assign({ id: 'rk.o.' + j.node + '.' + j.port, cursor: 'finger', cmd: 'design.wire', tip: m.name + ' ' + j.name + ' out: drag to an input',
+        down: (/** @type {number} */ qx, /** @type {number} */ qy) => { rkHand = { from: j.node, out: j.port, pull: null, x: qx, y: qy }; },
+        click: (/** @type {number} */ qx, /** @type {number} */ qy, /** @type {any} */ d) => { if (!d || !d.moved) U.design.wire = lit ? null : { from: j.node, out: j.port }; } }, hand));
+      else { rkIns.push({ node: j.node, port: j.port, x: jx + 2, y: jy, w: RK.cell - 4, h: RK.jack - 1 });
+        const src = R.cables.find(c => c.to.node === j.node && c.to.port === j.port);
+        K.region(jx + 2, jy, RK.cell - 4, RK.jack - 1, Object.assign({ id: 'rk.i.' + j.node + '.' + j.port, cursor: 'finger', cmds: ['design.wire', 'design.unwire'],
+        tip: m.name + ' ' + j.name + (U.design.wire ? ' in: plug' : col ? ' in: drag the plug out, or click to pull it' : ' in'),
+        down: (/** @type {number} */ qx, /** @type {number} */ qy) => { rkHand = src && !U.design.wire ? { from: src.from.node, out: src.from.port, pull: { to: j.node, in: j.port }, x: qx, y: qy } : null; },
+        click: (/** @type {number} */ qx, /** @type {number} */ qy, /** @type {any} */ d) => { if (d && d.moved) return; const wr = U.design.wire; if (wr) C.exec('design.wire', { from: wr.from, out: wr.out, to: j.node, in: j.port }); else if (col) C.exec('design.unwire', { to: j.node, in: j.port }); } }, hand)); }
     });
   }
-  // the cables, in front: each droops by its length, in its own colour, a plug at each end
+  // the cables, in front: each droops by its length, in its own colour, a plug at each end. See-through, so the panel's
+  // words show under them (Paul: "Patches should be transparent"); the one at a jack under the pointer solid, and the
+  // one in the hand drawn to the pointer
+  const droop = (/** @type {{ x: number, y: number }} */ a, /** @type {{ x: number, y: number }} */ b) => { const d = Math.hypot(b.x - a.x, b.y - a.y), sag = Math.min(64, 10 + d * 0.12), pts = [];
+    for (let q = 0; q <= 20; ++q) { const t = q / 20, u = 1 - t; pts.push([u * a.x + t * b.x, u * u * u * a.y + 3 * u * u * t * (a.y + sag) + 3 * u * t * t * (b.y + sag) + t * t * t * b.y]); } return pts; };
+  const overJack = (/** @type {{ x: number, y: number } | undefined} */ p) => !!p && Math.abs(K.mouse.x - p.x) < 10 && Math.abs(K.mouse.y - p.y) < 10;
   R.cables.forEach((c, i) => {
+    if (rkHand && rkHand.pull && rkHand.pull.to === c.to.node && rkHand.pull.in === c.to.port) return; // (in the hand)
     const a = hole.get(c.from.node + '>' + c.from.port), b = hole.get(c.to.node + '<' + c.to.port); if (!a || !b) return;
-    const d = Math.hypot(b.x - a.x, b.y - a.y), sag = Math.min(64, 10 + d * 0.12), pts = [];
-    for (let q = 0; q <= 20; ++q) { const t = q / 20, u = 1 - t; pts.push([u * a.x + t * b.x, u * u * u * a.y + 3 * u * u * t * (a.y + sag) + 3 * u * t * t * (b.y + sag) + t * t * t * b.y]); }
-    G.poly(pts, 'black', 4); G.poly(pts, G.tc(i % 8), 2);
+    const pts = droop(a, b), solid = overJack(a) || overJack(b);
+    G.alpha(solid ? 1 : 0.5); G.poly(pts, 'black', 4); G.poly(pts, G.tc(i % 8), 2); G.alpha(1);
   });
+  if (rkHand && K.drag && /** @type {any} */ (K.drag).moved) { const a = hole.get(rkHand.from + '>' + rkHand.out); if (a) { const b = { x: rkHand.x, y: rkHand.y }, pts = droop(a, b); G.poly(pts, 'black', 4); G.poly(pts, 'white', 2); G.disc(b.x, b.y, 4, 'white'); } }
   G.unclip();
 }
 /** a hand-written program's whole listing, in columns across the board

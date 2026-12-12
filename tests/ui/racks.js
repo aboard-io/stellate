@@ -138,5 +138,30 @@ module.exports = (H, assert) => {
       H.clickId('dz.view0'); H.frames(1); assert.strictEqual(U.design.view, 0, 'BOARD'); assert(H.hit('dz.board'), 'the board again');
     } finally { U.design.view = view0; U.design.tool = tool0; U.design.prog = prog0; U.design.sel = ''; U.design.wire = null; U.spl.src = src0; A.setSong(start); H.frames(1); }
   };
+  // patching by hand (Paul, 2026-12-12: "I can't break patch cables"): a plug dragged off its input is pulled; an output
+  // dragged to an input plugs it; a plug dragged to another input moves; each one undo step; the cables see-through
+  T['racks: on the RACK view a plug is dragged out to pull it, an output dragged to an input to patch it, a plug dragged to move it'] = async () => {
+    const start = V.clone(M.song), U = V.U, view0 = U.design.view, tool0 = U.design.tool, prog0 = U.design.prog;
+    try {
+      await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
+      const r = await A.splRun(fs.readFileSync(path.join(root, 'spl', 'racks', 'east.spl'), 'utf8')); assert(r.ok, r.error);
+      H.page('design'); C.exec('design.view', { value: 1 }); H.frames(2);
+      assert(H.texts.some(x => x.s === 'DRAG TO PATCH'), 'the RACK view says how: ' + H.texts.filter(x => /DRAG|PICK/.test(x.s)).map(x => x.s));
+      const cables = () => { const p = A.designProg(M.song); return A.rackOf(/** @type {any} */ (p).graph || p).cables; };
+      const at = (/** @type {string} */ id) => { const h = H.hit(id); assert(h, id + ' on the rack'); return [h.x + h.w / 2, h.y + h.h / 2]; };
+      const has = (/** @type {string} */ from, /** @type {string} */ to) => cables().some(c => c.from.node + '.' + c.from.port === from && c.to.node + '.' + c.to.port === to);
+      assert(has('vca.lvl.0', 'out.0'), 'VCA OUT to OUT L, as written');
+      const n0 = cables().length, h0 = Doc.history.length;
+      { const [x, y] = at('rk.i.out.0'); H.drag(x, y, x - 120, y - 160); }
+      assert.strictEqual(cables().length, n0 - 1, 'the plug pulled out'); assert(!has('vca.lvl.0', 'out.0'), 'VCA to OUT gone'); assert.strictEqual(Doc.history.length, h0 + 1, 'one undo step');
+      H.frames(1); { const [x, y] = at('rk.o.vca.lvl.0'), [x1, y1] = at('rk.i.out.0'); H.drag(x, y, x1, y1); }
+      assert(has('vca.lvl.0', 'out.0') && cables().length === n0, 'an output dragged to an input: patched');
+      H.frames(1); { const [x, y] = at('rk.i.mixer.g3.0'), [x1, y1] = at('rk.o.noise.lvl.0'); H.drag(x1, y1, x, y); }
+      assert(has('noise.lvl.0', 'mixer.g3.0'), 'NOISE into the MIXER\'s third input');
+      H.frames(1); { const [x, y] = at('rk.i.mixer.g3.0'), [x1, y1] = at('rk.i.vcf.cv2.0'); H.drag(x, y, x1, y1); }
+      assert(!has('noise.lvl.0', 'mixer.g3.0') && has('noise.lvl.0', 'vcf.cv2.0'), 'a plug dragged from one input to another moves there');
+      V.undo(); H.frames(1); assert(has('noise.lvl.0', 'mixer.g3.0') && !has('noise.lvl.0', 'vcf.cv2.0'), 'undo puts it back');
+    } finally { U.design.view = view0; U.design.tool = tool0; U.design.prog = prog0; U.design.sel = ''; U.design.wire = null; A.setSong(start); H.frames(1); }
+  };
   return T;
 };
