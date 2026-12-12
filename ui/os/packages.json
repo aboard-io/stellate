@@ -213,7 +213,8 @@
     "console-teach.js",
     "course.js",
     "studios.js",
-    "gm.js"
+    "gm.js",
+    "archive.js"
    ]
   },
   {

@@ -9427,3 +9427,43 @@ on the beat and its smear, MULTIBAND flat and squeezing the band that is loud, t
 and its quiet part untouched, FREQ SHIFT's image and SPREAD, the omega function, DIODE CLIP's small-signal gain and
 ASYM's even harmonics; each finite under every setting, dry until made, the NATIVE blocks at price), tests/s88filters.cpp
 (the steep types' pass, edge and stop), tests/ui/design.js (the ISOLATOR flat and killing a band, the FDN 4's tail).
+
+## 72. THE ARCHIVE CARD: old voices and dance hits (2026-12-12)
+
+Paul: *"Get samples including dance samples and old spoken word from archive.org."* Stellate's last card, 1990: the
+cable stations that bought the boxes wanted station voices, countdowns and something to dance to between the school
+closings, and the company had no money left for a studio, so it went to the public archives. 115 one-shots, every one
+cut from a recording on archive.org that is free to use, each with its source, its licence basis, the file and the
+second it was cut from, and its words, in its JSON and in ui/CREDITS.txt (section 9 there).
+
+- **The pack**: `ui/cards/archive.json` and `ui/cards/archive.bin` (4.4 MB, 8-bit mu-law as THE GM CARD's, a byte a
+  frame; spoken at 22.05 kHz, dance at 32 kHz; 166 s in all). `tools/make_archive_card.py SRC [OUT] [--fetch]` writes
+  both from the source files (`--fetch` downloads the ones named in it from archive.org, nothing else), the same bytes
+  every time (`tests/archive_card.test.mjs` holds the hashes; with `ARCHIVE_SRC` set it builds again and compares).
+  Each cut: decoded, cleaned by its source's chain (the old records: a high-pass, a low-pass, a light FFT de-noise),
+  trimmed to the voice (the windows found by transcribing candidate cuts and keeping the one that says the words),
+  faded and peak-normalised. A break is whole bars at its tempo and loops end to end.
+- **What is on it**, two categories of its own in every sample menu:
+  - SPOKEN: COUNTS (the Apollo 13 countdown, 10 to ZERO; seven is under the announcer), ANNOUNCER (LADIES AND
+    GENTLEMEN from a 1904 auctioneer, a 1924 radio announcer's STAND BY, NASA's WE HAVE LIFTOFF and THIS IS HOUSTON,
+    a 1922 exercise record's READY BEGIN, a 1920 record's bugle calls named), PHRASES (the Moon landing, Duck and
+    Cover, Poe's Raven and the Light Brigade as 1909 and 1913 recited them, three presidents in 1912 and 1922), LAUGHS
+    (the 1922 laughing record).
+  - DANCE: BREAKS (bars of drum machines and rhythm boxes, CC0), HITS (one drummer's kit and beatbox, public domain
+    by him), SHOUTS (HEY, YEAH, COME ON, the counts ...: CC0), STABS and FX (no free stabs or risers were to be had:
+    the last chords and stop-time breaks of two 1917 and 1918 jazz records, two bugle calls, swept breaths).
+- **Free on what**: a US sound recording published before 1926 (17 U.S.C. 1401; as of 2026 the 1925 records are the
+  newest), a US government work (NASA, the Federal Civil Defense Administration), CC0 or the Public Domain Mark given by
+  the maker. Every "breaks" upload without a free licence was left out, and so were the home keyboards' preset drums in
+  the one drummer's pack.
+- **In and out**: `song.machine.archive` asks for it (`machine.archive`: its own slot on MEMORY, the line THE ARCHIVE
+  CARD: PUT IN at the end of a SAMPLE operator's menu and LO-RES's sample sheets). The screen fetches the two files and
+  hands them to the engine (`card('ARCHIVE', on)`, as THE GM CARD; `M.CARD_BITS` says which bit asks for which card);
+  the plugin and the native machine read them from their resources. Taken out, its sounds go silent (the engine keeps
+  the names of every card's samples it has had, `Bank::cardNames`), their names stay in the song and play again when
+  it is back in. Its samples are instruments as the ROM's are: a SAMPLE operator, a drum pad, SAMPLE's CHOP (TO KEYS,
+  TO PADS) and AUDIO take them.
+
+Tests: `tests/archive_card.test.mjs` (the pack's hashes, every sample's source and every source's basis; in the
+WebAssembly engine: in, a phrase and a count on a SAMPLE operator, a break held past its bar, a hit on a pad, a break
+chopped, out silent, in again).

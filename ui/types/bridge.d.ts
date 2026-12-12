@@ -130,7 +130,7 @@ interface S88Model {
 
   // THE GM CARD (section 58): the cards the engine holds ({in, samples, programs, drums}), the last failure, putting one
   // in or out, whether it is in; a card's data as the browser fetched it (ui/web-backend.js)
-  cards: Record<string, any>; cardError: string; card(name: string, on: boolean | number): Promise<any>; cardIn(name?: string): boolean;
+  cards: Record<string, any>; cardError: string; card(name: string, on: boolean | number): Promise<any>; cardIn(name?: string): boolean; CARD_BITS: Record<string, string>;
   onCardsChanged?: () => void;
   cardBytes: Record<string, { bytes: Uint8Array; samples: any[] }>;
 
