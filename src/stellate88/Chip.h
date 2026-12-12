@@ -4,7 +4,10 @@
 //   * CHIP VOICES: an OSC operator played as a chip channel (PULSE at four fixed duties, a 4-bit stepped TRIANGLE, 32 steps
 //     of 4-bit WAVE RAM, the 15-bit NOISE with its short periodic loop, the BUZZER: an envelope repeated at audio rate),
 //     its level on a 4-bit log table, its pitch held to a period register at a chosen clock;
-//   * the CONSOLE MIX: the chip voices summed through the non-linear mixer of the 8-bit console's two DACs.
+//   * the CONSOLE MIX: the chip voices summed through the non-linear mixer of the 8-bit console's two DACs (a sound's
+//     own, or the CONSOLE bus: every track on it summed through the one mixer, 63.1);
+//   * the NOISE clocked at the periods its period register's chip had (63.2), and the stepped TRIANGLE and WAVE RAM
+//     band-limited by minBLEP steps when asked (63.3; off: the alias is the sound).
 // Data and the pure functions (the tick's stepping, the period register, the tables) here; the voice's state, and the
 // hooks in Synth.cpp, are in ChipVoice.h. Nothing here touches a patch without a chip.
 #pragma once
@@ -44,6 +47,7 @@ struct ChipPatch {
     int nw = 1;             // wave RAM: waves drawn (the DUTY table picks one for a WAVE voice)
     std::array<std::array<uint8_t, wramLen>, wramWaves> wram {};
     std::array<Macro, numMacs> mac;
+    bool blep = false;      // (63.3) the TRIANGLE's and WAVE RAM's steps band-limited (minBLEP); off: as the chips stepped
     double tickHz(double bpm) const;
 };
 
@@ -57,12 +61,23 @@ void macroRelease(const Macro& m, int& pos);
 // a frequency as a period register at `clock` gives it (voice: TRI and WAVE count twice the steps a cycle where the chip
 // does); buzzEnv: the buzzer's envelope register (16 bits, a ramp of 16 steps)
 double chipQuantHz(double hz, int clock, int voice, bool buzzEnv = false);
+// (63.2) the noise's shift rate (Hz: how often its LFSR steps) at `clock`: the nearest of the rates that chip's noise
+// period table gives (FREE: hz as it is)
+double chipNoiseHz(double hz, int clock);
+// (63.3) the minimum-phase band-limited step: MINBLEP_LEN samples at MINBLEP_OS points a sample, 0 to 1, no ringing
+// before the step (made once, from a windowed sinc)
+constexpr int MINBLEP_LEN = 32, MINBLEP_OS = 32;
+const float* chipMinBlep(); // MINBLEP_LEN * MINBLEP_OS + 1 values
 // the level index (0..15) nearest a linear level on the log table
 int chipLevelIndex(float lin);
 // the buzzer's envelope step (0..15) at phase e (in ramps since the note: a repeating shape wraps)
 int buzzStep(int shape, double e);
 // the 8-bit console's mixer: the pulse DAC's (two pulse channels' 0..15 summed) and the triangle-noise DAC's
 float consoleMix(float pulse, float tri, float noise);
+// (63.1) its two DACs apart: the pulse DAC's output for its input (0..30 a channel's 0..15 summed), the triangle-noise
+// DAC's for its weighted input (tri / 8227 + noise / 12241)
+float consolePulse(float pulse);
+float consoleTnd(float tn);
 
 ChipPatch chipFrom(const Json& j);
 int chipCost(const ChipPatch& c); // slots a note of it takes beyond its operators

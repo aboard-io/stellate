@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <vector>
 
@@ -62,6 +63,53 @@ struct PdcSlot {
     ~PdcSlot() { delete line.exchange(nullptr); }
     void make(int channels) { if (line.load(std::memory_order_acquire) == nullptr) { auto* l = new PdcLine(channels); PdcLine* none = nullptr; if (!line.compare_exchange_strong(none, l, std::memory_order_acq_rel)) delete l; } }
     PdcLine* get() const { return line.load(std::memory_order_acquire); }
+};
+
+// the meters as heard (section 69): each block's peaks kept, a row a block, and read back where the output is. A meter
+// taken on a path the PDC delays later (a track into a GROUP, a split pad, an insert's reduction) reads the row from
+// that much before, so it moves with what is heard and not before it. Made off the audio thread with the lines.
+template <int K>
+class MeterLag {
+public:
+    static constexpr int ROWS = 1024; // (PDC_CAP samples back at blocks of 16 or more)
+    // this block's values (n samples from the engine's clock `at`) kept
+    void push(uint64_t at, int n, const float* v) {
+        head = (head + 1) % ROWS;
+        row[head].at = at; row[head].n = n;
+        std::copy(v, v + K, row[head].v);
+        count = std::min(ROWS, count + 1);
+    }
+    // meter k as it was `lag` samples before the block pushed last (n long): the peak of the rows that overlap it
+    float read(int k, int lag) const {
+        if (count == 0) return 0;
+        const Row& h = row[head];
+        if (lag <= 0) return h.v[k];
+        const int64_t a = int64_t(h.at) - lag, b = a + h.n;
+        auto at = [&](int j) -> const Row& { return row[(head - count + 1 + j + 2 * ROWS) % ROWS]; }; // (oldest first)
+        int lo = 0, hi = count; // the first row that ends after a
+        while (lo < hi) { const int mid = (lo + hi) / 2; if (int64_t(at(mid).at) + at(mid).n <= a) lo = mid + 1; else hi = mid; }
+        float m = 0;
+        for (int j = lo; j < count && int64_t(at(j).at) < b; ++j) m = std::max(m, at(j).v[k]);
+        return m;
+    }
+    void clear() { count = 0; }
+
+private:
+    struct Row { uint64_t at = 0; int n = 0; float v[K] = {}; };
+    Row row[ROWS];
+    int head = 0, count = 0;
+};
+
+// one made off the audio thread and taken up there, as PdcSlot
+template <class T>
+struct LagSlot {
+    std::atomic<T*> p { nullptr };
+    LagSlot() = default;
+    LagSlot(const LagSlot&) = delete;
+    LagSlot& operator=(const LagSlot&) = delete;
+    ~LagSlot() { delete p.exchange(nullptr); }
+    void make() { if (p.load(std::memory_order_acquire) == nullptr) { auto* l = new T(); T* none = nullptr; if (!p.compare_exchange_strong(none, l, std::memory_order_acq_rel)) delete l; } }
+    T* get() const { return p.load(std::memory_order_acquire); }
 };
 
 } // namespace s88

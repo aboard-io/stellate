@@ -8,6 +8,7 @@
 //   (operators in the order 4, 2, 3, 1, 13 each, then the voice's own), then 23 more (the fixed frequencies, the
 //   fine ratios, the waveforms, the EG shifts, the reverb rate).
 #pragma once
+#include "Kinds.h"
 #include "Maths.h"
 #include <cstdint>
 
@@ -71,6 +72,9 @@ double pegRate(int rate);
 // the LFO: its speed 0..99 in hertz; its delay's two stages (a wait, then a fade in) in their steps a second
 double lfoHz(int speed);
 void lfoDelay(int delay, double& wait, double& fade);
+// the instrument's one LFO (Kinds.h kind::Lfo) at the sample clock `now`: its speed set, and a voice's view of it
+// written where its own would be: the phase in the cycle, S&H's value, the delay's place (0..1 waiting, 1..2 fading in)
+void sharedLfo(kind::Lfo& L, uint64_t now, double sr, int speed, int delay, double& ph, float& sh, double& dly);
 // pitch mod sensitivity 0..7 and amp mod sensitivity 0..3 as a share of the depth
 extern const double PMS_TAB[8];
 extern const double AMS_TAB[4];

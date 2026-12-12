@@ -56,8 +56,8 @@ function zones(r, b) {
   const x0 = b.x + 8, w0 = b.w - 16;
   let y = strip(x0, b.y + 4, w0, 14) + 6;
   // ---- the zones, a row each
-  const cs = K.cols(x0, w0, [14, '3fr', '2fr', 30, '2fr', 30, '1.4fr', '1.4fr', '1.2fr', '1.2fr', '1.5fr', 22], 4), RH = 18;
-  ['', 'TRACK', 'LOW', '', 'HIGH', '', 'CHANNEL', 'TRANSPOSE', 'VEL LOW', 'VEL HIGH', '', ''].forEach((h, k) => { if (h) K.label('zn.h' + k, cs[k][0], y + 5, cs[k][1], h, 'g5', 'small'); });
+  const cs = K.cols(x0, w0, [14, '3fr', '2fr', 30, '2fr', 30, '1.4fr', '1.4fr', '1.2fr', '1.2fr', '1.5fr', '1.2fr', 22], 4), RH = 18;
+  ['', 'TRACK', 'LOW', '', 'HIGH', '', 'CHANNEL', 'TRANSPOSE', 'VEL LOW', 'VEL HIGH', '', 'THRU', ''].forEach((h, k) => { if (h) K.label('zn.h' + k, cs[k][0], y + 5, cs[k][1], h, 'g5', 'small'); });
   y += 12;
   if (!zs.length) { K.label('zn.none', x0, y + 10, w0, 'NO ZONES: THE KEYS PLAY THE SELECTED TRACK', 'g5', 'small'); y += 24; }
   zs.forEach((z, i) => {
@@ -73,7 +73,8 @@ function zones(r, b) {
     K.field('zn.vlo' + i, cs[8][0], ry, cs[8][1], RH, Object.assign(C.bind('zone.vlo', a), { label: undefined }));
     K.field('zn.vhi' + i, cs[9][0], ry, cs[9][1], RH, Object.assign(C.bind('zone.vhi', a), { label: undefined }));
     K.button('zn.ped' + i, cs[10][0], ry, cs[10][1], RH, { cmd: 'zone.pedal', args: a, label: 'PEDAL', font: 'small', col: 'select' });
-    K.button('zn.rm' + i, cs[11][0], ry, cs[11][1], RH, { cmd: 'zone.remove', args: a, label: '' });
+    K.pick('zn.thru' + i, cs[11][0], ry, cs[11][1], RH, Object.assign(C.bind('zone.thru', a), { label: undefined }));
+    K.button('zn.rm' + i, cs[12][0], ry, cs[12][1], RH, { cmd: 'zone.remove', args: a, label: '' });
   });
   y += zs.length * (RH + 4) + 8;
   // ---- each track's MIDI channel: what it hears where no zone takes a key

@@ -86,6 +86,7 @@ function river() {
   const s = M.newSong();
   const D0 = s.tracks[0], PE = s.tracks[4];
   const keep = ['DRUMS', 'BASS', 'KEYS', 'PAD', 'TEXTURE', 'LEAD', 'SINGER'].map(n => s.tracks.find(t => t.name === n));
+  keep.forEach(t => { t.sends = [t.sends[2], t.sends[0], t.sends[1]]; }); // (the demo's sends, its hall in C, as this song writes them: hall first)
   const song = { name: 'RIVER', bpm: s.bpm, swing: s.swing, swingDiv: s.swingDiv, key: s.key, scale: s.scale, master: 85, tracks: keep.map(trackV2),
     fx: [{ type: 'HALL', p: [70, 25, 50, 80], ret: 80, sync: 0 }, { type: 'PING-PONG', p: [45, 45, 50, 70], ret: 70, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0 }],
     prog: { text: 'i7 VI7 VII7 v7', bars: 1 } };
@@ -549,6 +550,7 @@ const write = (file, song0, kind, about, post) => {
   ML.applySongTrims(file, song);
   if (post) post(song); // (after the engine's migration and adoptFollow: ACID JAM's SUBs, section 19)
   namedDsts(song);
+  if (kind !== 'band') band.moveSlots(song, band.BAND_SLOTS); // (written above hall first, as the band writes them: the reverb to C, the chain A B C, 3.1)
   fs.writeFileSync(path.join(OUT, file), JSON.stringify(song));
   const bars = song.sections.reduce((a, x) => a + (x.bars || 1) * (x.repeat || 1), 0), secs = Math.round(bars * 4 * 60 / song.bpm);
   idx.push({ file, name: song.name, kind, about, bpm: song.bpm, bars, length: Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'), tracks: song.tracks.length });

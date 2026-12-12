@@ -118,5 +118,48 @@ module.exports = (H, assert) => {
       assert(files, 'the files and MIDI rows at the end');
     } finally { C.exec('view.lores', { on: 0 }); H.frames(2); U.fmOp = 1; M.song = start; V.selectTrack(0); H.page('sound'); }
   };
+  T['fm: the bank page, both screens: a bank with a performance read; 32 slots; one moved, renamed, heard, sent; the bank saved with its performance; LO-RES\'s BANK'] = async () => {
+    const start = V.clone(M.song), dl0 = window.S88Host.download, nt0 = M.noteOn, nf0 = M.noteOff;
+    try {
+      V.selectTrack(poly()); U.op = 0; H.page('sound');
+      C.exec('op.kind', { k: 0, type: 'FM4' }); H.page('sound');
+      const voices = named('FM4', 32), pd = Array(110).fill(0);
+      pd[0] = 4; pd[2] = 3; pd[3] = 16; pd[5] = 127; pd[8] = 90; for (let i = 0; i < 10; i++) pd[100 + i] = 'SPLIT TWO '.charCodeAt(i);
+      const file = new Uint8Array([...F.bank('FM4', voices), ...F.perf4(pd)]);
+      const r = await A.fmImport('four bank.syx', file);
+      assert(r.ok && /1 performance/.test(r.text), 'read: ' + r.text);
+      assert(U.fmBank && U.fmBank.kind === 'FM4' && U.fmBank.perfs.length === 1 && U.fmBank.name === 'FOUR BANK', 'the bank page takes the file');
+      H.page('sound'); C.exec('fm.wide', { k: 0 }); C.exec('fm.view', { v: 2 }); H.page('sound');
+      for (let i = 0; i < 32; i++) assert(H.hit('fmb.s' + i), 'slot ' + (i + 1));
+      for (let j = 0; j < 6; j++) assert(H.hit('fmb.a' + j), 'action ' + j);
+      assert(H.texts.some(x => /SPLIT TWO: TEST 3/.test(x.s)), 'the performance and its instrument\'s voice');
+      lints('the bank page');
+      H.clickId('fmb.s5'); assert.strictEqual(U.fmSlot, 5, 'slot 6 picked');
+      C.exec('fm.slotMove', { i: 5, d: -1 }); assert.strictEqual(F.name('FM4', U.fmBank.voices[4]), 'TEST 5', 'moved up'); assert.strictEqual(U.fmSlot, 4);
+      assert(!C.when('fm.slotMove', { i: 0, d: -1 }), 'the first slot cannot go up');
+      C.exec('fm.slotName', { i: 4, value: 'bright one' }); assert.strictEqual(F.name('FM4', U.fmBank.voices[4]), 'BRIGHT ONE', 'renamed');
+      let notes = 0; M.noteOn = () => { notes++; }; M.noteOff = () => {};
+      C.exec('fm.slotHear', { i: 7 }); assert.deepStrictEqual(op0().fm, voices[7], 'HEAR: the voice on the sound'); assert.strictEqual(notes, 1, 'and a note played');
+      C.exec('fm.slotSend', { i: 4 }); assert.strictEqual(F.name('FM4', op0().fm), 'BRIGHT ONE', 'SEND: the slot onto the track');
+      C.exec('fm.value', { k: 0, i: F.AT.FM4.ALG, value: 6 }); C.exec('fm.slotStore', { i: 31 }); assert.strictEqual(U.fmBank.voices[31][F.AT.FM4.ALG], 6, 'STORE: the sound\'s voice in slot 32');
+      let got = null; window.S88Host.download = (name, bytes) => { got = { name, bytes }; return true; };
+      C.exec('fm.bankSave', {});
+      assert(got && /FOUR_BANK\.syx$/.test(got.name), 'saved as ' + (got && got.name));
+      const back = F.parse(got.bytes);
+      assert(back.voices.length === 32 && F.name('FM4', back.voices[4].fm) === 'BRIGHT ONE' && F.name('FM4', back.voices[5].fm) === 'TEST 4' && back.perfs.length === 1 && back.perfs[0].name === 'SPLIT TWO', 'the file: the order, the name, the performance');
+      assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'the song valid');
+      // LO-RES: BANK, a view under FM
+      C.exec('view.lores', { on: 1 }); H.frames(2);
+      try {
+        U.lo.scr = {}; C.exec('lo.card', { card: 'sound' }); C.exec('lo.view', { page: 'sound', v: 'fmbank' }); H.frames(2);
+        lints('LO-RES BANK');
+        assert(K.hits.some(h => h.cmd === 'fm.slotHear') && K.hits.some(h => h.cmd === 'fm.bankSave') && K.hits.filter(h => h.cmd === 'fm.slot').length >= 2, 'BANK: its actions and slots ' + H.texts.map(x => x.s).join(' | ').slice(0, 600) + ' ' + [...new Set(K.hits.map(h => h.cmd))].join(','));
+        assert(H.texts.some(x => /FOUR BANK/.test(x.s)), 'the bank by name');
+        const s9 = () => K.hits.find(h => h.cmd === 'fm.slot' && h.args && h.args.i === 9 && h.y > 20 && h.y + h.h < H.G.H - 50);
+        let hit = s9(); for (let n = 0; n < 40 && !hit; n++) { U.lo.scr['lo.fmb'] = U.lo.scr['lo.fmb'] || { y: 0, v: 0 }; U.lo.scr['lo.fmb'].y += 16; H.frames(1); hit = s9(); }
+        assert(hit, 'slot 10 scrolled to'); C.exec(hit.cmd, hit.args); H.frames(1); assert.strictEqual(U.fmSlot, 9, 'slot 10 picked'); // (its command, as the touch runs it: the list may still be settling)
+      } finally { C.exec('view.lores', { on: 0 }); H.frames(2); }
+    } finally { window.S88Host.download = dl0; M.noteOn = nt0; M.noteOff = nf0; M.song = start; U.fmWide = -1; U.fmView = 0; U.fmBank = null; U.fmSlot = 0; V.selectTrack(0); H.page('sound'); }
+  };
   return T;
 };

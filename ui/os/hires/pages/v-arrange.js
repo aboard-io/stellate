@@ -82,7 +82,7 @@ function draw(r) {
   view.gw = gw; view.total = total;
   const T = M.transport || {}, songPlaying = V.playing(), starts0 = /** @type {number[]} */ ([]); { let b = 0; s.sections.forEach(x => { starts0.push(b); b += x.bars * (x.repeat || 1); }); }
   // where the playhead is: the song's bar; looping a scene, inside the first section of that scene (the patterns go by)
-  let pb = (T.posSteps || 0) / 16;
+  let pb = M.heardSteps() / 16; // (as heard: the PDC's delay behind the transport)
   if (songPlaying && T.mode !== 'SONG') { const sc = s.scenes[M.status && M.status.scene >= 0 ? M.status.scene : s.curScene] || {}, k = s.sections.findIndex(x => x.scene === sc.id);
     pb = k < 0 ? -1 : starts0[k] + pb % Math.max(1, s.sections[k].bars * (s.sections[k].repeat || 1)); }
   if (songPlaying && U.arrange.follow && K.now() - (U.arrange.manualAt || -1e9) > 2000 && (pb < U.arrange.scroll || pb > U.arrange.scroll + visBars - 1)) scrollTo(Math.floor(pb) - 1);

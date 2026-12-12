@@ -1,11 +1,16 @@
 // The machine's host on a Mac: folders, NSOpenPanel / NSSavePanel, AudioToolbox to decode audio files, the menu bar,
-// CoreMIDI in. See Host.h.
+// CoreMIDI in and out. See Host.h.
 #include "Host.h"
 #import <AudioToolbox/AudioToolbox.h>
 #import <Cocoa/Cocoa.h>
 #import <CoreMIDI/CoreMIDI.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#include <algorithm>
+#include <chrono>
 #include <cstdlib>
+#include <mach/mach_time.h>
+#include <map>
+#include <mutex>
 #include <filesystem>
 
 namespace s88m::host {
@@ -194,6 +199,26 @@ static std::function<void(uint8_t, uint8_t, uint8_t)> midiCb;
 static MIDIClientRef client = 0;
 static MIDIPortRef port = 0;
 
+static MIDIPortRef outPort = 0;
+static std::mutex destLock;
+static std::map<std::string, MIDIEndpointRef> destByName; // (made when first asked, again after the setup changes)
+static bool destKnown = false;
+static void forgetDestinations() { const std::lock_guard<std::mutex> g(destLock); destKnown = false; }
+static std::string nameOf(MIDIObjectRef o) {
+    CFStringRef s = nullptr;
+    if (MIDIObjectGetStringProperty(o, kMIDIPropertyDisplayName, &s) != noErr || !s) return {};
+    char b[256] = {};
+    CFStringGetCString(s, b, sizeof b, kCFStringEncodingUTF8);
+    CFRelease(s);
+    return b;
+}
+static void learnDestinations() { // (destLock held)
+    destByName.clear();
+    const ItemCount n = MIDIGetNumberOfDestinations();
+    for (ItemCount i = 0; i < n; ++i) { const MIDIEndpointRef d = MIDIGetDestination(i); const std::string nm = nameOf(d); if (!nm.empty() && !destByName.count(nm)) destByName[nm] = d; }
+    destKnown = true;
+}
+
 static void connectAll() {
     const ItemCount n = MIDIGetNumberOfSources();
     for (ItemCount i = 0; i < n; ++i) MIDIPortConnectSource(port, MIDIGetSource(i), nullptr);
@@ -202,8 +227,9 @@ static void connectAll() {
 void startMidi(std::function<void(uint8_t, uint8_t, uint8_t)> in) {
     midiCb = std::move(in);
     if (MIDIClientCreateWithBlock(CFSTR("STELLATE 88"), &client, ^(const MIDINotification* note) {
-            if (note->messageID == kMIDIMsgSetupChanged) connectAll();
+            if (note->messageID == kMIDIMsgSetupChanged) { connectAll(); forgetDestinations(); }
         }) != noErr) return;
+    MIDIOutputPortCreate(client, CFSTR("out"), &outPort); // (MIDI out: midiSend)
     if (MIDIInputPortCreateWithProtocol(client, CFSTR("in"), kMIDIProtocol_1_0, &port, ^(const MIDIEventList* list, void*) {
             const MIDIEventPacket* p = &list->packet[0];
             for (UInt32 k = 0; k < list->numPackets; ++k) {
@@ -218,6 +244,38 @@ void startMidi(std::function<void(uint8_t, uint8_t, uint8_t)> in) {
             }
         }) != noErr) return;
     connectAll();
+}
+
+// ---------------------------------------------------------------- CoreMIDI out
+std::vector<std::string> midiDestinations() {
+    const std::lock_guard<std::mutex> g(destLock);
+    learnDestinations();
+    std::vector<std::string> out;
+    for (const auto& kv : destByName) out.push_back(kv.first);
+    return out;
+}
+
+// a message as a MIDI 1.0 UMP (a channel voice message: type 2; the clock, start, stop, song position: type 1), at
+// its time in the host's clock (the steady clock's distance from now, in mach ticks)
+void midiSend(const std::string& dest, const uint8_t* b, int n, int64_t ns) {
+    if (outPort == 0 || n < 1) return;
+    MIDIEndpointRef to = 0;
+    {
+        const std::lock_guard<std::mutex> g(destLock);
+        if (!destKnown) learnDestinations();
+        const auto it = destByName.find(dest);
+        if (it == destByName.end()) return;
+        to = it->second;
+    }
+    static mach_timebase_info_data_t tb = [] { mach_timebase_info_data_t t {}; mach_timebase_info(&t); return t; }();
+    const int64_t now = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    const int64_t ahead = std::max<int64_t>(0, ns - now);
+    const MIDITimeStamp at = mach_absolute_time() + MIDITimeStamp(double(ahead) * tb.denom / tb.numer);
+    const uint32_t word = (b[0] < 0xF0 ? 0x20000000u : 0x10000000u) | uint32_t(b[0]) << 16 | uint32_t(n > 1 ? b[1] & 0x7F : 0) << 8 | uint32_t(n > 2 ? b[2] & 0x7F : 0);
+    MIDIEventList list {};
+    MIDIEventPacket* p = MIDIEventListInit(&list, kMIDIProtocol_1_0);
+    p = MIDIEventListAdd(&list, sizeof list, p, at, 1, &word);
+    if (p) MIDISendEventList(outPort, to, &list);
 }
 
 } // namespace s88m::host

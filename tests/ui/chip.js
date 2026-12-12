@@ -39,6 +39,10 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(O.get(M.song, path.concat('arp', 'v')), [0, 4, 7], 'MAJOR ARP');
       // the playing tick, from the engine's status
       M.chipTick[t] = [1, 0]; H.frames(1); lints('CHIP, a tick playing'); M.chipTick[t] = null;
+      // (63.1, 63.3) BLEP on the chip, the CONSOLE bus on the track
+      C.exec('chip.value', { key: 'blep', value: 1 }); assert.strictEqual(O.get(M.song, path.concat('blep')), 1, 'BLEP on');
+      assert(H.hit('chip.bus') && !M.song.tracks[t].console, 'BUS, off'); H.clickId('chip.bus'); H.frames(1);
+      assert.strictEqual(M.song.tracks[t].console, 1, 'the track on the CONSOLE bus'); lints('CHIP, BLEP and BUS');
       while (O.get(M.song, path)) V.undo();
       assert(!O.get(M.song, path), 'undo all the way: no chip');
     } finally { K.menu = null; H.page('notes'); V.setSong(JSON.parse(saved)); H.frames(1); }
@@ -56,6 +60,7 @@ module.exports = (H, assert) => {
       assert(K.hits.find(h => h.cmd === 'chip.bar'), 'MACROS: the bars');
       C.exec('lo.view', { page: 'chip', v: 'voices' }); H.frames(2);
       assert(K.hits.find(h => h.cmd === 'chip.voice'), 'VOICES: the four voices');
+      assert(C.when('chip.bus', {}) && C.when('chip.value', { key: 'blep', value: 1 }), 'VOICES: BLEP and BUS (further down the form)');
       assert(!K.lint.size, 'LO-RES lints: ' + [...K.lint.values()].map(l => l.id + ' ' + l.text).slice(0, 3).join(', '));
       C.exec('lo.view', { page: 'chip', v: 'macros' });
     } finally { U.lo.on = 0; K.menu = null; U.lo.sheet = null; H.page('notes'); V.setSong(JSON.parse(saved)); H.frames(1); }

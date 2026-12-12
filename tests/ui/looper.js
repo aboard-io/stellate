@@ -34,9 +34,20 @@ module.exports = (H, assert) => {
     await run('loop.cycle'); H.engAudio(0.1, 0); H.frames(1);
     assert.strictEqual(L0().state, 'PLAY', 'playing again'); assert(L0().undo && C.can('loop.undo', { k: 0 }), 'a layer to take off');
     lints('LOOPER, a layer');
-    H.clickId('lp.undo0'); await H.tick(3); H.engAudio(0.1, 0); assert(!L0().undo && L0().redo, 'UNDO: off');
-    H.clickId('lp.redo0'); await H.tick(3); H.engAudio(0.1, 0); assert(L0().undo && !L0().redo, 'REDO: back');
-    // HALF, DOUBLE, LEVEL, REVERSE
+    H.clickId('lp.undo0'); await H.tick(3); H.engAudio(0.1, 0); assert((L0().layers | 0) === 0 && L0().undo && L0().redo, 'UNDO: the layer off (the recording could go next)');
+    H.clickId('lp.redo0'); await H.tick(3); H.engAudio(0.1, 0); assert(L0().layers === 1 && L0().undo && !L0().redo, 'REDO: back');
+    // saved with the song (61.5): the loop a take of its own, in song.loops and among the song's media
+    await H.tick(3); H.engAudio(0.05, 0); await H.tick(3);
+    const sl = (M.song.loops || [])[0];
+    assert(sl && sl.k === 0 && sl.media > 0 && sl.steps === 16 && window.S88L.mediaOf(M.song).includes(sl.media), 'song.loops: loop 1, its take among the song\'s: ' + JSON.stringify(M.song.loops));
+    assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'a valid song, its loops in it');
+    // MONITOR and TRIM
+    assert(H.hit('lp.mon') && H.hit('lp.trim'), 'MONITOR and TRIM on the page');
+    await run('loop.monitor'); H.engAudio(0.05, 0); assert(M.looper.monitor, 'MONITOR on, as the engine says');
+    await run('loop.trim', { value: 10 }); H.engAudio(0.05, 0); assert(M.looper.trim === 10 && M.looper.late >= 10, 'TRIM 10 ms: the loops record 10 ms earlier or more: ' + M.looper.late);
+    lints('LOOPER, MONITOR');
+    await run('loop.monitor'); await run('loop.trim', { value: 0 }); H.engAudio(0.05, 0); assert(!M.looper.monitor && M.looper.trim === 0, 'both back');
+        // HALF, DOUBLE, LEVEL, REVERSE
     await run('loop.half', { k: 0 }); H.engAudio(0.05, 0); assert.strictEqual(L0().steps, 8, 'HALF: half a bar');
     await run('loop.double', { k: 0 }); H.engAudio(0.05, 0); assert.strictEqual(L0().steps, 16, 'DOUBLE: a bar again');
     await run('loop.level', { k: 0, value: 50 }); await run('loop.reverse', { k: 0 }); H.engAudio(0.05, 0); H.frames(1);
@@ -52,12 +63,14 @@ module.exports = (H, assert) => {
     for (const c of ['loop.cycle', 'loop.pick', 'loop.rec', 'loop.dub', 'loop.undo']) assert(K.hits.some(h => h.cmd === c), 'LO-RES LOOPER: ' + c);
     lints('LO-RES LOOPER');
     const seen = new Set(); for (let i = 0; i < 20; ++i) { K.hits.forEach(h => seen.add(h.cmd)); H.V.lo.scrollBy('lo.lp', 40); H.frames(1); }
-    for (const c of ['loop.half', 'loop.level', 'loop.track', 'loop.keep', 'loop.cc', 'loop.learn']) assert(seen.has(c), 'LO-RES LOOPER, scrolled: ' + c);
+    for (const c of ['loop.half', 'loop.level', 'loop.track', 'loop.keep', 'loop.cc', 'loop.learn', 'loop.monitor', 'loop.trim']) assert(seen.has(c), 'LO-RES LOOPER, scrolled: ' + c);
     lints('LO-RES LOOPER, scrolled');
     C.exec('view.lores', { on: 0 }); H.frames(1);
     // cleared, and the engine stopped, for the tests after
     await run('loop.clear', { k: 0 }); await run('loop.clear', { k: 1 }); H.eng('stop'); H.engAudio(0.05, 0);
     assert(L0().state === 'EMPTY' && A.loopOf(1).state === 'EMPTY', 'CLEAR empties them');
+    await H.tick(3); H.engAudio(0.05, 0); await H.tick(3);
+    assert(!(M.song.loops || []).length, 'cleared: out of the song');
     await run('loop.pick', { k: 0 });
   };
   return T;

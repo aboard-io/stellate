@@ -36,9 +36,9 @@ interface AudioRec { state: number; track: number; in: number; frames: number; i
 /** a loop of THE LOOPER (section 60), as the status says it: its state (EMPTY ARMED REC PLAY DUB STOP), the state it
  * goes to at the bar line, its frames and sixteenths, where it plays (0..1), level and FADE (%), its peak, its track
  * (-1 the master), REVERSE, UNDO and REDO there to take, its buffers made */
-interface LoopState { state: string; pend: string | null; frames: number; steps: number; pos: number; level: number; fade: number; peak: number; track: number; rev: boolean; undo: boolean; redo: boolean; ready: boolean }
+interface LoopState { state: string; pend: string | null; frames: number; steps: number; pos: number; level: number; fade: number; peak: number; track: number; rev: boolean; undo: boolean; redo: boolean; ready: boolean; layers?: number; at?: number; media?: number }
 /** THE LOOPER: the loop the footswitch works, its MIDI CC (-1 none), LEARN waiting, the four loops */
-interface LooperState { sel: number; cc: number; learn: boolean; loops: LoopState[] }
+interface LooperState { sel: number; cc: number; learn: boolean; loops: LoopState[]; monitor?: boolean; io?: number; trim?: number; late?: number }
 /** RESAMPLE TO CUBE's job (section 46) */
 interface CubeJob { state: number; done: number; id: number }
 /** a take in the engine's media store */
@@ -126,7 +126,7 @@ interface S88Model {
   transport: Transport;
   fill: boolean; modWheel: number; monoMonitor: boolean;
   /** PDC (section 69): the delay compensation on (the engine's); how far behind the transport the sound is, sixteenths */
-  pdc: boolean; lateSteps(): number;
+  pdc: boolean; lateSteps(): number; heardSteps(): number;
 
   // THE GM CARD (section 58): the cards the engine holds ({in, samples, programs, drums}), the last failure, putting one
   // in or out, whether it is in; a card's data as the browser fetched it (ui/web-backend.js)
@@ -152,6 +152,8 @@ interface S88Model {
   loopCc(cc: number): Promise<any>;
   loopLearn(on: boolean): Promise<any>;
   loopKeep(k: number, t: number, bar: number): Promise<any>;
+  loopIo(o: { io?: number, trim?: number, monitor?: number }): Promise<any>;
+  onLoops: (() => void) | null;
   cubeJob: CubeJob;
   audioCube(t: number, name?: string): Promise<number>;
   audioCubeCancel(): Promise<any>;

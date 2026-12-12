@@ -2,7 +2,8 @@
 // width of all four with V.fmPanel while it is open (fm.wide). The voice's own numbers down the left (its name, the
 // algorithm and its diagram, the feedback, the LFO), then a column an operator: its envelope drawn (drag a corner: up
 // and down its level, across its rate), its level, its frequency, its envelope's numbers, or with KEYS its keyboard
-// and velocity. Every number is fm.value (os/app/fm.js): typed, dragged, wheeled. V.fmDiagram draws an algorithm.
+// and velocity; or BANK, the bank page (V.fmBankPanel): its 32 slots, the one picked heard, sent, moved, named, stored,
+// its performances. Every number is fm.value (os/app/fm.js): typed, dragged, wheeled. V.fmDiagram draws an algorithm.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -116,8 +117,9 @@ V.fmPanel = (op, k, x, y, w, h) => {
   K.button(id + 'listen', lx + lw / 2 + 1, fy + 20, lw / 2 - 1, 18, { cmd: 'fm.listen', args: {}, font: 'small', iconSize: 12, on: !!U.fmListen, col: 'select' });
   // ---- the operators, a column each, operator 1 on the left
   const ox = x + lw + 8, ow = w - lw - 8;
-  K.seg(id + 'view', ox, y, 150, 16, { items: [0, 1].map(v => ({ cmd: 'fm.view', args: { v } })), idOf: v => id + 'view' + v, col: 'select', font: 'small' });
-  K.label(id + 'freq', ox + 158, y + 8, ow - 158, keys ? 'KEYBOARD AND VELOCITY' : 'ENVELOPE, LEVEL AND PITCH', 'g4', 'small');
+  K.seg(id + 'view', ox, y, 210, 16, { items: [0, 1, 2].map(v => ({ cmd: 'fm.view', args: { v } })), idOf: v => id + 'view' + v, col: 'select', font: 'small' });
+  if (U.fmView === 2) { V.fmBankPanel(ox, y + 22, ow, h - 22); return; }
+  K.label(id + 'freq', ox + 218, y + 8, ow - 218, keys ? 'KEYBOARD AND VELOCITY' : 'ENVELOPE, LEVEL AND PITCH', 'g4', 'small');
   const cw = Math.floor((ow - (n - 1) * 4) / n), cy = y + 22;
   for (let j = 1; j <= n; j++) {
     const cx = ox + (j - 1) * (cw + 4), heard = Al.out.includes(j), a = (/** @type {string} */ key) => A.fmAt(kind, j, key), cid = id + 'o' + j + '.';
@@ -139,5 +141,34 @@ V.fmPanel = (op, k, x, y, w, h) => {
     } else if (kind === 'FM6') { one('VEL', 'VEL'); one('AMP MOD', 'AMS'); one('RATE KEY', 'RATE'); one('BREAK', 'BRK'); one('L DEPTH', 'L DPT'); one('R DEPTH', 'R DPT'); one('L CURVE', 'L CRV'); one('R CURVE', 'R CRV'); }
     else { one('VEL', 'VEL'); one('AMP MOD', 'AMS'); one('RATE KEY', 'RATE'); one('LEVEL KEY', 'LVL K'); one('EG BIAS', 'BIAS'); one('RANGE', 'RANGE'); }
   }
+};
+
+// ======================================================================= the bank page
+// the bank's name and kind, LOAD and SAVE; its 32 slots in four columns (the one picked lit); the picked slot's HEAR,
+// SEND, UP, DOWN, NAME, STORE; then the performances that came with it
+/** @type {S88ScreenApi['fmBankPanel']} */
+V.fmBankPanel = (x, y, w, h) => {
+  const c = C.ctx(), b = A.fmBankNow(c), sel = clamp(U.fmSlot | 0, 0, 31), id = 'fmb.';
+  K.elide(id + 'name', x + 2, y + 8, w - 200, b.name + ' · ' + b.kind + ' · 32', 'ink', 'small');
+  K.button(id + 'load', x + w - 196, y, 96, 16, { cmd: 'fm.import', args: {}, font: 'small', iconSize: 12 });
+  K.button(id + 'save', x + w - 98, y, 98, 16, { cmd: 'fm.bankSave', args: {}, font: 'small', iconSize: 12 });
+  const top = y + 20, rh = 16, cw = Math.floor((w - 3 * 4) / 4);
+  for (let i = 0; i < 32; i++) {
+    const cx = x + Math.floor(i / 8) * (cw + 4), cy = top + (i % 8) * (rh + 1);
+    K.button(id + 's' + i, cx, cy, cw, rh, { cmd: 'fm.slot', args: { i }, icon: null, on: sel === i, col: 'select', font: 'small' });
+  }
+  const ay = top + 8 * (rh + 1) + 3, acts = /** @type {[string, CommandArgs][]} */ ([['fm.slotHear', { i: sel }], ['fm.slotSend', { i: sel }], ['fm.slotMove', { i: sel, d: -1 }], ['fm.slotMove', { i: sel, d: 1 }], ['fm.slotName', { i: sel }], ['fm.slotStore', { i: sel }]]);
+  const aw = Math.floor((w - 5 * 4) / 6);
+  acts.forEach(([cmd, args], j) => K.button(id + 'a' + j, x + j * (aw + 4), ay, aw, 16, { cmd, args, font: 'small', iconSize: 12 }));
+  // the performances: each its name and its instruments' voices (a voice of this bank by its slot)
+  let py = ay + 20;
+  if (!b.perfs.length) { K.label(id + 'perf', x + 2, py + 6, w - 4, 'NO PERFORMANCES IN THIS BANK', 'g5', 'small'); return; }
+  K.label(id + 'perf', x + 2, py + 6, w - 4, 'PERFORMANCES · ' + b.perfs.length, 'g4', 'small'); py += 13;
+  b.perfs.forEach((p, j) => {
+    if (py + 12 > y + h) return;
+    const used = Array.from({ length: F.PERF.INST }, (_, i) => F.inst(p.data, i)).filter(q => q.NOTES > 0);
+    const names = used.map(q => { const n = q['VOICE HI'] ? -1 : q.VOICE; return n >= 0 && n < 32 ? F.name(b.kind, b.voices[n]) : 'VOICE ' + (q['VOICE HI'] * 128 + q.VOICE + 1); });
+    K.elide(id + 'p' + j, x + 2, py + 6, w - 4, (p.name || 'PERFORMANCE') + ': ' + (names.join(', ') || 'NO INSTRUMENTS'), 'ink', 'small'); py += 13;
+  });
 };
 })();

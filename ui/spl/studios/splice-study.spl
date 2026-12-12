@@ -35,5 +35,5 @@ for k in [2, 0, 3]
   audio.clip k=k
   audio.join
 end
-track.send t=0 k=0 value=20
+track.send t=0 k=2 value=20
 say "SPLICE STUDY: " + len(song.tracks[0].clips) + " PIECES OF ONE TAKE"

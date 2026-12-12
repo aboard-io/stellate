@@ -258,6 +258,7 @@ struct Engine::TrackRt : LiveRt {
     float polyPressure[128] = {};  // each key's own
     uint8_t keyRel[128] = {};      // a key let go under the pedal: its release velocity, for when the pedal lets it go
     bool sustain = false;
+    kind::Lfo fmLfo[numOps];       // (70.1) FM6 and FM4's one LFO for the instrument, a place's: its voices read it
     bool sustained[128] = {};
     float altPan = 1;
     int rr[8][numOps] = {};

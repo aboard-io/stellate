@@ -1,5 +1,5 @@
 spl 2
-# INSERTS (124), each written as what differs from insert()'s default
+# INSERTS (138), each written as what differs from insert()'s default
 # (ui/spl/presets.spl). Made into ui/presets/inserts.json by node tools/presets.js
 use "presets"
 let presets = []
@@ -306,3 +306,34 @@ push(presets, insert({name: "SLAP BACK", insert: {type: "BBD", p: [20, 5, 50, 10
 
 push(presets, insert({name: "JET SWEEP", insert: {type: "BBD", p: [40, 80, 30, 70], mix: 60, mode: 4},
   about: "A metallic sweep up and down"}))
+
+# ---- (spec 74) the library inserts (spec 71). Their trims (insert.gain: the wet as loud as the dry) come from
+# build/s88level inserts --write, through tools/levels.json
+
+push(presets, insert({name: "HALL GRAND", insert: {type: "HALL 16", p: [80, 55, 50, 45], mix: 30}}))
+
+push(presets, insert({name: "HALL DARK", insert: {type: "HALL 16", p: [60, 45, 70, 20], mix: 28}}))
+
+push(presets, insert({name: "PLATE BRIGHT", insert: {type: "TANK", p: [55, 20, 60, 10], mix: 30}}))
+
+push(presets, insert({name: "PLATE LONG", insert: {type: "TANK", p: [85, 40, 80, 30], mix: 32}}))
+
+push(presets, insert({name: "CLOUD ECHO", insert: {type: "CLOUD", p: [50, 45, 60, 25], mix: 35}}))
+
+push(presets, insert({name: "CLOUD SWELL", insert: {type: "CLOUD", p: [75, 75, 90, 50], mix: 40}}))
+
+push(presets, insert({name: "BANDS GLUE", insert: {type: "MULTIBAND", p: [40, 30, 50, 40]}}))
+
+push(presets, insert({name: "BANDS SQUASH", insert: {type: "MULTIBAND", p: [70, 70, 70, 40]}}))
+
+push(presets, insert({name: "LIMIT SAFE", insert: {type: "LIMITER", p: [10, 95, 30, 40]}}))
+
+push(presets, insert({name: "LIMIT LOUD", insert: {type: "LIMITER", p: [40, 90, 20, 40]}}))
+
+push(presets, insert({name: "SHIFT DRIFT", insert: {type: "FREQ SHIFT", p: [51, 0, 40, 0], mix: 50}}))
+
+push(presets, insert({name: "SHIFT SPIRAL", insert: {type: "FREQ SHIFT", p: [55, 60, 30, 0], mix: 60}}))
+
+push(presets, insert({name: "DIODE WARM", insert: {type: "DIODE CLIP", p: [30, 50, 20, 60]}}))
+
+push(presets, insert({name: "DIODE HOT", insert: {type: "DIODE CLIP", p: [75, 70, 50, 50]}}))

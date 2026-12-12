@@ -94,7 +94,7 @@ function draw(r) {
 // ======================================================================= the DSP-88's chain (3.1)
 /** @type {{ y: number[], h: number, gap: number }} */
 const fxGeo = { y: [], h: 0, gap: 0 };
-// the chain's header: REVERB LAST (lit while the order follows the effects), the DSP-88's revision, its load (22.8)
+// the chain's header: REVERB LAST (lit while the reverbs are last), the DSP-88's revision, its load (22.8)
 /** @param {number} x @param {number} y @param {number} w */
 function chainHead(x, y, w) {
   const s = M.song;
@@ -404,19 +404,20 @@ function insert(t, x, y, w, h) {
   K.button('mx.iup', f.take(20), r.y, 20, 18, { cmd: 'insert.move', args: Object.assign({ to: slot - 1 }, A), label: '', icon: 'left' });
   K.button('mx.idn', f.take(20), r.y, 20, 18, { cmd: 'insert.move', args: Object.assign({ to: slot + 1 }, A), label: '', icon: 'right' });
   K.button('mx.idel', f.take(20), r.y, 20, 18, { cmd: 'insert.remove', args: A, label: '' });
-  const def = D.insertDef(it.type), ps = def.params || [];
+  const ps = D.insertParams(it, M.song);
   if (!ps.length) return;
-  const rows = Math.ceil((ps.length + 1) / 2), g = K.grid(r.x, r.y + 22, r.w, rows * 19 - 3, 2, rows, 3);
-  { const cell = g(ps.length % 2, Math.floor(ps.length / 2)); K.slider('mx.imix', cell.x, cell.y, cell.w, 16, ib('insert.mix', A, () => it.mix == null ? 100 : it.mix, { label: 'MIX', lw: 76, vw: 30, min: 0, max: 100, def: 100, fmt: K.pct })); }
+  // (a USER design with more than four knobs: four to a row, so sixteen fit (spec 72))
+  const cols = it.type === 'USER' && ps.length > 4 ? 4 : 2, lw = cols > 2 ? 56 : 76, rows = cols > 2 ? Math.ceil((ps.length + 2) / cols) : Math.ceil((ps.length + 1) / 2), g0 = K.grid(r.x, r.y + 22, r.w, rows * 19 - 3, cols, rows, 3), g = (/** @type {number} */ i) => g0(i % cols, Math.floor(i / cols)), free = cols > 2 ? g(ps.length + 1) : g0(1, Math.floor(ps.length / 2));
+  { const cell = g(ps.length); K.slider('mx.imix', cell.x, cell.y, cell.w, 16, ib('insert.mix', A, () => it.mix == null ? 100 : it.mix, { label: 'MIX', lw, vw: 30, min: 0, max: 100, def: 100, fmt: K.pct })); }
   // a USER insert: its knobs as its design names them, and in the free cell the design it plays (section 49)
   const user = it.type === 'USER', progs = /** @type {MicroProg[]} */ (/** @type {any} */ (M.song).micro || []), uk = user && progs[it.prog != null ? it.prog : -1] ? progs[/** @type {number} */ (it.prog)].knobs || [] : [];
-  ps.forEach((q, k) => { const cell = g(k % 2, Math.floor(k / 2)), get = () => it.p && it.p[k] != null ? it.p[k] : q.def != null ? q.def : 50, a = Object.assign({ k }, A), ql = q.list, lab = user && uk[k] ? uk[k] : q.label;
-    if (ql) K.pick('mx.ip' + k, cell.x, cell.y, cell.w, 16, ib('insert.param', a, () => clamp(get() | 0, 0, ql.length - 1), { label: lab, lw: 76, opts: ql, def: q.def }));
-    else K.slider('mx.ip' + k, cell.x, cell.y, cell.w, 16, ib('insert.param', a, get, { label: lab, lw: 76, vw: 30, min: q.min != null ? q.min : 0, max: q.max != null ? q.max : 100, def: q.def != null ? q.def : 50, col: G.TRACK[U.track % 8] })); });
-  { const ms = App.insModes(it.type); if (ms.length) { const cell = g(1, Math.floor(ps.length / 2)); // (FILTER's, MULTIMODE's: in the free cell, by group)
-    K.pick('mx.imode', cell.x, cell.y, cell.w, 16, ib('insert.mode', A, () => clamp((it.mode || 0) | 0, 0, ms.length - 1), { label: 'MODE', lw: 76, opts: ms, def: 0, menuW: 110 })); } }
-  if (user) { const cell = g(1, Math.floor(ps.length / 2)), pw = cell.w - 22, pi = it.prog != null ? it.prog : -1;
-    if (progs.length) K.pick('mx.iprog', cell.x, cell.y, pw, 16, ib('insert.prog', A, () => clamp(pi, 0, progs.length - 1), { label: 'DESIGN', lw: 76, opts: progs.map(p => ({ label: p.name, tip: p.error ? 'It does not compile' : (p.cost || 0) + ' cycles a sample' })), def: 0 }));
+  ps.forEach((q, k) => { const cell = g(k), get = () => it.p && it.p[k] != null ? it.p[k] : q.def != null ? q.def : 50, a = Object.assign({ k }, A), ql = q.list, lab = user && uk[k] ? uk[k] : q.label;
+    if (ql) K.pick('mx.ip' + k, cell.x, cell.y, cell.w, 16, ib('insert.param', a, () => clamp(get() | 0, 0, ql.length - 1), { label: lab, lw, opts: ql, def: q.def }));
+    else K.slider('mx.ip' + k, cell.x, cell.y, cell.w, 16, ib('insert.param', a, get, { label: lab, lw, vw: 30, min: q.min != null ? q.min : 0, max: q.max != null ? q.max : 100, def: q.def != null ? q.def : 50, col: G.TRACK[U.track % 8] })); });
+  { const ms = App.insModes(it.type); if (ms.length) { const cell = free; // (FILTER's, MULTIMODE's: in the free cell, by group)
+    K.pick('mx.imode', cell.x, cell.y, cell.w, 16, ib('insert.mode', A, () => clamp((it.mode || 0) | 0, 0, ms.length - 1), { label: 'MODE', lw, opts: ms, def: 0, menuW: 110 })); } }
+  if (user) { const cell = free, pw = cell.w - 22, pi = it.prog != null ? it.prog : -1;
+    if (progs.length) K.pick('mx.iprog', cell.x, cell.y, pw, 16, ib('insert.prog', A, () => clamp(pi, 0, progs.length - 1), { label: 'DESIGN', lw, opts: progs.map(p => ({ label: p.name, tip: p.error ? 'It does not compile' : (p.cost || 0) + ' cycles a sample' })), def: 0 }));
     else K.label('mx.iprog0', cell.x, cell.y + 8, pw, 'NO DESIGNS: MAKE ONE', 'g5', 'small');
     K.button('mx.iedit', cell.x + pw + 2, cell.y, 20, 16, progs[pi] ? { cmd: 'design.edit', args: { value: pi }, label: '' } : { cmd: 'go.design', label: '' }); }
   if (V.hasKey(it)) V.keyRow(A, it, r.x, r.y + 22 + rows * 19, r.w); // (section 35: what it listens to; section 37: a VOCODER's voice)

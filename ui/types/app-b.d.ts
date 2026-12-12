@@ -18,6 +18,7 @@ interface S88AppApi {
   routeAmountText(m: Route): string; // (mod.js)
   /** the routes of the track's sound that move a destination: [route, its slot] */
   routesTo(dest: ModDest): [Route, number][]; // (mod.js)
+  destShown(id: string, t?: number): boolean; // (mod.js, spec 73)
   driverParts: {
     clamp(v: number, a: number, b: number): number; TABS: DriverTab[]; TNAME: string[]; TTIP: string[]; TCOL: string[]; RATES: string[]; OPN: string[];
     table(): DriverTable; DRIVES: Record<number, string[]>; drivable(pt: Partial<Patch>, tab: number, k: number): boolean; patchOf(c: CommandCtx): Partial<Patch>;
@@ -171,6 +172,8 @@ interface S88AppApi {
   /** the zone the waveform shows (and CHOP chops), -1 none */
   sampleZoneShown(): number; // (sample.js)
   useSample(g: SampleGroup | null | undefined): boolean; // (sample.js)
+  /** a sample's loop as this song plays it: a library sample's moved one (song.sampleLoops, 62.5), else its own; -1 none */
+  sampleLoopOf(s: { name?: string; user?: boolean; loop?: number | null; loopEnd?: number | null } | null | undefined): { loop: number; loopEnd: number }; // (sample.js)
   band: BandList; // (genres.js)
   bandBuild(name: string): Promise<void>; // (genres.js)
   bandMake(name: string, seed: number): Promise<SongData>; // (genres.js)
@@ -422,6 +425,8 @@ interface S88AppApi {
   designProg(s: Song): MicroProg | null;
   /** a graph compiled into what the song keeps: the program with its graph, knobs, price and error */
   designEntry(g: MicroGraph, name: string, about?: string, tool?: string): MicroProg;
+  /** (spec 72) how many knobs a design shows: 4 to 16, past the highest KNOB it reads */
+  designKnobs(g: MicroGraph): number;
   /** the design's program, listed a step a line */
   designListing(s: Song): string[];
   /** (THE RACKS) the patch read as a rack, said a cable a line, and written back as SPL */ rackOf(g: MicroGraph | null | undefined, tool?: string): { modules: RackModuleT[]; cables: { from: RackJackT; to: RackJackT; a: string; b: string; kind: string }[] }; rackSay(g: MicroGraph | null | undefined, tool?: string): string[]; rackScript(p: MicroProg | null | undefined): string;
@@ -464,7 +469,7 @@ interface S88AppApi {
   gmFamilies(): { name: string; programs: number[] }[];
   /** the sound a track is given for program p */
   gmPatch(p: number, from: Partial<Patch>): Patch | null;
-  /** THE ARCHIVE CARD (os/app/archive.js, section 72): the card as the engine has it, or null when out */
+  /** THE ARCHIVE CARD (os/app/archive.js, section 76): the card as the engine has it, or null when out */
   archiveCard(): any;
   /** the sample categories the card's samples come under */
   ARCHIVE_CATS: string[];
@@ -526,10 +531,16 @@ interface S88AppApi {
   fmPatch(kind: string, fm: number[], name: string): Patch;
   fmImport(file: string, bytes: ArrayLike<number>): Promise<{ ok: boolean; n: number; text: string }>;
   fmUserBank(kind: string, name: string): { cat: string; list: number[][] };
+  /** the bank page's bank of a kind (the one loaded, else made from the user presets) */
+  fmBankOf(kind: string): FmBank;
+  /** the bank page's bank for the FM operator in front */
+  fmBankNow(c: CommandCtx): FmBank;
 }
 interface S88ScreenApi {
   /** HI-RES's FM editor, the card's width (v-sound.js) */
   fmPanel(op: Operator, k: number, x: number, y: number, w: number, h: number): void;
   /** an algorithm's diagram in a box (v-sound.js) */
   fmDiagram(kind: string, alg: number, x: number, y: number, w: number, h: number, sel?: number): void;
+  /** the bank page in the FM editor's operators' place (v-fm.js) */
+  fmBankPanel(x: number, y: number, w: number, h: number): void;
 }

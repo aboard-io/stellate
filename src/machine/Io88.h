@@ -1,7 +1,8 @@
-// IO-88: the keyboard, the pointers (a mouse, a finger, a pencil), MIDI in (spec 13.1). The host (SDL3, CoreMIDI, a headless script) posts events
+// IO-88: the keyboard, the pointers (a mouse, a finger, a pencil), MIDI in and out (spec 13.1; out: MidiOut88.h). The host (SDL3, CoreMIDI, a headless script) posts events
 // with their machine time; the IO-88 hands each to CPU A when the machine reaches that time, in order. MIDI also goes
 // straight to the sound chips through a lock-free ring (the audio thread reads it; nothing waits for the screen).
 #pragma once
+#include "MidiOut88.h"
 #include "Scheduler.h"
 #include <array>
 #include <atomic>
@@ -57,6 +58,7 @@ public:
     void midiIn(uint8_t s, uint8_t a, uint8_t b); // any thread: to the sound chips now, and to CPU A in time
     std::function<void(const InputEvent&)> toCpu;
     MidiRing midi;
+    MidiOut88 out; // the engine's MIDI out, from the sound chips to the computer's MIDI destinations
     void runUntil(Time t) override;
     Time hostNow = 0; // the machine time the host stamps events with
 

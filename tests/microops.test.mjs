@@ -216,5 +216,137 @@ const db = x => 20 * Math.log10(x + 1e-12);
     counts.near + ' of the maths functions and ' + counts.vec + ' of the vectors within a millionth' + (bad ? ': ' + bad : ''));
 }
 
+// ---------------------------------------------------------------- (spec 72, version 4) SAMPLE regions and sixteen knobs:
+// random programs with a region (feedback through registers read before they are written, lines inside), sixteen knobs
+// read, in the core and the engine to the last bit; the verifier's refusals and prices the same
+{
+  const V = p => { const a = MC.verify(p), b = call('microVerify', p); return a.ok === b.ok && a.cost === b.cost && (a.ok || a.error === b.error); };
+  const bad = [[['SAMPLE', 0]], [['END', 0]], [['SAMPLE', 0], ['SAMPLE', 0], ['END', 0]], [['SAMPLE', 0], ['BSIDE', 2, 0, 0, 0], ['END', 0]], [['SAMPLE', 0], ['BUP', 2, 0, 8], ['BDOWN', 2, 2, 20], ['END', 0]],
+    [['KSET', 130, 0, 0, 1]], [['SAMPLE', 0], ['VBANK', 0, 2, 8, 4], ['END', 0]]];
+  const lines = P([['SAMPLE', 0], ['DWRITE', 0, 0], ['END', 0], ['BSET', 2, 0, 0, 1], ['DTAP', 3, 2, 0]], {}, { lines: [0.1] });
+  const big = P([['BSET', 2, 0, 0, 0.01], ['DTAP', 3, 2, 0], ['DWRITE', 0, 0]], {}, { lines: [10, 2, 1, 1, 1, 1, 1, 1] });
+  const ok = bad.every(c => { const p = P(c); return !MC.verify(p).ok && V(p); }) && !MC.verify(lines).ok && V(lines) && MC.verify(big).ok && V(big) && MC.verify(big).cost === 2 + 10 + 2 + 29;
+  check(ok, 'the verifier on SAMPLE regions, knobs written and the priced lines: the core and the engine refuse and price alike');
+}
+{
+  let seed = 7272; const rnd = k => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % k; };
+  const OPSR = ['BADD', 'BSUB', 'BMUL', 'BMULI', 'BADDK', 'BMULK', 'BTANH', 'BSAT', 'BMOV', 'BK', 'BCLIP', 'BMIN', 'BLAG', 'BSVF', 'BQ', 'KADD', 'KMULI', 'KLAST', 'BSEL', 'BENV', 'BPHASE'];
+  const exactly = (x, y) => (!Number.isFinite(x) && y == null) || x === Math.fround(y);
+  let n = 0, bad = '';
+  for (let t = 0; t < 150 && !bad; ++t) {
+    const init = new Array(192).fill(0); for (let k = 8; k < 128; ++k) init[k] = rnd(4) ? (rnd(2000) - 1000) / (rnd(2) ? 2500 : 250) : rnd(3) ? 0 : 50 + rnd(5000);
+    for (let k = 140; k < 192; ++k) init[k] = (rnd(2000) - 1000) / 2500;
+    const one = () => {
+      const nm = OPSR[rnd(OPSR.length)], op = IDX[nm], o = MC.OPS[op];
+      const arg = k => k === 'B' ? rnd(MC.NBUF) : k === 'K' ? (rnd(4) ? rnd(64) : 128 + rnd(12)) : k === 'W' ? (rnd(3) ? MC.KIN + rnd(40) : 140 + rnd(40)) : k === 'Q' ? rnd(16) : 0;
+      let imm = o[8] ? rnd(o[8] + 1) : nm === 'BMULI' ? (rnd(4000) - 2000) / 2100 : nm === 'BCLIP' ? 1 + rnd(3) : nm === 'BLAG' ? rnd(100) / 100 : nm === 'BQ' ? rnd(2) : 0;
+      if (nm === 'BSVF') imm = (imm & 0xFF) + 256 * rnd(5) + 2048 * rnd(2);
+      return [op, arg(o[1]), arg(o[2]), arg(o[3]), imm, rnd(6) ? 0 : 1];
+    };
+    const code = [[IDX.QLP, 0, 8, 0, 1], [IDX.QLP, 1, 9, 0, 2]];
+    for (let i = rnd(4); i > 0; --i) code.push(one());
+    code.push([IDX.SAMPLE, 0, 0, 0, 0, 0]);
+    const lns = rnd(2) ? [0.01 + rnd(10) / 1000] : [];
+    for (let i = 2 + rnd(10); i > 0; --i) code.push(one());
+    if (lns.length) { code.push([IDX.BK, 13, 10, 0, 0, 0]); code.push([IDX.DTAP, 14, 13, 0, 0, 0]); code.push([IDX.DWRITE, 0, rnd(16), 0, 0, 0]); init[10] = 1 + rnd(200); if (rnd(2)) code.push([IDX.DLOOP, rnd(16), rnd(16), 150, 0 + 16 * 13, 0]); }
+    code.push([IDX.END, 0, 0, 0, 0, 0]);
+    for (let i = rnd(4); i > 0; --i) code.push(one());
+    if (rnd(2)) { code.push([IDX.SAMPLE, 0, 0, 0, 0, 0]); for (let i = 1 + rnd(5); i > 0; --i) code.push(one()); code.push([IDX.END, 0, 0, 0, 0, 0]); }
+    init[150] = 0; init[151] = 0.3 + rnd(60) / 100; init[152] = rnd(10) / 10;
+    const p = { mc: 4, name: 'R', lines: lns, init, code }, v = MC.verify(p);
+    if (!v.ok) { bad = 'a random program refused: ' + v.error + ' ' + JSON.stringify(code); break; }
+    const m = 32 + rnd(300), inL = [], inR = []; for (let i = 0; i < m; ++i) { inL.push(Math.fround((rnd(2000) - 1000) / 1000)); inR.push(Math.fround((rnd(2000) - 1000) / 1000)); }
+    const kn = Array.from({ length: 16 }, () => rnd(101)), sr = [48000, 44100][rnd(2)];
+    const a = MC.machine(p, sr).run(inL, inR, kn), b = call('microRun', p, inL, inR, kn, sr);
+    const at = b ? a.L.findIndex((x, i) => !exactly(x, b[0][i]) || !exactly(a.R[i], b[1][i])) : 0;
+    if (at >= 0) { bad = JSON.stringify({ list: MC.listing(p), sr, kn, at, core: [a.L[at], a.R[at]], engine: b && [b[0][at], b[1][at]] }).slice(0, 2000); break; }
+    ++n;
+  }
+  // the factory's own, a sample at a time, on noise: the same
+  let s = 9; const noise = Array.from({ length: 3000 }, () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return Math.fround(((s >>> 8) / (1 << 24) - 0.5) * 0.6); });
+  const vm2 = { console, Math, Number, Object, Array, Map, Set, String, Error, JSON, Float32Array, Float64Array, Uint8Array }; vm2.window = vm2; vm.createContext(vm2);
+  vm.runInContext(readFileSync(ui('os/core/micro.js'), 'utf8'), vm2); vm.runInContext(readFileSync(ui('os/core/micro-ported.js'), 'utf8'), vm2);
+  const ownBad = Object.keys(vm2.S88Micro.OWN).filter(nm => { const p = vm2.S88Micro.OWN[nm], k = [55, 80, 40, 30], a = vm2.S88Micro.machine(p, SR).run(noise, noise, k), b = call('microRun', p, noise, noise, k, SR); return !(b && a.L.every((x, i) => exactly(x, b[0][i]) && exactly(a.R[i], b[1][i]))); });
+  check(!bad && !ownBad.length, n + ' random programs with SAMPLE regions (feedback, lines inside, sixteen knobs) the same to the last bit in the core and the engine; the factory\'s own too (' + Object.keys(vm2.S88Micro.OWN).length + ')' + (bad ? ': ' + bad : '') + (ownBad.length ? ': not ' + ownBad.join(', ') : ''));
+  // (spec 73) the newer instructions' nodes compiled: CLOCK, FEEDBACK, UP .. DOWN, TABLE, the band bank, the same in both
+  const G = (nodes, wires) => ({ nodes: Object.entries(nodes).map(([id, [type, p]]) => ({ id, type, p: p || {} })), wires: wires.map(([from, out, to, inp]) => ({ from, out, to, in: inp })) });
+  const o2 = id => [[id, 0, 'o', 'L'], [id, 0, 'o', 'R']];
+  const graphs = {
+    CLOCK: G({ i: ['IN'], o: ['OUT'], c: ['CLOCK', { beats: 0.5 }], m: ['MULT'] }, [['i', 'L', 'm', 'a'], ['c', 0, 'm', 'b'], ...o2('m')]),
+    FEEDBACK: G({ i: ['IN'], o: ['OUT'], f: ['FEEDBACK', { secs: 0.0013, fb: 0.7, damp: 0.3 }] }, [['i', 'L', 'f', 'in'], ...o2('f')]),
+    UP: G({ i: ['IN'], o: ['OUT'], u: ['UP'], d: ['FOLD', { fold: 5 }], w: ['DOWN'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'in'], ['d', 0, 'w', 'in'], ...o2('w')]),
+    TABLE: G({ i: ['IN'], o: ['OUT'], t: ['TABLE', { mode: 1, wave: 5 }] }, [['i', 'L', 't', 'in'], ...o2('t')]),
+    BANK: G({ i: ['IN'], o: ['OUT'], b: ['BANK', { bands: 8 }], e: ['ENVS'], t: ['TURN'], x: ['TIMES'], s: ['SPREAD'] }, [['i', 'L', 'b', 'in'], ['b', 0, 'e', 'bands'], ['e', 0, 't', 'bands'], ['t', 0, 'x', 'a'], ['b', 0, 'x', 'b'], ['x', 0, 's', 'bands'], ['s', 'L', 'o', 'L'], ['s', 'R', 'o', 'R']]),
+  };
+  const nodeBad = Object.entries(graphs).filter(([nm, g]) => { const c = MC.compile(g); if (!c.ok) return true; const k = [50, 50, 50, 50], a = MC.machine(c.prog, SR).run(noise, noise, k, 120, 0, 120 / 15 / SR), b = call('microRun', c.prog, noise, noise, k, SR, null, null, null, null, null, null, null, null, [120, 0, 120 / 15 / SR]); return !(b && a.L.every((x, i) => exactly(x, b[0][i]) && exactly(a.R[i], b[1][i]))); }).map(([nm]) => nm);
+  check(!nodeBad.length, 'the newer instructions\' nodes (CLOCK, FEEDBACK, UP and DOWN, TABLE, BANK) compiled, the same to the last bit in the core and the engine' + (nodeBad.length ? ': not ' + nodeBad.join(', ') : ''));
+}
+
+// ---------------------------------------------------------------- (spec 74, plan 1q) the rates: x2, x4, x8, /2, /4 around
+// a part, a SAMPLE region inside or not: the verifier's answers and prices the same, random programs the same to the bit;
+// a program of block instructions alone the same however the core's runs cut the samples (the half-bands and the
+// samples a rate down takes follow the samples run since the start, not the chunk)
+{
+  const V = p => { const a = MC.verify(p), b = call('microVerify', p); return a.ok === b.ok && a.cost === b.cost && (a.ok || a.error === b.error); };
+  const cases = [0, 1, 2, 3, 4].flatMap(r => [P([['BUP', 2, 0, 8, r], ['BTANH', 2, 2], ['BDOWN', 2, 2, 20, r]]), P([['BUP', 2, 0, 8, r], ['SAMPLE', 0], ['BLAG', 2, 2, 40, 0.1], ['END', 0], ['BDOWN', 2, 2, 20, r]])])
+    .concat([P([['BUP', 2, 0, 8, 1], ['BDOWN', 2, 2, 20, 3]]), P([['BUP', 2, 0, 8, 2], ['BDOWN', 2, 2, 20, 2]], {}, { mc: 3 }), P([['BUP', 2, 0, 8, 7], ['BDOWN', 2, 2, 20, 7]])]);
+  check(cases.every(V) && cases.slice(0, 10).every(p => MC.verify(p).ok) && cases.slice(10).every(p => !MC.verify(p).ok), 'the rates: the verifier\'s answers and prices the same in the core and the engine (each rate, a region inside, a DOWN at another rate, version 3, a rate of 7)');
+  let seed = 7474; const rnd = k => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % k; };
+  const OPSB = ['BADD', 'BSUB', 'BMUL', 'BMULI', 'BTANH', 'BSAT', 'BMOV', 'BCLIP', 'BMIN', 'BLAG', 'BFOLD', 'BSVF'], OPSK = ['BK', 'BADDK', 'BQ', 'QLP', 'KLAST', 'KADD', 'BPHASE'];
+  const exactly = (x, y) => (!Number.isFinite(x) && y == null) || x === Math.fround(y);
+  let n = 0, cut = 0, bad = '';
+  for (let t = 0; t < 200 && !bad; ++t) {
+    const pool = rnd(2) ? OPSB : OPSB.concat(OPSK);
+    const init = new Array(192).fill(0); for (let k = 8; k < 128; ++k) init[k] = rnd(4) ? (rnd(2000) - 1000) / 2500 : rnd(3) ? 0 : 50 + rnd(5000);
+    const one = () => {
+      const nm = pool[rnd(pool.length)], op = IDX[nm], o = MC.OPS[op];
+      const arg = k => k === 'B' ? rnd(MC.NBUF) : k === 'K' ? rnd(64) : k === 'W' ? MC.KIN + 20 + rnd(40) : k === 'Q' ? rnd(16) : 0;
+      let imm = o[8] ? rnd(o[8] + 1) : nm === 'BMULI' ? (rnd(4000) - 2000) / 1500 : nm === 'BCLIP' ? 1 + rnd(3) : nm === 'BLAG' ? rnd(100) / 100 : nm === 'BQ' ? rnd(2) : nm === 'QLP' ? 0.5 + rnd(4) : 0;
+      if (nm === 'BSVF') imm = (imm & 0xFF) + 256 * rnd(5) + 2048 * rnd(2);
+      return [op, arg(o[1]), arg(o[2]), arg(o[3]), imm, rnd(6) ? 0 : 1];
+    };
+    const code = [];
+    for (let i = rnd(3); i > 0; --i) code.push(one());
+    for (let pr = 1 + rnd(2); pr > 0; --pr) {
+      const r = rnd(5);
+      code.push([IDX.BUP, rnd(16), rnd(16), 8 + 13 * pr, r, rnd(6) ? 0 : 1]);
+      for (let i = rnd(4); i > 0; --i) code.push(one());
+      if (rnd(2)) { code.push([IDX.SAMPLE, 0, 0, 0, 0, 0]); for (let i = 1 + rnd(5); i > 0; --i) code.push(one()); code.push([IDX.END, 0, 0, 0, 0, 0]); }
+      for (let i = rnd(3); i > 0; --i) code.push(one());
+      code.push([IDX.BDOWN, rnd(16), rnd(16), 40 + 13 * pr, r, rnd(6) ? 0 : 1]);
+      for (let i = rnd(3); i > 0; --i) code.push(one());
+    }
+    const p = { mc: 4, name: 'R', lines: [], init, code }, v = MC.verify(p);
+    if (!v.ok) { bad = 'a random program refused: ' + v.error + ' ' + JSON.stringify(code); break; }
+    const m = 32 + rnd(400), inL = [], inR = []; for (let i = 0; i < m; ++i) { inL.push(Math.fround((rnd(2000) - 1000) / 1000)); inR.push(Math.fround((rnd(2000) - 1000) / 1000)); }
+    const kn = [rnd(101), rnd(101), rnd(101), rnd(101)], sr = [48000, 44100][rnd(2)];
+    const a = MC.machine(p, sr).run(inL, inR, kn), b = call('microRun', p, inL, inR, kn, sr);
+    const at = b ? a.L.findIndex((x, i) => !exactly(x, b[0][i]) || !exactly(a.R[i], b[1][i])) : 0;
+    if (at >= 0) { bad = JSON.stringify({ list: MC.listing(p), sr, kn, at, core: [a.L[at], a.R[at]], engine: b && [b[0][at], b[1][at]] }).slice(0, 2000); break; }
+    ++n;
+  }
+  // a clean chain (each register written before it is read) at each rate, a region inside or not: the core's cut in runs
+  // of 1 to 70 samples, the engine's in one
+  for (let r = 0; r < 5 && !bad; ++r) for (const reg of [false, true]) {
+    const code = [['BUP', 2, 0, 8, r], ['BMULI', 2, 2, 0, 3], ['BTANH', 2, 2], ['BLAG', 3, 2, 40, 0.3]].concat(reg ? [['SAMPLE', 0], ['BMULI', 4, 4, 0, 0.8], ['BMULI', 5, 3, 0, 0.2], ['BADD', 4, 4, 5], ['BMOV', 6, 4], ['END', 0]] : [['BMOV', 6, 3]])
+      .concat([['BDOWN', 7, 6, 60, r], ['BMOV', 0, 7], ['BMOV', 1, 7]]);
+    const p = P(code);
+    const m = 2000, inL = Array.from({ length: m }, () => Math.fround((rnd(2000) - 1000) / 1000)), b = call('microRun', p, inL, inL, [50, 50, 50, 50], SR);
+    const mc2 = MC.machine(p, SR), yL = [];
+    for (let i0 = 0; i0 < m;) { const k = Math.min(m - i0, 1 + rnd(70)); yL.push(...mc2.run(inL.slice(i0, i0 + k), inL.slice(i0, i0 + k), [50, 50, 50, 50]).L); i0 += k; }
+    const at2 = b ? yL.findIndex((x, i) => !exactly(x, b[0][i])) : 0;
+    if (at2 >= 0) bad = 'cut: rate ' + r + (reg ? ' (a region)' : '') + ' at ' + at2;
+    else ++cut;
+  }
+  check(!bad, n + ' random programs with rates (x2, x4, x8, /2, /4; a region inside some) the same to the last bit in the core and the engine; ' + cut + ' clean chains at each rate the same cut in runs of 1 to 70' + (bad ? ': ' + bad : ''));
+  // a DESIGN: an UP at each rate round a FOLD, and a Z1 loop inside one, compiled the same in both
+  const G = (nodes, wires) => ({ nodes: Object.entries(nodes).map(([id, [type, pp]]) => ({ id, type, p: pp || {} })), wires: wires.map(([from, out, to, inp]) => ({ from, out, to, in: inp })) });
+  let s = 11; const noise = Array.from({ length: 2000 }, () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return Math.fround(((s >>> 8) / (1 << 24) - 0.5) * 0.6); });
+  const gs = [0, 1, 2, 3, 4].map(r => G({ i: ['IN'], o: ['OUT'], u: ['UP', { rate: r }], d: ['FOLD', { fold: 5 }], w: ['DOWN'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'in'], ['d', 0, 'w', 'in'], ['w', 0, 'o', 'L'], ['w', 0, 'o', 'R']]))
+    .concat([G({ i: ['IN'], o: ['OUT'], u: ['UP', { rate: 3 }], a: ['ADD'], z: ['Z1'], g: ['GAIN', { amt: 0.9 }], w: ['DOWN'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'a', 'a'], ['a', 0, 'z', 'in'], ['z', 0, 'g', 'in'], ['g', 0, 'a', 'b'], ['a', 0, 'w', 'in'], ['w', 0, 'o', 'L'], ['w', 0, 'o', 'R']])]);
+  const gBad = gs.map((g, i) => { const c = MC.compile(g); if (!c.ok) return i + ' ' + c.error; const want = i === 5 ? 3 : i; const bu = c.prog.code.find(x => x[0] === 'BUP'), bd = c.prog.code.find(x => x[0] === 'BDOWN'); if ((bu[4] || 0) !== want || (bd[4] || 0) !== want || (want > 0) !== (c.prog.mc === 4)) return i + ' rate'; if (i === 5 && !c.prog.code.some(x => x[0] === 'SAMPLE')) return i + ' no region'; const k = [50, 50, 50, 50], a = MC.machine(c.prog, SR).run(noise, noise, k), b = call('microRun', c.prog, noise, noise, k, SR); return b && a.L.every((x, j) => exactly(x, b[0][j])) ? '' : i + ' differs'; }).filter(x => x);
+  check(!gBad.length, 'DESIGN: an UP at each rate (its DOWN at the same), and a one-sample loop inside a /2, compiled and the same to the bit in both' + (gBad.length ? ': ' + gBad.join(', ') : ''));
+}
+
 if (failures) { console.log(failures + ' FAILED'); process.exit(1); }
 console.log('all passed');

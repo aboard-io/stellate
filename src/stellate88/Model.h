@@ -367,7 +367,9 @@ struct Driver {
 // trade); keyPad -1 the whole track, 0..7 one pad of a DRUMS key (the kick); keyHp the key's high-pass (0 off, 1..127
 // on the LOW CUT's scale, 20..500 Hz), so the bass does not pump the detector. Missing: -1, -1, 0: as ever.
 // prog (section 49): a USER insert's program, an index into song.micro (-1: none, it passes the track dry)
-struct InsertSlot { int type = INS_OFF; float p[4] = { 50, 50, 50, 50 }; int steps = 0xFFFF; float mix = 100; int mode = 0; int on = 1;
+struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
+                    int steps = 0xFFFF; float mix = 100; int mode = 0; int on = 1;
+                    float gain = 0; // (spec 74) dB on a library insert's wet: its preset's loudness trim (s88level inserts)
                     int key = -1, keyPad = -1; float keyHp = 0; int prog = -1;
                     // CONVOLVER (49.6): the sample its impulse is (a name; found in the bank by resolveSamples, off the audio thread)
                     std::string ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
@@ -604,6 +606,7 @@ struct Track {
     // MIDI out (section 60): the port its notes go to (0 none, 1..4: A..D), on a channel; LOCAL off, it sounds no voice
     int midiPort = 0, midiOutCh = 1;
     bool midiLocal = true;
+    bool console = false; // CHIP (63.1): on the CONSOLE bus, its chip voices mixed with the other tracks' there
     int dac = -1; // the track's own converter (DAC_*), or -1: the song's (machine.dac)
     int para = PARA_OFF, paraTrig = PT_ANY; // PARAPHONIC (section 65): a POLY track's voicing, its trigger
     PlaceSettings place;                    // PLACE (section 67): where it sits around the listener
@@ -746,9 +749,10 @@ struct GroupBus {
 };
 // ---- KEY ZONES (section 59): the keys a track takes from MIDI in and the screen's keys. A zone sends the keys from lo
 // to hi (on channel ch, 0 any; struck between vlo and vhi) to track t, moved tr semitones (a DRUMS track: its LOW key is
-// pad 1); pedal: the sustain pedal reaches it. None (every song before): the input goes where it always went
+// pad 1); pedal: the sustain pedal reaches it; thru: its keys as played out on MIDI port 1..4 (0 OFF; section 60.5). None
+// (every song before): the input goes where it always went
 constexpr int maxZones = 8;
-struct KeyZone { int t = 0, lo = 0, hi = 127, ch = 0, tr = 0, vlo = 1, vhi = 127, pedal = 1; };
+struct KeyZone { int t = 0, lo = 0, hi = 127, ch = 0, tr = 0, vlo = 1, vhi = 127, pedal = 1, thru = 0; };
 struct Song {
     std::string name;
     std::vector<mc::Prog> micro; // the song's microcode programs (section 49): its USER inserts' (song.micro)
@@ -769,7 +773,7 @@ struct Song {
     int nGroups = 0;
     int outOf(const Track& t) const { return t.out >= 1 && t.out <= nGroups ? t.out : 0; } // a GROUP the song has, else 0
     int fxOrder[numFx] = { 0, 1, 2 }; // the chain (section 3.1): the slots in order, each feeding the next by its feed
-    int fxPin = 0;                    // the order was set by hand (the screen and the composer keep the reverbs last otherwise)
+    int fxPin = 0;                    // the order was set by hand (a slot moved, REVERB LAST); nothing re-orders it on its own
     float master = 85;
     std::vector<Scene> scenes;
     std::vector<Section> sections;
@@ -792,6 +796,7 @@ struct Song {
     MachineSettings machine;     // the converter (section 20)
     RemixSettings remix;         // ---- DSP-88 REMIX
     std::map<std::string, std::string> pron; // the song's own pronunciations: a word to ARPAbet (song.pron)
+    std::map<std::string, std::array<int, 2>> sampleLoops; // (62.5) a library sample's loop moved for this song: its name to [start, end)
     std::array<KeyZone, maxZones> zones; // KEY ZONES (section 59): the first nZones are the song's
     int nZones = 0;
 };

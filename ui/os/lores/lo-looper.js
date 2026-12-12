@@ -1,5 +1,5 @@
 // STELLATE 88: LO-RES LOOPER (docs/STELLATE88.md 60; HI-RES's LOOPER), a card of MORE. The input's level, the
-// FOOTSWITCH and its MIDI CC; the loop picked: its state, where it plays, REC, PLAY, DUB, STOP, UNDO, REDO, HALF,
+// FOOTSWITCH, MONITOR, the round trip's TRIM and its MIDI CC; the loop picked: its state, where it plays, REC, PLAY, DUB, STOP, UNDO, REDO, HALF,
 // DOUBLE, REVERSE, CLEAR, LEVEL, FADE, the track it plays through, KEEP. The commands: os/app/looper.js.
 (function () {
 'use strict';
@@ -9,13 +9,14 @@ const COL = { EMPTY: 'g5', ARMED: 'amber', REC: 'rec', DUB: 'rec', PLAY: 'select
 const B = (/** @type {string} */ cmd, /** @type {CommandArgs} */ args, /** @type {string} */ label, /** @type {string} */ icon, /** @type {Partial<ButtonOpts>} */ o = {}) => ({ btn: Object.assign({ cmd, args, label, icon }, o) });
 LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper', tip: 'Four loops from the input, locked to the bars',
   covers: ['loop.pick', 'loop.cycle', 'loop.rec', 'loop.play', 'loop.dub', 'loop.stop', 'loop.undo', 'loop.redo', 'loop.clear', 'loop.half', 'loop.double', 'loop.reverse',
-    'loop.level', 'loop.fade', 'loop.track', 'loop.cc', 'loop.learn', 'loop.bar', 'loop.keep'],
+    'loop.level', 'loop.fade', 'loop.track', 'loop.cc', 'loop.learn', 'loop.bar', 'loop.keep', 'loop.monitor', 'loop.trim'],
   draw(r, p) {
     const b = LO.header(r, p), k = M.looper.sel | 0, l = A.loopOf(k), a = { k };
     /** @type {LoRows} */
     const rows = [
       { h: 12, draw: (x, y, w) => { K.meter(x, y + 3, w, 6, (M.audioRec && M.audioRec.input) || 0, {}); K.region(x, y, w, 12, { id: 'lo.lp.in', tip: 'The input level' }); } },
       { row: [B('loop.cycle', {}, 'FOOTSWITCH', '', { primary: true, icon: null })] },
+      { row: [B('loop.monitor', {}, 'MONITOR', '', { col: 'amber', icon: null }), { num: 'loop.trim', label: 'TRIM', o: { min: -100, max: 100, fmt: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v } }] },
       { row: [0, 1, 2, 3].map(i => B('loop.pick', { k: i }, String(i + 1), '', { icon: null, col: 'select' })) },
       { head: 'LOOP ' + (k + 1) + ': ' + A.loopWord(l) + (l.steps ? ' · ' + A.loopLen(l) : '') },
       { h: 10, draw: (x, y, w) => { G.well(x, y + 1, w, 8, 'well'); if (l.frames > 0) G.fill(x + 1, y + 2, Math.max(1, (w - 2) * Math.max(0, Math.min(1, l.pos))), 6, COL[l.state] || 'select');

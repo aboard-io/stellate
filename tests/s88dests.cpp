@@ -84,8 +84,16 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     if (drums) { kit = ",\"kit\":["; for (int k = 0; k < 8; ++k) kit += std::string(k ? "," : "") + patch; kit += "]"; }
     // (PLACE's three, section 67: heard with the track placed, PHONES, a few metres off)
     if (d.field == F_T_PLACE) ins0 = ",\"place\":{\"render\":\"PHONES\",\"az\":30,\"el\":10,\"dist\":4}";
+    // (spec 73: a USER insert's P5..P16, heard through a program whose level is the twelve knobs' sum)
+    std::string micro;
+    if (need == "USER") {
+        micro = ",\"micro\":[{\"mc\":4,\"name\":\"K\",\"code\":[[\"KADD\",8,128,129]";
+        for (int k = 130; k < 140; ++k) micro += ",[\"KADD\",8,8," + std::to_string(k) + "]";
+        micro += ",[\"KMULI\",8,8,0,0.16666],[\"BMULK\",0,0,8],[\"BMULK\",1,1,8]]}]";
+        ins0 = ",\"inserts\":[{\"type\":\"USER\",\"prog\":0,\"mix\":100},{\"type\":\"USER\",\"prog\":0,\"mix\":100},{\"type\":\"USER\",\"prog\":0,\"mix\":100}]";
+    }
     std::string ins = !ins0.empty() ? ins0 : !kit.empty() ? kit : need == "INSERT" ? ",\"inserts\":[{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80}]" : "";
-    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":" + std::string(drums ? "3" : mono ? "1" : "0") +
+    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80" + micro + ",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::string(drums ? "3" : mono ? "1" : "0") +
            ",\"level\":80,\"pan\":0,\"sends\":[30,30,30],\"eq\":{\"on\":1,\"mid\":96},\"follow\":\"OFF\",\"lyric\":\"sa ta ka fa\",\"patch\":" + patch + ins +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"lanes\":" + lanes + "}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
            "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"HALL\",\"ret\":80},{\"type\":\"PING-PONG\",\"ret\":80" +

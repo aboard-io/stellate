@@ -1,6 +1,7 @@
 // STELLATE 88 core: FM6 and FM4 (docs/STELLATE88.md 70), the voice an operator of either kind carries: its numbers edited
-// one at a time (fm.value), its banks read and written (S88Fm, os/core/fm.js) through a file, a drop or MIDI. No
-// drawing: HI-RES's editor is V.fmPanel (v-sound.js), LO-RES's its FM view (lo-sound.js).
+// one at a time (fm.value), its banks read and written (S88Fm, os/core/fm.js) through a file, a drop or MIDI; the bank
+// page's bank of 32 (U.fmBank: listed, reordered, renamed, heard, sent to a track, saved). No drawing: HI-RES's editor
+// is V.fmPanel (v-fm.js) and its BANK view V.fmBankPanel, LO-RES's its FM and BANK views (lo-sound.js).
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -116,6 +117,10 @@ const BANK_MAX = 14;
 /** @param {string} file @param {ArrayLike<number>} bytes @returns {Promise<{ ok: boolean, n: number, text: string }>} */
 A.fmImport = async (file, bytes) => {
   const r = F.parse(bytes);
+  if (!r.voices.length && r.perfs.length) { // (performances alone: the bank page shows them with its bank)
+    const b = A.fmBankOf(U.fmBank ? U.fmBank.kind : 'FM4'); b.perfs = b.perfs.concat(r.perfs); b.kept = b.kept.concat(r.kept);
+    const t = r.perfs.length + (r.perfs.length === 1 ? ' performance' : ' performances') + ' read'; Host.say(t); return { ok: true, n: 0, text: t };
+  }
   if (!r.voices.length) { const t = r.errors.length ? 'No voices read from ' + file + ': ' + r.errors[0] : file + ' holds no FM voices'; Host.say(t); return { ok: false, n: 0, text: t }; }
   const cat = (String(file || 'BANK').replace(/\.[a-z0-9]+$/i, '').toUpperCase().replace(/[^A-Z0-9 .\-]/g, ' ').replace(/\s+/g, ' ').trim() || 'BANK').slice(0, BANK_MAX);
   const taken = new Set((L.user.patches || []).map(u => u.name));
@@ -134,7 +139,11 @@ A.fmImport = async (file, bytes) => {
       window.S88Doc.dispatch([O.set(PP(c).concat('ops', k), o)], { label: 'FM VOICE IN' });
     }
   } else { Object.assign(U.files, { tab: 2, kind: 'patches', cat, q: '', feel: 'ALL', sel: -1 }); Host.go('files'); }
-  const t = (r.voices.length === 1 ? r.voices[0].name + ' read' : r.voices.length + ' voices read into ' + cat) + (r.errors.length ? '. ' + r.errors.length + ' not: ' + r.errors[0] : '');
+  if (r.voices.length > 1 || r.perfs.length || r.kept.length) { // (the bank page takes the file: its first kind's voices, what came with them)
+    const kind = r.voices.length ? r.voices[0].kind : 'FM4', mine = r.voices.filter(v => v.kind === kind).slice(0, 32);
+    U.fmBank = { kind, name: cat, voices: Array.from({ length: 32 }, (_, i) => mine[i] ? mine[i].fm.slice() : F.INIT[kind].slice()), perfs: r.perfs, kept: r.kept }; U.fmSlot = 0;
+  }
+  const t = (r.voices.length === 1 ? r.voices[0].name + ' read' : r.voices.length + ' voices read into ' + cat) + (r.perfs.length ? ', ' + r.perfs.length + (r.perfs.length === 1 ? ' performance' : ' performances') : '') + (r.errors.length ? '. ' + r.errors.length + ' not: ' + r.errors[0] : '');
   Host.say(t); return { ok: true, n: r.voices.length, text: t };
 };
 // the voices of a kind among the user presets: those in the category of the one named as the sound in front, else all
@@ -148,6 +157,31 @@ const userBank = (kind, name) => {
 };
 A.fmUserBank = userBank;
 const safe = (/** @type {string} */ s) => String(s || 'VOICE').trim().replace(/[^A-Za-z0-9 _\-]/g, '').replace(/\s+/g, '_') || 'VOICE';
+// ======================================================================= the bank page's bank
+// the one loaded (LOAD BANK), else one made from the user presets of the kind (as SAVE BANK gathers them), INIT past them
+/** @param {string} kind @returns {FmBank} */
+A.fmBankOf = kind => {
+  if (U.fmBank && U.fmBank.kind === kind) return U.fmBank;
+  const pt = A.patch(), b = userBank(kind, pt ? pt.name : '');
+  U.fmBank = { kind, name: b.cat, voices: Array.from({ length: 32 }, (_, i) => b.list[i] ? b.list[i].slice() : F.INIT[kind].slice()), perfs: [], kept: [] };
+  return U.fmBank;
+};
+// the kind the page shows: the FM operator's in front, else the bank's, else FM6
+const bankKind = (/** @type {CommandCtx} */ c) => { const k = fmK(c), o = k >= 0 ? opOf(c, k) : null; return o ? o.type : U.fmBank ? U.fmBank.kind : 'FM6'; };
+A.fmBankNow = (/** @type {CommandCtx} */ c) => A.fmBankOf(bankKind(c));
+const slotOk = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (a.i | 0) >= 0 && (a.i | 0) < 32 && a.i === (a.i | 0);
+const genSlot = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ i: rnd(r, 32) });
+// a voice onto a track's sound: in place of its first FM operator of the kind, else in A (made that kind)
+/** @param {number} t @param {string} kind @param {number[]} fm @param {{ label: string, merge?: string }} o */
+const toTrack = (t, kind, fm, o) => {
+  const tr = M.song.tracks[t]; if (!tr || tr.mode === 3 || !tr.patch) return false;
+  const ops = tr.patch.ops; let k = ops.findIndex(q => q && q.type === kind); const same = k >= 0; if (k < 0) k = 0;
+  const op = Object.assign(O.clone(ops[k]), same ? {} : Object.assign(M.opTypeDefaults(kind), { type: kind, wave: 0, unison: 1 }), { fm: fm.slice() });
+  window.S88Doc.dispatch([O.set(['tracks', t, 'patch', 'ops', k], op)], o); return true;
+};
+/** @type {ReturnType<typeof setTimeout> | null} */
+let hearOff = null;
+
 // MIDI in: a voice or a bank, read while LISTEN is on
 M.onMidiSysex = b => { if (!U.fmListen || !F.looks(b)) return; A.fmImport('MIDI IN', b).then(r => { if (r.ok) U.fmListen = false; }); };
 
@@ -169,8 +203,8 @@ C.defs('fm', [
     run: (c, a) => { U.fmWide = A.fmWideOp() === (a.k | 0) ? -1 : a.k | 0; U.fmWideT = U.track; U.op = a.k | 0; if (U.page !== 'sound') Host.go('sound'); } },
   { id: 'fm.op', args: { k: 'int', op: 'int' }, label: (c, a) => 'OP ' + a.op, noIcon: 'its number', when: (c, a) => { const o = opOf(c, a.k | 0); return !!o && isFm(o) && a.op >= 1 && a.op <= (o.type === 'FM6' ? 6 : 4); }, needs: needFm,
     on: (c, a) => (U.fmOp || 1) === a.op, tip: (c, a) => 'Show operator ' + a.op, gen: (c, r) => { const k = fmK(c); return k < 0 ? null : { k, op: 1 + rnd(r, 4) }; }, run: (c, a) => { U.fmOp = a.op; } },
-  { id: 'fm.view', args: { v: 'int' }, label: 'FM VIEW', short: (c, a) => a.v ? 'KEYS' : 'ENVELOPE', noIcon: 'its label', on: (c, a) => (U.fmView || 0) === a.v, when: (c, a) => a.v === 0 || a.v === 1,
-    tip: (c, a) => a.v ? 'Each operator\'s keyboard scaling and velocity' : 'Each operator\'s envelope, level and pitch', gen: (c, r) => ({ v: rnd(r, 2) }), run: (c, a) => { U.fmView = a.v; } },
+  { id: 'fm.view', args: { v: 'int' }, label: 'FM VIEW', short: (c, a) => ['ENVELOPE', 'KEYS', 'BANK'][a.v] || 'ENVELOPE', noIcon: 'its label', on: (c, a) => (U.fmView || 0) === a.v, when: (c, a) => a.v === 0 || a.v === 1 || a.v === 2,
+    tip: (c, a) => ['Each operator\'s envelope, level and pitch', 'Each operator\'s keyboard scaling and velocity', 'The bank of 32: hear, send, reorder, rename, save'][a.v] || '', gen: (c, r) => ({ v: rnd(r, 3) }), run: (c, a) => { U.fmView = a.v; } },
   { id: 'fm.name', args: { k: 'int' }, label: 'VOICE NAME', noIcon: 'text', when: kOk, needs: needFm, tip: 'Name the voice: ten characters, as the file holds it',
     prompt: { title: 'THE VOICE\'S NAME', text: 'Ten characters:', value: c => { const k = fmK(c), o = k >= 0 ? opOf(c, k) : null; return o ? F.name(o.type, A.fmVoice(o)) : ''; }, max: 10, upper: true },
     gen: (c, r) => { const k = fmK(c); return k < 0 ? null : { k, value: 'VOICE ' + rnd(r, 99) }; },
@@ -188,6 +222,31 @@ C.defs('fm', [
   { id: 'fm.send', args: { k: 'int' }, label: 'SEND VOICE', short: 'SEND', icon: 'play', when: kOk, needs: needFm, tip: 'Send the voice out over MIDI, to a synth that reads it', gen: genK,
     run: (c, a) => { const o = /** @type {Operator} */ (opOf(c, a.k | 0)), b = F.single(o.type, A.fmVoice(o));
       return M.enableMidi().then(() => { const n = M.midiSysex(b, 0); Host.say(n ? 'Sent to ' + n + (n === 1 ? ' output' : ' outputs') : 'No MIDI output to send to'); return null; }); } },
+  // ---- the bank page: 32 slots, the slot picked (U.fmSlot); a slot heard, sent, moved, named, stored; the bank saved
+  { id: 'fm.slot', args: { i: 'int' }, label: (c, a) => { const b = A.fmBankNow(c), v = b.voices[a.i | 0]; return String((a.i | 0) + 1).padStart(2, '0') + ' ' + (v ? F.name(b.kind, v) : ''); }, noIcon: 'its name',
+    when: slotOk, on: (c, a) => (U.fmSlot | 0) === a.i, tip: 'Pick this slot of the bank', gen: genSlot, run: (c, a) => { U.fmSlot = a.i | 0; } },
+  { id: 'fm.slotHear', args: { i: 'int' }, label: 'HEAR', icon: 'speaker', when: (c, a) => slotOk(c, a) && !c.drum, whyNot: 'A drum track has no sound to hear it on',
+    tip: 'Put the slot\'s voice on the sound and play a note', gen: genSlot,
+    run: (c, a) => { const b = A.fmBankNow(c), n = Math.max(24, Math.min(96, 60 + (U.oct | 0) * 12)); U.fmSlot = a.i | 0;
+      if (!toTrack(c.t, b.kind, b.voices[a.i | 0], { label: 'FM HEAR', merge: 'fm.hear' })) return;
+      if (M.start) M.start(); if (hearOff) { clearTimeout(hearOff); if (M.noteOff) M.noteOff(c.t, n); }
+      if (M.noteOn) M.noteOn(c.t, n, 100); hearOff = setTimeout(() => { hearOff = null; if (M.noteOff) M.noteOff(c.t, n); }, 700); } },
+  { id: 'fm.slotSend', args: { i: 'int', t: 'int?' }, label: 'SEND', icon: 'right', when: (c, a) => { const tr = c.s.tracks[a.t != null ? a.t : c.t]; return slotOk(c, a) && !!tr && tr.mode !== 3; },
+    whyNot: 'Pick a track that is not a drum track', tip: (c, a) => 'Put the slot\'s voice on ' + ((c.s.tracks[a.t != null ? a.t : c.t] || { name: 'the track' }).name || 'the track'),
+    gen: (c, r) => ({ i: rnd(r, 32), t: rnd(r, c.s.tracks.length) }),
+    run: (c, a) => { const b = A.fmBankNow(c), t = a.t != null ? a.t : c.t, v = b.voices[a.i | 0]; if (toTrack(t, b.kind, v, { label: 'FM SEND' })) Host.say(F.name(b.kind, v) + ' to ' + (c.s.tracks[t].name || 'the track')); } },
+  { id: 'fm.slotMove', args: { i: 'int', d: 'int' }, label: (c, a) => a.d < 0 ? 'UP' : 'DOWN', icon: (c, a) => a.d < 0 ? 'up' : 'down', when: (c, a) => slotOk(c, a) && (a.d === -1 || a.d === 1) && (a.i | 0) + a.d >= 0 && (a.i | 0) + a.d < 32,
+    whyNot: 'The slot is at the end of the bank', tip: (c, a) => a.d < 0 ? 'Move the slot up the bank' : 'Move the slot down the bank', gen: (c, r) => ({ i: 1 + rnd(r, 30), d: r() < 0.5 ? -1 : 1 }),
+    run: (c, a) => { const b = A.fmBankNow(c), i = a.i | 0, j = i + a.d, v = b.voices; [v[i], v[j]] = [v[j], v[i]]; U.fmSlot = j; } },
+  { id: 'fm.slotName', args: { i: 'int' }, label: 'NAME', icon: 'rename', when: slotOk, tip: 'Rename the slot\'s voice: ten characters',
+    prompt: { title: 'THE VOICE\'S NAME', text: 'Ten characters:', value: (c, a) => { const b = A.fmBankNow(c); return F.name(b.kind, b.voices[a.i | 0] || []); }, max: 10, upper: true },
+    gen: (c, r) => ({ i: rnd(r, 32), value: 'SLOT ' + rnd(r, 99) }), run: (c, a) => { const b = A.fmBankNow(c); F.setName(b.kind, b.voices[a.i | 0], String(a.value || '')); } },
+  { id: 'fm.slotStore', args: { i: 'int' }, label: 'STORE', icon: 'save', when: (c, a) => { const k = fmK(c), o = k >= 0 ? opOf(c, k) : null; return slotOk(c, a) && !!o && o.type === A.fmBankNow(c).kind; },
+    whyNot: 'The sound has no FM operator of the bank\'s kind', needs: needFm, tip: 'Store the sound\'s FM voice in the slot', gen: genSlot,
+    run: (c, a) => { const b = A.fmBankNow(c), v = A.fmVoice(/** @type {Operator} */ (opOf(c, fmK(c)))); b.voices[a.i | 0] = v.slice(); Host.say(F.name(b.kind, v) + ' in slot ' + ((a.i | 0) + 1)); } },
+  { id: 'fm.bankSave', args: {}, label: 'SAVE BANK', short: 'SAVE', icon: 'save', tip: 'Save the bank of 32 as a file (.syx), its performances with it', gen: () => ({}),
+    run: c => { const b = A.fmBankNow(c);
+      if (!Host.download(safe(b.name) + '.syx', F.bankFile(b.kind, b.voices, b), 'application/octet-stream')) Host.say('The file could not be saved here'); else Host.say('Saved ' + b.name); } },
   { id: 'fm.listen', args: {}, label: 'LISTEN', icon: 'rec', on: () => !!U.fmListen, tip: () => U.fmListen ? 'Stop waiting for a voice over MIDI' : 'Wait for a voice or a bank sent over MIDI, and read it in', gen: () => ({}),
     run: () => { U.fmListen = !U.fmListen; if (U.fmListen) { M.enableMidi(); Host.say('Waiting for a voice over MIDI'); } } },
 ]);

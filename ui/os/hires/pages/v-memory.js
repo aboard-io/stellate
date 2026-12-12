@@ -74,7 +74,7 @@ function draw(r) {
   slot('mem.gm', gx, y, sw, sh, gm ? 'THE GM CARD · IN' : 'GM · EMPTY SLOT',
     gm ? (gin ? [B(gmc ? gmc.bytes : 0) + (gmc && gmc.used ? ' · PLAYING' : ''), '128 SOUNDS · DRUMS'] : [window.S88.cardError ? 'IT WOULD NOT GO IN' : 'GOING IN...']) : ['128 GM SOUNDS', 'AND A DRUM KIT'], gm,
     { col: gmc && gmc.used ? 't3d' : 't4d', cmd: 'machine.gm', tip: gm ? 'THE GM CARD is in: take it out' : 'Put THE GM CARD in: the 128 General MIDI sounds and a drum kit' });
-  // THE ARCHIVE CARD (section 72): its own slot beside it
+  // THE ARCHIVE CARD (section 76): its own slot beside it
   const ax = gx + sw + 6, ain = !!arc || (ar && !!(window.S88.cardIn && window.S88.cardIn('ARCHIVE')));
   slot('mem.archive', ax, y, sw, sh, ar ? 'ARCHIVE · IN' : 'ARCHIVE · EMPTY',
     ar ? (ain ? [B(arc ? arc.bytes : 0) + (arc && arc.used ? ' · PLAYING' : ''), (arc ? arc.samples : 0) + ' SAMPLES'] : [window.S88.cardError ? 'IT WOULD NOT GO IN' : 'GOING IN...']) : ['OLD VOICES', 'AND DANCE HITS'], ar,

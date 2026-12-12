@@ -31,13 +31,30 @@ void Looper::setBuffers(int k, void* mem, long cap) {
     l.touched = reinterpret_cast<uint64_t*>(l.buf + 4 * cap);
     l.cap = cap;
     l.state = LP_EMPTY; l.pend = -1; l.len = 0; l.steps = 0; l.job = -1;
-    l.canUndo = l.canRedo = l.baseLayer = l.rev = l.free = l.oneBar = l.waitStart = false;
+    l.rev = l.free = l.oneBar = l.waitStart = false;
+    resetUndo(l, false);
+}
+
+// the UNDO stack emptied: as many layer slots as fit the undo buffer at this length (8 at most); base: UNDO under them
+// empties the loop (the first recording)
+void Looper::resetUndo(Loop& l, bool base) {
+    l.nSlots = int(std::clamp(l.len > 0 ? l.cap / l.len : 1L, 1L, long(loopUndoLayers)));
+    l.lay0 = l.nApplied = l.nRedo = l.dubSlot = l.jobSlot = 0;
+    l.baseOn = base; l.baseUndone = false;
+    flags(l);
+}
+
+void Looper::flags(Loop& l) {
+    l.canUndo = l.nApplied > 0 || (l.baseOn && !l.baseUndone);
+    l.canRedo = l.baseUndone || l.nRedo > 0;
 }
 
 void Looper::reset() {
     for (Loop& l : L) {
         l.state = LP_EMPTY; l.pend = -1; l.len = 0; l.steps = 0; l.job = -1; l.peak = 0; l.pos = 0;
-        l.canUndo = l.canRedo = l.baseLayer = l.rev = l.free = l.oneBar = l.waitStart = false;
+        l.rev = l.free = l.oneBar = l.waitStart = false;
+        resetUndo(l, false);
+        ++l.ver;
     }
     tempoReq = 0;
 }
@@ -48,14 +65,21 @@ bool Looper::hasContent() const {
 }
 
 bool Looper::active() const {
-    if (tempoReq > 0) return true;
+    if (tempoReq > 0 || monitor) return true;
     for (const Loop& l : L) if (l.buf != nullptr && (l.state != LP_EMPTY || l.job >= 0)) return true;
     return false;
 }
 
+// a new layer on the stack (the layers taken off are gone; the stack full, its oldest goes, and with it the way back
+// to the first recording)
 void Looper::startDub(Loop& l) {
-    std::memset(l.touched, 0, (size_t(l.len) / 64 + 1) * sizeof(uint64_t));
-    l.state = LP_DUB; l.canUndo = true; l.canRedo = false; l.baseLayer = false;
+    l.nRedo = 0; l.baseUndone = false;
+    if (l.nApplied >= l.nSlots) { l.lay0 = (l.lay0 + 1) % l.nSlots; --l.nApplied; l.baseOn = false; }
+    l.dubSlot = (l.lay0 + l.nApplied) % l.nSlots;
+    std::memset(l.touched + size_t(l.dubSlot) * l.words(), 0, (size_t(l.len) / 64 + 1) * sizeof(uint64_t));
+    ++l.nApplied;
+    l.state = LP_DUB;
+    flags(l);
 }
 
 // the first recording done: `frames` of it, `steps` long on the song, then `next` (PLAY, DUB or STOP)
@@ -64,7 +88,9 @@ void Looper::endRec(Loop& l, long frames, double steps, int next) {
     if (frames <= 0 || steps < 4) { l.state = LP_EMPTY; l.len = 0; l.steps = 0; return; }
     l.len = std::min(frames, l.len);
     l.steps = steps;
-    l.state = LP_PLAY; l.baseLayer = true; l.canUndo = true; l.canRedo = false;
+    l.state = LP_PLAY;
+    resetUndo(l, true);
+    ++l.ver;
     if (next == LP_DUB) startDub(l);
     else if (next == LP_STOP) l.state = LP_STOP;
 }
@@ -80,7 +106,9 @@ void Looper::finishFree(Loop& l, double sr) {
     while (bpm >= 160 && steps > 4) { steps /= 2; bpm /= 2; }
     bpm = std::clamp(std::round(bpm * 100) / 100, 20.0, 300.0);
     l.steps = steps;
-    l.state = LP_PLAY; l.baseLayer = true; l.canUndo = true; l.canRedo = false;
+    l.state = LP_PLAY;
+    resetUndo(l, true);
+    ++l.ver;
     l.waitStart = true;
     tempoReq = bpm;
 }
@@ -95,7 +123,8 @@ bool Looper::act(int k, int a, bool playing, bool canFree, double sr) {
     case LA_REC:
         if (l.buf == nullptr) return false;
         if (l.state == LP_EMPTY) {
-            l.pend = -1; l.oneBar = false; l.job = -1; l.rev = false; l.canUndo = l.canRedo = l.baseLayer = false; l.len = 0; l.waitStart = false;
+            l.pend = -1; l.oneBar = false; l.job = -1; l.rev = false; l.len = 0; l.waitStart = false;
+            resetUndo(l, false);
             if (canFree && !hasContent()) { l.state = LP_REC; l.free = true; return false; } // (its length sets the tempo)
             l.state = LP_ARMED; l.free = false;
             return canFree; // (stopped, with loops playing: the transport starts, and the recording with its first bar)
@@ -109,7 +138,7 @@ bool Looper::act(int k, int a, bool playing, bool canFree, double sr) {
             if (l.free) { finishFree(l, sr); return tempoReq > 0; }
             l.pend = LP_PLAY; return false;
         }
-        if (l.state == LP_DUB) { l.state = LP_PLAY; l.pend = -1; return false; }
+        if (l.state == LP_DUB) { l.state = LP_PLAY; l.pend = -1; ++l.ver; return false; }
         if (l.state == LP_PLAY) { l.pend = -1; return false; } // (a STOP waiting for the bar, taken back)
         if (l.state == LP_STOP) { if (playing) l.pend = LP_PLAY; else { l.state = LP_PLAY; l.pend = -1; return canFree; } }
         return false;
@@ -120,43 +149,48 @@ bool Looper::act(int k, int a, bool playing, bool canFree, double sr) {
     case LA_STOP:
         if (l.state == LP_ARMED) { l.state = LP_EMPTY; l.oneBar = false; return false; }
         if (l.state == LP_REC) { if (l.free) { finishFree(l, sr); l.pend = LP_STOP; return false; } l.pend = LP_STOP; return false; }
-        if (l.state == LP_DUB) l.state = LP_PLAY;
+        if (l.state == LP_DUB) { l.state = LP_PLAY; ++l.ver; }
         if (l.state == LP_PLAY) { if (playing) l.pend = LP_STOP; else l.state = LP_STOP; }
         else if (l.state == LP_STOP) l.pend = -1;
         return false;
     case LA_UNDO:
-        if (l.state == LP_DUB) l.state = LP_PLAY;
-        if (!l.canUndo || l.job >= 0 || !has) return false;
-        l.canUndo = false; l.canRedo = true;
-        if (l.baseLayer) { l.state = LP_EMPTY; l.pend = -1; } // (the first recording itself: the loop empty, its frames kept for REDO)
-        else l.job = 0;
+        if (l.state == LP_DUB) { l.state = LP_PLAY; ++l.ver; }
+        if (l.job >= 0 || !has) return false;
+        if (l.nApplied > 0) { --l.nApplied; ++l.nRedo; l.jobSlot = (l.lay0 + l.nApplied) % l.nSlots; l.job = 0; }
+        else if (l.baseOn && !l.baseUndone) { l.baseUndone = true; l.state = LP_EMPTY; l.pend = -1; ++l.ver; } // (the first recording itself: the loop empty, its frames kept for REDO)
+        flags(l);
         return false;
     case LA_REDO:
-        if (!l.canRedo || l.job >= 0 || l.len <= 0) return false;
-        l.canRedo = false; l.canUndo = true;
-        if (l.baseLayer) l.state = LP_PLAY;
-        else l.job = 0;
+        if (l.job >= 0 || l.len <= 0) return false;
+        if (l.baseUndone) { if (l.state != LP_EMPTY) return false; l.baseUndone = false; l.state = LP_PLAY; ++l.ver; }
+        else if (l.nRedo > 0 && has) { l.jobSlot = (l.lay0 + l.nApplied) % l.nSlots; ++l.nApplied; --l.nRedo; l.job = 0; }
+        flags(l);
         return false;
     case LA_CLEAR:
         l.state = LP_EMPTY; l.pend = -1; l.len = 0; l.steps = 0; l.job = -1;
-        l.canUndo = l.canRedo = l.baseLayer = l.rev = l.free = l.oneBar = l.waitStart = false;
+        l.rev = l.free = l.oneBar = l.waitStart = false;
+        resetUndo(l, false);
+        ++l.ver;
         return false;
     case LA_HALF:
         if (!has || l.job >= 0 || l.steps < 8 || l.len < 2) return false;
         if (l.state == LP_DUB) l.state = LP_PLAY;
         l.steps /= 2; l.len /= 2;
-        l.canUndo = l.canRedo = false; // (the layer's undo was the whole length's)
+        resetUndo(l, false); // (the layers' undo was the whole length's)
+        ++l.ver;
         return false;
     case LA_DOUBLE:
         if (!has || l.job >= 0 || l.len * 2 > l.cap) return false;
         if (l.state == LP_DUB) l.state = LP_PLAY;
         std::memcpy(l.buf + 2 * l.len, l.buf, size_t(l.len) * 2 * sizeof(int16_t));
         l.len *= 2; l.steps *= 2;
-        l.canUndo = l.canRedo = false;
+        resetUndo(l, false);
+        ++l.ver;
         return false;
     case LA_REVERSE:
         if (!has) return false;
         l.rev = !l.rev;
+        ++l.ver;
         return false;
     default: return false;
     }
@@ -172,21 +206,39 @@ void Looper::transportStarted(double at) {
 void Looper::transportStopped(double at, double sps) {
     for (Loop& l : L) {
         if (l.state == LP_REC && !l.free) {
-            const double bars = std::floor((at - l.start16) / 16 + 1e-9);
+            const double bars = std::floor((at - l.recAt) / 16 + 1e-9);
             if (bars >= 1) endRec(l, std::lround(bars * 16 * sps), bars * 16, LP_PLAY);
             else { l.state = LP_EMPTY; l.len = 0; l.pend = -1; l.oneBar = false; }
             continue;
         }
-        if (l.state == LP_DUB) l.state = LP_PLAY;
+        if (l.state == LP_DUB) { l.state = LP_PLAY; ++l.ver; }
         if (l.pend >= 0 && (l.state == LP_PLAY || l.state == LP_STOP)) { l.state = l.pend == LP_DUB ? LP_PLAY : l.pend; l.pend = -1; }
     }
 }
 
+// UNDO or REDO: the layer slot's frames swapped with the loop's, a chunk a block
 void Looper::runJob(Loop& l) {
     const long end = std::min(l.len, l.job + JOB_CHUNK);
+    const uint64_t* t = l.touched + size_t(l.jobSlot) * l.words();
+    int16_t* u = l.undo + 2 * size_t(l.jobSlot) * size_t(l.len);
     for (long f = l.job; f < end; ++f)
-        if (bit(l.touched, f)) { std::swap(l.buf[2 * f], l.undo[2 * f]); std::swap(l.buf[2 * f + 1], l.undo[2 * f + 1]); }
+        if (bit(t, f)) { std::swap(l.buf[2 * f], u[2 * f]); std::swap(l.buf[2 * f + 1], u[2 * f + 1]); }
     l.job = end >= l.len ? -1 : end;
+    if (l.job < 0) ++l.ver;
+}
+
+bool Looper::load(int k, const int16_t* pcm, long frames, double steps, double at, bool stopped, unsigned ver) {
+    if (!ok(k)) return false;
+    Loop& l = L[k];
+    if (l.buf == nullptr || pcm == nullptr || frames <= 0 || frames > l.cap || steps < 4) return false;
+    std::memcpy(l.buf, pcm, size_t(frames) * 2 * sizeof(int16_t));
+    l.len = frames; l.steps = steps;
+    l.start16 = std::isfinite(at) ? at : 0;
+    l.state = stopped ? LP_STOP : LP_PLAY; l.pend = -1; l.job = -1; l.pos = 0; l.peak = 0;
+    l.rev = l.free = l.oneBar = l.waitStart = false;
+    resetUndo(l, false);
+    l.ver = ver;
+    return true;
 }
 
 void Looper::process(const Ctx& c, const float* inL, const float* inR, float* const* outL, float* const* outR) {
@@ -211,8 +263,8 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
         for (int i = 0; i < c.n; ++i) {
             const float xl = inL != nullptr ? inL[i] : 0.f, xr = inR != nullptr ? inR[i] : xl;
             if (i == edge) { // ---- the bar line: what waits for it
-                if (l.state == LP_ARMED) { l.state = LP_REC; l.start16 = edgeAt - c.late16; l.len = 0; l.pend = l.oneBar ? LP_PLAY : -1; l.oneBar = false; }
-                else if (l.state == LP_REC && !l.free) { if (l.pend >= 0) endRec(l, l.len, edgeAt - l.start16, l.pend); }
+                if (l.state == LP_ARMED) { l.state = LP_REC; l.start16 = edgeAt - c.late16; l.recAt = edgeAt; l.len = 0; l.pend = l.oneBar ? LP_PLAY : -1; l.oneBar = false; }
+                else if (l.state == LP_REC && !l.free) { if (l.pend >= 0) endRec(l, l.len, edgeAt - l.recAt, l.pend); }
                 else if (l.pend >= 0 && (l.state == LP_PLAY || l.state == LP_DUB || l.state == LP_STOP)) {
                     const int to = l.pend;
                     l.pend = -1;
@@ -224,7 +276,7 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
                 if (!l.free && !c.playing) continue;
                 if (l.len >= l.cap) { // (full: the bars it has, or a free one as it is)
                     if (l.free) { finishFree(l, c.sr); continue; }
-                    const double bars = std::floor((c.p0 + double(i) / c.sps - l.start16) / 16 + 1e-9);
+                    const double bars = std::floor((c.p0 + double(i) / c.sps - l.recAt) / 16 + 1e-9);
                     if (bars >= 1) endRec(l, std::lround(bars * 16 * c.sps), bars * 16, LP_PLAY);
                     else { l.state = LP_EMPTY; l.len = 0; l.pend = -1; }
                     continue;
@@ -253,14 +305,16 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
             pk = std::max(pk, std::max(std::fabs(vl), std::fabs(vr)) * l.level);
             if (l.state == LP_DUB) { // ---- the layer: the frame under it faded, the input added (its old value kept for UNDO)
                 long w = fr < 0.5f ? f0 : f1;
-                if (c.late16 > 0) { // (the input as late as the output: written where it was heard)
+                if (c.late16 != 0) { // (the input as late as the output: written where it was heard)
                     double qw = std::fmod(p - c.late16 - l.start16, l.steps);
                     if (qw < 0) qw += l.steps;
                     double fw = qw / l.steps * double(l.len);
                     if (l.rev) { fw = double(l.len - 1) - fw; if (fw < 0) fw += double(l.len); }
                     w = std::clamp(long(std::lround(fw)), 0L, l.len - 1);
                 }
-                if (!bit(l.touched, w)) { l.undo[2 * w] = l.buf[2 * w]; l.undo[2 * w + 1] = l.buf[2 * w + 1]; setBit(l.touched, w); }
+                uint64_t* t = l.touched + size_t(l.dubSlot) * l.words();
+                int16_t* u = l.undo + 2 * size_t(l.dubSlot) * size_t(l.len);
+                if (!bit(t, w)) { u[2 * w] = l.buf[2 * w]; u[2 * w + 1] = l.buf[2 * w + 1]; setBit(t, w); }
                 l.buf[2 * w] = q16(f16(l.buf[2 * w]) * l.fade + xl);
                 l.buf[2 * w + 1] = q16(f16(l.buf[2 * w + 1]) * l.fade + xr);
             }
@@ -274,6 +328,12 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
         } else if (l.state == LP_REC && !l.free && c.playing) l.pos = 0;
         else if (l.state != LP_STOP) l.pos = 0;
     }
+    // ---- MONITOR: the input through the selected loop's route (a track's span: its inserts, strip and PDC; or the master's)
+    if (monitor && inL != nullptr && c.sel >= 0 && c.sel < numLoops) {
+        float* oL = outL[c.sel];
+        float* oR = outR[c.sel];
+        for (int i = 0; i < c.n; ++i) { oL[i] += inL[i]; oR[i] += inR != nullptr ? inR[i] : inL[i]; }
+    }
 }
 
 void Looper::status(LoopStatus* out) const {
@@ -284,6 +344,8 @@ void Looper::status(LoopStatus* out) const {
         s.frames = l.len; s.steps = l.state == LP_EMPTY ? 0 : l.steps;
         s.pos = l.pos; s.level = l.level; s.fade = l.fade; s.peak = l.peak; s.track = l.track;
         s.rev = l.rev; s.canUndo = l.canUndo && l.job < 0; s.canRedo = l.canRedo && l.job < 0; s.ready = l.buf != nullptr;
+        s.layers = l.nApplied; s.ver = l.ver;
+        s.at = l.steps > 0 ? std::fmod(std::fmod(l.start16, l.steps) + l.steps, l.steps) : 0;
     }
 }
 

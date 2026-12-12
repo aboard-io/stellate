@@ -63,7 +63,8 @@ def mangle_wire(from, to, input)
 end
 
 # a whole design at once: g.makes, g.about, g.knobs and g.starts (four each), g.nodes ([id, type, x, y, {settings}])
-# and g.wires ([from, to, input]). What a `mangle` block is compiled to (ui/os/core/spl-mangle.js)
+# and g.wires ([from, to, input]); g.spl, the block as written, what the design shows as its SPL. What a `mangle` block is
+# compiled to (ui/os/core/spl-mangle.js)
 def mangle_build(name, g)
   mangle_new(name, g.makes, g.about)
   for k in g.knobs as i
@@ -77,5 +78,8 @@ def mangle_build(name, g)
   end
   for w in g.wires
     mangle_wire(w[0], w[1], w[2])
+  end
+  if has(g, "spl")
+    design.source value=g.spl
   end
 end

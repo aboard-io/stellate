@@ -3,8 +3,10 @@
 // REC, PLAY, OVERDUB, STOP, UNDO and REDO of the last layer, CLEAR, HALF, DOUBLE, REVERSE; a level and a FADE (what an
 // overdub keeps of the layers under it); a track whose inserts it plays through; KEEP, a loop a take on an AUDIO track.
 // The footswitch (F2, or a MIDI CC) runs REC, then PLAY, then OVERDUB on the selected loop. The engine keeps the loops
-// (src/stellate88/Looper.cpp); M.looper is its status. No drawing: HI-RES draws the page (hires/pages/v-looper.js),
-// LO-RES its card (lo-looper.js).
+// (src/stellate88/Looper.cpp); M.looper is its status. UNDO is a stack of up to 8 layers. MONITOR: the input heard
+// through the selected loop's route. TRIM: the interface's round trip moved by hand (the loops record earlier by what
+// the browser or the machine reports, plus it). A loop that settled is a take of its own, and song.loops says so: saved
+// with the song (61.5). No drawing: HI-RES draws the page (hires/pages/v-looper.js), LO-RES its card (lo-looper.js).
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -35,6 +37,32 @@ const withInput = (k, act) => Promise.resolve(M.audioInput ? M.audioInput(true) 
 const act = (k, act) => { M.loop(k, act); return null; };
 const STATES_PLAY = ['PLAY', 'DUB', 'STOP'];
 
+// ---- the loops in the song (61.5): each loop with a take, as the engine has it (going in: the song's entry kept)
+const LKEYS = ['k', 'media', 'steps', 'at', 'level', 'fade', 'track', 'stop'];
+/** @param {any} e */
+const norm = e => LKEYS.map(key => (e && e[key] != null ? +e[key] : 0)).join(',');
+/** song.loops as the engine's status says @returns {SongLoop[]} */
+A.loopsWanted = () => {
+  const have = (M.song && M.song.loops) || [];
+  /** @type {SongLoop[]} */ const out = [];
+  M.looper.loops.forEach((l, k) => {
+    if (!(l.media && l.media > 0)) return;
+    if (l.state === 'EMPTY' || !(l.steps > 0)) { const e = have.find(x => x.k === k && x.media === l.media); if (e) out.push(e); return; }
+    out.push({ k, media: l.media, steps: l.steps, at: l.at || 0, level: l.level, fade: l.fade, track: l.track, stop: l.state === 'STOP' ? 1 : 0 });
+  });
+  return out;
+};
+M.onLoops = () => {
+  if (!M.song || !M.onEngineOps) return;
+  const want = A.loopsWanted(), have = M.song.loops || [];
+  if (want.length === have.length && want.every((e, i) => norm(e) === norm(have[i]))) return;
+  M.onEngineOps([{ op: 'set', path: ['loops'], value: want.length ? want : undefined }]);
+};
+// the trim is this machine's (a browser keeps it; the plugin's state, the engine's)
+const KEY = 's88.looper';
+const store = (() => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } })();
+if (M.ready && !M.plugin) M.ready.then(() => { try { const j = store && JSON.parse(store.getItem(KEY) || 'null'); if (j && typeof j.trim === 'number' && j.trim) M.loopIo({ trim: j.trim }); } catch (e) { /* none kept */ } }).catch(() => {});
+
 C.defs('looper', [
   { id: 'loop.pick', args: { k: 'int' }, label: (c, a) => 'LOOP ' + ((a.k | 0) + 1), short: (c, a) => String((a.k | 0) + 1), noIcon: 'a number on it', on: (c, a) => (M.looper.sel | 0) === (a.k | 0),
     when: (c, a) => a.k >= 0 && a.k < N, tip: 'The loop the footswitch works', gen: gk, run: (c, a) => { M.looper.sel = a.k | 0; M.loopSelect(a.k | 0); } },
@@ -49,7 +77,8 @@ C.defs('looper', [
     whyNot: 'Record a loop first', tip: 'Layer the input over the loop', gen: gk, run: (c, a) => withInput(K(a), 'DUB') },
   { id: 'loop.stop', args: { k: 'int?' }, label: 'STOP LOOP', short: 'STOP', icon: 'stop', when: (c, a) => L(a).state !== 'EMPTY' && L(a).state !== 'STOP',
     tip: 'Silence it at the next bar', gen: gk, run: (c, a) => act(K(a), 'STOP') },
-  { id: 'loop.undo', args: { k: 'int?' }, label: 'UNDO LAYER', short: 'UNDO', icon: 'undo', when: (c, a) => !!L(a).undo, whyNot: 'No layer to take off', tip: 'Take the last layer off', gen: gk, run: (c, a) => act(K(a), 'UNDO') },
+  { id: 'loop.undo', args: { k: 'int?' }, label: 'UNDO LAYER', short: 'UNDO', icon: 'undo', when: (c, a) => !!L(a).undo, whyNot: 'No layer to take off',
+    tip: (c, a) => ((L(a).layers | 0) > 0 ? 'Take the last layer off (' + (L(a).layers | 0) + ' on)' : 'Take the recording off'), gen: gk, run: (c, a) => act(K(a), 'UNDO') },
   { id: 'loop.redo', args: { k: 'int?' }, label: 'REDO LAYER', short: 'REDO', icon: 'redo', when: (c, a) => !!L(a).redo, whyNot: 'No layer to put back', tip: 'Put the layer back', gen: gk, run: (c, a) => act(K(a), 'REDO') },
   { id: 'loop.clear', args: { k: 'int?' }, label: 'CLEAR LOOP', short: 'CLEAR', icon: 'trash', when: (c, a) => L(a).state !== 'EMPTY', tip: 'Empty the loop', gen: gk, run: (c, a) => act(K(a), 'CLEAR') },
   { id: 'loop.half', args: { k: 'int?' }, label: 'HALF', icon: 'ruler', when: (c, a) => has(a) && (L(a).steps | 0) >= 8 && L(a).state !== 'REC', whyNot: 'Half a beat is too short', tip: 'Keep its first half', gen: gk, run: (c, a) => act(K(a), 'HALF') },
@@ -64,6 +93,13 @@ C.defs('looper', [
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, c.s.tracks.length + 1) - 1 }), run: (c, a) => { const v = Math.max(-1, Math.min(c.s.tracks.length - 1, a.value | 0)); L(a).track = v; M.loopSet(K(a), 'track', v); } },
   { id: 'loop.cc', writes: [], args: { value: 'int' }, label: 'FOOT CC', short: 'CC', noIcon: 'a number', tip: 'The MIDI CC that works the footswitch (-1: none)', get: () => M.looper.cc, range: { min: -1, max: 119, step: 1, def: 80 },
     gen: (c, r) => ({ value: rnd(r, 120) }), run: (c, a) => { const v = Math.max(-1, Math.min(119, a.value | 0)); M.looper.cc = v; M.loopCc(v); } },
+  { id: 'loop.monitor', writes: [], args: {}, label: 'MONITOR', noIcon: 'a toggle: its word', on: () => !!M.looper.monitor,
+    tip: () => (M.looper.monitor ? 'The input plays through the loop picked' : 'Hear the input through the loop picked'), gen: () => ({}),
+    run: () => Promise.resolve(M.audioInput ? M.audioInput(true) : true).then(() => { M.looper.monitor = !M.looper.monitor; M.loopIo({ monitor: M.looper.monitor ? 1 : 0 }); return null; }) },
+  { id: 'loop.trim', writes: [], args: { value: 'num' }, label: 'TRIM', noIcon: 'a number', tip: () => 'Loops earlier (+) or later, in ms. Now ' + (M.looper.late | 0) + ' ms early',
+    get: () => M.looper.trim | 0, range: { min: -100, max: 100, step: 1, def: 0 }, gen: (c, r) => ({ value: rnd(r, 41) - 20 }),
+    run: (c, a) => { const v = Math.max(-100, Math.min(100, Math.round(+a.value || 0))); M.looper.trim = v; M.loopIo({ trim: v });
+      if (store && !M.plugin) try { store.setItem(KEY, JSON.stringify({ trim: v })); } catch (e) { /* kept for this run */ } } },
   { id: 'loop.learn', args: {}, label: 'LEARN CC', short: 'LEARN', icon: 'ex:midi', on: () => !!M.looper.learn, tip: () => (M.looper.learn ? 'Waiting for a pedal' : 'Press a MIDI pedal to make it the footswitch'),
     gen: () => ({}), run: () => { M.looper.learn = !M.looper.learn; M.loopLearn(M.looper.learn); } },
   { id: 'loop.bar', writes: [], args: { value: 'int' }, label: 'KEEP AT', noIcon: 'a number', tip: 'The bar KEEP puts the loop on', get: () => U.looper.bar, range: { min: 1, max: 999, step: 1, def: 1 },

@@ -154,6 +154,16 @@ void lfoDelay(int delay, double& wait, double& fade) {
     wait = 2147483648.0 / (25190424.0 * a1); // seconds to wait, then to fade in
     fade = 2147483648.0 / (25190424.0 * a2);
 }
+void sharedLfo(kind::Lfo& L, uint64_t now, double sr, int speed, int delay, double& ph, float& sh, double& dly) {
+    L.speed(now, sr, lfoHz(speed));
+    const double at = L.phaseAt(now, sr);
+    ph = at - kind::Lfo::s88floor(at);
+    sh = L.held(now, sr);
+    double wait, fade;
+    lfoDelay(delay, wait, fade);
+    const double el = double(int64_t(now - L.dly0)) / sr;
+    dly = wait <= 0 || el >= wait + fade ? 2 : el < wait ? std::max(0.0, el / wait) : 1 + (el - wait) / fade;
+}
 const double PMS_TAB[8] = { 0, 10 / 255.0, 20 / 255.0, 33 / 255.0, 55 / 255.0, 92 / 255.0, 153 / 255.0, 1 };
 const double AMS_TAB[4] = { 0, 66 / 255.0, 109 / 255.0, 1 };
 double opRatio(int coarse, int fine) { return (coarse <= 0 ? 0.5 : double(coarse)) * (1 + std::clamp(fine, 0, 99) / 100.0); }

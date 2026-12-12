@@ -56,7 +56,7 @@ function inserts(r, p) {
   if (list.length < V.insMax(sel)) rows.push({ row: [B('lo.sheet', { kind: 'insertAdd' }, 'ADD AN INSERT', 'plus', { primary: true })] });
   const it = list[U.mix.slot];
   if (it) {
-    const s = U.mix.slot, A = insArgs(s), def = D.insertDef(it.type), ps = def.params || [];
+    const s = U.mix.slot, A = insArgs(s), def = D.insertDef(it.type), ps = D.insertParams(it, M.song);
     rows.push({ head: (s + 1) + ' ' + it.type });
     rows.push(sel.g != null || sel.pad != null ? { row: [{ pick: 'insert.type', args: A, label: 'TYPE' }, B('insert.remove', A, '', 'trash', { w: 30 })] }
       : { row: [{ pick: 'insert.type', args: A, label: 'TYPE' }, B('lo.sheet', { kind: 'insertPresets', slot: s }, 'PRESETS', 'star'), B('insert.move', Object.assign({ to: s - 1 }, A), '', 'up', { w: 30 }), B('insert.move', Object.assign({ to: s + 1 }, A), '', 'down', { w: 30 })] });

@@ -23,6 +23,7 @@ struct Op4 { double ph, inc; float g, gStep, gMul; Eg4 eg; int wave; };
 struct V4 {
     Op4 op[OPS4];
     double lfoPh, dly; float lfoSh;
+    double peg, pegTarget, pegStep; int pegIx; // the pitch envelope: octaves, where it goes, how fast (octaves a sample)
     float fb0, fb1, fbScale;
     double sr;
     uint32_t rng;
@@ -79,6 +80,21 @@ void egRun(Eg4& e, double dt, const uint8_t* o, const uint8_t* x, int ks, int tO
     (void)x;
 }
 
+// the pitch envelope the file stores (PR1..PR3, PL1..PL3 at PEG4): from PL3 at the key to PL1 at PR1, on to PL2 at PR2,
+// held; at the release back to PL3 at PR3. Its levels and rates on FM6's tables (FmVoice.cpp: a reconstruction)
+void pegStage(V4& v, int ix, const uint8_t* p) {
+    v.pegIx = ix;
+    if (ix >= 3) return;
+    v.pegTarget = pegLevel(p[PEG4 + 3 + ix]);
+    v.pegStep = pegRate(p[PEG4 + ix]) / v.sr;
+}
+void pegRun(V4& v, int n, const uint8_t* p) {
+    if (v.pegIx >= 3 || (v.pegIx == 1 && v.peg == v.pegTarget)) return; // (done, or holding at PL2 while the key is down)
+    const double d = v.pegStep * n;
+    v.peg = v.peg < v.pegTarget ? std::min(v.pegTarget, v.peg + d) : std::max(v.pegTarget, v.peg - d);
+    if (v.peg == v.pegTarget) { if (v.pegIx == 0) pegStage(v, 1, p); else if (v.pegIx == 2) v.pegIx = 3; }
+}
+
 uint32_t rnd(uint32_t& s) { s ^= s << 13; s ^= s >> 17; s ^= s << 5; return s; }
 // the LFO now, 0..1: SAW UP, SQUARE, TRIANGLE, S&H
 float lfoNow(const V4& v, int wave) {
@@ -98,18 +114,22 @@ void update(V4& v, const Ctl& c, int n) {
     v.fbScale = p[FBL] ? 1.f / float(1 << (9 - std::clamp(int(p[FBL]), 1, 7))) : 0.f;
     const int key = std::clamp(c.note + int(p[TRPS]) - 24, 0, 127), br = bright(c), tOff = timeOff(c);
     const int lw = std::clamp(int(p[LFW4]), 0, 3);
+    if (c.lfo != nullptr) sharedLfo(*c.lfo, c.now, v.sr, p[LFS4], p[LFD4], v.lfoPh, v.lfoSh, v.dly); // (the instrument's one)
     const float lfo = lfoNow(v, lw), dl = v.dly < 1 ? 0.f : v.dly >= 2 ? 1.f : float(v.dly - 1);
     if (n > 0) {
-        v.lfoPh += lfoHz(p[LFS4]) * n / v.sr;
-        if (v.lfoPh >= 1) { v.lfoPh -= double(long(v.lfoPh)); v.lfoSh = float(rnd(v.rng) >> 8) / float(1 << 24); }
-        double wait, fade;
-        lfoDelay(p[LFD4], wait, fade);
-        if (wait <= 0) v.dly = 2;
-        else if (v.dly < 1) v.dly += n / (wait * v.sr);
-        else if (v.dly < 2) v.dly = std::min(2.0, v.dly + n / (fade * v.sr));
+        if (c.lfo == nullptr) { // (a voice's own: a pad's, a layer's, a model run alone)
+            v.lfoPh += lfoHz(p[LFS4]) * n / v.sr;
+            if (v.lfoPh >= 1) { v.lfoPh -= double(long(v.lfoPh)); v.lfoSh = float(rnd(v.rng) >> 8) / float(1 << 24); }
+            double wait, fade;
+            lfoDelay(p[LFD4], wait, fade);
+            if (wait <= 0) v.dly = 2;
+            else if (v.dly < 1) v.dly += n / (wait * v.sr);
+            else if (v.dly < 2) v.dly = std::min(2.0, v.dly + n / (fade * v.sr));
+        }
+        pegRun(v, n, p);
     }
     const double pmd = (p[PMD4] * 165 >> 6) / 255.0 * dl, amd = (p[AMD4] * 165 >> 6) / 255.0 * dl;
-    const double pitchMod = pmd * PMS_TAB[std::clamp(int(p[PMS4]), 0, 7)] * (lfo - 0.5) * 2 * 0.99;
+    const double pitchMod = v.peg + pmd * PMS_TAB[std::clamp(int(p[PMS4]), 0, 7)] * (lfo - 0.5) * 2 * 0.99;
     const double keyHz = c.hz * s88m::exp2((int(p[TRPS]) - 24) / 12.0), pm2 = s88m::exp2(pitchMod);
     const double am = amd * AMS_TAB[std::clamp(int(p[AMS4]), 0, 3)] * (1 - lfo) * 24; // (dB, on the operators with AME)
     for (int i = 0; i < OPS4; ++i) {
@@ -128,7 +148,7 @@ void update(V4& v, const Ctl& c, int n) {
         if (o[AME]) att += am;
         const double g = q.eg.ix >= 4 || att >= 140 ? 0 : 2 * s88m::pow(10.0, -att / 20);
         ramp(q.g, q.gStep, q.gMul, g, n);
-        const double hz = x[FIX] ? fixed4(o[CRS], x[FINE4], x[FIXRG]) * pm2
+        const double hz = x[FIX] ? fixed4(o[CRS], x[FINE4], x[FIXRG]) * pm2 // (a fixed operator takes the LFO and the pitch envelope too)
                                  : keyHz * pm2 * ratio4(o[CRS], x[FINE4]) * s88m::exp2(detuneOct(7 + 2 * (std::clamp(int(o[DET4]), 0, 6) - 3), keyHz));
         q.inc = std::min(0.49, hz / v.sr);
     }
@@ -146,12 +166,15 @@ void start(Mem m, const Ctl& c) {
     for (int i = 0; i < OPS4; ++i) { v.op[i].ph = 0; v.op[i].eg = { 96.f, 0 }; } // (the module's operators start at the note)
     v.lfoPh = p[SY] ? 0 : double(rnd(v.rng) >> 8) / double(1 << 24);
     v.lfoSh = float(rnd(v.rng) >> 8) / float(1 << 24);
+    if (c.lfo != nullptr) c.lfo->noteOn(c.now, p[SY] != 0, 0, c.seed); // (the instrument's: synced, every voice's restarts with it)
+    v.peg = pegLevel(p[PEG4 + 5]);
+    pegStage(v, 0, p);
     update(v, c, 0);
 }
 
 void block(Mem m, const Ctl& c) {
     V4& v = state<V4>(m);
-    if (v.down && !c.held) { v.down = false; for (auto& q : v.op) if (q.eg.ix < 4) q.eg.ix = 3; }
+    if (v.down && !c.held) { v.down = false; for (auto& q : v.op) if (q.eg.ix < 4) q.eg.ix = 3; pegStage(v, 2, paramsOf(c)); }
     update(v, c, c.n);
 }
 

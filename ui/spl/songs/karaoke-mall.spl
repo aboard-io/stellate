@@ -149,9 +149,9 @@ song.swing value=52
 song.key value=2
 song.scale value="MAJOR"
 mix.gain value=2
-preset.load for="fx" slot=0 name="BIG HALL"
-preset.load for="fx" slot=1 name="ECHO 1/4"
-preset.load for="fx" slot=2 name="ENSEMBLE"
+preset.load for="fx" slot=2 name="BIG HALL"
+preset.load for="fx" slot=0 name="ECHO 1/4"
+preset.load for="fx" slot=1 name="ENSEMBLE"
 tracks(8)
 
 # ---- the changes: sequences of four bars, a bar a chord
@@ -197,7 +197,7 @@ let third1 = [[0, 74, 4], [4, 74, 2], [6, 78, 6], [12, 74, 4], [16, 73, 6], [22,
 let third2 = [[0, 74, 4], [4, 74, 2], [6, 74, 2], [8, 78, 4], [12, 74, 4], [16, 76, 12], [32, 73, 4], [36, 69, 2], [38, 73, 6], [44, 67, 4], [48, 66, 14]]
 
 # ---- the rhythm box, the ball now and then into the net
-drums(0, "DRUMS", "RHYTHM BOX", 96, [10, 0, 0])
+drums(0, "DRUMS", "RHYTHM BOX", 96, [0, 0, 10])
 preset.load for="insert" name="TABLE TENNIS" t=0
 insert.mix slot=0 t=0 value=20
 let count = {H: "x...x...x...x...", R: "....x.......x..."}
@@ -234,7 +234,7 @@ pattern.new
 pattern("GOOD NIGHT", 32, bassline([31, 38], [[0, 14, 104, 0]]))
 
 # ---- the organ: stabs on the chords; at the top it plays the chorus's tune an octave up, so the room knows it
-setup(2, 0, "ORGAN", 20, [18, 0, 24])
+setup(2, 0, "ORGAN", 20, [0, 24, 18])
 preset.load for="patch" name="COMBO ORGAN" t=2
 preset.load for="insert" name="ROTARY SLOW" t=2
 track.pan t=2 value=-18
@@ -259,7 +259,7 @@ pattern("GOOD NIGHT", 32, comp([G, D], [[0, 16, 74]], 0))
 
 # ---- the tenor: the tune, his words on his notes (the karaoke's lines are these). Pitch correction, set for once to
 # the song's key and not the station's
-singer(3, "POND TENOR", 19, 58, 0, [20, 8, 0])
+singer(3, "POND TENOR", 19, 58, 0, [8, 0, 20])
 preset.load for="insert" name="AUTO-TALENT" t=3
 insert.param k=0 slot=0 t=3 value=2
 pattern.name value="VERSE 1"
@@ -287,7 +287,7 @@ pattern.len value=32
 sing(line([[0, 67, 12], [16, 66, 14]], 100), "good night")
 
 # ---- the diva: the thirds over the chorus, the tenor's words (she types none of her own)
-singer(4, "PRIMA SOW", 18, 38, 24, [26, 0, 0])
+singer(4, "PRIMA SOW", 18, 38, 24, [0, 0, 26])
 samewords(3)
 pattern("THIRDS", 64, line(third1, 92))
 pattern.new
@@ -296,7 +296,7 @@ pattern.new
 pattern("GOOD NIGHT", 32, line([[0, 71, 12], [16, 74, 14]], 92))
 
 # ---- the cook: the sixths under it, the same words
-singer(5, "LUTEFISK", 17, 46, -24, [20, 0, 0])
+singer(5, "LUTEFISK", 17, 46, -24, [0, 0, 20])
 samewords(3)
 let under1 = []
 for x in third1
@@ -313,7 +313,7 @@ pattern.new
 pattern("GOOD NIGHT", 32, line([[0, 62, 12], [16, 62, 14]], 92))
 
 # ---- the goblins: they laugh in the gaps of the chorus, and the break is theirs. The crowd laughs with them
-singer(6, "GOBLINS", 15, 48, 12, [14, 18, 0])
+singer(6, "GOBLINS", 15, 48, 12, [18, 0, 14])
 preset.load for="insert" name="LAUGH AT THE DROP" t=6
 insert.mix slot=0 t=6 value=40
 pattern.name value="HA HA"
@@ -332,7 +332,7 @@ pattern.len value=32
 sing(line([[26, 78, 1], [28, 81, 1], [30, 86, 2]], 100), "ha ha ha")
 
 # ---- the ghost choir: the chords held, in the short verse and the break, their echoes by second class mail
-singer(7, "GHOSTS", 13, 32, 0, [40, 0, 0])
+singer(7, "GHOSTS", 13, 32, 0, [0, 0, 40])
 preset.load for="insert" name="SECOND CLASS" t=7
 pattern.name value="OOH"
 pattern.len value=64

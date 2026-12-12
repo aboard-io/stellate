@@ -44,6 +44,8 @@ struct Rig {
     bool playing = true;
     double (*in)(long) = nullptr;
     std::vector<float> outL, outR; // every block's output, appended
+    double late = 0;     // the input's lateness (sixteenths): PDC and the round trip
+    int sel = 0;
     explicit Rig(long capFrames = long(SR * 10)) : mem(Looper::bytes(capFrames) / 8 + 1), cap(capFrames) { lp.setBuffers(0, mem.data(), cap); }
     bool act(int a, int k = 0) { return lp.act(k, a, playing, !playing, SR); }
     void run(long samples) {
@@ -54,7 +56,7 @@ struct Rig {
             for (int i = 0; i < N; ++i) { iL[size_t(i)] = in ? float(in(s + i)) : 0.f; iR[size_t(i)] = -iL[size_t(i)]; }
             std::fill(oL.begin(), oL.end(), 0.f); std::fill(oR.begin(), oR.end(), 0.f);
             Looper::Ctx c;
-            c.playing = playing; c.p0 = p; c.sps = sps; c.n = N; c.sr = SR;
+            c.playing = playing; c.p0 = p; c.sps = sps; c.n = N; c.sr = SR; c.late16 = late; c.sel = sel;
             lp.process(c, iL.data(), iR.data(), ol, orr);
             outL.insert(outL.end(), oL.begin(), oL.end());
             outR.insert(outR.end(), oR.begin(), oR.end());
@@ -111,7 +113,7 @@ void syncTests() {
     r.act(LA_UNDO);
     r.run(N);
     check(fnv(r.L().buf, 2 * r.L().len) == h0, "UNDO: the loop as it was before the layer, byte for byte");
-    check(!r.L().canUndo && r.L().canRedo, "... REDO offered");
+    check(r.L().nApplied == 0 && r.L().canUndo && r.L().canRedo, "... REDO offered (and UNDO again would take the first recording off)");
     r.act(LA_REDO);
     r.run(N);
     check(fnv(r.L().buf, 2 * r.L().len) == h1, "REDO: the layer back, byte for byte");
@@ -243,6 +245,94 @@ std::string song() { // (track 0 KEYS, track 1 TAPE an AUDIO track)
            "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":8}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
 }
 
+// UNDO as a stack (61.5): eight layers off and back on a short loop, byte for byte; the ninth pushes the oldest out;
+// a new layer after UNDO drops the ones taken off; a long loop has fewer (the layers share one loop-long buffer)
+int gLayer = 0;
+double inLayer(long s) { return 0.01 * gLayer + 0.001 * std::sin(double(s) * 0.01); }
+void undoStackTests() {
+    check(Looper::bytes(1000) == size_t(1000) * 8 + size_t(loopUndoLayers) * (1000 / 64 + 1) * 8, "the buffers: the loop, one undo buffer, eight layers' bits");
+    Rig r(long(SR * 20));
+    r.in = inA;
+    r.act(LA_REC);
+    r.run(N);
+    r.act(LA_PLAY);
+    r.runTo(16);
+    r.run(N);
+    check(r.L().state == LP_PLAY && r.L().len == 16000 && r.L().nSlots == 8, "a bar of 2 s in 20 s of room: eight layers of UNDO");
+    std::vector<uint32_t> h { fnv(r.L().buf, 2 * r.L().len) };
+    r.in = inLayer;
+    for (int k = 1; k <= 9; ++k) {
+        gLayer = k;
+        r.act(LA_DUB);
+        r.runTo(16.0 * (k + 1) + 0.1);
+        r.act(LA_PLAY);
+        h.push_back(fnv(r.L().buf, 2 * r.L().len));
+    }
+    r.in = nullptr;
+    check(r.L().nApplied == 8 && !r.L().baseOn, "nine layers: eight kept, the oldest gone (and with it the way back to the first recording)");
+    bool same = true;
+    for (int k = 9; k >= 2; --k) { r.act(LA_UNDO); r.run(N); same = same && fnv(r.L().buf, 2 * r.L().len) == h[size_t(k - 1)]; }
+    check(same, "UNDO eight times: each layer off, byte for byte");
+    check(!r.L().canUndo && r.L().canRedo && r.L().state == LP_PLAY, "... then no more UNDO (the loop stays), REDO offered");
+    same = true;
+    for (int k = 2; k <= 5; ++k) { r.act(LA_REDO); r.run(N); same = same && fnv(r.L().buf, 2 * r.L().len) == h[size_t(k)]; }
+    check(same && r.L().nRedo == 4, "REDO four: each back, byte for byte; four still to redo");
+    r.in = inLayer;
+    gLayer = 20;
+    r.act(LA_DUB);
+    r.run(16000 + N);
+    r.act(LA_PLAY);
+    r.in = nullptr;
+    check(r.L().nRedo == 0 && !r.L().canRedo && r.L().nApplied == 5, "a new layer: the four taken off are gone");
+    r.act(LA_UNDO); r.run(N);
+    check(fnv(r.L().buf, 2 * r.L().len) == h[5], "... and UNDO takes the new one off");
+    // a loop of 6 s in 10 s of room: one layer
+    Rig q;
+    q.in = inA;
+    q.act(LA_REC); q.run(N); q.runTo(40); q.act(LA_PLAY); q.runTo(48); q.run(N);
+    check(q.L().len == 48000 && q.L().nSlots == 1, "a 6 s loop in 10 s of room: one layer");
+}
+
+// the round trip (61.5): the input recorded earlier by its lateness (or later, trimmed below none); MONITOR
+void latencyTests() {
+    for (double late : { 0.5, -0.3 }) {
+        Rig r;
+        r.in = inA;
+        r.late = late;
+        r.runTo(2);
+        r.act(LA_REC);
+        r.runTo(16);
+        r.run(N);
+        r.act(LA_PLAY);
+        r.runTo(32);
+        r.run(N);
+        check(r.L().state == LP_PLAY && std::fabs(r.L().start16 - (16 - late)) < 1e-9, "late " + std::to_string(late) + ": the loop's first frame belongs " + std::to_string(late) + " of a sixteenth before the bar");
+        const size_t o0 = r.outL.size();
+        r.runTo(48);
+        double worst = 0;
+        for (size_t i = 200; i + 200 < r.outL.size() - o0; ++i) {
+            const long S = long(o0 + i);
+            long f = (S - long(std::lround((16 - late) * 1000))) % 16000;
+            if (f < 0) f += 16000;
+            worst = std::max(worst, double(std::fabs(r.outL[size_t(S)] - float(inA(16000 + f)))));
+        }
+        check(worst <= 2 * Q, "... played back there: what was heard with the bar is on the bar (" + std::to_string(worst) + ")");
+    }
+    Rig m;
+    m.in = inA;
+    m.run(N);
+    float pk = 0;
+    for (float v : m.outL) pk = std::max(pk, std::fabs(v));
+    check(pk == 0, "MONITOR off: the input is not heard");
+    m.lp.setMonitor(true);
+    check(m.lp.active(), "MONITOR on: the looper runs with no loop");
+    const size_t o0 = m.outL.size();
+    m.run(N);
+    double worst = 0;
+    for (int i = 0; i < N; ++i) worst = std::max(worst, double(std::fabs(m.outL[o0 + size_t(i)] - float(inA(N + i)))));
+    check(worst < 1e-6, "MONITOR on: the input through the selected loop's route");
+}
+
 void engineTests() {
     const double sr = 48000;
     Studio st;
@@ -315,6 +405,78 @@ void engineTests() {
     check(id.num(-1) > 0 && clips.size() == 1 && clips[size_t(0)]["at"].num(-1) == 32, "KEEP: the loop a take, a clip on bar 3 of the AUDIO track");
     const Media* m = st.media().find(int(id.num(-1)));
     check(m != nullptr && std::labs(m->frames() - long(audioRate * 2.4)) <= 2 && std::fabs(clips[size_t(0)]["bpm"].num(0) - 100) < 0.05, "... 2.4 s at 44.1 kHz, its tempo 100");
+    // ---- (61.5) saved with the song: loop 1 a take of its own, in song.loops (the plugin's state, getSong)
+    Json clr = Json::array();
+    clr.push(1); clr.push("CLEAR");
+    st.call("loop", clr, handled);
+    run(BLOCK * 4, false);
+    const Json loops = st.loopsJson();
+    const Media* lm = loops.size() == 1 ? st.media().find(int(loops[size_t(0)]["media"].integer(-1))) : nullptr;
+    check(lm != nullptr && lm->name == "LOOP 1" && std::labs(lm->frames() - long(audioRate * 2.4)) <= 2 && loops[size_t(0)]["steps"].num(0) == 16 && loops[size_t(0)]["track"].integer(-9) == 0,
+          "song.loops: loop 1 a take of its own (LOOP 1, 2.4 s), its steps and its track");
+    const int mv = st.mediaVersion();
+    run(BLOCK * 4, false);
+    check(st.mediaVersion() == mv, "... written once: playing on, it is not written again");
+    const std::string saved = st.songJson(true);
+    check(saved.find("\"loops\"") != std::string::npos && st.loopTakes().count(int(loops[size_t(0)]["media"].integer(-1))) == 1, "the saved song has it; its take is kept with the song's");
+    std::vector<float> was;
+    double wasSteps = 0;
+    e.loopCopy(0, was, wasSteps);
+    // another machine opens the song (its takes put back first, as the plugin's state does)
+    Studio st2;
+    st2.prepare(sr, BLOCK);
+    for (const auto& kv : st.media().items) st2.mediaForRestore().put(kv.second);
+    check(st2.setSong(saved), "the saved song opened");
+    Engine& e2 = st2.engine();
+    std::vector<float> L2(BLOCK), R2(BLOCK), in2(BLOCK);
+    double pk2 = 0;
+    auto run2 = [&](long n, bool input) {
+        for (long i = 0; i < n; i += BLOCK) {
+            for (int k = 0; k < BLOCK; ++k) in2[size_t(k)] = input ? float(0.3 * std::sin(double(i + k) * 0.05)) : 0.f;
+            e2.setInput(in2.data(), in2.data());
+            e2.process(L2.data(), R2.data(), nullptr, BLOCK);
+            for (float v : L2) pk2 = std::max(pk2, double(std::fabs(v)));
+            st2.idle();
+        }
+    };
+    const int mv2 = st2.mediaVersion();
+    run2(BLOCK * 4, false);
+    const Status s2 = e2.status();
+    std::vector<float> now;
+    double nowSteps = 0;
+    e2.loopCopy(0, now, nowSteps);
+    double diff = 0;
+    for (size_t i = 0; i < std::min(now.size(), was.size()); ++i) diff = std::max(diff, double(std::fabs(now[i] - was[i])));
+    check(s2.loops[0].state == LP_PLAY && nowSteps == 16 && std::labs(long(now.size()) - long(was.size())) <= 4 && diff < 0.01 && s2.loops[0].track == 0,
+          "... loop 1 back: playing, a bar, its frames as they were (" + std::to_string(diff) + "), through track 1");
+    check(st2.mediaVersion() == mv2 && st2.loopTakes().count(int(loops[size_t(0)]["media"].integer(-1))) == 1, "... its take the song's, not written again");
+    // MONITOR: the input through the selected loop's route (loop 2: the master's; loop 1: track 1, muted)
+    Json io = Json::object();
+    io.set("monitor", 1); io.set("io", 480); io.set("trim", 10);
+    Json ioa = Json::array();
+    ioa.push(io);
+    st2.call("loopIo", ioa, handled);
+    Json s1 = Json::array();
+    s1.push(1);
+    st2.call("loopSelect", s1, handled);
+    run2(BLOCK * 4, true);
+    pk2 = 0;
+    run2(BLOCK * 8, true);
+    check(pk2 > 0.1, "MONITOR on, loop 2 (the master's) picked: the input heard (" + std::to_string(pk2) + ")");
+    check(st2.statusJson(false).find("\"late\":20") != std::string::npos, "the round trip: 480 samples reported and 10 ms by hand, 20 ms earlier");
+    Json s0 = Json::array();
+    s0.push(0);
+    st2.call("loopSelect", s0, handled);
+    run2(long(sr * 0.2), true);
+    pk2 = 0;
+    run2(BLOCK * 8, true);
+    check(pk2 < 1e-4, "... loop 1 picked: through its track, muted, silent (" + std::to_string(pk2) + ")");
+    // the song without loops (another song, an undo): the loop it had goes
+    Json none = Json::parse(saved);
+    none.set("loops", Json::array());
+    check(st2.setSong(std::move(none)), "the song without its loops");
+    run2(BLOCK * 2, false);
+    check(e2.status().loops[0].state == LP_EMPTY, "... loop 1 cleared");
 }
 } // namespace
 
@@ -322,6 +484,8 @@ int main() {
     syncTests();
     cycleAndStopTests();
     freeTests();
+    undoStackTests();
+    latencyTests();
     engineTests();
     std::printf(failures ? "\n%d FAILED\n" : "\nall passed\n", failures);
     return failures ? 1 : 0;

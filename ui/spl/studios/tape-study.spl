@@ -23,5 +23,5 @@ backwards(1, 1)
 score("SWELLS", 64, [[4, 60, 26, 100], [34, 55, 28, 96]])
 tool(1, "GENERATION LOSS", [50, 30, 35, 45])
 tool(1, "WOW AND FLUTTER", [55, 40, 45, 50])
-track.send t=1 k=0 value=25
+track.send t=1 k=2 value=25
 say "TAPE STUDY: " + len(song.micro) + " TOOLS ON " + len(song.tracks) + " TRACKS"

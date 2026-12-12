@@ -125,10 +125,12 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         const Json& o = a[0];
         if (o.isObject() && o["clock"].isNumber()) eng->clockOutMask = std::clamp(o["clock"].integer(0), 0, 15);
         if (o.isObject() && o["offsets"].isArray()) for (size_t p = 0; p < 4 && p < o["offsets"].size(); ++p) eng->outOffsetMs[p] = std::clamp(o["offsets"][p].integer(0), -500, 500);
+        if (o.isObject() && o.has("clockIn")) eng->clockInOn = o["clockIn"].num() != 0; // (the native machine: MIDI clock in leads, section 60.4)
         Json r = Json::object(), off = Json::array();
         for (const auto& x : eng->outOffsetMs) off.push(x.load());
         r.set("clock", eng->clockOutMask.load());
         r.set("offsets", off);
+        r.set("clockIn", eng->clockInOn.load());
         return r;
     }
     if (cmd == "select") { eng->selected = std::clamp(I(0), 0, numTracks - 1); return true; }
@@ -334,8 +336,18 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "loopCc") { C c { C::Loop, 0, LOOP_CC, std::clamp(I(0, -1), -1, 127) }; command(c); return true; }
     if (cmd == "loopLearn") { C c { C::Loop, 0, LOOP_LEARN, B(0) ? 1 : 0 }; command(c); return true; }
     if (cmd == "loopKeep") return keepLoop(I(0, -1), I(1, -1), I(2, 0));
+    if (cmd == "loopIo") { // ({io: samples the interface reports, trim: ms by hand, monitor}): section 61.5; the setting as it is now
+        const Json& o = a[0];
+        if (o.isObject() && o["io"].isNumber()) eng->ioLatency = std::clamp(int(o["io"].integer(0)), 0, 48000);
+        if (o.isObject() && o["trim"].isNumber()) eng->loopTrimMs = std::clamp(int(o["trim"].integer(0)), -100, 100);
+        if (o.isObject() && o.has("monitor")) { loopMonitor = o["monitor"].num() != 0; C c { C::Loop, 0, LOOP_MONITOR, loopMonitor ? 1 : 0 }; command(c); }
+        Json r = Json::object();
+        r.set("io", eng->ioLatency.load()); r.set("trim", eng->loopTrimMs.load()); r.set("monitor", loopMonitor);
+        return r;
+    }
     if (cmd == "audioGc") { // (ids): the takes the screen's history still points at; the rest (and none the song plays) go
         std::set<int> keep = mediaOfSong(doc);
+        for (int id : loopTakes()) keep.insert(id); // (61.5: the loops' takes)
         for (const auto& v : a[0].items()) if (v.isNumber()) keep.insert(int(v.integer(-1)));
         const size_t n0 = media().items.size();
         mediaForRestore().keepOnly(keep);
@@ -382,7 +394,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "card") { // (name, on) -> {in, samples, bytes, ...} | {error}
         std::string nm = a[0].str("GM"), file;
         for (char c : nm) file += char(std::tolower((unsigned char)c));
-        if (nm != "GM" && nm != "ARCHIVE") { Json r = Json::object(); r.set("error", "no such card: " + nm); return r; } // (THE ARCHIVE CARD: section 72)
+        if (nm != "GM" && nm != "ARCHIVE") { Json r = Json::object(); r.set("error", "no such card: " + nm); return r; } // (THE ARCHIVE CARD: section 76)
         if (a[1].isNumber() && a[1].num() == 0) dropCard(nm); // (true or 1: in; false or 0: out)
         else if (!cardIn(nm)) {
             std::vector<uint8_t> j, d;
@@ -569,8 +581,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         mc::Machine m;
         m.load(p, 256);
         const size_t n = a[1].items().size();
-        float k[4];
-        for (int q = 0; q < 4; ++q) k[q] = float(a[3][size_t(q)].num(0));
+        float k[mc::NKNOB];
+        for (int q = 0; q < mc::NKNOB; ++q) k[q] = float(a[3][size_t(q)].num(q < 4 ? 0 : 50)); // (P5..P16 left out: 50, as a slot's)
         Json r = Json::array();
         for (size_t i = 0; i < n; ++i) {
             m.setRate(a[2].isArray() ? a[2][i].num(256) : a[2].num(256));
@@ -582,15 +594,19 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         }
         return r;
     }
-    if (cmd == "microVerify") { // (49.6: the tests) a program as the engine verifies it: { ok, cost, error, latency }
+    if (cmd == "microVerify") { // (49.6: the tests) a program as the engine verifies it: { ok, cost, error, latency, late }
         const mc::Prog p = mc::fromJson(a[0]);
         Json r = Json::object();
         r.set("ok", Json(p.ok)); r.set("cost", Json(double(p.cost))); r.set("error", Json(p.error)); r.set("latency", Json(double(p.latency)));
+        float kn[mc::NKNOB]; // (spec 69) its declared delay at the knobs given (a[1], 0..100; 50 the rest) and the rate (a[2])
+        for (int q = 0; q < mc::NKNOB; ++q) kn[q] = q < int(a[1].items().size()) ? float(a[1][size_t(q)].num(50)) : 50.f;
+        r.set("late", Json(double(mc::lateSamples(p, kn, a[2].isNumber() ? D(2) : 48000.0))));
         return r;
     }
     if (cmd == "microRun") { // (49, VOICE DESIGN: the tests) a DSP-88 program run on a block: [program, left, right, four knobs 0..100, rate, scale, key, voice, gate, velocity,
                              // (49.4) the KEY (mono, or null), the track's note, the song playing, [bpm, place, sixteenths a sample]] -> [left, right]
-        const mc::Prog p = mc::fromJson(a[0]);
+        mc::Prog p = mc::fromJson(a[0]);
+        resolveImpulses(p, bnk); // (spec 73: a CONV on a sample heard outside a song too)
         mc::Machine m;
         m.load(p, a[4].isNumber() ? D(4) : 48000.0);
         if (a[5].isNumber()) m.setScale(a[5].integer(0xFFF), a[6].integer(0)); // (THE RACKS: QUANT's scale and key, DRIFT's voice)
@@ -602,8 +618,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         std::vector<float> side;
         if (a[10].isArray()) { side.resize(n); for (size_t i = 0; i < n; ++i) side[i] = float(a[10][i].num(0)); m.setSide(side.data()); }
         if (a[11].isNumber()) m.setTrack(a[11].integer(-1), !a[12].isNumber() || a[12].num(1) != 0);
-        float k[4];
-        for (int q = 0; q < 4; ++q) k[q] = float(a[3][size_t(q)].num(0));
+        float k[mc::NKNOB];
+        for (int q = 0; q < mc::NKNOB; ++q) k[q] = float(a[3][size_t(q)].num(q < 4 ? 0 : 50)); // (P5..P16 left out: 50, as a slot's)
         const bool tr = a[13].isArray();
         m.run(inL.data(), inR.data(), outL.data(), outR.data(), int(n), k, tr ? a[13][0].num(120) : 120, tr ? a[13][1].num(0) : 0, tr ? a[13][2].num(0) : 0);
         Json r = Json::array(), l = Json::array(), rr = Json::array();

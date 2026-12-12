@@ -272,24 +272,32 @@ echo goes through the echo and on into the reverb after it. The engine (Process.
 adds each one's output into the next one's input with the feed ramped across the block, and then adds every slot's return
 into the mix in slot order (A, B, C), as it always did: with no feed, any order is the same sum, bit for bit.
 
-- **Reverbs last.** HALL, PLATE, ROOM, GATED, SHIMMER and REVERSE are reverbs (`isReverbFx`, `M.REVERB_FX`); the order
-  with them last is the others in their order, then the reverbs in theirs (`reverbLastOrder`, `M.fxReverbLast`). It is
-  applied unless the order was set by hand (`song.fxPin`): a new song (`M.initSong`: PING-PONG feeding the HALL 35, the
-  hall last), the band's builds, JOURNEYs and MORE LIKE (`B.chainFx`: a delay with a reverb after it feeds it 30; the
-  DSP-88 rev C), and on the screen a slot's type, a preset or INIT. Dragging a slot (or its arrows) sets the order and
-  pins it; REVERB LAST unpins and sorts.
-- **Old songs.** A song from before the chain has no `feed` (0) and no `fxOrder` (A B C) and loads as it was. Would
-  re-ordering an old song's slots change its sound? Not while its feeds are 0: the slots' inputs are the tracks' sends
-  alone, and the returns are added in slot order whatever the chain's order, so `s88fxchain` renders every demo song with
-  its slots re-ordered and gets the same samples, bit for bit. A screen edit of an old song's slot type sorts its reverbs
-  last for that reason without changing what it plays; a feed is only ever set by hand or by a new song. Every golden render
-  is unchanged.
+- **A, B, C, the reverb in C** (2026-12-12). Paul: *"We need to put effects in this order: A, B, C. With C defaulting to
+  the reverb."* The chain runs A B C unless it was set by hand, and every default puts the reverb in C, so it plays last
+  where it sits: a new song (`M.initSong`: PING-PONG in A feeding the HALL in C 35, B OFF; the screen's EMPTY SONG,
+  `A.INIT.song`: the dotted ECHO in A, ENSEMBLE in B, the HALL in C), the demo song, the band's builds, JOURNEYs and MORE
+  LIKE (the band writes its reverb, delay and colour in A, B, C and hands them over moved, `B.moveSlots(song,
+  B.BAND_SLOTS)`: the delay in A, the colour in B, the reverb in C, the sends, lanes and routes that name a slot with
+  them; then `B.chainFx`: a delay with a reverb after it feeds it 30; the DSP-88 rev C), and every demo song. Nothing
+  re-orders the chain on its own: a slot's type, a preset or INIT on the screen changes that slot alone. Dragging a slot
+  (or its arrows) sets the order (`song.fxOrder`, `song.fxPin` marks it as set by hand); REVERB LAST, pressed, puts the
+  reverbs last (HALL, PLATE, ROOM, GATED, SHIMMER, REVERSE and SPRING: `isReverbFx`, `M.REVERB_FX`; the others in their
+  order, then the reverbs in theirs: `reverbLastOrder`, `M.fxReverbLast`), lit while they are. Until then (from
+  2026-12-06) the reverb sat in A and the order was sorted to put it last, so the chain read B C A.
+- **Old songs.** A song from before the chain has no `feed` (0) and no `fxOrder` (A B C) and loads as it was; one from
+  before 2026-12-12 keeps the order it saved (its reverb in A, the chain B C A). Would re-ordering an old song's slots
+  change its sound? Not while its feeds are 0: the slots' inputs are the tracks' sends alone, and the returns are added
+  in slot order whatever the chain's order, so `s88fxchain` renders every demo song with its slots re-ordered and gets
+  the same samples, bit for bit. Moving the demo songs' reverbs from A to C (their sends with them) changes only the
+  order the three returns are added in: added in the old order the songs render as before, bit for bit; added A B C the
+  goldens moved by that rounding carried through the master (at most -56 dBFS a sample). CHANT + BEAT's TAPE ECHO now
+  feeds the SHIMMER in B before the HALL in C (it fed the HALL).
 - **FEED A, FEED B, FEED C** are destinations (TRACK/MIX, appended after the pads so every index before holds): a route or
   a lane on any track moves the song's feed (the moves of several tracks add). The status says the feeds as heard
   (`feedNow`).
 - **The screen** (MIX, both screens): the three EFFECT panels in the chain's order, each still named for its slot and
   colour, a feed arrow and a FEED bar between each and the next (none after the last), drag a panel's title (or its up
-  and down arrows) to reorder, and a CHAIN row: REVERB LAST, the DSP-88 revision, the DSP-88's load. LO-RES: the chain in
+  and down arrows) to reorder, and a CHAIN row: REVERB LAST (pressed: the reverbs last), the DSP-88 revision, the DSP-88's load. LO-RES: the chain in
   one row with up and down, the feed under it, the same CHAIN controls. No knobs anywhere.
 - **SMART MIX** reckons the sends with the feeds' reach (`fxReach`, `fxReturnPower` in Model.h: a send into slot k reaches
   slot j by the product of the feeds' squares between them), its only change (two lines in SmartMix.cpp); with no feeds it
@@ -1443,8 +1451,8 @@ so the screen runs at 60 Hz; the engine runs on its own thread.
 save states and rewind are stubs (stage 2); CPU B is the engine's sequencer behind the port, not a device
 with its own clock; the native screen is not yet compared pixel for pixel with the browser's (the browser antialiases
 its outline fonts; the VDP-88's are exact); the shim answers `getImageData` with blank pixels; text input is by key
-events (no IME); MIDI out and the clock in and out are the engine's (section 60), but the native machine's IO-88 does
-not yet send them; the app is not signed or notarised.
+events (no IME); MIDI out and the clock out are the engine's (section 60), but the native machine's IO-88 does
+not yet send them (its clock in the engine reads, 60.4); the app is not signed or notarised.
 
 
 ### 13.5 Layout ideas to work through (Paul, 2026-12-05; after the native app boots)
@@ -1966,7 +1974,7 @@ the genre's name or family; none: the producer's rules alone). Each profile:
 ```
 { id, match, src ('ours' or the Stellate rule it follows), note,
   roleDb: { drums, bass, keys, pad, lead, voice },     // dB against the role's own level; also roleTargetsDb (SMART MIX)
-  drums: { space: 'HALL'|'ROOM'|'GATED'|'PLATE', size, preDelay, send,   // their own space on send C, how much they send
+  drums: { space: 'HALL'|'ROOM'|'GATED'|'PLATE', size, preDelay, send,   // their own space on send B, how much they send
            parallel, punch, tape,                       // COMPRESSOR's parallel mix, TRANSIENT's attack, tape (crusher)
            width, toms, cymbals },                      // the kit's spread (x), the toms' and cymbals' prominence (dB)
   space: { reverb: { type, p, ret }, delay: { type, div, p, ret } | null, wet: { bass, keys, pad, lead, voice } },
@@ -1977,7 +1985,7 @@ Profiles: POST-ROCK (huge drums in a hall, guitars and drums up front, the voice
 guitars into a shimmer, the voice buried: ours with Stellate's WASH amp), 80S POP (a GATED drum room, punchy compressed
 drums, the voice forward: ours), HIP-HOP (kick and bass dominant, dry crushed drums, tape: Stellate's boom bap master
 words + ours), AMBIENT (pads forward, drums small and far: Stellate's drift + ours), JAZZ (natural, little processing:
-Stellate's jazz master words + ours). Send C becomes the drums' space where a profile applies; the density budget
+Stellate's jazz master words + ours). Send B becomes the drums' space where a profile applies; the density budget
 leaves a profiled genre's space as designed. Post-rock and shoegaze bands play a pick bass and a clean guitar or a
 shoegaze wall rather than an upright and strings.
 
@@ -3038,7 +3046,7 @@ to use the machine (tools/make_songs.js `river`, then `riverPost` after the engi
   pitch (its pitch centre, measured: 142.1 Hz, C#3 and 43 cents). Now it is a strike: decay 1.5 s to nothing inside its
   length, 6 dB lower, a 12 dB high-pass at about 120 Hz under the bass, tuned 57 cents up to D, the song's root. It
   plays a step at phrase starts only: the intro's first bar every other loop (a SUB), the end of a build, the fills, the
-  last hit; there SEND A is thrown up for a beat (a lane) so it blooms in the hall behind the band. The kits' sampled pads
+  last hit; there SEND C is thrown up for a beat (a lane) so it blooms in the hall behind the band. The kits' sampled pads
   whose recordings stop before they die away (GONG, CYMBAL, ORCH HAT: `SHOT_DECAY` in tools/make_presets.js) decay inside
   their length the same way. SMART MIX reads a sample's loudest 400 ms and its operator's envelope, bounded by the
   sample's length, so its figure for the old gong (2 s at full level) was what played; with the decay it follows the decay.
@@ -3052,11 +3060,11 @@ to use the machine (tools/make_songs.js `river`, then `riverPost` after the engi
 - **PAD**: the cube on one voice, not a unison of four (the budget's choice); its TABLE Y lane closes the filter over the
   swell; EQ out of the bass's way.
 - **TEXTURE + RISER**: the drips, and in the builds (where the drips rest) sound 1, the RISER, its CUTOFF opening.
-- **LEAD**: echo throws at the hook's phrase ends (SEND B), the high hook a little brighter as it goes.
+- **LEAD**: echo throws at the hook's phrase ends (SEND A), the high hook a little brighter as it goes.
 - **SINGER + GATE PAD**: the singer, and from the breakdown to the peak (where the singer rests) sound 1, the gated
   SUPERSAW (three and three saws, not seven and five; its release under the gate's: the budget's choice). The TRANCE GATE
   is the track's first insert, its mix 0 except where the gated chords play (an INSERT 1 MIX lane), with the gated
-  pad's sends there (SEND A, SEND B lanes); VOCAL LEVEL after it.
+  pad's sends there (SEND C, SEND A lanes); VOCAL LEVEL after it.
 - **CHOIR**: three singers, not four (the budget's choice); the breakdown's ooh swells and falls (a LEVEL lane from the
   track's own level); VOCAL LEVEL; a little air.
 
@@ -4548,7 +4556,7 @@ bus (Fx.cpp): the same code either way. Memory in `prepare()`; `process()` does 
   gooseneck, a spring's coil, a horn over its cabinet, a wah pedal, a swelling wave, a bulb, a mouth, an S struck
   through, the ring modulator's sign, four push buttons, a cassette, a tuning fork, a handset. HI-RES's pickers show them (LO-RES's only an icon with its 24 drawing).
 - **The band** (ui/stellate.js `fxPackSong`, in `B.build` after the layers, before the chain and the budget): a
-  DE-ESSER first on every singer; dub a SPRING on slot A and TAPE on the chords; surf a SPRING slot, a short tank
+  DE-ESSER first on every singer; dub a SPRING on slot C and TAPE on the chords; surf a SPRING slot, a short tank
   and a TREMOLO on the guitar; funk an auto-WAH on the chords and a slapped bass; a HARMONIZER on trance's lead (a
   fifth) and pop's (a third in the key), never a singer's; a ROTARY on a gospel (FAST) or jazz (SLOW) organ; a
   VOCODER on synth-pop and electro chords, its key the singer, else the drums; an EXCITER on the lead and the chords
@@ -6273,6 +6281,11 @@ plays; the count is the metronome's click (its BEAT voice, whether METRO is on o
 The take is caught at the engine's rate into a buffer the studio made before (no allocation on the audio thread): at
 most the room there is (44.4) and five minutes. Stopped, the studio resamples it to 44.1 kHz and adds it, and a clip
 `{media, at: inBar·16, lock: 1, bpm: the song's}` goes on the track: one change to the song, so one UNDO takes it off.
+
+**In time with what was heard** (69.5): what comes in was played to the output, which is the PDC's delay and the
+interface's round trip (61.5, `loopLate`) behind the transport, so each input frame is placed that much earlier on the
+song: the punch in and out come that many samples later on the clock, and a take lines up with the tracks it was
+played over.
 
 The input, by surface:
 
@@ -8011,10 +8024,12 @@ a host may give its own (`steps`); past it the run stops at the line it reached,
 **The microcode back end** (the seam). A block of another notation is read by its reader into calls of a library's
 functions, which build a design by the design commands, and the design is compiled to microcode. MANGLE is the first
 (55: its formulas read by `S88Micro.formula`, the parser of the FORMULA node, which compiles to the audio
-microcode; the graph to note microcode by `S88Note.compile`). A general `effect`, `voice` or `mangle` back end takes the numeric subset of the
-IR (`S88Spl.numeric`) and lowers it to the microcode: state, delay lines and filters as functions, loops unrolled. It
-is registered as a block (`S88Spl.block(word, reader)`), so the front end, the editor's colours and errors, and the
-commands that put the design in the song are shared.
+microcode; the graph to note microcode by `S88Note.compile`). The `effect` block (74) takes the numeric subset of the IR
+straight to the audio microcode: state, delay lines, IF as a choice, loops unrolled, DEFs written in. It is registered
+as a block (`S88Spl.block(word, reader)`), so the front end, the editor's colours and errors, and the commands that put
+the design in the song are shared. A block that `nests` (EFFECT: its body is SPL) has its own IF, REPEAT, FOR, WHILE
+and DEF end inside it. Each block is given its text as written (the comment lines just above it to its END), which the
+design it makes keeps as `spl`: its SPL view shows that, comments and all, until the design is edited (74).
 
 **Speed** (2026-12-12; before, the tree walk that awaited every expression; the best of several runs on a busy
 machine, the language alone with a host that does nothing, and after the first run, which also compiles): a loop of
@@ -8023,6 +8038,14 @@ machine, the language alone with a host that does nothing, and after the first r
 each once, 1263 ms to 555 ms (most of what is left: reading each script); the ten demo songs 502 ms to 94 ms. With
 their commands (the screen's own work, most of a run now), all the genres 1224 ms to 591 ms, the songs 809 ms to
 628 ms. Every shipped script makes the same song, the same output, the same steps.
+
+**The lexer** (2026-12-12): a line read by its first character's kind (a table by character code), then the sticky
+pattern for a number or a word, not every pattern tried in turn at every place; and a line's words kept by its text
+(`TOKS`, 16,384 lines, cleared when full), so a line met again (a library, a script parsed again, `end` and its
+like) is not read again. Words are never changed once made; a line that fails is not kept, so it fails at its own line
+each time. Measured on a one-off run (a rack, a preset, a genre, each in a fresh process): reading the words was 15 to
+25% of the run and is now 7 to 15%; parsing as a whole, the engine's first pass over cold code, is the rest of the
+first run's cost (all 605 shipped scripts parsed in one process: the words 57 ms to 33 ms of 164 to 139 ms).
 
 ## 54. SPL 2: the machine written in its own language (2026-12-11, roadmap 5)
 
@@ -8425,7 +8448,7 @@ that. `node tools/mangle_progs.mjs` compiles the five and writes what the two si
 (`src/stellate88/MangleProgs.h`, `BUILTIN_NOTE_PROGS`; `rewrite` runs a factory CHORD as a USER mangle's program is
 run, its settings as K1..K4) and the designs OPEN THE MACHINE'S opens (`S88Note.PORTS`, in micro-note.js), so a fork
 from FACTORY plays note for note what the factory's does. The glue is the settings: ECHO's PITCH (-12..12) is K4 from
-12 (a knob is 0..127), and on drums 12 (the pad kept); CHORD and HARMONY pass drums by; SPLIT passes live notes by.
+24 (a knob is 0..127; a fork's knob goes 0 to 48, -24 to 24 semitones), and on drums 24 (the pad kept); CHORD and HARMONY pass drums by; SPLIT passes live notes by.
 Tables are rows of digits (`digit(54223343, KIND)`: CHORD's tones a kind; ECHO's times in twelfths of a beat), decays
 are FADE. What changed in the sound: their dice are the microcode's (HARMONY's, ROLL's), times and lengths are whole
 twelfths of a step, ROLL's hits soften by DECAY / 2 % a hit (was a square root), CHORD in a scale of other than seven
@@ -8849,8 +8872,16 @@ MIDI, in the plugin through the host.
 - **The song's**, per track: `midiPort` (0 OFF, 1..4: ports A..D), `midiOutCh` (1..16; the track's number when
   missing), `midiLocal` (1; 0: LOCAL OFF, the notes go out and the track's own voices never start).
 - **Controllers**, sent where they move, before a note and once a block: MIDI in's bend (±2 semitones) and mod wheel
-  (the screen's on the selected track), and the lanes that are a controller on any gear: LEVEL (CC 7), PAN (10),
-  CUTOFF (74), RES (71), DECAY (75), SEND A (91), SEND B (93).
+  (the screen's on the selected track), the channel's pressure (D0: MIDI in's aftertouch on the track, through its
+  zones too), and the lanes that are a controller on any gear: LEVEL (CC 7), PAN (10), CUTOFF (74), RES (71), DECAY
+  (75), and the sends as the general MIDI controllers name them: SEND C, the reverb (91), SEND B (93, the chorus's),
+  SEND A, the echo (94, "effects 4").
+- **A key's pressure** (poly aftertouch, A0), as it arrives, to the note that key plays on the track, while it sounds.
+- **THRU**, a zone's (`zones[i].thru`: 0 OFF, 1..4 the port): the keys the zone takes as played (its transpose
+  applied, before the track's mangles, chords, ARP and follow; the velocity as struck), out on that port on its track's
+  OUT channel, whatever the track's own port; the key up where the key down went, a key's pressure to the note it sent,
+  and the channel's pressure, bend and controllers (the pedal only where PEDAL is on) of the channel the zone listens
+  on, once a port and channel. ALL OFF lets its keys go.
 - **STOP**, a locate, ALL OFF: every note sent is let go.
 - **The engine** collects a block's events (`Engine::midiOut`: frame, port, bytes), in order, through a long block's
   pieces (src/stellate88/MidiOut.cpp).
@@ -8865,17 +8896,24 @@ host's loop) stop, song position, continue.
 ### 60.3 Where it goes
 
 - **The plugin**: its MIDI output (`producesMidi`, NEEDS_MIDI_OUTPUT), every port on it, for the host to route by
-  channel. A port's offset (ms, later only) delays its events, across blocks. The clock's ports and the offsets are in
+  channel. A port's offset (ms) delays its events, across blocks; a negative one delays everything else instead
+  (`Engine::midiPortDelays`): the other ports, and the audio (the main bus and each track's) by the lead, which is
+  added to the latency the plugin reports, so the host lines the audio up and that port's notes go out early against it. The clock's ports and the offsets are in
   the plugin's state.
 - **A browser** (ui/midi-io.js, made by web-backend.js): the worklet posts each block's events with its frame; each goes
   to the device its port is set to, sent at the time that frame is heard (the context's output timestamp), moved by
   the port's offset (earlier too, as far as the audio's latency allows). The devices, offsets and clock are kept in
   the browser (localStorage `s88.midi`); Web MIDI comes back on by itself if it was on.
+- **The native machine** (60.6): the IO-88 sends each to the destination its port is set to, stamped with the time
+  its frame is heard.
 
 ### 60.4 The clock in
 
 The source: **INTERNAL** (the machine's), **MIDI** (a browser: another machine's clock, from one input or any) or
-**HOST** (the plugin: `syncToHost`, as before section 60; the page now shows it and sets it).
+**HOST** (the plugin: `syncToHost`, as before section 60; the page now shows it and sets it). The native machine's
+MIDI is the engine's: SOURCE MIDI there tells the engine (`midiOut({clockIn: 1})`), and `Engine::process` reads the
+clock's messages among its MIDI in (`ClockIn.h`, the same reading as ui/clockin.js, each at its frame), gives itself
+the tempo and the place each block as a host would, and says `clockIn: {lock, bpm}` in the status for the page's lamp.
 
 MIDI clock in (ui/clockin.js) runs in the worklet; the page forwards the clock's messages with their frames. The tempo
 is a straight line fitted through the last beat of ticks (least squares), so jitter of a few ms moves it little;
@@ -8898,10 +8936,36 @@ nothing; bend; the clock's start, ticks 1000 frames apart at 120, stop; a host's
 block's pieces), tests/clockin.test.mjs (jitter, a tempo change, LOCK, start, stop, position, continue, a lost clock,
 never a jump), tests/midi.test.mjs (the WebAssembly engine with a pretend Web MIDI: notes on their channel and time, the
 clock with its port's offset, LOCAL OFF silent, MIDI clock leading the engine), tests/ui/zones.js (the tabs on both
-screens, the lints).
+screens, THRU, the lints). Also in tests/s88midiout.cpp: the channel's pressure and a key's out; THRU (transposed, its
+port and channel, the pedal and pressure, the key up, ALL OFF); a negative offset's delays and lead; ClockIn through
+jitter, and the engine following a clock at 100 BPM, locked, and letting go.
 
-Left: the native machine's IO-88 sends no MIDI out yet; MIDI clock in in the plugin (the host's clock leads there);
-the zones' keys as played are not sent on; channel pressure and poly pressure are not sent.
+### 60.6 The native machine's MIDI out (2026-12-12)
+
+The IO-88 (`src/machine/MidiOut88.h`, `Io88::out`) takes the engine's MIDI out from the sound chips and sends it to
+the computer's MIDI destinations, as a browser sends to Web MIDI's:
+
+- **The chips' thread** (`Snd88::render`): after each block, its events go into a ring (4096 messages, no locks, no
+  memory taken), each stamped on the steady clock with when its frame is heard: the callback's time, plus what waits in
+  SDL's stream and the device's own buffer, plus its frame in the block, plus its port's offset (ms; negative: early).
+  What does not fit is counted and let go. Headless (machine time) the stamps are the machine's and nothing drains them.
+- **The sender** (main.cpp): a thread drains the ring every millisecond to `host::midiSend(destination, bytes, ns)`;
+  a port routed nowhere sends nothing.
+- **The routing**: the page's OUT tab, as in a browser. `S88Web.midiPorts()` lists the destinations by name
+  (`host::midiDestinations`), `S88Web.midiSetup(c)` routes each port to one by name (`__s88.midiRoute`) and gives the
+  engine the clock's ports, the offsets and the clock's source (`midiOut`). Kept with the page's own setup
+  (`s88.midi`), applied at start when any port has a destination.
+- **The hosts**: a Mac's (MacHost.mm) sends with CoreMIDI (an output port on the machine's client; each message a MIDI
+  1.0 UMP, scheduled at its time in the host clock; the destinations looked up again when the setup changes). The
+  generic host (Linux, the headless runner) has no MIDI library and sends nothing.
+
+Tests: tests/s88nativemidi.cpp (ctest s88nativemidi: the engine's notes through the ring to a destination by name,
+stamped to the frame; a port routed nowhere; the offsets, later and earlier; the clock to its port; a drainer on its
+own thread, every message in order; the ring's room). The CoreMIDI side, SDL's timing read and CPU A's two natives
+were written without a Mac to build them on (there is no SDL3 here); the ring and its stamps are built and tested.
+
+Left: MIDI clock in in the plugin (the host's clock leads there). The native machine's clock in and its SDL latency
+read (61.5), and its MIDI out's CoreMIDI side (60.6), were written without a Mac to build them on.
 
 ## 61. THE LOOPER: four loops from the input, locked to the bars (2026-12-12)
 
@@ -8972,9 +9036,40 @@ the MIDI footswitch, KEEP as a clip), `tests/ui/looper.js` (the page from the ke
 engine: a free loop, played, overdubbed, the layer undone and redone, HALF, DOUBLE, LEVEL; a second loop waiting for
 the bar; the LO-RES card; the lints).
 
-Left: the input is not monitored through the machine (the host's or the computer's monitoring is heard); no
-compensation for the input's latency, so a loop sits late by the audio interface's round trip; loops are not in the
-plugin's saved state (KEEP them); one layer of undo.
+### 61.5 The round trip, MONITOR, the song, UNDO (2026-12-12)
+
+- **The round trip.** What is played to what is heard comes back late by the output's delay (PDC, section 69) and the
+  interface's input and output latency. The loops record that much earlier: a first recording's frame 0 belongs that
+  far before its bar line (its length still the bars it was recorded over), an overdub writes there. The latency is what
+  the shell reports (`loopIo({io})`, samples): a browser's `baseLatency` + `outputLatency` + the microphone track's
+  `latency` when the input opens; the native machine's two devices' buffers (SDL); the plugin has nothing to read (no
+  plugin format tells a plugin its device's latency), so its trim does it. **TRIM** (ms, -100..100; + earlier): this
+  machine's, kept in a browser (localStorage `s88.looper`) and in the plugin's state (`loopTrim`). The status says the
+  total, `looper.late` (ms).
+- **MONITOR**: the input added to the selected loop's route (its THROUGH track's span before the inserts, so through
+  its inserts, strip, mute and PDC; or the master's), heard while on, playing or not. Off at start (a microphone and
+  speakers feed back).
+- **The song.** A loop that settled (playing or stopped, no UNDO swapping) is a take of its own in the media store,
+  written again under the same id each time its frames change (`Studio::syncLoops`), and **song.loops** names it:
+  `{k, media, steps, at, level, fade, track, stop}` (`at`: where its frame 0 falls, round its length). The screen writes
+  the entries from the status (each loop's `media`, `at`); the plugin's state and `getSong` add them (`loopsJson`). The
+  takes are the song's (`mediaOf`, `mediaOfSong`), so they save with it in a PNG, the browser's store and the plugin's
+  state. A song opened with loops: each take resampled to the engine's rate and handed in (`LOOP_LOAD`, copied on the
+  audio thread, freed after); a loop the song had and no longer has (another song, an undo) is cleared; one never in
+  the song (being recorded) is left alone. **KEEP** still makes a clip on an AUDIO track.
+- **UNDO** is a stack of up to 8 layers. The layers share the one undo buffer a loop has (a slot per layer, loop-long),
+  so a loop gets as many as fit: 7 for 4 s, one for over 15 s; the memory a loop takes is as before but for each layer's
+  bit a frame. A ninth layer pushes the oldest out (and with it UNDO of the first recording); a layer after UNDO drops
+  those taken off. UNDO under the layers empties the loop, REDO brings it back. The status says each loop's `layers`.
+
+Commands: `loop.monitor`, `loop.trim`. Tests: tests/s88looper.cpp (eight layers off and on byte for byte, the ninth,
+a new layer after UNDO, a long loop's one; recorded early and late by its lateness and played on the bar; MONITOR;
+through the engine: song.loops and its take, written once, the song opened elsewhere and the loop back as it was,
+MONITOR through the master and through a muted track, the round trip in the status, the loop cleared with the song's
+entry), tests/ui/looper.js (song.loops after a free loop, valid; MONITOR and TRIM on both screens; cleared, out of the
+song).
+
+Left: the plugin reads no device latency (TRIM by hand).
 
 ## 50. The filter library: 34 types, by group (2026-12-12)
 
@@ -9061,8 +9156,7 @@ the settings match.
 **The loop finder** (FIND LOOP, `S88App.loopFind`): upward zero crossings within a 64th of the sample (at least 256
 frames) of the loop's start and of its end (none: 30% in, and the end), 40 of each nearest; each pair scored by the
 difference of the 64 frames around them over their power; the best four. On your own sample the best goes on at once
-(`sampleZone`, its loop) and NEXT LOOP puts on the next; a library sample's loop stays as recorded (the finder shows its
-points). The waveform shades the loop, the XFADE before its end in amber, and ticks the points found (the one on, white).
+(`sampleZone`, its loop) and NEXT LOOP puts on the next; a library sample's moves for the song (62.5). The waveform shades the loop, the XFADE before its end in amber, and ticks the points found (the one on, white).
 
 **FIR ECHO**, a track insert (src/stellate88/FirEcho.h, appended after MULTIMODE): the console chip's echo. One line;
 what comes back out of it goes through an 8-tap FIR whose taps sit a 32 kHz frame apart (as the chip ran, at any
@@ -9077,7 +9171,19 @@ HOLLOW (a band-pass: a pipe's ring). Moving a tap (`insert.fir`) makes them OWN.
 **The screens.** HI-RES SAMPLE: under CHOP, ERA, INTERP, CODEC and XFADE, then FIND LOOP and NEXT LOOP. LO-RES SAMPLE:
 a VINTAGE view (the wave with its loop, the same controls). MIX's insert editor on both: a FIR ECHO's eight TAPS.
 
-**Not done:** ERA on import (it is a setting, set after); a library sample's loop moved (its loops are the ROM's).
+### 62.5 IMPORT ERA and a library loop moved for the song
+
+**IMPORT ERA** (`sample.importEra`, `song.importEra`: 0 NONE, 1..4 the ERAS in order): the era an imported sample takes as
+it goes on. USE (and PLAY) put a user sample on the operator or pad with the era's settings, as ERA would; a library
+sample goes on as it is. It is the song's, kept and undone with it. HI-RES SAMPLE: beside FIND LOOP and NEXT LOOP.
+LO-RES SAMPLE: VINTAGE's last row.
+
+**A library loop moved** (`song.sampleLoops`: a sample's name to [start, end), frames at its own rate). FIND LOOP and
+NEXT LOOP on a library sample write it, not the ROM. The engine puts it on the song's copy of the bank
+(`applySampleLoops`, src/stellate88/Samples.cpp, before `resolveSamples`, so CODEC and XFADE copy the moved loop); the
+machine's bank keeps the recorded one. A user sample's name in it is passed over (its loop moves in the RAM:
+`sampleZone`). A loop shorter than 8 frames, or not ascending, is dropped; the end is clamped to the sample. The waveform
+draws the loop the song plays (`S88App.sampleLoopOf`), and the finder starts from it.
 
 Tests: `s88vintage` (ctest): NONE, LINEAR, CUBIC and GAUSS against values worked out by hand, GAUSS's table against the
 bell and summing to 2048; BLOCK decoding hand-built blocks (filter 0, a shift of 12, each predictor's integers, filter 1's
@@ -9085,7 +9191,9 @@ decay, a shift past 12, the 15-bit wrap) and a round trip of two tones; ADPCM de
 round trip; mu-law and 8-bit; XFADE: no step at the turn over 1.6 times a tone's own where there was one of nine, equal
 power on noise; FIR ECHO's impulse response (each tap at 64 ms + k frames), the feedback's second pass (the taps through
 themselves), INVERT, 48 kHz; in the engine, a song without INTERP the same as CUBIC sample for sample, the others
-different, CODEC and XFADE copies played. `s88golden` unchanged. tests/ui: the vintage commands on both screens.
+different, CODEC and XFADE copies played; `sampleLoops` moving a library sample's loop on the song's bank only, not a
+user sample's, heard, another name changing nothing. `s88golden` unchanged. tests/ui: the vintage commands on both
+screens, the library loop moved into the song, IMPORT ERA on a user sample and not a library one.
 
 ## 63. CHIP: macros, chip voices, the buzzer, the console mix (2026-12-12)
 
@@ -9094,7 +9202,7 @@ four operators played as the 8-bit and 16-bit chips played them. It sits beside 
 one sound; the driver's tables tick first. Code: Chip.h/Chip.cpp (the data, the tables, the period register, the
 mix), ChipVoice.h (the voice side, run from Synth.cpp), `M.chip` in model.js (the same maths for the screens).
 
-**The data.** `chip: {rate, sync, voice[4], clock, mix, buzz, ratio, sq, semi, wram, arp, pitch, vol, duty, noise}`.
+**The data.** `chip: {rate, sync, voice[4], clock, mix, buzz, ratio, sq, semi, blep, wram, arp, pitch, vol, duty, noise}`.
 `rate`: 0 = 50 ticks a second, 1 = 60, 2 = 100, 3 = 200, 4 = with the tempo (`sync` ticks a sixteenth, 1..48).
 A table is `{v: [..64 values], loop, rel, mode}`, loop and rel -1 for none:
 
@@ -9149,6 +9257,40 @@ Tests: tests/s88chip.cpp (ctest s88chip: tick timing at 50, 60 and with the temp
 the duties measured, the 4-bit levels 3 dB apart, the short noise repeating at 93 steps and the long not, the
 buzzer's period at ratios 1, 2 and 0.5, the period registers' pitches, the console mix), tests/chip.test.mjs (the
 same cases, tests/chip_cases.json, in model.js: the screens and the engine agree), tests/ui (`chip:`, both screens).
+
+### 63.1 The CONSOLE bus (2026-12-12)
+
+A track joins the bus (`console: 1` on the track; CHIP's BUS, HI-RES and LO-RES VOICES; command `chip.bus`). Its
+voices whose sound mixes CONSOLE put what goes into the console's two DACs (the pulse DAC's input; the triangle-noise
+DAC's, weighted tri / 8227 + noise / 12241) into the bus at the voice's level (velocity, the patch's level, the VOL
+macro: the volume register), not through their own mixer. Each span, once every track's voices have run
+(`Engine::renderSpan`, then `consoleBus`), the inputs are summed across the bus, each DAC's curve applied once, and each
+track given the part of each DAC's output its own input made, then its own 20 Hz high-pass, before its DC blocker and
+converter. So a loud chord on one track squeezes the others and the noise ducks the triangle across tracks, while each
+track keeps its strip, inserts and sends. On the bus a sound's chip voices skip its filter, drive and crush (the
+console had none); its other operators play as ever; a split pad stays off the bus. With no track on it, nothing
+changes (the tracks render whole in turn, as before).
+
+### 63.2 The noise on its chip's period table (2026-12-12)
+
+With a period register (CLOCK not FREE) the noise's LFSR steps at the nearest, in pitch, of the rates its chip's noise
+could make (`chipNoiseHz`, `M.chip.noiseHz`): the 8-bit console's sixteen periods (4 to 4068 cycles at 1.79 MHz); the
+buzzer chip's 5-bit period (2 MHz / 16 / 1..31); the handheld's 524288 Hz / r / 2^(s+1) (r 0.5 or 1..7, s 0..13); the
+four-voice PSG's three (3.58 MHz / 32 / 16, 32, 64). The rate asked is the note's (after its own register) times 32,
+or 93 for the short loop, so the note still picks the period. FREE: clocked from the note, as before.
+
+### 63.3 BLEP: the stepped triangle and wave RAM band-limited (2026-12-12)
+
+`blep: 1` on the chip (CHIP's BLEP, off by default: the alias is the sound). Each of the 32 steps a cycle of a TRI or a
+WAVE voice is put in as a minimum-phase band-limited step (`chipMinBlep`: a 16-zero-crossing Blackman-windowed sinc
+made minimum phase through its real cepstrum and summed, 32 points a sample over 32 samples; no ringing before a step):
+its correction over the next 32 samples goes into a ring each chip voice keeps, at the step's place within the
+sample. The console mix gets the corrected levels too. Off, the steps are as the chips made them, sample for sample.
+
+Tests (s88chip): the noise tables against tests/chip_cases.json (and tests/chip.test.mjs, the screen's copy); the short
+loop's period on the 11-bit register's table; two tracks on the bus squeezed as one sound's mixer squeezes two pulses,
+one on it as loud as its own, each track its share; the triangle's alias at 1234.5 Hz -68 dB with BLEP, -24 dB
+without; BLEP off the same samples. tests/ui `chip:` (BLEP and BUS on both screens). s88golden unchanged.
 
 ## 64. MSEG: an envelope drawn as points (2026-12-12)
 
@@ -9261,8 +9403,21 @@ the host before. Now every insert reports its latency, the engine lines the path
 (what the engine plans from, before the block), in samples. Audited, every native type is **0**: the filters,
 dynamics (no look-ahead), drives, the pack and the doomed, the send programs as inserts, MULTIMODE. Where they have
 delays (a DOUBLER's take, an echo, the HARMONIZER's 3 to 37 ms window, CHOPPER's ring) the delay is the sound, not a
-lag to hide. A USER program's is its own (`microLatency(prog)`, Insert.cpp: one function, 0 until the machine reports
-`Prog::latency`). `INS_TEST_DELAY` (tests only, no name a song can use) is a pure delay of P1 samples.
+lag to hide. A USER program's is its own (`microLatency(prog, knobs, sr)`, Insert.cpp: one function): verify's
+`Prog::latency` (an IFFT's frame) and the delay the program declares, `Prog::late`. `INS_TEST_DELAY` (tests only, no
+name a song can use) is a pure delay of P1 samples.
+
+**A program's declared delay** (2026-12-12). A design that delays its track on purpose (a look-ahead's line) says so in
+its program: `"late": ms`, fixed, or `"late": { "k": knob, "lo": ms, "hi": ms }`, lo at the knob's 0 to hi at its 100,
+along it as it turns (k 0 is P1, 15 is P16; P1..P4 alone before version 4). The verifier refuses a knob the version has
+not and a delay outside 0 to 50 ms (`mc::LATE_MS`): "A LATENCY OF 0 TO 50 MS ON A KNOB". `mc::lateSamples(prog, knobs,
+sr)` (MicroProg.h) counts it at the engine's rate, the knob read as the machine reads it, rounded as a program rounds
+it: floor((K x (hi - lo) + lo) x 0.001 x SR + 0.5), so a program that delays by the same sum lines up to the sample.
+The plan is made each block from the slot's knobs, so a knob turned moves the compensation, as the LIMITER's LOOK does
+(an automated knob, as the LIMITER's, plans from where it is set). A slot with a declared delay counts as late
+(`insertCanLate`) when the engine makes its lines, even at 0, so a knob turned from none finds them there. The program
+is carried as it is (song.micro, the factory's files) and the hash takes the field in only when it is set (every other
+program's as before). The screens' core reads and counts it alike (`S88Micro.lateOf`, `lateSamples`, `verify`).
 
 ### 69.2 The paths
 
@@ -9293,7 +9448,7 @@ as its inserts. The plugin keeps it in the host's state; the browser in its own 
 
 **What follows the sound.** THE LOOPER writes what is played where it was heard (`Looper::Ctx::late16`: a new loop
 starts that much earlier on the song, an overdub writes that much back). The VSE-88's picture runs the PDC's delay
-behind the transport (`M.lateSteps`).
+behind the transport (`M.lateSteps`). The click, MIDI out, an AUDIO take, the meters and the playheads: 69.5.
 
 ### 69.3 Ramped knobs (1r)
 
@@ -9313,6 +9468,23 @@ Tests: tests/s88pdc.cpp (ctest s88pdc: two tracks, one through the test delay an
 the master, at a GROUP, at a send's return, a GROUP's tracks' sends; off, they do not; a NOISE GATE keyed after the
 delay opens as its key is heard; the host told; the delay changed while playing, no step past the sine's own; a USER
 knob stepped ramps in chunks; held, the same samples); tests/ui (`mix: PDC`, `lo-res: MIX: LATENCY`).
+
+### 69.5 The rest of the machine (2026-12-12)
+
+What is heard is the PDC's delay (`pdcTotal`, the output's) behind the transport. Everything else that meets the sound
+waits for it too:
+
+| what | how |
+|---|---|
+| the metronome's click (and an AUDIO take's count-in) | each click queued at its beat's sample plus the delay (`Engine::clickQ`); a click's tail past a block's end goes on in the next |
+| MIDI out (notes, controllers, the clock) | every event of the block that much later (`outLate`, read as the block starts): the plugin holds what falls past the block for its block, the browser sends it at its frame's time |
+| an AUDIO take (44.2) | each input frame placed that much (and the round trip) earlier on the song |
+| the meters | each block's peaks kept (`Pdc.h`, `MeterLag`, made with the lines) and read back as far as the path is early of the output: a track's strip into a GROUP by the output's less the GROUP's input, a split pad's by the output's less its kit's, a track's and a GROUP's inserts' reduction by the output's less their own |
+| the transport's position (HI-RES and LO-RES) and the ARRANGE, SONG and AUDIO playheads | `M.heardSteps()`: the position less `M.lateSteps()`, not before 0 |
+
+With no latency (or PDC off) each is as before. Tests: s88pdc (the click, its beats after; MIDI out's note on; an AUDIO
+take's spike; a grouped track's meter, each against PDC off); tests/ui `mix: PDC: the position and the playhead as
+heard`.
 
 ## 70. FM6 and FM4: the classic FM voices, their files and their editor (2026-12-12)
 
@@ -9336,7 +9508,16 @@ its range, fine ratio, wave, EG shift; then reverb rate and the two foot control
   oscillator key sync, the pitch envelope, the LFO (six waves, delay, PMD, AMD, sync, pitch sensitivity), transpose.
 - FM4: 8 algorithms, 8 waves, feedback on operator 4, the AR/D1R/D1L/D2R/RR envelope with rate scaling, EG shift,
   the fine-ratio table (64 coarse places and 16 fine), fixed frequencies (range 0..7), level scaling, velocity, AM
-  per operator, the reverb rate (a faster release past key-off), the LFO with its AM sensitivity.
+  per operator, the reverb rate (a faster release past key-off), the LFO with its AM sensitivity, and the pitch
+  envelope its files store (PR1..PR3, PL1..PL3): from PL3 at the key to PL1 at PR1, on to PL2 at PR2, held; at the
+  release back to PL3 at PR3, its levels and rates on FM6's tables.
+- **One LFO for the instrument** (2026-12-12), as both originals had: a track's place holds it (`kind::Lfo`,
+  `TrackRt::fmLfo`), and every voice of that place's FM6 or FM4 reads it. It is a function of the sample clock alone:
+  its phase from an anchor (moved when its speed changes, the phase kept), S&H's value from the cycle's number, its
+  delay from the last note's start, so the order voices are run in changes nothing. LFO SYNC (FM6's LKS, FM4's SY) on:
+  each note puts the phase back (FM6 at the middle of its cycle, FM4 at its start) for every sounding voice; off, it
+  runs on from where a first note started it. The delay starts again at each note, either way (a reconstruction: the
+  originals' delay on a held chord was not measured). A drum pad's and a MANGLE layer's voices keep an LFO each.
 
 ### 70.2 The files
 
@@ -9351,6 +9532,18 @@ the FILES page's drop, any .syx dropped on the machine, or **LISTEN** over Web M
 preset filed under the file's name; one voice goes onto the sound too. **SAVE VOICE**, **SAVE BANK** (the presets
 filed with the voice's) and **SEND VOICE** (Web MIDI, system exclusive allowed) write them back.
 
+Past a voice and its additional message (2026-12-12):
+
+- a four-operator **performance** (the universal dump headed `LM  8976PE`, 110 numbers: eight instruments of twelve,
+  notes, the voice's number in two, channel, key range, detune, note shift, volume, output, LFO, micro tuning; then
+  the tuning table, assign mode, effect, the tuning's key, ten characters of name) is read and written number for
+  number (`S88Fm.perf4`, `F.inst`);
+- any other universal dump of the maker's (headed `LM  `: a bank of performances, tunings, a later model's extras) is
+  **kept as it came**, not read, and written back after the bank. The six-operator format carries no performance of
+  its own.
+
+A file's bank, its performances and what was kept go to the bank page (70.3); `S88Fm.bankFile` writes them as one file.
+
 ### 70.3 The editor
 
 - **HI-RES**: a card's EDIT widens it across the four places. Left: the name, the algorithm drawn (carriers on the
@@ -9360,6 +9553,14 @@ filed with the voice's) and **SEND VOICE** (Web MIDI, system exclusive allowed) 
   algorithm.
 - **LO-RES**: the FM view (EDIT and the voice's name in the operator's rows): the operator picked, its numbers as
   bars, the voice's.
+- **The bank page** (2026-12-12): HI-RES's BANK (the editor's third view, beside ENVELOPE and KEYS), LO-RES's BANK
+  (a view under FM). The bank of 32 (`U.fmBank`) is the last file loaded, else the user presets of the kind in front
+  as SAVE BANK gathers them, INIT past them. Its slots four columns of eight (LO-RES two a line); the slot picked:
+  **HEAR** (onto the sound, a note played; a run of them one undo step), **SEND** (onto the selected track, in place of
+  its first FM operator of the kind, else in A), **UP** and **DOWN** (reorder), **NAME** (ten characters), **STORE**
+  (the sound's voice into the slot). **LOAD** and **SAVE** (`fm.import`, `fm.bankSave`: the bank, its performances,
+  the dumps kept). Under them the performances, each its instruments' voices (a voice of the bank by its slot). The
+  bank is the page's, not the song's: its edits are not undone.
 
 ### 70.4 Presets
 
@@ -9368,17 +9569,39 @@ filed with the voice's) and **SEND VOICE** (Web MIDI, system exclusive allowed) 
 
 ### 70.5 How close
 
-The six-operator envelope, rate and level scaling, velocity and LFO follow integer tables of its curves; its pitch
-envelope's tables are a reconstruction and its AM depth an estimate. The four-operator envelope, waves and fixed and
-fine frequencies are close approximations. The four-operator pitch envelope is kept in its files, not played. The LFO
-is a voice's, not shared by the whole instrument. A bank whose unused bits hold junk round-trips to its numbers, not
-to the same bytes.
+The six-operator envelope, rate and level scaling, velocity and LFO follow integer tables of its curves. Two parts are
+not from the chip and are said to be so:
+
+- **its pitch envelope's tables** (`pegLevel`, `pegRate` in FmVoice.cpp): the levels' curve is symmetric about 50
+  (about ±4 octaves at 0 and 99, a 32nd of an octave a level near the middle, steeper at the ends) and the rates a
+  rising table read as octaves a second; both reconstructions of the curves' shape, not measured. FM4's pitch
+  envelope reads the same tables.
+- **its AM depth**: AMD's share times the sensitivity's (`AMS_TAB`), up to about six octaves (36 dB) of attenuation
+  at the deepest, an estimate.
+
+The four-operator envelope, waves and fixed and fine frequencies are close approximations. The LFO's delay restarting
+at each note on a held chord is a reconstruction. A bank whose unused bits hold junk round-trips to its numbers, not to
+the same bytes; a bank of performances is kept, not read.
+
+**The measurement hook**: `build/s88fmrender <dir>` writes our own test voices, each made to show one of these tables
+(FM6: pitch-envelope levels and rates, AM depth by sensitivity and by depth, LFO speed and delay; FM4: pitch envelope,
+decay and attack rates, the eight waves alone and modulating, fixed ranges), as `fm6-test.syx` and `fm4-test.syx` to
+play on the reference, the same note as this machine renders it (`.wav`), and `fm-test.txt`, what to measure on each.
+Nothing is measured here: the tables are tuned from the comparison off this machine.
 
 ### 70.6 Tests
 
-`tests/s88fm.cpp` (the engine: algorithms, envelopes, fixed frequencies, a voice in tune), `tests/fm.test.mjs` (every
-format round-trips byte for byte, checksums, a mixed file), `tests/midi.test.mjs` (system exclusive in and out),
-`tests/ui/fm.js` (the editor on both screens, the files).
+`tests/s88fm.cpp` (the engine: algorithms, envelopes, fixed frequencies, a voice in tune, FM4's pitch envelope, the one
+LFO: two notes' tremolo in step with SYNC off, restarted together with it on, half a cycle apart with an LFO each),
+`tests/fm.test.mjs` (every format round-trips byte for byte, checksums, a mixed file, a performance, a dump kept),
+`tests/midi.test.mjs` (system exclusive in and out), `tests/ui/fm.js` (the editor on both screens, the files, the bank
+page on both screens).
+
+Goldens (2026-12-12): the one LFO changed the 19 FM presets with an LFO depth (FM6 BRASS SECT, FLUTE, ICE PAD, OBOE,
+SOFT HORNS, SOFT PAD, SPACE DRIP, STRING ENS, SYN BRASS, SYNC LEAD, TONEWHEEL, VIBRAPHONE, WURLY; FM4 BUZZ BRASS,
+CHOIR WAVE, HOLLOW PAD, SAW STRING, SQUARE LD, SYNC SAW): the LFO's phase and delay now run from the exact sample of
+the note, and SYNC off starts from the place's own phase, not a voice's dice. Largest sample difference -78 to -30 dB,
+SPACE DRIP (an S&H LFO, unsynced) -13 dB. No preset sets FM4's pitch envelope, so none changed from it.
 
 ## 71. The library: seven inserts and four filter types from published methods (2026-12-12)
 
@@ -9395,7 +9618,7 @@ DESIGN at its price (micro.js `NATIVES`, held to Model.cpp by tests/s88micro.cpp
 | TANK | 140 | DECAY, DAMPING, SIZE, PRE-DELAY (0..150 ms) | the figure-eight plate: four input diffusers, two cross-coupled halves, seven output taps a side (after the published effect-design tutorial of 1997, its line lengths scaled from its 29761 Hz) |
 | CLOUD | 120 | TIME (synced, 1/16..1 BAR), FEEDBACK, DIFFUSE, MOD | a delay whose loop runs through four modulated allpasses a side, damped, high-passed and turned 30 degrees between sides (a diffusing delay, after the nested-allpass diffusers of the 1990s literature) |
 | MULTIBAND | 152 | THRESHOLD, RATIO, SPEED, SPLIT (60..480 Hz, the upper x14) | three bands on 4th-order Linkwitz-Riley crossovers, the low band through the upper crossover's allpass so the sum is flat; `dyn::` compressors, stereo-linked |
-| LIMITER | 44 | INPUT (0..24 dB), CEILING (-24..0 dB), RELEASE (10..1000 ms), LOOK (0.5..5 ms) | look-ahead: the gain each sample needs, its sliding minimum over the look-ahead (a monotonic queue), smoothed by a box of the same length so the gain is down before the peak; the dry delayed alike, so MIX lines up. The track comes out LOOK late (no delay compensation) |
+| LIMITER | 44 | INPUT (0..24 dB), CEILING (-24..0 dB), RELEASE (10..1000 ms), LOOK (0.5..5 ms) | look-ahead: the gain each sample needs, its sliding minimum over the look-ahead (a monotonic queue), smoothed by a box of the same length so the gain is down before the peak; the dry delayed alike, so MIX lines up. The track comes out LOOK late; delay compensation (69) lines the others up |
 | FREQ SHIFT | 80 | SHIFT (50 none; +-2047 Hz), FEEDBACK, SPREAD, CARRIER (HZ, NOTE) | single sideband: a Hilbert pair of two chains of seven first-order allpasses, 90 degrees apart from 15 Hz to 20 kHz (corners designed offline to a minimax phase error), turned by a quadrature oscillator. The image is 48 dB down across the band |
 | DIODE CLIP | 220 | DRIVE (+36 dB), TONE (800 Hz..12 kHz), ASYM, LEVEL | a wave-digital diode clipper: source resistance, capacitor, an antiparallel diode pair solved in closed form through the omega function (after the published explicit solution, 2015, and its fast approximation, 2019: a guess and one third-order Newton step), at twice the rate |
 
@@ -9428,7 +9651,280 @@ and its quiet part untouched, FREQ SHIFT's image and SPREAD, the omega function,
 ASYM's even harmonics; each finite under every setting, dry until made, the NATIVE blocks at price), tests/s88filters.cpp
 (the steep types' pass, edge and stop), tests/ui/design.js (the ISOLATOR flat and killing a band, the FDN 4's tail).
 
-## 72. THE ARCHIVE CARD: old voices and dance hits (2026-12-12)
+## 72. Microcode version 4: SAMPLE regions, sixteen knobs, larger programs (2026-12-12)
+
+Plan steps 1k and 1m (docs/PLAN-MICROCODE-SPL.md). The DSP-88 runs its programs a chunk (64 samples) at a time, so
+before this section a loop in a program was always at least a chunk late, and a filter or string could only be a
+NATIVE block. A region runs a stretch of program one sample at a time, so its loops are one sample long.
+
+**SAMPLE ... END** (MicroProg.h ops `SAMPLE` and `END`, after CONV; the executor in Micro.cpp `exec`, its mirror
+in ui/os/core/micro.js `machine`, bit for bit). For each sample of the chunk:
+
+1. The block registers the region reads but never writes are copied in from that sample.
+2. The region's instructions run on one sample.
+3. The registers it writes are copied out to that sample.
+
+The region keeps its own value of each register between samples (and between chunks). So reading a register before
+the region writes it gives the region's own value one sample earlier: a one-sample delay anywhere, the feedback
+a zero-delay filter or a waveguide needs. The values start at 0 on reset, and a value that is no longer finite is zeroed
+with the rest at the periodic check. Scalars in a region run per sample too; a line (DTAP, DWRITE, DLOOP) read and
+written in a region moves a sample at a time.
+
+- **Price**: SAMPLE 4 cycles, END 0, and each instruction inside its own price plus 2 (`REGION_STEP`), scalars
+  included: hoisting does not apply inside.
+- **The verifier** refuses a region nested in another, an END without a SAMPLE and a SAMPLE without an END, a region
+  inside BUP .. BDOWN, and inside a region NATIVE, BUP/BDOWN, BSIDE/BCLOCK, the vector ops and the frame ops
+  (spectra, CONV). A line written or read in a region belongs to it: the same line in and out of a region is refused
+  ("A LINE IN AND OUT OF A SAMPLE REGION"). The block registers an instruction reads and writes (`blockAccess`, the
+  same in both: the operands and the registers named in an immediate's hex digits, BVCO's, the filters', BSEL's,
+  DLOOP's) decide what a region copies in and out.
+- A program with a region does not play as a LIVE voice (section 52).
+
+**DESIGN: Z1** (group TIME): one sample late. A cable loop through a Z1 compiles into a region holding the Z1s and
+every node that is both downstream of a Z1 and upstream of one. The nodes outside the loop run in chunks as before,
+the ones before it first and the ones after it last. NATIVE, KEY, SPECTRAL, IN and OUT nodes on such a loop are
+refused ("NATIVE ON A ONE-SAMPLE LOOP" and so on). A loop with no Z1 is still refused as before.
+
+**Version 4** (`VERSION` 4; versions 1 to 3 are read exactly as written, nothing renumbered; the compiler writes
+`mc: 4` only when a program needs it):
+
+- 16 knobs, not 4: P1..P4 stay at K0..K3, P5..P16 at K128..K139 (`KP5`, read-only inputs). A design's KNOB node
+  takes 1 to 16, DESIGN shows as many knobs as the design reads (4 at least), and a USER insert's card shows the knobs
+  past 4 under the names its design gives them, four to a row on HI-RES (INSERT SETTING up to 16). Knobs 5 to 16
+  start at 50. The engine's InsertSlot keeps 16, ramped as the first four (62.3); songs without them read 50.
+- 192 scalar registers (`NK`; 128 in version 3).
+- 8 delay lines (4 before), up to 25.6 seconds in all (6.4 before). The first 6.4 seconds are free, as before, and
+  each further 0.4 second costs one cycle a sample (`linePrice`).
+- 1024 instructions (256 before), 256 for a LIVE voice (`MAXLIVE`).
+
+**Factory designs** (OWN, tools/make_micro_ports.mjs, ui/micro/):
+
+- ZDF FILTER: a two-pole state-variable filter solved without delay, both channels in one region, its two states
+  fed back a sample. CUTOFF, RES, MODE (low, band, high, mixed outside the region) and DRIVE; 132 cycles.
+- PLUCKED STRING: a string from a short line inside a region, its loop averaged and damped. PITCH (or FOLLOW, the
+  track's note), DECAY and TONE; the input excites it; 118 cycles.
+
+Tests: tests/s88micro.cpp (spec 72: the region refusals; a one-pole loop of one sample matching the formula to the bit
+in chunks of 37; P5..P16 read and their writes refused, version 3 refusing them; lines priced past 6.4 s, version 3
+refusing them; 600 instructions in version 4 and not in 3; ZDF FILTER passing 100 Hz and stopping 5 kHz, HIGH the
+reverse, its resonance ringing; PLUCKED STRING at its pitch), tests/microops.test.mjs (the verifier's answers the
+same in core and engine; 150 random region programs with feedback, lines, DLOOP and 16 knobs matching to the bit; both
+designs on noise), tests/micro.test.mjs (a Z1 loop compiling to one region in version 4, bit for bit with the engine;
+NATIVE on a loop refused; KNOB 16), tests/ui/design.js (the OWN list).
+
+## 73. Microcode: knobs 5 to 16 moved, nodes for the newer instructions, the library a sample at a time (2026-12-12)
+
+Plan steps 1o (in part) and the gaps spec 72 left (docs/GAPS.md, Microcode and Library ports).
+
+**Routes and lanes reach knobs 5 to 16.** Each insert slot gains twelve destinations, INSERT n P5 .. INSERT n P16
+(group INSERTS, need `USER`), appended after TRACK DISTANCE in the engine (Dests.cpp) and in M.DESTS (model.js), so
+the indexes before them hold. The engine moves them only on a USER insert (Process.cpp, `dInsHi`), as P1..P4 are
+moved. A right-click on a knob past four on a USER insert's card offers MODULATE and AUTOMATE (A.destFor takes
+`insert.param` up to k 15); the label names the knob as the design does (D.insertParams). The pickers (MOD's
+destination, NOTES' lane) list P5..P16 of an insert only where it has that knob (A.destShown).
+
+**A CONV on a sample outside a song.** `resolveImpulses(prog, bank)` (Samples.cpp) finds a program's impulses by
+name in the library: resolveSamples calls it for a song's programs, and `microRun` (a program run on its own, the
+DESIGN tooling's and the tests') calls it too, so a sample's impulse is heard there instead of silence.
+
+**DESIGN: the newer instructions as nodes** (S88Micro.NODES, compile):
+
+| node | group | instruction | what |
+|---|---|---|---|
+| CLOCK | TIME | BCLOCK | a ramp 0..1 every BEATS, locked to the bar; HOLD stops it with the song |
+| FEEDBACK | TIME | DLOOP | the signal plus what came out SECS ago times FB, damped by DAMP; a line of its own (MAX); TAP 1 the echo alone |
+| UP, DOWN | RATE | BUP, BDOWN | the nodes on a path from an UP to its DOWN run at twice the rate |
+| TABLE | SHAPE | TREAD | MODE 0 a wave by a phase (sine, triangle, saw, square, half sine, pulse); MODE 1 a curve over -1..1 (sine, tanh, fold, cube, steps, third harmonic); the tables made by the compiler, one each wave and mode, four at most |
+| BANK | BANK | VBANK | the signal as 1 to 32 bands, even in octaves from LO to HI, Q; STEEP two a band |
+| ENVS | BANK | VENV | each band's level, RISE and FALL in ms (FALL takes a control) |
+| TIMES | BANK | VMUL | two banks band by band (refused if their bands differ) |
+| TURN | BANK | VROT | the bands moved round by BY |
+| SUM, SPREAD, BAND | BANK | VMIX, VMIX 1, VLANE | the bands added back; panned left and right in turn by WIDTH; one band |
+
+A bank is a new kind of cable (`v`, drawn in the third colour), a vector register V0..V3 taken and given back as
+block registers are ("FOUR BANKS AT ONCE AT MOST"); a bank into a signal's socket or the reverse is refused. The
+KEY node was already BSIDE's. Between an UP and its DOWN: every node on a path from the UP to the DOWN, the UP first
+and the DOWN last in the order; a signal in only through the UP and out only through the DOWN ("A SIGNAL INTO TWICE
+THE RATE NOT THROUGH ITS UP"), one DOWN to an UP, no part shared by two UPs; no line, KEY, CLOCK, NATIVE, Z1,
+spectrum or bank inside; an input left unplugged there gets a silence of its own (every sample of the doubled block).
+CLOCK, UP, DOWN and the bank's nodes are refused on a one-sample loop (72). VOICE DESIGN offers none of FEEDBACK,
+the RATE or BANK nodes (a LIVE voice has no lines, vectors or oversampling).
+
+The factory gains **BANK VOCODER** (a patch): the track's sixteen bands' levels on the KEY's bands (the track's own
+with no KEY), RELEASE into ENVS' FALL, SPREAD, LEVEL; 777 cycles. CHAOS VOCODER stays hand-assembled: its
+per-band chaotic maps are scalar arithmetic a patch would spell out node by node.
+
+**The library's factory designs, a sample at a time** (OWN, tools/make_micro_ports.mjs, version 4; cycles at the
+defaults):
+
+- OTA FILTER (263): four stages, each a one-pole whose input and state pass through tanh (every stage
+  saturating), the last fed back a sample late by RES; BASS gives back the lows resonance takes. CUTOFF, RES, DRIVE, BASS.
+- FUZZ 2X (190): gain into an offset tanh between BUP and BDOWN (each side in turn), the offset's DC taken out, a DC
+  high-pass and a TONE low-pass after. FUZZ, TONE, BIAS (asymmetry: the even harmonics), LEVEL.
+- FOLDER (130): BFOLD at twice the rate, a low-pass after. FOLD, BIAS, TONE, LEVEL.
+- ZDF LADDER (272): four trapezoidal one-poles, the feedback solved without delay (y4 = G^4 u + S, u = (x - k S) /
+  (1 + k G^4), S the states carried down); POLES from the second stage's output (12 dB) to the fourth's (24).
+  CUTOFF, RES, DRIVE, POLES.
+- DIODE WDF (358): a diode clipper as a wave-digital circuit: the source's resistor and the capacitor in a parallel
+  adaptor, the antiparallel diodes at its root solved explicitly through the omega function (a cubic and x - ln x,
+  then a Newton step). DRIVE (0.1 to 10 V), TONE (the corner, 1 to 15 kHz), LEVEL, MIX.
+- DIFFUSER (317): on each side a damped feedback comb and three allpasses on short lines (1.7 to 7.9 ms times
+  SIZE, whole samples), a sample at a time. SIZE, DIFFUSE, RING, MIX.
+- STIFF STRING (135): a line tuned to the fraction of a sample by a first-order allpass, three more allpasses in the
+  loop delaying the highs less than the lows (STIFF: the partials go sharp), the last two samples averaged (TONE),
+  fed back (DECAY); the line's length is the period less the allpasses' delay at the bottom. PITCH, DECAY, STIFF, TONE.
+- SMOOTHER (110): dynamic smoothing: two one-poles whose cutoff rises with the difference between them, so a slow
+  wander is smoothed and a jump followed. BASE, SENSE, MIX, LEVEL.
+- LINE ENHANCER (139): an adaptive filter (normalised LMS): four taps predict each sample from the four before and
+  learn from the error a sample at a time; MODE from the prediction (the tones) to the error (the noise). SPEED,
+  MODE, MIX, LEVEL.
+
+Tests: tests/s88micro.cpp (an LFO routed to INSERT 1 P5 swings a USER program's level; a CONV's sample found by
+resolveImpulses and heard), tests/s88dests.cpp (P5..P16 moved by a route and a lane, through a program reading
+them), tests/s88mixdesk.cpp (appended), tests/micro.test.mjs (each node compiles to its instruction and does what it
+says; the UP's refusals; a vocoder from nodes on a KEY; each design: the filters pass 100 Hz and stop 5 kHz at
+316 Hz and ring, POLES 12 against 24, the oversampled ones' alias at 3 kHz against the same program without UP and
+DOWN, BIAS's second harmonic, the clipper's small-signal gain, bound and odd harmonics, the allpasses keeping the
+energy, the string at its pitch and its sixth partial sharp when stiff, the smoother's step, the enhancer's tone in
+noise), tests/microops.test.mjs (every OWN design and a graph of each new node the same to the bit in the engine),
+tests/ui/design.js (the OWN list; BANK VOCODER compiles on the page).
+
+Left: 1q (x4, x8 and /2, /4 around a region: BUP and BDOWN are twice the rate only), the FFT nodes' finer settings,
+CHAOS VOCODER from nodes.
+
+## 74. SPL to audio microcode: the EFFECT block (2026-12-12, plan 5d2)
+
+An insert effect written in SPL, a sample at a time, compiled to the DSP-88's microcode: the numeric part of the
+language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` (`S88Effect`), the block `effect NAME
+... end`:
+
+    effect "ONE POLE"
+      about "A GENTLE LOW-PASS"
+      knob CUTOFF = 50          # 16 at most, in order; 0 to 100 where it starts, read as 0 to 1
+      state y = 0               # a number kept from one sample to the next
+      line echo = 0.5           # a delay line of so many seconds (8, 25.6 seconds in all)
+      y = y + (1 - exp(-6.283 * 20 * pow(1000, CUTOFF) / sr)) * (left - y)
+      left = y
+      right = y
+    end
+
+- **The body** runs once a sample. `left` and `right` are the sample in and what goes out; `sr`, `bpm` and `pos` (the
+  song's sixteenths, at the chunk) are read. LET makes this sample's values, `=` sets a state for the next sample (or a
+  value again), IF works out both sides and chooses each name either sets between them exactly (c a + (1 - c) b),
+  REPEAT by a number (0 to 64) is written out, a DEF of numbers is written in where it is called (its inputs its only
+  names, its last line RETURN). Numbers, `+ - * / %` (`%` floored), the comparisons, AND OR NOT, and SPL's functions of
+  numbers but ATAN2: MIN and MAX of any number, FLOOR ROUND CEIL ABS SIGN SQRT SIN COS TAN EXP LOG LOG2 POW CLAMP. A
+  comparison is not a number (as SPL says it: `+ WANTS NUMBERS`), only a condition. `tap(LINE, SECONDS)` is the line
+  that far back, between samples the two either side; `write(LINE, X)` puts this sample's in, once a sample, not inside
+  an IF or a function. Strings, lists, maps, reads of the song, commands, FOR and WHILE are not in an effect, each said
+  at its line.
+- **The program** (version 4): what depends only on the knobs, `sr` and `bpm` (and constants, set by KSET once a chunk)
+  is worked out before the region, once a chunk; everything else in one SAMPLE ... END (72): the sample read from B0 and
+  B1 (KLAST), the arithmetic on scalar registers (a comparison by KIFNEG, KMIN and a sign; the functions by KFN, KPOW,
+  KFLOOR), a tap and a write through a block register (BK, DTAP, DWRITE), the states written back at the end through a
+  copy where one takes another's old value, the outputs into B2 and B3 (BK) and after the region into B0 and B1. A knob
+  past four is P5..P16 (K128 on). Checked by the verifier; one too big says so (`IT DOES NOT FIT THE DSP-88`).
+- **In the song**: SPL runs the block as a call of the `effects` library (ui/spl/effects.spl: `effect_build`), which
+  calls `design.program` (internal: a program given whole, checked as the engine checks it, added to the song's designs
+  as a MUSIC EFFECT, hand-written: no patch). USE puts it on the track as a USER insert. DESIGN shows it as its block,
+  as written (`spl`, the comments just above it included), to edit and APPLY (made again in its place).
+- **Examples** (ui/spl/effects, OPEN under EFFECTS): LOWPASS (a two-pole state-variable low-pass a sample at a time,
+  CUTOFF 20 Hz to 20 kHz, RES; 78 cycles), FOLDER (a wavefolder written as a DEF, DRIVE, SYMMETRY, MIX; 143), SPL ECHO
+  (two lines in time with the song, the repeats darkened by a one-pole in the loop: TIME, FEEDBACK, TONE, MIX; 132).
+
+**Mangles keep their scripts.** A design a `mangle` block builds keeps the block as written (`design.source`, the last
+call of `mangle_build`), so MANGLER DESIGN's SPL panel and view show the script with its comments, not the design
+written back (S88Mangle.text, still what a patched design or an edited one shows: any edit drops `spl`). CHORD,
+HARMONY, ROLL, ECHO and SPLIT carry theirs in S88Note.PORTS (tools/mangle_progs.mjs), so FACTORY opens them as their
+scripts.
+
+**ECHO** (55): a fork's PITCH knob is -24 to 24 semitones a repeat (knob 0 to 48, 24 none; the engine passes the
+machine's PITCH as K4 + 24). Its times follow the track's meter: a bar is 8 eighths, or 12 where its steps count in
+threes (12/8, a triplet division: `steps % 3`), so on such a track an eighth is a step; A BAR is the bar's steps. On a
+straight track nothing moved (the goldens hold).
+
+Tests: tests/spl.test.mjs (each example compiles, matches the same block run as plain SPL by `S88Effect.reference`
+at four settings to within 1e-6, and plays in the engine (`microRun`) to the bit; LOWPASS passes 100 Hz and stops
+5 kHz and rings, FOLDER stays inside -1 to 1, the ECHO's click a sixteenth later; sixteen knobs; an effect among a
+script's lines with its own ENDs; 16 mistakes each at its line; a program of IF, AND, NOT, %, the functions and a DEF
+sample for sample with its script; the lexer's lines met again), tests/mangle.test.mjs (ECHO forked: -24 to 24; its
+times in 12/8 and 4/4), tests/ui/mangles.js (`mangle-spl:` each example through the real commands: a design, shown as
+its block, APPLY, USE as a USER insert; design.program refusing a program the engine refuses; the five shown as their
+scripts with their comments).
+
+
+## 75. Microcode rates, the library's filters and sound field, look-ahead dynamics, the library inserts' presets (2026-12-12, plan 1q, 1o)
+
+Plan steps 1q and the rest of 1o, and the library inserts' presets (docs/GAPS.md, Library ports).
+
+**Any rate per region (1q).** BUP and BDOWN take an immediate, the rate code: 0 x2 (as before), 1 x4, 2 x8, 3 /2,
+4 /4. The DOWN names the same code as its UP, else "A DOWN AT ANOTHER RATE THAN ITS UP". A code above 0 needs
+version 4 ("A RATE OF A LATER MICROCODE") and marks the program `rate`, so it never runs live (liveOk).
+
+- Up: x4 and x8 cascade two and three of x2's half-band polyphase allpass stages, up and back down. Each stage's
+  states sit in the instruction's machine memory (RMEM, 48 doubles: three stages of 13 and a queue). Code 0 keeps its
+  states in K, as before, so older programs run bit for bit.
+- Down: /2 and /4 take every second or fourth sample through the half-band, on the absolute sample phase (a tick
+  mod 8), and hold it back out through the same filter. The output is the same however a run is cut into chunks.
+- Price: the pair costs 12, 36, 84, 12, 18 cycles each by code. What sits between them costs 2, 4, 8 times its price,
+  or half or a quarter (rounded up).
+- A SAMPLE region inside an UP is allowed now and runs a sample at a time at that rate (a one-sample loop at x4 is a
+  loop at four times the rate).
+- micro.js mirrors the engine bit for bit. DESIGN's UP has RATE (0..4) and its DOWN follows. Z1 is allowed inside an
+  UP part, and a rate above x2 compiles to version 4.
+
+**DESIGN: the library's filters and sound field** (S88Micro.NODES):
+
+| node | group | what |
+|---|---|---|
+| BUTTER | FILTER | Butterworth of order 1 to 8, 3 dB down at HZ; HIGH 1 a high-pass. Pole pairs as biquads at their Q; an odd order's real pole a one-pole in a SAMPLE region (trapezoidal) |
+| ELLIPTIC | FILTER | elliptic of order 2 to 8: RIPPLE dB in the pass band, STOP dB down beyond. The prototype found in the compiler (the degree equation, Jacobi functions by the AGM); each section a pole pair with its notch, made of a low- and high-pass at the same pole. A section past Q 40: "TOO SHARP: LESS ORDER, RIPPLE OR STOP" |
+| XOVER | FILTER | Linkwitz-Riley crossover, LOW and HIGH outs that add back flat: SLOPE 0 12 dB (the high side inverted), 1 24, 2 48 dB an octave |
+| ENCODE | SPACE | a mono signal into first-order sound-field channels W (1/√2), X, Y, Z at AZ, EL |
+| ROTATE | SPACE | the field turned by YAW and TILT |
+| DECODE | SPACE | the field to stereo: two virtual microphones at ±WIDTH, SHAPE 0 figure-eight to 1 omni |
+
+The spectral nodes' finer settings: SHIFT gains HZ (added to BINS, a bin the rate over the size), and BLUR gains MS
+(the smear over a time, the longer of it and AMT). `S88Micro.butterOf` and `ellipticOf` give the sections.
+
+**LOOK COMP** (the factory's own, tools/make_micro_ports.mjs): a look-ahead compressor. The louder side's peak is read
+LOOK (1.5 to 10 ms) ahead of what is heard, and the gain is eased down over a third of LOOK, so it is down before the
+peak arrives. P1 THRESHOLD, P2 RATIO, P3 RELEASE, P4 LOOK. The track is played LOOK late through a line, LOOK rounded
+to a whole sample, and the program declares that delay (`"late": { "k": 3, "lo": 1.5, "hi": 10 }`, 69.1), so the delay
+compensation holds the other tracks to meet it. It is the only factory design that delays its track on purpose (the
+ECHO's, CHOPPER's, TREMOLO's vibrato and the strings' and DIFFUSER's lines are their sound).
+
+**Factory designs:** BASS SPLIT (XOVER with the low side through DRIVE), STEEP BAND (BUTTER 8 high-pass into
+ELLIPTIC 6 low-pass), ORBIT (ENCODE, ROTATE turned by a CLOCK, DECODE).
+
+**The library inserts' presets.** An insert slot's `gain` (dB, -24..24, Model.h InsertSlot) trims a library insert's
+wet (Insert.cpp). Fourteen presets in ui/spl/presets/inserts/inserts.spl, two each:
+
+- HALL 16: HALL GRAND, HALL DARK
+- TANK: PLATE BRIGHT, PLATE LONG
+- CLOUD: CLOUD ECHO, CLOUD SWELL
+- MULTIBAND: BANDS GLUE, BANDS SQUASH
+- LIMITER: LIMIT SAFE, LIMIT LOUD
+- FREQ SHIFT: SHIFT DRIFT, SHIFT SPIRAL
+- DIODE CLIP: DIODE WARM, DIODE HOT
+
+`s88level inserts [--write|--check]` plays the INIT patch's phrase through each at mix 100 and trims it so its wet is
+as loud as the dry. It writes tools/levels.json "inserts", and tools/presets.js applies the trims as the insert's gain.
+
+**Tests:**
+
+- tests/s88micro.cpp: the rates' prices and refusals, the level through each rate, aliasing falling with the rate, and
+  a /4 one-pole region against its analytic gain.
+- tests/microops.test.mjs: verifier parity on rate programs; 200 random rate programs; clean chains cut in runs of 1
+  to 70, bit for bit; DESIGN's UP at each rate, and a Z1 loop inside /2.
+- tests/micro.test.mjs: BUTTER and ELLIPTIC responses (the too-sharp refusal); XOVER adding back flat; the sound field
+  turned and decoded; SHIFT HZ and BLUR MS; UP's rates; LOOK COMP ahead of its peak, an impulse out as late as it
+  declares; a declared latency read, refused and counted the same in the core and the engine.
+- tests/s88pdc.cpp: LOOK COMP on a track against a dry one cancels at the master at two LOOKs, as the LIMITER's does;
+  what the verifier refuses of a declared latency.
+- tests/ui/design.js: LOOK COMP in the factory's own.
+
+## 76. THE ARCHIVE CARD: old voices and dance hits (2026-12-12)
 
 Paul: *"Get samples including dance samples and old spoken word from archive.org."* Stellate's last card, 1990: the
 cable stations that bought the boxes wanted station voices, countdowns and something to dance to between the school

@@ -21,6 +21,7 @@ for (const c of J.macros) {
   check(JSON.stringify(got) === JSON.stringify(c.out), 'macro: ' + c.name + ': ' + got.join(' '));
 }
 check(J.quant.every(c => Math.abs(X.quantHz(c.hz, c.clock, c.voice, c.env) - c.out) < 1e-4), 'the period registers: ' + J.quant.length + ' pitches, as the engine gives them');
+check(J.noise.every(c => Math.abs(X.noiseHz(c.hz, c.clock) - c.out) < 1e-3), 'the noise period tables: ' + J.noise.length + ' rates, as the engine gives them');
 check(J.levels.every(([lin, k]) => X.levelIndex(lin) === k), 'a level to its 4-bit step');
 check(J.buzz.every(([s, e, k]) => X.buzzStep(s, e) === k), "the buzzer's eight shapes");
 check(J.mix.every(([p, t, n, y]) => Math.abs(X.consoleMix(p, t, n) - y) < 1e-5), "the console's mixer");

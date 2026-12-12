@@ -407,6 +407,7 @@ module.exports = (H, assert) => {
       pick('sample.codec'); row('ADPCM 4'); assert.strictEqual(op().codec, 2, 'CODEC ADPCM 4');
       assert(K.hits.some(q => q.cmd === 'op.value' && q.args && q.args.key === 'xfade'), 'XFADE');
       pick('sample.loopFind'); assert(await H.until(() => (U.sample.loops || []).length > 0), 'FIND LOOP found points');
+      pick('sample.importEra'); row('12-BIT SAMPLER'); assert.strictEqual(M.song.importEra, 4, 'IMPORT ERA by a finger');
       while (V.inserts(M.song.tracks[t]).length) C.exec('insert.remove', { t, slot: 0 });
       C.exec('insert.add', { t, type: 'FIR ECHO' }); U.mix.slot = 0;
       tapId('lo.tab.mix'); view('mix', 'inserts'); H.frames(1);
@@ -670,7 +671,7 @@ module.exports = (H, assert) => {
       C.exec('lo.fx', { k: 1 }); H.frames(1);
       const fo = (f, t2) => K.hits.find(h => h.cmd === 'fx.order' && h.args.from === f && h.args.to === t2 && h.w > 0 && !h.small);
       tap(...H.center(fo(0, 1))); assert.deepStrictEqual(M.song.fxOrder, [0, 1, 2], 'ECHO later'); assert.strictEqual(M.song.fxPin, 1);
-      LO.scrollBy('lo.mx.fx', 1000); H.frames(1); tap(...H.center(K.hits.find(h => h.cmd === 'fx.reverbLast'))); LO.scrollBy('lo.mx.fx', -1000); assert.deepStrictEqual(M.song.fxOrder, [1, 2, 0], 'the HALL last (the OFF slot before it)'); assert.strictEqual(M.song.fxPin, 0);
+      LO.scrollBy('lo.mx.fx', 1000); H.frames(1); tap(...H.center(K.hits.find(h => h.cmd === 'fx.reverbLast'))); LO.scrollBy('lo.mx.fx', -1000); assert.deepStrictEqual(M.song.fxOrder, [1, 2, 0], 'the HALL last (the OFF slot before it)'); assert.strictEqual(M.song.fxPin, 1, 'by hand');
       const down = () => { H.frames(1); LO.scrollBy('lo.mx.fx', -1000); H.frames(1); };
       C.exec('lo.fx', { k: 1 }); down(); assert(K.hits.some(h => h.cmd === 'fx.feed'), 'ECHO feeds the HALL: a FEED bar');
       C.exec('lo.fx', { k: 0 }); down(); assert(!K.hits.some(h => h.cmd === 'fx.feed'), 'the HALL is last: none');

@@ -120,7 +120,7 @@ module.exports = (H, assert) => {
       M.song.micro = []; U.design.prog = 0; U.design.sel = '';
       H.page('design'); C.exec('design.tool', { value: 2 }); H.frames(2);
       assert(H.hit('dz.open'), 'OPEN THE MACHINE\'S on the page'); lints('MUSIC EFFECT DESIGN with no designs');
-      const OWN = ['CHAOS VOCODER', 'BAND SHUFFLE'];
+      const OWN = ['CHAOS VOCODER', 'BAND SHUFFLE', 'ZDF FILTER', 'PLUCKED STRING', 'OTA FILTER', 'FUZZ 2X', 'FOLDER', 'ZDF LADDER', 'DIODE WDF', 'DIFFUSER', 'STIFF STRING', 'SMOOTHER', 'LINE ENHANCER', 'LOOK COMP'];
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);
@@ -134,7 +134,9 @@ module.exports = (H, assert) => {
       const menu = K.menu; menu.set(menu.opts.findIndex(x => x.label === 'PHASER')); K.menu = null; H.frames(1);
       assert(M.song.micro.length === 1 && M.song.micro[0].name === 'PHASER', 'PHASER picked from it: opened');
       // each opened: it compiles at the insert's price, its knobs the insert's settings
+      const KEEP = ['PHASER', 'ECHO', 'TREMOLO', 'CHAOS VOCODER']; // (wanted below; the rest make room under the 64)
       for (const m of D) {
+        if (M.song.micro.length >= 60) { M.song.micro = M.song.micro.filter(p => KEEP.includes(p.name)); U.design.prog = 0; }
         const had = M.song.micro.findIndex(p => p.name === m.name);
         if (had >= 0) C.exec('design.prog', { value: had }); else C.exec('design.open', { value: at(m.name) });
         const p = M.song.micro[U.design.prog];
@@ -148,7 +150,6 @@ module.exports = (H, assert) => {
         const t = M.INSERT_TYPES.find(x => x.name === m.name), own = M.insertCost(M.song, M.insert({ type: m.name })); // (a CONVOLVER: its first impulse's length)
         assert(p.natives && p.natives[0] === m.name && p.cost >= own && p.cost <= own + 24, m.name + ': a native block at the insert\'s price (' + p.cost + ' for ' + own + ')');
         assert.deepStrictEqual(p.knobs, [0, 1, 2, 3].map(k => t.params[k] ? t.params[k].label.slice(0, 10) : 'P' + (k + 1)), m.name + '\'s knobs are its settings');
-        if (M.song.micro.length >= 60) break;
       }
       // the ECHO: a hand-written program, no patch to edit
       C.exec('design.prog', { value: M.song.micro.findIndex(p => p.name === 'ECHO') }); H.frames(1);
@@ -244,7 +245,7 @@ module.exports = (H, assert) => {
       const first = k => { const r = run(fdn, k).L; return r.findIndex(v => Math.abs(v) > 1e-6); };
       assert(Math.abs(first([50, 50, 0, 50]) - Math.round(0.0446 * 0.5 * SR)) <= 1 && Math.abs(first([50, 50, 100, 50]) - Math.round(0.0446 * 2 * SR)) <= 1, 'SIZE scales the lines: the first echo at x0.5 and x2');
       H.page('design'); C.exec('design.tool', { value: 2 }); H.frames(2);
-      for (const name of ['ISOLATOR', 'FDN 4']) {
+      for (const name of ['ISOLATOR', 'FDN 4', 'BANK VOCODER']) {
         C.exec('design.new', { factory: A.DESIGN_FACTORY.findIndex(f => f.name === name) }); H.frames(1);
         assert(!M.song.micro[U.design.prog].error, name + ' compiles on the page'); lints('DESIGN with ' + name);
       }

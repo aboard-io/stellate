@@ -6,6 +6,7 @@
 #include "Files.h"
 #include "BinaryData.h"
 #include "Studio.h"
+#include "Pdc.h"
 #include "libMTSClient.h" // MTS-ESP (third_party/mts-esp, 0BSD): the DAW's tuning, 2b.4
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -178,7 +179,9 @@ public:
     void prepareToPlay(double sampleRate, int block) override {
         const std::lock_guard<std::mutex> lock(studioLock);
         studio.prepare(sampleRate, std::max(64, block));
-        setLatencySamples(studio.engine().latencySamples()); // ---- MXA-88: the true-peak limiter's lookahead, and the PDC's delay (section 69)
+        if (leadLines.empty()) for (int i = 0; i <= s88::numTracks; ++i) leadLines.push_back(std::make_unique<s88::PdcLine>(2)); // (60.3: a negative port offset's lead)
+        for (auto& l : leadLines) l->reset();
+        setLatencySamples(studio.engine().latencySamples() + midiLead()); // ---- MXA-88: the true-peak limiter's lookahead, the PDC's delay (section 69), a negative MIDI offset's lead (60.3)
         lastParam.fill(std::numeric_limits<float>::quiet_NaN());
     }
     void releaseResources() override {}
@@ -240,6 +243,16 @@ public:
             anyTrack = true;
         }
         e.process(main.getWritePointer(0), main.getWritePointer(1), anyTrack ? outs : nullptr, n, midiEvents.data(), nm);
+        // (60.3) a port with a negative offset: every other port and the audio later by it instead (the lead, reported to
+        // the host as latency), so that port's notes go out early against what is heard
+        int offMs[4], portDelay[4];
+        for (int p = 0; p < 4; ++p) offMs[p] = e.outOffsetMs[p].load(std::memory_order_relaxed);
+        const double rate = getSampleRate() > 0 ? getSampleRate() : 48000;
+        const int lead = std::min(s88::PDC_CAP - 1, s88::Engine::midiPortDelays(offMs, rate, portDelay));
+        if (!leadLines.empty()) {
+            leadLines[0]->run(main.getWritePointer(0), main.getWritePointer(1), n, lead);
+            for (int t = 0; t < s88::numTracks; ++t) if (outs[t * 2] != nullptr) leadLines[size_t(t + 1)]->run(outs[t * 2], outs[t * 2 + 1], n, lead);
+        }
 
         // ---- MIDI out (section 60): the tracks' notes and the clock, the plugin's MIDI output for the host to route.
         // Every port (A..D) goes to it, each later by its offset; what falls past this block waits for its block
@@ -254,10 +267,8 @@ public:
         nLate = keep;
         const s88::Engine::MidiOut* ev = nullptr;
         const int k = e.midiOut(ev);
-        const double rate = getSampleRate() > 0 ? getSampleRate() : 48000;
         for (int i = 0; i < k; ++i) {
-            const int ms = std::max(0, e.outOffsetMs[std::clamp(int(ev[i].port) - 1, 0, 3)].load(std::memory_order_relaxed));
-            const int at = ev[i].offset + int(std::lround(ms * rate / 1000));
+            const int at = ev[i].offset + portDelay[std::clamp(int(ev[i].port) - 1, 0, 3)];
             if (at < n) midi.addEvent(ev[i].b, ev[i].n, at);
             else if (nLate < int(late.size())) late[size_t(nLate++)] = { now + uint64_t(at), ev[i] };
         }
@@ -266,8 +277,10 @@ public:
     // ------------------------------------------------------------------ state
     void getStateInformation(juce::MemoryBlock& dest) override {
         const std::lock_guard<std::mutex> lock(studioLock);
+        studio.syncLoops(); // (61.5: the loops as takes, saved with the song's)
         juce::ValueTree state("stellate88");
         state.setProperty("song", juce::String(studio.songJson(true)), nullptr);
+        state.setProperty("loopTrim", studio.engine().loopTrimMs.load(), nullptr); // (61.5: the round trip's hand trim)
         state.setProperty("follow", studio.engine().follow.load(), nullptr);
         state.setProperty("syncToHost", studio.engine().syncToHost.load(), nullptr);
         state.setProperty("pdc", studio.engine().pdcOn.load(), nullptr); // (section 69)
@@ -305,7 +318,8 @@ public:
         state.appendChild(samples, nullptr);
         // ---- the takes and cubes the song plays (section 44), with their ids
         juce::ValueTree media("media");
-        const std::set<int> used = s88::mediaOfSong(studio.song());
+        std::set<int> used = s88::mediaOfSong(studio.song());
+        for (int id : studio.loopTakes()) used.insert(id);
         for (const auto& kv : studio.media().items) {
             const s88::Media& m = kv.second;
             if (!used.count(m.id) || !m.pcm) continue;
@@ -380,6 +394,7 @@ public:
         e.follow = bool(state.getProperty("follow", true));
         e.syncToHost = bool(state.getProperty("syncToHost", true));
         e.pdcOn = bool(state.getProperty("pdc", true));
+        e.loopTrimMs = juce::jlimit(-100, 100, int(state.getProperty("loopTrim", 0)));
         e.clockOutMask = int(state.getProperty("midiClock", 0));
         {
             const auto offs = juce::StringArray::fromTokens(state.getProperty("midiOffsets").toString(), " ", "");
@@ -416,9 +431,16 @@ private:
         for (int i = 0; i < s88::numParams; ++i) studio.paramFromHost(i, params[size_t(i)]->get());
         studio.idle();
         // (section 69) the output's latency moves with the inserts (PDC): the host told when it does
-        const int lat = studio.engine().latencySamples();
+        const int lat = studio.engine().latencySamples() + midiLead();
         if (lat != getLatencySamples()) setLatencySamples(lat);
     }
+    // (60.3) the lead a negative MIDI port offset adds to everything else (samples)
+    int midiLead() {
+        int ms[4], d[4];
+        for (int p = 0; p < 4; ++p) ms[p] = studio.engine().outOffsetMs[p].load(std::memory_order_relaxed);
+        return std::min(s88::PDC_CAP - 1, s88::Engine::midiPortDelays(ms, getSampleRate() > 0 ? getSampleRate() : 48000, d));
+    }
+    std::vector<std::unique_ptr<s88::PdcLine>> leadLines; // (the main bus, then each track's)
 
     std::array<juce::AudioParameterFloat*, s88::numParams> params {};
     std::array<float, s88::numParams> lastParam {};

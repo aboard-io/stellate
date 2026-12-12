@@ -47,6 +47,18 @@ const v = F.INIT.FM6.slice(); const o1 = F.opAt('FM6', 1);
 v[o1 + 17] = 1; v[o1 + 18] = 2; v[o1 + 20] = 14; v[o1 + 11] = 3; v[o1 + 12] = 2; v[o1 + 13] = 7; v[134] = 31; v[135] = 7; v[136] = 1;
 const p = F.pack.FM6(v);
 check(p[5 * 17 + 15] === (2 << 1 | 1) && p[5 * 17 + 12] === (14 << 3 | 7) && p[5 * 17 + 11] === (2 << 2 | 3) && p[110] === 31 && p[111] === (1 << 3 | 7), 'FM6 packed: operator 1 is the sixth block; FIXED, coarse, detune, curves and algorithm where the format puts them');
+// a four-operator performance (eight instruments, its name): read, written, the same bytes; with a bank and another
+// of the maker's dumps (kept as it came) in one file, the file written again the same
+const pd = F.PERF.MAX.map(m => rnd(m)); for (let i = 0; i < 10; i++) pd[F.PERF.NAME + i] = 'PERF ONE  '.charCodeAt(i);
+const pm = F.perf4(pd), rp = F.parse(pm);
+check(pm.length === 128 && same(pm.slice(0, 6), [0xF0, 0x43, 0, 0x7E, 0, 120]) && String.fromCharCode(...pm.slice(6, 16)) === 'LM  8976PE', 'FM4 performance: F0 43 00 7E 00 78, LM  8976PE, 110 numbers');
+check(rp.errors.length === 0 && rp.perfs.length === 1 && rp.perfs[0].name === 'PERF ONE' && same(rp.perfs[0].data, pd) && same(F.perf4(rp.perfs[0].data), pm), 'a performance read and written again, byte for byte');
+check(F.inst(pd, 2).VOICE === pd[2 * 12 + 2] && F.inst(pd, 7).LFO === pd[7 * 12 + 10], 'an instrument\'s numbers by name');
+const other = (() => { const d = 'LM  8976PM'.split('').map(c => c.charCodeAt(0)).concat(Array.from({ length: 40 }, () => rnd(127))); return [0xF0, 0x43, 0, 0x7E, 0, d.length, ...d, F.checksum(d), 0xF7]; })();
+const v4s = Array.from({ length: 32 }, (_, i) => rvoice('FM4', 'V' + i));
+const whole = new Uint8Array([...F.bank('FM4', v4s), ...pm, ...other]), rw = F.parse(whole);
+check(rw.errors.length === 0 && rw.voices.length === 32 && rw.perfs.length === 1 && rw.kept.length === 1 && same(rw.kept[0], other), 'a bank, a performance and a dump not read here: 32 voices, one performance, one kept');
+check(same(F.bankFile('FM4', rw.voices.map(x => x.fm), rw), whole), 'the three written again as one file, byte for byte');
 // diagrams: every operator placed, carriers on the bottom row
 for (const kind of ['FM6', 'FM4']) {
   let ok = true; F.ALGS[kind].forEach((A, a) => { const c = F.layout(kind, a); for (let i = 1; i <= A.mods.length; i++) if (!c[i]) ok = false; for (const o of A.out) if (c[o].y !== 0) ok = false;

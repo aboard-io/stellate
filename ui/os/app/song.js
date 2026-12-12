@@ -18,7 +18,7 @@ A.INIT = {
     const s = { name: 'UNTITLED', bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85, v: 4, sections: [{ scene: 's1', bars: 8 }],
       tracks: Array.from({ length: 8 }, (_, i) => M.newTrack(i, i === 0 ? { name: 'DRUMS', mode: 3, kit: A.INIT.kit() } : { name: ['DRUMS', 'BASS', 'KEYS', 'PAD', 'PERC', 'LEAD', 'VOICE', 'TEXTURE'][i], mode: i === 1 || i === 5 ? 1 : 0, patch: D.initPatch() })),
       scenes: [{ id: 's1', name: 'LOOP', color: 't0', pats: Array(8).fill(0) }], prog: { text: 'i VI III VII', bars: 2 }, perform: { smooth: 'STEP' }, tables: [],
-      fx: [{ type: 'HALL', p: [60, 20, 50, 80], ret: 70, sync: 0 }, { type: 'ECHO', p: [50, 40, 50, 20], ret: 60, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 50, sync: 0 }] };
+      fx: [{ type: 'ECHO', p: [50, 40, 50, 20], ret: 60, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 50, sync: 0 }, { type: 'HALL', p: [60, 20, 50, 80], ret: 70, sync: 0 }] }; // (the chain A B C, the reverb last: 3.1)
     s.tracks[4].mode = 3; s.tracks[4].name = 'PERC'; s.tracks[4].kit = A.INIT.kit(); s.tracks[4].patch = D.initPatch(); s.tracks[4].follow = 'OFF'; // (a drum track follows nothing)
     return s;
   },
@@ -30,14 +30,9 @@ A.INIT = {
   fx: () => ({ type: 'OFF', p: [50, 50, 50, 50], ret: 70, sync: 0 }),
   insert: () => ({ type: 'OFF', p: [50, 50, 50, 50], steps: 0xFFFF, mix: 100 }),
 };
-// A send slot set (its type, a preset, INIT): the slot, and the chain's order with the reverbs last unless it was set by
-// hand (song.fxPin; docs/STELLATE88.md 3.1). The slot keeps its FEED.
-A.fxSlotOps = (s, k, slot) => {
-  const was = /** @type {FxSlot[]} */ (s.fx), fx = was.map((f, i) => i === k ? slot : f), ops = [];
-  if (JSON.stringify(slot) !== JSON.stringify(was[k])) ops.push(O.set(['fx', k], slot));
-  if (!s.fxPin) { const want = M.fxReverbLast(fx), now = M.fxOrderOf(s); if (want.join() !== now.join()) ops.push(O.set(['fxOrder'], want)); }
-  return ops;
-};
+// A send slot set (its type, a preset, INIT): the slot alone. The chain's order stays as it is (docs/STELLATE88.md 3.1).
+// The slot keeps its FEED.
+A.fxSlotOps = (s, k, slot) => JSON.stringify(slot) !== JSON.stringify(/** @type {FxSlot[]} */ (s.fx)[k]) ? [O.set(['fx', k], slot)] : [];
 // ======================================================================= inserts: up to three a track (or the one)
 // track.inserts (0..3, in series, each {type, p, steps, mix, on}) when the engine has it; else track.insert alone.
 // the ops that make a track's inserts fn(list): written as inserts, and the first also as insert (the engine reads it)

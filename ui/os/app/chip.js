@@ -28,6 +28,7 @@ const CLOCKS = ['FREE', '1.79M 11', '2M 12', '131K 11', '3.58M 10'];
 const RATES = ['50 HZ', '60 HZ', '2X', '4X', 'SYNC'];
 const BUZZ = ['SAW DN', 'SAW UP', 'TRI DN', 'TRI UP', 'DN ONCE', 'UP ONCE', 'DN HOLD', 'UP HOLD'];
 const MIXES = ['LINEAR', 'CONSOLE'];
+const BLEPS = ['OFF', 'ON'];
 const DUTIES = ['12%', '25%', '50%', '75%'];
 const NOISES = ['TONE', 'LONG', 'SHORT'];
 const OPN = ['A', 'B', 'C', 'D'];
@@ -61,12 +62,13 @@ const waveSel = (/** @type {CommandCtx} */ c) => clamp(U.chip.wave | 0, 0, wramO
 const needChip = () => ['chip.add', {}];
 const needs = (/** @type {CommandCtx} */ c) => hasChip(c) ? null : needChip();
 /** @type {Record<string, [number, number, number]>} */
-const KEYR = { rate: [0, 4, 0], sync: [1, 24, 6], clock: [0, 4, 0], mix: [0, 1, 0], buzz: [0, 7, 0], sq: [0, 100, 0], semi: [-24, 24, 0] };
+const KEYR = { rate: [0, 4, 0], sync: [1, 24, 6], clock: [0, 4, 0], mix: [0, 1, 0], buzz: [0, 7, 0], sq: [0, 100, 0], semi: [-24, 24, 0], blep: [0, 1, 0] };
 /** @type {Record<string, string>} */
 const KEYT = { rate: 'Ticks a second: 50, 60, twice or four times 50, or with the tempo', sync: 'With SYNC: ticks a sixteenth note',
   clock: 'The period register: the chips whose tuning goes out up high', mix: 'LINEAR sums the voices. CONSOLE squeezes them as the old console did',
   buzz: 'The buzzer: the envelope shape repeated as the wave',
-  sq: 'A square at the note that gates the buzzer: 100 is the chip', semi: 'The gating square, semitones over the note' };
+  sq: 'A square at the note that gates the buzzer: 100 is the chip', semi: 'The gating square, semitones over the note',
+  blep: 'Smooth the triangle\'s and wave RAM\'s steps. OFF keeps the alias' };
 // the note AUDITION holds is DRIVER's (os/app/driver.js: sound.audition)
 const valuesOf = (/** @type {any} */ v) => Array.isArray(v) ? v.slice(0, MAXLEN).map(x => Math.round(+x || 0)) : null;
 // a macro's length set: its values cut or the last held on; loop and release kept inside
@@ -94,6 +96,10 @@ C.defs('chip', [
     value: { path: (c, a) => CP(c, a.key), min: (c, a) => (KEYR[a.key] || [0])[0], max: (c, a) => (KEYR[a.key] || [0, 1])[1], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (KEYR[a.key] || [0, 1, 0])[2],
  },
     gen: (c, r) => { if (!hasChip(c)) return null; const keys = Object.keys(KEYT), key = keys[rnd(r, keys.length)], [lo, hi] = KEYR[key]; return { key, value: lo + rnd(r, hi - lo + 1) }; } },
+  // (63.1) the CONSOLE bus: the track's chip voices through one console mixer with the other tracks on it
+  { id: 'chip.bus', args: {}, label: 'CONSOLE BUS', short: 'BUS', noIcon: 'a toggle: its word', on: c => !!(c.tr && c.tr.console), when: c => !!c.tr && c.tr.mode !== 4,
+    whyNot: 'Not on an AUDIO track', tip: c => (c.tr && c.tr.console ? 'Shares one console mixer with the tracks on the bus' : 'One console mixer across the tracks that join'),
+    writes: ['tracks.*.console'], gen: () => ({}), run: c => [O.set(['tracks', c.t, 'console'], c.tr.console ? 0 : 1)] },
   { id: 'chip.ratio', args: {}, label: 'BUZZ RATIO', short: 'RATIO', noIcon: 'a field', requires: ['chip.on'], needs: needChip, tip: "The buzzer's period: the note's times this",
     value: { path: c => CP(c, 'ratio'), min: 0.125, max: 8, def: 1, step: 0.125, fmt: (/** @type {number} */ v) => 'X' + v }, gen: (c, r) => hasChip(c) ? { value: [0.25, 0.5, 1, 2, 4][rnd(r, 5)] } : null },
   { id: 'chip.voice', args: { k: 'int' }, label: 'A CHIP VOICE', noIcon: 'its name', when: (c, a) => hasChip(c) && a.k >= 0 && a.k < 4 && !!(patchOf(c).ops || [])[a.k], needs,
@@ -155,5 +161,5 @@ const said = (/** @type {number} */ k, /** @type {number} */ mode, /** @type {nu
 const tickMs = (/** @type {any} */ ch) => { const hz = (ch.rate | 0) === 4 ? (M.song.bpm || 120) / 15 * (ch.sync || 6) : [50, 60, 100, 200][ch.rate | 0]; return (1000 / hz).toFixed(1); };
 // the cents a pitch is out on the period register (A4 shown on the page)
 const centsOut = (/** @type {number} */ hz, /** @type {number} */ clock, /** @type {number} */ voice) => Math.round(1200 * Math.log2(M.chip.quantHz(hz, clock, voice) / hz));
-A.chipParts = { MACS, MNAME, MTIP, RANGE, MODES, VOICES, VTIP, CLOCKS, RATES, BUZZ, MIXES, DUTIES, NOISES, OPN, STARTS, patchOf, chipOf, macOf, wramOf, waveSel, sim, liveTick, posAt, said, tickMs, centsOut, clamp };
+A.chipParts = { MACS, MNAME, MTIP, RANGE, MODES, VOICES, VTIP, CLOCKS, RATES, BUZZ, MIXES, BLEPS, DUTIES, NOISES, OPN, STARTS, patchOf, chipOf, macOf, wramOf, waveSel, sim, liveTick, posAt, said, tickMs, centsOut, clamp };
 })();

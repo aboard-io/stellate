@@ -214,6 +214,29 @@ int Bank::findGroup(const std::string& g) const {
     return -1;
 }
 
+void applySampleLoops(const Song& s, Bank& b) {
+    if (s.sampleLoops.empty()) return;
+    for (auto& sm : b.samples) {
+        if (sm.user) continue;
+        const auto it = s.sampleLoops.find(sm.name);
+        if (it == s.sampleLoops.end()) continue;
+        const int len = int(sm.length()), a = it->second[0], e = std::min(it->second[1], len);
+        if (a >= 0 && e - a >= 8) { sm.loop = a; sm.loopEnd = e; }
+    }
+}
+
+// a sample's data by its name, for an impulse (none: empty); the factory's ("@...") are made, not found
+static void impulseOf(const Bank& b, const std::string& name, std::shared_ptr<const std::vector<float>>& data, int& rate) {
+    data.reset(); rate = 0;
+    if (name.empty() || name[0] == '@') return;
+    const int i = b.findGroup(name);
+    if (i >= 0 && b.samples[size_t(i)].data) { data = b.samples[size_t(i)].data; rate = b.samples[size_t(i)].rate; }
+}
+
+void resolveImpulses(mc::Prog& p, const Bank& b) {
+    for (auto& m : p.irs) impulseOf(b, m.name, m.data, m.rate);
+}
+
 void resolveSamples(Song& s, const Bank& b) {
     auto fix = [&](Op& o) {
         if ((o.type != OP_SAMPLE && o.type < OP_PHYS) || o.sampleName.empty()) return; // (the kinds of section 57 that take a sample name it as a SAMPLE does)
@@ -228,19 +251,14 @@ void resolveSamples(Song& s, const Bank& b) {
         }
     for (auto& tr : s.tracks) refreshLayers(tr);
     // (49.6) impulses by name: a CONVOLVER's sample, a program's (CONV); the factory's ("@...") are made, not found
-    auto impulse = [&](const std::string& name, std::shared_ptr<const std::vector<float>>& data, int& rate) {
-        data.reset(); rate = 0;
-        if (name.empty() || name[0] == '@') return;
-        const int i = b.findGroup(name);
-        if (i >= 0 && b.samples[size_t(i)].data) { data = b.samples[size_t(i)].data; rate = b.samples[size_t(i)].rate; }
-    };
+    auto impulse = [&](const std::string& name, std::shared_ptr<const std::vector<float>>& data, int& rate) { impulseOf(b, name, data, rate); };
     auto slot = [&](InsertSlot& is) { if (is.type == INS_CONVOLVER && is.mode >= CONV_SAMPLE) impulse(is.ir, is.irData, is.irRate); };
     for (auto& tr : s.tracks) {
         for (auto& is : tr.inserts) slot(is);
         for (int g = 0; g <= int(tr.sounds.size()); ++g) for (auto& p : tr.kitOf(g)) slot(p.strip.insert);
     }
     for (auto& gb : s.groups) for (auto& is : gb.inserts) slot(is);
-    for (auto& p : s.micro) for (auto& m : p.irs) impulse(m.name, m.data, m.rate);
+    for (auto& p : s.micro) resolveImpulses(p, b);
     vin::resolveVintage(s, b); // (section 62: the SAMPLE operators' CODEC and XFADE copies)
 }
 

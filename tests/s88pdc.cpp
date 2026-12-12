@@ -5,7 +5,10 @@
 //   - a KEY: a NOISE GATE after the delay, keyed by another track, opens as that track is heard;
 //   - the host is told the delay (latencySamples: the PDC's and the limiter's lookahead);
 //   - the delay changed while it plays: the compensation crossfades (no step larger than the sine's own);
-//   - a USER program's knob stepped: its output ramps across the block, it does not jump.
+//   - a USER program's declared delay (late: LOOK COMP's look-ahead, on its knob) is latency, met like a LIMITER's;
+//   - a USER program's knob stepped: its output ramps across the block, it does not jump;
+//   - the rest of the machine waits with the sound (69.5): the metronome's click, MIDI out, an AUDIO take's place, a
+//     grouped track's meter, each the PDC's delay later (or earlier, the take) than with PDC off.
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Insert.h"
 #include "../src/stellate88/Micro.h"
@@ -13,6 +16,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <fstream>
+#include <functional>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -20,6 +26,7 @@ using namespace s88;
 
 namespace {
 int failures = 0;
+std::string slurp(const std::string& path) { std::ifstream f(path); std::stringstream b; b << f.rdbuf(); return b.str(); }
 void check(bool ok, const std::string& what) {
     std::printf("%s %s\n", ok ? "ok  " : "FAIL", what.c_str());
     if (!ok) ++failures;
@@ -90,6 +97,33 @@ size_t onset(const std::vector<float>& x, size_t from, float thr = 0.02f) {
     for (size_t i = from; i < x.size(); ++i) if (std::fabs(x[i]) > thr) return i;
     return x.size();
 }
+
+// the rest of the machine (69.5): `blocks` of the song from PLAY, with the slots made late; pre(e) before PLAY, each(e, b)
+// after block b (the master's left kept in L)
+struct Run { std::vector<float> L; };
+Run play(const std::string& js, int blocks, const std::vector<Late>& late, bool pdc, const std::function<void(Engine&)>& pre,
+         const std::function<void(Engine&, int)>& each, const std::function<void(Engine&, int)>& before = nullptr) {
+    Studio studio;
+    studio.prepare(SR, BLOCK);
+    if (!studio.setSong(js)) std::printf("bad song\n");
+    studio.setTransport(0, 0, 0, 100);
+    Engine& e = studio.engine();
+    e.pdcOn = pdc;
+    std::vector<float> L(BLOCK), R(BLOCK);
+    e.process(L.data(), R.data(), nullptr, BLOCK);
+    for (const Late& q : late) e.testLatency(q.t, q.k, q.n);
+    for (int b = 0; b < 3; ++b) { e.process(L.data(), R.data(), nullptr, BLOCK); studio.idle(); }
+    if (pre) pre(e);
+    Run r;
+    for (int b = 0; b < blocks; ++b) {
+        if (before) before(e, b);
+        e.process(L.data(), R.data(), nullptr, BLOCK);
+        r.L.insert(r.L.end(), L.begin(), L.end());
+        if (each) each(e, b);
+    }
+    return r;
+}
+std::string level0(std::string s) { const size_t k = s.find(",\"level\":80"); if (k != std::string::npos) s.replace(k, 11, ",\"level\":0"); return s; }
 } // namespace
 
 int main() {
@@ -218,6 +252,28 @@ int main() {
         check(on.st.pdcTrack[0] == look && on.total == look && look > 0, "a LIMITER reports its look-ahead: " + std::to_string(on.st.pdcTrack[0]) + " (" + std::to_string(look) + ")");
         check(c < -60, "and lines up with a dry track at the master (" + std::to_string(c) + " dB)");
     }
+    // ---------------------------------------------------------------- LOOK COMP: the delay it declares is latency (late)
+    {   // (the factory's, ui/micro/look-comp.json: THRESHOLD 0 dB and RATIO 1, the sine never touched, only delayed by LOOK,
+        // P4; its program declares it, late: P4 1.5 to 10 ms; the PDC meets it, at two LOOKs)
+        const std::string prog = ",\"micro\":[" + slurp(std::string(S88_UI_DIR) + "/micro/look-comp.json") + "]";
+        const mc::Prog lc = mc::fromJson(Json::parse(slurp(std::string(S88_UI_DIR) + "/micro/look-comp.json")));
+        check(lc.ok && lc.late.k == 3, "LOOK COMP verifies and declares its LOOK (P4) as latency" + (lc.ok ? std::string() : ": " + lc.error));
+        for (const int look : { 30, 77 }) {
+            const std::string a = sineTrack("A", 45, ",\"phase\":1,\"inserts\":[{\"type\":\"USER\",\"prog\":0,\"p\":[100,0,30," + std::to_string(look) + "],\"mix\":100}]");
+            const Out on = render(song({ a, B }, prog), 1.5, {});
+            const Out off = render(song({ a, B }, prog), 1.5, {}, false);
+            const int want = int(std::floor((double(float(look) / 100) * 8.5 + 1.5) * 0.001 * SR + 0.5));
+            const float kn[16] = { 100, 0, 30, float(look) };
+            const double c = cancelDb(on, 1), d = cancelDb(off, 1);
+            check(on.st.pdcTrack[0] == want && on.total == want && mc::lateSamples(lc, kn, SR) == want, "LOOK at " + std::to_string(look) + ": LOOK COMP reports " + std::to_string(on.st.pdcTrack[0]) + " samples (" + std::to_string(want) + ")");
+            check(c < -60 && d > -20, "and lines up with a dry track at the master, as a LIMITER does (" + std::to_string(c) + " dB; PDC off: " + std::to_string(d) + " dB)");
+        }
+        // what verify refuses: a knob it has not, a delay past 50 ms, a latency that is not ms or { k, lo, hi }
+        auto refused = [](const char* late) { return !mc::fromJson(Json::parse(std::string("{\"mc\":1,\"late\":") + late + ",\"code\":[[\"BMOV\",0,0],[\"BMOV\",1,1]]}")).ok; };
+        auto taken = [](const char* late) { return mc::fromJson(Json::parse(std::string("{\"mc\":1,\"late\":") + late + ",\"code\":[[\"BMOV\",0,0],[\"BMOV\",1,1]]}")).ok; };
+        check(refused("{\"k\":4,\"lo\":0,\"hi\":5}") && refused("{\"k\":1,\"lo\":0,\"hi\":51}") && refused("\"5\"") && refused("{\"k\":1.5,\"lo\":0,\"hi\":5}") && refused("-1")
+              && taken("5") && taken("{\"k\":3,\"lo\":10,\"hi\":0}"), "a declared latency: a knob of the program's version, 0 to 50 ms, else refused");
+    }
     // ---------------------------------------------------------------- the native inserts with lines in them report none
     {   // (BBD, FIR ECHO: the dry passed in place, the line the sound; CONVOLVER, no PRE-DELAY: its first partition direct,
         // the rest hidden)
@@ -241,6 +297,68 @@ int main() {
         const auto bbd = first(INS_BBD, 0, false), fir = first(INS_FIRECHO, 0, false), cv = first(INS_CONVOLVER, 0, true);
         check(bbd.second == 0 && fir.second == 0 && cv.second == 0, "BBD, FIR ECHO and the CONVOLVER report no latency");
         check(bbd.first > 0.5f && fir.first > 0.5f && cv.first > 0.5f, "and an impulse comes out of each on its own sample (BBD " + std::to_string(bbd.first) + ", FIR ECHO " + std::to_string(fir.first) + ", the CONVOLVER through a unit impulse " + std::to_string(cv.first) + ")");
+    }
+    // ---------------------------------------------------------------- the rest of the machine (69.5)
+    {   // the metronome: its first click the PDC's delay after the beat, with the tracks (both silent here)
+        const std::string js = song({ level0(sineTrack("A", 45)), level0(sineTrack("B", 45)) });
+        auto metro = [](Engine& e) { e.command({ Command::SetMetro, 1 }); e.command({ Command::Play }); };
+        const Run on = play(js, 120, { { 0, 0, N } }, true, metro, nullptr), off = play(js, 120, { { 0, 0, N } }, false, metro, nullptr);
+        const long a = long(onset(on.L, 0)), b = long(onset(off.L, 0));
+        check(b < long(on.L.size()) && a - b == N, "the metronome's click the PDC's delay later (" + std::to_string(a - b) + " samples; " + std::to_string(N) + ")");
+        // (the second beat too, a beat on: the tail of one past a block's end goes on in the next)
+        const long a2 = long(onset(on.L, size_t(a + 2000))), b2 = long(onset(off.L, size_t(b + 2000)));
+        check(a2 - b2 == N && std::labs(a2 - a - long(SR / 2)) <= 1, "and every beat after it (" + std::to_string(a2 - a) + " samples apart)");
+    }
+    {   // MIDI out: a track's note on goes out as late as the audio is
+        const std::string js = song({ sineTrack("A", 45), sineTrack("B", 57, ",\"midiPort\":1,\"midiOutCh\":1") });
+        auto first = [&](bool pdc) {
+            long at = -1;
+            play(js, 40, { { 0, 0, N } }, pdc, [](Engine& e) { e.command({ Command::Play }); }, [&](Engine& e, int b) {
+                const Engine::MidiOut* ev = nullptr;
+                const int k = e.midiOut(ev);
+                for (int i = 0; i < k && at < 0; ++i) if ((ev[i].b[0] & 0xF0) == 0x90) at = long(b) * BLOCK + ev[i].offset;
+            });
+            return at;
+        };
+        const long a = first(true), b = first(false);
+        check(b >= 0 && a - b == N, "MIDI out's note on the PDC's delay later, against the delayed audio (" + std::to_string(a - b) + " samples)");
+    }
+    {   // an AUDIO take: what comes in, played to what is heard, is placed the PDC's delay earlier on the song
+        const std::string vox = "{\"name\":\"VOX\",\"mode\":4,\"level\":100,\"pan\":0,\"inserts\":[],\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}],\"clips\":[]}";
+        const std::string js = song({ sineTrack("A", 45), vox });
+        constexpr long SPIKE = 10000; // (the input's spike, samples from PLAY)
+        auto where = [&](bool pdc) {
+            std::vector<int16_t> pcm(size_t(SR) * 4 * 2, 0);
+            std::vector<float> inL(BLOCK), inR(BLOCK);
+            long at = -2;
+            play(js, 80, { { 0, 0, N } }, pdc, [&](Engine& e) {
+                Command c { Command::AudioRec };
+                c.a = 1; c.b = 1; c.c = -1; c.d = 0; c.pcm = pcm.data(); c.cap = pcm.size() / 2;
+                e.command(c);
+            }, [&](Engine& e, int b) {
+                if (b == 78) e.command({ Command::AudioRecStop });
+                size_t frames = 0; int t = -1, in = -1;
+                if (e.audioRecDone(frames, t, in)) for (size_t i = 0; i < frames && at < 0; ++i) if (pcm[i * 2] > 16000) at = long(i);
+            }, [&](Engine& e, int b) {
+                for (int i = 0; i < BLOCK; ++i) inL[size_t(i)] = inR[size_t(i)] = long(b) * BLOCK + i == SPIKE ? 0.9f : 0.f;
+                e.setInput(inL.data(), inR.data());
+            });
+            return at;
+        };
+        const long a = where(true), b = where(false);
+        check(b == SPIKE && b - a == N, "an AUDIO take's frames the PDC's delay earlier on the song (spike at " + std::to_string(a) + "; off: " + std::to_string(b) + ")");
+    }
+    {   // the meters: a track into a GROUP (early of the output by the late track straight to the master) moves when heard
+        const std::string js = song({ sineTrack("A", 45), sineTrack("B", 57, ",\"out\":1") }, GROUPS);
+        auto rise = [&](bool pdc) {
+            long meter = -1;
+            play(js, 60, { { 0, 0, N } }, pdc, [](Engine& e) { e.command({ Command::Play }); }, [&](Engine& e, int b) {
+                if (meter < 0 && e.status().meters[1] > 0.01f) meter = b;
+            });
+            return meter;
+        };
+        const long a = rise(true), b = rise(false);
+        check(b >= 0 && a - b >= N / BLOCK && a - b <= N / BLOCK + 1, "a grouped track's meter rises the PDC's delay later, as it is heard (" + std::to_string(a - b) + " blocks of " + std::to_string(BLOCK) + ")");
     }
     std::printf(failures ? "\n%d FAILED\n" : "\nALL PASSED\n", failures);
     return failures ? 1 : 0;

@@ -134,9 +134,10 @@
     return { name: String(name).toUpperCase().slice(0, 24), about, makes, graph };
   }
 
-  /** the calls that build it: mangles.spl's mangle_build(name, what) @param {ReturnType<typeof read>} r */
-  const calls = r => [['mangle_build', r.name, { makes: r.makes, about: r.about, knobs: r.graph.knobs, starts: r.graph.defaults,
-    nodes: r.graph.nodes.map(n => [n.id, n.type, n.x, n.y, n.p || {}]), wires: r.graph.wires.map(w => [w.from, w.to, w.in]) }]];
+  /** the calls that build it: mangles.spl's mangle_build(name, what); spl, the block as written (its comments too), kept
+   * on the design as what its SPL view shows @param {ReturnType<typeof read>} r @param {string} [spl] */
+  const calls = (r, spl) => [['mangle_build', r.name, Object.assign({ makes: r.makes, about: r.about, knobs: r.graph.knobs, starts: r.graph.defaults,
+    nodes: r.graph.nodes.map(n => [n.id, n.type, n.x, n.y, n.p || {}]), wires: r.graph.wires.map(w => [w.from, w.to, w.in]) }, spl ? { spl: spl.slice(0, 20000) } : {})]];
 
   // ---- the other way: a MANGLER design as the block that makes it (what DESIGN shows beside the patch)
   const WORD = /** @type {Record<string, string>} */ ({ NOTE: 'note', VELOCITY: 'vel', START: 'start', LENGTH: 'len', INDEX: 'index', COUNT: 'count', ACCENT: 'accent', BAR: 'bar', STEPS: 'steps', ROOT: 'root', COPY: 'copy' });
@@ -205,10 +206,10 @@
   window.S88Mangle = { READS, ENDS, FNS, read, calls, text };
   // SPL's block: mangle NAME [makes] ... end
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('mangle', {
-    read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line) => {
+    read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       const makes = !!head[1] && head[1].t === 'id' && head[1].v === 'makes';
       if (head.length > (makes ? 2 : 1) || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'MANGLE NAME, OR MANGLE NAME MAKES');
-      return { lib: 'mangles', calls: calls(read(String(head[0].v), makes, lines, line)) };
+      return { lib: 'mangles', calls: calls(read(String(head[0].v), makes, lines, line), text) };
     },
   });
 })();

@@ -101,7 +101,9 @@
         "spl.example",
         "spl.insert",
         "spl.openMenu",
-        "spl.find"
+        "spl.find",
+        "design.source",
+        "design.program"
       ]
     }
   ],

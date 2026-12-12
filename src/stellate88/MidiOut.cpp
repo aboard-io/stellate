@@ -9,15 +9,17 @@
 
 namespace s88 {
 namespace {
-// the lanes that are a controller on other gear (LaneDst -> CC), and the mod wheel (CC 1) last
-constexpr int numLaneCc = 7;
-constexpr int LANE_CC[numLaneCc][2] = { { LD_LEVEL, 7 }, { LD_PAN, 10 }, { LD_CUTOFF, 74 }, { LD_RES, 71 }, { LD_DECAY, 75 }, { LD_SENDA, 91 }, { LD_SENDB, 93 } };
+// the lanes that are a controller on other gear (LaneDst -> CC). The sends as the GM controllers name them: SEND C (the
+// reverb) CC 91, SEND B CC 93 (the chorus's), SEND A (the echo) CC 94 (the "effects 4" depth)
+constexpr int numLaneCc = 8;
+constexpr int LANE_CC[numLaneCc][2] = { { LD_LEVEL, 7 }, { LD_PAN, 10 }, { LD_CUTOFF, 74 }, { LD_RES, 71 }, { LD_DECAY, 75 }, { LD_SENDC, 91 }, { LD_SENDB, 93 }, { LD_SENDA, 94 } };
+constexpr int CC_MOD = numLaneCc, CC_BEND = numLaneCc + 1, CC_PRESS = numLaneCc + 2;
 } // namespace
 
 void Engine::outEmit(int port, int off, uint8_t a, uint8_t b, uint8_t c, int n) {
     if (port < 1 || port > 4 || nMout >= maxMidiOut) return;
     MidiOut& e = mout[nMout++];
-    e.offset = outBase + std::max(0, off);
+    e.offset = outBase + std::max(0, off) + outLate; // (section 69: as late as what is heard)
     e.port = uint8_t(port);
     e.n = uint8_t(n);
     e.b[0] = a; e.b[1] = b; e.b[2] = c;
@@ -46,6 +48,8 @@ void Engine::outNoteOff(int t, int note, int rvel) {
 }
 
 void Engine::outNotesOff() {
+    for (auto& src : thruKeys) // (the zones' THRU keys too)
+        for (ThruKey& tk : src) { for (int i = 0; i < tk.n; ++i) outEmit(tk.port[i], blockPos, uint8_t(0x80 | tk.ch[i]), tk.note[i], 64, 3); tk.n = 0; }
     for (int t = 0; t < numTracks; ++t)
         for (int k = 0; k < 128; ++k)
             if (outHeld[t][k]) { outEmit(outHeld[t][k], blockPos, uint8_t(0x80 | outHeldCh[t][k]), uint8_t(k), 64, 3); outHeld[t][k] = 0; }
@@ -69,11 +73,73 @@ void Engine::outControls(int t) {
     }
     const float mw = std::max(rt.modWheel, t == selected.load(std::memory_order_relaxed) ? modWheelUi : 0.f);
     const int mv = std::clamp(int(std::lround(mw * 127)), 0, 127);
-    if (outCcSent[t][7] != mv + 1 && (outCcSent[t][7] != 0 || mv != 0)) { outCcSent[t][7] = int16_t(mv + 1); outEmit(port, blockPos, cc, 1, uint8_t(mv), 3); }
+    if (outCcSent[t][CC_MOD] != mv + 1 && (outCcSent[t][CC_MOD] != 0 || mv != 0)) { outCcSent[t][CC_MOD] = int16_t(mv + 1); outEmit(port, blockPos, cc, 1, uint8_t(mv), 3); }
     const int bv = std::clamp(8192 + int(std::lround(rt.bend / 2 * 8192)), 0, 16383); // (bend: +-2 semitones, as MIDI in has it)
-    if (outCcSent[t][8] != (bv >> 1) + 1 && (outCcSent[t][8] != 0 || bv != 8192)) {
-        outCcSent[t][8] = int16_t((bv >> 1) + 1);
+    if (outCcSent[t][CC_BEND] != (bv >> 1) + 1 && (outCcSent[t][CC_BEND] != 0 || bv != 8192)) {
+        outCcSent[t][CC_BEND] = int16_t((bv >> 1) + 1);
         outEmit(port, blockPos, uint8_t(0xE0 | (cc & 15)), uint8_t(bv & 127), uint8_t(bv >> 7), 3);
+    }
+    // the channel's pressure (MIDI in's aftertouch on the track, through its zones too: section 57.3), where it moved
+    const int pv = std::clamp(int(std::lround(rt.pressure * 127)), 0, 127);
+    if (outCcSent[t][CC_PRESS] != pv + 1 && (outCcSent[t][CC_PRESS] != 0 || pv != 0)) { outCcSent[t][CC_PRESS] = int16_t(pv + 1); outEmit(port, blockPos, uint8_t(0xD0 | (cc & 15)), uint8_t(pv), 0, 2); }
+}
+
+// a key's own pressure (poly aftertouch, through its zones), to the note it plays on the track's port, while it sounds there
+void Engine::outPolyPressure(int t, int note, int v) {
+    if (cur == nullptr || t < 0 || t >= cur->song.nTracks) return;
+    const Track& tr = cur->song.tracks[size_t(t)];
+    const int key = tr.mode == MODE_DRUMS ? 36 + eng::imod(note, 8) : std::clamp(note, 0, 127);
+    if (!outHeld[t][key]) return;
+    outEmit(outHeld[t][key], blockPos, uint8_t(0xA0 | outHeldCh[t][key]), uint8_t(key), uint8_t(std::clamp(v, 0, 127)), 3);
+}
+
+// ---- a zone's THRU (60.5): the keys a zone takes, as played (its transpose applied, before the track's mangles, chords,
+// ARP and follow), out on its port on its track's OUT channel; the key up goes where the key down went
+void Engine::thruDown(int src, int key, int vel) {
+    ThruKey& tk = thruKeys[src][key];
+    for (int i = 0; i < tk.n; ++i) outEmit(tk.port[i], blockPos, uint8_t(0x80 | tk.ch[i]), tk.note[i], 64, 3); // (struck again)
+    tk.n = 0;
+    if (cur == nullptr) return;
+    const Song& S = cur->song;
+    const int ch = src == 0 ? 1 : src;
+    for (int i = 0; i < S.nZones; ++i) {
+        const KeyZone& z = S.zones[size_t(i)];
+        if (z.thru < 1 || z.t >= S.nTracks || key < z.lo || key > z.hi || (z.ch != 0 && z.ch != ch) || vel < z.vlo || vel > z.vhi) continue;
+        const uint8_t oc = uint8_t(std::clamp(S.tracks[size_t(z.t)].midiOutCh, 1, 16) - 1);
+        const uint8_t note = uint8_t(std::clamp(key + (S.tracks[size_t(z.t)].mode == MODE_DRUMS ? 0 : z.tr), 0, 127));
+        bool have = false;
+        for (int k = 0; k < tk.n; ++k) have = have || (tk.port[k] == z.thru && tk.ch[k] == oc && tk.note[k] == note);
+        if (have) continue;
+        tk.port[tk.n] = uint8_t(z.thru); tk.ch[tk.n] = oc; tk.note[tk.n] = note; ++tk.n;
+        outEmit(z.thru, blockPos, uint8_t(0x90 | oc), note, uint8_t(std::clamp(vel, 1, 127)), 3);
+    }
+}
+
+void Engine::thruUp(int src, int key, int rvel) {
+    ThruKey& tk = thruKeys[src][key];
+    for (int i = 0; i < tk.n; ++i) outEmit(tk.port[i], blockPos, uint8_t(0x80 | tk.ch[i]), tk.note[i], uint8_t(std::clamp(rvel, 0, 127)), 3);
+    tk.n = 0;
+}
+
+// a channel's message (pressure, a key's pressure, the bend, a controller) to the THRU zones listening on its channel
+// (the pedal only to those it reaches); a key's pressure only where that key went
+void Engine::thruMsg(int ch, uint8_t status, uint8_t d1, uint8_t d2) {
+    if (cur == nullptr) return;
+    const Song& S = cur->song;
+    const int type = status & 0xF0;
+    if (type == 0xA0) {
+        const ThruKey& tk = thruKeys[ch][d1 & 127];
+        for (int i = 0; i < tk.n; ++i) outEmit(tk.port[i], blockPos, uint8_t(0xA0 | tk.ch[i]), tk.note[i], d2, 3);
+        return;
+    }
+    uint64_t sent = 0; // (a port and channel once: bit port * 16 + channel)
+    for (int i = 0; i < S.nZones; ++i) {
+        const KeyZone& z = S.zones[size_t(i)];
+        if (z.thru < 1 || z.t >= S.nTracks || (z.ch != 0 && z.ch != ch) || (type == 0xB0 && d1 == 64 && !z.pedal)) continue;
+        const int oc = std::clamp(S.tracks[size_t(z.t)].midiOutCh, 1, 16) - 1, bitn = (z.thru - 1) * 16 + oc;
+        if ((sent >> bitn) & 1u) continue;
+        sent |= uint64_t(1) << bitn;
+        outEmit(z.thru, blockPos, uint8_t(type | oc), d1, d2, type == 0xD0 ? 2 : 3);
     }
 }
 

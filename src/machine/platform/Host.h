@@ -30,5 +30,9 @@ bool decodeAudio(const std::vector<uint8_t>& bytes, double maxSecs, std::vector<
 void installMenu(std::function<void(const std::string&)> onItem);
 // every MIDI source, in; the callback runs on the MIDI thread
 void startMidi(std::function<void(uint8_t, uint8_t, uint8_t)> in);
+// MIDI out (spec 60): the computer's MIDI destinations by name, and a message (n bytes) to one by its name, sent to be
+// there at ns on the steady clock (s88m::steadyNs; past: now). Generic: none (no MIDI library on this host)
+std::vector<std::string> midiDestinations();
+void midiSend(const std::string& dest, const uint8_t* bytes, int n, int64_t ns);
 
 } // namespace s88m::host

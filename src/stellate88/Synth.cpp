@@ -427,7 +427,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         }
         case OP_DRUM: s.dr.start(rnd(t)); break;
         case OP_VOICE: if (voiceOp < 0) voiceOp = i; s.mt = 0; break; // (mt: the vowel square's path, from the note)
-        default: if (o.type >= OP_PHYS) kindStart(s, o, note, v.vel, rnd(t)); break; // (section 57: Kinds.h)
+        default: if (o.type >= OP_PHYS) kindStart(s, o, v, note, v.vel, rnd(t), sampleClock + uint64_t(std::max(0, blockPos))); break; // (section 57: Kinds.h)
         }
     }
     { // (52, LIVE) the first LIVE operator takes this voice's machine, its design bound afresh; the others play their print
@@ -1152,7 +1152,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             d.accent = v.accent ? clampf(v.accAmt, 0, 1) : 0.f;
             break;
         }
-        default: if (o.type >= OP_PHYS) { kindBlock(s, o, v, opHz[k], n, clampf((o.pos + tpos) / 127, 0, 1), clampf((o.posY + tLane[1] + tposY) / 127, 0, 1), clampf((o.posZ + tLane[2] + tposZ) / 127, 0, 1), nu, det); nus[k] = s.kind.nu; } break; // (section 57; its unison, 57.2)
+        default: if (o.type >= OP_PHYS) { kindBlock(s, o, v, opHz[k], n, clampf((o.pos + tpos) / 127, 0, 1), clampf((o.posY + tLane[1] + tposY) / 127, 0, 1), clampf((o.posZ + tLane[2] + tposZ) / 127, 0, 1), nu, det, sampleClock + uint64_t(i)); nus[k] = s.kind.nu; } break; // (section 57; its unison, 57.2)
         }
     }
     b.fm = fm;
@@ -1191,6 +1191,7 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
     const bool cOn = v.chip.on && P.chip.on;
     if (cOn) for (int k = 0; k < 4; ++k) chipOp[k] = P.chip.voice[k] != CV_NONE && P.ops[size_t(k)].type == OP_OSC;
     const bool console = cOn && P.chip.mix == CM_CONSOLE && (chipOp[0] || chipOp[1] || chipOp[2] || chipOp[3]);
+    const bool onBus = console && voiceOut == nullptr && cur->song.tracks[size_t(v.t)].console; // (63.1: the CONSOLE bus)
     for (int j = 0; j < n; ++j) {
         float L = 0, R = 0;
         for (int k = 0; k < 4; ++k) {
@@ -1256,7 +1257,7 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
                 if (ph >= 1) { ph -= std::floor(ph); s.ph[0] = ph; wrapped[k] = true; }
                 const float x = float(wrap(ph + pm + fbk));
                 const auto& ks = cur->song.waveSet[size_t(o.liveProg)];
-                const float kn[4] = { s.liveShape * 100, ks[0], ks[1], ks[2] };
+                const float kn[mc::NKNOB] = { s.liveShape * 100, ks[0], ks[1], ks[2], 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 };
                 s.live->setRate(inc > 1e-9 ? 1 / inc : 1e9);
                 float l = 0, r = 0;
                 s.live->run(&x, &x, &l, &r, 1, kn, 120, 0, 0);
@@ -1319,7 +1320,14 @@ float Engine::voiceSamples(Voice& v, const VoiceBlock& blk, int i) {
                 else { const float pp = opPan[k]; L += outm * (1 - pp); R += outm * (1 + pp); }
             }
         }
-        if (console) { const float m = chipConsole(v.chip, P.chip, opLv, chipOp, sr); L += m; R += m; } // (section 63: the console's mixer)
+        if (onBus) { // (63.1: on the CONSOLE bus, its DACs' inputs there, at the voice's level; Engine::consoleBus mixes them)
+            float pu, tr, nz;
+            chipConsoleIn(v.chip, P.chip, opLv, chipOp, pu, tr, nz);
+            const float g = vlev * (v.fadeStep > 0 ? v.fade : 1.f);
+            const size_t q = size_t(v.t * maxBlock + i + j);
+            busP[q] += pu * g;
+            busT[q] += (tr / 8227.f + nz / 12241.f) * g;
+        } else if (console) { const float m = chipConsole(v.chip, P.chip, opLv, chipOp, sr); L += m; R += m; } // (section 63: the console's mixer)
         // the DAC
         // the voice's word clock (RATE): a hold at its own rate, the voice's samples taken at its ticks (no
         // anti-alias filter, as a sampler's pitched-down sample) and its steps band-limited (polyBLEP, a sample

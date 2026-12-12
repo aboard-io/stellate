@@ -34,7 +34,7 @@ struct Line {
 struct Native {
     virtual ~Native() = default;
     virtual void reset() = 0;
-    virtual void run(float* L, float* R, int n, const float p[4], double bpm, double pos16, double inc16) = 0;
+    virtual void run(float* L, float* R, int n, const float p[4], double bpm, double pos16, double inc16) = 0; // (its four settings)
 };
 std::unique_ptr<Native> makeNative(const std::string& name, double sr);
 
@@ -44,14 +44,20 @@ public:
     bool load(const Prog& p, double sr); // a verified program; false (and silent) otherwise
     void prepare(double sr);             // the lines remade at a new rate, the state reset
     void reset();
-    // one block: in and out may be the same buffers. p: the slot's knobs (0..100). pos16, inc16: the song's clock.
-    void run(const float* inL, const float* inR, float* outL, float* outR, int n, const float p[4], double bpm, double pos16, double inc16);
+    // one block: in and out may be the same buffers. p: the slot's sixteen knobs (0..100). pos16, inc16: the song's clock.
+    void run(const float* inL, const float* inR, float* outL, float* outR, int n, const float (&p)[NKNOB], double bpm, double pos16, double inc16);
+    // (four knobs, as before version 4: P5..P16 at 50, as a slot's start)
+    void run4(const float* inL, const float* inR, float* outL, float* outR, int n, const float* p, double bpm, double pos16, double inc16) {
+        float q[NKNOB];
+        for (int i = 0; i < NKNOB; ++i) q[i] = i < 4 ? p[i] : 50.f;
+        run(inL, inR, outL, outR, n, q, bpm, pos16, inc16);
+    }
     // (52, LIVE) a voice's machine: its rate set as the note's pitch moves (the samples a cycle), the lines left as
     // they are; only for a program with none (liveOk)
     void setRate(double rate) { srate = rate; }
     // (52, LIVE) a voice's machine: made once with its code's room (reserveLive, off the audio thread), then bound to a
     // program at each note on the audio thread with nothing allocated (bindLive: a liveOk program, else refused)
-    void reserveLive() { pr.code.reserve(MAXCODE); pr.tables.reserve(NTAB); dec.reserve(MAXCODE); }
+    void reserveLive() { pr.code.reserve(MAXLIVE); pr.tables.reserve(NTAB); dec.reserve(MAXLIVE); }
     bool bindLive(const Prog& p) {
         if (!liveOk(p) || p.code.size() > pr.code.capacity()) { pr.ok = false; dec.clear(); return false; }
         if (pr.ok && live && pr.hash == p.hash && pr.code.size() == p.code.size()) { reset(); return true; } // (the same program again: decoded already)
@@ -92,9 +98,9 @@ private:
     // key) and constants hoisted out of the program, run at a chunk's start only when what they follow has moved
     struct Dec {
         uint8_t op = NOP, f = 0;
-        uint8_t os = 0;             // (between BUP and BDOWN: twice the samples, at twice the rate)
+        uint8_t os = 0;             // (between BUP and BDOWN: its rate, 1 + BUP's imm; 0 at the song's)
         uint8_t n = 0;              // (a vector instruction) its lanes; p its memory in vst
-        uint16_t mask = 0;          // (hoisted) the inputs it follows: a bit each of K0..K7, the gate, the velocity, the track's note; ONCE
+        uint16_t mask = 0;          // (hoisted) the inputs it follows: a bit each of K0..K7, the gate, the velocity, the track's note, P5..P16 (one); ONCE
         const Ins* in = nullptr;    // the instruction as written
         double* d = nullptr;        // its block register (a block instruction)
         const double* a = nullptr;  // its block operands
@@ -111,6 +117,12 @@ private:
     void decode();
     template <int M> void exec(Dec* from, Dec* to, int m, double bpm, double pos, double inc16, int i0);
     static constexpr uint16_t ONCE = 1u << 15; // (a constant: worked out once, when the program starts)
+    static constexpr int KX = KIN + 3;         // (the mask's bit for P5..P16, any of them)
+    // (version 4) a SAMPLE region: where its END is in dec, the block registers it reads from outside (each sample copied
+    // into S) and those it writes (each sample copied out of S). Its instructions' block operands point into S
+    struct Region { size_t end = 0; uint8_t nin = 0, nout = 0; uint8_t in[NBUF] = {}, out[NBUF] = {}; };
+    std::vector<Region> regs;
+    double S[NBUF] = {};           // a region's registers, a sample of each: what it wrote last stays (its feedback)
 
     Prog pr;
     double srate = 48000;
@@ -130,13 +142,19 @@ private:
     int nkw = 0;
     uint16_t qused = 0;            // the biquads it runs
     bool coldK[NK] = {};           // (a hoisted instruction's result: gone to NaN and zeroed, it is worked out again)
-    double seen[KIN + 3] = {};     // the inputs when the hoisted last ran (and the gate, the velocity, the track's note)
+    double seen[KIN + 3 + NKNOB - 4] = {}; // the inputs when the hoisted last ran (and the gate, the velocity, the track's note, P5..P16)
     bool fresh = true;             // (all of them to run)
     int since = 0;                 // (the samples run since the registers were last looked at)
     bool hasOs = false;            // (a program with BUP: chunks of 32, so twice that fits a block register)
+    int upShift = 0;               // (spec 74) its highest rate up, a power of two: chunks of CHUNK >> upShift
+    uint32_t tick = 0;             // (spec 74) the samples run since reset, mod 8: where a rate down takes its samples
+    int mlo = 0;                   // (spec 74) the samples this chunk at a rate down (BUP's, read inside and by BDOWN)
+    bool inReg = false;            // (running a SAMPLE region's instructions: a sample at a time, whatever their rate)
+    std::vector<double> rmem;      // (spec 74) the rates' half-band stages (13 numbers each, three) and a queue of 8, RMEM an instruction
+    std::vector<uint32_t> rat;     //   each instruction's place in rmem
     bool live = false;             // (bound by bindLive: a sample a call, decoded for that)
-    double cst[MAXCODE] = {};      // (live) the numbers block registers would have been filled with, by place in the program
-    uint16_t cmask[MAXCODE] = {};  //   and what each follows
+    double cst[MAXLIVE] = {};      // (live) the numbers block registers would have been filled with, by place in the program
+    uint16_t cmask[MAXLIVE] = {};  //   and what each follows
     const double zero = 0;
     const float* side = nullptr;
     int trackNote = -1;

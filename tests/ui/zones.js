@@ -54,12 +54,17 @@ module.exports = (H, assert) => {
     V.selectTrack(bass); C.exec('track.remove');
     assert.deepStrictEqual(A.zones().map(z => z.t), [lead - 1], 'BASS\'s zone gone, LEAD\'s on its new place');
     C.exec('edit.undo'); assert.deepStrictEqual(A.zones().map(z => z.t), [bass, lead], 'and back');
+    // THRU: a zone's keys out on a port as played (60.5)
+    H.page('zones'); H.frames(1); assert(H.hit('zn.thru0'), 'THRU on each zone\'s row');
+    C.exec('zone.thru', { z: 0, value: 2 }); assert.strictEqual(A.zones()[0].thru, 2, 'THRU: port B');
+    assert.deepStrictEqual(S.validate(M.song), [], 'a valid song, THRU set'); H.frames(1); lints('KEY ZONES, THRU');
+    C.exec('edit.undo'); assert(!A.zones()[0].thru, 'undone');
     // LO-RES: the card of MORE
     C.exec('view.lores', { on: 1 }); H.frames(1); C.exec('lo.tab', { tab: 'more' }); C.exec('lo.card', { card: 'zones' }); H.frames(2);
     for (const c of ['zone.add', 'zone.track', 'zone.lo', 'zone.learn']) assert(K.hits.some(h => h.cmd === c), 'LO-RES ZONES: ' + c);
     lints('LO-RES ZONES');
     const seen = new Set(); for (let i = 0; i < 30; ++i) { K.hits.forEach(h => seen.add(h.cmd)); V.lo.scrollBy('lo.zn', 40); H.frames(1); }
-    for (const c of ['zone.pedal', 'zone.remove', 'zone.ch', 'zone.tr', 'zone.vlo', 'zone.vhi', 'track.midiCh']) assert(seen.has(c), 'LO-RES ZONES, scrolled: ' + c);
+    for (const c of ['zone.pedal', 'zone.thru', 'zone.remove', 'zone.ch', 'zone.tr', 'zone.vlo', 'zone.vhi', 'track.midiCh']) assert(seen.has(c), 'LO-RES ZONES, scrolled: ' + c);
     lints('LO-RES ZONES, scrolled');
     C.exec('view.lores', { on: 0 }); H.frames(1);
     C.exec('zone.clear'); assert(!A.zones().length && !('zones' in M.song), 'NO ZONES: the song has none, as before');

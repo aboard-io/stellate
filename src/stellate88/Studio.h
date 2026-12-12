@@ -99,6 +99,12 @@ public:
     // `bar` (its tempo the loop's: locked, it keeps its bars); the take's id, or -1 (no such loop, no AUDIO track, no room)
     bool loopAct(int k, const std::string& act);
     int keepLoop(int k, int t, int bar);
+    // (61.5) the loops saved with the song: each loop whose frames settled since last time a take in the media store (its
+    // own id, kept from save to save); song.loops as they are now (the screen writes them into its song; the plugin's
+    // state saves them); the takes they are (kept as the song's)
+    void syncLoops();
+    Json loopsJson() const;
+    std::set<int> loopTakes() const;
     // ---- RESAMPLE TO CUBE (roadmap 14.9, section 46): track t's sound held at 8 keys x 4 velocities by an engine of its
     // own, a slice at a time in idle() (off the audio thread; in the browser a few ms between blocks), each note read
     // pitch-synchronously at 8 moments (cubeFrame); the cube (8 x 4 x 8 frames of 1024 points) a new media id
@@ -152,6 +158,14 @@ private:
     int mediaVer = 0;
     void takeRecorded(); // (idle: a finished take onto its track as a clip)
     std::unique_ptr<uint64_t[]> loopMem[numLoops]; // (THE LOOPER's buffers: Looper::bytes each, made once)
+    int loopMedia[numLoops] = {};          // (61.5) each loop's take in the media store (0: none), as the song has it
+    unsigned loopVer[numLoops] = {};       // the loop's version that take holds
+    bool loopMonitor = false;
+    struct LoopLoad { unsigned seq = 0; int k = 0; std::unique_ptr<std::vector<int16_t>> pcm; std::unique_ptr<float[]> at; };
+    std::vector<LoopLoad> loopLoading;     // saved loops handed to the engine, freed once it has copied them
+    unsigned loopLoadSeq = 0;
+    bool loopBuffers(int k);               // loop k's buffers, made the first time
+    void loopsFromSong(const Json& old);   // song.loops (setSong): a loop the engine does not have, back; one taken out, gone
     struct CubeJob;
     std::unique_ptr<CubeJob> cubeJob;
     int cubeLast = 0;

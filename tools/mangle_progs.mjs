@@ -14,7 +14,7 @@ export const PORTS = [['CHORD', 'MG_CHORD'], ['HARMONY', 'MG_HARMONY'], ['ROLL',
 const NOTE_JS = join(root, 'ui/os/core/micro-note.js'), HEADER = join(root, 'src/stellate88/MangleProgs.h');
 const BEGIN = '  // ---- PORTS: made by tools/mangle_progs.mjs from ui/spl/mangles (do not edit here)', END = '  // ---- end of PORTS';
 
-/** each port: { name, type, about, defaults, graph, nm } as its script makes it */
+/** each port: { name, type, about, defaults, graph, nm, spl (the block as written) } as its script makes it */
 export function made(src = f => readFileSync(join(root, f), 'utf8')) {
   const ctx = vm.createContext({ console }); ctx.window = ctx;
   for (const f of ['micro.js', 'micro-note.js', 'spl.js', 'spl-mangle.js']) vm.runInContext(src('ui/os/core/' + f), ctx);
@@ -25,12 +25,12 @@ export function made(src = f => readFileSync(join(root, f), 'utf8')) {
     const graph = { knobs: g.knobs, nodes: g.nodes.map(([id, t, x, y, p]) => ({ id, type: t, x, y, p })), wires: g.wires.map(([from, to, inp]) => ({ from, out: 'v', to, in: inp })) };
     const c = ctx.S88Note.compile(graph, name);
     if (!c.ok) throw new Error(file + ': ' + c.error);
-    return { name, type, about: g.about, defaults: g.starts, graph, nm: c.prog.nm };
+    return { name, type, about: g.about, defaults: g.starts, graph, nm: c.prog.nm, spl: g.spl };
   });
 }
 
-const jsOf = ports => [BEGIN, '  const PORTS = /** @type {Record<string, { graph: MicroGraph, about: string, defaults: number[] }>} */ ({',
-  ...ports.map(p => '    ' + p.name + ': ' + JSON.stringify({ about: p.about, defaults: p.defaults, graph: p.graph }) + ','), '  });', END].join('\n');
+const jsOf = ports => [BEGIN, '  const PORTS = /** @type {Record<string, { graph: MicroGraph, about: string, defaults: number[], spl?: string }>} */ ({',
+  ...ports.map(p => '    ' + p.name + ': ' + JSON.stringify({ about: p.about, defaults: p.defaults, graph: p.graph, spl: p.spl }) + ','), '  });', END].join('\n');
 const headerOf = ports => ['// The machine\'s own mangles written in SPL (docs/STELLATE88.md 55): ui/spl/mangles\' scripts compiled to the note',
   '// microcode. Made by tools/mangle_progs.mjs: do not edit (tests/mangle.test.mjs holds it to the scripts).',
   '#pragma once', '#include "Mangles.h"', '', 'namespace s88 {', '',

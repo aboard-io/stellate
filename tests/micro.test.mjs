@@ -77,9 +77,9 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
 {
   const nodes = { i: ['IN'], o: ['OUT'] }, wires = [];
   let last = ['i', 'L'];
-  for (let k = 0; k < 5; ++k) { nodes['d' + k] = ['DELAY', { max: 0.5 }]; wires.push([last[0], last[1], 'd' + k, 'in']); last = ['d' + k, 0]; }
+  for (let k = 0; k < 9; ++k) { nodes['d' + k] = ['DELAY', { max: 0.5 }]; wires.push([last[0], last[1], 'd' + k, 'in']); last = ['d' + k, 0]; }
   wires.push([last[0], last[1], 'o', 'L']);
-  refused(G(nodes, wires), /FOUR DELAYS/, 'refused: five delays');
+  refused(G(nodes, wires), /EIGHT DELAYS/, 'refused: nine delays');
   const many = { i: ['IN'], o: ['OUT'] }, w2 = [];
   last = ['i', 'L'];
   for (let k = 0; k < 160; ++k) { many['f' + k] = ['LOWPASS']; w2.push([last[0], last[1], 'f' + k, 'in']); last = ['f' + k, 0]; }
@@ -118,7 +118,7 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
   const key = Float32Array.from({ length: 9600 }, (_, i) => 0.3 * (((i * 110 / 48000) % 1) * 2 - 1));
   const deaf = own.filter(([n, f]) => { const v = MC.verify(f); if (JSON.stringify(MC.OWN[n]) !== JSON.stringify(f) || !v.ok || v.cost > 1000 || f.knobs.length !== 4 || f.defaults.length !== 4) return true;
     return [key, null].some(k => { const m = MC.machine(f, 48000); m.setSide(k); m.setTrack(57, true); const r = m.run(sig, sig, f.defaults, 120, 0, 120 / 15 / 48000); let e = 0; for (let i = 0; i < r.L.length; ++i) { if (!Number.isFinite(r.L[i] + r.R[i])) return true; e += r.L[i] * r.L[i]; } return e < 1; }); });
-  check(own.length === 2 && !deaf.length, 'the factory\'s own (S88Micro.OWN): ' + own.map(([n, f]) => n + ' ' + MC.verify(f).cost).join(', ') + ', each verified under 1000 cycles, heard on a KEY and without' + (deaf.length ? ': not ' + deaf.map(w => w[0]).join(', ') : ''));
+  check(own.length === 14 && !deaf.length, 'the factory\'s own (S88Micro.OWN): ' + own.map(([n, f]) => n + ' ' + MC.verify(f).cost).join(', ') + ', each verified under 1000 cycles, heard on a KEY and without' + (deaf.length ? ': not ' + deaf.map(w => w[0]).join(', ') : ''));
   {
     const p = { mc: 2, code: [['KSET', 8, 0, 0, 4], ['BCLOCK', 2, 0, 8, 0], ['BSIDE', 3, 0, 0, 0], ['BMOV', 0, 2], ['BMOV', 1, 3]] }, m = MC.machine(p, 48000), inc = 120 / 15 / 48000, z = new Float32Array(1000);
     m.setSide(Float32Array.from({ length: 1000 }, (_, i) => i / 1000));
@@ -130,6 +130,106 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
     check(MC.verify(b).cost === 57 && Math.abs(Math.sqrt(e / 6000) - 1) < 0.02 && !MC.verify({ mc: 2, code: [['VENV', 0, 1, 8]] }).ok, 'VBANK: a sine in its band at its level, at the engine\'s price; a vector not yet written refused');
   }
   check(!MC.verify(Object.assign({}, echo, { mc: MC.VERSION + 1 })).ok && !MC.verify(Object.assign({}, echo, { code: [['KSET', 2, 0, 0, 1]] })).ok, 'and refused as the engine refuses: a newer version, a write to an input');
+}
+
+// ---- (spec 73) the newer instructions as nodes: CLOCK, FEEDBACK, UP and DOWN, TABLE, the band bank
+{
+  const SR = 48000, out1 = (id, o = 0) => [[id, o, 'o', 'L'], [id, o, 'o', 'R']];
+  const imp = new Float32Array(4800); imp[0] = 1;
+  // CLOCK: a ramp over two beats at 120 (a second), on the song's place
+  const ck = MC.compile(G({ i: ['IN'], o: ['OUT'], c: ['CLOCK', { beats: 2 }] }, out1('c')));
+  const ckr = ck.ok && MC.machine(ck.prog, SR).run(new Float32Array(48000), new Float32Array(48000), [0, 0, 0, 0], 120, 0, 120 / 15 / SR).L;
+  check(ck.ok && ck.prog.code.some(c => c[0] === 'BCLOCK') && Math.abs(ckr[24000] - 0.5) < 1e-3 && ckr[47999] > 0.99, 'CLOCK: BCLOCK, a ramp over its beats on the song\'s place');
+  // FEEDBACK: an impulse comes back every 2 ms, times FB each time
+  const fb = MC.compile(G({ i: ['IN'], o: ['OUT'], f: ['FEEDBACK', { secs: 0.002, fb: 0.8 }] }, [['i', 'L', 'f', 'in'], ...out1('f')]));
+  const fr = fb.ok && MC.machine(fb.prog, SR).run(imp, imp, [0, 0, 0, 0]).L;
+  check(fb.ok && fb.prog.code.some(c => c[0] === 'DLOOP') && Math.abs(fr[96] - 0.8) < 1e-6 && Math.abs(fr[192] - 0.64) < 1e-6, 'FEEDBACK: DLOOP, the signal back every SECS times FB (' + (fr && [fr[96], fr[192]].join(', ')) + ')');
+  // UP .. DOWN: the drive between them at twice the rate, priced twice; the signal in and out only through them
+  const up = MC.compile(G({ i: ['IN'], o: ['OUT'], u: ['UP'], d: ['DRIVE', { drive: 8 }], w: ['DOWN'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'in'], ['d', 0, 'w', 'in'], ...out1('w')]));
+  const flat = MC.compile(G({ i: ['IN'], o: ['OUT'], d: ['DRIVE', { drive: 8 }] }, [['i', 'L', 'd', 'in'], ...out1('d')]));
+  const tone = Float32Array.from({ length: 9600 }, (_, i) => 0.5 * Math.sin(2 * Math.PI * 11000 * i / SR));
+  const fold = p => { const y = MC.machine(p, SR).run(tone, tone, [0, 0, 0, 0]).L; let re = 0, im = 0; for (let i = 2400; i < 9600; ++i) { const w = 2 * Math.PI * 15000 * i / SR; re += y[i] * Math.cos(w); im += y[i] * Math.sin(w); } return Math.hypot(re, im) / 3600; };
+  check(up.ok && flat.ok && up.cost > flat.cost && fold(up.prog) < 0.2 * fold(flat.prog), 'UP and DOWN: BUP .. BDOWN, the 33 kHz harmonic folding to 15 kHz less (' + (up.ok && [fold(up.prog), fold(flat.prog)].map(v => v.toFixed(4)).join(' against ')) + '), at ' + up.cost + ' cycles');
+  refused(G({ i: ['IN'], o: ['OUT'], u: ['UP'], d: ['ADD'], w: ['DOWN'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'a'], ['i', 'R', 'd', 'b'], ['d', 0, 'w', 'in'], ...out1('w')]), /NOT THROUGH ITS UP/, 'refused: a signal into twice the rate not through its UP');
+  refused(G({ i: ['IN'], o: ['OUT'], u: ['UP'], d: ['DRIVE'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'in'], ...out1('d')]), /WITHOUT A DOWN/, 'refused: an UP without a DOWN');
+  refused(G({ i: ['IN'], o: ['OUT'], u: ['UP'], d: ['DELAY'], w: ['DOWN'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'in'], ['d', 0, 'w', 'in'], ...out1('w')]), /DELAY BETWEEN UP AND DOWN/, 'refused: a line between UP and DOWN');
+  // TABLE: a sine played by a ramp; the TANH curve: 0 to 0, 1 to 1
+  const tb = MC.compile(G({ i: ['IN'], o: ['OUT'], r: ['RAMP', { hz: 1000 }], t: ['TABLE'], c: ['TABLE', { mode: 1, wave: 1 }] }, [['r', 0, 't', 'in'], ['i', 'L', 'c', 'in'], ['t', 0, 'o', 'L'], ['c', 0, 'o', 'R']]));
+  const xin = Float32Array.from({ length: 96 }, (_, i) => i < 48 ? 0 : 1), tr = tb.ok && MC.machine(tb.prog, SR).run(xin, xin, [0, 0, 0, 0]);
+  check(tb.ok && tb.prog.tables.length === 2 && Math.max(...tr.L.slice(0, 48)) > 0.999 && Math.min(...tr.L.slice(0, 48)) < -0.999 && Math.abs(tr.R[10]) < 1e-6 && Math.abs(tr.R[60] - 1) < 1e-6, 'TABLE: TREAD on its own tables, a wave by a phase, a curve by the signal');
+  // the band bank: a vocoder from nodes (the track's bands' levels on the KEY's bands), and refusals
+  const vg = G({ i: ['IN'], o: ['OUT'], k: ['KEY'], b1: ['BANK'], e: ['ENVS'], b2: ['BANK'], x: ['TIMES'], s: ['SPREAD'] },
+    [['i', 'L', 'b1', 'in'], ['b1', 0, 'e', 'bands'], ['k', 'key', 'b2', 'in'], ['e', 0, 'x', 'a'], ['b2', 0, 'x', 'b'], ['x', 0, 's', 'bands'], ['s', 'L', 'o', 'L'], ['s', 'R', 'o', 'R']]);
+  const vc = MC.compile(vg), key = Float32Array.from({ length: 24000 }, (_, i) => 0.3 * (((i * 110 / SR) % 1) * 2 - 1)), sig = Float32Array.from({ length: 24000 }, (_, i) => 0.4 * Math.sin(2 * Math.PI * 600 * i / SR));
+  let ve = 0; if (vc.ok) { const m = MC.machine(vc.prog, SR); m.setSide(key); const r = m.run(sig, sig, [0, 0, 0, 0]); for (let i = 12000; i < 24000; ++i) ve += r.L[i] * r.L[i] + r.R[i] * r.R[i]; }
+  check(vc.ok && vc.cost < 1000 && ve > 1e-3 && ['VBANK', 'VENV', 'VMUL', 'VMIX'].every(o => vc.prog.code.some(c => c[0] === o)), 'BANK, ENVS, TIMES, SPREAD: a vocoder from nodes, heard on a KEY (' + vc.cost + ' cycles)');
+  const sum = MC.compile(G({ i: ['IN'], o: ['OUT'], b: ['BANK', { bands: 5, lo: 100, hi: 1600 }], s: ['SUM'], l: ['BAND', { band: 2 }], t: ['TURN'] }, [['i', 'L', 'b', 'in'], ['b', 0, 't', 'bands'], ['t', 0, 's', 'bands'], ['b', 0, 'l', 'bands'], ['s', 0, 'o', 'L'], ['l', 0, 'o', 'R']]));
+  check(sum.ok && ['VROT', 'VLANE'].every(o => sum.prog.code.some(c => c[0] === o)), 'TURN, SUM, BAND: VROT, VMIX, VLANE');
+  refused(G({ i: ['IN'], o: ['OUT'], s: ['SUM'] }, [['i', 'L', 's', 'bands'], ...out1('s')]), /TAKES BANDS/, 'refused: a signal into a bank\'s socket');
+  refused(G({ i: ['IN'], o: ['OUT'], b: ['BANK'], g: ['GAIN'] }, [['i', 'L', 'b', 'in'], ['b', 0, 'g', 'in'], ...out1('g')]), /TAKES NO BANDS/, 'refused: bands into a signal\'s socket');
+  refused(G({ i: ['IN'], o: ['OUT'], z: ['Z1'], u: ['UP'], w: ['DOWN'], a: ['ADD'] }, [['i', 'L', 'a', 'a'], ['z', 0, 'u', 'in'], ['u', 0, 'w', 'in'], ['w', 0, 'a', 'b'], ['a', 0, 'z', 'in'], ...out1('a')]), /UP ON A ONE-SAMPLE/, 'refused: twice the rate on a one-sample loop');
+}
+
+// ---- (spec 73) the library's factory designs, a sample at a time: each does what it says, within its price
+{
+  const SR = 48000, OWN = MC.OWN, run = (nm, x, k, xr = x) => MC.machine(OWN[nm], SR).run(x, xr, k);
+  const sin = (hz, n, a = 0.5) => Float32Array.from({ length: n }, (_, i) => a * Math.sin(2 * Math.PI * hz * i / SR));
+  const lev = (y, hz, a = 0, b = y.length) => { let re = 0, im = 0; for (let i = a; i < b; ++i) { const w = 2 * Math.PI * hz * i / SR; re += y[i] * Math.cos(w); im += y[i] * Math.sin(w); } return 2 * Math.hypot(re, im) / (b - a); };
+  const en = (y, a = 0, b = y.length) => { let e = 0; for (let i = a; i < b; ++i) e += y[i] * y[i]; return e; };
+  const imp = n => { const x = new Float32Array(n); x[0] = 1; return x; };
+  const fixed = v => v.toFixed(4);
+  // the same program with its UP .. DOWN taken out (each a move): the oversampling's worth
+  const flatOf = nm => { const p = JSON.parse(JSON.stringify(OWN[nm])), I = MC.OPS.findIndex(o => o[0] === 'BMOV'); p.code = p.code.map(c => c[0] === 'BUP' || c[0] === 'BDOWN' ? ['BMOV', c[1], c[2], 0] : c); return p; };
+  // filters at 316 Hz (CUTOFF 40): 100 Hz through, 5 kHz stopped; RES rings
+  for (const [nm, k] of [['OTA FILTER', [40, 0, 0, 0]], ['ZDF LADDER', [40, 0, 0, 100]]]) {
+    const lo = lev(run(nm, sin(100, 9600), k).L, 100, 4800), hi = lev(run(nm, sin(5000, 9600), k).L, 5000, 4800);
+    const kr = k.slice(); kr[1] = 100; const ring = en(run(nm, imp(24000), kr).L, 12000), dry = en(run(nm, imp(24000), k).L, 12000);
+    check(OWN[nm].mc === 4 && lo > 0.15 && hi < 1e-3 * lo && ring > 1e3 * dry + 1e-6, nm + ' (' + MC.verify(OWN[nm]).cost + ' cycles): 100 Hz ' + fixed(lo) + ', 5 kHz ' + hi.toExponential(1) + ' at 316 Hz; RES 100 rings');
+  }
+  const l12 = lev(run('ZDF LADDER', sin(2000, 9600), [40, 0, 0, 0]).L, 2000, 4800), l24 = lev(run('ZDF LADDER', sin(2000, 9600), [40, 0, 0, 100]).L, 2000, 4800);
+  check(l12 > 10 * l24, 'ZDF LADDER: POLES 0 (12 dB) lets more of 2 kHz through than POLES 100 (' + l12.toExponential(1) + ', ' + l24.toExponential(1) + ')');
+  // FUZZ 2X and FOLDER: a 5 kHz sine's 45 kHz harmonic folds to 3 kHz; at twice the rate far less of it
+  for (const [nm, k] of [['FUZZ 2X', [100, 100, 0, 60]], ['FOLDER', [100, 50, 100, 60]]]) {
+    const x = sin(5000, 9600), os = run(nm, x, k).L, fl = MC.machine(flatOf(nm), SR).run(x, x, k).L;
+    const a = lev(os, 3000, 2400) / lev(os, 5000, 2400), b = lev(fl, 3000, 2400) / lev(fl, 5000, 2400);
+    check(a < b / 3, nm + ' (' + MC.verify(OWN[nm]).cost + ' cycles): the alias at 3 kHz ' + (20 * Math.log10(a)).toFixed(0) + ' dB under the tone, ' + (20 * Math.log10(b)).toFixed(0) + ' dB without UP and DOWN');
+  }
+  const e2 = b => { const y = run('FUZZ 2X', sin(200, 9600, 0.3), [40, 100, b, 60]).L; return lev(y, 400, 2400) / lev(y, 200, 2400); };
+  check(e2(100) > 5 * e2(0), 'FUZZ 2X: BIAS brings the second harmonic (' + fixed(e2(0)) + ' to ' + fixed(e2(100)) + ')');
+  const h = f => { const y = run('FOLDER', sin(200, 9600, 0.5), [f, 50, 100, 60]).L; return (lev(y, 600, 2400) + lev(y, 1000, 2400)) / lev(y, 200, 2400); };
+  check(h(100) > 2 * h(0), 'FOLDER: more FOLD, more harmonics');
+  // DIODE WDF: quiet, nearly as it went in; loud, held near the diodes' voltage, symmetric (odd harmonics)
+  {
+    const q = run('DIODE WDF', sin(100, 9600, 0.1), [0, 100, 70, 100]).L, qg = lev(q, 100, 4800) / 0.1;
+    const y = run('DIODE WDF', sin(100, 9600, 0.9), [100, 100, 70, 100]).L; let pk = 0, sum = 0; for (let i = 4800; i < 9600; ++i) { pk = Math.max(pk, Math.abs(y[i])); sum += y[i]; }
+    check(qg > 0.7 && qg < 1.2 && pk < 1.2 && Math.abs(sum / 4800) < 1e-3 && lev(y, 300, 4800) > 20 * lev(y, 200, 4800), 'DIODE WDF (' + MC.verify(OWN['DIODE WDF']).cost + ' cycles): quiet, a gain of ' + fixed(qg) + '; loud, at most ' + fixed(pk) + ', odd harmonics only');
+  }
+  // DIFFUSER: RING 0, allpasses only: all the energy kept, smeared over many samples
+  {
+    const y = run('DIFFUSER', imp(24000), [50, 60, 0, 100]).L, n = y.filter(v => Math.abs(v) > 1e-4).length;
+    check(Math.abs(en(y) - 1) < 0.01 && n > 50, 'DIFFUSER (' + MC.verify(OWN['DIFFUSER']).cost + ' cycles): allpasses alone keep the energy (' + fixed(en(y)) + '), spread over ' + n + ' samples');
+  }
+  // STIFF STRING: at its pitch either way; stiff, its sixth partial sharp
+  {
+    const peak = (y, lo, hi) => { let best = 0, at = lo; for (let f = lo; f <= hi; f += 0.5) { const v = lev(y, f, 2400, 2400 + 32768); if (v > best) { best = v; at = f; } } return at; };
+    const f0 = 440 * Math.pow(2, (28 + 60 * 0.6 - 69) / 12), x = imp(48000);
+    const soft = run('STIFF STRING', x, [60, 90, 0, 0]).L, stiff = run('STIFF STRING', x, [60, 90, 100, 0]).L;
+    const p0 = peak(soft, f0 * 0.95, f0 * 1.05), p1 = peak(stiff, f0 * 0.95, f0 * 1.05), s6 = peak(soft, f0 * 5.8, f0 * 6.4) / p0, t6 = peak(stiff, f0 * 5.8, f0 * 6.6) / p1;
+    check(Math.abs(p0 / f0 - 1) < 0.01 && Math.abs(p1 / f0 - 1) < 0.01 && t6 > s6 + 0.05, 'STIFF STRING (' + MC.verify(OWN['STIFF STRING']).cost + ' cycles): at ' + f0.toFixed(1) + ' Hz (' + p0 + ', stiff ' + p1 + '); its sixth partial at ' + s6.toFixed(3) + ' x, stiff ' + t6.toFixed(3) + ' x');
+  }
+  // SMOOTHER: a step followed sooner with SENSE than without
+  {
+    const st = Float32Array.from({ length: 9600 }, (_, i) => i < 100 ? 0 : 0.5), t90 = k => run('SMOOTHER', st, k).L.findIndex(v => v > 0.45 * (0.7 * 1.4));
+    check(t90([20, 100, 100, 70]) < t90([20, 0, 100, 70]) / 3, 'SMOOTHER (' + MC.verify(OWN['SMOOTHER']).cost + ' cycles): a step at 90% in ' + t90([20, 100, 100, 70]) + ' samples with SENSE, ' + t90([20, 0, 100, 70]) + ' without');
+  }
+  // LINE ENHANCER: a tone in noise: TONES keeps the tone and loses noise, NOISE loses the tone
+  {
+    let s = 5; const nz = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) / (1 << 24) - 0.5; };
+    const x = Float32Array.from({ length: 48000 }, (_, i) => 0.3 * Math.sin(2 * Math.PI * 1000 * i / SR) + 0.3 * nz());
+    const snr = y => { const t = lev(y, 1000, 24000); return t * t / 2 / (en(y, 24000) / 24000 - t * t / 2); };
+    const tones = run('LINE ENHANCER', x, [70, 0, 100, 70]).L, noise = run('LINE ENHANCER', x, [70, 100, 100, 70]).L;
+    check(snr(tones) > 1.5 * snr(x) && lev(noise, 1000, 24000) < 0.3 * lev(x, 1000, 24000), 'LINE ENHANCER (' + MC.verify(OWN['LINE ENHANCER']).cost + ' cycles): the tone to noise ' + snr(x).toFixed(2) + ' in, ' + snr(tones).toFixed(2) + ' as TONES; NOISE leaves ' + (lev(noise, 1000, 24000) / lev(x, 1000, 24000)).toFixed(3) + ' of the tone');
+  }
 }
 
 // ---- native blocks: the machine's own inserts in a design (NATIVE)
@@ -300,6 +400,95 @@ check(high.every((x, i) => x === again[i]), 'and the same, bit for bit, played a
     if (!a.ok || !b || !b.ok || a.cost !== b.cost) bad.push('CONV at ' + secs + ' s: ' + a.cost + ' against ' + (b && b.cost)); else ++n;
   }
   check(!bad.length && n > 40, n + ' frame instructions priced the same in the core and the engine' + (bad.length ? ': ' + bad.join('; ') : ''));
+}
+
+// ---- (spec 72) Z1: a loop through one sample, the nodes on it compiled into a SAMPLE region; a knob past P4 (K128 on)
+{
+  const g = G({ i: ['IN'], o: ['OUT'], a: ['ADD'], g: ['GAIN', { amt: 0.5 }], z: ['Z1'], h: ['GAIN', { amt: 2 }] },
+    [['i', 'L', 'a', 'a'], ['a', 0, 'g', 'in'], ['g', 0, 'z', 'in'], ['z', 0, 'a', 'b'], ['a', 0, 'h', 'in'], ['h', 0, 'o', 'L'], ['z', 0, 'o', 'R']]);
+  const r = MC.compile(g), x = Float32Array.from({ length: 300 }, (_, i) => Math.fround(Math.sin(i * 0.3)));
+  const y = r.ok ? MC.machine(r.prog, 48000).run(x, x, [50, 50, 50, 50]) : null;
+  let v = 0, same = !!y; for (let i = 0; y && i < 300; ++i) { const was = v; v = x[i] + 0.5 * v; same = same && Math.abs(y.L[i] - 2 * v) < 1e-5 && Math.abs(y.R[i] - 0.5 * was) < 1e-5; }
+  const names = r.ok ? r.prog.code.map(c => c[0]) : [];
+  check(r.ok && r.prog.mc === 4 && names.filter(n => n === 'SAMPLE').length === 1 && names.indexOf('END') > names.indexOf('SAMPLE') && same,
+    'Z1: a loop through one sample compiles into a SAMPLE region (version 4) and plays y = x + y/2 a sample late; what it feeds outside reads it after');
+  refused(G({ i: ['IN'], o: ['OUT'], a: ['ADD'], n: ['NATIVE'], z: ['Z1'] }, [['i', 'L', 'a', 'a'], ['a', 0, 'n', 'L'], ['a', 0, 'n', 'R'], ['n', 0, 'z', 'in'], ['z', 0, 'a', 'b'], ['a', 0, 'o', 'L']]), /NATIVE ON A ONE-SAMPLE LOOP/, 'refused: a machine block on a one-sample loop');
+  const k = MC.compile(G({ i: ['IN'], o: ['OUT'], k: ['KNOB', { knob: 15, lo: 0, hi: 1 }], g: ['GAIN'] }, [['i', 'L', 'g', 'in'], ['k', 0, 'g', 'amt'], ['g', 0, 'o', 'L']]));
+  const ky = k.ok ? MC.machine(k.prog, 48000).run([1], [1], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25]) : null;
+  check(k.ok && k.prog.mc === 4 && ky && Math.abs(ky.L[0] - 0.25) < 1e-6 && /P16/.test(MC.listing(k.prog).join(' ')), 'KNOB 16: P16 read in K139 (version 4): ' + (ky && ky.L[0]));
+}
+
+// ---- (spec 74) the library's rest as blocks: BUTTER and ELLIPTIC of any order, XOVER, the sound field (ENCODE, ROTATE,
+// DECODE), SHIFT in Hz and BLUR in ms, UP at a rate, LOOK COMP; each does what it says
+{
+  const SR = 48000, sine = (hz, n, a = 0.5) => Float32Array.from({ length: n }, (_, i) => a * Math.sin(2 * Math.PI * hz * i / SR));
+  const lvl = (y, from = 4800) => { let e = 0; for (let i = from; i < y.length; ++i) e += y[i] * y[i]; return Math.sqrt(e / (y.length - from)) / (0.5 / Math.SQRT2); };
+  const db = x => 20 * Math.log10(x + 1e-12);
+  const filt = (T, p) => MC.compile(G({ i: ['IN'], o: ['OUT'], f: [T, Object.assign({ hz: 1000 }, p)] }, [['i', 'L', 'f', 'in'], ['f', 0, 'o', 'L'], ['f', 0, 'o', 'R']]));
+  const at = (c, hz) => db(lvl(MC.machine(c.prog, SR).run(sine(hz, 14400), sine(hz, 14400), [50, 50, 50, 50]).L));
+  // Butterworth: 3 dB down at HZ for every order, an octave past it 6 dB an order down (low and high)
+  const bw = [1, 2, 3, 4, 5, 6, 7, 8].map(N => [N, filt('BUTTER', { order: N }), filt('BUTTER', { order: N, high: 1 })]);
+  const bwBad = bw.filter(([N, lo, hi]) => !lo.ok || !hi.ok || Math.abs(at(lo, 1000) + 3.01) > 0.3 || Math.abs(at(hi, 1000) + 3.01) > 0.3 || Math.abs(at(lo, 4000) + 12.3 * N) > 1 + 0.7 * N || Math.abs(at(hi, 250) + 12.3 * N) > 1 + 0.7 * N || at(lo, 200) < -0.5 || at(hi, 5000) < -0.5).map(x => x[0]);
+  check(!bwBad.length, 'BUTTER: orders 1 to 8, low and high: 3 dB down at HZ, two octaves on 12 dB an order down, flat in the pass band (' + bw.map(([N, lo]) => N + ': ' + lo.cost).join(', ') + ' cycles)' + (bwBad.length ? ': not ' + bwBad.join(', ') : ''));
+  // elliptic: the prototype (S88Micro.ellipticOf) and, played, the ripple to HZ and STOP down from its edge (HZ x ws)
+  const el = [[2, 0.5, 40], [3, 0.5, 60], [4, 0.5, 60], [5, 1, 70], [6, 0.1, 60], [8, 0.5, 60]];
+  const elBad = el.filter(([N, rp, st]) => {
+    const c = filt('ELLIPTIC', { order: N, ripple: rp, stop: st }), h = filt('ELLIPTIC', { order: N, ripple: rp, stop: st, high: 1 }), ws = MC.ellipticOf(N, rp, st).ws;
+    if (!c.ok || !h.ok) return true;
+    const pass = [100, 300, 600, 900].map(f => at(c, f)), passH = [1100, 2000, 5000].map(f => at(h, f));
+    return pass.some(v => v > 0.15 || v < -rp - 0.25) || passH.some(v => v > 0.15 || v < -rp - 0.25) || at(c, 1000 * ws * 1.02) > -st + 1 || at(c, 1000 * ws * 2) > -st + 1 || at(h, 1000 / ws / 1.02) > -st + 1;
+  }).map(x => x[0]);
+  const sharp = filt('ELLIPTIC', { order: 8, ripple: 3, stop: 30 });
+  check(!elBad.length && !sharp.ok && /TOO SHARP/.test(sharp.error), 'ELLIPTIC: orders 2 to 8, low and high: within RIPPLE to HZ, STOP down past its edge; one whose sections ring past Q 40 refused (' + el.map(([N, rp, st]) => N + ' ' + rp + '/' + st + ': edge x' + MC.ellipticOf(N, rp, st).ws.toFixed(3)).join(', ') + ')' + (elBad.length ? ': not ' + elBad.join(', ') : ''));
+  // XOVER: LOW and HIGH add back flat at every slope; each 6 dB down at HZ; LOW gone two octaves up
+  const xo = [0, 1, 2].map(sl => MC.compile(G({ i: ['IN'], o: ['OUT'], x: ['XOVER', { hz: 1000, slope: sl }], a: ['ADD'] }, [['i', 'L', 'x', 'in'], ['x', 0, 'a', 'a'], ['x', 1, 'a', 'b'], ['a', 0, 'o', 'L'], ['x', 'low', 'o', 'R']])));
+  const xoBad = xo.map((c, sl) => { if (!c.ok) return sl + ' ' + c.error; const r = f => { const y = MC.machine(c.prog, SR).run(sine(f, 14400), sine(f, 14400), [50, 50, 50, 50]); return [db(lvl(y.L)), db(lvl(y.R))]; };
+    const [s1, l1] = r(1000), [s2, l2] = r(200), [s3, l3] = r(4000); return Math.abs(s1) < 0.1 && Math.abs(s2) < 0.1 && Math.abs(s3) < 0.1 && Math.abs(l1 + 6.02) < 0.3 && Math.abs(l2) < 0.5 && l3 < -20 * (sl + 1) ? '' : sl + ' ' + [s1, l1, s2, s3, l3].map(v => v.toFixed(1)).join('/'); }).filter(x => x);
+  check(!xoBad.length, 'XOVER: LOW and HIGH add back flat at 12, 24 and 48 dB (Linkwitz-Riley), 6 dB down each at HZ (' + xo.map(c => c.cost).join(', ') + ' cycles)' + (xoBad.length ? ': not ' + xoBad.join(', ') : ''));
+  // the sound field: a sound at 90 (left) decoded to cardioids at 90: all in L; turned by -90, in front: L and R alike; behind: alike
+  const amb = (az, yaw, tilt = 0, el = 0) => MC.compile(G({ i: ['IN'], o: ['OUT'], e: ['ENCODE', { az, el }], r: ['ROTATE', { yaw, tilt }], d: ['DECODE', { width: 90, shape: 0.5 }] },
+    [['i', 'L', 'e', 'in'], ...[0, 1, 2, 3].map(k => ['e', k, 'r', k]), ...[0, 1, 2, 3].map(k => ['r', k, 'd', k]), ['d', 'l', 'o', 'L'], ['d', 'r', 'o', 'R']]));
+  const lr = c => { const y = MC.machine(c.prog, SR).run(sine(500, 9600), sine(500, 9600), [50, 50, 50, 50]); return [lvl(y.L, 0), lvl(y.R, 0)]; };
+  const [a1, a2, a3, a4, a5] = [amb(90, 0), amb(-90, 0), amb(90, -90), amb(0, 0, 0, 90), amb(0, 0, 90)].map(lr);
+  check(Math.abs(a1[0] - 1) < 1e-3 && a1[1] < 1e-3 && a2[0] < 1e-3 && Math.abs(a2[1] - 1) < 1e-3 && Math.abs(a3[0] - 0.5) < 1e-3 && Math.abs(a3[1] - 0.5) < 1e-3 && Math.abs(a4[0] - 0.5) < 1e-3 && Math.abs(a5[0] - a4[0]) < 1e-3 && Math.abs(a5[1] - a4[1]) < 1e-3,
+    'ENCODE, ROTATE, DECODE: at 90 all left, at -90 all right, turned to the front even (' + a3.map(v => v.toFixed(3)).join('/') + '); overhead, and the front tilted up to it, alike (' + a4.map(v => v.toFixed(3)).join('/') + ')');
+  // SHIFT by HZ: a 1 kHz tone moved up 500 Hz (in whole bins); BLUR over MS: a tone's tail lasts longer than with AMT 0
+  const sh = MC.compile(G({ i: ['IN'], o: ['OUT'], f: ['FFT', { size: 1024 }], s: ['SHIFT', { bins: 0, hz: 500 }], v: ['IFFT'] }, [['i', 'L', 'f', 'in'], ['f', 0, 's', 'spec'], ['s', 0, 'v', 'spec'], ['v', 0, 'o', 'L'], ['v', 0, 'o', 'R']]));
+  const gz = (y, hz, from) => { let re = 0, im = 0; for (let i = from; i < y.length; ++i) { const w = 2 * Math.PI * hz * i / SR; re += y[i] * Math.cos(w); im += y[i] * Math.sin(w); } return 2 * Math.hypot(re, im) / (y.length - from); };
+  const sy = sh.ok ? MC.machine(sh.prog, SR).run(sine(1031.25, 19200), sine(1031.25, 19200), [50, 50, 50, 50]).L : new Float32Array(1);
+  const bl = ms => { const c = MC.compile(G({ i: ['IN'], o: ['OUT'], f: ['FFT', { size: 512 }], s: ['BLUR', { amt: 0, ms }], v: ['IFFT'] }, [['i', 'L', 'f', 'in'], ['f', 0, 's', 'spec'], ['s', 0, 'v', 'spec'], ['v', 0, 'o', 'L'], ['v', 0, 'o', 'R']])); const x = sine(1000, 24000); x.fill(0, 9600); const y = MC.machine(c.prog, SR).run(x, x, [50, 50, 50, 50]).L; let e = 0; for (let i = 14400; i < 19200; ++i) e += y[i] * y[i]; return Math.sqrt(e / 4800); };
+  const [b0, b1] = [bl(0), bl(400)];
+  check(sh.ok && gz(sy, 1031.25 + 515.625, 4800) > 0.2 && gz(sy, 1031.25, 4800) < 0.05 && b0 < 1e-4 && b1 > 0.01, 'SHIFT by HZ (500 Hz: 11 bins of 1024 at 48 kHz) moves a tone up; BLUR over 400 ms holds a tone 100 ms after it stops (' + b1.toFixed(3) + ', ' + b0.toExponential(1) + ' without)');
+  // UP at a rate: its DOWN at the same, the price by it; x8 folds less than x2; /4 a quarter the price inside
+  const upr = r => MC.compile(G({ i: ['IN'], o: ['OUT'], u: ['UP', { rate: r }], d: ['DRIVE', { drive: 8 }], w: ['DOWN'] }, [['i', 'L', 'u', 'in'], ['u', 0, 'd', 'in'], ['d', 0, 'w', 'in'], ['w', 0, 'o', 'L'], ['w', 0, 'o', 'R']]));
+  const ups = [0, 1, 2, 3, 4].map(upr), fold = c => { const y = MC.machine(c.prog, SR).run(sine(11000, 9600, 0.9), sine(11000, 9600, 0.9), [50, 50, 50, 50]).L; return gz(y, 15000, 2400); };
+  check(ups.every((c, r) => c.ok && c.prog.code.filter(x => x[0] === 'BUP' || x[0] === 'BDOWN').every(x => (x[4] || 0) === r) && (r === 0 ? c.prog.mc < 4 : c.prog.mc === 4)) && ups[1].cost > ups[0].cost && ups[2].cost > ups[1].cost && ups[3].cost < ups[0].cost && ups[4].cost < ups[0].cost && fold(ups[2]) < fold(ups[0]),
+    'UP at RATE 0 to 4: BUP and BDOWN at it (version 4 past x2), priced ' + ups.map(c => c.cost).join(', ') + '; x8 folds 33 kHz to 15 kHz less than x2 (' + fold(ups[2]).toFixed(5) + ' against ' + fold(ups[0]).toFixed(5) + ')');
+  // LOOK COMP: a step from quiet to loud: the gain is down by the time the loud part comes out (LOOK later), and the quiet untouched
+  const lc = MC.OWN['LOOK COMP'], x = Float32Array.from({ length: 24000 }, (_, i) => (i < 12000 ? 0.02 : 0.9) * Math.sin(2 * Math.PI * 200 * i / SR));
+  const delay = MC.lateSamples(lc, [60, 100, 30, 50], SR), y = MC.machine(lc, SR).run(x, x, [60, 100, 30, 50]).L;
+  let pk = 0, q = 0; for (let i = 12000 + delay; i < 12000 + delay + 480; ++i) pk = Math.max(pk, Math.abs(y[i])); for (let i = 6000; i < 11000; ++i) q = Math.max(q, Math.abs(y[i]));
+  const thr = Math.pow(10, (-40 + 40 * 0.6) / 20);
+  check(MC.verify(lc).ok && pk < 0.9 * 0.5 && Math.abs(q - 0.02) < 0.002, 'LOOK COMP: the loud part already ' + (20 * Math.log10(pk / 0.9)).toFixed(1) + ' dB down as it comes out (' + delay + ' samples late), the quiet part untouched (' + q.toFixed(4) + '); threshold ' + thr.toFixed(3) + ', ' + MC.verify(lc).cost + ' cycles');
+  // (spec 69) its delay declared (late: P4, 1.5 to 10 ms): an impulse comes out that many samples late, at each LOOK
+  const lateOk = [0, 30, 77, 100].every(k => { const imp = new Float32Array(2400); imp[1000] = 0.5; const o = MC.machine(lc, SR).run(imp, imp, [100, 0, 30, k]).L; let at = 0; for (let i = 0; i < o.length; ++i) if (Math.abs(o[i]) > Math.abs(o[at])) at = i; return at - 1000 === MC.lateSamples(lc, [100, 0, 30, k], SR) && Math.abs(o[at] - 0.5) < 1e-6; });
+  check(lc.late && lc.late.k === 3 && lateOk, 'LOOK COMP declares its delay (late: P4): an impulse out ' + [0, 100].map(k => MC.lateSamples(lc, [100, 0, 30, k], SR)).join(' to ') + ' samples late, as declared');
+}
+// ---- (spec 69) a declared latency (late), the core's (lateOf, lateSamples, verify) as the engine's (fromJson, lateSamples, verify)
+{
+  const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
+  const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
+  m._s88_init(48000, 128);
+  const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m._s88_call(a, b); m._free(a); m._free(b); const t = r ? m.UTF8ToString(r) : ''; return t ? JSON.parse(t) : null; };
+  const lates = [undefined, null, 0, 5, 50, 51, -1, true, '5', [3], { k: 3, lo: 1.5, hi: 10 }, { k: 3, lo: 10, hi: 0 }, { k: 15, lo: 0, hi: 20 }, { k: 4, lo: 0, hi: 5 }, { k: 1.5, lo: 0, hi: 5 }, { k: 0 }, { lo: 1, hi: 2 }, { k: 2, lo: 0, hi: 50.5 }];
+  const bad = []; let n = 0;
+  for (const mc of [1, 4]) for (const late of lates) for (const [knobs, sr] of [[[10, 20, 30, 40], 48000], [[0, 100, 33.3, 77.7, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 91], 44100], [[100, 100, 100, 100], 96000]]) {
+    const p = { mc, name: 'L', lines: [], init: [], code: [['BMOV', 0, 0], ['BMOV', 1, 1]] };
+    if (late !== undefined) p.late = late;
+    const a = MC.verify(p), b = call('microVerify', p, knobs, sr), al = a.ok ? MC.lateSamples(p, knobs, sr) : 0;
+    if (!b || a.ok !== b.ok || a.error !== b.error || al !== b.late) bad.push(mc + ' ' + JSON.stringify(late) + ' at ' + sr + ': ' + a.ok + '/' + al + ' against ' + (b && b.ok) + '/' + (b && b.late)); else ++n;
+  }
+  check(!bad.length, n + ' declared latencies read, checked and counted the same in the core and the engine' + (bad.length ? ': ' + bad.join('; ') : ''));
 }
 
 process.exit(failures ? 1 : 0);

@@ -1,4 +1,4 @@
-# Builds THE ARCHIVE CARD (docs/STELLATE88.md section 72): old spoken word and dance one-shots, every one cut from a
+# Builds THE ARCHIVE CARD (docs/STELLATE88.md section 76): old spoken word and dance one-shots, every one cut from a
 # recording on archive.org that is free to use (public domain in the US, a Public Domain Mark, or CC0; each source and
 # its basis below, in the card's JSON and in ui/CREDITS.txt). A card as THE GM CARD is (section 58): ui/cards/archive.json
 # (what is on it) + ui/cards/archive.bin (the frames, 8-bit mu-law, a byte a frame), fetched only when it is put in.

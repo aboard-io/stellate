@@ -1,0 +1,24 @@
+spl 2
+# ECHO: a delay in time with the song, its repeats fed back through a gentle low-pass, so each is darker than the one
+# before. TIME in steps of a sixteenth (1 to 16), FEEDBACK, TONE and MIX.
+effect "SPL ECHO"
+  about "AN ECHO IN TIME WITH THE SONG, EACH REPEAT DARKER"
+  knob TIME = 20
+  knob FEEDBACK = 45
+  knob TONE = 60
+  knob MIX = 35
+  line echoL = 2
+  line echoR = 2
+  state darkL = 0
+  state darkR = 0
+  let secs = (1 + floor(TIME * 15.99)) * 15 / bpm
+  let c = 1 - exp(-6.2831853 * (200 + 8000 * TONE) / sr)
+  let backL = tap(echoL, secs)
+  let backR = tap(echoR, secs)
+  darkL = darkL + c * (backL - darkL)
+  darkR = darkR + c * (backR - darkR)
+  write(echoL, left + FEEDBACK * darkL)
+  write(echoR, right + FEEDBACK * darkR)
+  left = left + MIX * (backL - left)
+  right = right + MIX * (backR - right)
+end

@@ -84,6 +84,28 @@ struct Measure {
         else { e.noteOn(0, 48, 100); run(1.2); e.noteOff(0, 48); run(0.4); }
         return mm.result().momentaryMax; // the loudest 400 ms: fair to a pluck and a pad alike
     }
+    // (spec 74) an insert preset: a phrase (a patch's chord, then a note, a second each) through it, its wet alone (MIX
+    // 100, no trim), or dry (none): the loudest 400 ms
+    double insert(const Json& patch, const Json* ins) const {
+        auto st = fresh();
+        bool ok = false;
+        Json song = Json::parse("{\"v\":2,\"name\":\"L\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":100,\"mode\":0}],\"master\":" + std::to_string(100.0 / s88::MASTER_GAIN) + ","
+                                "\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":1}}", &ok);
+        Json& tr = song.find("tracks")->at(0);
+        tr.set("patch", patch);
+        if (ins) { Json i = *ins; i.set("mix", Json(100)); i.set("gain", Json(0)); Json l = Json::array(); l.push(i); tr.set("inserts", l); }
+        st->setSong(song);
+        Engine& e = st->engine();
+        std::vector<float> L(BLOCK), R(BLOCK);
+        meas::LoudnessMeter mm(SR);
+        for (int b = 0; b < 20; ++b) e.process(L.data(), R.data(), nullptr, BLOCK); // (the insert made off the audio thread meanwhile)
+        auto run = [&](double secs) { for (int b = 0; b < int(secs * SR / BLOCK); ++b) { e.process(L.data(), R.data(), nullptr, BLOCK); mm.push(L.data(), R.data(), BLOCK); } };
+        for (int n : { 48, 52, 55 }) e.noteOn(0, n, 100);
+        run(1.0);
+        for (int n : { 48, 52, 55 }) e.noteOff(0, n);
+        e.noteOn(0, 60, 110); run(1.0); e.noteOff(0, 60); run(1.0);
+        return mm.result().momentaryMax;
+    }
     // a song: the whole (through the master) and each track (its output, as the mix hears it)
     struct SongLoud { double whole; std::vector<double> tracks; std::vector<int> roles; double limP99 = 0; };
     SongLoud song(const Json& song, double maxSecs) const {
@@ -189,6 +211,26 @@ int main(int argc, char** argv) {
                     if (!check || out) std::printf("     %-22s %6.1f%s\n", list[i]["name"].str("?").c_str(), before[i], out ? "  OUTSIDE 1.5 LU" : "");
                 }
             }
+        }
+    } else if (mode == "inserts") {
+        // (spec 74) each library insert's presets (HALL 16 .. DIODE CLIP): the wet as loud as the dry phrase, the trim its
+        // insert.gain (tools/levels.json "inserts", which tools/presets.js puts on); --check: each within 1.5 LU
+        static const char* LIB[] = { "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP" };
+        Json patches = Json::parse(readFile(ui + "/presets/patches.json"), &ok), list = Json::parse(readFile(ui + "/presets/inserts.json"), &ok);
+        Json patch;
+        for (const auto& p : patches.items()) if (p["name"].str("") == "INIT") patch = p["patch"];
+        const double dry = m.insert(patch, nullptr);
+        Json& rec = section("inserts");
+        std::printf("the phrase dry: %.1f LUFS\n", dry);
+        for (const auto& item : list.items()) {
+            const Json& ins = item["insert"];
+            const std::string t = ins["type"].str("");
+            if (std::find_if(std::begin(LIB), std::end(LIB), [&](const char* x) { return t == x; }) == std::end(LIB)) continue;
+            const double wet = m.insert(patch, &ins), trim = std::round(std::clamp(dry - wet, -24.0, 24.0) * 100) / 100, now = wet + ins["gain"].num(0);
+            const bool out = std::fabs(now - dry) > 1.5;
+            off += check && out;
+            std::printf("     %-18s %-11s wet %6.1f, trim %+6.2f dB%s\n", item["name"].str("?").c_str(), t.c_str(), wet, trim, check && out ? "  OUTSIDE 1.5 LU" : "");
+            if (write) rec.set(item["name"].str("?"), Json(trim));
         }
     } else if (mode == "songs") {
         std::vector<std::string> files;

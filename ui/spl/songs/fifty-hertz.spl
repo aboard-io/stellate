@@ -68,15 +68,15 @@ song.key value=9
 song.scale value="MINOR"
 mix.gain value=5.92
 sequence(0, [["I", "MIN"], ["VI", "MAJ"], ["III", "MAJ"], ["VII", "MAJ"]])
-preset.load for="fx" slot=0 name="DRUM ROOM"
-preset.load for="fx" slot=1 name="ECHO 1/8 DOT"
-preset.load for="fx" slot=2 name="ENSEMBLE"
+preset.load for="fx" slot=2 name="DRUM ROOM"
+preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
+preset.load for="fx" slot=1 name="ENSEMBLE"
 tracks(6)
 let roots = [45, 41, 48, 43]
 let triads = [[57, 60, 64], [57, 60, 65], [55, 60, 64], [55, 59, 62]]
 
 # ---- the drums (pads: KICK SNARE DIGI-CLAP HAT OPEN-HAT TOM BLIP BELL)
-setup(0, 2, "DRUMS", 87.9, [14, 0, 0])
+setup(0, 2, "DRUMS", 87.9, [0, 0, 14])
 preset.load for="kit" name="S84 DRUMS" t=0
 preset.load for="insert" name="GLUE" t=0
 pattern("INTRO", 16, [n(0, 0, 1, 110), n(8, 0, 1, 100)] + hats(0, 16, 2, 70))
@@ -101,7 +101,7 @@ pattern("OUTRO", 64, outro + [n(60, 7, 4, 100)])
 fade("LEVEL", levels(ramp(64, 100, 20), 87.9))
 
 # ---- the bass: octaves in eighths, each note through the FILTER table; the B section opens the cutoff
-setup(1, 1, "BASS", 100, [6, 0, 0])
+setup(1, 1, "BASS", 100, [0, 0, 6])
 preset.load for="patch" name="SWEEP BASS" t=1
 preset.load for="insert" name="BASS CONTROL" t=1
 let eighths = []
@@ -128,7 +128,7 @@ lane("EQ LOW", ramp(64, 64, 30))
 lane("CUTOFF", ramp(64, 40, 60))
 
 # ---- the chords: triads struck twice a bar, folded onto one voice (the driver's CHORD: a tone a tick)
-setup(2, 0, "CHORDS", 45.9, [20, 18, 30])
+setup(2, 0, "CHORDS", 45.9, [18, 30, 20])
 preset.load for="patch" name="S84 CHORD MAJOR" t=2
 drv.clear tab=0
 drv.value key="chord" value=1
@@ -159,7 +159,7 @@ pattern("FOLD OUT", 64, struck)
 fade("LEVEL", levels(ramp(64, 100, 10), 45.9))
 
 # ---- the lead: four bars, slides marked; its last bar varies (a SUB); the vibrato deepens in A AGAIN
-setup(3, 1, "LEAD", 49.9, [16, 34, 0])
+setup(3, 1, "LEAD", 49.9, [34, 0, 16])
 preset.load for="patch" name="S84 VIBRATO LEAD" t=3
 let melody = [n(0, 76, 4, 110), n(4, 74, 2, 96), n(6, 72, 2, 96), n(8, 71, 2, 100), n(10, 72, 2, 96), n(12, 69, 4, 104), n(16, 72, 6, 106), slide(22, 74, 2, 96), n(24, 76, 8, 110), n(32, 79, 4, 112), n(36, 76, 2, 96), n(38, 77, 2, 96), n(40, 76, 4, 104), n(44, 72, 4, 96), n(48, 74, 6, 106), n(54, 71, 2, 96), n(56, 74, 4, 100), slide(60, 76, 4, 110)]
 def leadsub()
@@ -176,7 +176,7 @@ pattern("MELODY OUT", 64, melody)
 fade("LEVEL", levels(ramp(64, 100, 10), 49.9))
 
 # ---- the bells: chords held a bar, an octave up, through the ARP mangle (up, sixteenths, two octaves)
-setup(4, 0, "BELLS", 20.5, [24, 30, 0])
+setup(4, 0, "BELLS", 20.5, [30, 0, 24])
 preset.load for="patch" name="RING BELLS" t=4
 track.pan t=4 value=25
 let held = []
@@ -194,7 +194,7 @@ mangle.param i=0 k="gate" value=55
 mangle.param i=0 k="latch" value=0
 
 # ---- the sync lead: long notes swept by its sync, in the break and the last A; a counter-line, not a second lead
-setup(5, 1, "SYNC", 44.2, [20, 26, 12])
+setup(5, 1, "SYNC", 44.2, [26, 12, 20])
 preset.load for="patch" name="S84 SYNC LEAD" t=5
 track.pan t=5 value=-20
 track.role t=5 value="KEYS"

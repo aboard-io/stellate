@@ -91,7 +91,7 @@ function frontPanel() {
   K.button('t.rec', f.take(30), y, 30, h, { cmd: 'transport.rec', label: '', col: 'rec', acc: 'rec', ink: 'white', inkOff: 'recDk' });
   // the position and the state, on a little LCD
   const lx = f.take(84); G.well(lx, y, 84, h, 'lcd');
-  const pos = T.playing ? Math.max(0, Math.floor(T.posSteps || 0)) : 0, bar = Math.floor(pos / 16) + 1, beat = Math.floor(pos % 16 / 4) + 1, six = pos % 4 + 1;
+  const pos = T.playing ? Math.max(0, Math.floor(M.heardSteps())) : 0, bar = Math.floor(pos / 16) + 1, beat = Math.floor(pos % 16 / 4) + 1, six = pos % 4 + 1;
   K.elide('t.pos', lx + 3, y + h / 2, 54, `${String(bar).padStart(3, ' ')}.${beat}.${six}`, T.playing ? 'lcdText' : 'lcdDim', 'ui');
   const st = chart(); K.label('t.state', lx + 56, y + h / 2, 26, X.LABEL[st.state], st.state === 'RECORDING' ? 'rec' : T.playing ? 'lcdText' : 'lcdDim', 'small', 'right');
   K.region(lx, y, 84, h, { id: 't.posr', tip: 'Bar, beat, sixteenth. ' + st.state + (M.pluginSettings && M.pluginSettings.syncToHost && M.plugin ? ', synced to the host' : '') });

@@ -1,0 +1,22 @@
+spl 2
+# LOWPASS: a two-pole low-pass, a state-variable filter worked out a sample at a time (its two states kept from one
+# sample to the next), on each side. CUTOFF from 20 Hz to 20 kHz along the knob, RES to a ring.
+effect LOWPASS
+  about "A TWO-POLE LOW-PASS WITH RESONANCE"
+  knob CUTOFF = 60
+  knob RES = 20
+  state lowL = 0
+  state bandL = 0
+  state lowR = 0
+  state bandR = 0
+  # (the knobs' sums: worked out once a chunk, before the samples)
+  let hz = 20 * pow(1000, CUTOFF)
+  let f = 2 * sin(3.14159265 * min(hz, sr / 6) / sr)
+  let damp = 2 - 1.9 * RES
+  lowL = lowL + f * bandL
+  bandL = bandL + f * (left - lowL - damp * bandL)
+  lowR = lowR + f * bandR
+  bandR = bandR + f * (right - lowR - damp * bandR)
+  left = lowL
+  right = lowR
+end

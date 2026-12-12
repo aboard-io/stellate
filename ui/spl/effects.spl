@@ -1,0 +1,9 @@
+spl 2
+# EFFECTS: an insert effect written in SPL (docs/STELLATE88.md 74), compiled to the DSP-88's microcode and put in the
+# song's designs as if written on DESIGN, for a USER insert to play. A library: functions only (use "effects"). An
+# `effect NAME ... end` block (ui/os/core/spl-effect.js) is compiled to its program and built by effect_build.
+
+# a program (p.code ... as the block compiles it, p.spl the block as written) as a design of the song's, opened
+def effect_build(p)
+  design.program prog=p
+end

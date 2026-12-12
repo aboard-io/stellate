@@ -72,7 +72,7 @@ const ib = (id, args, get, extra) => Object.assign({ cmd: id, args, get, set: (/
 
 // lanes and routes that address an insert by its place ('INSERT 2 P3'): when inserts move, they follow (a new
 // number), and those of an insert that leaves the track go: its routes with it to the other track, its lanes away
-const INS_RE = /^INSERT (\d) (P\d|MIX)$/;
+const INS_RE = /^INSERT (\d) (P\d+|MIX)$/;
 const MAX_INS = 3; // a track's insert slots: INSERT 1..3 are the destinations there are (Dests.cpp, M.DESTS)
 /** @param {Song} s @param {number} t @param {(n: number) => number} map0 */
 function remapRefs(s, t, map0) {
@@ -148,11 +148,11 @@ C.defs('mix', [
   { id: 'insert.type', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: 'INSERT TYPE', short: 'TYPE', noIcon: 'a choice', when: (c, a) => !!ins(c, a) && !(a.pad != null && D.INSERTS[a.value] === 'CHOPPER'), tip: 'Insert type', get: (c, a) => Math.max(0, D.INSERTS.indexOf(/** @type {string} */ ((ins(c, a) || {}).type))), opts: () => D.INSERTS.slice(), gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, D.INSERTS.length) }) : null; },
     run: (c, a) => editSlot(a, x => Object.assign(newInsert(D.INSERTS[a.value]), { steps: x.steps, mix: x.mix, on: x.on }, D.INSERTS[a.value] === 'USER' && (/** @type {any} */ (c.s).micro || []).length ? { prog: clamp(U.design.prog, 0, (/** @type {any} */ (c.s).micro).length - 1) } : {}, A.hasKey({ type: D.INSERTS[a.value] }) && x.key != null ? { key: x.key, keyPad: x.keyPad, keyHp: x.keyHp } : {})) },
   { id: 'insert.mix', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: 'INSERT MIX', short: 'MIX', noIcon: 'a slider', when: (c, a) => !!ins(c, a), tip: 'Dry and wet', gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, run: (c, a) => editSlot(a, x => Object.assign(x, { mix: clamp(a.value, 0, 100) })) },
-  { id: 'insert.param', args: { k: 'int', slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: 'INSERT SETTING', noIcon: 'a slider', when: (c, a) => !!ins(c, a) && a.k >= 0 && a.k < 4, tip: (c, a) => { const x = ins(c, a); const q = x && (D.insertDef(x.type).params || [])[a.k]; return x && q ? (q.help ? D.sentence(q.help) : x.type + ' ' + q.label) : 'Insert setting'; },
-    get: (c, a) => { const x = ins(c, a), q = x && (D.insertDef(x.type).params || [])[a.k]; return x && x.p && x.p[a.k] != null ? x.p[a.k] | 0 : q && q.def != null ? q.def : 0; },
-    opts: /** @type {CommandSpec['opts']} */ ((c, a) => { const x = ins(c, a), q = x && (D.insertDef(x.type).params || [])[a.k]; return q && q.list ? q.list.slice() : null; }), // (null: no list) range: { min: 0, max: 100, step: 1, def: 50 },
-    gen: (c, r) => { const x = withSlot(c, r); if (!x) return null; const q = (D.insertDef(A.inserts(c.s.tracks[x.t])[x.slot].type).params || []); return q.length ? Object.assign(x, { k: rnd(r, q.length), value: rnd(r, 101) }) : null; },
-    run: (c, a) => editSlot(a, x => { const q = (D.insertDef(x.type).params || [])[a.k] || {}, p = (x.p || []).slice(); p[a.k] = clamp(a.value, q.min != null ? q.min : 0, q.max != null ? q.max : 100); return Object.assign(x, { p }); }) },
+  { id: 'insert.param', args: { k: 'int', slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: 'INSERT SETTING', noIcon: 'a slider', when: (c, a) => !!ins(c, a) && a.k >= 0 && a.k < Math.max(4, D.insertParams(ins(c, a), c.s).length), tip: (c, a) => { const x = ins(c, a); const q = x && D.insertParams(x, c.s)[a.k]; return x && q ? (q.help ? D.sentence(q.help) : x.type + ' ' + q.label) : 'Insert setting'; },
+    get: (c, a) => { const x = ins(c, a), q = x && D.insertParams(x, c.s)[a.k]; return x && x.p && x.p[a.k] != null ? x.p[a.k] | 0 : q && q.def != null ? q.def : 0; },
+    opts: /** @type {CommandSpec['opts']} */ ((c, a) => { const x = ins(c, a), q = x && D.insertParams(x, c.s)[a.k]; return q && q.list ? q.list.slice() : null; }), // (null: no list) range: { min: 0, max: 100, step: 1, def: 50 },
+    gen: (c, r) => { const x = withSlot(c, r); if (!x) return null; const q = D.insertParams(A.inserts(c.s.tracks[x.t])[x.slot], c.s); return q.length ? Object.assign(x, { k: rnd(r, q.length), value: rnd(r, 101) }) : null; },
+    run: (c, a) => editSlot(a, x => { const qs = D.insertParams(x, c.s), q = qs[a.k] || {}, p = (x.p || []).slice(); if (a.k >= 4) while (p.length < a.k) p.push(p.length >= 4 && qs[p.length] && qs[p.length].def != null ? qs[p.length].def : 50); /* (P5..P16: those before it at where they start) */ p[a.k] = clamp(a.value, q.min != null ? q.min : 0, q.max != null ? q.max : 100); return Object.assign(x, { p }); }) },
   // an insert with modes: FILTER's LOW, BAND, HIGH; MULTIMODE's filter type (section 50: the library, by group); BBD's (66)
   { id: 'insert.mode', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: 'INSERT MODE', short: 'MODE', noIcon: 'a choice',
     when: (c, a) => { const x = ins(c, a), n = x ? A.insModes(x.type).length : 0; return n > 0 && (a.value == null || (a.value >= 0 && a.value < n)); },
@@ -218,15 +218,15 @@ C.defs('mix', [
   { id: 'fx.sync', args: { k: 'int' }, whyNot: 'This effect has no time to lock to the tempo', label: 'SYNC', short: 'SYNC', icon: 'metro', on: (c, a) => !!(FX(c.s)[a.k] || {}).sync, when: (c, a) => !!D.FX_SYNC[(FX(c.s)[a.k] || {}).type], tip: 'Lock the time to the tempo', gen: (c, r) => ({ k: rnd(r, 3) }),
     run: (c, a) => { const fx = FX(c.s)[a.k], ops = [O.set(['fx', a.k, 'sync'], fx.sync ? 0 : 1)]; if (fx.div == null) ops.push(O.set(['fx', a.k, 'div'], 5)); return ops; } },
   { id: 'fx.div', args: { k: 'int' }, label: 'SYNCED TIME', noIcon: 'a choice', tip: 'Synced time', when: (c, a) => !!(FX(c.s)[a.k] || {}).sync, value: { path: (c, a) => ['fx', a.k, 'div'], choices: (c, a) => syncList(c, a).slice(), max: (c, a) => syncList(c, a).length - 1 }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 8) }) },
-  // the chain (3.1): each slot's FEED into the next slot that is on; the order (by hand: pinned), or the reverbs last
+  // the chain (3.1): each slot's FEED into the next slot that is on; the order, A B C unless set by hand (pinned); REVERB LAST sorts it
   { id: 'fx.feed', args: { k: 'int' }, label: 'FEED', short: 'FEED', noIcon: 'a slider', when: (c, a) => M.fxNext(c.s, a.k) >= 0,
     tip: (c, a) => { const n = M.fxNext(c.s, a.k); return 'How much of effect ' + 'ABC'[a.k] + ' goes on into ' + (n >= 0 ? 'effect ' + 'ABC'[n] + ' (' + FX(c.s)[n].type + '), the next in the chain' : 'the next effect in the chain'); },
     value: { path: (c, a) => ['fx', a.k, 'feed'], fmt: C.fmt.pct, def: 0 }, gen: (c, r) => { const ks = [0, 1, 2].filter(k => M.fxNext(c.s, k) >= 0); return ks.length ? { k: ks[rnd(r, ks.length)], value: rnd(r, 101) } : null; } },
   { id: 'fx.order', args: { from: 'int', to: 'int' }, label: 'MOVE THE EFFECT', icon: 'hand', when: (c, a) => a.from >= 0 && a.from < 3 && a.to >= 0 && a.to < 3 && a.from !== a.to,
     tip: (c, a) => a.to < a.from ? 'Earlier in the chain: it feeds the effects after it' : 'Later in the chain: the effects before it feed it', gen: (c, r) => { const from = rnd(r, 3); return { from, to: (from + 1 + rnd(r, 2)) % 3 }; },
     run: (c, a) => { const o = M.fxOrderOf(c.s), [k] = o.splice(a.from, 1); o.splice(a.to, 0, k); return [O.set(['fxOrder'], o), O.set(['fxPin'], 1)]; } },
-  { id: 'fx.reverbLast', args: {}, label: 'REVERB LAST', short: 'REVERB LAST', icon: 'pMix', on: c => !c.s.fxPin, tip: c => c.s.fxPin ? 'The order was set by hand: put the reverbs last again' : 'The reverbs are last in the chain (the order follows the effects)',
-    gen: () => ({}), run: c => { const o = M.fxReverbLast(FX(c.s)), ops = []; if (c.s.fxPin) ops.push(O.set(['fxPin'], 0)); if (o.join() !== M.fxOrderOf(c.s).join()) ops.push(O.set(['fxOrder'], o)); return ops; } },
+  { id: 'fx.reverbLast', args: {}, label: 'REVERB LAST', short: 'REVERB LAST', icon: 'pMix', on: c => M.fxReverbLast(FX(c.s)).join() === M.fxOrderOf(c.s).join(), tip: 'Put the reverbs last in the chain',
+    gen: () => ({}), run: c => { const o = M.fxReverbLast(FX(c.s)); return o.join() !== M.fxOrderOf(c.s).join() ? [O.set(['fxOrder'], o), O.set(['fxPin'], 1)] : []; } },
   { id: 'machine.dsp', args: {}, label: 'DSP-88 REV C', short: 'REV C', noIcon: 'its label', on: c => ((c.s.machine || {}).dsp || 'B') === 'C',
     tip: c => ((c.s.machine || {}).dsp || 'B') === 'C' ? 'DSP-88 rev C: a lusher SHIMMER and ENSEMBLE (older songs stay rev B)' : 'DSP-88 rev B, as older songs sounded: rev C is a lusher SHIMMER and ENSEMBLE',
     gen: () => ({}), run: c => [O.set(['machine'], Object.assign({}, c.s.machine || {}, { dsp: ((c.s.machine || {}).dsp || 'B') === 'C' ? 'B' : 'C' }))] },

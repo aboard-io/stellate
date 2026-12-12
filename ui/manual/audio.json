@@ -59,14 +59,14 @@
     {
       "name": "THE LOOPER",
       "where": "the loop button under OCT, by the keyboard",
-      "text": "Four loops recorded from the input, locked to the bars. REC starts at the next bar; stopped, the first loop starts at once and its length sets the tempo. PLAY closes it at the bar. DUB layers the input over it; UNDO and REDO take the last layer off and back. STOP silences it at the bar, CLEAR empties it. The meter shows the input.",
+      "text": "Four loops recorded from the input, locked to the bars. REC starts at the next bar; stopped, the first loop starts at once and its length sets the tempo. PLAY closes it at the bar. DUB layers the input over it; UNDO and REDO take layers off and back, up to eight. STOP silences it at the bar, CLEAR empties it. The loops save with the song. The meter shows the input.",
       "cmds": ["go.looper", "loop.pick", "loop.rec", "loop.play", "loop.dub", "loop.stop", "loop.undo", "loop.redo", "loop.clear"]
     },
     {
       "name": "LOOP SETTINGS",
       "where": "under each loop, and at the top right",
-      "text": "HALF keeps the first half, DOUBLE makes it twice as long to overdub, REVERSE plays it backwards. LEVEL is how loud it plays, FADE what an overdub keeps of the layers under it. THROUGH sends it through a track's inserts. KEEP puts it on the AUDIO track at KEEP AT as a clip, saved with the song. FOOTSWITCH (F2, or MIDI CC 80, or LEARN) records, then plays, then overdubs.",
-      "cmds": ["loop.half", "loop.double", "loop.reverse", "loop.level", "loop.fade", "loop.track", "loop.keep", "loop.bar", "loop.cycle", "loop.cc", "loop.learn"]
+      "text": "HALF, DOUBLE (to overdub), REVERSE. LEVEL: how loud; FADE: what an overdub keeps below it. THROUGH: through a track's inserts. KEEP: a clip on the AUDIO track at KEEP AT. FOOTSWITCH (F2, CC 80, LEARN): record, play, overdub. MONITOR: hear the input through the picked loop. TRIM: record earlier or later, in ms, past the computer's delay.",
+      "cmds": ["loop.half", "loop.double", "loop.reverse", "loop.level", "loop.fade", "loop.track", "loop.keep", "loop.bar", "loop.cycle", "loop.cc", "loop.learn", "loop.monitor", "loop.trim"]
     }
   ],
   "howto": [

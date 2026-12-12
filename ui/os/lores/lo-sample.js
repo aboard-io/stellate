@@ -19,7 +19,8 @@ LO.gets['sample.chopBy'] = () => U.sample.chopBy | 0;
 { const VT = () => window.S88App.VINTAGE;
   LO.opts['sample.era'] = () => VT().ERAS.map((/** @type {{ id: string }} */ x) => x.id);
   LO.opts['sample.interp'] = () => VT().INTERPS.map((/** @type {{ id: string }} */ x) => x.id);
-  LO.opts['sample.codec'] = () => VT().CODECS.map((/** @type {{ id: string }} */ x) => x.id); }
+  LO.opts['sample.codec'] = () => VT().CODECS.map((/** @type {{ id: string }} */ x) => x.id);
+  LO.opts['sample.importEra'] = () => ['NONE'].concat(VT().ERAS.map((/** @type {{ id: string }} */ x) => x.id)); }
 
 /** @param {Rect} r @param {LoPage} p */
 function library(r, p) {
@@ -37,7 +38,7 @@ function library(r, p) {
     on: U.sample.sel === g.group, cmd: 'sample.audition', args: { group: g.group } })));
 }
 LO.SHEETS.sampleCats = () => ({ title: 'THE LIBRARY', items: /** @type {LoItem[]} */ (D.sampleCats().map(cat => ({ label: cat, hint: String(groups().filter(g => g.cat === cat).length), icon: 'folder', cmd: 'sample.cat', args: { cat }, on: !U.sample.q && U.sample.cat === cat })))
-  .concat(M.cardIn && M.cardIn('ARCHIVE') ? [] : [{ label: 'PUT THE ARCHIVE CARD IN', cmd: 'machine.archive' }]) }); // (section 72: SPOKEN and DANCE, once it is in)
+  .concat(M.cardIn && M.cardIn('ARCHIVE') ? [] : [{ label: 'PUT THE ARCHIVE CARD IN', cmd: 'machine.archive' }]) }); // (section 76: SPOKEN and DANCE, once it is in)
 
 /** @param {Rect} r @param {LoPage} p */
 function chosen(r, p) {
@@ -75,9 +76,10 @@ function vintage(r, p) {
       if (s && s.data && s.data.length) { const n = s.data.length, cols = Math.floor(w), per = Math.max(1, Math.floor(n / cols / 16));
         for (let c = 0; c < cols; ++c) { let lo = 0, hi = 0; const a = Math.floor(c * n / cols), e = Math.floor((c + 1) * n / cols); for (let i = a; i < e; i += per) { const v = s.data[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
           G.fill(x + c, Math.round(y + h / 2 - hi * (h / 2 - 3)), 1, Math.max(1, Math.round((hi - lo) * (h / 2 - 3))), 't3'); }
-        if (s.loop != null && s.loop >= 0) { const le = s.loopEnd != null && s.loopEnd > s.loop ? s.loopEnd : n, lx = x + s.loop / n * w, ex = x + le / n * w;
+        const lp = window.S88App.sampleLoopOf(s);
+        if (lp.loop >= 0) { const le = lp.loopEnd > lp.loop ? lp.loopEnd : n, lx = x + lp.loop / n * w, ex = x + le / n * w;
           G.alpha(0.15); G.fill(lx, y, Math.max(1, ex - lx), h, 'glide'); G.alpha(1); G.fill(lx, y, 1, h, 'glide');
-          const xf = smp && top.xfade > 0 ? Math.min(le - s.loop, s.loop, top.xfade / 1000 * (s.rate || 32000)) : 0;
+          const xf = smp && top.xfade > 0 ? Math.min(le - lp.loop, lp.loop, top.xfade / 1000 * (s.rate || 32000)) : 0;
           if (xf > 0) { G.alpha(0.35); G.fill(ex - xf / n * w, y, Math.max(1, xf / n * w), h, 'amber'); G.alpha(1); } }
         if (U.sample.loopsOf === si) (U.sample.loops || []).forEach((/** @type {{ start: number, end: number }} */ q, k) => { for (const f of [q.start, q.end]) G.fill(x + f / n * w, y + h - (k === (U.sample.loopAt | 0) ? 12 : 6), 1, k === (U.sample.loopAt | 0) ? 12 : 6, k === (U.sample.loopAt | 0) ? 'white' : 'g6'); }); }
       K.elide('lo.sm.vn', x + 4, y + 7, w - 8, s ? s.name : 'NONE CHOSEN', 'wellText', 'small');
@@ -86,6 +88,7 @@ function vintage(r, p) {
     { row: [{ pick: 'sample.interp', label: 'INTERP' }, { pick: 'sample.codec', label: 'CODEC' }] },
     smp ? { bar: 'op.value', args: { k: tk, key: 'xfade' }, label: 'XFADE', col: 'opSAMPLE', o: { get: () => top.xfade || 0, fmt: C.fmt.ms, def: 0, min: 0, max: 1000 } } : null,
     { row: [B('sample.loopFind', {}, 'FIND LOOP', 'loop'), B('sample.loopNext', {}, 'NEXT', 'right')] },
+    { pick: 'sample.importEra', label: 'IMPORT ERA' },
   ].filter(Boolean));
 }
 
@@ -112,7 +115,7 @@ function tape(r, p) {
 LO.add({ key: 'sample', name: 'SAMPLE', icon: 'pSample', tab: 'more', hi: 'sample', tip: 'The sample library and the tape',
   views: [{ key: 'library', name: 'LIBRARY', covers: ['sample.cat', 'sample.search', 'sample.clearSearch', 'sample.prev', 'sample.next', 'sample.audition'] },
     { key: 'chosen', name: 'CHOSEN', covers: ['sample.audition', 'sample.use', 'sample.play', 'sample.chopBy', 'sample.chop', 'sample.toKeys', 'sample.toKit'] },
-    { key: 'vintage', name: 'VINTAGE', covers: ['sample.era', 'sample.interp', 'sample.codec', 'sample.loopFind', 'sample.loopNext'] },
+    { key: 'vintage', name: 'VINTAGE', covers: ['sample.era', 'sample.interp', 'sample.codec', 'sample.loopFind', 'sample.loopNext', 'sample.importEra'] },
     { key: 'tape', name: 'TAPE', covers: ['tape.grab', 'sample.resample', 'sample.import', 'table.cube'] }],
   draw(r, p) { const v = LO.viewOf('sample'); if (v === 'chosen') chosen(r, p); else if (v === 'vintage') vintage(r, p); else if (v === 'tape') tape(r, p); else library(r, p); } });
 })();

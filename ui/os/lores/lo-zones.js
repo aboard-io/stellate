@@ -8,7 +8,7 @@
 const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, LO = /** @type {S88LoRes} */ (V.lo), A = window.S88App;
 const WHITE = [0, 2, 4, 5, 7, 9, 11];
 LO.add({ key: 'zones', name: 'MIDI', icon: 'piano', tab: 'more', hi: 'zones', tip: 'Key zones, MIDI out and the clock',
-  covers: ['zone.add', 'zone.remove', 'zone.clear', 'zone.track', 'zone.lo', 'zone.hi', 'zone.learn', 'zone.ch', 'zone.tr', 'zone.vlo', 'zone.vhi', 'zone.pedal', 'track.midiCh', 'midi.web',
+  covers: ['zone.add', 'zone.remove', 'zone.clear', 'zone.track', 'zone.lo', 'zone.hi', 'zone.learn', 'zone.ch', 'zone.tr', 'zone.vlo', 'zone.vhi', 'zone.pedal', 'zone.thru', 'track.midiCh', 'midi.web',
     'midi.tab', 'midi.port', 'midi.offset', 'midi.clock', 'midi.source', 'midi.clockIn', 'track.midiPort', 'track.midiOutCh', 'track.midiLocal'],
   draw(r, p) {
     A.zonesPoll();
@@ -45,6 +45,7 @@ LO.add({ key: 'zones', name: 'MIDI', icon: 'piano', tab: 'more', hi: 'zones', ti
       rows.push({ pick: 'zone.ch', args: a, label: 'CHANNEL' });
       rows.push({ num: 'zone.tr', args: a, label: 'TRANSPOSE' });
       rows.push({ row: [{ num: 'zone.vlo', args: a, label: 'VEL LOW' }, { num: 'zone.vhi', args: a, label: 'VEL HIGH' }] });
+      rows.push({ pick: 'zone.thru', args: a, label: 'THRU' });
       rows.push({ row: [{ btn: { cmd: 'zone.pedal', args: a, label: 'PEDAL', col: 'select' } }, { btn: { cmd: 'zone.remove', args: a, label: 'REMOVE', icon: 'trash' } }] });
     });
     rows.push({ head: 'TRACKS ON MIDI CHANNELS' });
@@ -87,6 +88,6 @@ const ZONES = /** @type {LoStep[]} */ ([['midi.tab', { v: 0 }]]), OUT = /** @typ
 const ZONE = ZONES.concat([['zone.add', {}]]);
 ['midi.port', 'midi.offset', 'midi.clock', 'track.midiPort', 'track.midiOutCh', 'track.midiLocal'].forEach(id => { LO.PATHS[id] = OUT; });
 ['midi.source', 'midi.clockIn'].forEach(id => { LO.PATHS[id] = CLOCK; });
-['zone.remove', 'zone.clear', 'zone.track', 'zone.lo', 'zone.hi', 'zone.learn', 'zone.ch', 'zone.tr', 'zone.vlo', 'zone.vhi', 'zone.pedal'].forEach(id => { LO.PATHS[id] = ZONE; });
+['zone.remove', 'zone.clear', 'zone.track', 'zone.lo', 'zone.hi', 'zone.learn', 'zone.ch', 'zone.tr', 'zone.vlo', 'zone.vhi', 'zone.pedal', 'zone.thru'].forEach(id => { LO.PATHS[id] = ZONE; });
 LO.PATHS['track.midiCh'] = ZONES;
 })();

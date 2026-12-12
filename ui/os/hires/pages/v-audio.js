@@ -65,7 +65,7 @@ function draw(r) {
     }
     if (blade && blade.k === k) G.fill(Math.round(blade.x), cy - 3, 1, ch + 6, 'amber');
   });
-  const T = M.transport || {}; if (V.playing() && T.mode === 'SONG') G.fill(sx(T.posSteps || 0), ty, 1, th, 'white');
+  const T = M.transport || {}; if (V.playing() && T.mode === 'SONG') G.fill(sx(M.heardSteps()), ty, 1, th, 'white');
   // ---- the chosen clip's take
   const wy = ty + th + 8, wh = 150, n = take ? take.frames : 0;
   G.well(x0, wy, w0, wh, 'well');

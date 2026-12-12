@@ -1,0 +1,21 @@
+spl 2
+# FOLDER: a wavefolder. The signal is driven, then folded back each time it passes 1 (a triangle of it), so loud
+# notes grow bright harmonics; SYMMETRY offsets it first for the even ones. Written as a function, used on each side.
+effect FOLDER
+  about "A WAVEFOLDER: DRIVE FOLDS THE WAVE BACK ON ITSELF"
+  knob DRIVE = 40
+  knob SYMMETRY = 50
+  knob MIX = 100
+  let gain = 1 + 9 * DRIVE
+  let bias = SYMMETRY - 0.5
+  left = left + MIX * (fold(left * gain + bias) - left)
+  right = right + MIX * (fold(right * gain + bias) - right)
+  # x folded into -1 to 1: a triangle wave of x, 1 at 1, -1 at 3
+  def fold(x)
+    let t = (x + 1) % 4
+    if t > 2
+      t = 4 - t
+    end
+    return t - 1
+  end
+end

@@ -61,7 +61,8 @@ const SHIPPED = [
   { kind: 'racks', name: 'RACKS', about: 'Patches on DESIGN, a module at a time', files: ['east', 'west'] },
   { kind: 'pictures', name: 'PICTURES', about: 'MOTION and SOLID scenes on the VSE-88', files: ['chart', 'solid', 'title'] },
   { kind: 'mangles', name: 'MANGLES', about: 'The machine\'s mangles, written in SPL', files: ['acid', 'answer', 'call', 'canon', 'chord', 'drop', 'echo', 'euclid', 'harmony', 'harmony-voice', 'humanize', 'octave', 'roll', 'scale', 'split', 'thin', 'velocity'] },
-  { kind: '', name: 'LIBRARIES', about: 'The words the scripts use (use "NAME")', files: ['course', 'euclid', 'fm', 'genres', 'grooves', 'lesson', 'mangles', 'presets', 'racks', 'songs', 'studios', 'writing'] },
+  { kind: 'effects', name: 'EFFECTS', about: 'Insert effects written in SPL, a sample at a time', files: ['echo', 'folder', 'lowpass'] },
+  { kind: '', name: 'LIBRARIES', about: 'The words the scripts use (use "NAME")', files: ['course', 'effects', 'euclid', 'fm', 'genres', 'grooves', 'lesson', 'mangles', 'presets', 'racks', 'songs', 'studios', 'writing'] },
 ];
 A.SPL_SHIPPED = SHIPPED;
 const pathOf = (/** @type {string} */ kind, /** @type {string} */ file) => (kind ? kind + '/' : '') + file;

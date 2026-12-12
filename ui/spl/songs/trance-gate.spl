@@ -10,13 +10,13 @@ song.key value=9
 song.scale value="MINOR"
 mix.gain value=2.71
 sequence(0, [["I", "MIN"], ["VI", "MAJ"], ["III", "MAJ"], ["VII", "MAJ"]])
-preset.load for="fx" slot=0 name="BIG HALL"
-preset.load for="fx" slot=1 name="PING-PONG 1/8"
-preset.load for="fx" slot=2 name="ENSEMBLE"
+preset.load for="fx" slot=2 name="BIG HALL"
+preset.load for="fx" slot=0 name="PING-PONG 1/8"
+preset.load for="fx" slot=1 name="ENSEMBLE"
 tracks(6)
 
 # ---- the drums: the CLUB kit
-setup(0, 2, "DRUMS", 72.3, [10, 0, 0])
+setup(0, 2, "DRUMS", 72.3, [0, 0, 10])
 preset.load for="kit" name="CLUB" t=0
 beat("FLOOR", {K: "x...x...x...x...", C: "....x.......x...", O: "..x...x...x...x.", H: "xxxxxxxxxxxxxxxx"}, 104, 76, 120, 0)
 pattern.new
@@ -40,7 +40,7 @@ end
 note.add notes=bass
 
 # ---- the pad, a chord a bar, gated
-setup(2, 0, "GATE PAD", 28.2, [35, 30, 20])
+setup(2, 0, "GATE PAD", 28.2, [30, 20, 35])
 preset.load for="patch" name="SUPERSAW" t=2
 preset.load for="insert" name="GATE CLASSIC" t=2
 pattern.name value="CHORDS"
@@ -54,7 +54,7 @@ end
 note.add notes=pad
 
 # ---- the lead's theme
-setup(3, 1, "LEAD", 51.7, [35, 40, 0])
+setup(3, 1, "LEAD", 51.7, [40, 0, 35])
 preset.load for="patch" name="SAW LEAD" t=3
 pattern.name value="THEME"
 pattern.len value=64
@@ -65,14 +65,14 @@ end
 note.add notes=theme
 
 # ---- the riser: one note, four bars
-setup(4, 0, "RISER", 34.1, [40, 20, 0])
+setup(4, 0, "RISER", 34.1, [20, 0, 40])
 preset.load for="patch" name="RISER" t=4
 pattern.name value="RISE"
 pattern.len value=64
 note.add notes=[{s: 0, n: 57, l: 64, v: 90}]
 
 # ---- the choir: ooh, ah, a note a bar
-setup(5, 0, "CHOIR", 100, [60, 20, 20])
+setup(5, 0, "CHOIR", 100, [20, 20, 60])
 preset.load for="patch" name="SPREAD CHOIR" t=5
 pattern.name value="AAH"
 pattern.len value=64

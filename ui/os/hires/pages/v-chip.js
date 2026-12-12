@@ -6,7 +6,7 @@
 'use strict';
 const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, U = V.U, C = window.S88C;
 const P = window.S88App.chipParts; // (os/app/chip.js)
-const { MACS, MNAME, RANGE, MODES, VOICES, CLOCKS, RATES, BUZZ, MIXES, OPN, STARTS, patchOf, chipOf, macOf, wramOf, waveSel, liveTick, posAt, said, tickMs, centsOut, clamp } = P;
+const { MACS, MNAME, RANGE, MODES, VOICES, CLOCKS, RATES, BUZZ, MIXES, BLEPS, OPN, STARTS, patchOf, chipOf, macOf, wramOf, waveSel, liveTick, posAt, said, tickMs, centsOut, clamp } = P;
 const MCOL = ['plus', 'link', 'opOSC', 'warn', 'opDRUM'];
 V.add({ key: 'chip', name: 'CHIP', icon: 'driver', parent: 'sound', tip: 'Chip voices and tracker macros, a tick at a time', draw });
 
@@ -123,13 +123,15 @@ function voices(c0, pt, ch, x, y, w, h) {
     K.label('chip.op' + k, p.x, yy + 9, 20, OPN[k], (op.type || 'OFF') === 'OFF' ? 'g6' : 'ink', 'ui');
     K.pick('chip.v' + k, p.x + 22, yy, p.w - 22, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.voice', { k }), { opts: VOICES })));
   }
-  const g = K.grid(p.x, p.y + 92, p.w, 22 * 3, 2, 3, 6);
+  const g = K.grid(p.x, p.y + 92, p.w, 22 * 4, 2, 4, 6);
   K.pick('chip.clock', g(0, 0).x, g(0, 0).y, p.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'clock' }), { label: 'CLOCK', lw: 44, opts: CLOCKS })));
   K.pick('chip.mix', g(0, 1).x, g(0, 1).y, g(0, 1).w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'mix' }), { label: 'MIX', lw: 28, opts: MIXES })));
   K.pick('chip.rate', g(1, 1).x, g(1, 1).y, g(1, 1).w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'rate' }), { label: 'RATE', lw: 34, opts: RATES })));
   K.field('chip.sync', g(0, 2).x, g(0, 2).y, g(0, 2).w, 18, Object.assign(C.bind('chip.value', { key: 'sync' }), { label: 'A 16TH', lw: 52, dim: (ch.rate | 0) !== 4 }));
   const clk = ch.clock | 0, out = clk ? 'A4 ' + fmtC(centsOut(440, clk, 1)) + ' · C8 ' + fmtC(centsOut(4186.01, clk, 1)) : 'IN TUNE';
   K.label('chip.tune', g(1, 2).x, g(1, 2).y + 9, g(1, 2).w, out, 'g4', 'small');
+  K.pick('chip.blep', g(0, 3).x, g(0, 3).y, g(0, 3).w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('chip.value', { key: 'blep' }), { label: 'BLEP', lw: 34, opts: BLEPS })));
+  K.button('chip.bus', g(1, 3).x, g(1, 3).y, g(1, 3).w, 18, { cmd: 'chip.bus' });
 }
 const fmtC = (/** @type {number} */ q) => (q > 0 ? '+' : '') + q + 'C';
 // wave RAM: the waves (a tab each, + for another), the one picked drawn as 32 bars

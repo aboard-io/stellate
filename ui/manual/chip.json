@@ -35,8 +35,8 @@
     {
       "name": "VOICES",
       "where": "the panel at the right",
-      "text": "A voice for each operator, A to D: OFF plays it as ever; PULSE, TRI, WAVE, NOISE or BUZZ make it a chip channel with a 4-bit level. CLOCK sets the period register: high notes go out of tune as on the chips. MIX CONSOLE squeezes the voices together. RATE is the ticks a second.",
-      "cmds": ["chip.voice", "chip.value"]
+      "text": "A voice for each operator, A to D: OFF plays it as ever; PULSE, TRI, WAVE, NOISE or BUZZ make it a chip channel with a 4-bit level. CLOCK sets the period register: high notes go out of tune as on the chips. MIX CONSOLE squeezes the voices together. RATE is the ticks a second. BUS puts the track on the CONSOLE bus, mixed with the others there.",
+      "cmds": ["chip.voice", "chip.value", "chip.bus"]
     },
     {
       "name": "WAVE RAM",

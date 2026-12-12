@@ -88,7 +88,9 @@ function scan() {
     const rel = path.relative(ROOT, f);
     for (const { s, line } of literals(fs.readFileSync(f, 'utf8'))) {
       if (!/[a-z]{2}/i.test(s)) continue;
-      for (const why of faults(s)) bad.push(rel + ':' + line + ' ' + why + ': "' + s.slice(0, 90) + '"');
+      // (an SPL block kept as written, a mangle's or an effect's: its # lines are the script's comments, not eyebrows)
+      const script = s.includes('\n') && /^\s*(mangle|effect)\s/m.test(s);
+      for (const why of faults(s)) if (!(script && why === 'eyebrow prefix')) bad.push(rel + ':' + line + ' ' + why + ': "' + s.slice(0, 90) + '"');
     }
   }
   // the presets' descriptions, shown in the preset menus

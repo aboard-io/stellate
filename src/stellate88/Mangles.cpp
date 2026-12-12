@@ -700,7 +700,7 @@ void userMangle(const MangleDef& m, const MangleCtx& c, NoteList& io, NoteList& 
 }
 
 // The machine's own written in SPL (55): CHORD, HARMONY, ROLL, ECHO and SPLIT are ui/spl/mangles' scripts, compiled
-// (MangleProgs.h, made by tools/mangle_progs.mjs); their settings are the mangle's, ECHO's PITCH from 12 (on drums, none)
+// (MangleProgs.h, made by tools/mangle_progs.mjs); their settings are the mangle's, ECHO's PITCH from 24 (on drums, none)
 const NoteProg* builtinProg(int type) {
     static const std::vector<NoteProg> progs = [] {
         std::vector<NoteProg> v(MG_COUNT);
@@ -725,7 +725,7 @@ void rewrite(const MangleDef& m, int si, const MangleCtx& c, NoteList& io, NoteL
         if (m.type == MG_SPLIT && c.live) return;
         int32_t k[4];
         for (int q = 0; q < 4; ++q) k[q] = int32_t(std::lround(m.p[q]));
-        if (m.type == MG_ECHO) k[3] = dr ? 12 : k[3] + 12;
+        if (m.type == MG_ECHO) k[3] = dr ? 24 : k[3] + 24;
         noteMangle(*bp, k, c, io, tmp, salt);
         return;
     }

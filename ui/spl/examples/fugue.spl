@@ -9,7 +9,7 @@ song.name value="A FUGUE FROM A SUBJECT"
 song.bpm value=76
 song.key value=9
 song.scale value="MINOR"
-preset.load for="fx" slot=0 name="SMALL HALL"
+preset.load for="fx" slot=2 name="SMALL HALL"
 let voices = [[2, "CLARINET"], [5, "OBOE"], [1, "CELLO"], [3, "FRENCH HORN"]]
 let order = []
 for v in voices

@@ -2779,7 +2779,8 @@ B.build = (song, o) => {
   if (!ch) arrangeSong(out, g, gx, units, lanesAt);   // (the arrangement on the machine, section 28: lanes, throws, mangles)
   layerSong(out, g);
   fxPackSong(out, g);  // (the effects pack, section 37)
-  B.chainFx(out);     // (after the style's space: it orders the slots and feeds the echo, nothing else)
+  B.moveSlots(out, B.BAND_SLOTS); // (after the style's space: the reverb to C, the chain A B C)
+  B.chainFx(out);     // (it feeds the echo, nothing else)
   B.fitBudget(out);
   if (typeof B.smartMix === 'function') B.smartMix(out); // (SMART MIX, when the engine has it: the levels refined by measure)
   return out;
@@ -2882,6 +2883,7 @@ B.addMember = (song, o) => {
   const mine = writeMember(out, K, units, t, res.bars[m]);
   dress(out, t, m, g, gx, o);
   { const pr = out.band && out.band.produced; if (pr && pr.reverbScale < 1 && tr.sends) tr.sends[0] = Math.round(tr.sends[0] * pr.reverbScale); } // (the song's reverb budget)
+  if (Array.isArray(tr.sends) && tr.sends.length === 3) tr.sends = B.BAND_SLOTS.map(k => tr.sends[k]); // (written as the band writes them: to the song's slots, the reverb in C)
   tr.follow = 'OFF'; // (written as it sounds over the song's chords)
   tr.cur = Math.max(0, mine.find(p => p >= 0) || 0);
   // every track's pattern per section (from the scenes the sections play), the new one's in: the scenes made again
@@ -2929,16 +2931,15 @@ B.describe = (song, bars, from) => {
 };
 
 // ======================================================================= an empty song to build into
-// The DSP-88's chain (docs/STELLATE88.md 3.1) on a song the band made: the echo feeds the reverb after it (a delay slot
-// with no feed of its own gets B.ECHO_FEED when a reverb follows it in the chain), the reverbs last unless the order was
-// set by hand (fxPin), and the DSP-88 rev C (the lusher SHIMMER and ENSEMBLE). In place.
+// The DSP-88's chain (docs/STELLATE88.md 3.1) on a song the band made: the slots run A, B, C, as they are, and the echo
+// feeds what follows it when that is a reverb (a delay slot with no feed of its own gets B.ECHO_FEED), and the DSP-88
+// rev C (the lusher SHIMMER and ENSEMBLE). In place.
 B.ECHO_FEED = 30;
 B.chainFx = song => {
   if (!song || !Array.isArray(song.fx)) return song;
   const REV = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE'], DELAY = ['ECHO', 'PING-PONG', 'TAPE ECHO'], isRev = /** @param {BandFx | null | undefined} f */ f => REV.includes(/** @type {string} */ (/** @type {Partial<BandFx>} */ (f || {}).type));
   const fx = /** @type {BandFx[]} */ (song.fx);   // (fxFor's: three)
-  if (!song.fxPin) song.fxOrder = [0, 1, 2].filter(k => !isRev(fx[k])).concat([0, 1, 2].filter(k => isRev(fx[k])));
-  const order = Array.isArray(song.fxOrder) ? song.fxOrder : [0, 1, 2];
+  const o = song.fxOrder, order = Array.isArray(o) && o.length === 3 && [0, 1, 2].every(k => o.includes(k)) ? o : [0, 1, 2];
   order.forEach((k, i) => {
     const f = fx[k]; if (!f || f.feed != null || !DELAY.includes(f.type)) return;
     const next = order.slice(i + 1).map(q => fx[q]).find(x => x && x.type && x.type !== 'OFF');
@@ -2947,14 +2948,45 @@ B.chainFx = song => {
   song.machine = Object.assign({}, song.machine || {}, { dsp: (song.machine && song.machine.dsp) || 'C' });
   return song;
 };
+// The send slots moved: slot i becomes what slot from[i] was, and everything that names a slot follows it (the sends of
+// every track, group and pad, their pre-fader switches, and the lanes and routes to SEND, FEED, FX and PAD n SEND); the
+// chain then runs A, B, C (no fxOrder). In place.
+/** @param {any} song @param {number[]} from */
+B.moveSlots = (song, from) => {
+  if (!song || !Array.isArray(song.fx) || song.fx.length !== 3) return song;
+  const L = 'ABC', to = [0, 1, 2].map(k => from.indexOf(k)), perm = (/** @type {any[]} */ a) => from.map(k => a[k]);
+  const NAMED = /^(SEND|FEED|FX|PAD [1-8] SEND) ([ABC])( P[1-4])?$/, SKIP = ['name', 'lyric', 'words', 'text', 'about'];
+  /** @param {any} x @returns {any} */
+  const walk = x => {
+    if (Array.isArray(x)) { for (let i = 0; i < x.length; ++i) x[i] = walk(x[i]); return x; }
+    if (x && typeof x === 'object') {
+      for (const k of Object.keys(x)) {
+        if (SKIP.includes(k)) continue;
+        if ((k === 'sends' || k === 'sendPre') && Array.isArray(x[k]) && x[k].length === 3) x[k] = perm(x[k]);
+        x[k] = walk(x[k]);
+      }
+      return x;
+    }
+    if (typeof x === 'string') { const m = NAMED.exec(x); if (m) return m[1] + ' ' + L[to[L.indexOf(m[2])]] + (m[3] || ''); }
+    return x;
+  };
+  const fx = song.fx; delete song.fx;
+  walk(song);
+  song.fx = perm(fx);
+  delete song.fxOrder; delete song.fxPin;
+  return song;
+};
+// The band writes its slots as A the reverb, B the delay, C the colour; a song it hands over has them as the chain
+// plays them, the reverb last: A the delay, B the colour, C the reverb
+B.BAND_SLOTS = [1, 2, 0];
 B.initTrack = (i, o) => Object.assign({ name: 'TRACK ' + (i + 1), color: ['RED', 'ORANGE', 'YELLOW', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PINK'][i % 8],
   mode: 0, patch: null, kit: null, lyric: '', level: 80, pan: 0, sends: [0, 0, 0], mute: 0, solo: 0,
   patterns: [{ name: 'A', len: 16, notes: [], mangles: [], lanes: [] }], cur: 0, div: 1, groove: 0, human: 0, midiCh: i + 1,
   inserts: [] }, o);
 B.initSong = n => ({ v: 4, name: 'NEW SONG', bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85,
   tracks: Array.from({ length: n == null ? 4 : n }, (_, i) => B.initTrack(i)), scenes: [], sections: [], progs: [], fx: [
-    { type: 'HALL', p: [70, 25, 50, 80], ret: 80, sync: 0, feed: 0 }, { type: 'PING-PONG', p: [50, 40, 50, 70], ret: 70, sync: 1, div: 3, feed: 30 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0, feed: 0 }],
-  fxOrder: [1, 2, 0], fxPin: 0, machine: { dsp: 'C' }, perform: { smooth: 'STEP' }, tables: [] });
+    { type: 'PING-PONG', p: [50, 40, 50, 70], ret: 70, sync: 1, div: 3, feed: 30 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0, feed: 0 }, { type: 'HALL', p: [70, 25, 50, 80], ret: 80, sync: 0, feed: 0 }],
+  machine: { dsp: 'C' }, perform: { smooth: 'STEP' }, tables: [] });
 B.defaultMembers = song => {
   const T = song.tracks || [], used = /** @type {number[]} */ ([]);
   /** @param {RegExp} re */

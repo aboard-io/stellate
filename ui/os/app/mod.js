@@ -28,7 +28,11 @@ const stepsOf = (/** @type {Partial<Lfo>} */ L) => Array.isArray(L.steps) && L.s
 /** @type {(m: Partial<Route> | null | undefined) => RouteUnit} */
 const unitOf = m => M.routeUnit ? M.routeUnit(m && m.dst != null ? m.dst : 'OFF') : { show: a => a, unshow: v => v, min: -100, max: 100, step: 1, fmt: v => C.fmt.signed(Math.round(v)), unit: '%' };
 A.routeAmountText = (/** @type {Route} */ m) => { const u = unitOf(m); return u.fmt(u.show(m.amt)); };
-const groupDests = (/** @type {number} */ g) => (GROUPS()[g] || { dsts: [] }).dsts;
+// (spec 73) a USER insert's P5..P16 listed only where the insert has that knob
+/** @type {(id: string, t?: number) => boolean} */
+const destShown = (id, t) => { const m = /^INSERT (\d) P(\d+)$/.exec(id); if (!m || +m[2] <= 4) return true; const tr = M.song && M.song.tracks[t != null ? t : U.track], x = tr && A.inserts(tr)[+m[1] - 1]; return !!x && D.insertParams(x, M.song).length >= +m[2]; };
+A.destShown = destShown;
+const groupDests = (/** @type {number} */ g) => (GROUPS()[g] || { dsts: [] }).dsts.filter(id => destShown(id));
 /** @type {Record<string, string>} */
 const GSHORT = { 'OP A': 'OP A', 'OP B': 'OP B', 'OP C': 'OP C', 'OP D': 'OP D', VOICE: 'VOICE', FILTER: 'FILTER', AMP: 'AMP', ENVELOPES: 'ENVS', LFOS: 'LFOS', DAC: 'DAC', SPEECH: 'SING', 'TRACK/MIX': 'MIX', INSERTS: 'INS', EFFECTS: 'FX', VIDEO: 'VID' };
 // where a new route goes: the first free slot, else a new one (twelve at most)
@@ -126,7 +130,7 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (cmd === 'fx.feed') id = 'FEED ' + 'ABC'[a.k | 0]; // (song-wide: a track's route or lane moves it; the selected track's)
   else if (cmd === 'track.width') id = 'TRACK WIDTH';
   else if (cmd === 'fx.param' && a.j >= 0 && a.j < 4) id = 'FX ' + 'ABC'[a.k | 0] + ' P' + ((a.j | 0) + 1); // (song-wide, as FEED)
-  else if (cmd === 'insert.param' && a.k >= 0 && a.k < 4) id = 'INSERT ' + ((a.slot | 0) + 1) + ' P' + (a.k + 1);
+  else if (cmd === 'insert.param' && a.k >= 0 && a.k < 16) id = 'INSERT ' + ((a.slot | 0) + 1) + ' P' + (a.k + 1);
   else if (cmd === 'insert.mix') id = 'INSERT ' + ((a.slot | 0) + 1) + ' MIX';
   else if (cmd === 'lfo.rate' || cmd === 'lfo.delay' || cmd === 'lfo.glide' || cmd === 'lfo.depth') id = 'LFO ' + ((a.k | 0) + 1) + ({ 'lfo.rate': ' RATE', 'lfo.delay': ' DELAY', 'lfo.glide': ' GLIDE', 'lfo.depth': ' AMOUNT' }[cmd]);
   else if (VOICEKEY[cmd]) { const k = (A.patch().ops || []).findIndex(o => o && o.type === 'VOICE'); if (k >= 0) id = 'OP ' + OPN[k] + ' ' + VOICEKEY[cmd]; }
@@ -138,8 +142,8 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
 // a destination as a person reads it: an insert's parameter by the insert it is (INSERT 1 · TRANCE GATE · RATE)
 /** @type {(id: string, t?: number | null, short?: boolean) => string} */
 A.destLabel = (id, t, short) => {
-  const m = /^INSERT (\d) (P(\d)|MIX)$/.exec(id || ''), tr = M.song && M.song.tracks[t != null ? t : U.track];
-  if (m && tr) { const ins = A.inserts(tr)[+m[1] - 1]; if (ins) { const q = m[3] ? ((D.insertDef(ins.type).params || [])[+m[3] - 1] || /** @type {Partial<ParamDef>} */ ({})).label : 'MIX'; return (short ? 'INS ' + m[1] : 'INSERT ' + m[1]) + ' · ' + ins.type + ' · ' + (q || 'P' + m[3]); } }
+  const m = /^INSERT (\d) (P(\d+)|MIX)$/.exec(id || ''), tr = M.song && M.song.tracks[t != null ? t : U.track];
+  if (m && tr) { const ins = A.inserts(tr)[+m[1] - 1]; if (ins) { const q = m[3] ? (D.insertParams(ins, M.song)[+m[3] - 1] || /** @type {Partial<ParamDef>} */ ({})).label : 'MIX'; return (short ? 'INS ' + m[1] : 'INSERT ' + m[1]) + ' · ' + ins.type + ' · ' + (q || 'P' + m[3]); } }
   const fm = /^FX ([ABC]) P(\d)$/.exec(id || ''); // (a send slot's parameter: by its effect and the parameter's name)
   if (fm && M.song && M.song.fx) { const k = 'ABC'.indexOf(fm[1]), fx = M.song.fx[k] || {}, nm = (D.FX_PARAMS[fx.type] || [])[+fm[2] - 1]; if (fx.type && fx.type !== 'OFF' && nm) return (short ? 'FX ' : 'EFFECT ') + fm[1] + ' · ' + fx.type + ' · ' + nm; }
   const pm = /^PAD (\d) MUTE$/.exec(id || ''); // (a drum pad's mute: by the pad's name)

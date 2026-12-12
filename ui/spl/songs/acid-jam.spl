@@ -28,13 +28,13 @@ song.key value=0
 song.scale value="MINOR"
 mix.gain value=3.39
 sequence(0, [["I", "MIN"]])
-preset.load for="fx" slot=0 name="DRUM ROOM"
-preset.load for="fx" slot=1 name="ECHO 1/8 DOT"
-preset.load for="fx" slot=2 name="JET FLANGER"
+preset.load for="fx" slot=2 name="DRUM ROOM"
+preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
+preset.load for="fx" slot=1 name="JET FLANGER"
 tracks(5)
 
 # ---- the drums: the BOOM kit with the CLUB kit's hats and ride
-setup(0, 2, "DRUMS", 66.3, [8, 0, 0])
+setup(0, 2, "DRUMS", 66.3, [0, 0, 8])
 preset.load for="kit" name="BOOM" t=0
 preset.load for="pad" name="CLUB · CLUB HAT" pad=3 t=0
 preset.load for="pad" name="CLUB · CLUB OPEN" pad=4 t=0
@@ -61,7 +61,7 @@ pattern.new
 beat("BREAK", {H: "x.x.x.x.x.x.x.x.", O: "..............x.", R: "...x..x....x..x."}, 104, 78, 122, 1)
 
 # ---- the acid bass: C minor, through tape drive
-setup(1, 1, "ACID", 17.1, [10, 30, 0])
+setup(1, 1, "ACID", 17.1, [30, 0, 10])
 preset.load for="patch" name="ACID BOX" t=1
 preset.load for="insert" name="TAPE DRIVE" t=1
 pattern.name value="SQUELCH"
@@ -86,7 +86,7 @@ lane("CUTOFF", arc)
 sub(16, 16, 36, 55, 1, [[acid(0, 12, 1, 0, 1), acid(1, 12, 1, 0, 0), acid(2, 15, 2, 1, 0), acid(4, 19, 1, 1, 1), acid(5, 17, 1, 0, 0), acid(6, 15, 1, 1, 0), acid(7, 12, 1, 0, 0), acid(8, 0, 1, 0, 1), acid(10, 12, 1, 0, 0), acid(11, 10, 2, 1, 0), acid(14, 7, 2, 1, 1)], [acid(0, 0, 2, 0, 1), acid(3, 0, 1, 0, 0), acid(4, 3, 1, 1, 0), acid(5, 0, 1, 0, 0), acid(6, 7, 2, 1, 1), acid(8, 0, 1, 0, 1), acid(9, 0, 1, 0, 0), acid(11, 12, 2, 1, 0), acid(13, 10, 1, 0, 0), acid(14, 7, 2, 1, 0)], [acid(2, 10, 1, 0, 1), acid(3, 12, 3, 1, 0), acid(8, 19, 2, 1, 1), acid(10, 17, 1, 1, 0), acid(12, 15, 4, 1, 0)]])
 
 # ---- the scream: a seed through the ACID BOX mangles
-setup(2, 1, "SCREAM", 42.2, [15, 40, 0])
+setup(2, 1, "SCREAM", 42.2, [40, 0, 15])
 preset.load for="patch" name="ACID SCREAM" t=2
 pattern.name value="SEED"
 pattern.len value=16
@@ -103,7 +103,7 @@ pattern.len value=16
 note.add notes=[{s: 0, n: 36, l: 3, v: 110}, {s: 6, n: 36, l: 1, v: 90}, {s: 8, n: 36, l: 3, v: 105}, {s: 14, n: 39, l: 2, v: 90, g: 1}]
 
 # ---- the stab: C minor, then a bar on B flat
-setup(4, 0, "STAB", 28.3, [25, 35, 0])
+setup(4, 0, "STAB", 28.3, [35, 0, 25])
 preset.load for="patch" name="RAVE STAB" t=4
 pattern.name value="STABS"
 pattern.len value=32

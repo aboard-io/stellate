@@ -1,7 +1,9 @@
 // STELLATE 88 system software: FM6 and FM4's voices as bulk-dump files (docs/STELLATE88.md 70). An FM6 or FM4 operator
 // carries its whole voice as the numbers of a single-voice file (src/stellate88/FmVoice.h has the same layout), so a
 // voice goes out byte for byte as it came in. Read: a six-operator bank (.syx, 32 packed voices) or one voice; a
-// four-operator bank, or one voice with its additional numbers. Written: the same files. Headless (tests/fm.test.mjs).
+// four-operator bank, or one voice with its additional numbers; a four-operator performance (its eight instruments);
+// any other dump of the maker's kept as it came, to go out again with the bank. Written: the same files. Headless
+// (tests/fm.test.mjs).
 // Defines window.S88Fm.
 (function () {
 'use strict';
@@ -233,9 +235,9 @@ F.split = b => {
   return out;
 };
 // what a file holds: its voices (kind, name, numbers) and what could not be read
-/** @param {ArrayLike<number>} bytes @returns {{ voices: FmVoiceFile[], errors: string[] }} */
+/** @param {ArrayLike<number>} bytes @returns {{ voices: FmVoiceFile[], errors: string[], perfs: FmPerf[], kept: number[][] }} */
 F.parse = bytes => {
-  /** @type {FmVoiceFile[]} */ const voices = []; const errors = [];
+  /** @type {FmVoiceFile[]} */ const voices = []; const errors = []; /** @type {FmPerf[]} */ const perfs = []; /** @type {number[][]} */ const kept = [];
   /** @type {number[] | null} */ let extra = null;
   for (const m of F.split(bytes)) {
     if (m[1] !== 0x43 || (m[2] & 0xF0) !== 0) continue; // (not a dump of this maker's: left)
@@ -248,10 +250,35 @@ F.parse = bytes => {
     else if (fmt === 4 && n === 4096) for (let i = 0; i < 32; i++) add('FM4', unpack4(data, i * 128));
     else if (fmt === 0x7E && n === 33 && HEAD4X.every((c, i) => data[i] === c)) extra = data.slice(10);
     else if (fmt === 3 && n === 93) { add('FM4', data.concat(extra || Array(23).fill(0))); extra = null; }
+    else if (fmt === 0x7E && n === 120 && HEAD4P.every((c, i) => data[i] === c)) { const d = data.slice(10).map(x => x & 127); perfs.push({ name: F.perfName(d), data: d }); }
+    else if (fmt === 0x7E && n >= 10 && data[0] === 0x4C && data[1] === 0x4D) kept.push(m.slice()); // (another of the maker's: a bank of performances, tunings, a later model's extras)
     else errors.push('a dump of another kind');
   }
-  return { voices, errors };
+  return { voices, errors, perfs, kept };
 };
 // the bytes as a file's, for a test: is it one of these (F0 43 0n ...)
+// ======================================================================= performances (the four-operator module's)
+// a performance: eight instruments of twelve numbers (notes, the voice's number in two, the channel, the key range,
+// detune, note shift, volume, output, which LFO, micro tuning on), then the table, assign mode, effect, the micro
+// tuning's key, ten characters of name: 110 numbers
+const PI4 = ['NOTES', 'VOICE HI', 'VOICE', 'CH', 'LOW', 'HIGH', 'DETUNE', 'SHIFT', 'VOL', 'OUT', 'LFO', 'MICRO'];
+const MAXPI4 = [8, 1, 127, 16, 127, 127, 14, 48, 99, 3, 3, 1];
+F.PERF = { LEN: 110, INST: 8, ILEN: 12, NAME: 100, KEYS: PI4, MAX: /** @type {number[]} */ ([]).concat(...Array(8).fill(MAXPI4), [12, 1, 3, 11], NAME) };
+const HEAD4P = 'LM  8976PE'.split('').map(c => c.charCodeAt(0));
+/** an instrument's numbers by name @param {ArrayLike<number>} d @param {number} i 0..7 @returns {Record<string, number>} */
+F.inst = (d, i) => { /** @type {Record<string, number>} */ const o = {}; PI4.forEach((k, j) => { o[k] = d[i * 12 + j] | 0; }); return o; };
+/** @param {ArrayLike<number>} d */
+F.perfName = d => { let s = ''; for (let i = 0; i < 10; i++) { const c = d[100 + i] | 0; s += c >= 32 && c < 127 ? String.fromCharCode(c) : ' '; } return s.trim(); };
+/** a performance as its message @param {number[]} d @param {number} [ch] */
+F.perf4 = (d, ch) => new Uint8Array(msg(0x7E, HEAD4P.concat(Array.from({ length: 110 }, (_, i) => (d[i] | 0) & 127)), ch));
+/** a bank and what came with it, as one file: the bank, its performances, the dumps kept as they came
+ * @param {string} kind @param {number[][]} voices @param {{ perfs?: FmPerf[], kept?: number[][] }} [more] @param {number} [ch] */
+F.bankFile = (kind, voices, more, ch) => {
+  const out = Array.from(F.bank(kind, voices, ch));
+  for (const p of (more && more.perfs) || []) out.push(...F.perf4(p.data, ch));
+  for (const m of (more && more.kept) || []) out.push(...m);
+  return new Uint8Array(out);
+};
+
 F.looks = (/** @type {ArrayLike<number>} */ b) => b.length > 6 && b[0] === 0xF0 && b[1] === 0x43;
 })();

@@ -539,6 +539,12 @@ find_package(Threads REQUIRED)
 add_executable(s88capture tests/s88capture.cpp)
 target_link_libraries(s88capture PRIVATE s88_engine Threads::Threads)
 add_test(NAME s88capture COMMAND s88capture WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+# the native machine's MIDI out (section 60.6; src/machine/MidiOut88.h): the engine's events through the IO-88's ring to
+# their destinations, stamped, as the sound chips hand them over (no SDL, no MIDI library)
+add_executable(s88nativemidi tests/s88nativemidi.cpp)
+target_link_libraries(s88nativemidi PRIVATE s88_engine Threads::Threads)
+target_include_directories(s88nativemidi PRIVATE src/stellate88)
+add_test(NAME s88nativemidi COMMAND s88nativemidi WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # lane shapes (roadmap 14.1): STEP, GLIDE, CURVE, RISE, FALL followed each control block; old songs as STEP, sample for sample
 add_executable(s88laneshape tests/s88laneshape.cpp)
@@ -553,6 +559,7 @@ add_test(NAME s88mixdesk COMMAND s88mixdesk WORKING_DIRECTORY ${CMAKE_BINARY_DIR
 # PDC, the delay compensation (section 69), and ramped knobs (1r)
 add_executable(s88pdc tests/s88pdc.cpp)
 target_link_libraries(s88pdc PRIVATE s88_engine)
+target_compile_definitions(s88pdc PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
 add_test(NAME s88pdc COMMAND s88pdc WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # MANGLE operators: a layer's own notes (an ARP over a held pad, two layers, the FM rule, live keys, words), SIMD equals
@@ -714,3 +721,7 @@ endif()
 add_executable(s88fm tests/s88fm.cpp)
 target_link_libraries(s88fm PRIVATE s88_engine)
 add_test(NAME s88fm COMMAND s88fm WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (section 70: FM6 and FM4)
+# FM's measurement hook (70.5): test voices as .syx for the reference and as .wav as this machine plays them
+# (build/s88fmrender <out-dir>; compared off this machine, nothing measured here)
+add_executable(s88fmrender tools/fm_render.cpp)
+target_link_libraries(s88fmrender PRIVATE s88_engine)

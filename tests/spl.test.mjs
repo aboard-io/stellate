@@ -170,4 +170,81 @@ for (const [src, line, want] of fails2) {
   const r2 = await run('let a = [1, 2]\nlet b = fill(a, [])\nb[0] = 9\nsay a[0]');
   check(r2.ok && r2.out[0] === '1', 'fill copies: the default is left as it was');
 }
+// ---- the lexer (53.1): a line's words kept by its text; a line that fails says its own line each time
+{
+  const a = await run('say "open'), b = await run('say 1\nsay 2\nsay "open');
+  check(!a.ok && a.line === 1 && !b.ok && b.line === 3 && /NOT CLOSED/.test(b.error), 'a line met again that fails fails at its own line: ' + a.line + ', ' + b.line);
+  const c = await run('say .5 + 1.5e1 + 2\nsay song.tracks[1].name\nsay "a#b" # c');
+  check(c.ok && c.out.join('|') === '17.5|B|a#b', 'numbers (.5, 1.5e1), a part after ], a # in a string: ' + JSON.stringify(c.out));
+}
+
+// ---- an EFFECT written in SPL (spec 74; plan 5d2): the numeric part of the language, a sample at a time, compiled to a
+// microcode program (version 4: one SAMPLE region, 16 knobs) a USER insert plays; held to the same block run as SPL
+{
+  const ctx2 = vm.createContext({ console }); ctx2.window = ctx2;
+  for (const f of ['micro.js', 'micro-frame.js', 'spl.js', 'spl-effect.js']) vm.runInContext(readFileSync(join(root, 'ui/os/core/' + f), 'utf8'), ctx2);
+  const S = ctx2.S88Spl, E = ctx2.S88Effect, MC = ctx2.S88Micro;
+  const { createRequire } = await import('node:module');
+  const eng = await createRequire(import.meta.url)(join(root, 'ui/s88engine.js'))({ wasmBinary: readFileSync(join(root, 'ui/s88engine.wasm')), print() {}, printErr() {} });
+  const cstr = x => { const n = eng.lengthBytesUTF8(x) + 1, q = eng._malloc(n); eng.stringToUTF8(x, q, n); return q; };
+  eng._s88_init(48000, 128);
+  const call = (cmd, ...args) => { const a = cstr(cmd), b = cstr(JSON.stringify(args)), r = eng._s88_call(a, b); eng._free(a); eng._free(b); const t = r ? eng.UTF8ToString(r) : ''; return t ? JSON.parse(t) : null; };
+  const quiet = { song: () => ({}), has: () => false, check: () => [], exec: () => true, whyNot: () => '' };
+  let seed = 74; const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return seed / 4294967296; };
+  const sr = 8000, N = 2400;
+  const inL = Array.from({ length: N }, (_, i) => Math.fround(0.6 * Math.sin(i * 0.05) + (i < 300 ? 0.3 * (rnd() * 2 - 1) : 0)));
+  const inR = Array.from({ length: N }, (_, i) => Math.fround(i % 397 === 0 ? 0.9 : 0.2 * (rnd() * 2 - 1)));
+  for (const f of ['lowpass', 'folder', 'echo']) {
+    const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
+    let worst = 0, refOk = true, eng1 = true;
+    for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
+      const ref = await S.run(E.reference(r, inL, inR, { knobs, sr }), quiet);
+      if (!ref.ok) { refOk = false; console.log(ref.line, ref.error); break; }
+      const L = JSON.parse(ref.out[0]), R = JSON.parse(ref.out[1]), o = MC.machine(p, sr).run(Float32Array.from(inL), Float32Array.from(inR), knobs, 120);
+      for (let i = 0; i < N; ++i) worst = Math.max(worst, Math.abs(o.L[i] - L[i]), Math.abs(o.R[i] - R[i]));
+      const e = call('microRun', p, inL, inR, knobs, sr);
+      if (!(e && o.L.every((x, i) => x === Math.fround(e[0][i])) && o.R.every((x, i) => x === Math.fround(e[1][i])))) eng1 = false;
+    }
+    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE') && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
+      f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
+  }
+  const prog = f => E.from(readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8')).prog;
+  const SR = 48000, sine = hz => Float32Array.from({ length: 9600 }, (_, i) => 0.5 * Math.sin(2 * Math.PI * hz * i / SR));
+  const rms = (y, from = 4800) => { let a = 0; for (let i = from; i < y.length; ++i) a += y[i] * y[i]; return Math.sqrt(a / (y.length - from)); };
+  const lp = prog('lowpass'), at = (hz, k) => rms(MC.machine(lp, SR).run(sine(hz), sine(hz), k).L) / rms(sine(hz));
+  check(at(100, [40, 0]) > 0.9 && at(5000, [40, 0]) < 0.1 && at(317, [40, 100]) > at(317, [40, 0]) * 3, 'LOWPASS: 100 Hz through, 5 kHz stopped (at ' + at(5000, [40, 0]).toFixed(3) + '), RES rings at its corner');
+  const fo = MC.machine(prog('folder'), SR).run(sine(220).map(x => 2 * x), sine(220), [100, 50, 100]);
+  check(fo.L.every(x => Math.abs(x) <= 1 + 1e-6) && Math.max(...fo.L) > 0.9, 'FOLDER: a loud wave folded back inside -1 to 1');
+  const imp = new Float32Array(SR); imp[0] = 1;
+  const ec = MC.machine(prog('echo'), SR).run(imp, imp, [0, 0, 100, 100], 120), first = ec.L.findIndex((x, i) => i > 0 && Math.abs(x) > 0.5);
+  check(first === 6000, 'ECHO: a sixteenth at 120 BPM later, the click again (' + first + ' samples)');
+  // knobs past four: P5.. read from K128 on
+  const many = E.from('effect MANY\n' + Array.from({ length: 16 }, (_, i) => '  knob K' + (i + 1) + ' = ' + (i * 6)).join('\n') + '\n  left = K16\n  right = K5\nend').prog;
+  const mo = MC.machine(many, SR).run(new Float32Array(64), new Float32Array(64), many.defaults);
+  check(many.knobs.length === 16 && mo.L[10] === Math.fround(0.9) && mo.R[10] === Math.fround(0.24), 'sixteen knobs: K16 and K5 read as the insert sets them');
+  // through SPL itself: an effect block among the script's lines, its own IFs and REPEATs ending inside it
+  const pr = S.parse('spl 2\n# a gain, written out\neffect GAIN\n  knob G = 50\n  repeat 2 as i\n    if i == 1\n      left = left * G\n    end\n  end\nend\nsay 1');
+  const call1 = pr.ok && pr.prog[0].e;
+  check(pr.ok && pr.uses.includes('effects') && call1.f === 'effect_build' && call1.args[0].args[0].v.spl.startsWith('# a gain, written out\neffect GAIN') && pr.prog[1].k === 'say',
+    'an effect block in a script: its own ENDs inside it, built by the effects library, its comments kept');
+  const bad = [
+    ['effect X\n  left = "A"\nend', 2, 'NUMBERS ONLY'], ['effect X\n  song.bpm value=1\nend', 2, 'NOT IN AN EFFECT'], ['effect X\n  left = y\nend', 2, 'NO NAME Y'],
+    ['effect X\n  line d = 1\n  if left > 0\n    write(d, left)\n  end\nend', 4, 'OUTSIDE AN IF'], ['effect X\n  left = tap(q, 1)\nend', 2, 'A LINE OF THE EFFECT'],
+    ['effect X\n  left = 1\n  knob A = 2\nend', 3, 'COME FIRST'], ['effect X\n  repeat left\n  end\nend', 2, 'REPEAT IN AN EFFECT'], ['effect X\n  left = atan2(1, left)\nend', 2, 'NO ATAN2'],
+    ['effect X\n  left = (left > 0) + 1\nend', 2, 'WANTS NUMBERS'], ['effect X\n  knob A = 200\nend', 2, '0 TO 100'], ['effect X\n  line d = 30\nend', 1, 'IN ALL'],
+    ['effect X\n  knob sr = 2\nend', 2, 'A WORD OF SPL'], ['effect X\n  knob A\n  A = 1\nend', 3, 'A KNOB'], ['effect X\n  line d = 1\n  write(d, 1)\n  write(d, 2)\nend', 4, 'ONCE A SAMPLE'],
+    ['effect X\n  left = left / 0\nend', 2, 'DIVIDED BY 0'], ['effect X\n  left = f(1)\n  def f(a)\n    let b = a\n  end\nend', 3, 'ENDS IN RETURN'],
+  ];
+  for (const [src, line, want] of bad) {
+    let e = null; try { E.from(src); } catch (x) { e = x; }
+    const pe = S.parse(src);
+    check(!!e && e.line === line && e.message.includes(want) && !pe.ok && pe.line === line, JSON.stringify(src).slice(0, 44) + ': line ' + line + ', ' + want + ' (' + (e ? e.line + ': ' + e.message : 'none') + ')');
+  }
+  // what the language means, worked out the same: IF chosen per sample, a comparison's names, %, round, sign, a DEF
+  const odd = E.from('effect ODD\n  state n = 0\n  knob A = 30\n  n = n + 1\n  let t = 0\n  if n % 3 == 0 and not (left < 0)\n    t = round(left * 7) / 7\n  else\n    t = sign(left) * abs(sqrt(abs(left))) + max(A, left, -1)\n  end\n  left = t + f(left, A)\n  right = clamp(right * 4, -1, cos(A))\n  def f(a, b)\n    return pow(abs(a), b) - floor(a * 3) % 2 + ceil(log2(1 + abs(a)) * exp(b) - log(2 + a))\n  end\nend');
+  const ro = await S.run(E.reference(odd, inL, inR, { knobs: [30], sr }), quiet), oo = MC.machine(odd.prog, sr).run(Float32Array.from(inL), Float32Array.from(inR), [30], 120);
+  const L2 = ro.ok ? JSON.parse(ro.out[0]) : [], R2 = ro.ok ? JSON.parse(ro.out[1]) : [];
+  let w2 = 0; for (let i = 0; i < N && ro.ok; ++i) w2 = Math.max(w2, Math.abs(oo.L[i] - L2[i]) / Math.max(1, Math.abs(L2[i])), Math.abs(oo.R[i] - R2[i]));
+  check(ro.ok && w2 < 1e-5, 'IF, AND, NOT, %, ROUND, SIGN, SQRT, MAX of three, CLAMP, COS, POW, LOG2, EXP, LOG and a DEF: the program as the script, sample for sample (worst ' + w2.toExponential(1) + (ro.ok ? '' : ', ' + ro.error) + ')');
+}
 process.exit(failures ? 1 : 0);

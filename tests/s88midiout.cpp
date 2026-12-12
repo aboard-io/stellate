@@ -166,6 +166,109 @@ int main() {
         for (size_t i = 1; i < r.got.size(); ++i) sorted = sorted && r.got[i].at >= r.got[i - 1].at;
         check(sorted, "the events in order");
     }
+    // ---- pressure out: the channel's (from MIDI in's aftertouch on the track) and a key's, to the note it plays
+    {
+        Rig r;
+        r.studio.setSong(song("\"midiPort\":3,\"midiOutCh\":2,", ""));
+        r.studio.idle();
+        r.run(1);
+        MidiEvent on; on.status = 0x90; on.d1 = 60; on.d2 = 100;
+        r.run(1, BLOCK, { on });
+        MidiEvent cp; cp.status = 0xD0; cp.d1 = 80;
+        MidiEvent pp; pp.status = 0xA0; pp.d1 = 60; pp.d2 = 70;
+        r.run(2, BLOCK, { cp, pp });
+        const auto cps = r.of(0xD1), pps = r.of(0xA1);
+        check(cps.size() == 1 && cps[0].port == 3 && cps[0].b[1] == 80 && cps[0].n == 2, "channel pressure out: port C, channel 2, 80 (two bytes)");
+        check(pps.size() == 1 && pps[0].b[1] == 60 && pps[0].b[2] == 70, "a key's pressure out, to the note it plays");
+        r.run(2);
+        check(r.of(0xD1).size() == 1, "... sent once, where it moved");
+    }
+    // ---- a zone's THRU: its keys as played (its transpose), on its port and its track's OUT channel; the pedal, pressure
+    {
+        Rig r;
+        std::string sg = song("\"midiOutCh\":5,", "");
+        sg.replace(sg.find("\"fx\""), 4, "\"zones\":[{\"t\":0,\"lo\":0,\"hi\":127,\"tr\":12,\"thru\":2},{\"t\":1,\"lo\":0,\"hi\":127}],\"fx\"");
+        check(r.studio.setSong(sg), "a song with a THRU zone");
+        r.studio.idle();
+        r.run(1);
+        MidiEvent on; on.status = 0x90; on.d1 = 60; on.d2 = 99;
+        r.run(1, BLOCK, { on });
+        const auto ons = r.of(0x94);
+        check(ons.size() == 1 && ons[0].port == 2 && ons[0].b[1] == 72 && ons[0].b[2] == 99, "THRU: key 60 as played, up an octave by its zone, on port B channel 5");
+        check(r.of(0x99).empty(), "... the zone without THRU sends nothing");
+        MidiEvent ped; ped.status = 0xB0; ped.d1 = 64; ped.d2 = 127;
+        MidiEvent cp; cp.status = 0xD0; cp.d1 = 50;
+        MidiEvent pp; pp.status = 0xA0; pp.d1 = 60; pp.d2 = 40;
+        r.run(1, BLOCK, { ped, cp, pp });
+        const auto cc = r.of(0xB4), ch = r.of(0xD4), ap = r.of(0xA4);
+        check(cc.size() == 1 && cc[0].b[1] == 64 && ch.size() == 1 && ch[0].b[1] == 50 && ap.size() == 1 && ap[0].b[1] == 72 && ap[0].b[2] == 40, "the pedal, the channel's pressure, the key's (to the key it sent)");
+        MidiEvent off; off.status = 0x80; off.d1 = 60; off.d2 = 30;
+        r.run(1, BLOCK, { off });
+        const auto offs = r.of(0x84);
+        check(offs.size() == 1 && offs[0].b[1] == 72 && offs[0].b[2] == 30 && offs[0].port == 2, "the key up where the key down went");
+        r.run(1, BLOCK, { on });
+        r.studio.command({ Command::AllOff });
+        r.run(1);
+        check(r.of(0x84).size() == 2, "ALL OFF lets a THRU key go");
+    }
+    // ---- a negative offset (the plugin): every other port, and the audio, later by it instead
+    {
+        const int ms[4] = { -5, 0, 10, 0 };
+        int d[4];
+        const int lead = Engine::midiPortDelays(ms, SR, d);
+        check(lead == 240 && d[0] == 0 && d[1] == 240 && d[2] == 720 && d[3] == 240, "offsets -5, 0, 10, 0 ms: port A at once, the rest 5 ms later, the audio 240 samples later");
+        const int ms2[4] = { 0, 3, 0, 0 };
+        check(Engine::midiPortDelays(ms2, SR, d) == 0 && d[1] == 144 && d[0] == 0, "none negative: no lead, each its own");
+    }
+    // ---- MIDI clock in, read by the engine (the native machine's): a clock with jitter at 120 leads it
+    {
+        ClockIn c;
+        const double per = 0.5 / 24;
+        c.message(0xFA, 0, 0, 0);
+        bool jump = false;
+        double last = 0;
+        for (int i = 0; i < 24 * 8; ++i) {
+            const double t = 0.01 + i * per + ((i * 7) % 5 - 2) * 0.0004;
+            c.message(0xF8, 0, 0, t);
+            const ClockIn::Clock k = c.advance(t + per / 2);
+            if (i > 2 && (k.pos < last - 1e-9 || k.pos - last > 0.5)) jump = true;
+            last = k.pos;
+        }
+        check(std::fabs(c.bpm() - 120) < 0.5 && c.locked(0.01 + 24 * 8 * per), "ClockIn: 120 read through the jitter, locked: " + std::to_string(c.bpm()));
+        check(!jump && std::fabs(last - 32) < 0.3, "... the place climbs without a jump, 8 beats: " + std::to_string(last));
+        c.message(0xFC, 0, 0, 4.1);
+        const ClockIn::Clock k = c.advance(4.2);
+        check(!k.playing && k.valid, "stop: held");
+    }
+    {
+        Rig r;
+        r.studio.setSong(song("", ""));
+        r.studio.idle();
+        r.run(1);
+        Json o = Json::object();
+        o.set("clockIn", 1);
+        Json a = Json::array();
+        a.push(o);
+        bool handled = false;
+        r.studio.call("midiOut", a, handled);
+        check(r.e().clockInOn.load(), "midiOut {clockIn}: the engine reads the clock (the native machine's MIDI clock source)");
+        // 100 BPM: a tick every 1200 frames; a start first
+        long next = 0;
+        bool started = false;
+        for (int b = 0; b < int(SR * 3 / BLOCK); ++b) {
+            std::vector<MidiEvent> ev;
+            if (!started) { MidiEvent st; st.status = 0xFA; ev.push_back(st); started = true; }
+            while (next < r.frame + BLOCK) { MidiEvent t; t.offset = int(next - r.frame); t.status = 0xF8; ev.push_back(t); next += 1200; }
+            r.run(1, BLOCK, ev);
+        }
+        r.studio.idle();
+        const Status s = r.e().status();
+        check(s.playing && s.hostClock && std::fabs(s.bpm - 100) < 1.5 && s.clockIn && s.clockInLock, "the engine follows: playing, at 100 BPM, locked (" + std::to_string(s.bpm) + ")");
+        check(r.studio.statusJson(false).find("\"clockIn\":{\"lock\":true") != std::string::npos, "the status says so");
+        r.e().clockInOn = false;
+        r.run(2);
+        check(!r.e().status().hostClock, "the clock source back to the machine's: the clock let go");
+    }
     std::printf("%s\n", failures ? "FAILED" : "all passed");
     return failures ? 1 : 0;
 }

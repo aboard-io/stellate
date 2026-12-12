@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
         mc::Machine m;
         m.load(echo, SR);
         const double c = best(reps, N, [&] { for (size_t i = 0; i < N; i += 128) e.process(&inL[i], &inR[i], &oL[i], &oR[i], 128); });
-        const double u = best(reps, N, [&] { for (size_t i = 0; i < N; i += 128) m.run(&inL[i], &inR[i], &oL[i], &oR[i], 128, pp, 120, 0, 0); });
+        const double u = best(reps, N, [&] { for (size_t i = 0; i < N; i += 128) m.run4(&inL[i], &inR[i], &oL[i], &oR[i], 128, pp, 120, 0, 0); });
         sink = oL[N / 2];
         std::printf("ECHO   C++ %6.1f ns   microcode %6.1f ns   x%.2f   (%d cycles)\n", c, u, u / c, echo.cost);
     }
@@ -73,12 +73,12 @@ int main(int argc, char** argv) {
         std::vector<float> ph(N), oL(N), oR(N);
         for (size_t i = 0; i < N; ++i) ph[i] = float(std::fmod(double(i) * inc, 1.0));
         const double live = best(reps, N, [&] {
-            for (size_t i = 0; i < N; ++i) { m.setRate(1 / inc); m.run(&ph[i], &ph[i], &oL[i], &oR[i], 1, kn, 120, 0, 0); }
+            for (size_t i = 0; i < N; ++i) { m.setRate(1 / inc); m.run4(&ph[i], &ph[i], &oL[i], &oR[i], 1, kn, 120, 0, 0); }
         });
         mc::Machine mb;
         mb.load(p, 1 / inc);
         mb.setNote(1, 0.8);
-        const double chunk = best(reps, N, [&] { for (size_t i = 0; i < N; i += 64) mb.run(&ph[i], &ph[i], &oL[i], &oR[i], 64, kn, 120, 0, 0); });
+        const double chunk = best(reps, N, [&] { for (size_t i = 0; i < N; i += 64) mb.run4(&ph[i], &ph[i], &oL[i], &oR[i], 64, kn, 120, 0, 0); });
         sink = oL[N / 2];
         std::printf("%-6s LIVE %6.1f ns a sample   chunks of 64 %6.1f ns   (%zu instructions: %d hoisted, %d run a sample; %d cycles)\n", p.name.c_str(), live, chunk, p.code.size(), m.hoistedCount(), m.runCount(), p.cost);
     }
@@ -94,7 +94,7 @@ int main(int argc, char** argv) {
         mc::Machine m;
         m.load(p, SR);
         m.setTrack(57, true);
-        const double u = best(reps, N, [&] { for (size_t i = 0; i < N; i += 128) { m.setSide(&key[i]); m.run(&in[i], &in[i], &oL[i], &oR[i], 128, pp, 120, double(i) * inc, inc); } });
+        const double u = best(reps, N, [&] { for (size_t i = 0; i < N; i += 128) { m.setSide(&key[i]); m.run4(&in[i], &in[i], &oL[i], &oR[i], 128, pp, 120, double(i) * inc, inc); } });
         sink = oL[N / 2];
         std::printf("%-14s %6.1f ns a sample   (%zu instructions: %d hoisted, %d run a chunk; %d cycles)\n", p.name.c_str(), u, p.code.size(), m.hoistedCount(), m.runCount(), p.cost);
     }
@@ -136,7 +136,7 @@ int main(int argc, char** argv) {
             mc::Machine mb;
             mb.load(p, SR);
             const int chunk = op == opOf("BUP") ? 32 : 64;
-            const double ns = best(reps, N, [&] { for (size_t i = 0; i < N; i += size_t(chunk)) mb.run(&inL[i], &inL[i], &oL[i], &oR[i], chunk, kn, 120, 0, 0); });
+            const double ns = best(reps, N, [&] { for (size_t i = 0; i < N; i += size_t(chunk)) mb.run4(&inL[i], &inL[i], &oL[i], &oR[i], chunk, kn, 120, 0, 0); });
             const int cyc = op == opOf("BUP") ? mc::info(op).cost * 2 : mc::info(op).cost;
             std::printf("%-8s %6.2f ns   %3d cycles   %.3f ns a cycle\n", op == opOf("BUP") ? "BUP+DOWN" : t.name, ns / copies, cyc, ns / copies / cyc);
         }

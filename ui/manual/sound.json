@@ -285,6 +285,20 @@
       ]
     },
     {
+      "name": "FM BANK",
+      "where": "BANK, beside ENVELOPE and KEYS in the FM editor",
+      "text": "The 32 voices of the last bank loaded (else your presets of that kind). Pick one, HEAR it, SEND it to the selected track, move it UP or DOWN, NAME it, or STORE the sound in the slot. SAVE writes the bank, its performances and any dumps kept.",
+      "cmds": [
+        "fm.slot",
+        "fm.slotHear",
+        "fm.slotSend",
+        "fm.slotMove",
+        "fm.slotName",
+        "fm.slotStore",
+        "fm.bankSave"
+      ]
+    },
+    {
       "name": "VOICE, GLIDE, FILTER, DAC",
       "where": "the panel at the bottom of the page",
       "text": "What finishes the whole sound. GLIDE and WHEN slide from note to note; ACCENT makes accented notes louder and sharper. The FILTER with CUT, RES, ENV (its envelope amount), DRIVE and KEY. LEVEL, WIDE and PAN. BITS, RATE and LAW give the voice a coarser converter; AGE adds drift and noise (CHOKE on a pad), CARDS makes voices differ. TUNING is in the title bar.",

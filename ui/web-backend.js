@@ -297,7 +297,12 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 } });
-        const src = /** @type {AudioContext} */ (ctx).createMediaStreamSource(stream); src.connect(/** @type {AudioWorkletNode} */ (node)); mic = { stream, src }; return true; // (after boot)
+        const src = /** @type {AudioContext} */ (ctx).createMediaStreamSource(stream); src.connect(/** @type {AudioWorkletNode} */ (node)); mic = { stream, src };
+        // (61.5) the round trip the looper records earlier by: the context's output latency and the microphone's, as reported
+        const c = /** @type {any} */ (ctx), tr = /** @type {any} */ (stream.getAudioTracks()[0]), st = tr && tr.getSettings ? tr.getSettings() : {};
+        const secs = (+c.baseLatency || 0) + (+c.outputLatency || 0) + (+st.latency || 0);
+        post({ type: 'call', cmd: 'loopIo', args: [{ io: Math.round(secs * c.sampleRate) }] }).catch(() => {});
+        return true; // (after boot)
       } catch (e) { return false; }
     },
     async listSongs() {

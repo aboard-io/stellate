@@ -15,6 +15,8 @@
 // Locking the microcode is part of a release: VERSION is the instruction set's; a program says which it was written
 // for, and one newer than the engine is refused. During development the set may change.
 #pragma once
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -25,22 +27,33 @@ class Json;
 
 namespace mc {
 
-constexpr int VERSION = 3;         // 2: KNOTE (THE RACKS: a voice's gate and velocity); 3: the frame instructions (MicroFrame.h)
+constexpr int VERSION = 4;         // 2: KNOTE (THE RACKS: a voice's gate and velocity); 3: the frame instructions (MicroFrame.h);
+                                 // 4 (spec 72): SAMPLE ... END, sixteen knobs, more registers, lines and instructions
 constexpr int CHUNK = 64;        // the samples an instruction works on at once (a block is cut into chunks)
 constexpr int NBUF = 16;         // block registers B0..B15: B0, B1 are the input (left, right) and, at the end, the output
-constexpr int NK = 128;          // scalar registers K0..K127 (a version 1 program: K0..K63, NK1); K0..K7 are the inputs, read-only
+constexpr int NK = 192;          // scalar registers K0..K191 (version 1: K0..K63, NK1; versions 2 and 3: K0..K127, NK3); inputs read-only
 constexpr int NK1 = 64;          //   (version 2 doubled them: a rack's blocks each keep their memory in a run of them)
-constexpr int KIN = 8;           //   K0..K3 P1..P4 (the slot's four knobs, 0..1), K4 SR, K5 BPM, K6 1/SR, K7 POS (sixteenths)
+constexpr int NK3 = 128;         //   (version 4 added K128..K191, the knobs P5..P16 first)
+constexpr int KIN = 8;           //   K0..K3 P1..P4 (the slot's first four knobs, 0..1), K4 SR, K5 BPM, K6 1/SR, K7 POS (sixteenths)
+constexpr int NKNOB = 16;        // (version 4) a slot's knobs: P1..P4 in K0..K3, P5..P16 in K128..K139 (KP5)
+constexpr int KP5 = 128;
 constexpr int NBQ = 16;          // biquads Q0..Q15, two channels each
-constexpr int NLINE = 4;         // delay lines L0..L3
-constexpr double LINE_SECS = 6.4; // the lines' memory, in all (at the engine's rate)
-constexpr int MAXCODE = 256;     // instructions
+constexpr int NLINE = 8;         // delay lines L0..L7 (L0..L3 before version 4)
+constexpr int NLINE3 = 4;
+constexpr double LINE_SECS = 25.6; // the lines' memory, in all (at the engine's rate; 6.4 before version 4)
+constexpr double LINE_FREE = 6.4;  //   the first 6.4 seconds come with the program; each LINE_STEP more costs a cycle a sample
+constexpr double LINE_STEP = 0.4;
+constexpr int MAXCODE = 1024;    // instructions (256 before version 4)
+constexpr int MAXCODE3 = 256;
+constexpr int MAXLIVE = 256;     // (52, LIVE) a voice's program, run a sample a call: its room reserved for every voice
+constexpr int REGION_STEP = 2;   // (version 4) an instruction between SAMPLE and END: its price a sample plus this, a scalar one too
 constexpr int NNAT = 4;          // native blocks N0..N3: the machine's own inserts, called from the microcode (NATIVE)
 constexpr int SCALAR_PER_CYCLE = 8; // scalar instructions run once a chunk: eight of them cost a cycle a sample
 constexpr int NTAB = 4;          // tables T0..T3 (TREAD), the program's own data
 constexpr int TAB_POINTS = 262144; // their points, in all (a second's sample is 48000 of them)
 constexpr int NVEC = 4;          // vector registers V0..V3 (49.4): each up to NLANE lanes of a chunk, a bank's bands
 constexpr int NLANE = 32;
+constexpr int RMEM = 48;        // (spec 74) the memory of a BUP or BDOWN at a rate but x2: three half-band stages of 13, a queue
 
 // an operand's kind
 enum Kind : uint8_t { K_NONE, K_B, K_K, K_KW, K_Q, K_L, K_CH, K_V,
@@ -79,8 +92,9 @@ enum Op : uint8_t {
     BCOMB,   // the filter library's combs: + (its pitch the cutoff's), - (an octave down, odd harmonics), FLANGE
     BSVF,    // the state-variable filter, zero-delay, its band state softly clipped (or clean): low, band, high, notch, morph
     BDIODE,  // the diode ladder: four coupled poles solved together, a high-pass in its loop
-    BUP,     // 2x oversampling: a block up to twice the rate (a half-band, polyphase); the instructions to BDOWN run on it
-    BDOWN,   //   and down again
+    BUP,     // a rate change around the instructions to BDOWN: imm 0 x2 (a half-band, polyphase), 1 x4, 2 x8 (two and three
+             // half-bands in cascade), 3 /2, 4 /4 (decimated: the instructions run on every 2nd or 4th sample; version 4)
+    BDOWN,   //   and back to the song's rate (its imm the same as its BUP's)
     TREAD,   // a table read: a wavetable played by its phase and frame, or a sample by its place
     // the factory's inserts in microcode (49.3): what they needed that the set did not have
     BDIV,    // d = a / b (0 where b is 0)
@@ -115,6 +129,13 @@ enum Op : uint8_t {
     FROBOT,  // F d = F a, imm 0 every phase 0 (a robot), 1 every phase at random (a whisper)
     FVOCODE, // F d = F a whitened, then shaped by F imm's envelope (smoothed over K b bins): a spectral vocoder
     CONV,    // B d = B a through impulse imm (the program's irs): 64 points directly, the rest in partitions of 64
+    // ---- (version 4, spec 72) a per-sample region: the instructions between SAMPLE and END run a sample at a time, each
+    // sample through all of them before the next. Inside, a block register read before the region writes it reads what
+    // the region wrote there a sample ago (a one-sample delay: feedback, its start 0); one the region never writes reads
+    // its sample from outside. No native block, UP/DOWN, vector, spectrum, KEY or clock inside; a line used inside is used
+    // nowhere else. Each instruction inside costs its price plus REGION_STEP a sample, a scalar one too (it runs each sample)
+    SAMPLE,
+    END,
     OP_COUNT
 };
 
@@ -146,10 +167,16 @@ struct Prog {
     struct Impulse { std::string name; double secs = 0.05; std::shared_ptr<const std::vector<float>> data; int rate = 0; };
     std::vector<Impulse> irs;
     int latency = 0;            // verify's: the samples it delays the track (an IFFT's frame); CONV adds none
+    // (spec 69) the delay it declares, its own on purpose (a look-ahead's line): LATE_MS fixed (k -1: lo), or lo..hi ms
+    // along knob k (0: P1 .. 15: P16) as it turns. JSON "late": ms, or { k, lo, hi }. Read by lateSamples, at the rate
+    struct Late { int k = -1; double lo = 0, hi = 0; bool bad = false; };
+    Late late;
     // verify's
     bool ok = false;
     int cost = 0;               // DSP-88 cycles a sample
     bool vec = false;           // it uses the vector registers (made when it loads)
+    bool region = false;        // (version 4) it has a SAMPLE region
+    bool rate = false;          // (version 4, spec 74) a BUP at a rate other than x2 (its filters' memory the machine's)
     uint64_t hash = 0;
     std::string error;
 };
@@ -160,16 +187,38 @@ int nativeCost(const std::string& name);
 // the insert a native block's name is (INS_*), and its mode ("FILTER:2": 2), or -1
 int nativeType(const std::string& name, int* mode = nullptr);
 
-// the scalar registers a program of a version may use (64 in version 1, 128 from version 2)
-inline int nkOf(int version) { return version >= 2 ? NK : NK1; }
+// the scalar registers a program of a version may use (64 in version 1, 128 in 2 and 3, 192 from 4), its lines and length
+inline int nkOf(int version) { return version >= 4 ? NK : version >= 2 ? NK3 : NK1; }
+inline int nlineOf(int version) { return version >= 4 ? NLINE : NLINE3; }
+inline double lineSecsOf(int version) { return version >= 4 ? LINE_SECS : LINE_FREE; }
+inline int maxCodeOf(int version) { return version >= 4 ? MAXCODE : MAXCODE3; }
+// (version 4) is scalar register x an input (read-only): P1..P4, SR, BPM, 1/SR, POS, P5..P16
+inline bool isInput(int x) { return x < KIN || (x >= KP5 && x < KP5 + NKNOB - 4); }
+// the price of a program's line memory, secs in all: nothing for the first LINE_FREE seconds, a cycle each LINE_STEP after
+inline int linePrice(double secs) { return secs > LINE_FREE + 1e-9 ? int((secs - LINE_FREE) / LINE_STEP - 1e-9) + 1 : 0; }
 
 // (52, LIVE) can a voice design's program run per voice: verified, no delay lines, no native blocks, no vectors, no frames
-inline bool liveOk(const Prog& p) { return p.ok && p.lines.empty() && p.natives.empty() && !p.vec && p.frames.empty() && p.irs.empty(); }
+// no SAMPLE region and no rate but x2 (a voice runs a sample a call already), and short enough for the room each voice keeps
+inline bool liveOk(const Prog& p) { return p.ok && p.lines.empty() && p.natives.empty() && !p.vec && p.frames.empty() && p.irs.empty() && !p.region && !p.rate && p.code.size() <= size_t(MAXLIVE); }
 // a vector instruction's lanes (each instruction's, by verify's count; 0 for the rest), and the words of memory it keeps
 int vecLanes(const Prog& p, std::vector<uint8_t>& lanes);
 int vecState(const Ins& in, int lanes);
 
-// read a program from its JSON ({ mc, name, lines, init, natives, code: [[op, d, a, b, imm, f], ...] }) and verify it
+// (version 4) the block registers an instruction reads (rd, up to 5) and writes (wr, up to 1): a region's copies
+void blockAccess(const Ins& in, int* rd, int& nr, int* wr, int& nw);
+
+// (spec 69) the samples a program delays the track, all told, at rate sr with the slot's knobs p (0..100): verify's
+// frames and its declared delay (late), the knob read as the machine reads it, rounded as the machine would round it
+// (((K x (hi - lo)) + lo) x 0.001 x SR + 0.5, floored)
+constexpr double LATE_MS = 50;   // the most a program may declare
+inline int lateSamples(const Prog& p, const float* knobs, double sr) {
+    if (!p.ok || (p.late.k < 0 && p.late.lo <= 0)) return 0;
+    const double u = p.late.k >= 0 && knobs ? double(std::clamp(knobs[p.late.k], 0.f, 100.f) / 100) : 0;
+    const double ms = p.late.k >= 0 ? u * (p.late.hi - p.late.lo) + p.late.lo : p.late.lo;
+    return std::max(0, int(std::floor(ms * 0.001 * sr + 0.5)));
+}
+
+// read a program from its JSON ({ mc, name, lines, init, natives, late, code: [[op, d, a, b, imm, f], ...] }) and verify it
 Prog fromJson(const Json& j);
 // check a program and price it: ok, cost, hash and error set; false if refused
 bool verify(Prog& p, int capacity = 1536);

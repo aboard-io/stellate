@@ -14,9 +14,9 @@ def drums(t, name, kit, level, pan, a, b, human)
   preset.load for="kit" name=kit t=t
   track.level t=t value=level
   track.pan t=t value=pan
-  track.send t=t k=0 value=a
-  track.send t=t k=1 value=b
-  track.send t=t k=2 value=0
+  track.send t=t k=2 value=a
+  track.send t=t k=0 value=b
+  track.send t=t k=1 value=0
   track.human value=human
 end
 
@@ -62,9 +62,9 @@ song.scale value="PENTA MINOR"
 mix.gain value=4.48
 # one chord the whole song: A minor, held (the wheels are the harmony)
 sequence(0, [["I", "MIN"]])
-preset.load for="fx" slot=0 name="DRUM ROOM"
-preset.load for="fx" slot=1 name="PING-PONG 1/4 T"
-preset.load for="fx" slot=2 name="ENSEMBLE"
+preset.load for="fx" slot=2 name="DRUM ROOM"
+preset.load for="fx" slot=0 name="PING-PONG 1/4 T"
+preset.load for="fx" slot=1 name="ENSEMBLE"
 tracks(7)
 
 # ---- the wheels
@@ -102,8 +102,8 @@ track.follow t=5 value=0
 preset.load for="patch" name="LOG DRUM" t=5
 track.level t=5 value=28.8
 track.pan t=5 value=0
-track.send t=5 k=0 value=20
-track.send t=5 k=1 value=25
+track.send t=5 k=2 value=20
+track.send t=5 k=0 value=25
 pattern.name value="4 IN 9"
 pattern.len value=9
 let scale = [57, 60, 62, 64, 67, 69]

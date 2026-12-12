@@ -7,13 +7,13 @@
 const K = window.S88K, V = window.S88V, U = V.U, C = window.S88C, LO = /** @type {S88LoRes} */ (V.lo);
 if (!LO || !LO.add) return;
 const P = window.S88App.chipParts; // (os/app/chip.js)
-const { MNAME, MODES, VOICES, CLOCKS, RATES, BUZZ, MIXES, STARTS, patchOf, chipOf, macOf, wramOf, liveTick, clamp } = P;
+const { MNAME, MODES, VOICES, CLOCKS, RATES, BUZZ, MIXES, BLEPS, STARTS, patchOf, chipOf, macOf, wramOf, liveTick, clamp } = P;
 /** @type {LoBtnCell} */
 const B = (cmd, args, label, icon, o) => ({ btn: Object.assign({ cmd, args, label, icon: icon || null }, o || {}) });
 LO.EXCLUDE['sound.toChip'] = "SOUND's HI-RES button: LO-RES has CHIP among MORE's cards";
 LO.EXCLUDE['chip.set'] = "a script's (SPL): a whole macro at once; the bars draw it a tick at a time";
 LO.PATHS = LO.PATHS || {};
-['chip.remove', 'chip.value', 'chip.voice', 'chip.tick', 'chip.set', 'chip.wram', 'chip.wave', 'chip.ratio', 'chip.mode'].forEach(id => { LO.PATHS[id] = LO.PATHS[id] || [['chip.add', {}]]; });
+['chip.remove', 'chip.value', 'chip.voice', 'chip.tick', 'chip.set', 'chip.wram', 'chip.wave', 'chip.ratio', 'chip.mode', 'chip.bus'].forEach(id => { LO.PATHS[id] = LO.PATHS[id] || [['chip.add', {}]]; });
 ['chip.bar', 'chip.point', 'chip.clear'].forEach(id => { LO.PATHS[id] = LO.PATHS[id] || [['chip.add', {}], ['chip.tick', { mac: 0, d: 1 }]]; });
 LO.opts['chip.voice'] = () => VOICES.slice();
 LO.SHEETS.chipStarts = () => ({ title: 'START THE CHIP FROM', items: STARTS.map((/** @type {any} */ q) => ({ label: q.name, cmd: 'chip.start', args: { name: q.name } })) });
@@ -50,6 +50,7 @@ function voices(r, p) {
   for (let q = 0; q < 4; ++q) rows.push({ row: [{ label: 'ABCD'[q], w: 20 }, { pick: 'chip.voice', args: { k: q }, label: 'VOICE', opts: VOICES }] });
   rows.push({ h: 34, row: [{ pick: 'chip.value', args: { key: 'clock' }, label: 'CLOCK', opts: CLOCKS }, { pick: 'chip.value', args: { key: 'mix' }, label: 'MIX', opts: MIXES }] });
   rows.push({ h: 34, row: [{ pick: 'chip.value', args: { key: 'rate' }, label: 'RATE', opts: RATES }, { num: 'chip.value', args: { key: 'sync' }, label: 'A 16TH' }] });
+  rows.push({ h: 34, row: [{ pick: 'chip.value', args: { key: 'blep' }, label: 'BLEP', opts: BLEPS }, B('chip.bus', {}, 'BUS', null)] });
   rows.push({ head: 'WAVE RAM' });
   rows.push({ row: Array.from({ length: Math.min(8, wramOf(c).length + 1) }, (_, q) => B('chip.wave', { w: q }, q >= wramOf(c).length ? '+' : String(q), null, { col: 'select' })) });
   rows.push({ h: 64, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => V.chip.waveBars(ch, x, y, w, h, 'lo.chip.wram') });
@@ -63,7 +64,7 @@ function voices(r, p) {
 
 LO.add({ key: 'chip', name: 'CHIP', icon: 'driver', tab: 'more', hi: 'chip', tip: 'Chip voices and macros, a tick at a time',
   views: [{ key: 'macros', name: 'MACROS', covers: ['chip.add', 'chip.start', 'chip.mac', 'chip.bar', 'chip.tick', 'chip.point', 'chip.mode', 'chip.clear', 'sound.audition', 'lo.sheet'] },
-    { key: 'voices', name: 'VOICES', covers: ['chip.voice', 'chip.value', 'chip.ratio', 'chip.wave', 'chip.wram', 'chip.remove'] }],
+    { key: 'voices', name: 'VOICES', covers: ['chip.voice', 'chip.value', 'chip.ratio', 'chip.wave', 'chip.wram', 'chip.remove', 'chip.bus'] }],
   draw(r, p) { if (LO.viewOf('chip') === 'voices') voices(r, p); else macros(r, p); } });
 LO.FEATURES.chip = { 'the tick playing': 'chip' };
 })();

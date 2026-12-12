@@ -92,7 +92,7 @@ function build(M) {
   // its pitch), wave RAM (up to 8 waves of 32 4-bit steps)
   const macro = (/** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ def) => obj({ v: arr(int(lo, hi, def), 0, 64), loop: int(-1, 63, -1), rel: int(-1, 63, -1), mode: int(0, 1, 0) });
   S.chip = obj({ rate: int(0, 4, 0), sync: int(1, 48, 6), voice: arr(int(0, 5, 0), 0, 4), clock: int(0, 4, 0), mix: int(0, 1, 0), buzz: int(0, 7, 0),
-    ratio: num(0.125, 8, 1), sq: num(0, 100, 0), semi: num(-24, 24, 0), wram: arr(arr(int(0, 15, 8), 0, 32), 0, 8),
+    ratio: num(0.125, 8, 1), sq: num(0, 100, 0), semi: num(-24, 24, 0), blep: int(0, 1, 0), wram: arr(arr(int(0, 15, 8), 0, 32), 0, 8),
     arp: macro(-96, 127, 0), pitch: macro(-4800, 4800, 0), vol: macro(0, 15, 15), duty: macro(0, 7, 2), noise: macro(0, 2, 0) });
   // an LFO (section 31): div M.LFO_DIVS (an older song's sync is read as its division), depth LFO n AMOUNT's base, glide (GLIDE S&H,
   // DRAWN), steps DRAWN's drawn table (16 or 32, -100..100; none: the old curve)
@@ -156,7 +156,7 @@ function build(M) {
   S.track = obj({
     name: str(24, 'TRACK'), color: str(12, 'RED'), mode: oneOf([0, 1, 3, 4], 0), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)), lyric: str(2000, ''), word: int(0, 99999, 0),
     level: num(0, 100, 80), pan: num(-100, 100, 0), width: num(0, 200, 100), sends: arr(num(0, 100, 0), 3, 3), mute: bit(0), solo: bit(0), padMute: int(0, 255, 0), padSolo: int(0, 255, 0), patterns: arr(S.pattern, 1, 64), cur: int(0, 63, 0),
-    div: int(0, 4, 1), groove: num(-100, 100, 0), human: num(0, 100, 0), snap: bit(1), midiCh: int(0, 16, 1), midiPort: int(0, 4, 0), midiOutCh: int(1, 16, 1), midiLocal: bit(1), follow: oneOf(['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'], 'DEGREE'), insert, inserts: arr(insert, 0, 3), decay: num(0, 100, 50), dac: oneOf(['SONG', 'PERIOD', 'CLEAN', '8-BIT'], 'SONG'), tuning: nul(S.tuning),
+    div: int(0, 4, 1), groove: num(-100, 100, 0), human: num(0, 100, 0), snap: bit(1), midiCh: int(0, 16, 1), midiPort: int(0, 4, 0), midiOutCh: int(1, 16, 1), midiLocal: bit(1), console: bit(0), follow: oneOf(['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'], 'DEGREE'), insert, inserts: arr(insert, 0, 3), decay: num(0, 100, 50), dac: oneOf(['SONG', 'PERIOD', 'CLEAN', '8-BIT'], 'SONG'), tuning: nul(S.tuning),
     // PARAPHONIC (section 65) on a POLY track; PLACE (67): where the track sits around the listener
     para: oneOf(['OFF', 'PARA', 'DIVIDE'], 'OFF'), paraTrig: oneOf(['ANY', 'FIRST'], 'ANY'),
     place: obj({ render: oneOf(['OFF', 'PHONES', 'SPEAKERS'], 'OFF'), az: num(-180, 180, 0), el: num(-90, 90, 0), dist: num(0.5, 50, 2), doppler: bit(0), air: bit(1) }),
@@ -257,6 +257,7 @@ function build(M) {
     // it (src/stellate88/MicroProg.h), with DESIGN's graph it was compiled from, its cost and any error (S88Micro)
     micro: arr(obj({ name: str(24, 'USER') }, { open: true }), 0, 64),
     pron: obj({}, { open: true }), // the song's own pronunciations: a word to ARPAbet ({ read: 'R IY1 D' })
+    sampleLoops: obj({}, { open: true }), importEra: int(0, 4, 0), // (62.5) library loops moved for this song (a name to [start, end]); the ERA an imported sample takes (0 none)
     fold: nul(any(null)), // what the fold-down did to a song of more than eight tracks (section 22; ui/os/doc/fold.js)
     machine: obj({ expanded: bit(0), gm: bit(0), archive: bit(0), dac: oneOf(['PERIOD', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C'], 'B'), led: bit(0) }), // dsp: the DSP-88's revision (3.1; missing: B, as an older song sounded) // the machine the song asks for: the EXPANDED card (section 22); the converter, PERIOD (the ISD-88's own) or CLEAN (a hi-fi card, section 20)
     // MXA-88 (src/stellate88/Mix.h, Master.h): the master section; every field optional (an old arbiter is ignored)
@@ -266,8 +267,12 @@ function build(M) {
     video: nul(S.video), // the VSE-88 (section 43)
     // KEY ZONES (section 59): the keys of MIDI in and the screen's keyboard sent to tracks: t the track, lo..hi the keys,
     // ch the MIDI channel (0 any), tr semitones (a DRUMS track: its LOW key is pad 1), vlo..vhi the velocities it takes,
-    // pedal the sustain pedal reaches it. Missing or none: the input goes where it always went
-    zones: arr(obj({ t: int(0, 15, 0), lo: int(0, 127, 0), hi: int(0, 127, 127), ch: int(0, 16, 0), tr: int(-48, 48, 0), vlo: int(1, 127, 1), vhi: int(1, 127, 127), pedal: bit(1) }, { req: ['t'] }), 0, 8),
+    // pedal the sustain pedal reaches it, thru the port (1..4, 0 OFF) its keys go out on as played (section 60.5).
+    // Missing or none: the input goes where it always went
+    zones: arr(obj({ t: int(0, 15, 0), lo: int(0, 127, 0), hi: int(0, 127, 127), ch: int(0, 16, 0), tr: int(-48, 48, 0), vlo: int(1, 127, 1), vhi: int(1, 127, 127), pedal: bit(1), thru: int(0, 4, 0) }, { req: ['t'] }), 0, 8),
+    // THE LOOPER's loops saved with the song (section 61.5): loop k (0..3), its take (media), its length and where its
+    // first frame falls (sixteenths), LEVEL and FADE (%), the track it plays through (-1 the master), stopped
+    loops: arr(obj({ k: int(0, 3, 0), media: int(1, 0x7FFFFFFF, 1), steps: num(4, 1 << 16, 16), at: num(0, 1 << 16, 0), level: num(0, 200, 100), fade: num(0, 100, 100), track: int(-1, 15, -1), stop: bit(0) }, { req: ['k', 'media'] }), 0, 4),
     groups: arr(S.group, 0, M.MAX_GROUPS || 2), // ---- the MXA-88 desk (section 35): the GROUP buses (missing: none)
     // DSP-88 TRANSITION (src/stellate88/Remix.h; its key from when it was the REMIX): names are stored; an index (host
     // automation) loads too. quant END: the pads' (up to the scene's end)

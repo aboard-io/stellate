@@ -962,19 +962,26 @@ module.exports = (H, assert) => {
     assert.strictEqual(JSON.stringify(M.song), before, 'one undo restores the song');
   };
 
-  // the DSP-88's chain (docs/STELLATE88.md 3.1): the order, the reverbs last unless pinned, the feeds, the revision, WIDTH
-  T['MIX: the effects chain: reverbs last unless pinned, a drag reorders (one undo), FEED, REV C, WIDTH'] = async () => {
+  // the DSP-88's chain (docs/STELLATE88.md 3.1): A B C, the reverb in C; the order only by hand; the feeds, the revision, WIDTH
+  T['MIX: the effects chain: A B C with the reverb in C, a type kept in place, a drag reorders (one undo), FEED, REV C, WIDTH'] = async () => {
     const saved = json(), set = (fx, o) => { V.setSong(Object.assign(JSON.parse(saved), { fx, fxOrder: o.order, fxPin: o.pin || 0 })); H.frames(1); };
     const slot = (type, feed) => ({ type, p: [50, 50, 50, 50], ret: 60, sync: 0, div: 0, feed: feed || 0 });
-    // a type set on an unpinned song: the reverb goes last
+    // a new song (both of them): the echo in A, the hall in C, the chain A B C
+    for (const s of [window.S88App.INIT.song(), M.initSong()]) {
+      assert.deepStrictEqual(M.fxOrderOf(s), [0, 1, 2], 'a new song plays A B C'); assert(!s.fxPin, 'nothing set by hand');
+      assert(/ECHO|PING-PONG/.test(s.fx[0].type) && s.fx[2].type === 'HALL', 'the echo in A, the hall in C: ' + s.fx.map(f => f.type).join(' '));
+    }
+    // a type set: the slot alone, the order as it was
     set([slot('OFF'), slot('ECHO'), slot('OFF')], { order: [0, 1, 2] });
     C.exec('fx.type', { k: 0, value: D.FX_TYPES.indexOf('HALL') });
-    assert.deepStrictEqual(M.song.fxOrder, [1, 2, 0], 'HALL after ECHO (and after the OFF slot: the reverbs last)');
-    V.undo(); assert.strictEqual(M.song.fx[0].type, 'OFF', 'one undo'); assert.deepStrictEqual(M.fxOrderOf(M.song), [0, 1, 2], 'and the order with it');
-    // pinned: the order stays
-    set([slot('OFF'), slot('ECHO'), slot('OFF')], { order: [0, 1, 2], pin: 1 });
-    C.exec('fx.type', { k: 0, value: D.FX_TYPES.indexOf('PLATE') }); assert.deepStrictEqual(M.song.fxOrder, [0, 1, 2], 'pinned: kept');
-    C.exec('fx.reverbLast'); assert.deepStrictEqual(M.song.fxOrder, [1, 2, 0]); assert.strictEqual(M.song.fxPin, 0, 'REVERB LAST unpins');
+    assert.strictEqual(M.song.fx[0].type, 'HALL'); assert.deepStrictEqual(M.fxOrderOf(M.song), [0, 1, 2], 'a reverb in A stays first: nothing re-orders the chain');
+    V.undo(); assert.strictEqual(M.song.fx[0].type, 'OFF', 'one undo');
+    C.exec('fx.type', { k: 2, value: D.FX_TYPES.indexOf('PLATE') }); C.exec('fx.type', { k: 1, value: D.FX_TYPES.indexOf('FLANGER') });
+    assert.deepStrictEqual(M.fxOrderOf(M.song), [0, 1, 2], 'types changed: still A B C');
+    // REVERB LAST, by hand: sorts them, lit after
+    C.exec('fx.type', { k: 0, value: D.FX_TYPES.indexOf('HALL') });
+    assert(!C.get('fx.reverbLast').on(C.ctx()), 'a reverb in A, others after it: not lit');
+    C.exec('fx.reverbLast'); assert.deepStrictEqual(M.song.fxOrder, [1, 0, 2], 'the reverbs last'); assert.strictEqual(M.song.fxPin, 1, 'set by hand'); assert(C.get('fx.reverbLast').on(C.ctx()), 'lit');
     // reorder by dragging a panel's title (and by its arrows): pinned, one undo
     set([slot('HALL'), slot('ECHO', 40), slot('SHIMMER')], { order: [1, 0, 2] });
     H.page('mix');
@@ -1357,6 +1364,19 @@ module.exports = (H, assert) => {
       assert.strictEqual(V.errors.length, 0, V.errors.slice(0, 2).join('\n'));
     } finally { H.statusPatch = undefined; M.pdc = true; closeAll(); }
   };
+  // section 69: the transport's position and the ARRANGE playhead where the song is heard, the PDC's delay behind
+  T['mix: PDC: the position and the playhead as heard'] = async () => {
+    try {
+      H.page('arrange'); const mix0 = M.status.mix, n = M.song.tracks.length;
+      const at = (/** @type {number} */ total) => { H.statusPatch = { transport: { playing: true, posSteps: 36, bar: 2, rec: false, mode: 'SONG', metro: false, bpm: 120 },
+        mix: Object.assign({}, mix0, { pdc: { on: true, total, tracks: Array.from({ length: n }, () => 0), groups: [0, 0], rate: 48000 } }) }; H.frames(2); };
+      at(0); assert.strictEqual(M.heardSteps(), 36, 'no delay: the transport'); assert(H.texts.some(x => x.s === '  3.2.1'), 'bar 3, beat 2');
+      at(20 * M.stepSamples()); assert(Math.abs(M.heardSteps() - 16) < 1e-6, 'the delay: 20 steps behind: ' + M.heardSteps());
+      assert(H.texts.some(x => x.s === '  2.1.1'), 'the LCD: bar 2, as heard');
+      at(100 * M.stepSamples()); assert.strictEqual(M.heardSteps(), 0, 'not before the start');
+      assert.strictEqual(V.errors.length, 0, V.errors.slice(0, 2).join('\n'));
+    } finally { H.statusPatch = undefined; closeAll(); }
+  };
   T['mix: a MULTIMODE insert\'s MODE: the filter types, by group'] = async () => {
     const saved = json(), t = trackOfMode(0); keys(t); while (V.inserts(M.song.tracks[t]).length) C.exec('insert.remove', { t, slot: 0 });
     C.exec('insert.add', { t, type: 'MULTIMODE' }); H.page('mix'); U.mix.slot = 0; H.frames(2);
@@ -1386,7 +1406,7 @@ module.exports = (H, assert) => {
   T['sample: VINTAGE (section 62): ERA, INTERP, CODEC and XFADE on the operator, the loop finder, a FIR ECHO\'s TAPS'] = async () => {
     const saved = json(), t = trackOfMode(0), A = window.S88App; keys(t); U.op = 0;
     C.exec('op.kind', { k: 0, type: 'SAMPLE' }); H.page('sample'); H.frames(2);
-    for (const id of ['sm.era', 'sm.interp', 'sm.codec', 'sm.xfade', 'sm.loopFind', 'sm.loopNext']) assert(H.hit(id), id + ' on the page');
+    for (const id of ['sm.era', 'sm.interp', 'sm.codec', 'sm.xfade', 'sm.loopFind', 'sm.loopNext', 'sm.impEra']) assert(H.hit(id), id + ' on the page');
     const op = () => M.song.tracks[t].patch.ops[0], pt = () => M.song.tracks[t].patch;
     assert.strictEqual(C.get('sample.interp').get(C.ctx(), {}), 2, 'CUBIC when the song does not say');
     C.exec('sample.era', { value: 2 }); // 16-BIT CONSOLE
@@ -1401,15 +1421,25 @@ module.exports = (H, assert) => {
     for (const q of found) { assert(d[q.start - 1] < 0 && d[q.start] >= 0 && d[q.end - 1] < 0 && d[q.end] >= 0, 'at upward zero crossings'); }
     assert.strictEqual((found[0].end - found[0].start) % 100, 0, 'the best a whole number of periods');
     assert.strictEqual(A.snapZero(d, 5030), 5000, 'a frame snapped to the nearest upward crossing');
-    // FIND LOOP on the waveform's sample: a library one keeps its loop; your own takes the best (sampleZone)
+    // FIND LOOP on the waveform's sample: a library one's loop moves for this song (62.5); your own takes the best (sampleZone)
     const si = A.sampleZoneShown(), sm = M.samples[si]; assert(sm && sm.data, 'a sample on the waveform');
     const c0 = H.calls.length; C.exec('sample.loopFind'); H.frames(1);
     assert(U.sample.loops.length > 0 && U.sample.loopsOf === si, 'its points kept for the waveform');
-    if (!sm.user) { assert(!H.calls.slice(c0).some(c => c[0] === 'sampleZone'), 'a library sample keeps its loop');
+    if (!sm.user) { assert(!H.calls.slice(c0).some(c => c[0] === 'sampleZone'), 'the ROM keeps its own loop');
+      assert.deepStrictEqual((M.song.sampleLoops || {})[sm.name], [U.sample.loops[0].start, U.sample.loops[0].end], 'the song moves it');
+      assert.strictEqual(A.sampleLoopOf(sm).loop, U.sample.loops[0].start, 'and the waveform shows it moved');
       /** @type {any[] | null} */ let got = null; const z0 = M.sampleZone; M.sampleZone = (i, o) => { got = [i, o]; return Promise.resolve(true); }; // (the machine's own left alone)
       try { sm.user = true; await C.exec('sample.loopFind'); H.frames(1); } finally { sm.user = false; M.sampleZone = z0; }
       assert(got && got[0] === si && Array.isArray(got[1].loop) && got[1].loop[0] === U.sample.loops[0].start, 'your own sample takes the best'); }
     if (U.sample.loops.length > 1) { C.exec('sample.loopNext'); assert.strictEqual(U.sample.loopAt, 1, 'NEXT LOOP: the next points'); }
+    // IMPORT ERA (62.5): a user sample put on takes it; a library one does not
+    C.exec('sample.importEra', { value: 2 }); assert.strictEqual(M.song.importEra, 2, 'IMPORT ERA 8-BIT COMPUTER');
+    assert(/8-BIT/.test(C.tipOf('sample.importEra', { value: 2 })), 'its tip');
+    C.exec('sample.era', { value: 0 });
+    const ug = window.S88D.sampleGroups().find(x => !x.user && M.samples[x.best]);
+    if (ug) { const us = M.samples[ug.best]; U.sample.sel = ug.group; C.exec('sample.use', {}); assert.strictEqual(op().codec | 0, 0, 'a library sample goes on as it is');
+      try { us.user = true; C.exec('sample.use', {}); } finally { us.user = false; }
+      assert.deepStrictEqual([op().interp, op().codec, pt().bits, pt().rate], [0, 4, 8, 2], 'an imported one as the era'); }
     // FIR ECHO: its modes, its TAPS on the insert editor; a tap moved makes them OWN
     while (V.inserts(M.song.tracks[t]).length) C.exec('insert.remove', { t, slot: 0 });
     C.exec('insert.add', { t, type: 'FIR ECHO' }); H.page('mix'); U.mix.slot = 0; H.frames(2);

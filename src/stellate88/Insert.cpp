@@ -145,14 +145,21 @@ void InsertProc::reset() {
 }
 
 // ---- PDC (section 69). A USER program's latency: the one function the frame ops' report reaches the engine through.
-// verify's report (an IFFT's frame; CONV adds none), as the machine holds it.
-int microLatency(const mc::Prog& p) { return p.ok ? std::max(0, p.latency) : 0; }
+// verify's report (an IFFT's frame; CONV adds none), as the machine holds it, and the delay the program declares (late:
+// fixed, or along a knob, at the slot's knobs now: the plan, made each block, follows the knob as the LIMITER's LOOK)
+int microLatency(const mc::Prog& p, const float* knobs, double sr) { return p.ok ? std::max(0, p.latency) + mc::lateSamples(p, knobs, sr) : 0; }
 
 int insertLatency(const InsertSlot& s, const Song& song, double sr) {
     if (s.type == INS_TEST_DELAY) return std::clamp(int(std::lround(s.p[0])), 0, PDC_CAP - 1);
-    if (s.type == INS_USER) return s.prog >= 0 && s.prog < int(song.micro.size()) ? microLatency(song.micro[size_t(s.prog)]) : 0;
+    if (s.type == INS_USER) return s.prog >= 0 && s.prog < int(song.micro.size()) ? microLatency(song.micro[size_t(s.prog)], s.p, sr) : 0;
     if (s.type == INS_LIMITER) return fxl::limiterLook(s.p[3], sr); // (section 71: LOOK, its look-ahead)
     return 0; // (every other native type: see Insert.h)
+}
+bool insertCanLate(const InsertSlot& s, const Song& song, double sr) {
+    if (insertLatency(s, song, sr) > 0) return true;
+    if (s.type != INS_USER || s.prog < 0 || s.prog >= int(song.micro.size())) return false;
+    const mc::Prog& p = song.micro[size_t(s.prog)];
+    return p.ok && (p.late.k >= 0 || p.late.lo > 0); // (a knob turned from none later: the lines there already)
 }
 
 void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx, const float* key) {
@@ -163,7 +170,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (PdcLine* l = testLine.get()) l->hold(L, R, n, lat); else lat = 0;
         return;
     }
-    lat = type == INS_USER && mcm ? microLatency(mcm->prog())
+    lat = type == INS_USER && mcm ? microLatency(mcm->prog(), s.p, sr)
         : s.type == INS_LIMITER && type == INS_LIMITER && libs[INS_LIMITER - INS_HALL16] ? fxl::limiterLook(s.p[3], sr) : 0; // (section 71: dry until made)
     if (RingStore* r = ringStore.exchange(nullptr, std::memory_order_acq_rel)) { // (a ring made for it: no allocation here)
         ring[0].swap(r->ch[0]); ring[1].swap(r->ch[1]);
@@ -586,6 +593,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         FxCtx cc = c;
         cc.pos16 = c.pos16 + c.inc16 * i0;
         libs[i]->process(s.p, xl, xr, tw[0], tw[1], m, cc);
+        if (std::fabs(s.gain) > 1e-6f) { const float g = float(s88m::pow(10.0, double(s.gain) / 20)); for (int j = 0; j < m; ++j) { tw[0][j] *= g; tw[1][j] *= g; } } // (spec 74: the preset's trim)
         for (int j = 0; j < m; ++j) {
             wet += (target - wet) * wk;
             if (std::fabs(target - wet) < 1e-4f) wet = target; // (all the way: a float's glide stops 1e-5 short, and a LIMITER's dry would show)
@@ -608,13 +616,15 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
     if (!mcm || !mcm->ready()) return; // (none yet: dry)
     // (1r) the knobs K1..K4: a change since the last block glides across this one, a chunk at a time (the machine
     // loads its knobs once a chunk); held still, the block runs as ever, bit for bit
-    if (!uHave) { for (int q = 0; q < 4; ++q) uLast[q] = s.p[q]; uHave = true; }
+    if (!uHave) { for (int q = 0; q < mc::NKNOB; ++q) uLast[q] = s.p[q]; uHave = true; }
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: the knobs as stored, against the last block's
-    const bool moving = s.p[0] != uLast[0] || s.p[1] != uLast[1] || s.p[2] != uLast[2] || s.p[3] != uLast[3];
+    bool moving = false;
+    for (int q = 0; q < mc::NKNOB; ++q) moving = moving || s.p[q] != uLast[q];
 #pragma clang diagnostic pop
     const int piece = moving ? mc::CHUNK : 256;
-    float kp[4] = { s.p[0], s.p[1], s.p[2], s.p[3] };
+    float kp[mc::NKNOB];
+    for (int q = 0; q < mc::NKNOB; ++q) kp[q] = s.p[q];
     for (int i0 = 0; i0 < n; i0 += piece) {
         const int m = std::min(piece, n - i0);
         float* xl = L + i0;
@@ -622,7 +632,7 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
         float* yl = tw[0];
         float* yr = tw[1];
         mcm->setSide(side ? side + i0 : nullptr); // (its KEY, the second input: BSIDE)
-        if (moving) { const float f = float(i0 + m) / float(n); for (int q = 0; q < 4; ++q) kp[q] = uLast[q] + (s.p[q] - uLast[q]) * f; }
+        if (moving) { const float f = float(i0 + m) / float(n); for (int q = 0; q < mc::NKNOB; ++q) kp[q] = uLast[q] + (s.p[q] - uLast[q]) * f; }
         mcm->run(xl, xr, yl, yr, m, kp, clk.bpm, clk.pos16 + clk.inc16 * i0, clk.inc16);
         for (int j = 0; j < m; ++j) {
             const float a = std::isfinite(yl[j]) ? clampf(yl[j], -4, 4) : 0.f, b = std::isfinite(yr[j]) ? clampf(yr[j], -4, 4) : 0.f;
@@ -631,7 +641,7 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
             xr[j] += (b - xr[j]) * wet;
         }
     }
-    for (int q = 0; q < 4; ++q) uLast[q] = s.p[q];
+    for (int q = 0; q < mc::NKNOB; ++q) uLast[q] = s.p[q];
 }
 
 void InsertProc::chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed) {

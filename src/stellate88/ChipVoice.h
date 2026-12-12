@@ -29,6 +29,10 @@ struct ChipState {
     int dIdx[4] = {}, wsel[4] = {}, nmode[4] = {};
     float center[4] = {}, uni[4] = {};
     float dcX = 0, dcY = 0; // the console mix's DC blocker
+    double ninc[4] = {};    // (63.2) the noise's shift a sample, on its chip's period table (FREE: from the pitch)
+    // (63.3) the minBLEP's corrections to come, a ring of MINBLEP_LEN samples for each chip voice (in the DAC's 0..1)
+    float blep[4][MINBLEP_LEN] = {};
+    int bpos[4] = {};
 };
 
 namespace chipv {
@@ -38,6 +42,35 @@ inline float blep(double x, double dt) { // a two-sample polyBLEP residual, x cy
     return 0.f;
 }
 inline bool repeats(int shape) { return shape <= BZ_TRIUP; }
+// (63.3) the 32 steps of a TRIANGLE or a WAVE: step s's level (0..1)
+inline float stepLevel(const ChipPatch& P, int cv, int wsel, int s) {
+    s &= 31;
+    if (cv == CV_TRI) return float(s < 16 ? 15 - s : s - 16) / 15;
+    return float(P.wram[size_t(wsel)][size_t(s)]) / 15;
+}
+// (63.3) every step the phase crossed this sample (p after it, in steps of 32 a cycle, inc32 a sample) put into the ring
+// as its minBLEP's correction: the step made band-limited over the next MINBLEP_LEN samples; then this sample's
+inline float minBlep(float* ring, int& rp, const ChipPatch& P, int cv, int wsel, double p32, double inc32) {
+    if (inc32 > 0) {
+        const float* T = chipMinBlep();
+        for (double b = std::floor(p32 - inc32) + 1; b <= p32 + 1e-12; b += 1) {
+            const int s = int(b);
+            const float du = stepLevel(P, cv, wsel, s) - stepLevel(P, cv, wsel, s - 1);
+            if (du == 0) continue;
+            const double ago = std::clamp((p32 - b) / inc32, 0.0, 1.0); // (samples since the step)
+            for (int m = 0; m < MINBLEP_LEN; ++m) {
+                const double x = (ago + m) * MINBLEP_OS;
+                const int i = int(x);
+                const float t = i >= MINBLEP_LEN * MINBLEP_OS ? 1.f : T[i] + (T[i + 1] - T[i]) * float(x - i);
+                ring[(rp + m) & (MINBLEP_LEN - 1)] += du * (t - 1);
+            }
+        }
+    }
+    const float y = ring[rp];
+    ring[rp] = 0;
+    rp = (rp + 1) & (MINBLEP_LEN - 1);
+    return y;
+}
 inline float meanVol() { static const float m = [] { float s = 0; for (float v : CHIP_VOL) s += v; return s / 16; }(); return m; }
 } // namespace chipv
 
@@ -80,6 +113,7 @@ inline void chipBlock(ChipState& c, const ChipPatch& P, const std::array<Op, num
         else { const float pw = ops[size_t(k)].pw; c.dIdx[k] = pw < 18.75f ? 0 : pw < 37.5f ? 1 : pw < 62.5f ? 2 : 3; }
         c.wsel[k] = std::clamp(c.duty < 0 ? 0 : c.duty, 0, std::max(1, P.nw) - 1);
         c.nmode[k] = c.noise != CN_OWN ? c.noise : cv == CV_NOISE ? CN_LONG : CN_OWN;
+        if (c.nmode[k] != CN_OWN && P.clock != CK_FREE) c.ninc[k] = chipNoiseHz(opHz[k] * (c.nmode[k] == CN_SHORT ? 93 : 32), P.clock) / sr; // (63.2)
         if (cv == CV_WAVE) {
             float s = 0;
             for (uint8_t x : P.wram[size_t(c.wsel[k])]) s += float(x);
@@ -109,7 +143,7 @@ inline float chipSample(ChipState& c, const ChipPatch& P, int k) {
     bool noiseBit = false;
     if (nm != CN_OWN) { // the LFSR, clocked from the voice's pitch: 15 bits, or its short loop (93 steps: a tone)
         const bool sh = nm == CN_SHORT;
-        c.nph[k] += inc * (sh ? 93 : 32);
+        c.nph[k] += P.clock == CK_FREE ? inc * (sh ? 93 : 32) : c.ninc[k];
         uint32_t& r = c.lfsr[k];
         while (c.nph[k] >= 1) {
             c.nph[k] -= 1;
@@ -133,12 +167,14 @@ inline float chipSample(ChipState& c, const ChipPatch& P, int k) {
         if (nm != CN_OWN) { u = noiseBit ? 1.f : 0.f; w = 2 * u - 1; break; }
         const int st = std::min(31, int(p * 32)), lv = st < 16 ? 15 - st : st - 16;
         u = float(lv) / 15;
+        if (P.blep) u += chipv::minBlep(c.blep[k], c.bpos[k], P, cv, 0, p * 32 + (wrapped ? 32 : 0), inc * 32); // (63.3)
         w = 2 * u - 1;
         break;
     }
     case CV_WAVE: {
         if (nm != CN_OWN) { u = noiseBit ? 1.f : 0.f; w = 2 * u - 1; break; }
         u = float(P.wram[size_t(c.wsel[k])][size_t(std::min(31, int(p * 32)))]) / 15;
+        if (P.blep) u += chipv::minBlep(c.blep[k], c.bpos[k], P, cv, c.wsel[k], p * 32 + (wrapped ? 32 : 0), inc * 32); // (63.3)
         w = 2 * (u - c.center[k]);
         break;
     }
@@ -170,8 +206,10 @@ inline float chipSample(ChipState& c, const ChipPatch& P, int k) {
 // the console mix of the chip voices (lv: each one's level, on the 4-bit table): the pulse DAC takes PULSE and BUZZ,
 // the other the TRIANGLE and WAVE (as the triangle) and the NOISE; made as loud as one pulse is in the linear mix, its
 // average let go (a 20 Hz high-pass, as the console's output)
-inline float chipConsole(ChipState& c, const ChipPatch& P, const float* lv, const bool* chipOp, double sr) {
-    float pu = 0, tr = 0, nz = 0;
+// what the voices put into the console's two DACs: the pulse DAC's input, the triangle-noise DAC's (tri and noise
+// weighted as its resistors weigh them: consoleTnd)
+inline void chipConsoleIn(const ChipState& c, const ChipPatch& P, const float* lv, const bool* chipOp, float& pu, float& tr, float& nz) {
+    pu = tr = nz = 0;
     for (int k = 0; k < 4; ++k) {
         if (!chipOp[k]) continue;
         const float a = c.uni[k] * 15 * std::min(1.f, lv[k]);
@@ -180,6 +218,10 @@ inline float chipConsole(ChipState& c, const ChipPatch& P, const float* lv, cons
         else if (cv == CV_NOISE) nz += a;
         else tr += a;
     }
+}
+inline float chipConsole(ChipState& c, const ChipPatch& P, const float* lv, const bool* chipOp, double sr) {
+    float pu, tr, nz;
+    chipConsoleIn(c, P, lv, chipOp, pu, tr, nz);
     const float y = consoleMix(pu, tr, nz) * 13.39f;
     const float hp = y - c.dcX + c.dcY * float(1 - 2 * 3.14159265358979 * 20 / sr);
     c.dcX = y;

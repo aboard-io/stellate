@@ -69,6 +69,9 @@ function use(g) {
   if (!pt || !pt.ops[k]) return [];
   const ops = [O.set(base.concat('ops', k, 'type'), 'SAMPLE'), O.set(base.concat('ops', k, 'sample'), D.sampleValue(g))];
   if (drum) ops.push(O.set(base.concat('ops', k, 'keytrack'), 0), O.set(base.concat('name'), g.group.slice(0, 10)));
+  // (62.5) an imported sample takes the song's IMPORT ERA as it goes on
+  const ie = clamp((M.song.importEra || 0) | 0, 0, ERAS.length), sm = M.samples[g.best];
+  if (ie > 0 && sm && sm.user) ops.push(...eraOps(base, k, ERAS[ie - 1]));
   Host.say(g.group + ' is on ' + target());
   return ops;
 }
@@ -147,6 +150,11 @@ const sampleOp = () => {
 A.sampleOp = sampleOp;
 const interpOf = (/** @type {Operator | null | undefined} */ op) => op && op.interp != null ? clamp(op.interp | 0, 0, 3) : 2;
 const eraOf = (/** @type {{ op: Operator, patch: Patch } | null} */ x) => x ? ERAS.findIndex(e => e.interp === interpOf(x.op) && e.codec === ((x.op.codec || 0) | 0) && e.bits === (x.patch.bits == null ? 16 : x.patch.bits) && e.rate === ((x.patch.rate || 0) | 0) && e.law === ((x.patch.law || 0) | 0)) : -1;
+const eraOps = (/** @type {(string | number)[]} */ base, /** @type {number} */ k, /** @type {typeof ERAS[number]} */ e) => [O.set(base.concat('ops', k, 'interp'), e.interp), O.set(base.concat('ops', k, 'codec'), e.codec), O.set(base.concat('bits'), e.bits), O.set(base.concat('rate'), e.rate), O.set(base.concat('law'), e.law)];
+// (62.5) a sample's loop as the song plays it: a library sample's moved by the song (song.sampleLoops), else its own
+A.sampleLoopOf = s => { const m = s && !s.user && s.name && M.song && M.song.sampleLoops ? M.song.sampleLoops[s.name] : null;
+  if (m && m.length >= 2) return { loop: m[0] | 0, loopEnd: m[1] | 0 };
+  return { loop: s && s.loop != null && s.loop >= 0 ? s.loop : -1, loopEnd: s && s.loopEnd != null && s.loopEnd > 0 ? s.loopEnd : -1 }; };
 const opSet = (/** @type {string} */ key, /** @type {number} */ v) => { const x = sampleOp(); return x ? [O.set(x.base.concat('ops', x.k, key), v)] : []; };
 // the loop finder: upward zero crossings near the loop's start and near its end, each pair scored by how alike the frames
 // around them are (so the turn round lands where the wave would have gone); the best first
@@ -169,13 +177,15 @@ A.loopFind = (d, start, end, n = 4) => {
 // a frame snapped to the nearest upward zero crossing
 /** @param {ArrayLike<number>} d @param {number} i */
 A.snapZero = (d, i) => { for (let r = 0; r < d.length; ++r) for (const j of [i - r, i + r]) if (j > 0 && j < d.length && d[j - 1] < 0 && d[j] >= 0) return j; return i; };
-// a loop suggestion put on the shown zone: the user's own samples move; the library's stay as recorded
+// a loop suggestion put on the shown zone: the user's own samples move in the RAM; a library sample's moves for this song
+// (song.sampleLoops, 62.5: the ROM keeps its own)
 const loopTo = (/** @type {number} */ k) => {
   const si = shownZone(), s = M.samples[si], l = U.sample.loops || [], q = l[k];
   if (!s || !q) return null;
   U.sample.loopAt = k;
-  const secs = (/** @type {number} */ f) => (f / (s.rate || 32000)).toFixed(3);
-  if (!s.user || !M.sampleZone) { Host.say('Loop ' + (k + 1) + ' of ' + l.length + ': ' + secs(q.start) + ' to ' + secs(q.end) + ' S. Library loops stay as recorded'); return null; }
+  const secs = (/** @type {number} */ f) => (f / (s.rate || 32000)).toFixed(3), said = 'Loop ' + (k + 1) + ' of ' + l.length + ': ' + secs(q.start) + ' to ' + secs(q.end) + ' S';
+  if (!s.user) { Host.say(said + ' in this song'); return [M.song.sampleLoops ? O.set(['sampleLoops', s.name], [q.start, q.end]) : O.set(['sampleLoops'], { [s.name]: [q.start, q.end] })]; }
+  if (!M.sampleZone) { Host.say(said); return null; }
   return Promise.resolve(M.sampleZone(si, { loop: [q.start, q.end] })).then(ok => { Host.say(ok ? 'Loop ' + (k + 1) + ' of ' + l.length + ': ' + secs(q.start) + ' to ' + secs(q.end) + ' S' : 'The loop did not take'); return null; });
 };
 C.defs('sample', [
@@ -193,11 +203,15 @@ C.defs('sample', [
     gen: (c, r) => ({ value: rnd(r, ERAS.length) }),
     run: (c, a) => { const x = sampleOp(), e = ERAS[clamp(a.value | 0, 0, ERAS.length - 1)]; if (!x) return [];
       Host.say(e.id + ' on ' + target());
-      return [O.set(x.base.concat('ops', x.k, 'interp'), e.interp), O.set(x.base.concat('ops', x.k, 'codec'), e.codec), O.set(x.base.concat('bits'), e.bits), O.set(x.base.concat('rate'), e.rate), O.set(x.base.concat('law'), e.law)]; } },
+      return eraOps(x.base, x.k, e); } },
+  { id: 'sample.importEra', args: { value: 'int' }, label: 'IMPORT ERA', short: 'IMPORT ERA', noIcon: 'a choice', get: () => clamp((M.song.importEra || 0) | 0, 0, ERAS.length),
+    tip: (c, a) => { const v = a.value != null ? clamp(a.value | 0, 0, ERAS.length) : clamp((M.song.importEra || 0) | 0, 0, ERAS.length); return v ? 'Imports go on as ' + ERAS[v - 1].id : 'Imports go on as they are'; },
+    opts: () => [{ label: 'NONE', tip: 'Imports go on as they are' }].concat(ERAS.map(x => ({ label: x.id, tip: 'Imports go on as ' + x.id }))),
+    gen: (c, r) => ({ value: rnd(r, ERAS.length + 1) }), run: (c, a) => { const v = clamp(a.value | 0, 0, ERAS.length); Host.say(v ? 'Imports: ' + ERAS[v - 1].id : 'Imports: as they are'); return [O.set(['importEra'], v)]; } },
   { id: 'sample.loopFind', args: {}, label: 'FIND LOOP', short: 'FIND LOOP', icon: 'loop', when: () => { const s = M.samples[shownZone()]; return !!(s && s.data && s.data.length >= 256); },
     whyNot: () => 'A sample on the waveform', tip: 'Loop points at zero crossings where the wave matches', gen: () => ({}),
     run: () => { const si = shownZone(), s = M.samples[si]; if (!s || !s.data) return null;
-      U.sample.loops = A.loopFind(s.data, s.loop != null && s.loop >= 0 ? s.loop : undefined, s.loopEnd != null && s.loopEnd > 0 ? s.loopEnd : undefined); U.sample.loopsOf = si;
+      const lp = A.sampleLoopOf(s); U.sample.loops = A.loopFind(s.data, lp.loop >= 0 ? lp.loop : undefined, lp.loopEnd > 0 ? lp.loopEnd : undefined); U.sample.loopsOf = si;
       if (!U.sample.loops.length) { Host.say('No loop points found here'); return null; }
       return loopTo(0); } },
   { id: 'sample.loopNext', args: {}, label: 'NEXT LOOP', short: 'NEXT', icon: 'right', when: () => (U.sample.loops || []).length > 1 && U.sample.loopsOf === shownZone(), needs: () => ['sample.loopFind', {}],

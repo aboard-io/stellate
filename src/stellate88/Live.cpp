@@ -323,6 +323,7 @@ void Engine::keyDown(int src, int key, int vel, int fallback) {
         if (!kept) liveNoteOff(was.t[k], was.note[k], 64);
     }
     was = r;
+    thruDown(src, key, vel); // (60.5: the zones' THRU, the key as played)
     for (int i = 0; i < r.n; ++i) {
         trk[size_t(r.t[i])].sustained[r.note[i]] = false;
         liveNoteOn(r.t[i], r.note[i], vel); // (recording: into each track it plays, section 59)
@@ -333,6 +334,7 @@ void Engine::keyUp(int src, int key, int rvel, int fallback) {
     key &= 127;
     KeyRoute r = keyRoutes[src][key];
     keyRoutes[src][key].n = 0;
+    thruUp(src, key, rvel);
     if (r.n == 0) plainRoute(src, key, fallback, r); // (a key down before the engine had it: where a key goes now without zones)
     for (int i = 0; i < r.n; ++i) {
         const int t = r.t[i], note = r.note[i];
@@ -364,9 +366,11 @@ void Engine::handleMidi(const MidiEvent& e) {
     // a key's own pressure: where the key went
     if (type == 0xA0) {
         const KeyRoute& r = keyRoutes[ch][e.d1 & 127];
-        for (int i = 0; i < r.n; ++i) trk[size_t(r.t[i])].polyPressure[r.note[i]] = float(e.d2 & 127) / 127.f;
+        for (int i = 0; i < r.n; ++i) { trk[size_t(r.t[i])].polyPressure[r.note[i]] = float(e.d2 & 127) / 127.f; outPolyPressure(r.t[i], r.note[i], e.d2 & 127); }
+        thruMsg(ch, e.status, e.d1, e.d2);
         return;
     }
+    if (type == 0xD0 || type == 0xE0 || type == 0xB0) thruMsg(ch, e.status, e.d1, e.d2); // (60.5: the zones' THRU)
     // the channel's messages: the tracks on the channel (or the selected one), and the tracks of the zones that listen
     // on it (the sustain pedal: those whose zone has PEDAL on). A program change: the tracks on the channel alone
     int targets[numTracks], nt = channelTracks(ch, targets);

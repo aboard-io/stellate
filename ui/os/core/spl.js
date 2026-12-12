@@ -44,7 +44,9 @@
     : FUNCS.has(t.v) ? t.v.toUpperCase() + ' IS RESERVED (ONE OF SPL\'S OWN FUNCTIONS): PICK ANOTHER NAME' : '';
   // blocks written in a notation of their own (a MANGLE's formulas, os/core/spl-mangle.js): WORD NAME ... END, the lines
   // between kept as written and read by the block's reader into calls of a library's functions: { lib, calls: [[f, ...values]] }
-  /** @type {Record<string, { read: (head: any[], lines: { line: number, text: string }[], line: number) => { lib: string, calls: any[][] } }>} */
+  // (text: the block as written, the comment lines just above it to its END: what a design made by it shows as its SPL)
+  // (nests: its body is SPL, so an END closing an IF or a REPEAT inside it is the body's, not the block's)
+  /** @type {Record<string, { nests?: boolean, read: (head: any[], lines: { line: number, text: string }[], line: number, text: string) => { lib: string, calls: any[][] } }>} */
   const BLOCKS = Object.create(null);
 
   // ---------------------------------------------------------------- the words of a line
@@ -52,28 +54,47 @@
   const RE_NUM = /(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/iy, RE_ID = /[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*/y, RE_DOT = /\.([A-Za-z_][A-Za-z0-9_]*)/y, RE_OP = /==|!=|<=|>=|[-+*/%<>()=,\[\]{}:]/y;
   /** @param {RegExp} re @param {string} s @param {number} i */
   const at = (re, s, i) => { re.lastIndex = i; return re.exec(s); };
+  // (a line's words kept by its text, as read: a line met again, in a library or a script, a later run or the same
+  // file again, is not read again. Words are never changed once made; a line that fails is not kept, so it says where)
+  const TOKS = new Map(), MAX_TOKS = 16384;
   /** @param {string} s @param {number} line */
   function tokens(s, line) {
+    let tk = TOKS.get(s);
+    if (tk) return tk;
+    tk = lex(s, line);
+    if (TOKS.size >= MAX_TOKS) TOKS.clear();
+    TOKS.set(s, tk);
+    return tk;
+  }
+  // a character's kind, by its code: 1 a digit, 2 a letter or _, 3 space; the rest by what they are
+  const CK = new Uint8Array(128);
+  for (let c = 48; c < 58; ++c) CK[c] = 1;
+  for (let c = 65; c < 91; ++c) { CK[c] = 2; CK[c + 32] = 2; }
+  CK[95] = 2; CK[32] = 3; CK[9] = 3; CK[13] = 3;
+  /** a line read into words (by the first character's kind, then the sticky patterns) @param {string} s @param {number} line */
+  function lex(s, line) {
     const out = []; let i = 0;
     const err = (/** @type {string} */ m) => { throw spErr(line, m); };
     while (i < s.length) {
-      const c = s[i];
-      if (c === ' ' || c === '\t' || c === '\r') { ++i; continue; }
-      if (c === '#') break;
-      if (c === '"') {
+      const cc = s.charCodeAt(i), kind = cc < 128 ? CK[cc] : 0;
+      if (kind === 3) { ++i; continue; }
+      if (cc === 35) break; // (#: a comment, to the end)
+      if (cc === 34) { // (a "string")
         let j = i + 1, v = '';
         while (j < s.length && s[j] !== '"') { if (s[j] === '\\' && j + 1 < s.length) { const e = s[j + 1]; v += e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; } else v += s[j++]; }
         if (j >= s.length) err('A STRING NOT CLOSED'); out.push({ t: 'str', v }); i = j + 1; continue;
       }
-      const num = at(RE_NUM, s, i);
-      if (num) { out.push({ t: 'num', v: +num[0] }); i += num[0].length; continue; }
-      const id = at(RE_ID, s, i);
-      if (id) { out.push({ t: 'id', v: id[0] }); i += id[0].length; continue; }
-      const dot = at(RE_DOT, s, i); // (a part after ']' or ')': song.tracks[0].name)
-      if (dot) { out.push({ t: 'dot', v: dot[1] }); i += dot[0].length; continue; }
+      if (kind === 1 || (cc === 46 && i + 1 < s.length && CK[s.charCodeAt(i + 1)] === 1)) { // (a number: 4, 2.5, .5, 1e3)
+        const num = /** @type {RegExpExecArray} */ (at(RE_NUM, s, i)); out.push({ t: 'num', v: +num[0] }); i += num[0].length; continue;
+      }
+      if (kind === 2) { const id = /** @type {RegExpExecArray} */ (at(RE_ID, s, i)); out.push({ t: 'id', v: id[0] }); i += id[0].length; continue; }
+      if (cc === 46) { // (a part after ']' or ')': song.tracks[0].name)
+        const dot = at(RE_DOT, s, i);
+        if (dot) { out.push({ t: 'dot', v: dot[1] }); i += dot[0].length; continue; }
+      }
       const op = at(RE_OP, s, i);
       if (op) { out.push({ t: 'op', v: op[0] }); i += op[0].length; continue; }
-      err('WHAT IS ' + c + '?');
+      err('WHAT IS ' + s[i] + '?');
     }
     return out;
   }
@@ -229,9 +250,15 @@
     try {
       for (let n = 0; n < lines.length; ++n) {
         if (raw) {
-          if (!/^\s*end\s*(#.*)?$/.test(lines[n])) { raw.lines.push({ line: n + 1, text: lines[n] }); continue; }
+          const ends = /^\s*end\s*(#.*)?$/.test(lines[n]);
+          if (BLOCKS[raw.word].nests) { // (a block whose body is SPL itself, an EFFECT's: its own IF, REPEAT, FOR, WHILE and DEF end inside it)
+            if (ends && raw.depth > 0) { --raw.depth; raw.lines.push({ line: n + 1, text: lines[n] }); continue; }
+            if (/^\s*(if|repeat|for|while|def)\b/.test(lines[n])) ++raw.depth;
+          }
+          if (!ends) { raw.lines.push({ line: n + 1, text: lines[n] }); continue; }
           const r = raw; raw = null; let made;
-          try { made = BLOCKS[r.word].read(r.head, r.lines, r.line); } catch (e) { const x = /** @type {any} */ (e); if (!x.line) x.line = r.line; throw x; }
+          const text = r.above.concat(r.lines.map((/** @type {{ text: string }} */ l) => l.text), [lines[n].replace(/\s+$/, '')]).join('\n');
+          try { made = BLOCKS[r.word].read(r.head, r.lines, r.line, text); } catch (e) { const x = /** @type {any} */ (e); if (!x.line) x.line = r.line; throw x; }
           if (!uses.includes(made.lib)) uses.push(made.lib);
           for (const [f, ...args] of made.calls) r.body.push({ k: 'expr', line: r.line, e: { k: 'call', f, args: args.map(v => ({ k: 'fn', f: 'copy', args: [{ k: 'lit', v }] })) } });
           continue;
@@ -251,7 +278,8 @@
         const name = (/** @type {any} */ t, /** @type {string} */ why) => { if (reserved(t)) throw spErr(line, reserved(t)); if (!t || t.t !== 'id' || t.v.includes('.')) throw spErr(line, why); return t.v; };
         const inLoop = () => stack.some(s => s.kind === 'loop'), inDef = () => stack.some(s => s.kind === 'def');
         if (kw('spl')) { if (n > 0 && root.length) throw spErr(line, 'SPL GOES ON THE FIRST LINE'); version = tk[1] && tk[1].t === 'num' ? tk[1].v : -1; if (version !== 1 && version !== 2) throw spErr(line, 'THIS MACHINE RUNS SPL 1 AND 2'); continue; }
-        if (w.t === 'id' && BLOCKS[w.v] && tk[1] && (tk[1].t === 'id' || tk[1].t === 'str')) { two('A ' + w.v.toUpperCase() + ' BLOCK'); raw = { word: w.v, head: tk.slice(1), lines: [], line, body: top.body }; continue; }
+        if (w.t === 'id' && BLOCKS[w.v] && tk[1] && (tk[1].t === 'id' || tk[1].t === 'str')) { two('A ' + w.v.toUpperCase() + ' BLOCK'); let a = n; while (a > 0 && /^\s*#/.test(lines[a - 1])) --a;
+          raw = { word: w.v, head: tk.slice(1), lines: [], line, depth: 0, body: top.body, above: lines.slice(a, n + 1).map(l => l.replace(/\s+$/, '')) }; continue; }
         if (kw('end')) { if (stack.length === 1) throw spErr(line, 'END WITH NOTHING TO END'); rest(tk.slice(1)); stack.pop(); continue; }
         if (kw('else')) { if (top.kind !== 'if' || top.inElse) throw spErr(line, 'ELSE WITHOUT IF'); rest(tk.slice(1)); top.inElse = true; top.body = top.node.no; continue; }
         // a reserved word set as if it were a name: break = 1
@@ -820,5 +848,5 @@
     return k;
   }
 
-  window.S88Spl = { VERSION, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; } };
+  window.S88Spl = { VERSION, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
 })();

@@ -20,7 +20,7 @@ const secCol = (/** @type {number} */ k) => { const sc = /** @type {Partial<Scen
 function playingSection() {
   const s = M.song, T = M.transport || {}; if (!V.playing()) return -1;
   if (T.mode !== 'SONG') { const sc = s.scenes[M.status && M.status.scene >= 0 ? M.status.scene : s.curScene] || {}; return s.sections.findIndex(x => x.scene === sc.id); }
-  let b = (T.posSteps || 0) / 16; for (let k = 0; k < s.sections.length; ++k) { const n = s.sections[k].bars * (s.sections[k].repeat || 1); if (b < n) return k; b -= n; } return -1;
+  let b = M.heardSteps() / 16; for (let k = 0; k < s.sections.length; ++k) { const n = s.sections[k].bars * (s.sections[k].repeat || 1); if (b < n) return k; b -= n; } return -1;
 }
 
 // ======================================================================= SONG: the sections, a row each

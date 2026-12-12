@@ -118,6 +118,7 @@
     "S88Note",
     "S88Spl",
     "S88Mangle",
+    "S88Effect",
     "S88Fm"
    ],
    "uses": [
@@ -138,6 +139,7 @@
     "micro-note.js",
     "spl.js",
     "spl-mangle.js",
+    "spl-effect.js",
     "png.js",
     "fm.js",
     "instrument.js",

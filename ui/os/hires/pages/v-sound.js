@@ -501,7 +501,7 @@ function sampleCats(k, op) {
     K.openMenu('op.smpl', K.mouse.x - 60, K.mouse.y, 190, opts, list.findIndex(g => g.group === D.sampleLabel(op)), i => { if (items[i] && items[i].cmd) C.exec(items[i].cmd, items[i].args); }, null, 'op.sample');
   } }))).concat(archiveItems(), [{ sep: true }, { cmd: 'go.sample', label: 'THE LIBRARY…', icon: 'pSample', tip: 'Open the SAMPLE page' }]);
 }
-// THE ARCHIVE CARD (section 72): its samples are categories of their own (SPOKEN, DANCE) once it is in; out, a line puts it in
+// THE ARCHIVE CARD (section 76): its samples are categories of their own (SPOKEN, DANCE) once it is in; out, a line puts it in
 /** @returns {MenuItem[]} */
 const archiveItems = () => (window.S88.cardIn && window.S88.cardIn('ARCHIVE') ? [] : [{ cmd: 'machine.archive', label: 'THE ARCHIVE CARD: PUT IN', icon: null }]);
  // what each handle (pts 1..4) moves: across, then up and down

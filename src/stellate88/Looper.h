@@ -4,6 +4,9 @@
 // in sync with the song (its place is the song's place, so a jump or a tempo change keeps it on the bar) and overdubbed
 // layer on layer, the layer under it faded by its FADE each pass. UNDO and REDO of the last layer, CLEAR, HALF and
 // DOUBLE, REVERSE; a level each, and the track it plays through (its inserts and strip) or straight to the master.
+// UNDO is a stack of up to 8 layers in the one undo buffer a loop has (as many layers as fit its length: a 30 s loop
+// one, a 4 s loop seven). MONITOR: the input heard through the selected loop's route. A loop saved with the song comes
+// back through load().
 // The buffers are the studio's (made off the audio thread); here nothing allocates. Pure: tests/s88looper.cpp drives
 // it with no engine.
 #pragma once
@@ -13,6 +16,7 @@
 namespace s88 {
 
 constexpr int numLoops = 4;
+constexpr int loopUndoLayers = 8; // the deepest UNDO (fewer for a long loop: the layers share one loop-long buffer)
 constexpr double loopSecs = 30; // the longest loop, in seconds at the engine's rate (each loop's buffers: Looper::bytes)
 
 enum LoopState { LP_EMPTY, LP_ARMED, LP_REC, LP_PLAY, LP_DUB, LP_STOP };
@@ -31,6 +35,9 @@ struct LoopStatus {
     float level = 1, fade = 1, peak = 0;
     int track = -1;                  // the track it plays through (-1: the master)
     bool rev = false, canUndo = false, canRedo = false, ready = false; // ready: its buffers are there
+    int layers = 0;                  // the layers UNDO can take off now
+    double at = 0;                   // where its frame 0 falls, round its length (sixteenths): saved with it
+    unsigned ver = 0;                // counts each change of its frames (the studio saves it with the song when it moves)
 };
 
 class Looper {
@@ -40,19 +47,26 @@ public:
         long len = 0, cap = 0;    // frames now, and room
         double steps = 0;         // its length in sixteenths
         double start16 = 0;       // the song's place its frame 0 plays on
+        double recAt = 0;         // the bar line its recording started on (its frame 0's place, less the input's lateness)
         float level = 1, fade = 1, peak = 0;
         int track = -1;
         bool rev = false, free = false, oneBar = false; // free: recorded with the transport stopped (sets the tempo)
-        bool canUndo = false, canRedo = false, baseLayer = false; // baseLayer: the last layer is the first recording
+        bool canUndo = false, canRedo = false; // (from the stack below, for the screen and the tests)
+        // the UNDO stack: nSlots layers fit its undo buffer (slot i at frames i * len); lay0 the oldest kept, nApplied on,
+        // nRedo taken off and waiting; baseOn: UNDO under the layers empties it (the first recording); baseUndone: it did
+        int nSlots = 1, lay0 = 0, nApplied = 0, nRedo = 0, dubSlot = 0, jobSlot = 0;
+        bool baseOn = false, baseUndone = false;
+        unsigned ver = 0;
         bool waitStart = false;  // free, done: its place is the transport's when it starts
         long job = -1;           // UNDO or REDO swapping the layer back, from this frame on (a few blocks)
         float pos = 0;
         int16_t* buf = nullptr;  // stereo, interleaved
         int16_t* undo = nullptr; // what each frame the layer touched held before it
-        uint64_t* touched = nullptr;
+        uint64_t* touched = nullptr; // each layer slot's: a bit a frame it wrote (words() a slot)
+        size_t words() const { return size_t(cap) / 64 + 1; }
     };
-    // the bytes loop k's buffers take for cap frames (one block: the loop, its undo, the touched frames' bits)
-    static size_t bytes(long cap) { return size_t(cap) * 8 + (size_t(cap) / 64 + 1) * 8; }
+    // the bytes loop k's buffers take for cap frames (one block: the loop, its undo, each layer's touched frames' bits)
+    static size_t bytes(long cap) { return size_t(cap) * 8 + size_t(loopUndoLayers) * (size_t(cap) / 64 + 1) * 8; }
     // its buffers: mem of bytes(cap), 8-byte aligned (the studio's, made before)
     void setBuffers(int k, void* mem, long cap);
     // the engine's clock for this block
@@ -63,13 +77,18 @@ public:
         int n = 0;
         double sr = 48000;
         double late16 = 0;    // (section 69) how late the input is against the song, in sixteenths: the output's delay
-                              // (PDC), so what is played to what is heard is written where it was heard
+                              // (PDC) and the interface's round trip (its input and output latency, and the hand trim),
+                              // so what is played to what is heard is written where it was heard (negative: early)
+        int sel = 0;          // the selected loop (MONITOR's route)
     };
     // a loop told what to do (the audio thread, at a block's start). playing: the transport; canFree: it is stopped and
     // the tempo is ours to set (no host clock leads). Returns true when the transport should start (REC while stopped)
     bool act(int k, int a, bool playing, bool canFree, double sr);
     void setLevel(int k, float v) { if (ok(k)) L[k].level = v < 0 ? 0 : v > 2 ? 2 : v; }
     void setFade(int k, float v) { if (ok(k)) L[k].fade = v < 0 ? 0 : v > 1 ? 1 : v; }
+    // MONITOR: the input added to the selected loop's output (its track's span, before its inserts, or the master's)
+    void setMonitor(bool on) { monitor = on; }
+    bool monitoring() const { return monitor; }
     void setTrack(int k, int t) { if (ok(k)) L[k].track = t < -1 ? -1 : t; }
     // a free loop finished: the tempo it asks for (0 none), taken once; the transport starts at `at` (sixteenths)
     double takeTempo() { const double b = tempoReq; tempoReq = 0; return b; }
@@ -83,17 +102,23 @@ public:
     const Loop& loop(int k) const { return L[k]; }
     int track(int k) const { return L[k].track; }
     void reset(); // every loop empty (the buffers kept)
+    // a loop saved with the song, back: frames of stereo 16-bit at the engine's rate (copied in), steps long, its frame 0
+    // at `at` round its length; stopped or playing; ver its version (the studio's). False when it does not fit
+    bool load(int k, const int16_t* pcm, long frames, double steps, double at, bool stopped, unsigned ver);
     // a loop's frames as they play now, forwards (REVERSE applied): stereo floats; false when there is nothing to copy
     bool copy(int k, float* out, long maxFrames, long& frames) const;
 
 private:
     Loop L[numLoops];
     double tempoReq = 0, rate = 48000;
+    bool monitor = false;
     bool ok(int k) const { return k >= 0 && k < numLoops; }
     void startDub(Loop& l);
     void endRec(Loop& l, long frames, double steps, int next);
     void finishFree(Loop& l, double sr);
     void runJob(Loop& l);
+    void resetUndo(Loop& l, bool base);
+    static void flags(Loop& l);
 };
 
 } // namespace s88

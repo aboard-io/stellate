@@ -18,12 +18,15 @@ namespace s88 { class Studio; }
 
 namespace s88m {
 
+// the steady clock, ns: the time MIDI out is stamped with (MidiOut88, host::midiSend)
+int64_t steadyNs();
 struct MidiRing;
+class MidiOut88;
 
 class Snd88 : public Device {
 public:
     static constexpr int kRate = 48000, kBlock = 256;
-    Snd88(s88::Studio& s, MidiRing& m);
+    Snd88(s88::Studio& s, MidiRing& m, MidiOut88& o);
     ~Snd88() override;
     bool openLive();   // the SDL3 audio stream; false if there is no audio device
     void closeLive();
@@ -44,11 +47,12 @@ public:
     void finishWav();
 
 private:
-    void render(float* interleaved, int n);
+    void render(float* interleaved, int n, int64_t heardNs);
     static void pull(void* self, SDL_AudioStream* s, int additional, int total);
     static void push(void* self, SDL_AudioStream* s, int additional, int total);
     s88::Studio& studio;
     MidiRing& midi;
+    MidiOut88& out;
     SDL_AudioStream* stream = nullptr;
     SDL_AudioStream* inStream = nullptr;
     std::vector<float> L, R, inter, inL, inR, inInter;

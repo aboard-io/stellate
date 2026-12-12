@@ -9,12 +9,13 @@ const fs = require('fs'), path = require('path');
 const LEVELS = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'levels.json'), 'utf8')); } catch (e) { return {}; } })();
 const gain = d => Math.pow(10, d / 20);
 const r1 = x => Math.round(x * 10) / 10;
-// kind: 'patches' | 'kits'; list: the presets ({name, patch} or {name, kit}), changed in place and returned
+// kind: 'patches' | 'kits' | 'inserts'; list: the presets ({name, patch} or {name, kit}), changed in place and returned
 exports.applyPresetLevels = (kind, list) => {
   const t = LEVELS[kind] || {};
   for (const p of list) {
     const d = t[p.name];
     if (d == null) continue;
+    if (p.insert) { p.insert.gain = d; continue; }   // (spec 74) an insert preset: its wet's trim, dB
     if (p.kit) p.kit.forEach(k => { k.gain = d; });  // patch.gain: dB, applied by the MXA-88 per track
     else if (p.patch) p.patch.gain = d;
     p.level = d;

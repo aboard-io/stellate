@@ -646,7 +646,7 @@ V.mangleStrip = mangleStrip; // (SOUND's MANGLE tab: the same strip on an operat
 // a destination picked in two steps: the group (M.DEST_GROUPS, then the pattern's mangles), then the parameter
 /** @param {CommandCtx} c @param {string} cmd @param {CommandArgs} args @returns {MenuItem[]} */
 function destItems(c, cmd, args) {
-  const groups = (M.DEST_GROUPS || []).filter(g => c.drum || g !== 'PADS').map(g => ({ label: (M.DEST_GROUP_NAMES || {})[g] || g, icon: 'folder', hint: String(M.destsIn(g).length), tip: 'What it moves in ' + g, list: M.destsIn(g).map(x => x.id) }));
+  const groups = (M.DEST_GROUPS || []).filter(g => c.drum || g !== 'PADS').map(g => ({ label: (M.DEST_GROUP_NAMES || {})[g] || g, icon: 'folder', hint: String(M.destsIn(g).filter(x => window.S88App.destShown(x.id)).length), tip: 'What it moves in ' + g, list: M.destsIn(g).filter(x => window.S88App.destShown(x.id)).map(x => x.id) }));
   const mg = mangleDsts(c); if (mg.length) groups.push({ label: 'MANGLES', icon: 'pMangle', hint: String(mg.length), tip: 'Mangle parameters', list: mg });
   return groups.map(g => ({ label: g.label, icon: g.icon, hint: g.hint, tip: g.tip, act: () => {
     const items = g.list.map(dst => Object.assign(C.itemOpts(cmd, Object.assign({}, args, { dst })), { cmd, args: Object.assign({}, args, { dst }), label: V.destLabel != null && !/^MANGLE /.test(dst) ? V.destLabel(dst, c.t, true) : dstLabel(c, dst) }));

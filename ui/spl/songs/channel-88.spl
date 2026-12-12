@@ -143,9 +143,9 @@ song.swing value=50
 song.key value=0
 song.scale value="MAJOR"
 mix.gain value=-2
-preset.load for="fx" slot=0 name="SMALL HALL"
-preset.load for="fx" slot=1 name="ECHO 1/8 DOT"
-preset.load for="fx" slot=2 name="ENSEMBLE"
+preset.load for="fx" slot=2 name="SMALL HALL"
+preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
+preset.load for="fx" slot=1 name="ENSEMBLE"
 tracks(8)
 
 # ---- the changes: four sequences of four bars, a bar a chord
@@ -176,7 +176,7 @@ let goodnight = [F, G, C, C]
 let goodnightRoots = [29, 31, 36, 36]
 
 # ---- the drums, with a studio audience on the downbeats
-drums(0, "DRUMS", "12-BIT", 84, [10, 0, 0])
+drums(0, "DRUMS", "12-BIT", 84, [0, 0, 10])
 preset.load for="insert" name="STUDIO AUDIENCE" t=0
 let plain = {K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}
 let push2 = {K: "x..x....x.x.....", S: "....x.......x...", C: "....x.......x...", H: "x.x.x.x.x.x.x.x.", O: "..............x."}
@@ -214,7 +214,7 @@ pattern.new
 pattern("GOOD NIGHT", 64, bassline(goodnightRoots, held))
 
 # ---- the pad: a chord a bar, wider than the room and a third-generation copy
-setup(2, 0, "PAD", 30, [30, 0, 25])
+setup(2, 0, "PAD", 30, [0, 25, 30])
 preset.load for="patch" name="CHORUS PAD" t=2
 preset.load for="insert" name="WIDER THAN THE ROOM" t=2
 preset.load for="insert" name="THIRD GENERATION" t=2
@@ -238,7 +238,7 @@ pattern("GOOD NIGHT", 64, comp(goodnight, [[0, 16, 78]], 0))
 fade("LEVEL", ramp(64, 38, 10))
 
 # ---- the bells: the station's chime, drops in the verse (each a dropped ball), the chords run up in the chorus
-setup(3, 0, "BELLS", 44, [22, 14, 0])
+setup(3, 0, "BELLS", 44, [14, 0, 22])
 preset.load for="patch" name="FM BELL" t=3
 preset.load for="insert" name="DROPPED BALL" t=3
 track.pan t=3 value=28
@@ -260,7 +260,7 @@ pattern("LAST CHIME", 64, line([[32, 79, 4], [36, 76, 4], [40, 72, 8], [48, 84, 
 
 # ---- the lead: a flute that answers the forecast's lines, and has the sponsor's last two bars; its echoes come back
 # in the wrong order
-setup(4, 1, "LEAD", 70, [24, 0, 0])
+setup(4, 1, "LEAD", 70, [0, 0, 24])
 preset.load for="patch" name="FM FLUTE" t=4
 preset.load for="insert" name="LOST IN THE MAIL" t=4
 insert.mix slot=0 t=4 value=30
@@ -287,7 +287,7 @@ pattern.new
 pattern("LAST", 64, [n(32, 60, 4, 112), n(32, 48, 4, 112)])
 
 # ---- the announcer: the BREATHER, a rental copy. Four lines of two bars, a syllable a note
-singer(6, "ANNOUNCER", 14, 96, -8, [14, 0, 0])
+singer(6, "ANNOUNCER", 14, 96, -8, [0, 0, 14])
 preset.load for="insert" name="RENTAL COPY" t=6
 pattern.name value="STAY TUNED"
 pattern.len value=64
@@ -309,7 +309,7 @@ sing(line([[0, 41, 6], [8, 45, 8], [16, 43, 4], [20, 43, 4], [24, 43, 8], [32, 4
 
 # ---- the weather: COCAINE, fast and pushed sharp, each repeat clickier than the last. The chorus, four lines (the
 # karaoke fills a line of 26 letters word by word: each is written to fill one, so the screen breaks where the tune does)
-singer(7, "WEATHER", 16, 74, 10, [16, 10, 0])
+singer(7, "WEATHER", 16, 74, 10, [10, 0, 16])
 preset.load for="insert" name="CLICKY PONG" t=7
 insert.mix slot=0 t=7 value=25
 pattern.name value="FORECAST"

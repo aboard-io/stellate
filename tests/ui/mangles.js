@@ -73,7 +73,7 @@ module.exports = (H, assert) => {
         assert.deepStrictEqual([own.name, own.knobs, own.defaults, own.kind, own.nm, own.error], [p.name, p.knobs, p.defaults, p.kind, p.nm, p.error], k + ': opened, the program its script makes');
         assert(own.nm.some(q => NT.OPS[q[0]][0] === 'EMIT'), k + ': more than one note of one (an EMIT)');
         await opened(k); H.page('design'); C.exec('design.tool', { value: 3 }); U.design.prog = 0; C.exec('design.view', { value: 2 }); H.frames(2);
-        const src = A.designText(M.song.micro[0]); assert(src.includes('mangle ' + k) && /copies = /.test(src), k + ' as SPL: ' + src);
+        const src = A.designText(M.song.micro[0]); assert(src.includes('mangle ' + k) && /copies = /.test(src) && src.includes('# ' + k + ': the machine\'s own'), k + ' as SPL, as its script writes it, comments too: ' + src);
         assert(H.hit('dz.text') && H.hit('dz.apply'), k + ': the text and APPLY'); lints(k + ' as SPL');
         const r = await A.designFromText(src); assert(r.ok && M.song.micro[M.song.micro.length - 1].nm.length && JSON.stringify(M.song.micro[M.song.micro.length - 1].nm) === JSON.stringify(own.nm), k + ': its text makes it again, the same program: ' + r.error);
         U.design.view = 0;
@@ -81,8 +81,28 @@ module.exports = (H, assert) => {
       // a fork: ECHO with more repeats, USEd on the pattern in front
       await opened('ECHO'); C.exec('design.use', {}); H.frames(1);
       const t = U.track, m = (M.song.tracks[t].patterns[M.song.tracks[t].cur || 0].mangles || []).find(x => x.type === 'USER');
-      assert(m && m.prog === 0 && m.p.k2 === 2 && m.p.k4 === 12, 'USE: ECHO as a USER mangle, its knobs where the factory\'s start'); assert.deepStrictEqual(S.validate(M.song), [], 'the song valid');
+      assert(m && m.prog === 0 && m.p.k2 === 2 && m.p.k4 === 24, 'USE: ECHO as a USER mangle, its knobs where the factory\'s start'); assert.deepStrictEqual(S.validate(M.song), [], 'the song valid');
       H.page('design'); C.exec('design.tool', { value: 3 }); H.frames(2); lints('MANGLER DESIGN with ECHO open');
+    } finally { U.design.view = 0; Doc.load(start); H.frames(1); }
+  };
+  T['mangle-spl: an EFFECT written in SPL, run through the real commands, is a design a USER insert plays; its SPL view the block as written'] = async () => {
+    const start = V.clone(M.song), edir = path.join(__dirname, '..', '..', 'ui', 'spl', 'effects');
+    try {
+      for (const f of scripts(edir)) {
+        const p = await made(path.join(edir, f + '.spl')), r = window.S88Micro.verify(p);
+        assert(p.tool === 'MUSIC EFFECT' && r.ok && p.cost === r.cost && p.code.some(c => c[0] === 'SAMPLE') && /^effect /m.test(p.spl || '') && !p.graph, f + ': a program, checked, the block kept: ' + JSON.stringify([p.tool, r, (p.spl || '').slice(0, 40)]));
+        H.page('design'); C.exec('design.tool', { value: 2 }); U.design.prog = 0; H.frames(2); lints(f + ' open on DESIGN');
+        assert(H.hit('dz.text') && H.hit('dz.apply'), f + ': shown as its SPL, to edit');
+        const src = A.designText(M.song.micro[0]); assert(src.startsWith('spl 2\n') && src.includes('# ') && src.includes('end'), f + ': its text the block with its comments');
+        const again = await A.designFromText(src.replace(/knob (\w+) = \d+/, 'knob $1 = 7')); assert(again.ok && M.song.micro.length === 1 && M.song.micro[0].defaults[0] === 7, f + ': APPLY makes it again from the text, in its place: ' + again.error);
+        const t = U.track; C.exec('design.use', {}); H.frames(1);
+        const ins = A.inserts(M.song.tracks[t]).find(x => x.type === 'USER');
+        assert(ins && ins.prog === 0, f + ': USE puts it on the track as a USER insert'); assert.deepStrictEqual(S.validate(M.song), [], 'the song valid');
+      }
+      // the walk's way in: a program given whole, refused when the engine would refuse it
+      await C.exec('song.init', {}, { confirmed: true });
+      assert(!C.can('design.program', { prog: { mc: 4, name: 'X', lines: [], init: [], code: [['SAMPLE', 0, 0, 0]] } }), 'a program the engine refuses is refused');
+      assert(C.exec('design.program', C.get('design.program').gen(C.ctx(), Math.random)) !== false && M.song.micro.length === 1 && M.song.micro[0].spl, 'its own example added');
     } finally { U.design.view = 0; Doc.load(start); H.frames(1); }
   };
   return T;

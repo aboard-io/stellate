@@ -54,7 +54,7 @@ std::string Stellate88::bootLogJson() const {
     return a.dump();
 }
 
-Stellate88::Stellate88(const Paths& p, bool headless) : paths(p), fdc(studio), snd(studio, io.midi), seq(studio, fdc) {
+Stellate88::Stellate88(const Paths& p, bool headless) : paths(p), fdc(studio), snd(studio, io.midi, io.out), seq(studio, fdc) {
     fdc.headless = headless;
     // the devices as they were built (the stamps between them, Stellate88.h), then CPU A
     logBoot("dev:snd", "SOUND CHIPS", "ISD-88 x" + std::to_string(s88::numTracks) + ", DSP-88, MXA-88", "bt:isd", m0.t, m1.t - m0.t);

@@ -114,6 +114,7 @@
 //   loop(k, act) -> bool   act: REC PLAY DUB STOP CYCLE (the footswitch) UNDO REDO CLEAR HALF DOUBLE REVERSE
 //   loopSet(k, 'level' 0..200 | 'fade' 0..100 | 'track' -1..15, value)   loopSelect(k)   loopCc(cc, -1 none)   loopLearn(on)
 //   loopKeep(k, t, bar) -> the take's id (-1): the loop a take, a clip on AUDIO track t
+//   loopIo({io, trim, monitor}) -> {io, trim, monitor}: the round trip (samples reported), its hand trim (ms), MONITOR (61.5)
 // RESAMPLE TO CUBE (section 46): a track's sound, or a take's region, as a cube (8 x 4 x 8 frames of 1024 points)
 //   audioCube(t, name) -> bool (started)   audioCubeStatus() -> {state 0 idle, 1 rendering; done, of; id (0 none, -1 failed)}
 //   audioCubeCancel()   audioCubeTake(id, from, to, name) -> the cube's id (-1)   audioCubePicture(id) -> [base64 int8 x 256]
@@ -395,6 +396,8 @@ let pdcOn = true;
 Object.defineProperty(M, 'pdc', { get: () => pdcOn, set: v => { pdcOn = !!v; call('settings', { pdc: pdcOn ? 1 : 0 }); try { if (!juce && typeof localStorage !== 'undefined') localStorage.setItem(PDC_KEY, pdcOn ? '1' : '0'); } catch (e) { /* kept for this run */ } } });
 // how far behind the transport what is heard is (the PDC's delay), in sixteenths: the picture waits for the sound
 M.lateSteps = () => { const p = M.status && M.status.mix && M.status.mix.pdc; return p && p.total > 0 ? p.total / M.stepSamples() : 0; };
+// where the song is as heard (the transport less the PDC's delay, not before 0): the position, the playheads
+M.heardSteps = () => { const p = T.posSteps || 0, l = M.lateSteps(); return l > 0 && p > 0 ? Math.max(0, p - l) : p; };
 
 // where a host parameter lives in the song, as a path (a drum track's patch-level ones are its patch's, as paramSet has it)
 /** @type {(s: Song, i: number) => (string | number)[]} */
@@ -458,7 +461,11 @@ function onStatus(raw) {
   if (songVersion >= 0 && st.songVersion !== songVersion) fetchSong('RECORDED').then(() => { M.onRecord && M.onRecord(); });
   songVersion = st.songVersion;
   if (st.cube) Object.assign(M.cubeJob, st.cube);
-  if (st.looper) { M.looper.sel = st.looper.sel; M.looper.cc = st.looper.cc; M.looper.learn = !!st.looper.learn; if (Array.isArray(st.looper.loops)) M.looper.loops = st.looper.loops; }
+  if (st.looper) {
+    const lp = st.looper; M.looper.sel = lp.sel; M.looper.cc = lp.cc; M.looper.learn = !!lp.learn; if (Array.isArray(lp.loops)) M.looper.loops = lp.loops;
+    M.looper.monitor = !!lp.monitor; M.looper.io = lp.io | 0; M.looper.trim = lp.trim | 0; M.looper.late = lp.late | 0;
+    if (M.onLoops) M.onLoops();
+  }
   if (st.audioRec) { Object.assign(M.audioRec, st.audioRec); if (st.audioRec.media !== mediaVersion) { mediaVersion = st.audioRec.media; refreshTakes(); } }
   if (samplesVersion >= 0 && st.samplesVersion !== samplesVersion) refreshSamples();
   syncCards();
@@ -493,13 +500,16 @@ M.audioGc = ids => call('audioGc', ids || []);
 // M.loopCc(cc), M.loopLearn(on), M.loopKeep(k, t, bar) (the song sent first: the engine adds the clip to it)
 /** @returns {LoopState} */
 const emptyLoop = () => ({ state: 'EMPTY', pend: null, frames: 0, steps: 0, pos: 0, level: 100, fade: 100, peak: 0, track: -1, rev: false, undo: false, redo: false, ready: false });
-M.looper = { sel: 0, cc: 80, learn: false, loops: [emptyLoop(), emptyLoop(), emptyLoop(), emptyLoop()] };
+M.looper = { sel: 0, cc: 80, learn: false, loops: [emptyLoop(), emptyLoop(), emptyLoop(), emptyLoop()], monitor: false, io: 0, trim: 0, late: 0 };
 M.loop = (k, act) => call('loop', k, act);
 M.loopSet = (k, key, v) => call('loopSet', k, key, v);
 M.loopSelect = k => call('loopSelect', k);
 M.loopCc = cc => call('loopCc', cc);
 M.loopLearn = on => call('loopLearn', on ? 1 : 0);
 M.loopKeep = (k, t, bar) => { M.flush(); return call('loopKeep', k, t, bar); };
+// (61.5) MONITOR, the round trip (io: samples the shell reports) and its hand trim (ms); M.onLoops: the screen's, each status
+M.loopIo = o => call('loopIo', o || {});
+M.onLoops = null;
 // RESAMPLE TO CUBE (section 46): M.cubeJob as the status says it; M.audioCube(t, name) -> the cube's id when it is done
 // (-1: refused or no room), asking until it is: each ask renders a slice too (paced by the engine's answer: the browser's
 // worklet answers between its blocks), so it goes on where nothing calls idle()
@@ -579,7 +589,7 @@ async function refreshSamples() { // the library comes from samples.json/wav; sa
 // ------------------------------------------------------------------ THE GM CARD (section 58)
 // M.cards: the cards of samples in the machine, as the engine says ({GM: {in, programs, drums, samples, bytes}});
 // M.card(name, on) puts one in or takes it out. The song asks for each card by its own bit in song.machine (THE GM CARD
-// machine.gm; THE ARCHIVE CARD, section 72, machine.archive): syncCards (each status) puts one in or takes it out to
+// machine.gm; THE ARCHIVE CARD, section 76, machine.archive): syncCards (each status) puts one in or takes it out to
 // match, once a change (a failure is said, M.cardError, and not tried again until the song asks again)
 /** @type {Record<string, any>} */
 M.cards = {};
@@ -638,9 +648,10 @@ M.midiSetup = c => {
   const clock = (c.clock || []).reduce((m, on, p) => m | (on ? 1 << p : 0), 0), offsets = (c.offset || []).map(x => Math.round(+x || 0));
   if (web && web.midiSetup) return web.midiSetup(c); // (it tells the engine too)
   if (juce && c.src != null) call('settings', { syncToHost: c.src === 1 ? 1 : 0 });
-  return call('midiOut', { clock, offsets });
+  if (juce) return call('midiOut', { clock, offsets });
+  return call('midiOut', { clock, offsets, clockIn: c.src === 1 ? 1 : 0 }); // (the native machine: the engine reads MIDI clock in, 60.4)
 };
-M.midiClock = () => (web && web.midiClock ? web.midiClock() : null);
+M.midiClock = () => (web && web.midiClock ? web.midiClock() : M.status && /** @type {any} */ (M.status).clockIn || null);
 // system-exclusive (spec 70): a voice or a bank out to port 1..4's device (none: every output), how many it went to;
 // M.onMidiSysex, set by the screen, gets each that comes in
 M.midiSysex = (b, port) => (web && web.midiSysex ? web.midiSysex(b, port || 0) : 0);

@@ -2,6 +2,7 @@
 #include "Fdc88.h"
 #include "Files.h"
 #include "Fonts88.h"
+#include "Host.h"
 #include "Io88.h"
 #include "Json.h"
 #include "Seq88.h"
@@ -269,6 +270,22 @@ JSValue n_midi(JSContext* c, JSValueConst, int argc, JSValueConst* argv) {
     if (gIo) gIo->midiIn(uint8_t(I(c, ARG(0))), uint8_t(I(c, ARG(1))), uint8_t(I(c, ARG(2))));
     return JS_UNDEFINED;
 }
+// MIDI out (spec 60): the computer's destinations, as Web MIDI's outputs ({inputs, outputs: [{id, name}]}, by name;
+// the inputs are every source, always in); and each port's destination (a JSON array of four names, '' none)
+JSValue n_midiPorts(JSContext* c, JSValueConst, int, JSValueConst*) {
+    s88::Json outs = s88::Json::array();
+    for (const std::string& d : host::midiDestinations()) { s88::Json o = s88::Json::object(); o.set("id", d); o.set("name", d); outs.push(o); }
+    s88::Json r = s88::Json::object();
+    r.set("inputs", s88::Json::array());
+    r.set("outputs", outs);
+    const std::string s = r.dump();
+    return JS_NewStringLen(c, s.data(), s.size());
+}
+JSValue n_midiRoute(JSContext* c, JSValueConst, int argc, JSValueConst* argv) {
+    const s88::Json a = s88::Json::parse(S(c, ARG(0)));
+    if (gIo && a.isArray()) for (size_t p = 0; p < 4 && p < a.size(); ++p) gIo->out.route(int(p), a[p].isString() ? a[p].str() : std::string());
+    return JS_UNDEFINED;
+}
 } // namespace
 
 CpuA::CpuA(Vdp88& v, Seq88& s, Io88& io, std::string ui, std::string js, std::string storePath)
@@ -285,7 +302,7 @@ CpuA::CpuA(Vdp88& v, Seq88& s, Io88& io, std::string ui, std::string js, std::st
         { "surface", n_surface }, { "resize", n_resize }, { "free", n_free }, { "colour", n_colour }, { "palette", n_palette },
         { "clip", n_clip }, { "fill", n_fill }, { "rects", n_rects }, { "clear", n_clear }, { "pattern", n_pattern }, { "copy", n_copy },
         { "line", n_line }, { "pxLines", n_pxLines }, { "pxFillPoly", n_pxFillPoly }, { "pxDisc", n_pxDisc }, { "pxRing", n_pxRing }, { "text", n_text }, { "measure", n_measure }, { "font", n_font }, { "decodePng", n_decodePng },
-        { "call", n_call }, { "midi", n_midi }, { "sampleRate", n_sampleRate },
+        { "call", n_call }, { "midi", n_midi }, { "midiPorts", n_midiPorts }, { "midiRoute", n_midiRoute }, { "sampleRate", n_sampleRate },
         { "readFile", n_readFile }, { "storeGet", n_storeGet }, { "storeSet", n_storeSet }, { "storeRemove", n_storeRemove }, { "storeKeys", n_storeKeys },
         { "zlib", n_zlib }, { "utf8Encode", n_utf8Encode }, { "utf8Decode", n_utf8Decode }, { "btoa", n_btoa }, { "atob", n_atob },
         { "fromBase64", n_fromBase64 }, { "clock", n_clock }, { "log", n_log }, { "machineLog", n_machineLog }, { "machineLogVersion", n_machineLogVersion }, { "bootMode", n_bootMode }, { "unsupported", n_unsupported },

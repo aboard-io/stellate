@@ -88,13 +88,13 @@ song.scale value="MINOR"
 mix.gain value=2
 # the changes, a bar each: A minor twice, F, G
 sequence(0, [["I", "MIN"], ["I", "MIN"], ["VI", "MAJ"], ["VII", "MAJ"]])
-preset.load for="fx" slot=0 name="DRUM ROOM"
-preset.load for="fx" slot=1 name="ECHO 1/8 DOT"
-preset.load for="fx" slot=2 name="SLOW PHASER"
+preset.load for="fx" slot=2 name="DRUM ROOM"
+preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
+preset.load for="fx" slot=1 name="SLOW PHASER"
 tracks(5)
 
 # ---- the kit: four on the floor; then hats and a clap; then the open hat and the ride
-drums(0, "KIT", "CLUB", 74, [8, 0, 0])
+drums(0, "KIT", "CLUB", 74, [0, 0, 8])
 preset.load for="insert" name="GLUE" t=0
 pattern("KICK", 16, kit(0, {K: "x...x...x...x..."}))
 pattern.new
@@ -110,7 +110,7 @@ let ticks = {H: "x.x.x.x.x.x.x.x."}
 pattern("BREAK", 64, kit(0, ticks) + kit(1, ticks) + kit(2, ticks) + kit(3, roll))
 
 # ---- the line, by hand: two bars. The first bar asks, the second answers a third higher and falls back
-voice(1, 1, "ACID", "ACID BOX", 14, [8, 28, 0])
+voice(1, 1, "ACID", "ACID BOX", 14, [28, 0, 8])
 preset.load for="insert" name="TAPE DRIVE" t=1
 let asks = [acid(0, 0, 1, 0, 1), acid(1, 0, 1, 0, 0), acid(3, 10, 1, 0, 0), acid(4, 12, 2, 1, 1), acid(7, 7, 1, 0, 0), acid(8, 0, 1, 0, 1), acid(10, 3, 1, 0, 0), acid(11, 5, 2, 1, 0), acid(13, 7, 1, 0, 1), acid(14, 10, 1, 0, 0), acid(15, 12, 1, 1, 0)]
 let answers = [acid(0, 0, 1, 0, 1), acid(2, 0, 1, 0, 0), acid(3, 15, 2, 1, 1), acid(6, 12, 1, 0, 0), acid(7, 10, 1, 1, 0), acid(8, 8, 2, 0, 1), acid(10, 7, 1, 0, 0), acid(12, 0, 1, 0, 1), acid(13, 12, 1, 1, 0), acid(14, 7, 1, 0, 0), acid(15, 6, 1, 1, 0)]
@@ -134,7 +134,7 @@ pattern("LINE CLOSING", 32, line)
 fade("CUTOFF", ramp(32, 76, 16))
 
 # ---- the machine's line: one note, and the ACID mangle writes the rest from its SEED. SCALE keeps it in A minor
-voice(2, 1, "MACHINE", "ACID RUBBER", 38, [10, 22, 0])
+voice(2, 1, "MACHINE", "ACID RUBBER", 38, [22, 0, 10])
 track.pan t=2 value=24
 pattern("SEED 88", 16, [acid(0, 12, 1, 0, 1)])
 mangle("ACID", {seed: 88, steps: 16, density: 60, slide: 35, accent: 30, range: 2, lock: 1, note: 45})
@@ -155,7 +155,7 @@ pattern("ROOTS", 64, sub)
 mangle("DEVELOP", {word: 6, every: 4, on: 4})
 
 # ---- the stabs: the chords on the offbeats, a hand on them, moved every fourth bar (the factory's DEVELOP)
-voice(4, 0, "STABS", "RAVE STAB", 24, [22, 30, 18])
+voice(4, 0, "STABS", "RAVE STAB", 24, [30, 18, 22])
 track.pan t=4 value=10
 let stabs = []
 for c in [[57, 60, 64], [57, 60, 64], [57, 60, 65], [55, 59, 62]] as b

@@ -110,6 +110,11 @@ void Engine::runCommand(const Command& c) {
         case LOOP_SELECT: loopSel = std::clamp(c.a, 0, numLoops - 1); break;
         case LOOP_CC: loopCc = std::clamp(c.c, -1, 127); loopLearn = false; break;
         case LOOP_LEARN: loopLearn = c.c != 0; break;
+        case LOOP_MONITOR: looper.setMonitor(c.c != 0); break;
+        case LOOP_LOAD:
+            looper.load(c.a, c.pcm, long(c.cap), double(c.x), c.buf != nullptr ? double(c.buf[0]) : 0, (c.d & 1) != 0, c.u);
+            loopLoads.fetch_add(1, std::memory_order_release); // (its frames copied: the studio may free them)
+            break;
         default: if (c.b >= 0 && c.b < LA_COUNT) loopAct(c.a, c.b); break;
         }
         break;
@@ -141,7 +146,8 @@ void Engine::runLooper(int n, double p0, double sps) {
     }
     Looper::Ctx c;
     c.playing = playing; c.p0 = p0; c.sps = sps; c.n = n; c.sr = sr;
-    c.late16 = double(pdcTotal.load(std::memory_order_relaxed)) / std::max(1e-9, sps); // (section 69)
+    c.late16 = double(pdcTotal.load(std::memory_order_relaxed) + loopLate()) / std::max(1e-9, sps); // (section 69; the round trip, 61.5)
+    c.sel = loopSel;
     looper.process(c, inL, inR, oL, oR);
     loopMix = true;
     const double t = looper.takeTempo(); // (a free loop that filled its buffer)
@@ -198,6 +204,31 @@ double Engine::songSteps(int t, double p16, double& wrap) const {
 // output as the latest of the tracks to the master and the GROUPs. Everything earlier is delayed to meet it: the
 // tracks before their strips (so their sends meet too), the GROUPs before theirs, a GROUP's tracks' sends by the
 // GROUP's own latency. The sends' programs and the master add none here (the limiter's lookahead is the master's).
+// the meters as heard (section 69): each one read from as far back as its path is early of the output. A track's strip
+// is at its GROUP's input (the output's, straight to the master); a split pad's at its kit's latency; a track's
+// inserts' reduction at its latency; a GROUP's at its own
+void Engine::lagMeters(int n) {
+    auto* m = meterLag.get();
+    if (m == nullptr) return;
+    if (!pdc.comp || pdc.total == 0) { m->clear(); return; }
+    const Song& S = cur->song;
+    float v[lagK];
+    for (int t = 0; t < numTracks; ++t) {
+        v[t] = peaks[t];
+        for (int p = 0; p < 8; ++p) v[numTracks + t * 8 + p] = padPeaks[t][p];
+        v[numTracks * 9 + t] = st.mix.dynGr[t];
+    }
+    for (int g = 0; g < numGroups; ++g) v[numTracks * 10 + g] = st.mix.groupGr[g];
+    m->push(sampleClock, n, v);
+    for (int t = 0; t < S.nTracks; ++t) {
+        const int og = S.outOf(S.tracks[size_t(t)]);
+        peaks[t] = m->read(t, pdc.total - (og > 0 ? pdc.groupIn[og - 1] : pdc.total));
+        for (int p = 0; p < 8; ++p) padPeaks[t][p] = m->read(numTracks + t * 8 + p, pdc.total - pdc.padLat[t]);
+        st.mix.dynGr[t] = m->read(numTracks * 9 + t, pdc.total - pdc.trackLat[t]);
+    }
+    for (int g = 0; g < S.nGroups; ++g) st.mix.groupGr[g] = m->read(numTracks * 10 + g, pdc.total - pdc.groupLat[g]);
+}
+
 void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
     pdc = PdcPlan();
     pdc.on = pdcLoop.get() != nullptr; // (made last of the lines a song with latency needs)
@@ -277,6 +308,24 @@ void Engine::setHostClock(bool isPlaying, double hostBpm, double hostPos16) {
     host.pos16 = hostPos16;
 }
 
+// MIDI clock in (60.4, ClockIn.h): the block's clock messages read, each at its frame; then the tempo and the place the
+// clock gives for the block's start, as a host's (setHostClock). Off: the clock it gave let go once
+void Engine::clockInBlock(const MidiEvent* midi, int numMidi, int n) {
+    const bool on = clockInOn.load(std::memory_order_relaxed);
+    if (on != clkInWas) { clkIn.reset(); clkInWas = on; if (!on) clearHostClock(); }
+    if (on) {
+        const double r = sr > 0 ? sr : 48000;
+        for (int i = 0; i < numMidi; ++i) {
+            const int st = midi[i].status;
+            if (st == 0xF8 || st == 0xFA || st == 0xFB || st == 0xFC || st == 0xF2) clkIn.message(st, midi[i].d1, midi[i].d2, double(clkInFrames + uint64_t(std::max(0, midi[i].offset))) / r);
+        }
+        const ClockIn::Clock c = clkIn.advance(double(clkInFrames) / r);
+        if (c.valid) setHostClock(c.playing, c.bpm, c.pos);
+        else clearHostClock();
+    }
+    clkInFrames += uint64_t(std::max(0, n));
+}
+
 void Engine::setHostTuning(const double* hz, const char* name) {
     hostTuned = hz != nullptr;
     if (!hostTuned) return;
@@ -294,16 +343,56 @@ double Engine::keyPitch(int t, double n) const {
 
 void Engine::renderSpan(int i0, int i1) {
     if (i1 <= i0 || notesOnly) return;
+    // CHIP (63.1): with tracks on the CONSOLE bus, every track's voices first, then the bus's one mixer, then each
+    // track's DC blocker and converter (without, each track whole in turn, as ever)
+    bool bus = false;
+    for (int t = 0; t < cur->song.nTracks && !bus; ++t) bus = cur->song.tracks[size_t(t)].console && cur->song.tracks[size_t(t)].mode != MODE_AUDIO;
     for (int t = 0; t < cur->song.nTracks; ++t) {
         const double tq = profNowMs(); // (MEMORY's CPU: each track's voices)
+        trackAny[t] = false;
         if (cur->song.tracks[size_t(t)].mode == MODE_AUDIO) renderClips(t, i0, i1);
-        else if (!playing || trk[size_t(t)].nShp == 0) renderTrackVoices(t, i0, i1);
+        else if (!playing || trk[size_t(t)].nShp == 0) renderTrackVoices(t, i0, i1, !bus);
         // a shaped lane moves through its step: its value worked out each control block, from the step's place in time
-        else for (int i = i0; i < i1; i += eng::CTL) {
-            shapeLanes(t, spanP0 + i / spanSps);
-            renderTrackVoices(t, i, std::min(i1, i + eng::CTL));
+        else {
+            for (int i = i0; i < i1; i += eng::CTL) {
+                shapeLanes(t, spanP0 + i / spanSps);
+                renderTrackVoices(t, i, std::min(i1, i + eng::CTL), !bus);
+            }
         }
         prof.acc.voices[t] += profNowMs() - tq;
+    }
+    if (!bus) return;
+    consoleBus(i0, i1);
+    for (int t = 0; t < cur->song.nTracks; ++t) if (cur->song.tracks[size_t(t)].mode != MODE_AUDIO) trackTail(t, i0, i1, trackAny[t] || busAny[t]);
+}
+
+// CHIP (63.1): the CONSOLE bus. The tracks on it put their chip voices' DAC inputs in busP (the pulse DAC's) and busT
+// (the triangle-noise DAC's, weighted); summed, through the console's two non-linear DACs, and each track given the
+// part of each DAC's output its input made: a loud chord on one track squeezes the others, the noise ducks the
+// triangle across tracks, and each track still has its own strip. Then each track's own 20 Hz high-pass, as a voice's
+void Engine::consoleBus(int i0, int i1) {
+    const Song& S = cur->song;
+    const float k = float(1 - 2 * PI * 20 / sr);
+    for (int t = 0; t < numTracks; ++t) busAny[t] = false;
+    for (int i = i0; i < i1; ++i) {
+        float P = 0, T = 0;
+        for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].console) { P += busP[size_t(t * maxBlock + i)]; T += busT[size_t(t * maxBlock + i)]; }
+        const float gp = P > 0 ? consolePulse(P) / P : 0.f, gt = T > 0 ? consoleTnd(T) / T : 0.f;
+        for (int t = 0; t < S.nTracks; ++t) {
+            if (!S.tracks[size_t(t)].console || S.tracks[size_t(t)].mode == MODE_AUDIO) continue;
+            float& p = busP[size_t(t * maxBlock + i)];
+            float& q = busT[size_t(t * maxBlock + i)];
+            const float y = (p * gp + q * gt) * 13.39f * 0.3f; // (as a voice's console mix, at its VCA's 0.3)
+            p = q = 0;
+            float* d = busDc[t];
+            const float hp = y - d[0] + d[1] * k;
+            d[0] = y;
+            d[1] = std::fabs(hp) < 1e-20f ? 0.f : hp;
+            if (d[1] != 0 || y != 0) busAny[t] = true;
+            float* L = &trackBuf[size_t(t * 2 * maxBlock)];
+            L[i] += d[1];
+            L[i + maxBlock] += d[1];
+        }
     }
 }
 
@@ -351,6 +440,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     static const int dFeed = destIndex("FEED A"), dWidth = destIndex("TRACK WIDTH"), dFxp = destIndex("FX A P1");
     static const int dKeyHp = destIndex("INSERT 1 KEY HP"), dPad = destIndex("PAD 1 LEVEL");
     static const int dPlace = destIndex("TRACK AZIMUTH"); // (then ELEVATION, DISTANCE: section 67)
+    static const int dInsHi = destIndex("INSERT 1 P5"); // (spec 73: a USER insert's P5..P16, twelve an insert)
     // ---- the MXA-88 desk (section 35): the keys, taken before anything moves the tracks: a keyed track's voices (its
     // split pads with them), a keyed pad's (a split one's from its own buffer; the rest were caught as they played)
     for (int t = 0; t < S.nTracks; ++t) {
@@ -460,6 +550,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 if (!tr.genT) { inserts[t][k].process(own, aL[t], aR[t], n, clk, dice, &tctx, keyOf(own, aL[t], aR[t], kl, kd)); continue; }
                 InsertSlot is = own; // moved: its four parameters (INSERT n P1..P4), its mix, its key's high-pass
                 for (int q = 0; q < 4; ++q) is.p[q] = tmove(t, dIns + k * 5 + q, is.p[q]);
+                if (own.type == INS_USER) for (int q = 4; q < 16; ++q) is.p[q] = tmove(t, dInsHi + k * 12 + q - 4, is.p[q]);
                 is.mix = tmove(t, dIns + k * 5 + 4, is.mix);
                 is.keyHp = tmove(t, dKeyHp + k, is.keyHp);
                 inserts[t][k].process(is, aL[t], aR[t], n, clk, dice, &tctx, keyOf(is, aL[t], aR[t], kl, kd));
@@ -630,14 +721,24 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         retPrev[k] = g;
         for (int i = 0; i < n; ++i) { const float gi = g0 + dg * float(i + 1); mainL[i] += fl[i] * gi; mainR[i] += fr[i] * gi; }
     }
+    // the metronome: each click the PDC's delay after its beat, in time with the tracks (section 69); one that runs past
+    // the block's end goes on in the next
     if (click) {
-        const float a = click == 2 ? 0.25f : 0.15f, w = click == 2 ? 0.25f : 0.18f;
-        for (int i = clickAt; i < std::min(n, clickAt + 400); ++i) {
-            const float s = s88m::sin(float(i - clickAt) * w) * a * (1 - float(i - clickAt) / 400);
+        if (nClickQ < 8) clickQ[nClickQ++] = { sampleClock + uint64_t(clickAt) + uint64_t(pdc.total), click };
+        click = 0;
+    }
+    for (int q = 0; q < nClickQ;) {
+        const ClickQ& k = clickQ[q];
+        const int64_t at = int64_t(k.at) - int64_t(sampleClock);
+        if (at >= n) { ++q; continue; }
+        const float a = k.kind == 2 ? 0.25f : 0.15f, w = k.kind == 2 ? 0.25f : 0.18f;
+        for (int64_t i = std::max<int64_t>(0, at); i < std::min<int64_t>(n, at + 400); ++i) {
+            const float s = s88m::sin(float(i - at) * w) * a * (1 - float(i - at) / 400);
             mainL[i] += s;
             mainR[i] += s;
         }
-        click = 0;
+        if (at + 400 <= n) clickQ[q] = clickQ[--nClickQ];
+        else ++q;
     }
     { const double t1 = profNowMs(); prof.acc.sends += t1 - tp; tp = t1; }
     if (loopMix && pdc.on) if (PdcLine* l = pdcLoop.get()) l->run(loopBuf.data(), loopBuf.data() + maxBlock, n, pdc.total); // (PDC: the loops in time with the tracks)
@@ -699,8 +800,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
 void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n, const MidiEvent* midi, int numMidi) {
     const isd::FlushDenormals ftz; // rev B: denormals are zero on the audio thread, whatever the host set
     // MIDI out (section 60): the whole block's events, collected through its pieces, each at its frame in the whole
-    struct OutScope { Engine& e; explicit OutScope(Engine& x) : e(x) { if (e.procDepth++ == 0) { e.nMout = 0; e.outBase = 0; } } ~OutScope() { if (--e.procDepth == 0) e.outFinish(); } } outScope(*this);
+    struct OutScope { Engine& e; explicit OutScope(Engine& x) : e(x) { if (e.procDepth++ == 0) { e.nMout = 0; e.outBase = 0; e.outLate = e.pdcTotal.load(std::memory_order_relaxed); } } ~OutScope() { if (--e.procDepth == 0) e.outFinish(); } } outScope(*this);
     const int outBase0 = outBase;
+    if (procDepth == 1) clockInBlock(midi, numMidi, n); // (60.4: MIDI clock in, the engine's, for the whole block)
     // long blocks run in pieces
     int done = 0, mi = 0;
     while (n - done > maxBlock) {
@@ -966,9 +1068,13 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         inPk = std::max(inPk * s88m::pow(0.85f, float(n) / 2048), pk);
         if (ar.state != 0 && playing && mode == 1) {
             const double in16 = double(ar.inBar) * 16, out16 = ar.outBar >= 0 ? double(ar.outBar) * 16 : -1;
+            // what comes in was played to what was heard: the PDC's delay and the interface's round trip behind the
+            // transport (section 69; 61.5), so each frame is placed that much earlier on the song
+            const int late = pdcTotal.load(std::memory_order_relaxed) + loopLate();
             for (int i = 0; i < n; ++i) {
                 double wrap = 0;
-                const double s = songSteps(ar.track, p0 + double(i) / sps, wrap);
+                if (late > 0 && p0 * sps + double(i - late) < -1e-6) continue; // (before the song: what played before it)
+                const double s = songSteps(ar.track, p0 + double(i - late) / sps, wrap);
                 if (s < 0) continue;
                 if (ar.state == 1) {
                     double d = (s - in16) * sps;
@@ -983,6 +1089,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             }
         }
     }
+    if (!notesOnly) lagMeters(n);
     sampleClock += uint64_t(n);
 
     // status
@@ -1035,6 +1142,10 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     st.audioRec = ar.state; st.audioRecTrack = ar.state ? ar.track : -1; st.audioRecIn = ar.inBar; st.audioRecFrames = long(ar.len);
     st.inPeak = inPk;
     looper.status(st.loops);
+    st.loopMonitor = looper.monitoring();
+    st.clockIn = clkInWas;
+    st.clockInLock = clkInWas && clkIn.locked(double(clkInFrames) / std::max(1.0, sr));
+    st.clockInBpm = clkInWas ? float(std::round(clkIn.bpm() * 10) / 10) : 0;
     st.loopSel = loopSel; st.loopCc = loopCc; st.loopLearn = loopLearn;
     st.reduction = st.mix.limiterGr;
     o = st;

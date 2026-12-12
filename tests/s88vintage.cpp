@@ -228,6 +228,7 @@ int main() {
         std::vector<float> tone(32000);
         for (size_t i = 0; i < tone.size(); ++i) tone[i] = float(0.5 * std::sin(PI2 * 523.25 * double(i) / 32000) + 0.2 * std::sin(PI2 * 3100 * double(i) / 32000));
         int si = -1;
+        bool lib = false; // (62.5: the test sample as a library one)
         auto studio = [&](Studio& st) { // (a fresh machine a render: the same dice every time)
             st.prepare(48000, 256);
             Bank& bk = st.bankForRestore();
@@ -235,14 +236,15 @@ int main() {
             bk.samples[size_t(si)].root = 72;
             bk.samples[size_t(si)].loop = 4000;
             bk.samples[size_t(si)].loopEnd = 20011;
+            bk.samples[size_t(si)].user = !lib;
             bk.index();
             st.samplesChanged();
         };
-        auto render = [&](const std::string& extra) {
+        auto render = [&](const std::string& extra, const std::string& top = "") {
             Studio st;
             studio(st);
             const std::string op = "{\"type\":\"SAMPLE\",\"sample\":" + std::to_string(si) + ",\"keytrack\":1,\"level\":100,\"env\":{\"a\":0,\"d\":10,\"s\":100,\"r\":30}" + extra + "}";
-            const std::string song = "{\"v\":4,\"name\":\"V\",\"bpm\":120,\"tracks\":[{\"name\":\"S\",\"mode\":0,\"level\":100,\"pan\":0,\"patch\":{\"name\":\"S\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[" + op +
+            const std::string song = "{\"v\":4,\"name\":\"V\",\"bpm\":120," + top + "\"tracks\":[{\"name\":\"S\",\"mode\":0,\"level\":100,\"pan\":0,\"patch\":{\"name\":\"S\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[" + op +
                                      "]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
             st.setSong(song);
             bool h = false;
@@ -271,6 +273,22 @@ int main() {
         Song sg = songFromJson(Json::parse("{\"tracks\":[{\"name\":\"S\",\"mode\":0,\"patch\":{\"ops\":[{\"type\":\"SAMPLE\",\"sample\":" + std::to_string(si) + ",\"codec\":2}]}}]}"));
         resolveSamples(sg, st.bank());
         check(sg.tracks[0].patch.ops[0].alt != nullptr && sg.tracks[0].patch.ops[0].alt->find(si) != nullptr, "the operator carries its copy of the sample");
+        // (62.5) a library sample's loop moved for the song: on the song's copy of the bank only, and heard
+        {
+            Song ls = songFromJson(Json::parse("{\"sampleLoops\":{\"VINTAGE TEST\":[8000,16000],\"NOPE\":[1,2]},\"tracks\":[{\"name\":\"S\"}]}"));
+            Bank b = st.bank();
+            b.samples[size_t(si)].user = false;
+            applySampleLoops(ls, b);
+            const Sample& m = b.samples[size_t(si)];
+            check(ls.sampleLoops.size() == 1 && m.loop == 8000 && m.loopEnd == 16000 && st.bank().samples[size_t(si)].loop == 4000, "sampleLoops: the library sample loops where the song moved it, the machine's bank as it was");
+            Bank u = st.bank();
+            applySampleLoops(ls, u);
+            check(u.samples[size_t(si)].loop == 4000, "sampleLoops: a user sample keeps its own (its loop moves in the RAM)");
+            lib = true;
+            const auto lb = render(""), lm = render("", "\"sampleLoops\":{\"VINTAGE TEST\":[8000,16000]},"), ln = render("", "\"sampleLoops\":{\"OTHER\":[8000,16000]},");
+            lib = false;
+            check(diff(lb, ln) == 0 && diff(lb, lm) > 1e-3, "sampleLoops: the moved loop is heard (" + f3(diff(lb, lm)) + "), another name's changes nothing");
+        }
     }
     std::printf("%s\n", failures ? "VINTAGE TEST FAILED" : "VINTAGE TEST PASSED");
     return failures ? 1 : 0;

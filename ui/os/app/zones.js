@@ -86,6 +86,10 @@ C.defs('zones', [
   { id: 'zone.pedal', needs: needZone, args: { z: 'int' }, label: 'PEDAL', noIcon: 'a toggle: its word', when: (c, a) => !!Z(c, a), on: (c, a) => !!Z(c, a) && Z(c, a).pedal !== 0,
     tip: (c, a) => (Z(c, a) && Z(c, a).pedal === 0 ? 'The sustain pedal passes it by' : 'The sustain pedal holds its notes'),
     gen: gz, run: (c, a) => [O.set(['zones', a.z, 'pedal'], Z(c, a).pedal === 0 ? 1 : 0)] },
+  // THRU (60.5): the zone's keys as played, out on a port (its track's OUT channel), the pedal and the pressure with them
+  { id: 'zone.thru', needs: needZone, args: { z: 'int' }, label: 'THRU', noIcon: 'a choice', when: (c, a) => !!Z(c, a),
+    tip: (c, a) => (Z(c, a) && Z(c, a).thru ? 'Its keys go out on port ' + ['A', 'B', 'C', 'D'][Z(c, a).thru - 1] + ' as played' : 'Send its keys out as played'),
+    value: { path: (c, a) => ['zones', a.z, 'thru'], choices: () => ['OFF', 'A', 'B', 'C', 'D'] }, gen: (c, r) => { const g = gz(c, r); return g && Object.assign(g, { value: rnd(r, 5) }); } },
   // a track's MIDI channel: what it hears where no zone takes a key, and its program changes
   { id: 'track.midiCh', args: { t: 'int' }, label: 'MIDI CHANNEL', short: 'CH', noIcon: 'a choice', requires: ['track.at'], tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + "'s MIDI channel",
     value: { path: (c, a) => ['tracks', a.t, 'midiCh'], choices: () => A.TRACK_CH }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, 17) }) },
@@ -128,7 +132,7 @@ const portOk = (/** @type {CommandArgs} */ a) => a.p >= 0 && a.p < 4;
 if (M.ready) M.ready.then(() => {
   if (M.plugin) return Promise.resolve(M.call ? M.call('midiOut', {}) : null).then(r => { if (r && typeof r === 'object') { for (let p = 0; p < 4; ++p) { MS.clock[p] = (r.clock >> p) & 1; MS.offset[p] = (r.offsets || [])[p] | 0; } } });
   if (MS.web && M.enableMidi) return Promise.resolve(M.enableMidi()).then(ok => { U.zones.midi = ok ? 1 : 0; A.midiApply(); });
-  if (MS.clock.some(Boolean) || MS.offset.some(Boolean)) A.midiApply();
+  if (MS.clock.some(Boolean) || MS.offset.some(Boolean) || MS.out.some(Boolean)) A.midiApply(); // (the native machine: its ports' destinations too)
 }).catch(() => {});
 
 C.defs('zones', [

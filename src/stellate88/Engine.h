@@ -8,6 +8,7 @@
 #pragma once
 #include "Audio.h"
 #include "Looper.h"
+#include "ClockIn.h"
 #include "Converter.h"
 #include "Prof.h"
 #include "Fx.h"
@@ -27,6 +28,7 @@
 #include <vector>
 
 namespace s88 {
+namespace kind { struct Lfo; }
 struct VoiceBlock;
 struct LiveRt;
 
@@ -63,8 +65,10 @@ private:
 };
 
 // a Command::Loop's b past the acts: its buffers (pcm: Looper::bytes(cap)), its level and FADE (x), the track it
-// plays through (c, -1 the master), the loop the footswitch works (a), the footswitch's MIDI CC (c, -1 none), LEARN it
-enum { LOOP_BUFFERS = 100, LOOP_LEVEL, LOOP_FADE, LOOP_TRACK, LOOP_SELECT, LOOP_CC, LOOP_LEARN };
+// plays through (c, -1 the master), the loop the footswitch works (a), the footswitch's MIDI CC (c, -1 none), LEARN it,
+// MONITOR (c), a loop saved with the song back (pcm: cap frames at the engine's rate; x its steps, u its version, d bit 0
+// stopped; its place in Command::buf[0], as a float: sixteenths round its length)
+enum { LOOP_BUFFERS = 100, LOOP_LEVEL, LOOP_FADE, LOOP_TRACK, LOOP_SELECT, LOOP_CC, LOOP_LEARN, LOOP_MONITOR, LOOP_LOAD };
 
 struct Command {
     enum Type : uint8_t {
@@ -135,7 +139,10 @@ struct Status {
     // ---- THE LOOPER (section 60): each loop; the one the footswitch works, its MIDI CC (-1 none), LEARN waiting
     LoopStatus loops[numLoops];
     int loopSel = 0, loopCc = 80;
-    bool loopLearn = false;
+    bool loopLearn = false, loopMonitor = false;
+    // ---- MIDI clock in, the engine's (section 60.4: the native machine): leading, locked, its tempo
+    bool clockIn = false, clockInLock = false;
+    float clockInBpm = 0;
     float reduction = 0;
     int healed = 0;        // blocks whose mix went NaN or infinite, zeroed with the effects reset (Process.cpp)
     float vidMod[32] = {}; // the routes' and lanes' moves on the VSE-88's channels (VID n FADER .. SPEED), summed over the tracks
@@ -205,6 +212,12 @@ public:
     // frames as it plays now (stereo floats at the engine's rate) and its length in sixteenths, for KEEP
     bool looperTempo(double& b) { const double v = loopTempoOut.exchange(0); if (v <= 0) return false; b = v; return true; }
     bool loopCopy(int k, std::vector<float>& out, double& steps) const;
+    // the interface's round trip the looper records earlier by (section 61.5): what the shell reports (samples: a
+    // browser's base and output latency and its microphone's, the native machine's device buffers; the plugin has none
+    // to read) and the hand trim (ms, + earlier, - later)
+    std::atomic<int> ioLatency { 0 }, loopTrimMs { 0 };
+    int loopLate() const { const double t = loopTrimMs.load(std::memory_order_relaxed) * sr / 1000; return ioLatency.load(std::memory_order_relaxed) + int(t < 0 ? t - 0.5 : t + 0.5); }
+    std::atomic<unsigned> loopLoads { 0 }; // the saved loops taken (the studio frees each one's frames after)
 
     // tape: the last 30 s of the master, mono
     size_t tapeLength() const { return tapeLen.load(std::memory_order_acquire); }
@@ -237,6 +250,18 @@ public:
     int midiOut(const MidiOut*& ev) const { ev = mout; return nMout; }
     std::atomic<int> clockOutMask { 0 }; // bit p-1: port p gets the MIDI clock (24 a beat), start, stop, continue, song position
     std::atomic<int> outOffsetMs[4] {};   // each port's offset, ms (later: positive; the plugin delays by it, the browser times by it)
+    // (60.3) each port's delay in samples at sr for offsets ms: a negative offset delays everything else instead (the
+    // ports, and the audio by the lead returned, which the plugin reports to its host as latency)
+    static int midiPortDelays(const int ms[4], double sr, int out[4]) {
+        int lo = 0;
+        for (int p = 0; p < 4; ++p) lo = ms[p] < lo ? ms[p] : lo;
+        for (int p = 0; p < 4; ++p) { const double d = double(ms[p] - lo) * sr / 1000; out[p] = int(d + 0.5); }
+        const double l = double(-lo) * sr / 1000;
+        return int(l + 0.5);
+    }
+    // (60.4) MIDI clock in read by the engine: the clock's messages among process()'s MIDI lead the tempo and the place,
+    // as a host's clock does. The native machine turns it on (midiOut {clockIn}); a browser reads it in its worklet
+    std::atomic<bool> clockInOn { false };
     // ---- MTS-ESP (2b.4): the DAW's tuning, each key's frequency (nullptr: none), and its scale's name; the audio
     // thread, before process(), each block. It plays where neither the song nor the track has a tuning of its own
     // (the local tuning wins, as MTS-ESP asks), and never on a DRUMS track.
@@ -297,7 +322,16 @@ public:
 private:
     Prof prof; // MEMORY's CPU (Prof.h)
     // Engine.cpp (the voices)
-    void renderTrackVoices(int t, int i0, int i1);
+    void renderTrackVoices(int t, int i0, int i1, bool tail = true);
+    void trackTail(int t, int i0, int i1, bool any); // (the voices' DC blocker and the track's converter, after its voices)
+    // ---- CHIP (63.1): the CONSOLE bus. The voices of its tracks put what goes into the console's two DACs here (each
+    // track's, numTracks * maxBlock), not through their own mix; consoleBus() runs the one mixer on their sum and gives
+    // each track its share, before the track's DC blocker and converter
+    std::vector<float> busP, busT;
+    float busDc[numTracks][2] = {};
+    bool busAny[numTracks] = {};
+    bool trackAny[numTracks] = {};
+    void consoleBus(int i0, int i1);
     void paraShared(int t, int i0, int i1); // PARAPHONIC (section 65): the shared filter and VCA
     // ---- the MXA-88 desk (section 35): which pads of each DRUMS track play into their own strips (split), and which
     // tracks and pads a COMPRESSOR or NOISE GATE listens to (keys), worked out each block
@@ -356,10 +390,22 @@ private:
     void handleMidi(const MidiEvent& e);
     // ---- MIDI out (MidiOut.cpp)
     MidiOut mout[maxMidiOut];
-    int nMout = 0, outBase = 0, procDepth = 0;  // (outBase: where a piece of a long block starts in the whole)
+    int nMout = 0, outBase = 0, procDepth = 0, outLate = 0;  // (outBase: where a piece of a long block starts in the whole; outLate: the PDC's delay, the events out that much later, section 69)
     uint8_t outHeld[numTracks][128] = {};        // a note sent and not let go: its port (0: none), and its channel
     uint8_t outHeldCh[numTracks][128] = {};
-    int16_t outCcSent[numTracks][9] = {};        // each control's value sent + 1 (0: none yet); [8] the bend + 1
+    int16_t outCcSent[numTracks][11] = {};       // each control's value sent + 1 (0: none yet): the lanes, [8] the mod wheel, [9] the bend >> 1, [10] the pressure
+    // a zone's THRU (section 59/60.5): each key as played, out on the zone's port and its track's channel; what each key
+    // down sent, so its key up and its pressure go where it went
+    struct ThruKey { uint8_t n = 0; uint8_t port[maxZones], ch[maxZones], note[maxZones]; };
+    ThruKey thruKeys[17][128];
+    void thruDown(int src, int key, int vel);
+    void thruUp(int src, int key, int rvel);
+    void thruMsg(int ch, uint8_t status, uint8_t d1, uint8_t d2); // a channel's message to the THRU zones that listen on it
+    void outPolyPressure(int t, int note, int v);  // a key's pressure, after its note went out
+    ClockIn clkIn;
+    bool clkInWas = false;
+    uint64_t clkInFrames = 0;
+    void clockInBlock(const MidiEvent* midi, int numMidi, int n);
     uint8_t outPortWas[numTracks] = {};
     bool clkWas = false; double clkExpect = 0;
     void outEmit(int port, int off, uint8_t a, uint8_t b, uint8_t c, int n);
@@ -395,8 +441,9 @@ private:
     void hardRestart(int t, int lay = -1); // (lay: a MANGLE operator's layer's voices, docs 30)                                // a driver's hard restart: the track's held notes let go fast (section 24)
     float voiceSamples(Voice& v, const VoiceBlock& b, int i); // its samples, one voice
     void voiceFlush(Voice& v);
-    void kindStart(struct OpState& s, const Op& o, int note, float vel, uint32_t seed); // KindVoice.cpp (section 57): a kind's note and control block
-    void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det);
+    void kindStart(struct OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now); // KindVoice.cpp (section 57): a kind's note and control block
+    void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now);
+    kind::Lfo* kindLfo(const struct OpState& s, const Op& o, const Voice& v); // (70.1: the instrument's one LFO, FM6 and FM4)
     VoiceBlock& blockScratch() { return *vblocks.back(); }
     float renderGroup(Voice* const* vs, int nv, int i0, int i1); // VoiceSimd.cpp: up to four voices of one patch at once
     bool laneable(const Voice& v) const; // VoiceSimd.cpp: this voice can run in a lane now
@@ -466,6 +513,10 @@ private:
     double glfoPh = 0;
     bool anySolo = false;
     int click = 0, clickAt = 0, recStartAt = -1;
+    // the metronome's clicks, each at its sample on the engine's clock: heard the PDC's delay after the beat (section 69)
+    struct ClickQ { uint64_t at = 0; int kind = 0; };
+    ClickQ clickQ[8];
+    int nClickQ = 0;
     struct Host { bool valid = false, playing = false; double bpm = 120, pos16 = 0; } host;
     bool hostTuned = false; std::array<float, 128> hostTune {}; char hostTuneName[32] = {}; // (MTS-ESP: setHostTuning)
     bool hostWasPlaying = false;
@@ -541,6 +592,10 @@ private:
     // on: the lines are made and run (each written, even at no delay); comp: PDC is on (off: each line glides to none)
     struct PdcPlan { bool on = false, comp = false; int padLat[numTracks] = {}, trackLat[numTracks] = {}, trackComp[numTracks] = {}, groupIn[numGroups] = {}, groupLat[numGroups] = {}, groupComp[numGroups] = {}, groupSend[numGroups] = {}, total = 0; };
     PdcPlan pdc;
+    // the meters as heard (Pdc.h MeterLag): each track's, its split pads', its inserts' reduction, each GROUP's reduction
+    static constexpr int lagK = numTracks * 10 + numGroups;
+    LagSlot<MeterLag<lagK>> meterLag;
+    void lagMeters(int n);
     float padPeaks[numTracks][8] = {}, groupPeaks[numGroups] = {};
     Remix remixer;           // ---- DSP-88 REMIX (Remix.h), in the old stutter's place
     int autoTxSec = -1;      // the transition track: the section whose TRANSITION was last armed (-1: none, stopped)

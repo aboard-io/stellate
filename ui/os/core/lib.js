@@ -137,9 +137,11 @@ L.patchFrom = rec => rec && rec.patch ? M.patch(JSON.parse(JSON.stringify(rec.pa
 // ======================================================================= the PNG round trip
 // the takes and cubes a song points at (its AUDIO tracks' clips, song.cubes), by id; and the same pointed at new ids
 L.mediaOf = song => { const ids = new Set(); for (const t of (song && song.tracks) || []) if (t.mode === 4) for (const c of t.clips || []) if (c.media > 0) ids.add(c.media);
-  for (const cb of (song && song.cubes) || []) if (cb && cb.media > 0) ids.add(cb.media); return [...ids].sort((a, b) => a - b); };
+  for (const cb of (song && song.cubes) || []) if (cb && cb.media > 0) ids.add(cb.media);
+  for (const lp of (song && song.loops) || []) if (lp && lp.media > 0) ids.add(lp.media); return [...ids].sort((a, b) => a - b); }; // (the looper's: 61.5)
 L.remapMedia = (song, map) => { for (const t of song.tracks || []) for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media];
-  for (const cb of song.cubes || []) if (cb && map[cb.media]) cb.media = map[cb.media]; return song; };
+  for (const cb of song.cubes || []) if (cb && map[cb.media]) cb.media = map[cb.media];
+  for (const lp of song.loops || []) if (lp && map[lp.media]) lp.media = map[lp.media]; return song; };
 L.userSamples = () => (M.samples || []).map((s, i) => /** @type {[Sample, number]} */ ([s, i])).filter(([s]) => s && s.user && s.data);
 L.songPNG = async () => {
   const song = M.song, us = L.userSamples();

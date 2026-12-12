@@ -271,6 +271,15 @@ g.S88Web = {
   ready: () => Promise.resolve(),
   midi: (status, d1, d2) => N.midi(status, d1, d2),
   enableMidi: () => Promise.resolve(true), // CoreMIDI: every source is always in (IO-88)
+  // MIDI out (spec 60): the destinations by name (ui/midi-io.js's ports()), and the setup: each port's destination to
+  // the IO-88 (MidiOut88), the clock, the offsets and whose clock leads to the engine (M.midiSetup's, as the browser's)
+  midiPorts: () => JSON.parse(N.midiPorts()),
+  midiSetup: c => {
+    N.midiRoute(JSON.stringify([0, 1, 2, 3].map(p => String((c.out || [])[p] || ''))));
+    const clock = (c.clock || []).reduce((m, on, p) => m | (on ? 1 << p : 0), 0), offsets = (c.offset || []).map(x => Math.max(-500, Math.min(500, Math.round(+x || 0))));
+    N.call('midiOut', JSON.stringify([{ clock, offsets, clockIn: c.src === 1 ? 1 : 0 }]));
+    return { out: [0, 1, 2, 3].map(p => String((c.out || [])[p] || '')), offset: offsets, clock: c.clock || [0, 0, 0, 0], src: c.src === 1 ? 1 : 0, clockIn: c.clockIn || '' };
+  },
   native: true,
   // the machine's start-up log: its devices as they came up (src/machine/Stellate88.cpp), for the start-up screen
   machineLog: Object.assign(() => JSON.parse(N.machineLog()), { version: () => N.machineLogVersion() }),

@@ -279,7 +279,18 @@ M.chip = (() => {
   };
   /** @param {number} pulse @param {number} tri @param {number} noise */
   const consoleMix = (pulse, tri, noise) => { const tn = tri / 8227 + noise / 12241; return (pulse > 0 ? 95.88 / (8128 / pulse + 100) : 0) + (tn > 0 ? 159.79 / (1 / tn + 100) : 0); };
-  return { VOL, DUTY, step, release, run, quantHz, levelIndex, buzzStep, consoleMix };
+  // (63.2) the noise's shift rate on its chip's period table: the nearest in pitch (FREE: as it is)
+  const NOISE = [[], [4, 8, 16, 32, 64, 96, 128, 160, 202, 254, 380, 508, 762, 1016, 2034, 4068].map(p => MASTER[1] / p),
+    Array.from({ length: 31 }, (_, i) => MASTER[2] / 16 / (i + 1)),
+    Array.from({ length: 14 }, (_, s) => [0.5, 1, 2, 3, 4, 5, 6, 7].map(r => 524288 / r / Math.pow(2, s + 1))).flat(),
+    [16, 32, 64].map(p => MASTER[4] / 32 / p)];
+  /** @param {number} hz @param {number} clock */
+  const noiseHz = (hz, clock) => {
+    if (!(clock > 0) || clock > 4 || !(hz > 0)) return hz;
+    let best = NOISE[clock][0], bd = Infinity; for (const r of NOISE[clock]) { const d = Math.abs(Math.log(r / hz)); if (d < bd) { bd = d; best = r; } }
+    return best;
+  };
+  return { VOL, DUTY, step, release, run, quantHz, noiseHz, levelIndex, buzzStep, consoleMix };
 })();
 // the voice's own parts (section 22.10, as Model.cpp's voiceCost): the filter (its type's slots, M.FILTER_LIB), drive, and
 // each of the DAC's grit; a patch without these fields (an operator priced alone) has none
@@ -366,6 +377,7 @@ M.DESTS = (() => {
     for (const s of 'ABC') row('PAD ' + k + ' SEND ' + s, 'PADS', 'track', 'lin', 0, 100, 0, 0, 'DRUMS'); }
   V('FILTER SHAPE', 'FILTER', 'lin', 0, 127, 0, 0, 'SHAPE'); // (section 50; appended, as the engine's)
   T('TRACK AZIMUTH', -180, 180); T('TRACK ELEVATION', -90, 90); T('TRACK DISTANCE', 0.5, 50); // (PLACE, section 67; appended, as the engine's)
+  for (let i = 1; i <= 3; ++i) for (let q = 5; q <= 16; ++q) row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'USER'); // (spec 73: a USER insert's P5..P16; appended, as the engine's)
   // VIDEO (appended, as the engine's): the VSE-88's channels moved by the routes and lanes, an offset from each one's own value
   for (let ch = 1; ch <= 4; ++ch) for (const [p, r] of /** @type {[string, number][]} */ ([['FADER', 255], ['ZOOM', 512], ['X', 320], ['Y', 200], ['ROT X', 360], ['ROT Y', 360], ['ROT Z', 360], ['SPEED', 128]])) row('VID ' + ch + ' ' + p, 'VIDEO', 'track', 'lin', -r, r, 0, 0, '');
   return d;
@@ -456,8 +468,8 @@ for (const t of M.PACK_FX) M.FX_PARAMS[t] = M.PACK[t].params.map(q => q.label);
 M.FX_PARAM_DEFS = {}; for (const t of M.PACK_FX) M.FX_PARAM_DEFS[t] = M.PACK[t].params;
 // The DSP-88's chain (docs/STELLATE88.md 3.1): song.fxOrder, the three slots in order (a permutation of 0, 1, 2; missing:
 // A B C), each slot's output into the next slot that is on by its `feed` (0..100; missing: 0, as an older song sounds).
-// The reverbs go last unless the order was set by hand (song.fxPin): a new song, the composer's builds, a slot's type
-// or preset changed on the screen. A track's send still enters at its own slot.
+// A new song has its reverb in C, so the chain runs A, B, C and the reverb is last; nothing re-orders it but a hand
+// (a slot moved, or REVERB LAST: song.fxPin marks it). A track's send still enters at its own slot.
 M.REVERB_FX = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING'];
 M.isReverbFx = type => M.REVERB_FX.includes(/** @type {string} */ (type));
 M.fxOrderOf = song => { const o = song && song.fxOrder; return Array.isArray(o) && o.length === 3 && [0, 1, 2].every(k => o.includes(k)) ? o.slice() : [0, 1, 2]; };
@@ -1112,9 +1124,9 @@ M.initSong = (n = 8) => Object.assign(M.SONG_DEFAULTS(), { name: 'NEW SONG', id:
   tracks: Array.from({ length: n }, (_, i) => M.newTrack(i)),
   scenes: [{ id: 's1', name: 'A', color: 'GREEN', pats: Array(n).fill(0), prog: 'p1' }], sections: [{ scene: 's1', bars: 4 }],
   progs: [{ id: 'p1', name: 'CHORDS', chords: [{ deg: 'i', q: 'MIN', beats: 16 }], home: { deg: 'i', q: 'MIN', beats: 16 } }],
-  // the chain: the echo feeds the hall, the hall last (3.1); the DSP-88 rev C's SHIMMER and ENSEMBLE
-  fx: [{ type: 'HALL', p: [60, 20, 50, 80], ret: 60, sync: 0, div: 0, feed: 0 }, { type: 'PING-PONG', p: [50, 45, 50, 70], ret: 50, sync: 1, div: 3, feed: 35 }, { type: 'OFF', p: [50, 50, 50, 50], ret: 0, sync: 0, div: 0, feed: 0 }],
-  fxOrder: [1, 2, 0], fxPin: 0, machine: { dsp: 'C' } }); // (M.fxReverbLast of these slots)
+  // the chain A, B, C: the echo in A feeds the hall in C (3.1); the DSP-88 rev C's SHIMMER and ENSEMBLE
+  fx: [{ type: 'PING-PONG', p: [50, 45, 50, 70], ret: 50, sync: 1, div: 3, feed: 35 }, { type: 'OFF', p: [50, 50, 50, 50], ret: 0, sync: 0, div: 0, feed: 0 }, { type: 'HALL', p: [60, 20, 50, 80], ret: 60, sync: 0, div: 0, feed: 0 }],
+  machine: { dsp: 'C' } });
 // A song in, in place: the screen's old names, one insert as a list; one that does not say its version is taken as version 2,
 // its missing fields filled (version 1 is no longer read)
 M.migrateSong = song => {
@@ -1201,8 +1213,9 @@ function demo() {
   put(4, 0, 16, 2); put(7, 0, 4, 2); put(0, 2, 6, 1); put(0, 8, 7, 1); put(0, 15, 1, 1, 1); put(1, 4, 12, 2); put(3, 4, 12, 4); put(2, 8, 8, 4); put(6, 8, 8, 4); put(5, 12, 4, 2);
   const scenes = [{ name: 'INTRO', pats: [2, 0, 0, 0, 0, 0, 0, 0], on: [1, 0, 0, 1, 1, 0, 0, 1] }, { name: 'GROOVE', pats: [0, 0, 0, 0, 0, 0, 0, 0], on: [1, 1, 0, 1, 1, 0, 0, 1] },
     { name: 'SONG', pats: [0, 0, 0, 0, 0, 0, 0, 0], on: [1, 1, 1, 1, 1, 0, 1, 0] }, { name: 'PEAK', pats: [0, 0, 0, 0, 1, 0, 0, 0], on: [1, 1, 1, 1, 1, 1, 1, 1] }];
+  T.forEach(t => { t.sends = [t.sends[1], t.sends[2], t.sends[0]]; }); // (written hall first above: the hall in C, the chain A B C, 3.1)
   return { name: 'RIVER', bpm: 104, swing: 56, swingDiv: 16, key: 2, scale: 'DORIAN', tracks: T, clips, loop: [0, 16], scenes, fx: [
-    { type: 'HALL', p: [70, 25, 50, 80], ret: 80, sync: 0 }, { type: 'PING-PONG', p: [45, 45, 50, 70], ret: 70, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0 }], master: 85,
+    { type: 'PING-PONG', p: [45, 45, 50, 70], ret: 70, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0 }, { type: 'HALL', p: [70, 25, 50, 80], ret: 80, sync: 0 }], master: 85,
     ...M.SONG_DEFAULTS(), id: M.newId(), prog: { text: 'i VII VI v', bars: 4 } };
 }
 M.newSong = () => { M.song = demo(); return M.song; };

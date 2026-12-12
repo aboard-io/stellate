@@ -425,7 +425,7 @@ set, font or system. They are ours and free to use.
 
 11. THE ARCHIVE CARD: old spoken word and dance one-shots from archive.org
 --------------------------------------------------------------------------
-THE ARCHIVE CARD (ui/cards/archive.json, ui/cards/archive.bin; section 72) holds 115 one-shots cut
+THE ARCHIVE CARD (ui/cards/archive.json, ui/cards/archive.bin; section 76) holds 115 one-shots cut
 from 20 recordings on archive.org, each free on the basis named under it: a US sound recording
 published before 1926 (in the public domain in the US under 17 U.S.C. 1401, the Music Modernization
 Act; most are also marked Public Domain Mark 1.0 by the Library of Congress National Jukebox), a

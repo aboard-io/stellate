@@ -4,7 +4,10 @@
 #include "Json.h"
 #include "Maths.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <complex>
+#include <vector>
 
 namespace s88 {
 
@@ -70,11 +73,71 @@ int buzzStep(int shape, double e) {
     }
 }
 
-float consoleMix(float pulse, float tri, float noise) {
-    const float p = pulse > 0 ? 95.88f / (8128.f / pulse + 100.f) : 0.f;
-    const float tn = tri / 8227.f + noise / 12241.f;
-    const float t = tn > 0 ? 159.79f / (1.f / tn + 100.f) : 0.f;
-    return p + t;
+float consolePulse(float pulse) { return pulse > 0 ? 95.88f / (8128.f / pulse + 100.f) : 0.f; }
+float consoleTnd(float tn) { return tn > 0 ? 159.79f / (1.f / tn + 100.f) : 0.f; }
+float consoleMix(float pulse, float tri, float noise) { return consolePulse(pulse) + consoleTnd(tri / 8227.f + noise / 12241.f); }
+
+// (63.2) the noise period tables, as shift rates. The 8-bit console: its sixteen periods (CPU cycles at 1.79 MHz). The
+// buzzer chip: a 5-bit period, its master clock / 16 / 1..31. The handheld: 524288 Hz / r / 2^(s+1), r 0.5 or 1..7, s
+// 0..13. The four-voice PSG: its master clock / 32 / 16, 32 or 64
+double chipNoiseHz(double hz, int clock) {
+    if (clock <= CK_FREE || clock >= numChipClocks || !(hz > 0)) return hz;
+    static const std::array<std::vector<double>, numChipClocks> TABLE = [] {
+        std::array<std::vector<double>, numChipClocks> t;
+        for (int p : { 4, 8, 16, 32, 64, 96, 128, 160, 202, 254, 380, 508, 762, 1016, 2034, 4068 }) t[CK_CONSOLE].push_back(1789773.0 / p);
+        for (int p = 1; p <= 31; ++p) t[CK_BUZZER].push_back(2000000.0 / 16 / p);
+        for (int s = 0; s <= 13; ++s) for (double r : { 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0 }) t[CK_HANDHELD].push_back(524288.0 / r / std::pow(2.0, s + 1));
+        for (int p : { 16, 32, 64 }) t[CK_PSG].push_back(3579545.0 / 32 / p);
+        return t;
+    }();
+    double best = TABLE[size_t(clock)][0], bd = 1e300;
+    for (double r : TABLE[size_t(clock)]) { const double d = std::fabs(std::log(r / hz)); if (d < bd) { bd = d; best = r; } } // (nearest in pitch)
+    return best;
+}
+
+// (63.3) the minBLEP: a windowed sinc (16 zero crossings, Blackman), made minimum phase through its real cepstrum, summed
+// into a step and scaled to end at 1
+namespace {
+using cplx = std::complex<double>;
+void fft(std::vector<cplx>& a, bool inv) {
+    const size_t n = a.size();
+    for (size_t i = 1, j = 0; i < n; ++i) { size_t bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) std::swap(a[i], a[j]); }
+    for (size_t len = 2; len <= n; len <<= 1) {
+        const double ang = 2 * 3.14159265358979323846 / double(len) * (inv ? 1 : -1);
+        const cplx wl(std::cos(ang), std::sin(ang));
+        for (size_t i = 0; i < n; i += len) { cplx w(1); for (size_t k = 0; k < len / 2; ++k) { const cplx u = a[i + k], v = a[i + k + len / 2] * w; a[i + k] = u + v; a[i + k + len / 2] = u - v; w *= wl; } }
+    }
+    if (inv) for (auto& x : a) x /= double(n);
+}
+} // namespace
+
+const float* chipMinBlep() {
+    static const std::vector<float> T = [] {
+        constexpr int Z = 16, OS = MINBLEP_OS, NI = 2 * Z * OS + 1;
+        constexpr size_t N = 16384;
+        std::vector<cplx> a(N, cplx(0));
+        for (int i = 0; i < NI; ++i) {
+            const double x = double(i - Z * OS) / OS, s = x == 0 ? 1 : std::sin(3.14159265358979323846 * x) / (3.14159265358979323846 * x);
+            const double w = 0.42 - 0.5 * std::cos(2 * 3.14159265358979323846 * i / (NI - 1)) + 0.08 * std::cos(4 * 3.14159265358979323846 * i / (NI - 1));
+            a[size_t(i)] = s * w;
+        }
+        fft(a, false);
+        for (auto& x : a) x = std::log(std::max(std::abs(x), 1e-12));
+        fft(a, true); // (the real cepstrum)
+        for (size_t i = 1; i < N / 2; ++i) a[i] *= 2;
+        for (size_t i = N / 2 + 1; i < N; ++i) a[i] = 0;
+        fft(a, false);
+        for (auto& x : a) x = std::exp(x);
+        fft(a, true); // (the minimum-phase impulse)
+        std::vector<float> t(size_t(MINBLEP_LEN * OS + 1));
+        double acc = 0;
+        for (size_t i = 0; i < t.size(); ++i) { acc += a[i].real(); t[i] = float(acc); }
+        const float end = t.back();
+        for (auto& x : t) x /= end;
+        t.back() = 1;
+        return t;
+    }();
+    return T.data();
 }
 
 namespace {
@@ -108,6 +171,7 @@ ChipPatch chipFrom(const Json& j) {
     c.ratio = std::clamp(float(j["ratio"].num(1)), 0.125f, 8.f);
     c.sq = std::clamp(float(j["sq"].num(0)), 0.f, 100.f);
     c.semi = std::clamp(float(j["semi"].num(0)), -24.f, 24.f);
+    c.blep = j["blep"].integer(0) != 0;
     const Json& wj = j["wram"];
     if (wj.isArray() && wj.size() > 0) {
         c.nw = int(std::min<size_t>(wramWaves, wj.size()));

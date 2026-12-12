@@ -29,8 +29,18 @@ void spread(kind::Ctl& c, const Op& o, int nu, float det) {
 }
 } // namespace
 
-void Engine::kindStart(OpState& s, const Op& o, int note, float vel, uint32_t seed) {
+// the instrument's one LFO a voice's FM6 or FM4 reads (section 70.1): its track's at its place; a drum pad's, a layer's
+// keep their own
+kind::Lfo* Engine::kindLfo(const OpState& s, const Op& o, const Voice& v) {
+    if ((o.type != OP_FM6 && o.type != OP_FM4) || v.pad >= 0 || v.layer >= 0 || v.t < 0 || size_t(v.t) >= trk.size()) return nullptr;
+    const ptrdiff_t k = &s - v.ops;
+    return k >= 0 && k < numOps ? &trk[size_t(v.t)].fmLfo[k] : nullptr;
+}
+
+void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now) {
     kind::Ctl c;
+    c.lfo = kindLfo(s, o, v);
+    c.now = now;
     lend(c, o, cur->bank, note);
     c.hz = o.fixed ? double(o.hz) : noteHz(note) * RATIOS[o.ratio] * s88m::pow(2.0, o.fine / 1200);
     c.sr = sr;
@@ -45,8 +55,10 @@ void Engine::kindStart(OpState& s, const Op& o, int note, float vel, uint32_t se
     kind::noteOn(s.kind, s.pl.buf, c);
 }
 
-void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det) {
+void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now) {
     kind::Ctl c;
+    c.lfo = kindLfo(s, o, v);
+    c.now = now;
     lend(c, o, cur->bank, v.note);
     c.hz = hz;
     c.sr = sr;

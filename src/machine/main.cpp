@@ -22,7 +22,9 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include "stb_image_write.h"
+#include <atomic>
 #include <chrono>
+#include <thread>
 #include <cmath>
 #include <algorithm>
 #include <cctype>
@@ -501,6 +503,15 @@ struct App {
         };
         m.cpuA->textInput = [this](bool on) { return on ? SDL_StartTextInput(win) : (SDL_StopTextInput(win), false); };
         host::startMidi([this](uint8_t s, uint8_t a, uint8_t b) { m.io.midiIn(s, a, b); });
+        // MIDI out (spec 60): the IO-88's messages to their destinations, a millisecond at a time, each stamped with
+        // the time its frame is heard (the host schedules it)
+        std::atomic<bool> outRun { true };
+        std::thread midiOut([this, &outRun] {
+            while (outRun.load(std::memory_order_relaxed)) {
+                m.io.out.drain([](const std::string& d, const uint8_t* b, int n, int64_t ns) { host::midiSend(d, b, n, ns); });
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+        });
         m.audioOpened(m.snd.openLive()); // (a line of the start-up screen's)
         for (const auto& f : files) open(f);
 
@@ -548,6 +559,8 @@ struct App {
             lastPresent = SDL_GetTicksNS();
         }
         m.snd.closeLive();
+        outRun = false;
+        midiOut.join();
         SDL_Quit();
         return 0;
     }

@@ -28,6 +28,9 @@ bool Studio::loadTables(const std::string& json, const uint8_t* wav, size_t size
 void Studio::prepare(double sampleRate, int maxBlock) {
     eng->prepare(sampleRate, maxBlock);
     publish();
+    // (61.5) the engine's loops emptied: the song's back, at the engine's rate now
+    for (int& m : loopMedia) m = 0;
+    loopsFromSong(Json());
 }
 
 void Studio::publish(bool atBar) {
@@ -40,6 +43,7 @@ void Studio::publish(bool atBar) {
     const std::set<int> out = unloaded();
     addCubes(s->song, out); // (14.9: the song's cubes, before the operators look their tables up)
     resolveTables(s->song, s->bank.tables.get());
+    applySampleLoops(s->song, s->bank);
     resolveSamples(s->song, s->bank);
     resolveAudio(s->song, med, &out); // (section 44: what does not fit plays nothing)
     noteCardsUsed(s->song);
@@ -119,6 +123,7 @@ bool Studio::setValues(const Json& edits) {
     snap->song = std::move(s);
     snap->bank = bnk;
     resolveTables(snap->song, snap->bank.tables.get());
+    applySampleLoops(snap->song, snap->bank);
     resolveSamples(snap->song, snap->bank);
     noteCardsUsed(snap->song);
     eng->setSnapshot(std::move(snap));
@@ -144,6 +149,7 @@ bool Studio::setSong(Json j) {
             if (!old.isObject() || std::fabs(v - paramFromJson(old, i)) > 1e-4f) onParamFromSong(i, v);
         }
     publish();
+    loopsFromSong(old);
     return true;
 }
 
@@ -157,6 +163,7 @@ bool Studio::replaceSong(Json j) {
             if (!old.isObject() || std::fabs(v - paramFromJson(old, i)) > 1e-4f) onParamFromSong(i, v);
         }
     publish(true);
+    loopsFromSong(old);
     return true;
 }
 
@@ -172,6 +179,7 @@ std::string Studio::songJson(bool withRuntime) const {
     const Status s = eng->status();
     if (Json* tr = j.find("tracks"))
         for (size_t t = 0; t < tr->size() && t < size_t(numTracks); ++t) tr->at(t).set("cur", Json(s.cur[t]));
+    { Json lp = loopsJson(); if (lp.size() > 0 || j.has("loops")) j.set("loops", std::move(lp)); } // (61.5: the loops as they are)
     return j.dump();
 }
 
@@ -365,6 +373,7 @@ void Studio::idle() {
     int track = -1;
     takeRecorded();
     { double b = 0; if (eng->looperTempo(b)) { doc.set("bpm", b); ++songVer; publish(); } } // (THE LOOPER: a free loop set the tempo)
+    syncLoops(); // (61.5: a loop that settled, its take written)
     if (cubeJob) stepCube();
     if (eng->resampleDone(len, track) && rsBuf) {
         rsActive = false;
@@ -707,17 +716,141 @@ void Studio::takeRecorded() {
 bool Studio::loopAct(int k, const std::string& act) {
     const int a = loopActIndex(act.c_str());
     if (k < 0 || k >= numLoops || a < 0) return false;
-    if (!loopMem[size_t(k)] && (a == LA_REC || a == LA_CYCLE)) { // (its buffers, the first time it records)
-        const long cap = long(eng->sampleRate() * loopSecs);
-        const size_t words = Looper::bytes(cap) / 8 + 1;
-        loopMem[size_t(k)].reset(new uint64_t[words]());
-        Command c { Command::Loop, k, LOOP_BUFFERS };
-        c.pcm = reinterpret_cast<int16_t*>(loopMem[size_t(k)].get());
-        c.cap = size_t(cap);
-        eng->command(c);
-    }
+    if (a == LA_REC || a == LA_CYCLE) loopBuffers(k); // (its buffers, the first time it records)
     eng->command({ Command::Loop, k, a });
     return true;
+}
+
+bool Studio::loopBuffers(int k) {
+    if (k < 0 || k >= numLoops) return false;
+    if (loopMem[size_t(k)]) return true;
+    const long cap = long(eng->sampleRate() * loopSecs);
+    const size_t words = Looper::bytes(cap) / 8 + 1;
+    loopMem[size_t(k)].reset(new uint64_t[words]());
+    Command c { Command::Loop, k, LOOP_BUFFERS };
+    c.pcm = reinterpret_cast<int16_t*>(loopMem[size_t(k)].get());
+    c.cap = size_t(cap);
+    eng->command(c);
+    return true;
+}
+
+// ---- (61.5) the loops saved with the song. A loop whose frames settled (playing or stopped, no UNDO swapping) since
+// its take was written: written again, under the same id, so the song (and its history) keeps pointing at it
+void Studio::syncLoops() {
+    const unsigned done = eng->loopLoads.load(std::memory_order_acquire);
+    loopLoading.erase(std::remove_if(loopLoading.begin(), loopLoading.end(), [&](const LoopLoad& l) { return int(done - l.seq) >= 0; }), loopLoading.end());
+    const Status st = eng->status();
+    const double sr = eng->sampleRate();
+    for (int k = 0; k < numLoops; ++k) {
+        const LoopStatus& l = st.loops[k];
+        if (l.ver == loopVer[k]) continue;
+        if (std::any_of(loopLoading.begin(), loopLoading.end(), [&](const LoopLoad& ld) { return ld.k == k; })) continue; // (one going in)
+        if (l.state == LP_EMPTY) { loopMedia[k] = 0; loopVer[k] = l.ver; continue; }
+        if (l.state != LP_PLAY && l.state != LP_STOP) continue; // (recording, overdubbing: when it settles)
+        std::vector<float> x;
+        double steps = 0;
+        if (!eng->loopCopy(k, x, steps) || steps <= 0 || x.size() < 4) continue;
+        loopVer[k] = l.ver;
+        std::vector<int16_t> pcm = toTake(x.data(), x.size() / 2, 2, sr);
+        const Media* old = loopMedia[k] > 0 ? med.find(loopMedia[k]) : nullptr;
+        if (long(pcm.size()) * 2 > audioRoom() + (old != nullptr ? long(old->bytes()) : 0)) continue; // (no room: the song keeps the last)
+        Media m;
+        m.kind = MEDIA_AUDIO;
+        m.name = "LOOP " + std::to_string(k + 1);
+        m.bpm = std::clamp(steps / 4 * 60 / (double(x.size() / 2) / sr), 20.0, 300.0);
+        m.pcm = std::make_shared<const std::vector<int16_t>>(std::move(pcm));
+        if (old != nullptr) { m.id = loopMedia[k]; med.put(std::move(m)); }
+        else loopMedia[k] = med.add(std::move(m));
+        ++mediaVer;
+    }
+}
+
+// song.loops as the engine has them: {k, media, steps, at, level, fade, track, stop}
+Json Studio::loopsJson() const {
+    Json out = Json::array();
+    const Status st = eng->status();
+    for (int k = 0; k < numLoops; ++k) {
+        const LoopStatus& l = st.loops[k];
+        if (loopMedia[k] <= 0 || med.find(loopMedia[k]) == nullptr) continue;
+        if (l.state == LP_EMPTY || l.steps <= 0) { // (going in: the song's entry as it is)
+            for (const auto& e : doc["loops"].items()) if (e.isObject() && e["k"].integer(-1) == k && e["media"].integer(-1) == loopMedia[k]) out.push(e);
+            continue;
+        }
+        Json o = Json::object();
+        o.set("k", k); o.set("media", loopMedia[k]); o.set("steps", l.steps); o.set("at", l.at);
+        o.set("level", std::round(l.level * 100)); o.set("fade", std::round(l.fade * 100)); o.set("track", l.track);
+        o.set("stop", l.state == LP_STOP ? 1 : 0);
+        out.push(std::move(o));
+    }
+    return out;
+}
+
+std::set<int> Studio::loopTakes() const {
+    std::set<int> ids;
+    for (int m : loopMedia) if (m > 0) ids.insert(m);
+    return ids;
+}
+
+namespace {
+const Json* loopEntry(const Json& song, int k) {
+    if (!song.isObject()) return nullptr;
+    for (const auto& e : song["loops"].items()) if (e.isObject() && e["k"].integer(-1) == k) return &e;
+    return nullptr;
+}
+} // namespace
+
+// the song's loops into the engine: one whose take it does not have, loaded (at the engine's rate); one the song had and
+// no longer has (another song, an undo), cleared. A loop the song never had (being recorded) is left alone
+void Studio::loopsFromSong(const Json& old) {
+    for (int k = 0; k < numLoops; ++k) {
+        const Json* ne = loopEntry(doc, k);
+        const Json* oe = loopEntry(old, k);
+        if (ne == nullptr) {
+            if (oe != nullptr && loopMedia[k] > 0 && (*oe)["media"].integer(-1) == loopMedia[k]) { eng->command({ Command::Loop, k, LA_CLEAR }); loopMedia[k] = 0; }
+            continue;
+        }
+        const Json& e = *ne;
+        auto set = [&](int what, const char* key, double def, double scale, bool always) {
+            if (!always && oe != nullptr && std::fabs((*oe)[key].num(def) - e[key].num(def)) < 1e-9) return;
+            Command c { Command::Loop, k, what };
+            if (what == LOOP_TRACK) c.c = std::clamp(int(e[key].integer(-1)), -1, numTracks - 1);
+            else c.x = float(e[key].num(def) * scale);
+            eng->command(c);
+        };
+        const int id = int(e["media"].integer(0));
+        const bool load = id > 0 && id != loopMedia[k];
+        if (load) {
+            const Media* md = med.find(id);
+            const double steps = e["steps"].num(0);
+            if (md == nullptr || md->kind != MEDIA_AUDIO || !md->pcm || md->pcm->size() < 4 || steps < 4) continue;
+            const size_t n = md->pcm->size() / 2;
+            std::vector<float> x(n * 2);
+            for (size_t i = 0; i < n * 2; ++i) x[i] = float((*md->pcm)[i]) / 32767.f;
+            const double sr = eng->sampleRate();
+            LoopLoad ld;
+            ld.seq = ++loopLoadSeq;
+            ld.k = k;
+            ld.pcm = std::make_unique<std::vector<int16_t>>(toTake(x.data(), n, 2, md->rate > 0 ? md->rate : audioRate, size_t(sr * loopSecs), sr));
+            ld.at = std::make_unique<float[]>(1);
+            ld.at[0] = float(e["at"].num(0));
+            if (ld.pcm->size() < 4) continue;
+            loopBuffers(k);
+            Command c { Command::Loop, k, LOOP_LOAD };
+            c.pcm = ld.pcm->data();
+            c.cap = ld.pcm->size() / 2;
+            c.x = float(steps);
+            c.d = e["stop"].integer(0) != 0 ? 1 : 0;
+            c.u = 0x80000000u | ld.seq; // (its version: what the take holds, so it is not written again)
+            c.buf = ld.at.get();
+            eng->command(c);
+            loopVer[k] = c.u;
+            loopMedia[k] = id;
+            loopLoading.push_back(std::move(ld));
+        }
+        set(LOOP_LEVEL, "level", 100, 0.01, load);
+        set(LOOP_FADE, "fade", 100, 0.01, load);
+        set(LOOP_TRACK, "track", -1, 1, load);
+    }
 }
 
 int Studio::keepLoop(int k, int t, int bar) {
@@ -790,6 +923,7 @@ bool Studio::startCube(int t, const std::string& name) {
     snap->bank = bnk;
     addCubes(snap->song, unloaded());
     resolveTables(snap->song, snap->bank.tables.get());
+    applySampleLoops(snap->song, snap->bank);
     resolveSamples(snap->song, snap->bank);
     job->e->setSnapshot(std::move(snap));
     job->name = name.empty() ? tr["name"].str("TRACK") : name;
@@ -1052,9 +1186,14 @@ std::string Studio::statusJson(bool withTape) const {
     o += ",\"input\":"; num(s.inPeak);
     o += ",\"armed\":"; o += arBuf ? "true" : "false";
     o += ",\"media\":"; num(mediaVer);
+    if (s.clockIn) { o += "},\"clockIn\":{\"lock\":"; o += s.clockInLock ? "true" : "false"; o += ",\"bpm\":"; num(s.clockInBpm); } // (60.4: the native machine's MIDI clock in)
     o += "},\"looper\":{\"sel\":"; num(s.loopSel); // ---- THE LOOPER (section 60)
     o += ",\"cc\":"; num(s.loopCc);
     o += ",\"learn\":"; o += s.loopLearn ? "true" : "false";
+    o += ",\"monitor\":"; o += s.loopMonitor ? "true" : "false"; // (61.5: MONITOR, the round trip and its trim)
+    o += ",\"io\":"; num(eng->ioLatency.load());
+    o += ",\"trim\":"; num(eng->loopTrimMs.load());
+    o += ",\"late\":"; num(std::round(double(eng->loopLate()) * 1000 / std::max(1.0, eng->sampleRate())));
     o += ",\"loops\":[";
     for (int k = 0; k < numLoops; ++k) {
         const LoopStatus& l = s.loops[k];
@@ -1072,6 +1211,9 @@ std::string Studio::statusJson(bool withTape) const {
         o += ",\"undo\":"; o += l.canUndo ? "true" : "false";
         o += ",\"redo\":"; o += l.canRedo ? "true" : "false";
         o += ",\"ready\":"; o += l.ready ? "true" : "false";
+        o += ",\"layers\":"; num(l.layers);
+        o += ",\"at\":"; num(l.at);
+        o += ",\"media\":"; num(loopMedia[k]);
         o += '}';
     }
     o += ']';

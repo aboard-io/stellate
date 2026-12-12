@@ -80,13 +80,13 @@ machine.expanded
 sequence(0, [["I", "MIN"], ["IV", "MAJ"], ["I", "MIN"], ["VII", "MAJ"]])
 prog.new
 sequence(1, [["I", "MIN"], ["III", "MAJ"], ["VII", "MAJ"], ["IV", "MAJ"]])
-preset.load for="fx" slot=0 name="SMALL HALL"
-preset.load for="fx" slot=1 name="ECHO 1/8 DOT"
-preset.load for="fx" slot=2 name="LUSH ENSEMBLE"
+preset.load for="fx" slot=2 name="SMALL HALL"
+preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
+preset.load for="fx" slot=1 name="LUSH ENSEMBLE"
 
 # ---- 1 the drums: a room kit, the STELLATE 84's kick, snare and hat on its last three pads (TOM, RIM, BELL in the
 # lines below); the last half bar of the beat varies (a SUB); a snare roll climbs out of the drop
-setup(0, 2, "DRUMS", 80, [12, 0, 0])
+setup(0, 2, "DRUMS", 80, [0, 0, 12])
 preset.load for="kit" name="ROOM" t=0
 preset.load for="pad" name="S84 DRUMS · S84 KICK" pad=5 t=0
 preset.load for="pad" name="S84 DRUMS · S84 SNARE" pad=6 t=0
@@ -118,7 +118,7 @@ pattern.new
 pattern("ROOT", 16, [n(0, 38, 14, 104)])
 
 # ---- 3 the piano: the grand from its card, comping; HUMAN HANDS loosens it. It follows the chords
-setup(2, 0, "PIANO", 40, [18, 0, 8])
+setup(2, 0, "PIANO", 40, [0, 8, 18])
 preset.load for="patch" name="WARM GRAND" t=2
 track.pan t=2 value=-18
 pattern("COMP", 16, struck([0, 6, 10], [50, 57, 62, 65, 69], 4, 96))
@@ -131,7 +131,7 @@ pattern("LAST CHORDS", 16, struck([0], [38, 50, 57, 62, 65, 69], 16, 92))
 lane("EQ HIGH", ramp(16, 64, 40))
 
 # ---- 4 the arpeggio: a wavetable held a bar, through the ARP mangle; its filter opens over the bar
-setup(3, 0, "ARP", 46, [20, 30, 10])
+setup(3, 0, "ARP", 46, [30, 10, 20])
 preset.load for="patch" name="TABLE BELLS" t=3
 track.pan t=3 value=24
 pattern("HELD", 16, [n(0, 62, 16, 88), n(0, 65, 16, 84), n(0, 69, 16, 84), n(0, 74, 16, 80)])
@@ -142,7 +142,7 @@ pattern("HELD HIGH", 16, [n(0, 69, 16, 88), n(0, 74, 16, 84), n(0, 77, 16, 84), 
 preset.load for="mangles" name="ARP UP-DOWN 8THS" t=3
 
 # ---- 5 the strings: a cube section, held; the kick pumps them (the key bus), and they swell in and out on lanes
-setup(4, 0, "STRINGS", 52, [30, 0, 22])
+setup(4, 0, "STRINGS", 52, [0, 22, 30])
 preset.load for="patch" name="CUBE STRING SECTION" t=4
 track.width t=4 value=80
 pattern("SWELL", 16, [n(0, 50, 16, 80), n(0, 57, 16, 76), n(0, 62, 16, 76), n(0, 65, 16, 72)])
@@ -158,7 +158,7 @@ fade("LEVEL", levels(ramp(16, 100, 10), 52))
 
 # ---- 6 the lead: the STELLATE 84's sync lead on the music driver, answering the singer in the gaps of the lines; in
 # the drop it has the chorus's tune, the second time climbing with its filter opening on a lane
-setup(5, 1, "LEAD", 56, [18, 32, 0])
+setup(5, 1, "LEAD", 56, [32, 0, 18])
 preset.load for="patch" name="S84 SYNC LEAD" t=5
 track.pan t=5 value=-12
 pattern("ANSWER", 64, [n(26, 81, 2, 92), n(28, 84, 2, 98), slide(30, 86, 3, 104), n(58, 86, 2, 100), n(60, 84, 2, 94), slide(62, 81, 2, 90)])
@@ -175,7 +175,7 @@ lane("VIB DEPTH", ramp(16, 0, 10))
 track.follow t=5 value=0
 
 # ---- 7 the singer: the words on the notes, a line every two bars
-setup(6, 1, "SINGER", 84, [20, 12, 0])
+setup(6, 1, "SINGER", 84, [12, 0, 20])
 preset.load for="patch" name="VOX LEAD" t=6
 preset.load for="insert" name="VOCAL LEVEL" t=6
 track.role t=6 value="VOICE"
@@ -196,7 +196,7 @@ track.follow t=6 value=0
 
 # ---- 8 the fold: a chord folded onto one voice at 50 Hz, a tone a tick (the driver's CHORD), in the drop and under
 # the last chorus; it follows the chords
-setup(7, 0, "S84 CHORD", 54, [16, 14, 20])
+setup(7, 0, "S84 CHORD", 54, [14, 20, 16])
 preset.load for="patch" name="S84 CHORD MINOR" t=7
 drv.clear tab=0
 drv.value key="chord" value=1

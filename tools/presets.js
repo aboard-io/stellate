@@ -59,6 +59,7 @@ async function build(only) {
   const ML = require('./mix_levels.js');
   if (out.patches) ML.applyPresetLevels('patches', out.patches);
   if (out.kits) ML.applyPresetLevels('kits', out.kits);
+  if (out.inserts) ML.applyPresetLevels('inserts', out.inserts); // (spec 74: the library inserts' trims)
   return out;
 }
 

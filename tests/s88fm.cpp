@@ -300,6 +300,45 @@ int main() {
           check(std::fabs(zcHz(play6(v, 0.3), 0.05, 0.3) / 523.25 - 1) < 0.002, "TRANSPOSE 36 is an octave up"); }
         { Voice6 v; v.op(1)[fmv::OL] = 99; v.p[fmv::OKS] = 1; const auto a = play6(v, 0.01); check(std::fabs(a[0]) < 1e-6, "OSC KEY SYNC: the note starts at the top of the cycle"); }
     }
+    // ---------------------------------------------------------------- the instrument's one LFO (70.1)
+    {
+        // two notes on one LFO, the second 0.385 s (about two and a half of its cycles) after the first; a square wave's
+        // tremolo deep on each: with LFO SYNC off their swings line up (the one LFO); with it on, the second note restarts it
+        // for both; with an LFO each, synced, they would be half a cycle apart
+        auto two = [](int sync, bool shared, double& match) {
+            Voice6 v; v.op(1)[fmv::OL] = 99; v.op(1)[fmv::AMS] = 3; v.p[fmv::AMD] = 99; v.p[fmv::LFS] = 40; v.p[fmv::LFW] = 3; v.p[fmv::LKS] = uint8_t(sync);
+            static float bufA[kind::memLen], bufB[kind::memLen];
+            static kind::State sa, sb;
+            Op o; applyTypeDefaults(o, OP_FM6); std::memcpy(o.fm.data(), v.p, fmv::LEN6); o.fmLen = fmv::LEN6;
+            kind::Lfo L;
+            kind::Ctl a, b;
+            a.op = b.op = &o; a.hz = b.hz = 261.6256; a.sr = b.sr = SR; a.note = b.note = 60; a.pos = b.pos = a.posY = b.posY = 64 / 127.f;
+            a.seed = 7; b.seed = 99;
+            a.lfo = b.lfo = shared ? &L : nullptr;
+            const int t1 = int(0.385 * SR) / BLK * BLK, N = int(1.2 * SR);
+            std::vector<float> ya, yb;
+            a.now = 0; kind::noteOn(sa, bufA, a);
+            for (int i = 0; i < N; i += BLK) {
+                if (i == t1) { b.now = uint64_t(i); kind::noteOn(sb, bufB, b); }
+                a.n = BLK; a.now = uint64_t(i); kind::control(sa, bufA, a);
+                for (int j = 0; j < BLK; ++j) ya.push_back(sa.tick({ bufA, sa.st }, 0));
+                if (i >= t1) { b.n = BLK; b.now = uint64_t(i); kind::control(sb, bufB, b); for (int j = 0; j < BLK; ++j) yb.push_back(sb.tick({ bufB, sb.st }, 0)); }
+                else for (int j = 0; j < BLK; ++j) yb.push_back(0);
+            }
+            // the share of 5 ms windows past the second note's start where both are loud or both quiet together
+            int same = 0, all = 0;
+            for (double t = 0.42; t < 1.15; t += 0.005) { const bool la = rms(ya, t, t + 0.005) > 0.05, lb = rms(yb, t, t + 0.005) > 0.05; same += la == lb; ++all; }
+            match = double(same) / all;
+        };
+        double offShared, offOwn, onShared;
+        two(0, true, offShared); two(1, false, offOwn); two(1, true, onShared);
+        check(offShared > 0.97, "one LFO, SYNC off: a second note's tremolo swings with the first's (" + num(offShared) + " of the time)");
+        check(offOwn < 0.8, "an LFO a voice, synced, would not (" + num(offOwn) + ")");
+        check(onShared > 0.97, "one LFO, SYNC on: the second note restarts it for both (" + num(onShared) + ")");
+        // S&H: the same value for every voice in a cycle
+        kind::Lfo L; L.noteOn(1000, false, 0, 5); L.speed(1000, SR, 3);
+        check(L.held(2000, SR) == L.held(2000, SR) && L.held(1000 + 48000, SR) != L.held(1000 + 48000 + 16000, SR), "S&H: a cycle's value the same however asked, the next cycle's another");
+    }
     // ---------------------------------------------------------------- a reference voice of our own: an electric piano
     {
         Voice6 v; v.p[fmv::ALG] = 4; v.p[fmv::FB] = 6; // algorithm 5: three pairs
@@ -352,6 +391,14 @@ int main() {
           const auto a = play4(v, 0.3); check(at(a, 2 * 261.6256, 0.1, 0.3) > 0.2 * at(a, 261.6256, 0.1, 0.3), "operator 4 feeds back on itself"); }
         { Voice4 v; v.op(1)[fmv::OUT] = 99; v.op(1)[fmv::CRS] = 8; v.ext(1)[fmv::FINE4] = 8;
           check(std::fabs(zcHz(play4(v, 0.3), 0.05, 0.3) / (261.6256 * 2.5) - 1) < 0.003, "a ratio of 2.00 with fine 8 is 2.5"); }
+        { // the pitch envelope the file stores: from PL3 (an octave up) to PL1 (the key) and PL2 (held); at the release back up
+          Voice4 v; v.op(1)[fmv::OUT] = 99; v.op(1)[fmv::RR4] = 2;
+          v.p[fmv::PEG4] = 30; v.p[fmv::PEG4 + 1] = 99; v.p[fmv::PEG4 + 2] = 40; v.p[fmv::PEG4 + 3] = 50; v.p[fmv::PEG4 + 4] = 50; v.p[fmv::PEG4 + 5] = 81;
+          const auto a = play4(v, 3.5, 2);
+          check(zcHz(a, 0.0, 0.03) > 400 && std::fabs(zcHz(a, 1.5, 2) / 261.6256 - 1) < 0.003 && zcHz(a, 3.0, 3.3) > 1.6 * 261.6256,
+                "FM4's pitch envelope plays: an octave up to the key, held, up again at the release (" + num(zcHz(a, 0.0, 0.03)) + ", " + num(zcHz(a, 1.5, 2)) + ", " + num(zcHz(a, 3.0, 3.3)) + ")");
+          Voice4 w; w.op(1)[fmv::OUT] = 99;
+          check(std::fabs(zcHz(play4(w, 0.3), 0.05, 0.3) / 261.6256 - 1) < 0.002, "its levels at 50: no pitch moved"); }
     }
     // ---------------------------------------------------------------- through the engine
     {

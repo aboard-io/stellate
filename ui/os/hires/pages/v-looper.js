@@ -1,7 +1,7 @@
 // STELLATE 88 page: THE LOOPER (docs/STELLATE88.md 60). Four loops on the transport, recorded from the input: a row a
 // loop (its number, the footswitch's when lit; its state and length; where it plays; REC, PLAY, DUB, STOP, UNDO, REDO,
 // HALF, DOUBLE, REVERSE, CLEAR; its LEVEL, FADE, the track it plays through, KEEP). Above: the input's level, the
-// FOOTSWITCH (F2) and its MIDI CC. No tab: LOOPER by the keyboard opens it. The commands are the core's (os/app/looper.js).
+// FOOTSWITCH (F2) and its MIDI CC; below: KEEP AT, MONITOR, the round trip's TRIM. No tab: LOOPER by the keyboard opens it. The commands are the core's (os/app/looper.js).
 (function () {
 'use strict';
 const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, C = window.S88C, A = window.S88App;
@@ -46,5 +46,7 @@ function draw(r) {
   }
   y += 4 * (RH * 2 + 14) + 4;
   K.field('lp.bar', x0, y, 120, RH, Object.assign(C.bind('loop.bar'), { label: 'KEEP AT' }));
+  K.button('lp.mon', x0 + 128, y, 80, RH, { cmd: 'loop.monitor', font: 'small', col: 'amber' });
+  K.field('lp.trim', x0 + 216, y, 110, RH, Object.assign(C.bind('loop.trim'), { label: 'TRIM', fmt: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v + ' MS' }));
 }
 })();

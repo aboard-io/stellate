@@ -41,8 +41,8 @@
     {
       "name": "VINTAGE",
       "where": "the rows under CHOP (LO-RES: the VINTAGE view)",
-      "text": "How a SAMPLE operator plays its sample, as older machines did. INTERP reads between frames: NONE holds each (hard aliasing), LINEAR, CUBIC (the default), GAUSS (a soft bell). CODEC stores it coded: BLOCK 4, ADPCM 4, MU-LAW 8, LINEAR 8. XFADE fades the loop's end into its start. ERA sets these with BITS and RATE at once.",
-      "cmds": ["sample.era", "sample.interp", "sample.codec"]
+      "text": "How a SAMPLE operator plays its sample, as older machines did. INTERP reads between frames: NONE holds each (hard aliasing), LINEAR, CUBIC (the default), GAUSS (a soft bell). CODEC stores it coded: BLOCK 4, ADPCM 4, MU-LAW 8, LINEAR 8. XFADE fades the loop's end into its start. ERA sets these with BITS and RATE at once. IMPORT ERA: the era your own samples take on USE.",
+      "cmds": ["sample.era", "sample.interp", "sample.codec", "sample.importEra"]
     },
     {
       "name": "THE LOOP FINDER",

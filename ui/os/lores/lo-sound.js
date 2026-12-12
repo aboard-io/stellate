@@ -203,7 +203,7 @@ LO.SHEETS.opWave = sh => { const op = V.patch().ops[sh.k] || {}, /** @type {LoIt
 LO.SHEETS.opKind = sh => ({ title: 'OPERATOR ' + OPN[sh.k] + ' IS', items: D.OPTYPES.map(ty => ({ label: ty, icon: 'T_' + ty, hint: (M.OP_COST || {})[ty] ? M.OP_COST[ty] + (M.OP_COST[ty] === 1 ? ' SLOT' : ' SLOTS') : '', cmd: 'op.kind', args: { k: sh.k, type: ty }, on: ((V.patch().ops[sh.k] || {}).type || 'OFF') === ty })) });
 LO.SHEETS.opSample = sh => { const gs = D.sampleGroups(), /** @type {LoItem[]} */ items = [], op = V.patch().ops[sh.k] || {};
   D.sampleCats().forEach(cat => { const l = gs.filter(g => g.cat === cat); if (!l.length) return; items.push({ head: cat }); l.forEach(g => items.push({ label: g.group, hint: g.zones > 1 ? g.zones + ' ZONES' : '', cmd: 'op.sample', args: { k: sh.k, group: g.group }, on: D.sampleLabel(op) === g.group })); });
-  if (!(M.cardIn && M.cardIn('ARCHIVE'))) items.push({ head: 'THE ARCHIVE CARD' }, { label: 'PUT THE ARCHIVE CARD IN', cmd: 'machine.archive' }); // (section 72: its SPOKEN and DANCE samples)
+  if (!(M.cardIn && M.cardIn('ARCHIVE'))) items.push({ head: 'THE ARCHIVE CARD' }, { label: 'PUT THE ARCHIVE CARD IN', cmd: 'machine.archive' }); // (section 76: its SPOKEN and DANCE samples)
   return { title: 'OPERATOR ' + OPN[sh.k] + ': A SAMPLE', items }; };
 
 // ======================================================================= FM: an FM6 or FM4 operator's voice (spec 70)
@@ -214,7 +214,7 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { 'fm.wide': 'LO-RES shows an FM op
 /** @param {Rect} r @param {LoPage} p */
 function fmView(r, p) {
   const b = LO.header(r, p), pt = V.patch(), cx = C.ctx(), k = V.fmK(cx), op = k >= 0 ? pt.ops[k] : null;
-  if (!op || k < 0) { LO.form('lo.fm', b, [{ text: 'NO FM6 OR FM4 OPERATOR IN THIS SOUND', col: 'g5' }, B('op.kind', { k: U.op | 0, type: 'FM6' }, 'MAKE ' + OPN[U.op | 0] + ' AN FM6', 'T_FM6'), B('op.kind', { k: U.op | 0, type: 'FM4' }, 'MAKE ' + OPN[U.op | 0] + ' AN FM4', 'T_FM4'), B('fm.import', {}, 'LOAD BANK', 'folder')]); return; }
+  if (!op || k < 0) { LO.form('lo.fm', b, [{ text: 'NO FM6 OR FM4 OPERATOR IN THIS SOUND', col: 'g5' }, B('op.kind', { k: U.op | 0, type: 'FM6' }, 'MAKE ' + OPN[U.op | 0] + ' AN FM6', 'T_FM6'), B('op.kind', { k: U.op | 0, type: 'FM4' }, 'MAKE ' + OPN[U.op | 0] + ' AN FM4', 'T_FM4'), B('fm.import', {}, 'LOAD BANK', 'folder'), B('lo.view', { page: 'sound', v: 'fmbank' }, 'BANK', 'folder')]); return; }
   const kind = op.type, fm = V.fmVoice(op), n = kind === 'FM6' ? 6 : 4, j = clamp(U.fmOp || 1, 1, n), g = (/** @type {string} */ key) => V.fmG(kind, key), a = (/** @type {string} */ key) => V.fmAt(kind, j, key);
   const alg = fm[g('ALG')], col = 'op' + kind;
   /** @param {number} i @param {string} [label] */
@@ -233,8 +233,33 @@ function fmView(r, p) {
   (kind === 'FM6' ? ['TRNSP', 'OKS', 'LFW', 'LFS', 'LFD', 'PMD', 'AMD', 'PMS', 'LKS'] : ['TRPS', 'REV', 'LFW', 'LFS', 'LFD', 'PMD', 'AMD', 'PMS', 'AMS', 'SY']).forEach(q => rows.push(nr(g(q))));
   if (kind === 'FM6') { rows.push({ head: 'PITCH ENVELOPE' }); for (let i = 0; i < 8; i++) rows.push(nr(126 + i)); }
   rows.push({ head: 'FILES AND MIDI' }, { row: [B('fm.export', { k }, 'SAVE', 'save'), B('fm.exportBank', { k }, 'BANK', 'save'), B('fm.import', {}, 'LOAD', 'folder')] },
-    { row: [B('fm.send', { k }, 'SEND', 'play'), B('fm.listen', {}, 'LISTEN', 'rec', { on: !!U.fmListen, col: 'select' })] });
+    { row: [B('fm.send', { k }, 'SEND', 'play'), B('fm.listen', {}, 'LISTEN', 'rec', { on: !!U.fmListen, col: 'select' })] },
+    B('lo.view', { page: 'sound', v: 'fmbank' }, 'BANK OF 32', 'folder'));
   LO.form('lo.fm', b, rows.map(wide).concat(LO.audRows()));
+}
+
+// ======================================================================= BANK: the bank page (spec 70.3)
+// its name, LOAD and SAVE; the picked slot's HEAR, SEND, UP, DOWN, NAME, STORE; the 32 slots two a line; the
+// performances that came with it, each its instruments' voices
+/** @param {Rect} r @param {LoPage} p */
+function fmBankView(r, p) {
+  const b = LO.header(r, p), F = window.S88Fm, bk = V.fmBankNow(C.ctx()), sel = clamp(U.fmSlot | 0, 0, 31);
+  const rows = /** @type {any[]} */ ([
+    { text: bk.name + ' · ' + bk.kind + ' · 32', col: 'ink' },
+    { row: [B('fm.import', {}, 'LOAD', 'folder'), B('fm.bankSave', {}, 'SAVE', 'save'), B('lo.view', { page: 'sound', v: 'fm' }, 'FM', 'T_' + bk.kind)] },
+    { head: 'SLOT ' + (sel + 1) + ' · ' + (F.name(bk.kind, bk.voices[sel]) || 'NO NAME') },
+    { row: [B('fm.slotHear', { i: sel }, 'HEAR', 'speaker'), B('fm.slotSend', { i: sel }, 'SEND', 'right'), B('fm.slotName', { i: sel }, 'NAME', 'rename')] },
+    { row: [B('fm.slotMove', { i: sel, d: -1 }, 'UP', 'up'), B('fm.slotMove', { i: sel, d: 1 }, 'DOWN', 'down'), B('fm.slotStore', { i: sel }, 'STORE', 'save')] },
+    { head: 'SLOTS' },
+  ]);
+  for (let i = 0; i < 32; i += 2) rows.push({ row: [i, i + 1].map(j => B('fm.slot', { i: j }, String(j + 1).padStart(2, '0') + ' ' + F.name(bk.kind, bk.voices[j]), null, { on: sel === j, col: 'select' })) });
+  rows.push({ head: 'PERFORMANCES · ' + bk.perfs.length });
+  if (!bk.perfs.length) rows.push({ text: 'NONE IN THIS BANK', col: 'g5' });
+  bk.perfs.forEach(pf => {
+    const names = Array.from({ length: F.PERF.INST }, (_, i) => F.inst(pf.data, i)).filter(q => q.NOTES > 0).map(q => !q['VOICE HI'] && q.VOICE < 32 ? F.name(bk.kind, bk.voices[q.VOICE]) : 'VOICE ' + (q['VOICE HI'] * 128 + q.VOICE + 1));
+    rows.push({ text: (pf.name || 'PERFORMANCE') + ': ' + (names.join(', ') || 'NO INSTRUMENTS'), col: 'ink' });
+  });
+  LO.form('lo.fmb', b, rows.map(wide));
 }
 
 // ======================================================================= ALGORITHM: the twelve as tiles
@@ -273,7 +298,8 @@ LO.add({ key: 'sound', name: 'SOUND', icon: 'pSound', tab: 'more', hi: 'sound', 
     { key: 'op', name: 'OPERATOR', covers: ['op.*', 'env.value', 'lo.sheet', 'lo.card', 'mangle.*', 'aud.loop', 'aud.kind'] }, // (mangle.*: an operator's MANGLE tab)
     { key: 'algo', name: 'ALGO', covers: ['sound.algo'] },
     { key: 'fm', name: 'FM', linked: true, parent: 'op', covers: ['fm.*', 'op.kind', 'aud.loop', 'aud.kind'] }, // (spec 70: an FM6 or FM4 operator's voice)
+    { key: 'fmbank', name: 'BANK', linked: true, parent: 'fm', covers: ['fm.slot', 'fm.slotHear', 'fm.slotSend', 'fm.slotMove', 'fm.slotName', 'fm.slotStore', 'fm.bankSave', 'fm.import'] }, // (70.3: the bank page)
     { key: 'voice', name: 'VOICE', covers: ['patch.value', 'machine.dac', 'machine.led', 'track.dac', 'track.tuning', 'track.para', 'track.paraTrig'] },
     ...(LO.VOICE_VIEWS || [])], // (a VOICE operator's choir director: lo-voice.js)
-  draw(r, p) { const v = LO.viewOf('sound'); if (v === 'op') operator(r, p); else if (v === 'algo') algorithm(r, p); else if (v === 'fm') fmView(r, p); else if (v === 'voice') voice(r, p); else if (LO.voiceView && LO.voiceView(r, p, v)) { /* the choir director's */ } else main(r, p); } });
+  draw(r, p) { const v = LO.viewOf('sound'); if (v === 'op') operator(r, p); else if (v === 'algo') algorithm(r, p); else if (v === 'fm') fmView(r, p); else if (v === 'fmbank') fmBankView(r, p); else if (v === 'voice') voice(r, p); else if (LO.voiceView && LO.voiceView(r, p, v)) { /* the choir director's */ } else main(r, p); } });
 })();

@@ -162,7 +162,7 @@ function transport() {
   // where it is, and what plays, on the little LCD
   // (a wider screen: the LCD takes the room, and says the song's name and where it is)
   const lw = 62 + (W - 320), lx = f.take(lw); G.well(lx, y, lw, h, 'lcd');
-  const pos = T.playing ? Math.max(0, Math.floor(T.posSteps || 0)) : 0, bar = Math.floor(pos / 16) + 1, beat = Math.floor(pos % 16 / 4) + 1;
+  const pos = T.playing ? Math.max(0, Math.floor(M.heardSteps())) : 0, bar = Math.floor(pos / 16) + 1, beat = Math.floor(pos % 16 / 4) + 1;
   const ps = bar + '.' + beat; // (past bar 999 there is no room for the beat)
   K.label('lo.t.pos', lx + 3, y + 8, 42, G.tw(ps, 'small') > 42 ? String(bar) : ps, T.playing ? 'lcdText' : 'lcdDim', 'small');
   // the state; looping, the scene that loops (as HI-RES's SCENE button names it)

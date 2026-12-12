@@ -41,7 +41,7 @@ const num = v => String(Math.round(v * 1000) / 1000);
 const blocks = () => FAMILIES.map(f => {
   const api = /** @type {{ NODES?: Record<string, MicroNodeType> } | undefined} */ (/** @type {any} */ (window)[f.api]), nodes = api && api.NODES ? api.NODES : {};
   /** @param {[string, string][]} l */
-  const ports = l => l.map(([n, k]) => n.toUpperCase() + (f.key === 'sound' ? ' (' + (k === 'c' ? 'C' : k === 's' ? 'F' : 'S') + ')' : '')).join(', ');
+  const ports = l => l.map(([n, k]) => n.toUpperCase() + (f.key === 'sound' ? ' (' + (k === 'c' ? 'C' : k === 's' ? 'F' : k === 'v' ? 'V' : 'S') + ')' : '')).join(', ');
   return { key: f.key, title: f.title, about: f.about, nodes: Object.keys(nodes).map(type => { const d = nodes[type];
     return { type, group: d.group, about: d.about, ins: ports(d.ins), outs: ports(d.outs),
       params: d.params.map(([n, def, lo, hi]) => n.toUpperCase() + ' ' + num(lo) + ' TO ' + num(hi) + ' (' + num(def) + ')').join(', ') }; }) };

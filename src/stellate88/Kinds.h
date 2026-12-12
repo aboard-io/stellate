@@ -21,6 +21,35 @@ constexpr int stateBytes = 2048; // and its model's own state
 struct Mem { float* buf; void* st; };
 template <class T> inline T& state(Mem m) { return *static_cast<T*>(m.st); }
 
+// one LFO for the instrument (section 70.1: FM6 and FM4's, as the originals had one, not one a voice): a track's place
+// holds it (Engine::TrackRt::fmLfo), its voices read it. It is a function of the sample clock alone (its phase from an
+// anchor, its S&H's value from the cycle's number, its delay from the last note's start), so the order the engine runs
+// its voices in, or a voice behind another in a block, changes nothing
+struct Lfo {
+    uint64_t t0 = 0;        // the sample clock where its phase was ph0
+    double ph0 = 0, hz = 0; // that phase (cycles), and its speed since
+    uint64_t dly0 = 0;      // the last note's start: the delay counts from here
+    uint32_t seed = 1;
+    bool on = false;        // started (a first note sets it going)
+    double phaseAt(uint64_t t, double sr) const { return ph0 + double(int64_t(t - t0)) * hz / sr; }
+    // at a note's start: KEY SYNC on puts the phase at `at` (cycles), off leaves it running (a first note starts it at
+    // a place of its seed's); either way the delay starts again
+    void noteOn(uint64_t now, bool sync, double at, uint32_t sd) {
+        if (!on) { seed = sd | 1; ph0 = double((seed * 2654435761u) >> 8) / double(1 << 24); t0 = now; on = true; }
+        if (sync) { ph0 = at; t0 = now; }
+        dly0 = now;
+    }
+    // a control block: its speed now (a change keeps the phase where it is)
+    void speed(uint64_t now, double sr, double h) { if (h != hz) { ph0 = phaseAt(now, sr); t0 = now; hz = h; } }
+    // S&H's value for the cycle at t: the same for every voice
+    float held(uint64_t t, double sr) const {
+        uint32_t x = seed ^ uint32_t(int64_t(s88floor(phaseAt(t, sr)))) * 0x9E3779B9u;
+        x ^= x >> 16; x *= 0x7FEB352Du; x ^= x >> 15; x *= 0x846CA68Bu; x ^= x >> 16;
+        return float(x >> 8) / float(1 << 24);
+    }
+    static double s88floor(double v) { const double i = double((long long)v); return i > v ? i - 1 : i; }
+};
+
 // what a model is told: at the note's start (n 0) and once a control block (n its samples)
 struct Ctl {
     const Op* op = nullptr;
@@ -37,6 +66,10 @@ struct Ctl {
     int nu = 1;
     double mult[8] = { 1, 1, 1, 1, 1, 1, 1, 1 };
     float phase = 0;
+    // the instrument's one LFO (FM6, FM4), and the sample clock at this block's (or the note's) first sample; null: the
+    // voice keeps an LFO of its own (a drum pad, a layer, a model run alone)
+    Lfo* lfo = nullptr;
+    uint64_t now = 0;
 };
 using Start = void (*)(Mem, const Ctl&);
 using Block = void (*)(Mem, const Ctl&);

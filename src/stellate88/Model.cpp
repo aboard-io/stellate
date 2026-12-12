@@ -317,9 +317,10 @@ int inum(const Json& j, const char* k, int d) { return j[k].integer(d); }
 void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is = InsertSlot {};
     is.type = insertTypeIndex(ins["type"].str("OFF"));
-    for (int q = 0; q < 4; ++q) is.p[q] = clampf(float(ins["p"][size_t(q)].num(50)), -1000, 1000);
+    for (int q = 0; q < 16; ++q) is.p[q] = clampf(float(ins["p"][size_t(q)].num(50)), -1000, 1000); // (P5..P16: a USER insert's)
     is.steps = ins["steps"].integer(0xFFFF) & 0xFFFF;
     is.mix = clampf(num(ins, "mix", 100), 0, 100);
+    is.gain = clampf(num(ins, "gain", 0), -24, 24); // (spec 74: a library insert preset's trim)
     is.mode = std::clamp(inum(ins, "mode", 0), 0, is.type == INS_MULTIMODE ? isd::FILTER_COUNT - 2 : is.type == INS_CONVOLVER ? CONV_SAMPLE : is.type == INS_FIRECHO ? FIR_PRESETS : is.type == INS_BBD ? 4 : 2); // (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
     for (size_t q = 0; q < 8; ++q) if (ins["fir"][q].isNumber()) is.fir[q] = int8_t(std::clamp(ins["fir"][q].integer(0), -128, 127)); // (FIR ECHO's OWN taps)
     is.on = inum(ins, "on", 1) ? 1 : 0;
@@ -1338,6 +1339,7 @@ Song songFromJson(const Json& j0) {
         tr.midiPort = std::clamp(inum(tj, "midiPort", 0), 0, 4);
         tr.midiOutCh = std::clamp(inum(tj, "midiOutCh", t + 1), 1, 16);
         tr.midiLocal = inum(tj, "midiLocal", 1) != 0;
+        tr.console = inum(tj, "console", 0) != 0; // (63.1: the CONSOLE bus)
         tr.dac = dacFrom(tj["dac"], -1); // (missing, or SONG: the song's)
         { // PARAPHONIC (section 65): "para" OFF | PARA | DIVIDE (or 0..2), "paraTrig" ANY | FIRST; a POLY track's alone
             const Json& pj = tj["para"];
@@ -1489,6 +1491,12 @@ Song songFromJson(const Json& j0) {
     }
     // the words: the song's own pronunciations, then each track's notes (an older song's lyric put onto them first)
     if (j["pron"].isObject()) for (const auto& kv : j["pron"].members()) if (kv.second.isString() && s.pron.size() < 4096) s.pron[cleanWord(kv.first)] = kv.second.str();
+    if (j["sampleLoops"].isObject()) for (const auto& kv : j["sampleLoops"].members()) { // (62.5) library loops moved for this song
+        const Json& v = kv.second;
+        if (!v.isArray() || v.size() < 2 || s.sampleLoops.size() >= 1024) continue;
+        const int a = int(v[0].integer(-1)), b = int(v[1].integer(-1));
+        if (a >= 0 && b - a >= 8) s.sampleLoops[kv.first] = { a, b };
+    }
     for (int t = 0; t < numTracks; ++t) { Track& tr = s.tracks[size_t(t)]; flowLyric(tr, s, t); prepareWords(tr, s); }
     const Json& pf = j["perform"];
     if (pf.isObject()) {
@@ -1529,6 +1537,7 @@ Song songFromJson(const Json& j0) {
         z.vlo = std::clamp(inum(zj, "vlo", 1), 1, 127);
         z.vhi = std::clamp(inum(zj, "vhi", 127), 1, 127);
         z.pedal = inum(zj, "pedal", 1) ? 1 : 0;
+        z.thru = std::clamp(inum(zj, "thru", 0), 0, 4);
     }
     s.expanded = j["machine"]["expanded"].integer(0) ? 1 : 0; // (song.machine, the machine's settings: section 22)
     // ---- the MXA-88 desk (section 35): the GROUP buses (missing: none)

@@ -133,6 +133,7 @@ std::set<int> mediaOfSong(const Json& song) {
         if (t["mode"].integer(0) == MODE_AUDIO)
             for (const auto& c : t["clips"].items()) if (c["media"].isNumber()) ids.insert(int(c["media"].integer(-1)));
     for (const auto& c : song["cubes"].items()) if (c["media"].isNumber()) ids.insert(int(c["media"].integer(-1))); // (14.9)
+    for (const auto& l : song["loops"].items()) if (l["media"].isNumber()) ids.insert(int(l["media"].integer(-1))); // (61.5: the looper's)
     return ids;
 }
 
@@ -150,12 +151,12 @@ bool decodeAudioFile(const uint8_t* b, size_t n, std::vector<float>& x, int& ch,
     return ch > 0 && rate >= 1000 && rate <= 384000;
 }
 
-std::vector<int16_t> toTake(const float* x, size_t frames, int ch, double rate, size_t maxFrames) {
+std::vector<int16_t> toTake(const float* x, size_t frames, int ch, double rate, size_t maxFrames, double outRate) {
     std::vector<int16_t> out;
     if (x == nullptr || frames == 0 || ch < 1 || rate <= 0) return out;
     const int c1 = ch >= 2 ? 1 : 0; // (the right: a mono file's one channel both sides)
     auto at = [&](long i, int c) -> float { return i < 0 || size_t(i) >= frames ? 0.f : x[size_t(i) * size_t(ch) + size_t(c)]; };
-    const double step = rate / audioRate; // source frames an output frame
+    const double step = rate / (outRate > 0 ? outRate : double(audioRate)); // source frames an output frame
     size_t len = size_t(std::floor(double(frames) / step));
     if (maxFrames > 0) len = std::min(len, maxFrames);
     out.resize(len * 2);

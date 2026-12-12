@@ -48,7 +48,8 @@ uint32_t mediaHash(const Media& m);
 bool decodeAudioFile(const uint8_t* b, size_t n, std::vector<float>& x, int& ch, double& rate);
 // interleaved audio of ch channels at rate, as a take: stereo (a mono file both sides; past two, the first two), 16-bit,
 // resampled to audioRate (a windowed sinc), at most maxFrames (0: no limit)
-std::vector<int16_t> toTake(const float* x, size_t frames, int ch, double rate, size_t maxFrames = 0);
+// (outRate: another rate than audioRate, as a saved loop goes back to the engine's rate)
+std::vector<int16_t> toTake(const float* x, size_t frames, int ch, double rate, size_t maxFrames = 0, double outRate = audioRate);
 
 // ---- the destructive editor: a region [from, to) of frames of a take (stereo int16), each op making a new take
 enum AudioEdit { AE_CUT, AE_COPY, AE_PASTE, AE_SILENCE, AE_REVERSE, AE_NORMALISE, AE_FADE_IN, AE_FADE_OUT, AE_GAIN, AE_CROP, AE_EFFECT, AE_COUNT };

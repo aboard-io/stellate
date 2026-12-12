@@ -95,26 +95,24 @@ function hears(patch, id) {
 }
 function prodCheck(song, name, seed) {
   const g = band.genre(name), say = x => prodBad.push(name + ' seed ' + seed + ': ' + x);
-  if (!song.fx || song.fx.length !== 3 || !song.fx[0].type || song.fx[0].type === 'OFF') say('no reverb on send A');
+  if (!song.fx || song.fx.length !== 3 || !/HALL|PLATE|ROOM|GATED|SHIMMER|REVERSE|SPRING/.test(song.fx[2].type || '')) say('no reverb on send C');
   if (!song.mix || song.mix.glue == null || song.mix.tape == null) say('no master (song.mix)');
-  { // the DSP-88's chain (docs/STELLATE88.md 3.1): the reverbs last, an echo with a reverb after it feeds it, rev C
-    const REV = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE'], o = song.fxOrder || [];
-    if (o.length !== 3 || [0, 1, 2].some(k => !o.includes(k))) say('no chain order (fxOrder)');
+  { // the DSP-88's chain (docs/STELLATE88.md 3.1): A B C (no order of its own), the reverb in C, an echo with a reverb after it feeds it, rev C
+    const REV = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE'], o = [0, 1, 2];
+    if (song.fxOrder != null || song.fxPin) say('a chain order of its own (fxOrder): ' + JSON.stringify(song.fxOrder));
     else {
-      const firstRev = o.findIndex(k => REV.includes(song.fx[k].type));
-      if (firstRev >= 0 && o.slice(firstRev).some(k => !REV.includes(song.fx[k].type) && song.fx[k].type !== 'OFF')) say('a reverb is not last in the chain: ' + o.map(k => song.fx[k].type).join(' > '));
       o.forEach((k, i) => { const f = song.fx[k], next = o.slice(i + 1).map(q => song.fx[q]).find(x => x.type !== 'OFF');
         if (/ECHO|PING-PONG/.test(f.type) && next && REV.includes(next.type) && !(f.feed > 0)) say('the ' + f.type + ' does not feed the ' + next.type); });
     }
     if (!song.machine || song.machine.dsp !== 'C') say('not the DSP-88 rev C');
   }
   const members = song.band.members || [];
-  // a genre with a mix profile (16.1): its reverb, the drums' own space on send C and the drums sending to it, its master
+  // a genre with a mix profile (16.1): its reverb, the drums' own space on send B and the drums sending to it, its master
   const prof = band.mixProfile(g);
   if (prof && !band.isChant(name)) {
     if (song.band.mixProfile !== prof.id) say('the mix profile ' + prof.id + ' was not applied');
-    if (!song.fx[2] || song.fx[2].type !== prof.drums.space) say('send C is not the drums\' ' + prof.drums.space);
-    if (members[0] >= 0 && !(song.tracks[members[0]].sends[2] > 0)) say('the drums do not send to their space');
+    if (!song.fx[1] || song.fx[1].type !== prof.drums.space) say('send B is not the drums\' ' + prof.drums.space);
+    if (members[0] >= 0 && !(song.tracks[members[0]].sends[1] > 0)) say('the drums do not send to their space');
     if (song.mix.glue !== prof.master.glue) say('the master is not the profile\'s');
   }
   members.forEach((t, m) => {
@@ -378,7 +376,7 @@ const depthBad = [];
   { const h = S('TRANCE'), ls = [].concat(...h.tracks.map(t => [].concat(...t.patterns.map(q => (q.lanes || []).map(l => l.dst)))));
     for (const want of ['CUTOFF', 'LEVEL', 'EQ HIGH']) if (!ls.includes(want)) bad('builds: TRANCE has no ' + want + ' lane');
     if (!ls.some(x => /^INSERT \d P1$/.test(x)) || !h.tracks.some(t => (t.inserts || []).some(i => i.type === 'FILTER' && i.mode === 2))) bad('builds: TRANCE has no HIGH PASS'); }
-  { const d = S('DUB'); if (!d.tracks.some(t => t.patterns.some(q => (q.lanes || []).some(l => l.dst === 'SEND B' && Math.max(...l.vals) > Math.min(...l.vals))))) bad('throws: DUB has no echo throws');
+  { const d = S('DUB'); if (!d.tracks.some(t => t.patterns.some(q => (q.lanes || []).some(l => l.dst === 'SEND A' && Math.max(...l.vals) > Math.min(...l.vals))))) bad('throws: DUB has no echo throws');
     if (!d.tracks.some(t => t.patterns.some(q => q.mangles.some(m => m.type === 'ECHO')))) bad('mangles: DUB has no ECHO'); }
   if (!S('TRAP').tracks.some(t => t.patterns.some(q => q.mangles.some(m => m.type === 'ROLL')))) bad('mangles: TRAP has no ROLL');
   { const PLAYED = ['jazz', 'vintage', 'blues', 'folk', 'world', 'latin', 'soul', 'gospel', 'funk', 'classical', 'rock', 'hard-rock', 'metal', 'punk', 'grunge', 'goth', 'shoegaze', 'post-rock', 'pop'];

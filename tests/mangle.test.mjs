@@ -151,8 +151,9 @@ check(same(plays('acid'), plays('acid')) && plays('acid').length > line.length, 
   const RANGE = { CHORD: [[0, 7], [0, 3], [0, 2]], HARMONY: [[0, 9], [0, 100]], ROLL: [[0, 100], [2, 8], [0, 100]], ECHO: [[0, 8], [1, 8], [0, 100], [-12, 12]], SPLIT: [[0, 1], [2, 8], [0, 3], [10, 100]] };
   let seed = 55;
   const rnd = n => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
-  const exact = (tr, mangle, knobs, notes, bars = 2) => {
+  const exact = (tr, mangle, knobs, notes, bars = 2, div) => {
     const s = JSON.parse(JSON.stringify(base)), b = typeof mangle === 'string' ? made[mangle] : null;
+    if (div != null) s.tracks[tr].div = div;
     s.micro = b ? [{ name: b.name, tool: 'MANGLER', graph: {}, code: [], kind: b.c.prog.kind, nm: b.c.prog.nm }] : [];
     const pat = s.tracks[tr].patterns[0]; pat.notes = notes; pat.len = 16;
     pat.mangles = b ? [{ type: 'USER', on: 1, prog: 0, p: Object.fromEntries(knobs.map((v, i) => ['k' + (i + 1), v])) }] : [Object.assign({ on: 1 }, mangle)];
@@ -165,7 +166,7 @@ check(same(plays('acid'), plays('acid')) && plays('acid').length > line.length, 
     for (let t = 0; t < 40 && !bad; ++t) {
       const tr = ['CHORD', 'HARMONY'].includes(k) ? 4 : [4, 1, 0][rnd(3)], notes = randomNotes(tr === 0);
       const p = Object.fromEntries(PAR[k].map((id, i) => [id, RANGE[k][i][0] + rnd(RANGE[k][i][1] - RANGE[k][i][0] + 1)]));
-      const knobs = PAR[k].map((id, i) => k === 'ECHO' && i === 3 ? (tr === 0 ? 12 : p[id] + 12) : p[id]);
+      const knobs = PAR[k].map((id, i) => k === 'ECHO' && i === 3 ? (tr === 0 ? 24 : p[id] + 24) : p[id]);
       const a = exact(tr, { type: k, p }, null, notes), b = exact(tr, k.toLowerCase(), knobs, notes);
       n += a.length;
       if (!same(a, b) || !a.length) bad = JSON.stringify({ tr, p, notes, factory: a.slice(0, 12), fork: b.slice(0, 12) });
@@ -185,6 +186,12 @@ check(same(plays('acid'), plays('acid')) && plays('acid').length > line.length, 
   check(same(e.map(x => x[0]), [0, 2, 4, 6]) && same(e.map(x => x[3]), [120, 60, 30, 15]), 'ECHO: an eighth apart, three repeats, each half as loud: ' + e.map(x => x[0] + '/' + x[3]).join(' '));
   const ep = one(1, { type: 'ECHO', p: { time: 0, repeats: 2, decay: 0, pitch: -12 } }, [{ s: 0, n: 60, l: 1, v: 100 }]), ed = one(0, { type: 'ECHO', p: { time: 0, repeats: 2, decay: 0, pitch: 5 } }, [{ s: 0, n: 3, l: 1, v: 100 }]);
   check(same(pc(ep), [36, 48, 60]) && same(pc(ed), [3, 3, 3]), 'ECHO\'s PITCH: an octave down a repeat; on drums the pad kept');
+  // a fork's PITCH knob: 24 none, 0 two octaves down a repeat, 48 two up; the times by the track's meter (12/8: an eighth a step)
+  const fork = (pitch, time, div, bars = 1) => exact(1, 'echo', [time, 2, 0, pitch], [{ s: 0, n: 60, l: 1, v: 100 }], bars, div).map(x => x.split(':').map(Number)).sort((a, b) => a[0] - b[0]);
+  check(same(pc(fork(0, 0)), [12, 36, 60]) && same(pc(fork(48, 0)), [60, 84, 108]) && same(pc(fork(24, 0)), [60, 60, 60]), 'ECHO forked: PITCH -24 to 24 a repeat (knob 0 to 48, 24 none)');
+  const e8 = fork(24, 2, 3), e16 = fork(24, 2, 1), bar = fork(24, 8, 3, 3);
+  check(same(e8.map(x => x[0]), [0, 1, 2]) && same(e16.map(x => x[0]), [0, 2, 4]) && [12, 24].every(t => bar.some(x => x[0] === t)) && !bar.some(x => x[0] > 0 && x[0] < 12) && same(one(1, { type: 'ECHO', p: { time: 2, repeats: 2, decay: 0, pitch: 0 } }, [{ s: 0, n: 48, l: 1, v: 100 }]).map(x => x[0]), [0, 2, 4]),
+    'ECHO\'s times by the meter: an eighth a step in 12/8, two in 4/4, A BAR the bar\'s 12 steps: ' + [e8, e16, bar].map(l => l.map(x => x[0]).join(' ')).join(' / '));
   const r = one(1, { type: 'ROLL', p: { chance: 100, count: 4, decay: 0 } }, [{ s: 0, n: 48, l: 1, v: 100 }, { s: 8, n: 50, l: 1, v: 100 }]);
   check(r.length === 8 && r.filter(x => x[2] === 48).every(x => x[0] === 0 || (x[0] === 1 && x[1] < 0)), 'ROLL at 100: four hits in each note\'s step');
   const sp = one(1, { type: 'SPLIT', p: { how: 1, count: 2, shape: 1, gate: 80 } }, [{ s: 0, n: 48, l: 4, v: 100 }]);

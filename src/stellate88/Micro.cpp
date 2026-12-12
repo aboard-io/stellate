@@ -81,8 +81,8 @@ const OpInfo OPS[OP_COUNT] = {
     { "BCOMB", K_B, K_B, K_KW, 18, false, true, 3, 767, 2 },   // d = a through a comb on line imm & 3 at Hz (a block, imm digit 2); K b.. damped tap, resonance, shape (damping; FLANGE's mix); imm + 256 mode (0 +, 1 -, 2 FLANGE)
     { "BSVF", K_B, K_B, K_KW, 20, false, true, 3, 3327, 2 },   // d = a through the state-variable filter; K b.. band and low states, morph; imm: Hz + 16 resonance (blocks) + 256 mode (0 low, 1 band, 2 high, 3 notch, 4 morph) + 2048 clean (the band state not clipped: the inserts' filter)
     { "BDIODE", K_B, K_B, K_KW, 64, false, true, 7, 255, 2 },  // d = a through the diode ladder; K b.. four states, the loop's high-pass, thin, drive; imm: Hz + 16 resonance (blocks)
-    { "BUP", K_B, K_B, K_KW, 12, false, false, 12, 0, 2 },     // d = a at twice the rate (2m samples); K b.. the half-band's twelve states
-    { "BDOWN", K_B, K_B, K_KW, 12, false, false, 13, 0, 2 },   // d = a (2m samples) back at the rate; K b.. its twelve states and the last odd sample
+    { "BUP", K_B, K_B, K_KW, 12, false, true, 12, 4, 2 },      // d = a at the rate imm names (x2: 2m samples); K b.. the x2 half-band's twelve states (the other rates' in the machine)
+    { "BDOWN", K_B, K_B, K_KW, 12, false, true, 13, 4, 2 },    // d = a back at the song's rate; K b.. the x2 half-band's twelve states and the last odd sample
     { "TREAD", K_B, K_B, K_B, 14, false, true, 0, 35, 2 },      // d = table imm & 3 read at a: + 16 mode (0 a cycle at phase a, frame b 0..1; 1 once, a in points; 2 looped)
     // the factory's inserts in microcode (49.3)
     { "BDIV", K_B, K_B, K_B, 4, false, false, 0, 0, 2 },               // d = a / b (0 where b is 0)
@@ -116,6 +116,9 @@ const OpInfo OPS[OP_COUNT] = {
     { "FROBOT", K_F, K_F, K_NONE, 0, false, true, 0, 1, 3 },
     { "FVOCODE", K_F, K_F, K_K, 0, false, true, 0, NF - 1, 3 },
     { "CONV", K_B, K_B, K_NONE, 0, false, true, 0, NIR - 1, 3 },
+    // ---- (version 4, spec 72) a per-sample region: SAMPLE's price the copies in and out each sample
+    { "SAMPLE", K_NONE, K_NONE, K_NONE, 4, false, false, 0, 0, 4 },
+    { "END", K_NONE, K_NONE, K_NONE, 0, false, false, 0, 0, 4 },
 };
 
 float sat3(float y) {
@@ -153,6 +156,19 @@ double hbPath(double x, double* s, int p) { // s: each section's last input and 
     }
     return x;
 }
+// (spec 74) the rates around a BUP .. BDOWN: imm 0 x2, 1 x4, 2 x8, 3 /2, 4 /4. Its shift (a power of two), whether it
+// goes down, the price of each of the pair (a half-band stage 12 cycles at the rate it takes in), an instruction's inside
+int rateShift(int code) { return code <= 2 ? code + 1 : code - 2; }
+int ratePrice(int code) { static const int P[5] = { 12, 36, 84, 12, 18 }; return P[code < 0 || code > 4 ? 0 : code]; }
+int rateInside(int code, int cost) { return code < 0 ? cost : code <= 2 ? cost << rateShift(code) : (cost + (1 << rateShift(code)) - 1) >> rateShift(code); }
+// a half-band stage (13 numbers: the two paths' six states and the last odd sample): n samples up to 2n, or 2n down to n
+void hbUp(double* s, const double* x, int n, double* y) {
+    for (int i = 0; i < n; ++i) { const double v = x[i]; y[2 * i] = hbPath(v, s, 0); y[2 * i + 1] = hbPath(v, s + 6, 1); }
+}
+void hbDown(double* s, const double* x, int n, double* y) {
+    for (int i = 0; i < n; ++i) { const double e = x[2 * i], od = x[2 * i + 1]; y[i] = 0.5 * (hbPath(e, s, 0) + hbPath(s[12], s + 6, 1)); s[12] = od; }
+}
+void flush(double* s, int n) { for (int q = 0; q < n; ++q) if (std::fabs(s[q]) < 1e-30) s[q] = 0; }
 void lineWrite(Line& l, double v) {
     float x = float(v);
     if (!(std::fabs(x) <= 1e30f)) x = 0; // (a NaN or an infinity never kept: the line would ring with it)
@@ -185,6 +201,24 @@ uint64_t fnv(uint64_t h, const void* p, size_t n) {
     return h;
 }
 } // namespace
+
+// (version 4) the block registers an instruction reads and writes, its immediate's hex digits too (a region's copies in
+// and out are worked out from these; the core's blockAccess is the same)
+void blockAccess(const Ins& in, int* rd, int& nr, int* wr, int& nw) {
+    nr = nw = 0;
+    const OpInfo& o = OPS[in.op < OP_COUNT ? in.op : 0];
+    const int q = o.immMax > 0 ? int(in.imm) : 0;
+    if (o.a == K_B) rd[nr++] = in.a;
+    if (o.b == K_B) rd[nr++] = in.b;
+    switch (in.op) {
+    case BVCO: rd[nr++] = (q >> 4) & 15; rd[nr++] = (q >> 8) & 15; rd[nr++] = (q >> 12) & 15; break;
+    case BLADDER: case BSVF: case BDIODE: rd[nr++] = q & 15; rd[nr++] = (q >> 4) & 15; break;
+    case BFOLD: case BSH: case BLPG: case BSEL: rd[nr++] = q & 15; break;
+    case DLOOP: case BCOMB: rd[nr++] = (q >> 4) & 15; break;
+    default: break;
+    }
+    if (o.d == K_B && !o.scalar) wr[nw++] = in.d;
+}
 
 // the vector instructions' lanes, counted as they run: each register's from the instruction that last wrote it (one
 // never written is refused). Their price: each lane's, a stage's for a bank; -1 (and p.error) if refused
@@ -237,14 +271,14 @@ bool verify(Prog& p, int capacity) {
     p.cost = 0;
     auto fail = [&](const std::string& e) { p.error = e; return false; };
     if (p.version < 1 || p.version > VERSION) return fail("MICROCODE VERSION " + std::to_string(p.version) + " NOT KNOWN");
-    if (p.code.size() > size_t(MAXCODE)) return fail("TOO LONG");
-    if (p.lines.size() > size_t(NLINE)) return fail("TOO MANY LINES");
+    if (p.code.size() > size_t(maxCodeOf(p.version))) return fail("TOO LONG");
+    if (p.lines.size() > size_t(nlineOf(p.version))) return fail("TOO MANY LINES");
     double secs = 0;
     for (double s : p.lines) {
         if (!std::isfinite(s) || s <= 0) return fail("A LINE'S LENGTH");
         secs += s;
     }
-    if (secs > LINE_SECS) return fail("TOO MUCH LINE MEMORY");
+    if (secs > lineSecsOf(p.version)) return fail("TOO MUCH LINE MEMORY");
     for (double v : p.init) if (!std::isfinite(v)) return fail("AN INITIAL VALUE");
     if (p.natives.size() > size_t(NNAT)) return fail("TOO MANY NATIVE BLOCKS");
     for (const std::string& nm : p.natives) if (nativeCost(nm) < 0) return fail("NO SUCH NATIVE BLOCK: " + nm);
@@ -258,8 +292,18 @@ bool verify(Prog& p, int capacity) {
     }
     if (points > size_t(TAB_POINTS)) return fail("TOO MUCH TABLE MEMORY");
     { const std::string e = verifyFrames(p); if (!e.empty()) return fail(e); } // (49.6: its spectra and impulses)
+    { // (spec 69) its declared delay: a knob it has, 0 to LATE_MS ms
+        const Prog::Late& L = p.late;
+        if (L.bad || L.k < -1 || L.k >= (p.version >= 4 ? NKNOB : 4) || !std::isfinite(L.lo) || !std::isfinite(L.hi) || L.lo < 0 || L.hi < 0 || L.lo > LATE_MS || L.hi > LATE_MS)
+            return fail("A LATENCY OF 0 TO 50 MS ON A KNOB");
+    }
     int block = 0, scalar = 0;
-    bool inside = false; // (between BUP and BDOWN: each block instruction twice the samples, twice the price)
+    int rate = -1; // (between BUP and BDOWN: its rate, each block instruction priced by it; -1 outside)
+    int region = -1, nreg = 0; // (version 4: the SAMPLE region it is in, -1 none; how many so far)
+    int lineAt[NLINE]; // (each line: -2 not used yet, -1 used outside a region, else the region using it)
+    for (int& x : lineAt) x = -2;
+    p.region = false;
+    p.rate = false;
     const int nk = nkOf(p.version); // (version 1: K0..K63)
     for (size_t i = 0; i < p.code.size(); ++i) {
         const Ins& in = p.code[i];
@@ -275,7 +319,7 @@ bool verify(Prog& p, int capacity) {
             case K_NONE: okq = x == 0; break;
             case K_B: okq = x < NBUF; break;
             case K_K: okq = x < nk; break;
-            case K_KW: okq = x >= KIN && x < nk; break;
+            case K_KW: okq = !isInput(x) && x < nk; break;
             case K_Q: okq = x < NBQ; break;
             case K_L: okq = x < int(p.lines.size()); break;
             case K_CH: okq = x < 2; break;
@@ -291,6 +335,26 @@ bool verify(Prog& p, int capacity) {
         if (o.since > p.version) return fail(at + "AN INSTRUCTION OF A LATER MICROCODE");
         if (o.span > 0 && in.b + o.span > nk) return fail(at + "AN OPERAND OUT OF RANGE");
         if (o.immMax > 0 && !(in.imm >= 0 && in.imm <= double(o.immMax) && in.imm == std::floor(in.imm))) return fail(at + "A CONSTANT OUT OF RANGE");
+        const bool inside = rate >= 0;
+        if (in.op == SAMPLE) { // (spec 74: inside an UP, a sample of its rate at a time)
+            if (region >= 0) return fail(at + "A SAMPLE REGION INSIDE A SAMPLE REGION");
+            region = nreg++; p.region = true; block += rateInside(rate, o.cost); continue;
+        }
+        if (in.op == END) { if (region < 0) return fail(at + "AN END WITHOUT A SAMPLE"); region = -1; continue; }
+        if (region >= 0) { // (what a sample at a time cannot do)
+            if (in.op == NATIVE) return fail(at + "A NATIVE BLOCK IN A SAMPLE REGION");
+            if (in.op == BUP || in.op == BDOWN) return fail(at + "AN UP OR DOWN IN A SAMPLE REGION");
+            if (in.op == BSIDE || in.op == BCLOCK) return fail(at + "THE KEY OR THE CLOCK IN A SAMPLE REGION");
+            if (o.d == K_V || o.a == K_V || o.b == K_V) return fail(at + "A VECTOR IN A SAMPLE REGION");
+            if (isFrameOp(in.op)) return fail(at + "A SPECTRUM IN A SAMPLE REGION");
+        }
+        { // (a line used inside a region is that region's alone)
+            const int ln = in.op == DTAP ? in.b : in.op == DWRITE ? in.d : (in.op == DLOOP || in.op == BCOMB) ? (int(in.imm) & 3) : -1;
+            if (ln >= 0 && ln < NLINE) {
+                if (lineAt[ln] != -2 && lineAt[ln] != region) return fail(at + "A LINE IN AND OUT OF A SAMPLE REGION");
+                lineAt[ln] = region;
+            }
+        }
         if (in.op == NATIVE) {
             if (inside) return fail(at + "A NATIVE BLOCK BETWEEN UP AND DOWN");
             if (in.d + 1 >= NBUF || in.a + 1 >= NBUF || in.b + 3 >= nk) return fail(at + "AN OPERAND OUT OF RANGE");
@@ -304,8 +368,16 @@ bool verify(Prog& p, int capacity) {
         if (in.op == BCOMB && (iq >> 8) > 2) return fail(at + "A CONSTANT OUT OF RANGE");
         if (in.op == BSVF && ((iq >> 8) & 7) > 4) return fail(at + "A CONSTANT OUT OF RANGE");
         if (in.op == TREAD && ((iq & 3) >= int(p.tables.size()) || (iq >> 4) > 2)) return fail(at + ((iq >> 4) > 2 ? "A CONSTANT OUT OF RANGE" : "A TABLE IT DID NOT ASK FOR"));
-        if (in.op == BUP) { if (inside) return fail(at + "AN UP INSIDE AN UP"); inside = true; block += o.cost; continue; }
-        if (in.op == BDOWN) { if (!inside) return fail(at + "A DOWN WITHOUT AN UP"); inside = false; block += o.cost; continue; }
+        if (in.op == BUP) {
+            if (inside) return fail(at + "AN UP INSIDE AN UP");
+            if (iq > 0 && p.version < 4) return fail(at + "A RATE OF A LATER MICROCODE");
+            rate = iq; p.rate = p.rate || iq > 0; block += ratePrice(iq); continue;
+        }
+        if (in.op == BDOWN) {
+            if (!inside) return fail(at + "A DOWN WITHOUT AN UP");
+            if (iq != rate) return fail(at + "A DOWN AT ANOTHER RATE THAN ITS UP");
+            rate = -1; block += ratePrice(iq); continue;
+        }
         if (inside && (in.op == DTAP || in.op == DWRITE || in.op == DLOOP || in.op == BCOMB)) return fail(at + "A LINE BETWEEN UP AND DOWN");
         // (the KEY and the clock run at the song's rate, a sample of theirs a sample; a vector's lanes are priced once)
         if (inside && (in.op == BSIDE || in.op == BCLOCK)) return fail(at + "THE KEY OR THE CLOCK BETWEEN UP AND DOWN");
@@ -320,9 +392,12 @@ bool verify(Prog& p, int capacity) {
             continue;
         }
         if (in.op >= VBANK && in.op <= VLANE && in.op != VLANE) continue; // (priced by its lanes, below)
-        (o.scalar ? scalar : block) += o.scalar || !inside ? o.cost : 2 * o.cost;
+        if (region >= 0) { block += rateInside(rate, o.cost + REGION_STEP); continue; } // (a sample at a time: each sample, a scalar too)
+        (o.scalar ? scalar : block) += o.scalar ? o.cost : rateInside(rate, o.cost);
     }
-    if (inside) return fail("AN UP WITHOUT A DOWN");
+    if (rate >= 0) return fail("AN UP WITHOUT A DOWN");
+    if (region >= 0) return fail("A SAMPLE WITHOUT AN END");
+    block += linePrice(secs); // (version 4: more than LINE_FREE seconds of lines, priced by their size)
     std::vector<uint8_t> lanes;
     const int vc = vecLanes(p, lanes);
     if (vc < 0) return fail(p.error);
@@ -339,6 +414,7 @@ bool verify(Prog& p, int capacity) {
     for (const std::string& nm : p.natives) { h = fnv(h, nm.data(), nm.size()); h = fnv(h, "", 1); }
     for (const Prog::Table& t : p.tables) { h = fnv(h, &t.frames, sizeof t.frames); h = fnv(h, t.data->data(), t.data->size() * sizeof(float)); }
     h = frameHash(p, h);
+    if (p.late.k >= 0 || p.late.lo > 0) { h = fnv(h, &p.late.k, sizeof p.late.k); h = fnv(h, &p.late.lo, sizeof p.late.lo); h = fnv(h, &p.late.hi, sizeof p.late.hi); } // (none: the hash as before)
     p.hash = h;
     p.latency = frameLatency(p);
     p.error.clear();
@@ -379,6 +455,10 @@ Prog fromJson(const Json& j) {
         }
     }
     framesFromJson(p, j); // (49.6)
+    const Json& late = j["late"]; // (spec 69) ms, or { k, lo, hi }
+    if (late.isNumber()) p.late.lo = p.late.hi = late.num(0);
+    else if (late.isObject()) { const double k = late["k"].num(-2); p.late.k = k >= 0 && k < NKNOB && k == std::floor(k) ? int(k) : -2; p.late.lo = late["lo"].num(-1); p.late.hi = late["hi"].num(-1); }
+    else if (!late.isNull()) p.late.bad = true;
     const Json& init = j["init"];
     if (init.isArray()) for (size_t i = 0; i < std::min(init.items().size(), size_t(NK)); ++i) p.init[i] = init[i].num(0);
     const Json& code = j["code"];
@@ -423,6 +503,13 @@ void Machine::prepare(double rate) {
         vst.assign(w, 0.0);
         V.assign(size_t(NVEC * NLANE * CHUNK), 0.0);
     }
+    rat.clear(); rmem.clear();
+    if (pr.ok && pr.rate) { // (spec 74) each BUP and BDOWN at a rate but x2: its half-bands' memory
+        rat.assign(pr.code.size(), 0);
+        size_t w = 0;
+        for (size_t i = 0; i < pr.code.size(); ++i) if ((pr.code[i].op == BUP || pr.code[i].op == BDOWN) && pr.code[i].imm > 0) { rat[i] = uint32_t(w); w += RMEM; }
+        rmem.assign(w, 0.0);
+    }
     fm = makeFrames(pr, srate); // (49.6) its spectra and convolutions
     decode(); // (the native blocks remade, the vectors' memory: their places)
     reset();
@@ -430,12 +517,15 @@ void Machine::prepare(double rate) {
 
 void Machine::reset() {
     std::memset(B, 0, sizeof B);
+    std::memset(S, 0, sizeof S);
     std::memcpy(K, pr.init, sizeof K);
     for (auto& q : Q) { q = Biquad(); }
     for (auto& l : L) { std::fill(l.buf.begin(), l.buf.end(), 0.f); l.w = 0; }
     for (auto& x : N) if (x) x->reset();
     std::fill(vst.begin(), vst.end(), 0.0);
     std::fill(V.begin(), V.end(), 0.0);
+    std::fill(rmem.begin(), rmem.end(), 0.0);
+    tick = 0; mlo = 0;
     if (fm) resetFrames(*fm);
     for (Dec& x : dec) x.c[0] = std::numeric_limits<double>::quiet_NaN(); // (nothing worked out yet)
     fresh = true;
@@ -485,7 +575,7 @@ bool access(const Ins& in, int* rd, int& nr, int* wr, int& nw) {
     if (o.span > 0) for (int j = 1; j < o.span && in.b + j < NK; ++j) { rd[nr++] = in.b + j; if (j < kept(in.op)) wr[nw++] = in.b + j; }
     if (in.op == NATIVE) for (int j = 1; j < 4 && in.b + j < NK; ++j) rd[nr++] = in.b + j;
     if (in.op == VMIX && in.imm != 0) for (int j = 1; j < NLANE && in.b + j < NK; ++j) rd[nr++] = in.b + j; // (a pan a lane)
-    return in.op <= CONV; // (KNOWN: the ops this analysis knows)
+    return in.op < OP_COUNT; // (KNOWN: the ops this analysis knows)
 }
 // the scalar instructions that may be hoisted: a pure function of their operands (and, for a biquad's design, the rate)
 bool pure(int op) {
@@ -523,7 +613,7 @@ void Machine::decode() {
         if (OPS[in.op].b == K_Q) qused |= uint16_t(1u << in.b);
         if (OPS[in.op].d == K_Q) qused |= uint16_t(1u << in.d);
     }
-    for (int r = KIN; r < NK; ++r) if (writers[r] > 0 || !known) kw[nkw++] = uint8_t(r);
+    for (int r = KIN; r < NK; ++r) if ((writers[r] > 0 || !known) && !isInput(r)) kw[nkw++] = uint8_t(r);
     if (!known) qused = 0xFFFF;
     // a resource is hoisted with its writers when they are all pure, it is written before it is read, each writer's
     // operands are inputs, constants or hoisted resources written before it, and every reader not hoisted comes after
@@ -554,7 +644,7 @@ void Machine::decode() {
         if (!pure(in.op) || !cand[dst(in)]) continue;
         access(in, rd, nrd, wr, nwr);
         uint16_t m = maskOf[wr[0]]; // (rerun whenever an earlier writer of its register is)
-        for (int j = 0; j < nrd; ++j) m |= rd[j] < KIN ? uint16_t(1u << rd[j]) : maskOf[rd[j]];
+        for (int j = 0; j < nrd; ++j) m |= rd[j] < KIN ? uint16_t(1u << rd[j]) : isInput(rd[j]) ? uint16_t(1u << KX) : maskOf[rd[j]];
         if (in.op == KNOTE) m |= uint16_t(in.imm == 2 ? 1u << (KIN + 2) : in.imm != 0 ? 1u << (KIN + 1) : 1u << KIN);
         if (in.op == QLP || in.op == QHP || in.op == QAP || in.op == QBP) m |= uint16_t(1u << 4); // (designed at the rate)
         if (m == 0) m = ONCE;
@@ -563,16 +653,26 @@ void Machine::decode() {
         maskOf[wr[0]] = m;
         if (wr[0] < NK) coldK[wr[0]] = true;
     }
+    // (version 4) the instructions inside a SAMPLE region: their block operands are the region's S, a sample each
+    bool inReg[MAXCODE] = {};
+    for (int i = 0, r = 0; i < n; ++i) {
+        const int op = pr.code[size_t(i)].op;
+        if (op == SAMPLE) { r = 1; continue; }
+        if (op == END) { r = 0; continue; }
+        inReg[i] = r != 0;
+    }
     auto make = [&](const Ins& in, uint16_t m) {
         Dec x;
         const OpInfo& o = OPS[in.op];
+        const bool rg = inReg[&in - pr.code.data()];
+        struct Reg { Machine* me; bool rg; double* operator[](int r) const { return rg ? &me->S[r] : me->B[r]; } } R { this, rg };
         x.op = in.op; x.f = in.f; x.mask = m; x.in = &in; x.imm = in.imm;
         x.ka = o.a == K_K || o.a == K_KW ? &K[in.a] : &zero;
         x.kb = o.b == K_K || o.b == K_KW ? &K[in.b] : &zero;
         x.kd = &K[in.d < NK ? in.d : 0];
-        x.a = o.a == K_B ? B[in.a] : nullptr;
-        x.b = o.b == K_B ? B[in.b] : nullptr;
-        x.d = !o.scalar && o.d == K_B ? B[in.d] : nullptr;
+        x.a = o.a == K_B ? R[in.a] : nullptr;
+        x.b = o.b == K_B ? R[in.b] : nullptr;
+        x.d = !o.scalar && o.d == K_B ? R[in.d] : nullptr;
         const int q = o.immMax > 0 ? int(in.imm) : 0;
         switch (in.op) {
         case BPHASE: case BGLIDE: case BNOISE: x.k = &K[in.a]; break;
@@ -581,19 +681,24 @@ void Machine::decode() {
         case BQ: x.p = &Q[in.b]; break;
         case DTAP: x.p = &L[in.b]; break;
         case DWRITE: x.p = &L[in.d]; break;
-        case NATIVE: x.p = N[int(in.imm)].get(); x.x[0] = B[in.a + 1]; x.x[1] = B[in.d + 1]; x.k = &K[in.b]; break;
-        case BVCO: x.x[0] = B[(q >> 4) & 15]; x.x[1] = B[(q >> 8) & 15]; x.x[2] = B[(q >> 12) & 15]; break;
-        case BLADDER: x.x[0] = B[q & 15]; x.x[1] = B[(q >> 4) & 15]; break;
-        case BFOLD: case BSH: case BLPG: x.x[0] = B[q & 15]; break;
-        case DLOOP: case BCOMB: x.p = &L[q & 3]; x.x[0] = B[(q >> 4) & 15]; break;
-        case BSVF: case BDIODE: x.x[0] = B[q & 15]; x.x[1] = B[(q >> 4) & 15]; break;
+        case NATIVE: x.p = N[int(in.imm)].get(); x.x[0] = R[in.a + 1]; x.x[1] = R[in.d + 1]; x.k = &K[in.b]; break;
+        case BVCO: x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
+        case BLADDER: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
+        case BFOLD: case BSH: case BLPG: x.x[0] = R[q & 15]; break;
+        case DLOOP: case BCOMB: x.p = &L[q & 3]; x.x[0] = R[(q >> 4) & 15]; break;
+        case BSVF: case BDIODE: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
         case TREAD: x.p = &pr.tables[size_t(q & 3)]; break;
-        case BSEL: x.x[0] = B[q & 15]; break;
+        case BUP: case BDOWN: { // (spec 74) a rate but x2: its memory
+            const size_t at = size_t(&in - pr.code.data());
+            if (in.imm > 0 && at < rat.size() && rat[at] + RMEM <= rmem.size()) x.p = &rmem[rat[at]];
+            break;
+        }
+        case BSEL: x.x[0] = R[q & 15]; break;
         case VBANK: case VENV: case VMUL: case VROT: case VMIX: case VLANE: { // (49.4) its lanes and its memory
             const size_t at = size_t(&in - pr.code.data());
             x.n = at < vn.size() ? vn[at] : 0;
             x.p = at < vat.size() && vat[at] < vst.size() ? &vst[vat[at]] : nullptr;
-            if (in.op == VMIX) x.x[1] = in.d + 1 < NBUF ? B[in.d + 1] : nullptr;
+            if (in.op == VMIX) x.x[1] = in.d + 1 < NBUF ? R[in.d + 1] : nullptr;
             break;
         }
         default: break;
@@ -603,16 +708,36 @@ void Machine::decode() {
     };
     // (between BUP and BDOWN: twice the samples, at twice the rate)
     uint8_t osOf[MAXCODE] = {};
-    hasOs = false;
+    hasOs = false; upShift = 0;
     for (int i = 0, in2 = 0; i < n; ++i) {
-        const int op = pr.code[size_t(i)].op;
-        if (op == BUP) { hasOs = true; in2 = 1; continue; }
-        if (op == BDOWN) { in2 = 0; continue; }
+        const Ins& ci = pr.code[size_t(i)];
+        if (ci.op == BUP) { const int r = std::clamp(int(ci.imm), 0, 4); hasOs = true; in2 = 1 + r; if (r <= 2) upShift = std::max(upShift, r + 1); continue; }
+        if (ci.op == BDOWN) { in2 = 0; continue; }
         osOf[i] = uint8_t(in2);
     }
     for (int i = 0; i < n; ++i) if (hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], insMask[i])); dec.back().os = osOf[i]; }
     ncold = int(dec.size());
     for (int i = 0; i < n; ++i) if (!hoisted[i]) { dec.push_back(make(pr.code[size_t(i)], 0)); dec.back().os = osOf[i]; }
+    // (version 4) each SAMPLE region: where its END is, and what it copies in and out each sample. In: a register it
+    // reads and never writes. Out: every register it writes (a read of one before its write is the region's own, a sample old)
+    regs.clear();
+    for (size_t j = size_t(ncold); j < dec.size(); ++j) {
+        if (dec[j].op != SAMPLE) continue;
+        Region rg;
+        size_t e = j + 1;
+        while (e < dec.size() && dec[e].op != END) ++e;
+        rg.end = e;
+        bool rdB[NBUF] = {}, wrB[NBUF] = {};
+        int brd[8], bwr[2], nbr = 0, nbw = 0;
+        for (const Ins* ip = dec[j].in + 1; ip < pr.code.data() + n && ip->op != END; ++ip) {
+            blockAccess(*ip, brd, nbr, bwr, nbw);
+            for (int q = 0; q < nbr; ++q) rdB[brd[q]] = true;
+            for (int q = 0; q < nbw; ++q) wrB[bwr[q]] = true;
+        }
+        for (int r = 0; r < NBUF; ++r) { if (rdB[r] && !wrB[r]) rg.in[rg.nin++] = uint8_t(r); if (wrB[r]) rg.out[rg.nout++] = uint8_t(r); }
+        dec[j].imm = double(regs.size());
+        regs.push_back(rg);
+    }
     if (one && !hasOs) { // (not with BUP: a block register there holds two numbers)
         // (a voice run LIVE, a sample a call: a block register is one number) a block register filled with a scalar
         // (BK), a constant (BSET) or one of those copied (BMOV) is not filled: its readers, up to its next write, read
@@ -630,8 +755,8 @@ void Machine::decode() {
         // what a pointer that holds through the call follows (its mask), or 0: it does not hold
         const auto holds = [&](const double* ptr) -> uint16_t {
             if (ptr == &zero) return ONCE;
-            if (ptr >= K && ptr < K + NK) { const int k = int(ptr - K); return k < KIN ? uint16_t(1u << k) : hotK[k] ? 0 : maskOf[k] ? maskOf[k] : ONCE; }
-            if (ptr >= cst && ptr < cst + MAXCODE) return cmask[ptr - cst];
+            if (ptr >= K && ptr < K + NK) { const int k = int(ptr - K); return k < KIN ? uint16_t(1u << k) : isInput(k) ? uint16_t(1u << KX) : hotK[k] ? 0 : maskOf[k] ? maskOf[k] : ONCE; }
+            if (ptr >= cst && ptr < cst + MAXLIVE) return cmask[ptr - cst];
             return 0;
         };
         const auto reads = [&](Dec& x, const double** out[5]) {
@@ -711,8 +836,10 @@ template <int M>
 void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, double inc16, int i0) {
     for (; it != end; ++it) {
         Dec& xi = *it;
-        const int m = (M ? M : mm) << xi.os;               // (between BUP and BDOWN: twice the samples)
-        const double sr = xi.os ? 2 * srate : srate;        //   at twice the rate
+        // (between BUP and BDOWN: x2, x4, x8 the samples and the rate, or /2, /4: the chunk's samples at that rate; in a
+        // SAMPLE region one at a time, at its rate)
+        const int m = inReg ? 1 : xi.os == 0 ? (M ? M : mm) : xi.os <= 3 ? (M ? M : mm) << xi.os : mlo;
+        const double sr = xi.os == 0 ? srate : xi.os <= 3 ? srate * double(1 << xi.os) : srate / double(1 << (xi.os - 3));
         const Ins& in = *xi.in;
         double* const d = xi.d;
         const double* const a = xi.a;
@@ -736,7 +863,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         case KFLOOR: kd = std::floor(ka); break;
         case KIFNEG: if (kd < 0) kd = ka; break;
         case KLEN: kd = double(L[in.a].buf.size()); break;
-        case KLAST: kd = a[m - 1]; break;
+        case KLAST: if (m > 0) kd = a[m - 1]; break;
         case QLP: Q[in.d].lowpass(ka, im, sr); break;
         case QHP: Q[in.d].highpass(ka, im, sr); break;
         case QAP: Q[in.d].allpass(ka, im, sr); break;
@@ -1163,21 +1290,91 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             break;
         }
         case BUP: {
-            double* k = xi.k;
-            double x[CHUNK];
-            for (int i = 0; i < m; ++i) x[i] = a[i]; // (d may be a: twice as long)
-            for (int i = 0; i < m; ++i) { d[2 * i] = hbPath(x[i], k, 0); d[2 * i + 1] = hbPath(x[i], k + 6, 1); }
-            for (int q = 0; q < 12; ++q) if (std::fabs(k[q]) < 1e-30) k[q] = 0;
+            const int code = int(im);
+            double x[CHUNK], y[CHUNK];
+            if (code == 0) {
+                double* k = xi.k;
+                for (int i = 0; i < m; ++i) x[i] = a[i]; // (d may be a: twice as long)
+                for (int i = 0; i < m; ++i) { d[2 * i] = hbPath(x[i], k, 0); d[2 * i + 1] = hbPath(x[i], k + 6, 1); }
+                for (int q = 0; q < 12; ++q) if (std::fabs(k[q]) < 1e-30) k[q] = 0;
+                break;
+            }
+            double* s = static_cast<double*>(xi.p);
+            if (code <= 2) { // (spec 74) x4, x8: half-bands in cascade, each doubling
+                int nn = m;
+                for (int i = 0; i < m; ++i) x[i] = a[i];
+                for (int st = 0; st <= code; ++st, nn *= 2) {
+                    double* o = st == code ? d : y;
+                    hbUp(s + 13 * st, x, nn, o);
+                    flush(s + 13 * st, 13);
+                    if (st < code) for (int i = 0; i < 2 * nn; ++i) x[i] = y[i];
+                }
+                break;
+            }
+            // (spec 74) /2, /4: a half-band (two) taking every other sample, on the samples' place since reset (tick)
+            const bool four = code == 4;
+            int k = 0;
+            for (int i = 0; i < m; ++i) { // (in place is safe: d[k] written after a[i] is read, k <= i)
+                const uint32_t c = tick + uint32_t(i);
+                double v = a[i];
+                if (c & 1) { s[12] = v; continue; }
+                v = 0.5 * (hbPath(v, s, 0) + hbPath(s[12], s + 6, 1));
+                if (four) {
+                    if ((c >> 1) & 1) { s[25] = v; continue; }
+                    v = 0.5 * (hbPath(v, s + 13, 0) + hbPath(s[25], s + 19, 1));
+                }
+                d[k++] = v;
+            }
+            flush(s, 26);
+            mlo = k;
             break;
         }
         case BDOWN: {
-            double* k = xi.k;
-            for (int i = 0; i < m; ++i) { // (in place is safe: sample i written after 2i and 2i + 1 are read)
-                const double e = a[2 * i], od = a[2 * i + 1];
-                d[i] = 0.5 * (hbPath(e, k, 0) + hbPath(k[12], k + 6, 1));
-                k[12] = od;
+            const int code = int(im);
+            if (code == 0) {
+                double* k = xi.k;
+                for (int i = 0; i < m; ++i) { // (in place is safe: sample i written after 2i and 2i + 1 are read)
+                    const double e = a[2 * i], od = a[2 * i + 1];
+                    d[i] = 0.5 * (hbPath(e, k, 0) + hbPath(k[12], k + 6, 1));
+                    k[12] = od;
+                }
+                for (int q = 0; q < 13; ++q) if (std::fabs(k[q]) < 1e-30) k[q] = 0;
+                break;
             }
-            for (int q = 0; q < 13; ++q) if (std::fabs(k[q]) < 1e-30) k[q] = 0;
+            double* s = static_cast<double*>(xi.p);
+            double x[CHUNK], y[CHUNK];
+            if (code <= 2) { // (spec 74) x4, x8: down a half-band at a time, from the top
+                int nn = m << (code + 1);
+                for (int i = 0; i < nn; ++i) x[i] = a[i];
+                for (int st = 0; st <= code; ++st) {
+                    nn /= 2;
+                    double* o = st == code ? d : y;
+                    hbDown(s + 13 * st, x, nn, o);
+                    flush(s + 13 * st, 13);
+                    if (st < code) for (int i = 0; i < nn; ++i) x[i] = y[i];
+                }
+                break;
+            }
+            // (spec 74) /2, /4: each sample taken (where BUP took one) made two or four by the half-bands, played in turn
+            const bool four = code == 4;
+            const uint32_t msk = four ? 3 : 1;
+            double* const qv = s + 39;
+            const int nl = mlo;
+            for (int i = 0; i < nl; ++i) x[i] = a[i];
+            int k = 0;
+            for (int i = 0; i < m; ++i) {
+                const uint32_t c = tick + uint32_t(i);
+                if ((c & msk) == 0) {
+                    const double v = k < nl ? x[k++] : 0;
+                    if (!four) { qv[0] = hbPath(v, s, 0); qv[1] = hbPath(v, s + 6, 1); }
+                    else {
+                        const double m0 = hbPath(v, s + 13, 0), m1 = hbPath(v, s + 19, 1);
+                        qv[0] = hbPath(m0, s, 0); qv[1] = hbPath(m0, s + 6, 1); qv[2] = hbPath(m1, s, 0); qv[3] = hbPath(m1, s + 6, 1);
+                    }
+                }
+                d[i] = qv[c & msk];
+            }
+            flush(s, 26);
             break;
         }
         case TREAD: {
@@ -1329,16 +1526,30 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         case FFT: case IFFT: case FBAND: case FCURVE: case FFREEZE: case FBLUR: case FSHIFT: case FMORPH: case FKEEP: case FROBOT: case FVOCODE: case CONV:
             if (fm) frameRun(*fm, size_t(&in - pr.code.data()), in, B, K, m);
             break;
+        case SAMPLE: { // (version 4) the region, a sample at a time: its registers copied into S, run, copied out
+            const Region& r = regs[size_t(im)];
+            Dec* const e = dec.data() + r.end;
+            inReg = true;
+            for (int i = 0; i < m; ++i) {
+                for (int q = 0; q < r.nin; ++q) S[r.in[q]] = B[r.in[q]][i];
+                exec<1>(it + 1, e, 1, bpm, pos16, inc16, i0 + i);
+                for (int q = 0; q < r.nout; ++q) B[r.out[q]][i] = S[r.out[q]];
+            }
+            inReg = false;
+            it = e; // (its END: the loop steps past it)
+            continue;
+        }
+        case END: break;
         default: break;
         }
         if (xi.f) {
             if (OPS[xi.op].scalar) { if (OPS[xi.op].d == K_KW) kd = double(float(kd)); }
-            else if (d) for (int i = 0, mf = xi.op == BUP ? 2 * m : m; i < mf; ++i) d[i] = double(float(d[i]));
+            else if (d) for (int i = 0, mf = xi.op == BUP ? (int(im) == 0 ? 2 * m : int(im) <= 2 ? m << (int(im) + 1) : mlo) : m; i < mf; ++i) d[i] = double(float(d[i]));
         }
     }
 }
 
-void Machine::run(const float* inL, const float* inR, float* outL, float* outR, int n, const float p[4], double bpm, double pos16, double inc16) {
+void Machine::run(const float* inL, const float* inR, float* outL, float* outR, int n, const float (&p)[NKNOB], double bpm, double pos16, double inc16) {
     if (!pr.ok) { // (refused: silence, as an insert's wet)
         for (int i = 0; i < n; ++i) outL[i] = outR[i] = 0;
         return;
@@ -1347,10 +1558,11 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
         for (int i = 0; i < n; ++i) run(inL + i, inR + i, outL + i, outR + i, 1, p, bpm, pos16 + inc16 * i, inc16);
         return;
     }
-    const int chunk = hasOs ? CHUNK / 2 : CHUNK; // (BUP: twice the chunk fits a block register)
+    const int chunk = CHUNK >> upShift; // (BUP: x2, x4, x8 the chunk fits a block register)
     for (int i0 = 0; i0 < n; i0 += chunk) {
         const int m = std::min(chunk, n - i0);
         for (int q = 0; q < 4; ++q) K[q] = double(std::clamp(p[q], 0.f, 100.f) / 100); // (as a send slot's: a float)
+        for (int q = 4; q < NKNOB; ++q) K[KP5 + q - 4] = double(std::clamp(p[q], 0.f, 100.f) / 100); // (version 4: P5..P16)
         K[4] = srate; K[5] = bpm; K[6] = 1 / srate; K[7] = pos16 + inc16 * i0;
         for (int i = 0; i < m; ++i) { B[0][i] = inL[i0 + i]; B[1][i] = inR[i0 + i]; }
         if (ncold > 0) { // the hoisted: those whose inputs moved (all of them at the start)
@@ -1359,6 +1571,7 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
             if (!(gate == seen[KIN])) { ch |= 1u << KIN; seen[KIN] = gate; }
             if (!(vel == seen[KIN + 1])) { ch |= 1u << (KIN + 1); seen[KIN + 1] = vel; }
             if (!(double(trackNote) == seen[KIN + 2])) { ch |= 1u << (KIN + 2); seen[KIN + 2] = double(trackNote); }
+            for (int q = 0; q < NKNOB - 4; ++q) if (!(K[KP5 + q] == seen[KIN + 3 + q])) { ch |= 1u << KX; seen[KIN + 3 + q] = K[KP5 + q]; }
             fresh = false;
             if (ch) for (int c = 0; c < ncold; ++c) if (dec[size_t(c)].mask & ch) exec<1>(&dec[size_t(c)], &dec[size_t(c)] + 1, 1, bpm, pos16, inc16, i0);
         }
@@ -1368,6 +1581,7 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
         else if (m == 1) exec<1>(from, to, m, bpm, pos16, inc16, i0);
         else exec<0>(from, to, m, bpm, pos16, inc16, i0);
         for (int i = 0; i < m; ++i) { outL[i0 + i] = float(B[0][i]); outR[i0 + i] = float(B[1][i]); }
+        tick = (tick + uint32_t(m)) & 7;
     }
     // (what a program keeps, kept finite: a NaN or an infinity in a register or a biquad's memory starts it over at 0,
     // looked at once a chunk's worth of samples has run, so a voice's machine, a sample a call, looks every 64th; a
@@ -1382,6 +1596,8 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
     // (49.4) the vector instructions' memory likewise (the vector registers themselves keep nothing: verify has each
     // written before it is read, every chunk)
     for (double& v : vst) if (!std::isfinite(v)) v = 0;
+    if (pr.region) for (double& v : S) if (!std::isfinite(v)) v = 0; // (version 4: a region's feedback likewise)
+    for (double& v : rmem) if (!std::isfinite(v)) v = 0; // (spec 74: the rates' half-bands)
 }
 
 } // namespace s88::mc

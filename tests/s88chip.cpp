@@ -5,7 +5,9 @@
 // and let go; the buzzer's period from the note and from a ratio, and its stepped shape; the four duties; the VOL steps and
 // an operator's level on the 4-bit table; the short noise a loop of 93 steps (a tone), the long one not; the period
 // register's tuning, out in the high notes; the console's mixer, two pulses less than twice one; a patch without a chip
-// untouched (chip: null).
+// untouched (chip: null). And (63.1-63.3): the CONSOLE bus across two tracks, two pulses there squeezed as in one
+// sound's mixer, each track its share; the noise on its chip's period table (the shared cases, and its short loop's
+// period); the stepped TRIANGLE band-limited (BLEP): its alias less, its harmonics the same.
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Chip.h"
 #include "../src/stellate88/Json.h"
@@ -147,6 +149,9 @@ int main() {
         int mbad = 0;
         for (const Json& c : J["mix"].items()) mbad += std::fabs(consoleMix(float(c[size_t(0)].num()), float(c[size_t(1)].num()), float(c[size_t(2)].num())) - c[size_t(3)].num()) > 1e-5 ? 1 : 0;
         check(mbad == 0, "the console's two DACs' mixer");
+        int nbad = 0;
+        for (const Json& c : J["noise"].items()) nbad += std::fabs(chipNoiseHz(c["hz"].num(), c["clock"].integer()) - c["out"].num()) > 1e-3 ? 1 : 0;
+        check(nbad == 0, "the noise period tables: " + std::to_string(J["noise"].size()) + " rates, each its chip's nearest");
         check(std::fabs(CHIP_VOL[12] / CHIP_VOL[15] - std::pow(10.0, -9 / 20.0)) < 1e-4 && CHIP_VOL[0] == 0, "the volume table: 3 dB a step, 0 silent");
     }
     // ---------------------------------------------------------------- the ticks: on their samples, at every rate
@@ -331,6 +336,87 @@ int main() {
         check(std::fabs(two / one / want - 1) < 0.02, "CONSOLE: two pulses " + std::to_string(two / one) + " times one (the mixer's " + std::to_string(want) + "), not 2");
         check(std::fabs(lin2 / lin1 - 2) < 0.01, "LINEAR: two pulses twice one");
         check(std::fabs(one / lin1 - 1) < 0.05, "CONSOLE: one pulse as loud as in the linear mix (" + std::to_string(one / lin1) + ")");
+    }
+    // ---------------------------------------------------------------- 63.1 the CONSOLE bus: two tracks, one mixer
+    {
+        const std::string a = osc(3, ",\"fixed\":1,\"hz\":375,\"pw\":50");
+        auto two = [&](bool bus, bool second, std::vector<float>* t0 = nullptr) {
+            auto tr = [&](const char* name) {
+                return std::string("{\"name\":\"") + name + "\",\"mode\":0,\"level\":100,\"pan\":0,\"human\":0,\"follow\":\"OFF\"" + (bus ? ",\"console\":1" : "") +
+                       ",\"patch\":" + patch(a, "{\"voice\":[1],\"mix\":1}") + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}";
+            };
+            const std::string s = "{\"v\":3,\"name\":\"T\",\"bpm\":125,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
+                "\"mix\":{\"arbiter\":0,\"comp\":0,\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0},\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[" + tr("A") + "," + tr("B") +
+                "],\"scenes\":[{\"id\":\"s1\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+            Studio st;
+            st.prepare(SR, 256);
+            st.setSong(s);
+            std::vector<std::vector<float>> b(4, std::vector<float>(256));
+            std::vector<float> L(256), R(256);
+            float* o[2 * numTracks] = {};
+            for (int c = 0; c < 4; ++c) o[c] = b[size_t(c)].data();
+            st.engine().process(L.data(), R.data(), o, 256);
+            st.engine().noteOn(0, 60, 127);
+            if (second) st.engine().noteOn(1, 60, 127);
+            std::vector<float> sum;
+            for (int k = 0; k < 96; ++k) {
+                st.engine().process(L.data(), R.data(), o, 256);
+                for (int i = 0; i < 256; ++i) { sum.push_back(b[0][size_t(i)] + b[2][size_t(i)]); if (t0) t0->push_back(b[0][size_t(i)]); }
+            }
+            return rms(sum, 12000, 24000);
+        };
+        const double alone = two(false, false), apart = two(false, true), busOne = two(true, false);
+        std::vector<float> a0;
+        const double busTwo = two(true, true, &a0);
+        const double want = consoleMix(30, 0, 0) / consoleMix(15, 0, 0);
+        check(std::fabs(apart / alone - 2) < 0.01, "two tracks off the bus: twice one (" + std::to_string(apart / alone) + ")");
+        check(std::fabs(busOne / alone - 1) < 0.05, "one track on the bus: as loud as its own mixer (" + std::to_string(busOne / alone) + ")");
+        check(std::fabs(busTwo / busOne / want - 1) < 0.02, "two tracks on the CONSOLE bus: " + std::to_string(busTwo / busOne) + " times one, as one sound's mixer squeezes two pulses (" + std::to_string(want) + ")");
+        check(std::fabs(rms(a0, 12000, 24000) / busTwo - 0.5) < 0.01, "each track its share of the mixer's output, on its own strip");
+    }
+    // ---------------------------------------------------------------- 63.2 the noise on its chip's period table
+    {
+        auto period = [&](int clock, double lo, double hi) { // (the short loop's: the lag it repeats at)
+            const auto x = render(song(patch(osc(3, ",\"fixed\":1,\"hz\":10"), "{\"voice\":[4],\"noise\":{\"v\":[2]},\"clock\":" + std::to_string(clock) + "}")), 60, 48000);
+            int best = 0;
+            double bc = -2;
+            for (int lag = int(lo); lag <= int(hi); ++lag) { const double c = corr(&x[8000], &x[size_t(8000 + lag)], 16384); if (c > bc) { bc = c; best = lag; } }
+            return best;
+        };
+        const double qf = chipQuantHz(10, CK_CONSOLE, CV_NOISE);
+        const double rate = chipNoiseHz(qf * 93, CK_CONSOLE), want = 93 * SR / rate, free = 93 * SR / (qf * 93);
+        const int got = period(CK_CONSOLE, want * 0.8, want * 1.2);
+        check(std::fabs(got / want - 1) < 0.01 && std::fabs(want / free - 1) > 0.03,
+              "SHORT noise at 11 bits: its LFSR at " + std::to_string(rate) + " Hz, a period of the table's (" + std::to_string(got) + " samples; the pitch's would be " + std::to_string(free) + ")");
+    }
+    // ---------------------------------------------------------------- 63.3 the stepped triangle band-limited
+    {
+        auto alias = [&](bool blep) { // (what is not the note's harmonics, against all of it)
+            const double f0 = 1234.5;
+            const auto x = render(song(patch(osc(3, ",\"fixed\":1,\"hz\":1234.5"), std::string("{\"voice\":[2]") + (blep ? ",\"blep\":1" : "") + "}")), 60, 48000 + 24000);
+            const size_t a = 24000, N = 48000;
+            std::vector<double> r(N);
+            double mean = 0;
+            for (size_t i = 0; i < N; ++i) mean += x[a + i];
+            mean /= double(N);
+            for (size_t i = 0; i < N; ++i) r[i] = x[a + i] - mean;
+            double tot = 0;
+            for (double v : r) tot += v * v;
+            for (int k = 1; k * f0 < SR / 2; ++k) {
+                double c = 0, s = 0;
+                const double w = 2 * M_PI * k * f0 / SR;
+                for (size_t i = 0; i < N; ++i) { c += r[i] * std::cos(w * double(i)); s += r[i] * std::sin(w * double(i)); }
+                c *= 2.0 / double(N); s *= 2.0 / double(N);
+                for (size_t i = 0; i < N; ++i) r[i] -= c * std::cos(w * double(i)) + s * std::sin(w * double(i));
+            }
+            double res = 0;
+            for (double v : r) res += v * v;
+            return 10 * std::log10(res / tot);
+        };
+        const double off = alias(false), on = alias(true);
+        check(on < off - 10, "TRIANGLE, BLEP: the alias " + std::to_string(on) + " dB of it, not " + std::to_string(off) + " dB");
+        const auto a = render(song(patch(osc(3), "{\"voice\":[2]}")), 60, 9600), b = render(song(patch(osc(3), "{\"voice\":[2],\"blep\":0}")), 60, 9600);
+        check(hashOf(a) == hashOf(b), "BLEP off (the default): the steps as the chip made them, sample for sample");
     }
     // ---------------------------------------------------------------- a patch without a chip: untouched
     {

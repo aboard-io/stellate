@@ -1,19 +1,21 @@
 spl 2
 # ECHO: the machine's own, written in SPL; the machine plays this. A note and REPEATS echoes of it (`copies`, the
-# block run once each, `copy` 0 the note), TIME apart, each DECAY % softer than the one before and PITCH - 12
-# semitones on. TIME: 0 1/16, 1 1/8 T, 2 1/8, 3 1/8 DOT, 4 1/4 T, 5 1/4, 6 1/4 DOT, 7 1/2, 8 A BAR: its twelfths of a
-# beat (3 4 6 9 8 12 18 24 48) are two rows of digits, the tens and the ones.
+# block run once each, `copy` 0 the note), TIME apart, each DECAY % softer than the one before and PITCH - 24
+# semitones on (24 none: -24 to 24). TIME: 0 1/16, 1 1/8 T, 2 1/8, 3 1/8 DOT, 4 1/4 T, 5 1/4, 6 1/4 DOT, 7 1/2, 8 A BAR:
+# its twelfths of a quarter (3 4 6 9 8 12 18 24) are two rows of digits, the tens and the ones. The times follow the
+# track's meter: a bar is 8 eighths, or 12 where its steps count in threes (12/8), and A BAR is its steps, whatever they are.
 mangle ECHO
   about "EACH NOTE REPEATED, TIME APART, EACH REPEAT SOFTER AND SOME SEMITONES ON"
   knob TIME = 3
   knob REPEATS = 2
   knob DECAY = 40
-  knob PITCH = 12
+  knob PITCH = 24
   copies = 1 + max(1, min(8, REPEATS))
-  beat = digit(421100000, TIME) * 10 + digit(848289643, TIME)
-  gap = beat * steps / 4                  # in twelfths of a step
+  eighths = pick(steps % 3, 8, 12)       # in a bar
+  beat = pick(TIME == 8, eighths * 6, digit(421100000, TIME) * 10 + digit(848289643, TIME))
+  gap = beat * steps * 2 / eighths       # in twelfths of a step
   shift = copy * gap
   len = pick(copy, min(len, (gap * 9 + 5) / 10), len)
   vel = max(1, vel * fade(DECAY, copy) / 1000)
-  note = note + copy * (PITCH - 12)
+  note = note + copy * (max(0, min(48, PITCH)) - 24)
 end

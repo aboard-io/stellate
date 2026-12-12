@@ -120,15 +120,18 @@ void update(V6& v, const Ctl& c, int n) {
     const double k44 = 44100.0 / v.sr;
     // the LFO: where it is, and its delay
     const int wave = std::clamp(int(p[LFW]), 0, 5);
+    if (c.lfo != nullptr) sharedLfo(*c.lfo, c.now, v.sr, p[LFS], p[LFD], v.lfoPh, v.lfoSh, v.dly); // (the instrument's one)
     const float lfo = lfoNow(v, wave), dl = lfoDelayNow(v);
     if (n > 0) {
-        v.lfoPh += lfoHz(p[LFS]) * n / v.sr;
-        if (v.lfoPh >= 1) { v.lfoPh -= double(long(v.lfoPh)); v.lfoSh = float(rnd(v.rng) >> 8) / float(1 << 24); }
-        double wait, fade;
-        lfoDelay(p[LFD], wait, fade);
-        if (wait <= 0) v.dly = 2;
-        else if (v.dly < 1) v.dly += n / (wait * v.sr);
-        else if (v.dly < 2) v.dly = std::min(2.0, v.dly + n / (fade * v.sr));
+        if (c.lfo == nullptr) { // (a voice's own: a pad's, a layer's, a model run alone)
+            v.lfoPh += lfoHz(p[LFS]) * n / v.sr;
+            if (v.lfoPh >= 1) { v.lfoPh -= double(long(v.lfoPh)); v.lfoSh = float(rnd(v.rng) >> 8) / float(1 << 24); }
+            double wait, fade;
+            lfoDelay(p[LFD], wait, fade);
+            if (wait <= 0) v.dly = 2;
+            else if (v.dly < 1) v.dly += n / (wait * v.sr);
+            else if (v.dly < 2) v.dly = std::min(2.0, v.dly + n / (fade * v.sr));
+        }
         pegRun(v, n, p);
     }
     const double pmd = (p[PMD] * 165 >> 6) / 255.0 * dl, amd = (p[AMD] * 165 >> 6) / 255.0 * dl;
@@ -174,6 +177,7 @@ void start(Mem m, const Ctl& c, bool vintage) {
     // the LFO: key sync starts it at the note (as the chip: at its middle); else where it happened to be
     v.lfoPh = p[LKS] ? 0.5 : double(rnd(v.rng) >> 8) / double(1 << 24);
     v.lfoSh = float(rnd(v.rng) >> 8) / float(1 << 24);
+    if (c.lfo != nullptr) c.lfo->noteOn(c.now, p[LKS] != 0, 0.5, c.seed); // (the instrument's: synced, every voice's restarts with it)
     v.peg = pegLevel(p[PL1 + 3]);
     pegStage(v, 0, p);
     // each envelope from silence to its first stage

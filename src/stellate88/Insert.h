@@ -55,9 +55,11 @@ constexpr float GATE_HYST_DB = 3, GATE_HOLD_MS = 15;
 // is 0 (its delays, where it has them, are its sound: a DOUBLER's take, an echo, a pitch shifter's window) but the
 // LIMITER (section 71), whose look-ahead delays the track in place, dry and wet. A USER
 // program's is its machine's (microLatency). The engine reads it from the slot before the block, to line the paths up.
-// microLatency: the program's own report (verify's Prog::latency: an IFFT's frame; CONV none)
-int microLatency(const mc::Prog& p);
+// microLatency: the program's own report (verify's Prog::latency: an IFFT's frame; CONV none) and its declared delay
+// (Prog::late, at the slot's knobs: mc::lateSamples)
+int microLatency(const mc::Prog& p, const float* knobs, double sr);
 int insertLatency(const InsertSlot& s, const Song& song, double sr); // (sr: a LIMITER's look-ahead, in samples)
+bool insertCanLate(const InsertSlot& s, const Song& song, double sr); // late now, or a program that may be as a knob turns
 
 class InsertProc {
 public:
@@ -149,7 +151,7 @@ private:
     int lat = 0;
     PdcSlot testLine;
     // USER (1r): the knobs as the last block left them; a change glides there a chunk (mc::CHUNK) at a time
-    float uLast[4] = {};
+    float uLast[16] = {};
     bool uHave = false;
     void chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed);
     double sr = 48000;
