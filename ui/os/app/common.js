@@ -192,12 +192,12 @@ A.presetOps = (cx, rec) => {
     } }
   else if (want === 'grooves' || want === 'library') { // (THE LIBRARY's: the pattern alone, its tempo left as the song has it)
     const p = tr.cur || 0; ops.push(...E.replacePattern(s, t, p, A.clone(/** @type {NonNullable<PickRec['pattern']>} */ (rec.pattern))));
-    // a groove that has its tempo and feel (the factory's): the song takes them with it, its swing and what it swings
-    // (BLUES's 8ths, HIP HOP's 16ths: the composer's feel, docs/STELLATE88.md 28)
+    // a groove that has its feel (the factory's): the song takes its swing and what it swings (BLUES's 8ths, HIP HOP's
+    // 16ths: the composer's feel, docs/STELLATE88.md 28). Never its tempo: a preset doesn't change the song's speed
+    // (Paul, 2026-12-12: "When I add a preset to a track don't speed the tempo")
     if (want === 'library') return ops;
     const feel = rec.feel && L.band && L.band().feelOf ? L.band().feelOf(rec.feel) : null;
-    const bpm = typeof rec.bpm === 'number' ? rec.bpm : NaN, swing = typeof rec.swing === 'number' ? rec.swing : NaN; // (a number, or none)
-    if (bpm >= 20 && bpm <= 300 && bpm !== s.bpm) ops.push(O.set(['bpm'], bpm));
+    const swing = typeof rec.swing === 'number' ? rec.swing : NaN; // (a number, or none)
     if (swing >= 50 && swing <= 75 && swing !== s.swing) ops.push(O.set(['swing'], swing));
     const div = feel ? feel.div : swing > 50 ? 16 : null;
     if (div && div !== s.swingDiv) ops.push(O.set(['swingDiv'], div));

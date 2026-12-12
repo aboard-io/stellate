@@ -247,7 +247,7 @@ function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
     V.voicePanel(op, k, bx, by - 4, bw, y + h - 6 - (by - 4)); return;
   }
   // everything at once (no MORE): the main control and the level, the rest, then the envelope, short
-  front(tr, op, k, bx, by, bw, y + h - 6 - by, heard, tc);
+  front(tr, op, k, bx, by, bw, y + h - 6 - by, heard, tc, A);
 }
 // an operator's MANGLE tab (docs/STELLATE88.md 30): its own chain, in the same strip NOTES edits a pattern's chain with
 // (V.mangleStrip, the mangle commands with { op: k }), over a line that says what it does
@@ -308,8 +308,8 @@ function mainControl(tr, op, k, x, y, w) {
     default: if (M.KINDS[t]) K.pick(id + 'model', x, y, w, 18, opBind(k, 'wave', { label: t, opts: M.KINDS[t].models, get: () => Math.min(op.wave || 0, M.KINDS[t].models.length - 1), tip: 'Its model', cols: M.KINDS[t].models.length > 5 ? 2 : 1 })); break; // (spec 57)
   }
 }
-/** @param {Track} tr @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} heard @param {Colour} tc */
-function front(tr, op, k, x, y, w, h, heard, tc) {
+/** @param {Track} tr @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} heard @param {Colour} tc @param {AlgoDef} [al] */
+function front(tr, op, k, x, y, w, h, heard, tc, al) {
   mainControl(tr, op, k, x, y, w);
   K.slider('op' + k + '.level', x, y + 24, w, 18, opBind(k, 'level', { lw: 44, vw: 28, col: tc, tip: heard ? 'Level' : 'Modulation amount' }));
   const ry = y + 48 + back(op, k, x, y + 48, w, heard, tc) * 22;
@@ -324,7 +324,16 @@ function front(tr, op, k, x, y, w, h, heard, tc) {
   } else if (V.fmIs(op)) { // (70: its own envelopes, per operator: the algorithm here, EDIT for the rest)
     const fm = V.fmVoice(op), alg = fm[V.fmG(op.type, 'ALG')], dh = y + h - ry - 2;
     if (dh >= 30) { V.fmDiagram(op.type, alg, x, ry + 2, w, dh); K.region(x, ry + 2, w, dh, { id: 'op' + k + '.fmalg', cursor: 'finger', cmd: 'fm.wide', args: { k }, tip: 'Algorithm ' + (alg + 1) + '. Click to edit the voice', click: () => C.exec('fm.wide', { k }) }); }
-  } else envBox(op.env, 'op' + k + '.env', x, ry + 2, w, y + h - ry - 2, tc, 'op', k);
+  } else { envBox(op.env, 'op' + k + '.env', x, ry + 2, w, y + h - ry - 2, tc, 'op', k); if (!heard && al && op.type !== 'OFF' && y + h - ry - 2 >= 36) modNote(k, al, x, ry + 2, w); }
+}
+// a modulator's envelope shapes the tone of the operators it modulates; their own envelopes end the note (Paul,
+// 2026-12-12: "i set release to 6.5 seconds and it's over in a fraction of one second", on a modulator). Said on its
+// well, in the corner, so a long release here is not taken for the note's
+/** @param {number} k @param {AlgoDef} al @param {number} x @param {number} y @param {number} w */
+function modNote(k, al, x, y, w) {
+  const to = al.mods.map((m, j) => m.includes(k) ? OPN[j] : '').filter(Boolean); if (!to.length) return;
+  const t = 'SHAPES ' + to.join(' '), tw = Math.ceil(G.tw(t, 'small')) + 5, x0 = x + w - tw - 2;
+  G.fill(x0, y + 2, tw, 11, 'black'); K.label('op' + k + '.modnote', x0 + 3, y + 8, tw, t, 'amber', 'small'); // (no region of its own: the envelope's corners stay draggable under it)
 }
 /** @param {Operator} op @param {number} x @param {number} y @param {number} w @param {number} h @param {Colour} tc */
 function drumPic(op, x, y, w, h, tc) {
@@ -408,13 +417,15 @@ function back(op, k, x, y, w, heard, tc) {
     case 'PLUCK': F('pos', g(row, 0), 'pos', { label: 'BRIGHT', def: 80, tip: 'Brightness' }); F('damp', g(row, 1), 'damp'); row++; ratio(); pmod(); panVel(); break;
     default: if (M.KINDS[t]) { // (spec 57) a kind's fields, from the engine's table (M.KINDS): two a row, then pitch and pan
       M.kindFields(op).forEach(([key, label, tip], i) => { const c = g(row + (i >> 1), i & 1);
-        if (key === 'partials' && window.S88App.isResynth(op)) { rsBox(op, k, c.x, c.y, c.w - 58, 18, tc); K.button('op' + k + '.rs', c.x + c.w - 56, c.y, 56, 18, { cmd: 'op.resynth', args: { k }, font: 'small', icon: null }); } // (57.8: what was kept, or the drawn ones while it is found live)
+        if (key === 'partials' && window.S88App.isResynth(op)) { rsBox(op, k, c.x, c.y, c.w - 58, 18, tc); K.button('op' + k + '.rs', c.x + c.w - 56, c.y, 56, 18, { cmd: 'op.resynth', args: { k }, label: 'ANALYSE', font: 'small', icon: null }); } // (57.8: what was kept, or the drawn ones while it is found live)
         else if (key === 'partials') partialsBox(op, k, c.x, c.y, c.w, 18, tc);
         else if (key === 'fm') K.button('op' + k + '.fm', c.x, c.y, c.w, 18, { cmd: 'fm.wide', args: { k }, label: window.S88Fm.name(t, V.fmVoice(op)) || label, icon: null, font: 'small' }); // (70: the voice by name; EDIT opens it wide)
-        else if (key === 'sample') K.menuButton('op' + k + '.smp', c.x, c.y, c.w, 18, { cmd: 'menu.opSample', label: G.fit(D.sampleLabel(op), c.w - 20, 'ui'), menuW: 160, items: () => sampleCats(k, op) });
+        else if (key === 'sample') { const sl = D.sampleLabel(op); K.menuButton('op' + k + '.smp', c.x, c.y, c.w, 18, { cmd: 'menu.opSample', label: G.fit(sl === 'NONE' ? (label === 'ATTACK' ? 'CHOOSE AN ATTACK' : 'CHOOSE A SAMPLE') : sl, c.w - 20, 'ui'), menuW: 160, items: () => sampleCats(k, op) }); } // (none chosen: say so, never a blank button)
         else if (key === 'table') { const sets = D.tableSets(M.song); K.pick('op' + k + '.table', c.x, c.y, c.w, 18, { cmd: 'op.table', opts: sets.map(s => s.name), get: () => Math.max(0, sets.findIndex(s => s.name === (op.table || 'SAW'))), set: v => C.exec('op.table', { k, value: v }), def: 0, tip: C.tipOf('op.table', { k }) }); }
         else F(key, c, key, { label, tip }); });
-      row += (M.kindFields(op).length + 1) >> 1; ratio(); if (M.kindUnison(op)) uni(true); panVel(); } // (57.2: its unison, where its model takes one)
+      { const n = M.kindFields(op).length, odd = (n & 1) === 1 && M.kindUnison(op); // (an odd count leaves half a row: CHORUS goes there, a row saved for the envelope's picture)
+        if (odd) chorus(g(row + (n >> 1), 1));
+        row += (n + 1) >> 1; ratio(); if (M.kindUnison(op)) uni(!odd); panVel(); } } // (57.2: its unison, where its model takes one)
       break;
     case 'SAMPLE':
       Pk('rr', g(row), 'rrMode', { opts: M.RRMODES || ['ONE SAMPLE'] }); row++;
@@ -480,7 +491,10 @@ function sampleCats(k, op) {
 function envBox(e, id, x, y, w, h, col, where = 'op', k = 0) {
   // (an operator's: short, a strip of a picture; a card with six rows of settings, on a drum track, has no room for it:
   // the fields alone, A D S R, the corners dragged nowhere)
-  const gh = h < 60 ? 0 : Math.max(14, Math.min(where === 'op' ? 30 : 60, h - 46));
+  // (a short box, a card full of a kind's settings (SPLICE's): the picture still, over one row of A D S R, so every
+  // operator shows its envelope the same way; Paul, 2026-12-12: "why doesn't it have a visual envelope?")
+  const compact = h < 60 && h >= 36 && where === 'op';
+  const gh = compact ? Math.max(14, Math.min(30, h - 22)) : h < 60 ? 0 : Math.max(14, Math.min(where === 'op' ? 30 : 60, h - 46));
   if (!gh) { const cs = K.cols(x, w, ['1fr', '1fr'], 6); ['a', 'd', 's', 'r'].forEach((key, i) => K.field(id + '.' + key, cs[i & 1][0], y + (i >> 1) * 22, cs[i & 1][1], 18, envBind(where, k, key))); return; }
   const canSeg = where === 'op' || where === 'menv', A2 = window.S88App;
   if (canSeg && A2.msegPts(e).length) return msegBox(e, id, x, y, w, gh, col, /** @type {'op' | 'menv'} */ (where), k);
@@ -503,6 +517,7 @@ function envBox(e, id, x, y, w, h, col, where = 'op', k = 0) {
       for (const key of ENV_HANDLES[v.i - 1]) set(key, key === 's' ? v.s + pct : v[key] + ms);
     } });
   // (MSEG, section 64: the envelope as points; a TABLE's MORPH envelope stays A D S R)
+  if (compact) { const c4 = K.cols(x, w, ['1fr', '1fr', '1fr', '1fr'], 3); ['a', 'd', 's', 'r'].forEach((key, i) => K.field(id + '.' + key, c4[i][0], y + gh + 4, c4[i][1], 18, envBind(where, k, key, { lw: 9 }))); return; }
   const below = canSeg && w < 200 && gh + 70 <= h; // (a narrow box, MOD's: MSEG on a row of its own, the fields their width)
   const cs = K.cols(x, w, canSeg && !below ? ['1fr', '1fr', 40] : ['1fr', '1fr'], 6);
   K.field(id + '.a', cs[0][0], y + gh + 4, cs[0][1], 18, envBind(where, k, 'a'));

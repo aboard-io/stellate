@@ -167,10 +167,21 @@ C.defs('sound', [
   // CHORUS (spec 57.1): the unison tuned by a frequency ratio, not DETUNE's cents; on, it doubles a single voice
   { id: 'op.chorus', args: { k: 'int' }, label: 'CHORUS', short: 'CHORUS', noIcon: 'a field', when: (c, a) => unisonOk(opOf(c, a.k)), whyNot: 'Only an operator with a unison has a chorus',
     tip: 'Unison by a ratio: 1.005 thickens, 2.010 rings like a bell. OFF, SPRD tunes it',
-    value: { path: (c, a) => PP(c).concat('ops', a.k, 'chorus'), min: () => 0, max: () => 8, def: () => 0, step: 0.001, fmt: (/** @type {number} */ v) => v > 0 ? 'x' + (+v).toFixed(3) : 'OFF' },
+    // (Paul, 2026-12-12: "starts at 0; should start at 1". OFF is stored 0 and shown at x1.000, so the first step up is
+    // x1.001, a ratio that thickens; anything at x1.000 or below is OFF)
+    value: { path: (c, a) => PP(c).concat('ops', a.k, 'chorus'), min: () => 0, max: () => 8, def: () => 0, step: 0.001,
+      show: (/** @type {number} */ v) => v > 1 ? v : 1, unshow: (/** @type {number} */ v) => v > 1.0005 ? Math.round(v * 1000) / 1000 : 0,
+      fmt: (/** @type {number} */ v) => v > 1 ? 'x' + (+v).toFixed(3) : 'OFF' },
     gen: (c, r) => ({ k: rnd(r, 4), value: [0, 1.005, 2.01, 3.17][rnd(r, 4)] }) },
   { id: 'op.value', args: { k: 'int', key: 'str' }, label: 'AN OPERATOR SETTING', noIcon: 'a field', when: (c, a) => !!opOf(c, a.k) && !!OPF[a.key], tip: (c, a) => f(OPF, a.key)[5],
-    value: { path: (c, a) => PP(c).concat('ops', a.k, a.key), min: (c, a) => f(OPF, a.key)[1], max: (c, a) => f(OPF, a.key)[2], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => f(OPF, a.key)[3] },
+    value: { path: (c, a) => PP(c).concat('ops', a.k, a.key), min: (c, a) => f(OPF, a.key)[1], max: (c, a) => f(OPF, a.key)[2], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => f(OPF, a.key)[3],
+      // ADD on RESYNTH (Paul, 2026-12-12: "doesn't sound different than the normal additive"): RESYNTH plays the drawn
+      // partials until MORPH moves it to the found ones, and finds nothing without a sample. Chosen, it starts at the
+      // found partials of a sample with plenty in it, so it sounds as what it is at once
+      also: (c, a, v) => { const o = opOf(c, a.k); if (a.key !== 'wave' || !o || o.type !== 'ADD' || v !== 1) return [];
+        const at = PP(c).concat('ops', a.k), more = []; if ((o.posZ || 0) < 50) more.push(O.set(at.concat('posZ'), 100));
+        if (!hasSample(o)) { const g = D.sampleGroups().find(x => x.group === 'CHOIR AAH') || D.sampleGroups().find(x => !x.user && x.cat !== 'DRUM'); if (g) more.push(O.set(at.concat('sample'), D.sampleValue(g))); }
+        return more; } },
     gen: (c, r) => { const keys = Object.keys(OPF), key = keys[rnd(r, keys.length)], [, lo, hi] = OPF[key]; return { k: rnd(r, 4), key, value: lo + rnd(r, hi - lo + 1) }; } },
   { id: 'env.value', args: { k: 'int', key: 'str', where: 'str' }, label: 'AN ENVELOPE TIME', noIcon: 'a field', when: (c, a) => !!ENVF[a.key] && (a.where === 'menv' || (a.where === 'morph' ? morphMode(opOf(c, a.k)) === 1 && !!opOf(c, a.k).morph.env : !!opOf(c, a.k))),
     tip: (c, a) => (a.where === 'morph' ? 'MORPH ' : '') + f(ENVF, a.key)[5],
@@ -226,8 +237,8 @@ C.defs('sound', [
   { id: 'menu.opSample', args: {}, label: 'THE SAMPLE', icon: 'oSAMPLE', tip: 'Choose a sample', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'op.sample', args: { group: 'str', k: 'int' }, label: (c, a) => a.group || 'A SAMPLE', icon: 'oSAMPLE', when: (c, a) => !!opOf(c, a.k) && !!D.sampleGroups().find(g => g.group === a.group), tip: (c, a) => { const g = D.sampleGroups().find(x => x.group === a.group); return g ? 'Use ' + g.group + ', ' + D.keyRange(g).toLowerCase() : ''; },
     gen: (c, r) => { const gs = D.sampleGroups(); return gs.length ? { k: rnd(r, 4), group: gs[rnd(r, gs.length)].group } : null; },
-    run: (c, a) => { const g = /** @type {SampleGroup} */ (D.sampleGroups().find(x => x.group === a.group)), v = D.sampleValue(g); if (opOf(c, a.k).sample === v) return [];
-      const ops = [O.set(PP(c).concat('ops', a.k, 'sample'), v)];
+    run: (c, a) => { const g = /** @type {SampleGroup} */ (D.sampleGroups().find(x => x.group === a.group)), v = D.sampleValue(g), o = opOf(c, a.k); if (o.sample === v && !(A.isResynth(o) && !o.rs)) return []; // (the same again on a RESYNTH with nothing kept: analysed)
+      const ops = o.sample === v ? [] : [O.set(PP(c).concat('ops', a.k, 'sample'), v)];
       return A.isResynth(opOf(c, a.k)) ? rsOps(c, a.k, a.group).then(more => ops.concat(more)) : ops; } }, // (57.8: ADD on RESYNTH analyses the sample it is given, and keeps it)
   // ADD RESYNTH kept (spec 57.8): the sample analysed once by the engine and kept in the operator (`rs`), played from there
   { id: 'op.resynth', args: { k: 'int' }, label: 'ANALYSE', icon: 'T_ADD', when: (c, a) => A.isResynth(opOf(c, a.k)) && hasSample(opOf(c, a.k)),
