@@ -324,7 +324,7 @@ function front(tr, op, k, x, y, w, h, heard, tc, al) {
   } else if (V.fmIs(op)) { // (70: its own envelopes, per operator: the algorithm here, EDIT for the rest)
     const fm = V.fmVoice(op), alg = fm[V.fmG(op.type, 'ALG')], dh = y + h - ry - 2;
     if (dh >= 30) { V.fmDiagram(op.type, alg, x, ry + 2, w, dh); K.region(x, ry + 2, w, dh, { id: 'op' + k + '.fmalg', cursor: 'finger', cmd: 'fm.wide', args: { k }, tip: 'Algorithm ' + (alg + 1) + '. Click to edit the voice', click: () => C.exec('fm.wide', { k }) }); }
-  } else { envBox(op.env, 'op' + k + '.env', x, ry + 2, w, y + h - ry - 2, tc, 'op', k); if (!heard && al && op.type !== 'OFF' && y + h - ry - 2 >= 36) modNote(k, al, x, ry + 2, w); }
+  } else { envBox(op.env, 'op' + k + '.env', x, ry + 2, w, y + h - ry - 2, tc, 'op', k); if (!heard && al && op.type !== 'OFF' && y + h - ry - 2 >= 60) modNote(k, al, x, ry + 2, w); }
 }
 // a modulator's envelope shapes the tone of the operators it modulates; their own envelopes end the note (Paul,
 // 2026-12-12: "i set release to 6.5 seconds and it's over in a fraction of one second", on a modulator). Said on its
@@ -488,13 +488,19 @@ function sampleCats(k, op) {
 }
  // what each handle (pts 1..4) moves: across, then up and down
 /** @param {Env} e @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {Colour} col @param {HiEnvWhere} [where] @param {number} [k] */
-function envBox(e, id, x, y, w, h, col, where = 'op', k = 0) {
+function envBox(e, id, x, y, w, h, col, where = 'op', k = 0, picOnly = false) {
   // (an operator's: short, a strip of a picture; a card with six rows of settings, on a drum track, has no room for it:
   // the fields alone, A D S R, the corners dragged nowhere)
   // (a short box, a card full of a kind's settings (SPLICE's): the picture still, over one row of A D S R, so every
   // operator shows its envelope the same way; Paul, 2026-12-12: "why doesn't it have a visual envelope?")
-  const compact = h < 60 && h >= 36 && where === 'op';
-  const gh = compact ? Math.max(14, Math.min(30, h - 22)) : h < 60 ? 0 : Math.max(14, Math.min(where === 'op' ? 30 : 60, h - 46));
+  const compact = h < 60 && h >= 40 && where === 'op' && w >= 182 && !window.S88App.msegPts(e).length;
+  if (compact) { // (the picture on the left, A D S R two by two on the right)
+    const pw = Math.round(w * 0.24), fx = x + pw + 5, cs2 = K.cols(fx, w - pw - 5, ['1fr', '1fr'], 4);
+    envBox(e, id, x, y, pw, 70, col, where, k, true);
+    ['a', 'd', 's', 'r'].forEach((key, i) => K.field(id + '.' + key, cs2[i & 1][0], y + (i >> 1) * 22, cs2[i & 1][1], 18, envBind(where, k, key)));
+    return;
+  }
+  const gh = picOnly ? 40 : h < 60 ? 0 : Math.max(14, Math.min(where === 'op' ? 30 : 60, h - 46));
   if (!gh) { const cs = K.cols(x, w, ['1fr', '1fr'], 6); ['a', 'd', 's', 'r'].forEach((key, i) => K.field(id + '.' + key, cs[i & 1][0], y + (i >> 1) * 22, cs[i & 1][1], 18, envBind(where, k, key))); return; }
   const canSeg = where === 'op' || where === 'menv', A2 = window.S88App;
   if (canSeg && A2.msegPts(e).length) return msegBox(e, id, x, y, w, gh, col, /** @type {'op' | 'menv'} */ (where), k);
@@ -517,7 +523,7 @@ function envBox(e, id, x, y, w, h, col, where = 'op', k = 0) {
       for (const key of ENV_HANDLES[v.i - 1]) set(key, key === 's' ? v.s + pct : v[key] + ms);
     } });
   // (MSEG, section 64: the envelope as points; a TABLE's MORPH envelope stays A D S R)
-  if (compact) { const c4 = K.cols(x, w, ['1fr', '1fr', '1fr', '1fr'], 3); ['a', 'd', 's', 'r'].forEach((key, i) => K.field(id + '.' + key, c4[i][0], y + gh + 4, c4[i][1], 18, envBind(where, k, key, { lw: 9 }))); return; }
+  if (picOnly) return;
   const below = canSeg && w < 200 && gh + 70 <= h; // (a narrow box, MOD's: MSEG on a row of its own, the fields their width)
   const cs = K.cols(x, w, canSeg && !below ? ['1fr', '1fr', 40] : ['1fr', '1fr'], 6);
   K.field(id + '.a', cs[0][0], y + gh + 4, cs[0][1], 18, envBind(where, k, 'a'));

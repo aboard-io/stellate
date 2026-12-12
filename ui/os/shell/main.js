@@ -96,16 +96,17 @@ function frontPanel() {
   const st = chart(); K.label('t.state', lx + 56, y + h / 2, 26, X.LABEL[st.state], st.state === 'RECORDING' ? 'rec' : T.playing ? 'lcdText' : 'lcdDim', 'small', 'right');
   K.region(lx, y, 84, h, { id: 't.posr', tip: 'Bar, beat, sixteenth. ' + st.state + (M.pluginSettings && M.pluginSettings.syncToHost && M.plugin ? ', synced to the host' : '') });
   f.take(2);
-  K.field('t.bpm', f.take(76), y, 76, h, C.bind('song.bpm', {}, { label: 'BPM' }));
+  K.field('t.bpm', f.take(72), y, 72, h, C.bind('song.bpm', {}, { label: 'BPM' }));
   K.field('t.swing', f.take(78), y, 78, h, C.bind('song.swing', {}, { label: 'SWING' }));
-  K.pick('t.key', f.take(66), y, 66, h, Object.assign(C.bind('song.key', {}, { label: 'KEY' }), { cols: 2 }));
-  K.pick('t.scale', f.take(110), y, 110, h, /** @type {PickOpts} */ (Object.assign(C.bind('song.scale'), { menuW: 140 }))); // (no short: its label is none)
+  K.pick('t.key', f.take(62), y, 62, h, Object.assign(C.bind('song.key', {}, { label: 'KEY' }), { cols: 2 }));
+  K.pick('t.scale', f.take(90), y, 90, h, /** @type {PickOpts} */ (Object.assign(C.bind('song.scale'), { menuW: 140 }))); // (no short: its label is none)
   f.take(2);
   K.button('t.metro', f.take(26), y, 26, h, { cmd: 'transport.metro', label: '' });
   K.button('t.fill', f.take(26), y, 26, h, { cmd: 'transport.fill', label: '', col: 'amber', ink: 'ink', hold: on => C.exec('transport.fill', { on }) });
   f.take(2);
   K.button('t.undo', f.take(26), y, 26, h, { cmd: 'edit.undo', label: '' });
   K.button('t.redo', f.take(26), y, 26, h, { cmd: 'edit.redo', label: '' });
+  f.take(2); K.button('t.console', f.take(26), y, 26, h, { cmd: 'console.open', label: '' }); // (THE CONSOLE in sight, not only on the backtick: Paul, 2026-12-12, "The REPL never showed up")
   // the budget: the slots in use, the ROM and the RAM (section 22); then the master volume, always in reach, and the output
   if (V.budgetGauge) V.budgetGauge('t.budget', f.take(18), y, 18, h);
   f.take(4); const mw = W - 6 - 14 - f.x;
@@ -321,8 +322,14 @@ function conDraw(co, A, y0, lh, fy) {
   // what the word could be, from the first Tab until the line is left: filtered as it is typed, the one Tab is on lit
   const flt = A.consoleFilter(typing), LW = flt && flt.list.length ? 200 : 0, lx = W - RW - (RW ? 14 : 8) - LW;
   G.clip(0, y0, W - RW - (RW ? 14 : 0) - (LW ? LW + 10 : 0), CON_H);
-  const log = co.log, end = Math.max(0, log.length - (co.scroll | 0));
-  for (let i = Math.max(0, end - rows), r = 0; i < end; ++i, ++r) G.text(8, y0 + 4 + r * lh + lh / 2, log[i].s, conInk[log[i].k] || 'g13', 'small');
+  // the log's lines wrapped to the room there is (help's long lines ran under the roll), the newest at the foot
+  const log = co.log, cw = W - RW - (RW ? 14 : 0) - (LW ? LW + 10 : 0) - 16, need = rows + (co.scroll | 0);
+  /** @type {{ s: string, k: string, head: boolean }[]} */
+  const vis = [];
+  for (let i = log.length - 1; i >= 0 && vis.length < need; --i) { const ws = G.wrap(log[i].s, cw, 'small'), parts = ws.length ? ws : [''];
+    for (let j = parts.length - 1; j >= 0; --j) vis.unshift({ s: (j ? '  ' : '') + parts[j], k: log[i].k, head: j === 0 }); }
+  const endR = Math.max(0, vis.length - Math.min(co.scroll | 0, Math.max(0, vis.length - rows))), shown = vis.slice(Math.max(0, endR - rows), endR);
+  shown.forEach((v, r) => G.text(8, y0 + 4 + r * lh + lh / 2, v.s, conInk[v.k] || 'g13', 'small'));
   if (hint.error || (pv && pv.error && /^\s*(=|write)\s/.test(typing))) G.text(8, hy, '× ' + (hint.error || pv.error), 'rec', 'small');
   else if (hint.sig) G.text(8, hy, hint.sig + (hint.tip ? '   ' + hint.tip : ''), 'amber', 'small');
   G.unclip();
@@ -333,7 +340,7 @@ function conDraw(co, A, y0, lh, fy) {
   const wheel = (/** @type {number} */ d) => { co.scroll = Math.max(0, Math.min(Math.max(0, log.length - rows), (co.scroll | 0) - Math.sign(d) * 3)); };
   K.region(0, y0, W, fy - y0 - 2, { id: 'console.log', cmd: 'console.line', tip: 'What was typed and what it said: the wheel scrolls it', wheel });
   // a command the log names at a line's start (help's list): its docs under the pointer
-  for (let i = Math.max(0, end - rows), r = 0; i < end; ++i, ++r) { const m = /^([a-z]\w*(?:\.\w+)+)/.exec(log[i].s), id = m && m[1];
+  for (let r = 0; r < shown.length; ++r) { const m = shown[r].head ? /^([a-z]\w*(?:\.\w+)+)/.exec(shown[r].s) : null, id = m && m[1];
     if (id && C.get(id)) K.region(8, y0 + 4 + r * lh, G.tw(id, 'small'), lh, { id: 'console.cmd.' + r, cmd: 'console.line', tip: A.cmdDoc(id), tipInEdit: true, keepEdit: true, wheel }); }
   if (LW && flt) conMatches(co, A, flt, lx, y0 + 6, LW, hy - y0 - 18, lh); // (over the log's region: its rows take the pointer)
 }
