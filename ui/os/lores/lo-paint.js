@@ -141,7 +141,7 @@ const PANELS = {
   },
   PHOTO: w => {
     const PP = PT.photo, FMT = V.paintPhotoFmt || {}, o = PP.get();
-    const rows = /** @type {any[]} */ ([{ row: [btn('paint.photo.import', {}, 'IMPORT A PHOTO', null), btn('paint.photo.take', {}, 'THIS FRAME', null)] }, { text: V.paintPhotoStatus ? V.paintPhotoStatus() : '', col: 'g5' }]);
+    const rows = /** @type {any[]} */ ([{ row: [btn('paint.photo.import', {}, 'IMPORT A PHOTO', null), btn('paint.photo.take', {}, 'THIS FRAME', null)] }, btn('vid.libOpen', { value: 2 }, 'STOCK PHOTOS', 'open'), { text: V.paintPhotoStatus ? V.paintPhotoStatus() : '', col: 'g5' }]);
     for (const q of PP.SETTINGS) { if (q.key === 'colours' && !o.own) continue; rows.push(q.list ? pick('paint.photo.set', { key: q.key }, q.label) : bar('paint.photo.set', { key: q.key }, q.label, { min: q.min, max: q.max, fmt: FMT[q.key] })); }
     rows.push(...fit([btn('paint.photo.keep', {}, 'KEEP', null, { primary: !!(PP.src && PP.live) }), btn('paint.photo.drop', {}, 'CANCEL', null)], w));
     return rows;
@@ -171,7 +171,7 @@ LO.paintView = (/** @type {{x: number, y: number, w: number, h: number}} */ b) =
 };
 // the commands PAINT's view covers, and what a finger does first for some: a picture to work on, a brush picked up,
 // a cycle, the panel each lives on
-LO.PAINT_COVERS = ['paint.*'];
+LO.PAINT_COVERS = ['paint.*', 'vid.libOpen']; // (vid.libOpen: STOCK PHOTOS on PHOTO, the photo disk on LIBRARY, 43.37)
 LO.PATHS = LO.PATHS || {};
 const panel = (/** @type {string} */ key) => /** @type {any[]} */ ([['paint.panel', { key }]]);
 const DRAWN = [['paint.tool', { key: 'DRAW' }], ['paint.stroke', {}]];
@@ -196,7 +196,7 @@ LO.PATHS['paint.move.ramp'] = [['paint.mode', { value: PT.MODES.indexOf('COLOUR'
 ['paint.cycleRange', 'paint.cycleAdd', 'paint.cyclePreview'].forEach(id => { LO.PATHS[id] = panel('CYCLE'); });
 ['paint.cycleDel', 'paint.cycleSet', 'paint.cycleFrom'].forEach(id => { LO.PATHS[id] = panel('CYCLE').concat([['paint.cycleAdd', {}]]); });
 ['paint.guides', 'paint.key', 'paint.twitter', 'paint.makeSafe'].forEach(id => { LO.PATHS[id] = panel('TV'); });
-['paint.photo.import', 'paint.photo.set'].forEach(id => { LO.PATHS[id] = panel('PHOTO'); });
+['paint.photo.import', 'paint.photo.set', 'vid.libOpen'].forEach(id => { LO.PATHS[id] = panel('PHOTO'); });
 LO.PATHS['paint.photo.take'] = DRAWN.concat(panel('PHOTO'));
 ['paint.photo.keep', 'paint.photo.drop'].forEach(id => { LO.PATHS[id] = DRAWN.concat(panel('PHOTO'), [['paint.photo.take', {}]]); });
 })();

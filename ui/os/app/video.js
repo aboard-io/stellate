@@ -284,7 +284,7 @@ vid.inUse = s => !!(s && (s.video || s.tracks.some(t => ((t.vid || 0) | 0) > 0))
 // ======================================================================= the screen's state: the channel whose card shows, the view
 // (and WIPES: the wipe sheet, its family and page, the cue it picks for)
 /** @type {VidUi} */
-const VID_SHAPE = { sel: 0, view: 0, fam: 0, page: 0, cue: 0, full: 0, box: 0, boxPg: -1, clip: 0, lib: 0, libN: 0 };
+const VID_SHAPE = { sel: 0, view: 0, fam: 0, page: 0, cue: 0, full: 0, box: 0, boxPg: -1, clip: 0, lib: 0, libN: 0, libKind: 0, artCat: 0, art: 0, artSize: 1, photoCat: 0, photo: 0 }; // (libKind on: os/app/art.js, 43.37)
 St.SHAPE.vid = VID_SHAPE;
 // (by number, as the songs and the tests keep them: SETUP was MASTER, BLOCKS was CABLE; SOURCE is the channel's page)
 vid.VIEWS = ['CHANNELS', 'SETUP', 'CLIPS', 'CUES', 'WIPES', 'BLOCKS', 'SOURCE', 'LIBRARY', 'PAINT', 'MOTION', 'SOLID', 'TIMELINE']; // (TIMELINE, 2026-12-12: the cues drawn across the song's bars) // (PAINT: 43.18, os/app/paint.js)

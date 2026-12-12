@@ -80,6 +80,10 @@ L.fetchJSON = url => cache[url] || (cache[url] = (async () => {
 L.fetchText = url => cache['text:' + url] || (cache['text:' + url] = (async () => {
   try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return await r.text(); } catch (e) { return null; }
 })());
+/** a file's bytes, fetched once (the photo disk's pictures, ui/photos/*.png): its bytes, or null */
+L.fetchBytes = url => /** @type {Promise<Uint8Array | null>} */ (cache['bytes:' + url] || (cache['bytes:' + url] = (async () => {
+  try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); } catch (e) { return null; }
+})()));
 L.KINDS = { patches: 'presets/patches.json', kits: 'presets/kits.json', fx: 'presets/fx.json', inserts: 'presets/inserts.json', mangles: 'presets/mangles.json', grooves: 'presets/grooves.json', ops: 'presets/ops.json', voices: '' }; // (ops: OPERATOR SOUNDS, one operator's settings) // (voices: the engine's, built in by app/voice.js)
 L.presets = {}; // kind -> [{name, cat, ...}] once loaded
 L.user = {}; // kind -> [{name, json}]

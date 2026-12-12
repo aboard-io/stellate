@@ -428,6 +428,9 @@ const card4 = (x, w, ry, args, ids, maxOf) => {
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
 function library(x, y, w, h, s) {
   panel(x, y, w, h, 'LIBRARY');
+  // (FILMS, CLIP ART, PHOTOS: the two disks are os/hires/pages/v-art.js's, 43.37)
+  K.seg('vid.libKind', x + 100, y + 3, w - 108, 18, Object.assign(bind('vid.libKind', {}), { opts: ['FILMS', 'CLIP ART', 'PHOTOS'], col: 'amber', ink: 'black', font: 'small' }));
+  if ((vid.ui().libKind | 0) && V.artLibrary) { V.artLibrary(x, y, w, h, s); return; }
   const L0 = vid.library(), sel = Math.min(vid.ui().lib | 0, Math.max(0, L0.length - 1)), t = K.now();
   K.elide('vid.libFrom', x + 8, y + 30, w - 16, L0.length + ' FILMS: THE STELLATE 88\'S OWN, AND THE PRELINGER ARCHIVES\'', 'g5', 'small');
   if (!L0.length) { K.elide('vid.libNone', x + 8, y + 50, w - 16, 'THE LIBRARY COMES IN FROM CLIPS/INDEX.JSON', 'g6', 'small'); return; }
