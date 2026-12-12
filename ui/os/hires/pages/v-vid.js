@@ -405,13 +405,13 @@ function wipes(x, y, w, h, s) {
   if (ui.page < 0) ui.page = cue ? Math.max(0, Math.floor(list.indexOf(cue.wipe | 0) / per)) : 0; // (opened from a cue: its page)
   const pg = Host.clamp(ui.page | 0, 0, pages - 1), now = K.now();
   list.slice(pg * per, pg * per + per).forEach((id, j) => {
-    const tx = x + 8 + (j % cols) * tw, ty = y + 72 + Math.floor(j / cols) * th, iw = tw - 6, ih = th - 16, on = picked === id;
-    G.fill(tx, ty, tw - 2, th - 2, on ? 'g14' : 'g11');
-    const ic = on ? vid.iconRunning(id, now, cue) : vid.icon(id);
+    const tx = x + 8 + (j % cols) * tw, ty = y + 72 + Math.floor(j / cols) * th, iw = tw - 6, ih = th - 16, on = picked === id, over = K.over(tx, ty, tw - 2, th - 2);
+    G.fill(tx, ty, tw - 2, th - 2, on ? 'g14' : over ? 'g13' : 'g11');
+    const ic = on || over ? vid.iconRunning(id, now, on ? cue : undefined) : vid.icon(id); // (under the pointer it runs too: Paul, 2026-12-12, "Why don't the wipes preview")
     if (ic) G.image(ic, tx + 2, ty + 2, iw, ih); else G.fill(tx + 2, ty + 2, iw, ih, 'black');
     if (on) G.frame(tx, ty, tw - 2, th - 2, 'amber', 2);
     K.elide('vid.wn' + j, tx + 2, ty + ih + 9, iw, vid.wipeName(id), on ? 'ink' : 'g6', 'small');
-    if (cue) K.region(tx, ty, tw - 2, th - 2, { id: 'vid.wipe' + j, cmd: 'vid.cueWipe', args: { k, value: id }, click: () => C.exec('vid.cueWipe', { k, value: id }), tip: C.tipOf('vid.cueWipe', { k, value: id }) });
+    if (cue) K.region(tx, ty, tw - 2, th - 2, { id: 'vid.wipe' + j, cmd: 'vid.cueWipe', args: { k, value: id }, click: () => { C.exec('vid.cueWipe', { k, value: id }); vid.tryWipe(id, cue.ch | 0, Host.now()); }, tip: C.tipOf('vid.cueWipe', { k, value: id }) + ', and see it' });
     else K.region(tx, ty, tw - 2, th - 2, { id: 'vid.wipe' + j, cmd: 'vid.wipeTry', args: { value: id }, click: () => { ui.tryW = id; C.exec('vid.wipeTry', { value: id }); }, tip: C.tipOf('vid.wipeTry', { value: id }) });
   });
   if (pages > 1) K.seg('vid.wipePage', x + 8, y + h - 24, Math.min(w - 16, pages * 34), 18, Object.assign(bind('vid.wipePage', {}), { opts: Array.from({ length: pages }, (_, p) => String(p + 1)) }));
@@ -483,7 +483,9 @@ function blocks(x, y, w, h) {
   else if (lenOf === 'SONG') K.elide('vid.boxLenIs', lc[1][0] + 4, ry + 9, lc[1][1] - 4, b.music === 'SILENCE' ? (b.secs | 0) + 'S (SILENCE)' : 'ITS MUSIC\'S OWN', 'g5', 'small');
   else K.field('vid.boxSecs', lc[1][0], ry, lc[1][1], 18, bb('vid.boxSecs', { label: null, fmt: (/** @type {number} */ v) => v + 'S' }));
   K.field('vid.boxEvery', lc[2][0], ry, lc[2][1], 18, bb('vid.boxEvery', { label: null, fmt: (/** @type {number} */ v) => v > 1 ? 'EVERY ' + v : 'EVERY LOOP' })); ry += 22;
-  K.pick('vid.boxWipe', x + 8, ry, w - 16, 18, bb('vid.boxWipe', { label: 'IN BY', lw: 54, opts: ['CUT'].concat(vid.WIPES) })); ry += 24;
+  { const o = bb('vid.boxWipe', { label: 'IN BY', lw: 54, opts: ['CUT'].concat(vid.WIPES) }), set0 = o.set; // (a wipe picked is seen on the picture at once)
+    o.set = (/** @type {number} */ v) => { set0(v); if ((v | 0) > 0) vid.tryWipe((v | 0) - 1, vid.ui().sel | 0, Host.now()); };
+    K.pick('vid.boxWipe', x + 8, ry, w - 16, 18, o); } ry += 24;
   if (ry + 10 < y + h) K.elide('vid.boxNow', x + 8, Math.min(y + h - 10, ry + 9), w - 16, st.on ? 'ON THE AIR: BOX ' + (st.at + 1) + ', LOOP ' + (st.loop + 1) + ' · ' + Math.max(0, Math.ceil((st.until - K.now()) / 1000)) + 'S LEFT' : 'OFF THE AIR. THE PICTURE SHOWS THE BOX PICKED', st.on ? 'rec' : 'g5', 'small');
 }
 

@@ -40,7 +40,7 @@ function stage(x, y, w, h) {
   G.fill(x - 2, y - 2, w + 4, h + 4, 'black');
   if (MA.tabNow(s) === 'CHANNEL') { layerStage(x, y, w, h); return; }
   const k = Math.min(w / MO.W, h / MO.H), sw = Math.round(MO.W * k), shh = Math.round(MO.H * k), sx = x + Math.round((w - sw) / 2), sy = y + Math.round((h - shh) / 2);
-  if (!sc) { G.fill(sx, sy, sw, shh, 'black'); const say = 'NO SCENE HERE: NEW SCENE MAKES ONE'; K.label('motion.empty', sx + 8, sy + shh / 2, sw - 16, G.tw(say, 'ui') <= sw - 16 ? say : 'NO SCENE', 'g8', 'ui', 'center'); K.region(sx, sy, sw, shh, { id: 'motion.stage', tip: 'The stage: 320 by 200, as the chip draws it' }); return; }
+  if (!sc) { G.fill(sx, sy, sw, shh, 'black'); const say = 'NO SCENE YET: CLICK NEW SCENE'; K.label('motion.empty', sx + 8, sy + shh / 2, sw - 16, G.tw(say, 'ui') <= sw - 16 ? say : 'NO SCENE', 'g8', 'ui', 'center'); K.region(sx, sy, sw, shh, { id: 'motion.stage', tip: 'The stage: 320 by 200, as the chip draws it' }); return; }
   const r = frameNow(); if (r) { refresh(r.px, MA.palOf(s, sc)); if (cvs) G.image(cvs.canvas, sx, sy, sw, shh); }
   const at = (/** @type {number[]} */ p) => [sx + p[0] * k, sy + p[1] * k];
   G.clip(sx, sy, sw, shh);
@@ -133,7 +133,7 @@ function layer(x, y, w) {
     const at = c ? c : [x + 6, w - 12], ry = j < 2 ? yy : j < 4 ? yy + 22 : yy + 44 + (j - 4) * 22;
     K.bar('motion.layer.' + id.slice(4), at[0], ry, at[1], 18, Object.assign(b, { label, min, max, set: K.onChange({ get: b.get, set: b.set }), col: 'amber' })); });
   yy += 44 + 3 * 22 + 4;
-  K.elide('motion.layerNote', x + 8, yy + 9, w - 16, 'CHANNEL 1 IS THE TOP. A SHAPE MOVES BY ITS KEYS: SCENE AND SHAPE', 'g5', 'small');
+  K.elide('motion.layerNote', x + 8, yy + 9, w - 16, 'CHANNEL 1 IS ON TOP. TO ANIMATE A SHAPE, USE SCENE AND SHAPE', 'g5', 'small');
 }
 // the tabs at the panel's foot
 /** @param {number} x @param {number} y @param {number} w @param {boolean} scene */
@@ -162,8 +162,8 @@ function panel(solid, x, y, w, h) {
   if (MA.tabNow(s) === 'CHANNEL') { tabs(x, yy, w, !!sc); layer(x, yy + 28, w); return; }
   if (!sc) {
     K.button('motion.new', x + 6, yy, 130, 20, { cmd: 'motion.new', primary: true });
-    K.label('motion.none1', x + 8, yy + 36, w - 16, solid ? 'A SCENE: SOLIDS ON A STAGE, TURNED BY KEYS' : 'A SCENE: SHAPES ON A STAGE, MOVED BY KEYS', 'g5', 'small');
-    K.label('motion.none2', x + 8, yy + 50, w - 16, 'ON A TIMELINE IN BARS AND BEATS. A CHANNEL PLAYS IT', 'g5', 'small');
+    K.label('motion.none1', x + 8, yy + 36, w - 16, solid ? '3D MODELS, ANIMATED WITH KEYFRAMES' : '2D SHAPES, ANIMATED WITH KEYFRAMES', 'g5', 'small');
+    K.label('motion.none2', x + 8, yy + 50, w - 16, 'TIMED IN BARS. PICK A CHANNEL TO SHOW IT ON', 'g5', 'small');
     tabs(x, yy + 66, w, false);
     return;
   }
@@ -177,7 +177,7 @@ function panel(solid, x, y, w, h) {
     yy += Math.ceil(kinds.length / per) * 22 + 4; }
   // the scene's shapes, eight a row (both programs' are on the one stage)
   const lw = Math.floor((w - 12) / 8);
-  if (!sc.shapes.length) K.label('motion.noshape', x + 8, yy + 10, w - 16, 'NOTHING ON THE STAGE YET', 'g5', 'small');
+  if (!sc.shapes.length) K.label('motion.noshape', x + 8, yy + 10, w - 16, 'NO SHAPES YET: ADD ONE ABOVE', 'g5', 'small');
   sc.shapes.forEach((q, i) => K.button('motion.pick.' + i, x + 6 + (i % 8) * lw, yy + Math.floor(i / 8) * 20, lw - 2, 18, { cmd: 'motion.pick', args: { value: i }, label: shortOf(q).slice(0, 4), on: MA.sel(s) === i, font: 'small', tip: 'Shape ' + (i + 1) + ': ' + MA.nameOf(q).toLowerCase() }));
   yy += Math.max(1, Math.ceil(sc.shapes.length / 8)) * 20 + 2;
   { const cs = K.cols(x + 6, w - 12, [70, 24, 24, 8, '1fr', '1fr', '1fr'], 2);
@@ -240,7 +240,7 @@ function panel(solid, x, y, w, h) {
   for (let i = 0; i < 4; ++i) K.button('motion.air.' + i, x + 90 + i * 28, yy, 26, 18, { cmd: 'motion.air', args: { ch: i }, label: String(i + 1), font: 'small' });
   K.pick('motion.track', x + 90 + 4 * 28 + 6, yy, w - 96 - 4 * 28 - 6, 18, Object.assign(C.bind('motion.track', {}), { label: 'NOTES', lw: 44, opts: ['NONE'].concat(s.tracks.map(t => t.name)) }));
   yy += 22;
-  bar('motion.bg', c2[0], 'motion.bg', {}, 'BACKGROUND', 0, 255); bar('motion.amb', c2[1], 'solid.amb', {}, 'ROOM LIGHT', 0, 100);
+  bar('motion.bg', c2[0], 'motion.bg', {}, 'BACKGROUND', 0, 255); bar('motion.amb', c2[1], 'solid.amb', {}, 'AMBIENT', 0, 100);
   yy += 22;
   if (solid || MA.camKeyed(s)) { // the camera keyed (43.34): a key at the cursor, taken away, its tween
     const cs = K.cols(x + 6, w - 12, [64, 64, '1fr'], 4);
