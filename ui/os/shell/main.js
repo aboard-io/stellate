@@ -99,14 +99,14 @@ function frontPanel() {
   K.field('t.bpm', f.take(72), y, 72, h, C.bind('song.bpm', {}, { label: 'BPM' }));
   K.field('t.swing', f.take(78), y, 78, h, C.bind('song.swing', {}, { label: 'SWING' }));
   K.pick('t.key', f.take(62), y, 62, h, Object.assign(C.bind('song.key', {}, { label: 'KEY' }), { cols: 2 }));
-  K.pick('t.scale', f.take(90), y, 90, h, /** @type {PickOpts} */ (Object.assign(C.bind('song.scale'), { menuW: 140 }))); // (no short: its label is none)
+  K.pick('t.scale', f.take(104), y, 104, h, /** @type {PickOpts} */ (Object.assign(C.bind('song.scale'), { menuW: 140 }))); // (no short: its label is none)
   f.take(2);
-  K.button('t.metro', f.take(26), y, 26, h, { cmd: 'transport.metro', label: '' });
-  K.button('t.fill', f.take(26), y, 26, h, { cmd: 'transport.fill', label: '', col: 'amber', ink: 'ink', hold: on => C.exec('transport.fill', { on }) });
+  K.button('t.metro', f.take(23), y, 23, h, { cmd: 'transport.metro', label: '' });
+  K.button('t.fill', f.take(23), y, 23, h, { cmd: 'transport.fill', label: '', col: 'amber', ink: 'ink', hold: on => C.exec('transport.fill', { on }) });
   f.take(2);
-  K.button('t.undo', f.take(26), y, 26, h, { cmd: 'edit.undo', label: '' });
-  K.button('t.redo', f.take(26), y, 26, h, { cmd: 'edit.redo', label: '' });
-  f.take(2); K.button('t.console', f.take(26), y, 26, h, { cmd: 'console.open', label: '' }); // (THE CONSOLE in sight, not only on the backtick: Paul, 2026-12-12, "The REPL never showed up")
+  K.button('t.undo', f.take(23), y, 23, h, { cmd: 'edit.undo', label: '' });
+  K.button('t.redo', f.take(23), y, 23, h, { cmd: 'edit.redo', label: '' });
+  f.take(2); K.button('t.console', f.take(23), y, 23, h, { cmd: 'console.open', label: '' }); // (THE CONSOLE in sight, not only on the backtick: Paul, 2026-12-12, "The REPL never showed up")
   // the budget: the slots in use, the ROM and the RAM (section 22); then the master volume, always in reach, and the output
   if (V.budgetGauge) V.budgetGauge('t.budget', f.take(18), y, 18, h);
   f.take(4); const mw = W - 6 - 14 - f.x;

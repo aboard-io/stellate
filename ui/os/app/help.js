@@ -26,7 +26,7 @@ const DRAWN = [{ family: 'video', title: 'Video', icons: [
   { name: 'full', is: 'four corners pointing out: the picture full screen' }] }];
 // the chapters after the pages': the glossaries (THE ICONS, THE BLOCKS) and the tutorials
 /** @type {Record<string, string>} */
-const EXTRA = { icons: 'THE ICONS', blocks: 'THE BLOCKS', tutorials: 'TUTORIALS' };
+const EXTRA = { icons: 'THE ICONS', blocks: 'THE BLOCKS', tutorials: 'LEARN' }; // (LEARN: the tutorials, the courses and the lessons, second in the list)
 // THE BLOCKS (roadmap 4): every node kind of the three microcodes, a page each, read from their tables (so the manual
 // cannot fall behind them): the sound's (S88Micro: MUSIC EFFECT and VOICE DESIGN), the notes' (S88Note: MANGLER
 // DESIGN), the pictures' (S88Pix: VIDEO EFFECT and WIPE DESIGN)

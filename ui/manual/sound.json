@@ -113,6 +113,14 @@
       ]
     },
     {
+      "name": "A RACK PLAYED LIVE",
+      "text": "A TABLE operator playing a voice design LIVE (a rack from DESIGN, such as EAST or WEST) is an instrument like any other. Its card shows the design's four knobs, named as the design names them: the first moves the table's position, the other three are the design's own. The button beside the first knob opens the rack on DESIGN, where its modules, knobs and cables are.",
+      "cmds": [
+        "op.rack",
+        "op.rackKnob"
+      ]
+    },
+    {
       "name": "THE ENVELOPE",
       "where": "the foot of each card",
       "text": "A picture of the operator's envelope, with A, D, S and R under it: attack, decay, sustain and release. Drag the corners of the picture, or set the numbers. A DRUM has only DECAY. On a TABLE card's MORPH face set to ENV, the box is the envelope that moves the table. The same box is the mod envelope on MOD.",
