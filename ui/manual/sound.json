@@ -79,6 +79,13 @@
       ]
     },
     {
+      "name": "OPERATOR SOUNDS",
+      "text": "The star at the top of an operator's card lists sounds for that kind of operator alone: an ADD's drawn and resynthesised partials, a VECTOR's sweeps, a SHAPER's curves, and the operators of that kind in the factory's patches. One loads into that operator only; the rest of the patch, and the operator's own MANGLE chain, stay as they are.",
+      "cmds": [
+        "menu.opPreset"
+      ]
+    },
+    {
       "name": "ADD'S RESYNTH, KEPT",
       "where": "the partials' box of an ADD operator on RESYNTH",
       "text": "ADD on RESYNTH keeps what it finds in its sample: each partial's pitch and its level moment by moment, and the noise between them. ANALYSE does it, and choosing a sample does it again. The box then shows a bar for each partial at its loudest and the noise in grey: draw them to change them. Until then it says LIVE and finds them as it plays.",

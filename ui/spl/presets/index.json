@@ -14,7 +14,9 @@
   "fx",
   "texture",
   "s84",
-  "chip", "six-op", "four-op"
+  "chip",
+  "six-op",
+  "four-op"
  ],
  "kits": [
   "init",
@@ -37,5 +39,8 @@
  ],
  "grooves": [
   "grooves"
+ ],
+ "ops": [
+  "kinds"
  ]
 }

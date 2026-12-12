@@ -219,9 +219,12 @@ function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
   // its name, and what it is in the patch: A LAYER (its MANGLE chain plays its own notes, lifted out), or a MODULATOR
   { const is = lifted ? ['A LAYER', 'LAYER'] : !heard && t !== 'OFF' ? ['MODULATOR', 'MOD'] : null, name = OPN[k] + ' · ' + t;
     const long = is ? name + ' · ' + is[0] : name; // (the short word when the long one does not fit)
-    K.elide('op.t' + k, x + 48, y + 14, w - 96, !is || G.tw(long, 'head') <= w - 96 ? long : name + ' · ' + is[1], 'ink', 'head'); }
+    const nw = w - (t !== 'OFF' && t !== 'VOICE' && !V.fmIs(op) ? 118 : 96); // (room for the OPERATOR SOUNDS star)
+    K.elide('op.t' + k, x + 48, y + 14, nw, !is || G.tw(long, 'head') <= nw ? long : name + ' · ' + is[1], 'ink', 'head'); }
   const wideHere = (t === 'VOICE' && V.voiceWideOp && V.voiceWideOp(pt) === k) || (V.fmIs(op) && V.fmWideOp() === k); // (its NARROW button beside the name)
   K.region(x + 44, y + 1, wideHere ? w - 200 : w - 92, chainOk(c, k) ? 25 : 42, { id: 'op.sel' + k, /* (above the tabs, when it has them) */ cmd: 'op.select', tip: 'Select operator ' + OPN[k] + (heard ? '' : ', a modulator'), click: () => C.exec('op.select', { k }) });
+  // OPERATOR SOUNDS: this kind's own presets, into this operator alone
+  if (t !== 'OFF' && t !== 'VOICE' && !V.fmIs(op)) K.menuButton('op.preset' + k, x + w - 66, y + 5, 19, 16, { cmd: 'menu.opPreset', args: { k }, icon: 'star', label: '', flat: true, menuW: 200, items: () => { U.op = k; return presetItems({ for: 'op', op: k }, null, { id: 'op.preset' + k, x: x + w - 66, y: y + 22, w: 200 }); } });
   K.button('op.init' + k, x + w - 44, y + 5, 19, 16, { cmd: 'op.init', args: { k }, label: '', flat: true });
   K.button('op.copy' + k, x + w - 22, y + 5, 19, 16, { cmd: 'op.copy', args: { k }, label: '', flat: true });
   // DRIVEN (section 38): the driver's tables that reach this operator; a click opens them
@@ -276,7 +279,7 @@ function mainControl(tr, op, k, x, y, w) {
   const thumb = (/** @type {((p: number) => number) | null} */ fn) => { G.well(x + w - 38, y, 38, 18); if (fn) G.waveArt(fn, x + w - 36, y + 2, 34, 14, 'wellText'); };
   switch (t) {
     case 'OSC': // the wave, by family (section 31), and its picture at its SHAPE
-      K.menuButton(id + 'wave', x, y, w - 44, 18, { cmd: 'menu.opWave', label: D.waveName(op.wave | 0), icon: null, menuW: 330, cols: 3, items: () => V.waveItems(k, op) });
+      K.menuButton(id + 'wave', x, y, w - 44, 18, { cmd: 'menu.opWave', label: D.waveName(op.wave | 0), icon: null, menuW: 600, cols: 3, items: () => V.waveItems(k, op) });
       { const dv = drivenNow(k); // (driven and sounding: the wave and width its tables set this tick, in amber)
         if (dv) { G.well(x + w - 38, y, 38, 18); G.waveArt(V.drv.waveFn('OSC', dv.wave, dv.pw), x + w - 36, y + 2, 34, 14, 'amber'); K.region(x + w - 38, y, 38, 18, { id: id + 'drvwave', tip: 'The wave the driver sets now, tick by tick' }); }
         else thumb(D.waveFn(op.wave | 0, (op.pos || 0) / 127, op.partials)); }
@@ -305,9 +308,13 @@ function mainControl(tr, op, k, x, y, w) {
       K.button(id + 'wide', x, y, w, 18, { cmd: 'voice.wide', args: { k }, icon: 'oVOICE', label: 'EXPAND THE CHOIR', font: 'small', tip: C.tipOf('voice.wide', { k }) });
       break; }
     case 'DRUM': K.pick(id + 'model', x, y, w, 18, opBind(k, 'wave', { label: 'DRUM', opts: D.DRUMS, get: () => Math.min(op.wave || 0, D.DRUMS.length - 1), tip: 'Drum model', cols: 2 })); break;
-    default: if (M.KINDS[t]) K.pick(id + 'model', x, y, w, 18, opBind(k, 'wave', { label: t, opts: M.KINDS[t].models, get: () => Math.min(op.wave || 0, M.KINDS[t].models.length - 1), tip: 'Its model', cols: M.KINDS[t].models.length > 5 ? 2 : 1 })); break; // (spec 57)
+    default: if (M.KINDS[t]) K.pick(id + 'model', x, y, w, 18, opBind(k, 'wave', { label: t, opts: M.KINDS[t].models.map(modelOpt), get: () => Math.min(op.wave || 0, M.KINDS[t].models.length - 1), tip: 'Its model', cols: M.KINDS[t].models.length > 5 ? 2 : 1 })); break; // (spec 57)
   }
 }
+// a kind's model as a menu line: where the model is a wave (SPLICE's sustain), its picture beside it, as the OSC's waves
+// have theirs (the one menu of waves, shared)
+/** @param {string} name @returns {MenuItem} */
+const modelOpt = name => { const w = M.WAVES.indexOf(name === 'SQUARE' ? 'PULSE' : name); return w >= 0 ? { label: name, art: D.waveFn(w, 0.5) } : { label: name }; };
 /** @param {Track} tr @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} heard @param {Colour} tc @param {AlgoDef} [al] */
 function front(tr, op, k, x, y, w, h, heard, tc, al) {
   mainControl(tr, op, k, x, y, w);

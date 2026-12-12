@@ -80,7 +80,7 @@ L.fetchJSON = url => cache[url] || (cache[url] = (async () => {
 L.fetchText = url => cache['text:' + url] || (cache['text:' + url] = (async () => {
   try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return await r.text(); } catch (e) { return null; }
 })());
-L.KINDS = { patches: 'presets/patches.json', kits: 'presets/kits.json', fx: 'presets/fx.json', inserts: 'presets/inserts.json', mangles: 'presets/mangles.json', grooves: 'presets/grooves.json', voices: '' }; // (voices: the engine's, built in by app/voice.js)
+L.KINDS = { patches: 'presets/patches.json', kits: 'presets/kits.json', fx: 'presets/fx.json', inserts: 'presets/inserts.json', mangles: 'presets/mangles.json', grooves: 'presets/grooves.json', ops: 'presets/ops.json', voices: '' }; // (ops: OPERATOR SOUNDS, one operator's settings) // (voices: the engine's, built in by app/voice.js)
 L.presets = {}; // kind -> [{name, cat, ...}] once loaded
 L.user = {}; // kind -> [{name, json}]
 /** @type {Record<string, Promise<unknown>>} */

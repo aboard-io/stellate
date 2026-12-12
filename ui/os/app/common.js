@@ -182,6 +182,9 @@ A.presetOps = (cx, rec) => {
   else if (want === 'mangles') { // onto the pattern, or an operator's MANGLE tab (cx.op: as many as it holds)
     if (cx.op != null && A.soundPath) ops.push(O.set(A.soundPath(window.S88C.ctx()).concat('ops', cx.op, 'mangles'), A.clone(rec.mangles || []).slice(0, M.MAX_OP_MANGLES || 2)));
     else ops.push(O.set(P.concat('patterns', tr.cur || 0, 'mangles'), A.clone(rec.mangles || []))); }
+  else if (want === 'op') { // an OPERATOR SOUND into one operator: its settings, the operator's own MANGLE chain kept
+    const sp = A.soundPath ? A.soundPath(window.S88C.ctx()) : P.concat('patch'), k = cx.op != null ? cx.op : A.U.op | 0, cur = /** @type {Operator | undefined} */ (O.get(s, sp.concat('ops', k)));
+    if (cur && rec.op) { const o = A.clone(rec.op); if (Array.isArray(cur.mangles) && cur.mangles.length) o.mangles = A.clone(cur.mangles); ops.push(O.set(sp.concat('ops', k), o)); } }
   else if (want === 'voice') { // the singer's voice: its values, and the type it was made from (the VOICE menu says it)
     const sp = A.soundPath ? A.soundPath(window.S88C.ctx()) : P.concat('patch'), pt = /** @type {Patch | undefined} */ (O.get(s, sp)), k = cx.op != null ? cx.op : pt ? pt.ops.findIndex(o => o.type === 'VOICE') : -1;
     if (pt && k >= 0 && pt.ops[k] && pt.ops[k].type === 'VOICE' && rec.voice) {
@@ -208,6 +211,20 @@ A.presetOps = (cx, rec) => {
 // THE LIBRARY: the factory's drum patterns and its genres' themes (the band's, ui/stellate.js), the themes in the song's
 // key and scale (docs/STELLATE88.md 50)
 A.patternLibrary = () => { L.loadPresets('library'); const b = L.band(); return b && typeof b.library === 'function' ? /** @type {PickRec[]} */ (/** @type {unknown} */ (b.library(M.song.key, M.SCALES[M.song.scale || 'MINOR'] || M.SCALES.MINOR))) : []; };
+// the factory patches' operators of a kind, each an OPERATOR SOUND named for its patch (a second of the same kind in one
+// patch: its letter after the name); the same operator twice offered once
+/** @type {Map<string, PickRec[]>} */
+const opCache = new Map();
+A.opPresets = (/** @type {string} */ ty) => {
+  if (!ty || ty === 'OFF') return [];
+  const src = /** @type {PickRec[]} */ (L.loadPresets('patches') || []), key = ty + ':' + src.length;
+  if (opCache.has(key)) return /** @type {PickRec[]} */ (opCache.get(key));
+  /** @type {PickRec[]} */ const out = []; const seen = new Set();
+  for (const p of src) { if (!p.patch || /^(INIT|DRUM|PERC)$/i.test(p.cat || '')) continue; const full = L.patchFrom(/** @type {PresetRec} */ (p)), ks = full.ops.map((o, k) => o.type === ty && o.level > 0 ? k : -1).filter(k => k >= 0);
+    for (const k of ks) { const o = A.clone(full.ops[k]); delete o.mangles; const sig = JSON.stringify(o); if (seen.has(sig)) continue; seen.add(sig);
+      out.push(/** @type {PickRec} */ ({ name: p.name + (ks.length > 1 ? ' ' + 'ABCD'[k] : ''), cat: 'FROM ' + (p.cat || 'PATCHES'), src: 'ROM', op: o })); } }
+  opCache.set(key, out); return out;
+};
 A.presetPicker = (cx = {}) => {
   const t = cx.t != null ? cx.t : U.track, tr = M.song.tracks[t], drum = tr.mode === 3;
   const want = cx.for || (drum ? (cx.pad != null ? 'pad' : 'kit') : 'patch');
@@ -238,10 +255,13 @@ A.presetPicker = (cx = {}) => {
     kind = 'mangles'; const can = new Set(D.manglesFor(cx.op != null ? 0 : tr.mode).map(d => d.type)), fits = (/** @type {PickRec} */ p) => /** @type {Mangle[]} */ (p.mangles).every(m => can.has(m.type));
     list = rom('mangles').concat(users('mangles').map(shape)).filter(p => Array.isArray(p.mangles) && (cx.all || fits(p))).map(p => Object.assign({}, p, { fits: fits(p), kind: typeof p.tracks === 'string' ? p.tracks : Array.isArray(p.modes) && p.modes.length === 1 ? ({ 0: 'POLY', 1: 'MONO', 3: 'DRUMS' })[p.modes[0]] || String(p.modes[0]) : 'ALL' })); }
   else if (want === 'voice') { kind = 'voices'; list = rom('voices').concat(users('voices')).filter(p => p.voice); }
+  else if (want === 'op') { // OPERATOR SOUNDS: the kind of the operator's own (the written ones, then the factory patches' operators of that kind)
+    kind = 'ops'; const sp = A.soundPath ? A.soundPath(window.S88C.ctx()) : ['tracks', t, 'patch'], pt = /** @type {Patch | undefined} */ (O.get(M.song, sp)), o = pt && pt.ops[cx.op != null ? cx.op : A.U.op | 0], ty = o ? o.type : 'OFF';
+    list = rom('ops').concat(users('ops')).filter(p => p.op && p.op.type === ty).concat(A.opPresets(ty)); }
   else if (want === 'library') { kind = 'library'; list = A.patternLibrary().concat(users('library')).filter(p => p.pattern && Array.isArray(p.pattern.notes) && (p.mode === 3) === drum); }
   else if (want === 'grooves') { kind = 'grooves'; list = rom('grooves').concat(users('grooves').map(shape)).filter(p => p.pattern && Array.isArray(p.pattern.notes) && (p.mode == null || (p.mode === 3) === drum)); }
   else list = [];
-  const TITLE = { kit: 'KITS', pad: 'DRUM SOUNDS', patch: 'SOUNDS', insert: 'INSERTS', fx: 'EFFECTS', mangles: 'MANGLE CHAINS', grooves: 'GROOVES', voice: 'VOICES', library: 'THE LIBRARY' };
+  const TITLE = { op: 'OPERATOR SOUNDS', kit: 'KITS', pad: 'DRUM SOUNDS', patch: 'SOUNDS', insert: 'INSERTS', fx: 'EFFECTS', mangles: 'MANGLE CHAINS', grooves: 'GROOVES', voice: 'VOICES', library: 'THE LIBRARY' };
   return { kind, for: want, title: TITLE[want] || '', t, items: list.map(p => ({ name: p.name, cat: p.cat || (p.mode != null ? D.MODE_NAME(p.mode) : 'OTHER'), src: p.src, rec: p, fits: p.fits !== false, kind: p.kind })) };
 };
 // what the page's drawing reads

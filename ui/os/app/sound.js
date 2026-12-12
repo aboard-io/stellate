@@ -131,6 +131,7 @@ const morphEnvNeeds = c => { const ops = /** @type {Operator[]} */ ((c.tr && c.t
 C.defs('sound', [
   { id: 'sound.name', args: {}, label: 'SOUND NAME', noIcon: 'text', tip: 'Sound name', value: { path: c => PP(c).concat('name') }, gen: (c, r) => ({ value: 'SOUND ' + rnd(r, 99) }) },
   { id: 'menu.soundPreset', args: { open: 'fn?' }, label: 'PRESETS', short: 'PRESET', icon: 'star', tip: c => c.drum ? 'Load a drum kit' : 'Load a preset sound', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
+  { id: 'menu.opPreset', args: { k: 'int', open: 'fn?' }, label: 'OPERATOR SOUNDS', icon: 'star', when: (c, a) => { const o = opOf(c, a.k); return !!o && o.type !== 'OFF'; }, whyNot: 'Choose a kind first', tip: (c, a) => { const o = opOf(c, a.k); return 'Sounds for ' + (o ? o.type : 'this kind') + ', loaded into operator ' + OPN[a.k] + ' alone'; }, gen: (c, r) => ({ k: rnd(r, 4) }), run: (c, a) => { U.op = a.k; if (a.open) a.open(); } },
   { id: 'menu.padSound', args: { open: 'fn?' }, label: 'PAD SOUND', short: 'PAD SOUND', icon: 'oDRUM', requires: ['drum'], tip: () => 'Load a drum sound into pad ' + (U.pad + 1), gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'sound.init', args: {}, label: 'INIT', short: 'INIT', icon: 'init', tip: c => c.drum ? 'Reset this pad to a plain saw' : 'Reset to a plain saw', gen: () => ({}),
     run: c => { const p = D.initPatch(); if (c.drum) p.note = (patchOf(c) || /** @type {Partial<Patch>} */ ({})).note || 36 + U.pad; Host.say('Init ' + (c.drum ? 'pad ' + (U.pad + 1) : c.tr.name)); return [O.set(PP(c), p)]; } },
@@ -286,7 +287,7 @@ const rsOps = async (/** @type {CommandCtx} */ c, /** @type {number} */ k, /** @
 };
 // an OSC's waves for a menu, by family (section 31): each the song's number, its tip
 A.waveItems = (/** @type {number} */ k, /** @type {Operator} */ op) => (M.WAVE_FAMILIES || []).reduce((a, f) => a.concat([{ sep: true, label: f.name }], f.waves.map(w => ({ cmd: 'op.value', args: { k, key: 'wave', value: w },
-  label: M.WAVES[w], tip: D.WAVE_TIP[w] || M.WAVES[w], icon: null, on: (op.wave | 0) === w }))), /** @type {MenuItem[]} */ ([]));
+  label: M.WAVES[w], tip: D.WAVE_TIP[w] || M.WAVES[w], icon: null, art: D.waveFn(w, 0.5, op.partials) || undefined, on: (op.wave | 0) === w }))), /** @type {MenuItem[]} */ ([])); // (art: each wave's picture beside its name)
 // an envelope: its shape in pixels, and its four times (where: 'op' an operator's, k which; 'menv' the mod envelope).
 // Its corners are handles: drag the peak for the attack, the decay's corner for the decay (across) and the sustain (up and
 // down), the sustain's end for the sustain, the last point for the release. A drag moves by whole logical pixels against

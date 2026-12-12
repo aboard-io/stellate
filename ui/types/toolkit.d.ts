@@ -329,6 +329,8 @@ interface MenuItem {
   /** a key's name or a note, at the right */
   hint?: string;
   swatch?: Colour;
+  /** a picture of its wave beside its name: p (0..1) to a level (-1..1) */
+  art?: ((p: number) => number) | null;
   /** a rule (and a caption) */
   sep?: boolean;
   disabled?: boolean;

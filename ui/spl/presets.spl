@@ -43,6 +43,11 @@ def patch(p)
   return fill({name: p.name, cat: "", patch: voice(p.name)}, p)
 end
 
+# ---- an operator alone (an OPERATOR SOUND): its kind's settings, loaded into one operator of a patch
+def op(p)
+  return fill({name: p.name, cat: "", op: operator()}, p)
+end
+
 # ---- a kit: eight pads in the band's lane order (kick, snare, clap, hat, open hat, tom, rim, bell), each a voice
 # that plays its General MIDI note with no filter, the two hats choking each other
 def pad(i)
