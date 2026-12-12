@@ -93,6 +93,12 @@
       "cmds": ["vid.libPick", "vid.libName", "vid.libNote", "vid.libTitle", "vid.libYear", "vid.libCat", "vid.libLicence", "vid.libSlot", "vid.libLen", "vid.libPut"]
     },
     {
+      "name": "TIMELINE",
+      "where": "the TIMELINE view",
+      "text": "The film across the song's bars: the sections over the top, then a row for each channel showing when it is in the picture. A wipe is drawn over its beats with its icon, a cut is a line, WORDS show their text. Click a row to cut or wipe that channel in (where it is out) or out (where it is in); drag a cue to move it. The picked cue's wipe, beats and edge are beside the picture.",
+      "cmds": []
+    },
+    {
       "name": "CUES",
       "where": "the right side, the CUES view",
       "text": "The song's video cues, a row each: the BAR it starts on, the CHANNEL it moves, what it DOES (CUT IN, CUT OUT, WIPE IN, WIPE OUT), its WIPE and how many BEATS a wipe takes. The wipe's name opens the WIPES sheet for that cue. The play button plays from the bar before the cue; the last button deletes it. ADD puts a cue on the bar after the last. With no cues, every channel is in all song.",
