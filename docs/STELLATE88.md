@@ -6689,6 +6689,57 @@ the next step.
 Tests: `tests/vse88.cpp` (the order: the flipped golden, words over a plasma; ANTIALIAS: LOW and HIGH smooth, priced,
 black untouched, only the edges), `tests/renamed.test.mjs` (`S.vidTop`), `tests/ui/vid.js`, `tests/ui/motion.js`.
 
+### 43.37 CLIP ART DISK 1 and PHOTO DISK 1: raw pictures on LIBRARY (2026-12-12, as built)
+
+Paul: "Add a 1980s icon library. Add a bunch of images from 1990s stock art as sample photos." and "We kind of need
+more everything in terms of raw materials." Two disks beside the films, on VID's LIBRARY, whose top now picks what it
+shows: **FILMS**, **CLIP ART**, **PHOTOS** (`vid.libKind`; `ui/os/app/art.js`, the logic and commands;
+`ui/os/hires/pages/v-art.js`, HI-RES's drawing; LO-RES's LIBRARY view the same as rows).
+
+**CLIP ART DISK 1** (`ui/clipart/icons.json`, 166 icons in 12 drawers: COMPUTERS 15, MUSIC 13, OFFICE 14, HOME 13, PEOPLE 13, SIGNS 16, TRAVEL 13, NATURE 16, ANIMALS 13, FOOD 14, FUN 13, SPORT 13). The machine's own,
+drawn for it by hand as letter maps, 16 x 16, a letter a pixel (`tools/clipart/*.txt`; `tools/make_clipart.mjs`
+bakes them, and `--sheet` draws a contact sheet to look at). Each pixel is an index of PAINT's palette (a new
+picture's, `PT.defPal`), 0 the key round it. On LIBRARY: the drawers as buttons (`vid.artCat`), the drawer's icons at
+twice their size (`vid.artPick`), the picked one large on the key's checker with its name, drawer and catalogue
+number (ART-001 on), its SIZE (`vid.artSize`: 16, 32 or 64, each pixel a square), INTO SLOT (`vid.libSlot`, the
+films' own) and:
+- **PUT IN SLOT** (`vid.artPut`): a picture of one frame in PAINT's palette, the icon in its middle on key; its card
+  CLIP ART DISK 1, 1988, ART-nnn, licence Ours. One undo step. A **SPRITE** on MOTION naming the slot draws it (the
+  picture's part that is not key, 43.33); a CLIP source plays it.
+- **STAMP IN PAINT** (`vid.artBrush`): the icon becomes PAINT's brush (the one picked up, held by its middle, key 0
+  left out), DRAW MODE MATTE, the DRAW tool, PAINT on the slot INTO names, and VID goes to PAINT: each press stamps it, one undo step a stroke. When
+  the picture PAINT shows has a palette of its own (a photo), the brush's colours are its nearest (`PH.remap`, the key
+  kept). BRUSH's panel has **CLIP ART** (`vid.libOpen`) to open the disk.
+
+**PHOTO DISK 1** (`ui/photos/<id>.png`, `ui/photos/index.json`, 38 photos in 8 drawers, 1,087 KB). Stock
+photos with the look of a 1990s stock disk, every one public domain or CC0 (drawers BUSINESS, CITY, NATURE, FOOD, SPACE, PEOPLE, TRAVEL, ANIMALS; U.S. government works, from NASA, NOAA, USDA, NPS, NCI, EPA and the Fish and Wildlife
+Service; Carol M. Highsmith's gift to the Library of Congress; photographers' own released to the public domain; and
+four Commons files dedicated CC0; all found and checked on Wikimedia Commons, each licence read from its own page), each with its page, author,
+title, year, licence and a note in the index, in `tools/photos.json` and in `ui/CREDITS.txt`. `tools/make_photos.mjs`
+makes each a PAINT picture with PAINT's own photo maths (`paint-photo.js`'s `PH.make`, what IMPORT A PHOTO runs): FILL
+to 320 x 200 (a photo's own FIT, ZOOM, ACROSS and DOWN when it wants them: the Earth and the astronaut FIT, whole),
+64 colours of its own by median cut, the 4 x 4 dither; then its colours moved from entries 1 up to **192 up**, entries
+1 to 191 left PAINT's (a new picture's). The clip art is drawn in entries 1 to 191 alone, so an icon stamped on a photo,
+or a SPRITE over a scene whose backdrop is one (a sprite is drawn in the scene's palette, 43.33), keeps its colours.
+Written as a PNG of 8-bit indexes whose 256-entry palette is the picture's. The machine reads it back with its own decoder (`ART.readPNG`: the chunks, the inflate, the five filters),
+so the pixels and palette are the picture's exactly, in the browser and in node. On LIBRARY: the drawers
+(`vid.photoCat`), the drawer's photos (`vid.photoPick`), the picked one with its card (title, BY its author, year,
+PHOTO-nnn, licence) and its note, then:
+- **PUT IN SLOT** (`vid.photoPut`): the slot's picture, its card with it (the note naming who took it, the page kept
+  as `url`, never shown). One undo step.
+- **RETOUCH IN PAINT** (`vid.photoPaint`): held on PAINT's PHOTO panel for the slot picked, shown as the panel's
+  settings make it, to KEEP. PHOTO's panel has **STOCK PHOTOS** (`vid.libOpen`) to open the disk.
+
+BLOCKS has no clip pictures (its boxes are the generators), so nothing there changes. LO-RES: LIBRARY's three kinds at
+its top, the drawers three to a row, the icons and photos as tiles, the same buttons; `vid.libOpen` on PAINT's PHOTO
+rows. Opening a view from here sets both screens' view of VID.
+
+Tests: `tests/ui/art.js` (the disks load: every icon 16 x 16 with key round it and its own name; every photo a 320 x 200
+picture with no key pixel, PAINT's palette past its colours, its licence public domain or CC0 and its page in
+CREDITS; an icon into a slot as one undo step, doubled in its middle; a SPRITE draws it in its colours; STAMP IN PAINT
+stamps it where pressed; a photo into a slot with its pixels, palette and card; RETOUCH IN PAINT; LO-RES at every
+width with the lints; every command in HELP and with a way in on LO-RES).
+
 ## 45. The EXPANDED card, all of it: the disk, the slots, the MEMORY page (2026-12-08, roadmap 14.6)
 
 EXPANDED (`song.machine.expanded`, section 22) is the machine's memory card: 512 operator slots for 256, 8 MB of RAM

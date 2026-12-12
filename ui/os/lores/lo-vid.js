@@ -102,10 +102,53 @@ function clipsRows() {
   else rows.push(...clipFields({ slot: sel }, ['vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']));
   return rows;
 }
+// the library's kinds: the films, CLIP ART DISK 1, PHOTO DISK 1 (43.37, os/app/art.js)
+const ART = A.art;
+const kinds = () => ({ row: ART.KINDS.map((t, j) => btn('vid.libKind', { value: j }, t, null, { on: ART.kind() === j })) });
+// a drawer's buttons, three to a row
+const drawerRows = (/** @type {string} */ cmd, /** @type {string[]} */ cats, /** @type {number} */ cur) => { const out = []; for (let k = 0; k < cats.length; k += 3) out.push({ row: cats.slice(k, k + 3).map((c, j) => btn(cmd, { value: k + j }, c, null, { on: k + j === cur })) }); return out; };
+/** @type {string[] | null} */ let loHex = null;
+const loPal = () => loHex || (loHex = A.paint.defPal().map((/** @type {number} */ c) => '#' + ((c >> 8) & 15).toString(16) + ((c >> 4) & 15).toString(16) + (c & 15).toString(16)));
+function artRows() {
+  const list = ART.icons(), cats = ART.iconCats(), cat = ART.artCat(), sel = vid.ui().art | 0;
+  if (!list.length) return [kinds(), { text: 'THE CLIP ART DISK COMES IN FROM CLIPART/ICONS.JSON', col: 'g5' }];
+  const rows = /** @type {any[]} */ ([kinds(), { text: 'CLIP ART DISK 1: ' + list.length + ' ICONS DRAWN FOR THE MACHINE', col: 'g5' }, ...drawerRows('vid.artCat', cats, cat)]);
+  const inn = ART.inCat(cat), cols = LO.R.w >= 400 ? 8 : 6;
+  for (let k = 0; k < inn.length; k += cols) rows.push({ h: 40, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w) => {
+    const cs = K.cols(x, w, Array(cols).fill('1fr'), 2), P = loPal();
+    inn.slice(k, k + cols).forEach(({ q, k: kk }, j) => { const [tx, tw] = cs[j], on = kk === sel, sc = 2, ox = tx + (tw - q.w * sc) / 2;
+      G.fill(tx, y, tw, 40, on ? 'g13' : 'g11'); G.pixmap('art.' + q.id + '.' + sc, q.w, q.h, sc, (i, jj) => { const v = q.px[jj * q.w + i]; return v ? P[v] : null; }, ox, y + 4);
+      if (on) G.frame(tx, y, tw, 40, 'amber', 2);
+      K.region(tx, y, tw, 40, { id: 'lo.vd.art' + kk, cmd: 'vid.artPick', args: { k: kk }, cursor: 'finger', tip: q.name, click: () => C.exec('vid.artPick', { k: kk }) }); });
+  } });
+  const q = ART.icon(), room = ART.room(M.song, vid.ui().clip | 0);
+  rows.push({ head: q ? q.name : 'AN ICON' }, pick('vid.artSize', {}, 'SIZE'), { row: [pick('vid.libSlot', {}, 'INTO'), btn('vid.artPut', {}, room ? 'PUT IN SLOT' : 'NO ROOM', 'import')] }, btn('vid.artBrush', {}, 'STAMP IN PAINT', 'pickup'));
+  return rows;
+}
+function photoRows() {
+  const list = ART.photos(), cats = ART.photoCats(), cat = ART.photoCat(), sel = vid.ui().photo | 0;
+  if (!list.length) return [kinds(), { text: 'THE PHOTO DISK COMES IN FROM PHOTOS/INDEX.JSON', col: 'g5' }];
+  const rows = /** @type {any[]} */ ([kinds(), { text: 'PHOTO DISK 1: ' + list.length + ' STOCK PHOTOS, FREE OF RIGHTS', col: 'g5' }, ...drawerRows('vid.photoCat', cats, cat)]);
+  const inn = ART.photosIn(cat), cols = LO.R.w >= 400 ? 4 : 3;
+  for (let k = 0; k < inn.length; k += cols) rows.push({ h: 44, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w) => {
+    const cs = K.cols(x, w, Array(cols).fill('1fr'), 2);
+    inn.slice(k, k + cols).forEach(({ p, k: kk }, j) => { const [tx, tw] = cs[j], img = ART.thumb ? ART.thumb(p) : null, on = kk === sel;
+      G.fill(tx, y, tw, 44, 'black');
+      if (img && img.complete && img.naturalWidth) G.image(img, tx, y, tw, 44); else K.elide('lo.vd.photoT' + kk, tx + 2, y + 22, tw - 4, p.name, 'g8', 'small', 'center');
+      if (on) G.frame(tx, y, tw, 44, 'amber', 2);
+      K.region(tx, y, tw, 44, { id: 'lo.vd.photo' + kk, cmd: 'vid.photoPick', args: { k: kk }, cursor: 'finger', tip: p.name, click: () => C.exec('vid.photoPick', { k: kk }) }); });
+  } });
+  const p = ART.photo(), room = ART.room(M.song, vid.ui().clip | 0);
+  if (p) rows.push({ head: p.name }, { text: String(p.title || '').toUpperCase(), col: 'g5' }, { text: (p.author ? 'BY ' + p.author + ' · ' : '') + (p.licence || ''), col: 'g5' });
+  rows.push({ row: [pick('vid.libSlot', {}, 'INTO'), btn('vid.photoPut', {}, room ? 'PUT IN SLOT' : 'NO ROOM', 'import')] }, btn('vid.photoPaint', {}, 'RETOUCH IN PAINT', 'pencil'));
+  return rows;
+}
 function libraryRows() {
+  if (ART.kind() === 1) return artRows();
+  if (ART.kind() === 2) return photoRows();
   const L0 = vid.library(), sel = Math.min(vid.ui().lib | 0, Math.max(0, L0.length - 1)), n = vid.libCount(M.song, vid.ui().clip | 0);
-  if (!L0.length) return [{ text: 'THE LIBRARY COMES IN FROM CLIPS/INDEX.JSON', col: 'g5' }];
-  const rows = /** @type {any[]} */ ([{ text: L0.length + ' FILMS, THE MACHINE\'S AND THE PRELINGER ARCHIVES\'', col: 'g5' }]);
+  if (!L0.length) return [kinds(), { text: 'THE LIBRARY COMES IN FROM CLIPS/INDEX.JSON', col: 'g5' }];
+  const rows = /** @type {any[]} */ ([kinds(), { text: L0.length + ' FILMS, THE MACHINE\'S AND THE PRELINGER ARCHIVES\'', col: 'g5' }]);
   // the films, a tile each: its loop running when picked
   const cols = LO.R.w >= 400 ? 4 : 3;
   for (let k = 0; k < L0.length; k += cols) rows.push({ h: 44, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w) => {
@@ -182,7 +225,8 @@ const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
     'motion.layer', 'vid.from', 'vid.env', 'vid.level', 'vid.trig', 'vid.a', 'vid.d', 'vid.s', 'vid.r']],
   ['setup', 'SETUP', setupRows, ['vid.fps', 'vid.wide', 'vid.screen', 'vid.aa', 'vid.pulse', 'vid.depth', 'vid.trails', 'vid.echo', 'vid.echoMix', 'vid.scan', 'vid.cart', 'vid.disk', 'vid.kara', 'vid.karaBars', 'vid.karaFrom', 'vid.karaSing', 'vid.render']],
   ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],
-  ['library', 'LIBRARY', libraryRows, ['vid.libPick', 'vid.libName', 'vid.libNote', 'vid.libTitle', 'vid.libYear', 'vid.libCat', 'vid.libLicence', 'vid.libSlot', 'vid.libLen', 'vid.libPut']],
+  ['library', 'LIBRARY', libraryRows, ['vid.libPick', 'vid.libName', 'vid.libNote', 'vid.libTitle', 'vid.libYear', 'vid.libCat', 'vid.libLicence', 'vid.libSlot', 'vid.libLen', 'vid.libPut',
+    'vid.libKind', 'vid.artCat', 'vid.artPick', 'vid.artSize', 'vid.artPut', 'vid.artBrush', 'vid.photoCat', 'vid.photoPick', 'vid.photoPut', 'vid.photoPaint']],
   ['cues', 'CUES', cuesRows, ['vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
   ['wipes', 'WIPES', wipesRows, ['vid.wipeFam', 'vid.wipePage', 'vid.wipeTry', 'vid.cueWipe', 'vid.cueSoft', 'vid.cueBorder', 'vid.cueBcol', 'vid.cueRev']],
   ['blocks', 'BLOCKS', blocksRows, ['vid.blocksAir', 'vid.boxPick', 'vid.boxAdd', 'vid.boxMove', 'vid.boxDup', 'vid.boxSkip', 'vid.boxDel', 'vid.boxBg', 'vid.boxRandom', 'vid.boxPre', 'vid.boxKind', 'vid.boxAd',
@@ -199,6 +243,9 @@ const gen = (/** @type {string} */ g) => [['vid.sel', { ch: 0 }], ['vid.gen', { 
 ['vid.text', 'vid.font', 'vid.look'].forEach(id => { LO.PATHS[id] = gen('WORDS'); });
 ['vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping'].forEach(id => { LO.PATHS[id] = gen('CLIP'); });
 LO.PATHS['vid.cueText'] = [['vid.cueWords', {}]];
+// (the clip art's and the photos' controls show with their kind picked at LIBRARY's top, 43.37)
+['vid.artCat', 'vid.artPick', 'vid.artSize', 'vid.artPut', 'vid.artBrush'].forEach(id => { LO.PATHS[id] = [['vid.libKind', { value: 1 }]]; });
+['vid.photoCat', 'vid.photoPick', 'vid.photoPut', 'vid.photoPaint'].forEach(id => { LO.PATHS[id] = [['vid.libKind', { value: 2 }]]; });
 LO.PATHS['vid.depth'] = [['vid.pulse', { value: 1 }]];
 LO.PATHS['vid.boxAd'] = [['vid.boxAdd', {}], ['vid.boxPick', { n: 0 }], ['vid.boxKind', { n: 0, value: 4 }]];
 LO.PATHS['vid.boxBars'] = [['vid.boxAdd', {}], ['vid.boxPick', { n: 0 }], ['vid.boxLen', { n: 0, value: 1 }]];

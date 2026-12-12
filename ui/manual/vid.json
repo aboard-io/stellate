@@ -93,6 +93,18 @@
       "cmds": ["vid.libPick", "vid.libName", "vid.libNote", "vid.libTitle", "vid.libYear", "vid.libCat", "vid.libLicence", "vid.libSlot", "vid.libLen", "vid.libPut"]
     },
     {
+      "name": "CLIP ART",
+      "where": "the LIBRARY view, CLIP ART at its top",
+      "text": "CLIP ART DISK 1: the machine's own icons, 16 by 16, in drawers by subject. Pick a drawer, then an icon; it shows large beside its name. Choose its SIZE (16, 32 or 64), the slot it goes INTO, and PUT IN SLOT: a picture a SPRITE on MOTION or a CLIP source can use, its key left out. STAMP IN PAINT picks it up as PAINT's brush: each press stamps it.",
+      "cmds": ["vid.libKind", "vid.artCat", "vid.artPick", "vid.artSize", "vid.artPut", "vid.artBrush"]
+    },
+    {
+      "name": "PHOTOS",
+      "where": "the LIBRARY view, PHOTOS at its top",
+      "text": "PHOTO DISK 1: stock photos, every one public domain or CC0, already made into pictures of 64 colours by PAINT's photo maths. Pick a drawer, then a photo; its card says who took it and its licence. PUT IN SLOT makes it the slot's picture, its card with it. RETOUCH IN PAINT holds it on PAINT's PHOTO panel to change and KEEP. PAINT's PHOTO and BRUSH panels open the disks too.",
+      "cmds": ["vid.photoCat", "vid.photoPick", "vid.photoPut", "vid.photoPaint", "vid.libOpen"]
+    },
+    {
       "name": "CUES",
       "where": "the right side, the CUES view",
       "text": "The song's video cues, a row each: the BAR it starts on, the CHANNEL it moves, what it DOES (CUT IN, CUT OUT, WIPE IN, WIPE OUT), its WIPE and how many BEATS a wipe takes. The wipe's name opens the WIPES sheet for that cue. The play button plays from the bar before the cue; the last button deletes it. ADD puts a cue on the bar after the last. With no cues, every channel is in all song.",

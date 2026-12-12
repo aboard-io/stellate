@@ -64,8 +64,11 @@ V.paintPanels.PHOTO = (x, y, w, h) => {
   const seg = (/** @type {string} */ key, /** @type {number} */ bx, /** @type {number} */ by, /** @type {number} */ bw, /** @type {string[]} */ opts) => K.seg('paint.photo.' + key, bx, by, bw, 18, Object.assign(C.bind('paint.photo.set', { key }), { opts, col: 'amber', ink: 'black', font: 'small' }));
   const step = Math.max(19, Math.min(22, Math.floor((h + 2) / 6)));
   let yy = y;
-  K.button('paint.photo.import', half[0][0], yy, half[0][1], 18, { cmd: 'paint.photo.import', args: {}, label: 'IMPORT A PHOTO', font: 'small' });
-  K.button('paint.photo.take', half[1][0], yy, half[1][1], 18, { cmd: 'paint.photo.take', args: {}, label: 'THIS FRAME', font: 'small' }); yy += step;
+  // (STOCK PHOTOS: the photo disk on LIBRARY, 43.37)
+  const three = K.cols(x, w, ['1fr', '1fr', '1fr'], 4);
+  K.button('paint.photo.import', three[0][0], yy, three[0][1], 18, { cmd: 'paint.photo.import', args: {}, label: 'IMPORT A PHOTO', font: 'small' });
+  K.button('paint.photo.take', three[1][0], yy, three[1][1], 18, { cmd: 'paint.photo.take', args: {}, label: 'THIS FRAME', font: 'small' });
+  K.button('paint.photo.disk', three[2][0], yy, three[2][1], 18, { cmd: 'vid.libOpen', args: { value: 2 }, label: 'STOCK PHOTOS', font: 'small' }); yy += step;
   K.label('paint.photo.dl', x + 2, yy + 9, 44, 'DITHER', 'ink', 'small'); seg('dither', x + 48, yy, w - 48, PH.DITHERS); yy += step;
   seg('own', half[0][0], yy, half[0][1], ['PICTURE\'S', 'ITS OWN']); bar('colours', half[1][0], yy, half[1][1]); yy += step;
   bar('bright', half[0][0], yy, half[0][1]); bar('contrast', half[1][0], yy, half[1][1]); yy += step;
