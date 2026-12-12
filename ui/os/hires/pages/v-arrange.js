@@ -174,7 +174,7 @@ function draw(r) {
       K.openMenu('song.txmenu', mx, ty + th + 2, 180, full, full.findIndex(it => /** @type {any} */ (it).on && /** @type {any} */ (it).cmd === 'section.transition'), i => { const it = full[i]; if (it && it.cmd) C.exec(it.cmd, it.args); }, 2);
     };
     K.button('song.autotx', c.x + 2, ty, gx - c.x - 6, th, { cmd: 'section.autoTx', label: 'TRANSITIONS', icon: null, font: 'small', flat: true });
-    K.region(gx, ty, gw, th, { id: 'song.tx', cursor: 'finger', cmds: ['section.transition', 'section.txLen'], tip: 'Transitions: click a section to run one over its last bars into the next', wheel: vwheel, hwheel,
+    K.region(gx, ty, gw, th, { id: 'song.tx', cursor: 'finger', cmds: ['section.transition', 'section.txLen'], tip: 'Transitions: click a section to run one over its last bars into the next',
       click: mx => { const k = txAt(/** @type {number} */ (mx)); if (k >= 0) txMenu(k, /** @type {number} */ (mx)); } });
     y += th + 2;
   }

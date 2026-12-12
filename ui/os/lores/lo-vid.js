@@ -122,7 +122,7 @@ function artRows() {
       K.region(tx, y, tw, 40, { id: 'lo.vd.art' + kk, cmd: 'vid.artPick', args: { k: kk }, cursor: 'finger', tip: q.name, click: () => C.exec('vid.artPick', { k: kk }) }); });
   } });
   const q = ART.icon(), room = ART.room(M.song, vid.ui().clip | 0);
-  rows.push({ head: q ? q.name : 'AN ICON' }, pick('vid.artSize', {}, 'SIZE'), { row: [pick('vid.libSlot', {}, 'INTO'), btn('vid.artPut', {}, room ? 'PUT IN SLOT' : 'NO ROOM', 'import')] }, btn('vid.artBrush', {}, 'STAMP IN PAINT', 'pickup'));
+  rows.push({ head: q ? q.name : 'AN ICON' }, pick('vid.artSize', {}, 'SIZE'), { row: [pick('vid.libSlot', {}, 'INTO'), btn('vid.artPut', {}, room ? 'PUT IN SLOT' : 'NO ROOM', 'import')] }, btn('vid.artBrush', {}, 'STAMP IN PAINT', 'pencil'));
   return rows;
 }
 function photoRows() {

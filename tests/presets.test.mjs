@@ -12,7 +12,7 @@ let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 
 const index = JSON.parse(readFileSync(join(root, 'ui/spl/presets/index.json'), 'utf8'));
-check(Object.keys(index).join() === 'patches,kits,fx,inserts,chains,mangles,grooves', 'the index has the seven kinds');
+check(Object.keys(index).join() === 'patches,kits,fx,inserts,chains,mangles,grooves,ops', 'the index has the eight kinds (ops: OPERATOR SOUNDS)');
 for (const [kind, files] of Object.entries(index)) {
   const on = readdirSync(join(root, 'ui/spl/presets', kind)).filter(f => f.endsWith('.spl')).map(f => f.replace(/\.spl$/, '')).sort();
   check(JSON.stringify(files.slice().sort()) === JSON.stringify(on), kind + ': a script for every file in the index, and no other');
