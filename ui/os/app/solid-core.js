@@ -1,14 +1,14 @@
 // STELLATE 88 core: SOLID's pure part (roadmap 2.3; docs/STELLATE88.md 43.34): low-poly solids on MOTION's stage and
 // timeline (motion-core.js). A solid is a mesh (the primitives, a lathe turned from a drawn profile, letters extruded
-// from the machine's drawing strokes, the teapot), sized, turned by its pose (r about Z, then rx about X, then ry
-// about Y, as the DVE turns a picture: R = Ry Rx Rz), placed on the stage (z behind its plane), seen by a camera that
-// goes round the stage's middle, lit by two lights and the room. Drawn with a depth buffer into the frame's palette
-// indexes: FLAT (a shade a face), SMOOTH (a shade a corner, run across the face) or WIRE (its edges); a shade is a
-// step of the colour's row of the palette (sixteen, dark to light), dithered between two steps if asked. The screen
-// builds the mesh (SO.mesh) and loads it into the chip in the scene list (SO.encode, Q12); the chip turns, sees,
-// lights and fills it in fixed point with the DVE's sines (SO.drawQ here is src/vse88/Motion.cpp written out, integer
-// for integer), so a pose makes the same pixels everywhere. What it draws is counted for the chip's budget: corners,
-// triangles and pixels. Defines window.S88Solid (and module.exports in node), and MO.solid.
+// from the machine's drawing strokes, the teapot, a chart drawn from numbers typed), sized, turned by its pose (r about
+// Z, then rx about X, then ry about Y, as the DVE turns a picture: R = Ry Rx Rz), placed on the stage (z behind its
+// plane), seen by a camera that goes round the stage's middle, lit by two lights and the room. Drawn with a depth
+// buffer into the frame's palette indexes: FLAT (a shade a face), SMOOTH (a shade a corner, run across the face) or
+// WIRE (its edges); a shade is a step of the colour's row of the palette (sixteen, dark to light), dithered between two
+// steps if asked. The screen builds the mesh (SO.mesh) and loads it into the chip in the scene list (SO.encode, Q12);
+// the chip turns, sees, lights and fills it in fixed point with the DVE's sines (SO.drawQ here is src/vse88/Motion.cpp
+// written out, integer for integer), so a pose makes the same pixels everywhere. What it draws is counted for the
+// chip's budget: corners, triangles and pixels. Defines window.S88Solid (and module.exports in node), and MO.solid.
 (function (root) {
 'use strict';
 const MO = root.S88Motion || require('./motion-core.js'), DV = root.S88Dve || require('./dve.js'), R = root.S88Raster || require('./raster.js');
@@ -89,15 +89,137 @@ SO.model = shape => {
   const LIB = root.S88SolidLib || (typeof require === 'function' ? require('./solid-lib.js') : null), m = !LIB ? null : shape.mesh ? LIB.unpack(shape.mesh) : LIB.mesh(shape.item);
   return m && m.f.length ? mesh(m.v, m.f) : SO.cube();
 };
+// ======================================================================= CHART: business graphics, in 3D
+// A chart is drawn from numbers typed as words ("SALES 12, RENT 7, ADS 4" or "12 7 4 9"): a PIE of thick bevelled
+// wedges, one pulled out; BARS, bevelled boxes on a floor with a ruled back wall; a LINE, a ribbon through the
+// values; an AREA, the ribbon down to the floor. Each slice, bar or stretch of ribbon is a piece of its own, the
+// floor another: the chip gives a mesh one colour, so the screen sends a chart as one solid a piece (SO.pieces), all
+// with the chart's keys, each slice its own row of the palette. They share the chart's middle (a pie's centre, the
+// floor's), so they turn and move as one; GROW (a key's g, 0..1000) sizes them up one after another from there.
+SO.CHARTS = ['PIE', 'BARS', 'LINE', 'AREA'];
+SO.CHART_MAX = 8; // (numbers at most: a chart is nine pieces at most of a scene's sixteen solids)
+SO.CHART_DATA = 'SALES 12, RENT 7, ADS 4, TAX 5';
+SO.FLOOR = 24; // (the floor's colour: the greys' row)
+// the numbers in words: [{ name, v }], at most eight, none below 0. With commas, each part is a number and its name;
+// without, a name runs up to its number
+SO.chartData = text => {
+  const s = String(text == null ? '' : text).toUpperCase(), out = /** @type {{ name: string, v: number }[]} */ ([]);
+  const val = (/** @type {string} */ t) => { const m = /^[$£€]?([-+]?(?:\d+\.?\d*|\.\d+))[%KM]?$/.exec(t); return m ? +m[1] : null; };
+  const parts = s.split(/[,;\n]/);
+  if (parts.length > 1) for (const part of parts) { const tk = part.trim().split(/\s+/).filter(Boolean), k = tk.findIndex(t => val(t) != null); if (k >= 0) out.push({ name: tk.filter((_, i) => i !== k).join(' '), v: /** @type {number} */ (val(tk[k])) }); }
+  else { let name = /** @type {string[]} */ ([]); for (const t of s.split(/\s+/).filter(Boolean)) { const v = val(t); if (v == null) name.push(t); else { out.push({ name: name.join(' '), v }); name = []; } } }
+  const l = out.slice(0, SO.CHART_MAX).map(q => ({ name: q.name.slice(0, 12), v: Math.max(0, isFinite(q.v) ? q.v : 0) }));
+  return l.some(q => q.v > 0) ? l : [{ name: l.length ? l[0].name : '', v: 1 }];
+};
+// the colour of a chart's slice k: the chart's colour's row of the palette, then every third row on (from red: red,
+// yellow, green, blue, magenta, orange ...), a bright step of it
+SO.chartCol = (col, k) => { const row = col >= 32 ? (col - 32) >> 4 : 0; return 32 + ((row + 3 * k) % 14) * 16 + 12; };
+// a closed piece built face by face, each face turned to face the way given (out of the piece)
+const part = () => {
+  const v = /** @type {number[][]} */ ([]), f = /** @type {number[][]} */ ([]);
+  return { v, f, p: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => v.push([x, y, z]) - 1,
+    face: (/** @type {number[]} */ q, /** @type {number[]} */ out) => { let x = 0, y = 0, z = 0; for (let i = 0; i < q.length; ++i) { const a = v[q[i]], b = v[q[(i + 1) % q.length]]; x += (a[1] - b[1]) * (a[2] + b[2]); y += (a[2] - b[2]) * (a[0] + b[0]); z += (a[0] - b[0]) * (a[1] + b[1]); }
+      f.push(x * out[0] + y * out[1] + z * out[2] < 0 ? q.slice().reverse() : q); } };
+};
+/** a box into a piece @param {ReturnType<typeof part>} P */
+const boxInto = (P, /** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ z0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ z1) => {
+  const c = [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]].map(q => P.p(q[0], q[1], q[2]));
+  P.face([c[0], c[1], c[2], c[3]], [0, -1, 0]); P.face([c[4], c[5], c[6], c[7]], [0, 1, 0]); P.face([c[0], c[1], c[5], c[4]], [0, 0, -1]);
+  P.face([c[1], c[2], c[6], c[5]], [1, 0, 0]); P.face([c[2], c[3], c[7], c[6]], [0, 0, 1]); P.face([c[3], c[0], c[4], c[7]], [-1, 0, 0]);
+};
+const TAU = Math.PI * 2, CH = 1.6; // (a bar's or the line's tallest, a bar's spacing 1)
+// a chart's pieces, in its own units then fitted to the ball about its middle: [{ v, f, k (its slice; -1 the floor),
+// grow (whether GROW sizes it) }]. steps: a whole pie's steps round
+/** @param {string} style @param {{ name: string, v: number }[]} items @param {number} steps @param {number} pull */
+const chartParts = (style, items, steps, pull) => {
+  const out = /** @type {{ v: number[][], f: number[][], k: number, grow: boolean }[]} */ ([]);
+  const keep = (/** @type {ReturnType<typeof part>} */ P, /** @type {number} */ k, /** @type {boolean} */ grow) => out.push({ v: P.v, f: P.f, k, grow });
+  if (style === 'PIE') {
+    const tot = items.reduce((s, q) => s + q.v, 0), T = 0.34, b = 0.07, top = T / 2, bot = -T / 2, live = items.filter(q => q.v > 0).length; let a = 0;
+    items.forEach((q, k) => {
+      if (q.v <= 0) return;
+      const fr = q.v / tot, m = Math.max(1, Math.round(fr * steps)), a0 = a, a1 = a + fr * TAU, mid = (a0 + a1) / 2, off = pull === k + 1 && live > 1 ? 0.18 : 0; a = a1;
+      const ox = Math.sin(mid) * off, oz = -Math.cos(mid) * off, P = part(), at = (/** @type {number} */ r, /** @type {number} */ g, /** @type {number} */ y) => P.p(ox + r * Math.sin(g), y, oz - r * Math.cos(g));
+      const ct = P.p(ox, top, oz), cb = P.p(ox, bot, oz), I = [], O = [], B = [];
+      for (let j = 0; j <= m; ++j) { const g = a0 + (a1 - a0) * j / m; I.push(at(1 - b, g, top)); O.push(at(1, g, top - b)); B.push(at(1, g, bot)); }
+      for (let j = 0; j < m; ++j) { const g = a0 + (a1 - a0) * (j + 0.5) / m, rx = Math.sin(g), rz = -Math.cos(g);
+        P.face([ct, I[j], I[j + 1]], [0, 1, 0]); P.face([I[j], I[j + 1], O[j + 1], O[j]], [rx, 1, rz]); P.face([O[j], O[j + 1], B[j + 1], B[j]], [rx, 0, rz]); P.face([cb, B[j], B[j + 1]], [0, -1, 0]); }
+      P.face([ct, I[0], O[0], B[0], cb], [-Math.cos(a0), 0, -Math.sin(a0)]); P.face([ct, I[m], O[m], B[m], cb], [Math.cos(a1), 0, Math.sin(a1)]); // (the cut faces: out of the wedge, across its edges)
+      keep(P, k, true);
+    });
+    return out;
+  }
+  const n = items.length, max = Math.max(...items.map(q => q.v)) || 1, half = n / 2, h = (/** @type {number} */ v) => Math.max(0.03, v / max * CH);
+  // the floor and the back wall, ruled at the quarters
+  const F = part(); boxInto(F, -half - 0.25, -0.12, -0.6, half + 0.25, 0, 0.62); boxInto(F, -half - 0.25, 0, 0.5, half + 0.25, CH * 1.08, 0.62);
+  for (let r = 1; r <= 4; ++r) boxInto(F, -half - 0.2, CH * r / 4 - 0.03, 0.44, half + 0.2, CH * r / 4 + 0.03, 0.5);
+  keep(F, -1, false);
+  if (style === 'BARS') items.forEach((q, k) => {
+    const x0 = -half + k + 0.19, x1 = x0 + 0.62, z0 = -0.31, z1 = 0.31, y = h(q.v), b = Math.min(0.07, y * 0.4), P = part();
+    const B = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(c => P.p(c[0], 0, c[1])), M = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(c => P.p(c[0], y - b, c[1]));
+    const U = [[x0 + b, z0 + b], [x1 - b, z0 + b], [x1 - b, z1 - b], [x0 + b, z1 - b]].map(c => P.p(c[0], y, c[1])), side = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0]];
+    P.face(B, [0, -1, 0]); P.face(U, [0, 1, 0]);
+    for (let i = 0; i < 4; ++i) { const j = (i + 1) % 4; P.face([B[i], B[j], M[j], M[i]], side[i]); P.face([M[i], M[j], U[j], U[i]], [side[i][0], 1, side[i][2]]); }
+    keep(P, k, true);
+  });
+  else { // a ribbon through the values (LINE), or down to the floor (AREA): a stretch a piece, cut upright where they meet
+    const pts = n > 1 ? items.map((q, k) => [-half + k + 0.5, h(q.v)]) : [[-0.4, h(items[0].v)], [0.4, h(items[0].v)]], t = 0.14, d = 0.22;
+    for (let k = 0; k + 1 < pts.length; ++k) {
+      const [xa, ya] = pts[k], [xb, yb] = pts[k + 1], P = part(), lo = (/** @type {number} */ y) => style === 'AREA' ? 0 : y - t / 2, hi = (/** @type {number} */ y) => style === 'AREA' ? y : y + t / 2;
+      const c = [[xa, lo(ya), -d], [xb, lo(yb), -d], [xb, hi(yb), -d], [xa, hi(ya), -d], [xa, lo(ya), d], [xb, lo(yb), d], [xb, hi(yb), d], [xa, hi(ya), d]].map(q => P.p(q[0], q[1], q[2]));
+      const up = [-(yb - ya), xb - xa, 0];
+      P.face([c[0], c[1], c[2], c[3]], [0, 0, -1]); P.face([c[4], c[5], c[6], c[7]], [0, 0, 1]); P.face([c[3], c[2], c[6], c[7]], up); P.face([c[0], c[1], c[5], c[4]], style === 'AREA' ? [0, -1, 0] : [-up[0], -up[1], 0]);
+      P.face([c[0], c[3], c[7], c[4]], [-1, 0, 0]); P.face([c[1], c[2], c[6], c[5]], [1, 0, 0]);
+      keep(P, 0, true);
+    }
+  }
+  return out;
+};
+/** @type {Map<string, any>} */
+const charts = new Map();
+// a chart's numbers and its pieces, fitted together to the ball about its middle (made once a chart)
+SO.chart = sh => {
+  const style = SO.CHARTS.includes(sh.chart) ? sh.chart : 'PIE', steps = Math.max(12, clamp(sh.n | 0, 3, 24) * 4), pull = sh.pull == null ? 1 : sh.pull | 0, data = sh.data == null ? SO.CHART_DATA : String(sh.data);
+  const key = style + ':' + steps + ':' + pull + ':' + data; let c = charts.get(key); if (c) return c;
+  const items = SO.chartData(data), pieces = chartParts(style, items, steps, pull);
+  let r = 1e-9; for (const p of pieces) for (const q of p.v) r = Math.max(r, Math.hypot(q[0], q[1], q[2]));
+  for (const p of pieces) p.v = p.v.map(q => q.map(x => x / r));
+  c = { style, items, pieces };
+  if (charts.size > 32) charts.delete(/** @type {string} */ (charts.keys().next().value));
+  charts.set(key, c); return c;
+};
+// how much of piece i (of n that grow) shows at GROW g: each in turn, a 1/n of the way each
+const grownQ = (/** @type {number | undefined} */ g, /** @type {number} */ i, /** @type {number} */ n) => clamp((g == null ? 1000 : g) * n / 1000 - i, 0, 1);
+// the solids a chart is sent to the chip as: a piece each, its colour, the chart's keys (a piece that grows sized by
+// its share of each key's GROW)
+SO.pieces = sh => {
+  const c = SO.chart(sh), n = c.pieces.filter((/** @type {any} */ p) => p.grow).length; let gi = 0;
+  return c.pieces.map((/** @type {any} */ p, /** @type {number} */ i) => {
+    const g = p.grow ? gi++ : -1;
+    return Object.assign({}, sh, { piece: i, col: p.k < 0 ? SO.FLOOR : SO.chartCol(sh.col | 0, p.k), keys: g < 0 ? sh.keys : sh.keys.map((/** @type {MotionKey} */ k) => Object.assign({}, k, { s: Math.round((k.s == null ? 100 : k.s) * grownQ(k.g, g, n)) })) });
+  });
+};
+// a chart's GROW at t (sixteenths, a fraction allowed), 0..1000: its keys' g (none: 1000) between them, as the pose's
+// numbers are
+SO.growAt = (sh, t, notes) => {
+  const ks = sh.keys.map((/** @type {MotionKey} */ k) => ({ t: clamp(Math.round(+k.t || 0), 0, 1 << 20), ease: Math.max(0, MO.EASES.indexOf(k.ease)), wait: k.wait ? 1 : 0, v: [clamp(Math.round(k.g == null ? 1000 : +k.g || 0), 0, 1000) * 256] }));
+  return MO.keyedQ(ks, notes || [], Math.floor(t * 256), clamp(sh.vel | 0, 0, 100), 0)[0] / 256;
+};
+// a chart's mesh: its piece's (a piece sent to the chip), or every piece together (what it is, whole)
+SO.chartMesh = sh => {
+  const ps = SO.chart(sh).pieces, one = sh.piece == null ? null : ps[sh.piece | 0], m = one ? mesh(one.v, one.f) : joined(ps);
+  return m.f.length ? m : SO.cube();
+};
 /** @type {Map<string, any>} */
 const cache = new Map();
 // a shape's mesh, with what drawing needs made once: each face's normal, each corner's (its faces', averaged), the
 // edges (each once)
 SO.mesh = shape => {
-  const n = clamp(shape.n | 0, 3, 24), key = shape.kind + ':' + n + ':' + (shape.kind === 'LETTER' ? shape.text : shape.kind === 'LATHE' ? JSON.stringify(shape.pts || []) : shape.kind === 'MODEL' ? (shape.item || '') + ':' + (shape.mesh || '') : '');
+  const n = clamp(shape.n | 0, 3, 24), key = shape.kind + ':' + n + ':' + (shape.kind === 'LETTER' ? shape.text : shape.kind === 'LATHE' ? JSON.stringify(shape.pts || []) : shape.kind === 'MODEL' ? (shape.item || '') + ':' + (shape.mesh || '')
+    : shape.kind === 'CHART' ? (shape.chart || '') + ':' + (shape.pull == null ? 1 : shape.pull | 0) + ':' + (shape.piece == null ? '*' : shape.piece | 0) + ':' + (shape.data == null ? SO.CHART_DATA : shape.data) : '');
   let m = cache.get(key); if (m) return m;
   m = shape.kind === 'BALL' ? SO.ball(n) : shape.kind === 'TUBE' ? SO.tube(n) : shape.kind === 'CONE' ? SO.cone(n) : shape.kind === 'RING' ? SO.ring(n) : shape.kind === 'LATHE' ? SO.lathe(shape.pts, n)
-    : shape.kind === 'LETTER' ? SO.letters(shape.text) : shape.kind === 'TEAPOT' ? SO.teapot(n) : shape.kind === 'MODEL' ? SO.model(shape) : SO.cube();
+    : shape.kind === 'LETTER' ? SO.letters(shape.text) : shape.kind === 'TEAPOT' ? SO.teapot(n) : shape.kind === 'MODEL' ? SO.model(shape) : shape.kind === 'CHART' ? SO.chartMesh(shape) : SO.cube();
   m.fn = m.f.map((/** @type {number[]} */ f) => { // (a face's normal as the sum over its edges: good for any flat face)
     let x = 0, y = 0, z = 0; for (let i = 0; i < f.length; ++i) { const a = m.v[f[i]], b = m.v[f[(i + 1) % f.length]]; x += (a[1] - b[1]) * (a[2] + b[2]); y += (a[2] - b[2]) * (a[0] + b[0]); z += (a[0] - b[0]) * (a[1] + b[1]); }
     const d = Math.hypot(x, y, z) || 1; return [x / d, y / d, z / d]; });
@@ -111,7 +233,11 @@ SO.mesh = shape => {
   cache.set(key, m); return m;
 };
 // a mesh in the chip's memory: a corner 6 bytes, a face 4
-SO.bytes = shape => { const m = SO.mesh(shape); return m.v.length * 6 + m.f.length * 4; };
+// (a chart: its pieces' meshes, and each piece past the first a solid of its own, its keys too: MO.bytes's 24 and 20)
+SO.bytes = shape => {
+  if (shape.kind === 'CHART' && shape.piece == null) return SO.pieces(shape).reduce((/** @type {number} */ n, /** @type {MotionShape} */ p, /** @type {number} */ i) => n + SO.bytes(p) + (i ? 24 + p.keys.length * 20 : 0), 0);
+  const m = SO.mesh(shape); return m.v.length * 6 + m.f.length * 4;
+};
 // ======================================================================= the mesh in the scene list (43.34)
 // (MO.encode's, after a solid's path): its corners, a count, each x, y, z then its normal's x, y, z (Q12: a ball of
 // radius 1 is 4096); its faces, a count, each a count of corners (3..8), their places, then the face's normal (Q12);

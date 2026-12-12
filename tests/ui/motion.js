@@ -58,6 +58,28 @@ module.exports = (H, assert) => {
     C.exec('motion.remove');
   };
 
+  T['motion: a CHART on SOLID: its button adds one; the numbers typed; four styles; GROW keys it a piece at a time; the chip\'s sixteen solids counted a piece each; the lints hold; undo'] = async () => {
+    const Doc = window.S88Doc, SO = window.S88Solid; H.page('vid'); fresh(1); C.exec('vid.view', { value: vid.VIEWS.indexOf('SOLID') }); H.frames(2);
+    { const u0 = Doc.history.length, h = H.hit('motion.chart'); assert(h, 'SOLID has a CHART button'); H.click(h.x + 5, h.y + 5); H.frames(1); assert.strictEqual(Doc.history.length, u0 + 1, 'one undo step'); }
+    let sh = MA.shape(M.song); assert(sh && sh.kind === 'CHART' && sh.chart === 'PIE' && sh.keys[0].rx === 35, 'a pie, tipped toward you'); assert.strictEqual(MA.nameOf(sh), 'PIE CHART');
+    C.exec('motion.tab', { key: 'SHAPE' }); lints('SOLID, a pie chart, THE SHAPE');
+    for (const id of ['motion.data', 'motion.grow', 'motion.set.chart', 'motion.set.pull', 'motion.pose.g']) assert(H.hit(id), id + ' is there');
+    C.exec('solid.data', { value: 'jan 3, feb 5, mar 8' }); sh = MA.shape(M.song); assert.strictEqual(sh.data, 'JAN 3, FEB 5, MAR 8'); assert.strictEqual(MO.chipShapes(MA.scene(M.song)), 3, 'a solid a slice');
+    const px = new Set(); for (let k = 0; k < SO.CHARTS.length; ++k) { C.exec('motion.set', { key: 'chart', value: k }); H.frames(1); lints('SOLID, a ' + SO.CHARTS[k] + ' chart');
+      const r = MA.render(M.song, 1, 0); assert(r.pixels > 1500 && r.tris > 10 && r.cost < MA.budget(M.song), SO.CHARTS[k] + ': ' + JSON.stringify({ px: r.pixels, tris: r.tris })); px.add(hash(r.px)); }
+    assert.strictEqual(px.size, 4, 'four styles, four pictures'); assert.strictEqual(MA.shape(M.song).chart, 'AREA');
+    C.exec('motion.set', { key: 'chart', value: 1 }); C.exec('solid.grow', { beats: 4 }); sh = MA.shape(M.song);
+    assert.deepStrictEqual(sh.keys.map(k => [k.t, k.g]), [[0, 0], [5, 333], [11, 667], [16, 1000]], 'GROW: a key a bar, over a bar');
+    assert(MA.render(M.song, 1, 0).pixels < MA.render(M.song, 1, 8).pixels && MA.render(M.song, 1, 8).pixels < MA.render(M.song, 1, 16).pixels, 'it builds up');
+    C.exec('motion.at', { value: 8 }); { const g = MA.poseNow(M.song).g; assert(g > 333 && g < 667, 'GROW between its keys at the cursor: ' + g); } C.exec('motion.pose', { key: 'g', value: 900 }); assert.strictEqual(MA.shape(M.song).keys.find(k => k.t === 8).g, 900, 'a GROW set is a key');
+    // sixteen solids: a chart of eight numbers is nine; another pie of four fits, a third does not
+    C.exec('solid.data', { value: '1 2 3 4 5 6 7 8' }); assert.strictEqual(MO.chipShapes(MA.scene(M.song)), 9); assert(C.exec('solid.add', { kind: 'CHART' }) !== false); assert.strictEqual(MO.chipShapes(MA.scene(M.song)), 13);
+    assert(!C.when('solid.add', { kind: 'CHART' }), 'no room for another'); assert(C.when('solid.add', { kind: 'CUBE' }), 'room for a cube'); assert(!C.when('solid.data', { value: '1 2 3 4 5 6 7 8' }), 'nor for eight slices'); assert(C.when('solid.data', { value: '1 2 3' }), 'fewer is fine');
+    const n = Doc.history.length; V.undo(); V.undo(); assert.strictEqual(MA.scene(M.song).shapes.length, 1); assert.strictEqual(MA.scene(M.song).shapes[0].data, 'JAN 3, FEB 5, MAR 8', 'undone'); assert(Doc.history.length < n);
+    assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'the song is as its schema says'); assert.deepStrictEqual(C.argErrors.filter(e => /motion|solid/.test(e)), []);
+    C.exec('motion.remove'); C.exec('motion.scene', { value: 0 }); C.exec('vid.view', { value: 0 });
+  };
+
   T['motion: on the air: a channel plays the slot the scene draws into; the chip is sent the scene and its time, draws it as the screen does, and the picture changes'] = async () => {
     fresh(0); C.exec('motion.add', { kind: 'BOX', w: 60, h: 60, x: 60, col: 2 }); C.exec('motion.at', { value: 32 }); C.exec('motion.key', { x: 260 }); C.exec('motion.at', { value: 0 });
     C.exec('motion.air', { ch: 0 }); const sc = MA.scene(M.song), c = vid.chan(M.song, 0);
@@ -106,12 +128,12 @@ module.exports = (H, assert) => {
     { const n0 = MA.scene(M.song).shapes.length, u0 = window.S88Doc.history.length, h = H.hit('solid.lib.item.0'); H.click(h.x + 5, h.y + 5); H.frames(1);
       assert.strictEqual(MA.scene(M.song).shapes.length, n0 + 1, 'a tile added a shape'); assert.strictEqual(window.S88Doc.history.length, u0 + 1, 'one undo step');
       const sh = MA.scene(M.song).shapes[n0]; assert(sh.kind === 'MODEL' && /HORSE/.test(sh.item), 'the item: ' + sh.kind + ' ' + sh.item); assert(!MA.ui(M.song).lib, 'the library closes'); }
-    for (const kind of MO.SOLIDS.filter(k => k !== 'MODEL')) { C.exec('solid.add', { kind }); H.frames(1); C.exec('motion.tab', { key: 'SHAPE' }); lints('SOLID with a ' + kind + ', THE SHAPE'); }
+    for (const kind of MO.SOLIDS.filter(k => k !== 'MODEL' && k !== 'CHART')) { C.exec('solid.add', { kind }); H.frames(1); C.exec('motion.tab', { key: 'SHAPE' }); lints('SOLID with a ' + kind + ', THE SHAPE'); } // (a CHART, a solid a slice, has its own test)
     MA.importMesh('tri.obj', new TextEncoder().encode('v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\nf 1 3 2\nf 1 2 4\nf 1 4 3\nf 2 3 4\n')); H.frames(1);
     assert.strictEqual(MA.scene(M.song).shapes.at(-1).kind, 'MODEL', 'an OBJ imported'); lints('SOLID, an imported mesh');
     C.exec('motion.tab', { key: 'SCENE' }); lints('SOLID, THE SCENE, many shapes'); assert(H.hit('motion.cost'), 'the cost is shown');
     C.exec('motion.layer', { ch: 1 }); lints('MOTION, CHANNEL'); assert(H.hit('motion.layer.rotY') && H.hit('motion.home'), 'CHANNEL: its bars and RESET'); C.exec('motion.tab', { key: 'SCENE' });
-    assert.strictEqual(MA.scene(M.song).shapes.length, MO.KINDS.length + MO.SOLIDS.length + 1); C.exec('motion.remove'); C.exec('motion.scene', { value: 0 }); C.exec('vid.view', { value: 0 });
+    assert.strictEqual(MA.scene(M.song).shapes.length, MO.KINDS.length + MO.SOLIDS.length); C.exec('motion.remove'); // (every kind but CHART, the horse and the import) C.exec('motion.scene', { value: 0 }); C.exec('vid.view', { value: 0 });
   };
   // (Paul: "tons of call stacks messed up when I move sliders on the 3d tool": every bar of both views, both tabs, dragged
   // end to end and back; then every other VID view's, and PAINT's under each of its panels)
@@ -148,10 +170,10 @@ module.exports = (H, assert) => {
       C.exec('lo.view', { page: 'vid', v: 'motion' }); C.exec('motion.new', {}); H.frames(2);
       // a tap on a kind adds it
       { const h = K.hits.find(q => q.cmd === 'motion.add' && q.args && q.args.kind === 'BOX'); assert(h, 'BOX is there to tap'); const [x, y] = H.center(h); H.down(x, y, touch); H.up(x, y, touch); H.frames(1); assert.strictEqual(MA.scene(M.song).shapes.length, 1, 'a tap added a box'); }
-      C.exec('motion.path', { pts: [[20, 20], [300, 180]] }); C.exec('motion.add', { kind: 'TEXT' }); C.exec('motion.add', { kind: 'SPRITE' }); C.exec('solid.add', { kind: 'LETTER' }); C.exec('solid.add', { kind: 'LATHE' });
+      C.exec('motion.path', { pts: [[20, 20], [300, 180]] }); C.exec('motion.add', { kind: 'TEXT' }); C.exec('motion.add', { kind: 'SPRITE' }); C.exec('solid.add', { kind: 'LETTER' }); C.exec('solid.add', { kind: 'LATHE' }); C.exec('solid.add', { kind: 'CHART', chart: 'BARS' });
       const grids = LO.WIDTHS.map(w => ({ w, h: 200 })).concat(LO.HEIGHTS.filter(h => h > 200).map(h => ({ w: 320, h })));
       for (const { w, h } of grids.concat([{ w: 0, h: 0 }])) { LO.grid = w ? { w, h, d: 2 } : null;
-        for (const [v, id] of [['motion', 'lo.mo'], ['solid', 'lo.so']]) for (let pk = 0; pk < 5; ++pk) { C.exec('lo.view', { page: 'vid', v }); C.exec('motion.pick', { value: pk }); H.frames(1);
+        for (const [v, id] of [['motion', 'lo.mo'], ['solid', 'lo.so']]) for (let pk = 0; pk < 6; ++pk) { C.exec('lo.view', { page: 'vid', v }); C.exec('motion.pick', { value: pk }); H.frames(1);
           for (let k = 0; k < 40; ++k) { K.overlaps.clear(); H.frames(1); K.overlapCheck().forEach(o => over.push(w + 'x' + h + ' ' + v + ': ' + o)); const st = U.lo.scr[id]; if (!st || st.y >= (st.max || 0)) break; LO.scrollBy(id, 60); }
           U.lo.scr[id] = { y: 0, v: 0, t: 0 }; }
         // the LIBRARY, open: its folder, search and tiles
@@ -171,7 +193,7 @@ module.exports = (H, assert) => {
     } finally { LO.grid = null; while (Doc.history.length > h0) V.undo(); closeAll(); C.exec('view.lores', { on: 0 }); C.exec('motion.scene', { value: 0 }); H.frames(2); }
   };
   // the pictures written in SPL (ui/spl/pictures): each run from an empty machine through the app's host, as RUN runs it
-  for (const [file, what, solid] of [['title', 'a moving title', false], ['solid', 'a spinning solid', true]])
+  for (const [file, what, solid] of [['title', 'a moving title', false], ['solid', 'a spinning solid', true], ['chart', 'a business chart that builds up', true]])
     T['motion: ' + what + ' in SPL (ui/spl/pictures/' + file + '.spl), from an empty machine: it runs, a channel plays it, its frames change over time within the frame budget'] = async () => {
       const fs = require('fs'), path = require('path'), start = V.clone(M.song);
       try {
@@ -183,7 +205,7 @@ module.exports = (H, assert) => {
         const k = MA.scenes(M.song).indexOf(sc), fr = [0, 4, 8, 12, 16, 20, 24, 28].map(t => MA.render(M.song, k, t));
         assert.strictEqual(new Set(fr.map(f => hash(f.px))).size, fr.length, 'eight frames over the two bars, each its own');
         for (const f of fr) assert(f.pixels > 0 && f.cost < MA.budget(M.song), 'a frame costs ' + f.cost + ' cycles of ' + MA.budget(M.song));
-        if (solid) assert(fr[0].tris > 100, 'polygons drawn: ' + fr[0].tris);
+        if (solid) assert(Math.max(...fr.map(f => f.tris)) > 100, 'polygons drawn: ' + fr.map(f => f.tris));
         // and the source: the slot's frame at the cursor, another when the cursor moves
         C.exec('motion.scene', { value: k }); C.exec('motion.at', { value: 0 }); const l0 = vid.liveScene(M.song, sc.slot); C.exec('motion.at', { value: 12 }); const l1 = vid.liveScene(M.song, sc.slot);
         assert(l0 && l1 && l0.t === 0 && l1.t === 12 * 256, 'the chip is given the time the cursor is at');

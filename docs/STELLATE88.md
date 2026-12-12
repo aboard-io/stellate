@@ -6553,7 +6553,7 @@ golden `0x4235c3a9` of a box and a smooth-shaded cube, the cost folded once, not
 ### 43.34 SOLID: shaded polygons on MOTION's stage (2026-12-11, as built; roadmap 2.3)
 
 SOLID's shapes (`ui/os/app/solid-core.js`) are CUBE, BALL, TUBE, CONE, RING, LATHE (a profile turned), LETTER (a
-TEXT outline given depth) and TEAPOT (the graphics labs' old test object, from its bezier profile). They live on
+TEXT outline given depth) and TEAPOT (the graphics labs' old test object, from its bezier profile), with MODEL and CHART below. They live on
 MOTION's stage and timeline, with the same keys, and are shaded FLAT, SMOOTH or WIRE, with or without an ordered
 dither.
 
@@ -6591,6 +6591,27 @@ mesh packed (`mesh`: bytes of corners and triangles, in base 64). The chip draws
 kind, and `solid.add {kind}` still works for old songs. IMPORT (or a dropped file) reads OBJ and STL (binary or
 text), welds and thins it by a shrinking grid to 600 corners and 1000 triangles, and adds it. No outside model set
 was fetched: generated items cover the folders. LETTER's faces were inside out (a y flip) and are now turned right.
+
+**CHART** (2026-12-12). Paul: "Add a chart module with pie charts, bar charts, etc, in 3D, as they loved to do in the
+1980s." The new kind CHART draws numbers typed as words (`data`, 64 letters: `SALES 12, RENT 7, ADS 4`, or `12 7 4 9`;
+with commas each part is a number and its name, without them a name runs up to its number; eight at most, none below
+0) in one of four styles (`chart`): PIE (thick wedges with a bevelled rim, the slice `pull` names set out from the
+rest, 0 none), BARS (bevelled boxes on a floor with a back wall ruled at the quarters), LINE (a ribbon through the
+values) and AREA (the ribbon down to the floor). SIDES sets a pie's steps round. The chip shades a mesh in one row of
+the palette, so a chart goes to it as one solid a piece (`SO.pieces`): a slice, a bar or a stretch of ribbon each, the
+floor another (in the greys). Each has the chart's keys and its own colour: the chart's row, then every third row on
+(from red: red, yellow, green, blue, magenta). The pieces share the chart's middle (the pie's centre, the floor's), so
+they turn, light and move as one. The engine did not change: the pieces are kind 13, as a MODEL is. The chip's sixteen
+solids a scene count a chart one a piece (`MO.chipShapes`), and adding a chart, or more numbers, that would pass them
+is refused. Its bytes are its pieces' meshes and keys. A key's `g` (GROW, 0 to 1000, none 1000) is how much is built.
+The pieces grow in turn, each over its own 1/n of the way, by the size of its keys (`SO.pieces` scales each piece's
+keys), so bars slide out along the floor as they rise and slices swell from the middle. `solid.grow {beats}` keys
+that over the first bar: a key at each piece's start, the pose between kept, each pop an EASE OUT while the chart
+stands still. `solid.data` sets the numbers. On HI-RES, SOLID's row is LIBRARY, CHART and IMPORT. A chart's SHAPE tab
+has its numbers, GROW, CHART, PULL OUT and the GROW pose. LO-RES has A CHART under ADD A SOLID, and the numbers and
+GROW under the shape. `ui/spl/pictures/chart.spl` builds a scene: a pie that grows and turns, quarters rising as bars,
+a title, the camera looking down. Tests: `tests/solidlib.test.mjs` (reading, every style's pieces closed and turned
+out, the list, GROW) and `tests/ui/motion.js` (the button, the numbers, styles, GROW, the sixteen, undo, the SPL).
 
 Tests: `tests/motion.test.mjs` (meshes, depth, shading, the camera keyed, the camera lifted looks down at a cube's
 lit top), the random scenes of 43.33 (solids of every kind and shading among them), and `tests/ui/motion.js`

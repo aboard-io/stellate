@@ -18,12 +18,14 @@ const MO = /** @type {S88MotionApi} */ ({});
 MO.W = 320; MO.H = 200;
 MO.MAX_SCENES = 4; MO.MAX_SHAPES = 16; MO.MAX_KEYS = 32; MO.MAX_PTS = 64; MO.MAX_PATH = 128; MO.MAX_BARS = 16;
 MO.KINDS = ['LINE', 'BOX', 'OVAL', 'POLY', 'TEXT', 'SPRITE'];
-MO.SOLIDS = ['CUBE', 'BALL', 'TUBE', 'CONE', 'RING', 'LATHE', 'LETTER', 'TEAPOT', 'MODEL']; // (MODEL: the LIBRARY's, solid-lib.js, or a model brought in)
+MO.SOLIDS = ['CUBE', 'BALL', 'TUBE', 'CONE', 'RING', 'LATHE', 'LETTER', 'TEAPOT', 'MODEL', 'CHART']; // (MODEL: the LIBRARY's, solid-lib.js, or a model brought in; CHART: numbers drawn as a pie, bars or a line, solid-core.js)
 MO.ALL = MO.KINDS.concat(MO.SOLIDS); // (a shape's kind in the scene list: its place here)
-// the kinds the chip knows (Motion.cpp's ALL_KINDS): a solid is a mesh to it whatever its kind, so a MODEL goes in the
-// list as the last solid it knows
+// the kinds the chip knows (Motion.cpp's ALL_KINDS): a solid is a mesh to it whatever its kind, so a MODEL (and a
+// CHART's pieces) go in the list as the last solid it knows
 MO.CHIP_KINDS = 14;
 MO.isSolid = k => MO.SOLIDS.indexOf(k) >= 0;
+// the solids and shapes a scene sends the chip, sixteen at most: a shape one, a chart one a piece (solid-core.js)
+MO.chipShapes = sc => (sc.shapes || []).reduce((/** @type {number} */ n, /** @type {MotionShape} */ sh) => n + (sh && sh.kind === 'CHART' && MO.solid ? MO.solid.chart(sh).pieces.length : 1), 0);
 // the tweens: the four eases of PAINT's MOVE, then the lanes' five shapes (spec 11) as a move between two keys
 MO.EASES = ['LINEAR', 'EASE IN', 'EASE OUT', 'BOTH', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'];
 MO.PITCHES = ['OFF', 'X', 'Y', 'PATH'];
@@ -91,7 +93,8 @@ const NUMS = ['x', 'y', 'z', 's', 'r', 'rx', 'ry', 'p'];
 MO.POSE = NUMS;
 MO.defKey = (t = 0) => ({ t, x: 160, y: 100, z: 0, s: 100, r: 0, rx: 0, ry: 0, p: 0, ease: 'LINEAR', wait: 0 });
 MO.defShape = (kind, o = {}) => Object.assign({ kind, col: MO.isSolid(kind) ? 120 : 1, fill: 1, w: MO.isSolid(kind) ? 80 : kind === 'LINE' ? 120 : 80, h: kind === 'LINE' ? 2 : kind === 'TEXT' ? 28 : 60, n: MO.isSolid(kind) ? 12 : 5,
-  pts: [], text: kind === 'TEXT' ? 'STELLATE' : kind === 'LETTER' ? 'S' : '', clip: 0, path: [], follow: 0, vel: 0, pitch: 'OFF', shade: 'FLAT', dither: 1, keys: [MO.defKey(0)] }, o);
+  pts: [], text: kind === 'TEXT' ? 'STELLATE' : kind === 'LETTER' ? 'S' : '', clip: 0, path: [], follow: 0, vel: 0, pitch: 'OFF', shade: 'FLAT', dither: 1, keys: [MO.defKey(0)] },
+  kind === 'CHART' ? { col: 40, data: 'SALES 12, RENT 7, ADS 4, TAX 5', chart: 'PIE', pull: 1 } : {}, o); // (a chart: its numbers, its style, the slice pulled out of a pie; its first slice red)
 MO.defScene = () => ({ name: 'SCENE', slot: 7, bars: 2, loop: 1, bg: 0, track: -1, shapes: [], cam: { yaw: 0, pitch: 0, eye: 400 }, lights: [{ az: -40, el: 40, level: 80 }, { az: 120, el: 10, level: 0 }], amb: 20 });
 MO.len = sc => clamp((sc.bars | 0) || 1, 1, MO.MAX_BARS) * 16;
 // the camera and the lights as keys (43.34): a scene's own (sc.camKeys), or one key of its camera, lights and room.
@@ -194,7 +197,8 @@ MO.encode = (sc, o = {}) => {
   for (const k of ck) out.push(clamp(I(k.t), 0, 1 << 20), Math.max(0, MO.EASES.indexOf(k.ease)), ...MO.CAM_NUMS.map(q => clamp(I(k[q]), -32767, 32767)));
   const notes = (o.notes || []).slice(0, MO.LIMITS.notes); out.push(notes.length);
   for (const q of notes) out.push(clamp(q.s | 0, 0, 1 << 20), clamp(q.n | 0, 0, 127), clamp(q.v | 0, 0, 127));
-  const shapes = (sc.shapes || []).filter((/** @type {MotionShape} */ sh) => sh && sh.keys && sh.keys.length && MO.ALL.includes(sh.kind)).slice(0, MO.MAX_SHAPES); out.push(shapes.length);
+  const shapes = (sc.shapes || []).filter((/** @type {MotionShape} */ sh) => sh && sh.keys && sh.keys.length && MO.ALL.includes(sh.kind))
+    .flatMap((/** @type {MotionShape} */ sh) => sh.kind === 'CHART' && MO.solid ? MO.solid.pieces(sh) : [sh]).slice(0, MO.MAX_SHAPES); out.push(shapes.length); // (a chart: a solid a piece)
   for (const sh of shapes) {
     const kind = Math.min(MO.ALL.indexOf(sh.kind), MO.CHIP_KINDS - 1);
     out.push(kind, sh.col & 255, sh.fill ? 1 : 0, sh.follow ? 1 : 0, clamp(sh.vel | 0, 0, 100), Math.max(0, MO.PITCHES.indexOf(sh.pitch)), Math.max(0, MO.SHADES.indexOf(sh.shade)), sh.dither ? 1 : 0, sh.clip & 7, clamp(I(sh.w), 1, 640));
