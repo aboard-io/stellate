@@ -18,7 +18,7 @@ module.exports = (H, assert) => {
 
   T['boots with the demo song'] = async () => {
     assert(M.song && M.song.tracks.length >= 1, 'a song');
-    assert.strictEqual(V.pages.length, 17, 'seventeen pages (DESIGN the design tools; PERFORM is a view of ARRANGE; DRIVER, AUDIO, MEMORY, KEY ZONES and HELP have no tab; VOICE is an operator of SOUND; VID is the VSE-88), got ' + V.pages.map(p => p.key)); assert(!V.page('perform') || V.page('perform').key === 'arrange', '#perform opens ARRANGE');
+    assert.strictEqual(V.pages.length, 20, 'twenty pages (DESIGN the design tools; PERFORM is a view of ARRANGE; DRIVER, AUDIO, MEMORY, KEY ZONES, LOOPER, PLACE and HELP have no tab; VOICE is an operator of SOUND; VID is the VSE-88), got ' + V.pages.map(p => p.key)); assert(!V.page('perform') || V.page('perform').key === 'arrange', '#perform opens ARRANGE');
     assert.strictEqual(M.song.v, 4, 'migrated to version 4');
   };
   T['every page draws, in every kind of track'] = async () => {
@@ -33,7 +33,7 @@ module.exports = (H, assert) => {
       st(); H.page(p.key);
       const ids = K.hits.filter(h => (h.click || h.down) && h.layer === 0 && !/^page\./.test(h.id) && !/^kb\.|^k\d/.test(h.id)).map(h => h.id);
       for (const id of ids) {
-        H.page(p.key); const h = H.hit(id); if (!h) continue;
+        H.page(p.key); const h = H.hit(id); if (!h || h.disabled) continue; // (a ghost opens nothing)
         const [x, y] = H.center(h); H.click(x, y); clicked++;
         closeAll(); if (U.page !== p.key) V.go(p.key);
         if (V.channel && V.channel.on()) V.channel.stop(); // (VID's SIGN ON: the cable channel would run on through the rest)
@@ -48,12 +48,13 @@ module.exports = (H, assert) => {
 
   // ------------------------------------------------------------------ menus: every pop-up selects
   T['every pop-up menu opens and selects an item'] = async () => {
-    let tried = 0;
+    let tried = 0; const noGet = /** @type {string[]} */ ([]);
     for (const st of STATES) for (const p of VIEWS()) {
       st(); H.page(p.key);
       const picks = K.hits.filter(h => h.kind === 'pick' && h.layer === 0 && h.nopts > 1).map(h => h.id);
       for (const id of picks) {
-        H.page(p.key); const h = H.hit(id); if (!h) continue;
+        H.page(p.key); const h = H.hit(id); if (!h || h.disabled) continue; // (a ghost opens nothing)
+        if (typeof h.get !== 'function') { noGet.push(p.key + ' ' + id); continue; }
         const before = h.get();
         H.click(...H.center(h));
         assert(K.menu && K.menu.id === id, 'menu opens: ' + p.key + ' ' + id);
@@ -70,6 +71,7 @@ module.exports = (H, assert) => {
       }
     }
     assert(tried > 60, 'menus tried ' + tried);
+    assert.deepStrictEqual(noGet, [], 'every pick says what it shows (its get)');
   };
   T['a menu selects on release too (press, drag, release)'] = async () => {
     H.page('notes'); keys(trackOfMode(0));
@@ -883,7 +885,7 @@ module.exports = (H, assert) => {
   T['pixel lint: no raw canvas strokes outside gfx.js, nothing thinner than a logical pixel'] = async () => {
     const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/os');
     const files = H.osFiles().filter(f => !f.endsWith('gfx.js'));
-    const RAW = /\.(stroke|strokeRect|strokeText|lineTo|moveTo|arc|arcTo|ellipse|bezierCurveTo|quadraticCurveTo|fillRect|drawImage|getContext|createPattern)\(|lineWidth\s*=/;
+    const RAW = /(?<!\.\.)\.(stroke|strokeRect|strokeText|lineTo|moveTo|arc|arcTo|ellipse|bezierCurveTo|quadraticCurveTo|fillRect|drawImage|getContext|createPattern)\(|lineWidth\s*=/;
     const bad = [];
     for (const f of files) fs.readFileSync(f, 'utf8').split('\n').forEach((l, i) => { if (RAW.test(l)) bad.push(path.basename(f) + ':' + (i + 1) + ' ' + l.trim().slice(0, 90)); });
     assert.deepStrictEqual(bad, [], 'raw canvas drawing outside gfx.js:\n' + bad.join('\n'));
