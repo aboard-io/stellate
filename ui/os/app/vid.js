@@ -196,9 +196,13 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id: 'vid.libPut', args: {}, label: 'PUT IN SLOT', icon: 'import', tip: c => 'The film into clip slot ' + ((vid.ui().clip | 0) + 1) + ', its note and source with it',
     when: c => !!vid.library()[vid.ui().lib | 0], gen: () => ({}), run: () => { const f = vid.library()[vid.ui().lib | 0]; if (f) vid.libPut(vid.ui().clip | 0, f); } },
   // cues
-  { id: 'vid.cueAdd', args: {}, label: 'ADD CUE', icon: 'plus', tip: 'A cue on the bar after the last, a channel wiped in', when: c => vid.cues(c.s).length < vid.MAX_CUES, gen: () => ({}),
-    // (playing: on the next bar, so it shows at once; else four bars after the last, or bar 2, so the channel is seen to come in)
-    run: c => { const l = vid.cues(c.s), last = l[l.length - 1], next = vid.playing() ? Math.floor(vid.pos() / 16) + 1 : -1;
+  { id: 'vid.cueAdd', args: { bar: 'int?', ch: 'int?', do: 'str?', wipe: 'int?' }, label: 'ADD CUE', icon: 'plus', tip: 'A cue on the bar after the last, a channel wiped in', when: c => vid.cues(c.s).length < vid.MAX_CUES, gen: (c, r) => r() < 0.5 ? {} : { bar: rnd(r, 32), ch: rnd(r, 4), do: vid.CUE_DO[rnd(r, 4)] },
+    // (given a bar and a channel, the TIMELINE's click: exactly that cue, then picked; else, playing: on the next bar, so
+    // it shows at once; stopped, four bars after the last, or bar 2, so the channel is seen to come in)
+    run: (c, a0) => { const a = /** @type {CommandArgs} */ (a0 || {});
+      if (a.bar != null && a.ch != null) { const q = { bar: Host.clamp(a.bar | 0, 0, 999), ch: Host.clamp(a.ch | 0, 0, 3), do: vid.CUE_DO.includes(String(a.do)) && a.do !== 'WORDS' ? String(a.do) : 'WIPE IN', wipe: Host.clamp(a.wipe == null ? 0 : a.wipe | 0, 0, vid.WIPE_COUNT - 1), beats: 4 };
+        const ops = vid.cueAddOps(c.s, q); vid.ui().cue = vid.cues(c.s).concat([/** @type {VidCue} */ (q)]).sort((x, y) => x.bar - y.bar || x.ch - y.ch).indexOf(/** @type {VidCue} */ (q)); return ops; }
+      const l = vid.cues(c.s), last = l[l.length - 1], next = vid.playing() ? Math.floor(vid.pos() / 16) + 1 : -1;
       return vid.cueAddOps(c.s, last ? { bar: Math.min(999, next >= 0 ? next : last.bar + 4), ch: (last.ch + 1) % 4, do: 'WIPE IN', wipe: (last.wipe + 1) % vid.WIPE_COUNT } : { bar: Math.min(999, next >= 0 ? next : 1), ch: 1, do: 'WIPE IN', wipe: 0 }); } },
   { id: 'vid.cuePlay', needs: cueNeeds, args: { k: 'int' }, label: 'PLAY THE CUE', icon: 'play', tip: (c, a) => 'Play from the bar before cue ' + ((a.k | 0) + 1) + ', to see it', gen: cueGen(() => ({})),
     run: (c, a) => { const q = vid.cues(c.s)[a.k | 0]; if (q) A.transport({ type: 'LOCATE', bar: Math.max(0, q.bar - 1) }); } },

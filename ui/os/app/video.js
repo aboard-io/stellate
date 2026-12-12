@@ -51,7 +51,7 @@ vid.CH = 200;
 vid.CLIP_SLOTS = 8;
 vid.CLIP_FRAMES = 64;
 vid.CLIP_RAM = 4096 * 1024;
-vid.MAX_CUES = 18;
+vid.MAX_CUES = 64; // (18 before the TIMELINE: a film's cuts and wipes, every section's)
 // a channel as a new song has it: channel 1, the top (43.2), WORDS over the rest (KEYed: the picture round its letters;
 // with no text of its own, the words of the track sent to it); channel 2 a PLASMA at full under them; 3 and 4 ready and
 // faded down. (Paul: "the default video should be words over all other things")
@@ -287,7 +287,7 @@ vid.inUse = s => !!(s && (s.video || s.tracks.some(t => ((t.vid || 0) | 0) > 0))
 const VID_SHAPE = { sel: 0, view: 0, fam: 0, page: 0, cue: 0, full: 0, box: 0, boxPg: -1, clip: 0, lib: 0, libN: 0 };
 St.SHAPE.vid = VID_SHAPE;
 // (by number, as the songs and the tests keep them: SETUP was MASTER, BLOCKS was CABLE; SOURCE is the channel's page)
-vid.VIEWS = ['CHANNELS', 'SETUP', 'CLIPS', 'CUES', 'WIPES', 'BLOCKS', 'SOURCE', 'LIBRARY', 'PAINT', 'MOTION', 'SOLID']; // (PAINT: 43.18, os/app/paint.js)
+vid.VIEWS = ['CHANNELS', 'SETUP', 'CLIPS', 'CUES', 'WIPES', 'BLOCKS', 'SOURCE', 'LIBRARY', 'PAINT', 'MOTION', 'SOLID', 'TIMELINE']; // (TIMELINE, 2026-12-12: the cues drawn across the song's bars) // (PAINT: 43.18, os/app/paint.js)
 vid.ui = () => U.vid || (U.vid = Object.assign({}, VID_SHAPE)); // (the shape the store declares, every field)
 // ======================================================================= clips (43.8): quantised, run-length coded
 // RGBA frames (320 x 200 x 4 bytes each) to a clip: the colours cut to 12 bits, the 255 most used a palette (index 0

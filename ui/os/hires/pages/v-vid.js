@@ -30,6 +30,7 @@ function draw(r) {
   if (V.channel && !V.channel.on()) vid.override = ui.view === 5 ? V.channel.preview(ui.box | 0) : null;
   vid.pump(K.now());
   if (V.channel && V.channel.grab) V.channel.grab();
+  if (ui.view === 11) { timelineView(c, s); return; } // (TIMELINE: the picture smaller, the song's bars across the page)
   // ---- the picture, twice its size
   const px = c.x + 8, py = c.y + 2, pw = 640, ph = Math.round(640 * vid.H / vid.W); // (twice 320 x 200; WIDE in the same width)
   // (PAINT: the picture being painted in its place, 43.18: os/hires/pages/v-paint.js)
@@ -58,6 +59,108 @@ function draw(r) {
     CH.forEach(i => strip(i, sx, top + i * (sh + 4), sw, sh, s, ui.sel === i));
     card(ui.sel, sx, top + 4 * (sh + 4) + 2, sw, h - (4 * (sh + 4) + 2), s);
   }
+}
+// ======================================================================= TIMELINE (2026-12-12)
+// Paul: "The scenes, blocks, etc are confusing. I think we might need a video timeline." The film read as an editor
+// reads one: the song's bars across the page, its sections over them (a transition marked where one runs), and a row a
+// channel: where the channel is in the picture, each cue where it falls, a wipe drawn over its beats with its icon, a
+// cut as a line, WORDS as their text. A click in a row puts a cue there (in where the channel is out, out where it is
+// in) and picks it; a cue dragged moves along the bars; the picked cue's settings in the strip by the picture.
+const TL = { scroll: 0 };
+/** @param {Rect} c @param {Song} s */
+function timelineView(c, s) {
+  const ui = vid.ui(), px = c.x + 8, py = c.y + 2, pw = 320, ph = Math.round(320 * vid.H / vid.W);
+  G.fill(px - 2, py - 2, pw + 4, ph + 4, 'black'); picture(px, py, pw, ph);
+  K.region(px, py, pw, ph, { id: 'vid.pic', cmd: 'vid.sel', args: { ch: ui.sel }, tip: 'The picture, its four channels mixed' });
+  const ex = px + pw + 12, ew = c.x + c.w - 6 - ex;
+  cueStrip(ex, py - 2, ew, ph + 4, s);
+  const ty = py + ph + 10; timeline(c.x + 6, ty, c.w - 12, c.y + c.h - 4 - ty, s);
+}
+/** where a channel is in the picture along the song: [from bar, to bar, wipe in beats or 0] spans; no cue, in all along @param {Song} s @param {number} ch @param {number} end */
+function spansOf(s, ch, end) {
+  const mine = vid.cues(s).filter(q => q.ch === ch && q.do !== 'WORDS'), out = /** @type {[number, number][]} */ ([]);
+  if (!mine.length) return [[0, end]];
+  let on = !/IN$/.test(mine[0].do), from = 0;
+  for (const q of mine) { const isIn = /IN$/.test(q.do); if (isIn && !on) { on = true; from = q.bar; } else if (!isIn && on) { const w = /^WIPE/.test(q.do) ? (q.beats || 4) / 4 : 0; out.push([from, q.bar + w]); on = false; } }
+  if (on) out.push([from, end]);
+  return out;
+}
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
+function timeline(x, y, w, h, s) {
+  const ui = vid.ui(), LW = 96, gx = x + LW, gw = w - LW, cuesL = vid.cues(s);
+  const starts = /** @type {number[]} */ ([]); let songEnd = 0; s.sections.forEach(q => { starts.push(songEnd); songEnd += q.bars * (q.repeat || 1); });
+  const end = Math.max(8, songEnd, ...cuesL.map(q => q.bar + 2)), bw = Math.max(6, gw / end), vis = gw / bw;
+  TL.scroll = Math.max(0, Math.min(Math.max(0, end - vis), TL.scroll));
+  const b0 = TL.scroll, bx = (/** @type {number} */ b) => gx + (b - b0) * bw, barAt = (/** @type {number} */ mx) => Math.max(0, Math.round((mx - gx) / bw + b0));
+  G.fill(x, y, w, h, 'g2'); G.frame(x - 1, y - 1, w + 2, h + 2, 'black');
+  // the ruler and the sections
+  const rh = 14, sh = 20, rowH = Math.max(26, Math.min(48, Math.floor((h - rh - sh - 34) / 4)));
+  G.fill(x, y, w, rh, 'g3'); K.label('vid.tl.bar', x + 6, y + rh / 2, LW - 10, 'BAR', 'g11', 'small');
+  G.clip(gx, y, gw, h);
+  for (let b = Math.floor(b0); b <= b0 + vis; ++b) { const xx = Math.round(bx(b)); if (b % 4 === 0) { G.fill(xx, y + 2, 1, rh - 2, 'g8'); G.text(xx + 3, y + rh / 2, String(b + 1), 'g11', 'small'); } else G.fill(xx, y + rh - 4, 1, 4, 'g6'); }
+  s.sections.forEach((q, k) => { const sc = /** @type {Partial<Scene>} */ (window.S88Edits.sceneOf(s, k) || {}), col = sc.color && G.C[sc.color] ? sc.color : 'select', xx = bx(starts[k]) + 1, ww = q.bars * (q.repeat || 1) * bw - 2;
+    G.fill(xx, y + rh + 2, ww, sh - 4, /** @type {Colour} */ (col)); G.frame(xx, y + rh + 2, ww, sh - 4, 'black');
+    if (ww > 24) K.elide('vid.tl.sec' + k, xx + 4, y + rh + sh / 2, ww - 8, String(sc.name || ''), 'ink', 'small');
+    if (q.transition) { const ex = bx(starts[k] + q.bars * (q.repeat || 1)) - 3; G.fill(ex - 6, y + rh + 4, 6, sh - 8, 'amber'); } });
+  G.unclip();
+  K.label('vid.tl.sections', x + 6, y + rh + sh / 2, LW - 10, 'SECTIONS', 'g11', 'small');
+  // a row a channel
+  const r0 = y + rh + sh + 2;
+  CH.forEach(i => {
+    const ry = r0 + i * (rowH + 2), gen = String(vid.get(s, i, 'gen') || '');
+    G.fill(x, ry, LW - 2, rowH, 'g3'); G.fill(x + 3, ry + 3, 18, rowH - 6, CHCOL[i]); K.label('vid.tl.n' + i, x + 3, ry + rowH / 2, 18, String(i + 1), 'white', 'ui', 'center');
+    K.elide('vid.tl.g' + i, x + 26, ry + rowH / 2, LW - 30, gen, ui.sel === i ? 'white' : 'g11', 'small');
+    K.region(x, ry, LW - 2, rowH, { id: 'vid.tl.ch' + i, cmd: 'vid.sel', args: { ch: i }, tip: 'Channel ' + (i + 1) + ': ' + gen.toLowerCase(), click: () => C.exec('vid.sel', { ch: i }) });
+    G.fill(gx, ry, gw, rowH, 'g1');
+    G.clip(gx, ry, gw, rowH);
+    for (const [a, b] of spansOf(s, i, end)) { const xa = bx(a), xb = bx(b); G.fill(xa, ry + 4, xb - xa, rowH - 8, /** @type {Colour} */ (CHCOL[i] + 'd')); G.fill(xa, ry + 4, xb - xa, 2, CHCOL[i]); }
+    cuesL.forEach((q, k) => { if (q.ch !== i) return; const xx = Math.round(bx(q.bar)), sel = (ui.cue | 0) === k;
+      if (q.do === 'WORDS') { const t = String(q.text || '…'), tw = Math.ceil(G.tw(t, 'small')) + 6; G.fill(xx, ry + rowH - 14, tw, 12, sel ? 'white' : 'ink'); G.text(xx + 3, ry + rowH - 8, t, sel ? 'ink' : 'white', 'small'); return; }
+      const wipe = /^WIPE/.test(q.do), wd = wipe ? Math.max(3, (q.beats || 4) / 4 * bw) : 2, isIn = /IN$/.test(q.do);
+      if (wipe) { G.alpha(0.85); G.fillPoly(isIn ? [[xx, ry + rowH - 4], [xx + wd, ry + 4], [xx + wd, ry + rowH - 4]] : [[xx, ry + 4], [xx + wd, ry + rowH - 4], [xx, ry + rowH - 4]], 'amber'); G.alpha(1);
+        const ic = vid.icon(q.wipe | 0); if (ic && rowH >= 30) G.image(ic, xx + 2, ry + 3, 24, 15); }
+      else G.fill(xx - 1, ry + 2, 3, rowH - 4, isIn ? 'white' : 'black');
+      if (sel) G.frame(xx - 3, ry + 1, wd + 6, rowH - 2, 'white');
+    });
+    // the playhead
+    if (vid.playing()) { const ph = bx(vid.pos() / 16); G.fill(Math.round(ph), ry, 1, rowH, 'rec'); }
+    G.unclip();
+    // a click: the cue under the pointer picked (and dragged), or a new one there; the wheel scrolls the bars
+    const cueNear = (/** @type {number} */ mx) => cuesL.findIndex(q => q.ch === i && Math.abs(bx(q.bar) - mx) < 7);
+    K.region(gx, ry, gw, rowH, { id: 'vid.tl.row' + i, cursor: 'finger', cmds: ['vid.cueAdd', 'vid.cueBar', 'vid.sel'], tip: 'Channel ' + (i + 1) + ': click to cut or wipe it in or out here, drag a cue to move it',
+      wheel: d => { TL.scroll += d * 2; },
+      down: mx => { const k = cueNear(mx), d = /** @type {any} */ (K.drag); C.exec('vid.sel', { ch: i }); if (k >= 0) { ui.cue = k; if (d) d.cueK = k; return; }
+        const b = barAt(mx), on = spansOf(s, i, end).some(([a, z]) => b >= a && b < z); C.exec('vid.cueAdd', { bar: b, ch: i, do: on ? 'WIPE OUT' : 'WIPE IN', wipe: ui.tryW || 0 }); },
+      move: mx => { const d = /** @type {any} */ (K.drag); if (d && d.cueK != null && d.moved) { const b = barAt(mx), q = vid.cues(M.song)[d.cueK]; if (q && q.bar !== b) { C.exec('vid.cueBar', { k: d.cueK, value: b }, { merge: 'tl.move:' + d.t0 }); d.cueK = vid.cues(M.song).findIndex(x => x.ch === q.ch && x.bar === b && x.do === q.do && (x.wipe | 0) === (q.wipe | 0)); ui.cue = d.cueK; } } } }); // (the cues are new after an edit: found again by what it is)
+  });
+  // under the rows: how to use it, and the bars' scroll
+  const fy = r0 + 4 * (rowH + 2) + 4;
+  K.elide('vid.tl.how', x + 6, fy + 8, w - 12, cuesL.length ? 'CLICK A ROW TO CUT OR WIPE A CHANNEL IN OR OUT THERE · DRAG A CUE TO MOVE IT · ITS SETTINGS BY THE PICTURE' : 'NO CUES: EVERY CHANNEL IS IN ALL SONG. CLICK A ROW TO WIPE THAT CHANNEL IN OR OUT THERE', 'g8', 'small');
+  if (end > vis) K.scrollbar('vid.tl.sb', gx, fy + 16, gw, K.SB(), { axis: 'x', pos: TL.scroll, view: vis, total: end, notch: 4, set: v => { TL.scroll = v; }, tip: 'Scroll the bars' });
+}
+// the picked cue's settings, beside the picture
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
+function cueStrip(x, y, w, h, s) {
+  panel(x, y, w, h, 'THE CUE');
+  const ui = vid.ui(), l = vid.cues(s), k = Math.max(-1, Math.min(l.length - 1, ui.cue | 0)), q = l[k];
+  K.button('vid.tl.words', x + w - 192, y + 3, 90, 18, { cmd: 'vid.cueWords', label: 'WORDS', icon: 'plus' });
+  K.button('vid.tl.add', x + w - 98, y + 3, 90, 18, { cmd: 'vid.cueAdd', label: 'ADD', icon: 'plus' });
+  if (!q) { K.elide('vid.tl.none', x + 10, y + 40, w - 20, 'NO CUE PICKED: CLICK ONE ON THE TIMELINE BELOW, OR A ROW TO MAKE ONE', 'g5', 'small'); return; }
+  const cs = K.cols(x + 10, w - 20, ['1fr', '1fr', '1fr'], 6); let yy = y + 30;
+  K.field('vid.tl.bar', cs[0][0], yy, cs[0][1], 18, bind('vid.cueBar', { k }, { label: 'BAR', lw: 30, fmt: (/** @type {number} */ v) => String(v + 1) }));
+  K.pick('vid.tl.ch', cs[1][0], yy, cs[1][1], 18, bind('vid.cueCh', { k }, { label: 'CH', lw: 24, opts: ['1', '2', '3', '4'] }));
+  K.pick('vid.tl.do', cs[2][0], yy, cs[2][1], 18, bind('vid.cueDo', { k }, { label: null, opts: vid.CUE_DO })); yy += 24;
+  if (q.do === 'WORDS') K.textField('vid.tl.text', x + 10, yy, w - 20, 18, Object.assign(bind('vid.cueText', { k }), { elide: true, set: (/** @type {string} */ v) => C.exec('vid.cueText', { k, value: v }), allowEmpty: true, max: 49 }));
+  else if (/^WIPE/.test(q.do)) {
+    K.button('vid.tl.wipe', cs[0][0], yy, cs[0][1] + cs[1][1] + 6, 18, { cmd: 'vid.wipeSheet', args: { k }, label: vid.wipeName(q.wipe | 0) });
+    K.field('vid.tl.beats', cs[2][0], yy, cs[2][1], 18, bind('vid.cueBeats', { k }, { label: 'BEATS', lw: 40 })); yy += 24;
+    K.field('vid.tl.soft', cs[0][0], yy, cs[0][1], 18, bind('vid.cueSoft', { k }, { label: 'SOFT', lw: 34 }));
+    K.field('vid.tl.edge', cs[1][0], yy, cs[1][1], 18, bind('vid.cueBorder', { k }, { label: 'EDGE', lw: 34 }));
+    K.button('vid.tl.rev', cs[2][0], yy, cs[2][1], 18, { cmd: 'vid.cueRev', args: { k }, icon: 'flip', label: 'REVERSE' });
+  }
+  yy += 28;
+  K.button('vid.tl.play', x + 10, yy, 110, 18, { cmd: 'vid.cuePlay', args: { k }, label: 'PLAY THE CUE', icon: 'play' });
+  K.button('vid.tl.del', x + 126, yy, 90, 18, { cmd: 'vid.cueDel', args: { k }, label: 'DELETE', icon: 'del' });
 }
 // the chip's picture into a rectangle, as SETUP's SCREEN says: SHARP, SOFT, or TV (soft, with its lines)
 /** @param {number} x @param {number} y @param {number} w @param {number} h */
