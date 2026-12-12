@@ -66,3 +66,10 @@ push(presets, op({name: "BUTTERFLY DRONE", cat: "CHAOS", op: {type: "CHAOS", wav
 push(presets, op({name: "SPIRAL GROWL", cat: "CHAOS", op: {type: "CHAOS", wave: 1, pos: 70, posY: 20, env: env(5, 500, 80, 300)}}))
 push(presets, op({name: "LOGISTIC GLITCH", cat: "CHAOS", op: {type: "CHAOS", wave: 2, pos: 110, posY: 0, env: env(1, 300, 60, 150)}}))
 push(presets, op({name: "BOOMERANG WIND", cat: "CHAOS", op: {type: "CHAOS", wave: 3, pos: 90, posY: 100, env: env(400, 800, 80, 1500)}}))
+
+# ---- SHAPER COMPLEX: the west coast's complex oscillator (a modulation oscillator bending the wave, a folder after)
+push(presets, op({name: "WEST COAST PLUCK", cat: "SHAPER", op: {type: "SHAPER", wave: 2, pos: 20, posY: 90, posZ: 64, dens: 20, damp: 43, pw: 0, env: env(1, 500, 0, 300)}}))
+push(presets, op({name: "BONGO FOLD", cat: "SHAPER", op: {type: "SHAPER", wave: 2, pos: 10, posY: 110, posZ: 50, dens: 40, damp: 64, pw: 30, env: env(1, 250, 0, 150)}}))
+push(presets, op({name: "COMPLEX DRONE", cat: "SHAPER", op: {type: "SHAPER", wave: 2, pos: 70, posY: 20, posZ: 80, dens: 35, damp: 21, pw: 50, env: env(600, 900, 90, 1500)}}))
+push(presets, op({name: "FM FOLD BASS", cat: "SHAPER", op: {type: "SHAPER", wave: 2, pos: 40, posY: 50, posZ: 64, dens: 60, damp: 29, pw: 60, env: env(2, 400, 60, 200)}}))
+push(presets, op({name: "BELL FOLDER", cat: "SHAPER", op: {type: "SHAPER", wave: 2, pos: 30, posY: 60, posZ: 40, dens: 70, damp: 57, pw: 0, env: env(1, 2000, 0, 1500)}}))
