@@ -366,6 +366,8 @@ M.DESTS = (() => {
     for (const s of 'ABC') row('PAD ' + k + ' SEND ' + s, 'PADS', 'track', 'lin', 0, 100, 0, 0, 'DRUMS'); }
   V('FILTER SHAPE', 'FILTER', 'lin', 0, 127, 0, 0, 'SHAPE'); // (section 50; appended, as the engine's)
   T('TRACK AZIMUTH', -180, 180); T('TRACK ELEVATION', -90, 90); T('TRACK DISTANCE', 0.5, 50); // (PLACE, section 67; appended, as the engine's)
+  // VIDEO (appended, as the engine's): the VSE-88's channels moved by the routes and lanes, an offset from each one's own value
+  for (let ch = 1; ch <= 4; ++ch) for (const [p, r] of /** @type {[string, number][]} */ ([['FADER', 255], ['ZOOM', 512], ['X', 320], ['Y', 200], ['ROT X', 360], ['ROT Y', 360], ['ROT Z', 360], ['SPEED', 128]])) row('VID ' + ch + ' ' + p, 'VIDEO', 'track', 'lin', -r, r, 0, 0, '');
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -373,9 +375,9 @@ M.destOf = id => M.DESTS.find(x => x.id === id) || null;
 // a route's dst as an id ('CUTOFF'), whatever it was (an older song's number: what it always moved)
 M.destId = dst => typeof dst === 'number' ? (M.DEST_OF_NUMBER[dst] || 'OFF') : dst && M.destOf(dst) ? dst : 'OFF';
 // the MOD page's clusters and the pickers' first level, in order; each destination's group
-M.DEST_GROUPS = ['OP A', 'OP B', 'OP C', 'OP D', 'VOICE', 'FILTER', 'AMP', 'ENVELOPES', 'LFOS', 'DAC', 'SPEECH', 'SINGER', 'CHOIR', 'DRIVER', 'TRACK/MIX', 'INSERTS', 'PADS', 'EFFECTS'];
+M.DEST_GROUPS = ['OP A', 'OP B', 'OP C', 'OP D', 'VOICE', 'FILTER', 'AMP', 'ENVELOPES', 'LFOS', 'DAC', 'SPEECH', 'SINGER', 'CHOIR', 'DRIVER', 'TRACK/MIX', 'INSERTS', 'PADS', 'EFFECTS', 'VIDEO'];
 M.LANE_ONLY = ['PADS']; // groups a lane moves and a route does not (a drum pad's mute: on or off at a step)
-M.DEST_GROUP_NAMES = { VOICE: 'VOICE (EVERY OPERATOR)', 'TRACK/MIX': 'TRACK / MIX' };
+M.DEST_GROUP_NAMES = { VOICE: 'VOICE (EVERY OPERATOR)', 'TRACK/MIX': 'TRACK / MIX', VIDEO: 'VIDEO (THE PICTURE)' };
 M.destsIn = group => M.DESTS.filter(x => x.group === group);
 M.MOD_GROUPS = M.DEST_GROUPS.filter(g => !M.LANE_ONLY.includes(g)).map(g => ({ id: g, name: M.DEST_GROUP_NAMES[g] || g, dsts: M.destsIn(g).map(x => x.id) }));
 M.modGroupOf = dst => { const id = M.destId(dst); return M.MOD_GROUPS.findIndex(x => x.dsts.includes(id)); }; // -1: OFF

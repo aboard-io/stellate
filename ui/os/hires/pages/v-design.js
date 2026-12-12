@@ -260,9 +260,9 @@ const rpan = { prog: -1, y: 0 };
 // cables"): a drag from an output to an input plugs a cable; a drag from a plugged input pulls its plug out, dropped on
 // another input it moves there, anywhere else it is gone. A click, then a click, still works. The inputs where they
 // are this frame (for the drop) and the cable in the hand
-/** @type {{ node: string, port: string, x: number, y: number, w: number, h: number }[]} */
+/** @type {{ node: string, port: number, x: number, y: number, w: number, h: number }[]} */
 const rkIns = [];
-/** @type {{ from: string, out: string, pull: { to: string, in: string } | null, x: number, y: number } | null} */
+/** @type {{ from: string, out: number, pull: { to: string, in: number } | null, x: number, y: number } | null} */
 let rkHand = null;
 /** where a cable in the hand was let go: an input under it takes it; nowhere, a plug pulled out is gone @param {number} mx @param {number} my */
 function rkDrop(mx, my) {

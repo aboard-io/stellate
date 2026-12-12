@@ -648,6 +648,16 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     if (rsrc < 0 || rsrc >= S.nTracks) remixer.process(mainL, mainR, n, clk); // ---- DSP-88 REMIX hook: on the master
     st.remix = remixer.status();
     st.stutter = remixer.active();
+    { // VIDEO's destinations: nothing here to move, the picture's to add (the status's vidMod)
+        static const int dVid = destIndex("VID 1 FADER");
+        st.vidModOn = false;
+        for (int i = 0; i < 32; ++i) {
+            float v = 0;
+            if (dVid > 0) for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].genT) v += tmove(t, dVid + i, 0.f);
+            st.vidMod[i] = v;
+            st.vidModOn = st.vidModOn || v != 0;
+        }
+    }
     master.process(mainL, mainR, n, S.mix, playing, st.mix); // ---- MXA-88 hook: the master section (Master.cpp)
     // a NaN or an infinity in the mix (an effect's feedback fed one, a setting changed mid-block) would stay in every
     // feedback line after it and the host plays NaN as silence: the sound gone until a reload (Paul, 2026-12-12: "the

@@ -210,6 +210,16 @@ std::vector<DestDef> build() {
     put({ "", "", DS_TRACK, DC_LIN, -180, 180, F_T_PLACE, 0, 0, 0, false, "" }, "TRACK AZIMUTH", "TRACK/MIX", 0, 0);
     put({ "", "", DS_TRACK, DC_LIN, -90, 90, F_T_PLACE, 0, 0, 0, false, "" }, "TRACK ELEVATION", "TRACK/MIX", 1, 0);
     put({ "", "", DS_TRACK, DC_LIN, 0.5f, 50, F_T_PLACE, 0, 0, 0, false, "" }, "TRACK DISTANCE", "TRACK/MIX", 2, 0);
+    // VIDEO (appended, the indexes above hold): the picture moved by the same routes and lanes as the sound (Paul,
+    // 2026-12-12: "I should be able to send mods to video as well as to audio"). Each an offset from the channel's own
+    // value, a route at 100 moving it by its whole range either way
+    {
+        static const char* const VP[8] = { "FADER", "ZOOM", "X", "Y", "ROT X", "ROT Y", "ROT Z", "SPEED" };
+        static const float VR[8] = { 255, 512, 320, 200, 360, 360, 360, 128 };
+        for (int ch = 0; ch < 4; ++ch)
+            for (int p = 0; p < 8; ++p)
+                put({ "", "", DS_TRACK, DC_LIN, -VR[p], VR[p], F_T_VID, 0, p, 0, false, "" }, "VID " + std::to_string(ch + 1) + " " + VP[p], "VIDEO", ch, 0);
+    }
     return d;
 }
 } // namespace

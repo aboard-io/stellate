@@ -223,7 +223,7 @@ C.defs('sound', [
     tip: (c, a) => { const d = liveDesign(c, a.k); return 'Open ' + (d ? d.name : 'its design') + ' on DESIGN: its modules, knobs and cables'; },
     gen: (c, r) => { const k = [0, 1, 2, 3].find(q => !!liveDesign(c, q)); return k != null ? { k } : null; },
     run: (c, a) => { const o = opOf(c, a.k), t = (c.s.tables || []).find(x => x && x.name === o.table); if (!t) return;
-      U.design.tool = 5; U.design.prog = t.design; U.design.sel = ''; U.design.view = 1; Host.go('design'); } },
+      U.design.tool = 5; U.design.prog = Number(t.design) | 0; U.design.sel = ''; U.design.view = 1; Host.go('design'); } },
   { id: 'op.rackKnob', args: { k: 'int', n: 'int', value: 'int' }, label: (c, a) => { const d = liveDesign(c, a.k); return ((d && d.knobs) || [])[clamp(a.n | 0, 1, 3)] || 'A KNOB'; }, noIcon: 'a number',
     when: (c, a) => !!liveDesign(c, a.k) && a.n >= 1 && a.n <= 3, whyNot: 'A TABLE operator playing a voice design LIVE: its knobs 2 to 4',
     tip: (c, a) => { const d = liveDesign(c, a.k); return 'Knob ' + ((a.n | 0) + 1) + ' of ' + (d ? d.name : 'its design'); }, range: { min: 0, max: 100 },
@@ -231,7 +231,7 @@ C.defs('sound', [
     gen: (c, r) => { const k = [0, 1, 2, 3].find(q => !!liveDesign(c, q)); return k != null ? { k, n: 1 + rnd(r, 3), value: rnd(r, 101) } : null; },
     run: (c, a) => { const o = opOf(c, a.k), t = (c.s.tables || []).find(x => x && x.name === o.table), d = liveDesign(c, a.k); if (!t || !d) return [];
       const v = (d.defaults || [0, 50, 50, 50]).slice(0, 4); while (v.length < 4) v.push(50); v[clamp(a.n | 0, 1, 3)] = clamp(Math.round(+a.value || 0), 0, 100);
-      return [O.set(['micro', t.design, 'defaults'], v)]; } },
+      return [O.set(['micro', Number(t.design) | 0, 'defaults'], v)]; } },
   { id: 'op.live', args: { k: 'int' }, label: 'LIVE', icon: 'play', when: (c, a) => !!liveDesign(c, a.k), on: (c, a) => !!(opOf(c, a.k) || {}).live,
     whyNot: (c, a) => { const o = opOf(c, a.k); return !o || o.type !== 'TABLE' ? 'A TABLE operator' : 'Its set printed from a voice design with no DELAY: USE on VOICE DESIGN prints one'; },
     tip: (c, a) => { const d = liveDesign(c, a.k); return (opOf(c, a.k) || {}).live ? 'Play the print again: the set, as drawn' : 'Play its voice design itself as the note sounds' + (d ? ': ' + (d.cost || 0) + ' cycles a sample, a voice' : ''); },

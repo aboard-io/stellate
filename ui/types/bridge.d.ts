@@ -16,6 +16,10 @@ interface SpeechNow { f1: number; f2: number; k: string; t: number; word: string
 
 /** the engine's status, about 30 times a second (Studio::status) */
 interface EngineStatus {
+  /** VIDEO's destinations moved by the routes and lanes: 4 channels x FADER ZOOM X Y ROT X ROT Y ROT Z SPEED (absent when nothing moves them) */
+  vidMod?: number[];
+  /** blocks whose mix went NaN or infinite and were zeroed (Process.cpp) */
+  healed?: number;
   tracks?: number; meters: number[]; masterLR?: [number, number]; mts?: string; activity: number[][]; pool: number[];
   transport: Partial<Record<'playing' | 'mode' | 'rec' | 'metro' | 'quant' | 'posSteps' | 'bar' | 'bpm', any>>; fill: boolean;
   speechNow: Partial<SpeechNow> & { f1: number }; glfo?: number; playStep: number[]; playPass?: number[]; cur: number[]; queued: number[];
@@ -86,6 +90,8 @@ interface S88Model {
   replaceSoon(): void;
   /** the whole song sent again, as to an engine that has nothing (after a revive) */
   resendSong(): void;
+  /** the routes' moves on the VSE-88's channels (EngineStatus.vidMod), null when none */
+  vidMod?: number[] | null;
   /** said on the screen when the browser's engine was made again after a failure */
   onRevive?: () => void;
   /** how many times the browser's engine was made again */

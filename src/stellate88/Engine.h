@@ -138,6 +138,8 @@ struct Status {
     bool loopLearn = false;
     float reduction = 0;
     int healed = 0;        // blocks whose mix went NaN or infinite, zeroed with the effects reset (Process.cpp)
+    float vidMod[32] = {}; // the routes' and lanes' moves on the VSE-88's channels (VID n FADER .. SPEED), summed over the tracks
+    bool vidModOn = false;
     bool stutter = false;  // the TRANSITION (the REMIX in the code) is armed or running
     RemixStatus remix;     // ---- DSP-88 TRANSITION
     int scenePending = -1; // a scene launched, waiting for the bar

@@ -6,7 +6,10 @@ const M = window.S88;
 const C = window.S88C;
 const U = window.S88State.U;
 const A = window.S88App;
-const vid = A.vid, rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n), CH = [0, 1, 2, 3], NV = vid.VIEWS.length;
+const vid = A.vid;
+/** the VID channel shown (what MODULATE from a VID control routes to) */
+A.vidSel = () => vid.ui().sel | 0;
+const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n), CH = [0, 1, 2, 3], NV = vid.VIEWS.length;
 A.WIDE.vid = 1;
 // ======================================================================= the commands
 const chGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ ch: rnd(r, 4) });

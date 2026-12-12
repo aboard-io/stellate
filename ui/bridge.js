@@ -426,6 +426,7 @@ function onStatus(raw) {
   for (let t = 0; t < n; ++t) M.meters[t] = st.meters[t];
   M.meters[MAXT] = M.masterMeter = st.meters[n];
   M.mts = st.mts || '';
+  M.vidMod = Array.isArray(st.vidMod) ? st.vidMod : null; // (VIDEO's destinations: what the routes move on the picture, the channels' offsets)
   M.masterLR[0] = st.masterLR ? st.masterLR[0] : M.masterMeter; M.masterLR[1] = st.masterLR ? st.masterLR[1] : M.masterMeter;
   st.activity.forEach((a, t) => M.activity[t].set(a));
   M.pool.fill(0);
