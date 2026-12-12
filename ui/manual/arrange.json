@@ -30,8 +30,8 @@
     {
       "name": "TRANSITIONS",
       "where": "the row under the scenes, over the chords (ARRANGE view)",
-      "text": "The transition track. Click a section's place in the row to pick how the song goes into the next section: STUTTER, SLOWDOWN, BUILD, FILTER DROP and the rest of the TRANSITION's modes, and how many of the section's last bars it takes. As the song plays, the TRANSITION runs over those bars by itself, as a pad pressed in that section would. NONE takes it away.",
-      "cmds": ["section.transition", "section.txLen"]
+      "text": "The transition track. Click a section's place in the row to pick how the song goes into the next: STUTTER, SLOWDOWN, BUILD, FILTER DROP and the rest, and how many of its last bars it takes; it then runs by itself as the song plays. NONE takes it away. The TRANSITIONS button suggests one into every chorus, bridge, solo and the end",
+      "cmds": ["section.transition", "section.txLen", "section.autoTx"]
     },
     {
       "name": "CHORDS",

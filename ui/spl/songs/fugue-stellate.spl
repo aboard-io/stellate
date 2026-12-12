@@ -1,0 +1,54 @@
+spl 2
+# FUGUE ON A SUBJECT OF STELLATE'S, D minor at 72, for four voices, with its film. Written on 2026-12-12 to answer
+# "Can you compose a fugue?": the subject is written here by hand (two bars: up a third and a fifth, a sigh down to the
+# leading note, home); the machine writes the rest from it (phrase.fugue: the answer a fifth up, the countersubject,
+# an episode on the subject's head, a stretto, the close; DEVELOP on each voice). The voices are a harpsichord, a
+# violin, an organ and a cello. The film: a tunnel turning slowly, the parts named as they come in.
+# Run from an empty machine: node tools/spl.js ui/spl/songs/fugue-stellate.spl ui/songs/fugue-stellate.json
+song.init
+song.name value="FUGUE ON A SUBJECT"
+song.bpm value=72
+song.key value=2
+song.scale value="MINOR"
+preset.load for="fx" slot=0 name="SMALL HALL"
+preset.load for="fx" slot=2 name="LONG HALL"
+let voices = [[2, "FM6 HARPSI", "HARPSICHORD"], [5, "CUBE VIOLIN", "VIOLIN"], [3, "CHURCH ORGAN", "ORGAN"], [1, "CUBE CELLO", "CELLO"]]
+let order = []
+for v in voices
+  preset.load for="patch" name=v[1] t=v[0]
+  track.rename t=v[0] value=v[2]
+  track.send t=v[0] k=0 value=24
+  push(order, v[0])
+end
+track.level t=3 value=58
+
+# the subject: D, up to F and E, back to D, a leap to A held; then down the scale to the leading note, and home
+phrase.put t=2 bar=1 bars=2 text="d4@4 f4@2 e4@2 d4@2 a4@6 | g4@2 f4@2 e4@2 d4@2 c#4@4 d4@4"
+phrase.fugue tracks=order bar=1 bars=2 develop=true
+
+# the end: the last section held, slowing (the transition track)
+section.transition k=len(song.sections) - 1 mode="SLOWDOWN"
+section.txLen k=len(song.sections) - 1 value=2
+
+# ---- the film: a slow tunnel, a starfield over it, the parts named as they enter (a bar a part at the start)
+vid.gen ch=3 value=3
+vid.speed ch=3 value=30
+vid.fader ch=3 value=200
+vid.gen ch=2 value=4
+vid.blend ch=2 value=0
+vid.fader ch=2 value=160
+vid.fader ch=1 value=0
+vid.gen ch=0 value=7
+vid.text ch=0 value="FUGUE/ON A SUBJECT"
+vid.font ch=0 value=2
+vid.look ch=0 value=1
+vid.fader ch=0 value=255
+vid.cueWords bar=0 ch=0 value="THE SUBJECT/HARPSICHORD"
+vid.cueWords bar=2 ch=0 value="THE ANSWER/VIOLIN"
+vid.cueWords bar=4 ch=0 value="THE SUBJECT/ORGAN"
+vid.cueWords bar=6 ch=0 value="THE ANSWER/CELLO"
+vid.cueWords bar=8 ch=0 value="EPISODE"
+vid.cueWords bar=12 ch=0 value="STRETTO"
+vid.cueWords bar=14 ch=0 value="FINE"
+section.select k=0
+say "FUGUE ON A SUBJECT: " + len(order) + " VOICES, " + len(song.sections) + " SECTIONS"

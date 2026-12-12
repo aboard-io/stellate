@@ -625,7 +625,7 @@ V.ready = (async () => {
   // the presets, counted as they come: the machine's and the ones saved here
   const count = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ icon, /** @type {string[]} */ kinds, /** @type {string[]} */ words) => { Bt.begin(id, label, { icon });
     return Promise.all(kinds.map(k => L.presetsReady(k))).then(() => Bt.done(id, kinds.map((k, i) => (L.presets[k] || []).length + (L.user[k] || []).length + ' ' + words[i]).join(', '))); };
-  await Promise.all([count('sounds', 'SOUNDS', 'bt:sounds', ['patches', 'kits'], ['SOUNDS', 'KITS']), count('effects', 'EFFECTS', 'bt:effects', ['inserts', 'fx'], ['INSERTS', 'EFFECTS']),
+  await Promise.all([count('sounds', 'SOUNDS', 'bt:sounds', ['patches', 'kits', 'ops'], ['SOUNDS', 'KITS', 'OPERATOR']), count('effects', 'EFFECTS', 'bt:effects', ['inserts', 'fx'], ['INSERTS', 'EFFECTS']),
     count('grooves', 'GROOVES', 'bt:grooves', ['grooves', 'mangles'], ['GROOVES', 'MANGLE SETS'])]);
   // the Stellate band's genres (stellate.js fetches them as it loads)
   if (M.band) { Bt.begin('band', 'STELLATE BAND', { icon: 'pBand' }); try { if (M.band.ready) await M.band.ready; } catch (e) { /* counted below */ } const n = M.band.genres ? M.band.genres().length : 0; if (n) Bt.done('band', n + ' GENRES'); else Bt.done('band', 'NO GENRES', { warn: true }); }

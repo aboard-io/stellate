@@ -180,6 +180,36 @@
   "tracks": 5
  },
  {
+  "file": "quarterly-results.json",
+  "name": "QUARTERLY RESULTS",
+  "kind": "showcase",
+  "about": "The 1988 sales conference song, with its film: a folding SHAPER bass, a resynthesised choir, a transition into every section, a 3D business chart that builds itself, the words on cues, the plasma pulsed by the bass.",
+  "bpm": 112,
+  "bars": 45,
+  "length": "1:36",
+  "tracks": 6
+ },
+ {
+  "file": "fugue-stellate.json",
+  "name": "FUGUE ON A SUBJECT",
+  "kind": "showcase",
+  "about": "A fugue in D minor for harpsichord, violin, organ and cello: the subject written by hand, the rest by the machine from it (the answer, the countersubject, an episode, a stretto). Its film names each part as it comes in.",
+  "bpm": 72,
+  "bars": 16,
+  "length": "0:53",
+  "tracks": 8
+ },
+ {
+  "file": "band-river-road.json",
+  "name": "RIVER ROAD",
+  "kind": "band",
+  "about": "The band's DREAM POP from a lyric of RIVER's, its transitions suggested by ARRANGE, sung as karaoke over a starfield.",
+  "bpm": 96,
+  "bars": 70,
+  "length": "2:55",
+  "tracks": 5
+ },
+ {
   "file": "general-midi.json",
   "name": "GENERAL MIDI",
   "kind": "extra",

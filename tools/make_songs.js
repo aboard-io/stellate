@@ -586,6 +586,9 @@ spl('karaoke-mall.json', 'showcase', 'The VSE-88 karaoke gamble, 1989: five of i
 spl('necklaces.json', 'showcase', 'Grown from the euclid library in SPL: a table of necklaces (beads spread evenly round a ring of steps), each turned for the second half, the tunes walks from the seeded random source. The same piece every run.');
 spl('fugue.json', 'showcase', 'A short fugue in A minor for three voices, written out as plain notes: a subject and a countersubject as lists, and everything else those two moved (the answer, the bass, the major, the stretto).');
 spl('acid-line.json', 'showcase', 'An acid track a part at a time: a line written by hand with slides and accents, its filter on a lane; a second line the ACID mangle writes from a seed; DEVELOP and HUMANIZE on the rest.');
+spl('quarterly-results.json', 'showcase', 'The 1988 sales conference song, with its film: a folding SHAPER bass, a resynthesised choir, a transition into every section, a 3D business chart that builds itself, the words on cues, the plasma pulsed by the bass.');
+spl('fugue-stellate.json', 'showcase', 'A fugue in D minor for harpsichord, violin, organ and cello: the subject written by hand, the rest by the machine from it (the answer, the countersubject, an episode, a stretto). Its film names each part as it comes in.');
+spl('band-river-road.json', 'band', 'The band\'s DREAM POP from a lyric of RIVER\'s, its transitions suggested by ARRANGE, sung as karaoke over a starfield.');
 // (an extra, not a demo: it needs THE GM CARD, 9 MB the machine fetches when the card is put in; the files list it apart
 // and opening it says so first)
 write('general-midi.json', generalMidi(), 'extra', 'THE GM CARD: its drum kit, a fingered bass, a grand piano, strings and a flute, five of its 128 programs. An extra: opening it puts the card in, 9 MB fetched then.', gmPost); idx[idx.length - 1].needs = 'THE GM CARD';

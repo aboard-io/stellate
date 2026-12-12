@@ -153,7 +153,6 @@ function draw(r) {
   // it picks one, its length, or none
   if (!perf) {
     const ty = y, th = 16, LB = [0.25, 0.5, 1, 2, 4, 8];
-    G.fill(c.x, ty, gx - c.x - 2, th, 'g3'); K.label('song.txlab', c.x + 6, ty + th / 2, gx - c.x - 10, 'TRANSITIONS', 'g11', 'small');
     G.fill(gx, ty, gw, th, 'g2'); G.clip(gx, ty, gw, th);
     s.sections.forEach((x, k) => {
       const end = starts[k] + x.bars * (x.repeat || 1), xe = bx(end) - 1; if (xe < gx || bx(starts[k]) > gx + gw) return;
@@ -174,6 +173,7 @@ function draw(r) {
       const full = items.map(it => it.cmd ? Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it) : it);
       K.openMenu('song.txmenu', mx, ty + th + 2, 180, full, full.findIndex(it => /** @type {any} */ (it).on && /** @type {any} */ (it).cmd === 'section.transition'), i => { const it = full[i]; if (it && it.cmd) C.exec(it.cmd, it.args); }, 2);
     };
+    K.button('song.autotx', c.x + 2, ty, gx - c.x - 6, th, { cmd: 'section.autoTx', label: 'TRANSITIONS', icon: null, font: 'small', flat: true });
     K.region(gx, ty, gw, th, { id: 'song.tx', cursor: 'finger', cmds: ['section.transition', 'section.txLen'], tip: 'Transitions: click a section to run one over its last bars into the next', wheel: vwheel, hwheel,
       click: mx => { const k = txAt(/** @type {number} */ (mx)); if (k >= 0) txMenu(k, /** @type {number} */ (mx)); } });
     y += th + 2;

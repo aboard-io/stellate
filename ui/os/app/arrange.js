@@ -38,6 +38,25 @@ C.defs('arrange', [
     tip: (c, a) => a.mode ? 'Into the next section by ' + String(a.mode) + ', over the last bars of ' + sceneName(c.s, a.k) : 'No transition at the end of ' + sceneName(c.s, a.k),
     gen: (c, r) => c.s.sections.length ? { k: rnd(r, c.s.sections.length), mode: r() < 0.2 ? '' : M.REMIX_MODES[rnd(r, M.REMIX_MODES.length)] } : null,
     run: (c, a) => { const was = c.s.sections[a.k].transition; return [O.set(['sections', a.k, 'transition'], a.mode ? Object.assign({ length: '1 BAR', mix: 100, seed: 1 + (a.k | 0) }, was || {}, { mode: String(a.mode) }) : null)]; } },
+  // a transition for every section that leads somewhere, by the names of the scenes (a song the band wrote has none):
+  // a BUILD into a chorus, a peak or a drop; a FILTER DROP into a bridge or a breakdown; a STUTTER into a solo; the
+  // last section slowing to a stop. One undo step; a section that has one keeps it
+  { id: 'section.autoTx', args: {}, label: 'SUGGEST TRANSITIONS', icon: 'plus', when: c => c.s.sections.length > 1, whyNot: 'A song of two sections or more',
+    tip: 'A transition into each chorus, bridge, solo and the end, by the sections\' names', gen: () => ({}),
+    run: c => { const S = c.s.sections, nm = (/** @type {number} */ k) => String(sceneName(c.s, k)).toUpperCase(), ops = [];
+      for (let k = 0; k < S.length; ++k) { if (S[k].transition) continue;
+        const next = k + 1 < S.length ? nm(k + 1) : '', here = nm(k), same = next.split(/[ /]/)[0] === here.split(/[ /]/)[0];
+        let mode = '', length = '1 BAR';
+        if (k === S.length - 1) { mode = 'SLOWDOWN'; length = S[k].bars * (S[k].repeat || 1) >= 4 ? '2 BARS' : '1 BAR'; }
+        else if (same) continue;
+        else if (/^(CHORUS|PEAK|DROP|HOOK)/.test(next)) mode = 'BUILD';
+        else if (/^(BRIDGE|BREAK|BREAKDOWN|MIDDLE)/.test(next)) mode = 'FILTER DROP';
+        else if (/^SOLO/.test(next)) { mode = 'STUTTER'; length = '1/2 BAR'; }
+        else if (/^(VERSE|OUTRO|OUT)/.test(next) && /^(CHORUS|PEAK|DROP)/.test(here)) { mode = 'ECHO OUT'; length = '1/2 BAR'; }
+        if (mode) ops.push(O.set(['sections', k, 'transition'], { mode, length, mix: 100, seed: 1 + k }));
+      }
+      Host.say(ops.length ? 'Transitions into ' + ops.length + (ops.length === 1 ? ' section' : ' sections') : 'No section wanted one');
+      return ops; } },
   { id: 'section.txLen', args: { k: 'int', value: 'int' }, requires: ['arrange.section'], label: (c, a) => a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)] : 'TRANSITION LENGTH', noIcon: 'a length',
     when: (c, a) => hasSec(c, a) && !!c.s.sections[a.k].transition, whyNot: 'Give the section a transition first',
     tip: (c, a) => 'The transition over the last ' + (a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)].toLowerCase() : 'bars') + ' of the section',
