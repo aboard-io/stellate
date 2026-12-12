@@ -393,6 +393,13 @@ function back(op, k, x, y, w, heard, tc) {
     case 'TABLE': { // two faces (14.8): TONE (pitch, unison, pan) and MORPH (X, Y and Z named for the cube's axes, what moves
       // each beside it; MORPH's mode, and an envelope's depth and axis); the box under them is the face's envelope
       const face = U.tableFace[k] | 0;
+      if (op.live && C.can('op.rack', { k })) { // (a rack or a voice design played LIVE: an instrument, its own knobs here and the rack a click away)
+        const k1 = String(((C.describe('op.rackKnob', { k, n: 1 }).label && window.S88App.liveDesignOf ? (window.S88App.liveDesignOf(k) || {}).knobs : null) || [])[0] || 'SHAPE');
+        K.slider('op' + k + '.pos', x, g(row).y, w - 24, 18, opBind(k, 'pos', { label: G.fit(k1, 54, 'ui'), lw: 58, vw: 26, col: tc, tip: 'Knob 1: ' + k1 }));
+        K.button('op' + k + '.rack', x + w - 22, g(row).y, 22, 18, { cmd: 'op.rack', args: { k }, label: '', iconSize: 12 }); row++;
+        [1, 2, 3].forEach(n => { K.slider('op' + k + '.rk' + n, x, g(row).y, w, 18, Object.assign(C.bind('op.rackKnob', { k, n }), { label: G.fit(C.describe('op.rackKnob', { k, n }).label, 54, 'ui'), lw: 58, vw: 26, col: tc })); row++; });
+        ratio(); panVel(); break;
+      }
       K.seg('op' + k + '.face', x, g(row).y, w - 24, 16, { items: [0, 1].map(v => ({ cmd: 'op.face', args: { k, v } })), idOf: v => 'op' + k + '.face' + v, col: 'select', font: 'small' });
       K.button('op' + k + '.edit', x + w - 22, g(row).y, 22, 16, { cmd: 'op.toTable', args: { k }, icon: 'opentable', iconSize: 12, label: '' }); row++;
       const mpick = (/** @type {Rect} */ c) => K.pick('op' + k + '.morph', c.x, c.y, c.w, 18, Object.assign(C.bind('op.morphMode', { k }), { label: 'MORPH', lw: 40, opts: MORPH_MODES, def: 0, short: (/** @type {number} */ v) => MORPH_MODES[v] }));
