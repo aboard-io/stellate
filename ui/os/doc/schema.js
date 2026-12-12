@@ -252,7 +252,7 @@ function build(M) {
     micro: arr(obj({ name: str(24, 'USER') }, { open: true }), 0, 64),
     pron: obj({}, { open: true }), // the song's own pronunciations: a word to ARPAbet ({ read: 'R IY1 D' })
     fold: nul(any(null)), // what the fold-down did to a song of more than eight tracks (section 22; ui/os/doc/fold.js)
-    machine: obj({ expanded: bit(0), gm: bit(0), dac: oneOf(['PERIOD', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C'], 'B'), led: bit(0) }), // dsp: the DSP-88's revision (3.1; missing: B, as an older song sounded) // the machine the song asks for: the EXPANDED card (section 22); the converter, PERIOD (the ISD-88's own) or CLEAN (a hi-fi card, section 20)
+    machine: obj({ expanded: bit(0), gm: bit(0), archive: bit(0), dac: oneOf(['PERIOD', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C'], 'B'), led: bit(0) }), // dsp: the DSP-88's revision (3.1; missing: B, as an older song sounded) // the machine the song asks for: the EXPANDED card (section 22); the converter, PERIOD (the ISD-88's own) or CLEAN (a hi-fi card, section 20)
     // MXA-88 (src/stellate88/Mix.h, Master.h): the master section; every field optional (an old arbiter is ignored)
     mix: obj({ gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), comp: bit(1), glue: num(0, 100, 30),
       tape: num(0, 100, 20), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),

@@ -577,13 +577,17 @@ async function refreshSamples() { // the library comes from samples.json/wav; sa
 
 // ------------------------------------------------------------------ THE GM CARD (section 58)
 // M.cards: the cards of samples in the machine, as the engine says ({GM: {in, programs, drums, samples, bytes}});
-// M.card(name, on) puts one in or takes it out. The song asks for THE GM CARD with song.machine.gm: syncCards (each
-// status) puts it in or takes it out to match, once a change (a failure is said, M.cardError, and not tried again until
-// the song asks again)
+// M.card(name, on) puts one in or takes it out. The song asks for each card by its own bit in song.machine (THE GM CARD
+// machine.gm; THE ARCHIVE CARD, section 72, machine.archive): syncCards (each status) puts one in or takes it out to
+// match, once a change (a failure is said, M.cardError, and not tried again until the song asks again)
 /** @type {Record<string, any>} */
 M.cards = {};
 M.cardError = '';
-let cardBusy = false, cardTried = -1;
+/** the cards of samples the song can ask for: a card's name -> its bit in song.machine */
+M.CARD_BITS = { GM: 'gm', ARCHIVE: 'archive' };
+let cardBusy = false;
+/** @type {Record<string, number>} */
+const cardTried = {};
 M.card = async (name, on) => {
   cardBusy = true;
   try {
@@ -598,11 +602,15 @@ M.card = async (name, on) => {
 };
 M.cardIn = (name = 'GM') => !!(M.cards[name] && M.cards[name].in);
 function syncCards() {
-  const want = M.song && M.song.machine && M.song.machine.gm ? 1 : 0;
-  if (cardBusy || want === (M.cardIn('GM') ? 1 : 0)) { if (!cardBusy && want === (M.cardIn('GM') ? 1 : 0)) cardTried = -1; return; }
-  if (cardTried === want) return; // (tried, and it failed: M.cardError says why)
-  cardTried = want;
-  M.card('GM', want).catch(e => { M.cardError = String(e && e.message || e); });
+  if (cardBusy) return;
+  for (const [name, bit] of Object.entries(M.CARD_BITS)) {
+    const want = M.song && M.song.machine && /** @type {Record<string, unknown>} */ (M.song.machine)[bit] ? 1 : 0;
+    if (want === (M.cardIn(name) ? 1 : 0)) { cardTried[name] = -1; continue; }
+    if (cardTried[name] === want) continue; // (tried, and it failed: M.cardError says why)
+    cardTried[name] = want;
+    M.card(name, want).catch(e => { M.cardError = String(e && e.message || e); });
+    return; // (one at a time)
+  }
 }
 
 // ------------------------------------------------------------------ transport and notes

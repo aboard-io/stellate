@@ -250,3 +250,132 @@ https://zenodo.org/records/1442513, licensed under the Creative Commons Attribut
 scales, four of its singers' vowels were measured into 200 single-cycle frames (their spectral envelopes, at eight
 registers, five vowels and five efforts). Only those frames ship; no recording does. The frames are ours, made from
 theirs, and are released under the same licence. Fetched 2026-12-08.
+
+9. THE ARCHIVE CARD: old spoken word and dance one-shots from archive.org
+--------------------------------------------------------------------------
+THE ARCHIVE CARD (ui/cards/archive.json, ui/cards/archive.bin; section 72) holds 115 one-shots cut
+from 20 recordings on archive.org, each free on the basis named under it: a US sound recording
+published before 1926 (in the public domain in the US under 17 U.S.C. 1401, the Music Modernization
+Act; most are also marked Public Domain Mark 1.0 by the Library of Congress National Jukebox), a
+work of the US government (17 U.S.C. 105), or an item its maker dedicated to the public domain (CC0
+1.0) or marked with the Public Domain Mark. Nothing under any other licence is used; many uploads of
+"breaks" on archive.org carry no free licence and were left out. Cut, cleaned (a high-pass, a
+low-pass and a light FFT de-noise on the old records), trimmed, faded and peak-normalised by
+tools/make_archive_card.py, mono, 22.05 kHz (spoken) or 32 kHz (dance), stored as 8-bit mu-law.
+Those edits are ours and are released into the public domain (CC0 1.0) as far as they are ours. Each
+sample's source, file, time and words are in archive.json. Fetched 2026-12-12.
+
+- Thomas Park - Spoken Word Samples [treetrunk 370] (the NASA and Apollo clips only) (1970/1969 (compiled 2017)), NASA; compiled by Thomas Park
+  https://archive.org/details/SpokenWordSamples
+  Marked: Public Domain Mark 1.0. Basis: Public domain: a work of the United States government (17
+  U.S.C. 105): NASA mission audio and NASA science features; the item is marked Public Domain Mark.
+  Used for: COUNT 10, COUNT 9, COUNT 8, COUNT 6, COUNT 5, COUNT 4, COUNT 3, COUNT 2, COUNT 1, COUNT
+  ZERO, ANN IGNITION SEQUENCE, ANN WE HAVE LIFTOFF, ANN CLEAR THE TOWER, ANN THIS IS HOUSTON, ANN
+  BREAK BREAK, ANN ROGER, PHRASE EAGLE HAS LANDED, PHRASE ONE SMALL STEP, PHRASE ONE GIANT LEAP,
+  PHRASE HAD A PROBLEM, PHRASE UNDER CONTROL, PHRASE FAREWELL AQUARIUS, PHRASE BEAUTIFUL PICTURE,
+  PHRASE UH OH, PHRASE WAIT A MINUTE, PHRASE FLUFFY SNOWBALL, PHRASE 65 MILLION YEARS, PHRASE AND
+  YOU WONDER.
+- Auction sale of a pawnbroker's goods (1904), Harry Spencer (Columbia)
+  https://archive.org/details/loc-jukebox-721123-auction-sale-of-a-pawnbroker-s-goods
+  Marked: Public Domain Mark 1.0. Basis: Public domain in the US: a sound recording published before
+  1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: ANN LADIES AND GENTLEMEN, ANN GOING AT SEVEN.
+- Tuning In On The Radio (1924-04), Broadway Comedy Players
+  https://archive.org/details/78_tuning-in-on-the-radio_broadway-comedy-players_gbia0468885a
+  Marked: none marked (Great 78 Project). Basis: Public domain in the US: a sound recording
+  published before 1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: ANN STAND BY, ANN WILL NOW SING.
+- Duck and Cover (1951), Federal Civil Defense Administration (Archer Productions)
+  https://archive.org/details/gov.ntis.ava11109vnb1
+  Marked: Public Domain (FedFlix, NTIS AVA11109VNB1). Basis: Public domain: a work of the United
+  States government (17 U.S.C. 105): made for the Federal Civil Defense Administration; the item is
+  marked public domain.
+  Used for: ANN OFFICIAL FILM, PHRASE DUCK AND COVER, PHRASE BE SURE, PHRASE WHEN THERE'S DANGER.
+- Victor records for health exercises (1922-06-22), Victor
+  https://archive.org/details/loc-jukebox-62543-victor-records-for-health-exercises
+  Marked: Public Domain Mark 1.0. Basis: Public domain in the US: a sound recording published before
+  1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: ANN EXERCISE NUMBER 9, ANN READY BEGIN.
+- U. S. Army calls (1920-01-26), Victor
+  https://archive.org/details/loc-jukebox-817492-u-s-army-calls
+  Marked: Public Domain Mark 1.0. Basis: Public domain in the US: a sound recording published before
+  1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: ANN REVEILLE, ANN ASSEMBLY, ANN DRILL, ANN RECALL, FX BUGLE REVEILLE, FX BUGLE ASSEMBLY.
+- The raven (1913-06-05), Victor (recitation)
+  https://archive.org/details/loc-jukebox-133400-the-raven
+  Marked: Public Domain Mark 1.0. Basis: Public domain in the US: a sound recording published before
+  1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: PHRASE MIDNIGHT DREARY, PHRASE NOTHING MORE, PHRASE DARKNESS THERE.
+- Charge of the Light Brigade (1909-01-30), Victor (recitation)
+  https://archive.org/details/loc-jukebox-127159-charge-of-the-light-brigade
+  Marked: Public Domain Mark 1.0. Basis: Public domain in the US: a sound recording published before
+  1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: PHRASE HALF A LEAGUE, PHRASE VALLEY OF DEATH, PHRASE FORWARD, PHRASE CHARGE.
+- Why the trusts and bosses oppose the Progressive Party (1912-09-22), Theodore Roosevelt (Victor)
+  https://archive.org/details/loc-jukebox-132149-why-the-trusts-and-bosses-oppose-the-progressive-party
+  Marked: Public Domain Mark 1.0. Basis: Public domain in the US: a sound recording published before
+  1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: PHRASE RIGHTS OF THE PEOPLE.
+- Woodrow Wilson on democratic principles (1912-09-24), Woodrow Wilson (Victor)
+  https://archive.org/details/loc-jukebox-132128-woodrow-wilson-on-democratic-principles
+  Marked: Public Domain Mark 1.0. Basis: Public domain in the US: a sound recording published before
+  1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: PHRASE AWAKENED NATION.
+- Address at Hoboken on return for burial of 5,212 American soldiers (1922-05-24), Warren G. Harding (Victor)
+  https://archive.org/details/loc-jukebox-62295-address-at-hoboken-on-return-for-burial-of-5-212-american-so
+  Marked: Public Domain Mark 1.0. Basis: Public domain in the US: a sound recording published before
+  1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: PHRASE AT WAR BEFORE.
+- Train-time at Pumpkin Center (1919-07-19), Cal Stewart (Victor)
+  https://archive.org/details/loc-jukebox-661592-train-time-at-pumpkin-center
+  Marked: Public Domain Mark 1.0. Basis: Public domain in the US: a sound recording published before
+  1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: PHRASE HERE IT COMES.
+- The Okeh Laughing Record (1922), OKeh
+  https://archive.org/details/78_the-okeh-laughing-record_gbia0046783a
+  Marked: none marked (Great 78 Project). Basis: Public domain in the US: a sound recording
+  published before 1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: LAUGH 1, LAUGH 2, LAUGH 3.
+- beat loops vol 01 (n.d.), sounds of pure destruction
+  https://archive.org/details/BeatLoopsVol01
+  Marked: CC0 1.0. Basis: CC0 1.0: dedicated to the public domain by the recordist.
+  Used for: BREAK 90 A, BREAK 105 C, BREAK 110 D, BREAK 140 F, BREAK 115 G, BREAK MODULE 125.
+- beat loops volume 02 (n.d.), sounds of pure destruction
+  https://archive.org/details/BeatLoopsVolume02
+  Marked: CC0 1.0. Basis: CC0 1.0: dedicated to the public domain by the recordist.
+  Used for: BREAK 97 B, BREAK 125 E, BREAK RHYTHM BOXES 124, BREAK 130 H.
+- ace tone rhythm ace drum loops for download (n.d.), sounds of pure destruction
+  https://archive.org/details/AceToneRhythmAceDrumLoopsForDownload
+  Marked: CC0 1.0. Basis: CC0 1.0: dedicated to the public domain by the recordist (an analog rhythm
+  box, recorded by the uploader).
+  Used for: BREAK ORGAN BOX 120, BREAK ORGAN BOX 135.
+- Mailbox Badger: Public Domain Drum Samples: Volume 1 (2015-05-20), Patrick Callan
+  https://archive.org/details/HeatDish
+  Marked: Public Domain Mark 1.0. Basis: Public Domain Mark 1.0: the drummer's own recordings,
+  marked public domain by him (the preset drums of home keyboards in it are left out).
+  Used for: HIT KICK, HIT KICK TIGHT, HIT SINE KICK, HIT SNARE, HIT SNARE 2, HIT HAT, HIT RIDE, HIT
+  CYMBAL, HIT TOM LOW, HIT TOM HIGH, HIT STICK, HIT TIN CAN, HIT HAND DRUM, HIT SHAKER, HIT BEATBOX
+  KICK, HIT BEATBOX SNARE, HIT BEATBOX HAT.
+- Producer Space - Complete CC0 Sample Library (Dance Vocal Shouts; Vocal Percussion FX) (2016), Producer Space
+  https://archive.org/details/producer-space-cc0-sample-library
+  Marked: CC0 1.0. Basis: CC0 1.0: dedicated to the public domain by Producer Space (its LICENSE.txt
+  in the item).
+  Used for: SHOUT HEY, SHOUT YEAH, SHOUT HO, SHOUT UH, SHOUT OWW, SHOUT COME ON, SHOUT LETS GO,
+  SHOUT HERE WE GO, SHOUT EVERYBODY, SHOUT ALRIGHT, SHOUT CHECK IT OUT, SHOUT HIT IT, SHOUT DROP THE
+  BEAT, SHOUT TURN IT UP, SHOUT BREAK IT DOWN, SHOUT ROCK ON, SHOUT ONE, SHOUT TWO, SHOUT THREE,
+  SHOUT FOUR, FX WHOOSH 1, FX WHOOSH 2, FX WHOOSH 3.
+- Livery stable blues (1917-02-26), Original Dixieland Jazz Band (Victor)
+  https://archive.org/details/loc-jukebox-186254-livery-stable-blues
+  Marked: Public Domain Mark 1.0. Basis: Public domain in the US: a sound recording published before
+  1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: STAB LIVERY END, FX LIVERY BREAK 1, FX LIVERY BREAK 2, FX LIVERY BREAK 3.
+- Tiger rag (1918-03-25), Original Dixieland Jazz Band (Victor)
+  https://archive.org/details/loc-jukebox-28588-tiger-rag
+  Marked: Public Domain Mark 1.0. Basis: Public domain in the US: a sound recording published before
+  1926 (17 U.S.C. 1401, the Music Modernization Act).
+  Used for: STAB TIGER END.
+
+The dance material free on archive.org is drum-machine loops, one drummer's hits, and vocal shouts
+and breaths; there were no free orchestra stabs or risers to be had, so the STABS are the last
+chords of two 1917 and 1918 jazz records, the FX the stop-time breaks of one of them, two bugle
+calls from 1920, and swept breaths.

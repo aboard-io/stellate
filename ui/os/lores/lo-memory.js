@@ -7,11 +7,11 @@
 const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, LO = /** @type {S88LoRes} */ (V.lo), A = window.S88App;
 const B = (/** @type {number | undefined} */ n) => M.bytesText(n || 0);
 LO.add({ key: 'memory', name: 'MEMORY', icon: 'mMEMORY', tab: 'more', hi: 'memory', tip: 'The ROM, the RAM and the card\'s disk as they fill',
-  views: [{ key: 'mem', name: 'MEMORY', covers: ['machine.expanded', 'machine.gm'] }, { key: 'cpu', name: 'CPU', covers: [] }, { key: 'sys', name: 'SYSTEM', covers: [] }],
+  views: [{ key: 'mem', name: 'MEMORY', covers: ['machine.expanded', 'machine.gm', 'machine.archive'] }, { key: 'cpu', name: 'CPU', covers: [] }, { key: 'sys', name: 'SYSTEM', covers: [] }],
   draw(r, p) {
     const v = LO.viewOf('memory');
     if (v === 'cpu' || v === 'sys') { A.memPoll(); const b = LO.header(r, p); LO.form('lo.' + v, b, v === 'cpu' ? cpuRows() : sysRows()); return; }
-    const b = LO.header(r, p), R = V.budgetRaw(), ex = !!(M.song && M.song.machine && M.song.machine.expanded), gm = !!(M.song && M.song.machine && M.song.machine.gm);
+    const b = LO.header(r, p), R = V.budgetRaw(), ex = !!(M.song && M.song.machine && M.song.machine.expanded), gm = !!(M.song && M.song.machine && M.song.machine.gm), ar = !!(M.song && M.song.machine && M.song.machine.archive);
     /** @type {(st: 'rom' | 'ram' | 'disk') => LoRow} */
     const store = st => ({ h: 16, draw: (x, y, w, h) => {
       const size = R[st] || 0, used = R[/** @type {'romUsed' | 'ramUsed' | 'diskUsed'} */ (st + 'Used')] || 0;
@@ -24,6 +24,7 @@ LO.add({ key: 'memory', name: 'MEMORY', icon: 'mMEMORY', tab: 'more', hi: 'memor
       store('rom'), store('ram'), store('disk'),
       { row: [{ btn: { cmd: 'machine.expanded', label: ex ? 'EXPANDED: IN' : 'EXPANDED: OUT', icon: null, on: ex, col: 'select' } }] },
       { row: [{ btn: { cmd: 'machine.gm', label: gm ? 'THE GM CARD: IN' : 'THE GM CARD: OUT', icon: null, on: gm, col: 'select' } }] },
+      { row: [{ btn: { cmd: 'machine.archive', label: ar ? 'THE ARCHIVE CARD: IN' : 'THE ARCHIVE CARD: OUT', icon: null, on: ar, col: 'select' } }] },
       { head: 'ROM CARDS' },
       ...(R.cards || []).map(c => ({ text: c.name + ' ' + B(c.bytes) + (c.used ? ' · PLAYING' : ''), col: c.used ? 'white' : 'g5' })),
       { head: ex ? (without.length ? 'WITHOUT THE CARD' : 'FITS WITHOUT THE CARD') : (unl.length ? 'NOT LOADED' : 'IT ALL FITS') },

@@ -60,6 +60,14 @@
       "cmds": [
         "machine.gm"
       ]
+    },
+    {
+      "name": "THE ARCHIVE CARD",
+      "where": "MEMORY's ARCHIVE slot (LO-RES: THE ARCHIVE CARD: IN/OUT)",
+      "text": "A card of old voices and dance hits from public archives: counts, announcers, phrases, breaks, drum hits and shouts. Put it in here, or from the end of a SAMPLE operator's menu. Its samples come under SPOKEN and DANCE, and it takes nothing from RAM.",
+      "cmds": [
+        "machine.archive"
+      ]
     }
   ],
   "howto": [

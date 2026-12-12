@@ -464,6 +464,10 @@ interface S88AppApi {
   gmFamilies(): { name: string; programs: number[] }[];
   /** the sound a track is given for program p */
   gmPatch(p: number, from: Partial<Patch>): Patch | null;
+  /** THE ARCHIVE CARD (os/app/archive.js, section 72): the card as the engine has it, or null when out */
+  archiveCard(): any;
+  /** the sample categories the card's samples come under */
+  ARCHIVE_CATS: string[];
 }
 interface S88AppApi {
   /** KEY ZONES (os/app/zones.js, section 59): the song's zones (none: the input where it always went) */

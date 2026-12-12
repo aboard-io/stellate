@@ -5,6 +5,7 @@
 #include "Tables.h"
 #include <cstdint>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -54,6 +55,9 @@ struct Bank {
     int loadCard(const std::string& name, const std::string& json, const uint8_t* data, size_t size);
     int dropCard(const std::string& name, bool reindex = true);
     bool hasCard(const std::string& name) const;
+    // the names of every card's samples once put in (kept when it is out: a song that names one plays it silent, not as
+    // the ROM's first sample; THE ARCHIVE CARD's, section 72, have no prefix of their own as THE GM CARD's "GM " is)
+    std::set<std::string> cardNames;
     // Reads tables.json + tables.wav (256-point frames); keeps the built-in sets if they don't parse.
     bool loadTables(const std::string& json, const uint8_t* wav, size_t size);
     void index(); // rebuild groups after adding samples
