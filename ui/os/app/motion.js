@@ -102,7 +102,9 @@ MA.PROPS = [
   { key: 'fill', label: 'FILLED', short: 'FILL', tip: 'Filled, or outline only', min: 0, max: 1, list: ['OUTLINE', 'FILLED'], kinds: ['BOX', 'OVAL', 'POLY'] },
   { key: 'w', label: 'WIDTH', tip: 'How wide it is, in pixels. A solid\'s size', min: 1, max: 640, kinds: ['LINE', 'BOX', 'OVAL', 'POLY'].concat(SOLID) },
   { key: 'h', label: 'HEIGHT', tip: 'How tall it is, in pixels. A line\'s thickness, a letter\'s height', min: 1, max: 400, kinds: ['LINE', 'BOX', 'OVAL', 'POLY', 'TEXT'] },
-  { key: 'n', label: 'SIDES', tip: 'A polygon\'s sides. A solid\'s steps round: fewer is cheaper', min: 3, max: 24, kinds: ['POLY', 'BALL', 'TUBE', 'CONE', 'RING', 'LATHE', 'TEAPOT'] },
+  { key: 'n', label: 'SIDES', tip: 'A polygon\'s sides. A solid\'s steps round: fewer is cheaper', min: 3, max: 24, kinds: ['POLY', 'BALL', 'TUBE', 'CONE', 'RING', 'LATHE', 'TEAPOT', 'CHART'] },
+  { key: 'chart', label: 'CHART', tip: 'Draw the numbers as a pie, bars, a line or an area', min: 0, max: SO.CHARTS.length - 1, list: SO.CHARTS, kinds: ['CHART'], str: true },
+  { key: 'pull', label: 'PULL OUT', short: 'PULL', tip: 'Which pie slice stands out from the rest. 0 is none', min: 0, max: SO.CHART_MAX, kinds: ['CHART'] },
   { key: 'clip', label: 'PICTURE', tip: 'The slot of the clip memory whose picture is the sprite', min: 0, max: 7, list: [0, 1, 2, 3, 4, 5, 6, 7].map(k => 'SLOT ' + (k + 1)), kinds: ['SPRITE'] },
   { key: 'shade', label: 'SHADING', short: 'SHADE', tip: 'Flat faces, smooth shading, or wireframe', min: 0, max: 2, list: MO.SHADES, kinds: SOLID, str: true },
   { key: 'dither', label: 'DITHER', tip: 'Dither between two colours to fake more shades', min: 0, max: 1, list: ['OFF', 'ON'], kinds: SOLID },
@@ -122,20 +124,28 @@ MA.POSE = [
   { key: 'z', label: 'Z', tip: 'Depth in pixels. Negative is closer to the camera', min: -300, max: 999, solid: true },
   { key: 'rx', label: 'TILT', tip: 'Tilt forward or back, in degrees (rotation around X)', min: -1440, max: 1440, solid: true },
   { key: 'ry', label: 'SPIN', tip: 'Rotation around the vertical axis, in degrees (Y)', min: -1440, max: 1440, solid: true },
+  { key: 'g', label: 'GROW', tip: 'How much of the chart is built, 0 to 1000. GROW keys it', min: 0, max: 1000, chart: true },
 ];
-MA.poseOf = sh => sh ? MA.POSE.filter(p => (!p.solid || MO.isSolid(sh.kind)) && (!p.path || (sh.path || []).length > 1)) : [];
+MA.poseOf = sh => sh ? MA.POSE.filter(p => (!p.solid || MO.isSolid(sh.kind)) && (!p.path || (sh.path || []).length > 1) && (!p.chart || sh.kind === 'CHART')) : [];
+// a pose's number held to its range (a key's place, size, turn; along the path and GROW in thousandths)
+/** @type {Record<string, number[]>} */
+const LIM = { s: [1, 1600], p: [0, 1000], g: [0, 1000], x: [-999, 999], y: [-999, 999], z: [-999, 999] };
+const poseClamp = (/** @type {string} */ k, /** @type {number} */ v) => { const l = LIM[k] || [-3600, 3600]; return clamp(Math.round(v || 0), l[0], l[1]); };
+// a shape's pose at t, with a chart's GROW
+/** @param {MotionShape} sh @param {number} t */
+const poseOfAt = (sh, t) => { const p = MO.poseAt(sh, t, []); if (sh.kind === 'CHART') p.g = SO.growAt(sh, t); return p; };
 const poseSpec = (/** @type {unknown} */ key) => MA.POSE.find(p => p.key === key) || null;
 // the picked shape's pose at the cursor, whole numbers (what a new key there would hold)
-MA.poseNow = s => { const sh = MA.shape(s), sc = MA.scene(s); if (!sh || !sc) return null; const p = MO.poseAt(sh, MA.at(s), []), out = /** @type {any} */ ({}); for (const q of MA.POSE) out[q.key] = clamp(Math.round(p[q.key] || 0), q.key === 's' ? 1 : -3600, 3600); out.p = clamp(out.p, 0, 1000); return out; };
+MA.poseNow = s => { const sh = MA.shape(s), sc = MA.scene(s); if (!sh || !sc) return null; const p = poseOfAt(sh, MA.at(s)), out = /** @type {any} */ ({}); for (const q of MA.POSE) out[q.key] = clamp(Math.round(p[q.key] || 0), q.key === 's' ? 1 : -3600, 3600); out.p = clamp(out.p, 0, 1000); out.g = clamp(out.g, 0, 1000); return out; };
 // the key at the cursor (its place in the shape's keys; -1: none), the key at or before it
 MA.keyAt = s => { const sh = MA.shape(s), t = MA.at(s); return sh ? sh.keys.findIndex(k => k.t === t) : -1; };
 MA.keyBefore = s => { const sh = MA.shape(s), t = MA.at(s); if (!sh) return -1; let at = 0; sh.keys.forEach((k, i) => { if (k.t <= t) at = i; }); return at; };
 // the shape with a key at the cursor holding these numbers over its pose there (a key there already: changed)
 /** @param {Song} s @param {MotionShape} sh @param {Record<string, number>} vals */
 const putKey = (s, sh, vals) => {
-  const t = MA.at(s), pose = MO.poseAt(sh, t, []), at = sh.keys.findIndex(k => k.t === t), before = sh.keys.filter(k => k.t <= t).pop();
+  const t = MA.at(s), pose = poseOfAt(sh, t), at = sh.keys.findIndex(k => k.t === t), before = sh.keys.filter(k => k.t <= t).pop();
   const key = at >= 0 ? sh.keys[at] : Object.assign(MO.defKey(t), { ease: before ? before.ease : 'LINEAR' });
-  for (const q of MA.POSE) { const v = vals[q.key] != null ? +vals[q.key] : at >= 0 ? key[q.key] : pose[q.key]; key[q.key] = clamp(Math.round(v || 0), q.key === 's' ? 1 : q.key === 'p' ? 0 : q.key === 'x' || q.key === 'y' || q.key === 'z' ? -999 : -3600, q.key === 's' ? 1600 : q.key === 'p' ? 1000 : q.key === 'x' || q.key === 'y' || q.key === 'z' ? 999 : 3600); }
+  for (const q of MA.POSE) { if (q.chart && sh.kind !== 'CHART') continue; const v = vals[q.key] != null ? +vals[q.key] : at >= 0 ? (key[q.key] == null && q.key === 'g' ? 1000 : key[q.key]) : pose[q.key]; key[q.key] = poseClamp(q.key, v); }
   if (at < 0) { if (sh.keys.length >= MO.MAX_KEYS) return false; sh.keys.push(key); sh.keys.sort((a, b) => a.t - b.t); }
   return true;
 };
@@ -150,8 +160,13 @@ const made = (kind, a) => {
   if (a.text != null) sh.text = String(a.text).toUpperCase().slice(0, 24);
   if (a.w != null) sh.w = clamp(a.w | 0, 1, 640); if (a.h != null) sh.h = clamp(a.h | 0, 1, 400); if (a.col != null) sh.col = clamp(a.col | 0, 0, 255); if (a.n != null) sh.n = clamp(a.n | 0, 3, 24);
   if (a.x != null) k.x = clamp(a.x | 0, -999, 999); if (a.y != null) k.y = clamp(a.y | 0, -999, 999);
+  if (kind === 'CHART') { // (its numbers, its style; turned to show its top: a pie tipped toward you, the others a three-quarter view too)
+    if (a.data != null) sh.data = chartText(a.data); const st = String(a.chart || '').toUpperCase(); if (SO.CHARTS.includes(st)) sh.chart = st;
+    k.rx = sh.chart === 'PIE' ? 35 : 12; k.ry = sh.chart === 'PIE' ? 0 : -25;
+  }
   return sh;
 };
+const chartText = (/** @type {unknown} */ v) => String(v == null ? '' : v).toUpperCase().slice(0, 64);
 // ======================================================================= the camera keyed (43.34)
 // a camera key's numbers and their ranges: the camera (CAM), the room, the two lights (LIGHT)
 /** @returns {Record<string, number[]>} */
@@ -194,9 +209,30 @@ const needShape = c => !has(c) ? ['motion.new', {}] : picked(c) ? null : ['motio
 /** @type {(c: CommandCtx) => [string, object] | null} */
 const needSolid = c => { const sh = MA.shape(c.s); return !has(c) ? ['motion.new', {}] : sh && MO.isSolid(sh.kind) ? null : ['solid.add', { kind: 'CUBE' }]; };
 const NO_SCENE = 'No scene here yet. NEW SCENE makes one', NO_SHAPE = 'Add a shape first';
-const room = (/** @type {CommandCtx} */ c) => { const sc = MA.scene(c.s); return !!sc && sc.shapes.length < MO.MAX_SHAPES; };
+// room for one more (the chip is sent sixteen solids and shapes at most, a chart one a piece); for these too
+const room = (/** @type {CommandCtx} */ c, /** @type {number} */ more = 1) => { const sc = MA.scene(c.s); return !!sc && MO.chipShapes(sc) + more <= MO.MAX_SHAPES; };
+const isChart = (/** @type {CommandCtx} */ c) => { const sh = MA.shape(c.s); return !!sh && sh.kind === 'CHART'; };
+/** @type {(c: CommandCtx) => [string, object] | null} */
+const needChart = c => !has(c) ? ['motion.new', {}] : isChart(c) ? null : ['solid.add', { kind: 'CHART' }];
+const NO_ROOM = 'A scene holds ' + MO.MAX_SHAPES + ' solids at most. A chart takes one a slice';
 const addArgs = { kind: 'str', text: 'str?', x: 'int?', y: 'int?', w: 'int?', h: 'int?', col: 'int?', n: 'int?' };
-const solidArgs = Object.assign({}, addArgs, { kind: 'str?', item: 'str?', mesh: 'str?' });
+const solidArgs = Object.assign({}, addArgs, { kind: 'str?', item: 'str?', mesh: 'str?', data: 'str?', chart: 'str?' });
+// the pieces a chart would be: its numbers changed to these
+const piecesOf = (/** @type {MotionShape} */ sh, /** @type {unknown} */ data) => SO.chart(data === undefined ? sh : Object.assign({}, sh, { data: chartText(data) })).pieces.length;
+// GROW: keys over the first beats (a bar, unless told), the chart's pieces sized up one after another, each popping in
+// over its own stretch; the pose between kept as it was (a spin goes on turning), the keys after it left
+/** @param {MotionShape} sh @param {MotionScene} sc @param {unknown} beats */
+const growKeys = (sh, sc, beats) => {
+  const n = SO.chart(sh).pieces.filter((/** @type {any} */ p) => p.grow).length, span = clamp(beats == null ? 16 : (/** @type {number} */ (beats) | 0) * 4, n, MO.len(sc));
+  const times = /** @type {number[]} */ ([]); for (let k = 0; k <= n; ++k) times.push(Math.round(k * span / n));
+  const poses = times.map(t => poseOfAt(sh, t)), easeAt = (/** @type {number} */ t) => { const b = sh.keys.filter(q => q.t <= t).pop(); return b ? b.ease : 'LINEAR'; };
+  const same = (/** @type {any} */ p, /** @type {any} */ q) => MA.POSE.every(d => d.key === 'g' || Math.round(p[d.key] || 0) === Math.round(q[d.key] || 0));
+  const keys = times.map((t, k) => { const key = /** @type {MotionKey} */ (MO.defKey(t)); for (const d of MA.POSE) if (d.key !== 'g') key[d.key] = poseClamp(d.key, poses[k][d.key]);
+    key.g = Math.round(1000 * k / n); key.ease = k < n && same(poses[k], poses[k + 1]) ? 'EASE OUT' : easeAt(t); return key; });
+  const all = keys.concat(sh.keys.filter(q => q.t > span).map(q => { const c = Object.assign({}, q); delete c.g; return c; }));
+  if (all.length > MO.MAX_KEYS) return false;
+  sh.keys = all; return true;
+};
 // the shape solid.add makes (null: none such): a kind of SOLID's own; the LIBRARY's item (one of SOLID's own kinds
 // with its sides or its letters, or a MODEL by its name); a model brought in, its mesh packed
 /** @param {CommandArgs} a @returns {MotionShape | null} */
@@ -244,8 +280,8 @@ C.defs('vid', [
   // mesh packed, its name in text): one undo step, the library closed to show it on the stage
   { id: 'solid.add', needs: needScene, args: solidArgs, label: (c, a) => a.item ? itemName(a) : a.kind ? String(a.kind) : 'ADD A SOLID', noIcon: 'its name',
     tip: (c, a) => a.item ? 'Add ' + itemName(a).toLowerCase() + (LIB.get(a.item) ? ', from ' + LIB.get(a.item).folder.toLowerCase() : '') : 'Add ' + (ADD_TIPS[String(a.kind)] || 'a solid to the stage'),
-    when: (c, a) => room(c) && (a.item != null ? !!solidOf(a) : a.kind == null || (SOLID.includes(String(a.kind).toUpperCase()) && String(a.kind).toUpperCase() !== 'MODEL')), whyNot: c => !has(c) ? NO_SCENE : 'A scene holds ' + MO.MAX_SHAPES + ' shapes at most',
-    gen: (c, r) => !room(c) ? null : r() < 0.5 ? { kind: SOLID[rnd(r, SOLID.length - 1)] } : { item: LIB.items()[rnd(r, LIB.items().length)].id },
+    when: (c, a) => room(c, String(a.kind || '').toUpperCase() === 'CHART' && a.item == null ? piecesOf(made('CHART', a), undefined) : 1) && (a.item != null ? !!solidOf(a) : a.kind == null || (SOLID.includes(String(a.kind).toUpperCase()) && String(a.kind).toUpperCase() !== 'MODEL')), whyNot: c => !has(c) ? NO_SCENE : NO_ROOM,
+    gen: (c, r) => { if (!room(c)) return null; const ks = SOLID.filter(k => k !== 'MODEL' && (k !== 'CHART' || room(c, SO.CHART_MAX + 1))); return r() < 0.5 ? { kind: ks[rnd(r, ks.length)] } : { item: LIB.items()[rnd(r, LIB.items().length)].id }; },
     run: (c, a) => { const sh = solidOf(a); if (!sh) return []; const u = MA.ui(); return edit(c.s, sc => { sc.shapes.push(sh); u.sel = sc.shapes.length - 1; u.lib = 0; }); } },
   // the LIBRARY (43.34): its folders, the words found, a model of one's own brought in
   { id: 'solid.lib', needs: needScene, args: { on: 'int?' }, label: 'LIBRARY', icon: 'folder', tip: 'Browse hundreds of 3D models. Click again to go back', when: has, whyNot: NO_SCENE,
@@ -283,7 +319,7 @@ C.defs('vid', [
   { id: 'motion.keyGo', needs: needShape, args: { d: 'int' }, label: (c, a) => (a.d | 0) < 0 ? 'THE KEY BEFORE' : 'THE NEXT KEY', icon: (c, a) => (a.d | 0) < 0 ? 'left' : 'right', tip: (c, a) => 'The cursor to the shape\'s ' + ((a.d | 0) < 0 ? 'key before' : 'next key'),
     when: picked, whyNot: NO_SHAPE, gen: (c, r) => picked(c) ? { d: r() < 0.5 ? -1 : 1 } : null,
     run: (c, a) => { const sh = MA.shape(c.s), t = MA.at(c.s); if (!sh) return; const l = sh.keys.map(k => k.t), to = (a.d | 0) < 0 ? l.filter(q => q < t).pop() : l.find(q => q > t); if (to != null) MA.ui().at = to; } },
-  { id: 'motion.key', needs: needShape, args: { x: 'num?', y: 'num?', z: 'num?', s: 'num?', r: 'num?', rx: 'num?', ry: 'num?', p: 'num?' }, label: 'KEY', short: '+ KEY', icon: 'plus', tip: 'A key at the cursor: the shape\'s pose there, with what you give',
+  { id: 'motion.key', needs: needShape, args: { x: 'num?', y: 'num?', z: 'num?', s: 'num?', r: 'num?', rx: 'num?', ry: 'num?', p: 'num?', g: 'num?' }, label: 'KEY', short: '+ KEY', icon: 'plus', tip: 'A key at the cursor: the shape\'s pose there, with what you give',
     when: c => { const sh = MA.shape(c.s); return !!sh && (MA.keyAt(c.s) >= 0 || sh.keys.length < MO.MAX_KEYS); }, whyNot: c => picked(c) ? 'A shape holds ' + MO.MAX_KEYS + ' keys at most' : NO_SHAPE,
     gen: (c, r) => picked(c) ? { x: 20 + rnd(r, 280), y: 20 + rnd(r, 160) } : null, run: (c, a) => editShape(c.s, sh => putKey(c.s, sh, /** @type {any} */ (a))) },
   { id: 'motion.pose', needs: needShape, args: { key: 'str', value: 'num' }, label: (c, a) => { const p = poseSpec(a.key); return p ? p.label : 'A POSE'; }, noIcon: 'a number', tip: (c, a) => { const p = poseSpec(a.key); return p ? p.tip : 'A number of the pose at the cursor'; },
@@ -348,16 +384,26 @@ C.defs('vid', [
     gen: (c, r) => { const sh = MA.shape(c.s); return sh && MO.isSolid(sh.kind) ? { turns: 1 + rnd(r, 2) } : null; },
     run: (c, a) => editShape(c.s, (sh, sc) => { const k0 = sh.keys[0], tip = a.tip == null ? (k0.rx || 20) : clamp(a.tip | 0, -360, 360), n = clamp(a.turns == null ? 1 : a.turns | 0, -4, 4) || 1;
       sh.keys = [Object.assign({}, k0, { t: 0, rx: tip, ry: 0, ease: 'LINEAR', wait: 0 }), Object.assign({}, k0, { t: MO.len(sc), rx: tip, ry: 360 * n, ease: 'LINEAR', wait: 0 })]; }) },
+  // ---- CHART: business graphics in 3D (solid-core.js): its numbers typed, built up piece by piece
+  { id: 'solid.data', needs: needChart, args: { value: 'str' }, label: 'THE NUMBERS', noIcon: 'text', tip: 'The chart\'s numbers, each with a name if you like: SALES 12, RENT 7',
+    when: (c, a) => { const sh = MA.shape(c.s); return !!sh && sh.kind === 'CHART' && (a.value == null || room(c, piecesOf(sh, a.value) - piecesOf(sh, undefined))); },
+    whyNot: c => isChart(c) ? NO_ROOM : 'Pick a chart first', get: c => { const sh = MA.shape(c.s); return sh ? String(sh.data == null ? SO.CHART_DATA : sh.data) : ''; },
+    gen: (c, r) => isChart(c) ? { value: ['SALES 12, RENT 7, ADS 4', '12 7 4 9', 'JAN 3 FEB 5 MAR 8 APR 6', '5 3'][rnd(r, 4)] } : null,
+    run: (c, a) => editShape(c.s, sh => { sh.data = chartText(a.value); }) },
+  { id: 'solid.grow', needs: needChart, args: { beats: 'int?' }, label: 'GROW', icon: 'up', tip: 'Build the chart up a piece at a time over its first bar (adds keys)',
+    when: isChart, whyNot: 'Pick a chart first', gen: (c, r) => isChart(c) ? { beats: 1 + rnd(r, 8) } : null,
+    run: (c, a) => editShape(c.s, (sh, sc) => growKeys(sh, sc, a.beats)) },
 ]);
 /** @type {Record<string, string>} */
 const ADD_TIPS = { LINE: 'a line', BOX: 'a box', OVAL: 'an oval', POLY: 'a polygon: so many sides, or corners you draw', TEXT: 'a line of text in the drawing letters', SPRITE: 'a PAINT picture as a sprite: its part that is not key',
-  CUBE: 'a cube', BALL: 'a ball', TUBE: 'a tube', CONE: 'a cone', RING: 'a ring', LATHE: 'a lathe: a profile you draw, turned about its axis', LETTER: 'letters, extruded', TEAPOT: 'the teapot, the graphics labs\' old test object', MODEL: 'the library\'s solid' };
+  CUBE: 'a cube', BALL: 'a ball', TUBE: 'a tube', CONE: 'a cone', RING: 'a ring', LATHE: 'a lathe: a profile you draw, turned about its axis', LETTER: 'letters, extruded', TEAPOT: 'the teapot, the graphics labs\' old test object', MODEL: 'the library\'s solid',
+  CHART: 'a chart: numbers you type, drawn as a pie, bars or a line' };
 /** @type {Record<string, [string, string, number, number]>} */
 const CAM = { yaw: ['ORBIT', 'Camera orbit around the center, in degrees', -360, 360], pitch: ['CAM TILT', 'Camera tilt, looking down, in degrees', -90, 90], eye: ['DISTANCE', 'Camera distance. Closer gives stronger perspective', 64, 4000] };
 /** @type {Record<string, [string, string, number, number]>} */
 const LIGHT = { az: ['ANGLE', 'Light direction around the scene, in degrees (0 is front)', -360, 360], el: ['HEIGHT', 'Light height, in degrees', -90, 90], level: ['LEVEL', 'Light brightness. 0 is off', 0, 100] };
 MA.CAM = CAM; MA.LIGHT = LIGHT;
-MA.nameOf = sh => sh.kind === 'TEXT' || sh.kind === 'LETTER' ? sh.kind + ' ' + String(sh.text || '').slice(0, 8) : sh.kind === 'MODEL' ? (sh.item === 'IMPORT' ? String(sh.text || 'MODEL') : (LIB.get(sh.item) || { name: 'MODEL' }).name) : sh.kind;
+MA.nameOf = sh => sh.kind === 'CHART' ? (SO.CHARTS.includes(sh.chart) ? sh.chart : 'PIE') + ' CHART' : sh.kind === 'TEXT' || sh.kind === 'LETTER' ? sh.kind + ' ' + String(sh.text || '').slice(0, 8) : sh.kind === 'MODEL' ? (sh.item === 'IMPORT' ? String(sh.text || 'MODEL') : (LIB.get(sh.item) || { name: 'MODEL' }).name) : sh.kind;
 // ======================================================================= the LIBRARY (solid-lib.js)
 // the items shown: the words found in every folder, or the folder's
 MA.libItems = () => { const u = MA.ui(); return u.q ? LIB.find(u.q, null) : LIB.inFolder(LIB.FOLDERS[clamp(u.folder | 0, 0, LIB.FOLDERS.length - 1)]); };

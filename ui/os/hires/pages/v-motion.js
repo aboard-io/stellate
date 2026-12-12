@@ -143,7 +143,7 @@ function tabs(x, y, w, scene) {
 }
 // ======================================================================= the panel, down the right
 const SHORT = /** @type {Record<string, string>} */ ({ SPRITE: 'SPRT', LETTER: 'LETR', TEAPOT: 'TPOT' });
-const shortOf = (/** @type {MotionShape} */ q) => q.kind === 'MODEL' ? MA.nameOf(q).replace(/[^A-Z0-9]/g, '') || 'MODL' : SHORT[q.kind] || q.kind;
+const shortOf = (/** @type {MotionShape} */ q) => q.kind === 'CHART' ? MA.nameOf(q).split(' ')[0] : q.kind === 'MODEL' ? MA.nameOf(q).replace(/[^A-Z0-9]/g, '') || 'MODL' : SHORT[q.kind] || q.kind;
 /** a setting of the shape, or a number of its pose: a choice as a list, a number as a bar
  * @param {string} cmd @param {any} q @param {number} x @param {number} y @param {number} w */
 function control(cmd, q, x, y, w) {
@@ -168,9 +168,10 @@ function panel(solid, x, y, w, h) {
     return;
   }
   // the shapes to add: MOTION's kinds; SOLID's LIBRARY (where the stage is) and a model of one's own
-  if (solid) { const cs = K.cols(x + 6, w - 12, ['2fr', '1fr'], 2);
+  if (solid) { const cs = K.cols(x + 6, w - 12, ['2fr', '1fr', '1fr'], 2);
     K.button('motion.lib', cs[0][0], yy, cs[0][1], 20, { cmd: 'solid.lib', label: 'LIBRARY', on: !!u.lib, font: 'small', primary: !u.lib });
-    K.button('motion.import', cs[1][0], yy, cs[1][1], 20, { cmd: 'solid.import', label: 'IMPORT', font: 'small' });
+    K.button('motion.chart', cs[1][0], yy, cs[1][1], 20, { cmd: 'solid.add', args: { kind: 'CHART' }, label: 'CHART', font: 'small' });
+    K.button('motion.import', cs[2][0], yy, cs[2][1], 20, { cmd: 'solid.import', label: 'IMPORT', font: 'small' });
     yy += 26; }
   else { const kinds = MO.KINDS, per = kinds.length, aw = Math.floor((w - 12) / per);
     kinds.forEach((/** @type {string} */ kind, /** @type {number} */ i) => K.button('motion.add.' + kind, x + 6 + (i % per) * aw, yy + Math.floor(i / per) * 22, aw - 2, 20, { cmd: 'motion.add', args: { kind }, label: kind, font: 'small' }));
@@ -219,6 +220,12 @@ function panel(solid, x, y, w, h) {
     if (sh.kind === 'TEXT' || sh.kind === 'LETTER') {
       K.textField('motion.text', x + 6, yy, w - 12, 18, { cmd: 'motion.text', get: () => { const q = MA.shape(M.song); return q ? q.text || '' : ''; }, set: (/** @type {string} */ v) => C.exec('motion.text', { value: v }), upper: true, allowEmpty: true, max: sh.kind === 'LETTER' ? 8 : 24,
         placeholder: 'the words', tip: C.tipOf('motion.text'), font: 'ui' });
+      yy += 22;
+    }
+    if (sh.kind === 'CHART') { // its numbers, typed; GROW: keys that build it up a piece at a time
+      K.textField('motion.data', x + 6, yy, w - 12 - 74, 18, { cmd: 'solid.data', get: () => { const q = MA.shape(M.song); return q ? String(q.data == null ? '' : q.data) : ''; }, set: (/** @type {string} */ v) => C.exec('solid.data', { value: v }), upper: true, allowEmpty: true, max: 64,
+        placeholder: 'the numbers', tip: C.tipOf('solid.data'), font: 'ui' });
+      K.button('motion.grow', x + w - 6 - 70, yy - 1, 70, 20, { cmd: 'solid.grow', label: 'GROW', icon: undefined, font: 'small' });
       yy += 22;
     }
     // the key at or before the cursor: how it leaves, whether it waits; then the pose at the cursor (a change is a key there)
