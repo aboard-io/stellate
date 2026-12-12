@@ -55,7 +55,7 @@ interface EngineBudget {
   period: { ram: number; ramUsed: number; pool: number; over: boolean | number; out: { kind: string; name: string; bytes: number; why: string }[] };
 }
 /** the browser's worklet's own timing, added to the cpu call's answer (ui/worklet.js): its whole process() */
-interface WorkletTiming { ms: number; peak: number; late: number; blocks: number }
+interface WorkletTiming { ms: number; peak: number; late: number; blocks: number; slow?: { cmd: string; ms: number } | null }
 /** the last second's work, ms, by part (the 'cpu' call, src/stellate88/Prof.h: section 22.10) */
 interface EngineCpu {
   ready: boolean | number; seconds: number; blockMs: number; blocks: number; late: number; total: number; peak: number;
@@ -84,6 +84,12 @@ interface S88Model {
   songForEngine(): string;
   replaceAtBar: boolean;
   replaceSoon(): void;
+  /** the whole song sent again, as to an engine that has nothing (after a revive) */
+  resendSong(): void;
+  /** said on the screen when the browser's engine was made again after a failure */
+  onRevive?: () => void;
+  /** how many times the browser's engine was made again */
+  revived?: number;
   flush(): void;
   commit(): void;
   updateFx(k?: unknown): void;

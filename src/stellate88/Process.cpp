@@ -649,6 +649,22 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     st.remix = remixer.status();
     st.stutter = remixer.active();
     master.process(mainL, mainR, n, S.mix, playing, st.mix); // ---- MXA-88 hook: the master section (Master.cpp)
+    // a NaN or an infinity in the mix (an effect's feedback fed one, a setting changed mid-block) would stay in every
+    // feedback line after it and the host plays NaN as silence: the sound gone until a reload (Paul, 2026-12-12: "the
+    // audio cuts out and I have to reload"). Caught here, the block is zeroed and every line that keeps a past is
+    // cleared, so it costs one block, not the session; counted in the status (healed)
+    {
+        bool bad = false;
+        for (int i = 0; i < n && !bad; ++i) bad = !std::isfinite(mainL[i]) || !std::isfinite(mainR[i]);
+        if (bad) {
+            std::fill(mainL, mainL + n, 0.f);
+            std::fill(mainR, mainR + n, 0.f);
+            for (auto& f : fx) f.reset();
+            hushInserts();
+            master.reset();
+            ++st.healed;
+        }
+    }
     if (S.machine.led) led.process(mainL, mainR, n); // (section 68: the LED low-pass, last)
     if (monitorMono) for (int i = 0; i < n; ++i) { const float m = (mainL[i] + mainR[i]) * 0.5f; mainL[i] = mainR[i] = m; } // (section 35: MONO, a listen)
     prof.acc.master += profNowMs() - tp;

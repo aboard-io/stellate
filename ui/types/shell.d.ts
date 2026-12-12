@@ -100,6 +100,8 @@ interface S88WebApi {
   removeEventListener(name: string, fn: (json: string) => void): void;
   /** the sound started (after a gesture) */
   start(): boolean;
+  /** the engine's node made again, the ROMs and the song put back (after a failure; web-backend.js) */
+  revive?(): Promise<void>;
   /** the audio context, null before it is made (the native machine's is a stand-in: only its state and its rate) */
   context(): AudioContext | null;
   ready(): Promise<void>;

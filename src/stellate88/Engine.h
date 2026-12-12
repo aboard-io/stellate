@@ -137,6 +137,7 @@ struct Status {
     int loopSel = 0, loopCc = 80;
     bool loopLearn = false;
     float reduction = 0;
+    int healed = 0;        // blocks whose mix went NaN or infinite, zeroed with the effects reset (Process.cpp)
     bool stutter = false;  // the TRANSITION (the REMIX in the code) is armed or running
     RemixStatus remix;     // ---- DSP-88 TRANSITION
     int scenePending = -1; // a scene launched, waiting for the bar

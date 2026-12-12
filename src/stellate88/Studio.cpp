@@ -1144,6 +1144,7 @@ std::string Studio::statusJson(bool withTape) const {
     o += ",\"loopScene\":"; o += s.mode == 0 ? "true" : "false";
     o += ",\"stutter\":"; o += s.stutter ? "true" : "false";
     o += ",\"reduction\":"; num(s.reduction);
+    o += ",\"healed\":"; num(float(s.healed));
     // ---- MXA-88 hook: the MIX page's bands and master meters; the TRANSITION (`remix`)
     {
         const MixStatus& m = s.mix;

@@ -331,6 +331,8 @@ const sendSong = () => {
 // the next song sent goes in at the next bar while playing (replaceSong), not at once (setSong)
 M.replaceAtBar = false;
 M.replaceSoon = () => { M.replaceAtBar = true; };
+// the whole song sent again, as to an engine that has nothing (the browser's, made again after a failure: web-backend.js revive)
+M.resendSong = () => { sent = null; M.commit(); };
 M.flush = () => { if (commitTimer) { clearTimeout(commitTimer); sendSong(); } };
 M.commit = () => {
   if (commitTimer) return;

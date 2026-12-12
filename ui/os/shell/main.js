@@ -10,6 +10,8 @@ const { ROW1, ROW2, chart, sceneName, QW, Z, zTwo, zBusy, second, Bt, GUARD_MS }
 const U = V.U;
 const W = G.W, H = G.H, CR = V.CR;
 const BS = V.boot = window.S88BootScreen; // the start-up screen (ui/os/hires/boot.js)
+// the browser's engine made again after a failure (web-backend.js revive): said, so a gap in the sound has a reason
+M.onRevive = () => Host.say('The sound engine stopped and was restarted. The song is back in it');
 const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('scr')); // (the page's screen: index.html has it)
 G.setup(cv);
  // the two bars' bottoms (the page starts at 62, as it always has)
