@@ -535,6 +535,8 @@ interface S88AppApi {
   fmBankOf(kind: string): FmBank;
   /** the bank page's bank for the FM operator in front */
   fmBankNow(c: CommandCtx): FmBank;
+  /** a performance of the bank as edits: its instruments onto tracks, its split as zones (spec 70.3) */
+  fmPerfOps(s: Song, b: FmBank, p: number, t: number): { ops: Op[]; tracks: number[]; zones: number };
 }
 interface S88ScreenApi {
   /** HI-RES's FM editor, the card's width (v-sound.js) */

@@ -62,6 +62,7 @@ const SHIPPED = [
   { kind: 'pictures', name: 'PICTURES', about: 'MOTION and SOLID scenes on the VSE-88', files: ['chart', 'solid', 'title'] },
   { kind: 'mangles', name: 'MANGLES', about: 'The machine\'s mangles, written in SPL', files: ['acid', 'answer', 'call', 'canon', 'chord', 'drop', 'echo', 'euclid', 'harmony', 'harmony-voice', 'humanize', 'octave', 'roll', 'scale', 'split', 'thin', 'velocity'] },
   { kind: 'effects', name: 'EFFECTS', about: 'Insert effects written in SPL, a sample at a time', files: ['echo', 'folder', 'lowpass'] },
+  { kind: 'voices', name: 'VOICES', about: 'LIVE voices written in SPL, a sample at a time', files: ['synth'] },
   { kind: '', name: 'LIBRARIES', about: 'The words the scripts use (use "NAME")', files: ['course', 'effects', 'euclid', 'fm', 'genres', 'grooves', 'lesson', 'mangles', 'presets', 'racks', 'songs', 'studios', 'writing'] },
 ];
 A.SPL_SHIPPED = SHIPPED;

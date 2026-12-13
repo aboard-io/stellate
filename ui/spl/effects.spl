@@ -7,3 +7,9 @@ spl 2
 def effect_build(p)
   design.program prog=p
 end
+
+# a voice (p.code ... as a `voice NAME ... end` block compiles it, spec 74.1) as a VOICE design of the song's, opened:
+# USE prints it into a wavetable set on the operator, LIVE plays it
+def voice_build(p)
+  design.program prog=p
+end

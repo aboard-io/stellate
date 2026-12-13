@@ -47,10 +47,13 @@
     {
       "name": "THE NODE, THE KNOBS, THE MICROCODE",
       "where": "the right",
-      "text": "The picked box: what it does and its settings. Below, the names of the insert's four knobs; click one to rename it. Then the price, the song's DSP-88 load, and the program the patch compiles to, listed.",
+      "text": "The picked box: what it does and its settings. Below, the names of the insert's four knobs; click one to rename it. LATENCY: an effect that delays its track on purpose says by how much, fixed or along a KNOB from AT 0 to AT 100, and the mix lines the other tracks up. Then the price, the song's DSP-88 load, and the program the patch compiles to, listed.",
       "cmds": [
         "design.param",
         "design.knob",
+        "design.late",
+        "design.lateKnob",
+        "design.lateHi",
         "design.setting",
         "design.edit"
       ]

@@ -9419,6 +9419,14 @@ The plan is made each block from the slot's knobs, so a knob turned moves the co
 is carried as it is (song.micro, the factory's files) and the hash takes the field in only when it is set (every other
 program's as before). The screens' core reads and counts it alike (`S88Micro.lateOf`, `lateSamples`, `verify`).
 
+**Declared on the DESIGN page** (2026-12-13). A MUSIC EFFECT design keeps it in its header (`graph.late`, the same
+form), set in the side panel's **LATENCY** (HI-RES, under KNOBS): DELAY in ms (`design.late`), KNOB FIXED or P1..P16
+(`design.lateKnob`), and on a knob AT 0 and AT 100 (`design.late`, `design.lateHi`). `S88Micro.compile` carries it into
+the program as `late` (none, or 0 fixed, writes nothing: every other design's program as before), so a slot playing it
+is planned by PDC as above. The design's SPL written back keeps it (`design.lateKnob`, `design.lateHi`, `design.late`).
+A voice, a mangle or a picture design has none. Tests: tests/ui `design: a design declares its LATENCY` (the program's
+`late`, the core's samples and the engine's, `microVerify`, at three places of the knob).
+
 ### 69.2 The paths
 
 Each block (`Engine::pdcPlan`, Process.cpp), with the slots that run (on, in the DSP-88's budget, not hushed):
@@ -9561,6 +9569,15 @@ A file's bank, its performances and what was kept go to the bank page (70.3); `S
   (the sound's voice into the slot). **LOAD** and **SAVE** (`fm.import`, `fm.bankSave`: the bank, its performances,
   the dumps kept). Under them the performances, each its instruments' voices (a voice of the bank by its slot). The
   bank is the page's, not the song's: its edits are not undone.
+- **A performance played** (2026-12-13): each performance's **SEND** (`fm.perfSend`, both screens) makes its instruments
+  tracks, one undo step (`A.fmPerfOps`). Each instrument with notes (NOTES above 0) is a new track while the song has
+  room, then fills the non-drum tracks from the one selected on (its sound and settings replaced, its patterns kept).
+  The track: its voice (a slot of the bank; a voice past the 32, the module's preset banks, plays INIT), named by it;
+  NOTES 1 MONO, else POLY; NOTE SHIFT added to the voice's TRANSPOSE; DETUNE 2 cents a step from 7 (the operator's fine,
+  an estimate); VOL 0..99 the level 0..100; OUT I left, II right, I+II centre, none muted; CH its MIDI channel (omni
+  leaves it). Where any instrument's key range is not the whole keyboard the performance splits it: the song's zones
+  (59) become one an instrument, its range and channel (omni any). The micro tuning, the LFO choice and the effect
+  are not played.
 
 ### 70.4 Presets
 
@@ -9595,7 +9612,7 @@ Nothing is measured here: the tables are tuned from the comparison off this mach
 LFO: two notes' tremolo in step with SYNC off, restarted together with it on, half a cycle apart with an LFO each),
 `tests/fm.test.mjs` (every format round-trips byte for byte, checksums, a mixed file, a performance, a dump kept),
 `tests/midi.test.mjs` (system exclusive in and out), `tests/ui/fm.js` (the editor on both screens, the files, the bank
-page on both screens).
+page on both screens, a performance SENT: its tracks, its zones, one undo, a full song filled).
 
 Goldens (2026-12-12): the one LFO changed the 19 FM presets with an LFO depth (FM6 BRASS SECT, FLUTE, ICE PAD, OBOE,
 SOFT HORNS, SOFT PAD, SPACE DRIP, STRING ENS, SYN BRASS, SYNC LEAD, TONEWHEEL, VIBRAPHONE, WURLY; FM4 BUZZ BRASS,
@@ -9852,6 +9869,40 @@ times in 12/8 and 4/4), tests/ui/mangles.js (`mangle-spl:` each example through 
 its block, APPLY, USE as a USER insert; design.program refusing a program the engine refuses; the five shown as their
 scripts with their comments).
 
+
+### 74.1 The VOICE block: a LIVE voice in SPL (2026-12-13)
+
+The same language compiled to a LIVE voice's program (52): `voice NAME ... end` (`S88Effect.from(src, 'voice')`).
+
+    voice "BUZZ"
+      knob SHAPE = 0            # four at most; the first is the operator's SHAPE (its table position)
+      state e = 0
+      e = e + (gate * velocity - e) * 0.05
+      out = (2 * phase - 1) * e
+    end
+
+- **What it reads**: `phase`, the note's (0 to 1 a cycle, phase modulation and feedback added as the operator's);
+  `gate` (1 held, 0 let go) and `velocity` (0 to 1), the key (KNOTE, read only where the body names them); `sr`, the
+  samples a cycle (256 as it is printed; live, the engine's rate over the note's frequency), so a time in seconds is in
+  cycles and a frequency in harmonics of the note; `bpm`. It sets `out`, what is heard. The note's number is not read:
+  its pitch is the phase. A number per sample (a step a sample) is a time in real samples, live.
+- **The program**: straight code, run a sample a call (no SAMPLE region, no lines, no TAP or WRITE: `mc::liveOk`), at
+  most 256 instructions (`MAXLIVE`: "IT DOES NOT FIT A LIVE VOICE") and 128 registers; version 2 where it reads the key,
+  else 1. OUT goes into B0 and B1 before the states are set for the next sample.
+- **In the song**: the block calls `voice_build` (the `effects` library), `design.program` with the program's tool
+  VOICE makes a VOICE design (hand-written: no patch), its program the design's `wave`, the block kept as its SPL (APPLY
+  makes it again in its place). USE prints it into a set (16 frames along SHAPE where it reads it), a sample a call as
+  LIVE runs it (`S88Micro.voiceFrames(..., each)`); LIVE on the TABLE operator plays it.
+- **Example** (ui/spl/voices, OPEN under VOICES): SPL SYNTH, a saw that SHAPE turns into a square, a one-pole low-pass
+  TONE 1 to 64 harmonics up, an envelope on the key falling at RELEASE (53 steps, 11 cycles).
+- **An effect's outputs** are now written before its states are set again, as a voice's: `left = y` then `y = y + 1`
+  sends the old y, as the script reads (it sent the new one before).
+
+Tests: tests/spl.test.mjs (SPL SYNTH compiles to a live program of version 2; matches the block run as plain SPL by
+`S88Effect.voiceReference` at four settings and three rates, held and let go, within 1e-6; the engine's `voiceRun` to the
+bit; printed a sample a call; a voice block in a script built by `voice_build`; six mistakes at their lines; an effect's
+state read before it is set), tests/ui/mangles.js (`spl: a VOICE written in SPL`: the script run, a VOICE design, USE
+on operator A, LIVE, APPLY).
 
 ## 75. Microcode rates, the library's filters and sound field, look-ahead dynamics, the library inserts' presets (2026-12-12, plan 1q, 1o)
 

@@ -13,6 +13,7 @@ const C = window.S88C;
 const O = window.S88Ops;
 const A = window.S88App;
 const F = window.S88Fm;
+const E = window.S88Edits;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const PP = (/** @type {CommandCtx} */ c) => c.drum ? ['tracks', c.t, 'kit', Math.min(U.pad, (c.tr.kit || []).length - 1)] : ['tracks', c.t, 'patch'];
 const opOf = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { const p = /** @type {Patch | undefined} */ (O.get(c.s, PP(c))); return p ? p.ops[k] : undefined; };
@@ -179,6 +180,39 @@ const toTrack = (t, kind, fm, o) => {
   const op = Object.assign(O.clone(ops[k]), same ? {} : Object.assign(M.opTypeDefaults(kind), { type: kind, wave: 0, unison: 1 }), { fm: fm.slice() });
   window.S88Doc.dispatch([O.set(['tracks', t, 'patch', 'ops', k], op)], o); return true;
 };
+// a performance played (spec 70.3): each instrument it uses (NOTES above 0) a track with its voice. A new track while the
+// song has room, then the non-drum tracks from the one selected on. NOTES 1 is MONO; the voice's TRANSPOSE moved by the
+// note shift; DETUNE 2 cents a step from 7 (the operator's fine); VOL 0..99 the level 0..100; OUT I left, II right,
+// I+II centre, none muted; CH its MIDI channel (16 is omni: as it was). Where an instrument's range is not the whole
+// keyboard the performance is a split: the song's zones become one an instrument (range, channel), every instrument's.
+// A voice past the bank's 32 (the module's preset banks, not here) plays INIT.
+/** @param {Song} s @param {FmBank} b @param {number} pi @param {number} t0 @returns {{ ops: Op[], tracks: number[], zones: number }} */
+A.fmPerfOps = (s, b, pi, t0) => {
+  const pf = b.perfs[pi], out = /** @type {{ ops: Op[], tracks: number[], zones: number }} */ ({ ops: [], tracks: [], zones: 0 }); if (!pf || b.kind !== 'FM4') return out;
+  const used = Array.from({ length: F.PERF.INST }, (_, i) => F.inst(pf.data, i)).filter(q => q.NOTES > 0); if (!used.length) return out;
+  const tr = F.AT.FM4.TRPS;
+  let d = s; const push = (/** @type {Op[]} */ ops) => { out.ops.push(...ops); d = O.applyAll(d, ops); };
+  const free = s.tracks.map((q, i) => i).filter(i => s.tracks[i].mode !== 3), fill = free.filter(i => i >= t0).concat(free.filter(i => i < t0));
+  const max = A.maxTracks(); let fi = 0;
+  for (const q of used) {
+    const n = !q['VOICE HI'] && q.VOICE < 32 ? q.VOICE : -1, fm = (n >= 0 ? b.voices[n] : F.INIT.FM4).slice();
+    fm[tr] = Math.max(0, Math.min(48, (fm[tr] | 0) + q.SHIFT - 24));
+    const name = (F.name('FM4', fm) || 'VOICE').slice(0, 10), patch = A.fmPatch('FM4', fm, name); patch.ops[0].fine = (q.DETUNE - 7) * 2;
+    const set = { mode: q.NOTES === 1 ? 1 : 0, level: Math.round(q.VOL * 100 / 99), pan: [0, -100, 100, 0][q.OUT & 3], mute: q.OUT ? 0 : 1 };
+    let t;
+    if (d.tracks.length < max) { t = d.tracks.length; push(E.addTrack(d, Object.assign({ name, patch }, set))); }
+    else { while (fi < fill.length && out.tracks.includes(fill[fi])) fi++; if (fi >= fill.length) break; t = fill[fi++];
+      push([O.set(['tracks', t, 'patch'], patch), O.set(['tracks', t, 'name'], name)].concat(Object.keys(set).map(k => O.set(['tracks', t, k], /** @type {any} */ (set)[k])))); }
+    if (q.CH < 16) push([O.set(['tracks', t, 'midiCh'], q.CH + 1)]);
+    out.tracks.push(t);
+  }
+  const ins = used.slice(0, out.tracks.length);
+  if (ins.some(q => q.LOW > 0 || q.HIGH < 127)) {
+    const zs = ins.map((q, j) => ({ t: out.tracks[j], lo: Math.min(q.LOW, q.HIGH), hi: Math.max(q.LOW, q.HIGH), ch: q.CH < 16 ? q.CH + 1 : 0 })).slice(0, 8);
+    push([O.set(['zones'], zs)]); out.zones = zs.length;
+  }
+  return out;
+};
 /** @type {ReturnType<typeof setTimeout> | null} */
 let hearOff = null;
 
@@ -244,6 +278,12 @@ C.defs('fm', [
   { id: 'fm.slotStore', args: { i: 'int' }, label: 'STORE', icon: 'save', when: (c, a) => { const k = fmK(c), o = k >= 0 ? opOf(c, k) : null; return slotOk(c, a) && !!o && o.type === A.fmBankNow(c).kind; },
     whyNot: 'The sound has no FM operator of the bank\'s kind', needs: needFm, tip: 'Store the sound\'s FM voice in the slot', gen: genSlot,
     run: (c, a) => { const b = A.fmBankNow(c), v = A.fmVoice(/** @type {Operator} */ (opOf(c, fmK(c)))); b.voices[a.i | 0] = v.slice(); Host.say(F.name(b.kind, v) + ' in slot ' + ((a.i | 0) + 1)); } },
+  { id: 'fm.perfSend', args: { p: 'int' }, label: 'SEND', icon: 'right', when: (c, a) => { const b = A.fmBankNow(c); return b.kind === 'FM4' && !!b.perfs[a.p | 0] && a.p === (a.p | 0); },
+    whyNot: 'No such performance in a four-operator bank', tip: 'Make tracks of the performance: each instrument its voice, keys, level and pan',
+    gen: (c, r) => { const b = A.fmBankNow(c); return b.perfs.length ? { p: rnd(r, b.perfs.length) } : null; },
+    run: (c, a) => { const b = A.fmBankNow(c), pf = b.perfs[a.p | 0], r = A.fmPerfOps(c.s, b, a.p | 0, c.t);
+      if (!r.tracks.length) { Host.say('The performance plays no instrument here'); return; }
+      if (window.S88Doc.dispatch(r.ops, { label: 'PERFORMANCE' })) Host.say((pf.name || 'PERFORMANCE') + ': ' + r.tracks.length + (r.tracks.length === 1 ? ' track' : ' tracks') + (r.zones ? ', ' + r.zones + ' zones' : '')); } },
   { id: 'fm.bankSave', args: {}, label: 'SAVE BANK', short: 'SAVE', icon: 'save', tip: 'Save the bank of 32 as a file (.syx), its performances with it', gen: () => ({}),
     run: c => { const b = A.fmBankNow(c);
       if (!Host.download(safe(b.name) + '.syx', F.bankFile(b.kind, b.voices, b), 'application/octet-stream')) Host.say('The file could not be saved here'); else Host.say('Saved ' + b.name); } },

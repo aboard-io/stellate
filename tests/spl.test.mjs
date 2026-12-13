@@ -246,5 +246,43 @@ for (const [src, line, want] of fails2) {
   const L2 = ro.ok ? JSON.parse(ro.out[0]) : [], R2 = ro.ok ? JSON.parse(ro.out[1]) : [];
   let w2 = 0; for (let i = 0; i < N && ro.ok; ++i) w2 = Math.max(w2, Math.abs(oo.L[i] - L2[i]) / Math.max(1, Math.abs(L2[i])), Math.abs(oo.R[i] - R2[i]));
   check(ro.ok && w2 < 1e-5, 'IF, AND, NOT, %, ROUND, SIGN, SQRT, MAX of three, CLAMP, COS, POW, LOG2, EXP, LOG and a DEF: the program as the script, sample for sample (worst ' + w2.toExponential(1) + (ro.ok ? '' : ', ' + ro.error) + ')');
+  // ---- (74.1) a VOICE written in SPL: a LIVE voice's program (straight code, a sample a call, 256 steps at most), its
+  // phase, gate and velocity read; held to the block run as SPL and to the engine's voiceRun to the bit
+  {
+    const src = readFileSync(join(root, 'ui/spl/voices/synth.spl'), 'utf8'), r = E.from(src, 'voice'), p = r.prog, v = MC.verify(p);
+    const n = 1200, phase = [], gate = [];
+    for (let i = 0, ph = 0; i < n; ++i) { phase.push(Math.fround(ph)); gate.push(i < 800 ? 1 : 0); ph = (ph + 1 / 37.5) % 1; }
+    let worst = 0, refOk = true, eng1 = true, fell = true;
+    for (const [knobs, rate, vel] of [[p.defaults, 256, 1], [[30, 90, 10, 50], 37.5, 0.8], [[0, 0, 0, 0], 100, 0.5], [[100, 100, 100, 100], 37.5, 1]]) {
+      const ref = await S.run(E.voiceReference(r, phase, { knobs, sr: rate, gate, velocity: vel }), quiet);
+      if (!ref.ok) { refOk = false; console.log(ref.line, ref.error); break; }
+      const want = JSON.parse(ref.out[0]), m = MC.machine(p, rate, { gate: 1, vel });
+      const got = phase.map((x, i) => { m.note(gate[i], vel); return m.run(Float32Array.of(x), Float32Array.of(x), knobs).L[0]; });
+      for (let i = 0; i < n; ++i) worst = Math.max(worst, Math.abs(got[i] - want[i]));
+      const e = call('voiceRun', p, phase, rate, knobs, gate, vel);
+      if (!(e && got.every((x, i) => x === Math.fround(e[i])))) eng1 = false;
+      const peak = a => Math.max(...a.map(Math.abs)); if (knobs[2] <= 40 && !(peak(got.slice(700, 800)) > 0.1 && peak(got.slice(1150)) < peak(got.slice(700, 800)) * 0.9)) fell = false;
+    }
+    check(v.ok && p.tool === 'VOICE' && p.mc === 2 && p.code.length <= MC.MAXLIVE && !p.code.some(c => c[0] === 'SAMPLE') && p.lines.length === 0 && p.code.some(c => c[0] === 'KNOTE') && /^voice/m.test(p.spl),
+      'SPL SYNTH: a LIVE voice\'s program (' + p.code.length + ' steps, ' + v.cost + ' cycles, version ' + p.mc + '), the block kept');
+    check(refOk && worst < 1e-6 && eng1 && fell, 'SPL SYNTH: the program as the block run as SPL at four settings, held and let go (worst ' + worst.toExponential(1) + '), the engine\'s voiceRun to the bit, falling at the release');
+    const fr = MC.voiceFrames(p, true, p.defaults.slice(1), false, true);
+    check(fr.length === 16 && fr.every(w => w.every(Number.isFinite)) && Math.max(...fr[0].map(Math.abs)) > 0.5, 'SPL SYNTH printed a sample a call: sixteen frames along SHAPE');
+    const pv = S.parse('spl 2\n# a voice\nvoice BUZZ\n  out = 2 * phase - 1\nend\nsay 1');
+    check(pv.ok && pv.uses.includes('effects') && pv.prog[0].e.f === 'voice_build' && pv.prog[0].e.args[0].args[0].v.tool === 'VOICE' && pv.prog[0].e.args[0].args[0].v.mc === 1, 'a voice block in a script: built by voice_build, version 1 where it reads no key');
+    const vbad = [
+      ['voice X\n  line d = 1\nend', 2, 'NO LINES'], ['voice X\n  knob A\n  knob B\n  knob C\n  knob D\n  knob E\nend', 6, '4 KNOBS'], ['voice X\n  out = left\nend', 2, 'NO NAME LEFT'],
+      ['voice X\n  state a = 0\n  repeat 28\n    a = sign(a + phase)\n  end\n  out = a\nend', 1, 'A LIVE VOICE'], ['voice X\n  out = phase > 0\nend', 1, 'NOT A COMPARISON'],
+      ['voice X\n  knob phase = 2\nend', 2, 'A WORD OF SPL'],
+    ];
+    for (const [src2, line, want] of vbad) {
+      let e = null; try { E.from(src2, 'voice'); } catch (x) { e = x; }
+      const pe = S.parse(src2);
+      check(!!e && e.line === line && e.message.includes(want) && !pe.ok && pe.line === line, JSON.stringify(src2).slice(0, 44) + ': line ' + line + ', ' + want + ' (' + (e ? e.line + ': ' + e.message : 'none') + ')');
+    }
+    // (an effect's output reads a state's value of this sample, before it is set for the next)
+    const st = E.from('effect ST\n  state y = 0\n  left = y\n  y = y + 1\n  right = y\nend').prog, so = MC.machine(st, sr).run(new Float32Array(3), new Float32Array(3), []);
+    check(Array.from(so.L).join() === '0,1,2' && Array.from(so.R).join() === '1,2,3', 'an effect\'s left reads the state as it was, its right as set: ' + Array.from(so.L) + ' / ' + Array.from(so.R));
+  }
 }
 process.exit(failures ? 1 : 0);

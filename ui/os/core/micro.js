@@ -1146,6 +1146,8 @@
     if (frames.length) prog.frames = frames;
     if (irs.length) prog.irs = irs;
     if (tables.length) prog.tables = tables;
+    // (spec 69.1) the delay the design declares (its header's late): fixed ms, or along a knob; none or 0 fixed, not written
+    { const l = graph.late; if (l != null && (typeof l === 'object' ? true : +l > 0)) prog.late = typeof l === 'object' ? { k: l.k, lo: l.lo, hi: l.hi } : +l; }
     const v = verify(prog);
     if (!v.ok) return { ok: false, error: v.error, prog, cost: v.cost };
     return { ok: true, error: '', prog, cost: v.cost };
@@ -1858,12 +1860,14 @@
   /** does a graph read KNOB 1 (SHAPE)? */
   const readsShape = g => !!(g && (g.nodes || []).some(n => n.type === 'KNOB' && Math.round(+((n.p || {}).knob || 0)) === 0));
   /** a voice design's frames: an array of Float32Array(256), each -1..1 */
-  function voiceFrames(prog, shape, knobs, raw) {
+  function voiceFrames(prog, shape, knobs, raw, each) {
     const nf = shape ? VOICE_FRAMES : 1, N = VOICE_PTS, ph = new Float32Array(2 * N), out = [];
     for (let i = 0; i < 2 * N; ++i) ph[i] = (i % N) / N;
     const k = knobs || [50, 50, 50];
     for (let f = 0; f < nf; ++f) {
-      const m = machine(prog, N), r = m.run(ph, ph, [nf > 1 ? f / (nf - 1) * 100 : 0, k[0], k[1], k[2]]), w = r.L.slice(N);
+      const m = machine(prog, N), kn = [nf > 1 ? f / (nf - 1) * 100 : 0, k[0], k[1], k[2]];
+      // (each: a sample a call, as LIVE runs it: a voice written in SPL, 74.1, is scalars a sample, not blocks)
+      const r = each ? { L: Float32Array.from(ph, x => m.run(Float32Array.of(x), Float32Array.of(x), kn).L[0]) } : m.run(ph, ph, kn), w = r.L.slice(N);
       let mean = 0; for (let i = 0; i < N; ++i) mean += Number.isFinite(w[i]) ? w[i] : 0; mean /= N;
       for (let i = 0; i < N; ++i) w[i] = Number.isFinite(w[i]) ? w[i] - mean : 0;
       out.push(w);
@@ -1876,7 +1880,7 @@
   /** @param {Float32Array[]} fs */
   const peakOf = fs => { let peak = 0; for (const w of fs) for (let i = 0; i < w.length; ++i) peak = Math.max(peak, Math.abs(w[i])); return peak; };
   /** (52, LIVE) the gain the print scales a design by (its loudest point full), for the engine to play it LIVE as loud */
-  const voiceGain = (prog, shape, knobs) => { const p = peakOf(voiceFrames(prog, shape, knobs, true)); return p > 1e-9 ? 1 / p : 1; };
+  const voiceGain = (prog, shape, knobs, each) => { const p = peakOf(voiceFrames(prog, shape, knobs, true, each)); return p > 1e-9 ? 1 / p : 1; };
   // ---- THE BLOCKS (roadmap 4): a sound to hear each block by. A test sound (four plucked saw notes, a click on each)
   // through a small patch round the block, rendered here by the interpreter (machine): no engine, no track touched.
   // [id, type, params] and [from, out, to, in]; the block is 'b'. NATIVE has none (its C++ is the engine's)

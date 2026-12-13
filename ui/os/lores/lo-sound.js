@@ -240,7 +240,7 @@ function fmView(r, p) {
 
 // ======================================================================= BANK: the bank page (spec 70.3)
 // its name, LOAD and SAVE; the picked slot's HEAR, SEND, UP, DOWN, NAME, STORE; the 32 slots two a line; the
-// performances that came with it, each its instruments' voices
+// performances that came with it, each its instruments' voices and its SEND
 /** @param {Rect} r @param {LoPage} p */
 function fmBankView(r, p) {
   const b = LO.header(r, p), F = window.S88Fm, bk = V.fmBankNow(C.ctx()), sel = clamp(U.fmSlot | 0, 0, 31);
@@ -255,9 +255,10 @@ function fmBankView(r, p) {
   for (let i = 0; i < 32; i += 2) rows.push({ row: [i, i + 1].map(j => B('fm.slot', { i: j }, String(j + 1).padStart(2, '0') + ' ' + F.name(bk.kind, bk.voices[j]), null, { on: sel === j, col: 'select' })) });
   rows.push({ head: 'PERFORMANCES · ' + bk.perfs.length });
   if (!bk.perfs.length) rows.push({ text: 'NONE IN THIS BANK', col: 'g5' });
-  bk.perfs.forEach(pf => {
+  bk.perfs.forEach((pf, j) => {
     const names = Array.from({ length: F.PERF.INST }, (_, i) => F.inst(pf.data, i)).filter(q => q.NOTES > 0).map(q => !q['VOICE HI'] && q.VOICE < 32 ? F.name(bk.kind, bk.voices[q.VOICE]) : 'VOICE ' + (q['VOICE HI'] * 128 + q.VOICE + 1));
     rows.push({ text: (pf.name || 'PERFORMANCE') + ': ' + (names.join(', ') || 'NO INSTRUMENTS'), col: 'ink' });
+    rows.push(B('fm.perfSend', { p: j }, 'SEND', 'right'));
   });
   LO.form('lo.fmb', b, rows.map(wide));
 }

@@ -15,7 +15,8 @@ Struck from here when it lands (and the spec says so). Written 2026-12-12.
   latency to read: TRIM by hand there)
 - ~~**A program's own delay is not compensated.** LOOK COMP plays its track LOOK late through a line; PDC counted only
   an IFFT's frame. Close: a program declares its delay (fixed, or along a knob), verified, counted in
-  `microLatency`.~~ Done (69.1: `late`; LOOK COMP declares P4)
+  `microLatency`.~~ Done (69.1: `late`; LOOK COMP declares P4). ~~A design made on the DESIGN page could not declare
+  one.~~ Done (69.1: LATENCY, the design's header)
 - ~~**The looper's input is not heard through the machine** (no monitoring). Close: a MONITOR switch that sends the
   input to the selected loop's route, with PDC.~~ Done (61.5)
 - ~~**Loops are not in the song or the plugin's state until KEEP.** Close: loops saved with the song (as takes) and in
@@ -50,8 +51,8 @@ Struck from here when it lands (and the spec says so). Written 2026-12-12.
 - ~~**Performance data beyond a voice's additional message is not read.**~~ Done (70.2) for the four-operator
   performance. **A bank of performances (and tunings, a later model's extras) is kept and written back, not read.**
   Close: decode its packing against a reference dump.
-- **A performance is listed, not played**: its instruments do not become tracks. Close: SEND a performance (each
-  instrument's voice, range, detune and shift onto a track of its own).
+- ~~**A performance is listed, not played**: its instruments do not become tracks. Close: SEND a performance (each
+  instrument's voice, range, detune and shift onto a track of its own).~~ Done (70.3, both screens)
 
 ## CHIP
 
@@ -76,7 +77,7 @@ Struck from here when it lands (and the spec says so). Written 2026-12-12.
 
 ## SPL
 
-- **5d2, SPL to audio microcode.** Done (spec 74: the `effect` block, S88Effect; LOWPASS, FOLDER, SPL ECHO). Left: `voice` blocks (a LIVE voice's program), events, a block's knob curves, and the mangle and FORMULA lowerings folded into the one back end.
+- **5d2, SPL to audio microcode.** Done (spec 74: the `effect` block, S88Effect; LOWPASS, FOLDER, SPL ECHO). ~~`voice` blocks (a LIVE voice's program)~~ Done (74.1). Left: events, a block's knob curves, and the mangle and FORMULA lowerings folded into the one back end.
 - **5e, the composer in SPL,** now that SPL is fast.
 - **The tokenizer.** Done (spec 53.1, the lexer): it was 15 to 25% of a one-off run, not most; read by character kind, a line's words kept by its text. What is left of a first run is the engine's first pass over cold code.
 - **The SPL view of a mangle shows the design written back.** Done (spec 74: a block's design keeps the block as written, `design.source`; the five factory ports too).

@@ -145,7 +145,7 @@ V.fmPanel = (op, k, x, y, w, h) => {
 
 // ======================================================================= the bank page
 // the bank's name and kind, LOAD and SAVE; its 32 slots in four columns (the one picked lit); the picked slot's HEAR,
-// SEND, UP, DOWN, NAME, STORE; then the performances that came with it
+// SEND, UP, DOWN, NAME, STORE; then the performances that came with it, each its SEND (its instruments onto tracks)
 /** @type {S88ScreenApi['fmBankPanel']} */
 V.fmBankPanel = (x, y, w, h) => {
   const c = C.ctx(), b = A.fmBankNow(c), sel = clamp(U.fmSlot | 0, 0, 31), id = 'fmb.';
@@ -165,10 +165,11 @@ V.fmBankPanel = (x, y, w, h) => {
   if (!b.perfs.length) { K.label(id + 'perf', x + 2, py + 6, w - 4, 'NO PERFORMANCES IN THIS BANK', 'g5', 'small'); return; }
   K.label(id + 'perf', x + 2, py + 6, w - 4, 'PERFORMANCES · ' + b.perfs.length, 'g4', 'small'); py += 13;
   b.perfs.forEach((p, j) => {
-    if (py + 12 > y + h) return;
+    if (py + 14 > y + h) return;
     const used = Array.from({ length: F.PERF.INST }, (_, i) => F.inst(p.data, i)).filter(q => q.NOTES > 0);
     const names = used.map(q => { const n = q['VOICE HI'] ? -1 : q.VOICE; return n >= 0 && n < 32 ? F.name(b.kind, b.voices[n]) : 'VOICE ' + (q['VOICE HI'] * 128 + q.VOICE + 1); });
-    K.elide(id + 'p' + j, x + 2, py + 6, w - 4, (p.name || 'PERFORMANCE') + ': ' + (names.join(', ') || 'NO INSTRUMENTS'), 'ink', 'small'); py += 13;
+    K.elide(id + 'p' + j, x + 2, py + 7, w - 70, (p.name || 'PERFORMANCE') + ': ' + (names.join(', ') || 'NO INSTRUMENTS'), 'ink', 'small');
+    K.button(id + 'ps' + j, x + w - 64, py, 64, 14, { cmd: 'fm.perfSend', args: { p: j }, font: 'small', iconSize: 12 }); py += 16;
   });
 };
 })();
