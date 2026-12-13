@@ -37,13 +37,12 @@
       <button id="slower" aria-label="Slower">−</button><strong id="tempo"></strong><button id="faster" aria-label="Faster">+</button>
     </div>
     <nav aria-label="Instrument"><button id="bass">Bass</button><button id="drums">Drums</button><button id="song">Song</button></nav>
+    <div id="scope" role="status"></div>
     <div id="grid" role="group" aria-label="Sixteen steps"></div>
     <section id="line">
       <div class="row"><small id="step"></small><button id="down" aria-label="Lower one semitone">−</button>
         <strong id="pitch"></strong><button id="up" aria-label="Raise one semitone">+</button></div>
       <div class="row"><button id="slide">Slide</button><button id="accent">Accent</button><button id="tie">Tie</button></div>
-      <label>Cutoff<input type="range" id="cut"><output for="cut"></output></label>
-      <label>Resonance<input type="range" id="res"><output for="res"></output></label>
     </section>
     <section id="kit" hidden><div class="row"><button data-pad="0">Kick</button><button data-pad="2">Clap</button><button data-pad="3">Hat</button></div></section>
     <article>
@@ -53,12 +52,17 @@
       <div class="row"><button id="earlier">Earlier</button><button id="later">Later</button><button id="remove">Remove</button></div>
       <div class="row"><button id="copy">Copy</button><button id="edit">Edit loop</button></div>
     </article>
+    <div id="filter" role="group" aria-labelledby="filter-scope">
+      <small id="filter-scope">Bass filter · Whole song</small>
+      <label>Cutoff<input type="range" id="cut"><output for="cut"></output></label>
+      <label>Resonance<input type="range" id="res"><output for="res"></output></label>
+    </div>
     <dialog id="saved"><div class="row"><small>Saved loops</small><button id="close">Close</button></div><div id="copies"></div></dialog>
     <p id="hint"></p>
     <footer><button id="fresh">New</button><span role="status" id="status"></span><button id="full">Full editor ↗</button></footer>`;
   const $ = id => root.querySelector('#'+id);
   const press = (el,on) => el.setAttribute('aria-pressed', String(!!on));
-  let bass = true, pad = 0, s = 0;
+  let bass = true, pad = 0, s = 0, adjusting = false;
   const pads = [...root.querySelectorAll('[data-pad]')];
   // The song page selects a section, the grid edits just its two patterns.
   // Playback can advance the engine's current track while this selection stays put.
@@ -77,7 +81,8 @@
     selected = scene.id;
     V.U.arrange.at = k;
     Doc.dispatch(E.sceneNow(M.song,E.sceneIndex(M.song,selected)),{history:false,label:'FOCUS'});
-    if (!arranging) pinGrid();
+    if (arranging) V.selectTrack(1); // Song controls always address the bass, even from Drums.
+    else pinGrid();
   }
   function view(song) {
     C.exec('transport.stop');
@@ -138,7 +143,7 @@
     });
     $('total').textContent = (start-1)+(start===2?' bar':' bars');
     revealPart(k);
-    $('hint').textContent = room() ? 'Play starts here. Copy to change notes in a new section. Tempo and filter affect the whole song.' :
+    $('hint').textContent = room() ? 'Play starts at the selected section. Copy makes a new loop you can edit separately.' :
       'No room for another pattern. Save a copy before starting a new draft.';
   }
   const room = () => E.sceneRoom(M.song) && M.song.sections.length<512 &&
@@ -260,12 +265,26 @@
     return b;
   });
   const noteAt = i => C.ctx().pat.notes.find(n => n.s===i && (bass || n.n===pad));
+  function drawFilter() {
+    for (const key of ['cut','res']) {
+      const input = $(key), {min,max} = C.range('patch.value',{key});
+      input.min = min;
+      input.max = max;
+      input.value = C.getValue('patch.value',{key});
+      input.nextElementSibling.value = input.value;
+    }
+  }
   function render() {
     $('undo').disabled = !Doc.canUndo();
     $('redo').disabled = !Doc.canRedo();
     $('tempo').textContent = M.song.bpm+' BPM';
+    $('filter').hidden = !arranging && !bass;
+    if (!$('filter').hidden) drawFilter();
+    // Keep the playing row and scroll position intact during a filter sweep.
+    if (adjusting) return;
     if (arranging) return drawSong();
-    $('song').textContent = M.song.sections.length>1?'Song '+(index()+1):'Song';
+    const count = M.song.sections.length;
+    $('scope').textContent = count>1 ? 'Editing section '+(index()+1)+' of '+count : '';
     press($('bass'),bass);
     press($('drums'),!bass);
     $('line').hidden = !bass;
@@ -295,13 +314,6 @@
       $(id).disabled = !n;
       press($(id),on);
     }
-    for (const key of ['cut','res']) {
-      const input = $(key), {min,max} = C.range('patch.value',{key});
-      input.min = min;
-      input.max = max;
-      input.value = C.getValue('patch.value',{key});
-      input.nextElementSibling.value = input.value;
-    }
   }
   for (const id of ['bass','drums']) $(id).onclick = () => {
     bass = id==='bass';
@@ -311,7 +323,11 @@
   pads.forEach(b => b.onclick = () => { pad = +b.dataset.pad; render(); });
   for (const id of ['slide','accent','tie']) $(id).onclick = () => C.exec('step.'+id,{s});
   for (const key of ['cut','res']) {
-    $(key).oninput = e => C.exec('patch.value',{key,value:+e.target.value});
+    $(key).oninput = e => {
+      adjusting = true;
+      try { C.exec('patch.value',{key,value:+e.target.value}); }
+      finally { adjusting = false; }
+    };
     $(key).onchange = () => Doc.seal();
   }
   for (const d of [-1,1]) {

@@ -28,7 +28,13 @@ Select a row and press **Play** to hear the song from there. Use **−** and
 **Later** move it through the song.
 
 Choose **Copy → Edit loop** to make a variation. The new section has its
-own notes and drum hits. The filter and tempo belong to the whole song.
+own notes and drum hits. The grid tells you which section you’re editing.
+
+Return to **Song** and press **Play**. Move **Cutoff** while one section
+gives way to the next. The bass keeps the same filter setting across
+sections, even when the notes change. **Resonance** and tempo also affect
+the whole song. The song remembers the final slider positions.
+
 In **Saved loops**, choose a copy. Open it as a draft to resume work, or
 tap one of its sections to bring just those patterns into your current song
 after the selected section. The saved copy stays in Files.

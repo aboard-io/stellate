@@ -64,6 +64,7 @@ try {
   await tap('#copy');
   assert.deepEqual(await parts(),[[8,0,1],[7,1,1],[7,1,1]]);
   await tap('#edit');
+  assert.equal(await phone.locator('#scope').textContent(),'Editing section 3 of 3');
   // Simulate the audio thread reporting the previous pattern after Copy.
   await phone.evaluate(()=> S88Doc.fromEngine([S88Ops.set(['tracks',1,'cur'],1)]));
   assert.equal(await phone.evaluate(()=>S88C.ctx().p),2);
@@ -77,10 +78,31 @@ try {
   assert.deepEqual(await parts(),[[8,0,1],[7,1,1]]);
   await tap('#undo');
   assert.deepEqual(await parts(),[[8,0,1],[7,1,2],[7,1,1]]);
+  // Enter Song from Drums. Sweeping the global filter must leave the kit
+  // alone and keep playback and the selected row in place.
+  await tap('#edit');
+  await tap('#drums');
+  assert.equal(await phone.locator('#cut').isVisible(),false);
+  const filters = () => phone.evaluate(()=>S88.song.tracks.slice(0,2).map(t=>t.patch.cut));
+  const [kitCut,bassCut] = await filters();
+  await tap('#song');
   await tap('#parts button:nth-child(2)');
   await tap('#play');
   await phone.waitForSelector('#parts button:nth-child(2).playing',{timeout:4000});
+  const row = await phone.locator('#parts .playing').elementHandle();
+  await phone.locator('#cut').focus();
+  await phone.keyboard.press('ArrowRight');
+  assert.deepEqual(await filters(),[kitCut,bassCut+1]);
+  assert(await row.evaluate(b=>b.matches('.playing[aria-pressed=true]')));
   await tap('#play');
+  await tap('#edit');
+  assert(await phone.locator('#kit').isVisible());
+  await tap('#bass');
+  assert.equal(await phone.locator('#cut').inputValue(),String(bassCut+1));
+  await tap('#undo');
+  assert.deepEqual(await filters(),[kitCut,bassCut]);
+  await tap('#redo');
+  await tap('#song');
   await tap('#save');
   await phone.waitForFunction(()=>document.querySelector('#status').textContent==='ACID 3 in Files',{},{timeout:5000});
   await tap('#open');
@@ -88,6 +110,7 @@ try {
   phone.once('dialog',d=>d.accept());
   await tap('#copies button:first-child');
   assert.deepEqual(await parts(),[[8,0,1],[7,1,2],[7,1,1]]);
+  assert.deepEqual(await filters(),[kitCut,bassCut+1]);
   const line = await notes();
   await tap('#full');
   await phone.waitForFunction(()=>!S88BootScreen.showing() && S88V.U.lo.tab==='notes');
