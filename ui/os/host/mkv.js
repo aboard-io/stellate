@@ -1,5 +1,5 @@
 // STELLATE 88 system software: a film as a file (docs/STELLATE88.md 43.30). window.S88Mkv: a Matroska writer, no more
-// than RENDER KARAOKE needs: one video track and one audio track, their coded frames in SimpleBlocks, a cluster about
+// than RENDER KARAOKE needs: one video track and one audio track, their coded frames in blocks, a cluster about
 // every second, the cues of the video's key frames, the lot in memory (a song's film is a few megabytes). A WebM file
 // is the same container with VP8, VP9 or AV1 and Opus in it and its DocType saying so. And a reader of what it wrote:
 // the tests', and RENDER's own check of the file before it is handed over. Pure: no browser, no codec.
@@ -8,7 +8,7 @@
 //   mux({video, audio, chunks, ms, app}) -> Uint8Array
 //     video: {codec 'V_VP9' | 'V_VP8' | 'V_AV1' | 'V_MPEG4/ISO/AVC', w, h, fps, priv?: Uint8Array}
 //     audio: {codec 'A_OPUS' | 'A_AAC', rate, channels, priv?: Uint8Array, delayNs?, prerollNs?} | null
-//     chunks: [{track 1 (video) | 2 (audio), ms, key, data: Uint8Array}] in any order: written by time, video first
+//     chunks: [{track 1 (video) | 2 (audio), ms, key, data: Uint8Array, discardNs?}] in any order: written by time, video first
 //     ms: the film's length    app: the writer's name
 //   webm(video, audio) -> bool       these codecs make a WebM (else a .mkv)
 //   read(bytes) -> {doc, ms, scale, tracks: [{n, type 'video' | 'audio', codec, w, h, rate, channels, priv}],
@@ -55,7 +55,12 @@ X.mux = (/** @type {any} */ o) => {
     let cl = clusters[clusters.length - 1];
     if (!cl || b.ms - cl.ms > 30000 || (b.c.track === 1 && b.c.key && b.ms - cl.ms >= 1000)) { cl = { ms: b.ms, key: b.c.track === 1 && !!b.c.key, parts: [el([0xE7], uint(b.ms))] }; clusters.push(cl); }
     const rel = b.ms - cl.ms;
-    cl.parts.push(el([0xA3], [[0x80 | b.c.track, (rel >> 8) & 255, rel & 255, b.c.key || b.c.track === 2 ? 0x80 : 0], b.c.data]));
+    const header = [0x80 | b.c.track, (rel >> 8) & 255, rel & 255];
+    // DiscardPadding is a signed duration on a BlockGroup. A Block has no keyframe flag.
+    if (b.c.discardNs > 0) cl.parts.push(el([0xA0], [
+      el([0xA1], [header, [0], b.c.data]), el([0x75,0xA2], uint(b.c.discardNs, 8))
+    ]));
+    else cl.parts.push(el([0xA3], [header, [b.c.key || b.c.track === 2 ? 0x80 : 0], b.c.data]));
   }
   const cls = clusters.map(c => el(ID.Cluster, c.parts));
   // the seek head (its three places in 8 bytes each, so its own size is known before they are) and the cues
@@ -102,7 +107,22 @@ X.read = (/** @type {Uint8Array} */ u) => {
         });
         out.tracks.push(tr); });
       else if (e.id === 0x1F43B675) { out.clusters++; let t0 = 0;
-        each(e.start, e.end, b => { if (b.id === 0xE7) t0 = num(b); else if (b.id === 0xA3) { const rel = (u[b.start + 1] << 8 | u[b.start + 2]) << 16 >> 16; out.blocks.push({ track: u[b.start] & 0x7F, ms: t0 + rel, key: !!(u[b.start + 3] & 0x80), size: b.size - 4 }); } }); }
+        const block = (/** @type {any} */ b, discardNs = 0) => {
+          const rel = (u[b.start + 1] << 8 | u[b.start + 2]) << 16 >> 16;
+          out.blocks.push({ track: u[b.start] & 0x7F, ms: t0 + rel, key: b.id === 0xA1 || !!(u[b.start + 3] & 0x80), size: b.size - 4, discardNs });
+        };
+        each(e.start, e.end, b => {
+          if (b.id === 0xE7) t0 = num(b);
+          else if (b.id === 0xA3) block(b);
+          else if (b.id === 0xA0) {
+            let data, discard = 0;
+            each(b.start, b.end, child => {
+              if (child.id === 0xA1) data = child;
+              if (child.id === 0x75A2) discard = num(child);
+            });
+            if (data) block(data, discard);
+          }
+        }); }
       else if (e.id === 0x1C53BB6B) each(e.start, e.end, c => { if (c.id !== 0xBB) return; const q = { ms: 0, pos: 0 };
         each(c.start, c.end, f => { if (f.id === 0xB3) q.ms = num(f); else if (f.id === 0xB7) each(f.start, f.end, g => { if (g.id === 0xF1) q.pos = num(g); }); });
         out.cues.push(q); });

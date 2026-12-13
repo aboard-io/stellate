@@ -18,7 +18,8 @@
 
 ## Evaluate video libraries
 
-- [ ] Try FFmpeg behind the movie export interface. Compare frame count, audio sync, transparency and file size with the browser export. Check the distribution terms for the selected codecs.
+[FFmpeg comparison and host adapter](ARCHITECTURE.md#movie-export) · tested at 25 and 30 fps.
+
 - [ ] Try Three.js behind one 3D kit. Compare lighting, palette conversion and frame time on both displays. Keep scene controls in SPL.
 
 ## Release review

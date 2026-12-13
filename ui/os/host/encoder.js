@@ -14,6 +14,12 @@ const NAME = /** @type {Record<string, string>} */ ({ V_VP9: 'VP9', V_VP8: 'VP8'
 const turn = () => new Promise(res => { if (typeof MessageChannel === 'undefined') return setTimeout(res, 0); const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); res(null); }; c.port2.postMessage(0); });
 const bytesOf = (/** @type {any} */ d) => !d ? null : d instanceof Uint8Array ? d : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : new Uint8Array(d);
 
+// Opus TOC (RFC 6716 §3.1). The last packet can include silence beyond the input.
+const opusSamples = (/** @type {Uint8Array} */ data) => {
+  const mode = data[0] >> 3, code = data[0] & 3;
+  const size = mode < 12 ? [480,960,1920,2880][mode & 3] : mode < 16 ? 480 << (mode & 1) : 120 << (mode & 3);
+  return size * (code === 0 ? 1 : code === 3 ? data[1] & 63 : 2);
+};
 window.S88Host.use({
   encoder: async (/** @type {{ w: number, h: number, fps: number, rate: number, scale?: number }} */ o) => {
     if (typeof W.VideoEncoder !== 'function' || typeof W.AudioEncoder !== 'function' || typeof W.VideoFrame !== 'function' || typeof W.AudioData !== 'function')
@@ -30,7 +36,7 @@ window.S88Host.use({
       try { const r = await W.AudioEncoder.isConfigSupported(cfg); if (r && r.supported) { ac = { cfg, id }; break; } } catch (e) { /* the next */ }
     }
     if (!ac) return { why: 'This browser codes no sound for a film here (Opus or AAC)' };
-    /** @type {{ track: number, ms: number, key: boolean, data: Uint8Array }[]} */ const chunks = [];
+    /** @type {{ track: number, ms: number, key: boolean, data: Uint8Array, discardNs?: number }[]} */ const chunks = [];
     /** @type {Uint8Array | null} */ let vpriv = null, /** @type {Uint8Array | null} */ apriv = null, /** @type {any} */ failed = null, frames = 0, packets = 0, samples = 0, last = performance.now();
     const take = (/** @type {number} */ track) => (/** @type {any} */ c, /** @type {any} */ meta) => {
       const data = new Uint8Array(c.byteLength); c.copyTo(data);
@@ -76,6 +82,12 @@ window.S88Host.use({
         try { ve.close(); ae.close(); } catch (e) { /* closed */ }
         const head = ac.id === 'A_OPUS' ? apriv || Mkv.opusHead(2, rate, 312) : apriv, webm = Mkv.webm({ codec: vc.id }, { codec: ac.id });
         const skip = ac.id === 'A_OPUS' && head ? (head[10] | head[11] << 8) : 0;
+        if (ac.id === 'A_OPUS') {
+          let decoded = 0, tail;
+          for (const c of chunks) if (c.track === 2) { decoded += opusSamples(c.data); tail = c; }
+          const extra = decoded - skip - Math.round(samples * 48000 / rate);
+          if (tail && extra > 0 && extra < opusSamples(tail.data)) tail.discardNs = Math.round(extra * 1e9 / 48000);
+        }
         const bytes = Mkv.mux({ video: { codec: vc.id, w, h, fps, priv: vc.id === 'V_MPEG4/ISO/AVC' ? vpriv : null },
           audio: { codec: ac.id, rate, channels: 2, priv: head, delayNs: skip * 1e9 / 48000, prerollNs: ac.id === 'A_OPUS' ? 80000000 : 0 }, chunks, ms, app: 'STELLATE 88 VSE-88' });
         return { bytes, mime: webm ? 'video/webm' : 'video/x-matroska', ext: webm ? 'webm' : 'mkv', frames, packets };

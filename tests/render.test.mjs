@@ -18,6 +18,9 @@ const chunks = [];
 for (let k = 0; k < 90; ++k) chunks.push({ track: 1, ms: k * 1000 / 30, key: k % 60 === 0, data: Uint8Array.from({ length: 40 + k }, (_, i) => (i * 7 + k) & 255) });
 for (let k = 0; k < 150; ++k) chunks.push({ track: 2, ms: k * 20, key: true, data: Uint8Array.from({ length: 30 }, (_, i) => i ? (i + k) & 255 : 0xFC) }); // (0xFC: an Opus packet of one 20 ms frame, so a reader's parser takes it)
 const film = { video: { codec: 'V_VP9', w: 960, h: 600, fps: 30 }, audio: { codec: 'A_OPUS', rate: 48000, channels: 2, priv: Mkv.opusHead(2, 48000, 312), delayNs: 6500000, prerollNs: 80000000 }, chunks, ms: 3000, app: 'TEST' };
+const padded = Mkv.read(Mkv.mux({...film, chunks:[...chunks.slice(0,-1), {...chunks.at(-1), discardNs:13500000}]}));
+check(padded.blocks.length === chunks.length && padded.blocks.at(-1).discardNs === 13500000 &&
+  padded.blocks.at(-1).track === 2 && padded.cuesOk, 'terminal Opus padding survives the block group and cue offsets');
 const bytes = Mkv.mux(film), r = Mkv.read(bytes);
 check(bytes[0] === 0x1A && bytes[1] === 0x45 && bytes[2] === 0xDF && bytes[3] === 0xA3, 'an EBML file');
 check(r && r.doc === 'webm' && r.ms === 3000 && r.scale === 1000000, 'a WebM, 3 s long, in milliseconds');

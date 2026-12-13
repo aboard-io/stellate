@@ -111,3 +111,18 @@ A loop button supplies a list of edits per variation. The host maps selection in
 An effect block also accepts `faceplate`, `control`, `switch` and `meter level` declarations before the signal code. See [Tremolo](../ui/spl/effects/tremolo.spl). Design and Mix read those declarations from the saved source without adding instructions to the DSP. Graph designs store [design.control declarations](SPL-PANELS.md#give-a-voice-its-own-controls) in `graph.controls` by knob number. The SPL writer emits those declarations alongside knob names. Design, Sound, Mix and Video share the renderer in `v-faceplate.js`. Each binding keeps the native range of its command. SPL supplies group names and declaration order. The renderer orders rows separately from the knob indices used for automation. The host chooses spacing and how to show headings at each size. The small display uses `LO.faceRow` for full-width touch controls in Sound, Mix and Video. Both displays share the same ordering and value formatting.
 
 Design previews draft control declarations from the parsed source without executing the program. The editor caches the parse while the source and tool stay the same. The draft draws read-only values alongside the current signal and compiled listing. Applying a draft runs the existing design replacement command.
+
+## Movie export
+
+The browser uses WebCodecs. A Node host can import `encoder` from [ffmpeg-encoder.mjs](../tools/ffmpeg-encoder.mjs) and register it with `S88Host.use({encoder})`. This is an optional adapter for 48 kHz stereo at 25 or 30 fps. It encodes picture and sound independently, then combines the compressed streams without encoding again. Allow temporary disk space for both tracks and the final file. Call `close()` on cancellation. The browser and native app do not launch FFmpeg.
+
+Run `node tests/movie-export.mjs` with Playwright Chromium, FFmpeg and ffprobe. The test passes the same moving card to both encoders, decodes the result and checks a flash against an audio impulse. On this machine, one second at 960 × 600 produced these VP9 and Opus WebM files.
+
+| Frames per second | Chromium bytes | FFmpeg bytes |
+| --- | ---: | ---: |
+| 25 | 92,649 | 103,336 |
+| 30 | 114,957 | 130,287 |
+
+Both preserved frame count and decoded to exactly 48,000 samples per channel with zero measured offset at the marker. The 31 and 32 frame cases at 30 fps also ended on the requested sample. The browser writes [DiscardPadding](https://www.matroska.org/technical/elements.html) on the final Opus block to trim encoder padding. Chromium flattened alpha to 255. FFmpeg decoded the three test strips as 0, 129 and 255. Choose FFmpeg for transparent source frames. Finished scenes already composited onto an opaque background remain opaque. Size differences depend on the scene and encoder versions.
+
+The adapter calls local executables. Stellate bundles no FFmpeg binaries. The tested FFmpeg 9.1 build reports GPL under `ffmpeg -L`. Before bundling anything, check the actual [FFmpeg build configuration and license](https://ffmpeg.org/legal.html), including any GPL or nonredistributable options. [libvpx](https://chromium.googlesource.com/webm/libvpx/+/refs/heads/main/LICENSE) and [libopus](https://opus-codec.org/license/) use BSD licenses with notice requirements for redistribution.
