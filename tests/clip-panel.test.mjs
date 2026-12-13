@@ -31,6 +31,12 @@ for (const [find,replace,message] of [
   assert.notEqual(bad,src);
   assert.throws(()=>compile(bad),message);
 }
+const shuttle=read('spl/clip-mangles/22-shuttle.spl');
+const panel=compile(shuttle);
+assert.deepEqual(panel.controls.map(c=>c.key),['repeat','stride','rate','alternate','crop','flip']);
+assert.deepEqual(panel.args,{repeat:4,stride:1,rate:100,alternate:1,crop:100,flip:1,reset:1});
+assert.throws(()=>compile(shuttle.replace('zoom, sides]','zoom, zoom]')),/once/);
+assert.throws(()=>compile(shuttle.replace('flip=sides.value','flip=turn.value')),/matching/);
 const hold=read('spl/clip-mangles/09-hold.spl');
 const mixed=compile(hold);
 assert.deepEqual(mixed.args,{hold:1,repeat:0});

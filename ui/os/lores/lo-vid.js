@@ -467,16 +467,19 @@ function previewBox(b) {
 }
 /** @param {Rect} b @param {VidTrial} trial */
 function clipTrial(b,trial) {
-  const {k,value,before}=trial, controls=vid.trialControls(trial);
+  const {k,value,before,page}=trial, {controls,first,pages,select,labels}=vid.trialPanel(trial);
   const {x,y,w}=previewBox(b), half=Math.floor((w-2)/2);
   const item=vid.mangleItems(k)[value-1];
-  K.elide('lo.trial.name',x,y+12,w,before?'BEFORE':item.label || '', 'ink','ui','center');
+  const name=before?'BEFORE':item.label || '';
+  if (pages>1) LO.btn('lo.trial.page',x,y,w,26,{cmd:'menu.choose',icon:null,
+    label:G.fit(name,w-54,'small')+'  '+(page+1)+'/'+pages+' >',tip:'Next page · '+labels[(page+1)%pages],click:()=>select(page+1)});
+  else K.elide('lo.trial.name',x,y+12,w,name,'ink','ui','center');
   const pair=controls.length>0;
   controls.forEach((control,i)=>{
     const id='lo.trial.'+control.key, left=x+i*(half+2), width=controls.length===1?w:half;
-    if (control.opts) LO.btn(id,left,y+25,width,26,{cmd:'lo.sheet',args:{kind:'clipChoice',k,p:value,i},
+    if (control.opts) LO.btn(id,left,y+27,width,26,{cmd:'lo.sheet',args:{kind:'clipChoice',k,p:value,i:first+i},
       icon:'caret',label:G.fit(control.opts[control.get()],width-22,'small'),tip:control.label});
-    else LO.num(id,left,y+25,width,26,control);
+    else LO.num(id,left,y+27,width,26,control);
   });
   LO.btn('lo.trial.choose',x,y+(pair?53:25),pair?half:w,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:pair?'CHANGE':'TRY ANOTHER',icon:pair?null:item.icon});
   LO.btn('lo.trial.compare',pair?x+half+2:x,y+53,pair?half:w,26,{cmd:'vid.previewLoop',args:{k,value,before:before?0:1},label:before?'AFTER':'BEFORE',icon:null});

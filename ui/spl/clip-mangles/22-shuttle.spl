@@ -1,0 +1,14 @@
+# @title Shuttle
+# @section Variations
+# @icon clipBounce
+# @about Loop a few frames. Shift the starting point each pass and watch the picture turn.
+
+use "controls"
+let span = slider("repeat", "16ths", 1, 64, 4)
+let step = slider("stride", "Step", -32, 32, 1)
+let rate = slider("rate", "Speed %", 25, 400, 100)
+let turn = choice("alternate", "Travel", ["One way", "Bounce"], 1)
+let zoom = slider("crop", "Zoom %", 100, 400, 100)
+let sides = choice("flip", "Sides", ["Fixed", "Swap"], 1)
+let panel = [span, step, rate, turn, zoom, sides]
+vid.mangle reset=1 repeat=span.value stride=step.value rate=rate.value alternate=turn.value crop=zoom.value flip=sides.value

@@ -9,8 +9,8 @@ export function clipPanel({prog,uses,defs},literalArgs) {
   const declarations=new Map(), args={};
   if (panel || uses.length) {
     if (uses.length!==1 || uses[0]!=='controls' || panel?.k!=='let' || panel.n!=='panel' || panel.e.k!=='list' ||
-        prog.length<3 || prog.length>4 || panel.e.items.length!==prog.length-2)
-      throw Error('Use "controls" and put one or two sliders or choices in let panel = [...]');
+        prog.length<3 || panel.e.items.length!==prog.length-2)
+      throw Error('Use "controls" and put the sliders or choices in let panel = [...]');
     for (const {k,n,e} of prog.slice(0,-2)) {
       const choice=e?.f==='choice';
       if (k!=='let' || n==='panel' || declarations.has(n) || e.k!=='call' ||

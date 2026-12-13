@@ -226,9 +226,9 @@ function changedClip(s,q,args) {
 // Let a drag survive multiple preview rebuilds. Never retain settings on
 // the shared SPL tool, or commit a preview while the player is comparing.
 /** @param {Song} s @param {number} k @param {number} value @param {CommandArgs} args @param {boolean} before */
-function tryClip(s,k,value,args,before) {
+function tryClip(s,k,value,args,before,page=0) {
   const next=changedClip(s,vid.cues(s)[k],args);
-  vid.startPreview(undefined,{k,value,args,next,before});
+  vid.startPreview(undefined,{k,value,args,next,before,page});
 }
 vid.trialControls=({k,value,args})=>(A.clipTools[value-1].controls || []).map(({key,label,min,max,initial,options})=>({
   key,label:label.toUpperCase(),min,max,def:initial,get:()=>args[key],opts:options?.map(s=>s.trim().toUpperCase()),
@@ -237,9 +237,18 @@ vid.trialControls=({k,value,args})=>(A.clipTools[value-1].controls || []).map(({
     if (!trial || trial.k!==k || trial.value!==value || !Number.isFinite(v)) return;
     const n=Host.clamp(Math.round(v),min,max);
     if (trial.args[key]===n && !trial.before) return;
-    tryClip(M.song,k,value,{...trial.args,[key]:n},false);
+    tryClip(M.song,k,value,{...trial.args,[key]:n},false,trial.page);
   }
 }));
+// Turning a page changes only the view. Keep the current preview frames and
+// index choices in the original panel so a later pair edits the right field.
+vid.trialPanel=trial=>{
+  const all=vid.trialControls(trial), pages=Math.ceil(all.length/2), first=trial.page*2;
+  const labels=Array.from({length:pages},(_,p)=>all.slice(p*2,p*2+2).map(c=>c.label).join(' / '));
+  return {first,pages,labels,controls:all.slice(first,first+2),select:page=>{
+    if (pages>1 && trial===vid.loopPreview()?.trial) trial.page=page%pages;
+  }};
+};
 vid.mangleItems=k=>A.clipTools.map(({name},i)=>{
   const meta=A.splMetadata['clip-mangles/'+name];
   const args={k,value:i+1};
@@ -400,7 +409,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
         const {k,value}=a, trial=vid.loopPreview()?.trial;
         const compare=a.before!=null && trial?.k===k && trial?.value===value;
         vid.ui().view=vid.VIEWS.indexOf('TIMELINE');
-        tryClip(c.s,k,value,compare && trial ? trial.args : A.clipTools[value-1].args,!!a.before);
+        tryClip(c.s,k,value,compare && trial ? trial.args : A.clipTools[value-1].args,!!a.before,compare && trial ? trial.page : 0);
       } else if (a.backdrop!=null || a.slot!=null || a.generator!=null) {
         vid.ui().view=vid.VIEWS.indexOf('TIMELINE');
         vid.startPreview(a.backdrop!=null?{backdrop:a.backdrop}:a.generator!=null?{generator:a.generator}:{slot:a.slot});

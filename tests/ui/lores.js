@@ -689,6 +689,18 @@ module.exports = (H, assert) => {
         assert.strictEqual(vid.cues(M.song)[0].mangle.hold,0);
         assert.strictEqual(vid.cues(M.song)[0].mangle.repeat,64);
         V.undo(); assert.deepStrictEqual(M.song,placed);
+        C.exec('lo.sheet',{kind:'clipMangles',k:0}); H.frames(1); row('SHUTTLE'); H.frames(2);
+        tapId('lo.trial.page'); tapId('lo.trial.alternate'); row('ONE WAY'); H.frames(2);
+        assert.strictEqual(vid.loopPreview().trial.args.alternate,0);
+        tapId('lo.trial.page'); tapId('lo.trial.flip'); row('FIXED'); H.frames(2);
+        tapId('lo.trial.compare'); tapId('lo.trial.compare');
+        assert(hit('lo.trial.crop'));
+        tapId('lo.trial.page'); assert(hit('lo.trial.stride'));
+        assert.deepStrictEqual(M.song,placed);
+        tapId('lo.trial.apply'); H.frames(2);
+        const clip=vid.cues(M.song)[0].mangle;
+        assert.deepStrictEqual([clip.repeat,clip.alternate,clip.flip],[4,0,0]);
+        V.undo(); assert.deepStrictEqual(M.song,placed);
         C.exec('lo.sheet',{kind:'clipMangles',k:0}); H.frames(1); row('BACKSPIN'); H.frames(2);
         const length=hit('lo.trial.repeat'), [x,y]=H.center(length);
         drag(length,x,y,x+20,y); H.frames(2);

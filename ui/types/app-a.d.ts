@@ -138,7 +138,7 @@ interface VidPitchBar { start: number; len: number; note: number }
 interface VidFile { name: string; base64: string }
 /** the chip's frame cost, and the frame rate it makes (vid.meter) */
 interface VidPreviewScene { backdrop?:string; slot?:number; generator?:number; target?:{ch:number;bar:number} }
-interface VidTrial { args:CommandArgs; k:number; value:number; next:VidCue; before:boolean }
+interface VidTrial { page:number; args:CommandArgs; k:number; value:number; next:VidCue; before:boolean }
 interface VidLoopPreview { mix?:{ch:number;bar:number}; trial?:VidTrial; scene?:VidPreviewScene; sampling?:boolean; at:number; count:number; total:number; fps:number; start:number; step:number; peak:number; layers:number[] }
 interface VidMeter { cost:number; layers?:number[]; fps: number; rate: number; next: number; budget: number; [k: string]: unknown }
 /** the VSE-88 (A.vid): the song's video and the chip's driver (os/app/video.js; the chip's part os/hires/vid.js) */
@@ -266,6 +266,7 @@ interface VidApi {
   timelineVisible():boolean;
   sceneChoices(s:Song,ch:number,bar?:number):{label:string;icon:string;hint?:string;cmd:string;args:CommandArgs}[];
   mangleItems(k:number):MenuItem[];
+  trialPanel(trial:VidTrial):{first:number;pages:number;labels:string[];controls:ReturnType<typeof S88App.vid.trialControls>;select:(page:number)=>void};
   trialControls(trial:VidTrial):{opts?:string[];key:string;label:string;min:number;max:number;def:number;get:()=>number;set:(v:number)=>void}[];
   cueState(s: Song, ch: number, pos: number): VidCut;
   BCOLS: string[]; BCOL12: number[];

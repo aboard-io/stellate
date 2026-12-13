@@ -168,11 +168,17 @@ function timelineView(c, s) {
 }
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s @param {VidTrial} trial */
 function clipTrial(x,y,w,h,s,trial) {
-  const {k,value,before,next}=trial, controls=vid.trialControls(trial);
+  const {k,value,before,next,page}=trial, {controls,pages,select,labels}=vid.trialPanel(trial);
   const item=vid.mangleItems(k)[value-1], args={k,value}, row=y+h-36;
   const settings=vid.clipSettings(s,before?vid.cues(s)[k]:next);
   panel(x,y,w,h,'MANGLE   ·   LAYER '+(next.ch+1)+'   BAR '+(next.bar+1));
-  K.elide('vid.trial.name',x+10,y+44,w-20,before?'BEFORE   ·   '+item.label:item.label || '', 'ink','title');
+  const tabW=Math.min(142,Math.floor((w-214)/Math.max(1,pages)));
+  const tabs=pages>1 ? pages*tabW : 0;
+  if (tabs) for (let p=0;p<pages;p++) {
+    K.button('vid.trial.page.'+p,x+w-10-tabs+p*tabW,y+32,tabW-3,23,{cmd:'menu.choose',
+      label:G.fit(labels[p],tabW-15,'small'),font:'small',tip:'Adjust '+labels[p],on:page===p,click:()=>select(p)});
+  }
+  K.elide('vid.trial.name',x+10,y+44,w-20-tabs,before?'BEFORE   ·   '+item.label:item.label || '', 'ink','title');
   K.elide('vid.trial.tip',x+10,y+68,w-20,before?'The current clip, with its existing changes.':String(item.tip || ''),'ink','ui');
   const changes=settings?vid.mangleText({mangle:settings}):'AS SAVED';
   if (changes!==item.label) K.elide('vid.trial.settings',x+10,y+92,w-20,changes,'g5','small');

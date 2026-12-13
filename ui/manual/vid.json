@@ -79,6 +79,12 @@
       "cmds": ["vid.mangle"]
     },
     {
+      "name": "SHUTTLE",
+      "where": "SEQUENCE, under MANGLE in VARIATIONS",
+      "text": "Choose a clip with something moving across the screen. Stop playback and open SHUTTLE. Set 16THS to 4 and STEP to 0. Watch where the motion turns around. Raise STEP to 1. Each pass now starts a sixteenth later. On the second tab try ONE WAY, then BOUNCE. On touch, tap the title to turn the page. Choose APPLY to keep all three pages or CANCEL to leave the clip alone.",
+      "cmds": ["vid.mangle", "vid.previewLoop"]
+    },
+    {
       "name": "KEEP A VARIATION",
       "where": "SEQUENCE, with the selected clip",
       "text": "Try Backspin on a clip and choose SAVE VARIATION. The clip now plays a new scene with MIX in its name. Place that scene again at another bar. Click the clip count beside its name to jump between appearances. Change the speed on one clip and choose RESET CLIP to return to the saved speed. BYPASS shows the plain picture.",

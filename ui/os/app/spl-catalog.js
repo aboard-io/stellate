@@ -533,7 +533,8 @@ window.S88App.splFiles = {
     "18-reflect",
     "19-fixed",
     "20-pull-back",
-    "21-retreat"
+    "21-retreat",
+    "22-shuttle"
   ],
   "mangles": [
     "acid",
@@ -1254,6 +1255,12 @@ window.S88App.splMetadata = {
     "section": "Each pass",
     "icon": "clipRetreat",
     "about": "Start earlier on each pass. Wrap around to the end of the scene."
+  },
+  "clip-mangles/22-shuttle": {
+    "title": "Shuttle",
+    "section": "Variations",
+    "icon": "clipBounce",
+    "about": "Loop a few frames. Shift the starting point each pass and watch the picture turn."
   },
   "effects/echo": {
     "title": "Echo",
@@ -2042,6 +2049,7 @@ window.S88App.clipTools = [
   {"name":"19-fixed","args":{"flip":0,"alternate":0,"stride":0}},
   {"name":"20-pull-back","args":{"crop":100}},
   {"name":"21-retreat","args":{"stride":-1,"hold":0},"controls":[{"key":"stride","label":"Step 16ths","min":-32,"max":-1,"initial":-1}]},
+  {"name":"22-shuttle","args":{"repeat":4,"stride":1,"rate":100,"alternate":1,"crop":100,"flip":1,"reset":1},"controls":[{"key":"repeat","label":"16ths","min":1,"max":64,"initial":4},{"key":"stride","label":"Step","min":-32,"max":32,"initial":1},{"key":"rate","label":"Speed %","min":25,"max":400,"initial":100},{"key":"alternate","label":"Travel","min":0,"max":1,"initial":1,"options":["One way","Bounce"]},{"key":"crop","label":"Zoom %","min":100,"max":400,"initial":100},{"key":"flip","label":"Sides","min":0,"max":1,"initial":1,"options":["Fixed","Swap"]}]},
 ];
 window.S88App.panelTools = [
   {"name":"accent","label":"Moving accents","tip":"Shift the emphasis without moving a note. Count chords as one attack.","pitched":false},

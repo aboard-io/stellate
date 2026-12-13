@@ -37,7 +37,7 @@
 
 - [x] Store independent Motion and 3D scenes, browse and name them, then verify 40 scenes over 80 cuts after reopening.
 - [x] Save independent Paint animations. Copy a single appearance with its backdrop and wipe. Compare every frame of 40 static cuts at the encoder input.
-- [x] Share the scene chooser across displays. Keep one scene button per cue on touch. Group the 21 [clip tools](../ui/spl/clip-mangles) by SPL section and check their icons, placement and actions on both screens.
+- [x] Share the scene chooser across displays. Keep one scene button per cue on touch. Group the [clip tools](../ui/spl/clip-mangles) by SPL section and check their icons, placement and actions on both screens.
 - [x] Mangle one clip with SPL. Check simultaneous forward and reverse playback and decode an animated WebM with a wipe.
 - [x] [Make a film with scenes](SCENES-AND-LOSS.md#make-a-film-with-scenes). Drag a shared edge for a dissolve or SPL wipe. Check backward seeks, the wipe browser and all four layers dissolving eight scenes together.
 - [x] Find linked appearances by layer and bar. Save Paint, Motion and 3D variations as editable scenes. Show trim durations in bars and beats.
@@ -179,6 +179,7 @@
 - [x] Reopen a saved SPL picture from Scenes or Sequence. Update linked clips together, preserve their wipes and Mangle settings, and isolate graph edits from other takes and layer defaults.
 - [x] [Build a title in Scenes](../ui/spl/README.md#set-a-title-over-a-moving-picture) with SPL lettering, font, finish and entrance controls on both displays. Match the solo frame, retain missing fonts and edit linked titles together.
 - [x] Return from Script to Sequence after saving a title, backdrop, picture or Motion scene. Preview an unplaced take at the chosen bar and layer. Return to the selected clip after updating a linked scene.
+- [x] Page through longer SPL clip panels on both displays. Test [Shuttle](../ui/spl/clip-mangles/22-shuttle.spl) across six controls, comparison, one-step undo and the same file in Script.
 - [ ] Extend SPL-defined panels across notes, voices, effects and video. Keep selection, audition, apply and undo consistent. Make a new transformation possible with a text file and documented examples.
 - [x] [Reopen a saved backdrop](../ui/spl/README.md#return-to-a-saved-backdrop) in Script from a clip or the scene preview. Show the linked clip count, keep the seed, update in one undo and reject stale edits. Check a shared scene and an independent copy after disk recall.
 - [x] Define [backdrops in SPL](../ui/spl/README.md#make-a-backdrop-in-spl) and share the settings with the generator presets. Preview a private chip on both displays, write slider edits into the text and save a scene without changing the sequence.
