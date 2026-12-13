@@ -537,7 +537,8 @@ window.S88App.splFiles = {
     "19-fixed",
     "20-pull-back",
     "21-retreat",
-    "22-shuttle"
+    "22-shuttle",
+    "23-adjust"
   ],
   "mangles": [
     "acid",
@@ -1271,6 +1272,12 @@ window.S88App.splMetadata = {
     "section": "Variations",
     "icon": "clipBounce",
     "about": "Loop a few frames. Shift the starting point each pass and watch the picture turn."
+  },
+  "clip-mangles/23-adjust": {
+    "title": "Adjust",
+    "section": "Edit",
+    "icon": "pencil",
+    "about": "Start with this clip's settings. Try a change, then compare with Before."
   },
   "effects/echo": {
     "title": "Echo",
@@ -2090,6 +2097,7 @@ window.S88App.clipTools = [
   {"name":"20-pull-back","args":{"crop":100}},
   {"name":"21-retreat","args":{"stride":-1,"hold":0},"controls":[{"key":"stride","label":"Step 16ths","min":-32,"max":-1,"initial":-1}]},
   {"name":"22-shuttle","args":{"repeat":4,"stride":1,"rate":100,"alternate":1,"crop":100,"flip":1,"reset":1},"controls":[{"key":"repeat","label":"16ths","min":1,"max":64,"initial":4},{"key":"stride","label":"Step","min":-32,"max":32,"initial":1},{"key":"rate","label":"Speed %","min":25,"max":400,"initial":100},{"key":"alternate","label":"Travel","min":0,"max":1,"initial":1,"options":["One way","Bounce"]},{"key":"crop","label":"Zoom %","min":100,"max":400,"initial":100},{"key":"flip","label":"Sides","min":0,"max":1,"initial":1,"options":["Fixed","Swap"]}]},
+  {"name":"23-adjust","args":{},"controls":[{"key":"rate","label":"Speed %","min":25,"max":400,"initial":null},{"key":"bypass","label":"Mode","min":0,"max":1,"initial":null,"options":["Active","Bypass"]},{"key":"repeat","label":"16ths","min":0,"max":256,"initial":null},{"key":"offset","label":"Skip","min":0,"max":255,"initial":null},{"key":"stride","label":"Step","min":-256,"max":256,"initial":null},{"key":"alternate","label":"Turn","min":0,"max":1,"initial":null,"options":["One way","Bounce"]},{"key":"reverse","label":"Play","min":0,"max":1,"initial":null,"options":["Forward","Reverse"]},{"key":"hold","label":"End","min":0,"max":1,"initial":null,"options":["Loop","Freeze"]},{"key":"mirror","label":"Flip","min":0,"max":1,"initial":null,"options":["Normal","Mirror"]},{"key":"flip","label":"Swap","min":0,"max":1,"initial":null,"options":["Fixed","Swap sides"]},{"key":"crop","label":"Zoom %","min":100,"max":400,"initial":null},{"key":"cycle","label":"Hue/beat","min":0,"max":64,"initial":null}]},
 ];
 window.S88App.panelTools = [
   {"name":"accent","label":"Moving accents","tip":"Shift the emphasis without moving a note. Count chords as one attack.","pitched":false},

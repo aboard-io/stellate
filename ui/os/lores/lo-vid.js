@@ -19,17 +19,21 @@ LO.EXCLUDE['vid.boxPage'] = "HI-RES's pages of six tiles: LO-RES lists every box
 LO.EXCLUDE['vid.fullOff'] = 'Escape: on LO-RES a tap on the picture leaves FULL SCREEN';
 // Keep each command's original preset number when grouping clips for touch.
 LO.SHEETS.clipMangles = s => {
-  const tools=vid.mangleItems(s.k), step=A.help.step(), target=step && A.help.clipTarget(step);
+  const tools=vid.mangleMenu(s.k), step=A.help.step(), target=step && A.help.clipTarget(step);
   // Move the relevant family to the top without changing the SPL preset numbers.
   if (target && target.k===s.k) {
     const name=target.need==='mirror'?'11-mirror':step?.clipTool;
-    const i=A.clipTools.findIndex(t=>t.name===name);
+    const i=tools.findIndex(it=>A.clipTools[(it.args?.value??0)-1]?.name===name);
     if (i>0) tools.unshift(...tools.splice(i,1));
   }
+  // Put the two ways to revisit a change together above the presets.
+  const adjust=vid.adjustClip(s.k);
+  const q=vid.cues(M.song)[s.k], settings=q && vid.clipSettings(M.song,q);
+  const shortcut=settings && adjust && !target && tools[0]?.args?.value===adjust.value ? tools.shift() : null;
   const rows=K.groupRows(tools)?.rows || [];
   const items=/** @type {LoItem[]} */ (rows.map(it=>it.sep ? {head:it.label} :
     {cmd:it.cmd,args:it.args,label:it.label,icon:it.icon,tip:it.tip}));
-  const q=vid.cues(M.song)[s.k], settings=q && vid.clipSettings(M.song,q);
+  if (shortcut) items.unshift({cmd:shortcut.cmd,args:shortcut.args,label:shortcut.label,icon:shortcut.icon,tip:shortcut.tip});
   if (settings) items.unshift({cmd:'vid.mangle',args:{k:s.k,bypass:settings.bypass?0:1},
     label:settings.bypass?'RESTORE':'BYPASS',icon:'flip',hint:'BAR '+(q.bar+1)});
   return {title:'MANGLE THIS CLIP',per:2,items};
@@ -475,7 +479,7 @@ function clipTrial(b,trial) {
   const {k,value,before,page}=trial, {controls,first,pages,select,labels}=vid.trialPanel(trial);
   const {x,y,w}=previewBox(b), half=Math.floor((w-2)/2);
   const item=vid.mangleItems(k)[value-1];
-  const name=before?'BEFORE':item.label || '';
+  const name=before?'BEFORE':pages>3?labels[page]:item.label || '';
   if (pages>1) LO.btn('lo.trial.page',x,y,w,26,{cmd:'menu.choose',icon:null,
     label:G.fit(name,w-54,'small')+'  '+(page+1)+'/'+pages+' >',tip:'Next page · '+labels[(page+1)%pages],click:()=>select(page+1)});
   else K.elide('lo.trial.name',x,y+12,w,name,'ink','ui','center');

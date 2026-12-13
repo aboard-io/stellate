@@ -48,4 +48,13 @@ for(const [names,error] of [
   ['["Loop","Freeze for a long time"]',/distinct/]
 ]) assert.throws(()=>compile(hold.replace('["Loop", "Freeze"]',names)),error);
 assert.throws(()=>compile(hold.replace('], 1)','], 2)')),/range/);
+const adjust=read('spl/clip-mangles/23-adjust.spl'), dynamic=compile(adjust);
+assert.equal(dynamic.controls.length,12);
+assert(dynamic.controls.every(c=>c.initial===null));
+assert.deepEqual(dynamic.args,{});
+assert.throws(()=>compile(adjust.replace('here.clip.rate','here.clip.offset')),/full range/);
+assert.throws(()=>compile(adjust.replace('here.clip.rate','here.clip.rate.extra')),/full range/);
+assert.throws(()=>compile(adjust.replace('25, 400','50, 400')),/full range/);
+assert.throws(()=>compile(adjust.replace('here.clip.rate','song.bpm')),/literal/);
+assert.throws(()=>compile(adjust.replace('here.clip.rate','here.clip.rate + 1')),/literal/);
 console.log('ok   clip panels preserve defaults and order, reject invalid bindings, bounds and extra commands');

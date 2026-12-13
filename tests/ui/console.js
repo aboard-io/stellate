@@ -50,6 +50,12 @@ module.exports = (H, assert) => {
       assert((await A.splRun(src)).ok);
       assert.strictEqual(vid.cues(M.song)[1].mangle.mirror,1);
       V.undo(); assert.strictEqual(JSON.stringify(M.song),before);
+      await run('macro start snapshot');
+      C.exec('vid.mangle',{k:0,value:A.clipTools.findIndex(t=>t.name==='23-adjust')+1});
+      await run('macro stop');
+      const snapshot=A.macroSource('snapshot');
+      assert(snapshot && snapshot.includes('mirror=1') && snapshot.includes('alternate=1'),snapshot);
+      assert(!snapshot.includes('here.clip') && !snapshot.includes('value='),snapshot);
       A.consoleReset(); assert(!A.macroSource('turn'));
     } finally { A.consoleReset(); A.setSong(song); U.vid=ui; U.paint=paint; U.spl=script; U.design.tool=tool; H.frames(1); }
   };

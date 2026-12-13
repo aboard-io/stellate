@@ -217,7 +217,7 @@ function clipTrial(x,y,w,h,s,trial) {
   const tabs=pages>1 ? pages*tabW : 0;
   if (tabs) for (let p=0;p<pages;p++) {
     K.button('vid.trial.page.'+p,x+w-10-tabs+p*tabW,y+32,tabW-3,23,{cmd:'menu.choose',
-      label:G.fit(labels[p],tabW-15,'small'),font:'small',tip:'Adjust '+labels[p],on:page===p,click:()=>select(p)});
+      label:G.fit(pages>3?labels[p].split(' / ')[0]:labels[p],tabW-15,'small'),font:'small',tip:'Adjust '+labels[p],on:page===p,click:()=>select(p)});
   }
   K.elide('vid.trial.name',x+10,y+44,w-20-tabs,before?'BEFORE   ·   '+item.label:item.label || '', 'ink','title');
   K.elide('vid.trial.tip',x+10,y+68,w-20,before?'The current clip, with its existing changes.':String(item.tip || ''),'ink','ui');
@@ -230,7 +230,7 @@ function clipTrial(x,y,w,h,s,trial) {
     else K.bar(id,left,row-34,cw,24,control);
   });
   K.menuButton('vid.trial.choose',x+10,row,158,26,{cmd:'vid.scenes',icon:item.icon,label:'TRY ANOTHER',menuW:176,cols:2,
-    items:()=>K.groupRows(vid.mangleItems(k))?.rows || []});
+    items:()=>K.groupRows(vid.mangleMenu(k))?.rows || []});
   K.button('vid.trial.compare',x+174,row,120,26,{cmd:'vid.previewLoop',args:{...args,before:before?0:1},label:before?'AFTER':'BEFORE',icon:null});
   K.button('vid.trial.cancel',x+w-232,row,104,26,{cmd:'vid.previewLoop',label:'CANCEL',icon:null});
   K.button('vid.trial.apply',x+w-122,row,112,26,{cmd:'vid.mangle',args:controls.length?{k,...trial.args}:args,label:'APPLY',primary:true,icon:item.icon});
@@ -804,11 +804,15 @@ function cueStrip(x, y, w, h, s) {
       K.button('vid.tl.saveVariation',x+(saved?332:222),yy+(saved?26:0),164,18,{cmd:'vid.saveVariation',args:{k},label:'SAVE VARIATION'});
     K.menuButton('vid.tl.mangle',x+10,yy+52,122,20,{cmd:'vid.scenes',icon:'flip',label:'MANGLE',
       menuW:176,cols:2,tip:'Change only this appearance. Combine choices or reset the clip.',
-      items:()=>K.groupRows(vid.mangleItems(k))?.rows || []});
+      items:()=>K.groupRows(vid.mangleMenu(k))?.rows || []});
     if (settings) {
       K.button('vid.tl.bypass',x+138,yy+52,106,20,{cmd:'vid.mangle',args:{k,bypass:settings.bypass?0:1},
         label:settings.bypass?'RESTORE':'BYPASS',icon:null,tip:'Compare this appearance with its original scene'});
-      K.elide('vid.tl.changes',x+254,yy+62,w-264,vid.mangleText({...q,mangle:settings}),'ink','small');
+      const adjust=vid.adjustClip(k), changes=vid.mangleText({...q,mangle:settings});
+      if (adjust) K.button('vid.tl.adjust',x+250,yy+52,92,20,{cmd:'vid.previewLoop',args:adjust,
+        label:'ADJUST',icon:'pencil',tip:'Adjust this clip. '+changes});
+      const left=adjust?350:254;
+      K.elide('vid.tl.changes',x+left,yy+62,w-left-10,changes,'ink','small');
     } else K.elide('vid.tl.local',x+142,yy+62,w-152,'Try a repeat, a change of speed or a mirror on this clip.','g5','small');
   }
 }

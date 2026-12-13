@@ -1,0 +1,20 @@
+# @title Adjust
+# @section Edit
+# @icon pencil
+# @about Start with this clip's settings. Try a change, then compare with Before.
+
+use "controls"
+let speed = slider("rate", "Speed %", 25, 400, here.clip.rate)
+let mode = choice("bypass", "Mode", ["Active", "Bypass"], here.clip.bypass)
+let span = slider("repeat", "16ths", 0, 256, here.clip.repeat)
+let skip = slider("offset", "Skip", 0, 255, here.clip.offset)
+let step = slider("stride", "Step", -256, 256, here.clip.stride)
+let turn = choice("alternate", "Turn", ["One way", "Bounce"], here.clip.alternate)
+let way = choice("reverse", "Play", ["Forward", "Reverse"], here.clip.reverse)
+let tail = choice("hold", "End", ["Loop", "Freeze"], here.clip.hold)
+let face = choice("mirror", "Flip", ["Normal", "Mirror"], here.clip.mirror)
+let sides = choice("flip", "Swap", ["Fixed", "Swap sides"], here.clip.flip)
+let zoom = slider("crop", "Zoom %", 100, 400, here.clip.crop)
+let hue = slider("cycle", "Hue/beat", 0, 64, here.clip.cycle)
+let panel = [speed, mode, span, skip, step, turn, way, tail, face, sides, zoom, hue]
+vid.mangle rate=speed.value bypass=mode.value repeat=span.value offset=skip.value stride=step.value alternate=turn.value reverse=way.value hold=tail.value mirror=face.value flip=sides.value crop=zoom.value cycle=hue.value

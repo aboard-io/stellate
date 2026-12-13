@@ -91,6 +91,12 @@
       "cmds": ["vid.mangle"]
     },
     {
+      "name": "ADJUST A CLIP",
+      "where": "Sequence, beside Bypass or under Mangle on touch",
+      "text": "Apply Backspin, then stop and choose Adjust. The controls open where you left them. On the 16ths page change the loop from 4 to 3. Notice how the picture drifts across the beat while the speed and mirror stay the same. Compare Before and After. Apply changes this clip alone. Cancel keeps the old loop.",
+      "cmds": []
+    },
+    {
       "name": "SHUTTLE",
       "where": "SEQUENCE, under MANGLE in VARIATIONS",
       "text": "Choose a clip with something moving across the screen. Stop playback and open SHUTTLE. Set 16THS to 4 and STEP to 0. Watch where the motion turns around. Raise STEP to 1. Each pass now starts a sixteenth later. On the second tab try ONE WAY, then BOUNCE. On touch, tap the title to turn the page. Choose APPLY to keep all three pages or CANCEL to leave the clip alone.",

@@ -22,7 +22,7 @@ C.watchers.push((id,args)=>{
   if (id==='vid.mangle') {
     // Resolve presets now so reordering the library cannot change a take.
     if (args.value===0) return;
-    a={...(args.value ? A.clipTools[args.value-1].args : args)};
+    a={...(args.value ? A.vid.clipArgs(window.S88.song,args.k,args.value) : args)};
     delete a.k;
   } else if (id==='motion.pose' || id==='motion.key') {
     const at=A.motion.at(window.S88.song);

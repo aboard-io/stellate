@@ -98,6 +98,19 @@ const normalClip={stride:0,alternate:0,flip:0,rate:100,offset:0,repeat:0,reverse
 /** @type {Record<keyof VidMangle,number[]>} */
 const clipRanges={stride:[-256,256],alternate:[0,1],flip:[0,1],rate:[25,400],offset:[0,255],repeat:[0,256],reverse:[0,1],hold:[0,1],mirror:[0,1],crop:[100,400],cycle:[0,64],bypass:[0,1]};
 const clipKeys=/** @type {(keyof VidMangle)[]} */ (Object.keys(clipRanges));
+vid.clipValues=(s,k=U.vid?.cue??-1)=>{
+  const q=vid.cues(s)[k];
+  return {...normalClip,...(q && vid.clipSettings(s,q))};
+};
+// Read once at the start of an audition. Before/After retains the draft.
+vid.clipArgs=(s,k,value)=>{
+  const tool=A.clipTools[value-1], args={...tool.args};
+  if (tool.controls?.some(c=>c.initial==null)) {
+    const values=vid.clipValues(s,k);
+    for (const c of tool.controls) if (c.initial==null) args[c.key]=values[c.key];
+  }
+  return args;
+};
 vid.mangleText=q=>{
   const m=q.mangle;
   if (!m) return '';
@@ -246,16 +259,20 @@ function tryClip(s,k,value,args,before,page=0) {
   const next=changedClip(s,vid.cues(s)[k],args);
   vid.startPreview(undefined,{k,value,args,next,before,page});
 }
-vid.trialControls=({k,value,args})=>(A.clipTools[value-1].controls || []).map(({key,label,min,max,initial,options})=>({
-  key,label:label.toUpperCase(),min,max,def:initial,get:()=>args[key],opts:options?.map(s=>s.trim().toUpperCase()),
-  set:v=>{
-    const trial=vid.loopPreview()?.trial;
-    if (!trial || trial.k!==k || trial.value!==value || !Number.isFinite(v)) return;
-    const n=Host.clamp(Math.round(v),min,max);
-    if (trial.args[key]===n && !trial.before) return;
-    tryClip(M.song,k,value,{...trial.args,[key]:n},false,trial.page);
-  }
-}));
+vid.trialControls=({k,value,args})=>{
+  const controls=A.clipTools[value-1].controls || [];
+  const defaults=controls.some(c=>c.initial==null)?vid.clipValues(M.song,k):normalClip;
+  return controls.map(({key,label,min,max,initial,options})=>({
+    key,label:label.toUpperCase(),min,max,def:initial??defaults[key],get:()=>args[key],opts:options?.map(s=>s.trim().toUpperCase()),
+    set:v=>{
+      const trial=vid.loopPreview()?.trial;
+      if (!trial || trial.k!==k || trial.value!==value || !Number.isFinite(v)) return;
+      const n=Host.clamp(Math.round(v),min,max);
+      if (trial.args[key]===n && !trial.before) return;
+      tryClip(M.song,k,value,{...trial.args,[key]:n},false,trial.page);
+    }
+  }));
+};
 // Turning a page changes only the view. Keep the current preview frames and
 // index choices in the original panel so a later pair edits the right field.
 vid.trialPanel=trial=>{
@@ -270,6 +287,20 @@ vid.mangleItems=k=>A.clipTools.map(({name},i)=>{
   const args={k,value:i+1};
   return {cmd:vid.playing()?'vid.mangle':'vid.previewLoop',args,group:meta.section?.toUpperCase(),label:meta.title?.toUpperCase(),tip:meta.about,icon:meta.icon||null};
 });
+// Keep preset numbers stable. Adjust needs the stopped preview to do
+// anything, so leave it out of the live one-click menu.
+const adjustIndex=A.clipTools.findIndex(t=>clipKeys.every(key=>
+  t.controls?.some(c=>c.key===key && c.initial===null)));
+vid.adjustClip=k=>adjustIndex<0 || vid.playing() ? null : {k,value:adjustIndex+1};
+vid.mangleMenu=k=>{
+  const items=vid.mangleItems(k);
+  if (adjustIndex>=0) {
+    const q=vid.cues(M.song)[k];
+    if (vid.playing()) items.splice(adjustIndex,1);
+    else if (q && vid.clipSettings(M.song,q)) items.unshift(...items.splice(adjustIndex,1));
+  }
+  return items;
+};
 const selectedClip=(/** @type {CommandArgs} */ a)=>a.k ?? vid.ui().cue;
 /** @param {Song} s @param {number} k */
 function canCopyAppearance(s,k) {
@@ -439,7 +470,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
         const {k,value}=a, trial=vid.loopPreview()?.trial;
         const compare=a.before!=null && trial?.k===k && trial?.value===value;
         vid.ui().view=vid.VIEWS.indexOf('TIMELINE');
-        tryClip(c.s,k,value,compare && trial ? trial.args : A.clipTools[value-1].args,!!a.before,compare && trial ? trial.page : 0);
+        tryClip(c.s,k,value,compare && trial ? trial.args : vid.clipArgs(c.s,k,value),!!a.before,compare && trial ? trial.page : 0);
       } else if (a.backdrop!=null || a.slot!=null || a.generator!=null) {
         vid.ui().view=vid.VIEWS.indexOf('TIMELINE');
         vid.startPreview(a.backdrop!=null?{backdrop:a.backdrop}:a.generator!=null?{generator:a.generator}:{slot:a.slot});
@@ -505,7 +536,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     whyNot:'Select a picture entrance and check the clip settings',gen:cueGen(()=>({mirror:1})),
     run:(c,a)=>{
       if (a.value===0) return [];
-      const k=selectedClip(a), q=vid.cues(c.s)[k], args=a.value?A.clipTools[a.value-1].args:a;
+      const k=selectedClip(a), q=vid.cues(c.s)[k], args=a.value?vid.clipArgs(c.s,k,a.value):a;
       const next=changedClip(c.s,q,args);
       if (vid.loopPreview()?.trial) vid.stopPreview();
       const ui=vid.ui();

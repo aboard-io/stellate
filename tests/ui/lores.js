@@ -730,6 +730,12 @@ module.exports = (H, assert) => {
         tapId('lo.trial.apply'); H.frames(2);
         const clip=vid.cues(M.song)[0].mangle;
         assert.deepStrictEqual([clip.repeat,clip.alternate,clip.flip],[4,0,0]);
+        C.exec('lo.sheet',{kind:'clipMangles',k:0}); H.frames(1); row('ADJUST'); H.frames(2);
+        assert.deepStrictEqual(vid.loopPreview().trial.args,clip);
+        tapId('lo.trial.page'); tapId('lo.trial.repeat'); tapId('lo.np.7'); tapId('lo.np.OK');
+        tapId('lo.trial.apply'); H.frames(2);
+        assert.deepStrictEqual(vid.cues(M.song)[0].mangle,{...clip,repeat:7});
+        V.undo(); assert.deepStrictEqual(vid.cues(M.song)[0].mangle,clip);
         V.undo(); assert.deepStrictEqual(M.song,placed);
         C.exec('lo.sheet',{kind:'clipMangles',k:0}); H.frames(1); row('BACKSPIN'); H.frames(2);
         const length=hit('lo.trial.repeat'), [x,y]=H.center(length);

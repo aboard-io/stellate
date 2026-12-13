@@ -1139,6 +1139,47 @@ module.exports = (H, assert) => {
       }
     } finally { V.setSong(start); H.U.vid=ui; H.U.paint=paint; H.frames(2); }
   };
+  T['timeline: Adjust reads a saved variation and edits only the selected appearance'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, A=window.S88App, doc=window.S88Doc;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      C.exec('vid.capture',{ch:1,name:'BLUE HOUR'});
+      C.exec('vid.mangle',{k:0,rate:150,repeat:6,stride:-2,mirror:1,flip:1,crop:125,cycle:12});
+      C.exec('vid.saveVariation',{k:0});
+      const generator=vid.cues(M.song)[0].generator;
+      C.exec('vid.place',{ch:1,bar:3,generator});
+      C.exec('vid.findClip',{ch:1,k:1}); H.frames(2);
+      const prior=V.clone(M.song), history=doc.history.length, base=vid.of(M.song).generators[generator].variation;
+      assert.deepStrictEqual(A.splHost.here().clip,base);
+      H.clickId('vid.tl.adjust'); H.frames(1);
+      assert.deepStrictEqual(vid.loopPreview().trial.args,base);
+      H.clickId('vid.trial.page.1'); H.frames(1);
+      H.hit('vid.trial.repeat').set(9); H.frames(1);
+      H.clickId('vid.trial.compare'); H.frames(1);
+      H.clickId('vid.trial.compare'); H.frames(1);
+      assert.strictEqual(H.hit('vid.trial.repeat').get(),9);
+      H.clickId('vid.trial.cancel'); H.frames(1);
+      assert.deepStrictEqual(M.song,prior); assert.strictEqual(doc.history.length,history);
+      H.clickId('vid.tl.adjust'); H.frames(1);
+      H.clickId('vid.trial.page.5'); H.frames(1);
+      assert.strictEqual(H.hit('vid.trial.crop').get(),125);
+      H.hit('vid.trial.cycle').set(17); H.frames(1);
+      H.clickId('vid.trial.apply'); H.frames(1);
+      const changed={...base,cycle:17};
+      assert.deepStrictEqual(vid.cues(M.song)[1].mangle,changed);
+      assert.deepStrictEqual(vid.clipValues(M.song,0),base);
+      assert.strictEqual(doc.history.length,history+1);
+      V.undo(); H.frames(1); assert.deepStrictEqual(M.song,prior);
+      const src=require('fs').readFileSync(require.resolve('../../ui/spl/clip-mangles/23-adjust.spl'),'utf8');
+      const host=A.splHost;
+      const r=await window.S88Spl.run(src,{...host,here:()=>({...host.here(),values:{cycle:17}})});
+      assert(r.ok,r.error); assert.deepStrictEqual(vid.cues(M.song)[1].mangle,changed);
+      C.exec('vid.mangle',{k:1,bypass:1}); H.frames(1);
+      H.clickId('vid.tl.adjust'); H.frames(1);
+      assert.deepStrictEqual(vid.loopPreview().trial.args,{...changed,bypass:1});
+    } finally { vid.stopPreview(); V.setSong(start); H.U.vid=ui; H.frames(1); }
+  };
   T['timeline: save a Paint variation, jump across layers, override, reset and reopen'] = async () => {
     const start=V.clone(M.song), ui={...vid.ui()}, A=window.S88App, paint={...A.paint.ui()};
     try {

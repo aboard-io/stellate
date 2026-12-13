@@ -273,6 +273,10 @@ interface VidApi {
   timelineVisible():boolean;
   sceneChoices(s:Song,ch:number,bar?:number):{label:string;icon:string;hint?:string;cmd:string;args:CommandArgs}[];
   mangleItems(k:number):MenuItem[];
+  mangleMenu(k:number):MenuItem[];
+  adjustClip(k:number):CommandArgs|null;
+  clipValues(s:Song,k?:number):VidMangle;
+  clipArgs(s:Song,k:number|undefined,value:number):CommandArgs;
   trialPanel(trial:VidTrial):{first:number;pages:number;labels:string[];controls:ReturnType<typeof S88App.vid.trialControls>;select:(page:number)=>void};
   trialControls(trial:VidTrial):{opts?:string[];key:string;label:string;min:number;max:number;def:number;get:()=>number;set:(v:number)=>void}[];
   cueState(s: Song, ch: number, pos: number): VidCut;
