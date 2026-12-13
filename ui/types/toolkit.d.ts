@@ -582,7 +582,7 @@ interface StudioSurface {
   bar(id:string,label:string,cmd:string,args?:object,extra?:object):object;
   picker(id:string,label:string,values:string[],chosen:number,set:(value:number)=>void,n?:number):void;
   chordKeyboard(tones:ReturnType<S88Model['chordKeys']>,press:(pc:number)=>void,playing?:ReturnType<S88Model['chordKeys']>):void;
-  keyboard(track:number,base:number,selected:number|undefined,press:(n:number)=>void,playing?:ReturnType<S88Model['chordKeys']>):void;
+  keyboard(track:number,base:number,selected:number|undefined,press:(n:number)=>void,playing?:ReturnType<S88Model['chordKeys']>,hold?:(n:number)=>()=>void):void;
   mangleIcon(type:string):string;
   togglePicker(id:string):void;
   picked(id:string):boolean;

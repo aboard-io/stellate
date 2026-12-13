@@ -76,6 +76,8 @@ for (const path of programs) {
           ![card.title,card.about].every(v=>typeof v==='string' && v.trim()) || card.title.length>12)
         fail('Check the editor studio id, title, description and 12/24 px icon for '+card.id);
       if (card.id!=='loss') {
+        if (typeof card.play!=='string' || !card.play.trim() || card.play.length>80)
+          fail('Give '+card.id+' a short listening prompt for the keyboard and pads');
         if (!Array.isArray(card.tools) || !card.tools.length) {fail('List chip tools for '+card.id);continue;}
         const patches=app.STUDIOS.find(c=>c.id===card.id)?.tools || [];
         const names=new Set();

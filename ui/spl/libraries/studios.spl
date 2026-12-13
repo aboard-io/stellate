@@ -127,6 +127,7 @@ end
 def editorstudios()
   return [
     {id: "tape", title: "Tape", icon: "studioTape", about: "Change playback speed, pitch and tape wear.",
+      play: "Play once. Listen to what comes back.",
       tools: [
         {name: "TAPE LOOP", knob: "LENGTH", values: [20, 80], labels: ["Short gaps", "Long gaps"],
          hint: "Four tape heads play the same sound. Can you hear the echoes alternate left and right?"},
@@ -136,6 +137,7 @@ def editorstudios()
          hint: "This tape passes through three copies. Listen for the edges of drum hits getting softer."}
       ]},
     {id: "osc", title: "Oscillator", icon: "studioOsc", about: "Tune a bank of oscillators and shape the sound with filters.",
+      play: "Try a low sound, then a high one.",
       tools: [
         {name: "OSCILLATOR BANK", knob: "KEYED", values: [0, 100], labels: ["Continuous", "Follow track"],
          hint: "Let the track act as a switch. Does the bank fall quiet between hits?"},
@@ -151,6 +153,7 @@ def editorstudios()
          hint: "A plate reverb imitates a vibrating metal sheet. How long does the last hit hang in the air?"}
       ]},
     {id: "grains", title: "Grains", icon: "studioGrains", about: "Scatter tiny fragments of a recording.",
+      play: "Play a sound and listen for its fragments.",
       tools: [
         {name: "GRAIN CLOUD", knob: "SIZE", values: [8, 85], labels: ["Tiny grains", "Long grains"],
          hint: "The cloud replays four fragments at once. How small can they get before you lose the rhythm?"}

@@ -24,10 +24,16 @@ The floppy disk saves a named copy in **Files**.
 ### Shape a part while it plays
 
 In Acid or Pulse, choose a part and tap the instrument beside **Sections**.
-Open [Tape](https://3.stellate.app/?studio=acid&tools=tape),
-[Oscillator](https://3.stellate.app/?studio=acid&tools=osc) or
-[Grains](https://3.stellate.app/?studio=acid&tools=grains). These links
-open the tools on your Acid draft. The picker stays in the current song.
+Open [Tape](https://3.stellate.app/?studio=tape),
+[Oscillator](https://3.stellate.app/?studio=osc) or
+[Grains](https://3.stellate.app/?studio=grains). These links
+open your Acid draft. Add `&from=pulse` for the Pulse draft. The picker
+stays in the current song.
+
+Play the keyboard or tap a drum pad before adding anything. These controls
+let you try a sound without writing a step. Hold a key with one finger
+and drag a slider with another. The slider changes the song. **Undo**
+takes back that change. Use **Pattern** to write notes again.
 
 1. Choose a tool and tap **Add**. It affects the selected track in every
    section. Just looking through the tools leaves the song alone.

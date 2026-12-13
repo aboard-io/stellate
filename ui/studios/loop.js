@@ -9,7 +9,10 @@ window.studioReady=(async () => {
   Doc.load(A.INIT.song());
   if (window.S88Boot.failed().length) throw Error('Studio startup failed');
 
-  const slug=document.body.dataset.studio;
+  const cards=A.editorStudios.filter(c=>c.tools);
+  const params=new URLSearchParams(location.search), route=document.body.dataset.studio;
+  const direct=cards.find(c=>c.id===route);
+  const slug=direct?(params.get('from')||'acid'):route;
   const preview=slug==='preview' && window.frameElement?.dataset.source;
   if (!preview && !A.splStudios.includes(slug)) throw Error('Unknown studio');
   const src=preview || await window.S88L.fetchText('spl/studios/'+slug+'.spl');
@@ -360,7 +363,6 @@ window.studioReady=(async () => {
     if (panel) surface.root.scrollTop=0;
     else surface.reveal('section'+index());
   }
-  const cards=A.editorStudios.filter(c=>c.tools);
   let card,toolName,loading=false;
   function choosePart(track) {
     disarm(); t=track; expanded=true; pin();
@@ -385,7 +387,7 @@ window.studioReady=(async () => {
       btn('toolMenu',card.title,studios,true,false,{icon:card.icon,iconSize:24}),
       btn('toolFull','Editor',()=>full(card.id),null,A.playing()||saving,{icon:'right',tip:'Stop to open a copy in the full editor'})],40);
     row(spec.parts.map(({track,label})=>btn('toolPart'+track,label,()=>choosePart(track),t===track)));
-    text('Changes affect '+partLabel()+' in every section.');
+    text(partLabel()+' / All sections');
     if (card.tools.length>1) grid(card.tools.map(({name},i)=>{
       const active=A.studioOn({name,t});
       return btn('toolChoice'+i,name,()=>{toolName=name;},name===toolName,false,
@@ -400,6 +402,7 @@ window.studioReady=(async () => {
       const ready=C.can('studio.put',args);
       row([btn('toolAdd','Add '+toolName,()=>{C.exec('studio.put',args);pin();},null,!ready,{icon:'plus',primary:true})],40);
       if (!ready) text(C.whyNot('studio.put',args));
+      playSurface();
     } else {
       const insert=list[slot],enabled=insert.on!==0;
       row([btn('toolBypass',enabled?'On':'Bypassed',()=>C.exec('insert.bypass',{t,slot}),enabled,false,{icon:'power'}),
@@ -410,9 +413,14 @@ window.studioReady=(async () => {
         text(guide.hint);
         row(guide.choices.map(({label,click,on,disabled,tip},i)=>btn('compare'+i,label,click,on,disabled,{tip})));
       }
-      knobs.forEach(({label,min=0,max=100,def},k)=>row([
-        {id:'toolKnob'+k,...C.bind('insert.param',{t,slot,k},{label,min,max,def}),selected:k===guide?.k && enabled}
-      ],42));
+      const slider=k=>{
+        const {label,min=0,max=100,def}=knobs[k];
+        row([{id:'toolKnob'+k,...C.bind('insert.param',{t,slot,k},{label,min,max,def}),selected:k===guide?.k && enabled}],42);
+      };
+      // Keep the SPL comparison, its knob and the instrument together.
+      if (knobs[guide?.k]) slider(guide.k);
+      playSurface();
+      knobs.forEach((_,k)=>{if(k!==guide?.k) slider(k);});
     }
     if (list.length) {
       text('Signal order / '+list.length+' of 3 slots');
@@ -426,6 +434,22 @@ window.studioReady=(async () => {
         btn('slotPower'+i,'',()=>C.exec('insert.bypass',{t,slot:i}),x.on!==0,false,{icon:'power',width:44,tip:'Bypass '+name})]);
       });
     }
+  }
+  function playSurface() {
+    text(M.song.tracks[t].mute?'Unmute '+partLabel()+' to hear it.':card.play);
+    if (!t) {
+      const pat=pattern();
+      playPads(pat,elapsed(t,pat,cursor()));
+      return;
+    }
+    // A release belongs to the track that received the press, even if a
+    // second finger has since changed parts. No steps are written here.
+    const track=t;
+    piano(undefined,n=>{M.start(); A.notesParts.audition(n);},n=>{
+      M.start();
+      M.liveNoteOn(track,n,100);
+      return ()=>M.liveNoteOff(track,n);
+    });
   }
   function studioPicker() {
     const busy=A.playing() || record || saving || resetting;
@@ -501,7 +525,8 @@ window.studioReady=(async () => {
     const editing=(record?'Rec ':'Edit ')+(index()+1)+' of '+M.song.sections.length+(expanded?' / '+partLabel():'');
     const position=now<0?E.songBars(M.song)+' bars':
       (looping?'Loop ':'Playing ')+(now+1);
-    text(message||[spec.title,editing,position].join('    '),'amber');
+    text(message||(panel==='tools'?[card.title,spec.title+' / '+partLabel(),position]:
+      [spec.title,editing,position]).join('    '),'amber');
   }
   function chordScope(song,p) {
     if (song.sections.length===1 && song.progs.length===1) return;
@@ -697,6 +722,29 @@ window.studioReady=(async () => {
       }
     }
   }
+  function liveChord() {
+    const p=M.status?.chordProg??-1;
+    return M.song.progs[p]?.chords[A.playingChord(p)];
+  }
+  function piano(selectedNote,press,hold) {
+    const live=liveChord();
+    row([2,3,4,5,6].map(o=>btn('oct'+o,'Oct '+(o-1),()=>oct=o,oct===o)));
+    keyboard(t,oct*12,selectedNote,press,live?M.chordKeys(live,M.song):[],hold);
+  }
+  function playPads(pat,tick) {
+    const pads=spec.pads.map(o=>{
+      const mix=A.padMix(M.song.tracks[t],o.pad);
+      return {...o,...mix,label:padLabel(o),length:E.padLength(pat,o.pad),
+        icon:mix.icon || o.icon || A.drumFace(M.song.tracks[t],o.pad).icon};
+    });
+    const current=pads.find(o=>o.pad===pad);
+    surface.drumPads(pads,pad,pat.notes,tick,value=>{
+      pad=value;
+      M.start();
+      C.exec('drum.pad',{pad,tap:true});
+    });
+    return current;
+  }
   function editor() {
     const pat=pattern(), len=t?pat.len:E.padLength(pat,pad);
     s=Math.min(s,len-1);
@@ -704,17 +752,7 @@ window.studioReady=(async () => {
     partLength();
     let mixHint='';
     if (!t) {
-      const pads=spec.pads.map(o=>{
-        const mix=A.padMix(M.song.tracks[t],o.pad);
-        return {...o,...mix,label:padLabel(o),length:E.padLength(pat,o.pad),
-          icon:mix.icon || o.icon || A.drumFace(M.song.tracks[t],o.pad).icon};
-      });
-      const current=pads.find(o=>o.pad===pad);
-      surface.drumPads(pads,pad,pat.notes,tick,value=>{
-        pad=value;
-        M.start();
-        C.exec('drum.pad',{pad,tap:true});
-      });
+      const current=playPads(pat,tick);
       const mix=[],edit=[];
       for (const {action,label,icon} of spec.tools) {
         if (action==='length') {
@@ -757,13 +795,12 @@ window.studioReady=(async () => {
     if (t) {
       row(spec.switches.map(({action,label,icon})=>btn(action,label,()=>C.exec('step.'+action,{s}),
         !!({slide:note?.g,accent:note?.a,tie:note?.l>1}[action]),!note,{icon:icon || C.iconOf('step.'+action,{s})})));
-      const p=M.status?.chordProg??-1, live=M.song.progs[p]?.chords[A.playingChord(p)];
+      const live=liveChord();
       text('Step '+(s+1)+' / '+(note?M.noteName(note.n):'Rest')+'     '+A.keyName()+(live?' / green '+H.name(live,M.song):' / blue marks the scale'));
-      row([2,3,4,5,6].map(o=>btn('oct'+o,'Oct '+(o-1),()=>oct=o,oct===o)));
-      keyboard(t,oct*12,note?.n,n=>{
+      piano(note?.n,n=>{
         C.exec('step.pitch',{s,n});
         if (!A.playing()) {M.start(); A.notesParts.audition(n);}
-      },live?M.chordKeys(live,M.song):[]);
+      });
       toneControls();
     }
     if (!t&&spec.timing?.length) {
@@ -925,6 +962,7 @@ window.studioReady=(async () => {
     });
   }
   function sectionControls() {
+    if (panel==='tools') return;
     const k=index(), full=!room();
     surface.sectionBar(M.song.sections.length,k,sounding(),
       i=>i===k?showSections():select(i,true),
@@ -1002,7 +1040,7 @@ window.studioReady=(async () => {
   if (index()>0) surface.reveal('section'+index());
   focusSection();
   Doc.listeners.push(changed);
-  const requested=cards.find(c=>c.id===new URLSearchParams(location.search).get('tools'));
+  const requested=direct || cards.find(c=>c.id===params.get('tools'));
   if (standalone && requested) await openTools(requested);
   persist(); tick();
 })().finally(() => document.body.classList.remove('studio-loading'));

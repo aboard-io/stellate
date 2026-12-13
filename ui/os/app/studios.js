@@ -102,7 +102,7 @@ function oscBank() {
   w('mono', 0, 'env', 'in'); w('env', 0, 'open', 'in'); w('open', 0, 'top', 'in'); w('one', 0, 'key', 'a'); w('top', 0, 'key', 'b'); w('keyed', 0, 'key', 'x');
   n('gate', 'MULT', 7, 10); n('vol', 'GAIN', 8, 10);
   w('add9', 0, 'gate', 'a'); w('key', 0, 'gate', 'b'); w('gate', 0, 'vol', 'in'); w('level', 0, 'vol', 'amt'); w('vol', 0, 'out', 'L'); w('vol', 0, 'out', 'R');
-  return { name: 'OSCILLATOR BANK', tip: 'Nine sources tuned by hand, five sines, three squares and noise', about: 'NINE SOURCES TUNED BY HAND: FIVE SINES, THREE SQUARES AND NOISE, ADDED. KEYED, THEY SOUND ONLY WHILE THE TRACK DOES', knobs: ['LEVEL', 'TUNE', 'KEYED', 'NOISE'], defaults: [50, 50, 0, 20], nodes: g.nodes, wires: g.wires };
+  return { name: 'OSCILLATOR BANK', tip: 'Mix five sine waves, three square waves and noise', about: 'NINE SOURCES TUNED BY HAND: FIVE SINES, THREE SQUARES AND NOISE, ADDED. KEYED, THEY SOUND ONLY WHILE THE TRACK DOES', knobs: ['LEVEL', 'TUNE', 'KEYED', 'NOISE'], defaults: [50, 50, 0, 20], nodes: g.nodes, wires: g.wires };
 }
 /** a sine swept up and down by a slower one: a test oscillator, played */
 function wobbulator() {

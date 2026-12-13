@@ -29,6 +29,19 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       invalidate();
     });
   }
+  // Capture individual fingers. A cancelled gesture, disappearing key or
+  // backgrounded tab must release exactly the note that finger started.
+  const held=new Map();
+  function release(pointer) {
+    const key=held.get(pointer);
+    if (!key) return;
+    held.delete(pointer);
+    key.stop(); invalidate();
+  }
+  function silence() {
+    for (const pointer of held.keys()) release(pointer);
+    cancelSlider();
+  }
   function mirror(id,x,w,h,o,yy=y) {
     const parent=top?body:head;
     let el=nodes.get(id);
@@ -58,7 +71,17 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     } else {
       el.disabled=!!o.disabled;
       if (o.on!=null) el.setAttribute('aria-pressed',!!o.on);
-      el.onclick=()=>{ o.click(); invalidate(); };
+      if (o.hold) {
+        el.onpointerdown=e=>{
+          if (e.button!==0 || held.has(e.pointerId)) return;
+          el.setPointerCapture(e.pointerId);
+          held.set(e.pointerId,{id,stop:o.hold()});
+          invalidate();
+        };
+        el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>release(e.pointerId);
+      }
+      // Keyboard activation and assistive technology still play a tap.
+      el.onclick=e=>{ if (!o.hold || !e.detail) {o.click(); invalidate();} };
     }
   }
   const btn=(id,label,click,on,disabled=false,extra={})=>({id,label,click,on,disabled,...extra});
@@ -286,7 +309,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     });
     y+=h+4;
   }
-  function keyboard(t,base,selected,press,playing=[]) {
+  function keyboard(t,base,selected,press,playing=[],hold) {
       const active=new Set(playing.map(tone=>tone.pc));
       const live=M.status?.heldNotes?.[t]||[];
       const down=n=>live.some(p=>p>=base&&p<=base+12?p===n:p%12===n%12&&n<base+12);
@@ -298,9 +321,11 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
           if (active.has(n%12)) G.fill(cx-7,y+(black?34:65),14,5,'plus');
           if (selected===n) G.fill(cx-5,y+9,10,7,'amber');
         },
-        keyHit(id,x,yy,w,h,n) {
-          const button=btn(id,M.noteName(n)+(active.has(n%12)?', current chord tone':''),()=>press(n),down(n));
-          K.region(x,yy,w,h,{id,tip:button.label,cmd:'step.pitch',click:button.click});
+        keyHit(key,x,yy,w,h,n) {
+          const id=hold?'live'+t+'-'+key:key;
+          const button=btn(id,M.noteName(n)+(active.has(n%12)?', current chord tone':''),()=>press(n),down(n),
+            false,hold?{hold:()=>hold(n)}:{});
+          K.region(x,yy,w,h,{id,tip:button.label,cmd:hold?'keys.play':'step.pitch',click:button.click});
           mirror(id,x,w,h,button,yy);
         }
       });
@@ -340,6 +365,8 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       song(height<450 ? sections : null);
       body.style.height=Math.max(root.clientHeight,y*scale)+'px';
     }
+    for (const [pointer,key] of held) if (!seen.has(key.id)) release(pointer);
+    if (sliderPointer!==null && K.drag && !seen.has(K.drag.h.id)) cancelSlider();
     for (const [id,node] of nodes) if(!seen.has(id)) {node.remove();nodes.delete(id);}
     // Keep keyboard and screen-reader traversal in drawing order when
     // a row opens inline or a new section enters the strip from the left.
@@ -364,18 +391,33 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     const rect=(head.contains(e.target)?strip:body).getBoundingClientRect();
     return [(e.clientX-rect.left)*W/rect.width,(e.clientY-rect.top)*W/rect.width];
   }
+  // One slider gesture at a time, independent of any fingers playing keys.
+  let sliderPointer=null;
   root.onpointerdown=e=>{
-    if (!(e.target instanceof HTMLElement)||e.target.role!=='slider'||!e.isPrimary) return;
+    if (!(e.target instanceof HTMLElement)||e.target.role!=='slider'||sliderPointer!==null) return;
+    sliderPointer=e.pointerId;
     e.target.setPointerCapture(e.pointerId);
     K.pointerDown(...point(e),e);
   };
-  root.onpointermove=e=>{if(K.drag&&e.isPrimary) {K.pointerMove(...point(e),e);invalidate();}};
+  root.onpointermove=e=>{if(K.drag && sliderPointer===e.pointerId) {K.pointerMove(...point(e),e);invalidate();}};
   root.onpointerup=e=>{
-    if(!K.drag||!e.isPrimary) return;
-    K.pointerUp(...point(e)); endGesture(); invalidate();
+    if(sliderPointer!==e.pointerId) return;
+    sliderPointer=null;
+    if (K.drag) K.pointerUp(...point(e));
+    endGesture(); invalidate();
   };
-  root.onpointercancel=()=>{K.pointerCancel();endGesture();invalidate();};
+  function cancelSlider() {
+    if (sliderPointer===null) return;
+    sliderPointer=null;
+    K.pointerCancel();endGesture();invalidate();
+  }
+  root.onpointercancel=root.onlostpointercapture=e=>{
+    if (sliderPointer===e.pointerId) cancelSlider();
+  };
   function mount() {
+    window.addEventListener('blur',silence);
+    window.addEventListener('pagehide',silence);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden) silence();});
     document.body.append(root);
     document.body.classList.add('studio');
     G.setLores(W,1,640); G.setMode('lores'); G.setup(canvas);

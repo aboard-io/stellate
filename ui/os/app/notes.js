@@ -28,7 +28,7 @@ const noteFields = (/** @type {Partial<Note>} */ n) => {
 /** @param {any} w @returns {{ w?: string, ph?: string }[]} */
 const sylsOf = w => (typeof w === 'string' ? w.split(/\s+/).filter(Boolean) : Array.isArray(w) ? w : []).map(x => x && typeof x === 'object' ? x : { w: String(x) });
 /** @type {NotesParts['audition']} */
-const audition = (n, v = 100) => { try { M.noteOn(U.track, n, v); setTimeout(() => M.noteOff(U.track, n), 160); } catch (e) { /* no engine */ } };
+const audition = (n, v = 100) => { try { const track=U.track; M.noteOn(track, n, v); setTimeout(() => M.noteOff(track, n), 160); } catch (e) { /* no engine */ } };
 // the song's key and scale, as the scale's tests read them (the schema fills them in)
 const KS = (/** @type {Song} */ s) => /** @type {{ key: number, scale: string }} */ (s);
 // a note's length (the schema fills it in)

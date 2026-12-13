@@ -186,9 +186,14 @@ same position in `values`. Run `npm run spl:index` to rebuild the catalog.
 With the app running on port 8088, run `node tests/studio-tools.mjs`
 to check that every comparison points to a real knob.
 
+The card's `play` line appears above the keyboard or pads. Write a short
+listening cue that works on either instrument. The knob named in each
+tool's comparison sits beside the instrument. The other controls follow
+in the order used by the chip.
+
 The controls come from the graph's knob names and defaults. Each tool
-uses one of the track's three insert slots. Use `?studio=acid&tools=tape`
-to go straight to Tape. Opening the panel leaves the song unchanged. Loss
+uses one of the track's three insert slots. Use `?studio=tape` for Tape on Acid
+or `?studio=tape&from=pulse` for Tape on Pulse. Opening the panel leaves the song unchanged. Loss
 has its own phone player. Its three tabs get their order, names and hints
 from the same table. The [machine controls](../loss/machines.spl) and
 [LFO](../loss/motion.spl) are shared with the full editor. Keep the IDs
