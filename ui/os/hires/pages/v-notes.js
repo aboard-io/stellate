@@ -484,10 +484,16 @@ function drumGrid(tr, p, x0, y0, w, h, xs, vis) {
   // each pad's row: its name (a press plays it), MUTE and SOLO (live: its name and hits grey while it is silent)
   const ms = 17, mh = Math.max(10, Math.min(16, Math.floor(rh) - 4)), nameW = labW - 39 - 2 * (ms + 1) - 2;
   for (let r = 0; r < 8; ++r) {
-    const y = y0 + r * rh, pad = tr.kit && tr.kit[r], isSel = U.pad === r, off = V.padOff(tr, r);
+    const y = y0 + r * rh, isSel = U.pad === r, off = V.padOff(tr, r);
     G.fill(x0, y, labW - 1, rh, isSel ? 'g13' : r % 2 ? 'g11' : 'g12'); G.fill(x0, y + rh - 1, labW - 1, 1, 'g6');
     if (isSel) G.fill(x0, y, 3, rh, col);
-    K.elide('dg.lab' + r, x0 + 8, y + rh / 2, nameW - 10, pad ? pad.name : 'PAD ' + (r + 1), off ? 'g7' : 'ink');
+    const face=V.drumFace(tr,r), icon=rh>=14 && face.icon, ink=off?'g7':'ink';
+    const indent=icon?21:8, labelW=nameW-indent-2, mid=y+rh/2;
+    if (icon) G.icon(icon,x0+6,mid-6,ink);
+    if (icon && face.kit && rh>=25) {
+      K.elide('dg.kit'+r,x0+indent,mid-6,labelW,face.kit,'g5','small');
+      K.elide('dg.lab'+r,x0+indent,mid+5,labelW,face.role,ink);
+    } else K.elide('dg.lab'+r,x0+indent,mid,labelW,icon?face.role:V.padName(tr,r),ink);
     K.region(x0, y, nameW, rh, { id: 'dg.pad' + r, cursor: 'finger', cmds: ['drum.pad', 'drum.sound'], tip: C.tipOf('drum.pad', { pad: r }),
       down: () => C.exec('drum.pad', { pad: r, on: true }), up: () => C.exec('drum.pad', { pad: r, on: false }), dbl: () => C.exec('drum.sound', { pad: r }) });
     const by = Math.round(y + (rh - mh) / 2);

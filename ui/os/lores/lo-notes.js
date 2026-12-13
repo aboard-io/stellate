@@ -101,7 +101,9 @@ function drums(r) {
     if (act > 0.3) G.fill(cs[k][0] + 3, y2 + 2, cs[k][1] - 6, 2, 'rec');
     if (muted) G.icon('mute', cs[k][0] + Math.floor((cs[k][1] - 12) / 2), y2 + 13, 'g5');
     if (V.padBit(tr, 'padSolo', k)) G.fill(cs[k][0] + 3, y2 + 24, cs[k][1] - 6, 2, 'amber');
-    LO.name2('lo.n.padl' + k, cs[k][0] + 1, y2 + 8, cs[k][1] - 2, V.padShort(tr, k), off ? 'g7' : on ? 'ink' : 'g3', { one: muted });
+    const face=V.drumFace(tr,k), ink=off?'g7':on?'ink':'g3';
+    if (face.icon && !muted) G.icon(face.icon,cs[k][0]+Math.floor((cs[k][1]-12)/2),y2+12,ink);
+    LO.name2('lo.n.padl' + k, cs[k][0] + 1, y2 + 8, cs[k][1] - 2, face.icon?face.label:V.padShort(tr,k), ink, {one:muted});
   }
   // the sixteen steps of the pad: two rows of eight
   const guided=study || (U.course.shown && window.S88App.courseOverlay());

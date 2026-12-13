@@ -164,6 +164,7 @@ interface S88AppApi {
   inserts(tr: Track): Insert[];
   padName(tr: Track | null | undefined, k: number): string;
   /** a pad's name without its number or PAD in front */
+  drumFace(tr: Track | null | undefined, k:number): {icon:string|null;label:string;role:string;kit:string};
   padShort(tr: Track | null | undefined, k: number): string;
   // (ui/os/app/memory.js, typed with it)
   MEM_KINDS: any; memCpu: any; memStoreOf: any; memWithout: any; memoryParts: any; memPoll: () => void; memSystem: (R: Partial<EngineBudget>, ex: boolean, sc: any) => { lines: string[][], verdict: string[][] };

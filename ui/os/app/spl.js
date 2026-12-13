@@ -425,7 +425,7 @@ const shortText=(text,max)=>typeof text==='string' && !!text.trim() && text.leng
 
 // While typing, inspect only literal controls. Computed values, custom
 // constructors and fields assembled after the declaration wait for Run.
-A.studioIssue=(parsed,spec)=>{
+A.studioIssue=(parsed,spec,iconSizes)=>{
   const decl=parsed.prog?.find(s=>s.k==='let' && s.n==='studio');
   const root=decl?.e;
   /** @param {any} node @param {string} error */
@@ -503,6 +503,12 @@ A.studioIssue=(parsed,spec)=>{
       const id=spec?row?.[key]:literal(call.args[0]);
       const label=spec?row?.label:literal(call.args[1]);
       const control=name+'['+i+']';
+      if (spec && row?.icon!==undefined && ['pads','tools','switches'].includes(name)) {
+        const sizes=typeof row.icon==='string'?(iconSizes || A.iconEditor.sizes)(row.icon):[];
+        if (id==='length' || !sizes.includes(12) || !sizes.includes(24))
+          return at(where,id==='length'?'Steps opens the length picker. It uses its own icon.':
+            control+' needs an icon with both 12 and 24 pixel drawings.');
+      }
       if (spec || id!==undefined) {
         const arg=call?.args?.[0];
         if (!keys.includes(id)) {
@@ -548,7 +554,7 @@ A.studioPad=(parsed,n)=>{
 const studioError=(message,line=1)=>Object.assign(Error(message),{line});
 // Evaluate a studio as data. It has no command access, live song or file
 // handles. The same reader feeds the phone and the Script preview.
-A.readStudio = async src => {
+A.readStudio = async (src,iconSizes) => {
   const parsed=P.parse(src);
   if (!parsed.ok) throw studioError(parsed.error||'Check the studio source.',parsed.line);
   const issue=A.studioIssue(parsed);
@@ -562,7 +568,7 @@ A.readStudio = async src => {
   if (!result.ok) throw studioError(result.error||'Check the studio source.',result.line);
   const spec=session.vars.get('studio');
   if (!spec) throw studioError('Define a loop studio in let studio.');
-  const invalid=A.studioIssue(parsed,spec);
+  const invalid=A.studioIssue(parsed,spec,iconSizes);
   if (invalid) throw studioError(invalid.error,invalid.line);
   const decl=parsed.prog?.find(s=>s.k==='let'&&s.n==='studio');
   /** @param {string} field @param {string[]} choices */

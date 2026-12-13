@@ -43,6 +43,7 @@ try {
     [src.replace('"ACID BOX"','"ACID BXO"'),'ACID BXO',/Try "ACID BOX"/],
     [src.replace('"BOOM"','"BOMO"'),'BOMO',/Try "BOOM"/],
     [src.replace('padbutton(7, "Cowbell")','looppad(7, "Cowbell", 8 * 9)'),'looppad(',/pads\[7\].*1 to 64/],
+    [src.replace('padbutton(0, "Kick")','{pad:0,label:"Kick",icon:"missing"}'),'icon:"missing"',/pads\[0\].*12 and 24/],
     [src.replace('padbutton(7','padbutton(8'),'padbutton(8',/pads\[7\]/],
     [src.replace('takebar("cut"','takebar("cu" + "tt"'),'"cu" +',/Try "cut"/],
     [src.replace('takebar("res"', '\n    tonn("res"'),'tonn(',/Use tone/]
@@ -117,7 +118,7 @@ try {
   await close();
   const custom=src.replace('"ACID"','"TEST"').replace('takebar("cut", "Cutoff")','tone("fenv", "Envelope")')
     .replace('takebar("res", "Resonance")','tone("age", "Age")')
-    .replace('padbutton(0, "Kick")','padbutton(0, "Bass drum")').replace('stepbutton("tie", "Tie")','').replace(', ]',']');
+    .replace('padbutton(0, "Kick")','{pad:0,label:"Bass drum",icon:"drumTom"}').replace('stepbutton("tie", "Tie")','').replace(', ]',']');
   const motion=custom.replace('tone("fenv"','takebar("fenv"').replace('tone("drive"','takebar("drive"')
     .replace('tone("age"','takebar("age"').replace('Record filter','Record moves');
   assert((await run(motion)).ok);
@@ -146,8 +147,23 @@ try {
   assert.equal(await player.locator('#cut').count(),0);
   assert.equal(await player.locator('#record').count(),0);
   assert.equal(await player.locator('#fenv').getAttribute('aria-label'),'Envelope / Whole song');
+  const preview=page.frames().find(f=>f.url().includes('studio=preview'));
+  await preview.evaluate(()=>{
+    const draw=S88K.button;
+    window.buttons={};
+    S88K.button=(id,x,y,w,h,o)=>{
+      window.buttons[id]=o.icon;
+      return draw(id,x,y,w,h,o);
+    };
+  });
   await player.locator('#part0').click();
   assert.equal(await player.locator('#pad0[aria-pressed=true]').getAttribute('aria-label'),'Bass drum');
+  assert.deepEqual(await preview.evaluate(()=>['pad0','pad1','tool-hit','tool-accent','tool-velocity'].map(id=>buttons[id])),
+    ['drumTom','drumSnare','noteHit','noteAccent','noteVelocity']);
+  await player.locator('#tool-mute').click();
+  await preview.waitForFunction(()=>buttons.pad0==='mixMute',null,{timeout:3000});
+  await player.locator('#tool-mute').click();
+  await preview.waitForFunction(()=>buttons.pad0==='drumTom',null,{timeout:3000});
   await close();
   assert.equal(await draft(),saved);
   assert.equal(await song(),before);

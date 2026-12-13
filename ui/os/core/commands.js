@@ -78,7 +78,20 @@ A.selectTrack = (/** @type {number} */ t) => { if (U.track !== t) delete U.roll.
 /** a track's inserts (an older song's one insert read as a list) */
 A.inserts = (/** @type {any} */ tr) => Array.isArray(tr.inserts) ? tr.inserts : tr.insert && tr.insert.type !== 'OFF' ? [Object.assign({ on: 1 }, tr.insert)] : [];
 A.padName = (/** @type {any} */ tr, /** @type {number} */ k) => ((tr && tr.kit) || [])[k] && tr.kit[k].name ? tr.kit[k].name : 'PAD ' + (k + 1);
-/** on a narrow pad: 'BOOM KICK' as KICK */
+// Match the sound, not the slot. A ride and a cowbell can occupy the same pad.
+/** @type {Record<string,string>} */
+const drumIcons={
+  KICK:'drumKick', SNARE:'drumSnare', CLAP:'drumClap', HAT:'drumHat', OPEN:'drumOpen',
+  TOM:'drumTom', RIM:'drumRim', BELL:'drumBell', COWBELL:'drumBell',
+  RIDE:'drumRide', CYMBAL:'drumRide', CRASH:'drumRide'
+};
+A.drumFace=(tr,k)=>{
+  const name=A.padName(tr,k), match=/(?:^| )(OPEN HAT|[^ ]+)$/i.exec(name);
+  const role=(match?.[1] || '').toUpperCase(), sound=role==='OPEN HAT'?'OPEN':role;
+  return {icon:drumIcons[sound] || null,label:sound==='COWBELL'?'BELL':sound,
+    role,kit:name.slice(0,match?.index ?? 0)};
+};
+/** Drop the numeric prefix on a narrow pad. */
 A.padShort = (/** @type {any} */ tr, /** @type {number} */ k) => A.padName(tr, k).replace(/^(\d{3}|PAD) (?=\S)/, '') || A.padName(tr, k);
 /** @type {Map<string, CommandSpec>} */
 const reg = new Map();

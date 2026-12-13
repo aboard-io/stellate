@@ -421,8 +421,8 @@ interface S88AppApi {
   studioPresets(field:'kit'|'voice'):PresetRec[];
   studioPad(parsed:ReturnType<S88SplApi['parse']>,n:number):Init|undefined;
   studioToolIssue(parsed:ReturnType<S88SplApi['parse']>):{line:number;error:string}|null;
-  studioIssue(parsed:ReturnType<S88SplApi['parse']>,spec?:Record<string,any>):{line:number;error:string}|null;
-  readStudio(src:string):Promise<{title:string; [name:string]:any}>;
+  studioIssue(parsed:ReturnType<S88SplApi['parse']>,spec?:Record<string,any>,iconSizes?:(name:string)=>number[]):{line:number;error:string}|null;
+  readStudio(src:string,iconSizes?:(name:string)=>number[]):Promise<{title:string; [name:string]:any}>;
   splRun(src: string): Promise<SplResult>;
   genreHooks: Record<string, string[]>;
   splCommands(): string[];

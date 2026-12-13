@@ -14,7 +14,7 @@ window.studioReady=(async () => {
   if (!preview && !A.splStudios.includes(slug)) throw Error('Unknown studio');
   const src=preview || await window.S88L.fetchText('spl/studios/'+slug+'.spl');
   if (!src || !window.S88Spl.parse(src).uses?.includes('studio')) throw Error('Missing studio definition');
-  const spec=await A.readStudio(src);
+  const spec=await A.readStudio(src,window.S88G.iconSizes);
   const key = 'stellate.'+slug+'.draft', positionKey = key+'.position';
   let draft, storage = !preview;
   if (storage) try { draft = JSON.parse(localStorage.getItem(key)); } catch { storage = false; }
@@ -704,7 +704,11 @@ window.studioReady=(async () => {
     partLength();
     let mixHint='';
     if (!t) {
-      const pads=spec.pads.map(o=>({...o,label:padLabel(o),length:E.padLength(pat,o.pad),...A.padMix(M.song.tracks[t],o.pad)}));
+      const pads=spec.pads.map(o=>{
+        const mix=A.padMix(M.song.tracks[t],o.pad);
+        return {...o,...mix,label:padLabel(o),length:E.padLength(pat,o.pad),
+          icon:mix.icon || o.icon || A.drumFace(M.song.tracks[t],o.pad).icon};
+      });
       const current=pads.find(o=>o.pad===pad);
       surface.drumPads(pads,pad,pat.notes,tick,value=>{
         pad=value;
@@ -712,16 +716,16 @@ window.studioReady=(async () => {
         C.exec('drum.pad',{pad,tap:true});
       });
       const mix=[],edit=[];
-      for (const {action,label} of spec.tools) {
+      for (const {action,label,icon} of spec.tools) {
         if (action==='length') {
           surface.loopLength({id:'drumLength',name:current.label,unit:label,steps:len,linked:!pat.padSteps?.[pad],
             link:'Kit',parent:partLabel(),initial:current.steps,set:value=>C.exec('drum.length',{pad,value})});
         } else if (action==='mute'||action==='solo') {
           const name=label+' '+current.label;
           mix.push(btn('tool-'+action,name,()=>C.exec('pad.'+action,{t,pad}),current[action],false,{
-            icon:action==='mute'?'mixMute':'mixSolo',tip:name+' across all sections',font:'small'
+            icon:icon || (action==='mute'?'mixMute':'mixSolo'),tip:name+' across all sections',font:'small'
           }));
-        } else edit.push(btn('tool-'+action,label,()=>tool=action,tool===action));
+        } else edit.push(btn('tool-'+action,label,()=>tool=action,tool===action,false,{icon:icon || C.iconOf('drum.'+action,{pad,s})}));
       }
       if (mix.length) row(mix);
       row(edit);
@@ -751,8 +755,8 @@ window.studioReady=(async () => {
       else text('Choose a lit step to edit its velocity.','amber');
     }
     if (t) {
-      row(spec.switches.map(({action,label})=>btn(action,label,()=>C.exec('step.'+action,{s}),
-        !!({slide:note?.g,accent:note?.a,tie:note?.l>1}[action]),!note)));
+      row(spec.switches.map(({action,label,icon})=>btn(action,label,()=>C.exec('step.'+action,{s}),
+        !!({slide:note?.g,accent:note?.a,tie:note?.l>1}[action]),!note,{icon:icon || C.iconOf('step.'+action,{s})})));
       const p=M.status?.chordProg??-1, live=M.song.progs[p]?.chords[A.playingChord(p)];
       text('Step '+(s+1)+' / '+(note?M.noteName(note.n):'Rest')+'     '+A.keyName()+(live?' / green '+H.name(live,M.song):' / blue marks the scale'));
       row([2,3,4,5,6].map(o=>btn('oct'+o,'Oct '+(o-1),()=>oct=o,oct===o)));

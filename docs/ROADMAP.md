@@ -16,6 +16,8 @@ All five SPL tutorials now run on both displays. [Rock](../ui/spl/tutorials/rock
 - [ ] Continue the icon review across the remaining families, including the note tools, mixer, effects and video tools. Check every size on its actual button, selected, disabled and playing. Keep the glossary and artwork in sync.
 - [ ] Review each screen at playing size. Make the score and picture easy to read, keep controls consistent and remove ambiguous labels. Check both displays, keyboard, pointer and touch.
 
+[Drum pad artwork](../tools/icons/src/zg-drums.mjs) follows the kit in Notes, Acid and Pulse. [Studio preview tests](../tests/studio-app.mjs) check SPL overrides and the return of the original drawing after unmuting.
+
 ## Compose in studios
 
 [Acid](../ui/spl/studios/acid.spl) runs from one SPL file on the phone and in the desktop web player. [Studio authoring](../ui/spl/studios/README.md) covers the first layout.

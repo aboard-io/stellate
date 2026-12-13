@@ -71,6 +71,7 @@ export function usage(G) {
       if (line.startsWith('const shapeIcons =')) for (const name of lits(line)) add(name, 'motion.add');
       const flip = /\bflip\('(vid\.\w+)', '[^']+', '[^']+', '(\w+)'/.exec(line);
       if (flip) add(flip[2],flip[1]);
+      if (base === 'commands' && /'drum[A-Z]/.test(line)) for (const icon of lits(line)) add(icon,'drum.pad');
       if (base === 'notes') for (const [,key,icon] of line.matchAll(/\['(gate|tie|slide|accent)', '[A-Z]+', '(\w+)'/g)) add(icon,'step.'+key);
       const masterSwitch = base==='mix' && line.match(/^\s*\['(\w+)', '[^']+', '(mix[A-Z]\w+)'/);
       if (masterSwitch) add(masterSwitch[2], 'mix.'+masterSwitch[1]);
@@ -124,6 +125,7 @@ export const FAMILIES = [
   ['arrows', 'Arrows', n => ['up', 'down', 'left', 'right', 'caret'].includes(n)],
   ['files', 'Files', n => ['save', 'open', 'export', 'import', 'newdoc', 'folder', 'star', 'newnotes'].includes(n)],
   ['mixer', 'Mixer', n => /^mix[A-Z]/.test(n)],
+  ['drums', 'Drum pads', n => /^drum[A-Z]/.test(n)],
   ['selection', 'Editing notes', n => n==='sub' || /^note[A-Z]/.test(n)],
   ['notes', 'Notes tools', n => /^lane[A-Z]/.test(n) || ['pencil', 'eraser', 'hand', 'piano', 'steps', 'chord', 'scale', 'fold', 'accent', 'slide', 'stutter', 'smooth', 'jump', 'stairs', 'scene', 'mute', 'speaker', 'solo', 'ruler', 'flip', 'follow'].includes(n)],
   ['pages', 'Pages and track kinds', n => /^p[A-Z]/.test(n) || /^m[A-Z]+$/.test(n)],

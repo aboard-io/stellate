@@ -84,7 +84,20 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       if (o.take) takeBar(o,x,w,h);
       else if (o.recording) K.bar(o.id,x,y,w,h,{step:1,touch:true,...o});
       else if (o.get) K.slider(o.id,x,y,w,h,{inside:true,step:1,touch:true,...o});
-      else K.button(o.id,x,y,w,h,{iconSize:12,...o});
+      else {
+        const opts={iconSize:12,...o};
+        // SPL labels may be wider than the factory names. Keep the full
+        // accessible label even when a pad has room for text alone.
+        if (opts.icon && opts.label) {
+          const room=w-opts.iconSize-7;
+          if (G.tw(opts.label,opts.font || 'ui')>room) opts.font='small';
+          if (G.tw(opts.label,opts.font || 'ui')>room) {
+            opts.icon=null;
+            opts.label=G.fit(opts.label,w-6,'small');
+          }
+        }
+        K.button(o.id,x,y,w,h,opts);
+      }
       if (o.progress!=null) {
         G.fill(x+4,y+h-7,w-8,4,'well');
         G.fill(x+4,y+h-7,Math.max(1,Math.round((w-8)*K.clamp(o.progress,0,1))),4,o.recordingLoop?'rec':'amber');

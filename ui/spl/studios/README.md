@@ -98,6 +98,15 @@ Change a length and press **Copy section**. The copy keeps your change.
 Press **Add section** for empty patterns with the lengths in your file.
 Opening a saved song keeps the player's lengths.
 
+Drum icons follow the sound loaded on each pad. Switch kits and a ride
+can take the place of a bell. For a custom button, replace
+`padbutton(0, "Kick")` with `{pad: 0, label: "Kick", icon: "drumKick"}`.
+Use the same idea for tools and switches, for instance
+`{action: "accent", label: "Stress", icon: "noteAccent"}`. Choose a drawing
+with both 12 and 24 pixel sizes from [the icon list](../../../docs/icons/METAPHORS.md).
+Mute and Solo temporarily replace the pad picture. The length picker has its
+own controls.
+
 For a separate drum loop, replace `padbutton(1, "Snare")` with
 `looppad(1, "Snare", 7)`. The snare wraps every seven steps even if you
 change the kit length. Other drums still follow the kit. Tap **Kit** to

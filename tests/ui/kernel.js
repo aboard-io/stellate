@@ -1884,11 +1884,24 @@ module.exports = (H, assert) => {
       assert.strictEqual(C.iconOf('mix.mono'),'mixMono');
     } finally { V.setSong(original); H.frames(1); }
   };
+  T['icons: drum artwork follows the sound when kits change'] = async () => {
+    const before=V.clone(M.song), t=U.track;
+    try {
+      V.selectTrack(M.song.tracks.findIndex(tr=>tr.mode===3));
+      for (const [name,last] of [['BOOM','drumBell'],['POWER','drumRide']]) {
+        await C.exec('preset.load',{for:'kit',name});
+        const icons=Array.from({length:8},(_,pad)=>C.iconOf('drum.pad',{pad}));
+        assert.deepStrictEqual(icons,['drumKick','drumSnare','drumClap','drumHat','drumOpen','drumTom','drumRim',last]);
+        for (const icon of icons) assert.deepStrictEqual(G.iconSizes(icon),[12,24]);
+      }
+      assert.strictEqual(V.drumFace({kit:[{name:'MY SAMPLE'}]},0).icon,null);
+    } finally { V.setSong(before); V.selectTrack(t); }
+  };
   T['icons: transport and editing keep the authored shapes across button states and densities'] = async () => {
     const { pixmap, PACK, packOn, D } = G;
     try {
       const keys = ['noteLower','noteRaise','stepNarrow','stepWiden','rowShorten','rowHeighten','noteHit','noteVelocity','noteTie','noteSlide','noteAccent','noteAccentAll','mixMute', 'mixSolo', 'mixPre', 'mixPost', 'mixThrough', 'mixBypass', 'noteSelect', 'noteCopy', 'noteCut', 'notePaste', 'noteRepeat', 'noteFlip', 'noteReverse', 'noteQuantise', 'noteSplit', 'noteJoin', 'play', 'loop', 'stop', 'rec', 'metro', 'undo', 'redo', 'dup', 'plus', 'del', 'trash', 'pSong', 'pVid', 'full', 'quarterTurn', 'eqBands'];
-      keys.push('noteAll','noteNone','noteOctaveUp','noteOctaveDown','mixRoute','noteEarlier','noteLater','noteShorten','noteLengthen','mixGainMatch','mixBassCentre','mixLimit','mixDither','noteEmphasis','noteDrift','noteFold','noteOrbit','noteRipple',
+      keys.push(...Object.keys(G.ICONS).filter(k=>/^drum[A-Z]/.test(k)), 'noteAll','noteNone','noteOctaveUp','noteOctaveDown','mixRoute','noteEarlier','noteLater','noteShorten','noteLengthen','mixGainMatch','mixBassCentre','mixLimit','mixDither','noteEmphasis','noteDrift','noteFold','noteOrbit','noteRipple',
         ...Object.keys(G.ICONS).filter(k => /^(sh|clip|lane)[A-Z]/.test(k)),
         'pickup', 'dropper', 'magnifier', 'filmFront', 'filmBehind', 'filmSetKey', 'filmDropKey', 'filmSprite');
       // Simulate a pack update adding every button, even drawings unique to Stellate today.
