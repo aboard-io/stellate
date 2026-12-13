@@ -12,11 +12,11 @@ server, and `/old/` still serves the star map from `/srv/stellate`.
 The pieces:
 
 - `ops/exe/nginx-releases.conf`: the three server blocks.
-- `tools/deploy/deploy-release.sh N`: builds release N from its commit in a
-  detached worktree, rsyncs it to `/srv/releases/N-<sha>-<stamp>/`, and swaps
+- `tools/deploy/deploy-release.sh N`: builds release N from its commit (a Git archive for
+  release 3 and detached worktrees for releases 1 and 2), rsyncs it to `/srv/releases/N-<sha>-<stamp>/`, and swaps
   the `/srv/releases/N` symlink onto it.
 
-Run everything from a clean checkout of `main` (the DAW since 2026-12-12; the music box is
+Run everything from a clean checkout of `main` (the music box lives on
 `musicbox`), on the machine that holds the exe.dev key. Each step below works the
 way `docs/EXE-MIGRATION.md` says the first move did.
 
@@ -172,8 +172,12 @@ link and reload. `stellate.app` never depended on it.
   commit. `doc cnames` (step 0) should confirm it.
 - **Disk.** At migration the box had about 4.7 GB free of 9.8 GB. These releases
   add about 25 + 24 + 70 MB, and each later deploy adds only the files that
-  changed, because unchanged files are hard links (`--link-dest`, with mtimes
-  set to the commit time). Worst case with `KEEP=3` is about 330 MB. The 765 MB
+  changed. With `--checksum --no-times --link-dest`, rsync can share an unchanged
+  asset across commits even when the build timestamps differ. Each new release
+  has its own directory. Treat deployed files as immutable because editing a
+  shared inode would also change the rollback copy. Use `ls -li` to check
+  matching inode numbers on a large unchanged asset across two releases.
+  The default retention is `KEEP=3`. The 765 MB
   of media is shared through the `found` link and never copied. Builds run on
   the deploying machine, not on the box.
 - **Analytics.** The releases answer `/gc/count` with a silent 204, so they are

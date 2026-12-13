@@ -6,7 +6,7 @@
 #
 #   1.stellate.app   the star map    branch `legacy`, pinned at 63edebaf
 #   2.stellate.app   the music box   branch `musicbox`, pinned at 19bb23a9 (sw.js v342)
-#   3.stellate.app   the DAW         branch `main`,   origin/main HEAD or --ref
+#   3.stellate.app   the workstation branch `main`,   origin/main HEAD or --ref
 #
 # EACH RELEASE IS BUILT FROM A COMMIT, NEVER FROM A WORKING TREE. 1 and 2 are
 # frozen: their commits are written below and cannot be overridden, so a run of
@@ -17,7 +17,7 @@
 #       the number is refused rather than deployed somewhere else.
 #   2 · THE TREE MUST BE CLEAN — the tree this script runs from, so that the
 #       script that did a deploy is a script somebody can read afterwards. The
-#       build itself comes from a detached worktree of the release's commit.
+#       build itself comes from the release's commit.
 #   3 · THE RELEASE MUST HAVE MOVED. Each build carries /release.txt (its
 #       commit); if the box already serves that commit for N, this refuses.
 #       `--same-version` re-ships identical bytes on purpose.
@@ -122,11 +122,19 @@ echo "   commit   $SHA ($REFNAME)"
 echo "   site     $SITE"
 [ -n "$BUILDONLY" ] && echo "   build    $BUILDONLY (build only)" || echo "   dest     $HOST:$BASE/$N"
 
-# ---- the build, in a detached worktree --------------------------------------
+# ---- build the selected commit ----------------------------------------------
 TMP="$(mktemp -d)"
-cleanup() { git -C "$REPO" worktree remove --force "$TMP/tree" >/dev/null 2>&1 || true; rm -rf "$TMP"; }
+cleanup() {
+  if [ "$N" != 3 ]; then git -C "$REPO" worktree remove --force "$TMP/tree" >/dev/null 2>&1 || true; fi
+  rm -rf "$TMP"
+}
 trap cleanup EXIT
-git -C "$REPO" worktree add -q --detach "$TMP/tree" "$SHA"
+if [ "$N" = 3 ]; then
+  mkdir "$TMP/tree"
+  git -C "$REPO" archive "$SHA" | tar -xf - -C "$TMP/tree"
+else
+  git -C "$REPO" worktree add -q --detach "$TMP/tree" "$SHA"
+fi
 W="$TMP/tree"
 OUT="$TMP/out"; mkdir -p "$OUT"
 
@@ -197,12 +205,9 @@ case "$N" in
   ;;
 esac
 
-# EVERY FILE CARRIES THE COMMIT'S TIME, not the checkout's. nginx's ETag and
-# Last-Modified are built from mtime, so a redeploy of unchanged bytes then
-# answers browsers 304 instead of resending everything, and --link-dest below
-# can see an unchanged file as unchanged and hard-link it instead of copying.
-CTIME="$(git -C "$REPO" show -s --format=%ct "$SHA")"
-find "$OUT" -exec touch -h -d "@$CTIME" {} +
+# Stable timestamps for build-only output and the two pinned releases.
+STAMP="$(TZ=UTC git -C "$REPO" show -s --date=format-local:%Y%m%d%H%M.%S --format=%cd "$SHA")"
+TZ=UTC find "$OUT" -exec touch -h -t "$STAMP" {} +
 
 SWVER="$(grep -oE "const VERSION = [\"'][^\"']+[\"']" "$OUT/sw.js" | head -1 | grep -oE "[\"'][^\"']+[\"']" | tr -d "\"'" || true)"
 printf 'STELLATE release %s\ncommit %s\nref %s\nworker %s\nbuilt %s\n' \
@@ -248,7 +253,13 @@ echo "   live     ${LIVE:-(none)} -> $SHA"
 
 # ---- the transfer, the link, the swap ---------------------------------------
 NEW="$BASE/$N-$SHORT-$(date -u +%Y%m%d%H%M%S)"
-LINKDEST=(); [ -n "$CUR" ] && LINKDEST=(--link-dest="$CUR/")
+LINKDEST=()
+if [ -n "$CUR" ]; then
+  # Two different commits stamp even identical assets with different times.
+  # Compare bytes, keep the old inode and mtime for matches, and let newly
+  # transferred files get a fresh mtime. Never write through a shared inode.
+  LINKDEST=(--checksum --no-times --link-dest="$CUR/")
+fi
 rsync -a --delete "${LINKDEST[@]}" "$OUT/" "$HOST:$NEW/"
 # shellcheck disable=SC2029
 ssh "$HOST" "set -e
