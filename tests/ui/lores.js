@@ -128,6 +128,66 @@ module.exports = (H, assert) => {
       tapId('lo.t.undo'); assert(!help.stepReady());
     } finally { C.exec('tutorial.stop'); V.setSong(original); V.selectTrack(track); }
   });
+  T['lo-res: Acid House by touch from drums to an independent bass pattern'] = () => lores(async () => {
+    const original=V.clone(M.song), help=window.S88App.help, track=U.track, {page,stepTool,dtool}=U.lo;
+    await help.load();
+    const next=()=>{
+      H.frames(2);
+      assert(help.stepReady(),U.help.step+' '+help.step().cmd+' '+U.help.mistake+' '+JSON.stringify(help.stepGoal()));
+      tapId('lo.t.next');
+    };
+    const guide=()=>tapId('lo.t.step');
+    const field=(cmd,args={})=>hit(K.hits.find(h=>h.cmd===cmd && Object.keys(args).every(k=>h.args?.[k]===args[k]))?.id||cmd);
+    try {
+      K.lint.clear();K.cmdless.clear();
+      LO.go('help');H.frames(2);tapId('lo.hp.ch');row('LEARN');
+      tapId(field('tutorial.start',{key:'acid'}).id);
+      guide();tapId('lo.fl.d.0');if(K.dialog)tapId('dlg.b1');next();
+      guide();tapId(field('song.bpm').id);
+      for(const d of String(help.step().args.value))tapId('lo.np.'+d);
+      tapId('lo.np.OK');next();
+      guide();row('1 ');next();
+      guide();tapId(field('preset.load',{name:help.step().args.name}).id);next();
+      while(help.step().hits) {
+        guide();tapId('lo.n.pad'+help.step().args.pad);
+        for(const n of help.step().hits)tapId('lo.n.st'+(n-1));
+        next();
+      }
+      guide();next();
+      guide();row('2 ');next();
+      guide();tapId(field('track.mode',{v:1}).id);next();
+      guide();tapId(field('preset.load',{name:help.step().args.name}).id);next();
+      guide();next();
+      guide();tapId('lo.n.pgR');
+      const count=help.step().steps.count;
+      for(let i=0;i<count;i++)tapId('lo.n.sp'+i);
+      next();
+      guide();
+      for(let i=0;i<count;i++)tapId('lo.n.sp'+i);
+      assert(H.texts.some(t=>t.s==='Tap two side by side.'));
+      for(let i=0;i<count;i++)tapId('lo.n.sp'+i);
+      tapId('lo.n.pgL');
+      assert.strictEqual(LO.stepPrompt(help.stepGoal()).id,'lo.n.pgR');
+      tapId('lo.n.pgR');
+      const note=hit(LO.stepPrompt(help.stepGoal()).id), [x,y]=H.center(note);
+      drag(note,x,y,x,y-16);next();
+      for(const cmd of ['step.slide','step.accent']){
+        guide();const flag=hit(LO.stepPrompt(help.stepGoal()).id);
+        assert.strictEqual(flag.cmd,cmd);
+        tapId(flag.id);tapId('lo.t.undo');assert(!help.stepReady());tapId(flag.id);next();
+      }
+      guide();const cut=field('patch.value',{key:'cut'}),[cx,cy]=H.center(cut);
+      drag(cut,cx,cy,cx+28,cy);next();
+      guide();next();
+      guide();tapId(field('mix.smart').id);next();
+      guide();row('LOOP');next();
+      guide();tapId(field('section.unlink').id);next();
+      guide();row('COPY NOTES');next();
+      guide();tapId(field('file.save').id);assert(await H.until(()=>help.stepReady()));next();
+      assert(!help.step());
+      assert.deepStrictEqual([...K.lint.keys(),...K.cmdless],[]);
+    } finally {C.exec('tutorial.stop');C.exec('transport.stop');V.setSong(original);V.selectTrack(track);Object.assign(U.lo,{page,stepTool,dtool});}
+  });
   T['lo-res: Minuet by touch from setup through preset choices, beat lengths and Save'] = () => lores(async () => {
     const original=V.clone(M.song), help=window.S88App.help, {zoom,sx,sy,len}=U.lo, track=U.track;
     await help.load();

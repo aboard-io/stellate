@@ -55,28 +55,33 @@ LO.tutorial = (x,y,w,h) => {
   const key=s?.cmd==='song.key' && typeof args.value==='number' && window.S88.NOTE_NAMES[args.value];
   const [title,hint]=video || s?.touch || ['SAVE AS',t.chapters?.includes('vid')?'One bar or two?':'Keep this ending.'];
   const notes=H.noteGoal(), goal=H.drumGoal();
+  const steps=H.stepGoal(), prompt=steps && LO.stepPrompt(steps);
   const correction=goal && (U.lo.page?'Go back to step 1.':U.lo.dtool?'Choose Hit.':
     U.pad!==goal.pad?'Tap pad '+(goal.pad+1)+'.':goal.hint);
   const beat=notes && !H.stepReady() ? notes.edge!=null?'Tap note. Draw again.':
     notes.repair && notes.pitch!=null?'Move to '+V.noteName(notes.pitch)+'.':
     notes.repair?notes.hint:(notes.pitch!=null?V.noteName(notes.pitch)+' ':'')+
       (notes.last===notes.first?'Tap '+notes.first:'Drag '+notes.first+' to '+notes.last) : '';
-  const action=key ? title+' / '+key : notes ? title+' '+notes.count+'/'+notes.total : goal ? goal.label+' '+goal.count+'/'+goal.total : repair==='cell.copyNotes'?'COPY NOTES':repair?'OPEN PATTERN':title;
+  const action=steps && steps.total>1 ? title+' '+steps.count+'/'+steps.total : key ? title+' / '+key : notes ? title+' '+notes.count+'/'+notes.total : goal ? goal.label+' '+goal.count+'/'+goal.total : repair==='cell.copyNotes'?'COPY NOTES':repair?'OPEN PATTERN':title;
   K.bevel3(x,y,w,h,K.isDrag(id),'amber');
   K.elide(id+'.title',x+5,y+8,w-10,(s?(U.help.step+1)+'/'+t.steps.length:'DONE')+' > '+action,'ink','small');
   const arrangement=H.arrangeGoal();
   const done=arrangement?.count || (s?.done && G.tw(s.done,'small')<=w-10?s.done:'Done. Choose Next.');
-  K.elide(id+'.hint',x+5,y+19,w-10,H.stepReady()?done:arrangement?.hint || U.help.mistake || beat || correction || hint,'ink','small');
+  K.elide(id+'.hint',x+5,y+19,w-10,H.stepReady()?done:arrangement?.hint || U.help.mistake || beat || correction || prompt?.hint || hint,'ink','small');
   if (!s) actions.push(['file.saveAs',{checkName:true}]);
   else if (setup) {
     actions.push(['lo.card',{card:'setup'}]);
     if (s.cmd && s.cmd!=='song.bpm') actions.push(['lo.sheet',{kind:'pick',cmd:s.cmd,title:hint}]);
   } else if (s.cmd==='transport.play') actions.push(['transport.play',{}]);
   else if (s.page && s.page!=='vid') {
-    const v=s.page==='notes'?'grid':s.page==='sound'?'main':s.page==='files' && s.cmd!=='file.save'?'disks':'song';
+    const v=s.page==='notes' ? (steps || (s.cmd==='notes.view' && args.v===1)?'steps':'grid') :
+      s.page==='sound' ? (s.cmd==='patch.value'?'voice':'main') :
+      s.page==='mix'?'master':s.page==='files' && s.cmd!=='file.save'?'disks':'song';
     actions.push(['lo.view',{page:s.page,v}]);
+    if (prompt?.tool!=null) actions.push(['lo.tool',{value:prompt.tool}]);
+    if (s.hits) actions.push(['lo.tool',{value:0}]);
     if (s.cmd==='preset.load') actions.push(['lo.sheet',{kind:'soundPresets'}]);
-    if (s.cmd==='track.select') actions.push(['lo.sheet',{kind:'tracks'}]);
+    if (s.cmd==='track.select' || steps?.focus.startsWith('trk.')) actions.push(['lo.sheet',{kind:'tracks'}]);
     if (s.cmd==='pattern.len') {
       if (repair && s.part) actions.push([repair,{k:s.part.k,t:s.part.t}]);
       actions.push(['lo.view',{page:'notes',v:'pattern'}]);
@@ -97,9 +102,12 @@ LO.tutorial = (x,y,w,h) => {
   K.region(x,y,w,h,{ id, cmds:actions.map(([cmd])=>cmd), cursor:'finger', tip:action, click:()=>{
     if (setup) U.lo.scr['lo.s']={y:0,v:0};
     else if (s?.page) LO.go(s.page);
-    if (s?.loopTrack!=null) U.lo.scr['lo.ar.sec']={y:0,v:0};
+    if (s?.hits) U.lo.page=0;
+    if (s?.cmd==='patch.value' && args.key==='cut') U.lo.scr['lo.vc']={y:100,v:0};
+    if (s?.page==='mix') U.lo.scr['lo.mx.ms']={y:0,v:0};
+    if (s?.loopTrack!=null || s?.cmd==='section.unlink') U.lo.scr['lo.ar.sec']={y:0,v:0};
     for (const [cmd,a] of actions) C.exec(cmd,a);
-    if (s?.cmd==='note.add') U.help.started=K.now();
+    if (s?.cmd==='note.add' || steps || s?.pointer) U.help.started=K.now();
   }});
   return true;
 };

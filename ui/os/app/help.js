@@ -96,7 +96,7 @@ H.stepGoal=()=>{
   const goal={count:0,total,focus:'',marks:/** @type {number[]} */ ([]),hint:''};
   if (t!==track) return {...goal,focus:'trk.'+track,hint:'Choose track '+(track+1)+' to continue.'};
   if (!mono) return {...goal,hint:'Choose MONO on Sound to edit this track in Steps.'};
-  if (U.roll.view!==1) return {...goal,focus:'pat.view.1',hint:'Choose STEPS above the notes.'};
+  if (U.lo.on ? U.lo.view.notes!=='steps' : U.roll.view!==1) return {...goal,focus:'pat.view.1',hint:'Choose STEPS above the notes.'};
   const notes=pat.notes.filter(n=>n.s>=0 && n.s<Math.min(16,pat.len));
   const byStep=new Map(notes.map(n=>[n.s,n]));
   if (s.cmd==='step.gate') return {...goal,focus:'st.gate',count:Math.min(total,byStep.size)};
@@ -110,7 +110,7 @@ H.stepGoal=()=>{
     return {...goal,focus:'st.gate',marks,hint:notes.length?'Add a gate beside a lit gate. The two notes need to touch.':'Turn on two neighboring gates.'};
   }
   const moves=pairs.filter(n=>byStep.get(n.s-1)?.n!==n.n);
-  if (!moves.length && U.roll.tool) return {...goal,focus:'roll.draw',hint:'Choose DRAW so you can drag a note up or down.'};
+  if (!moves.length && !U.lo.on && U.roll.tool) return {...goal,focus:'roll.draw',hint:'Choose DRAW so you can drag a note up or down.'};
   if (s.cmd==='step.pitch' || !moves.length) return {...goal,focus:'st.notes',
     marks:pairs.map(n=>n.s),count:Number(!!moves.length),
     hint:s.cmd==='step.slide'?'Drag a marked note up or down. A slide needs two different pitches.':''};
@@ -434,7 +434,9 @@ H.guideBar=()=>{
 };
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
 const meets = (s, id, args) => {
-  // Both view pickers take the player to the same sequence.
+  if (id==='lo.view' && args.page==='notes' && args.v==='steps' && s.cmd==='notes.view')
+    return s.args?.v===1;
+  if (id==='lo.view' && args.page==='mix' && s.cmd==='go.mix') return true;
   if (id==='lo.view' && args.page==='vid' && args.v==='sequence' && s.cmd==='vid.view')
     return s.args?.value===A.vid.VIEWS.indexOf('TIMELINE');
   if (!(s.cmds || [s.cmd]).includes(id)) return false;

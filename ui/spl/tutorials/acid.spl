@@ -6,6 +6,7 @@ tutorial("ACID HOUSE", {
 })
 
 watch("song.init", "Save any work you want to keep. In FILES, open EMPTY SONG. Its first scene is LOOP.", {
+  touch: ["EMPTY SONG", "Save your work first."],
   page: "files",
   done: "The empty song is ready."
 })
@@ -48,6 +49,7 @@ watch("drum.hit", "Put the hat halfway between kicks. Count one AND two AND.", {
 })
 
 watch("transport.play", "Press PLAY. Count the four kicks. Can you hear the hat between them?", {
+  touch: ["PLAY", "Count four kicks."],
   done: "Keep the beat running while you add the bass."
 })
 
@@ -58,6 +60,7 @@ watch("track.select", "Choose BASS on the left. The drums will keep playing.", {
 })
 
 watch("track.mode", "On SOUND, choose MONO. The bass plays one note at a time, so a new pitch can take over from the last one.", {
+  touch: ["MONO", "One note at a time."],
   page: "sound",
   args: {v: 1}
 })
@@ -69,33 +72,39 @@ watch("preset.load", "Open PRESET at the top of SOUND and pick ACID BOX, under B
 })
 
 watch("notes.view", "Open NOTES and choose STEPS. Read left to right. Each column is one sixteenth of a bar.", {
+  touch: ["STEPS", "Tap here for Steps."],
   page: "notes",
   args: {v: 1},
   done: "The top row shows pitch. The switches below decide when a note sounds and how it starts."
 })
 
 watch("step.gate", "Light six GATE switches anywhere. Put two side by side and leave some gaps for the drums.", {
+  touch: ["NOTES", "Tap two side by side."],
   steps: {track: 1, count: 6},
   done: "Listen for where the kick comes through on its own. Move a gate if you want more space."
 })
 
 watch("step.pitch", "Drag a marked note up or down. Give two neighboring notes different pitches.", {
+  touch: ["PITCH", "Drag a note up or down."],
   steps: {track: 1},
   done: "Listen to the jump between those two pitches. Next, make the bass travel between them."
 })
 
 watch("step.slide", "Click SLIDE under a marked note. The pitch will glide into that note from its neighbor.", {
+  touch: ["SLIDE", "Tap below the note."],
   steps: {track: 1},
   miss: "Try an amber square.",
   done: "Follow the line joining the two pitches. Switch SLIDE off and on to hear the difference."
 })
 
 watch("step.accent", "Choose one lit note to stand out. Click its square in the ACCENT row.", {
+  touch: ["ACCENT", "Tap to stress a note."],
   steps: {track: 1},
   done: "Listen for a sharper attack. Try moving that accent between the kicks."
 })
 
 watch("patch.value", "In SOUND, sweep CUT slowly right and back. Stop where the bass has just enough bite.", {
+  touch: ["FILTER", "Drag CUTOFF slowly."],
   page: "sound",
   args: {key: "cut"},
   try: {value: 62},
@@ -106,13 +115,17 @@ watch("patch.value", "In SOUND, sweep CUT slowly right and back. Stop where the 
 })
 
 watch("go.mix", "Open MIX. Listen to the kick and bass together. Which one is easier to pick out?", {
+  touch: ["MIX", "Listen for the kick."],
+  page: "mix"
 })
 
 watch("mix.smart", "Press SMART MIX. Listen again. Did the kick become clearer? Use Undo if you liked your balance better.", {
+  touch: ["SMART MIX", "Is the kick clearer?"],
   page: "mix"
 })
 
 watch("section.append", "In ARRANGE, choose ADD beside SCENES. Pick the opening scene to hear your loop for four more bars.", {
+  touch: ["ADD SCENE", "Choose LOOP again."],
   page: "arrange",
   args: {i: 0},
   guide: "A scene remembers the patterns on each track. ADD puts that scene at the end of the song.",
@@ -128,6 +141,7 @@ watch("section.unlink", "Select the second LOOP. Press UNLINK to give section 2 
 })
 
 watch("cell.copyNotes", "In section 2, click the BASS cell and choose COPY NOTES.", {
+  touch: ["BASS", "Choose COPY NOTES."],
   page: "arrange",
   args: {k: 1, t: 1},
   pointer: [0.5, 0.5],
@@ -136,4 +150,6 @@ watch("cell.copyNotes", "In section 2, click the BASS cell and choose COPY NOTES
 })
 
 watch("file.save", "Press SAVE to keep this version. Look for it in FILES.", {
+  touch: ["SAVE", "Keep your version."],
+  page: "files"
 })

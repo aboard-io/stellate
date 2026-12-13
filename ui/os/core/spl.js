@@ -1138,6 +1138,10 @@
         if (opts.hits && (id!=='drum.hit' || !Number.isInteger(opts.args?.pad) ||
             opts.args.pad<0 || opts.args.pad>7 || Object.keys(opts.args).length!==1 || opts.try))
           throw spErr(line,'Use hits with drum.hit and args containing only a pad from 0 to 7.');
+        if (opts.hits) {
+          opts.page ??= 'notes';
+          opts.touch ??= ['DRUMS','Tap the marked step.'];
+        }
         if (opts.part && (![opts.part.k,opts.part.t].every(n=>Number.isInteger(n) && n>=0)))
           throw spErr(line,'Give part a section k and a track t.');
         if (opts.part) {

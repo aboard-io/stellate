@@ -17,6 +17,21 @@ const LENS = [1, 2, 4, 8, 16];
 K.SCROLL_EXEMPT['^lo\\.n\\.(keys|grid)$'] = "LO-RES's piano roll: panned directly by its keys, which name the rows; a finger-wide bar would take two of eight rows";
 const DTOOLS = ['HIT', 'ACCENT', 'ACCENT ALL', 'LOUDNESS', 'SUB', 'MUTE', 'SOLO'], FLAGS = ['TIE', 'SLIDE', 'ACCENT'];
 const E=window.S88Edits;
+// Follow the player's choices across eight-step pages and the shared flag row.
+LO.stepPrompt = ({focus,marks,hint}) => {
+  if (focus.startsWith('trk.')) return {id:'',hint:'Choose track '+(Number(focus.slice(4))+1)+'.'};
+  if (!focus) return {id:'',hint:'Choose MONO in Sound.'};
+  if (focus==='pat.view.1') return {id:'lo.n.view',hint:'Tap here for Steps.'};
+  if (focus==='st.accent' && !marks.length) return {id:'lo.n.sp0',hint:'Tap to add a note.'};
+  if (focus==='st.gate' && hint && !marks.length) return {id:'lo.n.sp0',hint:'Tap two side by side.'};
+  const start=8*U.lo.page, step=marks.find(n=>n>=start && n<start+8);
+  if (marks.length && step==null) return {id:'lo.n.pg'+(marks[0]<start?'L':'R'),hint:'Go to step '+(marks[0]+1)+'.'};
+  const tool=FLAGS.indexOf(focus.slice(3).toUpperCase());
+  if (tool>=0 && activeTool(false)!==tool) return {id:'lo.n.tool',tool,hint:'Choose '+FLAGS[tool]+'.'};
+  const col=step==null?0:step-start;
+  return {id:(tool>=0?'lo.n.fl':'lo.n.sp')+col,
+    hint:!hint?undefined:focus==='st.gate'?'Tap beside a note.':'Drag a note up or down.'};
+};
 const perPage = () => LO.viewOf('notes') === 'steps' ? 8 : 16;
 C.defs('lores', [
   { id: 'lo.zoom', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'ZOOM OUT' : 'ZOOM IN', noIcon: 'its label, - or +', when: (c, a) => !!U.lo.fit || (U.lo.zoom + a.d >= 0 && U.lo.zoom + a.d < ZOOM.length), tip: (c, a) => U.lo.fit ? (a.d < 0 ? 'Back from the whole pattern to the zoom steps' : 'Zoom in from the whole pattern') : a.d < 0 ? 'Zoom out' : 'Zoom in', gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }), run: (c, a) => { if (U.lo.fit) { U.lo.fit = 0; U.lo.sy = -1; if (a.d < 0) return; } U.lo.zoom = clamp(U.lo.zoom + a.d, 0, ZOOM.length - 1); } },

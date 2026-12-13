@@ -11,6 +11,12 @@ watch("track.select", "Select the third track.", {args: {t: 2}})
 
 Change `t` and the guide moves its highlight, correction and touch prompt together. The first track is 0. A track step inherits the opening page unless you give it its own. On Notes and Sound the guide supplies a touch prompt automatically. Add `done` to name something worth listening for after the player chooses the track.
 
+[Acid House](acid.spl) uses one set of checks for both screens. A `hits` list
+supplies the drum prompt and progress count. Give a `steps` watch a short
+`touch` label and hint. The editor finds eligible notes on the current
+eight-step page, points to the page arrow if needed and opens the matching
+Slide or Accent tool when the player taps the guide.
+
 For touch lessons, the guide opens Setup for tempo, key and scale. A
 `preset.load` step with a patch or kit name opens the picker at that sound.
 The player chooses it. Track, tempo, key, scale and preset steps can derive their

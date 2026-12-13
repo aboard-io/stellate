@@ -268,12 +268,14 @@ V.tutorialFocus=(y,w,top)=>{
   const ids=s?.cmds || [s?.cmd];
   const undo=H.arrangeGoal()?.undo;
   const arrange=!undo && !top && U.page==='arrange' && !s?.focus ? V.arrangeFocus : undefined;
+  const prompt=top && steps ? V.lo?.stepPrompt(steps) : null;
   const target=s && !K.dialog && !U.lo?.sheet && (arrange?.rect || K.hits.find(h=>{
     if (h.y<top || h.y+h.h>y+(top?4:0) || h.id.startsWith('tut.')) return false;
     if (undo) return h.cmd==='edit.undo';
     if (s.cmd==='pattern.len' && s.part && H.partAction(s.part)) return false;
     if (tool) return h.id===tool.focus;
-    if (steps) return h.id===steps.focus;
+    if (steps) return h.id===(prompt?.id ?? steps.focus);
+    if (top && s.cmd==='patch.value') return h.cmd===s.cmd && h.args?.key===s.args?.key;
     if (goal) return h.id===(!top?'dg.grid':U.lo.page?'lo.n.pgL':U.lo.dtool?'lo.n.tool':
       U.pad!==goal.pad || ready?'lo.n.pad'+goal.pad:
       'lo.n.st'+((goal.extra[0] ?? goal.missing[0] ?? 1)-1));
@@ -285,6 +287,10 @@ V.tutorialFocus=(y,w,top)=>{
     const label=!top && steps?.focus.startsWith('st.') && K.hits.find(r=>r.id.startsWith('st.l') && r.y===target.y);
     const range=notes && !ready ? [notes.first,Math.max(notes.last,notes.edge||0)] : s?.part?.range, grid=V.tutorialGrid;
     let x=label ? label.x : target.x, tw=target.x+target.w-x;
+    if (prompt && steps?.focus==='st.gate' && !steps.marks.length) {
+      const last=K.byId('lo.n.sp7');
+      if (last) tw=last.x+last.w-x;
+    }
     if (!tool && range && grid && s?.part && !H.partAction(s.part) && s.focus==='roll.grid') {
       const left=Math.max(x,Math.round(grid.x+(range[0]-1)*grid.step));
       const right=Math.min(x+tw,Math.round(grid.x+range[1]*grid.step));
@@ -306,6 +312,7 @@ V.tutorialFocus=(y,w,top)=>{
     G.alpha(1); G.frame(x,ty,tw,h,color);
     const mark=label && V.stepPointer;
     let path=mark ? [(mark.x-x)/tw,(mark.y-ty)/h,(mark.x-x)/tw,(mark.y+mark.dy-ty)/h] : undo ? [.5,.5] : s?.pointer;
+    if (prompt && steps?.focus==='st.notes' && prompt.id.startsWith("lo.n.sp")) path=[.5,.7,.5,.3];
     if (!tool && notes && !ready && grid && s?.focus==='roll.grid') {
       const rh=grid.height, py=notes.pitch!=null && grid.row?.(notes.pitch);
       const start=grid.x+(notes.edge!=null ? notes.edge*grid.step-Math.min(3,grid.step/5) : (notes.first-.5)*grid.step);
