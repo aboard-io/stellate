@@ -347,16 +347,31 @@ LO.PATHS['vid.boxBars'] = [['vid.boxAdd', {}], ['vid.boxPick', { n: 0 }], ['vid.
 LO.PATHS['vid.boxSecs'] = [['vid.boxAdd', {}], ['vid.boxPick', { n: 0 }], ['vid.boxLen', { n: 0, value: 0 }]];
 // (a box's picture, its preset and dice, its words' face and finish: a box of your words, not an AD, whose own are its)
 ['vid.boxBg', 'vid.boxRandom', 'vid.boxPre', 'vid.boxFont', 'vid.boxLook', 'vid.boxText'].forEach(id => { LO.PATHS[id] = [['vid.boxAdd', {}], ['vid.boxPick', { n: 0 }], ['vid.boxKind', { n: 0, value: 0 }]]; });
+/** @param {Rect} b */
+function previewBox(b) {
+  const tall=b.h>=260, pw=tall?b.w:Math.min(b.w-148,Math.floor(b.h*1.6));
+  const ph=tall?Math.min(b.h-114,Math.round(pw*vid.H/vid.W)):b.h;
+  picture(b.x,b.y,pw,ph);
+  const x=tall?b.x:b.x+pw+4, y=tall?b.y+ph+3:b.y, w=b.x+b.w-x;
+  return {x,y,w};
+}
+/** @param {Rect} b @param {VidTrial} trial */
+function clipTrial(b,{k,value,before}) {
+  const {x,y,w}=previewBox(b), half=Math.floor((w-2)/2);
+  const item=vid.mangleItems(k)[value-1];
+  K.elide('lo.trial.name',x,y+12,w,before?'BEFORE':item.label || '', 'ink','ui','center');
+  LO.btn('lo.trial.choose',x,y+25,w,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:'TRY ANOTHER',icon:item.icon});
+  LO.btn('lo.trial.compare',x,y+53,w,26,{cmd:'vid.previewLoop',args:{k,value,before:before?0:1},label:before?'AFTER':'BEFORE',icon:null});
+  LO.btn('lo.trial.cancel',x,y+81,half,26,{cmd:'vid.previewLoop',label:'CANCEL',icon:null});
+  LO.btn('lo.trial.apply',x+half+2,y+81,half,26,{cmd:'vid.mangle',args:{k,value},label:'APPLY',primary:true,icon:null});
+}
 /** @param {Rect} b @param {VidPreviewScene} scene */
 function soloScene(b,scene) {
   const {target,...source}=scene;
   if (!target) return;
   const {ch,bar}=target, saved=vid.of(M.song).generators?.[scene.generator??-1];
   const title=saved?.name || vid.sceneChoice(M.song,scene.slot??-1)?.label || 'SCENE';
-  const tall=b.h>=260, pw=tall?b.w:Math.min(b.w-148,Math.floor(b.h*1.6));
-  const ph=tall?Math.min(b.h-114,Math.round(pw*vid.H/vid.W)):b.h;
-  picture(b.x,b.y,pw,ph);
-  const x=tall?b.x:b.x+pw+4, y=tall?b.y+ph+3:b.y, w=b.x+b.w-x;
+  const {x,y,w}=previewBox(b);
   K.elide('lo.try.name',x,y+12,w,title,'ink','ui','center');
   const half=Math.floor((w-2)/2);
   LO.num('lo.try.layer',x,y+25,half,26,{label:'LAYER',min:1,max:4,get:()=>target.ch+1,set:v=>{target.ch=v-1;}});
@@ -383,10 +398,12 @@ LO.add({ key: 'vid', name: 'VID', icon: 'pVid', tab: 'more', hi: 'vid', tip: 'Th
       leads: ['paint.tool', 'paint.pickup'], tip: 'Choose another drawing tool',
     });
     const b = { x: r.x, y: r.y + 29, w: r.w, h: r.h - 29 };
-    if (v==='chan') {
+    if (v==='chan' || v==='cues') {
       if (vid.state==='OFF') vid.load();
+      const trial=vid.loopPreview()?.trial;
+      if (trial && v==='cues') { clipTrial(b,trial); return; }
       const scene=vid.loopPreview()?.scene;
-      if (scene) { soloScene(b,scene); return; }
+      if (scene && v==='chan') { soloScene(b,scene); return; }
     }
     if (V0[0] === 'pic' && b.h < 260) { // (on its side: the picture on the left, a tap on it FULL SCREEN; the channels on the right)
       const pw = Math.min(Math.round(b.h * vid.W / vid.H), b.w - 150), ph = Math.round(pw * vid.H / vid.W);

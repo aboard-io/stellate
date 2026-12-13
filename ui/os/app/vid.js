@@ -97,9 +97,25 @@ vid.sceneChoices=(s,ch,bar)=>{
   if (bar!=null) items.push({cmd:'vid.place',args:{ch,bar,slot:-1},label:'LAYER DEFAULT',icon:'pVid'});
   return items;
 };
+// The draft and the committed clip use exactly the same SPL settings.
+/** @param {Song} s @param {VidCue} q @param {CommandArgs} args */
+function changedClip(s,q,args) {
+  const base=vid.clipSettings(s,{...q,mangle:undefined});
+  const m={...normalClip,...(args.reset?{}:q.mangle??base),bypass:0};
+  for (const key of clipKeys) if (args[key]!=null) m[key]=args[key];
+  const next={...q};
+  const resetOnly=args.reset && !clipKeys.some(key=>args[key]!=null);
+  // Bypass alone has no effect on a plain scene. A saved variation
+  // can be bypassed even when there are no other local settings.
+  const changed=clipKeys.some(key=>(base || key!=='bypass') && m[key]!==(base?.[key]??normalClip[key]));
+  if (!resetOnly && changed) next.mangle=m;
+  else delete next.mangle;
+  return next;
+}
 vid.mangleItems=k=>A.clipTools.map(({name},i)=>{
   const meta=A.splMetadata['clip-mangles/'+name];
-  return {cmd:'vid.mangle',args:{k,value:i+1},group:meta.section?.toUpperCase(),label:meta.title?.toUpperCase(),tip:meta.about,icon:meta.icon||null};
+  const args={k,value:i+1};
+  return {cmd:vid.playing()?'vid.mangle':'vid.previewLoop',args,group:meta.section?.toUpperCase(),label:meta.title?.toUpperCase(),tip:meta.about,icon:meta.icon||null};
 });
 const selectedClip=(/** @type {CommandArgs} */ a)=>a.k ?? vid.ui().cue;
 /** @param {Song} s @param {number} k */
@@ -229,18 +245,25 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     get: c => vid.of(c.s).fps === 25 ? 1 : 0, gen: (c, r) => ({ value: rnd(r, 2) }), run: (c, a) => vid.fpsOps(c.s, vid.FPS[(a.value | 0) ? 1 : 0]) },
   { id: 'vid.wide', args: { value: 'int' }, label: 'PICTURE SIZE', noIcon: 'a choice', tip: '320 by 200, or WIDE 384 by 216. WIDE takes STUTTER\'s memory',
     get: c => vid.of(c.s).wide ? 1 : 0, gen: (c, r) => ({ value: rnd(r, 2) }), run: (c, a) => vid.setOps(c.s, ['wide'], (a.value | 0) ? 1 : 0) },
-  { id:'vid.previewLoop',args:{slot:'int?',generator:'int?'},label:'CACHE PREVIEW',icon:'loop',
-    tip:(c,a)=>a.generator!=null || a.slot!=null ? 'Preview this scene alone without placing it' :
+  { id:'vid.previewLoop',args:{slot:'int?',generator:'int?',k:'int?',value:'int?',before:'int?'},label:'CACHE PREVIEW',icon:'loop',
+    tip:(c,a)=>a.k!=null ? 'Compare this change in the sequence before applying it' : a.generator!=null || a.slot!=null ? 'Preview this scene alone without placing it' :
       'Loop up to four seconds from the selected cut or ruler.',
     when:(c,a)=>{
       if (U.page!=='vid' || !vid.ready() || vid.playing() || vid.override || A.render?.job) return false;
+      if (a.k!=null || a.value!=null || a.before!=null)
+        return a.slot==null && a.generator==null && a.k!=null && canCopyAppearance(c.s,a.k) &&
+          a.value>0 && a.value<=A.clipTools.length && (a.before==null || a.before===0 || a.before===1);
       if (a.generator!=null) return a.slot==null && !!vid.of(c.s).generators?.[a.generator];
       if (a.slot!=null) return !!vid.sceneChoice(c.s,a.slot);
       return !!vid.loopPreview() || (!U.lo?.on && vid.VIEWS[vid.ui().view]==='TIMELINE');
     },
     whyNot:'Stop playback to preview a scene in Video',gen:()=>null,
     run:(c,a)=>{
-      if (a.slot!=null || a.generator!=null) {
+      if (a.k!=null) {
+        const {k,value}=a, q=vid.cues(c.s)[k], next=changedClip(c.s,q,A.clipTools[value-1].args);
+        vid.ui().view=vid.VIEWS.indexOf('TIMELINE');
+        vid.startPreview(undefined,{k,value,next,before:!!a.before});
+      } else if (a.slot!=null || a.generator!=null) {
         vid.ui().view=vid.VIEWS.indexOf('TIMELINE');
         vid.startPreview(a.generator!=null?{generator:a.generator}:{slot:a.slot});
       } else if (vid.loopPreview()) vid.stopPreview();
@@ -286,16 +309,8 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     run:(c,a)=>{
       if (a.value===0) return [];
       const k=selectedClip(a), q=vid.cues(c.s)[k], args=a.value?A.clipTools[a.value-1].args:a;
-      const base=vid.clipSettings(c.s,{...q,mangle:undefined});
-      const m={...normalClip,...(args.reset?{}:q.mangle??base),bypass:0};
-      for (const key of clipKeys) if (args[key]!=null) m[key]=args[key];
-      const next={...q};
-      const resetOnly=args.reset && !clipKeys.some(key=>args[key]!=null);
-      // Bypass alone has no effect on a plain scene. A saved variation
-      // can be bypassed even when there are no other local settings.
-      const changed=clipKeys.some(key=>(base || key!=='bypass') && m[key]!==(base?.[key]??normalClip[key]));
-      if (!resetOnly && changed) next.mangle=m;
-      else delete next.mangle;
+      const next=changedClip(c.s,q,args);
+      if (vid.loopPreview()?.trial) vid.stopPreview();
       const ui=vid.ui();
       ui.cue=k; ui.sel=q.ch;
       if (!vid.playing() && (ui.scrub==null || ui.scrub<q.bar*16 ||

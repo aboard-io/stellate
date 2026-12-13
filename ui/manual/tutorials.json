@@ -237,7 +237,7 @@
     "painting": true
    },
    {
-    "text": "Choose MANGLE, then MIRROR. Only the second clip moves to the right.",
+    "text": "Choose MANGLE, then MIRROR. Look for your mark on the right. Choose APPLY.",
     "cmd": "vid.mangle",
     "page": "vid",
     "clipBar": 3,

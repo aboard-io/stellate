@@ -379,7 +379,7 @@ To make a variation, choose **Set Scene** in Generator Settings or on the touch 
 ## Record a control as SPL
 
 1. Put a painting in Sequence twice. Choose its second clip and open the console with the backtick key. On touch, choose More, then Console.
-2. Enter `macro start turn`. Close the console and choose **Mangle → Mirror**, then **Mangle → Bounce**. Return to the console and type `macro stop`.
+2. Enter `macro start turn`. Close the console and choose **Mangle → Mirror**, then **Mangle → Bounce**. Choose **Apply** after each preview. Return to the console and type `macro stop`.
 3. Select the first clip. Enter `turn()` to apply both changes. One Undo restores that clip.
 4. Open **Design → Script → Open → Recorded this session** and choose **turn()**. Try changing `alternate=1` to `stride=1` and run the edited script. The console function keeps the original recording.
 
@@ -399,6 +399,8 @@ Mangle follows the selected clip, even if you recorded on several clips. Motion 
 The recorder keeps the last value in a series of adjustments to the same control. Navigation, typing, transport, file actions and other controls are ignored. Keep each take within 256 steps and the Script editor's 20,000 characters.
 
 ## Change one video clip
+
+Stop playback and choose **Mangle** on a clip in Sequence or in the touch display’s **Cues** list. Pick a tool. The first bar loops in the mix for up to four seconds per pass. **Before** and **After** compare the two versions. **Try Another** replaces the draft. **Apply** commits one edit. During playback and in SPL, changes take effect immediately.
 
 Select a clip entrance in Sequence. Try `vid.mangle repeat=4 reverse=1 offset=2 rate=200`. Playback starts two sixteenths into the scene and plays a beat backward at double speed. The repeat lasts half a beat on screen. Other appearances keep playing as before.
 

@@ -4,7 +4,7 @@
   "lead": "Play a picture like a pattern. A scene holds the picture. Each time it appears in the sequence, you get a clip. Put clips side by side to cut between them, or on different layers to see them together.",
   "about": [
     "Open SCENES and choose NEW PAINT. Draw a mark on the left of the canvas. In SEQUENCE, click layer 1, then bar 1 on the ruler. Choose SCENE AT BAR 1 and pick your painting.",
-    "Place it again at bar 3. Select that clip and choose MANGLE, then MIRROR. Drag across bar 3 on the ruler. Does the jump feel like an answer to the first picture? Change CUT to DISSOLVE and watch the two overlap.",
+    "Place it again at bar 3. Select that clip and choose MANGLE, then MIRROR and APPLY. Drag across bar 3 on the ruler. Does the jump feel like an answer to the first picture? Change CUT to DISSOLVE and watch the two overlap.",
     "On touch, open CUES. Tap the scene name or CHANGE SCENE under a cut. The heading shows the layer and bar. The current scene is blue. RENAME changes the saved name everywhere. MANGLE names the layer and bar it changes."
   ],
   "areas": [
@@ -44,7 +44,7 @@
     {
       "name": "ONE SCENE, TWO WAYS",
       "where": "SEQUENCE, below the selected clip",
-      "text": "Save Plasma as a scene. Place it at bars 1 and 3. Select the entrance at bar 3 and choose MANGLE, then BACKSPIN. Watch the first beat repeat backward at double speed in a mirror. The first clip keeps flowing. Try BYPASS and RESTORE. Which version makes the cut feel stronger? Try the same move on a title, drawing or 3D scene.",
+      "text": "Save Plasma as a scene and place it at bars 1 and 3. Stop playback. On the second clip, choose MANGLE then BACKSPIN. Watch the first beat repeat backward at double speed in a mirror. Compare BEFORE and AFTER. Which version makes the cut feel stronger? TRY ANOTHER, CANCEL or APPLY. During playback, your choice takes effect immediately.",
       "cmds": ["vid.mangle"]
     },
     {

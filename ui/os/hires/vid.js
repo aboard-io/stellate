@@ -518,7 +518,7 @@ const followNotes = (/** @type {Song} */ s) => {
 // The chip's frame periods from the time: a tick each 1/fps s (at most four at once: after a pause it goes on from now)
 vid.step = (n = 1) => {
   if (!on()) return 0;
-  const s = loop?.sampling && loop.solo ? loop.solo : M.song;
+  const s = loop?.sampling && loop.draft ? loop.draft : M.song;
   let fps = vid.of(s).fps === 25 ? 25 : 30;
   const wide = vid.of(M.song).wide ? 1 : 0;
   if (wide !== wideNow) { ramps.length=0; icons.length=0; animKey=''; }
@@ -535,20 +535,29 @@ vid.syncPreview = () => {
   const ui=vid.ui();
   const blocks=U.lo?.on ? V.lo?.viewOf('vid')==='blocks' : vid.VIEWS[ui.view]==='BLOCKS';
   vid.override=blocks ? V.channel.preview(ui.box|0) : null;
-  if (loop?.scene && U.lo?.on && V.lo?.viewOf('vid')!=='chan') vid.stopPreview();
+  if (loop && U.lo?.on && !touchPreview(loop)) vid.stopPreview();
 };
+/** @param {VidLoopPreview} job */
+function touchPreview(job) {
+  return job.trial ? V.lo?.viewOf('vid')==='cues' : !!job.scene && V.lo?.viewOf('vid')==='chan';
+}
 // Render the ruler picture off the live clock. Keep at most four seconds
 // of RGBA in memory (under 38 MiB even in wide mode). No audio transport.
-let loop=/** @type {(VidLoopPreview & {song:Song,solo?:Song,cue:number,frames:Uint8Array[],since:number})|null} */ (null);
+let loop=/** @type {(VidLoopPreview & {song:Song,draft?:Song,cue:number,frames:Uint8Array[],since:number})|null} */ (null);
 vid.stopPreview=()=>{ if (loop) { loop=null; dirty=true; t0=0; } };
 vid.loopPreview=()=>loop;
-vid.startPreview=scene=>{
+vid.startPreview=(scene,trial)=>{
   const s=M.song, ui=vid.ui(), q=scene ? undefined : vid.cues(s)[ui.cue];
   const fps=vid.of(s).fps===25?25:30, step=(s.bpm || 120)/(15*fps);
   const length=q?.join?Math.min(q.beats,vid.joinLimit(s,q))*4:q?.do.startsWith('WIPE')?q.beats*4:0;
-  const start=scene?0:q?q.bar*16:Math.max(0,ui.scrub??0);
-  const total=Math.max(1,Math.min(fps*4,Math.ceil((length || 16)/step-1e-8)));
-  loop={song:s,cue:ui.cue,at:0,start,total,step,fps,frames:[],since:0,count:0,peak:0,layers:[],scene};
+  const start=trial?trial.next.bar*16:scene?0:q?q.bar*16:Math.max(0,ui.scrub??0);
+  const total=Math.max(1,Math.min(fps*4,Math.ceil((trial?16:length || 16)/step-1e-8)));
+  loop={song:s,cue:ui.cue,at:0,start,total,step,fps,frames:[],since:0,count:0,peak:0,layers:[],scene,trial};
+  if (trial && !trial.before) {
+    const video=vid.whole(s);
+    video.cues[trial.k]=trial.next;
+    loop.draft={...s,video};
+  }
   if (scene) {
     // Use the ordinary cue renderer on a private layer. Keep the artwork,
     // program bank and video size, leaving the real mix and ruler untouched.
@@ -560,7 +569,7 @@ vid.startPreview=scene=>{
     video.master={...vid.defMaster(),aa:vid.master(s).aa};
     const pick=vid.cues(s)[ui.cue];
     loop.scene={...scene,target:{ch:U.lo?.on?ui.sel:pick?.ch??ui.sel,bar:Math.min(999,pick?.bar??Math.floor((ui.scrub??0)/16))}};
-    loop.solo={...s,video};
+    loop.draft={...s,video};
   }
 };
 function cachedFrame() {
@@ -597,7 +606,7 @@ function pumpPreview(now) {
 vid.pump = (/** @type {number} */ now) => {
   if (!on()) return 0;
   if (loop && (loop.song!==M.song || loop.cue!==vid.ui().cue || playing() || vid.override ||
-      U.page!=='vid' || vid.VIEWS[vid.ui().view]!=='TIMELINE' || (U.lo?.on && (!loop.scene || V.lo?.viewOf('vid')!=='chan')))) vid.stopPreview();
+      U.page!=='vid' || vid.VIEWS[vid.ui().view]!=='TIMELINE' || (U.lo?.on && !touchPreview(loop)))) vid.stopPreview();
   if (loop) return pumpPreview(now);
   const fps = vid.of(M.song).fps === 25 ? 25 : 30;
   if (!t0 || fps !== fpsNow) { t0 = now; ticks = 0; return vid.step(1); }

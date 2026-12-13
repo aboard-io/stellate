@@ -510,6 +510,18 @@ module.exports = (H, assert) => {
         open(); assert.strictEqual(hit('lo.try.place').args.ch,2);
         tapId('lo.try.place'); H.frames(2);
         assert(!vid.loopPreview()); assert.strictEqual(vid.cues(M.song)[0].generator,0);
+        const placed=V.clone(M.song);
+        view('vid','cues'); H.frames(2);
+        C.exec('lo.sheet',{kind:'clipMangles',k:0}); H.frames(1);
+        row('HALF SPEED'); H.frames(2);
+        assert(vid.loopPreview()?.trial);
+        tapId('lo.trial.compare'); assert(vid.loopPreview().trial.before);
+        tapId('lo.trial.compare'); assert(!vid.loopPreview().trial.before);
+        tapId('lo.trial.choose'); row('DOUBLE SPEED'); H.frames(2);
+        assert.deepStrictEqual(M.song,placed);
+        tapId('lo.trial.apply'); H.frames(2);
+        assert.strictEqual(vid.cues(M.song)[0].mangle.rate,200);
+        V.undo(); assert.deepStrictEqual(M.song,placed);
         V.undo(); assert.deepStrictEqual(M.song,before);
       });
     } finally { vid.stopPreview(); V.setSong(saved); U.vid=ui; H.frames(2); }

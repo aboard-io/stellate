@@ -634,6 +634,11 @@ module.exports = (H, assert) => {
       assert.strictEqual(seek(20),pages[4]);
       // Menu sections are ordered by first appearance. A later SPL file can
       // join an earlier group without changing the preset applied to this cue.
+      const playing=vid.playing;
+      try {
+        vid.playing=()=>true;
+        assert(vid.mangleItems(1).every(it=>it.cmd==='vid.mangle'));
+      } finally { vid.playing=playing; }
       const options=vid.mangleItems(1), grouped=window.S88K.groupRows(options).rows;
       const touch=V.lo.sheetDef({kind:'clipMangles',k:1}).items;
       assert.deepStrictEqual(touch.map(it=>it.head || it.label),grouped.map(it=>it.label));
@@ -643,7 +648,30 @@ module.exports = (H, assert) => {
         const source=options[it.args.value-1];
         assert.deepStrictEqual([it.label,it.icon,it.tip,it.args.k],[source.label,source.icon,source.tip,1]);
       }
-      const apply=label=>{const it=touch.find(row=>row.label===label); C.exec(it.cmd,it.args);};
+      const choose=label=>{
+        const it=touch.find(row=>row.label===label);
+        assert.strictEqual(it.cmd,'vid.previewLoop'); C.exec(it.cmd,it.args); H.frames(1);
+        assert(vid.loopPreview()?.trial);
+      };
+      const apply=label=>{choose(label); H.clickId('vid.trial.apply'); H.frames(1); assert(!vid.loopPreview());};
+      const frame=()=>{
+        const loop=vid.loopPreview();
+        for(let n=0;n<150 && loop.count<loop.total;n++) vid.pump(n);
+        assert.strictEqual(loop.count,loop.total);
+        vid.pump(loop.since); return Buffer.from(vid.rgba());
+      };
+      const history=window.S88Doc.history.length, untouched=V.clone(M.song);
+      seek(16); const initial=Buffer.from(vid.rgba());
+      choose('REVERSE'); choose('MIRROR');
+      const draft=frame(); assert.notDeepStrictEqual(draft,initial);
+      H.clickId('vid.trial.compare'); H.frames(1);
+      assert.deepStrictEqual(frame(),initial);
+      H.clickId('vid.trial.cancel'); H.frames(1); assert(!vid.loopPreview());
+      assert.deepStrictEqual(M.song,untouched);
+      assert.strictEqual(window.S88Doc.history.length,history);
+      apply('MIRROR'); seek(16); assert.deepStrictEqual(Buffer.from(vid.rgba()),draft);
+      assert.strictEqual(window.S88Doc.history.length,history+1);
+      V.undo(); assert.deepStrictEqual(M.song,untouched);
       apply('CLOSE UP'); apply('REVERSE'); apply('FULL FRAME');
       assert.strictEqual(vid.cues(M.song)[1].mangle.crop,100);
       assert.strictEqual(vid.cues(M.song)[1].mangle.reverse,1);

@@ -152,10 +152,26 @@ function timelineView(c, s) {
     }
     return;
   }
-  const preview=vid.loopPreview()?.scene;
-  if (preview) scenePreview(ex,py-2,ew,ph+4,s,preview);
+  const loop=vid.loopPreview();
+  if (loop?.trial) clipTrial(ex,py-2,ew,ph+4,s,loop.trial);
+  else if (loop?.scene) scenePreview(ex,py-2,ew,ph+4,s,loop.scene);
   else cueStrip(ex, py - 2, ew, ph + 4, s);
   const ty = py + ph + 10; timeline(c.x + 6, ty, c.w - 12, c.y + c.h - 4 - ty, s);
+}
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s @param {VidTrial} trial */
+function clipTrial(x,y,w,h,s,{k,value,before,next}) {
+  const item=vid.mangleItems(k)[value-1], args={k,value}, row=y+h-36;
+  const settings=vid.clipSettings(s,before?vid.cues(s)[k]:next);
+  panel(x,y,w,h,'MANGLE   ·   LAYER '+(next.ch+1)+'   BAR '+(next.bar+1));
+  K.elide('vid.trial.name',x+10,y+44,w-20,before?'BEFORE   ·   '+item.label:item.label || '', 'ink','title');
+  K.elide('vid.trial.tip',x+10,y+68,w-20,before?'The current clip, with its existing changes.':String(item.tip || ''),'ink','ui');
+  const changes=settings?vid.mangleText({mangle:settings}):'AS SAVED';
+  if (changes!==item.label) K.elide('vid.trial.settings',x+10,y+92,w-20,changes,'g5','small');
+  K.menuButton('vid.trial.choose',x+10,row,158,26,{cmd:'vid.scenes',icon:item.icon,label:'TRY ANOTHER',menuW:176,cols:2,
+    items:()=>K.groupRows(vid.mangleItems(k))?.rows || []});
+  K.button('vid.trial.compare',x+174,row,120,26,{cmd:'vid.previewLoop',args:{...args,before:before?0:1},label:before?'AFTER':'BEFORE',icon:null});
+  K.button('vid.trial.cancel',x+w-232,row,104,26,{cmd:'vid.previewLoop',label:'CANCEL',icon:null});
+  K.button('vid.trial.apply',x+w-122,row,112,26,{cmd:'vid.mangle',args,label:'APPLY',primary:true,icon:item.icon});
 }
 /** @returns {MenuItem[]} */
 function newSceneMenu() {
