@@ -138,6 +138,9 @@ function glide(maxR) {
 }
 /** @param {Rect} r */
 function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the notes with their syllables, a tap types one)
+  const score = !wordT && window.S88App.courseScore();
+  if (score && U.course.staffTouch) return V.courseStaff(score,r.x,r.y,r.w);
+  if (score) r={...r,h:r.h-30}; // Keep the grid clear of the course strip.
   const t = U.track, pat = V.pattern(), x = r.x + 2, w = r.w - 4, col = G.TRACK[t % 8], mono = V.mono(), sel = !wordT && U.roll.tool === 1, subT = !wordT && U.roll.tool === 2;
   const ctx = C.ctx(), W = V.W, words = pat.notes.some(n => n.w || n.ph) || W.sings(V.tr());
   const y1 = r.y + 1, f = K.flow(x, y1, 2);
@@ -161,11 +164,15 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   const other = U.lo.fit && !wordT && window.S88App.courseOverlay ? window.S88App.courseOverlay() : null, fit = !!other;
   const span = (fit ? pat.notes.concat(other ? other.notes : []) : []).map(n => rows.indexOf(n.n)).filter(i => i >= 0);
   let [cw, rh] = ZOOM[clamp(U.lo.zoom | 0, 0, ZOOM.length - 1)];
-  if (fit) { cw = gw / Math.max(1, pat.len); if (span.length) rh = clamp(Math.floor(gh / (Math.max(...span) - Math.min(...span) + 3)), 10, 22); }
+  if (fit) { cw = gw / Math.max(1, pat.len); if (span.length) rh = clamp(Math.floor(gh / (Math.max(...span) - Math.min(...span) + 3)), score ? 4 : 10, 22); }
   const vr = Math.max(1, Math.floor(gh / rh)), vs = Math.max(1, Math.floor(gw / cw + 1e-6)), maxR = Math.max(0, rows.length - vr);
   const target = U.course.target;
-  if (target?.pending && other) {
-    U.lo.sy = Math.max(0, rows.indexOf(target.pitch) - Math.floor(vr/2));
+  if (target?.pending && !wordT && (other || score)) {
+    U.lo.vy = 0;
+    U.lo.sx = Math.max(0, target.at - Math.floor(vs/2));
+    const row = rows.indexOf(target.pitch);
+    const both = span.length && Math.max(...span) - Math.min(...span) + 3 <= vr;
+    U.lo.sy = both && span.includes(row) ? -1 : Math.max(0, row - Math.floor(vr/2));
     target.pending = false;
   }
   // where it opens: the notes in the middle (zoomed to fit: both voices'), else around middle C
@@ -181,9 +188,18 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
     G.fill(gx, y + rh - 1, gw, 1, c ? 'wellLine2' : 'wellLine');
     // the keys: white and black as a piano has them, the octaves named on every C (and every row when they fit)
     const black = /** @type {any[]} */ ([1, 3, 6, 8, 10]).includes(n % 12);
-    G.fill(kx, y, kw, rh - 1, black ? 'g4' : root ? 'paper' : 'g13');
+    const lit=score && score.keys.includes(n);
+    G.fill(kx, y, kw, rh - 1, lit ? 'amber' : black ? 'g4' : root ? 'paper' : 'g13');
+    if (rh<10) continue;
     if (c) { G.fill(kx, y + rh - 1, kw, 1, 'ink'); K.label('lo.n.oct' + n, kx + 2, y + rh / 2, kw - 3, 'C' + (Math.floor(n / 12) - 1), 'ink', 'small'); }
-    else if (rh >= 14) K.elide('lo.n.k' + n, kx + 2, y + rh / 2, kw - 3, M.noteName(n), black ? 'white' : 'g5', 'small');
+    else if (rh >= 14) K.elide('lo.n.k' + n, kx + 2, y + rh / 2, kw - 3, M.noteName(n), lit ? 'ink' : black ? 'white' : 'g5', 'small');
+  }
+  // At overview scale a name spans several rows. Paint it after the keys.
+  if (rh<10) for (let i=r0;i<Math.min(rows.length,r0+vr);i++) {
+    const n=rows[i], y=rowY(i);
+    if (n%12!==0 || y<gy+4 || y+8>gy+gh) continue;
+    G.fill(kx,y-4,kw-9,12,'paper');
+    K.label('lo.n.oct'+n,kx+2,y+2,kw-11,M.noteName(n),'ink','small');
   }
   for (let s = s0; s <= Math.min(pat.len, s0 + vs); ++s) if (s % 4 === 0) G.fill(gx + (s - s0) * cw, gy, 1, gh, s % 16 === 0 ? 'wellLine2' : 'wellLine');
   if (pat.len - s0 < vs) G.dither(gx + (pat.len - s0) * cw, gy, gw - (pat.len - s0) * cw, gh, 'g2', 'well'); // past the end
@@ -191,7 +207,8 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   /** @type {(Note & { l: number })[]} */ (pat.notes).forEach((nt, k) => {
     const i = rows.indexOf(nt.n); if (i < r0 - 1 || i >= r0 + vr + 2 || noteStart(nt) + nt.l <= s0 || noteStart(nt) >= s0 + vs + 1) return;
     const nx = gx + (noteStart(nt) - s0) * cw, ny = rowY(i);
-    G.fill(nx + 1, ny + 1, Math.max(2, nt.l * cw - 2), rh - 2, U.roll.sel.includes(k) ? 'white' : col); G.frame(nx + 1, ny + 1, Math.max(2, nt.l * cw - 2), rh - 2, 'black');
+    G.fill(nx + 1, ny + 1, Math.max(2, nt.l * cw - 2), rh - 2, U.roll.sel.includes(k) ? 'white' : col);
+    if (rh>=7) G.frame(nx + 1, ny + 1, Math.max(2, nt.l * cw - 2), rh - 2, 'black');
     const sy = words ? W.label(ctx, k) : ''; if (sy && nt.l * cw >= 12 && rh >= 9) G.text(nx + 3, ny + rh / 2, G.fit(sy, nt.l * cw - 5, 'small'), U.roll.sel.includes(k) ? 'ink' : 'white', 'small'); // (its syllable)
   });
   // the SUBs: amber frames, from the highest row they hold to the lowest
@@ -606,7 +623,7 @@ function notePanel(r) {
 }
 
 LO.add({ key: 'notes', name: 'NOTES', icon: 'pPattern', tab: 'notes', hi: 'notes', covers: ['lo.sheet', 'pattern.new', 'pattern.dup', 'pattern.clear', 'pattern.delete', 'pattern.queue', 'cell.newNotes', 'preset.load'],
-  views: [{ key: 'grid', name: 'NOTES', covers: ['lo.zoom', 'lo.scroll', 'lo.len', 'lo.page', 'lo.tool', 'sub.add', 'sub.pick', 'roll.sub', 'note.add', 'note.remove', 'note.edit', 'drum.hit', 'drum.accent', 'drum.accentStep', 'drum.velocity', 'drum.pad', 'pad.mute', 'pad.solo', 'keys.play', 'roll.draw', 'roll.select', 'sel.toggle', 'sel.set', 'sel.move'] },
+  views: [{ key: 'grid', name: 'NOTES', covers: ['course.staff', 'course.read', 'lo.zoom', 'lo.scroll', 'lo.len', 'lo.page', 'lo.tool', 'sub.add', 'sub.pick', 'roll.sub', 'note.add', 'note.remove', 'note.edit', 'drum.hit', 'drum.accent', 'drum.accentStep', 'drum.velocity', 'drum.pad', 'pad.mute', 'pad.solo', 'keys.play', 'roll.draw', 'roll.select', 'sel.toggle', 'sel.set', 'sel.move'] },
     { key: 'panel', name: 'SPL', tip: 'Try a tool on the selected notes or the whole pattern', covers: ['spl.panel','spl.tool','spl.control','spl.field','spl.action','spl.compare','spl.update'] },
     { key: 'steps', name: 'STEPS', track: 'mono', covers: ['step.*', 'lo.page', 'lo.tool'] },
     { key: 'words', name: 'WORDS', track: 'pitched', covers: ['words.edit', 'note.word', 'words.open', 'words.set', 'voice.say', 'track.lang', 'track.wordsFrom', 'words.pick', 'note.lead', 'words.pron', 'words.unpron', 'lo.zoom', 'lo.scroll'] },

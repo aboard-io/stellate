@@ -176,39 +176,58 @@ function tucked(c, lo, f, bh) {
   G.fill(x + 2, y + 2, w, h, 'black'); G.fill(x, y, w, h, 'select'); G.frame(x - 1, y - 1, w + 2, h + 2, 'ink');
   const sb = lo ? 26 : bh - 4, by = y + (h - sb) / 2, cw = lo ? 52 : 84, gap = 3;
   const bs = /** @type {[string, Record<string, any>, string][]} */ (c.check ? [['course.check', {}, 'course.sCheck'], ['course.card', { open: true }, 'course.sCard']] : [['course.next', {}, 'course.sNext'], ['course.card', { open: true }, 'course.sCard']]);
-  const score = !lo && A.courseScore();
+  const score = (!lo || (U.lo.tab==='notes' && !U.lo.sheet && V.lo.viewOf('notes')==='grid')) && A.courseScore();
+  const reading = lo && U.course.staffTouch && score;
   if (score) bs.unshift(['course.staff',{},'course.staff']);
   let bx = x + w - bs.length * (cw + gap) - 2;
   const said = U.course.checked ? (U.course.ok ? 'IT HOLDS: NEXT GOES ON' : awaitingLine() ? U.course.lines[1] : U.course.marks.length + ' TO MEND') : c.task ? c.task : c.phase;
   let caption = c.title + ' ' + (c.at + 1) + '/' + c.phases + ': ' + said;
+  if (lo && score && !U.course.checked) caption=(c.at+1)+'  '+c.phase;
   const mark=U.course.marks[U.course.mark], target=U.course.target;
   if (target && mark) caption='MARK '+(U.course.mark+1)+'  STEP '+(target.at+1)+'  '+mark.rule.toUpperCase();
   if (score && score.at>=0) {
     const pitches=score.keys.map(n=>window.S88.noteName(n)).join(' + ') || 'REST';
     caption='STEP '+(score.at+1)+'   '+pitches+(mark?.at===score.at?'   MARK '+(U.course.mark+1):'');
   }
-  K.elide('course.sTxt', x + 6, y + h / 2, bx - x - 10, caption, 'white', f);
-  for (const [cmd, args, id] of bs) { K.button(id, bx, by, cw, sb, { cmd, args, label: id === 'course.staff' ? U.course.lanes ? 'STAFF' : 'LANES' : id === 'course.sCard' ? 'CARD' : C.labelOf(cmd, args), icon: null, font: f, primary: id !== 'course.sCard' }); bx += cw + gap; }
+  if (reading) {
+    const pitches=reading.keys.map(n=>window.S88.noteName(n)).join(' + ') || 'REST';
+    const v=reading.interval;
+    const line=reading.at<0?'DRAG ON THE STAFF':'STEP '+(reading.at+1)+'  '+pitches;
+    K.elide('course.sTxt',x+5,y+9,bx-x-8,line,'white',f);
+    K.elide('course.interval',x+5,y+21,bx-x-8,v ? (v.held?'HELD ':'')+v.name.replace(/^(AN? |THE )/,'') : 'OBOE ABOVE CELLO','amber',f);
+  } else K.elide('course.sTxt', x + 6, y + h / 2, bx - x - 10, caption, 'white', f);
+  const toggle=lo ? reading?'GRID':'STAFF' : U.course.lanes?'STAFF':'LANES';
+  for (const [cmd, args, id] of bs) { K.button(id, bx, by, cw, sb, { cmd, args, label: id === 'course.staff' ? toggle : id === 'course.sCard' ? 'CARD' : C.labelOf(cmd, args), icon: null, font: f, primary: id !== 'course.sCard' }); bx += cw + gap; }
 }
 
 // Counterpoint is four bars of 4/4. Divide a syncopation at the cello's
 // half-bar pulse so the preparation, suspension and release can be read.
 V.courseStaff = (score,x,y,w) => {
-  const left=x+86, sw=(w-100)/64, paper='well', ink='white';
-  const X=(/** @type {number} */ s)=>Math.round(left+(s+.47)*sw);
-  G.fill(x,y,w,120,paper);
+  const lo=G.mode==='lores', count=lo?16:64, height=lo?114:120;
+  const startBar=lo?Math.max(0,Math.floor(score.at/16)):0, first=startBar*16;
+  const left=x+86, sw=(w-100)/count, paper='well', ink='white';
+  const X=(/** @type {number} */ s)=>Math.round(left+(s-first+.47)*sw);
+  G.fill(x,y,w,height,paper);
+  if (lo) {
+    for (const d of [-1,1]) {
+      const step=first+d*16;
+      K.button('course.bar'+d,x+2,y+(d<0?2:height-28),42,26,{cmd:'course.read',args:{step},
+        icon:d<0?'left':'right',label:'',tip:d<0?'Previous bar':'Next bar',disabled:step<0 || step>=64});
+    }
+    K.label('course.bar',x+6,y+55,40,'BAR '+(startBar+1),'white','small');
+  }
   const cursor=score.at;
-  if (cursor>=0) G.fill(X(cursor)-6,y+1,13,118,'select');
-  for (let s=0;s<=64;s+=16) G.fill(X(s)-8,y+16,1,84,'g6');
+  if (cursor>=0) G.fill(X(cursor)-6,y+1,13,height-2,'select');
+  for (let s=first;s<=first+count;s+=16) G.fill(X(s)-8,y+16,1,84,'g6');
   for (const upper of [true,false]) {
     const mid=y+(upper?29:83), notes=upper?score.cp:score.cf;
     const stroke=(/** @type {number[][]} */ pts)=>G.poly(pts.map(([a,b])=>[x+63+a,mid+b]),ink,1,false);
-    G.text(x+7,mid,upper?'OBOE':'CELLO','wellText','small');
+    G.text(x+7,lo?y+(upper?37:76):mid,upper?'OBOE':'CELLO','wellText','small');
     for (let j=-2;j<=2;j++) G.fill(x+48,mid+6*j,w-54,1,'g5');
     // G clef, curling around the second line from the bottom.
     stroke([[1,12],[-4,10],[-6,6],[-5,2],[0,0],[5,2],[7,6],[6,10],[2,14],[-4,14],[-9,10],[-9,5],[-6,-1],[4,-11],[5,-16],[3,-20],[0,-17],[-1,-11],[4,18],[2,22],[-3,22],[-5,19]]);
     G.disc(x+59,mid+19,2,ink);
-    G.clip(left-9,mid-26,w-78,59);
+    G.clip(left-9,mid-26,w-78,lo?55:59);
     const state=new Map();
     let until=0;
     /** @param {number} start @param {number} end @param {number} [pitch] */
@@ -216,6 +235,7 @@ V.courseStaff = (score,x,y,w) => {
       for (let s=start;s<end;) {
         const room=Math.min(end-s,8-s%8);
         const len=room>=8?8:room>=4?4:room>=2?2:1;
+        if (s<first || s>=first+count) { s+=len; continue; }
         const a=X(s), b=X(s+len), active=s<=cursor && cursor<s+len, col=active?'amber':ink;
         if (s%16===0) state.clear();
         if (pitch==null) {
@@ -230,7 +250,7 @@ V.courseStaff = (score,x,y,w) => {
           const pc=pitch%12, sharp=[1,3,6,8,10].includes(pc);
           const degree=window.S88Counterpoint.staffStep(pitch)-6;
           const ny=mid-degree*3, dir=degree>=0?1:-1;
-          for (let j=6;j<=Math.min(12,Math.abs(degree));j+=2) G.fill(a-7,mid+dir*j*3,15,1,col);
+          for (let j=6;j<=Math.min(12,Math.abs(degree));j+=2) G.fill(a-7,mid-dir*j*3,15,1,col);
           if (s===start && sharp!==(state.get(degree)??false)) {
             const l=a-12;
             G.fill(l,ny-5,1,sharp?11:9,col); G.fill(l+4,ny-(sharp?6:4),1,10,col);
@@ -244,6 +264,10 @@ V.courseStaff = (score,x,y,w) => {
           for (let i=len;i<4;i*=2) {
             const h=tip-(i===len?0:4*dir);
             G.poly([[stem,h],[stem+5,h-dir*5],[stem+5,h-dir*8]],col,2,false);
+          }
+          if (lo && s===first && start<s) {
+            const h=ny-dir*4;
+            G.poly([[left-8,h-dir*3],[a-6,h-dir*2],[a-2,h]],col,1,false);
           }
           if (s+len<end) {
             const h=ny-dir*4;
@@ -260,8 +284,9 @@ V.courseStaff = (score,x,y,w) => {
     write(until,64);
     G.unclip();
   }
-  const read=(/** @type {number} */ px)=>C.exec('course.read',{step:Math.min(63,Math.max(0,Math.floor((px-left)/sw)))});
-  K.region(left,y,w-86,120,{id:'course.score',cmd:'course.read',cursor:'finger',tip:'Drag to follow both voices on the roll and keyboard',down:read,move:read});
+  const read=(/** @type {number} */ px)=>C.exec('course.read',{step:first+Math.min(count-1,Math.max(0,Math.floor((px-left)/sw)))});
+  K.region(left,y,w-86,height,{id:'course.score',cmd:'course.read',cursor:'finger',tip:lo?'Drag to read both voices. GRID returns to the note.':'Drag to follow both voices on the roll and keyboard',down:read,move:read});
+  if (lo) return;
   const v=score.interval;
   const hint=v ? (v.held?'OBOE HELD   ':'')+v.name : 'DRAG TO READ BOTH PARTS';
   K.elide('course.interval',x+6,y+137,w-578,hint,'ink','ui');

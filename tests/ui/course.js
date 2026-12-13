@@ -228,6 +228,46 @@ module.exports = (H, assert) => {
       assert(!A.course().map && U.course.open && A.course().at===1);
     } finally { setUp(); C.exec('view.lores',{on:0}); Doc.load(start); H.frames(2); }
   };
+  T['course: phone score follows the tie across bars and returns to the same note at editing zoom'] = async () => {
+    const start=V.clone(M.song); setUp();
+    const touch={pointerType:'touch',pointerId:2,isPrimary:true};
+    const tap=id=>{const [x,y]=H.center(H.hit(id)); H.down(x,y,touch); H.up(x,y,touch); H.frames(2);};
+    try {
+      C.exec('view.lores',{on:1}); H.frames(2);
+      await C.exec('course.open',{name:'counterpoint'});
+      await C.exec('course.visit',{phase:7,cantus:1});
+      C.exec('course.show',{which:'example'}); H.frames(2);
+      const before=V.clone(M.song), history=Doc.history.length;
+      tap('lo.n.zi'); tap('course.staff');
+      assert(!H.hit('lo.n.grid')); lints('phone score');
+      const fills=[], G=window.S88G, fill=G.fill;
+      const record=()=>{fills.length=0; G.fill=(...a)=>{ fills.push(a); fill(...a); };
+        try { H.frames(1); } finally { G.fill=fill; }};
+      record();
+      const top=H.hit('course.score').y, mid=top+83;
+      const ledger=y=>fills.some(([x,py,w,h])=>py===y && w===15 && h===1);
+      assert(ledger(mid+18) && !ledger(mid-18),'middle C has a ledger line below the treble staff');
+      tap('course.bar-1'); assert.strictEqual(A.courseScore().at,-1);
+      tap('course.bar1'); tap('course.bar1');
+      const r=H.hit('course.score'), x=s=>r.x+(s+.5)*(r.w-14)/16;
+      H.down(x(0),r.y+30,touch); H.frames(2);
+      assert(A.courseScore().interval.held && A.courseScore().at===32);
+      assert(H.texts.some(t=>t.s.includes('HELD') && t.s.includes('FOURTH')));
+      H.move(x(4),r.y+30,touch); H.up(x(4),r.y+30,touch); H.frames(2);
+      assert.deepStrictEqual(A.courseScore().keys,[67,71]);
+      assert(H.texts.some(t=>t.s==='MAJOR THIRD')); lints('resolution on touch');
+      tap('course.staff');
+      const grid=H.hit('lo.n.grid'), [px,py]=grid.spots()[4];
+      assert(px>=grid.x && px<grid.x+grid.w && py>=grid.y && py<grid.y+grid.h);
+      assert.deepStrictEqual(V.notesSel(),[4]); assert(!U.course.target.pending);
+      C.exec('course.show',{which:'example'}); C.exec('course.read',{step:36}); record();
+      assert.strictEqual(fills.filter(([x,y,w,h,col])=>w===28 && col==='amber').length,2,'both pitches lit');
+      tap('course.staff'); tap('course.bar1'); tap('course.bar1');
+      assert.strictEqual(A.courseScore().at,48);
+      tap('course.bar-1'); assert.strictEqual(A.courseScore().at,32);
+      assert.deepStrictEqual(M.song,before); assert.strictEqual(Doc.history.length,history);
+    } finally { setUp(); C.exec('view.lores',{on:0}); Doc.load(start); H.frames(2); }
+  };
   T['course: follow a fourth through the tie into a third on the score, roll and keyboard'] = async () => {
     const start=V.clone(M.song); setUp();
     try {

@@ -214,7 +214,7 @@
   {
    "name": "READ TWO VOICES",
    "where": "Counterpoint, in Notes",
-   "text": "Choose STAFF to see the two lines together. Pick a place in the score. Find the same moment on the roll and look at the keys. Follow the cello through a long note. How many times does the oboe move before the cello moves again? Switch back to the lanes to edit.",
+   "text": "Choose STAFF to see the two lines together. Pick a place in the score. Find the same moment on the roll and look at the keys. Follow the cello through a long note. How many times does the oboe move before the cello moves again? On the small screen, use the arrows to turn the page one bar at a time. Drag across the staff to read the pitches and interval. Tap GRID to edit the selected note.",
    "cmds": [
     "course.staff",
     "course.read"

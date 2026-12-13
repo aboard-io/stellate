@@ -39,6 +39,8 @@ LO.add({ key: 'course', name: 'COURSES', icon: 'mCOURSE', tab: 'more', hi: null,
 // RESUME; THE MOTIONS (phase 3), whose line comes with a hidden fifth: CHECK finds its mend, and once mended NEXT goes on
 LO.PATHS = LO.PATHS || {};
 const OPEN = /** @type {LoStep[]} */ ([['course.open', { name: 'counterpoint' }]]), ON = OPEN.concat([['course.skip', {}]]), MOTIONS = ON.concat([['course.skip', {}], ['course.check', {}]]);
+LO.PATHS['course.staff'] = OPEN.concat([['course.show',{which:'example'}]]);
+LO.PATHS['course.read'] = LO.PATHS['course.staff'].concat([['course.staff',{}]]);
 LO.PATHS['course.map'] = LO.PATHS['course.cantus'] = OPEN;
 LO.PATHS['course.visit'] = OPEN.concat([['course.map', {}]]);
 LO.PATHS['course.back'] = LO.PATHS['course.forget'] = ON;

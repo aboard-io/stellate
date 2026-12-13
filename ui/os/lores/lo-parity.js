@@ -18,8 +18,6 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'chords.circle': 'The small display opens FIFTHS as its own view in CHORDS.',
   'loss.lfo': 'The small display keeps LOOP LFO in the scrolling machine controls.',
   'loss.deck': 'The small display keeps TRACK SENDS below the machine controls.',
-  'course.staff': 'The two staves above the editing lanes currently need the large display.',
-  'course.read': 'Drag on the large display score to follow both voices on the keyboard.',
   'console.open': "HI-RES's ` key; LO-RES opens THE CONSOLE as a card of MORE (lo.card)",
   'spl.example': 'Open examples/first from the EXAMPLES folder in SCRIPT',
   ...Object.fromEntries(['panel', 'action', 'control', 'compare', 'recall', 'tool', 'tools', 'update'].map(k => ['spl.' + k, 'Note tool previews and selection controls use the large piano roll'])),

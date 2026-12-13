@@ -272,8 +272,14 @@ M.onStatus = st => { if (prevStatus) prevStatus(st); if (!hearing.which) return;
 /** the page the notes are on, the line's track in front, the roll at its notes (on LO-RES, zoomed so the whole cantus fits) @param {string} which */
 const show = which => {
   const [ct, lt] = pair(which); C.exec('track.select', { t: lt });
+  U.course.staffTouch = false;
   U.course.shown = which; U.course.open = 0; U.course.target = null;
-  if (U.lo && U.lo.on) { if (C.get('lo.tab')) C.exec('lo.tab', { tab: 'notes' }); U.lo.sy = -1; U.lo.sx = 0; U.lo.fit = 1; }
+  if (U.lo?.on) {
+    Host.say(''); // The phase announcement would cover the course strip.
+    if (C.get('lo.tab')) C.exec('lo.tab', { tab: 'notes' });
+    if (C.get('lo.view')) C.exec('lo.view',{page:'notes',v:'grid'});
+    U.lo.sy = -1; U.lo.sx = 0; U.lo.fit = 1;
+  }
   else if (C.get('go.notes')) C.exec('go.notes', {});
   const ns = notesOf(ct).concat(notesOf(lt)); if (ns.length) { const lo = Math.min(...ns.map(x => x.n)); U.roll.scroll = Math.max(0, lo - 3); } U.roll.xs = 0;
 };
@@ -437,9 +443,13 @@ C.defs('global', [
       U.course.mark = a.number-1; U.course.target = null; U.course.open = 1;
       if (U.lo) delete U.lo.scr['course.words'];
     } },
-  { id: 'course.staff', args: {}, label: 'STAFF', tip: 'Switch between the score and the editing lanes',
+  { id: 'course.staff', args: {}, label: 'STAFF', tip: 'Switch between reading both voices and editing the notes',
     when: () => !!A.courseScore(), gen: () => ({}),
-    run: () => { U.course.lanes = !U.course.lanes; } },
+    run: () => {
+      if (!U.lo.on) { U.course.lanes = !U.course.lanes; return; }
+      U.course.staffTouch = !U.course.staffTouch;
+      if (!U.course.staffTouch && U.course.target) U.course.target.pending=true;
+    } },
   { id: 'course.read', args: { step:'int' }, label:'READ', tip:'Locate this step on the roll and the keys',
     when: (c,a) => !!A.courseScore() && a.step >= 0 && a.step < 64, gen: () => ({step:0}),
     run: (c,a) => {
@@ -461,10 +471,6 @@ C.defs('global', [
       show('task');
       U.course.lanes=false;
       U.roll.view = 0;
-      if (U.lo?.on) {
-        C.exec('lo.view',{page:'notes',v:'grid'});
-        U.lo.vy = 0;
-      }
       const [ct,lt] = pair('task'), notes = notesOf(lt), at = mark.at;
       // A suspension may begin before the mark. In a gap leave the grid
       // ready to draw and use the cello for vertical positioning.
