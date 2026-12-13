@@ -22,6 +22,20 @@ try {
   await tap('mute2');await tap('solo');
   assert(await p.evaluate(()=>S88.song.tracks[1].solo));
   await tap('solo');
+  // The narrow white shoulders share the black keys' vertical space.
+  // Check the real browser targets, including the repeated C at the right.
+  await p.locator('#k73').evaluate(el=>el.scrollIntoView({block:'start'}));
+  const keys=await p.evaluate(()=>{
+    const nodes=[...document.querySelectorAll('#acid button')].filter(el=>/^k[0-9]/.test(el.id));
+    const boxes=nodes.map(el=>el.getBoundingClientRect());
+    const misses=nodes.filter((el,i)=>{
+      const {x,y,width,height}=boxes[i];
+      return document.elementFromPoint(x+width/2,y+height/2)!==el;
+    });
+    return {count:nodes.length,misses:misses.map(el=>el.id),
+      height:Math.max(...boxes.map(b=>b.bottom))-Math.min(...boxes.map(b=>b.top))};
+  });
+  assert.deepEqual(keys,{count:105,misses:[],height:150});
   for (const n of [24,36,48,60,72,84,25,37,49,61,73]) {
     await tap('k'+n);assert.equal(await pitch(),n);
   }

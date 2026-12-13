@@ -349,25 +349,26 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   // the adjacent black keys. The wide ends are the main white targets.
   function pitchBands(t,selected,press,playing) {
     const live=new Set(M.status?.heldNotes?.[t]||[]), chord=new Set(playing.map(o=>o.pc));
-    const height=300;
+    const bands=5, height=2*bands*15;
     K.keyboard(5,y,W-10,height,{
       base:24,nWhite:8,track:t,octaves:false,blackFraction:0.5,
       offScale:()=>false,down:()=>false,guide:()=>{},
       keyHit(key,x,yy,w,h,base) {
         const narrow=key.endsWith('.u'), black=!narrow && yy===y;
-        for (let i=0;i<5;i++) {
-          const n=base+12*(4-i), on=live.has(n), name=window.S88Chords.noteName(n,M.song);
+        for (let i=0;i<bands;i++) {
+          const n=base+12*(bands-1-i), on=live.has(n), name=window.S88Chords.noteName(n,M.song);
           const id='k'+n+(base===36 && n!==84?'.end':'')+(narrow?'.u':'');
-          const top=yy+i*h/5, bh=h/5, ink=on?'white':black?'g11':'ink';
+          const bh=h/bands, top=yy+i*bh, chosen=n===selected;
+          const ink=on?'white':chosen?'ink':black?'g11':'ink';
           const scale=M.inScale(n,{key:M.song.key,scale:M.song.scale});
-          G.fill(x,top,w,bh,on?'select':black?'ink':'paper');
+          G.fill(x,top,w,bh,on?'select':chosen?'amber':black?'ink':'paper');
           G.fill(x,top+bh-1,w,1,black?'g4':'g10');
-          if (n===selected) G.frame(x+1,top+1,w-2,bh-3,'amber',2);
+          if (chosen && on) G.frame(x,top,w,bh-1,'amber',1);
           if (narrow) {
-            K.label(id+'.octave',x,top+bh/2,w,name.slice(-1),on?'white':'g7','small','center');
+            K.label(id+'.octave',x,top+bh/2-1,w,name.slice(-1),chosen||on?ink:'g7','small','center');
           } else {
             K.label(id+'.label',x,top+bh/2-1,w,name,ink,'small','center');
-            if (scale || chord.has(n%12)) G.fill(x+w/2-4,top+bh-7,8,3,chord.has(n%12)?'plus':on?'white':'select');
+            if (scale || chord.has(n%12)) G.fill(x+w/2-4,top+bh-3,8,2,chord.has(n%12)?'plus':on?'white':'select');
           }
           const tip=name+(chord.has(n%12)?', current chord tone':'');
           const button=btn(id,tip,()=>press(n),on,false,{help:'Set step to '+tip});
