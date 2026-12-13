@@ -1,5 +1,6 @@
 // app-b's members of the app (S88App) and the screen (S88V), for TypeScript's checker. Not loaded by the page.
 // The members its files define: app/words.js, app/mod.js, app/driver.js, app/sound.js, app/vid.js, app/perform.js, app/shell.js, app/voice.js, app/files.js, app/band.js, app/audio.js, app/sample.js, app/genres.js, app/cube.js, app/budget.js, app/gm.js.
+interface EffectTarget {where: InsWhere & {slot:number}; item: Insert; label:string}
 interface S88AppApi {
   W: WordsApi; // (words.js)
   wordsParts: {
@@ -530,7 +531,7 @@ interface S88AppApi {
   /** (THE RACKS) the patch read as a rack, said a cable a line, and written back as SPL */ rackOf(g: MicroGraph | null | undefined, tool?: string): { modules: RackModuleT[]; cables: { from: RackJackT; to: RackJackT; a: string; b: string; kind: string }[] }; rackSay(g: MicroGraph | null | undefined, tool?: string): string[]; rackScript(p: MicroProg | null | undefined): string;
   designDraft(p: MicroProg, source: string, statements: any[]): { trace?: Pick<S88EffectRead,"prog"|"sourceLines">; controls: Record<number, FaceControl>; title?: string; warning?: string; error?: string; line?: number };
   designBuffer(p: MicroProg | null): { text:string|null; terr:string; tline:number };
-  /** a design as the SPL that makes it, and made again from such a text in its place */ designText(p: MicroProg | null | undefined): string; designFromText(src: string): Promise<{ ok: boolean; error: string; line: number }>;
+  /** a design as the SPL that makes it, and made again from such a text in its place */ designText(p: MicroProg | null | undefined): string; effectTargets(): {list:EffectTarget[]; active:EffectTarget|undefined}; designFromText(src: string, only?: boolean): Promise<{ ok: boolean; error: string; line: number }>;
 }
 interface S88AppApi {
   // (design-genre.js: GENRE DESIGN)

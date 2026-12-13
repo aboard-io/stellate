@@ -58,12 +58,16 @@ function source(r,p) {
   const saved = app.designText(program), {field,face} = V.designField(program,saved);
   const x = r.x+2, y = r.y+1, right = r.x+r.w-2, edited = field.src !== saved;
   LO.btn('lo.mx.back',x,y,28,26,{cmd:'lo.view',args:{page:'mix',v:'inserts'},label:'',icon:'left',tip:'Back to the insert controls'});
-  K.elide('lo.mx.program',x+33,y+13,r.w-180,program.name,'ink','small');
-  LO.btn('lo.mx.revert',right-138,y,72,26,{cmd:'design.textRevert',label:'REVERT',icon:null,disabled:U.design.text==null && !edited});
-  LO.btn('lo.mx.apply',right-64,y,64,26,{cmd:'design.text',args:{value:field.src},label:'APPLY',icon:null,primary:true,disabled:!edited});
-  const notice = field.message || face?.warning;
+  const count = app.effectTargets().list.length, shared = count > 1;
+  const full = (M.song.micro?.length || 0) >= 64;
+  const left = right-(shared ? 182 : 138);
+  K.elide('lo.mx.program',x+33,y+13,left-x-36,program.name,'ink','small');
+  LO.btn('lo.mx.revert',left,y,shared?30:72,26,{cmd:'design.textRevert',label:shared?'':'REVERT',icon:shared?'undo':null,disabled:U.design.text==null && !edited});
+  if (shared) LO.btn('lo.mx.only',left+32,y,84,26,{cmd:'design.text',args:{value:field.src,only:true},label:'THIS ONE',icon:null,disabled:!edited || full});
+  LO.btn('lo.mx.apply',right-64,y,64,26,{cmd:'design.text',args:{value:field.src},label:shared?'ALL '+count:'APPLY',icon:null,primary:true,disabled:!edited});
+  const notice = field.message || face?.warning || (shared && full ? 'Design bank full. Only shared edits available.' : '');
   const lines = notice ? G.wrap(notice,r.w-8,'small').slice(0,2) :
-    [edited ? 'Draft. Apply changes every copy.' : V.insName(M.song,owner)+'  ·  INSERT '+(U.mix.slot+1)];
+    [V.insName(M.song,owner)+'  ·  INSERT '+(U.mix.slot+1)+(edited ? '  ·  DRAFT' : '')];
   field.draw(x,y+28,r.w-4,r.h-31-12*lines.length);
   lines.forEach((s,i)=>K.elide('lo.mx.status'+i,x+2,r.y+r.h-7-12*(lines.length-i-1),r.w-8,s,field.message?'recDk':'ink','small'));
 }

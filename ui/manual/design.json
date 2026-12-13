@@ -64,7 +64,7 @@
     {
       "name": "THE NODE, THE KNOBS, THE MICROCODE",
       "where": "the right",
-      "text": "Open an effect with the pencil in Mix. ON shows the insert you picked. Choose another copy to adjust its knobs or bypass it. Apply changes the program for every copy. For a pad or group, play the song and try Solo. Below the controls, follow the instructions the DSP runs and check how much time they take.",
+      "text": "Open an effect with the pencil in Mix. ON shows the insert you picked. Choose another copy to adjust its knobs or bypass it. For shared SPL effects, choose This insert or All. For a pad or group, play the song and try Solo. Below the controls, follow the instructions the DSP runs and check how much time they take.",
       "cmds": [
         "design.param",
         "design.knob",
@@ -101,7 +101,7 @@
     },
     {
       "name": "AS SPL",
-      "text": "In Mix, open the pencil beside an SPL effect. Change a control label. On touch, OK keeps the draft. Apply updates every copy in one undo step. Revert drops your edits. To rearrange the panel, move the control lines. Moving knob lines changes which sounds the controls affect.",
+      "text": "In Mix, open the pencil beside an SPL effect. Change a control label. On touch, OK keeps the draft. For shared effects, This insert (This one on touch) saves a separate program. All updates every copy. Each takes one undo step. Revert drops your edits. To rearrange the panel, move the control lines. Moving knob lines changes which sounds the controls affect.",
       "cmds": [
         "design.textDraft",
         "design.text",

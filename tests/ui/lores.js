@@ -1829,6 +1829,14 @@ module.exports = (H, assert) => {
         type(changed.replace('left * gain','left * missing'));
         tapId('lo.mx.apply'); assert(await H.until(()=>!!U.design.terr));
         assert.strictEqual(A.designText(M.song.micro[0]),original);
+        type(changed); tapId('lo.mx.only');
+        assert(await H.until(()=>M.song.micro.length===3));
+        assert.strictEqual(A.designText(M.song.micro[2]),changed);
+        assert.strictEqual(A.inserts(M.song.tracks[1])[0].prog,2);
+        assert.strictEqual(A.inserts(M.song.tracks[2])[0].prog,0);
+        assert.strictEqual(A.inserts(M.song.tracks[1])[0].p[1],20);
+        V.undo(); H.frames(2);
+        assert.strictEqual(U.design.prog,0);
         type(changed); tapId('lo.mx.apply');
         assert(await H.until(()=>A.designText(M.song.micro[0])===changed));
         assert.strictEqual(M.song.micro.length,2);

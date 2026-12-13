@@ -1477,6 +1477,9 @@ module.exports = (H, assert) => {
         assert.strictEqual(json(M.song),before);
         assert.strictEqual(Doc.history.length,h);
       }
+      const full = await A.designFromText(revised,true);
+      assert(!full.ok && full.error.includes('full'));
+      assert.strictEqual(json(M.song),before);
       const done = await A.designFromText(revised); assert(done.ok,done.error);
       assert.strictEqual(Doc.history.length,h+1);
       assert.strictEqual(M.song.micro.length,64);
@@ -1544,6 +1547,28 @@ module.exports = (H, assert) => {
       for (const i of [1,2,3]) {
         H.page('mix'); C.exec('mix.slot',owners[i]); H.frames(2);
         H.clickId('mx.iedit'); H.frames(2); lints('copy '+i);
+        const original=A.designText(M.song.micro[0]), edited=original.replace('"Pulse"','"Speed"');
+        const before=json(M.song), n=Doc.history.length;
+        if (i===1) {
+          const pending=A.designFromText(edited,true);
+          C.exec('mix.slot',owners[0]);
+          assert(!(await pending).ok);
+          assert.strictEqual(json(M.song),before);
+          C.exec('mix.slot',owners[i]); H.frames(1);
+        }
+        C.exec('design.textDraft',{value:edited}); H.frames(2);
+        H.clickId('dz.only');
+        assert(await H.until(()=>M.song.micro.length===2));
+        assert.strictEqual(Doc.history.length,n+1);
+        assert.strictEqual(A.designText(M.song.micro[1]),edited);
+        assert.strictEqual(A.designText(M.song.micro[0]),original);
+        assert.deepStrictEqual(owners.map((a,j)=>copy(j).prog),owners.map((a,j)=>+(i===j)));
+        assert.deepStrictEqual(values(),[10,30,50,70]);
+        const after=json(M.song);
+        Doc.undo(); assert.strictEqual(json(M.song),before);
+        Doc.redo(); assert.strictEqual(json(M.song),after);
+        assert.strictEqual(U.design.prog,1);
+        Doc.undo(); H.frames(2); assert.strictEqual(U.design.prog,0);
         assert.strictEqual(H.hit('dz.target').get(),i);
         assert.strictEqual(H.hit('dz.live.0').get(),values()[i]);
         assert.strictEqual(!!H.hit('dz.preview.0'),i===1);

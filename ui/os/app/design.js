@@ -860,11 +860,57 @@ A.rackScript = p => {
  * comments too (p.spl, kept until the design is edited); else a mangle as its block of formulas (spec 55), any other as its commands */
 A.designText = (/** @type {MicroProg | null | undefined} */ p) => !p ? '' : p.spl ? p.spl + '\n' : !p.graph ? '' : toolOfProg(p) === 'MANGLER'
   ? window.S88Mangle.text(p.graph, p.name, p.about, p.defaults).join('\n') + '\n' : A.rackScript(p);
+// A program is shared. Its knobs, bypass and meters belong to one insert.
+A.effectTargets = () => {
+  const song = M.song, sel = A.deskSel();
+  /** @type {EffectTarget[]} */
+  const list = [];
+  /** @param {InsWhere} owner @param {Insert[]} chain @param {string} name */
+  function add(owner, chain, name) {
+    chain.forEach((item, slot) => {
+      if (item.type === 'USER' && item.prog === U.design.prog)
+        list.push({where:{...owner,slot}, item, label: name + (owner.pad == null ? ' · SLOT ' + (slot+1) : '')});
+    });
+  }
+  song.tracks.forEach((tr,t) => {
+    const name = (t+1) + ' ' + tr.name;
+    add({t}, A.inserts(tr), name);
+    if (tr.mode === 3) tr.kit?.forEach((pd,pad) => {
+      const item = pd?.strip?.insert;
+      if (item) add({t,pad}, [item], (t+1) + ' PAD ' + (pad+1) + ' ' + A.padName(tr,pad));
+    });
+  });
+  song.groups?.forEach((group,g) => add({g}, group.inserts || [], group.name === 'GROUP ' + (g+1) ? group.name : 'BUS ' + (g+1) + ' ' + group.name));
+  const picked = list.find(q => q.where.t === sel.t && q.where.pad === sel.pad &&
+    q.where.g === sel.g && q.where.slot === U.mix.slot);
+  const active = picked || list.find(q => q.where.t === U.track && q.where.pad == null);
+  return {list, active};
+};
+
+// Follow a private insert through undo and redo while it is still selected.
+const forks = /** @type {WeakMap<Op,{from:number,to:number,where:EffectTarget['where']}>} */ (new WeakMap());
+window.S88Doc.listeners.push((why, applied, recorded) => {
+  const undo = why === 'undo', replay = undo || why === 'redo';
+  (replay ? recorded : applied).forEach((op,k)=>{
+    const fork = forks.get(op);
+    if (!fork) return;
+    if (!replay) {
+      if (recorded[k]) forks.set(recorded[k],fork);
+      return;
+    }
+    const {from,to,where} = fork, sel = A.deskSel();
+    if (toolNow() === 'MUSIC EFFECT' && U.design.prog === (undo ? to : from) &&
+        sel.g === where.g && sel.t === where.t && sel.pad === where.pad && U.mix.slot === where.slot)
+      U.design.prog = undo ? from : to;
+  });
+});
+
 // A saved effect already has an address. Capture its compiler output before
 // touching the song, so Apply works with all 64 slots in use. A failed edit
 // has no document operations, even if compilation fails after the block.
-/** @param {string} src @param {number} i @param {MicroProg} original */
-async function reviseEffect(src, i, original) {
+/** @param {string} src @param {number} i @param {MicroProg} original @param {boolean} only */
+async function reviseEffect(src, i, original, only) {
+  const target = only ? A.effectTargets().active : undefined;
   /** @type {MicroProg[]} */
   const programs = [];
   let reason = '';
@@ -885,7 +931,25 @@ async function reviseEffect(src, i, original) {
   if (!result.ok || !programs.length) return {ok:false, error:result.error || 'NO EFFECT', line:result.line || 0};
   if (progs(M.song)[i] !== original) return {ok:false, error:'THE DESIGN CHANGED. REOPEN IT.', line:0};
   const next = {...programs[0], name:original.name};
-  window.S88Doc.dispatch([O.set(['micro', i], next)], {label:'SPL'});
+  if (only) {
+    const current = A.effectTargets().active;
+    if (!target || !current || A.designProg(M.song) !== original || current.item !== target.item ||
+        current.where.slot !== target.where.slot || current.where.g !== target.where.g ||
+        current.where.t !== target.where.t || current.where.pad !== target.where.pad)
+      return {ok:false,error:'Pick the insert again.',line:0};
+    const index = progs(M.song).length;
+    if (index >= 64) return {ok:false,error:'Design bank full.',line:0};
+    const {where} = target;
+    if (!commitDesign(C.ctx(),next,'THIS INSERT',()=>{
+      const ops = A.insOps(M.song,where,list=>{
+        list[where.slot] = {...list[where.slot], prog:index};
+        return list;
+      });
+      forks.set(ops[0],{from:i,to:index,where});
+      return ops;
+    })) return {ok:false,error:'Could not save the insert.',line:0};
+  } else if (!window.S88Doc.dispatch([O.set(['micro', i], next)], {label:'SPL'}))
+    return {ok:false,error:'Could not update the program.',line:0};
   return {ok:true, error:'', line:0};
 }
 // A draft belongs to the program being edited. A bank address can point at
@@ -914,10 +978,11 @@ const hasDraft = (/** @type {CommandCtx} */ c) => {
 /** the design open made again from its text, in its place (its name kept, what plays it still playing it): the script
  * run, the design it makes put where this one is, one undo step; a script that fails or makes no design changes nothing
  * @param {string} src @returns {Promise<{ ok: boolean, error: string, line: number }>} */
-A.designFromText = async src => {
+A.designFromText = async (src, only=false) => {
   const Doc = window.S88Doc, i = U.design.prog, p0 = progs(M.song)[i];
   if (!p0 || !(p0.graph || p0.spl)) return { ok: false, error: 'NO DESIGN', line: 0 };
-  if (p0.spl && !p0.graph && toolOfProg(p0) === 'MUSIC EFFECT') return reviseEffect(src, i, p0);
+  if (p0.spl && !p0.graph && toolOfProg(p0) === 'MUSIC EFFECT') return reviseEffect(src, i, p0, only);
+  if (only) return {ok:false,error:'Pick an SPL effect.',line:0};
   const keep = { tool: U.design.tool, view: U.design.view }, before = progs(M.song).length, h0 = Doc.history.length;
   Doc.seal(); Doc.begin();
   let r; try { r = await window.S88Spl.run(src, A.splHost); } finally { Doc.end(); }
@@ -936,12 +1001,12 @@ C.defs('global', [
   // the text edited (SPL view): kept as typed until APPLY makes the design from it
   { id: 'design.textDraft', args: { value: 'str' }, label: 'SPL', noIcon: 'typed', tip: 'The design as SPL', when: okText, gen: c => ({ value: A.designText(A.designProg(c.s)) }),
     run: (c, a) => { A.designBuffer(A.designProg(c.s)); U.design.text = String(a.value).slice(0, 20000); U.design.terr = ''; U.design.tline = 0; } },
-  { id: 'design.text', args: { value: 'str?' }, label: 'APPLY', icon: 'check', when: okText, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Make the design from the text',
+  { id: 'design.text', args: { value: 'str?', only: 'bool?' }, label: 'APPLY', icon: 'check', when: okText, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Make the design from the text',
     gen: c => ({ value: A.designText(A.designProg(c.s)) }),
     run: async (c, a) => {
       const program = A.designProg(c.s), d = A.designBuffer(program);
       const src = a.value != null ? String(a.value) : d.text ?? A.designText(program);
-      const before = d.text, r = await A.designFromText(src);
+      const before = d.text, r = await A.designFromText(src,!!a.only);
       if (editing === program && d.text === before) {
         d.terr = r.error; d.tline = r.line;
         d.text = r.ok ? null : src;

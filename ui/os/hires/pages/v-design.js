@@ -25,40 +25,12 @@ const nodeH = n => { const T = KIT().NODES[n.type]; return TH + 4 + Math.max(1, 
 /** @param {MicroNode} n @param {number} i @param {boolean} out @param {number} ox @param {number} oy */
 const sock = (n, i, out, ox, oy) => ({ x: ox + (n.x || 0) + (out ? NW : 0), y: oy + (n.y || 0) + TH + 4 + i * ROW + ROW / 2 });
 
-/** @typedef {{where: InsWhere & {slot:number}, item: Insert, label: string}} EffectTarget */
-// A program is shared. Its knobs, bypass and meters belong to one insert.
-function effectTargets() {
-  const song = M.song, sel = A.deskSel();
-  /** @type {EffectTarget[]} */
-  const list = [];
-  /** @param {InsWhere} owner @param {Insert[]} chain @param {string} name */
-  function add(owner, chain, name) {
-    chain.forEach((item, slot) => {
-      if (item.type === 'USER' && item.prog === U.design.prog)
-        list.push({where:{...owner,slot}, item, label: name + (owner.pad == null ? ' · SLOT ' + (slot+1) : '')});
-    });
-  }
-  song.tracks.forEach((tr,t) => {
-    const name = (t+1) + ' ' + G.fit(tr.name,76,'small');
-    add({t}, A.inserts(tr), name);
-    if (tr.mode === 3) tr.kit?.forEach((pd,pad) => {
-      const item = pd?.strip?.insert;
-      if (item) add({t,pad}, [item], (t+1) + ' PAD ' + (pad+1) + ' ' + A.padName(tr,pad));
-    });
-  });
-  song.groups?.forEach((group,g) => add({g}, group.inserts || [], group.name === 'GROUP ' + (g+1) ? group.name : 'BUS ' + (g+1) + ' ' + group.name));
-  const picked = list.find(q => q.where.t === sel.t && q.where.pad === sel.pad &&
-    q.where.g === sel.g && q.where.slot === U.mix.slot);
-  const active = picked || list.find(q => q.where.t === U.track && q.where.pad == null);
-  return {list, active};
-}
-
 /** @param {EffectTarget[]} list @param {EffectTarget | undefined} active @param {number} x @param {number} y @param {number} w */
 function targetPicker(list, active, x, y, w) {
   K.panels.push({ stop:true, at:K.hits.length });
   K.pick('dz.target', x, y, w, 18, {
     cmd:'mix.slot', args:active?.where, label:'ON', lw:28, menuW:260,
-    tip:'Choose the insert to adjust. Each copy keeps its own settings. Editing the program changes every copy.',
+    tip:'Choose the insert to adjust. Each copy keeps its own settings. Choose This insert to give it its own program.',
     opts:list.map(q=>({label:q.label, icon:q.where.g != null ? 'pMix' : q.where.pad != null ? 'mDRUMS' : 'link'})),
     get:()=>active ? list.indexOf(active) : -1, none:'PICK INSERT',
     short:i=>G.fit(list[i]?.label || 'PICK INSERT', w-64, 'small'),
@@ -102,7 +74,7 @@ function draw(r) {
   if (U.design.tool === 0) { V.designGenre.draw(mx, c.y, mw + RIGHT, c.h - 6); return; } // GENRE DESIGN: v-design-genre.js
   if (U.design.tool === SCRIPT) { const field = script(mx, c.y, mw, c.h - 6); scriptSide(mx + mw + 6, c.y, RIGHT - 6, c.h - 6, field); return; } // SCRIPT (53)
   const effect = p && A.designTool() === 'MUSIC EFFECT';
-  const targets = effect ? effectTargets() : null, active = targets?.active;
+  const targets = effect ? A.effectTargets() : null, active = targets?.active;
   const routed = active && (active.where.g != null || active.where.pad != null || M.song.tracks[U.track]?.mode === 4);
   const preview = (voice != null && !besideRack) || effect && (p.spl || U.design.view === 2) && (routed || M.song.tracks[U.track]?.mode !== 4);
   const height = c.h - 6;
@@ -1175,7 +1147,7 @@ function draftSide(p, face, x, y, w, h, active) {
     K.label('dz.draft.value' + k, panel.x + panel.w - 56, top + 8, 56, G.fit(text, 54, 'ui'), 'ink', 'ui', 'right');
     top += 20;
   }
-  K.label('dz.draft.status', panel.x, top + 10, panel.w, 'PREVIEW ONLY  ·  APPLY TO PLAY', 'g4', 'small');
+  K.label('dz.draft.status', panel.x, top + 10, panel.w, insert && A.effectTargets().list.length > 1 ? 'CHOOSE THIS INSERT OR ALL' : 'PREVIEW ONLY  ·  APPLY TO PLAY', 'g4', 'small');
   if (h - height >= 80) readPanel('dz.code', face.trace ? 'DRAFT MICROCODE  ' + face.trace.prog.cost + ' CYCLES' : 'CURRENT MICROCODE', 'mMEMORY', face.trace?.prog || p, x, y + height + 10, w, h - height - 10, 'ink');
 }
 /** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h */
@@ -1203,10 +1175,19 @@ function asSpl(p, x, y, w, h) {
     const active = K.edit?.id === 'dz.text' ? cur.slice(0,K.edit.caret).split('\n').length : 0;
     if (map) trace = {prog:map.prog,lines:map.sourceLines,source:cur.split('\n'),active,jump:field.goToLine};
   }
-  K.button('dz.apply', x, y, 70, 18, { cmd: 'design.text', args: { value: cur }, label: 'APPLY', primary: true, icon: null });
-  K.button('dz.revert', x + 74, y, 70, 18, { cmd: 'design.textRevert', label: 'REVERT', icon: null, disabled: !edited && U.design.text == null });
+  const targets = p.spl && !p.graph && p.tool === 'MUSIC EFFECT' ? A.effectTargets() : null;
+  const count = targets?.list.length || 0, shared = count > 1;
+  let left = x;
+  if (shared && targets?.active) {
+    const full = (M.song.micro?.length || 0) >= 64;
+    K.button('dz.only',left,y,96,18,{cmd:'design.text',args:{value:cur,only:true},label:'THIS INSERT',icon:null,
+      disabled:!edited || full,tip:full ? 'Design bank full' : 'Save a separate program for '+targets.active.label});
+    left += 100;
+  }
+  K.button('dz.apply', left, y, 70, 18, { cmd: 'design.text', args: { value: cur }, label: shared ? 'ALL '+count : 'APPLY', primary: true, icon: null, tip:shared ? 'Apply to every insert using this program (Ctrl or Cmd + Enter)' : 'Apply changes' });
+  K.button('dz.revert', left + 74, y, 70, 18, { cmd: 'design.textRevert', label: 'REVERT', icon: null, disabled: !edited && U.design.text == null });
   K.button('dz.script', x + w - 90, y, 90, 18, { cmd: 'design.script', label: 'TO SCRIPT', icon: null });
-  if (edited) K.label('dz.edited', x + 150, y + 9, w - 246, 'EDITED', 'amber', 'small');
+  if (edited && x+w-left>=296) K.label('dz.edited', left + 150, y + 9, x+w-left-246, 'EDITED', 'amber', 'small');
   const eh = h - 22 - 16;
   field.draw(x, y + 22, w, eh);
   if (field.message) G.text(x, y + 22 + eh + 8, G.fit('× ' + field.message, w, 'small'), 'rec', 'small');
