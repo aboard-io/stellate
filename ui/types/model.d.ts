@@ -202,7 +202,7 @@ interface S88Model {
   REVERB_FX: string[];
   isReverbFx(type: string | undefined): boolean;
   fxOrderOf(song: { fxOrder?: number[] } | null | undefined): number[];
-  fxReverbLast(fx: ({ type?: string } | null | undefined)[]): number[];
+  fxReverbLast(fx: ({ type?: string } | null | undefined)[], order?: number[]): number[];
   fxNext(song: { fx?: ({ type?: string } | null)[]; fxOrder?: number[] }, k: number): number;
   DSP_CAPACITY: number; MSEG_MAX: number; FX_COST: Record<string, number>; INS_COST: Record<string, number>;
   /** (49.6) CONVOLVER: its factory impulses, their lengths, the mode of a sample's, its price for a length, an insert's length */

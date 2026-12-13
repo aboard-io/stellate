@@ -473,7 +473,8 @@ M.FX_PARAM_DEFS = {}; for (const t of M.PACK_FX) M.FX_PARAM_DEFS[t] = M.PACK[t].
 M.REVERB_FX = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING'];
 M.isReverbFx = type => M.REVERB_FX.includes(/** @type {string} */ (type));
 M.fxOrderOf = song => { const o = song && song.fxOrder; return Array.isArray(o) && o.length === 3 && [0, 1, 2].every(k => o.includes(k)) ? o.slice() : [0, 1, 2]; };
-M.fxReverbLast = fx => [0, 1, 2].filter(k => !M.isReverbFx((fx[k] || {}).type)).concat([0, 1, 2].filter(k => M.isReverbFx((fx[k] || {}).type)));
+// Move reverbs as a group without disturbing the order of either group.
+M.fxReverbLast = (fx, order = [0, 1, 2]) => order.filter(k => !M.isReverbFx(fx[k]?.type)).concat(order.filter(k => M.isReverbFx(fx[k]?.type)));
 // the slot a slot feeds (the next on in the chain), or -1
 M.fxNext = (song, k) => { const o = M.fxOrderOf(song), i = o.indexOf(k); for (let j = i + 1; j < 3; ++j) { const f = (song.fx || [])[o[j]]; if (f && f.type && f.type !== 'OFF') return o[j]; } return -1; };
 // The DSP-88's budget (22.8): cycles a sample of its capacity, as the engine prices them (Model.cpp FX_COST, INS_COST)

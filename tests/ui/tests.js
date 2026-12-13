@@ -1026,12 +1026,31 @@ module.exports = (H, assert) => {
     C.exec('fx.type', { k: 0, value: D.FX_TYPES.indexOf('HALL') });
     assert(!C.get('fx.reverbLast').on(C.ctx()), 'a reverb in A, others after it: not lit');
     C.exec('fx.reverbLast'); assert.deepStrictEqual(M.song.fxOrder, [1, 0, 2], 'the reverbs last'); assert.strictEqual(M.song.fxPin, 1, 'set by hand'); assert(C.get('fx.reverbLast').on(C.ctx()), 'lit');
+    // Reverb Last respects the order we chose within each family.
+    set([slot('HALL'),slot('ECHO',40),slot('ENSEMBLE',25)],{order:[2,0,1]});
+    C.exec('fx.reverbLast'); assert.deepStrictEqual(M.song.fxOrder,[2,1,0]);
+    assert(C.buttonOpts('fx.reverbLast',{}).on);
+    assert.strictEqual(M.fxNext(M.song,2),1);
+    C.exec('fx.reverbLast'); V.undo(); assert.deepStrictEqual(M.song.fxOrder,[2,0,1]);
+    set([slot('HALL'),slot('ECHO'),slot('PLATE')],{order:[2,0,1]});
+    C.exec('fx.reverbLast'); assert.deepStrictEqual(M.song.fxOrder,[1,2,0]);
+    set([slot('DRIVE'),slot('ECHO'),slot('OFF')],{order:[2,1,0]});
+    C.exec('fx.reverbLast'); assert.deepStrictEqual(M.song.fxOrder,[2,1,0]);
     // reorder by dragging a panel's title (and by its arrows): pinned, one undo
     set([slot('HALL'), slot('ECHO', 40), slot('SHIMMER')], { order: [1, 0, 2] });
     H.page('mix');
     assert(H.hit('fx.drag1') && H.hit('fx.drag0'), 'the panels have handles');
     const a = H.center(H.hit('fx.drag1')), b = H.center(H.hit('fx.drag2'));
-    H.drag(a[0], a[1], b[0], b[1] + 4); assert.deepStrictEqual(M.song.fxOrder, [0, 2, 1], 'ECHO dragged to the end'); assert.strictEqual(M.song.fxPin, 1, 'pinned');
+    const prior=V.clone(M.song), history=window.S88Doc.history.length;
+    H.down(...a); H.move(b[0],b[1]+4); H.frames(2);
+    assert.deepStrictEqual(M.song,prior);
+    assert.strictEqual(window.S88Doc.history.length,history);
+    assert(H.hit('fx.drag1').y>H.hit('fx.drag2').y);
+    assert(H.texts.some(t=>t.s.includes('FEED C INTO B ECHO')));
+    assert(H.texts.some(t=>t.s==='FEED 40% IDLE'));
+    H.up(b[0],b[1]+4); H.frames(1);
+    assert.strictEqual(window.S88Doc.history.length,history+1);
+    assert.deepStrictEqual(M.song.fxOrder, [0, 2, 1], 'ECHO dragged to the end'); assert.strictEqual(M.song.fxPin, 1, 'pinned');
     V.undo(); assert.deepStrictEqual(M.song.fxOrder, [1, 0, 2], 'one undo'); assert(!M.song.fxPin, 'unpinned again'); H.frames(1);
     H.clickId('fx.dn0'); assert.deepStrictEqual(M.song.fxOrder, [1, 2, 0], 'down a place'); V.undo(); H.frames(1);
     // the panels in the chain's order, top to bottom

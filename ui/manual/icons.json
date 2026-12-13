@@ -69,6 +69,7 @@
 {"name":"newnotes","is":"a note and a green plus: a new pattern"}]},{"family":"mixer","title":"Mixer","icons":[{"name":"mixPolarity","is":"a slashed circle to invert the polarity of a track"},
 {"name":"mixMono","is":"left and right joining one output for mono listening"},
 {"name":"mixAlign","is":"two pulses lined up in time by delay compensation"},
+{"name":"mixReverbLast","is":"a fading series of reflections at the end of the chain"},
 {"name":"mixPre","is":"a send above the fader, independent of level"},
 {"name":"mixPost","is":"a send below the fader, following level"},
 {"name":"mixMute","is":"a crossed speaker to mute a strip"},

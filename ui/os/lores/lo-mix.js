@@ -210,19 +210,17 @@ function effects(r, p) {
   } });
   const chain = [
     { row: [...order.map(slot), sm(B('fx.order', { from: at, to: at - 1 }, '', 'left', { w: 30, disabled: at === 0 })), sm(B('fx.order', { from: at, to: at + 1 }, '', 'right', { w: 30, disabled: at === 2 }))] },
-    { text: order.slice(0, 2).map(j => { const q = M.fxNext(s, j); return q < 0 || (s.fx[j] || {}).type === 'OFF' ? null : 'ABC'[j] + ' INTO ' + 'ABC'[q] + ' ' + Math.round((s.fx[j] || {}).feed || 0) + '%'; }).filter(Boolean).join(' · ') || 'NOTHING FEEDS ON', col: 'g4' },
   ];
-  const n = M.fxNext(s, k);
+  const route=ML().fxRoute(s,k);
   const rows = [
     ...chain,
-    { head: 'EFFECT ' + 'ABC'[k] + ' · ' + (fx.type || 'OFF') },
+    route.to>=0 ? {bar:'fx.feed',args:A,label:route.label,col:'amber'} : {text:route.label+(route.feed?' · FEED '+route.feed+'% IDLE':''),col:'g4'},
     { row: [{ pick: 'fx.type', args: A, label: 'TYPE', w: '2fr' }, B('lo.sheet', { kind: 'fxPresets', k }, 'PRESETS', 'star'), B('fx.init', A, '', 'init', { w: 30 })].map((/** @type {LoCell} */ c) => c.btn && c.btn.w ? Object.assign({ w: c.btn.w }, c) : c) },
-    { bar: 'fx.ret', args: A, label: 'RETURN', col: SEND_COL[k] },
-    n >= 0 && fx.type !== 'OFF' ? { bar: 'fx.feed', args: A, label: 'FEED INTO ' + 'ABC'[n] + ' ' + s.fx[n].type, col: 'amber' } : null,
+    { bar: 'fx.ret', args: A, label: 'TO MIX', col: SEND_COL[k] },
     D.FX_SYNC[fx.type] ? { row: [B('fx.sync', A, 'SYNC', 'metro', { col: 'select' }), fx.sync ? { pick: 'fx.div', args: A, label: 'TIME', w: '2fr' } : { label: 'FREE TIME', col: 'g5', w: '2fr' }] } : null,
     ...(D.FX_PARAMS[fx.type] || []).slice(0, 4).map((nm, j) => fxDef({ k, j }) && fxDef({ k, j }).list ? { pick: 'fx.param', args: { k, j }, label: nm } : { bar: 'fx.param', args: { k, j }, label: nm, col: SEND_COL[k] }),
     { head: 'THE CHAIN' },
-    { row: [B('fx.reverbLast', {}, 'REVERB LAST', null, { col: 'select', w: '2fr' }), B('machine.dsp', {}, 'REV C', null, { col: 'select' })] },
+    { row: [B('fx.reverbLast', {}, 'REVERB LAST', 'mixReverbLast', { col: 'select', w: '2fr' }), B('machine.dsp', {}, 'REV C', null, { col: 'select' })] },
     { text: 'DSP-88 ' + Math.round(d.load / M.DSP_CAPACITY * 100) + '%' + (d.bypassed ? ' · ' + d.bypassed + ' INSERT' + (d.bypassed > 1 ? 'S' : '') + ' OFF' : ''), col: d.bypassed ? 'rec' : 'g4' },
   ];
   LO.form('lo.mx.fx', b, rows);

@@ -93,10 +93,24 @@ function draw(r) {
   { const pr = K.panel(fx0, c.y, fxW, mvH, 'MOVES', { col: 'amberDk', icon: 'smooth' }); V.movesBlock(pr.x, pr.y, pr.w, true); }
   // the DSP-88's chain: its header, then the three effects in the chain's order, the feed between each and the next
   const chY = c.y + mvH + 6, gapEnd = () => K.panels.push({ stop: true, at: K.hits.length }); // (what lies between the panels is no panel's)
-  gapEnd(); chainHead(fx0, chY, fxW);
-  const fy0 = chY + 22, gap = 17, fh = (c.y + c.h - fy0 - 10 - 2 * gap) / 3, order = M.fxOrderOf(s);
-  fxGeo.y = []; fxGeo.h = fh; fxGeo.gap = gap;
-  order.forEach((k, i) => { const y = fy0 + i * (fh + gap); fxGeo.y[i] = y; fxSlot(k, i, fx0, y, fxW, fh); gapEnd(); if (i < 2) feedArrow(k, fx0, y + fh, fxW, gap); });
+  gapEnd();
+  const fy0 = chY + 22, gap = 17, fh = (c.y + c.h - fy0 - 10 - 2 * gap) / 3;
+  fxGeo.y = [0,1,2].map(i=>fy0+i*(fh+gap)); fxGeo.h = fh; fxGeo.gap = gap;
+  // The original title owns the drag until release. Show its proposed
+  // neighbours without changing the song, the DSP or any send letter.
+  const from=K.drag?.moved ? K.drag.fx : undefined, to=fxPlaceAt(K.mouse.y);
+  const preview=from!=null && from!==to;
+  const order=preview?App.mixLo.fxMove(s,from,to):M.fxOrderOf(s);
+  const chain=preview?{...s,fxOrder:order}:s;
+  if (preview) {
+    G.fill(fx0,chY,fxW,20,'amber');
+    K.label('fx.drop',fx0+5,chY+10,fxW-10,'DROP HERE   '+order.map(k=>'ABC'[k]).join('   >   '),'ink','ui','center');
+  } else chainHead(fx0,chY,fxW);
+  order.forEach((k,i)=>{
+    const y=fxGeo.y[i];
+    fxSlot(k,i,fx0,y,fxW,fh); gapEnd();
+    if (i<2) feedArrow(chain,k,fx0,y+fh,fxW,gap,preview);
+  });
   fxGhost(fx0, fxW);
 }
 
@@ -109,20 +123,28 @@ function chainHead(x, y, w) {
   const s = M.song;
   G.fill(x, y, w, 20, 'g3'); G.frame(x - 1, y - 1, w + 2, 22, 'ink');
   K.label('fx.chain', x + 6, y + 10, 40, 'CHAIN', 'white', 'head');
-  K.button('fx.rl', x + 48, y + 2, 86, 16, { cmd: 'fx.reverbLast', font: 'small', icon: 'fx:SPRING', col: 'select' });
+  K.button('fx.rl', x + 48, y + 2, 86, 16, { cmd: 'fx.reverbLast', font: 'small', col: 'select' });
   K.button('fx.rev', x + 137, y + 2, 44, 16, { cmd: 'machine.dsp', font: 'small', icon: null, col: 'select' });
   const d = M.dspLoad(s), pc = Math.round(d.load / M.DSP_CAPACITY * 100);
   K.label('fx.dsp', x + 184, y + 10, w - 188, d.bypassed ? d.bypassed + ' OFF' : 'DSP ' + pc + '%', d.bypassed ? 'rec' : pc > 85 ? 'amber' : 'white', 'small', 'right');
 }
-// the feed from one effect into the next, in the gap between them: an arrow down (lit by how much goes on) and its
-// FEED bar (none when nothing after it is on)
-/** @param {number} k @param {number} x @param {number} y @param {number} w @param {number} gap */
-function feedArrow(k, x, y, w, gap) {
-  const s = M.song, sfx = /** @type {any[]} */ (s.fx), n = M.fxNext(s, k), f = (sfx[k] || {}).feed || 0, live = n >= 0 && sfx[k].type !== 'OFF', col = live && f > 0 ? 'amber' : 'g6', cx = x + 12;
-  G.fill(cx, y + 1, 2, gap - 5, col);
-  for (let q = 0; q < 3; ++q) G.fill(cx - 2 + q, y + gap - 4 + q, 6 - 2 * q, 1, col);
-  if (live) K.slider('fx.feed' + k, x + 24, y + 4, w - 24, gap - 5, C.bind('fx.feed', { k }, { label: 'FEED ' + 'ABC'[k] + ' INTO ' + 'ABC'[n] + ' ' + sfx[n].type, inside: true, col: 'amber' }));
-  else K.label('fx.fa' + k, x + 24, y + gap / 2, w - 28, sfx[k].type === 'OFF' ? 'OFF: IT FEEDS NOTHING' : 'NOTHING AFTER IT IS ON', 'g6', 'small');
+// A double arrow skips an empty slot. Each feed is independent of TO MIX.
+/** @param {Song} s @param {number} k @param {number} x @param {number} y @param {number} w @param {number} gap @param {boolean} preview */
+function feedArrow(s,k,x,y,w,gap,preview) {
+  const {to,label,skip,feed}=App.mixLo.fxRoute(s,k);
+  if (to<0) {
+    K.label('fx.fa'+k,x+24,y+gap/2,w-28,label+(feed?' · FEED '+feed+'% IDLE':''),'g4','small');
+    return;
+  }
+  const col=feed?'amber':'g6', cx=x+12;
+  G.fill(cx,y+2,2,gap-6,col);
+  for (const dy of skip?[-6,0]:[0])
+    for (let q=0;q<3;q++) G.fill(cx-2+q,y+gap-4+dy+q,6-2*q,1,col);
+  if (preview) {
+    G.fill(x+24,y+3,w-24,gap-4,'well');
+    K.label('fx.proposed'+k,x+28,y+gap/2+1,w-32,label+'   '+feed+'%','amber','small');
+  }
+  else K.slider('fx.feed'+k,x+24,y+4,w-24,gap-5,C.bind('fx.feed',{k},{label,inside:true,col:'amber'}));
 }
 // which place in the chain a y falls on (a dragged effect lands there)
 /** @param {number} my */
@@ -482,7 +504,9 @@ function insert(t, x, y, w, h) {
 /** @param {number} k @param {number} i @param {number} x @param {number} y @param {number} w @param {number} h */
 function fxSlot(k, i, x, y, w, h) {
   const s = M.song, fx = /** @type {any[]} */ (s.fx)[k]; // (the schema gives every song its three)
-  const r = K.panel(x, y, w, h, 'EFFECT ' + 'ABC'[k] + ' · ' + fx.type, { col: SEND_COL[k] + 'd', icon: fx.type === 'OFF' ? 'del' : G.fxIcon(fx.type) });
+  const idle=i===2 && fx.feed>0;
+  const r = K.panel(x, y, w, h, 'ABC'[k] + ' · ' + fx.type, { col: SEND_COL[k] + 'd', icon: fx.type === 'OFF' ? 'del' : G.fxIcon(fx.type),right:idle?92:0 });
+  if (idle) K.label('fx.idle'+k,x+w-96,y+10,90,'FEED '+Math.round(fx.feed)+'% IDLE','white','small','right');
   // its title is the handle: drag it above or below another to move it along the chain
   K.region(x + 1, y + 1, w - 2, 18, { id: 'fx.drag' + k, cursor: 'hand', cursorDrag: 'grabbing', cmd: 'fx.order', tip: 'Drag to move effect ' + 'ABC'[k] + ' along the chain',
     down: () => { if (K.drag) K.drag.fx = i; }, up: (mx, my, d) => { if (!d || !d.moved) return; const to = fxPlaceAt(my); if (to !== i) C.exec('fx.order', { from: i, to }); } });
@@ -493,7 +517,7 @@ function fxSlot(k, i, x, y, w, h) {
   K.button('fx.dn' + k, r.x + 221, r.y, 17, 18, { cmd: 'fx.order', args: { from: i, to: i + 1 }, label: '', icon: 'down', disabled: i === 2 });
   // under the type, two columns: the return and the sync (when it has one), then its four settings (its FEED is under it)
   const g = K.grid(r.x, r.y + 22, r.w, Math.min(3 * 19 - 3, r.h - 22), 2, 3, 3), cell = (/** @type {number} */ c2, /** @type {number} */ row) => g(c2, row);
-  { const c0 = cell(0, 0); K.slider('fx.ret' + k, c0.x, c0.y, c0.w, Math.min(16, c0.h), C.bind('fx.ret', { k }, { label: 'RETURN', inside: true, col: SEND_COL[k] })); }
+  { const c0 = cell(0, 0); K.slider('fx.ret' + k, c0.x, c0.y, c0.w, Math.min(16, c0.h), C.bind('fx.ret', { k }, { label: 'TO MIX', inside: true, col: SEND_COL[k] })); }
   if (fx.type === 'OFF') return;
   const sk = D.FX_SYNC[fx.type], syncList = sk === 'RATE' ? D.RATE_SYNC : D.ECHO_SYNC, c1 = cell(1, 0);
   if (sk) {

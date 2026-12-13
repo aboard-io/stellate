@@ -102,13 +102,13 @@
     {
       "name": "CHAIN",
       "where": "the bar over the effects",
-      "text": "Follow the letters from left to right. Drag a title or use the arrows to change the order. A track sent to B still goes to B wherever you put it. REVERB LAST moves reverbs to the end and lights up when they are there. REV C changes the sound of SHIMMER and ENSEMBLE. DSP shows how busy the chip is.",
+      "text": "Read down the stack, or left to right on touch. Drag a title to preview the new order and release to hear it. The arrows move one place. A track sent to B still goes to B. REVERB LAST moves the reverbs to the end and keeps the other effects in order. REV C changes SHIMMER and ENSEMBLE. DSP shows how busy the chip is.",
       "cmds": ["fx.reverbLast", "machine.dsp"]
     },
     {
       "name": "EFFECTS A, B AND C",
       "where": "down the right side",
-      "text": "Try ECHO in A and HALL in C. Turn B off and raise the send to A on one track. Listen for separate repeats. Now raise FEED on A. Each repeat rings out in the hall because FEED skips empty slots. RETURN sets how much of each effect you hear in the mix. SYNC locks supported delays to the beat. INIT turns the slot off.",
+      "text": "TO MIX sets the return level. FEED sends sound to the next active effect, even with TO MIX at zero. A double arrow skips an empty slot. On touch, select a letter to see its destination. IDLE means the feed setting is saved until both a source and a later effect are on. SYNC locks timing to the beat. INIT turns the slot off.",
       "cmds": ["fx.type", "menu.fxPreset", "fx.init", "fx.ret", "fx.sync", "fx.div", "fx.param", "fx.feed", "fx.order"]
     },
     {"name": "KEY ZONES", "where": "the piano button under OCT: the MIDI page's ZONES tab", "text": "Which track a key plays. ADD ZONE gives a track keys LOW to HIGH (typed, or LEARN and press one): zones side by side split the keyboard, over the same keys they layer. CH: its channel; VEL: velocities taken; TR: transpose; PEDAL: sustain reaches it; THRU: a port its keys go out on. A key no zone takes plays the selected track. WEB MIDI listens to a keyboard on the computer.", "cmds": ["go.zones", "zone.add", "zone.remove", "zone.clear", "zone.track", "zone.lo", "zone.hi", "zone.learn", "zone.ch", "zone.tr", "zone.vlo", "zone.vhi", "zone.pedal", "zone.thru", "track.midiCh", "midi.web", "midi.tab"]},
@@ -141,13 +141,23 @@
       "steps": [
         "Find the effect (A, B or C) on the right that is a reverb, or pick one in its type.",
         "On the track's strip, drag that effect's send bar up.",
-        "Set the effect's RETURN for how much comes back into the mix."
+        "Raise TO MIX on the reverb. How far away does the track sound now?"
+      ]
+    },
+    {
+      "title": "Send an echo into a hall",
+      "steps": [
+        "Put ECHO in A and HALL in C. Turn B off. Set TO MIX halfway up on A and C.",
+        "Raise send A on a track with gaps. Listen for the separate repeats.",
+        "Raise FEED A INTO C HALL. Listen to the space between repeats.",
+        "Take TO MIX on A down to zero. Can you still hear the echoes through the hall?",
+        "Move C above A. The feed is now idle. Move it back to hear the same setting again."
       ]
     },
     {
       "title": "Leave just the echo",
       "steps": [
-        "Play a track with gaps between sounds. Choose ECHO for A and set RETURN halfway up.",
+        "Play a track with gaps between sounds. Choose ECHO for A and set TO MIX halfway up.",
         "On the track, raise send A until you hear each sound answer itself.",
         "With the arrow below the bar (POST), turn LEV down to zero. Wait for the last echo to fade.",
         "Press the arrow beside A. It turns amber (PRE). Can you hear the echoes without the original sound?",

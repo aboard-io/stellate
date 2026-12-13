@@ -96,7 +96,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `bake` | 12 | a loaf of bread: bake into notes | audio.effect |
 | `fill` | 12, 24 | two drumsticks over a drum: a fill | page FILL, transport.fill, scene.color, lo-arrange ANOTHER COLOUR |
 | `more16` | 12, 16, 32 | three dots: there is more | str, v-sound:18, page more, lo.card, str? |
-| `smartmix` | 12, 24 | a fader and a spark over it: the mix set by itself | mix.smart, v-mix:333 |
+| `smartmix` | 12, 24 | a fader and a spark over it: the mix set by itself | mix.smart, v-mix:355 |
 | `eqBands` | 12, 24 | three frequency bands at different levels for the equalizer | track.eqOn |
 | `quarterTurn` | 12, 24 | a bent arrow turning a drawing clockwise | v-paint-brush:51 |
 
@@ -130,6 +130,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `mixPolarity` | 12, 24 | a slashed circle to invert the polarity of a track | track.phase |
 | `mixMono` | 12, 24 | left and right joining one output for mono listening | mix.mono |
 | `mixAlign` | 12, 24 | two pulses lined up in time by delay compensation | mix.pdc |
+| `mixReverbLast` | 12, 24 | a fading series of reflections at the end of the chain | fx.reverbLast |
 | `mixPre` | 12, 24 | a send above the fader, independent of level | desk:224 |
 | `mixPost` | 12, 24 | a send below the fader, following level | desk:224 |
 | `mixMute` | 12, 24 | a crossed speaker to mute a strip | group.mute, track.mute |
@@ -200,7 +201,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `pSample` | 12, 16, 24, 32 | a cassette: the samples | page sample, go.sample |
 | `pVoice` | 12, 16, 24, 32 | a microphone on its stand: the singer | words.open, menu.words, drawn in v-voice, v-voice:237, v-voice:259, words:26 |
 | `pMangle` | 12, 16, 24 | a laundry mangle from the front: two rollers, the crank on the top one, a sheet of notes squeezed out under them | design:18, v-design:1582, mangle.select, v-notes MANGLES, drawn in main |
-| `pMix` | 12, 16, 24, 32 | three faders: the mixer | design:16, design:19, fx.reverbLast, spl:910, v-design:62, v-design:77, ... |
+| `pMix` | 12, 16, 24, 32 | three faders: the mixer | design:16, design:19, spl:910, v-design:62, v-design:77, v-design:578, ... |
 | `pPerform` | 12, 16, 24, 32 | four drum pads, one lit: play it live | page play, view.lores |
 | `pBand` | 12, 16, 24, 32 | a chart of the stars: the band, Stellate | design.genre.open, design:15, design.tool, page band, v-design-genre:41, v-design-genre:62, ... |
 | `pFiles` | 12, 16, 24, 32 | a box of floppy disks: your songs | menu.song, page files, main:742 |
@@ -297,7 +298,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `fx:WIDTH` | 12, 16, 24 | two arrows pushing out from a line in the middle to both sides: the stereo width |  |
 | `fx:HARMONIZER` | 12, 16, 24 | a note and its copy a third higher, in a lighter colour: the harmonizer | insert.type, fx.type |
 | `fx:VOCODER` | 12, 16, 24 | a string synth's keyboard with its gooseneck microphone: the vocoder | insert.type |
-| `fx:SPRING` | 12, 16, 24 | a coiled spring, turn on turn, as in a reverb tank: spring reverb | insert.type, fx.type, fx.reverbLast |
+| `fx:SPRING` | 12, 16, 24 | a coiled spring, turn on turn, as in a reverb tank: spring reverb | insert.type, fx.type |
 | `fx:ROTARY` | 12, 16, 24 | a rotary speaker: its horn spinning on top of its wooden cabinet | insert.type, fx.type |
 | `fx:WAH` | 12, 16, 24 | a wah pedal from the side, its treadle rocked up on its base | insert.type |
 | `fx:TREMOLO` | 12, 16, 24 | a wave on a screen, swelling and shrinking twice: its loudness rising and falling | insert.type |

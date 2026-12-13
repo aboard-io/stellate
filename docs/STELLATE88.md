@@ -279,11 +279,11 @@ into the mix in slot order (A, B, C), as it always did: with no feed, any order 
   LIKE (the band writes its reverb, delay and colour in A, B, C and hands them over moved, `B.moveSlots(song,
   B.BAND_SLOTS)`: the delay in A, the colour in B, the reverb in C, the sends, lanes and routes that name a slot with
   them; then `B.chainFx`: a delay with a reverb after it feeds it 30; the DSP-88 rev C), and every demo song. Nothing
-  re-orders the chain on its own: a slot's type, a preset or INIT on the screen changes that slot alone. Dragging a slot
-  (or its arrows) sets the order (`song.fxOrder`, `song.fxPin` marks it as set by hand); REVERB LAST, pressed, puts the
-  reverbs last (HALL, PLATE, ROOM, GATED, SHIMMER, REVERSE and SPRING: `isReverbFx`, `M.REVERB_FX`; the others in their
-  order, then the reverbs in theirs: `reverbLastOrder`, `M.fxReverbLast`), lit while they are. Until then (from
-  2026-12-06) the reverb sat in A and the order was sorted to put it last, so the chain read B C A.
+  re-orders the chain on its own: a slot's type, a preset or INIT on the screen changes that slot alone. Dragging a title or
+  using the arrows sets `song.fxOrder`. The `song.fxPin` flag marks a manual change. REVERB LAST moves HALL, PLATE,
+  ROOM, GATED, SHIMMER, REVERSE and SPRING to the end. The button lights while they are there. The screen calls
+  `M.fxReverbLast` with the current chain so each group keeps its relative order. The C++ helper `reverbLastOrder`
+  starts with A B C. Both use the same reverb list (`isReverbFx`, `M.REVERB_FX`).
 - **Old songs.** A song from before the chain has no `feed` (0) and no `fxOrder` (A B C) and loads as it was; one from
   before 2026-12-12 keeps the order it saved (its reverb in A, the chain B C A). Would re-ordering an old song's slots
   change its sound? Not while its feeds are 0: the slots' inputs are the tracks' sends alone, and the returns are added
@@ -298,7 +298,8 @@ into the mix in slot order (A, B, C), as it always did: with no feed, any order 
 - **The screen** (MIX, both screens): the three EFFECT panels in the chain's order, each still named for its slot and
   colour, a feed arrow and a FEED bar between each and the next (none after the last), drag a panel's title (or its up
   and down arrows) to reorder, and a CHAIN row: REVERB LAST (pressed: the reverbs last), the DSP-88 revision, the DSP-88's load. LO-RES: the chain in
-  one row with up and down, the feed under it, the same CHAIN controls. No knobs anywhere.
+  one row with left and right, the selected feed under it, the same CHAIN controls. On the desktop, dragging a title
+  previews the new routes and releasing it commits the change. TO MIX sets the independent return level. No knobs anywhere.
 - **SMART MIX** reckons the sends with the feeds' reach (`fxReach`, `fxReturnPower` in Model.h: a send into slot k reaches
   slot j by the product of the feeds' squares between them), its only change (two lines in SmartMix.cpp); with no feeds it
   is its old sum, exactly. REVERSE counts as a reverb for its space step.

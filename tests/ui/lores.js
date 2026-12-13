@@ -1632,6 +1632,12 @@ module.exports = (H, assert) => {
       LO.scrollBy('lo.mx.fx', 1000); H.frames(1); tap(...H.center(K.hits.find(h => h.cmd === 'fx.reverbLast'))); LO.scrollBy('lo.mx.fx', -1000); assert.deepStrictEqual(M.song.fxOrder, [1, 2, 0], 'the HALL last (the OFF slot before it)'); assert.strictEqual(M.song.fxPin, 1, 'by hand');
       const down = () => { H.frames(1); LO.scrollBy('lo.mx.fx', -1000); H.frames(1); };
       C.exec('lo.fx', { k: 1 }); down(); assert(K.hits.some(h => h.cmd === 'fx.feed'), 'ECHO feeds the HALL: a FEED bar');
+      assert(H.texts.some(t=>t.s==='FEED B INTO A HALL'),'show the active destination past OFF');
+      const feed=K.hits.find(h=>h.cmd==='fx.feed');
+      assert(feed.h>=24,'the feed can be changed without scrolling');
+      const [mx,my]=H.center(feed);
+      tap(mx,my); H.frames(1); assert(M.song.fx[1].feed>40); V.undo(); H.frames(1);
+      assert.strictEqual(M.song.fx[1].feed,25);
       C.exec('lo.fx', { k: 0 }); down(); assert(!K.hits.some(h => h.cmd === 'fx.feed'), 'the HALL is last: none');
       // the ECHO synced, then its TIME picked from the list
       C.exec('lo.fx', { k: 1 }); down(); LO.scrollBy('lo.mx.fx', 60); H.frames(1); const sy = K.hits.find(h => h.cmd === 'fx.sync' && h.w > 0); assert(sy, 'SYNC on the page'); tap(...H.center(sy)); assert.strictEqual(M.song.fx[1].sync, 1, 'SYNC by a finger'); H.frames(1);

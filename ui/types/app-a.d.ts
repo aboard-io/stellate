@@ -492,6 +492,8 @@ interface MixParts {
   ROLES(): string[];
   ROLE_SHORT: Record<string, string>;
   mixOf(s: Song): MixSettings;
+  fxMove(s:Song,from:number,to:number):number[];
+  fxRoute(s:Song,k:number):{to:number;label:string;feed:number;skip:boolean};
   /** the engine's MXA-88 status (M.status.mix) for a track or the master: its JSON, as the page reads it */
   mixStat(k: string, t?: number | null): any;
   dbf(v: number): string;
