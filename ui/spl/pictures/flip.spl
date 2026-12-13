@@ -3,7 +3,7 @@
 # @about Reflect the top half of the picture in a horizontal line.
 
 design.tool value=1
-design.pixel name="FLIP" palette=0 nodes=[
+design.pixel name="FLIP" nodes=[
   ["y", "Y", 30, 20],
   ["yw", "HEIGHT", 30, 70],
   ["yh", "SHIFT", 150, 70, {"n": -1, "a": "yw"}],

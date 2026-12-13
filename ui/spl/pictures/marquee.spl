@@ -4,7 +4,7 @@
 # @about Run a border of lights around a square. Turn it into a diamond and widen the bulbs.
 
 design.tool value=1
-design.pixel name="MARQUEE" palette=5 black=true knobs=["TWIST","OPENING","DIAMOND","BULB","LAMP","WALL"] nodes=[
+design.pixel name="MARQUEE" palette="SUNSET" black=true knobs=["TWIST","OPENING","DIAMOND","BULB","LAMP","WALL"] nodes=[
   ["x","X",20,20],
   ["w","WIDTH",20,80],
   ["cx","SHIFT",140,80,{"a":"w","n":-1}],

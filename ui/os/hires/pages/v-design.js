@@ -1495,11 +1495,11 @@ function microcodePanel(p, x, ly, w, height) {
 const PV = { w: 80, h: 50 };
 /** @type {{ key: string, cv: { canvas: HTMLCanvasElement, put: (b: Uint8Array) => void } | null, at: number }} */
 const pv = { key: '', cv: null, at: -1 };
-// a colour round a wheel for an index (the preview's: VID draws it in the palette the design names)
+// The test card gives effects a full wheel of input colours.
 const hue = (/** @type {number} */ i) => { const h = (i & 255) / 256 * 6, f = h - Math.floor(h), q = 1 - f, k = Math.floor(h) % 6;
   return /** @type {[number, number, number]} */ ([[1, f, 0], [q, 1, 0], [0, 1, f], [0, q, 1], [f, 0, 1], [1, 0, q]][k].map(v => Math.round(40 + v * 215))); };
 /** what it draws, sampled across the active display by the core's
- * interpreter: a source in a wheel of colours, an effect over a test card, a wipe as its ramp in greys
+ * interpreter: a source in its chip palette, an effect over a test card, a wipe as its ramp in greys
  * @param {MicroProg} p @param {number} x @param {number} y @param {number} w @param {number} h */
 function preview(p, x, y, w, h) {
   const PX = window.S88Pix;
@@ -1510,9 +1510,10 @@ function preview(p, x, y, w, h) {
   Object.assign(knobs,PX.starts(p));
   const readsWipe = p.px.some(q=>PX.OPS[q[0]][0]==='WIPE');
   if (readsWipe && !vid.ready() && vid.state!=='NONE') vid.load();
-  const key = JSON.stringify([p.px, p.kind, p.black, t, knobs, channel.speed, channel.seed, vid.W, vid.H, readsWipe && vid.ready()]);
+  const key = JSON.stringify([p.px, p.kind, p.pal, p.black, t, knobs, channel.speed, channel.seed, vid.W, vid.H, readsWipe && vid.ready()]);
   if (key !== pv.key) {
     pv.key = key;
+    const lut = p.kind === 'GEN' ? PX.palette(p.pal || 0, channel.seed) : null;
     const box = PX.OPS[p.px[p.px.length-1][0]][0] === 'BOX2';
     const b = new Uint8Array(PV.w * PV.h * 4), card = (/** @type {number} */ sx, /** @type {number} */ sy) => ((sx >> 5) + (sy >> 5)) & 1 ? (sx * 255 / vid.W) | 0 : 128 + ((sy * 127 / vid.H) | 0);
     const ctx = { t: t * 3, k: knobs, speed: channel.speed, seed: channel.seed, w: vid.W, h: vid.H, src: card, wipe:ramp };
@@ -1522,7 +1523,7 @@ function preview(p, x, y, w, h) {
       else if (box) {
         const colours = [hue(v), hue(v >>> 8), hue(v >>> 16), hue(v >>> 24)];
         for (let k=0; k<3; ++k) b[o+k] = Math.round(colours.reduce((sum,c)=>sum+c[k],0)/4);
-      } else { const c = p.black && !(v & 255) ? [0,0,0] : hue(v); b[o] = c[0]; b[o + 1] = c[1]; b[o + 2] = c[2]; }
+      } else { const c = p.black && !(v & 255) ? [0,0,0] : lut ? lut[v & 255] : hue(v); b[o] = c[0]; b[o + 1] = c[1]; b[o + 2] = c[2]; }
       b[o + 3] = 255;
     }
     pv.cv.put(b);
@@ -1548,6 +1549,8 @@ function picturePanel(p, x, y, w) {
   const frame = linked && vid.canvas();
   const title = wipe ? 'WIPE MAP' : frame ? 'OUTPUT   CH ' + (ch + 1) : p?.kind === 'FX' ? 'TEST CARD' : 'PREVIEW';
   const pp = K.panel(x, y, w, ph, title, { icon: 'pMix' });
+  if (!wipe && p?.kind === 'GEN' && p.graph)
+    K.pick('dz.palette',x+w-88,y+2,84,17,C.bind('design.palette',{}, {label:'',lw:0,menuW:120}));
   if (frame) G.image(frame, pp.x, pp.y, pp.w, pp.h - 4);
   else if (p) preview(p, pp.x, pp.y, pp.w, pp.h - 4);
   else G.fill(pp.x, pp.y, pp.w, pp.h - 4, 'black');

@@ -4,7 +4,7 @@
 # @about Watch four waves cross. Move Slant to slide just the diagonal wave. Change the seed for a new set of colours and wavelengths.
 
 design.tool value=1
-design.pixel name="PLASMA" palette=0 knobs=["SLANT","BEND"] nodes=[
+design.pixel name="PLASMA" knobs=["SLANT","BEND"] nodes=[
   ["note", "NOTE", 20, 20],
   ["oct", "DIV", 140, 20, {"a":"note","b":12}],
   ["offset", "SUB", 260, 20, {"a":"oct","b":5}],

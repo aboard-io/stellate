@@ -466,7 +466,15 @@ C.defs('design', [
     get: () => U.design.prog, opts: c => progs(c.s).map(p => ({ label: p.name, tip: p.error ? 'Error' : A.designCost(p) + ' cycles' })),
     gen: (c, r) => progs(c.s).length ? { value: rnd(r, progs(c.s).length) } : null,
     run: (c, a) => { U.design.prog = clamp(a.value | 0, 0, progs(c.s).length - 1); U.design.tool = TOOL_AT[toolOfProg(progs(c.s)[U.design.prog])]; U.design.sel = ''; U.design.wire = null; } }, // (its tool with it)
-  { id: 'design.pixel', args: { name:'str', nodes:'list', palette:'int?', black:'bool?', knobs:'list?', wipe:'bool?' }, label:'PIXEL PATCH', icon:'pVid',
+  { id: 'design.palette', args: { value: 'int' }, label: 'PALETTE', icon: 'pVid',
+    tip: 'Change the colours of this picture design',
+    when: (c,a) => !c.voiceGraph && okPatch(c) && A.designProg(c.s)?.kind === 'GEN' &&
+      (a.value == null || !!window.S88Pix.PALETTES[a.value]),
+    whyNot: 'Choose a picture generator and one of its palettes',
+    opts: () => window.S88Pix.PALETTES, get: c => A.designProg(c.s)?.pal || 0,
+    gen: (c,r) => ({value:rnd(r,window.S88Pix.PALETTES.length)}),
+    run: (c,a) => editGraph(c,g => { g.pal=a.value; }) },
+  { id: 'design.pixel', args: { name:'str', nodes:'list', palette:'int|str?', black:'bool?', knobs:'list?', wipe:'bool?' }, label:'PIXEL PATCH', icon:'pVid',
     tip:'Build a VSE pixel program from named nodes and sockets',
     gen:()=>({name:'STRIPES',nodes:[['x','X',30,30],['out','OUT',160,30,{v:'x'}]]}),
     when:(c,a)=>{ if (progs(c.s).length>=64) return false; try { PX.patch(a); return true; } catch { return false; } },
@@ -737,7 +745,7 @@ function pixelText(g,name,wipe) {
     rows.push([n.id,n.type,n.x||0,n.y||0,...(Object.keys(settings).length?[settings]:[]),...(n.slider?[n.slider]:[])]);
   }
   try { PX.patch({name,nodes:rows,palette:g.pal,black:g.black,knobs:g.knobs,wipe}); } catch { return ''; }
-  return 'design.pixel name='+JSON.stringify(name)+(wipe?' wipe=true':'')+' palette='+(g.pal||0)+(g.black?' black=true':'')+' knobs='+JSON.stringify(g.knobs||[])+' nodes=[\n  '+
+  return 'design.pixel name='+JSON.stringify(name)+(wipe?' wipe=true':'')+(g.pal?' palette='+JSON.stringify(PX.PALETTES[g.pal]):'')+(g.black?' black=true':'')+' knobs='+JSON.stringify(g.knobs||[])+' nodes=[\n  '+
     rows.map(row=>JSON.stringify(row)).join(',\n  ')+'\n]';
 }
 /** the patch written back as an SPL script (a hand re-patch kept: RUN makes it again, from nothing): each node with its

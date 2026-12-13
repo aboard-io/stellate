@@ -91,9 +91,7 @@ int clampI(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 // The named palettes (43.15): FIRE, ICE, ACID, MONO, SUNSET, RAINBOW, MIAMI, EARTH, each a loop of 256 (out and back
 // through its colours, so a cycle through it has no seam)
 void namedPalette(int which, Pal &pal) {
-  static const Rgb12 STOPS[8][4] = {
-    {0x000, 0xA00, 0xF80, 0xFF8}, {0x003, 0x06C, 0x8EF, 0xFFF}, {0x020, 0x0F2, 0xF0F, 0x60A}, {0x000, 0x444, 0xAAA, 0xFFF},
-    {0x213, 0x926, 0xF73, 0xFD6}, {0xF00, 0xFF0, 0x0F4, 0x08F}, {0x205, 0xF2A, 0x2EE, 0xFFF}, {0x210, 0x652, 0x9A4, 0xEDA}};
+#include "PaletteRom.inc"
   const Rgb12 *st = STOPS[size_t((which - 1) & 7)];
   for (int i = 0; i < 256; ++i) {
     int u = i < 128 ? i * 2 : (255 - i) * 2;  // 0..254 and back

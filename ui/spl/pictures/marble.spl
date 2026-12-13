@@ -4,7 +4,7 @@
 # @about Hold the colour and move the diagonal wave. Let go of Hold. Which makes a quieter background for a title?
 
 design.tool value=1
-design.pixel name="MARBLE" palette=5 knobs=["DENSITY","SLANT","HOLD","BANDS"] nodes=[
+design.pixel name="MARBLE" palette="SUNSET" knobs=["DENSITY","SLANT","HOLD","BANDS"] nodes=[
   # Cycle draws the first number for its ring count. The next three
   # set the wavelengths and draws five to seven set their starting angles.
   ["two", "NUMBER", 20, 20, {"v":2}],

@@ -1,0 +1,15 @@
+# The VSE-88 colour ROM. Row one is palette 1. Keep the rows in order
+# so a saved picture still calls up the same colours. Each stop is RGB,
+# one hexadecimal digit per gun. The chip travels out and back in 256 steps.
+def palettes()
+  return [
+    ["FIRE",    "000", "A00", "F80", "FF8"],
+    ["ICE",     "003", "06C", "8EF", "FFF"],
+    ["ACID",    "020", "0F2", "F0F", "60A"],
+    ["MONO",    "000", "444", "AAA", "FFF"],
+    ["SUNSET",  "213", "926", "F73", "FD6"],
+    ["RAINBOW", "F00", "FF0", "0F4", "08F"],
+    ["MIAMI",   "205", "F2A", "2EE", "FFF"],
+    ["EARTH",   "210", "652", "9A4", "EDA"]
+  ]
+end

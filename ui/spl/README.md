@@ -158,7 +158,11 @@ The [neon library](libraries/neon.spl) draws the shapes. Copy a loop into a new 
 
 Open [Rings](pictures/rings.spl) in **Pictures** and choose **Preview**. Pause the picture and raise Density. Notice where the bands meet. Play it again to see them travel. Tap the channel number to try a different seed and speed. Your knob settings follow you. **Run** replaces the source on the selected channel. To share a setting, edit `start` on its `design.control` line.
 
-Try [Munching Squares](pictures/munching-squares.spl). Change `"XOR"` to `"OR"` and preview again. Look for the corners that stopped blinking. Change `palette=6` to `palette=7` to see the same motion in Miami colours.
+Try [Munching Squares](pictures/munching-squares.spl). Change `"XOR"` to `"OR"` and preview again. Look for the corners that stopped blinking. Change `palette="RAINBOW"` to `palette="MIAMI"` to see the same motion in Miami colours.
+
+The picker above the picture on the Design board changes the same setting. Leave out the palette or choose `"OWN"` for colours from the layer seed. Numbers 0 through 8 also work.
+
+[The palette library](libraries/palettes.spl) gives each named palette four RGB stops. The chip travels out and back through them in 256 steps. To change a stop, edit the three hex digits, run `npm run spl:index` and rebuild the chip with `bash wasm/build_vse88.sh`. Run `node tests/vse88.test.mjs` to compare Design with the chip. Keep the names and row order stable for saved work.
 
 Each row of `design.pixel` gives a node name, its operation, two coordinates in the patch editor and an optional map of settings. In `["xo", "XOR", 150, 50, {"a": "x", "b": "y"}]`, the strings connect two earlier nodes to the inputs of XOR. A number sets a parameter. In [Mirror](pictures/mirror.spl), `"n": -1` shifts the width right by one bit to find the middle. READ and BOX2 sample the existing channel. Without either one, a picture patch draws its own source. Connect the result to OUT.
 
@@ -194,7 +198,7 @@ To see all four waves behind a wall of monitors, start with a fresh picture and 
 
 Preview [Through the tube](pictures/tunnel.spl). Turn **Twist** up, then switch **Rings** on. Follow a band towards the edge. How can the picture still move forward when it has stopped turning?
 
-Find the node named `depth`. Dividing by the distance from the centre packs the bands close together around the opening. Adding time moves them. The `angle` branch wraps checks around the walls. Rings masks out that branch. Try `palette=7` for Miami colours. With `black=true`, index zero stays black even when a note rotates the palette. Key still lets the next channel show through at zero.
+Find the node named `depth`. Dividing by the distance from the centre packs the bands close together around the opening. Adding time moves them. The `angle` branch wraps checks around the walls. Rings masks out that branch. Try `palette="MIAMI"` for Miami colours. With `black=true`, index zero stays black even when a note rotates the palette. Key still lets the next channel show through at zero.
 
 With Twist at zero, Opening at six pixels and Rings off, this draws the standard round Tunnel. Here Twist adds turns to the seed’s own setting. The three designs below give you direct control over the number of turns.
 

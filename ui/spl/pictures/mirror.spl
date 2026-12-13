@@ -3,7 +3,7 @@
 # @about Fold the left half of the picture over the right.
 
 design.tool value=1
-design.pixel name="MIRROR" palette=0 nodes=[
+design.pixel name="MIRROR" nodes=[
   ["x", "X", 30, 20],
   ["xw", "WIDTH", 30, 70],
   ["xh", "SHIFT", 150, 70, {"n": -1, "a": "xw"}],

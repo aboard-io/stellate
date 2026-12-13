@@ -4,7 +4,7 @@
 # @about Send one live picture to four monitors. Change both shifts from 1 to 2 for sixteen.
 
 design.tool value=1
-design.pixel name="MONITOR WALL" palette=0 nodes=[
+design.pixel name="MONITOR WALL" nodes=[
   ["x", "X", 30, 20],
   ["y", "Y", 30, 150],
   ["w", "WIDTH", 150, 80],

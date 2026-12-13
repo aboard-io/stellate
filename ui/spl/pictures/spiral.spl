@@ -4,7 +4,7 @@
 # @about Follow a single stripe all the way round. Switch Spiral off and see which stripes close into rings.
 
 design.tool value=1
-design.pixel name="SPIRAL" palette=2 knobs=["DENSITY","SPIRAL","DRIFT","BANDS"] nodes=[
+design.pixel name="SPIRAL" palette="ICE" knobs=["DENSITY","SPIRAL","DRIFT","BANDS"] nodes=[
   # The centre traces two swings across for every three up and down.
   ["clock", "TIME", 20, 20],
   ["drift", "SETTING", 20, 100, {"k":2}],

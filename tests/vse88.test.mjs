@@ -228,6 +228,20 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
   check(JSON.stringify(ops) === JSON.stringify(X.OPS.map(o => o[0])), 'the instructions are the chip\'s, in its order: ' + ops.join(' '));
   const ib = () => m._vse_ibuf() >> 2;
   const put = p => { const w = X.encode(p); m.HEAP32.set(w, ib()); return w.length; };
+  // X emits the full palette across the first 256 pixels. Compare Design to the chip.
+  for (const [id,name] of X.PALETTES.entries()) {
+    const graph=X.patch({name:'RAMP',palette:name,nodes:[['x','X',20,20],['out','OUT',180,20,{v:'x'}]]});
+    const {prog}=X.compile(graph,'RAMP');
+    for (const seed of id ? [29] : [0,1,29,65535]) {
+      m._vse_init(30);
+      set(0,P.GEN,14); set(0,P.SEED,seed); set(0,P.FADER,255);
+      if (!m._vse_prog(0,0,put(prog)) || !m._vse_tick()) throw Error('Palette ramp refused');
+      const ptr=m._vse_rgba(), preview=X.palette(id,seed);
+      check(prog.pal===id && preview.length===256 &&
+        preview.every((rgb,i)=>rgb.every((v,j)=>m.HEAPU8[ptr+4*i+j]===v)),
+        'Design matches all 256 '+name+' colours at seed '+seed);
+    }
+  }
   const fit=ops.indexOf('FIT'), ramp=ops.indexOf('RAMP'), noise=ops.indexOf('HASHMOD');
   const xInput=[ops.indexOf('IN'),1,0,0,0];
   for (const invalid of [

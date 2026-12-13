@@ -4,7 +4,7 @@
 # @about Raise Density until the bands seem to turn back on themselves.
 
 design.tool value=1
-design.pixel name="CYCLE" palette=0 knobs=["RINGS"] nodes=[
+design.pixel name="CYCLE" knobs=["RINGS"] nodes=[
   ["x", "X", 30, 20],
   ["w", "WIDTH", 30, 70],
   ["wh", "SHIFT", 150, 70, {"n": -1, "a": "w"}],

@@ -4,7 +4,7 @@
 # @about Try a station break. Turn Drift down to centre the picture, switch to squares and cut the colours into broad bands.
 
 design.tool value=1
-design.pixel name="DIAMONDS" palette=7 knobs=["DENSITY","SQUARE","DRIFT","BANDS"] nodes=[
+design.pixel name="DIAMONDS" palette="MIAMI" knobs=["DENSITY","SQUARE","DRIFT","BANDS"] nodes=[
   # The centre traces two swings across for every three up and down.
   ["clock", "TIME", 20, 20],
   ["drift", "SETTING", 20, 100, {"k":2}],

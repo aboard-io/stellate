@@ -604,6 +604,7 @@ window.S88App.splFiles = {
     "mangles",
     "music",
     "neon",
+    "palettes",
     "panels",
     "presets",
     "racks",
@@ -946,6 +947,12 @@ window.S88App.splLibraries = {
       "pose",
       "glide",
       "turn"
+    ],
+    "uses": []
+  },
+  "palettes": {
+    "funcs": [
+      "palettes"
     ],
     "uses": []
   },

@@ -268,7 +268,7 @@ vid.fromOps = (s, i, t) => {
 const OWN = (/** @type {number} */ v) => v ? String(v) : 'OWN', OFF = (/** @type {number} */ v) => v ? String(v) : 'OFF';
 // (the chip's wheel of twelve, in its order: Vse88.cpp wheel)
 const HUES = ['OWN', 'RED', 'PINK', 'MAGENTA', 'VIOLET', 'BLUE', 'SKY', 'TEAL', 'JADE', 'GREEN', 'LIME', 'YELLOW', 'ORANGE'];
-vid.PALETTES = ['OWN', 'FIRE', 'ICE', 'ACID', 'MONO', 'SUNSET', 'RAINBOW', 'MIAMI', 'EARTH'];
+vid.PALETTES = window.S88Pix.PALETTES;
 vid.KNOBS = {
   BARS: [
     { label: 'COUNT', max: 8, fmt: OWN, lo: 2, hi: 8, tip: 'How many bars. OWN is five' },

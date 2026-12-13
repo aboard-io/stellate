@@ -121,6 +121,12 @@
       "cmds": ["spl.insert"]
     },
     {
+      "name": "PICTURE COLOURS",
+      "where": "Design, Script, Open, Pictures, Munching Squares",
+      "text": "Preview the squares. Change RAINBOW to ICE and preview again. Which edges stand out now? On the Design board, pick colours above the picture. Try SUNSET for warm bands or MONO to judge light and shade. OWN makes colours from the layer seed.",
+      "cmds": ["design.palette"]
+    },
+    {
       "name": "SAVE SCENE",
       "where": "Design, Script, Open, Pictures, Rings",
       "text": "Preview Rings. Pause the picture and raise Density. Where do the bands turn back? Each row in design.pixel adds an operation. Follow X and Y down to DIST, which measures how far a pixel lies from the centre. Choose Save Scene (Save on the small display). Try a different density and save again. Find both takes in Video, Scenes. Run replaces the picture on the selected layer.",

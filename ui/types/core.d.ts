@@ -721,6 +721,8 @@ interface S88PixApi {
   registerError(args:Record<string,any>):string;
   backdropError(args:Record<string,any>):string;
   literalArgs(args:Record<string,any>):Record<string,any>;
+  loadPalettes(rows:string[][]):void;
+  palette(id:number,seed:number):number[][];
   OPS: [string, string][]; INS: string[]; KINDS: string[]; REGS: number; MAX: number; PALETTES: string[]; NODES: Record<string, MicroNodeType>;
   verify(p: Partial<MicroProg>, wipes?: number): { ok: boolean; cost: number; error: string };
   cost(p: Partial<MicroProg>): number; encode(p: Partial<MicroProg>): number[];

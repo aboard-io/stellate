@@ -4,7 +4,7 @@
 # @about Set the sun behind a title. Switch on the reflection and raise the swell to break up its edge.
 
 design.tool value=1
-design.pixel name="SUNDOWN" palette=5 knobs=["SWELL","RADIUS","REFLECTION"] nodes=[
+design.pixel name="SUNDOWN" palette="SUNSET" knobs=["SWELL","RADIUS","REFLECTION"] nodes=[
   ["x", "X", 20, 20],
   ["width", "WIDTH", 20, 110],
   ["centre", "SHIFT", 145, 110, {"a":"width","n":-1}],

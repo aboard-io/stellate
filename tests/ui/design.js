@@ -1597,6 +1597,15 @@ module.exports = (H, assert) => {
           assert.strictEqual(V.vid.of(M.song).generators.at(-1).name,name);
           Doc.undo();
         }
+        if (name==='SPIRAL') {
+          C.exec('design.palette',{value:5});
+          const changed=M.song.micro[U.design.prog];
+          assert.strictEqual(changed.pal,5);
+          assert(A.designText(changed).includes('palette="SUNSET"'));
+          assert.deepStrictEqual(changed.px,p.px);
+          Doc.undo();
+          assert.strictEqual(M.song.micro[U.design.prog].pal,2);
+        }
         const text=A.designText(p);
         assert(text.includes('design.pixel name='),file);
         const edited=await A.designFromText(text);
@@ -1605,6 +1614,10 @@ module.exports = (H, assert) => {
         Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
       }
       const {src}=await A.splOpen('pictures/munching-squares'), before=json(M.song);
+      const named=src.replace('palette="RAINBOW"','palette="ice"');
+      assert.strictEqual(A.pixelPlan(named).program.pal,2);
+      assert.strictEqual(A.pixelPlan(named.replace('"ice"','2')).program.pal,2);
+      assert(!A.pixelPlan(named.replace('"ice"','"FOG"')));
       const changed=src.replace('"XOR"','"OR"');
       assert.notDeepStrictEqual(A.pixelPlan(changed).program.px,A.pixelPlan(src).program.px);
       assert(!A.pixelPlan(src.replace('"XOR"','str("XOR")')));
@@ -2067,7 +2080,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(A.pixelPlan(U.spl.src).knobs[1],0);
       await C.exec('spl.picture',{j:2,value:41}); await C.exec('spl.run');
       assert.strictEqual(scenes()[1].k[2],41);
-      C.exec('spl.text',{value:U.spl.src.replace('palette=2','palette=5')});
+      C.exec('spl.text',{value:U.spl.src.replace('palette="ICE"','palette="SUNSET"')});
       await C.exec('spl.picture',{}); C.exec('spl.savePicture',{copy:true});
       assert.strictEqual(scenes()[2].prog,1);
       assert.deepStrictEqual(M.song.micro.map(p=>p.graph.pal),[2,5]);
@@ -2108,7 +2121,7 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(vid.of(M.song).generators.map(sc=>sc.k[1]),[255,0]);
       assert.strictEqual(A.pixelPlan(U.spl.src).knobs[1],0);
       const prior=V.clone(M.song);
-      C.exec('spl.text',{value:U.spl.src.replace('palette=2','palette=5')});
+      C.exec('spl.text',{value:U.spl.src.replace('palette="ICE"','palette="SUNSET"')});
       await C.exec('spl.picture',{}); await C.exec('spl.run');
       assert.deepStrictEqual(M.song.micro.map(p=>p.graph.pal),[2,5]);
       assert.deepStrictEqual(vid.of(M.song).generators.map(sc=>sc.prog),[0,1]);

@@ -4,7 +4,7 @@
 # @about Follow the corners as the squares trade colours.
 
 design.tool value=1
-design.pixel name="MUNCHING SQUARES" palette=6 nodes=[
+design.pixel name="MUNCHING SQUARES" palette="RAINBOW" nodes=[
   ["x", "X", 30, 20],
   ["y", "Y", 30, 80],
   ["xo", "XOR", 150, 50, {"a": "x", "b": "y"}],

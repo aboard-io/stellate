@@ -4,7 +4,7 @@
 # @about Put a half-size picture at the top right. Set this channel to Key over the presenter.
 
 design.tool value=1
-design.pixel name="SHOULDER" palette=0 nodes=[
+design.pixel name="SHOULDER" nodes=[
   ["x", "X", 30, 20],
   ["y", "Y", 30, 100],
   ["left", "SUB", 150, 20, {"a": "x", "b": 136}],

@@ -14,7 +14,22 @@
   const KINDS = ['GEN', 'FX', 'WIPE'];
   const REGS = 16, MAX = 64;
   // the palettes a USER source may name (Vse88.cpp namedPalette; 0 the seed's own)
-  const PALETTES = ['ITS SEED\'S', 'FIRE', 'ICE', 'ACID', 'MONO', 'SUNSET', 'RAINBOW', 'MIAMI', 'EARTH'];
+  const PALETTES = ['OWN'];
+  const stops=/** @type {number[][]} */ ([]);
+  /** Loaded from libraries/palettes.spl before compiling the first picture.
+   * @param {string[][]} rows */
+  function loadPalettes(rows) {
+    if (!Array.isArray(rows) || rows.length!==8) throw Error('Supply eight video palettes');
+    const names=new Set(['OWN']);
+    for (const row of rows) {
+      if (!Array.isArray(row) || row.length!==5 || row.some(v=>typeof v!=='string') ||
+          !/^[A-Z]{1,12}$/.test(row[0]) || names.has(row[0]) || row.slice(1).some(v=>!/^[0-9A-F]{3}$/.test(v)))
+        throw Error('Each palette needs a unique uppercase name and four RGB stops such as "F80"');
+      names.add(row[0]);
+    }
+    PALETTES.splice(0,PALETTES.length,...names);
+    stops.splice(0,stops.length,...rows.map(row=>row.slice(1).map(v=>parseInt(v,16))));
+  }
 
   // ---- the arithmetic, as Pix.cpp's (32-bit, wrapping; a division by zero 0; MOD floored)
   const sin8 = (/** @type {number} */ ph) => { const p = ph & 255, h = p & 127; let v = (h * (128 - h)) >> 5; if (v > 127) v = 127; return p < 128 ? v : -v; };
@@ -24,6 +39,31 @@
     const ax = Math.abs(dx), ay = Math.abs(dy), oct = ax >= ay ? Math.trunc(32 * ay / ax) : 64 - Math.trunc(32 * ax / ay);
     return (dx >= 0 ? (dy < 0 ? 64 - oct : 64 + oct) : (dy >= 0 ? 192 - oct : 192 + oct)) & 255;
   };
+  // Same integer rounding as namedPalette and smoothPalette in Vse88.cpp.
+  /** @param {number} id @param {number} seed */
+  function palette(id,seed) {
+    const row=stops[id-1], colours=new Uint16Array(256);
+    if (id && !row) throw Error('No such video palette');
+    if (!row) {
+      let state=seed||1;
+      for (const shift of [8,4,0]) {
+        state^=state<<13; state^=state>>>17; state^=state<<5;
+        for (let i=0;i<256;i++) colours[i]|=(8+Math.trunc(sin8(i+state)/16))<<shift;
+      }
+    } else for (let i=0;i<128;i++) {
+      const u=i*2, seg=Math.floor(u/86), fr=u%86;
+      for (const shift of [8,4,0]) {
+        const a=(row[seg]>>shift)&15, b=(row[seg+1]>>shift)&15;
+        colours[i]|=Math.floor((a*(85-fr)+b*fr)/85)<<shift;
+      }
+      colours[255-i]=colours[i];
+    }
+    // The display expands each four-bit gun to five bits before RGBA output.
+    return Array.from(colours,c=>[8,4,0].map(shift=>{
+      const gun=(c>>shift)&15, wide=(gun<<1)|(gun>>3);
+      return (wide<<3)|(wide>>2);
+    }));
+  }
   const hash = (/** @type {number} */ x, /** @type {number} */ y) => {
     let h = (Math.imul(x, 0x9E3779B1) ^ Math.imul((y + 0x7F4A7C15) | 0, 0x85EBCA77)) >>> 0;
     h = (h ^ (h >>> 15)) >>> 0; h = Math.imul(h, 0x2C1B3C6D) >>> 0; h = (h ^ (h >>> 12)) >>> 0;
@@ -347,12 +387,13 @@
   // A pixel row names one node. Numbers set parameters, names connect sockets.
   /** @param {Record<string,any>} a @returns {MicroGraph} */
   function patch(a) {
-    const {name,nodes,knobs=[],palette=0}=a;
+    const {name,nodes,knobs=[]}=a;
+    const palette=typeof a.palette==='string' ? PALETTES.indexOf(a.palette.toUpperCase()) : a.palette===undefined ? 0 : a.palette;
     if (typeof name!=='string' || !name.trim() || name.length>24 || name==='__proto__') throw Error('Give the picture a name up to 24 characters');
     if (!Array.isArray(nodes) || !nodes.length || nodes.length>MAX) throw Error('Give the picture 1 to 64 nodes');
     if (!Array.isArray(knobs) || knobs.length>8 || knobs.some(k=>typeof k!=='string' || !k.trim() || k.length>16)) throw Error('Use up to eight short knob names');
     if (a.black != null && typeof a.black !== 'boolean') throw Error('Use black=true to reserve colour zero');
-    if (!Number.isInteger(palette) || !PALETTES[palette]) throw Error('Choose a palette from 0 to 8');
+    if (!Number.isInteger(palette) || palette<0 || palette>8) throw Error('Choose a palette from 0 to 8 or '+PALETTES.join(', '));
     /** @type {MicroGraph} */
     const graph={pal:palette,...(a.black ? {black:true} : {}),knobs:Array.from({length:8},(_,i)=>knobs[i] || 'K'+(i+1)),nodes:[],wires:[]};
     let sliders=0;
@@ -471,5 +512,5 @@
     return '';
   }
 
-  window.S88Pix = { backdropError, registerError, starts, wipeVariants, OPS, INS, KINDS, REGS, MAX, PALETTES, NODES, verify, cost, schedule, encode, run, listing, compile, patch, literalArgs, WIPE_OWN, FX_OWN, GEN_OWN };
+  window.S88Pix = { loadPalettes, palette, backdropError, registerError, starts, wipeVariants, OPS, INS, KINDS, REGS, MAX, PALETTES, NODES, verify, cost, schedule, encode, run, listing, compile, patch, literalArgs, WIPE_OWN, FX_OWN, GEN_OWN };
 })();

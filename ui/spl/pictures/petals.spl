@@ -4,7 +4,7 @@
 # @about Follow a stripe around the opening. Switch to rings and watch the same flower come towards you.
 
 design.tool value=1
-design.pixel name="PETALS" palette=7 black=true knobs=["TWIST","OPENING","PETALS","RINGS"] nodes=[
+design.pixel name="PETALS" palette="MIAMI" black=true knobs=["TWIST","OPENING","PETALS","RINGS"] nodes=[
   ["x","X",20,20],
   ["w","WIDTH",20,80],
   ["cx","SHIFT",140,80,{"a":"w","n":-1}],
