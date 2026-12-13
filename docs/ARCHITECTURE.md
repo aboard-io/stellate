@@ -19,11 +19,12 @@ Stellate can use a library in the tools, in a reference test, or in the running 
 
 [Tonal](https://github.com/tonaljs/tonal) supplies interval qualities through [a generator](../tools/spl_intervals.mjs). The package lock pins the implementation. Run `npm ci`, `npm run spl:index` and `node tests/spl-intervals.test.mjs` to rebuild the data and compare every pair in the study with Tonal. The checked-in SPL runs without npm.
 
-These are candidates for evaluation. None is required by the runtime.
+[Surge Tuning Library](https://github.com/surge-synthesizer/tuning-library) reads Scala scales and keyboard maps and computes keyboard pitches. [Scala.cpp](../src/stellate88/Scala.cpp) is the adapter shared by native playback and WebAssembly. The keyboard requests pitches through `scala({tuning,key})`. Include `format` and `text` for import. The result contains the document tuning and 128 fractional note numbers, or a problem to display. [Check the integration](#check-scala-tunings).
+
+### Candidates for evaluation
 
 | Library | First comparison | Decision |
 | --- | --- | --- |
-| [Surge Tuning Library](https://github.com/surge-synthesizer/tuning-library) | [Compare nine keyboard maps](#check-scala-tunings) across the screen, native engine and Surge. | Keep the reader. Use Surge as an independent reference for mapped pitches. |
 | [libebur128](https://github.com/jiixyj/libebur128) | Measure the same stereo samples on both sides of a silence, level change and intersample peak. Match time windows and gate resets. | Use an external check of the master meter alongside the local test helpers. |
 | [KissFFT](https://github.com/mborgerding/kissfft) | Compare an impulse, a single frequency and seeded noise in Tables, Chip, Glottis and Kinds. Account for inverse scaling and precision. | Consolidate only after comparing output, allocations and cost in native and WebAssembly builds. |
 | [image-q](https://github.com/ibezkrovnyi/image-quantization) | Compare Paint photo imports at 16, 32 and 255 usable colours. Round to the chip palette and preserve the transparent entry. | Judge edge detail, gradients and processing time at display size. |
@@ -31,12 +32,12 @@ These are candidates for evaluation. None is required by the runtime.
 
 ### Check Scala tunings
 
-The optional reference test needs a native CMake build and [Surge Tuning Library](https://github.com/surge-synthesizer/tuning-library/tree/d6fcc08f938cc2ad812b82f83e59e2b4070afdb7) headers. For a single-configuration Unix build under `build/native`, place the indicated revision at `build/surge` and run these commands from the repository root.
+The [pinned MIT headers](../third_party/surge-tunings/) ship with the source. Only the adapter needs C++20 and exception handling. Compare WebAssembly, native playback tables and direct library calls with a single-configuration Unix build under `build/native`.
 
 ```sh
 cmake --build build/native --target s88tunings
 build/native/s88tunings
-c++ -std=c++20 -Ibuild/surge/include tests/tuning-reference.cpp build/native/libs88_engine.a build/native/libs88_musl_math.a -o build/tuneref
+c++ -std=c++20 -Ithird_party/surge-tunings tests/tuning-reference.cpp build/native/libs88_engine.a build/native/libs88_musl_math.a -o build/tuneref
 node tests/tuning-reference.mjs build/tuneref
 ```
 

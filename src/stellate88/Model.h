@@ -920,6 +920,7 @@ inline double noteHz(double n) { return 440.0 * s88m::pow(2.0, (n - 69) / 12); }
 //     plus the song's key), ref and hz: a key and its frequency (ref -1 or missing: the root at its equal-tempered pitch) }
 // Outside the inclusive first..last range (default 0..127), keys keep equal temperament.
 // Missing or an empty scale: equal temperament. Out: 128 fractional notes.
+Json scala(const Json& args);
 bool tuningTable(const Json& j, int songKey, std::array<float, 128>& out);
 
 } // namespace s88

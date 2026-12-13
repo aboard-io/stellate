@@ -1,0 +1,1 @@
+Unmodified headers from [Surge Tuning Library](https://github.com/surge-synthesizer/tuning-library/tree/d6fcc08f938cc2ad812b82f83e59e2b4070afdb7/include), revision `d6fcc08f938cc2ad812b82f83e59e2b4070afdb7`, with the upstream MIT license. To update, replace the three headers and LICENSE.md together. Run the tuning tests before publishing both builds.

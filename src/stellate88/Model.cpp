@@ -1683,44 +1683,6 @@ Song songFromJson(const Json& j0) {
     return s;
 }
 
-bool tuningTable(const Json& j, int songKey, std::array<float, 128>& out) {
-    if (!j.isObject()) return false;
-    std::vector<double> sc;
-    for (const auto& c : j["scale"].items()) if (c.isNumber()) sc.push_back(c.num(0));
-    const int N = int(sc.size());
-    if (N < 1 || N > 256 || !(sc.back() > 0)) return false;
-    const double period = sc.back();
-    std::vector<int> map;
-    for (const auto& m : j["map"].items()) map.push_back(m.isNumber() ? int(m.integer(-1)) : -1);
-    const int M = j["size"].integer(0) > 0 ? std::min(int(j["size"].integer(0)), 256) : (map.empty() ? N : int(map.size()));
-    if (map.empty()) for (int i = 0; i < M; ++i) map.push_back(i);
-    map.resize(size_t(M), -1);
-    const int D = j["octave"].integer(0) > 0 ? int(j["octave"].integer(0)) : N;
-    const int root = j["keyed"].integer(0) ? 60 + songKey : std::clamp(int(j["root"].integer(60)), 0, 127);
-    auto fdiv = [](int a, int b) { return a >= 0 ? a / b : -((-a + b - 1) / b); };
-    auto centsOf = [&](int deg) { const int o = fdiv(deg, N), d = deg - o * N; return o * period + (d == 0 ? 0.0 : sc[size_t(d - 1)]); };
-    // Carry the preceding degree across the seam when a map starts with x.
-    int previous = 0;
-    for (auto it = map.rbegin(); it != map.rend(); ++it)
-        if (*it >= 0) { previous = *it - D; break; }
-    for (int& degree : map) {
-        if (degree < 0) degree = previous;
-        else previous = degree;
-    }
-    double cents[128];
-    for (int k = 0; k < 128; ++k) {
-        const int m = k - root, c = fdiv(m, M), i = m - c * M;
-        cents[k] = centsOf(map[size_t(i)] + c * D);
-    }
-    const bool hasRef = j["ref"].integer(-1) >= 0 && j["hz"].num(0) > 0;
-    const int ref = hasRef ? std::clamp(int(j["ref"].integer(69)), 0, 127) : root;
-    const double hz = hasRef ? j["hz"].num(440) : noteHz(ref);
-    const double refNote = 69 + 12 * s88m::log2(hz / 440);
-    const int first = j["first"].integer(0), last = j["last"].integer(127);
-    for (int k = 0; k < 128; ++k)
-        out[size_t(k)] = k < first || k > last ? float(k) : float(refNote + (cents[k] - cents[ref]) / 100);
-    return true;
-}
 
 // ------------------------------------------------------------------ macros
 void applyDecay(Track& t) { applyDecayValue(t, t.decay); }

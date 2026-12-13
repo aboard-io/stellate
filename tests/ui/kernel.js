@@ -2053,33 +2053,52 @@ module.exports = (H, assert) => {
   };
   // alternate tunings (2b.4): the Scala reader (cents and ratios, comments, a keyboard map over it); the song's
   // tuning on CHORDS, a track's own on SOUND (SONG by default), each valid in the schema and one undo
+  const scala = opts=>H.eng('scala',[opts]);
+  const readScale = text=>scala({format:'scl',text}).tuning ?? null;
+  const readMap = (text,tuning)=>scala({format:'kbm',text,tuning}).tuning ?? null;
+  const pitches = (tuning,key)=>scala({tuning,key}).notes;
   T['tunings: a keyboard map limits the retuned range and carries gaps across repeats'] = async () => {
-    const scl = D.parseScl('Test\n3\n100.0\n200.0\n300.0\n','test.scl');
+    const scl = readScale('Test\n3\n100.0\n200.0\n300.0\n');
     const file='4\n60\n64\n60\n61\n440\n3\nx\n0\n1\n2\n';
-    const map=D.parseKbm(file,scl);
-    assert.deepStrictEqual(D.tuningTable(map).slice(59,66),[59,68,69,70,71,71,65]);
+    const map=readMap(file,scl);
+    assert.deepStrictEqual(pitches(map).slice(59,66),[59,68,69,70,71,71,65]);
     assert.deepStrictEqual(map.map,[-1,0,1,2]);
     const before=json(M.song);
     C.exec('tuning.set',{where:'song',t:map});
     assert.deepStrictEqual(S.validate(M.song).filter(s=>s.includes('tuning')),[]);
-    assert.deepStrictEqual(D.tuningTable(JSON.parse(json(M.song)).tuning),D.tuningTable(map));
+    assert.deepStrictEqual(pitches(JSON.parse(json(M.song)).tuning),pitches(map));
     V.undo(); assert.strictEqual(json(M.song),before);
-    const full=D.parseKbm('0\n0\n127\n60\n61\n440\n0\n',map);
-    assert.strictEqual(D.tuningTable(full)[65],73);
+    const full=readMap('0\n0\n127\n60\n61\n440\n0\n',map);
+    assert.strictEqual(pitches(full)[65],73);
     for (const bad of ['9999999999','257','-1','4.5','4junk'])
-      assert.strictEqual(D.parseKbm(bad+file.slice(1),scl),null);
+      assert.strictEqual(readMap(bad+file.slice(1),scl),null);
     for (const [from,to] of [['64','59'],['64','128'],['440','Infinity'],['440','0'],['x','unknown'],['x','256']])
-      assert.strictEqual(D.parseKbm(file.replace(from,to),scl),null);
+      assert.strictEqual(readMap(file.replace(from,to),scl),null);
+  };
+  T['tunings: preview the imported scale before applying it and undo in one step'] = async () => {
+    const original=json(M.song), api=L.api;
+    try {
+      L.api=(cmd,...args)=>cmd==='importFile' ? {name:'test.scl',base64:Buffer.from('Quarter tones\n2\n50.0\n100.0\n').toString('base64')} : api(cmd,...args);
+      await window.S88App.importTuning('song');
+      assert(K.dialog?.text.includes('QUARTER TONES') && K.dialog.text.includes('Hz'));
+      assert.strictEqual(json(M.song),original);
+      H.key('Escape'); assert.strictEqual(json(M.song),original);
+      await window.S88App.importTuning('song');
+      H.key('Enter');
+      assert.deepStrictEqual(M.song.tuning.scale,[50,100]);
+      V.undo(); assert.strictEqual(json(M.song),original);
+    } finally { L.api=api; K.dialog=null; }
   };
   T['tunings: a Scala scale and keyboard map read; the song\'s on CHORDS and a track\'s own on SOUND, valid, one undo each; the keys on screen show it'] = async () => {
-    const scl = D.parseScl('! meantone.scl\n!\nQuarter-comma meantone\n 3\n!\n 193.157\n 5/4\n 2/1\n', 'meantone.scl');
+    const scl = readScale('! meantone.scl\n!\nQuarter-comma meantone\n 3\n!\n 193.157\n 5/4\n 2/1\n');
     assert(scl && scl.scale.length === 3 && scl.scale[0] === 193.157 && Math.abs(scl.scale[1] - 386.314) < 0.001 && scl.scale[2] === 1200, 'cents and ratios: ' + json(scl));
-    assert.strictEqual(scl.name, 'QUARTER-COMMA MEANTONE', 'named from its description');
-    assert.strictEqual(D.parseScl('nothing\nx\n', 'bad.scl'), null, 'a broken file is refused');
-    const kbm = D.parseKbm('! a map\n12\n0\n127\n60\n69\n432.0\n3\n0\nx\n1\nx\n2\n', scl);
+    assert.strictEqual(scl.name, 'Quarter-comma meantone', 'named from its description');
+    assert.strictEqual(readScale('nothing\nx\n'), null, 'a broken file is refused');
+    assert.strictEqual(readMap('! a map\n12\n0\n127\n60\n69\n432.0\n3\n0\nx\n1\nx\n2\n',scl),null,'reject truncated maps');
+    const kbm = readMap('! a map\n12\n0\n127\n60\n69\n432.0\n3\n0\nx\n1\nx\n2\nx\nx\nx\nx\n2\nx\nx\n', scl);
     assert(kbm && kbm.root === 60 && kbm.ref === 69 && kbm.hz === 432 && kbm.octave === 3 && kbm.size === 12, 'the map: ' + json(kbm));
     assert.deepStrictEqual(kbm.map.slice(0, 5), [0, -1, 1, -1, 2], 'x is unmapped');
-    assert.strictEqual(D.parseKbm('12\n0\n127\n60\n69\n440\n12\n', null), null, 'a map needs a scale');
+    assert.strictEqual(readMap('12\n0\n127\n60\n69\n440\n12\n', null), null, 'a map needs a scale');
     const start = json(M.song);
     U.pop = null; K.menu = null; H.page('chords'); H.wait(400); H.frames(2);
     const ch = H.hit('ch.tuning'); assert(ch, 'TUNING on CHORDS');
@@ -2088,11 +2107,11 @@ module.exports = (H, assert) => {
     H.click(...H.center(K.hits.find(h => h.menuItem === just)));
     assert(M.song.tuning && M.song.tuning.name === 'JUST' && M.song.tuning.keyed === 1, 'the song in just intonation');
     // the keys on screen: each key's pitch against equal temperament, in its tooltip and as a dot (D.tuningTable, as the engine's)
-    { V.selectTrack(M.song.tracks.findIndex(x => x.mode !== 3)); const tab = D.tuningTable(M.song.tuning, M.song.key), e = (M.song.key + 4) % 12 + 60; H.frames(1);
+    { V.selectTrack(M.song.tracks.findIndex(x => x.mode !== 3)); await H.until(()=>window.S88App.tuningTable(M.song.tuning,M.song.key)); const tab = pitches(M.song.tuning, M.song.key), e = (M.song.key + 4) % 12 + 60; H.frames(1);
       assert(Math.abs((tab[e] - e) * 100 + 13.7) < 0.1, 'the major third 13.7 cents flat: ' + (tab[e] - e) * 100);
       assert(/sounds .* -13\.7 cents/.test(H.hit('k' + e).tip), 'its key says so: ' + H.hit('k' + e).tip);
       assert(/as written/.test(H.hit('k' + (60 + M.song.key)).tip), 'the root as written');
-      const t19 = D.tuningTable(D.TUNINGS.find(b => b.name === '19 EQUAL').t, 0); assert(Math.abs(t19[61] - 60 - 12 / 19) < 1e-4 && Math.abs(t19[79] - 72) < 1e-4, '19 equal: a step a key'); }
+      const t19 = pitches(D.TUNINGS.find(b => b.name === '19 EQUAL').t, 0); assert(Math.abs(t19[61] - 60 - 12 / 19) < 1e-4 && Math.abs(t19[79] - 72) < 1e-4, '19 equal: a step a key'); }
     assert.deepStrictEqual(S.validate(M.song).filter(e => /tuning/.test(e)), [], 'the tuning valid');
     V.undo(); assert.strictEqual(json(M.song), start, 'one undo');
     const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); U.pop = null; K.menu = null; H.page('sound'); H.wait(400); H.frames(2);

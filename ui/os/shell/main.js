@@ -265,7 +265,7 @@ function keyboard() {
   const mark = (/** @type {number} */ n, /** @type {number} */ x, /** @type {number} */ w) => { if (n === root) { G.fill(x + 1, y, w - 2, 4, 'amber'); } else if (nsl && n > root && n < root + nsl) G.fill(x + 1, y, w - 2, 2, 'amber'); };
   // the tuning (2b.4): the track's, the song's; each key's pitch against the nearest equal-tempered one, as a dot
   // above (sharp) or below (flat) the key's middle, 50 cents at most to its edge
-  const trk = /** @type {Partial<Track>} */ (M.song.tracks[U.track] || {}), tun = drum ? null : D.tuningTable(trk.tuning || M.song.tuning, M.song.key);
+  const trk = /** @type {Partial<Track>} */ (M.song.tracks[U.track] || {}), tun = drum ? null : window.S88App.tuningTable(trk.tuning || M.song.tuning, M.song.key ?? 0);
   const dev = (/** @type {number} */ n) => { if (!tun) return 0; const p = tun[n]; return (p - Math.round(p)) * 100; };
   const dot = (/** @type {number} */ n, /** @type {number} */ x, /** @type {number} */ w, /** @type {number} */ top, /** @type {Colour} */ ink) => { if (!tun) return; const c = dev(n); if (Math.abs(c) < 1) return; G.fill(Math.round(x + w / 2 - 2), Math.round(top - Host.clamp(c, -50, 50) / 50 * 6), 4, 2, c > 0 ? 'amber' : ink); };
   let wi = 0; const blacks = [];
@@ -294,7 +294,7 @@ function sampleOpShown() {
   const ops = (V.patch() || {}).ops || [], o = ops[U.op];
   return o && o.type === 'SAMPLE' ? o : ops.find(q => q && q.type === 'SAMPLE') || null;
 }
-const keyTip = (/** @type {number} */ n) => { const o = sampleOpShown(), tr = /** @type {Partial<Track>} */ (M.song.tracks[U.track] || {}), tun = V.drum() ? null : D.tuningTable(tr.tuning || M.song.tuning, M.song.key);
+const keyTip = (/** @type {number} */ n) => { const o = sampleOpShown(), tr = /** @type {Partial<Track>} */ (M.song.tracks[U.track] || {}), tun = V.drum() ? null : window.S88App.tuningTable(tr.tuning || M.song.tuning, M.song.key ?? 0);
   if (tun) { const p = tun[n], near = Math.round(p), c = Math.round((p - near) * 1000) / 10; /* (cents, to a tenth) */ return M.noteName(n) + ' sounds ' + (near === n && Math.abs(c) < 0.05 ? 'as written' : M.noteName(near) + (Math.abs(c) >= 0.05 ? ' ' + (c > 0 ? '+' : '') + c + ' cents' : '')); }
   if (!o || !V.sampleRoot) return M.noteName(n); const r = V.sampleRoot(o), ns = o.slice === -2 ? (o.slices || []).length : 0;
   return M.noteName(n) + (n === r ? ', the sample\'s root' : '') + (ns && n >= r && n < r + ns ? ', slice ' + (n - r + 1) : ''); };

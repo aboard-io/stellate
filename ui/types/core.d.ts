@@ -60,12 +60,8 @@ interface S88DefsApi {
   MODE_NAME(m: number): string;
   GLIDE_MODES: string[]; DAC_RATES: string[]; DAC_LAWS: string[]; DAC_MODES: string[]; DAC_TIP: Record<string, string>;
   TUNINGS: TuningPreset[];
-  /** each key's pitch as a fractional note under a tuning; null for equal temperament */
-  tuningTable(j: Tuning | null | undefined, songKey?: number): number[] | null;
   /** which built-in a tuning is: -1 an imported one, 0 none */
   tuningIndex(t: { name?: string } | null | undefined): number;
-  parseScl(text: string, name?: string): Tuning | null;
-  parseKbm(text: string, t: Tuning | null | undefined): Tuning | null;
   /** the converter a track is heard through */
   trackDac(s: Song | null | undefined, tr: Track | null | undefined): string;
   HARMONY: string[]; VOICE_TYPES: string[]; FILTERS: string[]; FX_TYPES: string[];

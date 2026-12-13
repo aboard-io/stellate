@@ -56,6 +56,7 @@
 //   lyricSplit(text, lang) -> [{w, ph, src, unknown, word, wph}]   typed text as syllables, a note each (LYRIC)
 //   pron(word, lang) -> {word, ph, src, alts, rules}  a word's sounds as sung here, the dictionary's every one, the rules'
 //   spell(chord, prevNotes?, low?) -> [bass, ...]    a chord's notes, voice-led from the previous ones (M.spellChord is the same)
+//   scala(options) -> {tuning, notes} or {problem}   Surge SCL/KBM import and keyboard pitches
 //   smartMix(opts?) -> {ops, report}                 SMART MIX, from each part's notes and role (src/stellate88/SmartMix.h):
 //                                                    nothing rendered, measured or simulated; a millisecond or two. Every
 //                                                    factory sound is levelled alike, so a part's level is reckoned by rule
@@ -113,6 +114,7 @@
 //   audioInput(on) -> bool             (the browser's microphone into the worklet; the plugin's input is the host's)
 // THE LOOPER (docs/STELLATE88.md section 60): four loops on the transport, recorded from the input
 //   loop(k, act) -> bool   act: REC PLAY DUB STOP CYCLE (the footswitch) UNDO REDO CLEAR HALF DOUBLE REVERSE
+//   loopSnapshot() -> saved loop data or FULL when the current take exceeds storage
 //   loopSet(k, 'level' 0..200 | 'fade' 0..100 | 'track' -1..15, value)   loopSelect(k)   loopCc(cc, -1 none)   loopLearn(on)
 //   loopKeep(k, t, bar) -> the take's id (-1): the loop a take, a clip on AUDIO track t
 //   loopIo({io, trim, monitor}) -> {io, trim, monitor}: the round trip (samples reported), its hand trim (ms), MONITOR (61.5)

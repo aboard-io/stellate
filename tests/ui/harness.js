@@ -119,6 +119,7 @@ function boot(opts = {}) {
       case 'bake': return [{ s: 0, n: 0, l: 1, v: 120 }, { s: 3, n: 0, l: 1, v: 120 }, { s: 6, n: 0, l: 1, v: 120 }];
       case 'chop': return [0, 1000, 2000];
       case 'grabTape': return -1;
+      case 'scala': return engCall(cmd,args);
       case 'words': case 'lyricSplit': case 'pron': return engWords(cmd, args);
       default: if (/^audio|^budget$|^loop/.test(cmd)) return engWords(cmd, args); return true; // (the AUDIO track's takes: the engine's own store, section 44; THE LOOPER's loops, 60)
     }

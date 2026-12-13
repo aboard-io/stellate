@@ -57,7 +57,7 @@ In **Notes**, press **SPL** to close the panel, select just a phrase, then choos
 
 ## Build and check
 
-The browser runs the checked-in WebAssembly and JavaScript. Rebuild the engines after native changes with the [WebAssembly scripts](wasm/). For a native engine test without plugin dependencies, use CMake 3.22 or newer and a C++17 compiler.
+The browser runs the checked-in WebAssembly and JavaScript. Native builds need a C++20 compiler for the [Surge tuning adapter](docs/ARCHITECTURE.md#check-scala-tunings). Rebuild the engines after native changes with the [WebAssembly scripts](wasm/). For a native engine test without plugin dependencies, use CMake 3.22 or newer and a C++17 compiler.
 
 ```sh
 cmake -S . -B build/engine -DS88_PLUGINS=OFF -DS88_NATIVE=OFF -DCMAKE_BUILD_TYPE=Release

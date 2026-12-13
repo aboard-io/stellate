@@ -4736,7 +4736,7 @@ degrees 1 to N, the last the period (usually 1200). `map` gives each key in a cy
 unmapped, which sounds as the nearest mapped key below it, even across a cycle boundary). Without a map each key advances one degree. A cycle moves
 `octave` degrees (0: N). Degree 0 is on `root`, or with `keyed` on middle C plus the song's key, so a twelve-note
 tuning follows the key. `ref` and `hz` pin a key to a frequency; without them (`ref` -1) the root keeps its
-equal-tempered pitch. The inclusive range `first` to `last` defaults to 0 through 127. Keys outside that range keep their equal-tempered pitches. The reference still sets the frequency inside the range even if it lies outside it. `Model.cpp`'s `tuningTable` turns it into each key's pitch as a fractional note
+equal-tempered pitch. The inclusive range `first` to `last` defaults to 0 through 127. Keys outside that range keep their equal-tempered pitches. The reference still sets the frequency inside the range even if it lies outside it. `Scala.cpp` uses Surge and turns it into each key's pitch as a fractional note
 (`Track::tune`, 128 of them; `Song::tune` for the sends).
 
 **What hears it.** A note's pitch is the table's (`Track::tuned`, at note-on, retrigger and a mono line's return),
@@ -4752,7 +4752,7 @@ second); SLENDRO (five near-equal steps, each key the nearest) and PELOG (seven,
 
 **Scala files.** SCL beside a picker imports a `.scl` (degrees in cents, with a point, or as ratios; `!` comments;
 named from its description) or a `.kbm` laid over the tuning there (map size, first and last key, middle key,
-reference key and frequency, the formal octave, the map, `x` unmapped). An imported tuning is listed after the
+reference key and frequency, the formal octave, the map, `x` unmapped). Surge reads both formats. The preview shows step count, range and reference frequency before Apply. Supply every entry of a keyboard map, with its reference on a mapped key. An imported tuning is listed after the
 built-ins.
 
 **The screen.** CHORDS: TUNING (the song's) and SCL beside CHORD. SOUND: the VOICE panel's title bar, TUNING (the
@@ -4773,7 +4773,7 @@ status).
 **The keys on screen** (branch s88-keys) show the selected track's tuning (its own, else the song's): each key
 whose pitch is off the nearest equal-tempered one by a cent or more has a small dot, above the key's middle when
 sharp (amber) and below when flat, as far as 6 px at 50 cents; its tooltip says what it sounds ("E4 sounds E4 -13.7
-cents", "C#4 sounds C4 +63.2 cents" in 19 equal). `D.tuningTable` is the engine's `tuningTable` in JavaScript.
+cents", "C#4 sounds C4 +63.2 cents" in 19 equal). The keyboard caches the 128 pitches returned by the engine’s `scala` command for the current tuning and song key.
 
 **Tests.** `s88tunings`: a held sine's frequency counted: no tuning is equal (A 440); JUST's third is 5/4 and its
 fifth 3/2 within half a cent, the root at its equal pitch, and it moves with the key; 19 EQUAL's key is 1200/19

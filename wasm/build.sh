@@ -25,6 +25,13 @@ if [ -n "$CLEAN" ] || [ "$(cat $OBJ/flags 2>/dev/null)" != "$STAMP" ]; then rm -
 STALE=""
 for n in $SRCS; do
   o=$OBJ/$n.o; d=$OBJ/$n.d
+  if [ "$n" = Scala ]; then
+    if [ ! -f "$o" ] || [ "$SRC/Scala.cpp" -nt "$o" ] || [ wasm/build.sh -nt "$o" ] ||
+       [ -n "$(find third_party/surge-tunings "$SRC" -name '*.h' -newer "$o" | head -1)" ]; then
+      $EMCC $CFLAGS -std=c++20 -fexceptions -fwasm-exceptions -Ithird_party/surge-tunings -c "$SRC/Scala.cpp" -o "$o"
+    fi
+    continue
+  fi
   if [ ! -f $o ] || [ ! -f $d ]; then STALE="$STALE $n"; continue; fi
   for f in $(sed -e 's/^[^:]*://' -e 's/\\$//' $d); do
     if [ ! -f "$f" ] || [ "$f" -nt $o ]; then STALE="$STALE $n"; break; fi
@@ -57,7 +64,7 @@ OBJS="$OBJS $(ls $OBJ/musl/*.o | tr '\n' ' ')"
 if [ -z "$STALE" ] && [ -f ui/s88engine.wasm ] && [ -z "$(find $OBJ/*.o wasm/post.js wasm/build.sh -newer ui/s88engine.wasm 2>/dev/null)" ]; then
   echo "up to date"; ls -l ui/s88engine.js ui/s88engine.wasm; exit 0
 fi
-$EMCC $CFLAGS $OBJS \
+$EMCC $CFLAGS -fexceptions -fwasm-exceptions $OBJS \
   --extern-post-js wasm/post.js -o ui/s88engine.js \
   -sMODULARIZE=1 -sEXPORT_NAME=S88Engine -sENVIRONMENT=web,worker,node \
   -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sMAXIMUM_MEMORY=2GB -sSTACK_SIZE=1MB \

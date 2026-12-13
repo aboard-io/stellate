@@ -54,17 +54,43 @@ A.tuningOpts = (t, first) => (first ? [first] : []).concat(D.TUNINGS.slice(first
 A.tuningAt = t => !t ? 0 : D.tuningIndex(t) > 0 ? D.tuningIndex(t) : D.TUNINGS.length; // (an imported one: after the built-ins)
 /** @type {(i: number) => Tuning | null} */
 const tuningOf = i => i > 0 && i < D.TUNINGS.length ? JSON.parse(JSON.stringify(D.TUNINGS[i].t)) : null;
-// a .scl (a new tuning) or a .kbm (laid over the one there): the song's, or the selected track's own
+// Keyboard and playback share the engine's table. Ignore late replies after a track or key change.
+/** @type {{tuning:Tuning,key:number,notes:number[]|null}|undefined} */
+let display;
+A.tuningTable = (tuning,key) => {
+  if (!tuning) return null;
+  if (display?.tuning !== tuning || display.key !== key) {
+    const request = display = {tuning,key,notes:null};
+    L.api('scala',{tuning,key}).then(r=>{
+      if (display === request && Array.isArray(r?.notes)) display.notes = r.notes;
+    });
+  }
+  return display.notes;
+};
+
 A.importTuning = async where => {
-  const f = await L.api('importFile', ['scl', 'kbm']); if (!f || !f.base64) return null;
-  const text = atob(f.base64), kbm = /\.kbm$/i.test(f.name || ''), s = M.song, T = where === 'track' ? ['tracks', U.track, 'tuning'] : ['tuning'];
-  const now = where === 'track' ? (s.tracks[U.track] || {}).tuning || s.tuning : s.tuning;
-  const t = kbm ? D.parseKbm(text, now) : D.parseScl(text, f.name);
-  if (!t) { Host.say(kbm && !now ? 'A keyboard map needs a scale first: import a .scl' : "Couldn't read " + (f.name || 'the file')); return null; }
-  C.exec('tuning.set', { where, t });
-  const first = t.first ?? 0, last = t.last ?? 127;
-  const range = first || last < 127 ? ' from ' + M.noteName(first) + ' to ' + M.noteName(last) : '';
-  Host.say((kbm ? 'Mapped ' : 'Tuned to ') + t.name + range + (where === 'track' ? ' on ' + s.tracks[U.track].name : ''));
+  const song=M.song, track=U.track, local=where==='track';
+  const current=local ? song.tracks[track]?.tuning || song.tuning : song.tuning;
+  const active=()=>M.song===song && (!local || U.track===track);
+  const file=await L.api('importFile',['scl','kbm']);
+  if (!file?.base64 || !active()) return null;
+  const format=/\.kbm$/i.test(file.name || '') ? 'kbm' : 'scl';
+  if (format==='kbm' && !current) { Host.say('Open a scale (.scl) before its keyboard map.'); return null; }
+  const result=await L.api('scala',{format,text:atob(file.base64),tuning:current,key:song.key});
+  if (!active()) return null;
+  if (!result?.tuning) {
+    Host.say(String(result?.problem || 'Could not open the tuning.').slice(0,160));
+    return null;
+  }
+  const t=/** @type {Tuning} */ (result.tuning);
+  t.name=(t.name.trim() || file.name || 'Scala').replace(/\.scl$/i,'').toUpperCase().slice(0,24);
+  const ref=t.ref ?? t.root ?? 60, hz=t.hz ?? 440*Math.pow(2,(result.notes[ref]-69)/12);
+  const range=M.noteName(t.first ?? 0)+' to '+M.noteName(t.last ?? 127);
+  const target=local ? song.tracks[track].name : 'the song';
+  Host.confirm({title:format==='kbm'?'KEYBOARD MAP':'SCALA SCALE',ok:'APPLY',
+    text:t.name+' · '+t.scale.length+' steps. '+M.noteName(ref)+' = '+Number(hz.toFixed(3))+' Hz. Tune '+range+' on '+target+'?'},()=>{
+    if (active()) C.exec('tuning.set',{where,t});
+  });
   return null;
 };
 
@@ -73,7 +99,7 @@ C.defs('global', [
   { id: 'song.tuning', args: { value: 'int' }, label: 'TUNING', short: 'TUNING', noIcon: 'a choice', tip: 'The song\'s tuning: equal, just, meantone, maqam, gamelan or a Scala file',
     get: c => A.tuningAt(c.s.tuning), gen: (c, r) => ({ value: rnd(r, D.TUNINGS.length) }),
     run: (c, a) => { if (a.value >= D.TUNINGS.length) return []; const t = tuningOf(a.value); Host.say('The song is in ' + D.TUNINGS[a.value].name + (t && t.keyed ? ' on ' + M.NOTE_NAMES[c.s.key || 0] : '')); return [O.set(['tuning'], t)]; } },
-  { id: 'tuning.set', args: { t: 'obj', where: 'str' }, label: 'A TUNING', noIcon: 'internal', when: (c, a) => !!a.t && (a.where !== 'track' || !!c.tr), tip: 'Set a tuning', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song', t: D.parseScl('X\n2\n700.0\n2/1', 'X') }),
+  { id: 'tuning.set', args: { t: 'obj', where: 'str' }, label: 'A TUNING', noIcon: 'internal', when: (c, a) => !!a.t && (a.where !== 'track' || !!c.tr), tip: 'Set a tuning', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song', t: {name:'X',scale:[700,1200],root:60} }),
     run: (c, a) => [O.set(a.where === 'track' ? ['tracks', c.t, 'tuning'] : ['tuning'], a.t)] },
   { id: 'tuning.import', args: { where: 'str' }, label: 'IMPORT SCALA', short: 'SCL', icon: 'import', tip: 'A Scala file: a scale, or a keyboard map over the tuning there', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
     run: (c, a) => { A.importTuning(a.where); } },

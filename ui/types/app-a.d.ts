@@ -735,6 +735,7 @@ interface S88AppApi {
   /** who follows the chords, said when one changes */
   followers(s: Song): string;
   /** a Scala file into the song's tuning or the selected track's */
+  tuningTable(t: Tuning | null | undefined, key: number): number[] | null;
   importTuning(where: string): Promise<null>;
   /** the sequence a scene plays */
   progOfScene(s: Song, sc: Scene | null | undefined): Prog;
