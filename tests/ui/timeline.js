@@ -81,6 +81,46 @@ module.exports = (H, assert) => {
       assert.strictEqual(vid.textOf(M.song,0,true,52,vid.pictureAt(M.song,0,52)),'NEWS');
     } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
   };
+  T['timeline: copy a saved generator into a layer default without changing linked scenes'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()};
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      C.exec('vid.speed',{ch:1,value:123});
+      C.exec('vid.knob',{ch:1,j:0,value:3});
+      C.exec('vid.capture',{ch:1,name:'BLUE HOUR'});
+      C.exec('vid.place',{ch:2,bar:2,generator:0});
+      C.exec('vid.place',{ch:2,bar:4,slot:-1});
+      C.exec('vid.fader',{ch:2,value:137});
+      const before=V.clone(M.song.video), saved=before.generators[0];
+      const choices=vid.sceneChoices(M.song,2);
+      assert.deepStrictEqual(choices,V.lo.sheetDef({kind:'videoScenes',i:2}).items.map(({on,...choice})=>choice));
+      assert.strictEqual(choices[0].hint,'COPY PLASMA');
+      assert.deepStrictEqual(choices[0].args,{ch:2,generator:0});
+      for (const args of [{},{slot:0,generator:0},{generator:-1},{generator:1}]) {
+        C.exec('vid.layer',{ch:2,...args});
+        assert.deepStrictEqual(M.song.video,before);
+      }
+      C.exec(choices[0].cmd,choices[0].args);
+      const copy=vid.chan(M.song,2);
+      assert.strictEqual(copy.gen,'PLASMA');
+      assert.strictEqual(copy.speed,123);
+      assert.deepStrictEqual(copy.k,saved.k);
+      assert.strictEqual(copy.name,undefined);
+      assert.strictEqual(copy.blend,before.channels[2].blend);
+      assert.strictEqual(copy.fader,137);
+      assert.deepStrictEqual(vid.cues(M.song),before.cues);
+      V.undo(); assert.deepStrictEqual(M.song.video,before);
+      const result=await window.S88Spl.run('vid.layer ch=2 generator=0',window.S88App.splHost);
+      assert(result.ok,result.error);
+      C.exec('vid.knob',{ch:2,j:0,value:1});
+      assert.strictEqual(vid.pictureAt(M.song,2,32).k[0],3);
+      assert.strictEqual(vid.pictureAt(M.song,2,64).k[0],1);
+      assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+      V.setSong(await H.L.songFromPNG(await H.L.songPNG('BLUE HOUR')));
+      assert.deepStrictEqual(vid.of(M.song).generators[0],saved);
+      assert.strictEqual(vid.pictureAt(M.song,2,64).k[0],1);
+    } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
+  };
   T['timeline: dissolve and wipe between a saved SPL generator and a title in either direction'] = async () => {
     const A=window.S88App, start=V.clone(M.song), ui={...vid.ui()}, saved={...H.U.spl}, tool=H.U.design.tool;
     try {

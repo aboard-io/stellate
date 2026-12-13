@@ -13,7 +13,7 @@ const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.flo
 A.WIDE.vid = 1;
 // ======================================================================= the commands
 const chGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ ch: rnd(r, 4) });
-const nth = (/** @type {CommandArgs} */ a) => ' (channel ' + ((a.ch | 0) + 1) + ')';
+const nth = (/** @type {CommandArgs} */ a) => ' (layer ' + ((a.ch | 0) + 1) + ')';
 // a channel's number: its range, its value now, its ops
 /** @type {(id: string, key: string, label: string, min: number, max: number, tip: string, fmt?: (v: number) => string) => VidNumSpec} */
 const num = (id, key, label, min, max, tip, fmt) => ({ id, args: { ch: 'int', value: 'num' }, label, noIcon: 'a number', tip: (c, a) => tip + nth(a), fmt,
@@ -78,8 +78,11 @@ vid.sceneChoices=(s,ch,bar)=>{
     const choice=vid.sceneChoice(s,slot);
     if (choice) items.push({...choice,cmd:bar==null?'vid.layer':'vid.place',args:bar==null?{ch,slot}:{ch,bar,slot}});
   }
+  vid.of(s).generators?.forEach((sc,generator)=>items.push({
+    cmd:bar==null?'vid.layer':'vid.place',args:bar==null?{ch,generator}:{ch,bar,generator},
+    label:sc.name,icon:'pVid',hint:bar==null?'COPY '+sc.gen:sc.gen
+  }));
   if (bar!=null) {
-    vid.of(s).generators?.forEach((sc,generator)=>items.push({cmd:'vid.place',args:{ch,bar,generator},label:sc.name,icon:'pVid',hint:sc.gen}));
     items.push({cmd:'vid.place',args:{ch,bar,slot:-1},label:'LAYER DEFAULT',icon:'pVid'});
   }
   return items;
@@ -175,7 +178,7 @@ const bind = (id, args, extra) => Object.assign(C.bind(id, args), R[id] || {}, e
 const CHCOL = ['t0', 't2', 't4', 't6'];
 // what the page's drawing reads
 C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.range; delete d.fmt; return d; }).concat([
-  choice('vid.gen', 'gen', 'SOURCE', vid.GENS, 'What the channel draws'),
+  choice('vid.gen', 'gen', 'GENERATOR', vid.GENS, 'What the layer draws between scene changes'),
   choice('vid.blend', 'blend', 'BLEND', vid.BLENDS, 'How the channel goes over the channels before it'),
   choice('vid.font', 'font', 'FONT', vid.FONTS, 'The typeface WORDS is set in'),
   choice('vid.look', 'look', 'LOOK', vid.LOOKS, 'How WORDS is finished. Chrome, airbrushed, neon or flat'),
@@ -225,7 +228,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     } },
   { id: 'vid.showMusic', args: {}, label: 'MUSIC', icon: 'pSong', tip: 'Show the instruments above the picture channels. Line up a cue with a musical entrance.',
     on: () => !!vid.ui().showMusic, gen: () => ({}), run: () => { const ui = vid.ui(); ui.showMusic = !ui.showMusic; } },
-  { id: 'vid.sel', args: { ch: 'int' }, label: 'A CHANNEL', noIcon: 'its strip', tip: (c, a) => 'Show the channel\'s card' + nth(a), on: (c, a) => vid.ui().sel === (a.ch | 0), gen: chGen, run: (c, a) => { vid.ui().sel = Host.clamp(a.ch | 0, 0, 3); } },
+  { id: 'vid.sel', args: { ch: 'int' }, label: 'SELECT LAYER', noIcon: 'its strip', tip: (c, a) => 'Show the layer settings' + nth(a), on: (c, a) => vid.ui().sel === (a.ch | 0), gen: chGen, run: (c, a) => { vid.ui().sel = Host.clamp(a.ch | 0, 0, 3); } },
   { id:'vid.join',label:'SPLICE',icon:'filmMotion',args:{k:'int',value:'int',beats:'int?'},
     tip:'Cut, dissolve or wipe from the previous scene on this layer',
     opts:()=>['CUT','DISSOLVE','WIPE'],gen:cueGen(()=>({value:1})),
@@ -359,15 +362,26 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const ops=vid.setOps(c.s,['cues'],cues);
       return edge ? ops : vid.then(c.s,ops,t=>vid.showOps(t,a.ch,c.s));
     } },
-  { id:'vid.layer',args:{ch:'int',slot:'int'},label:'LAYER DEFAULT',icon:'filmMotion',
-    tip:(c,a)=>'Set the default picture for layer '+(a.ch+1)+' and keep its cuts and wipes',
-    when:(c,a)=>a.ch>=0 && a.ch<4 && a.slot>=0 &&
-      (!!vid.clips(c.s)[a.slot] || A.motion.slotScene(c.s,a.slot)>=0),
+  { id:'vid.layer',args:{ch:'int',slot:'int?',generator:'int?'},label:'LAYER DEFAULT',icon:'filmMotion',
+    tip:(c,a)=>a.generator!=null ? 'Copy the settings to layer '+(a.ch+1)+'. The saved scene stays unchanged.' :
+      'Set the default picture for layer '+(a.ch+1)+' and keep its cuts and wipes',
+    when:(c,a)=>a.ch>=0 && a.ch<4 && (a.generator!=null ?
+      a.slot==null && !!vid.of(c.s).generators?.[a.generator] :
+      a.slot>=0 && (!!vid.clips(c.s)[a.slot] || A.motion.slotScene(c.s,a.slot)>=0)),
     whyNot:()=> 'Choose a scene with a picture', gen:()=>({ch:0,slot:0}),
     run:(c,a)=>{
-      const k=vid.knobs(c.s,a.ch).slice(); k[5]=k[6]=k[7]=0;
       const old=vid.chan(c.s,a.ch);
-      const ch={...old,gen:'CLIP',clip:a.slot,mute:0,fader:old.fader || 255,speed:64,loopA:0,loopB:0,ping:0,k};
+      const saved=vid.of(c.s).generators?.[a.generator??-1];
+      const ch={...old,mute:0,fader:old.fader || 255};
+      if (saved) {
+        // Bar placements follow the scene. A layer default is an editable copy.
+        const {gen,seed,speed,text,font,look,prog,k}=saved;
+        Object.assign(ch,{gen,seed,speed,text,font,look,prog,k:k.slice()});
+        Host.say(saved.name+' copied to layer '+(a.ch+1)+'.');
+      } else {
+        const k=vid.knobs(c.s,a.ch); k[5]=k[6]=k[7]=0;
+        Object.assign(ch,{gen:'CLIP',clip:a.slot,speed:64,loopA:0,loopB:0,ping:0,k});
+      }
       vid.ui().sel=a.ch; vid.ui().cue=-1;
       return vid.setOps(c.s,['channels',a.ch],ch);
     } },
@@ -411,7 +425,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     run: () => { const u = /** @type {VidUi & { fullAt?: number }} */ (vid.ui()); u.full = u.full ? 0 : 1; u.fullAt = Host.now(); } },
   { id: 'vid.fullOff', args: {}, shadows: ['aud.stop'], label: 'LEAVE FULL SCREEN', icon: 'left', keys: ['esc'], tip: 'Back to the VID page', when: () => !!vid.ui().full, gen: () => ({}), run: () => { vid.ui().full = 0; } },
   // the source's page: its own settings, its presets, RANDOM
-  { id: 'vid.knob', args: { ch: 'int', j: 'int', value: 'num' }, label: 'SOURCE SETTING', noIcon: 'a number', tip: (c, a) => { const d = vid.knobList(c.s, a.ch | 0)[a.j | 0]; return (d && d.tip ? d.tip : 'A setting of the source') + nth(a); },
+  { id: 'vid.knob', args: { ch: 'int', j: 'int', value: 'num' }, label: 'GENERATOR SETTING', noIcon: 'a number', tip: (c, a) => { const d = vid.knobList(c.s, a.ch | 0)[a.j | 0]; return (d && d.tip ? d.tip : 'A setting of the source') + nth(a); },
     when: (c, a) => { const d = vid.knobList(c.s, a.ch | 0)[a.j | 0]; return !!d && !d.unused; }, get: (c, a) => vid.knobs(c.s, a.ch | 0)[a.j | 0],
     gen: (c, r) => { const i = rnd(r, 4), l = vid.knobList(c.s, i).map((d, j) => d.unused ? -1 : j).filter(j => j >= 0); return l.length ? { ch: i, j: l[rnd(r, l.length)], value: rnd(r, 9) } : null; },
     run: (c, a) => { const d = vid.knobList(c.s, a.ch | 0)[a.j | 0]; if (!d || d.unused) return []; return vid.knobOps(c.s, a.ch | 0, a.j | 0, Host.clamp(Math.round(+a.value || 0), 0, d.opts ? d.opts.length - 1 : /** @type {number} */ (d.max))); } },
@@ -420,7 +434,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     when: (c, a) => !!(vid.PRESETS[vid.get(c.s, a.ch | 0, 'gen')] || [])[a.k | 0], gen: (c, r) => ({ ch: rnd(r, 4), k: rnd(r, 4) }), run: (c, a) => vid.presetOps(c.s, a.ch | 0, a.k | 0) },
   { id: 'vid.random', args: { ch: 'int' }, label: 'RANDOM', icon: 'dice', tip: (c, a) => 'New settings and seed, within sensible limits' + nth(a), gen: chGen,
     run: (c, a) => vid.randomOps(c.s, a.ch | 0, Math.random) },
-  { id: 'vid.source', args: { ch: 'int' }, label: 'SOURCE PAGE', icon: 'right', tip: (c, a) => 'Open settings and presets for ' + vid.get(c.s,a.ch|0,'gen') + nth(a), gen: chGen,
+  { id: 'vid.source', args: { ch: 'int' }, label: 'GENERATOR SETTINGS', icon: 'right', tip: (c, a) => 'Open settings and presets for ' + vid.get(c.s,a.ch|0,'gen') + nth(a), gen: chGen,
     run: (c, a) => { const u = vid.ui(); u.sel = Host.clamp(a.ch | 0, 0, 3); u.view = 6; } },
   // WIPES: a wipe tried on the picture without a cue (the picked channel wiped in once, over a second)
   { id: 'vid.wipeTry', args: { value: 'int', k:'int?' }, label: 'TRY', icon: 'play', tip: (c, a) => 'Run ' + vid.wipeName(a.value | 0) + ' once on the picture', gen: (c, r) => ({ value: rnd(r, 32) }),
@@ -482,7 +496,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id: 'vid.cuePlay', needs: cueNeeds, args: { k: 'int' }, label: 'PLAY THE CUE', icon: 'play', tip: (c, a) => 'Play from the bar before cue ' + ((a.k | 0) + 1) + ', to see it', gen: cueGen(() => ({})),
     run: (c, a) => { const q = vid.cues(c.s)[a.k | 0]; if (q) A.transport({ type: 'LOCATE', bar: Math.max(0, q.bar - 1) }); } },
   { id: 'vid.cueDel', needs: cueNeeds, args: { k: 'int' }, label: 'DELETE CUE', icon: 'del', tip: 'Delete the cue', gen: cueGen(() => ({})), run: (c, a) => vid.cueDelOps(c.s, a.k | 0) },
-  cueChoice('vid.cueCh', 'ch', 'CHANNEL', ['1', '2', '3', '4'], 'The channel the cue moves', true),
+  cueChoice('vid.cueCh', 'ch', 'LAYER', ['1', '2', '3', '4'], 'The layer this cue changes', true),
   cueChoice('vid.cueBcol', 'bcol', 'BORDER COLOUR', vid.BCOLS, 'The colour of the band along the edge', true),
   { id: 'vid.cueRev', needs: cueNeeds, args: { k: 'int' }, label: 'REVERSE', icon: 'flip', tip: 'The wipe run the other way. An iris closes instead', on: (c, a) => !!((vid.cues((c || C.ctx()).s)[a.k | 0] || {}).rev),
     gen: cueGen(() => ({})), run: (c, a) => vid.cueSetOps(c.s, a.k | 0, 'rev', (vid.cues(c.s)[a.k | 0] || {}).rev ? 0 : 1) },

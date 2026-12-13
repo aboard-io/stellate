@@ -96,9 +96,12 @@ function pictureRows(/** @type {number} */ w, /** @type {number} */ room) {
 }
 function channelRows() {
   const s = M.song, i = vid.ui().sel | 0, a = { ch: i }, gen = vid.get(s, i, 'gen'), list = vid.knobList(s, i), pre = vid.PRESETS[gen] || [], env = !!vid.get(s, i, 'env.on');
-  const rows = /** @type {any[]} */ ([chans(), { row: [pick('vid.gen', a, 'SOURCE'), btn('vid.random', a, pre.length ? 'RANDOM' : 'NEW SEED', 'dice')] }]);
-  if (gen!=='CLIP') rows.push(btn('vid.capture',a,'SAVE AS SCENE','filmMotion'));
-  if (A.motion.pictureSlots(s).length) rows.push(btn('lo.sheet',{kind:'videoScenes',i},'CHOOSE SCENE','filmMotion',{leads:['vid.layer']}));
+  const rows = /** @type {any[]} */ ([chans(), { row: [pick('vid.gen', a, 'TYPE'), btn('vid.random', a, pre.length ? 'RANDOM' : 'NEW SEED', 'dice')] }]);
+  const scenes=[];
+  if (vid.of(s).generators?.length || A.motion.pictureSlots(s).length)
+    scenes.push(btn('lo.sheet',{kind:'videoScenes',i},'SET SCENE','caret',{leads:['vid.layer']}));
+  if (gen!=='CLIP') scenes.push(btn('vid.capture',a,'SAVE AS SCENE','filmMotion'));
+  if (scenes.length) rows.push({row:scenes});
   const block=vid.layerBlock(s,i);
   if (block) rows.splice(1,0,{row:[{label:block.label},btn(block.cmd,a,block.action,'vidSolo',{tip:block.tip,on:false})]});
   for (let k = 0; k < pre.length; k += 4) rows.push({ row: pre.slice(k, k + 4).map((p, j) => btn('vid.preset', { ch: i, k: k + j }, p[0], null)) });
@@ -232,14 +235,16 @@ function cuesRows() {
   l.forEach((q, k) => { const a = { k }, cut = /^CUT/.test(q.do), words = q.do === 'WORDS';
     if (jumpCue===k) jumpRow=rows.length;
     rows.push({ head: 'CUE ' + (k + 1) + (now[q.ch & 3] === k || said[q.ch & 3] === k ? ' · PLAYING' : '') });
-    rows.push({ row: [num('vid.cueBar', a, 'BAR', { fmt: (/** @type {number} */ v) => String(v + 1) }), pick('vid.cueCh', a, 'CH'), Object.assign(pick('vid.cueDo', a, ''), { w: '2fr' })] });
+    rows.push({ row: [num('vid.cueBar', a, 'BAR', { fmt: (/** @type {number} */ v) => String(v + 1) }), pick('vid.cueCh', a, 'LAYER'), Object.assign(pick('vid.cueDo', a, ''), { w: '2fr' })] });
     if (/IN$/.test(q.do)) {
       const chosen=q.generator!=null ? vid.of(M.song).generators?.[q.generator] : null;
       const scene=(q.slot??-1)>=0 ? vid.sceneChoice(M.song,Number(q.slot)) : null;
-      rows.push(btn('lo.sheet',{kind:'videoScenes',k},'SCENE   '+(chosen?.name || scene?.label || 'LAYER DEFAULT'),
-        scene?.icon || 'pVid',{leads:['vid.place']}));
-      if (q.generator!=null && vid.of(M.song).generators?.[q.generator])
-        rows.push(field('vid.generatorName',{generator:q.generator},24));
+      const change=btn('lo.sheet',{kind:'videoScenes',k},chosen?'CHANGE SCENE':'SCENE   '+(scene?.label || 'LAYER DEFAULT'),
+        scene?.icon || 'pVid',{leads:['vid.place']});
+      if (chosen) {
+        rows.push({row:[change,{label:chosen.gen,col:'g5',w:80}]},
+          {row:[{label:'RENAME',col:'g5',w:56},field('vid.generatorName',{generator:q.generator},24)]});
+      } else rows.push(change);
       if (vid.joinLimit(M.song,q)) rows.push(pick('vid.join',a,'SPLICE'));
       if (C.can('vid.independent',a)) {
         rows.push(btn('vid.independent',a,'MAKE INDEPENDENT','dup'),btn('lo.sheet',{kind:'clipMangles',k},'MANGLE','flip',{leads:['vid.mangle']}));
@@ -309,7 +314,7 @@ function blocksRows() {
 }
 const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
   ['pic', 'PICTURE', () => [], ['vid.full', 'vid.fader', 'vid.mute', 'vid.solo', 'vid.sel']],
-  ['chan', 'CHANNEL', channelRows, ['vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
+  ['chan', 'LAYER', channelRows, ['vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
     'motion.layer', 'vid.from', 'vid.env', 'vid.level', 'vid.trig', 'vid.a', 'vid.d', 'vid.s', 'vid.r']],
   ['setup', 'SETUP', setupRows, ['vid.fps', 'vid.wide', 'vid.screen', 'vid.aa', 'vid.pulse', 'vid.depth', 'vid.trails', 'vid.echo', 'vid.echoMix', 'vid.scan', 'vid.cart', 'vid.disk', 'vid.kara', 'vid.karaBars', 'vid.karaFrom', 'vid.karaSing', 'vid.render']],
   ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],

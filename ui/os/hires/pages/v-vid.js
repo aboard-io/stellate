@@ -710,7 +710,7 @@ function card(i, x, y, w, h, s) {
   if (h < 60) return;
   G.fill(x, y, w, h, 'g12'); G.frame(x, y, w, h, 'g8');
   const gen = vid.get(s, i, 'gen');
-  K.label('vid.card', x + 8, y + 11, w - 120, 'CHANNEL ' + (i + 1) + ' · ' + gen, 'ink', 'title');
+  K.label('vid.card', x + 8, y + 11, w - 120, 'LAYER ' + (i + 1) + ' · ' + gen, 'ink', 'title');
   K.button('vid.source' + i, x + w - 104, y + 3, 98, 18, { cmd: 'vid.source', args: { ch: i }, label: 'EDIT' });
   const cs = K.cols(x + 8, w - 16, ['1fr', '1fr'], 10), row = (/** @type {number} */ k) => y + 24 + k * 22;
   timing(s, i, String(i), cs, row(0));
@@ -747,7 +747,7 @@ function extras(i, x, y, w, s, gen) {
     K.field('vid.loopA' + i, q[1][0], y, q[1][1], 18, bind('vid.loopA', { ch: i }, { label: null }));
     K.field('vid.loopB' + i, q[2][0], y, q[2][1], 18, bind('vid.loopB', { ch: i }, { label: null }));
     K.button('vid.ping' + i, q[3][0], y, q[3][1], 18, { cmd: 'vid.ping', args: { ch: i }, icon: 'loop' });
-  } else K.elide('vid.hint' + i, x, y + 9, w, vid.knobList(M.song, i).length ? 'SOURCE  ·  ' + vid.knobList(M.song, i).filter(d => !d.unused).map(d => d.label).join(', ') : 'CHANGE SEED FOR A DIFFERENT PICTURE', 'g5', 'small');
+  } else K.elide('vid.hint' + i, x, y + 9, w, vid.knobList(M.song, i).length ? 'EDIT  ·  ' + vid.knobList(M.song, i).filter(d => !d.unused).map(d => d.label).join(', ') : 'CHANGE SEED FOR A DIFFERENT PICTURE', 'g5', 'small');
 }
 
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {string} title */
@@ -763,7 +763,9 @@ function source(x, y, w, h, s) {
   if (block) K.button('vid.restore',x+w-208,y+3,96,18,{cmd:block.cmd,args:{ch:i},
     label:block.action,icon:'vidSolo',tip:block.tip,on:false});
   K.seg('vid.srcCh', x + w - 106, y + 3, 100, 18, { items: CH.map(k => ({ cmd: 'vid.sel', args: { ch: k }, label: String(k + 1) })), col: 'amber', ink: 'black', idOf: k => 'vid.srcCh' + k });
-  K.pick('vid.srcGen', x + 8, y + 26, w - 16, 18, bind('vid.gen', { ch: i }, { label: 'SOURCE', lw: 58, opts: vid.GENS }));
+  K.pick('vid.srcGen', x + 8, y + 26, w - 118, 18, bind('vid.gen', { ch: i }, { label: 'TYPE', lw: 40, opts: vid.GENS }));
+  K.menuButton('vid.srcScenes',x+w-106,y+26,98,18,{cmd:'vid.scenes',label:'SET SCENE',icon:'caret',menuW:264,
+    tip:'Choose a layer default or save these settings as a scene.',items:()=>pictureMenu(s,i)});
   let ry = y + 50;
   if (pre.length) {
     for (let start=0; start<pre.length; start+=4) {
@@ -974,10 +976,10 @@ function cues(x, y, w, h, s) {
   K.button('vid.cueAdd', x + w - 98, y + 3, 90, 18, { cmd: 'vid.cueAdd', label: 'ADD', icon: 'plus' });
   K.button('vid.cueWords', x + w - 192, y + 3, 90, 18, { cmd: 'vid.cueWords', label: 'WORDS', icon: 'plus' });
   const cs = K.cols(x + 12, w - 20, [40, 32, 76, '1fr', 34, 18, 18], 3), hy = y + 32;
-  ['BAR', 'CH', 'DOES', 'WIPE / WORDS', 'BEATS'].forEach((t, j) => K.label('vid.ch.' + j, cs[j][0], hy, cs[j][1], t, 'g5', 'small'));
+  ['BAR', 'LAYER', 'DOES', 'WIPE / WORDS', 'BEATS'].forEach((t, j) => K.label('vid.ch.' + j, cs[j][0], hy, cs[j][1], t, 'g5', 'small'));
   const l = vid.cues(s), play = vid.playing(), now = play ? vid.cueNow(s, vid.pos()) : [-1, -1, -1, -1], said = play ? vid.cueWordsNow(s, vid.pos()) : [-1, -1, -1, -1];
-  if (!l.length) K.elide('vid.cnone', x + 8, hy + 24, w - 16, 'NO CUES: EVERY CHANNEL IN, ALL THE SONG', 'g5', 'small');
-  else K.elide('vid.cnow', x + 8, y + h - 15, w - 16, play ? 'NOW BAR ' + (Math.floor(vid.pos() / 16) + 1) + '. THE CUES IN FORCE ARE MARKED' : 'STOPPED, EVERY CHANNEL IS IN AND SAYS ITS OWN. PLAY TO SEE THE CUES', 'g5', 'small');
+  if (!l.length) K.elide('vid.cnone', x + 8, hy + 24, w - 16, 'ALL LAYERS RUN FOR THE WHOLE SONG', 'g5', 'small');
+  else K.elide('vid.cnow', x + 8, y + h - 15, w - 16, play ? 'NOW BAR ' + (Math.floor(vid.pos() / 16) + 1) + '. THE CUES IN FORCE ARE MARKED' : 'PLAY TO FOLLOW THE CUES', 'g5', 'small');
   l.forEach((cue, k) => {
     const ry = hy + 10 + k * 22, cut = /^CUT/.test(cue.do), words = cue.do === 'WORDS';
     if (now[cue.ch & 3] === k || said[cue.ch & 3] === k) G.fill(x + 6, ry, 3, 18, CHCOL[cue.ch & 3]);

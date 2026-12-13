@@ -374,6 +374,8 @@ The catalog check parses the source, checks imports and verifies that menu entri
 
 On a layer with a built-in generator, title or installed SPL picture, run `vid.capture ch=0 name="AFTERGLOW"`. The layer’s existing entrances that use its default picture now point to that scene. The first saved generator is number zero. Use `vid.place ch=1 bar=4 generator=0` to show it on layer two from bar five. Rename every appearance with `vid.generatorName generator=0 value="DUSK"`. To follow the layer default again, use `vid.place ch=1 bar=4 slot=-1`.
 
+To make a variation, choose **Set Scene** in Generator Settings or on the touch display’s **Layer** page. The arrow beside a layer in Sequence opens the same choices. Pick **DUSK** marked **Copy**. In SPL, use `vid.layer ch=1 generator=0`. Change the speed on layer two. At bar five the linked scene still plays at its saved speed. The copy plays wherever that layer uses its default.
+
 ## Record a control as SPL
 
 1. Put a painting in Sequence twice. Choose its second clip and open the console with the backtick key. On touch, choose More, then Console.

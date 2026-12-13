@@ -5,7 +5,7 @@
   "about": [
     "Open SCENES and choose NEW PAINT. Draw a mark on the left of the canvas. In SEQUENCE, click layer 1, then bar 1 on the ruler. Choose SCENE AT BAR 1 and pick your painting.",
     "Place it again at bar 3. Select that clip and choose MANGLE, then MIRROR. Drag across bar 3 on the ruler. Does the jump feel like an answer to the first picture? Change CUT to DISSOLVE and watch the two overlap.",
-    "On touch, open CUES and tap the scene name under a cut. The heading shows the layer and bar. The current scene is blue. Choose another picture to replace it, or open MANGLE to change just this appearance."
+    "On touch, open CUES. Tap the scene name or CHANGE SCENE under a cut. The heading shows the layer and bar. The current scene is blue. RENAME changes the saved name everywhere. For a drawing or animation, use MANGLE to change just this appearance."
   ],
   "areas": [
     {
@@ -17,7 +17,7 @@
     {
       "name": "KEEP A GENERATOR",
       "where": "SEQUENCE, above the layers",
-      "text": "Select a layer playing a generator such as Plasma. Choose SAVE AS SCENE. Give the scene a name at its entrance. Change the layer default and play the entrance again. The saved scene keeps its own settings. Choose LAYER DEFAULT from CHANGE SCENE to follow the layer again.",
+      "text": "Select a layer playing Plasma. Choose SAVE AS SCENE and name it at its entrance. On another layer, open the arrow beside its number and pick the scene marked COPY. On touch, use LAYER then SET SCENE. Slow the copy down. The saved scene keeps its speed. To use that version at a particular bar, choose SCENE AT BAR.",
       "cmds": [
         "vid.capture",
         "vid.generatorName"
@@ -62,13 +62,13 @@
     {
       "name": "MIX",
       "where": "the four strips in MIX",
-      "text": "Use the crossed eye to mute a picture without moving its fader. Select the open eye to solo a channel. Select a second eye to see the two together. Mute takes priority. If a picture disappears, open Source and choose Unmute or Join Solo. The fader controls opacity, Blend sets how the layers combine and Notes links a track to the picture.",
+      "text": "Use the crossed eye to mute a picture without moving its fader. Select the open eye to solo a layer. Select a second eye to see the two together. Mute takes priority. If a picture disappears, open Generator Settings and choose Unmute or Join Solo. The fader controls opacity, Blend sets how the layers combine and Notes links a track to the picture.",
       "cmds": ["vid.sel", "vid.gen", "vid.mute", "vid.from"]
     },
     {
-      "name": "THE CHANNEL'S CARD",
+      "name": "LAYER CONTROLS",
       "where": "the MIX view, under the strips",
-      "text": "Choose Source to see presets and controls for this picture. Change Seed for a different shape or colour. Speed 64 plays at normal speed. Move changes position, size and angle. To bring the picture in with each note, choose a track under Notes and turn on Envelope. Try Level to follow the loudness of the track.",
+      "text": "Choose EDIT to see presets and controls for this picture. Change Seed for a different shape or colour. Speed 64 plays at normal speed. Move changes position, size and angle. To bring the picture in with each note, choose a track under Notes and turn on Envelope. Try Level to follow the loudness of the track.",
       "cmds": ["vid.source", "vid.seed", "vid.speed", "vid.env", "vid.a", "vid.d", "vid.s", "vid.r", "vid.trig", "vid.level"]
     },
     {
@@ -84,7 +84,7 @@
       "cmds": ["vid.text", "vid.font", "vid.look", "vid.clip", "vid.loopA", "vid.loopB", "vid.ping"]
     },
     {
-      "name": "SOURCE",
+      "name": "GENERATOR SETTINGS",
       "where": "MORE > GENERATOR SETTINGS",
       "text": "Choose a layer by number. Try a preset or press RANDOM for a new starting point. Change SPEED to slow the movement. Drag the envelope handles to make a picture bloom with each note, then shorten the release until the light goes out between notes. The last line shows which track drives the picture.",
       "cmds": ["vid.preset", "vid.random", "vid.knob"]
@@ -92,7 +92,7 @@
     {
       "name": "DESIGNS",
       "where": "MORE > GENERATOR SETTINGS, under the settings, once the song has picture designs",
-      "text": "Choose USER and pick THE DESIGN IT DRAWS to make a picture. ITS EFFECT changes that picture. ITS OWN WIPE sets the transition a cue uses when you choose ITS OWN on the WIPES sheet. The pencil opens the wiring. The angle brackets open the program in SCRIPT. Try a change in the preview. UPDATE applies your changes. COPY gives this channel a separate design when another channel shares the original.",
+      "text": "Choose USER and pick THE DESIGN IT DRAWS to make a picture. ITS EFFECT changes that picture. ITS OWN WIPE sets the transition a cue uses when you choose ITS OWN on the WIPES sheet. The pencil opens the wiring. The angle brackets open the program in SCRIPT. Try a change in the preview. UPDATE applies your changes. COPY gives this layer a separate design when another layer shares the original.",
       "cmds": ["vid.prog", "vid.fx", "vid.wprog"]
     },
     {
@@ -140,7 +140,7 @@
     {
       "name": "1980s PICTURE LOOPS",
       "where": "VID, Motion or 3D, an empty scene",
-      "text": "Point at a picture or use the arrows on a small screen. Open Peak hold. Count four twice. Turn off 1, 3, 5 and 7. The meters lift on beats 2 and 4 of each bar, a backbeat you can see. Try the opposite. Which feels stronger? Run puts the loop on channel 1. Choose Controls in Motion to reopen the switches. Script opens the program itself.",
+      "text": "Point at a picture or use the arrows on a small screen. Open Peak hold. Count four twice. Turn off 1, 3, 5 and 7. The meters lift on beats 2 and 4 of each bar, a backbeat you can see. Try the opposite. Which feels stronger? Run puts the loop on layer 1. Choose Controls in Motion to reopen the switches. Script opens the program itself.",
       "cmds": []
     },
     {
@@ -176,7 +176,7 @@
     {
       "name": "WIPES",
       "where": "the right side, the WIPES view",
-      "text": "Choose a wipe cue, then a shape. Set Edge to 4 and choose Gold. Try shows the stripe moving across the cue's channel. Soft blurs the edge. Reverse changes direction. Without a cue, Try uses the selected channel. Pick Blinds 8/135 and press Script. Pause halfway. Set Slats to 9 and turn Phase to tilt the edges. Run saves the wipe on this channel. Choose Its own on the cue to use your version.",
+      "text": "Choose a wipe cue, then a shape. Set Edge to 4 and choose Gold. Try shows the stripe moving across the cue's layer. Soft blurs the edge. Reverse changes direction. Without a cue, Try uses the selected layer. Pick Blinds 8/135 and press Script. Pause halfway. Set Slats to 9 and turn Phase to tilt the edges. Run saves the wipe on this layer. Choose Its own on the cue to use your version.",
       "cmds": ["vid.wipeFam", "vid.wipePage", "vid.wipeTry", "vid.cueSoft", "vid.cueBorder", "vid.cueBcol", "vid.cueRev"]
     },
     {
@@ -206,10 +206,10 @@
     {
       "title": "Put a name over a moving picture",
       "steps": [
-        "Put a moving picture on channel 2. Leave channel 1 free for the title.",
+        "Put a moving picture on layer 2. Leave layer 1 free for the title.",
         "Choose an empty Motion scene. Open Lower third in 1980s Broadcast.",
-        "In Preview, type a name and place. Try a longer name and watch the letters shrink to fit. Run puts the title on channel 1.",
-        "Watch the two channels together. Colour zero on the title lets the moving picture show through.",
+        "In Preview, type a name and place. Try a longer name and watch the letters shrink to fit. Run puts the title on layer 1.",
+        "Watch the two layers together. Colour zero on the title lets the moving picture show through.",
         "Open Controls in Motion. Change the name and adjust Height to leave the subject visible. Choose Update. Undo restores both."
       ]
     },
@@ -225,10 +225,10 @@
       ]
     },
     {
-      "title": "Make a channel follow the bass",
+      "title": "Make a layer follow the bass",
       "steps": [
         "Choose MIX and click the layer's strip.",
-        "Set its SOURCE, then set NOTES to the bass track.",
+        "Choose a picture, then set NOTES to the bass track.",
         "On its card, press ENVELOPE so it shows only while the notes play.",
         "Shape it with ATTACK, DECAY, SUSTAIN and RELEASE."
       ]
@@ -236,8 +236,8 @@
     {
       "title": "Put words on the picture",
       "steps": [
-        "Set a channel's SOURCE to WORDS.",
-        "Type what it says on its card; a / starts the second line.",
+        "In Generator Settings, choose a layer and set Type to Words.",
+        "Type a title. Use / to start a second line.",
         "Pick a FONT and a LOOK."
       ]
     },
@@ -246,14 +246,14 @@
       "steps": [
         "Open MORE, choose LIBRARY and click a film.",
         "Pick the slot it goes into and press PUT IN.",
-        "Set a channel's SOURCE to CLIP and pick that slot."
+        "In Generator Settings, set Type to Clip and pick that slot."
       ]
     },
     {
-      "title": "Wipe a channel in on a bar",
+      "title": "Wipe a layer in on a bar",
       "steps": [
         "Open MORE, choose CUES and press ADD.",
-        "Set its BAR, its CHANNEL, and DOES to WIPE IN.",
+        "Choose the bar and layer. Set Does to Wipe In.",
         "Click the wipe's name and pick a wipe on the sheet.",
         "Press the cue's play button to see it."
       ]
@@ -261,8 +261,8 @@
     {
       "title": "Change a title bar by bar",
       "steps": [
-        "Give a channel the WORDS source and set its blend to KEY.",
-        "Open MORE, choose CUES and press WORDS: a cue on bar 1, for that channel.",
+        "In Mix, choose Words for a layer and set Blend to Key.",
+        "Open MORE, choose CUES and press WORDS to add a cue on bar 1 for that layer.",
         "Type what it says on the cue's row. A / starts a second line.",
         "Press WORDS again for the next title, and set its BAR.",
         "Play: each title comes in on its bar."
