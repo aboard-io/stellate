@@ -378,7 +378,7 @@ const mangleButtons=mode=>({
 A.studioControls={
   bassMangles:mangleButtons(1),
   drumMangles:mangleButtons(3),
-  parts:{fn:'part',key:'track',allowed:[0,1,2],max:3},
+  parts:{fn:'part',lengthFn:'looppart',key:'track',allowed:[0,1,2],max:3},
   tools:{fn:'stepbutton',key:'action',allowed:['hit','accent','velocity'],max:3},
   timing:{fn:'timebar',key:'key',allowed:['swing'],max:1},
   sends:{fn:'sendbar',key:'slot',allowed:[0,1,2],max:3},
@@ -386,7 +386,29 @@ A.studioControls={
   pads:{fn:'padbutton',key:'pad',allowed:[0,1,2,3,4,5,6,7],max:8},
   sliders:{fn:'tone',take:{fn:'takebar',allowed:['cut','res','drive','fenv','age']},key:'key',allowed:['cut','res','drive','fenv','glide','age','width','level'],max:4}
 };
-const studioFields=['kind','title','kit','voice','group','hints','recordLabel',...Object.keys(A.studioControls)];
+A.studioHints={
+  drums:'How to enter a drum hit',
+  start:'What to try with one section',
+  song:'What to try with several sections',
+  bass:'How to enter a note on an empty step',
+  note:'What to try on a step with a note'
+};
+A.studioFields={
+  kind:'Use "loop" for a studio with patterns and sections',
+  title:'Save name, 1 to 7 capitals or digits. Start with a letter.',
+  kit:'Factory drum kit. Try "BOOM".',
+  voice:'Factory mono voice. Try "ACID BOX".',
+  group:'Heading for the sound controls',
+  hints:'Short instructions for drums, start, song, bass and note',
+  recordLabel:'Record button text, up to 14 characters'
+};
+for (const [name,rule] of Object.entries(A.studioControls)) {
+  const count=rule.max===1?'1':'1 to '+rule.max;
+  const call=rule.fn+'('+rule.key+', label)';
+  A.studioFields[name]=count+(rule.max===1?' control   ':' controls   ')+call+
+    (rule.take?' or '+rule.take.fn+'('+rule.key+', label)':'')+
+    (rule.lengthFn?' or '+rule.lengthFn+'(track, label, steps)':'');
+}
 /** @param {any} map @param {string} name */
 const studioField=(map,name)=>map?.k==='map'?map.kv.find((/** @type {any[]} */ pair)=>pair[0]===name)?.[1]:undefined;
 /** @param {any} expr */
@@ -402,18 +424,23 @@ A.studioIssue=(parsed,spec)=>{
   /** @param {any} node @param {string} error */
   const at=(node,error)=>({line:node?.line || decl?.line || 1,error});
   if (!decl && !spec) return null;
-  if (root?.k==='map') {
+  const field=(/** @type {string} */ name)=>studioField(root,name);
+  for (const [map,help,prefix] of /** @type {[any,Record<string,string>,string][]} */ ([
+    [root,A.studioFields,''],[field('hints'),A.studioHints,'hints.']
+  ])) {
+    if (map?.k!=='map') continue;
     const names=new Set();
-    for (const [name,e] of root.kv) {
-      if (names.has(name)) return at(e,'The studio already defines '+name+'.');
+    for (const [name,e] of map.kv) {
+      if (names.has(name)) return at(e,'The studio already defines '+prefix+name+'.');
       names.add(name);
-      if (!studioFields.includes(name)) {
-        const hint=P.nearby(name,studioFields);
-        if (hint && !studioField(root,hint)) return at(e,'Use '+hint+' instead of '+name+'.');
+      if (!Object.hasOwn(help,name)) {
+        const hint=P.nearby(name,Object.keys(help));
+        if (hint && !studioField(map,hint)) return at(e,'Use '+prefix+hint+' instead of '+prefix+name+'.');
+      } else if (prefix && !spec && e.k==='lit' && !shortText(e.v,160)) {
+        return at(e,'Give hints.'+name+' 1 to 160 characters.');
       }
     }
   }
-  const field=(/** @type {string} */ name)=>studioField(root,name);
   const value=(/** @type {string} */ name)=>spec?spec[name]:literal(field(name));
   const kind=value('kind'), title=value('title');
   if ((spec || kind!==undefined) && kind!=='loop') return at(field('kind'),'Use kind "loop" in let studio.');
@@ -423,7 +450,7 @@ A.studioIssue=(parsed,spec)=>{
   if (recordLabel!==undefined && !shortText(recordLabel,14))
     return at(field('recordLabel'),'Give recordLabel 1 to 14 characters.');
   const pitched=Array.isArray(spec?.parts) && spec.parts.some((/** @type {any} */ p)=>p?.track>0);
-  for (const [name,{fn,key,allowed,max,take}] of Object.entries(A.studioControls)) {
+  for (const [name,{fn,key,allowed,max,take,lengthFn}] of Object.entries(A.studioControls)) {
     const node=field(name), items=node?.k==='list'?node.items:null;
     const rows=spec?spec[name]:items;
     if (!spec && !items) continue;
@@ -437,13 +464,20 @@ A.studioIssue=(parsed,spec)=>{
       if (spec && take && row?.record!==undefined && typeof row.record!=='boolean')
         return at(where,'Use true or false for record in '+name+'['+i+'].');
       const recording=take && (spec?row?.record===true:call.f===take.fn);
-      const ctor=recording?take.fn:fn, keys=recording?take.allowed:allowed;
+      const sized=lengthFn && (spec?row?.steps!==undefined:call.f===lengthFn);
+      const ctor=sized?lengthFn:recording?take.fn:fn, keys=recording?take.allowed:allowed;
       if (!spec && call.f!==ctor) {
-        if (Object.hasOwn(A.splLibraries.studio.funcs,call.f) || P.nearby(call.f,take?[fn,take.fn]:[fn]))
-          return at(where,'Use '+(take?fn+' or '+take.fn:fn)+' in '+name+' instead of '+call.f+'.');
+        const options=lengthFn?[fn,lengthFn]:take?[fn,take.fn]:[fn];
+        if (Object.hasOwn(A.splLibraries.studio.funcs,call.f) || P.nearby(call.f,options))
+          return at(where,'Use '+options.join(' or ')+' in '+name+' instead of '+call.f+'.');
         continue;
       }
-      if (!spec && call.args.length!==2) return at(where,ctor+' takes a '+key+' and a label.');
+      if (sized) {
+        if (!spec && call.args.length!==3) return at(where,lengthFn+' takes a track, a label and a step count.');
+        const steps=spec?row.steps:literal(call.args[2]);
+        if ((spec || steps!==undefined) && (!Number.isInteger(steps)||steps<1||steps>64))
+          return at(call?.args?.[2]?.line?call.args[2]:where,name+'['+i+'] needs a whole number of steps from 1 to 64.');
+      } else if (!spec && call.args.length!==2) return at(where,ctor+' takes a '+key+' and a label.');
       const id=spec?row?.[key]:literal(call.args[0]);
       const label=spec?row?.label:literal(call.args[1]);
       const control=name+'['+i+']';

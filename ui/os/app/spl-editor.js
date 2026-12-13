@@ -140,6 +140,43 @@ function panelArgument(before) {
   return {word,hits,match,hint};
 }
 
+// Parse a temporary key at the caret to distinguish the studio and hints
+// maps from arbitrary nested data. No imports are run while completing.
+/** @param {string} src @param {number} caret */
+function studioKey(src,caret) {
+  if (!src.includes('studio') || /[\w.]/.test(src[caret]||'')) return null;
+  const before=src.slice(0,caret), m=/[{,]\s*([a-z_]\w*)$/i.exec(before);
+  if (!m || !before.includes('studio')) return null;
+  const word=m[1], prefix=before.slice(0,-word.length), rest=src.slice(caret);
+  const colon=/^\s*:/.test(rest);
+  const marker='__studioKey'+caret;
+  const base=prefix+marker;
+  // Prefer the full map so a later field is not offered a second time.
+  const endings=colon?[rest,':0}',':0}}']:[':0}',':0}}'];
+  for (const ending of endings) {
+    const parsed=P.parse(base+ending);
+    if (!parsed.ok) continue;
+    if (!parsed.uses?.includes('studio')) return null;
+    const root=parsed.prog?.find(s=>s.k==='let' && s.n==='studio')?.e;
+    if (root?.k!=='map') return null;
+    const nested=root.kv.find((/** @type {any[]} */ pair)=>pair[0]==='hints')?.[1];
+    for (const [map,help] of /** @type {[any,Record<string,string>][]} */ ([[root,A.studioFields],[nested,A.studioHints]])) {
+      if (map?.k!=='map') continue;
+      const keys=new Set(map.kv.map((/** @type {any[]} */ pair)=>pair[0]));
+      if (!keys.has(marker)) continue;
+      const choices=Object.keys(help).filter(key=>!keys.has(key));
+      const hits=choices.filter(key=>key.startsWith(word));
+      const match=hits.length?A.splCommonPrefix(hits):P.nearby(word,choices);
+      const hint=Object.hasOwn(help,word)?word+'   '+help[word]:
+        match && hits.length<=1?'Tab for '+match+'   '+help[match]:hits.join('   ');
+      const suffix=match && !colon && hits.length<=1?': ':'';
+      return {word,hits,match:match+suffix,hint};
+    }
+    return null;
+  }
+  return null;
+}
+
 // Only complete a direct string value in the studio map. Work on the
 // unfinished prefix so an absent closing quote or brace is harmless.
 /** @param {string} src @param {number} caret */
@@ -171,7 +208,7 @@ function studioPreset(src,caret) {
 /** @param {string} before */
 function studioArgument(before) {
   const match=/\b(\w+)\s*\(\s*(?:"(\w*)"?|(\d+))?$/.exec(before);
-  if (!match || !Object.values(A.studioControls).some(r=>r.fn===match[1] || r.take?.fn===match[1])) return null;
+  if (!match || !Object.values(A.studioControls).some(r=>r.fn===match[1] || r.take?.fn===match[1] || r.lengthFn===match[1])) return null;
   const kinds=P.paint(before);
   if (kinds[match.index]===3 || kinds[match.index]===4) return null;
   const scope=P.scope(before.slice(0,before.lastIndexOf('\n')+1));
@@ -185,7 +222,7 @@ function studioArgument(before) {
     const name=/(\w+)\s*:\s*$/.exec(before.slice(0,i))?.[1];
     const field=name && A.studioControls[name];
     const rule=field && field.take?.fn===match[1]?field.take:field;
-    if (!rule || rule.fn!==match[1]) return null;
+    if (!rule || (rule.fn!==match[1] && field?.lengthFn!==match[1])) return null;
     return {name,rule,word:match[2]??match[3],choices:rule.allowed.map(String)};
   }
   return null;
@@ -201,6 +238,8 @@ function callHint(src,caret,mode) {
   }
   const panel=mode==='script' && panelArgument(src.slice(0,caret));
   if (panel && (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text'))) return panel.hint;
+  const key=mode==='script' && studioKey(src,caret);
+  if (key && key.hint) return key.hint;
   const preset=mode==='script' && (!src[caret] || /["\n]/.test(src[caret])) && studioPreset(src,caret);
   if (preset) {
     const {field,word,hits,match,exact}=preset;
@@ -319,8 +358,9 @@ A.splComplete = (src, caret, mode = 'script') => {
   const start = src.lastIndexOf('\n', caret - 1) + 1, before = src.slice(start, caret);
   const word = /[a-z_]\w*(?:\.\w*)*$/i.exec(before)?.[0];
   const none = { insert: '', list: [] };
-  if (mode==='script' && (!src[caret] || /["\n]/.test(src[caret]))) {
-    const option=studioPreset(src,caret) || panelArgument(src.slice(0,caret));
+  if (mode==='script') {
+    const option=studioKey(src,caret) || ((!src[caret] || /["\n]/.test(src[caret])) &&
+      (studioPreset(src,caret) || panelArgument(src.slice(0,caret))));
     if (option) {
       const {match,hits,word}=option;
       const list=hits.length>1?hits:[];

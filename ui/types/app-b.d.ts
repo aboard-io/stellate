@@ -414,7 +414,9 @@ interface S88AppApi {
   voiceTargetError(c:CommandCtx,index?:number):string;
   keepVoice(p:MicroProg,frames?:Float32Array[]):boolean;
   splBuilt(): MicroProg | null;
-  studioControls:Record<string,{fn:string;take?:{fn:string;allowed:string[]};key:string;allowed:(number|string)[];max:number}>;
+  studioFields:Record<string,string>;
+  studioHints:Record<string,string>;
+  studioControls:Record<string,{fn:string;lengthFn?:string;take?:{fn:string;allowed:string[]};key:string;allowed:(number|string)[];max:number}>;
   studioPresets(field:'kit'|'voice'):PresetRec[];
   studioPad(parsed:ReturnType<S88SplApi['parse']>,n:number):Init|undefined;
   studioIssue(parsed:ReturnType<S88SplApi['parse']>,spec?:Record<string,any>):{line:number;error:string}|null;

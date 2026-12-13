@@ -36,6 +36,8 @@ try {
     assert.equal(await page.locator('.studio-preview').count(),0);
   }
   for (const [invalid,mark,expected] of [
+    [src.replace('drums:', 'drmus:'),'drmus:',/Use hints.drums/],
+    [src.replace('part(1, "303 A")','looppart(1, "303 A", 32 + 33)'),'looppart(',/1 to 64/],
     [src.replace('manglebutton("ROLL"','manglebutton("OCT" + "AVE"'),'manglebutton("OCT" +',/drumMangles.*OCTAVE/],
     [src.replace('"ACID BOX"','"ACID BXO"'),'ACID BXO',/Try "ACID BOX"/],
     [src.replace('"BOOM"','"BOMO"'),'BOMO',/Try "BOOM"/],
@@ -67,6 +69,21 @@ try {
   assert.equal(await page.evaluate(()=>localStorage.getItem('stellate.pulse.draft')),null);
   await page.evaluate(()=>S88C.exec('spl.open',{name:'studios/pulse',preview:true}));
   await player.locator('#pulse #swing').waitFor();
+  await close();
+  const cycles=src.replace('part(1, "303 A")','looppart(1, "303 A", 15)')
+    .replace('part(0, "808")','looppart(0, "808", 4 * 3)');
+  const launched=await run(cycles);
+  assert(launched.ok,launched.error);
+  const lengths=()=>Promise.all([1,2,0].map(t=>player.locator('#part'+t).getAttribute('aria-label')));
+  const defaults=['303 A, 15 steps','303 B, 16 steps','808, 12 steps'];
+  assert.deepEqual(await lengths(),defaults);
+  await player.locator('#fewerSteps').click();
+  await player.locator('#copy').click();
+  await player.locator('#jump1[aria-pressed=true]').waitFor({timeout:5000});
+  assert.deepEqual(await lengths(),['303 A, 14 steps',...defaults.slice(1)]);
+  await player.locator('#blank').click();
+  await player.locator('#jump2[aria-pressed=true]').waitFor({timeout:5000});
+  assert.deepEqual(await lengths(),defaults);
   await close();
   const custom=src.replace('"ACID"','"TEST"').replace('takebar("cut", "Cutoff")','tone("fenv", "Envelope")')
     .replace('takebar("res", "Resonance")','tone("age", "Age")')

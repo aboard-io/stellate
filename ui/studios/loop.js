@@ -20,6 +20,7 @@ window.studioReady=(async () => {
   if (storage) try { draft = JSON.parse(localStorage.getItem(key)); } catch { storage = false; }
   const tracks=spec.parts.map(part=>part.track), voices=tracks.filter(t=>t!==0);
   const first=tracks[0];
+  const initialSteps=track=>spec.parts.find(part=>part.track===track)?.steps??16;
   let banks;
   async function loadSounds(song) {
     const sounds=song ? tracks.flatMap(i=>i?[song.tracks[i].patch]:song.tracks[i].kit) :
@@ -46,10 +47,17 @@ window.studioReady=(async () => {
       C.exec('track.follow',{t,value:0});
       // Earlier Acid drafts shared the unused third track across sections.
       if (song) {
-        const patterns=M.song.scenes.map(sc=>E.newPattern(sc.name,16));
+        const patterns=M.song.scenes.map(sc=>E.newPattern(sc.name,initialSteps(t)));
         Doc.dispatch([O.set(['tracks',t,'patterns'],patterns),
           ...patterns.map((_,i)=>O.set(['scenes',i,'pats',t],i))]);
       }
+    }
+    if (!song) {
+      const ops=tracks.flatMap(t=>{
+        const p=M.song.scenes[0].pats[t], len=initialSteps(t);
+        return M.song.tracks[t].patterns[p].len===len?[]:E.setPatternLength(M.song,t,p,len);
+      });
+      if (ops.length) Doc.dispatch(ops);
     }
     Doc.clearHistory();
   }
@@ -218,7 +226,7 @@ window.studioReady=(async () => {
     while (song.scenes.some(x=>x.name===spec.title+' '+number)) number++;
     scene.name = spec.title+' '+number;
     const ops = tracks.map(t=>{
-      const p = !source || (t===2 && source.tracks[t].mode!==1) ? E.newPattern(scene.name,16) :
+      const p = !source || (t===2 && source.tracks[t].mode!==1) ? E.newPattern(scene.name,initialSteps(t)) :
         O.clone(source.tracks[t].patterns[E.sceneOf(source,k).pats[t]]);
       scene.pats[t] = song.tracks[t].patterns.length;
       p.name = scene.name;
@@ -643,7 +651,7 @@ window.studioReady=(async () => {
   }
   // Copy the pattern into the destination's private slot. Track sound,
   // effects, bar count and the transition belong to the destination.
-  const hasEdits=p=>p.len!==16||p.notes.length||p.lanes.length||p.mangles.length||p.subs?.length;
+  const hasEdits=(p,track)=>p.len!==initialSteps(track)||p.notes.length||p.lanes.length||p.mangles.length||p.subs?.length;
   function savedLoops() {
     grid(files.map((f,i)=>btn('file'+i,f.name,()=>inspect(f))),2);
   }
@@ -655,7 +663,7 @@ window.studioReady=(async () => {
     const parts=compatible(song).filter(p=>savedParts || song.sections.length>1 || p.track!==t);
     const usable=parts.filter(({track})=>song.sections.some((_,i)=>{
       const p=song.tracks[track].patterns[E.sceneOf(song,i).pats[track]];
-      return p!==pattern() && hasEdits(p);
+      return p!==pattern() && hasEdits(p,track);
     }));
     const choices=usable.length?usable:parts;
     sourceTrack=(choices.find(p=>p.track===t) || choices[0]).track;
@@ -663,8 +671,8 @@ window.studioReady=(async () => {
   }
   async function copyPattern(incoming,i) {
     const to=current().pats[t], dst=pattern();
-    if (incoming===dst || !hasEdits(incoming)) return;
-    if (hasEdits(dst) && !await surface.ask('Replace '+partLabel()+' in section '+(index()+1)+'? Undo restores it.')) return;
+    if (incoming===dst || !hasEdits(incoming,sourceTrack)) return;
+    if (hasEdits(dst,t) && !await surface.ask('Replace '+partLabel()+' in section '+(index()+1)+'? Undo restores it.')) return;
     const copy=O.clone(incoming);
     copy.name=dst.name;
     const ok=Doc.dispatch([O.set(['tracks',t,'patterns',to],copy)],{label:'COPY PART'});
@@ -690,9 +698,9 @@ window.studioReady=(async () => {
       const p=song.tracks[sourceTrack].patterns[E.sceneOf(song,i).pats[sourceTrack]];
       if (!savedParts && sourceTrack===t && i===index()) return;
       const count=p.notes.filter(n=>n.s<p.len).length;
-      const detail=hasEdits(p)?[p.len+' steps',count+' '+(t?'note':'hit')+(count===1?'':'s'),
+      const detail=hasEdits(p,sourceTrack)?[p.len+' steps',count+' '+(t?'note':'hit')+(count===1?'':'s'),
         p.lanes.length?'moves':'',p.mangles.length?'mangles':''].filter(Boolean).join(' / '):'Empty';
-      surface.section('from'+i,'Section '+(i+1),()=>copyPattern(p,i),false,[{track:sourceTrack,notes:p.notes,len:p.len}],null,undefined,!hasEdits(p),detail);
+      surface.section('from'+i,'Section '+(i+1),()=>copyPattern(p,i),false,[{track:sourceTrack,notes:p.notes,len:p.len}],null,undefined,!hasEdits(p,sourceTrack),detail);
     });
   }
   function score(song,i) {

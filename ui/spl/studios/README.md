@@ -26,15 +26,34 @@ To change the bass sound, replace the name inside the quotes in `voice: "ACID BO
 
 Try replacing `res` with `fenv` and the label with `Envelope`. Type `fe` inside the first pair of quotes and press **Tab** to complete the key. The editor checks literal controls as you type. A message about `sliders[1]` points to the second slider because SPL counts from zero. **Run** also checks values your script calculates.
 
+## Start each part at a different length
+
+In Acid, replace the `parts` line with this one.
+
+```spl
+  parts: [looppart(1, "303 A", 15), looppart(2, "303 B", 12), part(0, "808")],
+```
+
+Press **Run**, then **Play**. Watch the three amber lines. The first bass
+wraps after 15 steps, the second after 12 and the drums after 16.
+Change a length and press **Copy section**. The copy keeps your change.
+Press **Add section** for empty patterns with the lengths in your file.
+Opening a saved song keeps the player's lengths.
+
+Try typing `par` at the start of a field in `let studio`. Press **Tab** to
+complete `parts: `. Inside `hints`, try `dru` for `drums: `. The editor
+shows what each hint teaches and can fix a typo such as `drmus` with
+**Tab** just before the colon.
+
 ## What belongs in the file
 
-Import `use "studio"` and build a map named `studio`. The [library](../libraries/studio.spl) supplies the control constructors. Lists set the order on screen. The first supported layout, `kind: "loop"`, places a drum kit and up to two mono instruments inside each song section. Each part starts at 16 steps and loops independently at any length from 1 to 64 steps.
+Import `use "studio"` and build a map named `studio`. The [library](../libraries/studio.spl) supplies the control constructors. Lists set the order on screen. The first supported layout, `kind: "loop"`, places a drum kit and up to two mono instruments inside each song section. Each part loops independently at any length from 1 to 64 steps.
 
 | Field | What to give it |
 | --- | --- |
 | `title` | A distinct name for your saves, up to seven capitals and digits, starting with a letter. |
 | `voice`, `kit` | Factory names from Sound. Omit the voice for a drum-only studio. |
-| `parts` | Include `part(0, "Drums")` for the kit. Tracks 1 and 2 are optional mono voices. The first listed part opens on launch. |
+| `parts` | Include `part(0, "Drums")` for the kit. Tracks 1 and 2 are optional mono voices. The first listed part opens on launch. Use `part(track, label)` for 16 steps or `looppart(track, label, steps)` to choose a starting length. |
 | `sends` | Use `sendbar(slot, label)` for up to three effect sends. Slots 0, 1 and 2 start as Echo, Ensemble and Hall. |
 | `pads` | One to eight `padbutton(number, label)` controls. Drum slots run from 0 to 7. The first button starts selected. |
 | `tools` | Include `stepbutton("hit", "Hit")` to enter hits. Add `accent` and `velocity` to edit them. |

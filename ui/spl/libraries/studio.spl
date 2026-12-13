@@ -3,6 +3,11 @@ def part(track, label)
   return {track: track, label: label}
 end
 
+# Starting length for this instrument in each new section.
+def looppart(track, label, steps)
+  return {track: track, label: label, steps: steps}
+end
+
 def padbutton(pad, label)
   return {pad: pad, label: label}
 end
