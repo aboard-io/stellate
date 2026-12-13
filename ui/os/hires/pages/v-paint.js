@@ -188,9 +188,23 @@ V.paintPanel = (x, y, w, h) => {
   const u = PT.ui(), s = M.song, c = PT.clip(s, u.slot), n = c ? c.n : 0;
   G.fill(x, y, w, h, 'g12'); G.frame(x, y, w, h, 'g8');
   K.button('paint.focus', x + 6, y + 3, 70, 18, { cmd: 'paint.focus', label: 'CANVAS', font: 'small' });
-  // the picture: which slot (1 to 8, lit when it holds something), its memory
-  const sw = Math.floor((w - 86) / 8);
-  for (let k = 0; k < 8; ++k) K.button('paint.slot.' + k, x + 80 + k * sw, y + 3, sw - 2, 18, { cmd: 'paint.slot', args: { value: k }, label: String(k + 1), on: u.slot === k, col: vid.clips(s)[k] ? 'amber' : undefined, font: 'small' });
+  const left=x+80, end=x+w-6;
+  if (c) K.textField('paint.name',left,y+3,end-left-96,18,{cmd:'vid.clipName',elide:true,
+    get:()=>c.name,set:value=>C.exec('vid.clipName',{slot:u.slot,value}),max:24,upper:true,
+    tip:'Name this picture in Scenes and Sequence',font:'ui'});
+  else K.label('paint.emptyName',left,y+12,end-left-96,'SLOT '+(u.slot+1),'ink','ui');
+  K.menuButton('paint.list',end-94,y+3,22,18,{cmd:'vid.scenes',label:'',icon:'caret',menuW:240,
+    tip:'Open a painting or sprite slot',items:()=>{
+      const items=PT.addresses(s).map((slot,value)=>({
+        cmd:'paint.slot',args:{value},label:PT.clip(s,slot)?.name || 'EMPTY',
+        hint:slot<vid.CLIP_SLOTS?'SLOT '+(slot+1):'PAINT',icon:'pencil'
+      }));
+      return [...items.slice(vid.CLIP_SLOTS),...items.slice(0,vid.CLIP_SLOTS)];
+    }});
+  K.button('paint.new',end-70,y+3,22,18,{cmd:'paint.new',label:'',icon:'plus'});
+  K.button('paint.copy',end-46,y+3,22,18,{cmd:'paint.new',args:{copy:1},label:'',icon:'dup'});
+  K.button('paint.remove',end-22,y+3,22,18,{cmd:'vid.clipDel',args:{slot:u.slot},label:'',icon:'trash',
+    tip:'Remove this picture and all its frames. Undo brings them back.'});
   let yy = y + 26;
   // its frames: the one shown, back and on, one more, one less, CLEAR
   K.button('paint.prev', x + 6, yy, 22, 20, { cmd: 'paint.step', args: { d: -1 }, label: '', icon: 'left' });

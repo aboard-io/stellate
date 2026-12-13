@@ -55,6 +55,8 @@ function topRows(/** @type {number} */ w) {
     rows.push({ row: [btn('paint.onion', {}, 'ONION', null, { on: !!u.onion }), btn('paint.move.play', {}, PT.move.playing ? 'STOP' : 'PLAY', null)] });
     rows.push(pick('paint.beats', {}, 'LOOP'), { head: 'ON CHANNEL' }, ...fit([0, 1, 2, 3].map(ch => btn('paint.air', { ch }, String(ch + 1), null)), w));
   }
+  if (c) rows.push({field:'vid.clipName',args:{slot:u.slot},max:24,upper:true});
+  rows.push({row:[btn('paint.new',{},'NEW','plus'),btn('paint.new',{copy:1},'COPY','dup'),btn('vid.clipDel',{slot:u.slot},'DEL','trash')]});
   rows.push({ row: [btn('paint.focus', {}, 'CANVAS', null), btn('paint.exchange', {}, 'SWAP', null)] });
   // the brushes, each drawn as it is, and the one picked up; then the draw mode
   const ks = PT.BRUSHES.map((_, i) => i).concat(PT.custom ? [-1] : []);

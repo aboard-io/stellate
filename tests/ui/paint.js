@@ -13,6 +13,89 @@ module.exports = (H, assert) => {
   const px = (x, y) => { const f = PT.frameOf(M.song, PT.ui().slot, PT.ui().frame); return f ? f[y * PT.W + x] : -1; };
   const open = slot => { H.page('vid'); C.exec('vid.view', { value: 8 }); C.exec('paint.slot', { value: slot }); C.exec('paint.panel', { key: 'TOOL' }); H.frames(2); }; // (TOOL: no panel's own picture over the canvas)
 
+  T['paint: new scenes, independent copies and sprite slots coexist across edits and reload'] = async () => {
+    const start=V.clone(M.song), settings=V.clone(PT.ui()), old={...vid.ui()}, ma=window.S88App.motion, cursor={...ma.ui()};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); open(0);
+      C.exec('paint.stroke',{tool:'DRAW',fg:2,pts:[[2,3]]});
+      for (let k=1;k<64;k++) C.exec('paint.addFrame');
+      const bank=V.clone(vid.clips(M.song));
+      assert(!PT.room(M.song,2));
+      C.exec('motion.scene',{value:0}); C.exec('motion.new',{independent:1}); C.exec('solid.add',{kind:'CUBE'});
+      H.frames(2); H.clickId('paint.new'); H.frames(2);
+      const first=PT.ui().slot;
+      assert(first>ma.scene(M.song).slot);
+      C.exec('vid.clipName',{slot:first,value:'Night sky'});
+      C.exec('paint.stroke',{tool:'SOLIDBOX',fg:3,pts:[[1,1],[18,18]]});
+      C.exec('paint.addFrame'); C.exec('paint.addFrame'); C.exec('paint.beats',{value:4});
+      C.exec('paint.stroke',{tool:'SOLIDBOX',fg:4,pts:[[1,1],[18,18]]});
+      assert.strictEqual(px(8,8),4);
+      H.frames(2); H.clickId('paint.copy'); H.frames(2);
+      const second=PT.ui().slot;
+      assert.notStrictEqual(first,second);
+      C.exec('paint.stroke',{tool:'SOLIDBOX',fg:5,pts:[[1,1],[18,18]]});
+      assert.strictEqual(px(8,8),5);
+      assert.strictEqual(PT.frameOf(M.song,first,0)[8*320+8],3);
+      assert.deepStrictEqual(vid.clips(M.song).slice(0,8).slice(0,bank.length),bank);
+      assert.strictEqual(vid.clipBytes(M.song),64*64000);
+      C.exec('vid.place',{ch:0,bar:0,slot:first});
+      C.exec('vid.place',{ch:0,bar:1,slot:second});
+      C.exec('motion.scene',{value:1}); C.exec('motion.new',{independent:1});
+      assert(ma.scene(M.song,1).slot>second);
+      assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+      V.setSong(await H.L.songFromPNG(await H.L.songPNG('NIGHT SKY')));
+      C.exec('paint.slot',{value:PT.addresses(M.song).indexOf(second)}); H.frames(2);
+      assert.strictEqual(PT.clip(M.song,second).name,'NIGHT SKY COPY');
+      assert.strictEqual(PT.clip(M.song,second).beats,4);
+      assert.strictEqual(px(8,8),5);
+      lints('independent painting');
+      H.clickId('paint.remove'); H.frames(2);
+      assert.strictEqual(PT.clip(M.song,second),null);
+      assert.strictEqual(PT.ui().slot,0);
+      C.exec('paint.new',{}); assert.notStrictEqual(PT.ui().slot,second);
+      V.undo(); V.undo(); assert(PT.clip(M.song,second));
+    } finally { V.setSong(start); H.U.paint=settings; H.U.vid=old; Object.assign(ma.ui(),cursor); }
+  };
+
+  T['paint: make a clip independent with its wipe, scene and painted backdrop in one undo'] = async () => {
+    const start=V.clone(M.song), settings=V.clone(PT.ui()), old={...vid.ui()}, ma=A.motion, cursor={...ma.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js'));
+      vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); open(3); await vid.load(); await H.tick(2);
+      C.exec('paint.stroke',{tool:'SOLIDBOX',fg:5,pts:[[3,3],[30,30]]});
+      C.exec('motion.scene',{value:0}); C.exec('motion.new',{slot:3});
+      C.exec('solid.add',{kind:'CUBE'});
+      C.exec('paint.new',{}); const plain=PT.ui().slot;
+      C.exec('vid.layer',{ch:0,slot:plain});
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      C.exec('vid.place',{ch:1,bar:0,slot:3});
+      C.exec('vid.cueAdd',{ch:1,bar:2,do:'WIPE IN',wipe:3});
+      C.exec('vid.place',{ch:1,bar:2,slot:3});
+      H.frames(2); lints('two linked appearances');
+      const before=V.clone(M.song.video);
+      H.clickId('vid.tl.independent'); H.frames(2);
+      const copy=vid.cues(M.song)[1].slot;
+      assert(copy>plain);
+      assert.strictEqual(vid.cues(M.song)[0].slot,3);
+      assert.deepStrictEqual(vid.cues(M.song)[1],{...before.cues[1],slot:copy});
+      assert.strictEqual(PT.frameOf(M.song,copy,0)[10*320+10],5);
+      C.exec('vid.scrub',{step:56}); vid.step(5);
+      const rendered=window.S88Vse.sceneDraw(vid.CLIP_SLOTS+1,0).px;
+      assert.strictEqual(rendered[10*320+10],5);
+      assert.deepStrictEqual(rendered,ma.render(M.song,0,0).px);
+      V.undo(); assert.deepStrictEqual(M.song.video,before);
+      C.exec('vid.place',{ch:1,bar:2,slot:plain});
+      H.frames(2); H.clickId('vid.tl.independent'); H.frames(2);
+      const painting=vid.cues(M.song)[1].slot;
+      H.clickId('vid.tl.editScene'); H.frames(2);
+      assert.strictEqual(PT.ui().slot,painting);
+      C.exec('paint.stroke',{tool:'SOLIDBOX',fg:2,pts:[[3,3],[30,30]]});
+      assert.strictEqual(PT.frameOf(M.song,plain,0)[10*320+10],0);
+      assert.strictEqual(PT.frameOf(M.song,painting,0)[10*320+10],2);
+    } finally { V.setSong(start); H.U.paint=settings; H.U.vid=old; Object.assign(ma.ui(),cursor); }
+  };
+
   T['paint: canvas shortcuts stay inside Paint and leave the keyboard available elsewhere'] = () => {
     const start = V.clone(M.song), settings = V.clone(PT.ui());
     try {

@@ -133,6 +133,26 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id: 'vid.showMusic', args: {}, label: 'MUSIC', icon: 'pSong', tip: 'Show the instruments above the picture channels. Line up a cue with a musical entrance.',
     on: () => !!vid.ui().showMusic, gen: () => ({}), run: () => { const ui = vid.ui(); ui.showMusic = !ui.showMusic; } },
   { id: 'vid.sel', args: { ch: 'int' }, label: 'A CHANNEL', noIcon: 'its strip', tip: (c, a) => 'Show the channel\'s card' + nth(a), on: (c, a) => vid.ui().sel === (a.ch | 0), gen: chGen, run: (c, a) => { vid.ui().sel = Host.clamp(a.ch | 0, 0, 3); } },
+  { id:'vid.independent',args:{k:'int'},label:'MAKE INDEPENDENT',icon:'dup',
+    tip:'Copy this scene for just this clip. Keep the timing and wipe.',
+    when:(c,a)=>{
+      const q=vid.cues(c.s)[a.k];
+      if (!q || !/IN$/.test(q.do)) return false;
+      const source=vid.pictureAt(c.s,q.ch,q.bar*16);
+      return source.gen==='CLIP' && (!!vid.clips(c.s)[source.clip] || A.motion.slotScene(c.s,source.clip)>=0);
+    },
+    whyNot:'Choose a cut or wipe into a scene',gen:cueGen(()=>({})),
+    run:(c,a)=>{
+      const q=vid.cues(c.s)[a.k], from=vid.pictureAt(c.s,q.ch,q.bar*16).clip;
+      const slot=vid.nextPicture(c.s), clip=vid.clips(c.s)[from], ma=A.motion;
+      const index=ma.slotScene(c.s,from);
+      let ops=clip ? vid.clipOps(c.s,slot,{...clip,name:vid.pictureName(c.s,clip.name)}) : [];
+      if (index>=0) {
+        const scene=ma.scene(c.s,index), copy={...scene,slot,name:vid.pictureName(c.s,ma.sceneTitle(scene),16)};
+        ops=vid.then(c.s,ops,t=>ma.sceneOps(t,ma.nextScene(t),copy));
+      }
+      return vid.then(c.s,ops,t=>vid.setOps(t,['cues',a.k,'slot'],slot));
+    } },
   { id:'vid.place',args:{ch:'int',bar:'int',slot:'int'},label:'PLACE SCENE',icon:'filmMotion',
     tip:(c,a)=>'Start this picture on layer '+(a.ch+1)+' at bar '+(a.bar+1),
     when:(c,a)=>{

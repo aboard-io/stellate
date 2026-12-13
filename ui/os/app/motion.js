@@ -97,6 +97,9 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
       for (const [i,rgb] of colours) {
         if (revision.palette.has(i) && revision.palette.get(i)!==rgb) pal[i]=rgb;
       }
+      const old=MA.scene(base,k);
+      if (old && old.name!==MA.scene(ctx.s,k).name)
+        ctx.s=O.applyAll(ctx.s,vid.setOps(ctx.s,['motion',k,'name'],old.name));
       ctx.s=O.applyAll(ctx.s,scenePalette(ctx.s,k,revision.slot,pal));
     }
   } catch (e) { result.ok=false; result.error=/** @type {Error} */ (e).message; }
@@ -110,7 +113,7 @@ MA.scene = (s, k) => MA.scenes(s)[k == null ? MA.ui().scene | 0 : k] || null;
 // must remain identical when reopening a panel from an older disk.
 const titles = /** @type {WeakMap<MotionScene,string>} */ (new WeakMap());
 MA.sceneTitle = sc => {
-  if (!sc.panel?.src) return sc.name;
+  if (!sc.panel?.src || !/^SCENE [0-9]+$/.test(sc.name)) return sc.name;
   let title=titles.get(sc);
   if (!title) {
     title=window.S88Spl.metadata(sc.panel.src).title?.toUpperCase() || sc.name;
@@ -265,7 +268,7 @@ const defPal = () => dp || (dp = PT.defPal());
 // ======================================================================= on the air: a slot drawn a frame at a time
 // the song's place now, in sixteenths: the engine's, carried on between its steps by the clock
 let lastPos = -1, lastAt = 0;
-MA.songTime = s => { const pos = vid.pos(), now = Host.now(); if (pos !== lastPos) { lastPos = pos; lastAt = now; return pos; } return pos + Math.min(1, Math.max(0, now - lastAt) * (s.bpm || 120) * 4 / 60000); };
+MA.songTime = s => { if (vid.exportStep!=null) return vid.exportStep; const pos = vid.pos(), now = Host.now(); if (pos !== lastPos) { lastPos = pos; lastAt = now; return pos; } return pos + Math.min(1, Math.max(0, now - lastAt) * (s.bpm || 120) * 4 / 60000); };
 // the chip's cycles a frame (43.1: 512,000 at 30 a second, 614,400 at 25)
 MA.budget = s => (vid.of(s).fps === 25 ? 614400 : 512000);
 MA.fps = s => (vid.of(s).fps === 25 ? 25 : 30);
@@ -488,19 +491,9 @@ const sceneNum = (/** @type {string} */ id, /** @type {'bars' | 'slot' | 'bg' | 
 // Paint selection. Only allocate a new palette over an unused slot.
 const freeSlot = (/** @type {Song} */ s, /** @type {number} */ i) =>
   !PT.clip(s,i) && !MA.scenes(s).some(sc=>sc && sc.slot===i);
-// Keep addresses referenced by cuts and layers reserved even after a
-// scene is removed. A new drawing must never appear in an old cut.
-function independentSlot(/** @type {Song} */ s) {
-  const used=new Set(MA.scenes(s).map(sc=>sc?.slot));
-  for (const q of vid.cues(s)) used.add(q.slot);
-  for (const c of vid.of(s).channels) used.add(c.clip);
-  let id=vid.CLIP_SLOTS;
-  while (used.has(id)) id++;
-  return id;
-}
 const sceneSlot = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) =>
-  a.slot!=null ? Math.max(0,a.slot|0) : a.independent ? independentSlot(s) :
-    [7,6,5,4,3,2,1,0].find(i=>freeSlot(s,i)) ?? independentSlot(s);
+  a.slot!=null ? Math.max(0,a.slot|0) : a.independent ? vid.nextPicture(s) :
+    [7,6,5,4,3,2,1,0].find(i=>freeSlot(s,i)) ?? vid.nextPicture(s);
 /** @param {Song} s @param {number} k @param {number} slot @param {number[]} pal */
 function scenePalette(s,k,slot,pal) {
   return slot<vid.CLIP_SLOTS ? PT.palOps(s,pal,slot) : vid.setOps(s,['motion',k,'pal'],pal);

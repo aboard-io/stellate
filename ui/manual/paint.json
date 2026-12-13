@@ -3,8 +3,8 @@
   "title": "Paint a picture that plays",
   "lead": "Draw a picture at 320 by 200 pixels. Add a frame to make it move. The frames share a palette of 256 colours you can choose from 4,096. Each of the four video channels has its own palette, so the mix can show more than 256 colours at once.",
   "about": [
-    "Open VID and choose PAINT. Pick an empty slot to start drawing. To see the picture with your music, choose a channel under VIDEO and play the song.",
-    "Each slot holds one clip. You can also paint over a clip from the library or a file.",
+    "Open VID, then SCENES and NEW PAINT. Give the painting a name above the tools. In SEQUENCE, choose a layer, click the ruler and pick your painting in SCENE AT BAR.",
+    "Each painting can hold 64 frames. The eight numbered slots also supply sprites to Motion. Use COPY to give a picture its own frames and colours before changing it.",
     "With KEY blending, colour 0 lets the picture underneath show through. Try writing a title over a moving sky. The palette number matters, even if two swatches look identical.",
     "Every stroke is one step of UNDO. A press with the other button draws in the background colour."
   ],
@@ -18,12 +18,13 @@
     {
       "name": "THE PICTURE",
       "where": "The top of the right side",
-      "text": "Choose a slot. + FRAME copies the pose and - FRAME removes it. CLEAR paints the background colour. Use [ and ] to step through the frames. Press B to pick up a brush. Press X or click the overlapping swatches to swap inks. Press V or click CANVAS to hide the tools. Press V again or choose TOOLS to bring them back.",
+      "text": "The arrow opens your paintings and sprite slots. The plus starts a painting. + FRAME copies the pose and - FRAME removes it. CLEAR paints the background colour. Use [ and ] to step through the frames. Press B to pick up a brush. Press X or click the overlapping swatches to swap inks. Press V or click CANVAS to hide the tools. Press V again or choose TOOLS to bring them back.",
       "cmds": [
         "paint.focus",
         "paint.exchange",
         "paint.pickup",
         "paint.step",
+        "paint.new",
         "paint.slot",
         "paint.frame",
         "paint.addFrame",

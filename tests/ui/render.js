@@ -64,6 +64,56 @@ module.exports = (H, assert) => {
       C.exec('transport.stop', {}); A.consoleReset(); A.setSong(start); H.frames(1);
     }
   };
+  T['render: forty Paint and Motion cuts from a saved disk reach the encoder as previewed'] = async () => {
+    const vid=A.vid, ma=A.motion, start=V.clone(M.song), prior=M.offline, seen={}, cursor={...ma.ui()};
+    const paint={...A.paint.ui()}, video={...vid.ui()}, was=Host.use({encoder:standIn(seen),download:()=>true});
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid');
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=fs.readFileSync(path.join(UI,'vse88.wasm'));
+      await vid.load(); await H.tick(2);
+      C.exec('song.bpm',{value:240});
+      const section=M.song.sections[0];
+      window.S88Doc.dispatch([O.set(['sections'],Array.from({length:5},()=>({...section,bars:8,repeat:1})))]);
+      for (let bar=0;bar<40;bar++) {
+        let slot;
+        if (bar%2) {
+          C.exec('motion.scene',{value:ma.nextScene(M.song)});
+          C.exec('motion.new',{independent:1});
+          C.exec('motion.add',{kind:'BOX',x:40+bar*5,col:2});
+          slot=ma.scene(M.song).slot;
+        } else {
+          C.exec('paint.new',{}); slot=A.paint.ui().slot;
+          C.exec('paint.stroke',{tool:'SOLIDBOX',fg:3,pts:[[10,10],[50+bar,40]]});
+        }
+        C.exec('vid.place',{ch:0,bar,slot});
+      }
+      C.exec('vid.solo',{ch:0});
+      V.setSong(await H.L.songFromPNG(await H.L.songPNG('CUTS')));
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      const preview={}, capture=await standIn(preview)({});
+      for(let bar=0;bar<40;bar++){
+        C.exec('vid.scrub',{step:bar*16+8}); vid.step(3);
+        capture.frame(vid.rgba(),bar);
+      }
+      assert.strictEqual(new Set(preview.frames.map(f=>f.h)).size,40);
+      M.offline=offline;
+      const previous=M.lateSteps;
+      try {
+        M.lateSteps=()=>2;
+        const result=await R.start(); assert(result,R.last);
+      } finally { M.lateSteps=previous; }
+      assert.strictEqual(vid.exportStep,undefined);
+      const plan=R.plan({bpm:M.song.bpm,bars:40,fps:seen.cfg.fps});
+      assert.strictEqual(seen.frames.length,plan.frames);
+      for (let k=0;k<40;k++) {
+        for (let frame=plan.frameOfBar(k);frame<plan.frameOfBar(k+1);frame++)
+          assert.strictEqual(seen.frames[frame].h,preview.frames[k].h,'picture at bar '+(k+1)+', frame '+frame);
+      }
+    } finally {
+      if (prior) M.offline=prior; else delete M.offline;
+      Host.use(was); V.setSong(start); Object.assign(ma.ui(),cursor); H.U.paint=paint; H.U.vid=video; H.page('notes');
+    }
+  };
   T['render: RENDER KARAOKE on SETUP of both screens; with no encoder it is refused and says why; two bars rendered: the chip\'s frames in time with the engine\'s sound, the same twice, the file handed over; STOP'] = async () => {
     const vid = V.vid, start = V.clone(M.song), said = [], was = Host.use({ say: s => { said.push(String(s)); } }); let st0 = M.status;
     const settle = async () => { for (let i = 0; i < 20; ++i) await Promise.resolve(); };

@@ -11,8 +11,8 @@
     {
       "name": "THE VIEWS",
       "where": "the buttons at the top right",
-      "text": "Open SCENES to start a painting, animation or 3D scene. In SEQUENCE, select a layer number, click the ruler and choose SCENE AT BAR. Repeat farther along to cut to another scene. Pick an entrance and use CHANGE SCENE to keep its wipe. The arrow beside the layer sets its default picture. MIX adjusts the balance. MORE holds the cue list, generator settings and broadcast playlist.",
-      "cmds": ["vid.view", "vid.place", "vid.layer"]
+      "text": "Open SCENES to start a painting, animation or 3D scene. In SEQUENCE, select a layer number, click the ruler and choose SCENE AT BAR. Repeat farther along to cut to another scene. Pick an entrance and use CHANGE SCENE to keep its wipe. EDIT SCENE changes every linked clip. Choose MAKE INDEPENDENT first to change only this appearance. The arrow beside the layer sets its default picture. MIX adjusts the balance. MORE holds the cue list, generator settings and broadcast playlist.",
+      "cmds": ["vid.view", "vid.place", "vid.independent", "vid.layer"]
     },
     {
       "name": "THE PICTURE",

@@ -160,11 +160,10 @@ function sceneMenu() {
   const ma=window.S88App.motion, s=M.song, items=/** @type {MenuItem[]} */([]);
   const open=(/** @type {string} */ key)=>C.exec('vid.view',{value:vid.VIEWS.indexOf(key)});
   const empty=ma.nextScene(s);
-  const slot=Array.from({length:vid.CLIP_SLOTS},(_,i)=>i).find(i=>!vid.clips(s)[i] && !ma.scenes(s).some((/** @type {MotionScene|null} */ sc)=>sc?.slot===i));
   for (const kind of ['PAINT','MOTION','SOLID']) {
-    items.push({label:'NEW '+(kind==='SOLID'?'3D':kind),icon:'plus',disabled:kind==='PAINT' && slot==null,
+    items.push({label:'NEW '+(kind==='SOLID'?'3D':kind),icon:'plus',
       act:()=>{
-        if (kind==='PAINT') C.exec('paint.slot',{value:slot});
+        if (kind==='PAINT') C.exec('paint.new',{});
         else {
           C.exec('motion.scene',{value:empty});
           C.exec('motion.new',{independent:1}); C.exec('motion.tab',{key:'SCENE'});
@@ -181,9 +180,16 @@ function sceneMenu() {
   });
   vid.clips(s).forEach((clip,k)=>{
     if (clip) items.push({label:clip.name || 'PICTURE '+(k+1),hint:'PAINT',icon:'pencil',
-      act:()=>{C.exec('paint.slot',{value:k});open('PAINT');}});
+      act:()=>openPainting(k)});
   });
   return items;
+}
+/** @param {number} slot */
+function openPainting(slot) {
+  const value=window.S88App.paint.addresses(M.song).indexOf(slot);
+  if (value<0) return;
+  C.exec('paint.slot',{value});
+  C.exec('vid.view',{value:vid.VIEWS.indexOf('PAINT')});
 }
 /** @param {number} ch @param {number} index @param {number} at */
 function openScene(ch, index, at) {
@@ -220,7 +226,7 @@ function timeline(x, y, w, h, s) {
       tip:'Leave the ruler and resume live video' });
   }
   const scrub = (/** @type {number} */ mx) => { ui.cue=-1; C.exec('vid.scrub', { step: Host.clamp(Math.round(((mx - gx) / bw + b0) * 16), 0, Math.max(0, end * 16 - 1)) }); };
-  K.region(gx, y, gw, rh + sh, { id: 'vid.tl.ruler', cmd: 'vid.scrub', args: { step: 0 }, cursor: 'finger', down: scrub, move: scrub });
+  K.region(gx, y, gw, rh + sh, { id: 'vid.tl.ruler', tip:'Drag to preview. Choose Scene at Bar to place a picture here.', cmd: 'vid.scrub', args: { step: 0 }, cursor: 'finger', down: scrub, move: scrub });
   G.clip(gx, y, gw, h);
   for (let b = Math.floor(b0); b <= b0 + vis; ++b) { const xx = Math.round(bx(b)); if (b % 4 === 0) { G.fill(xx, y + 2, 1, rh - 2, 'g8'); G.text(xx + 3, y + rh / 2, String(b + 1), 'g11', 'small'); } else G.fill(xx, y + rh - 4, 1, 4, 'g6'); }
   s.sections.forEach((q, k) => { const sc = /** @type {Partial<Scene>} */ (window.S88Edits.sceneOf(s, k) || {}), col = sc.color && G.C[sc.color] ? sc.color : 'select', xx = bx(starts[k]) + 1, ww = q.bars * (q.repeat || 1) * bw - 2;
@@ -255,21 +261,22 @@ function timeline(x, y, w, h, s) {
     });
   }
   CH.forEach(i => {
-    const ry = r0 + i * (rowH + 2), gen = String(vid.get(s, i, 'gen') || '');
-    const ma = window.S88App.motion, slot = vid.chan(s, i).clip | 0;
+    const ry=r0+i*(rowH+2), cursor=preview ?? (vid.playing()?vid.pos():0);
+    const {gen,clip:slot}=vid.pictureAt(s,i,cursor), ma=window.S88App.motion;
+    const painting=gen==='CLIP' && vid.clips(s)[slot];
     const index = gen === 'CLIP' ? ma.slotScene(s, slot) : -1;
     const scene = /** @type {MotionScene | null} */ (index < 0 ? null : ma.scene(s, index));
     const solid = scene?.shapes.some(shape => ma.core.isSolid(shape.kind));
-    const source = scene ? (solid ? 'SOLID' : 'MOTION') : gen;
+    const source = scene ? (solid ? 'SOLID' : 'MOTION') : painting?'PAINT':gen;
     const select = { ch: i };
     G.fill(x, ry, LW - 2, rowH, 'g3'); G.fill(x + 3, ry + 3, 18, rowH - 6, CHCOL[i]);
     K.label('vid.tl.n' + i, x + 3, ry + rowH / 2, 18, String(i + 1), 'white', 'ui', 'center');
-    K.region(x, ry, scene ? 23 : LW - 23, rowH, { id: 'vid.tl.ch' + i, cmd: 'vid.sel', args: select, tip: 'Select channel ' + (i + 1), click: () => { C.exec('vid.sel', select); ui.cue = -1; } });
-    if (scene) {
+    K.region(x, ry, scene || painting ? 23 : LW - 23, rowH, { id: 'vid.tl.ch' + i, cmd: 'vid.sel', args: select, tip: 'Select channel ' + (i + 1), click: () => { C.exec('vid.sel', select); ui.cue = -1; } });
+    if (scene || painting) {
       K.button('vid.tl.edit' + i, x + 24, ry + (rowH - 20) / 2, LW - 47, 20, {
-        cmd: 'vid.view', args: { value: vid.VIEWS.indexOf(source) }, label: solid ? '3D' : 'MOTION', icon: null, font: 'small',
-        tip: 'Edit ' + ma.sceneTitle(scene) + ' on channel ' + (i + 1),
-        click: () => openScene(i, index, 0)
+        cmd: 'vid.view', args: { value: vid.VIEWS.indexOf(source) }, label: solid ? '3D' : source, icon: null, font: 'small',
+        tip: 'Edit '+(scene?ma.sceneTitle(scene):painting && painting.name)+' on layer '+(i+1),
+        click: () => { if (scene) openScene(i,index,0); else { C.exec('vid.sel',select); openPainting(slot); } }
       });
     } else K.elide('vid.tl.g' + i, x + 26, ry + rowH / 2, LW - 50, gen, ui.sel === i ? 'white' : 'g11', 'small');
     K.menuButton('vid.tl.layer'+i,x+LW-22,ry+(rowH-20)/2,20,20,{cmd:'vid.scenes',label:'',icon:'caret',menuW:264,
@@ -426,7 +433,7 @@ function cueStrip(x, y, w, h, s) {
   const ui = vid.ui(), l = vid.cues(s), k = Math.max(-1, Math.min(l.length - 1, ui.cue | 0)), q = l[k];
   const bar=q?.bar ?? Math.floor((vid.previewStep() ?? 0)/16), layer=q?.ch ?? ui.sel;
   const ch = vid.pictureAt(s,layer,bar*16), ma = window.S88App.motion;
-  const index = !q && ch.gen === 'CLIP' ? ma.slotScene(s, ch.clip | 0) : -1;
+  const index = ch.gen === 'CLIP' ? ma.slotScene(s, ch.clip | 0) : -1;
   const scene = /** @type {MotionScene | null} */ (index < 0 ? null : ma.scene(s, index));
   panel(x, y, w, h, q ? 'LAYER '+(layer+1)+'   BAR '+(bar+1) : scene ? 'LAYER ' + (layer + 1) + '   ' + G.fit(ma.sceneTitle(scene),w-440,'title') : 'LAYER ' + (layer + 1));
   if (!q || /IN$/.test(q.do)) K.menuButton('vid.tl.place',x+w-370,y+3,174,18,{
@@ -436,7 +443,7 @@ function cueStrip(x, y, w, h, s) {
   });
   K.button('vid.tl.words', x + w - 192, y + 3, 90, 18, { cmd: 'vid.cueWords', label: 'WORDS', icon: 'plus' });
   K.button('vid.tl.add', x + w - 98, y + 3, 90, 18, { cmd: 'vid.cueAdd', label: 'ADD', icon: 'plus' });
-  if (scene) {
+  if (!q && scene) {
     const width = Math.min(Math.floor((w - 34) / 4), Math.floor((h - 78) * 1.6)), height = Math.floor(width / 1.6);
     const gap = Math.floor((w - 4 * width) / 5);
     for (let n = 0; n < 4; ++n) {
@@ -458,6 +465,11 @@ function cueStrip(x, y, w, h, s) {
   if (!q) {
     K.elide('vid.tl.none', x + 10, y + 48, w - 20, 'Select a layer number, click the ruler and choose Scene at Bar.', 'ink', 'ui');
     K.elide('vid.tl.hint', x + 10, y + 70, w - 20, 'Click inside a layer to add a wipe. Drag the dotted ends to trim.', 'ink', 'ui');
+    if (ch.gen==='CLIP' && vid.clips(s)[ch.clip]) {
+      K.button('vid.tl.paint',x+10,y+94,154,22,{cmd:'vid.view',args:{value:vid.VIEWS.indexOf('PAINT')},
+        label:'EDIT PAINTING',icon:'pencil',click:()=>openPainting(ch.clip)});
+      return;
+    }
     K.button('vid.tl.source', x + 10, y + 94, 154, 22, { cmd: 'vid.view', args: { value: vid.VIEWS.indexOf('SOURCE') }, label: 'EDIT ' + ch.gen, icon: 'pencil' });
     return;
   }
@@ -476,6 +488,17 @@ function cueStrip(x, y, w, h, s) {
   yy += 28;
   K.button('vid.tl.play', x + 10, yy, 110, 18, { cmd: 'vid.cuePlay', args: { k }, label: 'PLAY THE CUE', icon: 'play' });
   K.button('vid.tl.del', x + 126, yy, 90, 18, { cmd: 'vid.cueDel', args: { k }, label: 'DELETE', icon: 'del' });
+  if (/IN$/.test(q.do) && ch.gen==='CLIP' && (scene || vid.clips(s)[ch.clip])) {
+    const name=scene?ma.sceneTitle(scene):vid.clips(s)[ch.clip]?.name;
+    const title=scene?(scene.shapes.some(sh=>ma.core.isSolid(sh.kind))?'SOLID':'MOTION'):'PAINT';
+    const uses=l.filter(edge=>/IN$/.test(edge.do) && ((edge.slot??-1)>=0?edge.slot===ch.clip:
+      vid.get(s,edge.ch,'gen')==='CLIP' && vid.get(s,edge.ch,'clip')===ch.clip)).length;
+    K.button('vid.tl.editScene',x+10,yy+26,122,20,{cmd:'vid.view',args:{value:vid.VIEWS.indexOf(title)},
+      label:'EDIT SCENE',icon:'pencil',tip:'Edit every appearance of '+name,
+      click:()=>scene?openScene(layer,index,0):openPainting(ch.clip)});
+    K.button('vid.tl.independent',x+138,yy+26,188,20,{cmd:'vid.independent',args:{k},label:'MAKE INDEPENDENT'});
+    K.elide('vid.tl.uses',x+336,yy+36,w-346,name+'   '+uses+(uses===1?' CLIP':' CLIPS'),'ink','ui');
+  }
 }
 // the chip's picture into a rectangle, as SETUP's SCREEN says: SHARP, SOFT, or TV (soft, with its lines)
 /** @param {number} x @param {number} y @param {number} w @param {number} h */

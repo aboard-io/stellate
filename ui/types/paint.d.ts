@@ -85,6 +85,7 @@ interface PaintApi {
   clip(s: Song, slot: number): VidClip | null;
   frameOf(s: Song, slot: number, k: number): Uint8Array | null;
   frames(s: Song, slot: number): number;
+  addresses(s: Song): number[];
   room(s: Song, n?: number): boolean;
   putOps(s: Song, slot: number, k: number, px: Uint8Array): Op[];
   putManyOps(s: Song, slot: number, px: Record<number, Uint8Array>): Op[];

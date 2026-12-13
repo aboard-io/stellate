@@ -102,7 +102,7 @@ MV.plan = s => {
   const u = PT.ui(), v = MV.get(), c = PT.clip(s, u.slot), n0 = c ? c.n : 0, from = c ? clamp(u.frame | 0, 0, n0 - 1) : 0;
   const need = v.still ? 1 : v.n + v.hold, end = from + need, add = Math.max(0, end - n0), free = Math.max(0, Math.floor((vid.CLIP_RAM - vid.clipBytes(s)) / PT.FRAME_BYTES));
   const why = end > vid.CLIP_FRAMES ? 'A picture has ' + vid.CLIP_FRAMES + ' frames at most, and this move would end on frame ' + end
-    : add && !PT.room(s, add) ? 'The clip memory has room for ' + free + ' more frame' + (free === 1 ? '' : 's') + ', and this move needs ' + add : '';
+    : u.slot<vid.CLIP_SLOTS && add && !PT.room(s, add) ? 'The clip memory has room for ' + free + ' more frame' + (free === 1 ? '' : 's') + ', and this move needs ' + add : '';
   return { slot: u.slot, from, need, add, why };
 };
 // the frames it makes (frame -> pixels), each the frame as it was (a new one a copy of the picture's last, blank in an

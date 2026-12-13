@@ -91,6 +91,27 @@ vid.master = s => {
 };
 vid.cues = s => vid.of(s).cues || [];
 vid.clips = s => vid.of(s).clips || [];
+vid.pictureName = (s,source,limit=24) => {
+  const names=new Set(vid.clips(s).map(c=>c?.name));
+  for (const sc of vid.of(s).motion || []) if (sc) names.add(A.motion.sceneTitle(sc));
+  const root=source?.replace(/ COPY( [0-9]+)?$/,'');
+  for (let n=1;;n++) {
+    const suffix=n===1?' COPY':' COPY '+n;
+    const name=root ? root.slice(0,limit-suffix.length)+suffix : 'PAINT '+n;
+    if (!names.has(name)) return name;
+  }
+};
+// Keep addresses referenced by cuts and layers reserved even after a
+// scene is removed. A new drawing must never appear in an old cut.
+vid.nextPicture = s => {
+  const used=new Set((vid.of(s).motion || []).map(sc=>sc?.slot));
+  vid.clips(s).forEach((c,i)=>{ if (c) used.add(i); });
+  for (const q of vid.cues(s)) used.add(q.slot);
+  for (const c of vid.of(s).channels || []) used.add(c.clip);
+  let id=vid.CLIP_SLOTS;
+  while (used.has(id)) id++;
+  return id;
+};
 vid.kara = s => Object.assign({ on: 0, t: -1, bars: 1 }, vid.of(s).kara || {});
 // the video as a whole: every part there (an older song's, or none, filled from the defaults)
 vid.whole = s => { const v = s.video || {}; return Object.assign(vid.defVideo(), v, { channels: [0, 1, 2, 3].map(k => vid.chan(s, k)), master: vid.master(s), cues: (v.cues || []).slice(), clips: (v.clips || []).slice(), kara: vid.kara(s) }); };
@@ -398,7 +419,7 @@ vid.testCard = () => card || (card = vid.clipFromRGBA('TEST CARD', [0, 1, 2, 3, 
   }
   return px;
 })));
-vid.clipBytes = s => vid.clips(s).reduce((n, c) => n + (c ? c.n * vid.CW * vid.CH : 0), 0);
+vid.clipBytes = s => vid.clips(s).slice(0,vid.CLIP_SLOTS).reduce((n, c) => n + (c ? c.n * vid.CW * vid.CH : 0), 0);
 // ======================================================================= the clip library (43.16): films from archive.org
 // ui/clips/index.json: loops cut from the Prelinger Archives (tools/make_clips.mjs), each a PNG of 64 frames of 160 x 100 in
 // an 8 x 8 grid, with where it came from (its page, the second it starts at), its title, year and licence, and a note.
@@ -582,13 +603,19 @@ vid.cueEdge = (s, ch, pos) => {
 // ======================================================================= each tick: the song's values into the chip
 const playing = () => !!(M.status && M.status.transport && M.status.transport.playing) || !!(M.transport && M.transport.playing);
 // (section 69: the picture where the sound is, the PDC's delay behind the transport)
-const posNow = () => { const p = (M.status && M.status.transport && M.status.transport.posSteps) || (M.transport && M.transport.posSteps) || 0, l = M.lateSteps ? M.lateSteps() : 0; return l > 0 && p > 0 ? Math.max(0, p - l) : p; };
+const posNow = () => {
+  // Export follows the planned frame. Device latency only affects live playback.
+  if (vid.exportStep!=null) return vid.exportStep;
+  const pos=M.status?.transport?.posSteps ?? M.transport?.posSteps ?? 0;
+  const late=M.lateSteps?.() || 0;
+  return late>0 && pos>0 ? Math.max(0,pos-late) : pos;
+};
 vid.playing = playing;
 vid.pos = posNow;
 // The ruler inspects the song clock without moving the audio transport or Blocks.
 vid.previewStep = () => {
   const ui = U.vid;
-  if (!ui || U.page !== 'vid' || vid.VIEWS[ui.view] !== 'TIMELINE' || vid.override || playing()) return;
+  if (vid.exportStep!=null || !ui || U.page !== 'vid' || vid.VIEWS[ui.view] !== 'TIMELINE' || vid.override || playing()) return;
   return vid.ui().scrub;
 };
 // PULSE now (0..64): a swell on each pulse, up in a fifth of it and down over the rest, eased; the pulses spread to

@@ -6577,8 +6577,10 @@ POLY and 128 points a path.
 **Scene addresses.** The song stores an ordered collection in `video.motion`. Addresses 0–7 refer to
 Paint memory. Independent scenes use identifiers from 8 upward and can store their own 256-entry palette.
 A layer or an entrance cue can refer to an identifier. A cue without a picture uses its layer’s default.
-The allocator skips references to removed scenes. The display list uses 8 to mean no Paint backing, so
-all eight Paint sprites remain available. The host maps the active independent scenes to the second bank
+The allocator skips references to removed scenes. Independent paintings use the same allocator and store
+up to 64 frames each in `video.clips`. Only the first eight addresses count against the sprite bank.
+The display list uses 8 to read a copied backdrop from its resident address. All eight Paint sprites
+remain available. The host maps the active independent scenes to the second bank
 of chip memory each frame. Multiple layers showing one scene share its display list.
 
 **The split.** The screen builds each shape when it changes. It uses sixteenths of a pixel for flat outlines

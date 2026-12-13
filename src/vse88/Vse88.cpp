@@ -753,7 +753,7 @@ SceneDraw Chip::drawScene(int slot, int64_t T) {
   const size_t k = size_t(slot & (CLIP_SLOTS - 1));
   auto &f = sceneFrame_[k];
   if (f.size() != size_t(CLIP_PIXELS)) f.assign(size_t(CLIP_PIXELS), 0);
-  sceneLast_[k] = scene[k] ? sceneDraw(*scene[k], T, clips, f.data()) : SceneDraw{};
+  sceneLast_[k] = scene[k] ? sceneDraw(*scene[k], T, clips, f.data(), slot) : SceneDraw{};
   return sceneLast_[k];
 }
 

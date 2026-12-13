@@ -93,7 +93,11 @@ R.start = async () => {
     for (let k = 0; k < plan.frames && !job.stop; ++k) {
       const st = eng.status(); if (!k && st.transport) st.transport.playing = true; // (PLAY is taken with the first block: the first picture is the song's too)
       if (!stopped) held = st;
-      as(stopped ? held : st, () => vid.step(1));
+      // A status packet can trail the sample cursor. Hold the final
+      // picture through the tail, independently of the live transport.
+      vid.exportStep=plan.stepAt(Math.min(k,plan.songFrames-1));
+      try { as(stopped ? held : st, () => vid.step(1)); }
+      finally { delete vid.exportStep; }
       const px = vid.rgba(); if (!px || px.length !== size.w * size.h * 4) throw new Error('the chip drew no picture');
       enc.frame(px, k);
       const end = plan.at(k + 1), n = end - done, L = new Float32Array(n), Rt = new Float32Array(n);

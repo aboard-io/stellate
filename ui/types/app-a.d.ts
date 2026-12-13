@@ -187,6 +187,9 @@ interface VidApi {
   cueNow(s: Song, pos: number): number[];
   singing(): boolean; sing(on: boolean): Promise<boolean>; singBars: { start: number; len: number; note: number }[]; singTake(bars: { start: number; len: number; note: number }[], ms: number): void; singLine(ms: number, bpm: number): { x: number; y: number; hit: boolean; gap: boolean }[]; drawSing(x: number, y: number, w: number, h: number): void;
   cueWordsNow(s: Song, pos: number): number[]; cueText(s: Song, ch: number, pos: number): string; cueWordsOps(s: Song, bar: number, ch: number, text: string): Op[];
+  exportStep?: number;
+  pictureName(s: Song, source?: string, limit?: number): string;
+  nextPicture(s: Song): number;
   clipOps(s: Song, slot: number, clip: VidClip | null): Op[];
   fromOf(s: Song, i: number): number;
   /** a track has sung words; the track a WORDS channel shows the words of (-1 none) */

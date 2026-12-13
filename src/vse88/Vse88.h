@@ -166,7 +166,7 @@ struct Scene;
 struct SceneDraw { uint32_t cost = 0, pixels = 0, tris = 0; };
 std::shared_ptr<const Scene> sceneFrom(const int32_t *p, int n);
 // the scene at T into px (CLIP_PIXELS): the slot's clip's first frame under it if it says so, its sprites from the clip memory
-SceneDraw sceneDraw(const Scene &sc, int64_t T, const std::array<Clip, CLIP_SLOTS> &clips, uint8_t *px);
+SceneDraw sceneDraw(const Scene &sc, int64_t T, const std::array<Clip, CLIP_SLOTS> &clips, uint8_t *px, int resident = PAINT_SLOTS);
 
 // ---- the opacity envelope: an ADSR on notes, counted in frame periods ---------------------------------------------
 struct Adsr {

@@ -49,12 +49,20 @@ PT.defPal = () => {
 // ======================================================================= the frames
 // a slot's clip; its frame k as pixels (decoded once and kept while the song's copy of it is the same: never written
 // to: a tool draws on a copy)
+// The first eight addresses are also sprite sources. The rest share
+// the scene address space with Motion, so skip gaps in the picker.
+PT.addresses = s => Array.from({length:vid.CLIP_SLOTS},(_,k)=>k).concat(
+  vid.clips(s).flatMap((c,k)=>c && k>=vid.CLIP_SLOTS?[k]:[]));
 PT.clip = (s, slot) => vid.clips(s)[slot] || null;
 /** @type {Map<number, { clip: VidClip, px: (Uint8Array | undefined)[], src: (string | undefined)[] }>} */
 const cache = new Map();
 PT.frameOf = (s, slot, k) => {
   const c = PT.clip(s, slot); if (!c || k < 0 || k >= c.n) return null;
   let e = cache.get(slot);
+  // Keep the sprite bank and only the painting currently being edited.
+  if (!e && slot>=vid.CLIP_SLOTS) {
+    for (const id of cache.keys()) if (id>=vid.CLIP_SLOTS) cache.delete(id);
+  }
   if (!e || e.clip !== c) {
     const old = e; e = { clip: c, px: [], src: [] }; cache.set(slot, e);
     if (old && c.fd) c.fd.forEach((f, j) => { if (old.src[j] === f) { /** @type {any} */ (e).px[j] = old.px[j]; /** @type {any} */ (e).src[j] = f; } });
@@ -194,7 +202,18 @@ const beatSlot = (/** @type {CommandArgs} */ a) => a.slot == null ? PT.ui().slot
 const has = (/** @type {CommandCtx} */ c) => !!PT.clip(c.s, PT.ui().slot);
 const nFrames = (/** @type {CommandCtx} */ c) => PT.frames(c.s, PT.ui().slot);
 const optSpec = (/** @type {unknown} */ k) => { const t = PT.toolOf(PT.ui().tool); return ((t && t.opts) || []).find(q => q.key === k) || null; };
-const frameRoom = (/** @type {CommandCtx} */ c) => nFrames(c) < vid.CLIP_FRAMES && PT.room(c.s);
+const frameRoom = (/** @type {CommandCtx} */ c) => nFrames(c)<vid.CLIP_FRAMES && (PT.ui().slot>=vid.CLIP_SLOTS || PT.room(c.s));
+function selectPainting(/** @type {number} */ slot) {
+  const u=PT.ui();
+  PT.move.playing=false;
+  if (slot!==u.slot) { u.stencil=[]; PT.cycleUi().ramp=0; }
+  u.slot=slot; u.frame=0;
+}
+// An undo, removal or song change can retire the open picture.
+window.S88Doc.listeners.push(()=>{
+  const u=U.paint;
+  if (u && u.slot>=vid.CLIP_SLOTS && !PT.clip(window.S88.song,u.slot)) selectPainting(0);
+});
 const painting = () => !vid.ui().full && (U.lo?.on ? U.lo.view?.vid === 'paint' : vid.VIEWS[vid.ui().view] === 'PAINT');
 PT.beatLabels = ['FREE', '1 BEAT', ...Array.from({ length: 15 }, (_, k) => (k + 2) + ' BEATS')];
 C.defs('vid', [
@@ -230,9 +249,23 @@ C.defs('vid', [
       vid.ui().sel = a.ch;
       return vid.setOps(c.s, ['channels', a.ch], ch);
     } },
-  { id: 'paint.slot', args: { value: 'int' }, label: 'PICTURE', noIcon: 'a choice', tip: 'Which slot of the clip memory PAINT paints in', on: (c, a) => PT.ui().slot === (a.value | 0),
-    get: () => PT.ui().slot | 0, opts: () => [0, 1, 2, 3, 4, 5, 6, 7].map(k => 'SLOT ' + (k + 1)), gen: (c, r) => ({ value: rnd(r, vid.CLIP_SLOTS) }),
-    run: (c, a) => { const u = PT.ui(); PT.move.playing = false; const slot = clamp(a.value | 0, 0, vid.CLIP_SLOTS - 1); if (slot !== u.slot) { u.stencil = []; PT.cycleUi().ramp = 0; } u.slot = slot; u.frame = 0; } },
+  { id:'paint.new',args:{copy:'int?'},label:'NEW PAINTING',icon:'plus',
+    tip:(c,a)=>a.copy?'Copy all frames and colours into a new painting':'Make an independent painting for the sequence',
+    when:(c,a)=>!a.copy || has(c),whyNot:'Draw a picture before copying it',gen:()=>({}),
+    run:(c,a)=>{
+      const slot=vid.nextPicture(c.s), source=a.copy && PT.clip(c.s,PT.ui().slot);
+      const name=vid.pictureName(c.s,source?source.name:undefined);
+      const clip=source ? {...source,name} :
+        {name,n:1,pal:PT.defPal(),data:'',fd:[vid.frameTo(blank())]};
+      selectPainting(slot);
+      return vid.clipOps(c.s,slot,clip);
+    } },
+  { id:'paint.slot',args:{value:'int'},label:'PICTURE',noIcon:'a choice',tip:'Choose a painting or a sprite slot',
+    on:(c,a)=>PT.ui().slot===PT.addresses(c.s)[a.value],
+    get:c=>PT.addresses(c.s).indexOf(PT.ui().slot),
+    opts:c=>PT.addresses(c.s).map(k=>k<vid.CLIP_SLOTS?'SLOT '+(k+1)+(PT.clip(c.s,k)?'  '+PT.clip(c.s,k)?.name:''):PT.clip(c.s,k)?.name || 'PAINT'),
+    gen:(c,r)=>({value:rnd(r,PT.addresses(c.s).length)}),
+    run:(c,a)=>{const slot=PT.addresses(c.s)[a.value]; if (slot!=null) selectPainting(slot);} },
   { id: 'paint.frame', needs: c => nFrames(c) > 1 ? null : ['paint.addFrame', {}], args: { value: 'int' }, label: 'FRAME', noIcon: 'a number', tip: 'The frame of the picture shown and painted on',
     get: () => PT.ui().frame | 0, range: { min: 0, max: vid.CLIP_FRAMES - 1 }, when: c => nFrames(c) > 1, whyNot: 'The picture has one frame. + FRAME makes another',
     gen: (c, r) => nFrames(c) > 1 ? { value: rnd(r, nFrames(c)) } : null, run: (c, a) => { PT.move.playing = false; PT.ui().frame = clamp(a.value | 0, 0, Math.max(0, nFrames(c) - 1)); } },

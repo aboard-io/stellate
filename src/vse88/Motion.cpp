@@ -474,8 +474,9 @@ std::shared_ptr<const Scene> sceneFrom(const int32_t *p, int n) {
   return sc;
 }
 
-SceneDraw sceneDraw(const Scene &sc, int64_t T, const std::array<Clip, CLIP_SLOTS> &clips, uint8_t *px) {
-  const Clip &own = clips[size_t(sc.slot)];
+SceneDraw sceneDraw(const Scene &sc, int64_t T, const std::array<Clip, CLIP_SLOTS> &clips, uint8_t *px, int resident) {
+  // Independent scenes share the resident address with their copied backdrop.
+  const Clip &own = clips[size_t(sc.slot == PAINT_SLOTS ? resident & (CLIP_SLOTS - 1) : sc.slot)];
   if (sc.base && !own.frames.empty()) std::copy(own.frames[0].begin(), own.frames[0].end(), px);
   else std::fill(px, px + CLIP_PIXELS, uint8_t(sc.bg));
   const int64_t n = int64_t(sc.len) * 256, tt = sc.loop && T != n ? ((T % n) + n) % n : clampL(T, 0, n);
