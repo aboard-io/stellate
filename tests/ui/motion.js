@@ -491,7 +491,9 @@ module.exports = (H, assert) => {
       assert.strictEqual(MA.ui().scene,2); assert.strictEqual(MA.tabNow(M.song),'SCENE');
       assert.strictEqual(V.sceneStill(M.song,0,8),first);
       assert.deepStrictEqual(M.song,base); assert.strictEqual(window.S88Doc.history.length,n);
-      H.clickId('motion.air.0'); H.frames(2);
+      H.clickId('motion.default'); H.frames(1);
+      const menu=H.K.menu, firstLayer=menu.opts.findIndex(it=>it.cmd==='motion.air' && it.args.ch===0);
+      assert(firstLayer>=0); H.K.menu=null; menu.set(firstLayer); H.frames(2);
       assert.strictEqual(MA.sceneRoute(M.song,2),'LAYER 1');
       assert.strictEqual(MA.sceneRoute(M.song,0),'LAYER 3');
       C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')}); H.frames(2);

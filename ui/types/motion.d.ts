@@ -47,6 +47,8 @@ interface S88ScreenApi {
   chipPictures():(ReturnType<S88ScreenApi["newTitle"]> & {hint:string;tip?:string})[];
   newTitle():{label:string;icon:string;cmd:string;args:CommandArgs;act:()=>void};
   backdropButton(generator:number):ButtonOpts|null;
+  editorPreview(kind:string,touch?:boolean):ButtonOpts;
+  layerDefaults(paint:boolean):{label:string;cmd:string;args:{ch:number}}[];
   sequenceScene(ch:number,k:number|null):{label:string;icon:string;edit:ButtonOpts|null}|null;
   pixelScriptButton(ch:number,key:string):ButtonOpts|null;
   pictureAction(current:boolean): ButtonOpts;

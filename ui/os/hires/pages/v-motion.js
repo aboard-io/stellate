@@ -529,14 +529,14 @@ function panel(solid, x, y, w, h) {
     K.button('motion.remove', cs[2][0], yy - 1, cs[2][1], 20, { cmd: 'motion.remove', label: 'REMOVE', icon: undefined, font: 'small' }); }
   yy += 22;
   if (sc.slot>=vid.CLIP_SLOTS) {
-    K.elide('motion.independent',x+8,yy+9,w-16,'Use Scene at Bar in Sequence to place this scene.', 'ink','small');
+    K.elide('motion.independent',x+8,yy+9,w-16,'Try in Sequence previews this scene before placement.', 'ink','small');
   } else {
     K.label('motion.slotL', x + 8, yy + 9, 78, 'PLAYS INTO', 'ink', 'small');
     { const sw = Math.floor((w - 98) / 8); for (let k = 0; k < 8; ++k) K.button('motion.slot.' + k, x + 90 + k * sw, yy, sw - 2, 18, { cmd: 'motion.slot', args: { value: k }, label: String(k + 1), on: (sc.slot | 0) === k, col: 'amber', font: 'small', tip: 'Drawn into slot ' + (k + 1) + ' of the clip memory as it plays' }); }
   }
   yy += 22;
-  K.label('motion.airL', x + 8, yy + 9, 78, 'SET LAYER', 'ink', 'small');
-  for (let i = 0; i < 4; ++i) K.button('motion.air.' + i, x + 90 + i * 28, yy, 26, 18, { cmd: 'motion.air', args: { ch: i }, label: String(i + 1), font: 'small' });
+  K.menuButton('motion.default',x+8,yy,194,18,{cmd:'vid.scenes',label:'SET LAYER DEFAULT',font:'small',icon:'caret',
+    tip:'Make this scene the default on a layer. Keep its cuts and wipes.',menuW:144,items:()=>V.layerDefaults(false)});
   K.pick('motion.track', x + 90 + 4 * 28 + 6, yy, w - 96 - 4 * 28 - 6, 18, Object.assign(C.bind('motion.track', {}), { label: 'NOTES', lw: 44, opts: ['NONE'].concat(s.tracks.map(t => t.name)) }));
   yy += 22;
   bar('motion.bg', c2[0], 'motion.bg', {}, 'BACKGROUND', 0, 255); bar('motion.amb', c2[1], 'solid.amb', {}, 'AMBIENT', 0, 100);

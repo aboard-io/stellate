@@ -136,6 +136,16 @@ function showEditor(kind) {
   if (U.lo?.on) C.exec('lo.view',{page:'vid',v:kind.toLowerCase()});
   else C.exec('vid.view',{value:vid.VIEWS.indexOf(kind)});
 }
+// Keep the proposed cut while the artist goes back to the canvas.
+vid.editPreview=({slot,target})=>{
+  if (slot==null || !target) return;
+  const {ch,bar}=target, index=A.motion.slotScene(M.song,slot);
+  vid.stopPreview();
+  const ui=vid.ui();
+  ui.sel=ch; ui.cue=-1; ui.scrub=bar*16;
+  if (index<0) vid.openPainting(slot);
+  else vid.openScene(ch,index,0);
+};
 /** @param {number} slot */
 vid.openPainting=slot=>{
   const value=A.paint.addresses(M.song).indexOf(slot);

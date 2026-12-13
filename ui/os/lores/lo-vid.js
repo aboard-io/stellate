@@ -10,6 +10,7 @@ LO.EXCLUDE['vid.title'] = 'Save a title from the Script preview opened by New Ti
 LO.EXCLUDE['vid.backdrop'] = 'Run a backdrop in Script to save the scene without placing a clip.';
 LO.EXCLUDE['vid.scenes'] = 'The large scene menu opens Paint, Motion and 3D. The plus in Sequence opens the same editors on touch.';
 LO.EXCLUDE['vid.more'] = 'The touch view menu already lists the additional video tools.';
+LO.SHEETS.layerDefaults=s=>({title:'SET LAYER DEFAULT',per:1,items:V.layerDefaults(!!s.args?.paint)});
 LO.SHEETS.videoPreview=()=>({title:'PREVIEW SCENE',per:1,items:V.sceneItems(vid.previewScenes(M.song))});
 LO.EXCLUDE['vid.timeMenu'] = LO.EXCLUDE['vid.timeZoom'] = 'The wide Sequence ruler zooms. Touch shows eight bars at a time.';
 LO.EXCLUDE['vid.view'] = "HI-RES's right-hand panel: LO-RES has its panels as views of its own (lo.view)";
@@ -61,7 +62,7 @@ LO.SHEETS.sceneLinks = s => {
 LO.SHEETS.placePicture = s => {
   const {ch=vid.ui().sel,bar=0}=s.args || {};
   const scenes=V.sceneItems(vid.sceneChoices(M.song,ch,bar));
-  const items=scenes.length===1 ? [...vid.newSceneMenu(),V.newTitle(),chipPictures,...scenes] : scenes;
+  const items=scenes.length===1 ? [...LO.SHEETS.newPicture(s).items,...scenes] : scenes;
   return {title:'LAYER '+(ch+1)+'   BAR '+(bar+1),per:1,items};
 };
 LO.SHEETS.videoScenes = s => {
@@ -371,7 +372,7 @@ const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
   ['blocks', 'PLAYLIST', blocksRows, ['vid.blocksAir', 'vid.boxPick', 'vid.boxAdd', 'vid.boxMove', 'vid.boxDup', 'vid.boxSkip', 'vid.boxDel', 'vid.boxBg', 'vid.boxRandom', 'vid.boxPre', 'vid.boxKind', 'vid.boxAd',
     'vid.boxFont', 'vid.boxLook', 'vid.boxText', 'vid.boxCrawl', 'vid.boxMusic', 'vid.boxLen', 'vid.boxBars', 'vid.boxSecs', 'vid.boxEvery', 'vid.boxWipe']],
   ['paint', 'PAINT', () => [], LO.PAINT_COVERS || []], // (its own layout: lo-paint.js)
-  ['motion', 'MOTION', () => [], LO.MOTION_COVERS || []], ['solid', 'SOLID', () => [], LO.SOLID_COVERS || []], // (their own layout: lo-motion.js, 43.33)
+  ['motion', 'MOTION', () => [], LO.MOTION_COVERS || []], ['solid', '3D', () => [], LO.SOLID_COVERS || []], // (their own layout: lo-motion.js, 43.33)
 ]);
 // (a cue's values want a cue; a box's, BLOCKS' own; the WIPES a cue's edge wants)
 LO.PATHS = LO.PATHS || {};
@@ -552,10 +553,7 @@ function previewScene(b,scene) {
   else {
     const slot=scene.slot??-1, index=A.motion.slotScene(M.song,slot);
     LO.btn('lo.try.edit',x,y+81,w-30,26,{cmd:'lo.view',args:{page:'vid',v:index<0?'paint':'motion'},
-      icon:'pencil',label:'EDIT SCENE',tip:'Change every linked clip',click:()=>{
-        vid.stopPreview();
-        if (index<0) vid.openPainting(slot); else vid.openScene(ch,index,0);
-      }});
+      icon:'pencil',label:'EDIT SCENE',tip:'Change every linked clip',click:()=>vid.editPreview(scene)});
   }
   LO.btn('lo.try.close',x+w-28,y+81,28,26,{cmd:'vid.previewLoop',icon:'windowClose',label:'',tip:'Close the preview'});
 }
@@ -567,6 +565,10 @@ LO.add({ key: 'vid', name: 'VID', icon: 'pVid', tab: 'more', hi: 'vid', tip: 'Ma
     LO.btn('lo.back', r.x + 2, r.y + 1, 28, 26, { cmd: 'lo.card', args: { card: '' }, label: '' });
     const preview=vid.loopPreview();
     if (preview?.scene) LO.btn('lo.try.inMix',r.x+32,r.y+1,68,26,{cmd:'vid.previewMix',label:'IN MIX',icon:null,on:!!preview.mix});
+    else if (v && ['paint','motion','solid'].includes(v)) {
+      if (vid.state==='OFF') vid.load();
+      LO.btn('lo.tryEditor',r.x+32,r.y+1,68,26,V.editorPreview(v.toUpperCase(),true));
+    }
     else if (v==='sequence') LO.btn('lo.seq.solo',r.x+32,r.y+1,68,26,{cmd:'vid.solo',args:{ch:vid.ui().sel},label:'SOLO',icon:'vidSolo'});
     else { G.icon('pVid', r.x + 34, r.y + 6, 'ink', 'amber', 16); LO.title(r.x + 54, r.y + 14, 44, 'VID'); }
     const tool = v === 'paint' ? A.paint.toolOf(A.paint.ui().tool) : null;

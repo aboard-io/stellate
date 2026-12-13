@@ -266,6 +266,7 @@ interface VidApi {
   generatorName(s:Song,title:string):string;
   backdrop(s:Song,title:string):VidGenerator|undefined;
   backdrops: {label:string;tip?:string;hint:string;cmd:string;args:{backdrop:string};icon:string}[];
+  editPreview(scene:VidPreviewScene):void;
   openPainting(slot:number):void;
   openScene(ch:number,index:number,at:number):void;
   newSceneMenu(): {label:string;icon:string;cmd:string;act:()=>void}[];

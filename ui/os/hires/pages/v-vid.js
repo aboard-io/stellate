@@ -19,6 +19,26 @@ V.backdropButton=generator=>{
     tip:'Edit the base picture in SPL. Update changes every linked clip.',
     click:()=>V.openPictureScript(name)};
 };
+// Only offer the artwork in the editor. Paint and Motion may share an
+// address, and an empty Motion scene does not yet own its slot.
+V.editorPreview=(kind,touch=false)=>{
+  const {paint,motion}=window.S88App, s=M.song, painting=kind==='PAINT';
+  const slot=painting?paint.ui().slot:motion.scene(s)?.slot??-1;
+  const owner=motion.slotScene(s,slot);
+  const valid=painting ? !!paint.clip(s,slot) && owner<0 : owner>=0 && owner===motion.ui().scene;
+  const args={slot}, ready=valid && C.can('vid.previewLoop',args);
+  return {cmd:'vid.previewLoop',args,label:touch?'TRY CLIP':'TRY IN SEQUENCE',icon:touch?null:'filmMotion',
+    primary:true,disabled:!ready,
+    tip:ready?'Preview this picture on the ruler. Choose Place Scene to keep it.':
+      valid?'Stop playback to preview this scene':owner>=0?'Another scene plays here. Choose a different slot.':
+      painting?'Draw a picture first':'Add a shape first',
+    click:()=>{
+      if (!ready) return;
+      if (touch) C.exec('lo.view',{page:'vid',v:'sequence'});
+      C.exec('vid.previewLoop',args);
+    }};
+};
+V.layerDefaults=paint=>CH.map(ch=>({label:'LAYER '+(ch+1),cmd:paint?'paint.air':'motion.air',args:{ch}}));
 // The strip and touch inspector share the artwork and the return address.
 V.sequenceScene=(ch,k)=>{
   if (k==null) return null;
@@ -82,6 +102,7 @@ function draw(r) {
   const c = V.header(r, 'VID', 'pVid'), ui = vid.ui(), s = M.song;
   const topY=r.y+4, start=r.x+r.w-536;
   const editor=sceneEditors.find(([key])=>vid.VIEWS[ui.view]===key);
+  if (editor) K.button('vid.tryEditor',start-162,topY,154,18,V.editorPreview(editor[0]));
   const tabs = /** @type {[string,string,number][]} */ ([
     ['TIMELINE','SEQUENCE',104],['WIPES','WIPES',76],['CHANNELS','MIX',70]
   ]);
@@ -313,7 +334,7 @@ function scenePreview(x,y,w,h,s,scene) {
   else if (saved) K.button('vid.try.copy',x+416,row,178,26,{cmd:'vid.layer',args:{...source,ch},label:(saved.variation?'COPY BASE TO ':'COPY TO LAYER ')+(ch+1),icon:'dup',
     tip:'Copy the base settings. Use Place Scene to include the saved variation.'});
   else K.button('vid.try.edit',x+416,row,154,26,{cmd:'vid.view',args:{value:vid.VIEWS.indexOf(index<0?'PAINT':'MOTION')},label:'EDIT SCENE',icon:'pencil',
-    click:()=>{vid.stopPreview(); if(index<0)vid.openPainting(slot);else vid.openScene(ch,index,0);}});
+    click:()=>vid.editPreview(scene)});
 }
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
 function timeline(x, y, w, h, s) {
@@ -644,7 +665,12 @@ function timeline(x, y, w, h, s) {
 /** @param {Song} s @param {number} i @param {number} [bar] */
 function pictureMenu(s,i,bar) {
   const items=/** @type {MenuItem[]} */(V.sceneItems(vid.sceneChoices(s,i,bar)));
-  if (bar!=null) return items;
+  if (bar!=null) {
+    if (items.length>1) return items;
+    const create=newSceneMenu();
+    if (C.can('vid.previewLoop',vid.backdrops[0].args)) create.push({...vid.backdrops[0],label:'NEW BACKDROP'});
+    return create.concat(items);
+  }
   if (vid.chan(s,i).gen!=='CLIP') items.push({cmd:'vid.capture',args:{ch:i},label:'SAVE '+vid.chan(s,i).gen+' AS SCENE',icon:'filmMotion'});
   return items.concat(newSceneMenu());
 }

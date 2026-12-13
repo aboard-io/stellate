@@ -141,8 +141,8 @@ V.paintFrames = (x, y, w, h) => {
   K.button('paint.loop', x + 3, yy, 80, 22, { cmd: 'paint.move.play', label: play ? 'STOP' : 'PLAY', font: 'small' });
   K.button('paint.onion', x + 3, yy + 26, 80, 22, { cmd: 'paint.onion', label: 'ONION', font: 'small' });
   K.pick('paint.beats', x + 87, yy, 132, 22, Object.assign(C.bind('paint.beats', {}), { opts: PT.beatLabels, label: 'LOOP', lw: 36, lc: 'white', font: 'small' }));
-  K.label('paint.airL', x + 87, yy + 37, 34, 'VIDEO', 'white', 'small');
-  for (let ch = 0; ch < 4; ch++) K.button('paint.air.' + ch, x + 121 + ch * 25, yy + 26, 23, 22, { cmd: 'paint.air', args: { ch }, label: String(ch + 1), font: 'small' });
+  K.menuButton('paint.default',x+87,yy+26,132,22,{cmd:'vid.scenes',label:'SET DEFAULT',font:'small',icon:'caret',
+    tip:'Make this painting the default on a layer. Keep its cuts and wipes.',menuW:144,items:()=>V.layerDefaults(true)});
   if (c) V.paintFilmstrip?.(x + 226, y + 3, w - 226, h - 6);
   if (!c || c.n === 1) K.elide('paint.animHint', x + (u.zoom > 1 ? 424 : 316), yy + 24, w - (u.zoom > 1 ? 428 : 320), c ? 'Choose + FRAME to draw the next pose.' : 'Draw here, then add a frame to animate it.', 'g12', 'small');
 };

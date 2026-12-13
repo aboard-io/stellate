@@ -116,7 +116,7 @@ function rows(/** @type {boolean} */ solid, /** @type {number} */ w) {
   out.push({head:'THE SCENE'});
   if (!sc.panel?.src) out.push({field:'motion.name',args:{},max:16,upper:false});
   out.push(bar('motion.bars', {}, 'BARS', 1, MO.MAX_BARS), btn('motion.loop', {}, 'LOOP'), ...(sc.slot<A.vid.CLIP_SLOTS?[pick('motion.slot', {}, 'PLAYS INTO')]:[]),
-    { text: 'SET LAYER', col: 'g5' }, ...rowsOf([0, 1, 2, 3].map(ch => btn('motion.air', { ch }, String(ch + 1))), w < 150 ? 2 : 4), pick('motion.track', {}, 'NOTES FROM'), bar('motion.bg', {}, 'BACKGROUND', 0, 255));
+    btn('lo.sheet',{kind:'layerDefaults'},'SET DEFAULT',{icon:null,leads:['motion.air'],tip:'Use this scene as a layer default'}), pick('motion.track', {}, 'NOTES FROM'), bar('motion.bg', {}, 'BACKGROUND', 0, 255));
   if (solid) {
     out.push({ head: 'CAMERA AND LIGHTS' + (MA.camKeyed(s) ? ', KEYED' : '') }, { row: [btn('solid.camKey', {}, '+ CAM KEY'), btn('solid.camKeyDel', {}, '- CAM KEY')] }, pick('solid.camEase', {}, 'CAMERA TWEEN'), ...Object.keys(MA.CAM).map(key => bar('solid.cam', { key }, MA.CAM[key][0], MA.CAM[key][2], MA.CAM[key][3])), bar('solid.amb', {}, 'ROOM LIGHT', 0, 100));
     for (let n = 0; n < 2; ++n) for (const key of Object.keys(MA.LIGHT)) out.push(bar('solid.light', { n, key }, 'LIGHT ' + (n + 1) + ' ' + MA.LIGHT[key][0], MA.LIGHT[key][2], MA.LIGHT[key][3]));

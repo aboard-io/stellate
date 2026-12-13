@@ -142,7 +142,7 @@ Use the gallery arrows to find [Paper iris](pictures/iris.spl), [Pendulum wave](
 
 ### Switch pictures
 
-In **Motion** or **Solid**, choose a thumbnail below the stage. On the small display, tap the scene name to see all four choices. **CH 1** marks the picture feeding channel 1. Select another picture to edit it while the first keeps playing. To show the new picture, press **1** under **On Channel** in the Scene tab. Undo switches back.
+In **Motion** or **3D**, choose a thumbnail below the stage. On the small display, tap the scene name. Choose **Try in Sequence** or **Try Clip** on touch. Pick a layer and bar, then choose **In Mix** to watch the cut. **Edit Scene** takes you back to the stage and remembers the cut. **Place Scene** adds the clip. Undo removes the cut and keeps the artwork.
 
 **No channel** means the scene is ready to assign. **Slot busy** means another scene is already drawing into that slot. Choose a different slot under **Plays Into**. Click a frame in **Timeline** to return to that pose.
 

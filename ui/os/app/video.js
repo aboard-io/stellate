@@ -752,7 +752,12 @@ const posNow = () => {
 vid.playing = playing;
 vid.pos = posNow;
 // The ruler inspects the song clock without moving the audio transport or Blocks.
-vid.timelineVisible = () => (!!U.lo?.on && (!U.lo.view.vid || U.lo.view.vid==='sequence')) || vid.VIEWS[vid.ui().view]==='TIMELINE';
+vid.timelineVisible = () => {
+  if (!U.lo?.on) return vid.VIEWS[vid.ui().view]==='TIMELINE';
+  const view=U.lo.view.vid;
+  // Layer and Clip Details share the sequence ruler and linked clip selection.
+  return !view || view==='sequence' || view==='chan' || view==='cues';
+};
 vid.previewStep = () => {
   const ui = U.vid;
   if (vid.exportStep!=null || !ui || U.page !== 'vid' || !vid.timelineVisible() || vid.override || playing()) return;

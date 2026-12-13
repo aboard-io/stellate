@@ -739,7 +739,10 @@ vid.background = (/** @type {number} */ now) => {
   if (U.vid && vid.ui().scrub != null) {
     const ui=vid.ui(), stopped=window.S88App.chart().state==='STOPPED' && !playing();
     if (stopped) delete ui.scrubStopping;
-    if (U.page!=='vid' || !vid.timelineVisible() || vid.override || (!stopped && !ui.scrubStopping)) {
+    // The picture editors keep a proposed cut without scrubbing their own canvas.
+    const view=U.lo?.on ? U.lo.view.vid?.toUpperCase() : vid.VIEWS[ui.view];
+    const editor=view==='PAINT' || view==='MOTION' || view==='SOLID';
+    if (U.page!=='vid' || (!vid.timelineVisible() && !editor) || vid.override || (!stopped && !ui.scrubStopping)) {
       delete ui.scrub;
       delete ui.scrubStopping;
     }

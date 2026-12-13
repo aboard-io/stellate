@@ -127,6 +127,44 @@ module.exports = (H, assert) => {
       Object.assign(A.paint.ui(),paint); Object.assign(ma.ui(),motion); H.frames(1);
     }
   };
+  T['timeline: try the current artwork at the proposed cut before placing it'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, A=window.S88App, paint={...A.paint.ui()}, motion={...A.motion.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      for (const kind of ['PAINT','MOTION','3D']) {
+        C.exec('vid.view',{value:11}); C.exec('vid.sel',{ch:1}); vid.ui().cue=-1;
+        C.exec('vid.scrub',{step:48}); H.frames(2);
+        H.clickId(kind==='PAINT'?'vid.tl.place':'vid.scenes'); H.frames(1);
+        const menu=H.K.menu, i=menu.opts.findIndex(o=>o.label==='NEW '+kind);
+        assert(i>=0); H.K.menu=null; menu.set(i); H.frames(2);
+        assert.strictEqual(vid.previewStep(),undefined,'the editor clock is independent');
+        if (kind==='PAINT') C.exec('paint.stroke',{tool:'SOLIDBOX',fg:2,pts:[[10,10],[42,80]]});
+        else {
+          assert(V.editorPreview(kind).disabled);
+          if (kind==='MOTION') C.exec('motion.add',{kind:'BOX'});
+          else C.exec('solid.add',{kind:'CUBE'});
+        }
+        H.frames(2);
+        const slot=kind==='PAINT'?A.paint.ui().slot:A.motion.scene(M.song).slot;
+        const before=V.clone(M.song), n=window.S88Doc.history.length;
+        H.clickId('vid.tryEditor'); H.frames(2);
+        const preview=vid.loopPreview().scene;
+        assert.deepStrictEqual(preview,{slot,target:{ch:1,bar:3}});
+        preview.target.ch=2; preview.target.bar=6;
+        H.frames(2); H.clickId('vid.try.edit'); H.frames(2);
+        H.clickId('vid.tryEditor'); H.frames(2);
+        assert.deepStrictEqual(vid.loopPreview().scene,{slot,target:{ch:2,bar:6}});
+        assert.deepStrictEqual(M.song,before); assert.strictEqual(window.S88Doc.history.length,n);
+        H.clickId('vid.try.place'); H.frames(2);
+        assert(vid.cues(M.song).some(q=>q.ch===2 && q.bar===6 && q.slot===slot));
+        V.undo(); H.frames(2); assert.deepStrictEqual(M.song,before);
+      }
+    } finally {
+      vid.stopPreview(); V.setSong(start); H.U.vid=ui;
+      Object.assign(A.paint.ui(),paint); Object.assign(A.motion.ui(),motion); H.frames(1);
+    }
+  };
   T['timeline: scene menu creates an independent scene and opens its editor'] = async () => {
     const start=V.clone(M.song), ui={...vid.ui()};
     try {

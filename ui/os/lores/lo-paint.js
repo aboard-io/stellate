@@ -53,7 +53,7 @@ function topRows(/** @type {number} */ w) {
   if (n) {
     rows.push({ h: 44, wide: true, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ pw) => V.paintFilmstrip?.(x, y, pw, 44) });
     rows.push({ row: [btn('paint.onion', {}, 'ONION', null, { on: !!u.onion }), btn('paint.move.play', {}, PT.move.playing ? 'STOP' : 'PLAY', null)] });
-    rows.push(pick('paint.beats', {}, 'LOOP'), { head: 'ON CHANNEL' }, ...fit([0, 1, 2, 3].map(ch => btn('paint.air', { ch }, String(ch + 1), null)), w));
+    rows.push(pick('paint.beats', {}, 'LOOP'), btn('lo.sheet',{kind:'layerDefaults',args:{paint:1}},'SET DEFAULT',null,{leads:['paint.air'],tip:'Use this picture as a layer default'}));
   }
   if (c) rows.push({field:'vid.clipName',args:{slot:u.slot},max:24,upper:true});
   rows.push({row:[btn('paint.new',{},'NEW','plus'),btn('paint.new',{copy:1},'COPY','dup'),btn('vid.clipDel',{slot:u.slot},'DEL','trash')]});
