@@ -1,11 +1,6 @@
-// STELLATE 88 page: VID, the VSE-88 (docs/STELLATE88.md 43.6, 43.8, 43.15). The picture at twice its size; under it
-// FULL SCREEN (F; Escape leaves) and the chip's load (read only: what the next frame costs against a frame's cycles).
-// Down the right one of seven views, picked in the header: CHANNELS (the four strips: the source, the blend, MUTE and
-// SOLO, the fader, the track whose notes play it; under them the card of the channel picked), SETUP (the frame rate,
-// the screen, PULSE, SMEAR, STUTTER, SCANLINES, the cartridge slot, the karaoke lines), CLIPS (the eight slots of clip
-// memory), CUES (the video lane: channels cut and wiped in and out on the bar), WIPES (the wipe sheet, with TRY),
-// BLOCKS (the boxes the channel plays in a loop: ui/os/hires/channel.js) and SOURCE (the picked channel's source as a page
-// of its own: its settings, presets, RANDOM). The chip is ui/os/hires/vid.js's. No knobs: bars and numbers, as MIX.
+// VID opens on Sequence. Scenes hold the artwork, clips place it on layers,
+// and each clip can have its own transformations and entrance.
+// The chip renders the preview. Both displays share commands in app/vid.js.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -327,7 +322,7 @@ function scenePreview(x,y,w,h,s,scene) {
   const row=y+h-42;
   K.pick('vid.try.layer',x+10,row,116,26,{label:'LAYER',lw:50,opts:['1','2','3','4'],get:()=>target.ch,set:v=>{target.ch=v;}});
   K.field('vid.try.bar',x+132,row,104,26,{label:'BAR',lw:32,min:1,max:1000,get:()=>target.bar+1,set:v=>{target.bar=v-1;}});
-  K.button('vid.try.place',x+244,row,162,26,{cmd:'vid.place',args,primary:true,icon:'filmMotion',
+  K.button('vid.try.place',x+244,row,162,26,{cmd:'vid.place',args,primary:true,icon:'vidPlace',
     label:vid.placement(s,ch,bar).label});
   if (scene.backdrop) K.menuButton('vid.try.choose',x+416,row,178,26,{cmd:'vid.scenes',label:'TRY ANOTHER',menuW:196,cols:2,
     items:()=>vid.backdrops,tip:'Preview another backdrop at this layer and bar'});
@@ -671,7 +666,7 @@ function pictureMenu(s,i,bar) {
     if (C.can('vid.previewLoop',vid.backdrops[0].args)) create.push({...vid.backdrops[0],label:'NEW BACKDROP'});
     return create.concat(items);
   }
-  if (vid.chan(s,i).gen!=='CLIP') items.push({cmd:'vid.capture',args:{ch:i},label:'SAVE '+vid.chan(s,i).gen+' AS SCENE',icon:'filmMotion'});
+  if (vid.chan(s,i).gen!=='CLIP') items.push({cmd:'vid.capture',args:{ch:i},label:'SAVE '+vid.chan(s,i).gen+' AS SCENE',icon:'vidCapture'});
   return items.concat(newSceneMenu());
 }
 /**
@@ -696,7 +691,7 @@ function cueStrip(x, y, w, h, s) {
   const scene = /** @type {MotionScene | null} */ (index < 0 ? null : ma.scene(s, index));
   panel(x, y, w, h, q ? 'LAYER '+(layer+1)+'   BAR '+(bar+1) : scene ? 'LAYER ' + (layer + 1) + '   ' + G.fit(ma.sceneTitle(scene),w-536,'title') : 'LAYER ' + (layer + 1));
   if (!q || /IN$/.test(q.do)) K.menuButton('vid.tl.place',x+w-410,y+3,174,18,{
-    cmd:'vid.scenes',label:q?'CHANGE SCENE':'SCENE AT BAR '+(bar+1),icon:'filmMotion',menuW:264,
+    cmd:'vid.scenes',label:q?'CHANGE SCENE':'SCENE AT BAR '+(bar+1),icon:'vidPlace',menuW:264,
     tip:'Choose a scene for layer '+(layer+1)+' from bar '+(bar+1)+' until the next cut or wipe.',
     items:()=>pictureMenu(s,layer,bar)
   });
@@ -802,7 +797,7 @@ function cueStrip(x, y, w, h, s) {
     K.button('vid.tl.independent',x+138,yy+26,188,20,{cmd:'vid.independent',args:{k},label:'MAKE INDEPENDENT'});
     if (q.mangle && !q.mangle.bypass)
       K.button('vid.tl.saveVariation',x+(saved?332:222),yy+(saved?26:0),164,18,{cmd:'vid.saveVariation',args:{k},label:'SAVE VARIATION'});
-    K.menuButton('vid.tl.mangle',x+10,yy+52,122,20,{cmd:'vid.scenes',icon:'flip',label:'MANGLE',
+    K.menuButton('vid.tl.mangle',x+10,yy+52,122,20,{cmd:'vid.scenes',icon:'vidMangle',label:'MANGLE',
       menuW:176,cols:2,tip:'Change only this appearance. Combine choices or reset the clip.',
       items:()=>K.groupRows(vid.mangleMenu(k))?.rows || []});
     if (settings) {
@@ -810,9 +805,10 @@ function cueStrip(x, y, w, h, s) {
         label:settings.bypass?'RESTORE':'BYPASS',icon:null,tip:'Compare this appearance with its original scene'});
       const adjust=vid.adjustClip(k), changes=vid.mangleText({...q,mangle:settings});
       if (adjust) K.button('vid.tl.adjust',x+250,yy+52,92,20,{cmd:'vid.previewLoop',args:adjust,
-        label:'ADJUST',icon:'pencil',tip:'Adjust this clip. '+changes});
+        label:'ADJUST',icon:vid.adjustIcon,tip:'Adjust this clip. '+changes});
       const left=adjust?350:254;
-      K.elide('vid.tl.changes',x+left,yy+62,w-left-10,changes,'ink','small');
+      const below=G.tw(changes,'small')>w-left-10 && yy+90<=y+h;
+      K.elide('vid.tl.changes',x+(below?10:left),yy+(below?82:62),w-(below?20:left+10),changes,'ink','small');
     } else K.elide('vid.tl.local',x+142,yy+62,w-152,'Try a repeat, a change of speed or a mirror on this clip.','g5','small');
   }
 }

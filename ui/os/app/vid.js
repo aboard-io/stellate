@@ -291,6 +291,7 @@ vid.mangleItems=k=>A.clipTools.map(({name},i)=>{
 // anything, so leave it out of the live one-click menu.
 const adjustIndex=A.clipTools.findIndex(t=>clipKeys.every(key=>
   t.controls?.some(c=>c.key===key && c.initial===null)));
+vid.adjustIcon=adjustIndex<0 ? null : A.splMetadata['clip-mangles/'+A.clipTools[adjustIndex].name].icon??null;
 vid.adjustClip=k=>adjustIndex<0 || vid.playing() ? null : {k,value:adjustIndex+1};
 vid.mangleMenu=k=>{
   const items=vid.mangleItems(k);
@@ -443,7 +444,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     get: c => vid.of(c.s).fps === 25 ? 1 : 0, gen: (c, r) => ({ value: rnd(r, 2) }), run: (c, a) => vid.fpsOps(c.s, vid.FPS[(a.value | 0) ? 1 : 0]) },
   { id: 'vid.wide', args: { value: 'int' }, label: 'PICTURE SIZE', noIcon: 'a choice', tip: '320 by 200, or WIDE 384 by 216. WIDE takes STUTTER\'s memory',
     get: c => vid.of(c.s).wide ? 1 : 0, gen: (c, r) => ({ value: rnd(r, 2) }), run: (c, a) => vid.setOps(c.s, ['wide'], (a.value | 0) ? 1 : 0) },
-  { id:'vid.previewMix',args:{},label:'IN MIX',icon:'pMix',
+  { id:'vid.previewMix',args:{},label:'IN MIX',icon:'vidInMix',
     tip:'Try this scene with all layers at the chosen bar. Switch off to see it alone.',
     on:()=>!!vid.loopPreview()?.mix,
     when:()=>!!vid.loopPreview()?.scene && !vid.playing(),whyNot:'Preview a scene in Video first',
@@ -509,7 +510,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const bar=q.bar+a.value;
       return len.next<0 ? vid.cueAddOps(c.s,{bar,ch:q.ch,do:'CUT OUT'}) : vid.cueSetOps(c.s,len.next,'bar',bar);
     } },
-  { id:'vid.join',label:'SPLICE',icon:'filmMotion',args:{k:'int',value:'int',beats:'int?'},
+  { id:'vid.join',label:'SPLICE',icon:'vidSplice',args:{k:'int',value:'int',beats:'int?'},
     tip:'Cut, dissolve or wipe from the previous scene on this layer',
     opts:()=>['CUT','DISSOLVE','WIPE'],gen:cueGen(()=>({value:1})),
     get:(c,a)=>{const q=vid.cues(c.s)[a.k];return q?.join?(q.do==='WIPE IN'?2:1):0;},
@@ -524,7 +525,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       if (!vid.playing()) ui.scrub=q.bar*16+(a.value?beats*2:0);
       return vid.setOps(c.s,['cues',a.k],next);
     } },
-  { id:'vid.mangle',label:'MANGLE',icon:'flip',
+  { id:'vid.mangle',label:'MANGLE',icon:'vidMangle',
     args:{k:'int?',value:'int?',reset:'int?',stride:'int?',alternate:'int?',flip:'int?',rate:'int?',offset:'int?',repeat:'int?',reverse:'int?',hold:'int?',mirror:'int?',crop:'int?',cycle:'int?',bypass:'int?'},
     tip:'Change this clip without editing its scene. Timing uses sixteenths.',
     get:()=>0,opts:()=>['MANGLE',...vid.mangleItems(0).map(it=>it.label || '')],
@@ -546,12 +547,12 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
         ui.scrub=q.bar*16+(q.do==='WIPE IN'?Math.min(12,q.beats*4):0);
       return vid.setOps(c.s,['cues',k],next);
     } },
-  { id:'vid.independent',args:{k:'int'},label:'MAKE INDEPENDENT',icon:'dup',
+  { id:'vid.independent',args:{k:'int'},label:'MAKE INDEPENDENT',icon:'vidIndependent',
     tip:'Copy this scene for just this clip. Keep the timing and wipe.',
     when:(c,a)=>canCopyAppearance(c.s,a.k),
     whyNot:'Choose a cut or wipe into a scene',gen:cueGen(()=>({})),
     run:(c,a)=>copyAppearance(c.s,a.k) },
-  { id:'vid.saveVariation',args:{k:'int'},label:'SAVE VARIATION',icon:'dup',
+  { id:'vid.saveVariation',args:{k:'int'},label:'SAVE VARIATION',icon:'vidVariation',
     tip:'Give this clip its own scene. New appearances start with these Mangle settings.',
     when:(c,a)=>{
       const q=vid.cues(c.s)[a.k];
@@ -559,7 +560,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     },
     whyNot:'Choose a scene clip and apply a Mangle first',gen:cueGen(()=>({})),
     run:(c,a)=>copyAppearance(c.s,a.k,true) },
-  { id:'vid.findClip',args:{k:'int',ch:'int'},label:'FIND CLIP',icon:'filmMotion',
+  { id:'vid.findClip',args:{k:'int',ch:'int'},label:'FIND CLIP',icon:'vidFindClip',
     tip:'Go to this appearance in Sequence',
     when:(c,a)=>a.ch>=0 && a.ch<4 && (a.k===-1 || vid.cues(c.s)[a.k]?.ch===a.ch),
     gen:()=>({k:-1,ch:0}),
@@ -597,7 +598,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       Host.say(saved.name+' saved in Scenes.');
       return vid.setOps(c.s,['generators'],[...(vid.of(c.s).generators || []),saved]);
     } },
-  { id:'vid.capture',args:{ch:'int',name:'str?'},label:'SAVE AS SCENE',icon:'filmMotion',
+  { id:'vid.capture',args:{ch:'int',name:'str?'},label:'SAVE AS SCENE',icon:'vidCapture',
     tip:'Save the layer generator as a scene and link its existing entrances. Keep the mix, titles and wipes.',
     when:(c,a)=>a.ch>=0 && a.ch<4 && vid.chan(c.s,a.ch).gen!=='CLIP' &&
       (!needsOpening(c.s,a.ch) || vid.cues(c.s).length<vid.MAX_CUES),
@@ -620,7 +621,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       Host.say(name+' saved in Scenes.');
       return vid.then(s,vid.setOps(s,['generators'],[...scenes,saved]),t=>vid.setOps(t,['cues'],cues));
     } },
-  { id:'vid.place',args:{backdrop:'str?',ch:'int',bar:'int',slot:'int?',generator:'int?' },label:'PLACE SCENE',icon:'filmMotion',
+  { id:'vid.place',args:{backdrop:'str?',ch:'int',bar:'int',slot:'int?',generator:'int?' },label:'PLACE SCENE',icon:'vidPlace',
     tip:(c,a)=>'Start this picture on layer '+(a.ch+1)+' at bar '+(a.bar+1),
     when:(c,a)=>canPlace(c.s,a),
     whyNot:(c,a)=>!vid.placement(c.s,a.ch,a.bar).room?'The cue list is full':'Choose a picture and a bar without a wipe out',

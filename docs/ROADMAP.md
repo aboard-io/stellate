@@ -137,6 +137,7 @@
 - [x] Preview effect routing during a drag, preserve the chosen order with Reverb Last and put the selected feed under the touch chain. Teach TO MIX and FEED with an echo into a hall.
 - [x] Label the stereo meter on both displays. Check silence, cancellation and RIVER during playback. Draw polarity, mono and delay compensation at 12 and 24 pixels. Put Keep beside Mix A and Mix B.
 - [x] Illustrate the five [lane shapes](../tools/icons/src/ze-lanes.mjs) at 12 and 24 pixels. Keep the curve visible while changing intensity on touch. Match forward-pass endings for Loop, Once and Ping-Pong.
+- [x] Give Place Scene, Save as Scene, In Mix, Splice, Find Clip, Make Independent, Save Variation, Mangle and Adjust distinct 12 and 24 pixel icons. Check the clip controls on desktop and touch.
 - [ ] Continue the icon review across the remaining families, including the note tools, mixer, effects and video tools. Check every size on its actual button, selected, disabled and playing. Keep the glossary and artwork in sync.
 - [x] Start the first scene from an empty bar. Preview Paint, Motion and 3D directly from the editor on either display. Keep the proposed layer and bar through another edit and commit only on placement.
 - [x] Follow the visible scene across cuts and wipes in Sequence. Open the shared artwork from the layer name or touch Edit, and clear the edit target in gaps. Keep layer defaults in Generator Settings.

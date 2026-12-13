@@ -1,6 +1,6 @@
 # @title Adjust
 # @section Edit
-# @icon pencil
+# @icon vidAdjust
 # @about Start with this clip's settings. Try a change, then compare with Before.
 
 use "controls"

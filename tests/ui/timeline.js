@@ -1152,6 +1152,10 @@ module.exports = (H, assert) => {
       C.exec('vid.findClip',{ch:1,k:1}); H.frames(2);
       const prior=V.clone(M.song), history=doc.history.length, base=vid.of(M.song).generators[generator].variation;
       assert.deepStrictEqual(A.splHost.here().clip,base);
+      const adjust=vid.mangleItems(1)[vid.adjustClip(1).value-1];
+      assert.strictEqual(adjust.icon,'vidAdjust');
+      assert.strictEqual(vid.adjustIcon,adjust.icon);
+      for (const size of [12,24]) assert(H.G.iconSizes(adjust.icon).includes(size));
       H.clickId('vid.tl.adjust'); H.frames(1);
       assert.deepStrictEqual(vid.loopPreview().trial.args,base);
       H.clickId('vid.trial.page.1'); H.frames(1);

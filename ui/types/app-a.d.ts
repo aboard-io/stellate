@@ -274,6 +274,7 @@ interface VidApi {
   sceneChoices(s:Song,ch:number,bar?:number):{label:string;icon:string;hint?:string;cmd:string;args:CommandArgs}[];
   mangleItems(k:number):MenuItem[];
   mangleMenu(k:number):MenuItem[];
+  adjustIcon:string|null;
   adjustClip(k:number):CommandArgs|null;
   clipValues(s:Song,k?:number):VidMangle;
   clipArgs(s:Song,k:number|undefined,value:number):CommandArgs;

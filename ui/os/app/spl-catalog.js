@@ -1276,7 +1276,7 @@ window.S88App.splMetadata = {
   "clip-mangles/23-adjust": {
     "title": "Adjust",
     "section": "Edit",
-    "icon": "pencil",
+    "icon": "vidAdjust",
     "about": "Start with this clip's settings. Try a change, then compare with Before."
   },
   "effects/echo": {

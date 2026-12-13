@@ -16,7 +16,10 @@ module.exports = (H, assert) => {
       vid.useFactory(require(path.join(UI,'vse88.js'))); vid.wasmBinary=fs.readFileSync(path.join(UI,'vse88.wasm'));
       await vid.load();
       C.exec('vid.view',{value:0}); C.exec('vid.gen',{ch:0,value:vid.GENS.indexOf('PLASMA')}); C.exec('vid.speed',{ch:0,value:0}); H.page('vid');
-      for (const [id,icon] of Object.entries({mute:'vidHide',solo:'vidSolo',cart:'vidType',clipTest:'vidTest',boxSkip:'vidSkip'})) {
+      for (const [id,icon] of Object.entries({
+        mute:'vidHide',solo:'vidSolo',cart:'vidType',clipTest:'vidTest',boxSkip:'vidSkip',
+        previewMix:'vidInMix',join:'vidSplice',mangle:'vidMangle',independent:'vidIndependent',saveVariation:'vidVariation',findClip:'vidFindClip',capture:'vidCapture',place:'vidPlace'
+      })) {
         assert.strictEqual(C.iconOf('vid.'+id,{}),icon);
         for (const size of [12,24]) assert(H.G.iconSizes(icon).includes(size),icon+' at '+size);
       }

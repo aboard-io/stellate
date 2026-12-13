@@ -148,7 +148,7 @@ function channelRows() {
     scenes.push(btn('lo.sheet',{kind:'videoScenes',i},'SET SCENE','caret',{leads:['vid.layer']}));
     scenes.push({...btn('lo.sheet',{kind:'videoPreview'},'','vidSolo',{tip:'Preview a scene on its own',leads:['vid.previewLoop']}),w:28});
   }
-  if (gen!=='CLIP') scenes.push(btn('vid.capture',a,'SAVE AS SCENE','filmMotion'));
+  if (gen!=='CLIP') scenes.push(btn('vid.capture',a,'SAVE AS SCENE','vidCapture'));
   if (scenes.length) rows.push({row:scenes});
   const block=vid.layerBlock(s,i);
   if (block) rows.splice(1,0,{row:[{label:block.label},btn(block.cmd,a,block.action,'vidSolo',{tip:block.tip,on:false})]});
@@ -297,16 +297,16 @@ function cuesRows() {
       } else rows.push(change);
       if (vid.joinLimit(M.song,q)) rows.push(pick('vid.join',a,'SPLICE'));
       if (C.can('vid.independent',a)) {
-        rows.push(btn('vid.independent',a,'MAKE INDEPENDENT','dup'),btn('lo.sheet',{kind:'clipMangles',k},'MANGLE   LAYER '+(q.ch+1)+'   BAR '+(q.bar+1),'flip',{leads:['vid.mangle']}));
+        rows.push(btn('vid.independent',a,'MAKE INDEPENDENT','vidIndependent'),btn('lo.sheet',{kind:'clipMangles',k},'MANGLE   LAYER '+(q.ch+1)+'   BAR '+(q.bar+1),'vidMangle',{leads:['vid.mangle']}));
         const settings=vid.clipSettings(M.song,q);
         if (settings) rows.push({text:vid.mangleText({...q,mangle:settings}),col:'ink'},
           btn('vid.mangle',{k,bypass:settings.bypass?0:1},settings.bypass?'RESTORE':'BYPASS',null));
-        if (q.mangle && !q.mangle.bypass) rows.push(btn('vid.saveVariation',a,'SAVE VARIATION','dup'));
+        if (q.mangle && !q.mangle.bypass) rows.push(btn('vid.saveVariation',a,'SAVE VARIATION','vidVariation'));
         const uses=vid.appearances(M.song,vid.cueSlot(M.song,q),q.generator);
         if (uses.length>1) {
           const at=uses.findIndex(u=>u.k===k), next=uses[(at+1)%uses.length];
           const args={k:next.k,ch:next.ch};
-          rows.push(btn('vid.findClip',args,'NEXT   LAYER '+(next.ch+1)+'   BAR '+(next.bar+1),'filmMotion',{
+          rows.push(btn('vid.findClip',args,'NEXT   LAYER '+(next.ch+1)+'   BAR '+(next.bar+1),'vidFindClip',{
             click:()=>{ C.exec('vid.findClip',args); jumpCue=next.k;
               if (next.k<0) C.exec('lo.view',{page:'vid',v:'chan'});
             }}));
@@ -439,7 +439,7 @@ function sequence(b) {
       label:here || (active && scene)?G.fit(label,sceneW-26,'small'):q?.bar===bar?'REPLACE EXIT':'PLACE SCENE',primary:true,tip:'Pick a scene for bar '+(bar+1)});
   LO.btn('lo.seq.new',x+w-26,y+28,26,26,{cmd:'lo.sheet',args:{kind:'newPicture'},label:'',icon:'plus',tip:'Create a scene or preview a saved picture'});
   const half=Math.floor((w-30)/2);
-  LO.btn('lo.seq.mangle',x,y+56,half,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:'MANGLE',icon:null,
+  LO.btn('lo.seq.mangle',x,y+56,half,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:'MANGLE',icon:'vidMangle',
     disabled:!active || !C.can('vid.independent',{k}),tip:'Change only this clip'});
   if (active && vid.joinLimit(s,q)) LO.pick('lo.seq.join',x+half+2,y+56,w-half-30,26,{cmd:'vid.join',args:{k}});
   else if (scene?.edit) LO.btn('lo.seq.edit',x+half+2,y+56,w-half-30,26,{...scene.edit,label:'EDIT',icon:'pencil'});
@@ -535,7 +535,7 @@ function previewScene(b,scene) {
   const half=Math.floor((w-2)/2);
   LO.num('lo.try.layer',x,y+27,half,26,{label:'LAYER',min:1,max:4,get:()=>target.ch+1,set:v=>{target.ch=v-1;}});
   LO.num('lo.try.bar',x+half+2,y+27,half,26,{label:'BAR',pixelsPerStep:8,min:1,max:1000,get:()=>target.bar+1,set:v=>{target.bar=v-1;}});
-  LO.btn('lo.try.place',x,y+54,w,26,{cmd:'vid.place',args:{...source,ch,bar},primary:true,icon:'filmMotion',
+  LO.btn('lo.try.place',x,y+54,w,26,{cmd:'vid.place',args:{...source,ch,bar},primary:true,icon:'vidPlace',
     label:vid.placement(M.song,ch,bar).label});
   if (scene.backdrop) {
     const i=vid.backdrops.findIndex(it=>it.label===scene.backdrop), n=vid.backdrops.length;
