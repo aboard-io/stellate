@@ -1,7 +1,22 @@
 # @title Loss Studio
 # @about Choose a machine for each pass. Listen to the original, first or latest copy.
 let panel = [
-  {key: "medium", label: "Machine", initial: 0, values: [0, 1, 2], options: ["Digital", "Tape", "Room"]},
-  {key: "copy", label: "Copy", initial: 0, values: [0, 1, 2], options: ["Freeze", "Once", "Recopy"]},
-  {key: "listen", label: "Listen", initial: 0, values: [0, 1, 2, 3, 4], options: ["Latest", "Original", "First", "Match 1", "Match now"]}
+  {key: "medium", label: "Machine", initial: 0, tip: "Choose the machine that makes the next copy",
+   values: [0, 1, 2, 3, 4], options: ["Digital", "Tape", "Room", "Film", "Disc"],
+    machines: [
+      {panel: "digital", title: "Digital memory", button: "", colour: "Add digital grit",
+       hint: "Choose 12 kHz and Recopy. Compare First and Latest. Freeze holds the last pass.", detail: "Compare First and Latest. Freeze holds the last pass."},
+      {panel: "tape", title: "Tape deck", button: "Deck", colour: "Drive the tape",
+       hint: "Choose Deck for tape wear, speed drift and hiss. Recopy adds a generation each time the loop turns.", detail: "Change a setting for the next pass. Reset rewinds to the original recording. Choose Sends to return."},
+      {panel: "room", title: "Room", button: "Space", colour: "Reduce reflections",
+       hint: "Choose Space to move the walls. Select Recopy, then compare the first and latest passes.", detail: "Click a frequency to hear that pair of walls. Double their distance to halve the frequency."},
+      {panel: "film", title: "Optical film", button: "Gate", colour: "Raise contrast",
+       hint: "Choose Gate. Compare dust in the same spots with fresh grain on every print.", detail: "Open the slit to soften edges. Weave lets the left and right tracks leak into each other."},
+      {panel: "disc", title: "Worn disc", button: "Stylus", colour: "Wear the groove",
+       hint: "Choose Stylus to hear the next groove early. Pre-echo reaches back one turn.", detail: "Turn up Scratch. Try a four-bar loop so the stylus crosses the mark several times."}
+    ]},
+  {key: "copy", label: "Copy", initial: 0, tip: "Once makes one copy. Recopy feeds it back. Freeze holds the last full pass.",
+   values: [0, 1, 2], options: ["Freeze", "Once", "Recopy"]},
+  {key: "listen", label: "Listen", initial: 0, tip: "Match 1 and Match now bring each copy closer to the original listening level.",
+   values: [0, 1, 2, 3, 4], options: ["Latest", "Original", "First", "Match 1", "Match now"]}
 ]

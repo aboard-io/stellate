@@ -88,7 +88,9 @@ for (const path of programs) {
     const stmt=parsed.prog[0];
     try {
       const specs={
-        machines:{medium:[0,2,0],copy:[0,2,0],listen:[0,4,0]},
+        film:{slit:[0,160,60],contrast:[0,100,20],filmRate:[16,30,24],weave:[0,100,10],grain:[0,100,10],dust:[0,100,0]},
+        disc:{rpm:[333,780,333],groove:[0,100,20],eccentric:[0,100,10],bleed:[0,100,0],scratch:[0,100,0],crackle:[0,100,10]},
+        machines:{medium:[0,4,0],copy:[0,2,0],listen:[0,4,0]},
         digital:{hz:[0,192000,0],bits:[2,16,16],linear:[0,1,1]},
         motion:{target:[0,5,0],amount:[0,100,40],period:[-800,64,4],shape:[0,3,0],offset:[0,360,0]},
         room:{depth:[100,3000,600],width:[100,3000,400],height:[100,3000,300],
@@ -102,7 +104,18 @@ for (const path of programs) {
       const limits=specs[name], count=Object.keys(limits).length;
       if (!Array.isArray(panel) || new Set(panel.map(c=>c.key)).size!==count || panel.length!==count)
         throw Error('Include each '+name+' control once');
-      for (const {key,label,initial,options,values} of panel) {
+      for (const {key,label,initial,options,values,tip,machines} of panel) {
+        if (typeof tip!=='string' || !tip || tip.length>80) throw Error('Check tip for '+key);
+        if (key==='medium') {
+          const ids=['digital','tape','room','film','disc'];
+          if (typeof machines?.[0]?.panel!=='string' || machines.length!==ids.length || ids.some((id,i)=>values[i]!==i || machines[i].panel!==id ||
+              typeof machines[i].button!=='string' || machines[i].button.length>7 || (i>0 && !machines[i].button) ||
+              Object.entries({title:16,colour:24,hint:104,detail:104}).some(([field,max])=>{
+                const text=machines[i][field];
+                return typeof text!=='string' || !text || text.length>max;
+              })))
+            throw Error('Check loop machine labels and chip order');
+        }
         const range=Object.hasOwn(limits,key) && limits[key];
         if (!range || initial!==range[2] || typeof label!=='string' || !label || label.length>12 || !Array.isArray(options) ||
             !Array.isArray(values) || !values.includes(initial) || options.length!==values.length ||
@@ -150,6 +163,8 @@ for (const path of programs) {
     else studies.push({ order: Number(meta[1]), entry: [name,title,meta[2].trim()] });
   }
 }
+for (const id of ['machines','motion','digital','tape','room','film','disc'])
+  if (!lossPanels[id]) errors.push('Missing Loss Studio panel '+id);
 for (const { lib, fail } of imports) {
   if (files.libraries.includes(lib)) continue;
   if (/^fx-[a-z][a-z0-9]*$/.test(lib) && files.effects.includes(lib.slice(3))) continue;

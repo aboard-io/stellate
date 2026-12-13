@@ -125,6 +125,24 @@ module.exports = (H, assert) => {
       await run('loss.reset',{k:2}); H.engAudio(.04,0);
       assert.strictEqual(A.loopOf(2).generation,0);
       assert.strictEqual(A.loopOf(1).generation,1);
+      for(const [medium,panel] of [[3,'film'],[4,'disc']]){
+        const selection=await A.splRun('loss.set k=3 key="medium" value='+medium);
+        assert(selection.ok,selection.error); H.frames(2);
+        H.clickId('loss.deck3'); H.frames(2);
+        assert.strictEqual(A.lossMachine(3).panel,panel);
+        for(const o of A.lossPanels[panel]){
+          assert(H.hit('deck.'+o.key),o.key);
+          assert.strictEqual(C.tipOf('loss.set',{k:3,key:o.key}),o.tip);
+          await run('loss.set',{k:3,key:o.key,value:o.values.at(-1)});
+        }
+        await run('loss.set',{k:3,key:'copy',value:2});
+        H.engAudio(1,0); H.frames(2);
+        assert(A.loopOf(3).generation && A.loopOf(3).copyPeak>0,'surface noise on silent input');
+        lints(panel);
+        H.clickId('loss.deck3'); H.frames(2);
+        await run('loss.set',{k:3,key:'copy',value:0});
+        if(medium===3){await run('loss.reset',{k:3}); H.engAudio(.05,0);}
+      }
       const change=await A.splRun('loss.set k=0 key="medium" value=1\nloss.set k=0 key="speed" value=375');
       assert(change.ok && M.song.loss[0].speed===375,change.error); H.frames(2);
       H.clickId('loss.deck0'); H.frames(2);
@@ -193,7 +211,18 @@ module.exports = (H, assert) => {
         }
         H.V.lo.scrollBy('lo.loss',20); H.frames(1);
       }
-      assert(axes,'touch room axes'); await run('loop.pick',{k:0}); H.engAudio(.03,0);
+      assert(axes,'touch room axes');
+      await run('loop.pick',{k:3}); H.engAudio(.03,0);
+      for(const [medium,key] of [[3,'dust'],[4,'scratch']]){
+        await run('loss.set',{k:3,key:'medium',value:medium});
+        H.V.lo.scrollBy('lo.loss',-2000); H.frames(1);
+        for(let i=0;i<30 && !K.hits.some(h=>h.args?.key===key);i++){
+          H.V.lo.scrollBy('lo.loss',20); H.frames(1);
+        }
+        assert(K.hits.some(h=>h.cmd==='loss.set' && h.args?.key===key),key);
+        lints(key+' by touch');
+      }
+      await run('loop.pick',{k:0}); H.engAudio(.03,0);
       await H.tick(3);
       const take=M.song.loops.find(l=>l.k===0), once=M.song.loops.find(l=>l.k===1);
       assert(take.passCount>=2 && take.firstMedia!==take.latestMedia,JSON.stringify(M.song.loops));
@@ -225,6 +254,10 @@ module.exports = (H, assert) => {
       assert.strictEqual(A.loopOf(1).generation,1);
       assert(Math.abs(restored.lfoPhase-take.passPhase)<.0001);
       assert.strictEqual(M.song.loss[0].period,-100);
+      assert.strictEqual(M.song.loss[3].medium,4);
+      assert.strictEqual(M.song.loss[3].rpm,780);
+      assert.strictEqual(M.song.loss[3].slit,160);
+      assert(A.loopOf(3).generation>0 && A.loopOf(3).copyPeak>0);
       assert.deepStrictEqual(await hashes(M.song.loops.find(l=>l.k===0)),expected);
       await run('loop.play',{k:0}); H.engAudio(3.2,0); await H.tick(3);
       const advanced=A.loopOf(0).generation;

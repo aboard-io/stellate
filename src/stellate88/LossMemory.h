@@ -3,6 +3,7 @@
 #pragma once
 #include "TapeCopy.h"
 #include "RoomCopy.h"
+#include "SurfaceCopy.h"
 #include "LossMotion.h"
 #include <algorithm>
 #include <cmath>
@@ -20,6 +21,8 @@ struct CopySettings {
     RoomSettings room {};
     int listen = 0; // latest, original, first, level-matched first or latest
     MotionSettings motion {};
+    FilmSettings film {};
+    DiscSettings disc {};
 };
 
 // Prepared beside the original take on the message thread. Only complete
@@ -150,10 +153,14 @@ private:
         int bits = 16;
         bool linear = true;
         int medium = 0;
+        FilmCopy film;
+        DiscCopy disc;
         RoomCopy room;
         TapeCopy tape;
         void prepare(const CopySettings& choice, long len, double sr, unsigned pass) {
             medium = choice.medium;
+            if (medium == 4) { disc.prepare(choice.disc, len, sr, pass); return; }
+            if (medium == 3) { film.prepare(choice.film, len, sr, pass); return; }
             if (medium == 2) { room.prepare(choice.room, len, sr); return; }
             if (medium == 1) { tape.prepare(choice.tape, len, sr, pass); return; }
             cells = choice.hz > 0 && choice.hz < sr
@@ -180,6 +187,8 @@ private:
         // A circular box filter integrates the input over each converter cell.
         // Quantize before reconstruction. Hold and linear share the same clock.
         int16_t sample(const int16_t* data, long len, long frame, int ch, double colour) const {
+            if (medium == 4) return disc.sample(data, len, frame, ch, colour);
+            if (medium == 3) return film.sample(data, len, frame, ch, colour);
             if (medium == 2) return room.sample(data, len, frame, ch, colour);
             if (medium == 1) return tape.sample(data, len, frame, ch, colour);
             if (cells == len && bits == 16) return data[2 * frame + ch];

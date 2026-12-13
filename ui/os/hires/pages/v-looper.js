@@ -65,10 +65,10 @@ function studio(b) {
   const edit=U.looper.deck, selected=U.looper.lfo;
   const lfo=selected!=null && M.song.loss?.[selected]?.on ? selected : undefined;
   const deck=edit!=null && M.song.loss?.[edit]?.medium && M.song.loss[edit].on ? edit : undefined;
-  const room=deck!=null && M.song.loss?.[deck]?.medium===2;
-  text('tracks',y+10,lfo!=null?'LOOP '+(lfo+1)+' LFO':deck==null?'TRACK SENDS':room?'ROOM':'TAPE DECK');
+  const machine=deck!=null?A.lossMachine(deck):null;
+  text('tracks',y+10,lfo!=null?'LOOP '+(lfo+1)+' LFO':machine?.title.toUpperCase()||'TRACK SENDS');
   if (lfo!=null) motionView(x,y+26,w,row*8-3,lfo);
-  else if (deck!=null) machineView(x,y+26,w,row*8-3,deck,room);
+  else if (deck!=null) machineView(x,y+26,w,row*8-3,deck);
   else M.song.tracks.forEach((t,i)=>{
     const py=y+26+i*row;
     G.fill(x,py,label-6,row-3,i%2?'g10':'g11');
@@ -123,17 +123,17 @@ function studio(b) {
     panel.forEach((o,i)=>{
       const py=foot+161+Math.floor(i/2)*23, px=cx+(i%2)*(half+4);
       if (!o) {
-        K.button('loss.deck'+k,px,py,half,20,{cmd:'loss.deck',args:a,label:deck===k?'SENDS':route?.medium===2?'SPACE':'DECK',col:'amber'});
+        K.button('loss.deck'+k,px,py,half,20,{cmd:'loss.deck',args:a,label:deck===k?'SENDS':A.lossMachine(k).button.toUpperCase(),col:'amber'});
         return;
       }
       K.pick('loss.'+o.key+k,px,py,half,20,Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',font:'small',menuW:104}));
     });
 
   });
-  K.elide('loss.help',x,foot+241,w,lfo!=null?'Choose a target and Recopy. Try a three-beat cycle on a four-beat loop. Freeze holds the last copy.':room?'Click a frequency to hear that pair of walls. Double their distance to halve the frequency.':deck!=null?'Change a setting for the next pass. Reset rewinds to the original recording. Choose Sends to return.':
-    M.song.loss?.some(r=>r.medium===2 && r.on)?'Choose Space to move the walls. Select Recopy, then compare the first and latest passes.':
-    M.song.loss?.some(r=>r.medium===1 && r.on)?'Choose Deck for tape wear, speed drift and hiss. Recopy adds another generation each time the loop turns.':
-    M.song.loss?.some(r=>r.on)?'Choose 12 kHz and Recopy. Compare First and Latest. Freeze to hold a pass. Keep prints the latest copy.':'Raise a send to connect a track. Choose Input and Solo to hear the blend. Turn Input off to hear the loop.','ink','ui');
+  const focus=M.song.loss?.[M.looper.sel]?.on ? M.looper.sel : M.song.loss?.findIndex(r=>r.on)??-1;
+  const help=lfo!=null?'Choose a target and Recopy. Try a three-beat cycle on a four-beat loop. Freeze holds the last copy.':
+    machine?.detail || (focus>=0?A.lossMachine(focus).hint:'Raise a send to connect a track. Choose Input and Solo to hear the blend. Turn Input off to hear the loop.');
+  K.elide('loss.help',x,foot+241,w,help,'ink','ui');
 }
 
 /** @param {number} x @param {number} y @param {number} display @param {number} h @param {number} k */
@@ -223,7 +223,7 @@ function motionView(x,y,w,h,k) {
     G.disc(cursor,mid-amp*(l.lfoValue||0),4,'white');
   }
   const hint=['Choose a target','Fade each pass','Move the read head','Vary playback speed','Soften the highs',
-    ['Add digital grit','Drive the tape','Reduce reflections'][route?.medium||0]][route?.target||0];
+    A.lossMachine(k).colour][route?.target||0];
   K.elide('motion.hint',left,y+13,span,hint,'white','ui');
   K.elide('motion.clock',left,y+h-13,span,(route?.period??4)>0?'FOLLOWS TEMPO':'FREE CLOCK','amber','small');
   const cols=K.cols(x+display+10,w-display-10,['1fr','1fr'],8), dy=Math.floor(h/3);
@@ -235,10 +235,64 @@ function motionView(x,y,w,h,k) {
   K.button('motion.restart',cols[1][0],y+2*dy+8,cols[1][1],dy-16,{cmd:'loss.phase',args:{k},label:'RESTART CLOCK'});
 }
 
-/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k @param {boolean} room */
-function machineView(x,y,w,h,k,room) {
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k */
+function optical(x,y,w,h,k) {
+  const r=M.song.loss?.[k], l=A.loopOf(k), {fps,frames:count}=A.lossTiming(k);
+  const at=l.pos*count;
+  const mid=x+Math.floor(w/2), cy=y+Math.floor(h/2), width=1+Math.round((r?.slit??60)/16);
+  G.well(x,y,w,h,'ink');
+  K.label('film.head',x+6,y+14,w-12,'LOOP '+(k+1)+'    '+fps+' FPS','amber','ui','center');
+  // Schematic of a two-track print moving under the fixed reader.
+  const top=cy-36;
+  G.fill(x+6,top,w-12,72,'g6');
+  for(let i=0;i<w-12;i++){
+    const u=at*36+i+6-Math.floor(w/2), px=x+6+i;
+    if(Math.floor(u+360)%12<7) {
+      G.fill(px,top+3,1,6,'ink'); G.fill(px,top+63,1,6,'ink');
+    }
+    const wobble=Math.round(Math.sin(u*Math.PI/18)*(r?.weave??10)*.025);
+    for(let j=0;j<2;j++){
+      const a=Math.round(5+3*Math.sin(u*.24+j)*Math.cos(u*.067-j));
+      G.fill(px,cy+(j?12:-12)+wobble-a,1,2*a+1,'white');
+    }
+  }
+  G.fill(mid-Math.floor(width/2),top-3,width,78,'amber');
+  K.label('film.time',x+5,y+h-14,w-10,l.frames?'FRAME '+(Math.floor(at)%count+1)+' / '+count:'NO FILM','white','ui','center');
+}
+
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k */
+function turntable(x,y,w,h,k) {
+  const r=M.song.loss?.[k], l=A.loopOf(k), rpm=r?.rpm??333;
+  const {turn,seconds}=A.lossTiming(k);
+  const phase=2*Math.PI*l.pos*seconds/turn;
+  const cx=x+Math.round(w*.5), cy=y+Math.round(h*.5), radius=Math.floor((h-48)/2);
+  G.well(x,y,w,h,'well');
+  K.label('disc.head',x+5,y+12,w-10,'LOOP '+(k+1)+'    '+(rpm===333?'33 1/3':String(rpm/10))+' RPM','amber','ui','center');
+  G.disc(cx,cy,radius,'g9');
+  const drift=(r?.eccentric??10)*.03, dx=cx+drift*Math.cos(phase), dy=cy+drift*Math.sin(phase);
+  for(let i=radius-4; i>radius*.32; i-=3){
+    G.disc(dx,dy,i,'g4'); G.disc(dx,dy,i-1,'ink');
+  }
+  G.disc(dx,dy,radius*.32,'select');
+  G.disc(cx,cy,3,'white');
+  const angle=phase-Math.PI/2;
+  if(r?.scratch) G.line(dx+radius*.36*Math.cos(angle),dy+radius*.36*Math.sin(angle),
+    dx+radius*.9*Math.cos(angle),dy+radius*.9*Math.sin(angle),'amber',2);
+  G.disc(dx+radius*.22*Math.cos(angle),dy+radius*.22*Math.sin(angle),2,'white');
+  const ax=x+w-30, ay=cy-radius*.65;
+  G.line(ax,ay,cx+radius*.68,cy,'g10',4);
+  G.disc(ax,ay,9,'ink'); G.disc(ax,ay,6,'g8');
+  G.fill(cx+radius*.68-5,cy-3,13,7,'white');
+  K.label('disc.time',x+4,y+h-13,w-8,r?.scratch && seconds && seconds<turn*.25?'LOOP ENDS BEFORE SCRATCH':'ONE TURN   '+turn.toFixed(3)+' s','white','ui','center');
+}
+
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k */
+function machineView(x,y,w,h,k) {
   const display=Math.min(268,Math.floor(w*.36)), controls=A.lossControls(k);
+  const panel=A.lossMachine(k).panel, room=panel==='room', compact=controls.length>6;
   if(room) space(x,y,display,h,k);
+  else if(panel==='disc') turntable(x,y,display,h,k);
+  else if(panel==='film') optical(x,y,display,h,k);
   else tapeDeck(x,y,display,h,k);
   const cols=K.cols(x+display+10,w-display-10,['1fr','1fr'],8);
   const dy=Math.floor(h/Math.ceil(controls.length/2));
@@ -250,7 +304,7 @@ function machineView(x,y,w,h,k,room) {
       K.elide('room.delay'+i,px+2,py+dy/2+9,lab-5,A.roomTimes(k)[dimension].delay,'g4','small');
     }
     K.elide('deck.lab'+i,px+2,py+dy/2-(dimension>=0?5:0),lab-4,o.label.toUpperCase(),'ink','ui');
-    K.pick('deck.'+o.key,px+lab,py+(room?11:2),pw-lab,dy-(room?22:4),Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',menuW:132}));
+    K.pick('deck.'+o.key,px+lab,py+(compact?2:11),pw-lab,dy-(compact?4:22),Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',menuW:132}));
   });
 }
 })();

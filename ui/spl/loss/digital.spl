@@ -2,7 +2,10 @@
 # @about Copy a loop through a slower clock or a narrower word. Compare the first copy with the latest.
 # Each row lists the machine setting, its default and the menu in reading order.
 let panel = [
-  {key: "hz", label: "Rate", initial: 0, values: [0, 32000, 22050, 16000, 12000, 8000, 4000], options: ["Native", "32 kHz", "22.05 k", "16 kHz", "12 kHz", "8 kHz", "4 kHz"]},
-  {key: "bits", label: "Depth", initial: 16, values: [16, 14, 12, 10, 8, 6, 4, 2], options: ["16 bit", "14 bit", "12 bit", "10 bit", "8 bit", "6 bit", "4 bit", "2 bit"]},
-  {key: "linear", label: "Read", initial: 1, values: [1, 0], options: ["Linear", "Hold"]}
+  {key: "hz", label: "Rate", initial: 0, tip: "Sampling rate inside the copy. Native and 16 bit together make an exact copy.",
+   values: [0, 32000, 22050, 16000, 12000, 8000, 4000], options: ["Native", "32 kHz", "22.05 k", "16 kHz", "12 kHz", "8 kHz", "4 kHz"]},
+  {key: "bits", label: "Depth", initial: 16, tip: "Round each sample to this word length before writing the next pass",
+   values: [16, 14, 12, 10, 8, 6, 4, 2], options: ["16 bit", "14 bit", "12 bit", "10 bit", "8 bit", "6 bit", "4 bit", "2 bit"]},
+  {key: "linear", label: "Read", initial: 1, tip: "Join neighbouring samples with a slope or hold each until the next",
+   values: [1, 0], options: ["Linear", "Hold"]}
 ]

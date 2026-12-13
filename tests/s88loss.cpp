@@ -14,7 +14,7 @@
 using namespace s88;
 // Synthetic impulses and a full-scale ramp exercise both channels, including
 // the negative endpoint that cannot round-trip through a symmetric float codec.
-static std::vector<int16_t> generations(int block, int mode, int hz, int bits, bool linear, int count, int tapeSeed = -1, bool room = false, int target = 0) {
+static std::vector<int16_t> generations(int block, int mode, int hz, int bits, bool linear, int count, int tapeSeed = -1, bool room = false, int target = 0, int surface = 0) {
     constexpr int frames=256;
     std::vector<int16_t> dry(2 * frames);
     for (int f=0; f<frames; ++f) {
@@ -36,6 +36,7 @@ static std::vector<int16_t> generations(int block, int mode, int hz, int bits, b
     }
     c.bus[0].copy.motion.target=target;
     if (room) c.bus[0].copy.medium=2;
+    if (surface) c.bus[0].copy.medium=surface;
     c.sr=48000;
     float left[512] {}, right[512] {};
     float* ol[numLoops]={left}, *orr[numLoops]={right};
@@ -96,7 +97,7 @@ static std::vector<int16_t> generations(int block, int mode, int hz, int bits, b
         assert(pass[i]==l.memory.read(l.buf,frames,i/2,i%2,2));
         assert(dry[i]==l.memory.read(l.buf,frames,i/2,i%2,1));
     }
-    if (!hz && bits==16 && tapeSeed<0 && !room && !target) assert(pass==dry);
+    if (!hz && bits==16 && tapeSeed<0 && !room && !target && !surface) assert(pass==dry);
     else assert(pass!=dry);
     c.bus[0].copy.mode=0;
     run(256,32);
@@ -269,6 +270,72 @@ static std::vector<float> longRun(int block) {
     return result;
 }
 
+static void surfaceChecks() {
+    constexpr long rate=48000, n=rate*3, turn=64000;
+    std::vector<int16_t> dry(2*n);
+    dry[0]=24000;
+    FilmCopy film;
+    FilmSettings f{0,0,24,0,0,0};
+    film.prepare(f,n,rate,0);
+    assert(film.sample(dry.data(),n,0,0)==24000);
+    assert(film.sample(dry.data(),n,0,0,1)<24000);
+    f.slit=125; // six samples wide, half a sample at either edge
+    film.prepare(f,n,rate,0);
+    assert(film.sample(dry.data(),n,0,0)==4000);
+    assert(film.sample(dry.data(),n,n-3,0)==2000);
+    assert(film.sample(dry.data(),n,4,0)==0);
+    std::fill(dry.begin(),dry.end(),0);
+    for(long i=0;i<n;i++) dry[2*i]=12000;
+    f.slit=0; f.weave=100;
+    film.prepare(f,n,rate,0);
+    assert(film.sample(dry.data(),n,1000,1)>0);
+    assert(film.sample(dry.data(),n,2000,1)==0);
+    f.filmRate=18;
+    film.prepare(f,n,rate,0);
+    assert(film.sample(dry.data(),n,2000,1)>0);
+    f.weave=0; f.dust=100;
+    film.prepare(f,n,rate,0);
+    int low=12000;
+    for(int i=0;i<2600;i++) low=std::min(low,int(film.sample(dry.data(),n,i,0)));
+    assert(low<150);
+    f.grain=100;
+    film.prepare(f,n,rate,1);
+    const int a=film.sample(dry.data(),n,1,1);
+    film.prepare(f,n,rate,2);
+    assert(film.sample(dry.data(),n,1,1)!=a);
+    std::fill(dry.begin(),dry.end(),0);
+    DiscSettings d{450,0,0,100,0,0};
+    DiscCopy disc;
+    disc.prepare(d,n,rate,0);
+    dry[2*turn]=20000;
+    assert(disc.sample(dry.data(),n,0,0)==4000);
+    assert(disc.sample(dry.data(),n,turn,0)==16000);
+    d.bleed=0; d.eccentric=100;
+    disc.prepare(d,n,rate,0);
+    dry[2*(turn/4+64)]=16000;
+    assert(disc.sample(dry.data(),n,turn/4,0)==16000);
+    d.eccentric=0; d.scratch=100;
+    disc.prepare(d,n,rate,0);
+    assert(disc.sample(dry.data(),n,turn/4-12,1)==-3200);
+    assert(disc.sample(dry.data(),n,turn+turn/4+12,1)==3200);
+    assert(disc.sample(dry.data(),n,turn,0,1)==10000);
+    d.rpm=333;
+    disc.prepare(d,n,rate,0);
+    assert(disc.sample(dry.data(),n,turn/4-12,1)==0);
+    assert(disc.sample(dry.data(),n,21600+12,1)==3200);
+    d.crackle=100;
+    disc.prepare(d,n,rate,3);
+    int ticks=0;
+    for(int i=0;i<10000;i++) if(disc.sample(dry.data(),n,i,1)) ++ticks;
+    assert(ticks>50 && ticks<300);
+    for(int medium:{3,4}){
+        const auto p=generations(7,2,0,16,true,12,-1,false,5,medium);
+        assert(p==generations(127,2,0,16,true,12,-1,false,5,medium));
+        assert(p!=generations(31,2,0,16,true,12,-1,false,0,medium));
+    }
+    std::puts("Film gate, grain, weave, dust, scratch spacing, eccentricity, pre-echo and Colour passed");
+}
+
 static void returnChecks() {
     constexpr int n=48000;
     std::vector<float> left(n,8), right(n,-4), a(n), b(n), c(n), d(n);
@@ -290,6 +357,7 @@ static void returnChecks() {
 }
 
 int main() {
+    surfaceChecks();
     returnChecks();
     const auto live=longRun(128), film=longRun(73);
     for(size_t i=0;i<live.size();i++) if(live[i]!=film[i]) {

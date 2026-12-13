@@ -106,6 +106,25 @@ Record a short stretch of your own speech. Try a whispered word with a sharp con
 
 The model assumes sound travels 343 metres per second. Each pair of surfaces contributes three round trips. The display gives the first resonance for each dimension. Which frequencies stand out depends on the recording and loop length. The model leaves out angled reflections and furniture. Reflections that arrive after the loop ends wrap to its start.
 
+### What repeats on a worn disc?
+
+1. Record four bars with a clear sound followed by silence. Choose **Disc**, open **Stylus** and set **Crackle** and **Off centre** to **Off**. On the small display, scroll below **Machine**.
+2. Set **Speed** to **45 rpm** and **Scratch** to **30%**. Choose **Recopy**. Watch the amber mark pass under the stylus. You hear a click every 1.333 seconds until the loop wraps. At **33 1/3** the gap stretches to 1.8 seconds. The song stays at the same tempo.
+3. Turn **Scratch** off, raise **Crackle**, then **Reset**. Do the clicks return in the same places? A scratch stays put. Crackle changes with every copy.
+4. Turn both off. Set **Pre-echo** to **100%**, choose **Once**, then **Reset**. Listen just before the loud sound. One turn ahead on the disc, the neighbouring groove leaves a faint impression. At the top setting you hear a fifth of that signal. Try **Off centre** on a sustained sound to hear the pitch sway.
+
+The spindle starts in the same position on each pass. The scratch sits a quarter turn from the start. A short loop may end before it reaches the stylus. **Colour** on the LFO increases groove wear.
+
+### What can a beam of light hear?
+
+Choose a stereo recording with a sharp attack on one side. Select **Film**, open **Gate**, and turn **Weave**, **Dust**, **Grain** and **Contrast** off.
+
+1. Set **Slit** to **Point**. Choose **Once** and **Reset**. Compare **Original** and **First**. Widen the slit to **160 us** and reset again. The reader now averages 160 microseconds of sound at once. Which edge of the attack changed?
+2. Try **Weave** at **100%**. The strip shifts sideways and some sound reaches the other channel. **Film speed** sets how often the strip moves through the gate. The chip fits a whole number of film frames into the recording.
+3. Turn **Weave** off and **Dust** up. Set **Recopy**. Dust obscures the same parts of the print each time. **Grain** changes from print to print. Try the LFO on **Colour** to vary how hard the print compresses loud peaks.
+
+The moving strip is a diagram of the reader. Its frame counter follows the loop position. Film and disc are simplified models for listening experiments. Both use [editable SPL panels](../ui/spl/README.md#loss-studio) and [the surface models](../src/stellate88/SurfaceCopy.h).
+
 ### What happens on the fourth pass?
 
 1. Record four beats into Loop 1. Choose **Digital**, the native rate and **16 bit**. Leave **Copy** on **Freeze**.
@@ -113,7 +132,7 @@ The model assumes sound travels 343 metres per second. Each pair of surfaces con
 3. Choose **Recopy**. Listen for the softest part of each new pass. On the fourth pass, the clock returns to its first starting point. The changes from the first three passes remain in the recording you hear.
 4. **Freeze** holds the sound while the clock keeps running. Compare **First** and **Latest**. **Restart clock** returns the LFO to the chosen phase and keeps the copies. **Reset** takes you back to the original.
 
-Each loop has its own clock. Beats follow tempo changes. Hertz holds a constant rate while the loop plays. **Head** moves the read position. **Speed** changes how quickly the head travels. **Filter** softens high frequencies. **Colour** adds digital grit, increases tape saturation or brings the room sound closer to the microphone. Motion fades at the splice. The first pass has its own memory so you can change machines and still hear exactly what happened on that pass.
+Each loop has its own clock. Beats follow tempo changes. Hertz holds a constant rate while the loop plays. **Head** moves the read position. **Speed** changes how quickly the head travels. **Filter** softens high frequencies. **Colour** changes a different quality on each machine. Try digital grit, tape saturation, softer reflections, film contrast or groove wear. Motion fades at the splice. The first pass has its own memory so you can change machines and still hear exactly what happened on that pass.
 
 ### Put the experiment in a film
 
@@ -129,7 +148,7 @@ The [render test](../tests/ui/render.js) compares four seconds of stereo audio a
 - [x] **Digital memory.** [The chip](../src/stellate88/LossMemory.h) averages each sampling interval, quantizes it to a signed word and reconstructs by linear interpolation or hold. The [native test](../tests/s88loss.cpp) compares 100 exact passes with the original and a tenth generation at two block sizes, including a tempo change. The [SPL panel](../ui/spl/loss/digital.spl) supplies both displays.
 - [x] **Tape.** The [SPL deck](../ui/spl/loss/tape.spl) controls [the tape model](../src/stellate88/TapeCopy.h). Verify seeded repeatability across block sizes, fixed damage, independent noise on each pass and the response of every control in the [native tests](../tests/s88loss.cpp).
 - [x] **Room.** Recopy through a [rectangular room](../src/stellate88/RoomCopy.h) with [SPL controls](../ui/spl/loss/room.spl). Test the impulse timing, resonance change, wrap across the splice and peak level over 100 passes.
-- [ ] **Other media.** Explore optical film and worn disc.
+- [x] **Other media.** Check optical slit integration, weave, dust and grain. Measure disc speed, pre-echo, scratch timing and pitch drift. Test both Colour targets across block sizes.
 - [x] **Control.** Define machine panels, parameter ranges and modulation targets in SPL. Run the copying paths on virtual chips. Connect tempo-synced or free-running LFOs to feedback, head position, speed, filtering and media traits. Smooth changes, keep loop boundaries continuous and make clock reset explicit.
 - [x] **Containment.** Stop all routed slots, cancel incomplete captures and keep completed passes. Protect the stereo return against DC, overload and nonfinite inputs. Meter input, recopy and return separately.
 - [x] **Recall.** Save the original, first and latest passes, generation count, machine settings and clock phase. Check the song file with remapped take IDs and save again after resuming.

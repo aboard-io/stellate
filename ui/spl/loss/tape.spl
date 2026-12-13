@@ -1,14 +1,24 @@
 # @title Tape
 # @about Keep the same deck and oxide scars while the transport slips differently on each pass.
 let panel = [
-  {key: "stock", label: "Stock", initial: 0, values: [0, 1, 2], options: ["Ferric", "Chrome", "Metal"]},
-  {key: "speed", label: "Speed", initial: 750, values: [188, 375, 750, 1500, 3000], options: ["1.88 ips", "3.75 ips", "7.5 ips", "15 ips", "30 ips"]},
-  {key: "bias", label: "Bias", initial: 0, values: [-100, -50, 0, 50, 100], options: ["-100", "-50", "Normal", "+50", "+100"]},
-  {key: "drive", label: "Saturation", initial: 25, values: [0, 10, 25, 50, 75, 100], options: ["Clean", "10%", "25%", "50%", "75%", "100%"]},
-  {key: "wear", label: "Head wear", initial: 15, values: [0, 15, 35, 60, 80, 100], options: ["New", "15%", "35%", "60%", "80%", "Worn"]},
-  {key: "hiss", label: "Hiss", initial: 10, values: [0, 5, 10, 25, 50, 100], options: ["Off", "5%", "10%", "25%", "50%", "100%"]},
-  {key: "wow", label: "Wow", initial: 10, values: [0, 5, 10, 25, 50, 100], options: ["Off", "5%", "10%", "25%", "50%", "100%"]},
-  {key: "flutter", label: "Flutter", initial: 10, values: [0, 5, 10, 25, 50, 100], options: ["Off", "5%", "10%", "25%", "50%", "100%"]},
-  {key: "dropout", label: "Dropouts", initial: 0, values: [0, 5, 10, 25, 50, 100], options: ["Off", "5%", "10%", "25%", "50%", "100%"]},
-  {key: "seed", label: "Deck seed", initial: 88, values: [1, 7, 23, 42, 88, 101, 303, 808, 1234], options: ["1", "7", "23", "42", "88", "101", "303", "808", "1234"]}
+  {key: "stock", label: "Stock", initial: 0, tip: "Ferric, chrome or metal changes high frequency loss, hiss and headroom",
+   values: [0, 1, 2], options: ["Ferric", "Chrome", "Metal"]},
+  {key: "speed", label: "Speed", initial: 750, tip: "Tape speed in inches per second. Slower speeds soften the high end.",
+   values: [188, 375, 750, 1500, 3000], options: ["1.88 ips", "3.75 ips", "7.5 ips", "15 ips", "30 ips"]},
+  {key: "bias", label: "Bias", initial: 0, tip: "Overbias dulls the top end. Either extreme adds compression.",
+   values: [-100, -50, 0, 50, 100], options: ["-100", "-50", "Normal", "+50", "+100"]},
+  {key: "drive", label: "Saturation", initial: 25, tip: "How strongly the tape compresses peaks",
+   values: [0, 10, 25, 50, 75, 100], options: ["Clean", "10%", "25%", "50%", "75%", "100%"]},
+  {key: "wear", label: "Head wear", initial: 15, tip: "A worn head loses fine detail on each pass",
+   values: [0, 15, 35, 60, 80, 100], options: ["New", "15%", "35%", "60%", "80%", "Worn"]},
+  {key: "hiss", label: "Hiss", initial: 10, tip: "Add a fresh layer of noise to each copy",
+   values: [0, 5, 10, 25, 50, 100], options: ["Off", "5%", "10%", "25%", "50%", "100%"]},
+  {key: "wow", label: "Wow", initial: 10, tip: "Slow pitch drift from the capstan",
+   values: [0, 5, 10, 25, 50, 100], options: ["Off", "5%", "10%", "25%", "50%", "100%"]},
+  {key: "flutter", label: "Flutter", initial: 10, tip: "Fast fluctuations in tape speed",
+   values: [0, 5, 10, 25, 50, 100], options: ["Off", "5%", "10%", "25%", "50%", "100%"]},
+  {key: "dropout", label: "Dropouts", initial: 0, tip: "Damaged patches return at the same places on every pass",
+   values: [0, 5, 10, 25, 50, 100], options: ["Off", "5%", "10%", "25%", "50%", "100%"]},
+  {key: "seed", label: "Deck seed", initial: 88, tip: "Choose a repeatable deck and pattern of tape damage",
+   values: [1, 7, 23, 42, 88, 101, 303, 808, 1234], options: ["1", "7", "23", "42", "88", "101", "303", "808", "1234"]}
 ]

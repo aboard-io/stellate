@@ -82,44 +82,26 @@ A.roomTimes=k=>{
     size, name:['LENGTH','WIDTH','HEIGHT'][i], hz:(17150/size).toFixed(1)+' Hz', delay:(20*size/343).toFixed(1)+' ms'
   }));
 };
-A.lossControls=k=>A.lossPanels[['digital','tape','room'][M.song.loss?.[k]?.medium??0] || 'digital'];
+A.lossMachine=k=>{
+  const machines=A.lossPanels.machines.find(c=>c.key==='medium')?.machines;
+  if (!machines) throw Error('Missing Loss Studio machine definitions');
+  return machines[M.song.loss?.[k]?.medium??0] || machines[0];
+};
+A.lossControls=k=>A.lossPanels[A.lossMachine(k).panel];
 const control=(/** @type {CommandArgs} */ a)=>A.lossPanels.machines.find(item=>item.key===a.key) ||
   A.lossPanels.motion.find(item=>item.key===a.key) || A.lossControls(a.k).find(item=>item.key===a.key);
-const machineTips=/** @type {Record<string,string>} */ ({
-  target:'Change each new copy. Colour adds digital grit, drives tape or softens reflections',
-  amount:'How far the LFO moves the control',
-  period:'Beats follow tempo. Hertz runs at a constant rate',
-  shape:'Trace a smooth curve, triangle, rising ramp or square wave',
-  offset:'Shift the starting point within each cycle',
-  depth:'Distance between the front and back walls',
-  width:'Distance between the side walls',
-  height:'Distance from the floor to the ceiling',
-  axis:'Hear all three directions or isolate one pair of surfaces',
-  reflections:'Balance the direct signal and the echoes recorded on every pass',
-  damping:'Soften the high frequencies of the reflected sound',
-  medium:'Choose the machine that makes the next copy',
-  stock:'Ferric, chrome or metal changes high frequency loss, hiss and headroom',
-  speed:'Tape speed in inches per second. Slower speeds soften the high end.',
-  bias:'Overbias dulls the top end. Either extreme adds compression.',
-  wear:'A worn head loses fine detail on each pass',
-  drive:'How strongly the tape compresses peaks',
-  hiss:'Add a fresh layer of noise to each copy',
-  wow:'Slow pitch drift from the capstan',
-  flutter:'Fast fluctuations in tape speed',
-  dropout:'Damaged patches return at the same places on every pass',
-  seed:'Choose a repeatable deck and pattern of tape damage',
-  copy:'Freeze keeps the last complete pass. Once makes the first copy. Recopy feeds each pass into the next.',
-  listen:'Match 1 and Match now bring the first and latest copies closer to the original level for listening',
-  hz:'Sampling rate inside the copy. Native and 16 bit together make an exact copy.',
-  bits:'Round each sample to this word length before writing the next pass',
-  linear:'Join neighbouring samples with a slope or hold each until the next'
-});
+A.lossTiming=k=>{
+  const route=M.song.loss?.[k], rpm=route?.rpm??333;
+  const turn=rpm===333?1.8:600/rpm, fps=route?.filmRate??24;
+  const seconds=A.loopOf(k).frames/(M.sampleRate()||48000);
+  return {turn,seconds,fps,frames:Math.max(1,Math.round(seconds*fps))};
+};
 C.defs('looper', [
   {id:'loss.set',args:{k:'int',key:'str',value:'int'},writes:['loss'],noIcon:'a menu',
-    label:(c,a)=>control(a)?.label||'DIGITAL',tip:(c,a)=>machineTips[a.key]||'Digital memory',
+    label:(c,a)=>control(a)?.label||'DIGITAL',tip:(c,a)=>control(a)?.tip||'Choose a machine control',
     opts:(c,a)=>{const o=control(a);return o?o.values.map((value,i)=>({value,label:o.options[i]})):[];},
     get:(c,a)=>{const o=control(a);return o?(c.s.loss?.[a.k]?.[o.key]??o.initial):0;},
-    when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!control(a),whyNot:'Connect a track and choose a digital control',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!control(a),whyNot:'Connect a track and choose a machine control',
     gen:(c,r)=>({...gk(c,r),key:'bits',value:8}),
     run:(c,a)=>{
       const o=control(a);

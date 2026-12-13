@@ -53,7 +53,7 @@
 - [x] [Stop all track loops](SCENES-AND-LOSS.md#try-a-parallel-capture). Protect the combined return while keeping the original recording and every completed comparison intact.
 - [x] [Reopen a Loss Studio experiment](SCENES-AND-LOSS.md#how-much-of-a-sound-survives-ten-copies). Recover the comparisons and clock phase, then make another copy.
 - [x] [Loss Studio playback and export](SCENES-AND-LOSS.md#put-the-experiment-in-a-film). Compare live playback across a scene launch with both film rates. Check 256 tape generations and overdub Undo and Redo.
-- [ ] [Other recording media](SCENES-AND-LOSS.md#implementation). Explore optical film and worn disc in Loss Studio.
+- [x] [Print to film or cut a disc](SCENES-AND-LOSS.md#what-repeats-on-a-worn-disc). Hear the next groove early, follow the reader across the print and compare recurring damage with fresh noise.
 
 ## Next release · Hear how it works
 

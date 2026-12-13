@@ -4,6 +4,7 @@
 #include "Chip.h"
 #include "TapeCopy.h"
 #include "RoomCopy.h"
+#include "SurfaceCopy.h"
 #include "LossMotion.h"
 #include "TxProgram.h"
 #include "Eq.h"
@@ -766,6 +767,8 @@ struct LossRoute {
     TapeSettings tape;
     RoomSettings room;
     MotionSettings motion {};
+    FilmSettings film {};
+    DiscSettings disc {};
     bool linear = true;
 };
 
