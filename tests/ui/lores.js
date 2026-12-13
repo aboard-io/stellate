@@ -400,6 +400,30 @@ module.exports = (H, assert) => {
       });
     } finally { Object.assign(A.motion.ui(),old); Object.assign(U.spl,saved); U.design.tool=tool; }
   };
+  T['lo-res: jump from a section to one drum length'] = async () => {
+    const before=V.clone(M.song), track=U.track, saved={...U.arrange}, pad=U.pad;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(0);
+      C.exec('drum.length',{pad:1,value:15});U.pad=0;
+      await lores(async()=>{
+        LO.go('arrange');view('arrange','section');
+        C.exec('lo.sheet',{kind:'cell',k:0,t:0});H.frames(2);
+        row(V.padName(M.song.tracks[0],1)+' / 15 STEPS');H.frames(2);
+        assert.strictEqual(LO.viewOf('notes'),'pattern');
+        assert.strictEqual(U.pad,1);
+        assert.strictEqual(hit('lo.n.padLength').get(),15);
+        const dst=window.S88App.laneDsts()[0];
+        C.exec('lane.add',{dst});C.exec('lane.length',{j:0,value:7});
+        const label=V.laneDstLabel(dst);
+        LO.go('arrange');view('arrange','section');
+        C.exec('lo.sheet',{kind:'cell',k:0,t:0});H.frames(2);
+        row(label+' / 7 STEPS');H.frames(2);
+        assert.strictEqual(LO.viewOf('notes'),'lanes');
+        assert.strictEqual(U.roll.lane,0);
+        assert(K.hits.some(h=>h.cmd==='lane.length' && h.get?.()===7));
+      });
+    } finally { V.setSong(before); V.selectTrack(track);U.pad=pad;Object.assign(U.arrange,saved); }
+  };
   T['lo-res: Fit loops stretches the section by touch'] = async () => {
     const before=V.clone(M.song), track=U.track, saved={...U.arrange};
     try {
@@ -411,10 +435,14 @@ module.exports = (H, assert) => {
         const button=K.hits.find(h=>h.cmd==='section.bars' && h.args?.bars===6);
         assert(button,K.hits.map(h=>h.id).join(' '));
         assert(H.texts.some(t=>t.s==='FIT 6 BARS'));
+        U.lo.scr['lo.ar.sec'].y=150; H.frames(2);
+        assert(H.texts.some(t=>t.s==='5 LOOPS + 4 STEPS'));
+        U.lo.scr['lo.ar.sec'].y=0; H.frames(2);
         tapId(button.id);
         assert.strictEqual(M.song.sections[0].bars,6);
         U.lo.scr['lo.ar.sec'].y=150; H.frames(2);
         assert(H.texts.some(t=>t.s==='12 STEPS'));
+        assert(H.texts.some(t=>t.s==='8 LOOPS'));
         U.lo.scr['lo.ar.sec'].y=0;
         V.undo(); assert.strictEqual(M.song.sections[0].bars,4);
       });

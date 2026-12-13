@@ -347,6 +347,32 @@ module.exports = (H, assert) => {
       (start,end)=>spans.push([start,end]));
     assert.deepStrictEqual(spans,[[12,13],[22,24]]);
   };
+  T['arrange: open independent drum and automation clocks from a cell'] = async () => {
+    const saved=V.clone(M.song), before={...U.arrange}, track=U.track, pad=U.pad, lane=U.roll.lane;
+    try {
+      await C.exec('song.init',{},{confirmed:true}); V.selectTrack(0);
+      C.exec('section.bars',{k:0,bars:4});
+      C.exec('drum.length',{pad:1,value:15});
+      C.exec('lane.add',{dst:window.S88App.laneDsts()[0]}); C.exec('lane.length',{j:0,value:7});
+      const song=json(M.song);
+      assert(!C.can('cell.editNotes',{t:0,k:0,pad:8}));
+      assert(!C.can('cell.editNotes',{t:0,k:0,lane:1}));
+      const open=(key,value,hint)=>{
+        H.page('arrange'); Object.assign(U.arrange,{scroll:0,view:0}); H.frames(2);
+        H.wait(500);H.click(H.hit('song.grid').x+4,H.hit('song.trk0').y+8);H.frames(2);
+        const i=K.menu.opts.findIndex(it=>it.cmd==='cell.editNotes' && it.args[key]===value);
+        assert(i>=0,key+' missing');
+        assert.strictEqual(K.menu.opts[i].hint,hint);
+        H.clickId('menu.'+i);H.frames(2);
+        assert.strictEqual(U.page,'notes');
+        assert.strictEqual(json(M.song),song);
+      };
+      open('pad',1,'4 LOOPS + 4 STEPS'); assert.strictEqual(U.pad,1);
+      assert.strictEqual(H.hit('dg.length1').get(),15);
+      open('lane',0,'9 LOOPS + 1 STEP'); assert.strictEqual(U.roll.lane,0);
+      assert.strictEqual(H.hit('lane.length').get(),7);
+    } finally { K.menu=null;V.setSong(saved); V.selectTrack(track); U.pad=pad;U.roll.lane=lane; Object.assign(U.arrange,before); }
+  };
   T['arrange: Fit loops finds the next shared downbeat and leaves the patterns alone'] = async () => {
     const saved=V.clone(M.song), before={...U.arrange}, track=U.track;
     const cycle=window.S88App.sectionCycle;
@@ -360,11 +386,23 @@ module.exports = (H, assert) => {
       assert.strictEqual(cycle(song,0).period,15);
       V.setSong(V.clone(song)); H.page('arrange'); U.arrange.zoom=2; H.frames(2);
       assert(H.texts.some(t=>t.s==='15 STEPS') && H.texts.some(t=>t.s==='12 STEPS'));
+      const span=window.S88App.loopSpan;
+      assert.strictEqual(span(sec,1,15).summary,'8 loops + 8 steps');
+      assert.strictEqual(span({...sec,repeat:3},3,15).summary,'19 loops + 3 steps');
+      assert.strictEqual(span(sec,4,15,'PINGPONG').summary,'6 loops + 12 steps');
+      assert.strictEqual(span(sec,1,15,'ONCE').tail,0);
+      const hover=()=>{
+        H.move(H.hit('song.grid').x+10,H.hit('song.trk0').y+8); H.frames(2);
+      };
+      hover();
+      assert(H.texts.some(t=>t.s==='8 LOOPS + 8 STEPS'));
       const patterns=json(M.song.tracks);
       H.clickId('order.fit'); H.frames(2);
       assert.strictEqual(M.song.sections[0].bars,15);
       assert.strictEqual(json(M.song.tracks),patterns);
       assert(!H.hit('order.fit'));
+      hover();
+      assert(H.texts.some(t=>t.s==='16 LOOPS'));
       V.undo(); assert.strictEqual(M.song.sections[0].bars,8);
       sec.bars=16;
       assert.strictEqual(cycle(song,0).bars,30);

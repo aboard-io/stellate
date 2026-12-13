@@ -674,16 +674,9 @@ window.studioReady=(async () => {
   function sectionLength(k,part) {
     if (!surface.sectionLength(k+1,part.bars,spec.sectionBars,bars=>C.exec('section.bars',{k,bars}))) return;
     text('Amber shows the last partial loop. Tap a row to edit its length.');
-    const bars=part.bars*(part.repeat||1);
-    surface.loopRows(clockRows().map(clock=>{
-      const steps=Math.round(16/clock.unit)*bars;
-      const len=clock.len*(clock.play==='PINGPONG'?2:1);
-      const once=clock.play==='ONCE';
-      const tail=once && steps>=len?0:steps%len, loops=Math.floor(steps/len);
-      const summary=once?'One pass':loops+(loops===1?' loop':' loops')+
-        (tail?' + '+tail+(tail===1?' step':' steps'):'');
-      return {...clock,len,summary,tail};
-    }));
+    surface.loopRows(clockRows().map(clock=>({
+      ...clock,...A.loopSpan(part,M.song.tracks[clock.track].div,clock.len,clock.play)
+    })));
     cycleFit();
   }
   function partLength() {

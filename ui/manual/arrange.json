@@ -49,7 +49,7 @@
     {
       "name": "THE TRACKS",
       "where": "the rows filling the page",
-      "text": "Point at a cell. Amber lines show where the same notes return. Choose EDIT NOTES to change them everywhere or COPY NOTES to give this section its own version. NEW NOTES starts empty. REST leaves a space. Check the count beside each choice. To switch patterns in one section of a repeated scene, Option-click the cell or turn on ALONE on the small display.",
+      "text": "Point at a cell. The count below the grid shows how many times the pattern plays. The white line breaks where it starts over. Amber lines show where the same notes return. On the small display, open Section to see loop counts below the track names. Open a pattern menu and look under EDIT LOOP LENGTH for individual drums and lanes with their own clocks. Choose one to edit it in Notes. Choose EDIT NOTES to change them everywhere or COPY NOTES to give this section its own version. NEW NOTES starts empty. REST leaves a space. Check the count beside each choice. To switch patterns in one section of a repeated scene, Option-click the cell or turn on ALONE on the small display.",
       "cmds": ["menu.cell", "cell.set", "cell.newNotes", "cell.editNotes", "cell.copyNotes", "cell.pad", "section.pc"]
     },
     {

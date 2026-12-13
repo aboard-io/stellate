@@ -349,7 +349,10 @@ function draw(r) {
     const where = linked.slice(0,3).join(', ')+(linked.length>3?' +'+(linked.length-3):'');
     G.fill(c.x + 6, top, c.w - 12, guide - 4, 'g2');
     const bars = E.songBars(s);
-    K.label('song.len', c.x + 14, top + 11, 150, s.sections.length + (s.sections.length===1?' SECTION   ':' SECTIONS   ') + bars + (bars===1?' BAR':' BARS'), 'amber', 'small');
+    const pattern=trace && s.tracks[track].patterns[trace.pattern];
+    const amount=pattern ? window.S88App.loopSpan(s.sections[focus],s.tracks[track].div,pattern.len).summary.toUpperCase()
+      : s.sections.length + (s.sections.length===1?' SECTION   ':' SECTIONS   ') + bars + (bars===1?' BAR':' BARS');
+    K.elide('song.len',c.x+14,top+11,150,amount,'amber','small');
     if (trace) {
       const tr = s.tracks[track], pat = tr.patterns[trace.pattern];
       const sections = (/** @type {number[]} */ list) => list.length === 1 ? 'section ' + (list[0]+1)
@@ -434,7 +437,17 @@ function draw(r) {
       const pc = (x.pc || [])[ti] != null ? (x.pc || [])[ti] : -1, pcw = pc >= 0 && vw > 30 ? (pc >= 9 ? 20 : 16) : 0;
       if (pcw) { G.fill(vx + 1, ty + 3, pcw - 2, 10, 'amber'); K.label('song.pc' + ti + '.' + k, vx + 1, ty + 8, pcw - 2, 'S' + (pc + 1), 'ink', 'small', 'center'); }
       if (dropped) G.icon('mute', vx + vw - 15 - (subs ? 16 : 0), ty + 3, ghost ? 'white' : 'ink');
-      if (trace && ti === track && pi === trace.pattern) G.fill(xx, ty + rowH - 3, ww, 2, k === focus ? 'white' : 'amber');
+      if (trace && ti === track && pi === trace.pattern) {
+        G.fill(xx,ty+rowH-3,ww,2,k===focus?'white':'amber');
+        // Break the white underline at each restart. Skip ticks when
+        // zoomed out too far to keep the selected cell legible.
+        const stride=p.len*bw/stepsPerBar(t.div);
+        if (k===focus && stride>=5) {
+          const firstLoop=Math.max(1,Math.ceil((gx-xx+1)/stride));
+          for (let j=firstLoop;j*stride<ww+1 && xx+j*stride<gx+gw+1;j++)
+            G.fill(Math.round(xx-1+j*stride),ty+rowH-3,1,2,'ink');
+        }
+      }
       const room=vw-6-pcw-(subs?16:0)-(dropped?16:0);
       const count=p.len+(p.len===1?' STEP':' STEPS');
       const ink=empty?'g11':ghost?'white':'ink', id=ti+'.'+k;
@@ -477,15 +490,17 @@ function draw(r) {
       const tr = s.tracks[ti], alone = K.mouse.alt;
       // the patterns; a sound change; on a drum track, then its pads: one dropped here is greyed (a click drops it or plays it again; the menu stays)
       const {hint,notes} = window.S88App.cellScope(s,k,ti,alone);
+      const loops=window.S88App.cellLoops(s,k,ti);
       const items = () => /** @type {MenuItem[]} */ ([{ cmd: 'cell.newNotes', hint, args: { k, t: ti, alone } }, { cmd: 'cell.copyNotes', label: 'COPY NOTES', args: { k, t: ti }, hint: 'THIS SECTION' },
         { cmd: 'cell.editNotes', args: { k, t: ti }, hint: notes.length > 1 ? notes.length+' SECTIONS' : 'THIS SECTION' },
         { cmd: 'cell.set', args: { k, t: ti, p: -1, alone }, label: 'REST', hint, icon: 'del' }]).concat(tr.patterns.map((q, p) => ({ cmd: 'cell.set', args: { k, t: ti, p, alone }, label: q.name, icon: 'pPattern', hint: E.sceneOf(s, k)?.pats[ti] === p ? 'CURRENT' : hint })))
+        .concat(loops.length?[{sep:true,label:'EDIT LOOP LENGTH'},...loops]:[])
         .concat((tr.sounds || []).length ? /** @type {MenuItem[]} */ ([{ sep: true, label: 'SOUND FOR THIS SECTION' }]).concat([-1].concat(Array.from({ length: /** @type {Sound[]} */ (tr.sounds).length + 1 }, (_, v) => v)).map(v => ({ cmd: 'section.pc', args: { k, t: ti, v }, label: v < 0 ? 'NO CHANGE' : (v + 1) + ' ' + soundName(s, ti, v) }))) : [])
         .concat(tr.mode !== 3 ? [] : /** @type {MenuItem[]} */ ([{ sep: true, label: 'PADS' }]).concat([0, 1, 2, 3, 4, 5, 6, 7].map(pad => { const off = (E.scenePads(E.sceneOf(M.song, k), ti) >> pad) & 1;
           return /** @type {MenuItem} */ ({ cmd: 'cell.pad', args: { k, t: ti, pad, alone }, label: V.padName(tr, pad), icon: off ? 'mute' : 'mDRUMS', col: off ? 'g7' : null, hint: off ? 'DROPPED' : '' }); })))
         .map(it => it.sep ? it : Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it));
       C.exec('section.select', { k }); V.selectTrack(ti);
-      const open = () => { const list = items(); K.openMenu('song.cellmenu', mx, my + 4, 232, list, -1, i => { const it = list[i]; if (!it || !it.cmd) return; C.exec(it.cmd, it.args); if (it.cmd === 'cell.pad' && !/** @type {CommandArgs} */ (it.args).alone) open(); }, 1, 'cell.set'); };
+      const open = () => { const list = items(); K.openMenu('song.cellmenu', mx, my + 4, loops.length?284:232, list, -1, i => { const it = list[i]; if (!it || !it.cmd) return; C.exec(it.cmd, it.args); if (it.cmd === 'cell.pad' && !/** @type {CommandArgs} */ (it.args).alone) open(); }, 1, 'cell.set'); };
       C.exec('menu.cell', { open });
     },
     wheel: (d, sh) => { if (K.mouse.meta) return C.exec('arrange.zoom', { d }); vwheel(d, sh); }, hwheel });

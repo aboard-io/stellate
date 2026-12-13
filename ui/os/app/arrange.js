@@ -73,6 +73,40 @@ function eachHit(p,drums,from,to,draw) {
       draw(Math.max(from,s),Math.min(to,s+duration),pitch,q.n);
   }
 }
+// Repeated sections share a clock. A ping-pong move needs both passes
+// before it returns to the start. One-shot moves hold their last value.
+A.loopSpan=(section,div,length,play)=>{
+  const len=play==='PINGPONG'?length*2:length;
+  const steps=section.bars*(section.repeat||1)*stepsPerBar(div);
+  const once=play==='ONCE', tail=once && steps>=len?0:steps%len;
+  const loops=Math.floor(steps/len);
+  const summary=once?'One pass':loops+(loops===1?' loop':' loops')+
+    (tail?' + '+tail+(tail===1?' step':' steps'):'');
+  return {len,steps,tail,summary};
+};
+// Both cell menus can lead straight to a loop with its own clock.
+A.cellLoops=(s,k,t)=>{
+  const tr=s.tracks[t], pat=tr?.patterns[E.sceneOf(s,k)?.pats[t]??-1];
+  if (!pat || tr.mode===4) return [];
+  /** @type {MenuItem[]} */
+  const items=[];
+  /** @param {string} label @param {number} length @param {{pad:number}|{lane:number}} target @param {string} [play] */
+  function add(label,length,target,play) {
+    const span=A.loopSpan(s.sections[k],tr.div,length,play);
+    const hint=span.summary.toUpperCase();
+    const size=length+(length===1?' STEP':' STEPS');
+    items.push({cmd:'cell.editNotes',args:{k,t,...target},label:label+' / '+size,icon:'pad' in target?'mDRUMS':'steps',
+      hint,tip:label+' / '+size+'. '+span.summary+'. Edit everywhere this pattern plays.'});
+  }
+  if (tr.mode===3) pat.padSteps?.forEach((n,pad)=>{
+    if (n) add(A.padName(tr,pad),n,{pad});
+  });
+  pat.lanes.forEach((lane,j)=>{
+    if (lane.on===0 || lane.play==='ONCE' || (!lane.steps && lane.play!=='PINGPONG')) return;
+    add(A.laneDstLabel(lane.dst,{...C.ctx(),s,t,tr,pat}),lane.steps||pat.len,{lane:j},lane.play);
+  });
+  return items;
+};
 // A pattern returns to step one on a bar line when its length divides
 // bars * stepsPerBar. Combine those periods, including triplet grids.
 /** @type {(a:number,b:number)=>number} */
@@ -305,15 +339,24 @@ C.defs('arrange', [
   { id: 'section.append', args: { i: 'int' }, whyNot: 'The song holds 512 sections at most', label: 'ADD TO THE SONG', icon: 'plus', when: (c, a) => !!c.s.scenes[a.i] && c.s.sections.length < 512, tip: (c, a) => 'Scene ' + ((c.s.scenes[a.i] || {}).name || '') + ' at the end of the song, for four bars',
     gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null, run: (c, a) => { U.arrange.at = c.s.sections.length; return E.addSection(c.s, c.s.sections.length, c.s.scenes[a.i].id, 4); } },
   { id: 'menu.section', args: { open: 'fn?' }, label: 'THIS SECTION', icon: 'caret', tip: 'Play, rename, colour, repeat, copy, unlink or remove this section', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'cell.editNotes', args: { k: 'int', t: 'int' }, label: 'EDIT NOTES', icon: 'pPattern',
+  { id: 'cell.editNotes', args: { k: 'int', t: 'int', pad:'int?', lane:'int?' }, label: 'EDIT NOTES', icon: 'pPattern',
     when: (c,a) => {
       const sc = E.sceneOf(c.s,a.k), tr = c.s.tracks[a.t];
-      return !!(sc && tr && tr.mode !== 4 && tr.patterns[sc.pats[a.t]]);
+      const pat=sc && tr?.patterns[sc.pats[a.t]];
+      if (!pat || tr.mode===4) return false;
+      if (a.pad!=null) return a.lane==null && tr.mode===3 && Number.isInteger(a.pad) && a.pad>=0 && a.pad<8;
+      return a.lane==null || !!pat.lanes[a.lane];
     },
     whyNot: 'Choose a pattern first',
     tip: 'Open this pattern in Notes. Edits follow it everywhere it plays',
     gen: (c,r) => { const x = secArgs(c,r); return x && { k:x.k, t:rnd(r,c.s.tracks.length) }; },
-    run: (c,a) => openNotes(a.k,a.t,E.sceneOf(c.s,a.k)?.pats[a.t]) },
+    run: (c,a) => {
+      openNotes(a.k,a.t,E.sceneOf(c.s,a.k)?.pats[a.t]);
+      if (a.pad!=null) U.pad=a.pad;
+      if (a.lane!=null) U.roll.lane=a.lane;
+      if (U.lo?.on && (a.pad!=null || a.lane!=null))
+        C.exec('lo.view',{page:'notes',v:a.pad!=null?'pattern':'lanes'});
+    } },
   { id: 'cell.copyNotes', args: { k: 'int', t: 'int' }, label: 'COPY NOTES', icon: 'dup',
     when: (c, a) => {
       if (!hasSec(c, a)) return false;

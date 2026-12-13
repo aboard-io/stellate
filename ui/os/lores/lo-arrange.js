@@ -128,9 +128,16 @@ function section(r, p) {
     ...s.tracks.flatMap((t, ti) => { const pi = sc.pats[ti], pat = pi >= 0 ? t.patterns[pi] : null;
       const row = { row: [{ draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => { G.fill(xx, y, ww, h, 'g12'); G.fill(xx, y, K.STRIPE, h, G.TRACK[ti % 8]); const count=pat && t.mode!==4 ? pat.len+(pat.len===1?' STEP':' STEPS') : '';
         const size=count?G.tw(count,'small')+6:0;
-        K.elide('lo.ar.tn'+ti,xx+9,y+h/2,ww-12-size,t.name,'ink','small');
-        if (count) K.label('lo.ar.steps'+ti,xx+ww-size-3,y+h/2,size,count,'g4','small','right'); } },
-        B('lo.sheet', { kind: 'cell', k, t: ti }, pat ? pat.name : 'REST', pat ? 'pPattern' : 'del', { w: '1.3fr', tip: t.name + ' in ' + sceneName(k) + ': choose its pattern', leads: ['cell.set', 'cell.editNotes', 'cell.copyNotes', 'cell.newNotes', 'section.pc'] })] };
+        const span=pat && count ? window.S88App.loopSpan(s.sections[k],t.div,pat.len) : null;
+        const mid=span?y+7:y+h/2;
+        K.elide('lo.ar.tn'+ti,xx+9,mid,ww-12-size,t.name,'ink','small');
+        if (span) {
+          K.label('lo.ar.steps'+ti,xx+ww-size-3,mid,size,count,'g4','small','right');
+          const full=span.summary.toUpperCase();
+          const compact=G.tw(full,'small')>ww-12?full.replace(' + ','+'):full;
+          K.elide('lo.ar.loops'+ti,xx+9,y+h-7,ww-12,compact,span.tail?'select':'g4','small');
+        } } },
+        B('lo.sheet', { kind: 'cell', k, t: ti }, pat ? pat.name : 'REST', pat ? 'pPattern' : 'del', { w: '0.84fr', tip: t.name + ' in ' + sceneName(k) + ': choose its pattern', leads: ['cell.set', 'cell.editNotes', 'cell.copyNotes', 'cell.newNotes', 'section.pc'] })] };
       if (t.mode !== 3) return [row];
       // a drum track: its pads here, a tap drops one from the scene (or plays it again); one dropped is dimmed
       const drop = E.scenePads(sc, ti);
@@ -144,10 +151,12 @@ function section(r, p) {
 LO.SHEETS.sceneProg = sh => ({ title: 'THE CHORDS OF ' + ((M.song.scenes[sh.k] || {}).name || ''), items: M.song.progs.map((q, pi) => ({ label: q.name, hint: (q.chords || []).length + ' CHORDS', cmd: 'scene.prog', args: { k: sh.k, p: pi }, on: LO.gets['scene.prog']({ k: sh.k }) === pi })) });
 LO.SHEETS.cell = sh => { const s = M.song, t = s.tracks[sh.t]; if (!t || !s.sections[sh.k]) return { title: 'NOTHING HERE', items: [] }; const alone = !!U.lo.alone, sc = E.sceneOf(s, sh.k) || { pats: [] };
   const {hint,notes} = window.S88App.cellScope(s,sh.k,sh.t,alone);
+  const loops=window.S88App.cellLoops(s,sh.k,sh.t);
   return { per: 1, title: t.name + ' IN ' + sceneName(sh.k) + (alone ? ', ALONE' : ''), items: /** @type {LoItem[]} */ ([
     { label: 'EDIT NOTES', hint: notes.length > 1 ? notes.length+' SECTIONS' : 'THIS SECTION', cmd:'cell.editNotes', args:{ k:sh.k, t:sh.t } },
     { label: 'COPY NOTES', hint: 'THIS SECTION', cmd: 'cell.copyNotes', args: { k: sh.k, t: sh.t } }, { label: '+ NEW NOTES', hint, cmd: 'cell.newNotes', args: { k: sh.k, t: sh.t, alone } }, { label: 'REST', hint, icon: 'del', cmd: 'cell.set', args: { k: sh.k, t: sh.t, p: -1, alone }, on: !(sc.pats[sh.t] >= 0) }])
     .concat(t.patterns.map((q, pi) => ({ label: q.name, hint: sc.pats[sh.t] === pi ? q.len + ' STEPS' + (notes.length > 1 ? ' · ' + notes.length + ' USES' : '') : hint, col: G.TRACK[sh.t % 8], cmd: 'cell.set', args: { k: sh.k, t: sh.t, p: pi, alone }, on: sc.pats[sh.t] === pi })))
+    .concat(loops.length?[{head:'EDIT LOOP LENGTH'},...loops]:[])
     // the sound for this section (section 22, a sound change): the track's sounds, by number
     .concat((t.sounds || []).length ? /** @type {LoItem[]} */ ([{ head: 'SOUND FOR THIS SECTION' }]).concat([-1].concat(Array.from({ length: /** @type {Sound[]} */ (t.sounds).length + 1 }, (_, v) => v)).map(v => ({ label: v < 0 ? 'NO CHANGE' : 'SOUND ' + (v + 1) + ' · ' + (v ? /** @type {Sound[]} */ (t.sounds)[v - 1].name : (t.patch && t.patch.name) || t.name), icon: 'pSound', cmd: 'section.pc', args: { k: sh.k, t: sh.t, v },
       on: ((s.sections[sh.k].pc || [])[sh.t] != null ? /** @type {number[]} */ (s.sections[sh.k].pc)[sh.t] : -1) === v }))) : []) }; };
