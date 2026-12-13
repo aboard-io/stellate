@@ -9103,7 +9103,13 @@ Four loops (`Looper.h`, `numLoops`), each up to 30 s of stereo at the engine's r
 message thread's, made the first time a loop records (`Studio::loopAct`, `LOOP_BUFFERS`), so a song that never loops
 costs nothing. A loop is EMPTY, ARMED (waiting for the bar), REC, PLAY, DUB (overdubbing) or STOP.
 
-- **REC**: playing, the loop is ARMED and records from the next bar line. Stopped, with no other loop holding audio
+- **STEPS** sets the duration of the next recording independently for each loop.
+  Choose 1 to 64 sixteenths. Recording starts on a bar and closes automatically at song tempo.
+  External input defaults to **FREE** (0). Loss Studio track sends default to 16 steps and
+  can start on a beat or bar. Switching sources recalls each setting. Existing audio keeps
+  its recorded duration. SPL uses `loop.length k=0 value=15` for the first external input
+  or `loss.length k=0 value=15` for the first machine taking track sends.
+- **REC** in Free mode: playing, the loop is ARMED and records from the next bar line. Stopped, with no other loop holding audio
   and no host leading the tempo, it records at once, **free**: PLAY (or DUB, or STOP) closes it, and its length sets the
   tempo. A bar (16 steps) is the first guess, doubled while the tempo is under 80 BPM and halved while it is 160 or
   over (to a beat at most), so 2 s is a bar at 120 and 1.4 s half a bar at 85.71. The tempo is held until the song's

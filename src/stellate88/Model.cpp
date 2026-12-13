@@ -1448,6 +1448,7 @@ Song songFromJson(const Json& j0) {
         r.monitor = entry["monitor"].integer(0) != 0;
         r.solo = entry["solo"].integer(0) != 0;
         r.bypass = entry["bypass"].integer(0) != 0;
+        r.inputSteps = std::clamp(entry["inputSteps"].integer(0), 0, 64);
         r.grid = entry["grid"].integer(16) == 4 ? 4 : 16;
         r.length = std::clamp(entry["length"].integer(16), 1, 64);
         r.copyMode = std::clamp(entry["copy"].integer(0), 0, 2);

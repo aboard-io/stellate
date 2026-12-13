@@ -383,7 +383,7 @@ A.studioControls={
   timing:{fn:'timebar',key:'key',allowed:['swing'],max:1},
   sends:{fn:'sendbar',key:'slot',allowed:[0,1,2],max:3},
   switches:{fn:'stepbutton',key:'action',allowed:['slide','accent','tie'],max:3},
-  pads:{fn:'padbutton',key:'pad',allowed:[0,1,2,3,4,5,6,7],max:8},
+  pads:{fn:'padbutton',lengthFn:'looppad',key:'pad',allowed:[0,1,2,3,4,5,6,7],max:8},
   sliders:{fn:'tone',take:{fn:'takebar',allowed:['cut','res','drive','fenv','age']},key:'key',allowed:['cut','res','drive','fenv','glide','age','width','level'],max:4}
 };
 A.studioHints={
@@ -407,7 +407,7 @@ for (const [name,rule] of Object.entries(A.studioControls)) {
   const call=rule.fn+'('+rule.key+', label)';
   A.studioFields[name]=count+(rule.max===1?' control   ':' controls   ')+call+
     (rule.take?' or '+rule.take.fn+'('+rule.key+', label)':'')+
-    (rule.lengthFn?' or '+rule.lengthFn+'(track, label, steps)':'');
+    (rule.lengthFn?' or '+rule.lengthFn+'('+rule.key+', label, steps)':'');
 }
 /** @param {any} map @param {string} name */
 const studioField=(map,name)=>map?.k==='map'?map.kv.find((/** @type {any[]} */ pair)=>pair[0]===name)?.[1]:undefined;
@@ -473,7 +473,7 @@ A.studioIssue=(parsed,spec)=>{
         continue;
       }
       if (sized) {
-        if (!spec && call.args.length!==3) return at(where,lengthFn+' takes a track, a label and a step count.');
+        if (!spec && call.args.length!==3) return at(where,lengthFn+' takes a '+key+', a label and a step count.');
         const steps=spec?row.steps:literal(call.args[2]);
         if ((spec || steps!==undefined) && (!Number.isInteger(steps)||steps<1||steps>64))
           return at(call?.args?.[2]?.line?call.args[2]:where,name+'['+i+'] needs a whole number of steps from 1 to 64.');

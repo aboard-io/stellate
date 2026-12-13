@@ -59,8 +59,8 @@
     {
       "name": "THE LOOPER",
       "where": "the loop button under OCT, by the keyboard",
-      "text": "Four loops recorded from the input, locked to the bars. REC starts at the next bar; stopped, the first loop starts at once and its length sets the tempo. PLAY closes it at the bar. DUB layers the input over it; UNDO and REDO take layers off and back, up to eight. STOP silences it at the bar, CLEAR empties it. The loops save with the song. The meter shows the input.",
-      "cmds": ["go.looper", "loop.pick", "loop.rec", "loop.play", "loop.dub", "loop.stop", "loop.undo", "loop.redo", "loop.clear"]
+      "text": "Set Steps on each input loop before recording. Choose 1 to 64 for a timed recording at song tempo. Choose 0 for Free. When stopped, the first free recording sets the tempo. During playback, REC starts at the next bar and PLAY closes a free recording at a bar. DUB layers the input over it; UNDO and REDO take layers off and back, up to eight. STOP silences it at the bar, CLEAR empties it. The loops save with the song. The meter shows the input.",
+      "cmds": ["go.looper", "loop.pick", "loop.length", "loop.rec", "loop.play", "loop.dub", "loop.stop", "loop.undo", "loop.redo", "loop.clear"]
     },
     {
       "name": "LOSS STUDIO",
@@ -77,7 +77,7 @@
     {
       "name": "TWO CLOCKS",
       "where": "Loss Studio, above the sends",
-      "text": "Set both loops to start on a bar. Give one a beat and the other a bar. Arm both before the next downbeat. Count how many times the short sound comes back while the other loop plays once. Try the same capture with different tracks in the two loops.",
+      "text": "Set both starts to Bar. Set Steps to 15 on one machine and 16 on the other. Arm both before the next downbeat. Listen for the shorter recording to return one step earlier each time. They meet again after 15 bars. Each machine can capture 1 to 64 steps.",
       "cmds": [
         "loss.grid",
         "loss.length"

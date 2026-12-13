@@ -40,6 +40,11 @@ Change a length and press **Copy section**. The copy keeps your change.
 Press **Add section** for empty patterns with the lengths in your file.
 Opening a saved song keeps the player's lengths.
 
+For a separate drum loop, replace `padbutton(1, "Snare")` with
+`looppad(1, "Snare", 7)`. The snare wraps every seven steps even if you
+change the kit length. Other drums still follow the kit. Tap **Kit** to
+link the snare again, or open its step count to restore the SPL setting.
+
 Try typing `par` at the start of a field in `let studio`. Press **Tab** to
 complete `parts: `. Inside `hints`, try `dru` for `drums: `. The editor
 shows what each hint teaches and can fix a typo such as `drmus` with
@@ -55,7 +60,7 @@ Import `use "studio"` and build a map named `studio`. The [library](../libraries
 | `voice`, `kit` | Factory names from Sound. Omit the voice for a drum-only studio. |
 | `parts` | Include `part(0, "Drums")` for the kit. Tracks 1 and 2 are optional mono voices. The first listed part opens on launch. Use `part(track, label)` for 16 steps or `looppart(track, label, steps)` to choose a starting length. |
 | `sends` | Use `sendbar(slot, label)` for up to three effect sends. Slots 0, 1 and 2 start as Echo, Ensemble and Hall. |
-| `pads` | One to eight `padbutton(number, label)` controls. Drum slots run from 0 to 7. The first button starts selected. |
+| `pads` | One to eight controls. Use `padbutton(number, label)` to follow the kit or `looppad(number, label, steps)` for an independent 1–64 step loop. Drum slots run from 0 to 7. The first button starts selected. |
 | `tools` | Include `stepbutton("hit", "Hit")` to enter hits. Add `accent` and `velocity` to edit them. Optional `mute` and `solo` buttons affect the selected drum across all sections. You can solo several drums. Mute takes priority. Add `stepbutton("length", "Steps")` to let players choose a separate loop length for each drum in a section. |
 | `timing` | Optionally include `timebar("swing", "Swing")`. |
 | `switches` | For mono voices, choose from `slide`, `accent` and `tie` with `stepbutton(action, label)`. |

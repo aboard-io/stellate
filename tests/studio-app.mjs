@@ -41,6 +41,7 @@ try {
     [src.replace('manglebutton("ROLL"','manglebutton("OCT" + "AVE"'),'manglebutton("OCT" +',/drumMangles.*OCTAVE/],
     [src.replace('"ACID BOX"','"ACID BXO"'),'ACID BXO',/Try "ACID BOX"/],
     [src.replace('"BOOM"','"BOMO"'),'BOMO',/Try "BOOM"/],
+    [src.replace('padbutton(7, "Cowbell")','looppad(7, "Cowbell", 8 * 9)'),'looppad(',/pads\[7\].*1 to 64/],
     [src.replace('padbutton(7','padbutton(8'),'padbutton(8',/pads\[7\]/],
     [src.replace('takebar("cut"','takebar("cu" + "tt"'),'"cu" +',/Try "cut"/],
     [src.replace('takebar("res"', '\n    tonn("res"'),'tonn(',/Use tone/]
@@ -71,19 +72,38 @@ try {
   await player.locator('#pulse #swing').waitFor();
   await close();
   const cycles=src.replace('part(1, "303 A")','looppart(1, "303 A", 15)')
-    .replace('part(0, "808")','looppart(0, "808", 4 * 3)');
+    .replace('part(0, "808")','looppart(0, "808", 4 * 3)')
+    .replace('padbutton(0, "Kick"), padbutton(1, "Snare")','looppad(1, "Snare", 6 + 1), padbutton(0, "Kick")');
   const launched=await run(cycles);
   assert(launched.ok,launched.error);
   const lengths=()=>Promise.all([1,2,0].map(t=>player.locator('#part'+t).getAttribute('aria-label')));
   const defaults=['303 A, 15 steps','303 B, 16 steps','808, 12 steps'];
   assert.deepEqual(await lengths(),defaults);
+  const padLength=async (n,linked)=>{
+    await player.locator('#drumLength[aria-label*="/ '+n+' Steps"]').waitFor({timeout:4000});
+    assert.equal(await player.locator('#step'+n).count(),0);
+    assert.equal(await player.locator('#followKit').getAttribute('aria-pressed'),String(linked));
+  };
   await player.locator('#fewerSteps').click();
+  await player.locator('#part0').click();
+  await padLength(7,false);
+  await player.locator('#pad0').click();
+  await padLength(12,true);
+  await player.locator('#pad1').click();
+  await player.locator('#shorterPad').click();
   await player.locator('#copy').click();
   await player.locator('#jump1[aria-pressed=true]').waitFor({timeout:5000});
   assert.deepEqual(await lengths(),['303 A, 14 steps',...defaults.slice(1)]);
+  await padLength(6,false);
+  await player.locator('#drumLength').click();
+  await player.locator('#restorePadLength').click();
+  await padLength(7,false);
+  await player.locator('#followKit').click();
+  await padLength(12,true);
   await player.locator('#blank').click();
   await player.locator('#jump2[aria-pressed=true]').waitFor({timeout:5000});
   assert.deepEqual(await lengths(),defaults);
+  await padLength(7,false);
   await close();
   const custom=src.replace('"ACID"','"TEST"').replace('takebar("cut", "Cutoff")','tone("fenv", "Envelope")')
     .replace('takebar("res", "Resonance")','tone("age", "Age")')

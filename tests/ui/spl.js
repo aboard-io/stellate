@@ -350,6 +350,12 @@ module.exports = (H, assert) => {
       assert.match(A.splCallHint(parts,parts.length),/looppart.*steps/);
       const sized=src.replace('part(1, "303 A")','looppart(1, "303 A", 15)');
       assert(A.splInspect(sized).ok);
+      const pads=top+'pad';
+      assert.match(A.splCallHint(pads,pads.length),/looppad.*pad, label, steps/);
+      const split=src.replace('padbutton(1, "Snare")','looppad(1, "Snare", 13)');
+      assert(A.splInspect(split).ok);
+      assert.match(A.splInspect(split.replace(', 13)',', 0)')).error,/pads\[1\].*1 to 64/);
+      assert.match(A.splInspect(split.replace(', 13)',')')).error,/takes a pad/);
       for(const bad of ['0','65','1.5','"12"'])
         assert.match(A.splInspect(sized.replace(', 15)',', '+bad+')')).error,/parts\[0\].*1 to 64/);
       assert.match(A.splCallHint(top+'slid',top.length+4),/sliders.*tone.*takebar/);

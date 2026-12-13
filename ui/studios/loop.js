@@ -21,6 +21,14 @@ window.studioReady=(async () => {
   const tracks=spec.parts.map(part=>part.track), voices=tracks.filter(t=>t!==0);
   const first=tracks[0];
   const initialSteps=track=>spec.parts.find(part=>part.track===track)?.steps??16;
+  const padDefaults=Array(8).fill(0);
+  for (const {pad,steps} of spec.pads) padDefaults[pad]=steps??0;
+  const hasPadDefaults=padDefaults.some(Boolean);
+  function emptyPart(name,track) {
+    const p=E.newPattern(name,initialSteps(track));
+    if (!track && hasPadDefaults) p.padSteps=padDefaults.slice();
+    return p;
+  }
   let banks;
   async function loadSounds(song) {
     const sounds=song ? tracks.flatMap(i=>i?[song.tracks[i].patch]:song.tracks[i].kit) :
@@ -57,6 +65,7 @@ window.studioReady=(async () => {
         const p=M.song.scenes[0].pats[t], len=initialSteps(t);
         return M.song.tracks[t].patterns[p].len===len?[]:E.setPatternLength(M.song,t,p,len);
       });
+      if (hasPadDefaults) ops.push(O.set(['tracks',0,'patterns',M.song.scenes[0].pats[0],'padSteps'],padDefaults.slice()));
       if (ops.length) Doc.dispatch(ops);
     }
     Doc.clearHistory();
@@ -226,7 +235,7 @@ window.studioReady=(async () => {
     while (song.scenes.some(x=>x.name===spec.title+' '+number)) number++;
     scene.name = spec.title+' '+number;
     const ops = tracks.map(t=>{
-      const p = !source || (t===2 && source.tracks[t].mode!==1) ? E.newPattern(scene.name,initialSteps(t)) :
+      const p = !source || (t===2 && source.tracks[t].mode!==1) ? emptyPart(scene.name,t) :
         O.clone(source.tracks[t].patterns[E.sceneOf(source,k).pats[t]]);
       scene.pats[t] = song.tracks[t].patterns.length;
       p.name = scene.name;
@@ -543,7 +552,9 @@ window.studioReady=(async () => {
             btn('longerPad','+',()=>set(len+1),null,len>=64,{width:42,tip:'Lengthen '+current.label}),
             btn('followKit','Kit',()=>set(linked?len:0),linked,false,{width:55,tip:'Follow the kit length'})],36);
           if (surface.picked('padLength')) {
-            text('Kit follows '+partLabel()+'. Use - or + for a separate loop.');
+            text(linked?current.label+' follows '+partLabel()+'. Use - or + to unlink.':current.label+' loops separately. Tap Kit to link it.');
+            if (current.steps && current.steps!==pat.padSteps?.[pad])
+              row([btn('restorePadLength','Restore '+current.label+' / '+current.steps+' steps',()=>set(current.steps),null,false,{icon:'undo',font:'small'})]);
             grid([4,8,12,16,24,32,48,64].map(n=>btn('drumLength'+n,String(n),()=>set(n),!linked&&n===len)),4);
           }
         } else if (action==='mute'||action==='solo') {
@@ -687,7 +698,7 @@ window.studioReady=(async () => {
   }
   // Copy the pattern into the destination's private slot. Track sound,
   // effects, bar count and the transition belong to the destination.
-  const hasEdits=(p,track)=>p.len!==initialSteps(track)||p.padSteps?.some(Boolean)||p.notes.length||p.lanes.length||p.mangles.length||p.subs?.length;
+  const hasEdits=(p,track)=>p.len!==initialSteps(track)||(!track && padDefaults.some((n,i)=>n!==(p.padSteps?.[i]||0)))||p.notes.length||p.lanes.length||p.mangles.length||p.subs?.length;
   function savedLoops() {
     grid(files.map((f,i)=>btn('file'+i,f.name,()=>inspect(f))),2);
   }

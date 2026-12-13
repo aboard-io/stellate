@@ -130,8 +130,9 @@ void Engine::runCommand(const Command& c) {
 // done: at its tempo, held until the song has it)
 void Engine::loopAct(int k, int a) {
     const bool hostLeads = host.valid && syncToHost.load(std::memory_order_relaxed);
-    const bool internal = cur && k >= 0 && k < numLoops && cur->song.loss[k].on;
-    const bool start = looper.act(k, a, playing, !playing && !hostLeads, sr, internal);
+    const auto* route = cur && k >= 0 && k < numLoops ? &cur->song.loss[k] : nullptr;
+    const bool start = looper.act(k, a, playing, !playing && !hostLeads, sr,
+                                  route && route->on, route ? route->inputSteps : 0);
     const double t = looper.takeTempo();
     if (t > 0) { bpmHold = t; bpm = bpmGoal = t; bpmRate = 0; loopTempoOut.store(t); }
     if ((start || t > 0) && !playing && !hostLeads) play();

@@ -18,7 +18,7 @@ function draw(r) {
   K.button('lp.learn', r.x + r.w - 180, r.y + 4, 66, 18, { cmd: 'loop.learn', font: 'small', col: 'amber', icon: null });
   K.field('lp.cc', r.x + r.w - 250, r.y + 4, 66, 18, Object.assign(C.bind('loop.cc'), { label: 'CC', fmt: (/** @type {number} */ v) => (v < 0 ? 'OFF' : String(v)) }));
   if (U.looper.loss) {
-    K.button('loss.stopAll',r.x+290,r.y+4,106,18,{cmd:'loss.stopAll',col:'rec'});
+    K.button('loss.stopAll',r.x+290,r.y+4,106,18,{cmd:'loss.stopAll',label:'STOP ALL',col:'rec'});
     return studio(b);
   }
   const x0 = b.x + 8, w0 = b.w - 16;
@@ -37,7 +37,9 @@ function draw(r) {
     K.button('lp.k' + k, cs[0][0], ry, cs[0][1], RH * 2 + 4, { cmd: 'loop.pick', args: a, col: 'select' });
     K.elide('lp.st' + k, cs[1][0], ry + RH / 2, cs[1][1], A.loopWord(l) + (l.steps ? ' · ' + A.loopLen(l) : ''), COL[l.state] || 'ink', 'small');
     // where it plays: a bar along its length
-    const px = cs[2][0], pw = cs[2][1];
+    const px = cs[2][0], pw = cs[2][1]-98;
+    const length=M.song.loss?.[k]?.on?'loss.length':'loop.length';
+    K.field('lp.length'+k,px+pw+4,ry,94,RH,C.bind(length,a,{label:'STEPS',fmt:(/** @type {number} */ n)=>n?String(n):'FREE'}));
     G.well(px, ry + 3, pw, RH - 6, 'well');
     if (l.frames > 0) G.fill(px + 1, ry + 4, Math.max(1, (pw - 2) * Math.max(0, Math.min(1, l.pos))), RH - 8, COL[l.state] || 'select');
     K.region(px, ry, pw, RH, { id: 'lp.pos' + k, tip: l.frames > 0 ? 'Where loop ' + (k + 1) + ' plays' : 'Loop ' + (k + 1) + ' is empty' });
@@ -52,7 +54,7 @@ function draw(r) {
   }
   y += 4 * (RH * 2 + 14) + 4;
   K.field('lp.bar', x0, y, 120, RH, Object.assign(C.bind('loop.bar'), { label: 'KEEP AT' }));
-  K.button('lp.mon', x0 + 128, y, 80, RH, { cmd: 'loop.monitor', font: 'small', col: 'amber' });
+  K.button('lp.mon', x0 + 128, y, 80, RH, { cmd: 'loop.monitor', label:'MONITOR', font: 'small', col: 'amber' });
   K.field('lp.trim', x0 + 216, y, 110, RH, Object.assign(C.bind('loop.trim'), { label: 'TRIM', fmt: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v + ' MS' }));
 }
 // One column per loop. The row of a track is its four independent sends.
@@ -97,8 +99,10 @@ function studio(b) {
     const st=on || l.state!=='EMPTY'?A.loopWord(l):'EXTERNAL';
     K.elide('loss.state'+k,cx,foot+8,cw,st+(l.steps?'   '+A.loopLen(l):''),COL[l.state]||'ink','small');
     K.meter(cx,foot+15,cw,5,on?l.inputPeak||0:0,{});
-    K.button('loss.grid'+k,cx,foot+24,half,20,{cmd:'loss.grid',args:a,label:route?.grid===4?'BEAT':'BAR'});
-    K.pick('loss.len'+k,cx+half+4,foot+24,half,20,Object.assign(C.bind('loss.length',a),{label:'',font:'small'}));
+    const gridW=Math.floor(cw*.35);
+    K.button('loss.grid'+k,cx,foot+24,gridW,20,{cmd:'loss.grid',args:a,label:route?.grid===4?'BEAT':'BAR'});
+    K.field('loss.len'+k,cx+gridW+4,foot+24,cw-gridW-4,20,C.bind(on?'loss.length':'loop.length',a,
+      {label:'STEPS',fmt:(/** @type {number} */ n)=>n?String(n):'FREE'}));
     const acts=K.cols(cx,cw,['1fr','1fr','1fr','1fr','1fr','1fr'],2);
     ['rec','play','dub','stop','undo','clear'].forEach((id,j)=>{
       const [xx,ww]=acts[j];

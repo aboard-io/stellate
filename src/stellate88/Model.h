@@ -765,7 +765,7 @@ constexpr int maxZones = 8;
 struct KeyZone { int t = 0, lo = 0, hi = 127, ch = 0, tr = 0, vlo = 1, vhi = 127, pedal = 1, thru = 0; };
 struct LossRoute {
     bool on = false, monitor = false, solo = false, bypass = false;
-    int grid = 16, length = 16;
+    int grid = 16, length = 16, inputSteps = 0;
     int copyMode = 0, hz = 0, bits = 16, listen = 0, medium = 0;
     TapeSettings tape;
     RoomSettings room;

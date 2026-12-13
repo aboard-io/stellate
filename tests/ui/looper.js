@@ -28,6 +28,8 @@ module.exports = (H, assert) => {
     assert.strictEqual(L0().steps, 16, 'two seconds is a bar');
     assert(Math.abs(st.transport.bpm - 120) < 0.01 && st.transport.playing, 'the bar at 120 BPM, and the transport plays: ' + st.transport.bpm);
     assert(Math.abs(L0().frames - 96000) < 200, 'its frames: ' + L0().frames);
+    // The mock bridge only forwards loop state. Acknowledge the free tempo as Studio does.
+    await run('song.bpm',{value:st.transport.bpm}); H.engAudio(.05,0);
     // the third press overdubs; a fourth plays: the layer can come off and go back
     await run('loop.cycle'); H.engAudio(0.1, 0); assert.strictEqual(L0().state, 'DUB', 'overdubbing');
     H.engAudio(2, 0.3, 330);
@@ -63,7 +65,7 @@ module.exports = (H, assert) => {
     for (const c of ['loop.cycle', 'loop.pick', 'loop.rec', 'loop.dub', 'loop.undo']) assert(K.hits.some(h => h.cmd === c), 'LO-RES LOOPER: ' + c);
     lints('LO-RES LOOPER');
     const seen = new Set(); for (let i = 0; i < 20; ++i) { K.hits.forEach(h => seen.add(h.cmd)); H.V.lo.scrollBy('lo.lp', 40); H.frames(1); }
-    for (const c of ['loop.half', 'loop.level', 'loop.track', 'loop.keep', 'loop.cc', 'loop.learn', 'loop.monitor', 'loop.trim']) assert(seen.has(c), 'LO-RES LOOPER, scrolled: ' + c);
+    for (const c of ['loop.length','loop.half', 'loop.level', 'loop.track', 'loop.keep', 'loop.cc', 'loop.learn', 'loop.monitor', 'loop.trim']) assert(seen.has(c), 'LO-RES LOOPER, scrolled: ' + c);
     lints('LO-RES LOOPER, scrolled');
     C.exec('view.lores', { on: 0 }); H.frames(1);
     // cleared, and the engine stopped, for the tests after
@@ -72,6 +74,32 @@ module.exports = (H, assert) => {
     await H.tick(3); H.engAudio(0.05, 0); await H.tick(3);
     assert(!(M.song.loops || []).length, 'cleared: out of the song');
     await run('loop.pick', { k: 0 });
+  };
+  T['looper: two input loops end independently at song tempo'] = async () => {
+    await H.ready;
+    const start=H.V.clone(M.song);
+    try {
+      H.eng('stop'); H.engAudio(.05,0); H.page('looper');
+      const bpm=112; await run('song.bpm',{value:bpm});
+      await run('loop.length',{k:0,value:7}); await run('loop.length',{k:1,value:11});
+      H.engAudio(.05,0); H.frames(2);
+      assert.strictEqual(H.hit('lp.length0').get(),7);
+      assert.strictEqual(H.hit('lp.length1').get(),11);
+      await run('loop.rec',{k:0}); await run('loop.rec',{k:1});
+      H.engAudio(.1,0);
+      assert.strictEqual(L0().state,'REC');
+      assert(!C.can('loop.length',{k:0,value:3}));
+      H.engAudio(8*15/bpm-.1,0);
+      assert.strictEqual(L0().steps,7);
+      assert.strictEqual(A.loopOf(1).state,'REC');
+      const st=H.engAudio(4*15/bpm,0);
+      assert.strictEqual(A.loopOf(1).steps,11);
+      assert.strictEqual(st.transport.bpm,bpm);
+      assert(Math.abs(L0().frames*11-A.loopOf(1).frames*7)<12);
+    } finally {
+      await run('loop.clear',{k:0}); await run('loop.clear',{k:1});
+      H.eng('stop'); H.engAudio(.05,0); H.V.setSong(start); H.frames(1);
+    }
   };
   T['looper: Loss Studio captures independent post-fader sends in sync without a microphone'] = async () => {
     await H.ready;
@@ -88,8 +116,13 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(M.song.tracks[0].lossSends,[50,25,25,0]);
       assert(M.song.loss[3].on,'silence stays internal');
       for(let k=0;k<4;k++) {
-        await run('loss.grid',{k}); await run('loss.length',{k,value:k===3?2:4});
+        await run('loss.grid',{k}); await run('loss.length',{k,value:k===3?3:4});
       }
+      H.frames(2);
+      assert.strictEqual(H.hit('loss.len3').get(),3);
+      assert(!C.can('loss.length',{k:3,value:65}));
+      assert(!C.can('loss.length',{k:3,value:0}));
+      assert(C.can('loss.length',{k:3,value:64}));
       H.engAudio(.03,0);
       for(let k=0;k<4;k++) await run('loop.rec',{k});
       H.engAudio(.04,.7);
@@ -98,7 +131,7 @@ module.exports = (H, assert) => {
       H.engAudio(.84,.7); H.frames(2);
       const [a,b,c,d]=M.looper.loops;
       assert([a,b,c,d].every(l=>l.state==='PLAY'),JSON.stringify(M.looper.loops));
-      assert(a.steps===4 && b.steps===4 && d.steps===2 && a.frames===b.frames && Math.abs(a.frames-2*d.frames)<=1,JSON.stringify(M.looper.loops));
+      assert(a.steps===4 && b.steps===4 && d.steps===3 && a.frames===b.frames && Math.abs(3*a.frames-4*d.frames)<=4,JSON.stringify(M.looper.loops));
       assert(a.at===b.at && a.pos===b.pos && a.pos===c.pos,'simultaneous capture');
       assert(d.peak===0 && d.inputPeak===0,'no external input or return leaking into the silent bus');
       assert(a.peak>0 && Math.abs(a.peak-2*b.peak)<.0001,JSON.stringify(M.looper.loops));
@@ -193,7 +226,7 @@ module.exports = (H, assert) => {
       assert(M.song.loss.every(r=>!r.monitor && !r.solo));
       assert(M.song.loss[2].bypass && M.song.loss[0].target===3);
       assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
-      assert(M.song.loops?.some(l=>l.k===3 && l.steps===2),'half-beat take saved');
+      assert(M.song.loops?.some(l=>l.k===3 && l.steps===3),'three-step take saved');
       C.exec('view.lores',{on:1}); H.frames(1); C.exec('lo.tab',{tab:'more'}); C.exec('lo.card',{card:'looper'}); H.frames(2);
       lints('Loss Studio by touch');
       const seen=new Set();

@@ -12,6 +12,11 @@ def padbutton(pad, label)
   return {pad: pad, label: label}
 end
 
+# This pad wraps independently of the kit in new sections.
+def looppad(pad, label, steps)
+  return {pad: pad, label: label, steps: steps}
+end
+
 def stepbutton(action, label)
   return {action: action, label: label}
 end

@@ -101,7 +101,7 @@ public:
     };
     // a loop told what to do (the audio thread, at a block's start). playing: the transport; canFree: it is stopped and
     // the tempo is ours to set (no host clock leads). Returns true when the transport should start (REC while stopped)
-    bool act(int k, int a, bool playing, bool canFree, double sr, bool internal = false);
+    bool act(int k, int a, bool playing, bool canFree, double sr, bool internal = false, int inputSteps = 0);
     void setLevel(int k, float v) { if (ok(k)) L[k].level = v < 0 ? 0 : v > 2 ? 2 : v; }
     void setFade(int k, float v) { if (ok(k)) L[k].fade = v < 0 ? 0 : v > 1 ? 1 : v; }
     // MONITOR: the input added to the selected loop's output (its track's span, before its inserts, or the master's)

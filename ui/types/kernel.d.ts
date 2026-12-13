@@ -30,7 +30,7 @@ interface LossRoute {
   depth?:number; width?:number; height?:number; reflections?:number; damping?:number; axis?:number;
   medium?:number; stock?:number; speed?:number; bias?:number; wear?:number; drive?:number;
   hiss?:number; wow?:number; flutter?:number; dropout?:number; seed?:number;
-  copy?:number; listen?:number; hz?:number; bits?:number; linear?:number; on?:number; monitor?:number; solo?:number; bypass?:number; grid?:number; length?:number }
+  copy?:number; listen?:number; hz?:number; bits?:number; linear?:number; on?:number; monitor?:number; solo?:number; bypass?:number; grid?:number; length?:number; inputSteps?:number }
 interface Track {
   lossSends?: number[];
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;

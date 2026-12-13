@@ -116,7 +116,7 @@ void Looper::finishFree(Loop& l, double sr) {
     tempoReq = bpm;
 }
 
-bool Looper::act(int k, int a, bool playing, bool canFree, double sr, bool internal) {
+bool Looper::act(int k, int a, bool playing, bool canFree, double sr, bool internal, int inputSteps) {
     if (!ok(k)) return false;
     rate = sr;
     Loop& l = L[k];
@@ -129,7 +129,9 @@ bool Looper::act(int k, int a, bool playing, bool canFree, double sr, bool inter
             l.pend = -1; l.oneBar = false; l.captureSteps = 0; l.job = -1; l.rev = false; l.len = 0; l.waitStart = false;
             resetUndo(l, false);
             l.internal = internal;
-            if (!internal && canFree && !hasContent()) { l.state = LP_REC; l.free = true; return false; } // (its length sets the tempo)
+            // Latch the requested input duration on arm. Zero leaves the footswitch in charge.
+            if (!internal) l.captureSteps = std::clamp(inputSteps, 0, 64);
+            if (!internal && !l.captureSteps && canFree && !hasContent()) { l.state = LP_REC; l.free = true; return false; } // (its length sets the tempo)
             l.state = LP_ARMED; l.free = false;
             return canFree; // (stopped, with loops playing: the transport starts, and the recording with its first bar)
         }
@@ -229,7 +231,7 @@ void Looper::transportStarted(double at) {
 
 void Looper::transportStopped(double at, double sps) {
     for (Loop& l : L) {
-        if (l.state == LP_ARMED && l.internal) {
+        if (l.state == LP_ARMED && (l.internal || l.captureSteps)) {
             l.state = LP_EMPTY; l.oneBar = false; l.pend = -1;
         }
         if (l.state == LP_REC && !l.free) {
@@ -329,7 +331,7 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
             if (i == edge) { // ---- the bar line: what waits for it
                 if (l.state == LP_ARMED) {
                     l.state = LP_REC; l.start16 = edgeAt - late; l.recAt = edgeAt;
-                    l.captureSteps = bus.active ? bus.length : 0;
+                    if (bus.active) l.captureSteps = bus.length;
                     end = frame(edgeAt + l.captureSteps);
                     l.len = 0; l.pend = l.oneBar ? LP_PLAY : -1; l.oneBar = false;
                 } else if (l.state == LP_REC && !l.free && !l.captureSteps) {

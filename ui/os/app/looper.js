@@ -25,7 +25,7 @@ const gk = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ k:
 /** a loop's state in a word: EMPTY, ARMED, REC, PLAY, DUB, STOP @param {LoopState} l */
 A.loopWord = l => (l.pend && l.state !== 'EMPTY' && l.state !== 'STOP' ? l.state + '>' + l.pend : l.state);
 /** a loop's length, in bars and beats ('2 BARS', '3 BEATS') @param {LoopState} l */
-A.loopLen = l => { const s = l.steps | 0; if (!s) return ''; return s % 16 === 0 ? s / 16 + (s === 16 ? ' BAR' : ' BARS') : s === 4 ? '1 BEAT' : s % 4 === 0 ? s / 4 + ' BEATS' : s === 1 ? '1 STEP' : s + ' STEPS'; };
+A.loopLen = l => { const s = l.steps; if (!s) return ''; return s % 16 === 0 ? s / 16 + (s === 16 ? ' BAR' : ' BARS') : s === 4 ? '1 BEAT' : s % 4 === 0 ? s / 4 + ' BEATS' : s === 1 ? '1 STEP' : s + ' STEPS'; };
 
 // the input on (the browser asks for the microphone the first time), then the act
 /** @param {number} k @param {string} act */
@@ -74,7 +74,6 @@ function route(song,k,patch) {
   return O.set(['loss'],list);
 }
 const ready=(/** @type {number} */ k)=>!['REC','DUB','ARMED'].includes(A.loopOf(k).state);
-const lengths=[1,2,4,8,16,32,64].map(value=>({value,label:value===1?'1/16':value===2?'1/8':value===4?'1 BEAT':value===8?'2 BEATS':value===16?'1 BAR':value/16+' BARS'}));
 // The room chip uses 343 m/s. Dimensions on disk are centimetres.
 A.roomTimes=k=>{
   const r=M.song.loss?.[k];
@@ -151,10 +150,20 @@ C.defs('looper', [
   {id:'loss.grid',args:{k:'int'},label:'BEAT',noIcon:'a switch',writes:['loss'],tip:'Start on the next beat or the next bar',
     when:(c,a)=>!!c.s.loss?.[a.k]?.on && ready(a.k),gen:gk,
     run:(c,a)=>[route(c.s,a.k,{grid:c.s.loss?.[a.k]?.grid===4?16:4})]},
-  {id:'loss.length',args:{k:'int',value:'int'},label:'LENGTH',noIcon:'a menu',writes:['loss'],tip:'How much to record on the next capture',
-    when:(c,a)=>!!c.s.loss?.[a.k]?.on && ready(a.k),opts:()=>lengths,get:(c,a)=>c.s.loss?.[a.k]?.length??16,
-    gen:(c,r)=>({...gk(c,r),value:lengths[rnd(r,lengths.length)].value}),
-    run:(c,a)=>[route(c.s,a.k,{length:lengths.some(l=>l.value===a.value)?a.value:16})]},
+  {id:'loop.length',args:{k:'int',value:'int'},label:'STEPS',noIcon:'a number',writes:['loss'],
+    tip:'Record 1 to 64 steps at song tempo. Set 0 for a free recording.',
+    when:(c,a)=>a.k>=0 && a.k<N && !c.s.loss?.[a.k]?.on && ready(a.k) && Number.isInteger(a.value) && a.value>=0 && a.value<=64,
+    whyNot:(c,a)=>c.s.loss?.[a.k]?.on?'Choose External for this loop':!ready(a.k)?'Finish recording first':'Choose 0 to 64 steps',
+    get:(c,a)=>c.s.loss?.[a.k]?.inputSteps??0,range:{min:0,max:64,def:0,step:1},
+    gen:(c,r)=>({...gk(c,r),value:rnd(r,65)}),
+    run:(c,a)=>[route(c.s,a.k,{inputSteps:a.value})]},
+  {id:'loss.length',args:{k:'int',value:'int'},label:'STEPS',noIcon:'a number',writes:['loss'],
+    tip:'Record 1 to 64 sixteenth notes on the next capture. The start grid stays the same.',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on && ready(a.k) && Number.isInteger(a.value) && a.value>=1 && a.value<=64,
+    whyNot:(c,a)=>!c.s.loss?.[a.k]?.on?'Choose Tracks for this loop':!ready(a.k)?'Finish recording first':'Choose 1 to 64 steps',
+    get:(c,a)=>c.s.loss?.[a.k]?.length??16,range:{min:1,max:64,def:16,step:1},
+    gen:(c,r)=>({...gk(c,r),value:1+rnd(r,64)}),
+    run:(c,a)=>[route(c.s,a.k,{length:a.value})]},
   {id:'loss.listen',args:{k:'int',key:'str'},label:(c,a)=>a.key.toUpperCase(),noIcon:'a switch',writes:['loss'],
     tip:(c,a)=>a.key==='monitor'?'Hear the incoming blend in place of the loop':a.key==='solo'?'Listen to just the soloed returns':'Mute this return and keep its clock running',
     when:(c,a)=>!!c.s.loss?.[a.k]?.on && ['monitor','solo','bypass'].includes(a.key),
@@ -168,7 +177,9 @@ C.defs('looper', [
     tip: () => { const s = A.loopOf(M.looper.sel | 0).state; return s === 'EMPTY' ? 'Record the selected loop' : s === 'PLAY' ? 'Overdub the selected loop' : 'Play the selected loop'; },
     gen: () => ({}), run: () => { const k = M.looper.sel | 0, s = A.loopOf(k).state; return s === 'EMPTY' || s === 'ARMED' ? withInput(k, 'CYCLE') : act(k, 'CYCLE'); } },
   { id: 'loop.rec', args: { k: 'int?' }, label: 'RECORD LOOP', short: 'REC', icon: 'rec', when: (c, a) => L(a).state === 'EMPTY',
-    whyNot: 'CLEAR the loop first', tip: (c,a) => c.s.loss?.[K(a)]?.on ? 'Capture the track blend from the next '+(c.s.loss[K(a)].grid===4?'beat':'bar') : (A.playing() ? 'Record from the next bar' : 'Record now: the first loop sets the tempo'), gen: gk, run: (c, a) => withInput(K(a), 'REC') },
+    whyNot: 'CLEAR the loop first', tip: (c,a) => c.s.loss?.[K(a)]?.on ? 'Capture the track blend from the next '+(c.s.loss[K(a)].grid===4?'beat':'bar') :
+      c.s.loss?.[K(a)]?.inputSteps ? 'Record '+c.s.loss[K(a)].inputSteps+' steps at song tempo' :
+      (A.playing() ? 'Record from the next bar' : 'Record now. The first free loop sets the tempo'), gen: gk, run: (c, a) => withInput(K(a), 'REC') },
   { id: 'loop.play', args: { k: 'int?' }, label: 'PLAY LOOP', short: 'PLAY', icon: 'play', when: (c, a) => L(a).state !== 'EMPTY' && L(a).state !== 'PLAY',
     tip: (c, a) => (L(a).state === 'REC' ? 'Close the loop at the bar and play it' : 'Play it from the next bar'), gen: gk, run: (c, a) => act(K(a), 'PLAY') },
   { id: 'loop.dub', args: { k: 'int?' }, label: 'OVERDUB', short: 'DUB', icon: 'plus', when: (c, a) => STATES_PLAY.includes(L(a).state) && has(a),
