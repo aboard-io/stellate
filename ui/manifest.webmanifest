@@ -7,7 +7,7 @@
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
-  "orientation": "landscape",
+  "orientation": "any",
   "theme_color": "#222233",
   "background_color": "#1a1a22",
   "categories": ["music", "entertainment"],

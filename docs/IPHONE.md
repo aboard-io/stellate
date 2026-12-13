@@ -3,7 +3,7 @@
 There are two ways to get STELLATE 88 onto a phone.
 
 1. **The home-screen way.** The browser version, installed from Safari like an app. No Xcode, no Apple account.
-   It plays, it works offline, it opens full screen in LO-RES. It cannot be an Audio Unit inside GarageBand.
+   It plays, it works offline, it opens full screen in Acid. It cannot be an Audio Unit inside GarageBand.
 2. **The Xcode way.** A real iOS app, built on the Mac and put on the phone by cable. It also brings the
    STELLATE 88 Audio Unit (AUv3), which runs inside GarageBand, AUM, Cubasis and the like.
 
@@ -53,19 +53,26 @@ and upload everything in `build/pages/`. It must be https (or `localhost`) for t
 
 ### Put it on the phone
 
-1. On the iPhone, open the address in **Safari** (not Chrome: on iOS only Safari can add a web app to the home
-   screen properly).
-2. Turn the phone sideways. The start-up screen appears in LO-RES. Wait for **TAP TO START**.
-3. Tap the **Share** button (the square with the arrow going up). Scroll down, tap **Add to Home Screen**. The
-   name says **STELLATE 88** and the icon is the rainbow badge. Tap **Add**.
-4. Close Safari. Tap the new icon on the home screen. It opens full screen, no address bar.
-5. Tap **TAP TO START**. That first tap is what lets iOS play sound. You hear RIVER when you press play.
+1. Open [Stellate](https://3.stellate.app/) in Safari. Hold the phone upright.
+2. Choose **Share → Add to Home Screen**, then tap **Add**.
+3. Open the new icon. Let the first download finish before going offline.
 
-It now works with no internet (try airplane mode). The first open downloads about 22 MB.
+### Make a loop in Acid
 
-What it looks like on a phone held sideways (the start-up screen, in LO-RES):
+Tap a square to add a bass note. Each row is one beat. Press **Play** and move
+**Cutoff** while the loop repeats. Choose a lit square to change its pitch
+or add a slide into it. Tap the selected square again to leave a rest.
+Switch to **Drums** to tap in a kick, clap or hat on the same grid.
 
-![The web app on a phone, the start-up screen](ios/webapp-phone-boot.png)
+Acid keeps one draft in this browser. **Save** makes a separate copy in
+Stellate Files each time. **New** clears the draft after confirmation.
+**Full editor** takes the current song into Notes. Turn sideways there and
+save further changes in Files. Opening Acid again brings back the draft
+as it was when you left Acid.
+
+The [Acid link](https://3.stellate.app/?studio=acid) works on larger screens
+too. Use [the full editor](https://3.stellate.app/?lores=1) to go straight
+to the original phone layout. The native app and Audio Unit still use it.
 
 ### Good to know
 

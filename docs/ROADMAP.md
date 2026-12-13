@@ -10,6 +10,10 @@
 - [ ] Continue the icon review across the remaining families, including the note tools, mixer, effects and video tools. Check every size on its actual button, selected, disabled and playing. Keep the glossary and artwork in sync.
 - [ ] Review each screen at playing size. Make the score and picture easy to read, keep controls consistent and remove ambiguous labels. Check both displays, keyboard, pointer and touch.
 
+## Compose on a phone
+
+- [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Keep the full editor available separately. Build the next phone interface around shaping a whole song from saved ideas and auditioning changes across sections. Leave desktop feature parity out of the phone workflow.
+
 ## Build tools in SPL
 
 - [ ] Make short SPL examples easy for people and models to adapt. Check common mistakes against the running editor and show the corresponding control or chip instruction when possible.

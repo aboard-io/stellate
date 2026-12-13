@@ -49,6 +49,8 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
   @supports (height: 100dvh) { canvas,body.plugin canvas{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--ar,1.6)))} }
   .note{display:none}
 }
+.acid-loading .bezel{visibility:hidden}
+.acid-loading::before{content:'STELLATE 88  /  ACID';position:absolute;color:#ffc268;font:20px Silkscreen,monospace}
 </style>
 </head>
 <body>
@@ -93,6 +95,10 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
 {
   const inPlugin = !!window.__JUCE__;
   if (inPlugin) document.body.classList.add('plugin');
+  // Explicit display modes, deep links and embedded hosts keep their own startup.
+  const phone = !inPlugin && matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 500;
+  const acid = !inPlugin && !location.hash && (location.search === '?studio=acid' || (phone && !location.search));
+  if (acid) document.body.classList.add('acid-loading');
   // iOS gestures that would fight the screen: pinch (Safari's gesture events), a double tap's zoom, the page dragged
   // (the canvas's touch-action:none covers it; this covers the rest of the page). Typing is the screen's own keys.
   for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
@@ -146,7 +152,9 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
     const B = window.S88Boot; B.begin('os', 'DMAOS', { icon: 'bt:os' });
     for (let i = 0; i < OS.length; ++i) { await (OPTIONAL.has(OS[i]) ? optional : load)(OS[i]); B.set('os', { detail: (i + 1) + ' OF ' + OS.length + ' FILES' }); }
     B.done('os', OS.length + ' FILES');
+    if (acid) await load('studios/acid.js');
   })().catch(e => {
+    document.body.classList.remove('acid-loading');
     // a file of the screen did not load: the start-up screen says so if it is up, and this note says so either way
     if (window.S88Boot) window.S88Boot.fail('os', 'A file did not load: ' + String(e && e.message || e), 'Reload to try again.');
     if (window.S88BootScreen) window.S88BootScreen.settled(new Error(String(e && e.message || e) + ' did not load'));

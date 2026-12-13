@@ -568,6 +568,7 @@ V.draw = () => { draw(); textFocus(); };
 function frame(t) {
   requestAnimationFrame(frame);
   if (BS) BS.ownLoop = false; // (the start-up screen drew its own frames until now)
+  if (document.body?.classList?.contains?.('studio')) return;
   if (t - lastFrame < 15) return; lastFrame = t;
   const P = V.perf, d0 = performance.now();
   G.resize();
