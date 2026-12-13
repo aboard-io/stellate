@@ -123,6 +123,7 @@ interface S88ScreenApi {
 /** the screen's pieces LO-RES's PAINT rows draw too (v-paint-*.js) */
 interface S88ScreenApi {
   /** MOVE's PLAY: the frame shown turned on by the clock while it plays */
+  paintThumb(surface:RgbaCanvas,px:Uint8Array,pal:number[]):void;
   paintFilmstrip?(x: number, y: number, w: number, h: number): void;
   paintFrames?(x: number, y: number, w: number, h: number): void;
   /** a run of the palette, entries lo to hi, as a strip of its colours */

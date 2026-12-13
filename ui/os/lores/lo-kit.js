@@ -345,7 +345,10 @@ LO.list = (id, r, items, o = {}) => {
       K.bevel3(x, yy, a.w - 1, RH, pr, on ? 'select' : pr ? 'g11' : 'g12');
       let tx = x + 5;
       if (it.col) { G.fill(x + 3, yy + 3, K.STRIPE, RH - 6, it.col); tx += 6; }
-      if (it.icon && G.hasIcon(it.icon)) { G.icon(it.icon, tx, yy + 7, !ok ? 'g7' : on ? 'white' : 'ink', null, 12); tx += 15; }
+      const thumb=it.thumbnail?.();
+      if (thumb) {
+        G.image(thumb.canvas,tx,yy+3,32,20); tx+=36;
+      } else if (it.icon && G.hasIcon(it.icon)) { G.icon(it.icon, tx, yy + 7, !ok ? 'g7' : on ? 'white' : 'ink', null, 12); tx += 15; }
       // (the name first: the hint has what the name leaves, whole, or cut where four letters of it still show; else none)
       const room = a.w - (tx - x) - 6, lab = (it.short && G.tw(it.label || '', 'small') > room ? it.short() || it.label : it.label) || '', free = room - Math.ceil(G.tw(lab, 'small')) - 6, hn = it.hint ? Math.ceil(G.tw(it.hint, 'small')) + 4 : 0;
       const hw = !hn ? 0 : free >= hn ? hn : free >= Math.ceil(G.tw('MMMM…', 'small')) ? free : 0;

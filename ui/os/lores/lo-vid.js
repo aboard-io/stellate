@@ -10,7 +10,7 @@ LO.EXCLUDE['vid.title'] = 'Save a title from the Script preview opened by New Ti
 LO.EXCLUDE['vid.backdrop'] = 'Run a backdrop in Script to save the scene without placing a clip.';
 LO.EXCLUDE['vid.scenes'] = 'The large scene menu opens Paint, Motion and 3D. The plus in Sequence opens the same editors on touch.';
 LO.EXCLUDE['vid.more'] = 'The touch view menu already lists the additional video tools.';
-LO.SHEETS.videoPreview=()=>({title:'PREVIEW SCENE',per:1,items:vid.previewScenes(M.song)});
+LO.SHEETS.videoPreview=()=>({title:'PREVIEW SCENE',per:1,items:V.sceneItems(vid.previewScenes(M.song))});
 LO.EXCLUDE['vid.timeMenu'] = LO.EXCLUDE['vid.timeZoom'] = 'The wide Sequence ruler zooms. Touch shows eight bars at a time.';
 LO.EXCLUDE['vid.view'] = "HI-RES's right-hand panel: LO-RES has its panels as views of its own (lo.view)";
 LO.EXCLUDE['vid.source'] = "HI-RES's SOURCE panel: LO-RES's CHANNEL view is the card and the source's page in one";
@@ -45,7 +45,7 @@ LO.SHEETS.clipChoice = s => {
 LO.SHEETS.backdrops = () => ({title:'BACKDROPS',per:1,items:vid.backdrops});
 LO.SHEETS.newPicture = () => {
   const items=/** @type {LoItem[]} */ (vid.newSceneMenu());
-  const saved=vid.previewScenes(M.song);
+  const saved=V.sceneItems(vid.previewScenes(M.song));
   const preview=C.can('vid.previewLoop',vid.backdrops[0].args);
   if (preview) items.push({...vid.backdrops[0],label:'NEW BACKDROP'});
   items.push(V.newTitle());
@@ -54,7 +54,7 @@ LO.SHEETS.newPicture = () => {
 };
 LO.SHEETS.placePicture = s => {
   const {ch=vid.ui().sel,bar=0}=s.args || {};
-  const scenes=vid.sceneChoices(M.song,ch,bar);
+  const scenes=V.sceneItems(vid.sceneChoices(M.song,ch,bar));
   const items=scenes.length===1 ? [...vid.newSceneMenu(),V.newTitle(),...scenes] : scenes;
   return {title:'LAYER '+(ch+1)+'   BAR '+(bar+1),per:1,items};
 };
@@ -63,7 +63,7 @@ LO.SHEETS.videoScenes = s => {
   const ch=q?.ch ?? s.i ?? vid.ui().sel;
   const layer=vid.chan(M.song,ch);
   const slot=q ? q.slot??-1 : layer.gen==='CLIP'?layer.clip:null;
-  const items=vid.sceneChoices(M.song,ch,q?.bar).map(it=>({...it,
+  const items=V.sceneItems(vid.sceneChoices(M.song,ch,q?.bar)).map(it=>({...it,
     on:q?.generator!=null ? it.args.generator===q.generator : it.args.slot===slot}));
   return {title:'LAYER '+(ch+1)+(q?'   BAR '+(q.bar+1):' DEFAULT'),per:1,items};
 };

@@ -3,6 +3,45 @@
 'use strict';
 module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, C = window.S88C, vid = window.S88App.vid;
+  T['timeline: scene thumbnails share pixels across preview and placement and follow edits and undo'] = async () => {
+    const start=V.clone(M.song), A=window.S88App, ui={...vid.ui()}, paint={...A.paint.ui()}, ma=A.motion;
+    const original=H.G.rgbaCanvas, motion={...ma.ui()}, doc=window.S88Doc;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      C.exec('paint.new',{}); const slot=A.paint.ui().slot;
+      const fill=fg=>C.exec('paint.stroke',{tool:'SOLIDBOX',fg,pts:[[0,0],[319,199]]});
+      fill(2);
+      C.exec('motion.scene',{value:0}); C.exec('motion.new',{independent:1});
+      C.exec('solid.add',{kind:'CUBE'});
+      const cube=ma.scene(M.song,0).slot;
+      let draws=0;
+      H.G.rgbaCanvas=(w,h)=>({canvas:{width:w,height:h},put(bytes){this.bytes=Array.from(bytes);draws++;}});
+      const before=JSON.stringify(M.song), history=doc.history.length;
+      const preview=V.sceneItems(vid.previewScenes(M.song));
+      const place=V.lo.sheetDef({kind:'placePicture',args:{ch:2,bar:7}}).items;
+      const item=(list,id)=>list.find(it=>it.args?.slot===id);
+      assert.strictEqual(draws,0);
+      assert(!item(place,-1).thumbnail);
+      assert.deepStrictEqual(item(place,cube).args,{ch:2,bar:7,slot:cube});
+      const rgb=()=>item(preview,slot).thumbnail().bytes.slice(0,3);
+      assert.deepStrictEqual(rgb(),[255,0,0]);
+      assert.deepStrictEqual(item(place,slot).thumbnail().bytes.slice(0,3),rgb());
+      assert.strictEqual(draws,1);
+      const pose=item(preview,cube).thumbnail().bytes;
+      assert.strictEqual(item(place,cube).thumbnail().bytes,pose);
+      assert.strictEqual(draws,2);
+      assert.strictEqual(JSON.stringify(M.song),before);
+      assert.strictEqual(doc.history.length,history);
+      C.exec('motion.bg',{value:2});
+      assert.notDeepStrictEqual(item(place,cube).thumbnail().bytes,pose);
+      doc.undo(); assert.deepStrictEqual(item(place,cube).thumbnail().bytes,pose);
+      fill(3); assert.notDeepStrictEqual(rgb(),[255,0,0]);
+      doc.undo(); assert.deepStrictEqual(rgb(),[255,0,0]);
+    } finally {
+      H.G.rgbaCanvas=original; V.setSong(start); H.U.vid=ui;
+      Object.assign(A.paint.ui(),paint); Object.assign(ma.ui(),motion); H.frames(1);
+    }
+  };
   T['timeline: scene menu creates an independent scene and opens its editor'] = async () => {
     const start=V.clone(M.song), ui={...vid.ui()};
     try {

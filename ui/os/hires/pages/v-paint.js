@@ -92,6 +92,12 @@ function advance() {
   const phase = c.beats && vid.playing() ? vid.pos() * c.n / (4 * c.beats) : (now - started) * speed / 1000;
   u.frame = Math.floor(Math.max(0, phase)) % c.n;
 }
+// Sample the centre of each five-pixel square for a 64 by 40 still.
+V.paintThumb = (surface,px,pal) => {
+  const pixels = new Uint32Array(64 * 40), lut = lutOf(pal);
+  for (let j = 0; j < pixels.length; j++) pixels[j] = lut[px[(Math.floor(j / 64) * 5 + 2) * PT.W + (j % 64) * 5 + 2]];
+  surface.put(new Uint8ClampedArray(pixels.buffer));
+};
 // Keep only the visible thumbnails. A changed frame or palette invalidates its tile.
 /** @type {{ px: Uint8Array, pal: number[], surface: RgbaCanvas }[]} */
 const thumbs = [];
@@ -119,9 +125,7 @@ V.paintFilmstrip = (x, y, w, h) => {
     if (px && (thumbs[i]?.px !== px || thumbs[i]?.pal !== c.pal)) {
       const surface = thumbs[i]?.surface || G.rgbaCanvas(64, 40);
       if (surface) {
-        const pixels = new Uint32Array(64 * 40), lut = lutOf(c.pal);
-        for (let j = 0; j < pixels.length; j++) pixels[j] = lut[px[(Math.floor(j / 64) * 5 + 2) * PT.W + (j % 64) * 5 + 2]];
-        surface.put(new Uint8ClampedArray(pixels.buffer)); thumbs[i] = { px, pal: c.pal, surface };
+        V.paintThumb(surface,px,c.pal); thumbs[i] = { px, pal: c.pal, surface };
       }
     }
     if (thumbs[i]) G.imageCrop(thumbs[i].surface.canvas, 0, 0, 64, 40, left + Math.floor((step - 2 - tw) / 2), y + 3, tw, th);

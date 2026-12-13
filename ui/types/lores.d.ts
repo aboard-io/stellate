@@ -29,6 +29,7 @@ interface LoTab { key: string; name: string; icon: string; hi: string | null; ti
 interface LoOpt { value?: number | string; disabled?: boolean; tip?: string; group?: string; label: string; hint?: string; icon?: string | null; col?: Colour; leads?: string[] | null }
 /** a row of LO.list: a caption (head), or a choice that runs its command (or act) */
 interface LoItem {
+  thumbnail?: () => RgbaCanvas | null;
   head?: string; label?: string; short?: (() => string | null | undefined) | null; hint?: string; icon?: string | null; col?: Colour; on?: boolean;
   disabled?: boolean; cmd?: string; cmds?: string[]; args?: CommandArgs; leads?: string[] | null; tip?: string;
   act?: () => void; dbl?: (() => void) | null;

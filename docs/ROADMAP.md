@@ -134,6 +134,7 @@
 - [x] Preview effect routing during a drag, preserve the chosen order with Reverb Last and put the selected feed under the touch chain. Teach TO MIX and FEED with an echo into a hall.
 - [x] Label the stereo meter on both displays. Check silence, cancellation and RIVER during playback. Draw polarity, mono and delay compensation at 12 and 24 pixels. Put Keep beside Mix A and Mix B.
 - [ ] Continue the icon review across the remaining families, including the note tools, mixer, effects and video tools. Check every size on its actual button, selected, disabled and playing. Keep the glossary and artwork in sync.
+- [x] Show Paint, Motion and 3D thumbnails when choosing a scene to preview or place. Check scrolling through 91 pictures, edits and undo.
 - [x] Group Paint, Motion and 3D under Scenes and distinguish creating a scene from returning to an editor. Use layer names in Motion on both displays.
 - [x] Compare a scene alone and in the sequence before placement on desktop and touch. Verify the proposed title, wipe replacement and backdrop against 18 frames after placement at 25 and 30 fps.
 - [ ] Review each screen at playing size. Make the score and picture easy to read, keep controls consistent and remove ambiguous labels. Check both displays, keyboard, pointer and touch.

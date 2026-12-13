@@ -51,6 +51,7 @@ interface S88ScreenApi {
   pictureControls(d:PictureDraft,x:number,y:number,w:number,scene?:boolean):number;
   pictureFrame(draft:PictureDraft,x:number,y:number,w:number,h:number): MotionFrame;
   sceneStrip(x:number,y:number,w:number,h:number):void;
+  sceneItems<T extends {args?:CommandArgs}>(items:T[]): (T & {thumbnail?:()=>RgbaCanvas|null})[];
   sceneStill(s: Song, k: number, at: number): RgbaCanvas | null;
   /** the views of VID a program brings: its canvas and its panel, by the view's name */
   vidViews: Record<string, { canvas(x: number, y: number, w: number, h: number): void; panel(x: number, y: number, w: number, h: number): void }>;

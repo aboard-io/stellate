@@ -576,8 +576,8 @@ K.drawMenu = touchTop => {
   }
   const touch=touchTop!=null, font=touch?'small':'ui', available=G.W-(touch?0:8);
   const items=m.opts.map(op=>typeof op==='string'?{label:op}:op);
-  const art=items.some(it=>it.art), pad=art?46:items.some(it=>it.icon)?18:0;
-  const rowH=touch?26:art?K.H+6:K.H, sb=K.SB();
+  const pictures=items.some(it=>it.thumbnail), art=pictures || items.some(it=>it.art), pad=art?46:items.some(it=>it.icon)?18:0;
+  const rowH=touch?26:pictures?26:art?K.H+6:K.H, sb=K.SB();
   const maxRows=Math.max(2,Math.floor((G.H-(touchTop??8)-sb-4)/rowH));
   const count=Math.max(1,Math.min(items.length,m.cols||1,Math.ceil(items.length/2)));
   const rows=Math.min(!touch && items.length>maxRows ? 26 : maxRows,maxRows,Math.max(2,Math.ceil(items.length/count)));
@@ -628,7 +628,11 @@ K.drawMenu = touchTop => {
       }
       if (hv || i===m.cur) G.fill(cx+1,cy,cw-2,rowH,hv?'select':'g12');
       let tx=cx+8+pad;
-      if (it.art) { G.well(cx+5,cy+2,38,rowH-4); G.waveArt(it.art,cx+7,cy+4,34,rowH-8,hv?'white':'wellText'); }
+      const thumb=it.thumbnail?.();
+      if (thumb) {
+        G.fill(cx+6,mid-11,34,22,'ink');
+        G.image(thumb.canvas,cx+7,mid-10,32,20);
+      } else if (it.art) { G.well(cx+5,cy+2,38,rowH-4); G.waveArt(it.art,cx+7,cy+4,34,rowH-8,hv?'white':'wellText'); }
       else if (it.icon) G.icon(it.icon,cx+6+(art?12:0),mid-6,hv?'white':it.disabled?K.GHOST.ink:(it.col||'ink'),it.disabled?null:it.acc);
       if (it.swatch) { G.fill(tx,mid-5,10,10,it.swatch); G.frame(tx,mid-5,10,10,'ink'); tx+=16; }
       const room=cx+cw-tx-6, label=it.label||'';

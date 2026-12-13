@@ -61,6 +61,37 @@ V.pictureFrame = (d,x,y,w,h)=>{
   if (draftImage) G.image(draftImage.canvas,x,y,w,h);
   return draftFrame.r;
 };
+// Menu rows ask for a still only when visible. Keep enough small tiles for
+// three columns plus a little overlap while scrolling a large library.
+const sceneTiles = /** @type {Map<number,{source:MotionScene|VidClip,pattern:unknown,surface:RgbaCanvas}>} */ (new Map());
+let tileClips = /** @type {unknown} */ (null);
+/** @param {number} slot */
+function sceneTile(slot) {
+  const s=M.song, k=MA.slotScene(s,slot), sc=k<0?null:MA.scene(s,k);
+  const clip=A.paint.clip(s,slot), source=sc || clip;
+  if (!source) return null;
+  const clips=vid.of(s).clips, pattern=sc?MA.scenePattern(s,sc):null;
+  // A sprite or painted backdrop can change without a change to its scene.
+  if (clips!==tileClips) { sceneTiles.clear(); tileClips=clips; }
+  const prev=sceneTiles.get(slot);
+  sceneTiles.delete(slot);
+  if (prev && prev.source===source && prev.pattern===pattern) {
+    sceneTiles.set(slot,prev);
+    return prev.surface;
+  }
+  const surface=prev?.surface || G.rgbaCanvas(64,40);
+  if (!surface) return null;
+  const px=sc ? MA.render(s,k,MO.len(sc)/4).px : A.paint.frameOf(s,slot,0);
+  if (!px) return null;
+  V.paintThumb(surface,px,sc?MA.palOf(s,sc):source.pal);
+  if (sceneTiles.size>=96) sceneTiles.delete(sceneTiles.keys().next().value);
+  sceneTiles.set(slot,{source,pattern,surface});
+  return surface;
+}
+V.sceneItems=items=>items.map(item=>{
+  const slot=item.args?.slot;
+  return slot!=null && slot>=0 ? {...item,thumbnail:()=>sceneTile(slot)} : item;
+});
 // The same four poses serve the timeline and the scene strip. Keep a
 // separate cache per slot so switching scenes does not redraw all four.
 const strips = /** @type {Array<{scene:MotionScene,clips:unknown,pattern:unknown,frames:Map<number,RgbaCanvas|null>}|null>} */ ([]);

@@ -328,6 +328,7 @@ interface KitDrag {
 interface KitMouse { x: number; y: number; shift: boolean; alt: boolean; meta: boolean; inside: boolean; still: number }
 /** a choice in a menu (a string is its label) */
 interface MenuItem {
+  thumbnail?: () => RgbaCanvas | null;
   label?: string; icon?: string | null; tip?: string; col?: Colour; acc?: Colour | null;
   /** a key's name or a note, at the right */
   hint?: string;

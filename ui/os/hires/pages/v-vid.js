@@ -210,7 +210,7 @@ function sceneMenu() {
   items.push({sep:true,label:preview?'PREVIEW A SCENE':'OPEN A SCENE'});
   const finish=()=>items.length===saved+1 ? items.slice(0,saved) : items;
   if (preview) {
-    items.push(...vid.previewScenes(s));
+    items.push(...V.sceneItems(vid.previewScenes(s)));
     // Empty scenes have no image to preview. Keep their editors reachable.
     ma.scenes(s).forEach((/** @type {MotionScene|null} */ sc, /** @type {number} */ index)=>{
       if (sc && ma.slotScene(s,sc.slot)!==index)
@@ -584,7 +584,7 @@ function timeline(x, y, w, h, s) {
 }
 /** @param {Song} s @param {number} i @param {number} [bar] */
 function pictureMenu(s,i,bar) {
-  const items=/** @type {MenuItem[]} */(vid.sceneChoices(s,i,bar));
+  const items=/** @type {MenuItem[]} */(V.sceneItems(vid.sceneChoices(s,i,bar)));
   if (bar!=null) return items;
   if (vid.chan(s,i).gen!=='CLIP') items.push({cmd:'vid.capture',args:{ch:i},label:'SAVE '+vid.chan(s,i).gen+' AS SCENE',icon:'filmMotion'});
   return items.concat(newSceneMenu());
