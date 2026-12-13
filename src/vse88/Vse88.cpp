@@ -711,7 +711,11 @@ uint32_t Chip::frameCost() const {
   for (int i = 0; i < CHANNELS; ++i) {
     if (!audible(i)) continue;
     const Channel &c = ch[size_t(i)];
-    if (hidden(c)) continue;  // wiped all the way out: not drawn, as a faded one (43.35)
+    if (c.join) {
+      const auto &old = outgoing[size_t(i)];
+      cost += PIXELS * uint32_t(1 + genCost(old.gen) + blendCost(old.blend) +
+          (old.mirror ? 1 : 0) + (c.pixFx ? pixCost(*c.pixFx) : 0));
+    } else if (hidden(c)) continue;  // wiped all the way out: not drawn, as a faded one (43.35)
     // the wipe's cycle while it runs (done, at 256, it is the whole frame, as no wipe)
     const bool wiping = wiped(c) && c.wipePos < 256;
     int perPixel = genCost(c.gen) + blendCost(c.blend) + (wiping ? 1 + (c.wipeSoft > 0 || c.wipeBorder > 0 ? 1 : 0) : 0) +
@@ -758,8 +762,11 @@ int64_t ClipClock::at(int64_t period, bool stop, int scale) const {
 
 bool Chip::sceneOnAir(int slot) const {
   if (!scene[size_t(slot)]) return false;
-  for (int i = 0; i < CHANNELS; ++i)
-    if (ch[size_t(i)].gen == Gen::CLIP && (ch[size_t(i)].clip & (CLIP_SLOTS - 1)) == slot && audible(i)) return true;
+  for (int i = 0; i < CHANNELS; ++i) {
+    const auto &c = ch[size_t(i)];
+    const auto uses = [slot](const Channel &v) { return v.gen == Gen::CLIP && (v.clip & (CLIP_SLOTS - 1)) == slot; };
+    if ((uses(c) || (c.join && uses(outgoing[size_t(i)]))) && audible(i)) return true;
+  }
   return false;
 }
 
@@ -778,11 +785,11 @@ bool Chip::tick() {
     for (int k = 0; k < CLIP_SLOTS; ++k)  // (MOTION and SOLID, 43.33: the scenes on the air drawn first, their cost the frame's)
       if (sceneOnAir(k)) {
         int64_t time = sceneTime[size_t(k)];
-        for (const auto &c : ch) {
-          if (c.gen == Gen::CLIP && c.clip == k && c.clock.age >= 0) {
-            time = scenePosition(*scene[size_t(k)], c.clock);
-            break;
-          }
+        auto timed = [k](const Channel &c) { return c.gen == Gen::CLIP && c.clip == k && c.clock.age >= 0; };
+        for (size_t i = 0; i < ch.size(); ++i) {
+          const auto &c = ch[i];
+          if (timed(c)) { time = scenePosition(*scene[size_t(k)], c.clock); break; }
+          if (c.join && timed(outgoing[i])) { time = scenePosition(*scene[size_t(k)], outgoing[i].clock); break; }
         }
         drawScene(k, time);
       }
@@ -801,19 +808,73 @@ void Chip::render(int t, Picture &pic) {
   pic.px.fill(0);
   // channel 1 on top (43.2): 4 over black first, then 3, 2 and 1, each over what is below it
   for (int i = CHANNELS - 1; i >= 0; --i)
-    if (audible(i)) drawChannel(i, t, pic);
+    if (audible(i)) {
+      if (ch[size_t(i)].join) splice(i, t, pic);
+      else drawChannel(i, ch[size_t(i)], t, pic);
+    }
   drawMaster(t, pic);
 }
 
-void Chip::drawChannel(int i, int t, Picture &pic) {
-  Channel &c = ch[size_t(i)];
+const uint8_t *Chip::wipeRamp(int i, const Channel &c) {
+  const PixProg *program = c.wipe == WIPE_USER ? c.pixWipe.get() :
+                           wipeProgram(c.wipe);
+  if (program) {
+    auto &rp = ramp_[size_t(i)];
+    const int key = c.wipe == WIPE_USER ? (int(program->id & 0x3FFFFFFF) | 0x40000000) : c.wipe;
+    if (rampId_[size_t(i)] != key || rp.size() != size_t(PIXELS)) {
+      rp.resize(size_t(PIXELS));
+      PixCtx x; x.seed = c.seed; x.knob = c.knob.data();
+      raster_.begin(*program, x);
+      for (int y = 0; y < H; ++y) {
+        raster_.row(x, y);
+        for (int xx = 0; xx < W; ++xx) { int r = raster_.at(xx); rp[size_t(y * W + xx)] = uint8_t(r < 0 ? 0 : r > 255 ? 255 : r); }
+      }
+      rampId_[size_t(i)] = key;
+    }
+    return rp.data();
+  }
+  return nullptr;
+}
+
+// Composite each appearance over exactly the same lower layers. Interpolate
+// the results so a key hole, crop or partial fader never doubles the backdrop.
+void Chip::splice(int i, int t, Picture &pic) {
+  auto &c = ch[size_t(i)];
+  auto &old = outgoing[size_t(i)];
+  old.envelope = c.envelope;
+  old.note = c.note;
+  old.notes = c.notes;
+  old.clipStart = c.clipStart;
+  old.pixFx = c.pixFx;
+  std::copy_n(pic.px.begin(), PIXELS, splice_.px.begin());
+  drawChannel(i, old, t, splice_);
+  drawChannel(i, c, t, pic);
+  const auto *ramp = c.join == 2 ? wipeRamp(i, c) : nullptr;
+  const int edge = c.wipePos * (256 + c.wipeSoft) / 256;
+  for (int p = 0; p < PIXELS; ++p) {
+    int amount = c.wipePos;
+    if (ramp) {
+      const int ahead = edge - (c.wipeRev ? 255 - ramp[p] : ramp[p]);
+      if (c.wipePos > 0 && c.wipePos < 256 && ahead <= 0 && ahead > -c.wipeBorder) {
+        pic.px[p] = widen(c.wipeBorderCol);
+        continue;
+      }
+      amount = ahead <= 0 ? 0 : ahead < c.wipeSoft ? 256 * ahead / c.wipeSoft : 256;
+    }
+    const Rgb15 a = splice_.px[p], b = pic.px[p];
+    auto mix = [amount](int x, int y) { return (x * (256 - amount) + y * amount + 128) >> 8; };
+    pic.px[p] = rgb15(mix(r15(a), r15(b)), mix(g15(a), g15(b)), mix(b15(a), b15(b)));
+  }
+}
+
+void Chip::drawChannel(int i, Channel &c, int t, Picture &pic) {
   // Seek procedural sources independently of the running note envelopes.
   // A held frame must neither retrigger nor age a live entrance.
   const bool preview = master.previewFrame >= 0;
   if (preview) t = master.previewFrame;
   const int clipAge = preview ? t : t - c.clipStart;
   if (!preview && c.gen == Gen::WORDS && c.text != c.textWas) c.textWas = c.text, c.textAt = t;  // (ENTRANCE: the frames since the words changed, in the eighth setting)
-  if (hidden(c)) return;  // wiped all the way out: neither drawn nor mixed (43.35)
+  if (!c.join && hidden(c)) return;  // wiped all the way out: neither drawn nor mixed (43.35)
   if (c.gen == Gen::WORDS) {
     Knobs k = c.knob; k[7] = preview ? 255 : std::min(255, std::max(0, t - c.textAt));
     words(c.text, c.seed, c.speed, t, c.frame, c.note, c.font >= DISK_FIRST ? (disk ? c.font : 0) : c.font >= CART_FIRST && !cart ? 0 : c.font, c.look, &k);
@@ -945,27 +1006,10 @@ void Chip::drawChannel(int i, int t, Picture &pic) {
   }
   const bool cells = byCells(c);
   // the wipe: its ramp (drawn once a pattern), the edge's position scaled so 256 is all of it even with a soft edge
-  const uint8_t *ramp = nullptr;
+  const uint8_t *ramp = c.join ? nullptr : wipeRamp(i, c);
   int soft = c.wipeSoft < 0 ? 0 : c.wipeSoft > 64 ? 64 : c.wipeSoft, border = c.wipeBorder < 0 ? 0 : c.wipeBorder > 32 ? 32 : c.wipeBorder;
   int edge = c.wipePos * (256 + soft) / 256;
   Rgb15 bcol = widen(c.wipeBorderCol);
-  const PixProg *program = c.wipe == WIPE_USER ? c.pixWipe.get() :
-                           wipeProgram(c.wipe);
-  if (program) {
-    auto &rp = ramp_[size_t(i)];
-    const int key = c.wipe == WIPE_USER ? (int(program->id & 0x3FFFFFFF) | 0x40000000) : c.wipe;
-    if (rampId_[size_t(i)] != key || rp.size() != size_t(PIXELS)) {
-      rp.resize(size_t(PIXELS));
-      PixCtx x; x.seed = c.seed; x.knob = c.knob.data();
-      raster_.begin(*program, x);
-      for (int y = 0; y < H; ++y) {
-        raster_.row(x, y);
-        for (int xx = 0; xx < W; ++xx) { int r = raster_.at(xx); rp[size_t(y * W + xx)] = uint8_t(r < 0 ? 0 : r > 255 ? 255 : r); }
-      }
-      rampId_[size_t(i)] = key;
-    }
-    ramp = rp.data();
-  }
   // a picture pixel (sx, sy) from the frame's (fx, fy): the wipe, the key, the blend
   auto put = [&](int sx, int sy, int fx, int fy) {
     int pop = op;

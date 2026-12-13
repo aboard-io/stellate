@@ -15,6 +15,12 @@
       "cmds": ["vid.view", "vid.place", "vid.independent", "vid.layer"]
     },
     {
+      "name": "FROM ONE SCENE TO THE NEXT",
+      "where": "SEQUENCE, above the cut between two clips",
+      "text": "Place two scenes on one layer. Pull the amber tab to the right. Watch the first picture dissolve into the second. A bar gives you four beats. For a different entrance, change DISSOLVE to WIPE and click CHOOSE WIPE. Try an iris. Return to SEQUENCE and scrub the ruler to see where it opens. Pull the tab back to the cut for an instant change. The dotted grips move the cut itself.",
+      "cmds": ["vid.join", "vid.cueBeats", "vid.wipeSheet", "vid.cueWipe"]
+    },
+    {
       "name": "ONE SCENE, TWO WAYS",
       "where": "SEQUENCE, below the selected clip",
       "text": "Put the same animation at bars 1 and 3. Select its entrance at bar 3 and choose MANGLE, then BACKSPIN. Watch the first beat repeat backward at double speed in a mirror. The first clip still plays as you drew it. Try BYPASS to compare them. RESTORE brings the trick back. Choose RESET CLIP in MANGLE to clear it.",

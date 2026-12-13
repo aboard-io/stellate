@@ -52,7 +52,7 @@ X.P = { GEN: 0, SEED: 1, SPEED: 2, FADER: 3, BLEND: 4, MUTE: 5, SOLO: 6, ENV_ON:
   LEVEL: 15, WIPE: 16, WIPE_POS: 17, CLIP: 18, LOOP_A: 19, LOOP_B: 20, PINGPONG: 21,
   WIPE_SOFT: 22, WIPE_BORDER: 23, WIPE_BCOL: 24, WIPE_REV: 25, FONT: 26, LOOK: 27, K0: 28,
   ROT_X: 36, ROT_Y: 37, ROT_Z: 38, EYE: 39, CLIP_BEATS: 40, SONG_STEP: 41,
-  CLIP_AGE: 42, CLIP_RATE: 43, CLIP_OFFSET: 44, CLIP_REPEAT: 45, CLIP_REVERSE: 46, CLIP_HOLD: 47, MIRROR: 48, HUE_STEP: 49 }; // (the DVE, 43.19: 1024ths of a turn; the eye 64..1024 pixels)
+  CLIP_AGE: 42, CLIP_RATE: 43, CLIP_OFFSET: 44, CLIP_REPEAT: 45, CLIP_REVERSE: 46, CLIP_HOLD: 47, MIRROR: 48, HUE_STEP: 49, JOIN: 50 }; // (the DVE, 43.19: 1024ths of a turn; the eye 64..1024 pixels)
 X.MS = { TRAILS: 0, ECHO: 1, ECHO_MIX: 2, STROBE: 3, SCAN: 4, PULSE: 5, TEMPO: 6, AA: 7, PREVIEW_FRAME: 8 }; // (TEMPO: hundredths of a beat a minute; AA: ANTIALIAS 0..2, 43.36)
 
 // ======================================================================= the WebAssembly backend (the module's own calls)

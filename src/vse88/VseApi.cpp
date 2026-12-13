@@ -31,7 +31,7 @@ enum VseParam {
   P_K0, P_K1, P_K2, P_K3, P_K4, P_K5, P_K6, P_K7,  // the source page's settings (43.15)
   P_ROT_X, P_ROT_Y, P_ROT_Z, P_EYE,                // the DVE (43.19): 1024ths of a turn each; the eye, 64..1024 pixels
   P_CLIP_BEATS, P_SONG_STEP,
-  P_CLIP_AGE, P_CLIP_RATE, P_CLIP_OFFSET, P_CLIP_REPEAT, P_CLIP_REVERSE, P_CLIP_HOLD, P_MIRROR, P_HUE_STEP,
+  P_CLIP_AGE, P_CLIP_RATE, P_CLIP_OFFSET, P_CLIP_REPEAT, P_CLIP_REVERSE, P_CLIP_HOLD, P_MIRROR, P_HUE_STEP, P_JOIN,
   P_COUNT
 };
 // The master's, by number. TEMPO: the song's, hundredths of a beat a minute (what a beat is to colour cycling, 43.18).
@@ -74,8 +74,8 @@ VSE_API int vse_w() { return vse88::W; }
 VSE_API int vse_h() { return vse88::H; }
 
 VSE_API void vse_set(int ch, int param, int v) {
-  if (ch < 0 || ch >= vse88::CHANNELS) return;
-  vse88::Channel &c = the().ch[size_t(ch)];
+  if (ch < 0 || ch >= 2 * vse88::CHANNELS) return;
+  vse88::Channel &c = ch < vse88::CHANNELS ? the().ch[size_t(ch)] : the().outgoing[size_t(ch - vse88::CHANNELS)];
   auto clamp = [](int x, int lo, int hi) { return x < lo ? lo : x > hi ? hi : x; };
   switch (param) {
     case P_GEN: c.gen = vse88::Gen(clamp(v, 0, vse88::GENS - 1)); break;
@@ -119,6 +119,7 @@ VSE_API void vse_set(int ch, int param, int v) {
     case P_CLIP_REVERSE: c.clock.reverse = v != 0; break;
     case P_CLIP_HOLD: c.clock.hold = v != 0; break;
     case P_MIRROR: c.mirror = v != 0; break;
+    case P_JOIN: c.join = clamp(v, 0, 2); break;
     case P_HUE_STEP: c.hueStep = clamp(v, 0, 254); break;
     case P_EYE: c.eye = clamp(v, 64, 1024); break;
     default: break;

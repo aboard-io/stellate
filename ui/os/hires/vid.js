@@ -271,50 +271,66 @@ vid.pixelFrame=async (s,plan,startFrame=0)=>{
 };
 const push = (/** @type {Song} */ s0) => {
   const s = vid.override ? Object.assign({}, s0, { video: vid.override }) : s0;
-  const preview = vid.previewStep(), v = vid.of(s), play = playing() || !!vid.override || preview != null, pos = preview ?? posNow();
+  // Audition a splice on its actual two scenes. Pause at the midpoint
+  // when the wipe finishes so the edge remains visible while editing.
+  const ui=vid.ui();
+  const selected=U.page==='vid' && vid.VIEWS[ui.view]==='WIPES' && !playing() &&
+    !vid.override && vid.exportStep==null ? vid.cues(s)[ui.cue] : null;
+  const span=selected?.join && selected.do==='WIPE IN' ? Math.min(selected.beats,vid.joinLimit(s,selected))*4 : 0;
+  const inspect=span && selected ? selected : null;
+  const progress=inspect ? tryNow(inspect.ch)?.pos ?? 128 : 0;
+  const preview = inspect ? inspect.bar*16+span*progress/256 : vid.previewStep();
+  const v = vid.of(s), play = playing() || !!vid.override || preview != null, pos = preview ?? posNow();
   const active=/** @type {number[]} */ ([]), shared=new Map();
   for (let i = 0; i < 4; ++i) {
     const c = play && !vid.override ? vid.pictureAt(s,i,pos) : vid.chan(s,i);
-    const e = Object.assign({ on: 0, a: 2, d: 6, s: 200, r: 12 }, c.env), set = (/** @type {number} */ p, /** @type {number} */ x) => chip().set(i, p, x | 0);
-    // VIDEO's destinations (spec 15.1): what the tracks' routes and lanes move on this channel, added to its own values
-    const mv = M.vidMod, mo = (/** @type {number} */ q) => mv ? mv[i * 8 + q] || 0 : 0, cl = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
-    const beats = c.gen === 'CLIP' ? vid.clips(s)[c.clip]?.beats || 0 : 0;
-    const variation=/** @type {{variation?:VidMangle,elapsed?:number}} */ (c);
-    const change=variation.variation, age=variation.elapsed || 0;
-    const timed=change && (change.rate!==100 || change.offset || change.reverse || change.hold || change.repeat);
-    // A timed display list needs a private destination. Keep the original
-    // sprite bank intact and share resident images where the clocks agree.
-    const privateTime=timed && window.S88App.motion.slotScene(s,c.clip)>=0;
-    if (c.gen==='CLIP' && (c.clip>=vid.CLIP_SLOTS || privateTime)) {
-      const id=c.clip;
-      if (privateTime || !shared.has(id)) {
-        c.clip=vid.CLIP_SLOTS+active.length; active.push(id);
-        if (!privateTime) shared.set(id,c.clip);
-      } else c.clip=shared.get(id);
-    }
-    set(P.CLIP_AGE,timed?Math.round(age*65536):-1);
-    if (timed) {
-      set(P.CLIP_RATE,cl(change.rate+mo(7),25,400));
-      set(P.CLIP_OFFSET,change.offset); set(P.CLIP_REPEAT,change.repeat);
-      set(P.CLIP_REVERSE,change.reverse); set(P.CLIP_HOLD,change.hold);
-    }
-    set(P.MIRROR,change?.mirror || 0);
-    set(P.HUE_STEP,change?.cycle ? Math.floor(age*change.cycle/4)%255 : 0);
-    if (change) c.zoom=Math.round(c.zoom*change.crop/100);
-    sourceRegisters(set,c,cl(c.speed + mo(7), 0, 255)); set(P.FADER, cl(c.fader + mo(0), 0, 255));
-    set(P.MUTE, c.mute); set(P.SOLO, c.solo);
-    set(P.ENV_ON, e.on); set(P.A, e.a); set(P.D, e.d); set(P.S, e.s); set(P.R, e.r); set(P.X, cl(c.x + mo(2), -320, 320)); set(P.Y, cl(c.y + mo(3), -200, 200)); set(P.ZOOM, cl(c.zoom + mo(1), 32, 1024));
-    set(P.CLIP_BEATS, beats);
-    set(P.SONG_STEP, beats && play && !vid.override ? Math.floor(pos * 256) : -1);
-    // the DVE (43.19): the song's degrees as the chip's 1024ths of a turn (the nearest, a half up: S88Dve.deg's rule)
-    set(P.ROT_X, vid.turn((c.rotX || 0) + mo(4))); set(P.ROT_Y, vid.turn((c.rotY || 0) + mo(5))); set(P.ROT_Z, vid.turn((c.rotZ || 0) + mo(6))); set(P.EYE, c.eye == null ? 256 : c.eye);
-    // the LEVEL follower: the track's meter (a peak, 0..1) on the opacity, lifted so a quiet track still shows
-    const t = vid.fromOf(s, i), m = M.meters && t >= 0 ? M.meters[t] || 0 : 0;
-    set(P.LEVEL, c.level && t >= 0 ? Math.round(Math.sqrt(Math.min(1, m * 1.4)) * 255) : 255);
+    const audition = vid.exportStep!=null || preview!=null ? null : tryNow(i);
+    const join = play && !vid.override && !audition && !c.cut ? vid.overlapAt(s,i,pos) : null;
+    const send = (/** @type {VidChannel} */ c, /** @type {number} */ bank) => {
+      const e = Object.assign({ on: 0, a: 2, d: 6, s: 200, r: 12 }, c.env), set = (/** @type {number} */ p, /** @type {number} */ x) => chip().set(bank, p, x | 0);
+      // VIDEO's destinations (spec 15.1): what the tracks' routes and lanes move on this channel, added to its own values
+      const mv = M.vidMod, mo = (/** @type {number} */ q) => mv ? mv[i * 8 + q] || 0 : 0, cl = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
+      const beats = c.gen === 'CLIP' ? vid.clips(s)[c.clip]?.beats || 0 : 0;
+      const variation=/** @type {{variation?:VidMangle,elapsed?:number}} */ (c);
+      const change=variation.variation, age=variation.elapsed || 0;
+      const timed=change && (change.rate!==100 || change.offset || change.reverse || change.hold || change.repeat);
+      // A timed display list needs a private destination. Keep the original
+      // sprite bank intact and share resident images where the clocks agree.
+      const privateTime=timed && window.S88App.motion.slotScene(s,c.clip)>=0;
+      if (c.gen==='CLIP' && (c.clip>=vid.CLIP_SLOTS || privateTime)) {
+        const id=c.clip;
+        if (privateTime || !shared.has(id)) {
+          c.clip=vid.CLIP_SLOTS+active.length; active.push(id);
+          if (!privateTime) shared.set(id,c.clip);
+        } else c.clip=shared.get(id);
+      }
+      set(P.CLIP_AGE,timed?Math.round(age*65536):-1);
+      if (timed) {
+        set(P.CLIP_RATE,cl(change.rate+mo(7),25,400));
+        set(P.CLIP_OFFSET,change.offset); set(P.CLIP_REPEAT,change.repeat);
+        set(P.CLIP_REVERSE,change.reverse); set(P.CLIP_HOLD,change.hold);
+      }
+      set(P.MIRROR,change?.mirror || 0);
+      set(P.HUE_STEP,change?.cycle ? Math.floor(age*change.cycle/4)%255 : 0);
+      if (change) c.zoom=Math.round(c.zoom*change.crop/100);
+      sourceRegisters(set,c,cl(c.speed + mo(7), 0, 255)); set(P.FADER, cl(c.fader + mo(0), 0, 255));
+      set(P.MUTE, c.mute); set(P.SOLO, c.solo);
+      set(P.ENV_ON, e.on); set(P.A, e.a); set(P.D, e.d); set(P.S, e.s); set(P.R, e.r); set(P.X, cl(c.x + mo(2), -320, 320)); set(P.Y, cl(c.y + mo(3), -200, 200)); set(P.ZOOM, cl(c.zoom + mo(1), 32, 1024));
+      set(P.CLIP_BEATS, beats);
+      set(P.SONG_STEP, beats && play && !vid.override ? Math.floor(pos * 256) : -1);
+      // the DVE (43.19): the song's degrees as the chip's 1024ths of a turn (the nearest, a half up: S88Dve.deg's rule)
+      set(P.ROT_X, vid.turn((c.rotX || 0) + mo(4))); set(P.ROT_Y, vid.turn((c.rotY || 0) + mo(5))); set(P.ROT_Z, vid.turn((c.rotZ || 0) + mo(6))); set(P.EYE, c.eye == null ? 256 : c.eye);
+      // the LEVEL follower: the track's meter (a peak, 0..1) on the opacity, lifted so a quiet track still shows
+      const t = vid.fromOf(s, i), m = M.meters && t >= 0 ? M.meters[t] || 0 : 0;
+      set(P.LEVEL, c.level && t >= 0 ? Math.round(Math.sqrt(Math.min(1, m * 1.4)) * 255) : 255);
+    };
+    send(c,i);
+    if (join) send(join.old,i+4);
+    const set = (/** @type {number} */ p, /** @type {number} */ x) => chip().set(i,p,x|0);
+    set(P.JOIN,join?.mode || 0);
     // Cues follow the song or the ruler. Outside the timeline a stopped channel stays visible.
-    const audition = tryNow(i);
     const q = audition || (c.cut ? c.cut : play && !vid.override ? vid.cueState(s, i, pos) : { wipe: -1, pos: 256 }); // (BLOCKS: its own wipe between boxes)
-    set(P.WIPE, q.wipe); set(P.WIPE_POS, q.pos);
+    set(P.WIPE, q.wipe); set(P.WIPE_POS, join?.pos ?? q.pos);
     const ed = audition?.edge || c.edge || (play && !vid.override ? vid.cueEdge(s, i, pos) : { soft: 0, border: 0, bcol: 0xFFF, rev: 0 }); // (BLOCKS' ads: their own cues' edge)
     set(P.WIPE_SOFT, ed.soft); set(P.WIPE_BORDER, ed.border); set(P.WIPE_BCOL, ed.bcol); set(P.WIPE_REV, ed.rev);
     vid.pixOf(s, i).forEach((ints, slot) => { const key = ints ? ints.join(',') : ''; if (key !== pixIn[i * 3 + slot]) { pixIn[i * 3 + slot] = key; if (X.prog) X.prog(i, slot, ints); } });

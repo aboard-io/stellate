@@ -217,6 +217,7 @@ struct Channel {
   Frame frame;
   int level = 255;        // the LEVEL follower: the track's loudness, 0..255 (255 when it does not follow)
   int wipe = -1;          // a wipe from the pattern generator (0 .. wipeCount() - 1), or -1: the whole frame
+  int join = 0;  // 1 dissolve, 2 wipe from outgoing picture
   int wipePos = 256;      // how far the wipe has come: a pixel shows where its ramp is under this (0 none, 256 all)
   int wipeSoft = 0;       // the edge's softness, in ramp steps (0 hard, up to 64)
   int wipeBorder = 0;     // a border along the edge, in ramp steps (0 none, up to 32) ...
@@ -335,6 +336,7 @@ class Chip {
  public:
   explicit Chip(int fps = 30);
   std::array<Channel, CHANNELS> ch;
+  std::array<Channel, CHANNELS> outgoing;
   Master master;
   Title title;
   Crawl crawl;
@@ -374,7 +376,7 @@ class Chip {
   int t_ = 0;
   uint32_t drawn_ = 0, lastCost_ = 0;
   uint64_t debt_ = 0;  // cycles still owed by the frame in hand
-  Picture pic_;
+  Picture pic_, splice_;
   Picture prev_;  // TRAILS: the picture before
   Picture held_;  // FRAME ECHO: the picture held
   Picture aaSrc_; // ANTIALIAS: the picture as mixed, read whole by the filter
@@ -386,7 +388,9 @@ class Chip {
   std::array<std::vector<uint8_t>, CLIP_SLOTS> sceneFrame_;  // each slot's scene drawn (CLIP_PIXELS)
   std::array<SceneDraw, CLIP_SLOTS> sceneLast_{};             // what drawing it last cost
   bool sceneOnAir(int slot) const;                             // an audible CLIP channel plays the slot, and a scene is there
-  void drawChannel(int i, int t, Picture &pic);
+  void drawChannel(int i, Channel &c, int t, Picture &pic);
+  const uint8_t *wipeRamp(int i, const Channel &c);
+  void splice(int i, int t, Picture &pic);
   void drawMaster(int t, Picture &pic);
   void drawTitle(Picture &pic) const;
 };

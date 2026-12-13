@@ -4,7 +4,7 @@
 
 A **scene** is a picture you can play. A **clip** is one appearance of it in the sequence. A **layer** holds clips. A scene can come from Paint, 3D, Motion, a camera image, type or an SPL picture program. Give each instrument its own Edit button and controls.
 
-**Available now** — Select a layer number in Sequence, click the ruler, then choose **Scene at Bar**. Repeat on a later bar for a cut. Drag the shared edge to move the cut. Select an entrance and choose **Change Scene** to keep its timing and wipe. Choose **Layer Default** to return to the layer’s picture. For a wipe between two pictures, put the incoming picture on the layer above and wipe it in. New Paint, Motion and 3D scenes have their own palettes and leave the eight sprite slots free. Each painting holds up to 64 frames. Click the name above the controls to rename a drawing. Scripted scenes take their titles from SPL. The arrows beside the thumbnails browse four pictures at a time.
+**Available now** — Select a layer number in Sequence, click the ruler, then choose **Scene at Bar**. Repeat on a later bar for a cut. Drag the shared edge to move the cut. Select an entrance and choose **Change Scene** to keep its timing and wipe. Choose **Layer Default** to return to the layer’s picture. Drag the amber tab above the cut to extend the first picture into the second. Choose **Dissolve** or **Wipe** on the incoming clip. The wipe browser plays the transition with both scenes and pauses halfway for edge adjustments. New Paint, Motion and 3D scenes have their own palettes and leave the eight sprite slots free. Each painting holds up to 64 frames. Click the name above the controls to rename a drawing. Scripted scenes take their titles from SPL. The arrows beside the thumbnails browse four pictures at a time.
 
 Select a cut or wipe-in to see the scene name and clip count. **Edit Scene** changes every linked appearance. **Make Independent** gives this clip its own drawing, frames and palette. For example, place the same painting twice, make the second appearance independent and change the sky to dusk. The first appearance keeps its daylight colours.
 
@@ -14,10 +14,10 @@ The sequence stores up to 8,000 events across four layers and 1,000 bars. We tes
 
 **Next steps**
 
-1. Open Video on the sequence. Make a scene, name it and see its thumbnail. Put it on a layer. Drag either end of the clip to trim it. Show the new length in bars and beats. Keep the source intact.
-2. Prefetch upcoming cuts. Extend the animated WebM check to overlapping scenes.
+1. Show a clip length in bars and beats when its end falls between bars.
+2. Prefetch upcoming cuts. Measure the cost of four concurrent transitions during playback.
 3. List linked appearances by layer and bar.
-4. Use a cut at a shared edge. Drag an overlap for a dissolve, or choose a wipe from the SPL transition browser. Show the transition on the overlap. Scrub both ways to check the exact frame. Place another scene above for a title or overlay. Give each layer visibility, opacity and blend controls.
+4. Bring visibility, opacity and blend controls closer to each layer in Sequence.
 5. Vary the transformation on each pass. Save a favorite variation as another scene.
 6. Keep hardware channels as render resources. Surface their settings in the mixer when needed. If simultaneous scenes exceed the real-time budget, show which layers are affected and offer a cached render. Never drop a layer silently.
 7. Import existing channel settings, cues and wipes into the sequence. Compare a frame before, during and after each transition. Keep Blocks accessible as a separate broadcast playlist while it still supplies wall-clock scheduling, announcements and automatic rotation. Retire that editor when a playlist of scenes covers those jobs and existing schedules can be opened.

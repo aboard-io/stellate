@@ -22,7 +22,7 @@ const O = /** @type {Record<string, (a: any) => any[]>} */ ({
   'vid.gen': () => vid.GENS, 'vid.blend': () => vid.BLENDS, 'vid.font': () => vid.FONTS, 'vid.look': () => vid.LOOKS, 'vid.trig': () => vid.TRIGS,
   'vid.clip': () => SLOTS.map(k => VP.slotName(M.song, k)), 'vid.from': tracks, 'vid.fps': () => ['30 FPS', '25 FPS'], 'vid.wide': () => ['320x200', 'WIDE 384x216'],
   'vid.pulse': () => vid.PULSES, 'vid.screen': () => vid.SCREENS, 'vid.aa': () => vid.AAS, 'vid.karaFrom': tracks, 'vid.libSlot': () => SLOTS.map(k => VP.slotName(M.song, k)),
-  'vid.libLen': () => ['MOST'].concat(vid.LIB_FRAMES.map(k => k + ' FRAMES')), 'vid.cueCh': () => ['1', '2', '3', '4'], 'vid.cueBcol': () => vid.BCOLS, 'vid.cueDo': () => vid.CUE_DO,
+  'vid.libLen': () => ['MOST'].concat(vid.LIB_FRAMES.map(k => k + ' FRAMES')), 'vid.cueCh': () => ['1', '2', '3', '4'], 'vid.cueBcol': () => vid.BCOLS, 'vid.cueDo': () => vid.CUE_DO, 'vid.join': () => ['CUT','DISSOLVE','WIPE'],
   'vid.wipeFam': () => Array.from({ length: vid.ready() ? vid.wipeFamilies() : 0 }, (_, f) => vid.familyName(f)),
   'vid.wipePage': () => Array.from({ length: wipePages() }, (_, p) => 'PAGE ' + (p + 1)),
   'vid.knob': a => (vid.knobList(M.song, a.ch | 0)[a.j | 0] || {}).opts || [],
@@ -210,6 +210,7 @@ function cuesRows() {
     rows.push({ row: [num('vid.cueBar', a, 'BAR', { fmt: (/** @type {number} */ v) => String(v + 1) }), pick('vid.cueCh', a, 'CH'), Object.assign(pick('vid.cueDo', a, ''), { w: '2fr' })] });
     if (/IN$/.test(q.do)) {
       const ma=window.S88App.motion;
+      if (vid.joinLimit(M.song,q)) rows.push(pick('vid.join',a,'SPLICE'));
       if (C.can('vid.independent',a)) {
         rows.push(btn('vid.independent',a,'MAKE INDEPENDENT','dup'),pick('vid.mangle',a,''));
         if (q.mangle) rows.push({text:vid.mangleText(q),col:'ink'},
@@ -227,6 +228,7 @@ function cuesRows() {
     // (a WORDS cue: its text where a wipe's name and beats are)
     const tail = [btn('vid.cuePlay', a, '', 'play', null), btn('vid.cueDel', a, '', 'del', null)];
     if (words) rows.push({ row: [Object.assign(field('vid.cueText', a, 49), { w: '3fr' }), ...tail] });
+    else if (cut && q.join) rows.push({row:[{label:'DISSOLVE'},num('vid.cueBeats',a,'BEATS'),...tail]});
     else rows.push({ row: [Object.assign(btn('vid.wipeSheet', a, cut ? 'A CUT' : vid.wipeName(q.wipe | 0), null, { click: () => toWipes(k) }), { w: '2fr' }), cut ? { label: '' } : num('vid.cueBeats', a, 'BEATS'), ...tail] }); });
   return rows;
 }
@@ -280,7 +282,7 @@ const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
   ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],
   ['library', 'LIBRARY', libraryRows, ['vid.libPick', 'vid.libName', 'vid.libNote', 'vid.libTitle', 'vid.libYear', 'vid.libCat', 'vid.libLicence', 'vid.libSlot', 'vid.libLen', 'vid.libPut',
     'vid.libKind', 'vid.artCat', 'vid.artPick', 'vid.artSize', 'vid.artPut', 'vid.artBrush', 'vid.photoCat', 'vid.photoPick', 'vid.photoPut', 'vid.photoPaint']],
-  ['cues', 'CUES', cuesRows, ['vid.mangle','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
+  ['cues', 'CUES', cuesRows, ['vid.join','vid.mangle','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
   ['wipes', 'WIPES', wipesRows, ['vid.wipeFam', 'vid.wipePage', 'vid.wipeTry', 'vid.cueWipe', 'vid.cueSoft', 'vid.cueBorder', 'vid.cueBcol', 'vid.cueRev']],
   ['blocks', 'BLOCKS', blocksRows, ['vid.blocksAir', 'vid.boxPick', 'vid.boxAdd', 'vid.boxMove', 'vid.boxDup', 'vid.boxSkip', 'vid.boxDel', 'vid.boxBg', 'vid.boxRandom', 'vid.boxPre', 'vid.boxKind', 'vid.boxAd',
     'vid.boxFont', 'vid.boxLook', 'vid.boxText', 'vid.boxCrawl', 'vid.boxMusic', 'vid.boxLen', 'vid.boxBars', 'vid.boxSecs', 'vid.boxEvery', 'vid.boxWipe']],

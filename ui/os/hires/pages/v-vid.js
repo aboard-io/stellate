@@ -207,7 +207,7 @@ function timeline(x, y, w, h, s) {
   const starts = /** @type {number[]} */ ([]); let songEnd = 0; s.sections.forEach(q => { starts.push(songEnd); songEnd += q.bars * (q.repeat || 1); });
   // Hold the ruler still while an edit changes the last bar.
   const trim = /** @type {any} */ (K.drag)?.videoTrim;
-  const end = trim?.end ?? Math.max(8, songEnd + (ui.scoreBars ? 8 : 0), ...cuesL.map(q => q.bar + 2));
+  const end = trim?.end ?? Math.max(8, songEnd + (ui.scoreBars ? 8 : 0), ...cuesL.map(q => q.bar + (q.join?Math.max(2,q.beats/4):2)));
   const bars=ui.timeBars ?? ui.scoreBars;
   const bw = bars ? gw / bars : Math.max(6, gw / end), vis = gw / bw;
   const b0 = ui.timelineStart = Host.clamp(ui.timelineStart || 0, 0, Math.max(0, end - vis)), bx = (/** @type {number} */ b) => gx + (b - b0) * bw, barAt = (/** @type {number} */ mx) => Math.max(0, Math.round((mx - gx) / bw + b0));
@@ -305,7 +305,7 @@ function timeline(x, y, w, h, s) {
       if (gen === 'CLIP') {
         const clip = vid.clips(s)[slot];
         const text = scene ? ma.sceneTitle(scene) + '   ' + scene.bars + (scene.bars === 1 ? ' BAR' : ' BARS') + (scene.loop ? '   LOOP' : '   HOLD') : clip?.name || 'EMPTY SLOT ' + (slot + 1);
-        const fadeIn = picture.find(({q})=>q.do==='WIPE IN' && q.bar===a)?.q;
+        const fadeIn = picture.find(({q})=>(q.join || q.do==='WIPE IN') && q.bar===a)?.q;
         const fadeOut = picture.find(({q})=>q.do==='WIPE OUT' && q.bar+(q.beats||4)/4===b)?.q;
         const left = Math.max(gx+4,xa+18,fadeIn ? bx(a+(fadeIn.beats||4)/4)+4 : xa);
         const right = Math.min(gx+gw-4,xb-18,fadeOut ? bx(fadeOut.bar)-6 : xb);
@@ -314,9 +314,12 @@ function timeline(x, y, w, h, s) {
     }
     cuesL.forEach((q, k) => { if (q.ch !== i) return; const xx = Math.round(bx(q.bar)), sel = (ui.cue | 0) === k;
       if (q.do === 'WORDS') { const t = String(q.text || '…'), tw = Math.ceil(G.tw(t, 'small')) + 6; G.fill(xx, ry + rowH - 14, tw, 12, sel ? 'white' : 'ink'); G.text(xx + 3, ry + rowH - 8, t, sel ? 'ink' : 'white', 'small'); return; }
-      const wipe = /^WIPE/.test(q.do), wd = wipe ? Math.max(3, (q.beats || 4) / 4 * bw) : 2, isIn = /IN$/.test(q.do);
+      if (q.bar+16<b0 || q.bar>b0+vis) return;
+      const joined=q.join && /IN$/.test(q.do) && vid.joinLimit(s,q);
+      const wipe = joined || /^WIPE/.test(q.do), wd = wipe ? Math.max(3, Math.min(joined || 64,q.beats || 4) / 4 * bw) : 2, isIn = /IN$/.test(q.do);
       if (wipe) { G.alpha(0.85); G.fillPoly(isIn ? [[xx, ry + rowH - 4], [xx + wd, ry + 4], [xx + wd, ry + rowH - 4]] : [[xx, ry + 4], [xx + wd, ry + rowH - 4], [xx, ry + rowH - 4]], 'amber'); G.alpha(1);
-        const ic = vid.icon(q.wipe | 0); if (ic && rowH >= 30) G.image(ic, xx + 2, ry + 3, 24, 15); }
+        if (joined) G.fillPoly([[xx,ry+4],[xx+wd,ry+rowH-4],[xx,ry+rowH-4]],'g5');
+        const ic = q.do==='CUT IN'?null:vid.icon(q.wipe | 0); if (ic && rowH >= 30 && wd>=26) G.image(ic, xx + 2, ry + 3, 24, 15); }
       else G.fill(xx - 1, ry + 2, 3, rowH - 4, isIn ? 'white' : 'black');
       if (sel) G.frame(xx - 3, ry + 1, wd + 6, rowH - 2, 'white');
     });
@@ -338,6 +341,12 @@ function timeline(x, y, w, h, s) {
         if (k >= 0) {
           ui.cue = k;
           if (d) d.videoTrim = {end,k,bar:cuesL[k].bar,lo:0,hi:999};
+          return;
+        }
+        const overlap=picture.find(({q})=>q.join && mx>=bx(q.bar) && mx<bx(q.bar+Math.min(q.beats,vid.joinLimit(s,q))/4));
+        if (overlap) {
+          ui.cue=overlap.k;
+          if (!vid.playing()) ui.scrub=Math.round((b0+(mx-gx)/bw)*16);
           return;
         }
         const b = barAt(mx), on = spans.some(([a,z]) => b >= a && b < z);
@@ -375,6 +384,34 @@ function timeline(x, y, w, h, s) {
           },move:moveEdge});
       }
     });
+    // Keep the dotted trim grips. The amber tab above a shared edge
+    // extends the earlier clip into its neighbour in whole beats.
+    picture.forEach(({q,k},n)=>{
+      if (!n || !/IN$/.test(q.do) || !/IN$/.test(picture[n-1].q.do) ||
+          q.bar>b0+vis || q.bar+16<b0 || bw<12) return;
+      const limit=vid.joinLimit(s,q);
+      if (!limit) return;
+      const beats=q.join?Math.min(limit,q.beats):0;
+      const at=Math.round(bx(q.bar+beats/4));
+      if (at<gx || at>gx+gw) return;
+      const left=Math.max(gx,Math.min(gx+gw-16,at-8));
+      G.fill(left,ry,16,10,'ink'); G.fill(left+1,ry+1,14,8,'amber');
+      G.fillPoly([[left+5,ry+2],[left+11,ry+5],[left+5,ry+8]],'ink');
+      K.region(left,ry,16,Math.min(13,rowH/2),{id:'vid.tl.join'+k,float:true,cursor:'ew',
+        cmds:['vid.join','vid.sel'],tip:'Drag right to dissolve. Choose Wipe in the clip controls. Drag back to cut.',
+        down:()=>{
+          C.exec('vid.sel',{ch:i}); ui.cue=k;
+          const d=/** @type {any} */ (K.drag);
+          if (d) d.videoTrim={end,k,join:true,beats,limit,mode:q.do==='WIPE IN'?2:1};
+        },move:mx=>{
+          const d=/** @type {any} */ (K.drag), g=d?.videoTrim;
+          if (!g?.join || !d.moved) return;
+          const length=Host.clamp(g.beats+Math.round(4*(mx-d.x0)/bw),0,g.limit);
+          const current=vid.cues(M.song)[g.k];
+          if (length===(current.join?current.beats:0)) return;
+          C.exec('vid.join',{k:g.k,value:length?g.mode:0,beats:length || 4},{merge:'tl.join:'+d.t0});
+        }});
+    });
     /** @param {number} mx */
     function moveEdge(mx) {
       const d=/** @type {any} */ (K.drag), grab=d?.videoTrim;
@@ -407,9 +444,9 @@ function timeline(x, y, w, h, s) {
     const q=vid.cues(s)[trim.k];
     if (q) {
       const span=vid.spans(s,q.ch,end).find(([a,b])=>a===q.bar || b===q.bar+(q.do==='WIPE OUT'?(q.beats||4)/4:0));
-      K.label('vid.tl.length',gx,fy+8,gw-90,'BAR '+(q.bar+1)+(span?'    LENGTH '+(span[1]-span[0])+' BARS':''),'amber','ui');
+      K.label('vid.tl.length',gx,fy+8,gw-90,trim.join?(q.join?(q.do==='WIPE IN'?'WIPE':'DISSOLVE')+'    '+q.beats+(q.beats===1?' BEAT':' BEATS'):'CUT'):'BAR '+(q.bar+1)+(span?'    LENGTH '+(span[1]-span[0])+' BARS':''),'amber','ui');
     }
-  } else if (end <= vis) K.elide('vid.tl.how', gx, fy + 8, gw - 90, preview != null ? 'Clean frame. Smear and Stutter resume on exit. Note envelopes stay live.' : 'Drag the dotted ends to trim. Click inside a layer to add a wipe.', 'g12', 'small');
+  } else if (end <= vis) K.elide('vid.tl.how', gx, fy + 8, gw - 90, preview != null ? 'Clean frame. Smear and Stutter resume on exit. Note envelopes stay live.' : 'Drag dotted ends to trim. Pull an amber tab right to dissolve.', 'g12', 'small');
   if (!trim && end > vis) K.scrollbar('vid.tl.sb', gx, fy + 2, gw-90, K.SB(), { axis: 'x', pos: b0, view: vis, total: end, notch: 4, set: v => { ui.timelineStart = v; }, tip: 'Scroll the bars' });
 }
 /** @param {Song} s @param {number} i @param {number} [bar] */
@@ -475,18 +512,25 @@ function cueStrip(x, y, w, h, s) {
   }
   const cs = K.cols(x + 10, w - 20, ['1fr', '1fr', '1fr'], 6); let yy = y + 30;
   K.field('vid.tl.bar', cs[0][0], yy, cs[0][1], 18, bind('vid.cueBar', { k }, { label: 'BAR', lw: 30, fmt: (/** @type {number} */ v) => String(v + 1) }));
-  K.pick('vid.tl.ch', cs[1][0], yy, cs[1][1], 18, bind('vid.cueCh', { k }, { label: 'CH', lw: 24, opts: ['1', '2', '3', '4'] }));
-  K.pick('vid.tl.do', cs[2][0], yy, cs[2][1], 18, bind('vid.cueDo', { k }, { label: null, opts: vid.CUE_DO })); yy += 24;
+  K.pick('vid.tl.ch', cs[1][0], yy, cs[1][1], 18, bind('vid.cueCh', { k }, { label: 'LAYER', lw: 40, opts: ['1', '2', '3', '4'] }));
+  const limit=vid.joinLimit(s,q);
+  if (limit && (q.join || q.do==='CUT IN')) K.pick('vid.tl.splice',cs[2][0],yy,cs[2][1],18,
+    bind('vid.join',{k},{label:null,opts:['CUT','DISSOLVE','WIPE']}));
+  else K.pick('vid.tl.do', cs[2][0], yy, cs[2][1], 18, bind('vid.cueDo', { k }, { label: null, opts: vid.CUE_DO })); yy += 24;
   if (q.do === 'WORDS') K.textField('vid.tl.text', x + 10, yy, w - 20, 18, Object.assign(bind('vid.cueText', { k }), { elide: true, set: (/** @type {string} */ v) => C.exec('vid.cueText', { k, value: v }), allowEmpty: true, max: 49 }));
+  else if (limit && q.do==='CUT IN') {
+    if (q.join) K.field('vid.tl.beats',cs[2][0],yy,cs[2][1],18,bind('vid.cueBeats',{k},{label:'BEATS',lw:40,max:limit}));
+    K.elide('vid.tl.spliceHint',x+10,yy+9,cs[2][0]-x-16,q.join?'Mix the two scenes over these beats.':'Pull the amber tab right to dissolve.','ink','small');
+  }
   else if (/^WIPE/.test(q.do)) {
-    K.button('vid.tl.wipe', cs[0][0], yy, cs[0][1] + cs[1][1] + 6, 18, { cmd: 'vid.wipeSheet', args: { k }, label: vid.wipeName(q.wipe | 0) });
+    K.button('vid.tl.wipe', cs[0][0], yy, cs[0][1] + cs[1][1] + 6, 18, { cmd: 'vid.wipeSheet', args: { k }, label: 'CHOOSE WIPE   '+vid.wipeName(q.wipe | 0) });
     K.field('vid.tl.beats', cs[2][0], yy, cs[2][1], 18, bind('vid.cueBeats', { k }, { label: 'BEATS', lw: 40 })); yy += 24;
     K.field('vid.tl.soft', cs[0][0], yy, cs[0][1], 18, bind('vid.cueSoft', { k }, { label: 'SOFT', lw: 34 }));
     K.field('vid.tl.edge', cs[1][0], yy, cs[1][1], 18, bind('vid.cueBorder', { k }, { label: 'EDGE', lw: 34 }));
     K.button('vid.tl.rev', cs[2][0], yy, cs[2][1], 18, { cmd: 'vid.cueRev', args: { k }, icon: 'flip', label: 'REVERSE' });
   }
   yy += 28;
-  K.button('vid.tl.play', x + 10, yy, 110, 18, { cmd: 'vid.cuePlay', args: { k }, label: 'PLAY THE CUE', icon: 'play' });
+  K.button('vid.tl.play', x + 10, yy, 110, 18, { cmd: 'vid.cuePlay', args: { k }, label: 'PLAY FROM', icon: 'play' });
   K.button('vid.tl.del', x + 126, yy, 90, 18, { cmd: 'vid.cueDel', args: { k }, label: 'DELETE', icon: 'del' });
   if (/IN$/.test(q.do) && ch.gen==='CLIP' && (scene || vid.clips(s)[ch.clip])) {
     const name=scene?ma.sceneTitle(scene):vid.clips(s)[ch.clip]?.name;
@@ -872,8 +916,8 @@ function cues(x, y, w, h, s) {
     if (words) K.textField('vid.cueText' + k, cs[3][0], ry, cs[4][0] + cs[4][1] - cs[3][0], 18, Object.assign(bind('vid.cueText', { k }), { elide: true, set: (/** @type {string} */ v) => C.exec('vid.cueText', { k, value: v }), allowEmpty: true, max: 49,
       placeholder: vid.get(s, cue.ch & 3, 'gen') === 'WORDS' ? 'its own words again' : 'channel ' + ((cue.ch & 3) + 1) + ' is not WORDS' }));
     else {
-      K.button('vid.cueWipe' + k, cs[3][0], ry, cs[3][1], 18, Object.assign({ cmd: 'vid.wipeSheet', args: { k }, label: vid.wipeName(cue.wipe | 0) }, cut ? { disabled: true } : {}));
-      K.field('vid.cueBeats' + k, cs[4][0], ry, cs[4][1], 18, bind('vid.cueBeats', { k }, Object.assign({ label: null }, cut ? { disabled: true } : {})));
+      K.button('vid.cueWipe' + k, cs[3][0], ry, cs[3][1], 18, Object.assign({ cmd: 'vid.wipeSheet', args: { k }, label: cut && cue.join?'DISSOLVE':vid.wipeName(cue.wipe | 0) }, cut ? { disabled: true } : {}));
+      K.field('vid.cueBeats' + k, cs[4][0], ry, cs[4][1], 18, bind('vid.cueBeats', { k }, Object.assign({ label: null }, cut && !cue.join ? { disabled: true } : {})));
     }
     K.button('vid.cuePlay' + k, cs[5][0], ry, cs[5][1], 18, { cmd: 'vid.cuePlay', args: { k }, icon: 'play' });
     K.button('vid.cueDel' + k, cs[6][0], ry, cs[6][1], 18, { cmd: 'vid.cueDel', args: { k }, icon: 'del' });
@@ -894,7 +938,7 @@ function wipes(x, y, w, h, s) {
   const own = cue && (vid.chan(s,cue.ch).wprog ?? -1) >= 0;
   if (own) K.button('vid.cueOwn',x+w-(script?162:80),y+3,72,18,{...V.wipeChoice(k,-2),label:'ITS OWN',on:picked===-2});
   K.pick('vid.wipeFam', x + 8, y + 24, Math.min(150, w - 16), 18, bind('vid.wipeFam', {}, { label: null, opts: fams }));
-  K.elide('vid.wfor', x + 166, y + 33, w - 240, cue ? 'CUE ' + (k + 1) + ' · ' + vid.wipeName(cue.wipe | 0) : vid.wipeName(picked), 'ink', 'small');
+  K.elide('vid.wfor', x + 166, y + 33, w - 240, cue ? (cue.join?'BAR '+(cue.bar+1):'CUE '+(k+1)) + ' · ' + vid.wipeName(cue.wipe | 0) : vid.wipeName(picked), 'ink', 'small');
   K.button('vid.wipeTry', x + w - 70, y + 24, 62, 18, { cmd: 'vid.wipeTry', args: cue ? { k, value:picked } : { value:picked }, label: 'TRY', icon: 'play' });
   // the cue's edge: SOFT, BORDER and its colour, REVERSE
   const ey = y + 48, ec = K.cols(x + 8, w - 16, ['1fr', '1fr', '1fr', 22], 4);

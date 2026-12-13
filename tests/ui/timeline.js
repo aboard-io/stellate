@@ -212,6 +212,48 @@ module.exports = (H, assert) => {
       assert.strictEqual(vid.chan(M.song,0).clip,0);
     } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
   };
+  T['timeline: drag an overlap, dissolve and wipe on one layer in either direction'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, A=window.S88App, paint={...A.paint.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      for (const fg of [2,4]) {
+        C.exec('paint.new',{});
+        C.exec('paint.stroke',{tool:'SOLIDBOX',fg,pts:[[0,0],[319,199]]});
+        const slot=A.paint.ui().slot;
+        C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+        C.exec('vid.place',{bar:fg-2,ch:0,slot});
+      }
+      C.exec('vid.solo',{ch:0}); C.exec('vid.timeZoom',{bars:8}); H.frames(2);
+      const seek=step=>{
+        C.exec('vid.scrub',{step}); vid.step(4);
+        const px=vid.rgba(),sample=x=>Array.from(px.slice((100*320+x)*4,(100*320+x)*4+3));
+        return [sample(30),sample(290)];
+      };
+      const [x,y]=H.center(H.hit('vid.tl.join1')), dx=H.hit('vid.tl.row0').w/8;
+      H.down(x,y); H.move(x+dx/2,y); H.frames(2); H.move(x+dx,y); H.frames(2); H.up(x+dx,y); H.frames(2);
+      const cue=()=>vid.cues(M.song)[1];
+      assert.deepStrictEqual([cue().bar,cue().join,cue().beats],[2,1,4]);
+      const red=[255,0,0],blue=[0,0,255];
+      assert.deepStrictEqual(seek(32),[red,red]);
+      assert.deepStrictEqual(seek(48),[blue,blue]);
+      const mid=seek(40); assert.deepStrictEqual(mid[0],[132,0,132]);
+      const forward=Array.from({length:17},(_,i)=>seek(i+32));
+      for (let i=16;i>=0;i--) assert.deepStrictEqual(seek(i+32),forward[i]);
+      V.undo(); assert(!cue().join); assert.deepStrictEqual(seek(32),[blue,blue]);
+      const r=await window.S88Spl.run('vid.join k=1 value=2 beats=4',A.splHost); assert(r.ok,r.error);
+      C.exec('vid.cueWipe',{k:1,value:0});
+      const saved=JSON.stringify(M.song); V.setSong(saved,'JOIN'); H.frames(2);
+      assert.deepStrictEqual(seek(40),[blue,red]);
+      assert.deepStrictEqual(seek(48),[blue,blue]);
+      assert.deepStrictEqual(seek(32),[red,red]);
+      C.exec('vid.cueRev',{k:1}); assert.deepStrictEqual(seek(40),[red,blue]);
+      C.exec('vid.wipeSheet',{k:1}); vid.step(4);
+      assert.deepStrictEqual(seek(0),[red,blue],'the wipe browser shows both scenes at the midpoint');
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      C.exec('vid.join',{k:1,value:0}); assert.deepStrictEqual(seek(32),[blue,blue]);
+    } finally { V.setSong(start); H.U.vid=ui; Object.assign(A.paint.ui(),paint); H.frames(2); }
+  };
   T['timeline: SPL mangles one Paint appearance, with exact repeats, bypass, undo and disk recall'] = async () => {
     const start=V.clone(M.song), ui={...vid.ui()}, A=window.S88App, paint={...A.paint.ui()};
     try {
@@ -289,6 +331,31 @@ module.exports = (H, assert) => {
       C.exec('vid.mangle',{k:1,bypass:1});
       const both=row(4); assert(both[100]>0 && both[220]===0);
       assert.deepStrictEqual(ma.scene(M.song),before);
+    } finally { V.setSong(start); H.U.vid=ui; Object.assign(ma.ui(),cursor); H.frames(2); }
+  };
+  T['timeline: all four layers dissolve eight independent scenes without losing the keyed backdrop'] = async () => {
+    const start=V.clone(M.song), ma=window.S88App.motion, ui={...vid.ui()}, cursor={...ma.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      for (let k=0;k<8;k++) {
+        const ch=k%4;
+        C.exec('motion.scene',{value:k});
+        C.exec('motion.new',{independent:1,palette:[[2,k<4?15:0,0,k<4?0:15]]});
+        C.exec('motion.add',{kind:'BOX',x:40+ch*80,y:100,w:20,h:20,col:2});
+        C.exec('vid.place',{bar:k<4?0:1,ch,slot:ma.scene(M.song,k).slot});
+        C.exec('vid.blend',{ch,value:4});
+      }
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      for (let k=4;k<8;k++) C.exec('vid.join',{k,value:1,beats:4});
+      for (const [step,r,b] of [[32,0,255],[24,132,132],[16,255,0],[24,132,132]]) {
+        C.exec('vid.scrub',{step}); vid.step(8);
+        const px=vid.rgba();
+        for (let ch=0;ch<4;ch++) {
+          const off=(32000+40+ch*80)*4;
+          assert.deepStrictEqual(Array.from(px.slice(off,off+3)),[r,0,b],'step '+step+', layer '+ch);
+        }
+      }
     } finally { V.setSong(start); H.U.vid=ui; Object.assign(ma.ui(),cursor); H.frames(2); }
   };
   T['timeline: forty scenes share chip memory across four layers and reopen with distinct palettes'] = async () => {

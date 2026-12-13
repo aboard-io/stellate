@@ -96,7 +96,7 @@ interface VidMaster { trails: number; echo: number; echoMix: number; pulse: numb
 /** a cue of the video lane: at a bar, a channel cut or wiped in or out (its wipe's edge: SOFT, BORDER, colour, REVERSE) */
 /** (the schema fills in the edge: soft, border, bcol, rev) */
 interface VidMangle { rate:number; offset:number; repeat:number; reverse:number; hold:number; mirror:number; crop:number; cycle:number; bypass:number }
-interface VidCue { mangle?:VidMangle; slot?: number; bar: number; ch: number; do: string; wipe: number; beats: number; soft: number; border: number; bcol: number; rev: number; text?: string }
+interface VidCue { join?:number; mangle?:VidMangle; slot?: number; bar: number; ch: number; do: string; wipe: number; beats: number; soft: number; border: number; bcol: number; rev: number; text?: string }
 /** a clip: frames of indexes into a palette, run-length coded, base64; its card's fields */
 interface VidClip {
   name: string; n: number; pal: number[]; data: string;
@@ -237,6 +237,8 @@ interface VidApi {
   lines(notes: Note[] | null | undefined): VidLine[];
   title(lines: VidLine[], pos: number): VidTitle;
   spans(s: Song, ch: number, end: number): [number, number][];
+  joinLimit(s: Song, q: VidCue): number;
+  overlapAt(s: Song, ch: number, pos: number): {old:VidChannel,mode:number,pos:number}|null;
   pictureAt(s: Song, ch: number, pos: number): VidChannel & {variation?:VidMangle; elapsed?:number};
   mangleText(q:VidCue):string;
   mangleItems(k:number):MenuItem[];

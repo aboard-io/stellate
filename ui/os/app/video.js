@@ -148,6 +148,8 @@ vid.cueDelOps = (s, k) => k < 0 || k >= vid.cues(s).length ? [] : vid.setOps(s, 
 vid.cueSetOps = (s, k, key, value) => {
   if (k < 0 || k >= vid.cues(s).length) return [];
   const q = Object.assign({}, vid.cues(s)[k], { [key]: value });
+  if (key==='beats' && q.join) q.beats=Math.min(q.beats,vid.joinLimit(s,q)||64);
+  if (key==='do' && !/IN$/.test(q.do)) delete q.join;
   return vid.then(s, vid.setOps(s, ['cues'], vid.cues(s).map((c, j) => j === k ? q : c).sort(byTime)), t => vid.showOps(t, q.ch));
 };
 // the cue each channel is on at step pos (its index in the list; -1 none): the CUES view marks them while playing
@@ -537,6 +539,27 @@ const cueAt = (/** @type {Song} */ s, /** @type {number} */ ch, /** @type {numbe
   let cur = null; for (const c of vid.cues(s)) if (c.ch === ch && c.do !== 'WORDS' && c.bar * 16 <= pos) cur = c; return cur; };
 // A picture belongs to an entrance. Keep it through the outgoing wipe.
 // Looking back from song time also works after a backwards seek.
+// A join extends the earlier scene under the entrance, up to the next edit.
+// A words cue leaves both clocks alone. An exit or a gap breaks the pair.
+vid.joinLimit = (s,q) => {
+  if (!/IN$/.test(q.do) || !q.bar) return 0;
+  const before=cueAt(s,q.ch,q.bar*16-1);
+  if (!before || !/IN$/.test(before.do)) return 0;
+  if (vid.pictureAt(s,q.ch,before.bar*16).gen!=='CLIP' || vid.pictureAt(s,q.ch,q.bar*16).gen!=='CLIP') return 0;
+  const next=vid.cues(s).find(c=>c.ch===q.ch && c.do!=='WORDS' && c.bar>q.bar);
+  return next ? Math.min(64,(next.bar-q.bar)*4) : 64;
+};
+vid.overlapAt = (s,ch,pos) => {
+  const q=cueAt(s,ch,pos);
+  if (!q?.join) return null;
+  const dt=pos-q.bar*16;
+  if (dt>=q.beats*4) return null;
+  const span=Math.min(q.beats,vid.joinLimit(s,q))*4;
+  if (dt>=span) return null;
+  const old=vid.pictureAt(s,ch,q.bar*16-1);
+  if (old.elapsed!=null) old.elapsed+=dt+1;
+  return {old,mode:q.do==='WIPE IN'?2:1,pos:Math.round(dt*256/span)};
+};
 vid.pictureAt = (s,ch,pos) => {
   const channel=vid.chan(s,ch), cues=vid.cues(s);
   for (let i=cues.length-1;i>=0;i--) {

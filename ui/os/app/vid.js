@@ -62,7 +62,11 @@ const cueNeeds = (/** @type {CommandCtx} */ c) => vid.cues(c.s).length ? null : 
 /** @type {(f: (c: CommandCtx, r: () => number) => CommandArgs) => (c: CommandCtx, r: () => number) => CommandArgs | null} */
 const cueGen = f => (c, r) => { const n = vid.cues(c.s).length; return n ? Object.assign({ k: rnd(r, n) }, f(c, r)) : null; };
 /** @type {(id: string, key: keyof VidCue, label: string, min: number, max: number, tip: string) => VidNumSpec} */
-const cueNum = (id, key, label, min, max, tip) => ({ id, needs: cueNeeds, args: { k: 'int', value: 'num' }, label, noIcon: 'a number', tip, get: (c, a) => { const q = vid.cues(c.s)[a.k | 0], v = q ? q[key] : undefined; return v == null ? min : v; },
+const cueNum = (id, key, label, min, max, tip) => ({ id, needs: cueNeeds, args: { k: 'int', value: 'num' }, label, noIcon: 'a number', tip, get: (c, a) => {
+    const q = vid.cues(c.s)[a.k | 0], v = q ? q[key] : undefined;
+    if (key==='beats' && q?.join) return Math.min(q.beats,vid.joinLimit(c.s,q)||64);
+    return v == null ? min : v;
+  },
   gen: cueGen((c, r) => ({ value: min + rnd(r, max - min + 1) })), run: (c, a) => vid.cueSetOps(c.s, a.k | 0, key, Host.clamp(Math.round(+a.value || 0), min, max)), range: { min, max } });
 /** @type {(id: string, key: keyof VidCue, label: string, list: string[], tip: string, map?: boolean) => CommandSpec} */
 const cueChoice = (id, key, label, list, tip, map) => ({ id, needs: cueNeeds, args: { k: 'int', value: 'int' }, label, noIcon: 'a choice', tip, get: (c, a) => { const q = vid.cues(c.s)[a.k | 0], v = q ? q[key] : undefined; return map ? Number(v) | 0 : Math.max(0, list.indexOf(/** @type {string} */ (v))); },
@@ -150,6 +154,21 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id: 'vid.showMusic', args: {}, label: 'MUSIC', icon: 'pSong', tip: 'Show the instruments above the picture channels. Line up a cue with a musical entrance.',
     on: () => !!vid.ui().showMusic, gen: () => ({}), run: () => { const ui = vid.ui(); ui.showMusic = !ui.showMusic; } },
   { id: 'vid.sel', args: { ch: 'int' }, label: 'A CHANNEL', noIcon: 'its strip', tip: (c, a) => 'Show the channel\'s card' + nth(a), on: (c, a) => vid.ui().sel === (a.ch | 0), gen: chGen, run: (c, a) => { vid.ui().sel = Host.clamp(a.ch | 0, 0, 3); } },
+  { id:'vid.join',label:'SPLICE',icon:'filmMotion',args:{k:'int',value:'int',beats:'int?'},
+    tip:'Cut, dissolve or wipe from the previous scene on this layer',
+    opts:()=>['CUT','DISSOLVE','WIPE'],gen:cueGen(()=>({value:1})),
+    get:(c,a)=>{const q=vid.cues(c.s)[a.k];return q?.join?(q.do==='WIPE IN'?2:1):0;},
+    when:(c,a)=>{const q=vid.cues(c.s)[a.k];return !!q && !!vid.joinLimit(c.s,q) &&
+      (a.value==null || (a.value>=0 && a.value<=2));},
+    why:'Place two scenes next to each other on the same layer',
+    run:(c,a)=>{
+      const q=vid.cues(c.s)[a.k], limit=vid.joinLimit(c.s,q);
+      const beats=Host.clamp(a.beats??q.beats,1,limit);
+      const next={...q,join:a.value?1:0,do:a.value===2?'WIPE IN':'CUT IN',beats};
+      const ui=vid.ui(); ui.cue=a.k; ui.sel=q.ch;
+      if (!vid.playing()) ui.scrub=q.bar*16+(a.value?beats*2:0);
+      return vid.setOps(c.s,['cues',a.k],next);
+    } },
   { id:'vid.mangle',label:'MANGLE',icon:'flip',
     args:{k:'int?',value:'int?',reset:'int?',rate:'int?',offset:'int?',repeat:'int?',reverse:'int?',hold:'int?',mirror:'int?',crop:'int?',cycle:'int?',bypass:'int?'},
     tip:'Change this clip without editing its scene. Timing uses sixteenths.',

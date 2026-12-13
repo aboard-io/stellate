@@ -370,3 +370,7 @@ To add a menu choice, copy [Backspin](clip-mangles/14-backspin.spl) into [clip-m
 - Set `rate` in percent (25–400), `offset` (0–255) and `repeat` (0–256) in sixteenths. Zero repeat uses the full scene. Use `reverse=1` to read the window backward or `hold=1` to stop on the last image.
 - Use `mirror=1` for a horizontal flip, `crop` (100–400 percent) for a closer view and `cycle` (0–64 palette entries per beat) to shift colours. Index zero stays fixed.
 - Settings accumulate. Use `reset=1` to start from the original. In a script, `k` selects a zero-based cue index. Compare with `bypass=1` and return with `bypass=0`.
+
+## Splice two scenes
+
+Place two scenes on the same layer. If their entrances are the first two events, try `vid.join k=1 value=1 beats=4`. The first picture dissolves into the second over one bar. Set `value=2` to use a wipe, then try `vid.cueWipe k=1 value=0` for a left wipe. Set `value=0` on `vid.join` to cut. The duration runs from 1 to 64 beats and stops at the next picture edit. The index `k` counts all events from zero, including titles.
