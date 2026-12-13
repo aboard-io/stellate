@@ -165,10 +165,10 @@
     {
       "title": "Make a filter sweep with a lane",
       "steps": [
-        "Press + LANE under the notes and choose the setting it moves.",
-        "Draw its values step by step, or pick LINE and drag from one value to another.",
-        "Choose a SHAPE such as GLIDE so it moves smoothly between its steps.",
-        "Choose LOOP, ONCE or PING-PONG for how it plays."
+        "On a track with a sustained sound, add a CUTOFF lane under the notes. On touch, open LANES and tap ADD.",
+        "Draw low bars on the left and high bars on the right. Listen to the jump in brightness with STEP.",
+        "Choose GLIDE and raise INTENSITY to 100%. Follow the white line. How slowly can you make the filter open?",
+        "Compare LOOP with PING-PONG. Does the sound jump back to dark or retrace the sweep?"
       ]
     },
     {

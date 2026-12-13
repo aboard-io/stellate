@@ -163,7 +163,7 @@ const bound = (/** @type {string} */ cmd, /** @type {CommandArgs | undefined} */
 function cell(id, c, x, y, w, h) {
   if (c.bar) return LO.bar(id, x, y, w, h, Object.assign(bound(c.bar, c.args), c.o || {}), c.label != null ? c.label : C.labelOf(c.bar, c.args || {}), c.col);
   if (c.num) return LO.num(id, x, y, w, h, Object.assign(bound(c.num, c.args), { label: c.label != null ? c.label : C.labelOf(c.num, c.args || {}) }, c.o || {}));
-  if (c.pick) return LO.pick(id, x, y, w, h, { cmd: c.pick, args: c.args, label: c.label != null ? c.label : C.labelOf(c.pick, c.args || {}), opts: c.opts, fmt: c.fmt });
+  if (c.pick) return LO.pick(id, x, y, w, h, { cmd: c.pick, args: c.args, showIcon:c.showIcon, label: c.label != null ? c.label : C.labelOf(c.pick, c.args || {}), opts: c.opts, fmt: c.fmt });
   if (c.field) return K.textField(id, x, y, w, h, Object.assign(C.bind(c.field, c.args || {}), { max: c.max || 20, font: 'small', elide: true, upper: c.upper }, c.o || {}));
   if (c.btn) { const b = Object.assign({ icon: null }, c.btn);
     if (typeof b.label === 'string' && b.label) { const f = b.font || 'small', isz = b.iconSize || (b.icon && /16$/.test(b.icon) ? 16 : 12), tw = G.tw(b.label, f);

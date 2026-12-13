@@ -54,6 +54,7 @@ interface LoNumOpts {
 interface LoPickOpts { cmd: string; showIcon?: boolean; args?: CommandArgs; label?: string | null; opts?: (string | LoOpt)[]; fmt?: ((v: number) => string) | null; leads?: string[] | null }
 /** a cell of a form's row: one of a bar, a number, a choice, a field, a button, a drawing, a label */
 interface LoCell {
+  showIcon?: boolean;
   bar?: string; num?: string; pick?: string; field?: string;
   btn?: ButtonOpts;
   draw?: (x: number, y: number, w: number, h: number) => unknown;

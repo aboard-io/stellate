@@ -591,7 +591,7 @@ interface NotesParts {
   sel(c?: CommandCtx): number[];
   SHAPES: string[];
   shapedAt: LaneShapedAt;
-  heldVals(vals: number[]): (number | null)[];
+  heldVals(vals: number[], loop?:boolean): (number | null)[];
   ZX: number[]; ROWH: number[];
   mangleDsts(c: CommandCtx): string[];
   dstLabel(c: CommandCtx, dst: string | null | undefined): string;
@@ -631,6 +631,7 @@ interface S88AppApi {
   laneDsts(c?: CommandCtx): string[];
   laneShapedAt: LaneShapedAt;
   laneShapes: string[];
+  laneShapeChoices: {label:string; icon:string; hint:string; tip:string}[];
   mangleChain(c?: CommandCtx | null, at?: MangleAt | null): Mangle[];
   mangleSetItems(at?: MangleAt): MenuItem[];
   notesParts: NotesParts;

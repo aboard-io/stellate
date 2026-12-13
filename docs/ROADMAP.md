@@ -133,6 +133,7 @@
 - [x] Distinguish pitch edits from zoom in Notes. Show the zoom axis on the roll and lanes, and show whether a semitone shift affects all notes or the selection on touch.
 - [x] Preview effect routing during a drag, preserve the chosen order with Reverb Last and put the selected feed under the touch chain. Teach TO MIX and FEED with an echo into a hall.
 - [x] Label the stereo meter on both displays. Check silence, cancellation and RIVER during playback. Draw polarity, mono and delay compensation at 12 and 24 pixels. Put Keep beside Mix A and Mix B.
+- [x] Illustrate the five [lane shapes](../tools/icons/src/ze-lanes.mjs) at 12 and 24 pixels. Keep the curve visible while changing intensity on touch. Match forward-pass endings for Loop, Once and Ping-Pong.
 - [ ] Continue the icon review across the remaining families, including the note tools, mixer, effects and video tools. Check every size on its actual button, selected, disabled and playing. Keep the glossary and artwork in sync.
 - [x] Show Paint, Motion and 3D thumbnails when choosing a scene to preview or place. Check scrolling through 91 pictures, edits and undo.
 - [x] Group Paint, Motion and 3D under Scenes and distinguish creating a scene from returning to an editor. Use layer names in Motion on both displays.

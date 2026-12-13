@@ -746,6 +746,35 @@ function destItems(c, cmd, args) {
 }
 const W = V.W;
 // ======================================================================= under the grid: velocity and the lanes
+// Both displays show the same interpolation through held steps. Draw each
+// step separately so an attack never looks like a slide from the last step.
+V.laneCurve = (lane,x,y,stepWidth,height) => {
+  const {shape,intensity=50}=lane;
+  if (!shape || shape==='STEP') return;
+  const loop=!lane.play || lane.play==='LOOP';
+  const held=heldVals(lane.vals,loop), n=held.length;
+  // Song3::laneValue repeats the final step at the ping-pong turn.
+  const at=(/** @type {number} */ i)=>{
+    if (loop) return held[(i+n)%n];
+    if (i<n) return held[i];
+    return lane.play==='PINGPONG' ? held[2*n-1-i] : held[n-1];
+  };
+  const samples=clamp(Math.round(stepWidth/3),2,16);
+  const ink=lane.on===0?'g9':'white';
+  for (let i=0;i<n;i++) {
+    const current=held[i];
+    if (current==null) continue;
+    const prev=at(i-1)??current, next=at(i+1)??current, after=at(i+2)??next;
+    let px=x+i*stepWidth, py=y;
+    for (let j=0;j<=samples;j++) {
+      const t=j/samples, qx=x+(i+t)*stepWidth;
+      const v=shapedAt(shape,intensity,prev,current,next,after,t);
+      const qy=y+height-1-(height-2)*clamp(v,0,127)/127;
+      if (j) G.line(px,py,qx,qy,ink,1);
+      px=qx; py=qy;
+    }
+  }
+};
 /** @param {Track} tr @param {HiPattern} p @param {number} x0 @param {number} y0 @param {number} w @param {number} h @param {number} xs @param {number} vis @param {number} [rr] */
 function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
   const ctx = C.ctx(), selIdx = sel(ctx), first = selIdx.length ? p.notes[selIdx[0]] : null;
@@ -784,7 +813,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     { const lab = dstLabel(ctx, p.lanes[j].dst); K.menuButton('lane.dst', g.take(112), y1, 112, 18, { cmd: 'menu.laneDst', icon: null, label: G.fit(lab, 100, 'small'), font: 'small', menuW: 220, tip: 'This lane moves ' + lab, items: () => destItems(C.ctx(), 'lane.dst', { j }) }); }
     [0, 1, 2].forEach(v => K.button('lane.play' + v, g.take(v === 2 ? 74 : 46), y1, v === 2 ? 74 : 46, 18, { cmd: 'lane.play', args: { j, v }, font: 'small' }));
     K.button('lane.on', g.take(20), y1, 20, 18, { cmd: 'lane.on', args: A, label: '', col: 'play', ink: 'ink' });
-    K.pick('lane.shape', g.take(58), y1, 58, 18, Object.assign(C.bind('lane.shape', A), { label: undefined, opts: SHAPES.map((/** @type {string} */ s2) => ({ label: s2 })), short: (/** @type {number} */ v) => SHAPES[v] }));
+    K.pick('lane.shape', g.take(58), y1, 58, 18, Object.assign(C.bind('lane.shape', A), { label: undefined, opts: window.S88App.laneShapeChoices, short: (/** @type {number} */ v) => SHAPES[v] }));
     K.field('lane.int', g.take(70), y1, 70, 18, Object.assign(C.bind('lane.intensity', A), { label: 'INT', fmt: K.pct, disabled: (p.lanes[j].shape || 'STEP') === 'STEP' }));
   }
   [0, 1].forEach(v => K.button('lane.tool' + v, g.take(40), y1, 40, 18, { cmd: 'lane.tool', args: { v }, font: 'small', icon: null }));
@@ -816,17 +845,8 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
   if (j < 0) { const chosen = new Set(selIdx), rel = j === -2; for (let st = 0; st < p.len; ++st) { const ns = p.notes.filter((n, i) => n.s === st && (selIdx.length ? chosen.has(i) : !V.drum() || n.n === U.pad)); if (ns.length) bar(st, Math.max(...ns.map(n => rel ? (n.rv == null ? 64 : n.rv) : /** @type {number} */ (n.v))), rel ? (selIdx.length ? 't3' : 'g6') : selIdx.length ? col + 'l' : col); } }
   else {
     const l = p.lanes[j];
-    l.vals.forEach((v, st) => { if (v >= 0) bar(st, v, l.on === 0 ? 'g6' : 't3'); });
-    // a shaped lane: the curve it moves through, over its steps (as the engine plays it, looping)
-    if (l.shape && l.shape !== 'STEP') {
-      const hv = heldVals(l.vals), n = hv.length, at = (/** @type {number} */ s) => hv[((s % n) + n) % n], yOf = (/** @type {number} */ v) => gy + gh - (gh - 4) * v / 127, SUB = Math.max(2, Math.min(16, Math.round(sw / 3)));
-      for (let st = 0; st < n; ++st) {
-        const cur = at(st); if (cur == null) continue;
-        const a1 = at(st - 1), a2 = at(st + 1), a3 = at(st + 2), prev = a1 == null ? cur : a1, nx = a2 == null ? cur : a2, nx2 = a3 == null ? nx : a3;
-        let px = gx + st * sw, py = yOf(shapedAt(l.shape, l.intensity == null ? 50 : l.intensity, prev, cur, nx, nx2, 0));
-        for (let q = 1; q <= SUB; ++q) { const x = q / SUB, qx = gx + (st + x) * sw, qy = yOf(shapedAt(l.shape, l.intensity == null ? 50 : l.intensity, prev, cur, nx, nx2, q === SUB ? 0.9999 : x)); G.line(px, py, qx, qy, l.on === 0 ? 'g9' : 'white', 1); px = qx; py = qy; }
-      }
-    }
+    l.vals.forEach((v, st) => { if (v >= 0) bar(st, v, l.on === 0 ? 'g6' : l.shape && l.shape!=='STEP' ? 't3d' : 't3'); });
+    V.laneCurve(l,gx,gy+2,sw,gh-2);
   }
   if (U.roll.lline) { const [a, b, c2, d2] = U.roll.lline; G.line(a, b, c2, d2, 'white', 1); }
   G.unclip();

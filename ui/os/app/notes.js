@@ -116,12 +116,25 @@ const shapedAt = (shape, k0, prev, cur, next, next2, x) => {
   if (shape === 'FALL') return cur * (1 - k * (1 - Math.exp(-4 * u)) / (1 - Math.exp(-4)));
   return cur;
 };
-// a shaped lane's levels as the engine holds them: each step's (a -1 holds the one before it, round the pattern; null: none yet)
-const heldVals = (/** @type {number[]} */ vals) => { const n = vals.length, out = vals.map(() => /** @type {number | null} */ (null));
-  /** @type {number | null} */
-  let last = null; for (let pass = 0; pass < 2; ++pass) for (let s = 0; s < n; ++s) { if (vals[s] >= 0) last = vals[s]; if (pass === 1 || out[s] == null) out[s] = last; } return out; };
+// A blank step holds its previous level. Only a looping lane wraps the
+// last level into the start of the forward pass.
+const heldVals = (/** @type {number[]} */ vals, loop=true) => {
+  /** @type {number|null} */
+  let last=null;
+  if (loop) for (let i=vals.length-1;i>=0;i--) {
+    if (vals[i]>=0) { last=vals[i]; break; }
+  }
+  return vals.map(v=>{
+    if (v>=0) last=v;
+    return last;
+  });
+};
 A.laneShapedAt = shapedAt;
 A.laneShapes = SHAPES;
+A.laneShapeChoices = SHAPES.map((label,i)=>({
+  label,icon:['laneStep','laneGlide','laneCurve','laneRise','laneFall'][i],
+  hint:['Hold','Slide','Round','Climb','Decay'][i],tip:SHAPE_TIPS[label]
+}));
  // (the tests read the curve the screen draws)
 const ZX = [1, 2, 4], ROWH = [9, 12, 16, 22];
 const LP = (/** @type {CommandCtx} */ c) => /** @type {Path} */ ( ['tracks', c.t, 'patterns', c.p, 'lanes']);
@@ -352,7 +365,7 @@ C.defs('notes', [
   { id: 'lane.play', args: { j: 'int', v: 'int' }, label: 'LANE PLAYS', noIcon: 'its label', short: (c, a) => ['LOOP', 'ONCE', 'PING-PONG'][a.v], on: (c, a) => !!c.pat.lanes[a.j] && c.pat.lanes[a.j].play === PLAY[a.v], when: (c, a) => !!c.pat.lanes[a.j],
     tip: (c, a) => ['Play the lane every pass', 'Play the lane once, then hold', 'Play the lane forward, then back'][a.v], gen: (c, r) => { const x = laneArgs(c, r); return x ? Object.assign(x, { v: rnd(r, 3) }) : null; },
     run: (c, a) => c.pat.lanes[a.j].play === PLAY[a.v] ? [] : [O.set(LP(c).concat(a.j, 'play'), PLAY[a.v])] },
-  { id: 'lane.shape', args: { j: 'int' }, label: 'LANE SHAPE', noIcon: 'a choice', when: (c, a) => !!c.pat.lanes[a.j], tip: (c, a) => c.pat.lanes[a.j] ? (c.pat.lanes[a.j].shape || 'STEP') + ' (' + SHAPE_TIPS[c.pat.lanes[a.j].shape || 'STEP'].toLowerCase() + ')' : 'How the lane moves between its steps',
+  { id: 'lane.shape', args: { j: 'int' }, label: 'LANE SHAPE', icon: (c,a)=>A.laneShapeChoices.find(o=>o.label===(a.value || c.pat.lanes[a.j]?.shape))?.icon || 'laneStep', when: (c, a) => !!c.pat.lanes[a.j], tip: (c, a) => c.pat.lanes[a.j] ? (c.pat.lanes[a.j].shape || 'STEP') + ' (' + SHAPE_TIPS[c.pat.lanes[a.j].shape || 'STEP'].toLowerCase() + ')' : 'How the lane moves between its steps',
     value: { path: (c, a) => LP(c).concat(a.j, 'shape'), show: v => Math.max(0, SHAPES.indexOf(v || 'STEP')), unshow: i => SHAPES[i] || 'STEP', choices: () => SHAPES },
     gen: (c, r) => { const x = laneArgs(c, r); return x ? Object.assign(x, { value: SHAPES[rnd(r, SHAPES.length)] }) : null; } },
   { id: 'lane.intensity', args: { j: 'int' }, label: 'LANE INTENSITY', short: 'INTENSITY', noIcon: 'a number', when: (c, a) => !!c.pat.lanes[a.j], tip: (c, a) => INT_TIPS[(c.pat.lanes[a.j] && c.pat.lanes[a.j].shape) || 'STEP'],

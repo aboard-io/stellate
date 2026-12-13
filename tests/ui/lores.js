@@ -1867,7 +1867,9 @@ module.exports = (H, assert) => {
       assert(!K.hits.some(h => h.cmd === 'lane.intensity'), 'STEP: no INTENSITY'); const sh = inView('lane.shape'); assert(sh, 'a SHAPE');
       tap(...H.center(sh)); assert.strictEqual(U.lo.sheet && U.lo.sheet.kind, 'pick', 'SHAPE opens its list'); row('GLIDE');
       assert.strictEqual(V.pattern().lanes[j].shape, 'GLIDE', 'GLIDE'); assert(H.touched.has('lane.shape'), 'the SHAPE by a finger'); H.frames(1);
-      const it = inView('lane.intensity');
+      const graph=hit('lo.n.lgraph'), it=inView('lane.intensity');
+      assert(graph && graph.y+graph.h<=it.y,'graph stays visible while adjusting intensity');
+      assert.deepStrictEqual(LO.optsOf('lane.shape',{j}).map(o=>o.icon),['laneStep','laneGlide','laneCurve','laneRise','laneFall']);
       assert(it, 'an INTENSITY bar'); const i0 = V.pattern().lanes[j].intensity, [cx, cy] = H.center(it); drag(it, cx, cy, cx + it.w / 4, cy);
       assert.notStrictEqual(V.pattern().lanes[j].intensity, i0, 'the INTENSITY moved'); assert(H.touched.has('lane.intensity'), 'the INTENSITY by a finger');
     });

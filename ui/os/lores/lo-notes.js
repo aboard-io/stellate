@@ -438,6 +438,7 @@ function edit(r) {
 }
 
 // ======================================================================= LANES: velocity and the lanes, a finger draws them
+LO.opts['lane.shape'] = () => window.S88App.laneShapeChoices;
 LO.opts['lane.tab'] = () => ['VELOCITY'].concat(V.pattern().lanes.map(l => V.laneDstLabel(l.dst)), ['RELEASE VEL']);
 LO.gets['lane.tab'] = () => U.roll.lane === -2 ? V.pattern().lanes.length + 1 : (U.roll.lane | 0) + 1;   // (RELEASE VEL, -2, listed last)
 /** @param {Rect} r */
@@ -452,24 +453,35 @@ function lanes(r) {
   const vals = j < 0 ? Array.from({ length: len }, (_, s) => { const ns = pat.notes.filter(n => n.s === s); return ns.length ? Math.max(...ns.map(n => j === -2 ? (n.rv == null ? 64 : n.rv) : n.v || 100)) : -1; }) : ln.vals;   // (-2: each note's release velocity, spec 57.7)
   const B = /** @type {LoBtnCell} */ ((cmd, args, label, icon) => ({ btn: { cmd, args, label, icon: icon || null } })), A = { j };
   LO.form('lo.n.ln', { x: r.x + 2, y: r.y + 29, w: r.w - 4, h: r.h - 30 }, [
-    { h: 60, draw: (/** @type {number} */ gx, /** @type {number} */ gy, /** @type {number} */ gw, /** @type {number} */ gh) => {
+    { h: ln?52:60, draw: (/** @type {number} */ gx, /** @type {number} */ gy, /** @type {number} */ gw, /** @type {number} */ gh) => {
       G.fill(gx, gy, gw, gh, 'well'); G.frame(gx, gy, gw, gh, 'wellLine2');
       const sw = gw / len;
-      vals.forEach((v, s) => { if (s % 4 === 0) G.fill(gx + s * sw, gy, 1, gh, s % 16 === 0 ? 'wellLine2' : 'wellLine'); if (v < 0) return; const hh = Math.max(1, Math.round(v / 127 * (gh - 2))); G.fill(gx + s * sw + 1, gy + gh - 1 - hh, Math.max(1, sw - 1), hh, ln && ln.on === 0 ? 'g6' : col); });
+      const bars=ln?.on===0 ? 'g6' : ln?.shape && ln.shape!=='STEP' ? col+'d' : col;
+      vals.forEach((v,s)=>{
+        if (s%4===0) G.fill(gx+s*sw,gy,1,gh,s%16===0?'wellLine2':'wellLine');
+        if (v<0) return;
+        const hh=Math.max(1,Math.round(v/127*(gh-2)));
+        G.fill(gx+s*sw+1,gy+gh-1-hh,Math.max(1,sw-1),hh,bars);
+      });
+      const ps=V.playStep(U.track);
+      if (ps!=null) G.fill(gx+(ps%len)*sw,gy,2,gh,'play');
+      if (ln) V.laneCurve(ln,gx,gy,sw,gh);
       const at = (/** @type {number} */ mx, /** @type {number} */ my) => ({ s: clamp(Math.floor((mx - gx) / sw), 0, len - 1), v: clamp(Math.round((gy + gh - my) / gh * 127), 0, 127) });
       K.region(gx, gy, gw, gh, { id: 'lo.n.lgraph', cursor: 'pencil', cmds: ['lane.set', 'lane.line'], args: A, tip: U.roll.ltool ? 'Draw a line' : 'Draw values',
         down: (mx, my) => { const p = at(mx, my); /** @type {KitDrag} */ (K.drag).p0 = p; if (!U.roll.ltool) C.exec('lane.set', { j, s: p.s, v: p.v }, { merge: 'drag:' + /** @type {KitDrag} */ (K.drag).t0 }); },
         move: (mx, my) => { if (U.roll.ltool) return; const p = at(mx, my); C.exec('lane.set', { j, s: p.s, v: p.v }, { merge: 'drag:' + /** @type {KitDrag} */ (K.drag).t0 }); },
         up: (mx, my, d) => { if (!U.roll.ltool || !d || !d.p0) return; const p = at(mx, my), a = d.p0.s <= p.s ? [d.p0, p] : [p, d.p0]; C.exec('lane.line', { j, s0: a[0].s, s1: a[1].s, v0: a[0].v, v1: a[1].v }); } });
     } },
+    ln ? { row: [
+      { pick:'lane.shape',args:A,label:'SHAPE',showIcon:true },
+      ...(ln.shape && ln.shape!=='STEP' ? [{ bar:'lane.intensity', args:A, label:'INTENSITY', col:'g3',
+        o:{ min:0, max:100, def:50, step:1, fmt:K.pct } }] : [])
+    ] } : null,
     { row: [B('lane.tool', { v: 0 }, 'DRAW', 'pencil'), B('lane.tool', { v: 1 }, 'LINE', 'ruler'), B('lane.ramp', A, 'RAMP'), B('lane.smooth', A, 'SMOOTH')] },
     { row: [B('lane.invert', A, 'INVERT'), B('lane.clear', A, 'CLEAR'), B('lane.randomize', Object.assign({ seed: 1 + (pat.lanes.length * 31 + (j + 2) * 17) % 999 }, A), 'RANDOM'), B('lane.humanize', Object.assign({ seed: 2 + (pat.lanes.length * 37 + (j + 2) * 13) % 997, amount: 8 }, A), 'HUMAN')] },
     ln ? { head: 'THIS LANE' } : null,
     ln ? { row: [{ btn: { cmd: 'lo.sheet', args: { kind: 'laneDst' }, label: 'MOVES ' + V.laneDstLabel(ln.dst), icon: 'caret' } }] } : null,
     ln ? { row: [0, 1, 2].map(v => B('lane.play', { j, v }, null)).concat([B('lane.on', A, 'ON', 'power'), B('lane.remove', A, '', 'trash')]) } : null,
-    // (how it moves between its steps, and how much: lane shapes, NOTES's SHAPE and INTENSITY)
-    ln ? { pick: 'lane.shape', args: A, label: 'SHAPE' } : null,
-    ln && (ln.shape || 'STEP') !== 'STEP' ? { bar: 'lane.intensity', args: A, label: 'INTENSITY', col: 'g3', o: { min: 0, max: 100, def: 50, step: 1, fmt: (/** @type {number} */ v) => Math.round(v) + '%' } } : null,
   ]);
 }
 LO.SHEETS.lanes = () => ({ title: 'LANES', items: [{ label: 'VELOCITY', cmd: 'lane.tab', args: { j: -1 }, on: U.roll.lane === -1 }, { label: 'RELEASE VEL', hint: 'KEY UP', cmd: 'lane.tab', args: { j: -2 }, on: U.roll.lane === -2 }].concat(V.pattern().lanes.map((l, j) => ({ label: V.laneDstLabel(l.dst), hint: l.on === 0 ? 'OFF' : l.play, cmd: 'lane.tab', args: { j }, on: U.roll.lane === j }))) });

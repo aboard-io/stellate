@@ -340,4 +340,9 @@
 {"name":"clipBounce","is":"two play arrows facing one another"},
 {"name":"clipAdvance","is":"step forward from the start mark"},
 {"name":"clipRetreat","is":"step back from the end mark"},
-{"name":"clipTrade","is":"arrows trading sides"}]}]
+{"name":"clipTrade","is":"arrows trading sides"},
+{"name":"laneStep","is":"three levels held until the next step"},
+{"name":"laneGlide","is":"a straight slide between two levels"},
+{"name":"laneCurve","is":"a rounded crest joining the steps"},
+{"name":"laneRise","is":"two ramps climbing to their step levels"},
+{"name":"laneFall","is":"two quick attacks that fade between steps"}]}]

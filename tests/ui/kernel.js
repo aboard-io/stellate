@@ -560,8 +560,19 @@ module.exports = (H, assert) => {
     // GLIDE from the menu: one undo step
     const before = json(M.song);
     H.clickId('lane.shape'); assert(K.menu && K.menu.id === 'lane.shape', 'the shapes open'); H.frames(1);
+    assert.deepStrictEqual(K.menu.opts.map(o=>o.icon),['laneStep','laneGlide','laneCurve','laneRise','laneFall']);
     H.click(...H.center(K.hits.find(x => x.menuItem === 1))); assert(!K.menu);
     assert.strictEqual(p().lanes[j].shape, 'GLIDE');
+    const drawEnd=play=>{
+      const points=[];
+      G.line=(x,y,x2,y2)=>points.push(y2);
+      try { V.laneCurve({vals:[0,-1,127],shape:'GLIDE',intensity:100,play},0,0,12,52); }
+      finally { G.line=line0; }
+      return points.at(-1);
+    };
+    assert.strictEqual(drawEnd('LOOP'),51);
+    assert.strictEqual(drawEnd('ONCE'),1);
+    assert.strictEqual(drawEnd('PINGPONG'),1);
     V.undo(); assert.strictEqual(json(M.song), before, 'one undo for the shape'); assert.strictEqual(p().lanes[j].shape, undefined);
     C.exec('lane.shape', { j, value: 'FALL' }); H.frames(2); assert.strictEqual(p().lanes[j].shape, 'FALL'); assert.strictEqual(H.hit('lane.shape').get(), 4);
     // INTENSITY dragged: values on the way, one undo for the drag
@@ -1496,7 +1507,7 @@ module.exports = (H, assert) => {
     const { pixmap, PACK, packOn, D } = G;
     try {
       const keys = ['noteLower','noteRaise','stepNarrow','stepWiden','rowShorten','rowHeighten','noteHit','noteVelocity','noteTie','noteSlide','noteAccent','noteAccentAll','mixMute', 'mixSolo', 'mixPre', 'mixPost', 'mixThrough', 'mixBypass', 'noteSelect', 'noteCopy', 'noteCut', 'notePaste', 'noteRepeat', 'noteFlip', 'noteReverse', 'noteQuantise', 'noteSplit', 'noteJoin', 'play', 'loop', 'stop', 'rec', 'metro', 'undo', 'redo', 'dup', 'plus', 'del', 'trash', 'pSong', 'pVid', 'full', 'quarterTurn', 'eqBands'];
-      keys.push(...Object.keys(G.ICONS).filter(k => /^(sh|clip)[A-Z]/.test(k)),
+      keys.push(...Object.keys(G.ICONS).filter(k => /^(sh|clip|lane)[A-Z]/.test(k)),
         'pickup', 'dropper', 'magnifier', 'filmFront', 'filmBehind', 'filmSetKey', 'filmDropKey', 'filmSprite');
       // Simulate a pack update adding every button, even drawings unique to Stellate today.
       G.PACK = { icons: Object.fromEntries(keys.map(k => [k, { 12: '' }])), accent: {}, pal: [] };
