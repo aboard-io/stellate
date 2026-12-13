@@ -769,6 +769,110 @@ module.exports = (H, assert) => {
       }
     } finally { V.setSong(start); vid.ui().view = 0; vid.ui().sel = 0; H.frames(1); }
   };
+  T['timeline: older broadcast schedules retain timing, clock, messages and rotation with scene entries'] = async () => {
+    const B=V.channel, wall=B.wall, saved=V.clone(B.boxes()), ui={...vid.ui()}, song=V.clone(M.song);
+    try {
+      H.page('vid'); await vid.load(); await H.tick(2);
+      B.wall=()=>new Date(2025,4,10,16,35).getTime();
+      const legacy=[
+        {bg:'STARS',seed:9,speed:54,k:[100,150,32],kind:'CLOCK',secs:3,crawl:'HEADLINES'},
+        {bg:'BARS',kind:'CARD',text:'NEXT/THE WEATHER',secs:2,wipe:8,every:2},
+        {bg:'PLASMA',kind:'CARD',text:'SKIP',skip:1},
+        {bg:'GRID',kind:'WEATHER',secs:5,wipe:-1}
+      ].map(b=>({...b,music:'SILENCE'}));
+      B.set(legacy);
+      const stored=JSON.parse(JSON.stringify(B.boxes()));
+      const observe=async()=>{
+        const log=[];
+        let now=10000; await B.start(now);
+        for (let n=0;n<7;n++) {
+          B.step(now+500);
+          const st=B.st(), [title,picture,oldTitle,oldPicture]=vid.override.channels;
+          log.push([st.at,st.loop,st.until-now,B.crawl?.text,title.text,picture.gen,picture.cut?.pos,
+            oldTitle.text,oldPicture.gen,oldPicture.speed,oldPicture.k]);
+          now=st.until; B.step(now); await st.pending;
+        }
+        B.stop();
+        return log;
+      };
+      const log=await observe();
+      assert.deepStrictEqual(log.map(row=>row.slice(0,3)),[[0,0,3000],[1,0,2000],[3,0,5000],[0,1,3000],[3,1,5000],[0,2,3000],[1,2,2000]]);
+      assert.strictEqual(log[0][3],'HEADLINES');
+      assert.strictEqual(log[1][4],'NEXT/THE WEATHER');
+      assert.strictEqual(log[1][6],128);
+      assert.strictEqual(log[1][7],B.clock(B.wall()));
+      assert.strictEqual(log[1][8],'STARS');
+      B.set(stored);
+      assert.deepStrictEqual(await observe(),log);
+      C.exec('vid.gen',{ch:1,value:vid.GENS.indexOf('GLOBE')}); C.exec('vid.capture',{ch:1,name:'WORLD'});
+      C.exec('vid.boxBg',{n:1,value:B.backgrounds(1).indexOf('WORLD')});
+      const mixed=await observe();
+      assert.deepStrictEqual(mixed.map(row=>row.slice(0,5)),log.map(row=>row.slice(0,5)));
+      assert.strictEqual(mixed[1][5],'GLOBE');
+    } finally {
+      if (B.on()) B.stop(); B.set(saved); B.wall=wall; V.setSong(song); H.U.vid=ui; H.frames(2);
+    }
+  };
+  T['timeline: playlist keeps Paint, Motion sprites and SPL pictures through a song change and a wipe'] = async () => {
+    const B=V.channel, wall=B.wall, A=window.S88App, ma=A.motion, saved=V.clone(B.boxes()), song=V.clone(M.song);
+    const ui={...vid.ui()}, paint={...A.paint.ui()}, motion={...ma.ui()}, spl={...H.U.spl}, tool=H.U.design.tool;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      const legacy=[{bg:'STARS',kind:'CLOCK',secs:3,skip:0,wipe:5,crawl:'NEWS',music:'SILENCE'},
+        {bg:'CYCLE',kind:'NONE',every:2,secs:5,music:'SILENCE'}, {bg:'GRID',kind:'NONE',skip:1,music:'SILENCE'},
+        {bg:'BARS',kind:'NONE',secs:4,music:'SILENCE'}];
+      B.set(legacy);
+      const before=V.clone(B.boxes());
+      const pick=(n,value)=>C.exec('vid.boxBg',{n,value:B.BACKS.length+value});
+      C.exec('paint.slot',{value:0});
+      C.exec('paint.stroke',{tool:'SOLIDBOX',fg:1,pts:[[30,30],[100,100]]});
+      C.exec('paint.addFrame'); C.exec('paint.stroke',{tool:'SOLIDBOX',fg:2,pts:[[30,30],[100,100]]});
+      C.exec('paint.beats',{value:2});
+      pick(0,0);
+      C.exec('motion.scene',{value:0}); C.exec('motion.new',{independent:1,bars:1});
+      C.exec('motion.add',{kind:'SPRITE',x:160,y:100});
+      pick(1,0);
+      assert(B.boxes()[1].scene.sprites[0]);
+      C.exec('paint.frame',{value:0});
+      C.exec('paint.stroke',{tool:'SOLIDBOX',fg:3,pts:[[30,30],[100,100]]});
+      pick(2,0);
+      const r=await A.splRun((await A.splOpen('pictures/rings')).src); assert(r.ok,r.error);
+      C.exec('vid.capture',{ch:0,name:'RINGS'});
+      C.exec('vid.boxBg',{n:3,value:B.backgrounds(3).indexOf('RINGS')});
+      assert(B.boxes()[3].scene.program.length);
+      const reload=JSON.parse(JSON.stringify(B.boxes()));
+      assert.deepStrictEqual(reload.map(({scene,...b})=>b),before);
+      const frame=(n,ms,prev=-1,p=1)=>{
+        const entry=B.boxes()[n];
+        vid.override=B.videoOf(n===0?{...entry,kind:'NONE'}:entry,B.boxes()[prev],p,ms);
+        assert(vid.step(12)); return vid.checksum();
+      };
+      const a=frame(1,0), b=frame(2,0);
+      assert.notStrictEqual(a,b,'snapshots store different images of the same sprite slot');
+      assert.strictEqual(frame(2,0,1,0),a,'frame(2,0,1,0),a');
+      assert.strictEqual(frame(2,0,1,1),b,'frame(2,0,1,1),b');
+      const half=frame(2,0,1,0.5);
+      const t=60000/M.song.bpm;
+      B.wall=()=>0;
+      const first=frame(0,0), next=frame(0,t);
+      assert.notStrictEqual(first,next,'second cel on beat two');
+      await C.exec('song.init',{}, {confirmed:true}); B.set(reload);
+      assert.strictEqual(frame(1,0),a,'frame(1,0),a'); assert.strictEqual(frame(2,0),b,'frame(2,0),b');
+      assert.strictEqual(frame(2,0,1,0.5),half,'frame(2,0,1,0.5),half');
+      assert.strictEqual(frame(0,t),next,'frame(0,t),next');
+      const clock=()=>B.videoOf(B.boxes()[0]).channels[2].text;
+      const midnight=clock(); B.wall=()=>60000;
+      assert(midnight && clock()!==midnight,'live clock over a saved scene');
+      frame(3,0); assert.deepStrictEqual(vid.override.channels[3].broadcastProgram,reload[3].scene.program);
+      assert.strictEqual(B.boxes()[0].crawl,'NEWS');
+      assert.deepStrictEqual(A.blocksParts.nextOf(0,1),{i:3,loop:1});
+      assert.deepStrictEqual(A.blocksParts.nextOf(0,2),{i:1,loop:2});
+    } finally {
+      B.wall=wall; B.set(saved); vid.override=null; V.setSong(song); H.U.vid=ui; Object.assign(A.paint.ui(),paint);
+      Object.assign(ma.ui(),motion); Object.assign(H.U.spl,spl); H.U.design.tool=tool; H.frames(2);
+    }
+  };
   T['timeline: Blocks follows the actual schedule and returns to the song'] = async () => {
     const B = V.channel, saved = V.clone(B.boxes()), name = M.song.name;
     try {

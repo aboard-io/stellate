@@ -22,11 +22,19 @@ The sequence stores up to 8,000 events across four layers and 1,000 bars. We tes
 
 Changing the layer generator leaves saved pictures alone. Choose **Layer Default** on a clip to follow it again. A saved SPL generator still uses its installed program. Editing that program through the layer’s SPL editor makes a separate copy when the graph changes. Layer effects, position and blend stay with the layer.
 
-**Next steps**
+## Broadcast Playlist
 
-Keep Blocks accessible as a separate broadcast playlist while it still supplies wall-clock scheduling, announcements and automatic rotation. Retire that editor when a playlist of scenes covers those jobs and existing schedules can be opened.
+Use **Sequence** to cut pictures to the bars of a song. For a repeating show, choose **More → Broadcast Playlist**. On the small display choose **Playlist**. Existing Blocks schedules open here automatically in the same browser.
 
-Check each stage with pointer, keyboard, touch, Undo, save and reopen. A first-time player should be able to put a painted title over a moving scene and shorten it without learning about generator selection or channel assignment.
+1. Select a tile or press **+**. Under **Scene**, pick a picture from the song or a built-in generator.
+2. Add a message, clock or weather display. The temperature is simulated. A crawl runs along the bottom. Choose the music, duration and incoming wipe.
+3. Choose how often the entry returns. **Skip** leaves it in the playlist for later. **On Air** starts the rotation. Open Sequence while broadcasting to see what's next. **Off Air** returns to your song.
+
+A playlist keeps its own copy of a scene. If you change your painting, select it again to refresh the copy. A Motion or 3D scene keeps the drawing instructions, backdrop and sprite images it used. A saved SPL generator keeps its pixel program. Two entries can use different versions of the same picture during a wipe.
+
+The playlist lives in this browser, separately from the song disk. Large animations can fill browser storage. If the display says **Unsaved Playlist**, the previous saved version remains on disk. Remove a large entry or choose a built-in generator until the warning clears.
+
+**Still to observe** — Can a first-time player put a painted title over a moving scene and shorten it without coaching?
 
 ## Teaching tools beside the music
 

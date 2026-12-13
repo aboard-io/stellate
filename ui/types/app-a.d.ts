@@ -111,7 +111,7 @@ interface VidCycle { lo: number; hi: number; rate: number; beat: number; rev: nu
 interface VidKara { on: number; t: number; bars: number }
 /** the song's video (song.video) */
 type VidGenerator = Pick<VidChannel,'gen'|'seed'|'speed'|'text'|'font'|'look'|'k'|'prog'> & {name:string};
-interface VidVideo { generators?:VidGenerator[]; v?: number; fps: number; channels: VidChannel[]; master: VidMaster; cues: VidCue[]; clips: (VidClip | null)[]; kara: VidKara; wide?: number }
+interface VidVideo { broadcastLists?:Record<number,Int32Array>; generators?:VidGenerator[]; v?: number; fps: number; channels: VidChannel[]; master: VidMaster; cues: VidCue[]; clips: (VidClip | null)[]; kara: VidKara; wide?: number }
 /** a source's setting: a number up to max (fmt: how it reads) or a choice of opts; lo..hi where RANDOM picks (keep: RANDOM leaves it) */
 interface VidKnob { control?: FaceControl; label: string; max?: number; lo?: number; hi?: number; opts?: string[]; keep?: number; tip: string; fmt?: (v: number) => string }
 /** a source's preset: its name, its settings, its speed */
@@ -336,7 +336,12 @@ interface VideoParts {
 // ======================================================================= blocks.js: BLOCKS, the VSE-88's channel
 /** a box of BLOCKS: a picture (bg, seed, speed, settings), words (kind, text, font, look), a crawl, music, how long (secs,
  *  len, bars), how it comes in (wipe: -1 a cut), how often (every), skipped */
+interface BroadcastScene {
+  name:string; bpm:number; source?:VidGenerator; program?:number[]; clip?:VidClip;
+  list?:number[]; sprites?:Record<number,string>; variation?:VidMangle;
+}
 interface ChannelBox {
+  scene?:BroadcastScene;
   bg: string; seed: number; speed: number; k: number[]; kind: string; text: string; font: string; look: string; crawl: string;
   music: string; secs: number; len: string; bars: number; wipe: number; every: number; skip: number; ad?: string;
 }
@@ -348,7 +353,7 @@ type BoxTextKey = 'bg' | 'kind' | 'font' | 'look' | 'text' | 'crawl' | 'music' |
 type BoxNumKey = 'seed' | 'speed' | 'secs' | 'bars' | 'wipe' | 'every' | 'skip';
 /** BLOCKS on the air (U.channel): the box on and the one before, its start and end, the loop, the log, the song kept */
 interface ChannelState {
-  on: number; at: number; prev: number; t0: number; until: number; loop: number; log: string[]; kept: string | null;
+  previousMs?:number; on: number; at: number; prev: number; t0: number; until: number; loop: number; log: string[]; kept: string | null;
   keptSong?: Song | null; making: number; fails: number; playing: string; pending?: Promise<unknown>;
 }
 /** the chip's crawl */
@@ -361,6 +366,9 @@ interface BlocksChannel {
   WIPE_MS: number; LOG: number; STATION: string;
   first(): ChannelBox[];
   boxes(): ChannelBox[];
+  persisted:boolean;
+  backgrounds(n:number):string[];
+  sceneList(sc:BroadcastScene):Int32Array;
   set(l: Partial<ChannelBox>[]): void;
   wall(): number;
   temp(ms: number): number;
@@ -368,7 +376,7 @@ interface BlocksChannel {
   says(b: ChannelBox): string;
   saysNow(b: ChannelBox): string;
   presetsOf(b: ChannelBox): VidPreset[];
-  videoOf(b: ChannelBox, prev?: ChannelBox | null, p?: number, ms?: number): VidVideo;
+  videoOf(b: ChannelBox, prev?: ChannelBox | null, p?: number, ms?: number, previousMs?:number): VidVideo;
   ADS: BlocksAd[]; adNames(): string[]; adOf(b: Partial<ChannelBox>): BlocksAd; adMs(ad: BlocksAd): number; adPos(ad: BlocksAd, ms: number): number; adVideo(ad: BlocksAd, ms: number): VidVideo;
   thumb(n: number): HTMLCanvasElement | null;
   st(): ChannelState;

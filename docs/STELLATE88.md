@@ -5303,6 +5303,9 @@ On WIPES with no cue the edge row is a line saying SOFT, EDGE and REVERSE belong
 
 ### 43.12 CABLE: the information channel (2026-12-08, as built; rebuilt as BLOCKS in 43.15)
 
+**Current interface (2026-12-13)** — [Broadcast Playlist](SCENES-AND-LOSS.md#broadcast-playlist) reads the original `s88.vse.blocks` entries and can store a scene with each entry. Paint frames, compiled Motion lists and pixel programs belong to the playlist. During a wipe both scenes run on their own clocks. A Motion list may end with a `SPR1` section (0x53505231) after the optional legend. A count of 1–8 precedes the sprites. Each record contains a unique slot number from 0 to 7 and 16,000 words of indexed pixels, four per word, low byte first. The scene reads its own sprite before consulting the shared bank.
+
+
 The VSE-88 did not take the karaoke market. The cards that were sold ended up in the back rooms of cable companies,
 running the information channel overnight. CABLE is that last job. VID's sixth view has SIGN ON / SIGN OFF, the operator's
 LINE, what is on the air and the programme log.

@@ -178,7 +178,7 @@ const loadClips = (s,active) => {
     if (id==null) continue;
     if (slot>=vid.CLIP_SLOTS) residents[slot-vid.CLIP_SLOTS]=id;
     const lv=vid.liveScene?.(s,id); // (a slot a scene plays into: its own clip, or a blank one for the palette; the chip draws the scene over it)
-    const list = lv ? lv.list : null;
+    const list = vid.of(s).broadcastLists?.[id] ?? lv?.list ?? null;
     if ((scenesIn[slot] || null) !== list) { scenesIn[slot] = list; X.scene(slot, list); }
     if (lv) X.sceneTime(slot, lv.t);
     const c = /** @type {VidClip | null} */ (lv ? lv.clip : vid.clips(s)[id] || null); if (slot < clipsIn.length && clipsIn[slot] === c) continue; while (clipsIn.length <= slot) clipsIn.push(null);
@@ -330,7 +330,7 @@ const push = (/** @type {Song} */ s0) => {
       const beats = c.gen === 'CLIP' ? vid.clips(s)[c.clip]?.beats || 0 : 0;
       const variation=/** @type {{variation?:VidMangle,elapsed?:number}} */ (c);
       const change=variation.variation, age=variation.elapsed || 0;
-      const timed=change && (change.rate!==100 || change.offset || change.reverse || change.hold || change.repeat || change.stride || change.alternate || change.flip);
+      const timed=c.broadcast || change && (change.rate!==100 || change.offset || change.reverse || change.hold || change.repeat || change.stride || change.alternate || change.flip);
       // A timed display list needs a private destination. Keep the original
       // sprite bank intact and share resident images where the clocks agree.
       const privateTime=timed && window.S88App.motion.slotScene(s,c.clip)>=0;
@@ -348,10 +348,10 @@ const push = (/** @type {Song} */ s0) => {
       }
       set(P.CLIP_AGE,timed?Math.round(age*65536):-1);
       if (timed) {
-        set(P.CLIP_RATE,cl(change.rate+mo(7),25,400));
-        set(P.CLIP_OFFSET,change.offset); set(P.CLIP_REPEAT,change.repeat);
-        set(P.STRIDE,change.stride); set(P.ALTERNATE,change.alternate); set(P.FLIP,change.flip);
-        set(P.CLIP_REVERSE,change.reverse); set(P.CLIP_HOLD,change.hold);
+        set(P.CLIP_RATE,cl((change?.rate??100)+mo(7),25,400));
+        set(P.CLIP_OFFSET,change?.offset || 0); set(P.CLIP_REPEAT,change?.repeat || 0);
+        set(P.STRIDE,change?.stride || 0); set(P.ALTERNATE,change?.alternate || 0); set(P.FLIP,change?.flip || 0);
+        set(P.CLIP_REVERSE,change?.reverse || 0); set(P.CLIP_HOLD,change?.hold || 0);
       }
       set(P.MIRROR,change?.mirror || 0);
       set(P.HUE_STEP,change?.cycle ? Math.floor(age*change.cycle/4)%255 : 0);
@@ -361,7 +361,9 @@ const push = (/** @type {Song} */ s0) => {
       set(P.ENV_ON, e.on); set(P.A, e.a); set(P.D, e.d); set(P.S, e.s); set(P.R, e.r); set(P.X, cl(c.x + mo(2), -320, 320)); set(P.Y, cl(c.y + mo(3), -200, 200)); set(P.ZOOM, cl(c.zoom + mo(1), 32, 1024));
       // Both sides of a splice can be live generators with different
       // programs and titles. The mix and wipe still belong to the layer.
-      vid.pixOf(s,i,c).forEach((ints,slot)=>{
+      const programs=vid.pixOf(s,i,c);
+      if (vid.override && c.gen==='USER') programs[0]=/** @type {number[]|undefined} */ (c.broadcastProgram) || null;
+      programs.forEach((ints,slot)=>{
         if (bank>=4 && slot!==0) return;
         const key=ints ? ints.join(',') : '', at=bank*3+slot;
         if (key!==pixIn[at]) { pixIn[at]=key; X.prog?.(bank,slot,ints); }

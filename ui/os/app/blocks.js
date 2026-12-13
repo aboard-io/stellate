@@ -43,7 +43,16 @@ B.first = () => [
 /** @type {ChannelBox[] | null} */
 let list = null;
 const load = () => { try { const j = typeof localStorage !== 'undefined' && localStorage.getItem(KEY); const l = j ? JSON.parse(j) : null; if (Array.isArray(l) && l.length) return l.slice(0, B.MAX).map(box); } catch (e) { /* a fresh rundown */ } return B.first(); };
-const save = () => { try { if (typeof localStorage !== 'undefined') localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* kept for this run */ } };
+B.persisted=true;
+const save = () => {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(KEY,JSON.stringify(list));
+    B.persisted=true;
+  } catch (e) {
+    B.persisted=false;
+    Host.say('Could not save this playlist. Changes last only until you close this window.');
+  }
+};
 B.boxes = () => list || (list = load());
 B.set = l => { list = l.slice(0, B.MAX).map(box); save(); thumbs.length = 0; };
 const edit = (/** @type {number} */ n, /** @type {(b: ChannelBox, l: ChannelBox[]) => void} */ f) => { const l = B.boxes(); if (!l[n]) return; f(l[n], l); save(); thumbs[n] = null; };
@@ -127,6 +136,75 @@ B.adVideo = (ad, ms) => {
   v.channels.reverse(); // (made bottom up, as written above; the chip's channel 1 is the top, 43.2)
   return v;
 };
+// Broadcast survives a change of song. Store the actual display list, palette,
+// sprites and pixel instructions, never a slot address in the current song.
+function choices() {
+  const s=B.kept() || M.song, ma=A.motion;
+  const pictures=ma.pictureSlots(s).map((/** @type {number} */ slot)=>{
+    const index=ma.slotScene(s,slot);
+    return {slot,index,name:index<0?vid.clips(s)[slot]?.name || 'PAINT '+(slot+1):ma.sceneTitle(ma.scene(s,index))};
+  });
+  return [...pictures,...(vid.of(s).generators || []).map(source=>({source,name:source.name}))];
+}
+B.backgrounds=n=>{
+  const names=B.BACKS.concat(choices().map(sc=>sc.name)), saved=B.boxes()[n]?.scene;
+  if (saved) names.push(saved.name+' (SAVED)');
+  return names;
+};
+/** @param {number} index @returns {BroadcastScene|undefined} */
+function snapshot(index) {
+  const s=B.kept() || M.song, item=choices()[index];
+  if (!item) return;
+  const bpm=s.bpm || 120, name=item.name;
+  if ('source' in item) {
+    const source=item.source;
+    const program=source.gen==='USER'?vid.pixOf(s,0,{...vid.defChannel(0),...source})[0]:null;
+    return {name,bpm,source,program:program || undefined};
+  }
+  const {slot}=item, live=vid.liveScene?.(s,slot), clip=vid.clips(s)[slot];
+  const variation=vid.variation(s,slot);
+  if (!live) return clip?{name,bpm,clip,variation}:undefined;
+  const list=Array.from(live.list), sprites=/** @type {Record<number,string>} */ ({});
+  // A private backdrop travels with the scene, even for an old sprite slot.
+  list[5]=vid.CLIP_SLOTS;
+  const sc=A.motion.scene(s,item.index);
+  for (const sh of sc.shapes) if (sh.kind==='SPRITE' && sprites[sh.clip]==null) {
+    const px=sh.clip===slot?null:A.paint.frameOf(s,sh.clip,0);
+    sprites[sh.clip]=px?vid.frameTo(px):'';
+  }
+  const base=clip && vid.clipFrames(clip)?.[0];
+  return {name,bpm,list,sprites,variation,clip:{name,pal:live.clip.pal,n:1,data:'',fd:[base?vid.frameTo(base):'']}};
+}
+const compiled=/** @type {WeakMap<BroadcastScene,Int32Array>} */ (new WeakMap());
+B.sceneList=sc=>{
+  const hit=compiled.get(sc);
+  if (hit) return hit;
+  const words=sc.list || [], frames=Object.entries(sc.sprites || {}), stride=vid.CW*vid.CH/4;
+  const out=new Int32Array(words.length+(frames.length?2+frames.length*(1+stride):0));
+  out.set(words);
+  let at=words.length;
+  if (frames.length) {
+    out[at++]=0x53505231; out[at++]=frames.length;
+    for (const [slot,data] of frames) {
+      out[at++]=Number(slot);
+      const px=vid.frameFrom(data);
+      for (let i=0;i<px.length;i+=4) out[at++]=px[i]|px[i+1]<<8|px[i+2]<<16|px[i+3]<<24;
+    }
+  }
+  compiled.set(sc,out);
+  return out;
+};
+/** @param {VidVideo} v @param {ChannelBox} b @param {number} slot @param {number} ms */
+function picture(v,b,slot,ms) {
+  const sc=b.scene, base=chanOf(b,false);
+  if (!sc) return base;
+  if (sc.source) return {...base,...sc.source,broadcastProgram:sc.program};
+  if (!sc.clip) return base;
+  v.clips[slot]=sc.clip;
+  if (sc.list) (v.broadcastLists ||= {})[slot]=B.sceneList(sc);
+  return {...base,gen:'CLIP',clip:slot,k:[],speed:64,broadcast:true,
+    elapsed:Math.max(0,ms)*sc.bpm/15000,variation:sc.variation};
+}
 // ======================================================================= a box as the chip's video
 // Made bottom up, then turned round for the chip, whose channel 1 is the top (43.2): its picture, its words over it
 // (KEYed); in its first second the box before stays at the bottom and this one comes in over it, by its wipe. So on
@@ -134,14 +212,14 @@ B.adVideo = (ad, ms) => {
 const chanOf = (/** @type {ChannelBox} */ b, /** @type {boolean} */ words) => words
   ? Object.assign(vid.defChannel(1), { gen: 'WORDS', text: B.saysNow(b).slice(0, 49), font: b.font, look: b.look, fader: B.saysNow(b) ? 255 : 0, blend: 'KEY', seed: (b.seed | 0) + 1 })
   : Object.assign(vid.defChannel(0), { gen: b.bg, seed: b.seed | 0 || 1, speed: b.speed == null ? 64 : b.speed, k: (b.k || []).slice(0, 8), fader: 255, blend: 'ADD' });
-B.videoOf = (b, prev, p, ms) => {
+B.videoOf = (b, prev, p, ms=0, previousMs=0) => {
   if (b.kind === 'AD') return B.adVideo(B.adOf(b), ms || 0); // (an ad has all four channels: it cuts in, and the box after it cuts or wipes from black)
   if (prev && prev.kind === 'AD') prev = null;
   const v = vid.defVideo(), off = (/** @type {number} */ i) => Object.assign(vid.defChannel(i), { fader: 0 });
   if (prev && p !== undefined && p < 1) {
     const cut = { wipe: b.wipe < 0 ? -1 : b.wipe | 0, pos: Math.round(p * 256) };
-    v.channels = [chanOf(prev, false), chanOf(prev, true), Object.assign(chanOf(b, false), { blend: 'KEY', cut }), Object.assign(chanOf(b, true), { cut })];
-  } else v.channels = [chanOf(b, false), chanOf(b, true), off(2), off(3)];
+    v.channels = [picture(v,prev,9,previousMs+ms), chanOf(prev, true), Object.assign(picture(v,b,8,ms), { blend: 'KEY', cut }), Object.assign(chanOf(b, true), { cut })];
+  } else v.channels = [picture(v,b,8,ms), chanOf(b, true), off(2), off(3)];
   v.channels.reverse();
   v.master = Object.assign(vid.master(M.song), { pulse: 0 });
   return v;
@@ -212,40 +290,48 @@ B.musics = () => ['YOUR SONG'].concat((B.kept() || M.song).scenes.map((sc, i) =>
 // the boxes' commands (ON THE AIR, which drives the chip, is the screen's: os/hires/channel.js)
 /** @type {CommandSpec[]} */
 const BOX_DEFS = [
-  { id: 'vid.boxPick', args: { n: 'int' }, label: 'A BOX', noIcon: 'its tile', tip: (c, a) => 'Open box ' + ((a.n | 0) + 1), on: (c, a) => (vid.ui().box | 0) === (a.n | 0), gen: boxGen(), run: (c, a) => { vid.ui().box = Host.clamp(a.n | 0, 0, B.boxes().length - 1); vid.ui().boxPg = -1; } },
-  { id: 'vid.boxPage', needs: () => (B.pages() > 1 ? null : ['vid.boxAdd', {}]), args: { value: 'int' }, label: 'PAGE OF BOXES', noIcon: 'its number', tip: (c, a) => a.value != null ? 'Page ' + ((a.value | 0) + 1) + ' of the boxes' : 'A page of the boxes',
+  { id: 'vid.boxPick', args: { n: 'int' }, label: 'AN ITEM', noIcon: 'its tile', tip: (c, a) => 'Open item ' + ((a.n | 0) + 1), on: (c, a) => (vid.ui().box | 0) === (a.n | 0), gen: boxGen(), run: (c, a) => { vid.ui().box = Host.clamp(a.n | 0, 0, B.boxes().length - 1); vid.ui().boxPg = -1; } },
+  { id: 'vid.boxPage', needs: () => (B.pages() > 1 ? null : ['vid.boxAdd', {}]), args: { value: 'int' }, label: 'PAGE OF ITEMS', noIcon: 'its number', tip: (c, a) => a.value != null ? 'Page ' + ((a.value | 0) + 1) + ' of the items' : 'A page of the items',
     get: () => B.page(), when: () => B.pages() > 1, gen: (c, r) => B.pages() > 1 ? { value: rnd(r, B.pages()) } : null, run: (c, a) => { vid.ui().boxPg = Host.clamp(a.value | 0, 0, B.pages() - 1); } },
-  { id: 'vid.boxAdd', args: {}, label: 'ADD A BOX', icon: 'plus', tip: 'A new box at the end: a picture, words and music', when: () => B.boxes().length < B.MAX, gen: () => ({}),
-    run: () => { const l = B.boxes(), last = l[l.length - 1], n = l.length; l.push(box({ bg: B.BACKS[n % B.BACKS.length], seed: 1 + n * 7, text: 'BOX ' + (n + 1), music: last ? last.music : 'YOUR SONG' })); save(); vid.ui().box = n; vid.ui().boxPg = -1; } },
-  { id: 'vid.boxDup', args: { n: 'int' }, label: 'DUPLICATE', icon: 'dup', tip: 'A copy of the box, after it', when: () => B.boxes().length < B.MAX, gen: boxGen(),
+  { id: 'vid.boxAdd', args: {}, label: 'ADD AN ITEM', icon: 'plus', tip: 'A new item at the end: a picture, words and music', when: () => B.boxes().length < B.MAX, gen: () => ({}),
+    run: () => { const l = B.boxes(), last = l[l.length - 1], n = l.length; l.push(box({ bg: B.BACKS[n % B.BACKS.length], seed: 1 + n * 7, text: '', music: last ? last.music : 'YOUR SONG' })); save(); vid.ui().box = n; vid.ui().boxPg = -1; } },
+  { id: 'vid.boxDup', args: { n: 'int' }, label: 'DUPLICATE', icon: 'dup', tip: 'A copy of the item, after it', when: () => B.boxes().length < B.MAX, gen: boxGen(),
     run: (c, a) => { const l = B.boxes(), n = a.n | 0; if (!l[n]) return; l.splice(n + 1, 0, box(JSON.parse(JSON.stringify(l[n])))); save(); thumbs.splice(n + 1, 0, thumbs[n] || null); vid.ui().box = n + 1; vid.ui().boxPg = -1; } },
-  { id: 'vid.boxDel', args: { n: 'int' }, label: 'DELETE BOX', icon: 'del', tip: 'Delete the box', when: () => B.boxes().length > 1, gen: boxGen(),
+  { id: 'vid.boxDel', args: { n: 'int' }, label: 'DELETE ITEM', icon: 'del', tip: 'Delete the item', when: () => B.boxes().length > 1, gen: boxGen(),
     run: (c, a) => { const l = B.boxes(), n = a.n | 0; if (!l[n] || l.length < 2) return; l.splice(n, 1); thumbs.splice(n, 1); save(); vid.ui().box = Math.min(n, l.length - 1); vid.ui().boxPg = -1; } },
-  { id: 'vid.boxMove', args: { n: 'int', d: 'int' }, label: 'MOVE BOX', noIcon: 'an arrow', tip: (c, a) => (a.d | 0) < 0 ? 'Move the box earlier' : 'Move the box later', gen: boxGen((c, r) => ({ d: r() < 0.5 ? -1 : 1 })),
+  { id: 'vid.boxMove', args: { n: 'int', d: 'int' }, label: 'MOVE ITEM', noIcon: 'an arrow', tip: (c, a) => (a.d | 0) < 0 ? 'Move the item earlier' : 'Move the item later', gen: boxGen((c, r) => ({ d: r() < 0.5 ? -1 : 1 })),
     when: (c, a) => { const to = (a.n | 0) + ((a.d | 0) < 0 ? -1 : 1); return to >= 0 && to < B.boxes().length; },
     run: (c, a) => { const l = B.boxes(), n = a.n | 0, to = n + ((a.d | 0) < 0 ? -1 : 1); if (!l[n] || to < 0 || to >= l.length) return; [l[n], l[to]] = [l[to], l[n]]; [thumbs[n], thumbs[to]] = [thumbs[to], thumbs[n]]; save(); vid.ui().box = to; vid.ui().boxPg = -1; } },
-  { id: 'vid.boxSkip', args: { n: 'int' }, label: 'SKIP', icon: 'vidSkip', tip: (c,a) => B.boxes()[a.n|0]?.skip ? 'Include this box in the loop again' : 'Skip this box without deleting it', on: (c, a) => !!(B.boxes()[a.n | 0] || {}).skip, gen: boxGen(),
+  { id: 'vid.boxSkip', args: { n: 'int' }, label: 'SKIP', icon: 'vidSkip', tip: (c,a) => B.boxes()[a.n|0]?.skip ? 'Include this item in the loop again' : 'Skip this item without deleting it', on: (c, a) => !!(B.boxes()[a.n | 0] || {}).skip, gen: boxGen(),
     run: (c, a) => { edit(a.n | 0, b => { b.skip = b.skip ? 0 : 1; }); } },
-  pick('vid.boxBg', 'bg', 'PICTURE', () => B.BACKS, 'What the box shows behind its words'),
+  { id:'vid.boxBg',args:{n:'int',value:'int'},label:'SCENE',noIcon:'a choice',
+    tip:'Choose a generator or copy a scene from your song into the playlist',
+    opts:(c,a)=>B.backgrounds(a.n),gen:boxGen((c,r)=>({value:rnd(r,B.BACKS.length)})),
+    get:(c,a)=>{const b=B.boxes()[a.n]; return b?.scene?B.backgrounds(a.n).length-1:Math.max(0,B.BACKS.indexOf(b?.bg));},
+    run:(c,a)=>{
+      const bg=B.BACKS[a.value], scene=bg?null:snapshot(a.value-B.BACKS.length);
+      if (!bg && !scene) return;
+      edit(a.n,b=>{ if (scene) b.scene=scene; else { delete b.scene; b.bg=bg; } });
+    } },
   { id: 'vid.boxPre', args: { n: 'int', value: 'int' }, label: 'PICTURE PRESET', noIcon: 'its name', tip: 'One of the picture\'s presets', get: () => -1, gen: boxGen((c, r) => ({ value: rnd(r, 4) })),
     run: (c, a) => { edit(a.n | 0, b => { const p = B.presetsOf(b)[a.value | 0]; if (p) { b.k = p[1].concat([0, 0, 0, 0, 0, 0, 0, 0]).slice(0, 8); b.speed = p[2]; } }); } },
-  { id: 'vid.boxRandom', args: { n: 'int' }, label: 'RANDOM PICTURE', icon: 'dice', tip: 'A new random picture for the box', gen: boxGen(),
-    run: (c, a) => { edit(a.n | 0, b => { const r = Math.random; b.bg = B.BACKS[rnd(r, B.BACKS.length)]; b.seed = 1 + rnd(r, 9999); b.k = (vid.KNOBS[b.bg] || []).map(d => r() < 0.3 ? 0 : d.opts ? rnd(r, d.opts.length) : (d.lo || 0) + rnd(r, (d.hi || 0) - (d.lo || 0) + 1)).concat([0, 0, 0, 0, 0, 0, 0, 0]).slice(0, 8); }); } },
+  { id: 'vid.boxRandom', args: { n: 'int' }, label: 'RANDOM PICTURE', icon: 'dice', tip: 'A new random picture for the item', gen: boxGen(),
+    run: (c, a) => { edit(a.n | 0, b => { delete b.scene; const r = Math.random; b.bg = B.BACKS[rnd(r, B.BACKS.length)]; b.seed = 1 + rnd(r, 9999); b.k = (vid.KNOBS[b.bg] || []).map(d => r() < 0.3 ? 0 : d.opts ? rnd(r, d.opts.length) : (d.lo || 0) + rnd(r, (d.hi || 0) - (d.lo || 0) + 1)).concat([0, 0, 0, 0, 0, 0, 0, 0]).slice(0, 8); }); } },
   (() => { const d = pick('vid.boxKind', 'kind', 'WORDS', () => B.KINDS, 'Your words, the time, the temperature, none, or an AD'), run = /** @type {(c: CommandCtx, a: CommandArgs) => void} */ (d.run);
     // (made an AD: an ad of its own, and the box as long as the ad runs)
     d.run = (c, a) => { run(c, a); edit(a.n | 0, q => { if (q.kind === 'AD' && !B.ADS.some(x => x.name === q.ad)) { q.ad = B.ADS[(a.n | 0) % B.ADS.length].name; q.len = 'SECONDS'; q.secs = Math.round(B.adMs(B.adOf(q)) / 1000); } }); }; return d; })(),
-  { id: 'vid.boxAd', args: { n: 'int', value: 'int' }, label: 'THE AD', noIcon: 'a choice', tip: 'Which ad the box plays: a short clip for a made-up business', get: (c, a) => Math.max(0, B.adNames().indexOf((B.boxes()[a.n | 0] || {}).ad || '')),
+  { id: 'vid.boxAd', args: { n: 'int', value: 'int' }, label: 'THE AD', noIcon: 'a choice', tip: 'Which ad the item plays: a short clip for a made-up business', get: (c, a) => Math.max(0, B.adNames().indexOf((B.boxes()[a.n | 0] || {}).ad || '')),
     gen: boxGen((c, r) => ({ value: rnd(r, B.ADS.length) })), run: (c, a) => { edit(a.n | 0, q => { q.ad = B.ADS[Host.clamp(a.value | 0, 0, B.ADS.length - 1)].name; q.len = 'SECONDS'; q.secs = Math.round(B.adMs(B.adOf(q)) / 1000); }); } },
   pick('vid.boxFont', 'font', 'FONT', () => vid.facesIn(), 'The face the words are set in'),
   pick('vid.boxLook', 'look', 'LOOK', () => vid.LOOKS, 'How the words are finished'),
-  text('vid.boxText', 'text', 'ITS WORDS', 49, 'What the box says. / starts line 2'),
+  text('vid.boxText', 'text', 'ITS WORDS', 49, 'What the item says. / starts line 2'),
   text('vid.boxCrawl', 'crawl', 'CRAWL', 120, 'A line crawling along the bottom. Empty: none'),
   pick('vid.boxMusic', 'music', 'MUSIC', B.musics, 'What plays: your song, a scene, the band, or silence'),
-  num('vid.boxSecs', 'secs', 'SECONDS', B.SECS[0], B.SECS[1], 'How long the box is on the air'),
-  pick('vid.boxLen', 'len', 'LENGTH', () => B.LENS, 'The box on for its seconds, its bars, or the length of its song'),
-  num('vid.boxBars', 'bars', 'BARS', 1, 128, 'How many bars the box is on, at its music\'s tempo'),
+  num('vid.boxSecs', 'secs', 'SECONDS', B.SECS[0], B.SECS[1], 'How long the item is on the air'),
+  pick('vid.boxLen', 'len', 'LENGTH', () => B.LENS, 'The item on for its seconds, its bars, or the length of its song'),
+  num('vid.boxBars', 'bars', 'BARS', 1, 128, 'How many bars the item is on, at its music\'s tempo'),
   num('vid.boxEvery', 'every', 'EVERY', 1, 8, 'Played every loop, or only every so many'),
-  { id: 'vid.boxWipe', args: { n: 'int', value: 'int' }, label: 'COMES IN', noIcon: 'a choice', tip: 'How the box comes in over the one before', get: (c, a) => ((B.boxes()[a.n | 0] || {}).wipe | 0) + 1,
+  { id: 'vid.boxWipe', args: { n: 'int', value: 'int' }, label: 'COMES IN', noIcon: 'a choice', tip: 'How the item comes in over the one before', get: (c, a) => ((B.boxes()[a.n | 0] || {}).wipe | 0) + 1,
     gen: boxGen((c, r) => ({ value: rnd(r, 33) })), run: (c, a) => { edit(a.n | 0, b => { b.wipe = Host.clamp(a.value | 0, 0, 32) - 1; }); } },
 ];
 C.defs('vid', BOX_DEFS.map(d => { const o = Object.assign({}, d); delete o.range; return o; }));

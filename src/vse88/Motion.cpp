@@ -37,6 +37,7 @@ struct Scene {
   std::vector<SceneKey> cams;
   std::vector<SceneNote> notes;
   std::vector<SceneShape> shapes;
+  std::array<std::vector<uint8_t>, PAINT_SLOTS> sprites; // playlist snapshots, independent on each side of a wipe
   std::vector<uint8_t> legend;  // indexed rows along the bottom, independent of the camera
 };
 
@@ -353,7 +354,7 @@ SceneDraw solidQ(uint8_t *px, std::vector<int32_t> &zb, const SceneShape &sh, co
   return r;
 }
 
-SceneDraw flatQ(uint8_t *px, const SceneShape &sh, const Place &at, const std::array<Clip, CLIP_SLOTS> &clips, int self) {
+SceneDraw flatQ(uint8_t *px, const SceneShape &sh, const Place &at, const std::array<Clip, CLIP_SLOTS> &clips, const Scene &sc) {
   SceneDraw r;
   if (!sh.mask.empty()) {
     r.pixels = spriteQ(px, sh.mask, at, sh.textW, sh.textH, sh.ink.data());
@@ -362,8 +363,9 @@ SceneDraw flatQ(uint8_t *px, const SceneShape &sh, const Place &at, const std::a
   }
   if (sh.kind == 5) {  // SPRITE: the clip memory's picture (its first frame), never the scene's own slot's
     const Clip &k = clips[size_t(sh.clip & 7)];
-    if (sh.clip == self || k.frames.empty()) { r.cost = C_SHAPE; return r; }
-    r.pixels = spriteQ(px, k.frames[0], at);
+    const auto &saved = sc.sprites[size_t(sh.clip & 7)];
+    if (sh.clip == sc.slot || (saved.empty() && k.frames.empty())) { r.cost = C_SHAPE; return r; }
+    r.pixels = spriteQ(px, saved.empty() ? k.frames[0] : saved, at);
     r.cost = C_SHAPE + r.pixels * (at.s == 25600 && at.turn == 0 ? C_SPRITE : C_SPRITE_MOVED);
     return r;
   }
@@ -461,13 +463,28 @@ std::shared_ptr<const Scene> sceneFrom(const int32_t *p, int n) {
     sc->shapes.push_back(std::move(sh));
   }
   // Optional KEY1 plane. Four palette indices per word, low byte first.
-  if (!bad && i < n) {
-    if (get() != 0x4b455931) return nullptr;
+  if (!bad && i < n && p[i] == 0x4b455931) {
+    ++i;
     const int rows = count(96, 1);
-    if (n - i != rows * SW / 4) return nullptr;
-    for (; i < n; ++i) {
+    const int end = i + rows * SW / 4;
+    if (end > n) return nullptr;
+    for (; i < end; ++i) {
       const uint32_t word = uint32_t(p[i]);
       for (int shift = 0; shift < 32; shift += 8) sc->legend.push_back(uint8_t(word >> shift));
+    }
+  }
+  // SPR1 packs the first frame of each referenced sprite, low byte first.
+  if (!bad && i < n) {
+    if (get() != 0x53505231) return nullptr;
+    for (int left = count(PAINT_SLOTS, 1); left > 0; --left) {
+      const int slot = count(PAINT_SLOTS - 1);
+      auto &sprite = sc->sprites[size_t(slot)];
+      if (bad || !sprite.empty() || n - i < CLIP_PIXELS / 4) return nullptr;
+      sprite.reserve(CLIP_PIXELS);
+      for (int k = 0; k < CLIP_PIXELS / 4; ++k) {
+        const uint32_t word = uint32_t(get());
+        for (int shift = 0; shift < 32; shift += 8) sprite.push_back(uint8_t(word >> shift));
+      }
     }
   }
   if (bad || i != n) return nullptr;
@@ -492,7 +509,7 @@ SceneDraw sceneDraw(const Scene &sc, int64_t T, const std::array<Clip, CLIP_SLOT
   uint64_t cost = 0;
   for (const auto &sh : sc.shapes) {
     const Place at = placeQ(sh, poseQ(sh, tt, sc.notes));
-    const SceneDraw r = sh.kind >= FLAT_KINDS ? solidQ(px, zb, sh, at, cam) : flatQ(px, sh, at, clips, sc.slot);
+    const SceneDraw r = sh.kind >= FLAT_KINDS ? solidQ(px, zb, sh, at, cam) : flatQ(px, sh, at, clips, sc);
     all.pixels += r.pixels, all.tris += r.tris, cost += r.cost;
   }
   if (!sc.legend.empty()) {

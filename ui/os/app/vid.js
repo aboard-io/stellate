@@ -361,7 +361,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id:'vid.timeMenu',args:{open:'fn?'},label:'ZOOM',icon:'caret',tip:'Choose how many bars to show',gen:()=>({}),run:(c,a)=>a.open?.() },
   { id:'vid.scenes',args:{open:'fn?'},label:'SCENES',icon:'filmMotion',tip:'Open a picture or start a new scene',gen:()=>({}),run:(c,a)=>a.open?.() },
   { id:'vid.more',args:{open:'fn?'},label:'MORE',icon:'caret',tip:'Clip storage, cue list, generator settings and broadcast tools',gen:()=>({}),run:(c,a)=>a.open?.() },
-  { id: 'vid.view', args: { value: 'int' }, label: 'VID VIEW', noIcon: 'a choice', tip: (c, a) => a.value != null ? 'Show ' + vid.VIEWS[Host.clamp(a.value | 0, 0, NV - 1)] : 'What the right side shows',
+  { id: 'vid.view', args: { value: 'int' }, label: 'VID VIEW', noIcon: 'a choice', tip: (c, a) => a.value != null ? 'Show ' + (vid.VIEWS[a.value]==='BLOCKS'?'Broadcast Playlist':vid.VIEWS[Host.clamp(a.value | 0, 0, NV - 1)]) : 'What the right side shows',
     get: () => vid.ui().view | 0, gen: (c, r) => ({ value: rnd(r, NV) }), run: (c, a) => { vid.ui().view = Host.clamp(a.value | 0, 0, NV - 1); } },
   // TYPE CARTRIDGE 1 (43.13): in or out of the card's slot (the machine's, not the song's)
   { id: 'vid.cart', args: {}, label: 'TYPE CARTRIDGE', icon: 'vidType', tip: () => vid.cartIn() ? 'Eject Type Cartridge 1. Its eight faces will appear in Sans.' : 'Load Type Cartridge 1 to use its eight faces.',

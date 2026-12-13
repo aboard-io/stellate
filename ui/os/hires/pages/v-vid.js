@@ -127,26 +127,26 @@ function timelineView(c, s) {
   const ex = px + pw + 12, ew = c.x + c.w - 6 - ex;
   const block = V.channel.st();
   if (block.on) {
-    panel(ex, py - 2, ew, ph + 4, 'BLOCKS ON AIR');
+    panel(ex, py - 2, ew, ph + 4, 'PLAYLIST ON AIR');
     const remaining = Math.max(0, Math.ceil((block.until - K.now()) / 1000));
-    K.label('vid.tl.clock', ex + 12, py + 48, ew - 24, 'BOX ' + (block.at + 1) + '   ' + remaining + ' SEC LEFT', 'ink', 'title');
+    K.label('vid.tl.clock', ex + 12, py + 48, ew - 24, 'ITEM ' + (block.at + 1) + '   ' + remaining + ' SEC LEFT', 'ink', 'title');
     K.label('vid.tl.air', ex + 12, py + 76, ew - 24, 'Blocks runs on its own clock. Return to the song to see its cues.', 'ink', 'ui');
     K.button('vid.tl.return', ex + 12, py + 100, 168, 22, { cmd: 'vid.blocksAir', label: 'RETURN TO SONG', primary: true });
     const boxes = V.channel.boxes(), top = py + ph + 12, width = c.w - 16;
     const cols = K.cols(px + 10, width - 20, [100, '2fr', '2fr', '2fr', 114], 8);
     G.fill(px, top, width, 24, 'g2');
-    ['BOX', 'PICTURE', 'MUSIC', 'TRANSITION', 'LENGTH'].forEach((text, j) =>
+    ['ITEM', 'SCENE', 'MUSIC', 'TRANSITION', 'LENGTH'].forEach((text, j) =>
       K.label('vid.tl.head' + j, cols[j][0], top + 12, cols[j][1], text, 'g12', 'small'));
     const rowH = Math.floor((c.y + c.h - top - 30) / 5);
     let item = /** @type {{i: number; loop: number} | null} */ ({ i: block.at, loop: block.loop });
     for (let n = 0; n < 5 && item && boxes[item.i]; ++n) {
       const i = item.i, b = boxes[i], y = top + 24 + n * rowH, id = 'vid.tl.block' + n;
       G.fill(px, y, width, rowH - 1, !n ? 'select' : K.isHover(id) ? 'white' : n % 2 ? 'g12' : 'g13');
-      const title = b.kind === 'AD' ? V.channel.adOf(b).name : b.bg + (b.kind === 'NONE' ? '' : ' / ' + b.kind);
+      const title = b.kind === 'AD' ? V.channel.adOf(b).name : (b.scene?.name || b.bg) + (b.kind === 'NONE' ? '' : ' / ' + b.kind);
       const length = b.music === 'SILENCE' || !b.len || b.len === 'SECONDS' ? b.secs + ' SEC' : b.len === 'SONG' ? 'SONG' : b.bars + ' BARS';
       const cells = [(n ? '' : 'ON AIR  ') + (i + 1), title, b.music || 'YOUR SONG', b.wipe < 0 ? 'CUT' : vid.wipeName(b.wipe), length];
       cells.forEach((text, j) => K.elide(id + '.' + j, cols[j][0], y + rowH / 2, cols[j][1], text, n ? 'ink' : 'white', 'ui'));
-      K.region(px, y, width, rowH - 1, { id, cmd: 'vid.boxPick', args: { n: i }, cursor: 'finger', tip: 'Edit box ' + (i + 1),
+      K.region(px, y, width, rowH - 1, { id, cmd: 'vid.boxPick', args: { n: i }, cursor: 'finger', tip: 'Edit item ' + (i + 1),
         click: () => { C.exec('vid.boxPick', { n: i }); C.exec('vid.view', { value: vid.VIEWS.indexOf('BLOCKS') }); } });
       item = window.S88App.blocksParts.nextOf(i, item.loop);
     }
@@ -1056,7 +1056,7 @@ function wipes(x, y, w, h, s) {
 /** @param {number} x @param {number} y @param {number} w @param {number} h */
 function blocks(x, y, w, h) {
   const B = V.channel, list = B.boxes(), ui = vid.ui(), st = B.st();
-  panel(x, y, w, h, 'BLOCKS');
+  panel(x, y, w, h, 'PLAYLIST');
   K.button('vid.blocksAir', x + w - 112, y + 3, 104, 18, { cmd: 'vid.blocksAir', label: st.on ? 'OFF AIR' : 'ON AIR', icon: 'power', col: 'rec' });
   const cols = 3, tw = Math.floor((w - 16) / cols), th = Math.round((tw - 6) * 0.625) + 16, rows = 2, per = cols * rows;
   const sel = Host.clamp(ui.box | 0, 0, Math.max(0, list.length - 1)), pg = B.page(), items = list.length < B.MAX ? list.length + 1 : list.length;
@@ -1066,19 +1066,19 @@ function blocks(x, y, w, h) {
     if (n === list.length) { K.button('vid.boxAdd', tx + 2, ty + 2, iw, ih, { cmd: 'vid.boxAdd', icon: 'plus' }); continue; }
     const b = list[n], on = n === sel, air = st.on && st.at === n;
     G.fill(tx, ty, tw - 2, th - 2, on ? 'g14' : 'g11');
-    const th0 = B.thumb(n); if (th0) G.image(th0, tx + 2, ty + 2, iw, ih); else { G.fill(tx + 2, ty + 2, iw, ih, 'black'); K.elide('vid.boxG' + j, tx + 4, ty + 2 + ih / 2, iw - 4, b.kind === 'AD' ? 'AD' : b.bg, 'g8', 'small', 'center'); }
+    const th0 = B.thumb(n); if (th0) G.image(th0, tx + 2, ty + 2, iw, ih); else { G.fill(tx + 2, ty + 2, iw, ih, 'black'); K.elide('vid.boxG' + j, tx + 4, ty + 2 + ih / 2, iw - 4, b.kind === 'AD' ? 'AD' : b.scene?.name || b.bg, 'g8', 'small', 'center'); }
     if (on || air) G.frame(tx, ty, tw - 2, th - 2, air ? 'rec' : 'amber', 2);
     K.elide('vid.boxN' + j, tx + 2, ty + ih + 9, iw, (n + 1) + ' · ' + (b.kind === 'AD' ? 'AD · ' : '') + b.secs + 'S' + (b.skip ? ' · SKIP' : b.every > 1 ? ' · 1/' + b.every : ''), b.skip ? 'g6' : 'ink', 'small');
-    K.region(tx, ty, tw - 2, th - 2, { id: 'vid.box' + j, cmd: 'vid.boxPick', args: { n }, tip: 'Open box ' + (n + 1) + ', ' + (b.kind === 'AD' ? 'an ad for ' + B.adOf(b).name : b.bg) + (b.kind === 'AD' ? '' : b.kind === 'CARD' && b.text ? ' with its words' : b.kind === 'NONE' ? '' : ' with the ' + (b.kind === 'CLOCK' ? 'time' : 'weather')) });
+    K.region(tx, ty, tw - 2, th - 2, { id: 'vid.box' + j, cmd: 'vid.boxPick', args: { n }, tip: 'Open item ' + (n + 1) + ', ' + (b.kind === 'AD' ? 'an ad for ' + B.adOf(b).name : b.scene?.name || b.bg) + (b.kind === 'AD' ? '' : b.kind === 'CARD' && b.text ? ' with its words' : b.kind === 'NONE' ? '' : ' with the ' + (b.kind === 'CLOCK' ? 'time' : 'weather')) });
   }
   const pages = B.pages();
   // (each page a button of vid.boxPage: a click with a command, as every control is. The page is the screen's own, not
   // the page of the box picked: with 6, 12 or 18 boxes the last page holds only the tile that adds one)
-  if (pages > 1) K.seg('vid.boxPage', x + w - 8 - pages * 26, y + 26 + rows * th, pages * 26, 14, { items: Array.from({ length: pages }, (_, p) => ({ cmd: 'vid.boxPage', args: { value: p }, label: String(p + 1), icon: null, on: p === pg, tip: 'Page ' + (p + 1) + ' of the boxes' })), font: 'small', idOf: p => 'vid.boxPage' + p });
+  if (pages > 1) K.seg('vid.boxPage', x + w - 8 - pages * 26, y + 26 + rows * th, pages * 26, 14, { items: Array.from({ length: pages }, (_, p) => ({ cmd: 'vid.boxPage', args: { value: p }, label: String(p + 1), icon: null, on: p === pg, tip: 'Page ' + (p + 1) + ' of the items' })), font: 'small', idOf: p => 'vid.boxPage' + p });
   // the box picked
   const b = list[sel]; if (!b) return;
   let ry = y + 26 + rows * th + 18;
-  K.label('vid.boxT', x + 8, ry + 9, 80, 'BOX ' + (sel + 1), 'ink', 'title');
+  K.label('vid.boxT', x + 8, ry + 9, 80, 'ITEM ' + (sel + 1), 'ink', 'title');
   const tc = K.cols(x + 90, w - 98, ['1fr', '1fr', '1fr', '1fr', '1fr'], 3);
   K.button('vid.boxLeft', tc[0][0], ry, tc[0][1], 18, { cmd: 'vid.boxMove', args: { n: sel, d: -1 }, icon: 'left' });
   K.button('vid.boxRight', tc[1][0], ry, tc[1][1], 18, { cmd: 'vid.boxMove', args: { n: sel, d: 1 }, icon: 'right' });
@@ -1097,8 +1097,21 @@ function blocks(x, y, w, h) {
     K.elide('vid.boxAdIs', x + 8, ry + 9, w - 16, 'AN AD, ' + Math.round(B.adMs(ad) / 1000) + 'S: TWO PICTURES, A WIPE, ITS WORDS ON CUES, MOVED', 'g5', 'small'); ry += 22;
     K.elide('vid.boxSays', x + 8, ry + 9, w - 16, 'IT SAYS ' + B.says(b), 'g5', 'small'); ry += 22;
   } else {
-    K.pick('vid.boxBg', cs[0][0], ry, cs[0][1], 18, bb('vid.boxBg', { label: 'PICTURE', lw: 54, opts: B.BACKS }));
-    K.pick('vid.boxPre', cs[1][0], ry, cs[1][1] - 26, 18, bb('vid.boxPre', { label: null, opts: B.presetsOf(b).map(p => p[0]), none: 'PRESET' }));
+    const sceneName=b.scene?.name || b.bg;
+    const width=b.scene?w-42:cs[0][1];
+    K.label('vid.boxSceneLabel',cs[0][0],ry+9,42,'SCENE','ink','ui');
+    K.menuButton('vid.boxBg',cs[0][0]+44,ry,width-44,18,{
+      cmd:'vid.scenes',icon:'caret',label:G.fit(sceneName,width-72,'ui'),menuW:185,cols:2,
+      tip:sceneName+'. Choose a scene to copy into the playlist.',
+      items:()=>{
+        const names=B.backgrounds(sel).slice(0,b.scene?-1:undefined);
+        const item=(/** @type {string} */ label,/** @type {number} */ value)=>({cmd:'vid.boxBg',args:{n:sel,value},label});
+        return [
+          ...(names.length>B.BACKS.length?[{sep:true,label:'FROM THIS SONG'},...names.slice(B.BACKS.length).map((label,i)=>item(label,i+B.BACKS.length))]:[]),
+          {sep:true,label:'GENERATORS'},...B.BACKS.map(item)
+        ];
+      }});
+    if (!b.scene) K.pick('vid.boxPre', cs[1][0], ry, cs[1][1] - 26, 18, bb('vid.boxPre', { label: null, opts: B.presetsOf(b).map(p => p[0]), none: 'PRESET' }));
     K.button('vid.boxRandom', cs[1][0] + cs[1][1] - 22, ry, 22, 18, { cmd: 'vid.boxRandom', args: { n: sel }, icon: 'dice' }); ry += 22;
     K.pick('vid.boxKind', cs[0][0], ry, cs[0][1], 18, bb('vid.boxKind', { label: 'WORDS', lw: 54, opts: B.KINDS }));
     K.pick('vid.boxFont', fc[0][0], ry, fc[0][1], 18, bb('vid.boxFont', { label: null, opts: vid.FONTS.slice(0, vid.cartIn() ? 12 : 4) }));
@@ -1118,7 +1131,7 @@ function blocks(x, y, w, h) {
   { const o = bb('vid.boxWipe', { label: 'IN BY', lw: 54, opts: ['CUT'].concat(vid.WIPES) }), set0 = o.set; // (a wipe picked is seen on the picture at once)
     o.set = (/** @type {number} */ v) => { set0(v); if ((v | 0) > 0) vid.tryWipe((v | 0) - 1, vid.ui().sel | 0, Host.now()); };
     K.pick('vid.boxWipe', x + 8, ry, w - 16, 18, o); } ry += 24;
-  if (ry + 10 < y + h) K.elide('vid.boxNow', x + 8, Math.min(y + h - 10, ry + 9), w - 16, st.on ? 'ON THE AIR: BOX ' + (st.at + 1) + ', LOOP ' + (st.loop + 1) + ' · ' + Math.max(0, Math.ceil((st.until - K.now()) / 1000)) + 'S LEFT' : 'OFF THE AIR. THE PICTURE SHOWS THE BOX PICKED', st.on ? 'rec' : 'g5', 'small');
+  if (ry + 10 < y + h) K.elide('vid.boxNow', x + 8, Math.min(y + h - 10, ry + 9), w - 16, !B.persisted ? 'UNSAVED PLAYLIST. REMOVE AN ITEM TO FREE SPACE.' : st.on ? 'ON THE AIR: ITEM ' + (st.at + 1) + ', LOOP ' + (st.loop + 1) + ' · ' + Math.max(0, Math.ceil((st.until - K.now()) / 1000)) + 'S LEFT' : 'OFF THE AIR. PREVIEW THE SELECTED ITEM', st.on ? 'rec' : 'g5', 'small');
 }
 
 // under the picture: FULL SCREEN, and the chip's load (read only: what the next frame costs, and the frame rate that

@@ -23,9 +23,20 @@ const { B, box, save, edit, hash, thumbs, log, nextOf, ahead, music, rnd, boxGen
 /** @type {VidVideo | null} */
 let shown = null;
 let shownKey = '';
+/** @type {BroadcastScene|undefined} */ let shownScene;
 let shownAt = 0;
-B.preview = (/** @type {number} */ n) => { const b = B.boxes()[n]; if (!b) return null; const k = n + JSON.stringify(b) + B.saysNow(b); if (k !== shownKey) { shownKey = k; shownAt = K.now(); shown = B.videoOf(b); grabFor = n; grabAt = b.kind === 'AD' ? -20 : 0; }
-  return b.kind === 'AD' ? B.videoOf(b, null, undefined, K.now() - shownAt) : shown; }; // (an ad plays, from its start, while its box is the one picked)
+B.preview = n => {
+  const b=B.boxes()[n];
+  if (!b) return null;
+  const key=n+JSON.stringify({...b,scene:undefined});
+  if (key!==shownKey || shownScene!==b.scene) {
+    shownScene=b.scene; shownKey=key; shownAt=K.now(); shown=B.videoOf(b);
+    grabFor=n; grabAt=b.kind==='AD'?-20:0;
+  }
+  // The wall clock can change without restarting the scene behind it.
+  return b.kind==='AD' || b.kind==='CLOCK' || b.kind==='WEATHER' || b.scene?.clip ?
+    B.videoOf(b,null,undefined,K.now()-shownAt) : shown;
+};
  let grabFor = -1, grabAt = 0;
 B.grab = () => {
   if (grabFor < 0 || !vid.ready()) return;
@@ -46,21 +57,22 @@ B.bandFor = (/** @type {{ music: string }} */ b, /** @type {number} */ n, /** @t
 const show = async (/** @type {number} */ n, /** @type {number} */ loop, /** @type {number} */ now) => {
   const st = B.st(), b = B.boxes()[n]; if (!b) return;
   grabFor = n; grabAt = -40; // (its tile's picture taken once its wipe in is done)
+  st.previousMs=now-st.t0;
   st.prev = st.at; st.at = n; st.loop = loop; st.t0 = now; st.until = now + Host.clamp(b.secs | 0, B.SECS[0], B.SECS[1]) * 1000;
   B.crawl = b.crawl ? { text: b.crawl.toUpperCase().slice(0, 255), speed: 32, bg: 0x018, fg: 0xFF0 } : null;
-  log(B.clock(B.wall()) + ' BOX ' + (n + 1) + (b.music ? ' · ' + b.music : ''));
+  log(B.clock(B.wall()) + ' ITEM ' + (n + 1) + (b.music ? ' · ' + b.music : ''));
   // the next box's band song, made while this one plays
   const nx = nextOf(n, loop); if (nx && /^BAND: /.test(B.boxes()[nx.i].music)) B.bandFor(B.boxes()[nx.i], nx.i, nx.loop);
   st.making = 1;
   try { await music(b, n, loop); st.fails = 0; if (b.len && b.len !== 'SECONDS' && st.on && st.at === n) st.until = now + B.msOf(b, M.song); }
-  catch (e) { st.fails++; log('(BOX ' + (n + 1) + "'S MUSIC PASSED OVER: " + String(e && /** @type {{ message?: string }} */ (e).message || e).slice(0, 50) + ')'); }
+  catch (e) { st.fails++; log('(ITEM ' + (n + 1) + "'S MUSIC PASSED OVER: " + String(e && /** @type {{ message?: string }} */ (e).message || e).slice(0, 50) + ')'); }
   finally { st.making = 0; }
 };
 // every frame of the screen: the box's picture (its wipe in, its clock), and on to the next when its time is up
 B.step = (/** @type {number} */ now) => {
   const st = B.st(); if (!st.on) return false;
   const l = B.boxes(), b = l[st.at];
-  if (b) { const prev = l[st.prev], p = (now - st.t0) / B.WIPE_MS; vid.override = B.videoOf(b, prev && st.prev !== st.at && b.wipe >= 0 ? prev : null, p, now - st.t0); }
+  if (b) { const prev = l[st.prev], p = (now - st.t0) / B.WIPE_MS; vid.override = B.videoOf(b, prev && st.prev !== st.at && b.wipe >= 0 ? prev : null, p, now - st.t0, st.previousMs); }
   if (st.making || now < st.until) return false;
   const nx = nextOf(st.at, st.loop);
   if (!nx) { B.stop(); return false; }
@@ -69,7 +81,7 @@ B.step = (/** @type {number} */ now) => {
 };
 B.start = (/** @type {number} */ now) => {
   const st = B.st(); if (st.on) return;
-  const l = B.boxes(); if (!l.some(b => !b.skip)) { Host.say('Every box is skipped: nothing to put on the air'); return; }
+  const l = B.boxes(); if (!l.some(b => !b.skip)) { Host.say('Every item is skipped: nothing to put on the air'); return; }
   st.kept = M.songJSON ? M.songJSON() : JSON.stringify(M.song); st.keptSong = null;
   st.on = 1; st.at = -1; st.prev = -1; st.loop = 0; st.log = []; st.fails = 0; st.playing = '';
   log(B.clock(B.wall()) + ' ON THE AIR');
@@ -81,7 +93,7 @@ B.start = (/** @type {number} */ now) => {
 // BLOCKS' commands are the core's (os/app/blocks.js); ON THE AIR stays here: it puts the chip on the air
 /** @type {CommandSpec[]} */
 const DEFS = [
-  { id: 'vid.blocksAir', args: {}, label: 'ON AIR', icon: 'power', tip: 'Play the boxes in order, in a loop. Your song comes back after', on: () => B.on(), gen: () => ({}),
+  { id: 'vid.blocksAir', args: {}, label: 'ON AIR', icon: 'power', tip: 'Loop the playlist. Stop to return to your song.', on: () => B.on(), gen: () => ({}),
     run: () => { if (B.on()) B.stop(); else B.start(K.now()); } },
 ];
 C.defs('vid', DEFS.map(d => { const o = Object.assign({}, d); delete o.range; return o; }));
