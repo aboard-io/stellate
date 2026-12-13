@@ -46,6 +46,7 @@ const blocks = () => FAMILIES.map(f => {
 let draft=null;
 /** @param {HelpTutorial} t */
 function start(t) {
+  framed='';
   if (A.course()) C.exec('course.stop',{});
   if (A.lessonStop) A.lessonStop();
   Object.assign(U.help,{tut:t.key,step:0,started:Host.now(),ready:false,mistake:''});
@@ -53,7 +54,7 @@ function start(t) {
   if (t.page) Host.go(t.page);
 }
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, stepReady:()=>false,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteScroll:start=>start, stepReady:()=>false,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -114,7 +115,26 @@ H.stepGoal=()=>{
     hint:s.cmd==='step.slide'?'Drag a marked note up or down. A slide needs two different pitches.':''};
   return {...goal,focus:'st.slide',marks:moves.map(n=>n.s),count:Number(moves.some(n=>n.g))};
 };
+// Reveal the target once on entry or zoom. Subsequent pans are the player's.
+let framed='';
+H.noteScroll=(start,visible)=>{
+  const part=H.step()?.part;
+  if (!part?.range || H.partAction(part)) { framed=''; return start; }
+  const key=[U.help.tut,U.help.step,U.lo.on,visible].join('/');
+  if (key===framed) return start;
+  framed=key;
+  const [first,last]=part.range;
+  if (first-1>=start && last<=start+visible) return start;
+  return Math.floor((first-1+last-visible)/2);
+};
 H.stepReady=()=>{
+  // Watchers see commands before dispatch. Read the resulting pattern so
+  // moving a note, changing parts and Undo all update the lesson.
+  const part=H.step()?.part;
+  if (part?.range) {
+    const [first,last]=part.range;
+    return !H.partAction(part) && C.ctx().pat.notes.some(n=>n.s>=first-1 && n.s<last);
+  }
   const steps=H.stepGoal();
   if (steps) return steps.count===steps.total;
   const goal=H.drumGoal();
@@ -182,6 +202,15 @@ const meets = (s, id, args) => {
 C.watchers.push((id, args) => {
   const s=H.step();
   if (!s || id.startsWith('tutorial.')) return;
+  if (s.part?.range) {
+    if (id==='note.add') {
+      const [first,last]=s.part.range, step=args.notes[0].s;
+      U.help.started=Host.now();
+      U.help.mistake=H.partAction(s.part)?'Wrong pattern. Undo.':step>=first-1 && step<last?'':
+        (step<first-1?'Early.':'Late.')+' Try '+(first===last?'step '+first:first+'–'+last)+'.';
+    } else if (id==='edit.undo' || id==='edit.redo' || id==='track.select' || id.startsWith('note.')) U.help.mistake='';
+    return;
+  }
   if (s.steps) {
     const goal=H.stepGoal();
     U.help.mistake=id===s.cmd && goal && !goal.count && !goal.hint && s.miss ? s.miss : '';

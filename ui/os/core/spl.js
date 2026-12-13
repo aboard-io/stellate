@@ -1111,6 +1111,19 @@
           throw spErr(line,'Use hits with drum.hit and args containing only a pad from 0 to 7.');
         if (opts.part && (![opts.part.k,opts.part.t].every(n=>Number.isInteger(n) && n>=0)))
           throw spErr(line,'Give part a section k and a track t.');
+        if (opts.part) {
+          const {range,separate}=opts.part;
+          if (Object.keys(opts.part).some(k=>!['k','t','separate','range'].includes(k)) ||
+              (separate!==undefined && typeof separate!=='boolean'))
+            throw spErr(line,'Use k, t, separate and range in part. Set separate to true or false.');
+          if (range!==undefined) {
+            if (id!=='note.add' || !Array.isArray(range) || range.length!==2 ||
+                !range.every(n=>Number.isInteger(n) && n>=1 && n<=256) || range[0]>range[1])
+              throw spErr(line,'For note.add, give range a first and last step from 1 to 256.');
+            opts.page ??= 'notes';
+            opts.focus ??= 'roll.grid';
+          }
+        }
         // Derive both displays from one command address. Authors can still
         // override the hint or point to a different control.
         if (id==='track.select' && opts.args?.t!==undefined) {

@@ -162,6 +162,15 @@ module.exports = (H, assert) => {
     } finally { C.exec('tutorial.stop'); C.exec('track.select',{t:original}); H.frames(2); }
   };
 
+  T['help: The Return validates one-based step ranges in SPL'] = () => {
+    const src=range=>'tutorial("When")\nwatch("note.add","Draw.",{part:{k:0,t:2,range:'+range+'}})';
+    for(const invalid of ['[0,1]','[1]','[4,2]','[1,257]','[1,2.5]','"early"']) {
+      const check=A.splInspect(src(invalid));
+      assert(!check.ok && check.line===2 && /range/.test(check.error),invalid);
+    }
+    assert(!A.splInspect(src('[1,4]').replace('note.add','track.select')).ok);
+    assert(A.splInspect(src('[1,1]')).ok);
+  };
   T['help: The Return follows the intended pattern through a detour and Undo'] = async () => {
     await ready();
     const original=V.clone(M.song);
@@ -177,8 +186,27 @@ module.exports = (H, assert) => {
           assert.strictEqual(U.page,s.page);
         }
         if (s.guide) assert(H.texts.some(x=>x.s===s.guide),s.guide);
+        if (s.part?.range) {
+          const [first,last]=s.part.range, grid=H.hit('roll.grid'), frames=[], draw=H.G.frame;
+          H.G.frame=(x,y,w,h,c)=>{if(y===grid.y && c==='amber') frames.push([x,w]); return draw(x,y,w,h,c);};
+          try { H.frames(1); } finally { H.G.frame=draw; }
+          const sw=grid.w/C.ctx().pat.len;
+          assert(frames.some(([x,w])=>Math.abs(x-grid.x-(first-1)*sw)<=1 && Math.abs(w-(last-first+1)*sw)<=1),'only the requested steps are lit');
+          const wrong=first===1?last:first-2;
+          C.exec(s.cmd,{notes:s.try.notes.map(n=>({...n,s:wrong}))}); H.frames(1);
+          assert(!A.help.stepReady() && H.texts.some(t=>t.s.includes(first===1?'Late.':'Early.')));
+          C.exec('edit.undo'); assert(!A.help.stepReady());
+        }
         await C.exec(s.cmd,{...s.try,...s.args},{confirmed:true}); H.frames(2);
-        assert(U.help.ready && U.help.step===i && H.texts.some(t=>t.s==='NEXT'));
+        if (s.part?.range) {
+          C.exec('edit.undo'); assert(!A.help.stepReady());
+          C.exec('edit.redo'); H.frames(1); assert(A.help.stepReady());
+          const [first,last]=s.part.range;
+          C.exec('note.edit',{i:0,s:first===1?last:first-2});
+          assert(!A.help.stepReady(),'moving outside the strip reopens the task');
+          C.exec('edit.undo'); H.frames(1); assert(A.help.stepReady());
+        }
+        assert(A.help.stepReady() && U.help.step===i && H.texts.some(t=>t.s==='NEXT'));
         H.clickId('tut.skip'); H.frames(1);
         assert.strictEqual(U.help.step,i+1);
       }
@@ -192,7 +220,7 @@ module.exports = (H, assert) => {
       const copy=V.clone(M.song);
       C.exec('cell.editNotes',{k:0,t:2}); H.frames(2);
       C.exec('note.add',s.try); H.frames(2);
-      assert(!U.help.ready && U.help.mistake);
+      assert(!A.help.stepReady() && U.help.mistake);
       assert.strictEqual(U.help.step,last,'a note in the opening does not finish the return');
       V.undo(); H.frames(2);
       assert.deepStrictEqual(M.song,copy);
@@ -202,7 +230,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(A.help.partAction(s.part),null);
       assert.deepStrictEqual(M.song,copy,'returning to the pattern leaves the song unchanged');
       C.exec('note.add',s.try); H.frames(2);
-      assert(U.help.ready);
+      assert(A.help.stepReady());
       H.clickId('tut.skip'); H.frames(1);
       assert.strictEqual(U.help.step,last+1);
     } finally { C.exec('tutorial.stop'); C.exec('transport.stop'); V.setSong(original); H.frames(2); }

@@ -343,6 +343,7 @@ function draw(r) {
       tip: tr.name + (on ? ' follows the chords: ' + fo : ' does not follow the chords'), items: () => V.followItems(U.track) }); }
   const vis = Math.max(1, Math.ceil(p.len / ZX[U.roll.zx]));
   if (U.course.target?.pending) U.roll.xs = U.course.target.at - Math.floor(vis/2);
+  if (U.help.tut) U.roll.xs=window.S88App.help.noteScroll(U.roll.xs,vis);
   U.roll.xs = clamp(U.roll.xs, 0, Math.max(0, p.len - vis));
   const subH = !panel && subsOf(ctx).length ? 24 : 0;
   const score = !panel && !U.course.lanes && window.S88App.courseScore();
@@ -385,6 +386,7 @@ let framedStudy = '';
 /** @param {Track} tr @param {HiPattern} p @param {number} x0 @param {number} y0 @param {number} w @param {number} h @param {number} xs @param {number} vis @returns {{ x: number, w: number }} */
 function roll(tr, p, x0, y0, w, h, xs, vis) {
   const s = /** @type {HiSong} */ (M.song), labW = 38, gx0 = x0 + labW, gw = w - labW, sw = gw / vis, gx = gx0 - xs * sw, ctx = C.ctx(), selected = new Set(sel(ctx)), keys = new Set([...selected].map(i=>p.notes[i].n)), words = W.shows(tr);
+  if (U.help.tut) V.tutorialGrid={x:gx,step:sw};
   const target = U.course.target;
   if (target?.pending && rowsOf(p)?.includes(target.pitch) === false) U.roll.fold = 0;
   const folded = rowsOf(p);

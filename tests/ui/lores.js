@@ -89,14 +89,22 @@ module.exports = (H, assert) => {
     } finally { C.exec('tutorial.stop'); V.setSong(original); V.selectTrack(track); }
   });
   T['lo-res: The Return by touch, from Help through the ending and Save As'] = () => lores(async () => {
-    const original=V.clone(M.song), help=window.S88App.help;
+    const original=V.clone(M.song), help=window.S88App.help, {zoom,sx}=U.lo;
     await help.load();
-    const next=()=>{H.frames(1); assert(U.help.ready && H.texts.some(t=>t.s==='NEXT'),'ready at '+U.help.step); tapId('lo.t.next');};
-    const step=()=>{ if (U.help.ready) next(); tapId('lo.t.step'); };
-    const draw=pos=>{
+    const next=()=>{H.frames(1); assert(help.stepReady() && H.texts.some(t=>t.s==='NEXT'),'ready at '+U.help.step); tapId('lo.t.next');};
+    const step=()=>{ if (help.stepReady()) next(); tapId('lo.t.step'); };
+    const draw=()=>{
       step();
-      const h=hit('lo.n.grid');
-      tap(h.x+h.w*pos,h.y+h.h/2);
+      const h=hit('lo.n.grid'), drawFrame=H.G.frame;
+      let lit;
+      H.G.frame=(x,y,w,height,c)=>{
+        if(y===h.y && c==='amber' && w<h.w) lit={x,w};
+        return drawFrame(x,y,w,height,c);
+      };
+      try { H.frames(1); } finally { H.G.frame=drawFrame; }
+      assert(lit,'show the step range on the touch grid');
+      tap(lit.x+lit.w/2,h.y+h.h/2);
+      assert(help.stepReady());
     };
     try {
       K.lint.clear(); K.cmdless.clear();
@@ -105,8 +113,8 @@ module.exports = (H, assert) => {
       step(); tapId('lo.fl.d.0');
       if (K.dialog) tapId('dlg.b1');
       H.frames(2); next(); assert.strictEqual(U.help.step,1);
-      step(); row('3 KEYS'); draw(.08);
-      step(); row('4 PAD'); draw(.52);
+      step(); row('3 KEYS'); draw();
+      step(); row('4 PAD'); draw();
       next(); assert.strictEqual(U.help.step,5);
       step(); tapId('lo.ar.g0'); tapId('lo.np.2'); tapId('lo.np.OK');
       step(); tapId('lo.ar.copy');
@@ -117,13 +125,14 @@ module.exports = (H, assert) => {
       step(); row('COPY NOTES');
       next(); assert.strictEqual(U.help.step,11);
       tapId('lo.t.undo'); assert.strictEqual(help.partAction(help.step().part),'cell.copyNotes');
-      draw(.88); next(); assert.strictEqual(U.help.step,12);
+      U.lo.zoom=2; U.lo.sx=0;
+      draw(); assert(U.lo.sx>0,'scroll to the ending when zoomed in'); next(); assert.strictEqual(U.help.step,12);
       step(); tapId('lo.t.stop');
       next(); assert.strictEqual(U.help.step,13);
       step(); assert(K.dialog && K.edit); tapId('lo.kb.cancel');
       tapId('lo.t.end'); assert(!help.tut()); assert(H.hit('lo.t.bpm'));
       assert.deepStrictEqual([...K.lint.keys(),...K.cmdless],[]);
-    } finally { C.exec('tutorial.stop'); C.exec('transport.stop'); V.setSong(original); }
+    } finally { C.exec('tutorial.stop'); C.exec('transport.stop'); V.setSong(original); Object.assign(U.lo,{zoom,sx}); }
   });
   // every LO-RES view: each page and each of its views in each kind of track, every sheet
   const everyView = function* () {

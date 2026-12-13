@@ -27,6 +27,8 @@ Start with one `tutorial` call followed by one or more `watch` calls. Each takes
 | `touch` | Give a short action label and hint. Supply both for every step to list the tutorial on touch. See [One Picture](mirror.spl) for supported pickers. |
 | `try` | Provide arguments for the automated walkthrough. These do not constrain the player's choices. |
 
+To teach placement while leaving pitch to the player, set `part` on a `note.add` step. For example, `part: {k: 2, t: 2, separate: true, range: [13, 16]}` asks for a note starting on one of the last four steps of a 16-step pattern. The section and track count from zero. The inclusive range uses the step numbers printed on the grid. Both displays highlight the same strip. Moving the last matching note outside it or undoing the copy reopens the task. Omit `separate` when shared notes are welcome.
+
 For section-specific checks, see `part` in [The Return](return.spl). For clip position, tool, fade and trim checks, see [One Picture](mirror.spl). Those checks use the current song, so Undo can change what the guide asks for.
 
 To contribute, save a lowercase, hyphenated filename here. Give the header an optional numeric `order` and a `finish` prompt. Run `npm run spl:index`, then `npm run spl:check` and `node tools/test.mjs '/^help: (SPL|each tutorial)/'`. Include the generated catalog with the source.

@@ -191,8 +191,10 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   // where it opens: the notes in the middle (zoomed to fit: both voices'), else around middle C
   if (U.lo.sy < 0 && fit && span.length) U.lo.sy = Math.max(0, Math.round((Math.min(...span) + Math.max(...span)) / 2) - Math.floor(vr / 2));
   if (U.lo.sy < 0) { const ns = pat.notes.map(n => rows.indexOf(n.n)).filter(i => i >= 0), mid = ns.length ? Math.round((Math.min(...ns) + Math.max(...ns)) / 2) : Math.max(0, rows.indexOf(/** @type {number} */ (rows.find(n => n >= 60)))); U.lo.sy = mid - Math.floor(vr / 2); }
+  if (U.help.tut) U.lo.sx=window.S88App.help.noteScroll(U.lo.sx,vs);
   glide(maxR); U.lo.sx = clamp(U.lo.sx, 0, Math.max(0, pat.len - vs));
   const sy = U.lo.sy, r0 = Math.floor(sy), off = Math.round((sy - r0) * rh), s0 = U.lo.sx, rowY = (/** @type {number} */ i) => gy + gh - (i - r0 + 1) * rh + off, ps = V.playStep(t), now = ps != null ? ps % pat.len : -1;
+  if (U.help.tut) V.tutorialGrid={x:gx-s0*cw,step:cw};
   G.fill(kx, gy, kw, gh, 'g11'); G.fill(gx, gy, gw, gh, 'well');
   G.clip(kx, gy, w, gh);
   for (let i = Math.max(0, r0 - 1); i < Math.min(rows.length, r0 + vr + 2); ++i) {

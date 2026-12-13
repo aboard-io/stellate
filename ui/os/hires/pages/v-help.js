@@ -278,7 +278,13 @@ V.tutorialFocus=(y,w,top)=>{
   }));
   if (target) {
     const label=!top && steps?.focus.startsWith('st.') && K.hits.find(r=>r.id.startsWith('st.l') && r.y===target.y);
-    const x=label ? label.x : target.x, tw=target.x+target.w-x;
+    const range=s?.part?.range, grid=V.tutorialGrid;
+    let x=label ? label.x : target.x, tw=target.x+target.w-x;
+    if (range && grid && s?.part && !H.partAction(s.part) && s.focus==='roll.grid') {
+      const left=Math.max(x,Math.round(grid.x+(range[0]-1)*grid.step));
+      const right=Math.min(x+tw,Math.round(grid.x+range[1]*grid.step));
+      if (right>left) { x=left; tw=right-left; }
+    }
     const row=goal && !top ? target.h/8 : target.h;
     const ty=target.y+(goal && !top ? goal.pad*row : 0), h=Math.min(row,y-ty);
     G.alpha(.7);
