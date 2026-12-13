@@ -751,11 +751,41 @@ window.studioReady=(async () => {
     row([{id:'beats',label:'Beats',min:1,max:64,get:()=>c.beats,set:value=>C.exec('chord.beats',{p,i,value})},btn('deleteChord','Remove chord',()=>C.exec('chord.remove',{p,i}),null,false,{icon:'trash'})]);
   }
   let envIndex=0;
+  function sketchControl(b,key,label,dest,lane,pos) {
+    const pat=pattern(), p=current().pats[t], len=lane?.vals.length||pat.len;
+    const path=['tracks',t,'patterns',p,'lanes'], j=lane?pat.lanes.indexOf(lane):pat.lanes.length;
+    const handles=lane?E.laneHandles(lane):[];
+    const points=Array.from({length:len},(_,i)=>handles.includes(i)?lane.vals[i]:-1);
+    const reset=()=>{
+      if (laneFor(key)) C.exec('lane.remove',{j});
+      else b.set(b.def);
+    };
+    const put=(next,steps=lane?.steps)=>{
+      if(!next.some(v=>v>=0)) return reset();
+      if(t!==path[1] || current().pats[t]!==p) return;
+      const edited=E.sketchLane({dst:dest.id,vals:[],...(steps?{steps}:{})},next);
+      const op=laneFor(key)?O.set([...path,j],edited):O.insert(path,j,edited);
+      Doc.dispatch([op],{merge:'sketch.'+key,label:'SHAPE '+label.toUpperCase()});
+    };
+    surface.loopLength({
+      id:key+'Steps',name:label,unit:'steps',steps:len,linked:!lane?.steps,link:'Part',parent:partLabel(),amount:b.get(),reset,
+      set:value=>{
+        if(lane) C.exec('lane.length',{j,value});
+        else {
+          const initial=Array(value||pat.len).fill(-1);
+          initial[0]=Math.round((b.get()-dest.min)*127/(dest.max-dest.min));
+          put(initial,value);Doc.seal();
+        }
+      }
+    });
+    surface.sketch(b,{steps:len,points,put,position:pos==null?null:takeStep(lane,pos),
+      math:A.notesParts,scope:[t,p,key,len].join('.')});
+  }
   function toneControls() {
     const recorded=pattern().lanes.some(l=>recordedIds.has(l.dst));
     const section='Section '+(index()+1), pos=cursor();
     text(record?(pos==null?'Waiting for '+section:'Recording '+section+' / move a slider'):
-      recorded?'Press '+recordLabel+' to change a take':partLabel()+' / '+spec.group,record?'amber':'white');
+      takes.size?'Double tap to add or remove a point. Drag to shape.':partLabel()+' / '+spec.group,record?'amber':'white');
     if (takes.size) row([btn('record',record?'End take':recordLabel,()=>{
       if (record) return disarm();
       Doc.seal(); record=true;
@@ -772,18 +802,15 @@ window.studioReady=(async () => {
         b.get=()=>values[step]==null?base():Math.round(local.min+(local.max-local.min)*values[step]/127);
         b.valueText=b.get()+', step '+(step+1)+', recorded';
         b.locked=!record;
-        b.set=()=>notice('Press '+recordLabel+' to change this take');
+        b.set=()=>notice('Drag a handle or double tap to add one');
       }
       if (record && local) {
         // A stationary finger also writes a step, even at the base value.
         b.recording=true;
         b.set=v=>{held={key,v};write(key,v);};
       }
-      row([b],local?52:36);
-      if (lane && !record) surface.loopLength({
-        id:key+'Steps',name:label,unit:'steps',steps:lane.vals.length,linked:!lane.steps,link:'Part',parent:partLabel(),
-        set:value=>C.exec('lane.length',{j:pattern().lanes.indexOf(lane),value})
-      });
+      if(local && !record) sketchControl(b,key,label,local,lane,pos);
+      else row([b],local?52:36);
     }
     if (spec.envelopes?.length) {
       const patch=M.song.tracks[t].patch;

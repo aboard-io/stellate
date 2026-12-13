@@ -565,6 +565,7 @@ interface ClipSys { write?(s: string): void | Promise<unknown>; read?(): string 
 /** the editing commands */
 type EditCmd = 'selectAll' | 'cut' | 'copy' | 'paste' | 'undo' | 'redo' | 'left' | 'right';
 interface StudioSurface {
+  sketch(b:object,opts:{steps:number,points:number[],put:(values:number[])=>void,position:number|null,math:object,scope:string}):void;
   envelope(id:string,where:string,e:Env):void;
   lessonFooter(feedback:string,complete:boolean,last:boolean,advance:()=>void):void;
   lessonProgress(title:string,step:number,count:number,complete:boolean,feedback:string):void;
@@ -572,7 +573,7 @@ interface StudioSurface {
   loopRows(rows:{id:string,label:string,parent?:string,track:number,len:number,unit:number,step:number|null,summary?:string,tail?:number,click:()=>void}[]):void;
   sectionLength(number:number,bars:number,presets:number[]|undefined,set:(bars:number)=>void):boolean;
   stepChoices(id:string,steps:number,set:(steps:number)=>void):void;
-  loopLength(o:{id:string,name:string,unit:string,steps:number,linked:boolean,link:string,parent:string,set:(value:number)=>void,initial?:number}):void;
+  loopLength(o:{id:string,name:string,unit:string,steps:number,linked:boolean,link:string,parent:string,set:(value:number)=>void,initial?:number,reset?:()=>void,amount?:number}):void;
   drumPads(pads:{pad:number,label:string,length:number,off:boolean,status:string,icon:string|null}[],pad:number,notes:Note[],pos:number|null,press:(pad:number)=>void):void;
   steps(o:{len:number,onlyHits?:boolean,noteAt:(i:number)=>Note|undefined,padLabel:string,selected:number,pos:number|null,press:(i:number)=>void}):void;
   section(id:string,label:string,click:()=>void,active:boolean,parts:{track:number,notes:Note[],len:number,partLength:number,padSteps?:number[],tick?:number|null}[],pos:Int32Array|null,transition?:string,disabled?:boolean,detail?:string,compact?:boolean):void;

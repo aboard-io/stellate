@@ -116,18 +116,18 @@ A section repeats its patterns for the number of bars you choose. The blue numbe
 Open **Design → Script → Open → All folders → Studios → Acid**. Find this line.
 
 ```spl
-  sliders: [takebar("cut", "Cutoff"), takebar("res", "Resonance"), tone("drive", "Drive")],
+  sliders: [takebar("cut", "Cutoff"), takebar("res", "Resonance"), takebar("fenv", "Env amount"), takebar("drive", "Drive")],
 ```
 
-Try recording the drive on one section. Change `tone("drive", "Drive")` to `takebar("drive", "Drive")`. Change `recordLabel` to `"Record moves"` and press **Run**.
+Change `takebar("drive", "Drive")` to `takebar("age", "Age")` and press **Run**.
 
-With **303 A** open, press **Record moves**, drag Drive and press **End take**. The amber dots show the steps you touched. Choose **Copy section**, then **Clear take**. The copy returns to the song settings. Open section 1 to find the original curve.
+With **303 A** open, double tap the Age graph in two places. Drag a handle, then tap the step count and shorten the loop. **Copy section** gives the copy its own shape. Tap **Reset** on Age and open section 1 to see the original curve. Use `tone("age", "Age")` for a single slider shared by all sections.
 
 The preview starts empty and leaves your Acid draft alone. Use **Save** to keep a song from the preview. Close the preview to return to your code.
 
 To change the bass sound, replace the name inside the quotes in `voice: "ACID BOX"` with `ACID RU` and press **Tab**. Choose **Run** to try ACID RUBBER. For a different drum kit, type `12-` inside the quotes after `kit` and press **Tab**. Move the cursor just after the number in `padbutton(1, "Snare")` to see which sound that pad plays. The label is yours to change.
 
-Try replacing `res` with `fenv` and the label with `Envelope`. Type `fe` inside the first pair of quotes and press **Tab** to complete the key. The editor checks literal controls as you type. A message about `sliders[1]` points to the second slider because SPL counts from zero. **Run** also checks values your script calculates.
+Try replacing `res` with `drive` and the label with `Drive`. Type `dr` inside the first pair of quotes and press **Tab** to complete the key. The editor checks literal controls as you type. A message about `sliders[1]` points to the second slider because SPL counts from zero. **Run** also checks values your script calculates.
 
 ## Choose the lengths players can tap
 
@@ -202,7 +202,7 @@ Import `use "studio"` and build a map named `studio`. The [library](../libraries
 | `timing` | Optionally include `timebar("swing", "Swing")`. |
 | `switches` | For mono voices, choose from `slide`, `accent` and `tie` with `stepbutton(action, label)`. |
 | `group`, `sliders` | For mono voices, a group label and one to four sliders. Use `tone(key, label)` for a setting for that track across sections. Choose `cut`, `res`, `drive`, `fenv`, `age`, `glide`, `width` or `level`. |
-| `takebar(key, label)` in `sliders` | A track setting you can override with a recorded curve in each section. Choose `cut`, `res`, `drive`, `fenv` or `age`. Use a key only once across both slider types. |
+| `takebar(key, label)` in `sliders` | A setting you can sketch with handles or record live. Each curve has its own step count and reset. Choose `cut`, `res`, `drive`, `fenv` or `age`. Use a key only once across both slider types. |
 | `envelopes` | Optional panels for a mono part. `envpanel("filter", "Filter env")` edits the modulation envelope. `envpanel("amp", "Volume env")` edits the first operator’s volume envelope. Both use the graph from Sound. |
 | `recordLabel` | Optional button text up to 14 characters. The default is **Record moves**. The button appears when the studio includes a `takebar`. |
 | `guide` | Optional lesson in Sections. Use `variation()` or supply a title and steps. |

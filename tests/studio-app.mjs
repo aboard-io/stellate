@@ -129,7 +129,7 @@ try {
   await player.locator('#sectionBars3[aria-pressed=true]').waitFor({timeout:4000});
   assert.match(await player.locator('#cyclePad1').getAttribute('aria-label'),/6 loops \+ 6 steps/);
   await close();
-  const custom=src.replace('takebar("fenv", "Env amount"), ','').replace('"ACID"','"TEST"').replace('takebar("cut", "Cutoff")','tone("fenv", "Envelope")')
+  const custom=src.replace('takebar("drive"','tone("drive"').replace('Record moves','Record filter').replace('takebar("fenv", "Env amount"), ','').replace('"ACID"','"TEST"').replace('takebar("cut", "Cutoff")','tone("fenv", "Envelope")')
     .replace('takebar("res", "Resonance")','tone("age", "Age")')
     .replace('padbutton(0, "Kick")','{pad:0,label:"Bass drum",icon:"drumTom"}').replace('stepbutton("tie", "Tie")','').replace(', ]',']');
   const motion=custom.replace('tone("fenv"','takebar("fenv"').replace('tone("drive"','takebar("drive"')

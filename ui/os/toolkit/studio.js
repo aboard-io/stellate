@@ -60,6 +60,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     const geometry='left:'+x/W*100+'%;width:'+w/W*100+'%;top:'+yy*scale+'px;height:'+h*scale+'px';
     if (el.geometry!==geometry) { el.style.cssText=geometry; el.geometry=geometry; }
     if (o.get) {
+      el.style.touchAction=o.sketch?'none':'';
       const value=o.accessible||o;
       for (const [k,v] of Object.entries({min:value.min,max:value.max,now:value.get()})) el.setAttribute('aria-value'+k,v);
       if (o.locked) el.setAttribute('aria-readonly','true');
@@ -91,6 +92,66 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     }
   }
   const btn=(id,label,click,on,disabled=false,extra={})=>({id,label,click,on,disabled,...extra});
+  // One graph per SPL takebar. Double taps are local to a step and never
+  // commit on a cancelled scroll. A drag edits from the initial snapshot.
+  let lastTap;
+  function sketch(b,{steps,points,put,position,math,scope}) {
+    const x=5,w=W-10,h=76, top=y+6, left=x+7, height=h-12, dx=(w-14)/steps;
+    const px=i=>left+i*dx, py=v=>top+height-1-(height-2)*v/127;
+    const value=yy=>K.clamp(Math.round((top+height-1-yy)*127/(height-2)),0,127);
+    const index=xx=>K.clamp(Math.round((xx-left)/dx),0,steps-1);
+    const id=b.id, lane=b.take;
+    const tip=b.help+'. Double tap to add a handle. Drag to shape. Double tap a handle to remove it.';
+    G.well(x,y,w,h,'well');
+    if (position!=null) G.fill(px(position),y+2,dx,h-4,'select');
+    for(let i=0;i<=steps;i++) G.fill(px(i),y+2,1,h-4,i%4?'g3':'g6');
+    G.fill(left,py(64),w-14,1,'g4');
+    if (lane) K.laneCurve(math,lane,left,top,dx,height);
+    if (!points.some(v=>v>=0)) G.fill(left,py((b.get()-b.min)*127/(b.max-b.min)),w-14,2,'white');
+    points.forEach((v,i)=>{
+      if (v<0) return;
+      G.fill(px(i)-5,py(v)-5,11,11,'ink');
+      G.fill(px(i)-4,py(v)-4,9,9,'amber');
+    });
+    let grab=-1;
+    const nearest=(xx,yy)=>{
+      let hit=-1,best=13;
+      points.forEach((v,i)=>{
+        if(v<0) return;
+        const d=Math.hypot(px(i)-xx,py(v)-yy);
+        if(d<best) {best=d;hit=i;}
+      });
+      return hit;
+    };
+    K.region(x,y,w,h,{id,cmd:'lane.set',tip,set:b.set,
+      down(xx,yy){grab=nearest(xx,yy);},
+      move(xx,yy){
+        if(!K.drag?.moved) return;
+        lastTap=null;
+        if(grab<0 && !lane) {
+          b.set(Math.round(b.min+value(yy)*(b.max-b.min)/127));
+          return;
+        }
+        if(grab<0) return;
+        const next=points.slice();
+        next[grab]=-1; next[index(xx)]=value(yy);
+        put(next);
+      },
+      click(xx,yy,d){
+        if(d.moved) return;
+        const now=K.now();
+        if(lastTap?.scope===scope && now-lastTap.time<400 && Math.hypot(xx-lastTap.x,yy-lastTap.y)<14) {
+          lastTap=null;
+          const next=points.slice();
+          if(grab>=0) next[grab]=-1;
+          else next[index(xx)]=value(yy);
+          put(next);
+        } else lastTap={x:xx,y:yy,scope,time:now};
+      }
+    });
+    mirror(id,x,w,h,{...b,help:tip,sketch:true});
+    y+=h+4;
+  }
   // Keep the whole slider draggable, including the curve. Only
   // written steps have squares. The line shows the held values too.
   function takeBar(o,x,w,h) {
@@ -107,8 +168,9 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     });
   }
   function row(items,h=34) {
-    const cols=K.cols(5,W-10,items.map(o=>o.width||'*'),3);
+    const cols=K.cols(5,W-10,items.map(o=>o?.width||'*'),3);
     items.forEach((o,i)=>{
+      if (!o) return;
       const [x,cell]=cols[i];
       // A split button has one footprint and two independent tab stops.
       const w=o.side?cell-35:cell;
@@ -232,14 +294,22 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   function stepChoices(id,steps,set) {
     if (stepLengths) grid(stepLengths.map(n=>btn(id+n,String(n),()=>set(n),n===steps)),4);
   }
-  function loopLength({id,name,unit,steps,linked,link,parent,set,initial}) {
+  function loopLength({id,name,unit,steps,linked,link,parent,set,initial,reset,amount}) {
     const drum=id==='drumLength';
-    row([btn(drum?'shorterPad':id+'Less','-',()=>set(steps-1),null,steps<=1,{width:42,tip:'Shorten '+name+' loop'}),
-      btn(id,name+' / '+steps+' '+unit,()=>togglePicker(id),choice===id,false,{font:'small'}),
-      btn(drum?'longerPad':id+'More','+',()=>set(steps+1),null,steps>=64,{width:42,tip:'Lengthen '+name+' loop'}),
-      btn(drum?'followKit':id+'Follow',link,()=>set(linked?steps:0),linked,false,{width:55,tip:'Follow '+parent+' length'})],36);
+    const less=btn(drum?'shorterPad':id+'Less','-',()=>set(steps-1),null,steps<=1,{width:42,tip:'Shorten '+name+' loop'});
+    const more=btn(drum?'longerPad':id+'More','+',()=>set(steps+1),null,steps>=64,{width:42,tip:'Lengthen '+name+' loop'});
+    const follow=btn(drum?'followKit':id+'Follow',link,()=>set(linked?steps:0),linked,false,{width:55,tip:'Follow '+parent+' length'});
+    const count=steps+' '+(steps===1?'step':unit);
+    const choose=btn(id,reset?count:name+' / '+count,()=>togglePicker(id),choice===id,false,{font:'small',tip:name+' / '+count});
+    if (reset) {
+      K.elide(id+'.label',6,y+16,96,name,'white','ui');
+      K.label(id+'.value',103,y+16,28,String(amount),'amber','ui','right');
+      row([null,{...choose,width:98,icon:linked?'link':'loop'},
+        btn(id+'Reset','Reset',reset,null,false,{width:62,font:'small',icon:'undo',tip:'Reset '+name})],32);
+      if (choice===id) row([less,{...follow,width:undefined,label:linked?'Following '+parent:'Follow '+parent},more]);
+    } else row([less,choose,more,follow],36);
     if (choice!==id) return;
-    text(linked?name+' follows '+parent+'. Use - or + to unlink.':name+' loops separately. Tap '+link+' to link it.');
+    if (!reset) text(linked?name+' follows '+parent+'. Use - or + to unlink.':name+' loops separately. Tap '+link+' to link it.');
     if (initial && (linked || steps!==initial))
       row([btn('restorePadLength','Restore '+name+' / '+initial+' steps',()=>set(initial),null,false,{icon:'undo',font:'small'})]);
     stepChoices(id,linked?0:steps,set);
@@ -507,7 +577,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     root.addEventListener('scroll',invalidate,{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
-  return {root,draw,mount,ask,envelope,lessonProgress,lessonFooter,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,picker,pickers,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
+  return {root,draw,mount,ask,sketch,envelope,lessonProgress,lessonFooter,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,picker,pickers,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
 };
 })();

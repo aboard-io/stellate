@@ -182,18 +182,25 @@ time to reach the peak and **Release** sets how long the tail lasts after
 you let go. Switch to **Volume env** to shape loudness instead. The graph
 shows the four stages with a short held note.
 
-**Record a sweep.** **Record filter** loops the selected section. Move
-**Cutoff**, **Resonance** or **Env amount**, then press **End take**. Those
-moves repeat with that pattern, one value per step. Amber dots show what
-you wrote. White shows the curve. Blue follows the playing step. Recorded
-sliders name their section. **Copy section** gives the copy its own take.
-Record again to overwrite steps. **Clear take** returns to the part settings.
-**Undo** restores a take. Tap the lit loop arrow to resume song playback.
+**Sketch a sweep.** Under the piano, drag a flat line up or down to set
+the sound for the whole part. Double tap **Resonance** low on the left,
+then high in the middle. Two amber handles appear. The white line rises
+and falls back to the first handle. Play the section and watch the blue
+stripe follow the sound. Drag a handle to change its height or timing.
+Double tap a handle to remove it. **Reset** clears just this curve and
+reveals the part setting again. **Undo** brings the curve back.
 
-**Loop the filter separately.** After **End take**, use the step count under
-each recorded slider. Try 15 steps on Cutoff while the bass repeats after 16.
-The same filter movement lands on a different step each pass. The Resonance
-take keeps its own length. Tap **Part** to follow the bass again.
+**Loop the filter separately.** Tap the step count above the graph.
+Try 15 steps against a 16-step bass. Hear the peak arrive one step
+earlier each time. Set each curve from 1 to 64 steps, or tap **Follow**
+to match the part. The chain icon means their lengths are linked.
+Sketching works on Cutoff, Resonance, Env amount and Drive on either 303.
+
+**Record a sweep.** Press **Record moves** to loop this section. Move a
+slider and press **End take**. The steps you touched become handles.
+Record again to overwrite steps. **Copy section** gives the copy its
+own curves. **Clear take** removes all four curves for this part in this
+section. Tap the lit loop arrow to resume song playback.
 
 **Change the harmony.** Open **Chords** and set the key and scale. **Add
 chord** shows triads whose notes all belong to that scale. In C minor,

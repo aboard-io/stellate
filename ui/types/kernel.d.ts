@@ -16,7 +16,7 @@ interface Note {
   w?: string; ph?: string; cl?: number; rv?: number;
 }
 interface Mangle { type: string; on?: number; p?: Record<string, any>; prog?: number }
-interface Lane { steps?:number; tail?:number[]; dst: string; vals: number[]; play?: string; on?: number; shape?: string; intensity?: number }
+interface Lane { handles?:number[]; steps?:number; tail?:number[]; dst: string; vals: number[]; play?: string; on?: number; shape?: string; intensity?: number }
 interface SubVar { rep: number; notes: Note[] }
 type PanelValue = number | number[] | string;
 interface SubPanel { input?: number[]; src: string; controls: { key: string; value: PanelValue }[] }
@@ -204,6 +204,8 @@ interface S88EditsApi {
   removeMangle(s: Song, t: number, p: number, i: number): Op[];
   moveMangle(s: Song, t: number, p: number, i: number, to: number): Op[];
   addLane(s: Song, t: number, p: number, dst: string, play?: string): Op[];
+  sketchLane(lane: Lane, points: number[]): Lane;
+  laneHandles(lane: Lane): number[];
   setLaneLength(s: Song, t: number, p: number, j: number, steps: number): Op[];
   setLaneVals(s: Song, t: number, p: number, j: number, vals: number[]): Op[];
   // SUBs (k a SUB, v a variant)

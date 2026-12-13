@@ -89,7 +89,7 @@ try {
   await tap('jump1');
   await wait(()=>S88C.ctx().pat?.lanes?.[0]?.steps===14);
   assert.deepEqual(await lane(),take.slice(0,14));
-  await tap('cutStepsFollow');
+  await tap('cutSteps','cutStepsFollow');
   assert.equal((await lane()).length,15);
   assert.deepEqual(errors,[]);
   console.log('Independent cycles, section copy, hidden hits, take trimming, undo and saved lengths passed');

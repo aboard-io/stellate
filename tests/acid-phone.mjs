@@ -44,7 +44,7 @@ try {
   assert.equal(await slider('cut'),'Cutoff');
   await tap('record');
   assert.equal(await slider('cut'),'Cutoff / Section 1');
-  assert.equal(await slider('drive'),'Drive');
+  assert.equal(await slider('drive'),'Drive / Section 1');
   await wait(()=>S88App.playStep(2)!=null);
   const toolbarVisible=()=>p.evaluate(()=>['song','play','undo'].every(id=>{
     const rect=document.getElementById(id).getBoundingClientRect();
@@ -62,7 +62,7 @@ try {
   const take=await lanes();
   assert.equal(await slider('cut','readonly'),'true');
   assert.match(await slider('res','valuetext'),/step [0-9]+, recorded/);
-  assert.equal(await p.evaluate(()=>S88K.hits.find(h=>h.id==='cut').h),52);
+  assert.equal(await p.evaluate(()=>S88K.hits.find(h=>h.id==='cut').h),76);
   await arrow('cut');
   assert.deepEqual(await lanes(),take);
   assert.deepEqual((await lanes()).map(l=>[l.dst,l.vals.some(v=>v>=0)]),[['CUTOFF',true],['RESONANCE',true]]);

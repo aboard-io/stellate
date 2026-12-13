@@ -62,6 +62,9 @@ try {
   await visible(end);
   await p.locator('#cut').tap();
   await visible('cut');
+  const box=await p.locator('#cut').boundingBox();
+  await p.mouse.move(box.x+30,box.y+10);await p.mouse.down();
+  await p.mouse.move(box.x+30,box.y+38);await p.mouse.up();await frames();
   assert.equal(await p.evaluate(()=>S88C.ctx().tr.patch.cut),64);
   assert(await p.locator('#acid header #song').evaluate(el=>el.getBoundingClientRect().top>=0 && el.getBoundingClientRect().bottom<=innerHeight));
   await tap('song');

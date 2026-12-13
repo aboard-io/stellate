@@ -175,12 +175,44 @@ E.deletePattern = (s, t, p) => {
 };
 /** @param {number[]} vals @param {number} len */
 const fit = (vals, len) => Array.from({ length: len }, (_, i) => vals[i] != null ? vals[i] : -1);
+// Store handle positions alongside ordinary GLIDE values. The sound chip
+// reads those values directly, including the return to the first handle.
+E.sketchLane = (lane,points) => {
+  const n=points.length, handles=points.flatMap((v,i)=>v>=0?[i]:[]);
+  const vals=points.slice();
+  handles.forEach((a,j)=>{
+    const b=handles[(j+1)%handles.length], span=(b-a+n)%n||n;
+    for(let k=1;k<span;k++) vals[(a+k)%n]=Math.round(points[a]+(points[b]-points[a])*k/span);
+  });
+  return {...lane,handles,vals,on:1,shape:'GLIDE',intensity:100,play:'LOOP'};
+};
+// A recording or a subsequent step edit can replace the interpolated
+// values. In that case expose the actual written steps as editable points.
+E.laneHandles = lane => {
+  const {handles,vals}=lane;
+  if (handles?.length && lane.play==='LOOP' && lane.shape==='GLIDE' && lane.intensity===100) {
+    const points=vals.map((v,i)=>handles.includes(i)?v:-1);
+    if (O.equal(E.sketchLane(lane,points).vals,vals)) return handles;
+  }
+  return vals.flatMap((v,i)=>v>=0?[i]:[]);
+};
+/** @param {Lane} lane @param {number} len */
+function stretchSketch(lane,len) {
+  if (!lane.handles?.length || E.laneHandles(lane)!==lane.handles) return null;
+  const points=Array(len).fill(-1);
+  for (const i of lane.handles) points[Math.floor(i*len/lane.vals.length)]=lane.vals[i];
+  return {...E.sketchLane(lane,points),on:lane.on??1};
+}
 E.setPatternLength = (s, t, p, len) => {
   const q = s.tracks[t].patterns[p];
   // a SUB past the new end is cut there; one that starts past it goes (its shown notes stay, past the end)
   /** @type {Op[]} */ const subs = [];
   (q.subs || []).forEach((u, k) => { if (u.s >= len) subs.push(O.remove(T(t, 'patterns', p, 'subs'), k)); else if (u.s + u.len > len) subs.push(O.set(T(t, 'patterns', p, 'subs', k, 'len'), len - u.s)); });
-  return [O.set(T(t, 'patterns', p, 'len'), len)].concat(q.lanes.flatMap((l,j)=>l.steps?[]:[O.set(T(t,'patterns',p,'lanes',j,'vals'),fit(l.vals,len))]), subs.reverse());
+  return [O.set(T(t, 'patterns', p, 'len'), len)].concat(q.lanes.flatMap((l,j)=>{
+    if (l.steps) return [];
+    const sketch=stretchSketch(l,len), path=T(t,'patterns',p,'lanes',j);
+    return [sketch?O.set(path,sketch):O.set(path.concat('vals'),fit(l.vals,len))];
+  }), subs.reverse());
 };
 E.clearPattern = (s, t, p) => [O.set(T(t, 'patterns', p, 'notes'), []), O.set(T(t, 'patterns', p, 'lanes'), [])].concat(s.tracks[t].patterns[p].subs ? [O.set(T(t, 'patterns', p, 'subs'), undefined)] : []);
 // a groove (or any pattern) into this one: its notes, its length and its SUBs (none if it has none)
@@ -342,9 +374,10 @@ E.addLane = (s, t, p, dst, play = 'LOOP') => [O.insert(LP(t, p), s.tracks[t].pat
 E.setLaneLength = (s,t,p,j,steps) => {
   const pat=s.tracks[t].patterns[p], lane=pat.lanes[j], len=steps||pat.len;
   const all=lane.vals.concat(lane.tail||[]);
-  const next={...lane,vals:fit(all,len)};
+  const sketch=stretchSketch(lane,len);
+  const next=sketch||{...lane,vals:fit(all,len)};
   if (steps) next.steps=steps; else delete next.steps;
-  if (steps && all.length>len) next.tail=all.slice(len,64); else delete next.tail;
+  if (!sketch && steps && all.length>len) next.tail=all.slice(len,64); else delete next.tail;
   return [O.set(LP(t,p).concat(j),next)];
 };
 E.setLaneVals = (s, t, p, j, vals) => O.equal(s.tracks[t].patterns[p].lanes[j].vals, vals) ? [] : [O.set(LP(t, p).concat(j, 'vals'), vals)];

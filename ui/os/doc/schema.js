@@ -139,7 +139,7 @@ function build(M) {
   S.LANE_PLAY = ['LOOP', 'ONCE', 'PINGPONG'];
   // shape: how it moves between its steps (STEP a level per step; spec "Lane shapes"); intensity: how far the shape goes
   S.LANE_SHAPES = ['STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'];
-  S.lane = obj({ steps: int(0,64,0), tail: arr(int(-1,127,-1),0,64), dst: str(64, 'CUTOFF'), vals: arr(int(-1, 127, -1), 0, 64), play: oneOf(S.LANE_PLAY, 'LOOP'), on: bit(1), shape: oneOf(S.LANE_SHAPES, 'STEP'), intensity: int(0, 100, 50) }, { req: ['dst', 'vals'] });
+  S.lane = obj({ handles: arr(int(0,63,0),0,64), steps: int(0,64,0), tail: arr(int(-1,127,-1),0,64), dst: str(64, 'CUTOFF'), vals: arr(int(-1, 127, -1), 0, 64), play: oneOf(S.LANE_PLAY, 'LOOP'), on: bit(1), shape: oneOf(S.LANE_SHAPES, 'STEP'), intensity: int(0, 100, 50) }, { req: ['dst', 'vals'] });
   // a SUB (section 19): a rectangle of the pattern (steps s..s+len-1, rows lo..hi: notes, or pads on a drum track) with
   // a chain of variants, each played rep loops in turn. The shown variant (sel) is the pattern's own notes inside the
   // rectangle (its stored notes are empty); the others keep theirs, steps from s and rows from lo
