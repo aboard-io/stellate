@@ -39,6 +39,13 @@ pass. This is called polymeter. Tap the step count for quick lengths or
 use **−** and **+** for any length from 1 to 64. All eight drum pads
 share the 808 length.
 
+**Find where the loops meet.** Try 15 steps on **303 A**, 12 on **303 B**
+and 16 on **808**. Tap a step count. These patterns line up on a bar line
+every 15 bars. An eight-bar section restarts them before then. Tap **Fit
+loops** to extend the section to 15 bars. Undo takes it back to eight.
+The button only appears when a longer section can finish every loop
+within the 256-bar limit. **Loop** lets the patterns run freely.
+
 The length belongs to this part in this section. **Copy section** keeps
 the lengths. **Add section** starts at 16. In song playback, each new
 section restarts its parts together. Shortening hides later notes. Extend
@@ -47,6 +54,9 @@ choose **Cancel** to keep them or **Trim** to proceed. Undo restores them.
 
 In the full editor, select the instrument and pattern, then change
 **Notes → Steps**. On the small display use **Notes → Pattern → Steps**.
+Find **Fit loops** in **Arrange → Song Order** or **Arrange → Section**
+on the small display. It counts each assigned pattern at its own step
+rate, including triplets. Tracks set to Rest do not count.
 
 **Add drums.** Open **808** or start with [Pulse](https://3.stellate.app/?studio=pulse)
 for drums alone. Tap a pad to hear it. Choose **Hit** to place or remove hits,

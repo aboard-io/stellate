@@ -19,6 +19,14 @@ try {
   await tap('fewerSteps','part2','partSteps','lengthSteps12');
   assert.deepEqual(await lengths(),[[15,12,16]]);
   assert.equal(await p.locator('#step12').count(),0);
+  await tap('partSteps');
+  assert.match(await p.locator('#fitLoops').getAttribute('aria-label'),/every 15 bars.*section 1 to 15 bars/);
+  await tap('fitLoops');
+  assert.equal(await p.evaluate(()=>S88.song.sections[0].bars),15);
+  assert.equal(await p.locator('#fitLoops').count(),0);
+  assert.deepEqual(await lengths(),[[15,12,16]]);
+  await tap('undo','partSteps');
+  assert.equal(await p.evaluate(()=>S88.song.sections[0].bars),8);
   await tap('play');
   await wait(()=>S88.playSteps[0]===1 && S88.playSteps[1]===2 && S88.playSteps[2]===5);
   await tap('moreSteps');

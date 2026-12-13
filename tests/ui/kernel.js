@@ -337,6 +337,38 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(H.calls.slice(n2).filter(c => c[0] === 'locate').map(c => c[1]), [0], 'the song from section 1, at the bar'); assert(!H.calls.slice(n2).some(c => c[0] === 'stop'), 'no stop');
     H.statusPatch = null; H.clickId('t.stop'); await H.tick(2); assert.strictEqual(V.chart().state, 'STOPPED', 'STOP stops'); U.arrange.follow = 1;
   };
+  T['arrange: Fit loops finds the next shared downbeat and leaves the patterns alone'] = async () => {
+    const saved=V.clone(M.song), before={...U.arrange}, track=U.track;
+    const cycle=window.S88App.sectionCycle;
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      const song=V.clone(M.song), sec=song.sections[0];
+      sec.bars=8;
+      const [a,b,c]=song.tracks;
+      assert.strictEqual(cycle(song,0),null);
+      a.patterns[0].len=15; b.patterns[0].len=12;
+      assert.strictEqual(cycle(song,0).period,15);
+      V.setSong(V.clone(song)); H.page('arrange'); H.frames(2);
+      const patterns=json(M.song.tracks);
+      H.clickId('order.fit'); H.frames(2);
+      assert.strictEqual(M.song.sections[0].bars,15);
+      assert.strictEqual(json(M.song.tracks),patterns);
+      assert(!H.hit('order.fit'));
+      V.undo(); assert.strictEqual(M.song.sections[0].bars,8);
+      sec.bars=16;
+      assert.strictEqual(cycle(song,0).bars,30);
+      sec.repeat=3;
+      assert.strictEqual(cycle(song,0).bars,20);
+      sec.repeat=1; sec.bars=8;
+      a.div=3; b.div=4;
+      assert.strictEqual(cycle(song,0).period,5);
+      assert.strictEqual(cycle(song,0).bars,10);
+      c.patterns[0].len=61;
+      assert(cycle(song,0).bars>256);
+      E.sceneOf(song,0).pats[2]=-1;
+      assert.strictEqual(cycle(song,0).bars,10);
+    } finally { V.setSong(saved); V.selectTrack(track); Object.assign(U.arrange,before); }
+  };
   T['arrange: Song Order moves a section with its own transition and keeps linked uses independent'] = async () => {
     const saved=V.clone(M.song), before={...U.arrange};
     const click=id=>{H.wait(450); H.clickId(id); H.frames(2);};

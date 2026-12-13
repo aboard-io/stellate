@@ -114,12 +114,16 @@ function section(r, p) {
   /** @type {LoBtnCell} */
   const B = (cmd, args, label, icon, o) => ({ btn: Object.assign({ cmd, args, label, icon: icon || null }, o || {}) });
   const other=E.sceneSections(s,k).filter(i=>i!==k).map(i=>i+1);
+  const cycle=window.S88App.sectionCycle(s,k);
   const rows = /** @type {LoRow[]} */ ([
     { row: [B('section.select', { k: k - 1 }, '', 'left', { w: 30 }), { draw: (xx, y, ww, h) => { G.fill(xx, y, ww, h, secCol(k)); G.frame(xx, y, ww, h, 'black'); K.elide('lo.ar.sn', xx + 5, y + h / 2, ww - 10, (k + 1) + '/' + s.sections.length + ' ' + sceneName(k) + (other.length ? '  LINKED TO '+other.slice(0,3).join(', ')+(other.length>3?' +'+(other.length-3):'') : ''), 'ink', 'small'); } }, B('section.select', { k: k + 1 }, '', 'right', { w: 30 })] },
     { row: [B('section.launch', A, 'PLAY HERE', 'play'), B('scene.rename', { i }, 'RENAME', 'rename'), B('scene.color', { i }, 'COLOUR', 'fill')] },
-    { row: [B('section.ghost', A, 'REPEAT', 'scoreRepeat'), B('section.unlink', A, 'UNLINK', 'scoreUnlink'), B('section.remove', A, 'TAKE OUT', 'del'), B('scene.delete', { i }, '', 'trash', { w: 30 })] },
     { row: [{ draw: (xx, y, ww, h) => LO.num('lo.ar.bars', xx, y, ww, h, { cmd: 'section.bars', get: () => (s.sections[k] || {}).bars || 1, set: v => C.exec('section.bars', { k, bars: v }), min: 1, max: 256, step: 1, def: 4, fmt: v => v + (v === 1 ? ' BAR' : ' BARS'), tip: 'How long it plays, in bars', label: 'LENGTH' }) },
+      ...(!cycle?[]:[cycle.aligned || cycle.bars>256
+        ? {label:cycle.aligned?'LOOPS FIT':'OVER 256',col:'g4',w:80}
+        : B('section.bars',{k,bars:cycle.bars},'FIT '+cycle.bars+' BARS',null,{w:80,tip:cycle.tip})]),
       s.progs.length ? B('lo.sheet', { kind: 'sceneProg', k: i }, 'CHORDS: ' + ((s.progs[LO.gets['scene.prog']({ k: i })] || {}).name || 'NONE'), 'chord') : { label: 'NO CHORDS' }], h: 30 },
+    { row: [B('section.ghost', A, 'REPEAT', 'scoreRepeat'), B('section.unlink', A, 'UNLINK', 'scoreUnlink'), B('section.remove', A, 'TAKE OUT', 'del'), B('scene.delete', { i }, '', 'trash', { w: 30 })] },
     { row: [{ label: 'WHAT EACH TRACK PLAYS', col: 'g4', w: '2fr' }, B('lo.alone', {}, 'ALONE', null, { on: alone, col: 'amber', ink: 'ink' })] },
     ...s.tracks.flatMap((t, ti) => { const pi = sc.pats[ti], pat = pi >= 0 ? t.patterns[pi] : null;
       const row = { row: [{ draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => { G.fill(xx, y, ww, h, 'g12'); G.fill(xx, y, K.STRIPE, h, G.TRACK[ti % 8]); K.elide('lo.ar.tn' + ti, xx + 9, y + h / 2, ww - 12, t.name, 'ink', 'small'); } },

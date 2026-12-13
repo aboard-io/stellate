@@ -383,6 +383,22 @@ module.exports = (H, assert) => {
       });
     } finally { Object.assign(A.motion.ui(),old); Object.assign(U.spl,saved); U.design.tool=tool; }
   };
+  T['lo-res: Fit loops stretches the section by touch'] = async () => {
+    const before=V.clone(M.song), track=U.track, saved={...U.arrange};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(1);
+      C.exec('pattern.len',{value:12});
+      C.exec('section.bars',{k:0,bars:4});
+      await lores(async()=>{
+        LO.go('arrange'); view('arrange','section'); H.frames(2);
+        const button=K.hits.find(h=>h.cmd==='section.bars' && h.args?.bars===6);
+        assert(button,K.hits.map(h=>h.id).join(' '));
+        tapId(button.id);
+        assert.strictEqual(M.song.sections[0].bars,6);
+        V.undo(); assert.strictEqual(M.song.sections[0].bars,4);
+      });
+    } finally { V.setSong(before); V.selectTrack(track); Object.assign(U.arrange,saved); }
+  };
   T['lo-res: Arrange offers a first pattern and a private copy below two sections'] = async () => {
     const before=V.clone(M.song), t=U.track, saved={...U.arrange};
     try {

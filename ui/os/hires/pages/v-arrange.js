@@ -65,7 +65,8 @@ function orderPanel(x,y,w,h,at,starts,playing) {
   K.label('order.title',x,y+7,w,'SONG ORDER','ink','head');
   K.label('order.total',x,y+24,w,E.songBars(s)+' BARS','g4','small');
   K.label('order.bars',x,y+24,w,'START','g4','small','right');
-  const rowH=19, visible=Math.floor((h-178)/rowH), lh=visible*rowH+1;
+  const cycle=window.S88App.sectionCycle(s,at);
+  const rowH=19, visible=Math.floor((h-178-(cycle?23:0))/rowH), lh=visible*rowH+1;
   const scroll=K.scrolls['order.list'] ||= {v:0};
   if (lastSection!==at) {
     if (at<scroll.v || at>=scroll.v+visible) scroll.v=Math.max(0,at-Math.floor(visible/2));
@@ -104,6 +105,13 @@ function orderPanel(x,y,w,h,at,starts,playing) {
   [1,2,4,8].forEach((bars,j)=>K.button('order.len'+bars,x+35+j*size,top,size-2,18,
     {cmd:'section.bars',args:{k:at,bars},label:String(bars),icon:null,on:section.bars===bars,tip:'Set this section to '+bars+(bars===1?' bar':' bars')}));
   top+=23;
+  if (cycle) {
+    if (cycle.aligned || cycle.bars>256)
+      K.elide('order.cycle',x,top+9,w,cycle.aligned?'LOOPS FIT':'OVER 256 BARS','g4','small');
+    else K.button('order.fit',x,top,w,19,{cmd:'section.bars',args:{k:at,bars:cycle.bars},
+      label:cycle.label,icon:null,font:'small',tip:cycle.tip});
+    top+=23;
+  }
   K.button('order.rename',x,top,half,19,{cmd:'scene.rename',args:{i},label:'RENAME',font:'small',icon:null});
   K.button('order.colour',x+half+2,top,half,19,{cmd:'scene.color',args:{i},label:'COLOR',font:'small',icon:null});
   const end=starts[at]+section.bars*(section.repeat||1);

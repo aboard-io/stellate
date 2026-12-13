@@ -56,6 +56,30 @@ A.cellScope = (s,k,t,alone) => {
 // The sequencer measures a division in sixteenths. Triplet grids have 12 or 24 steps per bar.
 /** @param {number} div */
 const stepsPerBar = (div = 1) => 16 / (M._internal.DIV_STEPS[div] || 1);
+// A pattern returns to step one on a bar line when its length divides
+// bars * stepsPerBar. Combine those periods, including triplet grids.
+/** @type {(a:number,b:number)=>number} */
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+A.sectionCycle=(song,k,tracks)=>{
+  const section=song.sections[k], scene=section && E.sceneOf(song,k);
+  if (!scene) return null;
+  let period=1;
+  for (const [t,tr] of song.tracks.entries()) {
+    if (tracks && !tracks.includes(t)) continue;
+    const pat=tr.patterns[scene.pats[t]];
+    if (!pat || tr.mode===4) continue;
+    const bars=pat.len/gcd(pat.len,stepsPerBar(tr.div));
+    period=period/gcd(period,bars)*bars;
+  }
+  if (period===1) return null;
+  // Repeats run continuously. The editable length is per repeat.
+  const repeat=section.repeat||1, unit=period/gcd(period,repeat);
+  const bars=Math.ceil(section.bars/unit)*unit, aligned=bars===section.bars;
+  const label='Fit loops / '+bars+' bars';
+  const tip='Patterns line up every '+period+' bars. '+(aligned?'This section ends there.':
+    bars>256?'The next full cycle exceeds 256 bars.':'Set section '+(k+1)+' to '+bars+' bars'+(repeat>1?' per repeat':'')+'.');
+  return {period,bars,aligned,label,tip};
+};
 // Offer a variation only when the source section is unambiguous.
 A.variation=(k,t)=>{
   const args={k,vary:t};

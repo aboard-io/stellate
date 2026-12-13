@@ -506,6 +506,15 @@ window.studioReady=(async () => {
     if (open) {
       text('Only '+partLabel()+' in section '+(index()+1)+' changes. Use - or + for any length from '+min+' to '+max+'.');
       grid([4,8,12,16,24,32,48,64].map(n=>btn('lengthSteps'+n,String(n),()=>resizePart(n),n===len)),4);
+      const k=index(), cycle=A.sectionCycle(M.song,k,tracks);
+      if (cycle) {
+        const section=M.song.sections[k], span=section.bars*(section.repeat||1);
+        text('Together every '+cycle.period+' bars. Section '+(k+1)+' lasts '+span+(span===1?' bar.':' bars.'));
+        if (cycle.bars>256) text('Use Loop to keep going past the section end.');
+        else if (!cycle.aligned) row([btn('fitLoops',cycle.label,()=>C.exec('section.bars',{k,bars:cycle.bars}),
+          null,false,{tip:cycle.tip,icon:'steps'})]);
+        else text('All loops finish together at the section end.');
+      }
       text('Shorter loops hide later notes. Lengthen to bring them back.');
     }
   }
