@@ -41,7 +41,7 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
   /** @type {Record<string,PanelValue>} */ values={}, /** @type {Map<string,string>} */ libraries=new Map(), /** @type {PictureRevision=} */ revision) => {
   const selection = {...SHAPE,scene:k};
   const O = window.S88Ops, occupied=!!MA.scene(base,k);
-  const ctx = {...C.ctx(),s:occupied ? O.applyAll(base,MA.sceneOps(base,k,null)) : base};
+  const ctx = {...C.ctx(),revisionSlot:revision && occupied ? MA.scene(base,k).slot : -1,s:occupied ? O.applyAll(base,MA.sceneOps(base,k,null)) : base};
   // Reopening a scene must not re-route its channels or allocate a second Paint clip.
   const colours = /** @type {Map<number,number>} */ (new Map());
   const session = {vars:new Map(),defs:Object.create(null),loaded:new Set(),rng:88};
@@ -98,6 +98,8 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
         if (revision.palette.has(i) && revision.palette.get(i)!==rgb) pal[i]=rgb;
       }
       const old=MA.scene(base,k);
+      if (old?.variation)
+        ctx.s=O.applyAll(ctx.s,vid.setOps(ctx.s,['motion',k,'variation'],old.variation));
       if (old && old.name!==MA.scene(ctx.s,k).name)
         ctx.s=O.applyAll(ctx.s,vid.setOps(ctx.s,['motion',k,'name'],old.name));
       ctx.s=O.applyAll(ctx.s,scenePalette(ctx.s,k,revision.slot,pal));
@@ -496,7 +498,7 @@ const sceneSlot = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) =>
     [7,6,5,4,3,2,1,0].find(i=>freeSlot(s,i)) ?? vid.nextPicture(s);
 /** @param {Song} s @param {number} k @param {number} slot @param {number[]} pal */
 function scenePalette(s,k,slot,pal) {
-  return slot<vid.CLIP_SLOTS ? PT.palOps(s,pal,slot) : vid.setOps(s,['motion',k,'pal'],pal);
+  return slot<vid.CLIP_SLOTS || PT.clip(s,slot) ? PT.palOps(s,pal,slot) : vid.setOps(s,['motion',k,'pal'],pal);
 }
 function paletteProblem(/** @type {CommandArgs['palette']} */ palette) {
   if (palette==null) return '';
@@ -509,7 +511,9 @@ function paletteProblem(/** @type {CommandArgs['palette']} */ palette) {
 function sceneProblem(/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) {
   if (has(c)) return 'Choose an empty scene in Motion first';
   const slot=sceneSlot(c.s,a);
-  if (slot>=vid.CLIP_SLOTS && !freeSlot(c.s,slot)) return 'This scene identifier is in use';
+  // A saved variation may own both a display list and a copied Paint backdrop.
+  if (slot>=vid.CLIP_SLOTS && !freeSlot(c.s,slot) && !('revisionSlot' in c && c.revisionSlot===slot))
+    return 'This scene identifier is in use';
   if (a.palette==null) return '';
   const problem=paletteProblem(a.palette);
   if (problem) return problem;

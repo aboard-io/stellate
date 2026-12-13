@@ -444,7 +444,11 @@ function timeline(x, y, w, h, s) {
     const q=vid.cues(s)[trim.k];
     if (q) {
       const span=vid.spans(s,q.ch,end).find(([a,b])=>a===q.bar || b===q.bar+(q.do==='WIPE OUT'?(q.beats||4)/4:0));
-      K.label('vid.tl.length',gx,fy+8,gw-90,trim.join?(q.join?(q.do==='WIPE IN'?'WIPE':'DISSOLVE')+'    '+q.beats+(q.beats===1?' BEAT':' BEATS'):'CUT'):'BAR '+(q.bar+1)+(span?'    LENGTH '+(span[1]-span[0])+' BARS':''),'amber','ui');
+      const length=span?Math.round((span[1]-span[0])*4):0;
+      const bars=Math.floor(length/4), beats=length%4;
+      const duration=[bars?bars+(bars===1?' BAR':' BARS'):'',beats?beats+(beats===1?' BEAT':' BEATS'):''].filter(Boolean).join(' ');
+      const join=q.join?(q.do==='WIPE IN'?'WIPE':'DISSOLVE')+'    '+q.beats+(q.beats===1?' BEAT':' BEATS'):'CUT';
+      K.label('vid.tl.length',gx,fy+8,gw-90,trim.join?join:'BAR '+(q.bar+1)+(duration?'    LENGTH '+duration:''),'amber','ui');
     }
   } else if (end <= vis) K.elide('vid.tl.how', gx, fy + 8, gw - 90, preview != null ? 'Clean frame. Smear and Stutter resume on exit. Note envelopes stay live.' : 'Drag dotted ends to trim. Pull an amber tab right to dissolve.', 'g12', 'small');
   if (!trim && end > vis) K.scrollbar('vid.tl.sb', gx, fy + 2, gw-90, K.SB(), { axis: 'x', pos: b0, view: vis, total: end, notch: 4, set: v => { ui.timelineStart = v; }, tip: 'Scroll the bars' });
@@ -464,6 +468,19 @@ function pictureMenu(s,i,bar) {
   items.push({cmd:'vid.place',args:{ch:i,bar,slot:-1},label:'LAYER DEFAULT',icon:'pVid'});
   return items;
 }
+/**
+ * @param {Song} s @param {number} slot @param {number} x @param {number} y @param {number} current
+ */
+function linkedClips(s,slot,x,y,current) {
+  const list=vid.appearances(s,slot);
+  if (!list.length) return;
+  K.menuButton('vid.tl.uses',x,y,120,20,{cmd:'vid.scenes',label:list.length+(list.length===1?' CLIP':' CLIPS'),
+    menuW:208,tip:'Find every appearance of this scene by layer and bar',
+    items:()=>list.map(({ch,bar,k})=>({
+      cmd:'vid.findClip',args:{ch,k},label:'LAYER '+(ch+1)+'   BAR '+(bar+1),
+      hint:k===current && ch===vid.ui().sel?'HERE':k<0?'DEFAULT':vid.cues(s)[k].mangle?'MANGLE':''
+    }))});
+}
 // the picked cue's settings, beside the picture
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
 function cueStrip(x, y, w, h, s) {
@@ -480,6 +497,7 @@ function cueStrip(x, y, w, h, s) {
   });
   K.button('vid.tl.words', x + w - 192, y + 3, 90, 18, { cmd: 'vid.cueWords', label: 'WORDS', icon: 'plus' });
   K.button('vid.tl.add', x + w - 98, y + 3, 90, 18, { cmd: 'vid.cueAdd', label: 'ADD', icon: 'plus' });
+  if (!q && ch.gen==='CLIP') linkedClips(s,ch.clip,x+w-130,y+h-26,-1);
   if (!q && scene) {
     const width = Math.min(Math.floor((w - 34) / 4), Math.floor((h - 78) * 1.6)), height = Math.floor(width / 1.6);
     const gap = Math.floor((w - 4 * width) / 5);
@@ -496,7 +514,7 @@ function cueStrip(x, y, w, h, s) {
           openScene(ui.sel, index, at);
         } });
     }
-    K.label('vid.tl.open', x + 10, y + h - 14, w - 20, 'Choose a frame to edit. For a cut, click the ruler and choose Scene at Bar.', 'ink', 'ui');
+    K.label('vid.tl.open', x + 10, y + h - 14, w - 148, 'Click a frame to edit or the ruler to place a scene.', 'ink', 'ui');
     return;
   }
   if (!q) {
@@ -535,13 +553,15 @@ function cueStrip(x, y, w, h, s) {
   if (/IN$/.test(q.do) && ch.gen==='CLIP' && (scene || vid.clips(s)[ch.clip])) {
     const name=scene?ma.sceneTitle(scene):vid.clips(s)[ch.clip]?.name;
     const title=scene?(scene.shapes.some(sh=>ma.core.isSolid(sh.kind))?'SOLID':'MOTION'):'PAINT';
-    const uses=l.filter(edge=>/IN$/.test(edge.do) && ((edge.slot??-1)>=0?edge.slot===ch.clip:
-      vid.get(s,edge.ch,'gen')==='CLIP' && vid.get(s,edge.ch,'clip')===ch.clip)).length;
+    const settings=vid.clipSettings(s,q);
+    if (q.mangle && !q.mangle.bypass)
+      K.button('vid.tl.saveVariation',x+222,yy,164,18,{cmd:'vid.saveVariation',args:{k},label:'SAVE VARIATION'});
     K.button('vid.tl.editScene',x+10,yy+26,122,20,{cmd:'vid.view',args:{value:vid.VIEWS.indexOf(title)},
       label:'EDIT SCENE',icon:'pencil',tip:'Edit every appearance of '+name,
       click:()=>scene?openScene(layer,index,0):openPainting(ch.clip)});
     K.button('vid.tl.independent',x+138,yy+26,188,20,{cmd:'vid.independent',args:{k},label:'MAKE INDEPENDENT'});
-    K.elide('vid.tl.uses',x+336,yy+36,w-346,name+'   '+uses+(uses===1?' CLIP':' CLIPS'),'ink','ui');
+    K.elide('vid.tl.name',x+336,yy+36,w-472,name || 'SCENE','ink','ui');
+    linkedClips(s,ch.clip,x+w-130,yy+26,k);
     K.menuButton('vid.tl.mangle',x+10,yy+52,122,20,{cmd:'vid.scenes',icon:'flip',label:'MANGLE',
       menuW:224,tip:'Change only this appearance. Combine choices or reset the clip.',
       items:()=>{
@@ -557,10 +577,10 @@ function cueStrip(x, y, w, h, s) {
         });
         return items;
       }});
-    if (q.mangle) {
-      K.button('vid.tl.bypass',x+138,yy+52,106,20,{cmd:'vid.mangle',args:{k,bypass:q.mangle.bypass?0:1},
-        label:q.mangle.bypass?'RESTORE':'BYPASS',icon:null,tip:'Compare this appearance with its original scene'});
-      K.elide('vid.tl.changes',x+254,yy+62,w-264,vid.mangleText(q),'ink','small');
+    if (settings) {
+      K.button('vid.tl.bypass',x+138,yy+52,106,20,{cmd:'vid.mangle',args:{k,bypass:settings.bypass?0:1},
+        label:settings.bypass?'RESTORE':'BYPASS',icon:null,tip:'Compare this appearance with its original scene'});
+      K.elide('vid.tl.changes',x+254,yy+62,w-264,vid.mangleText({...q,mangle:settings}),'ink','small');
     } else K.elide('vid.tl.local',x+142,yy+62,w-152,'Try a repeat, a change of speed or a mirror on this clip.','g5','small');
   }
 }

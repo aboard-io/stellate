@@ -27,6 +27,12 @@
       "cmds": ["vid.mangle"]
     },
     {
+      "name": "KEEP A VARIATION",
+      "where": "SEQUENCE, beside DELETE",
+      "text": "Try Backspin on a clip and choose SAVE VARIATION. The clip now plays a new scene with MIX in its name. Place that scene again at another bar. Click the clip count beside its name to jump between appearances. Change the speed on one clip and choose RESET CLIP to return to the saved speed. BYPASS shows the plain picture.",
+      "cmds": ["vid.saveVariation", "vid.findClip"]
+    },
+    {
       "name": "THE PICTURE",
       "where": "the left of the page, with a bar under it",
       "text": "The four channels mixed, as the chip draws them. Under it, FULL SCREEN shows the picture alone, filling the screen (F also does it); a click or Escape leaves. CHIP LOAD shows what the next frame costs the chip; past the green the frame rate falls.",

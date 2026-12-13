@@ -371,6 +371,8 @@ To add a menu choice, copy [Backspin](clip-mangles/14-backspin.spl) into [clip-m
 - Use `mirror=1` for a horizontal flip, `crop` (100–400 percent) for a closer view and `cycle` (0–64 palette entries per beat) to shift colours. Index zero stays fixed.
 - Settings accumulate. Use `reset=1` to start from the original. In a script, `k` selects a zero-based cue index. Compare with `bypass=1` and return with `bypass=0`.
 
+Use `vid.saveVariation k=1` after changing a clip. It copies the artwork and saves those settings with the new scene. The selected clip uses the copy and keeps its transition. Later placements start with the saved settings. Use `vid.mangle k=1 reset=1` to return to them or `vid.mangle k=1 bypass=1` to see the original artwork. To visit the second event on layer one, use `vid.findClip k=1 ch=0` if that event belongs to the layer.
+
 ## Splice two scenes
 
 Place two scenes on the same layer. If their entrances are the first two events, try `vid.join k=1 value=1 beats=4`. The first picture dissolves into the second over one bar. Set `value=2` to use a wipe, then try `vid.cueWipe k=1 value=0` for a left wipe. Set `value=0` on `vid.join` to cut. The duration runs from 1 to 64 beats and stops at the next picture edit. The index `k` counts all events from zero, including titles.

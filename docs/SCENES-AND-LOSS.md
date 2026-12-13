@@ -10,17 +10,16 @@ Select a cut or wipe-in to see the scene name and clip count. **Edit Scene** cha
 
 **Mangle** changes just the selected appearance. Try **Backspin** on a second clip of the same scene. Its first beat plays backward at double speed, mirrored. **Bypass** shows the original and **Restore** brings back your changes. Combine speed, offset, repeat, reverse, hold, mirror, crop and colour cycling in [SPL](../ui/spl/README.md#change-one-video-clip).
 
+**Save Variation** makes an editable scene with the clip’s Mangle settings. The current appearance switches to the copy. Its cut or wipe stays put. Click the clip count beside the name to visit any linked appearance by layer and bar. A layer default counts when it supplies an opening picture.
+
 The sequence stores up to 8,000 events across four layers and 1,000 bars. We tested 40 independent scenes placed twice each, reloaded the song and compared the rendered frames in reverse order. A separate test reopens 40 alternating Paint and Motion scenes and compares all 1,200 frames sent to the encoder with the expected images. It uses static scenes to detect a cut that lands even one frame late.
 
 **Next steps**
 
-1. Show a clip length in bars and beats when its end falls between bars.
-2. Prefetch upcoming cuts. Measure the cost of four concurrent transitions during playback.
-3. List linked appearances by layer and bar.
-4. Bring visibility, opacity and blend controls closer to each layer in Sequence.
-5. Vary the transformation on each pass. Save a favorite variation as another scene.
-6. Keep hardware channels as render resources. Surface their settings in the mixer when needed. If simultaneous scenes exceed the real-time budget, show which layers are affected and offer a cached render. Never drop a layer silently.
-7. Import existing channel settings, cues and wipes into the sequence. Compare a frame before, during and after each transition. Keep Blocks accessible as a separate broadcast playlist while it still supplies wall-clock scheduling, announcements and automatic rotation. Retire that editor when a playlist of scenes covers those jobs and existing schedules can be opened.
+1. Bring visibility, opacity and blend controls closer to each layer in Sequence.
+2. Vary the transformation on each pass.
+3. Keep hardware channels as render resources. Surface their settings in the mixer when needed. If simultaneous scenes exceed the real-time budget, show which layers are affected and offer a cached render. Never drop a layer silently.
+4. Import existing channel settings, cues and wipes into the sequence. Compare a frame before, during and after each transition. Keep Blocks accessible as a separate broadcast playlist while it still supplies wall-clock scheduling, announcements and automatic rotation. Retire that editor when a playlist of scenes covers those jobs and existing schedules can be opened.
 
 Check each stage with pointer, keyboard, touch, Undo, save and reopen. A first-time player should be able to put a painted title over a moving scene and shorten it without learning about generator selection or channel assignment.
 

@@ -217,6 +217,7 @@ struct Channel {
   Frame frame;
   int level = 255;        // the LEVEL follower: the track's loudness, 0..255 (255 when it does not follow)
   int wipe = -1;          // a wipe from the pattern generator (0 .. wipeCount() - 1), or -1: the whole frame
+  uint32_t splicePixels = 0;  // pixels processed on the last splice
   int join = 0;  // 1 dissolve, 2 wipe from outgoing picture
   int wipePos = 256;      // how far the wipe has come: a pixel shows where its ramp is under this (0 none, 256 all)
   int wipeSoft = 0;       // the edge's softness, in ramp steps (0 hard, up to 64)

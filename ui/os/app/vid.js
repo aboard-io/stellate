@@ -58,6 +58,29 @@ vid.mangleItems=k=>A.clipTools.map(({name},i)=>{
   return {cmd:'vid.mangle',args:{k,value:i+1},label:meta.title?.toUpperCase(),tip:meta.about,icon:meta.icon||null};
 });
 const selectedClip=(/** @type {CommandArgs} */ a)=>a.k ?? vid.ui().cue;
+/** @param {Song} s @param {number} k */
+function canCopyAppearance(s,k) {
+  const q=vid.cues(s)[k];
+  if (!q || !/IN$/.test(q.do)) return false;
+  const slot=vid.cueSlot(s,q);
+  return slot>=0 && (!!vid.clips(s)[slot] || A.motion.slotScene(s,slot)>=0);
+}
+/** @param {Song} s @param {number} k @param {boolean} [save] */
+function copyAppearance(s,k,save=false) {
+  const q=vid.cues(s)[k], from=vid.cueSlot(s,q), slot=vid.nextPicture(s);
+  const clip=vid.clips(s)[from], ma=A.motion, index=ma.slotScene(s,from);
+  const kind=save?'MIX':'COPY';
+  const preset=save ? {variation:q.mangle} : {};
+  let ops=clip ? vid.clipOps(s,slot,{...clip,...(index<0?preset:{}),name:vid.pictureName(s,clip.name,24,kind)}) : [];
+  if (index>=0) {
+    const scene=ma.scene(s,index);
+    const copy={...scene,...preset,slot,name:vid.pictureName(s,ma.sceneTitle(scene),16,kind)};
+    ops=vid.then(s,ops,t=>ma.sceneOps(t,ma.nextScene(t),copy));
+  }
+  const next={...q,slot};
+  if (save) delete next.mangle;
+  return vid.then(s,ops,t=>vid.setOps(t,['cues',k],next));
+}
 const cueNeeds = (/** @type {CommandCtx} */ c) => vid.cues(c.s).length ? null : /** @type {[string, object]} */ (['vid.cueAdd', {}]);
 /** @type {(f: (c: CommandCtx, r: () => number) => CommandArgs) => (c: CommandCtx, r: () => number) => CommandArgs | null} */
 const cueGen = f => (c, r) => { const n = vid.cues(c.s).length; return n ? Object.assign({ k: rnd(r, n) }, f(c, r)) : null; };
@@ -183,10 +206,15 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     run:(c,a)=>{
       if (a.value===0) return [];
       const k=selectedClip(a), q=vid.cues(c.s)[k], args=a.value?A.clipTools[a.value-1].args:a;
-      const m={...normalClip,...(args.reset?{}:q.mangle),bypass:0};
+      const base=vid.variation(c.s,vid.cueSlot(c.s,q));
+      const m={...normalClip,...(args.reset?{}:q.mangle??base),bypass:0};
       for (const key of clipKeys) if (args[key]!=null) m[key]=args[key];
       const next={...q};
-      if (clipKeys.some(key=>key!=='bypass' && m[key]!==normalClip[key])) next.mangle=m;
+      const resetOnly=args.reset && !clipKeys.some(key=>args[key]!=null);
+      // Bypass alone has no effect on a plain scene. A saved variation
+      // can be bypassed even when there are no other local settings.
+      const changed=clipKeys.some(key=>(base || key!=='bypass') && m[key]!==(base??normalClip)[key]);
+      if (!resetOnly && changed) next.mangle=m;
       else delete next.mangle;
       const ui=vid.ui();
       ui.cue=k; ui.sel=q.ch;
@@ -197,23 +225,27 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     } },
   { id:'vid.independent',args:{k:'int'},label:'MAKE INDEPENDENT',icon:'dup',
     tip:'Copy this scene for just this clip. Keep the timing and wipe.',
+    when:(c,a)=>canCopyAppearance(c.s,a.k),
+    whyNot:'Choose a cut or wipe into a scene',gen:cueGen(()=>({})),
+    run:(c,a)=>copyAppearance(c.s,a.k) },
+  { id:'vid.saveVariation',args:{k:'int'},label:'SAVE VARIATION',icon:'dup',
+    tip:'Give this clip its own scene. New appearances start with these Mangle settings.',
     when:(c,a)=>{
       const q=vid.cues(c.s)[a.k];
-      if (!q || !/IN$/.test(q.do)) return false;
-      const source=vid.pictureAt(c.s,q.ch,q.bar*16);
-      return source.gen==='CLIP' && (!!vid.clips(c.s)[source.clip] || A.motion.slotScene(c.s,source.clip)>=0);
+      return !!q?.mangle && !q.mangle.bypass && canCopyAppearance(c.s,a.k);
     },
-    whyNot:'Choose a cut or wipe into a scene',gen:cueGen(()=>({})),
+    whyNot:'Choose a scene clip and apply a Mangle first',gen:cueGen(()=>({})),
+    run:(c,a)=>copyAppearance(c.s,a.k,true) },
+  { id:'vid.findClip',args:{k:'int',ch:'int'},label:'FIND CLIP',icon:'filmMotion',
+    tip:'Go to this appearance in Sequence',
+    when:(c,a)=>a.ch>=0 && a.ch<4 && (a.k===-1 || vid.cues(c.s)[a.k]?.ch===a.ch),
+    gen:()=>({k:-1,ch:0}),
     run:(c,a)=>{
-      const q=vid.cues(c.s)[a.k], from=vid.pictureAt(c.s,q.ch,q.bar*16).clip;
-      const slot=vid.nextPicture(c.s), clip=vid.clips(c.s)[from], ma=A.motion;
-      const index=ma.slotScene(c.s,from);
-      let ops=clip ? vid.clipOps(c.s,slot,{...clip,name:vid.pictureName(c.s,clip.name)}) : [];
-      if (index>=0) {
-        const scene=ma.scene(c.s,index), copy={...scene,slot,name:vid.pictureName(c.s,ma.sceneTitle(scene),16)};
-        ops=vid.then(c.s,ops,t=>ma.sceneOps(t,ma.nextScene(t),copy));
-      }
-      return vid.then(c.s,ops,t=>vid.setOps(t,['cues',a.k,'slot'],slot));
+      const ui=vid.ui(), q=vid.cues(c.s)[a.k], bar=q?.bar??0;
+      ui.view=vid.VIEWS.indexOf('TIMELINE'); ui.cue=a.k; ui.sel=a.ch;
+      ui.timelineStart=Math.max(0,bar-Math.floor((ui.timeBars || ui.scoreBars || 8)/2));
+      const offset=q && (q.join || q.do==='WIPE IN') ? Math.min(15,q.beats*2) : 0;
+      C.exec('vid.scrub',{step:bar*16+offset});
     } },
   { id:'vid.place',args:{ch:'int',bar:'int',slot:'int'},label:'PLACE SCENE',icon:'filmMotion',
     tip:(c,a)=>'Start this picture on layer '+(a.ch+1)+' at bar '+(a.bar+1),
@@ -229,7 +261,8 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const {edge,opening}=placement(c.s,a.ch,a.bar), cues=vid.cues(c.s).slice();
       const cut={ch:a.ch,do:'CUT IN',wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0};
       if (opening) cues.push({...cut,bar:0});
-      const q={...(edge || cut),bar:a.bar,slot:a.slot};
+      const q=/** @type {VidCue} */ ({...(edge || cut),bar:a.bar,slot:a.slot});
+      if (edge && vid.cueSlot(c.s,edge)!==vid.cueSlot(c.s,q) && vid.variation(c.s,vid.cueSlot(c.s,q))) delete q.mangle;
       if (edge) cues[cues.indexOf(edge)]=q; else cues.push(q);
       cues.sort((x,y)=>x.bar-y.bar || x.ch-y.ch);
       const ui=vid.ui();

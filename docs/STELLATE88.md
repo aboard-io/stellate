@@ -6573,6 +6573,11 @@ playhead. The chip maps age into a source window for both Paint and Motion. Two 
 a display list at different times need separate render targets in slots 8–15. Paint layers read
 their own page from a shared set of frames. Slots 0–7 remain available to sprites.
 
+A saved variation stores its Mangle defaults with the drawing or display list. Each placement
+can override or bypass them. Reset removes the override. The driver looks one bar ahead during
+playback and uses a spare address for at most one new picture per tick. Active pictures take
+priority. With all eight addresses occupied, a new cut loads on demand.
+
 Register 50 selects a cut (0), dissolve (1) or two-scene wipe (2). During a splice the driver
 writes the outgoing picture to register bank 4–7 corresponding to the incoming layer 0–3.
 The chip draws both over the same lower layers, reusing a scratch picture across all four joins.
@@ -6729,6 +6734,11 @@ numbers agree with each other: 15.36 MHz, 8 cycles a pixel, two PLASMAs added ex
 counting, and the mixer it counted: every channel on the air was charged for every pixel of the screen, whatever it
 drew there and whether it showed at all.
 
+- **Overlapping scenes.** Each input uses its own cell map. The mixer charges a comparison pass
+  across the screen, then processes only pixels that differ. An active border can cross matching
+  pixels, so the mixer checks all of them while drawing the edge. With four overlapping pairs
+  of keyed boxes and cubes, two dissolves and two wipes, the peak fell from 906,024 to
+  416,548 cycles. The budget stayed at 512,000 cycles per frame at 30 fps.
 - **Wiped out is off.** A channel whose wipe is at 0 (a WIPE OUT done, a CUT OUT, before its first WIPE IN) shows
   nothing, yet cost its source, its blend and the wipe on every pixel: NEW RIVER's title, wiped out for most of the
   song, cost half a frame. Such a channel is now neither drawn nor counted, as a faded one. A wipe at 256 (done) is no

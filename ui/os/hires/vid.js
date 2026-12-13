@@ -142,13 +142,41 @@ function sendClip(b,slot,c) {
   const frames=blank?.blank ? blank.frames : vid.clipFrames(c);
   b.clip(slot,c && frames ? {pal:c.pal,frames,cycle:c.cycle} : null);
 }
-// Paint and sprite addresses stay fixed. Each distinct independent
-// scene currently on a layer gets one chip address for this frame.
+// Keep the sprite bank fixed. The other eight addresses can hold two
+// pictures per layer. An on-air picture always takes priority over lookahead.
+const residents=/** @type {number[]} */ ([]);
+/** @param {Song} s @param {number} pos @param {number[]} active */
+function prepareCut(s,pos,active) {
+  const cues=vid.cues(s);
+  let lo=0,hi=cues.length;
+  while (lo<hi) {
+    const mid=(lo+hi)>>1;
+    if (cues[mid].bar*16<=pos) lo=mid+1; else hi=mid;
+  }
+  // Load at most one new scene per tick. Reserve the ones warmed on
+  // preceding ticks so four simultaneous cuts can all be ready together.
+  const held=active.slice();
+  for (let k=lo;k<cues.length && cues[k].bar*16<=pos+16;k++) {
+    const q=cues[k];
+    if (!/IN$/.test(q.do)) continue;
+    const id=vid.cueSlot(s,q);
+    if (id<vid.CLIP_SLOTS || held.includes(id)) continue;
+    const ready=residents.findIndex((v,i)=>v===id && held[i]==null);
+    if (ready>=0) { held[ready]=id; continue; }
+    for (let i=0;i<vid.CLIP_SLOTS;i++) if (held[i]==null) {
+      active[i]=id;
+      return;
+    }
+    break;
+  }
+}
 /** @param {Song} s @param {number[]} active */
 const loadClips = (s,active) => {
   if (!clipsIn) { clipsIn = []; scenesIn = []; }
   for (let slot=0;slot<vid.CLIP_SLOTS+active.length;slot++) {
     const id=slot<vid.CLIP_SLOTS ? slot : active[slot-vid.CLIP_SLOTS];
+    if (id==null) continue;
+    if (slot>=vid.CLIP_SLOTS) residents[slot-vid.CLIP_SLOTS]=id;
     const lv=vid.liveScene?.(s,id); // (a slot a scene plays into: its own clip, or a blank one for the palette; the chip draws the scene over it)
     const list = lv ? lv.list : null;
     if ((scenesIn[slot] || null) !== list) { scenesIn[slot] = list; X.scene(slot, list); }
@@ -282,8 +310,14 @@ const push = (/** @type {Song} */ s0) => {
   const preview = inspect ? inspect.bar*16+span*progress/256 : vid.previewStep();
   const v = vid.of(s), play = playing() || !!vid.override || preview != null, pos = preview ?? posNow();
   const active=/** @type {number[]} */ ([]), shared=new Map();
+  const live=playing() && !vid.override && vid.exportStep==null;
+  if (!clipsIn) residents.length=0;
   for (let i = 0; i < 4; ++i) {
     const c = play && !vid.override ? vid.pictureAt(s,i,pos) : vid.chan(s,i);
+    if (!play && c.gen==='CLIP' && vid.VIEWS[ui.view]==='TIMELINE') {
+      const variation=vid.variation(s,c.clip);
+      if (variation) Object.assign(c,{variation,elapsed:0});
+    }
     const audition = vid.exportStep!=null || preview!=null ? null : tryNow(i);
     const join = play && !vid.override && !audition && !c.cut ? vid.overlapAt(s,i,pos) : null;
     const send = (/** @type {VidChannel} */ c, /** @type {number} */ bank) => {
@@ -300,7 +334,12 @@ const push = (/** @type {Song} */ s0) => {
       if (c.gen==='CLIP' && (c.clip>=vid.CLIP_SLOTS || privateTime)) {
         const id=c.clip;
         if (privateTime || !shared.has(id)) {
-          c.clip=vid.CLIP_SLOTS+active.length; active.push(id);
+          let address=live?residents.findIndex((v,n)=>v===id && active[n]==null):-1;
+          if (address<0) {
+            address=0;
+            while (active[address]!=null) address++;
+          }
+          c.clip=vid.CLIP_SLOTS+address; active[address]=id;
           if (!privateTime) shared.set(id,c.clip);
         } else c.clip=shared.get(id);
       }
@@ -362,6 +401,7 @@ const push = (/** @type {Song} */ s0) => {
   const dmiss = vid.diskMissing(s);
   if (dmiss.length && diskWarned !== s) { diskWarned = s; window.S88Host.say('This song uses ' + vid.DISK.name + ' (' + dmiss.join(', ') + '). It is out: SANS instead'); }
   if (!dmiss.length && diskWarned === s) diskWarned = null;
+  if (live) prepareCut(s,pos,active);
   loadClips(s,active);
   return v.fps === 25 ? 25 : 30;
 };

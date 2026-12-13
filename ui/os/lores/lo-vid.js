@@ -201,11 +201,13 @@ function libraryRows() {
 }
 // (a cue's wipe: picked on WIPES, which shows it)
 const toWipes = (/** @type {number} */ k) => { C.exec('vid.wipeSheet', { k }); C.exec('lo.view', { page: 'vid', v: 'wipes' }); };
+let jumpCue=-1, jumpRow=-1;
 function cuesRows() {
   const l = vid.cues(M.song), play = vid.playing(), now = play ? vid.cueNow(M.song, vid.pos()) : [-1, -1, -1, -1], said = play ? vid.cueWordsNow(M.song, vid.pos()) : [-1, -1, -1, -1];
   const rows = /** @type {any[]} */ ([{ row: [btn('vid.cueAdd', {}, 'ADD A CUE', 'plus', null), btn('vid.cueWords', {}, 'ADD WORDS', 'plus', null)] },
     { text: !l.length ? 'NO CUES: EVERY CHANNEL IN, ALL THE SONG' : play ? 'NOW BAR ' + (Math.floor(vid.pos() / 16) + 1) + ': THE CUES IN FORCE ARE LIT' : 'STOPPED: PLAY TO SEE THE CUES', col: 'g5' }]);
   l.forEach((q, k) => { const a = { k }, cut = /^CUT/.test(q.do), words = q.do === 'WORDS';
+    if (jumpCue===k) jumpRow=rows.length;
     rows.push({ head: 'CUE ' + (k + 1) + (now[q.ch & 3] === k || said[q.ch & 3] === k ? ' · IN FORCE' : '') });
     rows.push({ row: [num('vid.cueBar', a, 'BAR', { fmt: (/** @type {number} */ v) => String(v + 1) }), pick('vid.cueCh', a, 'CH'), Object.assign(pick('vid.cueDo', a, ''), { w: '2fr' })] });
     if (/IN$/.test(q.do)) {
@@ -213,8 +215,19 @@ function cuesRows() {
       if (vid.joinLimit(M.song,q)) rows.push(pick('vid.join',a,'SPLICE'));
       if (C.can('vid.independent',a)) {
         rows.push(btn('vid.independent',a,'MAKE INDEPENDENT','dup'),pick('vid.mangle',a,''));
-        if (q.mangle) rows.push({text:vid.mangleText(q),col:'ink'},
-          btn('vid.mangle',{k,bypass:q.mangle.bypass?0:1},q.mangle.bypass?'RESTORE':'BYPASS',null));
+        const settings=vid.clipSettings(M.song,q);
+        if (settings) rows.push({text:vid.mangleText({...q,mangle:settings}),col:'ink'},
+          btn('vid.mangle',{k,bypass:settings.bypass?0:1},settings.bypass?'RESTORE':'BYPASS',null));
+        if (q.mangle && !q.mangle.bypass) rows.push(btn('vid.saveVariation',a,'SAVE VARIATION','dup'));
+        const uses=vid.appearances(M.song,vid.cueSlot(M.song,q));
+        if (uses.length>1) {
+          const at=uses.findIndex(u=>u.k===k), next=uses[(at+1)%uses.length];
+          const args={k:next.k,ch:next.ch};
+          rows.push(btn('vid.findClip',args,'NEXT   LAYER '+(next.ch+1)+'   BAR '+(next.bar+1),'filmMotion',{
+            click:()=>{ C.exec('vid.findClip',args); jumpCue=next.k;
+              if (next.k<0) C.exec('lo.view',{page:'vid',v:'chan'});
+            }}));
+        }
       }
       const choices=[];
       for (const slot of [-1,...ma.pictureSlots(M.song)]) {
@@ -282,7 +295,7 @@ const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
   ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],
   ['library', 'LIBRARY', libraryRows, ['vid.libPick', 'vid.libName', 'vid.libNote', 'vid.libTitle', 'vid.libYear', 'vid.libCat', 'vid.libLicence', 'vid.libSlot', 'vid.libLen', 'vid.libPut',
     'vid.libKind', 'vid.artCat', 'vid.artPick', 'vid.artSize', 'vid.artPut', 'vid.artBrush', 'vid.photoCat', 'vid.photoPick', 'vid.photoPut', 'vid.photoPaint']],
-  ['cues', 'CUES', cuesRows, ['vid.join','vid.mangle','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
+  ['cues', 'CUES', cuesRows, ['vid.join','vid.mangle','vid.saveVariation','vid.findClip','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
   ['wipes', 'WIPES', wipesRows, ['vid.wipeFam', 'vid.wipePage', 'vid.wipeTry', 'vid.cueWipe', 'vid.cueSoft', 'vid.cueBorder', 'vid.cueBcol', 'vid.cueRev']],
   ['blocks', 'BLOCKS', blocksRows, ['vid.blocksAir', 'vid.boxPick', 'vid.boxAdd', 'vid.boxMove', 'vid.boxDup', 'vid.boxSkip', 'vid.boxDel', 'vid.boxBg', 'vid.boxRandom', 'vid.boxPre', 'vid.boxKind', 'vid.boxAd',
     'vid.boxFont', 'vid.boxLook', 'vid.boxText', 'vid.boxCrawl', 'vid.boxMusic', 'vid.boxLen', 'vid.boxBars', 'vid.boxSecs', 'vid.boxEvery', 'vid.boxWipe']],
@@ -333,6 +346,9 @@ LO.add({ key: 'vid', name: 'VID', icon: 'pVid', tab: 'more', hi: 'vid', tip: 'Th
     // (upright: the picture over every view)
     const tall = b.h >= 260, ph = tall ? Math.round(b.w * vid.H / vid.W) : 0;
     if (tall) picture(b.x, b.y, b.w, ph);
-    LO.form('lo.vd.' + v, { x: b.x, y: b.y + ph + (tall ? 2 : 0), w: b.w, h: b.h - ph - (tall ? 2 : 0) }, V0[2]());
+    const rows=V0[2]();
+    const startRow=v==='cues' && jumpRow>=0 ? jumpRow : undefined;
+    jumpRow=jumpCue=-1;
+    LO.form('lo.vd.' + v, { x: b.x, y: b.y + ph + (tall ? 2 : 0), w: b.w, h: b.h - ph - (tall ? 2 : 0) }, rows,{startRow});
   } });
 })();

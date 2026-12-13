@@ -91,12 +91,49 @@ vid.master = s => {
 };
 vid.cues = s => vid.of(s).cues || [];
 vid.clips = s => vid.of(s).clips || [];
-vid.pictureName = (s,source,limit=24) => {
+// Scene defaults travel with the artwork. A clip may override them locally.
+vid.variation = (s,slot) => {
+  if (slot<0) return;
+  const index=A.motion.slotScene(s,slot);
+  return index<0 ? vid.clips(s)[slot]?.variation : A.motion.scene(s,index)?.variation;
+};
+vid.cueSlot = (s,q) => q.slot!=null && q.slot>=0 ? q.slot :
+  vid.get(s,q.ch,'gen')==='CLIP' ? Number(vid.get(s,q.ch,'clip')) : -1;
+vid.clipSettings = (s,q) => q.mangle ?? vid.variation(s,vid.cueSlot(s,q));
+// Count a layer's opening picture only when it actually starts on screen.
+// An initial entrance keeps it off air until that entrance.
+/** @typedef {{ch:number,bar:number,k:number}} Appearance */
+const links=/** @type {WeakMap<VidVideo,Map<number,Appearance[]>>} */ (new WeakMap());
+vid.appearances = (s,slot) => {
+  const video=vid.of(s), cached=links.get(video);
+  if (cached) return cached.get(slot) || [];
+  const index=/** @type {Map<number,Appearance[]>} */ (new Map());
+  for (let ch=0;ch<4;ch++) {
+    const channel=vid.chan(s,ch), base=channel.gen==='CLIP'?channel.clip:-1;
+    let first=true;
+    const add=(/** @type {number} */ id,/** @type {number} */ bar,/** @type {number} */ k)=>{
+      if (id<0) return;
+      const uses=index.get(id) || [];
+      uses.push({ch,bar,k});
+      index.set(id,uses);
+    };
+    vid.cues(s).forEach((q,k)=>{
+      if (q.ch!==ch || q.do==='WORDS') return;
+      if (/IN$/.test(q.do)) add(q.slot!=null && q.slot>=0?q.slot:base,q.bar,k);
+      else if (first && (q.bar>0 || q.do==='WIPE OUT')) add(base,0,-1);
+      first=false;
+    });
+    if (first) add(base,0,-1);
+  }
+  links.set(video,index);
+  return index.get(slot) || [];
+};
+vid.pictureName = (s,source,limit=24,kind='COPY') => {
   const names=new Set(vid.clips(s).map(c=>c?.name));
   for (const sc of vid.of(s).motion || []) if (sc) names.add(A.motion.sceneTitle(sc));
-  const root=source?.replace(/ COPY( [0-9]+)?$/,'');
+  const root=source?.replace(kind==='MIX'?/ (COPY|MIX)( [0-9]+)?$/:/ COPY( [0-9]+)?$/,'');
   for (let n=1;;n++) {
-    const suffix=n===1?' COPY':' COPY '+n;
+    const suffix=' '+kind+(n===1?'':' '+n);
     const name=root ? root.slice(0,limit-suffix.length)+suffix : 'PAINT '+n;
     if (!names.has(name)) return name;
   }
@@ -570,11 +607,11 @@ vid.pictureAt = (s,ch,pos) => {
       k[5]=k[6]=k[7]=0;
       Object.assign(channel,{gen:'CLIP',clip:q.slot,speed:64,loopA:0,loopB:0,ping:0,k});
     }
-    if (channel.gen==='CLIP' && q.mangle && !q.mangle.bypass)
-      return {...channel,variation:q.mangle,elapsed:pos-q.bar*16};
-    break;
+    const variation=channel.gen==='CLIP' && (q.mangle ?? vid.variation(s,channel.clip));
+    return variation && !variation.bypass ? {...channel,variation,elapsed:pos-q.bar*16} : channel;
   }
-  return channel;
+  const variation=channel.gen==='CLIP' && vid.variation(s,channel.clip);
+  return variation && !variation.bypass ? {...channel,variation,elapsed:pos} : channel;
 };
 // Visible intervals in bars, including the outgoing wipe up to the next cut.
 vid.spans = (s, ch, end) => {

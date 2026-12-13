@@ -215,18 +215,19 @@ function build(M) {
   // beat: 0 off, then 1 BAR, 2 BEATS, 1 BEAT; DEPTH at most a quarter to white), SCANLINES, the SCREEN's look. STROBE: an old song's, read as PULSE
   S.vidMaster = obj({ trails: int(0, 255, 0), echo: int(0, 60, 0), echoMix: int(0, 255, 128), strobe: int(0, 4, 0), pulse: int(0, 3, 0), depth: int(0, 64, 32), scan: int(0, 255, 0),
     screen: oneOf(['SHARP', 'SOFT', 'TV'], 'SHARP'), aa: oneOf(['OFF', 'LOW', 'HIGH'], 'LOW') }); // (aa: ANTIALIAS, 43.36: the chip smooths the picture's edges)
+  const clipVariation = obj({ rate:int(25,400,100), offset:int(0,255,0), repeat:int(0,256,0), reverse:bit(0),
+      hold:bit(0), mirror:bit(0), crop:int(100,400,100), cycle:int(0,64,0), bypass:bit(0) });
   // a cue (43.8, the video lane): at a bar, a channel cut or wiped in or out over beats, a wipe from the pattern generator's 372
   S.vidCue = obj({
     join: bit(0),
-    mangle: obj({ rate:int(25,400,100), offset:int(0,255,0), repeat:int(0,256,0), reverse:bit(0),
-      hold:bit(0), mirror:bit(0), crop:int(100,400,100), cycle:int(0,64,0), bypass:bit(0) }),
+    mangle: clipVariation,
     slot: int(-1, 2147483647, -1), bar: int(0, 999, 0), ch: int(0, 3, 0), do: oneOf(['CUT IN', 'CUT OUT', 'WIPE IN', 'WIPE OUT', 'WORDS'], 'CUT IN'), wipe: int(-2, 371, 0), beats: int(1, 64, 4),
     // (43.10) the wipe's edge: SOFT, BORDER in one of eight colours, REVERSE
     soft: int(0, 64, 0), border: int(0, 32, 0), bcol: int(0, 7, 0), rev: bit(0),
     // (text on a cue) WORDS: from its bar the channel says text, until its next WORDS cue ('' gives it back its own)
     text: str(49, '') });
   // a clip (43.8): up to 64 frames at 320 x 200, a palette of 256 (12-bit), the frames run-length coded in base64
-  S.vidClip = obj({ name: str(24, 'CLIP'), n: int(1, 64, 1), pal: arr(int(0, 4095, 0), 256, 256), data: str(4000000, ''),
+  S.vidClip = obj({ variation: clipVariation, name: str(24, 'CLIP'), n: int(1, 64, 1), pal: arr(int(0, 4095, 0), 256, 256), data: str(4000000, ''),
     note: str(200, ''), url: str(200, ''), info: str(200, ''), // (43.16: what the clip is, where it came from; info: the first songs' one line)
     title: str(60, ''), year: str(12, ''), cat: str(24, ''), licence: str(40, ''),
     // (43.18) PAINT's: a string a frame (each the frame's pairs, as data), in place of data; and colour cycling, ranges of
@@ -246,6 +247,7 @@ function build(M) {
     // (0: none); a key's g is how much of it is built (GROW)
     data: str(64, ''), chart: oneOf(['PIE', 'BARS', 'LINE', 'AREA'], 'PIE'), pull: int(0, 8, 1) }, { req: ['kind', 'keys'] });
   S.motScene = obj({
+    variation: clipVariation,
     panel: obj({ src: str(20000, ''), controls: arr(panelControl, 0, 6) }, { req: ['src', 'controls'] }),
     // Addresses 0..7 use a Paint backing. Higher addresses identify
     // independent scenes whose palette travels with the display list.

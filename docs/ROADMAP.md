@@ -36,7 +36,9 @@
 - [x] Save independent Paint animations. Copy a single appearance with its backdrop and wipe. Compare every frame of 40 static cuts at the encoder input.
 - [x] Mangle one clip with SPL. Check simultaneous forward and reverse playback and decode an animated WebM with a wipe.
 - [x] [Make a film with scenes](SCENES-AND-LOSS.md#make-a-film-with-scenes). Drag a shared edge for a dissolve or SPL wipe. Check backward seeks, the wipe browser and all four layers dissolving eight scenes together.
-- [ ] List linked appearances by layer and bar. Save a variation as a reusable scene. Check playback cost on busy overlaps and make upcoming scenes ready before the cut. Keep broadcast scheduling separate.
+- [x] Find linked appearances by layer and bar. Save Paint, Motion and 3D variations as editable scenes. Show trim durations in bars and beats.
+- [x] Prepare incoming scenes one tick at a time. Check all 60 frames of a two-second overlap with two wipes and two dissolves.
+- [ ] Put layer controls in Sequence. Identify expensive overlaps, offer a cached render and keep broadcast scheduling separate.
 - [ ] [Teach beside the music](SCENES-AND-LOSS.md#teaching-tools-beside-the-music). Light the keyboard for sounding chords, show the circle of fifths in context and link notation to Counterpoint.
 - [ ] [Loss Studio](SCENES-AND-LOSS.md#loss-studio). Bus tracks to synchronized digital, tape and room loops. Control successive copies with SPL and LFOs, compare generations and print the result.
 

@@ -99,6 +99,7 @@ interface VidMangle { rate:number; offset:number; repeat:number; reverse:number;
 interface VidCue { join?:number; mangle?:VidMangle; slot?: number; bar: number; ch: number; do: string; wipe: number; beats: number; soft: number; border: number; bcol: number; rev: number; text?: string }
 /** a clip: frames of indexes into a palette, run-length coded, base64; its card's fields */
 interface VidClip {
+  variation?:VidMangle;
   name: string; n: number; pal: number[]; data: string;
   note?: string; url?: string; title?: string; year?: string; cat?: string; licence?: string;
   /** (43.18) PAINT's: a string a frame, in place of data; colour cycling's ranges */
@@ -189,7 +190,11 @@ interface VidApi {
   singing(): boolean; sing(on: boolean): Promise<boolean>; singBars: { start: number; len: number; note: number }[]; singTake(bars: { start: number; len: number; note: number }[], ms: number): void; singLine(ms: number, bpm: number): { x: number; y: number; hit: boolean; gap: boolean }[]; drawSing(x: number, y: number, w: number, h: number): void;
   cueWordsNow(s: Song, pos: number): number[]; cueText(s: Song, ch: number, pos: number): string; cueWordsOps(s: Song, bar: number, ch: number, text: string): Op[];
   exportStep?: number;
-  pictureName(s: Song, source?: string, limit?: number): string;
+  pictureName(s: Song, source?: string, limit?: number, suffix?:string): string;
+  variation(s: Song, slot:number): VidMangle | undefined;
+  cueSlot(s:Song,q:VidCue):number;
+  clipSettings(s:Song,q:VidCue):VidMangle | undefined;
+  appearances(s: Song, slot:number): {ch:number,bar:number,k:number}[];
   nextPicture(s: Song): number;
   clipOps(s: Song, slot: number, clip: VidClip | null): Op[];
   fromOf(s: Song, i: number): number;

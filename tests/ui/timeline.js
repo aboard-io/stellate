@@ -308,6 +308,117 @@ module.exports = (H, assert) => {
       }
     } finally { V.setSong(start); H.U.vid=ui; H.U.paint=paint; H.frames(2); }
   };
+  T['timeline: save a Paint variation, jump across layers, override, reset and reopen'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, A=window.S88App, paint={...A.paint.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      C.exec('paint.new',{}); const slot=A.paint.ui().slot;
+      for (let i=0;i<4;i++) {
+        if (i) C.exec('paint.addFrame');
+        C.exec('paint.stroke',{tool:'SOLIDBOX',fg:i+2,pts:[[10,10],[80,190]]});
+      }
+      C.exec('paint.beats',{value:1});
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')}); C.exec('vid.solo',{ch:0});
+      C.exec('vid.timeZoom',{bars:8});
+      for (const bar of [0,2]) C.exec('vid.place',{ch:0,bar,slot});
+      C.exec('vid.join',{k:1,value:2,beats:2}); C.exec('vid.cueWipe',{k:1,value:5});
+      C.exec('vid.mangle',{k:1,rate:200,mirror:1,reverse:1,repeat:4});
+      const seek=step=>{C.exec('vid.scrub',{step}); vid.step(5);return vid.checksum();};
+      const before=V.clone(M.song.video), frames=Array.from({length:16},(_,i)=>seek(i+32));
+      H.frames(2); H.clickId('vid.tl.saveVariation'); H.frames(2);
+      const saved=vid.cues(M.song)[1], mix=saved.slot;
+      assert(mix!==slot && !saved.mangle && saved.join && saved.wipe===5);
+      assert.deepStrictEqual(vid.clips(M.song)[mix].variation,before.cues[1].mangle);
+      assert(!vid.clips(M.song)[slot].variation);
+      assert.deepStrictEqual(Array.from({length:16},(_,i)=>seek(i+32)),frames);
+      V.undo();assert.deepStrictEqual(M.song.video,before);
+      const result=await window.S88Spl.run('vid.saveVariation k=1',A.splHost); assert(result.ok,result.error);
+      C.exec('vid.place',{ch:0,bar:30,slot:mix});
+      C.exec('vid.place',{ch:2,bar:5,slot:mix});
+      C.exec('vid.layer',{ch:1,slot:mix}); C.exec('vid.cueWords',{ch:1,bar:2,value:'TITLE'});
+      const links=vid.appearances(M.song,mix);
+      assert.deepStrictEqual(links.map(u=>[u.ch,u.bar]),[[0,2],[0,30],[1,0],[2,5]]);
+      const {k,ch}=links[1];
+      C.exec('vid.findClip',{k,ch}); H.frames(2);
+      assert.strictEqual(vid.ui().cue,k); assert.strictEqual(vid.previewStep(),480);
+      assert(vid.ui().timelineStart>20);
+      assert.strictEqual(seek(489),frames[9]);
+      C.exec('vid.mangle',{k,mirror:0});
+      assert.notStrictEqual(seek(489),frames[9]);
+      assert.strictEqual(seek(41),frames[9]);
+      C.exec('vid.mangle',{k,reset:1});
+      assert.strictEqual(seek(489),frames[9]);
+      C.exec('vid.mangle',{k,bypass:1}); assert.strictEqual(seek(489),seek(9));
+      C.exec('vid.mangle',{k,bypass:0});
+      assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+      V.setSong(await H.L.songFromPNG(await H.L.songPNG('VARIATION'))); H.frames(2);
+      assert.strictEqual(seek(489),frames[9]);
+      assert.deepStrictEqual(vid.appearances(M.song,mix),links);
+      C.exec('vid.cueDel',{k}); assert.strictEqual(vid.appearances(M.song,mix).length,3);
+    } finally { V.setSong(start); H.U.vid=ui; H.U.paint=paint; H.frames(2); }
+  };
+  T['timeline: touch jumps to a linked clip and saves its variation'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, paint={...window.S88App.paint.ui()};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid');
+      C.exec('paint.new',{}); const slot=window.S88App.paint.ui().slot;
+      for (const bar of [0,8]) C.exec('vid.place',{ch:0,bar,slot});
+      C.exec('vid.mangle',{k:1,reverse:1}); C.exec('vid.findClip',{k:0,ch:0});
+      C.exec('view.lores',{on:1}); H.frames(2);
+      C.exec('lo.tab',{tab:'more'}); C.exec('lo.card',{card:'vid'}); C.exec('lo.view',{page:'vid',v:'cues'}); H.frames(2);
+      const press=cmd=>{
+        const scroll=H.U.lo.scr['lo.vd.cues'];
+        for(let i=0;i<16;i++) {
+          const h=H.K.hits.find(h=>h.cmd===cmd && h.h>=20 && h.w);
+          if (h) { H.clickId(h.id,{pointerType:'touch',pointerId:2,isPrimary:true}); H.frames(2); return; }
+          scroll.y+=24; scroll.v=0; H.frames(2);
+        }
+        assert.fail('Missing touch target '+cmd);
+      };
+      press('vid.findClip'); assert.strictEqual(vid.ui().cue,1);
+      press('vid.saveVariation'); assert.notStrictEqual(vid.cues(M.song)[1].slot,slot);
+    } finally {
+      C.exec('lo.card',{card:''}); C.exec('view.lores',{on:0}); V.setSong(start); H.U.vid=ui; H.U.paint=paint; H.frames(2);
+    }
+  };
+  T['timeline: save a moving variation with a 3D shape and a painted backdrop'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, ma=window.S88App.motion, paint=window.S88App.paint;
+    const cursor={...ma.ui()}, settings={...paint.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      const slot=3; C.exec('paint.slot',{value:slot});
+      C.exec('paint.stroke',{tool:'SOLIDBOX',fg:5,pts:[[3,3],[30,30]]});
+      C.exec('motion.scene',{value:0}); C.exec('motion.new',{slot,bars:1});
+      C.exec('motion.add',{kind:'BOX',x:40,y:100,w:12,h:12,col:2});
+      C.exec('motion.at',{value:16}); C.exec('motion.key',{x:280});
+      C.exec('solid.add',{kind:'CUBE'});
+      const scene=ma.scene(M.song), original=V.clone(scene);
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      C.exec('vid.place',{bar:0,ch:0,slot:scene.slot}); C.exec('vid.solo',{ch:0});
+      C.exec('vid.mangle',{k:0,reverse:1,mirror:1});
+      const seek=step=>{C.exec('vid.scrub',{step}); vid.step(5);return vid.checksum();};
+      const frames=[seek(4),seek(12)];
+      assert.notStrictEqual(...frames);
+      C.exec('vid.saveVariation',{k:0});
+      const id=vid.cues(M.song)[0].slot;
+      assert.notStrictEqual(id,scene.slot);
+      assert.strictEqual(ma.scene(M.song,ma.slotScene(M.song,id)).variation.reverse,1);
+      assert.strictEqual(paint.frameOf(M.song,id,0)[10*320+10],5);
+      assert.deepStrictEqual(ma.scene(M.song,0),original);
+      C.exec('vid.place',{bar:3,ch:0,slot:id});
+      V.setSong(await H.L.songFromPNG(await H.L.songPNG('MIX'))); H.frames(2);
+      assert.deepStrictEqual([seek(52),seek(60)],frames);
+      const index=ma.slotScene(M.song,id);
+      const draft=await ma.draft('motion.new palette=[[2,3,4,5]]\nmotion.add kind="BOX"',M.song,index,{},new Map(),
+        {slot:id,palette:new Map([[2,0xf00]]),changed:false});
+      assert(draft.result.ok,draft.result.error);
+      assert.strictEqual(ma.scene(draft.song,index).variation.reverse,1);
+      assert.strictEqual(ma.palOf(draft.song,ma.scene(draft.song,index))[2],0x345);
+      assert.strictEqual(paint.frameOf(draft.song,id,0)[10*320+10],5);
+    } finally { V.setSong(start); H.U.vid=ui; Object.assign(ma.ui(),cursor); Object.assign(paint.ui(),settings); H.frames(2); }
+  };
   T['timeline: two layers share an animated drawing with independent playback clocks'] = async () => {
     const start=V.clone(M.song), ui={...vid.ui()}, ma=window.S88App.motion, cursor={...ma.ui()};
     try {
@@ -357,6 +468,47 @@ module.exports = (H, assert) => {
         }
       }
     } finally { V.setSong(start); H.U.vid=ui; Object.assign(ma.ui(),cursor); H.frames(2); }
+  };
+  T['timeline: prepare four incoming scenes before a live overlap without uploading them at the cut'] = async () => {
+    const start=V.clone(M.song), ma=window.S88App.motion, ui={...vid.ui()}, cursor={...ma.ui()};
+    const X=window.S88Vse, send=X.scene, status=M.status, transport=M.transport;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      for (let k=0;k<8;k++) {
+        const ch=k%4;
+        C.exec('motion.scene',{value:k}); C.exec('motion.new',{independent:1});
+        C.exec('motion.add',{kind:'BOX',x:40+ch*80,y:100,w:k<4?20:40,h:20,col:k<4?2:4});
+        C.exec('solid.add',{kind:'CUBE'});
+        C.exec('vid.place',{bar:k<4?0:2,ch,slot:ma.scene(M.song,k).slot});
+        C.exec('vid.blend',{ch,value:4});
+      }
+      for (let k=4;k<8;k++) {
+        C.exec('vid.join',{k,value:k%2?1:2,beats:4}); C.exec('vid.cueWipe',{k,value:6});
+      }
+      const sent=[];
+      X.scene=(address,list)=>{ if(list) sent.push(address);return send(address,list); };
+      M.status={...M.status,transport:{playing:true,posSteps:0}};
+      const frame=t=>{ M.status.transport.posSteps=t; vid.step(1); };
+      vid.restart(); frame(0);
+      assert.strictEqual(sent.length,4);
+      const opening=vid.checksum();
+      for (let n=1;n<=4;n++) {
+        frame(15+n); assert.strictEqual(sent.length,4+n);
+        assert.strictEqual(vid.checksum(),opening);
+      }
+      assert.strictEqual(new Set(sent).size,8);
+      const startDraw=vid.meter().drawn;
+      for (let i=0;i<60;i++) frame(32+i*8/30);
+      assert.strictEqual(vid.meter().drawn-startDraw,60,'sparse joins stay within the chip budget');
+      frame(48);
+      assert.strictEqual(sent.length,8);
+      assert.notStrictEqual(vid.checksum(),opening);
+      const final=vid.checksum();
+      M.status.transport.playing=false;
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')}); C.exec('vid.scrub',{step:48}); vid.step(8);
+      assert.strictEqual(vid.checksum(),final);
+    } finally { X.scene=send; M.status=status; M.transport=transport; V.setSong(start); H.U.vid=ui; Object.assign(ma.ui(),cursor); H.frames(2); }
   };
   T['timeline: forty scenes share chip memory across four layers and reopen with distinct palettes'] = async () => {
     const start=V.clone(M.song), ma=window.S88App.motion, ui={...vid.ui()}, cursor={...ma.ui()};

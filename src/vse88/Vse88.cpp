@@ -708,16 +708,9 @@ bool Chip::audible(int i) const {
 
 uint32_t Chip::frameCost() const {
   uint32_t cost = 0;
-  for (int i = 0; i < CHANNELS; ++i) {
-    if (!audible(i)) continue;
-    const Channel &c = ch[size_t(i)];
-    if (c.join) {
-      const auto &old = outgoing[size_t(i)];
-      cost += PIXELS * uint32_t(1 + genCost(old.gen) + blendCost(old.blend) +
-          (old.mirror ? 1 : 0) + (c.pixFx ? pixCost(*c.pixFx) : 0));
-    } else if (hidden(c)) continue;  // wiped all the way out: not drawn, as a faded one (43.35)
+  auto charge = [&](const Channel &c) {
     // the wipe's cycle while it runs (done, at 256, it is the whole frame, as no wipe)
-    const bool wiping = wiped(c) && c.wipePos < 256;
+    const bool wiping = !c.join && wiped(c) && c.wipePos < 256;
     int perPixel = genCost(c.gen) + blendCost(c.blend) + (wiping ? 1 + (c.wipeSoft > 0 || c.wipeBorder > 0 ? 1 : 0) : 0) +
                   (c.gen == Gen::WORDS && (c.look == 1 || c.look == 2) ? 2 : 0);  // AIRBRUSH and NEON blur
     // its programs (43.20) run on every pixel it covers, whatever they draw
@@ -734,6 +727,17 @@ uint32_t Chip::frameCost() const {
       if (c.mirror) cost += PIXELS;
       if (c.hueStep) cost += 255;
     }
+  };
+  for (int i = 0; i < CHANNELS; ++i) {
+    if (!audible(i)) continue;
+    const auto &c = ch[size_t(i)];
+    if (c.join) {
+      // Both inputs use their own cell maps. One full pass compares
+      // the pictures and only differing pixels need a mix or wipe.
+      charge(outgoing[size_t(i)]);
+      cost += PIXELS + c.splicePixels * (c.join == 2 && (c.wipeSoft || c.wipeBorder) ? 2 : 1);
+    } else if (hidden(c)) continue;
+    charge(c);
   }
   // MOTION and SOLID (43.33): each scene on the air, once however many channels play it, as it cost to draw
   for (int k = 0; k < CLIP_SLOTS; ++k)
@@ -851,11 +855,15 @@ void Chip::splice(int i, int t, Picture &pic) {
   drawChannel(i, c, t, pic);
   const auto *ramp = c.join == 2 ? wipeRamp(i, c) : nullptr;
   const int edge = c.wipePos * (256 + c.wipeSoft) / 256;
+  c.splicePixels = 0;
+  const bool border = ramp && c.wipeBorder && c.wipePos > 0 && c.wipePos < 256;
   for (int p = 0; p < PIXELS; ++p) {
+    if (!border && splice_.px[p] == pic.px[p]) continue;
+    ++c.splicePixels;
     int amount = c.wipePos;
     if (ramp) {
       const int ahead = edge - (c.wipeRev ? 255 - ramp[p] : ramp[p]);
-      if (c.wipePos > 0 && c.wipePos < 256 && ahead <= 0 && ahead > -c.wipeBorder) {
+      if (border && ahead <= 0 && ahead > -c.wipeBorder) {
         pic.px[p] = widen(c.wipeBorderCol);
         continue;
       }
