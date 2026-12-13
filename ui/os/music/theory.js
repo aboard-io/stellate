@@ -16,6 +16,13 @@ H.QUALS = (M.CHORD_QUALITIES && M.CHORD_QUALITIES.length ? M.CHORD_QUALITIES.map
 const IV = { MAJ: [0, 4, 7], MIN: [0, 3, 7], 7: [0, 4, 7, 10], MAJ7: [0, 4, 7, 11], M7: [0, 3, 7, 10], DIM: [0, 3, 6], M7B5: [0, 3, 6, 10], AUG: [0, 4, 8], SUS2: [0, 2, 7], SUS4: [0, 5, 7],
   6: [0, 4, 7, 9], M6: [0, 3, 7, 9], 9: [0, 4, 7, 10, 14], ADD9: [0, 4, 7, 14], MIN9: [0, 3, 7, 10, 14], 11: [0, 4, 7, 10, 14, 17], 13: [0, 4, 7, 10, 14, 21], 5: [0, 7] };
 H.intervals = q => (q != null && IV[q]) || IV.MAJ;
+/** @type {Record<string,string>} */
+const qualities = { MAJ:'major', MIN:'minor', DIM:'diminished', AUG:'augmented', '7':'dominant 7th',
+  M7:'minor 7th', MAJ7:'major 7th', M7B5:'half-diminished 7th', DIM7:'diminished 7th',
+  SUS2:'suspended 2nd', SUS4:'suspended 4th', '6':'major 6th', M6:'minor 6th',
+  '9':'dominant 9th', ADD9:'add 9', MIN9:'minor 9th', '11':'dominant 11th',
+  '13':'dominant 13th', '5':'power chord' };
+H.qualityName = q => qualities[q] || q;
 H.DEGREES = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 H.ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 // A signature is a signed count of fifths from C. Spell each letter once,

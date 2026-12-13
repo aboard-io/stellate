@@ -288,6 +288,7 @@ interface S88Model {
   // chord sequences (song version 3)
   CHORD_QUALITIES: string[]; CHORD_TONES: Record<string, number[]>; CHORD_QUALITY_NAMES: Record<string, string>;
   degreeRoot(d: string, key: number, scale: string): { root: number; minor: boolean; used: number } | null;
+  chordKeys(ch:ChordLike,s:KeyScale):{pc:number;name:string;interval:number}[];
   chordPcs(c: ChordLike | null | undefined, key?: number, scale?: string): ChordPcs | null;
   /** the notes of a chord ([bass, ...upper]); or (chord, song, near), voiced around near */
   spellChord(c: ChordLike | ChordPcs | null | undefined, prev?: number[] | { key?: number; scale?: string }, low?: number, key?: number, scale?: string): number[];

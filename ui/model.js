@@ -1058,6 +1058,22 @@ M.chordPcs = (c, key = (M.song && M.song.key) || 0, scale = (M.song && M.song.sc
   const tr = clamp((c.tr || 0) | 0, -12, 12);
   return { root: (((root + tr) % 12) + 12) % 12, bass: (((bass + tr) % 12) + 12) % 12, tones: tones.slice(), lift: tr, q };
 };
+// Keep the letter of each chord member (C minor has Eb, F# major has A#).
+// Inversions affect voicing, not the names on a one-octave keyboard.
+M.chordKeys = (ch,s) => {
+  const pcs=M.chordPcs(ch,s.key,s.scale);
+  if (!pcs) return [];
+  const root=ch.root && !pcs.lift?ch.root:M.NOTE_NAMES[pcs.root];
+  const letters='CDEFGAB', start=letters.indexOf(root[0].toUpperCase());
+  return pcs.tones.map(interval=>{
+    const pc=(pcs.root+interval)%12;
+    const degree=[0,1,1,2,2,3,4,4,4,5,6,6][interval%12];
+    const letter=letters[(start+degree)%7];
+    const delta=(pc-NOTE_PCS[letter]+18)%12-6;
+    const name=letter+(delta<0?'b':'#').repeat(Math.abs(delta));
+    return {pc,name,interval};
+  });
+};
 // the notes of a chord: the bass at or above `low`, then the other tones above it, each nearest the previous chord's upper
 // notes (smooth voice leading), or with none in close position from the tone after the bass. [bass, ...upper]
 M.spellChord = (c, prev = [], low = 48, key, scale) => {

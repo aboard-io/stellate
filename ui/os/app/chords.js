@@ -23,7 +23,6 @@ C.need('chords.chord', okChord, 'a chord of a sequence (p, i)');
 const chordArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const ps = PS(c.s).map((x, p) => x.chords.length ? p : -1).filter(p => p >= 0); if (!ps.length) return null; const p = ps[rnd(r, ps.length)]; return { p, i: rnd(r, PS(c.s)[p].chords.length) }; };
 const progArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ p: rnd(r, PS(c.s).length) });
 const newProgId = (/** @type {Song} */ s) => { const used = new Set(PS(s).map(x => x.id)); let n = PS(s).length + 1; while (used.has('p' + n)) n++; return 'p' + n; };
-// the chord, heard: on the selected track (or the first that is not drums), half a second
 // the library: the song's own genres first (each its changes as the composer plays them and its style's idioms, in
 // the song's key and scale: S88.band.chordLibrary), then the general one. A row
 // is a caption ({head}) or a sequence ({name, text, bars, chords?})
@@ -44,7 +43,29 @@ A.chordLib = s => {
   return rows;
 };
 const libAt = (/** @type {Song} */ s, /** @type {number} */ i) => { const x = A.chordLib(s)[i]; return x && !x.head ? /** @type {ChordLibSeq} */ (x) : null; };
-const hear = (/** @type {ChordLike} */ ch, /** @type {Song} */ s) => { try { const t = s.tracks[U.track] && s.tracks[U.track].mode !== 3 ? U.track : Math.max(0, s.tracks.findIndex(x => x.mode !== 3)); const ns = H.spell(ch, s, 60); ns.forEach(n => M.noteOn(t, n, 90)); setTimeout(() => ns.forEach(n => M.noteOff(t, n)), 500); } catch (e) { /* no engine */ } };
+// A mono voice retargets the same oscillator on each note. Prefer the
+// selected polyphonic track, then another audible polyphonic track.
+let releaseChord = /** @type {null | (()=>void)} */ (null);
+const hear = (/** @type {ChordLike} */ ch, /** @type {Song} */ s) => {
+  const audible=(/** @type {Track} */ tr)=>(tr.level??80)>0 && !A.trackListen(s,tr).silent &&
+    !s.groups?.[(tr.out||0)-1]?.mute;
+  const poly=(/** @type {Track} */ tr)=>tr.mode===0 && audible(tr);
+  const selected=s.tracks[U.track];
+  let t=selected && poly(selected)?U.track:s.tracks.findIndex(poly);
+  if (t<0) t=s.tracks.findIndex(tr=>(tr.mode===1 || tr.mode===2) && audible(tr));
+  releaseChord?.();
+  if (t<0) return;
+  const notes=H.spell(ch,s,60);
+  const ns=s.tracks[t].mode===0?notes:notes.slice(0,1);
+  ns.forEach(n=>M.noteOn(t,n,90));
+  const release=()=>{
+    clearTimeout(timer);
+    releaseChord=null;
+    ns.forEach(n=>M.noteOff(t,n));
+  };
+  const timer=setTimeout(release,500);
+  releaseChord=release;
+};
 // who follows the chords: said when one changes, so it is clear what moved
 A.followers = s => { const n = s.tracks.filter(t => t.mode !== 3 && (t.follow || 'DEGREE') !== 'OFF').map(t => t.name); return n.length > 3 ? n.length + ' TRACKS FOLLOW THE NEW CHORD' : n.length ? (n.length > 1 ? n.slice(0, -1).join(', ') + ' AND ' + n[n.length - 1] : n[0]) + (n.length > 1 ? ' FOLLOW' : ' FOLLOWS') + ' THE NEW CHORD' : 'NO TRACK FOLLOWS THE CHORDS'; };
 const setChord = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a, /** @type {Partial<Record<keyof Chord, string | number>>} */ fields) => { const ch = /** @type {Chord & Record<string, unknown>} */ (Object.assign({}, PS(c.s)[a.p].chords[a.i], fields)); Object.keys(ch).forEach(k => { if (ch[k] === '' || ch[k] == null) delete ch[k]; }); hear(ch, c.s); Host.say(A.followers(c.s)); return sync(c.s, [O.set(CP(a.p, a.i), ch)]); };

@@ -51,9 +51,15 @@ copy its own take. Record again to overwrite steps, or use
 and reverb sends. Each bass has its own drive.
 
 **Change the harmony.** Open **Chords** to set the key and scale. Choose
-**Add chord**, tap its root, then set its quality and length in beats.
-Each bass can follow the chords independently. Leave **Follow** off
-to keep playing the pitches you entered.
+**Add chord** and choose C. The amber key marks the root. The blue keys
+show the other chord tones. Tap amber to hear the chord. Change **Quality**
+from major to minor. Watch E move down to E flat while C and G stay put.
+Tap another key to change the root. Undo takes you back.
+
+**Beats** sets how long the chord lasts. Each bass can follow the chords
+independently. Leave **Follow** off to keep the pitches you entered.
+The chord preview uses a polyphonic track so you can hear the tones together.
+It leaves the bass steps alone.
 
 **Build a second section.** Find the blue section number in the toolbar. Tap **Add section**
 for empty patterns or **Copy section** to start with independent copies of

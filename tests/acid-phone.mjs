@@ -103,6 +103,22 @@ try {
   await tap('part1');
   for(const id of ['harmony','addChord','addChord0','quality','quality1','follow1','follow13']) await tap(id);
   assert.deepEqual(await p.evaluate(()=>[S88.song.progs[0].chords[0].q,S88.song.tracks[1].follow]),['MIN','CHORD TONES']);
+  const lit=()=>p.locator('[id^=rootk][aria-pressed=true]').evaluateAll(keys=>keys.filter(k=>!k.id.endsWith('.u')).map(k=>Number(k.id.slice(5))).sort((a,b)=>a-b));
+  assert.deepEqual(await lit(),[0,3,7]);
+  assert.match(await p.locator('#rootk3').getAttribute('aria-label'),/^Eb, chord tone/);
+  assert.match(await p.locator('#quality').getAttribute('aria-label'),/minor/);
+  const prior=await p.evaluate(()=>S88Doc.history.length);
+  await tap('rootk0');
+  await wait(()=>S88.status.heldNotes?.some((ns,t)=>S88.song.tracks[t].mode===0 &&
+    [0,3,7].every(pc=>ns.some(n=>n%12===pc))));
+  assert.equal(await p.evaluate(()=>S88Doc.history.length),prior);
+  await tap('rootk6');
+  assert.deepEqual(await lit(),[1,6,9]);
+  await wait(()=>S88.status.heldNotes.some(ns=>[1,6,9].every(pc=>ns.some(n=>n%12===pc))));
+  await wait(()=>S88.status.heldNotes.every(ns=>!ns.length));
+  assert.deepEqual(await notes(),[n]);
+  await tap('undo');
+  assert.deepEqual(await lit(),[0,3,7]);
   await tap('harmony');
   assert(await p.locator('#blank').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
   await tap('blank');

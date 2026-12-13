@@ -171,6 +171,31 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     if (pos!=null) G.fill(x+pos*10,top+1,2,38,'amber');
     if (transition) G.icon('right',x+147,top+1,'amber',null,12);
   }
+  // One key per pitch class. The stepped white-key hits use the same
+  // geometry as the note keyboard, with separate ids for changing a root.
+  function chordKeyboard(tones,press) {
+    const byPitch=new Map(tones.map(tone=>[tone.pc,tone]));
+    const h=84;
+    K.keyboard(5,y,W-10,h,{
+      base:0,nWhite:7,track:0,octaves:false,offScale:()=>false,down:()=>false,
+      guide(pc,cx,black) {
+        const tone=byPitch.get(pc);
+        const width=black?26:40, mid=y+(black?25:66);
+        if (tone) G.fill(Math.round(cx-width/2),mid-12,width,24,tone.interval?'select':'amber');
+        K.elide('chord.name'+pc,cx-width/2,mid,width,tone?.name || window.S88Chords.ROOTS[pc],
+          tone?(tone.interval?'white':'ink'):(black?'g11':'g6'),'ui','center');
+      },
+      keyHit(key,x,yy,w,height,pc) {
+        const id='root'+key, tone=byPitch.get(pc);
+        const label=window.S88Chords.ROOTS[pc];
+        const tip=tone?(tone.interval?tone.name+', chord tone. Set root to '+label:tone.name+', root. Hear chord'):'Set root to '+label;
+        const button=btn(id,tip,()=>press(pc),!!tone);
+        K.region(x,yy,w,height,{id,tip,cmd:tone?.interval===0?'chord.select':'chord.root',click:button.click});
+        mirror(id,x,w,height,button,yy);
+      }
+    });
+    y+=h+4;
+  }
   function keyboard(t,base,selected,press) {
       const live=M.status?.heldNotes?.[t]||[];
       const down=n=>live.some(p=>p>=base&&p<=base+12?p===n:p%12===n%12&&n<base+12);
@@ -265,7 +290,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     root.addEventListener('scroll',invalidate,{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
-  return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,picker,keyboard,drumPads,steps,section,mangleIcon:G.mangleIcon,
+  return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,picker,keyboard,chordKeyboard,drumPads,steps,section,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
 };
 })();

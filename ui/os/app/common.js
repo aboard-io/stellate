@@ -39,6 +39,19 @@ A.pageCmds = () => A.pages.forEach(p => { if (!C.get('go.' + p.key)) C.def({ id:
   when: () => !A.pageWhy(p.key), whyNot: () => A.pageWhy(p.key), needs: p.key === 'table' ? () => ['op.kind', { k: A.U.op, type: 'TABLE' }] : undefined,
   run: () => { if (p.key === 'table') { const ops = A.patch().ops; if (!ops[A.U.op] || ops[A.U.op].type !== 'TABLE') A.U.op = Math.max(0, ops.findIndex(o => o && o.type === 'TABLE')); } Host.go(p.key); } }); });
 A.pattern = () => { const t = A.tr(); return t.patterns[A.patternIndex(U.track)] || t.patterns[0]; };
+// Process.cpp applies the track solo mask before sends. A group mute acts
+// later, on the bus, so its member tracks can still feed the returns.
+A.trackListen = (s,tr) => {
+  const buses=s.groups || [], bus=buses[(tr.out || 0)-1];
+  if (tr.mute) return {silent:true,label:'MUTED',reason:'Track muted'};
+  if (!tr.solo && !bus?.solo && (s.tracks.some(t=>t.solo) || buses.some(g=>g.solo)))
+    return {silent:true,label:'OUT OF SOLO',reason:'Another track or group is soloed'};
+  const name=bus?.name || 'Group';
+  if (bus?.mute) return {silent:false,label:'BUS MUTED',reason:name+' is muted. Track sends still work.'};
+  if (tr.solo) return {silent:false,label:'SOLO',reason:'Track soloed'};
+  if (bus?.solo) return {silent:false,label:'BUS SOLO',reason:'Soloed with '+name};
+  return {silent:false,label:'',reason:''};
+};
 A.drum = () => A.tr().mode === 3;
 A.mono = () => { const m = A.tr().mode; return m === 1 || m === 2; };
  // (the core opens a page through the host: HI-RES's tabs, LO-RES's go with them)

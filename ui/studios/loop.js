@@ -394,8 +394,15 @@ window.studioReady=(async () => {
     },6);
     const c=chords[chord],i=chord;
     if (!c) return;
-    picker('root','Root   '+(c.root||c.deg),H.ROOTS,H.rootPc(c,song),value=>C.exec('chord.root',{p,i,value}),6);
-    picker('quality','Quality   '+c.q,H.QUALS,H.QUALS.indexOf(c.q),value=>C.exec('chord.q',{p,i,value}));
+    const tones=M.chordKeys(c,song);
+    text('Tap amber to hear the chord. Tap another root to move it.');
+    surface.chordKeyboard(tones,pc=>{
+      M.start(); surface.closePicker();
+      if (pc===tones[0]?.pc) C.exec('chord.select',{p,i});
+      else C.exec('chord.root',{p,i,value:(pc-(c.tr||0)+12)%12});
+    });
+    picker('quality','Quality   '+H.qualityName(c.q),H.QUALS.map(H.qualityName),H.QUALS.indexOf(c.q),
+      value=>C.exec('chord.q',{p,i,value}),2);
     row([{id:'beats',label:'Beats',min:1,max:64,get:()=>c.beats,set:value=>C.exec('chord.beats',{p,i,value})},btn('deleteChord','Remove chord',()=>C.exec('chord.remove',{p,i}))]);
   }
   function toneControls() {

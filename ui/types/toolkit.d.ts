@@ -577,6 +577,7 @@ interface StudioSurface {
   btn(id:string,label:string,click:()=>void,on?:boolean,disabled?:boolean,extra?:object):object;
   bar(id:string,label:string,cmd:string,args?:object,extra?:object):object;
   picker(id:string,label:string,values:string[],chosen:number,set:(value:number)=>void,n?:number):void;
+  chordKeyboard(tones:ReturnType<S88Model['chordKeys']>,press:(pc:number)=>void):void;
   keyboard(track:number,base:number,selected:number|undefined,press:(n:number)=>void):void;
   mangleIcon(type:string):string;
   togglePicker(id:string):void;
@@ -589,7 +590,7 @@ interface S88KitApi {
   studioStyles():Promise<unknown>;
   studio(slug:string,title:string,invalidate:()=>void,endGesture:()=>void):StudioSurface;
   keyboard(x:number,y:number,w:number,h:number,options:{
-    base:number,nWhite:number,track:number,down:(n:number)=>boolean,
+    base:number,nWhite:number,track:number,octaves?:boolean,down:(n:number)=>boolean,
     guide:(n:number,cx:number,black:boolean)=>void,
     keyHit:(id:string,x:number,y:number,w:number,h:number,n:number,vy?:number,vh?:number,key?:string)=>void,
     zones?:(n:number)=>{t:number}[],offScale:(n:number)=>boolean,

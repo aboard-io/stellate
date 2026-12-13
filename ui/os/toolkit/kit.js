@@ -58,7 +58,7 @@ K.STRIPE = 4; // a track's colour as a stripe down the left of what is the track
 K.MS_ROW = 18; // MUTE and SOLO in a row of tracks (the track list, PERFORM's rows): this wide (MIX's strips share the strip)
 K.PRIMARY = { face: 'plusDk', ink: 'white' }; // the button that does the thing (OK, LOAD, ADD): white on green
 // The workstation and studio share pitch geometry, highlights and split white-key hits.
-K.keyboard = (x0,y,w,h,{base,nWhite,track,down,guide,keyHit,zones=()=>[],offScale,mark,dot}) => {
+K.keyboard = (x0,y,w,h,{base,nWhite,track,down,guide,keyHit,zones=()=>[],offScale,mark,dot,octaves=true}) => {
   const kw=w/nWhite;
   let wi = 0; const blacks = [];
   for (let n = base; wi < nWhite; ++n) {
@@ -69,7 +69,7 @@ K.keyboard = (x0,y,w,h,{base,nWhite,track,down,guide,keyHit,zones=()=>[],offScal
     G.fill(x, y, kw - 1, h, on ? kc : 'paper');
     G.fill(x, y + h - 3, kw - 1, 3, on ? kc + 'd' : zk.length ? kc : 'g10');
     if (offScale(n)) G.fill(x + 2, y + h - 10, kw - 5, 4, 'g11');
-    if (pc === 0) K.label('kb.c' + n, x + 2, y + h - 12, kw - 3, 'C' + (Math.floor(n / 12) - 1), 'g6', 'small');
+    if (octaves && pc === 0) K.label('kb.c' + n, x + 2, y + h - 12, kw - 3, 'C' + (Math.floor(n / 12) - 1), 'g6', 'small');
     mark?.(n, x, kw - 1);
     dot?.(n, x, kw - 1, y + 30, 't2');
     guide(n, x + kw / 2, false);

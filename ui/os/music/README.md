@@ -10,6 +10,7 @@ It holds no state and does no drawing.
 - `spell(chord, song, low)`: its notes.
 - `rootPc(chord, song)`: its root's pitch class.
 - `intervals(q)`: a quality's intervals.
+- `qualityName(q)` gives the full name used by Notes and the studio chord picker. The model's `S88.chordKeys(chord, song)` gives the pitch class, spelled name and interval above the root for each member.
 - `diatonic(degree, song)`: the quality a degree takes in the song's key and scale.
 - `suggest(chord, song)`: what usually comes next.
 - `voiceLead(a, b)`: how the voices move from one chord to the next.

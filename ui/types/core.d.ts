@@ -530,6 +530,7 @@ interface FifthPair {
 interface S88ChordsApi {
   fifths(s:KeyScale):{pairs:FifthPair[]; home:string; exact:boolean};
   QUALS: string[];
+  qualityName(q:string):string;
   intervals(q: string | undefined): number[];
   DEGREES: string[]; ROOTS: string[];
   /** the chord's root pitch class in a song */

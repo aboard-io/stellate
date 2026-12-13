@@ -1602,6 +1602,20 @@ module.exports = (H, assert) => {
       V.undo();
     }
   };
+  T['chords: a keyboard spells each chord member and names every quality'] = () => {
+    const names=(root,q)=>M.chordKeys({root,q},M.song).map(x=>x.name).join(' ');
+    assert.strictEqual(names('C','MIN'),'C Eb G');
+    assert.strictEqual(names('F#','MAJ'),'F# A# C#');
+    assert.strictEqual(names('Gb','MAJ7'),'Gb Bb Db F');
+    assert.strictEqual(names('G','13'),'G B D F A E');
+    assert.strictEqual(names('B','M7B5'),'B D F A');
+    for (const q of M.CHORD_QUALITIES) {
+      assert.notStrictEqual(window.S88Chords.qualityName(q),q);
+      const ch={deg:'IV',q,inv:1,tr:2};
+      const tones=M.chordKeys(ch,{key:2,scale:'MAJOR'});
+      assert.deepStrictEqual(tones.map(t=>t.pc),M.CHORD_TONES[q].map(n=>(9+n)%12));
+    }
+  };
   T['chords: fifths spell major and relative minor, compare modes and inspect without editing'] = () => {
     const {fifths}=window.S88Chords, old={...U.chords}, start=json(M.song);
     const circle=fifths({key:2,scale:'DORIAN'});

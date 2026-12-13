@@ -15,19 +15,6 @@ U.mix.pads = U.mix.pads || {}; // the drum tracks whose pad strips are open (by 
 // ======================================================================= the model
 const groups = (/** @type {Song | null | undefined} */ s) => (s && s.groups) || [];
 A.groups = () => groups(M.song);
-// Process.cpp applies the track solo mask before sends. A group mute acts
-// later, on the bus, so its member tracks can still feed the returns.
-A.trackListen = (s,tr) => {
-  const buses=groups(s), bus=buses[(tr.out || 0)-1];
-  if (tr.mute) return {silent:true,label:'MUTED',reason:'Track muted'};
-  if (!tr.solo && !bus?.solo && (s.tracks.some(t=>t.solo) || buses.some(g=>g.solo)))
-    return {silent:true,label:'OUT OF SOLO',reason:'Another track or group is soloed'};
-  const name=bus?.name || 'Group';
-  if (bus?.mute) return {silent:false,label:'BUS MUTED',reason:name+' is muted. Track sends still work.'};
-  if (tr.solo) return {silent:false,label:'SOLO',reason:'Track soloed'};
-  if (bus?.solo) return {silent:false,label:'BUS SOLO',reason:'Soloed with '+name};
-  return {silent:false,label:'',reason:''};
-};
 /** @type {() => FullEq} */
 const EQ_DEF = () => (M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90 });
 /** @param {Track | null | undefined} tr @returns {tr is Track} */
