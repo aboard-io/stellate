@@ -31,7 +31,7 @@ V.insertBadge = it => {
 };
 V.insertStrip=(id,it,x,y,w,selected,remove=false)=>{
   const {name,icon}=V.insertBadge(it), off=it.on===0;
-  const right=x+w-(remove?12:0), keyed=V.hasKey(it) && it.key>=0;
+  const right=x+w-(remove?12:0), keyed=App.activeKey(M.song,it);
   const width=right-x-19-(keyed?3:0);
   G.fill(x+2,y,w-4,15,off?'g10':COL[it.type] || 'g8');
   G.frame(x+2,y,w-4,15,selected?'white':'black');
@@ -472,7 +472,7 @@ function insert(t, x, y, w, h) {
   const r = K.panel(x, y, w, h, '', /* (the track: the strip lit above) */ { col: tc + 'd' });
   // the title bar: a tab an insert of the track (its type's icon and name, in the order they run), and + for another
   { const tabW = Math.min(170, Math.floor((w - 140) / 3)), ty = y + 2;
-    G.icon(it && it.on!==0 && it.key>=0 && V.hasKey(it)?'mixSidechain':'link', x + 5, y + 4, 'white'); K.elide('mx.itn', x + 20, y + 10, 92, String(who), 'white', 'small');
+    G.icon(App.activeKey(M.song,it)?'mixSidechain':'link', x + 5, y + 4, 'white'); K.elide('mx.itn', x + 20, y + 10, 92, String(who), 'white', 'small');
     list.forEach((q, k) => { const tx = x + 116 + k * (tabW + 2), on = k === slot, ink = on ? 'ink' : 'white', off = q.on === 0;
       G.fill(tx, ty, tabW, on ? 18 : 16, on ? 'face' : 'g3'); G.frame(tx, ty, tabW, on ? 18 : 16, 'ink'); if (on) G.fill(tx + 1, ty + 16, tabW - 2, 3, 'face');
       G.fill(tx + 1, ty + 1, 3, 14, off ? 'g8' : COL[q.type] || 'g8');

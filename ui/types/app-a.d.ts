@@ -721,6 +721,8 @@ interface S88AppApi {
   insOwner(c: CommandCtx, a: InsWhere): boolean;
   keyLabel(it:Insert|undefined):string;
   keyOptions(s:Song,a:InsWhere):{label:string;icon:string;group?:string;hint?:string}[];
+  activeKey(s:Song,it:Insert|undefined):boolean;
+  keyCaption(s:Song,it:Insert):string;
   keySource():Insert|undefined;
   keyChoices(s: Song, a: InsWhere): KeyChoice[];
   keyIndex(s: Song, a: InsWhere, it: Insert | null | undefined): number;

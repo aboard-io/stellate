@@ -1490,7 +1490,8 @@ function liveEffect(p, x, y, w, active) {
   const rows = V.faceRows(face.controls, face.controls.map((_, k) => k));
   const groups = rows.filter(r => r.heading).length;
   const headings = rows.length * 20 + groups * 14 <= 320;
-  const height = 52 + rows.length * 20 + (headings ? groups * 14 : 0);
+  const inputB = MC.readsSide(p);
+  const height = 52 + (inputB ? 20 : 0) + rows.length * 20 + (headings ? groups * 14 : 0);
   const title = face.title || p.name;
   const panel = K.panel(x, y, w, height, G.fit(title, w - 56, 'ui'), { icon: 'pMix' });
   const on = item.on !== 0;
@@ -1498,6 +1499,10 @@ function liveEffect(p, x, y, w, active) {
   K.button('dz.live.on', panel.x, panel.y, panel.w - (meter ? 80 : 0), 18, { cmd: 'insert.bypass', args: where,
     label: on ? 'EFFECT ON' : 'BYPASSED', on, col: 'play', tip: on ? 'Hear the track without this effect' : 'Hear the effect again' });
   let top = panel.y + 22;
+  if (inputB) {
+    V.keyRow(where, item, panel.x, top, panel.w);
+    top += 20;
+  }
   for (const { k, heading } of rows) {
     if (heading && headings) {
       K.label('dz.live.group' + k, panel.x, top + 6, panel.w, heading, 'g4', 'small'); top += 14;

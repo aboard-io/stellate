@@ -51,6 +51,7 @@
   // what a body reads: the chunk's (K4 SR, K5 BPM, K7 POS) and the sample's
   const READS = /** @type {Record<string, number>} */ ({ sr: 4, bpm: 5, pos: 7 });
   const IO = ['left', 'right'];
+  const SIDE = ['inputB', 'hasInputB'];
   // SPL's functions of numbers an effect has, [fewest arguments, most]
   const FNS = /** @type {Record<string, [number, number]>} */ ({ min: [2, 8], max: [2, 8], floor: [1, 1], round: [1, 1], ceil: [1, 1], abs: [1, 1], sign: [1, 1], sqrt: [1, 1],
     sin: [1, 1], cos: [1, 1], tan: [1, 1], exp: [1, 1], log: [1, 1], log2: [1, 1], pow: [2, 2], clamp: [3, 3] });
@@ -76,7 +77,7 @@
     const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || states.some(s => s[0] === n);
     const word = (/** @type {string} */ n, /** @type {number} */ line) => {
       if (!NAME.test(n)) throw bad(line, 'A NAME IS A WORD');
-      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || n === 'tap' || n === 'write') throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
+      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || SIDE.includes(n) || n === 'tap' || n === 'write') throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
       if (taken(n)) throw bad(line, n.toUpperCase() + ' TWICE');
       return n;
     };
@@ -223,6 +224,17 @@
           const n = env.get(e.n);
           if (!n) throw bad(line, 'NO NAME ' + e.n.toUpperCase());
           if (n.kind === 'line') throw bad(line, 'A LINE IS READ BY TAP(' + e.n.toUpperCase() + ', SECONDS)');
+          // BSIDE reads a whole block outside SAMPLE. B4/B5 belong to delay
+          // lines. Reserve B6 for audio and B7 for its connection flag only
+          // on first use, sharing that read across both arms of an IF.
+          if (n.kind === 'side') {
+            const flag = e.n === 'hasInputB', buf = flag ? 7 : 6;
+            emit(true, 'BSIDE', buf, 0, 0, +flag);
+            const r = alloc();
+            emit(flag, 'KLAST', r, buf);
+            n.kind = 'read';
+            n.v = flag ? { r, ch: true, b: true } : { r, ch: false };
+          }
           return n.v;
         }
         case 'neg': return neg(want(ex(e.a, env), 'MINUS'));
@@ -347,6 +359,7 @@
     // states (each its register, kept), left and right (the sample, from B0 and B1)
     /** @type {Map<string, Ent>} */ const env = new Map();
     knobs.forEach((k, i) => env.set(k, { kind: 'knob', v: { r: i < 4 ? i : MC.KP5 + i - 4, ch: true } }));
+    for (const k of SIDE) env.set(k, { kind: 'side', v: { c: 0 } });
     for (const k of Object.keys(READS)) env.set(k, { kind: 'read', v: { r: READS[k], ch: true } });
     lns.forEach(([n], i) => env.set(n, { kind: 'line', v: { c: 0 }, at: i }));
     /** @type {Map<string, number>} */ const sreg = new Map();
@@ -395,7 +408,7 @@
   /**
    * The block as a plain SPL script over a list of samples: what the program is held to. A run says the left
    * samples, then the right, each a list. knobs 0 to 100 (as an insert's), sr, bpm; pos is 0.
-   * @param {ReturnType<typeof read>} r @param {number[]} inL @param {number[]} inR @param {{ knobs?: number[], sr?: number, bpm?: number }} [o]
+   * @param {ReturnType<typeof read>} r @param {number[]} inL @param {number[]} inR @param {{ knobs?: number[], sr?: number, bpm?: number, side?: ArrayLike<number> }} [o]
    */
   function reference(r, inL, inR, o = {}) {
     const sr = o.sr || 48000, num = (/** @type {number} */ x) => String(x), f32 = Math.fround;
@@ -407,8 +420,12 @@
     r.knobs.forEach((k, i) => out.push('let ' + k + ' = ' + num(f32(f32(Math.min(100, Math.max(0, o.knobs && o.knobs[i] != null ? o.knobs[i] : r.prog.defaults ? /** @type {number[]} */ (r.prog.defaults)[i] : 50))) / 100))));
     for (const [n, s] of r.lines) out.push('let ' + n + ' = {b: list(' + (Math.max(Math.floor(s * sr), MC.CHUNK) + 4) + ', 0), w: 0, sr: sr}');
     for (const [n, v] of r.states) out.push('let ' + n + ' = ' + num(v));
+    const side = MC.readsSide(r.prog);
+    if (side) out.push('let hasInputB = ' + !!o.side,
+      'let in_b_ = [' + Array.from(inL, (_, i) => num(f32(o.side?.[i] ?? 0))).join(', ') + ']');
     out.push('let in_l_ = [' + Array.from(inL, x => num(f32(x))).join(', ') + ']', 'let in_r_ = [' + Array.from(inR, x => num(f32(x))).join(', ') + ']',
       'let out_l_ = []', 'let out_r_ = []', 'for left in in_l_ as n_', '  let right = in_r_[n_]');
+    if (side) out.push('  let inputB = in_b_[n_]');
     for (const l of r.main) out.push('  ' + l);
     out.push('  push(out_l_, left)', '  push(out_r_, right)', 'end', 'say out_l_', 'say out_r_');
     return out.join('\n') + '\n';
@@ -436,7 +453,7 @@
   // SPL's block: effect NAME ... end, its body SPL
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
-    vocabulary: () => ({ names: IO.concat(Object.keys(READS)), funcs: Object.keys(FNS).concat('tap', 'write'),
+    vocabulary: () => ({ names: IO.concat(SIDE, Object.keys(READS)), funcs: Object.keys(FNS).concat('tap', 'write'),
       words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'control', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'def', 'return', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');

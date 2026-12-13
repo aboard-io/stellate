@@ -258,6 +258,25 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
   const sr = 8000, N = 2400;
   const inL = Array.from({ length: N }, (_, i) => Math.fround(0.6 * Math.sin(i * 0.05) + (i < 300 ? 0.3 * (rnd() * 2 - 1) : 0)));
   const inR = Array.from({ length: N }, (_, i) => Math.fround(i % 397 === 0 ? 0.9 : 0.2 * (rnd() * 2 - 1)));
+  const dual = E.from(`effect "Input test"
+  if hasInputB
+    left = inputB
+    right = inputB
+  end
+end`);
+  check(dual.prog.code.filter(c=>c[0]==='BSIDE').length===2 &&
+    dual.sourceLines[dual.prog.code.findIndex(c=>c[0]==='BSIDE' && !c[4])]===3,
+    'input B compiles one read per signal with its original line');
+  const l=inL.slice(0,137), rr=inR.slice(0,137);
+  for (const side of [null, l.map(()=>0), rr.slice().reverse()]) {
+    const ref=await S.run(E.reference(dual,l,rr,{side}),quiet);
+    const js=MC.machine(dual.prog,sr,{side}).run(l,rr,[],120);
+    const wasm=call('microRun',dual.prog,l,rr,[],sr,null,null,null,null,null,side);
+    check(ref.ok && [js.L,js.R].every((ch,k)=>{
+      const plain=JSON.parse(ref.out[k]), expected=side || (k?rr:l);
+      return ch.every((v,i)=>v===expected[i] && v===Math.fround(wasm[k][i]) && v===Math.fround(plain[i]));
+    }), 'SPL, JS and wasm agree across chunks with input B '+(!side?'unplugged':side[0]?'connected':'silent'));
+  }
   for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;

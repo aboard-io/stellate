@@ -123,7 +123,7 @@ V.keyRow = (A, it, x, y, w) => {
   const dyn=V.keyed(it), width=dyn?Math.floor((w-4)/2):w;
   const opts=App.keyOptions(M.song,A), lw=dyn?80:66;
   K.pick('mx.ikey', x, y, width, 16, Object.assign(bindRun('insert.key', A, {
-    label:App.keyLabel(it),lw,opts,def:0,menuW:188
+    label:App.keyCaption(M.song,it),lw,opts,def:0,menuW:188
   }), {short:(/** @type {number} */ i)=>G.fit(opts[i]?.label || '',width-lw-36,'small')}));
   if (dyn) K.slider('mx.ikhp',x+width+4,y,w-width-4,16,bindRun('insert.keyHp',A,
     {label:'LOW CUT',lw:60,vw:46,min:0,max:127,def:0,fmt:App.cutText,col:'g3'}));

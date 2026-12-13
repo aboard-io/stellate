@@ -138,6 +138,11 @@
   const VERSION = 4, CHUNK = 64, NBUF = 16, NK = 192, NK1 = 64, NK3 = 128, KIN = 8, KP5 = 128, NKNOB = 16, NBQ = 16, NLINE = 8, NLINE3 = 4, LINE_SECS = 25.6, LINE_FREE = 6.4, LINE_STEP = 0.4;
   const MAXCODE = 1024, MAXCODE3 = 256, MAXLIVE = 256, REGION_STEP = 2, SCALAR_PER_CYCLE = 8, CAPACITY = 1536;
   const IDX = Object.fromEntries(OPS.map((o, i) => [o[0], i]));
+  // KEY can be unwired, and a spectrum block can read B implicitly.
+  // Both the signal and the presence flag count as reads.
+  /** @param {MicroProg | null | undefined} p */
+  const readsSide = p => !!p && !p.error && (!p.tool || p.tool==='MUSIC EFFECT') &&
+    !!p.code?.some(([op]) => op==='BSIDE' || op===IDX.BSIDE);
   // (spec 74) the rates around a BUP .. BDOWN: imm 0 x2, 1 x4, 2 x8, 3 /2, 4 /4 (mc::rateShift, ratePrice, rateInside)
   const RATES = ['X2', 'X4', 'X8', '/2', '/4'], RMEM = 48;
   const rateShift = (/** @type {number} */ r) => r <= 2 ? r + 1 : r - 2;
@@ -2052,5 +2057,5 @@
   /** @type {Record<string, { about: string; graph: MicroGraph }>} */
   const VOICES = {};
 
-  window.S88Micro = { butterOf, ellipticOf, RATES, ratePrice, VERSION, CHUNK, NBUF, NK, NK1, NK3, nkOf, KIN, KP5, NKNOB, isInput, kName, linePrice, blockAccess, MAXLIVE, REGION_STEP, NBQ, NLINE, LINE_SECS, LINE_FREE, NTAB, TAB_POINTS, MAXCODE, CAPACITY, NNAT, NVEC, NLANE, OPS, NATIVES, INPUTS, NODES, nativeCost, verify, lateOf, lateSamples, LATE_MS, instructionRows, listing, compile, machine, formula, FORMULA_FNS, VOICES, VOICE_PTS, flatten, demo, demoSound, DEMO_SECS, VOICE_FRAMES, voiceFrames, voiceGain, readsShape };
+  window.S88Micro = { butterOf, ellipticOf, RATES, ratePrice, VERSION, CHUNK, NBUF, NK, NK1, NK3, nkOf, KIN, KP5, NKNOB, isInput, kName, linePrice, blockAccess, MAXLIVE, REGION_STEP, NBQ, NLINE, LINE_SECS, LINE_FREE, NTAB, TAB_POINTS, MAXCODE, CAPACITY, NNAT, NVEC, NLANE, OPS, NATIVES, INPUTS, NODES, nativeCost, verify, lateOf, lateSamples, LATE_MS, instructionRows, listing, compile, machine, formula, FORMULA_FNS, VOICES, VOICE_PTS, flatten, demo, demoSound, DEMO_SECS, VOICE_FRAMES, voiceFrames, voiceGain, readsShape, readsSide };
 })();

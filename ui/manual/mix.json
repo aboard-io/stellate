@@ -66,7 +66,7 @@
     {
       "name": "THE INSERT EDITOR",
       "where": "under the strips, at the left",
-      "text": "Choose an insert tab to see its controls. A line through a box means the effect is on. A line over the box means the sound goes around it. Click that button to compare the two. MIX blends the original sound with the effect. Use the arrows to change the order. For a compressor or noise gate, SIDECHAIN chooses the sound it listens to. Try a single drum pad. The amber frame marks the source track while that insert is active. LOW CUT filters bass out of the sidechain. The track keeps its bass. A vocoder calls its source VOICE. An SPL effect takes a second signal through INPUT B.",
+      "text": "Choose an insert tab to see its controls. A line through a box means the effect is on. A line over the box means the sound goes around it. Click that button to compare the two. MIX blends the original sound with the effect. Use the arrows to change the order. For a compressor or noise gate, SIDECHAIN chooses the sound it listens to. Try a single drum pad. The amber frame marks the source track while that insert is active. LOW CUT filters bass out of the sidechain. The track keeps its bass. A vocoder calls its source VOICE. For an SPL effect, choose a second track under INPUT B. B UNUSED means the current effect ignores that track. The mixer remembers your choice when you switch effects.",
       "cmds": ["insert.type", "menu.insertPreset", "insert.bypass", "insert.remove", "insert.mix", "insert.param", "insert.gate", "insert.key", "insert.keyHp", "insert.mode"]
     },
     {

@@ -687,6 +687,7 @@ interface S88MicroApi {
   demo(type: string): MicroGraph | null;
   demoSound(type: string, sr: number): { L: Float32Array; R: Float32Array } | null;
   DEMO_SECS: number;
+  readsSide(p: MicroProg | null | undefined): boolean;
   readsShape(g: MicroGraph | null | undefined): boolean;
   /** (spec 74) the filter designs and the rates of an UP */
   butterOf(order: number): MicroFilterDesign; ellipticOf(order: number, ripple: number, stop: number): MicroFilterDesign; RATES: string[]; ratePrice(code: number): number;
@@ -797,5 +798,5 @@ interface FaceControl {
 interface EffectFace { signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
 interface S88EffectRead { sourceLines:number[]; knobLines:number[]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
 interface S88EffectApi { panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string, alone?:boolean): S88EffectRead;
-  reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number }): string }
+  reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number, side?: ArrayLike<number> }): string }
 declare var S88Effect: S88EffectApi;

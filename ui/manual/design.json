@@ -4,7 +4,7 @@
   "lead": "Design lets you build a sound, change a pattern or draw a picture. Start with a factory design you like. Open Script to see how a program works and try a change of your own.",
   "about": [
     "Follow a signal from IN to OUT. A cable carries it between boxes called nodes. Try adding a filter. As you connect it, the DSP-88 compiles the patch. The cycle count shows how much of the chip's budget it needs for each sample.",
-    "Choose Use to put a music effect on the selected track. In Mix, look for the USER insert. Its controls come from the design. If the patch fails to compile, the track plays dry while you fix it.",
+    "Choose Use to put a music effect on the selected track. In Mix, look for the USER insert. Its controls come from the design. In an SPL effect, inputB reads the selected track as mono audio. With no track connected it reads zero. Test if hasInputB to tell a quiet track from an empty socket. If the patch fails to compile, the track plays dry while you fix it.",
     "Open Munching Squares in Script under Pictures. Preview it, then change XOR to OR and preview again. Watch where the squares meet. Run puts the new pattern on channel 1. Undo restores the channel.",
     "Open Rings in Video Effect Design. In Microcode, read down the Each column. Width stays the same for the whole frame. X changes with each column and Y with each row. Distance needs both, so the chip works it out for every pixel. Point at a step to trace its inputs.",
     "A mangle can change a note or make a new one. Open Euclid in Mangler Design. Watch the hits in the preview as you change their number. Choose Use to add the mangle to the pattern.",

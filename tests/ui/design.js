@@ -208,6 +208,18 @@ module.exports = (H, assert) => {
       C.exec('insert.key', kw);
       const zk = A.inserts(M.song.tracks[U.track])[n2], kt = A.keyChoices(M.song, kw)[1].key;
       assert(zk.key === kt && kt !== U.track && /^Second input: /.test(C.tipOf('insert.key', kw)), 'its KEY another track: ' + C.tipOf('insert.key', kw));
+      assert(MC.readsSide(M.song.micro[ck]));
+      assert(MC.readsSide({code:[[MC.OPS.findIndex(op=>op[0]==='BSIDE'),0,0,0,1]]}));
+      assert(A.activeKey(M.song,zk));
+      for (const value of [tk,-1,ck]) {
+        C.exec('insert.prog',{...kw,value});
+        const slot=A.inserts(M.song.tracks[kw.t])[n2];
+        assert.strictEqual(slot.key,kt);
+        assert.strictEqual(A.activeKey(M.song,slot),value===ck);
+        assert.strictEqual(A.keyCaption(M.song,slot),value===ck?'INPUT B':'B UNUSED');
+        assert.strictEqual(C.tipOf('mix.slot',kw).includes('INPUT B'),value===ck);
+        assert.strictEqual(C.tipOf('insert.key',kw).includes('ignores'),value!==ck);
+      }
       U.track = tr;
       // a FILTER, HIGH as a native block (the ported FILTER is its low-pass): the mode in the block's name
       C.exec('design.new', {}); C.exec('design.add', { type: 'NATIVE', id: 'fx' });
@@ -1632,6 +1644,31 @@ module.exports = (H, assert) => {
       assert.strictEqual(U.mix.sel,null);
       assert.strictEqual(H.hit('dz.live.on').args.slot,2);
     } finally { U.mix.sel=old; K.menu=null; Doc.load(start); H.frames(1); }
+  };
+  T['design: Input B in a live SPL effect follows the selected insert and undo'] = async () => {
+    const start=V.clone(M.song);
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      H.page('design');
+      const result=await A.splRun(`effect "Listen"
+  knob Gain = 50
+  if hasInputB
+    left = inputB * Gain
+  end
+end`);
+      assert(result.ok,result.error);
+      C.exec('design.use'); H.page('mix'); H.frames(2);
+      H.clickId('mx.iedit'); H.frames(2); lints('live B');
+      const picker=H.hit('mx.ikey');
+      assert(picker && picker.tip.includes('choose a track'));
+      picker.set(1); H.frames(2);
+      assert.strictEqual(H.hit('mx.ikey').get(),1);
+      H.page('mix'); H.frames(2);
+      assert.strictEqual(H.hit('mx.ikey').get(),1);
+      assert(A.keySource());
+      Doc.undo(); H.frames(2);
+      assert(!A.keySource());
+    } finally { K.menu=null; Doc.load(start); H.frames(1); }
   };
   T['design: Mix keeps all sixteen SPL controls, key and program above the keyboard'] = async () => {
     const start = V.clone(M.song);

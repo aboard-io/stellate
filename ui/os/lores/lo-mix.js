@@ -103,7 +103,7 @@ function inserts(r, p) {
       else rows.push({ text: 'OPEN AN EFFECT IN SCRIPT AND RUN IT.', col: 'ink' },
         B('lo.card', {card: 'script'}, 'OPEN SCRIPT', 'shText'));
     }
-    if (V.hasKey(it)) rows.push({pick:'insert.key',args:A,label:window.S88App.keyLabel(it),showIcon:true});
+    if (V.hasKey(it)) rows.push({pick:'insert.key',args:A,label:window.S88App.keyCaption(M.song,it),showIcon:true});
     if (V.keyed(it)) {
       rows.push({ bar: 'insert.keyHp', args: A, label: 'SIDECHAIN LOW CUT', col: 'g3', o: { min: 0, max: 127, def: 0, step: 1, fmt: V.cutText } });
     }
