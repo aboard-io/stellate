@@ -83,6 +83,15 @@ Set `changes` to a list of edits. To change an existing note, reference its zero
 - `push(changes, newnote(2, 64, 1, 72))` puts a new E on the third step. Use a pad number from 0 to 7 instead of a pitch on drums. New notes use absolute pattern steps and may extend beyond the selection.
 - `push(changes, omitnote(0))` removes the first input note. The host refuses to remove a note carrying words or phonemes.
 
+Choose what stays selected after Apply with an optional `focus` variable. Undo restores the input selection and Redo selects the result again.
+
+- `"result"` keeps the surviving selection and includes new notes. Starting with the whole pattern leaves it unselected. This is the default.
+- `let focus = "changed"` selects edited and new notes. Moving accents uses this so you can adjust just the accents next. Notes already at the velocity limit stay out if their value stayed the same.
+- `"added"` selects only new notes.
+- `"none"` clears the selection.
+
+An empty selection gives the next panel the whole pattern.
+
 A panel cannot run machine commands or change the pad of an existing hit. A pattern holds up to 4,096 notes, and a SUB variation holds up to 1,024.
 
 | Field | Range |

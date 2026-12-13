@@ -7,6 +7,7 @@ let period = slider("period", "Every", 2, 12, 3)
 let shift = slider("shift", "Skip", 0, period.value - 1, 0)
 let amount = slider("amount", "Strength", -64, 64, 24)
 let panel = [count, period, shift, amount, levels("White marks the original")]
+let focus = "changed"
 let changes = []
 let last = -1
 let attack = -1

@@ -472,6 +472,8 @@ module.exports = (H, assert) => {
     C.exec('sel.paste'); assert.strictEqual(p().notes[3].s,at);
     assert.strictEqual(p().notes.length, 5, 'pasted after the selection'); assert.deepStrictEqual(V.notesSel(), [3, 4], 'the pasted notes are selected');
     H.key('Delete'); assert.strictEqual(p().notes.length, 3, 'Delete removes them');
+    V.undo(); assert.deepStrictEqual(V.notesSel(),[3,4]);
+    V.redo(); assert.deepStrictEqual(V.notesSel(),[]);
     C.exec('sel.none'); assert(C.tipOf('sel.paste').includes('step 1 '));
     C.exec('sel.all'); const ctx=C.ctx();
     const full={...ctx,pat:{...ctx.pat,len:at}};

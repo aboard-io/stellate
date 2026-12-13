@@ -474,6 +474,10 @@ module.exports = (H, assert) => {
       const view=()=>A.scriptPanel(), adjust=(key,value)=>C.exec('spl.control',{key,value});
       assert(view(),U.spl.err); lints('Moving accents');
       assert.deepStrictEqual(view().levels.map(o=>[o.before,o.after]),[[60,84],[120,127],[80,80],[70,70],[88,112]]);
+      C.exec('spl.action',{action:'apply'});
+      assert.deepStrictEqual(A.notesSel(),[0,1,3]);
+      Doc.undo(); assert.deepStrictEqual(A.notesSel(),[0,1,2,3,4]);
+      await C.exec('spl.panel',{});
       await adjust('count',1);
       assert.deepStrictEqual(view().levels.map(o=>o.after),[84,127,80,94,88]);
       await adjust('shift',2); await adjust('amount',-64);
@@ -514,9 +518,11 @@ module.exports = (H, assert) => {
       assert.strictEqual(Doc.history.length,count+1);
       assert.strictEqual(json(pat().notes),json(view.preview));
       assert.strictEqual(pat().notes[1].w,'la');
-      assert.deepStrictEqual(A.notesSel(),[]);
+      assert.deepStrictEqual(A.notesSel(),[2,3]);
       Doc.undo(); assert.strictEqual(json(pat()),before);
-      C.exec('sel.set',{idxs:[0]}); await C.exec('spl.panel',{});
+      assert.deepStrictEqual(A.notesSel(),[0]);
+      Doc.redo(); assert.deepStrictEqual(A.notesSel(),[2,3]);
+      Doc.undo(); await C.exec('spl.panel',{});
       await tap(0); await tap(1); await tap(3);
       assert.strictEqual(A.scriptPanel().cycle.vars[1].notes.length,0,'a silent variation');
       C.exec('spl.action',{action:'loop'});

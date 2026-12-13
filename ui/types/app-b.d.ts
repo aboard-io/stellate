@@ -629,5 +629,5 @@ interface ScriptPanel {
   levels: {before:number; after:number}[];
   revising: boolean; review?: CycleReview;
   ghosts: Note[]; removed: Set<number>; added: number;
-  cycle?: Sub; problem: string; title: string; selection: string; widgets: ScriptWidget[]; t: number; p: number; pat: Pattern; preview: Note[]; edits: Op[];
+  cycle?: Sub; problem: string; title: string; selection: string; resultSelection: number[]; widgets: ScriptWidget[]; t: number; p: number; pat: Pattern; preview: Note[]; edits: Op[];
 }

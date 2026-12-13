@@ -161,6 +161,23 @@ function readPanel(vars, t, p, pat, selected, order) {
   const limits = new Map(Object.entries({ n: [0,127], v: [1,127], s: [0,pat.len - 1], l: [0.01,256,1],
     o: [-100,100,1], p: [0,100], r: [1,8], a: [0,1], g: [0,1] }));
   const { indexed, notes: preview, ghosts, removed, added } = transform(changes);
+  // Surviving notes stay in storage order. Insertions follow them even
+  // when they share the pitch and step of another note.
+  const focus = vars.has('focus') ? vars.get('focus') : 'result';
+  check(['result','changed','added','none'].includes(focus), 'Choose result, changed, added or none for focus');
+  const resultSelection = /** @type {number[]} */ ([]), targets = new Set(selected);
+  const keep = focus === 'result' && selected.length > 0;
+  if (focus === 'changed' || keep) {
+    let next = 0;
+    indexed.forEach((note,i) => {
+      if (removed.has(i)) return;
+      if (keep ? targets.has(i) : note !== pat.notes[i]) resultSelection.push(next);
+      next++;
+    });
+  }
+  if (focus === 'added' || focus === 'changed' || keep) {
+    for (let i = preview.length - added; i < preview.length; i++) resultSelection.push(i);
+  }
   // Pair notes before deletions change their indices. Keep the original order
   // even when the panel also moves a note or changes its pitch.
   const levels = widgets.some((/** @type {ScriptWidget} */ w) => w.kind === 'levels') ? order.map(index => {
@@ -192,7 +209,7 @@ function readPanel(vars, t, p, pat, selected, order) {
     } else cycle = made;
   }
   check(loop || !widgets.some((/** @type {ScriptWidget} */ w) => w.kind === 'sequence'), 'Add a loop button to hear a cycle');
-  return { title, widgets, levels, t, p, pat, preview, ghosts, removed, added, edits, cycle, review, revising: target >= 0 && !!loop, problem, selection: selected.join(',') };
+  return { title, widgets, levels, resultSelection, t, p, pat, preview, ghosts, removed, added, edits, cycle, review, revising: target >= 0 && !!loop, problem, selection: selected.join(',') };
 }
 
 /** @param {ScriptPanel} view @param {Sub} cycle */
@@ -395,8 +412,7 @@ C.defs('global', [
         return A.runPanel(source).then(() => {});
       }
       if (a.action === 'apply') {
-        if (view.removed.size || view.added) U.roll.sel = [];
-        A.closePanel(); return view.edits;
+        A.closePanel(); return A.selectAfterEdit(c, view.edits, view.resultSelection);
       }
       if (a.action === 'before' || a.action === 'after') A.hearPattern(view.t, { len: view.pat.len, notes: a.action === 'before' ? view.pat.notes : view.preview });
     } },

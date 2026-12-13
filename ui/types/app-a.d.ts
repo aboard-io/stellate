@@ -576,8 +576,7 @@ interface NotesParts {
 
 interface S88AppApi {
   // (notes.js)
-  /** what to do once the ops land (the notes pasted, selected) */
-  afterDispatch: (() => void) | null | undefined;
+  selectAfterEdit(c: CommandCtx, ops: Op[], after: number[]): Op[];
   laneDstLabel(dst: string | null | undefined, c?: CommandCtx): string;
   laneDsts(c?: CommandCtx): string[];
   laneShapedAt: LaneShapedAt;

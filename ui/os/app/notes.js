@@ -51,10 +51,28 @@ const movePitch = (/** @type {CommandCtx} */ c, /** @type {number} */ n, /** @ty
 };
 // the pattern's notes as ops that set a few fields of the selected ones
 const setSelNotes = (/** @type {CommandCtx} */ c, /** @type {(n: Note, i: number) => Partial<Note>} */ fn) => E.setNotes(c.s, c.t, c.p, sel(c), fn);
-// pasted or duplicated notes: added, then selected
-const addAndSelect = (/** @type {CommandCtx} */ c, /** @type {Note[]} */ notes) => { const at = c.pat.notes.length, ops = E.addNotes(c.s, c.t, c.p, notes); if (ops.length) setTimeout0(() => setSel(C.ctx(), notes.map((_, k) => at + k))); return ops; };
-const setTimeout0 = (/** @type {() => void} */ f) => { A.afterDispatch = f; };
-window.S88Doc.listeners.push(() => { const f = A.afterDispatch; A.afterDispatch = null; if (f) f(); });
+// Bind selection to the edit. Rejected edits never reach this listener.
+// History keeps its own copy of each forward operation.
+const selections = /** @type {WeakMap<Op, {key:string, before:number[], after:number[]}>} */ (new WeakMap());
+A.selectAfterEdit = (c, ops, after) => {
+  if (ops.length) selections.set(ops[0], { key: selKey(c), before: sel(c), after: after.slice() });
+  return ops;
+};
+window.S88Doc.listeners.push((why, applied, recorded) => {
+  const undo = why === 'undo', replay = undo || why === 'redo';
+  const ops = replay ? recorded : applied;
+  // A collapsed run restores the earliest input or the last result.
+  for (let k = 0; k < ops.length; k++) {
+    const i = undo ? ops.length - 1 - k : k;
+    const entry = selections.get(ops[i]);
+    if (!entry) continue;
+    if (!replay && recorded[i]) selections.set(recorded[i], entry);
+    const c = C.ctx();
+    if (selKey(c) === entry.key) setSel(c, undo ? entry.before : entry.after);
+  }
+});
+const addAndSelect = (/** @type {CommandCtx} */ c, /** @type {Note[]} */ notes) =>
+  A.selectAfterEdit(c, E.addNotes(c.s, c.t, c.p, notes), notes.map((_, k) => c.pat.notes.length + k));
 // the step the playhead is on (the playhead itself moves smoothly between steps; a note starts on a whole step)
 const playStepNow = (/** @type {CommandCtx} */ c) => { const ps = A.playStep(c.t); return ps == null ? null : Math.floor(ps); };
 // The toolbar and Paste use the same destination, including fractional note ends.
@@ -285,7 +303,7 @@ C.defs('notes', [
       return E.setNotes(c.s, c.t, c.p, idx, nt => ({ s: nt.s + ds, n: a.dn ? movePitch(c, nt.n, a.dn) : nt.n })); } },
   { id: 'sel.length', needs: selNeeds, args: { dl: 'int' }, writes: ['tracks.*.patterns'], whyNot: c => c.drum ? 'Drum hits have no length' : 'Select some notes first', label: 'LENGTHEN THE SELECTION', icon: 'right', requires: ['notes.sel', '!drum'], tip: 'Lengthen the selected notes', gen: (c, r) => ({ dl: rnd(r, 5) - 2 }), run: (c, a) => setSelNotes(c, nt => ({ l: Math.max(1, nt.l + (a.dl || 0)) })) },
   { id: 'sel.velocity', needs: selNeeds, args: { v: 'int' }, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'VELOCITY OF THE SELECTION', noIcon: 'a lane', requires: ['notes.sel'], tip: 'Velocity of the selected notes', gen: (c, r) => ({ v: 1 + rnd(r, 127) }), run: (c, a) => setSelNotes(c, () => ({ v: clamp(Math.round(a.v), 1, 127) })) },
-  { id: 'sel.delete', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'DELETE NOTES', icon: 'trash', keys: ['backspace', 'delete'], requires: ['notes.sel'], tip: 'Remove the selected notes', gen: () => ({}), run: c => { const idx = sel(c); U.roll.sel = []; return E.removeNotes(c.s, c.t, c.p, idx); } },
+  { id: 'sel.delete', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'DELETE NOTES', icon: 'trash', keys: ['backspace', 'delete'], requires: ['notes.sel'], tip: 'Remove the selected notes', gen: () => ({}), run: c => A.selectAfterEdit(c, E.removeNotes(c.s, c.t, c.p, sel(c)), []) },
   { id: 'sel.copy', needs: selNeeds, args: {}, whyNot: 'Select some notes first', label: 'COPY', icon: 'noteCopy', keys: ['cmd+c'], requires: ['notes.sel'], tip: 'Copy the selected notes', gen: () => ({}), run: c => { const ns = sel(c).map(i => c.pat.notes[i]), s0 = Math.min(...ns.map(n => n.s)); U.roll.clip = { notes: ns.map(n => Object.assign({}, n, { s: n.s - s0 })), span: Math.max(...ns.map(n => n.s + NL(n))) - s0, drum: c.drum }; Host.say('Copied ' + ns.length + (ns.length===1?' note':' notes')); } },
   { id: 'sel.cut', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'CUT', icon: 'noteCut', keys: ['cmd+x'], requires: ['notes.sel'], tip: 'Copy the selected notes to the clipboard and remove them', gen: () => ({}), run: c => { /** @type {RunnableCommand} */ (C.get('sel.copy')).run(c, {}); return /** @type {RunnableCommand} */ (C.get('sel.delete')).run(c, {}); } },
   { id: 'sel.paste', needs: c => U.roll.clip && U.roll.clip.drum === c.drum ? null : selNeeds(c) || (hasSel(c) ? ['sel.copy', {}] : null), args: {}, whyNot: pasteProblem, label: 'PASTE', icon: 'notePaste', keys: ['cmd+v'], when: c => !pasteProblem(c), tip: c => pasteProblem(c) || A.pasteStatus(c).replace('PASTE AT ','Paste at step ').replace(' FIT',' fit'), gen: () => ({}),

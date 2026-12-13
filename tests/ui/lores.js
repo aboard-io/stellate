@@ -359,7 +359,9 @@ module.exports = (H, assert) => {
         press('spl.action',a=>a.action==='apply');
         assert(!A.scriptPanel()); assert.strictEqual(V.pattern().notes.length,4);
         assert.strictEqual(V.pattern().notes.filter(n=>n.n===72).length,1);
+        assert.deepStrictEqual(A.notesSel(),[0,2,3]);
         V.undo(); assert.strictEqual(json(),base);
+        assert.deepStrictEqual(A.notesSel(),[0]);
       });
     } finally { A.closePanel(); Object.assign(U.spl,saved); V.setSong(before); V.selectTrack(t); H.frames(1); }
   };
