@@ -32,6 +32,15 @@ try {
   })));
   await tap('toolAdd');
   assert.deepEqual(await values(),[['TAPE LOOP',1,55]]);
+  await tap('tapeLength');
+  if (process.env.REVIEW) await p.screenshot({path:'build/review/tools-clock.png'});
+  await tap('tapeLength16');
+  assert.equal(await p.locator('#tapeLength').getAttribute('aria-label'),'Loop / 1 bar');
+  assert.equal(await p.locator('#toolKnob0').count(),0);
+  await tap('tapeLength');await tap('tapeLength0');
+  assert(await p.locator('#toolKnob0').isVisible());
+  await tap('undo');await tap('undo');
+  assert.equal((await values())[0][2],55);
   await tap('compare0');assert.equal((await values())[0][2],20);
   await tap('compare1');assert.equal((await values())[0][2],80);
   await tap('undo');assert.equal((await values())[0][2],20);

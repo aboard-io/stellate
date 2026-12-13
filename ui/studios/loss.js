@@ -93,7 +93,7 @@ window.studioReady=(async()=>{
       const l=A.loopOf(i);
       return btn('deck'+i,(i+1)+' '+A.loopWord(l),()=>{k=i;show('sends');},i===k,busy,{
         font:'small',progress:l.frames?l.pos:null,recordingLoop:l.state==='REC',
-        tip:'Loop '+(i+1)+', '+A.loopWord(l)+', '+(l.steps||M.song.loss?.[i]?.length||16)+' steps'
+        tip:'Loop '+(i+1)+', '+A.loopWord(l)+', '+A.durationName(l.steps||M.song.loss?.[i]?.length||16)
       });
     }),32);
     row(meta.tabs.map(({id,label})=>btn(id,label,
@@ -124,7 +124,7 @@ window.studioReady=(async()=>{
     const machine=A.lossMachine(k), feeds=M.song.tracks.filter(tr=>tr.lossSends?.[k]);
     const blend=feeds.length>0;
     const input=blend?feeds.map(tr=>tr.name).join(' + '):'No tracks';
-    const length=l.steps?A.loopLen(l):(r.length??16)+' steps';
+    const length=A.durationName(l.steps||r.length||16);
     text(input+'  >  '+machine.title+'  /  '+length,'g12');
     surface.lossMonitor(l,r,machine,k+1,l.steps?A.loopLen(l):'No recording',tab==='motion');
     if (l.passFull) text('No space for more copies.');
@@ -136,8 +136,11 @@ window.studioReady=(async()=>{
       },null,!blend||!A.playing()||!C.can('loop.rec',{k}),{icon:'rec',help:'Record the selected tracks into this loop'}):
         stopped?command('returnPlay','Play loop','loop.play',{k},'play'):command('returnStop','Stop loop','loop.stop',{k},'stop');
       row([transport,
-        btn('solo','Solo loop',()=>C.exec('loss.listen',{k,key:'solo'}),!!r.solo,!connected||!l.frames&&!r.monitor,{icon:'mixSolo',help:'Hear only this loop'}),
-        btn('clear','',async()=>{const i=k;if(await surface.ask('Erase loop '+(i+1)+' and its copies?','Erase')) {changed=true;C.exec('loop.clear',{k:i});}},
+        btn('solo','Solo loop',()=>C.exec('loss.listen',{k,key:'solo'}),!!r.solo,!connected||!r.solo&&!l.frames&&!r.monitor,{icon:'mixSolo',help:'Hear only this loop'}),
+        btn('clear','',async()=>{const i=k;if(await surface.ask('Erase loop '+(i+1)+' and its copies?','Erase')) {
+          if (M.song.loss?.[i]?.solo) C.exec('loss.listen',{k:i,key:'solo'});
+          changed=true;C.exec('loop.clear',{k:i});
+        }},
           null,!C.can('loop.clear',{k}),{width:40,icon:'trash',tip:'Erase loop'})],32);
     }
     if (tab==='sends') {
@@ -154,8 +157,12 @@ window.studioReady=(async()=>{
         row([{id:'send'+t,...C.bind('loss.send',{k,t},{label:tr.name})}],34);
       });
       if (!connected) return;
-      row([command('grid',r.grid===4?'On beat':'On bar','loss.grid'),
-        {id:'length',...C.bind('loss.length',{k},{label:'Steps'}),width:205}],42);
+      const duration=C.bind('loss.length',{k},{label:'Sixteenths'});
+      surface.duration('duration',l.steps?'Next':'Record',duration.get(),{
+        start:{...command('grid',r.grid===4?'On beat':'On bar','loss.grid'),width:89},
+        values:A.durationSteps,name:A.durationName,fine:{...duration,id:'length'},
+        help:'Choose how long to record. On beat or On bar sets when recording begins.'
+      },duration.set,duration.disabled);
       const level=C.bind('loop.level',{k},{label:'Loop volume'});
       row([{id:'level',...level,set:v=>{level.set(v);changed=true;message='';}}],42);
       row(['monitor','bypass'].map((key,i)=>btn(key,['Hear input','Mute loop'][i],
@@ -163,10 +170,15 @@ window.studioReady=(async()=>{
     } else if (tab==='machine') {
       controls(A.lossPanels.machines);
       text(!l.frames?'In Tracks, raise a send. Press Play, then Capture.':
+        l.state==='STOP'?'Press Play loop to hear this recording.':
+        !r.solo&&M.song.loss.some(x=>x?.on&&x.solo&&!x.bypass)?'Another loop is soloed. Tap Solo loop to hear this one too.':
         r.bypass?'Loop muted. Turn off Mute loop in Tracks.':
         r.monitor?'You hear the input. Turn off Hear input in Tracks.':
         r.listen===1?'You hear the original. Choose Latest to hear the copies.':
+        (r.listen===2||r.listen===3)&&l.generation?'First holds the first copy. Choose Latest to follow each pass.':
         !r.copy?'Freeze holds this pass. Choose Recopy to hear each change.':
+        r.copy===1&&l.generation?'This loop already has a copy. Choose Recopy for more passes.':
+        !r.medium&&!r.hz&&(r.bits??16)===16&&!r.target?'Native at 16 bits makes an exact copy. Try Rate at 12 kHz.':
         r.copy===1?'Once makes a single copy. Recopy feeds each pass back in.':
         'Each pass copies the last. Choose Freeze to keep the sound.');
       controls(A.lossControls(k));

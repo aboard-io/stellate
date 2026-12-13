@@ -17,6 +17,6 @@ let panel = [
     ]},
   {key: "copy", label: "Copy", initial: 0, tip: "Once makes one copy. Recopy feeds it back. Freeze holds the last full pass.",
    values: [0, 1, 2], options: ["Freeze", "Once", "Recopy"]},
-  {key: "listen", label: "Listen", initial: 0, tip: "Match 1 and Match now bring each copy closer to the original listening level.",
-   values: [0, 1, 2, 3, 4], options: ["Latest", "Original", "First", "Match 1", "Match now"]}
+  {key: "listen", widget: "strip", label: "Listen", initial: 0, tip: "Match 1 and Match now bring each copy closer to the original listening level.",
+   values: [1, 2, 0, 3, 4], options: ["Original", "First", "Latest", "Match 1", "Match now"]}
 ]

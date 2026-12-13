@@ -11,6 +11,17 @@ const E = window.S88Edits;
 const X = window.S88Transport;
 const A = window.S88App, C = window.S88C;
  // (the core's shared logic, os/app, read through)
+// A quarter note is one beat. Length and launch quantisation are independent.
+A.durationSteps=[1,2,3,4,6,8,12,16,24,32,48,64];
+A.durationName=n=>{
+  if (!n) return 'Free';
+  if (n===1) return '1/16';
+  if (n===2) return '1/8';
+  if (n===3) return 'Dotted 1/8';
+  if (n%16===0) return n===16?'1 bar':n/16+' bars';
+  if (n%8===0 && n>16) return n/16+' bars';
+  return n===4?'1 beat':n/4+' beats';
+};
 A.pages = [];
  // {key, name, icon, tip, draw(r)}
 A.add = p => { A.pages.push(p); return p; };

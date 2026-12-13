@@ -337,6 +337,55 @@ const tToolOn = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
 const slotOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const f = toolAt(a), tr = tToolOn(c, a); if (!f || !tr) return -1; const l = progs(c.s);
   return A.inserts(tr).findIndex(x => x.type === 'USER' && !!l[x.prog] && named(l[x.prog].name,f.name)); };
 A.studioSlot = a=>slotOf(C.ctx(),a);
+// The chip reads BPM every block. One sixteenth is five knob units above
+// the minimum, so common note lengths land exactly on integer settings.
+const freeTape=A.studioGraph(tapeLoop());
+const timedTape=A.studioGraph(tapeLoop());
+const tapeTime=timedTape.nodes.find(n=>n.id==='len');
+const tapeLine=timedTape.nodes.find(n=>n.id==='tape');
+if (tapeTime && tapeLine && timedTape.knobs && timedTape.defaults) {
+  timedTape.knobs[0]='BEATS'; timedTape.defaults[0]=15;
+  tapeTime.p={knob:0,lo:.25,hi:5.25,curve:0};
+  tapeLine.p={max:6.4};
+  for (const wire of timedTape.wires) if (wire.from==='len') wire.from='seconds';
+  timedTape.nodes.push({id:'beat',type:'BEATS',x:12,y:56,p:{beats:1}},
+    {id:'seconds',type:'Cx',x:12,y:104,p:{}});
+  timedTape.wires.push({from:'len',out:0,to:'seconds',in:'a'},{from:'beat',out:0,to:'seconds',in:'b'});
+}
+A.tapeDuration=(t,slot)=>{
+  const song=M.song, insert=A.inserts(song.tracks[t])[slot];
+  if (insert?.type!=='USER') return null;
+  const list=progs(song), program=list[insert.prog];
+  if (!program || !named(program.name,'TAPE LOOP')) return null;
+  const synced=O.equal(program.graph,timedTape);
+  if (!synced && !O.equal(program.graph,freeTape)) return null;
+  const steps=synced?1+insert.p[0]/5:0;
+  return {steps,set:n=>{
+    if (n===steps || !Number.isInteger(n) || n<0 || n>16) return;
+    const p=insert.p.slice();
+    p[0]=n?(n-1)*5:Math.round(100*Math.log(Math.min(1.5,Math.max(.08,steps*15/song.bpm))/.08)/Math.log(1.5/.08));
+    let prog=insert.prog;
+    /** @type {Op[]} */ const ops=[];
+    if (synced!==!!n) {
+      // Keep other inserts on their own clock, including pad and group inserts.
+      const tracks=song.tracks.slice();
+      tracks[t]={...tracks[t],insert:undefined,inserts:A.inserts(tracks[t]).filter((_,i)=>i!==slot)};
+      let shared=false;
+      A.remapInserts({...song,tracks},x=>{if (x.type==='USER' && x.prog===prog) shared=true;return x;});
+      let name=program.name;
+      if (shared) {
+        if (list.length>=64) return 'No space for a separate tape design';
+        prog=list.length;
+        for(let i=2;list.some(x=>x.name===name);i++) name='TAPE LOOP '+i;
+      }
+      const next=A.effectEntry(O.clone(n?timedTape:freeTape),name,program.about);
+      if (next.error) return next.error;
+      ops.push(shared?O.insert(['micro'],prog,next):O.set(['micro',prog],next));
+    }
+    ops.push(...A.insertOps(t,chain=>{chain[slot]={...chain[slot],prog,p};return chain;}));
+    window.S88Doc.dispatch(ops,{label:'TAPE LENGTH'});
+  }};
+};
 A.studioToolInfo=program=>{
   if (!program?.graph) return null;
   for (const {id,icon,tools} of A.editorStudios) {
@@ -357,9 +406,10 @@ A.studioFace=program=>{
     const node=graph.nodes.find(n=>n.id===id && n.type==='KNOB');
     if (!node || graph.wires?.some(w=>w.to===id)) continue;
     const {k,lo,hi,exp}=MC.knobRange(node);
-    const factor=factors[unit], control=controls[k];
+    const beats=id==='len' && graph.knobs?.[k]==='BEATS' && graph.nodes.some(n=>n.id==='beat'&&n.type==='BEATS');
+    const factor=beats?1:factors[unit], control=controls[k];
     if (!control || !Number.isFinite(factor) || !Number.isFinite(hi-lo) || hi<=lo) continue;
-    Object.assign(control,{unit,low:lo*factor,high:hi*factor,scale:exp?'exp':'linear'});
+    Object.assign(control,{unit:beats?' beats':unit,low:lo*factor,high:hi*factor,scale:exp?'exp':'linear'});
   }
   return {title:program.name,meter:false,controls};
 };

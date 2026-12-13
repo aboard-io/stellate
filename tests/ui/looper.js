@@ -81,6 +81,19 @@ module.exports = (H, assert) => {
     try {
       H.eng('stop'); H.engAudio(.05,0); H.page('looper');
       const bpm=112; await run('song.bpm',{value:bpm});
+      H.frames(2);H.clickId('lp.length0.pick');H.frames(1);
+      const menu=K.menu;
+      menu.set(menu.opts.findIndex(o=>o.label==='2 BARS'));K.menu=null;
+      assert.strictEqual(M.song.loss[0].inputSteps,32);
+      H.engAudio(.05,0);
+      await run('loop.rec',{k:0});
+      H.engAudio(31*15/bpm,0);
+      assert.strictEqual(L0().state,'REC');
+      H.engAudio(2*15/bpm,0);
+      assert.strictEqual(L0().state,'PLAY');
+      assert.strictEqual(L0().steps,32);
+      await run('loop.clear',{k:0}); H.eng('stop'); H.engAudio(.05,0);
+      await run('loop.length',{k:0,value:63});lints('long capture duration');
       await run('loop.length',{k:0,value:7}); await run('loop.length',{k:1,value:11});
       H.engAudio(.05,0); H.frames(2);
       assert.strictEqual(H.hit('lp.length0').get(),7);

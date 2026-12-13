@@ -185,7 +185,8 @@ for (const path of programs) {
       if (!Array.isArray(panel) || new Set(panel.map(c=>c.key)).size!==count || panel.length!==count)
         throw Error('Include each '+name+' control once');
       for (const {key,label,initial,options,values,tip,machines,widget} of panel) {
-        if (widget!==undefined && widget!=='bar') throw Error('Use widget "bar" or omit it for a menu on '+key);
+        if (widget!==undefined && widget!=='bar' && !(widget==='strip' && options?.length<=5))
+          throw Error('Use a bar, a strip of up to five choices or omit widget for a menu on '+key);
         if (typeof tip!=='string' || !tip || tip.length>80) throw Error('Check tip for '+key);
         if (key==='medium') {
           const ids=['digital','tape','room','film','disc'];

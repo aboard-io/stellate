@@ -60,8 +60,9 @@ takes back that change. Use **Pattern** to write notes again.
 2. With a pattern playing, try **Tape Loop**. Tap **Short gaps**, then
    **Long gaps**. Listen for the spacing between echoes. The outlined
    **Length** slider shows the time for all four echoes in milliseconds.
-   Drag it to find a setting in
-   between. Each tap changes the song and can be undone with **Undo**.
+   Tap **Loop / Free ms** and choose **1 bar** to put an echo on each
+   beat. The four heads follow tempo changes. Choose **Free ms** to
+   set the time by hand again.
 3. Tap **On** to bypass the tool, then **Bypassed** to
    compare it with the same settings. **Remove** frees a slot.
 4. Scroll to **Signal order**. Tap any of the three slots in use to edit
@@ -82,15 +83,16 @@ bring the song you're editing. Opening the link directly starts in **Files**.
 
 1. Choose loop **1**. Raise the send for a track you've written. Leave the
    other sends at zero to hear what happens to one part.
-2. Choose **On beat** or **On bar** for the start. Set **Steps** to the length
-   you want to capture. Press **Play** at the top, then **Capture**.
+2. Choose **On beat** or **On bar** for the start. Tap **Record / 1 bar** and
+   choose a length from **1/16** to **4 bars**. For an uneven loop, drag
+   **Sixteenths** to an exact count. **Next** sets the next recording. Press **Play** at the top, then **Capture**.
    The bar under the loop number shows its position.
 3. Open **Machine** and change **Digital** to **Tape**. Tap **Solo loop**
    to hear just the recording. Under **Copy**, change **Freeze** to
    **Recopy**. Each pass through the deck becomes the input to the next.
    The reels follow the loop. The meters show the incoming mix and the copy.
    Drag **Speed** left for a softer top end. Raise **Wow** for slow pitch drift.
-   Compare **Listen → Original** with **Latest**. Choose **Freeze** to
+   Compare **Original**, **First** and **Latest**. **Match 1** and **Match now** bring the first and latest copies closer to the original volume. Choose **Freeze** to
    keep the pass you like. **Discard copies** takes you back to the recording.
 4. Try a different length on loop **2**. In **LFO**, choose a target
    and a cycle in beats to move a control in time with the song.

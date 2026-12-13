@@ -6,6 +6,39 @@
 module.exports = (H, assert) => {
   const { M, K, V, U } = H, C = window.S88C, A = window.S88App, Doc = window.S88Doc, S = window.S88Schema;
   const T = {};
+  T['studios: tempo tape spaces all four heads at the song clock and keeps shared designs intact'] = async () => {
+    const saved=V.clone(M.song),design={...U.design},track=U.track;
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      C.exec('studio.put',{t:0,name:'TAPE LOOP'});
+      C.exec('insert.add',{t:1,type:'USER'});
+      const tape=()=>A.inserts(M.song.tracks[0])[0];
+      const old=tape().prog;
+      assert.equal(A.inserts(M.song.tracks[1])[0].prog,old);
+      A.tapeDuration(0,0).set(16);
+      assert.notEqual(tape().prog,old);
+      assert.equal(A.tapeDuration(1,0).steps,0);
+      assert.equal(A.tapeDuration(0,0).steps,16);
+      const chip=M.song.micro[tape().prog];
+      assert.equal(chip.error,undefined);
+      const sr=12000;
+      for (const bpm of [80,120,160]) {
+        const gap=60*sr/bpm, input=new Float32Array(gap*4+10); input[0]=1;
+        const out=window.S88Micro.machine(chip,sr).run(input,input,[tape().p[0],0,100,100],bpm,0,0);
+        for (let head=1;head<=4;head++) {
+          const ch=head%2?out.L:out.R, at=head*gap;
+          assert(ch.slice(at-2,at+3).some(x=>x>.3),'head '+head+' at '+bpm);
+        }
+      }
+      A.tapeDuration(0,0).set(6);
+      assert.equal(A.tapeDuration(0,0).steps,6);
+      assert.equal(M.song.micro.length,2);
+      A.tapeDuration(0,0).set(0);
+      assert.equal(A.tapeDuration(0,0).steps,0);
+      V.undo();assert.equal(A.tapeDuration(0,0).steps,6);
+      assert.deepStrictEqual(S.validate(M.song),[]);
+    } finally {V.setSong(saved);V.selectTrack(track);Object.assign(U.design,design);}
+  };
   const lints = what => { K.lint.clear(); K.cmdless.clear(); K.tipless.clear(); H.frames(1); K.overlaps.clear(); K.bounds.clear(); H.frames(1);
     assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what); };
   const settle = async () => { for (let i = 0; i < 12; ++i) await Promise.resolve(); await H.tick(3); H.frames(1); };

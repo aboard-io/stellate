@@ -379,6 +379,7 @@ interface S88AppApi {
   /** the factory patches NEW starts from */
   DESIGN_FACTORY: { name: string; about: string; knobs: string[] }[];
   STUDIOS: { id:string; name: string; short: string; about: string; tools: { name: string; tip: string; about: string; knobs: string[]; defaults: number[]; nodes: [string, string, number, number, Record<string, number>][]; wires: [string, string | number, string, string | number][] }[]; keys: { name: string; tip: string; about: string; ops: (group: string) => [string, CommandArgs][] }[]; pieces: { name: string; file: string; about: string }[] }[]; studioGraph(f: S88AppApi['STUDIOS'][number]['tools'][number]): MicroGraph; // (THE STUDIOS, os/app/studios.js)
+  tapeDuration(t:number,slot:number):{steps:number;set:(n:number)=>string|void}|null;
   studioOn(a: CommandArgs): boolean; // (a studio tool on the track: its button lit)
   DESIGN_MACHINE: { name: string; about: string; ported: boolean }[];
   /** the node kinds ADD A NODE offers (S88Micro.NODES but IN and OUT) */
@@ -439,7 +440,7 @@ interface S88AppApi {
     min:number;max:number;step:number;def:number;get:()=>number;set:(i:number)=>void;fmt:(i:number)=>string;
   };
   lossControls(k:number): typeof window.S88App.lossPanels[string];
-  lossPanels: Record<string, {key:keyof LossRoute; widget?:'bar'; tip:string; machines?:ReturnType<typeof window.S88App.lossMachine>[]; label:string; initial:number; values:number[]; options:string[]}[]>;
+  lossPanels: Record<string, {key:keyof LossRoute; widget?:'bar'|'strip'; tip:string; machines?:ReturnType<typeof window.S88App.lossMachine>[]; label:string; initial:number; values:number[]; options:string[]}[]>;
   splPictureSources:{file:string;cost:number}[];
   splBackdrops:{seed?:number;preset?:number;file:string;name:string;gen:string;speed:number;knobs:number[]}[];
   clipTools: {name:string; args:CommandArgs; controls?:{key:keyof VidMangle;label:string;min:number;max:number;initial:number|null;options?:string[]}[]}[];
@@ -625,6 +626,8 @@ interface S88AppApi {
   loopWord(l: LoopState): string;
   /** a loop's length in bars or beats ('' when empty) */
   loopLen(l: LoopState): string;
+  durationName(n:number):string;
+  durationSteps:number[];
 }
 interface S88AppApi {
   /** the old instruments (os/app/vintage.js, sections 64..68): an envelope's MSEG points ([] for A D S R) */

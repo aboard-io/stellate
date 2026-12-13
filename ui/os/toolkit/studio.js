@@ -357,7 +357,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   // A compact SPL panel. Menus choose modes, bars move through the chip's
   // legal settings in panel order, including descending and non-linear scales.
   function optionBank(items) {
-    const menus=items.filter(o=>o.widget!=='bar'), bars=items.filter(o=>o.widget==='bar');
+    const menus=items.filter(o=>!o.widget), bars=items.filter(o=>o.widget==='bar');
     for (let i=0;i<menus.length;i+=3) {
       const group=menus.slice(i,i+3);
       const cols=K.cols(5,W-10,group.map(()=>'*'),3);
@@ -370,6 +370,10 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       }));
       const active=group.find(o=>o.id===choice);
       if (active) text(active.tip);
+    }
+    for (const {id,label,values,options,get,set,tip} of items.filter(o=>o.widget==='strip')) {
+      row(options.map((name,i)=>btn(id+values[i],name,()=>set(i),get()===i,false,
+        {font:'small',tip:label+' / '+name,help:tip})),34);
     }
     grid(bars.map(o=>({...o,help:o.tip,valueText:o.fmt(o.get())})),2,33);
   }
@@ -392,6 +396,21 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     G.fill(x,y+59,157,6,'g4');
     G.fill(x,y+59,Math.round(157*loop.pos),6,'amber');
     y+=h+4;
+  }
+  function duration(id,label,steps,options,set,disabled=false) {
+    const display=label+' / '+options.name(steps);
+    const toggle=btn(id,display,()=>{
+      togglePicker(id);
+      if (choice===id) revealId=id;
+    },choice===id,disabled,
+      {icon:'down',tip:display,help:options.help||display});
+    row(options.start?[options.start,toggle]:[toggle],36);
+    if (choice!==id || disabled) return;
+    grid(options.values.map(n=>btn(id+n,options.name(n),()=>{
+      choice='';set(n);
+    },steps===n,false,{font:'small',tip:options.name(n)+(n?', '+n+' sixteenths':'')})),4,34);
+    if (options.fine) row([options.fine],36);
+    if (options.help) text(options.help);
   }
   function sectionLength(number,bars,presets,set) {
     const id='sectionBars', open=choice===id;
@@ -650,7 +669,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     }
     if (revealId) {
       const target=nodes.get(revealId);
-      if (target && (revealId==='sectionBars' || target.offsetTop<root.scrollTop+head.offsetHeight ||
+      if (target && (revealId===choice || revealId==='sectionBars' || target.offsetTop<root.scrollTop+head.offsetHeight ||
           target.offsetTop+3*target.offsetHeight>root.scrollTop+root.clientHeight))
         root.scrollTop=Math.max(0,target.offsetTop-head.offsetHeight);
       revealId=null;
@@ -698,7 +717,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     root.addEventListener('scroll',()=>{lastTap=null;invalidate();},{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
-  return {root,draw,mount,ask,sketch,envelope,lessonProgress,lessonFooter,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,optionBank,lossMonitor,picker,pickers,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
+  return {root,draw,mount,ask,sketch,envelope,lessonProgress,lessonFooter,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,duration,optionBank,lossMonitor,picker,pickers,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
 };
 })();

@@ -34,8 +34,19 @@ try {
   for (const i of [3,2,1,0]) {
     await tap('deck'+i);await tap('send0');
     await tap('grid');
-    const box=await p.locator('#length').boundingBox();
-    await p.touchscreen.tap(box.x+box.width*(3+i)/63,box.y+15);
+    await tap('duration');
+    if (i===0) {
+      await shot('duration');await tap('duration32');
+      assert.equal(await p.locator('#duration').getAttribute('aria-label'),'Record / 2 bars');
+      assert.equal(await p.evaluate(()=>S88.song.loss[0].grid),4);
+      await tap('duration');await tap('duration4');
+    } else if (i===2) await tap('duration6');
+    else {
+      await p.locator('#length').scrollIntoViewIfNeeded();
+      const box=await p.locator('#length').boundingBox();
+      await p.touchscreen.tap(box.x+box.width*(3+i)/63,box.y+15);
+      await tap('duration');
+    }
     await p.waitForFunction(i=>S88.song.loss[i].length===4+i,i,{timeout:2500});
   }
   assert.deepEqual(await p.evaluate(()=>S88.song.tracks[0].lossSends),[50,50,50,50]);
@@ -62,6 +73,10 @@ try {
   assert.equal(await p.evaluate(()=>S88.song.loss[0].solo),1);
   await shot('running');
   await tap('set-copy');await tap('set-copy0');
+  for (const listen of [1,2,0]) {
+    await tap('set-listen'+listen);
+    assert.equal(await p.evaluate(()=>S88.song.loss[0].listen),listen);
+  }
   await tap('reset');await tap('cancel');
   assert(await p.evaluate(()=>S88App.loopOf(0).generation>=2));
   await tap('play');
@@ -82,6 +97,8 @@ try {
     return [medium,stock,target,length,l.steps,l.generation,l.state];
   }),[1,2,1,4,4,generation,'STOP']);
   assert.equal(await q.evaluate(()=>S88.song.loss[0].speed),1500);
+  await q.locator('#clear').tap();await q.locator('#confirm').tap();
+  await q.waitForFunction(()=>!S88.song.loss[0].solo&&!S88App.loopOf(0).frames,null,{timeout:3000});
   assert.deepEqual(errors,[]);
   console.log('Four Loss routes, beat capture, tape, LFO, saved generations, new page and isolated Acid draft passed');
 } finally {await browser.close();}

@@ -25,7 +25,7 @@ const gk = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ k:
 /** a loop's state in a word: EMPTY, ARMED, REC, PLAY, DUB, STOP @param {LoopState} l */
 A.loopWord = l => (l.pend && l.state !== 'EMPTY' && l.state !== 'STOP' ? l.state + '>' + l.pend : l.state);
 /** a loop's length, in bars and beats ('2 BARS', '3 BEATS') @param {LoopState} l */
-A.loopLen = l => { const s = l.steps; if (!s) return ''; return s % 16 === 0 ? s / 16 + (s === 16 ? ' BAR' : ' BARS') : s === 4 ? '1 BEAT' : s % 4 === 0 ? s / 4 + ' BEATS' : s === 1 ? '1 STEP' : s + ' STEPS'; };
+A.loopLen = l => l.steps?A.durationName(l.steps).toUpperCase():'';
 
 // the input on (the browser asks for the microphone the first time), then the act
 /** @param {number} k @param {string} act */

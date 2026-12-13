@@ -8,6 +8,18 @@ const U=window.S88State.U, M = window.S88, G = window.S88G, K = window.S88K, V =
 V.add({ key: 'looper', name: 'LOOPER', icon: 'loop', parent: 'mix', tip: 'Four loops from the input, locked to the bars', draw });
 /** @type {Record<string, Colour>} */
 const COL = { EMPTY: 'g5', ARMED: 'amber', REC: 'rec', DUB: 'rec', PLAY: 'select', STOP: 'g4' };
+// Keep direct numeric entry for odd loops beside the musical presets.
+/** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k */
+function duration(id,x,y,w,h,k) {
+  const tracks=M.song.loss?.[k]?.on, cmd=tracks?'loss.length':'loop.length';
+  const binding=C.bind(cmd,{k}), steps=binding.get();
+  K.field(id,x,y,w-21,h,{...binding,label:'',fmt:(/** @type {number} */ n)=>A.durationName(n).toUpperCase().replace('DOTTED ','DOT ').replace(/^(.{4,}) BEATS$/,'$1 BT')});
+  const lengths=tracks?A.durationSteps:[0,...A.durationSteps];
+  K.button(id+'.pick',x+w-20,y,20,h,{icon:'caret',label:'',disabled:binding.disabled,cmds:[cmd],
+    tip:'Choose the next capture length. Type sixteenths in the field.',
+    click:()=>K.openMenu(id+'.pick',x,y+h+1,132,lengths.map(value=>({label:A.durationName(value).toUpperCase()})),
+      lengths.indexOf(steps),i=>binding.set(lengths[i]),1,cmd)});
+}
 const ACTS = ['loop.rec', 'loop.play', 'loop.dub', 'loop.stop', 'loop.undo', 'loop.redo', 'loop.half', 'loop.double', 'loop.reverse', 'loop.clear'];
 
 /** @param {{ x: number, y: number, w: number, h: number }} r */
@@ -38,8 +50,7 @@ function draw(r) {
     K.elide('lp.st' + k, cs[1][0], ry + RH / 2, cs[1][1], A.loopWord(l) + (l.steps ? ' · ' + A.loopLen(l) : ''), COL[l.state] || 'ink', 'small');
     // where it plays: a bar along its length
     const px = cs[2][0], pw = cs[2][1]-98;
-    const length=M.song.loss?.[k]?.on?'loss.length':'loop.length';
-    K.field('lp.length'+k,px+pw+4,ry,94,RH,C.bind(length,a,{label:'STEPS',fmt:(/** @type {number} */ n)=>n?String(n):'FREE'}));
+    duration('lp.length'+k,px+pw+4,ry,94,RH,k);
     G.well(px, ry + 3, pw, RH - 6, 'well');
     if (l.frames > 0) G.fill(px + 1, ry + 4, Math.max(1, (pw - 2) * Math.max(0, Math.min(1, l.pos))), RH - 8, COL[l.state] || 'select');
     K.region(px, ry, pw, RH, { id: 'lp.pos' + k, tip: l.frames > 0 ? 'Where loop ' + (k + 1) + ' plays' : 'Loop ' + (k + 1) + ' is empty' });
@@ -101,8 +112,7 @@ function studio(b) {
     K.meter(cx,foot+15,cw,5,on?l.inputPeak||0:0,{});
     const gridW=Math.floor(cw*.35);
     K.button('loss.grid'+k,cx,foot+24,gridW,20,{cmd:'loss.grid',args:a,label:route?.grid===4?'BEAT':'BAR'});
-    K.field('loss.len'+k,cx+gridW+4,foot+24,cw-gridW-4,20,C.bind(on?'loss.length':'loop.length',a,
-      {label:'STEPS',fmt:(/** @type {number} */ n)=>n?String(n):'FREE'}));
+    duration('loss.len'+k,cx+gridW+4,foot+24,cw-gridW-4,20,k);
     const acts=K.cols(cx,cw,['1fr','1fr','1fr','1fr','1fr','1fr'],2);
     ['rec','play','dub','stop','undo','clear'].forEach((id,j)=>{
       const [xx,ww]=acts[j];
