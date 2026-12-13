@@ -42,7 +42,7 @@ public:
         for (int i = 0; i < count; ++i) taps[i].weight *= amount / total;
     }
 
-    int16_t sample(const int16_t* data, long len, long frame, int ch) const {
+    int16_t sample(const int16_t* data, long len, long frame, int ch, double colour = 0) const {
         const double input = data[2*frame+ch];
         if (direct == 1) return int16_t(input);
         double out = direct * input;
@@ -58,6 +58,7 @@ public:
             const double y = a + tap.blur * (before + b - 2*a);
             out += tap.weight * (x + tap.fraction * (y-x));
         }
+        out += colour * (input - out);
         return int16_t(std::clamp(std::lround(out), -32768L, 32767L));
     }
 private:

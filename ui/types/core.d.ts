@@ -304,7 +304,7 @@ interface UiState {
   ui: UiToolkitState;
   /** KEY ZONES (59): the zone end the next key sets (LEARN; seen: the engine's last key when it was armed), Web MIDI on */
   midi: { tab: number; out: string[]; offset: number[]; clock: number[]; src: number; clockIn: string; web?: number };
-  looper: { bar: number; loss?:boolean; deck?:number };
+  looper: { bar: number; loss?:boolean; deck?:number; lfo?:number };
   zones: { learn: { z: number; end: 'lo' | 'hi'; seen: number } | null; midi: number };
   /** notes held: on the screen's keyboard (by key id) and from the computer's keys */
   keys: { held: Record<string, number>; typed: Record<string, number> };

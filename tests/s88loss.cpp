@@ -13,7 +13,7 @@
 using namespace s88;
 // Synthetic impulses and a full-scale ramp exercise both channels, including
 // the negative endpoint that cannot round-trip through a symmetric float codec.
-static std::vector<int16_t> generations(int block, int mode, int hz, int bits, bool linear, int count, int tapeSeed = -1, bool room = false) {
+static std::vector<int16_t> generations(int block, int mode, int hz, int bits, bool linear, int count, int tapeSeed = -1, bool room = false, int target = 0) {
     constexpr int frames=256;
     std::vector<int16_t> dry(2 * frames);
     for (int f=0; f<frames; ++f) {
@@ -33,6 +33,7 @@ static std::vector<int16_t> generations(int block, int mode, int hz, int bits, b
         c.bus[0].copy.tape.seed=tapeSeed;
         c.bus[0].copy.tape.dropout=50;
     }
+    c.bus[0].copy.motion.target=target;
     if (room) c.bus[0].copy.medium=2;
     c.sr=48000;
     float left[512] {}, right[512] {};
@@ -49,7 +50,16 @@ static std::vector<int16_t> generations(int block, int mode, int hz, int bits, b
     run(128,64);
     run(64,32); // tempo doubles mid-pass
     assert(l.memory.generation==0);
-    run((count-1)*128+1,32);
+    run(1,32);
+    const auto* saved=l.memory.latest(l.buf);
+    const std::vector<int16_t> first(saved,saved+2*frames);
+    run((count-1)*128,32);
+    for(int i=0;i<2*frames;i++) assert(l.memory.read(l.buf,frames,i/2,i%2,2)==first[i]);
+    if(target) {
+        assert(std::abs(l.memory.motion.position()-1./128)<1e-8);
+        lp.act(0,LA_REPHASE,true,false,48000,true);
+        assert(l.memory.motion.position()==0);
+    }
     assert(l.memory.generation==unsigned(mode==1?1:count));
     const auto* current=l.memory.latest(l.buf);
     std::vector<int16_t> pass(current,current+2*frames);
@@ -61,7 +71,7 @@ static std::vector<int16_t> generations(int block, int mode, int hz, int bits, b
         assert(pass[i]==l.memory.read(l.buf,frames,i/2,i%2,2));
         assert(dry[i]==l.memory.read(l.buf,frames,i/2,i%2,1));
     }
-    if (!hz && bits==16 && tapeSeed<0 && !room) assert(pass==dry);
+    if (!hz && bits==16 && tapeSeed<0 && !room && !target) assert(pass==dry);
     else assert(pass!=dry);
     c.bus[0].copy.mode=0;
     run(256,32);
@@ -189,6 +199,14 @@ static void roomChecks() {
 int main() {
     roomChecks();
     tapeChecks();
+    LossMotion clock;
+    MotionSettings setting{1,100,-100,3,90};
+    for(int i=0;i<12000;i++) clock.advance(setting,i<6000?.001:.002,48000);
+    assert(std::abs(clock.position()-.25)<1e-8);
+    clock.reset();
+    assert(clock.position()==0 && clock.value()==0);
+    for(int target=1;target<=5;target++)
+        assert(generations(7,2,0,16,true,10,-1,false,target)==generations(127,2,0,16,true,10,-1,false,target));
     generations(127,2,0,16,true,100);
     const auto first=generations(64,1,12000,8,true,9);
     const auto tenth=generations(128,2,12000,8,true,10);

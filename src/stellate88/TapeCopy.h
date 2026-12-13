@@ -49,7 +49,7 @@ public:
         damage = t.dropout * .01;
     }
 
-    int16_t sample(const int16_t* data, long len, long frame, int ch) const {
+    int16_t sample(const int16_t* data, long len, long frame, int ch, double colour = 0) const {
         const double phase = double(frame) / double(len);
         // Both channels share one capstan. Integer cycles meet at the splice.
         const double pos = double(frame) +
@@ -66,7 +66,7 @@ public:
         double value = tap(pos) * weights[0];
         for (int i=1; i<=radius; ++i) value += weights[i] * (tap(pos-i) + tap(pos+i));
         // Symmetric soft saturation with unity small-signal gain.
-        value /= std::sqrt(1 + saturation * value * value);
+        value /= std::sqrt(1 + (saturation + 9 * colour) * value * value);
         if (damage > 0) {
             const double cell = phase * double(spots);
             const auto mark = mix(deck ^ uint32_t(cell));

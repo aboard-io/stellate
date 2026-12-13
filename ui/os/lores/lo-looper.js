@@ -9,7 +9,7 @@ const COL = { EMPTY: 'g5', ARMED: 'amber', REC: 'rec', DUB: 'rec', PLAY: 'select
 const B = (/** @type {string} */ cmd, /** @type {CommandArgs} */ args, /** @type {string} */ label, /** @type {string} */ icon, /** @type {Partial<ButtonOpts>} */ o = {}) => ({ btn: Object.assign({ cmd, args, label, icon }, o) });
 LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper', tip: 'Four loops from the input, locked to the bars',
   covers: ['loop.pick', 'loop.cycle', 'loop.rec', 'loop.play', 'loop.dub', 'loop.stop', 'loop.undo', 'loop.redo', 'loop.clear', 'loop.half', 'loop.double', 'loop.reverse',
-    'loss.set','loss.reset','loss.view','loss.send','loss.source','loss.grid','loss.listen','loss.length',
+    'loss.set','loss.phase','loss.reset','loss.view','loss.send','loss.source','loss.grid','loss.listen','loss.length',
     'loop.level', 'loop.fade', 'loop.track', 'loop.cc', 'loop.learn', 'loop.bar', 'loop.keep', 'loop.monitor', 'loop.trim'],
   draw(r, p) {
     const b = LO.header(r, p,window.S88State.U.looper.loss?{title:'LOSS STUDIO'}:{}), k = M.looper.sel | 0, l = A.loopOf(k), a = { k };
@@ -32,6 +32,9 @@ LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper',
           row:[B('loss.set',{k,key:'axis',value:route.axis===i+1?0:i+1},
             time.name+'  '+time.hz+'  '+time.delay,'',{icon:null,on:route.axis===i+1,col:'select'})]
         })) : []),
+        {head:'LOOP LFO'},
+        ...A.lossPanels.motion.map(item=>({pick:'loss.set',args:{k,key:item.key},label:item.label.toUpperCase()})),
+        {row:[B('loss.phase',a,'RESTART','')]},
         {row:[B('loss.reset',a,'RESET','undo'),B('loop.keep',a,'KEEP','check')]},
         {head:'TRACK SENDS'},
         ...M.song.tracks.map((track,t)=>({num:'loss.send',args:{k,t},label:(t+1)+' '+track.name.slice(0,10),o:{min:0,max:100}})),

@@ -419,3 +419,16 @@ loss.set k=0 key="axis" value=1
 loss.set k=0 key="reflections" value=60
 loss.set k=0 key="copy" value=2
 ```
+
+### Move a loop control
+
+[The LFO panel](loss/motion.spl) sets the choices on both displays. On loop 1, reduce feedback over a three-beat cycle. Each completed pass keeps its changes.
+
+```spl
+loss.set k=0 key="period" value=12
+loss.set k=0 key="amount" value=40
+loss.set k=0 key="target" value=1
+loss.set k=0 key="copy" value=2
+```
+
+Positive periods count sixteenths. A negative period gives hundredths of a hertz, so `-50` takes two seconds per cycle. Choose a value from the panel. Zero is invalid. Phase offset is in degrees. Use `loss.phase k=0` to restart the clock without losing a pass.

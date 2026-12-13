@@ -49,7 +49,8 @@
 - [x] [Copy a sound through digital memory](SCENES-AND-LOSS.md#how-much-of-a-sound-survives-ten-copies). Compare the original, first and latest passes. Check 100 exact copies and print the latest generation.
 - [x] [Run a loop through tape](SCENES-AND-LOSS.md#can-you-hear-the-same-flaw-twice). Compare stock, speed and head wear across repeatable passes.
 - [x] [Listen to the room](SCENES-AND-LOSS.md#which-sounds-does-the-room-keep). Isolate a pair of surfaces and compare the predicted frequency with a measured impulse response.
-- [ ] [Loss Studio](SCENES-AND-LOSS.md#loss-studio). Bus tracks to synchronized digital, tape and room loops. Control successive copies with SPL and LFOs, compare generations and print the result.
+- [x] [Move a control on every pass](SCENES-AND-LOSS.md#what-happens-on-the-fourth-pass). Give each machine a beat or hertz clock and preserve the first pass for comparison.
+- [ ] [Loss Studio recall and safety](SCENES-AND-LOSS.md#implementation). Check scene launches, save and reopen, offline export, long feedback runs and stop-all.
 
 ## Next release · Hear how it works
 

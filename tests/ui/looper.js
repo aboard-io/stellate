@@ -157,16 +157,25 @@ module.exports = (H, assert) => {
       H.clickId('loss.deck2'); H.frames(2);
       await run('loss.listen',{k:0,key:'solo'}); await run('loss.listen',{k:0,key:'monitor'});
       await run('loss.listen',{k:2,key:'bypass'}); H.engAudio(.1,0); await H.tick(4);
+      H.clickId('loss.lfo0'); H.frames(2);
+      for(const [key,value] of Object.entries({target:3,period:-100,shape:2,amount:80,offset:90})){
+        assert(K.hits.some(h=>h.id==='motion.'+key));
+        await run('loss.set',{k:0,key,value});
+        assert.strictEqual(M.song.loss[0][key],value);
+      }
+      H.engAudio(.1,0); await H.tick(4);
+      lints('Loop LFO'); H.clickId('motion.restart'); H.frames(2);
+      H.clickId('loss.lfo0'); H.frames(2);
       lints('Loss Studio playing');
       assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
       assert(M.song.loops?.some(l=>l.k===3 && l.steps===2),'half-beat take saved');
       C.exec('view.lores',{on:1}); H.frames(1); C.exec('lo.tab',{tab:'more'}); C.exec('lo.card',{card:'looper'}); H.frames(2);
       lints('Loss Studio by touch');
       const seen=new Set();
-      for(let i=0;i<18;i++){
+      for(let i=0;i<30;i++){
         K.hits.forEach(h=>seen.add(h.cmd)); H.V.lo.scrollBy('lo.loss',40); H.frames(1);
       }
-      for(const cmd of ['loss.send','loss.source','loss.listen','loss.length','loss.grid','loss.set','loss.reset','loop.rec']) assert(seen.has(cmd),cmd);
+      for(const cmd of ['loss.send','loss.source','loss.listen','loss.length','loss.grid','loss.set','loss.phase','loss.reset','loop.rec']) assert(seen.has(cmd),cmd);
       lints('Loss Studio sends by touch');
       await run('loop.pick',{k:2}); H.engAudio(.03,0); assert.strictEqual(M.looper.sel,2);
       H.V.lo.scrollBy('lo.loss',-2000); H.frames(1);

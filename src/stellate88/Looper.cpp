@@ -6,7 +6,7 @@
 
 namespace s88 {
 
-const char* const LOOP_ACT_NAMES[LA_COUNT] = { "REC", "PLAY", "DUB", "STOP", "CYCLE", "UNDO", "REDO", "CLEAR", "HALF", "DOUBLE", "REVERSE", "ORIGINAL" };
+const char* const LOOP_ACT_NAMES[LA_COUNT] = { "REC", "PLAY", "DUB", "STOP", "CYCLE", "UNDO", "REDO", "CLEAR", "HALF", "DOUBLE", "REVERSE", "ORIGINAL", "REPHASE" };
 const char* const LOOP_STATE_NAMES[6] = { "EMPTY", "ARMED", "REC", "PLAY", "DUB", "STOP" };
 
 int loopActIndex(const char* name) {
@@ -157,6 +157,7 @@ bool Looper::act(int k, int a, bool playing, bool canFree, double sr, bool inter
         if (l.state == LP_PLAY) { if (playing) l.pend = LP_STOP; else l.state = LP_STOP; }
         else if (l.state == LP_STOP) l.pend = -1;
         return false;
+    case LA_REPHASE: l.memory.motion.restart(); return false;
     case LA_ORIGINAL: l.memory.reset(); return false;
     case LA_UNDO:
         l.memory.reset();
@@ -342,8 +343,10 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
             const double p = c.p0 + double(i) / c.sps;
             double q = std::fmod(p - l.start16, l.steps);
             if (q < 0) q += l.steps;
-            if (bus.active && l.state == LP_PLAY && l.job < 0)
+            if (bus.active && l.state == LP_PLAY && l.job < 0) {
+                l.memory.motion.advance(bus.copy.motion, 1 / c.sps, c.sr);
                 l.memory.tick(bus.copy, l.buf, l.len, q / l.steps, 1 / (c.sps * l.steps), c.sr);
+            }
             double f = q / l.steps * double(l.len);
             if (std::fabs(f - std::round(f)) < 1e-6) f = std::round(f);
             if (l.rev) { f = double(l.len - 1) - f; if (f < 0) f += double(l.len); }
@@ -406,6 +409,7 @@ void Looper::status(LoopStatus* out) const {
         const Loop& l = L[k];
         LoopStatus& s = out[k];
         s.state = l.state; s.pend = l.state == LP_ARMED && l.oneBar ? LP_PLAY : l.pend;
+        s.lfoPhase = float(l.memory.motion.position()); s.lfoValue = float(l.memory.motion.value());
         s.generation = l.memory.generation; s.copyPeak = l.memory.peak;
         s.inputPeak = l.inputPeak;
         s.frames = l.len; s.steps = l.state == LP_EMPTY ? 0 : l.steps;

@@ -59,11 +59,13 @@ function studio(b) {
   const columns=K.cols(x+label,w-label,['1fr','1fr','1fr','1fr'],6);
   const row=Math.min(23,Math.floor((b.h-275)/8)), foot=y+26+row*8;
   const text=(/** @type {string} */ id,/** @type {number} */ py,/** @type {string} */ value)=>K.elide('loss.'+id,x+3,py,label-10,value,'ink','ui');
-  const edit=U.looper.deck;
+  const edit=U.looper.deck, selected=U.looper.lfo;
+  const lfo=selected!=null && M.song.loss?.[selected]?.on ? selected : undefined;
   const deck=edit!=null && M.song.loss?.[edit]?.medium && M.song.loss[edit].on ? edit : undefined;
   const room=deck!=null && M.song.loss?.[deck]?.medium===2;
-  text('tracks',y+10,deck==null?'TRACK SENDS':room?'ROOM':'TAPE DECK');
-  if (deck!=null) machineView(x,y+26,w,row*8-3,deck,room);
+  text('tracks',y+10,lfo!=null?'LOOP '+(lfo+1)+' LFO':deck==null?'TRACK SENDS':room?'ROOM':'TAPE DECK');
+  if (lfo!=null) motionView(x,y+26,w,row*8-3,lfo);
+  else if (deck!=null) machineView(x,y+26,w,row*8-3,deck,room);
   else M.song.tracks.forEach((t,i)=>{
     const py=y+26+i*row;
     G.fill(x,py,label-6,row-3,i%2?'g10':'g11');
@@ -85,7 +87,7 @@ function studio(b) {
     const half=Math.floor(cw/2)-2;
     K.button('loss.pick'+k,cx,y,half,20,{cmd:'loop.pick',args:a,label:'LOOP '+(k+1),col:'select'});
     K.button('loss.source'+k,cx+half+4,y,half,20,{cmd:'loss.source',args:a,label:on?'TRACKS':'EXTERNAL',col:'amber',font:'small'});
-    if (deck==null) M.song.tracks.forEach((t,i)=>{
+    if (deck==null && lfo==null) M.song.tracks.forEach((t,i)=>{
       const level=t.lossSends?.[k]??0;
       K.slider('loss.send'+k+'.'+i,cx,y+26+i*row,cw,row-3,C.bind('loss.send',{k,t:i},{inside:true,label:'',col:on?G.TRACK[i]:'g4',fmt:()=>level?level+'%':'–'}));
     });
@@ -108,9 +110,10 @@ function studio(b) {
     K.meter(cx,foot+95,cw,3,on && !route?.bypass ? (route?.monitor?(l.inputPeak||0)*l.level/100:l.peak) : 0,{});
     G.well(cx,foot+126,cw,8,'well');
     if (l.frames) G.fill(cx+1,foot+127,Math.max(1,(cw-2)*l.pos),6,COL[l.state]||'select');
-    K.elide('loss.gen'+k,cx,foot+149,half,'PASS '+(l.generation||0),'ink','small');
+    K.elide('loss.gen'+k,cx,foot+149,54,'PASS '+(l.generation||0),'ink','small');
     K.button('loss.reset'+k,cx+cw-21,foot+139,21,18,{cmd:'loss.reset',args:a,label:''});
-    K.meter(cx+half+4,foot+146,half-24,6,l.copyPeak||0,{});
+    K.meter(cx+56,foot+146,Math.max(1,cw-125),6,l.copyPeak||0,{});
+    K.button('loss.lfo'+k,cx+cw-65,foot+139,40,18,{cmd:'loss.lfo',args:a,label:lfo===k?'BACK':'LFO',col:'select',font:'small'});
     const details=!!route?.medium;
     const common=A.lossPanels.machines, controls=A.lossControls(k);
     const panel=[common[0],details?null:controls[2],common[1],common[2],controls[0],controls[1]];
@@ -124,7 +127,7 @@ function studio(b) {
     });
 
   });
-  K.elide('loss.help',x,foot+241,w,room?'Click a frequency to hear that pair of walls. Double their distance to halve the frequency.':deck!=null?'Change a setting for the next pass. Reset rewinds to the original recording. Choose Sends to return.':
+  K.elide('loss.help',x,foot+241,w,lfo!=null?'Choose a target and Recopy. Try a three-beat cycle on a four-beat loop. Freeze holds the last copy.':room?'Click a frequency to hear that pair of walls. Double their distance to halve the frequency.':deck!=null?'Change a setting for the next pass. Reset rewinds to the original recording. Choose Sends to return.':
     M.song.loss?.some(r=>r.medium===2 && r.on)?'Choose Space to move the walls. Select Recopy, then compare the first and latest passes.':
     M.song.loss?.some(r=>r.medium===1 && r.on)?'Choose Deck for tape wear, speed drift and hiss. Recopy adds another generation each time the loop turns.':
     M.song.loss?.some(r=>r.on)?'Choose 12 kHz and Recopy. Compare First and Latest. Freeze to hold a pass. Keep prints the latest copy.':'Raise a send to connect a track. Choose Input and Solo to hear the blend. Turn Input off to hear the loop.','ink','ui');
@@ -194,6 +197,39 @@ function space(x,y,w,h,k) {
     K.label('room.hz'+i,bx,y+h-10,bw,time.hz,col,'ui','center');
   });
   G.disc(ox,oy,3,'white');
+}
+
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k */
+function motionView(x,y,w,h,k) {
+  const route=M.song.loss?.[k], l=A.loopOf(k), shape=route?.shape||0;
+  const display=Math.min(268,Math.floor(w*.36)), mid=y+h/2, amp=h/2-32;
+  const left=x+12, span=display-24, cursor=left+span*(l.lfoPhase||0);
+  G.well(x,y,display,h,'ink');
+  G.line(left,mid,left+span,mid,'g5');
+  for(let i=0;i<=4;i++) G.line(left+span*i/4,mid-amp,left+span*i/4,mid+amp,'g4');
+  let last=0;
+  for(let i=0;i<=span;i++){
+    const t=(i/span+(route?.offset||0)/360)%1, tri=1-4*Math.abs(t-.5);
+    const v=shape===1?tri:shape===2?2*t-1:shape===3?(t<.5?1:-1):tri*(1.5-.5*tri*tri);
+    const py=mid-v*amp;
+    if(i) G.line(left+i-1,last,left+i,py,route?.target?'select':'g7',2);
+    last=py;
+  }
+  if(route?.target){
+    G.line(cursor,mid-amp-6,cursor,mid+amp+6,'amber');
+    G.disc(cursor,mid-amp*(l.lfoValue||0),4,'white');
+  }
+  const hint=['Choose a target','Fade each pass','Move the read head','Vary playback speed','Soften the highs',
+    ['Add digital grit','Drive the tape','Reduce reflections'][route?.medium||0]][route?.target||0];
+  K.elide('motion.hint',left,y+13,span,hint,'white','ui');
+  K.elide('motion.clock',left,y+h-13,span,(route?.period??4)>0?'FOLLOWS TEMPO':'FREE CLOCK','amber','small');
+  const cols=K.cols(x+display+10,w-display-10,['1fr','1fr'],8), dy=Math.floor(h/3);
+  A.lossPanels.motion.forEach((o,i)=>{
+    const [px,pw]=cols[i%2], py=y+Math.floor(i/2)*dy, lab=Math.round(pw*.4);
+    K.elide('motion.lab'+i,px+2,py+dy/2,lab-4,o.label.toUpperCase(),'ink','ui');
+    K.pick('motion.'+o.key,px+lab,py+8,pw-lab,dy-16,Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',menuW:132}));
+  });
+  K.button('motion.restart',cols[1][0],y+2*dy+8,cols[1][1],dy-16,{cmd:'loss.phase',args:{k},label:'RESTART CLOCK'});
 }
 
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k @param {boolean} room */

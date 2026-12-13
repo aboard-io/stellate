@@ -4,6 +4,7 @@
 #include "Chip.h"
 #include "TapeCopy.h"
 #include "RoomCopy.h"
+#include "LossMotion.h"
 #include "TxProgram.h"
 #include "Eq.h"
 #include "Json.h"
@@ -764,6 +765,7 @@ struct LossRoute {
     int copyMode = 0, hz = 0, bits = 16, listen = 0, medium = 0;
     TapeSettings tape;
     RoomSettings room;
+    MotionSettings motion {};
     bool linear = true;
 };
 

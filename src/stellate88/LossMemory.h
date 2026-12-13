@@ -3,6 +3,7 @@
 #pragma once
 #include "TapeCopy.h"
 #include "RoomCopy.h"
+#include "LossMotion.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -17,16 +18,20 @@ struct CopySettings {
     TapeSettings tape {};
     RoomSettings room {};
     int listen = 0; // latest, original, first, level-matched first or latest
+    MotionSettings motion {};
 };
 
 class LossMemory {
 public:
+    LossMotion motion;
     void attach(int16_t* storage, long cap) {
         pages[0] = storage;
         pages[1] = storage + 2 * cap;
+        pages[2] = storage + 4 * cap;
         reset();
     }
     void reset() {
+        motion.reset();
         page = -1;
         generation = 0;
         peak = 0;
@@ -56,7 +61,7 @@ public:
                 page = dest;
                 ++generation;
                 peak = peakNext;
-                if (generation == 1) { first = converter; originalEnergy = energyIn; }
+                if (generation == 1) originalEnergy = energyIn;
                 // Match RMS for listening only. Never lift noise by more than
                 // 12 dB or push a peak past full scale.
                 latestGain = energyOut > 0 && originalEnergy > 0 && peak > 0
@@ -65,7 +70,7 @@ public:
             }
             writing = settings.mode == 2 || !generation;
             if (!writing) return;
-            dest = page == 0 ? 1 : 0;
+            dest = page < 0 ? 0 : page == 1 ? 2 : 1;
             written = 0;
             peakNext = 0;
             energyIn = energyOut = 0;
@@ -76,8 +81,9 @@ public:
         if (to - written > 32) { interrupt(); return; }
         const auto* source = latest(dry);
         for (; written < to; ++written) {
+            const auto mod = motion.at(written, len, sr);
             for (int ch = 0; ch < 2; ++ch) {
-                const int16_t v = converter.sample(source, len, written, ch);
+                const int16_t v = converter.render(source, len, written, ch, mod);
                 pages[dest][2 * written + ch] = v;
                 if (!generation) {
                     const double d = dry[2 * written + ch];
@@ -89,8 +95,8 @@ public:
         }
     }
     float gain(int listen) const { return listen == 3 ? firstGain : listen == 4 ? latestGain : 1.f; }
-    int16_t read(const int16_t* dry, long len, long frame, int channel, int listen) const {
-        if ((listen == 2 || listen == 3) && generation) return first.sample(dry, len, frame, channel);
+    int16_t read(const int16_t* dry, long, long frame, int channel, int listen) const {
+        if ((listen == 2 || listen == 3) && generation) return pages[0][2 * frame + channel];
         return (listen == 1 ? dry : latest(dry))[2 * frame + channel];
     }
 private:
@@ -110,11 +116,27 @@ private:
             bits = std::clamp(choice.bits, 2, 16);
             linear = choice.linear;
         }
+        int16_t render(const int16_t* data, long len, long frame, int ch, const LossMotion::Frame& m) const {
+            double v = sample(data, len, frame, ch, m.colour);
+            if (m.shift != 0) {
+                const double pos = frame + m.shift;
+                const long i = long(std::floor(pos));
+                const long a = (i + len) % len;
+                v = sample(data, len, a, ch, 0);
+                v += (pos - i) * (sample(data, len, (a+1)%len, ch, 0) - v);
+            } else if (m.filter > 0) {
+                const double neighbors = sample(data,len,(frame+len-1)%len,ch,0) + sample(data,len,(frame+1)%len,ch,0);
+                v += .25 * m.filter * (neighbors - 2*v);
+            } else if (m.colour > 0 && medium == 0) {
+                v += m.colour * (std::min(7., std::round(v / 4096.)) * 4096. - v);
+            } else if (m.gain == 1) return int16_t(v);
+            return int16_t(std::clamp(std::lround(v * m.gain), -32768L, 32767L));
+        }
         // A circular box filter integrates the input over each converter cell.
         // Quantize before reconstruction. Hold and linear share the same clock.
-        int16_t sample(const int16_t* data, long len, long frame, int ch) const {
-            if (medium == 2) return room.sample(data, len, frame, ch);
-            if (medium == 1) return tape.sample(data, len, frame, ch);
+        int16_t sample(const int16_t* data, long len, long frame, int ch, double colour) const {
+            if (medium == 2) return room.sample(data, len, frame, ch, colour);
+            if (medium == 1) return tape.sample(data, len, frame, ch, colour);
             if (cells == len && bits == 16) return data[2 * frame + ch];
             const double pos = double(frame) * double(cells) / double(len);
             const long cell = long(pos);
@@ -133,8 +155,8 @@ private:
             const double v = linear && cells < len ? a + (value(cell + 1) - a) * (pos - cell) : a;
             return int16_t(std::clamp(std::lround(v), -32768L, 32767L));
         }
-    } converter, first;
-    int16_t* pages[2] {};
+    } converter;
+    int16_t* pages[3] {};
     int page = -1, dest = 0;
     bool writing = false;
     long written = 0;

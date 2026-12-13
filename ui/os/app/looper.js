@@ -83,8 +83,13 @@ A.roomTimes=k=>{
 };
 A.lossControls=k=>A.lossPanels[['digital','tape','room'][M.song.loss?.[k]?.medium??0] || 'digital'];
 const control=(/** @type {CommandArgs} */ a)=>A.lossPanels.machines.find(item=>item.key===a.key) ||
-  A.lossControls(a.k).find(item=>item.key===a.key);
+  A.lossPanels.motion.find(item=>item.key===a.key) || A.lossControls(a.k).find(item=>item.key===a.key);
 const machineTips=/** @type {Record<string,string>} */ ({
+  target:'Change each new copy. Colour adds digital grit, drives tape or softens reflections',
+  amount:'How far the LFO moves the control',
+  period:'Beats follow tempo. Hertz runs at a constant rate',
+  shape:'Trace a smooth curve, triangle, rising ramp or square wave',
+  offset:'Shift the starting point within each cycle',
   depth:'Distance between the front and back walls',
   width:'Distance between the side walls',
   height:'Distance from the floor to the ceiling',
@@ -124,11 +129,17 @@ C.defs('looper', [
     when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!L(a).generation,whyNot:'No copies yet',gen:gk,
     run:(c,a)=>act(a.k,'ORIGINAL')},
 
+  {id:'loss.lfo',args:{k:'int'},label:'LFO',noIcon:'a view',tip:'Move one control as each pass is recorded',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on,whyNot:'Switch to track sends first',on:(c,a)=>U.looper.lfo===a.k,
+    gen:gk,run:(c,a)=>{U.looper.deck=undefined; U.looper.lfo=U.looper.lfo===a.k?undefined:a.k;}},
+  {id:'loss.phase',args:{k:'int'},label:'RESTART',noIcon:'a clock',tip:'Restart the clock and keep every completed pass',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!c.s.loss[a.k].target,whyNot:'Choose an LFO target first',gen:gk,
+    run:(c,a)=>act(a.k,'REPHASE')},
   {id:'loss.deck',args:{k:'int'},label:'DECK',noIcon:'a view',tip:'Switch between track sends and machine settings',
     when:(c,a)=>!!c.s.loss?.[a.k]?.medium && !!c.s.loss?.[a.k]?.on,
-    on:(c,a)=>U.looper.deck===a.k,gen:gk,run:(c,a)=>{U.looper.deck=U.looper.deck===a.k?undefined:a.k;}},
+    on:(c,a)=>U.looper.deck===a.k,gen:gk,run:(c,a)=>{U.looper.lfo=undefined; U.looper.deck=U.looper.deck===a.k?undefined:a.k;}},
   {id:'loss.view',args:{},label:'LOSS STUDIO',noIcon:'a tab',tip:'Route tracks to the four loops',on:()=>!!U.looper.loss,
-    gen:()=>({}),run:()=>{ U.looper.deck=undefined; U.looper.loss=!U.looper.loss; }},
+    gen:()=>({}),run:()=>{ U.looper.lfo=U.looper.deck=undefined; U.looper.loss=!U.looper.loss; }},
   {id:'loss.source',args:{k:'int'},label:'TRACKS',noIcon:'a switch',writes:['loss'],tip:'Use the track sends instead of the external input',
     on:(c,a)=>!!c.s.loss?.[a.k]?.on,when:(c,a)=>a.k>=0 && a.k<N && ready(a.k),whyNot:'Finish recording before switching inputs',
     gen:gk,run:(c,a)=>[route(c.s,a.k,{on:c.s.loss?.[a.k]?.on?0:1,monitor:0,solo:0,bypass:0})]},

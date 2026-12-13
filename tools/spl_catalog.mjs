@@ -90,6 +90,7 @@ for (const path of programs) {
       const specs={
         machines:{medium:[0,2,0],copy:[0,2,0],listen:[0,4,0]},
         digital:{hz:[0,192000,0],bits:[2,16,16],linear:[0,1,1]},
+        motion:{target:[0,5,0],amount:[0,100,40],period:[-800,64,4],shape:[0,3,0],offset:[0,360,0]},
         room:{depth:[100,3000,600],width:[100,3000,400],height:[100,3000,300],
           axis:[0,3,0],reflections:[0,100,40],damping:[0,100,40]},
         tape:{stock:[0,2,0],speed:[188,3000,750],bias:[-100,100,0],wear:[0,100,15],drive:[0,100,25],
@@ -106,7 +107,7 @@ for (const path of programs) {
         if (!range || initial!==range[2] || typeof label!=='string' || !label || label.length>12 || !Array.isArray(options) ||
             !Array.isArray(values) || !values.includes(initial) || options.length!==values.length ||
             new Set(values).size!==values.length || options.some(s=>typeof s!=='string' || !s || s.length>9) ||
-            values.some(v=>!Number.isInteger(v) || v<range[0] || v>range[1] || (key==='hz' && v && v<4000)))
+            values.some(v=>!Number.isInteger(v) || v<range[0] || v>range[1] || (key==='period' && !v) || (key==='hz' && v && v<4000)))
           throw Error('Check '+name+' control '+key);
       }
       lossPanels[name]=panel;

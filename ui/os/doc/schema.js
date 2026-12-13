@@ -292,6 +292,7 @@ function build(M) {
     // Missing or none: the input goes where it always went
     zones: arr(obj({ t: int(0, 15, 0), lo: int(0, 127, 0), hi: int(0, 127, 127), ch: int(0, 16, 0), tr: int(-48, 48, 0), vlo: int(1, 127, 1), vhi: int(1, 127, 127), pedal: bit(1), thru: int(0, 4, 0) }, { req: ['t'] }), 0, 8),
     loss: arr(obj({ medium:int(0,2,0), depth:int(100,3000,600), width:int(100,3000,400), height:int(100,3000,300),
+      target:int(0,5,0), amount:int(0,100,40), period:int(-800,64,4), shape:int(0,3,0), offset:int(0,360,0),
       reflections:int(0,100,40), damping:int(0,100,40), axis:int(0,3,0), stock:int(0,2,0), speed:int(188,3000,750), bias:int(-100,100,0),
       wear:int(0,100,15), drive:int(0,100,25), hiss:int(0,100,10), wow:int(0,100,10), flutter:int(0,100,10),
       dropout:int(0,100,0), seed:int(0,65535,88), copy:int(0,2,0), listen:int(0,4,0), hz:int(0,192000,0), bits:int(2,16,16), linear:bit(1),

@@ -98,6 +98,15 @@ Record a short stretch of your own speech. Try a whispered word with a sharp con
 
 The model assumes sound travels 343 metres per second. Each pair of surfaces contributes three round trips. The display gives the first resonance for each dimension. Which frequencies stand out depends on the recording and loop length. The model leaves out angled reflections and furniture. Reflections that arrive after the loop ends wrap to its start.
 
+### What happens on the fourth pass?
+
+1. Record four beats into Loop 1. Choose **Digital**, the native rate and **16 bit**. Leave **Copy** on **Freeze**.
+2. Open **LFO** on that loop. Choose **Feedback**, **40%** and **3 beats**. Watch the dot. At the start of each pass, it has moved another third of the way around its cycle.
+3. Choose **Recopy**. Listen for the softest part of each new pass. On the fourth pass, the clock returns to its first starting point. The changes from the first three passes remain in the recording you hear.
+4. **Freeze** holds the sound while the clock keeps running. Compare **First** and **Latest**. **Restart clock** returns the LFO to the chosen phase and keeps the copies. **Reset** takes you back to the original.
+
+Each loop has its own clock. Beats follow tempo changes. Hertz holds a constant rate while the loop plays. **Head** moves the read position. **Speed** changes how quickly the head travels. **Filter** softens high frequencies. **Colour** adds digital grit, increases tape saturation or brings the room sound closer to the microphone. Motion fades at the splice. The first pass has its own memory so you can change machines and still hear exactly what happened on that pass.
+
 ### Implementation
 
 - [x] **Routing.** Four independent post-fader stereo blends with input monitoring, solo, bypass and a return level. Verify two levels from one track, a two-track blend and a silent fourth bus with external input present.
@@ -107,5 +116,5 @@ The model assumes sound travels 343 metres per second. Each pair of surfaces con
 - [x] **Tape.** The [SPL deck](../ui/spl/loss/tape.spl) controls [the tape model](../src/stellate88/TapeCopy.h). Verify seeded repeatability across block sizes, fixed damage, independent noise on each pass and the response of every control in the [native tests](../tests/s88loss.cpp).
 - [x] **Room.** Recopy through a [rectangular room](../src/stellate88/RoomCopy.h) with [SPL controls](../ui/spl/loss/room.spl). Test the impulse timing, resonance change, wrap across the splice and peak level over 100 passes.
 - [ ] **Other media.** Explore optical film and worn disc.
-- [ ] **Control.** Define machine panels, parameter ranges and modulation targets in SPL. Run the copying paths on virtual chips. Connect tempo-synced or free-running LFOs to feedback, head position, speed, filtering and media traits. Smooth changes, keep loop boundaries continuous and make clock reset explicit.
+- [x] **Control.** Define machine panels, parameter ranges and modulation targets in SPL. Run the copying paths on virtual chips. Connect tempo-synced or free-running LFOs to feedback, head position, speed, filtering and media traits. Smooth changes, keep loop boundaries continuous and make clock reset explicit.
 - [ ] **Containment and recall.** Bound the feedback gain, remove DC and protect the output against nonfinite samples and runaway level. Include a single stop-all control. Meter input, recopy and return separately. Save recordings, machine state and modulation with the piece. Test silence, impulses, long feedback runs, interrupted capture, Undo, save/reopen and deterministic export.

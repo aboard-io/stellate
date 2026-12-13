@@ -1218,6 +1218,8 @@ std::string Studio::statusJson(bool withTape) const {
         o += ",\"level\":"; num(std::round(l.level * 100));
         o += ",\"fade\":"; num(std::round(l.fade * 100));
         o += ",\"generation\":"; o += std::to_string(l.generation);
+        o += ",\"lfoPhase\":"; num(l.lfoPhase);
+        o += ",\"lfoValue\":"; num(l.lfoValue);
         o += ",\"copyPeak\":"; num(l.copyPeak);
         o += ",\"inputPeak\":"; num(l.inputPeak);
         o += ",\"peak\":"; num(l.peak);
