@@ -30,6 +30,7 @@
 - [x] Keep timing and expression when SHOW changes a pitch at a single onset of the same length. Test the triplet preview, edit and undo.
 - [x] Respond to [composer feedback](FIRST-PLAY.md) with The Return, scene and pattern copying, and a view of where a pattern plays. Check live playback and undo.
 - [x] Number the sections and highlight the selected scene’s other appearances on both displays. Allow Unlink at the opening and each return. Check that notes stay shared and Undo restores the links.
+- [x] [Keep an SPL preview in one section or every return](SPL-PANELS.md#change-one-return) on either display. Copy on commit and undo the copy and edit together.
 - [x] Show where a pattern returns in Notes, jump to its bars in Arrange and copy it for one section on either display. Make all 64 patterns reachable. [Desktop tests](../tests/ui/kernel.js) · [Touch tests](../tests/ui/lores.js)
 - [x] Place a pattern directly from [Notes](../ui/manual/notes.json) on both displays. Show rests and replacements in USE IN, keep other repeats intact and offer PLACE for unused patterns. Check Undo on both paths.
 - [x] Guide the first two sections in Arrange on both displays. Open an empty pattern, count its passes and offer a private copy for a variation. Verify selection and Undo.

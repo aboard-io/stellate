@@ -22,6 +22,20 @@ function openNotes(k, t, pattern) {
   Host.go('notes');
   if (U.lo?.on) C.exec('lo.view', { page:'notes', v:'grid' });
 }
+// A panel can commit its preview into a new pattern in the same undo step.
+A.copyCellNotes=(c,k,t,edit)=>{
+  const source=E.sceneOf(c.s,k)?.pats[t], ops=E.copyCell(c.s,k,t);
+  if (source==null || !ops.length) return [];
+  const target=c.s.tracks[t].patterns.length;
+  if (edit) {
+    ops.push(O.set(['tracks',t,'patterns',target,edit.field],edit.value));
+    A.selectAfterEdit(c,ops,edit.selection,target);
+  }
+  openNotes(k,t);
+  const cell=U.roll.editCell;
+  if (cell) cell.copy={op:ops[0],source,target};
+  return ops;
+};
 // Copies can share the same pattern even after their scenes are independent.
 A.cellScope = (s,k,t,alone) => {
   const pattern = E.sceneOf(s,k)?.pats[t] ?? -1;
@@ -205,17 +219,7 @@ C.defs('arrange', [
     whyNot: (c, a) => c.s.tracks[a.t]?.patterns.length >= E.PATTERNS_MAX ? 'This track holds 64 patterns at most' : !E.sceneRoom(c.s) ? E.SCENES_FULL : 'Choose a pattern to copy first',
     tip: 'Open a copy in Notes. Only this section will hear your edits',
     gen: (c, r) => { const x = secArgs(c, r); return x && { k: x.k, t: rnd(r, c.s.tracks.length) }; },
-    run: (c, a) => {
-      const ops = E.copyCell(c.s, a.k, a.t);
-      if (ops.length) {
-        const source=E.sceneOf(c.s,a.k)?.pats[a.t];
-        openNotes(a.k, a.t);
-        const cell=U.roll.editCell;
-        // Follow this copy only while its editor stays open.
-        if (cell && source!=null) cell.copy={op:ops[ops.length-1],source,target:cell.p};
-      }
-      return ops;
-    } },
+    run: (c,a) => A.copyCellNotes(c,a.k,a.t) },
   { id: 'cell.newNotes', args: { alone: 'bool?', k: 'int', t: 'int' }, label: 'NEW NOTES', icon: 'newnotes', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && c.s.tracks[a.t].patterns.length < E.PATTERNS_MAX && (!a.alone || E.sceneRoom(c.s)), whyNot: (c, a) => a.alone && !E.sceneRoom(c.s) ? E.SCENES_FULL : '',
     tip: (c, a) => 'New empty notes for ' + (c.s.tracks[a.t] || c.tr).name + (a.alone ? ', this section only' : ''),
     gen: (c, r) => { const x = secArgs(c, r); return x ? Object.assign(x, { t: rnd(r, c.s.tracks.length), alone: r() < 0.3 }) : null; },

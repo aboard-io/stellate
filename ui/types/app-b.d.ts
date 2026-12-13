@@ -391,6 +391,7 @@ interface S88AppApi {
   checkControls(widgets:ScriptWidget[],picture:boolean):number;
   refreshPicture(draft:PictureDraft):Promise<void>;
   showTouchPanel():void;
+  panelScope(view:ScriptPanel):ButtonOpts[];
   panelAction(view:ScriptPanel,i:number):ButtonOpts;
   panelRoll(view:ScriptPanel):ReturnType<S88AppApi['consolePreview']>;
   scriptPanel(): ScriptPanel | null;
@@ -647,6 +648,7 @@ interface CycleReview {
   k: number; saved: Sub; proposed: Sub; use: boolean[]; different: boolean[]; token: number;
 }
 interface ScriptPanel {
+  section?:number; only?:boolean;
   levels: {before:number; after:number}[];
   revising: boolean; review?: CycleReview;
   ghosts: Note[]; removed: Set<number>; added: number;

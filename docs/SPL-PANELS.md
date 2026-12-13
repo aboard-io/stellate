@@ -6,6 +6,14 @@ To share your panel, save it as a plain text file under [ui/spl/panels](../ui/sp
 
 In Notes, open the view menu at the top left and choose **SPL**. Pick a tool or choose **Run open panel** for the script in Design. The heading shows whether the tool sees a selection or every note. Scroll down for the preview and listening buttons. Grey notes show the pattern, green notes show additions or new positions, and red notes will disappear. Close with **×** to discard a preview. Applying an edit or making a SUB takes one undo step.
 
+## Change one return
+
+In Arrange, open a pattern that plays in several sections. Choose **Edit Notes**, then **SPL** and [Moving accents](../ui/spl/panels/accent.spl). Turn up Strength and compare the original with the preview.
+
+**All uses** changes every return. Choose **Only section** to let this one stand out. The section number follows the cell you opened, even during playback. Close the preview and the sections still share a pattern. Keep the accents or save the alternating loop and Stellate makes the copy and the edit together. Undo once to rejoin the original.
+
+The editor supplies this choice automatically. The SPL file describes the edit once.
+
 ## Move the hats and hold the beat
 
 In **Notes**, select the hi-hats in a drum pattern. Choose **SPL → Drifting rhythm**. Set **Step shift** to 1, **Variations** to 3 and **Loops each** to 1. Press **Hear the cycle**. Tap along with the kick. When do the hats meet it?

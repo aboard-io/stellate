@@ -316,7 +316,9 @@ function draw(r) {
   }
   if (panel) {
     const scope = panel.selection ? sel(ctx).length + ' selected' : 'Whole pattern';
-    G.text(c.x + 6, ty + 35, scope + '   ·   ' + 'Press SPL to return to the lanes.', 'ink', 'ui');
+    const choices=app.panelScope(panel);
+    G.text(c.x+6,ty+35,choices.length?scope:scope+'   ·   Press SPL to return to the lanes.','ink','ui');
+    choices.forEach((choice,i)=>K.button('pat.scope'+i,c.x+124+112*i,ty+26,110,18,{...choice,font:'small'}));
   }
   // the zoom
   const zf = K.flow(c.x + c.w - (panel ? 236 : 0) - 4 * 21, ty + 26, 1), zy = ty + 26;

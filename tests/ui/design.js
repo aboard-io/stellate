@@ -489,6 +489,40 @@ module.exports = (H, assert) => {
     } finally { A.hearPattern = hear; A.closePanel(); Object.assign(U.spl, original); U.track = oldTrack; U.roll.sel = []; Doc.load(start); H.frames(1); }
   };
 
+  T['design: SPL section scope isolates notes or a loop and restores the shared selection on undo'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, track=U.track, t=1;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(t);
+      if (!M.song.sections.length) C.exec('section.add');
+      const source=start.tracks.flatMap(tr=>tr.patterns).find(p=>p.notes.length>=3);
+      V.pattern().notes=V.clone(source.notes.slice(0,3));
+      Doc.load(V.clone(M.song));
+      C.exec('cell.set',{k:0,t,p:0}); C.exec('section.ghost',{k:0}); C.exec('pattern.new');
+      const index=k=>window.S88Edits.sceneOf(M.song,k).pats[t];
+      for (const action of ['apply','loop']) {
+        C.exec('cell.editNotes',{k:1,t}); C.exec('sel.set',{idxs:[0,1]});
+        const before=json(M.song), count=Doc.history.length;
+        C.exec('spl.text',{value:''}); await C.exec('spl.tool',{name:'accent'});
+        lints('shared preview'); assert(!A.scriptPanel().only);
+        H.clickId('pat.scope1'); await C.exec('spl.control',{key:'amount',value:-30});
+        const view=A.scriptPanel(); assert(view.only);
+        assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,count);
+        await C.exec('spl.action',{action});
+        assert.strictEqual(index(0),0); assert.notStrictEqual(index(1),0);
+        assert.strictEqual(A.patternIndex(t),index(1));
+        const pat=M.song.tracks[t].patterns[index(1)];
+        if (action==='apply') {
+          assert.strictEqual(json(pat.notes),json(view.preview));
+          assert.deepStrictEqual(A.notesSel(),view.resultSelection);
+        } else assert(pat.subs.at(-1).panel);
+        const after=json(M.song);
+        Doc.undo(); assert.strictEqual(json(M.song),before);
+        assert.deepStrictEqual(A.notesSel(),[0,1]);
+        Doc.redo(); assert.strictEqual(json(M.song),after); assert.strictEqual(A.patternIndex(t),index(1));
+        Doc.undo();
+      }
+    } finally { A.closePanel(); Object.assign(U.spl,saved); U.track=track; U.roll.sel=[]; Doc.load(start); H.frames(1); }
+  };
   T['design: SPL Moving accents counts selected attacks, chords and rests, then saves a SUB'] = async () => {
     const start=V.clone(M.song), saved={...U.spl}, t=U.track;
     try {

@@ -640,7 +640,8 @@ interface NotesParts {
 
 interface S88AppApi {
   // (notes.js)
-  selectAfterEdit(c: CommandCtx, ops: Op[], after: number[]): Op[];
+  selectAfterEdit(c: CommandCtx, ops: Op[], after: number[], target?:number): Op[];
+  copyCellNotes(c:CommandCtx,k:number,t:number,edit?:{field:'notes'|'subs';value:Note[]|Sub[];selection:number[]}):Op[];
   laneDstLabel(dst: string | null | undefined, c?: CommandCtx): string;
   laneDsts(c?: CommandCtx): string[];
   laneShapedAt: LaneShapedAt;

@@ -590,14 +590,14 @@ C.defs('global', [
       U.course.mark = a.number-1; U.course.target = null; U.course.open = 1;
       if (U.lo) delete U.lo.scr['course.words'];
     } },
-  { id: 'course.staff', args: {}, label: 'STAFF', tip: 'Switch between reading both voices and editing the notes',
+  { id: 'course.staff', args: {}, label: 'STAFF', icon:'chord', tip: 'Switch between reading both voices and editing the notes',
     when: () => !!A.courseScore(), gen: () => ({}),
     run: () => {
       if (!U.lo.on) { U.course.lanes = !U.course.lanes; return; }
       U.course.staffTouch = !U.course.staffTouch;
       if (!U.course.staffTouch && U.course.target) U.course.target.pending=true;
     } },
-  { id: 'course.read', args: { step:'int' }, label:'READ', tip:'Locate this step on the roll and the keys',
+  { id: 'course.read', args: { step:'int' }, label:'READ', noIcon:'tap a note on the staff', tip:'Locate this step on the roll and the keys',
     when: (c,a) => !!A.courseScore() && a.step >= 0 && a.step < 64, gen: () => ({step:0}),
     run: (c,a) => {
       const score=A.courseScore(); if (!score) return;

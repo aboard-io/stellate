@@ -616,7 +616,10 @@ function notePanel(r) {
     LO.form('lo.n.tools',body,rows,{pair:false});
     return;
   }
-  const scope=view.selection ? app.notesSel().length+' SELECTED' : 'ALL NOTES';
+  const choices=app.panelScope(view);
+  if (choices.length) rows.push({row:choices.map(btn=>({btn}))});
+  const scope=(view.selection ? app.notesSel().length+' SELECTED' : 'ALL NOTES')+
+    (choices.length?' · '+(view.only?'SEC '+(Number(view.section)+1):'ALL USES'):'');
   K.elide('lo.n.title',x+78,y+7,w-142,view.title,'ink','small');
   K.elide('lo.n.scope',x+78,y+20,w-142,scope,'ink','small');
   LO.btn('lo.n.source',x+w-58,y,28,26,{cmd:'lo.card',args:{card:'script'},label:'',icon:'shText',tip:'Edit this tool in Script'});
@@ -667,7 +670,7 @@ function notePanel(r) {
 
 LO.add({ key: 'notes', name: 'NOTES', icon: 'pPattern', tab: 'notes', hi: 'notes', covers: ['lo.sheet', 'pattern.new', 'pattern.dup', 'pattern.clear', 'pattern.delete', 'pattern.queue', 'cell.newNotes', 'preset.load'],
   views: [{ key: 'grid', name: 'NOTES', covers: ['course.staff', 'course.read', 'lo.zoom', 'lo.scroll', 'lo.len', 'lo.page', 'lo.tool', 'sub.add', 'sub.pick', 'roll.sub', 'note.add', 'note.remove', 'note.edit', 'drum.hit', 'drum.accent', 'drum.accentStep', 'drum.velocity', 'drum.pad', 'pad.mute', 'pad.solo', 'keys.play', 'roll.draw', 'roll.select', 'sel.toggle', 'sel.set', 'sel.move'] },
-    { key: 'panel', name: 'SPL', tip: 'Try a tool on the selected notes or the whole pattern', covers: ['spl.panel','spl.tool','spl.control','spl.field','spl.action','spl.compare','spl.update'] },
+    { key: 'panel', name: 'SPL', tip: 'Try a tool on the selected notes or the whole pattern', covers: ['spl.panel','spl.tool','spl.control','spl.field','spl.action','spl.scope','spl.compare','spl.update'] },
     { key: 'steps', name: 'STEPS', track: 'mono', covers: ['step.*', 'lo.page', 'lo.tool'] },
     { key: 'words', name: 'WORDS', track: 'pitched', covers: ['words.edit', 'note.word', 'words.open', 'words.set', 'voice.say', 'track.lang', 'track.wordsFrom', 'words.pick', 'note.lead', 'words.pron', 'words.unpron', 'lo.zoom', 'lo.scroll'] },
     { key: 'edit', name: 'EDIT', track: 'pitched', covers: ['sel.*', 'roll.draw', 'roll.select', 'notes.transpose', 'words.open'] },

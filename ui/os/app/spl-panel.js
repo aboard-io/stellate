@@ -22,10 +22,16 @@ A.hasPanel = () => {
   return isPanel;
 };
 A.closePanel = () => { if (current) A.hearStop(); generation++; current = null; busy = false; values = Object.create(null); };
+// A section is explicit only when Arrange opened this exact pattern.
+function sectionFor(/** @type {number} */ t, /** @type {number} */ p) {
+  const cell=U.roll.editCell;
+  if (U.page==='notes' && cell?.t===t && cell.p===p &&
+      window.S88Edits.sceneOf(M.song,cell.k)?.pats[t]===p) return cell.k;
+}
 A.scriptPanel = () => {
   if (!current) return null;
   const { t, p, pat } = current, tr = M.song.tracks[t];
-  if (!tr) return null;
+  if (!tr || current.section!==sectionFor(t,p)) return null;
   return U.spl.src === source && t === U.track && A.patternIndex(t) === p && tr.patterns[p] === pat && current.selection === A.notesSel().join(',') ? current : null;
 };
 
@@ -232,6 +238,7 @@ function hearCycle(view, cycle) {
 
 A.runPanel = async src => {
   const id = ++generation, t = U.track, tr = M.song.tracks[t], p = A.patternIndex(t), pat = tr.patterns[p];
+  const section=sectionFor(t,p), only=A.scriptPanel()?.only;
   busy = true;
   const selected = A.notesSel(), notes = selected.length ? selected.map(i => pat.notes[i]) : pat.notes;
   const order = notes.map((_,i) => i).sort((a,b) => notes[a].s - notes[b].s || notes[a].n - notes[b].n);
@@ -242,10 +249,10 @@ A.runPanel = async src => {
     has: () => false, check: () => [], exec: () => false, whyNot: () => 'Panels cannot run commands' }, session);
   if (id !== generation) return r;
   busy = false; current = null;
-  if (U.spl.src !== src || selected.join(',') !== A.notesSel().join(',') || t !== U.track || M.song.tracks[t]?.patterns[p] !== pat || A.patternIndex(t) !== p)
+  if (section!==sectionFor(t,p) || U.spl.src !== src || selected.join(',') !== A.notesSel().join(',') || t !== U.track || M.song.tracks[t]?.patterns[p] !== pat || A.patternIndex(t) !== p)
     return { ...r, ok: false, error: 'Pattern or script changed. Run again.' };
   source = src;
-  if (r.ok) try { current = readPanel(session.vars, t, p, pat, selected, order); }
+  if (r.ok) try { current = {...readPanel(session.vars, t, p, pat, selected, order),section,only}; }
   catch (e) { r.ok = false; r.error = String(/** @type {Error} */ (e).message); }
   U.spl.out = r.out.slice(-200); U.spl.err = r.error || ''; U.spl.line = r.line || 0; U.spl.ran = 0;
   return r;
@@ -256,10 +263,25 @@ A.panelRoll = view => {
   const notes = (/** @type {Note[]} */ ns) => ns.map(n => ({ s: n.s, n: n.n, l: Math.min(n.l || 1, pat.len - n.s) }));
   return { from: 0, to: pat.len, notes: notes(pat.notes), ghost: notes(ghosts), removed, cursor: -1, sel: null, span: [], drum: M.song.tracks[view.t].mode === 3, unit: '', error: '' };
 };
+function canCopy(/** @type {ScriptPanel} */ view) {
+  return view.section!=null && C.when('cell.copyNotes',{k:view.section,t:view.t});
+}
+A.panelScope=view=>{
+  if (view.section==null || view.revising) return [];
+  const uses=A.patternPlaces(M.song,view.t,view.p).length;
+  if (uses<2 && !view.only) return [];
+  const number=view.section+1;
+  return [
+    {cmd:'spl.scope',args:{only:false},label:'ALL '+uses+(U.lo?.on && uses>99?'':' USES'),icon:null,on:!view.only,
+      tip:'Change the pattern everywhere it plays'},
+    {cmd:'spl.scope',args:{only:true},label:(U.lo?.on?'ONLY SEC ':'ONLY SECTION ')+number,icon:null,on:!!view.only,
+      tip:canCopy(view)?'Make a copy for section '+number+' when you keep the edit':C.whyNot('cell.copyNotes',{k:view.section,t:view.t})}
+  ];
+};
 A.panelAction = (view,i) => {
   const { pat, preview, edits } = view, o = view.widgets[i], label = o.label;
   return { cmd: 'spl.action', args: { action: o.kind, row: i }, label, tip: label,
-      primary: o.kind === 'apply' || o.kind === 'loop', icon: o.kind === 'loop' ? 'sub' : o.kind === 'apply' ? 'check' : o.kind === 'stop' ? 'stop' : o.kind === 'preset' ? null : 'speaker', disabled: ['loop','sequence'].includes(o.kind) ? !view.cycle && !view.review : o.kind === 'apply' ? !edits.length : o.kind === 'before' ? !pat.notes.length : o.kind === 'after' && !preview.length };
+      primary: o.kind === 'apply' || o.kind === 'loop', icon: o.kind === 'loop' ? 'sub' : o.kind === 'apply' ? 'check' : o.kind === 'stop' ? 'stop' : o.kind === 'preset' ? null : 'speaker', disabled: view.only && ['apply','loop'].includes(o.kind) && !canCopy(view) ? true : ['loop','sequence'].includes(o.kind) ? !view.cycle && !view.review : o.kind === 'apply' ? !edits.length : o.kind === 'before' ? !pat.notes.length : o.kind === 'after' && !preview.length };
 };
 A.showTouchPanel = () => {
   const view = A.scriptPanel();
@@ -382,11 +404,19 @@ C.defs('global', [
       if (picture) return A.refreshPicture(picture);
       return A.runPanel(source).then(() => {});
     } },
-  { id: 'spl.action', args: { action: 'str', row: 'int?' }, writes: ['tracks.*.patterns'], label: 'PANEL', noIcon: 'a panel button', tip: 'Use this panel',
+  { id:'spl.scope', args:{only:'bool'}, label:'WHERE TO APPLY', noIcon:'a choice of sections',
+    tip:'Apply the preview to one section or to all uses of the pattern', gen:()=>({only:false}),
+    when:(c,a)=>{
+      const view=A.scriptPanel();
+      return !!view && !busy && A.panelScope(view).length>0 && (!a.only || canCopy(view));
+    },
+    run:(c,a)=>{ const view=A.scriptPanel(); if (view) view.only=a.only; } },
+  { id: 'spl.action', args: { action: 'str', row: 'int?' }, writes: ['tracks.*.patterns','tracks.*.cur','scenes','sections'], label: 'PANEL', noIcon: 'a panel button', tip: 'Use this panel',
     gen: () => ({ action: 'before' }),
     when: (c,a) => {
       const view = A.scriptPanel();
-      return !busy && !!view && !(view.revising && a.action === 'apply') &&
+      return !busy && !!view && (!view.only || !['apply','loop'].includes(a.action) || canCopy(view)) &&
+        (a.action!=='apply' || !!view.edits.length) && !(view.revising && a.action === 'apply') &&
         (a.action !== 'loop' || !!view.cycle) && (a.action !== 'sequence' || !!view.cycle || !!view.review) &&
         view.widgets.some((w,i) => w.kind === a.action && (a.row == null || i === a.row));
     }, whyNot: () => A.scriptPanel()?.problem || 'Run the panel again',
@@ -399,11 +429,16 @@ C.defs('global', [
       if (a.action === 'loop' && view.cycle) {
         const sub = { ...view.cycle, panel: recipe(view) };
         const subs = view.pat.subs || [];
-        U.roll.sub = subs.length; U.roll.sel = [];
+        const next=[...subs,sub];
+        const ops=view.only && view.section!=null
+          ? A.copyCellNotes(c,view.section,view.t,{field:'subs',value:next,selection:[]})
+          : A.selectAfterEdit(c,[window.S88Ops.set(['tracks',view.t,'patterns',view.p,'subs'],next)],[]);
+        if (!ops.length) return;
+        U.roll.sub = subs.length;
         A.closePanel();
         if (U.lo?.on && U.lo.tab === 'notes') C.exec('lo.view',{page:'notes',v:'subs'});
         window.S88Host.say('SUB made. Play the pattern to hear the cycle.');
-        return [window.S88Ops.set(['tracks', view.t, 'patterns', view.p, 'subs'], [...subs, sub])];
+        return ops;
       }
       if (a.action === 'stop') return A.hearStop();
       if (a.action === 'preset') {
@@ -412,7 +447,11 @@ C.defs('global', [
         return A.runPanel(source).then(() => {});
       }
       if (a.action === 'apply') {
-        A.closePanel(); return A.selectAfterEdit(c, view.edits, view.resultSelection);
+        const ops=view.only && view.section!=null
+          ? A.copyCellNotes(c,view.section,view.t,{field:'notes',value:view.preview,selection:view.resultSelection})
+          : A.selectAfterEdit(c,view.edits,view.resultSelection);
+        if (ops.length) A.closePanel();
+        return ops;
       }
       if (a.action === 'before' || a.action === 'after') A.hearPattern(view.t, { len: view.pat.len, notes: a.action === 'before' ? view.pat.notes : view.preview });
     } },

@@ -53,9 +53,9 @@ const movePitch = (/** @type {CommandCtx} */ c, /** @type {number} */ n, /** @ty
 const setSelNotes = (/** @type {CommandCtx} */ c, /** @type {(n: Note, i: number) => Partial<Note>} */ fn) => E.setNotes(c.s, c.t, c.p, sel(c), fn);
 // Bind selection to the edit. Rejected edits never reach this listener.
 // History keeps its own copy of each forward operation.
-const selections = /** @type {WeakMap<Op, {key:string, before:number[], after:number[]}>} */ (new WeakMap());
-A.selectAfterEdit = (c, ops, after) => {
-  if (ops.length) selections.set(ops[0], { key: selKey(c), before: sel(c), after: after.slice() });
+const selections = /** @type {WeakMap<Op, {key:string, result:string, before:number[], after:number[]}>} */ (new WeakMap());
+A.selectAfterEdit = (c, ops, after, target=c.p) => {
+  if (ops.length) selections.set(ops[0], { key: selKey(c), result:c.t+':'+target, before: sel(c), after: after.slice() });
   return ops;
 };
 window.S88Doc.listeners.push((why, applied, recorded) => {
@@ -68,7 +68,7 @@ window.S88Doc.listeners.push((why, applied, recorded) => {
     if (!entry) continue;
     if (!replay && recorded[i]) selections.set(recorded[i], entry);
     const c = C.ctx();
-    if (selKey(c) === entry.key) setSel(c, undo ? entry.before : entry.after);
+    if (selKey(c) === (undo ? entry.key : entry.result)) setSel(c, undo ? entry.before : entry.after);
   }
 });
 const addAndSelect = (/** @type {CommandCtx} */ c, /** @type {Note[]} */ notes) =>
