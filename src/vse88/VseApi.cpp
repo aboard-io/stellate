@@ -267,6 +267,10 @@ VSE_API void vse_all_off() {
 }
 
 // One frame period: 1 if a new frame was drawn.
+VSE_API int vse_sample() { return the().sample() ? 1 : 0; }
+VSE_API unsigned vse_layer_cost(int i) {
+  return i >= 0 && i < vse88::CHANNELS ? the().layerCost[size_t(i)] : 0;
+}
 VSE_API int vse_tick() { return the().tick() ? 1 : 0; }
 VSE_API unsigned vse_cost() { return the().lastCost(); }
 VSE_API unsigned vse_next_cost() { return the().frameCost(); }

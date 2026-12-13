@@ -203,7 +203,13 @@ function openScene(ch, index, at) {
 }
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
 function timeline(x, y, w, h, s) {
-  const ui = vid.ui(), LW = 96, gx = x + LW, gw = w - LW, cuesL = vid.cues(s);
+  const ui = vid.ui(), LW = 118, gx = x + LW, gw = w - LW, cuesL = vid.cues(s);
+  const selected=cuesL[ui.cue]?.ch ?? ui.sel;
+  const loop=vid.loopPreview(), meter=vid.meter();
+  const budget=meter?.budget || 1, cost=loop?.peak || meter?.cost || 0;
+  const loads=(loop?.layers.length?loop.layers:meter?.layers || []).map(n=>Math.round(n*100/budget));
+  const over=cost>budget;
+  const detail=loads.map((v,i)=>'Layer '+(i+1)+' '+v+'%').join('   ');
   const starts = /** @type {number[]} */ ([]); let songEnd = 0; s.sections.forEach(q => { starts.push(songEnd); songEnd += q.bars * (q.repeat || 1); });
   // Hold the ruler still while an edit changes the last bar.
   const trim = /** @type {any} */ (K.drag)?.videoTrim;
@@ -269,16 +275,28 @@ function timeline(x, y, w, h, s) {
     const solid = scene?.shapes.some(shape => ma.core.isSolid(shape.kind));
     const source = scene ? (solid ? 'SOLID' : 'MOTION') : painting?'PAINT':gen;
     const select = { ch: i };
-    G.fill(x, ry, LW - 2, rowH, 'g3'); G.fill(x + 3, ry + 3, 18, rowH - 6, CHCOL[i]);
+    const layer=vid.chan(s,i), block=vid.layerBlock(s,i), hidden=!!block || !layer.fader;
+    const buttonY=ry+(rowH-20)/2;
+    G.fill(x, ry, LW - 2, rowH, selected===i?'g5':'g3');
+    G.fill(x + 3, ry + 3, 18, rowH - 6, CHCOL[i]);
+    if (selected===i) G.frame(x+2,ry+2,20,rowH-4,'white');
+    K.button('vid.tl.visible'+i,x+24,buttonY,20,20,{cmd:'vid.visible',args:{ch:i,on:hidden?1:0},
+      label:'',icon:hidden?'vidHide':'vidSolo',on:!hidden,col:layer.solo?'amber':'g12',ink:'ink',
+      tip:hidden?(block?.cmd==='vid.solo'?'Join the solo layers':!layer.fader?'Show layer '+(i+1)+' at full opacity':'Show layer '+(i+1)):'Hide layer '+(i+1)+' and keep its opacity'});
+    if (over && loads[i]) G.fill(x+3,ry+rowH-3,Math.min(LW-6,(LW-6)*loads[i]/100),2,'amber');
     K.label('vid.tl.n' + i, x + 3, ry + rowH / 2, 18, String(i + 1), 'white', 'ui', 'center');
-    K.region(x, ry, scene || painting ? 23 : LW - 23, rowH, { id: 'vid.tl.ch' + i, cmd: 'vid.sel', args: select, tip: 'Select channel ' + (i + 1), click: () => { C.exec('vid.sel', select); ui.cue = -1; } });
+    K.region(x, ry, 23, rowH, { id: 'vid.tl.ch' + i, cmd: 'vid.sel', args: select, tip: 'Mix layer ' + (i + 1)+(loads.length?'   '+loads[i]+'% of the chip budget':''), click: () => { C.exec('vid.sel', select); ui.cue = -1; } });
     if (scene || painting) {
-      K.button('vid.tl.edit' + i, x + 24, ry + (rowH - 20) / 2, LW - 47, 20, {
+      K.button('vid.tl.edit' + i, x + 46, buttonY, LW - 69, 20, {
         cmd: 'vid.view', args: { value: vid.VIEWS.indexOf(source) }, label: solid ? '3D' : source, icon: null, font: 'small',
         tip: 'Edit '+(scene?ma.sceneTitle(scene):painting && painting.name)+' on layer '+(i+1),
         click: () => { if (scene) openScene(i,index,0); else { C.exec('vid.sel',select); openPainting(slot); } }
       });
-    } else K.elide('vid.tl.g' + i, x + 26, ry + rowH / 2, LW - 50, gen, ui.sel === i ? 'white' : 'g11', 'small');
+    } else {
+      K.elide('vid.tl.g' + i, x + 48, ry + rowH / 2, LW - 72, gen, selected===i?'white':'g11','small');
+      K.region(x+46,ry,LW-69,rowH,{id:'vid.tl.gen'+i,cmd:'vid.sel',args:select,tip:'Select layer '+(i+1),
+        click:()=>{ C.exec('vid.sel',select); ui.cue=-1; }});
+    }
     K.menuButton('vid.tl.layer'+i,x+LW-22,ry+(rowH-20)/2,20,20,{cmd:'vid.scenes',label:'',icon:'caret',menuW:264,
       tip:'Choose the default picture for layer '+(i+1)+'. Keep its cuts and wipes.',
       items:()=>pictureMenu(s,i)});
@@ -292,7 +310,7 @@ function timeline(x, y, w, h, s) {
       const index=gen==='CLIP'?ma.slotScene(s,slot):-1;
       const scene=index<0?null:ma.scene(s,index);
       const xa = bx(a), xb = bx(b);
-      G.fill(xa, ry + 4, xb - xa, rowH - 8, /** @type {Colour} */ (CHCOL[i] + 'd'));
+      G.fill(xa, ry + 4, xb - xa, rowH - 8, hidden?'g3':/** @type {Colour} */ (CHCOL[i] + 'd'));
       G.fill(xa, ry + 4, xb - xa, 2, CHCOL[i]);
       // The chip times animation from the song start. A wipe reveals it mid-cycle.
       if (scene) {
@@ -307,7 +325,7 @@ function timeline(x, y, w, h, s) {
         const text = scene ? ma.sceneTitle(scene) + '   ' + scene.bars + (scene.bars === 1 ? ' BAR' : ' BARS') + (scene.loop ? '   LOOP' : '   HOLD') : clip?.name || 'EMPTY SLOT ' + (slot + 1);
         const fadeIn = picture.find(({q})=>(q.join || q.do==='WIPE IN') && q.bar===a)?.q;
         const fadeOut = picture.find(({q})=>q.do==='WIPE OUT' && q.bar+(q.beats||4)/4===b)?.q;
-        const left = Math.max(gx+4,xa+18,fadeIn ? bx(a+(fadeIn.beats||4)/4)+4 : xa);
+        const left = Math.max(gx+4,xa+18,fadeIn ? bx(a+Math.min((fadeIn.beats||4)/4,b-a))+12 : xa);
         const right = Math.min(gx+gw-4,xb-18,fadeOut ? bx(fadeOut.bar)-6 : xb);
         if (right-left>=24) K.elide('vid.tl.clip'+i+'.'+a,left,ry+rowH/2,right-left,(c.variation?'* ':'')+text,'white','ui');
       }
@@ -437,7 +455,17 @@ function timeline(x, y, w, h, s) {
     if (ph >= gx && ph < gx + gw) G.fill(ph, y, 1, fy - y - 6, preview == null ? 'rec' : 'white');
   }
   K.button('vid.tl.music', x + 2, fy, LW - 6, 18, { cmd: 'vid.showMusic', label: 'MUSIC' });
-  const zoomX=x+w-84;
+  const args={ch:selected}, opacity=bind('vid.fader',args);
+  K.label('vid.tl.selected',gx,fy+9,66,'LAYER '+(selected+1),CHCOL[selected],'ui','center');
+  K.button('vid.tl.solo',gx+68,fy,56,18,{cmd:'vid.solo',args,label:'SOLO',icon:null,col:'amber',ink:'ink'});
+  K.bar('vid.tl.opacity',gx+128,fy,162,18,{...opacity,label:'OPACITY',set:K.onChange(opacity),col:CHCOL[selected]});
+  K.pick('vid.tl.blend',gx+294,fy,150,18,bind('vid.blend',args,{label:'BLEND',lc:'g13',lw:42,opts:vid.BLENDS}));
+  const zoomX=x+w-84, loopX=zoomX-122, infoX=gx+452, infoW=loopX-infoX-6;
+  const progress=loop && loop.count<loop.total;
+  K.button('vid.tl.cache',loopX,fy,118,18,{cmd:'vid.previewLoop',icon:loop?'stop':'loop',
+    label:progress?'CANCEL '+Math.floor(100*loop.count/loop.total)+'%':loop?'STOP LOOP':'CACHE PREVIEW',
+    font:'small',on:!!loop,col:'amber',ink:'ink',
+    tip:loop?'Stop the silent loop and return to the ruler':'Render up to four seconds from this entrance or ruler position, then loop the picture at full speed'});
   K.menuButton('vid.tl.zoom',zoomX,fy,84,18,{cmd:'vid.timeMenu',label:ui.timeBars ? ui.timeBars+' BARS' : 'ZOOM',font:'small',menuW:136,
     items:()=>[8,16,32,64,0].map(bars=>({cmd:'vid.timeZoom',args:{bars},label:bars?bars+' BARS':'FIT'}))});
   if (trim && trim.k>=0) {
@@ -448,10 +476,20 @@ function timeline(x, y, w, h, s) {
       const bars=Math.floor(length/4), beats=length%4;
       const duration=[bars?bars+(bars===1?' BAR':' BARS'):'',beats?beats+(beats===1?' BEAT':' BEATS'):''].filter(Boolean).join(' ');
       const join=q.join?(q.do==='WIPE IN'?'WIPE':'DISSOLVE')+'    '+q.beats+(q.beats===1?' BEAT':' BEATS'):'CUT';
-      K.label('vid.tl.length',gx,fy+8,gw-90,trim.join?join:'BAR '+(q.bar+1)+(duration?'    LENGTH '+duration:''),'amber','ui');
+      K.elide('vid.tl.length',infoX,fy+8,infoW,trim.join?join:'BAR '+(q.bar+1)+(duration?'    LENGTH '+duration:''),'amber','ui');
     }
-  } else if (end <= vis) K.elide('vid.tl.how', gx, fy + 8, gw - 90, preview != null ? 'Clean frame. Smear and Stutter resume on exit. Note envelopes stay live.' : 'Drag dotted ends to trim. Pull an amber tab right to dissolve.', 'g12', 'small');
-  if (!trim && end > vis) K.scrollbar('vid.tl.sb', gx, fy + 2, gw-90, K.SB(), { axis: 'x', pos: b0, view: vis, total: end, notch: 4, set: v => { ui.timelineStart = v; }, tip: 'Scroll the bars' });
+  } else if (over || loop) {
+    const compact=end>vis;
+    const busy=loads.map((v,i)=>v?'L'+(i+1)+' '+v+'%':'').filter(Boolean).join('  ');
+    const rate=loop?loop.fps:Math.round(meter?.rate || 0);
+    const width=compact?90:infoW;
+    const label=compact?rate+' FPS  '+Math.round(cost*100/budget)+'%':rate+' FPS   '+busy;
+    K.elide('vid.tl.cost',infoX,fy+9,width,label,over?'amber':'g12','small');
+    K.region(infoX,fy,width,18,{id:'vid.tl.load',tip:(loop?'Peak':'Frame')+' cost '+Math.round(cost*100/budget)+'%. '+detail+'. Shared scenes count on their first layer.'});
+  } else if (end <= vis) K.elide('vid.tl.how',infoX,fy+9,infoW,vid.layerBlock(s,selected)?.label ||
+    (preview!=null?'Preview pauses Smear and Stutter.':'Dots trim. Amber tabs dissolve.'),'g12','small');
+  const inset=over || loop ? 94 : 0;
+  if (!trim && end>vis) K.scrollbar('vid.tl.sb', infoX+inset, fy + 2, infoW-inset, K.SB(), { axis: 'x', pos: b0, view: vis, total: end, notch: 4, set: v => { ui.timelineStart = v; }, tip: 'Scroll the bars' });
 }
 /** @param {Song} s @param {number} i @param {number} [bar] */
 function pictureMenu(s,i,bar) {

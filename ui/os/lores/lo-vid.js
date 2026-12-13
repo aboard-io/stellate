@@ -11,6 +11,7 @@ const BL = () => V.channel; // (BLOCKS: os/hires/channel.js)
 LO.EXCLUDE = LO.EXCLUDE || {};
 LO.EXCLUDE['vid.scenes'] = 'The large scene menu opens Paint, Motion and 3D. Touch lists pictures in Channel.';
 LO.EXCLUDE['vid.more'] = 'The touch view menu already lists the additional video tools.';
+LO.EXCLUDE['vid.previewLoop'] = 'Preview loops use the wide Sequence ruler. Touch uses the cue list.';
 LO.EXCLUDE['vid.timeMenu'] = LO.EXCLUDE['vid.timeZoom'] = 'The wide Sequence ruler zooms. Touch uses the cue list.';
 LO.EXCLUDE['vid.view'] = "HI-RES's right-hand panel: LO-RES has its panels as views of its own (lo.view)";
 LO.EXCLUDE['vid.source'] = "HI-RES's SOURCE panel: LO-RES's CHANNEL view is the card and the source's page in one";
@@ -206,6 +207,11 @@ function cuesRows() {
   const l = vid.cues(M.song), play = vid.playing(), now = play ? vid.cueNow(M.song, vid.pos()) : [-1, -1, -1, -1], said = play ? vid.cueWordsNow(M.song, vid.pos()) : [-1, -1, -1, -1];
   const rows = /** @type {any[]} */ ([{ row: [btn('vid.cueAdd', {}, 'ADD A CUE', 'plus', null), btn('vid.cueWords', {}, 'ADD WORDS', 'plus', null)] },
     { text: !l.length ? 'NO CUES: EVERY CHANNEL IN, ALL THE SONG' : play ? 'NOW BAR ' + (Math.floor(vid.pos() / 16) + 1) + ': THE CUES IN FORCE ARE LIT' : 'STOPPED: PLAY TO SEE THE CUES', col: 'g5' }]);
+  const ch=vid.ui().sel, args={ch}, hidden=!!vid.layerBlock(M.song,ch) || !vid.chan(M.song,ch).fader;
+  rows.push(chans(),{row:[
+    {...btn('vid.visible',{ch,on:hidden?1:0},'',hidden?'vidHide':'vidSolo'),w:30},
+    bar('vid.fader',args,'OPACITY',CHCOL[ch]),pick('vid.blend',args,'')
+  ]});
   l.forEach((q, k) => { const a = { k }, cut = /^CUT/.test(q.do), words = q.do === 'WORDS';
     if (jumpCue===k) jumpRow=rows.length;
     rows.push({ head: 'CUE ' + (k + 1) + (now[q.ch & 3] === k || said[q.ch & 3] === k ? ' · IN FORCE' : '') });
@@ -295,7 +301,7 @@ const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
   ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],
   ['library', 'LIBRARY', libraryRows, ['vid.libPick', 'vid.libName', 'vid.libNote', 'vid.libTitle', 'vid.libYear', 'vid.libCat', 'vid.libLicence', 'vid.libSlot', 'vid.libLen', 'vid.libPut',
     'vid.libKind', 'vid.artCat', 'vid.artPick', 'vid.artSize', 'vid.artPut', 'vid.artBrush', 'vid.photoCat', 'vid.photoPick', 'vid.photoPut', 'vid.photoPaint']],
-  ['cues', 'CUES', cuesRows, ['vid.join','vid.mangle','vid.saveVariation','vid.findClip','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
+  ['cues', 'CUES', cuesRows, ['vid.visible','vid.join','vid.mangle','vid.saveVariation','vid.findClip','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
   ['wipes', 'WIPES', wipesRows, ['vid.wipeFam', 'vid.wipePage', 'vid.wipeTry', 'vid.cueWipe', 'vid.cueSoft', 'vid.cueBorder', 'vid.cueBcol', 'vid.cueRev']],
   ['blocks', 'BLOCKS', blocksRows, ['vid.blocksAir', 'vid.boxPick', 'vid.boxAdd', 'vid.boxMove', 'vid.boxDup', 'vid.boxSkip', 'vid.boxDel', 'vid.boxBg', 'vid.boxRandom', 'vid.boxPre', 'vid.boxKind', 'vid.boxAd',
     'vid.boxFont', 'vid.boxLook', 'vid.boxText', 'vid.boxCrawl', 'vid.boxMusic', 'vid.boxLen', 'vid.boxBars', 'vid.boxSecs', 'vid.boxEvery', 'vid.boxWipe']],

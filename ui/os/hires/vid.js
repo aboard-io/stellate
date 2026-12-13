@@ -308,7 +308,10 @@ const push = (/** @type {Song} */ s0) => {
   const inspect=span && selected ? selected : null;
   const progress=inspect ? tryNow(inspect.ch)?.pos ?? 128 : 0;
   const preview = inspect ? inspect.bar*16+span*progress/256 : vid.previewStep();
-  const v = vid.of(s), play = playing() || !!vid.override || preview != null, pos = preview ?? posNow();
+  const resting=U.page==='vid' && vid.VIEWS[ui.view]==='TIMELINE' && !playing() &&
+    !vid.override && preview==null && vid.exportStep==null && vid.cues(s).some(q=>(q.slot??-1)>=0);
+  const v = vid.of(s), play = playing() || !!vid.override || preview != null || resting;
+  const pos = resting ? 0 : preview ?? posNow();
   const active=/** @type {number[]} */ ([]), shared=new Map();
   const live=playing() && !vid.override && vid.exportStep==null;
   if (!clipsIn) residents.length=0;
@@ -379,7 +382,7 @@ const push = (/** @type {Song} */ s0) => {
   const mm = vid.master(s);
   // One sixteenth lasts 15 / bpm seconds. Keep the chip's real clock
   // running for live envelopes, even when the ruler holds a generator.
-  const frame = preview == null ? -1 : Math.floor(preview * 15 * (v.fps===25?25:30) / (s.bpm || 120));
+  const frame = preview == null ? -1 : Math.floor(preview * 15 * (v.fps===25?25:30) / (s.bpm || 120)+1e-8);
   chip().master(MS.PREVIEW_FRAME,Math.min(frame,1000000));
   chip().master(MS.AA, Math.max(0, vid.AAS.indexOf(mm.aa))); // (ANTIALIAS, 43.36)
   chip().master(MS.TRAILS, mm.trails); chip().master(MS.ECHO, mm.echo); chip().master(MS.ECHO_MIX, mm.echoMix); chip().master(MS.SCAN, mm.scan);
@@ -446,6 +449,7 @@ const title = (/** @type {Song} */ s, /** @type {boolean} */ play) => {
 let songVer = 0;
 if (window.S88Doc) window.S88Doc.listeners.push((why,ops) => {
   songVer++;
+  vid.stopPreview?.();
   if (trying && (why === 'load' || ops.some(op=>!op.path.length))) trying = null;
 });
 /** @param {number} t @param {number} p @returns {Note[] | null} */
@@ -506,7 +510,7 @@ vid.step = (n = 1) => {
   if (wide !== wideNow) { ramps.length=0; icons.length=0; animKey=''; }
   if (fps !== fpsNow || wide !== wideNow) { { const d = chip().start(fps, wide); vid.W = d.w; vid.H = d.h; } wideNow = wide; cvs = null; fpsNow = fps; follow.length = 0; textNow = ['', '', '', '']; titleNow = ''; crawlNow = null; cartNow = -1; diskNow = -1; clipsIn = null; pixIn = pixIn.map(() => ''); }
   let drew = 0;
-  for (let i = 0; i < n; ++i) { push(s); followNotes(s); drew += chip().tick() ? 1 : 0; }
+  for (let i = 0; i < n; ++i) { push(s); followNotes(s); drew += chip().tick(sampling) ? 1 : 0; }
   if (drew) dirty = true;
   return drew;
 };
@@ -518,8 +522,56 @@ vid.syncPreview = () => {
   const blocks=U.lo?.on ? V.lo?.viewOf('vid')==='blocks' : vid.VIEWS[ui.view]==='BLOCKS';
   vid.override=blocks ? V.channel.preview(ui.box|0) : null;
 };
+// Render the ruler picture off the live clock. Keep at most four seconds
+// of RGBA in memory (under 38 MiB even in wide mode). No audio transport.
+let loop=/** @type {(VidLoopPreview & {song:Song,cue:number,frames:Uint8Array[],since:number})|null} */ (null);
+let sampling=false;
+vid.stopPreview=()=>{ if (loop) { loop=null; dirty=true; t0=0; } };
+vid.loopPreview=()=>loop;
+vid.startPreview=()=>{
+  const s=M.song, ui=vid.ui(), q=vid.cues(s)[ui.cue];
+  const fps=vid.of(s).fps===25?25:30, step=(s.bpm || 120)/(15*fps);
+  const length=q?.join?Math.min(q.beats,vid.joinLimit(s,q))*4:q?.do.startsWith('WIPE')?q.beats*4:0;
+  const start=q?q.bar*16:Math.max(0,ui.scrub??0);
+  const total=Math.max(1,Math.min(fps*4,Math.ceil((length || 16)/step-1e-8)));
+  loop={song:s,cue:ui.cue,at:0,start,total,step,fps,frames:[],since:0,count:0,peak:0,layers:[]};
+};
+function cachedFrame() {
+  return loop && loop.count===loop.total && !sampling ? loop.frames[loop.at] : null;
+}
+/** @param {number} now */
+function pumpPreview(now) {
+  const job=loop;
+  if (!job) return 0;
+  if (job.count===job.total) {
+    job.at=Math.floor(Math.max(0,now-job.since)*job.fps/1000)%job.total;
+    dirty=true;
+    return 1;
+  }
+  // Keep the pointer responsive even when the chip is busy.
+  const began=Host.now();
+  try {
+    sampling=true;
+    for (let i=0;i<4 && job.count<job.total;i++) {
+      job.at=job.count;
+      if (!vid.step(1)) break;
+      job.frames.push(chip().rgba(true));
+      job.count++;
+      const meter=chip().stats();
+      if (meter.cost>job.peak) { job.peak=meter.cost; job.layers=meter.layers || []; }
+      if (Host.now()-began>=10) break;
+    }
+    if (job.count===job.total) { job.since=now; job.at=0; }
+  } catch (e) {
+    vid.stopPreview(); Host.say('Could not cache the preview. '+String(e));
+  } finally { sampling=false; }
+  return 1;
+}
 vid.pump = (/** @type {number} */ now) => {
   if (!on()) return 0;
+  if (loop && (loop.song!==M.song || loop.cue!==vid.ui().cue || playing() || vid.override ||
+      U.page!=='vid' || vid.VIEWS[vid.ui().view]!=='TIMELINE' || U.lo?.on)) vid.stopPreview();
+  if (loop) return pumpPreview(now);
   const fps = vid.of(M.song).fps === 25 ? 25 : 30;
   if (!t0 || fps !== fpsNow) { t0 = now; ticks = 0; return vid.step(1); }
   const due = Math.floor((now - t0) * fps / 1000) - ticks;
@@ -532,7 +584,7 @@ vid.pump = (/** @type {number} */ now) => {
 // (or BLOCKS on the air) up, as a station before it signs on. Never over music: PLAY stops it. In the browser only
 // (its own oscillator, not the engine's thread).
 /** @type {{ o: OscillatorNode | null, g?: GainNode, ctx?: AudioContext, test?: boolean } | null} */ let tone = null;
-vid.toneWanted = (/** @type {Song} */ s) => !playing() && (U.page === 'vid' || !!(V.channel && V.channel.on())) &&
+vid.toneWanted = (/** @type {Song} */ s) => !loop && !playing() && (U.page === 'vid' || !!(V.channel && V.channel.on())) &&
   [0, 1, 2, 3].some(i => { const c = vid.chan(s, i), k = vid.knobs(s, i); return c.gen === 'BARS' && k[4] === 1 && k[5] === 1 && (c.fader | 0) > 0 && !c.mute; });
 vid.toneOn = () => !!tone;
 const toneSet = (/** @type {boolean} */ on) => {
@@ -544,6 +596,7 @@ const toneSet = (/** @type {boolean} */ on) => {
 // every frame of the screen, whatever page: the chip runs while a song that uses it plays (VID itself pumps it too)
 vid.background = (/** @type {number} */ now) => {
   const s = M.song;
+  if (loop && (U.page!=='vid' || playing() || loop.song!==s || vid.VIEWS[vid.ui().view]!=='TIMELINE')) vid.stopPreview();
   if (U.vid && vid.ui().scoreBars && (U.page !== 'vid' || vid.VIEWS[U.vid.view] !== 'TIMELINE')) {
     delete vid.ui().scoreBars; delete vid.ui().timelineStart;
   }
@@ -578,13 +631,13 @@ vid.checksum = () => on() ? chip().checksum() >>> 0 : 0;
 vid.canvas = () => {
   if (!on()) return null;
   if (!cvs) { cvs = window.S88G && window.S88G.rgbaCanvas ? window.S88G.rgbaCanvas(vid.W, vid.H) : null; if (!cvs) return null; dirty = true; }
-  if (dirty) { cvs.put(chip().rgba(false)); dirty = false; }
+  if (dirty) { cvs.put(cachedFrame() ?? chip().rgba(false)); dirty = false; }
   return cvs.canvas;
 };
 // the picture's RGBA bytes now (the tests')
-vid.rgba = () => on() ? chip().rgba(true) : null;
+vid.rgba = () => on() ? cachedFrame()?.slice() ?? chip().rgba(true) : null;
 // RENDER KARAOKE's (os/app/render.js, 43.30): the chip anew at the next step, and a track's notes as they are followed
-vid.restart = () => { fpsNow = 0; t0 = 0; trying = null; }; vid.notesOf = notesOf;
+vid.restart = () => { vid.stopPreview(); fpsNow = 0; t0 = 0; trying = null; }; vid.notesOf = notesOf;
 
  // (tests/ui/vid.js checks it against the chip's)
  

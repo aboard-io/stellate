@@ -38,7 +38,8 @@
 - [x] [Make a film with scenes](SCENES-AND-LOSS.md#make-a-film-with-scenes). Drag a shared edge for a dissolve or SPL wipe. Check backward seeks, the wipe browser and all four layers dissolving eight scenes together.
 - [x] Find linked appearances by layer and bar. Save Paint, Motion and 3D variations as editable scenes. Show trim durations in bars and beats.
 - [x] Prepare incoming scenes one tick at a time. Check all 60 frames of a two-second overlap with two wipes and two dissolves.
-- [ ] Put layer controls in Sequence. Identify expensive overlaps, offer a cached render and keep broadcast scheduling separate.
+- [x] Mix layers in Sequence. Identify expensive overlaps and cache up to four seconds of ruler preview. Keep broadcast scheduling separate.
+- [ ] Vary a transformation on each pass. Verify older schedules against the scene playlist before retiring Blocks.
 - [ ] [Teach beside the music](SCENES-AND-LOSS.md#teaching-tools-beside-the-music). Light the keyboard for sounding chords, show the circle of fifths in context and link notation to Counterpoint.
 - [ ] [Loss Studio](SCENES-AND-LOSS.md#loss-studio). Bus tracks to synchronized digital, tape and room loops. Control successive copies with SPL and LFOs, compare generations and print the result.
 

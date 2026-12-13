@@ -15,6 +15,18 @@
       "cmds": ["vid.view", "vid.place", "vid.independent", "vid.layer"]
     },
     {
+      "name": "MIX TWO PICTURES",
+      "where": "SEQUENCE, beside and below the four layers",
+      "text": "Put a painting on layer 1 and an animation on layer 2. Click the eye on layer 1 to see what is underneath. Click again to bring it back. Set OPACITY to half. Try MULTIPLY for darker colours, then SCREEN for light. Select a layer number to adjust the whole layer. SOLO shows just the layers you mark. A crossed eye brings a layer into the solo group and restores full opacity if it was at zero.",
+      "cmds": ["vid.visible", "vid.solo", "vid.fader", "vid.blend"]
+    },
+    {
+      "name": "WATCH A BUSY TRANSITION",
+      "where": "SEQUENCE, beside ZOOM",
+      "text": "When the picture slows down, look for the amber bars under the layer names. A longer bar means more work for the chip. Stop playback, select the transition and choose CACHE PREVIEW. Stellate draws up to four seconds of the ruler picture and loops it silently. STOP LOOP returns to the ruler. You can also click farther along the ruler to preview a later part.",
+      "cmds": ["vid.previewLoop"]
+    },
+    {
       "name": "FROM ONE SCENE TO THE NEXT",
       "where": "SEQUENCE, above the cut between two clips",
       "text": "Place two scenes on one layer. Pull the amber tab to the right. Watch the first picture dissolve into the second. A bar gives you four beats. For a different entrance, change DISSOLVE to WIPE and click CHOOSE WIPE. Try an iris. Return to SEQUENCE and scrub the ruler to see where it opens. Pull the tab back to the cut for an instant change. The dotted grips move the cut itself.",
@@ -40,7 +52,7 @@
     },
     {
       "name": "CHANNELS",
-      "where": "the right side, the MIX view: four strips",
+      "where": "the four strips in MIX",
       "text": "Use the crossed eye to mute a picture without moving its fader. Select the open eye to solo a channel. Select a second eye to see the two together. Mute takes priority. If a picture disappears, open Source and choose Unmute or Join Solo. The fader controls opacity, Blend sets how the layers combine and Notes links a track to the picture.",
       "cmds": ["vid.sel", "vid.gen", "vid.blend", "vid.mute", "vid.solo", "vid.fader", "vid.from"]
     },
@@ -206,7 +218,7 @@
     {
       "title": "Make a channel follow the bass",
       "steps": [
-        "Pick CHANNELS in the header and click the channel's strip.",
+        "Choose MIX and click the layer's strip.",
         "Set its SOURCE, then set NOTES to the bass track.",
         "On its card, press ENVELOPE so it shows only while the notes play.",
         "Shape it with ATTACK, DECAY, SUSTAIN and RELEASE."

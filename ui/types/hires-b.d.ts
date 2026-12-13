@@ -87,7 +87,7 @@ interface VseChip {
   noteOff(ch: number, n: number): void;
   allOff(): void;
   /** a frame period: true if it drew a new picture */
-  tick(): boolean;
+  tick(sample?:boolean): boolean;
   stats(): VseStats;
   opacity(ch: number): number;
   note(ch: number): number;
@@ -104,7 +104,7 @@ interface VseChip {
   type?(font: number, size: number, s: string): { w: number; h: number; mask: Uint8Array; width: number } | null;
 }
 /** the last frame's cost, the next's, the budget a frame, the frames drawn, the frame number, the video RAM in use */
-type VseStats = { cost: number; next: number; budget: number; drawn: number; frame: number; vram: number };
+type VseStats = { layers?:number[]; cost: number; next: number; budget: number; drawn: number; frame: number; vram: number };
 /** the module's factory (VSE88): its options to the module */
 type VseFactory = (o: { wasmBinary?: ArrayBuffer | Uint8Array; print(): void; printErr(): void }) => Promise<unknown> | unknown;
 /** window.S88Vse: the calls, to whichever backend is in, and the loading */

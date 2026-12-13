@@ -168,26 +168,23 @@ vid.karaOps = (s, key, value) => vid.setOps(s, ['kara', key], value);
 const byTime = (/** @type {VidCue} */ a, /** @type {VidCue} */ b) => a.bar - b.bar || a.ch - b.ch;
 // more ops after some: f given the song as those leave it (so a second setOps does not make the video whole again)
 vid.then = (s, ops, f) => ops.concat(f(O.applyAll(s, ops)));
-// A cue that brings a channel in must be seen (Paul: "CUES don't seem to do anything": the first cue wiped in channel 2,
-// whose fader a new song keeps down): a channel some cue brings in, faded down or muted, is brought up with it
-vid.showOps = (s, ch) => {
-  if (!vid.cues(s).some(c => c.ch === ch && /IN$|^WORDS$/.test(c.do))) return [];
-  const c = vid.chan(s, ch);
-  /** @type {Op[]} */
-  let ops = [];
-  if ((c.fader | 0) < 32) ops = vid.ops(s, ch, 'fader', 255);
-  if (c.mute) ops = vid.then(s, ops, t => vid.ops(t, ch, 'mute', 0));
-  if (ops.length) window.S88Host.say('Channel ' + (ch + 1) + ' up, so its cue shows');
-  return ops;
+// Only raise an unused layer for its first entrance. Later edits must
+// preserve a deliberate fade, a hidden layer and the current solo group.
+vid.showOps = (s,ch,previous) => {
+  if (previous && vid.cues(previous).some(q=>q.ch===ch && /IN$|^WORDS$/.test(q.do))) return [];
+  const c=vid.chan(s,ch);
+  if (c.fader || c.mute || !vid.cues(s).some(q=>q.ch===ch && /IN$|^WORDS$/.test(q.do))) return [];
+  return vid.ops(s,ch,'fader',255);
 };
-vid.cueAddOps = (s, cue) => { if (vid.cues(s).length >= vid.MAX_CUES) return []; const q = Object.assign({ bar: 0, ch: 0, do: 'CUT IN', wipe: 0, beats: 4 }, cue); return vid.then(s, vid.setOps(s, ['cues'], vid.cues(s).concat([/** @type {VidCue} */ (q)]).sort(byTime)), t => vid.showOps(t, q.ch)); };  // (the schema fills in its edge)
+vid.cueAddOps = (s, cue) => { if (vid.cues(s).length >= vid.MAX_CUES) return []; const q = Object.assign({ bar: 0, ch: 0, do: 'CUT IN', wipe: 0, beats: 4 }, cue); return vid.then(s, vid.setOps(s, ['cues'], vid.cues(s).concat([/** @type {VidCue} */ (q)]).sort(byTime)), t => vid.showOps(t, q.ch,s)); };  // (the schema fills in its edge)
 vid.cueDelOps = (s, k) => k < 0 || k >= vid.cues(s).length ? [] : vid.setOps(s, ['cues'], vid.cues(s).filter((c, j) => j !== k));
 vid.cueSetOps = (s, k, key, value) => {
   if (k < 0 || k >= vid.cues(s).length) return [];
   const q = Object.assign({}, vid.cues(s)[k], { [key]: value });
   if (key==='beats' && q.join) q.beats=Math.min(q.beats,vid.joinLimit(s,q)||64);
   if (key==='do' && !/IN$/.test(q.do)) delete q.join;
-  return vid.then(s, vid.setOps(s, ['cues'], vid.cues(s).map((c, j) => j === k ? q : c).sort(byTime)), t => vid.showOps(t, q.ch));
+  const ops=vid.setOps(s, ['cues'], vid.cues(s).map((c, j) => j === k ? q : c).sort(byTime));
+  return key==='ch' || key==='do' ? vid.then(s,ops,t=>vid.showOps(t,q.ch,s)) : ops;
 };
 // the cue each channel is on at step pos (its index in the list; -1 none): the CUES view marks them while playing
 vid.cueNow = (s, pos) => { const l = vid.cues(s), out = [-1, -1, -1, -1]; l.forEach((c, k) => { if (c.do !== 'WORDS' && c.bar * 16 <= pos) out[c.ch & 3] = k; }); return out; };
@@ -680,7 +677,8 @@ vid.pos = posNow;
 vid.previewStep = () => {
   const ui = U.vid;
   if (vid.exportStep!=null || !ui || U.page !== 'vid' || vid.VIEWS[ui.view] !== 'TIMELINE' || vid.override || playing()) return;
-  return vid.ui().scrub;
+  const loop=vid.loopPreview?.();
+  return loop ? loop.start+loop.at*loop.step : vid.ui().scrub;
 };
 // PULSE now (0..64): a swell on each pulse, up in a fifth of it and down over the rest, eased; the pulses spread to
 // keep under PULSE_HZ (at 200 BPM a beat's pulse is every two beats). sec: the song's seconds a beat

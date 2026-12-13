@@ -149,6 +149,17 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   choice('vid.font', 'font', 'FONT', vid.FONTS, 'The typeface WORDS is set in'),
   choice('vid.look', 'look', 'LOOK', vid.LOOKS, 'How WORDS is finished. Chrome, airbrushed, neon or flat'),
   choice('vid.trig', 'trig', 'STARTS ON', vid.TRIGS, 'Starts the envelope on notes, or on syllables too'),
+  { id:'vid.visible',args:{ch:'int',on:'int'},label:'SHOW LAYER',icon:'vidSolo',
+    tip:(c,a)=>a.on?'Show this layer, restoring opacity if it was zero':'Hide this layer and keep its opacity',
+    gen:(c,r)=>({ch:rnd(r,4),on:rnd(r,2)}),
+    when:(c,a)=>a.ch>=0 && a.ch<4,
+    run:(c,a)=>{
+      const ch=a.ch, layer=vid.chan(c.s,ch), ui=vid.ui();
+      if (vid.cues(c.s)[ui.cue]?.ch!==ch) ui.cue=-1;
+      if (!a.on) return vid.ops(c.s,ch,'mute',1);
+      const solo=layer.solo || vid.of(c.s).channels.some(other=>other.solo) ? 1 : 0;
+      return vid.setOps(c.s,['channels',ch],{...layer,mute:0,solo,fader:layer.fader || 255});
+    } },
   flip('vid.mute', 'mute', 'MUTE', 'vidHide', ['Hide this picture and keep the fader setting','Unmute this picture']),
   flip('vid.solo', 'solo', 'SOLO', 'vidSolo', ['Show only the channels with Solo on','Turn off Solo for this channel']),
   // (ENVELOPE with no track's notes leaves the channel dark: Paul took that for a fault, so the machine says why)
@@ -166,10 +177,17 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     get: c => vid.of(c.s).fps === 25 ? 1 : 0, gen: (c, r) => ({ value: rnd(r, 2) }), run: (c, a) => vid.fpsOps(c.s, vid.FPS[(a.value | 0) ? 1 : 0]) },
   { id: 'vid.wide', args: { value: 'int' }, label: 'PICTURE SIZE', noIcon: 'a choice', tip: '320 by 200, or WIDE 384 by 216. WIDE takes STUTTER\'s memory',
     get: c => vid.of(c.s).wide ? 1 : 0, gen: (c, r) => ({ value: rnd(r, 2) }), run: (c, a) => vid.setOps(c.s, ['wide'], (a.value | 0) ? 1 : 0) },
+  { id:'vid.previewLoop',args:{},label:'CACHE PREVIEW',icon:'loop',
+    tip:'Loop up to four seconds of the ruler picture at full frame rate. Start at the selected cut or ruler.',
+    when:()=>U.page==='vid' && vid.VIEWS[vid.ui().view]==='TIMELINE' &&
+      vid.ready() && !vid.playing() && !vid.override && !A.render?.job,
+    whyNot:'Stop playback and open Sequence to cache a preview',gen:()=>null,
+    run:()=>{ if (vid.loopPreview()) vid.stopPreview(); else vid.startPreview(); } },
   { id: 'vid.scrub', args: { step: 'int' }, label: 'PREVIEW PICTURE', noIcon: 'the bar ruler',
     tip: 'Drag to inspect a clean frame. Smear and Stutter wait for playback. Note envelopes stay live.',
     gen: () => ({ step: 0 }), run: (c, a) => {
       const ui=vid.ui();
+      vid.stopPreview?.();
       ui.scrubStopping=a.step>=0 && (vid.playing() || A.chart().state!=='STOPPED');
       if (ui.scrubStopping) A.transport('STOP');
       if (a.step<0) delete ui.scrub; else ui.scrub=a.step | 0;
@@ -269,7 +287,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       ui.sel=a.ch; ui.cue=cues.indexOf(q);
       if (!vid.playing()) ui.scrub=a.bar*16;
       const ops=vid.setOps(c.s,['cues'],cues);
-      return edge ? ops : vid.then(c.s,ops,t=>vid.showOps(t,a.ch));
+      return edge ? ops : vid.then(c.s,ops,t=>vid.showOps(t,a.ch,c.s));
     } },
   { id:'vid.layer',args:{ch:'int',slot:'int'},label:'LAYER DEFAULT',icon:'filmMotion',
     tip:(c,a)=>'Set the default picture for layer '+(a.ch+1)+' and keep its cuts and wipes',

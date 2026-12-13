@@ -136,7 +136,8 @@ interface VidPitchBar { start: number; len: number; note: number }
 /** a file read in as a clip (L.local.importFile's) */
 interface VidFile { name: string; base64: string }
 /** the chip's frame cost, and the frame rate it makes (vid.meter) */
-interface VidMeter { fps: number; rate: number; next: number; budget: number; [k: string]: unknown }
+interface VidLoopPreview { at:number; count:number; total:number; fps:number; start:number; step:number; peak:number; layers:number[] }
+interface VidMeter { cost:number; layers?:number[]; fps: number; rate: number; next: number; budget: number; [k: string]: unknown }
 /** the VSE-88 (A.vid): the song's video and the chip's driver (os/app/video.js; the chip's part os/hires/vid.js) */
 interface PixelFrame { readonly position:number; testCard?:boolean; compare?(bypass:boolean):PixelFrame; advance(now:number):Uint8Array|null; w:number; h:number; rgba:Uint8Array; cost:number; budget:number }
 interface PixelPlan { program:MicroProg; ch:number; knobs:Record<number,number> }
@@ -182,7 +183,7 @@ interface VidApi {
   masterOps(s: Song, key: string, value: unknown): Op[];
   karaOps(s: Song, key: string, value: unknown): Op[];
   then(s: Song, ops: Op[], f: (s: Song) => Op[]): Op[];
-  showOps(s: Song, ch: number): Op[];
+  showOps(s: Song, ch: number, previous:Song): Op[];
   cueAddOps(s: Song, cue: Partial<VidCue>): Op[];
   cueDelOps(s: Song, k: number): Op[];
   cueSetOps(s: Song, k: number, key: string, value: unknown): Op[];
@@ -290,6 +291,9 @@ interface VidApi {
   toneOn(): boolean;
   background(now: number): number;
   meter(): VidMeter | null;
+  loopPreview(): VidLoopPreview | null;
+  startPreview():void;
+  stopPreview():void;
   syncPreview():void;
   layerBlock(s:Song,i:number):{label:string;short:string;cmd:string;action:string;tip:string}|null;
   opacity(i: number): number;

@@ -5407,11 +5407,11 @@ before.
 Paul, after an evening with VIDEO: "It works! But" it is not fully baked. "Think of each one as a mini app with lots
 of settings." The faults first, then the pages.
 
-**CUES are seen.** A cue did nothing visible: the first cue ADD made wiped in channel 2, and a new song keeps channels
-2 to 4 faded down. A cue that brings a channel in now brings it up (its fader to full, its mute off) in the same
-step, and the machine says so. ADD puts the first cue on bar 2 (playing: the next bar), so the channel is seen to
-come in. Each cue's row has PLAY (from the bar before it), and while the song plays the cues in force are marked in
-their channel's colour. The cue's state is still computed on the screen from the song position (43.8).
+**Layer visibility.** The first entrance on an unused layer raises zero opacity to full unless
+the layer is muted. Later trims, wipe changes and placements preserve the mix. The Sequence eye
+hides a layer without moving its fader. Showing the layer again restores a zero fader to full
+and joins an active solo group. The coloured number selects the layer for Solo, Opacity and Blend.
+The position of the ruler determines the picture and the transition (43.8).
 
 **The chip's load is read only.** The old BUDGET bar under the picture looked like a slider and did nothing; the line
 of frame counts under it said nothing anyone wanted. Both are gone. Under the picture: FULL SCREEN, and CHIP LOAD, a
@@ -6734,6 +6734,15 @@ numbers agree with each other: 15.36 MHz, 8 cycles a pixel, two PLASMAs added ex
 counting, and the mixer it counted: every channel on the air was charged for every pixel of the screen, whatever it
 drew there and whether it showed at all.
 
+- **Layer costs.** The chip records the cycles spent on each layer when a picture is drawn.
+  A shared display list counts once, on the first audible layer using it. Master work stays
+  separate. Sequence shows the costs as percentages of the chip budget. When a preview loops,
+  the readout describes the most expensive frame in the loop.
+- **Cache Preview.** A stopped Sequence can sample a picture at each frame of an entrance or
+  a bar from the ruler, up to four seconds. The sample call waits out the chip budget for a
+  clean ruler frame. The screen holds at most 120 RGBA frames and replays them silently using
+  the display clock. Edits, seeking, playback and leaving Sequence discard the preview.
+  The chip clock and load limit for live playback and export stay the same.
 - **Overlapping scenes.** Each input uses its own cell map. The mixer charges a comparison pass
   across the screen, then processes only pixels that differ. An active border can cross matching
   pixels, so the mixer checks all of them while drawing the edge. With four overlapping pairs

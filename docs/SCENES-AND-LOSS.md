@@ -14,12 +14,12 @@ Select a cut or wipe-in to see the scene name and clip count. **Edit Scene** cha
 
 The sequence stores up to 8,000 events across four layers and 1,000 bars. We tested 40 independent scenes placed twice each, reloaded the song and compared the rendered frames in reverse order. A separate test reopens 40 alternating Paint and Motion scenes and compares all 1,200 frames sent to the encoder with the expected images. It uses static scenes to detect a cut that lands even one frame late.
 
+**Layer controls** — Click an eye to show or hide a layer. Select its number to adjust Solo, Opacity and Blend below the timeline. Amber bars indicate the load on each layer when the chip falls behind. Stop playback and choose **Cache Preview** to loop up to four seconds of the clean ruler picture at the project frame rate. The preview is silent and disappears on the next edit.
+
 **Next steps**
 
-1. Bring visibility, opacity and blend controls closer to each layer in Sequence.
-2. Vary the transformation on each pass.
-3. Keep hardware channels as render resources. Surface their settings in the mixer when needed. If simultaneous scenes exceed the real-time budget, show which layers are affected and offer a cached render. Never drop a layer silently.
-4. Import existing channel settings, cues and wipes into the sequence. Compare a frame before, during and after each transition. Keep Blocks accessible as a separate broadcast playlist while it still supplies wall-clock scheduling, announcements and automatic rotation. Retire that editor when a playlist of scenes covers those jobs and existing schedules can be opened.
+1. Vary the transformation on each pass.
+2. Import existing channel settings, cues and wipes into the sequence. Compare a frame before, during and after each transition. Keep Blocks accessible as a separate broadcast playlist while it still supplies wall-clock scheduling, announcements and automatic rotation. Retire that editor when a playlist of scenes covers those jobs and existing schedules can be opened.
 
 Check each stage with pointer, keyboard, touch, Undo, save and reopen. A first-time player should be able to put a painted title over a moving scene and shorten it without learning about generator selection or channel assignment.
 

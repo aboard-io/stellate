@@ -123,6 +123,78 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'the song valid');
     } finally { V.setSong(start); vid.ui().view = 0; H.frames(1); }
   };
+  T['timeline: layer eyes, solo, blend and opacity preserve clip edits and undo'] = async () => {
+    const start=V.clone(M.song), old={...vid.ui()};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid');
+      C.exec('vid.view',{value:11});
+      C.exec('vid.cueAdd',{bar:0,ch:2,do:'CUT IN'});
+      C.exec('vid.cueAdd',{bar:3,ch:2,do:'WIPE OUT'});
+      H.frames(2);
+      const click=id=>{H.clickId('vid.tl.'+id); H.frames(2);};
+      const layer=()=>vid.chan(M.song,2);
+      assert.strictEqual(layer().fader,255);
+      click('ch2'); assert.strictEqual(vid.ui().sel,2);
+      const f=H.hit('vid.tl.opacity'), y=f.y+f.h/2;
+      H.drag(f.x+f.w-2,y,f.x+f.w/2,y,8); H.frames(2);
+      assert(layer().fader>110 && layer().fader<145);
+      V.undo(); H.frames(2); assert.strictEqual(layer().fader,255);
+      C.exec('vid.fader',{ch:2,value:12}); H.frames(2);
+      click('visible2'); assert(layer().mute);
+      C.exec('vid.cueBar',{k:1,value:4}); C.exec('vid.cueBeats',{k:1,value:2});
+      assert(layer().mute); assert.strictEqual(layer().fader,12);
+      click('visible2'); assert(!layer().mute); assert.strictEqual(layer().fader,12);
+      click('solo'); assert(layer().solo);
+      assert(vid.layerBlock(M.song,1));
+      click('visible1'); assert(vid.chan(M.song,1).solo);assert(layer().solo);
+      C.exec('vid.fader',{ch:2,value:0}); H.frames(2);
+      click('visible2'); assert.strictEqual(layer().fader,255);
+      assert.strictEqual(H.hit('vid.tl.blend').args.ch,2);
+      assert.strictEqual(vid.cues(M.song)[1].bar,4);
+    } finally { V.setSong(start);H.U.vid=old; H.frames(2); }
+  };
+  T['timeline: cache a heavy overlap, inspect its layer costs and invalidate on edit'] = async () => {
+    const start=V.clone(M.song), old={...vid.ui()}, paint=window.S88App.paint, settings={...paint.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      C.exec('song.bpm',{value:120});
+      for (const fg of [2,4]) {
+        C.exec('paint.new',{}); C.exec('paint.stroke',{tool:'SOLIDBOX',fg,pts:[[0,0],[319,199]]});
+        const slot=paint.ui().slot;
+        for(let ch=0;ch<4;ch++){
+          C.exec('vid.place',{ch,bar:fg-2,slot}); C.exec('vid.blend',{ch,value:4});
+        }
+      }
+      C.exec('vid.view',{value:11});
+      for(let k=4;k<8;k++) C.exec('vid.join',{k,value:1,beats:4});
+      H.frames(3); vid.step(8); H.frames(2);
+      const meter=vid.meter();
+      assert(meter.cost>meter.budget && meter.layers.every(n=>n>0));
+      assert(meter.layers.reduce((a,b)=>a+b,0)<=meter.cost);
+      assert(H.hit('vid.tl.load'));
+      const original=V.clone(M.song), before=vid.ui().scrub;
+      H.clickId('vid.tl.cache');
+      let now=10000;
+      for(let i=0;i<75 && vid.loopPreview()?.count<60;i++) vid.pump(now+=20);
+      const loop=vid.loopPreview();
+      assert(loop && loop.count===60 && loop.peak>meter.budget);
+      const read=ms=>{ vid.pump(loop.since+ms);return Array.from(vid.rgba().slice(0,3)); };
+      assert.deepStrictEqual(read(0),[255,0,0]);
+      const drawn=vid.meter().drawn;
+      assert.deepStrictEqual(read(1000),[132,0,132]);
+      assert.deepStrictEqual(read(2000),[255,0,0]);
+      assert.strictEqual(vid.meter().drawn,drawn,'replay reads stored frames');
+      assert.strictEqual(vid.ui().scrub,before);assert.deepStrictEqual(M.song,original);
+      C.exec('vid.mute',{ch:1}); H.frames(2);
+      assert(!vid.loopPreview(),'an edit releases the cached frames');
+      C.exec('vid.fps',{value:1});
+      C.exec('vid.cueBeats',{k:7,value:16}); H.frames(2);
+      C.exec('vid.previewLoop',{}); vid.pump(now+=20);
+      assert.strictEqual(vid.loopPreview().total,100,'limit a long dissolve to four seconds at 25 fps');
+      C.exec('vid.scrub',{step:1}); assert(!vid.loopPreview(),'a seek cancels the render');
+    } finally { vid.stopPreview();V.setSong(start);H.U.vid=old; Object.assign(paint.ui(),settings);H.frames(2); }
+  };
   T['timeline: trim the visible wipe end, start and an uncut layer with one undo per drag'] = async () => {
     const start=V.clone(M.song), ui={...vid.ui()}, doc=window.S88Doc;
     try {

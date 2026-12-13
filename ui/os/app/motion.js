@@ -308,7 +308,7 @@ vid.liveScene = (s, slot) => {
   const sc = /** @type {MotionScene} */ (MA.scene(s, k)), play = vid.playing(), fps = MA.fps(s);
   const preview = vid.previewStep();
   let t = preview ?? (play ? MA.songTime(s) : (MA.ui().scene | 0) === k ? MA.at(s) : 0);
-  if (play || preview != null) { const q = (s.bpm || 120) * 4 / 60 / fps; t = Math.floor(t / q) * q; } // (a frame period's worth of the song)
+  if (play || preview != null) { const q = (s.bpm || 120) * 4 / 60 / fps; t = Math.floor(t / q + 1e-8) * q; } // (a frame period's worth of the song)
   const pal=MA.palOf(s,sc);
   let clip=PT.clip(s,slot) || blanks.get(pal);
   if (!clip) {

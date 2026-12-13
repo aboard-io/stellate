@@ -154,6 +154,8 @@ interface VseModule {
   _vse_pitch_clear(): void; _vse_pitch_add(start: number, len: number, note: number): void;
   _vse_note_on(ch: number, n: number, v: number): void; _vse_note_off(ch: number, n: number): void; _vse_all_off(): void;
   _vse_tick(): number;
+  _vse_sample(): number;
+  _vse_layer_cost(layer:number): number;
   _vse_cost(): number; _vse_next_cost(): number; _vse_budget(): number; _vse_frames_drawn(): number; _vse_frame_no(): number; _vse_vram(): number;
   _vse_opacity(ch: number): number; _vse_note(ch: number): number; _vse_checksum(): number; _vse_rgba(): number;
   _vse_wipe_count(): number; _vse_wipe_families(): number; _vse_wipe_family(i: number): number; _vse_wipe_name(i: number): number;

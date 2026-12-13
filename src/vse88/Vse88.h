@@ -354,10 +354,13 @@ class Chip {
   uint32_t budget() const { return CLOCK_HZ / uint32_t(fps_); }
   // What a frame costs, as the chip counts it: the channels that will be drawn, the pixels each mixes (its cells, 43.35,
   // as its frame was last drawn). tick() counts it once the frame is drawn, so the meter is that frame's.
-  uint32_t frameCost() const;
+  uint32_t frameCost(std::array<uint32_t, CHANNELS> *layers = nullptr) const;
+  std::array<uint32_t, CHANNELS> layerCost{};
   // One frame period (1/fps s). Advances the envelopes; draws a new frame if the chip is free, else holds the last.
   // Returns true if a new frame was drawn.
   bool tick();
+  // A stopped ruler sample can wait for a complete picture.
+  bool sample() { if (master.previewFrame >= 0) debt_ = 0; return tick(); }
   // A note from the VID bus: its pitch to the channel's generator, its velocity to the envelope.
   void noteOn(int channel, int pitch, int velocity);
   void noteOff(int channel, int pitch);
@@ -388,7 +391,7 @@ class Chip {
   std::array<int, CHANNELS> rampId_{{-1, -1, -1, -1}};
   std::array<std::vector<uint8_t>, CLIP_SLOTS> sceneFrame_;  // each slot's scene drawn (CLIP_PIXELS)
   std::array<SceneDraw, CLIP_SLOTS> sceneLast_{};             // what drawing it last cost
-  bool sceneOnAir(int slot) const;                             // an audible CLIP channel plays the slot, and a scene is there
+  int sceneOwner(int slot) const;                             // an audible CLIP channel plays the slot, and a scene is there
   void drawChannel(int i, Channel &c, int t, Picture &pic);
   const uint8_t *wipeRamp(int i, const Channel &c);
   void splice(int i, int t, Picture &pic);

@@ -706,7 +706,8 @@ bool Chip::audible(int i) const {
   return c.opacity() > 0;
 }
 
-uint32_t Chip::frameCost() const {
+uint32_t Chip::frameCost(std::array<uint32_t, CHANNELS> *layers) const {
+  if (layers) layers->fill(0);
   uint32_t cost = 0;
   auto charge = [&](const Channel &c) {
     // the wipe's cycle while it runs (done, at 256, it is the whole frame, as no wipe)
@@ -730,6 +731,7 @@ uint32_t Chip::frameCost() const {
   };
   for (int i = 0; i < CHANNELS; ++i) {
     if (!audible(i)) continue;
+    const uint32_t start = cost;
     const auto &c = ch[size_t(i)];
     if (c.join) {
       // Both inputs use their own cell maps. One full pass compares
@@ -738,10 +740,16 @@ uint32_t Chip::frameCost() const {
       cost += PIXELS + c.splicePixels * (c.join == 2 && (c.wipeSoft || c.wipeBorder) ? 2 : 1);
     } else if (hidden(c)) continue;
     charge(c);
+    if (layers) (*layers)[size_t(i)] = cost - start;
   }
   // MOTION and SOLID (43.33): each scene on the air, once however many channels play it, as it cost to draw
-  for (int k = 0; k < CLIP_SLOTS; ++k)
-    if (sceneOnAir(k)) cost += sceneLast_[size_t(k)].cost;
+  for (int k = 0; k < CLIP_SLOTS; ++k) {
+    const int owner = sceneOwner(k);
+    if (owner < 0) continue;
+    const auto draw = sceneLast_[size_t(k)].cost;
+    cost += draw;
+    if (layers) (*layers)[size_t(owner)] += draw;
+  }
   // the master: a cycle a pixel for each of TRAILS and FRAME ECHO, half for the scanlines, the title's band of lines
   if (master.previewFrame < 0 && master.trails > 0) cost += PIXELS;
   if (master.previewFrame < 0 && master.echo > 0 && !isWide()) cost += PIXELS;  // (WIDE: no STUTTER, its buffer the picture's)
@@ -764,14 +772,14 @@ int64_t ClipClock::at(int64_t period, bool stop, int scale) const {
   return hold || (stop && !repeat) ? std::min(source, period - 1) : source % period;
 }
 
-bool Chip::sceneOnAir(int slot) const {
-  if (!scene[size_t(slot)]) return false;
+int Chip::sceneOwner(int slot) const {
+  if (!scene[size_t(slot)]) return -1;
   for (int i = 0; i < CHANNELS; ++i) {
     const auto &c = ch[size_t(i)];
     const auto uses = [slot](const Channel &v) { return v.gen == Gen::CLIP && (v.clip & (CLIP_SLOTS - 1)) == slot; };
-    if ((uses(c) || (c.join && uses(outgoing[size_t(i)]))) && audible(i)) return true;
+    if ((uses(c) || (c.join && uses(outgoing[size_t(i)]))) && audible(i)) return i;
   }
-  return false;
+  return -1;
 }
 
 SceneDraw Chip::drawScene(int slot, int64_t T) {
@@ -787,7 +795,7 @@ bool Chip::tick() {
   bool drew = false;
   if (debt_ == 0) {  // the chip is free: start (and, in the model, finish) the next frame now, at this frame's time
     for (int k = 0; k < CLIP_SLOTS; ++k)  // (MOTION and SOLID, 43.33: the scenes on the air drawn first, their cost the frame's)
-      if (sceneOnAir(k)) {
+      if (sceneOwner(k) >= 0) {
         int64_t time = sceneTime[size_t(k)];
         auto timed = [k](const Channel &c) { return c.gen == Gen::CLIP && c.clip == k && c.clock.age >= 0; };
         for (size_t i = 0; i < ch.size(); ++i) {
@@ -798,7 +806,7 @@ bool Chip::tick() {
         drawScene(k, time);
       }
     render(t_, pic_);
-    lastCost_ = frameCost();  // (counted as drawn: each channel's cells, 43.35)
+    lastCost_ = frameCost(&layerCost);  // (counted as drawn: each channel's cells, 43.35)
     ++drawn_;
     drew = true;
     debt_ = lastCost_;
