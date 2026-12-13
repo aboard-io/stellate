@@ -1,5 +1,5 @@
 // LO-RES on an iPhone, upright and on its side: a few pages drawn by the real screen in a real browser (a touch
-// screen, 3 device px a CSS px), saved as PNGs for docs/lores/.
+// screen, 3 device px a CSS px), saved as PNGs for build/review/phone/.
 //   node tools/phone_shots.mjs [URL] [OUT_DIR]     (a server on ui/: .claude/launch.json's stellate-web, port 8088)
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require(join(homedir(), 'node_modules', 'playwright'))); }
 const URL = process.argv[2] || 'http://localhost:8088/';
-const OUT = process.argv[3] || 'docs/lores';
+const OUT = process.argv[3] || 'build/review/phone';
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 // an iPhone 15: 393 x 852 points upright

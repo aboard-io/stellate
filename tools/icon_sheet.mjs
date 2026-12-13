@@ -1,13 +1,13 @@
 // STELLATE 88: contact sheets of every icon and pointer. Each is shown at 8x (nearest neighbour, on a pixel grid)
 // and at 1x as the screen draws it (on a resting button, on a lit one, on a dark title bar) and at 2x, with its name,
 // its sizes and the commands that use it, grouped by family, a few families a sheet.
-//   node tools/icon_sheet.mjs [outDir=docs/icons/after] [icons.js to show=ui/os/toolkit/icons.js]
+//   node tools/icon_sheet.mjs [outDir=build/review/icons] [icons.js to show=ui/os/toolkit/icons.js]
 // Needs Chrome (CHROME=path to override); writes outDir/NN-family.png.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, loadG, cells, pointerCells, usage, FAMILIES, familyOf, sizesOf, renderPages, fontFace } from './icons/lib.mjs';
 
-const outDir = path.resolve(ROOT, process.argv[2] || 'docs/icons/after');
+const outDir = path.resolve(ROOT, process.argv[2] || 'build/review/icons');
 const G = loadG(process.argv[3] ? path.resolve(process.argv[3]) : undefined);
 const uses = usage(G);
 // what each is a picture of, from the sources (shown only for the bitmaps the sources make now)

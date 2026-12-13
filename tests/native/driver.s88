@@ -1,6 +1,6 @@
 # STELLATE 88.app, headless: the music driver (spec 24) for the record. FIFTY HERTZ loads; SOUND, then DRIVER on
 # the lead while it plays (the rows lit), a pad of the S84 DRUMS, the bass; LO-RES's DRIVER. Shots into the working
-# directory (docs/driver/*.png when run from there).
+# directory.
 expect-js window.STELLATE88_UI && S88.song && S88.libraryLoaded
 load fifty-hertz.json
 wait 300

@@ -1,7 +1,7 @@
 # STELLATE 88.app, headless: DRIVER tied to the operators and the cube made legible (spec 38), for the record.
 # FIFTY HERTZ loads; the lead's SOUND (DRIVEN, its wave as the tables set it) and DRIVER while AUDITION holds a note;
 # the STELLATE 84 snare, the sweep bass; a CHORD ARP start; LO-RES's DRIVER; TABLE's GRID and CUBE on DIGITAL CUBE with a
-# path; LO-RES's GRID. Shots into the working directory (docs/drivecube/*.png when run from there).
+# path; LO-RES's GRID. Shots into the working directory.
 expect-js window.STELLATE88_UI && S88.song && S88.libraryLoaded
 load fifty-hertz.json
 wait 300

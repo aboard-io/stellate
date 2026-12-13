@@ -1,29 +1,29 @@
-# CHORDS after BUILD, the library leading with the genre: from the build directory, STELLATE 88.app --headless --script ../tools/chordlib_shots.s88 (the shots land in docs/chordlib)
+# CHORDS after BUILD, the library leading with the genre: from the build directory, STELLATE 88.app --headless --script ../tools/chordlib_shots.s88 (the shots land in the build directory)
 expect-js window.STELLATE88_UI && S88.song && S88.libraryLoaded
 wait 300
 js S88V.U.band.seed = 3; S88V.U.band.themes = null; S88V.bandBuild('BLUES')
 wait 1500
 page chords
 wait 400
-shot ../docs/chordlib/chords-blues.png
+shot chords-blues.png
 js S88V.bandBuild('METAL')
 wait 1500
 page chords
 wait 400
-shot ../docs/chordlib/chords-metal.png
+shot chords-metal.png
 js S88V.bandBuild('FLAMENCO')
 wait 1500
 page chords
 wait 400
-shot ../docs/chordlib/chords-flamenco.png
+shot chords-flamenco.png
 js S88V.bandBuild('JAZZ')
 wait 1500
 page chords
 wait 400
-shot ../docs/chordlib/chords-jazz.png
+shot chords-jazz.png
 menu view.lores
 wait 3200
 spl lo.card card="chords"
 spl lo.sheet kind="progLibrary"
 wait 400
-shot ../docs/chordlib/lores-chords-jazz.png 3
+shot lores-chords-jazz.png 3

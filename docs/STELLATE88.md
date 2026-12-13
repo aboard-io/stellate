@@ -512,9 +512,8 @@ setting, off by default.
   directly and carry their own ruler (the bar numbers; the keys' note names); a HI-RES menu never scrolls (a long one
   goes to columns); LO-RES's steps turn by pages (the range is written between the arrows). `tests/ui/scroll.js`
   turns every control a wheel reaches on every page and view, in both modes: what scrolls must have the bar (or a
-  reason in `K.SCROLL_EXEMPT`), and nothing a view draws outside its content may move with it. Before and after:
-  `docs/scroll/{before,after}/` (NOTES zoomed, TABLE's frames, PERFORM's ALL, LO-RES ARRANGE at x4).
-- **Icons wherever they can stand in for words** (Paul: *"Wherever you can use icons"*): play, stop, record, loop, add (+), delete, duplicate, undo, redo, init, save, open, export, the operator types, the algorithms, the wave shapes, the effect and mangle types, track modes, mute and solo. A pixel-art icon set drawn as vectors on the logical grid (16x16 and 24x24), every icon with a tooltip saying what it does. The icons are drawn as vector shapes in `tools/icons/src/*.mjs` and rendered to exact pixels by `node tools/make_icons.mjs` (pixel-centre sampling, no antialiasing, a black outline, per-pixel fixes) into `ui/os/toolkit/icons.js`; `docs/icons/METAPHORS.md` says what each is a picture of, `node tools/icon_sheet.mjs` draws the contact sheets (`docs/icons/`). Each size is drawn for itself (12, 16, 24, 32: never one drawing scaled), snapped to the pixel grid, and `node tools/make_icons.mjs --check` runs a lint (`tools/icons/lint.mjs`: nothing clipped at the edge, a clear margin at 16 and up, no geometry off the grid, one-pixel outlines, no one-pixel colour or lone specks, even strokes, the weight, centring and size of the family) that the UI tests hold every icon to; `node tools/icon_review.mjs` draws review sheets at 1x, 2x and 4x. `G.icon` never scales an icon: a size it is not drawn at gets the largest drawing under it, at 1x, and the UI tests fail on any call that asks for an undrawn size (a bigger icon is hand-drawn bigger, with more detail, as on the old machines; in LO-RES at two dots a pixel the drawing for twice the size is used, one dot a pixel).
+  reason in `K.SCROLL_EXEMPT`), and nothing a view draws outside its content may move with it.
+- **Icons wherever they can stand in for words** (Paul: *"Wherever you can use icons"*): play, stop, record, loop, add (+), delete, duplicate, undo, redo, init, save, open, export, the operator types, the algorithms, the wave shapes, the effect and mangle types, track modes, mute and solo. A pixel-art icon set drawn as vectors on the logical grid (16x16 and 24x24), every icon with a tooltip saying what it does. The icons are drawn as vector shapes in `tools/icons/src/*.mjs` and rendered to exact pixels by `node tools/make_icons.mjs` (pixel-centre sampling, no antialiasing, a black outline, per-pixel fixes) into `ui/os/toolkit/icons.js`; `docs/icons/METAPHORS.md` says what each is a picture of, `node tools/icon_sheet.mjs` draws the contact sheets in `build/review/icons/`. Each size is drawn for itself (12, 16, 24, 32: never one drawing scaled), snapped to the pixel grid, and `node tools/make_icons.mjs --check` runs a lint (`tools/icons/lint.mjs`: nothing clipped at the edge, a clear margin at 16 and up, no geometry off the grid, one-pixel outlines, no one-pixel colour or lone specks, even strokes, the weight, centring and size of the family) that the UI tests hold every icon to; `node tools/icon_review.mjs` draws review sheets at 1x, 2x and 4x. `G.icon` never scales an icon: a size it is not drawn at gets the largest drawing under it, at 1x, and the UI tests fail on any call that asks for an undrawn size (a bigger icon is hand-drawn bigger, with more detail, as on the old machines; in LO-RES at two dots a pixel the drawing for twice the size is used, one dot a pixel).
 - **Playheads** on every editor that shows time: the step grid, the piano roll, the arranger, the lane (Paul: *"There's no playhead"*).
 - **Piano roll:** click a note to remove it; drag empty space to draw; drag a note to move it; drag its
   end to lengthen it. Fold rows to NONE, SCALE, CHORD (the chord track's notes) or ACTIVE (rows with notes).
@@ -1600,9 +1599,7 @@ layout grid the same. However, assume that we might want to adjust that grid for
   320, 400 and 433 wide and 480, 560 and 640 high, with the scripted touch tests. ctest
   `s88native_lores_wide` starts the app with `--lores 433 2`. HALF's drawn-versus-hit lint (the exploration on branch s88-lores-half) has
   nothing to check here: without half-height rows a control is drawn the size of its target.
-- **iPhone shots** (tools/lores_phone.mjs: a native shot scaled as the phone scales it, in an iPhone 15 at true
-  scale): docs/lores-dense/. In a browser as an iPhone 15, upright and on its side (tools/phone_shots.mjs):
-  docs/lores/iphone-*.png.
+- Run `node tools/phone_shots.mjs` to capture both iPhone orientations in `build/review/phone/`.
 
 #### 13.6.2 LO-RES's words at twice the size (2026-12-11)
 
@@ -4417,7 +4414,7 @@ plays sample for sample as before (tests/s88mixdesk.cpp says so; the goldens hol
   whole kit as before. New and remixed songs sound different there; existing songs do not.
 - When the strips need the scroll bar (pads open, GROUPs, more than eight), the DAC caption goes and the trim's bands
   are lower, so every strip keeps its rows.
-- Screens: docs/mixdesk/ (tools/mixdesk_shots.s88).
+- Run `tools/mixdesk_shots.s88` from the build directory to capture mixer screenshots.
 
 **Left for later**: the DSP-88's budget counts a track's inserts, not a GROUP's or a pad strip's; a key from an effect return or a GROUP; more than two GROUPs; a GROUP keyed into another; SMART MIX
 moving GROUPs or pad strips itself (it hears them; it does not yet set them).

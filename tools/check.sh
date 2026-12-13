@@ -1,5 +1,5 @@
 #!/bin/zsh
-# STELLATE 88's checks, in three tiers (docs/ROADMAP-DONE.md section 4). Run from anywhere in a checkout:
+# STELLATE 88's checks, in three tiers (docs/archive/2026-12-13/ROADMAP-DONE.md section 4). Run from anywhere in a checkout:
 #
 # (Day to day: node tools/test.mjs, CLAUDE.md. This is for a change to the engine and the builds.)
 #   zsh tools/check.sh quick     what the change can affect (CHANGED_FROM=<rev>, default HEAD: the uncommitted work)

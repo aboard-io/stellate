@@ -2,7 +2,7 @@
 
 Play a phrase, change its rhythm and listen to what happens when a second voice answers. Stellate is a programmable musical instrument with a score editor, synthesizers and a library of pieces you can take apart.
 
-[Browse the SPL collection](ui/spl/README.md) · [Contribute a musical tool](ui/spl/README.md#your-first-pull-request)
+[Documentation](docs/README.md) · [Browse the SPL collection](ui/spl/README.md) · [Contribute a musical tool](ui/spl/README.md#your-first-pull-request)
 
 ## Play
 

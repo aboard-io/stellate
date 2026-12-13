@@ -4,7 +4,7 @@
 //   node tools/import_icon_pack.mjs            write ui/os/toolkit/iconpack.js
 //   node tools/import_icon_pack.mjs --check    fail if ui/os/toolkit/iconpack.js is not what the pack makes
 // A pixel not in the palette, a size the manifest names and the folder lacks, or an id the screen has no icon for
-// stops it: the pack must match the catalogue (docs/icons/ICON-LIST.md).
+// stops it: the pack must match the catalogue (ui/os/toolkit/icons.js).
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';

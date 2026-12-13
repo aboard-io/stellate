@@ -1,5 +1,5 @@
 # The MXA-88 desk on MIX (section 35): from the build directory,
-#   "STELLATE 88.app/Contents/MacOS/STELLATE 88" --headless --script ../tools/mixdesk_shots.s88   (the shots land in docs/mixdesk)
+#   "STELLATE 88.app/Contents/MacOS/STELLATE 88" --headless --script ../tools/mixdesk_shots.s88   (the shots land in the build directory)
 expect-js window.STELLATE88_UI && S88.song && S88.libraryLoaded
 wait 300
 load river.json
@@ -21,19 +21,19 @@ spl insert.add g=0 type="COMPRESSOR"
 spl track.sendPre t=6 k=0
 spl mix.slot t=1 slot=0
 wait 400
-shot ../docs/mixdesk/mix-keyed-bass.png
+shot mix-keyed-bass.png
 # the groups at the right, before the master
 spl mix.scroll by=4
 spl group.select g=0
 wait 400
-shot ../docs/mixdesk/mix-groups.png
+shot mix-groups.png
 # the drum track opened: a strip for each pad, a TRANSIENT on the kick, a NOISE GATE on the snare keyed by the kick, the snare sent to the hall
 js S88C.exec('mix.scroll', { by: -20 }); S88C.exec('mix.pads', { t: 0 }); S88C.exec('insert.add', { t: 0, pad: 0, type: 'TRANSIENT' }); S88C.exec('insert.add', { t: 0, pad: 1, type: 'NOISE GATE' }); S88C.exec('insert.key', { t: 0, pad: 1, slot: 0, value: S88V.keyChoices(S88.song, { t: 0, pad: 1 }).findIndex(q => q.key === 0 && q.keyPad === 0) }); S88C.exec('pad.send', { t: 0, pad: 1, k: 0, value: 40 }); S88C.exec('pad.select', { t: 0, pad: 1 })
 wait 400
-shot ../docs/mixdesk/mix-pads.png
+shot mix-pads.png
 expect-no-errors
 menu view.lores
 wait 3200
 spl lo.card card="mix"
 wait 400
-shot ../docs/mixdesk/lores-mix.png 3
+shot lores-mix.png 3
