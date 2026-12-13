@@ -264,6 +264,21 @@ function toolArgument(src,caret,complete=false) {
       // Read a literal at the caret without evaluating an expression.
       let readout='';
       const c=A.studioControlsOf(tool)[k];
+      const tape=tool.name==='TAPE LOOP' && k===0;
+      if (tape && value.startsWith('"')) {
+        const label=(value+src.slice(caret)).split('"')[1].trim().toLowerCase();
+        if (!complete && Object.hasOwn(A.tapeTimes,label)) {
+          const steps=A.tapeTimes[label];
+          const gap=steps===16?'1 beat':steps%8===0?'1/2 beat':steps%4===0?steps/4+'/4 beat':
+            steps%2===0?steps/2+'/8 beat':steps+'/16 beat';
+          return {word:'',hits:[],match:'',hint:A.durationName(steps)+'   TAPE LOOP   Four echoes per turn, '+gap+' apart'};
+        }
+        const part=/^"([0-9.]+ )([a-z]*)$/i.exec(value);
+        if (part && (!src[caret] || src[caret]==='"')) {
+          const word=part[2], hits=Object.keys(A.tapeTimes).filter(s=>s.startsWith(part[1]+word.toLowerCase())).map(s=>s.slice(part[1].length));
+          if (hits.length) return {word,hits,match:hits.length===1?hits[0]:'',hint:'Tape length   '+hits.join(' or ')};
+        }
+      }
       if (c?.unit && (!src[caret] || /["\n]/.test(src[caret]))) {
         // Only suggest a suffix that makes this amount valid. A frequency
         // may fit both Hz and kHz, so never pick between them for the user.

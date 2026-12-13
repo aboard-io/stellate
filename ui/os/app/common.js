@@ -22,6 +22,10 @@ A.durationName=n=>{
   if (n%8===0 && n>16) return n/16+' bars';
   return n===4?'1 beat':n/4+' beats';
 };
+A.tapeTimes={
+  ...Object.fromEntries(Array.from({length:16},(_,i)=>[A.durationName(i+1).toLowerCase(),i+1])),
+  '1/4':4,'dotted 1/4':6,'1/2':8,'dotted 1/2':12
+};
 A.pages = [];
  // {key, name, icon, tip, draw(r)}
 A.add = p => { A.pages.push(p); return p; };

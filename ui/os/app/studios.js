@@ -262,8 +262,10 @@ A.studioToolIssue=parsed=>{
       if (i>=tool.knobs.length) return {line:at,error:tool.name+' takes up to '+tool.knobs.length+' settings in order. '+tool.knobs.join(', ')+'.'};
       const n=v.k==='lit'?v.v:v.k==='neg' && v.a.k==='lit'?-v.a.v:undefined;
       if (typeof n==='string') {
+        const tape=tool.name==='TAPE LOOP' && i===0;
+        if (tape && Object.hasOwn(A.tapeTimes,n.trim().toLowerCase())) continue;
         const {error}=window.S88Spl.knobValue(A.studioControlsOf(tool)[i],n);
-        if (error) return {line:at,error:tool.name+' '+tool.knobs[i]+'. '+error};
+        if (error) return {line:at,error:tool.name+' '+tool.knobs[i]+'. '+error+(tape?' Or use a length like "1/8", "2 beats" or "1 bar".':'')};
         continue;
       }
       if (n!==undefined && (!Number.isInteger(n) || n<0 || n>100))
@@ -352,40 +354,78 @@ if (tapeTime && tapeLine && timedTape.knobs && timedTape.defaults) {
     {id:'seconds',type:'Cx',x:12,y:104,p:{}});
   timedTape.wires.push({from:'len',out:0,to:'seconds',in:'a'},{from:'beat',out:0,to:'seconds',in:'b'});
 }
-A.tapeDuration=(t,slot)=>{
-  const song=M.song, insert=A.inserts(song.tracks[t])[slot];
+A.tapeDuration=where=>{
+  const insert=A.insList(M.song,where)[where.slot??0];
   if (insert?.type!=='USER') return null;
-  const list=progs(song), program=list[insert.prog];
+  const program=progs(M.song)[insert.prog];
   if (!program || !named(program.name,'TAPE LOOP')) return null;
-  const synced=O.equal(program.graph,timedTape);
-  if (!synced && !O.equal(program.graph,freeTape)) return null;
-  const steps=synced?1+insert.p[0]/5:0;
-  return {steps,set:n=>{
-    if (n===steps || !Number.isInteger(n) || n<0 || n>16) return;
-    const p=insert.p.slice();
-    p[0]=n?(n-1)*5:Math.round(100*Math.log(Math.min(1.5,Math.max(.08,steps*15/song.bpm))/.08)/Math.log(1.5/.08));
-    let prog=insert.prog;
-    /** @type {Op[]} */ const ops=[];
-    if (synced!==!!n) {
-      // Keep other inserts on their own clock, including pad and group inserts.
-      const tracks=song.tracks.slice();
-      tracks[t]={...tracks[t],insert:undefined,inserts:A.inserts(tracks[t]).filter((_,i)=>i!==slot)};
-      let shared=false;
-      A.remapInserts({...song,tracks},x=>{if (x.type==='USER' && x.prog===prog) shared=true;return x;});
-      let name=program.name;
-      if (shared) {
-        if (list.length>=64) return 'No space for a separate tape design';
-        prog=list.length;
-        for(let i=2;list.some(x=>x.name===name);i++) name='TAPE LOOP '+i;
-      }
-      const next=A.effectEntry(O.clone(n?timedTape:freeTape),name,program.about);
-      if (next.error) return next.error;
-      ops.push(shared?O.insert(['micro'],prog,next):O.set(['micro',prog],next));
-    }
-    ops.push(...A.insertOps(t,chain=>{chain[slot]={...chain[slot],prog,p};return chain;}));
-    window.S88Doc.dispatch(ops,{label:'TAPE LENGTH'});
-  }};
+  if (O.equal(program.graph,timedTape)) return 1+(insert.p[0]??15)/5;
+  return O.equal(program.graph,freeTape)?0:null;
 };
+A.tapeLengths=()=>[0,...A.durationSteps.filter(n=>n<=16 && n*15/M.song.bpm<=6.4)];
+// Count the actual signal paths. A track's legacy first-insert mirror
+// does not represent another listener.
+function sharedTape(/** @type {Song} */ song,/** @type {number} */ prog) {
+  let count=0;
+  const visit=(/** @type {Insert|undefined|null} */ x)=>{if (x?.type==='USER' && x.prog===prog) count++;};
+  song.tracks.forEach(tr=>{
+    A.inserts(tr).forEach(visit);
+    tr.kit?.forEach(pad=>visit(pad?.strip?.insert));
+  });
+  song.groups?.forEach(group=>group.inserts?.forEach(visit));
+  return count>1;
+}
+function tapeProblem(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a) {
+  const steps=A.insOwner(c,a)?A.tapeDuration(a):null;
+  if (steps===null) return 'Choose an unedited Tape Loop insert';
+  if (!Number.isInteger(a.slot)) return 'Choose a tape slot';
+  if (a.value===steps) return '';
+  if (!Number.isInteger(a.value) || a.value<0 || a.value>16) return 'Use 1 to 16 sixteenths or 0 for milliseconds';
+  if (a.value*15/c.s.bpm>6.4) return 'Choose a shorter loop at this tempo';
+  if (!!steps!==!!a.value && progs(c.s).length>=64 && sharedTape(c.s,A.insList(c.s,a)[a.slot].prog))
+    return 'No space for a separate tape design';
+  return '';
+}
+C.defs('global', [
+  {id:'insert.duration',label:'TAPE LOOP',short:'LOOP',icon:'studioTape',
+    args:{t:'int?',pad:'int?',g:'int?',slot:'int',value:'int'},
+    tip:'Length of one turn in sixteenths. Choose Free ms to set the time by hand.',
+    when:(c,a)=>!tapeProblem(c,a),whyNot:tapeProblem,
+    get:(c,a)=>A.tapeDuration(a)??0,
+    opts:(c,a)=>{
+      const lengths=A.tapeLengths(), current=A.tapeDuration(a);
+      if (current && !lengths.includes(current)) lengths.push(current);
+      return lengths.map(value=>({value,label:value?A.durationName(value).toUpperCase():'FREE MS'}));
+    },
+    gen:(c,r)=>{
+      for(let t=0;t<c.s.tracks.length;t++) {
+        const slot=A.inserts(c.s.tracks[t]).findIndex((_,slot)=>A.tapeDuration({t,slot})!==null);
+        if (slot>=0) return {t,slot,value:rnd(r,17)};
+      }
+      return null;
+    },
+    run:(c,a)=>{
+      const song=c.s, slot=a.slot, n=a.value, insert=A.insList(song,a)[slot];
+      const steps=A.tapeDuration(a);
+      if (steps===null || steps===n) return [];
+      const list=progs(song), program=list[insert.prog], p=insert.p.slice();
+      p[0]=n?(n-1)*5:Math.round(100*Math.log(Math.min(1.5,Math.max(.08,steps*15/song.bpm))/.08)/Math.log(1.5/.08));
+      let prog=insert.prog;
+      /** @type {Op[]} */ const ops=[];
+      if (!!steps!==!!n) {
+        const shared=sharedTape(song,prog);
+        let name=program.name;
+        if (shared) {
+          prog=list.length;
+          for(let i=2;list.some(x=>x.name===name);i++) name='TAPE LOOP '+i;
+        }
+        const next=A.effectEntry(O.clone(n?timedTape:freeTape),name,program.about);
+        if (next.error) {Host.say(next.error);return [];}
+        ops.push(shared?O.insert(['micro'],prog,next):O.set(['micro',prog],next));
+      }
+      return ops.concat(A.insOps(song,a,chain=>{chain[slot]={...chain[slot],prog,p};return chain;}));
+    }}
+]);
 A.studioToolInfo=program=>{
   if (!program?.graph) return null;
   for (const {id,icon,tools} of A.editorStudios) {

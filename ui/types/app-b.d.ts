@@ -379,7 +379,9 @@ interface S88AppApi {
   /** the factory patches NEW starts from */
   DESIGN_FACTORY: { name: string; about: string; knobs: string[] }[];
   STUDIOS: { id:string; name: string; short: string; about: string; tools: { name: string; tip: string; about: string; knobs: string[]; defaults: number[]; nodes: [string, string, number, number, Record<string, number>][]; wires: [string, string | number, string, string | number][] }[]; keys: { name: string; tip: string; about: string; ops: (group: string) => [string, CommandArgs][] }[]; pieces: { name: string; file: string; about: string }[] }[]; studioGraph(f: S88AppApi['STUDIOS'][number]['tools'][number]): MicroGraph; // (THE STUDIOS, os/app/studios.js)
-  tapeDuration(t:number,slot:number):{steps:number;set:(n:number)=>string|void}|null;
+  tapeDuration(where:InsWhere):number|null;
+  tapeLengths():number[];
+  tapeTimes:Record<string,number>;
   studioOn(a: CommandArgs): boolean; // (a studio tool on the track: its button lit)
   DESIGN_MACHINE: { name: string; about: string; ported: boolean }[];
   /** the node kinds ADD A NODE offers (S88Micro.NODES but IN and OUT) */

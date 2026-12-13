@@ -46,6 +46,8 @@ The [studio picker](IPHONE.md#switch-studios) reads SPL metadata for Acid and Pu
 
 [Chip readouts](../ui/spl/studios/README.md#set-a-knob-by-name) use the same range and curve in Script, Mix and the phone studios. [Graph checks](../tests/ui/studios.js) cover a changed range and a knob driven by a cable.
 
+[Tape timing](../ui/spl/studios/README.md#type-what-you-hear) follows the song clock in the phone player, both Mix displays and SPL. [Chip tests](../tests/ui/studios.js) measure the four echoes at three tempos and check that changing one insert leaves shared designs alone.
+
 The ten tools share [listening comparisons](../ui/spl/studios/README.md) across the player and both Mix displays. [Mixer checks](../tests/ui/studios.js) cover the studio icons, both settings and independent edits to tracks, pads and groups.
 
 [Loss](IPHONE.md#try-loss-studio) opens a private copy of an Acid or Pulse draft in a standalone player. The SPL panels share stepped bars and menus across the two displays and the phone. [Capture tests](../tests/loss-phone.mjs) check all five machines, tape speed, solo, copy history and recall with the four send routes. [Offline startup](../tests/pwa-startup.mjs) covers the extra looper code.

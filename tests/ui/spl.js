@@ -400,6 +400,8 @@ module.exports = (H, assert) => {
       assert.equal(tab(lead+'{length: "500m').insert,'s');
       assert.equal(tab(lead+'[".5').insert,'s');
       assert.equal(tab(lead+'[1, "60').insert,'%');
+      assert.equal(tab(lead+'{length: "1 ba').insert,'r');
+      assert.match(hint(lead+'{length: "1 bar"'),/Four echoes per turn, 1 beat apart/);
       assert.equal(tab(lead+'{tone: "2k').insert,'Hz');
       assert.equal(tab(lead+'{tone: "50').insert,'');
       assert.deepStrictEqual(tab(top+'tool(1,"WOBBULATOR", [1,2,"0.01').list,[]);
@@ -428,6 +430,15 @@ module.exports = (H, assert) => {
       V.redo();
       await run('let size = "400ms"\ntool(1,"GRAIN CLOUD",[size,"1x","5ms","0.5s"])');
       assert.deepStrictEqual(settings()[1],[100,50,0,100]);
+      await run('tool(1,"TAPE LOOP",{length:"1 bar",mix:42})');
+      assert.equal(A.tapeDuration({t:1,slot:2}),16);
+      assert.equal(settings()[2][3],42);
+      V.undo();
+      await run('let time = "Dotted 1/8"\ntool(1,"TAPE LOOP",[time])');
+      assert.equal(A.tapeDuration({t:1,slot:2}),3);
+      V.undo();
+      await run('tool(1,"TAPE LOOP",{length:"1/4"})');
+      assert.equal(A.tapeDuration({t:1,slot:2}),4);
     } finally {V.setSong(song);V.selectTrack(track);Object.assign(U.spl,saved);Object.assign(U.design,design);H.frames(1);}
   };
   T['spl-editor: studio settings by name use the chip defaults and check every value before installation'] = async () => {

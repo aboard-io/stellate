@@ -63,6 +63,7 @@ try {
   await tap('pattern');
   assert.equal(await p.evaluate(()=>window.hush),before+1);
   await tap('studios');await tap('studio-osc');
+  await tap('toolSlot0');await tap('toolBypass');await tap('tapeLength');await tap('tapeLength8');
   const saved=await values();
   assert.deepEqual(saved.map(v=>v[0]),['TAPE LOOP','GRAIN CLOUD','OCTAVE FILTERS']);
   await tap('toolSlot1');await tap('toolRemove');
@@ -78,6 +79,12 @@ try {
   await tap('open');await tap('file0');await tap('replace');await tap('confirm');
   await p.waitForSelector('#acid #part2');
   assert.deepEqual(await values(),saved);
+  await tap('studios');await tap('studio-tape');await tap('toolPart2');
+  assert.equal(await p.evaluate(()=>S88App.tapeDuration({t:2,slot:0})),8);
+  assert.equal(await p.locator('#tapeLength').getAttribute('aria-label'),'Loop / 2 beats');
+  await tap('tapeLength');await tap('tapeLength0');
+  assert(await p.locator('#toolKnob0').isVisible());
+  await tap('undo');assert.deepEqual(await values(),saved);
   await p.goto(new URL('?studio=acid&tools=grains',p.url()).href);
   await tap('toolPart2');await p.waitForSelector('#toolKnob0');
   assert.deepEqual(await values(),saved);

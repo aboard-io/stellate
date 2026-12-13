@@ -33,9 +33,17 @@ def tool(t, name, knobs)
       settings[label] = knobs[key]
     end
   end
+  let lengthSteps = 0
   for control in keys(settings)
     let amount = settings[control]
     if type(amount) == "string"
+      if id == "TAPE LOOP" and control == "LENGTH"
+        let duration = lower(trim(amount))
+        if has(here.tapeTimes, duration)
+          lengthSteps = here.tapeTimes[duration]
+          continue
+        end
+      end
       amount = knobvalue(tools[id].controls[index(labels, control)], amount)
       settings[control] = amount
     end
@@ -51,7 +59,11 @@ def tool(t, name, knobs)
   design.use
   let slot = len(song.tracks[t].inserts) - 1
   for knob in keys(settings)
-    insert.param k=index(labels, knob) slot=slot t=t value=settings[knob]
+    if knob == "LENGTH" and lengthSteps > 0
+      insert.duration t=t slot=slot value=lengthSteps
+    else
+      insert.param k=index(labels, knob) slot=slot t=t value=settings[knob]
+    end
   end
   return slot
 end

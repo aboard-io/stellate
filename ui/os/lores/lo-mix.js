@@ -87,6 +87,8 @@ function inserts(r, p) {
   // Remove button and must never open the underlying track's slot menu.
   const menu=(/** @type {number} */ slot)=>B('lo.sheet',{kind:'slot',slot},'','more16',{w:30,tip:'Move, copy or remove insert '+(slot+1)});
   const guide=badge?.program && window.S88App.studioGuide(insArgs(slot));
+  const duration=window.S88App.tapeDuration(insArgs(slot));
+  if (duration!==null) rows.push({pick:'insert.duration',args:insArgs(slot),label:'LOOP'});
   if (guide?.choices.length) rows.push(
     {row:guide.choices.map(({args,label,...opts})=>B('insert.param',args,label,null,opts))},
     {text:guide.hint,col:'ink'});
@@ -130,6 +132,7 @@ function inserts(r, p) {
     if (face) {
       for (const { k, heading } of V.faceRows(face.controls, face.controls.map((_, i) => i))) {
         if (heading) rows.push({ head: heading });
+        if (k===0 && duration) continue;
         const initial = program?.defaults?.[k] ?? 50;
         rows.push(LO.faceRow(face.controls[k], 'insert.param', { ...A, k }, 100, initial, col));
       }

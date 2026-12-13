@@ -15,10 +15,11 @@ module.exports = (H, assert) => {
       const tape=()=>A.inserts(M.song.tracks[0])[0];
       const old=tape().prog;
       assert.equal(A.inserts(M.song.tracks[1])[0].prog,old);
-      A.tapeDuration(0,0).set(16);
+      const result=await A.splRun('insert.duration t=0 slot=0 value=16');
+      assert(result.ok,result.error);
       assert.notEqual(tape().prog,old);
-      assert.equal(A.tapeDuration(1,0).steps,0);
-      assert.equal(A.tapeDuration(0,0).steps,16);
+      assert.equal(A.tapeDuration({t:1,slot:0}),0);
+      assert.equal(A.tapeDuration({t:0,slot:0}),16);
       const chip=M.song.micro[tape().prog];
       assert.equal(chip.error,undefined);
       const sr=12000;
@@ -30,12 +31,12 @@ module.exports = (H, assert) => {
           assert(ch.slice(at-2,at+3).some(x=>x>.3),'head '+head+' at '+bpm);
         }
       }
-      A.tapeDuration(0,0).set(6);
-      assert.equal(A.tapeDuration(0,0).steps,6);
+      C.exec('insert.duration',{t:0,slot:0,value:6});
+      assert.equal(A.tapeDuration({t:0,slot:0}),6);
       assert.equal(M.song.micro.length,2);
-      A.tapeDuration(0,0).set(0);
-      assert.equal(A.tapeDuration(0,0).steps,0);
-      V.undo();assert.equal(A.tapeDuration(0,0).steps,6);
+      C.exec('insert.duration',{t:0,slot:0,value:0});
+      assert.equal(A.tapeDuration({t:0,slot:0}),0);
+      V.undo();assert.equal(A.tapeDuration({t:0,slot:0}),6);
       assert.deepStrictEqual(S.validate(M.song),[]);
     } finally {V.setSong(saved);V.selectTrack(track);Object.assign(U.design,design);}
   };
@@ -77,6 +78,13 @@ module.exports = (H, assert) => {
         assert.deepStrictEqual(values(),owners.map((_,j)=>i===j?80:10+j));
         V.undo();H.frames(1);
         assert.deepStrictEqual(values(),[10,11,12]);
+        H.clickId('mx.duration'); H.frames(1);
+        const menu=K.menu;
+        menu.set(menu.opts.findIndex(o=>o.label==='1 BAR')); K.menu=null; H.frames(2);
+        assert.deepStrictEqual(owners.map(a=>A.tapeDuration(a)),owners.map((_,j)=>i===j?16:0));
+        assert(!H.hit('mx.ip0')); lints('synced tape '+i);
+        V.undo(); H.frames(1);
+        assert.deepStrictEqual(values(),[10,11,12]);
       }
       C.exec('view.lores',{on:1}); V.lo.go('mix');
       C.exec('lo.view',{page:'mix',v:'inserts'}); C.exec('mix.slot',owners[1]); H.frames(2);
@@ -84,6 +92,12 @@ module.exports = (H, assert) => {
       assert(choice);lints('touch comparison');
       H.click(...H.center(choice));H.frames(2);
       assert.deepStrictEqual(values(),[10,20,12]);
+      const clock=K.hits.find(h=>h.cmd==='insert.duration');
+      assert(clock);H.click(...H.center(clock));H.frames(2);
+      const beat=K.hits.find(h=>h.cmd==='insert.duration' && h.args?.value===4);
+      assert(beat);H.click(...H.center(beat));H.frames(2);
+      assert.deepStrictEqual(owners.map(a=>A.tapeDuration(a)),[0,4,0]);lints('touch synced tape');
+      V.undo();H.frames(2);
       C.exec('insert.bypass',owners[1]);H.frames(2);
       const other=K.hits.find(h=>h.cmd==='insert.param' && h.args?.value===80);
       assert(other);H.click(...H.center(other));H.frames(1);

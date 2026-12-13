@@ -49,6 +49,7 @@ const host = {
   whyNot: (id, args) => C.whyNot(id, args),
   // where the machine is: what a script may ask of the screen (the chosen track, its pattern, the page, the operator)
   here: () => { return { values:{},
+    get tapeTimes() {return {...A.tapeTimes};},
     get tools() {
       return Object.fromEntries(A.STUDIOS.flatMap(c=>c.tools.map(f=>[f.name,{knobs:f.knobs,defaults:f.defaults,controls:A.studioControlsOf(f)}])));
     },

@@ -97,6 +97,24 @@ the range before offering a completion. Time accepts `ms` or `s`, frequency
 accepts `Hz` or `kHz`, and a multiplier such as Grain Cloud pitch accepts
 `"0.5x"` for half speed. Feedback on Tape Loop stops at 95%.
 
+To keep all four echoes in time through a tempo change, give the whole
+turn a musical length. Try this on a track with a clear attack.
+
+```spl
+use "studios"
+let loop = tool(0, "TAPE LOOP", {length: "1 bar", again: "38%"})
+```
+
+At **1 bar** the heads are one beat apart. Change the length to
+`"2 beats"` for two echoes per beat. You can also use `"1/8"`, `"dotted 1/8"`,
+`"1/4"` or `"1.5 beats"`. Type `"1 ba` and press **Tab** to finish the word.
+In **Mix → Inserts**, open **Loop** to change the length. **Free ms**
+brings back the length slider. These choices apply to the factory Tape
+Loop design. Editing its wiring leaves timing in your hands.
+
+To change an existing Tape Loop, use `insert.duration t=0 slot=0 value=8`.
+The value counts sixteenths from 1 to 16. Zero returns to milliseconds.
+
 To find a setting without adding an effect, ask the control directly.
 
 ```spl

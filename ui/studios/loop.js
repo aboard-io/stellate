@@ -452,14 +452,17 @@ window.studioReady=(async () => {
         btn('toolRemove','Remove',()=>C.exec('studio.put',args),null,false,{icon:'trash'})]);
       const knobs=window.S88D.insertParams(insert,M.song);
       const guide=A.studioGuide({t,slot});
-      const tape=A.tapeDuration(t,slot);
-      if (tape) {
+      const tape=A.tapeDuration({t,slot});
+      if (tape!==null) {
         const name=n=>n?A.durationName(n):'Free ms';
-        surface.duration('tapeLength','Loop',tape.steps,{
-          values:[0,...A.durationSteps.filter(n=>n<=16 && n*15/M.song.bpm<=6.4)],name,
+        surface.duration('tapeLength','Loop',tape,{
+          values:A.tapeLengths(),name,
           help:'One turn passes four heads. Choose Free ms to set the time by hand.'
-        },n=>{const error=tape.set(n);if(error) notice(error);},!enabled);
-        if (tape.steps) text(tape.steps*15/M.song.bpm>6.4?'Tape limit reached. Choose a shorter loop.':
+        },value=>{
+          const args={t,slot,value};
+          if (!C.exec('insert.duration',args)) notice(C.whyNot('insert.duration',args));
+        },!enabled);
+        if (tape) text(tape*15/M.song.bpm>6.4?'Tape limit reached. Choose a shorter loop.':
           'Four echoes per turn. Length follows the song tempo.');
       }
       if (guide?.choices.length) {
@@ -479,7 +482,7 @@ window.studioReady=(async () => {
       // Keep the SPL comparison, its knob and the instrument together.
       if (knobs[guide?.k]) slider(guide.k);
       playSurface();
-      knobs.forEach((_,k)=>{if(k!==guide?.k && !(tape?.steps && k===0)) slider(k);});
+      knobs.forEach((_,k)=>{if(k!==guide?.k && !(tape && k===0)) slider(k);});
     }
     if (list.length) {
       text('Signal order / '+list.length+' of 3 slots');

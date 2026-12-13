@@ -450,11 +450,18 @@ function programPanel(r, it, a, col, /** @type {{x:number,w:number}} */ picker) 
   const step = Math.min(19, Math.floor((bottom - top) / rows));
   const grid = K.grid(r.x, top, r.w, rows * step - 2, cols, rows, 2);
   const gutter = cols===2 ? 6 : 0;
+  const duration=App.tapeDuration(a);
   order.forEach(({ k }, i) => {
     const cell = grid(i % cols, Math.floor(i / cols)), def = program?.defaults?.[k] ?? 50;
     if (gutter) {
       if (i%cols) cell.x+=gutter;
       cell.w-=gutter;
+    }
+    if (k===0 && duration!==null) {
+      const w=duration?cell.w:Math.floor(cell.w*.45);
+      K.pick('mx.duration',cell.x,cell.y,w,cell.h,C.bind('insert.duration',a,{label:duration?'LOOP':'',short:()=> 'MS',menuW:142}));
+      if (duration) return;
+      cell.x+=w+5; cell.w-=w+5;
     }
     V.effectControl('mx.ip' + k, cell, controls[k], { ...a, k }, def, col);
   });
