@@ -13,12 +13,16 @@ A section repeats its patterns for the number of bars you choose. Tap **Sections
 Open **Design → Script → Open → All folders → Studios → Acid**. Find this line.
 
 ```spl
-  sliders: [tone("cut", "Cutoff"), tone("res", "Resonance"), tone("drive", "Drive")],
+  sliders: [takebar("cut", "Cutoff"), takebar("res", "Resonance"), tone("drive", "Drive")],
 ```
 
-Replace `tone("res", "Resonance")` with `tone("fenv", "Envelope")`. Press **Run**. The second slider now controls the filter envelope of the bass voice. The preview starts empty and leaves the saved Acid draft alone. Use **Save** to keep a song from a preview. Close the preview to return to your code.
+Try recording the drive on one section. Change `tone("drive", "Drive")` to `takebar("drive", "Drive")`. Change `recordLabel` to `"Record moves"` and press **Run**.
 
-Inside the first pair of quotes in `tone`, type `fe` and press **Tab** to complete `fenv`. The editor checks literal controls as you type. A message about `sliders[1]` points to the second slider because SPL counts from zero. **Run** also checks values your script calculates.
+With **303 A** open, press **Record moves**, drag Drive and press **End take**. The amber dots show the steps you touched. Choose **Copy section**, then **Clear take**. The copy returns to the song settings. Open section 1 to find the original curve.
+
+The preview starts empty and leaves your Acid draft alone. Use **Save** to keep a song from the preview. Close the preview to return to your code.
+
+Try replacing `res` with `fenv` and the label with `Envelope`. Type `fe` inside the first pair of quotes and press **Tab** to complete the key. The editor checks literal controls as you type. A message about `sliders[1]` points to the second slider because SPL counts from zero. **Run** also checks values your script calculates.
 
 ## What belongs in the file
 
@@ -34,7 +38,9 @@ Import `use "studio"` and build a map named `studio`. The [library](../libraries
 | `tools` | Include `stepbutton("hit", "Hit")` to enter hits. Add `accent` and `velocity` to edit them. |
 | `timing` | Optionally include `timebar("swing", "Swing")`. |
 | `switches` | For mono voices, choose from `slide`, `accent` and `tie` with `stepbutton(action, label)`. |
-| `group`, `sliders` | For mono voices, a group label and one to four `tone(key, label)` controls. Keys include `cut`, `res`, `drive`, `fenv`, `glide`, `age`, `width` and `level`. These control the voice across the song. Record cutoff and resonance to override them for one pattern. The recorded curve appears inside each slider. Omit both `cut` and `res` to leave recording controls out of a new studio. |
+| `group`, `sliders` | For mono voices, a group label and one to four sliders. Use `tone(key, label)` for a song-wide setting. Choose `cut`, `res`, `drive`, `fenv`, `age`, `glide`, `width` or `level`. |
+| `takebar(key, label)` in `sliders` | A song-wide setting you can override with a recorded curve in each section. Choose `cut`, `res`, `drive`, `fenv` or `age`. Use a key only once across both slider types. |
+| `recordLabel` | Optional button text up to 14 characters. The default is **Record moves**. The button appears when the studio includes a `takebar`. |
 | `hints` | Instructions for `drums`, `start` (one section) and `song` (multiple sections). Include `bass` and `note` when using mono voices. |
 
 Use each control once per list. The player supplies touch handling, playback, section editing, saving and undo. SPL builds the interface in an isolated session with access to the studio library. It cannot issue song commands while building the interface.

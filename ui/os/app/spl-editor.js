@@ -116,7 +116,7 @@ let lastCall;
 /** @param {string} before */
 function studioArgument(before) {
   const match=/\b(\w+)\s*\(\s*(?:"(\w*)"?)?$/.exec(before);
-  if (!match || !Object.values(A.studioControls).some(r=>r.fn===match[1])) return null;
+  if (!match || !Object.values(A.studioControls).some(r=>r.fn===match[1] || r.take?.fn===match[1])) return null;
   const kinds=P.paint(before);
   if (kinds[match.index]===3 || kinds[match.index]===4) return null;
   const scope=P.scope(before.slice(0,before.lastIndexOf('\n')+1));
@@ -128,7 +128,8 @@ function studioArgument(before) {
     if (before[i]!=='[') continue;
     if (depth) {depth--;continue;}
     const name=/(\w+)\s*:\s*$/.exec(before.slice(0,i))?.[1];
-    const rule=name && A.studioControls[name];
+    const field=name && A.studioControls[name];
+    const rule=field && field.take?.fn===match[1]?field.take:field;
     if (!rule || rule.fn!==match[1]) return null;
     return {name,rule,word:match[2],choices:rule.allowed.map(String)};
   }
@@ -146,7 +147,7 @@ function callHint(src,caret,mode) {
   const control=mode==='script' && studioArgument(src.slice(0,caret));
   if (control && (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text'))) {
     const {name,rule,word,choices}=control;
-    if (name==='sliders' && choices.includes(word)) return word+'   '+C.tipOf('patch.value',{key:word});
+    if (name==='sliders' && choices.includes(word)) return word+'   '+C.tipOf('patch.value',{key:word})+(rule.fn==='takebar'?'   Record per section':'   Whole song');
     if (name==='parts') return '0 drums   1 and 2 mono voices';
     if (name==='sends') return '0 delay   1 ensemble   2 reverb';
     return rule.fn+'   '+choices.join('  ');

@@ -15,7 +15,8 @@ let studio = {
   timing: [timebar("swing", "Swing")],
   switches: [stepbutton("slide", "Slide"), stepbutton("accent", "Accent"), stepbutton("tie", "Tie")],
   group: "Bass filter",
-  sliders: [tone("cut", "Cutoff"), tone("res", "Resonance"), tone("drive", "Drive")],
+  recordLabel: "Record filter",
+  sliders: [takebar("cut", "Cutoff"), takebar("res", "Resonance"), tone("drive", "Drive")],
   sends: [sendbar(0, "Delay"), sendbar(2, "Reverb")],
   hints: {
     bass: "Tap a step, then play a key.",

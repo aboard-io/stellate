@@ -37,8 +37,8 @@ try {
   }
   for (const [invalid,mark,expected] of [
     [src.replace('padbutton(7','padbutton(8'),'padbutton(8',/pads\[7\]/],
-    [src.replace('tone("cut"','tone("cu" + "tt"'),'"cu" +',/Try "cut"/],
-    [src.replace('tone("res"', '\n    tonn("res"'),'tonn(',/Use tone/]
+    [src.replace('takebar("cut"','takebar("cu" + "tt"'),'"cu" +',/Try "cut"/],
+    [src.replace('takebar("res"', '\n    tonn("res"'),'tonn(',/Use tone/]
   ]) {
     const line=invalid.split('\n').findIndex(row=>row.includes(mark))+1;
     const result=await run(invalid);
@@ -61,9 +61,29 @@ try {
   await page.evaluate(()=>S88C.exec('spl.open',{name:'studios/pulse',preview:true}));
   await player.locator('#pulse #swing').waitFor();
   await close();
-  const custom=src.replace('"ACID"','"TEST"').replace('tone("cut", "Cutoff")','tone("fenv", "Envelope")')
-    .replace('tone("res", "Resonance")','tone("age", "Age")')
+  const custom=src.replace('"ACID"','"TEST"').replace('takebar("cut", "Cutoff")','tone("fenv", "Envelope")')
+    .replace('takebar("res", "Resonance")','tone("age", "Age")')
     .replace('padbutton(0, "Kick")','padbutton(0, "Bass drum")').replace('stepbutton("tie", "Tie")','').replace(', ]',']');
+  const motion=custom.replace('tone("fenv"','takebar("fenv"').replace('tone("drive"','takebar("drive"')
+    .replace('tone("age"','takebar("age"').replace('Record filter','Record moves');
+  assert((await run(motion)).ok);
+  const button=player.locator('#record');
+  await button.waitFor();
+  assert.equal(await button.getAttribute('aria-label'),'Record moves');
+  await button.click();
+  const frame=page.frames().find(f=>f.url().includes('studio=preview'));
+  await frame.waitForFunction(()=>S88App.playStep(1)!=null,null,{timeout:5000});
+  for (const [id,value] of [['fenv',-61],['drive',78],['age',42]]) {
+    const el=player.locator('#'+id);
+    await el.evaluate((el,value)=>S88K.hits.find(h=>h.id===el.id).set(value),value);
+  }
+  await button.click();
+  const written=await frame.evaluate(()=>S88C.ctx().pat.lanes.map(l=>[l.dst,l.vals.find(v=>v>=0)]));
+  assert.deepEqual(written,[['ENV',33],['DRIVE',78],['AGE',42]]);
+  assert.equal(await player.locator('#fenv').getAttribute('aria-valuenow'),'-61');
+  await player.locator('#undo').click();
+  assert.deepEqual(await frame.evaluate(()=>S88C.ctx().pat.lanes),[]);
+  await close();
   const result=await run(custom);
   assert(result.ok,result.error);
   await player.locator('#preview #fenv').waitFor();

@@ -15,6 +15,11 @@ def tone(key, label)
   return {key: key, label: label}
 end
 
+# A take follows this part when its section is copied.
+def takebar(key, label)
+  return {key: key, label: label, record: true}
+end
+
 def sendbar(slot, label)
   return {slot: slot, label: label}
 end

@@ -296,7 +296,13 @@ module.exports = (H, assert) => {
       assert.match(hint(top+'sliders: [tone("cut"'),/^cut +.+/);
       for(const s of ['let studio = {sliders: [tone("re',top+'# sliders: [tone("re',top+'sliders: [tone("cut", "re'])
         assert.strictEqual(A.splComplete(s,s.length).insert,'');
-      const bad=src.replace('tone("res"', '\n    tone("ress"');
+      assert.match(hint(top+'sliders: [takebar("age"'),/Record per section/);
+      assert.match(hint(top+'sliders: [tone("age"'),/Whole song/);
+      const prefix=top+'sliders: [takebar("dr';
+      assert.strictEqual(A.splComplete(prefix,prefix.length).insert,'ive');
+      assert.match(A.splInspect(src.replace('takebar("cut"','takebar("width"')).error,/Use tone/);
+      assert.match(A.splInspect(src.replace('Record filter','')).error,/recordLabel/);
+      const bad=src.replace('takebar("res"', '\n    takebar("ress"');
       const a=bad.indexOf('"ress"')+5, issue=A.splInspect(bad);
       assert.strictEqual(issue.line,bad.slice(0,a).split('\n').length);
       assert.match(issue.error,/sliders\[1\].*Try "res"/);

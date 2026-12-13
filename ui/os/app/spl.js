@@ -368,9 +368,9 @@ A.studioControls={
   sends:{fn:'sendbar',key:'slot',allowed:[0,1,2],max:3},
   switches:{fn:'stepbutton',key:'action',allowed:['slide','accent','tie'],max:3},
   pads:{fn:'padbutton',key:'pad',allowed:[0,1,2,3,4,5,6,7],max:8},
-  sliders:{fn:'tone',key:'key',allowed:['cut','res','drive','fenv','glide','age','width','level'],max:4}
+  sliders:{fn:'tone',take:{fn:'takebar',allowed:['cut','res','drive','fenv','age']},key:'key',allowed:['cut','res','drive','fenv','glide','age','width','level'],max:4}
 };
-const studioFields=['kind','title','kit','voice','group','hints',...Object.keys(A.studioControls)];
+const studioFields=['kind','title','kit','voice','group','hints','recordLabel',...Object.keys(A.studioControls)];
 /** @param {any} map @param {string} name */
 const studioField=(map,name)=>map?.k==='map'?map.kv.find((/** @type {any[]} */ pair)=>pair[0]===name)?.[1]:undefined;
 /** @param {any} expr */
@@ -403,8 +403,11 @@ A.studioIssue=(parsed,spec)=>{
   if ((spec || kind!==undefined) && kind!=='loop') return at(field('kind'),'Use kind "loop" in let studio.');
   if ((spec || title!==undefined) && (typeof title!=='string'||!/^[A-Z][A-Z0-9]{0,6}$/.test(title)))
     return at(field('title'),'Title needs 1 to 7 capitals or digits, starting with a letter.');
+  const recordLabel=value('recordLabel');
+  if (recordLabel!==undefined && !shortText(recordLabel,14))
+    return at(field('recordLabel'),'Give recordLabel 1 to 14 characters.');
   const pitched=Array.isArray(spec?.parts) && spec.parts.some((/** @type {any} */ p)=>p?.track>0);
-  for (const [name,{fn,key,allowed,max}] of Object.entries(A.studioControls)) {
+  for (const [name,{fn,key,allowed,max,take}] of Object.entries(A.studioControls)) {
     const node=field(name), items=node?.k==='list'?node.items:null;
     const rows=spec?spec[name]:items;
     if (!spec && !items) continue;
@@ -415,20 +418,26 @@ A.studioIssue=(parsed,spec)=>{
     for (const [i,row] of rows.entries()) {
       const call=items?.[i], where=call?.line?call:node;
       if (!spec && (call.k!=='call'||parsed.defs?.[call.f])) continue;
-      if (!spec && call.f!==fn) {
-        if (Object.hasOwn(A.splLibraries.studio.funcs,call.f) || P.nearby(call.f,[fn]))
-          return at(where,'Use '+fn+' in '+name+' instead of '+call.f+'.');
+      if (spec && take && row?.record!==undefined && typeof row.record!=='boolean')
+        return at(where,'Use true or false for record in '+name+'['+i+'].');
+      const recording=take && (spec?row?.record===true:call.f===take.fn);
+      const ctor=recording?take.fn:fn, keys=recording?take.allowed:allowed;
+      if (!spec && call.f!==ctor) {
+        if (Object.hasOwn(A.splLibraries.studio.funcs,call.f) || P.nearby(call.f,take?[fn,take.fn]:[fn]))
+          return at(where,'Use '+(take?fn+' or '+take.fn:fn)+' in '+name+' instead of '+call.f+'.');
         continue;
       }
-      if (!spec && call.args.length!==2) return at(where,fn+' takes a '+key+' and a label.');
+      if (!spec && call.args.length!==2) return at(where,ctor+' takes a '+key+' and a label.');
       const id=spec?row?.[key]:literal(call.args[0]);
       const label=spec?row?.label:literal(call.args[1]);
       const control=name+'['+i+']';
       if (spec || id!==undefined) {
         const arg=call?.args?.[0];
-        if (!allowed.includes(id)) {
-          const hint=typeof id==='string'?P.nearby(id,allowed.map(String)):'';
-          const fix=hint?'Try "'+hint+'".':'Choose '+allowed.join(', ')+'.';
+        if (!keys.includes(id)) {
+          if (recording && allowed.includes(id))
+            return at(where,id+' cannot record. Use '+fn+' for a song-wide slider.');
+          const hint=typeof id==='string'?P.nearby(id,keys.map(String)):'';
+          const fix=hint?'Try "'+hint+'".':'Choose '+keys.join(', ')+'.';
           return at(arg?.line?arg:where,control+' has no '+key+' '+String(id)+'. '+fix);
         }
         if (used.has(id)) return at(where,control+' repeats '+key+' '+id+'. Choose a different '+key+'.');
