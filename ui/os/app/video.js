@@ -65,6 +65,11 @@ vid.of = s => (s && s.video) || DEF;
 // (GEN a source, FX an effect, WIPE a wipe), as [index, design]; a channel's three, as the chip's integers (null: none)
 vid.PIX_KINDS = ['GEN', 'FX', 'WIPE'];
 vid.pixDesigns = (s, kind) => (/** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || [])).map((p, i) => /** @type {[number, MicroProg]} */ ([i, p])).filter(([, p]) => !!p && Array.isArray(p.px) && p.px.length > 0 && !p.error && p.kind === kind);
+vid.pictureLabel = (s,c) => {
+  if (c.gen!=='USER') return c.gen;
+  const p=vid.pixDesigns(s,'GEN').find(([index])=>index===c.prog);
+  return p?.[1].name?.trim() || 'PICTURE';
+};
 vid.pixOf = (s, i, c=vid.chan(s,i)) => {
   const list = /** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || []), PX = window.S88Pix;
   return [c.gen === 'USER' ? c.prog : -1, c.fx, c.wprog].map((k, slot) => {

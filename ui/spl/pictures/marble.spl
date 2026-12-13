@@ -1,0 +1,80 @@
+# @title Marble
+# @pixel 18
+# @icon vidLava
+# @about Hold the colour and move the diagonal wave. Let go of Hold. Which makes a quieter background for a title?
+
+design.tool value=1
+design.pixel name="MARBLE" palette=5 knobs=["DENSITY","SLANT","HOLD","BANDS"] nodes=[
+  # Cycle draws the first number for its ring count. The next three
+  # set the wavelengths and draws five to seven set their starting angles.
+  ["two", "NUMBER", 20, 20, {"v":2}],
+  ["four", "NUMBER", 20, 100, {"v":4}],
+  ["turn", "NUMBER", 20, 180, {"v":256}],
+  ["x", "X", 280, 20],
+  ["rollx", "ROLL", 150, 100, {"draw":2,"limit":"four"}],
+  ["kx", "ADD", 280, 100, {"a":"rollx","b":"two"}],
+  ["across", "MULT", 410, 20, {"a":"x","b":"kx"}],
+  ["px", "ROLL", 410, 100, {"draw":5,"limit":"turn"}],
+  ["east", "ADD", 540, 20, {"a":"across","b":"px"}],
+  ["a", "SIN", 670, 20, {"phase":"east"}],
+
+  ["y", "Y", 280, 240],
+  ["rolly", "ROLL", 150, 320, {"draw":3,"limit":"four"}],
+  ["ky", "ADD", 280, 320, {"a":"rolly","b":"two"}],
+  ["down", "MULT", 410, 240, {"a":"y","b":"ky"}],
+  ["py", "ROLL", 410, 320, {"draw":6,"limit":"turn"}],
+  ["south", "ADD", 540, 240, {"a":"down","b":"py"}],
+  ["b", "SIN", 670, 240, {"phase":"south"}],
+  # Bias one column by 512 so the final average is always positive.
+  ["bias", "ADD", 800, 20, {"a":"a","b":512}],
+  ["cross", "ADD", 800, 160, {"a":"bias","b":"b"}],
+
+  # Split the diagonal into a column and a row so the chip can reuse both.
+  ["diagonal", "ROLL", 20, 460, {"draw":4,"limit":3}],
+  ["stride", "ADD", 150, 460, {"a":"diagonal","b":1}],
+  ["u", "MULT", 280, 460, {"a":"x","b":"stride"}],
+  ["v", "MULT", 280, 540, {"a":"y","b":"stride"}],
+  ["angle", "ROLL", 20, 640, {"draw":7,"limit":"turn"}],
+  ["slant", "SETTING", 150, 640, {"k":1}],
+  ["shift", "ADD", 280, 640, {"a":"angle","b":"slant"}],
+  ["side", "ADD", 410, 460, {"a":"u","b":"shift"}],
+  ["slope", "ADD", 540, 460, {"a":"side","b":"v"}],
+  ["c", "SIN", 670, 460, {"phase":"slope"}],
+  ["curve", "SIN", 280, 770, {"phase":"x"}],
+  ["warp", "DIV", 410, 770, {"a":"curve","b":"two"}],
+  ["rise", "MULT", 410, 860, {"a":"y","b":"kx"}],
+  ["bend", "ADD", 540, 770, {"a":"warp","b":"rise"}],
+  ["d", "SIN", 670, 770, {"phase":"bend"}],
+  ["fold", "ADD", 800, 540, {"a":"c","b":"d"}],
+
+  # The four waves stay still. Only the colours travel.
+  ["sum", "ADD", 930, 350, {"a":"cross","b":"fold"}],
+  ["stone", "SHIFT", 1190, 350, {"a":"sum","n":-2}],
+  ["density", "SETTING", 930, 20, {"k":0}],
+  ["steps", "SHIFT", 1060, 20, {"a":"density","n":-4}],
+  ["rings", "ADD", 1190, 20, {"a":"steps","b":1}],
+  ["field", "MULT", 1320, 350, {"a":"stone","b":"rings"}],
+  ["index", "AND", 1450, 350, {"a":"field","b":255}],
+  ["bands", "SETTING", 1320, 130, {"k":3}],
+  ["level", "SHIFT", 1450, 130, {"a":"bands","n":-3}],
+  ["count", "ADD", 1580, 130, {"a":"level","b":1}],
+  ["band", "SCALE", 1580, 350, {"a":"index","b":"count"}],
+  ["back", "SHIFT", 1840, 350, {"a":"band","n":8}],
+  ["edge", "DIV", 1840, 470, {"a":"back","b":"count"}],
+  ["ink", "PICK", 1840, 570, {"if":"level","a":"edge","b":"index"}],
+  ["clock", "TIME", 1060, 600],
+  ["speed", "SPEED", 1060, 700],
+  ["ticks", "MULT", 1190, 600, {"a":"clock","b":"speed"}],
+  ["rotation", "SHIFT", 1320, 600, {"a":"ticks","n":-4}],
+  ["hold", "SETTING", 1320, 700, {"k":2}],
+  ["still", "SHIFT", 1450, 700, {"a":"hold","n":-7}],
+  ["spin", "PICK", 1580, 600, {"if":"still","a":0,"b":"rotation"}],
+  ["colour", "ADD", 1840, 700, {"a":"ink","b":"spin"}],
+  ["out", "OUT", 1840, 810, {"v":"colour"}]
+]
+design.control k=0 start=16 label="Density" scale="steps" low=1 high=16 tip="Fit more colour cycles into each vein."
+design.control k=1 start=0 label="Slant" high=255 tip="Slide the diagonal wave through one turn."
+design.control k=2 start=0 label="Hold colour" scale="switch" tip="Stop the colours moving while you adjust the shape."
+design.control k=3 start=0 label="Bands" scale="steps" low=1 high=32 tip="Choose one for a smooth wash or raise it for hard edges."
+vid.sel ch=1
+design.use

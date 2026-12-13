@@ -1,0 +1,78 @@
+# @title Spiral
+# @pixel 17
+# @icon vidSpiral
+# @about Follow a single stripe all the way round. Switch Spiral off and see which stripes close into rings.
+
+design.tool value=1
+design.pixel name="SPIRAL" palette=2 knobs=["DENSITY","SPIRAL","DRIFT","BANDS"] nodes=[
+  # The centre traces two swings across for every three up and down.
+  ["clock", "TIME", 20, 20],
+  ["drift", "SETTING", 20, 100, {"k":2}],
+  ["range", "NUMBER", 20, 180, {"v":32385}],
+  ["twice", "SHIFT", 150, 20, {"a":"clock","n":1}],
+  ["across", "SIN", 280, 20, {"phase":"twice"}],
+  ["xs", "MULT", 410, 20, {"a":"across","b":"drift"}],
+  ["swing", "MULT", 540, 20, {"a":"xs","b":80}],
+  ["left", "DIV", 670, 20, {"a":"swing","b":"range"}],
+  ["width", "WIDTH", 410, 110],
+  ["middle", "SHIFT", 540, 110, {"a":"width","n":-1}],
+  ["cx", "ADD", 800, 20, {"a":"middle","b":"left"}],
+  ["x", "X", 800, 110],
+  ["dx", "SUB", 930, 20, {"a":"x","b":"cx"}],
+  ["thrice", "ADD", 150, 270, {"a":"clock","b":"twice"}],
+  ["phase", "ADD", 280, 270, {"a":"thrice","b":64}],
+  ["down", "SIN", 410, 270, {"phase":"phase"}],
+  ["ys", "MULT", 540, 270, {"a":"down","b":"drift"}],
+  ["bounce", "MULT", 670, 270, {"a":"ys","b":50}],
+  ["top", "DIV", 800, 270, {"a":"bounce","b":"range"}],
+  ["height", "HEIGHT", 540, 360],
+  ["half", "SHIFT", 670, 360, {"a":"height","n":-1}],
+  ["cy", "ADD", 930, 270, {"a":"half","b":"top"}],
+  ["y", "Y", 930, 360],
+  ["dy", "SUB", 1060, 270, {"a":"y","b":"cy"}],
+
+  # Cycle stops at radius 255. A drifting centre can put the far
+  # corner of a wide picture beyond that last circle.
+  ["extent", "DIST", 1190, 20, {"dx":"dx","dy":"dy"}],
+  ["last", "NUMBER", 1320, 100, {"v":255}],
+  ["distance", "MIN", 1450, 20, {"a":"extent","b":"last"}],
+  # ANGLE wraps to zero just left of twelve o'clock. Restore the last
+  # step of the turn before dividing. The centre points right.
+  ["angle", "ANGLE", 1190, 100, {"dx":"dx","dy":"dy"}],
+  ["leftside", "LESS", 1060, 180, {"a":"dx","b":0}],
+  ["turn", "SHIFT", 1190, 180, {"a":"leftside","n":8}],
+  ["seam", "PICK", 1320, 180, {"if":"distance","a":"turn","b":64}],
+  ["direction", "PICK", 1450, 180, {"if":"angle","a":"angle","b":"seam"}],
+
+  # One turn adds one colour cycle. At zero the rings close.
+  ["shape", "SETTING", 1060, 460, {"k":1}],
+  ["spiral", "SHIFT", 1190, 460, {"a":"shape","n":-7}],
+  ["density", "SETTING", 1190, 360, {"k":0}],
+  ["steps", "SHIFT", 1320, 360, {"a":"density","n":-4}],
+  ["rings", "ADD", 1450, 360, {"a":"steps","b":1}],
+  ["step", "DIV", 1580, 180, {"a":"direction","b":"rings"}],
+  ["rise", "MULT", 1710, 180, {"a":"step","b":"spiral"}],
+  ["radius", "ADD", 1840, 20, {"a":"distance","b":"rise"}],
+  ["field", "MULT", 1970, 20, {"a":"radius","b":"rings"}],
+  ["index", "AND", 1970, 220, {"a":"field","b":"last"}],
+
+  # Split the palette before rotating it. The first setting leaves a smooth ramp.
+  ["bands", "SETTING", 1320, 470, {"k":3}],
+  ["level", "SHIFT", 1450, 470, {"a":"bands","n":-3}],
+  ["count", "ADD", 1580, 470, {"a":"level","b":1}],
+  ["band", "SCALE", 1970, 330, {"a":"index","b":"count"}],
+  ["back", "SHIFT", 1970, 640, {"a":"band","n":8}],
+  ["edge", "DIV", 1840, 640, {"a":"back","b":"count"}],
+  ["ink", "PICK", 1710, 640, {"if":"level","a":"edge","b":"index"}],
+  ["speed", "SPEED", 1320, 770],
+  ["ticks", "MULT", 1450, 770, {"a":"clock","b":"speed"}],
+  ["rot", "DIV", 1580, 770, {"a":"ticks","b":16}],
+  ["colour", "ADD", 1580, 640, {"a":"ink","b":"rot"}],
+  ["out", "OUT", 1450, 640, {"v":"colour"}]
+]
+design.control k=0 start=80 label="Density" scale="steps" low=1 high=16 tip="Fit more colour cycles between the centre and the edge."
+design.control k=1 start=255 label="Spiral" scale="switch" tip="Join every ring to its neighbour."
+design.control k=2 start=0 label="Drift" unit="%" tip="Move the centre in a figure with two swings across and three up and down."
+design.control k=3 start=24 label="Bands" scale="steps" low=1 high=32 tip="Use one for a smooth gradient. Raise it to split the colours into bands."
+vid.sel ch=1
+design.use

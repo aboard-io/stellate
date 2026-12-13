@@ -109,7 +109,7 @@ const picRow = (/** @type {number} */ h) => ({ h, draw: (/** @type {number} */ x
 /** @param {number} [step] */
 const chans = step => ({ row: CH.map(i => {
   const layer=step==null ? vid.chan(M.song,i) : vid.pictureAt(M.song,i,step);
-  const label=layer.gen==='CLIP' ? vid.sceneChoice(M.song,layer.clip)?.hint || 'CLIP' : layer.gen;
+  const label=layer.gen==='CLIP' ? vid.sceneChoice(M.song,layer.clip)?.hint || 'CLIP' : vid.pictureLabel(M.song,layer).slice(0,8);
   return btn('vid.sel',{ch:i},(i+1)+' '+label,null,{on:vid.ui().sel===i,col:CHCOL[i]});
 }) });
 
@@ -121,7 +121,7 @@ function pictureRows(/** @type {number} */ w, /** @type {number} */ room) {
     const block=vid.layerBlock(s,i), args={ch:i};
     rows.push({row:[
       {...btn('vid.sel',args,String(i+1),null,{on:(vid.ui().sel|0)===i,col:CHCOL[i]}),w:26},
-      bar('vid.fader',args,block?.short || vid.get(s,i,'gen'),block?'g6':CHCOL[i]),
+      bar('vid.fader',args,block?.short || vid.pictureLabel(s,vid.chan(s,i)),block?'g6':CHCOL[i]),
       {...action('vid.mute',args,'',{col:'g6'}),w:28},
       {...action('vid.solo',args,'',{col:'amber',ink:'black'}),w:28}
     ]});

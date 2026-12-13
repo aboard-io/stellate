@@ -341,7 +341,7 @@ function timeline(x, y, w, h, s) {
   }
   CH.forEach(i => {
     const ry=r0+i*(rowH+2), cursor=preview ?? (vid.playing()?vid.pos():0);
-    const {gen,clip:slot}=vid.pictureAt(s,i,cursor), ma=window.S88App.motion;
+    const current=vid.pictureAt(s,i,cursor), {gen,clip:slot}=current, ma=window.S88App.motion;
     const painting=gen==='CLIP' && vid.clips(s)[slot];
     const index = gen === 'CLIP' ? ma.slotScene(s, slot) : -1;
     const scene = /** @type {MotionScene | null} */ (index < 0 ? null : ma.scene(s, index));
@@ -366,7 +366,7 @@ function timeline(x, y, w, h, s) {
         click: () => { if (scene) vid.openScene(i,index,0); else { C.exec('vid.sel',select); vid.openPainting(slot); } }
       });
     } else {
-      K.elide('vid.tl.g' + i, x + 48, ry + rowH / 2, LW - 72, gen, selected===i?'white':'g11','small');
+      K.elide('vid.tl.g' + i, x + 48, ry + rowH / 2, LW - 72, vid.pictureLabel(s,current), selected===i?'white':'g11','small');
       K.region(x+46,ry,LW-69,rowH,{id:'vid.tl.gen'+i,cmd:'vid.sel',args:select,tip:'Select layer '+(i+1),
         click:()=>{ C.exec('vid.sel',select); ui.cue=-1; }});
     }
@@ -393,9 +393,9 @@ function timeline(x, y, w, h, s) {
           G.fill(bx(bar), ry + rowH - 10, 1, 6, 'white');
         }
       }
-      if (gen === 'CLIP' || c.name) {
+      if (gen === 'CLIP' || c.name || gen==='USER') {
         const clip = vid.clips(s)[slot];
-        const text = c.name ? String(c.name) : scene ? ma.sceneTitle(scene) + '   ' + scene.bars + (scene.bars === 1 ? ' BAR' : ' BARS') + (scene.loop ? '   LOOP' : '   HOLD') : clip?.name || 'EMPTY SLOT ' + (slot + 1);
+        const text = c.name ? String(c.name) : gen==='USER' ? vid.pictureLabel(s,c) : scene ? ma.sceneTitle(scene) + '   ' + scene.bars + (scene.bars === 1 ? ' BAR' : ' BARS') + (scene.loop ? '   LOOP' : '   HOLD') : clip?.name || 'EMPTY SLOT ' + (slot + 1);
         const fadeIn = picture.find(({q})=>(q.join || q.do==='WIPE IN') && q.bar===a)?.q;
         const fadeOut = picture.find(({q})=>q.do==='WIPE OUT' && q.bar+(q.beats||4)/4===b)?.q;
         const left = Math.max(gx+4,xa+18,fadeIn ? bx(a+Math.min((fadeIn.beats||4)/4,b-a))+12 : xa);
@@ -633,7 +633,8 @@ function cueStrip(x, y, w, h, s) {
       return;
     }
     if (ch.gen!=='CLIP') K.button('vid.tl.capture',x+172,y+94,164,22,{cmd:'vid.capture',args:{ch:layer},label:'SAVE AS SCENE'});
-    K.button('vid.tl.source', x + 10, y + 94, 154, 22, { cmd: 'vid.view', args: { value: vid.VIEWS.indexOf('SOURCE') }, label: 'EDIT ' + ch.gen, icon: 'pencil' });
+    const label=vid.pictureLabel(s,ch);
+    K.button('vid.tl.source', x + 10, y + 94, 154, 22, { cmd: 'vid.view', args: { value: vid.VIEWS.indexOf('SOURCE') }, label: 'EDIT ' + (label.length<=10 ? label : 'PICTURE'), icon: 'pencil' });
     return;
   }
   const cs = K.cols(x + 10, w - 20, ['1fr', '1fr', '1fr'], 6); let yy = y + 30;
@@ -680,7 +681,7 @@ function cueStrip(x, y, w, h, s) {
     const settings=vid.clipSettings(s,q), saved=ch.gen!=='CLIP';
     const edit=saved && q.generator!=null ? V.backdropButton(q.generator) : null;
     if (edit) K.button('vid.tl.edit',x+10,yy+26,122,20,edit);
-    else if (saved) K.label('vid.tl.type',x+10,yy+36,120,ch.gen,'g5','ui');
+    else if (saved) K.elide('vid.tl.type',x+10,yy+36,120,vid.pictureLabel(s,ch),'g5','ui');
     K.button('vid.tl.independent',x+138,yy+26,188,20,{cmd:'vid.independent',args:{k},label:'MAKE INDEPENDENT'});
     if (q.mangle && !q.mangle.bypass)
       K.button('vid.tl.saveVariation',x+(saved?332:222),yy+(saved?26:0),164,18,{cmd:'vid.saveVariation',args:{k},label:'SAVE VARIATION'});

@@ -216,6 +216,14 @@ Switch **Hold colour** on. The frame stands still. Bring **Drift** halfway up. T
 
 For a title, keep the lettering on layer 1 and choose **To layer 2** before pressing **Run**. Run replaces that layer’s picture. For the opening look at a lower chip cost, use Cycle with Waves, two rings, Ice and eight bands. Cycle saves three cycles per pixel when you only need the colours to move.
 
+### Follow a stripe around the centre
+
+Open [Spiral](pictures/spiral.spl) in Script and press **Preview**. Pause and follow a stripe around the centre. Where do you land after one turn? Switch **Spiral** off and trace it again. Now every point on the stripe is the same distance from the centre. In the graph, **DIST** draws those rings and **ANGLE** winds them into a spiral.
+
+Try [Marble](pictures/marble.spl). Four waves make a still picture. The colours travel through it. Switch **Hold colour** on and move **Slant** to shift just the diagonal wave.
+
+For a title, try Spiral on layer 2 at 47% opacity with Words on layer 1. Each editable picture costs four cycles per pixel before mixing. If the chip starts holding frames, the built-in Cycle shapes Spiral and Plasma save those four cycles.
+
 ### Put a shot over a presenter’s shoulder
 
 Run **Station ident** on channel 1 with another picture on channel 2. Open [Over the shoulder](pictures/shoulder.spl) and press **Preview**. The station shrinks into the upper right. Press **Run** to see the scene behind it. The ident already uses Key. For other sources choose Key so the empty part of the frame shows the next channel.

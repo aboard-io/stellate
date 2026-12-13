@@ -443,9 +443,9 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       (!needsOpening(c.s,a.ch) || vid.cues(c.s).length<vid.MAX_CUES),
     whyNot:'Choose a generator layer with room for its opening',gen:chGen,
     run:(c,a)=>{
-      const ch=a.ch, s=c.s, {gen,seed,speed,text,font,look,prog}=vid.chan(s,ch);
+      const ch=a.ch, s=c.s, layer=vid.chan(s,ch), {gen,seed,speed,text,font,look,prog}=layer;
       const scenes=vid.of(s).generators || [], generator=scenes.length;
-      const title=(a.name?.trim() || (gen==='WORDS' && text) || gen).toUpperCase().slice(0,24);
+      const title=(a.name?.trim() || (gen==='WORDS' && text) || vid.pictureLabel(s,layer)).toUpperCase().slice(0,24);
       const name=generatorName(s,title);
       const saved={name,gen,seed,speed,text,font,look,prog,k:vid.knobs(s,ch)};
       const cues=vid.cues(s).map(q=>q.ch===ch && /IN$/.test(q.do) && (q.slot??-1)<0 && (q.generator??-1)<0 ?

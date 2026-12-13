@@ -340,17 +340,20 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
   check(diamonds.cost===3 && diamonds.prog.px.length<=64,'Diamonds fits three cycles per pixel');
   const surf=own('SURF','GEN');
   check(surf.cost===3 && surf.prog.px.length<=64,'Surf fits three cycles per pixel');
+  const spiral=own('SPIRAL','GEN'), marble=own('MARBLE','GEN');
+  for (const [name,patch] of [['Spiral',spiral],['Marble',marble]])
+    check(patch.cost===4 && patch.prog.px.length<=64,name+' fits four cycles per pixel');
   const cycleFrames=(patch,wide,seed,speed,note,palette,density,shape,drift,bands,switchValue=0)=>{
     const user=!!patch;
     m._vse_size(wide); m._vse_init(30);
     set(0,P.GEN,user ? 14 : GEN.CYCLE); set(0,P.SEED,seed); set(0,P.SPEED,speed); set(0,P.FADER,255);
-    const controls=user ? (patch===surf ? [density,drift,switchValue,bands] : [density,switchValue,drift,bands])
+    const controls=user ? (patch===surf || patch===marble ? [density,drift,switchValue,bands] : [density,switchValue,drift,bands])
       : [1+(density>>4),shape,palette,drift,bands<8?0:1+(bands>>3)];
     controls.forEach((v,k)=>set(0,P.K0+k,v));
     if (user && !m._vse_prog(0,0,put({...patch.prog,pal:palette}))) throw Error('Cycle refused');
     if (note>=0) m._vse_note_on(0,note,100);
     const bytes=m._vse_w()*m._vse_h()*4, frames=[];
-    if (m._vse_next_cost()!==(user?4:1)*bytes/4) throw Error('Cycle cost');
+    if (m._vse_next_cost()!==(user?patch.cost+1:1)*bytes/4) throw Error('Cycle cost');
     for (let i=0;i<12;i++) {
       if (!m._vse_tick()) throw Error('Cycle dropped a frame');
       const ptr=m._vse_rgba();
@@ -380,6 +383,27 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
           if(!frame.subarray(y,y+stride-4*i).equals(held[0].subarray(y+4*i,y+stride))) return false;
         return true;
       }), 'Surf holds colour while the crests move one pixel per frame at '+m._vse_w());
+  }
+  for (const wide of [0,1]) {
+    // With six rings the angle just to the left of twelve o'clock is
+    // 256 before division. Wrapping early loses four palette entries.
+    for (const args of [[1,64,-1,2,80,1,0,24,255],[1,64,-1,6,80,1,0,0,255],[0,17,12,0,0,1,80,56,128],
+        [7321,133,63,5,47,1,141,8,255],[8,255,127,8,255,0,255,255,0],
+        [19,75,49,2,143,0,64,24,127]]) {
+      const native=cycleFrames(null,wide,...args), patch=cycleFrames(spiral,wide,...args);
+      check(native.every((frame,i)=>frame.equals(patch[i])) && !native[0].equals(native.at(-1)),
+        'Spiral matches Cycle at '+m._vse_w()+' pixels, seed/speed/note/palette/density/shape/drift/bands/switch '+args);
+    }
+    for (const args of [[1,64,-1,5,16,5,0,0],[0,17,12,0,0,5,0,56],
+        [7321,133,63,5,47,5,0,8],[2147483647,255,127,8,255,5,0,255]]) {
+      const native=cycleFrames(null,wide,...args), patch=cycleFrames(marble,wide,...args);
+      check(native.every((frame,i)=>frame.equals(patch[i])) && !native[0].equals(native.at(-1)),
+        'Marble matches Cycle Plasma at '+m._vse_w()+' pixels, seed/speed/note/palette/density/shape/slant/bands '+args);
+    }
+    const held=cycleFrames(marble,wide,1,64,-1,5,16,5,0,0,128);
+    const tilt=cycleFrames(marble,wide,1,64,-1,5,16,5,96,0,255);
+    check(held.every(f=>f.equals(held[0])) && tilt.every(f=>f.equals(tilt[0])) && !held[0].equals(tilt[0]),
+      'Marble holds the colours while Slant moves the diagonal at '+m._vse_w());
   }
   // Same round tube, with its source editable in SPL. Compare every RGBA byte,
   // including the black centre after pitch rotates the rest of the palette.

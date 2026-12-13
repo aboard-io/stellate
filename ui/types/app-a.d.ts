@@ -167,6 +167,7 @@ interface VidApi {
   facesIn(): string[];
   DISK: { name: string; first: number }; isDiskFace(f: string): boolean;
   /** (43.20) the pixel microcode: the kinds by slot, the song's picture designs of a kind, a channel's three as the chip's integers */
+  pictureLabel(s: Song, c: VidChannel): string;
   PIX_KINDS: string[]; pixDesigns(s: Song, kind: string): [number, MicroProg][]; pixOf(s: Song, i: number, source?: VidChannel): (number[] | null)[];
   LOOKS: string[]; BLENDS: string[]; FPS: number[]; TRIGS: string[]; CUE_DO: string[]; WIPES: string[]; PULSES: string[];
   PULSE_HZ: number; PULSE_MAX: number; SCREENS: string[]; AAS: string[];

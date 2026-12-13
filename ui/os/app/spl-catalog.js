@@ -463,6 +463,7 @@ window.S88App.splFiles = {
     "iris",
     "kaleidoscope",
     "key-shadow",
+    "marble",
     "mirror",
     "monitor-wall",
     "munching-squares",
@@ -473,6 +474,7 @@ window.S88App.splFiles = {
     "shoulder",
     "shutters",
     "solid",
+    "spiral",
     "sundown",
     "surf",
     "title",
@@ -1439,6 +1441,11 @@ window.S88App.splMetadata = {
     "icon": "shText",
     "about": "Give a cut-out title a shadow in colour 1. Use a dark first swatch and leave the background at zero."
   },
+  "pictures/marble": {
+    "title": "Marble",
+    "icon": "vidLava",
+    "about": "Hold the colour and move the diagonal wave. Let go of Hold. Which makes a quieter background for a title?"
+  },
   "pictures/mirror": {
     "title": "MIRROR",
     "about": "Fold the left half of the picture over the right."
@@ -1488,6 +1495,11 @@ window.S88App.splMetadata = {
     "title": "Spinning solid",
     "icon": "cube16",
     "about": "Pause halfway through the turn. Compare the outline of the cube with the light on the pot."
+  },
+  "pictures/spiral": {
+    "title": "Spiral",
+    "icon": "vidSpiral",
+    "about": "Follow a single stripe all the way round. Switch Spiral off and see which stripes close into rings."
   },
   "pictures/sundown": {
     "title": "Sundown",
