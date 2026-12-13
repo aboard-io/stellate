@@ -111,6 +111,15 @@ function draw(r) {
   K.menuButton('song.scmenu', c.x + 10, sy + 6, 84, 18, { cmd: 'menu.scenes', font: 'small', label: 'SCENES', iconSize: 12, menuW: 200, items: () => sceneItems('scene.launch') });
   K.menuButton('song.sctosong', c.x + 98, sy + 6, 40, 18, { cmd: 'menu.toSong', font: 'small', icon: null, menuW: 200, items: () => sceneItems('section.append') });
   K.button('song.scadd', c.x + 142, sy + 6, 22, 18, { cmd: 'scene.capture', label: '', primary: true });
+  const lesson=!perf ? window.S88App.help.step() : null;
+  const target=lesson?.page==='arrange' ? lesson.cmd : undefined;
+  const goal=lesson?.args;
+  const point=target==='section.append'?'song.sctosong':target==='section.copy'?'song.copy':
+    target==='section.bars'?'song.bars':target==='section.add'?'song.add':target==='section.ghost'?'song.ghost':'';
+  if (point && (goal?.k==null || goal.k===at)) {
+    const b=K.hits.find(h=>h.id===point);
+    if (b) G.frame(b.x-2,b.y-2,b.w+4,b.h+4,'amber',2);
+  }
   const uses=E.sceneSections(s,at);
   G.clip(gx, sy, gw, sh);
   s.sections.forEach((x, k) => {
@@ -119,6 +128,7 @@ function draw(r) {
     if (ghost) { G.fill(xx, sy + 2, ww, sh - 4, 'g2'); G.frame(xx, sy + 2, ww, sh - 4, col); G.frame(xx + 1, sy + 3, ww - 2, sh - 6, col); }
     else { G.fill(xx, sy + 2, ww, sh - 4, col); G.fill(xx, sy + 2, ww, 1, 'white'); G.frame(xx, sy + 2, ww, sh - 4, 'black'); }
     if (sel) G.frame(xx - 1, sy + 1, ww + 2, sh - 2, 'white');
+    if (target==='section.launch' && goal?.k===k) G.frame(xx,sy+2,ww,sh-4,'amber',2);
     if (uses.length>1 && x.scene===s.sections[at].scene) G.fill(xx,sy+sh-4,ww,2,'amber');
     // the grip on its right edge: drag it to make the section longer or shorter (raised, three dots, its own colour)
     const gx2 = xx + ww - 5, gc = ghost ? col : col + 'd';
@@ -253,7 +263,7 @@ function draw(r) {
     G.fill(c.x + 6, top, c.w - 12, guide - 4, 'g2');
     const bars = E.songBars(s);
     K.label('song.len', c.x + 14, top + 11, 150, s.sections.length + (s.sections.length===1?' SECTION   ':' SECTIONS   ') + bars + (bars===1?' BAR':' BARS'), 'amber', 'small');
-    if (trace && !window.S88App.help.tut()) {
+    if (trace) {
       const tr = s.tracks[track], pat = tr.patterns[trace.pattern];
       const sections = (/** @type {number[]} */ list) => list.length === 1 ? 'section ' + (list[0]+1)
         : 'sections ' + list.slice(0,4).map(i=>i+1).join(', ') + (list.length>4 ? ' +'+(list.length-4) : '');
@@ -269,11 +279,11 @@ function draw(r) {
       if (step && step.action) K.button('song.step',gx+gw-110,top+6,106,26,step.action);
       K.elide('song.map', gx + 4, top + 11, textW, 'A scene picks a pattern per track. A section sets how many bars.', 'white', 'ui');
       K.elide('song.focus', c.x + 14, top + 28, 150, scene ? (at + 1) + '  ' + scene.name : 'START HERE', 'white', 'small');
-      const cue = window.S88App.help.tut() ? 'Read down to hear the group. Read across to follow one instrument.'
+      const cue = lesson?.guide || (window.S88App.help.tut() ? 'Read down to hear the group. Read across to follow one instrument.'
         : !scene ? 'Choose NEW SCENE to put the current patterns in the song for four bars.'
         : step ? step.line+'  '+step.tip
         : linked.length ? 'Linked to '+where+'. UNLINK for different parts. COPY NOTES for different notes.'
-        : 'Read down a column for the group. Follow a row to see one track change.';
+        : 'Read down a column for the group. Follow a row to see one track change.');
       K.elide('song.cue', gx + 4, top + 28, textW, cue, 'g13', 'ui');
     }
   }
@@ -316,6 +326,10 @@ function draw(r) {
       const pc = (x.pc || [])[ti] != null ? (x.pc || [])[ti] : -1, pcw = pc >= 0 && vw > 30 ? (pc >= 9 ? 20 : 16) : 0;
       if (pcw) { G.fill(vx + 1, ty + 3, pcw - 2, 10, 'amber'); K.label('song.pc' + ti + '.' + k, vx + 1, ty + 8, pcw - 2, 'S' + (pc + 1), 'ink', 'small', 'center'); }
       if (dropped) G.icon('mute', vx + vw - 15 - (subs ? 16 : 0), ty + 3, ghost ? 'white' : 'ink');
+      if ((target==='cell.set' || target==='cell.copyNotes') && goal?.k===k && goal.t===ti) {
+        G.frame(xx,ty+1,ww,rowH-3,'ink',3);
+        G.frame(xx+1,ty+2,ww-2,rowH-5,'amber',2);
+      }
       if (trace && ti === track && pi === trace.pattern) G.fill(xx, ty + rowH - 3, ww, 2, k === focus ? 'white' : 'amber');
       if (vw > 16 && rowH >= 16) K.elide('song.cl' + ti + '.' + k, vx + 3 + pcw, ty + 8, vw - 6 - pcw - (subs ? 16 : 0) - (dropped ? 16 : 0), empty && vw > 78 ? p.name + '  EMPTY' : p.name, empty ? 'g11' : ghost ? 'white' : 'ink', 'small');
     });

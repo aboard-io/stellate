@@ -158,7 +158,7 @@
   {
    "name": "HELP AND THE TUTORIALS",
    "where": "the book on the top bar, and the status line",
-   "text": "The book at the right of the top bar opens this manual at the page you are on. Point at any control and press F1 (or ?) to read about that control: the manual opens at it, lit. BACK, or ESC, takes you back to the page you were on. While a tutorial is under way its step takes the status line at the bottom: do what it says and the next step shows. SKIP passes a step; STOP puts the tutorial away.",
+   "text": "Click the book to open the manual. Point at a control and press F1 or ? to find its entry. BACK or ESC returns to your work. Start THE RETURN in LEARN to build a piece from two notes. The strip at the bottom shows the next step. Click a page name there to go to it. In ARRANGE, look for the amber outline. Use the arrow to skip a step or X to end the tutorial and keep your song.",
    "cmds": [
     "help.open",
     "go.help",

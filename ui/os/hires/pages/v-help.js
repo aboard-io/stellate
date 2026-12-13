@@ -57,7 +57,7 @@ function layout(ch, w) {
     para('Each study starts a new piece. Save & Start keeps your current song in Files. Choose Leave to switch back or keep playing your new piece.', 'dim'); gap();
     for (const [key, title, about] of LESSONS) { L.push({ t: 'tut', kind: 'lesson', s: title, key }); para(about, 'dim', 24); gap(); }
     L.push({ t: 'h', s: 'TUTORIALS' }); gap();
-    para('Follow the strip at the bottom of the screen. It advances as you play. Use the arrow to skip a step or the X to leave your work open.', 'dim');
+    para('Follow the strip at the bottom. Click the page name there to find your next step. The arrow skips a step. The X ends the lesson and leaves your work open.', 'dim');
     gap();
     if (!H.tuts.length) para('(The tutorials are still loading.)', 'dim');
     for (const t of H.tuts) { L.push({ t: 'tut', s: t.title + '  (' + t.steps.length + ' STEPS)', key: t.key }); para(t.about, 'dim', 24); gap(); }
@@ -188,14 +188,29 @@ V.tutorialStrip = (y, w) => {
   const t = H.tut(); if (!t) return false;
   const s = H.step(), n = t.steps.length, at = Math.min(U.help.step, n);
   G.fill(0, y, w, 18, 'tip'); G.fill(0, y, w, 1, 'black');
-  G.icon('mHELP', 6, y + 3, 'ink', null, 12);
-  K.elide('tut.where', 22, y + 9, 150, t.title + ' ' + (s ? at + 1 : n) + '/' + n, 'select', 'small');
+  const count=(s?at+1:n)+'/'+n;
+  const part=s?.part, page=s?.page;
+  const action=part && H.partAction(part), args=part?{k:part.k,t:part.t}:{};
+  const back=action && C.can(action,args), copy=action==='cell.copyNotes';
+  let text=s?.text || t.finish || 'What would you change on a second listen? Save a version to come back to.';
+  if (back || (page && page!==U.page && C.get('go.'+page))) {
+    const label=back && part ? copy?'COPY NOTES':window.S88.song.tracks[part.t].name.slice(0,8)+' · '+(part.k+1) : V.page(page || '')?.name;
+    if (back && part) text=copy?'These notes are shared again. Choose COPY NOTES to change just section '+(part.k+1)+'.':
+      'Open '+label+' to work on the pattern in section '+(part.k+1)+'.';
+    K.button('tut.go',4,y+2,116,14,{cmd:back?action:'go.'+page,args:back?args:{},
+      label,icon:back?(copy?'dup':'pPattern'):V.page(page || '')?.icon,font:'small',primary:true,
+      tip:back?text:'Go to '+label+' for this step'});
+    K.label('tut.count',124,y+9,48,count,'select','small','center');
+  } else {
+    G.icon('mHELP', 6, y + 3, 'ink', null, 12);
+    K.elide('tut.where', 22, y + 9, 150, t.title+' '+count, 'select', 'small');
+  }
   const bw = s ? 24 : 66, bx = w - 28;
   K.button('tut.stop', bx, y + 2, 24, 14, { cmd: 'tutorial.stop', label: '', icon: 'windowClose', tip: s ? 'End tutorial' : 'Close tutorial' });
   if (s) K.button('tut.skip', bx - 4 - bw, y + 2, bw, 14, { cmd: 'tutorial.skip', label: '', icon: 'studyNext', tip: 'Skip this step' });
   else K.button('tut.save', bx - 4 - bw, y + 2, bw, 14, { cmd: 'file.saveAs', args: { checkName: true }, label: 'SAVE AS', icon: null, font: 'small', primary: true });
   const tx = 176, tw = bx - 4 - bw - 8 - tx;
-  K.elide('tut.step', tx, y + 9, tw, s ? s.text : t.finish || 'What would you change on a second listen? Save a version to come back to.', 'ink', 'ui');
+  K.elide('tut.step', tx, y + 9, tw, text, 'ink', 'ui');
   return true;
 };
 })();

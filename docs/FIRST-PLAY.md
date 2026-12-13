@@ -14,6 +14,12 @@ Choose Edit Notes to work on the original while the song plays, or Copy Notes to
 
 Arrange now offers Edit Notes in an empty opening. When a pattern fills the section an exact number of times, the guide can show that count. Copy Scene keeps the pattern shared. The guide then names the track and offers Copy Notes for the selected section. Check whether the player can predict the result before they press it.
 
+### Finding the next step
+
+The Return is available from the Arrange and Notes chapters as well as Learn. The tutorial strip offers a shortcut when a step needs another page. In Arrange, amber marks the next control, heading or cell. Hovering a pattern shows where an edit will be heard.
+
+The automated browser check followed the strip between pages, used the scene and cell menus, undid Copy Notes and returned from the opening to the ending. The [tutorial test](../tests/ui/help.js) checks that a note drawn in the opening cannot complete the ending step. During an independent session, watch whether the player notices the shortcut and can explain what will happen before choosing Copy Notes.
+
 ## Independent session still needed
 
 Use a fresh profile. Record the build and display size. Give the player this invitation and let them choose where to start.

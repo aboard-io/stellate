@@ -4,9 +4,14 @@
   "title": "THE RETURN",
   "page": "files",
   "about": "Make three sections from two notes. Let one voice fall silent, then bring it back with a different ending.",
+  "chapters": [
+   "arrange",
+   "notes"
+  ],
+  "finish": "Listen for the new ending. Save this version, then try a shorter middle.",
   "steps": [
    {
-    "text": "Save any music you want to keep. In FILES, open EMPTY SONG. It starts with one scene called LOOP.",
+    "text": "Save any work you want to keep. In FILES, open EMPTY SONG. Its first scene is LOOP.",
     "cmd": "song.init",
     "page": "files"
    },
@@ -31,6 +36,10 @@
        "v": 100
       }
      ]
+    },
+    "part": {
+     "k": 0,
+     "t": 2
     }
    },
    {
@@ -54,42 +63,50 @@
        "v": 100
       }
      ]
+    },
+    "part": {
+     "k": 0,
+     "t": 3
     }
    },
    {
-    "text": "In ARRANGE, read down the LOOP column. Those patterns play together as a scene. Set BARS to 2.",
+    "text": "In ARRANGE, set BARS to 2. How many times will each pattern play?",
     "cmd": "section.bars",
     "page": "arrange",
     "args": {
      "k": 0,
      "bars": 2
-    }
+    },
+    "guide": "Read down LOOP. KEYS and PAD play together. Each pattern lasts one bar."
    },
    {
-    "text": "Choose COPY SCENE. The second column starts with the same patterns. Give it a different job.",
+    "text": "Choose COPY SCENE. Listen for what stays the same as the second section begins.",
     "cmd": "section.copy",
     "page": "arrange",
     "args": {
      "k": 0
-    }
+    },
+    "guide": "A copy can choose different patterns. For now it plays the same two voices."
    },
    {
-    "text": "Click the KEYS cell in the second column. Choose REST. The low voice gets the middle to itself.",
+    "text": "Click the outlined KEYS cell in section 2. Choose REST.",
     "cmd": "cell.set",
     "page": "arrange",
     "args": {
      "k": 1,
      "t": 2,
      "p": -1
-    }
+    },
+    "guide": "Follow the KEYS row across. Resting here leaves PAD alone in the middle."
    },
    {
-    "text": "Click ADD beside SCENES. Pick LOOP to bring both voices back for four bars.",
+    "text": "Click ADD beside SCENES. Pick LOOP to bring back both voices.",
     "cmd": "section.append",
     "page": "arrange",
     "args": {
      "i": 0
-    }
+    },
+    "guide": "Add the opening scene again. The two sections will share its pattern choices."
    },
    {
     "text": "Click the first LOOP heading. Listen for the high voice to disappear and come back.",
@@ -97,19 +114,21 @@
     "page": "arrange",
     "args": {
      "k": 0
-    }
+    },
+    "guide": "The outlined scene at the end shares the opening. Look for the gap on KEYS."
    },
    {
-    "text": "Click KEYS in the last column. Choose COPY NOTES to give just the return its own ending.",
+    "text": "Click the outlined KEYS cell in section 3. Choose COPY NOTES.",
     "cmd": "cell.copyNotes",
     "page": "arrange",
     "args": {
      "k": 2,
      "t": 2
-    }
+    },
+    "guide": "Editing the shared pattern changes both ends. Copy its notes to change just the return."
    },
    {
-    "text": "In NOTES, draw one extra note near the end. Try a pitch close to the low voice.",
+    "text": "In NOTES, add one note near the end of the KEYS copy. Listen for it on each pass.",
     "cmd": "note.add",
     "page": "notes",
     "try": {
@@ -121,15 +140,21 @@
        "v": 90
       }
      ]
+    },
+    "part": {
+     "k": 2,
+     "t": 2,
+     "separate": true
     }
    },
    {
-    "text": "In ARRANGE, click the first LOOP again. Does your new note make the return feel final?",
+    "text": "Click the first LOOP again. Does the new note make the return feel final?",
     "cmd": "section.launch",
     "page": "arrange",
     "args": {
      "k": 0
-    }
+    },
+    "guide": "Follow KEYS from left to right. Find the opening, the rest and the new ending."
    }
   ]
  },
@@ -498,7 +523,7 @@
     }
    },
    {
-    "text": "On NOTES, draw a power chord: an E and the B above it, together, four steps long. Draw a few across the bar.",
+    "text": "In NOTES, draw a power chord with E and the B above it. Try holding both for four steps.",
     "cmd": "note.add",
     "page": "notes",
     "try": {
@@ -571,7 +596,7 @@
     "page": "arrange"
    },
    {
-    "text": "Choose the first section and press REPEAT. Both sections use the same scene. Change a pattern choice in one and both will follow.",
+    "text": "Select the first section and press REPEAT. Both sections now share one scene.",
     "cmd": "section.ghost",
     "page": "arrange",
     "try": {

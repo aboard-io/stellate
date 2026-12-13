@@ -108,6 +108,46 @@ module.exports = (H, assert) => {
     const all = Object.keys(window.S88G.ICONS).filter(n => !named.has(n));
     assert.deepStrictEqual(all, [], 'icons with no entry (each drawing\'s is:, tools/icons/src; node tools/make_icons.mjs)');
   };
+  T['help: The Return follows the intended pattern through a detour and Undo'] = async () => {
+    await ready();
+    const original=V.clone(M.song);
+    try {
+      C.exec('tutorial.start',{key:'return'}); H.frames(1);
+      const t=A.help.tut(), last=t.steps.findIndex(s=>s.part?.separate);
+      assert(last>0);
+      for(let i=0;i<last;i++){
+        const s=A.help.step();
+        if (U.page!==s.page) {
+          assert.strictEqual(H.hit('tut.go').cmd,'go.'+s.page);
+          H.clickId('tut.go'); H.frames(1);
+          assert.strictEqual(U.page,s.page);
+        }
+        if (s.guide) assert(H.texts.some(x=>x.s===s.guide),s.guide);
+        await C.exec(s.cmd,{...s.try,...s.args},{confirmed:true}); H.frames(2);
+        assert.strictEqual(U.help.step,i+1);
+      }
+      const s=A.help.step();
+      assert(!H.hit('tut.go'));
+      V.undo(); H.frames(2);
+      assert.strictEqual(H.hit('tut.go').cmd,'cell.copyNotes');
+      H.clickId('tut.go'); H.frames(2);
+      assert.strictEqual(U.help.step,last);
+      assert(!H.hit('tut.go'));
+      const copy=V.clone(M.song);
+      C.exec('cell.editNotes',{k:0,t:2}); H.frames(2);
+      C.exec('note.add',s.try); H.frames(2);
+      assert.strictEqual(U.help.step,last,'a note in the opening does not finish the return');
+      V.undo(); H.frames(2);
+      assert.deepStrictEqual(M.song,copy);
+      C.exec('track.select',{t:3}); H.frames(2);
+      assert.strictEqual(H.hit('tut.go').cmd,'cell.editNotes');
+      H.clickId('tut.go'); H.frames(2);
+      assert.strictEqual(A.help.partAction(s.part),null);
+      assert.deepStrictEqual(M.song,copy,'returning to the pattern leaves the song unchanged');
+      C.exec('note.add',s.try); H.frames(2);
+      assert.strictEqual(U.help.step,last+1);
+    } finally { C.exec('tutorial.stop'); C.exec('transport.stop'); V.setSong(original); H.frames(2); }
+  };
   T['help: each tutorial, played step by step, makes its song'] = async () => {
     await ready();
     assert.ok(A.help.tuts.length >= 3, 'three first songs');

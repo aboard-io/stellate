@@ -42,7 +42,7 @@ const blocks = () => FAMILIES.map(f => {
       params: d.params.map(([n, def, lo, hi]) => n.toUpperCase() + ' ' + num(lo) + ' TO ' + num(hi) + ' (' + num(def) + ')').join(', ') }; }) };
 });
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], tuts: [], ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], tuts: [], ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -60,9 +60,17 @@ const chapterOfPage = key => Object.keys(PARTS).find(k => PARTS[k].page === key 
 // ---- the tutorials: a step is done when its command runs (with the arguments it names, if it names any)
 H.tut = () => H.tuts.find(t => t.key === U.help.tut) || null;
 H.step = () => { const t = H.tut(); return t && U.help.step < t.steps.length ? t.steps[U.help.step] : null; };
+// A note belongs to a pattern, even if the transport is in another section.
+H.partAction=({k,t,separate})=>{
+  const song=window.S88.song, target=window.S88Edits.sceneOf(song,k)?.pats[t];
+  if (separate && target!=null && target>=0 && A.patternPlaces(song,t,target).length>1) return 'cell.copyNotes';
+  if (U.page!=='notes' || U.track!==t || target==null || target<0 || A.patternIndex(t)!==target) return 'cell.editNotes';
+  return null;
+};
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
 const meets = (s, id, args) => {
   if (!(s.cmds || [s.cmd]).includes(id)) return false;
+  if (s.part && H.partAction(s.part)) return false;
   if (s.bar!=null && Math.floor(args.step/16)+1!==s.bar) return false;
   if (s.clipBar!=null) {
     const q=A.vid.cues(window.S88.song)[args.k ?? A.vid.ui().cue];
