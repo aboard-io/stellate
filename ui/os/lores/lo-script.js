@@ -154,7 +154,11 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
       else if (frame && draft) {
         const h=Math.round(width*frame.h/frame.w);
         V.pixelView(draft,frame,left,y+28,width,h);
-        K.elide('lo.sp.cost',left,y+35+h,width,(frame.testCard?'BARS ':'')+frame.cost+' / '+frame.budget,frame.cost>frame.budget?'recDk':'ink','small');
+        const load=frame.cost/frame.budget, over=load>1;
+        const percent=over ? Math.ceil(load*100) : Math.round(load*100);
+        K.elide('lo.sp.cost',left,y+34+h,width,(frame.testCard?'BARS ':'SOLO ')+percent+'% VSE',over?'recDk':'ink','small');
+        G.fill(left,y+39+h,width,3,'g9');
+        G.fill(left,y+39+h,Math.round(width*Math.min(1,load)),3,over?'rec':'select');
       } else K.elide('lo.sp.target',left,y+42,width,'CHANNEL '+(pixel.ch+1),'ink','small');
       if (draft && frame?.compare) LO.btn('lo.sp.fx',left+30,r.y+r.h-27,width-62,26,{cmd:'spl.picture',
         args:{bypass:!draft.bypass},label:'FX',icon:null,on:!draft.bypass,tip:'Turn the pixel effect off or on for this preview'});

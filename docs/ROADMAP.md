@@ -42,7 +42,7 @@
 - [x] Read optional titles, icons, listening notes and credits from SPL headers. Choose icons on either display and show them in the script library. All 24 transition files include a listening note and pad art.
 - [x] Move all eight factory voices, including the drawbar organ, into [SPL voices](../ui/spl/voices). Verify DSP cost, waveform samples and source editing.
 - [x] Pair three original studies of rhythm, voice leading and synthesis with [listening notes](LISTENING.md), sources and open composing tasks.
-- [ ] Publish the studies with the approved release.
+- [x] Publish the studies in [release 3](https://3.stellate.app/). Matched all 13 live lesson files against commit `e37c0917`.
 - [x] Select [twelve starting points](../ui/spl/first.txt) by listening across instruments, effects, transformations, pieces and studies. Keep the wider library browsable.
 
 ## Compose a whole piece
@@ -134,6 +134,7 @@
 - [x] Define the 40 Linear, Bar and Clock variations in [three SPL files](../ui/spl/README.md#turn-an-edge-or-a-clock). Compare both video sizes with the original shapes and use the same ramp in Design and Wipes.
 - [x] Move the remaining 300 wipe shapes into [SPL](../ui/spl/README.md#make-a-nine-slat-wipe). Compare all 372 maps with the original renderer at both sizes, keep the cue names and check an edited variant after reload. Dispatch pixel operations once per scanline.
 - [x] Port the round [Tunnel](../ui/spl/README.md#fly-through-a-tube) to 58 editable VSE instructions. [Compare](../tests/vse88.test.mjs) all RGBA bytes across 64 frames at both sizes, including rotated palettes, rings and checks. Keep native for the other textures and shapes and its lower cost (3 vs 4 cycles per pixel). Local Node/Wasm median tick times at 320 and 384 pixels were 1.05 and 1.36 ms native, 2.12 and 2.74 ms SPL, over 100 measured frames after 20 warmups with one channel, seed 2 and speed 64.
+- [x] Port Cycle’s diamond and square fields to [Diamonds](../ui/spl/README.md#turn-a-diamond-into-a-square). Compare every RGBA byte over 96 frames at both widths. Verify touch edits, Run and Undo. The 55 instructions cost three cycles per pixel in addition to mixing. Native Cycle charges only for mixing. Local Node/Wasm median tick times at 320 and 384 pixels were 0.62 and 0.78 ms native, 0.83 and 1.07 ms SPL. Measured 100 frames after 20 warmups with one channel, seed 2, speed 64 and the patch’s initial settings.
 - [ ] Review the [chip and language plan](archive/2026-12-12/PLAN-MICROCODE-SPL.md) against the running engine. Move remaining suitable native effects and picture operations onto the chips. Compare cost, timing and output for each.
 - [x] Share command arguments across the browser, console and editors. Check spelling while typing. Complete local, chip and imported names with [Tab on both displays](../ui/spl/README.md#complete-a-word). Trace [Tremolo from SPL to the DSP](ARCHITECTURE.md#from-source-to-the-dsp).
 - [x] Share [editing rules](../ui/os/app/spl-editor.js) and [the source field](../ui/os/hires/spl-editor.js) across Script, Design and Genre Code. Check hook signatures, hide stale previews and preserve selections when an edit exceeds the size limit.

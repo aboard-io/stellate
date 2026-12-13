@@ -458,6 +458,7 @@ window.S88App.splFiles = {
     "80-vector",
     "bloom",
     "chart",
+    "diamonds",
     "flip",
     "iris",
     "kaleidoscope",
@@ -1146,6 +1147,11 @@ window.S88App.splMetadata = {
     "title": "Growing chart",
     "icon": "eqBands",
     "about": "Watch the bars rise in sequence. Move Rise from four beats to eight and compare the timing."
+  },
+  "pictures/diamonds": {
+    "title": "Diamonds",
+    "icon": "quarterTurn",
+    "about": "Try a station break. Turn Drift down to centre the picture, switch to squares and cut the colours into broad bands."
   },
   "pictures/flip": {
     "title": "FLIP",

@@ -197,6 +197,16 @@ Find the node named `depth`. Dividing by the distance from the centre packs the 
 
 With Twist at zero, Opening at six pixels and Rings off, this draws the standard round Tunnel. Use the native source for other shapes, stripes, bricks or dots. It also saves one cycle per pixel.
 
+### Turn a diamond into a square
+
+Open [Diamonds](pictures/diamonds.spl) and pause the preview. Set **Drift** to zero and **Bands** to eight. Look at the top corner. Switch **Square** on. Where did the point go?
+
+The two shapes share a centre. The node named `diamond` adds the horizontal and vertical distances from it. The node named `square` takes the larger distance. On the vertical axis those answers agree. Moving sideways from the top of a square leaves the colour unchanged until the horizontal distance wins.
+
+Set **Bands** to one for a smooth gradient. Play the picture and raise **Drift**. The centre travels twice across for every three vertical swings. Try it under a station title. On touch, scroll down one row to reach Bands.
+
+The **Solo** meter shows the share of the video chip’s frame budget used by this preview alone. **Run** puts the patch on the selected channel. Check the full mix in Video. If you need more room, native Cycle with Shape set to Diamond or Square saves three cycles per pixel. To match the opening picture, use four rings, Miami, Drift 80 and eight bands.
+
 ### Put a shot over a presenter’s shoulder
 
 Run **Station ident** on channel 1 with another picture on channel 2. Open [Over the shoulder](pictures/shoulder.spl) and press **Preview**. The station shrinks into the upper right. Press **Run** to see the scene behind it. The ident already uses Key. For other sources choose Key so the empty part of the frame shows the next channel.

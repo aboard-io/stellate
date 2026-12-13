@@ -1542,7 +1542,7 @@ module.exports = (H, assert) => {
     const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, X=window.S88Pix;
     try {
       await C.exec('song.init',{}, {confirmed:true});
-      for (const [file,name,cycles] of [['rings','CYCLE',1],['plasma','PLASMA',2],['tunnel','TUNNEL',4],['munching-squares','MUNCHING SQUARES',1],['mirror','MIRROR',1],['flip','FLIP',1],['kaleidoscope','KALEIDOSCOPE',1],
+      for (const [file,name,cycles] of [['rings','CYCLE',1],['diamonds','DIAMONDS',3],['plasma','PLASMA',2],['tunnel','TUNNEL',4],['munching-squares','MUNCHING SQUARES',1],['mirror','MIRROR',1],['flip','FLIP',1],['kaleidoscope','KALEIDOSCOPE',1],
         ['shoulder','SHOULDER',2],['monitor-wall','MONITOR WALL',2],['key-shadow','KEY SHADOW',2]]) {
         const {src}=await A.splOpen('pictures/'+file), before=json(M.song);
         const factory=A.DESIGN_PIC_OWN.find(o=>o.name===name);

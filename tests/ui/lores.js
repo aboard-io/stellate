@@ -540,6 +540,31 @@ module.exports = (H, assert) => {
       });
     } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
   };
+  T['lo-res: SCRIPT shows the solo budget and applies the Diamonds controls by touch'] = async () => {
+    const A=window.S88App, saved={...U.spl}, tool=U.design.tool, start=V.clone(M.song), vid=A.vid;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true});
+      await lores(async()=>{
+        LO.go('script'); await C.exec('spl.open',{name:'pictures/diamonds',preview:true});
+        const before=json(), d=()=>A.pixelDraft();
+        assert(await H.until(()=>d()?.frame)); tapId('lo.sp.play'); H.frames(2);
+        const frame=d().frame, pixels=frame.rgba.slice();
+        assert(H.texts.some(t=>t.s==='SOLO '+Math.round(100*frame.cost/frame.budget)+'% VSE'));
+        assert.deepStrictEqual([0,1,2,3].map(k=>d().knobs[k]),[48,0,80,56]);
+        tapId('lo.sp.pixel.1'); assert(await H.until(()=>!d().busy && d().knobs[1]===255));
+        assert(d().frame.rgba.some((v,i)=>v!==pixels[i]));
+        tapId('lo.sp.controls.sb.dn');
+        const h=hit('lo.sp.pixel.3');
+        tap(h.x+1,h.y+h.h/2); assert(await H.until(()=>!d().busy && d().knobs[3]<8));
+        assert.strictEqual(json(),before);
+        const knobs=[0,1,2,3].map(k=>d().knobs[k]);
+        tapId('lo.sp.run'); assert(await H.until(()=>vid.chan(M.song,0).gen==='USER'));
+        assert.deepStrictEqual(vid.knobs(M.song,0).slice(0,4),knobs);
+        V.undo(); assert.strictEqual(json(),before);
+      });
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
   T['lo-res: SCRIPT switches the Sundown reflection and slides Swell by touch'] = async () => {
     const A=window.S88App, saved={...U.spl}, tool=U.design.tool, start=V.clone(M.song), vid=A.vid;
     try {

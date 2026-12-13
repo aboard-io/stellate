@@ -311,6 +311,33 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
     m._vse_tick(); return m._vse_checksum();
   };
   [['MIRROR', 1], ['FLIP', 2], ['KALEIDOSCOPE', 3]].forEach(([nm, look]) => check(runClip(look, null) === runClip(0, own(nm, 'FX').prog), nm + ' in microcode is the clip\'s MIRROR ' + look + ', pixel for pixel'));
+  // Cycle rotates a palette over an index field. Diamonds moves the index
+  // instead. Check the resulting colours after the same pitch and frame offset.
+  const diamonds=own('DIAMONDS','GEN');
+  check(diamonds.cost===3 && diamonds.prog.px.length<=64,'Diamonds fits three cycles per pixel');
+  const diamondFrames=(user,wide,seed,speed,note,palette,density,square,drift,bands)=>{
+    m._vse_size(wide); m._vse_init(30);
+    set(0,P.GEN,user ? 14 : GEN.CYCLE); set(0,P.SEED,seed); set(0,P.SPEED,speed); set(0,P.FADER,255);
+    const controls=user ? [density,square,drift,bands]
+      : [1+(density>>4),square>=128?3:2,palette,drift,bands<8?0:1+(bands>>3)];
+    controls.forEach((v,k)=>set(0,P.K0+k,v));
+    if (user && !m._vse_prog(0,0,put({...diamonds.prog,pal:palette}))) throw Error('Diamonds refused');
+    if (note>=0) m._vse_note_on(0,note,100);
+    const bytes=m._vse_w()*m._vse_h()*4, frames=[];
+    if (m._vse_next_cost()!==(user?4:1)*bytes/4) throw Error('Diamonds cost');
+    for (let i=0;i<12;i++) {
+      if (!m._vse_tick()) throw Error('Diamonds dropped a frame');
+      const ptr=m._vse_rgba();
+      frames.push(Buffer.from(m.HEAPU8.subarray(ptr,ptr+bytes)));
+    }
+    return frames;
+  };
+  for (const wide of [0,1]) for (const args of [[2,64,-1,7,48,0,80,56],[0,17,12,0,0,128,0,0],
+      [7321,133,63,5,47,127,141,8],[2147483647,255,127,8,255,255,255,255]]) {
+    const native=diamondFrames(false,wide,...args), patch=diamondFrames(true,wide,...args);
+    check(native.every((frame,i)=>frame.equals(patch[i])) && !native[0].equals(native.at(-1)),
+      'Diamonds matches Cycle at '+m._vse_w()+' pixels, seed/speed/note/palette/density/square/drift/bands '+args);
+  }
   // Same round tube, with its source editable in SPL. Compare every RGBA byte,
   // including the black centre after pitch rotates the rest of the palette.
   const tube=own('TUNNEL','GEN');
