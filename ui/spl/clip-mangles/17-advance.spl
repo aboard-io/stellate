@@ -1,0 +1,5 @@
+# @title Advance
+# @icon rx:PICKUP
+# @about Move the start one sixteenth later on each pass.
+
+vid.mangle hold=0 stride=1

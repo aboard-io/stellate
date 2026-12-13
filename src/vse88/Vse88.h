@@ -168,6 +168,11 @@ struct ClipClock {
   static constexpr int64_t step = 65536;
   int age = -1, rate = 100, offset = 0, repeat = 0;
   bool reverse = false, hold = false;
+  int stride = 0;
+  bool alternate = false, flip = false;
+  int window() const { return repeat ? repeat : (stride || alternate || flip ? 4 : 0); }
+  int64_t pass() const;
+  bool mirrors(bool base) const { return base != (flip && (pass() & 1)); }
   int64_t at(int64_t period, bool stop, int scale = 1) const;
 };
 int64_t scenePosition(const Scene &sc, const ClipClock &clock);

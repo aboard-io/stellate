@@ -95,7 +95,7 @@ interface VidChannel {
 interface VidMaster { trails: number; echo: number; echoMix: number; pulse: number; depth: number; scan: number; screen: string; aa: string; strobe?: number; [k: string]: unknown }
 /** a cue of the video lane: at a bar, a channel cut or wiped in or out (its wipe's edge: SOFT, BORDER, colour, REVERSE) */
 /** (the schema fills in the edge: soft, border, bcol, rev) */
-interface VidMangle { rate:number; offset:number; repeat:number; reverse:number; hold:number; mirror:number; crop:number; cycle:number; bypass:number }
+interface VidMangle { stride:number; alternate:number; flip:number; rate:number; offset:number; repeat:number; reverse:number; hold:number; mirror:number; crop:number; cycle:number; bypass:number }
 interface VidCue { join?:number; mangle?:VidMangle; slot?: number; bar: number; ch: number; do: string; wipe: number; beats: number; soft: number; border: number; bcol: number; rev: number; text?: string }
 /** a clip: frames of indexes into a palette, run-length coded, base64; its card's fields */
 interface VidClip {

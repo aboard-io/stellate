@@ -1,0 +1,5 @@
+# @title Bounce
+# @icon rx:REVERSE
+# @about Play the loop forward, then backward.
+
+vid.mangle hold=0 alternate=1

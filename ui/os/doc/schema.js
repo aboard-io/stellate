@@ -216,7 +216,7 @@ function build(M) {
   S.vidMaster = obj({ trails: int(0, 255, 0), echo: int(0, 60, 0), echoMix: int(0, 255, 128), strobe: int(0, 4, 0), pulse: int(0, 3, 0), depth: int(0, 64, 32), scan: int(0, 255, 0),
     screen: oneOf(['SHARP', 'SOFT', 'TV'], 'SHARP'), aa: oneOf(['OFF', 'LOW', 'HIGH'], 'LOW') }); // (aa: ANTIALIAS, 43.36: the chip smooths the picture's edges)
   const clipVariation = obj({ rate:int(25,400,100), offset:int(0,255,0), repeat:int(0,256,0), reverse:bit(0),
-      hold:bit(0), mirror:bit(0), crop:int(100,400,100), cycle:int(0,64,0), bypass:bit(0) });
+      stride:int(-256,256,0), alternate:bit(0), flip:bit(0), hold:bit(0), mirror:bit(0), crop:int(100,400,100), cycle:int(0,64,0), bypass:bit(0) });
   // a cue (43.8, the video lane): at a bar, a channel cut or wiped in or out over beats, a wipe from the pattern generator's 372
   S.vidCue = obj({
     join: bit(0),

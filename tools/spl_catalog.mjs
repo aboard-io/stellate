@@ -93,7 +93,7 @@ for (const path of programs) {
     }
     try {
       const args=ctx.window.S88Pix.literalArgs(cmd.args);
-      const ranges={rate:[25,400],reverse:[0,1],repeat:[0,256],hold:[0,1],offset:[0,255],
+      const ranges={stride:[-256,256],alternate:[0,1],flip:[0,1],rate:[25,400],reverse:[0,1],repeat:[0,256],hold:[0,1],offset:[0,255],
         mirror:[0,1],cycle:[0,64],crop:[100,400],reset:[0,1]};
       for (const [key,v] of Object.entries(args)) {
         const r=Object.hasOwn(ranges,key) && ranges[key];

@@ -87,15 +87,23 @@ module.exports = (H, assert) => {
         }
         C.exec('vid.place',{ch:0,bar,slot});
       }
+      // The last two cuts trade sides halfway through the bar, including
+      // a still with a source period much shorter than the pass.
+      for (const k of [38,39]) C.exec('vid.mangle',{k,repeat:8,flip:1});
       C.exec('vid.solo',{ch:0});
       V.setSong(await H.L.songFromPNG(await H.L.songPNG('CUTS')));
       C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
       const preview={}, capture=await standIn(preview)({});
       for(let bar=0;bar<40;bar++){
-        C.exec('vid.scrub',{step:bar*16+8}); vid.step(3);
+        C.exec('vid.scrub',{step:bar*16+4}); vid.step(3);
         capture.frame(vid.rgba(),bar);
       }
       assert.strictEqual(new Set(preview.frames.map(f=>f.h)).size,40);
+      for (const k of [38,39]) {
+        C.exec('vid.scrub',{step:k*16+8}); vid.step(3);
+        capture.frame(vid.rgba(),k+2);
+        assert.notStrictEqual(preview.frames[k].h,preview.frames[k+2].h);
+      }
       M.offline=offline;
       const previous=M.lateSteps;
       try {
@@ -107,7 +115,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(seen.frames.length,plan.frames);
       for (let k=0;k<40;k++) {
         for (let frame=plan.frameOfBar(k);frame<plan.frameOfBar(k+1);frame++)
-          assert.strictEqual(seen.frames[frame].h,preview.frames[k].h,'picture at bar '+(k+1)+', frame '+frame);
+          assert.strictEqual(seen.frames[frame].h,preview.frames[k>=38 && frame-plan.frameOfBar(k)>=seen.cfg.fps/2?k+2:k].h,'picture at bar '+(k+1)+', frame '+frame);
       }
     } finally {
       if (prior) M.offline=prior; else delete M.offline;

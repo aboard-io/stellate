@@ -41,15 +41,18 @@ function placement(s,ch,bar) {
   const opening=!edges.length && bar>0 && !layer.mute && layer.fader>0;
   return {edge,opening,room:cues.length+(edge?0:1)+(opening?1:0)<=vid.MAX_CUES};
 }
-const normalClip={rate:100,offset:0,repeat:0,reverse:0,hold:0,mirror:0,crop:100,cycle:0,bypass:0};
+const normalClip={stride:0,alternate:0,flip:0,rate:100,offset:0,repeat:0,reverse:0,hold:0,mirror:0,crop:100,cycle:0,bypass:0};
 /** @type {Record<keyof VidMangle,number[]>} */
-const clipRanges={rate:[25,400],offset:[0,255],repeat:[0,256],reverse:[0,1],hold:[0,1],mirror:[0,1],crop:[100,400],cycle:[0,64],bypass:[0,1]};
+const clipRanges={stride:[-256,256],alternate:[0,1],flip:[0,1],rate:[25,400],offset:[0,255],repeat:[0,256],reverse:[0,1],hold:[0,1],mirror:[0,1],crop:[100,400],cycle:[0,64],bypass:[0,1]};
 const clipKeys=/** @type {(keyof VidMangle)[]} */ (Object.keys(clipRanges));
 vid.mangleText=q=>{
   const m=q.mangle;
   if (!m) return '';
+  const changing=m.stride || m.alternate || m.flip;
+  const repeat=m.repeat || (changing?4:0);
   return [m.bypass?'BYPASSED':'',m.rate!==100?m.rate+'%':'',m.offset?'+'+m.offset+' STEPS':'',
-    m.repeat?'REPEAT '+(m.repeat/4)+' BEAT'+(m.repeat===4?'':'S'):'',m.reverse?'REVERSE':'',
+    repeat?'REPEAT '+(repeat/4)+' BEAT'+(repeat===4?'':'S'):'',
+    m.stride?'STEP '+(m.stride>0?'+':'')+m.stride:'',m.alternate?'BOUNCE':'',m.flip?'FLIP EACH PASS':'',m.reverse?'REVERSE':'',
     m.hold?'HOLD':'',m.mirror?'MIRROR':'',m.crop!==100?'CROP '+m.crop+'%':'',
     m.cycle?'CYCLE '+m.cycle:''].filter(Boolean).join('   ');
 };
@@ -211,7 +214,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       return vid.setOps(c.s,['cues',a.k],next);
     } },
   { id:'vid.mangle',label:'MANGLE',icon:'flip',
-    args:{k:'int?',value:'int?',reset:'int?',rate:'int?',offset:'int?',repeat:'int?',reverse:'int?',hold:'int?',mirror:'int?',crop:'int?',cycle:'int?',bypass:'int?'},
+    args:{k:'int?',value:'int?',reset:'int?',stride:'int?',alternate:'int?',flip:'int?',rate:'int?',offset:'int?',repeat:'int?',reverse:'int?',hold:'int?',mirror:'int?',crop:'int?',cycle:'int?',bypass:'int?'},
     tip:'Change this clip without editing its scene. Timing uses sixteenths.',
     get:()=>0,opts:()=>['MANGLE',...vid.mangleItems(0).map(it=>it.label || '')],
     when:(c,a)=>{
@@ -231,7 +234,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const resetOnly=args.reset && !clipKeys.some(key=>args[key]!=null);
       // Bypass alone has no effect on a plain scene. A saved variation
       // can be bypassed even when there are no other local settings.
-      const changed=clipKeys.some(key=>(base || key!=='bypass') && m[key]!==(base??normalClip)[key]);
+      const changed=clipKeys.some(key=>(base || key!=='bypass') && m[key]!==(base?.[key]??normalClip[key]));
       if (!resetOnly && changed) next.mangle=m;
       else delete next.mangle;
       const ui=vid.ui();

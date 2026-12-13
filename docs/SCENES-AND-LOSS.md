@@ -10,16 +10,17 @@ Select a cut or wipe-in to see the scene name and clip count. **Edit Scene** cha
 
 **Mangle** changes just the selected appearance. Try **Backspin** on a second clip of the same scene. Its first beat plays backward at double speed, mirrored. **Bypass** shows the original and **Restore** brings back your changes. Combine speed, offset, repeat, reverse, hold, mirror, crop and colour cycling in [SPL](../ui/spl/README.md#change-one-video-clip).
 
+**Each Pass** changes the loop as it plays. In **Mangle**, pick **Bounce** to play a beat forward and back. Add **Advance** to move the starting point one sixteenth each time. Choose **Trade Sides** to reflect a still or animation on alternate passes. Pick any repeat length before or after these changes. **Same Each Pass** switches them off and keeps an explicit repeat.
+
 **Save Variation** makes an editable scene with the clip’s Mangle settings. The current appearance switches to the copy. Its cut or wipe stays put. Click the clip count beside the name to visit any linked appearance by layer and bar. A layer default counts when it supplies an opening picture.
 
-The sequence stores up to 8,000 events across four layers and 1,000 bars. We tested 40 independent scenes placed twice each, reloaded the song and compared the rendered frames in reverse order. A separate test reopens 40 alternating Paint and Motion scenes and compares all 1,200 frames sent to the encoder with the expected images. It uses static scenes to detect a cut that lands even one frame late.
+The sequence stores up to 8,000 events across four layers and 1,000 bars. We tested 40 independent scenes placed twice each, reloaded the song and compared the rendered frames in reverse order. A separate test reopens 40 alternating Paint and Motion scenes and compares all 1,200 frames sent to the encoder with the expected images. The last two scenes trade sides halfway through each bar to check that a pass lands on the right frame.
 
 **Layer controls** — Click an eye to show or hide a layer. Select its number to adjust Solo, Opacity and Blend below the timeline. Amber bars indicate the load on each layer when the chip falls behind. Stop playback and choose **Cache Preview** to loop up to four seconds of the clean ruler picture at the project frame rate. The preview is silent and disappears on the next edit.
 
 **Next steps**
 
-1. Vary the transformation on each pass.
-2. Import existing channel settings, cues and wipes into the sequence. Compare a frame before, during and after each transition. Keep Blocks accessible as a separate broadcast playlist while it still supplies wall-clock scheduling, announcements and automatic rotation. Retire that editor when a playlist of scenes covers those jobs and existing schedules can be opened.
+Import existing channel settings, cues and wipes into the sequence. Compare a frame before, during and after each transition. Keep Blocks accessible as a separate broadcast playlist while it still supplies wall-clock scheduling, announcements and automatic rotation. Retire that editor when a playlist of scenes covers those jobs and existing schedules can be opened.
 
 Check each stage with pointer, keyboard, touch, Undo, save and reopen. A first-time player should be able to put a painted title over a moving scene and shorten it without learning about generator selection or channel assignment.
 

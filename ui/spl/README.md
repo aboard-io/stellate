@@ -367,8 +367,10 @@ Select a clip entrance in Sequence. Try `vid.mangle repeat=4 reverse=1 offset=2 
 
 To add a menu choice, copy [Backspin](clip-mangles/14-backspin.spl) into [clip-mangles](clip-mangles) under a new name. Give it a title, icon and short description. Write one `vid.mangle` command with literal integers. Omit `k` so it follows the selection. Run `npm run spl:index` and `npm run spl:check`.
 
-- Set `rate` in percent (25–400), `offset` (0–255) and `repeat` (0–256) in sixteenths. Zero repeat uses the full scene. Use `reverse=1` to read the window backward or `hold=1` to stop on the last image.
+- Set `rate` in percent (25–400), `offset` (0–255) and `repeat` (0–256) in sixteenths. Zero repeat uses the full scene unless a pass changes. Use `reverse=1` to read the window backward or `hold=1` to stop on the last image.
 - Use `mirror=1` for a horizontal flip, `crop` (100–400 percent) for a closer view and `cycle` (0–64 palette entries per beat) to shift colours. Index zero stays fixed.
+- Set `alternate=1` to change direction on every pass, `flip=1` to swap left and right, and `stride` (−256 to 256) to move the loop start by that many sixteenths per pass. With these controls, zero repeat means one beat. A shorter source wraps inside that beat. Hold stops the changes.
+- Try `vid.mangle reset=1 repeat=4 stride=1 alternate=1` on an animation. Watch steps 1–4 forward, 5–2 backward, then 3–6 forward. Use `stride=-1` to walk the other way.
 - Settings accumulate. Use `reset=1` to start from the original. In a script, `k` selects a zero-based cue index. Compare with `bypass=1` and return with `bypass=0`.
 
 Use `vid.saveVariation k=1` after changing a clip. It copies the artwork and saves those settings with the new scene. The selected clip uses the copy and keeps its transition. Later placements start with the saved settings. Use `vid.mangle k=1 reset=1` to return to them or `vid.mangle k=1 bypass=1` to see the original artwork. To visit the second event on layer one, use `vid.findClip k=1 ch=0` if that event belongs to the layer.

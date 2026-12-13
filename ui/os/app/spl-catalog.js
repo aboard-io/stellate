@@ -499,7 +499,11 @@ window.S88App.splFiles = {
     "12-crop",
     "13-cycle",
     "14-backspin",
-    "15-reset"
+    "15-reset",
+    "16-bounce",
+    "17-advance",
+    "18-reflect",
+    "19-fixed"
   ],
   "mangles": [
     "acid",
@@ -1104,6 +1108,26 @@ window.S88App.splMetadata = {
     "title": "Reset clip",
     "icon": "pVid",
     "about": "Remove all changes to this appearance."
+  },
+  "clip-mangles/16-bounce": {
+    "title": "Bounce",
+    "icon": "rx:REVERSE",
+    "about": "Play the loop forward, then backward."
+  },
+  "clip-mangles/17-advance": {
+    "title": "Advance",
+    "icon": "rx:PICKUP",
+    "about": "Move the start one sixteenth later on each pass."
+  },
+  "clip-mangles/18-reflect": {
+    "title": "Trade sides",
+    "icon": "flip",
+    "about": "Swap left and right on alternate passes. Works on stills too."
+  },
+  "clip-mangles/19-fixed": {
+    "title": "Same each pass",
+    "icon": "loop",
+    "about": "Keep the repeat and turn off its changes."
   },
   "effects/echo": {
     "title": "Echo",
@@ -1822,6 +1846,10 @@ window.S88App.clipTools = [
   {"name":"13-cycle","args":{"cycle":8}},
   {"name":"14-backspin","args":{"reset":1,"reverse":1,"rate":200,"repeat":4,"mirror":1}},
   {"name":"15-reset","args":{"reset":1}},
+  {"name":"16-bounce","args":{"hold":0,"alternate":1}},
+  {"name":"17-advance","args":{"hold":0,"stride":1}},
+  {"name":"18-reflect","args":{"hold":0,"flip":1}},
+  {"name":"19-fixed","args":{"flip":0,"alternate":0,"stride":0}},
 ];
 window.S88App.panelTools = [
   {"name":"accent","label":"Moving accents","tip":"Shift the emphasis without moving a note. Count chords as one attack.","pitched":false},

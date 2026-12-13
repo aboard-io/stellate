@@ -601,13 +601,13 @@ function cueStrip(x, y, w, h, s) {
     K.elide('vid.tl.name',x+336,yy+36,w-472,name || 'SCENE','ink','ui');
     linkedClips(s,ch.clip,x+w-130,yy+26,k);
     K.menuButton('vid.tl.mangle',x+10,yy+52,122,20,{cmd:'vid.scenes',icon:'flip',label:'MANGLE',
-      menuW:224,tip:'Change only this appearance. Combine choices or reset the clip.',
+      menuW:176,cols:2,tip:'Change only this appearance. Combine choices or reset the clip.',
       items:()=>{
         const items=/** @type {MenuItem[]} */ ([]);
         let last='';
         vid.mangleItems(k).forEach((entry,i)=>{
           const args=window.S88App.clipTools[i].args;
-          const group=args.reset?'VARIATIONS':args.mirror || args.crop || args.cycle?'PICTURE':
+          const group=args.stride!=null || args.alternate!=null || args.flip!=null?'EACH PASS':args.reset?'VARIATIONS':args.mirror || args.crop || args.cycle?'PICTURE':
             args.repeat!=null || args.offset!=null || args.hold!=null?'LOOP':'SPEED AND DIRECTION';
           if (last!==group) items.push({sep:true,label:group});
           last=group;

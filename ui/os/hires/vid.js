@@ -330,7 +330,7 @@ const push = (/** @type {Song} */ s0) => {
       const beats = c.gen === 'CLIP' ? vid.clips(s)[c.clip]?.beats || 0 : 0;
       const variation=/** @type {{variation?:VidMangle,elapsed?:number}} */ (c);
       const change=variation.variation, age=variation.elapsed || 0;
-      const timed=change && (change.rate!==100 || change.offset || change.reverse || change.hold || change.repeat);
+      const timed=change && (change.rate!==100 || change.offset || change.reverse || change.hold || change.repeat || change.stride || change.alternate || change.flip);
       // A timed display list needs a private destination. Keep the original
       // sprite bank intact and share resident images where the clocks agree.
       const privateTime=timed && window.S88App.motion.slotScene(s,c.clip)>=0;
@@ -350,6 +350,7 @@ const push = (/** @type {Song} */ s0) => {
       if (timed) {
         set(P.CLIP_RATE,cl(change.rate+mo(7),25,400));
         set(P.CLIP_OFFSET,change.offset); set(P.CLIP_REPEAT,change.repeat);
+        set(P.STRIDE,change.stride); set(P.ALTERNATE,change.alternate); set(P.FLIP,change.flip);
         set(P.CLIP_REVERSE,change.reverse); set(P.CLIP_HOLD,change.hold);
       }
       set(P.MIRROR,change?.mirror || 0);

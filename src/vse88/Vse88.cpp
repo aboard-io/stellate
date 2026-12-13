@@ -725,7 +725,7 @@ uint32_t Chip::frameCost(std::array<uint32_t, CHANNELS> *layers) const {
     if (c.gen == Gen::CLIP) {  // a clip's colour cycling (43.18): its ranges turned each frame
       const Clip &k = clips[size_t(c.clip & (CLIP_SLOTS - 1))];
       if (!k.frames.empty()) cost += cycleCost(k.cycle);
-      if (c.mirror) cost += PIXELS;
+      if (c.clock.mirrors(c.mirror)) cost += PIXELS;
       if (c.hueStep) cost += 255;
     }
   };
@@ -761,15 +761,28 @@ uint32_t Chip::frameCost(std::array<uint32_t, CHANNELS> *layers) const {
   return cost;
 }
 
+// Count passes from the entrance, even on a seek. A short source can wrap
+// many times inside one window (including a still with a single cel).
+int64_t ClipClock::pass() const {
+  return age < 0 || hold || !window() ? 0 : int64_t(age) * rate / (100 * step * window());
+}
+
 int64_t ClipClock::at(int64_t period, bool stop, int scale) const {
   // Free cels use a rational period. Include half an input tick to recover
   // exact page boundaries rounded down when the host supplied Q16 age.
   const int64_t unit = step * scale;
-  const int64_t span = repeat ? std::min(period, repeat * unit) : period;
-  const int64_t elapsed = (int64_t(age) * scale + scale / 2) * rate / 100;
-  const int64_t phase = hold || (stop && !repeat) ? std::min(elapsed, span - 1) : elapsed % span;
-  const int64_t source = offset * unit + (reverse ? span - 1 - phase : phase);
-  return hold || (stop && !repeat) ? std::min(source, period - 1) : source % period;
+  const bool varying = stride || alternate || flip;
+  const int64_t span = varying && !hold ? window() * unit :
+      repeat ? std::min(period, repeat * unit) : period;
+  const int64_t elapsed = (int64_t(age) * scale + (varying ? 0 : scale / 2)) * rate / 100;
+  const bool once = hold || (stop && !window());
+  const int64_t phase = once ? std::min(elapsed, span - 1) : elapsed % span;
+  const int64_t lap = varying ? pass() : 0;
+  const bool backwards = reverse != (alternate && (lap & 1));
+  const int64_t source = (offset + stride * lap) * unit + (backwards ? span - 1 - phase : phase);
+  if (once) return std::min(source, period - 1);
+  const int64_t wrapped = source % period;
+  return wrapped < 0 ? wrapped + period : wrapped;
 }
 
 int Chip::sceneOwner(int slot) const {
@@ -949,7 +962,7 @@ void Chip::drawChannel(int i, Channel &c, int t, Picture &pic) {
       if (!k.cycle.empty()) cyclePalette(c.frame.pal, k.cycle, t, fps_, master.tempo);  // (its colour cycling, 43.18)
       clipLook(c.frame, t, &c.knob);
     }
-    if (c.mirror) {
+    if (c.clock.mirrors(c.mirror)) {
       for (int y = 0; y < H; ++y) {
         auto row = c.frame.px.begin() + y * W;
         std::reverse(row, row + W);

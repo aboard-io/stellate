@@ -1,0 +1,5 @@
+# @title Trade sides
+# @icon flip
+# @about Swap left and right on alternate passes. Works on stills too.
+
+vid.mangle hold=0 flip=1

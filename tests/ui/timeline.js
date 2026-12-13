@@ -351,6 +351,13 @@ module.exports = (H, assert) => {
       H.frames(2); H.clickId('vid.tl.bypass'); H.frames(2);
       assert.strictEqual(seek(16),pages[0]); V.undo();
       assert.strictEqual(seek(16),pages[5]);
+      await run('vid.mangle k=1 reset=1 repeat=4 alternate=1 stride=1');
+      for (const t of [15,0,8,7,4,3,11,12,1,6]) {
+        const pass=t>>2;
+        assert.strictEqual(seek(16+t),pages[pass+(pass%2?3-t%4:t%4)],'bounce and advance at '+t);
+      }
+      await run('vid.mangle k=1 reset=1 repeat=4 stride=-1 rate=200');
+      assert.deepStrictEqual([seek(18),seek(19),seek(20),seek(32)],[pages[7],pages[1],pages[6],pages[0]]);
       await run('vid.mangle k=1 reset=1 hold=1 rate=50');
       assert.strictEqual(seek(24),pages[4]);
       await run('vid.mangle k=1 rate=200');
@@ -359,7 +366,9 @@ module.exports = (H, assert) => {
       const mirrored=seek(16); assert.notStrictEqual(mirrored,pages[0]);
       const rgb=x=>Array.from(vid.rgba().slice((30*320+x)*4,(30*320+x)*4+3));
       assert.deepStrictEqual(rgb(30),[0,0,0]); assert.deepStrictEqual(rgb(289),[255,255,255]);
-      await run('vid.mangle k=1 cycle=1');
+      await run('vid.mangle k=1 reset=1 flip=1 repeat=4');
+      assert.deepStrictEqual([seek(20),seek(24),seek(28)],[mirrored,pages[0],mirrored]);
+      await run('vid.mangle k=1 reset=1 mirror=1 cycle=1');
       const shifted=seek(20); assert.notStrictEqual(shifted,seek(4));
       assert.strictEqual(seek(16),mirrored);
       assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
@@ -368,6 +377,15 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(vid.clips(M.song)[slot],original);
       C.exec('vid.mangle',{k:1,reset:1}); assert(!vid.cues(M.song)[1].mangle);
       assert.strictEqual(seek(20),pages[4]);
+      const preset=name=>C.exec('vid.mangle',{k:1,value:1+A.clipTools.findIndex(tool=>tool.name===name)});
+      preset('16-bounce');
+      assert.deepStrictEqual([seek(20),seek(23),seek(24)],[pages[3],pages[0],pages[0]]);
+      C.exec('vid.mangle',{k:1,repeat:2});
+      preset('17-advance');
+      assert.deepStrictEqual([seek(18),seek(19),seek(20)],[pages[2],pages[1],pages[2]]);
+      preset('19-fixed');
+      assert.deepStrictEqual([seek(18),seek(19),seek(20)],[pages[0],pages[1],pages[0]]);
+      C.exec('vid.mangle',{k:1,reset:1});
       for (const [i,tool] of A.clipTools.entries()) {
         vid.ui().cue=1;
         const src=require('fs').readFileSync(require.resolve('../../ui/spl/clip-mangles/'+tool.name+'.spl'),'utf8');
@@ -513,6 +531,10 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(row(12),first);
       C.exec('vid.mangle',{k:1,bypass:1});
       const both=row(4); assert(both[100]>0 && both[220]===0);
+      C.exec('vid.mangle',{k:1,reset:1,repeat:4,stride:2});
+      const later=row(8);
+      assert(later[100]>0 && later[160]>0,'only the second layer advances two steps each beat');
+      assert.deepStrictEqual(row(8),later);
       assert.deepStrictEqual(ma.scene(M.song),before);
     } finally { V.setSong(start); H.U.vid=ui; Object.assign(ma.ui(),cursor); H.frames(2); }
   };
