@@ -597,6 +597,18 @@ function scrollControls(id,d,r,rows,draw) {
   for (const row of rows.slice(d.scroll,d.scroll+visible)) { draw(row,y,width); y+=22; }
   return y;
 }
+/**
+ * @param {'voice'|'effect'} kind @param {VoiceDraft|EffectDraft} d @param {Rect} r
+ * @param {(string|{k:number,control:FaceControl,value:number,def?:number})[]} rows
+ */
+function audioControls(kind,d,r,rows) {
+  const id='sp.'+kind;
+  return scrollControls(id,d,r,rows,(o,y,w)=>{
+    if (typeof o==='string') G.text(r.x,y+10,o,'g4','small');
+    else V.draftControl(id+'.'+o.k,{x:r.x,y,w,h:20},o.control,o.k,o.value,o.def??(o.k?50:0),
+      kind==='voice'?'spl.voice':'spl.effect');
+  });
+}
 /** @param {Rect} r @param {EffectDraft|null} d */
 function effectPanel(r,d) {
   const x=r.x+4,w=r.w-8, bottom=r.y+r.h;
@@ -615,10 +627,7 @@ function effectPanel(r,d) {
   K.label('sp.effect.cost',x,y,w,d.read.prog.cost+' / '+MC.CAPACITY+' CYCLES','g4','small');
   y+=14;
   const rows=V.effectSettings(d).flatMap(o=>o.heading ? [o.heading,o] : [o]);
-  y=scrollControls('sp.effect',d,{x,y,w,h:bottom-y-26},rows,(o,yy,width)=>{
-    if (typeof o==='string') G.text(x,yy+10,o,'g4','small');
-    else V.draftControl('sp.effect.'+o.k,{x,y:yy,w:width,h:20},o.control,o.k,o.value,o.def,'spl.effect');
-  });
+  y=audioControls('effect',d,{x,y,w,h:bottom-y-26},rows);
   const text=d.error || U.spl.err || window.S88Spl.metadata(d.src).about || d.read.about;
   for (const line of G.wrap(text,w,'ui')) {
     if (y+36>bottom) break;
@@ -661,34 +670,45 @@ V.voiceSettings=d=>{
 };
 /** @param {Rect} r @param {VoiceDraft|null} d */
 function voicePanel(r,d) {
-  const x=r.x+4,w=r.w-8;
+  const x=r.x+4,w=r.w-8,bottom=r.y+r.h;
+  const rows=d ? V.voiceSettings(d).flatMap(o=>o.heading ? [o.heading,o] : [o]) : [];
+  const scopeH=clamp(r.h-rows.length*22-148,84,142);
   let y=r.y+4;
   if (d) {
     K.elide('sp.voice.title',x,y+11,w-106,d.program.name,'ink','ui');
     K.button('sp.voice.hear',x+w-102,y,72,22,{cmd:'spl.voice',args:{hear:true},icon:'speaker',label:'HEAR',tip:'Hear this cycle at 125 Hz'});
-    V.voiceScope(d,x,y+28,w,142);
+    V.voiceScope(d,x,y+28,w,scopeH);
   }
   K.button('sp.voice',d?x+w-26:x,y,d?26:w,22,{cmd:'spl.voice',label:d?'':'PREVIEW',
     icon:d?'studyAgain':'pSound',primary:!d,tip:d?'Restore the settings in the script':'See the wave and its first sixteen harmonics'});
   y+=28;
   if (d) {
-    y+=156;
+    y+=scopeH+14;
     K.label('sp.voice.bars',x,y,w/2,'HARMONICS','g4','small');
     K.label('sp.voice.cost',x+w/2,y,w/2,d.program.cost+' CYCLES','g4','small','right');
     y+=14;
-    for (const {k,heading,control,value} of V.voiceSettings(d)) {
-      if (heading) { K.label('sp.voice.group'+k,x,y+7,w,heading,'g4','small'); y+=15; }
-      V.draftControl('sp.voice.'+k,{x,y,w,h:20},control,k,value,k?50:0,'spl.voice');
-      y+=23;
+    y=audioControls('voice',d,{x,y,w,h:bottom-y-56},rows);
+    const c=C.ctx(), cmd='spl.applyVoice', reason=C.whyNot(cmd,{});
+    if (c.tr && c.tr.mode!==4) {
+      const ops=A.patch()?.ops || [];
+      const grid=K.grid(x+72,bottom-49,w-72,21,4,1,3);
+      K.label('sp.voice.op',x,bottom-39,70,'OPERATOR','g4','small');
+      for (let k=0;k<4;k++) {
+        const box=grid(k,0);
+        K.button('sp.voice.op'+k,box.x,box.y,box.w,box.h,{cmd:'op.select',args:{k},icon:null,
+          label:'ABCD'[k],on:k===U.op,disabled:!ops[k],tip:'Replace operator '+'ABCD'[k]+' ('+(ops[k]?.type || 'OFF')+') when you use the voice.'});
+      }
     }
+    const target=c.drum ? 'PAD '+(U.pad+1) : c.tr?.name || '';
+    K.button('sp.voice.apply',x,bottom-23,w,22,{cmd,primary:true,label:reason ? reason.toUpperCase() :
+      'USE ON '+G.fit(target,w-120,'ui')+' · '+'ABCD'[U.op]});
   }
   const meta=window.S88Spl.metadata(U.spl.src);
   const tip=U.spl.err || meta.about || U.spl.src.match(/^# (?!@)(.+)/m)?.[1] || 'Preview the wave. Run saves the voice in Design.';
   for (const line of G.wrap(tip,w,'ui')) {
-    if (y+34>r.y+r.h) break;
+    if (y+18>bottom-(d?52:0)) break;
     G.text(x,y+10,line,U.spl.err?'rec':'ink','ui'); y+=15;
   }
-  K.label('sp.voice.run',x,r.y+r.h-10,w,'RUN SAVES THE VOICE','g4','small');
 }
 V.pixelChannel=plan=>({cmd:'spl.picture',args:{ch:(plan.ch+1)%4},icon:'right',
   label:plan.program.kind==='GEN'?'TO LAYER '+(plan.ch+1):'ON '+(plan.ch+1)+'  '+A.vid.chan(M.song,plan.ch).gen,

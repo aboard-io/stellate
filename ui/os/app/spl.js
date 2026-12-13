@@ -238,6 +238,32 @@ function applyEffect(c) {
 let voice=/** @type {VoiceDraft|null} */ (null);
 A.voiceScript=src=>/^(?:\s*#.*\n)*\s*design\.tool[ \t]+value\s*=\s*5\b/.test(src);
 A.voiceDraft=()=>voice && voice.base===M.song && voice.src===U.spl.src ? voice : null;
+// The voice is built in isolation. Transport updates and track changes
+// do not change its frames. A replacement song invalidates the preview.
+Doc.listeners.push((why,ops)=>{
+  if (!voice) return;
+  if (why==='load' || ops.some(op=>!op.path.length)) voice=null;
+  else voice.base=M.song;
+});
+/** @param {CommandCtx} c */
+function voiceBlocker(c) {
+  if (!A.voiceDraft()) return 'Preview a voice first';
+  if ((c.s.micro?.length || 0)>=64) return 'Design bank full';
+  return A.voiceTargetError(c);
+}
+function applyVoice() {
+  const d=A.voiceDraft();
+  if (!d) return;
+  if (!A.keepVoice(d.program,d.frames)) {
+    U.spl.err='Could not save this voice.';
+    return;
+  }
+  voice=null;
+  built=null;
+  Object.assign(U.spl,{ran:d.result.cmds,err:'',line:0,out:d.result.out.slice(-200)});
+  Host.go('table');
+  Host.say(d.program.name+' on '+A.tr().name+', operator '+'ABCD'[U.op]);
+}
 // Match the 7-bit position used by the printed table on the operator.
 A.voiceCycle=d=>{
   const pos=Math.round((d.program.defaults?.[0]||0)*127/100)/127*(d.frames.length-1);
@@ -1199,6 +1225,9 @@ C.defs('global', [
   { id:'spl.applyEffect',args:{},label:'ADD EFFECT',icon:'link',
     tip:c=>'Save these settings in Design and add the effect to '+(c.tr?.name || 'the selected track')+'. Undo removes both.',
     when:c=>!effectBlocker(c),whyNot:effectBlocker,gen:()=>({}),run:applyEffect },
+  { id:'spl.applyVoice',args:{},label:'USE VOICE',icon:'link',
+    tip:c=>'Save the voice and replace operator '+'ABCD'[U.op]+' on '+(c.tr?.name || 'the selected track')+'. Undo restores the previous sound.',
+    when:c=>!voiceBlocker(c),whyNot:voiceBlocker,gen:()=>({}),run:applyVoice },
   { id:'spl.voice',args:{k:'int?',value:'int?',source:'bool?',hear:'bool?'},label:'PREVIEW',icon:'pSound',
     tip:'Print a cycle on the DSP-88 without changing the song.',when:()=>A.voiceScript(U.spl.src),
     whyNot:'Open a voice script first',gen:()=>({}),run:(c,a)=>previewVoice(a) },

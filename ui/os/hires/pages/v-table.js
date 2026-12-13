@@ -53,6 +53,7 @@ let framesBar = null; // the strip's scroll bar, when its frames take more than 
 // the path drawn over any view: dotted, a time on each leg you drag to change it
 /** @param {Operator} op @param {number[]} d @param {(p: number[]) => number[]} toXY @param {string} idp @param {Rect} [clipR] @param {boolean} [noTimes] */
 function drawPath(op, d, toXY, idp, clipR, noTimes) {
+  if (!op.morph?.on && !T.aim) return;
   const p = pathOf(op, d); if (!p) return;
   const on = op.morph.on, xy = p.pts.map(toXY);
   G.dots(xy, on ? 'amber' : 'wellDim', 2, 2, 1);

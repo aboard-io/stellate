@@ -92,7 +92,17 @@ Choose **Script → Open → Voices → Drawbar organ**. On the small display, t
 
 The [organ](voices/organ.spl) builds six oscillators in a loop. Try replacing 6 with 7 in the harmonics list, preview again and raise **Upper**. Compare the spacing of the bars and the colour of the sound. Each bar shows one of the first sixteen harmonics relative to the strongest of those sixteen.
 
-The preview accepts one self-contained voice starting with `design.tool value=5` and `design.new`. It runs only graph construction commands. **Reset** reads the script again. **Run** keeps the preview in Design. **Use** prints the wave on the selected operator. The track's envelope, tuning and effects can change what you hear there. Hosts without browser audio buffers can play the voice on the track.
+On the large display, select a track and choose **A**, **B**, **C** or **D** in
+the preview. Each letter is one operator in the track's sound. **Use on**
+replaces that operator with a wavetable of the previewed voice. On a drum
+track this affects only the selected pad. Table opens on the new wave.
+Play a key to hear how the track's envelope, tuning and effects shape it.
+One Undo restores the operator and removes the new table and design.
+
+**Reset** reads the script again. **Run** saves just the design. Choose
+**Use** later to put it on an operator. Both displays support this route.
+The preview accepts one self-contained voice starting with
+`design.tool value=5` and `design.new`. It runs only graph construction commands.
 
 To share your starting settings in the file, add lines like these after the graph.
 

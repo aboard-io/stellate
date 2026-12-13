@@ -407,7 +407,8 @@ interface S88AppApi {
   voiceCycle(d:VoiceDraft):Float32Array;
   buildVoice(src:string):Promise<{program?:MicroProg;result:SplResult}>;
   installEffect(c:CommandCtx,p:MicroProg):boolean;
-  keepVoice(p:MicroProg):boolean;
+  voiceTargetError(c:CommandCtx,index?:number):string;
+  keepVoice(p:MicroProg,frames?:Float32Array[]):boolean;
   splBuilt(): MicroProg | null;
   splRun(src: string): Promise<SplResult>;
   genreHooks: Record<string, string[]>;

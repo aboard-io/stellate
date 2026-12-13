@@ -1247,6 +1247,58 @@ module.exports = (H, assert) => {
       Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['design: voice preview prints on the chosen operator in one undo and avoids ROM names'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, table={...U.table}, op=U.op;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design'); V.selectTrack(1);
+      await C.exec('spl.open',{name:'voices/organ'});
+      C.exec('spl.text',{value:U.spl.src.replace('value="ORGAN"','value="'+D.romTables()[0].name+'"')});
+      await C.exec('spl.voice',{});
+      await C.exec('spl.voice',{k:0,value:75}); await C.exec('spl.voice',{k:1,value:68});
+      const d=A.voiceDraft(), frames=d.frames.map(D.frameToB64);
+      C.exec('track.mode',{v:3});
+      assert.strictEqual(A.voiceDraft(),d);
+      assert.strictEqual(C.whyNot('spl.applyVoice',{}),'Choose a synth track');
+      const blocked=json(M.song);
+      C.exec('spl.applyVoice'); assert.strictEqual(json(M.song),blocked);
+      C.exec('track.mode',{v:1});
+      assert.strictEqual(d.program.name,D.romTables()[0].name);
+      U.op=0; H.frames(2); lints('select a destination');
+      H.clickId('sp.voice.op1'); H.frames(1); assert.strictEqual(U.op,1);
+      const before=json(M.song), h=Doc.history.length, originalA=json(A.patch().ops[0]);
+      U.table.aim=true;
+      H.clickId('sp.voice.apply'); H.frames(2);
+      assert.strictEqual(U.page,'table'); assert(!U.table.aim);
+      assert.strictEqual(Doc.history.length,h+1);
+      const printed=M.song.tables.at(-1), b=A.patch().ops[1];
+      assert.strictEqual(json(A.patch().ops[0]),originalA);
+      assert.strictEqual(b.type,'TABLE'); assert.strictEqual(b.table,printed.name);
+      assert(!D.romTables().some(t=>t.name===printed.name));
+      assert.strictEqual(b.pos,95);
+      assert.strictEqual(D.tableSets(M.song)[U.table.set].user,printed);
+      assert.strictEqual(U.table.frame,11); assert.strictEqual(U.table.view,1);
+      assert.deepStrictEqual(printed.frames,frames);
+      assert.strictEqual(M.song.micro[printed.design].defaults[1],68);
+      assert(!H.hit('tb.wp.leg0') && !H.hit('tb.sp.leg0'));
+      assert(!A.voiceDraft() && !C.when('spl.applyVoice',{}));
+      const after=json(M.song);
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+      Doc.redo(); assert.strictEqual(json(M.song),after);
+      H.page('design'); V.selectTrack(0); U.pad=2; U.op=0;
+      await C.exec('spl.open',{name:'voices/sine'});
+      const drums=json(M.song);
+      C.exec('spl.applyVoice');
+      assert.strictEqual(M.song.tracks[0].kit[2].ops[0].table,M.song.tables.at(-1).name);
+      Doc.undo(); assert.strictEqual(json(M.song),drums);
+      const tables=Array.from({length:64},(_,i)=>({name:'SET '+i,frames:[frames[0]]}));
+      Doc.load({...V.clone(M.song),tables}); V.selectTrack(1); H.page('design');
+      await C.exec('spl.open',{name:'voices/sine'});
+      assert.strictEqual(C.whyNot('spl.applyVoice',{}),'Wavetable bank full');
+      const full=json(M.song); C.exec('spl.applyVoice'); assert.strictEqual(json(M.song),full);
+    } finally {
+      Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); Object.assign(U.table,table); U.op=op; H.frames(1);
+    }
+  };
   T['design: voice preview refuses unrelated commands and expires with its source'] = async () => {
     const saved={...U.spl}, design={...U.design}, before=json(M.song), h=Doc.history.length;
     try {

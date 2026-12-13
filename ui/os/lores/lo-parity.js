@@ -19,6 +19,7 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'loss.lfo': 'The small display keeps LOOP LFO in the scrolling machine controls.',
   'loss.deck': 'The small display keeps TRACK SENDS below the machine controls.',
   'console.open': "HI-RES's ` key; LO-RES opens THE CONSOLE as a card of MORE (lo.card)",
+  'spl.applyVoice': 'Use Run followed by Use to put the voice on an operator in the small editor.',
   'spl.applyEffect': 'Use Run followed by Use to put the effect on a track in the small editor.',
   'spl.example': 'Open examples/first from the EXAMPLES folder in SCRIPT',
   ...Object.fromEntries(['panel', 'action', 'control', 'compare', 'recall', 'tool', 'tools', 'update'].map(k => ['spl.' + k, 'Note tool previews and selection controls use the large piano roll'])),

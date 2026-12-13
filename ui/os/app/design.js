@@ -142,7 +142,7 @@ const editGraph = (c, fn) => {
 // ---- VOICE DESIGN (section 49): a design printed into a wavetable set of the song's, its frames as the core's DSP-88
 // runs it over a cycle (S88Micro.voiceFrames), the set marked with the design it came from
 /** @type {(p: MicroProg) => string[] | null} */
-const voiceFrames = p => p.wave && !p.error ? MC.voiceFrames(p.wave, MC.readsShape(p.graph), (p.defaults || [0, 50, 50, 50]).slice(1)).map(f => D.frameToB64(f)) : null;
+const voiceFrames = p => p.wave && !p.error ? A.designVoiceFrames(p).map(D.frameToB64) : null;
 A.designVoiceFrames = (/** @type {MicroProg} */ p) => p.wave && !p.error ? MC.voiceFrames(p.wave, MC.readsShape(p.graph), (p.defaults || [0, 50, 50, 50]).slice(1)) : [];
 /** the sets printed from design i, printed again from e (a design that no longer compiles leaves them as they were) */
 const reprint = (/** @type {Song} */ s, /** @type {number} */ i, /** @type {MicroProg} */ e) => {
@@ -466,23 +466,62 @@ function showInsert(c,p) {
   U.mix.slot = A.inserts(c.tr).length;
   Host.say(p.name+' on '+c.tr.name+', insert '+(U.mix.slot+1));
 }
+// Commit the new design and any destinations as one validated edit.
+/** @param {CommandCtx} c @param {MicroProg} p @param {string} label
+ * @param {() => Op[]} route */
+function commitDesign(c,p,label,route) {
+  if (progs(c.s).length>=64) return false;
+  const previous={...U.design};
+  const ops=[...addDesign(c,p,p.name),...route()];
+  window.S88Doc.seal();
+  if (window.S88Doc.dispatch(ops,{label})) return true;
+  Object.assign(U.design,previous);
+  return false;
+}
 A.installEffect=(c,p)=>{
   const check = MC.verify(p), i = progs(c.s).length;
-  if (!check.ok || i>=64 || !c.tr || A.inserts(c.tr).length>=3) return false;
-  const entry=effectEntry(p,check.cost), previous={...U.design};
-  const ops=[...addDesign(c,entry,entry.name),...effectInsert(c,entry,i)];
-  window.S88Doc.seal();
-  if (!window.S88Doc.dispatch(ops,{label:'ADD EFFECT'})) {
-    Object.assign(U.design,previous);
-    return false;
-  }
+  if (!check.ok || !c.tr || A.inserts(c.tr).length>=3) return false;
+  const entry=effectEntry(p,check.cost);
+  if (!commitDesign(c,entry,'ADD EFFECT',()=>effectInsert(c,entry,i))) return false;
   showInsert(c,entry);
   return true;
 };
-A.keepVoice=p=>{
-  if (!p.wave || p.error || p.tool!=='VOICE' || progs(M.song).length>=64) return false;
-  window.S88Doc.seal();
-  return !!window.S88Doc.dispatch(addDesign(C.ctx(),p,p.name),{label:'RUN'});
+A.voiceTargetError=(c,i)=>{
+  if (!c.tr || c.tr.mode===4) return 'Choose a synth track';
+  if (c.drum && !c.tr.kit?.[U.pad]) return 'Choose a drum pad';
+  if (!A.patch()?.ops?.[U.op]) return 'Choose an operator';
+  const sets=tabs(c.s);
+  if (sets.length>=64 && (i==null || !sets.some(x=>x.design===i))) return 'Wavetable bank full';
+  return '';
+};
+/** @param {CommandCtx} c @param {MicroProg} p @param {number} i @param {string[]} frames */
+function printVoice(c,p,i,frames) {
+  const sets=tabs(c.s), k=sets.findIndex(x=>x.design===i);
+  let name=k>=0 ? sets[k].name : p.name.slice(0,24);
+  if (k<0) {
+    // Operators look up a table by name, including the factory bank.
+    const taken=new Set([...D.romTables(),...sets].map(x=>x.name));
+    for (let n=2; taken.has(name); n++) {
+      const suffix=' '+n;
+      name=p.name.slice(0,24-suffix.length)+suffix;
+    }
+  }
+  const set={name,frames,design:i};
+  const op={...A.patch().ops[U.op],type:'TABLE',table:name};
+  if (MC.readsShape(p.graph)) op.pos=Math.round((p.defaults?.[0] ?? 0)*127/100);
+  if (!op.morph) op.morph=D.newMorph();
+  return [k>=0 ? O.set(['tables',k],set) : O.insert(['tables'],sets.length,set),O.set(A.tableOpPath(),op)];
+}
+A.keepVoice=(p,frames)=>{
+  const c=C.ctx(), i=progs(c.s).length;
+  if (!p.wave || p.error || p.tool!=='VOICE') return false;
+  if (!frames) return commitDesign(c,p,'RUN',()=>[]);
+  if (!frames.length || A.voiceTargetError(c)) return false;
+  const entry={...p};
+  if (!commitDesign(c,entry,'USE VOICE',()=>printVoice(c,entry,i,frames.map(D.frameToB64)))) return false;
+  const op=A.patch().ops[U.op], set=tabs(M.song).findIndex(x=>x.design===i);
+  Object.assign(U.table,{aim:false,fresh:false,set:D.romTables().length+set,frame:Math.round((op.pos||0)*(frames.length-1)/127),page:0,view:frames.length>1?1:0});
+  return true;
 };
 
 C.defs('design', [
@@ -665,9 +704,9 @@ C.defs('design', [
     run: (c, a) => editGraph(c, g => { const d = (g.defaults || [0, 50, 50, 50]).slice(0, 4); while (d.length < 4) d.push(50); d[clamp(a.k | 0, 0, 3)] = clamp(Math.round(+a.value || 0), 0, 100); g.defaults = d; }) },
   { id: 'design.use', args: {}, label: 'USE', icon: 'link',
     when: c => { const p = A.designProg(c.s); if (!p) return false; const t = toolOfProg(p);
-      if (t === 'VOICE') return !p.error && !!p.wave && !!c.tr && c.tr.mode !== 4 && !!A.patch() && !!A.patch().ops[U.op] && (tabs(c.s).length < 64 || tabs(c.s).some(x => x.design === U.design.prog));
+      if (t === 'VOICE') return !p.error && !!p.wave && !A.voiceTargetError(c,U.design.prog);
       return t === 'MUSIC EFFECT' ? !!c.tr && A.inserts(c.tr).length < 3 : t === 'MANGLER' ? !!c.pat && !p.error && !!p.nm && p.nm.length > 0 && (c.pat.mangles || []).length < 16 : !!p.px && p.px.length > 0 && !p.error; },
-    whyNot: c => { const p = A.designProg(c.s); return !p ? 'No design to put on' : p.error ? 'It does not compile' : toolOfProg(p) === 'VOICE' ? (c.tr && c.tr.mode === 4 ? 'An audio track has no operators' : 'The song has 64 wavetable sets') : toolOfProg(p) === 'MANGLER' ? (c.pat ? 'The pattern has sixteen mangles' : 'No pattern to put it on') : toolOfProg(p) !== 'MUSIC EFFECT' ? 'It does not compile' : 'The track has three inserts'; },
+    whyNot: c => { const p = A.designProg(c.s); return !p ? 'No design to put on' : p.error ? 'It does not compile' : toolOfProg(p) === 'VOICE' ? (A.voiceTargetError(c,U.design.prog) || 'No compiled voice') : toolOfProg(p) === 'MANGLER' ? (c.pat ? 'The pattern has sixteen mangles' : 'No pattern to put it on') : toolOfProg(p) !== 'MUSIC EFFECT' ? 'It does not compile' : 'The track has three inserts'; },
     tip: c => { const p = A.designProg(c.s), ch = (vidApi() ? vidApi().ui().sel : 0) + 1;
       if (p && toolOfProg(p) === 'VOICE') return 'Use on operator ' + 'ABCD'[U.op];
       if (p && toolOfProg(p) === 'MANGLER') return 'Use on ' + (c.pat ? 'pattern ' + c.pat.name : 'the pattern');
@@ -676,15 +715,11 @@ C.defs('design', [
     gen: () => ({}),
     run: c => {
       const p = /** @type {MicroProg} */ (A.designProg(c.s)), i = U.design.prog;
-      if (toolOfProg(p) === 'VOICE') { // printed into its set (made, or printed again), and the operator a TABLE playing it
-        const fr = /** @type {string[]} */ (voiceFrames(p)), l = tabs(c.s), k = l.findIndex(x => x.design === i);
-        let name = k >= 0 ? l[k].name : p.name.slice(0, 24), n = 1;
-        while (k < 0 && l.some(x => x.name === name)) name = (p.name.slice(0, 21) + ' ' + (++n)).slice(0, 24);
-        const set = { name, frames: fr, design: i }, op = A.patch().ops[U.op], o = Object.assign(JSON.parse(JSON.stringify(op)), { type: 'TABLE', table: name });
-        if (MC.readsShape(p.graph)) o.pos = Math.round((p.defaults?.[0] ?? 0)*127/100);
-        if (!o.morph) o.morph = D.newMorph();
-        Host.say(p.name + ' printed into ' + name + ', ' + fr.length + (fr.length > 1 ? ' frames' : ' frame') + ': operator ' + 'ABCD'[U.op] + ' plays it');
-        return [k >= 0 ? O.set(['tables', k], set) : O.insert(['tables'], l.length, set), O.set(A.tableOpPath(), o)];
+      if (toolOfProg(p) === 'VOICE') {
+        const frames=voiceFrames(p);
+        if (!frames) return [];
+        Host.say(p.name+' on '+c.tr.name+', operator '+'ABCD'[U.op]);
+        return printVoice(c,p,i,frames);
       }
       if (toolOfProg(p) === 'MANGLER') { // at the end of the pattern's chain, its settings where the design starts them
         const d = p.defaults || [64, 64, 64, 64], m = { type: 'USER', on: 1, prog: i, p: { k1: d[0], k2: d[1], k3: d[2], k4: d[3] } };

@@ -154,6 +154,7 @@ interface EffectDraft {
   dry:Float32Array; wet?:Float32Array[]; error?:string; hit:boolean; peak?:number;
 }
 interface VoiceDraft {
+  scroll?:number;
   src:string; base:Song; program:MicroProg; frames:Float32Array[]; source:boolean; result:SplResult;
 }
 type PixelDraft = PixelPlan & {
