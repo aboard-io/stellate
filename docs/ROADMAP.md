@@ -176,6 +176,9 @@
 
 ## Authoring and the machine
 
+- [ ] [Compare SPL, Lua and Python for studio authors](STUDIO-EXPLORATION.md#compare-model-written-scripts). Check model-written tools against the same tasks, including untouched originals, one-step undo and useful diagnostics. The control lookup comparison alone does not settle the language choice.
+- [ ] Watch every requested drum hit in Acid House and Rock. Mark the missing cells from the same SPL data, explain a wrong row and update progress after Undo.
+
 - [x] Share script editing and navigation across both displays. Verify long lines, page movement, search, touch editing and cancel.
 - [x] Share step switches between note tools and picture scripts. [Peak hold](SPL-PANELS.md#let-the-picture-keep-time) shows a backbeat on both displays. Check rapid taps, preview, Run and undo.
 - [x] [Reopen a saved picture](../ui/spl/README.md#reopen-a-loop) with its source and controls on either display. Update the same scene, preserve Paint and channel routing, and offer a copy after manual edits. [Scene tests](../tests/ui/motion.js) · [Touch tests](../tests/ui/lores.js)
