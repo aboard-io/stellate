@@ -169,7 +169,7 @@ V.paintCanvas = (x, y, w, h) => {
     G.unclip();
   }
   const t = PT.toolOf(u.tool) || PT.tools[0]; if (!t) return;
-  K.region(v.x, v.y, v.w, v.h, { id: 'paint.canvas', cursor: t.cursor || 'pencil', cmd: t.cmd || 'paint.stroke', tip: t.tip, // (the command the press will run: the tool's own, else a stroke)
+  K.region(v.x, v.y, v.w, v.h, { id: 'paint.canvas', paintView:v, cursor: t.cursor || 'pencil', cmd: t.cmd || 'paint.stroke', tip: t.tip, // (the command the press will run: the tool's own, else a stroke)
     down: (mx, my, e) => {
       PT.move.playing = false;
       const base = PT.frameOf(M.song, u.slot, u.frame) || (PT.clip(M.song, u.slot) ? null : new Uint8Array(PT.W * PT.H)); if (!base) return;

@@ -281,6 +281,10 @@ V.tutorialFocus=(y,w,top)=>{
     if (goal) return h.id===(!top?'dg.grid':U.lo.page?'lo.n.pgL':U.lo.dtool?'lo.n.tool':
       U.pad!==goal.pad || ready?'lo.n.pad'+goal.pad:
       'lo.n.st'+((goal.extra[0] ?? goal.missing[0] ?? 1)-1));
+    if (s.mark && h.paintView) {
+      const {zx,vw}=h.paintView, mid=window.S88App.paint.W/2;
+      return s.mark.side==='left' ? zx<mid : zx+vw>mid;
+    }
     if (s.focus) return h.id===(top && s.focus==='roll.grid'?'lo.n.grid':s.focus);
     return ids.some(cmd=>cmd && (h.cmd===cmd || h.cmds?.includes(cmd))) &&
       Object.entries(s.args || {}).every(([k,v])=>h.args?.[k]==null || h.args[k]===v);
@@ -290,6 +294,14 @@ V.tutorialFocus=(y,w,top)=>{
     const range=notes && !ready ? [notes.first,Math.max(notes.last,notes.edge||0)] : s?.part?.range, grid=V.tutorialGrid;
     const box=sweep && /** @type {Rect & {controlRect?:Rect}} */ (target).controlRect;
     let x=box?box.x:label?label.x:target.x, tw=box?box.w:target.x+target.w-x;
+    const view=/** @type {Rect & Partial<RegionOpts>} */(target).paintView;
+    if (s?.mark && view) {
+      const mid=Math.round(view.x+(window.S88App.paint.W/2-view.zx)*view.scale);
+      if (mid>x && mid<x+tw) {
+        if (s.mark.side==='left') tw=mid-x;
+        else { tw=x+tw-mid; x=mid; }
+      }
+    }
     if (prompt && steps?.focus==='st.gate' && !steps.marks.length) {
       const last=K.byId('lo.n.sp7');
       if (last) tw=last.x+last.w-x;
@@ -349,7 +361,7 @@ V.tutorialFocus=(y,w,top)=>{
   }
   const n=t.steps.length, height=top?4:9;
   G.fill(0,y,w,height,'g5');
-  const progress=sweep?.progress ?? H.listening()?.progress ?? (notes ? notes.count/notes.total : steps ? steps.count/steps.total : goal ? goal.count/(goal.total+goal.extra.length) : Number(!!ready));
+  const progress=H.markGoal()?.progress ?? sweep?.progress ?? H.listening()?.progress ?? (notes ? notes.count/notes.total : steps ? steps.count/steps.total : goal ? goal.count/(goal.total+goal.extra.length) : Number(!!ready));
   G.fill(0,y,Math.floor(w*(U.help.step+progress)/n),height,'plus');
   for (let i=1;i<n;i++) G.fill(Math.floor(i*w/n),y,1,height,'g2');
 };
@@ -403,7 +415,7 @@ V.tutorialStrip = (y, w) => {
   const listen=H.listening(), sweep=H.sweepGoal();
   if (sweep?.hint) text=sweep.hint;
   if (listen) text='Section '+(listen.section+1)+'   '+listen.hint;
-  const mistake=arrangement?.hint || U.help.mistake;
+  const mistake=H.markGoal()?.hint || arrangement?.hint || U.help.mistake;
   const done=arrangement?.count?arrangement.count+'. '+(s?.done || 'Choose Next.'):s?.done;
   const lines=G.wrap(ready?(done || 'Done. Choose Next when you are ready.'):(mistake?mistake+' ':'')+text,tw,'ui');
   K.elide('tut.step',tx,y+(lines.length>1?7:15),tw,lines[0],ready?'plus':mistake || notes?.repair?'amber':'white','ui');

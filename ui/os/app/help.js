@@ -55,7 +55,7 @@ function start(t) {
   if (t.page) Host.go(t.page);
 }
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, watchWrite:(cmd,write)=>write, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, sweepGoal:()=>null, listening:()=>null, stepReady:()=>false,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, watchWrite:(cmd,write)=>write, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, markGoal:()=>null, sweepGoal:()=>null, listening:()=>null, stepReady:()=>false,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -294,7 +294,7 @@ const accentEdits=new Set();
 /** @type {{low:number;high:number;direction:number;progress:number}|null} */
 let sweep=null;
 function resetStepChecks() {
-  listening=false; heard=-1; sweep=null; accentEdits.clear();
+  lastMark=null; listening=false; heard=-1; sweep=null; accentEdits.clear();
   pendingWrite=null; arrangement=null; copied=null; unlinked=''; unlinkAt=-1; pendingCell=null; corrections=new WeakMap();
 }
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
@@ -451,7 +451,35 @@ H.listening=()=>{
   }
   return {section:at,hint:s.listen[i],progress:(i+Math.min(1,local/span))/count};
 };
+// Committed frames are replaced on stroke, erase and Undo. Scan once per frame.
+/** @type {{px:Uint8Array,mark:HelpStep['mark'],progress:number,hint:string}|null} */
+let lastMark=null;
+H.markGoal=()=>{
+  const mark=H.step()?.mark;
+  if (!mark) return null;
+  const p=A.paint, {slot,frame}=p.ui(), px=p.frameOf(window.S88.song,slot,frame);
+  if (!px) return {progress:0,hint:'Open your painting.'};
+  const left=mark.side==='left', {zoom,zx}=p.ui();
+  if (zoom>1 && (left ? zx>=p.W/2 : zx+p.W/zoom<=p.W/2))
+    return {progress:0,hint:'Zoom out to see both sides.'};
+  if (lastMark?.px===px && lastMark.mark===mark) return lastMark;
+  let count=0, minX=p.W, maxX=-1, minY=p.H, maxY=-1, stray=false;
+  for (let i=0;i<px.length;i++) {
+    if (!px[i]) continue;
+    const x=i%p.W, y=Math.floor(i/p.W);
+    if ((x<p.W/2)!==left) {stray=true; break;}
+    count++;
+    minX=Math.min(minX,x); maxX=Math.max(maxX,x);
+    minY=Math.min(minY,y); maxY=Math.max(maxY,y);
+  }
+  const extent=Math.max(maxX-minX,maxY-minY)+1;
+  const progress=stray || !count ? 0 : Math.min(1,count/mark.span,extent/mark.span);
+  const hint=stray ? (left?'Clear the right half.':'Clear the left half.') :
+    count && progress<1 ? 'Draw a longer stroke.' : '';
+  return lastMark={px,mark,progress,hint};
+};
 H.stepReady=()=>{
+  if (H.step()?.mark) return H.markGoal()?.progress===1;
   if (H.step()?.listen) {H.listening(); return !!U.help.ready;}
   // Watchers see commands before dispatch. Read the resulting pattern so
   // moving a note, changing parts and Undo all update the lesson.
@@ -535,6 +563,7 @@ const meets = (s, id, args) => {
 C.watchers.push((id, args) => {
   const s=H.step();
   if (!s || id.startsWith('tutorial.')) return;
+  if (s.mark) return;
   if (s.sweep) {
     if (id==='patch.value') moveSweep(s,args);
     if (id==='edit.undo' || id==='edit.redo' || id==='preset.load' || id==='song.init') {

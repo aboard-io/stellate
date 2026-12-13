@@ -1098,7 +1098,7 @@
       throw spErr(line,'Use a literal value in a tutorial.');
     }
     const header='page about chapters finish order';
-    const fields='page touch pointer focus miss done args try hits steps part guide loopTrack listen sweep bar clipBar trimFrom midFade clipState painting clipTool';
+    const fields='page touch pointer focus miss done args try hits steps part guide loopTrack listen sweep mark bar clipBar trimFrom midFade clipState painting clipTool';
     const string=(/** @type {any} */ v)=>typeof v==='string' && !!v.trim();
     const map=(/** @type {any} */ v)=>v && typeof v==='object' && !Array.isArray(v);
     /** @type {HelpStep[]} */
@@ -1123,7 +1123,7 @@
             : k==='hits'?Array.isArray(v) && v.length>0 && v.length<=16 && new Set(v).size===v.length &&
                 v.every(n=>Number.isInteger(n) && n>=1 && n<=16)
             : k==='listen'?Array.isArray(v) && v.length>=2 && v.length<=16 && v.every(cue=>string(cue) && cue.trim() && cue.length<=30)
-            : ['args','try','part','steps','sweep'].includes(k)?map(v)
+            : ['args','try','part','steps','sweep','mark'].includes(k)?map(v)
             : ['touch','chapters'].includes(k)?Array.isArray(v) && v.every(string) && (k!=='touch' || v.length===2)
             : ['order','bar','clipBar','trimFrom','loopTrack'].includes(k)?Number.isInteger(v)
             : ['painting','midFade'].includes(k)?typeof v==='boolean':string(v);
@@ -1135,6 +1135,14 @@
           (opts.try && inspect?.(id,Object.keys(opts.try),'try'));
         if (error) throw spErr(line,error);
         if (has && !has(id)) throw spErr(line,'Unknown command '+id);
+        if (opts.mark) {
+          const {side,span}=opts.mark;
+          if (id!=='paint.stroke' || !['left','right'].includes(side) || Object.keys(opts.mark).length!==2 ||
+              !Number.isInteger(span) || span<1 || span>160)
+            throw spErr(line,'Use mark with paint.stroke, side "left" or "right" and span from 1 to 160 pixels.');
+          opts.page ??= 'vid';
+          opts.focus ??= 'paint.canvas';
+        }
         if (opts.sweep) {
           const {track,left,right}=opts.sweep;
           if (id!=='patch.value' || !string(opts.args?.key) || !Number.isInteger(track) || track<0 || track>7 ||

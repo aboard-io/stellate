@@ -136,6 +136,8 @@ module.exports = (H, assert) => {
       for (const [badStep,hint] of [
         [short.replace('track.select','track.selet'),'track.select'],
         [short.replace('args:', 'agrs:'),'args'],
+        [short.replace('args:{t:2}','mark:{side:"left",span:24}'),'paint.stroke'],
+        [short.replace('track.select','paint.stroke').replace('args:{t:2}','mark:{side:"right",span:0}'),'span'],
         [short.replace('t:2','track:2'),'use t:'],
         [short.replace('args:{t:2}', 'try:{track:2}'),'In try use t:'],
         [short.replace('t:2','t:1,t:2'),'Duplicate tutorial field t'],

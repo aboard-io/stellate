@@ -11,6 +11,8 @@
 
 All five SPL tutorials now run on both displays. [Rock](../ui/spl/tutorials/rock.spl) keeps both pitches of the guitar chord visible and lets the player hear the backbeat before adding guitar. Its [touch test](../tests/ui/lores.js) checks the guitar entrance and a cancelled export followed by a successful retry.
 
+[One Picture](../ui/spl/tutorials/mirror.spl) checks the painted frame before the mirror exercise. The [browser check](../tests/tutorial-picture.mjs) draws on both halves and verifies Undo and Redo.
+
 [Acid House](../ui/spl/tutorials/acid.spl) follows the player's own bass notes across both touch pages. The [filter exercise](../tests/tutorial-sweep.mjs) waits for a sweep in both directions during playback. The [touch walkthrough](../tests/ui/lores.js) changes an accent in a copied pattern, checks Undo, compares both sections and saves.
 
 [Minuet](../ui/spl/tutorials/minuet.spl) now runs on both displays. The [touch walkthrough](../tests/ui/lores.js) checks Setup, preset choices, drawing through a beat, counting pattern repeats and saving. [Save checks](../tests/ui/help.js) cover refused writes and stale replies.

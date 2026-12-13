@@ -160,3 +160,12 @@ Players can also use **Copy Notes** directly on a linked section.
 For section-specific checks, see `part` in [The Return](return.spl). For clip position, tool, fade and trim checks, see [One Picture](mirror.spl). Those checks use the current song, so Undo can change what the guide asks for.
 
 To contribute, save a lowercase, hyphenated filename here. Give the header an optional numeric `order` and a `finish` prompt. Run `npm run spl:index`, then `npm run spl:check` and `node tools/test.mjs '/^help: (SPL|each tutorial)/'`. Include the generated catalog with the source.
+
+### Guide a brush stroke
+
+In [One Picture](mirror.spl), the player leaves half the canvas clear for a reflection.
+Add `mark: {side: "left", span: 24}` to a `paint.stroke` watch to highlight the
+left half. Use `"right"` for the other half. The active frame needs at least
+24 painted pixels spanning 24 pixels horizontally or vertically. Any paint
+in the opposite half blocks Next. Undo, Redo and erasing update the result.
+Choose a span from 1 to 160 in picture pixels, independent of screen size.

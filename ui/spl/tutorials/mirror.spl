@@ -19,12 +19,13 @@ watch("paint.new", "Open VID. Choose SCENES, then NEW PAINT. This picture will a
   try: {}
 })
 
-watch("paint.stroke", "Draw a big loop on the left. Leave the right side empty for its reflection.", {
-  touch: ["DRAW", "Loop on the left side."],
+watch("paint.stroke", "Draw a long stroke on the left. Leave room on the right for its reflection.", {
+  touch: ["DRAW", "Draw on the left."],
   page: "vid",
   try: {tool: "SOLIDBOX", fg: 9, pts: [[36, 46], [120, 154]]},
-  pointer: [0.12, 0.25, 0.26, 0.62],
-  focus: "paint.canvas"
+  pointer: [0.24, 0.25, 0.52, 0.62],
+  mark: {side: "left", span: 24},
+  done: "The right half is clear. Now give this picture two turns on screen."
 })
 
 watch("vid.view", "Choose SEQUENCE. A scene holds the picture. A clip is one appearance of it.", {
