@@ -86,6 +86,10 @@ function inserts(r, p) {
   // Move and Copy address track slots. Pads and groups have their own
   // Remove button and must never open the underlying track's slot menu.
   const menu=(/** @type {number} */ slot)=>B('lo.sheet',{kind:'slot',slot},'','more16',{w:30,tip:'Move, copy or remove insert '+(slot+1)});
+  const guide=badge?.program && window.S88App.studioGuide(insArgs(slot));
+  if (guide?.choices.length) rows.push(
+    {row:guide.choices.map(({args,label,...opts})=>B('insert.param',args,label,null,opts))},
+    {text:guide.hint,col:'ink'});
   if (list.length>1) list.forEach((x,s)=>{
     const args=insArgs(s), {name,glyph}=V.insertBadge(x);
     const row=[B('mix.slot',args,(s+1)+' '+name,glyph,{on:slot===s,col:'select',w:'2fr',tip:'Open '+name}),

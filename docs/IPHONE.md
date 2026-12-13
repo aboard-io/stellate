@@ -40,9 +40,11 @@ open the tools on your Acid draft. The picker stays in the current song.
 4. Scroll to **Signal order**. Tap any of the three slots in use to edit
    that tool. **Pattern** returns to the notes without stopping playback.
 
-The song keeps the chip programs and their settings. Stop playback and tap
+The song keeps the chip programs and their settings. Each effect in
+**Signal order** carries its studio's icon. Stop playback and tap
 **Editor** to open a copy in the full editor for sample keyboards and
-studies. In the full editor's touch view, choose **More → Studios → All**
+studies. In **Mix → Inserts**, pick the effect to try the same two
+settings on a track, pad or group. Choose **More → Studios → All**
 to see the choices again.
 
 ### Try Loss Studio

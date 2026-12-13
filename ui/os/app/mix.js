@@ -105,7 +105,7 @@ const isEffect = (/** @type {MicroProg | undefined} */ p) => !!p && (p.tool || '
 /** @type {WeakMap<MicroProg, {source:string, icon:string}>} */
 const effectArt = new WeakMap();
 A.effectIcon = p => {
-  if (!p?.spl) return 'fx:USER';
+  if (!p?.spl) return A.studioToolInfo?.(p)?.icon || 'fx:USER';
   const prior = effectArt.get(p);
   if (prior?.source === p.spl) return prior.icon;
   const icon = A.splIcon(p.spl) || 'fx:USER';

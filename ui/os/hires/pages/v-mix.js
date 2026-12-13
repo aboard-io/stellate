@@ -458,6 +458,16 @@ function programPanel(r, it, a, col, /** @type {{x:number,w:number}} */ picker) 
     }
     V.effectControl('mx.ip' + k, cell, controls[k], { ...a, k }, def, col);
   });
+  const guide=App.studioGuide(a), y=top+rows*step;
+  if (guide?.choices.length && bottom-y>=18) {
+    const w=Math.floor((r.w-88)/2);
+    K.label('mx.listen',r.x,y+8,80,guide.knob,'ink','small');
+    guide.choices.forEach(({args,label,click,on,disabled},i)=>{
+      K.button('mx.compare'+i,r.x+84+i*(w+4),y,w,16,{
+        cmd:'insert.param',args,label,click,on,disabled,font:'small',icon:null,tip:guide.hint
+      });
+    });
+  }
   const half = Math.floor((r.w - 16) / 2);
   K.slider('mx.imix', r.x, bottom, half, 16, C.bind('insert.mix', a,
     { label: 'MIX', lw: 42, vw: 36, min: 0, max: 100, def: 100, fmt: K.pct }));

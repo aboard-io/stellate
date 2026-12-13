@@ -535,7 +535,8 @@ interface S88AppApi {
   designEntry(g: MicroGraph, name: string, about?: string, tool?: string): MicroProg;
   /** (spec 72) how many knobs a design shows: 4 to 16, past the highest KNOB it reads */
   effectEntry(g:MicroGraph,name:string,about?:string):MicroProg;
-  studioGuide(t:number,slot:number):{id:string;name:string;knob:string;k:number;hint:string;
+  studioToolInfo(program?:MicroProg|null):({id:string;icon:string} & NonNullable<S88AppApi['editorStudios'][number]['tools']>[number])|null;
+  studioGuide(where:CommandArgs):{id:string;name:string;knob:string;k:number;hint:string;
     choices:{label:string;tip:string;on:boolean;disabled:boolean;args:CommandArgs;click:()=>void}[]}|null;
   studioSlot(a:CommandArgs):number;
   designKnobs(g: MicroGraph): number;

@@ -285,26 +285,31 @@ const tToolOn = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
 const slotOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const f = toolAt(a), tr = tToolOn(c, a); if (!f || !tr) return -1; const l = progs(c.s);
   return A.inserts(tr).findIndex(x => x.type === 'USER' && !!l[x.prog] && named(l[x.prog].name,f.name)); };
 A.studioSlot = a=>slotOf(C.ctx(),a);
+A.studioToolInfo=program=>{
+  if (!program?.graph) return null;
+  for (const {id,icon,tools} of A.editorStudios) {
+    const tool=tools?.find(o=>named(program.name,o.name));
+    if (tool) return {id,icon,...tool};
+  }
+  return null;
+};
 // Resolve the named knob on this particular insert. A hand-edited graph
 // may have moved it, or no longer have it at all.
-A.studioGuide=(t,slot)=>{
-  const insert=A.inserts(M.song.tracks[t])[slot];
+A.studioGuide=where=>{
+  const insert=A.insList(M.song,where)[where.slot];
   if (insert?.type!=='USER') return null;
   const program=progs(M.song)[insert.prog];
   if (!program) return null;
-  for (const card of A.editorStudios) {
-    const tool=card.tools?.find(o=>named(program.name,o.name));
-    if (!tool) continue;
-    const {knob,hint,name}=tool;
-    const k=program.knobs?.indexOf(knob)??-1, disabled=insert.on===0;
-    const choices=k<0?[]:tool.values.map((value,i)=>{
-      const label=tool.labels[i],args={t,slot,k,value};
-      return {label,args,tip:label+', '+knob+' '+value,disabled,on:(insert.p?.[k]??program.defaults?.[k])===value,
-        click:()=>{window.S88Doc.seal();C.exec('insert.param',args);window.S88Doc.seal();}};
-    });
-    return {id:card.id,name,knob,k,hint:disabled?'Turn the tool on to compare settings.':hint,choices};
-  }
-  return null;
+  const tool=A.studioToolInfo(program);
+  if (!tool) return null;
+  const {id,knob,hint,name}=tool;
+  const k=program.knobs?.indexOf(knob)??-1, disabled=insert.on===0;
+  const choices=k<0?[]:tool.values.map((value,i)=>{
+    const label=tool.labels[i],args={...where,k,value};
+    return {label,args,tip:label+', '+knob+' '+value,disabled,on:(insert.p?.[k]??program.defaults?.[k])===value,
+      click:()=>{window.S88Doc.seal();C.exec('insert.param',args);window.S88Doc.seal();}};
+  });
+  return {id,name,knob,k,hint:disabled?'Turn the tool on to compare settings.':hint,choices};
 };
 A.studioOn = (/** @type {CommandArgs} */ a) => slotOf(C.ctx(), a) >= 0;
 C.defs('global', [

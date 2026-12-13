@@ -10,6 +10,51 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what); };
   const settle = async () => { for (let i = 0; i < 12; ++i) await Promise.resolve(); await H.tick(3); H.frames(1); };
 
+  T['studios: Mix comparisons follow the selected track, pad and group'] = async () => {
+    const start=V.clone(M.song),track=U.track,design={...U.design},mix={...U.mix};
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      C.exec('studio.put',{t:0,name:'TAPE LOOP'});
+      C.exec('group.add');
+      const owners=[{t:0,slot:0},{t:0,pad:2,slot:0},{g:0,slot:0}];
+      for (const {slot,...owner} of owners.slice(1)) C.exec('insert.add',{...owner,type:'USER'});
+      const values=()=>owners.map(a=>A.insList(M.song,a)[0].p[0]);
+      owners.forEach((a,i)=>C.exec('insert.param',{...a,k:0,value:10+i}));
+      H.page('mix'); U.mix.smart=false;
+      for (const [i,a] of owners.entries()) {
+        C.exec('mix.slot',a); H.frames(2);
+        assert.equal(V.insertBadge(A.insList(M.song,a)[0]).icon,'studioTape');
+        assert(H.hit('mx.compare1')); lints('Mix comparison '+i);
+        H.clickId('mx.compare1'); H.frames(2);
+        assert.deepStrictEqual(values(),owners.map((_,j)=>i===j?80:10+j));
+        V.undo();H.frames(1);
+        assert.deepStrictEqual(values(),[10,11,12]);
+      }
+      C.exec('view.lores',{on:1}); V.lo.go('mix');
+      C.exec('lo.view',{page:'mix',v:'inserts'}); C.exec('mix.slot',owners[1]); H.frames(2);
+      const choice=K.hits.find(h=>h.cmd==='insert.param' && h.args?.value===20);
+      assert(choice);lints('touch comparison');
+      H.click(...H.center(choice));H.frames(2);
+      assert.deepStrictEqual(values(),[10,20,12]);
+      C.exec('insert.bypass',owners[1]);H.frames(2);
+      const other=K.hits.find(h=>h.cmd==='insert.param' && h.args?.value===80);
+      assert(other);H.click(...H.center(other));H.frames(1);
+      assert.deepStrictEqual(values(),[10,20,12],'bypassed comparisons are disabled');
+      C.exec('view.lores',{on:0}); H.page('mix');
+      for (const card of A.editorStudios) for (const tool of card.tools||[]) {
+        C.exec('studio.put',{t:1,name:tool.name}); H.frames(2);
+        const insert=A.inserts(M.song.tracks[1])[0];
+        assert.equal(V.insertBadge(insert).icon,card.icon);
+        assert(H.hit('mx.compare0') && H.hit('mx.compare1'),tool.name);
+        lints(tool.name);
+        C.exec('studio.put',{t:1,name:tool.name});
+      }
+    } finally {
+      C.exec('view.lores',{on:0}); V.setSong(start); V.selectTrack(track);
+      Object.assign(U.design,design); Object.assign(U.mix,mix);
+    }
+  };
+
   T['studios: trying the same tool again reuses only a free unchanged design'] = async () => {
     const start=V.clone(M.song),track=U.track,design={...U.design};
     try {

@@ -405,7 +405,7 @@ window.studioReady=(async () => {
       row([btn('toolBypass',enabled?'On':'Bypassed',()=>C.exec('insert.bypass',{t,slot}),enabled,false,{icon:'power'}),
         btn('toolRemove','Remove',()=>C.exec('studio.put',args),null,false,{icon:'trash'})]);
       const knobs=window.S88D.insertParams(insert,M.song);
-      const guide=A.studioGuide(t,slot);
+      const guide=A.studioGuide({t,slot});
       if (guide?.choices.length) {
         text(guide.hint);
         row(guide.choices.map(({label,click,on,disabled,tip},i)=>btn('compare'+i,label,click,on,disabled,{tip})));
@@ -418,11 +418,11 @@ window.studioReady=(async () => {
       text('Signal order / '+list.length+' of 3 slots');
       list.forEach((x,i)=>{
         const name=x.type==='USER'?M.song.micro?.[x.prog]?.name:x.type;
-        const guide=A.studioGuide(t,i),group=cards.find(c=>c.id===guide?.id);
+        const guide=x.type==='USER'?A.studioToolInfo(M.song.micro?.[x.prog]):null,group=cards.find(c=>c.id===guide?.id);
         row([btn('toolSlot'+i,(i+1)+'  '+name,()=>{
           card=group; toolName=guide.name;
           surface.root.scrollTop=0;
-        },i===slot,!group,{font:'small'}),
+        },i===slot,!group,{font:'small',icon:guide?.icon}),
         btn('slotPower'+i,'',()=>C.exec('insert.bypass',{t,slot:i}),x.on!==0,false,{icon:'power',width:44,tip:'Bypass '+name})]);
       });
     }
