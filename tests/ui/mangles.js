@@ -105,5 +105,24 @@ module.exports = (H, assert) => {
       assert(C.exec('design.program', C.get('design.program').gen(C.ctx(), Math.random)) !== false && M.song.micro.length === 1 && M.song.micro[0].spl, 'its own example added');
     } finally { U.design.view = 0; Doc.load(start); H.frames(1); }
   };
+  T['spl: a VOICE written in SPL, run through the real commands, is a VOICE design; USE prints it on the operator, LIVE plays it; its SPL view the block'] = async () => {
+    const start = V.clone(M.song), MC = window.S88Micro, file = path.join(__dirname, '..', '..', 'ui', 'spl', 'voices', 'synth.spl');
+    try {
+      const p = await made(file);
+      assert(p.tool === 'VOICE' && !p.error && p.wave && MC.verify(p.wave).ok && p.wave.code.length <= MC.MAXLIVE && p.code.length === 0 && /^voice /m.test(p.spl || '') && !p.graph && p.gain > 0,
+        'a VOICE design, its program the wave: ' + JSON.stringify([p.tool, p.error, p.wave && p.wave.code.length, p.gain]));
+      assert.deepStrictEqual(p.knobs, ['SHAPE', 'TONE', 'RELEASE', 'K4'], 'its knobs, SHAPE first');
+      H.page('design'); C.exec('design.tool', { value: 5 }); U.design.prog = 0; H.frames(2); lints('SPL SYNTH open on DESIGN');
+      assert(A.designText(M.song.micro[0]).includes('voice "SPL SYNTH"'), 'its text the block as written');
+      const t = M.song.tracks.findIndex(tr => tr.mode === 0 || tr.mode === 1); C.exec('track.select', { t }); U.op = 0;
+      assert(C.when('design.use', {}), 'USE: ' + C.whyNot('design.use', {})); C.exec('design.use');
+      const set = (M.song.tables || []).find(x => x.design === 0), op = A.patch().ops[0];
+      assert(set && set.frames.length === 16 && op.type === 'TABLE' && op.table === set.name, 'USE: sixteen frames along SHAPE, on operator A');
+      assert(C.when('op.live', { k: 0 }), 'LIVE offered: ' + C.whyNot('op.live', { k: 0 })); C.exec('op.live', { k: 0 }); assert.strictEqual(A.patch().ops[0].live, 1, 'LIVE on');
+      assert.deepStrictEqual(S.validate(M.song), [], 'the song valid');
+      const again = await A.designFromText(A.designText(M.song.micro[0]).replace('knob TONE = 60', 'knob TONE = 20'));
+      assert(again.ok && M.song.micro.length === 1 && M.song.micro[0].defaults[1] === 20 && M.song.micro[0].tool === 'VOICE', 'APPLY makes it again from the text, in its place: ' + again.error);
+    } finally { U.design.view = 0; Doc.load(start); H.frames(1); }
+  };
   return T;
 };

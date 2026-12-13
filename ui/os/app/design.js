@@ -103,11 +103,14 @@ const editGraph = (c, fn) => {
   const e = A.designEntry(g, p ? p.name : 'EFFECT', p && p.about, toolOfProg(p));
   return [O.set(['micro', i], e)].concat(toolOfProg(p) === 'VOICE' ? reprint(c.s, i, e) : []);
 };
+// does a voice design read SHAPE (its first knob): its patch's KNOB 1, or (a voice written in SPL, 74.1) its program's P1
+/** @type {(p: MicroProg) => boolean} */
+const shapeOf = p => p.graph ? MC.readsShape(p.graph) : !!p.wave && p.wave.code.some(c => { const o = MC.OPS[MC.OPS.findIndex((/** @type {any[]} */ q) => q[0] === c[0])]; return !!o && [1, 2, 3].some(q => o[q] === 'K' && c[q] === 0); });
 // ---- VOICE DESIGN (section 49): a design printed into a wavetable set of the song's, its frames as the core's DSP-88
 // runs it over a cycle (S88Micro.voiceFrames), the set marked with the design it came from
 /** @type {(p: MicroProg) => string[] | null} */
-const voiceFrames = p => p.wave && !p.error ? MC.voiceFrames(p.wave, MC.readsShape(p.graph), (p.defaults || [0, 50, 50, 50]).slice(1)).map(f => D.frameToB64(f)) : null;
-A.designVoiceFrames = (/** @type {MicroProg} */ p) => p.wave && !p.error ? MC.voiceFrames(p.wave, MC.readsShape(p.graph), (p.defaults || [0, 50, 50, 50]).slice(1)) : [];
+const voiceFrames = p => p.wave && !p.error ? MC.voiceFrames(p.wave, shapeOf(p), (p.defaults || [0, 50, 50, 50]).slice(1), false, !p.graph).map(f => D.frameToB64(f)) : null;
+A.designVoiceFrames = (/** @type {MicroProg} */ p) => p.wave && !p.error ? MC.voiceFrames(p.wave, shapeOf(p), (p.defaults || [0, 50, 50, 50]).slice(1), false, !p.graph) : [];
 /** the sets printed from design i, printed again from e (a design that no longer compiles leaves them as they were) */
 const reprint = (/** @type {Song} */ s, /** @type {number} */ i, /** @type {MicroProg} */ e) => {
   const fr = voiceFrames(e); if (!fr) return [];
@@ -334,6 +337,20 @@ const addDesign = (/** @type {CommandCtx} */ c, /** @type {MicroProg} */ e, /** 
   return [O.set(['micro'], list.concat([e]))];
 };
 const okProg = (/** @type {CommandCtx} */ c) => !!A.designProg(c.s);
+// (74.1) a voice written in SPL as a VOICE design: its program the wave LIVE plays and the print prints, hand-written (no patch)
+/** @param {MicroProg} q @param {number} cost @returns {MicroProg} */
+const voiceEntry = (q, cost) => {
+  const knobs = (q.knobs || []).slice(0, 4).map(k => String(k).toUpperCase().slice(0, 10)); while (knobs.length < 4) knobs.push(VOICE_KNOBS[knobs.length]);
+  const defaults = (q.defaults || []).slice(0, 4).map(x => clamp(Math.round(+x || 0), 0, 100)); while (defaults.length < 4) defaults.push(defaults.length ? 50 : 0);
+  const name = String(q.name || 'VOICE').toUpperCase().slice(0, 24);
+  /** @type {MicroProg} */
+  const e = { mc: MC.VERSION, name, knobs, tool: 'VOICE', cost, lines: [], init: [], code: [], defaults,
+    wave: { mc: q.mc, name, lines: [], init: (q.init || []).slice(), code: JSON.parse(JSON.stringify(q.code || [])) } };
+  if (q.about) e.about = String(q.about).toUpperCase().slice(0, 160);
+  if (q.spl) e.spl = String(q.spl).slice(0, 20000);
+  if (e.wave) e.gain = +MC.voiceGain(e.wave, shapeOf(e), defaults.slice(1), true).toPrecision(6); // (52, LIVE: played as loud as the print)
+  return e;
+};
 /** the song's wavetable sets (song.tables) */
 const tabs = (/** @type {Song} */ s) => /** @type {{ name: string, frames: string[], dims?: number[], design?: number }[]} */ ((/** @type {any} */ (s)).tables || []);
 /** what OPEN THE MACHINE'S offers, by tool: its effects (MUSIC), its sources and the clip's effects (VIDEO), the wipe ROM's families (WIPE) */
@@ -412,6 +429,7 @@ C.defs('design', [
     whyNot: (c, a) => progs(c.s).length >= 64 ? '64 designs at most' : !a.prog ? 'No program' : MC.verify(a.prog).error, tip: 'Add a program',
     gen: () => window.S88Effect ? { prog: window.S88Effect.from(EFFECT_EXAMPLE).prog } : null,
     run: (c, a) => { const q = /** @type {MicroProg} */ (a.prog), v = MC.verify(q);
+      if (q.tool === 'VOICE') return addDesign(c, voiceEntry(q, v.cost), String(q.name || 'VOICE').toUpperCase().slice(0, 24)); // (74.1: a voice block's)
       /** @type {MicroProg} */
       const e = { mc: q.mc, name: String(q.name || 'EFFECT').toUpperCase().slice(0, 24), knobs: (q.knobs || []).slice(0, MC.NKNOB).map(k => String(k).toUpperCase().slice(0, 10)), defaults: (q.defaults || []).slice(0, MC.NKNOB).map(x => clamp(Math.round(+x || 0), 0, 100)),
         lines: (q.lines || []).slice(), init: (q.init || []).slice(), code: JSON.parse(JSON.stringify(q.code || [])), tool: 'MUSIC EFFECT', cost: v.cost };

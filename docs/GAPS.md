@@ -77,7 +77,7 @@ Struck from here when it lands (and the spec says so). Written 2026-12-12.
 
 ## SPL
 
-- **5d2, SPL to audio microcode.** Done (spec 74: the `effect` block, S88Effect; LOWPASS, FOLDER, SPL ECHO). Left: `voice` blocks (a LIVE voice's program), events, a block's knob curves, and the mangle and FORMULA lowerings folded into the one back end.
+- **5d2, SPL to audio microcode.** Done (spec 74: the `effect` block, S88Effect; LOWPASS, FOLDER, SPL ECHO). ~~`voice` blocks (a LIVE voice's program)~~ Done (74.1). Left: events, a block's knob curves, and the mangle and FORMULA lowerings folded into the one back end.
 - **5e, the composer in SPL,** now that SPL is fast.
 - **The tokenizer.** Done (spec 53.1, the lexer): it was 15 to 25% of a one-off run, not most; read by character kind, a line's words kept by its text. What is left of a first run is the engine's first pass over cold code.
 - **The SPL view of a mangle shows the design written back.** Done (spec 74: a block's design keeps the block as written, `design.source`; the five factory ports too).

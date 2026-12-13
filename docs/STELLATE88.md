@@ -9870,6 +9870,40 @@ its block, APPLY, USE as a USER insert; design.program refusing a program the en
 scripts with their comments).
 
 
+### 74.1 The VOICE block: a LIVE voice in SPL (2026-12-13)
+
+The same language compiled to a LIVE voice's program (52): `voice NAME ... end` (`S88Effect.from(src, 'voice')`).
+
+    voice "BUZZ"
+      knob SHAPE = 0            # four at most; the first is the operator's SHAPE (its table position)
+      state e = 0
+      e = e + (gate * velocity - e) * 0.05
+      out = (2 * phase - 1) * e
+    end
+
+- **What it reads**: `phase`, the note's (0 to 1 a cycle, phase modulation and feedback added as the operator's);
+  `gate` (1 held, 0 let go) and `velocity` (0 to 1), the key (KNOTE, read only where the body names them); `sr`, the
+  samples a cycle (256 as it is printed; live, the engine's rate over the note's frequency), so a time in seconds is in
+  cycles and a frequency in harmonics of the note; `bpm`. It sets `out`, what is heard. The note's number is not read:
+  its pitch is the phase. A number per sample (a step a sample) is a time in real samples, live.
+- **The program**: straight code, run a sample a call (no SAMPLE region, no lines, no TAP or WRITE: `mc::liveOk`), at
+  most 256 instructions (`MAXLIVE`: "IT DOES NOT FIT A LIVE VOICE") and 128 registers; version 2 where it reads the key,
+  else 1. OUT goes into B0 and B1 before the states are set for the next sample.
+- **In the song**: the block calls `voice_build` (the `effects` library), `design.program` with the program's tool
+  VOICE makes a VOICE design (hand-written: no patch), its program the design's `wave`, the block kept as its SPL (APPLY
+  makes it again in its place). USE prints it into a set (16 frames along SHAPE where it reads it), a sample a call as
+  LIVE runs it (`S88Micro.voiceFrames(..., each)`); LIVE on the TABLE operator plays it.
+- **Example** (ui/spl/voices, OPEN under VOICES): SPL SYNTH, a saw that SHAPE turns into a square, a one-pole low-pass
+  TONE 1 to 64 harmonics up, an envelope on the key falling at RELEASE (53 steps, 11 cycles).
+- **An effect's outputs** are now written before its states are set again, as a voice's: `left = y` then `y = y + 1`
+  sends the old y, as the script reads (it sent the new one before).
+
+Tests: tests/spl.test.mjs (SPL SYNTH compiles to a live program of version 2; matches the block run as plain SPL by
+`S88Effect.voiceReference` at four settings and three rates, held and let go, within 1e-6; the engine's `voiceRun` to the
+bit; printed a sample a call; a voice block in a script built by `voice_build`; six mistakes at their lines; an effect's
+state read before it is set), tests/ui/mangles.js (`spl: a VOICE written in SPL`: the script run, a VOICE design, USE
+on operator A, LIVE, APPLY).
+
 ## 75. Microcode rates, the library's filters and sound field, look-ahead dynamics, the library inserts' presets (2026-12-12, plan 1q, 1o)
 
 Plan steps 1q and the rest of 1o, and the library inserts' presets (docs/GAPS.md, Library ports).

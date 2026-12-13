@@ -669,9 +669,9 @@ interface S88MicroApi {
   VOICES: Record<string, { about: string; graph: MicroGraph }>;
   VOICE_PTS: number; VOICE_FRAMES: number;
   /** a voice design's frames: 256 points each, -1..1 (16 along SHAPE when it reads KNOB 1, else one) */
-  voiceFrames(p: Partial<MicroProg>, shape: boolean, knobs?: number[], raw?: boolean): Float32Array[];
+  voiceFrames(p: Partial<MicroProg>, shape: boolean, knobs?: number[], raw?: boolean, each?: boolean): Float32Array[];
   /** (52, LIVE) the gain a print scales the design by */
-  voiceGain(p: Partial<MicroProg>, shape: boolean, knobs?: number[]): number;
+  voiceGain(p: Partial<MicroProg>, shape: boolean, knobs?: number[], each?: boolean): number;
   /** THE BLOCKS: a sound block's own small patch round the test sound (none for NATIVE), and its sound */
   /** a graph with its BLOCKs opened into the nodes inside them, or what is wrong */
   flatten(graph: MicroGraph): MicroGraph | string;
@@ -758,6 +758,8 @@ declare var S88Spl: S88SplApi;
 interface S88MangleApi { READS: Record<string, string>; ENDS: string[]; FNS: Record<string, [string, number, number]>; read(name: string, makes: boolean, lines: { line: number, text: string }[], at: number): { name: string, about: string, makes: boolean, graph: MicroGraph }; calls(r: { name: string, about: string, makes: boolean, graph: MicroGraph }, spl?: string): any[][]; text(graph: MicroGraph, name: string, about?: string, defaults?: number[]): string[] }
 declare var S88Mangle: S88MangleApi;
 interface S88EffectRead { name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
-interface S88EffectApi { FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string): S88EffectRead;
-  reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number }): string }
+interface S88EffectApi { FNS: Record<string, [number, number]>; READS: Record<string, number>; VREADS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string, voice?: boolean): S88EffectRead; from(src: string, word?: string): S88EffectRead;
+  reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number }): string;
+  /** (74.1) a voice's block as plain SPL over a list of phases */
+  voiceReference(r: S88EffectRead, phase: ArrayLike<number>, o?: { knobs?: number[], sr?: number, gate?: number | number[], velocity?: number }): string }
 declare var S88Effect: S88EffectApi;
