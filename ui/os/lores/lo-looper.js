@@ -16,6 +16,10 @@ LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper',
     const route=M.song.loss?.[k], loss=!!window.S88State.U.looper.loss;
     const tab=B('loss.view',{},loss?'LOOPER':'LOSS STUDIO','',{icon:null,col:'select'});
     if (loss) {
+      const setting=(/** @type {S88AppApi['lossPanels'][string][number]} */ item)=>{
+        const args={k,key:item.key}, label=item.label.toUpperCase();
+        return item.widget==='bar'?{bar:'loss.set',args,label,o:A.lossOption(k,item)}:{pick:'loss.set',args,label};
+      };
       /** @type {LoRows} */
       const studio=[
         {row:[tab,B('loss.stopAll',{},'STOP ALL','stop',{col:'rec'}),B('loss.source',a,route?.on?'TRACKS':'EXTERNAL','',{icon:null,col:'amber'})]},
@@ -26,7 +30,11 @@ LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper',
         {row:['monitor','solo','bypass'].map((key,i)=>B('loss.listen',{k,key},['INPUT','SOLO','BYPASS'][i],'',{icon:null,col:'amber'}))},
         {num:'loop.level',args:a,label:'RETURN',o:{min:0,max:200}},
         {head:A.lossMachine(k).title.toUpperCase()+(l.passFull?'   NO ROOM':'   PASS '+(l.generation||0))},
-        ...[...A.lossPanels.machines,...A.lossControls(k)].map(item=>({pick:'loss.set',args:{k,key:item.key},label:item.label.toUpperCase()})),
+        route?.medium===1 && {h:72,draw:(x,y,w,h)=>{
+          G.well(x,y,w,h,'well');
+          K.tapeReels(x+Math.round(w/2)-68,y+31,136,25,l,route.speed||750);
+        }},
+        ...[...A.lossPanels.machines,...A.lossControls(k)].map(setting),
         route?.medium===3 && {head:'GATE   '+A.lossTiming(k).fps+' FPS   '+(l.frames?A.lossTiming(k).frames+' FRAMES':'NO FILM')},
         route?.medium===4 && {head:'ONE TURN   '+A.lossTiming(k).turn.toFixed(3)+' s'},
         route?.medium===2 && {head:'FIRST RESONANCES'},
@@ -35,7 +43,11 @@ LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper',
             time.name+'  '+time.hz+'  '+time.delay,'',{icon:null,on:route.axis===i+1,col:'select'})]
         })) : []),
         {head:'LOOP LFO'},
-        ...A.lossPanels.motion.map(item=>({pick:'loss.set',args:{k,key:item.key},label:item.label.toUpperCase()})),
+        {h:54,draw:(x,y,w,h)=>{
+          G.well(x,y,w,h,'well');
+          K.lossWave(x+8,y+27,w-16,18,route,l);
+        }},
+        ...A.lossPanels.motion.map(setting),
         {row:[B('loss.phase',a,'RESTART','')]},
         {row:[B('loss.reset',a,'RESET','undo'),B('loop.keep',a,'KEEP','check')]},
         {head:'TRACK SENDS'},

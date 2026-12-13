@@ -9,7 +9,7 @@ window.studioReady=(async()=>{
   Doc.load(A.INIT.song());
   let dirty=true,k=0,tab='sends',message='',source='',busy=false,files=[],changed=false;
   const surface=K.studio('loss',meta.title,()=>dirty=true,()=>Doc.seal());
-  const {row,btn,text,grid,picker}=surface;
+  const {row,btn,text,grid}=surface;
   const decks=[0,1,2,3];
   const capturing=()=>decks.some(i=>['REC','DUB','ARMED'].includes(A.loopOf(i).state));
   const running=()=>A.playing() || capturing() || decks.some(i=>A.loopOf(i).state==='PLAY');
@@ -85,7 +85,7 @@ window.studioReady=(async()=>{
         M.start();message='';
         if (running()) {C.exec('loss.stopAll'); C.exec('transport.stop');}
         else C.exec('section.launch',{k:0});
-      },running(),!source||busy,{icon:running()?'stop':'play',primary:true}),
+      },running(),!source||busy,{icon:running()?'stop':'play',primary:true,tip:running()?'Stop song and all loops':'Play song'}),
       btn('save','Save',save,null,busy||!source||capturing(),{icon:'save'})]);
     text(message||('Loss / '+(source||'Choose a source')+(changed?' / Unsaved':'')),'amber');
     if (!source || tab==='files') return;
@@ -95,14 +95,15 @@ window.studioReady=(async()=>{
         font:'small',progress:l.frames?l.pos:null,recordingLoop:l.state==='REC',
         tip:'Loop '+(i+1)+', '+A.loopWord(l)+', '+(l.steps||M.song.loss?.[i]?.length||16)+' steps'
       });
-    }),40);
+    }),32);
     row(meta.tabs.map(({id,label})=>btn(id,label,
-      ()=>show(id),tab===id,busy||id!=='sends'&&!M.song.loss?.[k]?.on)));
+      ()=>show(id),tab===id,busy)),30);
   }
   function library() {
     const locked=busy||running();
     if (running()) text('Stop playback before opening another song.');
-    text('Open a copy of a draft. Save here to keep the audio.');
+    text('Loss records a loop from your tracks and copies it through tape or another machine.');
+    text('Choose a draft to start. Your original stays untouched.');
     for (const id of A.splStudios) {
       const {title,icon}=A.splMetadata['studios/'+id];
       let available=false;
@@ -113,51 +114,71 @@ window.studioReady=(async()=>{
     text(files.length?'Saved experiments':'No saved experiments yet.');
     grid(files.map((file,i)=>btn('file'+i,file.name,()=>replace(()=>openFile(file)),null,locked)),2);
   }
-  function control(item) {
-    const {key,values,options,label,initial,tip}=item;
-    const choice=values.indexOf(M.song.loss[k][key]??initial), id='set-'+key;
-    picker(id,label+' / '+(options[choice]??'Custom'),options,choice,
-      i=>C.exec('loss.set',{k,key,value:values[i]}),options.some(s=>s.length>9)?2:3);
-    if (surface.picked(id)) text(tip);
+  function controls(items) {
+    surface.optionBank(items.map(item=>({...item,id:'set-'+item.key,...A.lossOption(k,item,true)})));
   }
   function body() {
     if (busy) return;
     if (!source || tab==='files') return library();
-    const l=A.loopOf(k),r=M.song.loss?.[k],connected=!!r?.on;
-    const machine=A.lossMachine(k), blend=M.song.tracks.some(tr=>tr.lossSends?.[k]);
-    text(machine.title+' / '+(l.steps?A.loopLen(l):'Empty')+(l.passFull?' / No space for copies':' / Copy '+(l.generation||0)));
-    if (connected) {
-      row([btn('capture','Capture',()=>{
+    const l=A.loopOf(k),r=M.song.loss?.[k]||{},connected=!!r.on;
+    const machine=A.lossMachine(k), feeds=M.song.tracks.filter(tr=>tr.lossSends?.[k]);
+    const blend=feeds.length>0;
+    const input=blend?feeds.map(tr=>tr.name).join(' + '):'No tracks';
+    const length=l.steps?A.loopLen(l):(r.length??16)+' steps';
+    text(input+'  >  '+machine.title+'  /  '+length,'g12');
+    surface.lossMonitor(l,r,machine,k+1,l.steps?A.loopLen(l):'No recording',tab==='motion');
+    if (l.passFull) text('No space for more copies.');
+    if (connected || tab!=='sends') {
+      const stopped=l.state==='STOP';
+      const transport=l.state==='EMPTY'?btn('capture','Capture',()=>{
         if (!M.song.loss?.[k]?.on) return;
         M.start(); message=''; changed=true; C.exec('loop.rec',{k});
-      },null,!blend||!A.playing()||!C.can('loop.rec',{k}),{icon:'rec',font:'small'}),
-        command('returnPlay','Play','loop.play',{k},'play'),command('returnStop','Stop','loop.stop',{k},'stop'),
+      },null,!blend||!A.playing()||!C.can('loop.rec',{k}),{icon:'rec',help:'Record the selected tracks into this loop'}):
+        stopped?command('returnPlay','Play loop','loop.play',{k},'play'):command('returnStop','Stop loop','loop.stop',{k},'stop');
+      row([transport,
+        btn('solo','Solo loop',()=>C.exec('loss.listen',{k,key:'solo'}),!!r.solo,!connected||!l.frames&&!r.monitor,{icon:'mixSolo',help:'Hear only this loop'}),
         btn('clear','',async()=>{const i=k;if(await surface.ask('Erase loop '+(i+1)+' and its copies?','Erase')) {changed=true;C.exec('loop.clear',{k:i});}},
-          null,!C.can('loop.clear',{k}),{width:40,icon:'trash',tip:'Erase loop'})]);
+          null,!C.can('loop.clear',{k}),{width:40,icon:'trash',tip:'Erase loop'})],32);
     }
-    if (tab==='sends' || !connected) {
-      const written=M.song.tracks.some(tr=>tr.lossSends?.[k] && tr.patterns.some(p=>p.notes.length));
-      text(blend&&!written?'The tracks you selected are empty. Use Files to choose another draft.':!blend?hints.sends:!A.playing()?'Play the song, then tap Capture.':
-        l.state==='EMPTY'?'Capture starts on the next '+(r.grid===4?'beat.':'bar.'):hints.machine);
+    if (tab==='sends') {
+      const written=feeds.some(tr=>tr.patterns.some(p=>p.notes.length));
+      text(l.frames?'Open Machine to change the sound of each pass.':
+        !blend?hints.sends:!written?'These tracks are empty. Choose a draft with notes in Files.':
+        !A.playing()?'Press Play above, then Capture to record this mix.':
+        l.state==='ARMED'?'Waiting for the next '+(r.grid===4?'beat.':'bar.'):
+        l.state==='REC'?'Recording your mix. Playback follows automatically.':
+        'Capture starts on the next '+(r.grid===4?'beat.':'bar.'));
+      text('Tracks feeding loop '+(k+1),'g12');
       M.song.tracks.forEach((tr,t)=>{
         if (!tr.patterns.some(p=>p.notes.length) && !tr.lossSends?.[k] && (t>2 || t>0 && tr.mode!==1)) return;
-        row([{id:'send'+t,...C.bind('loss.send',{k,t},{label:tr.name})}],42);
+        row([{id:'send'+t,...C.bind('loss.send',{k,t},{label:tr.name})}],34);
       });
       if (!connected) return;
-      row([command('grid',r.grid===4?'Beat':'Bar','loss.grid'),
+      row([command('grid',r.grid===4?'On beat':'On bar','loss.grid'),
         {id:'length',...C.bind('loss.length',{k},{label:'Steps'}),width:205}],42);
-      const level=C.bind('loop.level',{k},{label:'Return'});
+      const level=C.bind('loop.level',{k},{label:'Loop volume'});
       row([{id:'level',...level,set:v=>{level.set(v);changed=true;message='';}}],42);
-      row(['monitor','solo','bypass'].map((key,i)=>btn(key,['Input','Solo','Mute'][i],
-        ()=>C.exec('loss.listen',{k,key}),!!r[key])));
+      row(['monitor','bypass'].map((key,i)=>btn(key,['Hear input','Mute loop'][i],
+        ()=>C.exec('loss.listen',{k,key}),!!r[key],false,{help:C.tipOf('loss.listen',{k,key})})));
     } else if (tab==='machine') {
-      A.lossPanels.machines.forEach(control);
-      text(machine.hint);
-      A.lossControls(k).forEach(control);
-      row([command('reset','Return to original','loss.reset',{k},'undo')]);
+      controls(A.lossPanels.machines);
+      text(!l.frames?'In Tracks, raise a send. Press Play, then Capture.':
+        r.bypass?'Loop muted. Turn off Mute loop in Tracks.':
+        r.monitor?'You hear the input. Turn off Hear input in Tracks.':
+        r.listen===1?'You hear the original. Choose Latest to hear the copies.':
+        !r.copy?'Freeze holds this pass. Choose Recopy to hear each change.':
+        r.copy===1?'Once makes a single copy. Recopy feeds each pass back in.':
+        'Each pass copies the last. Choose Freeze to keep the sound.');
+      controls(A.lossControls(k));
+      if (l.generation) row([btn('reset','Discard copies',async()=>{
+        const i=k;
+        if (await surface.ask('Keep only the original recording on loop '+(i+1)+'?','Discard')) {
+          C.exec('loss.reset',{k:i}); changed=true;
+        }
+      },null,false,{icon:'undo'})]);
     } else {
       text(hints.motion);
-      A.lossPanels.motion.forEach(control);
+      controls(A.lossPanels.motion);
       row([command('phase','Restart LFO','loss.phase')]);
     }
   }
@@ -176,7 +197,10 @@ window.studioReady=(async()=>{
     const copies=M.looper.loops.map(l=>l.generation||0).join('/');
     if (history!==copies && running()) {changed=true;message='';}
     history=copies;
-    const state=[A.playing(),copies,...M.looper.loops.flatMap(l=>[l.state,l.pend,l.steps,Math.floor(l.pos*68),l.level,l.passFull])].join('/');
+    const loop=A.loopOf(k);
+    const state=[A.playing(),copies,...M.looper.loops.flatMap(l=>[l.state,l.pend,l.steps,Math.floor(l.pos*157),l.level,l.passFull]),
+      Math.ceil(K.meterLevel(loop.inputPeak)*24),Math.ceil(K.meterLevel(loop.copyPeak)*24),
+      tab==='motion'?Math.floor((loop.lfoPhase||0)*124):0].join('/');
     if (state!==last) {last=state;dirty=true;}
     if (dirty) {dirty=false;surface.draw(header,body);}
     requestAnimationFrame(tick);

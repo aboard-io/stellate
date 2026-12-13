@@ -180,6 +180,10 @@ module.exports = (H, assert) => {
       assert(change.ok && M.song.loss[0].speed===375,change.error); H.frames(2);
       H.clickId('loss.deck0'); H.frames(2);
       assert.strictEqual(U.looper.deck,0);
+      const speed=H.hit('deck.speed');
+      assert.strictEqual(speed.kind,'slider');
+      speed.set(3); H.frames(1);
+      assert.strictEqual(M.song.loss[0].speed,1500);
       for(const o of A.lossPanels.tape) {
         assert(H.hit('deck.'+o.key),o.key);
         await run('loss.set',{k:0,key:o.key,value:o.values[1]});

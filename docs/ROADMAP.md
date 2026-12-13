@@ -48,7 +48,7 @@ The [studio picker](IPHONE.md#switch-studios) reads SPL metadata for Acid and Pu
 
 The ten tools share [listening comparisons](../ui/spl/studios/README.md) across the player and both Mix displays. [Mixer checks](../tests/ui/studios.js) cover the studio icons, both settings and independent edits to tracks, pads and groups.
 
-[Loss](IPHONE.md#try-loss-studio) opens a private copy of an Acid or Pulse draft in a standalone player. [Capture tests](../tests/loss-phone.mjs) check recording and recall with the four send routes. [Offline startup](../tests/pwa-startup.mjs) covers the extra looper code.
+[Loss](IPHONE.md#try-loss-studio) opens a private copy of an Acid or Pulse draft in a standalone player. The SPL panels share stepped bars and menus across the two displays and the phone. [Capture tests](../tests/loss-phone.mjs) check all five machines, tape speed, solo, copy history and recall with the four send routes. [Offline startup](../tests/pwa-startup.mjs) covers the extra looper code.
 
 - [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Keep the full editor available separately. Try [the inline song](IPHONE.md#make-a-loop-in-acid) with two saved loops. Record a filter sweep, copy a section and try a Mangle and a transition. Check whether players can hear and explain which edits affect one section and which affect the whole song. Leave desktop feature parity out of the phone workflow.
 

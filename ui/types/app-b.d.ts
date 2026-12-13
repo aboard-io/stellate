@@ -435,8 +435,11 @@ interface S88AppApi {
   roomTimes(k:number): {size:number;name:string;hz:string;delay:string}[];
   lossTiming(k:number): {turn:number; seconds:number; fps:number; frames:number};
   lossMachine(k:number): {panel:string; title:string; button:string; colour:string; hint:string; detail:string};
+  lossOption(k:number,item:S88AppApi['lossPanels'][string][number],connect?:boolean):{
+    min:number;max:number;step:number;def:number;get:()=>number;set:(i:number)=>void;fmt:(i:number)=>string;
+  };
   lossControls(k:number): typeof window.S88App.lossPanels[string];
-  lossPanels: Record<string, {key:keyof LossRoute; tip:string; machines?:ReturnType<typeof window.S88App.lossMachine>[]; label:string; initial:number; values:number[]; options:string[]}[]>;
+  lossPanels: Record<string, {key:keyof LossRoute; widget?:'bar'; tip:string; machines?:ReturnType<typeof window.S88App.lossMachine>[]; label:string; initial:number; values:number[]; options:string[]}[]>;
   splPictureSources:{file:string;cost:number}[];
   splBackdrops:{seed?:number;preset?:number;file:string;name:string;gen:string;speed:number;knobs:number[]}[];
   clipTools: {name:string; args:CommandArgs; controls?:{key:keyof VidMangle;label:string;min:number;max:number;initial:number|null;options?:string[]}[]}[];

@@ -82,12 +82,16 @@ bring the song you're editing. Opening the link directly starts in **Files**.
 
 1. Choose loop **1**. Raise the send for a track you've written. Leave the
    other sends at zero to hear what happens to one part.
-2. Choose **Beat** or **Bar** for the start. Set **Steps** to the length
+2. Choose **On beat** or **On bar** for the start. Set **Steps** to the length
    you want to capture. Press **Play** at the top, then **Capture**.
    The bar under the loop number shows its position.
-3. Choose **Machine → Tape**. Try **Copy → Recopy**. Each pass through the
-   deck becomes the input to the next. Compare **Listen → Original** with
-   **Latest**. Use **Freeze** to keep the pass you like.
+3. Open **Machine** and change **Digital** to **Tape**. Tap **Solo loop**
+   to hear just the recording. Under **Copy**, change **Freeze** to
+   **Recopy**. Each pass through the deck becomes the input to the next.
+   The reels follow the loop. The meters show the incoming mix and the copy.
+   Drag **Speed** left for a softer top end. Raise **Wow** for slow pitch drift.
+   Compare **Listen → Original** with **Latest**. Choose **Freeze** to
+   keep the pass you like. **Discard copies** takes you back to the recording.
 4. Try a different length on loop **2**. In **LFO**, choose a target
    and a cycle in beats to move a control in time with the song.
 5. Stop at the top and tap **Save**. Open **Files** to recall the recording,

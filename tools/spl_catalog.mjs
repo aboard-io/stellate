@@ -184,7 +184,8 @@ for (const path of programs) {
       const limits=specs[name], count=Object.keys(limits).length;
       if (!Array.isArray(panel) || new Set(panel.map(c=>c.key)).size!==count || panel.length!==count)
         throw Error('Include each '+name+' control once');
-      for (const {key,label,initial,options,values,tip,machines} of panel) {
+      for (const {key,label,initial,options,values,tip,machines,widget} of panel) {
+        if (widget!==undefined && widget!=='bar') throw Error('Use widget "bar" or omit it for a menu on '+key);
         if (typeof tip!=='string' || !tip || tip.length>80) throw Error('Check tip for '+key);
         if (key==='medium') {
           const ids=['digital','tape','room','film','disc'];

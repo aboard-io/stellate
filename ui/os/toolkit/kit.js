@@ -33,6 +33,48 @@ K.loopRuler=(id,x,y,w,{steps,len,bars,track})=>{
     }
   }
 };
+// The compact studio and the workstation follow the same transport and chip state.
+K.tapeReels=(x,cy,display,radius,l,speed)=>{
+  const centres=[x+Math.round(display*.27),x+Math.round(display*.73)];
+  const hub=Math.min(10,Math.round(radius*.33));
+  for (const [i,cx] of centres.entries()) {
+    G.disc(cx,cy,radius,'g8'); G.disc(cx,cy,radius-2,'g2');
+    G.disc(cx,cy,radius-5,'ink'); G.disc(cx,cy,radius-8,'g4');
+    const turns=Math.max(1,Math.round(l.frames*speed/36000000));
+    const phase=l.pos*2*Math.PI*turns;
+    for(let j=0;j<3;j++){
+      const angle=phase+j*2*Math.PI/3;
+      const dx=Math.cos(angle), dy=Math.sin(angle);
+      G.line(cx,cy,cx+dx*(radius-3),cy+dy*(radius-3),'g10',6);
+      G.disc(cx+dx*radius*.66,cy+dy*radius*.66,3,'ink');
+    }
+    G.disc(cx,cy,hub,'g12'); G.disc(cx,cy,Math.round(hub*.6),'ink'); G.disc(cx,cy,2,'white');
+    const roller=cx+(i?-1:1)*Math.round(radius*.67), bottom=cy+radius+10;
+    // Leave each spool tangent to its rim, then run under the guide.
+    const dir=i?1:-1;
+    G.line(cx+dir*radius*.51,cy+radius*.86,roller,bottom,'amber',2);
+    G.line(roller,bottom,x+display/2,bottom,'amber',2);
+    G.disc(roller,bottom-4,5,'g8'); G.disc(roller,bottom-4,2,'ink');
+  }
+  G.fill(x+display/2-12,cy+radius+1,24,8,'g10');
+};
+K.lossWave=(left,mid,span,amp,route,l)=>{
+  const shape=route?.shape||0, cursor=left+span*(l.lfoPhase||0);
+  G.line(left,mid,left+span,mid,'g5');
+  for(let i=0;i<=4;i++) G.line(left+span*i/4,mid-amp,left+span*i/4,mid+amp,'g4');
+  let last=0;
+  for(let i=0;i<=span;i++){
+    const t=(i/span+(route?.offset||0)/360)%1, tri=1-4*Math.abs(t-.5);
+    const v=shape===1?tri:shape===2?2*t-1:shape===3?(t<.5?1:-1):tri*(1.5-.5*tri*tri);
+    const py=mid-v*amp;
+    if(i) G.line(left+i-1,last,left+i,py,route?.target?'select':'g7',2);
+    last=py;
+  }
+  if(route?.target){
+    G.line(cursor,mid-amp-6,cursor,mid+amp+6,'amber');
+    G.disc(cursor,mid-amp*(l.lfoValue||0),4,'white');
+  }
+};
 // Both displays show the same interpolation through held steps. Draw each
 // step separately so an attack never looks like a slide from the last step.
 K.laneCurve = ({heldVals,shapedAt},lane,x,y,stepWidth,height) => {

@@ -600,6 +600,8 @@ interface S88KitApi {
   edgeStep(left:number,right:number,margin?:number):-1|0|1;
   laneCursor(x:number,y:number,stepWidth:number,h:number,step:number|null):void;
   loopRuler(id:string,x:number,y:number,w:number,ruler:LoopRuler):void;
+  tapeReels(x:number,cy:number,display:number,radius:number,l:LoopState,speed:number):void;
+  lossWave(left:number,mid:number,span:number,amp:number,route:LossRoute|undefined,l:LoopState):void;
   laneCurve(math:Pick<NotesParts,'heldVals'|'shapedAt'>,l:Lane,x:number,y:number,stepWidth:number,height:number):void;
   studioStyles():Promise<unknown>;
   studio(slug:string,title:string,invalidate:()=>void,endGesture:()=>void,stepLengths?:number[]):StudioSurface;

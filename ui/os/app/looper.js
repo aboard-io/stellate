@@ -89,6 +89,17 @@ A.lossMachine=k=>{
 A.lossControls=k=>A.lossPanels[A.lossMachine(k).panel];
 const control=(/** @type {CommandArgs} */ a)=>A.lossPanels.machines.find(item=>item.key===a.key) ||
   A.lossPanels.motion.find(item=>item.key===a.key) || A.lossControls(a.k).find(item=>item.key===a.key);
+// The UI travels in option order. Only chip values reach the song.
+A.lossOption=(k,{key,initial,values,options},connect=false)=>({
+  min:0,max:values.length-1,step:1,def:values.indexOf(initial),
+  get:()=>values.indexOf(Number(M.song.loss?.[k]?.[key]??initial)),
+  fmt:i=>options[i]??'Custom',
+  set:i=>{
+    if (!Number.isInteger(i) || values[i]===undefined) return;
+    if (connect && !M.song.loss?.[k]?.on) C.exec('loss.source',{k});
+    C.exec('loss.set',{k,key,value:values[i]});
+  }
+});
 A.lossTiming=k=>{
   const route=M.song.loss?.[k], rpm=route?.rpm??333;
   const turn=rpm===333?1.8:600/rpm, fps=route?.filmRate??24;

@@ -145,28 +145,8 @@ function tapeDeck(x,y,display,h,k) {
   const l=A.loopOf(k), cy=y+Math.round(h*.46);
   G.well(x,y,display,h,'well');
   const radius=Math.floor(Math.min(display*.203,(h-54)*.41));
-  const centres=[x+Math.round(display*.27),x+Math.round(display*.73)];
   K.label('deck.title',x+5,y+13,display-10,'TAPE   '+(k+1)+'     PASS   '+(l.generation||0),'amber','ui','center');
-  for (const [i,cx] of centres.entries()) {
-    G.disc(cx,cy,radius,'g8'); G.disc(cx,cy,radius-2,'g2');
-    G.disc(cx,cy,radius-5,'ink'); G.disc(cx,cy,radius-8,'g4');
-    const turns=Math.max(1,Math.round(l.frames*(M.song.loss?.[k]?.speed||750)/36000000));
-    const phase=l.pos*2*Math.PI*turns;
-    for(let j=0;j<3;j++){
-      const angle=phase+j*2*Math.PI/3;
-      const dx=Math.cos(angle), dy=Math.sin(angle);
-      G.line(cx,cy,cx+dx*(radius-3),cy+dy*(radius-3),'g10',6);
-      G.disc(cx+dx*radius*.66,cy+dy*radius*.66,3,'ink');
-    }
-    G.disc(cx,cy,10,'g12'); G.disc(cx,cy,6,'ink'); G.disc(cx,cy,2,'white');
-    const roller=cx+(i?-1:1)*Math.round(radius*.67), bottom=cy+radius+10;
-    // Leave each spool tangent to its rim, then run under the guide.
-    const dir=i?1:-1;
-    G.line(cx+dir*radius*.51,cy+radius*.86,roller,bottom,'amber',2);
-    G.line(roller,bottom,x+display/2,bottom,'amber',2);
-    G.disc(roller,bottom-4,5,'g8'); G.disc(roller,bottom-4,2,'ink');
-  }
-  G.fill(x+display/2-12,cy+radius+1,24,8,'g10');
+  K.tapeReels(x,cy,display,radius,l,M.song.loss?.[k]?.speed||750);
   K.label('deck.meter',x+8,y+h-13,display-16,'INPUT                 COPY','wellText','small','center');
   K.meter(x+8,y+h-23,display/2-12,4,l.inputPeak||0,{});
   K.meter(x+display/2+4,y+h-23,display/2-12,4,l.copyPeak||0,{});
@@ -208,24 +188,11 @@ function space(x,y,w,h,k) {
 
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k */
 function motionView(x,y,w,h,k) {
-  const route=M.song.loss?.[k], l=A.loopOf(k), shape=route?.shape||0;
+  const route=M.song.loss?.[k], l=A.loopOf(k);
   const display=Math.min(268,Math.floor(w*.36)), mid=y+h/2, amp=h/2-32;
-  const left=x+12, span=display-24, cursor=left+span*(l.lfoPhase||0);
+  const left=x+12, span=display-24;
   G.well(x,y,display,h,'ink');
-  G.line(left,mid,left+span,mid,'g5');
-  for(let i=0;i<=4;i++) G.line(left+span*i/4,mid-amp,left+span*i/4,mid+amp,'g4');
-  let last=0;
-  for(let i=0;i<=span;i++){
-    const t=(i/span+(route?.offset||0)/360)%1, tri=1-4*Math.abs(t-.5);
-    const v=shape===1?tri:shape===2?2*t-1:shape===3?(t<.5?1:-1):tri*(1.5-.5*tri*tri);
-    const py=mid-v*amp;
-    if(i) G.line(left+i-1,last,left+i,py,route?.target?'select':'g7',2);
-    last=py;
-  }
-  if(route?.target){
-    G.line(cursor,mid-amp-6,cursor,mid+amp+6,'amber');
-    G.disc(cursor,mid-amp*(l.lfoValue||0),4,'white');
-  }
+  K.lossWave(left,mid,span,amp,route,l);
   const hint=['Choose a target','Fade each pass','Move the read head','Vary playback speed','Soften the highs',
     A.lossMachine(k).colour][route?.target||0];
   K.elide('motion.hint',left,y+13,span,hint,'white','ui');
@@ -234,7 +201,7 @@ function motionView(x,y,w,h,k) {
   A.lossPanels.motion.forEach((o,i)=>{
     const [px,pw]=cols[i%2], py=y+Math.floor(i/2)*dy, lab=Math.round(pw*.4);
     K.elide('motion.lab'+i,px+2,py+dy/2,lab-4,o.label.toUpperCase(),'ink','ui');
-    K.pick('motion.'+o.key,px+lab,py+8,pw-lab,dy-16,Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',menuW:132}));
+    machineSetting('motion.',k,o,px+lab,py+8,pw-lab,dy-16);
   });
   K.button('motion.restart',cols[1][0],y+2*dy+8,cols[1][1],dy-16,{cmd:'loss.phase',args:{k},label:'RESTART CLOCK'});
 }
@@ -308,7 +275,14 @@ function machineView(x,y,w,h,k) {
       K.elide('room.delay'+i,px+2,py+dy/2+9,lab-5,A.roomTimes(k)[dimension].delay,'g4','small');
     }
     K.elide('deck.lab'+i,px+2,py+dy/2-(dimension>=0?5:0),lab-4,o.label.toUpperCase(),'ink','ui');
-    K.pick('deck.'+o.key,px+lab,py+(compact?2:11),pw-lab,dy-(compact?4:22),Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',menuW:132}));
+    machineSetting('deck.',k,o,px+lab,py+(compact?2:11),pw-lab,dy-(compact?4:22));
   });
+}
+/** @param {string} prefix @param {number} k @param {S88AppApi['lossPanels'][string][number]} item
+ * @param {number} x @param {number} y @param {number} w @param {number} h */
+function machineSetting(prefix,k,item,x,y,w,h) {
+  const id=prefix+item.key, binding=C.bind('loss.set',{k,key:item.key});
+  if (item.widget==='bar') K.slider(id,x,y,w,h,{...binding,...A.lossOption(k,item),label:'',inside:true});
+  else K.pick(id,x,y,w,h,{...binding,label:'',menuW:132});
 }
 })();

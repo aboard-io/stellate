@@ -20,6 +20,17 @@ try {
   const draft=await p.evaluate(()=>localStorage.getItem('stellate.acid.draft'));
   assert.equal(await p.evaluate(()=>S88.song.tracks[2].patterns[0].len),15);
   await p.evaluate(()=>{S88.audioInput=()=>{throw Error('Requested microphone');};});
+  const shot=async name=>{
+    assert.deepEqual(await p.evaluate(()=>[...S88K.lint.keys()]),[]);
+    if(process.env.REVIEW) await p.screenshot({path:'build/review/loss-'+name+'.png'});
+  };
+  await tap('machine');
+  assert.equal(await p.evaluate(()=>!!S88.song.loss?.[0]?.on),false);
+  for (const i of [2,3,4,0]) {
+    await tap('set-medium');await tap('set-medium'+i);
+    assert.equal(await p.evaluate(()=>S88.song.loss[0].medium),i);
+    await shot('medium'+i);
+  }
   for (const i of [3,2,1,0]) {
     await tap('deck'+i);await tap('send0');
     await tap('grid');
@@ -28,11 +39,31 @@ try {
     await p.waitForFunction(i=>S88.song.loss[i].length===4+i,i,{timeout:2500});
   }
   assert.deepEqual(await p.evaluate(()=>S88.song.tracks[0].lossSends),[50,50,50,50]);
+  await shot('tracks');
   await tap('machine');await tap('set-medium');await tap('set-medium1');
+  assert.equal(await p.locator('#set-speed').getAttribute('role'),'slider');
+  assert.equal(await p.locator('#set-speed').getAttribute('aria-valuetext'),'7.5 ips');
+  await p.locator('#set-speed').press('ArrowLeft');
+  await wait(()=>S88.song.loss[0].speed===375);
+  const speed=await p.locator('#set-speed').boundingBox();
+  await p.mouse.move(speed.x+speed.width*.25,speed.y+16);
+  await p.mouse.down();
+  await p.mouse.move(speed.x+speed.width*.76,speed.y+16,{steps:5});
+  await p.mouse.up();
+  await wait(()=>S88.song.loss[0].speed===1500);
+  assert.equal(await p.locator('#set-speed').getAttribute('aria-valuetext'),'15 ips');
+  await shot('deck');
   await tap('set-stock');await tap('set-stock2');await tap('set-copy');await tap('set-copy2');
   await tap('motion');await tap('set-target');await tap('set-target1');
+  await shot('wave');
   await tap('sends');await tap('play');await tap('capture');
   await wait(()=>S88App.loopOf(0).generation>=2);
+  await tap('machine');await tap('solo');
+  assert.equal(await p.evaluate(()=>S88.song.loss[0].solo),1);
+  await shot('running');
+  await tap('set-copy');await tap('set-copy0');
+  await tap('reset');await tap('cancel');
+  assert(await p.evaluate(()=>S88App.loopOf(0).generation>=2));
   await tap('play');
   await wait(()=>S88App.loopOf(0).state==='STOP');
   const generation=await p.evaluate(()=>S88App.loopOf(0).generation);
@@ -50,6 +81,7 @@ try {
     const {medium,stock,target,length}=S88.song.loss[0], l=S88App.loopOf(0);
     return [medium,stock,target,length,l.steps,l.generation,l.state];
   }),[1,2,1,4,4,generation,'STOP']);
+  assert.equal(await q.evaluate(()=>S88.song.loss[0].speed),1500);
   assert.deepEqual(errors,[]);
   console.log('Four Loss routes, beat capture, tape, LFO, saved generations, new page and isolated Acid draft passed');
 } finally {await browser.close();}
