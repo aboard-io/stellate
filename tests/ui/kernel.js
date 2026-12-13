@@ -337,6 +337,16 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(H.calls.slice(n2).filter(c => c[0] === 'locate').map(c => c[1]), [0], 'the song from section 1, at the bar'); assert(!H.calls.slice(n2).some(c => c[0] === 'stop'), 'no stop');
     H.statusPatch = null; H.clickId('t.stop'); await H.tick(2); assert.strictEqual(V.chart().state, 'STOPPED', 'STOP stops'); U.arrange.follow = 1;
   };
+  T['arrange: preview follows pad clocks and hides shortened tails across a scroll'] = () => {
+    const p={len:16,padSteps:[0,15,20],notes:[{s:0,n:0},{s:0,n:1},{s:17,n:2},{s:15,n:1},{s:16,n:7}]};
+    const hits=[];
+    window.S88App.arrangeParts.eachHit(p,true,14,34,(start,end,pitch,n)=>hits.push([n,start,end,pitch]));
+    assert.deepStrictEqual(hits,[[0,16,17,0],[0,32,33,0],[1,15,16,.5],[1,30,31,.5],[2,17,18,1]]);
+    const spans=[];
+    window.S88App.arrangeParts.eachHit({len:12,notes:[{s:10,n:50,l:3},{s:12,n:51}]},false,12,24,
+      (start,end)=>spans.push([start,end]));
+    assert.deepStrictEqual(spans,[[12,13],[22,24]]);
+  };
   T['arrange: Fit loops finds the next shared downbeat and leaves the patterns alone'] = async () => {
     const saved=V.clone(M.song), before={...U.arrange}, track=U.track;
     const cycle=window.S88App.sectionCycle;
@@ -348,7 +358,8 @@ module.exports = (H, assert) => {
       assert.strictEqual(cycle(song,0),null);
       a.patterns[0].len=15; b.patterns[0].len=12;
       assert.strictEqual(cycle(song,0).period,15);
-      V.setSong(V.clone(song)); H.page('arrange'); H.frames(2);
+      V.setSong(V.clone(song)); H.page('arrange'); U.arrange.zoom=2; H.frames(2);
+      assert(H.texts.some(t=>t.s==='15 STEPS') && H.texts.some(t=>t.s==='12 STEPS'));
       const patterns=json(M.song.tracks);
       H.clickId('order.fit'); H.frames(2);
       assert.strictEqual(M.song.sections[0].bars,15);

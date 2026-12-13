@@ -121,12 +121,15 @@ function section(r, p) {
     { row: [{ draw: (xx, y, ww, h) => LO.num('lo.ar.bars', xx, y, ww, h, { cmd: 'section.bars', get: () => (s.sections[k] || {}).bars || 1, set: v => C.exec('section.bars', { k, bars: v }), min: 1, max: 256, step: 1, def: 4, fmt: v => v + (v === 1 ? ' BAR' : ' BARS'), tip: 'How long it plays, in bars', label: 'LENGTH' }) },
       ...(!cycle?[]:[cycle.aligned || cycle.bars>256
         ? {label:cycle.aligned?'LOOPS FIT':'OVER 256',col:'g4',w:80}
-        : B('section.bars',{k,bars:cycle.bars},'FIT '+cycle.bars+' BARS',null,{w:80,tip:cycle.tip})]),
-      s.progs.length ? B('lo.sheet', { kind: 'sceneProg', k: i }, 'CHORDS: ' + ((s.progs[LO.gets['scene.prog']({ k: i })] || {}).name || 'NONE'), 'chord') : { label: 'NO CHORDS' }], h: 30 },
+        : B('section.bars',{k,bars:cycle.bars},'FIT '+cycle.bars+' BARS',null,{w:96,tip:cycle.tip})]),
+      s.progs.length ? B('lo.sheet', { kind: 'sceneProg', k: i }, s.progs[LO.gets['scene.prog']({ k: i })]?.name || 'NO CHORDS', 'chord', {tip:'Choose the chord progression for this scene'}) : { label: 'NO CHORDS' }], h: 30 },
     { row: [B('section.ghost', A, 'REPEAT', 'scoreRepeat'), B('section.unlink', A, 'UNLINK', 'scoreUnlink'), B('section.remove', A, 'TAKE OUT', 'del'), B('scene.delete', { i }, '', 'trash', { w: 30 })] },
     { row: [{ label: 'WHAT EACH TRACK PLAYS', col: 'g4', w: '2fr' }, B('lo.alone', {}, 'ALONE', null, { on: alone, col: 'amber', ink: 'ink' })] },
     ...s.tracks.flatMap((t, ti) => { const pi = sc.pats[ti], pat = pi >= 0 ? t.patterns[pi] : null;
-      const row = { row: [{ draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => { G.fill(xx, y, ww, h, 'g12'); G.fill(xx, y, K.STRIPE, h, G.TRACK[ti % 8]); K.elide('lo.ar.tn' + ti, xx + 9, y + h / 2, ww - 12, t.name, 'ink', 'small'); } },
+      const row = { row: [{ draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => { G.fill(xx, y, ww, h, 'g12'); G.fill(xx, y, K.STRIPE, h, G.TRACK[ti % 8]); const count=pat && t.mode!==4 ? pat.len+(pat.len===1?' STEP':' STEPS') : '';
+        const size=count?G.tw(count,'small')+6:0;
+        K.elide('lo.ar.tn'+ti,xx+9,y+h/2,ww-12-size,t.name,'ink','small');
+        if (count) K.label('lo.ar.steps'+ti,xx+ww-size-3,y+h/2,size,count,'g4','small','right'); } },
         B('lo.sheet', { kind: 'cell', k, t: ti }, pat ? pat.name : 'REST', pat ? 'pPattern' : 'del', { w: '1.3fr', tip: t.name + ' in ' + sceneName(k) + ': choose its pattern', leads: ['cell.set', 'cell.editNotes', 'cell.copyNotes', 'cell.newNotes', 'section.pc'] })] };
       if (t.mode !== 3) return [row];
       // a drum track: its pads here, a tap drops one from the scene (or plays it again); one dropped is dimmed

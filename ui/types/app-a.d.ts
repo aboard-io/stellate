@@ -58,6 +58,7 @@ interface PatternPlaceItem { label:string; hint:string; cmd:string; args:Command
 interface PatternPlace { k:number; name:string; first:number; last:number }
 /** ARRANGE's parts the drawing reads (A.arrangeParts) */
 interface ArrangeParts {
+  eachHit(p:Pattern,drums:boolean,from:number,to:number,draw:(start:number,end:number,pitch:number,n:number)=>void):void;
   stepsPerBar(div?:number):number;
   /** the views: name, icon, tip */
   VIEWS: [string, string, string][];

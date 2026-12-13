@@ -393,8 +393,12 @@ module.exports = (H, assert) => {
         LO.go('arrange'); view('arrange','section'); H.frames(2);
         const button=K.hits.find(h=>h.cmd==='section.bars' && h.args?.bars===6);
         assert(button,K.hits.map(h=>h.id).join(' '));
+        assert(H.texts.some(t=>t.s==='FIT 6 BARS'));
         tapId(button.id);
         assert.strictEqual(M.song.sections[0].bars,6);
+        U.lo.scr['lo.ar.sec'].y=150; H.frames(2);
+        assert(H.texts.some(t=>t.s==='12 STEPS'));
+        U.lo.scr['lo.ar.sec'].y=0;
         V.undo(); assert.strictEqual(M.song.sections[0].bars,4);
       });
     } finally { V.setSong(before); V.selectTrack(track); Object.assign(U.arrange,saved); }

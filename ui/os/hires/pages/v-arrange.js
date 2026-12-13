@@ -12,7 +12,7 @@
 const Host = window.S88Host;
 const M = window.S88, G = window.S88G, K = window.S88K, D = window.S88D, V = window.S88V, U = V.U, C = window.S88C, O = window.S88Ops, E = window.S88Edits, X = window.S88Transport;
 const clamp = Host.clamp;
-const { stepsPerBar, VIEWS, SIDE, BW, view, scrollTo, rnd, soundName } = window.S88App.arrangeParts; // (os/app/arrange.js)
+const { eachHit, stepsPerBar, VIEWS, SIDE, BW, view, scrollTo, rnd, soundName } = window.S88App.arrangeParts; // (os/app/arrange.js)
 V.add({ key: 'arrange', name: 'ARRANGE', icon: 'pSong', tip: 'Arrange the song as a chain of scenes, or perform it live', draw });
 // the timeline has no scroll bar (the scroll lint, tests/ui/scroll.js, is told why): it is a canvas a person pans
 // directly, by the wheel and a trackpad, and the playhead pans it when it follows; the ruler numbers the bars it shows
@@ -354,7 +354,7 @@ function draw(r) {
       const sections = (/** @type {number[]} */ list) => list.length === 1 ? 'section ' + (list[0]+1)
         : 'sections ' + list.slice(0,4).map(i=>i+1).join(', ') + (list.length>4 ? ' +'+(list.length-4) : '');
       K.elide('song.focus', c.x+14, top+28, 150, (focus+1)+'  '+tr.name, 'white', 'small');
-      const map = pat ? pat.name+' plays in '+sections(trace.notes)+'.'+(trace.notes.length>1 ? ' COPY NOTES to edit just section '+(focus+1)+'.' : '')
+      const map = pat ? pat.name+' ('+pat.len+(pat.len===1?' step':' steps')+') plays in '+sections(trace.notes)+'.'+(trace.notes.length>1 ? ' COPY NOTES to edit just section '+(focus+1)+'.' : '')
         : 'This track rests in section '+(focus+1)+'. Choose a pattern or start with NEW NOTES.';
       const cue = 'Choosing a pattern or REST changes '+sections(trace.choices)+'.'+(trace.choices.length>1 ? ' Option-click for one section.' : '');
       K.elide('song.map', gx+4, top+11, gw-8, map, 'white', 'ui');
@@ -401,8 +401,14 @@ function draw(r) {
       G.fill(xx, ty + 2, ww, 1, empty ? 'g6' : col + 'l');
       G.frame(xx, ty + 2, ww, rowH - 5, 'black');
       if (p.notes.length && rowH >= 22) {
-        const lo = Math.min(...p.notes.map(q => q.n)), hi = Math.max(...p.notes.map(q => q.n)), span = Math.max(1, hi - lo), steps = x.bars * (x.repeat || 1) * stepsPerBar(t.div);
-        for (let s0 = 0; s0 < steps; s0 += p.len) for (const q of p.notes) { if (s0 + q.s >= steps) continue; G.fill(xx + (s0 + q.s) / steps * ww, ty + rowH - 6 - (q.n - lo) / span * (rowH - 16), Math.max(1, Math.min(/** @type {number} */ (q.l), steps - s0 - q.s) / steps * ww), 2, (dim >> (q.n & 7)) & 1 ? 'g8' : col + (ghost ? '' : 'd')); }
+        const scale=bw/stepsPerBar(t.div), origin=xx-1;
+        const from=Math.max(0,(gx-origin)/scale);
+        const to=Math.min(x.bars*(x.repeat||1)*stepsPerBar(t.div),(gx+gw-origin)/scale);
+        eachHit(p,t.mode===3,from,to,(start,end,pitch,n)=>{
+          const left=Math.min(xx+ww-1,Math.max(xx,origin+start*scale));
+          G.fill(left,ty+rowH-7-pitch*(rowH-21),Math.max(1,Math.min(xx+ww,origin+end*scale)-left),2,
+            (dim >> (n & 7)) & 1 ? 'g8' : col + (ghost ? '' : 'd'));
+        });
       }
       const vx = Math.max(xx, gx), vw = Math.min(xx + ww, gx + gw) - vx;
       // a pattern with SUBs (section 19) carries their mark: three cards, at the cell's right; a scene that drops pads, the mute's
@@ -413,7 +419,16 @@ function draw(r) {
       if (pcw) { G.fill(vx + 1, ty + 3, pcw - 2, 10, 'amber'); K.label('song.pc' + ti + '.' + k, vx + 1, ty + 8, pcw - 2, 'S' + (pc + 1), 'ink', 'small', 'center'); }
       if (dropped) G.icon('mute', vx + vw - 15 - (subs ? 16 : 0), ty + 3, ghost ? 'white' : 'ink');
       if (trace && ti === track && pi === trace.pattern) G.fill(xx, ty + rowH - 3, ww, 2, k === focus ? 'white' : 'amber');
-      if (vw > 16 && rowH >= 16) K.elide('song.cl' + ti + '.' + k, vx + 3 + pcw, ty + 8, vw - 6 - pcw - (subs ? 16 : 0) - (dropped ? 16 : 0), empty && vw > 78 ? p.name + '  EMPTY' : p.name, empty ? 'g11' : ghost ? 'white' : 'ink', 'small');
+      const room=vw-6-pcw-(subs?16:0)-(dropped?16:0);
+      const count=p.len+(p.len===1?' STEP':' STEPS');
+      const ink=empty?'g11':ghost?'white':'ink', id=ti+'.'+k;
+      const caption=empty && room>72 ? p.name+'  EMPTY' : p.name;
+      const size=G.tw(count,'small')+8;
+      const show=room>=size+G.tw(caption,'small');
+      if (room > 10 && rowH >= 16) {
+        K.elide('song.cl'+id,vx+3+pcw,ty+8,room-(show?size:0),caption,ink,'small');
+        if (show) K.label('song.steps'+id,vx+3+pcw+room-size,ty+8,size,count,ink,'small','right');
+      }
     });
   });
   if (songPlaying) { const px = bx(pb); if (px >= gx && px <= gx + gw) G.fill(px, y, 2, gridH, 'play'); }

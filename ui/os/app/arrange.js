@@ -56,6 +56,23 @@ A.cellScope = (s,k,t,alone) => {
 // The sequencer measures a division in sixteenths. Triplet grids have 12 or 24 steps per bar.
 /** @param {number} div */
 const stepsPerBar = (div = 1) => 16 / (M._internal.DIV_STEPS[div] || 1);
+// Draw only the visible window. Hidden steps remain in the pattern for later resizing.
+/** @type {ArrangeParts['eachHit']} */
+function eachHit(p,drums,from,to,draw) {
+  const length=(/** @type {Note} */ q)=>drums?E.padLength(p,q.n):p.len;
+  let lo=Infinity, hi=-Infinity;
+  for (const q of p.notes) if (q.s<length(q)) {
+    lo=Math.min(lo,q.n); hi=Math.max(hi,q.n);
+  }
+  for (const q of p.notes) {
+    const period=length(q);
+    if (period<1 || q.s>=period || q.s>=to) continue;
+    const duration=q.l||1, pitch=(q.n-lo)/Math.max(1,hi-lo);
+    const first=Math.max(0,Math.floor((from-q.s-duration)/period)+1);
+    for (let s=q.s+first*period;s<to;s+=period)
+      draw(Math.max(from,s),Math.min(to,s+duration),pitch,q.n);
+  }
+}
 // A pattern returns to step one on a bar line when its length divides
 // bars * stepsPerBar. Combine those periods, including triplet grids.
 /** @type {(a:number,b:number)=>number} */
@@ -337,5 +354,5 @@ C.defs('arrange', [
   { id: 'menu.cell', args: { open: 'fn?' }, label: 'CHOOSE THE PATTERN', icon: 'pPattern', tip: 'Choose the pattern this track plays in this section', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
 ]);
 // what the page's drawing reads
-A.arrangeParts = { stepsPerBar, VIEWS, SIDE, BW, view, scrollTo, rnd, soundName };
+A.arrangeParts = { eachHit, stepsPerBar, VIEWS, SIDE, BW, view, scrollTo, rnd, soundName };
 })();
