@@ -237,6 +237,8 @@ interface CardAct { id: string; label: string; cmd: string; args?: CommandArgs; 
 /** what a region is given (K.region): its id, its tooltip, its command and what it does with the pointer */
 interface RegionOpts {
   id: string;
+  /** Visible bounds including the slider's external label and value. */
+  controlRect?: Rect;
   tip?: string;
   cursor?: CursorName;
   /** the pointer while it is dragged */

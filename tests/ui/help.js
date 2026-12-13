@@ -343,6 +343,36 @@ module.exports = (H, assert) => {
       assert.strictEqual(A.splInspect(header+'watch("track.select","Check",{args:{pad:0},hits:[1]})').line,2);
     } finally { C.exec('tutorial.stop'); V.setSong(song); V.selectTrack(track); }
   };
+  T['help: Acid listens for a sweep on the right track in either direction'] = async () => {
+    await ready();
+    const song=V.clone(M.song), track=U.track, guide=A.help;
+    const acid=guide.tuts.find(t=>t.key==='acid'), step=acid.steps.find(s=>s.sweep);
+    const src='tutorial("Test")\nwatch("patch.value","Sweep",{args:{key:"cut"},sweep:{track:1,left:"Close",right:"Open"}})';
+    for(const bad of [src.replace('track:1','track:9'),src.replace('patch.value','track.select'),src.replace('left:"Close",','')])
+      assert.equal(A.splInspect(bad).line,2);
+    const set=(value,key='cut')=>C.exec('patch.value',{key,value});
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      C.exec('transport.play'); H.frames(2);
+      for (const sign of [-1,1]) {
+        V.selectTrack(1);set(64);
+        guide.preview({...acid,page:'sound',steps:[step]}); H.frames(2);
+        assert(H.hit('v.cut'));
+        V.selectTrack(2);set(4);set(110);
+        assert(guide.sweepGoal().wrongTrack && !guide.stepReady());
+        V.selectTrack(1);set(32,'res');
+        assert(U.help.mistake && !guide.stepReady());
+        set(64+sign*3);assert(guide.sweepGoal().progress<.5);
+        set(64+sign*35);H.frames(2);
+        assert(!guide.stepReady() && guide.sweepGoal().direction===sign);
+        assert(H.texts.some(t=>t.s.includes(sign>0?'Brighter':'Darker')));
+        set(64+sign*33);assert(!guide.stepReady());
+        set(64);assert(guide.stepReady());
+        C.exec('edit.undo');assert(!guide.stepReady());
+        C.exec('tutorial.stop');
+      }
+    } finally {C.exec('tutorial.stop');C.exec('transport.stop');V.setSong(song);V.selectTrack(track);}
+  };
   T['help: Acid checks the played steps, including a real pitch change, slide and accent'] = async () => {
     const song=V.clone(M.song), track=U.track, guide=A.help;
     try {
@@ -351,6 +381,10 @@ module.exports = (H, assert) => {
         assert.strictEqual(A.splInspect(watch.replace('track:1,count:3',bad)).line,2);
       }
       assert.strictEqual(A.splInspect(watch.replace('step.gate','step.slide')).line,2);
+      const comparison=watch.replace('step.gate','step.accent').replace('count:3','section:1,compare:0');
+      assert(A.splInspect(comparison).ok);
+      for (const bad of ['compare:1','compare:-1','compare:512','other:0'])
+        assert.equal(A.splInspect(comparison.replace('compare:0',bad)).line,2);
       await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(1);
       C.exec('track.mode',{v:1}); C.exec('notes.view',{v:1});
       const t=guide.tuts.find(t=>t.key==='acid');
@@ -507,6 +541,11 @@ module.exports = (H, assert) => {
           assert.strictEqual(U.help.step,i,'a different tool does not count');
         }
         if (s.steps) {
+          if (s.steps.compare!=null) {
+            C.exec('cell.editNotes',{k:s.steps.compare,t:s.steps.track});H.frames(1);
+            assert(!A.help.stepReady() && H.hit('tut.go').cmd==='cell.editNotes');
+            H.clickId('tut.go');C.exec('notes.view',{v:1});H.frames(1);
+          }
           const goal=A.help.stepGoal();
           if (id==='step.gate') {
             for (let j=0;j<goal.total-1;j++) C.exec(id,{s:j});
@@ -595,6 +634,15 @@ module.exports = (H, assert) => {
           C.exec('edit.undo'); H.frames(2);
           assert(!A.help.stepReady() && !A.help.arrangeGoal().hint);
           C.exec('section.select',{k});
+        }
+        if (s.sweep) {
+          const {min,max}=C.range(id,args);
+          C.exec(id,{...args,value:min}); H.frames(1);
+          assert(!A.help.stepReady());
+          C.exec(id,{...args,value:max}); H.frames(1);
+          if (!A.help.stepReady()) C.exec(id,{...args,value:min});
+          assert(A.help.stepReady(),JSON.stringify(A.help.sweepGoal()));
+          args.value=Math.round((min+max)/2);
         }
         assert.ok(C.when(id, args), t.key + ' step ' + (i + 1) + ' (' + s.text + '): ' + id + ' cannot run now');
         const r = C.exec(id, args, { confirmed: true }); if (r && typeof r.then === 'function') await r; H.frames(1);

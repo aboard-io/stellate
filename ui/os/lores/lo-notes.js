@@ -18,6 +18,7 @@ K.SCROLL_EXEMPT['^lo\\.n\\.(keys|grid)$'] = "LO-RES's piano roll: panned directl
 const DTOOLS = ['HIT', 'ACCENT', 'ACCENT ALL', 'LOUDNESS', 'SUB', 'MUTE', 'SOLO'], FLAGS = ['TIE', 'SLIDE', 'ACCENT'];
 const E=window.S88Edits;
 // Follow the player's choices across eight-step pages and the shared flag row.
+LO.stepFlag=cmd=>FLAGS.indexOf(cmd.split('.').at(-1)?.toUpperCase()||'');
 LO.stepPrompt = ({focus,marks,hint}) => {
   if (focus.startsWith('trk.')) return {id:'',hint:'Choose track '+(Number(focus.slice(4))+1)+'.'};
   if (!focus) return {id:'',hint:'Choose MONO in Sound.'};
@@ -26,7 +27,7 @@ LO.stepPrompt = ({focus,marks,hint}) => {
   if (focus==='st.gate' && hint && !marks.length) return {id:'lo.n.sp0',hint:'Tap two side by side.'};
   const start=8*U.lo.page, step=marks.find(n=>n>=start && n<start+8);
   if (marks.length && step==null) return {id:'lo.n.pg'+(marks[0]<start?'L':'R'),hint:'Go to step '+(marks[0]+1)+'.'};
-  const tool=FLAGS.indexOf(focus.slice(3).toUpperCase());
+  const tool=LO.stepFlag(focus);
   if (tool>=0 && activeTool(false)!==tool) return {id:'lo.n.tool',tool,hint:'Choose '+FLAGS[tool]+'.'};
   const col=step==null?0:step-start;
   return {id:(tool>=0?'lo.n.fl':'lo.n.sp')+col,

@@ -944,7 +944,9 @@ K.slider = (id, x, y, w, h, /** @type {Bound<SliderOpts, 'get' | 'set' | 'min' |
   const sx = x + lw, sw = w - lw - (vw ? vw + 4 : 0), bh = Math.min(12, h - 2), ty = y + Math.round((h - bh) / 2);
   if (vw && o.typed && !off) typedValue(id + '.t', x + w - vw, y, vw, h, o, v);
   else if (vw) K.label(id + '.v', x + w - vw, y + h / 2, vw, o.fmt ? o.fmt(v) : String(v), off ? K.GHOST.ink : 'ink', 'ui', 'right');
-  return K.bar(id, sx, ty, sw, bh, Object.assign(bo, { label: null, text: false, hit: [sx - 3, y, sw + 6, h] }));
+  const region=K.bar(id, sx, ty, sw, bh, Object.assign(bo, { label: null, text: false, hit: [sx - 3, y, sw + 6, h] }));
+  region.controlRect={x,y,w,h};
+  return region;
 };
 // o.typed: the value after the bar is a number to type (a click opens it, Enter keeps it, Escape cancels), as a
 // design's node settings are

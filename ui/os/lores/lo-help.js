@@ -62,13 +62,13 @@ LO.tutorial = (x,y,w,h) => {
     notes.repair && notes.pitch!=null?'Move to '+V.noteName(notes.pitch)+'.':
     notes.repair?notes.hint:(notes.pitch!=null?V.noteName(notes.pitch)+' ':'')+
       (notes.last===notes.first?'Tap '+notes.first:'Drag '+notes.first+' to '+notes.last) : '';
-  const listen=H.listening();
+  const listen=H.listening(), sweep=H.sweepGoal();
   const action=listen?'SECTION '+(listen.section+1):steps && steps.total>1 ? title+' '+steps.count+'/'+steps.total : key ? title+' / '+key : notes ? title+' '+notes.count+'/'+notes.total : goal ? goal.label+' '+goal.count+'/'+goal.total : repair==='cell.copyNotes'?'COPY NOTES':repair?'OPEN PATTERN':title;
   K.bevel3(x,y,w,h,K.isDrag(id),'amber');
   K.elide(id+'.title',x+5,y+8,w-10,(s?(U.help.step+1)+'/'+t.steps.length:'DONE')+' > '+action,'ink','small');
   const arrangement=H.arrangeGoal();
   const done=arrangement?.count || (s?.done && G.tw(s.done,'small')<=w-10?s.done:'Done. Choose Next.');
-  K.elide(id+'.hint',x+5,y+19,w-10,H.stepReady()?done:listen?.hint || arrangement?.hint || U.help.mistake || beat || correction || prompt?.hint || hint,'ink','small');
+  K.elide(id+'.hint',x+5,y+19,w-10,H.stepReady()?done:listen?.hint || arrangement?.hint || U.help.mistake || sweep?.hint || beat || correction || prompt?.hint || hint,'ink','small');
   if (!s) actions.push(['file.saveAs',{checkName:true}]);
   else if (setup) {
     actions.push(['lo.card',{card:'setup'}]);
@@ -78,11 +78,13 @@ LO.tutorial = (x,y,w,h) => {
     const v=s.page==='notes' ? (steps || (s.cmd==='notes.view' && args.v===1)?'steps':'grid') :
       s.page==='sound' ? (s.cmd==='patch.value'?'voice':'main') :
       s.page==='mix'?'master':s.page==='files' && s.cmd==='song.init'?'disks':'song';
+    if (steps && repair && s.part) actions.push([repair,{k:s.part.k,t:s.part.t}]);
     actions.push(['lo.view',{page:s.page,v}]);
-    if (prompt?.tool!=null) actions.push(['lo.tool',{value:prompt.tool}]);
+    const flag=s.steps?.compare!=null?LO.stepFlag(s.cmd||''):prompt?.tool;
+    if (flag!=null && flag>=0) actions.push(['lo.tool',{value:flag}]);
     if (s.hits) actions.push(['lo.tool',{value:0}]);
     if (s.cmd==='preset.load') actions.push(['lo.sheet',{kind:'soundPresets'}]);
-    if (s.cmd==='track.select' || steps?.focus.startsWith('trk.')) actions.push(['lo.sheet',{kind:'tracks'}]);
+    if (sweep?.wrongTrack || s.cmd==='track.select' || steps?.focus.startsWith('trk.')) actions.push(['lo.sheet',{kind:'tracks'}]);
     if (s.cmd==='pattern.len') {
       if (repair && s.part) actions.push([repair,{k:s.part.k,t:s.part.t}]);
       actions.push(['lo.view',{page:'notes',v:'pattern'}]);

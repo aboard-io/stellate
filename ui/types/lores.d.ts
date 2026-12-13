@@ -81,6 +81,7 @@ interface LoParity { missing: string[]; stale: string[]; nothing: string[]; page
 interface LoTrackHeaderOpts { owner?: InsWhere; icon?: string; title?: string; col?: Colour; noMS?: boolean; line?: string; extra?: { id: string; w: number; o: ButtonOpts }[] }
 
 interface S88LoApi {
+  stepFlag(cmd:string):number;
   stepPrompt(goal:NonNullable<ReturnType<HelpApi['stepGoal']>>): {id:string;hint?:string;tool?:number};
   tutorial(x:number, y:number, w:number, h:number): boolean;
   // ----------------------------------------------------------------- lo-kit.js: the widgets

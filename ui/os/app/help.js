@@ -55,7 +55,7 @@ function start(t) {
   if (t.page) Host.go(t.page);
 }
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, watchWrite:(cmd,write)=>write, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, listening:()=>null, stepReady:()=>false,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, watchWrite:(cmd,write)=>write, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, sweepGoal:()=>null, listening:()=>null, stepReady:()=>false,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -94,12 +94,22 @@ H.stepGoal=()=>{
   if (!s?.steps) return null;
   const {track,count:total=1}=s.steps, {t,mono,pat}=C.ctx();
   const goal={count:0,total,focus:'',marks:/** @type {number[]} */ ([]),hint:''};
+  if (s.part && H.partAction(s.part)) return {...goal,focus:'st.accent',hint:'Open the copied pattern.'};
   if (t!==track) return {...goal,focus:'trk.'+track,hint:'Choose track '+(track+1)+' to continue.'};
   if (!mono) return {...goal,hint:'Choose MONO on Sound to edit this track in Steps.'};
   if (U.lo.on ? U.lo.view.notes!=='steps' : U.roll.view!==1) return {...goal,focus:'pat.view.1',hint:'Choose STEPS above the notes.'};
   const notes=pat.notes.filter(n=>n.s>=0 && n.s<Math.min(16,pat.len));
   const byStep=new Map(notes.map(n=>[n.s,n]));
   if (s.cmd==='step.gate') return {...goal,focus:'st.gate',count:Math.min(total,byStep.size)};
+  if (s.steps.compare!=null) {
+    const song=window.S88.song, source=window.S88Edits.sceneOf(song,s.steps.compare)?.pats[track];
+    const original=song.tracks[track].patterns[source??-1];
+    if (!original) return {...goal,hint:'The opening pattern is missing.'};
+    const accents=new Map(original.notes.map(n=>[n.s,!!n.a]));
+    const marks=notes.filter(n=>accents.has(n.s)).map(n=>n.s);
+    const changed=marks.some(i=>accentEdits.has(i) && !!byStep.get(i)?.a!==accents.get(i));
+    return {...goal,focus:'st.accent',marks,count:Number(changed)};
+  }
   if (s.cmd==='step.accent') return {...goal,focus:'st.accent',marks:[...byStep.keys()],count:Number(notes.some(n=>n.a))};
   const pairs=notes.filter(n=>byStep.has(n.s-1));
   if (!pairs.length) {
@@ -280,8 +290,11 @@ function watchCell(step,id,args) {
 // Status reports the section that is sounding, even while a new launch
 // waits for a bar line. Repeated scenes have separate section numbers.
 let listening=false, heard=-1;
+const accentEdits=new Set();
+/** @type {{low:number;high:number;direction:number;progress:number}|null} */
+let sweep=null;
 function resetStepChecks() {
-  listening=false; heard=-1;
+  listening=false; heard=-1; sweep=null; accentEdits.clear();
   pendingWrite=null; arrangement=null; copied=null; unlinked=''; unlinkAt=-1; pendingCell=null; corrections=new WeakMap();
 }
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
@@ -379,6 +392,40 @@ H.watchWrite=async (cmd,write)=>{
   }
   return result;
 };
+// Compare the player's own sound at two settings, then let them settle
+// anywhere. Measure travel as a share of the control's declared range.
+H.sweepGoal=()=>{
+  const spec=H.step()?.sweep;
+  if (!spec) return null;
+  const {track,left,right}=spec, wrongTrack=U.track!==track;
+  const direction=sweep?.direction || 0;
+  const hint=wrongTrack?'Choose track '+(track+1)+'.':!A.playing()?'Press Play to hear the sweep.':
+    direction>0?left:direction<0?right:sweep?'Move a little farther.':'';
+  return {track,wrongTrack,hint,direction,progress:sweep?.progress||0};
+};
+/** @param {HelpStep} s @param {CommandArgs} args */
+function moveSweep(s,args) {
+  if (U.help.ready || !A.playing() || U.track!==s.sweep?.track) return;
+  if (args.key!==s.args?.key) {U.help.mistake=s.miss||'Use the marked control.';return;}
+  U.help.mistake='';
+  const {min,max}=C.range('patch.value',args);
+  const before=C.getValue('patch.value',args);
+  if (!(max>min) || !Number.isFinite(args.value) || before===args.value) return;
+  const v=Math.max(min,Math.min(max,args.value)), span=(max-min)*.2;
+  if (!sweep) sweep={low:before,high:before,direction:0,progress:0};
+  sweep.low=Math.min(sweep.low,v); sweep.high=Math.max(sweep.high,v);
+  if (!sweep.direction) {
+    sweep.progress=Math.min(.5,(sweep.high-sweep.low)/(2*span));
+    if (sweep.progress===.5) {
+      sweep.direction=v===sweep.high?1:-1;
+      U.help.started=Host.now();
+    }
+  } else {
+    const back=sweep.direction>0?sweep.high-v:v-sweep.low;
+    sweep.progress=.5+Math.min(.5,back/span);
+    U.help.ready=sweep.progress===1;
+  }
+}
 H.listening=()=>{
   const s=H.step();
   if (!s?.listen || !listening) return null;
@@ -488,6 +535,17 @@ const meets = (s, id, args) => {
 C.watchers.push((id, args) => {
   const s=H.step();
   if (!s || id.startsWith('tutorial.')) return;
+  if (s.sweep) {
+    if (id==='patch.value') moveSweep(s,args);
+    if (id==='edit.undo' || id==='edit.redo' || id==='preset.load' || id==='song.init') {
+      U.help.ready=false; sweep=null; U.help.mistake='';
+    }
+    if (id==='track.select' || id==='transport.stop') {
+      if (!U.help.ready) sweep=null;
+      U.help.mistake='';
+    }
+    return;
+  }
   if (s.listen && id==='section.launch') {
     listening=meets(s,id,args); heard=-1;
     U.help.ready=false; U.help.started=Host.now();
@@ -533,6 +591,10 @@ C.watchers.push((id, args) => {
     return;
   }
   if (s.steps) {
+    if (s.steps.compare!=null && id==='step.accent' && s.part) {
+      if (H.partAction(s.part)) {U.help.mistake='Wrong pattern. Undo.';return;}
+      accentEdits.add(args.s);
+    }
     const goal=H.stepGoal();
     U.help.mistake=id===s.cmd && goal && !goal.count && !goal.hint && s.miss ? s.miss : '';
     return;

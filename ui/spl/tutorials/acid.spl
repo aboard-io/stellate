@@ -103,15 +103,15 @@ watch("step.accent", "Choose one lit note to stand out. Click its square in the 
   done: "Listen for a sharper attack. Try moving that accent between the kicks."
 })
 
-watch("patch.value", "In SOUND, sweep CUT slowly right and back. Stop where the bass has just enough bite.", {
+watch("patch.value", "In SOUND, move CUT slowly and listen for a change in brightness. Sweep back until the bass sits with the kick.", {
   touch: ["FILTER", "Drag CUTOFF slowly."],
   page: "sound",
   args: {key: "cut"},
-  try: {value: 62},
+  sweep: {track: 1, left: "Brighter. Ease left again.", right: "Darker. Ease right again."},
   focus: "v.cut",
   pointer: [0.38, 0.5, 0.73, 0.5],
   miss: "Use CUT to open the filter.",
-  done: "The notes stayed the same. Opening the filter let more of the high harmonics through."
+  done: "Opening the filter lets more high harmonics through. Where does the bass sound best against the kick?"
 })
 
 watch("go.mix", "Open MIX. Listen to the kick and bass together. Which one is easier to pick out?", {
@@ -146,7 +146,21 @@ watch("cell.copyNotes", "In section 2, click the BASS cell and choose COPY NOTES
   args: {k: 1, t: 1},
   pointer: [0.5, 0.5],
   guide: "Copy Notes makes one pattern independent. You can also use it directly on a linked section.",
-  done: "Try changing an accent. Only the second bass pattern will change. Both sections still share the drums."
+  done: "Both sections share the drums. Now the second bass pattern can change on its own."
+})
+
+watch("step.accent", "Choose STEPS. In the ACCENT row, switch a marked square on or off. The first section keeps its accents.", {
+  touch: ["CHANGE AN ACCENT", "Tap a marked bass note."],
+  steps: {track: 1, section: 1, compare: 0},
+  done: "The two bass patterns now stress different notes."
+})
+
+watch("section.launch", "In ARRANGE, click the first LOOP heading and choose PLAY FROM HERE. Listen for the change in bass emphasis.", {
+  touch: ["PLAY FROM LOOP", "Listen to the bass."],
+  args: {k: 0},
+  listen: ["Remember the bass accents.", "Hear the changed accent."],
+  guide: "The drums stay the same. Does the bass in the second section pull you toward a different beat?",
+  done: "Same notes, different emphasis. Which version would you use for the opening?"
 })
 
 watch("file.save", "Press SAVE to keep this version. Look for it in FILES.", {

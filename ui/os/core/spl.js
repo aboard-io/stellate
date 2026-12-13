@@ -1098,7 +1098,7 @@
       throw spErr(line,'Use a literal value in a tutorial.');
     }
     const header='page about chapters finish order';
-    const fields='page touch pointer focus miss done args try hits steps part guide loopTrack listen bar clipBar trimFrom midFade clipState painting clipTool';
+    const fields='page touch pointer focus miss done args try hits steps part guide loopTrack listen sweep bar clipBar trimFrom midFade clipState painting clipTool';
     const string=(/** @type {any} */ v)=>typeof v==='string' && !!v.trim();
     const map=(/** @type {any} */ v)=>v && typeof v==='object' && !Array.isArray(v);
     /** @type {HelpStep[]} */
@@ -1123,7 +1123,7 @@
             : k==='hits'?Array.isArray(v) && v.length>0 && v.length<=16 && new Set(v).size===v.length &&
                 v.every(n=>Number.isInteger(n) && n>=1 && n<=16)
             : k==='listen'?Array.isArray(v) && v.length>=2 && v.length<=16 && v.every(cue=>string(cue) && cue.trim() && cue.length<=30)
-            : ['args','try','part','steps'].includes(k)?map(v)
+            : ['args','try','part','steps','sweep'].includes(k)?map(v)
             : ['touch','chapters'].includes(k)?Array.isArray(v) && v.every(string) && (k!=='touch' || v.length===2)
             : ['order','bar','clipBar','trimFrom','loopTrack'].includes(k)?Number.isInteger(v)
             : ['painting','midFade'].includes(k)?typeof v==='boolean':string(v);
@@ -1135,6 +1135,13 @@
           (opts.try && inspect?.(id,Object.keys(opts.try),'try'));
         if (error) throw spErr(line,error);
         if (has && !has(id)) throw spErr(line,'Unknown command '+id);
+        if (opts.sweep) {
+          const {track,left,right}=opts.sweep;
+          if (id!=='patch.value' || !string(opts.args?.key) || !Number.isInteger(track) || track<0 || track>7 ||
+              Object.keys(opts.sweep).length!==3 || ![left,right].every(s=>string(s) && s.trim() && s.length<=30))
+            throw spErr(line,'Use sweep with patch.value, args.key, a track from 0 to 7 and short left and right listening hints.');
+          opts.page ??= 'sound';
+        }
         if (opts.listen) {
           const k=opts.args?.k;
           if (id!=='section.launch' || !Number.isInteger(k) || k<0 || k+opts.listen.length>512)
@@ -1166,11 +1173,16 @@
           opts.touch ??= ['TRACK '+(opts.part.t+1),'Set STEPS to '+length+'.'];
         }
         if (opts.steps) {
-          const {track,count}=opts.steps;
+          const {track,count,section,compare}=opts.steps;
           if (!['step.gate','step.pitch','step.slide','step.accent'].includes(id) ||
               !Number.isInteger(track) || track<0 || opts.args || opts.try || opts.focus || opts.part ||
-              Object.keys(opts.steps).some(k=>k!=='track' && k!=='count'))
+              Object.keys(opts.steps).some(k=>!['track','count','section','compare'].includes(k)))
             throw spErr(line,'Use steps with a track index and step.gate, step.pitch, step.slide or step.accent.');
+          if (section!==undefined || compare!==undefined) {
+            if (id!=='step.accent' || section===compare || ![section,compare].every(k=>Number.isInteger(k) && k>=0 && k<512))
+              throw spErr(line,'For step.accent choose two different sections from 0 to 511 in section and compare.');
+            opts.part={k:section,t:track,separate:true};
+          }
           if (count!==undefined && (id!=='step.gate' || !Number.isInteger(count) || count<1 || count>16))
             throw spErr(line,'Use count with step.gate and choose 1 to 16 notes.');
           opts.page ??= 'notes';

@@ -266,12 +266,14 @@ V.tutorialFocus=(y,w,top)=>{
   const notes=H.noteGoal(), steps=H.stepGoal(), goal=H.drumGoal(), ready=H.stepReady(), color=ready?'plus':'amber';
   const tool=H.noteTool();
   const ids=s?.cmds || [s?.cmd];
+  const sweep=H.sweepGoal();
   const undo=H.arrangeGoal()?.undo;
   const arrange=!undo && !top && U.page==='arrange' && !s?.focus ? V.arrangeFocus : undefined;
   const prompt=top && steps ? V.lo?.stepPrompt(steps) : null;
   const target=s && !K.dialog && !U.lo?.sheet && (arrange?.rect || K.hits.find(h=>{
     if (h.y<top || h.y+h.h>y+(top?4:0) || h.id.startsWith('tut.')) return false;
     if (undo) return h.cmd==='edit.undo';
+    if (sweep?.wrongTrack && !top) return h.id==='trk.'+sweep.track;
     if (s.cmd==='pattern.len' && s.part && H.partAction(s.part)) return false;
     if (tool) return h.id===tool.focus;
     if (steps) return h.id===(prompt?.id ?? steps.focus);
@@ -286,7 +288,8 @@ V.tutorialFocus=(y,w,top)=>{
   if (target) {
     const label=!top && steps?.focus.startsWith('st.') && K.hits.find(r=>r.id.startsWith('st.l') && r.y===target.y);
     const range=notes && !ready ? [notes.first,Math.max(notes.last,notes.edge||0)] : s?.part?.range, grid=V.tutorialGrid;
-    let x=label ? label.x : target.x, tw=target.x+target.w-x;
+    const box=sweep && /** @type {Rect & {controlRect?:Rect}} */ (target).controlRect;
+    let x=box?box.x:label?label.x:target.x, tw=box?box.w:target.x+target.w-x;
     if (prompt && steps?.focus==='st.gate' && !steps.marks.length) {
       const last=K.byId('lo.n.sp7');
       if (last) tw=last.x+last.w-x;
@@ -312,6 +315,13 @@ V.tutorialFocus=(y,w,top)=>{
     G.alpha(1); G.frame(x,ty,tw,h,color);
     const mark=label && V.stepPointer;
     let path=mark ? [(mark.x-x)/tw,(mark.y-ty)/h,(mark.x-x)/tw,(mark.y+mark.dy-ty)/h] : undo ? [.5,.5] : s?.pointer;
+    if (sweep?.wrongTrack) path=undefined;
+    else if (sweep && path?.length===4) {
+      // Keep the name and readout bright. The pointer travels only on the bar.
+      const px=(/** @type {number} */ f)=>(target.x-x+target.w*f)/tw;
+      const [a,b,c,d]=path;
+      path=sweep.direction*(c-a)>0?[px(c),d,px(a),b]:[px(a),b,px(c),d];
+    }
     if (prompt && steps?.focus==='st.notes' && prompt.id.startsWith("lo.n.sp")) path=[.5,.7,.5,.3];
     if (!tool && notes && !ready && grid && s?.focus==='roll.grid') {
       const rh=grid.height, py=notes.pitch!=null && grid.row?.(notes.pitch);
@@ -339,7 +349,7 @@ V.tutorialFocus=(y,w,top)=>{
   }
   const n=t.steps.length, height=top?4:9;
   G.fill(0,y,w,height,'g5');
-  const progress=H.listening()?.progress ?? (notes ? notes.count/notes.total : steps ? steps.count/steps.total : goal ? goal.count/(goal.total+goal.extra.length) : Number(!!ready));
+  const progress=sweep?.progress ?? H.listening()?.progress ?? (notes ? notes.count/notes.total : steps ? steps.count/steps.total : goal ? goal.count/(goal.total+goal.extra.length) : Number(!!ready));
   G.fill(0,y,Math.floor(w*(U.help.step+progress)/n),height,'plus');
   for (let i=1;i<n;i++) G.fill(Math.floor(i*w/n),y,1,height,'g2');
 };
@@ -390,7 +400,8 @@ V.tutorialStrip = (y, w) => {
   else K.button('tut.save', bx - 4 - bw, y, bw, 30, { cmd: 'file.saveAs', args: { checkName: true }, label: 'SAVE AS', icon: null, font: 'small', primary: true });
   const tx = 176, tw = bx - 4 - bw - 8 - tx;
   const arrangement=H.arrangeGoal();
-  const listen=H.listening();
+  const listen=H.listening(), sweep=H.sweepGoal();
+  if (sweep?.hint) text=sweep.hint;
   if (listen) text='Section '+(listen.section+1)+'   '+listen.hint;
   const mistake=arrangement?.hint || U.help.mistake;
   const done=arrangement?.count?arrangement.count+'. '+(s?.done || 'Choose Next.'):s?.done;

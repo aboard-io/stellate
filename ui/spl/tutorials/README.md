@@ -33,6 +33,34 @@ touch labels from `args`. On checked note steps the guide shows your short
 See [Minuet](minuet.spl) for a complete lesson. A `file.save` step waits for
 storage to confirm the write before offering Next.
 
+## Hear a control move
+
+[Acid House](acid.spl) waits for a live filter sweep. Try this while a
+loop is playing on the second track.
+
+```spl
+tutorial("Brightness", {page: "sound"})
+watch("patch.value", "Sweep Cut and come back.", {
+  args: {key: "cut"},
+  sweep: {track: 1, left: "Brighter. Ease left again.", right: "Darker. Ease right again."},
+  pointer: [0.38, 0.5, 0.73, 0.5],
+  touch: ["FILTER", "Drag CUTOFF slowly."]
+})
+```
+
+The player can start in either direction. Moving a fifth of the
+control's range brings up the cue for the way back. Moving back a tenth
+completes the comparison. The player chooses where to leave the control.
+Keep each cue within 30 characters. A stopped transport or a change on
+another track cannot complete the step.
+
+## Change an accent in a copy
+
+After **Copy Notes**, use `steps: {track: 1, section: 1, compare: 0}`
+on a `step.accent` watch. The guide marks notes present in both patterns
+and checks that an accent changed in the second section. Undoing that
+change reopens the step. Section and track numbers start at zero.
+
 ## Follow a return by ear
 
 On a song with three sections, try this listening step.

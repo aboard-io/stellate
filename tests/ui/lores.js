@@ -185,12 +185,26 @@ module.exports = (H, assert) => {
         tapId(flag.id);tapId('lo.t.undo');assert(!help.stepReady());tapId(flag.id);next();
       }
       guide();const cut=field('patch.value',{key:'cut'}),[cx,cy]=H.center(cut);
-      drag(cut,cx,cy,cx+28,cy);next();
+      tapId('lo.t.stop');drag(cut,cx,cy,cx+28,cy);
+      assert(!help.stepReady() && help.sweepGoal().hint.includes('Play'));
+      tapId('lo.t.play');H.frames(2);
+      drag(cut,cx,cy,cx+84,cy);
+      assert.equal(help.sweepGoal().direction,1,JSON.stringify(help.sweepGoal()));
+      assert(!help.stepReady() && H.texts.some(t=>t.s.includes('Brighter')));
+      drag(cut,cx+84,cy,cx,cy);next();
       guide();next();
       guide();tapId(field('mix.smart').id);next();
       guide();row('LOOP');next();
       guide();tapId(field('section.unlink').id);next();
       guide();row('COPY NOTES');next();
+      const opening=JSON.stringify(M.song.tracks[1].patterns[0]);
+      guide();assert(!help.stepReady());
+      const accent=hit(LO.stepPrompt(help.stepGoal()).id);
+      assert.equal(accent.cmd,'step.accent');
+      tapId(accent.id);assert(help.stepReady());
+      tapId('lo.t.undo');assert(!help.stepReady());tapId(accent.id);next();
+      assert.equal(JSON.stringify(M.song.tracks[1].patterns[0]),opening);
+      guide();H.listenThrough();next();
       guide();tapId(field('file.save').id);assert(await H.until(()=>help.stepReady()));next();
     });
   T['lo-res: Rock by touch through the guitar entrance and disk export'] = () =>
