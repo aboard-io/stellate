@@ -760,6 +760,28 @@ module.exports = (H, assert) => {
         assert(vid.cues(M.song)[2].bar>3 && vid.cues(M.song)[2].join);
         assert.strictEqual(vid.cues(M.song)[1].do,'WORDS');
         V.undo(); H.frames(2); assert.deepStrictEqual(M.song,before);
+        LO.grid={w:320,h:480,d:2}; H.frames(2);
+        const trim=bars=>{
+          const grip=hit('lo.seq.trim'), [x,y]=H.center(grip);
+          drag(grip,x,y,x+bars*hit('lo.seq.ruler').w/8,y); H.frames(2);
+        };
+        trim(3);
+        assert.deepStrictEqual(vid.cues(M.song).map(q=>q.bar),[0,3,5]);
+        assert.strictEqual(vid.cues(M.song)[1].do,'WORDS');
+        assert.strictEqual(vid.cues(M.song)[2].join,1);
+        V.undo(); H.frames(2); assert.deepStrictEqual(M.song,before);
+        C.exec('vid.cueAdd',{ch:1,bar:1,do:'CUT IN'});
+        C.exec('vid.fader',{ch:1,value:137}); H.frames(2);
+        const open=V.clone(M.song), lane=hit('lo.seq.lane1');
+        tap(lane.x+lane.w*1.5/8,lane.y+12); H.frames(2);
+        assert.strictEqual(vid.previewStep(),24);
+        assert.deepStrictEqual(M.song,open);
+        trim(-2);
+        assert(vid.cues(M.song).some(q=>q.ch===1 && q.do==='CUT OUT' && q.bar===6));
+        V.undo(); H.frames(2); assert.deepStrictEqual(M.song,open);
+        button('eye1'); assert(!vid.layerBlock(M.song,1));
+        button('eye1'); assert.strictEqual(vid.chan(M.song,1).fader,137);
+        button('layer0');
         button('page1'); assert.strictEqual(vid.previewStep(),128);
         button('page-1'); assert.strictEqual(vid.previewStep(),0);
         button('layer2'); seek(16); button('scene'); row('PAINT 1');

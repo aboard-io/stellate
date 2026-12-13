@@ -277,9 +277,9 @@ function cuesRows() {
   const l = vid.cues(M.song), play = vid.playing(), now = play ? vid.cueNow(M.song, vid.pos()) : [-1, -1, -1, -1], said = play ? vid.cueWordsNow(M.song, vid.pos()) : [-1, -1, -1, -1];
   const rows = /** @type {any[]} */ ([{ row: [btn('vid.cueAdd', {}, 'ADD A CUE', 'plus', null), btn('vid.cueWords', {}, 'ADD WORDS', 'plus', null)] },
     { text: !l.length ? 'All layers play through the song.' : play ? 'BAR ' + (Math.floor(vid.pos() / 16) + 1) + '   ·   PLAYING CUES ARE LIT' : 'Press Play to follow the cues.', col: 'g5' }]);
-  const ch=vid.ui().sel, args={ch}, hidden=!!vid.layerBlock(M.song,ch) || !vid.chan(M.song,ch).fader;
+  const ch=vid.ui().sel, args={ch};
   rows.push(chans(play?vid.pos():vid.ui().scrub??0),{row:[
-    {...btn('vid.visible',{ch,on:hidden?1:0},'',hidden?'vidHide':'vidSolo'),w:30},
+    {btn:V.layerEye(M.song,ch),w:30},
     bar('vid.fader',args,'OPACITY',CHCOL[ch]),pick('vid.blend',args,'')
   ]});
   l.forEach((q, k) => { const a = { k }, cut = /^CUT/.test(q.do), words = q.do === 'WORDS';
@@ -410,26 +410,38 @@ function sequence(b) {
   const linked=entrance==null?null:vid.linkedBars(s,ch,entrance);
   const active=q && /IN$/.test(q.do), here=active && q.bar===bar;
   const length=vid.clipLength(s,k), end=cues[length?.next??-1];
+  /** @param {number} value */
+  function setLength(value) {
+    if (!q || !C.can('vid.clipLength',{k,value})) return;
+    C.exec('vid.clipLength',{k,value},{merge:K.drag?'seq.trim:'+K.drag.t0:null});
+    if (q.bar+value<=bar) C.exec('vid.scrub',{step:(q.bar+value)*16-1});
+  }
   if (!length) K.label('lo.seq.which',b.x+b.w-74,b.y-15,72,'LAYER '+(ch+1),'ink','small','center');
   else LO.num('lo.seq.length',b.x+b.w-74,b.y-28,72,26,{
     cmd:'vid.clipLength',args:{k},label:'LEN',pixelsPerStep:8,min:1,max:length.max,
     disabled:!C.can('vid.clipLength',{k}),tip:'Length in bars. Drag the shared cut or tap to type.',
     get:()=>length.bars,fmt:v=>v?String(v):'OPEN',
-    set:value=>{
-      C.exec('vid.clipLength',{k,value},{merge:K.drag?'seq.trim:'+K.drag.t0:null});
-      if (q.bar+value<=bar) C.exec('vid.scrub',{step:q.bar*16});
-    }});
+    set:setLength});
+  // Leave the eight-bar ruler free for seeking. Taller screens can show
+  // aligned clips below it, with a separate drag target for the next cut.
+  const layers=b.h>=390 ? CH : b.h>=310 ? [ch] : [];
   const tall=b.h>=210, pw=tall?b.w:Math.min(b.w-182,Math.floor((b.h-30)*1.6));
-  const ph=tall?Math.min(b.h-114,Math.floor(pw*vid.H/vid.W)):b.h-30;
+  const ph=tall?Math.min(b.h-114-layers.length*28,Math.floor(pw*vid.H/vid.W)):b.h-30;
   picture(b.x,b.y,pw,ph);
   K.region(b.x,b.y,pw,ph,{id:'lo.seq.full',cmd:'vid.full',cursor:'finger',tip:'See the full picture',click:()=>C.exec('vid.full')});
   const x=tall?b.x+2:b.x+pw+3, y=tall?b.y+ph+2:b.y, w=b.x+b.w-x-2;
-  CH.forEach(i=>LO.btn('lo.seq.layer'+i,x+i*28,y,26,26,{cmd:'vid.sel',args:{ch:i},label:String(i+1),icon:null,col:CHCOL[i]}));
-  if (linked) CH.forEach(i=>{ if (linked[i].size) G.fill(x+i*28+5,y+21,16,2,'white'); });
-  LO.num('lo.seq.bar',x+112,y,w-112,26,{cmd:'vid.scrub',label:'BAR',pixelsPerStep:8,min:1,max:1000,
-    get:()=>bar+1,set:v=>C.exec('vid.scrub',{step:(v-1)*16})});
   const scene=V.sequenceScene(ch,entrance);
-  const label=scene?.label || 'LAYER DEFAULT';
+  const label=scene?.label || (entrance==null?'GAP':vid.pictureLabel(s,vid.pictureAt(s,ch,step)));
+  const stacked=layers.length===4;
+  const barX=stacked?w-86:112;
+  if (stacked) {
+    K.elide('lo.seq.current',x+3,y+13,barX-8,'LAYER '+(ch+1)+'   '+label,'ink','small');
+  } else {
+    CH.forEach(i=>LO.btn('lo.seq.layer'+i,x+i*28,y,26,26,{cmd:'vid.sel',args:{ch:i},label:String(i+1),icon:null,col:CHCOL[i]}));
+    if (linked) CH.forEach(i=>{ if (linked[i].size) G.fill(x+i*28+5,y+21,16,2,'white'); });
+  }
+  LO.num('lo.seq.bar',x+barX,y,w-barX,26,{cmd:'vid.scrub',label:'BAR',pixelsPerStep:8,min:1,max:1000,
+    get:()=>bar+1,set:v=>C.exec('vid.scrub',{step:(v-1)*16})});
   const exit=q?.bar===bar && q.do==='WIPE OUT';
   const details=()=>{jumpCue=k; C.exec('lo.view',{page:'vid',v:'cues'});};
   const join=active && vid.joinLimit(s,q);
@@ -437,7 +449,7 @@ function sequence(b) {
   if (join && scene?.edit) LO.btn('lo.seq.edit',x+sceneW+2,y+28,26,26,{...scene.edit,label:'',icon:'pencil'});
   if (linked) LO.btn('lo.seq.links',x+w-54,y+28,26,26,{cmd:'lo.sheet',args:{kind:'sceneLinks',args:{ch,k:entrance}},
     label:'',icon:'link',tip:'Find every clip that uses this scene',leads:['vid.findClip']});
-  const named=here || (active && scene);
+  const named=!stacked && (here || (active && scene));
   LO.btn('lo.seq.new',x,y+28,sceneW,26,{cmd:'lo.sheet',args:{kind:'newPicture'},primary:true,
     label:named?G.fit('SCENES   '+label,sceneW-24,'small'):'SCENES',icon:scene?.icon || 'filmMotion',
     tip:'Create a scene or try a saved picture at bar '+(bar+1)});
@@ -472,6 +484,53 @@ function sequence(b) {
   G.fill(left+Math.floor((step-first*16)*width/128),ry,2,26,'amber');
   const read=(/** @type {number} */ px)=>C.exec('vid.scrub',{step:first*16+Math.max(0,Math.min(127,Math.floor((px-left)*128/width)))});
   K.region(left,ry,width,26,{id:'lo.seq.ruler',cmd:'vid.scrub',cursor:'finger',tip:'Drag to preview a bar, then place a scene',down:read,move:read});
+  if (!layers.length) return;
+  const unit=width/8, right=left+width;
+  const at=(/** @type {number} */ n)=>left+Math.round((n-first)*unit);
+  const cut=end?.bar ?? Math.min(first+8,999);
+  const canTrim=length && !vid.playing() && cut<=first+8 && C.can('vid.clipLength',{k});
+  layers.forEach((layer,index)=>{
+    const top=ry+28*(index+1), chosen=layer===ch, col=CHCOL[layer];
+    if (stacked) {
+      LO.btn('lo.seq.layer'+layer,b.x+2,top,26,26,{cmd:'vid.sel',args:{ch:layer},label:String(layer+1),icon:null,col});
+      if (linked?.[layer].size) G.fill(b.x+7,top+21,16,2,'white');
+    } else K.label('lo.seq.number',b.x+2,top+13,26,String(layer+1),'ink','small','center');
+    const eye=V.layerEye(s,layer);
+    LO.btn('lo.seq.eye'+layer,right+2,top,26,26,eye);
+    G.fill(left,top,width,26,'well');
+    const muted=!eye.on;
+    for (const [a,z] of vid.spans(s,layer,first+8)) {
+      if (a>=first+8 || z<=first || z<=a) continue;
+      const x0=at(Math.max(first,a)), x1=at(Math.min(first+8,z));
+      const picked=chosen && active && a===q.bar;
+      const source=vid.pictureAt(s,layer,a*16);
+      const name=source.name || (source.gen==='CLIP' ? vid.sceneChoice(s,source.clip)?.label : '') || vid.pictureLabel(s,source);
+      G.fill(x0,top+1,x1-x0-1,24,muted?'g3':/** @type {Colour} */ (col+'d'));
+      G.fill(x0,top+1,x1-x0-1,3,col);
+      if (picked) G.frame(x0,top,x1-x0-1,26,'white');
+      const space=(picked && canTrim ? Math.min(x1,at(cut)-26) : x1)-x0-8;
+      if (space>=20) K.elide('lo.seq.name'+layer+'.'+a,x0+4,top+14,space,String(name),'white','small');
+    }
+    G.fill(left+Math.floor((step-first*16)*width/128),top,2,26,'amber');
+    K.region(left,top,width,26,{id:'lo.seq.lane'+layer,cmds:['vid.sel','vid.scrub'],cursor:'finger',
+      tip:'Choose layer '+(layer+1)+' and preview this bar',
+      down:px=>{C.exec('vid.sel',{ch:layer});read(px);},move:read});
+    if (!chosen || !canTrim) return;
+    const edge=at(cut), id='lo.seq.trim';
+    K.bevel3(edge-26,top,26,26,K.isDrag(id),end?'amber':'g12');
+    for (const dy of [8,13,18]) G.fill(edge-14,top+dy-1,3,3,'ink');
+    K.region(edge-26,top,26,26,{id,float:true,cmd:'vid.clipLength',args:{k},cursor:'ew',
+      tip:end?'Drag to move this cut by whole bars':'Drag left to set an end for this clip',
+      move:px=>{
+        const d=K.drag;
+        if (!d?.moved) return;
+        const delta=Math.round((px-d.x0)/unit);
+        const current=vid.clipLength(M.song,k);
+        if (!current || (!end && !delta && !current.bars)) return;
+        const next=Math.max(first+1,q.bar+1,Math.min(first+8,q.bar+length.max,cut+delta));
+        if (next!==q.bar+current.bars) setLength(next-q.bar);
+      }});
+  });
 }
 /** @param {Rect} b */
 function previewBox(b) {

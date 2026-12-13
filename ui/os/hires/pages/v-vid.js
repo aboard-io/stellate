@@ -34,6 +34,12 @@ V.editorPreview=(kind,touch=false)=>{
     }};
 };
 V.layerDefaults=paint=>CH.map(ch=>({label:'LAYER '+(ch+1),cmd:paint?'paint.air':'motion.air',args:{ch}}));
+V.layerEye=(s,i)=>{
+  const layer=vid.chan(s,i), block=vid.layerBlock(s,i), hidden=!!block || !layer.fader;
+  return {cmd:'vid.visible',args:{ch:i,on:hidden?1:0},
+      label:'',icon:hidden?'vidHide':'vidSolo',on:!hidden,col:layer.solo?'amber':'g12',ink:'ink',
+      tip:hidden?(block?.cmd==='vid.solo'?'Join the solo layers':!layer.fader?'Show layer '+(i+1)+' at full opacity':'Show layer '+(i+1)):'Hide layer '+(i+1)+' and keep its opacity'};
+};
 // The strip and touch inspector share the artwork and the return address.
 V.sequenceScene=(ch,k)=>{
   if (k==null) return null;
@@ -415,14 +421,12 @@ function timeline(x, y, w, h, s) {
     const ma=window.S88App.motion, entrance=vid.entranceAt(s,i,cursor);
     const current=V.sequenceScene(i,entrance);
     const select = { ch: i };
-    const layer=vid.chan(s,i), block=vid.layerBlock(s,i), hidden=!!block || !layer.fader;
+    const layer=vid.chan(s,i), eye=V.layerEye(s,i), hidden=!eye.on;
     const buttonY=ry+(rowH-20)/2;
     G.fill(x, ry, LW - 2, rowH, selected===i?'g5':'g3');
     G.fill(x + 3, ry + 3, 18, rowH - 6, CHCOL[i]);
     if (selected===i) G.frame(x+2,ry+2,20,rowH-4,'white');
-    K.button('vid.tl.visible'+i,x+24,buttonY,20,20,{cmd:'vid.visible',args:{ch:i,on:hidden?1:0},
-      label:'',icon:hidden?'vidHide':'vidSolo',on:!hidden,col:layer.solo?'amber':'g12',ink:'ink',
-      tip:hidden?(block?.cmd==='vid.solo'?'Join the solo layers':!layer.fader?'Show layer '+(i+1)+' at full opacity':'Show layer '+(i+1)):'Hide layer '+(i+1)+' and keep its opacity'});
+    K.button('vid.tl.visible'+i,x+24,buttonY,20,20,eye);
     if (over && loads[i]) G.fill(x+3,ry+rowH-3,Math.min(LW-6,(LW-6)*loads[i]/100),2,'amber');
     K.label('vid.tl.n' + i, x + 3, ry + rowH / 2, 18, String(i + 1), 'white', 'ui', 'center');
     K.region(x, ry, 23, rowH, { id: 'vid.tl.ch' + i, cmd: 'vid.sel', args: select, tip: 'Mix layer ' + (i + 1)+(loads.length?'   '+loads[i]+'% of the chip budget':''), click: () => { if (destination) destination.ch=i; else { C.exec('vid.sel', select); ui.cue = -1; } } });

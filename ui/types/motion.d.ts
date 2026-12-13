@@ -49,6 +49,7 @@ interface S88ScreenApi {
   backdropButton(generator:number,clip?:{ch:number;bar:number}):ButtonOpts|null;
   editorPreview(kind:string,touch?:boolean):ButtonOpts;
   layerDefaults(paint:boolean):{label:string;cmd:string;args:{ch:number}}[];
+  layerEye(s:Song,ch:number):ButtonOpts;
   sequenceScene(ch:number,k:number|null):{label:string;icon:string;edit:ButtonOpts|null}|null;
   pixelScriptButton(ch:number,key:string):ButtonOpts|null;
   pictureAction(current:boolean): ButtonOpts;
