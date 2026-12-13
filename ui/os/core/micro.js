@@ -1146,6 +1146,8 @@
     if (frames.length) prog.frames = frames;
     if (irs.length) prog.irs = irs;
     if (tables.length) prog.tables = tables;
+    // (spec 69.1) the delay the design declares (its header's late): fixed ms, or along a knob; none or 0 fixed, not written
+    { const l = graph.late; if (l != null && (typeof l === 'object' ? true : +l > 0)) prog.late = typeof l === 'object' ? { k: l.k, lo: l.lo, hi: l.hi } : +l; }
     const v = verify(prog);
     if (!v.ok) return { ok: false, error: v.error, prog, cost: v.cost };
     return { ok: true, error: '', prog, cost: v.cost };

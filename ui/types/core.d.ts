@@ -640,7 +640,7 @@ interface RackModuleT { name: string; nodes: string[]; jacks: RackJackT[]; knobs
 interface MicroNode { mod?: string; jin?: Record<string, string>; jout?: Record<string, string>; knobs?: Record<string, string> }
 /** a cable: from a node's output to another's input (a port's name or its place) */
 interface MicroWire { from: string; out: string | number; to: string; in: string | number }
-interface MicroGraph { name?: string; knobs?: string[]; defaults?: number[]; /** (a picture design) its palette, 0..8 */ pal?: number; nodes: MicroNode[]; wires: MicroWire[] }
+interface MicroGraph { name?: string; knobs?: string[]; defaults?: number[]; /** (spec 69.1, a MUSIC EFFECT) the delay it declares, carried into its program as `late` */ late?: number | { k: number, lo: number, hi: number }; /** (a picture design) its palette, 0..8 */ pal?: number; nodes: MicroNode[]; wires: MicroWire[] }
 /** a program as the engine reads it (src/stellate88/MicroProg.h), and what DESIGN keeps with it */
 interface MicroProg { mc: number; name: string; about?: string; knobs?: string[]; lines: number[]; init: number[]; code: (string | number)[][]; graph?: MicroGraph; cost?: number; error?: string; tool?: string; /** the SPL block it was written as, comments too (kept until it is edited) */ spl?: string;
   natives?: string[]; /** (spec 69) the delay it declares: ms, or lo..hi ms along knob k (0: P1) */ late?: number | { k: number, lo: number, hi: number }; /** (49.6) its spectra's sizes, its impulses [name, secs] */ frames?: number[]; irs?: [string, number][]; defaults?: number[]; ported?: string; /** (a voice design, 52) the print's gain, for LIVE */ gain?: number;

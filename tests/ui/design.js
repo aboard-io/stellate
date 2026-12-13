@@ -224,6 +224,36 @@ module.exports = (H, assert) => {
       assert(A.designBlocks().length === 0 && !M.song.micro[k].error, 'deleted; the design keeps its copy');
     } finally { K.menu = null; K.dialog = null; Doc.load(start); H.frames(1); }
   };
+  // (spec 69.1) a MUSIC EFFECT declares its latency on the page: fixed, or along a knob; carried into its program as
+  // late, which the engine counts as the screen's core does (PDC plans from it); the SPL written back keeps it
+  T['design: a design declares its LATENCY, fixed or on a knob; its program carries late; the engine counts it'] = async () => {
+    const start = V.clone(M.song), MC = window.S88Micro;
+    try {
+      M.song.micro = []; U.design.prog = 0; U.design.sel = '';
+      H.page('design'); C.exec('design.tool', { value: 2 }); H.frames(2);
+      C.exec('design.new', { factory: A.DESIGN_FACTORY.findIndex(f => f.name === 'TREMOLO') }); H.frames(1);
+      const P = () => M.song.micro[U.design.prog];
+      assert(!P().error && P().late == null, 'the TREMOLO declares none');
+      assert(H.hit('dz.late') && H.hit('dz.lateK') && !H.hit('dz.lateHi'), 'LATENCY: its delay and knob, fixed');
+      lints('the LATENCY panel');
+      C.exec('design.late', { value: 12 }); H.frames(1);
+      assert(!P().error && P().late === 12 && P().graph.late === 12, 'fixed 12 ms: ' + json(P().late));
+      assert.strictEqual(MC.lateSamples(P(), null, 48000), 576, 'the core: 576 samples');
+      const e1 = H.eng('microVerify', [P(), [], 48000]); assert(e1 && e1.ok && e1.late === 576, 'the engine: ' + json(e1));
+      C.exec('design.lateKnob', { value: 2 }); C.exec('design.lateHi', { value: 30 }); H.frames(1);
+      assert.deepStrictEqual(P().late, { k: 1, lo: 12, hi: 30 }, 'on P2, 12 to 30 ms');
+      assert(H.hit('dz.lateHi'), 'its top shown'); lints('the LATENCY panel on a knob');
+      for (const [kn, want] of [[0, 576], [100, 1440], [50, 1008]]) {
+        assert.strictEqual(MC.lateSamples(P(), [50, kn], 48000), want, 'the core at P2 ' + kn);
+        const e = H.eng('microVerify', [P(), [50, kn], 48000]); assert(e && e.late === want, 'the engine at P2 ' + kn + ': ' + json(e));
+      }
+      assert(/design\.lateKnob value=2[\s\S]*design\.lateHi value=30[\s\S]*design\.late value=12/.test(A.designText(P())), 'its SPL keeps it');
+      const h0 = Doc.history.length; C.exec('design.lateKnob', { value: 0 }); assert(P().late === 12 && Doc.history.length === h0 + 1, 'fixed again');
+      C.exec('design.late', { value: 0 }); assert(P().late == null && P().graph.late == null && !P().error, 'none: not written');
+      Doc.undo(); assert.strictEqual(P().late, 12, 'undone');
+      C.exec('design.tool', { value: 5 }); H.frames(1); assert(!C.when('design.late', { value: 3 }), 'a voice design declares none');
+    } finally { C.exec('design.tool', { value: 2 }); Doc.load(start); H.frames(1); }
+  };
   // FORMULA (roadmap 5): an EXPR node, its formula written with WRITE THE FORMULA, compiles to the nodes it spells and
   // sounds as them; a formula that does not read leaves the design not compiling, saying why
   // the library's factory designs (section 71): the ISOLATOR's three bands add back flat, each turned off alone; the FDN 4

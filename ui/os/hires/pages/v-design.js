@@ -443,6 +443,16 @@ function knobsPanel(p, x, y, w, n, d) {
   for (let k = 0; k < n; ++k) K.button('dz.k' + k, kp.x + (k % 2) * (kp.w / 2), kp.y + Math.floor(k / 2) * 20, kp.w / 2 - 2, 18, { cmd: 'design.knob', args: { k }, label: (k + 1) + ' ' + (knobs[k] || d + (k + 1)), icon: null });
   return (n / 2) * 20 + 28;
 }
+/** (spec 69.1) the delay the design declares: LATENCY, ON KNOB (FIXED, P1..P16), TOP along it; its height
+ * @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w */
+function latePanel(p, x, y, w) {
+  const L = MC.lateOf(p && p.graph), on = L.k >= 0, n = on ? 3 : 2, r = K.panel(x, y, w, n * 19 + 26, 'LATENCY', { icon: 'metro' });
+  const ms = (/** @type {number} */ v) => String(+(+v).toFixed(1)) + ' MS';
+  K.slider('dz.late', r.x, r.y, r.w, 16, C.bind('design.late', {}, { label: on ? 'AT 0' : 'DELAY', lw: 54, vw: 52, min: 0, max: MC.LATE_MS, def: 0, typed: true, fmt: ms }));
+  K.slider('dz.lateK', r.x, r.y + 19, r.w, 16, C.bind('design.lateKnob', {}, { label: 'KNOB', lw: 54, vw: 52, min: 0, max: MC.NKNOB, def: 0, step: 1, fmt: (/** @type {number} */ v) => v > 0 ? 'P' + Math.round(v) : 'FIXED' }));
+  if (on) K.slider('dz.lateHi', r.x, r.y + 38, r.w, 16, C.bind('design.lateHi', {}, { label: 'AT 100', lw: 54, vw: 52, min: 0, max: MC.LATE_MS, def: 0, typed: true, fmt: ms }));
+  return n * 19 + 26;
+}
 /** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h */
 function side(p, x, y, w, h) {
   const g = p && p.graph, n = g ? g.nodes.find(q => q.id === U.design.sel) : null, T = n ? KIT().NODES[n.type] : null;
@@ -474,7 +484,8 @@ function side(p, x, y, w, h) {
   if (pic()) { side2(p, x, ky, w, y + h - ky); return; }
   if (mang()) { side3(p, x, ky, w, y + h - ky); return; }
   if (voc()) { side4(p, x, ky, w, y + h - ky); return; }
-  const ly = ky + knobsPanel(p, x, ky, w, 2 * Math.ceil(A.designKnobs(p && p.graph) / 2), 'P') + 10; // (spec 72: four to sixteen)
+  const ly0 = ky + knobsPanel(p, x, ky, w, 2 * Math.ceil(A.designKnobs(p && p.graph) / 2), 'P') + 10; // (spec 72: four to sixteen)
+  const ly = ly0 + (g ? latePanel(p, x, ly0, w) + 10 : 0);
   const cost = p ? p.cost || 0 : 0, load = p && M.dspLoad ? M.dspLoad(M.song).load : 0;
   readPanel('dz.code', 'MICROCODE', 'mMEMORY', !p ? [] : p.error ? [p.error] : A.designListing(M.song), x, ly, w, y + h - ly, p && p.error ? 'rec' : 'ink', p ? 34 : 0, p ? lp => {
     K.label('dz.cost', lp.x, lp.y + 6, lp.w, p.error ? 'ERROR' : cost + ' CYCLES  ·  ' + (p.code || []).length + ' STEPS', p.error ? 'rec' : 'ink', 'small');

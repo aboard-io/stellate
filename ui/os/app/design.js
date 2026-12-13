@@ -350,6 +350,12 @@ const okText = (/** @type {CommandCtx} */ c) => okPatch(c) || !!(A.designProg(c.
 // (what design.program's walk adds: a small effect)
 const EFFECT_EXAMPLE = 'effect "HALF"\n  knob LEVEL = 50\n  left = left * LEVEL\n  right = right * LEVEL\nend';
 const NO_PATCH = 'Hand-written: no patch';
+// (spec 69.1) a MUSIC EFFECT design's declared delay, as its program reads it
+const okLate = (/** @type {CommandCtx} */ c) => okPatch(c) && toolNow() === 'MUSIC EFFECT';
+const lateWhy = (/** @type {CommandCtx} */ c) => okProg(c) ? (toolNow() === 'MUSIC EFFECT' ? NO_PATCH : 'An effect\'s only') : 'No design';
+const lateOf = (/** @type {CommandCtx} */ c) => { const L = MC.lateOf(graphOf(c.s, U.design.prog)); return { k: L.k, lo: Math.max(0, L.lo), hi: Math.max(0, L.hi) }; };
+/** @param {MicroGraph} g @param {number} k @param {number} lo @param {number} hi */
+const setLate = (g, k, lo, hi) => { if (k >= 0) g.late = { k, lo, hi }; else if (lo > 0) g.late = lo; else delete g.late; };
 const okNode = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!nodeOf(graphOf(c.s, U.design.prog), String(a.id));
 const someNode = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r, /** @type {(n: MicroNode) => boolean} */ f = () => true) => { const g = graphOf(c.s, U.design.prog); const ns = g ? g.nodes.filter(f) : []; return ns.length ? ns[rnd(r, ns.length)] : null; };
 const nodeTypesOf = (tool = toolNow()) => Object.keys(kitOf(tool).NODES).filter(t => t !== 'IN' && t !== 'OUT' && t !== 'MAKE' && t !== 'BLOCK' && !(tool === 'VOICE' && (t === 'NATIVE' || t === 'FEEDBACK' || ['SPECTRAL', 'BANK', 'RATE'].includes(kitOf(tool).NODES[t].group))) && !(tool !== 'VOICE' && (t === 'GATE' || t === 'VELOCITY'))); // (a key only a voice has)
@@ -490,6 +496,17 @@ C.defs('design', [
     get: (c, a) => { const n = nodeOf(graphOf(c.s, U.design.prog), a.id), q = n && NT()[n.type].params.find(x => x[0] === a.name); return n && n.p && n.p[a.name] != null ? n.p[a.name] : q ? q[1] : 0; },
     gen: (c, r) => { const n = someNode(c, r, m => NT()[m.type].params.length > 0); if (!n) return null; const qs = NT()[n.type].params, q = qs[rnd(r, qs.length)]; return { id: n.id, name: q[0], value: q[2] + r() * (q[3] - q[2]) }; },
     run: (c, a) => editGraph(c, g => { const n = nodeOf(g, a.id), q = n && NT()[n.type].params.find(x => x[0] === a.name); if (n && q) n.p = Object.assign({}, n.p, { [a.name]: clamp(+a.value, q[2], q[3]) }); }) },
+  // (spec 69.1) the delay a MUSIC EFFECT declares, its header's: LATENCY ms fixed, or ON KNOB from it at the knob's 0 to
+  // AT 100 at its 100; carried into the program as late, so PDC lines the track up
+  { id: 'design.late', args: { value: 'num' }, label: 'LATENCY', noIcon: 'a number', when: okLate, whyNot: lateWhy, tip: c => lateOf(c).k >= 0 ? 'Its delay at the knob\'s 0, ms' : 'Its delay, ms: PDC lines the track up',
+    get: c => lateOf(c).lo, gen: (c, r) => okLate(c) ? { value: rnd(r, 51) } : null,
+    run: (c, a) => editGraph(c, g => { const L = MC.lateOf(g), v = clamp(+a.value || 0, 0, MC.LATE_MS); setLate(g, L.k, v, L.hi); }) },
+  { id: 'design.lateKnob', args: { value: 'int' }, label: 'ON KNOB', noIcon: 'a choice', when: okLate, whyNot: lateWhy, tip: 'Fixed, or turned by a knob',
+    get: c => lateOf(c).k + 1, gen: (c, r) => okLate(c) ? { value: rnd(r, 5) } : null,
+    run: (c, a) => editGraph(c, g => { const L = MC.lateOf(g), k = clamp(a.value | 0, 0, MC.NKNOB) - 1; setLate(g, k, L.lo, L.k >= 0 ? L.hi : L.lo); }) },
+  { id: 'design.lateHi', args: { value: 'num' }, label: 'AT 100', noIcon: 'a number', when: c => okLate(c) && lateOf(c).k >= 0, whyNot: c => okLate(c) ? 'Fixed: put it on a knob' : lateWhy(c), tip: 'Its delay at the knob\'s 100, ms',
+    get: c => lateOf(c).hi, gen: (c, r) => okLate(c) && lateOf(c).k >= 0 ? { value: rnd(r, 51) } : null,
+    run: (c, a) => editGraph(c, g => { const L = MC.lateOf(g); setLate(g, L.k, L.lo, clamp(+a.value || 0, 0, MC.LATE_MS)); }) },
   { id: 'design.wire', args: { from: 'str', out: 'int', to: 'str', in: 'int' }, label: 'CABLE', icon: 'link', tip: 'Plug cable',
     when: (c, a) => { const g = graphOf(c.s, U.design.prog), f = nodeOf(g, a.from), t = nodeOf(g, a.to); return !!f && !!t && a.from !== a.to && a.out >= 0 && a.out < NT()[f.type].outs.length && a.in >= 0 && a.in < NT()[t.type].ins.length; },
     gen: (c, r) => { const f = someNode(c, r, n => NT()[n.type].outs.length > 0), t = someNode(c, r, n => NT()[n.type].ins.length > 0); return f && t && f !== t ? { from: f.id, out: rnd(r, NT()[f.type].outs.length), to: t.id, in: rnd(r, NT()[t.type].ins.length) } : null; },
@@ -611,6 +628,7 @@ A.rackScript = p => {
   out.push('design.rename value=' + q(p.name));
   (g.knobs || []).forEach((k, i) => { if (k !== (tool === 'VOICE' ? VOICE_KNOBS : ['P1', 'P2', 'P3', 'P4'])[i]) out.push('design.knob k=' + i + ' value=' + q(k)); });
   if (tool === 'VOICE') (g.defaults || []).forEach((v, i) => { if (i > 0 && v !== 50) out.push('design.setting k=' + i + ' value=' + v); });
+  if (tool === 'MUSIC EFFECT' && g.late != null) { const L = MC.lateOf(g); if (L.k >= 0) out.push('design.lateKnob value=' + (L.k + 1), 'design.lateHi value=' + num(L.hi)); out.push('design.late value=' + num(L.lo)); }
   let mod = '';
   for (const n of g.nodes) {
     const T = NTs[n.type]; if (!T) continue;

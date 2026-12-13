@@ -9419,6 +9419,14 @@ The plan is made each block from the slot's knobs, so a knob turned moves the co
 is carried as it is (song.micro, the factory's files) and the hash takes the field in only when it is set (every other
 program's as before). The screens' core reads and counts it alike (`S88Micro.lateOf`, `lateSamples`, `verify`).
 
+**Declared on the DESIGN page** (2026-12-13). A MUSIC EFFECT design keeps it in its header (`graph.late`, the same
+form), set in the side panel's **LATENCY** (HI-RES, under KNOBS): DELAY in ms (`design.late`), KNOB FIXED or P1..P16
+(`design.lateKnob`), and on a knob AT 0 and AT 100 (`design.late`, `design.lateHi`). `S88Micro.compile` carries it into
+the program as `late` (none, or 0 fixed, writes nothing: every other design's program as before), so a slot playing it
+is planned by PDC as above. The design's SPL written back keeps it (`design.lateKnob`, `design.lateHi`, `design.late`).
+A voice, a mangle or a picture design has none. Tests: tests/ui `design: a design declares its LATENCY` (the program's
+`late`, the core's samples and the engine's, `microVerify`, at three places of the knob).
+
 ### 69.2 The paths
 
 Each block (`Engine::pdcPlan`, Process.cpp), with the slots that run (on, in the DSP-88's budget, not hushed):
