@@ -190,7 +190,7 @@ function sceneMenu() {
   const ma=window.S88App.motion, s=M.song, items=newSceneMenu();
   const preview=vid.ready() && !vid.playing() && !vid.override && !window.S88App.render?.job;
   if (preview) {
-    items.push(...vid.previewScenes(s));
+    items.push({...vid.backdrops[0],label:'NEW BACKDROP'},...vid.previewScenes(s));
     // Empty scenes have no image to preview. Keep their editors reachable.
     ma.scenes(s).forEach((/** @type {MotionScene|null} */ sc, /** @type {number} */ index)=>{
       if (sc && ma.slotScene(s,sc.slot)!==index)
@@ -226,12 +226,12 @@ function scenePreview(x,y,w,h,s,scene) {
   const saved=vid.of(s).generators?.[generator??-1], choice=vid.sceneChoice(s,slot);
   const ma=window.S88App.motion, index=ma.slotScene(s,slot);
   const {ch,bar}=target, args={...source,ch,bar}, uses=vid.appearances(s,slot,generator);
-  const name=saved?.name || choice?.label || 'SCENE';
-  panel(x,y,w,h,'PREVIEW  ·  '+(saved?.gen || choice?.hint || ''));
+  const name=scene.backdrop || saved?.name || choice?.label || 'SCENE';
+  panel(x,y,w,h,'PREVIEW  ·  '+(scene.backdrop?'BACKDROP':saved?.gen || choice?.hint || ''));
   K.button('vid.try.close',x+w-26,y+3,20,18,{cmd:'vid.previewLoop',icon:'windowClose',label:'',tip:'Return to the sequence'});
   K.elide('vid.try.title',x+10,y+46,w-160,name,'ink','title');
-  linkedClips(s,slot,x+w-132,y+36,-2,generator);
-  K.label('vid.try.uses',x+10,y+72,w-20,uses.length?'Choose the clip count to find this scene in the sequence.':'This scene is saved. It has no clips in the sequence.','ink','ui');
+  if (!scene.backdrop) linkedClips(s,slot,x+w-132,y+36,-2,generator);
+  K.label('vid.try.uses',x+10,y+72,w-20,scene.backdrop?'Try another backdrop. Placing one saves it in Scenes.':uses.length?'Choose the clip count to find this scene in the sequence.':'This scene is saved. It has no clips in the sequence.','ink','ui');
   const variation=saved?.variation || vid.variation(s,slot);
   if (variation) K.elide('vid.try.mix',x+10,y+94,w-20,vid.mangleText({mangle:variation}),'g5','small');
   K.elide('vid.try.tip',x+10,y+h-61,w-20,'Pick a layer number and a bar on the ruler. The preview keeps playing.','ink','ui');
@@ -241,7 +241,9 @@ function scenePreview(x,y,w,h,s,scene) {
   K.field('vid.try.bar',x+132,row,104,26,{label:'BAR',lw:32,min:1,max:1000,get:()=>target.bar+1,set:v=>{target.bar=v-1;}});
   K.button('vid.try.place',x+244,row,162,26,{cmd:'vid.place',args,primary:true,icon:'filmMotion',
     label:edge?/IN$/.test(edge.do)?'REPLACE CLIP':edge.do==='CUT OUT'?'REPLACE EXIT':'EXIT AT THIS BAR':'PLACE SCENE'});
-  if (saved) K.button('vid.try.copy',x+416,row,178,26,{cmd:'vid.layer',args:{...source,ch},label:(saved.variation?'COPY BASE TO ':'COPY TO LAYER ')+(ch+1),icon:'dup',
+  if (scene.backdrop) K.menuButton('vid.try.choose',x+416,row,178,26,{cmd:'vid.scenes',label:'TRY ANOTHER',menuW:196,cols:2,
+    items:()=>vid.backdrops,tip:'Preview another backdrop at this layer and bar'});
+  else if (saved) K.button('vid.try.copy',x+416,row,178,26,{cmd:'vid.layer',args:{...source,ch},label:(saved.variation?'COPY BASE TO ':'COPY TO LAYER ')+(ch+1),icon:'dup',
     tip:'Copy the base settings. Use Place Scene to include the saved variation.'});
   else K.button('vid.try.edit',x+416,row,154,26,{cmd:'vid.view',args:{value:vid.VIEWS.indexOf(index<0?'PAINT':'MOTION')},label:'EDIT SCENE',icon:'pencil',
     click:()=>{vid.stopPreview(); if(index<0)vid.openPainting(slot);else vid.openScene(ch,index,0);}});

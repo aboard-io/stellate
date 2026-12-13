@@ -639,6 +639,14 @@ module.exports = (H, assert) => {
         open(); tapId('lo.try.close'); assert(!vid.loopPreview());
         assert.deepStrictEqual(M.song,before);
         view('vid','sequence'); H.frames(2);
+        tapId('lo.seq.new'); row('NEW BACKDROP'); H.frames(2);
+        tapId('lo.try.step-1'); assert.strictEqual(vid.loopPreview().scene.backdrop,'STADIUM');
+        tapId('lo.try.step1'); tapId('lo.try.name'); row('SNOWFALL'); H.frames(2);
+        assert.deepStrictEqual(hit('lo.try.place').args,{ch:2,bar:2,backdrop:'SNOWFALL'});
+        assert.deepStrictEqual(M.song,before);
+        tapId('lo.try.place'); H.frames(2);
+        assert.strictEqual(vid.cues(M.song).find(q=>q.bar===2).generator,1);
+        V.undo(); H.frames(2); assert.deepStrictEqual(M.song,before);
         tapId('lo.seq.new'); row('BLUE HOUR'); H.frames(2);
         assert.strictEqual(hit('lo.try.place').args.ch,2);
         tapId('lo.try.bar'); tapId('lo.np.5'); tapId('lo.np.OK');

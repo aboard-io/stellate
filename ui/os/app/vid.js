@@ -106,6 +106,32 @@ vid.openScene=(ch,index,at)=>{
   if (solid) C.exec('solid.lib', { on: 0 });
   showEditor(solid?'SOLID':'MOTION');
 };
+// Backdrops are named chip presets. Only Place adds the finished settings
+// to the song, so the file stays independent of future preset changes.
+vid.backdrops=[
+  ['THE NEWS','GLOBE','vidGlobe'], ['SUNRISE','FLARE','vidSunrise'],
+  ['SNOWFALL','STARS','vidSnow'], ['SUNSET DRIVE','GRID','vidRoad'],
+  ['WAVES','SWOOP','vidWaves'], ['LAVA LAMP','PLASMA','vidLava'],
+  ['TEST CARD','BARS','vidTest'], ['WORN TAPE','NOISE','vidTape'],
+  ['HYPNO SPIRAL','CYCLE','vidSpiral'], ['DIAMOND','CUBE','vidDiamond'],
+  ['FLOWER','TUNNEL','vidFlower'], ['STADIUM','LASER','vidStadium']
+].map(([label,hint,icon])=>({label,hint,icon,cmd:'vid.previewLoop',args:{backdrop:label}}));
+/** @param {Song} s @param {string} title */
+function generatorName(s,title) {
+  const used=new Set((vid.of(s).generators || []).map(sc=>sc.name));
+  let name=title;
+  for (let i=2;used.has(name);i++) name=title.slice(0,23-String(i).length)+' '+i;
+  return name;
+}
+vid.backdrop=(s,title)=>{
+  const item=vid.backdrops.find(it=>it.label===title);
+  if (!item) return;
+  const gen=item.hint, preset=vid.PRESETS[gen].find(p=>p[0]===title);
+  if (!preset) return;
+  const {seed,text,font,look,prog}=vid.defChannel(0);
+  return {name:generatorName(s,title),gen,seed,text,font,look,prog,speed:preset[2],
+    k:Array.from({length:8},(_,j)=>preset[1][j] || 0)};
+};
 // Both displays create an independent scene before choosing where to place it.
 vid.newSceneMenu=()=>['PAINT','MOTION','SOLID'].map(kind=>({
   label:'NEW '+(kind==='SOLID'?'3D':kind),icon:kind==='PAINT'?'pencil':kind==='SOLID'?'filmSolid':'filmMotion',cmd:kind==='PAINT'?'paint.new':'motion.new',
@@ -297,11 +323,12 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     get: c => vid.of(c.s).fps === 25 ? 1 : 0, gen: (c, r) => ({ value: rnd(r, 2) }), run: (c, a) => vid.fpsOps(c.s, vid.FPS[(a.value | 0) ? 1 : 0]) },
   { id: 'vid.wide', args: { value: 'int' }, label: 'PICTURE SIZE', noIcon: 'a choice', tip: '320 by 200, or WIDE 384 by 216. WIDE takes STUTTER\'s memory',
     get: c => vid.of(c.s).wide ? 1 : 0, gen: (c, r) => ({ value: rnd(r, 2) }), run: (c, a) => vid.setOps(c.s, ['wide'], (a.value | 0) ? 1 : 0) },
-  { id:'vid.previewLoop',args:{slot:'int?',generator:'int?',k:'int?',value:'int?',before:'int?'},label:'CACHE PREVIEW',icon:'loop',
-    tip:(c,a)=>a.k!=null ? 'Compare this change in the sequence before applying it' : a.generator!=null || a.slot!=null ? 'Preview this scene alone without placing it' :
+  { id:'vid.previewLoop',args:{backdrop:'str?',slot:'int?',generator:'int?',k:'int?',value:'int?',before:'int?'},label:'CACHE PREVIEW',icon:'loop',
+    tip:(c,a)=>a.k!=null ? 'Compare this change in the sequence before applying it' : a.backdrop!=null || a.generator!=null || a.slot!=null ? 'Preview this scene alone without placing it' :
       'Loop up to four seconds from the selected cut or ruler.',
     when:(c,a)=>{
       if (U.page!=='vid' || !vid.ready() || vid.playing() || vid.override || A.render?.job) return false;
+      if (a.backdrop!=null) return a.slot==null && a.generator==null && a.k==null && a.value==null && a.before==null && !!vid.backdrop(c.s,a.backdrop);
       if (a.k!=null || a.value!=null || a.before!=null)
         return a.slot==null && a.generator==null && a.k!=null && canCopyAppearance(c.s,a.k) &&
           a.value>0 && a.value<=A.clipTools.length && (a.before==null || a.before===0 || a.before===1);
@@ -316,9 +343,9 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
         const compare=a.before!=null && trial?.k===k && trial?.value===value;
         vid.ui().view=vid.VIEWS.indexOf('TIMELINE');
         tryClip(c.s,k,value,compare && trial ? trial.args : A.clipTools[value-1].args,!!a.before);
-      } else if (a.slot!=null || a.generator!=null) {
+      } else if (a.backdrop!=null || a.slot!=null || a.generator!=null) {
         vid.ui().view=vid.VIEWS.indexOf('TIMELINE');
-        vid.startPreview(a.generator!=null?{generator:a.generator}:{slot:a.slot});
+        vid.startPreview(a.backdrop!=null?{backdrop:a.backdrop}:a.generator!=null?{generator:a.generator}:{slot:a.slot});
       } else if (vid.loopPreview()) vid.stopPreview();
       else vid.startPreview();
     } },
@@ -413,9 +440,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const ch=a.ch, s=c.s, {gen,seed,speed,text,font,look,prog}=vid.chan(s,ch);
       const scenes=vid.of(s).generators || [], generator=scenes.length;
       const title=(a.name?.trim() || (gen==='WORDS' && text) || gen).toUpperCase().slice(0,24);
-      const used=new Set(scenes.map(sc=>sc.name));
-      let name=title;
-      for (let i=2;used.has(name);i++) name=title.slice(0,23-String(i).length)+' '+i;
+      const name=generatorName(s,title);
       const saved={name,gen,seed,speed,text,font,look,prog,k:vid.knobs(s,ch)};
       const cues=vid.cues(s).map(q=>q.ch===ch && /IN$/.test(q.do) && (q.slot??-1)<0 && (q.generator??-1)<0 ?
         {...q,generator} : q);
@@ -429,13 +454,14 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       Host.say(name+' saved in Scenes.');
       return vid.then(s,vid.setOps(s,['generators'],[...scenes,saved]),t=>vid.setOps(t,['cues'],cues));
     } },
-  { id:'vid.place',args:{ch:'int',bar:'int',slot:'int?',generator:'int?' },label:'PLACE SCENE',icon:'filmMotion',
+  { id:'vid.place',args:{backdrop:'str?',ch:'int',bar:'int',slot:'int?',generator:'int?' },label:'PLACE SCENE',icon:'filmMotion',
     tip:(c,a)=>'Start this picture on layer '+(a.ch+1)+' at bar '+(a.bar+1),
     when:(c,a)=>{
       if (a.ch<0 || a.ch>3 || a.bar<0 || a.bar>999 || a.slot< -1) return false;
       const {edge,room}=placement(c.s,a.ch,a.bar);
       return room && (!edge || edge.do==='CUT OUT' || /IN$/.test(edge.do)) &&
-        (a.generator!=null ? a.slot==null && !!vid.of(c.s).generators?.[a.generator] :
+        (a.backdrop!=null ? a.slot==null && a.generator==null && !!vid.backdrop(c.s,a.backdrop) :
+         a.generator!=null ? a.slot==null && !!vid.of(c.s).generators?.[a.generator] :
           a.slot!=null && (a.slot===-1 || !!vid.clips(c.s)[a.slot] || A.motion.slotScene(c.s,a.slot)>=0));
     },
     whyNot:(c,a)=>!placement(c.s,a.ch,a.bar).room?'The cue list is full':'Choose a picture and a bar without a wipe out',
@@ -445,9 +471,11 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const cut={ch:a.ch,do:'CUT IN',wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0};
       if (opening) cues.push({...cut,bar:0});
       const q=/** @type {VidCue} */ ({...(edge && edge.do!=='CUT OUT'?edge:cut),bar:a.bar,slot:a.slot??-1});
-      if (a.generator!=null) {
-        q.generator=a.generator;
-        if (edge?.generator!==a.generator) delete q.mangle;
+      const scene=a.backdrop!=null && vid.backdrop(c.s,a.backdrop);
+      const saved=vid.of(c.s).generators || [];
+      if (scene || a.generator!=null) {
+        q.generator=scene?saved.length:a.generator;
+        if (edge?.generator!==q.generator) delete q.mangle;
       } else {
         if ((edge?.generator??-1)>=0) delete q.mangle;
         delete q.generator;
@@ -458,7 +486,8 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const ui=vid.ui();
       ui.sel=a.ch; ui.cue=cues.indexOf(q);
       if (!vid.playing()) ui.scrub=a.bar*16;
-      const ops=vid.setOps(c.s,['cues'],cues);
+      const place=vid.setOps(c.s,['cues'],cues);
+      const ops=scene?vid.then(c.s,place,t=>vid.setOps(t,['generators'],[...saved,scene])):place;
       return edge ? ops : vid.then(c.s,ops,t=>vid.showOps(t,a.ch,c.s));
     } },
   { id:'vid.layer',args:{ch:'int',slot:'int?',generator:'int?'},label:'LAYER DEFAULT',icon:'filmMotion',

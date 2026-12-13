@@ -589,7 +589,10 @@ vid.startPreview=(scene,trial)=>{
     const video=vid.whole(s);
     video.channels=vid.defVideo().channels;
     Object.assign(video.channels[0],{solo:1,blend:'ADD'});
-    video.cues=[{...scene,ch:0,bar:0,do:'CUT IN',wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0}];
+    const draft=scene.backdrop && vid.backdrop(s,scene.backdrop);
+    if (draft) video.generators=[draft];
+    const picture=draft?{generator:0}:scene;
+    video.cues=[{...picture,ch:0,bar:0,do:'CUT IN',wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0}];
     video.kara={on:0,t:-1,bars:1};
     video.master={...vid.defMaster(),aa:vid.master(s).aa};
     const pick=vid.cues(s)[ui.cue];

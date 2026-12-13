@@ -30,13 +30,24 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `vidSolo` | 12, 24 | an eye to show the soloed video channels together | vid:237, vid.solo, v-vid:368, v-vid:831 |
-| `vidHide` | 12, 24 | a crossed eye to hide a picture without moving its fader | vid.mute, v-vid:368 |
+| `vidSolo` | 12, 24 | an eye to show the soloed video channels together | vid:298, vid.solo, v-vid:343, v-vid:806, lo-vid:525 |
+| `vidHide` | 12, 24 | a crossed eye to hide a picture without moving its fader | vid.mute, v-vid:343 |
 | `vidTest` | 12, 24 | colour bars and a black level strip for the moving test card | vid.clipTest |
 | `vidType` | 12, 24 | a type cartridge with a capital T on the label | vid.cart |
 | `vidSkip` | 12, 24 | a play arrow meeting a stop bar to skip a box in the loop | vid.boxSkip |
-| `pVid` | 12, 16, 24, 32 | a video monitor showing red, green and blue bars | arrange.picture, design.pixel, vid.view, spl:916, vid:83, vid:97, ... |
+| `pVid` | 12, 16, 24, 32 | a video monitor showing red, green and blue bars | arrange.picture, design.pixel, vid.view, spl:916, vid:83, vid:158, ... |
 | `full` | 12, 24 | four corners to expand the picture to full screen | paint.focus, vid.full, v-design:885, v-motion:359 |
+| `vidGlobe` | 12, 24 | a wire globe for The News |  |
+| `vidSunrise` | 12, 24 | the sun rising over water |  |
+| `vidSnow` | 12, 24 | snow against a night sky |  |
+| `vidRoad` | 12, 24 | a highway receding to the horizon |  |
+| `vidWaves` | 12, 24 | two ribbons on water |  |
+| `vidLava` | 12, 24 | bubbles in a lava lamp |  |
+| `vidTape` | 12, 24 | a band of video noise |  |
+| `vidSpiral` | 12, 24 | a spiral turning inwards |  |
+| `vidDiamond` | 12, 24 | a faceted diamond |  |
+| `vidFlower` | 12, 24 | a flower opening in the tunnel |  |
+| `vidStadium` | 12, 24 | laser beams fanning upwards |  |
 
 ## Arranging and film
 
@@ -45,8 +56,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `scoreRepeat` | 12 | two returning arrows for another pass through the same scene | section.ghost |
 | `scoreCopy` | 12 | two overlapping columns of parts for a new scene | section.copy |
 | `scoreUnlink` | 12 | a fork in the melody where a repeat can take a different path | section.unlink |
-| `filmMotion` | 12 | a moving ball with a trail | vid:70, vid:302, vid:352, vid:372, vid:397, vid:429, ... |
-| `filmSolid` | 12 | a cube seen from above for a three-dimensional scene | vid:70, v-vid:223 |
+| `filmMotion` | 12 | a moving ball with a trail | vid:70, vid:137, vid:364, vid:414, vid:434, vid:457, ... |
+| `filmSolid` | 12 | a cube seen from above for a three-dimensional scene | vid:70, vid:137, v-vid:213 |
 | `filmBehind` | 12, 24 | a gold square behind a blue one | motion.raise |
 | `filmFront` | 12, 24 | a gold square in front of a blue one | motion.raise |
 | `filmSetKey` | 12, 24 | a diamond with a plus to set a pose here | motion.key |
@@ -95,7 +106,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `dice` | 12, 24 | a die showing five: at random | vid.boxRandom, course.cantus, design.genre.reseed, band.any, band.another, remix.dice, ... |
 | `bake` | 12 | a loaf of bread: bake into notes | audio.effect |
 | `fill` | 12, 24 | two drumsticks over a drum: a fill | page FILL, transport.fill, scene.color, lo-arrange ANOTHER COLOUR |
-| `more16` | 12, 16, 32 | three dots: there is more | str, v-sound:18, page more, lo.card, str? |
+| `more16` | 12, 16, 32 | three dots: there is more | str, v-sound:18, page more, lo.card, str?, lo-vid:435 |
 | `smartmix` | 12, 24 | a fader and a spark over it: the mix set by itself | mix.smart, v-mix:355 |
 | `eqBands` | 12, 24 | three frequency bands at different levels for the equalizer | track.eqOn |
 | `quarterTurn` | 12, 24 | a bent arrow turning a drawing clockwise | v-paint-brush:51 |
@@ -185,7 +196,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `speaker` | 12, 24 | a loudspeaker and its sound: hear it | audio:24, course.hear, design.genre.listen, sound.audition, fm.slotHear, help.hear, ... |
 | `solo` | 12, 24 | headphones: hear this one alone | pad.solo |
 | `ruler` | 12, 24 | a wooden ruler: a straight line | audio:24, audio.select, audio.trim, loop.half, lane.tool, lane.line, ... |
-| `flip` | 12, 24 | a shape and its reflection: flip it over | audio:22, loop.reverse, vid:317, vid.cueRev, v-paint-brush:51, v-vid:696 |
+| `flip` | 12, 24 | a shape and its reflection: flip it over | audio:22, loop.reverse, vid:379, vid.cueRev, v-paint-brush:51, v-vid:671, ... |
 | `follow` | 12, 16, 24 | two notes riding a chord line as it steps up: the notes follow the chords | track.follow, menu.follow, follow.adopt |
 | `stutter` | 12 | a rubber stamp: the same slice again and again (small) | remix.pad |
 
@@ -364,25 +375,25 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `mg:EUCLID` | 12, 24 | five beads spaced evenly round a ring: a Euclidean rhythm | mangle.add, lo-notes:494 |
-| `mg:GROOVE` | 12, 24 | a black record, its grooves catching the light: the groove of a genre | mangle.add, lo-notes:494 |
-| `mg:ARP` | 12, 24 | a harp: the notes of a chord one at a time | v-driver:161, mangle.add, lo-notes:494 |
-| `mg:PROGRESSION` | 12, 24 | a row of chord cards: a progression | mangle.add, lo-notes:494 |
-| `mg:ACID` | 12, 24 | the acid smiley: an acid line | mangle.add, lo-notes:494 |
-| `mg:THEME` | 12, 24 | a songbird: a theme to sing over the chords | mangle.add, lo-notes:494 |
-| `mg:FOLLOW` | 12, 24 | notes riding the chord line: transposes the notes to follow the chords | mangle.add, lo-notes:494 |
-| `mg:SCALE` | 12, 24 | a magnet: snaps the notes to the scale | mangle.add, lo-notes:494 |
-| `mg:CHORD` | 12, 24 | the chord: each note becomes a chord | mangle.add, lo-notes:494 |
-| `mg:HARMONY` | 12, 24 | two bells ringing together: a second voice a third away | mangle.add, lo-notes:494 |
-| `mg:STRUM` | 12, 24 | a plectrum: the chord strummed | mangle.add, lo-notes:494 |
-| `mg:OCTAVE` | 12, 24 | a ladder: up and down the octaves | mangle.add, lo-notes:494 |
-| `mg:SLIDE` | 12, 24 | the playground slide: slides and accents, acid style | mangle.add, lo-notes:494 |
-| `mg:VELOCITY` | 12, 24 | a hammer: how hard each note is struck | mangle.add, lo-notes:494 |
-| `mg:HUMANIZE` | 12, 24 | a person: loosened, like a human plays | mangle.add, lo-notes:494 |
-| `mg:THIN` | 12, 24 | scissors: drops notes at random | mangle.add, lo-notes:494 |
-| `mg:ROLL` | 12, 24 | two drumsticks side by side: notes into rolls | mangle.add, lo-notes:494 |
-| `mg:ECHO` | 12, 24 | a bouncing ball, each bounce smaller: notes echoed as notes | mangle.add, lo-notes:494 |
-| `mg:DEVELOP` | 12, 24 | a seedling in its pot: the theme develops | mangle.add, lo-notes:494 |
+| `mg:EUCLID` | 12, 24 | five beads spaced evenly round a ring: a Euclidean rhythm | mangle.add, lo-notes:511 |
+| `mg:GROOVE` | 12, 24 | a black record, its grooves catching the light: the groove of a genre | mangle.add, lo-notes:511 |
+| `mg:ARP` | 12, 24 | a harp: the notes of a chord one at a time | v-driver:161, mangle.add, lo-notes:511 |
+| `mg:PROGRESSION` | 12, 24 | a row of chord cards: a progression | mangle.add, lo-notes:511 |
+| `mg:ACID` | 12, 24 | the acid smiley: an acid line | mangle.add, lo-notes:511 |
+| `mg:THEME` | 12, 24 | a songbird: a theme to sing over the chords | mangle.add, lo-notes:511 |
+| `mg:FOLLOW` | 12, 24 | notes riding the chord line: transposes the notes to follow the chords | mangle.add, lo-notes:511 |
+| `mg:SCALE` | 12, 24 | a magnet: snaps the notes to the scale | mangle.add, lo-notes:511 |
+| `mg:CHORD` | 12, 24 | the chord: each note becomes a chord | mangle.add, lo-notes:511 |
+| `mg:HARMONY` | 12, 24 | two bells ringing together: a second voice a third away | mangle.add, lo-notes:511 |
+| `mg:STRUM` | 12, 24 | a plectrum: the chord strummed | mangle.add, lo-notes:511 |
+| `mg:OCTAVE` | 12, 24 | a ladder: up and down the octaves | mangle.add, lo-notes:511 |
+| `mg:SLIDE` | 12, 24 | the playground slide: slides and accents, acid style | mangle.add, lo-notes:511 |
+| `mg:VELOCITY` | 12, 24 | a hammer: how hard each note is struck | mangle.add, lo-notes:511 |
+| `mg:HUMANIZE` | 12, 24 | a person: loosened, like a human plays | mangle.add, lo-notes:511 |
+| `mg:THIN` | 12, 24 | scissors: drops notes at random | mangle.add, lo-notes:511 |
+| `mg:ROLL` | 12, 24 | two drumsticks side by side: notes into rolls | mangle.add, lo-notes:511 |
+| `mg:ECHO` | 12, 24 | a bouncing ball, each bounce smaller: notes echoed as notes | mangle.add, lo-notes:511 |
+| `mg:DEVELOP` | 12, 24 | a seedling in its pot: the theme develops | mangle.add, lo-notes:511 |
 
 ## Other
 
@@ -393,7 +404,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `bt:isd` | 12, 16, 24 | the ISD-88 sound chip: its label striped in the track colours |  |
 | `bt:dsp` | 12, 16, 24 | the DSP-88 effects chip: a wave on its label |  |
 | `bt:mxa` | 12, 16, 24 | the MXA-88 mixing chip: three faders on its label |  |
-| `bt:vse` | 12, 16, 24 | the VSE-88 video chip: colour bars on its label | vid:703 |
+| `bt:vse` | 12, 16, 24 | the VSE-88 video chip: colour bars on its label | vid:734 |
 | `bt:cpu` | 12, 16 | the 68000: a long chip with many legs (CPU A and CPU B) |  |
 | `bt:vdp` | 12, 16 | the VDP-88: a monitor with a picture on it |  |
 | `bt:io` | 12, 16 | the IO-88: a MIDI socket, five pins round a hole |  |

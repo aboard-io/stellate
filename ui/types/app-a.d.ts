@@ -137,7 +137,7 @@ interface VidPitchBar { start: number; len: number; note: number }
 /** a file read in as a clip (L.local.importFile's) */
 interface VidFile { name: string; base64: string }
 /** the chip's frame cost, and the frame rate it makes (vid.meter) */
-interface VidPreviewScene { slot?:number; generator?:number; target?:{ch:number;bar:number} }
+interface VidPreviewScene { backdrop?:string; slot?:number; generator?:number; target?:{ch:number;bar:number} }
 interface VidTrial { args:CommandArgs; k:number; value:number; next:VidCue; before:boolean }
 interface VidLoopPreview { trial?:VidTrial; scene?:VidPreviewScene; sampling?:boolean; at:number; count:number; total:number; fps:number; start:number; step:number; peak:number; layers:number[] }
 interface VidMeter { cost:number; layers?:number[]; fps: number; rate: number; next: number; budget: number; [k: string]: unknown }
@@ -251,6 +251,8 @@ interface VidApi {
   pictureAt(s: Song, ch: number, pos: number): VidChannel & {variation?:VidMangle; elapsed?:number};
   mangleText(q:Pick<VidCue,"mangle">):string;
   sceneChoice(s:Song,slot:number):{label:string;icon:string;hint:string}|null;
+  backdrop(s:Song,title:string):VidGenerator|undefined;
+  backdrops: {label:string;hint:string;cmd:string;args:{backdrop:string};icon:string}[];
   openPainting(slot:number):void;
   openScene(ch:number,index:number,at:number):void;
   newSceneMenu(): {label:string;icon:string;cmd:string;act:()=>void}[];

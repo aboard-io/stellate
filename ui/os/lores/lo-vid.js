@@ -40,11 +40,14 @@ LO.SHEETS.clipChoice = s => {
     label,on:i===control.get(),cmd:'list.choose',act:()=>control.set(i)
   }))};
 };
+LO.SHEETS.backdrops = () => ({title:'BACKDROPS',per:1,items:vid.backdrops});
 LO.SHEETS.newPicture = () => {
   const items=/** @type {LoItem[]} */ (vid.newSceneMenu());
   const saved=vid.previewScenes(M.song);
-  if (saved.length && C.can('vid.previewLoop',saved[0].args))
-    items.push({head:'PREVIEW'},...saved);
+  if (C.can('vid.previewLoop',vid.backdrops[0].args)) {
+    items.push({...vid.backdrops[0],label:'NEW BACKDROP'});
+    if (saved.length) items.push({head:'PREVIEW'},...saved);
+  }
   return {title:'SCENES',per:1,items};
 };
 LO.SHEETS.placePicture = s => {
@@ -481,9 +484,9 @@ function soloScene(b,scene) {
   const {target,...source}=scene;
   if (!target) return;
   const {ch,bar}=target, saved=vid.of(M.song).generators?.[scene.generator??-1];
-  const title=saved?.name || vid.sceneChoice(M.song,scene.slot??-1)?.label || 'SCENE';
+  const title=scene.backdrop || saved?.name || vid.sceneChoice(M.song,scene.slot??-1)?.label || 'SCENE';
   const {x,y,w}=previewBox(b);
-  LO.btn('lo.try.name',x,y,w,26,{cmd:'lo.sheet',args:{kind:'videoPreview'},icon:'caret',
+  LO.btn('lo.try.name',x,y,w,26,{cmd:'lo.sheet',args:{kind:scene.backdrop?'backdrops':'videoPreview'},icon:'caret',
     label:G.fit(title,w-24,'small'),tip:'Compare another scene at this layer and bar'});
   const half=Math.floor((w-2)/2);
   LO.num('lo.try.layer',x,y+27,half,26,{label:'LAYER',min:1,max:4,get:()=>target.ch+1,set:v=>{target.ch=v-1;}});
@@ -491,7 +494,16 @@ function soloScene(b,scene) {
   const edge=vid.cues(M.song).find(q=>q.ch===ch && q.bar===bar && q.do!=='WORDS');
   LO.btn('lo.try.place',x,y+54,w,26,{cmd:'vid.place',args:{...source,ch,bar},primary:true,icon:'filmMotion',
     label:edge?/IN$/.test(edge.do)?'REPLACE CLIP':edge.do==='CUT OUT'?'REPLACE EXIT':'EXIT HERE':'PLACE SCENE'});
-  if (saved) LO.btn('lo.try.copy',x,y+81,w-30,26,{cmd:'vid.layer',args:{...source,ch},icon:null,
+  if (scene.backdrop) {
+    const i=vid.backdrops.findIndex(it=>it.label===scene.backdrop), n=vid.backdrops.length;
+    const width=Math.floor((w-32)/2);
+    for (const d of [-1,1]) {
+      const item=vid.backdrops[(i+d+n)%n];
+      LO.btn('lo.try.step'+d,d<0?x:x+width+2,y+81,width,26,{cmd:item.cmd,args:item.args,
+        icon:d<0?'left':'right',label:'',tip:'Preview '+item.label});
+    }
+  }
+  else if (saved) LO.btn('lo.try.copy',x,y+81,w-30,26,{cmd:'vid.layer',args:{...source,ch},icon:null,
     label:(saved?.variation?'COPY BASE ':'SET LAYER ')+(ch+1)});
   else {
     const slot=scene.slot??-1, index=A.motion.slotScene(M.song,slot);

@@ -334,6 +334,48 @@ module.exports = (H, assert) => {
       assert.strictEqual(vid.cues(M.song)[1].bar,4);
     } finally { V.setSong(start);H.U.vid=old; H.frames(2); }
   };
+  T['timeline: Backdrops preview chip presets, place one scene and undo together'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      C.exec('vid.view',{value:11}); C.exec('vid.solo',{ch:0}); C.exec('vid.blend',{ch:0,value:0});
+      C.exec('song.bpm',{value:120}); H.frames(1);
+      const before=V.clone(M.song), history=window.S88Doc.history.length;
+      assert(!C.can('vid.previewLoop',{backdrop:'UNKNOWN'}));
+      assert(!C.can('vid.previewLoop',{backdrop:'THE NEWS',k:0,value:1}));
+      assert(!C.can('vid.place',{backdrop:'THE NEWS',slot:-1,ch:0,bar:0}));
+      H.clickId('vid.scenes'); H.frames(1);
+      const menu=H.K.menu, i=menu.opts.findIndex(o=>o.label==='NEW BACKDROP');
+      assert(i>=0); H.K.menu=null; menu.set(i); H.frames(2);
+      assert.strictEqual(vid.loopPreview().scene.backdrop,'THE NEWS');
+      H.clickId('vid.try.choose'); H.frames(1);
+      const options=H.K.menu.opts; H.K.menu=null;
+      assert.strictEqual(options.length,12);
+      for (const option of options) {
+        C.exec(option.cmd,option.args);
+        const job=vid.loopPreview();
+        for(let j=0;j<150 && job.count<job.total;j++) vid.pump(10000+j);
+        assert.strictEqual(job.count,job.total);
+        const expected=job.frames[15];
+        assert(expected.some((v,i)=>i%4!==3 && v>0),option.label+' draws');
+        if (option.label==='THE NEWS') assert.notDeepStrictEqual(job.frames[0],expected);
+        assert.deepStrictEqual(M.song,before);
+        assert.strictEqual(window.S88Doc.history.length,history);
+        H.frames(1); H.clickId('vid.try.place'); H.frames(2);
+        assert.strictEqual(vid.of(M.song).generators[0].name,option.label);
+        assert.strictEqual(vid.cues(M.song)[0].generator,0);
+        assert.deepStrictEqual(vid.of(M.song).channels,before.video.channels);
+        C.exec('vid.scrub',{step:4}); vid.step(4);
+        assert(Buffer.from(expected).equals(vid.rgba()),option.label+' matches preview');
+        V.undo(); H.frames(1); assert.deepStrictEqual(M.song,before);
+      }
+      const result=await window.S88Spl.run('vid.place ch=0 bar=0 backdrop="SUNSET DRIVE"\nvid.place ch=0 bar=2 backdrop="SUNSET DRIVE"',window.S88App.splHost);
+      assert(result.ok,result.error);
+      assert.deepStrictEqual(vid.of(M.song).generators.map(sc=>sc.name),['SUNSET DRIVE','SUNSET DRIVE 2']);
+      assert.strictEqual(vid.pictureAt(M.song,0,32).gen,'GRID');
+    } finally { vid.stopPreview(); V.setSong(start); H.U.vid=ui; H.frames(1); }
+  };
   T['timeline: preview an unused scene in isolation and choose its destination before placing'] = async () => {
     const start=V.clone(M.song), ui={...vid.ui()}, A=window.S88App, paint={...A.paint.ui()};
     try {

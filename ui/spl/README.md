@@ -370,6 +370,19 @@ For an optional listening note, add a short paragraph per `# @listen` line under
 
 The catalog check parses the source, checks imports and verifies that menu entries are current. The catalogue and Script preview share a private graph builder that compiles and verifies each voice on the DSP-88. Play the change as well. A program can parse correctly and still put the accent on the wrong beat.
 
+## Start with a backdrop
+
+Try `vid.previewLoop backdrop="SUNSET DRIVE"` in Video with playback stopped.
+Close the preview to leave the sequence untouched. To save the picture and place
+its first clip in one edit, run `vid.place ch=1 bar=0 backdrop="SUNSET DRIVE"`.
+Layer and bar numbers start at zero in SPL. To repeat the same scene, use its
+saved generator number. For example, if this was the first saved generator,
+`vid.place ch=1 bar=2 generator=0` starts another clip at bar 3.
+
+The names in **New Backdrop** select chip presets. The song stores the actual
+settings on placement. A second placement by backdrop name creates a new
+independent scene. Use only one of `backdrop`, `slot` or `generator` per call.
+
 ## Save a generator as a video scene
 
 On a layer with a built-in generator, title or installed SPL picture, run `vid.capture ch=0 name="AFTERGLOW"`. The layer’s existing entrances that use its default picture now point to that scene. The first saved generator is number zero. Use `vid.place ch=1 bar=4 generator=0` to show it on layer two from bar five. Rename every appearance with `vid.generatorName generator=0 value="DUSK"`. To follow the layer default again, use `vid.place ch=1 bar=4 slot=-1`.
