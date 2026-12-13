@@ -10,15 +10,17 @@ body.studio{background:#161720;touch-action:pan-y;justify-content:flex-start}
 #acid button:disabled{opacity:.45}
 #acid button:active{transform:translateY(2px)}
 #acid :is(#undo,#redo){font:25px sans-serif}
-#acid .deck{margin:16px 0}
+#acid .deck{margin:10px 0}
 #acid #play{flex:1;background:var(--ice);color:#161720;font-size:18px}
 #acid #play[aria-pressed=true]{background:#ff9077}
 #acid strong{font-weight:400;text-align:center;min-width:58px;font-size:16px}
 #acid #tempo{width:84px}
 #acid nav button,#acid .row button{flex:1}
 #acid :is(nav,.row) button[aria-pressed=true]{background:#45372c;color:var(--hot);box-shadow:inset 0 0 0 2px var(--hot)}
-#acid #scope{color:var(--hot);text-align:center;font-size:13px}
-#acid #scope:not(:empty){margin-top:8px}
+#acid #sectionBar:not([hidden]){display:flex;align-items:center;gap:4px;margin-top:6px}
+#acid #scope{color:var(--hot);font-size:13px;white-space:pre-line;flex:1}
+#acid #switchMode{color:var(--ice);font-size:14px;min-width:100px}
+#acid #sectionBar:not([hidden])+#grid{margin-top:6px}
 #acid #filter small{display:block;margin-top:8px;color:var(--ice)}
 #acid #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}
 #acid #grid button{position:relative;height:clamp(48px,6.9dvh,78px);padding:0;background:#292b39}
@@ -47,14 +49,14 @@ body.studio{background:#161720;touch-action:pan-y;justify-content:flex-start}
 @media (min-width:630px) and (max-height:500px){
   #acid{width:min(100%,880px);display:grid;grid-template-columns:1fr 1fr;column-gap:20px;padding-inline:12px}
   #acid header,#acid #grid,#acid footer{grid-column:1}
-  #acid #scope{grid-column:1;grid-row:2}
+  #acid #sectionBar{grid-column:1;grid-row:2}
   #acid #filter{grid-column:2}
   #acid #grid{grid-row:3/5;grid-template-rows:repeat(4,1fr)}
   #acid #grid button{height:100%}
   #acid .deck,#acid nav,#acid section,#acid p{grid-column:2}
   #acid p{grid-row:5;align-self:center}
 }
-#acid:not(.arranging) article,#acid.arranging :is(#grid,section,#scope){display:none}
+#acid:not(.arranging) article,#acid.arranging :is(#grid,section,#sectionBar){display:none}
 #acid article{grid-column:1/-1}
 @media (max-width:629px), (min-height:501px){
   #acid nav{position:sticky;top:0;z-index:1;background:#161720}

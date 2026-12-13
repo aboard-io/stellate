@@ -156,10 +156,27 @@ try {
   assert.deepEqual(await accents(),[false,false,true]);
   await tap('#undo');
   assert.deepEqual(await accents(),[false,true,true]);
+  const switchMode = phone.locator('#switchMode');
+  assert.equal(await switchMode.textContent(),'Loop 2');
+  await tap('#switchMode');
+  await phone.waitForFunction(()=>S88.status.loopScene && S88App.sectionOfScene(S88App.playingScene())===1,null,{timeout:6000});
+  assert.equal(await switchMode.textContent(),'Play song');
+  await tap('#drums');
+  await phone.waitForTimeout(2300); // longer than the single bar of section 2
+  assert.equal(await phone.evaluate(()=>S88App.sectionOfScene(S88App.playingScene())),1);
+  await tap('#switchMode');
+  await phone.waitForFunction(()=>!S88.status.loopScene && S88App.sectionOfScene(S88App.playingScene())===2,null,{timeout:7000});
+  assert.equal(await phone.evaluate(()=>S88C.ctx().p),2);
+  await tap('#bass');
   await tap('#song');
   await tap('#copy');
   await tap('#edit');
   assert.deepEqual(await phone.evaluate(()=>[interruptions,S88App.playing()]),[0,true]);
+  await tap('#play');
+  await phone.waitForFunction(()=>document.querySelector('#play').textContent.includes('Loop'));
+  await tap('#switchMode');
+  await phone.waitForFunction(()=>S88App.playing() && S88App.chart().state==='PLAYING');
+  assert.equal(await switchMode.textContent(),'Loop 3');
   await tap('#play');
   const line = await notes();
   await tap('#full');

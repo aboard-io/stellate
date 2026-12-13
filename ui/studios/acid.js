@@ -37,7 +37,7 @@
       <button id="slower" aria-label="Slower">−</button><strong id="tempo"></strong><button id="faster" aria-label="Faster">+</button>
     </div>
     <nav aria-label="Instrument"><button id="bass">Bass</button><button id="drums">Drums</button><button id="song">Song</button></nav>
-    <div id="scope" role="status"></div>
+    <div id="sectionBar" hidden><div id="scope" role="status"></div><button id="switchMode"></button></div>
     <div id="grid" role="group" aria-label="Sixteen steps"></div>
     <section id="line">
       <div class="row"><small id="step"></small><button id="down" aria-label="Lower one semitone">−</button>
@@ -315,10 +315,18 @@
       input.nextElementSibling.value = input.value;
     }
   }
+  function showPlay() {
+    const loop = !arranging && M.song.sections.length>1;
+    $('play').textContent = A.playing() ? '■ Stop' : loop ? '▶ Loop' : '▶ Play';
+    press($('play'),A.playing());
+  }
   function showScope() {
     const count = M.song.sections.length, k = index();
-    const other = sounding>=0 && sounding!==k ? ' · Playing '+(sounding+1) : '';
-    $('scope').textContent = count>1 ? 'Editing section '+(k+1)+' of '+count+other : '';
+    $('sectionBar').hidden = count<2;
+    if (count<2) return;
+    const other = sounding>=0 && sounding!==k ? '\nPlaying '+(sounding+1) : '';
+    $('scope').textContent = 'Editing section '+(k+1)+' of '+count+other;
+    $('switchMode').textContent = A.chart().state==='PLAYING' ? 'Loop '+(k+1) : 'Play song';
   }
   function render() {
     $('undo').disabled = !Doc.canUndo();
@@ -328,6 +336,7 @@
     if (!$('filter').hidden) drawFilter();
     // Keep the playing row and scroll position intact during a filter sweep.
     if (adjusting) return;
+    showPlay();
     press($('song'),arranging);
     press($('bass'),!arranging && bass);
     press($('drums'),!arranging && !bass);
@@ -386,6 +395,18 @@
     focusSection();
     render();
   };
+  $('switchMode').onclick = () => {
+    if (!M.started()) M.start();
+    if (!A.playing()) C.exec('section.launch',{k:index()});
+    else if (A.chart().state==='LOOPING SCENE') C.exec('transport.play');
+    else {
+      // Launch the edited scene on its own at the next bar. The selected
+      // pattern can be several sections behind the one currently sounding.
+      A.transport({type:'LAUNCH_SCENE',i:E.sceneIndex(M.song,selected),k:-1});
+    }
+    pinGrid();
+    showScope();
+  };
   $('play').onclick = () => {
     if (!M.started()) M.start();
     if (A.playing()) C.exec('transport.stop');
@@ -401,8 +422,7 @@
     if (!root.isConnected) return;
     if (playing!==A.playing()) {
       playing = A.playing();
-      $('play').textContent = playing ? '■ Stop' : '▶ Play';
-      press($('play'),playing);
+      showPlay();
     }
     if (arranging) {
       const position = Math.floor(M.transport.posSteps || 0);

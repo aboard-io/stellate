@@ -34,8 +34,12 @@ bar. Tap another row to cue it for the next bar. The green outline follows
 playback. Tap **Bass** or **Drums** to edit the selected section while the
 song continues. The grid stays on your selection as the song moves on.
 
-Use **−** and
-**+** beside the bar count to set how long it lasts. **Earlier** and
+Once you have two sections, **Loop** repeats the section in the grid.
+**Play song** runs the arrangement from there. If you’re editing section 2
+while section 3 plays, tap **Loop 2** to hear your changes on the next bar.
+Tap **Play song** again when you’re ready to hear what follows.
+
+Use **−** and **+** beside the bar count to set how long it lasts. **Earlier** and
 **Later** move it through the song.
 
 Choose **Copy → Edit loop** to make a variation. The new section has its
