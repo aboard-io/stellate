@@ -509,22 +509,36 @@ function timeline(x, y, w, h, s) {
       ui.cue=q && (/IN$/.test(q.do) || (q.do==='WIPE OUT' && step<q.bar*16+q.beats*4)) ? k : -1;
       if (!vid.playing()) C.exec('vid.scrub',{step});
     };
+    // Keep a clip's entrance selected when its right edge is also the
+    // next clip's entrance. The moving cue can change index past captions.
+    /** @param {number} k @param {number} bar @param {boolean} [left] @param {number} [start] */
+    function beginTrim(k,bar,left,start) {
+      const d=/** @type {any} */ (K.drag);
+      const owner=start==null ? undefined : picture.find(({q})=>q.bar===start && /IN$/.test(q.do))?.k;
+      ui.cue=owner ?? k;
+      if (!d) return;
+      const words=cuesL[k]?.do==='WORDS';
+      const before=words ? -1 : picture.filter(({q})=>q.bar<bar).at(-1)?.q.bar ?? -1;
+      const after=words ? 1000 : picture.find(({q})=>q.bar>bar)?.q.bar ?? 1000;
+      d.videoTrim={end,k,bar,lo:before+1,hi:after-1,left,owner,start};
+    }
     const cueNear = (/** @type {number} */ mx) => {
       let closest = -1, distance = Math.min(9,bw/3);
       cuesL.forEach((q,k) => {
         const dx = Math.abs(bx(q.bar)-mx);
-        if (q.ch === i && dx < distance) { closest = k; distance = dx; }
+        if (q.ch === i && (dx < distance || (dx===distance && cuesL[closest]?.do==='WORDS' && q.do!=='WORDS'))) {
+          closest = k; distance = dx;
+        }
       });
       return closest;
     };
     K.region(gx, ry, gw, rowH, { id: 'vid.tl.row' + i, cursor: 'finger', cmds: ['vid.scrub', 'vid.cueBar', 'vid.sel'], tip: 'Layer ' + (i + 1) + '. Click a clip to select it. Drag inside to preview or drag an end to trim.',
       wheel: d => { ui.timelineStart = b0 + d * 2; },
       down: mx => {
-        const k = cueNear(mx), d = /** @type {any} */ (K.drag);
+        const k = cueNear(mx);
         C.exec('vid.sel',{ch:i});
         if (k >= 0) {
-          ui.cue = k;
-          if (d) d.videoTrim = {end,k,bar:cuesL[k].bar,lo:0,hi:999};
+          beginTrim(k,cuesL[k].bar);
           return;
         }
         selectAt(mx);
@@ -544,23 +558,29 @@ function timeline(x, y, w, h, s) {
           : /OUT$/.test(q.do) && q.bar+(q.do==='WIPE OUT' ? (q.beats||4)/4 : 0)===b)
           ?? (!left ? picture.find(({q})=>/IN$/.test(q.do) && q.bar===b) : undefined);
         const bar = hit?.q.bar ?? edge;
-        const grip = Math.min(12,Math.floor((b-a)*bw/2));
-        // At overview scale the boundary itself is the drag target.
-        if (grip<7) continue;
-        const x0 = left ? xx : xx-grip, cy = Math.round(ry+rowH/2);
-        G.fill(x0,cy-8,grip,16,'ink');
-        G.fill(x0+1,cy-7,grip-2,14,hit && ui.cue===hit.k ? 'amber' : 'g12');
-        for (const dy of [-4,0,4]) G.fill(x0+Math.floor(grip/2)-1,cy+dy-1,2,2,'ink');
-        const pad = Math.min(5,Math.floor(bw/3));
-        const hx = Math.max(gx,x0-(left ? pad : 3)), right = Math.min(gx+gw,x0+grip+(left ? 3 : pad));
+        // Reserve the centre for selection and scrubbing even at Fit.
+        // Never let one clip's target cover its neighbour's handle.
+        const room=Math.floor((Math.round(bx(b))-Math.round(bx(a))-2)/2);
+        const grip=Math.min(12,room);
+        if (grip<2) continue;
+        const x0=left ? xx : xx-grip, cy=Math.round(ry+rowH/2);
+        const picked=cuesL[ui.cue];
+        const active=picked?.ch===i && (/IN$/.test(picked.do) ? picked.bar===a : hit?.k===ui.cue);
+        const colour=active ? 'amber' : 'g12';
+        if (grip>=7) {
+          G.fill(x0,cy-8,grip,16,'ink');
+          G.fill(x0+1,cy-7,grip-2,14,colour);
+          for (const dy of [-4,0,4]) G.fill(x0+Math.floor(grip/2)-1,cy+dy-1,2,2,'ink');
+        } else G.fill(x0,cy-6,grip,12,colour);
+        const shared=left ? spans[j-1]?.[1]===a : spans[j+1]?.[0]===b;
+        const pad=shared ? 0 : Math.min(5,Math.floor(bw/3)), inset=Math.min(3,room-grip);
+        const hx=Math.max(gx,x0-(left?pad:inset)), right=Math.min(gx+gw,x0+grip+(left?inset:pad));
+        if (right<=hx) continue;
         K.region(hx,ry+2,right-hx,rowH-4,{id:'vid.tl.trim'+i+'.'+j+(left?'.in':'.out'),float:true,cursor:'ew',
           cmds:['vid.cueBar','vid.cueAdd','vid.sel'],tip:'Drag to change the '+(left?'start':'end')+' by whole bars. The wipe keeps its length.',
           down: () => {
-            C.exec('vid.sel',{ch:i}); ui.cue=hit?.k ?? -1;
-            const d=/** @type {any} */ (K.drag); if (!d) return;
-            const before=picture.filter(({q})=>q.bar<bar).at(-1)?.q.bar ?? -1;
-            const after=picture.find(({q})=>q.bar>bar)?.q.bar ?? 1000;
-            d.videoTrim={end,k:ui.cue,bar,lo:before+1,hi:after-1,left,channel:i};
+            C.exec('vid.sel',{ch:i});
+            beginTrim(hit?.k ?? -1,bar,left,left ? undefined : a);
           },move:moveEdge,click:(mx,my,d)=>{
             if (!d?.moved) selectAt(Host.clamp(mx,bx(a),bx(b)-1));
           }});
@@ -576,10 +596,11 @@ function timeline(x, y, w, h, s) {
       const beats=q.join?Math.min(limit,q.beats):0;
       const at=Math.round(bx(q.bar+beats/4));
       if (at<gx || at>gx+gw) return;
-      const left=Math.max(gx,Math.min(gx+gw-16,at-8));
-      G.fill(left,ry,16,10,'ink'); G.fill(left+1,ry+1,14,8,'amber');
-      G.fillPoly([[left+5,ry+2],[left+11,ry+5],[left+5,ry+8]],'ink');
-      K.region(left,ry,16,Math.min(13,rowH/2),{id:'vid.tl.join'+k,float:true,cursor:'ew',
+      const width=Math.min(16,Math.floor(bw));
+      const left=Math.max(gx,Math.min(gx+gw-width,at-Math.floor(width/2))), mid=left+Math.floor(width/2);
+      G.fill(left,ry,width,10,'ink'); G.fill(left+1,ry+1,width-2,8,'amber');
+      G.fillPoly([[mid-3,ry+2],[mid+3,ry+5],[mid-3,ry+8]],'ink');
+      K.region(left,ry,width,Math.min(13,rowH/2),{id:'vid.tl.join'+k,float:true,cursor:'ew',
         cmds:['vid.join','vid.sel'],tip:'Drag right to dissolve. Choose Wipe in the clip controls. Drag back to cut.',
         down:()=>{
           C.exec('vid.sel',{ch:i}); ui.cue=k;
@@ -608,8 +629,9 @@ function timeline(x, y, w, h, s) {
         const q=vid.cues(M.song)[grab.k];
         if (!q || q.bar===value) return;
         C.exec('vid.cueBar',{k:grab.k,value},{merge});
-        grab.k=ui.cue=vid.cues(M.song).findIndex(x=>x.ch===i && x.bar===value && x.do===q.do && x.wipe===q.wipe);
+        grab.k=vid.cues(M.song).findIndex(x=>x.ch===i && x.bar===value && x.do===q.do && x.wipe===q.wipe);
       }
+      ui.cue=grab.owner ?? grab.k;
     }
   });
   // under the rows: how to use it, and the bars' scroll
@@ -635,7 +657,7 @@ function timeline(x, y, w, h, s) {
   if (trim && trim.k>=0) {
     const q=vid.cues(s)[trim.k];
     if (q) {
-      const span=vid.spans(s,q.ch,end).find(([a,b])=>a===q.bar || b===q.bar+(q.do==='WIPE OUT'?(q.beats||4)/4:0));
+      const span=vid.spans(s,q.ch,end).find(([a,b])=>trim.start!=null ? a===trim.start : /IN$/.test(q.do) ? a===q.bar : b===q.bar+(q.do==='WIPE OUT'?(q.beats||4)/4:0));
       const length=span?Math.round((span[1]-span[0])*4):0;
       const bars=Math.floor(length/4), beats=length%4;
       const duration=[bars?bars+(bars===1?' BAR':' BARS'):'',beats?beats+(beats===1?' BEAT':' BEATS'):''].filter(Boolean).join(' ');
@@ -774,12 +796,18 @@ function cueStrip(x, y, w, h, s) {
     K.button('vid.tl.source', x + 10, y + 142, 154, 22, { cmd: 'vid.view', args: { value: vid.VIEWS.indexOf('SOURCE') }, label: 'EDIT ' + (label.length<=10 ? label : 'PICTURE'), icon: 'pencil' });
     return;
   }
-  const cs = K.cols(x + 10, w - 20, ['1fr', '1fr', '1fr'], 6); let yy = y + 30;
-  const length=vid.clipLength(s,k), barWidth=length?Math.floor(cs[0][1]*0.47):cs[0][1];
+  const length=vid.clipLength(s,k);
+  const cs = K.cols(x + 10, w - 20, [length?'1.2fr':'1fr', '1fr', '1fr'], 6); let yy = y + 30;
+  const barWidth=length?Math.floor((cs[0][1]-26)*0.47):cs[0][1];
   K.field('vid.tl.bar',cs[0][0],yy,barWidth,18,bind('vid.cueBar',{k},{label:'BAR',lw:30,...barField(k)}));
-  if (length) K.field('vid.tl.length',cs[0][0]+barWidth+6,yy,cs[0][1]-barWidth-6,18,
-    bind('vid.clipLength',{k},{label:'LEN',lw:30,pixelsPerStep:8,min:1,max:length.max,
-      disabled:!C.can('vid.clipLength',{k}),fmt:(/** @type {number} */ v)=>v?String(v):'OPEN'}));
+  if (length) {
+    K.field('vid.tl.length',cs[0][0]+barWidth+6,yy,cs[0][1]-barWidth-32,18,
+      bind('vid.clipLength',{k},{label:'LEN',lw:30,pixelsPerStep:8,min:1,max:length.max,
+        disabled:!C.can('vid.clipLength',{k}),fmt:(/** @type {number} */ v)=>v?String(v):'OPEN'}));
+    const bars=[8,16,32,64].find(n=>n>=length.bars+2) ?? 64;
+    K.button('vid.tl.focus',cs[0][0]+cs[0][1]-22,yy,22,18,{cmd:'vid.timeZoom',args:{bars,k},
+      icon:'magnifier',label:'',tip:'Center the ruler on this clip for trimming. Choose Fit under Zoom to see the sequence again.'});
+  }
   K.pick('vid.tl.ch', cs[1][0], yy, cs[1][1], 18, bind('vid.cueCh', { k }, { label: 'LAYER', lw: 40, opts: ['1', '2', '3', '4'] }));
   const limit=vid.joinLimit(s,q);
   if (limit && (q.join || q.do==='CUT IN')) K.pick('vid.tl.splice',cs[2][0],yy,cs[2][1],18,

@@ -207,7 +207,7 @@
     {
       "name": "TRIM A CLIP",
       "where": "the SEQUENCE view",
-      "text": "Click a clip to select it. Drag inside to preview. Bar shows where the clip starts. Type 2 in Len to move the next cut two bars from the start. Open means the picture plays on. Give it a length to add a cut out. A wipe starts at the new cut and keeps its beat count. Drag a dotted end to trim by eye or drag Len one bar at a time. Turn on Music to line up the cut with the notes.",
+      "text": "Click a clip to select it. Drag inside to preview. Bar shows where the clip starts. Type 2 in Len to move the next cut two bars from the start. Open means the picture plays on. Give it a length to add a cut out. A wipe starts at the new cut and keeps its beat count. For a short clip, click the magnifier beside Len. Drag a dotted end to trim by eye or drag Len one bar at a time. At a shared cut, grab the handle inside the clip you want to keep selected. Turn on Music to line up the cut with the notes.",
       "cmds": ["vid.clipLength", "vid.showMusic", "vid.scrub", "vid.timeMenu", "vid.timeZoom"]
     },
     {

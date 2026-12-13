@@ -658,11 +658,13 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       vid.ui().sel=a.ch; vid.ui().cue=-1;
       return vid.setOps(c.s,['channels',a.ch],ch);
     } },
-  { id:'vid.timeZoom',args:{bars:'int'},label:'BARS IN VIEW',icon:'pVid',
+  { id:'vid.timeZoom',args:{bars:'int',k:'int?'},label:'BARS IN VIEW',icon:'pVid',
     tip:'Zoom around the selected cue or preview. Fit shows the whole sequence.',
-    when:(c,a)=>[0,8,16,32,64].includes(a.bars), whyNot:()=> 'Choose Fit, 8, 16, 32 or 64 bars',
+    when:(c,a)=>[0,8,16,32,64].includes(a.bars) && (a.k==null || !!vid.clipLength(c.s,a.k)), whyNot:()=> 'Choose Fit, 8, 16, 32 or 64 bars',
     gen:()=>({bars:16}), run:(c,a)=>{
-      const ui=vid.ui(), bar=ui.scrub!=null ? ui.scrub/16 : vid.cues(c.s)[ui.cue]?.bar ?? ui.timelineStart ?? 0;
+      const ui=vid.ui(), clip=a.k==null ? null : vid.clipLength(c.s,a.k);
+      const bar=clip ? vid.cues(c.s)[a.k].bar+Math.min(clip.bars/2,a.bars/2-1)
+        : ui.scrub!=null ? ui.scrub/16 : vid.cues(c.s)[ui.cue]?.bar ?? ui.timelineStart ?? 0;
       ui.timeBars=a.bars;
       ui.timelineStart=a.bars ? Math.max(0,Math.floor(bar-a.bars/2)) : 0;
     } },

@@ -860,6 +860,54 @@ module.exports = (H, assert) => {
       assert.strictEqual(H.hit('vid.tl.length').get(),1);
     } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
   };
+  T['timeline: short clips keep their own handles, selection and length at Fit'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, doc=window.S88Doc;
+    try {
+      await C.exec('song.init',{},{confirmed:true}); H.page('vid');
+      C.exec('vid.view',{value:11}); C.exec('section.bars',{k:0,bars:200});
+      for (const bar of [2,3,8]) C.exec('vid.cueAdd',{ch:0,bar,do:'CUT IN'});
+      C.exec('vid.cueWords',{ch:0,bar:4,value:'TITLE'});
+      C.exec('vid.timeZoom',{bars:0}); vid.ui().timelineStart=0; H.frames(2);
+      const row=H.hit('vid.tl.row0'), y=row.y+row.h/2;
+      const grip=side=>H.hit('vid.tl.trim0.'+side);
+      const left=grip('0.in'), right=grip('0.out'), next=grip('1.in');
+      assert(left && right && next);
+      assert(left.x+left.w<right.x && right.x+right.w<=next.x);
+      const width=next.x-row.x;
+      assert.strictEqual(width,18);
+      const before=json(), n=doc.history.length;
+      H.click(row.x+15,y); H.frames(2);
+      assert.strictEqual(vid.ui().cue,0);
+      const x=right.x+right.w-1;
+      H.down(x,y); H.move(x+18,y); H.frames(2);
+      assert.strictEqual(vid.ui().cue,0);
+      assert(H.texts.some(q=>q.s.includes('LENGTH 4 BARS')));
+      H.move(x+72,y); H.frames(2); H.up(x+72,y); H.frames(2);
+      assert.deepStrictEqual(vid.cues(M.song).map(q=>q.bar),[2,4,7,8]);
+      assert.strictEqual(vid.cues(M.song)[1].do,'WORDS');
+      assert.strictEqual(H.hit('vid.tl.length').get(),5);
+      assert.strictEqual(doc.history.length,n+1);
+      V.undo(); H.frames(2); assert.strictEqual(json(),before);
+      H.down(next.x+1,y); H.move(next.x+13,y); H.frames(2);
+      assert(H.texts.some(q=>q.s.includes('LENGTH 3 BARS')));
+      H.up(next.x+13,y); H.frames(2);
+      assert.strictEqual(vid.cues(M.song)[vid.ui().cue].bar,5);
+      V.undo(); H.frames(2); assert.strictEqual(json(),before);
+      // The thin strip above the grips uses the row's boundary drag.
+      H.drag(next.x,row.y+1,next.x+90,row.y+1); H.frames(2);
+      assert.deepStrictEqual(vid.cues(M.song).map(q=>q.bar),[2,4,7,8]);
+      V.undo(); H.frames(2); assert.strictEqual(json(),before);
+      C.exec('vid.scrub',{step:100*16}); vid.ui().cue=0; H.frames(2);
+      H.clickId('vid.tl.focus'); H.frames(2);
+      assert.strictEqual(vid.ui().timeBars,8);
+      assert.strictEqual(vid.ui().timelineStart,0);
+      assert.strictEqual(vid.ui().cue,0);
+      assert.strictEqual(vid.previewStep(),1600);
+      assert(grip('0.out').w>=12);
+      assert.strictEqual(json(),before);
+    } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
+    function json() { return JSON.stringify(M.song); }
+  };
   T['timeline: trim the visible wipe end, start and an uncut layer with one undo per drag'] = async () => {
     const start=V.clone(M.song), ui={...vid.ui()}, doc=window.S88Doc;
     try {
