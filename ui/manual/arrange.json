@@ -5,7 +5,7 @@
   "about": [
     "Write a pattern in NOTES. It holds one track's notes. In ARRANGE, read down a column to see a scene. Each track plays one pattern or rests. Read across a row to follow one instrument through the song.",
     "Try one change. In a new song, choose EDIT NOTES below the first section. Draw two notes and press Play. Go back to ARRANGE and choose COPY SCENE (COPY on the small display). Both sections use the same notes. Choose COPY NOTES for section 2 and move the last note. Listen for the change as the second section begins.",
-    "A section puts a scene in the song for a number of bars. A short pattern loops to fill those bars. The same scene can return anywhere. An outline means you have heard this scene before.",
+    "A section puts a scene in the song for a number of bars. A short pattern loops to fill those bars. Try a 12-step pattern at the usual four steps per beat. Set BARS to 3 and count four complete turns. Set it to 4 and listen for the extra four steps after the fifth turn. An outline marks another appearance of the same scene.",
     "ARRANGE has two views, chosen at the top right. ARRANGE shows the song along the bars. PERFORM shows each track as a row of bars you move by hand while the song plays, and records those moves if you ask it to.",
     "On the large display, SONG ORDER lists each section and its starting bar. Choose a row to bring it into view, then use EARLIER or LATER to move it. PLAY FROM HERE starts at the selected section. Switch to PERFORM for live transition pads, recording and master levels."
   ],

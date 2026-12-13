@@ -4,7 +4,7 @@ tutorial("ACID HOUSE", {
   order: 30
 })
 
-watch("song.init", "On FILES, open the EMPTY SONG disk: eight tracks, 120 BPM, nothing written yet.", {
+watch("song.init", "Save any work you want to keep. In FILES, open EMPTY SONG. Its first scene is LOOP.", {
   page: "files",
   done: "The empty song is ready."
 })
@@ -46,7 +46,7 @@ watch("drum.hit", "Put the hat halfway between kicks. Count one AND two AND.", {
   done: "The hats play on each AND. Listen for the space between kicks."
 })
 
-watch("transport.play", "Press PLAY on the top bar. The pattern goes round; leave it playing while you work.", {
+watch("transport.play", "Press PLAY. Leave the drums running and listen for the clap against the kick.", {
 })
 
 watch("track.select", "Choose BASS in the track list.", {
@@ -94,7 +94,10 @@ watch("mix.smart", "Press SMART MIX. It sets each track's level, pan, EQ and sen
 
 watch("section.append", "In ARRANGE, choose ADD beside SCENES. Pick the opening scene to hear your loop for four more bars.", {
   page: "arrange",
-  try: {i: 0}
+  args: {i: 0},
+  guide: "A scene remembers the patterns on each track. ADD puts that scene at the end of the song.",
+  miss: "Choose LOOP, the opening scene.",
+  done: "Both sections use the same notes. COPY NOTES lets you change just one ending."
 })
 
 watch("file.save", "Press SAVE. Your first acid track is in the disk box on FILES.", {

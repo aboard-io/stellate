@@ -265,7 +265,8 @@ V.tutorialFocus=(y,w,top)=>{
   if (!t) return;
   const goal=H.drumGoal(), ready=H.stepReady(), color=ready?'plus':'amber';
   const ids=s?.cmds || [s?.cmd];
-  const target=s && !K.dialog && !U.lo?.sheet && K.hits.find(h=>{
+  const arrange=!top && U.page==='arrange' && !s?.focus ? V.arrangeFocus : undefined;
+  const target=s && !K.dialog && !U.lo?.sheet && (arrange?.rect || K.hits.find(h=>{
     if (h.y<top || h.y+h.h>y+(top?4:0) || h.id.startsWith('tut.')) return false;
     if (goal) return h.id===(!top?'dg.grid':U.lo.page?'lo.n.pgL':U.lo.dtool?'lo.n.tool':
       U.pad!==goal.pad || ready?'lo.n.pad'+goal.pad:
@@ -273,14 +274,15 @@ V.tutorialFocus=(y,w,top)=>{
     if (s.focus) return h.id===(top && s.focus==='roll.grid'?'lo.n.grid':s.focus);
     return ids.some(cmd=>cmd && (h.cmd===cmd || h.cmds?.includes(cmd))) &&
       Object.entries(s.args || {}).every(([k,v])=>h.args?.[k]==null || h.args[k]===v);
-  });
+  }));
   if (target) {
     const {x,w:tw}=target;
     const row=goal && !top ? target.h/8 : target.h;
     const ty=target.y+(goal && !top ? goal.pad*row : 0), h=Math.min(row,y-ty);
     G.alpha(.7);
     G.fill(0,top,w,ty-top,'black'); G.fill(0,ty,x,h,'black');
-    G.fill(x+tw,ty,w-x-tw,h,'black'); G.fill(0,ty+h,w,y-ty-h,'black');
+    G.fill(x+tw,ty,w-x-tw,h,'black'); G.fill(0,ty+h,w,(arrange?.bottom ?? y)-ty-h,'black');
+    if (arrange && arrange.bottom<y) G.fill(arrange.right,arrange.bottom,w-arrange.right,y-arrange.bottom,'black');
     G.alpha(1); G.frame(x,ty,tw,h,color);
     const path=s?.pointer;
     if (path && !ready && !K.drag) {

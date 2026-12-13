@@ -12,7 +12,7 @@
 const Host = window.S88Host;
 const M = window.S88, G = window.S88G, K = window.S88K, D = window.S88D, V = window.S88V, U = V.U, C = window.S88C, O = window.S88Ops, E = window.S88Edits, X = window.S88Transport;
 const clamp = Host.clamp;
-const { VIEWS, SIDE, BW, view, scrollTo, rnd, soundName } = window.S88App.arrangeParts; // (os/app/arrange.js)
+const { stepsPerBar, VIEWS, SIDE, BW, view, scrollTo, rnd, soundName } = window.S88App.arrangeParts; // (os/app/arrange.js)
 V.add({ key: 'arrange', name: 'ARRANGE', icon: 'pSong', tip: 'Arrange the song as a chain of scenes, or perform it live', draw });
 // the timeline has no scroll bar (the scroll lint, tests/ui/scroll.js, is told why): it is a canvas a person pans
 // directly, by the wheel and a trackpad, and the playhead pans it when it follows; the ruler numbers the bars it shows
@@ -173,10 +173,11 @@ function draw(r) {
   const goal=lesson?.args;
   const point=target==='section.append'?'song.sctosong':target==='section.copy'?'song.copy':
     target==='section.bars'?'song.bars':target==='section.add'?'song.add':target==='section.ghost'?'song.ghost':'';
-  if (point && (goal?.k==null || goal.k===at)) {
-    const b=K.hits.find(h=>h.id===point);
-    if (b) G.frame(b.x-2,b.y-2,b.w+4,b.h+4,'amber',2);
-  }
+  // A hit can cover the whole grid or ruler. Give the lesson the visible
+  // part of its actual cell, even when the track rests or the song scrolls.
+  V.arrangeFocus=undefined;
+  let spotlight = point && (goal?.k==null || goal.k===at)
+    ? /** @type {Rect|undefined} */ (K.hits.find(h=>h.id===point)) : undefined;
   const uses=E.sceneSections(s,at);
   G.clip(gx, sy, gw, sh);
   s.sections.forEach((x, k) => {
@@ -185,7 +186,7 @@ function draw(r) {
     if (ghost) { G.fill(xx, sy + 2, ww, sh - 4, 'g2'); G.frame(xx, sy + 2, ww, sh - 4, col); G.frame(xx + 1, sy + 3, ww - 2, sh - 6, col); }
     else { G.fill(xx, sy + 2, ww, sh - 4, col); G.fill(xx, sy + 2, ww, 1, 'white'); G.frame(xx, sy + 2, ww, sh - 4, 'black'); }
     if (sel) G.frame(xx - 1, sy + 1, ww + 2, sh - 2, 'white');
-    if (target==='section.launch' && goal?.k===k) G.frame(xx,sy+2,ww,sh-4,'amber',2);
+
     if (uses.length>1 && x.scene===s.sections[at].scene) G.fill(xx,sy+sh-4,ww,2,'amber');
     // the grip on its right edge: drag it to make the section longer or shorter (raised, three dots, its own colour)
     const gx2 = xx + ww - 5, gc = ghost ? col : col + 'd';
@@ -294,6 +295,14 @@ function draw(r) {
   const spare = rowH < ROW_MAX ? Math.max(0, room - rowH * n) : 0, bases = s.tracks.map((t, ti) => rowH + (ti < spare ? 1 : 0));
   const rowHs = s.tracks.map((t, ti) => perf ? V.perfRowH(ti, bases[ti]) : bases[ti]), rowYs = /** @type {number[]} */ ([]); { let yy = y; rowHs.forEach(h => { rowYs.push(yy); yy += h; }); }
   const gridH = rowHs.reduce((a, b) => a + b, 0), rowAt = (/** @type {number} */ my) => { for (let ti = 0; ti < n; ++ti) if (my < rowYs[ti] + rowHs[ti]) return ti; return n - 1; };
+  if (typeof goal?.k==='number' && s.sections[goal.k]) {
+    const k=goal.k, sec=s.sections[k], left=bx(starts[k]);
+    const x=Math.max(gx,left+1), w=Math.min(gx+gw,left+sec.bars*(sec.repeat || 1)*bw-1)-x;
+    if (w>0 && target==='section.launch') spotlight={x,y:sy+2,w,h:sh-4};
+    if (w>0 && (target==='cell.set' || target==='cell.copyNotes') && typeof goal.t==='number' && rowHs[goal.t])
+      spotlight={x,y:rowYs[goal.t]+2,w,h:rowHs[goal.t]-5};
+  }
+  if (spotlight) V.arrangeFocus={rect:spotlight,bottom:c.y+c.h-guide,right:c.x+c.w};
   // Keep the explanation on the clicked cell while the pointer moves through its menu.
   const item = K.menu?.id === 'song.cellmenu' ? K.menu.opts[0] : null;
   const cell = item && typeof item !== 'string' ? item.args : null;
@@ -301,7 +310,7 @@ function draw(r) {
   const focus = cell ? cell.k : overGrid ? secAt(K.mouse.x) : -1;
   const track = cell ? cell.t : overGrid ? rowAt(K.mouse.y) : -1;
   const alone = cell ? !!cell.alone : K.mouse.alt;
-  const trace = !perf && focus >= 0 && s.tracks[track] && s.tracks[track].mode !== 4
+  const trace = !lesson?.guide && !perf && focus >= 0 && s.tracks[track] && s.tracks[track].mode !== 4
     ? window.S88App.cellScope(s,focus,track,alone) : null;
   const video = window.S88App.vid;
   if (guide && video.inUse(s) && !window.S88App.help.tut()) {
@@ -383,7 +392,7 @@ function draw(r) {
       G.fill(xx, ty + 2, ww, 1, empty ? 'g6' : col + 'l');
       G.frame(xx, ty + 2, ww, rowH - 5, 'black');
       if (p.notes.length && rowH >= 22) {
-        const lo = Math.min(...p.notes.map(q => q.n)), hi = Math.max(...p.notes.map(q => q.n)), span = Math.max(1, hi - lo), steps = x.bars * 16;
+        const lo = Math.min(...p.notes.map(q => q.n)), hi = Math.max(...p.notes.map(q => q.n)), span = Math.max(1, hi - lo), steps = x.bars * (x.repeat || 1) * stepsPerBar(t.div);
         for (let s0 = 0; s0 < steps; s0 += p.len) for (const q of p.notes) { if (s0 + q.s >= steps) continue; G.fill(xx + (s0 + q.s) / steps * ww, ty + rowH - 6 - (q.n - lo) / span * (rowH - 16), Math.max(1, Math.min(/** @type {number} */ (q.l), steps - s0 - q.s) / steps * ww), 2, (dim >> (q.n & 7)) & 1 ? 'g8' : col + (ghost ? '' : 'd')); }
       }
       const vx = Math.max(xx, gx), vw = Math.min(xx + ww, gx + gw) - vx;
@@ -394,10 +403,6 @@ function draw(r) {
       const pc = (x.pc || [])[ti] != null ? (x.pc || [])[ti] : -1, pcw = pc >= 0 && vw > 30 ? (pc >= 9 ? 20 : 16) : 0;
       if (pcw) { G.fill(vx + 1, ty + 3, pcw - 2, 10, 'amber'); K.label('song.pc' + ti + '.' + k, vx + 1, ty + 8, pcw - 2, 'S' + (pc + 1), 'ink', 'small', 'center'); }
       if (dropped) G.icon('mute', vx + vw - 15 - (subs ? 16 : 0), ty + 3, ghost ? 'white' : 'ink');
-      if ((target==='cell.set' || target==='cell.copyNotes') && goal?.k===k && goal.t===ti) {
-        G.frame(xx,ty+1,ww,rowH-3,'ink',3);
-        G.frame(xx+1,ty+2,ww-2,rowH-5,'amber',2);
-      }
       if (trace && ti === track && pi === trace.pattern) G.fill(xx, ty + rowH - 3, ww, 2, k === focus ? 'white' : 'amber');
       if (vw > 16 && rowH >= 16) K.elide('song.cl' + ti + '.' + k, vx + 3 + pcw, ty + 8, vw - 6 - pcw - (subs ? 16 : 0) - (dropped ? 16 : 0), empty && vw > 78 ? p.name + '  EMPTY' : p.name, empty ? 'g11' : ghost ? 'white' : 'ink', 'small');
     });

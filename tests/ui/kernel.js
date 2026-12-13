@@ -1007,6 +1007,25 @@ module.exports = (H, assert) => {
     C.exec('roll.scrollx', { by: 4 }); assert.strictEqual(U.roll.xs, 4); void w0;
     U.roll.zx = 0; U.roll.zy = 0; U.roll.xs = 0;
   };
+  T['arrange: count loops and partial patterns at each track division'] = async () => {
+    const before=V.clone(M.song), saved={...U.arrange}, t=U.track;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      V.selectTrack(1);
+      C.exec('note.add',{notes:[{s:0,n:60,l:1}]});
+      C.exec('pattern.len',{value:12});
+      C.exec('section.bars',{k:0,bars:3});
+      const line=()=>window.S88App.sceneGuide(M.song,0).line;
+      for (const [value,n] of [2,4,8,3,6].entries()) {
+        C.exec('track.div',{value});
+        assert.strictEqual(line(),'This section plays BASS '+n+' times.');
+      }
+      C.exec('track.div',{value:1}); C.exec('section.bars',{k:0,bars:4});
+      assert.strictEqual(line(),'BASS plays 5 loops + 4 steps.');
+      C.exec('track.div',{value:0}); C.exec('section.bars',{k:0,bars:1});
+      assert.strictEqual(line(),'BASS plays 8 of 12 steps.');
+    } finally { V.setSong(before); V.selectTrack(t); Object.assign(U.arrange,saved); H.frames(1); }
+  };
   T['arrange: the first section leads to Notes, a loop count and a private variation'] = async () => {
     const before=V.clone(M.song), saved={...U.arrange}, t=U.track;
     const show=()=>{ H.move(4,4); H.page('arrange'); H.frames(2); };

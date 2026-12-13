@@ -44,6 +44,9 @@ A.cellScope = (s,k,t,alone) => {
   const hint = choices.length > 1 ? choices.length + ' SECTIONS' : 'THIS SECTION';
   return { pattern, notes, choices, hint };
 };
+// The sequencer measures a division in sixteenths. Triplet grids have 12 or 24 steps per bar.
+/** @param {number} div */
+const stepsPerBar = (div = 1) => 16 / (M._internal.DIV_STEPS[div] || 1);
 // A first phrase and its variation. Both displays use the actual cell commands so
 // every edit follows the same pattern limits, linked scenes and undo history.
 A.sceneGuide = (s,k) => {
@@ -58,9 +61,12 @@ A.sceneGuide = (s,k) => {
   const {tr,t,p} = part, args = {k,t};
   const name = tr.name.length > 12 ? tr.name.slice(0,11)+'…' : tr.name;
   if (s.sections.length === 1 && written.length && C.when('section.copy',{k})) {
-    const loops = s.sections[k].bars * 16 / p.len;
-    return {line:Number.isInteger(loops) && loops>1 ? 'This section plays '+name+' '+loops+' times.' : 'This scene includes '+name+'.',
-      tip:'Copy the scene to try a variation.', action:null};
+    const sec=s.sections[k], steps=sec.bars*(sec.repeat || 1)*stepsPerBar(tr.div);
+    const loops=Math.floor(steps/p.len), tail=steps%p.len;
+    const line=!loops ? name+' plays '+steps+' of '+p.len+' steps.'
+      : tail ? name+' plays '+loops+(loops===1?' loop':' loops')+' + '+tail+(tail===1?' step.':' steps.')
+      : loops===1 ? name+' plays once.' : 'This section plays '+name+' '+loops+' times.';
+    return {line,tip:tail ? 'Change BARS to fit the loop.' : 'Copy the scene to try a variation.', action:null};
   }
   const shared = scene.pats[t] === E.sceneOf(s,1-k)?.pats[t];
   if (shared && !C.when('cell.copyNotes',args)) return null;
@@ -228,7 +234,7 @@ C.defs('arrange', [
       // its name: the scene's (a CHORUS gets a CHORUS) if free, else the next letter
       let name = String((sc && sc.name) || '').replace(/[^A-Z0-9 ]/gi, '').trim().toUpperCase().slice(0, 12);
       if (!name || names.has(name) || window.S88Names.generic(name)) name=E.nextPatternName(tr);
-      const spb = [8, 16, 32, 12, 24][(tr.div || 0) | 0] || 16, len = Math.max(1, Math.min(64, sec.bars * spb)), pi = tr.patterns.length;
+      const spb = stepsPerBar(tr.div), len = Math.max(1, Math.min(64, sec.bars * spb)), pi = tr.patterns.length;
       const ops = [O.insert(['tracks', a.t, 'patterns'], pi, M.newPattern(name, len))].concat(E.setCell(c.s, a.k, a.t, pi, !!a.alone), [O.set(['tracks', a.t, 'cur'], pi)]);
       openNotes(a.k, a.t);
       Host.say('New notes for ' + tr.name + ': ' + name + ', ' + len + ' steps' + (len < sec.bars * spb ? ' (it loops)' : ''));
@@ -249,5 +255,5 @@ C.defs('arrange', [
   { id: 'menu.cell', args: { open: 'fn?' }, label: 'CHOOSE THE PATTERN', icon: 'pPattern', tip: 'Choose the pattern this track plays in this section', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
 ]);
 // what the page's drawing reads
-A.arrangeParts = { VIEWS, SIDE, BW, view, scrollTo, rnd, soundName };
+A.arrangeParts = { stepsPerBar, VIEWS, SIDE, BW, view, scrollTo, rnd, soundName };
 })();

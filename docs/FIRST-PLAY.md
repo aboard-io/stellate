@@ -12,7 +12,7 @@ In Arrange, point at a pattern to see where else it plays. A white line marks th
 
 Choose Edit Notes to work on the original while the song plays, or Copy Notes to give one appearance a different ending. In Uses, the first section listed takes you back to the cell you opened with Edit Notes.
 
-Arrange now offers Edit Notes in an empty opening. When a pattern fills the section an exact number of times, the guide can show that count. Copy Scene keeps the pattern shared. The guide then names the track and offers Copy Notes for the selected section. Check whether the player can predict the result before they press it.
+Arrange now offers Edit Notes in an empty opening. The guide counts full loops and leftover steps at the selected track speed. Ask the player to predict where a 12-step pattern will end after three bars and after four. Copy Scene keeps the pattern shared. The guide then names the track and offers Copy Notes for the selected section. Check whether the player can predict the result before they press it.
 
 After Edit Notes, Copy for Section makes a private version at the section you opened. On touch, tap Draw or the drum pattern name. Undo returns the editor to the shared notes even when another pattern is playing. Redo returns to the copy. Check whether the player can change one ending and find the opening again.
 

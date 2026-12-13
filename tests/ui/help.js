@@ -226,6 +226,15 @@ module.exports = (H, assert) => {
       for (let i = 0; i < t.steps.length; ++i) {
         const s = t.steps[i]; assert.strictEqual(U.help.step, i, t.key + ': on step ' + (i + 1));
         if (s.page) H.page(s.page);
+        if (s.page==='arrange') {
+          const rect=V.arrangeFocus?.rect;
+          if (s.cmd==='section.bars') assert.strictEqual(rect?.x,H.hit('song.bars').x,'focus the length control, not the ruler');
+          if (s.cmd==='section.launch') assert(rect && rect.w<H.hit('song.scenes').w,'highlight just one heading');
+          if (s.cmd==='cell.set' || s.cmd==='cell.copyNotes') {
+            const grid=H.hit('song.grid');
+            assert(rect && rect.w<grid.w && rect.h<grid.h && rect.y>=grid.y,'focus a single cell');
+          }
+        }
         const id = s.cmd || s.cmds[0], c = C.get(id); assert.ok(c, t.key + ' step ' + (i + 1) + ': no command ' + id);
         let args = Object.assign({}, s.try || {}, s.args || {});
         if (!s.try && !s.args && c.gen) { const g = c.gen(C.ctx(), () => 0.5); if (g) args = g; }
@@ -267,6 +276,22 @@ module.exports = (H, assert) => {
         assert.strictEqual(second.join,1);
         assert.strictEqual(second.bar,1);
         assert(H.hit('tut.save'));
+      }
+      if (t.key==='rock') {
+        const song=M.song, scenes=song.sections.map((_,k)=>window.S88Edits.sceneOf(song,k));
+        assert.deepStrictEqual(song.sections.map(s=>s.bars),[8,4,4]);
+        assert.strictEqual(scenes[0].pats[2],-1,'guitar rests in the opening');
+        assert.strictEqual(scenes[1].pats[2],0,'guitar plays in the chorus');
+        assert.strictEqual(scenes[1].id,scenes[2].id,'the two choruses share a scene');
+      }
+      if (t.key==='minuet') {
+        const song=M.song;
+        assert.strictEqual(song.scale,'MAJOR');
+        assert.deepStrictEqual(song.sections.map(s=>s.bars),[3,3]);
+        for (const t of [1,2,3]) {
+          const length=song.tracks[t].patterns[0].len;
+          assert.strictEqual(song.sections[0].bars*16/length,4,'four complete passes');
+        }
       }
       if (t.key === 'return') {
         assert(H.hit('tut.save'), 'the finished piece can be named and saved');

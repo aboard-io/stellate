@@ -1,15 +1,15 @@
 tutorial("MINUET", {
   page: "files",
-  about: "A classical dance in three: a harpsichord tune in G, strings under it, a cello bass, no drums. About fifteen minutes.",
+  about: "Count a court dance in three. Learn how four turns of a short pattern fit into three bars on the ruler.",
   order: 50
 })
 
-watch("song.init", "On FILES, open the EMPTY SONG disk: eight tracks, 120 BPM, nothing written yet.", {
+watch("song.init", "Save any work you want to keep. In FILES, open EMPTY SONG. Its first scene is LOOP.", {
   page: "files",
   done: "The empty song is ready."
 })
 
-watch("song.bpm", "Set TEMPO to 96: a minuet walks, it does not run.", {
+watch("song.bpm", "Set TEMPO to 96. Count ONE two three, with a little weight on ONE.", {
   args: {value: 96},
   miss: "Set tempo to 96."
 })
@@ -20,17 +20,19 @@ watch("song.key", "Set KEY on the top bar to G.", {
 })
 
 watch("song.scale", "Set SCALE to MAJOR.", {
+  args: {value: "MAJOR"},
+  miss: "Choose MAJOR beside the key."
 })
 
-watch("track.select", "Choose KEYS in the track list: it will be the harpsichord.", {
+watch("track.select", "Select KEYS. This track will play the harpsichord.", {
   page: "sound",
   args: {t: 2}
 })
 
 watch("preset.load", "Open PRESET on SOUND and pick HARPSICHORD, under KEYS.", {
   page: "sound",
-  args: {for: "patch"},
-  try: {name: "HARPSICHORD"}
+  args: {for: "patch", name: "HARPSICHORD"},
+  miss: "Choose HARPSICHORD."
 })
 
 watch("pattern.len", "On NOTES, set STEPS to 12: three beats of four steps. A minuet is in three.", {
@@ -42,18 +44,19 @@ watch("pattern.len", "On NOTES, set STEPS to 12: three beats of four steps. A mi
 watch("note.add", "Draw the tune: a G on the first beat, then a B and a D, each a beat (four steps) long.", {
   page: "notes",
   try: {notes: [{s: 0, n: 67, l: 4, v: 90}]},
+  part: {k: 0, t: 2},
   focus: "roll.grid"
 })
 
-watch("track.select", "Choose PAD in the track list: it will be the strings.", {
+watch("track.select", "Select PAD for the strings.", {
   page: "sound",
   args: {t: 3}
 })
 
 watch("preset.load", "Open PRESET on SOUND and pick STRING SECTION, under STRINGS.", {
   page: "sound",
-  args: {for: "patch"},
-  try: {name: "STRING SECTION"}
+  args: {for: "patch", name: "STRING SECTION"},
+  miss: "Choose STRING SECTION."
 })
 
 watch("pattern.len", "On NOTES, set STEPS to 12 here too, so the strings play in three.", {
@@ -65,18 +68,19 @@ watch("pattern.len", "On NOTES, set STEPS to 12 here too, so the strings play in
 watch("note.add", "Hold a G under the bar: press at step 1 and drag to the end, one note twelve steps long.", {
   page: "notes",
   try: {notes: [{s: 0, n: 55, l: 12, v: 80}]},
+  part: {k: 0, t: 3},
   focus: "roll.grid"
 })
 
-watch("track.select", "Choose BASS in the track list: it will be the cello.", {
+watch("track.select", "Select BASS for the cello.", {
   page: "sound",
   args: {t: 1}
 })
 
 watch("preset.load", "Open PRESET on SOUND and pick CELLO, under STRINGS.", {
   page: "sound",
-  args: {for: "patch"},
-  try: {name: "CELLO"}
+  args: {for: "patch", name: "CELLO"},
+  miss: "Choose CELLO."
 })
 
 watch("pattern.len", "On NOTES, set STEPS to 12 for the cello too.", {
@@ -88,15 +92,33 @@ watch("pattern.len", "On NOTES, set STEPS to 12 for the cello too.", {
 watch("note.add", "Draw a low G on each beat: three notes, four steps each.", {
   page: "notes",
   try: {notes: [{s: 0, n: 43, l: 4, v: 90}]},
+  part: {k: 0, t: 1},
   focus: "roll.grid"
 })
 
-watch("transport.play", "Press PLAY. Three tracks, in three, in G.", {
+watch("transport.play", "Press PLAY. Count ONE two three as the harpsichord comes round. Can you keep counting without looking at the grid?", {
 })
 
-watch("section.append", "In ARRANGE, choose ADD beside SCENES and pick the opening scene. Hear the dance begin again.", {
+watch("section.bars", "Open ARRANGE. Set the first section to 3 BARS so the dance ends on a complete turn.", {
   page: "arrange",
-  try: {i: 0}
+  args: {k: 0, bars: 3},
+  guide: "One bar on the ruler holds 16 steps. Three bars hold 48, enough for four turns of 12.",
+  miss: "Set the first section to 3 bars.",
+  done: "Four groups of three beats fit in three groups of four."
+})
+
+watch("section.ghost", "Press REPEAT. The same scene now plays for another three bars.", {
+  page: "arrange",
+  args: {k: 0},
+  guide: "A scene chooses the patterns. Each section sets how long they play.",
+  done: "Both sections share the same three voices."
+})
+
+watch("section.launch", "Click the first LOOP heading and choose PLAY FROM HERE. Keep counting in three across the join.", {
+  page: "arrange",
+  args: {k: 0},
+  miss: "Start at the first LOOP.",
+  guide: "Listen for the first beat of the dance as the second section begins."
 })
 
 watch("file.save", "Press SAVE. Your minuet is in the disk box on FILES.", {

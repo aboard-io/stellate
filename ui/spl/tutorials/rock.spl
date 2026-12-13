@@ -1,10 +1,10 @@
 tutorial("ROCK", {
   page: "files",
-  about: "A POWER kit backbeat, a driven guitar, the bass on the root, chords that the tracks follow, a verse and a chorus, and a floppy to share. About twenty minutes.",
+  about: "Build a backbeat. Keep the opening spare and listen for the lift when the guitar enters.",
   order: 40
 })
 
-watch("song.init", "On FILES, open the EMPTY SONG disk: eight tracks, 120 BPM, nothing written yet.", {
+watch("song.init", "Save any work you want to keep. In FILES, open EMPTY SONG. Its first scene is LOOP.", {
   page: "files",
   done: "The empty song is ready."
 })
@@ -46,7 +46,7 @@ watch("drum.hit", "Add a hat every other step. Keep the gaps even.", {
   done: "The hats keep time while the kick changes its spacing."
 })
 
-watch("track.select", "Choose KEYS in the track list: it becomes the guitar.", {
+watch("track.select", "Select KEYS. This track will play the guitar.", {
   page: "sound",
   args: {t: 2}
 })
@@ -87,21 +87,39 @@ watch("note.add", "On NOTES, draw the bass on the root, two steps a note, right 
   focus: "roll.grid"
 })
 
-watch("transport.play", "Press PLAY. Each track follows the chords as they change.", {
+watch("transport.play", "Press PLAY. Listen for the guitar above the bass. What would the groove sound like without it?", {
 })
 
-watch("section.add", "In ARRANGE, choose NEW SCENE. The patterns on your tracks now play together for another four bars.", {
-  page: "arrange"
-})
-
-watch("section.ghost", "Select the first section and press REPEAT. Both sections now share one scene.", {
+watch("section.add", "In ARRANGE, choose NEW SCENE. This captures the current patterns for the next four bars.", {
   page: "arrange",
-  try: {k: 0}
+  guide: "A scene chooses a pattern or a rest for each track. A section sets how long the scene plays.",
+  done: "Both scenes start with the same patterns."
+})
+
+watch("section.ghost", "With section 2 selected, press REPEAT. That scene will play twice.", {
+  page: "arrange",
+  args: {k: 1},
+  guide: "An outline marks the return of a scene. Sections 2 and 3 share the same pattern choices.",
+  miss: "Undo the repeat. Select section 2 and press REPEAT."
+})
+
+watch("cell.set", "Click the outlined guitar cell in section 1. Choose REST to let drums and bass open the song.", {
+  page: "arrange",
+  args: {k: 0, t: 2, p: -1},
+  guide: "Follow the third row across. The guitar rests at first, then plays in sections 2 and 3.",
+  miss: "Undo that change. Choose REST in row 3 of section 1."
+})
+
+watch("section.launch", "Click the first LOOP heading and choose PLAY FROM HERE. Listen for the guitar at bar 9.", {
+  page: "arrange",
+  args: {k: 0},
+  guide: "The backbeat stays steady. Which sounds bigger, the opening or the next section?",
+  miss: "Start at the first section."
 })
 
 watch("mix.smart", "On MIX, press SMART MIX.", {
   page: "mix"
 })
 
-watch("file.export", "Press EXPORT PNG on the song row: the song as a floppy disk picture you can share and open again.", {
+watch("file.export", "Press EXPORT PNG on the song row. The disk picture contains the song. Open it again in FILES.", {
 })
