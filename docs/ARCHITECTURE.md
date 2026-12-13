@@ -126,3 +126,16 @@ Run `node tests/movie-export.mjs` with Playwright Chromium, FFmpeg and ffprobe. 
 Both preserved frame count and decoded to exactly 48,000 samples per channel with zero measured offset at the marker. The 31 and 32 frame cases at 30 fps also ended on the requested sample. The browser writes [DiscardPadding](https://www.matroska.org/technical/elements.html) on the final Opus block to trim encoder padding. Chromium flattened alpha to 255. FFmpeg decoded the three test strips as 0, 129 and 255. Choose FFmpeg for transparent source frames. Finished scenes already composited onto an opaque background remain opaque. Size differences depend on the scene and encoder versions.
 
 The adapter calls local executables. Stellate bundles no FFmpeg binaries. The tested FFmpeg 9.1 build reports GPL under `ffmpeg -L`. Before bundling anything, check the actual [FFmpeg build configuration and license](https://ffmpeg.org/legal.html), including any GPL or nonredistributable options. [libvpx](https://chromium.googlesource.com/webm/libvpx/+/refs/heads/main/LICENSE) and [libopus](https://opus-codec.org/license/) use BSD licenses with notice requirements for redistribution.
+
+## Spinning Solid renderer comparison
+
+[Spinning Solid](../ui/spl/pictures/solid.spl) owns the light, tilt and turn controls. The [Three.js trial](../tools/three-solid.mjs) takes the same scene, meshes and poses as the chip. It draws the lettering with flat shading, the teapot with smooth Lambert lighting and the cage with line segments. A render target carries brightness and object identity back to the scene's 16-step colour ramps. This adapter handles this kit's static camera and lights. It omits animated cameras, chart expansion and note cues.
+
+Run `node tests/three-solid.mjs` with Playwright Chromium installed and the local `ui/` server on port 8088. The test checks both Script previews, changes SPL controls and saves comparisons in `build/review/three/`. Across 64 poses, at least 93.7% of the combined foreground area occupied matching palette rows. On matching teapot pixels, the largest per-frame mean brightness difference was 1.64 steps out of 15. The two renderers differ in edge coverage and light interpolation.
+
+| Script display | Chip median / 95th percentile | Three.js median / 95th percentile |
+| --- | ---: | ---: |
+| HI-RES | 0.67 / 0.91 ms | 2.67 / 2.88 ms |
+| LO-RES | 0.57 / 0.63 ms | 2.58 / 2.75 ms |
+
+These are 320 × 200 frame generation times in headless Chromium with SwiftShader software rendering. They include palette conversion and WebGL readback, exclude editor presentation and do not measure hardware GPU performance. Keep the chip for real-time previews and native output. The experiment stays in development tools so the app downloads no Three.js code.

@@ -1177,7 +1177,7 @@ window.S88App.splMetadata = {
   "pictures/solid": {
     "title": "Spinning solid",
     "icon": "cube16",
-    "about": "Pause halfway through the turn. Compare the outline of the cube with the light on the pot."
+    "about": "Pause the turn and drag Light. Watch the highlight cross the pot while the wire stays the same colour."
   },
   "pictures/spiral": {
     "title": "Spiral",

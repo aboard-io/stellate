@@ -16,14 +16,13 @@
 - [ ] Extend SPL-defined panels across notes, voices, effects and video. Keep selection, audition, apply and undo consistent. Make a new transformation possible with a text file and documented examples.
 - [ ] Review the [chip and language plan](archive/2026-12-12/PLAN-MICROCODE-SPL.md) against the running engine. Move remaining suitable native effects and picture operations onto the chips. Compare cost, timing and output for each.
 
-## Evaluate video libraries
+## Video library decisions
 
 [FFmpeg comparison and host adapter](ARCHITECTURE.md#movie-export) · tested at 25 and 30 fps.
 
-- [ ] Try Three.js behind one 3D kit. Compare lighting, palette conversion and frame time on both displays. Keep scene controls in SPL.
+[Three.js comparison](ARCHITECTURE.md#spinning-solid-renderer-comparison) · keep the chip for Spinning Solid.
 
 ## Release review
-
 
 Test fewer primary destinations against composition tasks. Maintain the picture engine and existing hosts. Defer new hosts, plugin distribution, large synthesis additions and library expansion until the existing instrument is coherent. Review licensing, accessibility, reliability and the [issue register](ISSUES.md) before publishing.
 
