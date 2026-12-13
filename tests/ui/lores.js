@@ -1914,6 +1914,39 @@ module.exports = (H, assert) => {
       });
     } finally { H.statusPatch=null; M.monoMonitor=mono; V.setSong(start); H.frames(2); }
   };
+  T['lo-res: MIX: route a track and open a named group or pad insert by touch'] = async () => {
+    const start=V.clone(M.song), t=U.track, mix={...U.mix};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); C.exec('group.add');
+      await lores(async()=>{
+        V.selectTrack(0); tapId('lo.tab.mix'); view('mix','groups');
+        const inputs=()=>{H.frames(2); tapId(K.hits.find(h=>h.args?.kind==='groupInputs').id);};
+        inputs();
+        assert.strictEqual(LO.sheetDef(U.lo.sheet).per,1);
+        row('2 BASS'); assert.strictEqual(M.song.tracks[1].out,1);
+        inputs(); row('2 BASS'); assert.strictEqual(M.song.tracks[1].out,0);
+        C.exec('edit.undo'); assert.strictEqual(M.song.tracks[1].out,1);
+        for(const [v,id,owner] of [['groups','gr',{g:0}],['pads','pd',{t:0,pad:0}]]) {
+          V.selectTrack(0); view('mix',v);
+          const bottom=()=>{ U.lo.scr['lo.mx.'+id]={y:1000,v:0,max:2000}; H.frames(2); };
+          bottom();
+          if(v==='groups') {
+            tapId(K.hits.find(h=>h.args?.kind==='insertAdd').id);
+            row('COMPRESSOR');
+          } else C.exec('insert.add',{...owner,type:'COMPRESSOR'});
+          bottom();
+          const get=()=>V.insList(M.song,owner)[0];
+          assert.strictEqual(get()?.type,'COMPRESSOR',v);
+          assert(H.texts.some(x=>x.s.includes('1 COMPRESSOR')),v);
+          const press=cmd=>tapId(K.hits.find(h=>h.cmd===cmd && h.args?.slot===0).id);
+          press('insert.bypass'); assert.strictEqual(get().on,0);
+          C.exec('edit.undo'); H.frames(2); assert.notStrictEqual(get().on,0);
+          press('mix.slot'); assert.strictEqual(LO.viewOf('mix'),'inserts');
+          assert.deepStrictEqual(V.deskSel(),owner);
+        }
+      });
+    } finally { V.setSong(start); V.selectTrack(t); Object.assign(U.mix,mix); H.frames(1); }
+  };
   T['lo-res: MIX: pre and post sends on tracks, pads and groups follow a tap and undo'] = async () => {
     const start=V.clone(M.song);
     try {

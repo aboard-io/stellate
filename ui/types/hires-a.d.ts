@@ -104,7 +104,7 @@ interface S88ScreenApi {
   /** DESIGN's GENRE DESIGN, drawn (hires/pages/v-design-genre.js): the genres to open, and the genre being designed */
   faceRows(controls: Record<number, FaceControl>, keys: number[]): { k: number; heading: string }[];
   faceValue(c: FaceControl, value: number, max: number): string;
-  insertBadge(it: Insert): {name:string; icon:string; program:MicroProg | null; face:EffectFace | null};
+  insertBadge(it: Insert): {name:string; icon:string; glyph:string; program:MicroProg | null; face:EffectFace | null};
   effectFace(p?: MicroProg | null): EffectFace | null;
   effectControl(id: string, r: Rect, c: FaceControl, where: CommandArgs, def: number, col: Colour): void;
   scriptKeys(o:ScriptWidget, x:number, y:number, w:number, h:number):void;
@@ -142,10 +142,7 @@ interface S88ScreenApi {
   rsBox(op: Operator, k: number, x: number, y: number, w: number, h: number, tc: Colour): void; // (57.8: ADD RESYNTH kept)
   // (v-mix.js)
   MIX_STRIP: HiMixStrip;
-  /** an insert type's colour */
-  insCol(type: string): Colour;
-  /** an insert type's name, short when it does not fit w */
-  insShort(type: string, w: number): string;
+  insertStrip(id:string,it:Insert,x:number,y:number,w:number,selected:boolean,remove?:boolean):void;
   /** a stage of a strip: its caption, a rule, a reading at the right */
   mixStage(id: string, x: number, y: number, w: number, s: string, right?: string): void;
   // (v-perform.js)

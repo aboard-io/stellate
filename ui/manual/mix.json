@@ -48,8 +48,8 @@
     {
       "name": "GROUP STRIPS",
       "where": "after the track strips, before the master",
-      "text": "Use TO on the track strips to send several tracks to a GROUP. Solo the group to hear its members alongside any other solos. Mute the group to cut its output. Individual tracks can still send sound to effects. Double-click the group name to rename it. Removing the group sends its tracks back to the master.",
-      "cmds": ["group.select", "group.rename", "group.remove", "group.eqOn", "group.eq", "group.pan", "group.level", "group.send", "group.sendPre", "group.mute", "group.solo"]
+      "text": "Click the input count below a group name or tap TRACKS in GROUPS. Pick a track to route it through the group. Pick it again to return it to MASTER. Each track has one output. Double-click the group name to rename it. Mute cuts the group output while track sends can still feed effects. Removing a group returns its tracks to MASTER.",
+      "cmds": ["menu.groupInputs", "group.select", "group.rename", "group.remove", "group.eqOn", "group.eq", "group.pan", "group.level", "group.send", "group.sendPre", "group.mute", "group.solo"]
     },
     {
       "name": "MASTER",

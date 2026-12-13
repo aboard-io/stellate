@@ -26,10 +26,19 @@ V.insertBadge = it => {
   const face = V.effectFace(program);
   const name = face?.title || program?.name || (it.type === 'USER' ? 'DRY' : it.type);
   const art = program ? App.effectIcon(program) : it.type === 'OFF' ? 'del' : G.fxIcon(it.type);
-  return { name, program, face, icon: it.on === 0 ? 'mixBypass' : G.hasIcon(art) ? art : 'link' };
+  const glyph=G.hasIcon(art)?art:'link';
+  return {name,program,face,glyph,icon:it.on===0?'mixBypass':glyph};
 };
-V.insCol = type => COL[type] || 'g8';
-V.insShort = (type, w) => G.tw(type, 'small') <= w ? type : SHORT[type] || type;
+V.insertStrip=(id,it,x,y,w,selected,remove=false)=>{
+  const {name,icon}=V.insertBadge(it), off=it.on===0;
+  const right=x+w-(remove?12:0), keyed=V.hasKey(it) && it.key>=0;
+  const width=right-x-19-(keyed?3:0);
+  G.fill(x+2,y,w-4,15,off?'g10':COL[it.type] || 'g8');
+  G.frame(x+2,y,w-4,15,selected?'white':'black');
+  G.icon(icon,x+3,y+1,'ink');
+  K.elide(id,x+16,y+8,width,G.tw(name,'small')<=width?name:SHORT[it.type] || name,off?'g4':'ink','small');
+  if (keyed) G.fill(right-5,y+3,2,9,'white');
+};
 /** @type {ScrollbarHandle | null} */
 let mixBar = null; // the strips' scroll bar, this frame's (a trackpad over the strips moves it)
 // a strip's bars: one height and one gap everywhere (MIX and PERFORM, V.BAR_GAP); a stage's caption; the master's width
@@ -205,12 +214,7 @@ function strip(t, i, x, y, w, h) {
   for (let k = 0; k < 3; ++k) {
     const it = list[k], id = 'mx.ins' + i + '.' + k, on = sel && U.mix.slot === k, sy = yy + k * 17;
     if (it) {
-      G.fill(x + 2, sy, w - 4, 15, it.on === 0 ? 'g10' : COL[it.type] || 'g8'); G.frame(x + 2, sy, w - 4, 15, on ? 'white' : 'black');
-      const { name, icon } = V.insertBadge(it);
-      G.icon(icon, x + 3, sy + 1, 'ink');
-      const lw = w - 19 - (on ? 12 : 0), full = G.tw(name, 'small') <= lw;
-      K.elide('mx.inl' + i + '.' + k, x + 16, sy + 8, lw, full ? name : SHORT[it.type] || name, it.on === 0 ? 'g4' : 'ink', 'small');
-      if (V.hasKey(it) && it.key >= 0) G.fill(x + w - 5 - (on ? 12 : 0), sy + 3, 2, 9, 'white'); // (keyed: listening to another part)
+      V.insertStrip('mx.inl' + i + '.' + k,it,x,sy,w,on,on);
       K.region(x + 2, sy, w - 4, 15, { id, cursor: 'hand', cursorDrag: 'grabbing', ownMenu: true, cmds: ['mix.slot', 'insert.move', 'insert.copy', 'menu.insertSlot'], tip: C.tipOf('mix.slot', { t: i, slot: k }),
         down: (mx, my, e) => { if (e && e.button === 2) { K.drag = null; slotMenu(i, k, mx, my); return; } C.exec('mix.slot', { t: i, slot: k }); /** @type {KitDrag} */ (K.drag).ins = { t: i, slot: k }; }, // (the kit sets K.drag before down)
         move: () => { const d = K.drag; if (d && d.moved) d.h.cursorDrag = K.mouse.alt ? 'grabcopy' : 'grabbing'; },

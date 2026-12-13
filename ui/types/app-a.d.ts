@@ -476,6 +476,7 @@ type RunBinding = Pick<CommandBinding, 'cmd' | 'args' | 'tip' | 'get' | 'set' | 
 interface DeskParts {
   SEND_COL: string[]; GROUP_COL: string[];
   EQ_DEF(): FullEq;
+  groupInputs(s:Song,g:number):{label:string;hint:string;icon:string;tip:string;cmd:string;args:{t:number;value:number}}[];
   groupOf(s: Song, g: number): Group | undefined;
   SENDK(k: number): string;
   EQ_ORDER: EqBand[];

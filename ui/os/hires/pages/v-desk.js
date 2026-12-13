@@ -35,9 +35,7 @@ V.padStripDraw = (t, p, x, y, w, h) => {
   stage('mx.pst.ins' + t + '.' + p, x + 1, yy, w - 2, 'INSERT'); yy += (L.compact ? 1 : 2) * L.CAP;
   const it = st.insert && st.insert.type !== 'OFF' ? st.insert : null, iy = yy;
   if (it) {
-    G.fill(x + 2, iy, w - 4, 15, it.on === 0 ? 'g10' : V.insCol(it.type)); G.frame(x + 2, iy, w - 4, 15, sel ? 'white' : 'black');
-    if (it.on===0) G.icon('mixBypass',x+3,iy+1,'ink');
-    K.elide('mx.pil' + t + '.' + p, x + (it.on===0?17:5), iy + 8, w - (it.on===0?22:10), V.insShort(it.type, w - (it.on===0?22:10)), it.on === 0 ? 'g4' : 'ink', 'small');
+    V.insertStrip('mx.pil' + t + '.' + p,it,x,iy,w,!!sel);
     K.region(x + 2, iy, w - 4, 15, { id: 'mx.pins' + t + '.' + p, cursor: 'finger', cmd: 'pad.select', tip: (it.on===0?'Bypassed · ':'') + (D.INSERT_TIP[it.type] || it.type) + (V.keyed(it) && it.key >= 0 ? ', keyed by ' + V.keyText(M.song, it) : ''), click: () => C.exec('pad.select', A) });
   } else {
     const id = 'mx.pins' + t + '.' + p, hv = K.isHover(id);
@@ -73,9 +71,9 @@ V.groupStripDraw = (g, x, y, w, h) => {
   K.region(x, y, w - 16, 18, { id: 'mx.gsel' + g, cursor: 'finger', cmds: ['group.select', 'group.rename'], tip: gr.name + ', a group bus. Click to edit it, double-click to rename it', click: () => C.exec('group.select', A), dbl: () => C.exec('group.rename', A) });
   K.button('mx.grm' + g, x + w - 15, y + 3, 12, 12, { cmd: 'group.remove', args: A, label: '', icon: 'del', flat: true, face: col, iconSize: 12 });
   const n = s.tracks.filter(t => ((t.out || 0) | 0) === g + 1).length;
-  G.fill(x + 2, y + 19, w - 4, 14, 'g11');
-  K.elide('mx.gin' + g, x + 4, y + 26, w - 8, n ? n + ' TRACK' + (n > 1 ? 'S' : '') : 'EMPTY', n ? 'g3' : 'g6', 'small');
-  K.region(x + 2, y + 19, w - 4, 14, { id: 'mx.gint' + g, tip: n ? s.tracks.filter(t => ((t.out || 0) | 0) === g + 1).map(t => t.name).join(', ') + ' go to ' + gr.name : 'Send a track here with OUT on its strip' });
+  K.menuButton('mx.gint'+g,x+2,y+19,w-4,14,{cmd:'menu.groupInputs',label:n?n+' IN':'ADD',font:'small',
+    icon:'mixRoute',menuW:246,items:()=>App.deskLo.groupInputs(M.song,g),
+    tip:'Bus '+(g+1)+' · '+name+' · Choose tracks to add or return to master'});
   // the inserts, the EQ, its dynamics where a track's trim is, the level and the sends: row for row with a track's
   const L = V.MIX_STRIP, stage = V.mixStage, bx = x + 2, bw = w - 4, eqOn = (gr.eq || {}).on !== 0;
   let yy = y + L.TOP;
@@ -87,9 +85,7 @@ V.groupStripDraw = (g, x, y, w, h) => {
   for (let k = 0; k < 3; ++k) {
     const it = list[k], sy = iy + k * 17, id = 'mx.gins' + g + '.' + k, on = sel && U.mix.slot === k;
     if (it) {
-      G.fill(x + 2, sy, w - 4, 15, it.on === 0 ? 'g10' : V.insCol(it.type)); G.frame(x + 2, sy, w - 4, 15, on ? 'white' : 'black');
-      if (it.on===0) G.icon('mixBypass',x+3,sy+1,'ink');
-      K.elide(id + 'l', x + (it.on===0?17:5), sy + 8, w - (it.on===0?22:10), V.insShort(it.type, w - (it.on===0?22:10)), it.on === 0 ? 'g4' : 'ink', 'small');
+      V.insertStrip(id + 'l',it,x,sy,w,on);
       K.region(x + 2, sy, w - 4, 15, { id, cursor: 'finger', cmd: 'mix.slot', tip: (it.on===0?'Bypassed · ':'') + (D.INSERT_TIP[it.type] || it.type) + (V.keyed(it) && it.key >= 0 ? ', keyed by ' + V.keyText(s, it) : ''), click: () => C.exec('mix.slot', { g, slot: k }) });
     } else if (k === list.length) {
       const hv = K.isHover(id);

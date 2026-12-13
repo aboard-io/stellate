@@ -235,9 +235,23 @@ const EQ_ORDER = [EQ_BANDS[4], EQ_BANDS[0], EQ_BANDS[1], EQ_BANDS[2], EQ_BANDS[3
 /** @type {(b: string) => (v: number) => string} */
 const eqFmt = b => b === 'cut' ? v => v > 0 ? String(Math.round(M.eqCutHz(v))) : 'OFF' : b === 'midF' ? v => { const hz = M.eqMidHz(v); return hz >= 1000 ? (Math.round(hz / 100) / 10) + 'K' : String(Math.round(hz)); } : v => { const d = M.eqDb(v); return (d > 0 ? '+' : '') + d.toFixed(1); };
 const eqSet = (/** @type {EqSettings | null | undefined} */ eq, /** @type {string} */ band, /** @type {number | string} */ v) => Object.assign({}, EQ_DEF(), eq || {}, { [band]: clamp(Math.round(+v * 10) / 10, 0, 127) });
+// Track output is exclusive. Show both ends before moving a track from
+// another bus. Choosing an existing member sends it straight to master.
+const groupInputs = (/** @type {Song} */ s, /** @type {number} */ g) => {
+  if (!groupOf(s,g)) return [];
+  return s.tracks.map((track,t)=>{
+    const from=track.out || 0, value=from===g+1?0:g+1;
+    const bus=(/** @type {number} */ v)=>v?'BUS '+v:'MASTER';
+    return {label:(t+1)+' '+track.name,icon:D.MODE_ICON[track.mode] || 'mPOLY',
+      hint:bus(from)+' > '+bus(value),tip:'Move '+track.name+' from '+outName(s,from)+' to '+outName(s,value),
+      cmd:'track.out',args:{t,value}};
+  });
+};
 C.defs('mix', [
+  { id:'menu.groupInputs',args:{open:'fn?'},label:'GROUP INPUTS',icon:'mixRoute',
+    tip:'Choose which tracks play through this group',gen:()=>({}),run:(c,a)=>a.open?.() },
   // ---- a track's strip
-  { id: 'track.out', args: { t: 'int' }, label: 'OUTPUT', short: 'OUT', noIcon: 'a choice', requires: ['track.at'], tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + ' goes to ' + outName(c.s, ((c.s.tracks[a.t] || {}).out || 0) | 0),
+  { id: 'track.out', args: { t: 'int' }, label: 'OUTPUT', short: 'OUT', icon: 'mixRoute', requires: ['track.at'], tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + ' goes to ' + outName(c.s, ((c.s.tracks[a.t] || {}).out || 0) | 0),
     value: { path: (c, a) => ['tracks', a.t, 'out'], choices: c => ['MASTER'].concat(groups((c || C.ctx()).s).map(g => /** @type {string} */ (g.name))) }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, groups(c.s).length + 1) }) },
   { id: 'track.phase', args: { t: 'int' }, label: 'POLARITY', short: 'INVERT', icon: 'mixPolarity', on: (c, a) => !!(c.s.tracks[a.t] || {}).phase, requires: ['track.at'], tip: (c, a) => ((c.s.tracks[a.t] || {}).phase ? 'Put back the polarity of ' : 'Invert the polarity of ') + (c.s.tracks[a.t] || c.tr).name,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'phase'], c.s.tracks[a.t].phase ? 0 : 1)] },
@@ -344,5 +358,5 @@ const bindRun = (id, args, extra) => Object.assign({ cmd: id, args, tip: C.tipOf
 A.bindRun = bindRun;
 
 // what a surface reads to draw the page
-A.deskLo = { SEND_COL, GROUP_COL, EQ_DEF, groupOf, SENDK, EQ_ORDER, eqFmt, bindRun };
+A.deskLo = { groupInputs, SEND_COL, GROUP_COL, EQ_DEF, groupOf, SENDK, EQ_ORDER, eqFmt, bindRun };
 })();

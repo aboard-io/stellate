@@ -1418,6 +1418,25 @@ module.exports = (H, assert) => {
     } finally { Object.assign(U.spl,saved); Doc.load(original); }
   };
 
+  T['mix: group inputs show the route before changing the track output'] = async () => {
+    const before=V.clone(M.song), t=U.track, mix={...U.mix};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('mix');
+      C.exec('group.add'); C.exec('group.add'); H.frames(2);
+      const route=(g,hint,value)=>{
+        H.clickId('mx.gint'+g); H.frames(2);
+        const option=K.menu.opts[1];
+        assert.strictEqual(option.hint,hint);
+        assert.strictEqual(option.cmd,'track.out'); assert.deepStrictEqual(option.args,{t:1,value});
+        const row=K.hits.find(h=>h.menuItem===1);
+        H.click(...H.center(row)); H.frames(2);
+        assert.strictEqual(M.song.tracks[1].out,value);
+      };
+      route(0,'MASTER > BUS 1',1); route(1,'BUS 1 > BUS 2',2); route(1,'BUS 2 > MASTER',0);
+      V.undo(); assert.strictEqual(M.song.tracks[1].out,2);
+      V.undo(); assert.strictEqual(M.song.tracks[1].out,1);
+    } finally { K.menu=null; V.setSong(before); V.selectTrack(t); Object.assign(U.mix,mix); H.frames(1); }
+  };
   T['mix: track and group solos combine and a group mute leaves the track sends alone'] = async () => {
     const A=window.S88App, before=V.clone(M.song), t=U.track, mix={...U.mix};
     try {
@@ -1614,7 +1633,7 @@ module.exports = (H, assert) => {
     const { pixmap, PACK, packOn, D } = G;
     try {
       const keys = ['noteLower','noteRaise','stepNarrow','stepWiden','rowShorten','rowHeighten','noteHit','noteVelocity','noteTie','noteSlide','noteAccent','noteAccentAll','mixMute', 'mixSolo', 'mixPre', 'mixPost', 'mixThrough', 'mixBypass', 'noteSelect', 'noteCopy', 'noteCut', 'notePaste', 'noteRepeat', 'noteFlip', 'noteReverse', 'noteQuantise', 'noteSplit', 'noteJoin', 'play', 'loop', 'stop', 'rec', 'metro', 'undo', 'redo', 'dup', 'plus', 'del', 'trash', 'pSong', 'pVid', 'full', 'quarterTurn', 'eqBands'];
-      keys.push('noteEarlier','noteLater','noteShorten','noteLengthen','mixGainMatch','mixBassCentre','mixLimit','mixDither','noteEmphasis','noteDrift','noteFold','noteOrbit','noteRipple',
+      keys.push('mixRoute','noteEarlier','noteLater','noteShorten','noteLengthen','mixGainMatch','mixBassCentre','mixLimit','mixDither','noteEmphasis','noteDrift','noteFold','noteOrbit','noteRipple',
         ...Object.keys(G.ICONS).filter(k => /^(sh|clip|lane)[A-Z]/.test(k)),
         'pickup', 'dropper', 'magnifier', 'filmFront', 'filmBehind', 'filmSetKey', 'filmDropKey', 'filmSprite');
       // Simulate a pack update adding every button, even drawings unique to Stellate today.

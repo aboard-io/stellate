@@ -76,7 +76,7 @@ function inserts(r, p) {
   /** @type {LoRow[]} */ const rows = [];
   list.forEach((x, s) => {
     const A = insArgs(s), on = x.on !== 0;
-    const { name, icon } = V.insertBadge(x);
+    const { name, glyph:icon } = V.insertBadge(x);
     rows.push({ row: [B('mix.slot', A, (s + 1) + ' ' + name, icon, { on: U.mix.slot === s, col: 'select', w: '2fr', tip: 'Insert ' + (s + 1) + ', ' + name + ': tap to open it' }), B('insert.bypass', A, on ? 'ON' : 'OFF', C.iconOf('insert.bypass',A), { col: 'play', ink: 'ink' }), B('lo.sheet', { kind: 'slot', slot: s }, '…', null, { font: 'title', w: 30 })] });
   });
   if (list.length < V.insMax(sel)) rows.push({ row: [B('lo.sheet', { kind: 'insertAdd' }, 'ADD AN INSERT', 'plus', { primary: true })] });
@@ -160,32 +160,45 @@ function pads(r, p) {
     ...[0, 1, 2].map(k => ({ row: [{ bar: 'pad.send', args: Object.assign({ k }, A), label: 'SEND ' + 'ABC'[k] + ' ' + ((M.song.fx[k] || {}).type || 'OFF'), col: SEND_COL[k], o: { min: 0, max: 100, def: 0, step: 1 } }, sendSwitch('pad.sendPre', Object.assign({ k }, A))].map(wd) })),
     { row: [B('pad.eqOn', A, 'EQ', null, { col: 'select' }), B('pad.mute', A, 'MUTE', null, { col: 'g4', ink: 'white' }), B('pad.solo', A, 'SOLO', null, { col: 'amber', ink: 'ink' }), B('pad.reset', A, '', 'init', { w: 30 })].map(wd) },
     ...EQB().map(([k, l, nm]) => ({ bar: 'pad.eq', args: Object.assign({ band: k }, A), label: nm, col: eqOn ? col : 'g6', o: { min: 0, max: 127, def: k === 'cut' ? 0 : k === 'midF' ? 55 : 64, step: 1 } })),
-    it ? { row: [B('mix.slot', Object.assign({ slot: 0 }, A), 'INSERT: ' + it.type, null, { col: 'select', w: '2fr', tip: 'Open its insert' }), B('lo.view', { page: 'mix', v: 'inserts' }, 'EDIT', null, { w: 50 })].map(wd) }
+    it ? insertRow(it,{...A,slot:0})
       : { row: [B('insert.add', Object.assign({ type: 'TRANSIENT' }, A), 'ADD A TRANSIENT', 'plus', { primary: true }), B('insert.add', Object.assign({ type: 'NOISE GATE' }, A), 'A NOISE GATE', 'plus', { primary: true })] },
   ];
   LO.form('lo.mx.pd', box, rows);
 }
 
+/** @param {Insert} it @param {CommandArgs} args */
+function insertRow(it,args) {
+  const {name,glyph:icon}=V.insertBadge(it);
+  return {row:[B('mix.slot',args,(args.slot+1)+' '+name,icon,{w:'2fr',tip:'Edit '+name,click:()=>{
+    C.exec('mix.slot',args); C.exec('lo.view',{page:'mix',v:'inserts'});
+  }}),B('insert.bypass',args,it.on===0?'OFF':'ON',C.iconOf('insert.bypass',args),{col:'play',ink:'ink'})].map(wd)};
+}
+LO.SHEETS.groupInputs=sh=>({per:1,title:'BUS '+(sh.i+1)+' · '+(M.song.groups?.[sh.i]?.name || 'TRACKS'),
+  items:window.S88App.deskLo.groupInputs(M.song,sh.i)});
+
 // ======================================================================= GROUPS: the two group buses (section 35)
 /** @param {Rect} r @param {LoPage} p */
 function groupsView(r, p) {
   const b = head(r, p), gs = M.song.groups || [];
-  if (!gs.length) { LO.form('lo.mx.gr', b, [{ text: 'A GROUP SUMS TRACKS: THE VOICES, THE GUITARS', col: 'g4' }, { row: [B('group.add', {}, 'ADD A GROUP', 'plus', { primary: true })] }]); return; }
+  if (!gs.length) { LO.form('lo.mx.gr', b, [{ text: 'Use one fader for several tracks.', col: 'g4' }, { row: [B('group.add', {}, 'ADD A GROUP', 'plus', { primary: true })] }]); return; }
   const g = U.mix.sel && U.mix.sel.g != null && gs[U.mix.sel.g] ? U.mix.sel.g : 0, gr = gs[g], A = { g }, col = V.GROUP_COL[g % 2], eqOn = (gr.eq || {}).on !== 0, n = M.song.tracks.filter(t => (/** @type {number} */ (t.out) | 0) === g + 1).length;
   const tabs = gs.map((x, i) => B('group.select', { g: i }, x.name, null, { on: i === g, col: 'select' }));
   if (gs.length < (M.MAX_GROUPS || 2)) tabs.push(B('group.add', {}, '', 'plus', { w: 34, primary: true }));
   const rows = [
     { row: tabs.map(wd) },
-    { text: n ? n + ' TRACK' + (n > 1 ? 'S' : '') + ' IN: ' + M.song.tracks.filter(t => (/** @type {number} */ (t.out) | 0) === g + 1).map(t => t.name).join(', ') : 'NO TRACKS YET: SEND ONE WITH OUT ON ITS STRIP', col: 'g4' },
+    { row: [B('lo.sheet',{kind:'groupInputs',i:g},n?n+(n===1?' TRACK':' TRACKS')+' IN BUS '+(g+1):'ADD TRACKS TO BUS '+(g+1),'mixRoute',
+      {leads:['track.out'],tip:'Choose tracks for '+gr.name})] },
     { row: [B('group.rename', A, 'RENAME', 'rename'), B('group.mute', A, 'MUTE', 'mixMute', { col: 'g4', ink: 'white' }), B('group.solo', A, 'SOLO', 'mixSolo', { col: 'amber', ink: 'ink' }), B('group.remove', A, '', 'trash', { w: 30 })].map(wd) },
     { bar: 'group.level', args: A, label: 'LEVEL', col },
     { bar: 'group.pan', args: A, label: 'PAN', col: 'g3' },
     ...[0, 1, 2].map(k => ({ row: [{ bar: 'group.send', args: Object.assign({ k }, A), label: 'SEND ' + 'ABC'[k] + ' ' + ((M.song.fx[k] || {}).type || 'OFF'), col: SEND_COL[k] }, sendSwitch('group.sendPre', Object.assign({ k }, A))].map(wd) })),
     { row: [B('group.eqOn', A, 'EQ', null, { col: 'select' })] },
     ...EQB().map(([k, l, nm]) => ({ bar: 'group.eq', args: Object.assign({ band: k }, A), label: nm, col: eqOn ? col : 'g6', o: { min: 0, max: 127, def: k === 'cut' ? 0 : k === 'midF' ? 55 : 64, step: 1 } })),
-    { head: 'ITS INSERTS' },
-    ...(gr.inserts || []).map((/** @type {Insert} */ x, /** @type {number} */ s) => ({ row: [B('mix.slot', { g, slot: s }, (s + 1) + ' ' + name, null, { col: 'select', w: '2fr', tip: 'Open it in INSERTS' }), B('insert.bypass', { g, slot: s }, x.on !== 0 ? 'ON' : 'OFF', 'power', { col: 'play', ink: 'ink' })].map(wd) })),
-    (gr.inserts || []).length < 3 ? { row: [B('insert.add', { g, type: 'COMPRESSOR' }, 'ADD A COMPRESSOR', 'plus', { primary: true }), B('lo.view', { page: 'mix', v: 'inserts' }, 'EDIT', null, { w: 50 })].map(wd) } : { row: [B('lo.view', { page: 'mix', v: 'inserts' }, 'EDIT THE INSERTS', null)] },
+    { head: 'GROUP INSERTS' },
+    ...(gr.inserts || []).map((/** @type {Insert} */ it, /** @type {number} */ slot) => insertRow(it,{g,slot})),
+    (gr.inserts || []).length < 3 ? { row:[B('lo.sheet',{kind:'insertAdd'},'ADD AN INSERT','plus',{primary:true,click:()=>{
+      C.exec('group.select',A); C.exec('lo.sheet',{kind:'insertAdd'});
+    }})] } : null,
   ];
   LO.form('lo.mx.gr', b, rows);
 }

@@ -116,7 +116,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `bake` | 12 | a loaf of bread: bake into notes | audio.effect |
 | `fill` | 12, 24 | two drumsticks over a drum: a fill | page FILL, transport.fill, scene.color, lo-arrange ANOTHER COLOUR |
 | `more16` | 12, 16, 32 | three dots: there is more | str, v-sound:18, page more, lo.card, str?, lo-vid:452 |
-| `smartmix` | 12, 24 | a fader and a spark over it: the mix set by itself | mix.smart, v-mix:360 |
+| `smartmix` | 12, 24 | a fader and a spark over it: the mix set by itself | mix.smart, v-mix:364 |
 | `eqBands` | 12, 24 | three frequency bands at different levels for the equalizer | track.eqOn, pictures/80-levels.spl, pictures/chart.spl, pictures/monitor-wall.spl, pictures/shutters.spl, pictures/tv-tonight.spl, ... |
 | `quarterTurn` | 12, 24 | a bent arrow turning a drawing clockwise | v-paint-brush:51, pictures/80-radar.spl, pictures/pulse.spl, pictures/tv-news.spl, pictures/wipe-chevron.spl |
 
@@ -160,7 +160,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `mixMute` | 12, 24 | a crossed speaker to mute a strip | group.mute, track.mute |
 | `mixSolo` | 12, 24 | headphones for hearing a track or group with the other solos | group.solo, track.solo |
 | `mixThrough` | 12, 24 | a signal passing through an active effect | insert.bypass |
-| `mixBypass` | 12, 24 | a path around a bypassed effect | insert.bypass, drawn in v-desk, v-mix:29 |
+| `mixBypass` | 12, 24 | a path around a bypassed effect | insert.bypass, v-mix:30 |
+| `mixRoute` | 12, 24 | two tracks feeding a single group bus | desk:251, track.out, v-desk:75 |
 
 ## Editing notes
 
@@ -210,7 +211,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `fold` | 12, 24 | an accordion, its bellows pressed shut: fold the rows away | course.card, v-notes FOLD |
 | `accent` | 12, 24 | the accent mark: play it harder | v-notes:917 |
 | `slide` | 12, 24 | a playground slide: one note slides into the next (the acid slide) | audio:23, page glideMode, v-notes:916, v-sound:620 |
-| `smooth` | 12, 24 | a clothes iron: smooth it out | audio:23, paint.makeSafe, vid.env, v-chip:147, v-driver:231, v-mix:93, ... |
+| `smooth` | 12, 24 | a clothes iron: smooth it out | audio:23, paint.makeSafe, vid.env, v-chip:147, v-driver:231, v-mix:102, ... |
 | `jump` | 12, 24 | a lightning bolt: at once | audio.untrim, course.skip, perform.smooth |
 | `stairs` | 12 | a staircase: in steps | audio:22, paint.spread, paint-palette FROM THE COLOURS, perform.smooth, v-chip:100, v-chip:140, ... |
 | `scene` | 12, 16, 24 | a clapperboard: a scene | section.select, menu.scenes, design.genre.sec.fill, paint.move.draw, scene.launch, v-arrange:167, ... |
@@ -238,7 +239,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `pPerform` | 12, 16, 24, 32 | four drum pads, one lit: play it live | page play, view.lores |
 | `pBand` | 12, 16, 24, 32 | a chart of the stars: the band, Stellate | design.genre.open, design:15, design.tool, page band, v-design-genre:41, v-design-genre:62, ... |
 | `pFiles` | 12, 16, 24, 32 | a box of floppy disks: your songs | menu.song, page files, main:730 |
-| `mPOLY` | 12, 16, 24 | a keyboard lit blue: a poly track, chords (the piano keys of NOTES, in blue) | track.add, track.addPreset, track.mode, defs table, drawn in v-arrange, track header (v-arrange), ... |
+| `mPOLY` | 12, 16, 24 | a keyboard lit blue: a poly track, chords (the piano keys of NOTES, in blue) | desk:245, track.add, track.addPreset, track.mode, defs table, drawn in v-arrange, ... |
 | `mMONO` | 12, 16, 24 | one note with its flag: a mono line | track.add, track.mode, defs table, track header (v-arrange), track header (v-mix), track header (lo-play), ... |
 | `mDRUMS` | 12, 16, 24 | a snare drum: a drum track | drum.pad, sample.toKit, menu.pads, track.add, track.addPreset, track.mode, ... |
 | `mAUDIO` | 12, 16, 24 | two reels of tape on the deck, the tape between them: an AUDIO track (the hard-disk recorder, section 44) | audio.clip, track.mode, defs table, page audio, go.audio |

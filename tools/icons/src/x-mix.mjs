@@ -113,3 +113,11 @@ function grains(p,offset,size) {
     p.rect(offset+x*size,offset+y*size,size,size,'#');
   return p;
 }
+
+// Two inputs and one destination, drawn with the button ink.
+icons.mixRoute={preferred:true,is:'two tracks feeding a single group bus',
+  12:p=>p.rect(0,1,4,4,'#').rect(0,7,4,4,'#').rect(4,2,3,2,'#').rect(4,8,3,2,'#')
+    .rect(5,3,2,6,'#').rect(7,5,2,2,'#').rect(8,4,4,4,'#'),
+  24:p=>p.rect(1,2,7,7,'#').rect(1,15,7,7,'#').rect(8,4,6,3,'#').rect(8,17,6,3,'#')
+    .rect(11,7,3,10,'#').rect(14,10,2,4,'#').rect(16,8,7,8,'#')
+};
