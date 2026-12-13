@@ -35,8 +35,9 @@ offline after handoff.
 Run `node tests/pwa-update.mjs build/pages` to serve two releases locally.
 The page and worker share a build identifier. The studio compares its
 stamp with the active worker after a change of controller or a return from
-the background. Files offers a reload only once installation succeeds.
-The test checks playback, an unavailable draft store and offline recovery
+the background. An untouched launch can reload on activation within 45 seconds.
+After input, Files offers a reload once installation succeeds. The test checks
+automatic adoption, playback, an unavailable draft store and offline recovery
 of the selected section.
 
 ## Reuse across hosts

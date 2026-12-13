@@ -14,7 +14,9 @@ the [native app and Audio Unit](#2-the-xcode-way-an-ios-app-and-an-audio-unit).
 
 ### Update a studio
 
-If an older copy opens, leave it online while the new files download. Save your work and reopen it once. In recent versions **Files** shows the current build. When a new build is ready, a down arrow appears on **Files**. Stop playback, then choose **Files → Update and reopen**. The studio saves the draft on this device and restores your selected section. Reloading clears Undo history. If the draft cannot be stored, use **Save** before closing.
+Leave the studio online while the new files download. If the update finishes during the first 45 seconds of an untouched launch, the studio reopens automatically. Older installations may need one extra visit to pick up this behavior.
+
+Once you touch the controls, you choose when to update. **Files** shows the current build. A down arrow on **Files** means a new version is ready. Stop playback, then choose **Files → Update and reopen**. The studio saves the draft on this device and restores your selected section. Reloading clears Undo history. If the draft cannot be stored, use **Save** before closing.
 
 ### Make a loop in Acid
 

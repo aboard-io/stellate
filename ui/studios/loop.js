@@ -84,13 +84,29 @@ window.studioReady=(async () => {
     }
   } catch {}
   const build=document.documentElement.dataset.build;
-  let updateReady=false;
+  let updateReady=false, reopening=false;
   if (window.top===window && build && build!=='dev' && 'serviceWorker' in navigator) {
     const workers=navigator.serviceWorker;
+    // Only a newly activated worker can replace an untouched launch.
+    // A stale controller replying to the first probe must never roll it back.
+    const initial=workers.controller;
+    let untouched=true;
+    const interacted=()=>{untouched=false;};
+    for (const event of ['pointerdown','keydown','click','wheel','touchstart'])
+      window.addEventListener(event,interacted,{capture:true,once:true,passive:true});
     const identify=()=>workers.controller?.postMessage('stellate.build');
     workers.addEventListener('message',e=>{
       if (e.source!==workers.controller || e.data?.type!=='stellate.build') return;
       const available=e.data.version!==build;
+      if (available && workers.controller!==initial && untouched && !reopening &&
+          performance.now()<45000 && !document.hidden && !A.playing() && !record && !saving &&
+          !resetting && !Doc.canUndo() && storage) {
+        // Nothing to save. Let the new build read the latest draft, even
+        // if another tab has changed it since this page opened.
+        reopening=true;
+        location.reload();
+        return;
+      }
       if (available && !updateReady && !message) notice('Update ready in Files');
       updateReady=available;
       dirty=true;
@@ -125,7 +141,7 @@ window.studioReady=(async () => {
   }
   function persist() {
     clearTimeout(saveTimer);
-    if (storage && !resetting) try { localStorage.setItem(key,JSON.stringify(M.song)); } catch { storage=false; }
+    if (storage && !resetting && !reopening) try { localStorage.setItem(key,JSON.stringify(M.song)); } catch { storage=false; }
   }
   function changed(why) {
     if (why==='engine'||resetting) return;

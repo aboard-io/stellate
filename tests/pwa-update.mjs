@@ -46,7 +46,17 @@ try {
   assert.equal(await page.locator('#update').count(),0);
   await tap('play');
   await page.waitForFunction(()=>S88App.playing());
+  const fresh=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  const launch=await fresh.newPage();
+  await launch.goto(page.url());
+  await launch.waitForSelector('#acid #blank');
+  await launch.waitForFunction(()=>navigator.serviceWorker.controller);
+  assert.equal(await launch.evaluate(()=>document.documentElement.dataset.build),old);
   version=current;
+  // Reopen the cached page. The browser should install the new release
+  // and the untouched page should switch to it without a second visit.
+  await launch.reload({waitUntil:'commit'});
+  await launch.waitForSelector('html[data-build="'+current+'"] #acid #blank',{timeout:12000});
   await page.evaluate(async()=>{await (await navigator.serviceWorker.ready).update();});
   await page.waitForSelector('#update');
   assert(await page.locator('#update').isDisabled());
