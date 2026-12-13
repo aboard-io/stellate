@@ -16,6 +16,8 @@
 
 [Pulse](../ui/spl/studios/pulse.spl) uses the same player with a single drum part. Its SPL file declares the hit, accent, velocity and swing controls. [Studio tests](../tests/studio-app.mjs) exercise menu launch and Script preview. [Phone tests](../tests/pulse-phone.mjs) cover standalone editing and draft isolation.
 
+[Section lengths](IPHONE.md#make-a-loop-in-acid) show how many times each part fits and where it stops. Acid and Pulse define the bar and step choices in SPL. [Length checks](../tests/studio-lengths.mjs) cover partial loops, alignment, undo and returning to the selected instrument.
+
 The [studio picker](IPHONE.md#switch-studios) reads SPL metadata for Acid and Pulse and a [table of destinations](../ui/spl/libraries/studios.spl) for Tape, Oscillator, Grains and Loss. [Phone checks](../tests/studio-picker.mjs) cover navigation, draft isolation and opening the selected track.
 
 [Track tools](IPHONE.md#shape-a-part-while-it-plays) load the DSP-88 compiler on demand for Tape, Oscillator and Grains. [Phone tests](../tests/studio-tools.mjs) cover live edits, bypass, undo and saving the chain.

@@ -11,7 +11,7 @@ K.studioStyles=()=>{
   document.head.append(css);
   return ready;
 };
-K.studio=(slug,title,invalidate,endGesture)=>{
+K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   const root=document.createElement('main');
   root.id=slug;
   root.className='loop-studio';
@@ -131,6 +131,19 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     row([btn(id,label,()=>choice=choice===id?'':id,choice===id)]);
     if (choice===id) grid(values.map((v,i)=>btn(id+i,v,()=>{set(i);choice='';},chosen===i)),n);
   }
+  function sectionLength(number,bars,presets,set) {
+    const id='sectionBars', open=choice===id;
+    const title='Section '+number+' / '+bars+(bars===1?' bar':' bars');
+    row([btn('shorter','-',()=>set(bars-1),null,bars<=1,{width:48,tip:'Shorten section by one bar'}),
+      btn(id,title,()=>{togglePicker(id);if (!open) revealId=id;},open,false,{icon:'pSong',tip:title+'. Choose length'}),
+      btn('longer','+',()=>set(bars+1),null,bars>=256,{width:48,tip:'Extend section by one bar'})],38);
+    if (open && presets) grid(presets.map(n=>btn(id+n,String(n),()=>set(n),bars===n,false,
+      {tip:'Set section '+number+' to '+n+(n===1?' bar':' bars')})),4,36);
+    return open;
+  }
+  function stepChoices(id,steps,set) {
+    if (stepLengths) grid(stepLengths.map(n=>btn(id+n,String(n),()=>set(n),n===steps)),4);
+  }
   function loopLength({id,name,unit,steps,linked,link,parent,set,initial}) {
     const drum=id==='drumLength';
     row([btn(drum?'shorterPad':id+'Less','-',()=>set(steps-1),null,steps<=1,{width:42,tip:'Shorten '+name+' loop'}),
@@ -141,14 +154,14 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     text(linked?name+' follows '+parent+'. Use - or + to unlink.':name+' loops separately. Tap '+link+' to link it.');
     if (initial && (linked || steps!==initial))
       row([btn('restorePadLength','Restore '+name+' / '+initial+' steps',()=>set(initial),null,false,{icon:'undo',font:'small'})]);
-    grid([4,8,12,16,24,32,48,64].map(n=>btn(id+n,String(n),()=>set(n),!linked&&n===steps)),4);
+    stepChoices(id,linked?0:steps,set);
   }
   // All rows share a time scale. The dark space after the last tick
   // makes unequal lengths visible even when the transport is stopped.
   function loopRows(rows) {
     const span=Math.max(...rows.map(r=>r.len*r.unit));
-    for (const {id,label,parent,track,len,unit,step,click} of rows) {
-      const tip=(parent?parent+' / ':'')+label+', '+len+(len===1?' step':' steps')+(step==null?'':', playing step '+(step+1));
+    for (const {id,label,parent,track,len,unit,step,click,summary,tail} of rows) {
+      const tip=(parent?parent+' / ':'')+label+', '+len+(len===1?' step':' steps')+(summary?', '+summary:step==null?'':', playing step '+(step+1));
       const width=174, x=W-width-9, edge=i=>x+Math.round(width*i*unit/span);
       mirror(id,5,W-10,36,{label,tip,click});
       if (y+36>=offset && y<=offset+G.H) {
@@ -156,13 +169,15 @@ K.studio=(slug,title,invalidate,endGesture)=>{
         if (parent) K.elide(id+'.part',11,y+11,91,parent,'g5','small');
         K.elide(id+'.name',11,y+(parent?24:18),91,label,'ink','small');
         K.label(id+'.len',104,y+18,23,String(len),'ink','ui','right');
-        G.well(x-2,y+5,width+4,26,'well');
+        const top=summary?20:8, h=28-top;
+        if (summary) K.elide(id+'.count',x,y+11,width,summary,'ink','ui');
+        G.well(x-2,y+top-3,width+4,h+6,'well');
         for (let i=0;i<len;i++) {
           const w=Math.max(1,edge(i+1)-edge(i)-1);
-          G.fill(edge(i),y+8,w,20,i%8<4?'wellLine2':'wellLine');
+          G.fill(edge(i),y+top,w,h,i<tail?'amber':i%8<4?'wellLine2':'wellLine');
           G.fill(edge(i),y+26,w,2,G.TRACK[track]);
         }
-        if (step!=null) G.fill(edge(step),y+8,Math.max(2,edge(step+1)-edge(step)-1),20,'amber');
+        if (!summary && step!=null) G.fill(edge(step),y+top,Math.max(2,edge(step+1)-edge(step)-1),h,'amber');
       }
       y+=39;
     }
@@ -324,7 +339,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     }
     if (revealId) {
       const target=nodes.get(revealId);
-      if (target && (target.offsetTop<root.scrollTop+head.offsetHeight ||
+      if (target && (revealId==='sectionBars' || target.offsetTop<root.scrollTop+head.offsetHeight ||
           target.offsetTop+3*target.offsetHeight>root.scrollTop+root.clientHeight))
         root.scrollTop=Math.max(0,target.offsetTop-head.offsetHeight);
       revealId=null;
@@ -354,7 +369,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     root.addEventListener('scroll',invalidate,{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
-  return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,picker,keyboard,chordKeyboard,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
+  return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,picker,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
 };
 })();

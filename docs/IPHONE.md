@@ -107,6 +107,13 @@ and watch the amber marks return to the left edge at different times. Tap
 any row to open its controls while the song keeps playing. The small section
 preview marks the kit in amber and independently cycling drums in white.
 
+**See where a section ends.** Set **303 A** to 15 steps. Tap **Sections**,
+then tap the bar count between **−** and **+** below Transition. Choose **4**.
+Four bars give you 64 steps. The 808 plays four whole loops of 16. The bass
+plays four loops of 15 and starts again for four steps, shown in amber.
+Tap the bass row to edit its length. The bar count sets when the song
+moves on. The step count sets when one instrument starts over.
+
 **Find where the loops meet.** Try 15 steps on **303 A**, 12 on **303 B**
 and 16 on **808**. Tap a step count. These patterns line up on a bar line
 every 15 bars. An eight-bar section restarts them before then. Tap **Fit

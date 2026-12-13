@@ -403,6 +403,8 @@ A.studioFields={
   title:'Save name, 1 to 7 capitals or digits. Start with a letter.',
   kit:'Factory drum kit. Try "BOOM".',
   voice:'Factory mono voice. Try "ACID BOX".',
+  stepLengths:'Quick lengths for parts, drums and recorded moves. Choose up to eight step counts from 1 to 64.',
+  sectionBars:'Quick section lengths in bars. Choose up to eight, like [1, 2, 4, 8].',
   group:'Heading for the sound controls',
   hints:'Short instructions for drums, start, song, cycles, bass and note',
   recordLabel:'Record button text, up to 14 characters'
@@ -451,6 +453,21 @@ A.studioIssue=(parsed,spec)=>{
   if ((spec || kind!==undefined) && kind!=='loop') return at(field('kind'),'Use kind "loop" in let studio.');
   if ((spec || title!==undefined) && (typeof title!=='string'||!/^[A-Z][A-Z0-9]{0,6}$/.test(title)))
     return at(field('title'),'Title needs 1 to 7 capitals or digits, starting with a letter.');
+  for (const [name,max] of Object.entries({sectionBars:256,stepLengths:64})) {
+    const node=field(name), entries=node?.k==='list'?node.items:null;
+    const lengths=spec?spec[name]:entries?.map(literal)??literal(node);
+    if (lengths===undefined) continue;
+    if (!Array.isArray(lengths) || !lengths.length || lengths.length>8)
+      return at(node,'Use 1 to 8 lengths in '+name+', like [1, 2, 4, 8].');
+    const seen=new Set();
+    for (const [i,n] of lengths.entries()) {
+      if (!spec && n===undefined) continue;
+      if (!Number.isInteger(n) || n<1 || n>max)
+        return at(entries?.[i]||node,name+'['+i+'] needs a whole number from 1 to '+max+'.');
+      if (seen.has(n)) return at(entries?.[i]||node,name+' repeats '+n+'. Choose another length.');
+      seen.add(n);
+    }
+  }
   const recordLabel=value('recordLabel');
   if (recordLabel!==undefined && !shortText(recordLabel,14))
     return at(field('recordLabel'),'Give recordLabel 1 to 14 characters.');

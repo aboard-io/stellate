@@ -36,6 +36,7 @@ try {
     assert.equal(await page.locator('.studio-preview').count(),0);
   }
   for (const [invalid,mark,expected] of [
+    [src.replace('sectionBars: [1, 2','sectionBars: [1, 1 + 0'),'sectionBars:',/repeats 1/],
     [src.replace('drums:', 'drmus:'),'drmus:',/Use hints.drums/],
     [src.replace('part(1, "303 A")','looppart(1, "303 A", 32 + 33)'),'looppart(',/1 to 64/],
     [src.replace('manglebutton("ROLL"','manglebutton("OCT" + "AVE"'),'manglebutton("OCT" +',/drumMangles.*OCTAVE/],
@@ -71,7 +72,8 @@ try {
   await page.evaluate(()=>S88C.exec('spl.open',{name:'studios/pulse',preview:true}));
   await player.locator('#pulse #swing').waitFor();
   await close();
-  const cycles=src.replace('part(1, "303 A")','looppart(1, "303 A", 15)')
+  const cycles=src.replace('stepLengths: [4, 8','stepLengths: [4, 7')
+    .replace('sectionBars: [1, 2','sectionBars: [1, 1 + 2').replace('part(1, "303 A")','looppart(1, "303 A", 15)')
     .replace('part(0, "808")','looppart(0, "808", 4 * 3)')
     .replace('padbutton(0, "Kick"), padbutton(1, "Snare")','looppad(1, "Snare", 6 + 1), padbutton(0, "Kick")');
   const launched=await run(cycles);
@@ -96,6 +98,8 @@ try {
   assert.deepEqual(await lengths(),['303 A, 14 steps',...defaults.slice(1)]);
   await padLength(6,false);
   await player.locator('#drumLength').click();
+  assert.equal(await player.locator('#drumLength8').count(),0);
+  await player.locator('#drumLength7').waitFor({timeout:4000});
   await player.locator('#restorePadLength').click();
   await padLength(7,false);
   await player.locator('#followKit').click();
@@ -104,6 +108,12 @@ try {
   await player.locator('#jump2[aria-pressed=true]').waitFor({timeout:5000});
   assert.deepEqual(await lengths(),defaults);
   await padLength(7,false);
+  await player.locator('#song').click();
+  await player.locator('#sectionBars').click();
+  assert.equal(await player.locator('#sectionBars2').count(),0);
+  await player.locator('#sectionBars3').click();
+  await player.locator('#sectionBars3[aria-pressed=true]').waitFor({timeout:4000});
+  assert.match(await player.locator('#cyclePad1').getAttribute('aria-label'),/6 loops \+ 6 steps/);
   await close();
   const custom=src.replace('"ACID"','"TEST"').replace('takebar("cut", "Cutoff")','tone("fenv", "Envelope")')
     .replace('takebar("res", "Resonance")','tone("age", "Age")')

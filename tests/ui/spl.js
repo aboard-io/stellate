@@ -488,6 +488,12 @@ module.exports = (H, assert) => {
     const complete=s=>A.splComplete(s,s.length);
     try {
       assert.strictEqual(complete(top+'slid').insert,'ers: ');
+      assert.strictEqual(complete(top+'stepL').insert,'engths: ');
+      assert.match(A.splInspect(src.replace('stepLengths: [4','stepLengths: [65')).error,/stepLengths.*1 to 64/);
+      assert.strictEqual(complete(top+'sectionB').insert,'ars: ');
+      const bars='sectionBars: [1, 2, 4, 8, 12, 16, 24, 32]';
+      for (const invalid of ['[]','[1,2,3,4,5,6,7,8,9]','[4,4]','[0]','[257]','[2.5]','"4"'])
+        assert.match(A.splInspect(src.replace(bars,'sectionBars: '+invalid)).error,/sectionBars/);
       const parts=top+'par';
       assert.match(A.splCallHint(parts,parts.length),/looppart.*steps/);
       const sized=src.replace('part(1, "303 A")','looppart(1, "303 A", 15)');

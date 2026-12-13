@@ -71,6 +71,19 @@ To change the bass sound, replace the name inside the quotes in `voice: "ACID BO
 
 Try replacing `res` with `fenv` and the label with `Envelope`. Type `fe` inside the first pair of quotes and press **Tab** to complete the key. The editor checks literal controls as you type. A message about `sliders[1]` points to the second slider because SPL counts from zero. **Run** also checks values your script calculates.
 
+## Choose the lengths players can tap
+
+In Acid, try replacing these two lists in the studio map and pressing **Run**.
+
+```spl
+  sectionBars: [1, 2, 3, 4, 6, 8],
+  stepLengths: [4, 7, 8, 12, 15, 16],
+```
+
+Tap the step count on **303 A** and choose **15**. Tap **Sections**, open
+the bar count below **Transition** and choose **3**. The bass plays three
+full loops and three more steps. Tap its row to return to the bass.
+
 ## Start each part at a different length
 
 In Acid, replace the `parts` line with this one.
@@ -107,6 +120,8 @@ Import `use "studio"` and build a map named `studio`. The [library](../libraries
 | --- | --- |
 | `title` | A distinct name for your saves, up to seven capitals and digits, starting with a letter. |
 | `voice`, `kit` | Factory names from Sound. Omit the voice for a drum-only studio. |
+| `sectionBars` | Optional list of one to eight different whole numbers from 1 to 256. Sets the shortcuts for section duration in bars. |
+| `stepLengths` | Optional list of one to eight different whole numbers from 1 to 64. Parts, individual drums and recorded moves share these shortcuts. The plus and minus buttons still cover the full range. |
 | `parts` | Include `part(0, "Drums")` for the kit. Tracks 1 and 2 are optional mono voices. The first listed part opens on launch. Use `part(track, label)` for 16 steps or `looppart(track, label, steps)` to choose a starting length. |
 | `sends` | Use `sendbar(slot, label)` for up to three effect sends. Slots 0, 1 and 2 start as Echo, Ensemble and Hall. |
 | `pads` | One to eight controls. Use `padbutton(number, label)` to follow the kit or `looppad(number, label, steps)` for an independent 1–64 step loop. Drum slots run from 0 to 7. The first button starts selected. |

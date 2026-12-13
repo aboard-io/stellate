@@ -71,7 +71,7 @@ window.studioReady=(async () => {
     Doc.clearHistory();
   }
   await install(draft);
-  const surface=K.studio(slug,spec.title,()=>dirty=true,()=>{held=null;if(!record) Doc.seal();});
+  const surface=K.studio(slug,spec.title,()=>dirty=true,()=>{held=null;if(!record) Doc.seal();},spec.stepLengths);
   const {btn,row,text,grid,bar,picker,keyboard}=surface;
   let selected=M.song.sections[0].scene,t=first,s=0,pad=spec.pads[0].pad,oct=3,expanded=true;
   let tool='hit',panel='',chord=0,record=false,dirty=true,resetting=false,saving=false;
@@ -630,6 +630,7 @@ window.studioReady=(async () => {
       const step=playing?A.playStep(track):null, pass=M.trackState?.[track]?.pass||0;
       const unit=M._internal.DIV_STEPS[tr.div??1]||1;
       const open=(target,drum)=>{
+        expanded=true;
         disarm();
         t=track; panel=''; pin();
         if (drum!=null) pad=drum;
@@ -652,11 +653,38 @@ window.studioReady=(async () => {
         const lane=dest && pat.lanes.find(l=>l.dst===dest.id);
         if (!lane?.steps || lane.on===0) continue;
         const at=step==null?-1:M.laneIndex(lane,step,pass,pat.len);
-        rows.push({id:'cycle'+track+'-'+key,label:name,parent:label,track,unit,len:lane.steps,
+        rows.push({id:'cycle'+track+'-'+key,label:name,parent:label,track,unit,len:lane.steps,play:lane.play,
           step:at<0?null:at,click:()=>open(key+'Steps')});
       }
     }
     return rows;
+  }
+  function cycleFit() {
+    const k=index(), cycle=A.sectionCycle(M.song,k,tracks);
+    if (cycle) {
+      const section=M.song.sections[k], span=section.bars*(section.repeat||1);
+      text(cycle.period>99999?'These loops need over 99,999 bars to meet.':
+        'Together every '+cycle.period+' bars. Section '+(k+1)+' lasts '+span+(span===1?' bar.':' bars.'));
+      if (cycle.bars>256) text('Use Loop to keep going past the section end.');
+      else if (!cycle.aligned) row([btn('fitLoops',cycle.label,()=>C.exec('section.bars',{k,bars:cycle.bars}),
+        null,false,{tip:cycle.tip,icon:'steps'})]);
+      else text('All loops finish together at the section end.');
+    }
+  }
+  function sectionLength(k,part) {
+    if (!surface.sectionLength(k+1,part.bars,spec.sectionBars,bars=>C.exec('section.bars',{k,bars}))) return;
+    text('Amber shows the last partial loop. Tap a row to edit its length.');
+    const bars=part.bars*(part.repeat||1);
+    surface.loopRows(clockRows().map(clock=>{
+      const steps=Math.round(16/clock.unit)*bars;
+      const len=clock.len*(clock.play==='PINGPONG'?2:1);
+      const once=clock.play==='ONCE';
+      const tail=once && steps>=len?0:steps%len, loops=Math.floor(steps/len);
+      const summary=once?'One pass':loops+(loops===1?' loop':' loops')+
+        (tail?' + '+tail+(tail===1?' step':' steps'):'');
+      return {...clock,len,summary,tail};
+    }));
+    cycleFit();
   }
   function partLength() {
     const len=pattern().len, open=surface.picked('lengths');
@@ -666,17 +694,8 @@ window.studioReady=(async () => {
       btn('moreSteps','+',()=>resizePart(len+1),null,len>=max,{width:48,tip:'One more step'})],38);
     if (open) {
       text('Section '+(index()+1)+' / '+partLabel()+'. Use - or + for 1 to 64 steps.');
-      grid([4,8,12,16,24,32,48,64].map(n=>btn('lengthSteps'+n,String(n),()=>resizePart(n),n===len)),4);
-      const k=index(), cycle=A.sectionCycle(M.song,k,tracks);
-      if (cycle) {
-        const section=M.song.sections[k], span=section.bars*(section.repeat||1);
-        text(cycle.period>99999?'These loops need over 99,999 bars to meet.':
-          'Together every '+cycle.period+' bars. Section '+(k+1)+' lasts '+span+(span===1?' bar.':' bars.'));
-        if (cycle.bars>256) text('Use Loop to keep going past the section end.');
-        else if (!cycle.aligned) row([btn('fitLoops',cycle.label,()=>C.exec('section.bars',{k,bars:cycle.bars}),
-          null,false,{tip:cycle.tip,icon:'steps'})]);
-        else text('All loops finish together at the section end.');
-      }
+      surface.stepChoices('lengthSteps',len,resizePart);
+      cycleFit();
       text('Shorter loops hide notes. Lengthen to hear them again.');
       const clocks=clockRows();
       if (clocks.length>1) {
@@ -960,8 +979,7 @@ window.studioReady=(async () => {
         row([btn('transition','Transition   /   '+(name||'None'),()=>{panel=panel==='tx'?'':'tx';surface.reveal('transition');},panel==='tx')]);
         if (panel==='tx') transitions(k);
       }
-      row([btn('shorter','-1 bar',()=>C.exec('section.bars',{k,bars:part.bars-1}),null,part.bars<=1),
-        btn('longer','+1 bar',()=>C.exec('section.bars',{k,bars:part.bars+1}),null,part.bars>=256)]);
+      sectionLength(k,part);
       row([btn('earlier','Earlier',()=>{C.exec('section.move',{k,to:k-1});focusSection();},null,!k),
         btn('later','Later',()=>{C.exec('section.move',{k,to:k+1});focusSection();},null,k===parts.length-1),
         btn('remove','Remove',remove,null,parts.length===1)]);

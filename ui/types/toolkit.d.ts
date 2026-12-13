@@ -564,7 +564,9 @@ interface ClipSys { write?(s: string): void | Promise<unknown>; read?(): string 
 type EditCmd = 'selectAll' | 'cut' | 'copy' | 'paste' | 'undo' | 'redo' | 'left' | 'right';
 interface StudioSurface {
   reveal(id:string):void;
-  loopRows(rows:{id:string,label:string,parent?:string,track:number,len:number,unit:number,step:number|null,click:()=>void}[]):void;
+  loopRows(rows:{id:string,label:string,parent?:string,track:number,len:number,unit:number,step:number|null,summary?:string,tail?:number,click:()=>void}[]):void;
+  sectionLength(number:number,bars:number,presets:number[]|undefined,set:(bars:number)=>void):boolean;
+  stepChoices(id:string,steps:number,set:(steps:number)=>void):void;
   loopLength(o:{id:string,name:string,unit:string,steps:number,linked:boolean,link:string,parent:string,set:(value:number)=>void,initial?:number}):void;
   drumPads(pads:{pad:number,label:string,length:number,off:boolean,status:string,icon:string|null}[],pad:number,notes:Note[],pos:number|null,press:(pad:number)=>void):void;
   steps(o:{len:number,onlyHits?:boolean,noteAt:(i:number)=>Note|undefined,padLabel:string,selected:number,pos:number|null,press:(i:number)=>void}):void;
@@ -591,7 +593,7 @@ interface S88KitApi {
   laneCursor(x:number,y:number,stepWidth:number,h:number,step:number|null):void;
   laneCurve(math:Pick<NotesParts,'heldVals'|'shapedAt'>,l:Lane,x:number,y:number,stepWidth:number,height:number):void;
   studioStyles():Promise<unknown>;
-  studio(slug:string,title:string,invalidate:()=>void,endGesture:()=>void):StudioSurface;
+  studio(slug:string,title:string,invalidate:()=>void,endGesture:()=>void,stepLengths?:number[]):StudioSurface;
   keyboard(x:number,y:number,w:number,h:number,options:{
     base:number,nWhite:number,track:number,octaves?:boolean,down:(n:number)=>boolean,
     guide:(n:number,cx:number,black:boolean)=>void,

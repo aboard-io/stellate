@@ -16,7 +16,7 @@ try {
   const wait=fn=>p.waitForFunction(fn,null,{timeout:8500});
   const lengths=()=>p.evaluate(()=>S88.song.sections.map((_,i)=>[1,2,0].map(t=>
     S88.song.tracks[t].patterns[S88Edits.sceneOf(S88.song,i).pats[t]].len)));
-  await tap('fewerSteps','part2','partSteps','lengthSteps12');
+  await tap('partSteps','lengthSteps15','part2','partSteps','lengthSteps12');
   assert.deepEqual(await lengths(),[[15,12,16]]);
   assert.equal(await p.locator('#step12').count(),0);
   await tap('partSteps');
@@ -27,7 +27,17 @@ try {
   assert.deepEqual(await lengths(),[[15,12,16]]);
   await tap('undo','partSteps');
   assert.equal(await p.evaluate(()=>S88.song.sections[0].bars),8);
-  await tap('play');
+  await tap('song','sectionBars','sectionBars4');
+  const summary=id=>p.locator('#cyclePart'+id).getAttribute('aria-label');
+  assert.match(await summary(1),/15 steps, 4 loops \+ 4 steps/);
+  assert.match(await summary(2),/12 steps, 5 loops \+ 4 steps/);
+  assert.match(await summary(0),/16 steps, 4 loops$/);
+  await tap('fitLoops');
+  assert.match(await summary(1),/16 loops$/);
+  await tap('undo','undo','cyclePart2');
+  assert.equal(await p.evaluate(()=>S88.song.sections[0].bars),8);
+  assert.equal(await p.locator('#partSteps').getAttribute('aria-pressed'),'true');
+  await tap('partSteps','play');
   await wait(()=>S88.playSteps[0]===1 && S88.playSteps[1]===2 && S88.playSteps[2]===5);
   await tap('moreSteps');
   assert.deepEqual(await lengths(),[[15,13,16]]);
