@@ -19,11 +19,11 @@ fx_echo()
 design.use
 turn_on(2, 0, "FEEDBACK", 0)
 turn_on(2, 0, "MIX", 55)
-say "Each note returns one beat later. The score still has only two notes. Try SHOW to check."
+say "Each note returns one beat later. How many notes can you see?"
 
 step("Feedback")
 turn_on(2, 0, "FEEDBACK", 64)
-say "Some of the echo goes back into the delay. Count the repeats before the next bar starts."
+say "The echo feeds back into the delay. Count the repeats in one bar."
 say "Choose CHIP. Look for FEEDBACK in the two write lines. Turn it down until you hear just one answer, then choose RESUME."
 
 step("A different rhythm")

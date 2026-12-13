@@ -5,7 +5,8 @@
 - [x] Move the five Help tutorials to [SPL](../ui/spl/tutorials/README.md). Show the target, give feedback and let the player choose Next. Preview edits in Script.
 - [x] Start Fux on the two voices. Point out the interval numbers, demonstrate drawing a note and check each edit against the exercise.
 - [x] Bring live guidance to Bass, Drums and Harmony. Track progress by bar or chord, keep both Harmony tracks accessible, and check every example and exercise on a phone.
-- [ ] Extend the guided view to the console studies. Review prompts on a phone, including wrong turns and Undo.
+- [x] Show all 68 listening steps on both displays. [Acid](../ui/spl/lessons/acid.spl) uses one SPL action for the console, mouse and touch. Check the wrong step, Undo and returning from More.
+- [ ] Bring the same action descriptions to the remaining studies where the player edits a phrase, sound or picture. Check each control against its console equivalent.
 
 - [x] Give Counterpoint an [exercise map](COUNTERPOINT.md#choose-an-exercise). Open any phase and melody by touch, pointer or console. Track 36 separate passes, keep drafts across jumps and show the current row on a phone.
 - [x] Connect four studies to longer courses through SPL. [Two Voices leads to Fux](COUNTERPOINT.md), Ground Bass to Bass, Home and Away to Harmony, and Three Against Two to Drums. Check failed writes, edits during saving, reopening copies and the first mark on touch.

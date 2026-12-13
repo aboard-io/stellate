@@ -13,7 +13,9 @@ LO.add({ key: 'console', name: 'CONSOLE', icon: 'pConsole', tab: 'more', hi: nul
   views: [{ key: 'type', name: 'CONSOLE', covers: ['console.line', 'console.clear', 'phrase.put', 'phrase.move', 'phrase.fugue'] }],
   draw(r, p) {
     const study = A.lesson(), words = study?.words;
-    const b = LO.header(r, p, { title: A.macroRecording() || 'CONSOLE', right: study?.hasContext ? 72 : 0 }), co = U.console, rowY = b.y + b.h - LO.ROW, f = K.flow(b.x, rowY, 2);
+    const b = LO.header(r, p, { title: A.macroRecording() || 'CONSOLE', right: study?.hasContext ? 126 : study ? 54 : 0 }), co = U.console, rowY = b.y + b.h - LO.ROW, f = K.flow(b.x, rowY, 2);
+    if (study && study.at>=0) LO.btn('lo.con.guide', r.x+r.w-(study.hasContext?126:54), r.y+1, 52, 26,
+      { cmd:'console.line', args:{value:'lesson focus'}, label:'GUIDE', icon:null });
     if (study?.hasContext) LO.btn('lo.con.context', r.x + r.w - 72, r.y + 1, 70, 26, { cmd: 'console.line',
       args: { value: study.inContext ? 'lesson prompt' : 'lesson context' }, label: study.inContext ? 'STEP' : 'CONTEXT', icon: null });
     if (co.prefill) { const v = co.prefill; co.prefill = ''; co.draft = v; if (K.edit && K.edit.id === 'lo.con.field') { K.edit.value = v; K.edit.caret = K.edit.anchor = v.length; } } // (show: the notes to edit)

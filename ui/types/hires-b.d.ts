@@ -25,6 +25,7 @@ interface S88ScreenApi {
   cubeView: { (id: string, x: number, y: number, w: number, h: number): void; at?: { p: number[], x: number, y: number, z: number } | null }; // (v-voice.js: THE CUBE, 47.3)
   /** a tutorial's step in the status bar's place (v-help.js): true when it drew */
   startStudy(key: string): void;
+  studyStrip():void;
   tutorialPointer(x:number,y:number,size:number):void;
   tutorialFocus(y:number,w:number,top:number):void;
   tutorialStrip?(y: number, w: number): boolean;

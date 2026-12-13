@@ -87,7 +87,7 @@ function drums(r) {
     LO.name2('lo.n.padl' + k, cs[k][0] + 1, y2 + 8, cs[k][1] - 2, V.padShort(tr, k), off ? 'g7' : on ? 'ink' : 'g3', { one: muted });
   }
   // the sixteen steps of the pad: two rows of eight
-  const guided=U.course.shown && window.S88App.courseOverlay();
+  const guided=window.S88App.studyGuide() || (U.course.shown && window.S88App.courseOverlay());
   const y3 = y2 + 31, sh = guided?26:30;
   for (let j = 0; j < 16; ++j) {
     const s = s0 + j, row = j >> 3, c = cs[j & 7], y = y3 + row * (sh + 2), id = 'lo.n.st' + j;
@@ -145,7 +145,8 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   const score = !wordT && window.S88App.courseScore();
   if (score && U.course.staffTouch) return V.courseStaff(score,r.x,r.y,r.w);
   const course=!wordT && U.course.shown && window.S88App.courseOverlay();
-  if (course) r={...r,h:r.h-30}; // Keep the grid clear of the course strip.
+  const study=!wordT && window.S88App.studyGuide();
+  if (course || study) r={...r,h:r.h-30}; // Keep the grid clear of the course strip.
   const t = U.track, pat = V.pattern(), x = r.x + 2, w = r.w - 4, col = G.TRACK[t % 8], mono = V.mono(), sel = !wordT && U.roll.tool === 1, subT = !wordT && U.roll.tool === 2;
   const ctx = C.ctx(), W = V.W, words = pat.notes.some(n => n.w || n.ph) || W.sings(V.tr());
   const y1 = r.y + 1, f = K.flow(x, y1, 2);
@@ -168,14 +169,14 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   const gy = y1 + (reading ? 42 : 28), gh = r.y + r.h - gy - 1, kx = x, kw = 28, gx = x + kw + 1, gw = w - kw - 1, rows = rowsOf(pat);
   // zoomed to fit (a course's SHOW, while its voices are shown): the whole pattern across, the rows its notes and the
   // other voice's span as tall as will go; - or + goes back to the zoom steps
-  const other = U.lo.fit && course ? course : null, fit = !!other;
+  const other = U.lo.fit && course ? course : null, fit = !!other || !!(study && U.lo.fit);
   const span = (fit ? pat.notes.concat(other ? other.notes : []) : []).map(n => rows.indexOf(n.n)).filter(i => i >= 0);
-  if (fit && U.course.shown==='task' && !score) {
+  if (other && U.course.shown==='task' && !score) {
     const bass=window.S88App.course()?.name==='bass';
     span.push(rows.indexOf(bass?29:40),rows.indexOf(bass?41:72));
   }
   let [cw, rh] = ZOOM[clamp(U.lo.zoom | 0, 0, ZOOM.length - 1)];
-  if (fit) { cw = gw / Math.max(1, pat.len); if (span.length) rh = clamp(Math.floor(gh / (Math.max(...span) - Math.min(...span) + 3)), score ? 4 : 2, 22); }
+  if (fit) { cw = gw / Math.max(1, pat.len); if (span.length) rh = clamp(Math.floor(gh / (Math.max(...span) - Math.min(...span) + 3)), score || study ? 4 : 2, 22); }
   const vr = Math.max(1, Math.floor(gh / rh)), vs = Math.max(1, Math.floor(gw / cw + 1e-6)), maxR = Math.max(0, rows.length - vr);
   const target = U.course.target;
   if (target?.pending && !wordT && (other || score)) {

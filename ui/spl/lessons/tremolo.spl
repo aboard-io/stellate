@@ -17,7 +17,7 @@ say "Count four steady beats over the organ. Can you keep counting with your eye
 step("Tremolo")
 fx_tremolo()
 design.use
-say "The loudness now rises and falls once per beat. This is tremolo. Sing one pitch and copy the movement."
+say "Sing one pitch. Copy the rise and fall in volume on each beat. That's tremolo."
 say "Choose CHIP. Move DEPTH to zero and back. Can you keep the pulse going while it disappears? Choose RESUME to return."
 
 step("Twice as fast")

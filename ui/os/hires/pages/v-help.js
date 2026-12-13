@@ -130,7 +130,7 @@ function draw(r) {
     shownVisit = U.help.visit ?? 0;
   }
   K.list('hp.text', tx, ly, tw, lh, { n: lines.length, rowH: ROW, plain: true, sel: lit, cmd: 'view.scroll',
-    tip: i => { const l = lines[i]; return l.t === 'icon' ? 'Edit ' + l.icon : l.t === 'cmd' ? tipOf(String(l.id)) || labelOf(String(l.id)) : l.t === 'tut' ? ({ course: 'Start this course', lesson: 'Start this lesson in the console', learn: 'Read LEARN' }[String(l.kind)] || 'Start this tutorial') : l.t === 'hear' ? C.tipOf('help.hear', { type: String(l.key) }) : 'The manual: scroll to read on'; },
+    tip: i => { const l = lines[i]; return l.t === 'icon' ? 'Edit ' + l.icon : l.t === 'cmd' ? tipOf(String(l.id)) || labelOf(String(l.id)) : l.t === 'tut' ? ({ course: 'Start this course', lesson: 'Start this guided study', learn: 'Read LEARN' }[String(l.kind)] || 'Start this tutorial') : l.t === 'hear' ? C.tipOf('help.hear', { type: String(l.key) }) : 'The manual: scroll to read on'; },
     click: i => { const l = lines[i]; if (l.t === 'icon') C.exec('icon.edit', { name: String(l.icon) }); else if (l.t === 'tut') learn(l); else if (l.t === 'hear') C.exec('help.hear', { type: String(l.key) }); },
     cmds: ['icon.edit', 'view.scroll', 'tutorial.start', 'help.hear', 'course.open', 'console.line', 'help.chapter'],
     draw: (i, x, y, w, h, hv, sel) => row(lines[i], i, x + PAD, y, w - 2 * PAD, h, sel) });
@@ -143,9 +143,7 @@ const COURSES = [['counterpoint', 'COUNTERPOINT  (9 PHASES)', 'Follow the cello 
 const LESSONS = window.S88App.studies;
 V.startStudy = key => {
   const start = (/** @type {boolean} */ save) => {
-    C.exec('go.notes', {});
-    if (!U.console.open) C.exec('console.open');
-    C.exec('console.line', { value: 'lesson ' + key + (save ? ' save' : '') });
+    C.exec('console.line', { value: 'lesson ' + key + ' guided' + (save ? ' save' : '') });
   };
   K.ask({ title: 'START A STUDY', icon: 'studyNotes',
     text: 'This opens a new piece. Save a copy of your song in Files first? Existing copies stay as they are.',
@@ -191,6 +189,63 @@ V.tutorialPointer=(x,y,size)=>{
     for (let i=0;i<row.length;i++) if (row[i]!==' ')
       G.fill(x+i*size,y+j*size,size,size,row[i]==='#'?'black':'amber');
   });
+};
+// Listening studies use the transport as their clock. The footer's buttons
+// dispatch the very same actions a console player can type.
+V.studyStrip=()=>{
+  const guide=window.S88App.studyGuide();
+  if (!guide) return;
+  const lo=!!U.lo?.on, w=G.W, y=G.H-(lo?56:66), bar=lo?5:10;
+  const roll=K.hits.find(h=>['roll.grid','dg.grid','st.notes','lo.n.grid'].includes(h.id));
+  const top=lo?29:roll?.y ?? 85, left=lo?0:Math.max(0,(roll?.x ?? 200)-(roll?.id==='dg.grid'?100:roll?.id==='st.notes'?70:42));
+  const bottom=lo?y:roll && roll.id==='roll.grid' && !guide.actions.some(a=>a.cmd==='lane.set')?roll.y+roll.h:y;
+  K.overlayBegin(1);
+  try {
+    G.alpha(.7);
+    G.fill(0,0,w,top,'black'); G.fill(0,top,left,bottom-top,'black');
+    G.fill(0,bottom,w,Math.max(0,y-bottom),'black'); G.alpha(1);
+    G.frame(left,top,w-left,bottom-top,'amber');
+    G.fill(0,y,w,G.H-y,'g2'); G.fill(0,y,w,bar,'g5');
+    G.fill(0,y,Math.floor(w*(guide.at+guide.progress)/guide.total),bar,'plus');
+    for (let i=1;i<guide.total;i++) G.fill(Math.floor(i*w/guide.total),y,2,bar,'g2');
+    const last=guide.at===guide.total-1;
+    const label=guide.progress<1?'SKIP':last?'FINISH':'NEXT';
+    const nav=(/** @type {string} */ id,/** @type {string} */ title)=>({id,cmd:'console.line',args:{value:'lesson '+id},label:title});
+    const controls=[nav('leave','LEAVE'),nav('again','HEAR'),nav('details','MORE')];
+    if (guide.at) controls.splice(1,0,nav('back','BACK'));
+    const away=guide.track!==U.track;
+    const tries=away?[{cmd:'track.select',args:{t:guide.track},label:'RETURN',hint:'Return to the study track'}]:guide.actions;
+    const buttons=[...controls,...tries.map((a,i)=>({...a,id:'try'+i})),nav('next',label)];
+    const widths=buttons.map(b=>lo?Math.max(28,b.label.length*7+6):74);
+    const space=w-widths.reduce((x,y)=>x+y,0);
+    let bx=lo?0:space;
+    const tw=(lo?w:bx)-12, font=lo?'small':'ui';
+    const message=away?'Choose Return to get back to this part.':guide.text;
+    const lines=G.wrap(message,tw,font);
+    if (!lo) K.elide('study.heading',6,y+20,tw,(guide.at+1)+'/'+guide.total+'   '+guide.title.toUpperCase(),'amber','small');
+    K.elide('study.prompt1',6,y+(lo?11:37),tw,lines[0],guide.wrong?'amber':'white',font);
+    if (lines.length>1) K.elide('study.prompt2',6,y+(lo?23:53),tw,lines.slice(1).join(' '),'white',font);
+    K.region(0,y,w,G.H-y,{id:'study.footer',cmd:'console.line',args:{value:'lesson details'},tip:'Read the full step in the console',click:()=>C.exec('console.line',{value:'lesson details'})});
+    if (!away && !guide.busy) for (const a of guide.actions) {
+      if (!['step.slide','step.accent','step.gate'].includes(a.cmd)) continue;
+      const row=K.hits.find(h=>lo?h.id.startsWith('lo.n.fl') && h.cmd===a.cmd && h.args?.s===a.args.s:h.id==='st.'+a.cmd.slice(5));
+      if (!row) continue;
+      const count=lo?1:Math.ceil(V.pattern().len/window.S88App.notesParts.ZX[U.roll.zx]);
+      const cell=row.w/count, col=lo?0:a.args.s-U.roll.xs;
+      if (col<0 || col>=count) continue;
+      const x=Math.round(row.x+cell*col);
+      G.frame(x,row.y,Math.ceil(cell),row.h,'amber');
+      if (a===guide.actions[0]) V.tutorialPointer(x+Math.floor(cell/2),row.y+Math.floor(row.h/2),lo?1:2);
+    }
+    buttons.forEach((b,i)=>{
+      const bw=lo?widths[i]+Math.floor(space*(i+1)/buttons.length)-Math.floor(space*i/buttons.length):widths[i];
+      const action=b.id.startsWith('try');
+      K.button('study.'+b.id,bx,y+(lo?30:23),bw-2,lo?26:32,{cmd:b.cmd,args:b.args,
+        label:G.fit(b.label,bw-6,'small'),icon:null,font:'small',primary:b.id==='next' && guide.progress===1,
+        disabled:guide.busy,face:action?'amber':undefined,tip:'hint' in b?b.hint:b.label});
+      bx+=bw;
+    });
+  } finally { K.overlayBegin(0); }
 };
 // Locate the real control again after each page, scroll or zoom change.
 /** @param {number} y @param {number} w @param {number} top */

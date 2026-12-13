@@ -18,7 +18,7 @@ preset.load for="patch" name="PERC ORGAN" t=3
 track.rename t=3 value="ORGAN"
 track.select t=2
 phrase.put t=2 bar=1 text="c4 ~ ~ ~"
-say "Listen to the harpsichord play C. This note will start the tune that all three voices share."
+say "Listen to the harpsichord play C. All three voices will share this tune."
 say "Try = g4 ~ ~ ~ to start on G instead."
 
 step("A FIGURE")
@@ -34,26 +34,26 @@ say "You can edit the first bar of Keys. Each step reads your subject again."
 
 step("THE ANSWER")
 phrase.fugue tracks=[2, 3, 1] stage=2
-say "An organ answers a bar later, a fifth higher. Follow the tune into its new register."
+say "An organ answers a bar later. Follow the tune up a fifth."
 
 step("THE COUNTERSUBJECT")
 phrase.fugue tracks=[2, 3, 1] stage=3
-say "The harpsichord keeps playing under the answer. This second line turns the subject upside down."
+say "Hear the harpsichord turn the subject upside down under the answer."
 say "Now the bass enters an octave lower. Together these first entries form the exposition."
 
 step("THE EPISODE")
 phrase.fugue tracks=[2, 3, 1] stage=4
-say "Listen for a fragment of your tune over a held bass. This passage between entries is an episode."
+say "Between entries comes an episode. Hear a bit of the tune over a held bass."
 
 step("THE STRETTO")
 phrase.fugue tracks=[2, 3, 1] stage=5
 play("song")
-say "Each voice starts halfway through the previous entry. This overlap is called stretto."
+say "Each voice starts halfway through the last entry. This overlap is stretto."
 say "Try following the first voice all the way through as the others come in."
 
 step("THE CLOSE")
 phrase.fugue tracks=[2, 3, 1] stage=6
 play("song")
-say "Listen next to Bach's Little Fugue in G minor, BWV 578. Can you spot the tune each time it returns?"
+say "In Bach's Little Fugue in G minor, BWV 578, listen for each return."
 say "The bass comes home. Which moment told you the piece was about to end?"
 say "Edit bar one of Keys and run phrase.fugue tracks=[2, 3, 1] to hear another version."

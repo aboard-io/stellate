@@ -16,7 +16,7 @@ say "Listen past the attack. Does the string lose its brightness before it falls
 
 step("Damping")
 op.value k=0 key="damp" value=96
-say "The model loses energy as the vibration travels around a loop. Damping changes how much survives."
+say "The string loses energy with each vibration. More damping shortens the ring."
 say "Try BACK and compare the tail of the same E."
 
 step("Let it ring")
@@ -26,7 +26,7 @@ say "Try op.value k=0 key=\"damp\" value=50 to put the damping between the two e
 
 step("Overlapping strings")
 note.add notes=[{s: 4, n: 59, l: 12, v: 72}, {s: 8, n: 66, l: 8, v: 68}]
-say "Three strings now ring together. Which of the earlier notes can you still hear under the last?"
+say "Three strings ring together. Which notes linger under the last?"
 say "Try a different final pitch in Notes, or shorten the low E to make space."
 
 step("Two plucks")
@@ -38,7 +38,7 @@ step("A string that listens")
 fx_string()
 design.use
 turn_on(2, 0, "MIX", 85)
-say "A second string now rings with the first. It is tuned to A. Which pluck sets it ringing more strongly?"
+say "A second string is tuned to A. Which pluck makes it ring more?"
 say "The program feeds each vibration back through a short delay. The time around the loop sets the pitch."
 
 step("Retune the string")

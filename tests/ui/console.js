@@ -507,6 +507,47 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(M.song, start);
     } finally { C.exec('transport.stop', {}); A.consoleReset(); A.setSong(start); H.frames(1); }
   };
+  T['console: guided studies share one action across the console, grid and touch'] = async () => {
+    const start=V.clone(M.song), lo=U.lo.on;
+    A.consoleReset();
+    try {
+      const parse=window.S88Spl.studyAction;
+      assert(!parse('song.init') && !parse('step.slide s=here.track') &&
+        !parse('step.slide s=0\nsong.init') && !parse('step.slide s=2 t=1'));
+      for (const on of [0,1]) {
+        C.exec('view.lores',{on});
+        V.startStudy('acid'); H.frames(1);
+        assert(K.dialog?.title==='START A STUDY');
+        H.clickId('dlg.b1');
+        await settle();
+        H.frames(2);
+        assert(A.studyGuide()?.actions[0].label==='D2 AT 1');
+        H.clickId('study.try0'); H.frames(1);
+        await run('lesson next');
+        const notes=()=>M.song.tracks[1].patterns[0].notes;
+        assert(notes()[0].n===38,'the next step uses the pitch the player chose');
+        await run('lesson next'); await run('lesson next');
+        assert(said().includes('Try step.slide s=2'));
+        assert(!A.studyGuide().text.includes('step.') && A.studyGuide().actions[0].label==='SLIDE 3');
+        assert(A.studyGuide().actions[0].hint===(on?'Tap SLIDE 3.':'Click slide on step 3.'));
+        assert(H.hit('study.try0').args.s===2 && H.hit(on?'lo.n.fl2':'st.slide'));
+        C.exec('step.slide',{s:1});
+        assert(A.studyGuide().text.includes('step 2. Try step 3.'));
+        C.exec('edit.undo'); H.frames(1);
+        const slide=()=>!!notes().find(n=>n.s===2).g, before=slide();
+        H.clickId('study.try0'); H.frames(1);
+        assert(slide()!==before && !A.studyGuide().wrong,'the button toggles the intended slide');
+        await run('lesson details');
+        assert(!A.studyGuide() && said().includes('Try step.slide s=2'));
+        if (on) assert(H.hit('lo.con.guide'));
+        await run('lesson focus');
+        assert(A.studyGuide()?.at===3 && slide()!==before,'same step and edit after switching');
+        await run('lesson stop');
+      }
+    } finally {
+      C.exec('transport.stop'); A.consoleReset(); C.exec('view.lores',{on:lo}); A.setSong(start); H.frames(1);
+    }
+  };
   T['console: lesson: a lesson runs a step at a time, each said, looping and one undo step; NEXT, AGAIN, BACK, SHOW, STOP; it goes on from the learner\'s notes'] = async () => {
     const start = V.clone(M.song); A.consoleReset();
     const pat = t => { const tr = M.song.tracks[t]; return tr.patterns[tr.cur || 0]; }, errs = () => U.console.log.filter(e => e.k === 'err').map(e => e.s);

@@ -474,6 +474,7 @@ interface S88AppApi {
   consoleReset(): void;
   consoleParts: { WORDS: Record<string, (w: string[], line: string) => any>, COMPLETE: Record<string, (w: string[]) => string[]>, out(s: string): void, err(s: string): void, trackHere(): number, runSpl(src: string, label: string): Promise<{ ok: boolean, out: string[], error?: string, line?: number }>, before: ((line: string) => boolean | Promise<boolean>)[], names(): string[], after: ((line: string) => void)[], reset: (() => void)[], links?: (ls: [string, string][]) => void };
   /** the lesson under way at the console (os/app/console-lesson.js), or null */
+  studyGuide():{text:string;actions:(StudyAction & {label:string;hint:string})[];progress:number;at:number;total:number;title:string;busy:boolean;wrong:boolean;track?:number}|null;
   lesson(): { name: string, hasContext: boolean, inContext: boolean, chip?: string, title: string, at: number, steps: number, step: string, words?: string[] } | null;
   /** the lesson under way left, as its STOP leaves it (a course opened: one at a time) */
   lessonStop(): void;

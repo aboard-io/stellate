@@ -31,13 +31,14 @@ track.rename t=1 value="ACID"
 preset.load for="patch" name="ACID BOX" t=1
 phrase.put t=1 bar=1 text="c2 ~ ~ ~"
 say "Listen to the low C. Leave a little space after it and count four beats."
-say "Try = d2 ~ ~ ~ to start on D. Choose NEXT to build a line from your note."
+# @try step.pitch s=0 n=38
 
 step("A LINE")
+# @view steps
 let first = firstpitch(notesof(1), 36)
 phrase.put t=1 bar=1 bars=1 style="intervals" text=notename(first) + " = +12 -12 +3 -3 +12 -5 -7 = +10 +2 -12 +3 +2 +2"
 say "Listen for the jumps of an octave. Tap the pulse under the faster notes."
-say "Choose SHOW. Replace one note with ~ and listen for the gap."
+say "Try switching a gate off. Can you keep the beat through the gap?"
 
 step("THE ACID MANGLE")
 track.select t=1
@@ -46,8 +47,8 @@ if mangleat(1, "ACID") < 0
 end
 mangle.param i=mangleat(1, "ACID") k="seed" value=7
 mangle.param i=mangleat(1, "ACID") k="density" value=40
-say "Acid adds notes as you play. Type trace 1. Listen to ORIGINAL, then NEXT STAGE. Which gaps fill in?"
-say "Try mangle.param i=0 k=\"seed\" value=12. Which version would you keep?"
+say "Acid fills gaps as the pattern repeats. Listen for a new rhythm."
+# @try mangle.param i=0 k="seed" value=12
 
 step("SLIDE AND ACCENT")
 track.select t=1
@@ -56,8 +57,9 @@ if mangleat(1, "SLIDE") < 0
 end
 mangle.param i=mangleat(1, "SLIDE") k="slide" value=40
 mangle.param i=mangleat(1, "SLIDE") k="accent" value=35
-say "A slide joins two pitches. An accent gives a note a brighter attack. Can you pick out each one?"
-say "Try step.slide s=2 on the third step or step.accent s=0 on the first."
+say "A slide joins pitches. An accent sharpens the attack. Try each one."
+# @try step.slide s=2
+# @try step.accent s=0
 
 step("THE FILTER MOVING")
 track.select t=1
@@ -70,9 +72,9 @@ end
 if not moving
   lane("CUTOFF", ramp(song.tracks[1].patterns[here.pattern].len, 18, 112))
 end
+say "The filter opens over one bar. When does the line sound brightest?"
 say "In Chicago, Phuture took an early tape of Acid Tracks to DJ Ron Hardy at the Music Box."
-say "The filter opens over one bar. Listen for high frequencies returning as the line repeats."
-say "Try lane.set j=0 s=4 v=120 to open it early on beat two."
+# @try lane.set j=0 s=4 v=120
 
 step("DRUMS UNDER IT")
 track.select t=0
@@ -81,7 +83,7 @@ if len(notesof(0)) == 0
   beat("FOUR", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x.", O: "..............x."}, 104, 78, 122, 1)
 end
 say "Clap on two and four. Can you keep that pulse while you follow the bass?"
-say "Type in track ACID to edit the bass again."
+# @try track.select t=1
 
 step("A SONG")
 part(0, "ACID ALONE", 4, [-1, song.tracks[1].cur, -1, -1, -1, -1, -1, -1])
@@ -89,5 +91,6 @@ part(1, "ACID", 8, [song.tracks[0].cur, song.tracks[1].cur, -1, -1, -1, -1, -1, 
 again(2, 0, 2)
 track.select t=1
 play("song")
-say "Four bars of bass, eight with drums, then two more on its own. Listen for the drums dropping out."
-say "Try section.bars k=1 bars=16. When do you want the drums to stop?"
+# @beats 56
+say "The drums enter after four bars. When do they drop out?"
+# @try section.bars k=1 bars=16

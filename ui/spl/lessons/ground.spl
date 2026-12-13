@@ -22,7 +22,7 @@ track.select t=3
 preset.load for="patch" name="PERC ORGAN" t=3
 track.rename t=3 value="MELODY"
 note.add notes=[{s: 0, n: 65, l: 16, v: 80}]
-say "In Purcell's Dido's Lament the bass descends in half steps. Our version leaves wider gaps."
+say "In Purcell's Dido's Lament the bass falls by half steps. Hear wider gaps here."
 say "The organ holds F. Which bass note makes that F feel most at rest?"
 
 step("Lean into the last beat")
@@ -32,5 +32,5 @@ say "F falls to E over the A. Try BACK and then NEXT to compare the two endings.
 
 step("Your melody")
 phrase.put t=3 bar=1 bars=1 text="f4 a4 g4 e4"
-say "Choose SHOW. Keep the first F and invent a different way back to it."
+say "Keep the first F. Find another way back to it."
 say "Try leaving a beat empty with ~ so the bass comes through."

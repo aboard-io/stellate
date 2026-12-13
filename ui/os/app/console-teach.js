@@ -19,28 +19,37 @@ const K = A.consoleParts; // (os/app/console.js: its words, its log, its session
 /** the lessons shipped with the screen: ui/spl/lessons/NAME.spl */
 const LESSONS = A.studies.map(s => s[0]);
 /** @typedef {{ name: string, label: string }} FollowUp */
-/** @typedef {{ title: string, src: string, play: string, words?: string[] }} Step */
+/** @typedef {{ title: string, src: string, play: string, actions: StudyAction[], view?:string, beats:number, track?:number, cue?:string, words?: string[] }} Step */
 /** the lesson under way: its steps, the one last run (-1: none yet), and the undo entry created by each step
- * @type {{ name: string, title: string, follow?: FollowUp, pre: string, steps: Step[], context: string[], contextAt?: number, at: number, marks: (HistoryEntry | null)[], promptAt: number, original: string } | null} */
+ * @type {{ name: string, title: string, follow?: FollowUp, pre: string, steps: Step[], context: string[], contextAt?: number, at: number, marks: (HistoryEntry | null)[], promptAt: number, original: string, guided?:boolean, heard?:number, previous?:number, track?:number, mistake?:string, busy?:boolean } | null} */
 let L = null;
 const links = (/** @type {[string, string][]} */ ls) => { if (K.links) K.links(ls); };
 
 /** a lesson's text cut into what runs before the first step and its steps @param {string} name @param {string} text */
 const parse = (name, text) => {
-  let title = name.toUpperCase(); /** @type {string[]} */ const pre = []; /** @type {{ title: string, lines: string[], play: string }[]} */ const steps = [];
+  let title = name.toUpperCase(); /** @type {string[]} */ const pre = []; /** @type {{ title: string, lines: string[], play: string, actions: StudyAction[], view?:string, beats:number }[]} */ const steps = [];
   /** @type {string[]} */ const context = [];
   for (const raw of String(text).replace(/\r/g, '').split('\n')) {
     const note = /^# @listen (.+)$/.exec(raw);
     if (note) { context.push(note[1]); continue; }
     let m = /^lesson\("(.*)"\)\s*$/.exec(raw); if (m) { title = m[1]; continue; }
-    m = /^step\("(.*)"\)\s*$/.exec(raw); if (m) { steps.push({ title: m[1], lines: [], play: 'loop' }); continue; }
+    m = /^step\("(.*)"\)\s*$/.exec(raw); if (m) { steps.push({ title: m[1], lines: [], play: 'loop', actions:[], beats:4 }); continue; }
     const st = steps[steps.length - 1];
+    if (st && /^# @view steps$/.test(raw)) { st.view="steps"; continue; }
+    const hint=/^# @beats (\d+)$/.exec(raw);
+    if (st && hint) { st.beats=Math.max(1,Number(hint[1])); continue; }
+    const action=/^# @try (.+)$/.exec(raw);
+    if (st && action) {
+      const item=window.S88Spl.studyAction(action[1]);
+      if (item) st.actions.push(item);
+      continue;
+    }
     m = /^play\("(loop|song|once|none)"\)\s*$/.exec(raw); if (m && st) { st.play = m[1]; continue; }
     (st ? st.lines : pre).push(raw);
   }
   const tag = /^# @course ([a-z][a-z0-9-]*) ([A-Z]{2,8})$/m.exec(text);
   const follow = tag && A.courses().includes(tag[1]) ? { name: tag[1], label: tag[2] } : undefined;
-  return { name, title, follow, context, pre: pre.join('\n'), steps: steps.map(s => ({ title: s.title, src: s.lines.join('\n'), play: s.play })) };
+  return { name, title, follow, context, pre: pre.join('\n'), steps: steps.map(s => ({ title: s.title, actions:s.actions, view:s.view, beats:s.beats, src: s.lines.join('\n'), play: s.play })) };
 };
 const fetchLesson = async (/** @type {string} */ name) => { const t = await window.S88L.fetchText('spl/lessons/' + name + '.spl'); return typeof t === 'string' ? parse(name, t) : null; };
 const looping = () => !!C.describe('transport.loop').on;
@@ -66,12 +75,19 @@ const runStep = async i => {
   const entry = top && top !== before ? top : null;
   if (!r.ok) { // (what it did before it stopped is taken back: a step is whole or not at all)
     if (entry) A.undo();
+    if (l.guided) openDetails();
     K.err('THE STEP COULD NOT RUN' + (r.line ? ' (LINE ' + r.line + ')' : '') + ': ' + r.error);
     links(/** @type {[string, string][]} */ ([['TRY AGAIN', 'lesson next'], ['BACK', 'lesson back'], ['LEAVE', 'lesson leave']])); return;
   }
-  l.marks[i] = entry; l.at = i; st.words = r.out.slice();
+  l.marks[i] = entry; l.at = i; st.cue=r.out[0]; st.words = r.out.slice();
+  for (const action of st.actions) {
+    const hint='Try '+action.source;
+    K.out(hint); st.words.push(hint);
+  }
+  st.track=U.track; l.track=U.track; l.heard=0; l.previous=undefined; l.mistake='';
   if (U.console.cur) { U.console.cur.at = 0; U.console.cur.sel = null; } // (the little roll: from the top)
   play(st.play); offer(); l.promptAt = U.console.n;
+  if (l.guided) focusStudy();
 };
 const noLesson = () => { K.err('NO LESSON UNDER WAY. lesson LISTS THEM'); };
 // History is bounded. An index can point at another edit after the oldest entry rolls off.
@@ -94,6 +110,90 @@ const studyChip = () => {
   }
   return null;
 };
+// Keep the typed form, the button and the highlighted control tied to one
+// action in the study. The guide never runs a suggestion on its own.
+function openDetails() {
+  if (L) L.guided=false;
+  if (U.lo?.on || !U.console.open) C.exec('console.open',{});
+}
+function focusStudy() {
+  const l=L, st=l?.steps[l.at];
+  if (!l || !st) return;
+  l.guided=true; l.track=st.track;
+  const video=l.name==='bounce', steps=st.view==='steps' || st.actions.some(a=>a.cmd.startsWith('step.'));
+  if (st.track!=null && M.song.tracks[st.track] && U.track!==st.track) C.exec('track.select',{t:st.track});
+  if (U.console.open && !U.lo?.on) C.exec('console.open',{});
+  U.roll.tool=0; U.roll.xs=0; U.roll.zx=0;
+  if (C.when('notes.view',{v:steps?1:0})) C.exec('notes.view',{v:steps?1:0});
+  const lane=st.actions.find(a=>a.cmd==='lane.set');
+  if (lane) C.exec('lane.tab',{j:lane.args.j});
+  if (U.lo?.on) {
+    U.lo.page=0; U.lo.sy=-1; U.lo.sx=0; U.lo.fit=1;
+    if (video) C.exec('lo.card',{card:'vid'});
+    else C.exec('lo.tab',{tab:'notes'});
+    C.exec('lo.view',{page:video?'vid':'notes',v:video?'pic':steps?'steps':'grid'});
+    if (steps) C.exec('lo.tool',{value:1});
+  } else if (C.get(video?'go.vid':'go.notes')) C.exec(video?'go.vid':'go.notes',{});
+}
+// Only count steps reported by the audio transport. A paused transport
+// cannot complete a listening prompt just because the window is open.
+const beforeStatus=M.onStatus;
+M.onStatus=st=>{
+  beforeStatus?.(st);
+  const l=L, step=l?.steps[l.at];
+  if (!l || !step || !l.guided || l.busy) return;
+  const t=M.transport;
+  if (!t.playing) { l.previous=undefined; return; }
+  const now=t.posSteps;
+  if (l.previous!=null) l.heard=Math.min(step.beats*4,(l.heard || 0)+Math.max(0,now-l.previous));
+  l.previous=now;
+};
+// The console preserves the typed form. Other views name the visible
+// control and count steps from one, just as the grid does.
+function present(/** @type {StudyAction} */ action) {
+  const {cmd,args:a}=action, step=Number(a.s)+1;
+  const verb=U.lo?.on?'Tap ':'Click ';
+  const button=(/** @type {string} */ label,/** @type {string} */ purpose)=>
+    ({...action,label,hint:verb+label+' '+purpose+'.'});
+  switch (cmd) {
+    case 'step.pitch': {
+      const pitch=M.noteName(a.n);
+      return {...action,label:pitch+' AT '+step,hint:'Drag the note on step '+step+' to '+pitch+'.'};
+    }
+    case 'step.slide': case 'step.accent': case 'step.gate': {
+      const name=cmd.slice(5), label=name.toUpperCase()+' '+step;
+      return {...action,label,hint:U.lo?.on?verb+label+'.':verb+name+' on step '+step+'.'};
+    }
+    case 'lane.set': {
+      const lane=M.song.tracks[U.track]?.patterns[A.patternIndex(U.track)]?.lanes?.[a.j];
+      return button('SET '+a.v,'to change '+(lane?.dst || 'lane '+(a.j+1))+' on step '+step);
+    }
+    case 'section.bars': return button(a.bars+' BARS','to resize scene '+(a.k+1));
+    case 'track.select': return button(M.song.tracks[a.t]?.name || 'TRACK '+(a.t+1),'to see that track');
+    case 'mangle.param': return button(a.k.toUpperCase()+' '+a.value,'and listen for the change');
+    default: return button(C.labelOf(cmd,a),'to try it');
+  }
+}
+A.studyGuide=()=>{
+  const l=L, st=l?.steps[l.at];
+  if (!l?.guided || !st || l.at<0 || (U.lo?.on?U.lo.sheet || (U.lo.tab!=='notes' && !(U.lo.tab==='more' && U.lo.card==='vid')):U.console.open || !['notes','vid'].includes(U.page))) return null;
+  const progress=Math.min(1,(l.heard || 0)/(4*st.beats));
+  const cue=st.cue || st.title, actions=st.actions.map(present);
+  const text=l.mistake || (progress===1 && st.actions.length ? actions.map(a=>a.hint).join(' ') : cue);
+  return {text,actions,progress,at:l.at,total:l.steps.length,title:st.title,busy:!!l.busy,wrong:!!l.mistake,track:l.track};
+};
+C.watchers.push((id,args)=>{
+  const l=L, st=l?.steps[l.at];
+  if (!l?.guided || l.busy || !st || !st.actions.length) return;
+  if (id==='edit.undo' || id==='edit.redo') { l.mistake=''; return; }
+  const candidates=st.actions.filter(a=>a.cmd===id);
+  const a=candidates.find(a=>a.args.s===args.s) || candidates[0];
+  if (!a || (id!=='track.select' && U.track!==st.track)) return;
+  const match=Object.entries(a.args).every(([k,v])=>args[k]===v);
+  l.mistake=match?'':id.startsWith('step.') && a.args.s!==args.s
+    ? 'That was step '+(args.s+1)+'. Try step '+(a.args.s+1)+'. Undo takes it back.'
+    : id==='track.select'?'':present(a).hint;
+});
 /** @type {FollowUp | undefined} */ let follow;
 const finishLinks = () => {
   /** @type {[string,string][]} */ const items = [['SAVE AS', 'lesson save'], ['PLAY', 'play'], ['STOP', 'stop'], ['STUDIES', 'lesson']];
@@ -105,13 +205,20 @@ const finishLinks = () => {
 };
 /** @type {Record<string, () => any>} */
 const DO = {
+  focus: () => { if (!L || L.at<0) return noLesson(); focusStudy(); offer(); L.promptAt=U.console.n; },
+  details: () => { if (!L) return noLesson(); openDetails(); DO.prompt(); },
   next: () => { const l = L; if (!l) return noLesson();
-    if (l.at >= l.steps.length - 1) { follow = l.follow; L = null; K.out(l.title + ': DONE. Save your piece or keep playing.'); finishLinks(); return; }
-    return runStep(l.at + 1); },
-  again: () => { const l = L; if (!l || l.at < 0) return noLesson(); const st = l.steps[l.at]; K.out('AGAIN: ' + st.title); play(st.play === 'none' ? 'loop' : st.play); offer(); l.promptAt = U.console.n; },
+    if (l.at >= l.steps.length - 1) { if (l.guided) openDetails(); follow = l.follow; L = null; K.out(l.title + ': DONE. Save your piece or keep playing.'); finishLinks(); return; }
+    if (l.busy) return;
+    l.busy=true;
+    return runStep(l.at + 1).finally(()=>{l.busy=false;}); },
+  again: () => { const l = L; if (!l || l.at < 0) return noLesson(); const st = l.steps[l.at]; l.heard=0; l.previous=undefined; K.out('AGAIN: ' + st.title); play(st.play === 'none' ? 'loop' : st.play); offer(); l.promptAt = U.console.n; },
   back: () => { const l = L; if (!l) return noLesson(); if (l.at < 0) { K.out('AT THE START OF ' + l.title); return offer(); }
-    if (!rewind(l.marks[l.at])) return offer();
+    if (l.busy) return;
+    if (!rewind(l.marks[l.at])) { if (l.guided) openDetails(); return offer(); }
+    l.heard=0; l.previous=undefined; l.mistake='';
     l.at--; K.out(l.at < 0 ? 'BACK AT THE START: NOTHING OF THE LESSON IS LEFT' : 'BACK TO ' + (l.at + 1) + ' OF ' + l.steps.length + ': ' + l.steps[l.at].title);
+    if (l.guided) { if (l.at>=0) focusStudy(); else openDetails(); }
     if (l.at >= 0) play(l.steps[l.at].play); else C.exec('transport.stop', {}); offer(); l.promptAt = U.console.n; },
   save: () => {
     if (!C.get('file.saveAs')) return K.err('Save this song from Files.');
@@ -156,6 +263,7 @@ const DO = {
   },
   leave: () => {
     if (!L) return noLesson();
+    if (L.guided) openDetails();
     K.out('KEEP leaves this piece open. RETURN brings back your previous song.');
     links([['KEEP', 'lesson stop'], ['RETURN', 'lesson return'], ['CONTINUE', 'lesson prompt']]);
   },
@@ -192,20 +300,23 @@ K.WORDS.lesson = async (/** @type {string[]} */ ws) => {
   if (!LESSONS.includes(w) && !Object.prototype.hasOwnProperty.call(DO, w)) return K.err('NO LESSON CALLED ' + w.toUpperCase() + '. Type lesson to browse.');
   if (DO[w]) return DO[w]();
   const song = M.song;
-  const l = await fetchLesson(w); if (!l || !l.steps.length) return K.err('NO LESSON CALLED ' + w.toUpperCase() + '. lesson LISTS THEM');
+  const guided=ws[1]==='guided';
+  if (guided) ws=[w,...ws.slice(2)];
+  const fail=(/** @type {string} */ message)=>{ if (guided) openDetails(); K.err(message); };
+  const l = await fetchLesson(w); if (!l || !l.steps.length) return fail('NO LESSON CALLED ' + w.toUpperCase() + '. lesson LISTS THEM');
   let copy;
   if (ws.length > 1) {
-    if (ws.length !== 2 || ws[1].toLowerCase() !== 'save') return K.err('Try lesson ' + w + ' save to save a copy first.');
-    if (song !== M.song) return K.err('Your song changed. Choose the study again.');
+    if (ws.length !== 2 || ws[1].toLowerCase() !== 'save') return fail('Try lesson ' + w + ' save to save a copy first.');
+    if (song !== M.song) return fail('Your song changed. Choose the study again.');
     try { copy = await window.S88L.saveSongCopy(); }
-    catch { return K.err('Could not confirm the copy. Your music is still open. Check Files or export a PNG.'); }
-    if (song !== M.song) return K.err('Saved ' + copy + '. Your music changed, so the study did not start.');
+    catch { return fail('Could not confirm the copy. Your music is still open. Check Files or export a PNG.'); }
+    if (song !== M.song) return fail('Saved ' + copy + '. Your music changed, so the study did not start.');
   }
   if (U.help.tut) C.exec('tutorial.stop',{});
   if (A.course && A.course()) await C.exec('course.stop', {}); // (one at a time: a course under way is left, as its STOP leaves it)
   Doc.sync();
   follow = undefined;
-  L = Object.assign(l, { original: JSON.stringify(M.song), at: -1, marks: /** @type {(HistoryEntry | null)[]} */ ([]), promptAt: -1 }); U.console.at.length = 0; // (the lesson chooses its tracks: out of any part)
+  L = Object.assign(l, { guided, original: JSON.stringify(M.song), at: -1, marks: /** @type {(HistoryEntry | null)[]} */ ([]), promptAt: -1 }); U.console.at.length = 0; // (the lesson chooses its tracks: out of any part)
   K.out(l.title + ': ' + l.steps.length + ' STEPS. Choose NEXT to continue or SHOW to edit the notes.');
   await runStep(0);
   if (copy) window.S88Host.say('Saved ' + copy + ' in Files');
@@ -356,7 +467,7 @@ K.WORDS.open = async (/** @type {string[]} */ ws) => {
 };
 // ---- Tab, after these words: what each could take next (nothing run, nothing chosen: a list to complete from)
 const lc = (/** @type {any} */ x) => String(x || '').toLowerCase();
-K.COMPLETE.lesson = w => w.length ? [] : LESSONS.concat(['stop', 'return', 'restore', 'source', 'context', 'prompt', 'chip', 'resume', 'save'], WAYS.map(x => x[1].split(' ')[1]));
+K.COMPLETE.lesson = w => w.length ? [] : LESSONS.concat(['focus','details','stop', 'return', 'restore', 'source', 'context', 'prompt', 'chip', 'resume', 'save'], WAYS.map(x => x[1].split(' ')[1]));
 K.COMPLETE.open = w => { const S = A.SPL_SHIPPED; if (w.length) return [];
   return ['run', 'show', 'chip', 'genres', 'picks'].concat(A.macroNames().map(name=>'macros/'+name), S.map(k => isLow(k.name)), S.flatMap(k => k.files.map(f => (k.kind ? k.kind + '/' : '') + f)), S.flatMap(k => k.files)); };
 K.COMPLETE.sound = w => {

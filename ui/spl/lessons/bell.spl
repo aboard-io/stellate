@@ -19,7 +19,7 @@ op.value k=3 key="level" value=0
 op.value k=2 key="level" value=0
 op.value k=0 key="level" value=0
 phrase.put t=2 bar=1 text="d4 ~ ~ ~"
-say "Hum the note after the strike. Oscillator B carries this pitch to your ears. It is the carrier."
+say "Hum the pitch after the strike. Oscillator B carries it. We call B the carrier."
 
 step("A second wave")
 op.value k=0 key="ratio" value=5
@@ -36,7 +36,7 @@ say "The carrier stays on D. The modulator now makes seven cycles while the carr
 step("Let it ring")
 env.value k=0 where="op" key="d" value=280
 env.value k=0 where="op" key="r" value=140
-say "How long does the bright edge last? The modulator fades while the carrier keeps ringing."
+say "The modulator fades first. How long does the carrier keep ringing?"
 say "Try env.value k=0 where=\"op\" key=\"d\" value=900 to stretch the strike."
 
 step("A call")

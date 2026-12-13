@@ -403,9 +403,10 @@ LO.frame = () => {
   } catch (err) { G.text(8, 60, 'ERROR: ' + /** @type {Error} */ (err).message, 'rec', 'small'); V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   try { transport(); } catch (err) { V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); }
   longPress();
+  V.studyStrip();
   if (V.courseCard) V.courseCard(); // a course's card, over any page (os/hires/course-card.js)
   // The open course fills the screen. Its own words already report the phase and Check.
-  if (!U.course.open || lo().tip) tipCard();
+  if ((!U.course.open && !window.S88App.studyGuide()) || lo().tip) tipCard();
   LO.drawMenu();
   if (K.dialog && (!K.dialog.input || !K.edit)) K.drawDialog();
   LO.drawKeyboard();

@@ -946,6 +946,27 @@
     return hint ? 'NO ' + m[1] + ' ' + m[2] + '. Did you mean ' + hint + '?' : message;
   }
 
+  // A study suggests a single action. Parse its arguments without running
+  // anything. Only these reversible controls may appear on the guide.
+  /** @type {S88SplApi['studyAction']} */
+  function studyAction(source) {
+    const p=parse(source), row=p.prog?.[0];
+    const allowed=/** @type {Record<string,string>} */ ({
+      'step.pitch':'s n','step.gate':'s','step.slide':'s','step.accent':'s',
+      'lane.set':'j s v','track.select':'t','section.bars':'k bars','mangle.param':'i k value'
+    });
+    if (!p.ok || p.prog?.length!==1 || row?.k!=='cmd' || !Object.hasOwn(allowed,row.id) ||
+        p.uses?.length || Object.keys(p.defs || {}).length) return null;
+    const keys=allowed[row.id].split(' ');
+    if (Object.keys(row.args).length!==keys.length || !keys.every(k=>{
+      const e=row.args[k];
+      return e?.k==='lit' && (row.id==='mangle.param' && k==='k'
+        ? typeof e.v==='string' && /^[a-z][a-z0-9_]*$/i.test(e.v)
+        : Number.isSafeInteger(e.v) && e.v>=0);
+    })) return null;
+    return {source,cmd:row.id,args:Object.fromEntries(keys.map(k=>[k,row.args[k].v]))};
+  }
+
   // Read a whole tutorial before starting it. No watched command, sample
   // argument or other line of contributed code runs while reading the file.
   /** @type {S88SplApi['tutorial']} */
@@ -1040,5 +1061,5 @@
     return info;
   }
 
-  window.S88Spl = { scope, nextIndent, nearby, metadata, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  window.S88Spl = { scope, nextIndent, nearby, metadata, studyAction, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
 })();

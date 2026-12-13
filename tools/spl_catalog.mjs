@@ -176,6 +176,8 @@ for (const path of programs) {
     else tutorials.push(t.value);
   }
   if (kind === 'lessons') {
+    for (const m of source.matchAll(/^# @try (.+)$/gm))
+      if (!ctx.window.S88Spl.studyAction(m[1])) fail('Invalid study action '+m[1]);
     const title = /^lesson\("([^"\n]+)"\)/m.exec(source)?.[1];
     const follow = source.split(/\r?\n/).filter(s => /^# @course\b/.test(s));
     if (follow.length) {

@@ -431,6 +431,7 @@ function conDraw(co, A, y0, lh, fy) {
     const title = (study.at + 1) + '/' + study.steps + '   ' + study.title + '   ' + study.step;
     const last = study.at === study.steps - 1;
     const actions = [
+      ['focus', 'GUIDE', 'studyNotes', 'Return to the listening guide'],
       ['leave', 'LEAVE', 'studyLeave', 'Choose which song to keep open'],
       ['back', 'BACK', 'studyBack', 'Undo this step and your edits since it began'],
       ['again', 'AGAIN', 'studyAgain', 'Hear this step again'],
@@ -552,7 +553,8 @@ function draw() {
     for (let i = h0; i < K.hits.length; ++i) { const h = K.hits[i]; if (h.layer || h.id === 'menu.bg') continue; if (h.x < PR.x - 1 || h.y < PR.y - 1 || h.x + h.w > PR.x + PR.w + 1 || h.y + h.h > PR.y + PR.h + 1) K.lint.set('bounds:' + h.id, { id: h.id, text: '(outside the page: ' + Math.round(h.x) + ',' + Math.round(h.y) + ' ' + Math.round(h.w) + 'x' + Math.round(h.h) + ')', need: Math.round(h.x + h.w), have: PR.x + PR.w }); }
     G.unclip();
   } catch (err) { typeof G.unclip === 'function' && G.g && G.g.restore && G.g.restore(); G.text(CR.x + 10, CR.y + 40, 'ERROR: ' + /** @type {Error} */ (err).message, 'rec'); V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
-  try { if (!U.help.tut) keyboard(); frontPanel(); tabRow(); statusBar(); consoleStrip(); } catch (err) { V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
+  try { if (!U.help.tut && !window.S88App.studyGuide()) keyboard(); frontPanel(); tabRow(); statusBar(); consoleStrip(); } catch (err) { V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
+  V.studyStrip();
   if (V.courseCard) V.courseCard(); // a course's card, over any page (os/hires/course-card.js)
   K.drawMenu();
   K.drawDialog();

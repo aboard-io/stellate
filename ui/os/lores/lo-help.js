@@ -108,6 +108,9 @@ function rows(ch, w) {
     para('Tap the amber prompt to find the control. Skip changes to Next when you finish each step. Close with X to work on your own.');
     for (const t of lessons) { R.push({head:t.title}); para(t.about); }
     if (H.step()) R.push({btn:{cmd:'tutorial.skip'}});
+    R.push({head:'LISTENING STUDIES'});
+    for (const [key,title] of window.S88App.studies)
+      R.push({btn:{cmd:'console.line',args:{value:'lesson '+key+' guided'},label:title,icon:'studyNotes',click:()=>V.startStudy(key)}});
     R.push({head:'MORE TUTORIALS IN HI-RES'});
     R.push({ btn: { cmd: 'view.lores', args: { on: 0 }, label: 'HI-RES' } });
     for (const t of H.tuts.filter(t=>!touchLesson(t))) { R.push({ head: t.title + ' (' + t.steps.length + ' STEPS)' }); para(t.about, 'g5'); }

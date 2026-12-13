@@ -413,6 +413,18 @@ Try [Organ](voices/organ.spl) on a melodic track. Choose **Use**, then **Live**.
 
 **Lessons** use `use "lesson"`, a title such as `lesson("ONE NOTE")` and a `step("Listen")` for each section. Add one line such as `# @study 15 Hear a melody against a held note.` The number sets the order in Learn. Choose a number between two existing lessons. Test the lesson with `lesson NAME` in the console.
 
+In Learn, the guide shows the first `say` line over the editor. Keep it short enough to read in two lines on a phone. Put longer explanations in later `say` lines. **More** opens the full text in the console. **Guide** returns to the same step with the player's edits.
+
+To suggest an edit, write the command once, as in [The Talking Bass](lessons/acid.spl).
+
+```spl
+# @try step.slide s=2
+```
+
+The console prints the command. The grid points to the third slide cell and the touch screen offers **Slide 3**. The same arguments drive the button and feedback. A suggestion runs only when the player tries it. Use literal arguments for step pitch, gate, slide, accent, lane values, track selection, scene length or a mangle parameter. The catalogue checks each suggestion.
+
+Step actions open Steps automatically. Use `# @view steps` to show it during listening alone. The progress bar follows playback for four beats by default. Set `# @beats 8` inside a step for a longer comparison. The bar measures listening time. Players can try an edit or move on. Test both `lesson acid` and `lesson acid guided`.
+
 A study can lead straight to a longer course. Add one line such as `# @course counterpoint FUX`. The first word after the tag names a file in [courses](courses). The second is a button label of two to eight uppercase letters. Choose **Finish** in [Two Voices](lessons/voices.spl), then **Fux**. The console saves a new copy in Files before opening the course. If the save fails or the song changes during the save, your piece stays open. Check Files before choosing **Retry**.
 
 For an optional listening note, add a short paragraph per `# @listen` line under the study description. Name the work or experiment, tell the player what to listen for, and explain how your piece differs. Link to the source in [Listening beside the score](../../docs/LISTENING.md). Check **Context** and **Step** while the example loops.
