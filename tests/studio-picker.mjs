@@ -14,10 +14,11 @@ try {
   await p.goto(url.href);
   await tap('part2');await tap('fewerSteps');
   await tap('play');await tap('studios');
-  await p.waitForSelector('#studio-tape:disabled');
+  await p.waitForSelector('#studio-pulse:disabled');
+  assert(await p.locator('#studio-tape').isEnabled());
   await shot('desk-busy');
   await tap('play');
-  await p.waitForSelector('#studio-tape:enabled');
+  await p.waitForSelector('#studio-pulse:enabled');
   await shot('desk');
   assert.deepEqual(await p.evaluate(()=>Array.from(S88K.lint.keys())),[]);
   await tap('studio-pulse');
@@ -27,6 +28,7 @@ try {
   assert.deepEqual(await p.evaluate(()=>[S88C.ctx().t,S88C.ctx().pat.len]),[2,15]);
   for (const id of ['tape','osc','grains']) {
     await tap('studios');await tap('studio-'+id);
+    await p.locator('#toolFull').tap();
     await p.waitForFunction(()=>window.S88V?.ready,null,{timeout:75000});
     await p.evaluate(()=>S88V.ready);
     await shot('desk-'+id);

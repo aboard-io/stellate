@@ -80,21 +80,10 @@ A.designEntry = (g, name, about, tool) => {
     if (!r.ok) { e.error = r.error; e.cost = 0; }
     return e;
   }
-  const nk = A.designKnobs(g), knobs = (g.knobs || []).slice(0, nk);
-  while (knobs.length < nk) knobs.push('P' + (knobs.length + 1));
-  const r = MC.compile(g, name);
-  const base = r.prog || { mc: MC.VERSION, name, lines: [], init: [], code: [] };
-  /** @type {MicroProg} */
-  const e = Object.assign({}, base, { name: String(name).toUpperCase().slice(0, 24), knobs, tool: 'MUSIC EFFECT', graph: g, cost: r.cost });
-  if (about) e.about = about;
-  if (g.defaults) e.defaults = g.defaults.slice(0, nk); // (where a USER insert playing it sets its knobs: the machine's effect's own settings)
-  if (!r.ok) { e.error = r.error; e.code = []; e.lines = []; e.init = []; e.cost = 0; } // (refused: the insert passes the track dry, and says why)
-  return e;
+  return A.effectEntry(g,name,about);
 };
 /** the knobs the open design has: a MUSIC EFFECT's four to sixteen, a mangle's and a voice's four, a picture's eight @param {CommandCtx} c */
 const knobsHere = c => c.voiceGraph ? 4 : toolNow() === 'MUSIC EFFECT' ? A.designKnobs(graphOf(c.s, U.design.prog)) : toolNow() === 'MANGLER' || toolNow() === 'VOICE' ? 4 : 8;
-/** (spec 72) a MUSIC EFFECT design's knobs: four, or as many as its highest KNOB asks (16 at most) @param {MicroGraph | null | undefined} g */
-A.designKnobs = g => Math.min(MC.NKNOB, Math.max(4, (g && g.knobs ? g.knobs.length : 0), ...((g && g.nodes) || []).filter(n => n.type === 'KNOB').map(n => 1 + Math.round(+((n.p || {}).knob || 0)))));
 const panelControl = window.S88Effect.panelControl;
 
 // Read declarations from the parser. Never run a draft command, function or import.

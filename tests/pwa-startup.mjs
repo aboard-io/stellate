@@ -33,6 +33,11 @@ try {
   await page.goto(url+'?studio=pulse');
   await page.waitForSelector('#pulse #swing');
   await page.locator('#studios').tap();
+  await page.locator('#studio-grains').tap();
+  await page.locator('#toolAdd').tap();
+  await page.waitForSelector('#toolKnob0');
+  await page.locator('#pattern').tap();
+  await page.locator('#studios').tap();
   await page.locator('#studio-loss').tap();
   await page.waitForSelector('#loss #send0');
   await page.locator('#send0').tap();

@@ -86,7 +86,7 @@ const shell=generated.get('index.html').toString().replace('data-build="dev"', '
 if (!shell.includes('data-build="'+version+'"')) throw Error('Missing build marker in index.html');
 // A direct link must also reach Acid without a query or a worker.
 for (const file of ['index.html','acid.html']) fs.writeFileSync(path.join(OUT,file),shell);
-const assets = ['./', ...files.filter(f => !f.startsWith('cards/')).filter(f => (!bundled.has(f) || f==='os/app/looper.js'))]; // (a card, THE GM CARD's 9 MB, is fetched when it is put in, then kept: not installed with the rest)
+const assets = ['./', ...files.filter(f => !f.startsWith('cards/')).filter(f => (!bundled.has(f) || ['os/app/looper.js','os/app/desk.js','os/app/studios.js','os/core/micro.js'].includes(f)))]; // (a card, THE GM CARD's 9 MB, is fetched when it is put in, then kept: not installed with the rest)
 const out = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")
   .replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)
   .replace(/const ASSETS = \[\]; \/\* @ASSETS \*\//, `const ASSETS = ${JSON.stringify(assets)}; /* @ASSETS */`);

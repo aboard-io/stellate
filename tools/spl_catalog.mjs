@@ -67,7 +67,11 @@ for (const path of programs) {
       if (!expected.delete(card.id) || ![12,24].every(n=>artwork.iconSizes(card.icon).includes(n)) ||
           ![card.title,card.about].every(v=>typeof v==='string' && v.trim()) || card.title.length>12)
         fail('Check the editor studio id, title, description and 12/24 px icon for '+card.id);
-      if (card.id==='loss') {
+      if (card.id!=='loss') {
+        if (!Array.isArray(card.tools) || !card.tools.length || new Set(card.tools).size!==card.tools.length ||
+            card.tools.some(name=>typeof name!=='string'|| !/^[A-Z0-9 ]{1,24}$/.test(name)))
+          fail('List distinct chip tool names for '+card.id);
+      } else {
         const tabs=new Set(['sends','machine','motion']);
         if (!Array.isArray(card.tabs) || card.tabs.some(t=>!tabs.delete(t.id) ||
             typeof t.label!=='string' || !t.label.trim() || t.label.length>10 ||

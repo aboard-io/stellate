@@ -360,13 +360,75 @@ window.studioReady=(async () => {
     if (panel) surface.root.scrollTop=0;
     else surface.reveal('section'+index());
   }
+  const cards=A.editorStudios.filter(c=>c.tools);
+  let card,toolName,loading=false;
+  function choosePart(track) {
+    disarm(); t=track; expanded=true; pin();
+    surface.closePicker();
+  }
+  async function openTools(info) {
+    if (record || resetting || loading) return;
+    panel='tools'; card=info; toolName=info.tools[0];
+    surface.closePicker(); surface.root.scrollTop=0;
+    loading=dirty=true;
+    try {
+      await A.loadStudioTools();
+      toolName=info.tools.find(name=>A.studioOn({name,t}))||toolName;
+    } catch {
+      if (panel==='tools') {panel='studios';notice('Could not load tools. Try again.');}
+    } finally {loading=false;dirty=true;}
+  }
+  function tools() {
+    if (loading) return text('Loading the chip controls...');
+    const family=A.STUDIOS.find(c=>c.id===card.id);
+    row([btn('pattern','Pattern',()=>{panel='';expanded=true;surface.reveal('part'+t);},null,false,{icon:'left'}),
+      btn('toolMenu',card.title,studios,true,false,{icon:card.icon,iconSize:24}),
+      btn('toolFull','Editor',()=>full(card.id),null,A.playing()||saving,{icon:'right',tip:'Stop to open a copy in the full editor'})],40);
+    row(spec.parts.map(({track,label})=>btn('toolPart'+track,label,()=>choosePart(track),t===track)));
+    text('Changes affect '+partLabel()+' in every section.');
+    if (card.tools.length>1) grid(card.tools.map((name,i)=>{
+      const active=A.studioOn({name,t});
+      return btn('toolChoice'+i,name,()=>{toolName=name;},name===toolName,false,
+        {font:'small',icon:active?'check':null,tip:name+(active?', on this track':'')});
+    }),2);
+    const f=family.tools.find(o=>o.name===toolName);
+    if (!f) return text('Unknown tool in '+card.title+'.');
+    text(card.tools.length===1?toolName+' / '+f.tip:f.tip);
+    const args={t,name:toolName}, slot=A.studioSlot(args);
+    const list=A.inserts(M.song.tracks[t]);
+    if (slot<0) {
+      const ready=C.can('studio.put',args);
+      row([btn('toolAdd','Add '+toolName,()=>{C.exec('studio.put',args);pin();},null,!ready,{icon:'plus',primary:true})],40);
+      if (!ready) text(C.whyNot('studio.put',args));
+    } else {
+      const insert=list[slot],enabled=insert.on!==0;
+      row([btn('toolBypass',enabled?'On':'Bypassed',()=>C.exec('insert.bypass',{t,slot}),enabled,false,{icon:'power'}),
+        btn('toolRemove','Remove',()=>C.exec('studio.put',args),null,false,{icon:'trash'})]);
+      const knobs=window.S88D.insertParams(insert,M.song);
+      knobs.forEach(({label,min=0,max=100,def},k)=>row([
+        {id:'toolKnob'+k,...C.bind('insert.param',{t,slot,k},{label,min,max,def})}
+      ],42));
+    }
+    if (list.length) {
+      text('Signal order / '+list.length+' of 3 slots');
+      list.forEach((x,i)=>{
+        const name=x.type==='USER'?M.song.micro?.[x.prog]?.name:x.type;
+        const group=x.type==='USER' && cards.find(c=>c.tools.some(n=>name===n||name?.startsWith(n+' ')));
+        row([btn('toolSlot'+i,(i+1)+'  '+name,()=>{
+          card=group; toolName=group.tools.find(n=>n===name||name.startsWith(n+' '));
+          surface.root.scrollTop=0;
+        },i===slot,!group,{font:'small'}),
+        btn('slotPower'+i,'',()=>C.exec('insert.bypass',{t,slot:i}),x.on!==0,false,{icon:'power',width:44,tip:'Bypass '+name})]);
+      });
+    }
+  }
   function studioPicker() {
     const busy=A.playing() || record || saving || resetting;
     const ready=!busy && storage;
     text(!storage?'Draft unavailable. Use Save before leaving.':saving?'Wait for Save to finish.':
-      busy?'Stop playback before changing studios.':'Each loop app keeps its draft. Switching clears Undo.');
+      busy?'Stop to switch songs. Track tools stay available.':'Each loop app keeps its draft. Switching clears Undo.');
     const apps=A.splStudios.map(id=>({id,...A.splMetadata['studios/'+id]}));
-    const buttons=(cards,editor)=>grid(cards.map(({id,title,icon,about})=>{
+    const buttons=items=>grid(items.map(({id,title,icon,about})=>{
       const current=id===slug;
       return btn('studio-'+id,title,()=>{
         if (current) return studios();
@@ -374,16 +436,16 @@ window.studioReady=(async () => {
         persist();
         if (!storage) return notice('Draft unavailable. Use Save first.');
         remember();
-        if (editor) return full(id);
         location.assign('?studio='+id+(id==='loss'?'&from='+slug:''));
-      },current,!current && !ready,{icon,iconSize:24,tip:title+(current?', current':editor?', full editor':'')+'. '+about});
+      },current,!current && !ready,{icon,iconSize:24,tip:title+(current?', current':'')+'. '+about});
     }),2,44);
     const loss=A.editorStudios.find(c=>c.id==='loss');
-    buttons(apps,false);
+    buttons(apps);
     text('Loss / Record loops from a copy of this song');
-    buttons([loss],false);
-    text('Full editor / Open a copy of this song');
-    buttons(A.editorStudios.filter(c=>c!==loss),true);
+    buttons([loss]);
+    text(record?'End the take to edit effects.':'Shape '+partLabel()+' while the song plays');
+    grid(cards.map(info=>btn('studio-'+info.id,info.title,()=>openTools(info),null,record||resetting||loading,
+      {icon:info.icon,iconSize:24,tip:info.title+'. '+info.about})),2,44);
     text('Tap the selected studio to return to your song.');
   }
   async function full(studio) {
@@ -853,6 +915,7 @@ window.studioReady=(async () => {
   function song(inlineSections) {
     const parts=M.song.sections,k=index(), playing=sounding();
     if(panel==='studios') return studioPicker();
+    if(panel==='tools') return tools();
     if(panel==='files') fileList();
     if (voices.length) row([btn('harmony',A.keyName()+'   /   Chords',()=>{panel=panel==='harmony'?'':'harmony';surface.closePicker();},panel==='harmony',false,{icon:'piano'})]);
     if(panel==='harmony') harmony();
@@ -901,8 +964,12 @@ window.studioReady=(async () => {
     text(storage?'Draft on this device':preview?'Preview / Save to keep':'Use Save to keep edits');
     row([btn('fresh','New',()=>reset()),btn('full','Full editor',full)]);
   }
-  let last;
+  let last,wasTools=false;
   function tick() {
+    // The oscillator bank can sound without notes. Match the editor's
+    // audition boundary while keeping live playback continuous.
+    if (wasTools && panel!=='tools' && !A.playing()) M.allOff();
+    wasTools=panel==='tools';
     const now=[A.playing(),sounding(),M.playSteps,M.status?.playPass,M.status?.chordProg,M.status?.chordIndex,M.status?.heldNotes?.[t],A.chart().state].join('/');
     if (last!==now) {
       last=now; dirty=true;
@@ -915,5 +982,7 @@ window.studioReady=(async () => {
   if (index()>0) surface.reveal('section'+index());
   focusSection();
   Doc.listeners.push(changed);
+  const requested=cards.find(c=>c.id===new URLSearchParams(location.search).get('tools'));
+  if (standalone && requested) await openTools(requested);
   persist(); tick();
 })().finally(() => document.body.classList.remove('studio-loading'));

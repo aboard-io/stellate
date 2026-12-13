@@ -1,0 +1,72 @@
+// Keep one running song while switching chip controls. No demo or bank is needed.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const browser=await chromium.launch();
+try {
+  const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
+  const errors=[],paths=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('console',m=>{if (m.type()==='error') errors.push(m.text());});
+  p.on('request',r=>paths.push(new URL(r.url()).pathname));
+  p.setDefaultTimeout(9000);
+  const tap=async id=>{
+    await p.locator('#'+id).tap();
+    await p.waitForTimeout(65);
+  };
+  const values=()=>p.evaluate(()=>S88App.inserts(S88.song.tracks[2]).map(x=>[S88.song.micro[x.prog].name,x.on,x.p[0]]));
+  await p.goto(new URL('?studio=acid',process.argv[2]||'http://localhost:8088/').href);
+  await tap('part2');await tap('play');await tap('studios');
+  assert(!paths.includes('/os/core/micro.js'));
+  await p.evaluate(()=>{
+    const off=S88.allOff;
+    window.hush=0;
+    S88.allOff=()=>{window.hush++;return off();};
+  });
+  await tap('studio-tape');
+  await p.waitForSelector('#toolAdd');
+  assert.deepEqual(await values(),[]);
+  assert(await p.evaluate(()=>S88App.playing()));
+  assert(await p.evaluate(()=>S88App.editorStudios.filter(c=>c.tools).every(c=>{
+    const tools=S88App.STUDIOS.find(f=>f.id===c.id).tools;
+    return c.tools.length===tools.length && c.tools.every(name=>tools.some(t=>t.name===name));
+  })));
+  await tap('toolAdd');
+  assert.deepEqual(await values(),[['TAPE LOOP',1,55]]);
+  const box=await p.locator('#toolKnob0').boundingBox();
+  await p.touchscreen.tap(box.x+box.width*.8,box.y+20);
+  await p.waitForFunction(()=>S88App.inserts(S88.song.tracks[2])[0].p[0]===80);
+  await tap('undo');assert.equal((await values())[0][2],55);
+  await tap('redo');assert.equal((await values())[0][2],80);
+  await tap('toolBypass');assert.equal((await values())[0][1],0);
+  await tap('toolMenu');await tap('studio-grains');await tap('toolAdd');
+  await tap('toolMenu');await tap('studio-osc');await tap('toolChoice3');await tap('toolAdd');
+  await tap('toolChoice1');
+  assert(await p.locator('#toolAdd').isDisabled());
+  assert(await p.evaluate(()=>S88App.playing()));
+  assert.equal(await p.evaluate(()=>window.hush),0);
+  await tap('play');
+  const before=await p.evaluate(()=>window.hush);
+  await tap('pattern');
+  assert.equal(await p.evaluate(()=>window.hush),before+1);
+  await tap('studios');await tap('studio-osc');
+  const saved=await values();
+  assert.deepEqual(saved.map(v=>v[0]),['TAPE LOOP','GRAIN CLOUD','OCTAVE FILTERS']);
+  await tap('toolSlot1');await tap('toolRemove');
+  assert.deepEqual((await values()).map(v=>v[0]),['TAPE LOOP','OCTAVE FILTERS']);
+  await tap('undo');assert.deepEqual(await values(),saved);
+  await tap('save');
+  await p.waitForFunction(()=>document.querySelector('#acid').getAttribute('aria-description').includes('in Files'));
+  assert.deepEqual(paths.filter(f=>/\.wav$|\/video\/|river\.json|dmaos-/.test(f)),[]);
+  assert.equal(paths.filter(f=>f==='/os/core/micro.js').length,1);
+  await p.reload();
+  await p.waitForSelector('#acid #studios');
+  assert.deepEqual(await values(),saved);
+  await tap('open');await tap('file0');await tap('replace');await tap('confirm');
+  await p.waitForSelector('#acid #part2');
+  assert.deepEqual(await values(),saved);
+  await p.goto(new URL('?studio=acid&tools=grains',p.url()).href);
+  await tap('toolPart2');await p.waitForSelector('#toolKnob0');
+  assert.deepEqual(await values(),saved);
+  assert.deepEqual(errors,[]);
+  console.log('Live chip tools, three slots, knob edits, bypass, undo, disk and draft recall passed');
+} finally {await browser.close();}

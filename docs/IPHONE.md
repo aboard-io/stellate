@@ -15,16 +15,31 @@ the [native app and Audio Unit](#2-the-xcode-way-an-ios-app-and-an-audio-unit).
 ### Switch studios
 
 Tap the little instrument immediately left of **Sections**. You can look
-while the song plays. Stop playback before switching. Tap the highlighted
+while the song plays. Stop playback before leaving the song. Tap the highlighted
 instrument to go back without leaving the current studio.
 
 **Acid** and **Pulse** each reopen their own draft. Switching clears Undo.
 The floppy disk saves a named copy in **Files**.
 
-**Tape**, **Oscillator** and **Grains** open a copy of the current
-song in the full editor. Save your changes there if you want to keep them.
-The phone draft stays separate. In the full editor's touch view, choose
-**More → Studios → All** to see the choices again.
+### Shape a part while it plays
+
+In Acid or Pulse, choose a part and tap the instrument beside **Sections**.
+Open [Tape](https://3.stellate.app/?studio=acid&tools=tape),
+[Oscillator](https://3.stellate.app/?studio=acid&tools=osc) or
+[Grains](https://3.stellate.app/?studio=acid&tools=grains). These links
+open the tools on your Acid draft. The picker stays in the current song.
+
+1. Choose a tool and tap **Add**. It affects the selected track in every
+   section. Just looking through the tools leaves the song alone.
+2. Drag a slider. Tap **On** to bypass the tool, then **Bypassed** to
+   compare it with the same settings. **Remove** frees a slot.
+3. Scroll to **Signal order**. Tap any of the three slots in use to edit
+   that tool. **Pattern** returns to the notes without stopping playback.
+
+The song keeps the chip programs and their settings. Stop playback and tap
+**Editor** to open a copy in the full editor for sample keyboards and
+studies. In the full editor's touch view, choose **More → Studios → All**
+to see the choices again.
 
 ### Try Loss Studio
 

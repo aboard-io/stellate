@@ -438,7 +438,7 @@ interface S88AppApi {
   splPictureSources:{file:string;cost:number}[];
   splBackdrops:{seed?:number;preset?:number;file:string;name:string;gen:string;speed:number;knobs:number[]}[];
   clipTools: {name:string; args:CommandArgs; controls?:{key:keyof VidMangle;label:string;min:number;max:number;initial:number|null;options?:string[]}[]}[];
-  editorStudios: {id:string;title:string;icon:string;about:string;tabs?:{id:string;label:string;hint:string}[]}[];
+  editorStudios: {id:string;title:string;icon:string;about:string;tools?:string[];tabs?:{id:string;label:string;hint:string}[]}[];
   splStudios: string[];
   splFiles: Record<string, string[]>;
   wipePath(id:number):string;
@@ -534,6 +534,8 @@ interface S88AppApi {
   /** a graph compiled into what the song keeps: the program with its graph, knobs, price and error */
   designEntry(g: MicroGraph, name: string, about?: string, tool?: string): MicroProg;
   /** (spec 72) how many knobs a design shows: 4 to 16, past the highest KNOB it reads */
+  effectEntry(g:MicroGraph,name:string,about?:string):MicroProg;
+  studioSlot(a:CommandArgs):number;
   designKnobs(g: MicroGraph): number;
   /** the design's program, listed a step a line */
   designCost(p:MicroProg):number;

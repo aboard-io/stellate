@@ -97,7 +97,11 @@ supplies its own name, description and 12 and 24 pixel artwork through
 other studios or their sounds.
 
 [editorstudios()](../libraries/studios.spl) supplies the other four destinations.
-Tape, Oscillator and Grains open the current song in the full editor. Loss
+Tape, Oscillator and Grains list the chip tools to show on the current
+track. Rearrange the names in a card's `tools` list to change their order.
+The controls come from the graph's knob names and defaults. Each tool
+uses one of the track's three insert slots. Use `?studio=acid&tools=tape`
+to go straight to Tape. Opening the panel leaves the song unchanged. Loss
 has its own phone player. Its three tabs get their order, names and hints
 from the same table. The [machine controls](../loss/machines.spl) and
 [LFO](../loss/motion.spl) are shared with the full editor. Keep the IDs

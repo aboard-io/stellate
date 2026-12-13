@@ -88,9 +88,12 @@ end
 # Choosing one opens its controls. Nothing is inserted or recorded.
 def editorstudios()
   return [
-    {id: "tape", title: "Tape", icon: "studioTape", about: "Change playback speed, pitch and tape wear."},
-    {id: "osc", title: "Oscillator", icon: "studioOsc", about: "Tune a bank of oscillators and shape the sound with filters."},
-    {id: "grains", title: "Grains", icon: "studioGrains", about: "Scatter tiny fragments of a recording."},
+    {id: "tape", title: "Tape", icon: "studioTape", about: "Change playback speed, pitch and tape wear.",
+      tools: ["TAPE LOOP", "WOW AND FLUTTER", "GENERATION LOSS"]},
+    {id: "osc", title: "Oscillator", icon: "studioOsc", about: "Tune a bank of oscillators and shape the sound with filters.",
+      tools: ["OSCILLATOR BANK", "WOBBULATOR", "RING MODULATOR", "OCTAVE FILTERS", "ECHO CHAMBER", "PLATE"]},
+    {id: "grains", title: "Grains", icon: "studioGrains", about: "Scatter tiny fragments of a recording.",
+      tools: ["GRAIN CLOUD"]},
     {id: "loss", title: "Loss", icon: "studioLoss", about: "Send tracks to four loops and listen as each copy changes.",
       tabs: [
         {id: "sends", label: "Tracks", hint: "Raise a track send to feed this loop."},

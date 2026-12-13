@@ -35,7 +35,7 @@ self.addEventListener('install', e => {
       await c.put(file,response);
     }));
     const files=ASSETS.filter(file=>!roms.includes(file) && (!studio ||
-      /^(?:\.\/|index.html|manifest.webmanifest|os\/app\/looper\.js|os\/toolkit\/studio\.css|(?:model|bridge|web-backend|midi-io|s88engine|worklet|clockin|studio)\.js|s88engine\.wasm|presets\/(?:patches|kits)\.json|spl\/libraries\/studio.spl)$/.test(file) ||
+      /^(?:\.\/|index.html|manifest.webmanifest|os\/(?:app\/(?:looper|studios|desk)|core\/micro)\.js|os\/toolkit\/studio\.css|(?:model|bridge|web-backend|midi-io|s88engine|worklet|clockin|studio)\.js|s88engine\.wasm|presets\/(?:patches|kits)\.json|spl\/libraries\/studio.spl)$/.test(file) ||
       /^(?:fonts|icons|studios|spl\/studios)\//.test(file)));
     // in pieces, so one slow file does not hold the rest; any file missing fails the install (and the old one stays)
     for (let i = 0; i < files.length; i += 8) await c.addAll(files.slice(i, i + 8).map(a => new Request(a, { cache: 'reload' })));
