@@ -17,6 +17,10 @@ A.splInspect = (src, mode = 'script') => {
   if (mode==='script' && parsed.ok) {
     const guide=P.tutorial(parsed,'draft',host.has,host.inspect);
     if (guide && !guide.ok) Object.assign(parsed,guide);
+    if (parsed.ok && parsed.uses?.includes('studio')) {
+      const issue=A.studioIssue(parsed);
+      if (issue) Object.assign(parsed,{ok:false,...issue});
+    }
   }
   if (mode === 'genre' && parsed.ok) {
     for (const [name, def] of Object.entries(parsed.defs || {})) {
@@ -100,9 +104,41 @@ const tutorialSource = src => /^(?:\s|#[^\n]*\n)*tutorial\s*\(/.test(src);
 // nested calls and comments. Cache the last caret position across frames.
 /** @type {{src:string,caret:number,mode:SplEditorMode,hint:string}|undefined} */
 let lastCall;
+// A constructor's first argument identifies the control. Find the containing
+// list to distinguish the drum and bass tools even in an unfinished map.
+/** @param {string} before */
+function studioArgument(before) {
+  const match=/\b(\w+)\s*\(\s*(?:"(\w*)"?)?$/.exec(before);
+  if (!match || !Object.values(A.studioControls).some(r=>r.fn===match[1])) return null;
+  const kinds=P.paint(before);
+  if (kinds[match.index]===3 || kinds[match.index]===4) return null;
+  const scope=P.scope(before.slice(0,before.lastIndexOf('\n')+1));
+  if (!scope.imports.includes('studio') || scope.funcs.includes(match[1])) return null;
+  let depth=0;
+  for (let i=match.index-1;i>=0;i--) {
+    if (kinds[i]===3 || kinds[i]===4) continue;
+    if (before[i]===']') depth++;
+    if (before[i]!=='[') continue;
+    if (depth) {depth--;continue;}
+    const name=/(\w+)\s*:\s*$/.exec(before.slice(0,i))?.[1];
+    const rule=name && A.studioControls[name];
+    if (!rule || rule.fn!==match[1]) return null;
+    return {name,rule,word:match[2],choices:rule.allowed.map(String)};
+  }
+  return null;
+}
+
 /** @param {string} src @param {number} caret @param {SplEditorMode} mode */
 function callHint(src,caret,mode) {
   const parsed=A.splInspect(src,mode);
+  const control=mode==='script' && studioArgument(src.slice(0,caret));
+  if (control && (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text'))) {
+    const {name,rule,word,choices}=control;
+    if (name==='sliders' && choices.includes(word)) return word+'   '+C.tipOf('patch.value',{key:word});
+    if (name==='parts') return '0 drums   1 and 2 mono voices';
+    if (name==='sends') return '0 delay   1 ensemble   2 reverb';
+    return rule.fn+'   '+choices.join('  ');
+  }
   const atDot=src[caret-1]==='.' && parsed.line===src.slice(0,caret).split('\n').length;
   if (!parsed.ok && !parsed.continuation && !atDot) return '';
   const before=src.slice(0,caret), kinds=P.paint(before);
@@ -183,6 +219,15 @@ A.splComplete = (src, caret, mode = 'script') => {
     if (hits.length) return {insert:A.splCommonPrefix(hits).slice(word.length),list:hits.length>1?hits:[]};
     const match=P.nearby(word,commands);
     return match ? {insert:match,replace:word.length,list:[]} : none;
+  }
+  if (mode==='script' && kind===3 && head.endsWith('"')) {
+    const control=studioArgument(src.slice(0,caret));
+    if (control && control.word===word) {
+      const hits=control.choices.filter(key=>key.startsWith(word));
+      if (hits.length) return {insert:A.splCommonPrefix(hits).slice(word.length),list:hits.length>1?hits:[]};
+      const match=P.nearby(word,control.choices);
+      if (match) return {insert:match,replace:word.length,list:[]};
+    }
   }
   if (kind === 3 || kind === 4) return none;
   if (mode === 'genre' && /^\s*def\s+$/.test(head)) {

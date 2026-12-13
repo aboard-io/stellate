@@ -185,7 +185,7 @@
     let p = 0;
     const peek = () => tk[p], next = () => tk[p++];
     const is = (/** @type {string} */ v) => peek() && (peek().t === 'op' || peek().t === 'id') && peek().v === v;
-    const want = (/** @type {string} */ v) => { if (!is(v)) throw spErr(line, 'WANTED ' + v); ++p; };
+    const want = (/** @type {string} */ v) => { if (!is(v)) throw spErr(peek()?.line || tk[p-1]?.line || line, 'WANTED ' + v); ++p; };
     /** the parts after a name or a value: [i] and .name @param {any} base @returns {any} */
     function postfix(base) {
       /** @type {any[]} */ const path = [];
@@ -196,7 +196,7 @@
     }
     /** @returns {any} */
     function atom() {
-      const t = next(); if (!t) throw spErr(line, 'AN EXPRESSION ENDS TOO SOON');
+      const t = next(); if (!t) throw spErr(t?.line || line, 'AN EXPRESSION ENDS TOO SOON');
       if (t.t === 'num' || t.t === 'str') return { k: 'lit', v: t.v };
       if (t.t === 'op' && t.v === '(') { const e = bin(0); want(')'); return postfix(e); }
       if (t.t === 'op' && t.v === '-') return { k: 'neg', a: atom() };
@@ -204,8 +204,8 @@
       if (t.t === 'op' && t.v === '{') {
         /** @type {[string, any][]} */ const kv = [];
         while (!is('}')) {
-          const k = next(); if (!k || (k.t !== 'id' && k.t !== 'str') || (k.t === 'id' && k.v.includes('.'))) throw spErr(line, 'A MAP\'S NAMES ARE WORDS OR "STRINGS"');
-          if (BAD_KEYS.has(k.v)) throw spErr(line, 'NO NAME ' + k.v); want(':'); kv.push([k.v, bin(0)]); if (!is('}')) want(',');
+          const k = next(); if (!k || (k.t !== 'id' && k.t !== 'str') || (k.t === 'id' && k.v.includes('.'))) throw spErr(k?.line || line, 'A MAP\'S NAMES ARE WORDS OR "STRINGS"');
+          if (BAD_KEYS.has(k.v)) throw spErr(k.line || line, 'NO NAME ' + k.v); want(':'); kv.push([k.v, bin(0)]); if (!is('}')) want(',');
         }
         ++p; return postfix({ k: 'map', kv });
       }
@@ -215,7 +215,7 @@
         if (t.v === 'none') { return { k: 'lit', v: null }; }
         if (is('(')) { // a function: one of FUNCS, or the script's own
           ++p; const args = []; if (!is(')')) { args.push(bin(0)); while (is(',')) { ++p; args.push(bin(0)); } } want(')');
-          if (t.v.includes('.') || KEYWORDS.has(t.v)) throw spErr(line, 'NO FUNCTION ' + t.v.toUpperCase());
+          if (t.v.includes('.') || KEYWORDS.has(t.v)) throw spErr(t?.line || line, 'NO FUNCTION ' + t.v.toUpperCase());
           if (FUNCS.has(t.v)) return postfix({ k: 'fn', f: t.v, args });
           return postfix({ k: 'call', f: t.v, args });
         }
@@ -223,20 +223,22 @@
         const parts = t.v.split('.');
         if (parts[0] === 'song') return postfix({ k: 'read', path: parts.slice(1) });
         if (parts[0] === 'here') { return postfix({ k: 'read', path: parts.slice(1), here: true }); }
-        if (KEYWORDS.has(parts[0])) throw spErr(line, parts[0].toUpperCase() + ' IS A RESERVED WORD, NOT A NAME');
+        if (KEYWORDS.has(parts[0])) throw spErr(t?.line || line, parts[0].toUpperCase() + ' IS A RESERVED WORD, NOT A NAME');
         if (parts.length > 1) { return postfix({ k: 'get', a: { k: 'var', n: parts[0] }, path: parts.slice(1) }); }
         return postfix({ k: 'var', n: t.v });
       }
-      throw spErr(line, 'WHAT IS ' + String(t.v) + '?');
+      throw spErr(t?.line || line, 'WHAT IS ' + String(t.v) + '?');
     }
     /** @param {number} min @returns {any} */
     function bin(min) {
+      const start=peek()?.line;
       let a = atom();
       for (;;) {
         const t = peek(); if (!t || (t.t !== 'op' && t.t !== 'id')) break;
         const pr = /** @type {Record<string, number>} */ (PREC)[t.v]; if (pr == null || pr <= min) break;
         ++p; a = { k: 'bin', o: t.v, a, b: bin(pr) };
       }
+      if (start) a.line=start;
       return a;
     }
     const e = bin(0);
@@ -273,6 +275,7 @@
         // An open bracket continues an expression on the next line.
         const open = /** @type {{open:string,close:string,line:number}[]} */ ([]);
         brackets(tk,line,open);
+        if (open.length) tk=tk.slice();
         while (open.length) {
           if (++n >= lines.length) {
             const last=open[open.length-1];
@@ -280,7 +283,9 @@
           }
           const more = tokens(lines[n], n + 1);
           brackets(more,n+1,open);
-          tk=tk.concat(more);
+          // Tokens are cached by line text. Only the parser's private
+          // continuation tokens can carry a physical source position.
+          for (const token of more) tk.push({...token,line:n+1});
         }
         if (!tk.length) continue;
         const top = stack[stack.length - 1], add = (/** @type {any} */ s) => { s.line = line; top.body.push(s); return s; };
@@ -555,6 +560,7 @@
     const V = (/** @type {string} */ n) => { names.add(n); return 'v_' + n; };
     /** an expression @param {any} e @param {number} L @param {boolean} [bare] (a read only measured: len, type; not copied) @returns {string} */
     function ex(e, L, bare) {
+      L=e.line || L;
       switch (e.k) {
         case 'lit': return lit(e.v);
         case 'var': { const x = V(e.n); return '(' + x + ' === U ? nn(' + L + ', ' + Q(e.n) + ') : ' + x + ')'; }
@@ -675,6 +681,7 @@
     const R = X.R, waitsAny = (/** @type {string[] | null} */ cs) => !!cs && cs.some(X.wf);
     /** @param {any} e @param {number} L @returns {any} */
     function cx(e, L) {
+      L=e.line || L;
       const w = waitsAny(e.cs);
       /** many values, then what they make @param {any[]} F @param {(a: any[]) => any} f */
       const all = (F, f) => !w ? (/** @type {any} */ v) => f(F.map(x => x(v))) : mark(async (/** @type {any} */ v) => { const a = []; for (const x of F) a.push(x.w ? await x(v) : x(v)); return f(a); });

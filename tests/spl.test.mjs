@@ -221,6 +221,14 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
   check(!nested.ok && nested.line===2 && nested.error.includes('Add }'), 'an unfinished map points to its own opening line');
   const extra = await run('say "([)]" # (\nsay 2)');
   check(!extra.ok && extra.line===2 && extra.error.includes('extra )'), 'ignore punctuation inside comments and strings');
+  for (const prefix of ['', 'say 1\n', '']) {
+    const result=await run(prefix+'say [\n  {x: missing}\n]');
+    check(!result.ok && result.line===(prefix?3:2),'cached continuation tokens keep the current line '+JSON.stringify(result));
+  }
+  const local=await run('def lookup()\n  return {\n    x: missing\n  }\nend\nsay lookup()');
+  check(!local.ok && local.line===3,'report the expression inside a multiline function return '+JSON.stringify(local));
+  const colon=await run('say {\n  name "value"\n}');
+  check(!colon.ok && colon.line===2,'missing colon points to the map entry');
   const multiline = await run('let n = (1 +\n2)\nsay n');
   check(multiline.ok && multiline.out[0] === '3', 'multiline expressions work from the first line');
   const r2 = await run('let a = [1, 2]\nlet b = fill(a, [])\nb[0] = 9\nsay a[0]');

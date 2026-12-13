@@ -4,6 +4,10 @@
 
 [Pulse](pulse.spl) is a [drum studio](https://3.stellate.app/?studio=pulse). It uses the same player with a single part. Tap a pad to audition it. Choose **Hit** to enter hits, **Accent** to emphasize a hit or **Velocity** to change its strength. Swing applies to the whole song.
 
+## Build a song
+
+A section repeats its patterns for the number of bars you choose. Tap a section, then choose **Add section** to insert an empty section after it. **Copy section** starts with copies of all its patterns. You can change the copies without changing the original. Tap a part such as **303 A** or **808** to edit its pattern.
+
 ## Try a change
 
 Open **Design → Script → Open → All folders → Studios → Acid**. Find this line.
@@ -13,6 +17,8 @@ Open **Design → Script → Open → All folders → Studios → Acid**. Find t
 ```
 
 Replace `tone("res", "Resonance")` with `tone("fenv", "Envelope")`. Press **Run**. The second slider now controls the filter envelope of the bass voice. The preview starts empty and leaves the saved Acid draft alone. Use **Save** to keep a song from a preview. Close the preview to return to your code.
+
+Inside the first pair of quotes in `tone`, type `fe` and press **Tab** to complete `fenv`. The editor checks literal controls as you type. A message about `sliders[1]` points to the second slider because SPL counts from zero. **Run** also checks values your script calculates.
 
 ## What belongs in the file
 

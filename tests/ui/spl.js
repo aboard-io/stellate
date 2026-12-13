@@ -229,6 +229,28 @@ module.exports = (H, assert) => {
     const lib = await run('use "panels"\nlet x = slidr()');
     assert(!lib.ok && lib.error.includes('slider?'), JSON.stringify(lib));
   };
+  T['spl-editor: studio controls suggest keys in context and repair a draft without running it'] = () => {
+    const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
+    const src=fs.readFileSync(path.join(root,'spl','studios','acid.spl'),'utf8');
+    const top='use "studio"\nlet studio = {\n';
+    const hint=s=>A.splCallHint(s,s.length);
+    try {
+      assert.match(hint(top+'tools: [stepbutton('),/hit.*accent.*velocity/);
+      assert.match(hint(top+'switches: [stepbutton('),/slide.*accent.*tie/);
+      assert.match(hint(top+'sliders: [tone("cut"'),/^cut +.+/);
+      for(const s of ['let studio = {sliders: [tone("re',top+'# sliders: [tone("re',top+'sliders: [tone("cut", "re'])
+        assert.strictEqual(A.splComplete(s,s.length).insert,'');
+      const bad=src.replace('tone("res"', '\n    tone("ress"');
+      const a=bad.indexOf('"ress"')+5, issue=A.splInspect(bad);
+      assert.strictEqual(issue.line,bad.slice(0,a).split('\n').length);
+      assert.match(issue.error,/sliders\[1\].*Try "res"/);
+      C.exec('spl.text',{value:bad}); H.frames(2); H.clickId('sp.src');
+      window.S88Text.goTo(K.edit,a); H.frames(2);
+      H.key('Tab'); assert.strictEqual(K.edit.value,bad.replace('"ress"','"res"'));
+      assert(A.splInspect(K.edit.value).ok);
+      assert.strictEqual(JSON.stringify(M.song),before);
+    } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['spl-editor: a draft checks commands inside functions and loops without changing the song'] = async () => {
     const U = editor(), K = H.K, TX = window.S88Text, saved = { ...U.spl }, before = JSON.stringify(M.song);
     try {

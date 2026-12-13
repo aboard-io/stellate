@@ -35,6 +35,19 @@ try {
     assert(!result.ok,result.error);
     assert.equal(await page.locator('.studio-preview').count(),0);
   }
+  for (const [invalid,mark,expected] of [
+    [src.replace('padbutton(7','padbutton(8'),'padbutton(8',/pads\[7\]/],
+    [src.replace('tone("cut"','tone("cu" + "tt"'),'"cu" +',/Try "cut"/],
+    [src.replace('tone("res"', '\n    tonn("res"'),'tonn(',/Use tone/]
+  ]) {
+    const line=invalid.split('\n').findIndex(row=>row.includes(mark))+1;
+    const result=await run(invalid);
+    assert.equal(result.ok,false);
+    assert.match(result.error,expected);
+    assert.equal(result.line,line);
+    assert.equal(await page.evaluate(()=>S88State.U.spl.line),line);
+    assert.equal(await page.locator('.studio-preview').count(),0);
+  }
   const pulse=await page.evaluate(async()=>(await S88App.splOpen('studios/pulse')).src);
   for(const invalid of [pulse.replace('"hit"','"delete"'),pulse.replace('part(0','part(1'),pulse.replace('"swing"','"song.init"')]) {
     assert(!(await run(invalid)).ok);

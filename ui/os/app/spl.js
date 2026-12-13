@@ -359,50 +359,131 @@ async function showVideo() {
   C.exec('vid.previewLoop',saved.scene);
 }
 
+// One vocabulary for Script completion, source checks and the evaluated
+// studio. Keep source positions in the parser, never in user data.
+A.studioControls={
+  parts:{fn:'part',key:'track',allowed:[0,1,2],max:3},
+  tools:{fn:'stepbutton',key:'action',allowed:['hit','accent','velocity'],max:3},
+  timing:{fn:'timebar',key:'key',allowed:['swing'],max:1},
+  sends:{fn:'sendbar',key:'slot',allowed:[0,1,2],max:3},
+  switches:{fn:'stepbutton',key:'action',allowed:['slide','accent','tie'],max:3},
+  pads:{fn:'padbutton',key:'pad',allowed:[0,1,2,3,4,5,6,7],max:8},
+  sliders:{fn:'tone',key:'key',allowed:['cut','res','drive','fenv','glide','age','width','level'],max:4}
+};
+const studioFields=['kind','title','kit','voice','group','hints',...Object.keys(A.studioControls)];
+/** @param {any} map @param {string} name */
+const studioField=(map,name)=>map?.k==='map'?map.kv.find((/** @type {any[]} */ pair)=>pair[0]===name)?.[1]:undefined;
+/** @param {any} expr */
+const literal=expr=>expr?.k==='lit'?expr.v:undefined;
+/** @param {unknown} text @param {number} max */
+const shortText=(text,max)=>typeof text==='string' && !!text.trim() && text.length<=max;
+
+// While typing, inspect only literal controls. Computed values, custom
+// constructors and fields assembled after the declaration wait for Run.
+A.studioIssue=(parsed,spec)=>{
+  const decl=parsed.prog?.find(s=>s.k==='let' && s.n==='studio');
+  const root=decl?.e;
+  /** @param {any} node @param {string} error */
+  const at=(node,error)=>({line:node?.line || decl?.line || 1,error});
+  if (!decl && !spec) return null;
+  if (root?.k==='map') {
+    const names=new Set();
+    for (const [name,e] of root.kv) {
+      if (names.has(name)) return at(e,'The studio already defines '+name+'.');
+      names.add(name);
+      if (!studioFields.includes(name)) {
+        const hint=P.nearby(name,studioFields);
+        if (hint && !studioField(root,hint)) return at(e,'Use '+hint+' instead of '+name+'.');
+      }
+    }
+  }
+  const field=(/** @type {string} */ name)=>studioField(root,name);
+  const value=(/** @type {string} */ name)=>spec?spec[name]:literal(field(name));
+  const kind=value('kind'), title=value('title');
+  if ((spec || kind!==undefined) && kind!=='loop') return at(field('kind'),'Use kind "loop" in let studio.');
+  if ((spec || title!==undefined) && (typeof title!=='string'||!/^[A-Z][A-Z0-9]{0,6}$/.test(title)))
+    return at(field('title'),'Title needs 1 to 7 capitals or digits, starting with a letter.');
+  const pitched=Array.isArray(spec?.parts) && spec.parts.some((/** @type {any} */ p)=>p?.track>0);
+  for (const [name,{fn,key,allowed,max}] of Object.entries(A.studioControls)) {
+    const node=field(name), items=node?.k==='list'?node.items:null;
+    const rows=spec?spec[name]:items;
+    if (!spec && !items) continue;
+    if (rows==null && (name==='timing'||(!pitched && (name==='switches'||name==='sliders')))) continue;
+    if (!Array.isArray(rows)||!rows.length||rows.length>max)
+      return at(items?.[max]||node,'Use '+(max===1?'one':'1 to '+max)+' '+fn+' control'+(max===1?'':'s')+' in '+name+'.');
+    const used=new Set();
+    for (const [i,row] of rows.entries()) {
+      const call=items?.[i], where=call?.line?call:node;
+      if (!spec && (call.k!=='call'||parsed.defs?.[call.f])) continue;
+      if (!spec && call.f!==fn) {
+        if (Object.hasOwn(A.splLibraries.studio.funcs,call.f) || P.nearby(call.f,[fn]))
+          return at(where,'Use '+fn+' in '+name+' instead of '+call.f+'.');
+        continue;
+      }
+      if (!spec && call.args.length!==2) return at(where,fn+' takes a '+key+' and a label.');
+      const id=spec?row?.[key]:literal(call.args[0]);
+      const label=spec?row?.label:literal(call.args[1]);
+      const control=name+'['+i+']';
+      if (spec || id!==undefined) {
+        const arg=call?.args?.[0];
+        if (!allowed.includes(id)) {
+          const hint=typeof id==='string'?P.nearby(id,allowed.map(String)):'';
+          const fix=hint?'Try "'+hint+'".':'Choose '+allowed.join(', ')+'.';
+          return at(arg?.line?arg:where,control+' has no '+key+' '+String(id)+'. '+fix);
+        }
+        if (used.has(id)) return at(where,control+' repeats '+key+' '+id+'. Choose a different '+key+'.');
+        used.add(id);
+      }
+      if ((spec || label!==undefined) && !shortText(label,12))
+        return at(call?.args?.[1]?.line?call.args[1]:where,control+' needs a label of 1 to 12 characters.');
+    }
+    if (spec && name==='parts' && !used.has(0)) return at(node,'Include part(0, "Drums") for the kit.');
+    if (spec && name==='tools' && !used.has('hit')) return at(node,'Include stepbutton("hit", "Hit") to enter drum steps.');
+  }
+  if (!spec) return null;
+  if (pitched && !shortText(spec.group,160)) return at(field('group'),'Name the slider group in group.');
+  for (const key of pitched?['bass','note','drums','start','song']:['drums','start','song']) {
+    if (!shortText(spec.hints?.[key],160))
+      return at(studioField(field('hints'),key)||field('hints'),'Give hints.'+key+' 1 to 160 characters.');
+  }
+  return null;
+};
+
+/** @param {string} message @param {number} [line] */
+const studioError=(message,line=1)=>Object.assign(Error(message),{line});
 // Evaluate a studio as data. It has no command access, live song or file
 // handles. The same reader feeds the phone and the Script preview.
 A.readStudio = async src => {
+  const parsed=P.parse(src);
+  if (!parsed.ok) throw studioError(parsed.error||'Check the studio source.',parsed.line);
+  const issue=A.studioIssue(parsed);
+  if (issue) throw studioError(issue.error,issue.line);
   const session = {vars:new Map(),defs:Object.create(null),loaded:new Set(),rng:88};
   const result = await P.run(src,{
     song:()=>({}), has:()=>false, check:()=>[], exec:()=>false,
     whyNot:()=> 'Studio definitions cannot run commands.',
     lib:name=>name==='studio' ? host.lib?.(name) ?? null : null
   },session);
-  if (!result.ok) throw Error(result.error);
+  if (!result.ok) throw studioError(result.error||'Check the studio source.',result.line);
   const spec=session.vars.get('studio');
-  if (spec?.kind!=='loop') throw Error('Define a loop studio in let studio.');
-  if (!/^[A-Z][A-Z0-9]{0,6}$/.test(spec.title) || typeof spec.title!=='string')
-    throw Error('Use 1 to 7 capital letters or digits for the studio title.');
-  const kit=window.S88L.loadPresets('kits')?.find(k=>k.name===spec.kit);
-  if (!kit?.kit?.[0]) throw Error('Choose a factory drum kit.');
-  const pitched=Array.isArray(spec.parts) && spec.parts.some(part=>part?.track>0);
-  if (pitched) await window.S88L.presetsReady('patches');
-  if (pitched && !window.S88L.loadPresets('patches')?.some(p=>p.name===spec.voice && p.patch && !/^(DRUM|PERC)$/i.test(p.cat || ''))) throw Error('Choose a factory voice.');
-  for (const [name,key,allowed,max] of /** @type {[string,string,any[],number][]} */ ([
-    ['parts','track',[0,1,2],3],
-    ['tools','action',['hit','accent','velocity'],3],
-    ['timing','key',['swing'],1],
-    ['sends','slot',[0,1,2],3],
-    ['switches','action',['slide','accent','tie'],3],
-    ['pads','pad',[0,1,2,3,4,5,6,7],8],
-    ['sliders','key',['cut','res','drive','fenv','glide','age','width','level'],4]
-  ])) {
-    const rows=spec[name], used=new Set();
-    if (!pitched && (name==='switches'||name==='sliders') && rows==null) continue;
-    if (name==='timing' && rows==null) continue;
-    if (!Array.isArray(rows) || !rows.length || rows.length>max)
-      throw Error('Check the number of '+name+'.');
-    for (const row of rows) {
-      if (!allowed.includes(row?.[key]) || used.has(row[key])) throw Error('Use distinct '+name+' from '+allowed.join(', ')+'.');
-      if (typeof row.label!=='string' || !row.label.trim() || row.label.length>12) throw Error('Give each control in '+name+' a short label.');
-      used.add(row[key]);
-    }
+  if (!spec) throw studioError('Define a loop studio in let studio.');
+  const invalid=A.studioIssue(parsed,spec);
+  if (invalid) throw studioError(invalid.error,invalid.line);
+  const decl=parsed.prog?.find(s=>s.k==='let'&&s.n==='studio');
+  /** @param {string} field @param {string[]} choices */
+  function missing(field,choices) {
+    const hint=P.nearby(String(spec[field]),choices);
+    return studioError('Unknown '+field+' '+String(spec[field])+'. '+(hint?'Try "'+hint+'".':'Choose a factory '+field+'.'),
+      studioField(decl?.e,field)?.line||decl?.line);
   }
-  if (!spec.parts.some(part=>part.track===0)) throw Error('Include part(0, "Drums") for the drum kit.');
-  if (!spec.tools.some(tool=>tool.action==='hit')) throw Error('Include a hit tool so you can enter drum steps.');
-  const voiceHints=pitched?[spec.group,spec.hints?.bass,spec.hints?.note]:[];
-  for (const text of [...voiceHints,spec.hints?.drums,spec.hints?.start,spec.hints?.song])
-    if (typeof text!=='string' || !text.trim() || text.length>160) throw Error('Give the slider group and each view a short description.');
+  const kits=window.S88L.loadPresets('kits')||[];
+  const kit=kits.find(k=>k.name===spec.kit);
+  if (!kit?.kit?.[0]) throw missing('kit',kits.map(k=>k.name));
+  if (spec.parts.some((/** @type {any} */ part)=>part.track>0)) {
+    const patches=await window.S88L.presetsReady('patches').then(()=>window.S88L.loadPresets('patches')||[]);
+    const voices=patches.filter(p=>p.patch && !/^(DRUM|PERC)$/i.test(p.cat||''));
+    if (!voices.some(p=>p.name===spec.voice)) throw missing('voice',voices.map(p=>p.name));
+  }
   return {...spec,firstPad:kit.kit[0].name};
 };
 
@@ -444,8 +525,9 @@ A.splRun = async src => {
       return {ok:true,studio:true,cmds:0,steps:0,out:[spec.title]};
     } catch (e) {
       const error=String(e instanceof Error?e.message:e);
-      Object.assign(U.spl,{ran:0,err:error,line:0,out:[]});
-      return {ok:false,cmds:0,steps:0,out:[],error};
+      const line=Number(/** @type {{line?:number}} */ (e)?.line)||0;
+      Object.assign(U.spl,{ran:0,err:error,line,out:[]});
+      return {ok:false,cmds:0,steps:0,out:[],error,line};
     }
   }
   if (parsed.uses?.includes('panels')) return A.runPanel(src);

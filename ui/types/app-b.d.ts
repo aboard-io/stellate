@@ -410,6 +410,8 @@ interface S88AppApi {
   voiceTargetError(c:CommandCtx,index?:number):string;
   keepVoice(p:MicroProg,frames?:Float32Array[]):boolean;
   splBuilt(): MicroProg | null;
+  studioControls:Record<string,{fn:string;key:string;allowed:(number|string)[];max:number}>;
+  studioIssue(parsed:ReturnType<S88SplApi['parse']>,spec?:Record<string,any>):{line:number;error:string}|null;
   readStudio(src:string):Promise<{title:string; [name:string]:any}>;
   splRun(src: string): Promise<SplResult>;
   genreHooks: Record<string, string[]>;
