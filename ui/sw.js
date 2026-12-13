@@ -14,7 +14,11 @@ const DEV = VERSION === 'dev';
 // Old Acid registered bare sw.js and cached the entire workstation. Its
 // page has no update handler. Keep an explicit recovery visit small even
 // if the old page tries to register the full worker again.
-const recovery = new URL('?refresh=acid',self.registration.scope).href;
+const recovery = client => {
+  const url=new URL(client.url);
+  return client.frameType==='top-level' && (url.pathname===new URL('acid.html',self.registration.scope).pathname ||
+    url.searchParams.get('refresh')==='acid');
+};
 const windows = () => self.clients.matchAll({type:'window',includeUncontrolled:true});
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -23,7 +27,7 @@ self.addEventListener('install', e => {
     // responses under the canonical offline keys instead of reloading 37 MB.
     const query=new URL(self.location.href).search;
     const studio = /^\?studio(?:-\d+)?$/.test(query) || (!query &&
-      (await windows()).some(w=>w.url===recovery || new URL(w.url).search==='?studio=acid'));
+      (await windows()).some(w=>recovery(w) || new URL(w.url).searchParams.get('studio')==='acid'));
     const roms = ROM && !studio ? ['samples.wav','tables.wav'] : [];
     await Promise.all(roms.map(async file=>{
       const response=await fetch(file+'?rom='+ROM,{cache:'force-cache'});
@@ -45,7 +49,7 @@ self.addEventListener('activate', e => {
     await self.clients.claim();
     // Never navigate a normal tab. It could be playing or have unsaved work.
     for (const w of await windows()) {
-      if (w.url===recovery) void w.navigate(new URL('?studio=acid',self.registration.scope).href).catch(()=>{});
+      if (recovery(w)) void w.navigate(new URL('?studio=acid',self.registration.scope).href).catch(()=>{});
     }
   })());
 });

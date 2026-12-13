@@ -84,7 +84,8 @@ const version = hash.digest('hex').slice(0, 16);
 // compare its own build with the one that took control in the background.
 const shell=generated.get('index.html').toString().replace('data-build="dev"', 'data-build="'+version+'"');
 if (!shell.includes('data-build="'+version+'"')) throw Error('Missing build marker in index.html');
-fs.writeFileSync(path.join(OUT,'index.html'),shell);
+// A direct link must also reach Acid without a query or a worker.
+for (const file of ['index.html','acid.html']) fs.writeFileSync(path.join(OUT,file),shell);
 const assets = ['./', ...files.filter(f => !f.startsWith('cards/')).filter(f => !bundled.has(f))]; // (a card, THE GM CARD's 9 MB, is fetched when it is put in, then kept: not installed with the rest)
 const out = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")
   .replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)
@@ -93,4 +94,4 @@ new Script(out,{filename:'sw.js'});
 if (!out.includes(stamp) || !generated.get('model.js').includes(stamp) || !out.includes(version) || !out.includes('"index.html"')) { console.error('build_pwa: the markers in ui/sw.js were not found'); process.exit(1); }
 fs.writeFileSync(path.join(OUT, 'sw.js'), out);
 fs.writeFileSync(path.join(OUT, '.nojekyll'), ''); // GitHub Pages: serve the files as they are
-console.log(`build_pwa: ${files.length + 1} files, ${(bytes / 1048576).toFixed(1)} MB, version ${version} -> ${path.relative(ROOT, OUT) || OUT}`);
+console.log(`build_pwa: ${files.length + 2} files, ${(bytes / 1048576).toFixed(1)} MB, version ${version} -> ${path.relative(ROOT, OUT) || OUT}`);

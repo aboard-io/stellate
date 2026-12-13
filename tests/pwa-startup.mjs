@@ -25,6 +25,11 @@ try {
   await context.setOffline(true);
   await page.reload({waitUntil:'commit'});
   await page.waitForSelector('#acid');
+  for (const path of ['acid.html','?studio=acid&utm_source=share','?refresh=acid&utm_source=share']) {
+    await page.goto(url+path);
+    await page.waitForSelector('#acid #blank');
+    assert.equal(await page.locator('#acid #part2').getAttribute('aria-label'),'303 B');
+  }
   await page.goto(url+'?studio=pulse');
   await page.waitForSelector('#pulse #swing');
   await page.goto(url+'?studio=acid');

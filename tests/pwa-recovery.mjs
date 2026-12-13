@@ -43,9 +43,15 @@ try {
   old=false;
   const recovery=await context.newPage();
   recovery.on('pageerror',e=>console.error(e.message));
-  await recovery.goto(url+'?refresh=acid',{waitUntil:'commit'});
+  // The old shell checks the entire query, even before the new worker arrives.
+  const routed=[];
+  await recovery.exposeFunction('reportRoute',value=>routed.push(value));
+  await recovery.addInitScript(()=>window.reportRoute(location.search));
+  await recovery.goto(url+'acid.html?studio=acid',{waitUntil:'commit'});
   await recovery.waitForSelector('#acid #blank',{timeout:20000});
   assert.equal(recovery.url(),url+'?studio=acid');
+  assert.equal(routed[0],'?studio=acid');
+  assert(!routed.some(q=>q!=='?studio=acid'));
   assert.equal(await original.locator(legacy?'#faster':'#old').count(),1);
   if (legacy) assert.equal(await recovery.evaluate(()=>S88.song.bpm),121);
   // Some old kits actually use samples. A blank studio never needs the banks.

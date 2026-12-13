@@ -40,7 +40,7 @@ After input, Files offers a reload once installation succeeds. The test checks
 automatic adoption, playback, an unavailable draft store and offline recovery
 of the selected section.
 
-Early Acid builds registered bare `sw.js` and served the same cached shell for every navigation. They cannot react to a change of controller. On an explicit `?refresh=acid` visit, the replacement worker installs the studio files and reopens only that recovery window. Navigation must start without awaiting its response inside activation, since the fetch waits for activation to finish. The current shell consumes the request immediately. The full editor registers separately with `?editor=1` so its offline installation still runs after recovery.
+Early Acid builds registered bare `sw.js` and served the same cached shell for every navigation. They cannot react to a change of controller. On an explicit `acid.html?studio=acid` visit (or the older `?refresh=acid` link), the replacement worker installs the studio files and reopens only that recovery window. Navigation must start without awaiting its response inside activation, since the fetch waits for activation to finish. The current shell consumes the request immediately. The full editor registers separately with `?editor=1` so its offline installation still runs after recovery.
 
 Run `node tests/pwa-recovery.mjs build/pages` for the stale shell case. Pass an archived Acid release directory as a second argument to check an actual saved tempo across migration and offline reload. Set `WEBKIT=1` to repeat in WebKit.
 
