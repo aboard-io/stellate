@@ -1,5 +1,7 @@
 # Music in plain text
 
+New to SPL? The [pocket guide](POCKET.md) fits the core language, the chip boundary and two small experiments on one page.
+
 Every `.spl` file here is editable in a text editor. Open a file on GitHub to read it, or try it in Stellate under **Design → Script → Open**. From the console, try `open panels/orbit` and then `open run` on a melodic track. Save your work before running songs and lessons that start a new piece.
 
 **Start Here** offers twelve things to hear. **All Folders** includes the full collection. In the console, type `open picks`. To change the selection, edit [first.txt](first.txt). Each line gives the path without its extension, the title and a short invitation to listen. Run `npm run spl:index` and `npm run spl:check` from the repository root.
@@ -20,6 +22,19 @@ Every `.spl` file here is editable in a text editor. Open a file on GitHub to re
 | Make visuals | [Pictures](pictures) · [Rings](pictures/rings.spl) |
 | Share functions | [Libraries](libraries) · [Music](libraries/music.spl) · [Panel controls](libraries/panels.spl) |
 | Explore the sound and style collections | [Presets](presets) · [Genres](genres) |
+
+## Find a key by name
+
+Try this in Script. It prints the key number and the name of the key one octave higher. It leaves the song alone.
+
+```spl
+use "music"
+let key = pitch("Bb4")
+say key
+say notename(key + 12)
+```
+
+B flat and A sharp share a key. The output uses sharps, so you’ll see `70` and `a#5`. Try `F♯3` or `C4`. The [pitch library](libraries/pitch.spl) accepts sharps and flats from C-1 to G9. Courses and lessons use it too. In the [first example](examples/first.spl), change the starting key by name and keep the same intervals.
 
 ## Teach a course on the grid
 

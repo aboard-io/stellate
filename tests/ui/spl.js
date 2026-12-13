@@ -141,6 +141,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(tab('repeat 2 as turnIndex\nend\nsay turnI'), '');
       assert.strictEqual(tab('for target in [] as cursor\n  say targe'), 't ');
       assert.strictEqual(tab('use "panels"\nlet x = slid'), 'er', 'panels imports controls');
+      assert.strictEqual(tab('use "music"\nsay notena'), 'me', 'music imports the same names as courses');
       assert.strictEqual(tab('use "panels"\nlet x = here.ord'), 'er ');
       assert.strictEqual(tab('let x = slid'), '');
       assert.strictEqual(tab('mangle TEST\n  vel = velo'), 'city ');

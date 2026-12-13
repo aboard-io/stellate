@@ -1,0 +1,37 @@
+# The same key by name or number. Middle C is C4, key 60.
+def pitch(word)
+  let w = lower(trim(word))
+  let letter = slice(w, 0, 1)
+  let n = index("c d ef g a b", letter)
+  if len(letter) != 1 or n < 0
+    fail "Start with A to G, as in C4. Check " + str(word)
+  end
+  let mark = slice(w, 1, 2)
+  let i = 1
+  if mark == "#" or mark == "♯"
+    n = n + 1
+    i = 2
+  end
+  if mark == "b" or mark == "♭"
+    n = n - 1
+    i = 2
+  end
+  let octave = slice(w, i)
+  if octave != "-1" and (len(octave) != 1 or index("0123456789", octave) < 0)
+    fail "Give the octave after the name, as in F#3 or Bb4. Check " + str(word)
+  end
+  n = n + 12 * (num(octave) + 1)
+  if n < 0 or n > 127
+    fail "Choose a key from C-1 to G9. Check " + str(word)
+  end
+  return n
+end
+
+# a note's name as a phrase line writes it: 60 is c4, 61 c#4
+def notename(n)
+  if type(n) != "number" or n != floor(n) or n < 0 or n > 127
+    fail "Give a whole key number from 0 to 127."
+  end
+  let names = ["c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b"]
+  return names[n % 12] + str(floor(n / 12) - 1)
+end

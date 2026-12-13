@@ -1,4 +1,6 @@
 # Musical values. These functions leave the score and their arguments untouched.
+use "pitch"
+
 # At a shared onset, keep the first voice in the supplied list.
 def firstpitch(notes, fallback)
   let start = none
@@ -14,6 +16,9 @@ end
 
 # A list of semitone offsets measured from a single starting pitch.
 def pitches(root, offsets)
+  if type(root) == "string"
+    root = pitch(root)
+  end
   let result = []
   for distance in offsets
     push(result, root + distance)

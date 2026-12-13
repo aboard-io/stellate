@@ -1,5 +1,5 @@
 # Build a C major chord. Change 4 to 3 for C minor.
 # Run it again. Which pitch moved?
 use "music"
-let chord = pitches(60, [0, 4, 7])
+let chord = pitches("C4", [0, 4, 7])
 say chord

@@ -123,6 +123,21 @@ for (const [src, line, want] of fails2) {
     const bad = await music('say score(melody([60], [beats(1, 1)]), beats(0, 1), ' + v + ')');
     if (bad.ok || !/velocity/i.test(bad.error)) throw Error('score accepted velocity ' + v);
   }
+  const spelling = await music(`use "course"
+use "lesson"
+repeat 128 as k
+  if pitch(notename(k)) != k
+    fail "Round trip failed at " + str(k)
+  end
+end
+say [pitch("C-1"), pitch("G9"), pitch("Bb4"), pitch("A♯4"), pitch(" B♭4 "), pitch("F#3"), pitch("B#3"), pitch("Cb4")]
+say pitches("C4", [0, 4, 7])`);
+  check(spelling.ok && !spelling.cmds && JSON.parse(spelling.out[0]).join() === '0,127,70,70,70,54,60,59' &&
+    JSON.parse(spelling.out[1]).join() === '60,64,67', 'music: all keys round trip, enharmonics and named roots across courses and lessons');
+  for (const word of ['', 'Q4', 'Bb', 'C4x', 'c-2', 'Cb-1', 'G#9', 'F3.5']) {
+    const r = await music('say pitch(' + JSON.stringify(word) + ')');
+    check(!r.ok && r.error.includes('Check'), 'music: explains invalid pitch ' + JSON.stringify(word));
+  }
   const timed = await music(`
 let triplet = beats(1, 3)
 let tune = melody([60, none, 67], list(3, triplet))

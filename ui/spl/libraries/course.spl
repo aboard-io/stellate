@@ -3,6 +3,7 @@
 # when it makes the finished examples and the model answers. The lines that mark a phase's parts (phase, card,
 # example, mistake, task, cantus, answer, check) are read by the course's runner (ui/os/app/course.js); here they
 # only say what they are, so a run of the whole script reads as the course does. use "course"
+use "pitch"
 
 # the course's name
 def course(title)
@@ -66,22 +67,6 @@ end
 # the rules the learner's line is checked by: a species (1 note against note ... 5 florid)
 def check(species)
   return species
-end
-
-# a note's number from its name: c4 is 60, f#3 54, bb4 70
-def pitch(word)
-  let w = lower(word)
-  let n = index("c d ef g a b", slice(w, 0, 1))
-  let i = 1
-  if slice(w, 1, 2) == "#"
-    n = n + 1
-    i = 2
-  end
-  if slice(w, 1, 2) == "b" and len(w) > 2
-    n = n - 1
-    i = 2
-  end
-  return n + 12 * (num(slice(w, i)) + 1)
 end
 
 # track T's shown pattern made 4 bars and written as a line, a word a note: c5 a unit long (UNIT steps), c5/2 half a

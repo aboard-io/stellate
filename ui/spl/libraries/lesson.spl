@@ -1,5 +1,6 @@
 # A lesson's own words (ui/spl/lessons/*.spl): a lesson is a script cut into steps, run one at a time at THE CONSOLE
 # (lesson NAME: each step said, heard and undoable) or whole, as any script. use "lesson"
+use "pitch"
 
 # the lesson's name
 def lesson(title)
@@ -15,12 +16,6 @@ end
 # (the shown pattern once), "none". Run whole, nothing plays
 def play(how)
   return how
-end
-
-# a note's name as a phrase line writes it: 60 is c4, 61 c#4
-def notename(n)
-  let names = ["c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b"]
-  return names[n % 12] + str(floor(n / 12) - 1)
 end
 
 # the notes of track T's shown pattern

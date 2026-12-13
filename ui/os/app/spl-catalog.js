@@ -614,6 +614,7 @@ window.S88App.splFiles = {
     "neon",
     "palettes",
     "panels",
+    "pitch",
     "presets",
     "racks",
     "river-form",
@@ -727,11 +728,12 @@ window.S88App.splLibraries = {
       "cantus",
       "answer",
       "check",
-      "pitch",
       "voice",
       "silence"
     ],
-    "uses": []
+    "uses": [
+      "pitch"
+    ]
   },
   "effects": {
     "funcs": [
@@ -916,10 +918,11 @@ window.S88App.splLibraries = {
       "lesson",
       "step",
       "play",
-      "notename",
       "notesof"
     ],
-    "uses": []
+    "uses": [
+      "pitch"
+    ]
   },
   "mangles": {
     "funcs": [
@@ -945,7 +948,9 @@ window.S88App.splLibraries = {
       "stretch",
       "score"
     ],
-    "uses": []
+    "uses": [
+      "pitch"
+    ]
   },
   "neon": {
     "funcs": [
@@ -980,6 +985,13 @@ window.S88App.splLibraries = {
     "uses": [
       "controls"
     ]
+  },
+  "pitch": {
+    "funcs": [
+      "pitch",
+      "notename"
+    ],
+    "uses": []
   },
   "presets": {
     "funcs": [
