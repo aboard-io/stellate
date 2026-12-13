@@ -525,6 +525,36 @@ module.exports = (H, assert) => {
       assert.strictEqual(JSON.stringify(M.song),before);
     } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['spl-editor: studio icons complete in headers and literal controls'] = () => {
+    const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
+    const src=fs.readFileSync(path.join(root,'spl','studios','acid.spl'),'utf8');
+    const choices=group=>window.S88V.splCode.icons(()=>{},group);
+    try {
+      const groups=choices('').filter(g=>g.act);
+      for (const g of groups) assert(window.S88G.hasIcon(g.icon),g.icon);
+      const all=groups.flatMap(g=>choices(g.label).filter(i=>i.cmd).map(i=>i.icon));
+      assert.deepStrictEqual([...all].sort(),Object.keys(window.S88G.ICONS).filter(name=>C.when('spl.icon',{name})).sort());
+      assert(choices('Studios').some(i=>i.icon==='studioPulse'));
+      assert(choices('Drum pads').some(i=>i.icon==='drumSnare'));
+      for (const [word,name] of [['studioA','studioAcid'],['fx:MAIL E','fx:MAIL ECHO']]) {
+        const s='# @icon '+word;
+        assert.strictEqual(A.splIconHint(s,s.length)?.icon,name);
+        assert.strictEqual(s+A.splComplete(s,s.length).insert,'# @icon '+name);
+      }
+      for (const s of ['say 1\n# @icon studioA','use "studio"\nlet other={icon:"drumS','use "studio"\n# icon: "drumS'])
+        assert.strictEqual(A.splIconHint(s,s.length),null);
+      const bad=src.replace('padbutton(0, "Kick")','{pad: 0, label: "Kick",\n    icon: "drumSnrae"}');
+      const caret=bad.indexOf('drumSnrae')+9;
+      assert.match(A.splInspect(bad).error,/pads\[0\].*drumSnare/);
+      assert.strictEqual(A.splInspect(bad).line,bad.slice(0,caret).split('\n').length);
+      assert.match(A.splCallHint(bad,caret),/Tab for drumSnare/);
+      C.exec('spl.text',{value:bad}); H.frames(2); H.clickId('sp.src');
+      window.S88Text.goTo(K.edit,caret); H.frames(2); H.key('Tab');
+      assert.strictEqual(K.edit.value,bad.replace('drumSnrae','drumSnare'));
+      assert(A.splInspect(K.edit.value).ok);
+      assert.strictEqual(JSON.stringify(M.song),before);
+    } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['spl-editor: studio controls suggest keys in context and repair a draft without running it'] = () => {
     const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
     const src=fs.readFileSync(path.join(root,'spl','studios','acid.spl'),'utf8');

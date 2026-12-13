@@ -1736,6 +1736,8 @@ module.exports = (H, assert) => {
         const src = U.spl.src;
         H.frames(2); tapId('lo.sp.open'); row('Choose script icon'); row('Transitions'); row('BREATH');
         assert.strictEqual(window.S88App.splIcon(U.spl.src),'rx:BREATH');
+        H.frames(2); tapId('lo.sp.open'); row('Choose script icon'); row('Studios'); row('PULSE');
+        assert.strictEqual(window.S88App.splIcon(U.spl.src),'studioPulse');
         H.frames(2); tapId('lo.sp.open'); row('Choose script icon'); row('No icon');
         assert.strictEqual(U.spl.src,src.replace('# @icon piano\n',''));
         C.exec('spl.text',{value:src});

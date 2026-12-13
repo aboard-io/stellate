@@ -482,6 +482,20 @@ A.studioIssue=(parsed,spec,iconSizes)=>{
     const used=new Set();
     for (const [i,row] of rows.entries()) {
       const call=items?.[i], where=call?.line?call:node;
+      const control=name+'['+i+']';
+      if (['pads','tools','switches'].includes(name)) {
+        const expr=studioField(call,'icon'), icon=spec?row?.icon:literal(expr);
+        if (icon!==undefined) {
+          const sizes=typeof icon==='string'?(iconSizes || A.iconEditor.sizes)(icon):[];
+          if ((spec?row[key]:literal(studioField(call,key)))==='length')
+            return at(expr?.line?expr:where,'Steps opens the length picker. It uses its own icon.');
+          if (!sizes.includes(12) || !sizes.includes(24)) {
+            const fix=typeof icon==='string'?P.nearby(icon,A.iconEditor?.names||[]):'';
+            return at(expr?.line?expr:where,control+' needs an icon with both 12 and 24 pixel drawings.'+
+              (fix?' Try "'+fix+'".':''));
+          }
+        }
+      }
       if (!spec && (call.k!=='call'||parsed.defs?.[call.f])) continue;
       if (spec && take && row?.record!==undefined && typeof row.record!=='boolean')
         return at(where,'Use true or false for record in '+name+'['+i+'].');
@@ -502,13 +516,6 @@ A.studioIssue=(parsed,spec,iconSizes)=>{
       } else if (!spec && call.args.length!==2) return at(where,ctor+' takes a '+key+' and a label.');
       const id=spec?row?.[key]:literal(call.args[0]);
       const label=spec?row?.label:literal(call.args[1]);
-      const control=name+'['+i+']';
-      if (spec && row?.icon!==undefined && ['pads','tools','switches'].includes(name)) {
-        const sizes=typeof row.icon==='string'?(iconSizes || A.iconEditor.sizes)(row.icon):[];
-        if (id==='length' || !sizes.includes(12) || !sizes.includes(24))
-          return at(where,id==='length'?'Steps opens the length picker. It uses its own icon.':
-            control+' needs an icon with both 12 and 24 pixel drawings.');
-      }
       if (spec || id!==undefined) {
         const arg=call?.args?.[0];
         if (!keys.includes(id)) {
@@ -557,7 +564,7 @@ const studioError=(message,line=1)=>Object.assign(Error(message),{line});
 A.readStudio = async (src,iconSizes) => {
   const parsed=P.parse(src);
   if (!parsed.ok) throw studioError(parsed.error||'Check the studio source.',parsed.line);
-  const issue=A.studioIssue(parsed);
+  const issue=A.studioIssue(parsed,undefined,iconSizes);
   if (issue) throw studioError(issue.error,issue.line);
   const session = {vars:new Map(),defs:Object.create(null),loaded:new Set(),rng:88};
   const result = await P.run(src,{

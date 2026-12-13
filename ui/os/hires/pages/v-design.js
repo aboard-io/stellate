@@ -232,8 +232,16 @@ const iconGroups = [
   ['Note tools','mg:ARP',/^mg:|^(piano|chord|scale|fold|accent|slide|smooth|jump|sub)$/],
   ['Voices','T_OSC',/^T_/],
   ['Operators','oFM',/^o[A-Z]/],
-  ['Studio','pSong',/^[pm][A-Z]|^singer$/],
-  ['Playback','play',/^(play|stop|rec|loop|metro|mute|solo|speaker|scene|follow|power|eqBands|lowcut|smartmix|fx:.*)$/],
+  ['Studios','studioAcid',/^studio[A-Z]/],
+  ['Drum pads','drumKick',/^drum[A-Z]/],
+  ['Mixer','mixMute',/^mix[A-Z]/],
+  ['Note editing','noteSelect',/^note[A-Z]/],
+  ['Lanes','laneCurve',/^lane[A-Z]/],
+  ['Video','vidGlobe',/^(vid|clip|film)[A-Z]/],
+  ['Paint','shLine',/^sh[A-Z]/],
+  ['Effects','fx:MAIL ECHO',/^fx:/],
+  ['Pages','pSong',/^[pm][A-Z]|^singer$/],
+  ['Playback','play',/^(play|stop|rec|loop|metro|mute|solo|speaker|scene|follow|power|eqBands|lowcut|smartmix)$/],
   ['Files and study','folder',/^study|^(save|open|export|import|newdoc|folder|shText|opentable)$/],
   ['Chips','bt:dsp',/^bt:|^driver$/],
   ['Editing','pencil',/.*/]
@@ -242,19 +250,17 @@ const iconGroups = [
 function icons(browse,group) {
   const current = A.splIcon(U.spl.src);
   const groups = iconGroups.map(([title,icon,pattern])=>({title,icon,pattern,ids:/** @type {string[]} */ ([])}));
-  for (const name of Object.keys(G.ICONS)) {
-    if (C.when('spl.icon',{name})) groups.find(g=>g.pattern.test(name))?.ids.push(name);
-  }
+  for (const name of A.iconEditor.names) groups.find(g=>g.pattern.test(name))?.ids.push(name);
   const selected = groups.find(g=>g.title===group);
   if (!selected) return [
-    ...groups.map(g=>({label:g.title,icon:g.icon,hint:String(g.ids.length),act:()=>browse(g.title)})),
+    ...groups.filter(g=>g.ids.length).map(g=>({label:g.title,icon:g.icon,hint:String(g.ids.length),act:()=>browse(g.title)})),
     {label:'No icon',icon:'del',cmd:'spl.icon',args:{name:''}}
   ];
   const labels = /** @type {Record<string,string>} */ ({
     newdoc:'New file',shText:'Type',studyCode:'Script',opentable:'Open table',smartmix:'Smart mix',lowcut:'Low cut',
     del:'Delete',dup:'Duplicate',rec:'Record',pVid:'Video',cube16:'Cube', 'rx:AUTO REMIX':'Auto'
   });
-  const label = (/** @type {string} */ id) => (labels[id] || id.replace(/^(T_|[mop](?=[A-Z])|mg:|rx:|fx:|bt:|study)/,'')
+  const label = (/** @type {string} */ id) => (labels[id] || id.replace(/^(T_|(?:studio|drum|mix|note|lane|[mop])(?=[A-Z])|mg:|rx:|fx:|bt:|study)/,'')
     .replace(/([a-z])([A-Z])/g,'$1 $2')).toUpperCase();
   return [
     {label:'All icons',icon:'studyBack',act:()=>browse('')},
@@ -311,7 +317,11 @@ function script(x, y, w, h) {
   field.draw(r.x, ey, r.w, eh);
   // as it is typed: where the script fails to parse, else the command on the caret's line (its arguments and tip)
   const ed = K.edit && K.edit.id === 'sp.src' ? K.edit : null, src = field.src, hy = ey + eh + 7;
-  if (field.hint) G.text(r.x,hy,G.fit(field.hint,r.w,'ui'),'ink','ui');
+  if (field.hint) {
+    const icon=ed && A.splIconHint(src,ed.caret)?.icon, inset=icon?16:0;
+    if (icon) G.icon(icon,r.x,hy-6,'ink');
+    G.text(r.x+inset,hy,G.fit(field.hint,r.w-inset,'ui'),'ink','ui');
+  }
   else if (!pr.ok) G.text(r.x, hy, G.fit('× ' + field.message, r.w, 'small'), 'rec', 'small');
   else if (meta.icon && !A.splIcon(srcNow)) G.text(r.x,hy,G.fit('Choose a 12 and 24 pixel drawing with ICON.',r.w,'small'),'rec','small');
   else if (ed) { const at = src.lastIndexOf('\n', ed.caret - 1) + 1, nl = src.indexOf('\n', ed.caret), hh = window.S88App.consoleHint(src.slice(at, nl < 0 ? src.length : nl));

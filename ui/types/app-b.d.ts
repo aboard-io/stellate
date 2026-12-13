@@ -445,6 +445,7 @@ interface S88AppApi {
   wipePath(id:number):string;
   splWipes: Record<number,string>;
   splLibraries: Record<string, { fields:Record<string,string[]>; funcs: Record<string,string[]>; uses: string[] }>;
+  splIconHint(src:string, caret:number): {word:string;hits:string[];match:string;hint:string;icon:string}|null;
   splCallHint(src:string, caret:number, mode?:SplEditorMode): string;
   splComplete(src: string, caret: number, mode?: SplEditorMode): { insert: string; replace?:number; list: string[] };
   pictureLoops():string[];

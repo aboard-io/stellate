@@ -98,6 +98,12 @@ Change a length and press **Copy section**. The copy keeps your change.
 Press **Add section** for empty patterns with the lengths in your file.
 Opening a saved song keeps the player's lengths.
 
+In **Design → Script**, open the pencil menu and choose **Studios** to see
+all six drawings. Choosing one sets the script header. You can also type
+`# @icon studioA` at the top of the script. When the little synth appears,
+press **Tab** to finish `studioAcid`. The same preview works inside a pad,
+tool or switch. Try typing `drumSn` inside the quotes of its `icon` field.
+
 Drum icons follow the sound loaded on each pad. Switch kits and a ride
 can take the place of a bell. For a custom button, replace
 `padbutton(0, "Kick")` with `{pad: 0, label: "Kick", icon: "drumKick"}`.

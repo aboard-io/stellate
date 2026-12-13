@@ -20,6 +20,8 @@ All five SPL tutorials now run on both displays. [Rock](../ui/spl/tutorials/rock
 
 ## Compose in studios
 
+The [SPL icon picker](../ui/spl/studios/README.md) groups the six studio drawings together. Script headers and individual controls preview matching artwork as you type. [Editor checks](../tests/ui/spl.js) cover the picker, completion and corrections.
+
 [Acid](../ui/spl/studios/acid.spl) runs from one SPL file on the phone and in the desktop web player. [Studio authoring](../ui/spl/studios/README.md) covers the first layout.
 
 [Pulse](../ui/spl/studios/pulse.spl) uses the same player with a single drum part. Its SPL file declares the hit, accent, velocity and swing controls. [Studio tests](../tests/studio-app.mjs) exercise menu launch and Script preview. [Phone tests](../tests/pulse-phone.mjs) cover standalone editing and draft isolation.

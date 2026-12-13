@@ -59,6 +59,7 @@ interface IconDraft {
   name: string; n: number; base: string[]; pixels: string[]; back: string[][]; forward: string[][];
 }
 interface IconEditor {
+  names: string[];
   current: IconDraft | null;
   ink: string; tool: string;
   sizes(name: string): number[];

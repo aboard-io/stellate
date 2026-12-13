@@ -282,7 +282,10 @@ LO.drawKeyboard = () => {
   const title = hint || (problem ? 'Line ' + problem.line + '  ' + problem.error : d ? d.title : ed.o.title);
   const style = check ? { ...source, marks: problem?.line && !hint ? { [problem.line]: /** @type {Colour} */ ('rec') } : {} } : source;
   K.elide('lo.kb.t', 6, 5, W - 12, title || 'TYPE', problem && !hint ? 'amber' : 'white', 'small');
-  K.textBox('lo.kb.field', 4, 11, W - 8, KH, Object.assign({}, ed.o, { code: style, font: source ? 'ui' : 'title', editOf: ed.id, placeholder: null, elide: false, tip: 'Tap to put the caret there' }), !!ed.multi);
+  const icon=hint && ed.id==='sp.src' && window.S88App.splIconHint(ed.value,ed.caret)?.icon;
+  const inset=icon?16:0;
+  if (icon) G.icon(icon,5,18,'white');
+  K.textBox('lo.kb.field', 4+inset, 11, W - 8-inset, KH, Object.assign({}, ed.o, { code: style, font: source ? 'ui' : 'title', editOf: ed.id, placeholder: null, elide: false, tip: 'Tap to put the caret there' }), !!ed.multi);
   const type = (/** @type {string} */ key) => K.key({ key, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, preventDefault() {} });
   const cs = K.cols(2, W - 4, Array(10).fill('1fr'), 2);
   const code = !!ed.o.code;

@@ -3,6 +3,10 @@
 'use strict';
 const G = window.S88G, K = window.S88K, V = window.S88V, C = window.S88C, E = window.S88App.iconEditor;
 E.sizes = G.iconSizes; E.source = G.iconSource; E.install = G.setIcon; E.load();
+E.names = Object.keys(G.ICONS).filter(name=>{
+  const sizes=E.sizes(name);
+  return sizes.includes(12) && sizes.includes(24);
+}).sort();
 const palette = ['#181924','#545669','#999bac','#ffffff','#b83247','#ff6038','#ffb935','#fff28a',
   '#1c7755','#59da74','#33ccc2','#84edff','#2c62cf','#579dff','#964cd7','#f883c4'];
 /** @type {{d:IconDraft, pts:number[][], erase:boolean}|null} */

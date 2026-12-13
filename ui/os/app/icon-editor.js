@@ -4,7 +4,7 @@
 'use strict';
 const C = window.S88C, Host = window.S88Host, R = window.S88Raster;
 const E = window.S88App.iconEditor = /** @type {IconEditor} */ ({
-  current: null, ink: 'ink', tool: 'DRAW', sizes: () => [], source: () => [], install: () => {},
+  names: [], current: null, ink: 'ink', tool: 'DRAW', sizes: () => [], source: () => [], install: () => {},
   saved: d => installed.get(d.name + '/' + d.n) || d.base, open, stroke, load,
 });
 const key = 's88.icons.v1';
