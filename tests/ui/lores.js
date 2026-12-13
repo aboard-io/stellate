@@ -2505,11 +2505,10 @@ module.exports = (H, assert) => {
         if (row.head) { family = row.head; continue; }
         const i = row.args.value;
         assert.strictEqual(types[i], row.label);
-        if (row.label === 'OFF') continue;
-        assert(family && opts[i].tip, row.label);
+        if (row.label !== 'OFF') assert(family && opts[i].tip, row.label);
         assert.strictEqual(family, opts[i].group);
         assert.strictEqual(row.icon, 'fx:' + row.label);
-        for (const n of [12,24]) assert(G.iconSizes(row.icon).includes(n), row.label + ' at ' + n);
+        for (const n of [12,16,24]) assert(G.iconSizes(row.icon).includes(n), row.label + ' at ' + n);
       }
     }
     const pad = LO.SHEETS.pick({cmd:'insert.type',args:{t:0,slot:0,pad:0}}).items;

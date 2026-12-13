@@ -345,4 +345,6 @@ for (const k of Object.keys(OPS32)) {
 }
 icons.oOSC[16] = 'T_OSC@16'; icons.oOSC[24] = OSC24;
 for (const k of Object.keys(OPS32)) { if (OPS24[k]) icons['o' + k][24] = OPS24[k]; if (icons['o' + k][24]) icons['T_' + k][24] = 'o' + k + '@24'; }
-icons['fx:OFF'] = { is: 'an empty socket: no effect', 32: 'T_OFF', 16: 'T_OFF', 12: 'oOFF' };
+icons['fx:OFF'] = { is: 'an empty socket: no effect', 32: 'T_OFF', 16: 'T_OFF', 12: 'oOFF',
+  24: p => p.rect(3,3,18,18,'w').outline().disc(12,12,7,'#').disc(12,12,6,'m')
+    .rect(8,10,2,4,'#').rect(14,10,2,4,'#') };

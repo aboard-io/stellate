@@ -268,7 +268,7 @@ function effects(r, p) {
   const slot = j => ({ draw(x,y,w,h) {
     const id = 'lo.mx.fx.slot' + j, type = s.fx[j]?.type || 'OFF', mid = x + Math.floor(w/2);
     LO.btn(id,x,y,w,h,{cmd:'lo.fx',args:{k:j},label:'',icon:null,col:SEND_COL[j]});
-    G.icon(type === 'OFF' ? 'del' : G.fxIcon(type),mid-12,y+2,'ink');
+    G.icon(G.fxIcon(type),mid-12,y+2,'ink');
     K.label(id+'.letter',mid+3,y+8,10,'ABC'[j],'ink','small');
     K.elide(id+'.name',x+2,y+h-7,w-4,type,'ink','small','center');
   } });

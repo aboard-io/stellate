@@ -274,7 +274,7 @@
 {"name":"fx:RESONATOR","is":"a tuning fork, ringing: the resonator"},
 {"name":"fx:VINYL","is":"a record seen from above, its label in the middle, a tone arm on it: a record on a turntable"},
 {"name":"fx:LO-FI","is":"a telephone handset: the sound down a phone line"},
-{"name":"fx:WIDER","is":"the left and right channels pushed apart"},
+{"name":"fx:WIDER","is":"a pair of speakers facing outwards"},
 {"name":"fx:PING-PONG II","is":"two paddles trading a bounce"},
 {"name":"fx:MAIL ECHO","is":"a letter on its way back"},
 {"name":"fx:SPONSOR DUCK","is":"a yellow duck with an orange bill"},

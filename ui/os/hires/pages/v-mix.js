@@ -25,7 +25,7 @@ V.insertBadge = it => {
   const program = p && !p.error && (!p.tool || p.tool === 'MUSIC EFFECT') ? p : null;
   const face = V.effectFace(program);
   const name = face?.title || program?.name || (it.type === 'USER' ? 'DRY' : it.type);
-  const art = program ? App.effectIcon(program) : it.type === 'OFF' ? 'del' : G.fxIcon(it.type);
+  const art = program ? App.effectIcon(program) : G.fxIcon(it.type);
   const glyph=G.hasIcon(art)?art:'link';
   return {name,program,face,glyph,icon:it.on===0?'mixBypass':glyph};
 };
@@ -531,7 +531,7 @@ function insert(t, x, y, w, h) {
 function fxSlot(k, i, x, y, w, h) {
   const s = M.song, fx = /** @type {any[]} */ (s.fx)[k]; // (the schema gives every song its three)
   const idle=i===2 && fx.feed>0;
-  const r = K.panel(x, y, w, h, 'ABC'[k] + ' · ' + fx.type, { col: SEND_COL[k] + 'd', icon: fx.type === 'OFF' ? 'del' : G.fxIcon(fx.type),right:idle?92:0 });
+  const r = K.panel(x, y, w, h, 'ABC'[k] + ' · ' + fx.type, { col: SEND_COL[k] + 'd', icon: G.fxIcon(fx.type),right:idle?92:0 });
   if (idle) K.label('fx.idle'+k,x+w-96,y+10,90,'FEED '+Math.round(fx.feed)+'% IDLE','white','small','right');
   // its title is the handle: drag it above or below another to move it along the chain
   K.region(x + 1, y + 1, w - 2, 18, { id: 'fx.drag' + k, cursor: 'hand', cursorDrag: 'grabbing', cmd: 'fx.order', tip: 'Drag to move effect ' + 'ABC'[k] + ' along the chain',

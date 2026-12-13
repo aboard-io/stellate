@@ -1887,6 +1887,21 @@ module.exports = (H, assert) => {
       assert.strictEqual(C.iconOf('mix.mono'),'mixMono');
     } finally { V.setSong(original); H.frames(1); }
   };
+  T['icons: each mixer effect has distinct artwork at every shared size'] = () => {
+    const ids = Object.keys(G.ICONS).filter(id => id.startsWith('fx:'));
+    for (const size of [12,16,24]) {
+      const seen = new Map();
+      for (const id of ids) {
+        const pixels = G.iconSource(id,size);
+        assert.strictEqual(pixels.length,size*size,id+' at '+size);
+        const key = pixels.join(',');
+        assert(!seen.has(key),id+' repeats '+seen.get(key)+' at '+size);
+        seen.set(key,id);
+      }
+    }
+    assert.strictEqual(V.insertBadge({type:'OFF'}).icon,'fx:OFF');
+    assert.strictEqual(V.insertBadge({type:'WIDER',on:0}).icon,'mixBypass');
+  };
   T['icons: drum artwork follows the sound when kits change'] = async () => {
     const before=V.clone(M.song), t=U.track;
     try {

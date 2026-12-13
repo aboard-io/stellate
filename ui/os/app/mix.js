@@ -51,7 +51,7 @@ const families = {
 };
 const family = Object.fromEntries(Object.entries(families).flatMap(([group, names]) => names.map(name => [name, group])));
 A.effectOptions = (types, pad = false) => types.map(label => ({
-  label, group: family[label], icon: label === 'OFF' ? 'del' : 'fx:' + label,
+  label, group: family[label], icon: 'fx:' + label,
   tip: D.INSERT_TIP[label], disabled: pad && label === 'CHOPPER',
 }));
 // an insert type's modes as a pop-up's options: MULTIMODE's the filter library's types but OFF, in their groups (section 50)

@@ -337,13 +337,13 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `grid16` | 16 | four small waves on a screen in a grid: the frames laid flat, the GRID view | table GRID |
 | `morph16` | 16 | an arrow into a frame: morph to here |  |
 | `opentable` | 12, 16, 24 | the wavetable cube and an arrow out of it: open the table | op.toTable |
-| `fx:HALL 16` | 12, 24 | twin towers and a vaulted door | insert.type |
+| `fx:HALL 16` | 12, 16, 24 | twin towers and a vaulted door | insert.type |
 
 ## Effects: inserts and sends
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `fx:OFF` | 12, 16, 32 | an empty socket: no effect |  |
+| `fx:OFF` | 12, 16, 24, 32 | an empty socket: no effect |  |
 | `fx:TRANCE GATE` | 12, 16, 24 | a level-crossing barrier: the sound let through, then stopped, in time | insert.type |
 | `fx:CHOPPER` | 12, 16, 24 | a cleaver: chops the sound | insert.type, sample.chop |
 | `fx:FILTER` | 12, 16, 24 | a funnel: lets some through | insert.type, effects/lowpass.spl |
@@ -383,25 +383,25 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `fx:RESONATOR` | 12, 16, 24 | a tuning fork, ringing: the resonator | insert.type, fx.type |
 | `fx:VINYL` | 12, 16, 24 | a record seen from above, its label in the middle, a tone arm on it: a record on a turntable | insert.type |
 | `fx:LO-FI` | 12, 16, 24 | a telephone handset: the sound down a phone line | insert.type |
-| `fx:WIDER` | 12, 16, 24 | the left and right channels pushed apart | insert.type |
-| `fx:PING-PONG II` | 12, 24 | two paddles trading a bounce | insert.type |
-| `fx:MAIL ECHO` | 12, 24 | a letter on its way back | insert.type |
-| `fx:SPONSOR DUCK` | 12, 24 | a yellow duck with an orange bill | insert.type |
-| `fx:LAUGH TRACK` | 12, 24 | a grinning face | insert.type |
-| `fx:VHS` | 12, 24 | a video cassette with two spool windows | insert.type |
-| `fx:AUTO-TALENT` | 12, 24 | a tuning needle pointing to the centre mark | insert.type |
-| `fx:SHOEBOX` | 12, 24 | a small box with a wide lid | insert.type |
-| `fx:USER` | 12, 24 | a programmable chip with a prompt | insert.type |
-| `fx:MULTIMODE` | 12, 24 | two crossing filter curves | insert.type |
-| `fx:CONVOLVER` | 12, 24 | a sharp impulse and its fading tail | insert.type |
-| `fx:FIR ECHO` | 12, 24 | eight taps at different levels | insert.type |
-| `fx:BBD` | 12, 24 | a bucket brigade passing the signal along | insert.type |
-| `fx:TANK` | 12, 24 | two feedback loops joined in a figure eight | insert.type |
-| `fx:CLOUD` | 12, 24 | a billowing cloud | insert.type |
-| `fx:MULTIBAND` | 12, 24 | three separate level controls | insert.type |
-| `fx:LIMITER` | 12, 24 | peaks held under a ceiling | insert.type |
-| `fx:FREQ SHIFT` | 12, 24 | a spectrum moving to the right | insert.type |
-| `fx:DIODE CLIP` | 12, 24 | a diode with a striped cathode | insert.type |
+| `fx:WIDER` | 12, 16, 24 | a pair of speakers facing outwards | insert.type |
+| `fx:PING-PONG II` | 12, 16, 24 | two paddles trading a bounce | insert.type |
+| `fx:MAIL ECHO` | 12, 16, 24 | a letter on its way back | insert.type |
+| `fx:SPONSOR DUCK` | 12, 16, 24 | a yellow duck with an orange bill | insert.type |
+| `fx:LAUGH TRACK` | 12, 16, 24 | a grinning face | insert.type |
+| `fx:VHS` | 12, 16, 24 | a video cassette with two spool windows | insert.type |
+| `fx:AUTO-TALENT` | 12, 16, 24 | a tuning needle pointing to the centre mark | insert.type |
+| `fx:SHOEBOX` | 12, 16, 24 | a small box with a wide lid | insert.type |
+| `fx:USER` | 12, 16, 24 | a programmable chip with a prompt | insert.type |
+| `fx:MULTIMODE` | 12, 16, 24 | two crossing filter curves | insert.type |
+| `fx:CONVOLVER` | 12, 16, 24 | a sharp impulse and its fading tail | insert.type |
+| `fx:FIR ECHO` | 12, 16, 24 | eight taps at different levels | insert.type |
+| `fx:BBD` | 12, 16, 24 | a bucket brigade passing the signal along | insert.type |
+| `fx:TANK` | 12, 16, 24 | two feedback loops joined in a figure eight | insert.type |
+| `fx:CLOUD` | 12, 16, 24 | a billowing cloud | insert.type |
+| `fx:MULTIBAND` | 12, 16, 24 | three separate level controls | insert.type |
+| `fx:LIMITER` | 12, 16, 24 | peaks held under a ceiling | insert.type |
+| `fx:FREQ SHIFT` | 12, 16, 24 | a spectrum moving to the right | insert.type |
+| `fx:DIODE CLIP` | 12, 16, 24 | a diode with a striped cathode | insert.type |
 
 ## Transition
 
