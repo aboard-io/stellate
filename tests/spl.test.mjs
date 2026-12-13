@@ -268,6 +268,14 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
     try { E.from(invalid); } catch { refused = true; }
     check(refused, 'reject invalid faceplate controls');
   }
+  const trace = E.from('# header\neffect TRACE\n  knob LEVEL = 50\n  let g = LEVEL + 1\n  left = scale(left, g)\n  def scale(x, gain)\n    return x * gain\n  end\nend');
+  const traced = op => trace.prog.code.flatMap(([name],i)=>name===op ? [trace.sourceLines[i]] : []);
+  check(trace.sourceLines.length === trace.prog.code.length && !('sourceLines' in trace.prog) &&
+    traced('KADDI').includes(4) && traced('KMUL').includes(7) && traced('SAMPLE')[0]===0 && traced('END')[0]===0,
+    'source lines follow chunk scheduling and inlined returns, outside the stored program');
+  const stores = E.from('effect STORE\n  state n = 0\n  n = 2\n  left = 0\nend');
+  check(stores.prog.code.every(([op,r],i)=>op==='KSET' ? stores.sourceLines[i]===(r===8 ? 3 : 4)
+    : op!=='BK' || stores.sourceLines[i]===(r===2 ? 4 : 0)), 'folded state and output stores retain their assignment lines');
   const prog = f => E.from(readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8')).prog;
   const SR = 48000, sine = hz => Float32Array.from({ length: 9600 }, (_, i) => 0.5 * Math.sin(2 * Math.PI * hz * i / SR));
   const rms = (y, from = 4800) => { let a = 0; for (let i = from; i < y.length; ++i) a += y[i] * y[i]; return Math.sqrt(a / (y.length - from)); };

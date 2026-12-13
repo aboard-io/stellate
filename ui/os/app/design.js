@@ -103,12 +103,13 @@ A.designDraft = (p, source, statements) => {
   const controls = {};
   if (p.spl && p.tool === 'MUSIC EFFECT') {
     try {
-      const {face,prog} = window.S88Effect.from(source);
+      const {face,prog,sourceLines} = window.S88Effect.from(source,true);
+      const trace = {prog,sourceLines};
       // The signal, MIDI and automation all address the knob by number.
       const k = p.knobs?.findIndex((name,i)=>name !== prog.knobs?.[i]) ?? -1;
-      if (k < 0) return face;
+      if (k < 0) return {...face,trace};
       const changed = prog.knobs?.[k] ? 'now controls ' + prog.knobs[k] : 'is no longer connected';
-      return { ...face, warning: 'P' + (k+1) + ' (' + p.knobs?.[k] + ') ' + changed + '. Values stay at their numbers.' };
+      return { ...face, trace, warning: 'P' + (k+1) + ' (' + p.knobs?.[k] + ') ' + changed + '. Values stay at their numbers.' };
     }
     catch { return { controls, error: 'Check the effect block.' }; }
   }

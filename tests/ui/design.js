@@ -1460,6 +1460,36 @@ module.exports = (H, assert) => {
       assert.strictEqual(slot().p[15],90);
     } finally { Doc.load(start); H.frames(1); }
   };
+  T['design: SPL effect instructions jump to saved and draft lines without applying'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('song.init', {}, { confirmed:true });
+      H.page('design');
+      const o = await A.splOpen('effects/echo'), result = await A.splRun(o.src);
+      assert(result.ok,result.error);
+      C.exec('design.view',{value:2}); H.frames(2);
+      const saved = A.designText(M.song.micro[U.design.prog]), before = json(M.song), history = Doc.history.length;
+      const jump = src => {
+        const line = src.split('\n').findIndex(s=>s.includes('let secs'))+1;
+        const row = K.hits.find(h=>String(h.tip).startsWith('Go to SPL '+line+' ') && h.tip.includes('let secs'));
+        assert(row,'a step points to the delay calculation');
+        H.clickId(row.id); H.frames(2);
+        assert.strictEqual(K.edit.id,'dz.text');
+        assert.strictEqual(K.edit.value,src);
+        assert.strictEqual(src.slice(0,K.edit.caret).split('\n').length,line);
+        lints('source trace');
+        K.cancelEdit();
+      };
+      jump(saved);
+      const draft = '# One more line\n'+saved.replace('15.99','14.99');
+      C.exec('design.textDraft',{value:draft}); H.frames(2);
+      assert(H.texts.some(t=>t.s.includes('DRAFT MICROCODE')) && H.texts.some(t=>t.s.includes('14.99')));
+      jump(draft);
+      C.exec('design.textDraft',{value:draft.replace('15 / bpm','15 /')}); H.frames(2);
+      assert(!K.hits.some(h=>String(h.tip).startsWith('Go to SPL ')));
+      assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,history);
+    } finally { U.design.text = null; K.edit = null; Doc.load(start); H.frames(1); }
+  };
   T['design: SPL insert order follows the draft into Mix without changing addresses'] = async () => {
     const start = V.clone(M.song);
     try {

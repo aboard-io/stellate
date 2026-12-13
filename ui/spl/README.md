@@ -119,6 +119,12 @@ selected track. Undo once to remove the insert, twice to remove the program
 too. On hosts without preview audio, use the traces to compare levels and
 listen on the track after Use.
 
+## Follow an effect into the DSP
+
+Run [Echo](effects/echo.spl) and open its SPL in **Design → Music Effect** on the large display. Put the cursor on the line beginning with `let secs`. The amber numbers in the **SPL** column show where the chip calculates the delay. Click a numbered step to return to its formula. Blank cells mark work the chip does automatically.
+
+Change `15.99` to `14.99`. Look for the new value under **Draft Microcode**. You can inspect the instructions and cycle count before changing the sound. **Revert** discards the edit. **Apply** updates the effect.
+
 ## Switch effects in Mix
 
 Run [Echo](effects/echo.spl) and [Tremolo](effects/tremolo.spl) in Script. Open **Mix → Inserts** and add **USER**. Choose a program under **Design**. The icon comes from its `@icon` line and the knobs from its faceplate. Switching programs loads their starting settings and keeps the slot’s mix and bypass. Undo restores the previous program and knob values. Choose **Dry** to disconnect a program, or bypass it to keep the settings.

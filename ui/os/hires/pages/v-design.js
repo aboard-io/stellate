@@ -107,6 +107,7 @@ function draw(r) {
   const preview = (voice != null && !besideRack) || effect && (p.spl || U.design.view === 2) && (routed || M.song.tracks[U.track]?.mode !== 4);
   const height = c.h - 6;
   draft = null;
+  trace = null;
   patch(p, mx, c.y, mw, height - (preview ? 100 : 0));
   if (besideRack) instrumentPreview(c.x + 6, c.y + height - 117, LEFT - 10, voice);
   else if (preview && routed) routedPreview(active,mx,c.y+height-94,mw);
@@ -1084,6 +1085,10 @@ function patch(p, x, y, w, h) {
 const shownText = { key: '', src: '' };
 /** @typedef {ReturnType<S88AppApi['designDraft']>} DraftFace */
 /** @type {DraftFace | null} */ let draft = null;
+/** @type {{prog:MicroProg, lines:number[], source:string[], active:number, jump:(line:number)=>void} | null} */ let trace = null;
+const follow = { line:0, scroll:{v:0}, /** @type {MicroProg | null} */ program:null };
+/** @type {{src:string, code:string, lines:number[]}} */
+const savedTrace = {src:'',code:'',lines:[]};
 
 
 // A visual proof of the declarations, using the current values. It has no command bindings.
@@ -1127,7 +1132,7 @@ function draftSide(p, face, x, y, w, h, active) {
     top += 20;
   }
   K.label('dz.draft.status', panel.x, top + 10, panel.w, 'PREVIEW ONLY  ·  APPLY TO PLAY', 'g4', 'small');
-  if (h - height >= 80) readPanel('dz.code', 'CURRENT MICROCODE', 'mMEMORY', p, x, y + height + 10, w, h - height - 10, 'ink');
+  if (h - height >= 80) readPanel('dz.code', face.trace ? 'DRAFT MICROCODE  ' + face.trace.prog.cost + ' CYCLES' : 'CURRENT MICROCODE', 'mMEMORY', face.trace?.prog || p, x, y + height + 10, w, h - height - 10, 'ink');
 }
 /** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h */
 function asSpl(p, x, y, w, h) {
@@ -1137,6 +1142,23 @@ function asSpl(p, x, y, w, h) {
   const { field, face } = V.designField(p,shownText.src);
   draft = face;
   const cur = field.src, edited = cur !== shownText.src;
+  if (p.spl && p.tool === 'MUSIC EFFECT') {
+    let map = face?.trace;
+    if (!edited) {
+      if (savedTrace.src !== cur) {
+        savedTrace.src = cur;
+        savedTrace.code = '';
+        try {
+          const read = window.S88Effect.from(cur,true);
+          savedTrace.code = JSON.stringify(read.prog.code);
+          savedTrace.lines = read.sourceLines;
+        } catch { /* A saved program may have incomplete source. */ }
+      }
+      if (savedTrace.code === JSON.stringify(p.code)) map = {prog:p,sourceLines:savedTrace.lines};
+    }
+    const active = K.edit?.id === 'dz.text' ? cur.slice(0,K.edit.caret).split('\n').length : 0;
+    if (map) trace = {prog:map.prog,lines:map.sourceLines,source:cur.split('\n'),active,jump:field.goToLine};
+  }
   K.button('dz.apply', x, y, 70, 18, { cmd: 'design.text', args: { value: cur }, label: 'APPLY', primary: true, icon: null });
   K.button('dz.revert', x + 74, y, 70, 18, { cmd: 'design.textRevert', label: 'REVERT', icon: null, disabled: !edited && U.design.text == null });
   K.button('dz.script', x + w - 90, y, 90, 18, { cmd: 'design.script', label: 'TO SCRIPT', icon: null });
@@ -1350,29 +1372,42 @@ function instructionTable(id, p, x, y, w, h) {
   }) : MC.instructionRows(p.wave || p);
   const opX = 33, argX = steps ? 66 : formula ? 80 : 94, head = 16, rowH = 15;
   const scopeX = w - K.SB() - 36;
-  const room = (steps ? scopeX : w - K.SB()) - argX - 6;
+  const origin = trace?.prog === p ? trace : null;
+  const room = (steps || origin ? scopeX : w - K.SB()) - argX - 6;
   if (h < head + rowH + 2 || room < 24) return;
   const rows = data.flatMap((item, index) => {
     const operands = item.args.join(formula ? ' ' : ', ');
     const lines = operands ? G.wrap(operands, room, 'ui') : [''];
     const scope = steps?.[index]?.scope;
-    const tip = (scope ? 'Once per ' + (scope==='COL'?'column':scope.toLowerCase()) + '   ' : '') + item.address + '   ' + (formula ? item.op + ' = ' + operands : explainStep(item.op, item.args, p));
-    return lines.map((text, part) => ({ item, index, text, part, tip }));
+    const line = origin?.lines[index];
+    const prefix = line ? 'Go to SPL ' + line + '   ' + origin?.source[line-1]?.trim() + '   ·   ' : '';
+    const tip = prefix + (scope ? 'Once per ' + (scope==='COL'?'column':scope.toLowerCase()) + '   ' : '') + item.address + '   ' + (formula ? item.op + ' = ' + operands : explainStep(item.op, item.args, p));
+    return lines.map((text, part) => ({ item, index, text, part, tip, line }));
   });
   const hovered = K.hover?.id || '';
   const focus = hovered.startsWith(id + '.') ? rows[Number(hovered.slice(id.length + 1))] : undefined;
   G.fill(x, y, w, head - 1, 'g3');
   G.text(x + 4, y + 7, 'STEP', 'g13', 'small');
   G.text(x + opX, y + 7, formula ? 'OUT' : 'OPCODE', 'white', 'small');
-  if (steps) G.text(x + scopeX, y + 7, 'EACH', 'white', 'small');
+  if (steps || origin) G.text(x + scopeX, y + 7, origin ? 'SPL' : 'EACH', 'white', 'small');
   G.text(x + argX, y + 7, formula ? 'EXPRESSION' : 'OPERANDS', 'white', 'small');
-  K.list(id, x, y + head, w, h - head, { n: rows.length, rowH, plain: true, sel: -1,
+  if (origin && (follow.line !== origin.active || follow.program !== p)) {
+    if (follow.program !== p && !origin.active) follow.scroll.v = 0;
+    follow.program = p;
+    follow.line = origin.active;
+    const at = rows.findIndex(row => row.line === origin.active && origin.active > 0);
+    const visible = Math.floor((h-head-1)/rowH);
+    if (at >= 0 && (at < follow.scroll.v || at >= follow.scroll.v + visible))
+      follow.scroll.v = Math.max(0,at - 1);
+  }
+  K.list(id, x, y + head, w, h - head, { n: rows.length, rowH, plain: true, sel: -1, scroll:origin ? follow.scroll : undefined,
+    click:i=>{ if (rows[i].line) origin?.jump(rows[i].line); },
     cmd: 'view.scroll', tip: i => {
       const row = rows[i], from = row.item.sources.map(k => data[k].address);
       return row.tip + (from.length ? '   From ' + from.join(', ') : '');
     },
     draw: (i, rx, ry, rw, rh, hover) => {
-      const { item, index, text, part } = rows[i], cy = ry + rh / 2;
+      const { item, index, text, part, line } = rows[i], cy = ry + rh / 2;
       const boundary = item.op === 'SAMPLE' || item.op === 'END';
       const source = focus?.item.sources.includes(index);
       const consumer = focus && item.sources.includes(focus.index);
@@ -1380,6 +1415,10 @@ function instructionTable(id, p, x, y, w, h) {
       G.fill(rx + opX - 6, ry, item.nested || boundary ? 2 : 1, rh, item.nested || boundary ? 'select' : 'g10');
       if (source || consumer) G.fill(rx, ry, opX - 8, rh, source ? 'amber' : 'play');
       if (!part) {
+        if (line) {
+          if (line === origin?.active) G.fill(rx + scopeX - 3, ry, 30, rh, 'amber');
+          G.text(rx + scopeX, cy, String(line), line === origin?.active ? 'ink' : 'g5', 'ui');
+        }
         const scope = steps?.[index]?.scope;
         if (scope) G.text(rx + scopeX, cy, scope, scope==='PIXEL'?'ink':'g5', 'small');
         G.rtext(rx + opX - 10, cy, item.address, source || consumer ? 'ink' : 'g5', 'ui');

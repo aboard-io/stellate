@@ -142,7 +142,7 @@
     const lineOf = (/** @type {number} */ k) => (lines[k - 1] || { line: at }).line;
     if (!r.ok) throw bad(lineOf(r.line || 1), r.error || 'ERROR');
     if (r.uses && r.uses.length) throw bad(at, 'AN EFFECT USES NO LIBRARY');
-    const prog = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at);
+    const {prog,sourceLines} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at);
     if (text) prog.spl = text.slice(0, 20000);
     // the body apart from its DEFs (each to its END), for the reference script
     /** @type {string[]} */ const main = [], defs = []; let depth = 0, inDef = false;
@@ -152,7 +152,7 @@
       (inDef ? defs : main).push(s);
       if (opens) ++depth; else if (ends && --depth === 0 && inDef) inDef = false;
     }
-    return { face, knobLines, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
+    return { face, sourceLines, knobLines, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
   }
 
   /**
@@ -160,17 +160,19 @@
    * chunk); b marks a comparison's (SPL keeps those apart from numbers).
    * @param {string} name @param {string} about @param {string[]} knobs @param {number[]} defaults @param {[string, number][]} lns
    * @param {[string, number][]} states @param {any[]} prog @param {Record<string, any>} defs @param {(k: number) => number} lineOf @param {number} at
-   * @returns {MicroProg}
+   * @returns {{prog:MicroProg, sourceLines:number[]}}
    */
   function compile(name, about, knobs, defaults, lns, states, prog, defs, lineOf, at) {
     /** @typedef {{ c: number, b?: boolean } | { r: number, ch: boolean, b?: boolean }} Val */
-    /** @typedef {{ kind: string, v: Val, at?: number }} Ent */
+    /** @typedef {{ kind: string, v: Val, at?: number, assigned?: number }} Ent */
     /** @type {(string | number)[][]} */ const pre = [], body = [];
     /** @type {number[]} */ const init = [0, 0, 0, 0, 0, 0, 0, 0];
+    // Track source alongside each scheduling queue. Zero denotes chip housekeeping.
+    /** @type {number[]} */ const preLines = [], bodyLines = [];
     let nk = 8, line = at, inIf = 0, inlined = 0;
     const alloc = () => { if (nk === MC.KP5) nk = MC.KP5 + MC.NKNOB - 4; if (nk >= MC.NK) throw bad(line, 'TOO MANY VALUES FOR ONE EFFECT'); init[nk] = 0; return nk++; };
     /** @param {boolean} ch @param {string} op @param {number} d @param {number} [a] @param {number} [b] @param {number} [imm] */
-    const emit = (ch, op, d, a = 0, b = 0, imm) => { const c = /** @type {(string | number)[]} */ ([op, d, a, b]); if (imm != null) c.push(imm); (ch ? pre : body).push(c); return d; };
+    const emit = (ch, op, d, a = 0, b = 0, imm) => { const c = /** @type {(string | number)[]} */ ([op, d, a, b]); if (imm != null) c.push(imm); (ch ? pre : body).push(c); (ch ? preLines : bodyLines).push(line === at ? 0 : line); return d; };
     /** @type {Map<number, number>} */ const consts = new Map();
     /** a value's register: a constant set once a chunk @param {Val} v @returns {{ r: number, ch: boolean }} */
     const reg = v => {
@@ -291,7 +293,7 @@
       const last = d.body[d.body.length - 1];
       if (!last || last.k !== 'return' || !last.e) throw bad(lineOf(d.line), 'A FUNCTION OF AN EFFECT ENDS IN RETURN AND A VALUE');
       ++inlined; inIf = 1; // (inside a function, no WRITE: its line is not its to see)
-      try { sts(d.body.slice(0, -1), own); line = last.line; return ex(last.e, own); } finally { --inlined; inIf = keepIf; line = keep; }
+      try { sts(d.body.slice(0, -1), own); line = lineOf(last.line); return ex(last.e, own); } finally { --inlined; inIf = keepIf; line = keep; }
     }
     /** statements @param {any[]} list @param {Map<string, Ent>} env */
     function sts(list, env) {
@@ -304,7 +306,7 @@
           case 'set': {
             const n = env.get(s.n); if (!n) throw bad(line, 'NO NAME ' + s.n.toUpperCase());
             if (!['let', 'state', 'io'].includes(n.kind)) throw bad(line, s.n.toUpperCase() + ' IS ' + (n.kind === 'knob' ? 'A KNOB' : n.kind === 'line' ? 'A LINE' : 'READ ONLY') + ': NOT SET');
-            env.set(s.n, Object.assign({}, n, { v: ex(s.e, env) })); break;
+            env.set(s.n, Object.assign({}, n, { assigned:line, v: ex(s.e, env) })); break;
           }
           case 'if': {
             const c = bool(ex(s.e, env));
@@ -312,7 +314,7 @@
             const yes = new Map(env), no = new Map(env); ++inIf; sts(s.yes, yes); sts(s.no, no); --inIf;
             line = lineOf(s.line);
             const nc = sub({ c: 1 }, c);
-            for (const [k, e0] of env) { const a = /** @type {Ent} */ (yes.get(k)), b = /** @type {Ent} */ (no.get(k)); if (a.v !== b.v) env.set(k, Object.assign({}, e0, { v: pick(c, nc, a.v, b.v) })); }
+            for (const [k, e0] of env) { const a = /** @type {Ent} */ (yes.get(k)), b = /** @type {Ent} */ (no.get(k)); if (a.v !== b.v) env.set(k, Object.assign({}, e0, { assigned:line, v: pick(c, nc, a.v, b.v) })); }
             break;
           }
           case 'repeat': {
@@ -356,11 +358,28 @@
     sts(prog, env);
     line = at;
     // the states set for the next sample: each its new value, through a copy where it is another state's old one
-    const sets = states.map(([n]) => [/** @type {number} */ (sreg.get(n)), /** @type {Ent} */ (env.get(n)).v]).filter(([r, v]) => !(!isC(/** @type {Val} */ (v)) && /** @type {any} */ (v).r === r));
     const olds = new Set(sreg.values());
-    const moved = sets.map(([r, v]) => [r, !isC(/** @type {Val} */ (v)) && olds.has(/** @type {any} */ (v).r) ? opI('KMULI', /** @type {Val} */ (v), 1) : v]);
-    for (const [r, v] of moved) { const x = /** @type {Val} */ (v); if (isC(x)) emit(false, 'KSET', /** @type {number} */ (r), 0, 0, x.c); else emit(false, 'KMOV', /** @type {number} */ (r), x.r); }
-    for (const [i, n] of IO.entries()) { const v = /** @type {Ent} */ (env.get(n)).v; if (v.b) throw bad(at, n.toUpperCase() + ' IS A NUMBER, NOT A COMPARISON'); emit(false, 'BK', 2 + i, reg(v).r); }
+    // Read every old state before overwriting any. Keep the assignment line
+    // through both passes, including stores of folded constants.
+    const moved = states.flatMap(([n]) => {
+      const r = /** @type {number} */ (sreg.get(n));
+      const {v,assigned} = /** @type {Ent} */ (env.get(n));
+      if (!isC(v) && v.r === r) return [];
+      line = assigned ?? at;
+      const value = !isC(v) && olds.has(v.r) ? opI('KMULI', v, 1) : v;
+      return [{r,value,assigned}];
+    });
+    for (const {r,value,assigned} of moved) {
+      line = assigned ?? at;
+      if (isC(value)) emit(false, 'KSET', r, 0, 0, value.c);
+      else emit(false, 'KMOV', r, value.r);
+    }
+    for (const [i, n] of IO.entries()) {
+      const {v,assigned} = /** @type {Ent} */ (env.get(n));
+      line = assigned ?? at;
+      if (v.b) throw bad(line, n.toUpperCase() + ' IS A NUMBER, NOT A COMPARISON');
+      emit(false, 'BK', 2 + i, reg(v).r);
+    }
     const code = pre.concat([['SAMPLE', 0, 0, 0]], body, [['END', 0, 0, 0], ['BMOV', 0, 2], ['BMOV', 1, 3]]);
     const names = knobs.map(k => k.toUpperCase().slice(0, 10)); while (names.length < 4) names.push('P' + (names.length + 1));
     const dflt = defaults.slice(); while (dflt.length < names.length) dflt.push(50);
@@ -370,7 +389,7 @@
     const v = MC.verify(p);
     if (!v.ok) throw bad(at, 'IT DOES NOT FIT THE DSP-88: ' + v.error);
     p.cost = v.cost;
-    return p;
+    return {prog:p, sourceLines:preLines.concat(0, bodyLines, 0, 0, 0)};
   }
 
   /**

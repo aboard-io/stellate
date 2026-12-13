@@ -162,6 +162,7 @@ interface S88ScreenApi {
 
 interface SplIssue { error?: string; line?: number }
 interface SplField {
+  goToLine(line:number):void;
   src: string; parsed: ReturnType<S88SplApi['parse']>; current: boolean; message: string; hint: string;
   draw(x: number, y: number, w: number, h: number): void;
 }

@@ -80,7 +80,16 @@ V.splField = (mode, saved, previous, preview) => {
     },
     onKey: (e, ed) => key(mode, e, ed)
   };
-  return { src, parsed, current, message, hint, draw(x, y, w, h) {
+  return { src, parsed, current, message, hint, goToLine(n) {
+    if (K.edit?.id !== id) {
+      K.commitEdit();
+      K.startEdit(id, {...opts, get:()=>src});
+    }
+    const lines = src.split('\n'), text = lines[n-1];
+    if (text === undefined) return;
+    const start = lines.slice(0,n-1).reduce((sum,s)=>sum+s.length+1,0);
+    TX.goTo(/** @type {KitEdit} */ (K.edit),start + text.length - text.trimStart().length);
+  }, draw(x, y, w, h) {
     if (mode === 'script') findNext(opts);
     K.textArea(id, x, y, w, h, opts);
   } };
