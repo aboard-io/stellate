@@ -123,6 +123,7 @@ interface S88DocApi {
   end(): void;
   /** (SPL, 53) the undo steps since history had `from`, made one */
   collapse(from: number, label: string): void;
+  cancelRun(from:number, redo:HistoryEntry[]):void;
   sync(label?: string): boolean;
   undo(): string | null;
   redo(): string | null;

@@ -42,8 +42,12 @@ To inspect a tool without adding it, try `say here.tools["TAPE LOOP"]`.
 
 Supply whole numbers from 0 to 100. Script checks direct literal settings
 before running the study. For calculated settings, `tool` checks the
-values before adding the effect. Earlier commands in the script may have
-already changed the song. Undo restores those changes.
+values before adding the effect. Undo reverses earlier edits from the run.
+
+If a study uses `song.init` and then fails, look for **Song restored** in
+Output. Stellate restores the previous song and its undo and redo history.
+If another edit intervenes while the study is running, Stellate leaves the
+edits in place so you can undo them separately. Playback stays stopped.
 
 ## Build a song
 

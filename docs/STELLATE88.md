@@ -8090,6 +8090,14 @@ false, + - * / % (+ joins strings), comparisons, and, or, not, min, max, floor, 
 host gives (`run(src, { song, has, check, exec, whyNot })`). The execution limits are listed in section 54. A command that asks (a confirmation) is run confirmed, as the walk runs it: the script is the answer; one that
 prompts takes VALUE= or stops there. A run stops at the first line that fails, with its line and why. A script begins directly with its first comment or statement.
 
+Script starts grouping edits at its first command, after imports finish.
+A failed run normally keeps its earlier commands as one undo step. When
+the run executed `song.init`, failure restores the previous song and its
+undo and redo history using the recorded inverse operations. The editor
+reports **Song restored**. An intervening document change outside the
+script's commands prevents automatic recovery. This recovery applies to
+song edits only. Playback and external actions are not reversed.
+
 The editor: SCRIPT, the seventh tool on DESIGN (HI-RES; LO-RES with DESIGN, later). The script (`U.spl.src`, typed
 as written, not in capitals: `spl.text`), RUN (`spl.run`: `A.splRun`, the run made one undo step labelled RUN by
 `Doc.collapse`), AN EXAMPLE (`spl.example`), the line that failed and why under it, OUTPUT on the right (what SAY

@@ -68,11 +68,16 @@ function refuse(o, op, errs) {
   if (typeof console !== 'undefined') console.error(msg);
   return false;
 }
+/** @param {number} from */
+function takeRun(from) {
+  const entries=history.splice(from);
+  const ops=entries.flatMap(e=>e.ops), inv=entries.reverse().flatMap(e=>e.inv);
+  return {ops,inv};
+}
 // (SPL, 53) the undo steps made since history had `from`, made one (a script's RUN: one step, whatever it ran)
 Doc.collapse = (from, label) => {
   if (history.length - from < 2) { if (history.length > from) history[history.length - 1].label = label; trim(); return; }
-  const es = history.splice(from), ops = es.flatMap(e => e.ops), inv = es.slice().reverse().flatMap(e => e.inv);
-  history.push({ label, ops, inv, merge: null }); trim();
+  history.push({ label, ...takeRun(from), merge: null }); trim();
 };
 // a run of commands (a script, a console line): the song looked at for changes made in place once before and once
 // after, not before each command (that look walks the whole song: 89% of a script's time). Nested runs count.
@@ -104,6 +109,16 @@ Doc.sync = (label) => {
 
 /** @param {Op[]} ops */
 const replay = (ops) => { M.song = O.applyAll(M.song, O.clone(ops)); shadow = O.applyAll(/** @type {Song} */ (shadow), O.clone(ops)); };
+// Rewind a failed run before collapse can evict the oldest undo entry.
+// Replay the same inverses and notify the same listeners as a grouped undo,
+// but keep the redo branch that existed before the first command.
+Doc.cancelRun = (from, redo) => {
+  if (from<0 || from>=history.length) return;
+  const {ops,inv}=takeRun(from);
+  replay(inv);
+  future.splice(0,future.length,...redo);
+  changed('undo',inv,ops);
+};
 Doc.undo = () => { Doc.sync(); const e = history.pop(); if (!e) return null; replay(e.inv); future.push(e); changed('undo', e.inv, e.ops); return e.label; };
 Doc.redo = () => { Doc.sync(); const e = future.pop(); if (!e) return null; replay(e.ops); history.push(e); changed('redo', e.ops); return e.label; };
 Doc.canUndo = () => history.length > 0;

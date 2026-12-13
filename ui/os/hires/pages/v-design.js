@@ -857,10 +857,18 @@ function scriptSide(x, y, w, h, field) {
     return;
   }
   const r = K.panel(x, y, w, h, 'OUTPUT', { icon: 'mMEMORY' });
-  const lines = U.spl.out.length ? U.spl.out : U.spl.err ? ['ERROR'] : [];
-  const rows = Math.floor((r.h - 16) / 11), shown = lines.slice(-rows);
-  shown.forEach((s, i) => G.text(r.x, r.y + 6 + i * 11, G.fit(s, r.w, 'small'), U.spl.out.length ? 'ink' : 'g5', 'small'));
-  if (U.spl.ran) G.text(r.x, r.y + r.h - 6, G.fit(U.spl.ran + ' COMMANDS', r.w, 'small'), 'g5', 'small');
+  if (U.spl.err) {
+    const title=U.spl.line?'STOPPED AT LINE '+U.spl.line:'STOPPED';
+    K.label('sp.stop',r.x+3,r.y+8,r.w-6,title,'recDk','ui');
+    const lines=G.wrap(U.spl.err,r.w-6,'ui').slice(0,Math.max(0,Math.floor((r.h-56)/14)));
+    lines.forEach((line,i)=>G.text(r.x+3,r.y+27+i*14,line,'ink','ui'));
+    const top=r.y+40+lines.length*14;
+    r.h-=top-r.y; r.y=top;
+  }
+  const lines = U.spl.out;
+  const rows = Math.max(0,Math.floor((r.h - 16) / 11)), shown = rows?lines.slice(-rows):[];
+  shown.forEach((s, i) => G.text(r.x, r.y + 6 + i * 11, G.fit(s, r.w, 'small'), 'ink', 'small'));
+  if (U.spl.ran) G.text(r.x, r.y + r.h - 6, G.fit(U.spl.ran + (U.spl.ran===1?' COMMAND':' COMMANDS'), r.w, 'small'), 'g5', 'small');
 }
 /** @param {CycleReview} review @param {number} x @param {number} y @param {number} w @param {number} h */
 function compareCycles(review,x,y,w,h) {

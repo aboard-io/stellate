@@ -601,7 +601,7 @@ A.splRun = async src => {
   }
   const targetPixel=pixelTarget();
   if (targetPixel && src===U.spl.src) return updatePixel(targetPixel,src);
-  const parsed=P.parse(src);
+  const parsed=parsedTools || P.parse(src);
   if (parsed.uses?.includes('studio')) {
     try {
       const spec=await A.readStudio(src);
@@ -618,18 +618,40 @@ A.splRun = async src => {
   }
   if (parsed.uses?.includes('panels')) return A.runPanel(src);
   if (parsed.uses?.includes('controls') && A.pictureScript(src)) return runPicture(src);
-  const h0 = Doc.history.length; Doc.seal(); Doc.begin();
-  const firstNew = M.song.micro?.length || 0;
+  // Imports can take seconds. Start the undo group at the first command,
+  // after loading, so a separate edit made while waiting stays independent.
+  let firstNew = M.song.micro?.length || 0;
+  let from=-1, active=false, replaced=false, interrupted=false, otherCommand=false;
+  const checkpoint=()=>({
+    redo:Doc.future.slice(),track:U.track,pad:U.pad,selection:U.roll.sel.slice(),
+    tool:U.design.tool,prog:U.design.prog,slot:U.mix.slot,sel:U.mix.sel
+  });
+  /** @type {ReturnType<typeof checkpoint> | undefined} */
+  let prior;
+  const command=()=>{if (!active) otherCommand=true;};
+  const observe=(/** @type {string} */ why)=>{
+    if (!active || why==='load' || why==='undo' || why==='redo') interrupted=true;
+  };
   const draft=A.pixelDraft();
   const overrides=draft && !draft.error && draft.src===src ? {...draft.knobs} : null;
   const firstScene=src===U.spl.src && A.pixelPlan(src)?.backdrop ? A.vid.of(M.song).generators?.length || 0 : -1;
   const transition = A.transitionScript(parsed);
   let applied = false;
   const target = { ...host, exec: (/** @type {string} */ id, /** @type {CommandArgs} */ args) => {
-    if (id === 'design.use') applied = true;
-    if (overrides && id === 'vid.knob') return host.exec(id, {...args, value:overrides[args.j]});
-    if (transition && id === 'section.transition') return host.exec(id, {...args, source:src});
-    return host.exec(id, args);
+    if (from<0) {
+      Doc.begin(); Doc.seal();
+      from=Doc.history.length;
+      firstNew=M.song.micro?.length || 0;
+      prior=checkpoint();
+      Doc.listeners.push(observe); C.watchers.push(command);
+    }
+    if (id==='song.init') replaced=true;
+    if (id==='design.use') applied=true;
+    if (overrides && id==='vid.knob') args={...args,value:overrides[args.j]};
+    if (transition && id==='section.transition') args={...args,source:src};
+    active=true;
+    try {return host.exec(id,args);}
+    finally {active=false;}
   } };
   let r;
   try {
@@ -640,11 +662,32 @@ A.splRun = async src => {
       const ch=draft.ch, live=A.vid.knobs(M.song,ch);
       for (const [key,value] of Object.entries(overrides)) {
         const j=Number(key);
-        if (live[j]!==value) host.exec('vid.knob',{ch,j,value});
+        if (live[j]!==value) target.exec('vid.knob',{ch,j,value});
       }
     }
-  } finally { Doc.end(); }
-  Doc.collapse(h0, 'RUN');
+  } finally {
+    if (from>=0) {
+      try { Doc.end(); }
+      finally {
+        Doc.listeners.splice(Doc.listeners.indexOf(observe),1);
+        C.watchers.splice(C.watchers.indexOf(command),1);
+      }
+    }
+  }
+  // Keep partial edits for an ordinary script. A study that replaced the
+  // song must give it back on failure, unless another edit intervened.
+  if (prior && !r.ok && replaced && !interrupted && Doc.history.length>from) {
+    M.replaceSoon?.();
+    Doc.cancelRun(from,prior.redo);
+    U.track=prior.track; U.pad=prior.pad; U.roll.sel=prior.selection;
+    U.design.tool=prior.tool; U.design.prog=prior.prog;
+    U.mix.slot=prior.slot; U.mix.sel=prior.sel;
+    r.error=(r.error || 'Study stopped')+' Song restored.';
+  } else if (from>=0) {
+    // A run may have yielded to another editor. Keep those undo
+    // steps separate and let collapse enforce the normal history limit.
+    Doc.collapse(interrupted && (!r.ok || otherCommand) ? Doc.history.length : from,'RUN');
+  }
   if (r.ok && firstScene>=0 && src===U.spl.src && A.vid.of(M.song).generators?.length===firstScene+1) {
     if (draft) draft.base=M.song;
     rememberVideo({generator:firstScene});

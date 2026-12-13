@@ -316,6 +316,68 @@ module.exports = (H, assert) => {
       assert.strictEqual(Doc.history.length,history);
     } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['spl-editor: a failed new-song study restores the song, selection, undo and redo'] = async () => {
+    const U=editor(), saved={...U.spl}, song=V.clone(M.song),track=U.track,design={...U.design};
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      C.exec('song.bpm',{value:137}); C.exec('song.swing',{value:61}); Doc.undo();
+      V.selectTrack(3);
+      const before=JSON.stringify(M.song),past=Doc.history.slice(),future=Doc.future.slice();
+      const result=await A.splRun('use "studios"\nsong.init\nlet delta = 60\ntool(1,"TAPE LOOP",{length:40})\ntool(2,"PLATE",{decay:delta*2})');
+      assert(!result.ok && result.line===5 && result.cmds>0,result.error);
+      assert.match(result.error,/PLATE DECAY/);
+      assert.strictEqual(M.song.bpm,137);
+      assert.strictEqual(JSON.stringify(M.song),before);
+      assert.strictEqual(U.track,3);
+      assert.deepStrictEqual(Doc.history,past);assert.deepStrictEqual(Doc.future,future);
+      assert(Doc.shadowEquals());
+      Doc.redo();assert.strictEqual(M.song.swing,61);
+      for (let i=0;i<205;i++) {Doc.seal(); C.exec('song.bpm',{value:137+i%2});}
+      const full=Doc.history.slice();
+      const failed=await A.splRun('song.init\nsong.bpm value=93\nfail "Stopped"');
+      assert.match(failed.error,/Song restored/);
+      assert.strictEqual(Doc.history.length,200);
+      assert.strictEqual(Doc.history[0],full[0]);
+      assert.strictEqual(Doc.history.at(-1),full.at(-1));
+      const success=await A.splRun('song.init\nsong.bpm value=99');
+      assert(success.ok);assert.strictEqual(M.song.bpm,99);
+      Doc.undo();assert.strictEqual(M.song.bpm,137);assert.strictEqual(M.song.swing,61);
+    } finally {Doc.load(song);V.selectTrack(track);Object.assign(U.spl,saved);Object.assign(U.design,design);H.frames(1);}
+  };
+  T['spl-editor: an intervening edit prevents a failed study from rewinding someone else’s work'] = async () => {
+    const U=editor(), saved={...U.spl}, song=V.clone(M.song),host=A.splHost,exec=host.exec;
+    try {
+      await C.exec('song.init',{},{confirmed:true}); C.exec('song.bpm',{value:137});
+      let release;
+      host.exec=(id,args)=>{
+        const result=exec(id,args);
+        return id==='song.init'?new Promise(resolve=>{release=()=>resolve(result);}):result;
+      };
+      const pending=A.splRun('song.init\nfail "Stopped"');
+      C.exec('song.swing',{value:65});
+      release();
+      const r=await pending;
+      assert(!r.ok && !r.error.includes('restored'));
+      assert.strictEqual(M.song.swing,65);
+      Doc.undo();assert.strictEqual(M.song.bpm,120,'the swing edit is independent');
+      Doc.undo();assert.strictEqual(M.song.bpm,137);
+    } finally {host.exec=exec;Doc.load(song);Object.assign(U.spl,saved);H.frames(1);}
+  };
+  T['spl-editor: a library wait never captures a separate edit in Run'] = async () => {
+    const U=editor(), saved={...U.spl}, song=V.clone(M.song),host=A.splHost,lib=host.lib;
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      let release;
+      host.lib=()=>new Promise(resolve=>{release=resolve;});
+      const pending=A.splRun('use "slow"\nsong.bpm value=135');
+      C.exec('song.swing',{value:65});
+      release('def noop()\n  return 0\nend');
+      assert((await pending).ok);
+      Doc.undo();assert.strictEqual(M.song.bpm,120);
+      assert.strictEqual(M.song.swing,65);
+      Doc.undo();assert.notStrictEqual(M.song.swing,65);
+    } finally {host.lib=lib;Doc.load(song);Object.assign(U.spl,saved);H.frames(1);}
+  };
   T['spl-editor: studio settings by name use the chip defaults and check every value before installation'] = async () => {
     const U=editor(), K=H.K, saved={...U.spl}, song=V.clone(M.song),track=U.track,design={...U.design};
     const top='use "studios"\n', lead=top+'tool(1, "TAPE LOOP", {';
