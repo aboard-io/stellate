@@ -420,6 +420,7 @@ interface S88AppApi {
   studioControls:Record<string,{fn:string;lengthFn?:string;take?:{fn:string;allowed:string[]};key:string;allowed:(number|string)[];max:number}>;
   studioPresets(field:'kit'|'voice'):PresetRec[];
   studioPad(parsed:ReturnType<S88SplApi['parse']>,n:number):Init|undefined;
+  studioControlsOf(tool:S88AppApi['STUDIOS'][number]['tools'][number]):FaceControl[];
   studioToolIssue(parsed:ReturnType<S88SplApi['parse']>):{line:number;error:string}|null;
   studioIssue(parsed:ReturnType<S88SplApi['parse']>,spec?:Record<string,any>,iconSizes?:(name:string)=>number[]):{line:number;error:string}|null;
   readStudio(src:string,iconSizes?:(name:string)=>number[]):Promise<{title:string; [name:string]:any}>;

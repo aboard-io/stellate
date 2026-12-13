@@ -26,6 +26,13 @@ const run = src => P.run(src, host);
   const r = await run('say 7 % 3 + 2 * (1 + 1) - -1\nsay min(4, 2) + max(1, 9) + floor(2.7) + round(2.5) + abs(-3)\nsay not 1 == 2 and 3 >= 3 or false\nsay "A" + 1');
   check(r.ok && JSON.stringify(r.out) === '["6","19","true","A1"]', 'arithmetic, the functions, logic, joining: ' + JSON.stringify(r.out));
 }
+{
+  const desc='let freq = {low:40, high:4000, unit:"Hz", scale:"exp"}\n';
+  const r=await run(desc+'say knobvalue(freq,"0.4 kHz")\nsay knobvalue(freq,"40Hz")\nsay knobvalue(freq,"4000hz")');
+  check(r.ok && r.out.join(',')==='50,0,100','knobvalue reads exponential measurements, including both endpoints');
+  const bad=await run(desc+'say knobvalue(freq,"400ms")');
+  check(!bad.ok && bad.line===2 && /40Hz to 4000Hz/.test(bad.error),'knobvalue explains the unit and range');
+}
 const fails = [
   ['repeat 3', 1, 'WITHOUT END'], ['let 3 = 4', 1, 'LET WANTS A NAME'], ['x = 1', 1, 'NO NAME X'], ['let a = 1\nlet a = 2', 2, 'ALREADY'],
   ['say (1 + ', 1, 'Add ) to close ('], ['say 1 + ', 1, 'TOO SOON'], ['say song.__proto__', 1, 'NO SUCH PART'], ['say song.tracks[0].constructor', 1, 'NO SUCH PART'],

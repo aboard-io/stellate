@@ -378,6 +378,58 @@ module.exports = (H, assert) => {
       Doc.undo();assert.notStrictEqual(M.song.swing,65);
     } finally {host.lib=lib;Doc.load(song);Object.assign(U.spl,saved);H.frames(1);}
   };
+  T['spl-editor: studio measurements match every displayed setting and reject invalid units before edits'] = async () => {
+    const U=editor(), saved={...U.spl}, song=V.clone(M.song), track=U.track, design={...U.design};
+    const top='use "studios"\n', lead=top+'tool(1, "TAPE LOOP", ';
+    const hint=s=>A.splCallHint(s,s.length);
+    try {
+      let knobs=0;
+      for (const family of A.STUDIOS) for (const tool of family.tools) {
+        for (const c of A.studioControlsOf(tool)) if (c.unit) {
+          knobs++;
+          for (let n=0;n<=100;n++) {
+            const text=A.faceValue(c,n,100);
+            assert.equal(window.S88Spl.knobValue(c,text).value,n,tool.name+' '+c.label+' '+n+' '+text);
+          }
+        }
+      }
+      assert.equal(knobs,33);
+      assert.match(hint(lead+'{length: "500ms"'),/^63 = 507ms/);
+      assert.match(hint(lead+'{length: "500ms'),/^63 = 507ms/);
+      const tab=s=>A.splComplete(s,s.length);
+      assert.equal(tab(lead+'{length: "500m').insert,'s');
+      assert.equal(tab(lead+'[".5').insert,'s');
+      assert.equal(tab(lead+'[1, "60').insert,'%');
+      assert.equal(tab(lead+'{tone: "2k').insert,'Hz');
+      assert.equal(tab(lead+'{tone: "50').insert,'');
+      assert.deepStrictEqual(tab(top+'tool(1,"WOBBULATOR", [1,2,"0.01').list,[]);
+      assert.deepStrictEqual([...tab(top+'tool(1,"RING MODULATOR",["20').list],[]);
+      assert.match(hint(lead+'[".5 s"'),/^63 = 507ms/);
+      const code=lead+'{tone: "1.5kHz"})';
+      assert.match(A.splCallHint(code,code.indexOf('kHz')),/^31 = .*Hz/);
+      await C.exec('song.init',{},{confirmed:true});
+      const before=JSON.stringify(M.song), history=Doc.history.length;
+      for (const text of ['12','-1ms','0.01s','1.6s','1..2ms','Hz','8Hz','NaNms','500ms!','1e3ms']) {
+        for (const src of [top+'song.bpm value=72\ntool(1,"TAPE LOOP",{\nlength:"'+text+'"})',
+          top+'let x="'+text+'"\ntool(1,"TAPE LOOP",[x])']) {
+          const r=await A.splRun(src);
+          assert(!r.ok && r.cmds===0,r.error);
+          assert.match(r.error,/LENGTH.*80ms.*1500ms/);
+          assert.equal(r.line,src.split('\n').length);
+        }
+      }
+      assert.equal(JSON.stringify(M.song),before);
+      assert.equal(Doc.history.length,history);
+      const run=async s=>{const r=await A.splRun(top+s);assert(r.ok,r.error);};
+      const settings=()=>A.inserts(M.song.tracks[1]).map(i=>i.p);
+      await run('tool(1,"TAPE LOOP",{length:"500ms",tone:"1.5 kHz",again:"95%",mix:42})');
+      assert.deepStrictEqual(settings(),[[63,100,31,42]]);
+      V.undo();assert.equal(JSON.stringify(M.song),before);
+      V.redo();
+      await run('let size = "400ms"\ntool(1,"GRAIN CLOUD",[size,"1x","5ms","0.5s"])');
+      assert.deepStrictEqual(settings()[1],[100,50,0,100]);
+    } finally {V.setSong(song);V.selectTrack(track);Object.assign(U.spl,saved);Object.assign(U.design,design);H.frames(1);}
+  };
   T['spl-editor: studio settings by name use the chip defaults and check every value before installation'] = async () => {
     const U=editor(), K=H.K, saved={...U.spl}, song=V.clone(M.song),track=U.track,design={...U.design};
     const top='use "studios"\n', lead=top+'tool(1, "TAPE LOOP", {';

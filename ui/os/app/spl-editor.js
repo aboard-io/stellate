@@ -227,7 +227,7 @@ function toolArgument(src,caret,complete=false) {
     if (!'([{'.includes(ch)) continue;
     if (depth) {depth--;continue;}
     if (ch==='[' || ch==='{') {
-      if ((complete && ch==='[') || k>=0) return null;
+      if (k>=0) return null;
       value=before.slice(commas?start:i+1).trimStart();
       if (ch==='{') field=value;
       k=commas;commas=0;continue;
@@ -257,19 +257,39 @@ function toolArgument(src,caret,complete=false) {
             tool.name+'   '+(hits.length?hits:keys).join('  ');
           return {word,hits,match:key+suffix,hint};
         }
-        if (complete) return null;
         value=field.slice(part[0].length).trimStart();
         k=keys.indexOf(typed);
         if (k<0) return null;
       }
-      // Only a complete numeric literal can be translated without
-      // evaluating the script. Lead with the measurement on small screens.
+      // Read a literal at the caret without evaluating an expression.
       let readout='';
-      const rest=/^(\d*)\s*(?:$|[,\]}#])/.exec(src.slice(caret));
-      if (rest && /^\d+$/.test(value) && +(value+rest[1])<=100) {
-        value+=rest[1];
-        const c=A.studioFace({...tool,graph:A.studioGraph(tool)})?.controls[k];
-        if (c?.unit) readout=value+' = '+A.faceValue(c,+value,100)+'   ';
+      const c=A.studioControlsOf(tool)[k];
+      if (c?.unit && (!src[caret] || /["\n]/.test(src[caret]))) {
+        // Only suggest a suffix that makes this amount valid. A frequency
+        // may fit both Hz and kHz, so never pick between them for the user.
+        const part=/^"(\d+\.?\d*|\.\d+)\s*([a-z%]*)$/i.exec(value);
+        if (part) {
+          const word=part[2], hits=P.knobUnits(c.unit).filter(u=>
+            u.toLowerCase().startsWith(word.toLowerCase()) && !P.knobValue(c,part[1]+u).error);
+          const match=hits.length===1?hits[0]:'';
+          if (hits.length && !hits.includes(word)) return {word,hits,match,
+            hint:(match?'Tab for '+match:hits.join(' or '))+'   '+c.label+'   '+c.low+c.unit+' to '+c.high+c.unit};
+        }
+      }
+      if (complete) return null;
+      if (c?.unit) {
+        const tail=src.slice(caret);
+        const rest=/^(\d*)\s*(?:$|[,\]}#])/.exec(tail);
+        if (rest && /^\d+$/.test(value) && +(value+rest[1])<=100) {
+          value+=rest[1];
+          readout=value+' = '+A.faceValue(c,+value,100)+'   ';
+        } else if (value.startsWith('"')) {
+          const literal=/^"([^"\\\n]*)(?:"\s*(?:$|[,\]}#])|$)/.exec(value+tail);
+          const result=literal && P.knobValue(c,literal[1]);
+          if (result?.value!==undefined) {
+            readout=result.value+' = '+A.faceValue(c,result.value,100)+'   ';
+          } else if (!literal) readout=c.low+c.unit+' to '+c.high+c.unit+'   ';
+        }
       }
       const hint=k>=tool.knobs.length ? tool.name+' has '+tool.knobs.length+' knobs' :
         readout+tool.name+'   '+(k+1)+'/'+tool.knobs.length+' '+tool.knobs[k]+'   0 to 100   Default '+tool.defaults[k];
@@ -357,6 +377,7 @@ function callHint(src,caret,mode) {
   const tool=mode==='script' && toolArgument(src,caret);
   if (tool) {
     if (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text') ||
+        (tool.hint.startsWith('Tab for ') && parsed.error?.includes('in quotes or a whole number')) ||
         (tool.hint.startsWith('Tab for ') && (parsed.error?.startsWith('Unknown studio tool') || parsed.error?.includes('has no knob') || !parsed.prog))) return tool.hint;
     return '';
   }

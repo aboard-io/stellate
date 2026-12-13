@@ -220,6 +220,15 @@ const STUDIOS = [
       { name: 'GRAIN KEYS', file: 'grain-keys', about: 'The choir from the keys as grains, a bell slowed, a bell scattered' }] },
 ];
 A.STUDIOS = STUDIOS;
+// A script sees the factory ranges. Edited graphs in Mix use their own.
+const panels=new WeakMap();
+A.studioControlsOf=tool=>{
+  if (!panels.has(tool)) {
+    const face=A.studioFace({...tool,graph:A.studioGraph(tool)});
+    panels.set(tool,face?.controls||[]);
+  }
+  return panels.get(tool);
+};
 // A study can clear the song before it gets to its first tool. Check literal
 // calls first. Leave computed names and settings to the SPL interpreter.
 A.studioToolIssue=parsed=>{
@@ -252,6 +261,11 @@ A.studioToolIssue=parsed=>{
       seen.add(i);
       if (i>=tool.knobs.length) return {line:at,error:tool.name+' takes up to '+tool.knobs.length+' settings in order. '+tool.knobs.join(', ')+'.'};
       const n=v.k==='lit'?v.v:v.k==='neg' && v.a.k==='lit'?-v.a.v:undefined;
+      if (typeof n==='string') {
+        const {error}=window.S88Spl.knobValue(A.studioControlsOf(tool)[i],n);
+        if (error) return {line:at,error:tool.name+' '+tool.knobs[i]+'. '+error};
+        continue;
+      }
       if (n!==undefined && (!Number.isInteger(n) || n<0 || n>100))
         return {line:at,error:tool.name+' setting '+(i+1)+' is '+tool.knobs[i]+'. Use a whole number from 0 to 100. The default is '+tool.defaults[i]+'.'};
     }

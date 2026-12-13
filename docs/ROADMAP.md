@@ -44,6 +44,8 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 ## Build tools in SPL
 
+[Studio scripts](../ui/spl/studios/README.md#type-what-you-hear) accept measurements and show the nearest available setting. [Editor tests](../tests/ui/spl.js) check that each displayed value returns to the same position across 33 controls.
+
 - [ ] Make short SPL examples easy for people and models to adapt. Check common mistakes against the running editor and show the corresponding control or chip instruction when possible.
 - [ ] Extend SPL-defined panels across notes, voices, effects and video. Keep selection, audition, apply and undo consistent. Make a new transformation possible with a text file and documented examples.
 - [ ] Review the [chip and language plan](archive/2026-12-12/PLAN-MICROCODE-SPL.md) against the running engine. Move remaining suitable native effects and picture operations onto the chips. Compare cost, timing and output for each. [Lava and native Plasma](ARCHITECTURE.md#comparing-picture-programs) match across both display sizes. Keep native Plasma for its lower chip cost and wider range of settings.

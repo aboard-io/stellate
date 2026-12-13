@@ -117,11 +117,43 @@
   const rand = () => { let t = (RNG.s = (RNG.s + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const isInt = Number.isInteger, hasOwn = Object.prototype.hasOwnProperty; // (held: a global read is slow in some hosts' realms)
   const isNum = (/** @type {any} */ x) => typeof x === 'number', isList = Array.isArray, isMap = (/** @type {any} */ x) => x != null && typeof x === 'object' && !Array.isArray(x);
+  // The same curve runs in both directions. A typed measurement selects
+  // the closest physical value among the 101 possible insert settings.
+  /** @param {FaceControl} c @param {number} t */
+  function controlNumber(c,t) {
+    return c.scale==='exp'?c.low*Math.pow(c.high/c.low,t):
+      c.scale==='steps'?c.low+Math.floor(t*(c.high-c.low+0.99)):c.low+t*(c.high-c.low);
+  }
+  /** @param {string} unit */
+  function knobUnits(unit) {
+    return unit==='ms'?['ms','s']:unit==='Hz'?['Hz','kHz']:[unit];
+  }
+  /** @param {FaceControl} c @param {string} text */
+  function knobValue(c,text) {
+    const {low,high,unit,scale}=c||{};
+    if (!unit || typeof unit!=='string' || !Number.isFinite(low) || !Number.isFinite(high) || !Number.isFinite(high-low) || !(high>low) ||
+        (scale!=='linear' && !(scale==='exp' && low>0 && Number.isFinite(high/low))))
+      return {error:'Use a whole number from 0 to 100 for this knob.'};
+    const match=typeof text==='string' && /^([+-]?(?:\d+\.?\d*|\.\d+))\s*([a-z%]+)$/i.exec(text.trim());
+    const suffix=match && match[2].toLowerCase();
+    const index=knobUnits(unit).findIndex(u=>u.toLowerCase()===suffix);
+    const target=match && index>=0?Number(match[1])*(index===0?1:1000):NaN;
+    if (!Number.isFinite(target) || target<low || target>high)
+      return {error:'Use '+low+unit+' to '+high+unit+' in quotes or a whole number from 0 to 100.'};
+    const ratio=scale==='exp'?Math.log(target/low)/Math.log(high/low):(target-low)/(high-low);
+    const left=Math.max(0,Math.min(99,Math.floor(100*ratio)));
+    return {value:target-controlNumber(c,left/100)<controlNumber(c,(left+1)/100)-target?left:left+1};
+  }
   const NUMS = /** @type {Record<string, (...a: number[]) => number>} */ ({ min: Math.min, max: Math.max, floor: Math.floor, round: Math.round, abs: Math.abs, ceil: Math.ceil,
     sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, atan2: Math.atan2, exp: Math.exp, log: Math.log, pow: Math.pow, sign: Math.sign,
     clamp: (x, lo, hi) => Math.max(lo, Math.min(hi, x)), log2: Math.log2 });
   /** @type {Record<string, (line: number, ...a: any[]) => any>} */
   const MORE = {
+    knobvalue: (l,c,text) => {
+      const result=knobValue(c,text);
+      if (result.error) throw spErr(l,(typeof c?.label==='string'?c.label+'. ':'')+result.error);
+      return result.value;
+    },
     len: (l, x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? Object.keys(x).length : 0,
     str: (l, x) => show(x), num: (l, x) => { const n = Number(x); if (!Number.isFinite(n)) throw spErr(l, 'NOT A NUMBER: ' + show(x)); return n; },
     upper: (l, s) => String(s).toUpperCase(), lower: (l, s) => String(s).toLowerCase(), trim: (l, s) => String(s).trim(),
@@ -379,7 +411,7 @@
   // command (the only thing that may wait on the host); on a loop, `lets`, the names a time round makes (a scope each
   // time). On a def: `cs` and `cmd` of its body. The numeric subset (numeric(), below) is what a microcode back end can
   // take, a block's reader (BLOCKS: MANGLE) the seam where one plugs in; the rest is control code, the JS back end's.
-  const NUM_FNS = new Set(Object.keys(NUMS).concat(['len', 'num', 'sum', 'randint', 'rand', 'index']));
+  const NUM_FNS = new Set(Object.keys(NUMS).concat(['len', 'num', 'knobvalue', 'sum', 'randint', 'rand', 'index']));
   const STR_FNS = new Set(['str', 'upper', 'lower', 'trim', 'join', 'type']);
   /** @param {any[]} prog @param {Record<string, any>} defs */
   function check(prog, defs) {
@@ -1240,5 +1272,5 @@
     return info;
   }
 
-  window.S88Spl = { scope, nextIndent, nearby, metadata, studyAction, studyGoal, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  window.S88Spl = { controlNumber, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
 })();

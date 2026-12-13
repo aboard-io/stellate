@@ -8213,6 +8213,12 @@ reverse sum copy fill; seed rand randint pick (a random source the same on every
 `seed(n)`: a script makes the same song every time). A read of the song is a copy all the way down. Bounds (53.1): 50000000
 steps (5000000 a typed line), 5000 commands, a list or string of 65536, REPEAT 1048576, calls 256 deep, 32 libraries.
 
+`knobvalue(control, text)` returns the nearest whole setting from 0 to 100
+for a linear or exponential control. The map provides `low`, `high`, `unit`
+and `scale`. An incompatible unit or a value outside the range stops the
+script. [Studio measurements](../ui/spl/studios/README.md#type-what-you-hear)
+show how to read controls from `here.tools` and pass measurements to `tool`.
+
 **The libraries** (`ui/spl/libraries/*.spl`, shipped with the screen; fetched by the host's `lib`): `euclid` (the even rhythms:
 `euclid`, `onsets`, `picture`; step for step the demo song's generator). Next: `theory` (scales, chords, voicings, as
 ui/model.js has them), `drums` (the grooves), `designs` (graphs as formulas).

@@ -123,10 +123,17 @@ A.designKnobs = g => Math.min(window.S88Micro.NKNOB, Math.max(4, (g && g.knobs ?
 /** @param {FaceControl} c @param {number} value @param {number} max */
 A.faceValue = (c, value, max) => {
   const t = value / max;
-  const v = c.scale === 'exp' ? c.low * Math.pow(c.high / c.low, t)
-    : c.scale === 'steps' ? c.low + Math.floor(t * (c.high - c.low + 0.99))
-    : c.low + t * (c.high - c.low);
-  return String(+v.toFixed(Math.abs(v) >= 100 ? 0 : 2)) + c.unit;
+  const number=window.S88Spl.controlNumber;
+  const v=number(c,t);
+  let decimals=Math.abs(v)>=100?0:2;
+  // Preserve distinctions such as two adjacent flutter depths. A displayed
+  // value should select the same knob position when copied into a script.
+  if (c.unit && max===100 && (c.scale==='linear'||c.scale==='exp')) {
+    const spacing=Math.min(value>0?v-number(c,(value-1)/max):Infinity,
+      value<max?number(c,(value+1)/max)-v:Infinity);
+    while (decimals<5 && Math.abs(+v.toFixed(decimals)-v)*2>=spacing) decimals++;
+  }
+  return String(+v.toFixed(decimals))+c.unit;
 };
 // Both the design editor and the studio player compile the same insert.
 A.effectEntry = (g,name,about) => {

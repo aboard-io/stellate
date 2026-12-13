@@ -42,7 +42,34 @@ Type `len` inside the braces and press **Tab** to get `length: `.
 Use underscores for spaces, as in `wow_rate` on **Wow and Flutter**.
 To inspect a tool without adding it, try `say here.tools["TAPE LOOP"]`.
 
-Supply whole numbers from 0 to 100. Script checks direct literal settings
+## Type what you hear
+
+Try the same tool with measurements. Each knob accepts a whole number
+from 0 to 100. Knobs that display units also accept a value in quotes.
+
+```spl
+use "studios"
+tool(0, "TAPE LOOP", {length: "500ms", again: "57%", tone: "1.5kHz", mix: 50})
+```
+
+Place the caret in `"500ms"`. The hint reads **63 = 507ms**. Position 63
+is the closest the chip can get to half a second. A bare `50` sets the
+knob halfway along its travel, which gives a 346ms loop. On an exponential
+control, equal moves multiply the time by the same factor.
+
+Type `"500m` and press **Tab** for the rest of the unit. The editor checks
+the range before offering a completion. Time accepts `ms` or `s`, frequency
+accepts `Hz` or `kHz`, and a multiplier such as Grain Cloud pitch accepts
+`"0.5x"` for half speed. Feedback on Tape Loop stops at 95%.
+
+To find a setting without adding an effect, ask the control directly.
+
+```spl
+let length = here.tools["TAPE LOOP"].controls[0]
+say knobvalue(length, "0.5s")
+```
+
+Script checks direct literal settings
 before running the study. For calculated settings, `tool` checks the
 values before adding the effect. Undo reverses earlier edits from the run.
 
@@ -188,8 +215,8 @@ same position in `values`. Run `npm run spl:index` to rebuild the catalog.
 With the app running on port 8088, run `node tests/studio-tools.mjs`
 to check that every comparison points to a real knob.
 
-Add `units: {len: "ms", fb: "%", tone: "Hz", mix: "%"}` to the Tape Loop
-entry to display measurements. Each key names a KNOB node in the graph.
+Tape Loop uses `units: {len: "ms", fb: "%", tone: "Hz", mix: "%"}`
+to display measurements. Each key names a KNOB node in the graph.
 Use `ms` for seconds shown in milliseconds, `Hz` for frequency, `%` for
 a fraction and `x` for a multiplier. The chip supplies the range and curve.
 A knob can drive two nodes. Grain Cloud selects `size` for duration because

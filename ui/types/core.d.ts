@@ -762,6 +762,9 @@ interface SplScope { bindings:Map<string,{fn:string;literals:unknown[]}>; parame
 type StudyGoal = {kind:'pitch';count:number} | {kind:'time'} | {kind:'pad';pad:number};
 interface StudyAction { source:string;cmd:string;args:CommandArgs }
 interface S88SplApi {
+  controlNumber(c:FaceControl,t:number):number;
+  knobUnits(unit:string):string[];
+  knobValue(c:FaceControl,text:string):{value:number;error?:undefined}|{error:string;value?:undefined};
   studyGoal(source:string):StudyGoal|null;
   studyAction(source:string):StudyAction|null;
   tutorial(p:ReturnType<S88SplApi['parse']>,key?:string,has?:(id:string)=>boolean,inspect?:SplCommandCheck): {ok:true;value:HelpTutorial}|{ok:false;line:number;error:string}|null;

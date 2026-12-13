@@ -35,6 +35,10 @@ def tool(t, name, knobs)
   end
   for control in keys(settings)
     let amount = settings[control]
+    if type(amount) == "string"
+      amount = knobvalue(tools[id].controls[index(labels, control)], amount)
+      settings[control] = amount
+    end
     if type(amount) != "number" or amount != floor(amount) or amount < 0 or amount > 100
       fail id + " " + control + " needs a whole number from 0 to 100."
     end
