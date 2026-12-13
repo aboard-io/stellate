@@ -47,7 +47,10 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k.startsWith('s88-') && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
-    // Never navigate a normal tab. It could be playing or have unsaved work.
+    // Only the legacy registration (bare sw.js) needs a redirect.
+    // A new studio can already be editing while Client.url still reports
+    // the original recovery link, even after history.replaceState.
+    if (new URL(self.location.href).search) return;
     for (const w of await windows()) {
       if (recovery(w)) void w.navigate(new URL('?studio=acid',self.registration.scope).href).catch(()=>{});
     }

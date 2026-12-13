@@ -41,6 +41,21 @@ try {
     await original.waitForFunction(()=>JSON.parse(localStorage.getItem('stellate.acid.draft'))?.bpm===121);
   }
   old=false;
+  // A worker can still see the initial client URL after replaceState.
+  // A fresh visit through the recovery link must never navigate mid-edit.
+  const fresh=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const editing=await fresh.newPage();
+  let navigations=0;
+  editing.on('framenavigated',frame=>{if(frame===editing.mainFrame()) navigations++;});
+  await editing.goto(url+'acid.html?studio=acid');
+  await editing.waitForSelector('#acid #blank');
+  const before=navigations;
+  await editing.locator('#blank').tap();
+  await editing.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
+  await editing.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(navigations,before,'the recovery link reloaded during an edit');
+  assert.equal(await editing.evaluate(()=>S88.song.sections.length),2);
+  await fresh.close();
   const recovery=await context.newPage();
   recovery.on('pageerror',e=>console.error(e.message));
   // The old shell checks the entire query, even before the new worker arrives.
