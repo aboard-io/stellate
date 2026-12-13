@@ -489,6 +489,34 @@ function clipTrial(b,trial) {
   LO.btn('lo.trial.cancel',x,y+81,half,26,{cmd:'vid.previewLoop',label:'CANCEL',icon:null});
   LO.btn('lo.trial.apply',x+half+2,y+81,half,26,{cmd:'vid.mangle',args:pair?{k,...trial.args}:{k,value},label:'APPLY',primary:true,icon:null});
 }
+/** @param {Rect} r @param {{ch:number;bar:number}} target */
+function previewRuler(r,target) {
+  const {ch,bar}=target, first=bar-bar%8, {blocked,until=1000}=vid.placement(M.song,ch,bar);
+  const x=r.x+102, y=r.y+1, w=r.w-104;
+  // Leave room for all four digits of bar 1000 on the last page.
+  const unit=(w-(first===992?6:0))/8;
+  const bx=(/** @type {number} */ n)=>x+(n===first+8?w:Math.round((n-first)*unit));
+  for (let n=first;n<first+8;n++) {
+    const a=bx(n), width=bx(n+1)-a-1;
+    G.fill(a,y,width,26,n===bar?(blocked?'rec':'select'):'well');
+    K.label('lo.try.tick'+n,a,y+11,width,String(n+1),'white','small','center');
+  }
+  for (const q of vid.cues(M.song)) {
+    if (q.bar>=first+8) break;
+    if (q.ch!==ch || q.do==='WORDS' || q.bar<first) continue;
+    G.fill(bx(q.bar),y+20,bx(q.bar+1)-bx(q.bar)-1,6,/IN$/.test(q.do)?CHCOL[ch]:'rec');
+  }
+  const span=bx(blocked?bar+1:Math.min(until,first+8))-bx(bar)-1;
+  G.frame(bx(bar),y,span,26,blocked?'rec':'white');
+  if (bar<999) G.fill(bx(bar),y,bar>=99?2:3,26,blocked?'rec':'white');
+  const aim=(/** @type {number} */ px)=>{
+    let n=first;
+    while (n<first+7 && px>=bx(n+1)) n++;
+    target.bar=n;
+  };
+  K.region(x,y,w,26,{id:'lo.try.ruler',cmd:'vid.scrub',cursor:'finger',
+    tip:'Try a starting bar. Drag Bar to reach another page.',down:aim,move:aim});
+}
 /** @param {Rect} b @param {VidPreviewScene} scene */
 function previewScene(b,scene) {
   const {target,...source}=scene;
@@ -500,10 +528,9 @@ function previewScene(b,scene) {
     label:G.fit(title,w-24,'small'),tip:'Compare another scene at this layer and bar'});
   const half=Math.floor((w-2)/2);
   LO.num('lo.try.layer',x,y+27,half,26,{label:'LAYER',min:1,max:4,get:()=>target.ch+1,set:v=>{target.ch=v-1;}});
-  LO.num('lo.try.bar',x+half+2,y+27,half,26,{label:'BAR',min:1,max:1000,get:()=>target.bar+1,set:v=>{target.bar=v-1;}});
-  const edge=vid.cues(M.song).find(q=>q.ch===ch && q.bar===bar && q.do!=='WORDS');
+  LO.num('lo.try.bar',x+half+2,y+27,half,26,{label:'BAR',pixelsPerStep:8,min:1,max:1000,get:()=>target.bar+1,set:v=>{target.bar=v-1;}});
   LO.btn('lo.try.place',x,y+54,w,26,{cmd:'vid.place',args:{...source,ch,bar},primary:true,icon:'filmMotion',
-    label:edge?/IN$/.test(edge.do)?'REPLACE CLIP':edge.do==='CUT OUT'?'REPLACE EXIT':'EXIT HERE':'PLACE SCENE'});
+    label:vid.placement(M.song,ch,bar).label});
   if (scene.backdrop) {
     const i=vid.backdrops.findIndex(it=>it.label===scene.backdrop), n=vid.backdrops.length;
     const width=Math.floor((w-62)/2), name='backdrops/'+A.splBackdrops[i].file;
@@ -543,7 +570,8 @@ LO.add({ key: 'vid', name: 'VID', icon: 'pVid', tab: 'more', hi: 'vid', tip: 'Ma
     else { G.icon('pVid', r.x + 34, r.y + 6, 'ink', 'amber', 16); LO.title(r.x + 54, r.y + 14, 44, 'VID'); }
     const tool = v === 'paint' ? A.paint.toolOf(A.paint.ui().tool) : null;
     const toolW = v==='sequence' && !preview ? 74 : tool ? Math.floor((r.w - 104) / 2) : 0;
-    LO.viewBtn('lo.vd.views', r.x + 102, r.y + 1, r.w - 104 - toolW, 'vid');
+    if (preview?.scene?.target && (v==='sequence' || v==='chan')) previewRuler(r,preview.scene.target);
+    else LO.viewBtn('lo.vd.views', r.x + 102, r.y + 1, r.w - 104 - toolW, 'vid');
     if (tool) LO.btn('lo.pt.tools', r.x + r.w - toolW, r.y + 1, toolW - 2, 26, {
       cmd: 'lo.sheet', args: { kind: 'paintTools' }, label: tool.name, icon: tool.icon,
       leads: ['paint.tool', 'paint.pickup'], tip: 'Choose another drawing tool',

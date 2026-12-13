@@ -316,6 +316,7 @@ interface VidApi {
   background(now: number): number;
   meter(): VidMeter | null;
   loopPreview(): VidLoopPreview | null;
+  placement(s:Song,ch:number,bar:number):{edge?:VidCue;until?:number;opening:boolean;room:boolean;blocked:boolean;label:string};
   previewPlacement(s:Song,scene:VidPreviewScene):Song|null;
   startPreview(scene?:VidPreviewScene,trial?:VidTrial,mix?:boolean):void;
   previewScenes(s:Song):{cmd:string;args:CommandArgs;label:string;hint?:string;icon:string}[];

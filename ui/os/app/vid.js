@@ -32,20 +32,26 @@ const mnum = (id, key, label, min, max, tip, fmt) => ({ id, args: { value: 'num'
 // a cue's values (a.k: which cue)
 // (the walk's way in to a command on a cue: a cue first)
 const CUE_SAYS = ['VERSE ONE', 'CHORUS', 'THE BRIDGE/HOLD ON', 'Tonight', ''];
-/** @param {Song} s @param {number} ch @param {number} bar */
-function placement(s,ch,bar) {
+// Both rulers show the same span the chip will play. Captions never end a picture.
+vid.placement=(s,ch,bar)=>{
   const cues=vid.cues(s), layer=vid.chan(s,ch);
-  const edges=cues.filter(q=>q.ch===ch && q.do!=='WORDS');
-  const edge=edges.reverse().find(q=>q.bar===bar);
-  // The first cut on an already visible layer must preserve the opening.
-  const opening=!edges.length && bar>0 && !layer.mute && layer.fader>0;
-  return {edge,opening,room:cues.length+(edge?0:1)+(opening?1:0)<=vid.MAX_CUES};
-}
+  let edge, until, hasPicture=false;
+  for (const q of cues) {
+    if (q.ch!==ch || q.do==='WORDS') continue;
+    hasPicture=true;
+    if (q.bar===bar) edge=q;
+    if (q.bar>bar) { until=q.bar; break; }
+  }
+  const opening=!hasPicture && bar>0 && !layer.mute && layer.fader>0;
+  const room=cues.length+(edge?0:1)+(opening?1:0)<=vid.MAX_CUES;
+  const blocked=!room || !!(edge && edge.do!=='CUT OUT' && !/IN$/.test(edge.do));
+  const label=!room?'CUE LIST FULL':!edge?'PLACE SCENE':/IN$/.test(edge.do)?'REPLACE CLIP':edge.do==='CUT OUT'?'REPLACE EXIT':'EXIT AT THIS BAR';
+  return {edge,until,opening,room,blocked,label};
+};
 /** @param {Song} s @param {CommandArgs} a */
 function canPlace(s,a) {
   if (!Number.isInteger(a.ch) || !Number.isInteger(a.bar) || a.ch<0 || a.ch>3 || a.bar<0 || a.bar>999 || a.slot< -1) return false;
-  const {edge,room}=placement(s,a.ch,a.bar);
-  return room && (!edge || edge.do==='CUT OUT' || /IN$/.test(edge.do)) &&
+  return !vid.placement(s,a.ch,a.bar).blocked &&
     (a.backdrop!=null ? a.slot==null && a.generator==null && !!vid.backdrop(s,a.backdrop) :
      a.generator!=null ? a.slot==null && !!vid.of(s).generators?.[a.generator] :
       a.slot!=null && (a.slot===-1 || !!vid.clips(s)[a.slot] || A.motion.slotScene(s,a.slot)>=0));
@@ -54,7 +60,7 @@ function canPlace(s,a) {
 // private preview and a real placement. Only Place moves the ruler.
 /** @param {Song} s @param {CommandArgs} a */
 function planPlacement(s,a) {
-  const {edge,opening}=placement(s,a.ch,a.bar), cues=vid.cues(s).slice();
+  const {edge,opening}=vid.placement(s,a.ch,a.bar), cues=vid.cues(s).slice();
   const cut={ch:a.ch,do:'CUT IN',wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0};
   if (opening) cues.push({...cut,bar:0});
   const q=/** @type {VidCue} */ ({...(edge && edge.do!=='CUT OUT'?edge:cut),bar:a.bar,slot:a.slot??-1});
@@ -576,7 +582,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id:'vid.place',args:{backdrop:'str?',ch:'int',bar:'int',slot:'int?',generator:'int?' },label:'PLACE SCENE',icon:'filmMotion',
     tip:(c,a)=>'Start this picture on layer '+(a.ch+1)+' at bar '+(a.bar+1),
     when:(c,a)=>canPlace(c.s,a),
-    whyNot:(c,a)=>!placement(c.s,a.ch,a.bar).room?'The cue list is full':'Choose a picture and a bar without a wipe out',
+    whyNot:(c,a)=>!vid.placement(c.s,a.ch,a.bar).room?'The cue list is full':'Choose a picture and a bar without a wipe out',
     gen:()=>({ch:0,bar:0,slot:-1}),
     run:(c,a)=>{
       const {cue,ops}=planPlacement(c.s,a), ui=vid.ui();

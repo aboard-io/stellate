@@ -528,6 +528,9 @@ module.exports = (H, assert) => {
       for (let i=0;i<150 && job.count<job.total;i++) vid.pump(10000+i);
       assert.strictEqual(job.count,job.total); vid.pump(job.since);
       assert(expected.equals(vid.rgba()));
+      assert.strictEqual(vid.placement(M.song,0,0).until,3);
+      assert(!vid.placement(M.song,0,2).blocked);
+      assert(vid.placement(M.song,0,3).blocked);
       target.bar=3; vid.pump(12000);
       assert(!vid.loopPreview().mix);
       assert.strictEqual(vid.loopPreview().scene.backdrop,'SNOWFALL');

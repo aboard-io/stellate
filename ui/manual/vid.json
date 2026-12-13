@@ -12,7 +12,7 @@
     {
       "name": "PLACE A SCENE",
       "where": "the buttons at the top right",
-      "text": "Stop playback. Open SCENES to draw, animate or build in 3D. Pick a saved scene to watch it alone. On touch, tap + in SEQUENCE. Choose a layer and bar. Tap the preview name to compare pictures at the same spot. PLACE SCENE keeps your choice. Removing the last clip keeps the scene. CHANGE SCENE keeps the wipe. EDIT SCENE changes every linked clip. To change just one drawing, choose MAKE INDEPENDENT first.",
+      "text": "Stop playback. Open SCENES to draw, animate or build in 3D. Pick a saved scene to watch it alone. On touch, tap + in SEQUENCE. Choose a layer and tap or drag across the eight bars above the picture. The white outline runs to the next cut or the edge of the ruler. Tap BAR to reach another page. Tap the preview name to compare pictures at the same spot. PLACE SCENE keeps your choice. Removing the last clip keeps the scene. CHANGE SCENE keeps the wipe. EDIT SCENE changes every linked clip. To change just one drawing, choose MAKE INDEPENDENT first.",
       "cmds": ["vid.view", "vid.scenes", "vid.more", "vid.place", "vid.independent", "vid.layer"]
     },
     {

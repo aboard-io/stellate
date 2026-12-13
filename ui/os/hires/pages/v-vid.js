@@ -280,12 +280,11 @@ function scenePreview(x,y,w,h,s,scene) {
   const hint=mix ? hidden?'Layer '+(ch+1)+(hidden.cmd==='vid.mute'?' is muted.':' is hidden by Solo.'):'Showing the proposed cut with the other layers.' :
     'See the scene alone. Turn on In Mix to check it against the other layers.';
   K.elide('vid.try.tip',x+124,y+h-64,w-134,hint,'ink','ui');
-  const edge=vid.cues(s).find(q=>q.ch===ch && q.bar===bar && q.do!=='WORDS');
   const row=y+h-42;
   K.pick('vid.try.layer',x+10,row,116,26,{label:'LAYER',lw:50,opts:['1','2','3','4'],get:()=>target.ch,set:v=>{target.ch=v;}});
   K.field('vid.try.bar',x+132,row,104,26,{label:'BAR',lw:32,min:1,max:1000,get:()=>target.bar+1,set:v=>{target.bar=v-1;}});
   K.button('vid.try.place',x+244,row,162,26,{cmd:'vid.place',args,primary:true,icon:'filmMotion',
-    label:edge?/IN$/.test(edge.do)?'REPLACE CLIP':edge.do==='CUT OUT'?'REPLACE EXIT':'EXIT AT THIS BAR':'PLACE SCENE'});
+    label:vid.placement(s,ch,bar).label});
   if (scene.backdrop) K.menuButton('vid.try.choose',x+416,row,178,26,{cmd:'vid.scenes',label:'TRY ANOTHER',menuW:196,cols:2,
     items:()=>vid.backdrops,tip:'Preview another backdrop at this layer and bar'});
   else if (saved) K.button('vid.try.copy',x+416,row,178,26,{cmd:'vid.layer',args:{...source,ch},label:(saved.variation?'COPY BASE TO ':'COPY TO LAYER ')+(ch+1),icon:'dup',
@@ -455,8 +454,7 @@ function timeline(x, y, w, h, s) {
     });
     if (destination?.ch===i) {
       const from=destination.bar, left=bx(from);
-      const blocked=picture.some(({q})=>q.bar===from && q.do==='WIPE OUT');
-      const until=picture.find(({q})=>q.bar>from)?.q.bar ?? end;
+      const {blocked,until=end}=vid.placement(s,i,from);
       if (blocked) G.frame(left,ry+1,Math.max(3,bw),rowH-2,'rec');
       else {
         G.frame(left,ry+1,Math.max(3,bx(until)-left),rowH-2,'white');
