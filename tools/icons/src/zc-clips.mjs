@@ -34,6 +34,7 @@ export const icons = {
   clipMirror:mark('a picture reflected about the centre',(_,a)=>{a(5,0,-5,12);a(7,0,5,12)}),
   clipSpin:mark('two reverse triangles for backspin',(_,a)=>{a(5,0,-5,12);a(12,0,-6,12)}),
   clipBounce:mark('two play arrows facing one another',(_,a)=>{a(0,0,5,12);a(12,0,-5,12)}),
+  clipEnd:mark('an arrow pointing to the cut at the end of a clip',(r,a)=>{r(0,4,5,4);a(4,0,6,12);r(10,0,2,12)}),
   clipAdvance:mark('step forward from the start mark',(r,a)=>{r(0,1,3,10);a(5,1,7,10)}),
   clipRetreat:mark('step back from the end mark',(r,a)=>{r(9,1,3,10);a(7,1,-7,10)}),
   clipTrade:mark('arrows trading sides',(r,a)=>{r(0,2,7,2);a(6,0,6,6);r(5,8,7,2);a(6,6,-6,6)}),

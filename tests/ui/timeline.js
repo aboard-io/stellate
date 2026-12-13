@@ -860,6 +860,32 @@ module.exports = (H, assert) => {
       assert.strictEqual(H.hit('vid.tl.length').get(),1);
     } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
   };
+  T['timeline: hold a trim at the ruler edge to reach a later cut and return in one gesture'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, doc=window.S88Doc;
+    try {
+      await C.exec('song.init',{},{confirmed:true}); H.page('vid'); C.exec('vid.view',{value:11});
+      for (const bar of [0,6,11]) C.exec('vid.cueAdd',{ch:0,bar,do:'CUT IN'});
+      C.exec('vid.cueWords',{ch:0,bar:9,value:'TITLE'});
+      C.exec('vid.timeZoom',{bars:8});vid.ui().timelineStart=0; H.frames(2);
+      const before=V.clone(M.song), n=doc.history.length;
+      const row=H.hit('vid.tl.row0'), [x,y]=H.center(H.hit('vid.tl.trim0.0.out'));
+      const edge=row.x+row.w-4;
+      const bars=()=>vid.cues(M.song).filter(q=>q.do==='CUT IN').map(q=>q.bar);
+      H.down(x,y);H.move(edge,y);H.frames(5);
+      assert.deepStrictEqual(bars(),[0,8,11],'release here for the visible boundary');
+      H.frames(18);
+      assert.deepStrictEqual(bars(),[0,10,11],'stop before the next cut');
+      assert.strictEqual(vid.ui().timelineStart,2);
+      assert.strictEqual(vid.ui().cue,0);
+      assert.strictEqual(vid.cues(M.song).find(q=>q.do==='WORDS').bar,9);
+      H.move(edge-row.w/8,y);H.frames(12);
+      assert.deepStrictEqual(bars(),[0,9,11],'moving off the edge stops scrolling');
+      H.move(row.x+4,y);H.frames(18);H.up(row.x+4,y);H.frames(2);
+      assert.deepStrictEqual(bars(),[0,1,11],'scroll back to the earliest legal cut');
+      assert.strictEqual(doc.history.length,n+1);
+      V.undo();H.frames(2);assert.deepStrictEqual(M.song,before);
+    } finally {V.setSong(start);H.U.vid=ui;H.frames(2);}
+  };
   T['timeline: short clips keep their own handles, selection and length at Fit'] = async () => {
     const start=V.clone(M.song), ui={...vid.ui()}, doc=window.S88Doc;
     try {

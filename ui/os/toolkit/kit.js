@@ -200,6 +200,22 @@ K.find = (x, y) => {
   for (let i = K.hits.length - 1; i >= 0; --i) { const h = K.hits[i]; if (h.layer < top) continue; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h) return h; }
   return null;
 };
+// Poll once per frame during a timeline drag. Dwell before advancing so
+// releasing a handle at the edge still lands on the visible boundary.
+K.edgeStep = (left,right,margin=12) => {
+  const d=K.drag;
+  if (!d?.moved) return 0;
+  const dir=d.lx<=left+margin && d.lx<d.x0-3 ? -1 :
+    d.lx>=right-margin && d.lx>d.x0+3 ? 1 : 0;
+  const now=K.now();
+  if (dir!==d.edgeDir) {
+    d.edgeDir=dir;
+    d.edgeAt=now+K.REPEAT[0];
+  }
+  if (!dir || now<d.edgeAt) return 0;
+  d.edgeAt=now+160;
+  return dir;
+};
 K.byId = id => K.hits.find(h => h.id === id);
 
 // ======================================================================= input (main forwards the DOM events in logical coordinates)

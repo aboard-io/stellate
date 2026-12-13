@@ -169,6 +169,11 @@ function draw(r) {
 // previews, the dotted edges trim, and the amber tab sets the overlap in beats.
 /** @param {Rect} c @param {Song} s */
 function timelineView(c, s) {
+  const drag=K.drag?.videoTrim;
+  if (drag?.pan) {
+    const by=K.edgeStep(drag.leftX,drag.rightX);
+    if (by) {drag.pan(by);s=M.song;}
+  }
   const ui = vid.ui(), px = c.x + 8, py = c.y + 2, pw = 320, ph = Math.round(320 * vid.H / vid.W);
   G.fill(px - 2, py - 2, pw + 4, ph + 4, 'black'); picture(px, py, pw, ph);
   K.region(px, py, pw, ph, { id: 'vid.pic', cmd: 'vid.sel', args: { ch: ui.sel }, tip: 'The picture, all four layers mixed' });
@@ -350,7 +355,7 @@ function timeline(x, y, w, h, s) {
   const trim = /** @type {any} */ (K.drag)?.videoTrim;
   const end = trim?.end ?? Math.max(8, songEnd + (ui.scoreBars ? 8 : 0), ...cuesL.map(q => q.bar + (q.join?Math.max(2,q.beats/4):2)));
   const bars=ui.timeBars ?? ui.scoreBars;
-  const bw = bars ? gw / bars : Math.max(6, gw / end), vis = gw / bw;
+  const bw = trim?.bw ?? (bars ? gw / bars : Math.max(6, gw / end)), vis = gw / bw;
   const b0 = ui.timelineStart = Host.clamp(ui.timelineStart || 0, 0, Math.max(0, end - vis)), bx = (/** @type {number} */ b) => gx + (b - b0) * bw;
   G.fill(x, y, w, h, 'g2'); G.frame(x - 1, y - 1, w + 2, h + 2, 'black');
   // the ruler and the sections
@@ -524,7 +529,16 @@ function timeline(x, y, w, h, s) {
       const words=cuesL[k]?.do==='WORDS';
       const before=words ? -1 : picture.filter(({q})=>q.bar<bar).at(-1)?.q.bar ?? -1;
       const after=words ? 1000 : picture.find(({q})=>q.bar>bar)?.q.bar ?? 1000;
-      d.videoTrim={end,k,bar,lo:before+1,hi:after-1,left,owner,start};
+      const grab=d.videoTrim={end,k,bar,lo:before+1,hi:after-1,left,owner,start,
+        bw,shift:0,leftX:gx,rightX:gx+gw,pan:(/** @type {number} */ by)=>{
+          if (by<0 && (ui.timelineStart??0)<1) return;
+          const current=vid.cues(M.song)[grab.k]?.bar ?? bar;
+          if (by>0 ? current>=grab.hi : current<=grab.lo) return;
+          grab.shift+=by;
+          ui.timelineStart=(ui.timelineStart??0)+by;
+          grab.end=Math.max(grab.end,Math.ceil(ui.timelineStart+vis));
+          moveEdge(d.lx);
+        }};
     }
     const cueNear = (/** @type {number} */ mx) => {
       let closest = -1, distance = Math.min(9,bw/3);
@@ -581,7 +595,7 @@ function timeline(x, y, w, h, s) {
         const hx=Math.max(gx,x0-(left?pad:inset)), right=Math.min(gx+gw,x0+grip+(left?inset:pad));
         if (right<=hx) continue;
         K.region(hx,ry+2,right-hx,rowH-4,{id:'vid.tl.trim'+i+'.'+j+(left?'.in':'.out'),float:true,cursor:'ew',
-          cmds:['vid.cueBar','vid.cueAdd','vid.sel'],tip:'Drag to change the '+(left?'start':'end')+' by whole bars. The wipe keeps its length.',
+          cmds:['vid.cueBar','vid.cueAdd','vid.sel'],tip:'Drag to change the '+(left?'start':'end')+' by bars. Hold at the edge to scroll.',
           down: () => {
             C.exec('vid.sel',{ch:i});
             beginTrim(hit?.k ?? -1,bar,left,left ? undefined : a);
@@ -623,7 +637,7 @@ function timeline(x, y, w, h, s) {
     function moveEdge(mx) {
       const d=/** @type {any} */ (K.drag), grab=d?.videoTrim;
       if (!grab || !d.moved) return;
-      const value=Host.clamp(grab.bar+Math.round((mx-d.x0)/bw),grab.lo,grab.hi);
+      const value=Host.clamp(grab.bar+grab.shift+Math.round((mx-d.x0)/bw),grab.lo,grab.hi);
       const merge='tl.move:'+d.t0;
       if (grab.k<0) {
         if (value===grab.bar || !C.when('vid.cueAdd',{})) return;

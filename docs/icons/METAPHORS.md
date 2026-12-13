@@ -35,19 +35,19 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `shGradient` | 12, 24 | a card shaded in bands, purple through red and yellow to white: a gradient fill | page GRADIENT |
 | `pickup` | 12, 24 | a box of dashes round a red ball: pick that part of the picture up as your brush | vid.artBrush, page BRUSH, paint.photo.take, paint.text.brush, paint.pickup |
 | `dropper` | 12, 24 | an eyedropper, its red rubber bulb up to the right: take the colour under it | page PICK, v-paint-brush:51 |
-| `magnifier` | 12, 24 | a magnifying glass: see the picture bigger | design.genre.seq, design.genre.zoom, page MAGNIFY, v-vid:813, clip-mangles/12-crop.spl |
+| `magnifier` | 12, 24 | a magnifying glass: see the picture bigger | design.genre.seq, design.genre.zoom, page MAGNIFY, v-vid:827, clip-mangles/12-crop.spl |
 
 ## Video
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `vidSolo` | 12, 24 | an eye to show the soloed video channels together | vid:422, vid.solo, v-vid:40, v-vid:1001, lo-vid:642 |
+| `vidSolo` | 12, 24 | an eye to show the soloed video channels together | vid:422, vid.solo, v-vid:40, v-vid:1015, lo-vid:666 |
 | `vidHide` | 12, 24 | a crossed eye to hide a picture without moving its fader | vid.mute, v-vid:40 |
 | `vidTest` | 12, 24 | colour bars and a black level strip for the moving test card | vid.clipTest, backdrops/07-test-card.spl, clip-mangles/13-cycle.spl, pictures/marquee.spl |
 | `vidType` | 12, 24 | a type cartridge with a capital T on the label | vid.cart |
 | `vidSkip` | 12, 24 | a play arrow meeting a stop bar to skip a box in the loop | vid.boxSkip, clip-mangles/10-skip.spl |
-| `pVid` | 12, 16, 24, 32 | a video monitor showing red, green and blue bars | arrange.picture, design.palette, design.pixel, vid.view, spl:1485, spl:1503, ... |
-| `full` | 12, 24 | four corners to expand the picture to full screen | paint.focus, vid.full, v-design:951, v-motion:431, clip-mangles/20-pull-back.spl |
+| `pVid` | 12, 16, 24, 32 | a video monitor showing red, green and blue bars | arrange.picture, design.palette, design.pixel, vid.view, spl:1534, spl:1552, ... |
+| `full` | 12, 24 | four corners to expand the picture to full screen | paint.focus, vid.full, v-design:959, v-motion:431, clip-mangles/20-pull-back.spl |
 | `vidGlobe` | 12, 24 | a wire globe for The News | vid:595, backdrops/01-the-news.spl, backdrops/13-night-orbit.spl |
 | `vidSunrise` | 12, 24 | the sun rising over water | backdrops/02-sunrise.spl, pictures/sundown.spl |
 | `vidSnow` | 12, 24 | snow against a night sky | backdrops/03-snowfall.spl |
@@ -60,11 +60,11 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `vidFlower` | 12, 24 | a flower opening in the tunnel | backdrops/11-flower.spl, pictures/petals.spl |
 | `vidStadium` | 12, 24 | laser beams fanning upwards | backdrops/12-stadium.spl, pictures/tunnel.spl |
 | `vidAdjust` | 12, 24 | three sliders set at different positions | clip-mangles/23-adjust.spl |
-| `vidPlace` | 12, 24 | an arrow dropping a scene into a gap in the sequence | vid:627, v-vid:329, v-vid:750, lo-vid:458, lo-vid:604 |
-| `vidCapture` | 12, 24 | a picture held in four viewfinder corners | vid:604, v-vid:693 |
-| `vidMangle` | 12, 24 | a frame sliced into three sliding strips | vid:531, v-vid:861, lo-vid:461 |
+| `vidPlace` | 12, 24 | an arrow dropping a scene into a gap in the sequence | vid:627, v-vid:334, v-vid:764, lo-vid:463, lo-vid:628 |
+| `vidCapture` | 12, 24 | a picture held in four viewfinder corners | vid:604, v-vid:707 |
+| `vidMangle` | 12, 24 | a frame sliced into three sliding strips | vid:531, v-vid:875, lo-vid:466 |
 | `vidInMix` | 12, 24 | two pictures sharing part of the screen | vid:450 |
-| `vidSplice` | 12, 24 | two halves of a picture meeting on a diagonal | vid:516, lo-vid:457 |
+| `vidSplice` | 12, 24 | two halves of a picture meeting on a diagonal | vid:516, lo-vid:462 |
 | `vidIndependent` | 12, 24 | one path branching to two separate frames | vid:553, v-design:739, lo-script:152 |
 | `vidVariation` | 12, 24 | a picture with a sparkle in its upper corner | vid:558 |
 | `vidFindClip` | 12, 24 | a magnifier around a play arrow | vid:566 |
@@ -76,8 +76,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `scoreRepeat` | 12 | two returning arrows for another pass through the same scene | section.ghost |
 | `scoreCopy` | 12 | two overlapping columns of parts for a new scene | arrange:115, section.copy |
 | `scoreUnlink` | 12 | a fork in the melody where a repeat can take a different path | section.unlink |
-| `filmMotion` | 12 | a moving ball with a trail | spl:1489, vid:129, vid:219, vid:638, vid:672, v-vid:25, ... |
-| `filmSolid` | 12 | a cube seen from above for a three-dimensional scene | vid:129, vid:219, v-vid:289 |
+| `filmMotion` | 12 | a moving ball with a trail | spl:1538, vid:129, vid:219, vid:638, vid:672, v-vid:25, ... |
+| `filmSolid` | 12 | a cube seen from above for a three-dimensional scene | vid:129, vid:219, v-vid:294 |
 | `filmBehind` | 12, 24 | a gold square behind a blue one | motion.raise |
 | `filmFront` | 12, 24 | a gold square in front of a blue one | motion.raise |
 | `filmSetKey` | 12, 24 | a diamond with a plus to set a pose here | motion.key |
@@ -90,10 +90,10 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 |---|---|---|---|
 | `studyMap` | 12 | a practice chart with the centre exercise filled in | course.map, course-card:54, course-card:99 |
 | `studyNext` | 12, 24 | next step | spl.find, v-motion:239, v-motion:259 |
-| `studyBack` | 12, 24 | previous step | spl:977, v-design:260, v-design:1008, v-design:1009, v-motion:239, v-motion:259 |
+| `studyBack` | 12, 24 | previous step | spl:1026, v-design:260, v-design:1016, v-design:1017, v-motion:239, v-motion:259 |
 | `studyAgain` | 12 | repeat this step | v-design:595, v-design:664, v-design:751, lo-script:117, lo-script:135, lo-script:194 |
-| `studyNotes` | 12, 24 | two joined notes for editing the phrase | spl:1010, v-design-genre RETURNS, v-design:848, v-design STEP BY STEP, v-help:148, lo-help:120, ... |
-| `studyCode` | 12, 24 | angle brackets around the source | spl:986, spl:994, spl:1006, spl:1010, spl.example, vid:135, ... |
+| `studyNotes` | 12, 24 | two joined notes for editing the phrase | spl:1059, v-design-genre RETURNS, v-design:848, v-design STEP BY STEP, v-help:148, lo-help:121, ... |
+| `studyCode` | 12, 24 | angle brackets around the source | spl:1035, spl:1043, spl:1055, spl:1059, spl.example, vid:135, ... |
 | `studyLeave` | 12 | an arrow through an open door |  |
 
 ## Transport
@@ -120,13 +120,13 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `rename` | 12, 24 | a name field and the text cursor: type a new name | prog.rename, design.genre.type, design.rename, design.knob, group.rename, fm.slotName, ... |
 | `check` | 12, 24 | a green tick: done | audio.selectAll, course.mark, course.check, design.text, mix.abForget, loop.keep, ... |
 | `power` | 12, 24 | the power switch sign: on and off | group.eqOn, pad.eqOn, mix.eqOn, lane.on, mangle.bypass, morph.on, ... |
-| `gear` | 12, 24 | a steel cog: settings | kit:1277, dialog title (kit) |
-| `link` | 12, 16, 24 | two links of a chain: joined | design:17, design.wire, design.use, mix.slot, sample.use, spl:1476, ... |
+| `gear` | 12, 24 | a steel cog: settings | kit:1293, dialog title (kit) |
+| `link` | 12, 16, 24 | two links of a chain: joined | design:17, design.wire, design.use, mix.slot, sample.use, spl:1525, ... |
 | `random` | 12, 24 | two arrows crossing: shuffled | lane.randomize, paint.swap |
 | `dice` | 12, 24 | a die showing five: at random | vid.boxRandom, course.cantus, design.genre.reseed, band.any, band.another, remix.dice, ... |
 | `bake` | 12 | a loaf of bread: bake into notes | audio.effect |
 | `fill` | 12, 24 | two drumsticks over a drum: a fill | page FILL, transport.fill, scene.color, lo-arrange ANOTHER COLOUR |
-| `more16` | 12, 16, 32 | three dots: there is more | str, v-sound:18, page more, lo.card, str?, lo-vid:466 |
+| `more16` | 12, 16, 32 | three dots: there is more | str, v-sound:18, page more, lo.card, str?, lo-vid:471 |
 | `smartmix` | 12, 24 | a fader and a spark over it: the mix set by itself | mix.smart, v-mix:366 |
 | `eqBands` | 12, 24 | three frequency bands at different levels for the equalizer | track.eqOn, pictures/80-levels.spl, pictures/chart.spl, pictures/monitor-wall.spl, pictures/shutters.spl, pictures/tv-tonight.spl, ... |
 | `quarterTurn` | 12, 24 | a bent arrow turning a drawing clockwise | v-paint-brush:51, pictures/80-radar.spl, pictures/pulse.spl, pictures/tv-news.spl, pictures/wipe-chevron.spl |
@@ -146,7 +146,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | icon | sizes | the thing | used by |
 |---|---|---|---|
 | `save` | 12, 24 | a 3.5" floppy disk: keep it | design.genre.save, design.block.save, fm.export, fm.exportBank, fm.slotStore, fm.bankSave, ... |
-| `open` | 12, 24 | a yellow folder, open | vid.libOpen, files DISK BOX, disk.open, file.open, spl:1012, spl.open, ... |
+| `open` | 12, 24 | a yellow folder, open | vid.libOpen, files DISK BOX, disk.open, file.open, spl:1061, spl.open, ... |
 | `export` | 12, 24 | a green arrow out of a tray: send it out | vid.render, file.export |
 | `import` | 12, 24 | a blue arrow into a tray: bring it in | vid.artPut, vid.photoPut, audio:21, audio.import, tuning.import, solid.import, ... |
 | `newdoc` | 12, 16, 24 | a clean page, its corner turned, and a green plus: a new one | prog.new, song.init, file.new, lo-files:34 |
@@ -168,8 +168,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `mixReverbLast` | 12, 24 | a fading series of reflections at the end of the chain | fx.reverbLast |
 | `mixPre` | 12, 24 | a send above the fader, independent of level | desk:230 |
 | `mixPost` | 12, 24 | a send below the fader, following level | desk:230 |
-| `mixMute` | 12, 24 | a crossed speaker to mute a strip | group.mute, shell:35, track.mute, kit:843 |
-| `mixSolo` | 12, 24 | headphones for hearing a track or group with the other solos | group.solo, shell:35, track.solo, kit:844 |
+| `mixMute` | 12, 24 | a crossed speaker to mute a strip | group.mute, shell:35, track.mute, kit:859 |
+| `mixSolo` | 12, 24 | headphones for hearing a track or group with the other solos | group.solo, shell:35, track.solo, kit:860 |
 | `mixSidechain` | 12, 24 | an arrow entering the top of an effect in the signal path | insert.key, drawn in v-mix, effects/duck.spl |
 | `mixThrough` | 12, 24 | a signal passing through an active effect | desk:71, insert.bypass |
 | `mixBypass` | 12, 24 | a path around a bypassed effect | insert.bypass, v-mix:30 |
@@ -179,7 +179,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `sub` | 12, 24 | a stack of variations with notes on the front | roll.sub, sub.add, spl-panel:338, drawn in v-arrange, v-design:867, roll.select, ... |
+| `sub` | 12, 24 | a stack of variations with notes on the front | roll.sub, sub.add, spl-panel:338, drawn in v-arrange, v-design:875, roll.select, ... |
 | `noteKeep` | 12, 24 | a check above two notes, keeping only the variation on screen | sub.dissolve |
 | `noteAll` | 12, 24 | selection corners enclosing all the notes | sel.all |
 | `noteNone` | 12, 24 | empty selection corners to release the notes without deleting them | sel.none |
@@ -258,8 +258,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `pMod` | 12, 16, 24, 32 | a jack plug on its patch cord: modulation | mod.modulate, page mod, v-mod:21, v-mod:30, effects/tremolo.spl |
 | `pSample` | 12, 16, 24, 32 | a cassette: the samples | page sample, go.sample |
 | `pVoice` | 12, 16, 24, 32 | a microphone on its stand: the singer | words.open, menu.words, drawn in v-voice, v-voice:237, v-voice:259, words:26 |
-| `pMangle` | 12, 16, 24 | a laundry mangle from the front: two rollers, the crank on the top one, a sheet of notes squeezed out under them | design:18, mangle.add, v-design:1704, mangle.select, v-notes MANGLES, drawn in main |
-| `pMix` | 12, 16, 24, 32 | three faders: the mixer | design:16, design:19, spl:1473, v-design:34, v-design:49, v-design:595, ... |
+| `pMangle` | 12, 16, 24 | a laundry mangle from the front: two rollers, the crank on the top one, a sheet of notes squeezed out under them | design:18, mangle.add, v-design:1712, mangle.select, v-notes MANGLES, drawn in main |
+| `pMix` | 12, 16, 24, 32 | three faders: the mixer | design:16, design:19, spl:1522, v-design:34, v-design:49, v-design:595, ... |
 | `pPerform` | 12, 16, 24, 32 | four drum pads, one lit: play it live | page play, view.lores |
 | `pBand` | 12, 16, 24, 32 | a chart of the stars: the band, Stellate | design.genre.open, design:15, design.tool, page band, v-design-genre:41, v-design-genre:62, ... |
 | `pFiles` | 12, 16, 24, 32 | a box of floppy disks: your songs | menu.song, page files, main:730 |
@@ -482,8 +482,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `padmute` | 12, 16 | a drum pad struck through in red: this pad muted | pad.mute |
 | `lowcut` | 12, 16, 24 | the high-pass curve on a screen, the lows rolled off: LOW CUT |  |
 | `budget` | 12, 16 | a strip of slots, most of them taken: the chip budget |  |
-| `windowClose` | 12, 24 | close this view | chord.close, mix.smartClose, pop.close, course-card:103, v-design:956, tutorial.stop, ... |
-| `allColumns` | 12, 24 | show every section in columns | v-design:955, v-design:1027 |
+| `windowClose` | 12, 24 | close this view | chord.close, mix.smartClose, pop.close, course-card:103, v-design:964, tutorial.stop, ... |
+| `allColumns` | 12, 24 | show every section in columns | v-design:963, v-design:1035 |
 | `stepNarrow` | 12, 24 | narrower steps | roll.zoom |
 | `stepWiden` | 12, 24 | wider steps | roll.zoom |
 | `rowShorten` | 12, 24 | shorter rows | roll.zoom, lane.zoom |
@@ -500,6 +500,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `clipMirror` | 12, 24 | a picture reflected about the centre | clip-mangles/11-mirror.spl |
 | `clipSpin` | 12, 24 | two reverse triangles for backspin | clip-mangles/14-backspin.spl |
 | `clipBounce` | 12, 24 | two play arrows facing one another | clip-mangles/16-bounce.spl, clip-mangles/22-shuttle.spl |
+| `clipEnd` | 12, 24 | an arrow pointing to the cut at the end of a clip | lo-vid:526 |
 | `clipAdvance` | 12, 24 | step forward from the start mark | clip-mangles/17-advance.spl |
 | `clipRetreat` | 12, 24 | step back from the end mark | clip-mangles/21-retreat.spl |
 | `clipTrade` | 12, 24 | arrows trading sides | clip-mangles/18-reflect.spl |

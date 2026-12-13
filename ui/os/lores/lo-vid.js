@@ -403,9 +403,14 @@ LO.PATHS['vid.boxSecs'] = [['vid.boxAdd', {}], ['vid.boxPick', { n: 0 }], ['vid.
 // Mangle and the splice work on the clip that is already playing there.
 /** @param {Rect} b */
 function sequence(b) {
+  const trim=K.drag?.sequenceTrim;
+  if (trim && !vid.playing()) {
+    const by=K.edgeStep(b.x+30,b.x+b.w-30,16);
+    if (by) trim.pan(by);
+  }
   const s=M.song, ui=vid.ui(), ch=ui.sel, cues=vid.cues(s);
   const step=Math.max(0,Math.min(15999,Math.floor(vid.playing()?vid.pos():ui.scrub??0)));
-  const bar=Math.floor(step/16), first=bar-bar%8, k=vid.cueNow(s,step)[ch], q=cues[k];
+  const bar=Math.floor(step/16), first=trim?.first ?? (bar-bar%8), k=vid.cueNow(s,step)[ch], q=cues[k];
   const entrance=vid.entranceAt(s,ch,step);
   const linked=entrance==null?null:vid.linkedBars(s,ch,entrance);
   const active=q && /IN$/.test(q.do), here=active && q.bar===bar;
@@ -414,7 +419,7 @@ function sequence(b) {
   function setLength(value) {
     if (!q || !C.can('vid.clipLength',{k,value})) return;
     C.exec('vid.clipLength',{k,value},{merge:K.drag?'seq.trim:'+K.drag.t0:null});
-    if (q.bar+value<=bar) C.exec('vid.scrub',{step:(q.bar+value)*16-1});
+    if (q.bar+value<=Math.floor((ui.scrub??step)/16)) C.exec('vid.scrub',{step:(q.bar+value)*16-1});
   }
   if (!length) K.label('lo.seq.which',b.x+b.w-74,b.y-15,72,'LAYER '+(ch+1),'ink','small','center');
   else LO.num('lo.seq.length',b.x+b.w-74,b.y-28,72,26,{
@@ -488,7 +493,7 @@ function sequence(b) {
   const unit=width/8, right=left+width;
   const at=(/** @type {number} */ n)=>left+Math.round((n-first)*unit);
   const cut=end?.bar ?? Math.min(first+8,999);
-  const canTrim=length && !vid.playing() && cut<=first+8 && C.can('vid.clipLength',{k});
+  const canTrim=length && !vid.playing() && C.can('vid.clipLength',{k});
   layers.forEach((layer,index)=>{
     const top=ry+28*(index+1), chosen=layer===ch, col=CHCOL[layer];
     if (stacked) {
@@ -508,26 +513,45 @@ function sequence(b) {
       G.fill(x0,top+1,x1-x0-1,24,muted?'g3':/** @type {Colour} */ (col+'d'));
       G.fill(x0,top+1,x1-x0-1,3,col);
       if (picked) G.frame(x0,top,x1-x0-1,26,'white');
-      const space=(picked && canTrim ? Math.min(x1,at(cut)-26) : x1)-x0-8;
+      const space=(picked && canTrim ? Math.min(x1,Math.min(right,at(cut))-26) : x1)-x0-8;
       if (space>=20) K.elide('lo.seq.name'+layer+'.'+a,x0+4,top+14,space,String(name),'white','small');
     }
     G.fill(left+Math.floor((step-first*16)*width/128),top,2,26,'amber');
-    K.region(left,top,width,26,{id:'lo.seq.lane'+layer,cmds:['vid.sel','vid.scrub'],cursor:'finger',
+    K.region(left,top,width-(chosen && canTrim && cut>first+8?26:0),26,{id:'lo.seq.lane'+layer,cmds:['vid.sel','vid.scrub'],cursor:'finger',
       tip:'Choose layer '+(layer+1)+' and preview this bar',
       down:px=>{C.exec('vid.sel',{ch:layer});read(px);},move:read});
     if (!chosen || !canTrim) return;
+    if (cut>first+8) {
+      LO.btn('lo.seq.end',right-26,top,26,26,{cmd:'vid.scrub',args:{step:cut*16-1},
+        label:'',icon:'clipEnd',face:'amber',ink:'ink',tip:'Show the end of this clip at bar '+cut});
+      return;
+    }
     const edge=at(cut), id='lo.seq.trim';
     K.bevel3(edge-26,top,26,26,K.isDrag(id),end?'amber':'g12');
     for (const dy of [8,13,18]) G.fill(edge-14,top+dy-1,3,3,'ink');
     K.region(edge-26,top,26,26,{id,float:true,cmd:'vid.clipLength',args:{k},cursor:'ew',
-      tip:end?'Drag to move this cut by whole bars':'Drag left to set an end for this clip',
+      tip:'Drag to set the end. Hold at the ruler edge to scroll.',
+      down:()=>{
+        const d=K.drag;
+        if (!d) return;
+        const g=d.sequenceTrim={first,pan:(/** @type {number} */ by)=>{
+          const current=vid.clipLength(M.song,k);
+          if (!current || vid.playing()) return;
+          const next=q.bar+(current.bars || cut-q.bar)+by;
+          if (next<=q.bar || next>q.bar+current.max || g.first+by<0 || g.first+by>992) return;
+          g.first+=by;
+          setLength(next-q.bar);
+          C.exec('vid.scrub',{step:next*16-1});
+        }};
+      },
       move:px=>{
         const d=K.drag;
-        if (!d?.moved) return;
+        if (!d?.moved || !d.sequenceTrim || vid.playing()) return;
+        const origin=d.sequenceTrim.first;
         const delta=Math.round((px-d.x0)/unit);
         const current=vid.clipLength(M.song,k);
         if (!current || (!end && !delta && !current.bars)) return;
-        const next=Math.max(first+1,q.bar+1,Math.min(first+8,q.bar+length.max,cut+delta));
+        const next=Math.max(origin+1,q.bar+1,Math.min(origin+8,q.bar+length.max,cut+delta+origin-first));
         if (next!==q.bar+current.bars) setLength(next-q.bar);
       }});
   });
