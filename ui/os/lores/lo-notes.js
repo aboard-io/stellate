@@ -501,7 +501,7 @@ function lanes(r) {
       });
       const ps=V.playStep(U.track);
       if (ps!=null) G.fill(gx+(ps%len)*sw,gy,2,gh,'play');
-      if (ln) V.laneCurve(ln,gx,gy,sw,gh);
+      if (ln) K.laneCurve(window.S88App.notesParts,ln,gx,gy,sw,gh);
       const at = (/** @type {number} */ mx, /** @type {number} */ my) => ({ s: clamp(Math.floor((mx - gx) / sw), 0, len - 1), v: clamp(Math.round((gy + gh - my) / gh * 127), 0, 127) });
       K.region(gx, gy, gw, gh, { id: 'lo.n.lgraph', cursor: 'pencil', cmds: ['lane.set', 'lane.line'], args: A, tip: U.roll.ltool ? 'Draw a line' : 'Draw values',
         down: (mx, my) => { const p = at(mx, my); /** @type {KitDrag} */ (K.drag).p0 = p; if (!U.roll.ltool) C.exec('lane.set', { j, s: p.s, v: p.v }, { merge: 'drag:' + /** @type {KitDrag} */ (K.drag).t0 }); },

@@ -16,7 +16,7 @@
 const Host = window.S88Host;
 const M = window.S88, G = window.S88G, K = window.S88K, D = window.S88D, L = window.S88L, V = window.S88V, U = V.U, C = window.S88C, O = window.S88Ops, E = window.S88Edits;
 const clamp = Host.clamp;
-const { BLACK, audition, rnd, selKey, sel, SHAPES, shapedAt, heldVals, ZX, ROWH, mangleDsts, dstLabel, laneName, onOp, ML, opOk, mlist, mmax, mmode, mselGet, mselSet, at0, ghostNotes, subsOf, subK, LETTER, subName, SUB_TIP, playingVar, topOf, GRIP, subWant, subGesture, grooveItems, boxStart, boxMove, selDrag, rowsOf, scrollRoll } = window.S88App.notesParts; // (os/app/notes.js)
+const { BLACK, audition, rnd, selKey, sel, SHAPES, ZX, ROWH, mangleDsts, dstLabel, laneName, onOp, ML, opOk, mlist, mmax, mmode, mselGet, mselSet, at0, ghostNotes, subsOf, subK, LETTER, subName, SUB_TIP, playingVar, topOf, GRIP, subWant, subGesture, grooveItems, boxStart, boxMove, selDrag, rowsOf, scrollRoll } = window.S88App.notesParts; // (os/app/notes.js)
 
 V.add({ key: 'notes', name: 'NOTES', icon: 'pPattern', tip: 'Write a pattern: piano roll, drum grid or steps', draw });
 
@@ -787,35 +787,6 @@ function destItems(c, cmd, args) {
 }
 const W = V.W;
 // ======================================================================= under the grid: velocity and the lanes
-// Both displays show the same interpolation through held steps. Draw each
-// step separately so an attack never looks like a slide from the last step.
-V.laneCurve = (lane,x,y,stepWidth,height) => {
-  const {shape,intensity=50}=lane;
-  if (!shape || shape==='STEP') return;
-  const loop=!lane.play || lane.play==='LOOP';
-  const held=heldVals(lane.vals,loop), n=held.length;
-  // Song3::laneValue repeats the final step at the ping-pong turn.
-  const at=(/** @type {number} */ i)=>{
-    if (loop) return held[(i+n)%n];
-    if (i<n) return held[i];
-    return lane.play==='PINGPONG' ? held[2*n-1-i] : held[n-1];
-  };
-  const samples=clamp(Math.round(stepWidth/3),2,16);
-  const ink=lane.on===0?'g9':'white';
-  for (let i=0;i<n;i++) {
-    const current=held[i];
-    if (current==null) continue;
-    const prev=at(i-1)??current, next=at(i+1)??current, after=at(i+2)??next;
-    let px=x+i*stepWidth, py=y;
-    for (let j=0;j<=samples;j++) {
-      const t=j/samples, qx=x+(i+t)*stepWidth;
-      const v=shapedAt(shape,intensity,prev,current,next,after,t);
-      const qy=y+height-1-(height-2)*clamp(v,0,127)/127;
-      if (j) G.line(px,py,qx,qy,ink,1);
-      px=qx; py=qy;
-    }
-  }
-};
 /** @param {Track} tr @param {HiPattern} p @param {number} x0 @param {number} y0 @param {number} w @param {number} h @param {number} xs @param {number} vis @param {number} [rr] */
 function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
   const ctx = C.ctx(), selIdx = sel(ctx), first = selIdx.length ? p.notes[selIdx[0]] : null;
@@ -887,7 +858,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
   else {
     const l = p.lanes[j];
     l.vals.forEach((v, st) => { if (v >= 0) bar(st, v, l.on === 0 ? 'g6' : l.shape && l.shape!=='STEP' ? 't3d' : 't3'); });
-    V.laneCurve(l,gx,gy+2,sw,gh-2);
+    K.laneCurve(window.S88App.notesParts,l,gx,gy+2,sw,gh-2);
   }
   if (U.roll.lline) { const [a, b, c2, d2] = U.roll.lline; G.line(a, b, c2, d2, 'white', 1); }
   G.unclip();

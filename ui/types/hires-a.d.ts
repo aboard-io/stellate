@@ -85,7 +85,6 @@ interface HiTableLo {
 interface S88AppApi {
 }
 interface S88ScreenApi {
-  laneCurve(l:Lane,x:number,y:number,stepWidth:number,height:number):void;
   pixelView(d:PixelDraft,frame:PixelFrame,x:number,y:number,w:number,h:number):void;
   pixelChannel(plan:PixelPlan):ButtonOpts;
   draftControl(id:string,r:Rect,c:FaceControl,j:number,value:number,def:number,cmd?:'spl.voice'|'spl.picture'|'spl.effect'):void;

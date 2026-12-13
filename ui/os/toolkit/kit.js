@@ -9,6 +9,36 @@ const G = window.S88G, K = window.S88K = /** @type {S88KitApi} */ ({});
 /** @type {(v: number, a: number, b: number) => number} */
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 K.clamp = clamp;
+// Both displays show the same interpolation through held steps. Draw each
+// step separately so an attack never looks like a slide from the last step.
+K.laneCurve = ({heldVals,shapedAt},lane,x,y,stepWidth,height) => {
+  const {shape,intensity=50}=lane;
+  if (!shape || shape==='STEP') return;
+  const loop=!lane.play || lane.play==='LOOP';
+  const held=heldVals(lane.vals,loop), n=held.length;
+  // Song3::laneValue repeats the final step at the ping-pong turn.
+  const at=(/** @type {number} */ i)=>{
+    if (loop) return held[(i+n)%n];
+    if (i<n) return held[i];
+    return lane.play==='PINGPONG' ? held[2*n-1-i] : held[n-1];
+  };
+  const samples=clamp(Math.round(stepWidth/3),2,16);
+  const ink=lane.on===0?'g9':'white';
+  for (let i=0;i<n;i++) {
+    const current=held[i];
+    if (current==null) continue;
+    const prev=at(i-1)??current, next=at(i+1)??current, after=at(i+2)??next;
+    let px=x+i*stepWidth, py=y;
+    for (let j=0;j<=samples;j++) {
+      const t=j/samples, qx=x+(i+t)*stepWidth;
+      const v=shapedAt(shape,intensity,prev,current,next,after,t);
+      const qy=y+height-1-(height-2)*clamp(v,0,127)/127;
+      if (j) G.line(px,py,qx,qy,ink,1);
+      px=qx; py=qy;
+    }
+  }
+};
+
 K.H = 18; // the standard control height
 K.ROW = 22; // the standard row pitch
 // the machine's constants: one of each, HI-RES and LO-RES alike

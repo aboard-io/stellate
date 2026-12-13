@@ -584,6 +584,7 @@ interface StudioSurface {
   closePicker():void;
 }
 interface S88KitApi {
+  laneCurve(math:Pick<NotesParts,'heldVals'|'shapedAt'>,l:Lane,x:number,y:number,stepWidth:number,height:number):void;
   studioStyles():Promise<unknown>;
   studio(slug:string,title:string,invalidate:()=>void,endGesture:()=>void):StudioSurface;
   keyboard(x:number,y:number,w:number,h:number,options:{

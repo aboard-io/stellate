@@ -337,30 +337,34 @@ window.studioReady=(async () => {
     row([{id:'beats',label:'Beats',min:1,max:64,get:()=>c.beats,set:value=>C.exec('chord.beats',{p,i,value})},btn('deleteChord','Remove chord',()=>C.exec('chord.remove',{p,i}))]);
   }
   function filter() {
+    const canRecord=spec.sliders.some(({key})=>destinations[key]);
     const recorded=pattern().lanes.some(l=>Object.values(destinations).includes(l.dst));
-    text(record?(cursor()==null?'Waiting for this section':'Recording this pattern / move a filter'):recorded?'L = recorded / Record or clear to change':spec.group+' / whole song',record?'amber':'white');
-    row([btn('record',record?'End take':'Record filter',()=>{
+    const section='Section '+(index()+1), pos=cursor();
+    text(record?(pos==null?'Waiting for '+section:'Recording '+section+' / move a filter'):
+      recorded?'Press Record filter to change a take':spec.group,record?'amber':'white');
+    if (canRecord || recorded) row([btn('record',record?'End take':'Record filter',()=>{
       if (record) return disarm();
       Doc.seal(); record=true;
       if (A.chart().state!=='LOOPING SCENE'||sounding()!==index()) loop();
-    },record,false,{col:'rec'}),btn('erase','Clear take',erase,null,!recorded)]);
+    },record,!canRecord,{col:'rec'}),btn('erase','Clear take',erase,null,!recorded)]);
     for (const {key,label} of spec.sliders) {
-      const b=bar(key,label,'patch.value',{key});
-      if (destinations[key]) {
-        const lane=laneFor(key), base=b.get;
-        b.lane=!!lane;
-        b.get=()=>{
-          const pos=cursor()??s;
-          if (lane) for (let d=0;d<16;d++) {
-            const v=lane.vals[(pos+16-d)%16];
-            if (v>=0) return v;
-          }
-          return base();
-        };
-        if (record) b.set=v=>{held={key,v};write(key,v);};
-        else if (lane) b.set=()=>{notice('Record or clear the take to change this filter');};
+      const local=!!destinations[key], lane=local && laneFor(key);
+      const scope=local && (record || lane) ? section : 'Whole song';
+      const b=bar(key,label+' / '+scope,'patch.value',{key});
+      if (lane) {
+        const step=pos??s, values=A.notesParts.heldVals(lane.vals), base=b.get;
+        b.take=lane; b.position=step; b.math=A.notesParts;
+        b.get=()=>values[step]??base();
+        b.valueText=b.get()+', step '+(step+1)+', recorded';
+        b.locked=!record;
+        b.set=()=>notice('Press Record filter to change this take');
       }
-      row([b],destinations[key]?52:36);
+      if (record && local) {
+        // A stationary finger also writes a step, even at the base value.
+        b.recording=true;
+        b.set=v=>{held={key,v};write(key,v);};
+      }
+      row([b],local?52:36);
     }
   }
   function editor() {

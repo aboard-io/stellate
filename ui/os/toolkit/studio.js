@@ -45,6 +45,10 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     if (el.geometry!==geometry) { el.style.cssText=geometry; el.geometry=geometry; }
     if (o.get) {
       for (const [k,v] of Object.entries({min:o.min,max:o.max,now:o.get()})) el.setAttribute('aria-value'+k,v);
+      if (o.locked) el.setAttribute('aria-readonly','true');
+      else el.removeAttribute('aria-readonly');
+      if (o.valueText) el.setAttribute('aria-valuetext',o.valueText);
+      else el.removeAttribute('aria-valuetext');
       el.onkeydown=e=>{
         if (!/^Arrow/.test(e.key)) return;
         e.preventDefault();
@@ -58,11 +62,28 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     }
   }
   const btn=(id,label,click,on,disabled=false,extra={})=>({id,label,click,on,disabled,...extra});
+  // Keep the whole slider draggable, including the curve. Only
+  // written steps have squares. The line shows the held values too.
+  function takeBar(o,x,w,h) {
+    const {take,position,math}=o;
+    const ch=21, cy=y+h-ch, step=(w-6)/take.vals.length;
+    K.bar(o.id,x,y,w,h-ch,{step:1,touch:true,hit:[x,y,w,h],...o});
+    G.well(x,cy,w,ch,'well');
+    const left=x+3;
+    for (let i=0;i<take.vals.length;i+=4) G.fill(left+i*step,cy+1,1,ch-2,'g7');
+    if (position!=null) G.fill(left+step*position,cy+1,step,ch-2,'select');
+    K.laneCurve(math,take,left,cy+2,step,ch-5);
+    take.vals.forEach((v,i)=>{
+      if (v>=0) G.fill(Math.round(left+i*step)-1,cy+ch-5-Math.round(v*(ch-7)/127),3,3,'amber');
+    });
+  }
   function row(items,h=34) {
     const cols=K.cols(5,W-10,items.map(o=>o.width||'*'),3);
     items.forEach((o,i)=>{
       const [x,w]=cols[i];
-      if (o.get) K.slider(o.id,x,y,w,h,{inside:true,step:1,touch:true,...o});
+      if (o.take) takeBar(o,x,w,h);
+      else if (o.recording) K.bar(o.id,x,y,w,h,{step:1,touch:true,...o});
+      else if (o.get) K.slider(o.id,x,y,w,h,{inside:true,step:1,touch:true,...o});
       else K.button(o.id,x,y,w,h,{iconSize:12,...o});
       mirror(o.id,x,w,h,o);
       if (o.selected) K.selFrame(x,y,w,h);

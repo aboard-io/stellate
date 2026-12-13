@@ -33,7 +33,11 @@ and cowbell. Each pad has its own row of hits across the sixteen steps.
 **Shape a sound.** Press **Play**. Move **Cutoff** or **Resonance** to change
 that bass across the song. **Record filter** loops the selected section.
 Move either bar, then press **End take**. Those moves repeat with that
-pattern, one value per step. Record again to overwrite steps, or use
+pattern, one value per step. Amber dots mark the steps you wrote. The
+white line shows how the filter moves between them. Blue follows the
+playing step. Each slider names the section it controls or says **Whole
+song**. Drive always affects the whole song. **Copy section** gives the
+copy its own take. Record again to overwrite steps, or use
 **Clear take** to return to the song settings. **Undo** restores a take.
 **To song** returns to the arrangement. Each part has its own level, delay
 and reverb sends. Each bass has its own drive.

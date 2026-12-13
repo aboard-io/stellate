@@ -62,6 +62,7 @@ try {
   await player.locator('#pulse #swing').waitFor();
   await close();
   const custom=src.replace('"ACID"','"TEST"').replace('tone("cut", "Cutoff")','tone("fenv", "Envelope")')
+    .replace('tone("res", "Resonance")','tone("age", "Age")')
     .replace('padbutton(0, "Kick")','padbutton(0, "Bass drum")').replace('stepbutton("tie", "Tie")','').replace(', ]',']');
   const result=await run(custom);
   assert(result.ok,result.error);
@@ -69,6 +70,8 @@ try {
   assert.equal(await player.locator('#preview').getAttribute('aria-label'),'TEST');
   assert.equal(await player.locator('#tie').count(),0);
   assert.equal(await player.locator('#cut').count(),0);
+  assert.equal(await player.locator('#record').count(),0);
+  assert.equal(await player.locator('#fenv').getAttribute('aria-label'),'Envelope / Whole song');
   await player.locator('#part0').click();
   assert.equal(await player.locator('#pad0[aria-pressed=true]').getAttribute('aria-label'),'Bass drum');
   await close();

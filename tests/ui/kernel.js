@@ -605,7 +605,7 @@ module.exports = (H, assert) => {
     const drawEnd=play=>{
       const points=[];
       G.line=(x,y,x2,y2)=>points.push(y2);
-      try { V.laneCurve({vals:[0,-1,127],shape:'GLIDE',intensity:100,play},0,0,12,52); }
+      try { K.laneCurve(window.S88App.notesParts,{vals:[0,-1,127],shape:'GLIDE',intensity:100,play},0,0,12,52); }
       finally { G.line=line0; }
       return points.at(-1);
     };
