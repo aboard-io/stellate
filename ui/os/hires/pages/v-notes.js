@@ -401,7 +401,9 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
   const vrows = folded ? Math.max(1, folded.length) : 127;
   const shown = Math.min(vrows, Math.floor(h / ROWH[U.roll.zy]));
   const rh = h / shown;
-  const lesson = (U.console.open || window.S88App.studyGuide()) && !folded ? window.S88App.lesson() : null;
+  const study=window.S88App.studyGuide();
+  if (study) for (const pitch of study.keys) keys.add(pitch);
+  const lesson = (U.console.open || study) && !folded ? window.S88App.lesson() : null;
   const frame = lesson ? [lesson.name, lesson.at, U.track, ctx.p].join('/') : '';
   if (frame && frame !== framedStudy && p.notes.length) {
     const visible = clamp(Math.floor(((V.consoleTop?.() ?? G.H) - y0) / rh), 1, shown);

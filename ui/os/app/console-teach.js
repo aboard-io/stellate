@@ -21,7 +21,7 @@ const LESSONS = A.studies.map(s => s[0]);
 /** @typedef {{ name: string, label: string }} FollowUp */
 /** @typedef {{ title: string, src: string, play: string, actions: StudyAction[], view?:string, beats:number, track?:number, cue?:string, words?: string[] }} Step */
 /** the lesson under way: its steps, the one last run (-1: none yet), and the undo entry created by each step
- * @type {{ name: string, title: string, follow?: FollowUp, pre: string, steps: Step[], context: string[], contextAt?: number, at: number, marks: (HistoryEntry | null)[], promptAt: number, original: string, guided?:boolean, heard?:number, previous?:number, track?:number, mistake?:string, busy?:boolean } | null} */
+ * @type {{ name: string, title: string, follow?: FollowUp, pre: string, steps: Step[], context: string[], contextAt?: number, at: number, marks: (HistoryEntry | null)[], promptAt: number, original: string, guided?:boolean, heard?:number, previous?:number, track?:number, mistake?:string, tried?:Set<StudyAction>, busy?:boolean } | null} */
 let L = null;
 const links = (/** @type {[string, string][]} */ ls) => { if (K.links) K.links(ls); };
 
@@ -29,13 +29,15 @@ const links = (/** @type {[string, string][]} */ ls) => { if (K.links) K.links(l
 const parse = (name, text) => {
   let title = name.toUpperCase(); /** @type {string[]} */ const pre = []; /** @type {{ title: string, lines: string[], play: string, actions: StudyAction[], view?:string, beats:number }[]} */ const steps = [];
   /** @type {string[]} */ const context = [];
+  /** @type {string|undefined} */ let defaultView;
   for (const raw of String(text).replace(/\r/g, '').split('\n')) {
     const note = /^# @listen (.+)$/.exec(raw);
     if (note) { context.push(note[1]); continue; }
     let m = /^lesson\("(.*)"\)\s*$/.exec(raw); if (m) { title = m[1]; continue; }
-    m = /^step\("(.*)"\)\s*$/.exec(raw); if (m) { steps.push({ title: m[1], lines: [], play: 'loop', actions:[], beats:4 }); continue; }
+    m = /^step\("(.*)"\)\s*$/.exec(raw); if (m) { steps.push({ title: m[1], lines: [], play: 'loop', actions:[], view:defaultView, beats:4 }); continue; }
     const st = steps[steps.length - 1];
-    if (st && /^# @view steps$/.test(raw)) { st.view="steps"; continue; }
+    const view=/^# @view (steps|picture|chords)$/.exec(raw);
+    if (view) { if (st) st.view=view[1]; else defaultView=view[1]; continue; }
     const hint=/^# @beats (\d+)$/.exec(raw);
     if (st && hint) { st.beats=Math.max(1,Number(hint[1])); continue; }
     const action=/^# @try (.+)$/.exec(raw);
@@ -84,7 +86,7 @@ const runStep = async i => {
     const hint='Try '+action.source;
     K.out(hint); st.words.push(hint);
   }
-  st.track=U.track; l.track=U.track; l.heard=0; l.previous=undefined; l.mistake='';
+  st.track=U.track; l.track=U.track; l.heard=0; l.previous=undefined; l.mistake=''; l.tried=new Set();
   if (U.console.cur) { U.console.cur.at = 0; U.console.cur.sel = null; } // (the little roll: from the top)
   play(st.play); offer(); l.promptAt = U.console.n;
   if (l.guided) focusStudy();
@@ -120,7 +122,7 @@ function focusStudy() {
   const l=L, st=l?.steps[l.at];
   if (!l || !st) return;
   l.guided=true; l.track=st.track;
-  const video=l.name==='bounce', steps=st.view==='steps' || st.actions.some(a=>a.cmd.startsWith('step.'));
+  const video=st.view==='picture' || st.actions.some(a=>a.cmd.startsWith('paint.')), steps=st.view==='steps' || st.actions.some(a=>a.cmd.startsWith('step.'));
   if (st.track!=null && M.song.tracks[st.track] && U.track!==st.track) C.exec('track.select',{t:st.track});
   if (U.console.open && !U.lo?.on) C.exec('console.open',{});
   U.roll.tool=0; U.roll.xs=0; U.roll.zx=0;
@@ -156,6 +158,21 @@ function present(/** @type {StudyAction} */ action) {
   const button=(/** @type {string} */ label,/** @type {string} */ purpose)=>
     ({...action,label,hint:verb+label+' '+purpose+'.'});
   switch (cmd) {
+    case 'note.edit': {
+      const pitch=M.noteName(a.n);
+      return button(pitch,'to move note '+(a.i+1)+' without changing its rhythm');
+    }
+    case 'paint.beats': return button(A.paint.beatLabels[a.value],'to change how often the picture repeats');
+    case 'insert.param': {
+      const insert=M.song.tracks[a.t] && A.inserts(M.song.tracks[a.t])[a.slot];
+      const name=window.S88D.insertParams(insert,M.song)[a.k]?.label || 'KNOB '+(a.k+1);
+      return button(name+' '+a.value,'to change the effect. Undo to compare');
+    }
+    case 'op.value': case 'env.value': {
+      const env=cmd==='env.value', field=(env?A.soundLo.ENVF:A.soundLo.OPF)[a.key];
+      const label=env?'DECAY':field[0];
+      return button(label+' '+a.value,'to change oscillator '+'ABCD'[a.k]+'. Undo to compare');
+    }
     case 'step.pitch': {
       const pitch=M.noteName(a.n);
       return {...action,label:pitch+' AT '+step,hint:'Drag the note on step '+step+' to '+pitch+'.'};
@@ -174,22 +191,43 @@ function present(/** @type {StudyAction} */ action) {
     default: return button(C.labelOf(cmd,a),'to try it');
   }
 }
+A.studyVisible=()=>!!L?.guided && L.at>=0 && (U.lo?.on
+  ? !U.lo.sheet && (U.lo.tab==='notes' || (U.lo.tab==='more' && U.lo.card==='vid'))
+  : !U.console.open && (U.page==='notes' || U.page==='vid'));
 A.studyGuide=()=>{
   const l=L, st=l?.steps[l.at];
-  if (!l?.guided || !st || l.at<0 || (U.lo?.on?U.lo.sheet || (U.lo.tab!=='notes' && !(U.lo.tab==='more' && U.lo.card==='vid')):U.console.open || !['notes','vid'].includes(U.page))) return null;
+  if (!l || !st || !A.studyVisible()) return null;
   const progress=Math.min(1,(l.heard || 0)/(4*st.beats));
   const cue=st.cue || st.title, actions=st.actions.map(present);
-  const text=l.mistake || (progress===1 && st.actions.length ? actions.map(a=>a.hint).join(' ') : cue);
-  return {text,actions,progress,at:l.at,total:l.steps.length,title:st.title,busy:!!l.busy,wrong:!!l.mistake,track:l.track};
+  const keys=/** @type {Set<number>} */ (new Set());
+  const pending=actions.filter((_,i)=>!l.tried?.has(st.actions[i]));
+  let text=progress===1 && pending.length ? pending.map(a=>a.hint).join(' ') : cue;
+  const at=A.playStep(U.track);
+  if (at!=null && U.track===st.track && st.view!=='picture') {
+    const pat=A.pattern(), now=at%pat.len;
+    const sounding=pat.notes.filter(n=>{
+      const start=window.S88Edits.noteStart(n);
+      return start<=now && now<start+(n.l??1);
+    });
+    for (const n of sounding) keys.add(n.n);
+    if (st.view==='chords' && progress===1) {
+      const chord=A.readNotes(sounding,M.song)[0];
+      text=keys.size?[chord,Array.from(keys).sort((a,b)=>a-b).map(n=>M.noteName(n)).join('  ')].filter(Boolean).join('   '):'Rest';
+    }
+  }
+  text=l.mistake || text;
+  return {text,keys,actions,progress,at:l.at,total:l.steps.length,title:st.title,busy:!!l.busy,wrong:!!l.mistake,track:l.track};
 };
 C.watchers.push((id,args)=>{
   const l=L, st=l?.steps[l.at];
   if (!l?.guided || l.busy || !st || !st.actions.length) return;
-  if (id==='edit.undo' || id==='edit.redo') { l.mistake=''; return; }
+  if (id==='edit.undo' || id==='edit.redo') { l.mistake=''; l.tried?.clear(); return; }
   const candidates=st.actions.filter(a=>a.cmd===id);
   const a=candidates.find(a=>a.args.s===args.s) || candidates[0];
   if (!a || (id!=='track.select' && U.track!==st.track)) return;
   const match=Object.entries(a.args).every(([k,v])=>args[k]===v);
+  if (match) l.tried?.add(a);
+  else l.tried?.delete(a);
   l.mistake=match?'':id.startsWith('step.') && a.args.s!==args.s
     ? 'That was step '+(args.s+1)+'. Try step '+(a.args.s+1)+'. Undo takes it back.'
     : id==='track.select'?'':present(a).hint;
@@ -216,7 +254,7 @@ const DO = {
   back: () => { const l = L; if (!l) return noLesson(); if (l.at < 0) { K.out('AT THE START OF ' + l.title); return offer(); }
     if (l.busy) return;
     if (!rewind(l.marks[l.at])) { if (l.guided) openDetails(); return offer(); }
-    l.heard=0; l.previous=undefined; l.mistake='';
+    l.heard=0; l.previous=undefined; l.mistake=''; l.tried=new Set();
     l.at--; K.out(l.at < 0 ? 'BACK AT THE START: NOTHING OF THE LESSON IS LEFT' : 'BACK TO ' + (l.at + 1) + ' OF ' + l.steps.length + ': ' + l.steps[l.at].title);
     if (l.guided) { if (l.at>=0) focusStudy(); else openDetails(); }
     if (l.at >= 0) play(l.steps[l.at].play); else C.exec('transport.stop', {}); offer(); l.promptAt = U.console.n; },

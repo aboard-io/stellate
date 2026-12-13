@@ -1,4 +1,5 @@
 # @study 120 Watch a ball land on a kick drum. Change which beats feel strong.
+# @view picture
 use "lesson"
 use "songs"
 lesson("MAKE A BEAT VISIBLE")
@@ -53,4 +54,5 @@ paint.stroke tool="SOLIDBOX" fg=2 pts=[[141,113],[179,151]]
 paint.stroke tool="SOLIDOVAL" fg=60 pts=[[160,140],[190,151]]
 paint.stroke tool="SOLIDOVAL" fg=1 pts=[[150,136],[156,138]]
 say "One frame changed. Does the same kick sound heavier?"
-say "In VID, open PAINT. Draw a splash on frame 1. Return to CHANNELS to watch."
+say "In Paint, draw a splash on frame 1. Watch the landing again."
+# @try paint.beats slot=0 value=1

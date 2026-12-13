@@ -953,6 +953,8 @@
     const p=parse(source), row=p.prog?.[0];
     const allowed=/** @type {Record<string,string>} */ ({
       'step.pitch':'s n','step.gate':'s','step.slide':'s','step.accent':'s',
+      'note.edit':'i n','paint.beats':'slot value','insert.param':'t slot k value',
+      'op.value':'k key value','env.value':'k where key value',
       'lane.set':'j s v','track.select':'t','section.bars':'k bars','mangle.param':'i k value'
     });
     if (!p.ok || p.prog?.length!==1 || row?.k!=='cmd' || !Object.hasOwn(allowed,row.id) ||
@@ -960,7 +962,16 @@
     const keys=allowed[row.id].split(' ');
     if (Object.keys(row.args).length!==keys.length || !keys.every(k=>{
       const e=row.args[k];
-      return e?.k==='lit' && (row.id==='mangle.param' && k==='k'
+      if (e?.k!=='lit') return false;
+      if (k==='where') return e.v==='op';
+      if (k==='key') return row.id==='op.value'?e.v==='damp':e.v==='d';
+      if (k==='n' && e.v>127) return false;
+      if (k==='value') {
+        if (row.id==='paint.beats' && (e.v<1 || e.v>16)) return false;
+        if (row.id==='env.value' && (e.v<1 || e.v>10000)) return false;
+        if (['op.value','insert.param'].includes(row.id) && e.v>100) return false;
+      }
+      return (row.id==='mangle.param' && k==='k'
         ? typeof e.v==='string' && /^[a-z][a-z0-9_]*$/i.test(e.v)
         : Number.isSafeInteger(e.v) && e.v>=0);
     })) return null;

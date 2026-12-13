@@ -22,7 +22,7 @@ say "Try BACK and compare the tail of the same E."
 step("Let it ring")
 op.value k=0 key="damp" value=15
 say "Compare the sound after two beats with the first instant of the pluck."
-say "Try op.value k=0 key=\"damp\" value=50 to put the damping between the two examples."
+# @try op.value k=0 key="damp" value=50
 
 step("Overlapping strings")
 note.add notes=[{s: 4, n: 59, l: 12, v: 72}, {s: 8, n: 66, l: 8, v: 68}]
@@ -44,4 +44,5 @@ say "The program feeds each vibration back through a short delay. The time aroun
 step("Retune the string")
 turn_on(2, 0, "TUNE", 79)
 say "The loop is shorter now, tuned close to E. Does the emphasis shift to the second pluck?"
-say "Type turn(\"tune\", 50) to return to A. Write a melody that makes the string sing on just one beat."
+say "Write a melody that makes the string sing on just one beat."
+# @try insert.param t=2 slot=0 k=0 value=50

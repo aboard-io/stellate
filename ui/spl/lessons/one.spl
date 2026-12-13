@@ -14,7 +14,7 @@ track.rename t=2 value="PLUCK"
 preset.load for="patch" name="HARPSICHORD" t=2
 phrase.put t=2 bar=1 text="c4 ~ ~ ~"
 say "Tap along with the pluck. Count four beats before it comes back."
-say "To start on G, type = g4 ~ ~ ~ and press Return. Each ~ is a rest."
+# @try note.edit i=0 n=67
 
 step("Short and long")
 let home = clamp(firstpitch(notesof(2), 60), 24, 108)

@@ -568,22 +568,25 @@ A.selectedKeys = (c=C.ctx()) => new Set(c.drum ? [] : sel(c).map(i=>c.pat.notes[
 // Read the written grid. A run of notes with no shared time is never a chord.
 A.readSelection = (c=C.ctx()) => {
   const notes = c.drum ? [] : sel(c).map(i=>c.pat.notes[i]);
-  if (notes.length < 2) return '';
+  return A.readNotes(notes,c.s).join(' · ');
+};
+A.readNotes = (notes,s) => {
+  if (notes.length < 2) return [];
   const pitches = notes.map(n=>n.n);
   const bass = Math.min(...pitches);
   if (notes.length === 2) {
     const d = Math.max(...pitches)-bass;
     const distance = d+' semitone'+(d===1?'':'s');
-    return intervals[d] ? intervals[d]+' · '+distance : distance;
+    return intervals[d] ? [intervals[d],distance] : [distance];
   }
-  const count = notes.length+' notes';
+  const count = [notes.length+' notes'];
   if (Math.max(...notes.map(E.noteStart)) >= Math.min(...notes.map(n=>E.noteStart(n)+(n.l??1)))) return count;
-  const chord = window.S88Harmony.identify(pitches,c.s.key,c.s.scale);
+  const chord = window.S88Harmony.identify(pitches,s.key,s.scale);
   if (!chord?.third || !chord.fifth) return count;
-  const H = window.S88Chords, home = H.fifths(KS(c.s)).pairs[0];
+  const H = window.S88Chords, home = H.fifths(KS(s)).pairs[0];
   const spell = (/** @type {number} */ pc) => home.notes[home.pitches.indexOf(pc)] ?? H.ROOTS[pc];
   const position = ['root position','1st inversion','2nd inversion','3rd inversion'][chord.inv];
-  return spell(chord.root)+' '+qualities[chord.q]+' · '+position+(chord.inv?' · '+spell(bass%12)+' bass':'');
+  return [spell(chord.root)+' '+qualities[chord.q],position,...(chord.inv?[spell(bass%12)+' bass']:[])];
 };
 // what the page's drawing reads
 /** @type {NotesParts} */

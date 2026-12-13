@@ -37,7 +37,7 @@ step("Let it ring")
 env.value k=0 where="op" key="d" value=280
 env.value k=0 where="op" key="r" value=140
 say "The modulator fades first. How long does the carrier keep ringing?"
-say "Try env.value k=0 where=\"op\" key=\"d\" value=900 to stretch the strike."
+# @try env.value k=0 where="op" key="d" value=900
 
 step("A call")
 phrase.put t=2 bar=1 bars=1 text="d4 ~ [a4 f4] ~"

@@ -18,7 +18,8 @@ step("Tremolo")
 fx_tremolo()
 design.use
 say "Sing one pitch. Copy the rise and fall in volume on each beat. That's tremolo."
-say "Choose CHIP. Move DEPTH to zero and back. Can you keep the pulse going while it disappears? Choose RESUME to return."
+say "Can you keep the pulse going when the dips disappear?"
+# @try insert.param t=2 slot=0 k=1 value=0
 
 step("Twice as fast")
 turn_on(2, 0, "RATE", 100)
@@ -27,5 +28,6 @@ say "Choose BACK to compare the two speeds."
 
 step("Your depth")
 turn_on(2, 0, "DEPTH", 30)
-say "The dips are shallower now. Type turn(\"depth\", 90) for a deeper pulse."
+say "The dips are shallower now. Can you still feel the pulse?"
+# @try insert.param t=2 slot=0 k=1 value=90
 say "Pick a depth that leaves room for a melody and play over the chord."

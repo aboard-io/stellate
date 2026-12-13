@@ -87,7 +87,7 @@ function drums(r) {
     LO.name2('lo.n.padl' + k, cs[k][0] + 1, y2 + 8, cs[k][1] - 2, V.padShort(tr, k), off ? 'g7' : on ? 'ink' : 'g3', { one: muted });
   }
   // the sixteen steps of the pad: two rows of eight
-  const guided=window.S88App.studyGuide() || (U.course.shown && window.S88App.courseOverlay());
+  const guided=window.S88App.studyVisible() || (U.course.shown && window.S88App.courseOverlay());
   const y3 = y2 + 31, sh = guided?26:30;
   for (let j = 0; j < 16; ++j) {
     const s = s0 + j, row = j >> 3, c = cs[j & 7], y = y3 + row * (sh + 2), id = 'lo.n.st' + j;
@@ -200,7 +200,7 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
     G.fill(gx, y + rh - 1, gw, 1, c ? 'wellLine2' : 'wellLine');
     // the keys: white and black as a piano has them, the octaves named on every C (and every row when they fit)
     const black = /** @type {any[]} */ ([1, 3, 6, 8, 10]).includes(n % 12);
-    const lit=score ? score.keys.includes(n) : reading?.has(n);
+    const lit=score ? score.keys.includes(n) : reading?.has(n) || (study && study.keys.has(n));
     G.fill(kx, y, kw, rh - 1, lit ? 'amber' : black ? 'g4' : root ? 'paper' : 'g13');
     if (rh<10) continue;
     if (c) { G.fill(kx, y + rh - 1, kw, 1, 'ink'); K.label('lo.n.oct' + n, kx + 2, y + rh / 2, kw - 3, 'C' + (Math.floor(n / 12) - 1), 'ink', 'small'); }
@@ -210,7 +210,7 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   if (rh<10) for (let i=r0;i<Math.min(rows.length,r0+vr);i++) {
     const n=rows[i], y=rowY(i);
     if (n%12!==0 || y<gy+4 || y+8>gy+gh) continue;
-    G.fill(kx,y-4,kw-9,12,'paper');
+    G.fill(kx,y-4,kw-9,12,study && study.keys.has(n)?'amber':'paper');
     K.label('lo.n.oct'+n,kx+2,y+2,kw-11,M.noteName(n),'ink','small');
   }
   for (let s = s0; s <= Math.min(pat.len, s0 + vs); ++s) if (s % 4 === 0) G.fill(gx + (s - s0) * cw, gy, 1, gh, s % 16 === 0 ? 'wellLine2' : 'wellLine');

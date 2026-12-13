@@ -19,7 +19,7 @@ track.rename t=3 value="ORGAN"
 track.select t=2
 phrase.put t=2 bar=1 text="c4 ~ ~ ~"
 say "Listen to the harpsichord play C. All three voices will share this tune."
-say "Try = g4 ~ ~ ~ to start on G instead."
+# @try note.edit i=0 n=67
 
 step("A FIGURE")
 let first = firstpitch(notesof(2), 60)

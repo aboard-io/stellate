@@ -406,7 +406,7 @@ LO.frame = () => {
   V.studyStrip();
   if (V.courseCard) V.courseCard(); // a course's card, over any page (os/hires/course-card.js)
   // The open course fills the screen. Its own words already report the phase and Check.
-  if ((!U.course.open && !window.S88App.studyGuide()) || lo().tip) tipCard();
+  if ((!U.course.open && !window.S88App.studyVisible()) || lo().tip) tipCard();
   LO.drawMenu();
   if (K.dialog && (!K.dialog.input || !K.edit)) K.drawDialog();
   LO.drawKeyboard();

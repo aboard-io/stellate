@@ -1,5 +1,6 @@
 # @study 60 Change a single bass note to lead a chord somewhere unexpected.
 # @course harmony HARMONY
+# @view chords
 use "lesson"
 lesson("HOME AND AWAY")
 

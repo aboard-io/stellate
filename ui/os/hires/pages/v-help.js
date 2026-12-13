@@ -216,7 +216,7 @@ V.studyStrip=()=>{
     const away=guide.track!==U.track;
     const tries=away?[{cmd:'track.select',args:{t:guide.track},label:'RETURN',hint:'Return to the study track'}]:guide.actions;
     const buttons=[...controls,...tries.map((a,i)=>({...a,id:'try'+i})),nav('next',label)];
-    const widths=buttons.map(b=>lo?Math.max(28,b.label.length*7+6):74);
+    const widths=buttons.map(b=>Math.max(lo?28:74,G.tw(b.label,'small')+8));
     const space=w-widths.reduce((x,y)=>x+y,0);
     let bx=lo?0:space;
     const tw=(lo?w:bx)-12, font=lo?'small':'ui';
@@ -242,7 +242,7 @@ V.studyStrip=()=>{
       const action=b.id.startsWith('try');
       K.button('study.'+b.id,bx,y+(lo?30:23),bw-2,lo?26:32,{cmd:b.cmd,args:b.args,
         label:G.fit(b.label,bw-6,'small'),icon:null,font:'small',primary:b.id==='next' && guide.progress===1,
-        disabled:guide.busy,face:action?'amber':undefined,tip:'hint' in b?b.hint:b.label});
+        disabled:guide.busy,...(action?{face:'amber'}:{}),tip:'hint' in b?b.hint:b.label});
       bx+=bw;
     });
   } finally { K.overlayBegin(0); }

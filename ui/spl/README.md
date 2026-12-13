@@ -423,6 +423,10 @@ To suggest an edit, write the command once, as in [The Talking Bass](lessons/aci
 
 The console prints the command. The grid points to the third slide cell and the touch screen offers **Slide 3**. The same arguments drive the button and feedback. A suggestion runs only when the player tries it. Use literal arguments for step pitch, gate, slide, accent, lane values, track selection, scene length or a mangle parameter. The catalogue checks each suggestion.
 
+The same form works for an existing note's pitch (`note.edit`), string damping (`op.value`), oscillator decay (`env.value`), a chip control (`insert.param`) and picture timing (`paint.beats`). Give an insert its track, slot and knob number. The guide reads the name from the loaded chip. See [Tremolo](lessons/tremolo.spl) for a comparison you can undo.
+
+Put `# @view picture` above the first step to follow a picture throughout a study. In [Home and Away](lessons/home.spl), `# @view chords` lights keys during playback and names the chord after one listening pass. The guide reads the current track's written notes, including edits and rests. It does not analyse the audio or infer notes added by effects. A view inside a step applies to that step alone.
+
 Step actions open Steps automatically. Use `# @view steps` to show it during listening alone. The progress bar follows playback for four beats by default. Set `# @beats 8` inside a step for a longer comparison. The bar measures listening time. Players can try an edit or move on. Test both `lesson acid` and `lesson acid guided`.
 
 A study can lead straight to a longer course. Add one line such as `# @course counterpoint FUX`. The first word after the tag names a file in [courses](courses). The second is a button label of two to eight uppercase letters. Choose **Finish** in [Two Voices](lessons/voices.spl), then **Fux**. The console saves a new copy in Files before opening the course. If the save fails or the song changes during the save, your piece stays open. Check Files before choosing **Retry**.

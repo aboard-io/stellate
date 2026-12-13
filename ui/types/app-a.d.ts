@@ -657,6 +657,7 @@ interface S88AppApi {
   placeItems(places:PatternPlace[],t:number,copy:boolean):PatternPlaceItem[];
   selectedKeys(c?: CommandCtx): Set<number>;
   readSelection(c?: CommandCtx): string;
+  readNotes(notes:Note[],s:Song):string[];
   notesSel(c?: CommandCtx): number[];
   pasteStatus(c?:CommandCtx):string;
   subPosition(c: CommandCtx, k: number): {index:number;repeat:number;count:number} | null;

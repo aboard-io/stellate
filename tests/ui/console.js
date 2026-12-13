@@ -507,6 +507,64 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(M.song, start);
     } finally { C.exec('transport.stop', {}); A.consoleReset(); A.setSong(start); H.frames(1); }
   };
+  T['console: guided chords follow the written keys through the rest and the next chord'] = async () => {
+    const start=V.clone(M.song), play=A.playStep;
+    A.consoleReset();
+    try {
+      await run('lesson home guided');
+      for (let i=0;i<3;i++) await run('lesson next');
+      const keys=at=>{A.playStep=()=>at; return [...A.studyGuide().keys].sort((a,b)=>a-b);};
+      assert.deepStrictEqual(keys(0),[45,60,64,67]);
+      assert.deepStrictEqual(keys(7),[]);
+      assert.deepStrictEqual(keys(8),[43,59,62,65]);
+      const chord=()=>A.readNotes(A.pattern().notes.filter(n=>n.s===8),M.song)[0];
+      assert.strictEqual(chord(),'G dominant 7th');
+      C.exec('note.remove',{i:A.pattern().notes.findIndex(n=>n.n===65)});
+      assert.deepStrictEqual(keys(8),[43,59,62]); assert.strictEqual(chord(),'G major');
+      C.exec('edit.undo'); assert.strictEqual(chord(),'G dominant 7th');
+    } finally {
+      A.playStep=play; C.exec('transport.stop'); A.consoleReset(); A.setSong(start); H.frames(1);
+    }
+  };
+  T['console: guided pitch, sound and picture controls perform the same edit as their SPL'] = async () => {
+    const start=V.clone(M.song), lo=U.lo.on;
+    A.consoleReset();
+    try {
+      const parse=window.S88Spl.studyAction;
+      assert(!parse('paint.beats slot=0 value=17') && !parse('note.edit i=0 n=128'));
+      assert(!parse('insert.param slot=0 k=1 value=90') && !parse('op.value k=0 key="damp" value=101'));
+      const op=()=>M.song.tracks[2].patch.ops[0], knob=k=>M.song.tracks[2].inserts[0].p[k];
+      for (const on of [0,1]) {
+        C.exec('view.lores',{on});
+        for (const [name,step,label,get,value] of [
+          ['one',0,'G4',()=>M.song.tracks[2].patterns[0].notes[0].n,67],
+          ['fugue',0,'G4',()=>M.song.tracks[2].patterns[0].notes[0].n,67],
+          ['bell',3,'DECAY 900',()=>op().env.d,900],
+          ['string',2,'DAMP 50',()=>op().damp,50],
+          ['string',6,'TUNE 50',()=>knob(0),50],
+          ['echo',2,'FEEDBACK 0',()=>knob(1),0],
+          ['tremolo',1,'DEPTH 0',()=>knob(1),0],
+          ['tremolo',3,'DEPTH 90',()=>knob(1),90],
+          ['bounce',2,'1 BEAT',()=>C.bind('paint.beats',{slot:0}).get(),1]
+        ]) {
+          await run('lesson '+name+' guided');
+          for(let i=0;i<step;i++) await run('lesson next');
+          const a=A.studyGuide().actions[0], before=get();
+          assert.strictEqual(a.label,label);
+          assert(said().includes('Try '+a.source) && before!==value,name+' offers an edit');
+          H.clickId('study.try0'); H.frames(1);
+          assert.strictEqual(get(),value,name+' on the grid');
+          C.exec('edit.undo'); assert.strictEqual(get(),before,name+' undo');
+          await run('lesson details'); await run(a.source);
+          assert.strictEqual(get(),value,name+' in the console');
+          await run('lesson stop');
+        }
+      }
+    } finally {
+      C.exec('transport.stop'); A.consoleReset(); U.console.open=0; K.edit=null;
+      C.exec('view.lores',{on:lo}); A.setSong(start); H.frames(1);
+    }
+  };
   T['console: guided studies share one action across the console, grid and touch'] = async () => {
     const start=V.clone(M.song), lo=U.lo.on;
     A.consoleReset();
