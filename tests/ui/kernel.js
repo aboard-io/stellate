@@ -1347,6 +1347,43 @@ module.exports = (H, assert) => {
       V.undo();
     }
   };
+  T['chords: fifths spell major and relative minor, compare modes and inspect without editing'] = () => {
+    const {fifths}=window.S88Chords, old={...U.chords}, start=json(M.song);
+    const circle=fifths({key:2,scale:'DORIAN'});
+    assert(circle.exact && circle.home==='D DORIAN');
+    assert.deepStrictEqual(circle.pairs.map(p=>p.major).join(' '),'C G D A E B F# Db Ab Eb Bb F');
+    assert.strictEqual(circle.pairs.map(p=>p.minor).join(' '),'Am Em Bm F#m C#m G#m D#m Bbm Fm Cm Gm Dm');
+    assert.strictEqual(circle.pairs[6].notes.join(' '),'F# G# A# B C# D# E#');
+    assert.strictEqual(fifths({key:5}).pairs[7].notes.join(' '),'Gb Ab Bb Cb Db Eb F');
+    assert.strictEqual(fifths({key:3,scale:'MINOR'}).pairs[0].minor,'D#m');
+    assert(!fifths({key:0,scale:'BLUES'}).exact);
+    for (let key=0;key<12;key++) for (const scale of ['MAJOR','MINOR','MIXOLYDIAN','DORIAN','LYDIAN','PHRYGIAN']) {
+      const {pairs,exact}=fifths({key,scale});
+      assert(exact && M.SCALES[scale].every(n=>pairs[0].pitches.includes((key+n)%12)));
+      pairs.forEach((p,i)=>{
+        assert.strictEqual(p.pitches.filter(n=>pairs[(i+1)%12].pitches.includes(n)).length,6);
+        assert.strictEqual(new Set(p.notes.map(n=>n[0])).size,7);
+        p.notes.forEach((note,j)=>assert.strictEqual((12+'C D EF G A B'.indexOf(note[0])+(note[1]==='#'?1:note[1]==='b'?-1:0))%12,p.pitches[j]));
+      });
+    }
+    try {
+      U.chords.circle=false; U.chords.sel=0; H.page('chords'); H.clickId('ch.circle'); H.frames(2);
+      const wheel=H.hit('ch.wheel'), x=wheel.x+wheel.w/2, y=wheel.y+wheel.h/2;
+      for (let i=0;i<12;i++) {
+        H.click(x+Math.sin(i*Math.PI/6)*wheel.w*.4,y-Math.cos(i*Math.PI/6)*wheel.h*.4);
+        assert.strictEqual(U.chords.fifth,i);
+      }
+      H.down(x,y-wheel.h*.4); H.move(x+wheel.w*.4,y); H.frames(1);
+      assert.strictEqual(U.chords.fifth,3);
+      H.move(x-wheel.w*.2,y-wheel.h*.35); H.up(x-wheel.w*.2,y-wheel.h*.35); H.frames(1);
+      assert.strictEqual(U.chords.fifth,11);
+      H.clickId('ch.f.nav2'); assert.strictEqual(U.chords.fifth,0);
+      H.clickId('ch.f.nav0'); assert.strictEqual(U.chords.fifth,11);
+      H.click(x,y); assert.strictEqual(U.chords.fifth,0);
+      H.clickId('ch.circle'); H.frames(1); assert(H.hit('ch.keys'));
+      assert.strictEqual(json(M.song),start);
+    } finally { U.chords=old; }
+  };
   T['chords: edit a quality, drag a length, add and remove, a sequence per scene, undo; who follows is said'] = async () => {
     K.menu = null; K.dialog = null; V.setSong(fs.readFileSync(R + 'songs/river.json', 'utf8')); const start = json(M.song);
     assert(M.song.progs.length >= 1 && M.song.progs[0].chords.length > 0, 'the old chord track is the first sequence');

@@ -1228,6 +1228,20 @@ module.exports = (H, assert) => {
     while (window.S88Doc.canUndo() && json() !== before) V.undo();
   };
   // (the touch walk opens no chord to work on: a chord opened by a tap, then DUPLICATE, a suggestion and DELETE by a finger)
+  T['lo-res: fifths respond to touch and leave the key and song untouched'] = async () => {
+    const before=json(), old={...U.chords};
+    try {
+      await lores(async()=>{
+        C.exec('lo.card',{card:'chords'}); view('chords','seq');
+        tapId('lo.v.chords.fifths'); H.frames(2);
+        const wheel=H.hit('ch.wheel');
+        tap(wheel.x+wheel.w*.9,wheel.y+wheel.h/2); assert.strictEqual(U.chords.fifth,3);
+        tapId('ch.f.nav1'); assert.strictEqual(U.chords.fifth,0);
+        tapId('ch.f.nav0'); assert.strictEqual(U.chords.fifth,11);
+        assert.strictEqual(json(),before);
+      });
+    } finally { U.chords=old; }
+  };
   T['lo-res: by touch, a chord opened by a tap: DUPLICATE, what often comes next, DELETE'] = async () => {
     const before = json();
     await lores(async () => {

@@ -32,6 +32,7 @@ interface S88ScreenApi {
   vowelSquare(id: string, x: number, y: number, s: number, o?: { legs?: boolean }): void;
   // CHORDS (v-chords.js)
   /** the chord picked, as a strip to edit: its height (0: none picked) */
+  fifths(r:Rect,compact?:boolean):void;
   chordEditor(x: number, y: number, w: number): number;
   /** ARRANGE's chord lane: each section's chords as blocks along the timeline */
   chordLane(x: number, y: number, h: number, gx: number, gw: number, labW: number, bx: (bar: number) => number, bw: number, b0: number, visBars: number,

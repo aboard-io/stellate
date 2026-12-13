@@ -104,7 +104,8 @@ function draw(r) {
   let y = c.y;
   K.pick('ch.tuning', ex + ew - 80 - 6 - 30 - 4 - 160, y, 160, 16, Object.assign(C.bind('song.tuning', {}, { label: 'TUNING', lw: 50 }), { opts: V.tuningOpts(s.tuning), menuW: 160 }));
   K.button('ch.scl', ex + ew - 80 - 6 - 30, y, 30, 16, { cmd: 'tuning.import', args: { where: 'song' }, label: 'SCL', icon: null, font: 'small' });
-  K.label('ch.seq', ex, y + 6, Math.min(300, ew - 310), pr.name + ' · ' + pr.chords.length + ' CHORDS · ' + Math.round(pr.chords.reduce((a, q) => a + q.beats, 0) / 4 * 10) / 10 + ' BARS', 'g3', 'small');
+  K.button('ch.circle',ex+ew-376,y,90,16,{cmd:'chords.circle',label:U.chords.circle?'VOICES':'FIFTHS',font:'small'});
+  K.elide('ch.seq', ex, y + 6, Math.min(300, ew - 386), pr.name + ' · ' + pr.chords.length + ' CHORDS · ' + Math.round(pr.chords.reduce((a, q) => a + q.beats, 0) / 4 * 10) / 10 + ' BARS', 'g3', 'small');
   K.button('ch.addend', ex + ew - 80, y, 80, 16, { cmd: 'chord.add', args: { p, i: pr.chords.length - 1 }, label: 'CHORD', primary: true, font: 'small' });
   y += 20;
   const by = y, bh = 40;
@@ -140,6 +141,7 @@ function draw(r) {
     y += 18;
   }
   const ky = y, kh = c.y + c.h - 6 - ky, lo = 36, hi = 84, rows = hi - lo, rh = kh / rows, kw = 22;
+  if (U.chords.circle) { V.fifths({x:ex,y:ky,w:ew,h:kh}); return; }
   G.well(ex, ky, ew, kh, 'well');
   for (let n = lo; n < hi; ++n) { const yy = ky + kh - (n - lo + 1) * rh, blk = [1, 3, 6, 8, 10].includes(n % 12); G.fill(ex, yy, kw, rh, blk ? 'g2' : 'g12'); if (n % 12 === 0) { G.fill(ex + kw, yy + rh - 1, ew - kw, 1, 'wellLine2'); K.label('ch.k' + n, ex + 2, yy + rh / 2, kw - 3, 'C' + (n / 12 - 1), blk ? 'white' : 'ink', 'small'); } }
   const voiced = H.voiceLead(pr.chords, s); let b2 = 0, /** @type {{ ns: number[], x1: number } | null} */ prev = null;
@@ -151,4 +153,89 @@ function draw(r) {
   });
   K.region(ex, ky, ew, kh, { id: 'ch.keys', tip: 'The voicing of each chord' });
 }
+// Major and minor share one sector. The wheel stays fixed while the player
+// looks around, so home, the selected chord and the comparison stay distinct.
+V.fifths=({x,y,w,h},compact=false)=>{
+  const s=M.song, {pairs,home,exact}=H.fifths(s), step=U.chords.fifth || 0, pair=pairs[step];
+  const ch=s.progs[U.chords.p]?.chords[U.chords.sel], chord=ch && M.chordPcs(ch);
+  const minor=chord?.tones.includes(3) && chord.tones.includes(7);
+  const root=pairs.findIndex(p=>chord && (p.pc+(minor?9:0))%12===chord.root);
+  const size=Math.min(h,compact?w-166:360), cx=x+Math.floor(size/2), cy=y+Math.floor(h/2);
+  const radius=Math.floor(size/2)-(compact?2:9), angle=Math.PI/6;
+  const point=(/** @type {number} */ i,/** @type {number} */ f)=>[Math.round(cx+Math.sin(i*angle)*radius*f),Math.round(cy-Math.cos(i*angle)*radius*f)];
+  const centre=(/** @type {number[]} */ pt,/** @type {string} */ text,/** @type {Colour} */ ink,/** @type {FontName} */ font)=>
+    G.text(Math.round(pt[0]-G.tw(text,font)/2),pt[1],text,ink,font);
+  G.well(x,y,w,h,'well');
+  for (let i=0;i<12;i++) {
+    const arc=(/** @type {number} */ f)=>Array.from({length:7},(_,n)=>point(i+(n-3)/6,f));
+    const ink=i===step?'white':i===0?'ink':'wellText';
+    const col=i===step?'select':i===0?'amber':i===1 || i===11?'wellLine2':'wellBar';
+    const shape=arc(1).concat(arc(compact ? .46 : .39).reverse());
+    G.poly(shape,'well',1,true,col);
+    if (!i) G.poly(arc(.98),'amber',compact?2:3);
+    const outer=point(i,compact ? .78 : .83), inner=point(i,.54);
+    centre(outer,pairs[i].major,ink,compact?'small':'ui');
+    if (!compact) centre(inner,pairs[i].minor,ink,'ui');
+    if ((compact && minor ? (root+9)%12 : root)===i) {
+      const [u,v]=!compact && minor?inner:outer;
+      G.fill(u-(compact?5:10),v+(compact?4:8),compact?10:20,2,i===0 && step!==0?'ink':'amber');
+    }
+  }
+  centre([cx,cy-(compact?6:9)],pair.major,'white','ui');
+  centre([cx,cy+(compact?6:9)],pair.minor,'amber',compact?'small':'ui');
+  const inspect=(/** @type {number} */ mx,/** @type {number} */ my)=>{
+    const d=Math.hypot(mx-cx,my-cy);
+    if (d>radius+1) return;
+    const next=d<radius*(compact ? .46 : .39)?0:(12+Math.round(Math.atan2(mx-cx,cy-my)/angle))%12;
+    if (next!==(U.chords.fifth || 0)) C.exec('chords.inspect',{step:next});
+  };
+  K.region(cx-radius,cy-radius,2*radius,2*radius,{id:'ch.wheel',cursor:'finger',cmd:'chords.inspect',
+    tip:'Drag clockwise by fifths. The centre brings you home.',down:inspect,move:inspect});
+  const left=x+size+(compact?3:18), width=x+w-left-(compact?4:16);
+  const line=(/** @type {string} */ id,/** @type {number} */ at,/** @type {string} */ text,/** @type {Colour} */ ink='white',/** @type {FontName} */ font='ui')=>
+    K.elide('ch.f.'+id,left,y+at,width,text,ink,compact?'small':font);
+  const shared=pairs[0].pitches.filter(pc=>pair.pitches.includes(pc));
+  const missing=pairs[0].notes.filter((_,i)=>!shared.includes(pairs[0].pitches[i]));
+  const added=pair.notes.filter((_,i)=>!shared.includes(pair.pitches[i]));
+  const sig=Math.abs(pair.signature);
+  const sign=sig?sig+(pair.signature>0?' SHARP':' FLAT')+(sig>1?'S':''):'NO SHARPS OR FLATS';
+  const reference=exact?home:home+'   REF '+pairs[0].major+' MAJOR';
+  const title=pair.major+' MAJOR   /   '+pair.minor.slice(0,-1)+' MINOR';
+  const status=chord?'CHORD ROOT   '+(minor?pairs[root].minor.slice(0,-1):pairs[root].major)+'    '+H.name(ch,s):'SELECT A CHORD TO MARK ITS ROOT';
+  const prev=pairs[(step+11)%12], next=pairs[(step+1)%12];
+  if (compact) {
+    line('home',8,reference,'amber');
+    line('title',21,title);
+    line('sig',33,sign,'wellText');
+    line('notes',46,pair.notes.join(' '));
+    line('change',59,step?shared.length+' COMMON   + '+added.join(' '):'CLOCKWISE BY FIFTHS','wellText');
+    line('chord',72,status,'amber');
+  } else {
+    const dy=Math.floor((h-42)/10);
+    line('home',dy,'SONG     '+reference,'amber');
+    line('title',dy*2,title);
+    line('sig',dy*3,sign,'wellText');
+    const pitchWidth=Math.floor(width/7);
+    for (let i=0;i<7;i++) {
+      const xx=left+pitchWidth*i, changed=added.includes(pair.notes[i]);
+      G.fill(xx,y+dy*4-10,pitchWidth-3,21,changed?'amber':'wellLine2');
+      centre([xx+pitchWidth/2-2,y+dy*4],pair.notes[i],changed?'ink':'white','ui');
+    }
+    line('minor',dy*5,pair.minor+'     '+pair.notes.slice(5).concat(pair.notes.slice(0,5)).join('  '),'wellText');
+    line('change',dy*6.4,step?shared.length+' NOTES IN COMMON WITH '+pairs[0].major+' MAJOR':'THESE TWO KEYS SHARE ALL SEVEN NOTES');
+    line('diff',dy*7.4,step?'OUT   '+missing.join(' ')+'      IN   '+added.join(' '):'Move one place clockwise. Only one note changes.','wellText');
+    const tones=chord?[chord.bass,...chord.tones.map(t=>(chord.root+t)%12)]:[];
+    const outside=[...new Set(tones)].filter(pc=>!pair.pitches.includes(pc)).map(pc=>pairs.find(p=>p.pc===pc)?.major);
+    const fit=chord?(outside.length?'   OUTSIDE   '+outside.join(' '):'   ALL TONES IN SCALE'):'';
+    line('chord',dy*9,status+fit,'amber');
+    line('hint',dy*10,'Choose a pair to compare. Your song stays in '+home+'.','wellText','small');
+  }
+  const row=compact?26:22, by=y+h-row-4, gap=3, bw=Math.floor((width-2*gap)/3);
+  [prev,pairs[0],next].forEach((q,j)=>{
+    const target=j===1?0:(step+(j===0?11:1))%12;
+    K.button('ch.f.nav'+j,left+j*(bw+gap),by,bw,row,{cmd:'chords.inspect',args:{step:target},
+      label:j===1?'HOME':q.major+' / '+q.minor,icon:j===1 || compact?null:j===0?'left':'right',font:compact?'small':'ui',
+      tip:j===1?'Return to '+home:'Inspect '+q.major+' major and '+q.minor.slice(0,-1)+' minor'});
+  });
+};
 })();

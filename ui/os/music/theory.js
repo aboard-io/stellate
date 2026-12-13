@@ -18,6 +18,33 @@ const IV = { MAJ: [0, 4, 7], MIN: [0, 3, 7], 7: [0, 4, 7, 10], MAJ7: [0, 4, 7, 1
 H.intervals = q => (q != null && IV[q]) || IV.MAJ;
 H.DEGREES = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 H.ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+// A signature is a signed count of fifths from C. Spell each letter once,
+// including the leading E# in F# major and the Cb in Gb major.
+const majorSteps=[0,2,4,5,7,9,11];
+const signatures=Array.from({length:13},(_,i)=>{
+  const signature=i-6, pc=(signature*7+48)%12;
+  const notes=majorSteps.map((_,d)=>{
+    const letter='CDEFGAB'[(signature*4+d+28)%7];
+    const order='FCGDAEB'.indexOf(letter);
+    return letter+(order<signature?'#':order>=7+signature?'b':'');
+  });
+  return {pc,signature,notes,pitches:majorSteps.map(n=>(pc+n)%12),major:notes[0],minor:notes[5]+'m'};
+});
+H.fifths=s=>{
+  const key=s.key??0, scale=s.scale || 'MAJOR', intervals=M.SCALES?.[scale] || majorSteps;
+  // A mode shares all seven pitches with one major scale. Other collections
+  // use a parallel major or natural minor as a labelled reference.
+  const mode=majorSteps.findIndex((start,i)=>intervals.length===7 &&
+    intervals.every((n,d)=>n===(majorSteps[(i+d)%7]-start+12)%12));
+  const degree=mode>=0?mode:intervals.includes(3) && !intervals.includes(4)?5:0;
+  const pc=(key-majorSteps[degree]+12)%12;
+  const home=signatures.find(pair=>pair.pc===pc && pair.signature!==-6) || signatures[6];
+  const pairs=Array.from({length:12},(_,i)=>{
+    const step=(home.signature+i+12)%12;
+    return signatures[6+(step>6 || (step===6 && home.signature<0)?step-12:step)];
+  });
+  return {pairs,home:home.notes[degree]+' '+scale,exact:mode>=0};
+};
 // the degrees a numeral counts: the song's scale when it has seven notes, else the major scale's (as the engine reads
 // them, src/stellate88/Chords.cpp; a pentatonic or blues song's chords were read here in MINOR, there in MAJOR)
 /** @param {KeyScale} s */

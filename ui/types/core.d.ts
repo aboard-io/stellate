@@ -314,7 +314,7 @@ interface UiState {
   tapeSel: [number, number] | null;
   /** the pop-over open, by id */
   pop: string | null;
-  chords: { p: number; sel: number };
+  chords: { p: number; sel: number; circle?: boolean; fifth?: number };
   /** DRIVER: the table in focus, each table's row and scroll, LO-RES's table, the note AUDITION holds */
   drv: { tab: number; row: number[]; scroll: number[]; lo: number; held: { t: number; n: number } | null };
   chip: { mac: number; wave: number; lo: number }; // CHIP (section 63)
@@ -525,7 +525,11 @@ declare var S88Fm: S88FmApi;
 interface KeyScale { key?: number; scale?: string }
 /** a named sequence: its one-line text, each chord bars long */
 interface ChordLibEntry { name: string; text: string; bars: number }
+interface FifthPair {
+  pc:number; signature:number; notes:string[]; pitches:number[]; major:string; minor:string;
+}
 interface S88ChordsApi {
+  fifths(s:KeyScale):{pairs:FifthPair[]; home:string; exact:boolean};
   QUALS: string[];
   intervals(q: string | undefined): number[];
   DEGREES: string[]; ROOTS: string[];
