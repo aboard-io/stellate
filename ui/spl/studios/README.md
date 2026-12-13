@@ -91,4 +91,14 @@ Use `bassMangles` for the mono parts. Each list is optional and takes one to fou
 
 Copy the file here under a lowercase name such as `my-loop.spl`. Use letters, digits and hyphens. The name `preview` is reserved. Give the file its own `@title`, `@icon` and `@about`. Run `npm run spl:index` and `npm run spl:check`, then open `?studio=my-loop` on your local web build. Include the generated catalog in your change.
 
+The instrument button beside **Sections** opens the studio picker. Each app
+supplies its own name, description and 12 and 24 pixel artwork through
+`@title`, `@about` and `@icon`. The catalog reads these without loading the
+other studios or their sounds.
+
+The second group opens the current song in the full editor. Its four destinations
+are declared in [editorstudios()](../libraries/studios.spl). Keep the IDs stable
+when you edit the labels, order or icons. The host handles navigation. Choosing
+a studio never runs an example or puts an effect on a track.
+
 The other files here are studies. They build example projects when run. Only files using the studio library appear as playable apps.

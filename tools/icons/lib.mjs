@@ -106,6 +106,7 @@ export function usage(G) {
   vm.runInNewContext(fs.readFileSync(path.join(UI, 'os/app/spl-catalog.js'), 'utf8'), catalog);
   for (const [program, info] of Object.entries(catalog.window.S88App.splMetadata))
     if (info.icon) add(info.icon, program + '.spl');
+  for (const entry of catalog.window.S88App.editorStudios) add(entry.icon,'libraries/studios.spl');
   // kit.js draws these itself
   add('caret', 'menu button (kit)'); add('up', 'list scroll (kit)'); add('down', 'list scroll (kit)'); add('gear', 'dialog title (kit)');
   return new Map([...use].map(([k, v]) => [k, [...v]]));
@@ -113,6 +114,7 @@ export function usage(G) {
 
 // ---------------------------------------------------------------- families
 export const FAMILIES = [
+  ["studios", "Studios", n => /^studio[A-Z]/.test(n)],
   ['paint', 'Paint', n => /^sh[A-Z]/.test(n) || ['pickup', 'dropper', 'magnifier'].includes(n)],
   ['video', 'Video', n => n === 'pVid' || n === 'full' || /^vid[A-Z]/.test(n)],
   ['score', 'Arranging and film', n => /^(score|film)[A-Z]/.test(n)],

@@ -201,9 +201,13 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
         window.S88BootScreen.input();
         const V=window.S88V;
         V.U.arrange.at=place.k;
-        if (place.arranging) window.S88C.exec('go.arrange');
+        if (place.studio && window.S88App.editorStudios.some(c=>c.id===place.studio)) {
+          if (!V.U.lo.on) window.S88C.exec('view.lores',{on:1});
+          window.S88App.selectTrack(place.t);
+          V.lo.openStudio(place.studio);
+        } else if (place.arranging) window.S88C.exec('go.arrange');
         else window.S88C.exec('cell.editNotes',{k:place.k,t:place.t});
-        if (V.U.lo.on) V.lo.go(place.arranging?'arrange':'notes');
+        if (!place.studio && V.U.lo.on) V.lo.go(place.arranging?'arrange':'notes');
       }
     }
     installOffline();

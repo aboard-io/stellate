@@ -203,18 +203,18 @@ const GRAINS = { name: 'GRAINS', tip: 'The recording chosen on SAMPLE as a cloud
   ops: soundOf('SPECTRA', { wave: 3, keytrack: 1, pos: 40, posY: 80, posZ: 30, dens: 70, detune: 15, pw: 50 }, 1500) };
 
 // ======================================================================= the cards
-/** @type {{ name: string, short: string, about: string, tools: StudioTool[], keys: StudioKeys[], pieces: { name: string, file: string, about: string }[] }[]} */
+/** @type {{ id: string, name: string, short: string, about: string, tools: StudioTool[], keys: StudioKeys[], pieces: { name: string, file: string, about: string }[] }[]} */
 const STUDIOS = [
-  { name: 'THE TAPE STUDIO', short: 'TAPE', about: 'A RECORDING AS THE INSTRUMENT: ITS SPEED, ITS DIRECTION, THE LOOP, THE SPLICE, THE COPY OF A COPY',
+  { id: 'tape', name: 'THE TAPE STUDIO', short: 'TAPE', about: 'A RECORDING AS THE INSTRUMENT: ITS SPEED, ITS DIRECTION, THE LOOP, THE SPLICE, THE COPY OF A COPY',
     tools: [tapeLoop(), wowFlutter(), generationLoss()], keys: [VARISPEED],
     pieces: [{ name: 'TAPE STUDY', file: 'tape-study', about: 'A bell at five speeds and backwards, looped, then copied three times' },
       { name: 'SPLICE STUDY', file: 'splice-study', about: 'A gong on the AUDIO track, cut in four and joined out of order' }] },
-  { name: 'THE OSCILLATOR STUDIO', short: 'OSCILLATORS', about: 'TEST GEAR AS THE INSTRUMENT: OSCILLATORS TUNED BY HAND, FILTERS, A RING MODULATOR, A ROOM',
+  { id: 'osc', name: 'THE OSCILLATOR STUDIO', short: 'OSCILLATORS', about: 'TEST GEAR AS THE INSTRUMENT: OSCILLATORS TUNED BY HAND, FILTERS, A RING MODULATOR, A ROOM',
     tools: [oscBank(), wobbulator(), ringModulator(), octaveFilters(),
       chamber('ECHO CHAMBER', 'ROOM', 'A loudspeaker and a microphone in a bare room', 'A LOUDSPEAKER AND A MICROPHONE IN A BARE ROOM: THE MACHINE\'S ROOM BETWEEN TWO FILTERS', ['SIZE', 'DAMPING', 'TONE', 'DISTANCE'], [60, 40, 60, 35]),
       chamber('PLATE', 'PLATE', 'A steel plate on springs, driven and heard', 'A STEEL PLATE ON SPRINGS, DRIVEN AND HEARD: THE MACHINE\'S PLATE BETWEEN TWO FILTERS', ['DECAY', 'DAMPING', 'TONE', 'DISTANCE'], [55, 35, 75, 30])], keys: [],
     pieces: [{ name: 'OSCILLATOR STUDY', file: 'oscillator-study', about: 'The bank keyed by a drum, a wobbulator in the chamber, noise ring modulated' }] },
-  { name: 'THE GRANULAR OSCILLATOR', short: 'GRAINS', about: 'A SOUND AS A CLOUD OF SHORT GRAINS: THEIR SIZE, PITCH, PLACE AND SCATTER',
+  { id: 'grains', name: 'THE GRANULAR OSCILLATOR', short: 'GRAINS', about: 'A SOUND AS A CLOUD OF SHORT GRAINS: THEIR SIZE, PITCH, PLACE AND SCATTER',
     tools: [grainCloud()], keys: [GRAINS],
     pieces: [{ name: 'GRAIN STUDY', file: 'grain-study', about: 'One held choir chord read as grains, longer and lower as it goes' },
       { name: 'GRAIN KEYS', file: 'grain-keys', about: 'The choir from the keys as grains, a bell slowed, a bell scattered' }] },

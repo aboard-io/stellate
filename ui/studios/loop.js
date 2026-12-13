@@ -352,7 +352,38 @@ window.studioReady=(async () => {
     } finally { status.remove(); surface.root.inert=resetting=false; }
     changed();
   }
-  async function full() {
+  const standalone=window.top===window && !preview;
+  function studios() {
+    panel=panel==='studios'?'':'studios';
+    surface.closePicker();
+    message='';
+    if (panel) surface.root.scrollTop=0;
+    else surface.reveal('section'+index());
+  }
+  function studioPicker() {
+    const busy=A.playing() || record || saving || resetting;
+    const ready=!busy && storage;
+    text(!storage?'Draft unavailable. Use Save before leaving.':saving?'Wait for Save to finish.':
+      busy?'Stop playback before changing studios.':'Each studio keeps its own draft. Switching clears Undo.');
+    const apps=A.splStudios.map(id=>({id,...A.splMetadata['studios/'+id]}));
+    const buttons=(cards,editor)=>grid(cards.map(({id,title,icon,about})=>{
+      const current=id===slug;
+      return btn('studio-'+id,title,()=>{
+        if (current) return studios();
+        if (!ready) return;
+        persist();
+        if (!storage) return notice('Draft unavailable. Use Save first.');
+        remember();
+        if (editor) return full(id);
+        location.assign('?studio='+id);
+      },current,!current && !ready,{icon,iconSize:24,tip:title+(current?', current':editor?', full editor':'')+'. '+about});
+    }),2,44);
+    buttons(apps,false);
+    text('Full editor / Open a copy of this song');
+    buttons(A.editorStudios,true);
+    text('Tap the selected studio to return to your song.');
+  }
+  async function full(studio) {
     const arranging=!expanded; persist();
     const dialog=window.frameElement?.closest('dialog.studio-preview');
     if (dialog) {
@@ -368,7 +399,7 @@ window.studioReady=(async () => {
       return;
     }
     try {
-      sessionStorage.setItem('stellate.handoff',JSON.stringify({song:M.song,k:index(),t,arranging}));
+      sessionStorage.setItem('stellate.handoff',JSON.stringify({song:M.song,k:index(),t,arranging,studio}));
       location.assign('?fromStudio');
     } catch { message='Use Save to keep edits'; }
 
@@ -386,10 +417,12 @@ window.studioReady=(async () => {
     },looping),bar('tempo','BPM','song.bpm',{}, {width:114})]);
     row(spec.parts.map(({track,label})=>btn('mute'+track,(M.song.tracks[track].mute?'Unmute ':'Mute ')+label,()=>C.exec('track.mute',{t:track}),
       !!M.song.tracks[track].mute,false,{font:'small',tip:(M.song.tracks[track].mute?'Unmute ':'Mute ')+label,col:'rec'})));
-    row([btn('song','Sections',showSections,null,false,{icon:'pSong',width:100,tip:'Sections, add or copy after section '+(index()+1)}),
+    row([...(standalone?[btn('studios','',studios,panel==='studios',false,
+      {icon:A.splMetadata['studios/'+slug].icon,iconSize:24,width:40,tip:'Studios, '+spec.title})]:[]),
+      btn('song','Sections',showSections,null,false,{icon:'pSong',width:92,tip:'Sections, add or copy after section '+(index()+1)}),
       btn('undo','',()=>historyStep(false),null,!Doc.canUndo(),{icon:'undo',tip:'Undo',width:40}),
       btn('redo','',()=>historyStep(true),null,!Doc.canRedo(),{icon:'redo',tip:'Redo',width:40}),
-      btn('save',saving?'Saving':'Save',save,null,saving),
+      btn('save','',save,null,saving,{icon:'save',width:40,tip:saving?'Saving':'Save'}),
       btn('open','Files',()=>{
         if (panel==='files') {panel='';message='';surface.reveal('section'+index());}
         else browse();
@@ -816,6 +849,7 @@ window.studioReady=(async () => {
   }
   function song(inlineSections) {
     const parts=M.song.sections,k=index(), playing=sounding();
+    if(panel==='studios') return studioPicker();
     if(panel==='files') fileList();
     if (voices.length) row([btn('harmony',A.keyName()+'   /   Chords',()=>{panel=panel==='harmony'?'':'harmony';surface.closePicker();},panel==='harmony',false,{icon:'piano'})]);
     if(panel==='harmony') harmony();

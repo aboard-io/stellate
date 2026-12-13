@@ -144,6 +144,7 @@ interface S88LoApi {
   viewOf(key: string): string | null;
   viewBtn(id: string, x: number, y: number, w: number, key: string): void;
   pageFor(hi: string): string | null;
+  openStudio(id:string):void;
   go(key: string): void;
   goTab(tab: string): void;
   /** PLAY's sets of three bars: [name, V.PERF's keys, what it says] */

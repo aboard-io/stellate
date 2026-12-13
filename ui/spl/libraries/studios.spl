@@ -83,3 +83,14 @@ def stage(n, bars)
   end
   section.bars k=0 bars=bars
 end
+
+# These studios work on the selected track or the song's loop machines.
+# Choosing one opens its controls. Nothing is inserted or recorded.
+def editorstudios()
+  return [
+    {id: "tape", title: "Tape", icon: "studioTape", about: "Change playback speed, pitch and tape wear."},
+    {id: "osc", title: "Oscillator", icon: "studioOsc", about: "Tune a bank of oscillators and shape the sound with filters."},
+    {id: "grains", title: "Grains", icon: "studioGrains", about: "Scatter tiny fragments of a recording."},
+    {id: "loss", title: "Loss", icon: "studioLoss", about: "Send tracks to four loops and listen as each copy changes."}
+  ]
+end

@@ -12,6 +12,20 @@ the [native app and Audio Unit](#2-the-xcode-way-an-ios-app-and-an-audio-unit).
 2. Choose **Share → Add to Home Screen**, then tap **Add**.
 3. Open the new icon. Let the first download finish before going offline.
 
+### Switch studios
+
+Tap the little instrument immediately left of **Sections**. You can look
+while the song plays. Stop playback before switching. Tap the highlighted
+instrument to go back without leaving the current studio.
+
+**Acid** and **Pulse** each reopen their own draft. Switching clears Undo.
+The floppy disk saves a named copy in **Files**.
+
+**Tape**, **Oscillator**, **Grains** and **Loss** open a copy of the current
+song in the full editor. Save your changes there if you want to keep them.
+The phone draft stays separate. In the full editor's touch view, choose
+**More → Studios → All** to see the choices again.
+
 ### Update a studio
 
 If Acid still shows **Bass / Drums / Song**, save your work and open [Refresh Acid](https://3.stellate.app/acid.html?studio=acid) in the same browser. Stay online until **303 A**, **303 B** and **808** appear. An older screen can appear briefly during the download. Keep the site data. It holds your draft and saved copies.

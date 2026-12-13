@@ -717,7 +717,7 @@ window.S88App.splLibraries = {
   "river-form": {"funcs":{"players":[],"sections":["form"]},"fields":{},"uses":[]},
   "songs": {"funcs":{"setup":["t","mode","name","level","sends"],"tracks":["n"],"sequence":["p","chords"],"beat":["name","lines","level","hat","loud","accent"],"part":["k","name","bars","pats"],"again":["k","i","bars"],"lane":["dst","vals"],"sub":["s","steps","lo","hi","rep","vars"],"fade":["dst","vals"],"ramp":["n","a","b"]},"fields":{},"uses":[]},
   "studio": {"funcs":{"part":["track","label"],"looppart":["track","label","steps"],"padbutton":["pad","label"],"looppad":["pad","label","steps"],"stepbutton":["action","label"],"manglebutton":["kind","label"],"tone":["key","label"],"takebar":["key","label"],"sendbar":["slot","label"],"timebar":["key","label"]},"fields":{"part":["track","label"],"looppart":["track","label","steps"],"padbutton":["pad","label"],"looppad":["pad","label","steps"],"stepbutton":["action","label"],"manglebutton":["type","label"],"tone":["key","label"],"takebar":["key","label","record"],"sendbar":["slot","label"],"timebar":["key","label"]},"uses":[]},
-  "studios": {"funcs":{"tool":["t","name","knobs"],"recording":["t","name","group","level","ring"],"keyboard":["t","name","group"],"backwards":["t","on"],"score":["name","steps","notes"],"sweep":["slot","k","a","b"],"glide":["dst","a","b"],"stage":["n","bars"]},"fields":{},"uses":[]},
+  "studios": {"funcs":{"tool":["t","name","knobs"],"recording":["t","name","group","level","ring"],"keyboard":["t","name","group"],"backwards":["t","on"],"score":["name","steps","notes"],"sweep":["slot","k","a","b"],"glide":["dst","a","b"],"stage":["n","bars"],"editorstudios":[]},"fields":{},"uses":[]},
   "writing": {"funcs":{"fresh":["t"],"wordlen":["w","unit"],"wordnotes":["w"],"chorale":["lo","hi","text","unit"],"quality":["rest"],"changes":["t","text"],"bassline":["t","text","unit"],"groove":["t","lines"]},"fields":{},"uses":["course"]}
 };
 window.S88App.splMetadata = {
@@ -1276,12 +1276,12 @@ window.S88App.splMetadata = {
   },
   "studios/acid": {
     "title": "Acid",
-    "icon": "mPOLY",
+    "icon": "studioAcid",
     "about": "Edit two bass lines, tap in drums and record filter moves as you play."
   },
   "studios/pulse": {
     "title": "Pulse",
-    "icon": "mDRUMS",
+    "icon": "studioPulse",
     "about": "Tap a drum part, shape individual hits and hear how swing changes the whole song."
   },
   "transitions/auto": {
@@ -1683,6 +1683,7 @@ window.S88App.splMetadata = {
     "about": "Try seven points. The base radius of 110 sets how deep the valleys cut into the star."
   }
 };
+window.S88App.editorStudios = [{"id":"tape","title":"Tape","icon":"studioTape","about":"Change playback speed, pitch and tape wear."},{"id":"osc","title":"Oscillator","icon":"studioOsc","about":"Tune a bank of oscillators and shape the sound with filters."},{"id":"grains","title":"Grains","icon":"studioGrains","about":"Scatter tiny fragments of a recording."},{"id":"loss","title":"Loss","icon":"studioLoss","about":"Send tracks to four loops and listen as each copy changes."}];
 window.S88App.splStudios = ["acid","pulse"];
 window.S88App.splPicks = [
   {"path":"lessons/one","title":"One note","cue":"Tap along with the pluck. Leave a space for the lower voice to answer."},

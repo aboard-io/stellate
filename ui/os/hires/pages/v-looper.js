@@ -13,7 +13,7 @@ const ACTS = ['loop.rec', 'loop.play', 'loop.dub', 'loop.stop', 'loop.undo', 'lo
 /** @param {{ x: number, y: number, w: number, h: number }} r */
 function draw(r) {
   const b = V.header(r, U.looper.loss?'LOSS STUDIO':'LOOPER', 'loop', 'g2'), lp = M.looper;
-  K.button('lp.loss',r.x+162,r.y+4,121,18,{cmd:'loss.view',label:U.looper.loss?'LOOPER':'LOSS STUDIO',icon:'loop'});
+  K.button('lp.loss',r.x+162,r.y+4,121,18,{cmd:'loss.view',label:U.looper.loss?'LOOPER':'LOSS STUDIO',icon:U.looper.loss?'loop':'studioLoss'});
   K.button('lp.cycle', r.x + r.w - 110, r.y + 4, 104, 18, { cmd: 'loop.cycle', primary: true, label: 'FOOTSWITCH', font: 'small' });
   K.button('lp.learn', r.x + r.w - 180, r.y + 4, 66, 18, { cmd: 'loop.learn', font: 'small', col: 'amber', icon: null });
   K.field('lp.cc', r.x + r.w - 250, r.y + 4, 66, 18, Object.assign(C.bind('loop.cc'), { label: 'CC', fmt: (/** @type {number} */ v) => (v < 0 ? 'OFF' : String(v)) }));

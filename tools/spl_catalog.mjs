@@ -28,6 +28,7 @@ const folders = ['songs','examples','panels','lessons','tutorials','courses','st
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f)).sort();
 const artwork = loadG(), metadata = {}, libraries = {};
+const editorStudios = [];
 const studios = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
 for (const path of programs) {
   const parts = path.split(sep), kind = parts[0], file = parts.at(-1), name = file.slice(0,-4);
@@ -56,6 +57,20 @@ for (const path of programs) {
   };
   files[kind].push(name);
   const info = ctx.window.S88Spl.metadata(source,fail);
+  if (kind==='libraries' && name==='studios') {
+    const entry=parsed.defs.editorstudios;
+    if (!entry || entry.ps.length || entry.body.length!==1 || entry.body[0].k!=='return')
+      throw Error('editorstudios() must return a literal list');
+    const {cards}=ctx.window.S88Pix.literalArgs({cards:entry.body[0].e});
+    const expected=new Set(['tape','osc','grains','loss']);
+    for (const card of cards) {
+      if (!expected.delete(card.id) || ![12,24].every(n=>artwork.iconSizes(card.icon).includes(n)) ||
+          ![card.title,card.about].every(v=>typeof v==='string' && v.trim()) || card.title.length>12)
+        fail('Check the editor studio id, title, description and 12/24 px icon for '+card.id);
+      editorStudios.push(card);
+    }
+    if (expected.size) fail('Missing editor studios: '+[...expected].join(', '));
+  }
   if (parsed.uses.includes('studio')) {
     if (kind!=='studios' || name==='preview' || !info.title || !info.icon || !info.about)
       fail('Put a studio in studios/ with @title, @icon and @about. The name preview is reserved.');
@@ -211,6 +226,7 @@ for (const path of programs) {
     else studies.push({ order: Number(meta[1]), entry: [name,title,meta[2].trim()] });
   }
 }
+if (!editorStudios.length || editorStudios.some(c=>studios.includes(c.id))) errors.push('Editor studios need distinct launch names');
 if (!backdrops.length) errors.push('Include at least one video backdrop');
 for (const id of ['machines','motion','digital','tape','room','film','disc'])
   if (!lossPanels[id]) errors.push('Missing Loss Studio panel '+id);
@@ -242,6 +258,7 @@ const text = [
   'window.S88App.splLibraries = {\n' + Object.entries(libraries).map(([name,lib]) =>
     '  '+JSON.stringify(name)+': '+JSON.stringify(lib)).join(',\n') + '\n};',
   'window.S88App.splMetadata = ' + JSON.stringify(metadata,null,2) + ';',
+  'window.S88App.editorStudios = ' + JSON.stringify(editorStudios) + ';',
   'window.S88App.splStudios = ' + JSON.stringify(studios) + ';',
   'window.S88App.splPicks = ' + rows(picks) + ';',
   'window.S88App.tutorials = ' + rows(tutorials.sort((a,b)=>(a.order??999)-(b.order??999))) + ';',

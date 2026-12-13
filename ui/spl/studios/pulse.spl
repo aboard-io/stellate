@@ -1,5 +1,5 @@
 # @title Pulse
-# @icon mDRUMS
+# @icon studioPulse
 # @about Tap a drum part, shape individual hits and hear how swing changes the whole song.
 use "studio"
 
