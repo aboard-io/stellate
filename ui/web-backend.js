@@ -81,6 +81,7 @@ async function boot() {
   window.addEventListener('focus', back);
   ctx.addEventListener('statechange', () => { if (/** @type {string} */ (ac.state) === 'interrupted') { wanted = true; armWake(); } else if (ac.state === 'running') wanted = false; }); // (interrupted: iOS's own)
   B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
+  const tables = M.tableBytes().catch(() => new ArrayBuffer(0));
   const [wasm] = await Promise.all([fetch('s88engine.wasm').then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
     ctx.audioWorklet.addModule('s88engine.js')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
@@ -117,9 +118,10 @@ async function boot() {
   B.done('samples');
   // the wavetable ROM
   B.begin('tables', 'WAVETABLE ROM', { icon: 'bt:trom' });
-  const [tj, tw] = await Promise.all([fetch('tables.json').then(r => r.text()).catch(() => '{}'), fetch('tables.wav').then(r => r.arrayBuffer()).catch(() => new ArrayBuffer(0))]);
-  roms.tables = { json: tj, buf: tw.slice(0) };
-  const tr = await post({ type: 'tables', json: tj, bytes: tw }, [tw]);
+  const [tj, tw] = await Promise.all([fetch('tables.json').then(r => r.text()).catch(() => '{}'), tables]);
+  roms.tables = { json: tj, buf: tw };
+  const transfer = tw.slice(0);
+  const tr = await post({ type: 'tables', json: tj, bytes: transfer }, [transfer]);
   if (why(tr)) throw new Error(why(tr));
   B.done('tables');
   // the song: RIVER, as the plugin starts with it

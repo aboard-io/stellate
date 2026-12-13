@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { Script } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,11 +22,41 @@ walk('');
 const missing = NEEDED.filter(f => !files.includes(f));
 if (missing.length) { console.error('build_pwa: ui/ is missing ' + missing.join(', ') + (missing.some(f => f.startsWith('s88engine')) ? ' (wasm/build.sh makes the engine)' : '')); process.exit(1); }
 
+// Keep the development loader's exact order. Optional scripts load from
+// their own URL (Band resolves assets relative to document.currentScript).
+const html = fs.readFileSync(path.join(UI, 'index.html'), 'utf8');
+const order = /const OS = (\[[\s\S]*?\]);/.exec(html);
+const optional = /const OPTIONAL = new Set\((\[[^\]]*\])\)/.exec(html);
+if (!order || !optional) throw new Error('Missing DMAOS script list in index.html');
+const separate = new Set(JSON.parse(optional[1].replaceAll("'", '"')));
+const scripts = [], bundled = new Set(), generated = new Map();
+let group = [];
+function flush() {
+  if (!group.length) return;
+  const name = 'dmaos-' + generated.size + '.js';
+  const source = group.map(file => '// ' + file + '\n' + fs.readFileSync(path.join(UI,file),'utf8')).join('\n;\n');
+  new Script(source, {filename:name}); // reject conflicting declarations before deployment
+  generated.set(name, Buffer.from(source));
+  scripts.push(name);
+  group = [];
+}
+for (const file of JSON.parse(order[1].replaceAll("'", '"'))) {
+  if (separate.has(file)) { flush(); scripts.push(file); }
+  else { group.push(file); bundled.add(file); }
+}
+flush();
+// Start the downloads together. The existing loader controls execution and error reporting.
+const bundles = [...generated.keys()];
+const preload = bundles.map(f => '<link rel="preload" as="script" href="' + f + '">');
+generated.set('index.html',Buffer.from(html.replace(order[0], 'const OS = ' + JSON.stringify(scripts) + ';')
+  .replace('</head>',preload.join('\n') + '\n</head>')));
+files.push(...bundles);
+
 const hash = crypto.createHash('sha256');
 fs.rmSync(OUT, { recursive: true, force: true });
 let bytes = 0;
 for (const rel of files) {
-  const data = fs.readFileSync(path.join(UI, rel));
+  const data = generated.get(rel) ?? fs.readFileSync(path.join(UI, rel));
   hash.update(rel + '\0' + data.length + '\0'); hash.update(data); bytes += data.length;
   fs.mkdirSync(path.dirname(path.join(OUT, rel)), { recursive: true });
   fs.writeFileSync(path.join(OUT, rel), data);
@@ -33,7 +64,7 @@ for (const rel of files) {
 const sw = fs.readFileSync(path.join(UI, 'sw.js'), 'utf8');
 hash.update(sw);
 const version = hash.digest('hex').slice(0, 16);
-const assets = ['./', ...files.filter(f => !f.startsWith('cards/'))]; // (a card, THE GM CARD's 9 MB, is fetched when it is put in, then kept: not installed with the rest)
+const assets = ['./', ...files.filter(f => !f.startsWith('cards/')).filter(f => !bundled.has(f))]; // (a card, THE GM CARD's 9 MB, is fetched when it is put in, then kept: not installed with the rest)
 const out = sw.replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)
   .replace(/const ASSETS = \[\]; \/\* @ASSETS \*\//, `const ASSETS = ${JSON.stringify(assets)}; /* @ASSETS */`);
 if (out === sw || !out.includes(version) || !out.includes('"index.html"')) { console.error('build_pwa: the markers in ui/sw.js were not found'); process.exit(1); }

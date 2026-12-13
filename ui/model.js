@@ -978,11 +978,22 @@ M.tables = [];
 // wavetable sets: { name, cat, frames: [Float32Array(256)] }. The ROM from tables.json + tables.wav, or the
 // built-in SAW, SQUARE and DRAWN sets; a song's own (song.tables, base64 int8 frames) are found by name first.
 M.TABLE_ROM = ['SAW', 'SQUARE', 'DRAWN'].map((name, k) => ({ name, cat: 'BASIC', dims: [8, 1, 1], frames: M.tables.slice(k * 8, k * 8 + 8) }));
+// The web backend also needs the ROM for worklet recovery. Only retain
+// the shared browser copy. Native and alternate libraries load independently.
+let tables = /** @type {Promise<ArrayBuffer>|undefined} */ (undefined);
+M.tableBytes = (base = '') => {
+  const read = () => fetch(base + 'tables.wav').then(r => {
+    if (!r.ok) throw new Error('tables.wav: '+r.status);
+    return r.arrayBuffer();
+  });
+  if (base || !window.S88Web || window.S88Web.native) return read();
+  return tables ??= read().catch(e => { tables = undefined; throw e; });
+};
 M.loadTables = async (base = '') => {
   BOOT.begin('tables', window.S88Web && window.S88Web.native ? 'TABLES, CPU A' : 'WAVETABLE ROM', { icon: 'bt:trom' });
   try {
     const meta = /** @type {TableMeta[]} */ (await fetch(base + 'tables.json').then(r => { if (!r.ok) throw 0; return r.json(); }));
-    const buf = await fetch(base + 'tables.wav').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), pcm = wavFloats(buf);
+    const buf = await M.tableBytes(base), pcm = wavFloats(buf);
     // a card's set (section 41): up to 512 frames of 1024 or 2048 points, shown as 256 (each point the mean of its run)
     const ptsOf = (/** @type {TableMeta} */ m) => m.card && (m.pts === 1024 || m.pts === 2048) ? m.pts : 256;
     const rom = /** @type {TableSet[]} */ (meta.filter(m => m.offset * 256 + m.frames * ptsOf(m) <= pcm.length).map(m => {

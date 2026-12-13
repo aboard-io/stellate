@@ -1,55 +1,10 @@
-# STELLATE 88 on an iPhone
+# Stellate 88 on an iPhone
 
-There are two ways to get STELLATE 88 onto a phone.
-
-1. **The home-screen way.** The browser version, installed from Safari like an app. No Xcode, no Apple account.
-   It plays, it works offline, it opens full screen in Acid. It cannot be an Audio Unit inside GarageBand.
-2. **The Xcode way.** A real iOS app, built on the Mac and put on the phone by cable. It also brings the
-   STELLATE 88 Audio Unit (AUv3), which runs inside GarageBand, AUM, Cubasis and the like.
-
-Your situation, as of this writing: you have a paid Apple Developer account (team **Paul Ford**, team ID
-`4984LAJC8A`), you have signed a Mac app before (Mouse Party), and Xcode 27.2 is installed and selected
-(`xcode-select -p` says `/Applications/Xcode.app/Contents/Developer`). So most of the first-timer steps below
-are already done; they are there for when something goes wrong.
-
----
+Start with [Acid](https://3.stellate.app/?studio=acid) to sketch a loop in Safari.
+Install it on the home screen for offline use. For GarageBand or AUM, use
+the [native app and Audio Unit](#2-the-xcode-way-an-ios-app-and-an-audio-unit).
 
 ## 1. The home-screen way (a web app)
-
-### What it needs
-
-A web address of its own, served over https. **The claude.ai artifact will not do.** An artifact runs inside a
-sandboxed frame on claude.ai, and browsers refuse a service worker there (that is the part that keeps the app's
-files on the phone for offline use). The page still runs in the artifact, but it cannot be installed properly.
-
-The simple home for it is **GitHub Pages** from this repository. Everything is ready; it is switched off.
-
-### Turn on GitHub Pages (once)
-
-1. Push the branch that has `.github/workflows/pages.yml` (this one, `s88-ios`, or wherever it is merged).
-2. On github.com, open the repository, then **Settings > Pages**.
-3. Under **Build and deployment > Source**, pick **GitHub Actions**. (Not "Deploy from a branch".)
-4. Open the **Actions** tab. Pick **Web app to GitHub Pages** on the left. Press **Run workflow**, pick the
-   branch, press the green **Run workflow** button.
-5. Wait about a minute. The run's page shows the address, something like
-   `https://ftrain.github.io/emuvst/`. That is the app's address.
-
-The workflow runs only when you start it by hand. To publish on every push instead, add this under `on:` in
-`.github/workflows/pages.yml`:
-
-```yaml
-  push:
-    branches: [stellate88]
-```
-
-If the repository is private, Pages needs a paid GitHub plan; otherwise use any static host (Netlify,
-Cloudflare Pages, your own server). Build the folder to upload with:
-
-```sh
-node tools/build_pwa.mjs build/pages     # a copy of ui/, with the offline file list and version filled in
-```
-
-and upload everything in `build/pages/`. It must be https (or `localhost`) for the service worker to work.
 
 ### Put it on the phone
 
@@ -287,6 +242,11 @@ If it still is not there, restart the phone.
 ---
 
 ## For the developer: what is where
+
+For a web build, run `node tools/build_pwa.mjs build/pages` and serve the
+contents of `build/pages` over HTTPS or localhost. The [startup check](ARCHITECTURE.md#web-startup)
+covers installation, offline launch and handoff to the editor. The
+[Pages workflow](../.github/workflows/pages.yml) also uses this build.
 
 - `ui/manifest.webmanifest`, `ui/sw.js`, the tags at the top of `ui/index.html`: the web app.
   `tools/build_pwa.mjs` makes the deployable folder (the service worker's file list and version);

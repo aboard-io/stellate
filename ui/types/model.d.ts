@@ -279,6 +279,7 @@ interface S88Model {
   chop(si: number, how: string | number, bpm?: number, n?: number): number[] | Promise<number[]>;
   tables: Float32Array[];
   TABLE_ROM: TableSet[];
+  tableBytes(base?: string): Promise<ArrayBuffer>;
   loadTables(base?: string): Promise<void>;
   decodeFrame(b: string): Float32Array;
   tableDims(dims: unknown, frames: number): number[];

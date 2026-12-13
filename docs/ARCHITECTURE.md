@@ -13,6 +13,23 @@
 
 Follow the [package boundaries](../ui/os/README.md). The application runs without a bundler in several hosts. Keep the document and musical operations independent of drawing.
 
+## Web startup
+
+The development page and native hosts load individual files in package order.
+For the installed web app, `tools/build_pwa.mjs` groups consecutive required
+scripts from that list. The browser fetches the groups together and executes
+them in order. Optional scripts keep their own URLs. The offline cache stores
+the groups once and omits the individual scripts inside them.
+
+The screen and web audio engine share the wavetable download. The worklet
+receives a copy so transferring its buffer leaves the original readable for
+the display and audio recovery.
+
+Build with `node tools/build_pwa.mjs build/pages`, then serve that directory
+on localhost. Run `node tests/pwa-startup.mjs http://localhost:8107/` with
+the server's port. It checks script count, the shared download, decoded
+tables, and both displays after the browser goes offline.
+
 ## Reuse across hosts
 
 Stellate can use a library in the tools, in a reference test, or in the running machine. Choose the smallest place that solves the problem. Document the version, license and update path. Keep offline use and reproducible output across hosts.
