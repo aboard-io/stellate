@@ -691,6 +691,10 @@ window.addEventListener('keydown', e => {
 // text pasted into the field being typed in (a lyric pasted into LYRIC; the typing textarea's own paste comes first)
 window.addEventListener('paste', e => { if (e.defaultPrevented) return; const t = e.clipboardData && e.clipboardData.getData('text'); if (t && K.paste(t)) e.preventDefault(); });
 window.addEventListener('keyup', e => { const k = String(e.key || '').toLowerCase(); if (U.keys.typed[k] != null) { M.liveNoteOff(U.track, U.keys.typed[k]); delete U.keys.typed[k]; } K.onEdit(); });
+window.addEventListener('pagehide', () => window.S88App.keepCourseDraft());
+window.addEventListener('visibilitychange', () => {
+  if (document.hidden) window.S88App.keepCourseDraft();
+});
 window.addEventListener('resize', () => G.resize());
 
 // ======================================================================= starting up

@@ -199,7 +199,11 @@ module.exports = (H, assert) => {
       await C.exec('course.stop'); await C.exec('course.resume',{name:'counterpoint'});
       assert.deepStrictEqual(lineOf(),draft); assert(!A.course().passed && rows()[6].passed[1]);
       assert.strictEqual(rows().flatMap(r=>r.passed).filter(Boolean).length,2);
-      await C.exec('course.stop'); await C.exec('course.forget',{name:'counterpoint'},{confirmed:true});
+      const song=V.clone(M.song);
+      await C.exec('course.forget',{name:'counterpoint'},{confirmed:true});
+      A.keepCourseDraft();
+      assert(!A.course() && !A.courseProgress('counterpoint').kept);
+      assert.deepStrictEqual(M.song,song);
       await C.exec('course.open',{name:'counterpoint'});
       assert(!rows().some(r=>r.passed.some(Boolean)) && !lineOf().length);
     } finally { setUp(); Doc.load(start); }
@@ -259,7 +263,9 @@ module.exports = (H, assert) => {
       await write(co.phases[6].answer); await C.exec('course.check', {});
       assert(A.course().passed && C.when('course.next', {}));
       C.exec('track.select', { t: A.course().voices[1] });
-      C.exec('note.edit', { i: 0, l: 2 });
+      const ctx = C.ctx();
+      Doc.dispatch(window.S88Edits.setNote(ctx.s,ctx.t,ctx.p,0,{l:2.5}));
+      assert.strictEqual(lineOf()[0].l,2.5);
       assert(!C.when('course.next', {}) && !A.course().passed && !U.course.checked);
       const draft = V.clone(lineOf());
       await C.exec('course.cantus', {}); assert(!lineOf().length);

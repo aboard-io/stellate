@@ -96,6 +96,12 @@ const saveLine = () => {
   const key = draftKey(CO.at), data = JSON.stringify(linePattern().notes);
   note(p => { (p.drafts ||= {})[key] = data; });
 };
+// The browser can suspend this tab before the learner chooses Check or Stop.
+A.keepCourseDraft = () => {
+  if (CO?.name !== 'counterpoint' || running || CO.at < 0) return;
+  pickNow();
+  saveLine();
+};
 const restoreLine = (/** @type {number} */ i) => {
   if (!CO || CO.name !== 'counterpoint') return false;
   const data = kept[CO.name]?.drafts?.[draftKey(i)];
@@ -103,7 +109,8 @@ const restoreLine = (/** @type {number} */ i) => {
   const { t, p } = linePattern();
   let ns;
   try { ns = JSON.parse(data); } catch { return false; }
-  if (!Array.isArray(ns) || !ns.every(x => x && Number.isInteger(x.s) && x.s >= 0 && Number.isInteger(x.n) && x.n >= 0 && x.n <= 127 && Number.isInteger(x.l) && x.l > 0)) return false;
+  const schema = window.S88Schema;
+  if (!Array.isArray(ns) || ns.length > 4096 || ns.some(x => schema.check(schema.note, x).length)) return false;
   Doc.dispatch([window.S88Ops.set(['tracks', t, 'patterns', p, 'notes'], ns)], { label: 'RESTORE LINE' });
   return true;
 };
@@ -311,8 +318,11 @@ C.defs('global', [
       await begin(name, at); return null; } },
   { id: 'course.forget', args: { name: 'str' }, label: 'FORGET PROGRESS', icon: 'trash', tip: (c, a) => 'Forget what is done of ' + UP(a) + ': back to its first phase and first cantus',
     when: (c, a) => !!kept[String(a.name)], whyNot: (c, a) => 'Nothing kept of ' + UP(a), gen: () => ({ name: 'counterpoint' }),
-    confirm: { title: 'FORGET PROGRESS', text: (c, a) => 'Forget what is done of ' + UP(a) + '? What it wrote in your songs stays.', ok: 'FORGET' },
-    run: (c, a) => { delete kept[String(a.name)]; keep(); Host.say('FORGOT ' + UP(a) + ': IT STARTS AGAIN AT ITS FIRST PHASE'); } },
+    confirm: { title: 'FORGET PROGRESS', text: (c, a) => (CO?.name === a.name ? 'Close ' : 'Reset ') + UP(a) + ' and forget its progress and drafts? Your song stays.', ok: 'FORGET' },
+    run: (c, a) => {
+      // Close the card so a later Stop or page hide cannot recreate this draft.
+      if (CO?.name === a.name) { hush(); CO = null; fresh(); U.course.open = 0; }
+      delete kept[String(a.name)]; keep(); Host.say('FORGOT ' + UP(a) + ': IT STARTS AGAIN AT ITS FIRST PHASE'); } },
   { id: 'course.map', args: {}, label: 'MAP', icon: 'studyMap', tip: 'Choose a phase and cantus. Check marks show the exercises you have passed.',
     when: hasMap, whyNot: () => 'Open Counterpoint first', needs: () => hasMap() ? null : ['course.open', {name:'counterpoint'}], gen: () => ({}),
     run: () => { if (!CO) return; U.course.open = 1; CO.map = !CO.map; if (CO.map && U.lo?.scr) delete U.lo.scr['course.map.rows']; } },
