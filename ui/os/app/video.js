@@ -108,13 +108,18 @@ vid.clipSettings = (s,q) => q.mangle ?? vid.of(s).generators?.[q.generator??-1]?
 // Count a layer's opening picture only when it actually starts on screen.
 // An initial entrance keeps it off air until that entrance.
 /** @typedef {{ch:number,bar:number,k:number}} Appearance */
-const links=/** @type {WeakMap<VidVideo,Map<number,Appearance[]>>} */ (new WeakMap());
+const links=/** @type {WeakMap<VidVideo,Map<number|string,Appearance[]>>} */ (new WeakMap());
 vid.appearances = (s,slot,generator) => {
-  if (generator!=null && generator>=0) return vid.cues(s).flatMap((q,k)=>
-    q.generator===generator && /IN$/.test(q.do) ? [{ch:q.ch,bar:q.bar,k}] : []);
+  const key=generator!=null && generator>=0 ? 'g'+generator : slot;
   const video=vid.of(s), cached=links.get(video);
-  if (cached) return cached.get(slot) || [];
-  const index=/** @type {Map<number,Appearance[]>} */ (new Map());
+  if (cached) return cached.get(key) || [];
+  const index=/** @type {Map<number|string,Appearance[]>} */ (new Map());
+  vid.cues(s).forEach((q,k)=>{
+    if (q.generator==null || q.generator<0 || !/IN$/.test(q.do)) return;
+    const id='g'+q.generator, uses=index.get(id) || [];
+    uses.push({ch:q.ch,bar:q.bar,k});
+    index.set(id,uses);
+  });
   for (let ch=0;ch<4;ch++) {
     const channel=vid.chan(s,ch), base=channel.gen==='CLIP'?channel.clip:-1;
     let first=true;
@@ -133,8 +138,36 @@ vid.appearances = (s,slot,generator) => {
     if (first) add(base,0,-1);
   }
   links.set(video,index);
-  return index.get(slot) || [];
+  return index.get(key) || [];
 };
+// Index starts once per shared picture. A wipe out or a caption never owns a scene.
+const marked=/** @type {WeakMap<Appearance[],Set<number>[]>} */ (new WeakMap());
+vid.clipLinks=(s,ch,k)=>{
+  const q=vid.cues(s)[k];
+  if (ch<0 || ch>3 || (!q && k!==-1) || (q && (q.ch!==ch || !/IN$/.test(q.do)))) return null;
+  const layer=vid.chan(s,ch);
+  const slot=q ? vid.cueSlot(s,q) : layer.gen==='CLIP' ? layer.clip : -1;
+  if (slot<0 && (q?.generator??-1)<0) return null;
+  const uses=vid.appearances(s,slot,q?.generator);
+  if (uses.length<2) return null;
+  if (!q && !uses.some(u=>u.ch===ch && u.k===-1)) return null;
+  return uses;
+};
+vid.linkedBars=(s,ch,k)=>{
+  const uses=vid.clipLinks(s,ch,k);
+  if (!uses) return null;
+  let bars=marked.get(uses);
+  if (!bars) {
+    bars=Array.from({length:4},()=>new Set());
+    for (const u of uses) bars[u.ch].add(u.bar);
+    marked.set(uses,bars);
+  }
+  return bars;
+};
+vid.linkItems=(s,uses,current,ch)=>uses.map(u=>({
+  cmd:'vid.findClip',args:{ch:u.ch,k:u.k},label:'LAYER '+(u.ch+1)+'   BAR '+(u.bar+1),
+  hint:u.k===current && u.ch===ch?'HERE':u.k<0?'DEFAULT':vid.cues(s)[u.k].mangle?'MANGLE':''
+}));
 vid.pictureName = (s,source,limit=24,kind='COPY') => {
   const names=new Set(vid.clips(s).map(c=>c?.name));
   for (const sc of vid.of(s).generators || []) names.add(sc.name);

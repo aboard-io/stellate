@@ -54,6 +54,10 @@ LO.SHEETS.newPicture = () => {
   if (saved.length && preview) items.push({head:'PREVIEW'},...saved);
   return {title:'SCENES',per:1,items};
 };
+LO.SHEETS.sceneLinks = s => {
+  const {ch=vid.ui().sel,k=vid.ui().cue}=s.args || {};
+  return {title:'LINKED CLIPS',per:1,items:vid.linkItems(M.song,vid.clipLinks(M.song,ch,k)||[],k,ch)};
+};
 LO.SHEETS.placePicture = s => {
   const {ch=vid.ui().sel,bar=0}=s.args || {};
   const scenes=V.sceneItems(vid.sceneChoices(M.song,ch,bar));
@@ -394,6 +398,7 @@ function sequence(b) {
   const s=M.song, ui=vid.ui(), ch=ui.sel, cues=vid.cues(s);
   const step=Math.max(0,Math.min(15999,Math.floor(vid.playing()?vid.pos():ui.scrub??0)));
   const bar=Math.floor(step/16), first=bar-bar%8, k=vid.cueNow(s,step)[ch], q=cues[k];
+  const linked=vid.linkedBars(s,ch,k);
   const active=q && /IN$/.test(q.do), here=active && q.bar===bar;
   const edges=()=>vid.cues(M.song).filter(e=>e.ch===ch && e.bar>q.bar && e.do!=='WORDS');
   const [end,limit]=active?edges():[];
@@ -421,6 +426,7 @@ function sequence(b) {
   K.region(b.x,b.y,pw,ph,{id:'lo.seq.full',cmd:'vid.full',cursor:'finger',tip:'See the full picture',click:()=>C.exec('vid.full')});
   const x=tall?b.x+2:b.x+pw+3, y=tall?b.y+ph+2:b.y, w=b.x+b.w-x-2;
   CH.forEach(i=>LO.btn('lo.seq.layer'+i,x+i*28,y,26,26,{cmd:'vid.sel',args:{ch:i},label:String(i+1),icon:null,col:CHCOL[i]}));
+  if (linked) CH.forEach(i=>{ if (linked[i].size) G.fill(x+i*28+5,y+21,16,2,'white'); });
   LO.num('lo.seq.bar',x+112,y,w-112,26,{cmd:'vid.scrub',label:'BAR',pixelsPerStep:8,min:1,max:1000,
     get:()=>bar+1,set:v=>C.exec('vid.scrub',{step:(v-1)*16})});
   const saved=active && q.generator!=null ? vid.of(s).generators?.[q.generator] : null;
@@ -428,10 +434,13 @@ function sequence(b) {
   const label=saved?.name || scene?.label || 'LAYER DEFAULT';
   const exit=q?.bar===bar && q.do==='WIPE OUT';
   const details=()=>{jumpCue=k; C.exec('lo.view',{page:'vid',v:'cues'});};
-  LO.btn('lo.seq.scene',x,y+28,w-28,26,exit?
+  const sceneW=w-(linked?56:28);
+  if (linked) LO.btn('lo.seq.links',x+w-54,y+28,26,26,{cmd:'lo.sheet',args:{kind:'sceneLinks',args:{ch,k}},
+    label:'',icon:'link',tip:'Find every clip that uses this scene',leads:['vid.findClip']});
+  LO.btn('lo.seq.scene',x,y+28,sceneW,26,exit?
     {cmd:'lo.view',args:{page:'vid',v:'cues'},label:'EXIT HERE',click:details}:
     {cmd:'lo.sheet',args:{kind:'placePicture',args:{ch,bar}},icon:here?scene?.icon||'pVid':'caret',
-      label:here?G.fit(label,w-54,'small'):q?.bar===bar?'REPLACE EXIT':'PLACE SCENE',primary:true,tip:'Pick a scene for bar '+(bar+1)});
+      label:here?G.fit(label,sceneW-26,'small'):q?.bar===bar?'REPLACE EXIT':'PLACE SCENE',primary:true,tip:'Pick a scene for bar '+(bar+1)});
   LO.btn('lo.seq.new',x+w-26,y+28,26,26,{cmd:'lo.sheet',args:{kind:'newPicture'},label:'',icon:'plus',tip:'Create a scene or preview a saved picture'});
   const half=Math.floor((w-30)/2);
   LO.btn('lo.seq.mangle',x,y+56,half,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:'MANGLE',icon:null,
@@ -452,6 +461,7 @@ function sequence(b) {
     G.fill(a,ry,ww-1,26,n===bar?'select':'well');
     if (edge) G.fill(a,ry+20,ww-1,6,/IN$/.test(edge.do)?CHCOL[ch]:'rec');
     else if (active && n>q.bar && (!end || n<end.bar)) G.fill(a-1,ry+24,ww,2,CHCOL[ch]);
+    if (linked?.[ch].has(n)) G.fill(a+3,ry+22,ww-7,2,'white');
     if (target===n+1) G.frame(a,ry,ww-1,26,'amber');
     K.label('lo.seq.tick'+i,a,ry+11,ww-1,String(n+1),'white','small','center');
   }

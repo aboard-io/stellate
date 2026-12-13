@@ -301,6 +301,7 @@ function timeline(x, y, w, h, s) {
   const ui = vid.ui(), LW = 118, gx = x + LW, gw = w - LW, cuesL = vid.cues(s);
   const loop=vid.loopPreview(), meter=vid.meter(), destination=loop?.scene?.target;
   const selected=destination?.ch ?? cuesL[ui.cue]?.ch ?? ui.sel;
+  const linked=loop ? null : vid.linkedBars(s,selected,ui.cue>=0 ? ui.cue : vid.cueNow(s,vid.previewStep()??0)[selected]);
   const budget=meter?.budget || 1, cost=loop?.peak || meter?.cost || 0;
   const loads=destination?[]:(loop?.layers.length?loop.layers:meter?.layers || []).map(n=>Math.round(n*100/budget));
   const over=cost>budget;
@@ -419,6 +420,8 @@ function timeline(x, y, w, h, s) {
       const xa = bx(a), xb = bx(b);
       G.fill(xa, ry + 4, xb - xa, rowH - 8, hidden?'g3':/** @type {Colour} */ (CHCOL[i] + 'd'));
       G.fill(xa, ry + 4, xb - xa, 2, CHCOL[i]);
+      const shared=linked?.[i].has(a);
+      if (shared) G.fill(xa+1,ry+rowH-4,Math.max(1,xb-xa-2),2,'white');
       // The chip times animation from the song start. A wipe reveals it mid-cycle.
       if (scene) {
         const bars = ma.core.len(scene) / 16;
@@ -434,7 +437,9 @@ function timeline(x, y, w, h, s) {
         const fadeOut = picture.find(({q})=>q.do==='WIPE OUT' && q.bar+(q.beats||4)/4===b)?.q;
         const left = Math.max(gx+4,xa+18,fadeIn ? bx(a+Math.min((fadeIn.beats||4)/4,b-a))+12 : xa);
         const right = Math.min(gx+gw-4,xb-18,fadeOut ? bx(fadeOut.bar)-6 : xb);
-        if (right-left>=24) K.elide('vid.tl.clip'+i+'.'+a,left,ry+rowH/2,right-left,(c.variation?'* ':'')+text,'white','ui');
+        const badge=shared && right-left>=46 ? 16 : 0;
+        if (badge) G.icon('link',left,ry+rowH/2-6,'white');
+        if (right-left>=24) K.elide('vid.tl.clip'+i+'.'+a,left+badge,ry+rowH/2,right-left-badge,(c.variation?'* ':'')+text,'white','ui');
       }
     }
     cuesL.forEach((q, k) => { if (q.ch !== i) return; const xx = Math.round(bx(q.bar)), sel = (ui.cue | 0) === k;
@@ -611,12 +616,9 @@ function pictureMenu(s,i,bar) {
 function linkedClips(s,slot,x,y,current,generator) {
   const list=vid.appearances(s,slot,generator);
   if (!list.length) return;
-  K.menuButton('vid.tl.uses',x,y,120,20,{cmd:'vid.scenes',label:list.length+(list.length===1?' CLIP':' CLIPS'),
+  K.menuButton('vid.tl.uses',x,y,120,20,{cmd:'vid.scenes',icon:list.length>1?'link':'filmMotion',label:list.length+(list.length===1?' CLIP':' LINKED'),
     menuW:208,tip:'Find every appearance of this scene by layer and bar',
-    items:()=>list.map(({ch,bar,k})=>({
-      cmd:'vid.findClip',args:{ch,k},label:'LAYER '+(ch+1)+'   BAR '+(bar+1),
-      hint:k===current && ch===vid.ui().sel?'HERE':k<0?'DEFAULT':vid.cues(s)[k].mangle?'MANGLE':''
-    }))});
+    items:()=>vid.linkItems(s,list,current,vid.ui().sel)});
 }
 // the picked cue's settings, beside the picture
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */

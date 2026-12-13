@@ -207,6 +207,9 @@ module.exports = (H, assert) => {
       C.exec('vid.place',{ch:1,bar:3,generator:1});
       assert.deepStrictEqual([48,49,50,51].map(seek),loop);
       assert.deepStrictEqual(vid.appearances(M.song,-1,1).map(u=>u.k),[1,3]);
+      assert.deepStrictEqual([...vid.linkedBars(M.song,1,1)[1]],[1,3]);
+      assert(!vid.linkedBars(M.song,0,1));
+      assert.strictEqual(vid.linkedBars(M.song,1,1),vid.linkedBars(M.song,1,3));
       C.exec('vid.mangle',{k:1,bypass:1}); assert.strictEqual(seek(16),raw[2]);
       assert.strictEqual(seek(48),loop[0]);
       C.exec('vid.mangle',{k:1,reset:1}); assert.strictEqual(seek(16),loop[0]);
@@ -968,6 +971,10 @@ module.exports = (H, assert) => {
       const links=vid.appearances(M.song,mix);
       assert.deepStrictEqual(links.map(u=>[u.ch,u.bar]),[[0,2],[0,30],[1,0],[2,5]]);
       const {k,ch}=links[1];
+      const marks=vid.linkedBars(M.song,ch,k);
+      assert.deepStrictEqual(marks.map(b=>[...b]),[[2,30],[0],[5],[]]);
+      assert.strictEqual(vid.linkedBars(M.song,1,-1),marks);
+      assert.strictEqual(vid.linkedBars(M.song,1,vid.cues(M.song).findIndex(q=>q.do==='WORDS')),null);
       C.exec('vid.findClip',{k,ch}); H.frames(2);
       assert.strictEqual(vid.ui().cue,k); assert.strictEqual(vid.previewStep(),480);
       assert(vid.ui().timelineStart>20);
@@ -1010,7 +1017,17 @@ module.exports = (H, assert) => {
       assert.strictEqual(choices().at(-1).args.slot,-1);
       assert(!V.lo.sheetDef({kind:'videoScenes',i:0}).items.some(it=>it.cmd!=='vid.layer'));
       press('vid.findClip'); assert.strictEqual(vid.ui().cue,1);
+      C.exec('lo.view',{page:'vid',v:'sequence'}); H.frames(2);
+      const tap=id=>{ H.clickId(id,{pointerType:'touch',pointerId:2,isPrimary:true}); H.frames(2); };
+      tap('lo.seq.links');
+      assert.deepStrictEqual(V.lo.sheetDef(H.U.lo.sheet).items.map(it=>it.hint),['','HERE']);
+      tap('lo.sh.0'); assert.strictEqual(vid.ui().cue,0);
+      tap('lo.seq.links'); tap('lo.sh.1');
+      assert.strictEqual(vid.ui().cue,1); assert.strictEqual(vid.previewStep(),128);
+      C.exec('lo.view',{page:'vid',v:'cues'}); H.frames(2);
       press('vid.saveVariation'); assert.notStrictEqual(vid.cues(M.song)[1].slot,slot);
+      C.exec('lo.view',{page:'vid',v:'sequence'}); H.frames(2);
+      assert(!H.hit('lo.seq.links'));
     } finally {
       C.exec('lo.card',{card:''}); C.exec('view.lores',{on:0}); V.setSong(start); H.U.vid=ui; H.U.paint=paint; H.frames(2);
     }

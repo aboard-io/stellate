@@ -93,7 +93,7 @@
     {
       "name": "KEEP A VARIATION",
       "where": "SEQUENCE, with the selected clip",
-      "text": "Try Backspin on a clip and choose SAVE VARIATION. The clip now plays a new scene with MIX in its name. Place that scene again at another bar. Click the clip count beside its name to jump between appearances. Change the speed on one clip and choose RESET CLIP to return to the saved speed. BYPASS shows the plain picture.",
+      "text": "Try Backspin on a clip and choose SAVE VARIATION. The clip now plays a new scene with MIX in its name. Place that scene again at another bar. Select either clip. A chain and a white line mark the clips that share this scene. Click the linked count to jump between them. On touch, tap the chain beside the scene name. White lines mark the layers and starting bars. Change the speed on one clip and choose RESET CLIP to return to the saved speed. BYPASS shows the plain picture.",
       "cmds": ["vid.saveVariation", "vid.findClip"]
     },
     {

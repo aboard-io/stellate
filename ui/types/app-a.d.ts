@@ -202,6 +202,9 @@ interface VidApi {
   variation(s: Song, slot:number): VidMangle | undefined;
   cueSlot(s:Song,q:VidCue):number;
   clipSettings(s:Song,q:VidCue):VidMangle | undefined;
+  clipLinks(s:Song,ch:number,k:number):{ch:number;bar:number;k:number}[]|null;
+  linkItems(s:Song,uses:{ch:number;bar:number;k:number}[],current:number,ch:number):{cmd:string;args:CommandArgs;label:string;hint:string}[];
+  linkedBars(s:Song,ch:number,k:number):Set<number>[]|null;
   appearances(s: Song, slot:number, generator?:number): {ch:number,bar:number,k:number}[];
   nextPicture(s: Song): number;
   clipOps(s: Song, slot: number, clip: VidClip | null): Op[];
