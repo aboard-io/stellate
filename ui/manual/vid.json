@@ -5,7 +5,7 @@
   "about": [
     "Open SCENES and choose NEW PAINT. Draw a mark on the left of the canvas. In SEQUENCE, click layer 1, then bar 1 on the ruler. Choose SCENE AT BAR 1 and pick your painting.",
     "Place it again at bar 3. Select that clip and choose MANGLE, then MIRROR and APPLY. Drag across bar 3 on the ruler. Does the jump feel like an answer to the first picture? Change CUT to DISSOLVE and watch the two overlap.",
-    "On touch, open CUES. Tap the scene name or CHANGE SCENE under a cut. The heading shows the layer and bar. The current scene is blue. RENAME changes the saved name everywhere. MANGLE names the layer and bar it changes."
+    "On touch, tap + in SEQUENCE for Paint, Motion or 3D. Return to SEQUENCE, choose a layer and tap a bar. PLACE SCENE starts a clip there. Tap LEN to type its length in bars, or drag to move the cut. OPEN means it plays on. Use the three dots for clip details."
   ],
   "areas": [
     {

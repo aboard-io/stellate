@@ -57,7 +57,7 @@ LO.num = (id, x, y, w, h, o) => {
   const hk = valueHooks(o), step = hk.step, range = (o.max - o.min) || 1;
   return K.region(x, y, w, h, Object.assign(hk, { id, cursor: 'ew', kind: 'field', axis: 'x', cmd: o.cmd, args: o.args, tip: o.tip || 'A value',
     down: () => { /** @type {KitDrag} */ (K.drag).v0 = o.get(); },
-    move: (/** @type {number} */ mx) => { const d = /** @type {KitDrag} */ (K.drag); if (!d.lock) { if (Math.abs(mx - d.x0) < 5) return; d.lock = 1; } const per = Math.max(2, Math.min(12, 160 / (range / step))); hk.set(d.v0 + Math.round((mx - d.x0) / per) * step); },
+    move: (/** @type {number} */ mx) => { const d = /** @type {KitDrag} */ (K.drag); if (!d.lock) { if (Math.abs(mx - d.x0) < 5) return; d.lock = 1; } const per = o.pixelsPerStep ?? Math.max(2, Math.min(12, 160 / (range / step))); hk.set(d.v0 + Math.round((mx - d.x0) / per) * step); },
     click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {KitDrag | undefined} */ d) => { if (d && d.moved) return; LO.numpad(o.label || o.tip || 'A VALUE', hk); },
     wheel: (/** @type {number} */ dd) => hk.set(o.get() + dd * step) }));
 };

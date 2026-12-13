@@ -302,13 +302,13 @@ const push = (/** @type {Song} */ s0) => {
   // Audition a splice on its actual two scenes. Pause at the midpoint
   // when the wipe finishes so the edge remains visible while editing.
   const ui=vid.ui();
-  const selected=U.page==='vid' && vid.VIEWS[ui.view]==='WIPES' && !playing() &&
+  const selected=U.page==='vid' && (U.lo?.on?U.lo.view.vid==='wipes':vid.VIEWS[ui.view]==='WIPES') && !playing() &&
     !vid.override && vid.exportStep==null ? vid.cues(s)[ui.cue] : null;
   const span=selected?.join && selected.do==='WIPE IN' ? Math.min(selected.beats,vid.joinLimit(s,selected))*4 : 0;
   const inspect=span && selected ? selected : null;
   const progress=inspect ? tryNow(inspect.ch)?.pos ?? 128 : 0;
   const preview = inspect ? inspect.bar*16+span*progress/256 : vid.previewStep();
-  const resting=U.page==='vid' && vid.VIEWS[ui.view]==='TIMELINE' && !playing() &&
+  const resting=U.page==='vid' && vid.timelineVisible() && !playing() &&
     !vid.override && preview==null && vid.exportStep==null && vid.cues(s).some(q=>(q.slot??-1)>=0 || (q.generator??-1)>=0);
   const v = vid.of(s), play = playing() || !!vid.override || preview != null || resting;
   const pos = resting ? 0 : preview ?? posNow();
@@ -317,7 +317,7 @@ const push = (/** @type {Song} */ s0) => {
   if (!clipsIn) residents.length=0;
   for (let i = 0; i < 4; ++i) {
     const c = play && !vid.override ? vid.pictureAt(s,i,pos) : vid.chan(s,i);
-    if (!play && c.gen==='CLIP' && vid.VIEWS[ui.view]==='TIMELINE') {
+    if (!play && c.gen==='CLIP' && vid.timelineVisible()) {
       const variation=vid.variation(s,c.clip);
       if (variation) Object.assign(c,{variation,elapsed:0});
     }
@@ -539,7 +539,7 @@ vid.syncPreview = () => {
 };
 /** @param {VidLoopPreview} job */
 function touchPreview(job) {
-  return job.trial ? V.lo?.viewOf('vid')==='cues' : !!job.scene && V.lo?.viewOf('vid')==='chan';
+  return job.trial ? V.lo?.viewOf('vid')==='cues' || V.lo?.viewOf('vid')==='sequence' : !!job.scene && V.lo?.viewOf('vid')==='chan';
 }
 // Render the ruler picture off the live clock. Keep at most four seconds
 // of RGBA in memory (under 38 MiB even in wide mode). No audio transport.
@@ -641,7 +641,7 @@ vid.background = (/** @type {number} */ now) => {
   if (U.vid && vid.ui().scrub != null) {
     const ui=vid.ui(), stopped=window.S88App.chart().state==='STOPPED' && !playing();
     if (stopped) delete ui.scrubStopping;
-    if (U.page!=='vid' || vid.VIEWS[ui.view]!=='TIMELINE' || vid.override || (!stopped && !ui.scrubStopping)) {
+    if (U.page!=='vid' || !vid.timelineVisible() || vid.override || (!stopped && !ui.scrubStopping)) {
       delete ui.scrub;
       delete ui.scrubStopping;
     }

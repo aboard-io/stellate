@@ -178,22 +178,8 @@ function clipTrial(x,y,w,h,s,trial) {
 }
 /** @returns {MenuItem[]} */
 function newSceneMenu() {
-  const ma=window.S88App.motion, s=M.song, items=/** @type {MenuItem[]} */([]);
-  const open=(/** @type {string} */ key)=>C.exec('vid.view',{value:vid.VIEWS.indexOf(key)});
-  const empty=ma.nextScene(s);
-  for (const kind of ['PAINT','MOTION','SOLID']) {
-    items.push({label:'NEW '+(kind==='SOLID'?'3D':kind),icon:'plus',
-      act:()=>{
-        if (kind==='PAINT') C.exec('paint.new',{});
-        else {
-          C.exec('motion.scene',{value:empty});
-          C.exec('motion.new',{independent:1}); C.exec('motion.tab',{key:'SCENE'});
-          if (kind==='SOLID') C.exec('solid.lib',{on:0});
-        }
-        open(kind);
-      }});
-  }
-  return items;
+  // Desktop menus execute cmd before act. Each editor needs the full action.
+  return vid.newSceneMenu().map(({label,icon,act})=>({label,icon,act}));
 }
 /** @returns {MenuItem[]} */
 function sceneMenu() {
@@ -250,7 +236,7 @@ function scenePreview(x,y,w,h,s,scene) {
   K.pick('vid.try.layer',x+10,row,116,26,{label:'LAYER',lw:50,opts:['1','2','3','4'],get:()=>target.ch,set:v=>{target.ch=v;}});
   K.field('vid.try.bar',x+132,row,104,26,{label:'BAR',lw:32,min:1,max:1000,get:()=>target.bar+1,set:v=>{target.bar=v-1;}});
   K.button('vid.try.place',x+244,row,162,26,{cmd:'vid.place',args,primary:true,icon:'filmMotion',
-    label:edge?/IN$/.test(edge.do)?'REPLACE CLIP':'EXIT AT THIS BAR':'PLACE SCENE'});
+    label:edge?/IN$/.test(edge.do)?'REPLACE CLIP':edge.do==='CUT OUT'?'REPLACE EXIT':'EXIT AT THIS BAR':'PLACE SCENE'});
   if (saved) K.button('vid.try.copy',x+416,row,178,26,{cmd:'vid.layer',args:{...source,ch},label:(saved.variation?'COPY BASE TO ':'COPY TO LAYER ')+(ch+1),icon:'dup',
     tip:'Copy the base settings. Use Place Scene to include the saved variation.'});
   else K.button('vid.try.edit',x+416,row,154,26,{cmd:'vid.view',args:{value:vid.VIEWS.indexOf(index<0?'PAINT':'MOTION')},label:'EDIT SCENE',icon:'pencil',

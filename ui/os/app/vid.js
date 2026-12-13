@@ -84,6 +84,20 @@ vid.previewScenes=s=>{
   }));
   return items;
 };
+// Both displays create an independent scene before choosing where to place it.
+vid.newSceneMenu=()=>['PAINT','MOTION','SOLID'].map(kind=>({
+  label:'NEW '+(kind==='SOLID'?'3D':kind),icon:'plus',cmd:kind==='PAINT'?'paint.new':'motion.new',
+  act:()=>{
+    if (kind==='PAINT') C.exec('paint.new',{});
+    else {
+      C.exec('motion.scene',{value:A.motion.nextScene(M.song)});
+      C.exec('motion.new',{independent:1}); C.exec('motion.tab',{key:'SCENE'});
+      if (kind==='SOLID') C.exec('solid.lib',{on:0});
+    }
+    if (U.lo?.on) C.exec('lo.view',{page:'vid',v:kind.toLowerCase()});
+    else C.exec('vid.view',{value:vid.VIEWS.indexOf(kind)});
+  }
+}));
 vid.sceneChoices=(s,ch,bar)=>{
   const items=/** @type {ReturnType<typeof vid.sceneChoices>} */([]);
   for (const item of vid.previewScenes(s)) {
@@ -399,17 +413,17 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     when:(c,a)=>{
       if (a.ch<0 || a.ch>3 || a.bar<0 || a.bar>999 || a.slot< -1) return false;
       const {edge,room}=placement(c.s,a.ch,a.bar);
-      return room && (!edge || /IN$/.test(edge.do)) &&
+      return room && (!edge || edge.do==='CUT OUT' || /IN$/.test(edge.do)) &&
         (a.generator!=null ? a.slot==null && !!vid.of(c.s).generators?.[a.generator] :
           a.slot!=null && (a.slot===-1 || !!vid.clips(c.s)[a.slot] || A.motion.slotScene(c.s,a.slot)>=0));
     },
-    whyNot:(c,a)=>!placement(c.s,a.ch,a.bar).room?'The cue list is full':'Choose a picture and a bar without an exit',
+    whyNot:(c,a)=>!placement(c.s,a.ch,a.bar).room?'The cue list is full':'Choose a picture and a bar without a wipe out',
     gen:()=>({ch:0,bar:0,slot:-1}),
     run:(c,a)=>{
       const {edge,opening}=placement(c.s,a.ch,a.bar), cues=vid.cues(c.s).slice();
       const cut={ch:a.ch,do:'CUT IN',wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0};
       if (opening) cues.push({...cut,bar:0});
-      const q=/** @type {VidCue} */ ({...(edge || cut),bar:a.bar,slot:a.slot??-1});
+      const q=/** @type {VidCue} */ ({...(edge && edge.do!=='CUT OUT'?edge:cut),bar:a.bar,slot:a.slot??-1});
       if (a.generator!=null) {
         q.generator=a.generator;
         if (edge?.generator!==a.generator) delete q.mangle;

@@ -1,18 +1,15 @@
-// STELLATE 88: LO-RES VID (docs/STELLATE88.md 43; HI-RES's VID, os/hires/pages/v-vid.js). The VSE-88 as a card of
-// MORE, its HI-RES page's panels as views a finger can work: PICTURE (the picture, FULL SCREEN, the four channels'
-// faders, MUTE and SOLO), CHANNEL (the picked channel: its source, presets, its own settings, envelope and what plays
-// it), SETUP (the chip, the master, the cartridge, KARAOKE), CLIPS, LIBRARY, CUES, WIPES, BLOCKS and PAINT (lo-paint.js). Held upright
-// every view has the picture at its top.
+// VID on touch. Sequence keeps the picture beside the selected layer.
+// Clip Details exposes individual cue events, exits, words and wipe timing.
 (function () {
 'use strict';
 const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, C = window.S88C, LO = /** @type {S88LoRes} */ (V.lo), vid = V.vid;
 const A = window.S88App, VP = A.vidParts, CH = [0, 1, 2, 3], SLOTS = VP.SLOTS, CHCOL = VP.CHCOL;
 const BL = () => V.channel; // (BLOCKS: os/hires/channel.js)
 LO.EXCLUDE = LO.EXCLUDE || {};
-LO.EXCLUDE['vid.scenes'] = 'The large scene menu opens Paint, Motion and 3D. Touch lists pictures in Layer.';
+LO.EXCLUDE['vid.scenes'] = 'The large scene menu opens Paint, Motion and 3D. The plus in Sequence opens the same editors on touch.';
 LO.EXCLUDE['vid.more'] = 'The touch view menu already lists the additional video tools.';
 LO.SHEETS.videoPreview=()=>({title:'PREVIEW SCENE',per:1,items:vid.previewScenes(M.song)});
-LO.EXCLUDE['vid.timeMenu'] = LO.EXCLUDE['vid.timeZoom'] = 'The wide Sequence ruler zooms. Touch uses the cue list.';
+LO.EXCLUDE['vid.timeMenu'] = LO.EXCLUDE['vid.timeZoom'] = 'The wide Sequence ruler zooms. Touch shows eight bars at a time.';
 LO.EXCLUDE['vid.view'] = "HI-RES's right-hand panel: LO-RES has its panels as views of its own (lo.view)";
 LO.EXCLUDE['vid.source'] = "HI-RES's SOURCE panel: LO-RES's CHANNEL view is the card and the source's page in one";
 LO.EXCLUDE['vid.boxPage'] = "HI-RES's pages of six tiles: LO-RES lists every box in one scrolling view";
@@ -22,6 +19,13 @@ LO.SHEETS.clipMangles = s => {
   const rows=K.groupRows(vid.mangleItems(s.k))?.rows || [];
   return {title:'MANGLE THIS CLIP',per:2,items:rows.map(it=>it.sep ? {head:it.label} :
     {cmd:it.cmd,args:it.args,label:it.label,icon:it.icon,tip:it.tip})};
+};
+LO.SHEETS.newPicture = () => ({title:'NEW SCENE',per:1,items:vid.newSceneMenu()});
+LO.SHEETS.placePicture = s => {
+  const {ch=vid.ui().sel,bar=0}=s.args || {};
+  const scenes=vid.sceneChoices(M.song,ch,bar);
+  const items=scenes.length===1 ? [...vid.newSceneMenu(),...scenes] : scenes;
+  return {title:'LAYER '+(ch+1)+'   BAR '+(bar+1),per:1,items};
 };
 LO.SHEETS.videoScenes = s => {
   const q=s.k==null ? null : vid.cues(M.song)[s.k];
@@ -315,6 +319,7 @@ function blocksRows() {
   return rows;
 }
 const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
+  ['sequence','SEQUENCE',()=>[],['vid.scrub','vid.place','vid.sel','vid.join','vid.mangle']],
   ['pic', 'PICTURE', () => [], ['vid.full', 'vid.fader', 'vid.mute', 'vid.solo', 'vid.sel']],
   ['chan', 'LAYER', channelRows, ['vid.previewLoop','vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
     'motion.layer', 'vid.from', 'vid.env', 'vid.level', 'vid.trig', 'vid.a', 'vid.d', 'vid.s', 'vid.r']],
@@ -322,7 +327,7 @@ const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
   ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],
   ['library', 'LIBRARY', libraryRows, ['vid.libPick', 'vid.libName', 'vid.libNote', 'vid.libTitle', 'vid.libYear', 'vid.libCat', 'vid.libLicence', 'vid.libSlot', 'vid.libLen', 'vid.libPut',
     'vid.libKind', 'vid.artCat', 'vid.artPick', 'vid.artSize', 'vid.artPut', 'vid.artBrush', 'vid.photoCat', 'vid.photoPick', 'vid.photoPut', 'vid.photoPaint']],
-  ['cues', 'CUES', cuesRows, ['vid.visible','vid.generatorName','vid.join','vid.mangle','vid.saveVariation','vid.findClip','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
+  ['cues', 'CLIP DETAILS', cuesRows, ['vid.visible','vid.generatorName','vid.join','vid.mangle','vid.saveVariation','vid.findClip','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
   ['wipes', 'WIPES', wipesRows, ['vid.wipeFam', 'vid.wipePage', 'vid.wipeTry', 'vid.cueWipe', 'vid.cueSoft', 'vid.cueBorder', 'vid.cueBcol', 'vid.cueRev']],
   ['blocks', 'PLAYLIST', blocksRows, ['vid.blocksAir', 'vid.boxPick', 'vid.boxAdd', 'vid.boxMove', 'vid.boxDup', 'vid.boxSkip', 'vid.boxDel', 'vid.boxBg', 'vid.boxRandom', 'vid.boxPre', 'vid.boxKind', 'vid.boxAd',
     'vid.boxFont', 'vid.boxLook', 'vid.boxText', 'vid.boxCrawl', 'vid.boxMusic', 'vid.boxLen', 'vid.boxBars', 'vid.boxSecs', 'vid.boxEvery', 'vid.boxWipe']],
@@ -347,6 +352,76 @@ LO.PATHS['vid.boxBars'] = [['vid.boxAdd', {}], ['vid.boxPick', { n: 0 }], ['vid.
 LO.PATHS['vid.boxSecs'] = [['vid.boxAdd', {}], ['vid.boxPick', { n: 0 }], ['vid.boxLen', { n: 0, value: 0 }]];
 // (a box's picture, its preset and dice, its words' face and finish: a box of your words, not an AD, whose own are its)
 ['vid.boxBg', 'vid.boxRandom', 'vid.boxPre', 'vid.boxFont', 'vid.boxLook', 'vid.boxText'].forEach(id => { LO.PATHS[id] = [['vid.boxAdd', {}], ['vid.boxPick', { n: 0 }], ['vid.boxKind', { n: 0, value: 0 }]]; });
+// One ruler for all layers. The picker starts a clip at the cursor, while
+// Mangle and the splice work on the clip that is already playing there.
+/** @param {Rect} b */
+function sequence(b) {
+  const s=M.song, ui=vid.ui(), ch=ui.sel, cues=vid.cues(s);
+  const step=Math.max(0,Math.min(15999,Math.floor(vid.playing()?vid.pos():ui.scrub??0)));
+  const bar=Math.floor(step/16), first=bar-bar%8, k=vid.cueNow(s,step)[ch], q=cues[k];
+  const active=q && /IN$/.test(q.do), here=active && q.bar===bar;
+  const edges=()=>vid.cues(M.song).filter(e=>e.ch===ch && e.bar>q.bar && e.do!=='WORDS');
+  const [end,limit]=active?edges():[];
+  if (!active || q.bar===999) K.label('lo.seq.which',b.x+b.w-74,b.y-15,72,'LAYER '+(ch+1),'ink','small','center');
+  // Moving the next edge trims this clip. Re-find it after every edit
+  // because it can cross another layer or a text change in the sorted list.
+  if (active && q.bar<999) {
+    const length=end?end.bar-q.bar:0;
+    LO.num('lo.seq.length',b.x+b.w-74,b.y-28,72,26,{
+      label:'LEN',pixelsPerStep:8,min:1,max:(limit?limit.bar-1:999)-q.bar,cmd:end?'vid.cueBar':'vid.cueAdd',
+      disabled:!end && !C.can('vid.cueAdd',{}),tip:'Length in bars. Drag the cut shared with the next clip or tap to type.',
+      get:()=>length,fmt:v=>end?String(v):'OPEN',
+      set:v=>{
+        const next=edges()[0], value=q.bar+v;
+        if (next?.bar===value) return;
+        const merge=K.drag?'seq.trim:'+K.drag.t0:null;
+        if (next) C.exec('vid.cueBar',{k:vid.cues(M.song).indexOf(next),value},{merge});
+        else C.exec('vid.cueAdd',{bar:value,ch,do:'CUT OUT'},{merge});
+        if (value<=bar) C.exec('vid.scrub',{step:q.bar*16});
+      }});
+  }
+  const tall=b.h>=210, pw=tall?b.w:Math.min(b.w-182,Math.floor((b.h-30)*1.6));
+  const ph=tall?Math.min(b.h-114,Math.floor(pw*vid.H/vid.W)):b.h-30;
+  picture(b.x,b.y,pw,ph);
+  K.region(b.x,b.y,pw,ph,{id:'lo.seq.full',cmd:'vid.full',cursor:'finger',tip:'See the full picture',click:()=>C.exec('vid.full')});
+  const x=tall?b.x+2:b.x+pw+3, y=tall?b.y+ph+2:b.y, w=b.x+b.w-x-2;
+  CH.forEach(i=>LO.btn('lo.seq.layer'+i,x+i*28,y,26,26,{cmd:'vid.sel',args:{ch:i},label:String(i+1),icon:null,col:CHCOL[i]}));
+  LO.num('lo.seq.bar',x+112,y,w-112,26,{cmd:'vid.scrub',label:'BAR',pixelsPerStep:8,min:1,max:1000,
+    get:()=>bar+1,set:v=>C.exec('vid.scrub',{step:(v-1)*16})});
+  const saved=active && q.generator!=null ? vid.of(s).generators?.[q.generator] : null;
+  const scene=active?vid.sceneChoice(s,vid.cueSlot(s,q)):null;
+  const label=saved?.name || scene?.label || 'LAYER DEFAULT';
+  const exit=q?.bar===bar && q.do==='WIPE OUT';
+  const details=()=>{jumpCue=k; C.exec('lo.view',{page:'vid',v:'cues'});};
+  LO.btn('lo.seq.scene',x,y+28,w-28,26,exit?
+    {cmd:'lo.view',args:{page:'vid',v:'cues'},label:'EXIT HERE',click:details}:
+    {cmd:'lo.sheet',args:{kind:'placePicture',args:{ch,bar}},icon:here?scene?.icon||'pVid':'caret',
+      label:here?G.fit(label,w-54,'small'):q?.bar===bar?'REPLACE EXIT':'PLACE SCENE',primary:true,tip:'Pick a scene for bar '+(bar+1)});
+  LO.btn('lo.seq.new',x+w-26,y+28,26,26,{cmd:'lo.sheet',args:{kind:'newPicture'},label:'',icon:'plus',tip:'New Paint, Motion or 3D scene'});
+  const half=Math.floor((w-30)/2);
+  LO.btn('lo.seq.mangle',x,y+56,half,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:'MANGLE',icon:null,
+    disabled:!active || !C.can('vid.independent',{k}),tip:'Change only this clip'});
+  if (active && vid.joinLimit(s,q)) LO.pick('lo.seq.join',x+half+2,y+56,w-half-30,26,{cmd:'vid.join',args:{k}});
+  else LO.btn('lo.seq.layerEdit',x+half+2,y+56,w-half-30,26,{cmd:'lo.view',args:{page:'vid',v:'chan'},label:'LAYER',icon:null,tip:'Edit layer '+(ch+1)+' and save its picture as a scene'});
+  LO.btn('lo.seq.details',x+w-26,y+56,26,26,{cmd:'lo.view',args:{page:'vid',v:'cues'},icon:'more16',label:'',click:details,tip:'Clip details and timing'});
+  const ry=y+84, left=b.x+30, width=b.w-60;
+  for (const d of [-1,1]) {
+    const step=(first+d*8)*16;
+    LO.btn('lo.seq.page'+d,d<0?b.x+2:b.x+b.w-28,ry,26,26,{cmd:'vid.scrub',args:{step},label:'',
+      icon:d<0?'left':'right',disabled:step<0 || step>=16000,tip:d<0?'Previous eight bars':'Next eight bars'});
+  }
+  for(let i=0;i<8;i++) {
+    const a=left+Math.round(i*width/8), ww=Math.round((i+1)*width/8)-Math.round(i*width/8), n=first+i;
+    const edge=cues.find(c=>c.ch===ch && c.bar===n && c.do!=='WORDS');
+    G.fill(a,ry,ww-1,26,n===bar?'select':'well');
+    if (edge) G.fill(a,ry+20,ww-1,6,/IN$/.test(edge.do)?CHCOL[ch]:'rec');
+    else if (active && n>q.bar && (!end || n<end.bar)) G.fill(a-1,ry+24,ww,2,CHCOL[ch]);
+    K.label('lo.seq.tick'+i,a,ry+11,ww-1,String(n+1),'white','small','center');
+  }
+  G.fill(left+Math.floor((step-first*16)*width/128),ry,2,26,'amber');
+  const read=(/** @type {number} */ px)=>C.exec('vid.scrub',{step:first*16+Math.max(0,Math.min(127,Math.floor((px-left)*128/width)))});
+  K.region(left,ry,width,26,{id:'lo.seq.ruler',cmd:'vid.scrub',cursor:'finger',tip:'Drag to preview a bar, then place a scene',down:read,move:read});
+}
 /** @param {Rect} b */
 function previewBox(b) {
   const tall=b.h>=260, pw=tall?b.w:Math.min(b.w-148,Math.floor(b.h*1.6));
@@ -381,33 +456,35 @@ function soloScene(b,scene) {
   LO.num('lo.try.bar',x+half+2,y+25,half,26,{label:'BAR',min:1,max:1000,get:()=>target.bar+1,set:v=>{target.bar=v-1;}});
   const edge=vid.cues(M.song).find(q=>q.ch===ch && q.bar===bar && q.do!=='WORDS');
   LO.btn('lo.try.place',x,y+53,w,26,{cmd:'vid.place',args:{...source,ch,bar},primary:true,icon:'filmMotion',
-    label:edge?/IN$/.test(edge.do)?'REPLACE CLIP':'EXIT HERE':'PLACE SCENE'});
+    label:edge?/IN$/.test(edge.do)?'REPLACE CLIP':edge.do==='CUT OUT'?'REPLACE EXIT':'EXIT HERE':'PLACE SCENE'});
   LO.btn('lo.try.copy',x,y+81,w-30,26,{cmd:'vid.layer',args:{...source,ch},icon:null,
     label:(saved?.variation?'COPY BASE ':'SET LAYER ')+(ch+1)});
   LO.btn('lo.try.close',x+w-28,y+81,28,26,{cmd:'vid.previewLoop',icon:'windowClose',label:'',tip:'Close the preview'});
 }
-LO.add({ key: 'vid', name: 'VID', icon: 'pVid', tab: 'more', hi: 'vid', tip: 'The VSE-88: the picture, its channels, cues, clips and items',
+LO.add({ key: 'vid', name: 'VID', icon: 'pVid', tab: 'more', hi: 'vid', tip: 'Make a scene, place it on a layer and mix it with the next picture',
   views: VIEWS.map(([key, name, , covers]) => ({ key, name, covers })),
   draw(r, p) {
     vid.syncPreview();
     const v = LO.viewOf('vid'), V0 = VIEWS.find(q => q[0] === v) || VIEWS[0];
     LO.btn('lo.back', r.x + 2, r.y + 1, 28, 26, { cmd: 'lo.card', args: { card: '' }, label: '' });
-    G.icon('pVid', r.x + 34, r.y + 6, 'ink', 'amber', 16); LO.title(r.x + 54, r.y + 14, 44, 'VID');
+    if (v==='sequence') LO.btn('lo.seq.solo',r.x+32,r.y+1,68,26,{cmd:'vid.solo',args:{ch:vid.ui().sel},label:'SOLO',icon:'vidSolo'});
+    else { G.icon('pVid', r.x + 34, r.y + 6, 'ink', 'amber', 16); LO.title(r.x + 54, r.y + 14, 44, 'VID'); }
     const tool = v === 'paint' ? A.paint.toolOf(A.paint.ui().tool) : null;
-    const toolW = tool ? Math.floor((r.w - 104) / 2) : 0;
+    const toolW = v==='sequence' && !vid.loopPreview()?.trial ? 74 : tool ? Math.floor((r.w - 104) / 2) : 0;
     LO.viewBtn('lo.vd.views', r.x + 102, r.y + 1, r.w - 104 - toolW, 'vid');
     if (tool) LO.btn('lo.pt.tools', r.x + r.w - toolW, r.y + 1, toolW - 2, 26, {
       cmd: 'lo.sheet', args: { kind: 'paintTools' }, label: tool.name, icon: tool.icon,
       leads: ['paint.tool', 'paint.pickup'], tip: 'Choose another drawing tool',
     });
     const b = { x: r.x, y: r.y + 29, w: r.w, h: r.h - 29 };
-    if (v==='chan' || v==='cues') {
+    if (v==='chan' || v==='cues' || v==='sequence') {
       if (vid.state==='OFF') vid.load();
       const trial=vid.loopPreview()?.trial;
-      if (trial && v==='cues') { clipTrial(b,trial); return; }
+      if (trial && v!=='chan') { clipTrial(b,trial); return; }
       const scene=vid.loopPreview()?.scene;
       if (scene && v==='chan') { soloScene(b,scene); return; }
     }
+    if (v==='sequence') return sequence(b);
     if (V0[0] === 'pic' && b.h < 260) { // (on its side: the picture on the left, a tap on it FULL SCREEN; the channels on the right)
       const pw = Math.min(Math.round(b.h * vid.W / vid.H), b.w - 150), ph = Math.round(pw * vid.H / vid.W);
       picture(b.x + 2, b.y, pw, ph);

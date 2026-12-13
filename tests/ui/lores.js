@@ -526,6 +526,54 @@ module.exports = (H, assert) => {
       Doc.load(saved); Object.assign(vid.ui(),ui); Object.assign(U.spl,spl); U.design.tool=tool; H.frames(2);
     }
   };
+  T['lo-res: VID Sequence places, trims and splices scenes directly on the touch ruler'] = async () => {
+    const vid=V.vid, saved=V.clone(M.song), ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load();
+      C.exec('vid.view',{value:5});
+      await lores(async()=>{
+        const button=name=>tapId('lo.seq.'+name);
+        const seek=step=>{const h=hit('lo.seq.ruler'); tap(h.x+(step+.4)*h.w/128,h.y+12); H.frames(2);};
+        LO.go('vid'); H.frames(2); assert.strictEqual(LO.viewOf('vid'),'sequence');
+        button('new'); row('NEW PAINT'); assert.strictEqual(LO.viewOf('vid'),'paint');
+        tapId('lo.vd.views'); row('SEQUENCE'); button('layer0'); button('solo');
+        assert(vid.chan(M.song,0).solo);
+        seek(0); button('scene'); row('PAINT 1');
+        const first=V.clone(M.song);
+        button('length'); tapId('lo.np.1'); tapId('lo.np.OK');
+        assert.strictEqual(vid.cues(M.song)[1].do,'CUT OUT'); assert.strictEqual(vid.cues(M.song)[1].bar,1);
+        seek(16); button('scene'); row('PAINT 1');
+        assert.strictEqual(vid.cues(M.song)[1].do,'CUT IN'); assert.strictEqual(vid.cues(M.song).length,2);
+        V.undo(); H.frames(2); assert.strictEqual(vid.cues(M.song)[1].do,'CUT OUT');
+        V.undo(); H.frames(2); assert.deepStrictEqual(M.song,first);
+        seek(32); assert.strictEqual(vid.previewStep(),32);
+        button('scene'); row('PAINT 1'); button('join'); row('DISSOLVE');
+        assert.strictEqual(vid.cues(M.song)[1].join,1);
+        button('mangle'); row('MIRROR'); H.frames(2); assert(vid.loopPreview()?.trial);
+        tapId('lo.trial.apply'); H.frames(2);
+        assert(vid.cues(M.song)[1].mangle && !vid.cues(M.song)[0].mangle);
+        C.exec('vid.cueWords',{bar:3,ch:0,value:'TITLE'}); H.frames(2);
+        seek(1);
+        const before=V.clone(M.song), length=hit('lo.seq.length'), [x,y]=H.center(length);
+        drag(length,x,y,x+12,y); H.frames(2);
+        assert(vid.cues(M.song)[2].bar>3 && vid.cues(M.song)[2].join);
+        assert.strictEqual(vid.cues(M.song)[1].do,'WORDS');
+        V.undo(); H.frames(2); assert.deepStrictEqual(M.song,before);
+        button('page1'); assert.strictEqual(vid.previewStep(),128);
+        button('page-1'); assert.strictEqual(vid.previewStep(),0);
+        button('layer2'); seek(16); button('scene'); row('PAINT 1');
+        assert(vid.cues(M.song).some(q=>q.bar===1 && q.ch===2 && q.slot===vid.cues(M.song)[0].slot));
+        button('bar'); for(const i of '1000') tapId('lo.np.'+i); tapId('lo.np.OK');
+        assert.strictEqual(vid.previewStep(),15984);
+        K.lint.clear(); K.cmdless.clear(); K.tipless.clear();
+        for (const [w,h] of [[320,200],[433,200],[320,568]]) {
+          LO.grid={w,h,d:2}; K.overlaps.clear(); K.bounds.clear(); H.frames(2);
+          assert.deepStrictEqual([...K.lint.keys(),...K.cmdless,...K.tipless,...K.overlapCheck(),...K.boundsCheck()],[]);
+        }
+      });
+    } finally { LO.grid=null; vid.stopPreview(); V.setSong(saved); U.vid=ui; H.frames(2); }
+  };
   T['lo-res: VID previews a saved scene before placing it by touch'] = async () => {
     const vid=V.vid, saved=V.clone(M.song), ui={...vid.ui()};
     try {

@@ -24,7 +24,6 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'track.eq': "a script's (SPL): an EQ band to a tenth, the corners and the mid's width that no knob has; the strip's knobs are PERFORM's EQ LOW ... on both",
   'design.*': "DESIGN, the patch editor: HI-RES's for now (with LO-RES, at the roadmap's end)",
   'go.design': "DESIGN: HI-RES's for now (with LO-RES, at the roadmap's end)",
-  'vid.scrub': "The bar ruler belongs to the large timeline. The small display plays individual cues.",
   'vid.showMusic': "The small display edits cues as a list. MUSIC overlays track rows on the large timeline.",
   'vid.prog': "a USER source's design: LO-RES picks it on the source page once the song has one, made on HI-RES's DESIGN (with DESIGN on LO-RES, at the roadmap's end)",
   'vid.fx': "a channel's effect design: LO-RES picks it on the source page once the song has one, made on HI-RES's DESIGN",

@@ -3,6 +3,20 @@
 'use strict';
 module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, C = window.S88C, vid = window.S88App.vid;
+  T['timeline: scene menu creates an independent scene and opens its editor'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid');
+      for (const [label,editor] of [['NEW PAINT','PAINT'],['NEW 3D','SOLID'],['NEW MOTION','MOTION']]) {
+        C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')}); H.frames(2);
+        H.clickId('vid.scenes'); H.frames(1);
+        const menu=H.K.menu, i=menu.opts.findIndex(o=>o.label===label);
+        assert(i>=0); H.K.menu=null; menu.set(i); H.frames(2);
+        assert.strictEqual(vid.VIEWS[vid.ui().view],editor);
+        assert.strictEqual(vid.cues(M.song).length,0);
+      }
+    } finally { V.setSong(start); H.U.vid=ui; H.frames(1); }
+  };
   T['timeline: the ruler seeks generators, bypasses feedback and keeps the live envelope'] = async () => {
     const before=V.clone(M.song), ui={...vid.ui()}, X=window.S88Vse;
     try {

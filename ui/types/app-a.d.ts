@@ -251,6 +251,8 @@ interface VidApi {
   pictureAt(s: Song, ch: number, pos: number): VidChannel & {variation?:VidMangle; elapsed?:number};
   mangleText(q:Pick<VidCue,"mangle">):string;
   sceneChoice(s:Song,slot:number):{label:string;icon:string;hint:string}|null;
+  newSceneMenu(): {label:string;icon:string;cmd:string;act:()=>void}[];
+  timelineVisible():boolean;
   sceneChoices(s:Song,ch:number,bar?:number):{label:string;icon:string;hint?:string;cmd:string;args:CommandArgs}[];
   mangleItems(k:number):MenuItem[];
   trialControls(trial:VidTrial):{key:string;label:string;min:number;max:number;def:number;get:()=>number;set:(v:number)=>void}[];

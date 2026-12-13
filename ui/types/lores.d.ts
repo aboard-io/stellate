@@ -44,6 +44,7 @@ interface LoValueHooks {
 }
 /** a value control's binding (C.bind's, and a label) */
 interface LoNumOpts {
+  pixelsPerStep?: number;
   get: () => number; set: (v: number) => void; min: number; max: number; def?: number; step?: number;
   fmt?: ((v: number) => string) | null; dest?: RouteDest | null; label?: string | null; tip?: string; cmd?: string; args?: CommandArgs;
   disabled?: boolean;
