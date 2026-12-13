@@ -331,6 +331,7 @@ LO.patternUses=places=>{
   return {cmd:'lo.sheet',args:{kind:'places',t,p},label:n ? n+' USE'+(n===1?'':'S') : 'PLACE…',icon:'pSong',tip:'Place this pattern, find it in the song or copy it for one section'};
 };
 LO.SHEETS.places=sh=>{
+  if (sh.mode==='panel') return {title:'APPLY TO ONE SECTION',items:window.S88App.panelPlaces()};
   const app=window.S88App,t=sh.t ?? U.track,p=sh.p ?? (V.patternIndex(U.track)),copy=sh.mode==='copy', share=sh.mode==='share';
   const places=app.patternPlaces(M.song,t,p);
   const rows=share ? app.patternDestinations(M.song,t,p) : app.placeItems(places,t,copy);
@@ -627,9 +628,12 @@ function notePanel(r) {
     return;
   }
   const choices=app.panelScope(view);
-  if (choices.length) rows.push({row:choices.map(btn=>({btn}))});
+  if (choices.length) rows.push({row:choices.map(btn=>({btn:btn.cmd==='menu.places' ?
+    {...btn,cmd:'lo.sheet',args:{kind:'places',mode:'panel'}} : btn}))});
+  const target=app.panelTarget(view);
+  const where=!view.only?'ALL USES':target<0?'CHOOSE SECTION':'SEC '+(target+1);
   const scope=view.study?'STUDY':(view.selection ? app.notesSel().length+' SELECTED' : 'ALL NOTES')+
-    (choices.length?' · '+(view.only?'SEC '+(Number(view.section)+1):'ALL USES'):'');
+    (choices.length?' · '+where:'');
   const icon=app.splIcon(U.spl.src);
   const inset=icon && G.iconSizes(icon).includes(12) && G.tw(view.title,'small')<=w-157 ? 15 : 0;
   if (icon && inset) G.icon(icon,x+77,y+1,'ink');

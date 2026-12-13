@@ -37,7 +37,7 @@
     {
       "name": "TOOLS",
       "where": "Beside NOTES or in the view menu on the small display",
-      "text": "Select a note with space after it. Open Tools and choose Ripple. The switches keep the original and add echoes. Turn off the first switch. Can you still hear where the beat began? Compare Original and Hear the ripples. Keep the ripples writes the change. When you open shared notes from Arrange, choose ALL USES or ONLY SECTION before keeping the edit. Close the panel to leave the notes alone.",
+      "text": "Select a note with space after it. Open Tools and choose Ripple. The switches keep the original and add echoes. Turn off the first switch. Can you still hear where the beat began? Compare Original and Hear the ripples. Keep the ripples writes the change. ALL USES changes every return. Choose ONE SECTION (SECTION on touch) and pick a bar range to change just that return. From Arrange, ONLY SECTION already names the section you opened. Close the panel to leave the notes alone.",
       "cmds": ["spl.panel", "spl.tool", "spl.control", "spl.action", "spl.scope"]
     },
     {

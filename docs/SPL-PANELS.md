@@ -44,6 +44,8 @@ The keyboard spans one C to the next, inclusive. The first key in the list light
 
 In Arrange, open a pattern that plays in several sections. Choose **Edit Notes**, then **Tools** and [Moving accents](../ui/spl/panels/accent.spl). Turn up Strength and compare the original with the preview.
 
+If you went straight to Notes, choose **One Section** (**Section** on touch). Look for the bar range you want. The same scene can appear twice. Pick the later range to change just its return. Moving a slider keeps that choice. You can change your mind until you keep the edit.
+
 **All uses** changes every return. Choose **Only section** to let this one stand out. The section number follows the cell you opened, even during playback. Close the preview and the sections still share a pattern. Keep the accents or save the alternating loop and Stellate makes the copy and the edit together. Undo once to rejoin the original.
 
 The editor supplies this choice automatically. The SPL file describes the edit once.

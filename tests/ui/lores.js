@@ -454,6 +454,30 @@ module.exports = (H, assert) => {
       });
     } finally { A.closePanel(); Object.assign(U.spl,saved); V.setSong(before); V.selectTrack(t); H.frames(1); }
   };
+  T['lo-res: SPL tools choose a private section without leaving the preview'] = async () => {
+    const A=window.S88App, before=V.clone(M.song), saved={...U.spl}, t=U.track;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      V.selectTrack(0); C.exec('spl.text',{value:''});
+      V.pattern().notes=V.clone(before.tracks.flatMap(tr=>tr.patterns).find(p=>p.notes.length).notes.slice(0,1));
+      Doc.load(V.clone(M.song));
+      C.exec('cell.set',{k:0,t:0,p:0}); C.exec('section.ghost',{k:0});
+      await lores(async()=>{
+        LO.go('notes'); view('notes','panel'); delete U.roll.editCell;
+        const base=json();
+        await C.exec('spl.tool',{name:'accent'}); H.frames(2);
+        const picker=K.hits.find(h=>h.cmd==='lo.sheet' && h.args.mode==='panel');
+        assert(picker); tap(...H.center(picker)); row('2  ');
+        assert.strictEqual(A.panelTarget(A.scriptPanel()),1);
+        assert.strictEqual(json(),base);
+        LO.scrollBy('lo.n.panel.Moving accents',1000); H.frames(2);
+        const save=K.hits.find(h=>h.cmd==='spl.action' && h.args.action==='loop');
+        assert(save); tap(...H.center(save));
+        assert.deepStrictEqual(A.patternPlaces(M.song,0,1).map(o=>o.k),[1]);
+        V.undo(); assert.strictEqual(json(),base);
+      });
+    } finally { A.closePanel(); Object.assign(U.spl,saved); V.setSong(before); V.selectTrack(t); H.frames(1); }
+  };
   T['lo-res: SPL note tools preview a selection, close, apply and undo by touch'] = async () => {
     const A=window.S88App, before=V.clone(M.song), saved={...U.spl}, t=U.track;
     try {

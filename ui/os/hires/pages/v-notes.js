@@ -312,7 +312,11 @@ function draw(r) {
     const scope = panel.study ? 'Study' : panel.selection ? sel(ctx).length + ' selected' : 'Whole pattern';
     const choices=app.panelScope(panel);
     G.text(c.x+6,ty+35,choices.length?scope:scope+'   ·   Choose Close to return to the lanes.','ink','ui');
-    choices.forEach((choice,i)=>K.button('pat.scope'+i,c.x+124+112*i,ty+26,110,18,{...choice,font:'small'}));
+    choices.forEach((choice,i)=>{
+      const id='pat.scope'+i, left=c.x+124+112*i;
+      if (choice.cmd==='menu.places') K.menuButton(id,left,ty+26,110,18,{...choice,font:'small',menuW:268,items:app.panelPlaces});
+      else K.button(id,left,ty+26,110,18,{...choice,font:'small'});
+    });
   }
   // the zoom
   const zf = K.flow(c.x + c.w - (panel ? 236 : 0) - 4 * 21, ty + 26, 1), zy = ty + 26;

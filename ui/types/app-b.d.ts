@@ -393,6 +393,8 @@ interface S88AppApi {
   refreshPicture(draft:PictureDraft):Promise<void>;
   showTouchPanel():void;
   panelScope(view:ScriptPanel):ButtonOpts[];
+  panelPlaces():PatternPlaceItem[];
+  panelTarget(view:ScriptPanel):number;
   panelAction(view:ScriptPanel,i:number):ButtonOpts;
   panelRoll(view:ScriptPanel):ReturnType<S88AppApi['consolePreview']>;
   scriptPanel(): ScriptPanel | null;
@@ -658,7 +660,7 @@ interface CycleReview {
   k: number; saved: Sub; proposed: Sub; use: boolean[]; different: boolean[]; token: number;
 }
 interface ScriptPanel {
-  section?:number; only?:boolean;
+  section?:number; only?:boolean; target?:Section;
   study:boolean;
   levels: {before:number; after:number}[];
   revising: boolean; review?: CycleReview;

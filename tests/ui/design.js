@@ -546,6 +546,41 @@ module.exports = (H, assert) => {
       assert.strictEqual(json(M.song),before);
     } finally { K.dialog=null; A.closePanel(); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['design: SPL direct Notes preview picks a section by bar range and refuses a stale target'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, track=U.track, t=1;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(t);
+      V.pattern().notes=V.clone(start.tracks.flatMap(tr=>tr.patterns).find(p=>p.notes.length>=3).notes.slice(0,3));
+      Doc.load(V.clone(M.song));
+      C.exec('cell.set',{k:0,t,p:0}); C.exec('section.ghost',{k:0});
+      H.page('notes'); delete U.roll.editCell;
+      C.exec('spl.text',{value:''});
+      const before=json(M.song), count=Doc.history.length;
+      await C.exec('spl.tool',{name:'accent'});
+      lints('direct picker');
+      assert(!C.when('spl.scope',{only:true,k:2}));
+      H.clickId('pat.scope1'); H.frames(2);
+      assert.strictEqual(K.menu.opts.length,2);
+      assert.match(K.menu.opts[1].hint,/BARS/);
+      H.click(...H.center(K.hits.find(h=>h.menuItem===1))); H.frames(2);
+      await C.exec('spl.control',{key:'amount',value:-30});
+      const view=A.scriptPanel();
+      assert(view.only); assert.strictEqual(A.panelTarget(view),1);
+      assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,count);
+      C.exec('section.remove',{k:1});
+      assert(!C.when('spl.action',{action:'apply'}));
+      assert(!C.when('spl.action',{action:'loop'}));
+      Doc.undo();
+      assert.strictEqual(json(M.song),before);
+      C.exec('spl.scope',{only:true,k:1});
+      await C.exec('spl.action',{action:'apply'});
+      assert.strictEqual(Doc.history.length,count+1);
+      assert.strictEqual(window.S88Edits.sceneOf(M.song,0).pats[t],0);
+      assert.notStrictEqual(window.S88Edits.sceneOf(M.song,1).pats[t],0);
+      assert.strictEqual(json(V.pattern().notes),json(view.preview));
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+    } finally { A.closePanel(); Object.assign(U.spl,saved); U.track=track; U.roll.sel=[]; Doc.load(start); H.frames(1); }
+  };
   T['design: SPL section scope isolates notes or a loop and restores the shared selection on undo'] = async () => {
     const start=V.clone(M.song), saved={...U.spl}, track=U.track, t=1;
     try {
