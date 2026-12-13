@@ -348,6 +348,7 @@ interface MenuItem {
 type MenuOpt = string | MenuItem;
 /** the menu open (K.menu) */
 interface KitMenu {
+  onDoubleClickOutside?: (x:number,y:number)=>void;
   action?: { icon: string; tip: string; act(): void };
   id: string; x: number; y: number; w: number;
   opts: MenuOpt[];

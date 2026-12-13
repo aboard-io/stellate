@@ -57,7 +57,7 @@ A.sceneGuide = (s,k) => {
   };
 };
 const SIDE = 152;
- // the panel on the right (RECORD, SMOOTH, the master, the TRANSITION)
+ // width of SONG ORDER and the PERFORM panel
 const BW = [8, 16, 32];
 const view = { gw: 600, total: 64 };
  // the timeline's width and length, from the last frame (the scroll commands keep to them)
@@ -80,6 +80,15 @@ function validScore(a) {
       (a.steps.length === 1 || (s.op !== 'AUTO' && s.op !== 'SPLICER')));
 }
 A.txIcon = (/** @type {string} */ m) => TX_ICON[m] || 'right';
+// Both displays choose the transition on this particular use of the scene.
+A.transitionChoices=k=>{
+  const tr=M.song.sections[k]?.transition;
+  return {
+    modes:[{cmd:'section.transition',args:{k,mode:''},label:'NONE',icon:'del',on:!tr},
+      ...M.REMIX_MODES.map(mode=>({cmd:'section.transition',args:{k,mode},label:mode,icon:A.txIcon(mode),on:tr?.mode===mode}))],
+    lengths:tr?M.REMIX_LENGTHS.map((label,value)=>({cmd:'section.txLen',args:{k,value},label,icon:null,on:tr.length===label})):[]
+  };
+};
 C.defs('arrange', [
   // the transition track (Paul, 2026-12-12: "I think you should have a transition track where transitions can be added
   // to arrangements"): a section's TRANSITION, the DSP-88's, run over its last bars into the next as the song plays

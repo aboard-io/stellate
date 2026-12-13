@@ -7,7 +7,7 @@
     "Try one change. In a new song, choose EDIT NOTES below the first section. Draw two notes and press Play. Go back to ARRANGE and choose COPY SCENE (COPY on the small display). Both sections use the same notes. Choose COPY NOTES for section 2 and move the last note. Listen for the change as the second section begins.",
     "A section puts a scene in the song for a number of bars. A short pattern loops to fill those bars. The same scene can return anywhere. An outline means you have heard this scene before.",
     "ARRANGE has two views, chosen at the top right. ARRANGE shows the song along the bars. PERFORM shows each track as a row of bars you move by hand while the song plays, and records those moves if you ask it to.",
-    "In both views the panel on the right holds RECORD, how a move plays and how smooth it is, the master's levels and the TRANSITION pads. It stays there whichever view you choose."
+    "On the large display, SONG ORDER lists each section and its starting bar. Choose a row to bring it into view, then use EARLIER or LATER to move it. PLAY FROM HERE starts at the selected section. Switch to PERFORM for live transition pads, recording and master levels."
   ],
   "areas": [
     {
@@ -31,13 +31,13 @@
     {
       "name": "SCENES",
       "where": "the row under the ruler",
-      "text": "The sections, in order, each as long as its bars. Click one to play from it; drag it to move it; drag the grip on its right edge to make it longer or shorter; double-click to rename its scene; right-click for its menu. On the left: SCENES (launch any scene), ADD (put a scene at the end, four bars) and + (keep what plays now as a new scene).",
+      "text": "In ARRANGE, click a scene heading to choose a transition, play from there or rename the scene. Double-click to rename. Drag the heading to move the section. Drag its right edge to change the length. Right-click for scene options. On the small display, tap the scene name and choose EDIT SECTION to change its patterns. In PERFORM, a click launches the scene immediately.",
       "cmds": ["section.select", "section.move", "section.bars", "section.launch", "menu.section", "scene.rename", "scene.color", "scene.delete", "menu.scenes", "scene.launch", "menu.toSong", "section.append", "scene.capture"]
     },
     {
       "name": "TRANSITIONS",
       "where": "the row under the scenes, over the chords (ARRANGE view)",
-      "text": "Click the row under a section and choose BREATH. Open that cell again and choose EDIT SPL. Change PICKUP to REST, then alternate SONG and DRAFT. Hear how the extra beat of silence changes the next entrance. RUN keeps the edit. Undo puts the pickup back. NONE removes a move. The TRANSITIONS button suggests moves for sections that have none.",
+      "text": "Click a scene heading and choose BREATH. Click the heading again and choose EDIT SPL. Change PICKUP to REST, then alternate SONG and DRAFT. Hear how the extra beat of silence changes the next entrance. RUN keeps the edit. Undo puts the pickup back. NONE removes a move. The TRANSITIONS button suggests moves for sections that have none.",
       "cmds": ["section.transition", "section.txLen", "section.autoTx"]
     },
     {
@@ -60,13 +60,13 @@
     },
     {
       "name": "THE MOVES",
-      "where": "the panel on the right, at the top",
+      "where": "the top of the right panel in PERFORM",
       "text": "RECORD writes your moves into the playing pattern as lanes (option-drag does the opposite, for one move), and the square stops every move. ONCE, LOOP and PING-PONG say how a move plays; JUMP to 8 BARS, how long it takes to get there. LATCH keeps a move where you let go; HOLD puts it back. Under them: OUT and the three effect returns.",
       "cmds": ["perform.record", "perform.stop", "perform.play", "perform.smooth", "perform.hold", "perform.master"]
     },
     {
       "name": "TRANSITION",
-      "where": "the panel on the right, below the moves",
+      "where": "the right panel in PERFORM, below the moves",
       "text": "Set LEN to one bar and press BREATH. Listen for two beats of music, a gap, then a pickup into the next scene. Try BRAKE for a tape stop and a beat of silence. LATCH waits for the last bars. HOLD repeats the move while you press. ON picks the whole mix or one track. MIX blends it with the original.",
       "cmds": ["remix.pad", "remix.len", "remix.hold", "remix.target", "remix.mix", "remix.slice", "remix.edit", "remix.amount", "remix.seed", "remix.dice"]
     }
@@ -98,7 +98,7 @@
     },
     {
       "title": "Play a transition",
-      "steps": ["While the song plays, set LEN and ON in the TRANSITION panel: 2 BARS for the last two bars of the scene.", "Click a pad, STUTTER for one: it waits, then plays the scene's last two bars, and the next scene starts clean.", "Choose HOLD to have pads run at once, only while you hold them."]
+      "steps": ["In PERFORM, while the song plays, set LEN and ON in the TRANSITION panel: 2 BARS for the last two bars of the scene.", "Click a pad, STUTTER for one: it waits, then plays the scene's last two bars, and the next scene starts clean.", "Choose HOLD to have pads run at once, only while you hold them."]
     }
   ]
 }

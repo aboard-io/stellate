@@ -143,7 +143,15 @@ K.pointerDown = (x, y, e = {}) => {
   K.tipHide = true;
   const h = K.find(x, y);
   if (K.edit && (!h || (h.id !== K.edit.id && !h.keepEdit))) K.commitEdit(); // (LO-RES's keyboard types into the field: it keeps it)
-  if (K.menu && (!h || h.layer < 1)) { K.menu = null; return; } // a click outside a menu just closes it
+  if (K.menu && (!h || h.layer < 1)) {
+    const repeat=K.menu.onDoubleClickOutside;
+    K.menu=null;
+    // A control with both a click menu and a double-click action can
+    // recognise the second press on its own bounds without click-through.
+    if (repeat && !e.button && K.now()-lastDown.t<400) repeat(x,y);
+    lastDown={id:'',t:0};
+    return;
+  }
   if (K.transient && !(x >= K.transient.x && x < K.transient.x + K.transient.w && y >= K.transient.y && y < K.transient.y + K.transient.h)) { const t = K.transient; K.transient = null; t.close(); }
   if (K.tapHook && K.tapHook(h, x, y, e)) return; // LO-RES: the info mode takes the tap (it says what the thing does)
   if (!h) return;

@@ -6,8 +6,7 @@
 // playhead. Left and right on a wheel or a trackpad (or shift and the wheel) scroll the timeline, always; everything
 // along it is drawn inside it, never over the names or past its edge. Two views (14.3): ARRANGE, and PERFORM, where each
 // track's row is its header and its performance bars (the SET) beside the patterns going by, a row opens to all of its
-// controls, and the scenes are tiles to launch. In both, the panel on the right: RECORD, how gestures play, SMOOTH,
-// the master's bars and the TRANSITION.
+// controls, and the scenes are tiles to launch. ARRANGE shows the song order. PERFORM keeps the live controls.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -54,6 +53,63 @@ C.defs('arrange', [
   
 ]);
 
+// The order list addresses sections, including each linked use of a scene.
+let lastSection=-1;
+/** @param {number} x @param {number} y @param {number} w @param {number} h
+ * @param {number} at @param {number[]} starts @param {number} playing */
+function orderPanel(x,y,w,h,at,starts,playing) {
+  const s=M.song, rows=s.sections, section=rows[at];
+  G.bevel(x,y,w,h,true,'g12');
+  G.frame(x-1,y-1,w+2,h+2,'g5');
+  x+=5; w-=10; y+=5; h-=10;
+  K.label('order.title',x,y+7,w,'SONG ORDER','ink','head');
+  K.label('order.total',x,y+24,w,E.songBars(s)+' BARS','g4','small');
+  K.label('order.bars',x,y+24,w,'START','g4','small','right');
+  const rowH=19, visible=Math.floor((h-178)/rowH), lh=visible*rowH+1;
+  const scroll=K.scrolls['order.list'] ||= {v:0};
+  if (lastSection!==at) {
+    if (at<scroll.v || at>=scroll.v+visible) scroll.v=Math.max(0,at-Math.floor(visible/2));
+    lastSection=at;
+  }
+  K.list('order.list',x,y+34,w,lh,{n:rows.length,rowH,sel:at,scroll,cmd:'section.select',
+    tip:k=>'Go to '+(E.sceneOf(s,k)?.name || 'scene')+' at bar '+(starts[k]+1),
+    click:k=>C.exec('section.select',{k,show:true}),
+    draw:(k,l,t,width,height,hv,sel)=>{
+      const scene=E.sceneOf(s,k), ink=sel?'white':'ink', mid=t+height/2;
+      const colour=scene?.color && G.C[scene.color]?scene.color:'select';
+      const live=playing>=starts[k] && playing<(starts[k+1]??E.songBars(s));
+      if (live) G.icon('play',l+2,t+3,ink,null,12);
+      else if (E.isGhost(s,k)) G.frame(l+4,t+5,8,9,colour,2);
+      else G.fill(l+4,t+5,8,9,colour);
+      K.elide('order.name'+k,l+16,mid,width-51,scene?.name || 'SCENE',ink,'small');
+      K.elide('order.start'+k,l+width-34,mid,31,String(starts[k]+1),ink,'small','right');
+    }});
+  if (!section) return;
+  const i=E.sceneIndex(s,section.scene), uses=E.sceneSections(s,at).length;
+  let top=y+lh+41;
+  K.elide('order.current',x,top+6,w,(at+1)+'  '+(s.scenes[i]?.name || 'SCENE'),'ink','ui');
+  top+=19;
+  K.button('order.play',x,top,w,21,{cmd:'section.launch',args:{k:at},label:'PLAY FROM HERE',iconSize:12,primary:true,font:'small'});
+  top+=25;
+  const half=(w-2)/2;
+  for (const d of [-1,1]) {
+    const to=at+d;
+    K.button(d<0?'order.earlier':'order.later',x+(d<0?0:half+2),top,half,19,
+      {cmd:'section.move',args:{k:at,to},label:d<0?'EARLIER':'LATER',font:'small',icon:null,
+        click:()=>{ C.exec('section.move',{k:at,to}); C.exec('section.select',{k:to,show:true}); }});
+  }
+  top+=23;
+  K.label('order.length',x,top+9,35,'BARS','ink','small');
+  const size=Math.floor((w-35)/4);
+  [1,2,4,8].forEach((bars,j)=>K.button('order.len'+bars,x+35+j*size,top,size-2,18,
+    {cmd:'section.bars',args:{k:at,bars},label:String(bars),icon:null,on:section.bars===bars,tip:'Set this section to '+bars+(bars===1?' bar':' bars')}));
+  top+=23;
+  K.button('order.rename',x,top,half,19,{cmd:'scene.rename',args:{i},label:'RENAME',font:'small',icon:null});
+  K.button('order.colour',x+half+2,top,half,19,{cmd:'scene.color',args:{i},label:'COLOR',font:'small',icon:null});
+  const end=starts[at]+section.bars*(section.repeat||1);
+  K.elide('order.shared',x,top+30,w,(uses>1?'LINKED  ':'')+(end===starts[at]+1?'BAR '+end:'BARS '+(starts[at]+1)+'–'+end),'g4','small');
+}
+
 /** @param {Rect} r */
 function draw(r) {
   const s = M.song;
@@ -75,7 +131,7 @@ function draw(r) {
   K.button('song.follow', r.x + zx + 52, hy, 26, 18, { cmd: 'arrange.follow', label: '' });
   V.trackTools(r.x + zx + 90, hy, 18); // (the tracks are the rows: no list beside the page)
   K.tabs('song.view', r.x + r.w - 126, hy, VIEWS.length * 60 - 2, 18, VIEWS.map((vw, v) => ({ id: 'song.view.' + v, cmd: 'arrange.view', args: { v }, icon: null })), { col: 'select', font: 'small' });
-  V.perfPanel(c0.x + c0.w - SIDE + 2, c.y, SIDE - 8, c.h - 6);
+  if (perf) V.perfPanel(c0.x + c0.w - SIDE + 2, c.y, SIDE - 8, c.h - 6);
   // ---- the timeline: its viewport is gx..gx+gw; everything along it is clipped to that
   const labW = perf ? 6 + V.PERF_HEAD + V.PERF_W : 168, gx = c.x + labW, gw = c.w - labW - 6, bw = BW[U.arrange.zoom], visBars = gw / bw;
   const total = Math.max(E.songBars(s) + 8, Math.ceil(visBars));
@@ -85,6 +141,7 @@ function draw(r) {
   let pb = M.heardSteps() / 16; // (as heard: the PDC's delay behind the transport)
   if (songPlaying && T.mode !== 'SONG') { const sc = s.scenes[M.status && M.status.scene >= 0 ? M.status.scene : s.curScene] || {}, k = s.sections.findIndex(x => x.scene === sc.id);
     pb = k < 0 ? -1 : starts0[k] + pb % Math.max(1, s.sections[k].bars * (s.sections[k].repeat || 1)); }
+  if (!perf) orderPanel(c0.x+c0.w-SIDE+2,c.y,SIDE-8,c.h-6,at,starts0,songPlaying?pb:-1);
   if (songPlaying && U.arrange.follow && K.now() - (U.arrange.manualAt || -1e9) > 2000 && (pb < U.arrange.scroll || pb > U.arrange.scroll + visBars - 1)) scrollTo(Math.floor(pb) - 1);
   U.arrange.scroll = clamp(U.arrange.scroll, 0, Math.max(0, total - visBars));
   const b0 = U.arrange.scroll, bx = (/** @type {number} */ b) => gx + (b - b0) * bw, first = Math.floor(b0), last = Math.ceil(b0 + visBars);
@@ -153,20 +210,51 @@ function draw(r) {
   const secAt = (/** @type {number} */ mx) => { const b = (mx - gx) / bw + b0; for (let k = 0; k < s.sections.length; ++k) if (b >= starts[k] && b < starts[k] + s.sections[k].bars * (s.sections[k].repeat || 1)) return k; return -1; };
   const secMenu = (/** @type {number} */ k, /** @type {number} */ mx, /** @type {number} */ my) => { const i = E.sceneIndex(s, s.sections[k].scene), items = [{ cmd: 'section.launch', args: { k } }, { cmd: 'scene.rename', args: { i } }, { cmd: 'scene.color', args: { i } }, { cmd: 'section.ghost', args: { k } }, { cmd: 'section.copy', args: { k } }, { cmd: 'section.unlink', args: { k } }, { cmd: 'section.remove', args: { k } }, { cmd: 'scene.delete', args: { i } }];
     C.exec('section.select', { k }); C.exec('menu.section', { open: () => K.openMenu('song.secmenu', mx, my + 4, 200, items.map(it => Object.assign(C.itemOpts(it.cmd, it.args), it)), -1, j => C.exec(items[j].cmd, items[j].args), null, 'menu.section') }); };
+  const txMenu = (/** @type {number} */ k, /** @type {number} */ mx) => {
+    const tr=s.sections[k].transition, choices=window.S88App.transitionChoices(k);
+    /** @type {MenuItem[]} */
+    const items=[{sep:true,label:'TRANSITION OUT'},...choices.modes];
+    if (tr) items.splice(1, 0, { cmd: 'spl.open', args: { name: 'transitions/' + (tr.steps ? 'current' : tr.mode.toLowerCase().replace(/ /g, '-')) }, label: 'EDIT SPL', icon: 'pencil' });
+    if (tr) items.push({sep:true,label:'OVER THE LAST'},...choices.lengths);
+    items.unshift({cmd:'section.launch',args:{k},label:'PLAY FROM HERE',icon:'play'},
+      {cmd:'scene.rename',args:{i:E.sceneIndex(s,s.sections[k].scene)},label:'RENAME SCENE',icon:'rename'});
+    // Keep the two menu columns balanced even when the duration group appears.
+    items.splice(Math.ceil(items.length/2),0,{sep:true,label:'TRANSITIONS'});
+    const full = items.map(it => it.cmd === 'spl.open' ? { ...it, tip: 'Edit ' + (tr?.title || tr?.mode) + ' in Design' } : it.cmd ? Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it) : it);
+    K.openMenu('song.txmenu', mx, sy + sh + 2, 186, full, full.findIndex(it => /** @type {any} */ (it).on && /** @type {any} */ (it).cmd === 'section.transition'), i => {
+      const it = full[i]; if (!it?.cmd) return;
+      if (it.cmd !== 'spl.open') { C.exec(it.cmd, it.args); return; }
+      const edit = () => {
+        C.exec('section.select', { k });
+        C.exec('go.design');
+        C.exec('spl.open', it.args);
+      };
+      if (!U.spl.src.trim()) edit();
+      else K.ask({ title: 'EDIT TRANSITION', icon: 'pencil', text: 'Replace the text currently in Script? Your song will stay as it is until you run the new script.',
+        buttons: [{ label: 'CANCEL', act: () => {} }, { label: 'OPEN', act: edit }] });
+    }, 2);
+  };
   const nearEdge = (/** @type {number} */ mx) => { const b = (mx - gx) / bw + b0; return s.sections.some((x, k) => Math.abs(b - (starts[k] + x.bars * (x.repeat || 1))) * bw < 6); };
   const overEdge = K.mouse.y >= sy && K.mouse.y < sy + sh && K.mouse.x >= gx && K.mouse.x < gx + gw && nearEdge(K.mouse.x);
-  K.region(gx, sy, gw, sh, { id: 'song.scenes', cursor: overEdge ? 'ew' : 'hand', cmds: ['section.select', 'section.move', 'section.bars', 'section.launch', 'scene.rename', 'menu.section', 'arrange.scroll'],
+  K.region(gx, sy, gw, sh, { id: 'song.scenes', cursor: overEdge ? 'ew' : 'hand', cmds: ['section.select', 'section.move', 'section.bars', 'section.launch', 'scene.rename', 'menu.section', 'arrange.scroll', 'section.transition', 'section.txLen', 'spl.open', 'go.design'],
     tip: perf ? 'Sections. Click one to play from it'
-      : 'Sections. Click to play from one, drag to move, drag the right edge to resize',
-    // a click (not a drag, not on the grip): the song from there, or its scene looped while one loops. The click
-    // chooses it too (the buttons above act on the chosen one); a double-click renames its scene (its second click
-    // is the double-click's alone: it does not play again)
-    up: (mx, my, d) => { if (d && !d.moved && d.sec != null && d.mode === 'move') C.exec('section.launch', { k: d.sec }); },
-    down: (mx, my, e) => { const k = secAt(mx), d = /** @type {KitDrag} */ (K.drag); if (k < 0) return; if (e && e.button === 2) { K.drag = null; secMenu(k, mx, my); return; } C.exec('section.select', { k }); d.sec = k; const end = bx(starts[k] + s.sections[k].bars); d.mode = mx > end - 6 ? 'stretch' : 'move'; d.bars0 = s.sections[k].bars; d.h.cursorDrag = d.mode === 'stretch' ? 'ew' : 'hand'; },
+      : 'Click for transitions or playback. Drag to move, or drag the right edge to resize.',
+    up: (mx, my, d) => {
+      if (!d || d.moved || d.sec==null || d.mode!=='move') return;
+      if (perf) C.exec('section.launch',{k:d.sec});
+      else {
+        const k=d.sec, i=E.sceneIndex(s,s.sections[k].scene);
+        txMenu(k,mx);
+        if (K.menu) K.menu.onDoubleClickOutside=(x,y)=>{
+          if (y>=sy && y<sy+sh && Math.abs(x-mx)<6 && secAt(x)===k) C.exec('scene.rename',{i});
+        };
+      }
+    },
+    down: (mx, my, e) => { const k = secAt(mx), d = /** @type {KitDrag} */ (K.drag); if (k < 0) return; if (e && e.button === 2) { K.drag = null; secMenu(k, mx, my); return; } C.exec('section.select', { k }); d.sec = k; const end = bx(starts[k] + s.sections[k].bars*(s.sections[k].repeat || 1)); d.mode = mx > end - Math.min(6,(end-bx(starts[k]))/2) ? 'stretch' : 'move'; d.bars0 = s.sections[k].bars; d.h.cursorDrag = d.mode === 'stretch' ? 'ew' : 'hand'; },
     move: mx => { const d = /** @type {KitDrag} */ (K.drag); if (d.sec == null || !d.moved) return; const merge = { merge: 'drag:' + d.t0 };
-      if (d.mode === 'stretch') C.exec('section.bars', { k: d.sec, bars: d.bars0 + Math.round((mx - d.x0) / bw) }, merge);
+      if (d.mode === 'stretch') C.exec('section.bars', { k: d.sec, bars: d.bars0 + Math.round((mx - d.x0) / (bw*(s.sections[d.sec].repeat || 1))) }, merge);
       else { const k = secAt(mx); if (k >= 0 && k !== d.sec) { C.exec('section.move', { k: d.sec, to: k }, merge); d.sec = k; } } },
-    dbl: mx => { const k = secAt(/** @type {number} */ (mx)); if (k >= 0) C.exec('scene.rename', { i: E.sceneIndex(s, s.sections[k].scene) }); },
+    dbl: mx => { const k = secAt(/** @type {number} */ (mx)); if (k >= 0) { K.menu=null; C.exec('scene.rename', { i: E.sceneIndex(s, s.sections[k].scene) }); } },
     wheel: vwheel, hwheel });
   y += sh + 2;
   // the transition track: each section's TRANSITION over its last bars, into the next; a click on a section's place in
@@ -185,29 +273,9 @@ function draw(r) {
       if (w0 > 40) K.elide('song.txn' + k, x0 + 18, ty + th / 2, w0 - 22, tr.title || tr.mode, 'ink', 'small');
     });
     G.unclip();
-    const txAt = (/** @type {number} */ mx) => { const b = (mx - gx) / bw + b0; for (let k = 0; k < s.sections.length; ++k) if (b >= starts[k] && b < starts[k] + s.sections[k].bars * (s.sections[k].repeat || 1)) return k; return -1; };
-    const txMenu = (/** @type {number} */ k, /** @type {number} */ mx) => {
-      const tr = s.sections[k].transition, items = /** @type {MenuItem[]} */ ([{ sep: true, label: 'INTO THE NEXT SECTION' }, { cmd: 'section.transition', args: { k, mode: '' }, label: 'NONE', icon: 'del' }]
-        .concat(M.REMIX_MODES.map((/** @type {string} */ m) => ({ cmd: 'section.transition', args: { k, mode: m }, label: m, icon: window.S88App.txIcon(m), on: !!tr && tr.mode === m }))));
-      if (tr) items.splice(1, 0, { cmd: 'spl.open', args: { name: 'transitions/' + (tr.steps ? 'current' : tr.mode.toLowerCase().replace(/ /g, '-')) }, label: 'EDIT SPL', icon: 'pencil' });
-      if (tr) items.push({ sep: true, label: 'OVER THE LAST' }, ...M.REMIX_LENGTHS.map((/** @type {string} */ l, /** @type {number} */ i) => ({ cmd: 'section.txLen', args: { k, value: i }, label: l, icon: null, on: tr.length === l })));
-      const full = items.map(it => it.cmd === 'spl.open' ? { ...it, tip: 'Edit ' + (tr?.title || tr?.mode) + ' in Design' } : it.cmd ? Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it) : it);
-      K.openMenu('song.txmenu', mx, ty + th + 2, 180, full, full.findIndex(it => /** @type {any} */ (it).on && /** @type {any} */ (it).cmd === 'section.transition'), i => {
-        const it = full[i]; if (!it?.cmd) return;
-        if (it.cmd !== 'spl.open') { C.exec(it.cmd, it.args); return; }
-        const edit = () => {
-          C.exec('section.select', { k });
-          C.exec('go.design');
-          C.exec('spl.open', it.args);
-        };
-        if (!U.spl.src.trim()) edit();
-        else K.ask({ title: 'EDIT TRANSITION', icon: 'pencil', text: 'Replace the text currently in Script? Your song will stay as it is until you run the new script.',
-          buttons: [{ label: 'CANCEL', act: () => {} }, { label: 'OPEN', act: edit }] });
-      }, 2);
-    };
     K.button('song.autotx', c.x + 2, ty, gx - c.x - 6, th, { cmd: 'section.autoTx', label: 'TRANSITIONS', icon: null, font: 'small', flat: true });
     K.region(gx, ty, gw, th, { id: 'song.tx', cursor: 'finger', cmds: ['section.transition', 'section.txLen', 'spl.open', 'section.select', 'go.design'], tip: 'Transitions: click a section to run one over its last bars into the next',
-      click: mx => { const k = txAt(/** @type {number} */ (mx)); if (k >= 0) txMenu(k, /** @type {number} */ (mx)); } });
+      click: mx => { const k = secAt(/** @type {number} */ (mx)); if (k >= 0) { C.exec('section.select',{k}); txMenu(k, /** @type {number} */ (mx)); } } });
     y += th + 2;
   }
   // the chord lane: each section's scene's chords; a chord picked opens its editor under the lane (ARRANGE view)

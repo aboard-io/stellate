@@ -825,6 +825,7 @@ interface S88ScreenApi {
 }
 
 interface S88AppApi {
+  transitionChoices(k:number):{modes:TransitionChoice[];lengths:TransitionChoice[]};
   txIcon(mode: string): string;
   loopsWanted(): SongLoop[];
   sampleOp(): { base: Path; k: number; op: Operator; patch: Patch } | null;
@@ -836,3 +837,5 @@ interface S88AppApi {
     ERAS: { id: string; tip: string; interp: number; codec: number; bits: number; rate: number; law: number }[];
   };
 }
+
+interface TransitionChoice {cmd:string;args:CommandArgs;label:string;icon:string|null;on:boolean}

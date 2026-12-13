@@ -1521,10 +1521,16 @@ module.exports = (H, assert) => {
       tapId('lo.tab.arrange'); assert.strictEqual(U.page, 'arrange'); view('arrange', 'song'); U.lo.scr['lo.ar.list'] = { y: 0, v: 0 }; H.frames(1);
       const s = M.song, n = s.sections.length; assert(n >= 2); U.arrange.at = 0; H.frames(1);
       const c0 = H.calls.length; tapId('lo.ar.s1'); assert.strictEqual(U.arrange.at, 1, 'a tap chooses');
+      assert.strictEqual(U.lo.sheet.kind,'sceneActions');
+      assert(!H.calls.slice(c0).some(c=>c[0]==='locate'));
+      row('SLOWDOWN'); assert.strictEqual(M.song.sections[1].transition.mode,'SLOWDOWN');
+      tapId('lo.ar.s1'); row('LENGTH'); row('2 BARS'); assert.strictEqual(M.song.sections[1].transition.length,'2 BARS');
+      tapId('lo.ar.s1'); row('NONE'); assert(!M.song.sections[1].transition);
+      tapId('lo.ar.s1'); row('PLAY FROM HERE');
       assert(V.chart().state === 'PLAYING' && H.calls.slice(c0).some(c => c[0] === 'locate' && c[1] === 1), 'and plays the song from it'); C.exec('transport.stop'); await H.tick(2);
       const g = hit('lo.ar.g1'), [gx, gy] = H.center(g), b0 = s.sections[1].bars; H.drag(gx, gy, gx + 40, gy, 6, touch); assert.strictEqual(M.song.sections[1].bars, b0 + 5, 'the grip: ' + b0 + ' -> ' + M.song.sections[1].bars); V.undo();
       const sc0 = M.song.sections[0].scene, h0 = hit('lo.ar.h0'), [hx, hy] = H.center(h0); H.drag(hx, hy, hx, hy + 30, 6, touch); assert.strictEqual(M.song.sections[1].scene, sc0, 'the handle moved it down one'); V.undo();
-      tapId('lo.ar.s1'); assert.strictEqual(LO.viewOf('arrange'), 'section', 'again: it opens');
+      tapId('lo.ar.s1'); row('EDIT SECTION'); assert.strictEqual(LO.viewOf('arrange'), 'section', 'again: it opens');
       U.lo.scr['lo.ar.sec'] = { y: 140, v: 0 }; H.frames(1); const t = 0, cellBtn = K.hits.find(h => h.cmd === 'lo.sheet' && h.args && h.args.kind === 'cell' && h.args.t === t && h.h >= 20); tap(...H.center(cellBtn));
       assert.strictEqual(U.lo.sheet.kind, 'cell'); row('REST'); const sc = window.S88Edits.sceneOf(M.song, 1); assert.strictEqual(sc.pats[t], -1, 'the track rests there'); V.undo();
       view('arrange', 'scenes'); const i = (M.song.curScene + 1) % 3; U.lo.scr['lo.sc.list'] = { y: 0, v: 0 }; H.frames(1); tapId('lo.sc.' + i); assert.strictEqual(M.song.curScene, i, 'stopped, it is the scene you are on');
@@ -2285,7 +2291,7 @@ module.exports = (H, assert) => {
       tapId('lo.tab.arrange'); view('arrange', 'song'); U.lo.scr['lo.ar.list'] = { y: 0, v: 0 }; U.arrange.at = 0; H.frames(1);
       const s = M.song, c0 = H.calls.length;
       // a section tapped (not the chosen one): the song from its start
-      tapId('lo.ar.s2'); await H.tick(2); assert.strictEqual(U.arrange.at, 2); assert.strictEqual(V.chart().state, 'PLAYING', 'a tap plays the song');
+      tapId('lo.ar.s2'); row('PLAY FROM HERE'); await H.tick(2); assert.strictEqual(U.arrange.at, 2); assert.strictEqual(V.chart().state, 'PLAYING', 'a tap plays the song');
       assert.deepStrictEqual(H.calls.slice(c0).filter(c => c[0] === 'locate' || c[0] === 'play'), [['locate', 2], ['play']], 'from section 3');
       // SCENE while the song plays: the scene playing loops from the bar; again: still looping
       const want = E.sceneIndex(s, s.sections[2].scene); H.statusPatch = { scene: want, transport: mode('SONG') }; H.frames(1);

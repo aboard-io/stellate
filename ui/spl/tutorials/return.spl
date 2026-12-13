@@ -75,7 +75,7 @@ watch("section.append", "Click ADD beside SCENES. Pick LOOP to bring back both v
   guide: "Add the opening scene again. The two sections will share its pattern choices."
 })
 
-watch("section.launch", "Click the first LOOP heading. Listen for the high voice to disappear and come back.", {
+watch("section.launch", "Click the first LOOP heading and choose PLAY FROM HERE. Listen for the high voice to return.", {
   touch: ["PLAY FROM LOOP", "Hear KEYS go and return."],
   page: "arrange",
   args: {k: 0},
@@ -98,7 +98,7 @@ watch("note.add", "In NOTES, add one note near the end of the KEYS copy. Listen 
   focus: "roll.grid"
 })
 
-watch("section.launch", "Click the first LOOP again. Does the new note make the return feel final?", {
+watch("section.launch", "Click the first LOOP and choose PLAY FROM HERE. Does the return feel final?", {
   touch: ["PLAY FROM LOOP", "Did the ending change?"],
   page: "arrange",
   args: {k: 0},

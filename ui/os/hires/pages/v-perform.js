@@ -3,7 +3,7 @@
 // strip EQ), each a bar-slider (the PERFORM cell: a bar in the track's colour; drag, the wheel, double-click resets,
 // right-click clears its lane, a red L when a lane moves it). A move is a gesture smoothed in time (JUMP, STEP, a beat,
 // a bar, two bars, four bars); with RECORD on it is written into the playing pattern as a lane (ONCE, LOOP or
-// PING-PONG). The panel beside ARRANGE in both views: RECORD and how gestures play, SMOOTH, the master's bars and the
+// PING-PONG). The PERFORM panel: RECORD and how gestures play, SMOOTH, the master's bars and the
 // REMIX. A track's row in the PERFORM view: its header (name, mute, solo, pattern, FOLLOW) and its bars (the SET).
 // The scenes launch from ARRANGE's SCENES row. The STELLATE 88 has no knobs: values are bar-sliders (and faders in the master).
 (function () {
@@ -180,7 +180,7 @@ V.movesBlock = (ix, yy, iw, compact) => {
   K.seg('pf.mhold', ix, yy, iw, 16, { items: [0, 1].map(v => ({ cmd: 'perform.hold', args: { v } })), widths: [Math.floor(hw), Math.floor(hw)], idOf: v => v ? 'pf.mhold' : 'pf.mlatch', col: 'select', font: 'small' }); yy += 19;
   return yy - y0;
 };
-// ======================================================================= the panel beside ARRANGE (both views)
+// ======================================================================= the live panel in PERFORM
 V.perfPanel = (x, y, w, h) => {
   G.bevel(x, y, w, h, true, 'g12'); G.frame(x - 1, y - 1, w + 2, h + 2, 'g5');
   const ix = x + 5, iw = w - 10; let yy = y + 5;

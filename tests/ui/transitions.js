@@ -46,7 +46,7 @@ module.exports = (H, assert) => {
     // Measure the transition itself, without the release tail of the master compressor.
     song.mix = {...M.MIX_DEFAULTS(), comp:0, tape:0, monoBass:0, limiter:0, dither:0};
     delete song.sections[0].transition;
-    H.page('arrange'); H.frames(2);
+    H.page('perform'); H.frames(2);
     for (const [i,mode] of M.REMIX_MODES.entries()) {
       assert(H.hit('pf.rx'+i), mode+' pad');
       assert(C.when('remix.pad',{mode}) && C.when('section.transition',{mode,k:0}),mode);

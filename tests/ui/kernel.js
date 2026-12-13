@@ -327,7 +327,7 @@ module.exports = (H, assert) => {
     const other = (want + 1) % s.scenes.length;
     C.exec('scene.launch', { i: other }); await H.tick(2); assert.strictEqual(V.chart().state, 'LOOPING SCENE'); assert.strictEqual(M.song.curScene, other);
     const sec0 = E.sceneIndex(s, s.sections[0].scene); U.arrange.follow = 0; U.arrange.scroll = 0; H.frames(1); const row = H.hit('song.scenes');
-    H.wait(500); H.click(row.x + 4, row.y + row.h / 2); await H.tick(2);
+    H.wait(500); H.click(row.x + 4, row.y + row.h / 2); H.frames(1); H.clickId('menu.0'); await H.tick(2);
     assert.strictEqual(V.chart().state, 'LOOPING SCENE', 'a section clicked while looping: its scene loops'); assert.strictEqual(U.arrange.at, 0);
     assert.deepStrictEqual(H.calls.slice(n1).filter(c => c[0] === 'launchScene').map(c => c[1]), [other, sec0], 'launched for the bar, once each');
     assert(!H.calls.slice(c0).some(c => c[0] === 'stop'), 'never stopped');
@@ -337,25 +337,64 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(H.calls.slice(n2).filter(c => c[0] === 'locate').map(c => c[1]), [0], 'the song from section 1, at the bar'); assert(!H.calls.slice(n2).some(c => c[0] === 'stop'), 'no stop');
     H.statusPatch = null; H.clickId('t.stop'); await H.tick(2); assert.strictEqual(V.chart().state, 'STOPPED', 'STOP stops'); U.arrange.follow = 1;
   };
-  T['arrange: a click on a section plays the song from its start; a drag moves it, the grip stretches it, a double-click renames, the ruler plays from a bar'] = async () => {
+  T['arrange: Song Order moves a section with its own transition and keeps linked uses independent'] = async () => {
+    const saved=V.clone(M.song), before={...U.arrange};
+    const click=id=>{H.wait(450); H.clickId(id); H.frames(2);};
+    const popup=()=>{
+      const row=H.hit('song.scenes');
+      H.wait(450); H.click(row.x+4,row.y+row.h/2); H.frames(1);
+      assert.strictEqual(K.menu?.id,'song.txmenu');
+    };
+    const choose=(cmd,label)=>{
+      const i=K.menu.opts.findIndex(it=>it.cmd===cmd && it.label===label);
+      assert(i>=0,'missing '+label); click('menu.'+i);
+    };
+    try {
+      H.page('arrange'); U.arrange.follow=0; U.arrange.scroll=0; U.arrange.at=0; U.arrange.zoom=2;
+      C.exec('section.transition',{k:0,mode:''});
+      C.exec('section.ghost',{k:0}); H.frames(2);
+      click('order.list.1'); assert.strictEqual(U.arrange.at,1);
+      assert.strictEqual(M.song.sections[0].scene,M.song.sections[1].scene);
+      popup(); choose('section.transition','BREATH');
+      assert.strictEqual(M.song.sections[1].transition.mode,'BREATH');
+      assert(!M.song.sections[0].transition);
+      popup(); choose('section.txLen','2 BARS');
+      assert.strictEqual(M.song.sections[1].transition.length,'2 BARS');
+      click('order.len8'); assert.strictEqual(M.song.sections[1].bars,8);
+      click('order.earlier'); assert.strictEqual(U.arrange.at,0);
+      assert.strictEqual(M.song.sections[0].transition.mode,'BREATH');
+      click('order.later'); assert.strictEqual(U.arrange.at,1);
+      assert.strictEqual(M.song.sections[1].transition.length,'2 BARS');
+      popup(); choose('section.transition','NONE');
+      assert(!M.song.sections[1].transition);
+      V.undo(); assert.strictEqual(M.song.sections[1].transition.mode,'BREATH');
+    } finally {
+      K.menu=null; window.S88App.setSong(saved); Object.assign(U.arrange,before); H.frames(1);
+    }
+  };
+  T['arrange: a scene click opens transitions and offers playback; a drag moves it, the grip stretches it, the menu renames, the ruler plays from a bar'] = async () => {
     U.transport = X.initial(); U.arrange.view = 0; U.arrange.scroll = 0; U.arrange.follow = 0; H.page('arrange'); H.frames(1);
     const s = M.song, bw = [8, 16, 32][U.arrange.zoom], row = () => H.hit('song.scenes'), yy = () => row().y + row().h / 2, xOf = k => row().x + (E.sectionStart(s, k) + 0.5) * bw;
     const got = (n, ...kinds) => H.calls.slice(n).filter(c => kinds.includes(c[0]));
-    // stopped: a click on section 2 chooses it and plays the song from its start
+    // Selecting a transition must not move the transport.
     let n = H.calls.length; H.wait(500); H.click(xOf(1), yy()); await H.tick(2);
+    assert.strictEqual(K.menu?.id,'song.txmenu');
+    assert.deepStrictEqual(got(n,'locate','play','stop'),[]);
+    H.clickId('menu.0'); await H.tick(2);
     assert.strictEqual(U.arrange.at, 1, 'chosen'); assert.strictEqual(V.chart().state, 'PLAYING', 'playing the song');
     assert.deepStrictEqual(got(n, 'locate', 'play', 'stop'), [['locate', 1], ['play']], 'located, then played');
     // playing: section 3, from the next bar (the engine's locate waits for it)
-    n = H.calls.length; H.wait(500); H.click(xOf(2), yy()); await H.tick(2); assert.strictEqual(U.arrange.at, 2); assert.strictEqual(V.chart().state, 'PLAYING');
+    n = H.calls.length; H.wait(500); H.click(xOf(2), yy()); H.frames(1); assert.strictEqual(K.menu?.id,'song.txmenu'); K.menu=null; H.frames(1); H.clickId('order.play'); await H.tick(2); assert.strictEqual(U.arrange.at, 2); assert.strictEqual(V.chart().state, 'PLAYING');
     assert.deepStrictEqual(got(n, 'locate', 'play', 'stop'), [['locate', 2]], 'playing: located, nothing stopped');
     // a drag moves it and does not play; the grip stretches it and does not play
     const sc0 = s.sections[0].scene; n = H.calls.length; H.wait(500); H.drag(xOf(0), yy(), xOf(1), yy()); assert.strictEqual(M.song.sections[1].scene, sc0, 'dragged: moved'); V.undo();
-    assert.deepStrictEqual(got(n, 'locate'), [], 'a drag does not play');
+    assert(!K.menu,'moving does not open transitions'); assert.deepStrictEqual(got(n, 'locate'), [], 'a drag does not play');
     const b0 = s.sections[0].bars, ex = row().x + b0 * bw - 3; n = H.calls.length; H.wait(500); H.drag(ex, yy(), ex + bw * 2, yy()); assert.strictEqual(M.song.sections[0].bars, b0 + 2, 'the grip'); V.undo();
-    assert.deepStrictEqual(got(n, 'locate'), [], 'the grip does not play');
-    // a double-click renames its scene; it plays once (its first click), not twice
-    n = H.calls.length; H.wait(500); H.dbl(xOf(1), yy()); assert(K.dialog, 'the rename dialog'); K.dialog = null; K.edit = null; H.frames(1);
-    assert.strictEqual(got(n, 'locate').length, 1, 'one locate for a double-click');
+    assert(!K.menu,'stretching does not open transitions'); assert.deepStrictEqual(got(n, 'locate'), [], 'the grip does not play');
+    // Rename without disturbing playback.
+    n = H.calls.length; H.wait(500); H.click(xOf(1), yy()); H.frames(1); H.clickId('menu.1'); assert(K.dialog, 'the rename dialog'); K.dialog = null; K.edit = null; H.frames(1);
+    assert.strictEqual(got(n, 'locate').length, 0, 'rename leaves playback alone');
+    H.wait(500); H.dbl(xOf(1),yy()); assert(K.dialog,'double-click still renames'); K.dialog=null; K.edit=null; H.frames(1);
     // the ruler: a bar number clicked plays the song from that bar
     const ru = H.hit('song.ruler'); n = H.calls.length; H.wait(500); H.click(ru.x + 4.5 * bw, ru.y + ru.h / 2); await H.tick(2);
     assert.deepStrictEqual(got(n, 'locate').map(c => c[1]), [{ bar: 4 }], 'the ruler: bar 5'); assert.strictEqual(U.arrange.at, V.sectionAtBar(4));
@@ -397,7 +436,7 @@ module.exports = (H, assert) => {
     // a section that starts left of the view: its names are drawn at the view's edge, not over the track names
     U.arrange.scroll = 1.5; H.frames(1);
     const names = new Set(M.song.tracks.flatMap(t => t.patterns.map(p => p.name)));
-    const side = H.hit('pf.rec').x - 4, inGrid = H.texts.filter(t => names.has(t.s.replace(/…$/, '')) && t.y > g.y && t.y < g.y + g.h && t.x < side); // (not the panel beside: its HOLD is no pattern)
+    const side = H.hit('order.play').x - 4, inGrid = H.texts.filter(t => names.has(t.s.replace(/…$/, '')) && t.y > g.y && t.y < g.y + g.h && t.x < side); // (not the panel beside: its HOLD is no pattern)
     assert(inGrid.length > 0, 'cells drawn');
     for (const t of inGrid) assert(t.x >= g.x && t.x < g.x + g.w, 'a cell name inside the timeline: ' + t.s + ' at ' + t.x + ' (the timeline is ' + g.x + '..' + (g.x + g.w) + ')');
     U.arrange.zoom = 1; U.arrange.scroll = 0;
@@ -1641,7 +1680,7 @@ module.exports = (H, assert) => {
     U.roll.lane = pat().lanes.indexOf(lane); H.page('notes'); assert(H.texts.some(x => x.s === 'EQ LOW'), 'NOTES shows the lane by name');
     U.roll.lane = -1; C.exec('perform.record'); C.exec('perform.play', { v: 0 }); V.undo();
   };
-  T['perform is a view of arrange: rows of bars beside the patterns, the SET, a row opened, the panel in both views'] = async () => {
+  T['perform is a view of arrange: rows of bars beside the patterns, the SET, a row opened, distinct side panels'] = async () => {
     H.page('perform'); assert.strictEqual(U.page, 'arrange'); assert.strictEqual(U.arrange.view, 1, '#perform is ARRANGE in its PERFORM view');
     const n = M.song.tracks.length;
     for (let t = 0; t < n; ++t) assert(H.hit('pf.CUTOFF.' + t) && H.hit('pf.mute' + t) && H.hit('pf.pat' + t), 'row ' + t + ': its header and bars');
@@ -1651,7 +1690,10 @@ module.exports = (H, assert) => {
     C.exec('perform.expand', { t: 1 }); H.frames(1);
     for (const k of V.PERF.map(P => P.k)) assert(H.hit('pfx.' + k + '.1'), 'opened: ' + k);
     assert(H.hit('pf.eq1'), 'and the EQ switch'); C.exec('perform.expand', { t: 1 }); H.frames(1); assert(!H.hit('pfx.LEVEL.1'), 'closed');
-    for (const v of [0, 1]) { C.exec('arrange.view', { v }); H.frames(1); for (const id of ['pf.rec', 'pf.play2', 'pf.smooth.3', 'pf.rx0', 'pf.rx12', 'pf.rxlen', 'pf.rxl', 'pf.rxtg', 'pf.rxmix', 'pf.m0']) assert(H.hit(id), ['ARRANGE', 'PERFORM'][v] + ' view has ' + id); }
+    C.exec('arrange.view',{v:0}); H.frames(1);
+    assert(!H.hit('pf.rx0') && H.hit('order.play') && H.hit('order.list.0'));
+    C.exec('arrange.view',{v:1}); H.frames(1);
+    for (const id of ['pf.rec', 'pf.play2', 'pf.smooth.3', 'pf.rx0', 'pf.rx12', 'pf.rxlen', 'pf.rxl', 'pf.rxtg', 'pf.rxmix', 'pf.m0']) assert(H.hit(id), 'PERFORM view has ' + id);
     // no track list beside ARRANGE (its rows are the tracks): the page takes the width; + TRACK and the rest in its header
     for (const v of [0, 1]) { C.exec('arrange.view', { v }); H.frames(1); assert(!H.hit('trk.0') && H.hit('trk.add') && H.hit('trk.dup') && H.hit('trk.del'), 'no list; the track tools in the header');
       assert(H.hit('song.grid').x < 600 && H.hit('song.grid').w > 300, 'the timeline has the room: ' + H.hit('song.grid').x + '+' + H.hit('song.grid').w); }
