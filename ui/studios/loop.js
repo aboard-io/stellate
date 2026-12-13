@@ -415,7 +415,13 @@ window.studioReady=(async () => {
       }
       const slider=k=>{
         const {label,min=0,max=100,def}=knobs[k];
-        row([{id:'toolKnob'+k,...C.bind('insert.param',{t,slot,k},{label,min,max,def}),selected:k===guide?.k && enabled}],42);
+        const binding=C.bind('insert.param',{t,slot,k},{label,min,max,def});
+        const control=guide?.face?.controls[k];
+        if (control?.unit) {
+          binding.fmt=v=>A.faceValue(control,v,max);
+          binding.valueText=binding.fmt(binding.get());
+        }
+        row([{id:'toolKnob'+k,...binding,selected:k===guide?.k && enabled}],42);
       };
       // Keep the SPL comparison, its knob and the instrument together.
       if (knobs[guide?.k]) slider(guide.k);

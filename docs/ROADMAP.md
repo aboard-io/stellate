@@ -34,6 +34,8 @@ The [studio picker](IPHONE.md#switch-studios) reads SPL metadata for Acid and Pu
 
 [Live keyboards and pads](../tests/studio-play.mjs) let you hold a note and shape it with a second finger. Tape, Oscillator and Grains open directly on an Acid or Pulse draft. Check the two-finger gesture on a real phone as part of the Acid review.
 
+[Chip readouts](../ui/spl/studios/README.md#set-a-knob-by-name) use the same range and curve in Script, Mix and the phone studios. [Graph checks](../tests/ui/studios.js) cover a changed range and a knob driven by a cable.
+
 The ten tools share [listening comparisons](../ui/spl/studios/README.md) across the player and both Mix displays. [Mixer checks](../tests/ui/studios.js) cover the studio icons, both settings and independent edits to tracks, pads and groups.
 
 [Loss](IPHONE.md#try-loss-studio) opens a private copy of an Acid or Pulse draft in a standalone player. [Capture tests](../tests/loss-phone.mjs) check recording and recall with the four send routes. [Offline startup](../tests/pwa-startup.mjs) covers the extra looper code.

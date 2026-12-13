@@ -439,7 +439,7 @@ interface S88AppApi {
   splPictureSources:{file:string;cost:number}[];
   splBackdrops:{seed?:number;preset?:number;file:string;name:string;gen:string;speed:number;knobs:number[]}[];
   clipTools: {name:string; args:CommandArgs; controls?:{key:keyof VidMangle;label:string;min:number;max:number;initial:number|null;options?:string[]}[]}[];
-  editorStudios: {id:string;title:string;icon:string;about:string;play?:string;tools?:{name:string;knob:string;values:number[];labels:string[];hint:string}[];tabs?:{id:string;label:string;hint:string}[]}[];
+  editorStudios: {id:string;title:string;icon:string;about:string;play?:string;tools?:{name:string;units?:Record<string,string>;knob:string;values:number[];labels:string[];hint:string}[];tabs?:{id:string;label:string;hint:string}[]}[];
   splStudios: string[];
   splFiles: Record<string, string[]>;
   wipePath(id:number):string;
@@ -537,8 +537,10 @@ interface S88AppApi {
   designEntry(g: MicroGraph, name: string, about?: string, tool?: string): MicroProg;
   /** (spec 72) how many knobs a design shows: 4 to 16, past the highest KNOB it reads */
   effectEntry(g:MicroGraph,name:string,about?:string):MicroProg;
-  studioToolInfo(program?:MicroProg|null):({id:string;icon:string} & NonNullable<S88AppApi['editorStudios'][number]['tools']>[number])|null;
-  studioGuide(where:CommandArgs):{id:string;name:string;knob:string;k:number;hint:string;
+  faceValue(c:FaceControl,value:number,max:number):string;
+  studioFace(program:Pick<MicroProg,'name'|'knobs'|'graph'>):EffectFace|null;
+  studioToolInfo(program?:Pick<MicroProg,'name'|'graph'>|null):({id:string;icon:string} & NonNullable<S88AppApi['editorStudios'][number]['tools']>[number])|null;
+  studioGuide(where:CommandArgs):{face:EffectFace|null;id:string;name:string;knob:string;k:number;hint:string;
     choices:{label:string;tip:string;on:boolean;disabled:boolean;args:CommandArgs;click:()=>void}[]}|null;
   studioSlot(a:CommandArgs):number;
   designKnobs(g: MicroGraph): number;

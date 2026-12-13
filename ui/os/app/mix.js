@@ -120,6 +120,14 @@ const firstEffect = (/** @type {Song} */ song) => {
 };
 /** (spec 72) a MUSIC EFFECT design's knobs: four, or as many as its highest KNOB asks (16 at most) @param {MicroGraph | null | undefined} g */
 A.designKnobs = g => Math.min(window.S88Micro.NKNOB, Math.max(4, (g && g.knobs ? g.knobs.length : 0), ...((g && g.nodes) || []).filter(n => n.type === 'KNOB').map(n => 1 + Math.round(+((n.p || {}).knob || 0)))));
+/** @param {FaceControl} c @param {number} value @param {number} max */
+A.faceValue = (c, value, max) => {
+  const t = value / max;
+  const v = c.scale === 'exp' ? c.low * Math.pow(c.high / c.low, t)
+    : c.scale === 'steps' ? c.low + Math.floor(t * (c.high - c.low + 0.99))
+    : c.low + t * (c.high - c.low);
+  return String(+v.toFixed(Math.abs(v) >= 100 ? 0 : 2)) + c.unit;
+};
 // Both the design editor and the studio player compile the same insert.
 A.effectEntry = (g,name,about) => {
   const MC=window.S88Micro;

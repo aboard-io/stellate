@@ -713,7 +713,14 @@
     return flatten(Object.assign({}, graph, { nodes, wires }), depth + 1);
   }
 
-    /**
+  const P = (n, name) => { const d = NODES[n.type].params.find(p => p[0] === name); const v = n.p && n.p[name] != null ? +n.p[name] : d ? d[1] : 0; return d ? Math.min(d[3], Math.max(d[2], v)) : v; };
+  // The panel reads exactly the same transfer curve as the compiler.
+  function knobRange(n) {
+    const lo=P(n,'lo'), hi=P(n,'hi');
+    return {k:Math.round(P(n,'knob')),lo,hi,exp:P(n,'curve')>=0.5 && lo>0 && hi>0};
+  }
+
+  /**
    * A graph compiled: { ok, prog, error, cost }. graph: { name, knobs, nodes: [{ id, type, x, y, p }], wires: [{ from, out,
    * to, in }] } (out and in: a port's name or its place). The program: { mc, name, knobs, lines, init, code }.
    */
@@ -879,7 +886,6 @@
         for (let i = delays.length - 1; i >= 0; --i) if (inR.has(delays[i].n.id)) { const { n, line } = delays.splice(i, 1)[0]; const x = input(n, 0, 'a'); emit('DWRITE', line, x.a); done(x); }
         emit('END'); inRegion = false; bFree.push(...later.splice(0));
       };
-      const P = (n, name) => { const d = NODES[n.type].params.find(p => p[0] === name); const v = n.p && n.p[name] != null ? +n.p[name] : d ? d[1] : 0; return d ? Math.min(d[3], Math.max(d[2], v)) : v; };
       // an input's value: what is wired to it, or its param as a constant; audio inputs may be held controls
       const input = (n, i, want) => {
         const [nm, kind] = NODES[n.type].ins[i];
@@ -944,8 +950,8 @@
         if (T === 'OUT') continue;
         if (T === 'KNOB') { // (X cabled: X turns it, not the insert's knob)
           const fx = feeds.get(n.id + ':0'), xin = fx ? input(n, 0, 'c') : null;
-          const kk = Math.round(P(n, 'knob')), k = kNew(), knob = xin ? /** @type {number} */ (xin.c) : kk < 4 ? kk : KP5 + kk - 4, lo = P(n, 'lo'), hi = P(n, 'hi'); // (P5..P16: K128 on)
-          if (P(n, 'curve') >= 0.5 && lo > 0 && hi > 0) { emit('KPOW', k, constK(hi / lo), knob); emit('KMULI', k, k, 0, lo); }
+          const {k:kk,lo,hi,exp}=knobRange(n), k = kNew(), knob = xin ? /** @type {number} */ (xin.c) : kk < 4 ? kk : KP5 + kk - 4; // (P5..P16: K128 on)
+          if (exp) { emit('KPOW', k, constK(hi / lo), knob); emit('KMULI', k, k, 0, lo); }
           else { emit('KMULI', k, knob, 0, hi - lo); emit('KADDI', k, k, 0, lo); }
           out(0, { c: k }); continue;
         }
@@ -2057,5 +2063,5 @@
   /** @type {Record<string, { about: string; graph: MicroGraph }>} */
   const VOICES = {};
 
-  window.S88Micro = { butterOf, ellipticOf, RATES, ratePrice, VERSION, CHUNK, NBUF, NK, NK1, NK3, nkOf, KIN, KP5, NKNOB, isInput, kName, linePrice, blockAccess, MAXLIVE, REGION_STEP, NBQ, NLINE, LINE_SECS, LINE_FREE, NTAB, TAB_POINTS, MAXCODE, CAPACITY, NNAT, NVEC, NLANE, OPS, NATIVES, INPUTS, NODES, nativeCost, verify, lateOf, lateSamples, LATE_MS, instructionRows, listing, compile, machine, formula, FORMULA_FNS, VOICES, VOICE_PTS, flatten, demo, demoSound, DEMO_SECS, VOICE_FRAMES, voiceFrames, voiceGain, readsShape, readsSide };
+  window.S88Micro = { knobRange, butterOf, ellipticOf, RATES, ratePrice, VERSION, CHUNK, NBUF, NK, NK1, NK3, nkOf, KIN, KP5, NKNOB, isInput, kName, linePrice, blockAccess, MAXLIVE, REGION_STEP, NBQ, NLINE, LINE_SECS, LINE_FREE, NTAB, TAB_POINTS, MAXCODE, CAPACITY, NNAT, NVEC, NLANE, OPS, NATIVES, INPUTS, NODES, nativeCost, verify, lateOf, lateSamples, LATE_MS, instructionRows, listing, compile, machine, formula, FORMULA_FNS, VOICES, VOICE_PTS, flatten, demo, demoSound, DEMO_SECS, VOICE_FRAMES, voiceFrames, voiceGain, readsShape, readsSide };
 })();

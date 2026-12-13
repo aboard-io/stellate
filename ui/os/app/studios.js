@@ -331,6 +331,24 @@ A.studioToolInfo=program=>{
   }
   return null;
 };
+// SPL selects the readout by node id. Two nodes can share a knob (grain
+// duration and its reciprocal), so an index alone would be ambiguous.
+const factors=/** @type {Record<string,number>} */ ({ms:1000,Hz:1,'%':100,x:1});
+A.studioFace=program=>{
+  const graph=program.graph, tool=A.studioToolInfo(program);
+  if (!graph?.nodes || !tool?.units) return null;
+  const controls=(program.knobs||[]).map(label=>/** @type {FaceControl} */ (
+    {label,tip:'',scale:'linear',low:0,high:100,unit:''}));
+  for (const [id,unit] of Object.entries(tool.units)) {
+    const node=graph.nodes.find(n=>n.id===id && n.type==='KNOB');
+    if (!node || graph.wires?.some(w=>w.to===id)) continue;
+    const {k,lo,hi,exp}=MC.knobRange(node);
+    const factor=factors[unit], control=controls[k];
+    if (!control || !Number.isFinite(factor) || !Number.isFinite(hi-lo) || hi<=lo) continue;
+    Object.assign(control,{unit,low:lo*factor,high:hi*factor,scale:exp?'exp':'linear'});
+  }
+  return {title:program.name,meter:false,controls};
+};
 // Resolve the named knob on this particular insert. A hand-edited graph
 // may have moved it, or no longer have it at all.
 A.studioGuide=where=>{
@@ -342,12 +360,14 @@ A.studioGuide=where=>{
   if (!tool) return null;
   const {id,knob,hint,name}=tool;
   const k=program.knobs?.indexOf(knob)??-1, disabled=insert.on===0;
+  const face=A.studioFace(program), control=face?.controls[k];
   const choices=k<0?[]:tool.values.map((value,i)=>{
     const label=tool.labels[i],args={...where,k,value};
-    return {label,args,tip:label+', '+knob+' '+value,disabled,on:(insert.p?.[k]??program.defaults?.[k])===value,
+    const shown=control?.unit?A.faceValue(control,value,100):value;
+    return {label,args,tip:label+', '+knob+' '+shown,disabled,on:(insert.p?.[k]??program.defaults?.[k])===value,
       click:()=>{window.S88Doc.seal();C.exec('insert.param',args);window.S88Doc.seal();}};
   });
-  return {id,name,knob,k,hint:disabled?'Turn the tool on to compare settings.':hint,choices};
+  return {id,name,knob,k,face,hint:disabled?'Turn the tool on to compare settings.':hint,choices};
 };
 A.studioOn = (/** @type {CommandArgs} */ a) => slotOf(C.ctx(), a) >= 0;
 C.defs('global', [

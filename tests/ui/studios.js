@@ -10,6 +10,21 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what); };
   const settle = async () => { for (let i = 0; i < 12; ++i) await Promise.resolve(); await H.tick(3); H.frames(1); };
 
+  T['studios: readouts follow the active chip range and ignore cabled knobs'] = () => {
+    const tool=A.STUDIOS.flatMap(c=>c.tools).find(t=>t.name==='GRAIN CLOUD');
+    const graph=A.studioGraph(tool), p=A.effectEntry(graph,tool.name,tool.about);
+    const values=n=>V.effectFace(p).controls.map(c=>V.faceValue(c,n,100));
+    assert.deepStrictEqual(values(0),['20ms','0.5x','5ms','0ms']);
+    assert.deepStrictEqual(values(100),['400ms','2x','1500ms','500ms']);
+    const size=graph.nodes.find(n=>n.id==='size');
+    size.p.hi=.8;size.p.curve=0;
+    assert.equal(values(50)[0],'410ms');
+    graph.wires.push({from:'pitch',out:0,to:'size',in:0});
+    assert.equal(values(50)[0],'50');
+    p.name='A DIFFERENT GRAPH';
+    assert.strictEqual(V.effectFace(p),null);
+  };
+
   T['studios: Mix comparisons follow the selected track, pad and group'] = async () => {
     const start=V.clone(M.song),track=U.track,design={...U.design},mix={...U.mix};
     try {

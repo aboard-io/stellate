@@ -388,6 +388,13 @@ module.exports = (H, assert) => {
       assert.strictEqual(tab(top+'tool(1,"WOW AND FLUTTER",{wow_r').insert,'ate: ');
       const src=lead+'again: 68, length: 62})', caret=src.indexOf('68')+2;
       assert.match(A.splCallHint(src,caret),/2\/4 AGAIN +0 to 100 +Default 60/);
+      assert.match(A.splCallHint(src,caret),/^68 = 64.6%/);
+      const read=s=>A.splCallHint(s,s.length);
+      assert.match(read(lead+'length: 50'),/^50 = 346ms/);
+      assert.match(read(top+'tool(1,"GRAIN CLOUD",[0,50,100,50'),/^50 = 250ms.*SPRAY/);
+      assert.match(read(top+'tool(1,"WOBBULATOR",{centre: 50'),/^50 = 400Hz/);
+      assert(!read(lead+'length: 20 + 5').includes('ms'));
+      assert.match(A.splCallHint(src,caret-1),/^68 = 64\.6%/);
       const bad=src.replace('again','agian'),at=bad.indexOf('agian')+5;
       assert.match(A.splInspect(bad).error,/Did you mean again/);
       C.exec('spl.text',{value:bad}); H.frames(2); H.clickId('sp.src');

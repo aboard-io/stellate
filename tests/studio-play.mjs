@@ -34,6 +34,10 @@ try {
   assert.equal(await song(),before);
   await tap('toolAdd');
   await p.waitForSelector('#toolKnob0');
+  const unit=k=>p.locator('#toolKnob'+k).getAttribute('aria-valuetext');
+  assert.equal(await unit(0),'401ms');
+  assert.equal(await unit(1),'57%');
+  assert.equal(await p.locator('#compare0').getAttribute('aria-label'),'Short gaps, LENGTH 144ms');
   const patched=await song();
   await p.locator('#live1-k36').evaluate(el=>el.scrollIntoView({block:'center'}));
   await shot('play-loop');
@@ -70,12 +74,19 @@ try {
   await tap('pattern');await p.waitForSelector('#part0');
   await open('osc');
   await shot('play-osc');
+  await tap('toolChoice1');await tap('toolAdd');
+  assert.equal(await unit(2),'0.74Hz');
+  await shot('play-wobble');
   await open('grains&from=pulse');
   await p.waitForSelector('#pulse #pad1');
   await shot('play-grains');
   const pulse=await song();
   await tap('pad1');assert.equal(await song(),pulse);
   assert.deepEqual(await notes(),[['liveNoteOn',0,37],['liveNoteOff',0,37]]);
+  await tap('toolAdd');
+  assert.equal(await unit(1),'1x');
+  assert.equal(await unit(0),'104ms');
+  await shot('play-fragments');
   assert.deepEqual(errors,[]);
   console.log('Direct studio links, sustained keys, release across tracks, pads and non-writing auditions passed');
 } finally {await browser.close();}

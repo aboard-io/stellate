@@ -14,7 +14,9 @@ let loop = tool(0, "TAPE LOOP", [62, 68, 55, 45])
 
 Click in the number `68`. The line below the editor tells you this is
 **Again**, the second of four knobs. Again controls how much of the last
-echo feeds back into the tape. Find **Length** by clicking in `62`.
+echo feeds back into the tape. The hint shows `68 = 64.6%` because the
+feedback tops out at 95%. Click in `62` to see the full loop length in
+milliseconds. The four heads are spaced a quarter of that time apart.
 
 To explore the tools without playing or replacing the song, erase the
 name between the quotes and press **Tab**. Type `TAPE ` and press **Tab**
@@ -185,6 +187,14 @@ Use the exact tool and knob names. Each label selects the value at the
 same position in `values`. Run `npm run spl:index` to rebuild the catalog.
 With the app running on port 8088, run `node tests/studio-tools.mjs`
 to check that every comparison points to a real knob.
+
+Add `units: {len: "ms", fb: "%", tone: "Hz", mix: "%"}` to the Tape Loop
+entry to display measurements. Each key names a KNOB node in the graph.
+Use `ms` for seconds shown in milliseconds, `Hz` for frequency, `%` for
+a fraction and `x` for a multiplier. The chip supplies the range and curve.
+A knob can drive two nodes. Grain Cloud selects `size` for duration because
+`rate` would show the number of grains per second instead. Leave a node
+out to keep its 0 to 100 setting.
 
 The card's `play` line appears above the keyboard or pads. Write a short
 listening cue that works on either instrument. The knob named in each

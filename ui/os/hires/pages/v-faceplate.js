@@ -11,7 +11,7 @@ V.effectFace = p => {
     return { title: p.name, meter: false, controls: (p.knobs || []).map((label, i) =>
       controls[i] || { label, tip: '', scale: 'linear', low: 0, high: 100, unit: '' }) };
   }
-  if (!p.spl) return null;
+  if (!p.spl) return A.studioFace(p);
   const prior = cache.get(p);
   if (prior?.source === p.spl) return prior.face;
   let face = null;
@@ -20,15 +20,7 @@ V.effectFace = p => {
   cache.set(p, { source: p.spl, face });
   return face;
 };
-/** @param {FaceControl} c @param {number} value @param {number} max */
-function display(c, value, max) {
-  const t = value / max;
-  const v = c.scale === 'exp' ? c.low * Math.pow(c.high / c.low, t)
-    : c.scale === 'steps' ? c.low + Math.floor(t * (c.high - c.low + 0.99))
-    : c.low + t * (c.high - c.low);
-  return String(+v.toFixed(Math.abs(v) >= 100 ? 0 : 2)) + c.unit;
-}
-V.faceValue = display;
+const display=V.faceValue=A.faceValue;
 // Rearrange the view only. Knob numbers still address the original signal and automation.
 V.faceRows = (controls, keys) => {
   /** @type {Map<string, number[]>} */ const groups = new Map();

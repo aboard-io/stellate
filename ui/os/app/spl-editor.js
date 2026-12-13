@@ -213,17 +213,23 @@ function toolArgument(src,caret,complete=false) {
   if (!before.includes('studios') || !before.includes('tool')) return null;
   const kinds=P.paint(before);
   if (kinds[caret-1]===4) return null;
-  let depth=0, commas=0, start=0, k=-1, field=null;
+  let depth=0, commas=0, start=0, k=-1, field=null, value='';
   for (let i=caret-1;i>=0;i--) {
     if (kinds[i]===3 || kinds[i]===4) continue;
     const ch=before[i];
     if (')]}'.includes(ch)) {depth++;continue;}
-    if (!depth && ch===',') {commas++;start=i+1;}
+    if (!depth && ch===',') {
+      // The nearest comma starts the setting. In the outer call the
+      // leftmost comma starts the quoted tool name.
+      if (!commas || k>=0) start=i+1;
+      commas++;
+    }
     if (!'([{'.includes(ch)) continue;
     if (depth) {depth--;continue;}
     if (ch==='[' || ch==='{') {
       if ((complete && ch==='[') || k>=0) return null;
-      if (ch==='{') field=before.slice(commas?start:i+1).trimStart();
+      value=before.slice(commas?start:i+1).trimStart();
+      if (ch==='{') field=value;
       k=commas;commas=0;continue;
     }
     if (ch!=='(' || !/(?:^|[^\w.])tool\s*$/.test(before.slice(0,i))) return null;
@@ -252,11 +258,21 @@ function toolArgument(src,caret,complete=false) {
           return {word,hits,match:key+suffix,hint};
         }
         if (complete) return null;
+        value=field.slice(part[0].length).trimStart();
         k=keys.indexOf(typed);
         if (k<0) return null;
       }
+      // Only a complete numeric literal can be translated without
+      // evaluating the script. Lead with the measurement on small screens.
+      let readout='';
+      const rest=/^(\d*)\s*(?:$|[,\]}#])/.exec(src.slice(caret));
+      if (rest && /^\d+$/.test(value) && +(value+rest[1])<=100) {
+        value+=rest[1];
+        const c=A.studioFace({...tool,graph:A.studioGraph(tool)})?.controls[k];
+        if (c?.unit) readout=value+' = '+A.faceValue(c,+value,100)+'   ';
+      }
       const hint=k>=tool.knobs.length ? tool.name+' has '+tool.knobs.length+' knobs' :
-        tool.name+'   '+(k+1)+'/'+tool.knobs.length+' '+tool.knobs[k]+'   0 to 100   Default '+tool.defaults[k];
+        readout+tool.name+'   '+(k+1)+'/'+tool.knobs.length+' '+tool.knobs[k]+'   0 to 100   Default '+tool.defaults[k];
       return {word:'',hits:[],match:'',hint};
     }
     if (complete && src[caret] && !/["\n]/.test(src[caret])) return null;

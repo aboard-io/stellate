@@ -70,6 +70,7 @@ for (const path of programs) {
     if (!entry || entry.ps.length || entry.body.length!==1 || entry.body[0].k!=='return')
       throw Error('editorstudios() must return a literal list');
     const {cards}=ctx.window.S88Pix.literalArgs({cards:entry.body[0].e});
+    app.editorStudios=cards;
     const expected=new Set([...app.STUDIOS.map(c=>c.id),'loss']);
     for (const card of cards) {
       if (!expected.delete(card.id) || ![12,24].every(n=>artwork.iconSizes(card.icon).includes(n)) ||
@@ -91,6 +92,12 @@ for (const path of programs) {
           const patch=patches.find(p=>p.name===tool?.name);
           if (!patch) fail('Unknown '+card.id+' tool "'+tool?.name+'". Choose '+patches.map(p=>p.name).join(', '));
           else if (!patch.knobs.includes(tool.knob)) fail(tool.name+' has no knob "'+tool.knob+'". Choose '+patch.knobs.join(', '));
+          if (patch && tool.units!==undefined) {
+            const face=app.studioFace({...patch,graph:app.studioGraph(patch)});
+            const shown=face?.controls.filter(c=>c.unit).length;
+            if (!shown || shown!==Object.keys(tool.units).length)
+              fail(tool.name+' needs a different knob for each unit. Use ms, Hz, % or x on '+patch.nodes.filter(n=>n[1]==='KNOB').map(n=>n[0]).join(', '));
+          }
           names.add(tool?.name);
         }
       } else {
