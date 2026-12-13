@@ -161,5 +161,48 @@ module.exports = (H, assert) => {
       } finally { C.exec('view.lores', { on: 0 }); H.frames(2); }
     } finally { window.S88Host.download = dl0; M.noteOn = nt0; M.noteOff = nf0; M.song = start; U.fmWide = -1; U.fmView = 0; U.fmBank = null; U.fmSlot = 0; V.selectTrack(0); H.page('sound'); }
   };
+  T['fm: a performance SENT, both screens: its instruments tracks (voice, mono, transpose, detune, level, pan, channel), its split zones; one undo; full, it fills tracks'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      V.selectTrack(poly()); U.op = 0; H.page('sound');
+      C.exec('op.kind', { k: 0, type: 'FM4' }); H.page('sound');
+      const voices = named('FM4', 32), pd = Array(110).fill(0), ins = (i, o) => F.PERF.KEYS.forEach((k, j) => { if (o[k] != null) pd[i * 12 + j] = o[k]; });
+      ins(0, { NOTES: 1, VOICE: 3, CH: 0, LOW: 0, HIGH: 59, DETUNE: 9, SHIFT: 12, VOL: 99, OUT: 1 });
+      ins(1, { NOTES: 4, VOICE: 5, CH: 16, LOW: 60, HIGH: 127, DETUNE: 7, SHIFT: 24, VOL: 50, OUT: 3 });
+      ins(2, { NOTES: 0, VOICE: 9, HIGH: 127 }); // (no notes: not played)
+      for (let i = 0; i < 10; i++) pd[100 + i] = 'SPLIT TWO '.charCodeAt(i);
+      const r = await A.fmImport('perf bank.syx', new Uint8Array([...F.bank('FM4', voices), ...F.perf4(pd)]));
+      assert(r.ok && U.fmBank.perfs.length === 1, 'read: ' + r.text);
+      H.page('sound'); C.exec('fm.wide', { k: 0 }); C.exec('fm.view', { v: 2 }); H.page('sound');
+      assert(H.hit('fmb.ps0'), 'HI-RES: the performance\'s SEND'); lints('the bank page with SEND');
+      while (M.song.tracks.length > 5) Doc.dispatch(window.S88Edits.removeTrack(M.song, M.song.tracks.length - 1), { label: 'T' }); // (room for two)
+      const n0 = M.song.tracks.length, h0 = Doc.history.length;
+      H.clickId('fmb.ps0');
+      assert.strictEqual(M.song.tracks.length, n0 + 2, 'two instruments, two tracks');
+      assert.strictEqual(Doc.history.length, h0 + 1, 'one undo step');
+      const a = M.song.tracks[n0], b = M.song.tracks[n0 + 1], TR = F.AT.FM4.TRPS;
+      assert(a.name === 'TEST 3' && a.mode === 1 && a.patch.ops[0].type === 'FM4' && a.patch.ops[0].fine === 4 && a.level === 100 && a.pan === -100 && a.midiCh === 1 && !a.mute, 'the first: ' + JSON.stringify({ n: a.name, m: a.mode, f: a.patch.ops[0].fine, l: a.level, p: a.pan, c: a.midiCh }));
+      assert.strictEqual(a.patch.ops[0].fm[TR], voices[3][TR] - 12, 'its note shift on the voice\'s TRANSPOSE');
+      assert.deepStrictEqual(a.patch.ops[0].fm.filter((v, i) => i !== TR), voices[3].filter((v, i) => i !== TR), 'its voice, slot 4');
+      assert(b.name === 'TEST 5' && b.mode === 0 && b.level === 51 && b.pan === 0 && b.patch.ops[0].fine === 0, 'the second: poly, half level, centred');
+      assert.deepStrictEqual(M.song.zones, [{ t: n0, lo: 0, hi: 59, ch: 1 }, { t: n0 + 1, lo: 60, hi: 127, ch: 0 }], 'the split: a zone each');
+      assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'the song valid');
+      Doc.undo(); assert.strictEqual(M.song.tracks.length, n0, 'undone, in one'); assert(!(M.song.zones || []).length || M.song.zones === start.zones, 'its zones too');
+      // full: it fills the non-drum tracks from the selected one on
+      const full = V.clone(M.song); while (full.tracks.length < A.maxTracks()) full.tracks.push(M.newTrack(full.tracks.length));
+      const t0 = full.tracks.findIndex(q => q.mode !== 3), f = A.fmPerfOps(full, U.fmBank, 0, t0);
+      assert(f.tracks.length === 2 && f.tracks[0] === t0 && f.tracks.every(t => full.tracks[t].mode !== 3) && f.tracks[1] > t0, 'full: filled ' + f.tracks);
+      const d = window.S88Ops.applyAll(full, f.ops);
+      assert(d.tracks.length === full.tracks.length && d.tracks[t0].name === 'TEST 3' && d.tracks[t0].patterns === full.tracks[t0].patterns, 'its patterns kept, its sound the voice');
+      // LO-RES: BANK's SEND
+      C.exec('view.lores', { on: 1 }); H.frames(2);
+      try {
+        U.lo.scr = {}; C.exec('lo.card', { card: 'sound' }); C.exec('lo.view', { page: 'sound', v: 'fmbank' }); H.frames(2);
+        let hit = null; for (let n = 0; n < 60 && !hit; n++) { hit = K.hits.find(h => h.cmd === 'fm.perfSend'); if (!hit) { U.lo.scr['lo.fmb'] = U.lo.scr['lo.fmb'] || { y: 0, v: 0 }; U.lo.scr['lo.fmb'].y += 16; H.frames(1); } }
+        assert(hit, 'LO-RES: the performance\'s SEND'); lints('LO-RES BANK with SEND');
+        C.exec(hit.cmd, hit.args); assert.strictEqual(M.song.tracks.length, n0 + 2, 'LO-RES: sent');
+      } finally { C.exec('view.lores', { on: 0 }); H.frames(2); }
+    } finally { M.song = start; U.fmWide = -1; U.fmView = 0; U.fmBank = null; U.fmSlot = 0; V.selectTrack(0); H.page('sound'); }
+  };
   return T;
 };

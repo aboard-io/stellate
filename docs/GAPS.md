@@ -50,8 +50,8 @@ Struck from here when it lands (and the spec says so). Written 2026-12-12.
 - ~~**Performance data beyond a voice's additional message is not read.**~~ Done (70.2) for the four-operator
   performance. **A bank of performances (and tunings, a later model's extras) is kept and written back, not read.**
   Close: decode its packing against a reference dump.
-- **A performance is listed, not played**: its instruments do not become tracks. Close: SEND a performance (each
-  instrument's voice, range, detune and shift onto a track of its own).
+- ~~**A performance is listed, not played**: its instruments do not become tracks. Close: SEND a performance (each
+  instrument's voice, range, detune and shift onto a track of its own).~~ Done (70.3, both screens)
 
 ## CHIP
 

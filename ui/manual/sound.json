@@ -287,7 +287,7 @@
     {
       "name": "FM BANK",
       "where": "BANK, beside ENVELOPE and KEYS in the FM editor",
-      "text": "The 32 voices of the last bank loaded (else your presets of that kind). Pick one, HEAR it, SEND it to the selected track, move it UP or DOWN, NAME it, or STORE the sound in the slot. SAVE writes the bank, its performances and any dumps kept.",
+      "text": "The 32 voices of the last bank loaded (else your presets of that kind). Pick one, HEAR it, SEND it to the selected track, move it UP or DOWN, NAME it, or STORE the sound in the slot. SAVE writes the bank, its performances and any dumps kept. A performance's SEND makes its instruments tracks, each with its voice, level and pan; where it splits the keyboard, key zones too.",
       "cmds": [
         "fm.slot",
         "fm.slotHear",
@@ -295,7 +295,8 @@
         "fm.slotMove",
         "fm.slotName",
         "fm.slotStore",
-        "fm.bankSave"
+        "fm.bankSave",
+        "fm.perfSend"
       ]
     },
     {

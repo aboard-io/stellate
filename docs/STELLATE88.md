@@ -9561,6 +9561,15 @@ A file's bank, its performances and what was kept go to the bank page (70.3); `S
   (the sound's voice into the slot). **LOAD** and **SAVE** (`fm.import`, `fm.bankSave`: the bank, its performances,
   the dumps kept). Under them the performances, each its instruments' voices (a voice of the bank by its slot). The
   bank is the page's, not the song's: its edits are not undone.
+- **A performance played** (2026-12-13): each performance's **SEND** (`fm.perfSend`, both screens) makes its instruments
+  tracks, one undo step (`A.fmPerfOps`). Each instrument with notes (NOTES above 0) is a new track while the song has
+  room, then fills the non-drum tracks from the one selected on (its sound and settings replaced, its patterns kept).
+  The track: its voice (a slot of the bank; a voice past the 32, the module's preset banks, plays INIT), named by it;
+  NOTES 1 MONO, else POLY; NOTE SHIFT added to the voice's TRANSPOSE; DETUNE 2 cents a step from 7 (the operator's fine,
+  an estimate); VOL 0..99 the level 0..100; OUT I left, II right, I+II centre, none muted; CH its MIDI channel (omni
+  leaves it). Where any instrument's key range is not the whole keyboard the performance splits it: the song's zones
+  (59) become one an instrument, its range and channel (omni any). The micro tuning, the LFO choice and the effect
+  are not played.
 
 ### 70.4 Presets
 
@@ -9595,7 +9604,7 @@ Nothing is measured here: the tables are tuned from the comparison off this mach
 LFO: two notes' tremolo in step with SYNC off, restarted together with it on, half a cycle apart with an LFO each),
 `tests/fm.test.mjs` (every format round-trips byte for byte, checksums, a mixed file, a performance, a dump kept),
 `tests/midi.test.mjs` (system exclusive in and out), `tests/ui/fm.js` (the editor on both screens, the files, the bank
-page on both screens).
+page on both screens, a performance SENT: its tracks, its zones, one undo, a full song filled).
 
 Goldens (2026-12-12): the one LFO changed the 19 FM presets with an LFO depth (FM6 BRASS SECT, FLUTE, ICE PAD, OBOE,
 SOFT HORNS, SOFT PAD, SPACE DRIP, STRING ENS, SYN BRASS, SYNC LEAD, TONEWHEEL, VIBRAPHONE, WURLY; FM4 BUZZ BRASS,
