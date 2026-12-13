@@ -6,6 +6,82 @@ module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, K = window.S88K, A = window.S88App, C = window.S88C, Doc = window.S88Doc, U = window.S88State.U;
   const said = () => U.console.log.filter(e => e.k !== 'in').map(e => e.s);
   const run = async l => { U.console.log.length = 0; const r = await A.consoleLine(l); H.frames(1); return r; };
+  T['console: record picture controls as readable SPL and replay on a second clip in one undo'] = async () => {
+    const song=V.clone(M.song), vid=A.vid, ui={...vid.ui()}, paint={...A.paint.ui()}, script={...U.spl}, tool=U.design.tool;
+    A.consoleReset();
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      C.exec('paint.new'); const slot=A.paint.ui().slot;
+      for (const bar of [0,2]) C.exec('vid.place',{ch:0,bar,slot});
+      await run('macro start repeat'); assert(!A.macroRecording());
+      await run('macro start turn'); assert(A.macroRecording(),said().join('|'));
+      C.exec('vid.sel',{ch:0});
+      C.exec('vid.mangle',{k:0,value:A.clipTools.findIndex(t=>t.name==='11-mirror')+1});
+      C.exec('vid.mangle',{k:0,value:A.clipTools.findIndex(t=>t.name==='16-bounce')+1});
+      for (const value of [104,132,170]) C.exec('vid.fader',{ch:0,value});
+      assert.strictEqual(A.macroRecording(),'REC turn 3');
+      const pre=JSON.stringify(M.song);
+      await run('macro stop');
+      assert.strictEqual(JSON.stringify(M.song),pre);
+      assert(A.splOpenItems(()=>{}).some(item=>item.args?.name==='macros/turn'));
+      assert(A.consoleComplete('open macros/tu').text.startsWith('open macros/turn'));
+      const src=A.macroSource('turn');
+      assert(src,said().join('|'));
+      const host=window.S88Host, save=host.download;
+      let saved;
+      try {
+        host.download=(file,bytes)=>{saved=[file,Buffer.from(bytes).toString()];return true;};
+        await run('macro save turn');
+        assert.deepStrictEqual(saved,['turn.spl',src]);
+      } finally { host.download=save; }
+      assert(src.includes('vid.mangle mirror=1') && src.includes('alternate=1'),src);
+      assert(!src.includes('k=') && !src.includes('vid.sel') && !src.includes('104'),src);
+      assert.strictEqual(src.match(/vid.fader/g).length,1);
+      C.exec('vid.fader',{ch:0,value:255});
+      vid.ui().cue=1;
+      const before=JSON.stringify(M.song), h=Doc.history.length;
+      assert((await run('turn()')).ok,said().join('|'));
+      assert.strictEqual(Doc.history.length,h+1);
+      assert.deepStrictEqual(vid.cues(M.song)[1].mangle,vid.cues(M.song)[0].mangle);
+      assert.strictEqual(vid.chan(M.song,0).fader,170);
+      V.undo(); assert.strictEqual(JSON.stringify(M.song),before);
+      await run('macro start turn'); assert(!A.macroRecording());
+      await run('open macros/turn'); assert.strictEqual(U.spl.src,src);
+      assert((await A.splRun(src)).ok);
+      assert.strictEqual(vid.cues(M.song)[1].mangle.mirror,1);
+      V.undo(); assert.strictEqual(JSON.stringify(M.song),before);
+      A.consoleReset(); assert(!A.macroSource('turn'));
+    } finally { A.consoleReset(); A.setSong(song); U.vid=ui; U.paint=paint; U.spl=script; U.design.tool=tool; H.frames(1); }
+  };
+  T['console: record Motion key times and loop settings, cancel and ignore unrelated commands'] = async () => {
+    const song=V.clone(M.song), motion={...A.motion.ui()};
+    A.consoleReset();
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      await run('macro start slide');
+      C.exec('song.name',{value:'PRIVATE'});
+      await run('macro stop'); assert(!A.macroSource('slide'));
+      await run('macro cancel'); assert(!A.macroRecording());
+      C.exec('motion.scene',{value:0}); C.exec('motion.new',{independent:1,bars:1});
+      C.exec('motion.add',{kind:'BOX',x:40,y:100,w:12,h:12,col:2});
+      await run('macro start slide');
+      for(const t of [0,8]) {
+        C.exec('motion.at',{value:t});
+        for(const x of [10,30,50]) C.exec('motion.key',{x:x+t,y:70});
+      }
+      C.exec('loss.send',{k:0,t:0,value:35});
+      C.exec('loss.set',{k:0,key:'bits',value:8});
+      await run('macro stop');
+      const src=A.macroSource('slide');
+      assert(src && src.includes('motion.at value=8') && src.includes('x=58') && !src.includes('x=30'),src || said().join('|'));
+      assert(src.includes('key="bits"') && !src.includes('PRIVATE'),src);
+      C.exec('motion.add',{kind:'BOX',x:20,y:30,w:8,h:8,col:3});
+      C.exec('loss.set',{k:0,key:'bits',value:16});
+      assert((await run('slide()')).ok,said().join('|'));
+      assert.strictEqual(M.song.loss[0].bits,8);
+      assert(A.motion.shape(M.song).keys.some(k=>k.t===8 && k.x===58));
+    } finally { A.consoleReset(); A.setSong(song); Object.assign(A.motion.ui(),motion); H.frames(1); }
+  };
   T['console: a line is one undo step named by it, the session keeps its names, a block runs at its end'] = async () => {
     const start = V.clone(M.song); A.consoleReset();
     try {

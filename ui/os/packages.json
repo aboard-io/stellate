@@ -217,6 +217,7 @@
     "spl-editor.js",
     "spl-panel.js",
     "console.js",
+    "console-macros.js",
     "console-compose.js",
     "console-teach.js",
     "console-inspect.js",

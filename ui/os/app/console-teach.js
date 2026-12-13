@@ -356,7 +356,7 @@ K.WORDS.open = async (/** @type {string[]} */ ws) => {
 const lc = (/** @type {any} */ x) => String(x || '').toLowerCase();
 K.COMPLETE.lesson = w => w.length ? [] : LESSONS.concat(['stop', 'return', 'restore', 'source', 'context', 'prompt', 'chip', 'resume', 'save'], WAYS.map(x => x[1].split(' ')[1]));
 K.COMPLETE.open = w => { const S = A.SPL_SHIPPED; if (w.length) return [];
-  return ['run', 'show', 'chip', 'genres', 'picks'].concat(S.map(k => isLow(k.name)), S.flatMap(k => k.files.map(f => (k.kind ? k.kind + '/' : '') + f)), S.flatMap(k => k.files)); };
+  return ['run', 'show', 'chip', 'genres', 'picks'].concat(A.macroNames().map(name=>'macros/'+name), S.map(k => isLow(k.name)), S.flatMap(k => k.files.map(f => (k.kind ? k.kind + '/' : '') + f)), S.flatMap(k => k.files)); };
 K.COMPLETE.sound = w => {
   const tr = M.song.tracks[K.trackHere()]; if (!tr || tr.mode === 4) return [];
   let items = /** @type {{ name: string, cat?: string }[]} */ ([]); try { items = A.presetPicker({ for: tr.mode === 3 ? 'kit' : 'patch', t: K.trackHere() }).items; } catch (e) { items = []; }

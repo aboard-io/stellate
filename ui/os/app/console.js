@@ -41,7 +41,7 @@ const nameOf = (/** @type {Part} */ p) => {
   const tr = s.tracks[trackHere()] || { patterns: [] }; return (tr.patterns[p.i] || {}).name || 'PATTERN ' + p.i;
 };
 /** the prompt: the song, then each part entered */
-const promptOf = () => [String(M.song.name || 'SONG')].concat(path().map(nameOf)).join(' / ') + (U.console.more.length ? ' ...' : ' >');
+const promptOf = () => [A.macroRecording() || String(M.song.name || 'SONG')].concat(path().map(nameOf)).join(' / ') + (U.console.more.length ? ' ...' : ' >');
 // a command's arguments, filled from where the console is: what the line left out
 /** @param {string} id @param {Record<string, any>} a */
 const fill = (id, a) => {
@@ -115,6 +115,7 @@ const WORDS = {
     if (!w.length) {
       out('TYPE A COMMAND AND ITS ARGUMENTS: song.bpm value=124. OR SPL: let, repeat, if, def, say (help spl).');
       out('WORDS: help PART, ? COMMAND, where, play, stop, loop, ls SCENE, lx SECTION, in PART, out, undo, redo, alias, history, !N, clear, rack [east|west], open [SCRIPT].');
+      out('Type macro to record picture or Loss Studio edits as SPL.');
       out('Try route A to follow an operator or trace 1 to inspect the first step. Hear the original with stage 0, then try stage 1.');
       out('Type lesson to browse. Type lesson one save to save a copy and begin.');
       out('SCRIPTS: open LISTS THE MACHINE\'S OWN (SONGS, STUDIES, RACKS, PICTURES, GENRES); open fugue OPENS ONE, open run RUNS IT.');
@@ -125,6 +126,7 @@ const WORDS = {
       out('PARTS: ' + [...new Set(commands().map(id => id.split('.')[0]))].join(' '));
       return;
     }
+    if (w[0] === 'macro') return WORDS.macro([], 'macro');
     if (w[0] === 'spl') { out('SPL: let n = 4 · repeat 4 as i ... end · for x in xs ... end · if n > 2 ... else ... end · def f(a) ... return a end · use "songs" · say "TEXT"'); out('FUNCTIONS: ' + P.FUNCS.join(' ')); return; }
     const q = w[0].toLowerCase(), ids = commands().filter(id => id === q || id.startsWith(q + '.') || (q.includes('.') ? id.startsWith(q) : false));
     const hits = ids.length ? ids : commands().filter(id => id.includes(q) || C.labelOf(id, {}).toLowerCase().includes(q));

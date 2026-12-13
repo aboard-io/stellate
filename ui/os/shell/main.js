@@ -315,7 +315,10 @@ function statusBar() {
   K.button('status.learn', 3, 623, 88, 16, active
     ? { cmd: 'console.line', args: { value: 'lesson resume' }, label: 'RESUME', icon: 'studyNotes', tip: 'Return to ' + active.title + ' in Notes' }
     : { cmd: 'help.open', args: { ch: 'tutorials', cmd: '' }, label: 'LEARN', icon: 'studyNotes', tip: 'Make a piece, explore a sound or practise a musical skill' });
-  K.elide('status', 98, 631, W - 280, s, fresh ? 'recDk' : 'ink', 'ui');
+  const macro=window.S88App.macroRecording(), width=macro ? G.tw(macro,'small')+26 : 0;
+  if (macro) K.button('status.macro',96,623,width,16,{cmd:'console.open',label:macro,icon:'rec',font:'small',
+    tip:'Open the console. Type macro stop to keep these edits or macro cancel to discard the recording.'});
+  K.elide('status', 98+width, 631, W-280-width, s, fresh ? 'recDk' : 'ink', 'ui');
   K.label('status.out', W - 168, 631, 30, 'OUT', 'g4', 'small');
   K.meterLR(W - 137, 625, 134, 12, M.masterLR, { segs: 24, bg: 'g13', unlit: 'g11' });
 }
@@ -366,11 +369,11 @@ function conDraw(co, A, y0, lh, fy) {
   const browsing = choices.some(link => link.line.startsWith('lesson /') || link.line === 'lesson restore' || link.line === 'lesson return');
   const finished = choices.some(link => link.line === 'lesson save');
   const showChoices = comparing || browsing || finished;
-  const strip = study || showChoices ? 30 : 0, reading = study ? 'ui' : 'small';
+  const strip = study || showChoices ? 30 : 0, reading = 'ui';
   const hy = fy - 9 - strip, rows = Math.floor((hy - 6 - y0 - 4) / lh);
   // the little roll, at the right: the notes about the cursor, and the line being typed over them
-  const pv = A.consolePreview(typing), RW = pv ? 220 : 0;
-  if (pv) V.consoleRoll?.(W - RW - 8, y0 + 6, RW, hy - y0 - 18, pv);
+  const pv = A.consolePreview(typing), RW = pv && (pv.notes.length || pv.ghost.length || pv.sel || pv.error) ? 220 : 0;
+  if (pv && RW) V.consoleRoll?.(W - RW - 8, y0 + 6, RW, hy - y0 - 18, pv);
   // what the word could be, from the first Tab until the line is left: filtered as it is typed, the one Tab is on lit
   const flt = A.consoleFilter(typing), LW = flt && flt.list.length ? 200 : 0, lx = W - RW - (RW ? 14 : 8) - LW;
   G.clip(0, y0, W - RW - (RW ? 14 : 0) - (LW ? LW + 10 : 0), CON_H);
@@ -388,8 +391,12 @@ function conDraw(co, A, y0, lh, fy) {
   }
   /** @type {{ s: string, k: string, head: boolean }[]} */
   const vis = [];
-  for (let i = log.length - 1; i >= 0 && vis.length < need; --i) { const ws = G.wrap(log[i].s, cw, reading), parts = ws.length ? ws : [''];
-    for (let j = parts.length - 1; j >= 0; --j) vis.unshift({ s: (j ? '  ' : '') + parts[j], k: log[i].k, head: j === 0 }); }
+  for (let i=log.length-1; i>=0 && vis.length<need; --i) {
+    const line=log[i].s, pad=/^ */.exec(line)?.[0].slice(0,24) || '';
+    const parts=G.wrap(line.trimStart(),cw-G.tw(pad+'  ',reading),reading);
+    for (let j=parts.length-1; j>=0; --j)
+      vis.unshift({s:pad+(j?'  ':'')+parts[j],k:log[i].k,head:j===0});
+  }
   const endR = Math.max(0, vis.length - Math.min(co.scroll | 0, Math.max(0, vis.length - rows))), shown = vis.slice(Math.max(0, endR - rows), endR);
   shown.forEach((v, r) => G.text(8, y0 + 4 + r * lh + lh / 2, v.s, conInk[v.k] || 'g13', reading));
   if (hint.error || (pv && pv.error && /^\s*(=|write)\s/.test(typing))) G.text(8, hy, '× ' + (hint.error || pv.error), 'rec', 'small');

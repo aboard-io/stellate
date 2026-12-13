@@ -366,6 +366,28 @@ The catalog check parses the source, checks imports and verifies that menu entri
 
 On a layer with a built-in generator, title or installed SPL picture, run `vid.capture ch=0 name="AFTERGLOW"`. The layer’s existing entrances that use its default picture now point to that scene. The first saved generator is number zero. Use `vid.place ch=1 bar=4 generator=0` to show it on layer two from bar five. Rename every appearance with `vid.generatorName generator=0 value="DUSK"`. To follow the layer default again, use `vid.place ch=1 bar=4 slot=-1`.
 
+## Record a control as SPL
+
+1. Put a painting in Sequence twice. Choose its second clip and open the console with the backtick key. On touch, choose More, then Console.
+2. Enter `macro start turn`. Close the console and choose **Mangle → Mirror**, then **Mangle → Bounce**. Return to the console and type `macro stop`.
+3. Select the first clip. Enter `turn()` to apply both changes. One Undo restores that clip.
+4. Open **Design → Script → Open → Recorded this session** and choose **turn()**. Try changing `alternate=1` to `stride=1` and run the edited script. The console function keeps the original recording.
+
+```spl
+def turn()
+  vid.mangle mirror=1
+  vid.mangle hold=0 alternate=1
+end
+
+turn()
+```
+
+Type `macro` to list this session's recordings. Use `macro show turn` to read one and `macro save turn` to download its original source and call as `turn.spl`. Keep the file before you reload. During recording, `macro show` lists the steps and `macro cancel` leaves your edits in place.
+
+Mangle follows the selected clip, even if you recorded on several clips. Motion keys and pose changes follow the selected shape at the recorded times. Layer edits keep their layer numbers (opacity, blend, seed, speed, knobs, position, zoom and rotation). Loss Studio records sends and machine settings with their original track and loop numbers. Use the same generator or machine when replaying its controls.
+
+The recorder keeps the last value in a series of adjustments to the same control. Navigation, typing, transport, file actions and other controls are ignored. Keep each take within 256 steps and the Script editor's 20,000 characters.
+
 ## Change one video clip
 
 Select a clip entrance in Sequence. Try `vid.mangle repeat=4 reverse=1 offset=2 rate=200`. Playback starts two sixteenths into the scene and plays a beat backward at double speed. The repeat lasts half a beat on screen. Other appearances stay linked to the same drawing.

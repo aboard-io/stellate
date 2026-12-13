@@ -348,6 +348,7 @@ A.splFind = name => {
   if (installedPixel(n)) return n;
   if (n === 'pictures/current' && A.motion.scene(M.song)?.panel?.src) return n;
   if (n === 'transitions/current' && M.song.sections[U.arrange.at]?.transition?.steps) return n;
+  if (a === 'macros' && A.macroSource(b)) return n;
   if (a === 'genres') return n;
   for (const k of SHIPPED) if ((!a || k.kind === a) && k.files.includes(b)) return pathOf(k.kind, b);
   return a ? '' : 'genres/' + b;
@@ -362,7 +363,7 @@ A.splOpen = name => { const p = A.splFind(name); if (!p) return Promise.resolve(
   const id=p.startsWith('wipes/') ? parseInt(p.slice(6),10) : -1;
   const family=A.splWipes[id];
   const installed=installedPixel(p);
-  const source = installed ? channelSource(installed) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition k=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
+  const source = p.startsWith('macros/') ? A.macroSource(p.slice(7)) : installed ? channelSource(installed) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition k=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
     tr.steps.map(s => '  {op: ' + JSON.stringify(s.op) + ', parts: ' + Number(s.parts) + '}').join(',\n') + '\n]\n' : window.S88L.fetchText('spl/' + (family ? 'wipes/'+family : p) + '.spl'));
   return Promise.resolve(source).then(src => {
     if (family && src!=null) src=window.S88Pix.wipeVariants(src)[id-parseInt(family,10)];
@@ -372,6 +373,7 @@ A.splOpen = name => { const p = A.splFind(name); if (!p) return Promise.resolve(
     return { ok: true, path: p, src: U.spl.src }; }); };
 const SCRIPT = 6; // (DESIGN's SCRIPT tool: A.DESIGN_TOOLS)
 A.splOpenHint = (path, src) => {
+  if (path.startsWith('macros/')) return 'Edit the function, then Run to apply the call at the bottom.';
   const installed=installedPixel(path);
   if (installed) return 'Preview the '+installed.slot.label+' on channel '+(installed.ch+1)+'. Update keeps your changes.';
   if (P.parse(src).uses?.includes('panels')) return 'Run to preview the changes before applying them.';
@@ -517,6 +519,9 @@ A.splOpenItems = (browse, kind) => {
     return result;
   }
   return [
+    ...(A.macroNames().length ? [{sep:true,label:'RECORDED THIS SESSION'},
+      ...A.macroNames().map(name=>({cmd:'spl.open',args:{name:'macros/'+name},label:name+'()',icon:'studyCode',
+        tip:'Read or edit the recorded steps in Script'}))] : []),
     { sep: true, label: 'START HERE' },
     ...A.splPicks.map(p => ({ cmd: 'spl.open', args: { name: p.path }, label: p.title, tip: p.cue,
       icon: A.splMetadata[p.path]?.icon || (p.path.startsWith('lessons/') ? 'studyNotes' : 'studyCode'), hint: p.path.split('/')[0].toUpperCase() })),

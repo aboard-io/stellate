@@ -198,6 +198,12 @@
    ]
   },
   {
+   "name": "RECORD SPL",
+   "where": "Console, then Sequence",
+   "text": "Select a clip. Type macro start turn. Close the console and choose Mirror and Bounce in Mangle. Return to the console and type macro stop. Select a different clip and type turn(). Undo restores it. Open Script to edit the steps, or type macro save turn for a file. Recordings last until you reload. Type macro cancel to stop recording and keep your edits.",
+   "cmds": []
+  },
+  {
    "name": "THE CONSOLE'S SCRIPTS",
    "where": "the ` key: open",
    "text": "Type open to browse scripts. Try open effects/tremolo, then open show to read the source. Type open chip to see the controls, memory and cost of the first effect in the script. To use it, select a track, enter open run to build the design, then design.use to hear it.",

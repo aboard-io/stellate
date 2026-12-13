@@ -13,7 +13,7 @@ LO.add({ key: 'console', name: 'CONSOLE', icon: 'pConsole', tab: 'more', hi: nul
   views: [{ key: 'type', name: 'CONSOLE', covers: ['console.line', 'console.clear', 'phrase.put', 'phrase.move', 'phrase.fugue'] }],
   draw(r, p) {
     const study = A.lesson(), words = study?.words;
-    const b = LO.header(r, p, { title: 'CONSOLE', right: study?.hasContext ? 72 : 0 }), co = U.console, rowY = b.y + b.h - LO.ROW, f = K.flow(b.x, rowY, 2);
+    const b = LO.header(r, p, { title: A.macroRecording() || 'CONSOLE', right: study?.hasContext ? 72 : 0 }), co = U.console, rowY = b.y + b.h - LO.ROW, f = K.flow(b.x, rowY, 2);
     if (study?.hasContext) LO.btn('lo.con.context', r.x + r.w - 72, r.y + 1, 70, 26, { cmd: 'console.line',
       args: { value: study.inContext ? 'lesson prompt' : 'lesson context' }, label: study.inContext ? 'STEP' : 'CONTEXT', icon: null });
     if (co.prefill) { const v = co.prefill; co.prefill = ''; co.draft = v; if (K.edit && K.edit.id === 'lo.con.field') { K.edit.value = v; K.edit.caret = K.edit.anchor = v.length; } } // (show: the notes to edit)
@@ -22,7 +22,7 @@ LO.add({ key: 'console', name: 'CONSOLE', icon: 'pConsole', tab: 'more', hi: nul
     // (or, from TAB until the line is run or the card left, what the word could be: filtered as it is typed, four at a time about the one TAB is on)
     const flt = co.links ? null : A.consoleFilter(draft()), fl = flt ? flt.list : [];
     const links = (co.links || []).slice(0, 5), own = (links.length > 0 || fl.length > 0) && room >= LO.ROW + LO.GAP, LH = own ? LO.ROW + LO.GAP : 0; // (a lesson's five; a list comes four to a page and MORE)
-    const pv = A.consolePreview(draft()), RH = pv && V.consoleRoll && room - LH >= 56 ? 56 : 0;
+    const pv = A.consolePreview(draft()), RH = pv && (pv.notes.length || pv.ghost.length || pv.sel || pv.error) && V.consoleRoll && room - LH >= 56 ? 56 : 0;
     if (RH) /** @type {NonNullable<typeof V.consoleRoll>} */ (V.consoleRoll)(b.x + 1, b.y + 1, b.w - 2, RH - 4, pv);
     if (links.length) { const ly = own ? rowY - 2 * (LO.ROW + LO.GAP) : rowY, lf = K.flow(b.x, ly, 2), lw = (b.w - 2 * (links.length - 1)) / links.length;
       links.forEach((l, i) => LO.btn('lo.con.link' + i, lf.take(lw), ly, lw, LO.ROW, { cmd: 'console.line', args: { value: l.line }, label: LO.short(l.label, lw - 6), icon: null, tip: ('Run: ' + l.line).slice(0, 80) })); }
