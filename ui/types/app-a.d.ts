@@ -255,7 +255,7 @@ interface VidApi {
   timelineVisible():boolean;
   sceneChoices(s:Song,ch:number,bar?:number):{label:string;icon:string;hint?:string;cmd:string;args:CommandArgs}[];
   mangleItems(k:number):MenuItem[];
-  trialControls(trial:VidTrial):{key:string;label:string;min:number;max:number;def:number;get:()=>number;set:(v:number)=>void}[];
+  trialControls(trial:VidTrial):{opts?:string[];key:string;label:string;min:number;max:number;def:number;get:()=>number;set:(v:number)=>void}[];
   cueState(s: Song, ch: number, pos: number): VidCut;
   BCOLS: string[]; BCOL12: number[];
   wipeSlice(list:number[],picked:number,per:number):number[];

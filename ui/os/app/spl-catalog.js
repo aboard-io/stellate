@@ -1098,7 +1098,7 @@ window.S88App.splMetadata = {
     "title": "Hold last frame",
     "section": "Loop",
     "icon": "clipHold",
-    "about": "Play through once and leave the final image on screen."
+    "about": "Loop or freeze at the end. Zero uses the whole scene."
   },
   "clip-mangles/10-skip": {
     "title": "Skip first beat",
@@ -1916,16 +1916,16 @@ window.S88App.clipTools = [
   {"name":"06-quarter","args":{"repeat":4,"hold":0}},
   {"name":"07-eighth","args":{"repeat":2,"hold":0}},
   {"name":"08-bar","args":{"repeat":16,"hold":0}},
-  {"name":"09-hold","args":{"hold":1,"repeat":0}},
+  {"name":"09-hold","args":{"repeat":0,"hold":1},"controls":[{"key":"repeat","label":"16ths","min":0,"max":64,"initial":0},{"key":"hold","label":"At end","min":0,"max":1,"initial":1,"options":["Loop","Freeze"]}]},
   {"name":"10-skip","args":{"offset":4},"controls":[{"key":"offset","label":"Skip 16ths","min":0,"max":64,"initial":4}]},
   {"name":"11-mirror","args":{"mirror":1}},
   {"name":"12-crop","args":{"crop":200},"controls":[{"key":"crop","label":"Zoom %","min":100,"max":400,"initial":200}]},
   {"name":"13-cycle","args":{"cycle":8},"controls":[{"key":"cycle","label":"Per beat","min":0,"max":64,"initial":8}]},
   {"name":"14-backspin","args":{"rate":200,"repeat":4,"reset":1,"reverse":1,"mirror":1},"controls":[{"key":"rate","label":"Speed %","min":25,"max":400,"initial":200},{"key":"repeat","label":"16ths","min":1,"max":32,"initial":4}]},
   {"name":"15-reset","args":{"reset":1}},
-  {"name":"16-bounce","args":{"hold":0,"alternate":1}},
+  {"name":"16-bounce","args":{"alternate":1,"hold":0},"controls":[{"key":"alternate","label":"Direction","min":0,"max":1,"initial":1,"options":["One way","Bounce"]}]},
   {"name":"17-advance","args":{"stride":1,"hold":0},"controls":[{"key":"stride","label":"Step 16ths","min":1,"max":32,"initial":1}]},
-  {"name":"18-reflect","args":{"hold":0,"flip":1}},
+  {"name":"18-reflect","args":{"flip":1,"hold":0},"controls":[{"key":"flip","label":"Each pass","min":0,"max":1,"initial":1,"options":["Stay put","Swap sides"]}]},
   {"name":"19-fixed","args":{"flip":0,"alternate":0,"stride":0}},
   {"name":"20-pull-back","args":{"crop":100}},
   {"name":"21-retreat","args":{"stride":-1,"hold":0},"controls":[{"key":"stride","label":"Step 16ths","min":-32,"max":-1,"initial":-1}]},

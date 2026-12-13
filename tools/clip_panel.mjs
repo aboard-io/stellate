@@ -6,30 +6,38 @@ export function clipPanel({prog,uses,defs},literalArgs) {
   const cmd=prog.at(-1), panel=prog.at(-2);
   if (cmd?.id!=='vid.mangle' || Object.keys(defs).length || !Object.keys(cmd.args).length)
     throw Error('End with one vid.mangle command for the selected clip');
-  const sliders=new Map(), args={};
+  const declarations=new Map(), args={};
   if (panel || uses.length) {
     if (uses.length!==1 || uses[0]!=='controls' || panel?.k!=='let' || panel.n!=='panel' || panel.e.k!=='list' ||
         prog.length<3 || prog.length>4 || panel.e.items.length!==prog.length-2)
-      throw Error('Use "controls" and put one or two sliders in let panel = [...]');
+      throw Error('Use "controls" and put one or two sliders or choices in let panel = [...]');
     for (const {k,n,e} of prog.slice(0,-2)) {
-      if (k!=='let' || n==='panel' || sliders.has(n) || e.k!=='call' || e.f!=='slider' || e.args.length!==5)
-        throw Error('Give each slider a distinct name and five literal arguments');
-      const [key,label,min,max,initial]=Object.values(literalArgs(e.args));
+      const choice=e?.f==='choice';
+      if (k!=='let' || n==='panel' || declarations.has(n) || e.k!=='call' ||
+          (choice ? e.args.length!==4 : e.f!=='slider' || e.args.length!==5))
+        throw Error('Use named sliders or choices with literal arguments');
+      const [key,label,low,high,value]=Object.values(literalArgs(e.args));
       const range=Object.hasOwn(ranges,key) && ranges[key];
+      const options=choice ? low : undefined;
+      if (choice && (!Array.isArray(options) || options.length<2 || options.length>16 ||
+          options.some(s=>typeof s!=='string' || !s.trim() || s.length>16) ||
+          new Set(options.map(s=>s.trim().toUpperCase())).size!==options.length))
+        throw Error('Give a choice 2–16 distinct names of up to 16 characters');
+      const min=choice?0:low, max=choice?options.length-1:high, initial=choice?high:value;
       if (typeof key!=='string' || !range || typeof label!=='string' || !label.trim() || label.length>12 ||
           ![min,max,initial].every(Number.isInteger) || min<range[0] || max>range[1] || min>=max || initial<min || initial>max)
-        throw Error('Check the label (1–12 characters), range and initial value of slider '+key);
-      sliders.set(n,{key,label,min,max,initial});
+        throw Error('Check the label (1–12 characters), range and initial value of control '+key);
+      declarations.set(n,{key,label,min,max,initial,...(choice?{options}:{})});
     }
   }
   const controls=[];
   for (const ref of panel?.e.items || []) {
-    const slider=sliders.get(ref.n), field=slider && cmd.args[slider.key];
-    if (ref.k!=='var' || !slider || controls.some(c=>c.key===slider.key) || field?.k!=='get' ||
+    const control=declarations.get(ref.n), field=control && cmd.args[control.key];
+    if (ref.k!=='var' || !control || controls.some(c=>c.key===control.key) || field?.k!=='get' ||
         field.a.k!=='var' || field.a.n!==ref.n || field.path.length!==1 || field.path[0]!=='value')
-      throw Error('List each slider once and use its .value for the matching clip setting');
-    args[slider.key]=slider.initial;
-    controls.push(slider);
+      throw Error('List each control once and use its .value for the matching clip setting');
+    args[control.key]=control.initial;
+    controls.push(control);
   }
   for (const [key,expr] of Object.entries(cmd.args)) {
     if (Object.hasOwn(args,key)) continue;

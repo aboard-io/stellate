@@ -410,7 +410,7 @@ A generator can run forever. **Reverse** and **Hold** use a bar when there is no
 
 To add a menu choice, copy [Backspin](clip-mangles/14-backspin.spl) into [clip-mangles](clip-mangles) under a new name. Set `@title`, `@icon`, `@about` and `@section`. Both displays group tools by section in order of first appearance. Use up to 20 characters for a section. A later file can join an earlier group, as [Full frame](clip-mangles/20-pull-back.spl) does in Picture. [Step back](clip-mangles/21-retreat.spl) joins Each pass and walks backwards through a scene one sixteenth at a time. Finish with one `vid.mangle` command. Omit `k` so it follows the selection. Use literal integers for fixed settings.
 
-For adjustable settings, import `controls` and list one or two sliders in `panel`. Here is the body of [Backspin](clip-mangles/14-backspin.spl).
+For adjustable settings, import `controls` and list one or two controls in `panel`. Here is the body of [Backspin](clip-mangles/14-backspin.spl).
 
 ```spl
 use "controls"
@@ -421,6 +421,20 @@ vid.mangle reset=1 reverse=1 rate=rate.value repeat=span.value mirror=1
 ```
 
 The first argument names the clip setting. The second labels the control in up to 12 characters. The last three numbers give the minimum, maximum and starting value. Use each slider’s `.value` once for the matching setting. The order in `panel` sets the order on both displays. Script and live performance use the starting values. While stopped, you can drag in the preview. Apply records the chosen values in the clip and in any macro you are recording.
+
+Give a setting a name for each possible value with `choice`. [Hold last frame](clip-mangles/09-hold.spl) pairs a length slider with a choice of endings.
+
+```spl
+use "controls"
+let span = slider("repeat", "16ths", 0, 64, 0)
+let tail = choice("hold", "At end", ["Loop", "Freeze"], 1)
+let panel = [span, tail]
+vid.mangle hold=tail.value repeat=span.value
+```
+
+The last argument selects the starting option, counting from zero. Here Loop sends 0 and Freeze sends 1. Use 2 to 16 distinct names of up to 16 characters each. The setting must accept every index. Use the control's `.value` once on the matching command argument.
+
+Try four sixteenths on a moving picture. Which ending makes the next cut stand out? The preview follows the turn or freeze for up to four seconds, stopping at the next picture on the layer. Before and After show the same time span.
 
 Run `npm run spl:index` and `npm run spl:check`. The indexer reads the declarations without running the script.
 

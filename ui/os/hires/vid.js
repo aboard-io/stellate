@@ -546,12 +546,35 @@ function touchPreview(job) {
 let loop=/** @type {(VidLoopPreview & {song:Song,draft?:Song,cue:number,frames:Uint8Array[],since:number})|null} */ (null);
 vid.stopPreview=()=>{ if (loop) { loop=null; dirty=true; t0=0; } };
 vid.loopPreview=()=>loop;
+// Include the turn or freeze in both sides of a comparison. For long
+// repeats slide the four-second cache up to the boundary, never past a cut.
+/** @param {Song} s @param {VidCue} q @param {number} step @param {number} fps */
+function trialWindow(s,q,step,fps) {
+  const m=vid.clipSettings(s,q);
+  const next=vid.cues(s).find(e=>e.ch===q.ch && e.do!=='WORDS' && e.bar>q.bar);
+  const room=next?(next.bar-q.bar)*16:Infinity, cap=step*fps*4;
+  let turn=0;
+  if (m && !m.bypass) {
+    const varying=m.alternate || m.stride || m.flip;
+    let span=m.repeat || (varying && !m.hold?4:0);
+    if (m.hold || (span && !varying)) {
+      const slot=vid.cueSlot(s,q), motion=window.S88App.motion;
+      const i=motion.slotScene(s,slot), clip=vid.clips(s)[slot];
+      const period=i>=0 ? motion.scene(s,i).bars*16 : clip ? (clip.beats?clip.beats*4:clip.n*step) : span || 16;
+      span=Math.min(span || period,period);
+    }
+    turn=span*100/m.rate;
+  }
+  const end=Math.min(room,Math.max(Math.min(16,cap),turn<room?turn+4:0));
+  return {start:q.bar*16+Math.max(0,end-cap),length:Math.min(end,cap)};
+}
 vid.startPreview=(scene,trial)=>{
   const s=M.song, ui=vid.ui(), q=scene ? undefined : vid.cues(s)[ui.cue];
   const fps=vid.of(s).fps===25?25:30, step=(s.bpm || 120)/(15*fps);
   const length=q?.join?Math.min(q.beats,vid.joinLimit(s,q))*4:q?.do.startsWith('WIPE')?q.beats*4:0;
-  const start=trial?trial.next.bar*16:scene?0:q?q.bar*16:Math.max(0,ui.scrub??0);
-  const total=Math.max(1,Math.min(fps*4,Math.ceil((trial?16:length || 16)/step-1e-8)));
+  const preview=trial && trialWindow(s,trial.next,step,fps);
+  const start=preview?.start ?? (scene?0:q?q.bar*16:Math.max(0,ui.scrub??0));
+  const total=Math.max(1,Math.min(fps*4,Math.ceil((preview?.length || length || 16)/step-1e-8)));
   loop={song:s,cue:ui.cue,at:0,start,total,step,fps,frames:[],since:0,count:0,peak:0,layers:[],scene,trial};
   if (trial && !trial.before) {
     const video=vid.whole(s);

@@ -133,8 +133,8 @@ function tryClip(s,k,value,args,before) {
   const next=changedClip(s,vid.cues(s)[k],args);
   vid.startPreview(undefined,{k,value,args,next,before});
 }
-vid.trialControls=({k,value,args})=>(A.clipTools[value-1].controls || []).map(({key,label,min,max,initial})=>({
-  key,label:label.toUpperCase(),min,max,def:initial,get:()=>args[key],
+vid.trialControls=({k,value,args})=>(A.clipTools[value-1].controls || []).map(({key,label,min,max,initial,options})=>({
+  key,label:label.toUpperCase(),min,max,def:initial,get:()=>args[key],opts:options?.map(s=>s.trim().toUpperCase()),
   set:v=>{
     const trial=vid.loopPreview()?.trial;
     if (!trial || trial.k!==k || trial.value!==value || !Number.isFinite(v)) return;

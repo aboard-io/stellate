@@ -3,4 +3,7 @@
 # @icon clipTrade
 # @about Swap left and right on alternate passes. Works on stills too.
 
-vid.mangle hold=0 flip=1
+use "controls"
+let sides = choice("flip", "Each pass", ["Stay put", "Swap sides"], 1)
+let panel = [sides]
+vid.mangle hold=0 flip=sides.value

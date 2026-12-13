@@ -169,7 +169,11 @@ function clipTrial(x,y,w,h,s,trial) {
   const changes=settings?vid.mangleText({mangle:settings}):'AS SAVED';
   if (changes!==item.label) K.elide('vid.trial.settings',x+10,y+92,w-20,changes,'g5','small');
   const cw=Math.floor((w-26)/2);
-  controls.forEach((control,i)=>K.bar('vid.trial.'+control.key,x+10+i*(cw+6),row-34,cw,24,control));
+  controls.forEach((control,i)=>{
+    const id='vid.trial.'+control.key, left=x+10+i*(cw+6);
+    if (control.opts) K.pick(id,left,row-34,cw,24,{...control,opts:control.opts,tip:control.label,cmd:'menu.choose'});
+    else K.bar(id,left,row-34,cw,24,control);
+  });
   K.menuButton('vid.trial.choose',x+10,row,158,26,{cmd:'vid.scenes',icon:item.icon,label:'TRY ANOTHER',menuW:176,cols:2,
     items:()=>K.groupRows(vid.mangleItems(k))?.rows || []});
   K.button('vid.trial.compare',x+174,row,120,26,{cmd:'vid.previewLoop',args:{...args,before:before?0:1},label:before?'AFTER':'BEFORE',icon:null});

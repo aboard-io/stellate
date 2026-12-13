@@ -31,6 +31,15 @@ LO.SHEETS.clipMangles = s => {
     label:settings.bypass?'RESTORE':'BYPASS',icon:'flip',hint:'BAR '+(q.bar+1)});
   return {title:'MANGLE THIS CLIP',per:2,items};
 };
+LO.SHEETS.clipChoice = s => {
+  const trial=vid.loopPreview()?.trial;
+  if (!trial || trial.k!==s.k || trial.value!==s.p) return {title:'PREVIEW ENDED',items:[]};
+  const control=vid.trialControls(trial)[s.i];
+  if (!control?.opts) return {title:'NO CHOICES',items:[]};
+  return {title:control.label,per:1,items:control.opts.map((label,i)=>({
+    label,on:i===control.get(),cmd:'list.choose',act:()=>control.set(i)
+  }))};
+};
 LO.SHEETS.newPicture = () => ({title:'NEW SCENE',per:1,items:vid.newSceneMenu()});
 LO.SHEETS.placePicture = s => {
   const {ch=vid.ui().sel,bar=0}=s.args || {};
@@ -450,7 +459,12 @@ function clipTrial(b,trial) {
   const item=vid.mangleItems(k)[value-1];
   K.elide('lo.trial.name',x,y+12,w,before?'BEFORE':item.label || '', 'ink','ui','center');
   const pair=controls.length>0;
-  controls.forEach((control,i)=>LO.num('lo.trial.'+control.key,x+i*(half+2),y+25,controls.length===1?w:half,26,control));
+  controls.forEach((control,i)=>{
+    const id='lo.trial.'+control.key, left=x+i*(half+2), width=controls.length===1?w:half;
+    if (control.opts) LO.btn(id,left,y+25,width,26,{cmd:'lo.sheet',args:{kind:'clipChoice',k,p:value,i},
+      icon:'caret',label:G.fit(control.opts[control.get()],width-22,'small'),tip:control.label});
+    else LO.num(id,left,y+25,width,26,control);
+  });
   LO.btn('lo.trial.choose',x,y+(pair?53:25),pair?half:w,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:pair?'CHANGE':'TRY ANOTHER',icon:pair?null:item.icon});
   LO.btn('lo.trial.compare',pair?x+half+2:x,y+53,pair?half:w,26,{cmd:'vid.previewLoop',args:{k,value,before:before?0:1},label:before?'AFTER':'BEFORE',icon:null});
   LO.btn('lo.trial.cancel',x,y+81,half,26,{cmd:'vid.previewLoop',label:'CANCEL',icon:null});

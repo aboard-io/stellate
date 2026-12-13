@@ -419,7 +419,7 @@ interface S88AppApi {
   lossMachine(k:number): {panel:string; title:string; button:string; colour:string; hint:string; detail:string};
   lossControls(k:number): typeof window.S88App.lossPanels[string];
   lossPanels: Record<string, {key:keyof LossRoute; tip:string; machines?:ReturnType<typeof window.S88App.lossMachine>[]; label:string; initial:number; values:number[]; options:string[]}[]>;
-  clipTools: {name:string; args:CommandArgs; controls?:{key:string;label:string;min:number;max:number;initial:number}[]}[];
+  clipTools: {name:string; args:CommandArgs; controls?:{key:string;label:string;min:number;max:number;initial:number;options?:string[]}[]}[];
   splFiles: Record<string, string[]>;
   wipePath(id:number):string;
   splWipes: Record<number,string>;

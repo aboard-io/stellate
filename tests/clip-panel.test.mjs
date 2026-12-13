@@ -31,4 +31,15 @@ for (const [find,replace,message] of [
   assert.notEqual(bad,src);
   assert.throws(()=>compile(bad),message);
 }
+const hold=read('spl/clip-mangles/09-hold.spl');
+const mixed=compile(hold);
+assert.deepEqual(mixed.args,{hold:1,repeat:0});
+assert.deepEqual(Array.from(mixed.controls[1].options),['Loop','Freeze']);
+assert.equal(mixed.controls[1].max,1);
+for(const [names,error] of [
+  ['["Loop"]',/distinct/],['["Loop"," loop "]',/distinct/],['["Loop",3]',/distinct/],
+  ['["Loop","Freeze","Bounce"]',/range/],['["Loop",foo]',/literal/],
+  ['["Loop","Freeze for a long time"]',/distinct/]
+]) assert.throws(()=>compile(hold.replace('["Loop", "Freeze"]',names)),error);
+assert.throws(()=>compile(hold.replace('], 1)','], 2)')),/range/);
 console.log('ok   clip panels preserve defaults and order, reject invalid bindings, bounds and extra commands');

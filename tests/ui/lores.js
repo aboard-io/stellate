@@ -621,7 +621,7 @@ module.exports = (H, assert) => {
       vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
       await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load();
       C.exec('vid.capture',{ch:1,name:'BLUE HOUR'});
-      C.exec('vid.cueDel',{k:0}); C.exec('vid.sel',{ch:2});
+      C.exec('vid.cueDel',{k:0}); C.exec('vid.sel',{ch:2}); C.exec('vid.solo',{ch:2});
       C.exec('vid.scrub',{step:32});
       const before=V.clone(M.song);
       await lores(async()=>{
@@ -642,7 +642,27 @@ module.exports = (H, assert) => {
         assert(vid.loopPreview()?.trial);
         tapId('lo.trial.compare'); assert(vid.loopPreview().trial.before);
         tapId('lo.trial.compare'); assert(!vid.loopPreview().trial.before);
-        tapId('lo.trial.choose'); row('BACKSPIN'); H.frames(2);
+        tapId('lo.trial.choose'); row('HOLD LAST FRAME'); H.frames(2);
+        const freeze=vid.loopPreview();
+        assert(freeze.total*freeze.step>16,'the preview crosses the freeze');
+        for (let n=0;n<150 && freeze.count<freeze.total;n++) vid.pump(n);
+        assert.strictEqual(freeze.count,freeze.total);
+        const last=freeze.frames.at(-1);
+        assert.notDeepStrictEqual(freeze.frames[0],last,'the scene moved');
+        assert.deepStrictEqual(freeze.frames[Math.ceil(16/freeze.step)],last,'the final image stays still');
+        tapId('lo.trial.repeat'); tapId('lo.np.6'); tapId('lo.np.4'); tapId('lo.np.OK');
+        const long=vid.loopPreview();
+        assert(long.start<96 && long.start+long.total*long.step>96 && long.total<=long.fps*4);
+        tapId('lo.trial.compare');
+        assert.strictEqual(vid.loopPreview().start,long.start);
+        tapId('lo.trial.hold'); row('LOOP');
+        assert(!vid.loopPreview().trial.before);
+        assert.deepStrictEqual(M.song,placed);
+        tapId('lo.trial.apply'); H.frames(2);
+        assert.strictEqual(vid.cues(M.song)[0].mangle.hold,0);
+        assert.strictEqual(vid.cues(M.song)[0].mangle.repeat,64);
+        V.undo(); assert.deepStrictEqual(M.song,placed);
+        C.exec('lo.sheet',{kind:'clipMangles',k:0}); H.frames(1); row('BACKSPIN'); H.frames(2);
         const length=hit('lo.trial.repeat'), [x,y]=H.center(length);
         drag(length,x,y,x+20,y); H.frames(2);
         const steps=hit('lo.trial.repeat').get();

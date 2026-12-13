@@ -165,6 +165,7 @@
 - [x] [Preview an SPL voice](../ui/spl/README.md#hear-a-voice-before-you-use-it) before Run. Share the factory graph builder and Table's harmonic view. Try the controls on both displays, hear one cycle repeated at a fixed pitch and keep the settings through Use and Undo.
 - [x] [Preview SPL effects](../ui/spl/README.md#preview-an-effect) on both displays. Compare a hit or buzz through a private DSP against the dry signal, follow beat lines and keep edited settings through Run and Use.
 - [x] Define [adjustable video tools](../ui/spl/README.md#change-one-video-clip) in SPL. Give six Mangles sliders on both displays and compare the applied clip with a direct script run.
+- [x] Pair [named choices and sliders](../ui/spl/README.md#change-one-video-clip) in clip tools on both displays. Preview the turn or freeze, compare the same frames, apply and undo once.
 - [x] Preview [SPL clip Mangles](../ui/spl/README.md#change-one-video-clip) in the mix on both displays. Compare the current clip with a draft, switch tools, cancel or apply in one edit. Keep live performance immediate.
 - [x] Compare velocity edits with the SPL `levels` display on both screens. [Moving accents](SPL-PANELS.md#move-the-accent) can count attacks or grid steps and save alternating dynamics as a SUB.
 - [x] Let [SPL note panels](SPL-PANELS.md) choose what stays selected after Apply. Restore the original selection on Undo and the result on Redo.

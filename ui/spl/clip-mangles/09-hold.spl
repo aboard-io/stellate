@@ -1,6 +1,10 @@
 # @title Hold last frame
 # @section Loop
 # @icon clipHold
-# @about Play through once and leave the final image on screen.
+# @about Loop or freeze at the end. Zero uses the whole scene.
 
-vid.mangle hold=1 repeat=0
+use "controls"
+let span = slider("repeat", "16ths", 0, 64, 0)
+let tail = choice("hold", "At end", ["Loop", "Freeze"], 1)
+let panel = [span, tail]
+vid.mangle hold=tail.value repeat=span.value
