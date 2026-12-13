@@ -153,7 +153,8 @@ interface S88LoApi {
   header(r: Rect, p: LoPage, o?: { right?: number; title?: string }): Rect;
   SHEETS: Record<string, (s: LoSheet) => LoSheetDef>;
   sheetDef(s: LoSheet): LoSheetDef | undefined;
-  patternUses():{cmd:string;args:CommandArgs;label:string;icon:string;tip:string};
+  patternActions():LoItem[];
+  patternUses(places?:PatternPlace[]):{cmd:string;args:CommandArgs;label:string;icon:string;tip:string};
   newNotes(): LoItem[];
   tipOf(h: { tip?: string; cmd?: string } | null | undefined): string;
   /** the pointer of the last press ('touch', 'mouse', 'pen') */

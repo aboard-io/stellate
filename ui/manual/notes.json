@@ -3,7 +3,7 @@
   "title": "NOTES",
   "lead": "A pattern holds the notes for one track. Change a note here and listen for it each time the pattern returns.",
   "about": [
-    "Open a pattern with EDIT NOTES in ARRANGE and it stays on screen as the song moves on. Open USES and pick the row marked BACK TO. The other rows show where else it plays. USE IN shares the notes with another section. COPY NOTES FOR gives one section its own version.",
+    "Choose Edit Notes in Arrange. The pattern stays open as the song plays. If several sections share it, choose Copy for Section before you change one ending. Back To returns to that section. On touch, tap Draw or the drum pattern name to find both actions. Uses shows every section that plays these notes.",
     "The middle of the page changes with the track. A track of notes shows the ROLL: the pattern's notes as bars, higher is higher in pitch, longer is longer. A drum track shows the DRUM GRID, a row a pad. A MONO track can also show STEPS, the acid way: a note, a gate, a tie, a slide and an accent on every step.",
     "Choose SELECT and pick two notes. The distance between them appears in semitones. Select a whole chord and look at the lit keys. Which note is lowest? Move that note up an octave and check whether the chord name stays the same as the inversion changes.",
     "Under the notes are the lanes. The first is VELOCITY, how hard each note is struck. Every other lane holds a value per step for any setting of the machine, so a filter can open and close in time with the notes.",

@@ -1034,6 +1034,37 @@ module.exports = (H, assert) => {
       C.exec('cell.set',{k:1,t,p:-1}); assert(!C.when('cell.editNotes',{k:1,t}));
     } finally { K.menu=null; app.closePanel(); Object.assign(U.spl,spl); V.setSong(before); V.selectTrack(track); Object.assign(U.arrange,saved); H.frames(1); }
   };
+  T['notes: a private copy follows the opened section through undo and redo during playback'] = async () => {
+    const before=V.clone(M.song), saved={...U.arrange}, track=U.track, t=1, app=window.S88App;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(t);
+      if (!M.song.sections.length) C.exec('section.add');
+      C.exec('cell.set',{k:0,t,p:0}); C.exec('section.ghost',{k:0}); C.exec('pattern.new');
+      C.exec('cell.editNotes',{k:1,t}); H.frames(2);
+      M.onEngineOps([window.S88Ops.set(['tracks',t,'cur'],1)]);
+      const shared=json(M.song), n=Doc.history.length;
+      assert.strictEqual(C.ctx().p,0);
+      assert.deepStrictEqual(H.hit('pat.copyHere').args,{k:1,t});
+      H.clickId('pat.copyHere'); H.frames(2);
+      assert(!H.hit('pat.copyHere'));
+      const p=C.ctx().p;
+      assert.strictEqual(p,2);
+      assert.deepStrictEqual(app.patternPlaces(M.song,t,p).map(a=>a.k),[1]);
+      assert.strictEqual(Doc.history.length,n+1);
+      V.undo(); H.frames(2);
+      assert.strictEqual(json(M.song),shared);
+      assert.strictEqual(C.ctx().p,0,'undo returns to the shared pattern, even when another pattern is playing');
+      assert.strictEqual(app.splHost.here().pattern,0);
+      assert.strictEqual(H.hit('pat.arrange').args.k,1);
+      V.redo(); H.frames(2);
+      assert.strictEqual(C.ctx().p,p);
+      assert.strictEqual(H.hit('pat.arrange').args.k,1);
+      H.clickId('pat.arrange'); H.frames(2);
+      assert.strictEqual(U.arrange.at,1); assert.strictEqual(U.page,'arrange');
+      V.undo(); H.frames(2);
+      assert.strictEqual(C.ctx().p,1,'leaving Notes releases the edit target');
+    } finally { K.menu=null; V.setSong(before); V.selectTrack(track); Object.assign(U.arrange,saved); H.frames(1); }
+  };
   T['arrange: trace shared notes across copies and pattern choices across repeats'] = async () => {
     const before=V.clone(M.song), saved={...U.arrange}, t=U.track, app=window.S88App;
     try {

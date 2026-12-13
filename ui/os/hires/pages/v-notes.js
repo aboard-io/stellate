@@ -248,6 +248,7 @@ function draw(r) {
   let x = r.x + 160;
   const app=window.S88App, t=U.track, pattern=ctx.p, places=app.patternPlaces(M.song,t,pattern);
   const right=r.x+r.w-368, maxX=right-108;
+  const {origin,copy}=app.patternFocus(places,t,pattern);
   const uses=places.length, title=uses ? uses+' USE'+(uses===1?'':'S') : 'PLACE…';
   K.menuButton('pat.all',maxX,r.y+4,24,18,{cmd:'menu.patterns',label:'',icon:'caret',menuW:204,
     items:()=>tr.patterns.map((q,i)=>({cmd:'pattern.launch',args:{i},label:(i+1)+'  '+q.name,hint:q.len+' STEPS',on:pattern===i}))});
@@ -262,6 +263,7 @@ function draw(r) {
   K.menuButton('pat.uses',maxX+28,r.y+4,76,18,{cmd:'menu.places',label:title,font:'small',menuW:268,
     col:'amber',ink:'ink',on:uses>1,items:()=>{
       const items=/** @type {MenuItem[]} */ ([]);
+      if (copy) items.push(copy);
       if (uses) items.push({label:'COPY NOTES FOR…',icon:'dup',act:()=>chooseSection(),tip:'Make a private pattern for one section'});
       if (uses<M.song.sections.length) items.push({label:'USE IN…',icon:'pPattern',act:()=>chooseSection(true),tip:'Share these notes with one more section. Later edits play in both.'});
       items.push({cmd:'section.add',label:'NEW SCENE',hint:'4 BARS · ALL UNMUTED'});
@@ -331,13 +333,13 @@ function draw(r) {
   if (!panel && !wbw && !p.mangles?.length && c.w >= 630) {
     const status = !uses ? 'Choose PLACE to add this pattern to the song.'
       : uses===1 ? 'Section '+(places[0].k+1)+'  '+places[0].name+'  ·  bar '+places[0].first
-      : 'Edits reach '+uses+' sections. Choose '+title+' to change one.';
-    const cell = U.roll.editCell;
-    const origin = cell?.t === t && cell.p === pattern && places.find(place => place.k === cell.k);
+      : copy ? (c.w<740 ? uses+' SECTIONS' : 'Edits change '+uses+' sections.') : 'Edits reach '+uses+' sections. Choose '+title+' to change one.';
     K.button('pat.arrange', c.x + 118, ty + 26, 88, 18, origin
       ? { cmd: 'section.select', args: { k:origin.k, show:true }, label:'BACK TO '+(origin.k+1), font:'small', icon:'pSong', tip:'Return to '+origin.name+' in Arrange' }
       : { cmd: 'go.arrange', label: 'ARRANGE', icon: 'pSong', tip: 'See which scenes play this pattern' });
-    K.elide('pat.places', c.x + 214, ty + 35, c.w - 432, status, 'ink', 'small');
+    const extra=copy?136:0;
+    if (copy) K.button('pat.copyHere',c.x+212,ty+26,132,18,{...copy,font:'small'});
+    K.elide('pat.places', c.x + 214 + extra, ty + 35, c.w - 432 - extra, status, 'ink', 'small');
   }
   // FOLLOW, where you see the notes: amber when the chords move them; OFF in red (the menu has FOLLOW, KEEPING THE SOUND)
   if (!panel && !drum) { const fo = tr.follow || 'DEGREE', on = fo !== 'OFF';

@@ -652,6 +652,7 @@ interface S88AppApi {
   sceneGuide(s:Song,k:number):{line:string,tip:string,action:ButtonOpts|null}|null;
   cellScope(s:Song,k:number,t:number,alone:boolean):{pattern:number,notes:number[],choices:number[],hint:string};
   patternPlaces(s:Song,t:number,p:number):PatternPlace[];
+  patternFocus(places:PatternPlace[],t:number,p:number):{origin?:PatternPlace;copy?:{cmd:string;args:CommandArgs;label:string;icon:string;tip:string}};
   patternDestinations(s:Song,t:number,p:number):PatternPlaceItem[];
   placeItems(places:PatternPlace[],t:number,copy:boolean):PatternPlaceItem[];
   selectedKeys(c?: CommandCtx): Set<number>;

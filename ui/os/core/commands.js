@@ -31,10 +31,28 @@ A.patternIndex = t => {
   if (cell?.existing && U.page === 'notes' && U.track === t && cell.t === t) return cell.p;
   return M.song.tracks[t]?.cur || 0;
 };
-Doc.listeners.push((why,ops) => {
+Doc.listeners.push((why,ops,recorded) => {
   const cell = U.roll.editCell;
-  if (!cell?.existing) return;
-  const {k,t,p} = cell;
+  if (!cell) return;
+  const copy=cell.copy;
+  const {k,t} = cell;
+  const valid=(/** @type {number} */ p)=>M.song.tracks[t]?.patterns[p] && E.sceneOf(M.song,k)?.pats[t]===p;
+  // History clones the forward operation. Match its identity so a different
+  // edit at the same pattern number cannot take over the editor.
+  if (copy && (why==='undo' || why==='redo') && recorded.includes(copy.op)) {
+    const p=why==='undo'?copy.source:copy.target;
+    if (U.page==='notes' && U.track===t && valid(p)) {
+      cell.p=p;
+      cell.existing=why==='undo';
+      U.roll.sel=[];
+    } else delete U.roll.editCell;
+    return;
+  }
+  if (copy) {
+    const i=ops.indexOf(copy.op);
+    if (i>=0 && recorded[i]) { copy.op=recorded[i]; return; }
+  }
+  if (!cell.existing && !copy) return;
   const changedTarget = ops.some(({path}) => {
     if (!path.length) return true;
     if (path[0] !== 'tracks') return false;
@@ -42,7 +60,7 @@ Doc.listeners.push((why,ops) => {
     if (+path[1] !== t) return false;
     return path.length === 2 || (path[2] === 'cur' && why !== 'engine');
   });
-  if (why === 'load' || changedTarget || !M.song.tracks[t]?.patterns[p] || E.sceneOf(M.song,k)?.pats[t] !== p)
+  if (why === 'load' || changedTarget || !valid(cell.p))
     delete U.roll.editCell;
 });
 /** the sound in front: the track's patch, or on DRUMS the pad's */

@@ -14,6 +14,8 @@ Choose Edit Notes to work on the original while the song plays, or Copy Notes to
 
 Arrange now offers Edit Notes in an empty opening. When a pattern fills the section an exact number of times, the guide can show that count. Copy Scene keeps the pattern shared. The guide then names the track and offers Copy Notes for the selected section. Check whether the player can predict the result before they press it.
 
+After Edit Notes, Copy for Section makes a private version at the section you opened. On touch, tap Draw or the drum pattern name. Undo returns the editor to the shared notes even when another pattern is playing. Redo returns to the copy. Check whether the player can change one ending and find the opening again.
+
 ### Finding the next step
 
 The Return is available from the Arrange and Notes chapters as well as Learn. The tutorial strip offers a shortcut when a step needs another page. In Arrange, amber marks the next control, heading or cell. Hovering a pattern shows where an edit will be heard.

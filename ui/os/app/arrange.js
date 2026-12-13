@@ -198,7 +198,13 @@ C.defs('arrange', [
     gen: (c, r) => { const x = secArgs(c, r); return x && { k: x.k, t: rnd(r, c.s.tracks.length) }; },
     run: (c, a) => {
       const ops = E.copyCell(c.s, a.k, a.t);
-      if (ops.length) openNotes(a.k, a.t);
+      if (ops.length) {
+        const source=E.sceneOf(c.s,a.k)?.pats[a.t];
+        openNotes(a.k, a.t);
+        const cell=U.roll.editCell;
+        // Follow this copy only while its editor stays open.
+        if (cell && source!=null) cell.copy={op:ops[ops.length-1],source,target:cell.p};
+      }
       return ops;
     } },
   { id: 'cell.newNotes', args: { alone: 'bool?', k: 'int', t: 'int' }, label: 'NEW NOTES', icon: 'newnotes', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && c.s.tracks[a.t].patterns.length < E.PATTERNS_MAX && (!a.alone || E.sceneRoom(c.s)), whyNot: (c, a) => a.alone && !E.sceneRoom(c.s) ? E.SCENES_FULL : '',

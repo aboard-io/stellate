@@ -231,9 +231,18 @@ A.patternDestinations = (s,t,p) => {
       cmd:'cell.set', args:{k,t,p,alone:(counts.get(scene) || 0)>1}, icon:'pPattern'}];
   });
 };
+// Only the section that opened this editor can offer a one-click private copy.
+A.patternFocus=(places,t,p)=>{
+  const cell=U.roll.editCell;
+  if (!cell || cell.t!==t || cell.p!==p || U.page!=='notes' || U.track!==t || A.patternIndex(t)!==p) return {};
+  const origin=places.find(place=>place.k===cell.k);
+  if (!origin || places.length<2) return {origin};
+  const number=origin.k+1;
+  return {origin,copy:{cmd:'cell.copyNotes',args:{k:origin.k,t},label:'COPY FOR SECTION '+number,icon:'dup',
+    tip:'Make a copy for section '+number+'. Later edits leave the other sections alone.'}};
+};
 A.placeItems = (places,t,copy) => {
-  const cell = U.roll.editCell;
-  const origin = cell?.t === t && cell.p === A.patternIndex(t) && !copy ? cell.k : -1;
+  const origin = copy ? -1 : A.patternFocus(places,t,A.patternIndex(t)).origin?.k ?? -1;
   const rows = places.map(({k,name,first,last})=>({
     label:(k === origin ? 'BACK TO ' : '')+(k+1)+'  '+name,
     hint:first===last?'BAR '+first:'BARS '+first+'–'+last,

@@ -306,10 +306,14 @@ function steps(r) {
   }
 }
 
-// ======================================================================= SUBS: the pattern's SUBs and their variants (spec 19)
-LO.patternUses=()=>{
-  const t=U.track,p=V.patternIndex(U.track);
-  const n=window.S88App.patternPlaces(M.song,t,p).length;
+// Pattern destinations shared by the grid, tools and pattern picker.
+function showSection() {
+  LO.go('arrange'); C.exec('lo.view',{page:'arrange',v:'section'});
+  U.lo.scr['lo.ar.sec']={y:0,v:0};
+}
+LO.patternUses=places=>{
+  const t=U.track,p=V.patternIndex(t);
+  const n=(places || window.S88App.patternPlaces(M.song,t,p)).length;
   return {cmd:'lo.sheet',args:{kind:'places',t,p},label:n ? n+' USE'+(n===1?'':'S') : 'PLACE…',icon:'pSong',tip:'Place this pattern, find it in the song or copy it for one section'};
 };
 LO.SHEETS.places=sh=>{
@@ -321,10 +325,8 @@ LO.SHEETS.places=sh=>{
     act:()=>{
       if (C.exec(it.cmd,it.args)===false) return;
       if (share) return;
-      if (!copy) {
-        LO.go('arrange'); C.exec('lo.view',{page:'arrange',v:'section'});
-        U.lo.scr['lo.ar.sec']={y:0,v:0};
-      } else C.exec('lo.view',{page:'notes',v:'grid'});
+      if (!copy) showSection();
+      else C.exec('lo.view',{page:'notes',v:'grid'});
     }
   })));
   if (share) return {title:'SHARE NOTES WITH ONE SECTION',items};
@@ -332,9 +334,24 @@ LO.SHEETS.places=sh=>{
   if (!copy && places.length<M.song.sections.length) items.unshift({label:'USE IN…',icon:'pPattern',cmd:'lo.sheet',args:{kind:'places',mode:'share',t,p}});
   if (!places.length) items.push({label:'OPEN ARRANGE',hint:'NO USES',cmd:'go.arrange',act:()=>LO.go('arrange')});
   else if (!copy) items.unshift({label:'COPY NOTES FOR…',icon:'dup',cmd:'lo.sheet',args:{kind:'places',mode:'copy',t,p}});
-  return {title:copy?'COPY NOTES FOR':places.length?'PATTERN USES':'PLACE PATTERN',items};
+  const focus=app.patternFocus(places,t,p);
+  if (!copy && focus.copy) items.unshift(focus.copy);
+  return {title:copy?'COPY NOTES FOR':focus.copy?places.length+' SECTIONS SHARE THESE NOTES':places.length?'PATTERN USES':'PLACE PATTERN',items};
 };
-LO.SHEETS.rollTool = () => ({ title: 'A FINGER ON THE NOTES', items: [{ label: 'DRAW', icon: 'pencil', cmd: 'roll.draw', on: (U.roll.tool | 0) === 0, leads: ['note.add', 'note.remove', 'note.edit'] }, { label: 'SELECT', icon: C.iconOf('roll.select'), cmd: 'roll.select', on: U.roll.tool === 1, leads: ['sel.toggle', 'sel.set', 'sel.move'] }, { label: 'SUB', icon: 'sub', cmd: 'roll.sub', on: U.roll.tool === 2, leads: ['sub.add', 'sub.pick'] },LO.patternUses()] });
+LO.patternActions=()=>{
+  const app=window.S88App,t=U.track,p=V.patternIndex(t);
+  const places=app.patternPlaces(M.song,t,p), {origin,copy}=app.patternFocus(places,t,p);
+  const items=/** @type {LoItem[]} */ ([LO.patternUses(places)]);
+  if (copy && origin) items.push({...copy,short:()=> 'COPY FOR SEC '+(origin.k+1)});
+  if (origin) {
+    const args={k:origin.k,show:true};
+    items.push({cmd:'section.select',args,label:'BACK TO '+(origin.k+1),icon:'pSong',
+      tip:'Return to '+origin.name+' in Arrange',
+      act:()=>{ if (C.exec('section.select',args)!==false) showSection(); }});
+  }
+  return items;
+};
+LO.SHEETS.rollTool = () => ({ title: 'NOTE TOOLS', items: [{ label: 'DRAW', icon: 'pencil', cmd: 'roll.draw', on: (U.roll.tool | 0) === 0, leads: ['note.add', 'note.remove', 'note.edit'] }, { label: 'SELECT', icon: C.iconOf('roll.select'), cmd: 'roll.select', on: U.roll.tool === 1, leads: ['sel.toggle', 'sel.set', 'sel.move'] }, { label: 'SUB', icon: 'sub', cmd: 'roll.sub', on: U.roll.tool === 2, leads: ['sub.add', 'sub.pick'] },...LO.patternActions()] });
 /** @param {Rect} r */
 function subs(r) {
   const x = r.x + 2, w = r.w - 4, y1 = r.y + 1, pat = V.pattern(), list = pat.subs || [], drum = V.drum();

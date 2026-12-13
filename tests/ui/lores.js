@@ -360,9 +360,16 @@ module.exports = (H, assert) => {
         LO.go('notes'); view('notes','pattern'); LO.go('arrange'); view('arrange','section');
         C.exec('lo.sheet',{kind:'cell',k:1,t:0}); H.frames(2); row('EDIT NOTES');
         assert.strictEqual(LO.viewOf('notes'),'grid'); assert.strictEqual(C.ctx().p,0);
+        tapId('lo.n.pat'); row('COPY FOR SECTION 2'); H.frames(2);
+        assert.deepStrictEqual(window.S88App.patternPlaces(M.song,0,C.ctx().p).map(q=>q.k),[1]);
+        V.undo(); H.frames(2); assert.strictEqual(C.ctx().p,0);
         tapId('lo.n.pat'); row('2 USES'); row('BACK TO 2');
         assert.strictEqual(U.page,'arrange'); assert.strictEqual(LO.viewOf('arrange'),'section');
         assert.strictEqual(U.arrange.at,1); assert.strictEqual(json(),base);
+        C.exec('lo.sheet',{kind:'cell',k:1,t:0}); H.frames(2); row('EDIT NOTES');
+        tapId('lo.n.pat'); row('BACK TO 2');
+        assert.strictEqual(U.page,'arrange'); assert.strictEqual(U.arrange.at,1);
+        assert.strictEqual(LO.viewOf('arrange'),'section'); assert.strictEqual(json(),base);
       });
     } finally { V.setSong(before); V.selectTrack(t); Object.assign(U.arrange,saved); H.frames(1); }
   };
