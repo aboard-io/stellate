@@ -28,10 +28,10 @@ const run = src => P.run(src, host);
 }
 const fails = [
   ['repeat 3', 1, 'WITHOUT END'], ['let 3 = 4', 1, 'LET WANTS A NAME'], ['x = 1', 1, 'NO NAME X'], ['let a = 1\nlet a = 2', 2, 'ALREADY'],
-  ['say (1 + ', 1, 'NOT CLOSED'], ['say 1 + ', 1, 'TOO SOON'], ['say song.__proto__', 1, 'NO SUCH PART'], ['say song.tracks[0].constructor', 1, 'NO SUCH PART'],
+  ['say (1 + ', 1, 'Add ) to close ('], ['say 1 + ', 1, 'TOO SOON'], ['say song.__proto__', 1, 'NO SUCH PART'], ['say song.tracks[0].constructor', 1, 'NO SUCH PART'],
   ['repeat 9999999\nend', 1, 'AT MOST'], ['say 1/0', 1, 'DIVIDED BY 0'], ['nope.cmd', 1, 'NO COMMAND'], ['else', 1, 'ELSE WITHOUT IF'],
   ['spl 3', 1, 'WHAT IS SPL?'], ['\n\ntrack.refuse', 3, 'REFUSED: NOT NOW'], ['song.ask', 1, 'ASKS FOR A VALUE'], ['track.select t="x"', 1, 'NOT INT'],
-  ['fail "STOP " + 3', 1, 'STOP 3'], ['say "open', 1, 'NOT CLOSED'], ['say 1 $ 2', 1, 'WHAT IS $'], ['song.bpm 4', 1, 'NAME=VALUE'],
+  ['fail "STOP " + 3', 1, 'STOP 3'], ['say "open', 1, 'Add "'], ['say 1 $ 2', 1, 'WHAT IS $'], ['song.bpm 4', 1, 'NAME=VALUE'],
   ['let i = 0\nrepeat 1000000\n  repeat 1000000\n    i = i + 1\n  end\nend', 4, 'STEPS'],
   // a reserved word as a name says so (break, continue: SPL's words; list, type: its functions)
   ['let break = 1', 1, 'BREAK IS A RESERVED WORD'], ['break = 1', 1, 'BREAK IS A RESERVED WORD'], ['say 1 + break', 1, 'BREAK IS A RESERVED WORD'],
@@ -214,7 +214,13 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
   const pad = await run('say fill({l: [1, 2, 3]}, {l: [7]})\nsay fill([1], "s")');
   check(pad.ok && pad.out[0] === '{l: [7, 2, 3]}' && pad.out[1] === 's', 'a list given short keeps the default\'s places after it; anything else is what is given: ' + JSON.stringify(pad));
   const open = await run('say 1\nlet m = {a: 1,\nsay 2');
-  check(!open.ok && open.line === 2 && /NOT CLOSED/.test(open.error), 'a bracket never closed fails at the line it opened: ' + JSON.stringify(open));
+  check(!open.ok && open.line === 2 && open.error.includes('Add } to close {'), 'a bracket never closed fails at the line it opened: ' + JSON.stringify(open));
+  const mismatch = await run('say [\n  max(1, 2]\n]');
+  check(!mismatch.ok && mismatch.line===2 && mismatch.error.includes('Use )') && mismatch.error.includes('instead of ]'), 'name the actual closing bracket and the one it replaces');
+  const nested = await run('say [\n  {a: 2 # }');
+  check(!nested.ok && nested.line===2 && nested.error.includes('Add }'), 'an unfinished map points to its own opening line');
+  const extra = await run('say "([)]" # (\nsay 2)');
+  check(!extra.ok && extra.line===2 && extra.error.includes('extra )'), 'ignore punctuation inside comments and strings');
   const multiline = await run('let n = (1 +\n2)\nsay n');
   check(multiline.ok && multiline.out[0] === '3', 'multiline expressions work from the first line');
   const r2 = await run('let a = [1, 2]\nlet b = fill(a, [])\nb[0] = 9\nsay a[0]');
@@ -223,7 +229,7 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
 // ---- the lexer (53.1): a line's words kept by its text; a line that fails says its own line each time
 {
   const a = await run('say "open'), b = await run('say 1\nsay 2\nsay "open');
-  check(!a.ok && a.line === 1 && !b.ok && b.line === 3 && /NOT CLOSED/.test(b.error), 'a line met again that fails fails at its own line: ' + a.line + ', ' + b.line);
+  check(!a.ok && a.line === 1 && !b.ok && b.line === 3 && b.error.includes('Add "'), 'a line met again that fails fails at its own line: ' + a.line + ', ' + b.line);
   const c = await run('say .5 + 1.5e1 + 2\nsay song.tracks[1].name\nsay "a#b" # c');
   check(c.ok && c.out.join('|') === '17.5|B|a#b', 'numbers (.5, 1.5e1), a part after ], a # in a string: ' + JSON.stringify(c.out));
 }

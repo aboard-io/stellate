@@ -1265,6 +1265,19 @@ module.exports = (H, assert) => {
       });
     } finally { V.setSong(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['lo-res: SCRIPT keyboard names the control, completes its field and locates a mismatched bracket'] = () => lores(async () => {
+    const saved={...U.spl};
+    try {
+      const src='use "controls"\nlet pitch=slider("pitch","Tilt",0,45,18)\nsay pitch.v';
+      LO.go('script'); C.exec('spl.text',{value:src}); H.frames(2);
+      tapId('sp.src'); H.key('End',{ctrlKey:true}); H.frames(2);
+      assert(H.texts.some(t=>/Tilt.*pitch.value/.test(t.s)));
+      tapId('lo.kb.tab'); assert.strictEqual(K.edit.value.trim(),src+'alue');
+      K.cancelEdit(); C.exec('spl.text',{value:'say [\n  max(1, 2]\n]'}); H.frames(2);
+      tapId('sp.src'); H.frames(2);
+      assert(H.texts.some(t=>t.s.includes('Line 2') && t.s.includes('Use ) instead of ]')));
+    } finally { K.cancelEdit(); Object.assign(U.spl,saved); }
+  });
   T['lo-res: SCRIPT keyboard shows the current library argument'] = () => lores(async () => {
     const saved={...U.spl};
     try {

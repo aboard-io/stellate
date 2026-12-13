@@ -753,7 +753,7 @@ interface SplTransition { mode:string; steps:{op:string; parts:number}[] }
 interface SplMetadata { title?: string; icon?: string; about?: string; author?: string; pad?: string; gallery?: string; section?: string }
 type SplEditorMode = 'script' | 'design' | 'genre';
 type SplCommandCheck = (id: string, keys: string[]) => string | undefined;
-interface SplScope { parameters: Record<string,string[]>; block: string; names: string[]; funcs: string[]; words: string[]; knobs: string[]; imports: string[]; local: boolean }
+interface SplScope { bindings:Map<string,{fn:string;literals:unknown[]}>; parameters: Record<string,string[]>; block: string; names: string[]; funcs: string[]; words: string[]; knobs: string[]; imports: string[]; local: boolean }
 type StudyGoal = {kind:'pitch';count:number} | {kind:'time'} | {kind:'pad';pad:number};
 interface StudyAction { source:string;cmd:string;args:CommandArgs }
 interface S88SplApi {
@@ -766,7 +766,7 @@ interface S88SplApi {
   metadata(src: string, fail?: (reason:string)=>void): SplMetadata;
   transition(p: ReturnType<S88SplApi['parse']>): SplTransition | null;
   MAX_STEPS: number; MAX_STEPS_LIVE: number; MAX_CMDS: number; MAX_LOOP: number; MAX_LEN: number; MAX_DEPTH: number; FUNCS: string[]; KEYWORDS: string[];
-  parse(src: string, inspect?: SplCommandCheck): { ok: boolean; prog?: any[]; defs?: Record<string, any>; uses?: string[]; error?: string; line?: number };
+  parse(src: string, inspect?: SplCommandCheck): { continuation?:number; ok: boolean; prog?: any[]; defs?: Record<string, any>; uses?: string[]; error?: string; line?: number };
   /** the IR (53.1): the parse, each node checked and typed (ty, cs, cmd, lets) */
   ir(src: string): { ok: boolean; prog?: any[]; defs?: Record<string, any>; uses?: string[]; error?: string; line?: number };
   /** an expression of the IR in the numeric subset, the part a microcode back end can take */

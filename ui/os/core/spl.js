@@ -79,7 +79,7 @@
       if (cc === 34) { // (a "string")
         let j = i + 1, v = '';
         while (j < s.length && s[j] !== '"') { if (s[j] === '\\' && j + 1 < s.length) { const e = s[j + 1]; v += e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; } else v += s[j++]; }
-        if (j >= s.length) err('A STRING NOT CLOSED'); out.push({ t: 'str', v }); i = j + 1; continue;
+        if (j >= s.length) err('Add " at the end of the text.'); out.push({ t: 'str', v }); i = j + 1; continue;
       }
       if (kind === 1 || (cc === 46 && i + 1 < s.length && CK[s.charCodeAt(i + 1)] === 1)) { // (a number: 4, 2.5, .5, 1e3)
         const num = /** @type {RegExpExecArray} */ (at(RE_NUM, s, i)); out.push({ t: 'num', v: +num[0] }); i += num[0].length; continue;
@@ -95,8 +95,19 @@
     }
     return out;
   }
-  /** how many brackets the words leave open @param {any[]} tk */
-  const brackets = tk => tk.reduce((n, t) => n + (t.t !== 'op' ? 0 : '([{'.includes(t.v) ? 1 : ')]}'.includes(t.v) ? -1 : 0), 0);
+  // Tokenization already removes comments and protects quoted punctuation.
+  /** @param {any[]} words @param {number} line @param {{open:string,close:string,line:number}[]} stack */
+  function brackets(words,line,stack) {
+    for (const t of words) if (t.t==='op') {
+      const i='([{'.indexOf(t.v);
+      if (i>=0) stack.push({open:t.v,close:')]}'[i],line});
+      else if (')]}'.includes(t.v)) {
+        const last=stack.pop();
+        if (!last) throw spErr(line,'Remove the extra '+t.v);
+        if (last.close!==t.v) throw spErr(line,'Use '+last.close+' instead of '+t.v+' to close '+last.open+' on line '+last.line);
+      }
+    }
+  }
   /** @param {number} line @param {string} m */
   function spErr(line, m) { const e = /** @type {Error & {line: number}} */ (new Error(m)); e.line = line; return e; }
 
@@ -234,7 +245,7 @@
 
   // ---------------------------------------------------------------- statements
   /** @param {string} src @param {SplCommandCheck} [inspect] Optional editor check, without evaluating arguments.
-   * @returns {{ ok: boolean, prog?: any[], defs?: Record<string, any>, uses?: string[], error?: string, line?: number }} */
+   * @returns {ReturnType<S88SplApi['parse']>} */
   function parse(src, inspect) {
     const lines = String(src || '').split('\n');
     /** @type {any[]} */ const root = [];
@@ -260,9 +271,16 @@
         }
         const line = n + 1; let tk = tokens(lines[n], line);
         // An open bracket continues an expression on the next line.
-        for (let open = brackets(tk); open > 0;) {
-          if (++n >= lines.length) throw spErr(line, 'A BRACKET NOT CLOSED');
-          const more = tokens(lines[n], n + 1); tk = tk.concat(more); open += brackets(more);
+        const open = /** @type {{open:string,close:string,line:number}[]} */ ([]);
+        brackets(tk,line,open);
+        while (open.length) {
+          if (++n >= lines.length) {
+            const last=open[open.length-1];
+            return {ok:false,line:last.line, continuation:line, error:'Add '+last.close+' to close '+last.open};
+          }
+          const more = tokens(lines[n], n + 1);
+          brackets(more,n+1,open);
+          tk=tk.concat(more);
         }
         if (!tk.length) continue;
         const top = stack[stack.length - 1], add = (/** @type {any} */ s) => { s.line = line; top.body.push(s); return s; };
@@ -863,7 +881,7 @@
   /** @param {string} above complete lines before the caret */
   function scope(above) {
     /** @returns {SplScope} */
-    const root = () => ({ parameters:Object.create(null), block: '', names: [], funcs: [], imports: [], knobs: [], words: [], local: false });
+    const root = () => ({ bindings:new Map(), parameters:Object.create(null), block: '', names: [], funcs: [], imports: [], knobs: [], words: [], local: false });
     let s = root();
     /** @type {{kind:string, outer:SplScope}[]} */ const stack = [];
     for (const line of above.split('\n')) {
@@ -893,15 +911,27 @@
         s.funcs.push(name);
         stack.push({ kind: w, outer: s });
         s.parameters[name] = t.slice(2).filter(x => x.t === 'id').map(x => x.v);
-        s = { ...s, local: true, knobs: [], names: s.parameters[name].slice() };
+        s = { ...s, local: true, bindings:new Map(), knobs: [], names: s.parameters[name].slice() };
       } else if (w === 'if' || w === 'repeat' || w === 'for' || w === 'while') {
         stack.push({ kind: w, outer: s });
-        s = { ...s, names: s.names.slice() };
-        if (w === 'for' && name) s.names.push(name);
-        if (t[t.length - 2]?.v === 'as' && t[t.length - 1].t === 'id') s.names.push(t[t.length - 1].v);
+        s = { ...s, names: s.names.slice(), bindings:new Map(s.bindings) };
+        if (w === 'for' && name) { s.names.push(name); s.bindings.delete(name); }
+        if (t[t.length - 2]?.v === 'as' && t[t.length - 1].t === 'id') { s.names.push(t[t.length - 1].v); s.bindings.delete(t[t.length - 1].v); }
       } else if (w === 'else' && stack[stack.length - 1]?.kind === 'if') {
         s.names = stack[stack.length - 1].outer.names.slice();
-      } else if (name && (w === 'let' || (s.block === 'effect' && /^(state|line)$/i.test(w)))) s.names.push(name);
+        s.bindings = new Map(stack[stack.length - 1].outer.bindings);
+      } else if (!s.block && w==='let' && name) {
+        s.names.push(name);
+        s.bindings.delete(name);
+        if (t[2]?.v==='=' && t[3]?.t==='id' && t[4]?.v==='(') {
+          try {
+            const {e,rest}=expr(t.slice(3),0);
+            if (!rest.length && e.k==='call') s.bindings.set(name,{fn:e.f,
+              literals:e.args.map((/** @type {any} */ a)=>a.k==='lit' ? a.v : undefined)});
+          } catch { /* The declaration is still being typed. */ }
+        }
+      } else if (!s.block && t[1]?.v==='=') s.bindings.delete(w);
+      else if (name && (w === 'let' || (s.block === 'effect' && /^(state|line)$/i.test(w)))) s.names.push(name);
     }
     if (!s.block) {
       s.funcs.push(...FUNCS);

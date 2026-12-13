@@ -248,12 +248,8 @@ const matchesOf = text => {
   return { head, w, hits: [...new Set(pool.filter(x => x.startsWith(w)))].sort() };
 };
 /** Tab: the last word completed as far as what it could be agrees; what it could be, when more than one
- * @param {string} text @param {boolean} [script] (a script's: SPL alone, not the console's words) @returns {{ text: string, list: string[] }} */
-A.consoleComplete = (text, script) => {
-  if (script) {
-    const { insert, list } = A.splComplete(text, text.length);
-    return { text: text + insert, list };
-  }
+ * @param {string} text @returns {{ text: string, list: string[] }} */
+A.consoleComplete = text => {
   const { head, w, hits } = matchesOf(text);
   if (!hits.length) return { text, list: [] };
   const pre = A.splCommonPrefix(hits);

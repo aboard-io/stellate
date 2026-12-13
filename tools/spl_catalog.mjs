@@ -46,6 +46,12 @@ for (const path of programs) {
   if (kind === 'libraries' && (name.length > 32 || parsed.prog.length)) fail('A library needs a name of at most 32 characters and only functions and imports');
   if (kind === 'libraries') libraries[name] = {
     funcs: Object.fromEntries(Object.entries(parsed.defs).map(([fn,def])=>[fn,def.ps])),
+    // A direct map return describes its own completion list. No library code runs.
+    fields: Object.fromEntries(Object.entries(parsed.defs).flatMap(([fn,def])=>{
+      const last=def.body.at(-1);
+      if (last?.k!=='return' || last.e?.k!=='map' || def.body.slice(0,-1).some(s=>s.k!=='let')) return [];
+      return [[fn,last.e.kv.map(([key])=>key).filter(k=>/^[a-z_]\w*$/i.test(k))]];
+    })),
     uses: parsed.uses
   };
   files[kind].push(name);

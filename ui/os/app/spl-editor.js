@@ -85,6 +85,26 @@ function includeLibraries(scope,mode) {
   return seen;
 }
 
+// Keep suggestions advisory. A script may add its own map fields at runtime.
+/** @param {SplScope} scope @param {Set<string>} seen @param {string} name */
+function fieldsOf(scope,seen,name) {
+  const fn=scope.bindings.get(name)?.fn;
+  if (!fn || scope.funcs.filter(x=>x===fn).length!==1) return [];
+  let fields=/** @type {string[]} */ ([]);
+  for (const lib of seen) {
+    const entry=A.splLibraries[lib];
+    if (entry?.funcs && entry.funcs[fn]===scope.parameters[fn]) fields=entry.fields[fn] || [];
+  }
+  return fields.map(key=>name+'.'+key);
+}
+
+// Correct only the field after the dot, and only when no normal completion fits.
+/** @param {string} name @param {string} part @param {string[]} fields */
+function fieldCorrection(name,part,fields) {
+  if (fields.some(f=>f.startsWith(name+'.'+part))) return '';
+  return P.nearby(part,fields.map(f=>f.slice(name.length+1)));
+}
+
 // An unfinished call need not parse. Ignore commas in strings, maps,
 // nested calls and comments. Cache the last caret position across frames.
 /** @type {{src:string,caret:number,mode:SplEditorMode,hint:string}|undefined} */
@@ -92,9 +112,30 @@ let lastCall;
 /** @param {string} src @param {number} caret @param {SplEditorMode} mode */
 function callHint(src,caret,mode) {
   const parsed=A.splInspect(src,mode);
-  if (!parsed.ok && parsed.error!=='A BRACKET NOT CLOSED') return '';
+  const atDot=src[caret-1]==='.' && parsed.line===src.slice(0,caret).split('\n').length;
+  if (!parsed.ok && !parsed.continuation && !atDot) return '';
   const before=src.slice(0,caret), kinds=P.paint(before);
   if (kinds[caret-1]===4) return '';
+  // The label in the declaration can differ from the variable, e.g. pitch controls Tilt.
+  const member=/(?:^|[^\w.])([a-z_]\w*)\.(\w*)$/i.exec(before);
+  if (member && kinds[caret-1]!==3 && !/\w/.test(src[caret] || '')) {
+    const scope=P.scope(before.slice(0,before.lastIndexOf('\n')+1));
+    const seen=includeLibraries(scope,mode);
+    const [,name,part]=member, binding=scope.bindings.get(name);
+    const fields=fieldsOf(scope,seen,name);
+    if (binding && fields.length) {
+      const label=binding.literals[scope.parameters[binding.fn].indexOf('label')];
+      const prefix=typeof label==='string' ? label+'  ·  ' : '';
+      const full=name+'.'+part;
+      if (!part) return prefix+fields.map(f=>f.slice(name.length+1)).join('  ');
+      if (fields.includes(full)) return prefix+full;
+      const options=fields.filter(f=>f.startsWith(full));
+      if (options.length) return prefix+options.join('  ');
+      const match=fieldCorrection(name,part,fields);
+      if (match) return prefix+'Tab for '+name+'.'+match;
+    }
+  }
+  if (atDot && !parsed.ok) return '';
   let depth=0, arg=0;
   for (let i=caret-1;i>=0;i--) {
     if (kinds[i]===3 || kinds[i]===4) continue;
@@ -105,7 +146,7 @@ function callHint(src,caret,mode) {
     if (depth) { depth--; continue; }
     if (ch!=='(') { arg=0; continue; }
     const line=before.lastIndexOf('\n',i)+1;
-    if (!parsed.ok && parsed.line!==before.slice(0,line).split('\n').length) return '';
+    if (!parsed.ok && parsed.continuation!==before.slice(0,line).split('\n').length) return '';
     const head=before.slice(line,i);
     const name=/(?:^|[^\w.])([a-z_]\w*)\s*$/i.exec(head)?.[1];
     if (!name || /^\s*def\s+/.test(head)) return '';
@@ -154,7 +195,13 @@ A.splComplete = (src, caret, mode = 'script') => {
   if (scope.block === 'effect' && /^\s*(control|switch)\s+$/i.test(head)) pool = scope.knobs;
   if (!scope.block && mode !== 'genre') {
     if (first) pool.push(...A.splCommands());
-    else if (word.startsWith('here.')) {
+    else if (/^\w+\.\w*$/.test(word) && !word.startsWith('here.')) {
+      const [name,part]=word.split('.');
+      const fields=fieldsOf(scope,seen,name);
+      const match=fieldCorrection(name,part,fields);
+      if (match) return {insert:match,replace:part.length,list:[]};
+      pool.push(...fields);
+    } else if (word.startsWith('here.')) {
       const fields = seen.has('panels') ? ['notes', 'order', 'track', 'pattern', 'length', 'values'] : Object.keys(host.here?.() || {});
       pool = fields.map(f => 'here.' + f);
     } else if (/\s$/.test(head)) pool.push(...A.splRemainingArgs(head, head.trim().split(/\s+/)[0]));
@@ -183,8 +230,8 @@ A.splChange = (src, a, b, key, shift, mode) => {
     return { from: line, to, text, select: true };
   }
   if (a === b && /\S/.test(src[a - 1] || '')) {
-    const { insert, list } = A.splComplete(src, a, mode);
-    return { from: a, to: a, text: insert, list };
+    const { insert, list, replace=0 } = A.splComplete(src, a, mode);
+    return { from: a-replace, to: a, text: insert, list };
   }
   return { from: a, to: b, text: '  ' };
 };

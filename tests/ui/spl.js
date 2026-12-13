@@ -160,6 +160,33 @@ module.exports = (H, assert) => {
       assert.strictEqual(ed.value, 'effect TEST # open\n  ');
     } finally { K.edit = null; A.consoleReset(); Object.assign(U.spl, saved); H.frames(1); }
   };
+  T['spl-editor: Tab and live hints connect map fields to the control label without running a script'] = async () => {
+    const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
+    const top='use "panels"\nlet pitch = slider("pitch", "Tilt", -30, 45, 18)\n';
+    const tab=s=>A.splComplete(s,s.length).insert, hint=s=>A.splCallHint(s,s.length);
+    try {
+      assert.match(hint(top+'say pitch.'),/Tilt.*value/);
+      assert.match(hint(top+'say pitch.valeu'),/Tilt.*Tab for pitch.value/);
+      assert.strictEqual(tab(top+'say pitch.v'),'alue ');
+      assert.strictEqual(tab(top+'pitch = 1\nsay pitch.v'),'');
+      assert.strictEqual(tab(top+'def local(pitch)\n  return pitch.v'),'');
+      assert.strictEqual(tab(top+'for pitch in []\n  say pitch.v'),'');
+      assert.strictEqual(tab(top+'def slider(a)\n return a\nend\nsay pitch.v'),'');
+      assert.strictEqual(tab(top+'say "pitch.v'),'');
+      assert.strictEqual(hint(top+'# pitch.valeu'),'');
+      assert.strictEqual(tab('use "controls"\nlet face=choice("face","Font",["A","B"],0)\nsay face.se'),'lected ');
+      const src=top+'solid.cam key="pitch" value=pitch.v';
+      C.exec('spl.text',{value:src}); H.frames(2); H.clickId('sp.src');
+      H.key('End',{ctrlKey:true}); H.frames(2);
+      assert(H.texts.some(t=>/Tilt.*pitch.value/.test(t.s)),JSON.stringify(H.texts.slice(-6)));
+      H.key('Tab'); assert.strictEqual(K.edit.value.trim(),src+'alue');
+      H.key('z',{metaKey:true}); assert.strictEqual(K.edit.value,src);
+      H.type('aleu'); H.frames(2);
+      H.key('Tab'); assert.strictEqual(K.edit.value,src+'alue');
+      H.key('z',{metaKey:true}); assert.strictEqual(K.edit.value,src+'aleu');
+      assert.strictEqual(JSON.stringify(M.song),before);
+    } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['spl-editor: call hints follow imported arguments and the innermost unfinished call'] = async () => {
     const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
     const hint=src=>A.splCallHint(src,src.length);

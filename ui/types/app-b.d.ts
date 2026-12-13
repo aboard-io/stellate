@@ -427,9 +427,9 @@ interface S88AppApi {
   splFiles: Record<string, string[]>;
   wipePath(id:number):string;
   splWipes: Record<number,string>;
-  splLibraries: Record<string, { funcs: Record<string,string[]>; uses: string[] }>;
+  splLibraries: Record<string, { fields:Record<string,string[]>; funcs: Record<string,string[]>; uses: string[] }>;
   splCallHint(src:string, caret:number, mode?:SplEditorMode): string;
-  splComplete(src: string, caret: number, mode?: SplEditorMode): { insert: string; list: string[] };
+  splComplete(src: string, caret: number, mode?: SplEditorMode): { insert: string; replace?:number; list: string[] };
   pictureLoops():string[];
   loopStill(name:string,libraries:Map<string,string>):Promise<null|((at:number)=>{px:Uint8Array;pal:number[]})>;
   panelTools: {name: string; label: string; tip: string; pitched: boolean}[];
@@ -462,7 +462,7 @@ interface S88AppApi {
   consoleNames(): { words: string[], aliases: Record<string, string>, commands: string[], names: string[], funcs: string[] };
   consolePrompt(): string;
   consoleSig(id: string): string;
-  consoleComplete(text: string, script?: boolean): { text: string, list: string[] };
+  consoleComplete(text: string): { text: string, list: string[] };
   consoleHint(text: string): { sig: string, tip: string, error: string };
   /** Tab at the console's line: the line it leaves (completed, or the next of what the word could be); it turns the filter on */
   consoleTab(text: string): string;

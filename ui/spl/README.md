@@ -47,6 +47,8 @@ Put `guide(prompt, segments, duration)` before `task`. The prompt goes under the
 
 Type `song.bp` and press **Tab**. Add `va` and press **Tab** again to get `song.bpm value=`. You can undo each completion separately. On the small display, **Tab** is beside **Space**.
 
+Open [Spinning solid](pictures/solid.spl) and find `solid.cam key="pitch" value=pitch.value`. Shorten `pitch.value` to `pitch.v`. The hint shows **Tilt**, the label on the camera slider. Press **Tab** to complete the field. Try `pitch.valeu` and press **Tab** to accept the suggested spelling. **Undo** restores exactly what you typed. The editor reads the fields from the map returned by the library function.
+
 In **Genre → Code**, type `def sec` and press **Tab**. You get `def sections(form)`. Press **Enter** to start the first indented line. Try `def var` to see the inputs to `variation`. Genre rules return values to the players. Song commands belong in Script.
 
 In [Tremolo](effects/tremolo.spl), shorten `speed` to `spe` in the last calculation. Press **Tab** just after the e. Try misspelling `DEPTH` as `DETPH` and look at the highlighted line. The editor suggests a spelling when the match is clear. You decide whether to change it.
