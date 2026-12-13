@@ -48,3 +48,29 @@ body.studio{background:#161720;touch-action:pan-y;justify-content:flex-start}
   #acid .deck,#acid nav,#acid section,#acid p{grid-column:2}
   #acid p{grid-row:4;align-self:center}
 }
+#acid:not(.arranging) article,#acid.arranging :is(nav,#grid,section){display:none}
+#acid article{grid-column:1/-1}
+#acid :is(#open,#close){margin-left:auto;flex:none}
+#acid #parts{display:grid;gap:6px;max-height:32dvh;overflow:auto;padding:3px}
+#acid #parts button{display:grid;grid-template-columns:36px 1fr 42%;align-items:center;padding:6px;gap:4px;text-align:left}
+#acid #parts strong{min-width:0}
+#acid #parts small{color:inherit;letter-spacing:0}
+#acid #parts .playing{outline:3px solid var(--ice)}
+#acid .marks{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin:3px 0}
+#acid .marks i{background:currentColor;opacity:.2;height:7px}
+#acid .marks i.lit{opacity:1}
+#acid #edit{background:var(--ice);color:#191820}
+#acid #saved{background:#20222f;color:#fff;border:none;border-radius:12px;width:min(94%,410px);max-height:85dvh;touch-action:pan-y}
+#acid #saved::backdrop{background:#11121bd9}
+#acid #copies{display:grid;gap:8px}
+#acid #copies button{padding:10px}
+#acid.arranging :is(header,footer,.deck,p){grid-column:auto;grid-row:auto}
+@media (min-width:630px) and (max-height:500px){
+  #acid.arranging article{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  #acid.arranging #parts{grid-column:1;grid-row:2/5;max-height:42dvh}
+  #acid.arranging article .row{margin:4px 0}
+  #acid.arranging article .row:not(:first-child){grid-column:2}
+  #acid.arranging article .row:nth-child(3){grid-row:1}
+  #acid.arranging article .row:nth-child(4){grid-row:2}
+  #acid.arranging article .row:nth-child(5){grid-row:3}
+}

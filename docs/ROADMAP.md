@@ -12,7 +12,7 @@
 
 ## Compose on a phone
 
-- [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Keep the full editor available separately. Build the next phone interface around shaping a whole song from saved ideas and auditioning changes across sections. Leave desktop feature parity out of the phone workflow.
+- [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Keep the full editor available separately. Try [Song](IPHONE.md#make-a-loop-in-acid) with two saved loops. Check whether players can hear and explain which edits affect one section and which affect the whole song. Leave desktop feature parity out of the phone workflow.
 
 ## Build tools in SPL
 

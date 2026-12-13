@@ -66,7 +66,19 @@ Switch to **Drums** to tap in a kick, clap or hat on the same grid.
 
 Acid keeps one draft in this browser. **Save** makes a separate copy in
 Stellate Files each time. **New** clears the draft after confirmation.
-**Full editor** takes the current song into Notes. Turn sideways there and
+Open **Song** to shape the loop into sections. Each row shows the bars it
+occupies. The upper strip marks bass notes and the lower strip marks drums.
+Select a row and press **Play** to hear the song from there. Use **−** and
+**+** beside the bar count to set how long it lasts. **Earlier** and
+**Later** move it through the song.
+
+Choose **Copy → Edit loop** to make a variation. The new section has its
+own notes and drum hits. The filter and tempo belong to the whole song.
+In **Saved loops**, choose a copy. Open it as a draft to resume work, or
+tap one of its sections to bring just those patterns into your current song
+after the selected section. The saved copy stays in Files.
+
+**Full editor** opens Notes from the grid or Arrange from Song. Turn sideways there and
 save further changes in Files. Opening Acid again brings back the draft
 as it was when you left Acid.
 
