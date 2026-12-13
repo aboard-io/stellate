@@ -551,7 +551,11 @@ struct Pattern {
 // padMute: per track, the drum pads the scene drops (bit n: pad n silent; 0 for every other track and for a scene without)
 struct Scene { std::string id, name; int pats[numTracks]; int prog = -1; uint8_t padMute[numTracks] = {}; Scene() { for (int& p : pats) p = -1; } };
 // pc: a sound change per track at the section's start (-1 none, 0 the track's own sound, k its sound k)
-struct Section { int scene = 0, bars = 1, repeat = 1; int8_t pc[numTracks]; Section() { for (auto& p : pc) p = -1; } };
+// a section's TRANSITION (the transition track, 2026-12-12): the DSP-88 TRANSITION armed as the section starts, run
+// over its last bars into the next (as a pad pressed in it, quant END); tMode -1 none
+struct Section { int scene = 0, bars = 1, repeat = 1; int8_t pc[numTracks];
+    int tMode = -1, tLen = 2, tSlice = 0, tEdit = 0; float tMix = 100, tAmount = 50; uint32_t tSeed = 1;
+    Section() { for (auto& p : pc) p = -1; } };
 struct ChordSeq { std::string id, name; std::vector<Chord> chords; std::vector<double> beats; double total = 0; Chord home; bool hasHome = false; };
 
 // ---- the AUDIO track (section 44): a clip plays a stretch of a take (stereo, 16-bit at audioRate, kept by the machine:

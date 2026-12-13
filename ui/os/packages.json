@@ -195,6 +195,7 @@
     "paint-palette.js",
     "paint-text.js",
     "paint-photo.js",
+    "art.js",
     "motion-core.js",
     "solid-core.js",
     "solid-lib.js",
@@ -214,7 +215,8 @@
     "console-teach.js",
     "course.js",
     "studios.js",
-    "gm.js"
+    "gm.js",
+    "archive.js"
    ]
   },
   {
@@ -310,6 +312,7 @@
     "pages/v-paint-palette.js",
     "pages/v-paint-text.js",
     "pages/v-paint-photo.js",
+    "pages/v-art.js",
     "pages/v-motion.js",
     "pages/v-vid.js",
     "course-card.js"

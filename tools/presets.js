@@ -16,7 +16,7 @@ const DIR = process.env.S88_PRESETS_SPL || path.join(UI, 'spl', 'presets'), OUT 
 // each kind: the word that makes one, and how its presets are grouped into files (by a field, or one file)
 const KINDS = {
   patches: { word: 'patch', group: p => p.cat }, kits: { word: 'kit', group: k => k.cat }, fx: { word: 'fx' }, inserts: { word: 'insert' },
-  chains: { word: 'chain' }, mangles: { word: 'mangles' }, grooves: { word: 'groove' },
+  chains: { word: 'chain' }, mangles: { word: 'mangles' }, grooves: { word: 'groove' }, ops: { word: 'op' },
 };
 const slug = s => String(s).trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-');
 // the file as it has always been written: one preset a line

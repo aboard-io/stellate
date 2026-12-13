@@ -336,7 +336,7 @@ D.groupOf = op => { const gs = D.sampleGroups(); if (op == null) return null; co
   if (typeof v === 'string') return gs.find(g => g.group === v) || gs.find(g => (M.samples[g.first] || {}).name === v) || null;
   const i = /** @type {number} */ (v) | 0; // (none: 0)
   const s = M.samples[i]; if (!s) return null; return gs.find(g => g.idx.includes(i)) || null; };
-D.sampleLabel = op => { const g = D.groupOf(op); return g ? g.group : (typeof (op && op.sample) === 'string' ? /** @type {{ sample: string }} */ (op).sample : 'NONE'); };
+D.sampleLabel = op => { const g = D.groupOf(op); return g ? g.group : (typeof (op && op.sample) === 'string' && /** @type {{ sample: string }} */ (op).sample ? /** @type {{ sample: string }} */ (op).sample : 'NONE'); }; // (none chosen is "": NONE, never a blank)
 D.sampleValue = g => g.user ? g.first : g.group; // what a SAMPLE operator stores: the group's name (a user sample: its index)
 D.keyRange = g => g.lo <= 0 && g.hi >= 127 ? 'EVERY KEY' : g.zones > 1 || g.lo !== g.hi ? M.noteName(g.lo) + '–' + M.noteName(g.hi) : M.noteName(g.lo);
 

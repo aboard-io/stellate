@@ -153,14 +153,16 @@ const push = (/** @type {Song} */ s0) => {
   const v = vid.of(s), play = playing() || !!vid.override, pos = posNow();
   for (let i = 0; i < 4; ++i) {
     const c = vid.chan(s, i), e = Object.assign({ on: 0, a: 2, d: 6, s: 200, r: 12 }, c.env), set = (/** @type {number} */ p, /** @type {number} */ x) => chip().set(i, p, x | 0);
-    set(P.GEN, Math.max(0, vid.GENS.indexOf(c.gen))); set(P.SEED, c.seed); set(P.SPEED, c.speed); set(P.FADER, c.fader);
+    // VIDEO's destinations (spec 15.1): what the tracks' routes and lanes move on this channel, added to its own values
+    const mv = M.vidMod, mo = (/** @type {number} */ q) => mv ? mv[i * 8 + q] || 0 : 0, cl = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
+    set(P.GEN, Math.max(0, vid.GENS.indexOf(c.gen))); set(P.SEED, c.seed); set(P.SPEED, cl(c.speed + mo(7), 0, 255)); set(P.FADER, cl(c.fader + mo(0), 0, 255));
     set(P.BLEND, Math.max(0, vid.BLENDS.indexOf(c.blend))); set(P.MUTE, c.mute); set(P.SOLO, c.solo);
-    set(P.ENV_ON, e.on); set(P.A, e.a); set(P.D, e.d); set(P.S, e.s); set(P.R, e.r); set(P.X, c.x); set(P.Y, c.y); set(P.ZOOM, c.zoom);
+    set(P.ENV_ON, e.on); set(P.A, e.a); set(P.D, e.d); set(P.S, e.s); set(P.R, e.r); set(P.X, cl(c.x + mo(2), -320, 320)); set(P.Y, cl(c.y + mo(3), -200, 200)); set(P.ZOOM, cl(c.zoom + mo(1), 32, 1024));
     set(P.CLIP, c.clip); set(P.LOOP_A, c.loopA); set(P.LOOP_B, c.loopB); set(P.PINGPONG, c.ping);
     set(P.FONT, Math.max(0, vid.FONTS.indexOf(c.font))); set(P.LOOK, Math.max(0, vid.LOOKS.indexOf(c.look)));
     const kn = c.k || []; for (let j = 0; j < 8; ++j) set(P.K0 + j, kn[j] | 0);
     // the DVE (43.19): the song's degrees as the chip's 1024ths of a turn (the nearest, a half up: S88Dve.deg's rule)
-    set(P.ROT_X, vid.turn(c.rotX)); set(P.ROT_Y, vid.turn(c.rotY)); set(P.ROT_Z, vid.turn(c.rotZ)); set(P.EYE, c.eye == null ? 256 : c.eye);
+    set(P.ROT_X, vid.turn((c.rotX || 0) + mo(4))); set(P.ROT_Y, vid.turn((c.rotY || 0) + mo(5))); set(P.ROT_Z, vid.turn((c.rotZ || 0) + mo(6))); set(P.EYE, c.eye == null ? 256 : c.eye);
     // the LEVEL follower: the track's meter (a peak, 0..1) on the opacity, lifted so a quiet track still shows
     const t = vid.fromOf(s, i), m = M.meters && t >= 0 ? M.meters[t] || 0 : 0;
     set(P.LEVEL, c.level && t >= 0 ? Math.round(Math.sqrt(Math.min(1, m * 1.4)) * 255) : 255);

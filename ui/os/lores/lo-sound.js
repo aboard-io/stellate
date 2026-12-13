@@ -203,6 +203,7 @@ LO.SHEETS.opWave = sh => { const op = V.patch().ops[sh.k] || {}, /** @type {LoIt
 LO.SHEETS.opKind = sh => ({ title: 'OPERATOR ' + OPN[sh.k] + ' IS', items: D.OPTYPES.map(ty => ({ label: ty, icon: 'T_' + ty, hint: (M.OP_COST || {})[ty] ? M.OP_COST[ty] + (M.OP_COST[ty] === 1 ? ' SLOT' : ' SLOTS') : '', cmd: 'op.kind', args: { k: sh.k, type: ty }, on: ((V.patch().ops[sh.k] || {}).type || 'OFF') === ty })) });
 LO.SHEETS.opSample = sh => { const gs = D.sampleGroups(), /** @type {LoItem[]} */ items = [], op = V.patch().ops[sh.k] || {};
   D.sampleCats().forEach(cat => { const l = gs.filter(g => g.cat === cat); if (!l.length) return; items.push({ head: cat }); l.forEach(g => items.push({ label: g.group, hint: g.zones > 1 ? g.zones + ' ZONES' : '', cmd: 'op.sample', args: { k: sh.k, group: g.group }, on: D.sampleLabel(op) === g.group })); });
+  if (!(M.cardIn && M.cardIn('ARCHIVE'))) items.push({ head: 'THE ARCHIVE CARD' }, { label: 'PUT THE ARCHIVE CARD IN', cmd: 'machine.archive' }); // (section 76: its SPOKEN and DANCE samples)
   return { title: 'OPERATOR ' + OPN[sh.k] + ': A SAMPLE', items }; };
 
 // ======================================================================= FM: an FM6 or FM4 operator's voice (spec 70)

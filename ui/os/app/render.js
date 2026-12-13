@@ -46,12 +46,12 @@ R.progress = () => R.job ? R.job.k / Math.max(1, R.job.n) : 0;
 const offline = () => { const f = /** @type {any} */ (M).offline || (window.S88Web && /** @type {any} */ (window.S88Web).offline); return f ? f(R.RATE) : null; };
 // the engine's status put where the chip's driver reads it (M.status, the meters, the syllable sung), for one step
 const as = (/** @type {any} */ st, /** @type {() => void} */ f) => {
-  const keep = { status: M.status, meters: M.meters.slice(), speech: Object.assign({}, M.speechNow) }, n = st.tracks || 8;
+  const keep = { status: M.status, meters: M.meters.slice(), speech: Object.assign({}, M.speechNow), vidMod: M.vidMod }, n = st.tracks || 8;
   try {
-    M.status = st; M.meters.fill(0); for (let t = 0; t < n && t < M.meters.length; ++t) M.meters[t] = (st.meters || [])[t] || 0;
+    M.status = st; M.vidMod = Array.isArray(st.vidMod) ? st.vidMod : null; // (MOD on the picture: the film's routes, as the engine heard them) M.meters.fill(0); for (let t = 0; t < n && t < M.meters.length; ++t) M.meters[t] = (st.meters || [])[t] || 0;
     if (st.speechNow) Object.assign(M.speechNow, st.speechNow);
     f();
-  } finally { M.status = keep.status; M.meters.set(keep.meters); Object.assign(M.speechNow, keep.speech); }
+  } finally { M.status = keep.status; M.meters.set(keep.meters); Object.assign(M.speechNow, keep.speech); M.vidMod = keep.vidMod; }
 };
 const refuse = (/** @type {string} */ why) => { R.job = null; R.last = 'NOT RENDERED: ' + why.toUpperCase(); Host.say('RENDER KARAOKE: ' + why); return null; };
 

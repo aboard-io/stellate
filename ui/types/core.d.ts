@@ -181,6 +181,7 @@ interface S88LibApi {
   /** a JSON file, fetched once (null when it is missing) */
   fetchJSON(url: string): Promise<unknown>;
   fetchText(url: string): Promise<string | null>;
+  fetchBytes(url: string): Promise<Uint8Array | null>;
   /** each preset kind's file */
   KINDS: Record<string, string>;
   /** kind -> its presets, once loaded */
@@ -339,7 +340,9 @@ interface UiState {
   fmWide?: number; fmWideT?: number; fmOp?: number; fmListen?: boolean; fmView?: number; fmCorner?: number; fmBank?: FmBank | null; fmSlot?: number;
   /** the blocks' channel (ui/os/app/blocks.js) and the video page's (ui/os/app/video.js) */
   channel?: Record<string, any>;
-  vid?: { sel: number; view: number; fam: number; page: number; cue: number; full: number; box: number; clip: number; lib: number };
+  vid?: { sel: number; view: number; fam: number; page: number; cue: number; full: number; box: number; clip: number; lib: number;
+    /** LIBRARY's kind (FILMS, CLIP ART, PHOTOS), the clip art's drawer, icon and size, the photos' drawer and photo (43.37) */
+    libKind: number; artCat: number; art: number; artSize: number; photoCat: number; photo: number };
   /** PAINT (43.18, ui/os/app/paint.js) */
   paint?: PaintUi;
   /** HELP: the chapter, the command looked up, the page it came from; the tutorial under way and its step */

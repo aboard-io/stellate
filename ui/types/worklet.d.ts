@@ -43,4 +43,4 @@ declare var performance: { now(): number } | undefined;
 declare var __s88now: () => number;
 
 /** the worklet's own timing of process() (the 'cpu' call's worklet: ui/types/bridge.d.ts has it for the page) */
-interface WorkletTiming { ms: number; peak: number; late: number; blocks: number }
+interface WorkletTiming { ms: number; peak: number; late: number; blocks: number; slow?: { cmd: string; ms: number } | null }

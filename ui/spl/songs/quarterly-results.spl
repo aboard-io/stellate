@@ -1,0 +1,228 @@
+spl 2
+# QUARTERLY RESULTS: the song Stellate Computer Music Ltd. played at its 1988 sales conference, D major at 112, with
+# its film. Written on 2026-12-12 to try the day's new parts all at once: a SHAPER on COMPLEX for the bass (the west
+# coast's folder), an ADD on RESYNTH for the choir, OPERATOR SOUNDS to set both, a TRANSITION at the end of every
+# section (the transition track), and a film made on VID's TIMELINE: a 3D business chart that builds up, a rocket from
+# CLIP ART DISK 1, the words on cues, the plasma pulsed by the bass's LFO (MOD on the picture).
+# Run from an empty machine: node tools/spl.js ui/spl/songs/quarterly-results.spl ui/songs/quarterly-results.json
+use "songs"
+
+# a bar of drums from lines of x, X and . (a line a pad: KICK SNARE CLAP HAT OPEN TOM RIM BELL), at bar BAR
+def kit(bar, lines)
+  let out = []
+  for k in keys(lines)
+    let pad = index("KSCHOTRB", k)
+    let row = lines[k]
+    for s in range(len(row))
+      if row[s] == "X"
+        push(out, {s: bar * 16 + s, n: pad, l: 1, v: 122, a: 1})
+      end
+      if row[s] == "x"
+        let v = 100
+        if k == "H"
+          v = 72
+        end
+        push(out, {s: bar * 16 + s, n: pad, l: 1, v: v})
+      end
+    end
+  end
+  return out
+end
+def pattern(name, steps, notes)
+  pattern.name value=name
+  pattern.len value=steps
+  note.add notes=notes
+end
+def drums(t, name, kit, level, sends)
+  setup(t, 2, name, level, sends)
+  preset.load for="kit" name=kit t=t
+end
+def voice(t, mode, name, sound, level, sends)
+  setup(t, mode, name, level, sends)
+  preset.load for="patch" name=sound t=t
+  track.follow t=t value=0
+end
+# a track whose sound is one operator: LAYER, the other three silent, the first set from an OPERATOR SOUND
+def one(t, mode, name, base, opsound, level, sends)
+  voice(t, mode, name, base, level, sends)
+  sound.algo value=11
+  for k in [1, 2, 3]
+    op.kind k=k type="OFF"
+  end
+  op.kind k=0 type=opsound[0]
+  preset.load for="op" name=opsound[1] op=0 t=t
+end
+
+# ---- the song
+song.name value="QUARTERLY RESULTS"
+song.bpm value=112
+song.swing value=50
+song.key value=2
+song.scale value="MAJOR"
+# verse: I V vi IV; chorus: IV V iii vi
+sequence(0, [["I", "MAJ"], ["V", "MAJ"], ["VI", "MIN"], ["IV", "MAJ"]])
+preset.load for="fx" slot=0 name="GATED 80S"
+preset.load for="fx" slot=1 name="PING-PONG 1/8"
+preset.load for="fx" slot=2 name="LUSH ENSEMBLE"
+tracks(6)
+
+# ---- the kit: ELECTRO, the snare through the gated room
+drums(0, "KIT", "ELECTRO", 78, [34, 0, 0])
+pattern("VERSE BEAT", 16, kit(0, {K: "x.......x.x.....", S: "....X.......X...", H: "x.x.x.x.x.x.x.x."}))
+pattern.new
+pattern("CHORUS BEAT", 16, kit(0, {K: "x...x...x...x...", S: "....X.......X...", C: "....x.......x..x", H: "xxxxxxxxxxxxxxxx", O: "..x...x...x...x."}))
+pattern.new
+pattern("FILL", 16, kit(0, {K: "x...............", T: "........x.x.x.xx", S: "....X...xxxxXXXX"}))
+
+# ---- the bass: the SHAPER folding, eighths on the roots (D A B G, then G A F# B)
+one(1, 1, "BASS", "FM BASS", ["SHAPER", "FM FOLD BASS"], 70, [0, 6, 0])
+let vroots = [38, 33, 35, 31]
+let croots = [31, 33, 30, 35]
+def eighths(roots)
+  let out = []
+  for r in roots as b
+    for e in range(8)
+      let up = 0
+      if e == 3 or e == 7
+        up = 12
+      end
+      push(out, {s: b * 16 + e * 2, n: r + up, l: 1, v: 100 - (e % 2) * 18})
+    end
+  end
+  return out
+end
+pattern("VERSE EIGHTHS", 64, eighths(vroots))
+pattern.new
+pattern("CHORUS EIGHTHS", 64, eighths(croots))
+
+# ---- the choir: an ADD on RESYNTH, the found partials of CHOIR AAH, held chords
+one(2, 0, "CHOIR", "WARM PAD", ["ADD", "CHOIR FOUND"], 42, [10, 0, 34])
+def held(chords)
+  let out = []
+  for c in chords as b
+    for p in c
+      push(out, {s: b * 16, n: p, l: 15, v: 84})
+    end
+  end
+  return out
+end
+pattern("VERSE CHORDS", 64, held([[62, 66, 69], [61, 64, 69], [62, 66, 71], [62, 67, 71]]))
+pattern.new
+pattern("CHORUS CHORDS", 64, held([[62, 67, 71], [61, 64, 69], [61, 66, 69], [62, 66, 71]]))
+
+# ---- the arpeggio: the chord's tones in sixteenths, an FM EP through the ping-pong
+voice(3, 0, "ARP", "FM EP", 36, [0, 30, 0])
+def arp(chords)
+  let out = []
+  for c in chords as b
+    for s in range(16)
+      let v = 70
+      if s % 4 == 0
+        v = 94
+      end
+      push(out, {s: b * 16 + s, n: c[s % 3] + 12 * floor(s / 8), l: 1, v: v})
+    end
+  end
+  return out
+end
+pattern("ARP", 64, arp([[62, 66, 69], [61, 64, 69], [62, 66, 71], [62, 67, 71]]))
+pattern.new
+pattern("CHORUS ARP", 64, arp([[62, 67, 71], [61, 64, 69], [61, 66, 69], [62, 66, 71]]))
+
+# ---- the lead: the chorus's tune, a SYNC LEAD; the second time a third higher at the end
+voice(4, 1, "LEAD", "SYNC LEAD", 46, [6, 18, 12])
+let tune = [{s: 0, n: 74, l: 4}, {s: 4, n: 76, l: 2}, {s: 6, n: 78, l: 6}, {s: 12, n: 76, l: 4},
+  {s: 16, n: 76, l: 4}, {s: 20, n: 78, l: 2}, {s: 22, n: 81, l: 6}, {s: 28, n: 78, l: 4},
+  {s: 32, n: 78, l: 6}, {s: 38, n: 76, l: 2}, {s: 40, n: 73, l: 8},
+  {s: 48, n: 74, l: 4}, {s: 52, n: 71, l: 4}, {s: 56, n: 74, l: 8}]
+for x in tune
+  x.v = 104
+end
+pattern("THE TUNE", 64, tune)
+
+# ---- a riser into each chorus
+voice(5, 1, "RISER", "RISER", 30, [0, 0, 40])
+pattern("RISE", 16, [{s: 0, n: 62, l: 16, v: 90}])
+
+# ---- the arrangement:     KIT BASS CHOIR ARP LEAD RISER
+part(0, "INTRO", 4,          [-1, -1, 0, 0, -1, -1])
+part(1, "VERSE", 8,          [0, 0, 0, 0, -1, -1])
+part(2, "BUILD", 1,          [2, 0, 0, 0, -1, 0])
+part(3, "CHORUS", 8,         [1, 1, 1, 1, 0, -1])
+part(4, "VERSE 2", 8,        [0, 0, 0, 0, -1, -1])
+part(5, "BRIDGE", 4,         [-1, 1, 1, -1, -1, -1])
+part(6, "LAST CHORUS", 8,    [1, 1, 1, 1, 0, -1])
+part(7, "OUT", 4,            [0, -1, 0, 0, -1, -1])
+# the chorus's chords in its sections
+let chorus = [["IV", "MAJ"], ["V", "MAJ"], ["III", "MIN"], ["VI", "MIN"]]
+prog.new
+sequence(1, chorus)
+for k in [3, 5, 6]
+  let id = song.sections[k].scene
+  for sc in song.scenes as i
+    if sc.id == id
+      scene.prog k=i p=1
+    end
+  end
+end
+
+# ---- the transitions: how each section goes into the next
+section.transition k=0 mode="SPEED UP"
+section.transition k=1 mode="FILTER DROP"
+section.transition k=3 mode="STUTTER"
+section.transition k=4 mode="GATE"
+section.transition k=5 mode="BUILD"
+section.txLen k=5 value=3
+section.transition k=6 mode="SLOWDOWN"
+section.txLen k=6 value=3
+
+# ---- the film. Channel 1 WORDS (the titles, on cues), 2 a CLIP (the chart, drawn by SOLID into slot 3), 3 the rocket
+# (MOTION, slot 4), 4 the plasma under it all, pulsed by the bass
+motion.new slot=2 bars=4
+motion.bg value=0
+solid.cam key="pitch" value=30
+solid.cam key="eye" value=560
+solid.light n=0 key="az" value=-35
+solid.light n=0 key="el" value=50
+solid.light n=0 key="level" value=75
+solid.amb value=30
+solid.add kind="CHART" chart="PIE" data="SALES 42, RENT 18, ADS 12, TAX 9" x=96 y=112 w=150 col=40
+solid.spin turns=1 tip=0
+solid.grow beats=8
+solid.add kind="CHART" chart="BARS" data="Q1 5, Q2 7, Q3 6, Q4 9" x=234 y=150 w=150 col=160
+solid.grow beats=8
+motion.at value=0
+motion.air ch=1
+
+vid.gen ch=3 value=1
+vid.fader ch=3 value=255
+vid.gen ch=1 value=8
+vid.clip ch=1 value=2
+vid.blend ch=1 value=4
+vid.fader ch=1 value=255
+vid.gen ch=0 value=7
+vid.text ch=0 value="QUARTERLY/RESULTS"
+vid.font ch=0 value=1
+vid.look ch=0 value=0
+vid.blend ch=0 value=0
+vid.fader ch=0 value=255
+vid.y ch=0 value=-62
+
+# the cues: the chart in for each chorus and out after, the titles on the bars they belong to
+vid.cueAdd bar=0 ch=1 do="CUT OUT"
+vid.cueAdd bar=13 ch=1 do="WIPE IN" wipe=10
+vid.cueAdd bar=21 ch=1 do="WIPE OUT" wipe=3
+vid.cueAdd bar=33 ch=1 do="WIPE IN" wipe=14
+vid.cueAdd bar=45 ch=1 do="WIPE OUT" wipe=12
+vid.cueWords bar=4 ch=0 value="FIRST QUARTER"
+vid.cueWords bar=13 ch=0 value="GROWTH"
+vid.cueWords bar=21 ch=0 value="SECOND QUARTER"
+vid.cueWords bar=29 ch=0 value="SYNERGY"
+vid.cueWords bar=33 ch=0 value="RECORD YEAR"
+vid.cueWords bar=41 ch=0 value="THANK YOU"
+
+# the plasma breathes with the bass: its LFO on the picture's zoom (MOD on VIDEO)
+track.select t=1
+mod.modulate dst="VID 4 ZOOM" t=1
+section.select k=0
+say "QUARTERLY RESULTS: " + len(song.sections) + " SECTIONS, " + len(song.video.cues) + " CUES"

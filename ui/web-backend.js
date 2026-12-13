@@ -86,12 +86,12 @@ async function boot() {
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   await ctx.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
   await ctx.audioWorklet.addModule('worklet.js?7'); // (?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
-  node = new AudioWorkletNode(ctx, 's88', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { wasm } }); // (the input: the microphone, section 44)
-  node.connect(ctx.destination);
-  const IO = /** @type {any} */ (window).S88MidiIO, ac0 = ctx, n0 = node;
-  if (IO) midiIO = IO.create({
-    post: (/** @type {any} */ m) => n0.port.postMessage(m), call: (/** @type {string} */ c, /** @type {unknown[]} */ ...a) => call(c, ...a),
-    midi: (/** @type {number} */ st, /** @type {number} */ d1, /** @type {number} */ d2) => n0.port.postMessage({ type: 'midi', status: st, d1, d2 }),
+  wasmBytes = wasm;
+  const ready = plug();
+  const IO = /** @type {any} */ (window).S88MidiIO, ac0 = ctx;
+  if (IO) midiIO = IO.create({ // (to the node there is now: a revived one too)
+    post: (/** @type {any} */ m) => /** @type {AudioWorkletNode} */ (node).port.postMessage(m), call: (/** @type {string} */ c, /** @type {unknown[]} */ ...a) => call(c, ...a),
+    midi: (/** @type {number} */ st, /** @type {number} */ d1, /** @type {number} */ d2) => /** @type {AudioWorkletNode} */ (node).port.postMessage({ type: 'midi', status: st, d1, d2 }),
     now: () => performance.now(),
     sysex: (/** @type {Uint8Array} */ b) => { const M = /** @type {any} */ (window).S88; if (M && M.onMidiSysex) M.onMidiSysex(b); }, // (spec 70: a voice or a bank in)
     // a time on performance.now()'s clock as the audio's frame, and back: when a frame is heard (the output's own
@@ -105,8 +105,41 @@ async function boot() {
   });
   const said = () => B.done('audio', ac.sampleRate + ' HZ' + (ac.state === 'running' ? '' : ', WAITING FOR A TAP'), { rate: ac.sampleRate, waiting: ac.state !== 'running' });
   said(); if (ctx.state !== 'running') ctx.addEventListener('statechange', () => { if (ac.state === 'running') B.set('audio', { detail: ac.sampleRate + ' HZ', waiting: false }); });
-  const ready = /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
-    /** @type {AudioWorkletNode} */ (node).port.onmessage = e => { // (made above)
+  await ready; // (the worklet compiled and instantiated the WebAssembly)
+  B.done('engine', 'WASM ' + M.bytesText(wasm.byteLength) + ', RUNNING');
+  // the library: the same bytes model.js shows the samples from (the line is done when both have them)
+  B.begin('samples', 'SAMPLE ROM', { icon: 'bt:srom' });
+  const [json, lib] = await Promise.all([fetch('samples.json').then(r => r.text()).catch(() => '[]'), M.libraryBytes().catch(() => ({ buf: new ArrayBuffer(0) }))]);
+  const why = (/** @type {{ error?: string } | boolean | null} */ r) => (r && typeof r === 'object' && r.error) || undefined; // (the answer, parsed: post's)
+  roms.lib = { json, buf: lib.buf };
+  const lr = await post({ type: 'library', json, bytes: lib.buf.slice(0) });
+  if (why(lr)) throw new Error(why(lr));
+  B.done('samples');
+  // the wavetable ROM
+  B.begin('tables', 'WAVETABLE ROM', { icon: 'bt:trom' });
+  const [tj, tw] = await Promise.all([fetch('tables.json').then(r => r.text()).catch(() => '{}'), fetch('tables.wav').then(r => r.arrayBuffer()).catch(() => new ArrayBuffer(0))]);
+  roms.tables = { json: tj, buf: tw.slice(0) };
+  const tr = await post({ type: 'tables', json: tj, bytes: tw }, [tw]);
+  if (why(tr)) throw new Error(why(tr));
+  B.done('tables');
+  // the song: RIVER, as the plugin starts with it
+  const demo = await fetch('songs/river.json').then(r => r.text()).catch(() => null);
+  if (demo) await post({ type: 'call', cmd: 'setSong', args: [demo] });
+}
+
+// the worklet's node, made (at the start, and again after a failure), its messages wired; resolves once its engine runs
+/** @type {ArrayBuffer | null} */
+let wasmBytes = null;
+/** @type {{ lib?: { json: string, buf: ArrayBuffer }, tables?: { json: string, buf: ArrayBuffer } }} */
+const roms = {};
+/** @returns {Promise<void>} */
+function plug() {
+  const ac = /** @type {AudioContext} */ (ctx);
+  const n = node = new AudioWorkletNode(ac, 's88', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { wasm: wasmBytes } }); // (the input: the microphone, section 44)
+  n.connect(ac.destination);
+  n.onprocessorerror = () => { revive(); };
+  return new Promise((resolve, reject) => {
+    n.port.onmessage = e => {
       const d = e.data;
       if (d.type === 'status') { for (const fn of listeners.s88status) fn(d.json); return; }
       if (d.type === 'midiout' || d.type === 'clockin') { if (midiIO) midiIO.fromWorklet(d); return; }
@@ -114,25 +147,31 @@ async function boot() {
       if (d.type === 'ready') resolve();
       if (d.type === 'error') reject(new Error(d.message));
     };
-  }));
-  await ready; // (the worklet compiled and instantiated the WebAssembly)
-  B.done('engine', 'WASM ' + M.bytesText(wasm.byteLength) + ', RUNNING');
-  // the library: the same bytes model.js shows the samples from (the line is done when both have them)
-  B.begin('samples', 'SAMPLE ROM', { icon: 'bt:srom' });
-  const [json, lib] = await Promise.all([fetch('samples.json').then(r => r.text()).catch(() => '[]'), M.libraryBytes().catch(() => ({ buf: new ArrayBuffer(0) }))]);
-  const why = (/** @type {{ error?: string } | boolean | null} */ r) => (r && typeof r === 'object' && r.error) || undefined; // (the answer, parsed: post's)
-  const lr = await post({ type: 'library', json, bytes: lib.buf.slice(0) });
-  if (why(lr)) throw new Error(why(lr));
-  B.done('samples');
-  // the wavetable ROM
-  B.begin('tables', 'WAVETABLE ROM', { icon: 'bt:trom' });
-  const [tj, tw] = await Promise.all([fetch('tables.json').then(r => r.text()).catch(() => '{}'), fetch('tables.wav').then(r => r.arrayBuffer()).catch(() => new ArrayBuffer(0))]);
-  const tr = await post({ type: 'tables', json: tj, bytes: tw }, [tw]);
-  if (why(tr)) throw new Error(why(tr));
-  B.done('tables');
-  // the song: RIVER, as the plugin starts with it
-  const demo = await fetch('songs/river.json').then(r => r.text()).catch(() => null);
-  if (demo) await post({ type: 'call', cmd: 'setSong', args: [demo] });
+  });
+}
+// The worklet failed (an exception out of its process(): the browser stops that node for good, and before this the
+// sound was gone until a reload; Paul, 2026-12-12: "the audio cuts out and I have to reload"). A new node with the
+// same engine, the ROMs put back in, the song sent again whole (the bridge's M.resendSong); M.onRevive says so on the
+// screen. Answers still pending from the dead node answer null, so nothing waits on them for ever. A card of samples
+// put in since the start (THE GM CARD) is not put back: the next use loads it again.
+let reviving = false;
+async function revive() {
+  if (reviving || !ctx || !wasmBytes) return;
+  reviving = true;
+  const was = !!(M.status && M.status.transport && M.status.transport.playing); // (playing: it plays on)
+  try {
+    try { /** @type {AudioWorkletNode} */ (node).disconnect(); } catch (e) { /* not connected */ }
+    for (const done of pending.values()) done(null);
+    pending.clear();
+    await plug();
+    if (roms.lib) await post({ type: 'library', json: roms.lib.json, bytes: roms.lib.buf.slice(0) });
+    if (roms.tables) { const b = roms.tables.buf.slice(0); await post({ type: 'tables', json: roms.tables.json, bytes: b }, [b]); }
+    if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); }
+    if (was) await post({ type: 'call', cmd: 'play', args: [] });
+    M.revived = (M.revived || 0) + 1;
+    if (typeof M.onRevive === 'function') M.onRevive();
+  } catch (e) { console.error('STELLATE 88: the engine could not be restarted', e); }
+  finally { reviving = false; }
 }
 
 function start() {
@@ -373,6 +412,7 @@ window.S88Web = {
   removeEventListener: (name, fn) => { listeners[name] && listeners[name].delete(fn); },
   start,
   context: () => ctx,
+  revive, // (the engine's node made again, as after a failure: what onprocessorerror runs; the tests run it by hand)
   ready: () => booted || (booted = boot()),
   midi: (status, d1, d2) => node && node.port.postMessage({ type: 'midi', status, d1, d2 }),
   async enableMidi() { // a MIDI keyboard on the computer, as the plugin gets MIDI from the host; and the ports out (section 60)

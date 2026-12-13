@@ -1189,6 +1189,15 @@ until the end of the scene. So if it's 2 bars the last 2 bars become the transit
   pressed again while running, the same output; PATTERN, the 2-bar loop's last bar, the first time round and the
   third; held, from the next beat. `renamed.test.mjs`: AUTO REMIX loads as AUTO.
 
+**The transition track** (2026-12-12). Paul: *"I think you should have a transition track where transitions can be
+added to arrangements."* A section may keep a `transition` (`{mode, length, mix, seed, slice, edit, amount}`, the
+TRANSITION's own names; null or missing: none). ARRANGE draws a TRANSITIONS row under the scenes: each section's
+transition over its last `length` bars, in amber with its mode's picture; a click on a section's place opens the modes,
+NONE and the lengths (`section.transition`, `section.txLen`). Playing the song (SONG), the engine arms a section's
+transition as that section starts, exactly as a pad pressed in it (quant END, `Engine::sceneEnd16`), so it runs over
+the section's last bars and hands back as the next begins; a TRANSITION already armed or running is left alone. Test:
+`tests/ui/transitions.js` renders the song with one and without and finds them apart only in the section's last bar.
+
 **CHOPPER and SPLICER** (roadmap 14.7, 2026-12-08), modes 14 and 15, after AUTO REMIX (now AUTO; it does not pick
 them, so its chains are as they were). Both are on the REMIX MODE parameter (now TRANSITION MODE), the PERFORM panel's
 pads and LO-RES's REMIX view (now TRANSITION).
@@ -6566,7 +6575,7 @@ golden `0x4235c3a9` of a box and a smooth-shaded cube, the cost folded once, not
 ### 43.34 SOLID: shaded polygons on MOTION's stage (2026-12-11, as built; roadmap 2.3)
 
 SOLID's shapes (`ui/os/app/solid-core.js`) are CUBE, BALL, TUBE, CONE, RING, LATHE (a profile turned), LETTER (a
-TEXT outline given depth) and TEAPOT (the graphics labs' old test object, from its bezier profile). They live on
+TEXT outline given depth) and TEAPOT (the graphics labs' old test object, from its bezier profile), with MODEL and CHART below. They live on
 MOTION's stage and timeline, with the same keys, and are shaded FLAT, SMOOTH or WIRE, with or without an ordered
 dither.
 
@@ -6604,6 +6613,27 @@ mesh packed (`mesh`: bytes of corners and triangles, in base 64). The chip draws
 kind, and `solid.add {kind}` still works for old songs. IMPORT (or a dropped file) reads OBJ and STL (binary or
 text), welds and thins it by a shrinking grid to 600 corners and 1000 triangles, and adds it. No outside model set
 was fetched: generated items cover the folders. LETTER's faces were inside out (a y flip) and are now turned right.
+
+**CHART** (2026-12-12). Paul: "Add a chart module with pie charts, bar charts, etc, in 3D, as they loved to do in the
+1980s." The new kind CHART draws numbers typed as words (`data`, 64 letters: `SALES 12, RENT 7, ADS 4`, or `12 7 4 9`;
+with commas each part is a number and its name, without them a name runs up to its number; eight at most, none below
+0) in one of four styles (`chart`): PIE (thick wedges with a bevelled rim, the slice `pull` names set out from the
+rest, 0 none), BARS (bevelled boxes on a floor with a back wall ruled at the quarters), LINE (a ribbon through the
+values) and AREA (the ribbon down to the floor). SIDES sets a pie's steps round. The chip shades a mesh in one row of
+the palette, so a chart goes to it as one solid a piece (`SO.pieces`): a slice, a bar or a stretch of ribbon each, the
+floor another (in the greys). Each has the chart's keys and its own colour: the chart's row, then every third row on
+(from red: red, yellow, green, blue, magenta). The pieces share the chart's middle (the pie's centre, the floor's), so
+they turn, light and move as one. The engine did not change: the pieces are kind 13, as a MODEL is. The chip's sixteen
+solids a scene count a chart one a piece (`MO.chipShapes`), and adding a chart, or more numbers, that would pass them
+is refused. Its bytes are its pieces' meshes and keys. A key's `g` (GROW, 0 to 1000, none 1000) is how much is built.
+The pieces grow in turn, each over its own 1/n of the way, by the size of its keys (`SO.pieces` scales each piece's
+keys), so bars slide out along the floor as they rise and slices swell from the middle. `solid.grow {beats}` keys
+that over the first bar: a key at each piece's start, the pose between kept, each pop an EASE OUT while the chart
+stands still. `solid.data` sets the numbers. On HI-RES, SOLID's row is LIBRARY, CHART and IMPORT. A chart's SHAPE tab
+has its numbers, GROW, CHART, PULL OUT and the GROW pose. LO-RES has A CHART under ADD A SOLID, and the numbers and
+GROW under the shape. `ui/spl/pictures/chart.spl` builds a scene: a pie that grows and turns, quarters rising as bars,
+a title, the camera looking down. Tests: `tests/solidlib.test.mjs` (reading, every style's pieces closed and turned
+out, the list, GROW) and `tests/ui/motion.js` (the button, the numbers, styles, GROW, the sixteen, undo, the SPL).
 
 Tests: `tests/motion.test.mjs` (meshes, depth, shading, the camera keyed, the camera lifted looks down at a cube's
 lit top), the random scenes of 43.33 (solids of every kind and shading among them), and `tests/ui/motion.js`
@@ -6701,6 +6731,57 @@ the next step.
 
 Tests: `tests/vse88.cpp` (the order: the flipped golden, words over a plasma; ANTIALIAS: LOW and HIGH smooth, priced,
 black untouched, only the edges), `tests/renamed.test.mjs` (`S.vidTop`), `tests/ui/vid.js`, `tests/ui/motion.js`.
+
+### 43.37 CLIP ART DISK 1 and PHOTO DISK 1: raw pictures on LIBRARY (2026-12-12, as built)
+
+Paul: "Add a 1980s icon library. Add a bunch of images from 1990s stock art as sample photos." and "We kind of need
+more everything in terms of raw materials." Two disks beside the films, on VID's LIBRARY, whose top now picks what it
+shows: **FILMS**, **CLIP ART**, **PHOTOS** (`vid.libKind`; `ui/os/app/art.js`, the logic and commands;
+`ui/os/hires/pages/v-art.js`, HI-RES's drawing; LO-RES's LIBRARY view the same as rows).
+
+**CLIP ART DISK 1** (`ui/clipart/icons.json`, 166 icons in 12 drawers: COMPUTERS 15, MUSIC 13, OFFICE 14, HOME 13, PEOPLE 13, SIGNS 16, TRAVEL 13, NATURE 16, ANIMALS 13, FOOD 14, FUN 13, SPORT 13). The machine's own,
+drawn for it by hand as letter maps, 16 x 16, a letter a pixel (`tools/clipart/*.txt`; `tools/make_clipart.mjs`
+bakes them, and `--sheet` draws a contact sheet to look at). Each pixel is an index of PAINT's palette (a new
+picture's, `PT.defPal`), 0 the key round it. On LIBRARY: the drawers as buttons (`vid.artCat`), the drawer's icons at
+twice their size (`vid.artPick`), the picked one large on the key's checker with its name, drawer and catalogue
+number (ART-001 on), its SIZE (`vid.artSize`: 16, 32 or 64, each pixel a square), INTO SLOT (`vid.libSlot`, the
+films' own) and:
+- **PUT IN SLOT** (`vid.artPut`): a picture of one frame in PAINT's palette, the icon in its middle on key; its card
+  CLIP ART DISK 1, 1988, ART-nnn, licence Ours. One undo step. A **SPRITE** on MOTION naming the slot draws it (the
+  picture's part that is not key, 43.33); a CLIP source plays it.
+- **STAMP IN PAINT** (`vid.artBrush`): the icon becomes PAINT's brush (the one picked up, held by its middle, key 0
+  left out), DRAW MODE MATTE, the DRAW tool, PAINT on the slot INTO names, and VID goes to PAINT: each press stamps it, one undo step a stroke. When
+  the picture PAINT shows has a palette of its own (a photo), the brush's colours are its nearest (`PH.remap`, the key
+  kept). BRUSH's panel has **CLIP ART** (`vid.libOpen`) to open the disk.
+
+**PHOTO DISK 1** (`ui/photos/<id>.png`, `ui/photos/index.json`, 38 photos in 8 drawers, 1,087 KB). Stock
+photos with the look of a 1990s stock disk, every one public domain or CC0 (drawers BUSINESS, CITY, NATURE, FOOD, SPACE, PEOPLE, TRAVEL, ANIMALS; U.S. government works, from NASA, NOAA, USDA, NPS, NCI, EPA and the Fish and Wildlife
+Service; Carol M. Highsmith's gift to the Library of Congress; photographers' own released to the public domain; and
+four Commons files dedicated CC0; all found and checked on Wikimedia Commons, each licence read from its own page), each with its page, author,
+title, year, licence and a note in the index, in `tools/photos.json` and in `ui/CREDITS.txt`. `tools/make_photos.mjs`
+makes each a PAINT picture with PAINT's own photo maths (`paint-photo.js`'s `PH.make`, what IMPORT A PHOTO runs): FILL
+to 320 x 200 (a photo's own FIT, ZOOM, ACROSS and DOWN when it wants them: the Earth and the astronaut FIT, whole),
+64 colours of its own by median cut, the 4 x 4 dither; then its colours moved from entries 1 up to **192 up**, entries
+1 to 191 left PAINT's (a new picture's). The clip art is drawn in entries 1 to 191 alone, so an icon stamped on a photo,
+or a SPRITE over a scene whose backdrop is one (a sprite is drawn in the scene's palette, 43.33), keeps its colours.
+Written as a PNG of 8-bit indexes whose 256-entry palette is the picture's. The machine reads it back with its own decoder (`ART.readPNG`: the chunks, the inflate, the five filters),
+so the pixels and palette are the picture's exactly, in the browser and in node. On LIBRARY: the drawers
+(`vid.photoCat`), the drawer's photos (`vid.photoPick`), the picked one with its card (title, BY its author, year,
+PHOTO-nnn, licence) and its note, then:
+- **PUT IN SLOT** (`vid.photoPut`): the slot's picture, its card with it (the note naming who took it, the page kept
+  as `url`, never shown). One undo step.
+- **RETOUCH IN PAINT** (`vid.photoPaint`): held on PAINT's PHOTO panel for the slot picked, shown as the panel's
+  settings make it, to KEEP. PHOTO's panel has **STOCK PHOTOS** (`vid.libOpen`) to open the disk.
+
+BLOCKS has no clip pictures (its boxes are the generators), so nothing there changes. LO-RES: LIBRARY's three kinds at
+its top, the drawers three to a row, the icons and photos as tiles, the same buttons; `vid.libOpen` on PAINT's PHOTO
+rows. Opening a view from here sets both screens' view of VID.
+
+Tests: `tests/ui/art.js` (the disks load: every icon 16 x 16 with key round it and its own name; every photo a 320 x 200
+picture with no key pixel, PAINT's palette past its colours, its licence public domain or CC0 and its page in
+CREDITS; an icon into a slot as one undo step, doubled in its middle; a SPRITE draws it in its colours; STAMP IN PAINT
+stamps it where pressed; a photo into a slot with its pixels, palette and card; RETOUCH IN PAINT; LO-RES at every
+width with the lints; every command in HELP and with a way in on LO-RES).
 
 ## 45. The EXPANDED card, all of it: the disk, the slots, the MEMORY page (2026-12-08, roadmap 14.6)
 
@@ -9842,3 +9923,43 @@ as loud as the dry. It writes tools/levels.json "inserts", and tools/presets.js 
 - tests/s88pdc.cpp: LOOK COMP on a track against a dry one cancels at the master at two LOOKs, as the LIMITER's does;
   what the verifier refuses of a declared latency.
 - tests/ui/design.js: LOOK COMP in the factory's own.
+
+## 76. THE ARCHIVE CARD: old voices and dance hits (2026-12-12)
+
+Paul: *"Get samples including dance samples and old spoken word from archive.org."* Stellate's last card, 1990: the
+cable stations that bought the boxes wanted station voices, countdowns and something to dance to between the school
+closings, and the company had no money left for a studio, so it went to the public archives. 115 one-shots, every one
+cut from a recording on archive.org that is free to use, each with its source, its licence basis, the file and the
+second it was cut from, and its words, in its JSON and in ui/CREDITS.txt (section 9 there).
+
+- **The pack**: `ui/cards/archive.json` and `ui/cards/archive.bin` (4.4 MB, 8-bit mu-law as THE GM CARD's, a byte a
+  frame; spoken at 22.05 kHz, dance at 32 kHz; 166 s in all). `tools/make_archive_card.py SRC [OUT] [--fetch]` writes
+  both from the source files (`--fetch` downloads the ones named in it from archive.org, nothing else), the same bytes
+  every time (`tests/archive_card.test.mjs` holds the hashes; with `ARCHIVE_SRC` set it builds again and compares).
+  Each cut: decoded, cleaned by its source's chain (the old records: a high-pass, a low-pass, a light FFT de-noise),
+  trimmed to the voice (the windows found by transcribing candidate cuts and keeping the one that says the words),
+  faded and peak-normalised. A break is whole bars at its tempo and loops end to end.
+- **What is on it**, two categories of its own in every sample menu:
+  - SPOKEN: COUNTS (the Apollo 13 countdown, 10 to ZERO; seven is under the announcer), ANNOUNCER (LADIES AND
+    GENTLEMEN from a 1904 auctioneer, a 1924 radio announcer's STAND BY, NASA's WE HAVE LIFTOFF and THIS IS HOUSTON,
+    a 1922 exercise record's READY BEGIN, a 1920 record's bugle calls named), PHRASES (the Moon landing, Duck and
+    Cover, Poe's Raven and the Light Brigade as 1909 and 1913 recited them, three presidents in 1912 and 1922), LAUGHS
+    (the 1922 laughing record).
+  - DANCE: BREAKS (bars of drum machines and rhythm boxes, CC0), HITS (one drummer's kit and beatbox, public domain
+    by him), SHOUTS (HEY, YEAH, COME ON, the counts ...: CC0), STABS and FX (no free stabs or risers were to be had:
+    the last chords and stop-time breaks of two 1917 and 1918 jazz records, two bugle calls, swept breaths).
+- **Free on what**: a US sound recording published before 1926 (17 U.S.C. 1401; as of 2026 the 1925 records are the
+  newest), a US government work (NASA, the Federal Civil Defense Administration), CC0 or the Public Domain Mark given by
+  the maker. Every "breaks" upload without a free licence was left out, and so were the home keyboards' preset drums in
+  the one drummer's pack.
+- **In and out**: `song.machine.archive` asks for it (`machine.archive`: its own slot on MEMORY, the line THE ARCHIVE
+  CARD: PUT IN at the end of a SAMPLE operator's menu and LO-RES's sample sheets). The screen fetches the two files and
+  hands them to the engine (`card('ARCHIVE', on)`, as THE GM CARD; `M.CARD_BITS` says which bit asks for which card);
+  the plugin and the native machine read them from their resources. Taken out, its sounds go silent (the engine keeps
+  the names of every card's samples it has had, `Bank::cardNames`), their names stay in the song and play again when
+  it is back in. Its samples are instruments as the ROM's are: a SAMPLE operator, a drum pad, SAMPLE's CHOP (TO KEYS,
+  TO PADS) and AUDIO take them.
+
+Tests: `tests/archive_card.test.mjs` (the pack's hashes, every sample's source and every source's basis; in the
+WebAssembly engine: in, a phrase and a count on a SAMPLE operator, a break held past its bar, a hit on a pad, a break
+chopped, out silent, in again).

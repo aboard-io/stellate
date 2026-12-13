@@ -149,6 +149,35 @@ function draw(r) {
     dbl: mx => { const k = secAt(/** @type {number} */ (mx)); if (k >= 0) C.exec('scene.rename', { i: E.sceneIndex(s, s.sections[k].scene) }); },
     wheel: vwheel, hwheel });
   y += sh + 2;
+  // the transition track: each section's TRANSITION over its last bars, into the next; a click on a section's place in
+  // it picks one, its length, or none
+  if (!perf) {
+    const ty = y, th = 16, LB = [0.25, 0.5, 1, 2, 4, 8];
+    G.fill(gx, ty, gw, th, 'g2'); G.clip(gx, ty, gw, th);
+    s.sections.forEach((x, k) => {
+      const end = starts[k] + x.bars * (x.repeat || 1), xe = bx(end) - 1; if (xe < gx || bx(starts[k]) > gx + gw) return;
+      const tr = x.transition;
+      if (!tr) { if (K.over(bx(Math.max(starts[k], end - 1)), ty, bw, th)) { G.fill(xe - 14, ty + 3, 12, th - 6, 'g4'); K.label('song.txadd' + k, xe - 11, ty + th / 2, 10, '+', 'g11', 'small'); } return; }
+      const len = Math.min(LB[Math.max(0, M.REMIX_LENGTHS.indexOf(tr.length))] || 1, x.bars * (x.repeat || 1)), x0 = bx(end - len) + 1, w0 = xe - x0;
+      G.fill(x0, ty + 2, w0, th - 4, 'amber'); G.frame(x0, ty + 2, w0, th - 4, 'black');
+      for (let q = 0; q < Math.min(6, Math.floor(w0 / 8)); ++q) G.fill(xe - 4 - q * 6, ty + 5, 1, th - 10, 'amberd'); // (a ramp into the next section)
+      const ic = window.S88App.txIcon(tr.mode); if (w0 >= 18) G.icon(ic, x0 + 3, ty + 2, 'ink', null, 12);
+      if (w0 > 40) K.elide('song.txn' + k, x0 + 18, ty + th / 2, w0 - 22, tr.mode, 'ink', 'small');
+    });
+    G.unclip();
+    const txAt = (/** @type {number} */ mx) => { const b = (mx - gx) / bw + b0; for (let k = 0; k < s.sections.length; ++k) if (b >= starts[k] && b < starts[k] + s.sections[k].bars * (s.sections[k].repeat || 1)) return k; return -1; };
+    const txMenu = (/** @type {number} */ k, /** @type {number} */ mx) => {
+      const tr = s.sections[k].transition, items = /** @type {MenuItem[]} */ ([{ sep: true, label: 'INTO THE NEXT SECTION' }, { cmd: 'section.transition', args: { k, mode: '' }, label: 'NONE', icon: 'del' }]
+        .concat(M.REMIX_MODES.map((/** @type {string} */ m) => ({ cmd: 'section.transition', args: { k, mode: m }, label: m, icon: window.S88App.txIcon(m), on: !!tr && tr.mode === m }))));
+      if (tr) items.push({ sep: true, label: 'OVER THE LAST' }, ...M.REMIX_LENGTHS.map((/** @type {string} */ l, /** @type {number} */ i) => ({ cmd: 'section.txLen', args: { k, value: i }, label: l, icon: null, on: tr.length === l })));
+      const full = items.map(it => it.cmd ? Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it) : it);
+      K.openMenu('song.txmenu', mx, ty + th + 2, 180, full, full.findIndex(it => /** @type {any} */ (it).on && /** @type {any} */ (it).cmd === 'section.transition'), i => { const it = full[i]; if (it && it.cmd) C.exec(it.cmd, it.args); }, 2);
+    };
+    K.button('song.autotx', c.x + 2, ty, gx - c.x - 6, th, { cmd: 'section.autoTx', label: 'TRANSITIONS', icon: null, font: 'small', flat: true });
+    K.region(gx, ty, gw, th, { id: 'song.tx', cursor: 'finger', cmds: ['section.transition', 'section.txLen'], tip: 'Transitions: click a section to run one over its last bars into the next',
+      click: mx => { const k = txAt(/** @type {number} */ (mx)); if (k >= 0) txMenu(k, /** @type {number} */ (mx)); } });
+    y += th + 2;
+  }
   // the chord lane: each section's scene's chords; a chord picked opens its editor under the lane (ARRANGE view)
   if (!perf) {
     V.chordLane(c.x, y, 22, gx, gw, labW, bx, bw, b0, visBars, hwheel, vwheel);

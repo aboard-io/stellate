@@ -394,7 +394,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "card") { // (name, on) -> {in, samples, bytes, ...} | {error}
         std::string nm = a[0].str("GM"), file;
         for (char c : nm) file += char(std::tolower((unsigned char)c));
-        if (nm != "GM") { Json r = Json::object(); r.set("error", "no such card: " + nm); return r; }
+        if (nm != "GM" && nm != "ARCHIVE") { Json r = Json::object(); r.set("error", "no such card: " + nm); return r; } // (THE ARCHIVE CARD: section 76)
         if (a[1].isNumber() && a[1].num() == 0) dropCard(nm); // (true or 1: in; false or 0: out)
         else if (!cardIn(nm)) {
             std::vector<uint8_t> j, d;

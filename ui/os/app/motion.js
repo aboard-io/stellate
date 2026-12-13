@@ -99,14 +99,16 @@ MA.onAir = (s, sc) => [0, 1, 2, 3].filter(i => { const c = vid.chan(s, i); retur
 const FLAT = MO.KINDS, SOLID = MO.SOLIDS;
 MA.PROPS = [
   { key: 'col', label: 'COLOUR', tip: 'The shape\'s colour. A solid is shaded along its row of the palette', min: 0, max: 255 },
-  { key: 'fill', label: 'FILLED', short: 'FILL', tip: 'Filled, or its outline alone', min: 0, max: 1, list: ['OUTLINE', 'FILLED'], kinds: ['BOX', 'OVAL', 'POLY'] },
+  { key: 'fill', label: 'FILLED', short: 'FILL', tip: 'Filled, or outline only', min: 0, max: 1, list: ['OUTLINE', 'FILLED'], kinds: ['BOX', 'OVAL', 'POLY'] },
   { key: 'w', label: 'WIDTH', tip: 'How wide it is, in pixels. A solid\'s size', min: 1, max: 640, kinds: ['LINE', 'BOX', 'OVAL', 'POLY'].concat(SOLID) },
   { key: 'h', label: 'HEIGHT', tip: 'How tall it is, in pixels. A line\'s thickness, a letter\'s height', min: 1, max: 400, kinds: ['LINE', 'BOX', 'OVAL', 'POLY', 'TEXT'] },
-  { key: 'n', label: 'SIDES', tip: 'A polygon\'s sides. A solid\'s steps round: fewer is cheaper', min: 3, max: 24, kinds: ['POLY', 'BALL', 'TUBE', 'CONE', 'RING', 'LATHE', 'TEAPOT'] },
+  { key: 'n', label: 'SIDES', tip: 'A polygon\'s sides. A solid\'s steps round: fewer is cheaper', min: 3, max: 24, kinds: ['POLY', 'BALL', 'TUBE', 'CONE', 'RING', 'LATHE', 'TEAPOT', 'CHART'] },
+  { key: 'chart', label: 'CHART', tip: 'Draw the numbers as a pie, bars, a line or an area', min: 0, max: SO.CHARTS.length - 1, list: SO.CHARTS, kinds: ['CHART'], str: true },
+  { key: 'pull', label: 'PULL OUT', short: 'PULL', tip: 'Which pie slice stands out from the rest. 0 is none', min: 0, max: SO.CHART_MAX, kinds: ['CHART'] },
   { key: 'clip', label: 'PICTURE', tip: 'The slot of the clip memory whose picture is the sprite', min: 0, max: 7, list: [0, 1, 2, 3, 4, 5, 6, 7].map(k => 'SLOT ' + (k + 1)), kinds: ['SPRITE'] },
-  { key: 'shade', label: 'SHADING', short: 'SHADE', tip: 'A shade a face, a shade run across each face, or its edges', min: 0, max: 2, list: MO.SHADES, kinds: SOLID, str: true },
-  { key: 'dither', label: 'DITHER', tip: 'Two steps of the colour mixed in a pattern, for the shades between', min: 0, max: 1, list: ['OFF', 'ON'], kinds: SOLID },
-  { key: 'follow', label: 'TURN TO FOLLOW', short: 'FOLLOW', tip: 'The shape turns to head the way its path goes', min: 0, max: 1, list: ['OFF', 'ON'] },
+  { key: 'shade', label: 'SHADING', short: 'SHADE', tip: 'Flat faces, smooth shading, or wireframe', min: 0, max: 2, list: MO.SHADES, kinds: SOLID, str: true },
+  { key: 'dither', label: 'DITHER', tip: 'Dither between two colours to fake more shades', min: 0, max: 1, list: ['OFF', 'ON'], kinds: SOLID },
+  { key: 'follow', label: 'FACE PATH', short: 'FOLLOW', tip: 'Rotate the shape to face along its path', min: 0, max: 1, list: ['OFF', 'ON'] },
   { key: 'vel', label: 'VELOCITY', tip: 'How far a note\'s velocity scales each move. 0: not at all', min: 0, max: 100 },
   { key: 'pitch', label: 'PITCH PICKS', short: 'PITCH', tip: 'The newest note\'s pitch picks its place: across, up, or along the path', min: 0, max: 3, list: MO.PITCHES, str: true },
 ];
@@ -114,28 +116,36 @@ MA.propsOf = sh => sh ? MA.PROPS.filter(p => !p.kinds || p.kinds.includes(sh.kin
 const prop = (/** @type {unknown} */ key) => MA.PROPS.find(p => p.key === key) || null;
 // a pose's numbers: where a key puts the shape (flat shapes: x, y, s, r, p; solids also z, rx, ry)
 MA.POSE = [
-  { key: 'x', label: 'X', tip: 'Where its middle is across the stage, in pixels', min: -200, max: 520 },
-  { key: 'y', label: 'Y', tip: 'Where its middle is down the stage, in pixels', min: -200, max: 400 },
-  { key: 's', label: 'SIZE', tip: 'Its size, in hundredths: 100 is its own', min: 1, max: 800 },
-  { key: 'r', label: 'TURN', tip: 'Turned in the stage\'s plane, in degrees, clockwise', min: -1440, max: 1440 },
-  { key: 'p', label: 'ALONG PATH', tip: 'How far along its path it is, in thousandths', min: 0, max: 1000, path: true },
-  { key: 'z', label: 'Z', tip: 'How far behind the stage it is, in pixels. Less than 0: nearer', min: -300, max: 999, solid: true },
-  { key: 'rx', label: 'TIP', tip: 'Tipped about its level axis, in degrees: its top toward you', min: -1440, max: 1440, solid: true },
-  { key: 'ry', label: 'SPIN', tip: 'Spun about its upright axis, in degrees', min: -1440, max: 1440, solid: true },
+  { key: 'x', label: 'X', tip: 'Horizontal position of its center, in pixels', min: -200, max: 520 },
+  { key: 'y', label: 'Y', tip: 'Vertical position of its center, in pixels', min: -200, max: 400 },
+  { key: 's', label: 'SIZE', tip: 'Scale in percent. 100 is actual size', min: 1, max: 800 },
+  { key: 'r', label: 'ROTATE', tip: 'Rotation on the screen, in degrees clockwise', min: -1440, max: 1440 },
+  { key: 'p', label: 'ALONG PATH', tip: 'Position along the path, 0 to 1000', min: 0, max: 1000, path: true },
+  { key: 'z', label: 'Z', tip: 'Depth in pixels. Negative is closer to the camera', min: -300, max: 999, solid: true },
+  { key: 'rx', label: 'TILT', tip: 'Tilt forward or back, in degrees (rotation around X)', min: -1440, max: 1440, solid: true },
+  { key: 'ry', label: 'SPIN', tip: 'Rotation around the vertical axis, in degrees (Y)', min: -1440, max: 1440, solid: true },
+  { key: 'g', label: 'GROW', tip: 'How much of the chart is built, 0 to 1000. GROW keys it', min: 0, max: 1000, chart: true },
 ];
-MA.poseOf = sh => sh ? MA.POSE.filter(p => (!p.solid || MO.isSolid(sh.kind)) && (!p.path || (sh.path || []).length > 1)) : [];
+MA.poseOf = sh => sh ? MA.POSE.filter(p => (!p.solid || MO.isSolid(sh.kind)) && (!p.path || (sh.path || []).length > 1) && (!p.chart || sh.kind === 'CHART')) : [];
+// a pose's number held to its range (a key's place, size, turn; along the path and GROW in thousandths)
+/** @type {Record<string, number[]>} */
+const LIM = { s: [1, 1600], p: [0, 1000], g: [0, 1000], x: [-999, 999], y: [-999, 999], z: [-999, 999] };
+const poseClamp = (/** @type {string} */ k, /** @type {number} */ v) => { const l = LIM[k] || [-3600, 3600]; return clamp(Math.round(v || 0), l[0], l[1]); };
+// a shape's pose at t, with a chart's GROW
+/** @param {MotionShape} sh @param {number} t */
+const poseOfAt = (sh, t) => { const p = MO.poseAt(sh, t, []); if (sh.kind === 'CHART') p.g = SO.growAt(sh, t); return p; };
 const poseSpec = (/** @type {unknown} */ key) => MA.POSE.find(p => p.key === key) || null;
 // the picked shape's pose at the cursor, whole numbers (what a new key there would hold)
-MA.poseNow = s => { const sh = MA.shape(s), sc = MA.scene(s); if (!sh || !sc) return null; const p = MO.poseAt(sh, MA.at(s), []), out = /** @type {any} */ ({}); for (const q of MA.POSE) out[q.key] = clamp(Math.round(p[q.key] || 0), q.key === 's' ? 1 : -3600, 3600); out.p = clamp(out.p, 0, 1000); return out; };
+MA.poseNow = s => { const sh = MA.shape(s), sc = MA.scene(s); if (!sh || !sc) return null; const p = poseOfAt(sh, MA.at(s)), out = /** @type {any} */ ({}); for (const q of MA.POSE) out[q.key] = clamp(Math.round(p[q.key] || 0), q.key === 's' ? 1 : -3600, 3600); out.p = clamp(out.p, 0, 1000); out.g = clamp(out.g, 0, 1000); return out; };
 // the key at the cursor (its place in the shape's keys; -1: none), the key at or before it
 MA.keyAt = s => { const sh = MA.shape(s), t = MA.at(s); return sh ? sh.keys.findIndex(k => k.t === t) : -1; };
 MA.keyBefore = s => { const sh = MA.shape(s), t = MA.at(s); if (!sh) return -1; let at = 0; sh.keys.forEach((k, i) => { if (k.t <= t) at = i; }); return at; };
 // the shape with a key at the cursor holding these numbers over its pose there (a key there already: changed)
 /** @param {Song} s @param {MotionShape} sh @param {Record<string, number>} vals */
 const putKey = (s, sh, vals) => {
-  const t = MA.at(s), pose = MO.poseAt(sh, t, []), at = sh.keys.findIndex(k => k.t === t), before = sh.keys.filter(k => k.t <= t).pop();
+  const t = MA.at(s), pose = poseOfAt(sh, t), at = sh.keys.findIndex(k => k.t === t), before = sh.keys.filter(k => k.t <= t).pop();
   const key = at >= 0 ? sh.keys[at] : Object.assign(MO.defKey(t), { ease: before ? before.ease : 'LINEAR' });
-  for (const q of MA.POSE) { const v = vals[q.key] != null ? +vals[q.key] : at >= 0 ? key[q.key] : pose[q.key]; key[q.key] = clamp(Math.round(v || 0), q.key === 's' ? 1 : q.key === 'p' ? 0 : q.key === 'x' || q.key === 'y' || q.key === 'z' ? -999 : -3600, q.key === 's' ? 1600 : q.key === 'p' ? 1000 : q.key === 'x' || q.key === 'y' || q.key === 'z' ? 999 : 3600); }
+  for (const q of MA.POSE) { if (q.chart && sh.kind !== 'CHART') continue; const v = vals[q.key] != null ? +vals[q.key] : at >= 0 ? (key[q.key] == null && q.key === 'g' ? 1000 : key[q.key]) : pose[q.key]; key[q.key] = poseClamp(q.key, v); }
   if (at < 0) { if (sh.keys.length >= MO.MAX_KEYS) return false; sh.keys.push(key); sh.keys.sort((a, b) => a.t - b.t); }
   return true;
 };
@@ -150,8 +160,13 @@ const made = (kind, a) => {
   if (a.text != null) sh.text = String(a.text).toUpperCase().slice(0, 24);
   if (a.w != null) sh.w = clamp(a.w | 0, 1, 640); if (a.h != null) sh.h = clamp(a.h | 0, 1, 400); if (a.col != null) sh.col = clamp(a.col | 0, 0, 255); if (a.n != null) sh.n = clamp(a.n | 0, 3, 24);
   if (a.x != null) k.x = clamp(a.x | 0, -999, 999); if (a.y != null) k.y = clamp(a.y | 0, -999, 999);
+  if (kind === 'CHART') { // (its numbers, its style; turned to show its top: a pie tipped toward you, the others a three-quarter view too)
+    if (a.data != null) sh.data = chartText(a.data); const st = String(a.chart || '').toUpperCase(); if (SO.CHARTS.includes(st)) sh.chart = st;
+    k.rx = sh.chart === 'PIE' ? 35 : 12; k.ry = sh.chart === 'PIE' ? 0 : -25;
+  }
   return sh;
 };
+const chartText = (/** @type {unknown} */ v) => String(v == null ? '' : v).toUpperCase().slice(0, 64);
 // ======================================================================= the camera keyed (43.34)
 // a camera key's numbers and their ranges: the camera (CAM), the room, the two lights (LIGHT)
 /** @returns {Record<string, number[]>} */
@@ -194,9 +209,30 @@ const needShape = c => !has(c) ? ['motion.new', {}] : picked(c) ? null : ['motio
 /** @type {(c: CommandCtx) => [string, object] | null} */
 const needSolid = c => { const sh = MA.shape(c.s); return !has(c) ? ['motion.new', {}] : sh && MO.isSolid(sh.kind) ? null : ['solid.add', { kind: 'CUBE' }]; };
 const NO_SCENE = 'No scene here yet. NEW SCENE makes one', NO_SHAPE = 'Add a shape first';
-const room = (/** @type {CommandCtx} */ c) => { const sc = MA.scene(c.s); return !!sc && sc.shapes.length < MO.MAX_SHAPES; };
+// room for one more (the chip is sent sixteen solids and shapes at most, a chart one a piece); for these too
+const room = (/** @type {CommandCtx} */ c, /** @type {number} */ more = 1) => { const sc = MA.scene(c.s); return !!sc && MO.chipShapes(sc) + more <= MO.MAX_SHAPES; };
+const isChart = (/** @type {CommandCtx} */ c) => { const sh = MA.shape(c.s); return !!sh && sh.kind === 'CHART'; };
+/** @type {(c: CommandCtx) => [string, object] | null} */
+const needChart = c => !has(c) ? ['motion.new', {}] : isChart(c) ? null : ['solid.add', { kind: 'CHART' }];
+const NO_ROOM = 'A scene holds ' + MO.MAX_SHAPES + ' solids at most. A chart takes one a slice';
 const addArgs = { kind: 'str', text: 'str?', x: 'int?', y: 'int?', w: 'int?', h: 'int?', col: 'int?', n: 'int?' };
-const solidArgs = Object.assign({}, addArgs, { kind: 'str?', item: 'str?', mesh: 'str?' });
+const solidArgs = Object.assign({}, addArgs, { kind: 'str?', item: 'str?', mesh: 'str?', data: 'str?', chart: 'str?' });
+// the pieces a chart would be: its numbers changed to these
+const piecesOf = (/** @type {MotionShape} */ sh, /** @type {unknown} */ data) => SO.chart(data === undefined ? sh : Object.assign({}, sh, { data: chartText(data) })).pieces.length;
+// GROW: keys over the first beats (a bar, unless told), the chart's pieces sized up one after another, each popping in
+// over its own stretch; the pose between kept as it was (a spin goes on turning), the keys after it left
+/** @param {MotionShape} sh @param {MotionScene} sc @param {unknown} beats */
+const growKeys = (sh, sc, beats) => {
+  const n = SO.chart(sh).pieces.filter((/** @type {any} */ p) => p.grow).length, span = clamp(beats == null ? 16 : (/** @type {number} */ (beats) | 0) * 4, n, MO.len(sc));
+  const times = /** @type {number[]} */ ([]); for (let k = 0; k <= n; ++k) times.push(Math.round(k * span / n));
+  const poses = times.map(t => poseOfAt(sh, t)), easeAt = (/** @type {number} */ t) => { const b = sh.keys.filter(q => q.t <= t).pop(); return b ? b.ease : 'LINEAR'; };
+  const same = (/** @type {any} */ p, /** @type {any} */ q) => MA.POSE.every(d => d.key === 'g' || Math.round(p[d.key] || 0) === Math.round(q[d.key] || 0));
+  const keys = times.map((t, k) => { const key = /** @type {MotionKey} */ (MO.defKey(t)); for (const d of MA.POSE) if (d.key !== 'g') key[d.key] = poseClamp(d.key, poses[k][d.key]);
+    key.g = Math.round(1000 * k / n); key.ease = k < n && same(poses[k], poses[k + 1]) ? 'EASE OUT' : easeAt(t); return key; });
+  const all = keys.concat(sh.keys.filter(q => q.t > span).map(q => { const c = Object.assign({}, q); delete c.g; return c; }));
+  if (all.length > MO.MAX_KEYS) return false;
+  sh.keys = all; return true;
+};
 // the shape solid.add makes (null: none such): a kind of SOLID's own; the LIBRARY's item (one of SOLID's own kinds
 // with its sides or its letters, or a MODEL by its name); a model brought in, its mesh packed
 /** @param {CommandArgs} a @returns {MotionShape | null} */
@@ -215,26 +251,26 @@ const sceneNum = (/** @type {string} */ id, /** @type {'bars' | 'slot' | 'bg' | 
   id, needs: needScene, args: { value: 'int' }, label, noIcon: list ? 'a choice' : 'a number', tip, when: has, whyNot: NO_SCENE, get: c => { const sc = MA.scene(c.s); return sc ? sc[key] | 0 : min; }, range: { min, max },
   opts: list ? () => list.slice() : undefined, gen: (c, r) => has(c) ? { value: min + rnd(r, max - min + 1) } : null, run: (c, a) => edit(c.s, sc => { sc[key] = clamp(a.value | 0, min, max); }) });
 C.defs('vid', [
-  { id: 'motion.scene', args: { value: 'int' }, label: 'SCENE', noIcon: 'a choice', tip: 'Which of the four scenes MOTION and SOLID show', on: (c, a) => (MA.ui().scene | 0) === (a.value | 0),
+  { id: 'motion.scene', args: { value: 'int' }, label: 'SCENE', noIcon: 'a choice', tip: 'Pick one of four scenes', on: (c, a) => (MA.ui().scene | 0) === (a.value | 0),
     get: () => MA.ui().scene | 0, opts: () => [0, 1, 2, 3].map(k => 'SCENE ' + (k + 1)), gen: (c, r) => ({ value: rnd(r, MO.MAX_SCENES) }),
     run: (c, a) => { const u = MA.ui(); u.scene = clamp(a.value | 0, 0, MO.MAX_SCENES - 1); u.sel = 0; u.at = 0; } },
-  { id: 'motion.new', args: { slot: 'int?', bars: 'int?' }, label: 'NEW SCENE', short: 'NEW SCENE', icon: 'plus', tip: 'An empty scene here: a stage, and a timeline of two bars', when: c => !has(c), whyNot: 'There is a scene here. REMOVE SCENE empties the place',
+  { id: 'motion.new', args: { slot: 'int?', bars: 'int?' }, label: 'NEW SCENE', short: 'NEW SCENE', icon: 'plus', tip: 'Start an empty scene, two bars long', when: c => !has(c), whyNot: 'There is a scene here. REMOVE SCENE empties the place',
     gen: c => has(c) ? null : {},
     run: (c, a) => { const sc = MO.defScene(), k = MA.ui().scene | 0, taken = MA.scenes(c.s).filter(Boolean).map(q => /** @type {MotionScene} */ (q).slot | 0);
       sc.name = 'SCENE ' + (k + 1); sc.slot = a.slot != null ? clamp(a.slot | 0, 0, 7) : [7, 6, 5, 4, 3, 2, 1, 0].find(q => !taken.includes(q) && !vid.clips(c.s)[q]) || 0; if (a.bars != null) sc.bars = clamp(a.bars | 0, 1, MO.MAX_BARS);
       MA.ui().sel = 0; MA.ui().at = 0; return MA.sceneOps(c.s, k, sc); } },
-  { id: 'motion.remove', needs: needScene, args: {}, label: 'REMOVE SCENE', short: 'REMOVE', icon: 'trash', tip: 'Take this scene away: its shapes, its keys, its place on the air', when: has, whyNot: NO_SCENE, gen: c => has(c) ? {} : null,
+  { id: 'motion.remove', needs: needScene, args: {}, label: 'REMOVE SCENE', short: 'REMOVE', icon: 'trash', tip: 'Delete this scene and everything in it', when: has, whyNot: NO_SCENE, gen: c => has(c) ? {} : null,
     run: c => MA.sceneOps(c.s, MA.ui().scene | 0, null) },
   sceneNum('motion.bars', 'bars', 'BARS', 1, MO.MAX_BARS, 'How many bars long the scene\'s timeline is'),
   sceneNum('motion.slot', 'slot', 'PLAYS INTO', 0, 7, 'The slot of the clip memory the scene is drawn into as it plays', [0, 1, 2, 3, 4, 5, 6, 7].map(k => 'SLOT ' + (k + 1))),
   sceneNum('motion.bg', 'bg', 'BACKGROUND', 0, 255, 'The stage\'s colour. 0 is the key: a KEY channel shows through it'),
-  { id: 'motion.loop', needs: needScene, args: {}, label: 'LOOP', icon: 'loop', tip: 'The timeline comes round again, or holds on its last pose', when: has, whyNot: NO_SCENE, on: c => { const sc = MA.scene((c || C.ctx()).s); return !!sc && !!sc.loop; },
+  { id: 'motion.loop', needs: needScene, args: {}, label: 'LOOP', icon: 'loop', tip: 'Loop the scene, or hold the last frame', when: has, whyNot: NO_SCENE, on: c => { const sc = MA.scene((c || C.ctx()).s); return !!sc && !!sc.loop; },
     gen: c => has(c) ? {} : null, run: c => edit(c.s, sc => { sc.loop = sc.loop ? 0 : 1; }) },
   { id: 'motion.air', needs: needScene, args: { ch: 'int' }, label: (c, a) => 'ON CHANNEL ' + ((a.ch | 0) + 1), short: (c, a) => String((a.ch | 0) + 1), noIcon: 'a number', tip: (c, a) => 'Channel ' + ((a.ch | 0) + 1) + ' plays this scene: its source CLIP, the scene\'s slot, up',
     when: has, whyNot: NO_SCENE, on: (c, a) => { const s = (c || C.ctx()).s, sc = MA.scene(s); return !!sc && MA.onAir(s, sc).includes(a.ch | 0); }, gen: (c, r) => has(c) ? { ch: rnd(r, 4) } : null,
     run: (c, a) => { const sc = /** @type {MotionScene} */ (MA.scene(c.s)), i = clamp(a.ch | 0, 0, 3);
       let ops = vid.ops(c.s, i, 'gen', 'CLIP'); for (const [k, v] of /** @type {[string, number][]} */ ([['clip', sc.slot | 0], ['fader', 255], ['mute', 0], ['loopA', 0], ['loopB', 0]])) ops = vid.then(c.s, ops, t => vid.ops(t, i, k, v)); return ops; } },
-  { id: 'motion.track', needs: needScene, args: { value: 'int' }, label: 'NOTES FROM', noIcon: 'a choice', tip: 'The track whose notes drive the scene: waits, velocity, pitch', when: has, whyNot: NO_SCENE,
+  { id: 'motion.track', needs: needScene, args: { value: 'int' }, label: 'NOTES FROM', noIcon: 'a choice', tip: 'The track whose notes trigger WAIT keys, VELOCITY and PITCH', when: has, whyNot: NO_SCENE,
     get: c => { const sc = MA.scene(c.s); return sc ? (sc.track | 0) + 1 : 0; }, opts: c => ['NONE'].concat((c || C.ctx()).s.tracks.map(t => t.name)), gen: (c, r) => has(c) ? { value: rnd(r, c.s.tracks.length + 1) } : null,
     run: (c, a) => edit(c.s, sc => { sc.track = clamp((a.value | 0) - 1, -1, c.s.tracks.length - 1); }) },
   { id: 'motion.add', needs: needScene, args: addArgs, label: (c, a) => a.kind ? String(a.kind) : 'ADD A SHAPE', noIcon: 'its name', tip: (c, a) => 'Add ' + (ADD_TIPS[String(a.kind)] || 'a shape to the stage'),
@@ -244,24 +280,24 @@ C.defs('vid', [
   // mesh packed, its name in text): one undo step, the library closed to show it on the stage
   { id: 'solid.add', needs: needScene, args: solidArgs, label: (c, a) => a.item ? itemName(a) : a.kind ? String(a.kind) : 'ADD A SOLID', noIcon: 'its name',
     tip: (c, a) => a.item ? 'Add ' + itemName(a).toLowerCase() + (LIB.get(a.item) ? ', from ' + LIB.get(a.item).folder.toLowerCase() : '') : 'Add ' + (ADD_TIPS[String(a.kind)] || 'a solid to the stage'),
-    when: (c, a) => room(c) && (a.item != null ? !!solidOf(a) : a.kind == null || (SOLID.includes(String(a.kind).toUpperCase()) && String(a.kind).toUpperCase() !== 'MODEL')), whyNot: c => !has(c) ? NO_SCENE : 'A scene holds ' + MO.MAX_SHAPES + ' shapes at most',
-    gen: (c, r) => !room(c) ? null : r() < 0.5 ? { kind: SOLID[rnd(r, SOLID.length - 1)] } : { item: LIB.items()[rnd(r, LIB.items().length)].id },
+    when: (c, a) => room(c, String(a.kind || '').toUpperCase() === 'CHART' && a.item == null ? piecesOf(made('CHART', a), undefined) : 1) && (a.item != null ? !!solidOf(a) : a.kind == null || (SOLID.includes(String(a.kind).toUpperCase()) && String(a.kind).toUpperCase() !== 'MODEL')), whyNot: c => !has(c) ? NO_SCENE : NO_ROOM,
+    gen: (c, r) => { if (!room(c)) return null; const ks = SOLID.filter(k => k !== 'MODEL' && (k !== 'CHART' || room(c, SO.CHART_MAX + 1))); return r() < 0.5 ? { kind: ks[rnd(r, ks.length)] } : { item: LIB.items()[rnd(r, LIB.items().length)].id }; },
     run: (c, a) => { const sh = solidOf(a); if (!sh) return []; const u = MA.ui(); return edit(c.s, sc => { sc.shapes.push(sh); u.sel = sc.shapes.length - 1; u.lib = 0; }); } },
   // the LIBRARY (43.34): its folders, the words found, a model of one's own brought in
-  { id: 'solid.lib', needs: needScene, args: { on: 'int?' }, label: 'LIBRARY', icon: 'folder', tip: 'Hundreds of solids in folders, to find and add. Again: the stage', when: has, whyNot: NO_SCENE,
+  { id: 'solid.lib', needs: needScene, args: { on: 'int?' }, label: 'LIBRARY', icon: 'folder', tip: 'Browse hundreds of 3D models. Click again to go back', when: has, whyNot: NO_SCENE,
     on: () => !!MA.ui().lib, gen: c => has(c) ? {} : null, run: (c, a) => { const u = MA.ui(); u.lib = a.on != null ? (a.on ? 1 : 0) : u.lib ? 0 : 1; } },
   { id: 'solid.folder', needs: needScene, args: { value: 'int' }, label: 'FOLDER', noIcon: 'a choice', tip: (c, a) => a.value != null && LIB.FOLDERS[a.value | 0] ? 'The library\'s ' + LIB.FOLDERS[a.value | 0].toLowerCase() : 'Which of the library\'s folders is shown',
     when: has, whyNot: NO_SCENE, on: (c, a) => { const u = MA.ui(); return !u.q && (u.folder | 0) === (a.value | 0); }, get: () => MA.ui().folder | 0, opts: () => LIB.FOLDERS.slice(), range: { min: 0, max: LIB.FOLDERS.length - 1 },
     gen: (c, r) => has(c) ? { value: rnd(r, LIB.FOLDERS.length) } : null, run: (c, a) => { const u = MA.ui(); u.folder = clamp(a.value | 0, 0, LIB.FOLDERS.length - 1); u.q = ''; u.top = 0; u.lib = 1; } },
-  { id: 'solid.find', needs: needScene, args: { value: 'str' }, label: 'FIND', noIcon: 'text', tip: 'Words to find in every folder: a name, or what it is', when: has, whyNot: NO_SCENE,
+  { id: 'solid.find', needs: needScene, args: { value: 'str' }, label: 'FIND', noIcon: 'text', tip: 'Search every folder by name', when: has, whyNot: NO_SCENE,
     get: () => MA.ui().q || '', gen: (c, r) => has(c) ? { value: ['STAR', 'CAR', 'TREE', 'KNOT', 'CHAIR', ''][rnd(r, 6)] } : null,
     run: (c, a) => { const u = MA.ui(); u.q = String(a.value == null ? '' : a.value).toUpperCase().slice(0, 16); u.top = 0; u.lib = 1; } },
-  { id: 'solid.import', args: {}, label: 'IMPORT A MODEL', short: 'IMPORT', icon: 'import', tip: 'A model of your own, an OBJ or STL file, thinned to fit the chip', writes: [], gen: () => ({}),
+  { id: 'solid.import', args: {}, label: 'IMPORT A MODEL', short: 'IMPORT', icon: 'import', tip: 'Import an OBJ or STL model (simplified to fit the chip)', writes: [], gen: () => ({}),
     run: () => { MA.importFile(); } },
-  { id: 'motion.pick', needs: needShape, args: { value: 'int' }, label: 'SHAPE', noIcon: 'a choice', tip: 'The shape the stage and the timeline work on', when: picked, whyNot: NO_SHAPE, on: (c, a) => MA.sel((c || C.ctx()).s) === (a.value | 0),
+  { id: 'motion.pick', needs: needShape, args: { value: 'int' }, label: 'SHAPE', noIcon: 'a choice', tip: 'The selected shape', when: picked, whyNot: NO_SHAPE, on: (c, a) => MA.sel((c || C.ctx()).s) === (a.value | 0),
     get: c => MA.sel(c.s), opts: c => { const sc = MA.scene((c || C.ctx()).s); return sc ? sc.shapes.map((sh, i) => (i + 1) + ' ' + MA.nameOf(sh)) : []; },
     gen: (c, r) => { const sc = MA.scene(c.s); return sc && sc.shapes.length ? { value: rnd(r, sc.shapes.length) } : null; }, run: (c, a) => { const sc = MA.scene(c.s); if (sc) MA.ui().sel = clamp(a.value | 0, 0, Math.max(0, sc.shapes.length - 1)); } },
-  { id: 'motion.del', needs: needShape, args: {}, label: 'REMOVE THE SHAPE', short: 'REMOVE', icon: 'trash', tip: 'Take the picked shape off the stage, with its keys', when: picked, whyNot: NO_SHAPE, gen: c => picked(c) ? {} : null,
+  { id: 'motion.del', needs: needShape, args: {}, label: 'REMOVE THE SHAPE', short: 'REMOVE', icon: 'trash', tip: 'Delete the selected shape and its keys', when: picked, whyNot: NO_SHAPE, gen: c => picked(c) ? {} : null,
     run: c => { const k = MA.sel(c.s); return edit(c.s, sc => { sc.shapes.splice(k, 1); MA.ui().sel = Math.max(0, Math.min(k, sc.shapes.length - 1)); }); } },
   { id: 'motion.raise', needs: needShape, args: { d: 'int' }, label: (c, a) => (a.d | 0) < 0 ? 'BEHIND' : 'IN FRONT', icon: (c, a) => (a.d | 0) < 0 ? 'down' : 'up', tip: (c, a) => (a.d | 0) < 0 ? 'The shape drawn earlier: behind the next one back' : 'The shape drawn later: in front of the next one',
     when: (c, a) => { const sc = MA.scene(c.s), k = MA.sel(c.s) + ((a.d | 0) < 0 ? -1 : 1); return !!sc && picked(c) && k >= 0 && k < sc.shapes.length; }, whyNot: 'It is there already',
@@ -283,7 +319,7 @@ C.defs('vid', [
   { id: 'motion.keyGo', needs: needShape, args: { d: 'int' }, label: (c, a) => (a.d | 0) < 0 ? 'THE KEY BEFORE' : 'THE NEXT KEY', icon: (c, a) => (a.d | 0) < 0 ? 'left' : 'right', tip: (c, a) => 'The cursor to the shape\'s ' + ((a.d | 0) < 0 ? 'key before' : 'next key'),
     when: picked, whyNot: NO_SHAPE, gen: (c, r) => picked(c) ? { d: r() < 0.5 ? -1 : 1 } : null,
     run: (c, a) => { const sh = MA.shape(c.s), t = MA.at(c.s); if (!sh) return; const l = sh.keys.map(k => k.t), to = (a.d | 0) < 0 ? l.filter(q => q < t).pop() : l.find(q => q > t); if (to != null) MA.ui().at = to; } },
-  { id: 'motion.key', needs: needShape, args: { x: 'num?', y: 'num?', z: 'num?', s: 'num?', r: 'num?', rx: 'num?', ry: 'num?', p: 'num?' }, label: 'KEY', short: '+ KEY', icon: 'plus', tip: 'A key at the cursor: the shape\'s pose there, with what you give',
+  { id: 'motion.key', needs: needShape, args: { x: 'num?', y: 'num?', z: 'num?', s: 'num?', r: 'num?', rx: 'num?', ry: 'num?', p: 'num?', g: 'num?' }, label: 'KEY', short: '+ KEY', icon: 'plus', tip: 'A key at the cursor: the shape\'s pose there, with what you give',
     when: c => { const sh = MA.shape(c.s); return !!sh && (MA.keyAt(c.s) >= 0 || sh.keys.length < MO.MAX_KEYS); }, whyNot: c => picked(c) ? 'A shape holds ' + MO.MAX_KEYS + ' keys at most' : NO_SHAPE,
     gen: (c, r) => picked(c) ? { x: 20 + rnd(r, 280), y: 20 + rnd(r, 160) } : null, run: (c, a) => editShape(c.s, sh => putKey(c.s, sh, /** @type {any} */ (a))) },
   { id: 'motion.pose', needs: needShape, args: { key: 'str', value: 'num' }, label: (c, a) => { const p = poseSpec(a.key); return p ? p.label : 'A POSE'; }, noIcon: 'a number', tip: (c, a) => { const p = poseSpec(a.key); return p ? p.tip : 'A number of the pose at the cursor'; },
@@ -292,16 +328,16 @@ C.defs('vid', [
     gen: (c, r) => { const l = MA.poseOf(MA.shape(c.s)); if (!l.length) return null; const p = l[rnd(r, l.length)], lo = Math.max(p.min, p.key === 's' ? 20 : -360), hi = Math.min(p.max, 360); return { key: p.key, value: lo + rnd(r, hi - lo + 1) }; },
     run: (c, a) => { const p = poseSpec(a.key); return p ? editShape(c.s, sh => putKey(c.s, sh, { [p.key]: clamp(Math.round(+a.value || 0), p.min, p.max) })) : []; } },
   { id: 'motion.keyDel', needs: c => { const n = needShape(c); if (n) return n; const sh = MA.shape(c.s); return !sh || (sh.keys.length > 1 && MA.keyAt(c.s) >= 0) ? null : MA.keyAt(c.s) >= 0 ? ['motion.at', { value: MA.at(c.s) + 4 }] : ['motion.key', {}]; }, // (a second key, at the cursor: the cursor on, then a key)
-    args: {}, label: 'REMOVE THE KEY', short: '- KEY', icon: 'del', tip: 'Take away the key at the cursor', when: c => { const sh = MA.shape(c.s); return !!sh && sh.keys.length > 1 && MA.keyAt(c.s) >= 0; },
+    args: {}, label: 'REMOVE THE KEY', short: '- KEY', icon: 'del', tip: 'Delete the key at the cursor', when: c => { const sh = MA.shape(c.s); return !!sh && sh.keys.length > 1 && MA.keyAt(c.s) >= 0; },
     whyNot: c => { const sh = MA.shape(c.s); return !sh ? NO_SHAPE : sh.keys.length < 2 ? 'A shape keeps its last key' : 'No key at the cursor. The arrows go to one'; }, gen: c => { const sh = MA.shape(c.s); return sh && sh.keys.length > 1 && MA.keyAt(c.s) >= 0 ? {} : null; },
     run: c => { const k = MA.keyAt(c.s); return editShape(c.s, sh => { sh.keys.splice(k, 1); }); } },
-  { id: 'motion.ease', needs: needShape, args: { value: 'int' }, label: 'TWEEN', noIcon: 'a choice', tip: 'How the shape goes from the key at or before the cursor to the next', when: picked, whyNot: NO_SHAPE,
+  { id: 'motion.ease', needs: needShape, args: { value: 'int' }, label: 'TWEEN', noIcon: 'a choice', tip: 'Easing from this key to the next', when: picked, whyNot: NO_SHAPE,
     get: c => { const sh = MA.shape(c.s); return sh ? Math.max(0, MO.EASES.indexOf(sh.keys[MA.keyBefore(c.s)].ease || 'LINEAR')) : 0; }, opts: () => MO.EASES.slice(), gen: (c, r) => picked(c) ? { value: rnd(r, MO.EASES.length) } : null,
     run: (c, a) => { const k = MA.keyBefore(c.s); return editShape(c.s, sh => { sh.keys[k].ease = MO.EASES[clamp(a.value | 0, 0, MO.EASES.length - 1)]; }); } },
-  { id: 'motion.wait', needs: needShape, args: {}, label: 'WAIT FOR A NOTE', short: 'WAIT', noIcon: 'its name', tip: 'The key at or before the cursor holds until its track plays a note', when: picked, whyNot: NO_SHAPE,
+  { id: 'motion.wait', needs: needShape, args: {}, label: 'WAIT FOR A NOTE', short: 'WAIT', noIcon: 'its name', tip: 'Hold this key until the NOTES FROM track plays a note', when: picked, whyNot: NO_SHAPE,
     on: c => { const s = (c || C.ctx()).s, sh = MA.shape(s); return !!sh && !!sh.keys[MA.keyBefore(s)].wait; }, gen: c => picked(c) ? {} : null,
     run: c => { const k = MA.keyBefore(c.s); return editShape(c.s, sh => { sh.keys[k].wait = sh.keys[k].wait ? 0 : 1; }); } },
-  { id: 'motion.path', needs: needShape, args: { pts: 'list' }, label: 'PATH', icon: 'pencil', tip: 'The path the shape goes along, drawn on the stage. None: it is taken away', when: picked, whyNot: NO_SHAPE,
+  { id: 'motion.path', needs: needShape, args: { pts: 'list' }, label: 'PATH', icon: 'pencil', tip: 'Draw a path for the shape to follow. Empty clears it', when: picked, whyNot: NO_SHAPE,
     gen: (c, r) => picked(c) ? { pts: [0, 1, 2, 3].map(() => [20 + rnd(r, 280), 20 + rnd(r, 160)]) } : null,
     run: (c, a) => editShape(c.s, sh => { const l = MA.thin(a.pts, MO.MAX_PATH); sh.path = l.length > 1 ? l : []; if (sh.path.length && sh.keys.length === 1 && !sh.keys[0].p) { const sc = /** @type {MotionScene} */ (MA.scene(c.s)); sh.keys.push(Object.assign({}, sh.keys[0], { t: MO.len(sc), p: 1000 })); } }) }, // (a first path: a move along it, start to end)
   { id: 'motion.points', needs: c => { const sh = MA.shape(c.s); return !has(c) ? ['motion.new', {}] : sh && (sh.kind === 'POLY' || sh.kind === 'LATHE') ? null : ['motion.add', { kind: 'POLY' }]; }, args: { pts: 'list' }, label: 'CORNERS', icon: 'pencil',
@@ -330,34 +366,44 @@ C.defs('vid', [
     get: (c, a) => { const sc = MA.scene(c.s), l = sc && sc.lights && sc.lights[a.n | 0]; if (MA.camKeyed(c.s)) return /** @type {Record<string, number>} */ (MA.camAt(c.s))[String(a.key) + (a.n | 0)] | 0; return l ? /** @type {any} */ (l)[String(a.key)] | 0 : 0; },
     gen: (c, r) => { if (!has(c)) return null; const k = Object.keys(LIGHT)[rnd(r, 3)], q = LIGHT[k]; return { n: rnd(r, 2), key: k, value: q[2] + rnd(r, q[3] - q[2] + 1) }; },
     run: (c, a) => { const q = LIGHT[String(a.key)]; return q ? edit(c.s, sc => { if (sc.camKeys && sc.camKeys.length) return putCam(c.s, sc, MA.at(c.s), { [String(a.key) + (a.n | 0)]: a.value | 0 }); const d = MO.defScene().lights; sc.lights = [0, 1].map(i => Object.assign({}, d[i], (sc.lights || [])[i])); /** @type {any} */ (sc.lights[a.n | 0])[String(a.key)] = clamp(a.value | 0, q[2], q[3]); }) : []; } },
-  { id: 'solid.amb', needs: needScene, args: { value: 'int' }, label: 'ROOM LIGHT', noIcon: 'a number', tip: 'The light that reaches every face, whichever way it looks', when: has, whyNot: NO_SCENE, range: { min: 0, max: 100 },
+  { id: 'solid.amb', needs: needScene, args: { value: 'int' }, label: 'AMBIENT', noIcon: 'a number', tip: 'Ambient light: lights every face evenly', when: has, whyNot: NO_SCENE, range: { min: 0, max: 100 },
     get: c => { const sc = MA.scene(c.s); if (MA.camKeyed(c.s)) return /** @type {Record<string, number>} */ (MA.camAt(c.s)).amb | 0; return sc ? (sc.amb == null ? 20 : sc.amb | 0) : 0; },
     gen: (c, r) => has(c) ? { value: rnd(r, 101) } : null, run: (c, a) => edit(c.s, sc => { if (sc.camKeys && sc.camKeys.length) return putCam(c.s, sc, MA.at(c.s), { amb: a.value | 0 }); sc.amb = clamp(a.value | 0, 0, 100); }) },
   // the camera keyed (43.34): the camera, the room and the lights move between keys on the timeline as a shape does
-  { id: 'solid.camKey', needs: needScene, args: {}, label: 'CAMERA KEY', short: '+ CAM', icon: 'plus', tip: 'A key at the cursor for the camera, lights and room, which move from key to key',
+  { id: 'solid.camKey', needs: needScene, args: {}, label: 'CAMERA KEY', short: '+ CAM', icon: 'plus', tip: 'Set a camera and lighting key at the cursor',
     when: c => has(c) && MA.camKeyAt(c.s) < 0 && (/** @type {MotionScene} */ (MA.scene(c.s)).camKeys || []).length < MO.MAX_KEYS, whyNot: c => !has(c) ? NO_SCENE : MA.camKeyAt(c.s) >= 0 ? 'There is a camera key at the cursor' : 'The camera holds ' + MO.MAX_KEYS + ' keys at most',
     gen: c => has(c) && MA.camKeyAt(c.s) < 0 ? {} : null, run: c => edit(c.s, sc => putCam(c.s, sc, MA.at(c.s), {})) },
-  { id: 'solid.camKeyDel', needs: c => needScene(c) || (MA.camKeyAt(c.s) >= 0 ? null : ['solid.camKey', {}]), args: {}, label: 'REMOVE THE CAMERA KEY', short: '- CAM', icon: 'del', tip: 'Take away the camera key at the cursor. With the last gone, the camera stays put',
+  { id: 'solid.camKeyDel', needs: c => needScene(c) || (MA.camKeyAt(c.s) >= 0 ? null : ['solid.camKey', {}]), args: {}, label: 'REMOVE THE CAMERA KEY', short: '- CAM', icon: 'del', tip: 'Delete the camera key at the cursor',
     when: c => MA.camKeyAt(c.s) >= 0, whyNot: c => !has(c) ? NO_SCENE : 'No camera key at the cursor', gen: c => MA.camKeyAt(c.s) >= 0 ? {} : null,
     run: c => { const k = MA.camKeyAt(c.s), now = /** @type {Record<string, number>} */ (MA.camAt(c.s)); return edit(c.s, sc => { const l = sc.camKeys || []; l.splice(k, 1); if (!l.length) { delete sc.camKeys; camOwn(sc, now); } }); } },
-  { id: 'solid.camEase', needs: c => needScene(c) || (MA.camKeyed(c.s) ? null : ['solid.camKey', {}]), args: { value: 'int' }, label: 'CAMERA TWEEN', noIcon: 'a choice', tip: 'How the camera goes from its key at or before the cursor to the next', when: c => MA.camKeyed(c.s), whyNot: c => !has(c) ? NO_SCENE : 'No camera keys yet. CAMERA KEY makes one',
+  { id: 'solid.camEase', needs: c => needScene(c) || (MA.camKeyed(c.s) ? null : ['solid.camKey', {}]), args: { value: 'int' }, label: 'CAMERA TWEEN', noIcon: 'a choice', tip: 'Camera easing from this key to the next', when: c => MA.camKeyed(c.s), whyNot: c => !has(c) ? NO_SCENE : 'No camera keys yet. CAMERA KEY makes one',
     get: c => { const sc = MA.scene(c.s); return sc && sc.camKeys && sc.camKeys.length ? Math.max(0, MO.EASES.indexOf(sc.camKeys[MA.camKeyBefore(c.s)].ease || 'LINEAR')) : 0; }, opts: () => MO.EASES.slice(),
     gen: (c, r) => MA.camKeyed(c.s) ? { value: rnd(r, MO.EASES.length) } : null,
     run: (c, a) => { const k = MA.camKeyBefore(c.s); return edit(c.s, sc => { if (!sc.camKeys || !sc.camKeys[k]) return false; sc.camKeys[k].ease = MO.EASES[clamp(a.value | 0, 0, MO.EASES.length - 1)]; }); } },
-  { id: 'solid.spin', needs: needSolid, args: { turns: 'int?', tip: 'int?' }, label: 'SPIN', icon: 'loop', tip: 'The solid spun about its upright over the whole timeline: two keys', when: c => { const sh = MA.shape(c.s); return !!sh && MO.isSolid(sh.kind); }, whyNot: 'Pick a solid first',
+  { id: 'solid.spin', needs: needSolid, args: { turns: 'int?', tip: 'int?' }, label: 'SPIN', icon: 'loop', tip: 'Spin the solid once around over the whole scene (adds two keys)', when: c => { const sh = MA.shape(c.s); return !!sh && MO.isSolid(sh.kind); }, whyNot: 'Pick a solid first',
     gen: (c, r) => { const sh = MA.shape(c.s); return sh && MO.isSolid(sh.kind) ? { turns: 1 + rnd(r, 2) } : null; },
     run: (c, a) => editShape(c.s, (sh, sc) => { const k0 = sh.keys[0], tip = a.tip == null ? (k0.rx || 20) : clamp(a.tip | 0, -360, 360), n = clamp(a.turns == null ? 1 : a.turns | 0, -4, 4) || 1;
       sh.keys = [Object.assign({}, k0, { t: 0, rx: tip, ry: 0, ease: 'LINEAR', wait: 0 }), Object.assign({}, k0, { t: MO.len(sc), rx: tip, ry: 360 * n, ease: 'LINEAR', wait: 0 })]; }) },
+  // ---- CHART: business graphics in 3D (solid-core.js): its numbers typed, built up piece by piece
+  { id: 'solid.data', needs: needChart, args: { value: 'str' }, label: 'THE NUMBERS', noIcon: 'text', tip: 'The chart\'s numbers, each with a name if you like: SALES 12, RENT 7',
+    when: (c, a) => { const sh = MA.shape(c.s); return !!sh && sh.kind === 'CHART' && (a.value == null || room(c, piecesOf(sh, a.value) - piecesOf(sh, undefined))); },
+    whyNot: c => isChart(c) ? NO_ROOM : 'Pick a chart first', get: c => { const sh = MA.shape(c.s); return sh ? String(sh.data == null ? SO.CHART_DATA : sh.data) : ''; },
+    gen: (c, r) => isChart(c) ? { value: ['SALES 12, RENT 7, ADS 4', '12 7 4 9', 'JAN 3 FEB 5 MAR 8 APR 6', '5 3'][rnd(r, 4)] } : null,
+    run: (c, a) => editShape(c.s, sh => { sh.data = chartText(a.value); }) },
+  { id: 'solid.grow', needs: needChart, args: { beats: 'int?' }, label: 'GROW', icon: 'up', tip: 'Build the chart up a piece at a time over its first bar (adds keys)',
+    when: isChart, whyNot: 'Pick a chart first', gen: (c, r) => isChart(c) ? { beats: 1 + rnd(r, 8) } : null,
+    run: (c, a) => editShape(c.s, (sh, sc) => growKeys(sh, sc, a.beats)) },
 ]);
 /** @type {Record<string, string>} */
 const ADD_TIPS = { LINE: 'a line', BOX: 'a box', OVAL: 'an oval', POLY: 'a polygon: so many sides, or corners you draw', TEXT: 'a line of text in the drawing letters', SPRITE: 'a PAINT picture as a sprite: its part that is not key',
-  CUBE: 'a cube', BALL: 'a ball', TUBE: 'a tube', CONE: 'a cone', RING: 'a ring', LATHE: 'a lathe: a profile you draw, turned about its axis', LETTER: 'letters, extruded', TEAPOT: 'the teapot, the graphics labs\' old test object', MODEL: 'the library\'s solid' };
+  CUBE: 'a cube', BALL: 'a ball', TUBE: 'a tube', CONE: 'a cone', RING: 'a ring', LATHE: 'a lathe: a profile you draw, turned about its axis', LETTER: 'letters, extruded', TEAPOT: 'the teapot, the graphics labs\' old test object', MODEL: 'the library\'s solid',
+  CHART: 'a chart: numbers you type, drawn as a pie, bars or a line' };
 /** @type {Record<string, [string, string, number, number]>} */
-const CAM = { yaw: ['CAMERA ROUND', 'The camera goes round the stage\'s middle, in degrees', -360, 360], pitch: ['CAMERA UP', 'The camera lifted to look down on the stage, in degrees', -90, 90], eye: ['EYE', 'How far the eye is from the stage. Nearer is deeper', 64, 4000] };
+const CAM = { yaw: ['ORBIT', 'Camera orbit around the center, in degrees', -360, 360], pitch: ['CAM TILT', 'Camera tilt, looking down, in degrees', -90, 90], eye: ['DISTANCE', 'Camera distance. Closer gives stronger perspective', 64, 4000] };
 /** @type {Record<string, [string, string, number, number]>} */
-const LIGHT = { az: ['ROUND', 'Where the light is round the stage, in degrees from in front', -360, 360], el: ['HEIGHT', 'How high the light is, in degrees', -90, 90], level: ['LEVEL', 'How bright the light is. 0 is off', 0, 100] };
+const LIGHT = { az: ['ANGLE', 'Light direction around the scene, in degrees (0 is front)', -360, 360], el: ['HEIGHT', 'Light height, in degrees', -90, 90], level: ['LEVEL', 'Light brightness. 0 is off', 0, 100] };
 MA.CAM = CAM; MA.LIGHT = LIGHT;
-MA.nameOf = sh => sh.kind === 'TEXT' || sh.kind === 'LETTER' ? sh.kind + ' ' + String(sh.text || '').slice(0, 8) : sh.kind === 'MODEL' ? (sh.item === 'IMPORT' ? String(sh.text || 'MODEL') : (LIB.get(sh.item) || { name: 'MODEL' }).name) : sh.kind;
+MA.nameOf = sh => sh.kind === 'CHART' ? (SO.CHARTS.includes(sh.chart) ? sh.chart : 'PIE') + ' CHART' : sh.kind === 'TEXT' || sh.kind === 'LETTER' ? sh.kind + ' ' + String(sh.text || '').slice(0, 8) : sh.kind === 'MODEL' ? (sh.item === 'IMPORT' ? String(sh.text || 'MODEL') : (LIB.get(sh.item) || { name: 'MODEL' }).name) : sh.kind;
 // ======================================================================= the LIBRARY (solid-lib.js)
 // the items shown: the words found in every folder, or the folder's
 MA.libItems = () => { const u = MA.ui(); return u.q ? LIB.find(u.q, null) : LIB.inFolder(LIB.FOLDERS[clamp(u.folder | 0, 0, LIB.FOLDERS.length - 1)]); };

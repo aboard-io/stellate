@@ -138,7 +138,7 @@ extern const Model GRAINS;                                                   // 
 long grainsBegun(const void* st); // a GRAINS model's grains begun since its note (its state; the tests count them)
 extern const Model JOYSTICK, SEQUENCE, SHUFFLE;                              // Vector.cpp
 extern const Model SPLICE_SAW, SPLICE_SQUARE, SPLICE_PULSE, SPLICE_TRIANGLE, SPLICE_SINE;        // Splice.cpp
-extern const Model HARMONIC, CURVE;                                         // Shaper.cpp
+extern const Model HARMONIC, CURVE, COMPLEX;                                // Shaper.cpp
 extern const Model FOF, VOSIM, LPC, LPC_SAMPLE;                              // Fof.cpp, Vosim.cpp, Lpc.cpp
 extern const Model BUTTERFLY, SPIRAL, LOGISTIC, BOOMERANG;                         // Chaos.cpp
 extern const Model FM6_CLEAN, FM6_VINTAGE;                                   // Fm6.cpp (section 70)

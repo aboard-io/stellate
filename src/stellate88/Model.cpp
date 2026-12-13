@@ -1463,6 +1463,15 @@ Song songFromJson(const Json& j0) {
             const Json& p = se["pc"][size_t(t)];
             if (p.isNumber()) x.pc[t] = int8_t(std::clamp(p.integer(-1), -1, int(s.tracks[size_t(t)].sounds.size())));
         }
+        if (const Json& tj = se["transition"]; tj.isObject()) { // (the transition track: into the next section)
+            x.tMode = tj["mode"].isNumber() ? std::clamp(tj["mode"].integer(0), 0, RM_COUNT - 1) : remixModeIndex(tj["mode"].str(""), -1);
+            x.tLen = tj["length"].isNumber() ? std::clamp(tj["length"].integer(2), 0, numRemixLen - 1) : remixIndex(REMIX_LENGTHS, numRemixLen, tj["length"].str(""), 2);
+            x.tSlice = remixIndex(REMIX_SLICES, numRemixSlice, tj["slice"].str(""), 0);
+            x.tEdit = tj["edit"].isNumber() ? std::clamp(tj["edit"].integer(0), 0, numRemixEdit - 1) : remixIndex(REMIX_EDITS, numRemixEdit, tj["edit"].str(""), 0);
+            x.tMix = clampf(num(tj, "mix", 100), 0, 100);
+            x.tAmount = clampf(num(tj, "amount", 50), 0, 100);
+            x.tSeed = uint32_t(tj["seed"].integer(1));
+        }
         s.sections.push_back(x);
         s.sectionStart.push_back(s.sectionStart.back() + x.bars * x.repeat);
     }

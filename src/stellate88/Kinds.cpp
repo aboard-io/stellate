@@ -71,12 +71,17 @@ const Field SPLICE_FIELDS[] = {
     { "start", "START", "Where in the sample the attack starts", 0 },
 };
 // ---- SHAPER: waveshaping. A sine through the harmonic polynomials (a bar a harmonic) or a drawn transfer curve
-const Model SHAPER_MODELS[] = { HARMONIC, CURVE };
+const Model SHAPER_MODELS[] = { HARMONIC, CURVE, COMPLEX };
 const Field SHAPER_FIELDS[] = {
-    { "partials", "CURVE", "HARMONIC: a bar a harmonic. CURVE: the transfer curve, drawn", 0 },
-    { "pos", "DRIVE", "How far the sine is pushed into the curve", 0 },
+    { "partials", "CURVE", "HARMONIC: a bar a harmonic. CURVE: the transfer curve, drawn", 3 },
+    { "pos", "DRIVE", "How far the sine is pushed into the curve", 3 },
+    { "pos", "FOLD", "How far the wave is folded back on itself", 4 },
     { "posY", "ENV", "The envelope pushes it further: brighter when louder", 0 },
-    { "posZ", "BIAS", "Pushed off centre: the even harmonics", 0 },
+    { "posZ", "BIAS", "Pushed off centre: the even harmonics", 3 },
+    { "posZ", "SYMMETRY", "The folds pushed off centre: the even harmonics", 4 },
+    { "dens", "FM", "How hard the modulation oscillator bends the wave", 4 },
+    { "damp", "RATIO", "The modulation oscillator against the note, a quarter to eight times", 4 },
+    { "pw", "TIMBRE", "The wave before the folder: sine, then triangle, then square", 4 },
 };
 // ---- FORMANT: the research studios' formant methods. FOF (a grain a formant a period), VOSIM (a burst of squared
 // sines a period) and LPC (a buzz through a ten-pole lattice: built-in vowels, or a sample analysed as it plays)
@@ -123,7 +128,7 @@ const Def DEFS[] = {
     S88_KIND("SPECTRA", "Phase vocoder and grains: stretch, freeze, scatter", 12, SPECTRA_MODELS, SPECTRA_FIELDS),
     S88_KIND("VECTOR", "Four waves by joystick, or in sequence", 4, VECTOR_MODELS, VECTOR_FIELDS),
     S88_KIND("SPLICE", "A sampled attack, a synthesised sustain", 3, SPLICE_MODELS, SPLICE_FIELDS),
-    S88_KIND("SHAPER", "Waveshaping: harmonic bars and drawn curves", 2, SHAPER_MODELS, SHAPER_FIELDS),
+    S88_KIND("SHAPER", "Waveshaping, and a complex oscillator that folds", 2, SHAPER_MODELS, SHAPER_FIELDS),
     S88_KIND("FORMANT", "Formant waves: FOF, VOSIM, LPC", 6, FORMANT_MODELS, FORMANT_FIELDS),
     S88_KIND("CHAOS", "Chaotic oscillators and maps", 2, CHAOS_MODELS, CHAOS_FIELDS),
     S88_KIND("FM6", "Six-operator FM: 32 algorithms, its banks read", 4, FM6_MODELS, FM6_FIELDS),

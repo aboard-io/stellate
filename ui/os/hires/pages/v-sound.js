@@ -219,9 +219,13 @@ function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
   // its name, and what it is in the patch: A LAYER (its MANGLE chain plays its own notes, lifted out), or a MODULATOR
   { const is = lifted ? ['A LAYER', 'LAYER'] : !heard && t !== 'OFF' ? ['MODULATOR', 'MOD'] : null, name = OPN[k] + ' · ' + t;
     const long = is ? name + ' · ' + is[0] : name; // (the short word when the long one does not fit)
-    K.elide('op.t' + k, x + 48, y + 14, w - 96, !is || G.tw(long, 'head') <= w - 96 ? long : name + ' · ' + is[1], 'ink', 'head'); }
+    const nw = w - (t !== 'OFF' && t !== 'VOICE' && !V.fmIs(op) ? 118 : 96); // (room for the OPERATOR SOUNDS star)
+    K.elide('op.t' + k, x + 48, y + 14, nw, !is || G.tw(long, 'head') <= nw ? long : name + ' · ' + is[1], 'ink', 'head'); }
   const wideHere = (t === 'VOICE' && V.voiceWideOp && V.voiceWideOp(pt) === k) || (V.fmIs(op) && V.fmWideOp() === k); // (its NARROW button beside the name)
-  K.region(x + 44, y + 1, wideHere ? w - 200 : w - 92, chainOk(c, k) ? 25 : 42, { id: 'op.sel' + k, /* (above the tabs, when it has them) */ cmd: 'op.select', tip: 'Select operator ' + OPN[k] + (heard ? '' : ', a modulator'), click: () => C.exec('op.select', { k }) });
+  const starHere = t !== 'OFF' && t !== 'VOICE' && !V.fmIs(op); // (OPERATOR SOUNDS' star, left of INIT and COPY)
+  K.region(x + 44, y + 1, wideHere ? w - 200 : w - (starHere ? 114 : 92), chainOk(c, k) ? 25 : 42, { id: 'op.sel' + k, /* (above the tabs, when it has them) */ cmd: 'op.select', tip: 'Select operator ' + OPN[k] + (heard ? '' : ', a modulator'), click: () => C.exec('op.select', { k }) });
+  // OPERATOR SOUNDS: this kind's own presets, into this operator alone
+  if (starHere) K.menuButton('op.preset' + k, x + w - 66, y + 5, 19, 16, { cmd: 'menu.opPreset', args: { k }, icon: 'star', label: '', flat: true, menuW: 200, items: () => { U.op = k; return presetItems({ for: 'op', op: k }, null, { id: 'op.preset' + k, x: x + w - 66, y: y + 22, w: 200 }); } });
   K.button('op.init' + k, x + w - 44, y + 5, 19, 16, { cmd: 'op.init', args: { k }, label: '', flat: true });
   K.button('op.copy' + k, x + w - 22, y + 5, 19, 16, { cmd: 'op.copy', args: { k }, label: '', flat: true });
   // DRIVEN (section 38): the driver's tables that reach this operator; a click opens them
@@ -247,7 +251,7 @@ function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
     V.voicePanel(op, k, bx, by - 4, bw, y + h - 6 - (by - 4)); return;
   }
   // everything at once (no MORE): the main control and the level, the rest, then the envelope, short
-  front(tr, op, k, bx, by, bw, y + h - 6 - by, heard, tc);
+  front(tr, op, k, bx, by, bw, y + h - 6 - by, heard, tc, A);
 }
 // an operator's MANGLE tab (docs/STELLATE88.md 30): its own chain, in the same strip NOTES edits a pattern's chain with
 // (V.mangleStrip, the mangle commands with { op: k }), over a line that says what it does
@@ -276,7 +280,7 @@ function mainControl(tr, op, k, x, y, w) {
   const thumb = (/** @type {((p: number) => number) | null} */ fn) => { G.well(x + w - 38, y, 38, 18); if (fn) G.waveArt(fn, x + w - 36, y + 2, 34, 14, 'wellText'); };
   switch (t) {
     case 'OSC': // the wave, by family (section 31), and its picture at its SHAPE
-      K.menuButton(id + 'wave', x, y, w - 44, 18, { cmd: 'menu.opWave', label: D.waveName(op.wave | 0), icon: null, menuW: 330, cols: 3, items: () => V.waveItems(k, op) });
+      K.menuButton(id + 'wave', x, y, w - 44, 18, { cmd: 'menu.opWave', label: D.waveName(op.wave | 0), icon: null, menuW: 600, cols: 3, items: () => V.waveItems(k, op) });
       { const dv = drivenNow(k); // (driven and sounding: the wave and width its tables set this tick, in amber)
         if (dv) { G.well(x + w - 38, y, 38, 18); G.waveArt(V.drv.waveFn('OSC', dv.wave, dv.pw), x + w - 36, y + 2, 34, 14, 'amber'); K.region(x + w - 38, y, 38, 18, { id: id + 'drvwave', tip: 'The wave the driver sets now, tick by tick' }); }
         else thumb(D.waveFn(op.wave | 0, (op.pos || 0) / 127, op.partials)); }
@@ -305,11 +309,15 @@ function mainControl(tr, op, k, x, y, w) {
       K.button(id + 'wide', x, y, w, 18, { cmd: 'voice.wide', args: { k }, icon: 'oVOICE', label: 'EXPAND THE CHOIR', font: 'small', tip: C.tipOf('voice.wide', { k }) });
       break; }
     case 'DRUM': K.pick(id + 'model', x, y, w, 18, opBind(k, 'wave', { label: 'DRUM', opts: D.DRUMS, get: () => Math.min(op.wave || 0, D.DRUMS.length - 1), tip: 'Drum model', cols: 2 })); break;
-    default: if (M.KINDS[t]) K.pick(id + 'model', x, y, w, 18, opBind(k, 'wave', { label: t, opts: M.KINDS[t].models, get: () => Math.min(op.wave || 0, M.KINDS[t].models.length - 1), tip: 'Its model', cols: M.KINDS[t].models.length > 5 ? 2 : 1 })); break; // (spec 57)
+    default: if (M.KINDS[t]) K.pick(id + 'model', x, y, w, 18, opBind(k, 'wave', { label: t, opts: M.KINDS[t].models.map(modelOpt), get: () => Math.min(op.wave || 0, M.KINDS[t].models.length - 1), tip: 'Its model', cols: M.KINDS[t].models.length > 5 ? 2 : 1 })); break; // (spec 57)
   }
 }
-/** @param {Track} tr @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} heard @param {Colour} tc */
-function front(tr, op, k, x, y, w, h, heard, tc) {
+// a kind's model as a menu line: where the model is a wave (SPLICE's sustain), its picture beside it, as the OSC's waves
+// have theirs (the one menu of waves, shared)
+/** @param {string} name @returns {MenuItem} */
+const modelOpt = name => { const w = M.WAVES.indexOf(name === 'SQUARE' ? 'PULSE' : name); return w >= 0 ? { label: name, art: D.waveFn(w, 0.5) } : { label: name }; };
+/** @param {Track} tr @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} heard @param {Colour} tc @param {AlgoDef} [al] */
+function front(tr, op, k, x, y, w, h, heard, tc, al) {
   mainControl(tr, op, k, x, y, w);
   K.slider('op' + k + '.level', x, y + 24, w, 18, opBind(k, 'level', { lw: 44, vw: 28, col: tc, tip: heard ? 'Level' : 'Modulation amount' }));
   const ry = y + 48 + back(op, k, x, y + 48, w, heard, tc) * 22;
@@ -324,7 +332,16 @@ function front(tr, op, k, x, y, w, h, heard, tc) {
   } else if (V.fmIs(op)) { // (70: its own envelopes, per operator: the algorithm here, EDIT for the rest)
     const fm = V.fmVoice(op), alg = fm[V.fmG(op.type, 'ALG')], dh = y + h - ry - 2;
     if (dh >= 30) { V.fmDiagram(op.type, alg, x, ry + 2, w, dh); K.region(x, ry + 2, w, dh, { id: 'op' + k + '.fmalg', cursor: 'finger', cmd: 'fm.wide', args: { k }, tip: 'Algorithm ' + (alg + 1) + '. Click to edit the voice', click: () => C.exec('fm.wide', { k }) }); }
-  } else envBox(op.env, 'op' + k + '.env', x, ry + 2, w, y + h - ry - 2, tc, 'op', k);
+  } else { envBox(op.env, 'op' + k + '.env', x, ry + 2, w, y + h - ry - 2, tc, 'op', k); if (!heard && al && op.type !== 'OFF' && y + h - ry - 2 >= 60) modNote(k, al, x, ry + 2, w); }
+}
+// a modulator's envelope shapes the tone of the operators it modulates; their own envelopes end the note (Paul,
+// 2026-12-12: "i set release to 6.5 seconds and it's over in a fraction of one second", on a modulator). Said on its
+// well, in the corner, so a long release here is not taken for the note's
+/** @param {number} k @param {AlgoDef} al @param {number} x @param {number} y @param {number} w */
+function modNote(k, al, x, y, w) {
+  const to = al.mods.map((m, j) => m.includes(k) ? OPN[j] : '').filter(Boolean); if (!to.length) return;
+  const t = 'SHAPES ' + to.join(' '), tw = Math.ceil(G.tw(t, 'small')) + 5, x0 = x + w - tw - 2;
+  G.fill(x0, y + 2, tw, 11, 'black'); K.label('op' + k + '.modnote', x0 + 3, y + 8, tw, t, 'amber', 'small'); // (no region of its own: the envelope's corners stay draggable under it)
 }
 /** @param {Operator} op @param {number} x @param {number} y @param {number} w @param {number} h @param {Colour} tc */
 function drumPic(op, x, y, w, h, tc) {
@@ -384,6 +401,13 @@ function back(op, k, x, y, w, heard, tc) {
     case 'TABLE': { // two faces (14.8): TONE (pitch, unison, pan) and MORPH (X, Y and Z named for the cube's axes, what moves
       // each beside it; MORPH's mode, and an envelope's depth and axis); the box under them is the face's envelope
       const face = U.tableFace[k] | 0;
+      if (op.live && C.can('op.rack', { k })) { // (a rack or a voice design played LIVE: an instrument, its own knobs here and the rack a click away)
+        const k1 = String(((C.describe('op.rackKnob', { k, n: 1 }).label && window.S88App.liveDesignOf ? (window.S88App.liveDesignOf(k) || {}).knobs : null) || [])[0] || 'SHAPE');
+        K.slider('op' + k + '.pos', x, g(row).y, w - 24, 18, opBind(k, 'pos', { label: G.fit(k1, 54, 'ui'), lw: 58, vw: 26, col: tc, tip: 'Knob 1: ' + k1 }));
+        K.button('op' + k + '.rack', x + w - 22, g(row).y, 22, 18, { cmd: 'op.rack', args: { k }, label: '', iconSize: 12 }); row++;
+        [1, 2, 3].forEach(n => { K.slider('op' + k + '.rk' + n, x, g(row).y, w, 18, Object.assign(C.bind('op.rackKnob', { k, n }), { label: G.fit(C.describe('op.rackKnob', { k, n }).label, 54, 'ui'), lw: 58, vw: 26, col: tc })); row++; });
+        ratio(); panVel(); break;
+      }
       K.seg('op' + k + '.face', x, g(row).y, w - 24, 16, { items: [0, 1].map(v => ({ cmd: 'op.face', args: { k, v } })), idOf: v => 'op' + k + '.face' + v, col: 'select', font: 'small' });
       K.button('op' + k + '.edit', x + w - 22, g(row).y, 22, 16, { cmd: 'op.toTable', args: { k }, icon: 'opentable', iconSize: 12, label: '' }); row++;
       const mpick = (/** @type {Rect} */ c) => K.pick('op' + k + '.morph', c.x, c.y, c.w, 18, Object.assign(C.bind('op.morphMode', { k }), { label: 'MORPH', lw: 40, opts: MORPH_MODES, def: 0, short: (/** @type {number} */ v) => MORPH_MODES[v] }));
@@ -408,13 +432,15 @@ function back(op, k, x, y, w, heard, tc) {
     case 'PLUCK': F('pos', g(row, 0), 'pos', { label: 'BRIGHT', def: 80, tip: 'Brightness' }); F('damp', g(row, 1), 'damp'); row++; ratio(); pmod(); panVel(); break;
     default: if (M.KINDS[t]) { // (spec 57) a kind's fields, from the engine's table (M.KINDS): two a row, then pitch and pan
       M.kindFields(op).forEach(([key, label, tip], i) => { const c = g(row + (i >> 1), i & 1);
-        if (key === 'partials' && window.S88App.isResynth(op)) { rsBox(op, k, c.x, c.y, c.w - 58, 18, tc); K.button('op' + k + '.rs', c.x + c.w - 56, c.y, 56, 18, { cmd: 'op.resynth', args: { k }, font: 'small', icon: null }); } // (57.8: what was kept, or the drawn ones while it is found live)
+        if (key === 'partials' && window.S88App.isResynth(op)) { rsBox(op, k, c.x, c.y, c.w - 58, 18, tc); K.button('op' + k + '.rs', c.x + c.w - 56, c.y, 56, 18, { cmd: 'op.resynth', args: { k }, label: 'ANALYSE', font: 'small', icon: null }); } // (57.8: what was kept, or the drawn ones while it is found live)
         else if (key === 'partials') partialsBox(op, k, c.x, c.y, c.w, 18, tc);
         else if (key === 'fm') K.button('op' + k + '.fm', c.x, c.y, c.w, 18, { cmd: 'fm.wide', args: { k }, label: window.S88Fm.name(t, V.fmVoice(op)) || label, icon: null, font: 'small' }); // (70: the voice by name; EDIT opens it wide)
-        else if (key === 'sample') K.menuButton('op' + k + '.smp', c.x, c.y, c.w, 18, { cmd: 'menu.opSample', label: G.fit(D.sampleLabel(op), c.w - 20, 'ui'), menuW: 160, items: () => sampleCats(k, op) });
+        else if (key === 'sample') { const sl = D.sampleLabel(op); K.menuButton('op' + k + '.smp', c.x, c.y, c.w, 18, { cmd: 'menu.opSample', label: G.fit(sl === 'NONE' ? (label === 'ATTACK' ? 'CHOOSE AN ATTACK' : 'CHOOSE A SAMPLE') : sl, c.w - 20, 'ui'), menuW: 160, items: () => sampleCats(k, op) }); } // (none chosen: say so, never a blank button)
         else if (key === 'table') { const sets = D.tableSets(M.song); K.pick('op' + k + '.table', c.x, c.y, c.w, 18, { cmd: 'op.table', opts: sets.map(s => s.name), get: () => Math.max(0, sets.findIndex(s => s.name === (op.table || 'SAW'))), set: v => C.exec('op.table', { k, value: v }), def: 0, tip: C.tipOf('op.table', { k }) }); }
         else F(key, c, key, { label, tip }); });
-      row += (M.kindFields(op).length + 1) >> 1; ratio(); if (M.kindUnison(op)) uni(true); panVel(); } // (57.2: its unison, where its model takes one)
+      { const n = M.kindFields(op).length, odd = (n & 1) === 1 && M.kindUnison(op); // (an odd count leaves half a row: CHORUS goes there, a row saved for the envelope's picture)
+        if (odd) chorus(g(row + (n >> 1), 1));
+        row += (n + 1) >> 1; ratio(); if (M.kindUnison(op)) uni(!odd); panVel(); } } // (57.2: its unison, where its model takes one)
       break;
     case 'SAMPLE':
       Pk('rr', g(row), 'rrMode', { opts: M.RRMODES || ['ONE SAMPLE'] }); row++;
@@ -473,14 +499,26 @@ function sampleCats(k, op) {
     if (!items.length) items.push({ label: 'NONE HERE', disabled: true });
     const opts = items.map(it => it.cmd ? Object.assign(C.itemOpts(it.cmd, it.args), it) : it);
     K.openMenu('op.smpl', K.mouse.x - 60, K.mouse.y, 190, opts, list.findIndex(g => g.group === D.sampleLabel(op)), i => { if (items[i] && items[i].cmd) C.exec(items[i].cmd, items[i].args); }, null, 'op.sample');
-  } }))).concat([{ sep: true }, { cmd: 'go.sample', label: 'THE LIBRARY…', icon: 'pSample', tip: 'Open the SAMPLE page' }]);
+  } }))).concat(archiveItems(), [{ sep: true }, { cmd: 'go.sample', label: 'THE LIBRARY…', icon: 'pSample', tip: 'Open the SAMPLE page' }]);
 }
+// THE ARCHIVE CARD (section 76): its samples are categories of their own (SPOKEN, DANCE) once it is in; out, a line puts it in
+/** @returns {MenuItem[]} */
+const archiveItems = () => (window.S88.cardIn && window.S88.cardIn('ARCHIVE') ? [] : [{ cmd: 'machine.archive', label: 'THE ARCHIVE CARD: PUT IN', icon: null }]);
  // what each handle (pts 1..4) moves: across, then up and down
 /** @param {Env} e @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {Colour} col @param {HiEnvWhere} [where] @param {number} [k] */
-function envBox(e, id, x, y, w, h, col, where = 'op', k = 0) {
+function envBox(e, id, x, y, w, h, col, where = 'op', k = 0, picOnly = false) {
   // (an operator's: short, a strip of a picture; a card with six rows of settings, on a drum track, has no room for it:
   // the fields alone, A D S R, the corners dragged nowhere)
-  const gh = h < 60 ? 0 : Math.max(14, Math.min(where === 'op' ? 30 : 60, h - 46));
+  // (a short box, a card full of a kind's settings (SPLICE's): the picture still, over one row of A D S R, so every
+  // operator shows its envelope the same way; Paul, 2026-12-12: "why doesn't it have a visual envelope?")
+  const compact = h < 60 && h >= 40 && where === 'op' && w >= 182 && !window.S88App.msegPts(e).length;
+  if (compact) { // (the picture on the left, A D S R two by two on the right)
+    const pw = Math.round(w * 0.24), fx = x + pw + 5, cs2 = K.cols(fx, w - pw - 5, ['1fr', '1fr'], 4);
+    envBox(e, id, x, y, pw, 70, col, where, k, true);
+    ['a', 'd', 's', 'r'].forEach((key, i) => K.field(id + '.' + key, cs2[i & 1][0], y + (i >> 1) * 22, cs2[i & 1][1], 18, envBind(where, k, key)));
+    return;
+  }
+  const gh = picOnly ? 40 : h < 60 ? 0 : Math.max(14, Math.min(where === 'op' ? 30 : 60, h - 46));
   if (!gh) { const cs = K.cols(x, w, ['1fr', '1fr'], 6); ['a', 'd', 's', 'r'].forEach((key, i) => K.field(id + '.' + key, cs[i & 1][0], y + (i >> 1) * 22, cs[i & 1][1], 18, envBind(where, k, key))); return; }
   const canSeg = where === 'op' || where === 'menv', A2 = window.S88App;
   if (canSeg && A2.msegPts(e).length) return msegBox(e, id, x, y, w, gh, col, /** @type {'op' | 'menv'} */ (where), k);
@@ -503,6 +541,7 @@ function envBox(e, id, x, y, w, h, col, where = 'op', k = 0) {
       for (const key of ENV_HANDLES[v.i - 1]) set(key, key === 's' ? v.s + pct : v[key] + ms);
     } });
   // (MSEG, section 64: the envelope as points; a TABLE's MORPH envelope stays A D S R)
+  if (picOnly) return;
   const below = canSeg && w < 200 && gh + 70 <= h; // (a narrow box, MOD's: MSEG on a row of its own, the fields their width)
   const cs = K.cols(x, w, canSeg && !below ? ['1fr', '1fr', 40] : ['1fr', '1fr'], 6);
   K.field(id + '.a', cs[0][0], y + gh + 4, cs[0][1], 18, envBind(where, k, 'a'));
@@ -539,7 +578,7 @@ function msegBox(e, id, x, y, w, gh, col, where, k) {
   G.poly(line, 'wellHi', 1);
   const near = (/** @type {number} */ mx, /** @type {number} */ my) => { let b = 0, bd = 1e9; xy.forEach((p, i) => { const dd = Math.abs(p[0] - mx) + Math.abs(p[1] - my) * 0.5; if (dd < bd) { bd = dd; b = i; } }); return b; };
   xy.forEach((p, i) => { const s = i === pk ? 5 : 3; G.fill(p[0] - (s >> 1), p[1] - (s >> 1), s, s, i === pk ? 'ink' : 'wellHi'); });
-  K.region(x, y, w, gh, { id: gid, cmd: 'env.point', cursor: 'hand', tip: 'Drag a point: across, its time; up and down, its level',
+  K.region(x, y, w, gh, { id: gid, cmd: 'env.point', cursor: 'hand', tip: 'Drag a point across to change its time, up or down for its level',
     down: (mx, my) => { const d = /** @type {KitDrag} */ (K.drag), i = near(mx, my); C.exec('env.pick', { where, k, i }); d.env = { i, tot, t: ps[i][0], l: ps[i][1] }; },
     move: (mx, my) => {
       const d = /** @type {KitDrag} */ (K.drag), v = d.env; if (!v || !ps[v.i]) return;

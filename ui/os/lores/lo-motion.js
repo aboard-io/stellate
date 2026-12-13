@@ -1,7 +1,7 @@
 // STELLATE 88: LO-RES MOTION and SOLID (docs/STELLATE88.md 43.33, 43.34; HI-RES's, os/hires/pages/v-motion.js). Two
 // views of VID for a finger: the stage (HI-RES's own: a drag does what the tool says) across the top held upright, on
 // the left on its side; beside or under it the rows: the scene, the shapes to add (MOTION's flat ones; SOLID's
-// LIBRARY, which while open takes the rows: its folder, the words to find, the items as pictures), the shape picked, the tools, the timeline's cursor and keys, the shape's settings and its pose at the
+// LIBRARY, which while open takes the rows: its folder, the words to find, the items as pictures; A CHART), the shape picked, the tools, the timeline's cursor and keys, the shape's settings and its pose at the
 // cursor, then the scene (its length, where it plays; on SOLID the camera and the lights) and what it costs the chip.
 // lo-vid.js adds the views (LO.motionView) and their commands (LO.MOTION_COVERS, LO.SOLID_COVERS).
 (function () {
@@ -73,7 +73,7 @@ function rows(/** @type {boolean} */ solid, /** @type {number} */ w) {
   out.push(pick('motion.scene', {}, 'SCENE'));
   if (!sc) return out.concat([btn('motion.new', {}, 'NEW SCENE'), { text: solid ? 'SOLIDS ON A STAGE, TURNED BY KEYS' : 'SHAPES ON A STAGE, MOVED BY KEYS', col: 'g5' }]);
   if (solid && MA.ui().lib) return out.concat(libRows(w));
-  if (solid) out.push({ head: 'ADD A SOLID' }, { row: [btn('solid.lib', { on: 1 }, 'LIBRARY'), btn('solid.import', {}, 'IMPORT')] });
+  if (solid) out.push({ head: 'ADD A SOLID' }, { row: [btn('solid.lib', { on: 1 }, 'LIBRARY'), btn('solid.import', {}, 'IMPORT')] }, btn('solid.add', { kind: 'CHART' }, 'A CHART'));
   else out.push({ head: 'ADD A SHAPE' }, ...rowsOf(MO.KINDS.map((/** @type {string} */ kind) => btn('motion.add', { kind }, kind)), Math.min(4, perRow(w, 60))));
   if (sc.shapes.length) out.push({ head: 'THE SHAPE' }, pick('motion.pick', {}, 'SHAPE'), { row: [btn('motion.del', {}, 'REMOVE'), btn('motion.raise', { d: -1 }, 'BEHIND'), btn('motion.raise', { d: 1 }, 'IN FRONT')] });
   out.push({ head: 'A DRAG ON THE STAGE' }, { row: MA.TOOLS.map((/** @type {string[]} */ t) => btn('motion.tool', { key: t[0] }, t[1])) });
@@ -84,6 +84,7 @@ function rows(/** @type {boolean} */ solid, /** @type {number} */ w) {
     if (solid && MO.isSolid(sh.kind)) out.push(btn('solid.spin', {}, 'SPIN OVER THE TIMELINE'));
     out.push({ head: MA.nameOf(sh) }, ...MA.propsOf(sh).map((/** @type {any} */ q) => control('motion.set', q)));
     if (sh.kind === 'TEXT' || sh.kind === 'LETTER') out.push({ field: 'motion.text', args: {}, max: sh.kind === 'LETTER' ? 8 : 24, upper: true });
+    if (sh.kind === 'CHART') out.push({ field: 'solid.data', args: {}, max: 64, upper: true }, btn('solid.grow', {}, 'GROW, A PIECE AT A TIME'));
     out.push({ head: 'ITS POSE AT THE CURSOR' }, ...MA.poseOf(sh).map((/** @type {any} */ q) => control('motion.pose', q)));
   }
   out.push({ head: 'THE SCENE' }, bar('motion.bars', {}, 'BARS', 1, MO.MAX_BARS), btn('motion.loop', {}, 'LOOP'), pick('motion.slot', {}, 'PLAYS INTO'),
@@ -122,6 +123,7 @@ LO.PATHS['motion.path'] = SHAPED.concat([['motion.tool', { key: 'PATH' }]]);
 LO.PATHS['motion.points'] = SCENE.concat([['motion.add', { kind: 'POLY' }], ['motion.tool', { key: 'DRAW' }]]);
 LO.PATHS['motion.text'] = SCENE.concat([['motion.add', { kind: 'TEXT' }]]);
 LO.PATHS['solid.spin'] = SOLID;
+LO.PATHS['solid.data'] = LO.PATHS['solid.grow'] = SCENE.concat([['solid.add', { kind: 'CHART' }]]);
 LO.PATHS['motion.scene'] = [['motion.tab', { key: 'SCENE' }]]; // (its choice is on SCENE and SHAPE, not CHANNEL)
 LO.PATHS['solid.camKey'] = SCENE;
 LO.PATHS['solid.camKeyDel'] = LO.PATHS['solid.camEase'] = SCENE.concat([['solid.camKey', {}]]);

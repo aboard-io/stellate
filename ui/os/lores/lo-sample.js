@@ -37,7 +37,8 @@ function library(r, p) {
   LO.list('lo.sm.l', { x: b.x, y: b.y + 28, w: b.w, h: b.h - 28 }, list.map(g => ({ label: g.group, hint: (q ? g.cat + ' ' : '') + (g.zones > 1 ? g.zones + ' ZONES' : '1 ZONE'), icon: U.sample.audition === g.group ? 'speaker' : 'oSAMPLE',
     on: U.sample.sel === g.group, cmd: 'sample.audition', args: { group: g.group } })));
 }
-LO.SHEETS.sampleCats = () => ({ title: 'THE LIBRARY', items: D.sampleCats().map(cat => ({ label: cat, hint: String(groups().filter(g => g.cat === cat).length), icon: 'folder', cmd: 'sample.cat', args: { cat }, on: !U.sample.q && U.sample.cat === cat })) });
+LO.SHEETS.sampleCats = () => ({ title: 'THE LIBRARY', items: /** @type {LoItem[]} */ (D.sampleCats().map(cat => ({ label: cat, hint: String(groups().filter(g => g.cat === cat).length), icon: 'folder', cmd: 'sample.cat', args: { cat }, on: !U.sample.q && U.sample.cat === cat })))
+  .concat(M.cardIn && M.cardIn('ARCHIVE') ? [] : [{ label: 'PUT THE ARCHIVE CARD IN', cmd: 'machine.archive' }]) }); // (section 76: SPOKEN and DANCE, once it is in)
 
 /** @param {Rect} r @param {LoPage} p */
 function chosen(r, p) {

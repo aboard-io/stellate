@@ -49,7 +49,9 @@ V.paintPanels.BRUSH = (x, y, w, h) => {
   // the changes, two rows of four, then its size and where it is held
   const rx = x + P + 6, rw = w - P - 6, bw = Math.floor((rw + 2) / 4);
   [ROW1, ROW2].forEach((row, r) => row.forEach((id, i) => K.button('paint.br.' + id.slice(11), rx + i * bw, y + r * 24, bw - 2, 20, { cmd: id, args: {}, font: 'small' })));
-  K.label('paint.br.size', rx, y + 58, rw, br ? br.w + ' X ' + br.h + ', HELD BY ' + PT.HOLDS[PT.hold()] : 'PICK ONE UP WITH BRUSH', br ? 'ink' : 'g5', 'small');
+  // (CLIP ART: the clip art disk on LIBRARY, whose STAMP IN PAINT makes an icon the brush, 43.37)
+  K.button('paint.br.art', rx + rw - 72, y + 49, 70, 18, { cmd: 'vid.libOpen', args: { value: 1 }, label: 'CLIP ART', font: 'small' });
+  K.label('paint.br.size', rx, y + 58, rw - 76, br ? br.w + ' X ' + br.h + ', HELD BY ' + PT.HOLDS[PT.hold()] : 'PICK ONE UP WITH BRUSH', br ? 'ink' : 'g5', 'small');
   // MAGNIFY: how much, the arrows (a quarter of the view a press), where the view's corner is
   const my = y + Math.max(P, 64) + 6, z = PT.zoomOf();
   K.label('paint.br.mag', x, my + 10, 50, 'MAGNIFY', 'ink', 'small');

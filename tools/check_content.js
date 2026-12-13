@@ -10,6 +10,8 @@ const errors = [], err = (where, what) => errors.push(where + ': ' + what);
 const SAMPLES = new Set(J('samples.json').map(s => s.group));
 // (a card's samples count too: THE GM CARD's groups, there when a song puts the card in, section 58)
 for (const c of ['gm']) { const k = J('cards/' + c + '.json'); for (const g of k.programs.map(p => p.group).concat([k.drums.group])) SAMPLES.add(g); }
+// (and THE ARCHIVE CARD's, section 76: its samples, each its own group)
+for (const s of J('cards/archive.json').samples) SAMPLES.add(s.group);
 const TABLES = new Set(J('tables.json').map(t => t.name));
 const OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4'];
 const FX = ['OFF', 'HALL', 'PLATE', 'ROOM', 'GATED', 'ECHO', 'PING-PONG', 'ENSEMBLE', 'FLANGER', 'PHASER', 'CRUSHER', 'DRIVE', 'TAPE ECHO', 'SHIMMER', 'REVERSE',

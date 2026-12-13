@@ -93,6 +93,24 @@
       "cmds": ["vid.libPick", "vid.libName", "vid.libNote", "vid.libTitle", "vid.libYear", "vid.libCat", "vid.libLicence", "vid.libSlot", "vid.libLen", "vid.libPut"]
     },
     {
+      "name": "TIMELINE",
+      "where": "the TIMELINE view",
+      "text": "The film across the song's bars: the sections over the top, then a row for each channel showing when it is in the picture. A wipe is drawn over its beats with its icon, a cut is a line, WORDS show their text. Click a row to cut or wipe that channel in (where it is out) or out (where it is in); drag a cue to move it. The picked cue's wipe, beats and edge are beside the picture.",
+      "cmds": []
+    },
+    {
+      "name": "CLIP ART",
+      "where": "the LIBRARY view, CLIP ART at its top",
+      "text": "CLIP ART DISK 1: the machine's own icons, 16 by 16, in drawers by subject. Pick a drawer, then an icon; it shows large beside its name. Choose its SIZE (16, 32 or 64), the slot it goes INTO, and PUT IN SLOT: a picture a SPRITE on MOTION or a CLIP source can use, its key left out. STAMP IN PAINT picks it up as PAINT's brush: each press stamps it.",
+      "cmds": ["vid.libKind", "vid.artCat", "vid.artPick", "vid.artSize", "vid.artPut", "vid.artBrush"]
+    },
+    {
+      "name": "PHOTOS",
+      "where": "the LIBRARY view, PHOTOS at its top",
+      "text": "PHOTO DISK 1: stock photos, every one public domain or CC0, already made into pictures of 64 colours by PAINT's photo maths. Pick a drawer, then a photo; its card says who took it and its licence. PUT IN SLOT makes it the slot's picture, its card with it. RETOUCH IN PAINT holds it on PAINT's PHOTO panel to change and KEEP. PAINT's PHOTO and BRUSH panels open the disks too.",
+      "cmds": ["vid.photoCat", "vid.photoPick", "vid.photoPut", "vid.photoPaint", "vid.libOpen"]
+    },
+    {
       "name": "CUES",
       "where": "the right side, the CUES view",
       "text": "The song's video cues, a row each: the BAR it starts on, the CHANNEL it moves, what it DOES (CUT IN, CUT OUT, WIPE IN, WIPE OUT), its WIPE and how many BEATS a wipe takes. The wipe's name opens the WIPES sheet for that cue. The play button plays from the bar before the cue; the last button deletes it. ADD puts a cue on the bar after the last. With no cues, every channel is in all song.",
@@ -130,7 +148,8 @@
     },
     {"name": "MOTION", "where": "the MOTION view: the stage, the timeline under it", "text": "A scene is shapes moving on the VSE-88's stage: LINE, BOX, OVAL, POLY, TEXT and SPRITE, up to 16 a scene, four scenes a song. NEW SCENE makes one; a kind's button adds a shape; a drag moves it. THE SCENE tab holds its length in bars, its backdrop, LOOP, and ON CHANNEL, which plays it into a clip slot a channel shows.", "cmds": ["motion.scene", "motion.new", "motion.remove", "motion.bars", "motion.slot", "motion.bg", "motion.loop", "motion.air", "motion.add", "motion.del", "motion.pick", "motion.raise", "motion.text", "motion.points", "motion.set", "motion.tab", "motion.tool"]},
     {"name": "KEYS AND PATHS", "where": "the MOTION view: the timeline, THE SHAPE tab", "text": "Move the timeline's cursor, pose the shape, and that is a key: a whole pose at a time, in sixteenths. Between keys the shape eases as the key says: LINEAR, EASE IN, EASE OUT, STEP, GLIDE and more. A drawn path carries a shape along it, turned to follow. WAIT holds a key for a note; NOTES picks the track whose notes drive it.", "cmds": ["motion.at", "motion.key", "motion.keyDel", "motion.keyGo", "motion.ease", "motion.pose", "motion.path", "motion.wait", "motion.track"]},
-    {"name": "SOLID", "where": "the SOLID view: the same stage and timeline", "text": "Solids on the stage and timeline. LIBRARY: hundreds in twelve folders, found by name; a tap adds one. IMPORT: an OBJ or STL file, thinned to fit. Drawn FLAT, SMOOTH or WIRE in the colour's palette row. SPIN keys a turn. The camera goes round, up and back; two lights and the room's shade it. + CAM keys them, as a shape is keyed. Priced against the chip's cycles.", "cmds": ["solid.add", "solid.lib", "solid.folder", "solid.find", "solid.import", "solid.spin", "solid.cam", "solid.light", "solid.amb", "solid.camKey", "solid.camKeyDel", "solid.camEase"]}
+    {"name": "SOLID", "where": "the SOLID view: the same stage and timeline", "text": "Solids on the stage and timeline. LIBRARY: hundreds in twelve folders, found by name; a tap adds one. IMPORT: an OBJ or STL file, thinned to fit. Drawn FLAT, SMOOTH or WIRE in the colour's palette row. SPIN keys a turn. The camera goes round, up and back; two lights and the room's shade it. + CAM keys them, as a shape is keyed. Priced against the chip's cycles.", "cmds": ["solid.add", "solid.lib", "solid.folder", "solid.find", "solid.import", "solid.spin", "solid.cam", "solid.light", "solid.amb", "solid.camKey", "solid.camKeyDel", "solid.camEase"]},
+    {"name": "CHARTS", "where": "the SOLID view: CHART beside LIBRARY", "text": "CHART adds business graphics in 3D, the way 1980s presentation software drew them: a PIE (one slice can be pulled out), BARS on a floor, a LINE ribbon or a filled AREA. Type the numbers, with names if you like (SALES 42, RENT 18, ADS 12), up to eight; each slice or bar gets its own colour. GROW builds the chart in over the first bar, one piece after another. Camera, lights and SPIN work on it too.", "cmds": ["solid.data", "solid.grow"]}
   ],
   "howto": [
     {

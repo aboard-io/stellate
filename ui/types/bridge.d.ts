@@ -16,6 +16,10 @@ interface SpeechNow { f1: number; f2: number; k: string; t: number; word: string
 
 /** the engine's status, about 30 times a second (Studio::status) */
 interface EngineStatus {
+  /** VIDEO's destinations moved by the routes and lanes: 4 channels x FADER ZOOM X Y ROT X ROT Y ROT Z SPEED (absent when nothing moves them) */
+  vidMod?: number[];
+  /** blocks whose mix went NaN or infinite and were zeroed (Process.cpp) */
+  healed?: number;
   tracks?: number; meters: number[]; masterLR?: [number, number]; mts?: string; activity: number[][]; pool: number[];
   transport: Partial<Record<'playing' | 'mode' | 'rec' | 'metro' | 'quant' | 'posSteps' | 'bar' | 'bpm', any>>; fill: boolean;
   speechNow: Partial<SpeechNow> & { f1: number }; glfo?: number; playStep: number[]; playPass?: number[]; cur: number[]; queued: number[];
@@ -55,7 +59,7 @@ interface EngineBudget {
   period: { ram: number; ramUsed: number; pool: number; over: boolean | number; out: { kind: string; name: string; bytes: number; why: string }[] };
 }
 /** the browser's worklet's own timing, added to the cpu call's answer (ui/worklet.js): its whole process() */
-interface WorkletTiming { ms: number; peak: number; late: number; blocks: number }
+interface WorkletTiming { ms: number; peak: number; late: number; blocks: number; slow?: { cmd: string; ms: number } | null }
 /** the last second's work, ms, by part (the 'cpu' call, src/stellate88/Prof.h: section 22.10) */
 interface EngineCpu {
   ready: boolean | number; seconds: number; blockMs: number; blocks: number; late: number; total: number; peak: number;
@@ -84,6 +88,14 @@ interface S88Model {
   songForEngine(): string;
   replaceAtBar: boolean;
   replaceSoon(): void;
+  /** the whole song sent again, as to an engine that has nothing (after a revive) */
+  resendSong(): void;
+  /** the routes' moves on the VSE-88's channels (EngineStatus.vidMod), null when none */
+  vidMod?: number[] | null;
+  /** said on the screen when the browser's engine was made again after a failure */
+  onRevive?: () => void;
+  /** how many times the browser's engine was made again */
+  revived?: number;
   flush(): void;
   commit(): void;
   updateFx(k?: unknown): void;
@@ -118,7 +130,7 @@ interface S88Model {
 
   // THE GM CARD (section 58): the cards the engine holds ({in, samples, programs, drums}), the last failure, putting one
   // in or out, whether it is in; a card's data as the browser fetched it (ui/web-backend.js)
-  cards: Record<string, any>; cardError: string; card(name: string, on: boolean | number): Promise<any>; cardIn(name?: string): boolean;
+  cards: Record<string, any>; cardError: string; card(name: string, on: boolean | number): Promise<any>; cardIn(name?: string): boolean; CARD_BITS: Record<string, string>;
   onCardsChanged?: () => void;
   cardBytes: Record<string, { bytes: Uint8Array; samples: any[] }>;
 

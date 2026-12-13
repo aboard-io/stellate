@@ -501,11 +501,16 @@ K.openMenu = (id, x, y, w, opts, cur, set, cols, cmd) => { K.menu = { id, x, y, 
 K.drawMenu = () => {
   const m = K.menu; if (!m) return;
   K.overlayBegin(1);
-  const n = m.opts.length, rowH = K.H;
+  // (an item may carry a picture of its wave, art: p in 0..1 to -1..1, drawn in a well left of its name; in a menu where
+  // any item has a picture or an icon, every item keeps that room, so the names line up: Paul, 2026-12-12, "Make space
+  // for icons even if you don't have one")
+  const its = m.opts.map(op => typeof op === 'string' ? { label: op } : op), anyArt = its.some(it => !it.sep && !!it.art), anyIcon = its.some(it => !it.sep && !!it.icon);
+  const pad = anyArt ? 46 : anyIcon ? 18 : 0;
+  const n = m.opts.length, rowH = anyArt ? K.H + 6 : K.H;
   const maxRows = Math.floor((G.H - 40) / rowH);
   const cols = m.cols || Math.max(1, Math.ceil(n / maxRows)), per = Math.ceil(n / cols);
   // the width each column needs
-  let need = m.w; for (const op of m.opts) { const it = typeof op === 'string' ? { label: op } : op; need = Math.max(need, G.tw(it.label || '', 'ui') + (it.icon ? 34 : 18) + (it.hint ? G.tw(it.hint, 'small') + 12 : 0)); }
+  let need = m.w; for (const it of its) need = Math.max(need, G.tw(it.label || '', 'ui') + 18 + pad + (it.hint ? G.tw(it.hint, 'small') + 12 : 0));
   const cw = Math.min(Math.ceil(need), Math.floor((G.W - 8) / cols)), w = cw * cols, h = per * rowH + 4;
   let x = clamp(m.x, 4, G.W - w - 4), y = m.y; if (y + h > G.H - 4) y = Math.max(4, m.y - h - 22); if (y + h > G.H - 4) y = Math.max(4, G.H - 4 - h);
   m.box = { x, y, w, h };
@@ -517,8 +522,9 @@ K.drawMenu = () => {
     const cx = x + Math.floor(i / per) * cw, cy = y + 2 + (i % per) * rowH, hv = K.over(cx, cy, cw, rowH) && !it.sep && !it.disabled; // (a ghost: no hover)
     if (it.sep) { G.fill(cx + 4, cy + rowH / 2, cw - 8, 1, 'g8'); if (it.label) { G.fill(cx + 8, cy + 2, G.tw(it.label, 'small') + 8, rowH - 4, 'paper'); K.label('menu:' + it.label, cx + 12, cy + rowH / 2, cw - 16, it.label, 'g5', 'small'); } return; }
     if (hv || i === m.cur) G.fill(cx + 1, cy, cw - 2, rowH, hv ? 'select' : 'g12');
-    let tx = cx + 8;
-    if (it.icon) { G.icon(it.icon, cx + 6, cy + 3, hv ? 'white' : it.disabled ? K.GHOST.ink : (it.col || 'ink'), it.disabled ? null : it.acc); tx += 18; }
+    let tx = cx + 8 + pad;
+    if (it.art) { G.well(cx + 5, cy + 2, 38, rowH - 4); G.waveArt(it.art, cx + 7, cy + 4, 34, rowH - 8, hv ? 'white' : 'wellText'); }
+    else if (it.icon) G.icon(it.icon, cx + 6 + (anyArt ? 12 : 0), cy + (rowH - 12) / 2, hv ? 'white' : it.disabled ? K.GHOST.ink : (it.col || 'ink'), it.disabled ? null : it.acc);
     if (it.swatch) { G.fill(cx + 6, cy + 4, 10, 10, it.swatch); G.frame(cx + 6, cy + 4, 10, 10, 'ink'); tx += 16; }
     const hintW = it.hint ? G.tw(it.hint, 'small') + 8 : 0;
     K.label('menu:' + (it.label || ''), tx, cy + rowH / 2, cx + cw - tx - 6 - hintW, it.label || '', hv ? 'white' : it.disabled ? K.GHOST.ink : 'ink');

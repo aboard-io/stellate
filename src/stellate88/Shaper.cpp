@@ -84,8 +84,58 @@ float tick(Mem m, float pm) {
     return dc;
 }
 
+// ---- COMPLEX (2026-12-12; Paul asked for SHAPER as a complex oscillator, as the west coast's modular makers built
+// them): a modulation oscillator at a RATIO of the note bends the principal by FM (FM: its depth, through zero), the
+// principal's wave goes sine to triangle to square (TIMBRE), and the result is folded back on itself (FOLD, pushed
+// further by the envelope: ENV), the folds pushed off centre by SYMMETRY. A sine folded by a sine: smooth, no hard
+// corners to alias
+constexpr double RATIOS[15] = { 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8 };
+struct Complex {
+    double ph, mph, inc, minc;
+    float fold, step, sym, index, timbre, dcX, dcY;
+};
+void cset(Mem m, const Ctl& c) {
+    Complex& s = state<Complex>(m);
+    const Op& o = *c.op;
+    const int n = c.n > 0 ? c.n : 1;
+    s.inc = c.hz / c.sr;
+    { const int r = int(clip(o.damp / 100 * 14 + 0.5f, 0, 14)); s.minc = s.inc * RATIOS[r]; }
+    const float want = clip(c.pos + c.posY * c.env, 0, 1);
+    s.step = (want - s.fold) / float(n);
+    s.sym = c.posZ;
+    s.index = clip(o.dens / 100, 0, 1) * 3;
+    s.timbre = clip(o.pw / 100, 0, 1);
+}
+void cstart(Mem m, const Ctl& c) {
+    Complex& s = state<Complex>(m);
+    s.ph = double(c.phase); s.mph = 0; s.dcX = s.dcY = 0;
+    s.fold = 0;
+    cset(m, c);
+    s.fold = s.step * float(c.n > 0 ? c.n : 1);
+    s.step = 0;
+}
+float ctick(Mem m, float pm) {
+    Complex& s = state<Complex>(m);
+    s.mph += s.minc; if (s.mph >= 1) s.mph -= 1;
+    const float mod = s88m::sin(float(2 * PI * s.mph));
+    s.ph += s.inc * (1 + double(s.index * mod)); // (through zero: the phase may run backwards)
+    if (s.ph >= 1) s.ph -= 1; else if (s.ph < 0) s.ph += 1;
+    double p = s.ph + double(pm); p -= double(long(p)); if (p < 0) p += 1;
+    const float sn = s88m::sin(float(2 * PI * p)), q = float(p);
+    const float tri = q < 0.25f ? 4 * q : q < 0.75f ? 2 - 4 * q : 4 * q - 4;
+    const float sq = clip(sn * 6, -1, 1); // (a square softened at its edges)
+    const float t = s.timbre * 2, w = t < 1 ? sn + (tri - sn) * t : tri + (sq - tri) * (t - 1);
+    s.fold += s.step;
+    const float x = (w + (s.sym - 0.5f) * 0.8f) * (1 + s.fold * 5);
+    const float y = s88m::sin(float(PI / 2) * x); // (folded: past the top it turns back)
+    const float dc = y - s.dcX + 0.995f * s.dcY;
+    s.dcX = y; s.dcY = snap0(dc);
+    return dc;
+}
+
 } // namespace
 const Model HARMONIC = { "HARMONIC", startHarmonic, set, tick, true };
+const Model COMPLEX = { "COMPLEX", cstart, cset, ctick, true };
 const Model CURVE = { "CURVE", startCurve, set, tick, true };
 } // namespace kind
 } // namespace s88

@@ -10,6 +10,8 @@ const { ROW1, ROW2, chart, sceneName, QW, Z, zTwo, zBusy, second, Bt, GUARD_MS }
 const U = V.U;
 const W = G.W, H = G.H, CR = V.CR;
 const BS = V.boot = window.S88BootScreen; // the start-up screen (ui/os/hires/boot.js)
+// the browser's engine made again after a failure (web-backend.js revive): said, so a gap in the sound has a reason
+M.onRevive = () => Host.say('The sound engine stopped and was restarted. The song is back in it');
 const cv = /** @type {HTMLCanvasElement} */ (document.getElementById('scr')); // (the page's screen: index.html has it)
 G.setup(cv);
  // the two bars' bottoms (the page starts at 62, as it always has)
@@ -94,16 +96,17 @@ function frontPanel() {
   const st = chart(); K.label('t.state', lx + 56, y + h / 2, 26, X.LABEL[st.state], st.state === 'RECORDING' ? 'rec' : T.playing ? 'lcdText' : 'lcdDim', 'small', 'right');
   K.region(lx, y, 84, h, { id: 't.posr', tip: 'Bar, beat, sixteenth. ' + st.state + (M.pluginSettings && M.pluginSettings.syncToHost && M.plugin ? ', synced to the host' : '') });
   f.take(2);
-  K.field('t.bpm', f.take(76), y, 76, h, C.bind('song.bpm', {}, { label: 'BPM' }));
+  K.field('t.bpm', f.take(72), y, 72, h, C.bind('song.bpm', {}, { label: 'BPM' }));
   K.field('t.swing', f.take(78), y, 78, h, C.bind('song.swing', {}, { label: 'SWING' }));
-  K.pick('t.key', f.take(66), y, 66, h, Object.assign(C.bind('song.key', {}, { label: 'KEY' }), { cols: 2 }));
-  K.pick('t.scale', f.take(110), y, 110, h, /** @type {PickOpts} */ (Object.assign(C.bind('song.scale'), { menuW: 140 }))); // (no short: its label is none)
+  K.pick('t.key', f.take(62), y, 62, h, Object.assign(C.bind('song.key', {}, { label: 'KEY' }), { cols: 2 }));
+  K.pick('t.scale', f.take(104), y, 104, h, /** @type {PickOpts} */ (Object.assign(C.bind('song.scale'), { menuW: 140 }))); // (no short: its label is none)
   f.take(2);
-  K.button('t.metro', f.take(26), y, 26, h, { cmd: 'transport.metro', label: '' });
-  K.button('t.fill', f.take(26), y, 26, h, { cmd: 'transport.fill', label: '', col: 'amber', ink: 'ink', hold: on => C.exec('transport.fill', { on }) });
+  K.button('t.metro', f.take(23), y, 23, h, { cmd: 'transport.metro', label: '' });
+  K.button('t.fill', f.take(23), y, 23, h, { cmd: 'transport.fill', label: '', col: 'amber', ink: 'ink', hold: on => C.exec('transport.fill', { on }) });
   f.take(2);
-  K.button('t.undo', f.take(26), y, 26, h, { cmd: 'edit.undo', label: '' });
-  K.button('t.redo', f.take(26), y, 26, h, { cmd: 'edit.redo', label: '' });
+  K.button('t.undo', f.take(23), y, 23, h, { cmd: 'edit.undo', label: '' });
+  K.button('t.redo', f.take(23), y, 23, h, { cmd: 'edit.redo', label: '' });
+  f.take(2); K.button('t.console', f.take(23), y, 23, h, { cmd: 'console.open', label: '' }); // (THE CONSOLE in sight, not only on the backtick: Paul, 2026-12-12, "The REPL never showed up")
   // the budget: the slots in use, the ROM and the RAM (section 22); then the master volume, always in reach, and the output
   if (V.budgetGauge) V.budgetGauge('t.budget', f.take(18), y, 18, h);
   f.take(4); const mw = W - 6 - 14 - f.x;
@@ -280,7 +283,7 @@ function statusBar() {
 const CON_H = 166, conInk = /** @type {Record<string, Colour>} */ ({ in: 'g9', out: 'g13', err: 'rec', say: 'amber' });
 const conOpts = /** @type {Bound<TextOpts, 'get' | 'set'>} */ ({ get: () => U.console.draft || '', set: (/** @type {string} */ v) => { U.console.draft = v; }, upper: false, allowEmpty: true, max: 500, font: 'small', cmd: 'console.line', // (max: a line of SPL, not a name's 24)
   ink: 'ink',
-  tip: 'Type a line: a command, SPL, or help. Return runs it, Tab completes, up and down the lines before', placeholder: 'help · ? song.bpm · ls 0 · in section 1 · song.bpm value=124',
+  tip: 'A command, SPL or help. Return runs it, Tab completes, up and down recall lines', placeholder: 'help · ? song.bpm · ls 0 · in section 1 · song.bpm value=124',
   onKey: (/** @type {KeyboardEvent} */ e, /** @type {KitEdit} */ ed) => {
     const co = U.console, A = window.S88App, set = (/** @type {string} */ v) => { ed.value = v; ed.caret = ed.anchor = v.length; };
     if (e.key === 'Enter' && !(e.metaKey || e.ctrlKey)) { const v = ed.value; set(''); co.draft = ''; co.hi = -1; C.exec('console.line', { value: v }); return true; }
@@ -307,7 +310,7 @@ function consoleStrip() {
 /** @param {any} co @param {any} A @param {number} y0 @param {number} lh @param {number} fy */
 function conDraw(co, A, y0, lh, fy) {
   G.fill(0, y0 - 1, W, 1, 'black'); G.fill(0, y0, W, CON_H, 'g1');
-  K.region(0, y0, W, CON_H, { id: 'console.strip', cmd: 'console.line', tip: 'THE CONSOLE: type to the machine. Escape or ` closes', down: () => { K.startEdit('console.field', conOpts); } });
+  K.region(0, y0, W, CON_H, { id: 'console.strip', cmd: 'console.line', tip: 'Type commands to the machine. Escape or ` closes', down: () => { K.startEdit('console.field', conOpts); } });
   // the hint: what the line being typed will run, or why it will not parse
   if (co.prefill) { const v = co.prefill; co.prefill = ''; co.draft = v; if (K.edit && K.edit.id === 'console.field') { K.edit.value = v; K.edit.caret = K.edit.anchor = v.length; } } // (show: the notes to edit)
   const typing = K.edit && K.edit.id === 'console.field' ? K.edit.value : co.draft || '';
@@ -319,8 +322,14 @@ function conDraw(co, A, y0, lh, fy) {
   // what the word could be, from the first Tab until the line is left: filtered as it is typed, the one Tab is on lit
   const flt = A.consoleFilter(typing), LW = flt && flt.list.length ? 200 : 0, lx = W - RW - (RW ? 14 : 8) - LW;
   G.clip(0, y0, W - RW - (RW ? 14 : 0) - (LW ? LW + 10 : 0), CON_H);
-  const log = co.log, end = Math.max(0, log.length - (co.scroll | 0));
-  for (let i = Math.max(0, end - rows), r = 0; i < end; ++i, ++r) G.text(8, y0 + 4 + r * lh + lh / 2, log[i].s, conInk[log[i].k] || 'g13', 'small');
+  // the log's lines wrapped to the room there is (help's long lines ran under the roll), the newest at the foot
+  const log = co.log, cw = W - RW - (RW ? 14 : 0) - (LW ? LW + 10 : 0) - 16, need = rows + (co.scroll | 0);
+  /** @type {{ s: string, k: string, head: boolean }[]} */
+  const vis = [];
+  for (let i = log.length - 1; i >= 0 && vis.length < need; --i) { const ws = G.wrap(log[i].s, cw, 'small'), parts = ws.length ? ws : [''];
+    for (let j = parts.length - 1; j >= 0; --j) vis.unshift({ s: (j ? '  ' : '') + parts[j], k: log[i].k, head: j === 0 }); }
+  const endR = Math.max(0, vis.length - Math.min(co.scroll | 0, Math.max(0, vis.length - rows))), shown = vis.slice(Math.max(0, endR - rows), endR);
+  shown.forEach((v, r) => G.text(8, y0 + 4 + r * lh + lh / 2, v.s, conInk[v.k] || 'g13', 'small'));
   if (hint.error || (pv && pv.error && /^\s*(=|write)\s/.test(typing))) G.text(8, hy, '× ' + (hint.error || pv.error), 'rec', 'small');
   else if (hint.sig) G.text(8, hy, hint.sig + (hint.tip ? '   ' + hint.tip : ''), 'amber', 'small');
   G.unclip();
@@ -331,7 +340,7 @@ function conDraw(co, A, y0, lh, fy) {
   const wheel = (/** @type {number} */ d) => { co.scroll = Math.max(0, Math.min(Math.max(0, log.length - rows), (co.scroll | 0) - Math.sign(d) * 3)); };
   K.region(0, y0, W, fy - y0 - 2, { id: 'console.log', cmd: 'console.line', tip: 'What was typed and what it said: the wheel scrolls it', wheel });
   // a command the log names at a line's start (help's list): its docs under the pointer
-  for (let i = Math.max(0, end - rows), r = 0; i < end; ++i, ++r) { const m = /^([a-z]\w*(?:\.\w+)+)/.exec(log[i].s), id = m && m[1];
+  for (let r = 0; r < shown.length; ++r) { const m = shown[r].head ? /^([a-z]\w*(?:\.\w+)+)/.exec(shown[r].s) : null, id = m && m[1];
     if (id && C.get(id)) K.region(8, y0 + 4 + r * lh, G.tw(id, 'small'), lh, { id: 'console.cmd.' + r, cmd: 'console.line', tip: A.cmdDoc(id), tipInEdit: true, keepEdit: true, wheel }); }
   if (LW && flt) conMatches(co, A, flt, lx, y0 + 6, LW, hy - y0 - 18, lh); // (over the log's region: its rows take the pointer)
 }
@@ -616,7 +625,7 @@ V.ready = (async () => {
   // the presets, counted as they come: the machine's and the ones saved here
   const count = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ icon, /** @type {string[]} */ kinds, /** @type {string[]} */ words) => { Bt.begin(id, label, { icon });
     return Promise.all(kinds.map(k => L.presetsReady(k))).then(() => Bt.done(id, kinds.map((k, i) => (L.presets[k] || []).length + (L.user[k] || []).length + ' ' + words[i]).join(', '))); };
-  await Promise.all([count('sounds', 'SOUNDS', 'bt:sounds', ['patches', 'kits'], ['SOUNDS', 'KITS']), count('effects', 'EFFECTS', 'bt:effects', ['inserts', 'fx'], ['INSERTS', 'EFFECTS']),
+  await Promise.all([count('sounds', 'SOUNDS', 'bt:sounds', ['patches', 'kits', 'ops'], ['SOUNDS', 'KITS', 'OPERATOR']), count('effects', 'EFFECTS', 'bt:effects', ['inserts', 'fx'], ['INSERTS', 'EFFECTS']),
     count('grooves', 'GROOVES', 'bt:grooves', ['grooves', 'mangles'], ['GROOVES', 'MANGLE SETS'])]);
   // the Stellate band's genres (stellate.js fetches them as it loads)
   if (M.band) { Bt.begin('band', 'STELLATE BAND', { icon: 'pBand' }); try { if (M.band.ready) await M.band.ready; } catch (e) { /* counted below */ } const n = M.band.genres ? M.band.genres().length : 0; if (n) Bt.done('band', n + ' GENRES'); else Bt.done('band', 'NO GENRES', { warn: true }); }

@@ -9,7 +9,7 @@ type RunnableCommand = CommandSpec & { run(ctx: CommandCtx, args: CommandArgs): 
 /** a page of the screen (A.add): its key, its tab's name, icon and tip, the page whose tab it sits under, its drawing */
 interface ScreenPage { key: string; name: string; icon: string; tip: string; parent?: string; draw(r: Rect): void }
 /** where a preset goes (A.presetPicker, A.presetOps) */
-type PresetFor = 'kit' | 'pad' | 'patch' | 'insert' | 'fx' | 'mangles' | 'grooves' | 'library' | 'voice';
+type PresetFor = 'kit' | 'pad' | 'patch' | 'insert' | 'fx' | 'mangles' | 'grooves' | 'library' | 'voice' | 'op';
 /** where you are, for the presets: what for (omitted: the track's sound), the track, a slot, a pad, an operator's MANGLE
  *  tab; all: the mangle sets this track cannot run too, marked */
 interface PresetContext { for?: PresetFor; t?: number; slot?: number; pad?: number; op?: number; all?: boolean }
@@ -24,6 +24,8 @@ interface PickRec {
   feel?: string; bpm?: unknown; swing?: unknown; fits?: boolean; kind?: string;
   /** a voice's: its values, the VOICE it was made from, a line about it */
   voice?: VoiceValues; type?: number; about?: string;
+  /** an OPERATOR SOUND's: one operator's settings */
+  op?: Operator;
   [k: string]: unknown;
 }
 /** a preset the picker offers */
@@ -569,6 +571,8 @@ interface S88AppApi {
   kara: any;
   /** PAINT, the VSE-88's paint program (paint.js, 43.18) */
   paint: PaintApi;
+  /** CLIP ART DISK 1 and PHOTO DISK 1 (43.37, art.js) */
+  art: ArtApi;
   videoParts: VideoParts;
   // (mix.js)
   /** a LOW CUT's value as it reads */
@@ -689,6 +693,12 @@ interface S88AppApi {
   auditioning(): boolean;
   auditionWatch(): void;
   presetPicker(cx?: PresetContext): PresetPick;
+  /** the factory patches' operators of a kind, as OPERATOR SOUNDS */
+  opPresets(ty: string): PickRec[];
+  /** the VID channel shown */
+  vidSel(): number;
+  /** the voice design a TABLE operator of the track shown plays LIVE, or null */
+  liveDesignOf(k: number): MicroProg | null;
   ramp(param: number | string, value: number, smooth?: string | null, local?: RampLocal | null): void;
   removeTrack(i: number): void;
   replaceSong(json: string | RawSong, label?: string): boolean;

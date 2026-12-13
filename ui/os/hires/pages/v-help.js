@@ -15,7 +15,7 @@ H.hovered = () => { const h = K.hover; return h ? String(h.cmd || (h.cmds && h.c
 V.add({ key: 'help', name: 'HELP', icon: 'mHELP', parent: 'help', tip: 'The manual: every page, control and icon explained', draw });
 const ROW = 16, PAD = 10, LEFT = 196;
 /** a line of the laid-out chapter
- * @typedef {{ t: 'title' | 'h' | 'sub' | 'p' | 'dim' | 'gap' | 'cmd' | 'icon' | 'tut' | 'hear', s?: string, x?: number, id?: string, icon?: string, key?: string }} Line */
+ * @typedef {{ t: 'title' | 'h' | 'sub' | 'p' | 'dim' | 'gap' | 'cmd' | 'icon' | 'tut' | 'hear', s?: string, x?: number, id?: string, icon?: string, key?: string, kind?: string }} Line */
 /** @param {string} key @returns {string} the chapter's title */
 const titleOf = key => H.titleOf(key);
 /** @param {string} key @returns {string} its icon */
@@ -52,13 +52,22 @@ function layout(ch, w) {
       }
     }
   } else if (ch === 'tutorials') {
-    para('Each tutorial makes a whole first song, one step at a time. Its steps show along the bottom of the screen; a step is done when you do it, and the next one shows. You can SKIP a step or STOP at any time: the song stays as it is.');
+    para('Three ways to learn the machine. Click a title to start.'); gap();
+    L.push({ t: 'h', s: 'TUTORIALS' }); gap();
+    para('Each tutorial makes a whole first song, one step at a time. The steps show along the bottom of the screen; a step is done when you do it. SKIP a step or STOP at any time: the song stays as it is.', 'dim');
     gap();
     if (!H.tuts.length) para('(The tutorials are still loading.)', 'dim');
     for (const t of H.tuts) { L.push({ t: 'tut', s: t.title + '  (' + t.steps.length + ' STEPS)', key: t.key }); para(t.about, 'dim', 24); gap(); }
+    L.push({ t: 'h', s: 'COURSES' }); gap();
+    para('A course teaches one idea at a time: a card explains it, an example plays, you write your own and CHECK marks it. Your place is kept.', 'dim'); gap();
+    for (const [key, title, about] of COURSES) { L.push({ t: 'tut', kind: 'course', s: title, key }); para(about, 'dim', 24); gap(); }
+    L.push({ t: 'h', s: 'LESSONS' }); gap();
+    para('A lesson builds a song in the console from one note up, a step at a time, each step heard. Type next to go on.', 'dim'); gap();
+    for (const [key, title, about] of LESSONS) { L.push({ t: 'tut', kind: 'lesson', s: title, key }); para(about, 'dim', 24); gap(); }
   } else {
     const c = H.ch[ch];
     if (!c) { para('(This chapter is still loading.)', 'dim'); laid = { key: '', lines: L }; return L; }
+    if (ch === 'machine') { L.push({ t: 'tut', kind: 'learn', s: 'NEW HERE? LEARN: TUTORIALS, COURSES, LESSONS', key: 'tutorials' }); gap(); }
     para(c.lead); gap();
     for (const p of c.about || []) { para(p); gap(); }
     if ((c.areas || []).length) { L.push({ t: 'h', s: c.parts || 'THE PARTS OF THE PAGE' }); gap(); }
@@ -99,7 +108,8 @@ function draw(r) {
   const ch = U.help.ch;
   if (C.when('help.show', { ch })) K.button('hp.show', r.x + r.w - 6 - 80 - 6 - 96, r.y + 4, 96, 18, { cmd: 'help.show', args: { ch }, label: 'SHOW ME' });
   // the chapters
-  const keys = H.CHAPTERS.concat(H.EXTRA), lx = c.x + 8, ly = c.y, lh = c.h - 8;
+  // (LEARN second, under THE MACHINE: Paul, 2026-12-12, "I don't know how to do a tutorial or get one to work")
+  const keys = H.CHAPTERS.slice(0, 1).concat(['tutorials'], H.CHAPTERS.slice(1), H.EXTRA.filter(k => k !== 'tutorials')), lx = c.x + 8, ly = c.y, lh = c.h - 8;
   K.list('hp.ch', lx, ly, LEFT, lh, { n: keys.length, rowH: 20, sel: keys.indexOf(ch), cmd: 'help.chapter',
     tip: i => 'Read ' + titleOf(keys[i]), click: i => C.exec('help.chapter', { ch: keys[i] }),
     draw: (i, x, y, w, h, hv, sel) => { const ic = iconOf(keys[i]); if (rowSize(ic)) G.icon(ic, x + 5, y + (h - rowSize(ic)) / 2, sel ? 'white' : 'ink', null, rowSize(ic));
@@ -111,10 +121,25 @@ function draw(r) {
   if (U.help.cmd !== shownCmd || (lit >= 0 && laid.key && shownCmd === '')) { sc.v = lit >= 0 ? Math.max(0, lit - 4) : 0; shownCmd = U.help.cmd; }
   if (!U.help.cmd) shownCmd = '';
   K.list('hp.text', tx, ly, tw, lh, { n: lines.length, rowH: ROW, plain: true, sel: lit, cmd: 'view.scroll',
-    tip: i => { const l = lines[i]; return l.t === 'cmd' ? tipOf(String(l.id)) || labelOf(String(l.id)) : l.t === 'tut' ? 'Start this tutorial' : l.t === 'hear' ? C.tipOf('help.hear', { type: String(l.key) }) : 'The manual: scroll to read on'; },
-    click: i => { const l = lines[i]; if (l.t === 'tut') C.exec('tutorial.start', { key: String(l.key) }); else if (l.t === 'hear') C.exec('help.hear', { type: String(l.key) }); },
-    cmds: ['view.scroll', 'tutorial.start', 'help.hear'],
+    tip: i => { const l = lines[i]; return l.t === 'cmd' ? tipOf(String(l.id)) || labelOf(String(l.id)) : l.t === 'tut' ? ({ course: 'Start this course', lesson: 'Start this lesson in the console', learn: 'Read LEARN' }[String(l.kind)] || 'Start this tutorial') : l.t === 'hear' ? C.tipOf('help.hear', { type: String(l.key) }) : 'The manual: scroll to read on'; },
+    click: i => { const l = lines[i]; if (l.t === 'tut') learn(l); else if (l.t === 'hear') C.exec('help.hear', { type: String(l.key) }); },
+    cmds: ['view.scroll', 'tutorial.start', 'help.hear', 'course.open', 'console.line', 'help.chapter'],
     draw: (i, x, y, w, h, hv, sel) => row(lines[i], i, x + PAD, y, w - 2 * PAD, h, sel) });
+}
+// LEARN's courses and lessons (ui/spl/courses, ui/spl/lessons), each started from its line
+const COURSES = [['counterpoint', 'COUNTERPOINT  (9 PHASES)', 'Two voices, note against note: the intervals, then species 1 to 5, then a piece of your own.'],
+  ['harmony', 'HARMONY  (9 PHASES)', 'Four voices, as the chorale books taught it: triads, spacing, cadences, the dominant seventh, a tune of your own harmonised.'],
+  ['bass', 'BASS LINES  (9 PHASES)', 'Roots, fifths, walking and riffs under a chord sequence.'],
+  ['drums', 'DRUM GROOVES  (9 PHASES)', 'Backbeats, fills and feel, one family of grooves at a time.']];
+const LESSONS = [['acid', 'ACID LINE', 'A squelching acid track from a single note: the line, the slides, the drums.'],
+  ['fugue', 'FUGUE FOR THREE', 'A subject, its answer and a third voice: a fugue built up in the console.']];
+/** a LEARN line clicked: a tutorial, a course or a lesson started, or LEARN read @param {Line} l */
+function learn(l) {
+  const key = String(l.key);
+  if (l.kind === 'course') C.exec('course.open', { name: key });
+  else if (l.kind === 'lesson') { if (!U.console.open) C.exec('console.open'); C.exec('console.line', { value: 'lesson ' + key }); }
+  else if (l.kind === 'learn') C.exec('help.chapter', { ch: key });
+  else C.exec('tutorial.start', { key });
 }
 /** @param {Line} l @param {number} i @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} sel */
 function row(l, i, x, y, w, h, sel) {

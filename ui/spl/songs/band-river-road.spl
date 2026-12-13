@@ -1,0 +1,31 @@
+spl 2
+# RIVER ROAD: a song the band writes (COMPOSE, DREAM POP, seed 12) with a lyric of RIVER's, its transitions suggested
+# by ARRANGE, and a karaoke film over a stock photo (PHOTO DISK 1: OCEAN SUNSET) with a starfield. Written on
+# 2026-12-12 to see how far the composer gets toward a song like RIVER with one click and a few more. What it lacks
+# beside RIVER (the plan, docs/PLAN-2026-12-12.md): the pad, texture and choir layers, the build and the peak.
+# Run from an empty machine: node tools/spl.js ui/spl/songs/band-river-road.spl ui/songs/band-river-road.json
+band.seed value=12
+band.lyric value="carry me home oh river road"
+band.newSong genre="DREAM POP"
+song.name value="RIVER ROAD"
+section.autoTx
+
+# ---- the film: the photo at the back, stars over it, the words sung a syllable at a time
+# (the photo goes into clip slot 1 on the screen: LIBRARY, PHOTOS, NATURE, OCEAN SUNSET, PUT IN SLOT; the disk loads
+# as the machine starts, which a script run headless does not wait for)
+vid.gen ch=3 value=8
+vid.clip ch=3 value=0
+vid.fader ch=3 value=255
+vid.gen ch=2 value=4
+vid.blend ch=2 value=2
+vid.fader ch=2 value=140
+vid.fader ch=1 value=0
+vid.gen ch=0 value=7
+vid.text ch=0 value="RIVER ROAD"
+vid.font ch=0 value=6
+vid.look ch=0 value=1
+vid.fader ch=0 value=255
+vid.cueAdd bar=4 ch=0 do="WIPE OUT" wipe=2
+vid.kara
+section.select k=0
+say "RIVER ROAD: " + len(song.sections) + " SECTIONS"

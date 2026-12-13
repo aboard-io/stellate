@@ -10,7 +10,7 @@ const U = window.S88State.U;
 const P = window.S88Spl;
 
 /** an example to start from: what a script looks like */
-const EXAMPLE = 'spl 1  # a song written as a program\nsong.bpm value=124\nlet bars = 4\nrepeat 2 as i\n  say "PASS " + (i + 1) + ": " + len(song.tracks) + " TRACKS"\nend\n';
+const EXAMPLE = 'spl 1\nsong.bpm value=124\nlet bars = 4\nrepeat 2 as i\n  say "PASS " + (i + 1) + ": " + len(song.tracks) + " TRACKS"\nend\n';
 
 // a choice by its name: VALUE="MIN" for a command that takes the choice's place in its list (chord.q, fx.type ...),
 // as its control would give it (C.act: the place, or the item's own value); a name it has not got, left for the check
@@ -53,13 +53,13 @@ A.splRun = async src => {
 // ui/spl/NAME.spl. A name is KIND/FILE, or the file alone (the first kind that has it, the genres last).
 /** @type {{ kind: string, name: string, about: string, files: string[] }[]} */
 const SHIPPED = [
-  { kind: 'songs', name: 'SONGS', about: 'The demo songs, each from an empty machine', files: ['acid-jam', 'acid-line', 'channel-88', 'euclid', 'fifty-hertz', 'fugue', 'karaoke-mall', 'necklaces', 'new-river', 'trance-gate'] },
+  { kind: 'songs', name: 'SONGS', about: 'The demo songs, each from an empty machine', files: ['acid-jam', 'acid-line', 'band-river-road', 'channel-88', 'euclid', 'fifty-hertz', 'fugue', 'fugue-stellate', 'karaoke-mall', 'necklaces', 'new-river', 'quarterly-results', 'trance-gate'] },
   { kind: 'examples', name: 'EXAMPLES', about: 'Short scripts that show one thing', files: ['fugue'] },
   { kind: 'lessons', name: 'LESSONS', about: 'The console\'s lessons, run whole', files: ['acid', 'fugue'] },
   { kind: 'courses', name: 'COURSES', about: 'The courses, run whole: their examples and model answers', files: ['bass', 'counterpoint', 'drums', 'harmony'] },
   { kind: 'studios', name: 'STUDIES', about: 'THE STUDIOS\' pieces, each from an empty machine', files: ['grain-keys', 'grain-study', 'oscillator-study', 'splice-study', 'tape-study'] },
   { kind: 'racks', name: 'RACKS', about: 'Patches on DESIGN, a module at a time', files: ['east', 'west'] },
-  { kind: 'pictures', name: 'PICTURES', about: 'MOTION and SOLID scenes on the VSE-88', files: ['solid', 'title'] },
+  { kind: 'pictures', name: 'PICTURES', about: 'MOTION and SOLID scenes on the VSE-88', files: ['chart', 'solid', 'title'] },
   { kind: 'mangles', name: 'MANGLES', about: 'The machine\'s mangles, written in SPL', files: ['acid', 'answer', 'call', 'canon', 'chord', 'drop', 'echo', 'euclid', 'harmony', 'harmony-voice', 'humanize', 'octave', 'roll', 'scale', 'split', 'thin', 'velocity'] },
   { kind: 'effects', name: 'EFFECTS', about: 'Insert effects written in SPL, a sample at a time', files: ['echo', 'folder', 'lowpass'] },
   { kind: '', name: 'LIBRARIES', about: 'The words the scripts use (use "NAME")', files: ['course', 'effects', 'euclid', 'fm', 'genres', 'grooves', 'lesson', 'mangles', 'presets', 'racks', 'songs', 'studios', 'writing'] },

@@ -97,6 +97,7 @@ int Bank::loadCard(const std::string& name, const std::string& json, const uint8
         if (len == 0 || off + len > size) continue;
         Sample s = sampleOf(m, len);
         s.card = name;
+        cardNames.insert(s.group);
         s.stored = 1;
         auto it = shared.find(off);
         if (it != shared.end() && it->second->size() == len) s.data = it->second;
@@ -240,7 +241,7 @@ void resolveSamples(Song& s, const Bank& b) {
     auto fix = [&](Op& o) {
         if ((o.type != OP_SAMPLE && o.type < OP_PHYS) || o.sampleName.empty()) return; // (the kinds of section 57 that take a sample name it as a SAMPLE does)
         const int i = b.findGroup(o.sampleName);
-        o.sample = i >= 0 ? i : o.sampleName.compare(0, 3, "GM ") == 0 ? -1 : 0; // (THE GM CARD's, with the card out: silent)
+        o.sample = i >= 0 ? i : o.sampleName.compare(0, 3, "GM ") == 0 || b.cardNames.count(o.sampleName) ? -1 : 0; // (a card's, with the card out: silent)
     };
     for (auto& tr : s.tracks)
         for (int g = 0; g <= int(tr.sounds.size()); ++g) {

@@ -31,7 +31,7 @@ class S88Processor extends AudioWorkletProcessor {
     this.frames = 0;
     this.ticks = 0;
     /** @type {WorkletTiming} */
-    this.js = { ms: 0, peak: 0, late: 0, blocks: 0 }; // (the whole process(): the engine, the copies, the status; since the last cpu call)
+    this.js = { ms: 0, peak: 0, late: 0, blocks: 0, slow: /** @type {{ cmd: string, ms: number } | null} */ (null) }; // (the whole process(): the engine, the copies, the status; since the last cpu call)
     // MIDI clock in (section 60, ui/clockin.js, loaded before this file): on, it leads the engine as a host's clock does
     this.clock = globalThis.S88ClockIn ? new globalThis.S88ClockIn.ClockIn() : null;
     this.clockOn = false;
@@ -61,11 +61,13 @@ class S88Processor extends AudioWorkletProcessor {
       // (a call that throws still answers, so the screen's promise for it never hangs: COMPOSE waits on SMART MIX's)
       let json;
       const a = this.str(d.cmd), b = this.str(JSON.stringify(d.args || []));
+      const c0 = globalThis.__s88now();
       try { json = m.UTF8ToString(m._s88_call(a, b)); } catch (e) { json = JSON.stringify({ error: d.cmd + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
       m._free(a); m._free(b);
+      { const ms = globalThis.__s88now() - c0; if (ms > (this.js.slow ? this.js.slow.ms : 0)) this.js.slow = { cmd: d.cmd, ms: Math.round(ms) }; } // (a call answered between blocks holds the sound up: the slowest since the last cpu call, by name)
       if (d.cmd === 'cpu') { // (the worklet's own part: its whole process(), the clock, the engine's heap)
         try { const r = JSON.parse(json); r.worklet = this.js; r.clock = CLOCK; r.heap = m.HEAPF32.buffer.byteLength; r.block = 128; json = JSON.stringify(r); } catch (e) { /* the engine's answer as it was */ }
-        this.js = { ms: 0, peak: 0, late: 0, blocks: 0 };
+        this.js = { ms: 0, peak: 0, late: 0, blocks: 0, slow: null };
       }
       this.port.postMessage({ type: 'result', id: d.id, json });
     } else if (d.type === 'library' || d.type === 'tables') {
