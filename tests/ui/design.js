@@ -9,6 +9,35 @@ module.exports = (H, assert) => {
   const lints = what => { K.lint.clear(); K.cmdless.clear(); K.tipless.clear(); H.frames(1); K.overlaps.clear(); K.bounds.clear(); H.frames(1);
     assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what + ' ' + JSON.stringify([...K.lint.values()])); };
   const json = o => JSON.stringify(o);
+  T['design: Notes reads selected intervals and inversions on both displays'] = async () => {
+    const start=V.clone(M.song), track=U.track, roll=V.clone(U.roll);
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      C.exec('track.select',{t:M.song.tracks.findIndex(t=>t.mode!==3)});
+      H.page('notes'); C.exec('roll.select');
+      const notes=C.ctx().pat.notes=[64,67,72].map(n=>({n,s:0,l:1,v:88,p:100}));
+      C.exec('sel.set',{idxs:[0,1]});
+      assert.strictEqual(A.readSelection(),'minor 3rd · 3 semitones');
+      C.exec('sel.set',{idxs:[0,1,2]});
+      notes[2].s=1;
+      assert.strictEqual(A.readSelection(),'3 notes');
+      notes[2].o=-25;
+      const song=json(M.song), history=Doc.history.length;
+      const label='C major · 1st inversion · E bass';
+      assert.deepStrictEqual([...A.selectedKeys()],[64,67,72]);
+      assert.strictEqual(A.readSelection(),label);
+      lints('selection on the roll');
+      assert(H.texts.some(t=>t.s===label));
+      C.exec('view.lores',{on:1}); V.lo.go('notes');
+      lints('touch selection');
+      assert(H.texts.some(t=>t.s===label));
+      assert.strictEqual(json(M.song),song);
+      assert.strictEqual(Doc.history.length,history);
+      C.exec('sel.none'); assert.strictEqual(A.selectedKeys().size,0);
+    } finally {
+      C.exec('view.lores',{on:0}); Doc.load(start); U.track=track; Object.assign(U.roll,roll);
+    }
+  };
   // a click on a grid's cell: the grid one region, cols by rows
   const cell = (id, c, r, cols, rows) => { H.frames(1); const h = H.hit(id); assert(h, 'the grid ' + id); H.click(h.x + (c + 0.5) * h.w / cols, h.y + (r + 0.5) * h.h / rows); };
 

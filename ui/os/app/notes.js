@@ -537,6 +537,32 @@ A.mangleSetItems = (at = {}) => {
   return out;
 };
 A.notesSel = sel;
+const intervals = ['unison','minor 2nd','major 2nd','minor 3rd','major 3rd','perfect 4th','tritone',
+  'perfect 5th','minor 6th','major 6th','minor 7th','major 7th','octave'];
+/** @type {Record<string,string>} */
+const qualities = { MAJ:'major', MIN:'minor', DIM:'diminished', AUG:'augmented', '7':'dominant 7th',
+  M7:'minor 7th', MAJ7:'major 7th', M7B5:'half-diminished 7th', DIM7:'diminished 7th' };
+A.selectedKeys = (c=C.ctx()) => new Set(c.drum ? [] : sel(c).map(i=>c.pat.notes[i].n));
+// Read the written grid. A run of notes with no shared time is never a chord.
+A.readSelection = (c=C.ctx()) => {
+  const notes = c.drum ? [] : sel(c).map(i=>c.pat.notes[i]);
+  if (notes.length < 2) return '';
+  const pitches = notes.map(n=>n.n);
+  const bass = Math.min(...pitches);
+  if (notes.length === 2) {
+    const d = Math.max(...pitches)-bass;
+    const distance = d+' semitone'+(d===1?'':'s');
+    return intervals[d] ? intervals[d]+' · '+distance : distance;
+  }
+  const count = notes.length+' notes';
+  if (Math.max(...notes.map(E.noteStart)) >= Math.min(...notes.map(n=>E.noteStart(n)+(n.l??1)))) return count;
+  const chord = window.S88Harmony.identify(pitches,c.s.key,c.s.scale);
+  if (!chord?.third || !chord.fifth) return count;
+  const H = window.S88Chords, home = H.fifths(KS(c.s)).pairs[0];
+  const spell = (/** @type {number} */ pc) => home.notes[home.pitches.indexOf(pc)] ?? H.ROOTS[pc];
+  const position = ['root position','1st inversion','2nd inversion','3rd inversion'][chord.inv];
+  return spell(chord.root)+' '+qualities[chord.q]+' · '+position+(chord.inv?' · '+spell(bass%12)+' bass':'');
+};
 // what the page's drawing reads
 /** @type {NotesParts} */
 A.notesParts = { BLACK, audition, rnd, selKey, sel, SHAPES, shapedAt, heldVals, ZX, ROWH, mangleDsts, dstLabel, laneName, onOp, ML, opOk, mlist, mmax, mmode, mselGet, mselSet, at0, ghostNotes, subsOf, subK, LETTER, subName, SUB_TIP, playingVar, topOf, GRIP, subWant, subGesture, grooveItems, boxStart, boxMove, selDrag, rowsOf, scrollRoll };

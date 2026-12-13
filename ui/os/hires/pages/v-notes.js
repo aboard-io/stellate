@@ -386,7 +386,7 @@ const boxEnd = (d, inside) => { const b = U.roll.band; U.roll.band = null; if (!
 let framedStudy = '';
 /** @param {Track} tr @param {HiPattern} p @param {number} x0 @param {number} y0 @param {number} w @param {number} h @param {number} xs @param {number} vis @returns {{ x: number, w: number }} */
 function roll(tr, p, x0, y0, w, h, xs, vis) {
-  const s = /** @type {HiSong} */ (M.song), labW = 38, gx0 = x0 + labW, gw = w - labW, sw = gw / vis, gx = gx0 - xs * sw, ctx = C.ctx(), selected = new Set(sel(ctx)), words = W.shows(tr);
+  const s = /** @type {HiSong} */ (M.song), labW = 38, gx0 = x0 + labW, gw = w - labW, sw = gw / vis, gx = gx0 - xs * sw, ctx = C.ctx(), selected = new Set(sel(ctx)), keys = new Set([...selected].map(i=>p.notes[i].n)), words = W.shows(tr);
   const target = U.course.target;
   if (target?.pending && rowsOf(p)?.includes(target.pitch) === false) U.roll.fold = 0;
   const folded = rowsOf(p);
@@ -436,9 +436,9 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
     if (U.roll.fold === 2 && pcs.has(n % 12)) G.fill(gx0, y, 2, rh, 'amber');
     G.fill(gx0, y + rh - 1, gw, 1, n % 12 === 0 ? 'wellLine2' : 'wellLine');
     const blk = BLACK.includes(n % 12);
-    G.fill(x0, y, labW - 1, rh, blk ? 'g2' : 'g12'); G.fill(x0, y + rh - 1, labW - 1, 1, 'g6');
+    G.fill(x0, y, labW - 1, rh, keys.has(n) ? 'amber' : blk ? 'g2' : 'g12'); G.fill(x0, y + rh - 1, labW - 1, 1, 'g6');
     if (home.has(n % 12)) G.fill(x0 + labW - 5, y + 1, 4, Math.max(1, rh - 2), 'amber');
-    if (rh >= 9 && (folded || n % 12 === 0 || rh >= 12)) K.label('roll.lab' + r, x0 + 3, y + rh / 2, labW - 6, M.noteName(n), blk ? 'white' : 'ink', rh >= 12 ? 'ui' : 'small');
+    if (rh >= 9 && (folded || n % 12 === 0 || rh >= 12)) K.label('roll.lab' + r, x0 + 3, y + rh / 2, labW - 6, M.noteName(n), !keys.has(n) && blk ? 'white' : 'ink', rh >= 12 ? 'ui' : 'small');
     K.region(x0, y, labW - 1, rh, { id: 'roll.key' + r, cursor: 'finger', cmd: 'keys.play', tip: 'Play ' + M.noteName(n) + (home.has(n % 12) ? ' (in the home chord, ' + window.S88Chords.name(/** @type {Prog} */ (pr).chords[0], s) + ')' : ''),
       down: () => C.exec('keys.play', { n, vel: 100, on: true }), up: () => C.exec('keys.play', { n, on: false }), wheel: (d, sh) => { if (K.mouse.meta) return C.exec('roll.zoom', { axis: 'y', d }); scroll(d, sh); } });
   }
@@ -843,7 +843,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     const sx = x0 + lw + 8;
     G.fill(sx, y1, sideW, y0 + h - y1, 'g12'); G.frame(sx, y1, sideW, y0 + h - y1, 'g6');
     const status=window.S88App.pasteStatus(ctx), room=sideW-12;
-    const summary=selIdx.length>1 ? selIdx.length+' NOTES · FIRST '+M.noteName(first.n) : M.noteName(first.n)+' · STEP '+(first.s+1);
+    const summary=selIdx.length>1 ? window.S88App.readSelection(ctx) : M.noteName(first.n)+' · STEP '+(first.s+1);
     K.elide('sel.t',sx+6,y1+9,room-G.tw(status,'small')-6,summary,'ink','small');
     if (status) K.label('sel.pasteAt',sx+6,y1+9,room,status,'ink','small','right');
     const g2 = K.grid(sx + 6, y1 + 20, sideW - 12, y0 + h - y1 - 26, 2, 4, 4);

@@ -158,7 +158,9 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   LO.btn('lo.n.sel', f.x, y1, x + w - f.x, 26, { cmd: 'lo.sheet', args: { kind: 'rollTool' }, label: ['DRAW', 'SELECT', 'SUB'][U.roll.tool | 0] || 'DRAW', icon: C.iconOf(['roll.draw','roll.select','roll.sub'][U.roll.tool | 0]), leads: ['sel.toggle', 'sel.set', 'sel.move', 'sub.add', 'sub.pick'], col: 'select', tip: 'Tool: DRAW, SELECT or SUB' });
   }
   // the grid: the keys down the left (drag them up and down), then the cells
-  const gy = y1 + 28, gh = r.y + r.h - gy - 1, kx = x, kw = 28, gx = x + kw + 1, gw = w - kw - 1, rows = rowsOf(pat);
+  const reading = sel && !score && !ctx.drum ? window.S88App.selectedKeys(ctx) : null;
+  if (reading) K.elide('lo.n.read', x+2, y1+35, w-4, window.S88App.readSelection(ctx) || 'Select two notes for an interval or a stack for a chord.', 'ink', 'small');
+  const gy = y1 + (reading ? 42 : 28), gh = r.y + r.h - gy - 1, kx = x, kw = 28, gx = x + kw + 1, gw = w - kw - 1, rows = rowsOf(pat);
   // zoomed to fit (a course's SHOW, while its voices are shown): the whole pattern across, the rows its notes and the
   // other voice's span as tall as will go; - or + goes back to the zoom steps
   const other = U.lo.fit && !wordT && window.S88App.courseOverlay ? window.S88App.courseOverlay() : null, fit = !!other;
@@ -188,7 +190,7 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
     G.fill(gx, y + rh - 1, gw, 1, c ? 'wellLine2' : 'wellLine');
     // the keys: white and black as a piano has them, the octaves named on every C (and every row when they fit)
     const black = /** @type {any[]} */ ([1, 3, 6, 8, 10]).includes(n % 12);
-    const lit=score && score.keys.includes(n);
+    const lit=score ? score.keys.includes(n) : reading?.has(n);
     G.fill(kx, y, kw, rh - 1, lit ? 'amber' : black ? 'g4' : root ? 'paper' : 'g13');
     if (rh<10) continue;
     if (c) { G.fill(kx, y + rh - 1, kw, 1, 'ink'); K.label('lo.n.oct' + n, kx + 2, y + rh / 2, kw - 3, 'C' + (Math.floor(n / 12) - 1), 'ink', 'small'); }
