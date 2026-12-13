@@ -48,6 +48,13 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k.startsWith('s88-') && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
+    // A broken, previously cached player may fail before registering its
+    // own update. Only a dedicated repair visit opts into this navigation.
+    if (new URL(self.location.href).search!=='?studio-9') for (const w of await windows()) {
+      const u=new URL(w.url);
+      if (w.frameType==='top-level' && u.searchParams.get('repair')==='1' && u.searchParams.get('studio')==='acid')
+        void w.navigate(new URL('?studio=acid',self.registration.scope).href);
+    }
     // Only the legacy registration (bare sw.js) needs a redirect.
     // A new studio can already be editing while Client.url still reports
     // the original recovery link, even after history.replaceState.

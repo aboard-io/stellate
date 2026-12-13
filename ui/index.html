@@ -131,7 +131,7 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
   // sound libraries the connection first. Studio frames share the worker.
   function installOffline() {
     if (!inPlugin && window.top===window && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
-      navigator.serviceWorker.register(studio?'sw.js?studio-8':'sw.js?editor=1', {updateViaCache:'none'}).catch(e => console.info('STELLATE 88: no offline copy here (' + (e && e.message || e) + ')'));
+      navigator.serviceWorker.register(studio?'sw.js?studio-9':'sw.js?editor=1', {updateViaCache:'none'}).catch(e => console.info('STELLATE 88: no offline copy here (' + (e && e.message || e) + ')'));
   }
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); });
   const optional = src => load(src).then(() => true, () => false);
@@ -192,7 +192,8 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
           await Promise.all([!window.S88Micro && load('os/core/micro.js'), !window.S88App.insOwner && load('os/app/desk.js')]);
           await load('os/app/studios.js');
         })().catch(error=>{loading=null;throw error;});
-        await load('studios/loop.js');
+        if (window.S88StartLoop) window.S88StartLoop();
+        else await load('studios/loop.js'); // unbundled development or an older cached toolkit
       }
       await window.studioReady;
       progress.remove();
@@ -224,6 +225,8 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
     installOffline();
   })().catch(e => {
     console.error(e);
+    // A failed launch must still be able to install its own repair.
+    if (studio) installOffline();
     progress.remove();
     document.body.classList.remove('studio-loading');
     // a file of the screen did not load: the start-up screen says so if it is up, and this note says so either way

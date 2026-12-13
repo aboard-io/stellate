@@ -51,9 +51,29 @@ const bundles = [...generated.keys()];
 const studioList = /const STUDIO_FILES = (\[[\s\S]*?\]);/.exec(html);
 if (!studioList) throw Error('Missing studio boot list');
 const studioFiles=JSON.parse(studioList[1].replaceAll("'", '"'));
-const studioCode=studioFiles.map(file=>fs.readFileSync(path.join(UI,file),'utf8')).join('\n;\n');
+// Ship the loop player with the toolkit and theory it calls. A cached
+// shell can no longer combine a new player with an old chord API.
+const loop=fs.readFileSync(path.join(UI,'studios/loop.js'),'utf8');
+const studioCode=studioFiles.map(file=>fs.readFileSync(path.join(UI,file),'utf8')).join('\n;\n')+
+  '\n;window.S88StartLoop=()=>{\n'+loop+'\n};\n';
 new Script(studioCode,{filename:'studio.js'});
 generated.set('studio.js',Buffer.from(studioCode));
+// Older HTML requests the separate player. Use its own bundle's entry
+// point or recover the worker before touching the user's draft.
+generated.set('studios/loop.js',Buffer.from(`
+if (window.S88StartLoop) window.S88StartLoop();
+else window.studioReady=(async()=>{
+  const sw=navigator.serviceWorker;
+  if(!sw) throw Error('Reload to update the studio.');
+  document.getElementById('studio-progress').textContent='Updating the studio';
+  const updated=new Promise(resolve=>sw.addEventListener('controllerchange',resolve,{once:true}));
+  const registration=await sw.register('${html.match(/'((?:sw\.js)\?studio-\d+)'/)[1]}',{updateViaCache:'none'});
+  await registration.update();
+  await Promise.race([updated,new Promise((_,reject)=>setTimeout(()=>reject(Error('Reconnect and reload to update the studio.')),30000))]);
+  location.reload();
+  await new Promise(()=>{});
+})();
+`));
 const preload = `for (const file of studio?['studio.js']:${JSON.stringify(bundles)}) {
     const link=document.createElement('link');
     link.rel='preload'; link.as='script'; link.href=file; document.head.append(link);
