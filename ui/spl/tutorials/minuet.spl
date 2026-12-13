@@ -35,17 +35,17 @@ watch("preset.load", "Open PRESET on SOUND and pick HARPSICHORD, under KEYS.", {
   miss: "Choose HARPSICHORD."
 })
 
-watch("pattern.len", "On NOTES, set STEPS to 12: three beats of four steps. A minuet is in three.", {
+watch("pattern.len", "Set STEPS to 12. Each beat lasts four steps. Count three beats before the dance starts over.", {
   page: "notes",
   args: {value: 12},
   miss: "Use 12 steps for three beats."
 })
 
-watch("note.add", "Draw the tune: a G on the first beat, then a B and a D, each a beat (four steps) long.", {
+watch("note.add", "Choose a pitch for each beat. Does the phrase sound different when the last note rises?", {
   page: "notes",
   try: {notes: [{s: 0, n: 67, l: 4, v: 90}]},
-  part: {k: 0, t: 2},
-  focus: "roll.grid"
+  part: {k: 0, t: 2, check: "beats"},
+  done: "Three equal beats. Listen for the first one as the pattern repeats."
 })
 
 watch("track.select", "Select PAD for the strings.", {
@@ -65,11 +65,11 @@ watch("pattern.len", "On NOTES, set STEPS to 12 here too, so the strings play in
   miss: "Use 12 steps for three beats."
 })
 
-watch("note.add", "Hold a G under the bar: press at step 1 and drag to the end, one note twelve steps long.", {
+watch("note.add", "Hold one string note under all three beats. Listen for the keys moving above it.", {
   page: "notes",
   try: {notes: [{s: 0, n: 55, l: 12, v: 80}]},
-  part: {k: 0, t: 3},
-  focus: "roll.grid"
+  part: {k: 0, t: 3, check: "notes"},
+  done: "One long note lasts as long as the three short ones."
 })
 
 watch("track.select", "Select BASS for the cello.", {
@@ -89,11 +89,11 @@ watch("pattern.len", "On NOTES, set STEPS to 12 for the cello too.", {
   miss: "Use 12 steps for three beats."
 })
 
-watch("note.add", "Draw a low G on each beat: three notes, four steps each.", {
+watch("note.add", "Play one low note per beat. Try repeating a pitch so you can hear the pulse clearly.", {
   page: "notes",
   try: {notes: [{s: 0, n: 43, l: 4, v: 90}]},
-  part: {k: 0, t: 1},
-  focus: "roll.grid"
+  part: {k: 0, t: 1, check: "beats"},
+  done: "Listen for the cello beginning each beat under the sustained strings."
 })
 
 watch("transport.play", "Press PLAY. Count ONE two three as the harpsichord comes round. Can you keep counting without looking at the grid?", {

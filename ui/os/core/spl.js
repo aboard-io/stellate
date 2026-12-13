@@ -1112,14 +1112,28 @@
         if (opts.part && (![opts.part.k,opts.part.t].every(n=>Number.isInteger(n) && n>=0)))
           throw spErr(line,'Give part a section k and a track t.');
         if (opts.part) {
-          const {range,separate}=opts.part;
-          if (Object.keys(opts.part).some(k=>!['k','t','separate','range'].includes(k)) ||
+          const {range,separate,check}=opts.part;
+          if (Object.keys(opts.part).some(k=>!['k','t','separate','range','check'].includes(k)) ||
               (separate!==undefined && typeof separate!=='boolean'))
-            throw spErr(line,'Use k, t, separate and range in part. Set separate to true or false.');
+            throw spErr(line,'Use k, t, separate, check and range in part. Set separate to true or false.');
+          if (check!==undefined) {
+            if (id!=='note.add' || !['beats','notes'].includes(check) || range!==undefined || opts.args)
+              throw spErr(line,'Use part.check "beats" or "notes" with note.add, without range or args.');
+            const notes=opts.try?.notes;
+            if (!Array.isArray(notes) || !notes.length || notes.length>32 ||
+                notes.some(n=>!map(n) || ![n.s,n.n,n.l].every(Number.isInteger) ||
+                  n.s<0 || n.n<0 || n.n>127 || n.l<1 || n.s+n.l>256) ||
+                new Set(notes.map(n=>n.s+'/'+n.n)).size!==notes.length)
+              throw spErr(line,'Give try.notes up to 32 distinct notes with step s, pitch n and length l.');
+            if (check==='beats' && (notes.length!==1 || notes[0].s!==0))
+              throw spErr(line,'For beats, put one example at step zero in try.notes.');
+          }
           if (range!==undefined) {
             if (id!=='note.add' || !Array.isArray(range) || range.length!==2 ||
                 !range.every(n=>Number.isInteger(n) && n>=1 && n<=256) || range[0]>range[1])
               throw spErr(line,'For note.add, give range a first and last step from 1 to 256.');
+          }
+          if (range!==undefined || check!==undefined) {
             opts.page ??= 'notes';
             opts.focus ??= 'roll.grid';
           }

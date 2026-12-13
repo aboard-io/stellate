@@ -29,6 +29,15 @@ Start with one `tutorial` call followed by one or more `watch` calls. Each takes
 
 To teach placement while leaving pitch to the player, set `part` on a `note.add` step. For example, `part: {k: 2, t: 2, separate: true, range: [13, 16]}` asks for a note starting on one of the last four steps of a 16-step pattern. The section and track count from zero. The inclusive range uses the step numbers printed on the grid. Both displays highlight the same strip. Moving the last matching note outside it or undoing the copy reopens the task. Omit `separate` when shared notes are welcome.
 
+For a task with several notes, the guide can read the existing `try.notes` example. It checks the live pattern after each edit. You only enter the example once.
+
+| Option inside `part` | What counts |
+| --- | --- |
+| `check: "notes"` | Match each example by pitch, starting step and length. The player can enter them in any order. Velocity and extra notes are free. See the guitar in [Rock](rock.spl). |
+| `check: "beats"` | Give one example starting at zero. Its length divides the pattern into equal spans. Each span needs a note that starts there and lasts that long. Any pitch counts. See the harpsichord in [Minuet](minuet.spl). |
+
+Choose one check or a range per step. The guide shows the next missing position, follows the pitch row for an exact note, and points to the edge of a note that needs resizing. Undo and Redo change the count.
+
 For section-specific checks, see `part` in [The Return](return.spl). For clip position, tool, fade and trim checks, see [One Picture](mirror.spl). Those checks use the current song, so Undo can change what the guide asks for.
 
 To contribute, save a lowercase, hyphenated filename here. Give the header an optional numeric `order` and a `finish` prompt. Run `npm run spl:index`, then `npm run spl:check` and `node tools/test.mjs '/^help: (SPL|each tutorial)/'`. Include the generated catalog with the source.

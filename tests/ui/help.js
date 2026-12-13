@@ -162,6 +162,16 @@ module.exports = (H, assert) => {
     } finally { C.exec('tutorial.stop'); C.exec('track.select',{t:original}); H.frames(2); }
   };
 
+  T['help: checked notes reject impossible SPL targets before opening a guide'] = () => {
+    const sample=A.help.tuts.find(t=>t.key==='rock').steps.find(s=>s.part?.check==='notes').try.notes;
+    const src=(check,notes)=>'tutorial("Check")\nwatch("note.add","Try.",{part:{k:0,t:2,check:"'+check+'"},try:{notes:'+JSON.stringify(notes)+'}})';
+    for(const [check,notes] of [['notes',[]],['notes',[sample[0],sample[0]]],['beats',sample],['other',sample],
+        ['notes',[{...sample[0],l:0}]],['notes',[{...sample[0],n:128}]],['beats',[{...sample[0],s:1}]]]) {
+      const bad=A.splInspect(src(check,notes));
+      assert(!bad.ok && bad.line===2,bad.error);
+    }
+    assert(A.splInspect(src('notes',sample)).ok);
+  };
   T['help: The Return validates one-based step ranges in SPL'] = () => {
     const src=range=>'tutorial("When")\nwatch("note.add","Draw.",{part:{k:0,t:2,range:'+range+'}})';
     for(const invalid of ['[0,1]','[1]','[4,2]','[1,257]','[1,2.5]','"early"']) {
@@ -355,6 +365,48 @@ module.exports = (H, assert) => {
             assert(!A.help.stepReady(),'a partial row cannot finish the step');
           }
           args.s=s.hits.at(-1)-1;
+        }
+        if (s.part?.check) {
+          const goal=()=>A.help.noteGoal();
+          for (let n=0;n<3 && A.help.noteTool();n++) {
+            const tool=A.help.noteTool();
+            assert(H.texts.some(t=>t.s.includes(tool.hint.split('.')[0])),tool.hint);
+            H.clickId(tool.focus); H.frames(2);
+          }
+          const grid=H.hit('roll.grid');
+          assert(grid,t.key+' step '+(i+1)+' needs the roll');
+          const total=goal().total;
+          assert.strictEqual(total,s.part.check==='beats'?C.ctx().pat.len/s.try.notes[0].l:s.try.notes.length);
+          for(let j=0;j<total;j++) {
+            const g=goal();
+            assert.strictEqual(g.count,j); assert(!A.help.stepReady());
+            assert(H.texts.some(t=>t.s.includes(j+'/'+total)),g.hint);
+            const {x,step,row,height}=V.tutorialGrid;
+            const y=g.pitch==null ? grid.y+grid.h/2 : row(g.pitch)+height/2;
+            assert(y>=grid.y && y<grid.y+grid.h,'reveal requested pitch');
+            const start=x+(g.first-.5)*step, end=x+(g.last-.5)*step;
+            if (j===0 && g.pitch!=null && t.key==='rock') {
+              H.click(start,y+height); H.frames(1);
+              assert(!A.help.stepReady() && goal().repair);
+              assert(goal().hint.includes(A.noteName(g.pitch-1)) && goal().hint.includes(A.noteName(g.pitch)));
+              C.exec('edit.undo'); H.frames(1);
+              assert(!goal().repair);
+            }
+            if (j===0 && g.last>g.first) {
+              H.click(start,y); H.frames(1);
+              assert(!A.help.stepReady() && goal().repair && goal().edge===g.first);
+              assert(H.texts.some(t=>t.s.includes('right edge')));
+              H.drag(x+step*g.first-2,y,end,y,6);
+            } else H.drag(start,y,end,y,6);
+            H.frames(2);
+            assert.strictEqual(goal().count,j+1,JSON.stringify([t.key,g,goal(),C.ctx().pat.notes]));
+          }
+          assert(A.help.stepReady());
+          C.exec('edit.undo'); assert(!A.help.stepReady());
+          C.exec('edit.redo'); assert(A.help.stepReady());
+          lints(t.key+' step '+(i+1));
+          H.clickId('tut.skip'); H.frames(1);
+          continue;
         }
         assert.ok(C.when(id, args), t.key + ' step ' + (i + 1) + ' (' + s.text + '): ' + id + ' cannot run now');
         const r = C.exec(id, args, { confirmed: true }); if (r && typeof r.then === 'function') await r; H.frames(1);

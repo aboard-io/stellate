@@ -54,7 +54,7 @@ function start(t) {
   if (t.page) Host.go(t.page);
 }
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteScroll:start=>start, stepReady:()=>false,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, stepReady:()=>false,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -115,15 +115,73 @@ H.stepGoal=()=>{
     hint:s.cmd==='step.slide'?'Drag a marked note up or down. A slide needs two different pitches.':''};
   return {...goal,focus:'st.slide',marks:moves.map(n=>n.s),count:Number(moves.some(n=>n.g))};
 };
+// Check the example against the live roll. A beats exercise reads only
+// the example's duration, leaving the choice of pitch to the player.
+/** @type {{step:HelpStep,pat:Pattern,value:ReturnType<HelpApi['noteGoal']>}|undefined} */
+let lastNotes;
+H.noteGoal=()=>{
+  const step=H.step(), part=step?.part;
+  if (!step || !part?.check || H.partAction(part)) return null;
+  const samples=/** @type {{s:number;n:number;l:number}[]} */ (step.try?.notes);
+  const {pat}=C.ctx(), beats=part.check==='beats', width=samples[0].l;
+  if (lastNotes?.step===step && lastNotes.pat===pat) return lastNotes.value;
+  const total=beats ? Math.ceil(pat.len/width) : samples.length;
+  const goal={count:0,total,first:1,last:pat.len,edge:/** @type {number|undefined} */ (undefined),pitch:/** @type {number|undefined} */ (undefined),hint:'',repair:false};
+  if (beats && pat.len%width) return {...goal,repair:true,hint:'Set STEPS to a multiple of '+width+'.'};
+  // Index once, even for long patterns. A chord may have several notes at one onset.
+  /** @type {Map<number,Note[]>} */
+  const starts=new Map();
+  for (const note of pat.notes) {
+    const list=starts.get(note.s);
+    if (list) list.push(note); else starts.set(note.s,[note]);
+  }
+  for (let i=0;i<total;i++) {
+    const start=beats?i*width:samples[i].s, length=beats?width:samples[i].l;
+    const pitch=beats?undefined:samples[i].n;
+    const same=(starts.get(start)||[]).filter(n=>pitch===undefined || n.n===pitch);
+    if (same.some(n=>(n.l??1)===length)) { goal.count++; continue; }
+    if (goal.hint) continue;
+    goal.first=start+1; goal.last=start+length; goal.pitch=pitch;
+    const name=pitch===undefined?'a note':A.noteName(pitch);
+    if (goal.last>pat.len) {
+      goal.repair=true; goal.hint='Increase STEPS to at least '+goal.last+'.';
+    } else if (same.length) {
+      goal.repair=true; goal.edge=start+(same[0].l??1); goal.pitch=same[0].n;
+      goal.hint='Drag the right edge of '+(pitch===undefined?'the note':name)+' to step '+goal.last+'.';
+    } else {
+      const other=pitch===undefined ? undefined : starts.get(start)?.find(n=>!samples.some(a=>a.s===start && a.n===n.n));
+      if (other) {
+        goal.repair=true;
+        goal.hint='At step '+goal.first+', drag '+A.noteName(other.n)+' to '+name+'.';
+      } else goal.hint='Draw '+name+' at step '+goal.first+(length===1?'.':' and drag through '+goal.last+'.');
+    }
+  }
+  lastNotes={step,pat,value:goal};
+  return goal;
+};
+// Scale snap can move an exact pitch even when the player draws on the
+// right row. Explain the control before the gesture and leave it to them.
+H.noteTool=()=>{
+  const goal=H.noteGoal();
+  if (!goal || goal.count===goal.total || U.lo.on) return null;
+  const {mono,tr,s}=C.ctx();
+  if (mono && U.roll.view===1) return {focus:'pat.view.0',hint:'Choose ROLL to draw the length of each note.'};
+  if (U.roll.tool) return {focus:'roll.draw',hint:'Choose DRAW to enter notes.'};
+  if (goal.pitch!=null && goal.edge==null && tr.snap && !window.S88.inScale(goal.pitch,/** @type {HiSong} */ (s)))
+    return {focus:'pat.snap',hint:A.noteName(goal.pitch)+' is outside this scale. Turn off Snap to Scale to draw it here.'};
+  return null;
+};
 // Reveal the target once on entry or zoom. Subsequent pans are the player's.
 let framed='';
 H.noteScroll=(start,visible)=>{
   const part=H.step()?.part;
-  if (!part?.range || H.partAction(part)) { framed=''; return start; }
-  const key=[U.help.tut,U.help.step,U.lo.on,visible].join('/');
+  const goal=H.noteGoal();
+  const range=goal && goal.count<goal.total ? [goal.first,goal.last] : part?.range;
+  if (!part || !range || H.partAction(part)) { framed=''; return start; }
+  const key=[U.help.tut,U.help.step,U.lo.on,visible,range[0]].join('/');
   if (key===framed) return start;
   framed=key;
-  const [first,last]=part.range;
+  const [first,last]=range;
   if (first-1>=start && last<=start+visible) return start;
   return Math.floor((first-1+last-visible)/2);
 };
@@ -131,6 +189,10 @@ H.stepReady=()=>{
   // Watchers see commands before dispatch. Read the resulting pattern so
   // moving a note, changing parts and Undo all update the lesson.
   const part=H.step()?.part;
+  if (part?.check) {
+    const goal=H.noteGoal();
+    return !!goal && goal.count===goal.total;
+  }
   if (part?.range) {
     const [first,last]=part.range;
     return !H.partAction(part) && C.ctx().pat.notes.some(n=>n.s>=first-1 && n.s<last);
@@ -202,6 +264,15 @@ const meets = (s, id, args) => {
 C.watchers.push((id, args) => {
   const s=H.step();
   if (!s || id.startsWith('tutorial.')) return;
+  if (s.part?.check) {
+    if (id==='note.add' || id==='note.edit') {
+      U.help.started=Host.now();
+      U.help.mistake=H.partAction(s.part)?'Wrong pattern. Undo.':'';
+    } else if (['edit.undo','edit.redo','track.select','track.snap','roll.draw','notes.view'].includes(id)) {
+      U.help.mistake=''; U.help.started=Host.now();
+    }
+    return;
+  }
   if (s.part?.range) {
     if (id==='note.add') {
       const [first,last]=s.part.range, step=args.notes[0].s;

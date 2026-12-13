@@ -382,11 +382,13 @@ const boxEnd = (d, inside) => { const b = U.roll.band; U.roll.band = null; if (!
 // ======================================================================= the piano roll
 // Centre a new study step in the part of the roll above the console. Once
 // framed, leave the player free to scroll while exploring that step.
-let framedStudy = '';
+let framedStudy = '', framedNote = '';
 /** @param {Track} tr @param {HiPattern} p @param {number} x0 @param {number} y0 @param {number} w @param {number} h @param {number} xs @param {number} vis @returns {{ x: number, w: number }} */
 function roll(tr, p, x0, y0, w, h, xs, vis) {
   const s = /** @type {HiSong} */ (M.song), labW = 38, gx0 = x0 + labW, gw = w - labW, sw = gw / vis, gx = gx0 - xs * sw, ctx = C.ctx(), selected = new Set(sel(ctx)), keys = new Set([...selected].map(i=>p.notes[i].n)), words = W.shows(tr);
-  if (U.help.tut) V.tutorialGrid={x:gx,step:sw};
+  const guide=U.help.tut && window.S88App.help.noteGoal();
+  const pitch=guide ? guide.pitch : undefined;
+  if (pitch!=null && rowsOf(p)?.includes(pitch)===false) U.roll.fold=0;
   const target = U.course.target;
   if (target?.pending && rowsOf(p)?.includes(target.pitch) === false) U.roll.fold = 0;
   const folded = rowsOf(p);
@@ -416,6 +418,14 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
     else U.roll.scroll = target.pitch + Math.floor(visible/2) - shown + 1;
     target.pending = false;
   }
+  const cue=pitch==null?'':[U.help.tut,U.help.step,pitch,shown].join('/');
+  if (!K.drag) {
+    if (pitch!=null && cue!==framedNote) {
+      if (folded) U.roll.fscroll=folded.indexOf(pitch)-Math.floor(shown/2);
+      else if (pitch<U.roll.scroll || pitch>=U.roll.scroll+shown) U.roll.scroll=pitch-Math.floor(shown/2);
+    }
+    framedNote=cue;
+  }
   if (folded) {
     U.roll.fscroll = clamp(U.roll.fscroll || 0, 0, Math.max(0, folded.length - shown));
     const off = U.roll.fscroll;
@@ -425,6 +435,7 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
     const top = U.roll.scroll + shown - 1;
     rows = shown; noteOfRow = r => top - r; rowOf = n => top - n;
   }
+  if (U.help.tut) V.tutorialGrid={x:gx,step:sw,row:n=>y0+rowOf(n)*rh,height:rh};
   G.well(x0, y0, w, h, 'well');
   const col = G.TRACK[U.track % 8];
   const pcs = new Set(V.chords().flatMap(ch => ch.notes));

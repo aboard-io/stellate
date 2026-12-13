@@ -194,7 +194,7 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   if (U.help.tut) U.lo.sx=window.S88App.help.noteScroll(U.lo.sx,vs);
   glide(maxR); U.lo.sx = clamp(U.lo.sx, 0, Math.max(0, pat.len - vs));
   const sy = U.lo.sy, r0 = Math.floor(sy), off = Math.round((sy - r0) * rh), s0 = U.lo.sx, rowY = (/** @type {number} */ i) => gy + gh - (i - r0 + 1) * rh + off, ps = V.playStep(t), now = ps != null ? ps % pat.len : -1;
-  if (U.help.tut) V.tutorialGrid={x:gx-s0*cw,step:cw};
+  if (U.help.tut) V.tutorialGrid={x:gx-s0*cw,step:cw,row:n=>rowY(rows.indexOf(n)),height:rh};
   G.fill(kx, gy, kw, gh, 'g11'); G.fill(gx, gy, gw, gh, 'well');
   G.clip(kx, gy, w, gh);
   for (let i = Math.max(0, r0 - 1); i < Math.min(rows.length, r0 + vr + 2); ++i) {

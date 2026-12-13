@@ -52,13 +52,13 @@ LO.tutorial = (x,y,w,h) => {
   const actions=[];
   const video=s?.page==='vid' && videoStep(s,actions);
   const [title,hint]=video || s?.touch || ['SAVE AS',t.chapters?.includes('vid')?'One bar or two?':'Keep this ending.'];
-  const goal=H.drumGoal();
+  const notes=H.noteGoal(), goal=H.drumGoal();
   const correction=goal && (U.lo.page?'Go back to step 1.':U.lo.dtool?'Choose Hit.':
     U.pad!==goal.pad?'Tap pad '+(goal.pad+1)+'.':goal.hint);
   const action=goal ? goal.label+' '+goal.count+'/'+goal.total : repair==='cell.copyNotes'?'COPY NOTES':repair?'OPEN PATTERN':title;
   K.bevel3(x,y,w,h,K.isDrag(id),'amber');
   K.elide(id+'.title',x+5,y+8,w-10,(s?(U.help.step+1)+'/'+t.steps.length:'DONE')+' > '+action,'ink','small');
-  K.elide(id+'.hint',x+5,y+19,w-10,H.stepReady()?(s?.done && G.tw(s.done,'small')<=w-10?s.done:'Done. Choose Next.'):U.help.mistake || correction || hint,'ink','small');
+  K.elide(id+'.hint',x+5,y+19,w-10,H.stepReady()?(s?.done && G.tw(s.done,'small')<=w-10?s.done:'Done. Choose Next.'):U.help.mistake || notes?.hint || correction || hint,'ink','small');
   if (!s) actions.push(['file.saveAs',{checkName:true}]);
   else if (s.page && s.page!=='vid') {
     actions.push(['lo.view',{page:s.page,v:s.page==='notes'?'grid':s.page==='files'?'disks':'song'}]);
