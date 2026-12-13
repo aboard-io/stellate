@@ -55,7 +55,7 @@
     {
       "name": "THE ROLL",
       "where": "the middle of the page, on a track of notes",
-      "text": "The keys run down the left (click one to hear it) and the steps run across. With DRAW, drag on empty space to draw a note, click a note to remove it, drag a note to move it, or drag its end to lengthen it. With SELECT, click or drag a box to select. With SUB, drag a box to make a SUB. On a singing track, click a word above a note to type it.",
+      "text": "Click a key to hear it. In DRAW, drag to add a note. Click to erase it. Drag its body to move it or its end to resize it. Box notes with SELECT or make a loop with SUB. Click a word to edit it. In touch EDIT, left and right move a selection one step. BEAT moves it one beat. SHORT and LONG move only the ends.",
       "cmds": ["note.add", "note.remove", "note.edit", "sel.set", "sel.toggle", "sel.move", "sel.length", "sub.add", "sub.resize", "sub.move", "words.edit", "note.word", "roll.scrollx"]
     },
     {

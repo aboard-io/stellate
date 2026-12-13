@@ -2221,6 +2221,41 @@ module.exports = (H, assert) => {
   });
 
   // (the touch walk reaches these by chance, and its path moves with every page added: here they are reached for sure)
+  T['lo-res: Edit moves by a beat on each division and distinguishes length from position'] = () => lores(async()=>{
+    const song=V.clone(M.song), t=U.track;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      V.selectTrack(2); C.exec('lo.tab',{tab:'notes'}); view('notes','edit');
+      C.exec('note.add',{notes:[{s:0,n:60,l:2}]}); C.exec('sel.all');
+      U.lo.scr['lo.n.ed']={y:0,v:0,max:2000};
+      const action=(cmd,key,value)=>{
+        H.frames(2);
+        const h=K.hits.find(r=>r.cmd===cmd && r.args?.[key]===value);
+        assert(h,cmd+' '+value);
+        tap(...H.center(h));
+      };
+      const note=()=>V.pattern().notes[0];
+      for (const [value,steps] of [2,4,8,3,6].entries()) {
+        C.exec('track.div',{value});
+        for (const d of [1,-1]) {
+          assert.strictEqual(C.iconOf('sel.nudge',{ds:d*steps}),d>0?'noteLater':'noteEarlier');
+          assert.strictEqual(C.iconOf('sel.move',{ds:d*steps,dn:0}),d>0?'noteLater':'noteEarlier');
+          assert(C.tipOf('sel.move',{ds:d*steps,dn:0}).includes(steps+' steps'));
+          action('sel.move','ds',d*steps);
+          assert.strictEqual(note().s,d>0?steps:0);
+          assert.strictEqual(note().l,2);
+        }
+      }
+      action('sel.nudge','ds',1);
+      for(const d of [-1,1]) {
+        assert.strictEqual(C.iconOf('sel.length',{dl:d}),d<0?'noteShorten':'noteLengthen');
+        action('sel.length','dl',d);
+        assert.strictEqual(note().l,d<0?1:2);
+        assert.strictEqual(note().s,1);
+      }
+      C.exec('edit.undo'); assert.strictEqual(note().l,1);
+    } finally { V.setSong(song); V.selectTrack(t); U.roll.sel=[]; }
+  });
   T['lo-res: by a finger, STEPS (a tie, a slide, an accent, a gate) and EDIT (JOIN, the velocity bar); undo'] = async () => {
     const start = json();
     await lores(async () => {

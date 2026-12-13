@@ -90,3 +90,30 @@ export const icons = {
     24:p=>p.rect(2,4,9,6,'#').rect(13,4,9,6,'#').rect(2,14,20,6,'#'),
   },
 };
+
+// Time moves the whole block. Duration leaves the attack on its rail.
+function shift(p,n,later) {
+  const k=n/12;
+  const r=(x,y,w,h)=>p.rect((later?x:12-x-w)*k,y*k,w*k,h*k,'#');
+  r(1,1,7,3);
+  const inset=k-1;
+  p.rect(inset,7*k-inset,12*k-2*inset,2*k,'#');
+  for (let i=0;i<3*k;i++) {
+    const x=7*k+i-inset;
+    for (const y of [5*k+i,10*k-i]) p.rect(later?x:12*k-x-2*k,y-inset,2*k,2*k,'#');
+  }
+  return p;
+}
+function duration(p,n,more) {
+  const k=n/12;
+  p.rect(k,k,2*k,10*k,'#').rect(3*k,7*k,(more?8:5)*k,4*k,'#');
+  p.rect(5*k,2*k,6*k,2*k,'#');
+  if(more) p.rect(7*k,k-1,2*k,6*k-1,'#');
+  return p;
+}
+for (const [key,is,draw,positive] of [
+  ['noteEarlier','a note sliding left to play earlier',shift,false],
+  ['noteLater','a note sliding right to play later',shift,true],
+  ['noteShorten','a minus above a shorter note with its start fixed',duration,false],
+  ['noteLengthen','a plus above a longer note with its start fixed',duration,true]
+]) icons[key]={preferred:true,is,12:p=>draw(p,12,positive),24:p=>draw(p,24,positive)};

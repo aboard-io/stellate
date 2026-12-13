@@ -452,10 +452,15 @@ function edit(r) {
     const width=Math.floor((w-K.SB()-count*LO.GAP)/count);
     return B(cmd,{},G.tw(word,'small')+19<=width ? word : short,C.iconOf(cmd));
   };
+  const beat=window.S88App.arrangeParts.stepsPerBar(V.tr().div)/4;
+  /** @param {string} cmd @param {CommandArgs} args */
+  const editButton=(cmd,args,label='')=>B(cmd,args,label,C.iconOf(cmd,args));
   LO.form('lo.n.ed', { x: r.x + 2, y: r.y + 29, w: r.w - 4, h: r.h - 30 }, [
     { row: [B('roll.draw', {}, 'DRAW', 'pencil'), B('roll.select', {}, 'SELECT', C.iconOf('roll.select')), B('sel.all', {}, 'ALL'), B('sel.none', {}, 'NONE')] },
-    { row: [B('sel.nudge', { ds: -1 }, '', 'left'), B('sel.nudge', { ds: 1 }, '', 'right'), B('sel.nudge', { dn: -1 }, '', 'down'), B('sel.nudge', { dn: 1 }, '', 'up'), B('sel.nudge', { dn: -12 }, 'OCT-'), B('sel.nudge', { dn: 12 }, 'OCT+')] },
-    { row: [B('sel.length', { dl: -1 }, 'SHORTER'), B('sel.length', { dl: 1 }, 'LONGER'), B('sel.move', { ds: 4, dn: 0 }, '+1 BEAT'), tool('sel.quantize', 'SNAP', 4)] },
+    { row: [editButton('sel.nudge',{ds:-1}),editButton('sel.nudge',{ds:1}),editButton('sel.nudge',{dn:-1}),editButton('sel.nudge',{dn:1}),
+      B('sel.nudge',{dn:-12},'OCT-'),B('sel.nudge',{dn:12},'OCT+')] },
+    { row: [editButton('sel.length',{dl:-1},'SHORT'),editButton('sel.length',{dl:1},'LONG'),
+      editButton('sel.move',{ds:-beat,dn:0},'BEAT'),editButton('sel.move',{ds:beat,dn:0},'BEAT'),tool('sel.quantize','SNAP')] },
     { row: [tool('sel.copy', 'COPY', 4), tool('sel.cut', 'CUT', 4), tool('sel.paste', 'PASTE', 4), tool('sel.dup', 'DUP', 4)] },
     { row: [tool('sel.delete', 'DELETE',5,'DEL'), tool('sel.flip', 'FLIP'), tool('sel.reverse', 'REVERSE',5,'REV'), tool('sel.split', 'SPLIT'), tool('sel.join', 'JOIN')] },
     { row: [transposeButton(-1), transposeButton(1), B('words.open', {}, 'LYRIC', 'pVoice')] },
