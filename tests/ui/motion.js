@@ -14,8 +14,8 @@ module.exports = (H, assert) => {
   T['motion: a scene from commands alone: shapes, keys at the cursor, tweens, a path; its frames change over time; undo takes a step back'] = async () => {
     const sc0 = fresh(0); assert(sc0 && sc0.shapes.length === 0 && sc0.bars === 2, 'an empty scene of two bars');
     assert.strictEqual(C.exec('motion.key', {}), false, 'no shape, no key');
-    C.exec('motion.add', { kind: 'TEXT', text: 'tonight', y: 60, col: 5 }); C.exec('motion.add', { kind: 'BOX', w: 40, h: 20, x: 40, y: 150 });
-    let sc = MA.scene(M.song); assert.deepStrictEqual(sc.shapes.map(s => s.kind), ['TEXT', 'BOX']); assert.strictEqual(sc.shapes[0].text, 'TONIGHT'); assert.strictEqual(MA.sel(M.song), 1, 'the new shape is picked');
+    C.exec('motion.add', { kind: 'TEXT', text: 'Tonight', y: 60, col: 5 }); C.exec('motion.add', { kind: 'BOX', w: 40, h: 20, x: 40, y: 150 });
+    let sc = MA.scene(M.song); assert.deepStrictEqual(sc.shapes.map(s => s.kind), ['TEXT', 'BOX']); assert.strictEqual(sc.shapes[0].text, 'Tonight', 'editable captions preserve typed case'); assert.strictEqual(MA.sel(M.song), 1, 'the new shape is picked');
     C.exec('motion.at', { value: 16 }); C.exec('motion.key', { x: 280 }); C.exec('motion.ease', { value: MO.EASES.indexOf('BOTH') });
     sc = MA.scene(M.song); assert.deepStrictEqual(sc.shapes[1].keys.map(k => [k.t, k.x, k.y]), [[0, 40, 150], [16, 280, 150]]); assert.strictEqual(sc.shapes[1].keys[1].ease, 'BOTH');
     C.exec('motion.at', { value: 8 }); assert.strictEqual(MA.poseNow(M.song).x, 160, 'half way at the cursor');
@@ -470,7 +470,9 @@ module.exports = (H, assert) => {
       const base=V.clone(M.song), n=window.S88Doc.history.length;
       H.page('vid'); C.exec('vid.view',{value:vid.VIEWS.indexOf('MOTION')}); H.frames(2);
       const labels=['PACIFIC 88','LAST TRAIN','NIGHT WATCH','HYPERSPACE'];
-      assert.deepStrictEqual(C.bind('motion.scene',{}).opts, labels.map((title,k)=>(k+1)+'  '+title));
+      const options=C.bind('motion.scene',{}).opts;
+      assert.deepStrictEqual(options.slice(0,4),labels.map((title,k)=>(k+1)+'  '+title));
+      assert.strictEqual(options[4],'5  EMPTY');
       lints('picture strip');
       labels.forEach((name,k)=>assert(H.hit('motion.scene.'+k).tip.includes(name)));
       assert(H.hit('motion.scene.0').tip.includes('CH 1 3'));

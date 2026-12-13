@@ -915,8 +915,7 @@ C.defs('global', [
         if (pending) await pending;
         const d=A.pictureDraft();
         if (!d?.revision || d.error) return;
-        const k=Array.from({length:A.motion.core.MAX_SCENES},(_,i)=>i).find(i=>!A.motion.scene(M.song,i));
-        if (k==null) { Host.say('Copy needs an empty scene in Motion'); return; }
+        const k=A.motion.nextScene(M.song);
         pending=buildPicture(d,k);
         return pending;
       }

@@ -205,7 +205,7 @@ function build(M) {
     env: obj({ on: bit(0), a: int(0, 120, 2), d: int(0, 120, 6), s: int(0, 255, 200), r: int(0, 120, 12) }), x: int(-320, 320, 0), y: int(-200, 200, 0), zoom: int(32, 1024, 256),
     // (43.8) WORDS: what it says (two lines at a '/'), its font and look (43.10); CLIP: the slot, its loop, back and forth; the followers: what starts the envelope
     // (the track's notes, or also each syllable it sings), and the track's level on the opacity
-    text: str(49, ''), font: oneOf(['SANS', 'WIDE', 'SERIF', 'PIXEL', 'NEWS', 'ROUND', 'SCRIPT', 'TECHNO', 'SLAB', 'TERMINAL', 'SPORT', 'STENCIL', 'BLOCK', 'DOTS', 'OUTLINE', 'STRIPES', 'SLANT', 'SHADOW', 'BUBBLE', 'TALL'], 'SANS'), look: oneOf(['CHROME', 'AIRBRUSH', 'NEON', 'SOLID'], 'CHROME'), clip: int(0, 7, 0), loopA: int(0, 63, 0), loopB: int(0, 64, 0), ping: bit(0), trig: oneOf(['NOTES', 'SYLLABLES'], 'NOTES'), level: bit(0),
+    text: str(49, ''), font: oneOf(['SANS', 'WIDE', 'SERIF', 'PIXEL', 'NEWS', 'ROUND', 'SCRIPT', 'TECHNO', 'SLAB', 'TERMINAL', 'SPORT', 'STENCIL', 'BLOCK', 'DOTS', 'OUTLINE', 'STRIPES', 'SLANT', 'SHADOW', 'BUBBLE', 'TALL'], 'SANS'), look: oneOf(['CHROME', 'AIRBRUSH', 'NEON', 'SOLID'], 'CHROME'), clip: int(0, 2147483647, 0), loopA: int(0, 63, 0), loopB: int(0, 64, 0), ping: bit(0), trig: oneOf(['NOTES', 'SYLLABLES'], 'NOTES'), level: bit(0),
     k: arr(int(0, 255, 0), 0, 8), // (43.15) its source page's settings, 0 each the generator's own
     // (43.19) the DVE: the channel turned about X, Y and Z, in degrees (all 0: flat), seen from EYE pixels in front
     rotX: int(-360, 360, 0), rotY: int(-360, 360, 0), rotZ: int(-360, 360, 0), eye: int(64, 1024, 256),
@@ -216,7 +216,7 @@ function build(M) {
   S.vidMaster = obj({ trails: int(0, 255, 0), echo: int(0, 60, 0), echoMix: int(0, 255, 128), strobe: int(0, 4, 0), pulse: int(0, 3, 0), depth: int(0, 64, 32), scan: int(0, 255, 0),
     screen: oneOf(['SHARP', 'SOFT', 'TV'], 'SHARP'), aa: oneOf(['OFF', 'LOW', 'HIGH'], 'LOW') }); // (aa: ANTIALIAS, 43.36: the chip smooths the picture's edges)
   // a cue (43.8, the video lane): at a bar, a channel cut or wiped in or out over beats, a wipe from the pattern generator's 372
-  S.vidCue = obj({ slot: int(-1, 7, -1), bar: int(0, 999, 0), ch: int(0, 3, 0), do: oneOf(['CUT IN', 'CUT OUT', 'WIPE IN', 'WIPE OUT', 'WORDS'], 'CUT IN'), wipe: int(-2, 371, 0), beats: int(1, 64, 4),
+  S.vidCue = obj({ slot: int(-1, 2147483647, -1), bar: int(0, 999, 0), ch: int(0, 3, 0), do: oneOf(['CUT IN', 'CUT OUT', 'WIPE IN', 'WIPE OUT', 'WORDS'], 'CUT IN'), wipe: int(-2, 371, 0), beats: int(1, 64, 4),
     // (43.10) the wipe's edge: SOFT, BORDER in one of eight colours, REVERSE
     soft: int(0, 64, 0), border: int(0, 32, 0), bcol: int(0, 7, 0), rev: bit(0),
     // (text on a cue) WORDS: from its bar the channel says text, until its next WORDS cue ('' gives it back its own)
@@ -243,13 +243,16 @@ function build(M) {
     data: str(64, ''), chart: oneOf(['PIE', 'BARS', 'LINE', 'AREA'], 'PIE'), pull: int(0, 8, 1) }, { req: ['kind', 'keys'] });
   S.motScene = obj({
     panel: obj({ src: str(20000, ''), controls: arr(panelControl, 0, 6) }, { req: ['src', 'controls'] }),
-    name: str(16, 'SCENE'), slot: int(0, 7, 7), bars: int(1, 16, 2), loop: bit(1), bg: int(0, 255, 0), track: int(-1, 15, -1), shapes: arr(S.motShape, 0, 16),
+    // Addresses 0..7 use a Paint backing. Higher addresses identify
+    // independent scenes whose palette travels with the display list.
+    pal: arr(int(0,4095,0),256,256),
+    name: str(16, 'SCENE'), slot: int(0, 2147483647, 7), bars: int(1, 16, 2), loop: bit(1), bg: int(0, 255, 0), track: int(-1, 15, -1), shapes: arr(S.motShape, 0, 16),
     cam: obj({ yaw: int(-360, 360, 0), pitch: int(-90, 90, 0), eye: int(64, 4000, 400) }), lights: arr(obj({ az: int(-360, 360, 0), el: int(-90, 90, 0), level: int(0, 100, 0) }), 2, 2), amb: int(0, 100, 20),
     // (43.34) the camera, the room and the lights keyed on the timeline: none, the scene's own above throughout
     camKeys: arr(obj({ t: int(0, 256, 0), ease: oneOf(['LINEAR', 'EASE IN', 'EASE OUT', 'BOTH', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'], 'LINEAR'), yaw: int(-360, 360, 0), pitch: int(-90, 90, 0), eye: int(64, 4000, 400),
       amb: int(0, 100, 20), az0: int(-360, 360, -40), el0: int(-90, 90, 40), level0: int(0, 100, 80), az1: int(-360, 360, 120), el1: int(-90, 90, 10), level1: int(0, 100, 0) }, { req: ['t'] }), 0, 32) }, { req: ['shapes'] });
   // v: the channels' order (43.2): 2, channel 1 on top (a song without it, from before, had 4 on top: S.vidTop turns it round)
-  S.video = obj({ v: int(1, 2, 2), fps: oneOf([30, 25], 30), wide: bit(0), channels: arr(S.vidChannel, 4, 4), master: nul(S.vidMaster), cues: arr(S.vidCue, 0, 64), clips: arr(nul(S.vidClip), 0, 8), motion: arr(nul(S.motScene), 0, 4),
+  S.video = obj({ v: int(1, 2, 2), fps: oneOf([30, 25], 30), wide: bit(0), channels: arr(S.vidChannel, 4, 4), master: nul(S.vidMaster), cues: arr(S.vidCue, 0, 8000), clips: arr(nul(S.vidClip), 0, 8), motion: arr(nul(S.motScene), 0, 2147483647),
     kara: nul(obj({ on: bit(0), t: int(-1, 15, -1), bars: bit(1) })) }); // karaoke: the lines of the track that sings, over the picture
   S.song = obj({
     v: int(1, 4, 4), name: str(24, 'UNTITLED'), id: str(64, ''), bpm: num(20, 300, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),

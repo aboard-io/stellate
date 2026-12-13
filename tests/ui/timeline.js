@@ -212,6 +212,66 @@ module.exports = (H, assert) => {
       assert.strictEqual(vid.chan(M.song,0).clip,0);
     } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
   };
+  T['timeline: forty scenes share chip memory across four layers and reopen with distinct palettes'] = async () => {
+    const start=V.clone(M.song), ma=window.S88App.motion, ui={...vid.ui()}, cursor={...ma.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js'));
+      vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true});
+      H.page('vid'); await vid.load(); await H.tick(2);
+      const ids=[];
+      for (let k=0;k<40;k++) {
+        C.exec('motion.scene',{value:k});
+        C.exec('motion.new',{independent:1,palette:[[1,k%16,Math.floor(k/16),12]]});
+        C.exec('motion.bg',{value:1});
+        C.exec('motion.add',{kind:'BOX',x:40+k*5});
+        const scene=ma.scene(M.song,k);
+        assert(scene && scene.slot>=vid.CLIP_SLOTS,'scene '+k);
+        ids.push(scene.slot);
+        C.exec('vid.place',{bar:k,ch:0,slot:scene.slot});
+      }
+      C.exec('motion.name',{value:'Last Light'});
+      ids.forEach((slot,k)=>C.exec('vid.place',{bar:79-k,ch:0,slot}));
+      assert.strictEqual(vid.cues(M.song).length,80);
+      assert.strictEqual(new Set(ids).size,40);
+      assert.strictEqual(vid.clips(M.song).filter(Boolean).length,0);
+      assert.strictEqual(ma.pictureSlots(M.song).length,40);
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('MOTION')}); H.frames(2);
+      assert(H.hit('motion.scene.39'));
+      H.clickId('motion.page.0'); H.frames(2); assert(H.hit('motion.scene.35'));
+      H.clickId('motion.page.1'); H.frames(2); assert(H.hit('motion.scene.36'));
+      for (let ch=1;ch<4;ch++) C.exec('vid.layer',{ch,slot:ids[ch]});
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      C.exec('vid.solo',{ch:0});
+      assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+      const seek=k=>{ C.exec('vid.scrub',{step:k*16}); vid.step(4); return vid.checksum(); };
+      const frames=ids.map((_,k)=>seek(k));
+      assert.strictEqual(new Set(frames).size,40,'forty palette changes reach the chip');
+      const disk=await H.L.songPNG('FORTY');
+      V.setSong(await H.L.songFromPNG(disk)); H.frames(2);
+      assert.strictEqual(ma.sceneTitle(ma.scene(M.song,39)),'Last Light');
+      assert.strictEqual(ma.sceneRoute(M.song,39),'2 CLIPS');
+      for (let k=79;k>=0;k--) assert.strictEqual(seek(k),frames[k<40?k:79-k],'reopen '+k);
+      C.exec('vid.solo',{ch:0});
+      seek(39);
+      for (let ch=0;ch<4;ch++) {
+        const scene=ma.scene(M.song,ch||39);
+        assert.strictEqual(vid.pictureAt(M.song,ch,39*16).clip,scene.slot);
+        assert.deepStrictEqual(window.S88Vse.sceneDraw(vid.CLIP_SLOTS+ch,0).px,ma.render(M.song,ch||39,0).px);
+      }
+      C.exec('motion.scene',{value:22}); C.exec('motion.remove');
+      C.exec('motion.new',{independent:1}); C.exec('solid.add',{kind:'CUBE'});
+      assert.notStrictEqual(ma.scene(M.song,22).slot,ids[22]);
+      assert.strictEqual(ma.slotScene(M.song,ids[22]),-1,'a deleted scene cannot redirect its cuts');
+      const program='motion.new independent=1 palette=[[1,12,4,3]]\nmotion.add kind="BOX"';
+      const draft=await ma.draft(program,M.song,40);
+      assert(draft.result.ok,draft.result.error);
+      const sc=ma.scene(draft.song,40);
+      assert(sc.slot>=8 && !ids.includes(sc.slot));
+      assert.strictEqual(ma.palOf(draft.song,sc)[1],0xc43);
+      assert.strictEqual(vid.clips(draft.song).filter(Boolean).length,0);
+    } finally { V.setSong(start); Object.assign(ma.ui(),cursor); H.U.vid=ui; H.frames(2); }
+  };
   T['timeline: animated slots show their own frames, open at the chosen beat and leave cues alone'] = async () => {
     const start = V.clone(M.song), ma = window.S88App.motion;
     try {

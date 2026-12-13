@@ -159,15 +159,15 @@ function timelineView(c, s) {
 function sceneMenu() {
   const ma=window.S88App.motion, s=M.song, items=/** @type {MenuItem[]} */([]);
   const open=(/** @type {string} */ key)=>C.exec('vid.view',{value:vid.VIEWS.indexOf(key)});
-  const empty=Array.from({length:ma.core.MAX_SCENES},(_,i)=>i).find(i=>!ma.scene(s,i));
+  const empty=ma.nextScene(s);
   const slot=Array.from({length:vid.CLIP_SLOTS},(_,i)=>i).find(i=>!vid.clips(s)[i] && !ma.scenes(s).some((/** @type {MotionScene|null} */ sc)=>sc?.slot===i));
   for (const kind of ['PAINT','MOTION','SOLID']) {
-    items.push({label:'NEW '+(kind==='SOLID'?'3D':kind),icon:'plus',disabled:slot==null || (kind!=='PAINT' && empty==null),
+    items.push({label:'NEW '+(kind==='SOLID'?'3D':kind),icon:'plus',disabled:kind==='PAINT' && slot==null,
       act:()=>{
         if (kind==='PAINT') C.exec('paint.slot',{value:slot});
         else {
           C.exec('motion.scene',{value:empty});
-          C.exec('motion.new',{slot}); C.exec('motion.tab',{key:'SCENE'});
+          C.exec('motion.new',{independent:1}); C.exec('motion.tab',{key:'SCENE'});
           if (kind==='SOLID') C.exec('solid.lib',{on:0});
         }
         open(kind);
@@ -349,11 +349,12 @@ function timeline(x, y, w, h, s) {
           ?? (!left ? picture.find(({q})=>/IN$/.test(q.do) && q.bar===b) : undefined);
         const bar = hit?.q.bar ?? edge;
         const grip = Math.min(12,Math.floor((b-a)*bw/2));
-        if (grip<2) continue;
+        // At overview scale the boundary itself is the drag target.
+        if (grip<7) continue;
         const x0 = left ? xx : xx-grip, cy = Math.round(ry+rowH/2);
         G.fill(x0,cy-8,grip,16,'ink');
         G.fill(x0+1,cy-7,grip-2,14,hit && ui.cue===hit.k ? 'amber' : 'g12');
-        if (grip>=7) for (const dy of [-4,0,4]) G.fill(x0+Math.floor(grip/2)-1,cy+dy-1,2,2,'ink');
+        for (const dy of [-4,0,4]) G.fill(x0+Math.floor(grip/2)-1,cy+dy-1,2,2,'ink');
         const pad = Math.min(5,Math.floor(bw/3));
         const hx = Math.max(gx,x0-(left ? pad : 3)), right = Math.min(gx+gw,x0+grip+(left ? 3 : pad));
         K.region(hx,ry+2,right-hx,rowH-4,{id:'vid.tl.trim'+i+'.'+j+(left?'.in':'.out'),float:true,cursor:'ew',
@@ -408,7 +409,7 @@ function timeline(x, y, w, h, s) {
 function pictureMenu(s,i,bar) {
   const ma=window.S88App.motion;
   const items=/** @type {MenuItem[]} */([]);
-  for (let slot=0;slot<vid.CLIP_SLOTS;slot++) {
+  for (const slot of ma.pictureSlots(s)) {
     const index=ma.slotScene(s,slot), sc=index<0?null:ma.scene(s,index), clip=vid.clips(s)[slot];
     if (!sc && !clip) continue;
     const solid=sc?.shapes.some((/** @type {MotionShape} */ sh)=>ma.core.isSolid(sh.kind));
@@ -575,6 +576,13 @@ function extras(i, x, y, w, s, gen) {
     K.pick('vid.font' + i, q[1][0], y, q[1][1], 18, bind('vid.font', { ch: i }, { label: null, opts: vid.FONTS }));
     K.pick('vid.look' + i, q[2][0], y, q[2][1], 18, bind('vid.look', { ch: i }, { label: null, opts: vid.LOOKS }));
   } else if (gen === 'CLIP') {
+    const slot=vid.chan(s,i).clip;
+    if (slot>=vid.CLIP_SLOTS) {
+      const ma=window.S88App.motion, index=ma.slotScene(s,slot);
+      K.menuButton('vid.picture'+i,x,y,w,18,{cmd:'vid.scenes',icon:'filmMotion',menuW:264,
+        label:index<0?'CHOOSE SCENE':ma.sceneTitle(ma.scene(s,index)),items:()=>pictureMenu(s,i)});
+      return;
+    }
     const q = K.cols(x, w, ['1fr', 64, 64, 22], 4);
     K.pick('vid.clip' + i, q[0][0], y, q[0][1], 18, bind('vid.clip', { ch: i }, { label: null, opts: SLOTS.map(k => slotName(s, k)) }));
     K.field('vid.loopA' + i, q[1][0], y, q[1][1], 18, bind('vid.loopA', { ch: i }, { label: null }));

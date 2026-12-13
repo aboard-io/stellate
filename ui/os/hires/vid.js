@@ -142,14 +142,18 @@ function sendClip(b,slot,c) {
   const frames=blank?.blank ? blank.frames : vid.clipFrames(c);
   b.clip(slot,c && frames ? {pal:c.pal,frames,cycle:c.cycle} : null);
 }
-const loadClips = (/** @type {Song} */ s) => {
+// Paint and sprite addresses stay fixed. Each distinct independent
+// scene currently on a layer gets one chip address for this frame.
+/** @param {Song} s @param {number[]} active */
+const loadClips = (s,active) => {
   if (!clipsIn) { clipsIn = []; scenesIn = []; }
-  for (let slot = 0; slot < vid.CLIP_SLOTS; ++slot) {
-    const lv = vid.liveScene ? vid.liveScene(s, slot) : null; // (a slot a scene plays into: its own clip, or a blank one for the palette; the chip draws the scene over it)
+  for (let slot=0;slot<vid.CLIP_SLOTS+active.length;slot++) {
+    const id=slot<vid.CLIP_SLOTS ? slot : active[slot-vid.CLIP_SLOTS];
+    const lv=vid.liveScene?.(s,id); // (a slot a scene plays into: its own clip, or a blank one for the palette; the chip draws the scene over it)
     const list = lv ? lv.list : null;
     if ((scenesIn[slot] || null) !== list) { scenesIn[slot] = list; X.scene(slot, list); }
     if (lv) X.sceneTime(slot, lv.t);
-    const c = /** @type {VidClip | null} */ (lv ? lv.clip : vid.clips(s)[slot] || null); if (slot < clipsIn.length && clipsIn[slot] === c) continue; while (clipsIn.length <= slot) clipsIn.push(null);
+    const c = /** @type {VidClip | null} */ (lv ? lv.clip : vid.clips(s)[id] || null); if (slot < clipsIn.length && clipsIn[slot] === c) continue; while (clipsIn.length <= slot) clipsIn.push(null);
     const was = clipsIn[slot]; clipsIn[slot] = c;
     const be = X.backend();
     if (c && was && be && be.cycle && !(/** @type {any} */ (c)).blank && was.data === c.data && was.fd === c.fd && was.n === c.n && was.pal === c.pal) { be.cycle(slot, c.cycle); continue; }
@@ -205,7 +209,8 @@ vid.pixelFrame=async (s,plan,startFrame=0)=>{
   c.k=Object.assign(vid.knobs(s,i),plan.knobs);
   if (testCard) c.k[4]=1; // BARS mode 1 fills the frame with stationary colour bars.
   for (let j=0;j<4;j++) b.set(j,P.MUTE,j===i?0:1);
-  sourceRegisters((p,x)=>b.set(i,p,x),c,c.speed);
+  const address=Math.min(c.clip,vid.CLIP_SLOTS);
+  sourceRegisters((p,x)=>b.set(i,p,x),{...c,clip:address},c.speed);
   b.set(i,P.FADER,255); b.set(i,P.SOLO,1); b.set(i,P.LEVEL,255);
   b.master(MS.AA,Math.max(0,vid.AAS.indexOf(vid.master(s).aa)));
   const code=window.S88Pix.encode(plan.program);
@@ -216,8 +221,8 @@ vid.pixelFrame=async (s,plan,startFrame=0)=>{
   } else if (c.gen==='CLIP') {
     const clip=scene?.clip || vid.clips(s)[c.clip];
     if (!clip) throw new Error('Choose a clip on channel '+(i+1));
-    sendClip(b,c.clip,clip);
-    if (scene && !b.scene?.(c.clip,scene.list)) throw new Error('The chip refused the scene.');
+    sendClip(b,address,clip);
+    if (scene && !b.scene?.(address,scene.list)) throw new Error('The chip refused the scene.');
     b.master(MS.TEMPO,Math.round((s.bpm||120)*100));
   } else if (c.gen==='WORDS') {
     const text=vid.textOf(s,i,false,0);
@@ -234,7 +239,7 @@ vid.pixelFrame=async (s,plan,startFrame=0)=>{
       b.set(i,P.WIPE,-2);
       b.set(i,P.WIPE_POS,Math.round(256*Math.max(0,Math.min(1,phase/1000,(2500-phase)/1000))));
     }
-    if (scene) b.sceneTime?.(c.clip,scene.t+Math.floor(tick*period*(s.bpm||120)*256/15000));
+    if (scene) b.sceneTime?.(address,scene.t+Math.floor(tick*period*(s.bpm||120)*256/15000));
     const drawn=b.tick();
     if (drawn) shown=tick;
     tick++;
@@ -267,15 +272,20 @@ vid.pixelFrame=async (s,plan,startFrame=0)=>{
 const push = (/** @type {Song} */ s0) => {
   const s = vid.override ? Object.assign({}, s0, { video: vid.override }) : s0;
   const preview = vid.previewStep(), v = vid.of(s), play = playing() || !!vid.override || preview != null, pos = preview ?? posNow();
+  const active=/** @type {number[]} */ ([]);
   for (let i = 0; i < 4; ++i) {
     const c = play && !vid.override ? vid.pictureAt(s,i,pos) : vid.chan(s,i);
     const e = Object.assign({ on: 0, a: 2, d: 6, s: 200, r: 12 }, c.env), set = (/** @type {number} */ p, /** @type {number} */ x) => chip().set(i, p, x | 0);
     // VIDEO's destinations (spec 15.1): what the tracks' routes and lanes move on this channel, added to its own values
     const mv = M.vidMod, mo = (/** @type {number} */ q) => mv ? mv[i * 8 + q] || 0 : 0, cl = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
+    const beats = c.gen === 'CLIP' ? vid.clips(s)[c.clip]?.beats || 0 : 0;
+    if (c.gen==='CLIP' && c.clip>=vid.CLIP_SLOTS) {
+      if (!active.includes(c.clip)) active.push(c.clip);
+      c.clip=vid.CLIP_SLOTS+active.indexOf(c.clip);
+    }
     sourceRegisters(set,c,cl(c.speed + mo(7), 0, 255)); set(P.FADER, cl(c.fader + mo(0), 0, 255));
     set(P.MUTE, c.mute); set(P.SOLO, c.solo);
     set(P.ENV_ON, e.on); set(P.A, e.a); set(P.D, e.d); set(P.S, e.s); set(P.R, e.r); set(P.X, cl(c.x + mo(2), -320, 320)); set(P.Y, cl(c.y + mo(3), -200, 200)); set(P.ZOOM, cl(c.zoom + mo(1), 32, 1024));
-    const beats = c.gen === 'CLIP' ? vid.clips(s)[c.clip]?.beats || 0 : 0;
     set(P.CLIP_BEATS, beats);
     set(P.SONG_STEP, beats && play && !vid.override ? Math.floor(pos * 256) : -1);
     // the DVE (43.19): the song's degrees as the chip's 1024ths of a turn (the nearest, a half up: S88Dve.deg's rule)
@@ -318,7 +328,7 @@ const push = (/** @type {Song} */ s0) => {
   const dmiss = vid.diskMissing(s);
   if (dmiss.length && diskWarned !== s) { diskWarned = s; window.S88Host.say('This song uses ' + vid.DISK.name + ' (' + dmiss.join(', ') + '). It is out: SANS instead'); }
   if (!dmiss.length && diskWarned === s) diskWarned = null;
-  loadClips(s);
+  loadClips(s,active);
   return v.fps === 25 ? 25 : 30;
 };
 let barsSent = false;

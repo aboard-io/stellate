@@ -79,10 +79,21 @@ V.sceneStill = (s, k, at) => {
   return strip.frames.get(at) || null;
 };
 V.sceneStrip = (x,y,w,h) => {
-  const s=M.song, cw=Math.floor((w+4)/MO.MAX_SCENES)-4;
+  const s=M.song, count=MO.SCENE_PAGE, start=Math.floor(MA.ui().scene/count)*count;
+  const next=start+count<=MA.scenes(s).length;
+  if (start || next) {
+    for (const forward of [false,true]) {
+      if (forward ? !next : !start) continue;
+      K.button('motion.page.'+Number(forward),forward?x+w-21:x,y,21,h,{
+        cmd:'motion.scene',args:{value:forward?start+count:start-1},label:forward?'>':'<',icon:null,
+        tip:forward?'Next four scenes':'Previous four scenes'});
+    }
+    x+=24; w-=48;
+  }
+  const cw=Math.floor((w+4)/count)-4;
   const tw=Math.min(76,Math.floor((h-10)*1.6)), th=Math.floor(tw/1.6);
-  for (let k=0;k<MO.MAX_SCENES;k++) {
-    const id='motion.scene.'+k, left=x+k*(cw+4), active=MA.ui().scene===k;
+  for (let k=start;k<start+count;k++) {
+    const id='motion.scene.'+k, left=x+(k-start)*(cw+4), active=MA.ui().scene===k;
     const sc=MA.scene(s,k), title=sc ? MA.sceneTitle(sc) : 'EMPTY';
     const still=V.sceneStill(s,k,sc ? MO.len(sc)/4 : 0);
     const status=sc ? MA.sceneRoute(s,k) : 'NEW SCENE';
@@ -337,7 +348,10 @@ function panel(solid, x, y, w, h) {
   }
   const meter=vid.meter(), end=x+w-6;
   const load=meter ? Math.round(meter.next/meter.budget*100)+'%  '+Math.round(meter.rate)+' FPS' : '—';
-  K.elide('motion.title',x+6,y+12,w-(sc?.panel?.src?194:120),heading,'ink','title');
+  if (sc && !sc.panel?.src) K.textField('motion.name',x+6,y+3,w-120,18,{
+    cmd:'motion.name',get:()=>sc.name,set:v=>C.exec('motion.name',{value:v}),
+    max:16,upper:false,font:'ui',tip:C.tipOf('motion.name')});
+  else K.elide('motion.title',x+6,y+12,w-(sc?.panel?.src?194:120),heading || 'NEW SCENE','ink','title');
   if (sc?.panel?.src) K.button('motion.script',end-178,y+3,70,18,{cmd:'spl.open',args:{name:'pictures/current',preview:true},
     label:'SCRIPT',font:'small',icon:'studyCode',tip:'Reopen this picture and its controls',click:()=>V.openPictureScript('pictures/current')});
   K.elide('vid.load',end-104,y+12,78,load,meter && meter.next>meter.budget?'recDk':'ink','small','center');
@@ -351,7 +365,7 @@ function panel(solid, x, y, w, h) {
     yy+=24;
   }
   if (!sc) {
-    K.button('motion.new', x + 6, yy, 130, 20, { cmd: 'motion.new', primary: true });
+    K.button('motion.new', x + 6, yy, 130, 20, { cmd: 'motion.new', args:{independent:1}, primary: true });
     K.label('motion.none1', x + 8, yy + 36, w - 16, 'POINT AT A LOOP TO WATCH IT MOVE.', 'g5', 'small');
     K.label('motion.none2', x + 8, yy + 50, w - 16, 'CLICK TO TRY IT IN SCRIPT. RUN TO KEEP IT.', 'g5', 'small');
     tabs(x, yy + 66, w, false);
@@ -442,8 +456,12 @@ function panel(solid, x, y, w, h) {
     K.button('motion.loop', cs[1][0], yy - 1, cs[1][1], 20, { cmd: 'motion.loop', label: 'LOOP', icon: undefined, font: 'small' });
     K.button('motion.remove', cs[2][0], yy - 1, cs[2][1], 20, { cmd: 'motion.remove', label: 'REMOVE', icon: undefined, font: 'small' }); }
   yy += 22;
-  K.label('motion.slotL', x + 8, yy + 9, 78, 'PLAYS INTO', 'ink', 'small');
-  { const sw = Math.floor((w - 98) / 8); for (let k = 0; k < 8; ++k) K.button('motion.slot.' + k, x + 90 + k * sw, yy, sw - 2, 18, { cmd: 'motion.slot', args: { value: k }, label: String(k + 1), on: (sc.slot | 0) === k, col: 'amber', font: 'small', tip: 'Drawn into slot ' + (k + 1) + ' of the clip memory as it plays' }); }
+  if (sc.slot>=vid.CLIP_SLOTS) {
+    K.elide('motion.independent',x+8,yy+9,w-16,'Use Scene at Bar in Sequence to place this scene.', 'ink','small');
+  } else {
+    K.label('motion.slotL', x + 8, yy + 9, 78, 'PLAYS INTO', 'ink', 'small');
+    { const sw = Math.floor((w - 98) / 8); for (let k = 0; k < 8; ++k) K.button('motion.slot.' + k, x + 90 + k * sw, yy, sw - 2, 18, { cmd: 'motion.slot', args: { value: k }, label: String(k + 1), on: (sc.slot | 0) === k, col: 'amber', font: 'small', tip: 'Drawn into slot ' + (k + 1) + ' of the clip memory as it plays' }); }
+  }
   yy += 22;
   K.label('motion.airL', x + 8, yy + 9, 78, 'ON CHANNEL', 'ink', 'small');
   for (let i = 0; i < 4; ++i) K.button('motion.air.' + i, x + 90 + i * 28, yy, 26, 18, { cmd: 'motion.air', args: { ch: i }, label: String(i + 1), font: 'small' });

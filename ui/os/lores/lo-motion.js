@@ -94,7 +94,7 @@ function rows(/** @type {boolean} */ solid, /** @type {number} */ w) {
   })}]);
   if (MA.tabNow(s) === 'CHANNEL') return out.concat(layerRows(w));
   out.push(pick('motion.scene', {}, ''));
-  if (!sc) return out.concat([btn('motion.new', {}, 'NEW SCENE'), { text: 'TAP A LOOP TO TRY IT IN SCRIPT.', col: 'g5' }]);
+  if (!sc) return out.concat([btn('motion.new', {independent:1}, 'NEW SCENE'), { text: 'TAP A LOOP TO TRY IT IN SCRIPT.', col: 'g5' }]);
   if (sc.panel?.src) out.push(btn('spl.picture',{scene:'open'},'CONTROLS',
     {icon:'pMix',tip:'Try the saved controls on the stage'}),btn('spl.open',{name:'pictures/current',preview:true},'SCRIPT',
     {icon:'studyCode',tip:'Reopen this picture and its controls',click:()=>V.openPictureScript('pictures/current')}));
@@ -113,7 +113,9 @@ function rows(/** @type {boolean} */ solid, /** @type {number} */ w) {
     if (sh.kind === 'CHART') out.push({ field: 'solid.data', args: {}, max: 64, upper: true }, btn('solid.grow', {}, 'GROW, A PIECE AT A TIME'));
     out.push({ head: 'ITS POSE AT THE CURSOR' }, ...MA.poseOf(sh).map((/** @type {any} */ q) => control('motion.pose', q)));
   }
-  out.push({ head: 'THE SCENE' }, bar('motion.bars', {}, 'BARS', 1, MO.MAX_BARS), btn('motion.loop', {}, 'LOOP'), pick('motion.slot', {}, 'PLAYS INTO'),
+  out.push({head:'THE SCENE'});
+  if (!sc.panel?.src) out.push({field:'motion.name',args:{},max:16,upper:false});
+  out.push(bar('motion.bars', {}, 'BARS', 1, MO.MAX_BARS), btn('motion.loop', {}, 'LOOP'), ...(sc.slot<A.vid.CLIP_SLOTS?[pick('motion.slot', {}, 'PLAYS INTO')]:[]),
     { text: 'ON CHANNEL', col: 'g5' }, ...rowsOf([0, 1, 2, 3].map(ch => btn('motion.air', { ch }, String(ch + 1))), w < 150 ? 2 : 4), pick('motion.track', {}, 'NOTES FROM'), bar('motion.bg', {}, 'BACKGROUND', 0, 255));
   if (solid) {
     out.push({ head: 'CAMERA AND LIGHTS' + (MA.camKeyed(s) ? ', KEYED' : '') }, { row: [btn('solid.camKey', {}, '+ CAM KEY'), btn('solid.camKeyDel', {}, '- CAM KEY')] }, pick('solid.camEase', {}, 'CAMERA TWEEN'), ...Object.keys(MA.CAM).map(key => bar('solid.cam', { key }, MA.CAM[key][0], MA.CAM[key][2], MA.CAM[key][3])), bar('solid.amb', {}, 'ROOM LIGHT', 0, 100));
@@ -139,7 +141,7 @@ LO.MOTION_COVERS = ['motion.*', 'vid.x', 'vid.y', 'vid.zoom', 'vid.eye', 'vid.ro
 LO.SOLID_COVERS = ['solid.*'];
 LO.PATHS = LO.PATHS || {};
 const SCENE = /** @type {any[]} */ ([['motion.tab', { key: 'SCENE' }], ['motion.new', {}]]), SHAPED = SCENE.concat([['motion.add', { kind: 'BOX' }]]), SOLID = SCENE.concat([['solid.lib', { on: 1 }], ['solid.folder', { value: 0 }], ['solid.add', { item: 'PRIMITIVES/CUBE' }]]);
-['motion.remove', 'motion.bars', 'motion.slot', 'motion.bg', 'motion.loop', 'motion.air', 'motion.track', 'motion.add', 'motion.at', 'solid.cam', 'solid.light', 'solid.amb', 'solid.lib', 'solid.import'].forEach(id => { LO.PATHS[id] = SCENE; });
+['motion.name','motion.remove', 'motion.bars', 'motion.slot', 'motion.bg', 'motion.loop', 'motion.air', 'motion.track', 'motion.add', 'motion.at', 'solid.cam', 'solid.light', 'solid.amb', 'solid.lib', 'solid.import'].forEach(id => { LO.PATHS[id] = SCENE; });
 ['solid.add', 'solid.folder', 'solid.find'].forEach(id => { LO.PATHS[id] = SCENE.concat([['solid.lib', { on: 1 }]]); });
 ['motion.pick', 'motion.del', 'motion.set', 'motion.key', 'motion.pose', 'motion.keyGo', 'motion.ease', 'motion.wait'].forEach(id => { LO.PATHS[id] = SHAPED; });
 const LAYER = /** @type {any[]} */ ([['motion.tab', { key: 'CHANNEL' }]]);

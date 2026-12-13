@@ -97,7 +97,7 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
       for (const [i,rgb] of colours) {
         if (revision.palette.has(i) && revision.palette.get(i)!==rgb) pal[i]=rgb;
       }
-      ctx.s=O.applyAll(ctx.s,PT.palOps(ctx.s,pal,revision.slot));
+      ctx.s=O.applyAll(ctx.s,scenePalette(ctx.s,k,revision.slot,pal));
     }
   } catch (e) { result.ok=false; result.error=/** @type {Error} */ (e).message; }
   return {result,song:ctx.s,colours,widgets:result.ok ? widgets : [],selection};
@@ -125,10 +125,18 @@ MA.sceneRoute = (s,k) => {
   if (!sc) return '';
   if (!sc.shapes.length) return 'NO SHAPES';
   if (slotConflict(s,sc)) return 'SLOT BUSY';
+  const uses=vid.cues(s).filter(q=>q.slot===sc.slot && /IN$/.test(q.do)).length;
+  if (uses) return uses+(uses===1?' CLIP':' CLIPS');
   const channels=MA.onAir(s,sc);
-  return channels.length ? 'CH '+channels.map(i=>i+1).join(' ') : 'NO CHANNEL';
+  return channels.length ? 'CH '+channels.map(i=>i+1).join(' ') : sc.slot>=vid.CLIP_SLOTS ? 'UNUSED' : 'NO CHANNEL';
 };
-MA.sceneNames = s => Array.from({length:MO.MAX_SCENES},(_,k)=>{
+MA.nextScene = s => {
+  const scenes=MA.scenes(s), hole=scenes.indexOf(null);
+  return hole<0 ? scenes.length : hole;
+};
+// Four thumbnails per page, with room to start a new page.
+const sceneCount = (/** @type {Song} */ s) => (Math.floor(MA.scenes(s).length/MO.SCENE_PAGE)+1)*MO.SCENE_PAGE;
+MA.sceneNames = s => Array.from({length:sceneCount(s)},(_,k)=>{
   const sc=MA.scene(s,k), name=sc ? MA.sceneTitle(sc) : 'EMPTY';
   return name==='SCENE '+(k+1) ? name : (k+1)+'  '+name;
 });
@@ -251,7 +259,7 @@ MA.render = (s, k, t) => {
   const own = backdrop(s,sc);
   return MO.render(sc, t, { type: MA.typeOptions(s,sc), notes: MA.notesOf(s, sc), sprite: (/** @type {number} */ slot) => slot === (sc.slot | 0) ? null : spriteOf(s)(slot), base: own || undefined });
 };
-MA.palOf = (s, sc) => { const c = PT.clip(s, sc.slot | 0); return c ? c.pal : defPal(); };
+MA.palOf = (s, sc) => { const c = PT.clip(s, sc.slot | 0); return c ? c.pal : sc.pal || defPal(); };
 /** @type {number[] | null} */ let dp = null;
 const defPal = () => dp || (dp = PT.defPal());
 // ======================================================================= on the air: a slot drawn a frame at a time
@@ -267,22 +275,41 @@ MA.cost = (s, k) => {
   const budget = MA.budget(s), fps = MA.fps(s);
   return { cost: r.cost, budget, fps, rate: MO.rate(r.cost, budget, fps), pixels: r.pixels, tris: r.tris, bytes: MO.bytes(sc), ram: vid.CLIP_RAM };
 };
-/** @type {Record<number, any>} */
-const blanks = {};
+/** @type {WeakMap<number[],any>} */
+const blanks = new WeakMap();
 // the scene that plays into a slot now (the first that does; null: the song's own clip): the chip draws it (43.33), a
 // frame each frame period it is free, over the slot's own clip's first frame (or a blank clip of the default palette,
 // loaded for its palette), at the song's place (stopped: the timeline's cursor, the scene shown; else its start). Its
 // list is made again only when the scene or its notes change; its cost is the frame's, so over the budget the chip
 // keeps a frame for as many frame periods as it cost: the rate drops, never a frame
 // The first nonempty scene in a slot supplies both the picture and the timeline.
-MA.slotScene = (s, slot) => MA.scenes(s).findIndex(sc => !!sc && (sc.slot | 0) === slot && sc.shapes.length > 0);
+const indexes = new WeakMap();
+/** @param {Song} s @returns {Map<number,number>} */
+function sceneIndex(s) {
+  const scenes=MA.scenes(s);
+  let index=indexes.get(scenes);
+  if (!index) {
+    index=new Map();
+    scenes.forEach((sc,k)=>{ if (sc?.shapes.length && !index.has(sc.slot)) index.set(sc.slot,k); });
+    indexes.set(scenes,index);
+  }
+  return index;
+}
+MA.slotScene = (s,slot) => sceneIndex(s).get(slot) ?? -1;
+MA.pictureSlots = s => Array.from(new Set([...sceneIndex(s).keys(),
+  ...vid.clips(s).flatMap((clip,k)=>clip?[k]:[])]));
 vid.liveScene = (s, slot) => {
   const k = MA.slotScene(s, slot); if (k < 0) return null;
   const sc = /** @type {MotionScene} */ (MA.scene(s, k)), play = vid.playing(), fps = MA.fps(s);
   const preview = vid.previewStep();
   let t = preview ?? (play ? MA.songTime(s) : (MA.ui().scene | 0) === k ? MA.at(s) : 0);
   if (play || preview != null) { const q = (s.bpm || 120) * 4 / 60 / fps; t = Math.floor(t / q) * q; } // (a frame period's worth of the song)
-  const own = PT.clip(s, slot), clip = own || blanks[slot] || (blanks[slot] = { blank: 1, n: 1, pal: defPal(), frames: [new Uint8Array(MO.W * MO.H)] });
+  const pal=MA.palOf(s,sc);
+  let clip=PT.clip(s,slot) || blanks.get(pal);
+  if (!clip) {
+    clip={blank:1,n:1,pal,frames:[new Uint8Array(MO.W*MO.H)]};
+    blanks.set(pal,clip);
+  }
   return { clip, list: MO.listOf(sc, { type: MA.typeOptions(s,sc), notes: MA.notesOf(s, sc), base: !!backdrop(s,sc) }).ints, t: Math.floor(t * 256) };
 };
 // the channels that play a scene's slot
@@ -461,8 +488,23 @@ const sceneNum = (/** @type {string} */ id, /** @type {'bars' | 'slot' | 'bg' | 
 // Paint selection. Only allocate a new palette over an unused slot.
 const freeSlot = (/** @type {Song} */ s, /** @type {number} */ i) =>
   !PT.clip(s,i) && !MA.scenes(s).some(sc=>sc && sc.slot===i);
+// Keep addresses referenced by cuts and layers reserved even after a
+// scene is removed. A new drawing must never appear in an old cut.
+function independentSlot(/** @type {Song} */ s) {
+  const used=new Set(MA.scenes(s).map(sc=>sc?.slot));
+  for (const q of vid.cues(s)) used.add(q.slot);
+  for (const c of vid.of(s).channels) used.add(c.clip);
+  let id=vid.CLIP_SLOTS;
+  while (used.has(id)) id++;
+  return id;
+}
 const sceneSlot = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) =>
-  a.slot!=null ? clamp(a.slot|0,0,7) : [7,6,5,4,3,2,1,0].find(i=>freeSlot(s,i)) ?? 0;
+  a.slot!=null ? Math.max(0,a.slot|0) : a.independent ? independentSlot(s) :
+    [7,6,5,4,3,2,1,0].find(i=>freeSlot(s,i)) ?? independentSlot(s);
+/** @param {Song} s @param {number} k @param {number} slot @param {number[]} pal */
+function scenePalette(s,k,slot,pal) {
+  return slot<vid.CLIP_SLOTS ? PT.palOps(s,pal,slot) : vid.setOps(s,['motion',k,'pal'],pal);
+}
 function paletteProblem(/** @type {CommandArgs['palette']} */ palette) {
   if (palette==null) return '';
   if (!Array.isArray(palette) || !palette.length || palette.length>256 ||
@@ -473,17 +515,19 @@ function paletteProblem(/** @type {CommandArgs['palette']} */ palette) {
 }
 function sceneProblem(/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) {
   if (has(c)) return 'Choose an empty scene in Motion first';
+  const slot=sceneSlot(c.s,a);
+  if (slot>=vid.CLIP_SLOTS && !freeSlot(c.s,slot)) return 'This scene identifier is in use';
   if (a.palette==null) return '';
   const problem=paletteProblem(a.palette);
   if (problem) return problem;
   if (!freeSlot(c.s,sceneSlot(c.s,a))) return 'Choose an unused slot for a new palette';
-  return PT.room(c.s) ? '' : 'A new palette needs room for one frame';
+  return slot>=vid.CLIP_SLOTS || PT.room(c.s) ? '' : 'A new palette needs room for one frame';
 }
 C.defs('vid', [
-  { id: 'motion.scene', args: { value: 'int' }, label: 'SCENE', noIcon: 'a choice', tip: 'Pick one of four scenes', on: (c, a) => (MA.ui().scene | 0) === (a.value | 0),
-    get: () => MA.ui().scene | 0, opts: () => MA.sceneNames(M.song), gen: (c, r) => ({ value: rnd(r, MO.MAX_SCENES) }),
-    run: (c, a) => { A.closeSceneDraft(); const u = MA.ui(); u.scene = clamp(a.value | 0, 0, MO.MAX_SCENES - 1); u.sel = 0; u.at = 0; } },
-  { id: 'motion.new', args: { slot: 'int?', bars: 'int?', palette: 'list?' }, label: 'NEW SCENE', short: 'NEW SCENE', icon: 'plus', tip: 'Start an empty scene, two bars long', when: (c,a) => !sceneProblem(c,a), whyNot: sceneProblem,
+  { id: 'motion.scene', args: { value: 'int' }, label: 'SCENE', noIcon: 'a choice', tip: 'Choose a scene to edit', on: (c, a) => (MA.ui().scene | 0) === (a.value | 0),
+    get: () => MA.ui().scene | 0, opts: () => MA.sceneNames(M.song), gen: (c, r) => ({ value: rnd(r, sceneCount(c.s)) }),
+    run: (c, a) => { A.closeSceneDraft(); const u = MA.ui(); u.scene = clamp(a.value | 0, 0, sceneCount(c.s) - 1); u.sel = 0; u.at = 0; } },
+  { id: 'motion.new', args: { independent:'int?', slot: 'int?', bars: 'int?', palette: 'list?' }, label: 'NEW SCENE', short: 'NEW SCENE', icon: 'plus', tip: 'Start an empty scene, two bars long', when: (c,a) => !sceneProblem(c,a), whyNot: sceneProblem,
     gen: c => has(c) ? null : {},
     run: (c,a) => {
       const sc=MO.defScene(), k=MA.ui().scene|0;
@@ -494,8 +538,13 @@ C.defs('vid', [
       if (!a.palette) return ops;
       const pal=PT.defPal().slice();
       for (const [i,r,g,b] of a.palette) pal[i]=(r<<8)|(g<<4)|b;
-      return vid.then(c.s,ops,s=>PT.palOps(s,pal,sc.slot));
+      return vid.then(c.s,ops,s=>scenePalette(s,k,sc.slot,pal));
     } },
+  { id:'motion.name',needs:needScene,args:{value:'str'},label:'SCENE NAME',noIcon:'text',
+    tip:'Name this picture in Scenes and Sequence',
+    when:c=>has(c) && !MA.scene(c.s).panel?.src,whyNot:'Name a scripted scene in its SPL title',
+    get:c=>MA.scene(c.s)?.name || '',gen:c=>has(c)?{value:'WATER'}:null,
+    run:(c,a)=>edit(c.s,sc=>{sc.name=String(a.value).trim().slice(0,16) || 'SCENE '+(MA.ui().scene+1);}) },
   { id: 'motion.remove', needs: needScene, args: {}, label: 'REMOVE SCENE', short: 'REMOVE', icon: 'trash', tip: 'Delete this scene and everything in it', when: has, whyNot: NO_SCENE, gen: c => has(c) ? {} : null,
     run: c => MA.sceneOps(c.s, MA.ui().scene | 0, null) },
   sceneNum('motion.bars', 'bars', 'BARS', 1, MO.MAX_BARS, 'How many bars long the scene\'s timeline is'),

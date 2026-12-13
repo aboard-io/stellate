@@ -392,7 +392,7 @@ std::shared_ptr<const Scene> sceneFrom(const int32_t *p, int n) {
   auto q8 = [&]() { return clampL(get(), -32767, 32767) * 256; };
   if (get() != SCENE_LIST_ID) return nullptr;
   auto sc = std::make_shared<Scene>();
-  sc->len = int(clampL(get(), 1, 4096)), sc->loop = get() ? 1 : 0, sc->bg = int(get() & 255), sc->base = get() ? 1 : 0, sc->slot = int(get() & 7);
+  sc->len = int(clampL(get(), 1, 4096)), sc->loop = get() ? 1 : 0, sc->bg = int(get() & 255), sc->base = get() ? 1 : 0, sc->slot = int(clampL(get(), 0, PAINT_SLOTS));
   for (int c = count(MAX_KEYS); c > 0 && !bad; --c) {
     SceneKey k;
     k.t = clampL(get(), 0, 1 << 20), k.ease = int(clampL(get(), 0, 8));
@@ -475,7 +475,7 @@ std::shared_ptr<const Scene> sceneFrom(const int32_t *p, int n) {
 }
 
 SceneDraw sceneDraw(const Scene &sc, int64_t T, const std::array<Clip, CLIP_SLOTS> &clips, uint8_t *px) {
-  const Clip &own = clips[size_t(sc.slot & 7)];
+  const Clip &own = clips[size_t(sc.slot)];
   if (sc.base && !own.frames.empty()) std::copy(own.frames[0].begin(), own.frames[0].end(), px);
   else std::fill(px, px + CLIP_PIXELS, uint8_t(sc.bg));
   const int64_t n = int64_t(sc.len) * 256, tt = sc.loop && T != n ? ((T % n) + n) % n : clampL(T, 0, n);

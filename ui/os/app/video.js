@@ -51,7 +51,7 @@ vid.CH = 200;
 vid.CLIP_SLOTS = 8;
 vid.CLIP_FRAMES = 64;
 vid.CLIP_RAM = 4096 * 1024;
-vid.MAX_CUES = 64; // (18 before the TIMELINE: a film's cuts and wipes, every section's)
+vid.MAX_CUES = 8000; // A picture and a title per bar on all four layers, through bar 1000.
 // a channel as a new song has it: channel 1, the top (43.2), WORDS over the rest (KEYed: the picture round its letters;
 // with no text of its own, the words of the track sent to it); channel 2 a PLASMA at full under them; 3 and 4 ready and
 // faded down. (Paul: "the default video should be words over all other things")

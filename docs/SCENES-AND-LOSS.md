@@ -4,12 +4,14 @@
 
 A **scene** is a picture you can play. A **clip** is one appearance of it in the sequence. A **layer** holds clips. A scene can come from Paint, 3D, Motion, a camera image, type or an SPL picture program. Give each instrument its own Edit button and controls.
 
-**Available now** — Select a layer number in Sequence, click the ruler, then choose **Scene at Bar**. Repeat on a later bar for a cut. Drag the shared edge to move the cut. Select an entrance and choose **Change Scene** to keep its timing and wipe. Choose **Layer Default** to return to the layer’s picture. For a wipe between two pictures, put the incoming picture on the layer above and wipe it in. The current song format still holds four Motion or 3D scenes and eight picture slots.
+**Available now** — Select a layer number in Sequence, click the ruler, then choose **Scene at Bar**. Repeat on a later bar for a cut. Drag the shared edge to move the cut. Select an entrance and choose **Change Scene** to keep its timing and wipe. Choose **Layer Default** to return to the layer’s picture. For a wipe between two pictures, put the incoming picture on the layer above and wipe it in. New Motion and 3D scenes have their own palettes and leave the eight Paint slots free. Click the name above the controls to rename a drawing. Scripted scenes take their titles from SPL. The arrows beside the thumbnails browse four pictures at a time.
+
+The sequence stores up to 8,000 events across four layers and 1,000 bars. We tested 40 independent scenes placed twice each, reloaded the song and compared the rendered frames in reverse order.
 
 **Next steps**
 
 1. Open Video on the sequence. Make a scene, name it and see its thumbnail. Put it on a layer. Drag either end of the clip to trim it. Show the new length in bars and beats. Keep the source intact.
-2. Give each scene a stable identifier. Keep an ordered collection in the song. Remove the eight-slot limit from the collection. Load only the pictures needed for playback into chip slots. Cache by scene revision and prefetch the next cut. Validate with a song containing 40 distinct scenes and many more placements. Reopen it and compare playback with export.
+2. Extend independent scene storage to Paint. Prefetch upcoming cuts and compare playback to exported frames after reopening the 40-scene test song.
 3. A clip stores the scene identifier, start, duration, source offset and loop or hold behavior. Two clips can refer to one scene. Editing the scene changes both. **Make Independent** copies it for just this clip. Show the other appearances before editing.
 4. Use a cut at a shared edge. Drag an overlap for a dissolve, or choose a wipe from the SPL transition browser. Show the transition on the overlap. Scrub both ways to check the exact frame. Place another scene above for a title or overlay. Give each layer visibility, opacity and blend controls.
 5. Let SPL **Mangle** a clip on each pass. Start with crop, mirror, palette cycling, speed, reverse and beat repeats. Use the existing musical clock and modulation sources. Bypass to see the original. Save a favorite variation as another scene.

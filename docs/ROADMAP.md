@@ -32,7 +32,8 @@
 - [x] Splice scenes on one layer with Scene at Bar. Move the shared cut, keep wipe settings and titles, then reopen and check the sequence.
 - [x] Label pie, bar, line and area charts on the video chip. Compare the preview and WebAssembly frame pixel for pixel.
 
-- [ ] [Make a film with scenes](SCENES-AND-LOSS.md#make-a-film-with-scenes). Build a scene collection independent of chip slots. Place, trim, layer, mangle and splice clips with SPL transitions. Keep broadcast scheduling separate.
+- [x] Store independent Motion and 3D scenes, browse and name them, then verify 40 scenes over 80 cuts after reopening.
+- [ ] [Make a film with scenes](SCENES-AND-LOSS.md#make-a-film-with-scenes). Extend independent storage to Paint and check exported frames. Place, trim, layer, mangle and splice clips with SPL transitions. Keep broadcast scheduling separate.
 - [ ] [Teach beside the music](SCENES-AND-LOSS.md#teaching-tools-beside-the-music). Light the keyboard for sounding chords, show the circle of fifths in context and link notation to Counterpoint.
 - [ ] [Loss Studio](SCENES-AND-LOSS.md#loss-studio). Bus tracks to synchronized digital, tape and room loops. Control successive copies with SPL and LFOs, compare generations and print the result.
 

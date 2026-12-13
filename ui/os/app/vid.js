@@ -136,7 +136,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id:'vid.place',args:{ch:'int',bar:'int',slot:'int'},label:'PLACE SCENE',icon:'filmMotion',
     tip:(c,a)=>'Start this picture on layer '+(a.ch+1)+' at bar '+(a.bar+1),
     when:(c,a)=>{
-      if (a.ch<0 || a.ch>3 || a.bar<0 || a.bar>999 || a.slot< -1 || a.slot>=vid.CLIP_SLOTS) return false;
+      if (a.ch<0 || a.ch>3 || a.bar<0 || a.bar>999 || a.slot< -1) return false;
       const {edge,room}=placement(c.s,a.ch,a.bar);
       return room && (!edge || /IN$/.test(edge.do)) &&
         (a.slot===-1 || !!vid.clips(c.s)[a.slot] || A.motion.slotScene(c.s,a.slot)>=0);
@@ -158,7 +158,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     } },
   { id:'vid.layer',args:{ch:'int',slot:'int'},label:'LAYER DEFAULT',icon:'filmMotion',
     tip:(c,a)=>'Set the default picture for layer '+(a.ch+1)+' and keep its cuts and wipes',
-    when:(c,a)=>a.ch>=0 && a.ch<4 && a.slot>=0 && a.slot<vid.CLIP_SLOTS &&
+    when:(c,a)=>a.ch>=0 && a.ch<4 && a.slot>=0 &&
       (!!vid.clips(c.s)[a.slot] || A.motion.slotScene(c.s,a.slot)>=0),
     whyNot:()=> 'Choose a scene with a picture', gen:()=>({ch:0,slot:0}),
     run:(c,a)=>{

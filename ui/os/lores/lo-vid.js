@@ -77,7 +77,7 @@ function channelRows() {
   const s = M.song, i = vid.ui().sel | 0, a = { ch: i }, gen = vid.get(s, i, 'gen'), list = vid.knobList(s, i), pre = vid.PRESETS[gen] || [], env = !!vid.get(s, i, 'env.on');
   const rows = /** @type {any[]} */ ([chans(), { row: [pick('vid.gen', a, 'SOURCE'), btn('vid.random', a, pre.length ? 'RANDOM' : 'NEW SEED', 'dice')] }]);
   const ma=window.S88App.motion;
-  for (const slot of SLOTS) {
+  for (const slot of ma.pictureSlots(s)) {
     const index=ma.slotScene(s,slot), scene=index>=0 && ma.scene(s,index), clip=vid.clips(s)[slot];
     if (scene || clip) rows.push(btn('vid.layer',{ch:i,slot},'USE '+(scene?ma.sceneTitle(scene):clip?.name || 'PICTURE '+(slot+1)),scene?'filmMotion':'pencil'));
   }
@@ -85,7 +85,7 @@ function channelRows() {
   if (block) rows.splice(1,0,{row:[{label:block.label},btn(block.cmd,a,block.action,'vidSolo',{tip:block.tip,on:false})]});
   for (let k = 0; k < pre.length; k += 4) rows.push({ row: pre.slice(k, k + 4).map((p, j) => btn('vid.preset', { ch: i, k: k + j }, p[0], null)) });
   if (gen === 'WORDS') rows.push(Object.assign(field('vid.text', a, 49), { o: { allowEmpty: true, placeholder: vid.wordsHint(s, i) } }), { row: [pick('vid.font', a, 'FONT'), pick('vid.look', a, 'LOOK')] });
-  if (gen === 'CLIP') rows.push(pick('vid.clip', a, 'CLIP'), { row: [num('vid.loopA', a, 'FROM'), num('vid.loopB', a, 'TO'), btn('vid.ping', a, 'PING-PONG', null)] });
+  if (gen === 'CLIP' && vid.chan(s,i).clip<vid.CLIP_SLOTS) rows.push(pick('vid.clip', a, 'CLIP'), { row: [num('vid.loopA', a, 'FROM'), num('vid.loopB', a, 'TO'), btn('vid.ping', a, 'PING-PONG', null)] });
   const design=(/** @type {string} */ key, /** @type {string} */ label)=>{
     const choice=pick('vid.'+key,a,label), script=V.pixelScriptButton(i,key);
     rows.push(script ? {row:[choice,{w:32,btn:script}]} : choice);
@@ -211,7 +211,7 @@ function cuesRows() {
     if (/IN$/.test(q.do)) {
       const ma=window.S88App.motion;
       const choices=[];
-      for (let slot=-1;slot<vid.CLIP_SLOTS;slot++) {
+      for (const slot of [-1,...ma.pictureSlots(M.song)]) {
         const index=slot<0?-1:ma.slotScene(M.song,slot), clip=vid.clips(M.song)[slot];
         if (slot>=0 && index<0 && !clip) continue;
         const title=slot<0?'DEFAULT':index>=0?ma.sceneTitle(ma.scene(M.song,index)):clip?.name || 'PAINT '+(slot+1);

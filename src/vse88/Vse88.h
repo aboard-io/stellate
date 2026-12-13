@@ -150,7 +150,10 @@ struct Clip {
   std::vector<std::vector<uint8_t>> frames;  // each CLIP_PIXELS long
   std::vector<Cycle> cycle;                  // its colour cycling (43.18): none, or up to CYCLES ranges
 };
-constexpr int CLIP_SLOTS = 8;
+// The first bank holds Paint frames and sprite sources. The second is
+// a residency cache for scenes in the sequence. Address masks require 2^n.
+constexpr int PAINT_SLOTS = 8;
+constexpr int CLIP_SLOTS = 2 * PAINT_SLOTS;
 constexpr int CLIP_FRAMES = 64;  // the most a clip holds (4 MB of clip memory: a card's, not video RAM)
 
 // ---- MOTION and SOLID (43.33, 43.34): a scene drawn by the chip into a clip slot's frame -------------------------

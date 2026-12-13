@@ -6571,8 +6571,15 @@ SOLID's eight (43.34). Each shape has keys on a timeline counted in sixteenths (
 whole pose: x, y, z, size, turn, tip, spin and how far along the shape's path. A key also names the tween that
 leaves it: LINEAR, EASE IN, EASE OUT, BOTH, STEP, GLIDE, CURVE (a four-point cubic through the keys either side),
 RISE and FALL. A key can wait for a note. A shape can follow a velocity (its size) and a pitch (OFF, X, Y or along
-its PATH) from the notes the scene is given. A scene holds 4 per song, 16 shapes, 32 keys a shape, 64 corners a
+its PATH) from the notes the scene is given. A scene holds 16 shapes, 32 keys a shape, 64 corners a
 POLY and 128 points a path.
+
+**Scene addresses.** The song stores an ordered collection in `video.motion`. Addresses 0–7 refer to
+Paint memory. Independent scenes use identifiers from 8 upward and can store their own 256-entry palette.
+A layer or an entrance cue can refer to an identifier. A cue without a picture uses its layer’s default.
+The allocator skips references to removed scenes. The display list uses 8 to mean no Paint backing, so
+all eight Paint sprites remain available. The host maps the active independent scenes to the second bank
+of chip memory each frame. Multiple layers showing one scene share its display list.
 
 **The split.** The screen builds each shape when it changes. It uses sixteenths of a pixel for flat outlines
 and Q12 for solid meshes. TEXT faces 0 through 2 use strokes or polygons. The remaining faces follow the WORDS

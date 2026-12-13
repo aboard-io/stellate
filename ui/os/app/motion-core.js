@@ -16,7 +16,7 @@
 const R = root.S88Raster || require('./raster.js'), DV = root.S88Dve || require('./dve.js');
 const MO = /** @type {S88MotionApi} */ ({});
 MO.W = 320; MO.H = 200;
-MO.MAX_SCENES = 4; MO.MAX_SHAPES = 16; MO.MAX_KEYS = 32; MO.MAX_PTS = 64; MO.MAX_PATH = 128; MO.MAX_BARS = 16;
+MO.SCENE_PAGE = 4; MO.MAX_SHAPES = 16; MO.MAX_KEYS = 32; MO.MAX_PTS = 64; MO.MAX_PATH = 128; MO.MAX_BARS = 16;
 MO.KINDS = ['LINE', 'BOX', 'OVAL', 'POLY', 'TEXT', 'SPRITE'];
 MO.SOLIDS = ['CUBE', 'BALL', 'TUBE', 'CONE', 'RING', 'LATHE', 'LETTER', 'TEAPOT', 'MODEL', 'CHART']; // (MODEL: the LIBRARY's, solid-lib.js, or a model brought in; CHART: numbers drawn as a pie, bars or a line, solid-core.js)
 MO.ALL = MO.KINDS.concat(MO.SOLIDS); // (a shape's kind in the scene list: its place here)
@@ -351,7 +351,7 @@ MO.chartKey = (/** @type {MotionScene} */ sc) => {
 };
 // the list for a scene. o: notes (MO.unroll's), base (the slot's clip is under it)
 MO.encode = (sc, o = {}) => {
-  const out = [MO.LIST_ID, MO.len(sc), sc.loop ? 1 : 0, sc.bg & 255, o.base ? 1 : 0, clamp(sc.slot | 0, 0, 7)];
+  const out = [MO.LIST_ID, MO.len(sc), sc.loop ? 1 : 0, sc.bg & 255, o.base ? 1 : 0, clamp(sc.slot | 0, 0, 8)];
   const ck = MO.camKeys(sc).slice(0, MO.MAX_KEYS); out.push(ck.length);
   for (const k of ck) out.push(clamp(I(k.t), 0, 1 << 20), Math.max(0, MO.EASES.indexOf(k.ease)), ...MO.CAM_NUMS.map(q => clamp(I(k[q]), -32767, 32767)));
   const notes = (o.notes || []).slice(0, MO.LIMITS.notes); out.push(notes.length);
@@ -396,7 +396,7 @@ MO.decode = ints => {
   const count = (/** @type {number} */ max, /** @type {number} */ min = 0) => { const c = get(); if (c < min || c > max) bad = true; return bad ? 0 : c; };
   const q8 = () => clamp(get(), -32767, 32767) * 256;
   if (get() !== MO.LIST_ID) return null;
-  const L = /** @type {any} */ ({ len: clamp(get(), 1, 4096), loop: get() ? 1 : 0, bg: get() & 255, base: get() ? 1 : 0, slot: get() & 7, cams: [], notes: [], shapes: [] });
+  const L = /** @type {any} */ ({ len: clamp(get(), 1, 4096), loop: get() ? 1 : 0, bg: get() & 255, base: get() ? 1 : 0, slot: clamp(get(), 0, 8), cams: [], notes: [], shapes: [] });
   for (let c = count(MO.MAX_KEYS); c > 0 && !bad; --c) { const t = clamp(get(), 0, 1 << 20), ease = clamp(get(), 0, 8), v = []; for (let k = 0; k < 10; ++k) v.push(q8()); L.cams.push({ t, ease, wait: 0, v }); }
   for (let c = count(Lm.notes); c > 0 && !bad; --c) L.notes.push({ s: clamp(get(), 0, 1 << 20), n: clamp(get(), 0, 127), v: clamp(get(), 0, 127) });
   for (let c = count(MO.MAX_SHAPES); c > 0 && !bad; --c) {

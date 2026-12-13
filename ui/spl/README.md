@@ -298,7 +298,7 @@ motion.air ch=0
 
 On the small display, **Source** and **Controls** switch the left half of the screen. **Run** keeps the picture you previewed in the song. Changing the script resets the controls to their starting values. Edit the starting values to share your settings in the file.
 
-Start with `motion.new` as the first command. Each optional palette row is `[index, red, green, blue]`. The index runs from 0 to 255. Each component runs from 0 to 15. For example, `[4, 15, 8, 4]` makes colour 4 orange. A custom palette takes one blank frame in an unused clip slot. Draw a full-size box first if you want an opaque background.
+Start with `motion.new` as the first command. Each optional palette row is `[index, red, green, blue]`. The index runs from 0 to 255. Each component runs from 0 to 15. For example, `[4, 15, 8, 4]` makes colour 4 orange. Use `motion.new independent=1` to keep the palette with the scene and leave every Paint slot available. Use `motion.new slot=2` to draw over the third Paint slot. Draw a full-size box first if you want an opaque background.
 
 Preview works on a private scene at the song tempo. It accepts scene and shape commands from Motion and Solid, up to 512 commands. The meter shows the cost of drawing the scene before channel effects and mixing. **Run** builds it in the selected empty Motion scene. The last line of Four corners sends it to video channel 1. Undo removes the changes together.
 
