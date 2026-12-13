@@ -38,6 +38,12 @@ A [suspension](https://hansenmedia.net/courses/counterpoint/lessons/fourth-speci
 
 **Check** points to the cello note where a problem occurs. **Try the Mend** changes a pitch when a small repair is available. **Undo** reverses it. Change lengths by hand. After a pass, follow the listening cue with **Hear Mine**. The checker can count intervals. You decide whether the voices sing.
 
+### Find a mark
+
+Use the arrows around **Find Mark** to read one explanation at a time. Press **Find Mark** to see the step on the grid. A sounding oboe note is selected, even if it began before the cello changed. At an empty step you can draw. **Card** returns to the same explanation. **Try the Mend** applies only to the displayed mark. Check again after editing.
+
+In the console, `course mark 2` reads the second explanation. `course find 2` takes you to its step.
+
 ### If the cello changes
 
 Check compares the pitches, starts and lengths of the cello notes with the fixed melody for this exercise. If you accidentally edit the cello, Check points to the first difference. Choose **Restore Cello** (**Restore** on touch) or type `course restore`. Your oboe line stays in place. Undo brings back the cello edit. Choose **Hear Mine** to listen to the pair, then **Check** again.

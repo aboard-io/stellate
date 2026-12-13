@@ -14,6 +14,18 @@ const KIND = /** @type {Record<string, string>} */ ({ imperfect: 'white', perfec
 /** the card: open over the page, or tucked into a strip at its foot */
 const awaitingLine = () => U.course.marks.length === 1 && U.course.marks[0].rule === 'empty' && U.course.marks[0].voice === 'cp';
 const resultInk = () => U.course.ok ? 'plusDk' : awaitingLine() ? 'ink' : 'recDk';
+// Keep the reason, location and optional repair together even on a small card.
+const feedback = () => U.course.mark < 0 ? U.course.lines : [U.course.lines[U.course.mark+1]];
+/** @param {number} x @param {number} y @param {number} w @param {number} h */
+function markRow(x,y,w,h) {
+  const k = U.course.mark, count = U.course.marks.length, side = 38;
+  const pad = count > 1 ? side+3 : 0;
+  if (count > 1) {
+    K.button('course.prevMark',x,y,side,h,{cmd:'course.mark',args:{number:k || count},icon:'left',label:'',tip:'Previous mark'});
+    K.button('course.nextMark',x+w-side,y,side,h,{cmd:'course.mark',args:{number:(k+1)%count+1},icon:'right',label:'',tip:'Next mark'});
+  }
+  K.button('course.find',x+pad,y,w-2*pad,h,{cmd:'course.find',icon:'pPattern',label:'FIND MARK '+(k+1)+' OF '+count,font:G.mode === 'lores' ? 'small' : 'ui',primary:true});
+}
 V.courseCard = () => {
   const c = A.course(); if (!c) return;
   const lo = G.mode === 'lores', f = lo ? 'small' : 'ui', lh = lo ? 10 : 15, bh = lo ? 22 : K.ROW, gap = lo ? 2 : 6;
@@ -27,10 +39,10 @@ V.courseCard = () => {
     K.region(0, 0, G.W, top, { id: 'course.bg', cmd: 'course.card', tip: 'Tuck the card away: it waits in a strip at the foot while you work', click: () => C.exec('course.card', { open: false }) });
     const w = Math.min(lo ? G.W - 8 : 560, G.W - 8), iw = w - 12 - (lo ? 0 : 8), x = Math.round((G.W - w) / 2);
     const wrap = (/** @type {string} */ s) => G.wrap(s, iw, f);
-    const card = c.card.flatMap(wrap), task = c.task ? wrap(c.task) : [], res = U.course.lines.flatMap(wrap);
+    const card = c.card.flatMap(wrap), task = c.task ? wrap(c.task) : [], res = feedback().flatMap(wrap);
     const maxRes = lo ? 4 : 8, shownRes = res.length > maxRes ? res.slice(0, maxRes - 1).concat(['AND ' + (res.length - maxRes + 1) + ' MORE LINES: THE MARKS ARE ON THE NOTES']) : res;
     const exH = c.example ? bh + gap : 0, taskH = c.task ? lh + task.length * lh + gap + bh + gap : 0, resH = shownRes.length ? shownRes.length * lh + gap : 0;
-    const mendH = c.mend || c.restore ? bh + gap : 0, backH = c.resume >= 0 ? bh + gap : 0;
+    const mendH = c.mend || c.restore || U.course.mark >= 0 ? bh + gap : 0, backH = c.resume >= 0 ? bh + gap : 0;
     const h = (lo ? 22 : 30) + lh + gap + backH + card.length * lh + gap + exH + taskH + resH + mendH + bh + (lo ? 8 : 14);
     const y = Math.max(lo ? 2 : 40, Math.min(Math.round((G.H - h) / 2) - (lo ? 0 : 30), top - h - 4));
     const r = K.panel(x, y, w, h, c.title + '   ' + (c.at + 1) + ' OF ' + c.phases, { col: 'select', icon: lo ? undefined : 'mCOURSE' });
@@ -56,7 +68,10 @@ V.courseCard = () => {
       cy += bh + gap;
     }
     shownRes.forEach((l, i) => K.label('course.r' + i, ix, cy + lh / 2 + i * lh, iw, l, resultInk(), f)); cy += resH;
-    if (c.restore) {
+    if (U.course.mark >= 0) {
+      markRow(ix,cy,iw-156,bh);
+      if (c.mend) K.button('course.mend',ix+iw-150,cy,150,bh,{cmd:'course.mend',args:{},icon:'pencil',label:'TRY THE MEND',font:f});
+    } else if (c.restore) {
       K.button('course.restore', ix, cy, 150, bh, { cmd: 'course.restore', args: {}, label: 'RESTORE CELLO', icon: 'undo', primary: true, font: f });
       K.label('course.restoreTip', ix + 158, cy + bh / 2, iw - 158, 'KEEP YOUR OBOE LINE', 'g5', f);
     } else if (c.mend) { K.button('course.mend', ix, cy, 150, bh, { cmd: 'course.mend', args: {}, label: C.labelOf('course.mend', {}), icon: C.iconOf('course.mend', {}), primary: true, font: f });
@@ -141,13 +156,15 @@ function loCard(c) {
     lastLines = U.course.lines;
     delete U.lo.scr['course.words'];
   }
-  const th = my - gap - r.y, tw = LO.innerW({ x: ix, y: r.y, w: iw, h: th }, 1e9) - 4, wrap = (/** @type {string} */ s) => G.wrap(s, tw, 'small');
-  const lines = /** @type {[string, string][]} */ ([[c.phase, 'select'], ['', '']]);
-  for (const s of U.course.lines) for (const l of wrap(s)) lines.push([l, resultInk()]);
+  const reviewing = U.course.mark >= 0, ty = r.y + (reviewing ? bh + gap : 0);
+  if (reviewing) markRow(ix,r.y,iw,bh);
+  const th = my - gap - ty, tw = LO.innerW({ x: ix, y: ty, w: iw, h: th }, 1e9) - 4, wrap = (/** @type {string} */ s) => G.wrap(s, tw, 'small');
+  const lines = /** @type {[string, string][]} */ (reviewing ? [] : [[c.phase, 'select'], ['', '']]);
+  for (const s of feedback()) for (const l of wrap(s)) lines.push([l, resultInk()]);
   if (U.course.lines.length) lines.push(['', '']);
   for (const s of c.card) for (const l of wrap(s)) lines.push([l, 'ink']);
   if (c.task) { lines.push(['', ''], ['YOUR TURN', 'select']); for (const l of wrap(c.task)) lines.push([l, 'ink']); }
-  const cH = lines.length * lh + 2, sr = { x: ix, y: r.y, w: iw, h: th };
+  const cH = lines.length * lh + 2, sr = { x: ix, y: ty, w: iw, h: th };
   G.clip(sr.x, sr.y, sr.w, sr.h);
   try { LO.scroller('course.words', sr, cH, (/** @type {number} */ y0) => { lines.forEach(([l, col], i) => { const ly = y0 + 1 + i * lh; if (l && ly + lh > sr.y && ly < sr.y + sr.h) G.text(ix + 2, ly + lh / 2, l, col, 'small'); }); }, { tip: 'Drag to read the rest of the card' }); }
   finally { G.unclip(); }
@@ -161,7 +178,7 @@ function tucked(c, lo, f, bh) {
   const bs = /** @type {[string, Record<string, any>, string][]} */ (c.check ? [['course.check', {}, 'course.sCheck'], ['course.card', { open: true }, 'course.sCard']] : [['course.next', {}, 'course.sNext'], ['course.card', { open: true }, 'course.sCard']]);
   let bx = x + w - bs.length * (cw + gap) - 2;
   const said = U.course.checked ? (U.course.ok ? 'IT HOLDS: NEXT GOES ON' : awaitingLine() ? U.course.lines[1] : U.course.marks.length + ' TO MEND') : c.task ? c.task : c.phase;
-  K.elide('course.sTxt', x + 6, y + h / 2, bx - x - 10, c.title + ' ' + (c.at + 1) + '/' + c.phases + ': ' + said, 'white', f);
+  K.elide('course.sTxt', x + 6, y + h / 2, bx - x - 10, U.course.target ? 'MARK ' + (U.course.mark+1) + '  STEP ' + (U.course.target.at+1) + '  ' + U.course.marks[U.course.mark].rule.toUpperCase() : c.title + ' ' + (c.at + 1) + '/' + c.phases + ': ' + said, 'white', f);
   for (const [cmd, args, id] of bs) { K.button(id, bx, by, cw, sb, { cmd, args, label: id === 'course.sCard' ? 'CARD' : C.labelOf(cmd, args), icon: null, font: f, primary: id !== 'course.sCard' }); bx += cw + gap; }
 }
 
@@ -180,7 +197,17 @@ V.rollOverlay = g => {
     const s = String(v.num), tw = G.tw(s, f) + 3, fx = Math.round(g.X(v.at)) + 1, fy = Math.round(y) - th;
     G.fill(fx, fy, tw, th, 'black'); G.text(fx + 2, fy + th / 2 + 1, s, KIND[v.kind] || 'white', f); }
   // the marks: each note it is about framed, its number beside it
-  o.marks.forEach((m, i) => { for (const t of m.voice === 'cf' ? [o.cf] : m.voice === 'cp' ? [o.cp] : [o.cp, o.cf]) { const x = at(t, m.at, m.n); if (!x) continue; const y = g.Y(x.n); if (y == null) continue;
+  const target = U.course.target;
+  if (target) {
+    const y = g.Y(target.pitch);
+    if (y != null) {
+      const x = Math.round(g.X(target.at));
+      G.fill(x-1,y-th,2,g.rh+th*2,'amber');
+    }
+  }
+  o.marks.forEach((m, i) => {
+    if (U.course.shown === 'task' && U.course.mark >= 0 && i !== U.course.mark) return;
+    for (const t of m.voice === 'cf' ? [o.cf] : m.voice === 'cp' ? [o.cp] : [o.cp, o.cf]) { const x = at(t, m.at, m.n); if (!x) continue; const y = g.Y(x.n); if (y == null) continue;
     const nx = Math.round(g.X(Math.max(x.s, m.at))), nw = Math.max(4, Math.round(Math.min(x.l, x.s + x.l - m.at) * g.sw));
     G.frame(nx - 1, y - 1, nw + 2, g.rh + 2, 'rec'); G.frame(nx, y, nw, g.rh, 'rec');
     if (t === o.cp || m.voice === 'cf') { const s = String(i + 1), tw = G.tw(s, f) + 4; G.fill(nx - 1, Math.round(y) + g.rh + 1, tw, th + 1, 'rec'); G.text(nx + 1, Math.round(y) + g.rh + 2 + th / 2, s, 'white', f); } } });

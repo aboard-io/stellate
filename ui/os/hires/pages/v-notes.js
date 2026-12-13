@@ -343,7 +343,9 @@ function draw(r) {
   if (!panel && !drum) { const fo = tr.follow || 'DEGREE', on = fo !== 'OFF';
     K.menuButton('pat.follow', c.x + c.w - 210, ty + 26, 120, 18, { cmd: 'menu.follow', label: 'FOLLOW ' + V.FOLLOW_SHORT[Math.max(0, V.FOLLOWS.indexOf(fo))], icon: 'chord', on, col: 'amber', ink: 'ink', inkOff: 'recDk', font: 'small', menuW: 210,
       tip: tr.name + (on ? ' follows the chords: ' + fo : ' does not follow the chords'), items: () => V.followItems(U.track) }); }
-  const vis = Math.max(1, Math.ceil(p.len / ZX[U.roll.zx])); U.roll.xs = clamp(U.roll.xs, 0, Math.max(0, p.len - vis));
+  const vis = Math.max(1, Math.ceil(p.len / ZX[U.roll.zx]));
+  if (U.course.target?.pending) U.roll.xs = U.course.target.at - Math.floor(vis/2);
+  U.roll.xs = clamp(U.roll.xs, 0, Math.max(0, p.len - vis));
   const subH = !panel && subsOf(ctx).length ? 24 : 0;
   const gx = c.x, gy = ty + 50 + strip, gw = c.w - (panel ? 236 : 0), lowerH = panel ? 0 : [116, 156, 206][U.roll.lz] || 116, gh = c.h - (gy - c.y) - lowerH - 6 - subH, xs = U.roll.xs;
   // the scroll bars (the machine's, K.scrollbar): the piano roll's rows down its right (the lanes keep that width free,
@@ -383,6 +385,8 @@ let framedStudy = '';
 /** @param {Track} tr @param {HiPattern} p @param {number} x0 @param {number} y0 @param {number} w @param {number} h @param {number} xs @param {number} vis @returns {{ x: number, w: number }} */
 function roll(tr, p, x0, y0, w, h, xs, vis) {
   const s = /** @type {HiSong} */ (M.song), labW = 38, gx0 = x0 + labW, gw = w - labW, sw = gw / vis, gx = gx0 - xs * sw, ctx = C.ctx(), selected = new Set(sel(ctx)), words = W.shows(tr);
+  const target = U.course.target;
+  if (target?.pending && rowsOf(p)?.includes(target.pitch) === false) U.roll.fold = 0;
   const folded = rowsOf(p);
   /** @type {number} */
   let rows;
@@ -402,6 +406,12 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
     U.roll.scroll = Math.round((low + high + visible - 1) / 2) - shown + 1;
   }
   framedStudy = frame;
+  if (target?.pending) {
+    const visible = clamp(Math.floor(((V.consoleTop?.() ?? G.H) - y0) / rh), 1, shown);
+    if (folded) U.roll.fscroll = folded.indexOf(target.pitch) - Math.floor(visible/2);
+    else U.roll.scroll = target.pitch + Math.floor(visible/2) - shown + 1;
+    target.pending = false;
+  }
   if (folded) {
     U.roll.fscroll = clamp(U.roll.fscroll || 0, 0, Math.max(0, folded.length - shown));
     const off = U.roll.fscroll;

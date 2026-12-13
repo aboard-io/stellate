@@ -228,6 +228,43 @@ module.exports = (H, assert) => {
       assert(!A.course().map && U.course.open && A.course().at===1);
     } finally { setUp(); C.exec('view.lores',{on:0}); Doc.load(start); H.frames(2); }
   };
+  T['course: step through marks and find a sounding note or an empty step without changing the line'] = async () => {
+    const start=V.clone(M.song); setUp();
+    try {
+      await C.exec('course.open',{name:'counterpoint'});
+      await C.exec('course.visit',{phase:3,cantus:1});
+      const lt=A.course().voices[1];
+      C.exec('track.select',{t:lt}); C.exec('note.remove',{i:6});
+      const before=V.clone(lineOf()), h=Doc.history.length;
+      await C.exec('course.check',{}); H.frames(2);
+      const count=U.course.marks.length, gap=U.course.marks.findIndex(m=>m.rule==='count');
+      assert(gap>0 && count>1 && A.course().mend);
+      assert(!U.course.lines.some(l=>l.includes('EXTEND THIS NOTE TO 16')));
+      assert.deepStrictEqual(A.consoleComplete('course mark ').list,U.course.marks.map((_,i)=>String(i+1)));
+      lints('mark pager'); H.clickId('course.prevMark'); H.frames(1);
+      assert.strictEqual(U.course.mark,count-1);
+      H.clickId('course.nextMark'); H.frames(1); assert.strictEqual(U.course.mark,0);
+      H.clickId('course.find'); H.frames(2);
+      assert.deepStrictEqual(V.notesSel(),[2]); assert.strictEqual(U.roll.tool,1);
+      assert(!U.course.open && U.course.target.at===16 && !U.course.target.pending);
+      await A.consoleLine('course mark '+(gap+1)); H.frames(2);
+      assert.strictEqual(U.course.mark,gap); assert(!A.course().mend && !C.when('course.mend',{}));
+      assert.strictEqual(U.course.marks[gap].at,48);
+      C.exec('view.lores',{on:1}); H.frames(2); lints('mark on touch');
+      const tap=id=>{const [x,y]=H.center(H.hit(id)), touch={pointerType:'touch',pointerId:2,isPrimary:true};
+        H.down(x,y,touch); H.up(x,y,touch); H.frames(2);};
+      tap('course.find');
+      assert.strictEqual(U.lo.tab,'notes'); assert.strictEqual(U.roll.tool,0);
+      assert.deepStrictEqual(V.notesSel(),[]);
+      assert.strictEqual(U.course.target.at,48); assert(!U.course.target.pending);
+      assert.strictEqual(Doc.history.length,h); assert.deepStrictEqual(lineOf(),before);
+      tap('course.sCard'); tap('course.nextMark'); assert.strictEqual(U.course.mark,(gap+1)%count);
+      await A.consoleLine('course find 1'); H.frames(1);
+      assert.deepStrictEqual(V.notesSel(),[2]);
+      C.exec('note.edit',{i:2,l:4}); H.frames(1);
+      assert(!C.when('course.find',{}) && !U.course.target && U.course.mark===-1);
+    } finally { C.exec('view.lores',{on:0}); setUp(); Doc.load(start); H.frames(1); }
+  };
   T['course: restore the fixed cello without losing the oboe, awarding a different exercise or breaking Undo'] = async () => {
     const start=V.clone(M.song); setUp();
     try {

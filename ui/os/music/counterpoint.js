@@ -82,24 +82,36 @@ const check = o => {
 
   // ---- how many notes against each, and where they fall
   const want = /** @type {Record<number, number[]>} */ ({ 1: [0], 2: [0, 0.5], 3: [0, 0.25, 0.5, 0.75], 4: [0.5] });
+  const starts = /** @type {number[]} */ ([]);
   const SAY = /** @type {Record<number, string>} */ ({ 1: 'ONE NOTE AGAINST EACH, STRUCK WITH IT', 2: 'TWO NOTES AGAINST EACH: ON ITS BEAT AND HALFWAY', 3: 'FOUR NOTES AGAINST EACH, EVENLY', 4: 'STRIKE HALFWAY THROUGH EACH NOTE AND HOLD OVER INTO THE NEXT' });
   cf.forEach((c, u) => {
     const rel = cp.filter(x => unitAt(x.s) === u).map(x => (x.s - c.s) / c.l), at = c.s;
-    if (u === last) { if (!rel.includes(0)) mark(at, 'cp', 'count', 'THE LAST NOTE COMES WITH THE CANTUS\'S LAST, AND IS HELD'); else if (rel.length > 1) mark(at, 'cp', 'count', 'ONE LONG NOTE AT THE END'); return; }
+    if (u === last) { starts.push(at); if (!rel.includes(0)) mark(at, 'cp', 'count', 'THE LAST NOTE COMES WITH THE CANTUS\'S LAST, AND IS HELD'); else if (rel.length > 1) mark(at, 'cp', 'count', 'ONE LONG NOTE AT THE END'); return; }
     if (sp === 5) { if (rel.some(r => Math.abs(r * 8 - Math.round(r * 8)) > 1e-6)) mark(at, 'cp', 'rhythm', 'FLORID LINES MOVE IN HALVES, QUARTERS AND EIGHTHS OF A CANTUS NOTE'); if (!rel.length && !cpAt(at)) mark(at, 'cp', 'count', 'NOTHING AGAINST THIS NOTE OF THE CANTUS'); return; }
     let w = want[sp]; if (u === 0 && sp > 1 && !rel.includes(0)) w = w.filter(r => r > 0); // (a rest first is allowed after the first species)
-    const ok = rel.length === w.length && w.every(r => rel.some(x => Math.abs(x - r) < 1e-6));
-    if (!ok) mark(at, 'cp', rel.length === w.length ? 'rhythm' : 'count', (rel.length ? '' : 'NOTHING HERE. ') + SAY[sp]);
+    starts.push(...w.map(r => at + r*c.l));
+    const missing = w.find(r => !rel.some(x => Math.abs(x-r) < 1e-6));
+    const extra = rel.find(r => !w.some(x => Math.abs(x-r) < 1e-6));
+    if (missing != null || extra != null) {
+      const step = at + (extra ?? missing ?? 0)*c.l;
+      const hint = missing == null ? 'EXTRA ATTACK. ' : extra == null ? 'MISSING ATTACK. ' : 'CHECK THE START. ';
+      mark(step, 'cp', rel.length === w.length ? 'rhythm' : 'count', hint + SAY[sp]);
+    }
   });
 
   // Check releases separately from attacks. Point at the note whose tail needs moving.
   cp.forEach((x, i) => {
-    const until = cp[i + 1]?.s ?? end, length = until - x.s;
+    // A missing attack is not an invitation to sustain through the gap.
+    // In the first four species the exercise supplies the release grid.
+    const slot = starts.indexOf(x.s);
+    if (sp !== 5 && slot < 0) return;
+    const until = sp === 5 ? cp[i+1]?.s ?? end : starts[slot+1] ?? end;
+    const length = until - x.s;
     if (x.l === length) return;
     const overlap = x.l > length;
-    mark(x.s, 'cp', overlap && i + 1 < n ? 'one' : 'rhythm',
+    mark(x.s, 'cp', overlap && cp[i+1]?.s === until ? 'one' : 'rhythm',
       (overlap ? 'SHORTEN' : 'EXTEND') + ' THIS NOTE TO ' + length + (length === 1 ? ' STEP' : ' STEPS') +
-      (i + 1 === n ? ' TO FINISH WITH THE CANTUS' : sp === 4 && !overlap ? '. HOLD THROUGH THE CHANGE WITHOUT STRIKING AGAIN' : ' TO MEET THE NEXT NOTE'));
+      (until === end ? ' TO FINISH WITH THE CANTUS' : sp === 4 && !overlap ? '. HOLD THROUGH THE CHANGE WITHOUT STRIKING AGAIN' : ' TO MEET THE NEXT NOTE'));
   });
   if (sp === 5 && new Set(cp.filter(x => x.s < cf[last].s).map(x => x.l)).size < 2)
     mark(cp[0].s, 'cp', 'rhythm', 'MIX AT LEAST TWO NOTE LENGTHS BEFORE THE FINAL HOLD');
@@ -160,7 +172,7 @@ const check = o => {
   if (above ? pc(fiv) !== 0 && pc(fiv) !== 7 : pc(fiv) !== 0) mark(f.s, 'both', 'begin', above ? 'BEGIN ON A PERFECT CONSONANCE: A UNISON, A FIFTH OR AN OCTAVE' : 'BELOW THE CANTUS, BEGIN ON THE UNISON OR AN OCTAVE: A FIFTH BELOW IS ANOTHER KEY');
   const z = cp[n - 1], ziv = ivOf(cf[last].n, z.n);
   if (z.s === cf[last].s && pc(ziv) !== 0) mark(z.s, 'both', 'end', 'END ON THE UNISON OR AN OCTAVE: THE LINES COME HOME TOGETHER');
-  if (n >= 2 && z.s === cf[last].s) {
+  if (n >= 2 && z.s === cf[last].s && cp[n-2].s + cp[n-2].l === z.s) {
     const y = cp[n - 2], cpen = cf[last - 1].n, cfin = cf[last].n;
     const ok = (z.n - y.n === 1 && cpen - cfin >= 1 && cpen - cfin <= 2) || (cfin - cpen === 1 && y.n - z.n >= 1 && y.n - z.n <= 2);
     if (!ok) mark(y.s, 'cp', 'cadence', 'THE CADENCE: COME HOME BY STEP, ONE VOICE RISING A HALF STEP (THE LEADING TONE) AS THE OTHER FALLS');
@@ -174,6 +186,7 @@ const check = o => {
     if (!pcs.includes(p) && p !== pc(key + 11) && !(p === pc(key + 9) && !pcs.includes(pc(key + 11)))) mark(x.s, 'cp', 'key', LETTERS[p] + ' IS NOT IN THE KEY');
     if (!i) continue;
     const a = cp[i - 1], d = x.n - a.n, ad = Math.abs(d);
+    if (a.s + a.l < x.s) { leapsInRow = 0; continue; }
     if (!ad) { mark(x.s, 'cp', 'repeat', sp === 4 ? 'THE SAME NOTE STRUCK AGAIN: HOLD IT OVER, OR MOVE' : 'THE SAME NOTE AGAIN: A LINE MOVES'); leapsInRow = 0; continue; }
     if (ad === 6) mark(x.s, 'cp', 'leap', 'A TRITONE LEAP: OUT OF THE STYLE, AND HARD TO SING');
     else if (ad === 3 && Math.abs(deg(x.n) - deg(a.n)) === 1) mark(x.s, 'cp', 'leap', 'AN AUGMENTED SECOND: OUT OF THE STYLE, AND HARD TO SING');

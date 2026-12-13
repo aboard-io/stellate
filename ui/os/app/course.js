@@ -146,7 +146,7 @@ const invalidate = () => {
   const { open, shown } = U.course;
   fresh(); Object.assign(U.course, { open, shown });
 };
-const fresh = () => { if (CO) CO.map = false; checkedLine = ''; Object.assign(U.course, { open: 1, shown: '', marks: [], mends: [], lines: [], ok: 0, checked: 0 }); };
+const fresh = () => { if (CO) CO.map = false; checkedLine = ''; Object.assign(U.course, { open: 1, shown: '', mark: -1, target: null, marks: [], mends: [], lines: [], ok: 0, checked: 0 }); };
 /** the lines that put cantus K of a phase up: its own (the phase's given lines), or another, the line cleared or given
  * to mend @param {CPhase} p @param {number} k */
 const choiceSrc = (p, k) => { const c = p.choices[k - 1]; if (!c || !CO) return p.given; const [ct, lt] = pair('task');
@@ -272,7 +272,7 @@ M.onStatus = st => { if (prevStatus) prevStatus(st); if (!hearing.which) return;
 /** the page the notes are on, the line's track in front, the roll at its notes (on LO-RES, zoomed so the whole cantus fits) @param {string} which */
 const show = which => {
   const [ct, lt] = pair(which); C.exec('track.select', { t: lt });
-  U.course.shown = which; U.course.open = 0;
+  U.course.shown = which; U.course.open = 0; U.course.target = null;
   if (U.lo && U.lo.on) { if (C.get('lo.tab')) C.exec('lo.tab', { tab: 'notes' }); U.lo.sy = -1; U.lo.sx = 0; U.lo.fit = 1; }
   else if (C.get('go.notes')) C.exec('go.notes', {});
   const ns = notesOf(ct).concat(notesOf(lt)); if (ns.length) { const lo = Math.min(...ns.map(x => x.n)); U.roll.scroll = Math.max(0, lo - 3); } U.roll.xs = 0;
@@ -306,6 +306,7 @@ const firstEntry = (species, unit) => {
 /** the check run on the learner's line: the marks, a line for each with its mend where there is one */
 const checkNow = () => {
   const co = CO, p = ph(); if (!co || !p) return null; const [ct, lt] = pair('task'), o = { cf: notesOf(ct), cp: notesOf(lt), species: p.check, key: M.song.key, scale: M.song.scale };
+  U.course.mark = -1; U.course.target = null;
   const changed = celloState();
   if (changed) {
     checkedLine = fingerprint(); saveLine(); co.passed[co.at] = false;
@@ -331,6 +332,7 @@ const checkNow = () => {
       lines.push((i+1) + '. ' + where + m.text + (mend ? '. TRY: ' + mend.text : ''));
     });
   }
+  if (counterpoint && !r.ok && !empty) U.course.mark = 0;
   // SHOW may have left the example in front. Marks belong to the task.
   Object.assign(U.course, { marks: r.marks, mends: ms, ok: r.ok ? 1 : 0, checked: 1, open: 1, shown: 'task', lines });
   if (r.ok) note(q => {
@@ -340,7 +342,8 @@ const checkNow = () => {
   return r;
 };
 /** the first mend found (or mark K's) @param {number} [k] */
-const mendOf = k => { invalidate(); const ms = U.course.mends || []; return k != null && k >= 0 ? ms[k] || null : ms.find(m => !!m) || null; };
+const mendOf = k => { invalidate(); const ms = U.course.mends || []; const index = k ?? U.course.mark;
+  return index >= 0 ? ms[index] || null : ms.find(m => !!m) || null; };
 
 // ============================================================ the commands
 const has = () => !!CO, noCourse = 'NO COURSE UNDER WAY: OPEN ONE (COURSES, OR course AT THE CONSOLE)';
@@ -426,6 +429,37 @@ C.defs('global', [
   { id: 'course.show', args: { which: 'str?' }, label: (c, a) => WHICH(a) === 'task' ? 'WRITE' : 'SHOW', icon: 'pPattern', tip: (c, a) => WHICH(a) === 'task' ? 'Write your line on NOTES, the cantus shown under it' : 'See the example on NOTES: both voices, the intervals figured',
     when: (c, a) => { const p = ph(); return !!p && (WHICH(a) === 'task' ? !!p.task : !!p.example); }, whyNot: () => CO ? 'Nothing to show in this phase' : noCourse, gen: () => ({}),
     run: (c, a) => show(WHICH(a)) },
+  { id: 'course.mark', args: { number: 'int' }, label: 'MARK', icon: 'check',
+    tip: (c,a) => 'Read mark ' + a.number, gen: () => ({number:1}),
+    when: (c,a) => { invalidate(); return !!CO && U.course.mark >= 0 && !!U.course.marks[a.number-1]; },
+    whyNot: () => 'Check your line first and choose a numbered mark',
+    run: (c,a) => {
+      U.course.mark = a.number-1; U.course.target = null; U.course.open = 1;
+      if (U.lo) delete U.lo.scr['course.words'];
+    } },
+  { id: 'course.find', args: {}, label: 'FIND', icon: 'pPattern',
+    tip: 'Find this mark on the grid and select the sounding oboe note',
+    when: () => { invalidate(); return !!CO && U.course.mark >= 0; },
+    whyNot: () => 'Check your line first and choose a numbered mark', gen: () => ({}),
+    run: () => {
+      const mark = U.course.marks[U.course.mark];
+      if (!mark) return;
+      Host.say(''); // The mark strip now tells the player where to look.
+      show('task');
+      U.roll.view = 0;
+      if (U.lo?.on) {
+        C.exec('lo.view',{page:'notes',v:'grid'});
+        U.lo.vy = 0;
+      }
+      const [ct,lt] = pair('task'), notes = notesOf(lt), at = mark.at;
+      // A suspension may begin before the mark. In a gap leave the grid
+      // ready to draw and use the cello for vertical positioning.
+      const idxs = notes.flatMap((x,i) => x.s <= at && at < x.s+x.l ? [i] : []);
+      const pitch = notes[idxs[0]]?.n ?? notesOf(ct).find(x => x.s <= at && at < x.s+x.l)?.n ?? 60;
+      C.exec(idxs.length ? 'roll.select' : 'roll.draw',{});
+      C.exec('sel.set',{idxs});
+      U.course.target = {at,pitch,pending:true};
+    } },
   { id: 'course.restore', args: {}, label: 'RESTORE CELLO', icon: 'undo', writes: ['tracks.*.patterns','tracks.*.cur','scenes.*.pats'],
     tip: 'Restore the fixed cello melody and keep your oboe line. Undo brings back your edit.',
     when: () => !!celloState(), whyNot: () => 'The cello already plays the fixed melody', gen: () => ({}),
@@ -504,6 +538,7 @@ if (K) {
   const WAYS = /** @type {Record<string, string>} */ ({ next: 'course.next', back: 'course.back', hear: 'course.hear', show: 'course.show', check: 'course.check', skip: 'course.skip', stop: 'course.stop', card: 'course.card', cantus: 'course.cantus', mend: 'course.mend' });
   const offer = () => { const c = A.course(); if (!c) return; /** @type {[string, string][]} */ const ls = [];
     if (c.resume >= 0) ls.push(['RESUME AT ' + (c.resume + 1), 'course resume ' + c.name]);
+    if (U.course.mark >= 0) ls.push(['FIND MARK ' + (U.course.mark+1), 'course find']);
     if (c.restore) ls.push(['RESTORE CELLO', 'course restore']);
     if (c.mend) ls.push(['TRY THE MEND', 'course mend']);
     if (c.example) ls.push(['HEAR', 'course hear example']); if (c.task) ls.push(['WRITE', 'course show']); if (c.check) ls.push(['CHECK', 'course check']);
@@ -513,13 +548,14 @@ if (K) {
     return (g.finished ? 'FINISHED' : g.at >= 0 ? 'LEFT AT ' + (g.at + 1) + ': ' + (co.phases[g.at] || { title: '' }).title : 'BEGUN') + ', ' + g.passed + ' PASSED' + (g.skipped ? ', ' + g.skipped + ' SKIPPED' : ''); };
   K.COMPLETE.course = words => {
     const [action, phase] = words;
-    if (!action) return [...COURSES, 'resume', 'forget', ...(hasMap() ? ['map'] : []), ...(celloState() ? ['restore'] : []), ...(CO ? Object.keys(WAYS) : [])];
+    if (!action) return [...COURSES, 'resume', 'forget', ...(hasMap() ? ['map'] : []), ...(celloState() ? ['restore'] : []), ...(U.course.mark >= 0 ? ['mark','find'] : []), ...(CO ? Object.keys(WAYS) : [])];
     if (action === 'map' && hasMap()) {
       const rows=A.courseMap();
       if (words.length === 1) return rows.map((_,i)=>String(i+1));
       return words.length === 2 ? rows[Number(phase)-1]?.passed.map((_,i)=>String(i+1)) || [] : [];
     }
     if (words.length !== 1) return [];
+    if (action === 'mark' && U.course.mark >= 0) return U.course.marks.map((_,i) => String(i+1));
     if (action === 'resume' || action === 'forget') return COURSES.filter(name=>C.when('course.'+action,{name}));
     if (action === 'hear' || action === 'show') return ['example','mine'];
     return COURSES.includes(action) ? ['save'] : [];
@@ -547,6 +583,15 @@ if (K) {
       if (!C.when(id, { name: n })) return K.err((C.whyNot(id, { name: n }) || 'NOT NOW').toUpperCase());
       await C.exec(id, { name: n }, { confirmed: true }); if (w === 'forget') { K.out('FORGOT ' + n.toUpperCase() + '. course ' + n + ' BEGINS IT AGAIN'); return; }
       for (const l of A.courseText().slice(1)) K.out(l); offer(); return; }
+    if (w === 'mark' || w === 'find') {
+      const number = ws[1] == null ? U.course.mark+1 : Number(ws[1]);
+      if (ws.length > 2 || !Number.isInteger(number) || !C.when('course.mark',{number}))
+        return K.err('Choose a mark from the last check.');
+      C.exec('course.mark',{number});
+      K.out(U.course.lines[number]);
+      if (w === 'find') C.exec('course.find',{});
+      offer(); return;
+    }
     if (w === 'restore' && celloState()) { await C.exec('course.restore', {}); if (!celloState()) K.out('Cello restored. Choose Check.'); offer(); return; }
     if (WAYS[w]) { const a = /** @type {Record<string, any>} */ ({}); if ((w === 'hear' || w === 'show') && ws[1]) a.which = ws[1].toLowerCase() === 'mine' ? 'task' : ws[1].toLowerCase();
       if (w === 'mend' && ws[1]) a.k = Number(ws[1]) - 1;

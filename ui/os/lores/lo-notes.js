@@ -163,6 +163,11 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   let [cw, rh] = ZOOM[clamp(U.lo.zoom | 0, 0, ZOOM.length - 1)];
   if (fit) { cw = gw / Math.max(1, pat.len); if (span.length) rh = clamp(Math.floor(gh / (Math.max(...span) - Math.min(...span) + 3)), 10, 22); }
   const vr = Math.max(1, Math.floor(gh / rh)), vs = Math.max(1, Math.floor(gw / cw + 1e-6)), maxR = Math.max(0, rows.length - vr);
+  const target = U.course.target;
+  if (target?.pending && other) {
+    U.lo.sy = Math.max(0, rows.indexOf(target.pitch) - Math.floor(vr/2));
+    target.pending = false;
+  }
   // where it opens: the notes in the middle (zoomed to fit: both voices'), else around middle C
   if (U.lo.sy < 0 && fit && span.length) U.lo.sy = Math.max(0, Math.round((Math.min(...span) + Math.max(...span)) / 2) - Math.floor(vr / 2));
   if (U.lo.sy < 0) { const ns = pat.notes.map(n => rows.indexOf(n.n)).filter(i => i >= 0), mid = ns.length ? Math.round((Math.min(...ns) + Math.max(...ns)) / 2) : Math.max(0, rows.indexOf(/** @type {number} */ (rows.find(n => n >= 60)))); U.lo.sy = mid - Math.floor(vr / 2); }
