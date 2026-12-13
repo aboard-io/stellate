@@ -6,6 +6,7 @@ const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, C = win
 const A = window.S88App, VP = A.vidParts, CH = [0, 1, 2, 3], SLOTS = VP.SLOTS, CHCOL = VP.CHCOL;
 const BL = () => V.channel; // (BLOCKS: os/hires/channel.js)
 LO.EXCLUDE = LO.EXCLUDE || {};
+LO.EXCLUDE['vid.backdrop'] = 'Run a backdrop in Script to save the scene without placing a clip.';
 LO.EXCLUDE['vid.scenes'] = 'The large scene menu opens Paint, Motion and 3D. The plus in Sequence opens the same editors on touch.';
 LO.EXCLUDE['vid.more'] = 'The touch view menu already lists the additional video tools.';
 LO.SHEETS.videoPreview=()=>({title:'PREVIEW SCENE',per:1,items:vid.previewScenes(M.song)});
@@ -496,7 +497,9 @@ function soloScene(b,scene) {
     label:edge?/IN$/.test(edge.do)?'REPLACE CLIP':edge.do==='CUT OUT'?'REPLACE EXIT':'EXIT HERE':'PLACE SCENE'});
   if (scene.backdrop) {
     const i=vid.backdrops.findIndex(it=>it.label===scene.backdrop), n=vid.backdrops.length;
-    const width=Math.floor((w-32)/2);
+    const width=Math.floor((w-62)/2), name='backdrops/'+A.splBackdrops[i].file;
+    LO.btn('lo.try.script',x+w-58,y+81,28,26,{cmd:'spl.open',args:{name,preview:true},icon:'studyCode',label:'',
+      tip:'Edit in SPL. Run saves a new scene.',click:()=>V.openPictureScript(name)});
     for (const d of [-1,1]) {
       const item=vid.backdrops[(i+d+n)%n];
       LO.btn('lo.try.step'+d,d<0?x:x+width+2,y+81,width,26,{cmd:item.cmd,args:item.args,

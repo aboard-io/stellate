@@ -108,14 +108,10 @@ vid.openScene=(ch,index,at)=>{
 };
 // Backdrops are named chip presets. Only Place adds the finished settings
 // to the song, so the file stays independent of future preset changes.
-vid.backdrops=[
-  ['THE NEWS','GLOBE','vidGlobe'], ['SUNRISE','FLARE','vidSunrise'],
-  ['SNOWFALL','STARS','vidSnow'], ['SUNSET DRIVE','GRID','vidRoad'],
-  ['WAVES','SWOOP','vidWaves'], ['LAVA LAMP','PLASMA','vidLava'],
-  ['TEST CARD','BARS','vidTest'], ['WORN TAPE','NOISE','vidTape'],
-  ['HYPNO SPIRAL','CYCLE','vidSpiral'], ['DIAMOND','CUBE','vidDiamond'],
-  ['FLOWER','TUNNEL','vidFlower'], ['STADIUM','LASER','vidStadium']
-].map(([label,hint,icon])=>({label,hint,icon,cmd:'vid.previewLoop',args:{backdrop:label}}));
+vid.backdrops=A.splBackdrops.map(({file,name,gen})=>{
+  const {icon,about}=A.splMetadata['backdrops/'+file];
+  return {label:name,hint:gen,icon:icon || 'pVid',tip:about,cmd:'vid.previewLoop',args:{backdrop:name}};
+});
 /** @param {Song} s @param {string} title */
 function generatorName(s,title) {
   const used=new Set((vid.of(s).generators || []).map(sc=>sc.name));
@@ -123,14 +119,15 @@ function generatorName(s,title) {
   for (let i=2;used.has(name);i++) name=title.slice(0,23-String(i).length)+' '+i;
   return name;
 }
-vid.backdrop=(s,title)=>{
-  const item=vid.backdrops.find(it=>it.label===title);
-  if (!item) return;
-  const gen=item.hint, preset=vid.PRESETS[gen].find(p=>p[0]===title);
-  if (!preset) return;
+/** @param {Song} s @param {CommandArgs} args @returns {VidGenerator} */
+function backdropScene(s,{name,gen,knobs,speed}) {
   const {seed,text,font,look,prog}=vid.defChannel(0);
-  return {name:generatorName(s,title),gen,seed,text,font,look,prog,speed:preset[2],
-    k:Array.from({length:8},(_,j)=>preset[1][j] || 0)};
+  return {name:generatorName(s,name.trim().toUpperCase()),gen,seed,text,font,look,prog,speed,
+    k:Array.from({length:8},(_,j)=>knobs[j] ?? 0)};
+}
+vid.backdrop=(s,title)=>{
+  const preset=A.splBackdrops.find(p=>p.name===title);
+  return preset && backdropScene(s,preset);
 };
 // Both displays create an independent scene before choosing where to place it.
 vid.newSceneMenu=()=>['PAINT','MOTION','SOLID'].map(kind=>({
@@ -430,6 +427,15 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const name=a.value.trim().toUpperCase().slice(0,24);
       if (!name) return [];
       return vid.setOps(c.s,['generators',a.generator,'name'],name);
+    } },
+  { id:'vid.backdrop',args:{name:'str',gen:'str',speed:'int',knobs:'list'},label:'SAVE BACKDROP',icon:'vidGlobe',
+    tip:'Save a chip picture in Scenes without placing a clip',
+    when:(c,a)=>!window.S88Pix.backdropError(a),whyNot:(c,a)=>window.S88Pix.backdropError(a),
+    gen:()=>({name:'GLOBE',gen:'GLOBE',speed:64,knobs:[]}),
+    run:(c,a)=>{
+      const saved=backdropScene(c.s,a);
+      Host.say(saved.name+' saved in Scenes.');
+      return vid.setOps(c.s,['generators'],[...(vid.of(c.s).generators || []),saved]);
     } },
   { id:'vid.capture',args:{ch:'int',name:'str?'},label:'SAVE AS SCENE',icon:'filmMotion',
     tip:'Save the layer generator as a scene and link its existing entrances. Keep the mix, titles and wipes.',

@@ -1,0 +1,5 @@
+# @preset 1
+# @icon vidRoad
+# @about Watch where the road meets the sky. Place your lettering above the horizon.
+
+vid.backdrop name="SUNSET DRIVE" gen="GRID" speed=80 knobs=[10, 14, 1, 110, 1]

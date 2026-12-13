@@ -143,7 +143,10 @@ interface VidLoopPreview { trial?:VidTrial; scene?:VidPreviewScene; sampling?:bo
 interface VidMeter { cost:number; layers?:number[]; fps: number; rate: number; next: number; budget: number; [k: string]: unknown }
 /** the VSE-88 (A.vid): the song's video and the chip's driver (os/app/video.js; the chip's part os/hires/vid.js) */
 interface PixelFrame { readonly position:number; testCard?:boolean; compare?(bypass:boolean):PixelFrame; advance(now:number):Uint8Array|null; w:number; h:number; rgba:Uint8Array; cost:number; budget:number }
-interface PixelPlan { program:MicroProg; ch:number; knobs:Record<number,number> }
+type PixelPlan = {ch:number;knobs:Record<number,number>} & (
+  {backdrop?:undefined;program:MicroProg} |
+  {backdrop:string;program:{kind:'BACKDROP';name:string;graph?:never;knobs?:never;about?:never}}
+);
 interface EffectDraft {
   bpm:number; samplesPerBeat:number;
   src:string; base:Song; read:S88EffectRead; values:number[]; source:boolean; scroll:number;
@@ -152,8 +155,8 @@ interface EffectDraft {
 interface VoiceDraft {
   src:string; base:Song; program:MicroProg; frames:Float32Array[]; source:boolean; result:SplResult;
 }
-interface PixelDraft extends PixelPlan {
-  original?:number[]; scroll?:number;
+type PixelDraft = PixelPlan & {
+  original?:number[]; originalText?:string; scroll?:number;
   bypass?:boolean;
   src:string; base:Song; source:boolean; playing:boolean; frame?:PixelFrame; error:string; busy:boolean;
 }
@@ -252,7 +255,7 @@ interface VidApi {
   mangleText(q:Pick<VidCue,"mangle">):string;
   sceneChoice(s:Song,slot:number):{label:string;icon:string;hint:string}|null;
   backdrop(s:Song,title:string):VidGenerator|undefined;
-  backdrops: {label:string;hint:string;cmd:string;args:{backdrop:string};icon:string}[];
+  backdrops: {label:string;tip?:string;hint:string;cmd:string;args:{backdrop:string};icon:string}[];
   openPainting(slot:number):void;
   openScene(ch:number,index:number,at:number):void;
   newSceneMenu(): {label:string;icon:string;cmd:string;act:()=>void}[];

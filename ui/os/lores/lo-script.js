@@ -129,7 +129,7 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
       const width=Math.min(128,Math.floor((r.h-72)*1.6),Math.floor((r.w-4)*0.42)), left=right-width;
       const body={x,y:y+28,w:left-x-3,h:r.h-30};
       const controls=draft?V.pixelSettings(draft):[];
-      const choose=!A.pixelEdit();
+      const choose=!pixel.backdrop && !A.pixelEdit();
       if (choose) {
         body.h-=28;
         LO.btn('lo.sp.channel',x,r.y+r.h-27,controls.length?body.w-34:body.w,26,V.pixelChannel(pixel));
@@ -159,13 +159,13 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
         K.elide('lo.sp.cost',left,y+34+h,width,(frame.testCard?'BARS ':'SOLO ')+percent+'% VSE',over?'recDk':'ink','small');
         G.fill(left,y+39+h,width,3,'g9');
         G.fill(left,y+39+h,Math.round(width*Math.min(1,load)),3,over?'rec':'select');
-      } else K.elide('lo.sp.target',left,y+42,width,'CHANNEL '+(pixel.ch+1),'ink','small');
+      } else K.elide('lo.sp.target',left,y+42,width,pixel.backdrop || 'CHANNEL '+(pixel.ch+1),'ink','small');
       if (draft && frame?.compare) LO.btn('lo.sp.fx',left+30,r.y+r.h-27,width-62,26,{cmd:'spl.picture',
         args:{bypass:!draft.bypass},label:'FX',icon:null,on:!draft.bypass,tip:'Turn the pixel effect off or on for this preview'});
       if (draft && frame) LO.btn('lo.sp.play',left,r.y+r.h-27,frame.compare?28:width-32,26,{cmd:'spl.picture',args:{playing:!draft.playing},
         label:'',icon:draft.playing?'stop':'play',tip:draft.playing?'Pause the picture':'Play the picture'});
       LO.btn('lo.sp.picture',frame?right-30:left,r.y+r.h-27,frame?30:width,26,{cmd:'spl.picture',label:frame?'':'PREVIEW',
-        icon:frame?'studyAgain':null,tip:frame?'Reset the picture':pixel.program.kind!=='GEN'?'Preview on this channel':'Preview the source',disabled:!!draft?.busy});
+        icon:frame?'studyAgain':null,tip:frame?'Reset the picture':pixel.backdrop?'Preview the backdrop':pixel.program.kind!=='GEN'?'Preview on this channel':'Preview the source',disabled:!!draft?.busy});
       return;
     }
     const picture = A.pictureScript(sp.src), d = picture && field.current && A.pictureDraft();

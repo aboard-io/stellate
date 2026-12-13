@@ -383,6 +383,34 @@ The names in **New Backdrop** select chip presets. The song stores the actual
 settings on placement. A second placement by backdrop name creates a new
 independent scene. Use only one of `backdrop`, `slot` or `generator` per call.
 
+### Make a backdrop in SPL
+
+In **Scenes → New Backdrop**, choose **Edit in SPL**. On touch, tap the code
+icon between the arrows and Close. Try changing Size on the globe while it
+turns. The control writes its value into the script. Reset restores the text
+you started previewing. **Run** saves the picture in Scenes and leaves the
+sequence alone. Place it wherever you want.
+
+Copy [Night Orbit](backdrops/13-night-orbit.spl) into [backdrops](backdrops)
+with a new filename. Give it a unique name up to 24 characters, an icon drawn
+at 12 and 24 pixels and a short suggestion for using it. For example,
+
+```spl
+# @icon vidGlobe
+# @about Let the globe drift behind the credits.
+
+vid.backdrop name="MIDNIGHT" gen="GLOBE" speed=20 knobs=[140, 120, 88, 154, 6]
+```
+
+Use one literal command. Speed and the first eight chip controls take whole
+numbers from 0 to 255. The controls appear in generator order. Leave out
+trailing values to keep those registers at zero. The scene list follows
+filename order. The optional `# @preset` number links an existing layer
+preset to a factory backdrop. Omit it for a new contribution.
+
+Run `npm run spl:index` and include the updated catalogue with your file.
+The new backdrop appears in both displays and in **Script → Open → Backdrops**.
+
 ## Save a generator as a video scene
 
 On a layer with a built-in generator, title or installed SPL picture, run `vid.capture ch=0 name="AFTERGLOW"`. The layer’s existing entrances that use its default picture now point to that scene. The first saved generator is number zero. Use `vid.place ch=1 bar=4 generator=0` to show it on layer two from bar five. Rename every appearance with `vid.generatorName generator=0 value="DUSK"`. To follow the layer default again, use `vid.place ch=1 bar=4 slot=-1`.

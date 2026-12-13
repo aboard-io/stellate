@@ -1,0 +1,4 @@
+# @icon vidGlobe
+# @about Place this small amber globe over a dark scene. Try Screen to let the picture show through the grid.
+
+vid.backdrop name="NIGHT ORBIT" gen="GLOBE" speed=16 knobs=[116, 184, 56, 120, 12]

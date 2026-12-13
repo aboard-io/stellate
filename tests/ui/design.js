@@ -1869,6 +1869,38 @@ module.exports = (H, assert) => {
       assert.strictEqual(vid.knobs(M.song,1)[1],37);
     } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; vid.ui().sel=sel; H.frames(1); }
   };
+  T['design: backdrop SPL previews every chip picture and writes edits into the source'] = async () => {
+    const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      const startWithoutGenerators=M.song, before=json(M.song), count=Doc.history.length;
+      for (const p of A.splBackdrops) {
+        await C.exec('spl.open',{name:'backdrops/'+p.file}); H.frames(2);
+        const draft=A.pixelDraft();
+        if (p.preset!=null) assert.deepStrictEqual(vid.PRESETS[p.gen][p.preset],[p.name,p.knobs,p.speed]);
+        assert(draft?.frame,draft?.error || p.name); assert.strictEqual(draft.backdrop,p.gen);
+        assert(!H.hit('sp.pixel.channel')); assert(H.hit('sp.pixel.8')); lints(p.name);
+        const r=await A.splRun(U.spl.src);
+        assert(r.ok,r.error);
+        assert.deepStrictEqual(vid.of(M.song).generators[0],vid.backdrop(startWithoutGenerators,p.name));
+        assert.strictEqual(vid.cues(M.song).length,0);
+        V.undo(); H.frames(1); assert.strictEqual(json(M.song),before);
+      }
+      const src='# speed=7 knobs=[6]\nvid.backdrop name="speed=5" gen="GLOBE" knobs=[220, # 101\n 150, 200, 180, 5] speed=30';
+      for(const bad of [src+' extra=1',src+' \nsong.init',src.replace('220','256'),src.replace('GLOBE','CLIP'),src.replace('30','1.5')])
+        assert(!A.pixelPlan(bad),bad);
+      C.exec('spl.text',{value:src}); await C.exec('spl.picture',{});
+      await C.exec('spl.picture',{playing:false});
+      const frame=A.pixelDraft().frame.rgba.slice();
+      await C.exec('spl.picture',{j:1,value:101});
+      await C.exec('spl.picture',{j:8,value:88});
+      assert.strictEqual(U.spl.src,src.replace('150','101').replace('speed=30','speed=88'));
+      assert(!A.pixelDraft().playing && A.pixelDraft().frame.rgba.some((v,i)=>v!==frame[i]));
+      await C.exec('spl.picture',{}); assert.strictEqual(U.spl.src,src);
+      assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,count);
+    } finally { V.setSong(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
   T['design: pixel preview matches the solo VSE frame and cost without touching the live chip'] = async () => {
     const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool;
     try {

@@ -16,11 +16,11 @@ for (const mod of ['micro','micro-pix','micro-note','spl','spl-mangle','spl-effe
   runInContext(read(filename), ctx, { filename });
 }
 
-const folders = ['songs','examples','panels','lessons','courses','studios','voices','racks','pictures','loss','clip-mangles','mangles','effects','transitions','libraries','wipes'];
+const folders = ['songs','examples','panels','lessons','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f)).sort();
 const artwork = loadG(), metadata = {}, libraries = {};
-const lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
+const backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
 for (const path of programs) {
   const parts = path.split(sep), kind = parts[0], file = parts.at(-1), name = file.slice(0,-4);
   const source = read(join(root,path));
@@ -128,6 +128,25 @@ for (const path of programs) {
       lossPanels[name]=panel;
     } catch(e) { fail(e.message); }
   }
+  if (kind==='backdrops') {
+    try {
+      if (!info.about || !info.icon) throw Error('Supply @icon and @about');
+      if (parsed.uses.length || Object.keys(parsed.defs).length || parsed.prog.length!==1 || parsed.prog[0]?.id!=='vid.backdrop')
+        throw Error('Write one vid.backdrop command');
+      const args=ctx.window.S88Pix.literalArgs(parsed.prog[0].args);
+      const problem=ctx.window.S88Pix.backdropError(args);
+      if (problem) throw Error(problem);
+      const title=args.name.trim().toUpperCase();
+      if (info.title && info.title.toUpperCase()!==title) throw Error('Use the scene name as the title');
+      if (backdrops.some(b=>b.name===title)) throw Error('Duplicate backdrop '+title);
+      info.title ||= title;
+      const slots=[...source.matchAll(/^# @preset\b(.*)$/gm)];
+      const preset=slots.length ? Number(slots[0][1].trim()) : undefined;
+      if (preset!=null && (slots.length!==1 || ![1,2,3].includes(preset) || backdrops.some(b=>b.gen===args.gen && b.preset!=null)))
+        throw Error('Choose one layer preset position from 1 to 3 per generator');
+      backdrops.push({...args,name:title,file:name,preset});
+    } catch (e) { fail(e.message); }
+  }
   if (kind==='clip-mangles') {
     try {
       if (!info.title || !info.about || !info.icon || !info.section)
@@ -154,6 +173,7 @@ for (const path of programs) {
     else studies.push({ order: Number(meta[1]), entry: [name,title,meta[2].trim()] });
   }
 }
+if (!backdrops.length) errors.push('Include at least one video backdrop');
 for (const id of ['machines','motion','digital','tape','room','film','disc'])
   if (!lossPanels[id]) errors.push('Missing Loss Studio panel '+id);
 for (const { lib, fail } of imports) {
@@ -186,6 +206,7 @@ const text = [
   'window.S88App.splPicks = ' + rows(picks) + ';',
   'window.S88App.studies = ' + rows(studies.map(o => o.entry)) + ';',
   'window.S88App.lossPanels = ' + JSON.stringify(lossPanels) + ';',
+  'window.S88App.splBackdrops = ' + rows(backdrops) + ';',
   'window.S88App.clipTools = ' + rows(clipTools) + ';',
   'window.S88App.panelTools = ' + rows(panels) + ';', ''
 ].join('\n');

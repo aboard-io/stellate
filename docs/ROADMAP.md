@@ -172,6 +172,7 @@
 - [x] Compare velocity edits with the SPL `levels` display on both screens. [Moving accents](SPL-PANELS.md#move-the-accent) can count attacks or grid steps and save alternating dynamics as a SUB.
 - [x] Let [SPL note panels](SPL-PANELS.md) choose what stays selected after Apply. Restore the original selection on Undo and the result on Redo.
 - [ ] Extend SPL-defined panels across notes, voices, effects and video. Keep selection, audition, apply and undo consistent. Make a new transformation possible with a text file and documented examples.
+- [x] Define [backdrops in SPL](../ui/spl/README.md#make-a-backdrop-in-spl) and share the settings with the generator presets. Preview a private chip on both displays, write slider edits into the text and save a scene without changing the sequence.
 - [x] Move [five VSE factory patches](../ui/spl/README.md#draw-with-the-pixel-chip) into editable SPL. Match the previous instructions and costs, verify clip reflections against the native chip and keep palettes through a Design text edit.
 - [x] [Edit an installed source, effect or wipe](../ui/spl/README.md#edit-a-channels-program) directly from VID or Script on either display. Keep knob changes local, copy shared designs only when the program changes and undo the whole edit in one step.
 - [x] [Compare a pixel effect](../ui/spl/README.md#compare-a-pixel-effect) on the same paused frame. Choose the channel in Script on either display. Match solo bytes and costs for a generator, text, clip, Motion and a pixel program. Verify Run and Undo.

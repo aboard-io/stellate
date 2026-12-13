@@ -485,6 +485,21 @@ window.S88App.splFiles = {
     "wipe-chevron",
     "wipe-ribbons"
   ],
+  "backdrops": [
+    "01-the-news",
+    "02-sunrise",
+    "03-snowfall",
+    "04-sunset-drive",
+    "05-waves",
+    "06-lava-lamp",
+    "07-test-card",
+    "08-worn-tape",
+    "09-hypno-spiral",
+    "10-diamond",
+    "11-flower",
+    "12-stadium",
+    "13-night-orbit"
+  ],
   "loss": [
     "digital",
     "disc",
@@ -1046,6 +1061,71 @@ window.S88App.splLibraries = {
   }
 };
 window.S88App.splMetadata = {
+  "backdrops/01-the-news": {
+    "icon": "vidGlobe",
+    "about": "Let the globe turn for a bar before the headline arrives.",
+    "title": "THE NEWS"
+  },
+  "backdrops/02-sunrise": {
+    "icon": "vidSunrise",
+    "about": "Fade the light in under a title. Try a dissolve that lasts two beats.",
+    "title": "SUNRISE"
+  },
+  "backdrops/03-snowfall": {
+    "icon": "vidSnow",
+    "about": "Layer the white flecks over a darker scene with Screen.",
+    "title": "SNOWFALL"
+  },
+  "backdrops/04-sunset-drive": {
+    "icon": "vidRoad",
+    "about": "Watch where the road meets the sky. Place your lettering above the horizon.",
+    "title": "SUNSET DRIVE"
+  },
+  "backdrops/05-waves": {
+    "icon": "vidWaves",
+    "about": "Mirror a second clip and watch the ribbons change direction.",
+    "title": "WAVES"
+  },
+  "backdrops/06-lava-lamp": {
+    "icon": "vidLava",
+    "about": "Let the colours drift behind a still drawing.",
+    "title": "LAVA LAMP"
+  },
+  "backdrops/07-test-card": {
+    "icon": "vidTest",
+    "about": "Hold the bars for one beat before the opening shot.",
+    "title": "TEST CARD"
+  },
+  "backdrops/08-worn-tape": {
+    "icon": "vidTape",
+    "about": "Cut to static for a beat. Does it make the next picture look sharper?",
+    "title": "WORN TAPE"
+  },
+  "backdrops/09-hypno-spiral": {
+    "icon": "vidSpiral",
+    "about": "Try Bounce on the second clip to unwind the spiral.",
+    "title": "HYPNO SPIRAL"
+  },
+  "backdrops/10-diamond": {
+    "icon": "vidDiamond",
+    "about": "Set a slow dissolve between two views of the turning diamond.",
+    "title": "DIAMOND"
+  },
+  "backdrops/11-flower": {
+    "icon": "vidFlower",
+    "about": "Freeze the tunnel as it opens into petals.",
+    "title": "FLOWER"
+  },
+  "backdrops/12-stadium": {
+    "icon": "vidStadium",
+    "about": "Lay the light beams over a dark stage and try Screen.",
+    "title": "STADIUM"
+  },
+  "backdrops/13-night-orbit": {
+    "icon": "vidGlobe",
+    "about": "Place this small amber globe over a dark scene. Try Screen to let the picture show through the grid.",
+    "title": "NIGHT ORBIT"
+  },
   "clip-mangles/01-half": {
     "title": "Half speed",
     "section": "Speed and direction",
@@ -1907,6 +1987,21 @@ window.S88App.studies = [
   ["fugue","FUGUE FOR THREE","Follow a tune as three voices take turns playing it."],
 ];
 window.S88App.lossPanels = {"digital":[{"key":"hz","label":"Rate","initial":0,"tip":"Sampling rate inside the copy. Native and 16 bit together make an exact copy.","values":[0,32000,22050,16000,12000,8000,4000],"options":["Native","32 kHz","22.05 k","16 kHz","12 kHz","8 kHz","4 kHz"]},{"key":"bits","label":"Depth","initial":16,"tip":"Round each sample to this word length before writing the next pass","values":[16,14,12,10,8,6,4,2],"options":["16 bit","14 bit","12 bit","10 bit","8 bit","6 bit","4 bit","2 bit"]},{"key":"linear","label":"Read","initial":1,"tip":"Join neighbouring samples with a slope or hold each until the next","values":[1,0],"options":["Linear","Hold"]}],"disc":[{"key":"rpm","label":"Speed","initial":333,"tip":"Change the time between turns while the loop stays on the beat","values":[333,450,780],"options":["33 1/3","45 rpm","78 rpm"]},{"key":"groove","label":"Wear","initial":20,"tip":"Soften fast changes in the groove","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"eccentric","label":"Off centre","initial":10,"tip":"Bend the pitch once per turn with an off-centre spindle","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"bleed","label":"Pre-echo","initial":0,"tip":"Hear a little of the sound one turn ahead, wrapping around the loop","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"scratch","label":"Scratch","initial":0,"tip":"The same scratch meets the stylus a quarter turn after the start","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"crackle","label":"Crackle","initial":10,"tip":"Scatter small clicks in new places on each pass","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]}],"film":[{"key":"slit","label":"Slit","initial":60,"tip":"How much of the soundtrack the reader sees at once, in microseconds","values":[0,30,40,60,80,100,120,160],"options":["Point","30 us","40 us","60 us","80 us","100 us","120 us","160 us"]},{"key":"contrast","label":"Contrast","initial":20,"tip":"Round off loud peaks with each new print","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"filmRate","label":"Film speed","initial":24,"tip":"Set the number of frames passing the gate each second","values":[16,18,24,25,30],"options":["16 fps","18 fps","24 fps","25 fps","30 fps"]},{"key":"weave","label":"Weave","initial":10,"tip":"Let the strip drift sideways so a little of each channel reaches the other","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"grain","label":"Grain","initial":10,"tip":"Give each print a fresh grain pattern","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"dust","label":"Dust","initial":0,"tip":"Block the light briefly at the same spots on every pass","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]}],"machines":[{"key":"medium","label":"Machine","initial":0,"tip":"Choose the machine that makes the next copy","values":[0,1,2,3,4],"options":["Digital","Tape","Room","Film","Disc"],"machines":[{"panel":"digital","title":"Digital memory","button":"","colour":"Add digital grit","hint":"Choose 12 kHz and Recopy. Compare First and Latest. Freeze holds the last pass.","detail":"Compare First and Latest. Freeze holds the last pass."},{"panel":"tape","title":"Tape deck","button":"Deck","colour":"Drive the tape","hint":"Choose Deck for tape wear, speed drift and hiss. Recopy adds a generation each time the loop turns.","detail":"Change a setting for the next pass. Reset rewinds to the original recording. Choose Sends to return."},{"panel":"room","title":"Room","button":"Space","colour":"Reduce reflections","hint":"Choose Space to move the walls. Select Recopy, then compare the first and latest passes.","detail":"Click a frequency to hear that pair of walls. Double their distance to halve the frequency."},{"panel":"film","title":"Optical film","button":"Gate","colour":"Raise contrast","hint":"Choose Gate. Compare dust in the same spots with fresh grain on every print.","detail":"Open the slit to soften edges. Weave lets the left and right tracks leak into each other."},{"panel":"disc","title":"Worn disc","button":"Stylus","colour":"Wear the groove","hint":"Choose Stylus to hear the next groove early. Pre-echo reaches back one turn.","detail":"Turn up Scratch. Try a four-bar loop so the stylus crosses the mark several times."}]},{"key":"copy","label":"Copy","initial":0,"tip":"Once makes one copy. Recopy feeds it back. Freeze holds the last full pass.","values":[0,1,2],"options":["Freeze","Once","Recopy"]},{"key":"listen","label":"Listen","initial":0,"tip":"Match 1 and Match now bring each copy closer to the original listening level.","values":[0,1,2,3,4],"options":["Latest","Original","First","Match 1","Match now"]}],"motion":[{"key":"target","label":"Target","initial":0,"tip":"Choose what moves on each pass. Colour follows the selected machine","values":[0,1,2,3,4,5],"options":["Off","Feedback","Head","Speed","Filter","Colour"]},{"key":"amount","label":"Amount","initial":40,"tip":"How far the LFO moves the control","values":[0,5,10,20,30,40,50,60,70,80,90,100],"options":["0%","5%","10%","20%","30%","40%","50%","60%","70%","80%","90%","100%"]},{"key":"period","label":"Cycle","initial":4,"tip":"Beats follow tempo. Hertz runs at a constant rate","values":[1,2,3,4,6,8,12,16,32,64,-5,-10,-25,-50,-100,-200,-400,-800],"options":["1/4 beat","1/2 beat","3/4 beat","1 beat","1.5 beats","2 beats","3 beats","4 beats","8 beats","16 beats","0.05 Hz","0.1 Hz","0.25 Hz","0.5 Hz","1 Hz","2 Hz","4 Hz","8 Hz"]},{"key":"shape","label":"Shape","initial":0,"tip":"Trace a smooth curve, triangle, rising ramp or square wave","values":[0,1,2,3],"options":["Soft","Triangle","Ramp","Square"]},{"key":"offset","label":"Phase","initial":0,"tip":"Shift the starting point within each cycle","values":[0,45,90,135,180,225,270,315],"options":["0 deg","45 deg","90 deg","135 deg","180 deg","225 deg","270 deg","315 deg"]}],"room":[{"key":"depth","label":"Length","initial":600,"tip":"Distance between the front and back walls","values":[150,200,250,300,350,400,500,600,800,1000,1500,2000,3000],"options":["1.5 m","2 m","2.5 m","3 m","3.5 m","4 m","5 m","6 m","8 m","10 m","15 m","20 m","30 m"]},{"key":"width","label":"Width","initial":400,"tip":"Distance between the side walls","values":[150,200,250,300,350,400,500,600,800,1000,1500,2000,3000],"options":["1.5 m","2 m","2.5 m","3 m","3.5 m","4 m","5 m","6 m","8 m","10 m","15 m","20 m","30 m"]},{"key":"height","label":"Height","initial":300,"tip":"Distance from the floor to the ceiling","values":[150,200,250,300,350,400,500,600,800,1000,1500,2000,3000],"options":["1.5 m","2 m","2.5 m","3 m","3.5 m","4 m","5 m","6 m","8 m","10 m","15 m","20 m","30 m"]},{"key":"axis","label":"Listen along","initial":0,"tip":"Hear all three directions or isolate one pair of surfaces","values":[0,1,2,3],"options":["All walls","Length","Width","Height"]},{"key":"reflections","label":"Reflections","initial":40,"tip":"Balance the direct signal and the echoes recorded on every pass","values":[0,10,25,40,60,80,100],"options":["Off","10%","25%","40%","60%","80%","100%"]},{"key":"damping","label":"Damping","initial":40,"tip":"Soften the high frequencies of the reflected sound","values":[0,10,25,40,60,80,100],"options":["Hard","10%","25%","40%","60%","80%","Soft"]}],"tape":[{"key":"stock","label":"Stock","initial":0,"tip":"Ferric, chrome or metal changes high frequency loss, hiss and headroom","values":[0,1,2],"options":["Ferric","Chrome","Metal"]},{"key":"speed","label":"Speed","initial":750,"tip":"Tape speed in inches per second. Slower speeds soften the high end.","values":[188,375,750,1500,3000],"options":["1.88 ips","3.75 ips","7.5 ips","15 ips","30 ips"]},{"key":"bias","label":"Bias","initial":0,"tip":"Overbias dulls the top end. Either extreme adds compression.","values":[-100,-50,0,50,100],"options":["-100","-50","Normal","+50","+100"]},{"key":"drive","label":"Saturation","initial":25,"tip":"How strongly the tape compresses peaks","values":[0,10,25,50,75,100],"options":["Clean","10%","25%","50%","75%","100%"]},{"key":"wear","label":"Head wear","initial":15,"tip":"A worn head loses fine detail on each pass","values":[0,15,35,60,80,100],"options":["New","15%","35%","60%","80%","Worn"]},{"key":"hiss","label":"Hiss","initial":10,"tip":"Add a fresh layer of noise to each copy","values":[0,5,10,25,50,100],"options":["Off","5%","10%","25%","50%","100%"]},{"key":"wow","label":"Wow","initial":10,"tip":"Slow pitch drift from the capstan","values":[0,5,10,25,50,100],"options":["Off","5%","10%","25%","50%","100%"]},{"key":"flutter","label":"Flutter","initial":10,"tip":"Fast fluctuations in tape speed","values":[0,5,10,25,50,100],"options":["Off","5%","10%","25%","50%","100%"]},{"key":"dropout","label":"Dropouts","initial":0,"tip":"Damaged patches return at the same places on every pass","values":[0,5,10,25,50,100],"options":["Off","5%","10%","25%","50%","100%"]},{"key":"seed","label":"Deck seed","initial":88,"tip":"Choose a repeatable deck and pattern of tape damage","values":[1,7,23,42,88,101,303,808,1234],"options":["1","7","23","42","88","101","303","808","1234"]}]};
+window.S88App.splBackdrops = [
+  {"name":"THE NEWS","gen":"GLOBE","speed":30,"knobs":[220,150,200,180,5],"file":"01-the-news","preset":1},
+  {"name":"SUNRISE","gen":"FLARE","speed":30,"knobs":[8,120,1,60,12],"file":"02-sunrise","preset":1},
+  {"name":"SNOWFALL","gen":"STARS","speed":40,"knobs":[255,20,0,0,1],"file":"03-snowfall","preset":2},
+  {"name":"SUNSET DRIVE","gen":"GRID","speed":80,"knobs":[10,14,1,110,1],"file":"04-sunset-drive","preset":1},
+  {"name":"WAVES","gen":"SWOOP","speed":90,"knobs":[3,60,4,8,6],"file":"05-waves","preset":2},
+  {"name":"LAVA LAMP","gen":"PLASMA","speed":40,"knobs":[2,40,60,1,1],"file":"06-lava-lamp","preset":1},
+  {"name":"TEST CARD","gen":"BARS","speed":64,"knobs":[0,0,0,0,1],"file":"07-test-card","preset":1},
+  {"name":"WORN TAPE","gen":"NOISE","speed":64,"knobs":[2,0,40,140,0],"file":"08-worn-tape","preset":2},
+  {"name":"HYPNO SPIRAL","gen":"CYCLE","speed":90,"knobs":[6,1,3,0,0],"file":"09-hypno-spiral","preset":1},
+  {"name":"DIAMOND","gen":"CUBE","speed":50,"knobs":[2,100,170,120,2],"file":"10-diamond","preset":2},
+  {"name":"FLOWER","gen":"TUNNEL","speed":60,"knobs":[2,1,12,3,7],"file":"11-flower","preset":3},
+  {"name":"STADIUM","gen":"LASER","speed":90,"knobs":[16,200,1,255,6],"file":"12-stadium","preset":1},
+  {"name":"NIGHT ORBIT","gen":"GLOBE","speed":16,"knobs":[116,184,56,120,12],"file":"13-night-orbit"},
+];
 window.S88App.clipTools = [
   {"name":"01-half","args":{"rate":50}},
   {"name":"02-normal","args":{"rate":100}},

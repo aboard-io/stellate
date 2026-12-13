@@ -313,25 +313,30 @@ vid.KNOBS = {
 };
 // each source's presets: a name and its settings (k), and its speed
 vid.PRESETS = {
-  BARS: [['COPPER', [0, 0, 0, 0, 0], 64], ['TEST CARD', [0, 0, 0, 0, 1], 64], ['SLOW TILT', [3, 120, 200, 150, 0], 24], ['DISCO', [8, 30, 255, 0, 2], 120]],
-  PLASMA: [['OWN', [0, 0, 0, 0, 0], 64], ['LAVA LAMP', [2, 40, 60, 1, 1], 40], ['ACID', [4, 120, 120, 3, 0], 110], ['MIAMI', [3, 64, 30, 7, 0], 64]],
-  TUNNEL: [['OWN', [0, 0, 0, 0, 0], 64], ['BRICK PIPE', [3, 3, 10, 0, 8], 80], ['SQUARE WARP', [5, 2, 4, 1, 3], 140], ['FLOWER', [2, 1, 12, 3, 7], 60]],
-  STARS: [['OWN', [0, 0, 0, 0, 0], 64], ['HYPERSPACE', [200, 200, 60, 2, 2, 255], 120], ['SNOWFALL', [255, 20, 0, 0, 1], 40], ['DISCO', [120, 80, 60, 3, 3], 90]],
-  NOISE: [['OWN', [0, 0, 0, 0, 0], 64], ['NO SIGNAL', [0, 0, 0, 0, 255], 64], ['WORN TAPE', [2, 0, 40, 140, 0], 64], ['NIGHT SCOPE', [1, 2, 0, 0, 0], 90]],
-  CUBE: [['OWN', [0, 0, 0, 0, 0], 64], ['PYRAMID', [1, 150, 128, 160, 3], 64], ['DIAMOND', [2, 100, 170, 120, 2], 50], ['SPINNER', [3, 250, 140, 200, 4], 100]],
-  CYCLE: [['OWN', [0, 0, 0, 0, 0], 64], ['HYPNO SPIRAL', [6, 1, 3, 0, 0], 90], ['DISCO FLOOR', [3, 3, 6, 0, 6], 60], ['OIL', [2, 4, 7, 160, 0], 30]],
+  BARS: [['COPPER', [0, 0, 0, 0, 0], 64], ['SLOW TILT', [3, 120, 200, 150, 0], 24], ['DISCO', [8, 30, 255, 0, 2], 120]],
+  PLASMA: [['OWN', [0, 0, 0, 0, 0], 64], ['ACID', [4, 120, 120, 3, 0], 110], ['MIAMI', [3, 64, 30, 7, 0], 64]],
+  TUNNEL: [['OWN', [0, 0, 0, 0, 0], 64], ['BRICK PIPE', [3, 3, 10, 0, 8], 80], ['SQUARE WARP', [5, 2, 4, 1, 3], 140]],
+  STARS: [['OWN', [0, 0, 0, 0, 0], 64], ['HYPERSPACE', [200, 200, 60, 2, 2, 255], 120], ['DISCO', [120, 80, 60, 3, 3], 90]],
+  NOISE: [['OWN', [0, 0, 0, 0, 0], 64], ['NO SIGNAL', [0, 0, 0, 0, 255], 64], ['NIGHT SCOPE', [1, 2, 0, 0, 0], 90]],
+  CUBE: [['OWN', [0, 0, 0, 0, 0], 64], ['PYRAMID', [1, 150, 128, 160, 3], 64], ['SPINNER', [3, 250, 140, 200, 4], 100]],
+  CYCLE: [['OWN', [0, 0, 0, 0, 0], 64], ['DISCO FLOOR', [3, 3, 6, 0, 6], 60], ['OIL', [2, 4, 7, 160, 0], 30]],
   WORDS: [['POP', [1, 0, 0, 0, 0, 1], 64], ['CREDITS', [2, 70, 0, 0, 0], 40], ['TELETYPE', [1, 80, 60, 9, 0], 64], ['LOWER THIRD', [1, 70, 0, 0, 2], 64],
     ['NEWS', [1, 92, 0, 6, 0, 2], 64, {font:'NEWS',look:'SOLID'}],
     ['SPORTS', [1, 106, 0, 12, 0, 1], 64, {font:'SPORT',look:'CHROME'}],
     ['IDENT', [1, 100, 0, 5, 0, 4], 48, {font:'TECHNO',look:'CHROME'}],
     ['LATE SHOW', [1, 82, 0, 2, 0, 0], 32, {font:'SCRIPT',look:'SOLID'}]],
   CLIP: [['OWN', [0, 0, 0, 0, 0], 64], ['OLD REEL', [0, 1, 0, 140, 90], 64], ['KALEIDOSCOPE', [3, 0, 0, 0, 0], 64], ['SCRATCHER', [0, 0, 0, 40, 0, 0, 255], 64]],
-  GRID: [['OWN', [0, 0, 0, 0, 0], 64], ['SUNSET DRIVE', [10, 14, 1, 110, 1], 80], ['NIGHT FLOOR', [16, 24, 2, 70, 4], 60], ['CYBER', [6, 8, 2, 140, 7], 120]],
-  SWOOP: [['OWN', [0, 0, 0, 0, 0], 64], ['RIBBON', [1, 200, 2, 24, 12], 50], ['WAVES', [3, 60, 4, 8, 6], 90], ['CALM', [2, 40, 1, 14, 7], 24]],
-  GLOBE: [['OWN', [0, 0, 0, 0, 0], 64], ['THE NEWS', [220, 150, 200, 180, 5], 30], ['TINY', [90, 128, 40, 255, 6], 90], ['DENSE', [200, 100, 255, 80, 8], 50]],
-  FLARE: [['OWN', [0, 0, 0, 0, 0], 64], ['SUNRISE', [8, 120, 1, 60, 12], 30], ['STAR', [4, 1, 2, 30, 6], 40], ['SWEEP', [12, 200, 1, 255, 4], 100]],
-  LASER: [['OWN', [0, 0, 0, 0, 0], 64], ['STADIUM', [16, 200, 1, 255, 6], 90], ['TRIO', [3, 60, 2, 200, 1], 50], ['NIGHTCLUB', [8, 255, 1, 180, 3], 130]],
+  GRID: [['OWN', [0, 0, 0, 0, 0], 64], ['NIGHT FLOOR', [16, 24, 2, 70, 4], 60], ['CYBER', [6, 8, 2, 140, 7], 120]],
+  SWOOP: [['OWN', [0, 0, 0, 0, 0], 64], ['RIBBON', [1, 200, 2, 24, 12], 50], ['CALM', [2, 40, 1, 14, 7], 24]],
+  GLOBE: [['OWN', [0, 0, 0, 0, 0], 64], ['TINY', [90, 128, 40, 255, 6], 90], ['DENSE', [200, 100, 255, 80, 8], 50]],
+  FLARE: [['OWN', [0, 0, 0, 0, 0], 64], ['STAR', [4, 1, 2, 30, 6], 40], ['SWEEP', [12, 200, 1, 255, 4], 100]],
+  LASER: [['OWN', [0, 0, 0, 0, 0], 64], ['TRIO', [3, 60, 2, 200, 1], 50], ['NIGHTCLUB', [8, 255, 1, 180, 3], 130]],
 };
+// A backdrop may also occupy one numbered layer preset. New scenes
+// without a preset number stay in Scenes and Script.
+for (const p of A.splBackdrops) {
+  if (p.preset!=null) vid.PRESETS[p.gen].splice(p.preset,0,[p.name,p.knobs,p.speed]);
+}
 // the source page's settings of a channel: its generator's; a USER source's eight, named as its design names them (43.20)
 // A generator and its pixel effect read the same eight physical settings.
 // Preserve native ranges and choices when a pixel effect shares their knobs.

@@ -718,6 +718,7 @@ interface S88PixApi {
   wipeVariants(src:string):string[];
   schedule(p:Partial<MicroProg>,detail?:boolean):{cost:number;steps:{scope:string;sources:number[]}[]};
   patch(args:Record<string,any>):MicroGraph;
+  backdropError(args:Record<string,any>):string;
   literalArgs(args:Record<string,any>):Record<string,any>;
   OPS: [string, string][]; INS: string[]; KINDS: string[]; REGS: number; MAX: number; PALETTES: string[]; NODES: Record<string, MicroNodeType>;
   verify(p: Partial<MicroProg>, wipes?: number): { ok: boolean; cost: number; error: string };

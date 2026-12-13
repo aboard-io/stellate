@@ -1,0 +1,5 @@
+# @preset 2
+# @icon vidSnow
+# @about Layer the white flecks over a darker scene with Screen.
+
+vid.backdrop name="SNOWFALL" gen="STARS" speed=40 knobs=[255, 20, 0, 0, 1]

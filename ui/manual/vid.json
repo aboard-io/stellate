@@ -18,7 +18,7 @@
       "name": "START WITH A MOVING PICTURE",
       "where": "SCENES or the + in SEQUENCE",
       "text": "Stop playback. Choose NEW BACKDROP. Watch the globe turn in THE NEWS. Choose TRY ANOTHER or tap the arrows on touch. Find SNOWFALL and place it at bar 1. At bar 3, place THE NEWS from NEW BACKDROP. Change CUT to DISSOLVE. How long should the snow hang in the air as the globe comes into view? Both pictures are now in SCENES.",
-      "cmds": ["vid.previewLoop", "vid.place", "vid.join"]
+      "cmds": ["vid.previewLoop", "vid.backdrop", "vid.place", "vid.join"]
     },
     {
       "name": "KEEP A GENERATOR",

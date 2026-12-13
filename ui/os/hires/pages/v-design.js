@@ -666,6 +666,17 @@ V.pixelChannel=plan=>({cmd:'spl.picture',args:{ch:(plan.ch+1)%4},icon:'right',
   label:plan.program.kind==='GEN'?'TO LAYER '+(plan.ch+1):'ON '+(plan.ch+1)+'  '+A.vid.chan(M.song,plan.ch).gen,
   tip:'Preview on the next layer. Run applies the script to the selected layer.'});
 V.pixelSettings=d=>{
+  if (d.backdrop) {
+    const specs=A.vid.KNOBS[d.backdrop];
+    return [8,...Object.keys(d.knobs).map(Number).filter(j=>j<8)].map(j=>{
+      const spec=specs[j];
+      return {j,label:j===8?'SPEED':spec?.label || 'K'+(j+1),min:0,
+        max:spec?.opts ? spec.opts.length-1 : spec?.max??255,
+        tip:spec?.tip || 'Playback speed. 64 is normal.',get:()=>d.knobs[j],
+        fmt:spec?.opts ? (/** @type {number} */ v)=>spec.opts?.[v]??String(v) : undefined,
+        set:(/** @type {number} */ value)=>C.exec('spl.picture',{j,value})};
+    });
+  }
   const sliders=d.program.graph?.nodes.filter(n=>n.slider) || [];
   if (sliders.length) return sliders.map((n,j)=>{
     const [label,min,max]=/** @type {[string,number,number]} */ (n.slider);
@@ -684,7 +695,7 @@ function pixelPanel(plan,r) {
   const d=A.pixelDraft(), frame=d?.frame, x=r.x+4, w=r.w-8;
   let y=r.y+4;
   const edit=A.pixelEdit();
-  if (!edit) {
+  if (!edit && !plan.backdrop) {
     K.button('sp.pixel.channel',x,y,w,23,V.pixelChannel(plan));
     y+=27;
   }
@@ -711,7 +722,7 @@ function pixelPanel(plan,r) {
     y=scrollControls('sp.pixel',d,{x,y,w,h:r.y+r.h-y-22},rows,(o,y,width)=>{
       if (typeof o==='string') G.text(x,y+10,o,'g4','small');
       else if (o.control) V.draftControl('sp.pixel.'+o.j,{x,y,w:width,h:20},o.control,o.j,o.get(),plan.knobs[o.j]);
-      else K.slider('sp.pixel.'+o.j,x,y,width,20,{...o,cmd:'spl.picture',args:{j:o.j},label:G.fit(o.label,85,'ui'),lw:88,vw:30,step:1});
+      else K.slider('sp.pixel.'+o.j,x,y,width,20,{...o,cmd:'spl.picture',args:{j:o.j},label:G.fit(o.label,85,'ui'),lw:o.fmt?74:88,vw:o.fmt?72:30,step:1});
     });
   }
   const text=d?.error || U.spl.err || (edit?.copy?'Another channel uses this design. Copy keeps its version unchanged.':'') || window.S88Spl.metadata(U.spl.src).about || plan.program.about || '';
@@ -721,7 +732,7 @@ function pixelPanel(plan,r) {
   }
   const action=edit ? edit.copy?'COPY':'UPDATE' : 'RUN';
   const target=!edit && plan.program.kind==='GEN' ? ' REPLACES '+A.vid.chan(M.song,plan.ch).gen : '  >  LAYER '+((edit?.ch??plan.ch)+1);
-  K.label('sp.pixel.run',x,r.y+r.h-11,w,action+target,'g4','small');
+  K.label('sp.pixel.run',x,r.y+r.h-11,w,plan.backdrop?'RUN SAVES A NEW SCENE':action+target,'g4','small');
 }
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {SplField} field */
 function scriptSide(x, y, w, h, field) {
@@ -746,7 +757,7 @@ function scriptSide(x, y, w, h, field) {
     K.button('sp.picture',r.x+3,r.y+4,r.w-6,24,{cmd:'spl.picture',label:'PREVIEW',icon:'play',primary:true});
     return;
   }
-  if (pixel) return pixelPanel(pixel,K.panel(x,y,w,h,pixel.program.kind==='GEN'?'PIXEL SOURCE':(pixel.program.kind==='WIPE'?'WIPE':'PIXEL FX')+' · LAYER '+(pixel.ch+1),{icon:A.splIcon(U.spl.src)||'pVid'}));
+  if (pixel) return pixelPanel(pixel,K.panel(x,y,w,h,pixel.backdrop || (pixel.program.kind==='GEN'?'PIXEL SOURCE':(pixel.program.kind==='WIPE'?'WIPE':'PIXEL FX')+' · LAYER '+(pixel.ch+1)),{icon:A.splIcon(U.spl.src)||'pVid'}));
   if (A.pictureScript(U.spl.src) && h>=300) {
     const d=A.pictureDraft(), MA=A.motion, info=window.S88Spl.metadata(U.spl.src);
     const r=K.panel(x,y,w,h,'PICTURE',{icon:A.splIcon(U.spl.src)||'pVid'});

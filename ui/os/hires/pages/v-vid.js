@@ -230,7 +230,12 @@ function scenePreview(x,y,w,h,s,scene) {
   panel(x,y,w,h,'PREVIEW  ·  '+(scene.backdrop?'BACKDROP':saved?.gen || choice?.hint || ''));
   K.button('vid.try.close',x+w-26,y+3,20,18,{cmd:'vid.previewLoop',icon:'windowClose',label:'',tip:'Return to the sequence'});
   K.elide('vid.try.title',x+10,y+46,w-160,name,'ink','title');
-  if (!scene.backdrop) linkedClips(s,slot,x+w-132,y+36,-2,generator);
+  const preset=scene.backdrop && window.S88App.splBackdrops.find(p=>p.name===scene.backdrop);
+  if (preset) {
+    const name='backdrops/'+preset.file;
+    K.button('vid.try.script',x+w-132,y+32,120,24,{cmd:'spl.open',args:{name,preview:true},label:'EDIT IN SPL',
+      icon:'studyCode',tip:'Adjust the picture in Script. Run saves a new scene.',click:()=>V.openPictureScript(name)});
+  } else linkedClips(s,slot,x+w-132,y+36,-2,generator);
   K.label('vid.try.uses',x+10,y+72,w-20,scene.backdrop?'Try another backdrop. Placing one saves it in Scenes.':uses.length?'Choose the clip count to find this scene in the sequence.':'This scene is saved. It has no clips in the sequence.','ink','ui');
   const variation=saved?.variation || vid.variation(s,slot);
   if (variation) K.elide('vid.try.mix',x+10,y+94,w-20,vid.mangleText({mangle:variation}),'g5','small');

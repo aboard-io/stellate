@@ -640,7 +640,7 @@ module.exports = (H, assert) => {
         assert.deepStrictEqual(M.song,before);
         view('vid','sequence'); H.frames(2);
         tapId('lo.seq.new'); row('NEW BACKDROP'); H.frames(2);
-        tapId('lo.try.step-1'); assert.strictEqual(vid.loopPreview().scene.backdrop,'STADIUM');
+        tapId('lo.try.step-1'); assert.strictEqual(vid.loopPreview().scene.backdrop,vid.backdrops.at(-1).label);
         tapId('lo.try.step1'); tapId('lo.try.name'); row('SNOWFALL'); H.frames(2);
         assert.deepStrictEqual(hit('lo.try.place').args,{ch:2,bar:2,backdrop:'SNOWFALL'});
         assert.deepStrictEqual(M.song,before);
@@ -751,6 +751,29 @@ module.exports = (H, assert) => {
         V.undo(); assert.strictEqual(json(),before);
       });
     } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['lo-res: SCRIPT edits a backdrop from Sequence and saves it without placing a clip'] = async () => {
+    const A=window.S88App, saved={...U.spl}, tool=U.design.tool, start=V.clone(M.song), vid=A.vid, ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true}); H.page('vid');
+      C.exec('spl.text',{value:''});
+      await lores(async()=>{
+        const before=json(), d=()=>A.pixelDraft();
+        LO.go('vid'); view('vid','sequence'); H.frames(2);
+        tapId('lo.seq.new'); row('NEW BACKDROP'); H.frames(2); tapId('lo.try.script');
+        assert(await H.until(()=>d()?.frame)); H.frames(2);
+        assert(!H.hit('lo.sp.channel'));
+        tapId('lo.sp.pixel.8');
+        assert(await H.until(()=>!d().busy && d().knobs[8]!==30));
+        const speed=d().knobs[8]; tapId('lo.sp.source'); H.frames(2);
+        assert(U.spl.src.includes('speed='+speed)); assert.strictEqual(json(),before);
+        tapId('lo.sp.run'); assert(await H.until(()=>vid.of(M.song).generators?.length));
+        assert.strictEqual(vid.of(M.song).generators[0].speed,speed);
+        assert.strictEqual(vid.cues(M.song).length,0);
+        V.undo(); assert.strictEqual(json(),before);
+      });
+    } finally { Object.assign(U.spl,saved); U.design.tool=tool; V.setSong(start); U.vid=ui; H.frames(1); }
   };
   T['lo-res: SCRIPT shows the solo budget and applies the Diamonds controls by touch'] = async () => {
     const A=window.S88App, saved={...U.spl}, tool=U.design.tool, start=V.clone(M.song), vid=A.vid;

@@ -351,7 +351,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(vid.loopPreview().scene.backdrop,'THE NEWS');
       H.clickId('vid.try.choose'); H.frames(1);
       const options=H.K.menu.opts; H.K.menu=null;
-      assert.strictEqual(options.length,12);
+      assert.strictEqual(options.length,window.S88App.splFiles.backdrops.length);
       for (const option of options) {
         C.exec(option.cmd,option.args);
         const job=vid.loopPreview();

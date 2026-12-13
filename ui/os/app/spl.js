@@ -323,6 +323,7 @@ const SHIPPED = [
   { kind: 'voices', name: 'VOICES', about: 'Build a playable waveform from the chip’s instructions', files: A.splFiles.voices },
   { kind: 'racks', name: 'RACKS', about: 'Patches on DESIGN, a module at a time', files: A.splFiles.racks },
   { kind: 'pictures', name: 'PICTURES', about: 'MOTION and SOLID scenes on the VSE-88', files: A.splFiles.pictures },
+  { kind:'backdrops', name:'BACKDROPS', about:'Save a moving picture for Video Scenes', files:A.splFiles.backdrops },
   { kind:'loss', name:'LOSS STUDIO', about:'Control panels for the loop machines', files:A.splFiles.loss },
   { kind:'clip-mangles', name:'CLIP MANGLES', about:'Change one appearance of a video scene', files:A.splFiles['clip-mangles'] },
   { kind: 'mangles', name: 'MANGLES', about: 'The machine\'s mangles, written in SPL', files: A.splFiles.mangles },
@@ -379,6 +380,7 @@ A.splOpenHint = (path, src) => {
   if (P.parse(src).uses?.includes('panels')) return 'Run to preview the changes before applying them.';
   if (path.startsWith('lessons/')) return 'Run replaces your piece with the whole study. Save first.';
   if (/^(songs|studios)\//.test(path) || /^\s*song\.init\b/m.test(src)) return 'Run replaces the current piece. Save first.';
+  if (A.pixelPlan(src)?.backdrop) return 'Preview the picture. Run saves a new scene in Video.';
   if (A.pixelPlan(src)?.program.kind==='WIPE') return 'Preview a wipe on this channel. Run sets its own wipe for cues.';
   if (A.pixelPlan(src)?.program.kind==='FX') return 'Preview the effect on the channel. Run replaces its pixel effect.';
   if (A.pixelPlan(src)) return 'Choose a channel. Run replaces its source.';
@@ -507,7 +509,7 @@ A.splOpenItems = (browse, kind) => {
     }
     const files=folder.files.map(file => {
       const name = pathOf(folder.kind,file), info = A.splMetadata[name];
-      return { cmd:'spl.open', args:galleryOf(name)?{name,preview:true}:{name}, label:(info?.title || file.replace(/-/g,' ')).toUpperCase(),
+      return { cmd:'spl.open', args:galleryOf(name)||kind==='backdrops'?{name,preview:true}:{name}, label:(info?.title || file.replace(/-/g,' ')).toUpperCase(),
         icon:info?.icon || 'studyCode', tip:info?.about || 'Open ' + name, hint:info?.author };
     }).sort((a,b)=>byGallery(a.args.name,b.args.name) || a.label.localeCompare(b.label));
     let heading='';
@@ -580,7 +582,7 @@ function pixelTarget() {
 }
 /** @param {InstalledPixel} target @param {PixelPlan} candidate */
 function changedGraph(target,candidate) {
-  return A.designText(target.program)!==A.designText(candidate.program);
+  return !('mc' in candidate.program) || A.designText(target.program)!==A.designText(candidate.program);
 }
 A.pixelEdit=()=>{
   const target=pixelTarget();
@@ -597,7 +599,7 @@ function updatePixel(target,src) {
   const p=A.pixelPlan(src);
   if (!p) return fail('Keep one pixel patch with literal settings. Check the nodes and connections.');
   const {ch,slot,index}=target;
-  if (p.ch!==ch || p.program.kind!==slot.kind) return fail('Keep the '+slot.label+' on channel '+(ch+1)+'.');
+  if (p.backdrop!==undefined || p.ch!==ch || p.program.kind!==slot.kind) return fail('Keep the '+slot.label+' on channel '+(ch+1)+'.');
   const live=installedPixel(target.path);
   if (!live || live.index!==index || live.program!==target.program ||
       Object.keys(p.knobs).some(j=>live.settings[+j]!==target.settings[+j]))
@@ -653,9 +655,17 @@ function updatePixel(target,src) {
 // Never execute a script to discover what it might do to the current song.
 /** @param {string} src @returns {PixelPlan|null} */
 function readPixel(src) {
-  if (!/^[ \t]*design\.(open|pixel)\b/m.test(src)) return null;
+  if (!/^[ \t]*(?:design\.(open|pixel)|vid\.backdrop)\b/m.test(src)) return null;
   const parsed=P.parse(src), list=parsed.prog;
   if (!parsed.ok || !list || parsed.uses?.length || Object.keys(parsed.defs||{}).length) return null;
+  if (list.length===1 && list[0].id==='vid.backdrop') {
+    const X=window.S88Pix;
+    try {
+      const a=X.literalArgs(list[0].args);
+      if (X.backdropError(a)) return null;
+      return {ch:0,backdrop:a.gen,program:{kind:'BACKDROP',name:a.name},knobs:{...a.knobs,8:a.speed}};
+    } catch { return null; }
+  }
   const ids=list.map(s=>s.id).join(' ');
   if (!/^design[.]tool design[.](open|pixel) (design[.]rename )?(design[.]control )*vid[.]sel design[.]use( vid[.]knob)*$/.test(ids)) return null;
   const args=[];
@@ -704,10 +714,22 @@ A.pixelPlan=src=>{
   return plan;
 };
 A.pixelDraft=()=>pixel && pixel.base===M.song && pixel.src===U.spl.src ? pixel : null;
+// Already checked as one literal command. Skip comments and strings, even
+// when the name contains a number or a register name. Preserve the layout.
+/** @param {string} src @param {number} j @param {number} value */
+function backdropText(src,j,value) {
+  let at=-1;
+  return src.replace(/"(?:\\.|[^"\\])*"|#[^\n]*|\b(?:knobs|speed)\b|-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi,token=>{
+    if (token==='knobs') at=0;
+    else if (token==='speed') at=8;
+    else if (at>=0 && token[0]!=='"' && token[0]!=='#' && at++===j) return String(value);
+    return token;
+  });
+}
 async function previewPixel(/** @type {PixelPlan} */ p, /** @type {CommandArgs} */ a) {
   const prior=A.pixelDraft();
   if (a.ch!=null) {
-    if (pixelTarget() || !Number.isInteger(a.ch) || a.ch<0 || a.ch>3) return;
+    if (p.backdrop || pixelTarget() || !Number.isInteger(a.ch) || a.ch<0 || a.ch>3) return;
     // Only change channel literals in the already verified, straight-line script.
     const src=U.spl.src.replace(/^([ \t]*vid\.(?:sel|knob)\b[^#\r\n]*?\bch[ \t]*=[ \t]*)[0-3]\b/gm,
       (_,prefix)=>prefix+a.ch);
@@ -728,7 +750,19 @@ async function previewPixel(/** @type {PixelPlan} */ p, /** @type {CommandArgs} 
   const knobs={...p.knobs,...(a.ch!=null ? prior?.knobs : null)};
   const sliders=p.program.graph?.nodes.filter(n=>n.slider) || [];
   const original=prior?.original || sliders.map(n=>Number(n.p?.v));
-  if (sliders.length && a.ch==null && prior) {
+  const originalText=p.backdrop ? prior?.originalText ?? U.spl.src : undefined;
+  if (p.backdrop && prior && originalText) {
+    if (a.j!=null && (!(a.j in knobs) || !Number.isInteger(a.value) || a.value<0 || a.value>255)) return;
+    const src=a.j==null ? originalText : backdropText(U.spl.src,a.j,a.value);
+    const next=src.length<=20000 && readPixel(src);
+    if (!next || next.backdrop!==p.backdrop || next.program.name!==p.program.name ||
+        (a.j!=null && !window.S88Ops.equal(next.knobs,{...knobs,[a.j]:a.value}))) {
+      Host.say('Check the speed and knob numbers in Script.'); return;
+    }
+    if (src!==U.spl.src) C.exec('spl.text',{value:src});
+    Object.assign(knobs,next.knobs);
+    p=next;
+  } else if (sliders.length && a.ch==null && prior) {
     // Constants compile into the wipe. Edit only the named literal and
     // validate the new graph before replacing any text in the editor.
     if (a.j!=null && (!sliders[a.j] || !Number.isInteger(a.value))) return;
@@ -748,7 +782,7 @@ async function previewPixel(/** @type {PixelPlan} */ p, /** @type {CommandArgs} 
     if (!prior || !(a.j in knobs) || !Number.isInteger(a.value) || a.value<0 || a.value>255) return;
     Object.assign(knobs,prior.knobs,{[a.j]:a.value});
   }
-  const d=/** @type {PixelDraft} */ ({...p,knobs,original,scroll:prior?.scroll,src:U.spl.src,base:M.song,source:prior?.source??false,
+  const d=/** @type {PixelDraft} */ ({...p,knobs,original,originalText,scroll:prior?.scroll,src:U.spl.src,base:M.song,source:prior?.source??false,
     frame:a.ch!=null ? undefined : prior?.frame,playing:prior?.playing??true,error:'',busy:true});
   pixel=d;
   try { d.frame=await A.vid.pixelFrame(d.base,d,a.j!=null ? prior?.frame?.position : 0); }
@@ -960,6 +994,7 @@ C.defs('global', [
   { id: 'spl.run', args: {}, label: 'RUN', icon: 'play', when: () => !!U.spl.src.trim(), whyNot: () => 'Write a script first', tip: 'Run the script',
     gen: () => ({}), run: () => A.splRun(U.spl.src).then(r => {
       if (!r.ok) return Host.say(r.line ? 'LINE ' + r.line + ': ' + r.error : r.error);
+      if (A.pixelPlan(U.spl.src)?.backdrop) return Host.say('Saved in Video Scenes');
       const edit=A.pixelEdit();
       if (edit) return Host.say('Updated channel '+(edit.ch+1));
       const program = A.splBuilt();
@@ -976,7 +1011,7 @@ C.defs('global', [
     run: (c, a) => A.splOpen(String(a.name)).then(async o => {
       if (o.ok && (a.preview || (!U.lo?.on && o.path.startsWith('effects/'))) && A.effectPlan(o.src)) { C.exec('spl.effect',{}); return null; }
       if (o.ok && A.voiceScript(o.src) && (a.preview || (!U.lo?.on && o.path.startsWith('voices/')))) { await C.exec('spl.voice',{}); return null; }
-      if (o.ok && (pixelTarget() || (a.preview && (A.pictureScript(o.src) || A.pixelPlan(o.src))))) {
+      if (o.ok && (pixelTarget() || ((a.preview || o.path.startsWith('backdrops/')) && (A.pictureScript(o.src) || A.pixelPlan(o.src))))) {
         await C.exec('spl.picture',a.ch!=null && !pixelTarget() ? {ch:a.ch} : {});
         return null;
       }

@@ -228,20 +228,25 @@ vid.pixelFrame=async (s,plan,startFrame=0)=>{
   if (!previewChip) previewChip=X.independent().catch(e=>{previewChip=null;throw e;});
   const b=await previewChip, v=vid.of(s), i=plan.ch;
   const size=b.start(v.fps===25?25:30,v.wide?1:0);
-  const c=vid.chan(s,i);
+  const c=plan.backdrop?vid.defChannel(i):vid.chan(s,i);
   const fx=plan.program.kind==='FX', wipe=plan.program.kind==='WIPE';
   // The first channel of a new song is an empty title. Use a test card on the private chip only.
   const testCard=wipe && c.gen==='WORDS' && !vid.textOf(s,i,false,0).trim();
   if (testCard) c.gen='BARS';
-  if (!fx && !wipe) c.gen='USER';
-  c.k=Object.assign(vid.knobs(s,i),plan.knobs);
+  if (plan.backdrop) {
+    c.gen=plan.backdrop; c.speed=plan.knobs[8]; c.blend='ADD';
+    c.k=Array.from({length:8},(_,j)=>plan.knobs[j]??0);
+  } else {
+    if (!fx && !wipe) c.gen='USER';
+    c.k=Object.assign(vid.knobs(s,i),plan.knobs);
+  }
   if (testCard) c.k[4]=1; // BARS mode 1 fills the frame with stationary colour bars.
   for (let j=0;j<4;j++) b.set(j,P.MUTE,j===i?0:1);
   const address=Math.min(c.clip,vid.CLIP_SLOTS);
   sourceRegisters((p,x)=>b.set(i,p,x),{...c,clip:address},c.speed);
   b.set(i,P.FADER,255); b.set(i,P.SOLO,1); b.set(i,P.LEVEL,255);
   b.master(MS.AA,Math.max(0,vid.AAS.indexOf(vid.master(s).aa)));
-  const code=window.S88Pix.encode(plan.program);
+  const code=plan.backdrop!==undefined ? null : window.S88Pix.encode(plan.program);
   const scene=c.gen==='CLIP' ? vid.liveScene?.(s,c.clip) : null;
   if ((fx || wipe) && c.gen==='USER') {
     const source=vid.pixOf(s,i)[0];
@@ -286,7 +291,7 @@ vid.pixelFrame=async (s,plan,startFrame=0)=>{
   // chip cycles without advancing the private picture clock.
   /** @param {boolean} bypass @returns {PixelFrame} */
   function render(bypass) {
-    if (!b.prog?.(i,wipe?2:fx?1:0,bypass?null:code)) throw new Error('The chip refused the pixel program.');
+    if (!plan.backdrop && !b.prog?.(i,wipe?2:fx?1:0,bypass?null:code)) throw new Error('The chip refused the pixel program.');
     const {cost,budget}=b.stats();
     let remaining=Math.ceil(cost/Math.max(1,budget))+1;
     do {
