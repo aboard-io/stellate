@@ -73,5 +73,53 @@ module.exports = (H, assert) => {
     assert(!(M.song.loops || []).length, 'cleared: out of the song');
     await run('loop.pick', { k: 0 });
   };
+  T['looper: Loss Studio captures independent post-fader sends in sync without a microphone'] = async () => {
+    await H.ready;
+    const start=H.V.clone(M.song), input=M.audioInput, Doc=window.S88Doc;
+    try {
+      H.eng('stop'); H.engAudio(.04,0);
+      M.audioInput=()=>{throw Error('A track capture requested the microphone');};
+      H.page('looper'); H.frames(2); H.clickId('lp.loss'); H.frames(2);
+      assert(U.looper.loss && H.hit('loss.send0.0'));
+      lints('Loss Studio');
+      for (const [k,t,value] of [[0,0,50],[1,0,25],[2,0,25],[2,1,25],[3,0,100],[3,0,0]]) {
+        await run('loss.send',{t,k,value});
+      }
+      assert.deepStrictEqual(M.song.tracks[0].lossSends,[50,25,25,0]);
+      assert(M.song.loss[3].on,'silence stays internal');
+      for(let k=0;k<4;k++) {
+        await run('loss.grid',{k}); await run('loss.length',{k,value:k===3?2:4});
+      }
+      H.engAudio(.03,0);
+      for(let k=0;k<4;k++) await run('loop.rec',{k});
+      H.engAudio(.04,.7);
+      assert(A.loopOf(0).state==='REC',JSON.stringify(M.looper.loops));
+      assert(!C.can('loss.source',{k:0}));
+      H.engAudio(.84,.7); H.frames(2);
+      const [a,b,c,d]=M.looper.loops;
+      assert([a,b,c,d].every(l=>l.state==='PLAY'),JSON.stringify(M.looper.loops));
+      assert(a.steps===4 && b.steps===4 && d.steps===2 && a.frames===b.frames && Math.abs(a.frames-2*d.frames)<=1,JSON.stringify(M.looper.loops));
+      assert(a.at===b.at && a.pos===b.pos && a.pos===c.pos,'simultaneous capture');
+      assert(d.peak===0 && d.inputPeak===0,'no external input or return leaking into the silent bus');
+      assert(a.peak>0 && Math.abs(a.peak-2*b.peak)<.0001,JSON.stringify(M.looper.loops));
+      await run('loss.listen',{k:0,key:'solo'}); await run('loss.listen',{k:0,key:'monitor'});
+      await run('loss.listen',{k:2,key:'bypass'}); H.engAudio(.1,0); await H.tick(4);
+      lints('Loss Studio playing');
+      assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+      assert(M.song.loops?.some(l=>l.k===3 && l.steps===2),'half-beat take saved');
+      C.exec('view.lores',{on:1}); H.frames(1); C.exec('lo.tab',{tab:'more'}); C.exec('lo.card',{card:'looper'}); H.frames(2);
+      lints('Loss Studio by touch');
+      const seen=new Set();
+      for(let i=0;i<18;i++){
+        K.hits.forEach(h=>seen.add(h.cmd)); H.V.lo.scrollBy('lo.loss',40); H.frames(1);
+      }
+      for(const cmd of ['loss.send','loss.source','loss.listen','loss.length','loss.grid','loop.rec']) assert(seen.has(cmd),cmd);
+      lints('Loss Studio sends by touch');
+    } finally {
+      C.exec('view.lores',{on:0}); M.audioInput=input; U.looper.loss=false;
+      for (let k=0;k<4;k++) await run('loop.clear',{k});
+      H.eng('stop'); H.engAudio(.05,0); Doc.load(start); H.frames(2);
+    }
+  };
   return T;
 };

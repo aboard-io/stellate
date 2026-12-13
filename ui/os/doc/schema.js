@@ -170,6 +170,7 @@ function build(M) {
     eq: eqS, // the strip EQ (14.1; missing: flat)
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, n GROUP n), the sends taken before the fader,
     // the polarity inverted
+    lossSends: arr(num(0, 100, 0), 4, 4),
     out: int(0, M.MAX_GROUPS || 2, 0), sendPre: arr(bit(0), 3, 3), phase: bit(0),
     vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
     // an AUDIO track's clips (section 44.1): a take (media, by id) placed at a sixteenth, trimmed, looped, faded
@@ -290,9 +291,10 @@ function build(M) {
     // pedal the sustain pedal reaches it, thru the port (1..4, 0 OFF) its keys go out on as played (section 60.5).
     // Missing or none: the input goes where it always went
     zones: arr(obj({ t: int(0, 15, 0), lo: int(0, 127, 0), hi: int(0, 127, 127), ch: int(0, 16, 0), tr: int(-48, 48, 0), vlo: int(1, 127, 1), vhi: int(1, 127, 127), pedal: bit(1), thru: int(0, 4, 0) }, { req: ['t'] }), 0, 8),
+    loss: arr(obj({ on: bit(0), monitor: bit(0), solo: bit(0), bypass: bit(0), grid: int(4, 16, 16), length: int(1, 64, 16) }), 0, 4),
     // THE LOOPER's loops saved with the song (section 61.5): loop k (0..3), its take (media), its length and where its
     // first frame falls (sixteenths), LEVEL and FADE (%), the track it plays through (-1 the master), stopped
-    loops: arr(obj({ k: int(0, 3, 0), media: int(1, 0x7FFFFFFF, 1), steps: num(4, 1 << 16, 16), at: num(0, 1 << 16, 0), level: num(0, 200, 100), fade: num(0, 100, 100), track: int(-1, 15, -1), stop: bit(0) }, { req: ['k', 'media'] }), 0, 4),
+    loops: arr(obj({ k: int(0, 3, 0), media: int(1, 0x7FFFFFFF, 1), steps: num(1, 1 << 16, 16), at: num(0, 1 << 16, 0), level: num(0, 200, 100), fade: num(0, 100, 100), track: int(-1, 15, -1), stop: bit(0) }, { req: ['k', 'media'] }), 0, 4),
     groups: arr(S.group, 0, M.MAX_GROUPS || 2), // ---- the MXA-88 desk (section 35): the GROUP buses (missing: none)
     // DSP-88 TRANSITION (src/stellate88/Remix.h; its key from when it was the REMIX): names are stored; an index (host
     // automation) loads too. quant END: the pads' (up to the scene's end)

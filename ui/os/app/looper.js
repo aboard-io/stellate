@@ -25,11 +25,11 @@ const gk = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ k:
 /** a loop's state in a word: EMPTY, ARMED, REC, PLAY, DUB, STOP @param {LoopState} l */
 A.loopWord = l => (l.pend && l.state !== 'EMPTY' && l.state !== 'STOP' ? l.state + '>' + l.pend : l.state);
 /** a loop's length, in bars and beats ('2 BARS', '3 BEATS') @param {LoopState} l */
-A.loopLen = l => { const s = l.steps | 0; if (!s) return ''; return s % 16 === 0 ? s / 16 + (s === 16 ? ' BAR' : ' BARS') : s % 4 === 0 ? s / 4 + ' BEATS' : s + ' STEPS'; };
+A.loopLen = l => { const s = l.steps | 0; if (!s) return ''; return s % 16 === 0 ? s / 16 + (s === 16 ? ' BAR' : ' BARS') : s === 4 ? '1 BEAT' : s % 4 === 0 ? s / 4 + ' BEATS' : s === 1 ? '1 STEP' : s + ' STEPS'; };
 
 // the input on (the browser asks for the microphone the first time), then the act
 /** @param {number} k @param {string} act */
-const withInput = (k, act) => Promise.resolve(M.audioInput ? M.audioInput(true) : true).then(ok => {
+const withInput = (k, act) => Promise.resolve(!M.song.loss?.[k]?.on && M.audioInput ? M.audioInput(true) : true).then(ok => {
   if (!ok) { Host.say('No audio input here'); return null; }
   return Promise.resolve(M.loop(k, act)).then(r => { if (!r) Host.say('No loop here'); return null; });
 });
@@ -63,14 +63,57 @@ const KEY = 's88.looper';
 const store = (() => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } })();
 if (M.ready && !M.plugin) M.ready.then(() => { try { const j = store && JSON.parse(store.getItem(KEY) || 'null'); if (j && typeof j.trim === 'number' && j.trim) M.loopIo({ trim: j.trim }); } catch (e) { /* none kept */ } }).catch(() => {});
 
+// The send belongs to the track so it follows reordering. A zeroed column
+// stays internal until explicitly disconnected. Never fall back to the mic.
+const O=window.S88Ops;
+/** @param {SongData} song @param {number} k @param {LossRoute} patch */
+function route(song,k,patch) {
+  const list=Array.from({length:N},(_,i)=>song.loss?.[i] || {});
+  list[k]={...list[k],...patch};
+  return O.set(['loss'],list);
+}
+const ready=(/** @type {number} */ k)=>!['REC','DUB','ARMED'].includes(A.loopOf(k).state);
+const lengths=[1,2,4,8,16,32,64].map(value=>({value,label:value===1?'1/16':value===2?'1/8':value===4?'1 BEAT':value===8?'2 BEATS':value===16?'1 BAR':value/16+' BARS'}));
 C.defs('looper', [
+  {id:'loss.view',args:{},label:'LOSS STUDIO',noIcon:'a tab',tip:'Route tracks to the four loops',on:()=>!!U.looper.loss,
+    gen:()=>({}),run:()=>{ U.looper.loss=!U.looper.loss; }},
+  {id:'loss.source',args:{k:'int'},label:'TRACKS',noIcon:'a switch',writes:['loss'],tip:'Use the track sends instead of the external input',
+    on:(c,a)=>!!c.s.loss?.[a.k]?.on,when:(c,a)=>a.k>=0 && a.k<N && ready(a.k),whyNot:'Finish recording before switching inputs',
+    gen:gk,run:(c,a)=>[route(c.s,a.k,{on:c.s.loss?.[a.k]?.on?0:1,monitor:0,solo:0,bypass:0})]},
+  {id:'loss.send',args:{k:'int',t:'int',value:'num'},label:'SEND',noIcon:'a fader',writes:['tracks.*.lossSends','loss'],
+    tip:(c,a)=>'Send '+c.s.tracks[a.t]?.name+' after its fader to loop '+(a.k+1),
+    get:(c,a)=>c.s.tracks[a.t]?.lossSends?.[a.k]??0,range:{min:0,max:100,def:0,step:1},
+    when:(c,a)=>!!c.s.tracks[a.t] && a.k>=0 && a.k<N && (!!c.s.loss?.[a.k]?.on || ready(a.k)),
+    whyNot:'Finish recording before switching inputs',
+    gen:(c,r)=>({...gk(c,r),t:rnd(r,c.s.tracks.length),value:rnd(r,101)}),
+    run:(c,a)=>{
+      const sends=Array.from({length:N},(_,i)=>c.s.tracks[a.t].lossSends?.[i]??0);
+      sends[a.k]=Math.max(0,Math.min(100,Math.round(a.value)));
+      const ops=[O.set(['tracks',a.t,'lossSends'],sends)];
+      if (sends[a.k] && !c.s.loss?.[a.k]?.on) ops.push(route(c.s,a.k,{on:1}));
+      return ops;
+    }},
+  {id:'loss.grid',args:{k:'int'},label:'BEAT',noIcon:'a switch',writes:['loss'],tip:'Start on the next beat or the next bar',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on && ready(a.k),gen:gk,
+    run:(c,a)=>[route(c.s,a.k,{grid:c.s.loss?.[a.k]?.grid===4?16:4})]},
+  {id:'loss.length',args:{k:'int',value:'int'},label:'LENGTH',noIcon:'a menu',writes:['loss'],tip:'How much to record on the next capture',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on && ready(a.k),opts:()=>lengths,get:(c,a)=>c.s.loss?.[a.k]?.length??16,
+    gen:(c,r)=>({...gk(c,r),value:lengths[rnd(r,lengths.length)].value}),
+    run:(c,a)=>[route(c.s,a.k,{length:lengths.some(l=>l.value===a.value)?a.value:16})]},
+  {id:'loss.listen',args:{k:'int',key:'str'},label:(c,a)=>a.key.toUpperCase(),noIcon:'a switch',writes:['loss'],
+    tip:(c,a)=>a.key==='monitor'?'Hear the incoming blend in place of the loop':a.key==='solo'?'Listen to just the soloed returns':'Mute this return and keep its clock running',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on && ['monitor','solo','bypass'].includes(a.key),
+    on:(c,a)=>!!c.s.loss?.[a.k]?.[/** @type {keyof LossRoute} */(a.key)],
+    gen:(c,r)=>({...gk(c,r),key:'solo'}),
+    run:(c,a)=>[route(c.s,a.k,{[a.key]:c.s.loss?.[a.k]?.[/** @type {keyof LossRoute} */(a.key)]?0:1})]},
+
   { id: 'loop.pick', args: { k: 'int' }, label: (c, a) => 'LOOP ' + ((a.k | 0) + 1), short: (c, a) => String((a.k | 0) + 1), noIcon: 'a number on it', on: (c, a) => (M.looper.sel | 0) === (a.k | 0),
     when: (c, a) => a.k >= 0 && a.k < N, tip: 'The loop the footswitch works', gen: gk, run: (c, a) => { M.looper.sel = a.k | 0; M.loopSelect(a.k | 0); } },
   { id: 'loop.cycle', args: {}, label: 'FOOTSWITCH', short: 'SWITCH', icon: 'loop', keys: ['f2'],
     tip: () => { const s = A.loopOf(M.looper.sel | 0).state; return s === 'EMPTY' ? 'Record the selected loop' : s === 'PLAY' ? 'Overdub the selected loop' : 'Play the selected loop'; },
     gen: () => ({}), run: () => { const k = M.looper.sel | 0, s = A.loopOf(k).state; return s === 'EMPTY' || s === 'ARMED' ? withInput(k, 'CYCLE') : act(k, 'CYCLE'); } },
   { id: 'loop.rec', args: { k: 'int?' }, label: 'RECORD LOOP', short: 'REC', icon: 'rec', when: (c, a) => L(a).state === 'EMPTY',
-    whyNot: 'CLEAR the loop first', tip: () => (A.playing() ? 'Record from the next bar' : 'Record now: the first loop sets the tempo'), gen: gk, run: (c, a) => withInput(K(a), 'REC') },
+    whyNot: 'CLEAR the loop first', tip: (c,a) => c.s.loss?.[K(a)]?.on ? 'Capture the track blend from the next '+(c.s.loss[K(a)].grid===4?'beat':'bar') : (A.playing() ? 'Record from the next bar' : 'Record now: the first loop sets the tempo'), gen: gk, run: (c, a) => withInput(K(a), 'REC') },
   { id: 'loop.play', args: { k: 'int?' }, label: 'PLAY LOOP', short: 'PLAY', icon: 'play', when: (c, a) => L(a).state !== 'EMPTY' && L(a).state !== 'PLAY',
     tip: (c, a) => (L(a).state === 'REC' ? 'Close the loop at the bar and play it' : 'Play it from the next bar'), gen: gk, run: (c, a) => act(K(a), 'PLAY') },
   { id: 'loop.dub', args: { k: 'int?' }, label: 'OVERDUB', short: 'DUB', icon: 'plus', when: (c, a) => STATES_PLAY.includes(L(a).state) && has(a),
@@ -88,14 +131,14 @@ C.defs('looper', [
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 201) }), run: (c, a) => { const v = Math.max(0, Math.min(200, Math.round(+a.value || 0))); L(a).level = v; M.loopSet(K(a), 'level', v); } },
   { id: 'loop.fade', writes: [], args: { k: 'int', value: 'num' }, label: 'FADE', noIcon: 'a number', tip: 'What an overdub keeps of the layers under it, in %', get: (c, a) => L(a).fade, range: { min: 0, max: 100, step: 1, def: 100 },
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 101) }), run: (c, a) => { const v = Math.max(0, Math.min(100, Math.round(+a.value || 0))); L(a).fade = v; M.loopSet(K(a), 'fade', v); } },
-  { id: 'loop.track', writes: [], args: { k: 'int', value: 'int' }, label: 'THROUGH', noIcon: 'a choice', tip: "The track whose inserts it plays through (OFF: the master's)", get: (c, a) => L(a).track,
+  { id: 'loop.track', writes: [], args: { k: 'int', value: 'int' }, label: 'THROUGH', when:(c,a)=>!c.s.loss?.[K(a)]?.on, whyNot:'Track blends return directly to master', noIcon: 'a choice', tip: "The track whose inserts it plays through (OFF: the master's)", get: (c, a) => L(a).track,
     opts: c => [{ label: 'OFF', value: -1 }].concat(c.s.tracks.map((t, i) => ({ label: (i + 1) + ' ' + t.name, value: i }))),
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, c.s.tracks.length + 1) - 1 }), run: (c, a) => { const v = Math.max(-1, Math.min(c.s.tracks.length - 1, a.value | 0)); L(a).track = v; M.loopSet(K(a), 'track', v); } },
   { id: 'loop.cc', writes: [], args: { value: 'int' }, label: 'FOOT CC', short: 'CC', noIcon: 'a number', tip: 'The MIDI CC that works the footswitch (-1: none)', get: () => M.looper.cc, range: { min: -1, max: 119, step: 1, def: 80 },
     gen: (c, r) => ({ value: rnd(r, 120) }), run: (c, a) => { const v = Math.max(-1, Math.min(119, a.value | 0)); M.looper.cc = v; M.loopCc(v); } },
-  { id: 'loop.monitor', writes: [], args: {}, label: 'MONITOR', noIcon: 'a toggle: its word', on: () => !!M.looper.monitor,
+  { id: 'loop.monitor', writes: [], args: {}, label: 'MONITOR', when:c=>!!M.looper.monitor || !c.s.loss?.[M.looper.sel]?.on, whyNot:'Use Monitor in Loss Studio', noIcon: 'a toggle: its word', on: () => !!M.looper.monitor,
     tip: () => (M.looper.monitor ? 'The input plays through the loop picked' : 'Hear the input through the loop picked'), gen: () => ({}),
-    run: () => Promise.resolve(M.audioInput ? M.audioInput(true) : true).then(() => { M.looper.monitor = !M.looper.monitor; M.loopIo({ monitor: M.looper.monitor ? 1 : 0 }); return null; }) },
+    run: () => Promise.resolve(!M.looper.monitor && M.audioInput ? M.audioInput(true) : true).then(() => { M.looper.monitor = !M.looper.monitor; M.loopIo({ monitor: M.looper.monitor ? 1 : 0 }); return null; }) },
   { id: 'loop.trim', writes: [], args: { value: 'num' }, label: 'TRIM', noIcon: 'a number', tip: () => 'Loops earlier (+) or later, in ms. Now ' + ((M.looper.late || 0) | 0) + ' ms early',
     get: () => (M.looper.trim || 0) | 0, range: { min: -100, max: 100, step: 1, def: 0 }, gen: (c, r) => ({ value: rnd(r, 41) - 20 }),
     run: (c, a) => { const v = Math.max(-100, Math.min(100, Math.round(+a.value || 0))); M.looper.trim = v; M.loopIo({ trim: v });

@@ -51,7 +51,7 @@ void Looper::flags(Loop& l) {
 
 void Looper::reset() {
     for (Loop& l : L) {
-        l.state = LP_EMPTY; l.pend = -1; l.len = 0; l.steps = 0; l.job = -1; l.peak = 0; l.pos = 0;
+        l.state = LP_EMPTY; l.pend = -1; l.len = 0; l.steps = 0; l.job = -1; l.peak = 0; l.pos = 0; l.inputPeak = 0; l.captureSteps = 0;
         l.rev = l.free = l.oneBar = l.waitStart = false;
         resetUndo(l, false);
         ++l.ver;
@@ -84,8 +84,8 @@ void Looper::startDub(Loop& l) {
 
 // the first recording done: `frames` of it, `steps` long on the song, then `next` (PLAY, DUB or STOP)
 void Looper::endRec(Loop& l, long frames, double steps, int next) {
-    l.pend = -1; l.oneBar = false; l.free = false;
-    if (frames <= 0 || steps < 4) { l.state = LP_EMPTY; l.len = 0; l.steps = 0; return; }
+    l.pend = -1; l.oneBar = false; l.free = false; l.captureSteps = 0;
+    if (frames <= 0 || steps < 1) { l.state = LP_EMPTY; l.len = 0; l.steps = 0; return; }
     l.len = std::min(frames, l.len);
     l.steps = steps;
     l.state = LP_PLAY;
@@ -98,7 +98,7 @@ void Looper::endRec(Loop& l, long frames, double steps, int next) {
 // a free loop done (the transport stopped): its length a power of two of bars (a quarter bar at least) whose tempo
 // falls in 80..160; the tempo asked for, the loop waiting for the transport
 void Looper::finishFree(Loop& l, double sr) {
-    l.pend = -1; l.oneBar = false; l.free = false;
+    l.pend = -1; l.oneBar = false; l.free = false; l.captureSteps = 0;
     if (l.len < long(sr * 0.25)) { l.state = LP_EMPTY; l.len = 0; return; }
     const double secs = double(l.len) / sr;
     double steps = 16, bpm = 60.0 * (steps / 4) / secs;
@@ -113,7 +113,7 @@ void Looper::finishFree(Loop& l, double sr) {
     tempoReq = bpm;
 }
 
-bool Looper::act(int k, int a, bool playing, bool canFree, double sr) {
+bool Looper::act(int k, int a, bool playing, bool canFree, double sr, bool internal) {
     if (!ok(k)) return false;
     rate = sr;
     Loop& l = L[k];
@@ -123,9 +123,10 @@ bool Looper::act(int k, int a, bool playing, bool canFree, double sr) {
     case LA_REC:
         if (l.buf == nullptr) return false;
         if (l.state == LP_EMPTY) {
-            l.pend = -1; l.oneBar = false; l.job = -1; l.rev = false; l.len = 0; l.waitStart = false;
+            l.pend = -1; l.oneBar = false; l.captureSteps = 0; l.job = -1; l.rev = false; l.len = 0; l.waitStart = false;
             resetUndo(l, false);
-            if (canFree && !hasContent()) { l.state = LP_REC; l.free = true; return false; } // (its length sets the tempo)
+            l.internal = internal;
+            if (!internal && canFree && !hasContent()) { l.state = LP_REC; l.free = true; return false; } // (its length sets the tempo)
             l.state = LP_ARMED; l.free = false;
             return canFree; // (stopped, with loops playing: the transport starts, and the recording with its first bar)
         }
@@ -144,7 +145,7 @@ bool Looper::act(int k, int a, bool playing, bool canFree, double sr) {
         return false;
     case LA_DUB:
         if (l.state == LP_REC) { if (l.free) { finishFree(l, sr); l.pend = LP_DUB; return tempoReq > 0; } l.pend = LP_DUB; return false; }
-        if ((l.state == LP_PLAY || l.state == LP_STOP) && l.job < 0 && l.len > 0) { startDub(l); l.pend = -1; }
+        if ((l.state == LP_PLAY || l.state == LP_STOP) && l.job < 0 && l.len > 0) { l.internal = internal; startDub(l); l.pend = -1; }
         return false;
     case LA_STOP:
         if (l.state == LP_ARMED) { l.state = LP_EMPTY; l.oneBar = false; return false; }
@@ -205,7 +206,16 @@ void Looper::transportStarted(double at) {
 
 void Looper::transportStopped(double at, double sps) {
     for (Loop& l : L) {
+        if (l.state == LP_ARMED && l.internal) {
+            l.state = LP_EMPTY; l.oneBar = false; l.pend = -1;
+        }
         if (l.state == LP_REC && !l.free) {
+            if (l.captureSteps) {
+                // Keep a completed pass at a stop exactly on its end.
+                if (at >= l.recAt + l.captureSteps - 1e-9) endRec(l, l.len, l.captureSteps, LP_PLAY);
+                else { l.state = LP_EMPTY; l.len = 0; l.pend = -1; l.captureSteps = 0; }
+                continue;
+            }
             const double bars = std::floor((at - l.recAt) / 16 + 1e-9);
             if (bars >= 1) endRec(l, std::lround(bars * 16 * sps), bars * 16, LP_PLAY);
             else { l.state = LP_EMPTY; l.len = 0; l.pend = -1; l.oneBar = false; }
@@ -230,7 +240,7 @@ void Looper::runJob(Loop& l) {
 bool Looper::load(int k, const int16_t* pcm, long frames, double steps, double at, bool stopped, unsigned ver) {
     if (!ok(k)) return false;
     Loop& l = L[k];
-    if (l.buf == nullptr || pcm == nullptr || frames <= 0 || frames > l.cap || steps < 4) return false;
+    if (l.buf == nullptr || pcm == nullptr || frames <= 0 || frames > l.cap || steps < 1) return false;
     std::memcpy(l.buf, pcm, size_t(frames) * 2 * sizeof(int16_t));
     l.len = frames; l.steps = steps;
     l.start16 = std::isfinite(at) ? at : 0;
@@ -243,29 +253,62 @@ bool Looper::load(int k, const int16_t* pcm, long frames, double steps, double a
 
 void Looper::process(const Ctx& c, const float* inL, const float* inR, float* const* outL, float* const* outR) {
     rate = c.sr;
-    for (Loop& l : L) if (l.job >= 0) runJob(l);
-    // the bar line in this block, if one is: the first sample on or past it (as the recorder punches in, section 44)
-    int edge = -1;
-    double edgeAt = 0;
-    if (c.playing) {
-        const double b = std::ceil(c.p0 / 16 - 1e-9) * 16;
-        double d = (b - c.p0) * c.sps;
-        if (std::fabs(d - std::round(d)) < 1e-4) d = std::round(d);
-        const double i = std::ceil(d);
-        if (i >= 0 && i < c.n) { edge = int(i); edgeAt = b; }
-    }
     for (int k = 0; k < numLoops; ++k) {
+        const auto& bus = c.bus[k];
+        if (bus.active != c.lossPass) continue;
         Loop& l = L[k];
-        if (l.buf == nullptr) continue;
-        float pk = 0;
+        // Undo or song replacement can remove a route during recording. Do not
+        // change recording sources under a running head, especially to the mic.
+        if (l.internal != bus.active) {
+            if (l.state == LP_ARMED || l.state == LP_REC) {
+                l.state = LP_EMPTY; l.len = 0; l.pend = -1; l.captureSteps = 0;
+            } else if (l.state == LP_DUB) {
+                l.state = LP_PLAY; l.pend = -1; ++l.ver;
+            }
+        }
+        if (l.job >= 0) runJob(l);
+        float pk = 0, input = 0;
         float* oL = outL[k];
         float* oR = outR[k];
+        const float* left = bus.active ? bus.left : inL;
+        const float* right = bus.active ? bus.right : inR;
+        const double late = bus.active ? 0 : c.late16;
+        const double grid = bus.active ? bus.grid : 16;
+        const double edgeAt = std::ceil(c.p0 / grid - 1e-9) * grid;
+        // First frame on or past the line. The punch-out may be in this same block.
+        const auto frame = [&](double at) {
+            const double d = (at - c.p0) * c.sps;
+            return std::ceil(std::fabs(d - std::round(d)) < 1e-4 ? std::round(d) : d);
+        };
+        const double edge = c.playing ? frame(edgeAt) : -1;
+        double end = l.captureSteps ? frame(l.recAt + l.captureSteps) : -1;
+        if (!bus.active) l.inputPeak = 0;
+        if (!l.buf && !bus.active) continue;
         for (int i = 0; i < c.n; ++i) {
-            const float xl = inL != nullptr ? inL[i] : 0.f, xr = inR != nullptr ? inR[i] : xl;
+            float xl = left ? left[i] : 0.f, xr = right ? right[i] : xl;
+            if (bus.active) {
+                if (!std::isfinite(xl)) xl = 0;
+                if (!std::isfinite(xr)) xr = 0;
+                input = std::max(input, std::max(std::fabs(xl), std::fabs(xr)));
+                if (bus.monitor && !bus.silent) {
+                    oL[i] += std::clamp(xl, -1.f, 1.f) * l.level;
+                    oR[i] += std::clamp(xr, -1.f, 1.f) * l.level;
+                }
+                if (!l.buf) continue;
+            }
+            if (l.state == LP_REC && l.captureSteps && c.playing && i >= end) {
+                endRec(l, l.len, l.captureSteps, l.pend >= 0 ? l.pend : LP_PLAY);
+                l.captureSteps = 0;
+            }
             if (i == edge) { // ---- the bar line: what waits for it
-                if (l.state == LP_ARMED) { l.state = LP_REC; l.start16 = edgeAt - c.late16; l.recAt = edgeAt; l.len = 0; l.pend = l.oneBar ? LP_PLAY : -1; l.oneBar = false; }
-                else if (l.state == LP_REC && !l.free) { if (l.pend >= 0) endRec(l, l.len, edgeAt - l.recAt, l.pend); }
-                else if (l.pend >= 0 && (l.state == LP_PLAY || l.state == LP_DUB || l.state == LP_STOP)) {
+                if (l.state == LP_ARMED) {
+                    l.state = LP_REC; l.start16 = edgeAt - late; l.recAt = edgeAt;
+                    l.captureSteps = bus.active ? bus.length : 0;
+                    end = frame(edgeAt + l.captureSteps);
+                    l.len = 0; l.pend = l.oneBar ? LP_PLAY : -1; l.oneBar = false;
+                } else if (l.state == LP_REC && !l.free && !l.captureSteps) {
+                    if (l.pend >= 0) endRec(l, l.len, edgeAt - l.recAt, l.pend);
+                } else if (l.pend >= 0 && (l.state == LP_PLAY || l.state == LP_DUB || l.state == LP_STOP)) {
                     const int to = l.pend;
                     l.pend = -1;
                     if (to == LP_DUB) { if (l.job < 0) startDub(l); }
@@ -300,13 +343,15 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
             const float fr = float(f - double(f0));
             const float vl = f16(l.buf[2 * f0]) + (f16(l.buf[2 * f1]) - f16(l.buf[2 * f0])) * fr;
             const float vr = f16(l.buf[2 * f0 + 1]) + (f16(l.buf[2 * f1 + 1]) - f16(l.buf[2 * f0 + 1])) * fr;
-            oL[i] += vl * l.level;
-            oR[i] += vr * l.level;
+            if (!bus.silent && !bus.monitor) {
+                oL[i] += vl * l.level;
+                oR[i] += vr * l.level;
+            }
             pk = std::max(pk, std::max(std::fabs(vl), std::fabs(vr)) * l.level);
             if (l.state == LP_DUB) { // ---- the layer: the frame under it faded, the input added (its old value kept for UNDO)
                 long w = fr < 0.5f ? f0 : f1;
-                if (c.late16 != 0) { // (the input as late as the output: written where it was heard)
-                    double qw = std::fmod(p - c.late16 - l.start16, l.steps);
+                if (late != 0) { // (the input as late as the output: written where it was heard)
+                    double qw = std::fmod(p - late - l.start16, l.steps);
                     if (qw < 0) qw += l.steps;
                     double fw = qw / l.steps * double(l.len);
                     if (l.rev) { fw = double(l.len - 1) - fw; if (fw < 0) fw += double(l.len); }
@@ -319,17 +364,20 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
                 l.buf[2 * w + 1] = q16(f16(l.buf[2 * w + 1]) * l.fade + xr);
             }
         }
+        if (bus.active) l.inputPeak = std::max(input, l.inputPeak * 0.9f);
         l.peak = std::max(pk, l.peak * 0.9f);
         if ((l.state == LP_PLAY || l.state == LP_DUB) && c.playing && l.steps > 0 && !l.waitStart) {
             double q = std::fmod(c.p0 + double(c.n) / c.sps - l.start16, l.steps);
             if (q < 0) q += l.steps;
             l.pos = float(q / l.steps);
             if (l.rev) l.pos = 1 - l.pos;
+        } else if (l.state == LP_REC && l.captureSteps && c.playing) {
+            l.pos = float(std::clamp((c.p0 + c.n / c.sps - l.recAt) / l.captureSteps, 0., 1.));
         } else if (l.state == LP_REC && !l.free && c.playing) l.pos = 0;
         else if (l.state != LP_STOP) l.pos = 0;
     }
     // ---- MONITOR: the input through the selected loop's route (a track's span: its inserts, strip and PDC; or the master's)
-    if (monitor && inL != nullptr && c.sel >= 0 && c.sel < numLoops) {
+    if (!c.lossPass && monitor && inL != nullptr && c.sel >= 0 && c.sel < numLoops && !c.bus[c.sel].active) {
         float* oL = outL[c.sel];
         float* oR = outR[c.sel];
         for (int i = 0; i < c.n; ++i) { oL[i] += inL[i]; oR[i] += inR != nullptr ? inR[i] : inL[i]; }
@@ -341,6 +389,7 @@ void Looper::status(LoopStatus* out) const {
         const Loop& l = L[k];
         LoopStatus& s = out[k];
         s.state = l.state; s.pend = l.state == LP_ARMED && l.oneBar ? LP_PLAY : l.pend;
+        s.inputPeak = l.inputPeak;
         s.frames = l.len; s.steps = l.state == LP_EMPTY ? 0 : l.steps;
         s.pos = l.pos; s.level = l.level; s.fade = l.fade; s.peak = l.peak; s.track = l.track;
         s.rev = l.rev; s.canUndo = l.canUndo && l.job < 0; s.canRedo = l.canRedo && l.job < 0; s.ready = l.buf != nullptr;

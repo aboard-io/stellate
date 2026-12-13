@@ -822,7 +822,7 @@ void Studio::loopsFromSong(const Json& old) {
         if (load) {
             const Media* md = med.find(id);
             const double steps = e["steps"].num(0);
-            if (md == nullptr || md->kind != MEDIA_AUDIO || !md->pcm || md->pcm->size() < 4 || steps < 4) continue;
+            if (md == nullptr || md->kind != MEDIA_AUDIO || !md->pcm || md->pcm->size() < 4 || steps < 1) continue;
             const size_t n = md->pcm->size() / 2;
             std::vector<float> x(n * 2);
             for (size_t i = 0; i < n * 2; ++i) x[i] = float((*md->pcm)[i]) / 32767.f;
@@ -1212,11 +1212,12 @@ std::string Studio::statusJson(bool withTape) const {
         if (k) o += ',';
         o += "{\"state\":\""; o += LOOP_STATE_NAMES[std::clamp(l.state, 0, 5)];
         o += "\",\"pend\":"; if (l.pend >= 0) { o += '"'; o += LOOP_STATE_NAMES[std::clamp(l.pend, 0, 5)]; o += '"'; } else o += "null";
-        o += ",\"frames\":"; num(double(l.frames));
+        o += ",\"frames\":"; o += std::to_string(l.frames);
         o += ",\"steps\":"; num(l.steps);
         o += ",\"pos\":"; num(l.pos);
         o += ",\"level\":"; num(std::round(l.level * 100));
         o += ",\"fade\":"; num(std::round(l.fade * 100));
+        o += ",\"inputPeak\":"; num(l.inputPeak);
         o += ",\"peak\":"; num(l.peak);
         o += ",\"track\":"; num(l.track);
         o += ",\"rev\":"; o += l.rev ? "true" : "false";

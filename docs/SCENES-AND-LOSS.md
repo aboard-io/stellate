@@ -50,7 +50,21 @@ Keep each view optional. Ask one question the player can answer by listening, th
 
 An experiment with what survives repeated copying. The reference points are GRM and Alvin Lucier’s *I Am Sitting in a Room*. Begin with the player's own recorded sound. Let them hear the original, one pass and the accumulated copies at matched levels.
 
-- [ ] **Routing.** Send several tracks at independent levels into one machine, or send one track to several machines in parallel. Give each a return, monitor, solo and bypass. Draw the path from input through the loop to the return. Keep automatic feedback local to each machine.
+### Try a parallel capture
+
+Open **Looper → Loss Studio**. Each column shares a recording with the same numbered loop in Looper. On the small display, pick a number and scroll down to the sends.
+
+1. Raise one track in two columns. Add a second track to just one of them. The source changes from **External** to **Tracks**. Bringing the sends back to zero gives silence. Only **External** uses the microphone or line input.
+2. Select **Input** and **Solo** on one column. Listen to the blend, then turn both off. A send takes the stereo signal after the track fader and before groups. Each loop returns directly to the master. A return never feeds another recording.
+3. While the song plays, set both columns to **Bar**. Choose a beat in one and a bar in the other. Press each red record button before the next bar line. Both start there. The short recording repeats four times while the long one fills. **Beat** starts on the next beat instead.
+4. Switch **Solo** between the loops. **Bypass** silences a return while its clock continues. **Input** listens to the live blend in place of the recording. Use **Dub** to layer a new pass. Return to **Looper** for **Keep**, which writes the recording to the selected audio track.
+
+The available lengths run from a sixteenth to four bars, within the shared 30-second recording buffer. Stopping the transport during an unfinished internal capture discards the partial take. The track sends and routing switches live in the song.
+
+### Implementation
+
+- [x] **Routing.** Four independent post-fader stereo blends with input monitoring, solo, bypass and a return level. Verify two levels from one track, a two-track blend and a silent fourth bus with external input present.
+- [x] **Capture.** Quantize the start to a beat or bar. Set a length and begin playback at its end, even within one audio block. Check an interrupted take and a change of source. See [the clock test](../tests/s88loss.cpp) and [browser engine tests](../tests/ui/looper.js).
 - [ ] **Clock.** Record on the next beat or bar. Choose a loop length in beats, bars or subdivisions. Offer capture once, overdub, recopy each pass, freeze, clear and print to an audio clip. Show playhead and generation count. Preserve phase across tempo changes and scene launches. Compare real-time and offline renders at loop boundaries.
 - [ ] **Digital memory.** Model sample rate, bit depth, quantization and interpolation. Include an exact-copy setting and prove it stays unchanged over 100 passes. Apply conversion inside the recopy path so losses can accumulate.
 - [ ] **Tape.** Choose tape formulation, speed, bias, head wear, saturation, hiss, wow, flutter and dropouts. Separate stable machine traits from changes on each pass. Provide repeatable random seeds for renders.

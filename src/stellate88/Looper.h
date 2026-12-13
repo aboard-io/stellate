@@ -31,6 +31,7 @@ struct LoopStatus {
     int state = LP_EMPTY, pend = -1; // pend: the state it goes to at the next bar line (-1 none)
     long frames = 0;                 // its length in frames (recording: so far)
     double steps = 0;                // its length on the song, in sixteenths
+    float inputPeak = 0;
     float pos = 0;                   // where it plays, 0..1
     float level = 1, fade = 1, peak = 0;
     int track = -1;                  // the track it plays through (-1: the master)
@@ -59,6 +60,9 @@ public:
         unsigned ver = 0;
         bool waitStart = false;  // free, done: its place is the transport's when it starts
         long job = -1;           // UNDO or REDO swapping the layer back, from this frame on (a few blocks)
+        float inputPeak = 0;
+        int captureSteps = 0;
+        bool internal = false;
         float pos = 0;
         int16_t* buf = nullptr;  // stereo, interleaved
         int16_t* undo = nullptr; // what each frame the layer touched held before it
@@ -79,11 +83,19 @@ public:
         double late16 = 0;    // (section 69) how late the input is against the song, in sixteenths: the output's delay
                               // (PDC) and the interface's round trip (its input and output latency, and the hand trim),
                               // so what is played to what is heard is written where it was heard (negative: early)
+        // Loss machines read post-fader buses in a second pass. No return goes back into a send.
+        bool lossPass = false;
+        struct Bus {
+            bool active = false, monitor = false, silent = false;
+            int grid = 16, length = 16;
+            const float* left = nullptr;
+            const float* right = nullptr;
+        } bus[numLoops];
         int sel = 0;          // the selected loop (MONITOR's route)
     };
     // a loop told what to do (the audio thread, at a block's start). playing: the transport; canFree: it is stopped and
     // the tempo is ours to set (no host clock leads). Returns true when the transport should start (REC while stopped)
-    bool act(int k, int a, bool playing, bool canFree, double sr);
+    bool act(int k, int a, bool playing, bool canFree, double sr, bool internal = false);
     void setLevel(int k, float v) { if (ok(k)) L[k].level = v < 0 ? 0 : v > 2 ? 2 : v; }
     void setFade(int k, float v) { if (ok(k)) L[k].fade = v < 0 ? 0 : v > 1 ? 1 : v; }
     // MONITOR: the input added to the selected loop's output (its track's span, before its inserts, or the master's)

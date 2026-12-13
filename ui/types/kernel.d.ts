@@ -23,7 +23,9 @@ interface SubPanel { input?: number[]; src: string; controls: { key: string; val
 interface Sub { panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
 interface Pattern { name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[] }
 interface Sound { name: string; patch?: any; kit?: any[] | null }
+interface LossRoute { on?:number; monitor?:number; solo?:number; bypass?:number; grid?:number; length?:number }
 interface Track {
+  lossSends?: number[];
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;
   level?: number; pan?: number; width?: number; sends?: number[]; mute?: number; solo?: number; padMute?: number; padSolo?: number;
   patterns: Pattern[]; cur?: number; div?: number; groove?: number; human?: number; snap?: number; midiCh?: number; midiPort?: number; midiOutCh?: number; midiLocal?: number; console?: number; follow?: string;
@@ -49,7 +51,7 @@ interface SongData {
   v?: number; name?: string; id?: string; bpm?: number; swing?: number; swingDiv?: number; key?: number; scale?: string; tuning?: any;
   master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number }[]; scenes: Scene[]; sections: Section[]; curScene?: number;
   fx?: SongFx[]; fxOrder?: number[]; fxPin?: number; prog?: { text?: string; bars?: number }; progs?: Prog[]; perform?: any; seed?: number; micro?: MicroProg[];
-  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; mix?: SongMix; video?: any; groups?: Group[]; remix?: any; cubes?: any[]; zones?: KeyZone[]; loops?: SongLoop[]; sampleLoops?: Record<string, number[]>; importEra?: number;
+  tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; mix?: SongMix; video?: any; groups?: Group[]; remix?: any; cubes?: any[]; zones?: KeyZone[]; loops?: SongLoop[]; loss?: LossRoute[]; sampleLoops?: Record<string, number[]>; importEra?: number;
 }
 /** a song loaded (S88Schema.migrate's): its effects, its master section and its chord progressions always there */
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */

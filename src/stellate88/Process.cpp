@@ -125,7 +125,8 @@ void Engine::runCommand(const Command& c) {
 // done: at its tempo, held until the song has it)
 void Engine::loopAct(int k, int a) {
     const bool hostLeads = host.valid && syncToHost.load(std::memory_order_relaxed);
-    const bool start = looper.act(k, a, playing, !playing && !hostLeads, sr);
+    const bool internal = cur && k >= 0 && k < numLoops && cur->song.loss[k].on;
+    const bool start = looper.act(k, a, playing, !playing && !hostLeads, sr, internal);
     const double t = looper.takeTempo();
     if (t > 0) { bpmHold = t; bpm = bpmGoal = t; bpmRate = 0; loopTempoOut.store(t); }
     if ((start || t > 0) && !playing && !hostLeads) play();
@@ -133,6 +134,8 @@ void Engine::loopAct(int k, int a) {
 
 // the loops over this block: into their tracks' spans (before the inserts) or the master's share
 void Engine::runLooper(int n, double p0, double sps) {
+    lossStart = p0;
+    lossSps = sps;
     loopMix = false;
     if (!looper.active()) return;
     const Song& S = cur->song;
@@ -147,6 +150,7 @@ void Engine::runLooper(int n, double p0, double sps) {
     Looper::Ctx c;
     c.playing = playing; c.p0 = p0; c.sps = sps; c.n = n; c.sr = sr;
     c.late16 = double(pdcTotal.load(std::memory_order_relaxed) + loopLate()) / std::max(1e-9, sps); // (section 69; the round trip, 61.5)
+    for (int k = 0; k < numLoops; ++k) c.bus[k].active = S.loss[k].on;
     c.sel = loopSel;
     looper.process(c, inL, inR, oL, oR);
     loopMix = true;
@@ -621,6 +625,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     }
     const int rsrc = remixer.source();
     if (rsrc >= 0 && rsrc < S.nTracks) remixer.process(aL[rsrc], aR[rsrc], n, clk);
+    // Tap the same post-fader stereo pair as track export, before groups and returns.
+    if (S.lossActive) std::fill(lossBuf.begin(), lossBuf.begin() + 2 * numLoops * maxBlock, 0.f);
+    float* tap = lossBuf.data() + 2 * numLoops * maxBlock;
     for (int t = 0; t < numTracks; ++t) {
         float* oL = trackOuts != nullptr ? trackOuts[t * 2] : nullptr;
         float* oR = trackOuts != nullptr ? trackOuts[t * 2 + 1] : nullptr;
@@ -657,7 +664,20 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         float* gsr[numFx];
         const bool viaGroup = pdc.on && og > 0; // (PDC: a GROUP's tracks' sends wait for the GROUP's own latency)
         if (viaGroup) for (int k = 0; k < numFx; ++k) { gsl[k] = &pdcSendBuf[size_t(((og - 1) * numFx + k) * 2 * maxBlock)]; gsr[k] = gsl[k] + maxBlock; }
+        if (S.lossActive) {
+            if (!oL) oL = tap;
+            if (!oR) oR = tap + maxBlock;
+        }
         strips[t].process(L, R, level, pan, muted, sends, toL, og > 0 ? toL + maxBlock : mainR, viaGroup ? gsl : sl, viaGroup ? gsr : sr2, oL, oR, n, sr, tr.sendPre);
+        if (S.lossActive) for (int k = 0; k < numLoops; ++k) {
+            const float gain = tr.lossSends[k];
+            if (!S.loss[k].on || !(gain > 0)) continue;
+            float* bus = lossBuf.data() + 2 * k * maxBlock;
+            for (int i = 0; i < n; ++i) {
+                bus[i] += oL[i] * gain;
+                bus[i + maxBlock] += oR[i] * gain;
+            }
+        }
         peaks[t] = strips[t].peak;
     }
     { const double t1 = profNowMs(); prof.acc.strips += t1 - tp; tp = t1; }
@@ -763,6 +783,27 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     { const double t1 = profNowMs(); prof.acc.sends += t1 - tp; tp = t1; }
     if (loopMix && pdc.on) if (PdcLine* l = pdcLoop.get()) l->run(loopBuf.data(), loopBuf.data() + maxBlock, n, pdc.total); // (PDC: the loops in time with the tracks)
     if (loopMix) { const float* lL = loopBuf.data(); const float* lR = lL + maxBlock; for (int i = 0; i < n; ++i) { mainL[i] += lL[i]; mainR[i] += lR[i]; } } // (the loops through no track)
+    if (S.lossActive) {
+        Looper::Ctx c;
+        c.lossPass = true;
+        c.playing = playing; c.p0 = lossStart; c.sps = lossSps; c.n = n; c.sr = sr;
+        float* left[numLoops];
+        float* right[numLoops];
+        bool solo = false;
+        for (const auto& r : S.loss) solo |= r.on && r.solo && !r.bypass;
+        if (solo) { std::fill_n(mainL, n, 0.f); std::fill_n(mainR, n, 0.f); }
+        for (int k = 0; k < numLoops; ++k) {
+            const auto& r = S.loss[k];
+            auto& bus = c.bus[k];
+            bus.active = r.on; bus.monitor = r.monitor;
+            bus.silent = r.bypass || (solo && !r.solo);
+            bus.grid = r.grid; bus.length = r.length;
+            bus.left = lossBuf.data() + 2 * k * maxBlock;
+            bus.right = bus.left + maxBlock;
+            left[k] = mainL; right[k] = mainR;
+        }
+        looper.process(c, nullptr, nullptr, left, right);
+    }
     const float mg = S.master / 100 * float(MASTER_GAIN), mg0 = masterPrev < 0 ? mg : masterPrev, dm = (mg - mg0) / float(n); // (a ramp glides across the block)
     masterPrev = mg;
     for (int i = 0; i < n; ++i) { const float g = mg0 + dm * float(i + 1); mainL[i] *= g; mainR[i] *= g; }

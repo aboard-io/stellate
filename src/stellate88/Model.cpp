@@ -1396,6 +1396,7 @@ Song songFromJson(const Json& j0) {
         tr.baseEq = tr.eq;
         // ---- the MXA-88 desk (section 35): the output (a GROUP), the pre-fader sends, the polarity
         tr.out = std::clamp(inum(tj, "out", 0), 0, numGroups);
+        for (int k = 0; k < 4; ++k) tr.lossSends[k] = clampf(float(tj["lossSends"][size_t(k)].num(0)), 0, 100) / 100;
         tr.sendPre = 0;
         for (int k = 0; k < numFx; ++k) if (tj["sendPre"][size_t(k)].integer(0)) tr.sendPre |= 1 << k;
         tr.phase = inum(tj, "phase", 0) ? 1 : 0;
@@ -1436,6 +1437,18 @@ Song songFromJson(const Json& j0) {
         }
         for (int k = 0; k < numFx; ++k) s.fxOrder[k] = ok ? o[k] : k;
         s.fxPin = j["fxPin"].integer(0) ? 1 : 0;
+    }
+    s.lossActive = false;
+    for (int k = 0; k < 4; ++k) {
+        const auto& entry = j["loss"][size_t(k)];
+        auto& r = s.loss[k];
+        r.on = entry["on"].integer(0) != 0;
+        r.monitor = entry["monitor"].integer(0) != 0;
+        r.solo = entry["solo"].integer(0) != 0;
+        r.bypass = entry["bypass"].integer(0) != 0;
+        r.grid = entry["grid"].integer(16) == 4 ? 4 : 16;
+        r.length = std::clamp(entry["length"].integer(16), 1, 64);
+        s.lossActive |= r.on;
     }
     s.master = float(j["master"].num(85));
     // chord sequences

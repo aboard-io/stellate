@@ -4,7 +4,7 @@
 // FOOTSWITCH (F2) and its MIDI CC; below: KEEP AT, MONITOR, the round trip's TRIM. No tab: LOOPER by the keyboard opens it. The commands are the core's (os/app/looper.js).
 (function () {
 'use strict';
-const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, C = window.S88C, A = window.S88App;
+const U=window.S88State.U, M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, C = window.S88C, A = window.S88App;
 V.add({ key: 'looper', name: 'LOOPER', icon: 'loop', parent: 'mix', tip: 'Four loops from the input, locked to the bars', draw });
 /** @type {Record<string, Colour>} */
 const COL = { EMPTY: 'g5', ARMED: 'amber', REC: 'rec', DUB: 'rec', PLAY: 'select', STOP: 'g4' };
@@ -12,10 +12,12 @@ const ACTS = ['loop.rec', 'loop.play', 'loop.dub', 'loop.stop', 'loop.undo', 'lo
 
 /** @param {{ x: number, y: number, w: number, h: number }} r */
 function draw(r) {
-  const b = V.header(r, 'LOOPER', 'loop', 'g2'), lp = M.looper;
+  const b = V.header(r, U.looper.loss?'LOSS STUDIO':'LOOPER', 'loop', 'g2'), lp = M.looper;
+  K.button('lp.loss',r.x+162,r.y+4,121,18,{cmd:'loss.view',label:U.looper.loss?'LOOPER':'LOSS STUDIO',icon:'loop'});
   K.button('lp.cycle', r.x + r.w - 110, r.y + 4, 104, 18, { cmd: 'loop.cycle', primary: true, label: 'FOOTSWITCH', font: 'small' });
   K.button('lp.learn', r.x + r.w - 180, r.y + 4, 66, 18, { cmd: 'loop.learn', font: 'small', col: 'amber', icon: null });
   K.field('lp.cc', r.x + r.w - 250, r.y + 4, 66, 18, Object.assign(C.bind('loop.cc'), { label: 'CC', fmt: (/** @type {number} */ v) => (v < 0 ? 'OFF' : String(v)) }));
+  if (U.looper.loss) return studio(b);
   const x0 = b.x + 8, w0 = b.w - 16;
   let y = b.y + 6;
   // ---- the input
@@ -40,7 +42,8 @@ function draw(r) {
     const fy = ry + RH + 4;
     K.field('lp.lv' + k, fs[0][0], fy, fs[0][1], RH, Object.assign(C.bind('loop.level', a), { label: 'LEVEL', fmt: (/** @type {number} */ v) => v + '%' }));
     K.field('lp.fd' + k, fs[1][0], fy, fs[1][1], RH, Object.assign(C.bind('loop.fade', a), { label: 'FADE', fmt: (/** @type {number} */ v) => v + '%' }));
-    K.pick('lp.tr' + k, fs[2][0], fy, fs[2][1], RH, Object.assign(C.bind('loop.track', a), { label: 'THROUGH', menuW: 150 }));
+    if (M.song.loss?.[k]?.on) K.button('lp.route'+k,fs[2][0],fy,fs[2][1],RH,{cmd:'loss.view',label:'TRACKS TO MASTER',font:'small'});
+    else K.pick('lp.tr' + k, fs[2][0], fy, fs[2][1], RH, Object.assign(C.bind('loop.track', a), { label: 'THROUGH', menuW: 150 }));
     K.button('lp.keep' + k, fs[3][0], fy, fs[3][1], RH, { cmd: 'loop.keep', args: a, font: 'small' });
     if (sel) G.fill(x0 - 6, ry, 3, RH * 2 + 4, 'select');
   }
@@ -48,5 +51,56 @@ function draw(r) {
   K.field('lp.bar', x0, y, 120, RH, Object.assign(C.bind('loop.bar'), { label: 'KEEP AT' }));
   K.button('lp.mon', x0 + 128, y, 80, RH, { cmd: 'loop.monitor', font: 'small', col: 'amber' });
   K.field('lp.trim', x0 + 216, y, 110, RH, Object.assign(C.bind('loop.trim'), { label: 'TRIM', fmt: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v + ' MS' }));
+}
+// One column per loop. The row of a track is its four independent sends.
+/** @param {{x:number,y:number,w:number,h:number}} b */
+function studio(b) {
+  const x=b.x+8,y=b.y+7,w=b.w-16,label=126;
+  const columns=K.cols(x+label,w-label,['1fr','1fr','1fr','1fr'],6);
+  const row=Math.min(26,Math.floor((b.h-201)/8)), foot=y+26+row*8;
+  const text=(/** @type {string} */ id,/** @type {number} */ py,/** @type {string} */ value)=>K.elide('loss.'+id,x+3,py,label-10,value,'ink','ui');
+  text('tracks',y+10,'TRACK SENDS');
+  M.song.tracks.forEach((t,i)=>{
+    const py=y+26+i*row;
+    G.fill(x,py,label-6,row-3,i%2?'g10':'g11');
+    G.fill(x,py,3,row-3,G.TRACK[i]);
+    K.elide('loss.track'+i,x+8,py+(row-3)/2,label-17,t.name,'ink','ui');
+  });
+  text('inputs',foot+10,'INPUT / STATE');
+  text('clock',foot+34,'START / LENGTH');
+  text('loop',foot+59,'CAPTURE');
+  text('position',foot+130,'LOOP POSITION');
+  text('output',foot+84,'RETURN');
+  text('listen',foot+110,'TO MASTER');
+  columns.forEach(([cx,cw],k)=>{
+    const route=M.song.loss?.[k], on=!!route?.on, l=A.loopOf(k), a={k};
+    const half=Math.floor(cw/2)-2;
+    K.button('loss.pick'+k,cx,y,half,20,{cmd:'loop.pick',args:a,label:'LOOP '+(k+1),col:'select'});
+    K.button('loss.source'+k,cx+half+4,y,half,20,{cmd:'loss.source',args:a,label:on?'TRACKS':'EXTERNAL',col:'amber',font:'small'});
+    M.song.tracks.forEach((t,i)=>{
+      const level=t.lossSends?.[k]??0;
+      K.slider('loss.send'+k+'.'+i,cx,y+26+i*row,cw,row-3,C.bind('loss.send',{k,t:i},{inside:true,label:'',col:on?G.TRACK[i]:'g4',fmt:()=>level?level+'%':'–'}));
+    });
+    const st=on || l.state!=='EMPTY'?A.loopWord(l):'EXTERNAL';
+    K.elide('loss.state'+k,cx,foot+8,cw,st+(l.steps?'   '+A.loopLen(l):''),COL[l.state]||'ink','small');
+    K.meter(cx,foot+15,cw,5,on?l.inputPeak||0:0,{});
+    K.button('loss.grid'+k,cx,foot+24,half,20,{cmd:'loss.grid',args:a,label:route?.grid===4?'BEAT':'BAR'});
+    K.pick('loss.len'+k,cx+half+4,foot+24,half,20,Object.assign(C.bind('loss.length',a),{label:'',font:'small'}));
+    const acts=K.cols(cx,cw,['1fr','1fr','1fr','1fr','1fr','1fr'],2);
+    ['rec','play','dub','stop','undo','clear'].forEach((id,j)=>{
+      const [xx,ww]=acts[j];
+      K.button('loss.'+id+k,xx,foot+49,ww,20,{cmd:'loop.'+id,args:a,label:'',col:id==='rec'?'rec':undefined});
+    });
+    K.slider('loss.return'+k,cx,foot+74,cw,20,C.bind('loop.level',a,{inside:true,label:'',col:'select',fmt:()=>l.level+'%'}));
+    const switches=K.cols(cx,cw,['1fr','1fr','1fr'],2);
+    ['monitor','solo','bypass'].forEach((key,j)=>{
+      const [xx,ww]=switches[j];
+      K.button('loss.'+key+k,xx,foot+100,ww,20,{cmd:'loss.listen',args:{k,key},label:['INPUT','SOLO','BYPASS'][j],font:'small',col:'amber'});
+    });
+    K.meter(cx,foot+95,cw,3,on && !route?.bypass ? (route?.monitor?(l.inputPeak||0)*l.level/100:l.peak) : 0,{});
+    G.well(cx,foot+126,cw,8,'well');
+    if (l.frames) G.fill(cx+1,foot+127,Math.max(1,(cw-2)*l.pos),6,COL[l.state]||'select');
+  });
+  K.elide('loss.help',x,foot+151,w,'Raise a send to connect a track. Choose Input and Solo to hear the blend. Turn Input off to hear the loop.','ink','ui');
 }
 })();

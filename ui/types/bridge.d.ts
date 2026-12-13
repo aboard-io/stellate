@@ -37,7 +37,7 @@ interface AudioRec { state: number; track: number; in: number; frames: number; i
 /** a loop of THE LOOPER (section 60), as the status says it: its state (EMPTY ARMED REC PLAY DUB STOP), the state it
  * goes to at the bar line, its frames and sixteenths, where it plays (0..1), level and FADE (%), its peak, its track
  * (-1 the master), REVERSE, UNDO and REDO there to take, its buffers made */
-interface LoopState { state: string; pend: string | null; frames: number; steps: number; pos: number; level: number; fade: number; peak: number; track: number; rev: boolean; undo: boolean; redo: boolean; ready: boolean; layers?: number; at?: number; media?: number }
+interface LoopState { inputPeak?:number; state: string; pend: string | null; frames: number; steps: number; pos: number; level: number; fade: number; peak: number; track: number; rev: boolean; undo: boolean; redo: boolean; ready: boolean; layers?: number; at?: number; media?: number }
 /** THE LOOPER: the loop the footswitch works, its MIDI CC (-1 none), LEARN waiting, the four loops */
 interface LooperState { sel: number; cc: number; learn: boolean; loops: LoopState[]; monitor?: boolean; io?: number; trim?: number; late?: number }
 /** RESAMPLE TO CUBE's job (section 46) */

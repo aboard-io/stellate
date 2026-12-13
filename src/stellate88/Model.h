@@ -598,6 +598,7 @@ struct Track {
     int mute = 0, solo = 0;
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, 1..numGroups a GROUP), which sends are taken
     // before the fader (bit k: send k pre-fader; it still follows the mute), and the polarity (1: inverted, at the input)
+    float lossSends[4] = {};
     int out = 0, sendPre = 0, phase = 0;
     // a DRUMS track's pads muted and soloed live (bit n: pad n); solo means only those pads play. Not on other tracks
     int padMute = 0, padSolo = 0;
@@ -755,7 +756,14 @@ struct GroupBus {
 // (every song before): the input goes where it always went
 constexpr int maxZones = 8;
 struct KeyZone { int t = 0, lo = 0, hi = 127, ch = 0, tr = 0, vlo = 1, vhi = 127, pedal = 1, thru = 0; };
+struct LossRoute {
+    bool on = false, monitor = false, solo = false, bypass = false;
+    int grid = 16, length = 16;
+};
+
 struct Song {
+    LossRoute loss[4];
+    bool lossActive = false;
     std::string name;
     std::vector<mc::Prog> micro; // the song's microcode programs (section 49): its USER inserts' (song.micro)
     std::vector<NoteProg> notes; // the same designs' note programs (49, MANGLER DESIGN): its USER mangles' (song.micro[i].nm), index for index

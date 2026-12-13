@@ -470,7 +470,8 @@ private:
     // ---- THE LOOPER (section 60): its loops; the master's share of them (loops through no track); a free loop's tempo
     // held until the song has it (bpmHold), and told to the message thread
     Looper looper;
-    std::vector<float> loopBuf;
+    std::vector<float> loopBuf, lossBuf;
+    double lossStart = 0, lossSps = 1;
     bool loopMix = false, loopWantPlay = false;
     double bpmHold = 0;
     std::atomic<double> loopTempoOut { 0 };

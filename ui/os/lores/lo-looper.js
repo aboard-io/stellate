@@ -9,13 +9,31 @@ const COL = { EMPTY: 'g5', ARMED: 'amber', REC: 'rec', DUB: 'rec', PLAY: 'select
 const B = (/** @type {string} */ cmd, /** @type {CommandArgs} */ args, /** @type {string} */ label, /** @type {string} */ icon, /** @type {Partial<ButtonOpts>} */ o = {}) => ({ btn: Object.assign({ cmd, args, label, icon }, o) });
 LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper', tip: 'Four loops from the input, locked to the bars',
   covers: ['loop.pick', 'loop.cycle', 'loop.rec', 'loop.play', 'loop.dub', 'loop.stop', 'loop.undo', 'loop.redo', 'loop.clear', 'loop.half', 'loop.double', 'loop.reverse',
+    'loss.view','loss.send','loss.source','loss.grid','loss.listen','loss.length',
     'loop.level', 'loop.fade', 'loop.track', 'loop.cc', 'loop.learn', 'loop.bar', 'loop.keep', 'loop.monitor', 'loop.trim'],
   draw(r, p) {
-    const b = LO.header(r, p), k = M.looper.sel | 0, l = A.loopOf(k), a = { k };
+    const b = LO.header(r, p,window.S88State.U.looper.loss?{title:'LOSS STUDIO'}:{}), k = M.looper.sel | 0, l = A.loopOf(k), a = { k };
+    const route=M.song.loss?.[k], loss=!!window.S88State.U.looper.loss;
+    const tab=B('loss.view',{},loss?'LOOPER':'LOSS STUDIO','',{icon:null,col:'select'});
+    if (loss) {
+      /** @type {LoRows} */
+      const studio=[
+        {row:[tab,B('loss.source',a,route?.on?'TRACKS':'EXTERNAL','',{icon:null,col:'amber'})]},
+        {row:[0,1,2,3].map(i=>B('loop.pick',{k:i},String(i+1),'',{icon:null,col:'select'}))},
+        {head:'LOOP '+(k+1)+'   '+A.loopWord(l)+'   '+A.loopLen(l)},
+        {row:[B('loop.rec',a,'REC','rec'),B('loop.play',a,'PLAY','play'),B('loop.dub',a,'DUB','plus'),B('loop.stop',a,'STOP','stop')]},
+        {row:[B('loss.grid',a,route?.grid===4?'BEAT':'BAR','',{icon:null}),{pick:'loss.length',args:a,label:'LEN'}]},
+        {row:['monitor','solo','bypass'].map((key,i)=>B('loss.listen',{k,key},['INPUT','SOLO','BYPASS'][i],'',{icon:null,col:'amber'}))},
+        {num:'loop.level',args:a,label:'RETURN',o:{min:0,max:200}},
+        {head:'TRACK SENDS'},
+        ...M.song.tracks.map((track,t)=>({num:'loss.send',args:{k,t},label:(t+1)+' '+track.name.slice(0,10),o:{min:0,max:100}})),
+      ];
+      LO.form('lo.loss',b,studio); return;
+    }
     /** @type {LoRows} */
     const rows = [
       { h: 12, draw: (x, y, w) => { K.meter(x, y + 3, w, 6, (M.audioRec && M.audioRec.input) || 0, {}); K.region(x, y, w, 12, { id: 'lo.lp.in', tip: 'The input level' }); } },
-      { row: [B('loop.cycle', {}, 'FOOTSWITCH', '', { primary: true, icon: null })] },
+      { row: [B('loop.cycle', {}, 'FOOTSWITCH', '', { primary: true, icon: null }),tab] },
       { row: [B('loop.monitor', {}, 'MONITOR', '', { col: 'amber', icon: null }), { num: 'loop.trim', label: 'TRIM', o: { min: -100, max: 100, fmt: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v } }] },
       { row: [0, 1, 2, 3].map(i => B('loop.pick', { k: i }, String(i + 1), '', { icon: null, col: 'select' })) },
       { head: 'LOOP ' + (k + 1) + ': ' + A.loopWord(l) + (l.steps ? ' · ' + A.loopLen(l) : '') },
