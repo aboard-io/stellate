@@ -512,7 +512,9 @@ window.S88App.splFiles = {
     "16-bounce",
     "17-advance",
     "18-reflect",
-    "19-fixed"
+    "19-fixed",
+    "20-pull-back",
+    "21-retreat"
   ],
   "mangles": [
     "acid",
@@ -1045,98 +1047,129 @@ window.S88App.splLibraries = {
 window.S88App.splMetadata = {
   "clip-mangles/01-half": {
     "title": "Half speed",
-    "icon": "rx:HALF TIME",
+    "section": "Speed and direction",
+    "icon": "clipHalf",
     "about": "Let one beat of movement take two beats."
   },
   "clip-mangles/02-normal": {
     "title": "Normal speed",
-    "icon": "pVid",
+    "section": "Speed and direction",
+    "icon": "clipNormal",
     "about": "Restore the original speed and keep the other changes."
   },
   "clip-mangles/03-double": {
     "title": "Double speed",
-    "icon": "rx:DOUBLE TIME",
+    "section": "Speed and direction",
+    "icon": "clipDouble",
     "about": "Fit two beats of movement into one."
   },
   "clip-mangles/04-reverse": {
     "title": "Reverse",
-    "icon": "rx:REVERSE",
+    "section": "Speed and direction",
+    "icon": "clipReverse",
     "about": "Run backward from the end of the picture or repeat window."
   },
   "clip-mangles/05-forward": {
     "title": "Forward",
-    "icon": "rx:TAKEOFF",
+    "section": "Speed and direction",
+    "icon": "clipForward",
     "about": "Play from the beginning of the source window."
   },
   "clip-mangles/06-quarter": {
     "title": "Repeat one beat",
-    "icon": "loop",
+    "section": "Loop",
+    "icon": "clipBeat",
     "about": "Return to the first beat on every pulse."
   },
   "clip-mangles/07-eighth": {
     "title": "Repeat half beat",
-    "icon": "rx:STUTTER",
+    "section": "Loop",
+    "icon": "clipHalfBeat",
     "about": "Repeat two sixteenths. Try it on a spinning shape."
   },
   "clip-mangles/08-bar": {
     "title": "Repeat one bar",
-    "icon": "loop",
+    "section": "Loop",
+    "icon": "clipBar",
     "about": "Repeat the first bar of a longer scene."
   },
   "clip-mangles/09-hold": {
     "title": "Hold last frame",
-    "icon": "rx:BRAKE",
+    "section": "Loop",
+    "icon": "clipHold",
     "about": "Play through once and leave the final image on screen."
   },
   "clip-mangles/10-skip": {
     "title": "Skip first beat",
-    "icon": "rx:PICKUP",
+    "section": "Loop",
+    "icon": "vidSkip",
     "about": "Begin one beat into the scene."
   },
   "clip-mangles/11-mirror": {
     "title": "Mirror",
-    "icon": "flip",
+    "section": "Picture",
+    "icon": "clipMirror",
     "about": "Flip the picture left to right."
   },
   "clip-mangles/12-crop": {
     "title": "Close up",
-    "icon": "cube16",
+    "section": "Picture",
+    "icon": "magnifier",
     "about": "Fill the screen with the middle of the picture."
   },
   "clip-mangles/13-cycle": {
     "title": "Cycle colours",
-    "icon": "T_VECTOR",
+    "section": "Picture",
+    "icon": "vidTest",
     "about": "Move through the palette eight colours per beat. Keep index zero for keying."
   },
   "clip-mangles/14-backspin": {
     "title": "Backspin",
-    "icon": "rx:BACKSPIN",
+    "section": "Variations",
+    "icon": "clipSpin",
     "about": "Play the first beat backward at double speed and mirror it."
   },
   "clip-mangles/15-reset": {
     "title": "Reset clip",
-    "icon": "pVid",
+    "section": "Variations",
+    "icon": "undo",
     "about": "Remove all changes to this appearance."
   },
   "clip-mangles/16-bounce": {
     "title": "Bounce",
-    "icon": "rx:REVERSE",
+    "section": "Each pass",
+    "icon": "clipBounce",
     "about": "Play the loop forward, then backward."
   },
   "clip-mangles/17-advance": {
     "title": "Advance",
-    "icon": "rx:PICKUP",
+    "section": "Each pass",
+    "icon": "clipAdvance",
     "about": "Move the start one sixteenth later on each pass."
   },
   "clip-mangles/18-reflect": {
     "title": "Trade sides",
-    "icon": "flip",
+    "section": "Each pass",
+    "icon": "clipTrade",
     "about": "Swap left and right on alternate passes. Works on stills too."
   },
   "clip-mangles/19-fixed": {
     "title": "Same each pass",
+    "section": "Each pass",
     "icon": "loop",
     "about": "Keep the repeat and turn off its changes."
+  },
+  "clip-mangles/20-pull-back": {
+    "title": "Full frame",
+    "section": "Picture",
+    "icon": "full",
+    "about": "Undo the close-up. Keep the timing, mirror and colour changes."
+  },
+  "clip-mangles/21-retreat": {
+    "title": "Step back",
+    "section": "Each pass",
+    "icon": "clipRetreat",
+    "about": "Start one sixteenth earlier on each pass. Wrap around to the end of the scene."
   },
   "effects/echo": {
     "title": "Echo",
@@ -1888,6 +1921,8 @@ window.S88App.clipTools = [
   {"name":"17-advance","args":{"hold":0,"stride":1}},
   {"name":"18-reflect","args":{"hold":0,"flip":1}},
   {"name":"19-fixed","args":{"flip":0,"alternate":0,"stride":0}},
+  {"name":"20-pull-back","args":{"crop":100}},
+  {"name":"21-retreat","args":{"hold":0,"stride":-1}},
 ];
 window.S88App.panelTools = [
   {"name":"accent","label":"Moving accents","tip":"Shift the emphasis without moving a note. Count chords as one attack.","pitched":false},

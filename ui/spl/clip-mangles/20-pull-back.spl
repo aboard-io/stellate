@@ -1,0 +1,6 @@
+# @title Full frame
+# @section Picture
+# @icon full
+# @about Undo the close-up. Keep the timing, mirror and colour changes.
+
+vid.mangle crop=100

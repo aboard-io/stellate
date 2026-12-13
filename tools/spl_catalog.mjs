@@ -82,6 +82,7 @@ for (const path of programs) {
   }
   if (info.icon && ![12,24].every(n=>artwork.iconSizes(info.icon).includes(n))) fail('Choose an @icon with 12 and 24 pixel drawings: '+info.icon);
   if (info.gallery && (kind!=='pictures' || !info.title || !info.icon || !info.about)) fail('A @gallery picture needs @title, @icon and @about in pictures/');
+  if (info.section && kind!=='clip-mangles') fail('Only clip mangles use @section');
   if (info.pad && kind!=='transitions') fail('Only transitions use @pad');
   if (Object.keys(info).length) metadata[kind+'/'+name] = info;
   if (kind==='loss') {
@@ -128,9 +129,9 @@ for (const path of programs) {
   }
   if (kind==='clip-mangles') {
     const cmd=parsed.prog[0];
-    if (!info.title || !info.about || parsed.prog.length!==1 || cmd?.id!=='vid.mangle' ||
+    if (!info.title || !info.about || !info.icon || !info.section || parsed.prog.length!==1 || cmd?.id!=='vid.mangle' ||
         parsed.uses.length || Object.keys(parsed.defs).length) {
-      fail('Supply @title, @about and one vid.mangle command for the selected clip');
+      fail('Supply @title, @section, @icon, @about and one vid.mangle command for the selected clip');
       continue;
     }
     try {

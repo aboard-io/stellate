@@ -1,5 +1,6 @@
 # @title Advance
-# @icon rx:PICKUP
+# @section Each pass
+# @icon clipAdvance
 # @about Move the start one sixteenth later on each pass.
 
 vid.mangle hold=0 stride=1

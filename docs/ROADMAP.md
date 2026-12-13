@@ -34,6 +34,7 @@
 
 - [x] Store independent Motion and 3D scenes, browse and name them, then verify 40 scenes over 80 cuts after reopening.
 - [x] Save independent Paint animations. Copy a single appearance with its backdrop and wipe. Compare every frame of 40 static cuts at the encoder input.
+- [x] Share the scene chooser across displays. Keep one scene button per cue on touch. Group the 21 [clip tools](../ui/spl/clip-mangles) by SPL section and check their icons, placement and actions on both screens.
 - [x] Mangle one clip with SPL. Check simultaneous forward and reverse playback and decode an animated WebM with a wipe.
 - [x] [Make a film with scenes](SCENES-AND-LOSS.md#make-a-film-with-scenes). Drag a shared edge for a dissolve or SPL wipe. Check backward seeks, the wipe browser and all four layers dissolving eight scenes together.
 - [x] Find linked appearances by layer and bar. Save Paint, Motion and 3D variations as editable scenes. Show trim durations in bars and beats.

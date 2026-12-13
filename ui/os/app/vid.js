@@ -63,9 +63,30 @@ vid.mangleText=q=>{
     m.hold?'HOLD':'',m.mirror?'MIRROR':'',m.crop!==100?'CROP '+m.crop+'%':'',
     m.cycle?'CYCLE '+m.cycle:''].filter(Boolean).join('   ');
 };
+vid.sceneChoice=(s,slot)=>{
+  const ma=A.motion, index=ma.slotScene(s,slot);
+  if (index>=0) {
+    const sc=ma.scene(s,index), solid=sc.shapes.some((/** @type {MotionShape} */ sh)=>ma.core.isSolid(sh.kind));
+    return {label:ma.sceneTitle(sc),hint:solid?'3D':'MOTION',icon:solid?'filmSolid':'filmMotion'};
+  }
+  const clip=vid.clips(s)[slot];
+  return clip ? {label:clip.name || 'PICTURE '+(slot+1),hint:'PAINT',icon:'pencil'} : null;
+};
+vid.sceneChoices=(s,ch,bar)=>{
+  const items=/** @type {ReturnType<typeof vid.sceneChoices>} */([]);
+  for (const slot of A.motion.pictureSlots(s)) {
+    const choice=vid.sceneChoice(s,slot);
+    if (choice) items.push({...choice,cmd:bar==null?'vid.layer':'vid.place',args:bar==null?{ch,slot}:{ch,bar,slot}});
+  }
+  if (bar!=null) {
+    vid.of(s).generators?.forEach((sc,generator)=>items.push({cmd:'vid.place',args:{ch,bar,generator},label:sc.name,icon:'pVid',hint:sc.gen}));
+    items.push({cmd:'vid.place',args:{ch,bar,slot:-1},label:'LAYER DEFAULT',icon:'pVid'});
+  }
+  return items;
+};
 vid.mangleItems=k=>A.clipTools.map(({name},i)=>{
   const meta=A.splMetadata['clip-mangles/'+name];
-  return {cmd:'vid.mangle',args:{k,value:i+1},label:meta.title?.toUpperCase(),tip:meta.about,icon:meta.icon||null};
+  return {cmd:'vid.mangle',args:{k,value:i+1},group:meta.section?.toUpperCase(),label:meta.title?.toUpperCase(),tip:meta.about,icon:meta.icon||null};
 });
 const selectedClip=(/** @type {CommandArgs} */ a)=>a.k ?? vid.ui().cue;
 /** @param {Song} s @param {number} k */

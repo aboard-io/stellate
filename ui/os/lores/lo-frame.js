@@ -221,7 +221,7 @@ LO.header = (r, p, o = {}) => {
 // SHEETS[kind](sheet) -> {title, items: [{label, hint, icon, col, on, cmd, args, act}]}: a row runs its command (or
 // act) and the sheet closes
 /** @type {Record<string, string[]>} */
-const SHEET_NAMES = { paintTools: ['PAINT TOOLS', 'pencil', 'Choose a drawing tool'], voices: ['VOICES', 'star', 'Load a voice: the factory\'s or one you saved'], word: ['THE WORD', 'pVoice', 'The word picked: its sounds, how early, how it is said'], tracks: ['TRACKS', 'hand', 'Choose a track, or add one'], patterns: ['PATTERNS', 'pPattern', "Choose a pattern"], presets: ['PRESETS', 'star', 'Load a preset into the track'],
+const SHEET_NAMES = { videoScenes: ['SCENES', 'filmMotion', 'Choose a scene for this layer'], clipMangles: ['MANGLE', 'flip', 'Change this clip and leave the other appearances alone'], paintTools: ['PAINT TOOLS', 'pencil', 'Choose a drawing tool'], voices: ['VOICES', 'star', 'Load a voice: the factory\'s or one you saved'], word: ['THE WORD', 'pVoice', 'The word picked: its sounds, how early, how it is said'], tracks: ['TRACKS', 'hand', 'Choose a track, or add one'], patterns: ['PATTERNS', 'pPattern', "Choose a pattern"], presets: ['PRESETS', 'star', 'Load a preset into the track'],
   songs: ['OPEN A SONG', 'open', 'Open a song'], grooves: ['GROOVES', 'star', 'Load a groove into the pattern'], inserts: ['INSERTS', 'link', "The strip's inserts"],
   slot: ['THIS INSERT', 'link', 'Remove, move or copy this insert'], slotTo: ['MOVE OR COPY TO', 'hand', 'Move or copy the insert to'], smooth: ['SMOOTH', 'stairs', 'How long a move takes'],
   pick: ['CHOOSE', 'caret', 'The choices'], views: ['VIEWS', 'more16', "Choose a view"] };

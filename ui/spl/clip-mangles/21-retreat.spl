@@ -1,0 +1,6 @@
+# @title Step back
+# @section Each pass
+# @icon clipRetreat
+# @about Start one sixteenth earlier on each pass. Wrap around to the end of the scene.
+
+vid.mangle hold=0 stride=-1

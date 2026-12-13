@@ -1,5 +1,6 @@
 # @title Cycle colours
-# @icon T_VECTOR
+# @section Picture
+# @icon vidTest
 # @about Move through the palette eight colours per beat. Keep index zero for keying.
 
 vid.mangle cycle=8

@@ -749,7 +749,7 @@ declare var S88Note: S88NoteApi;
 interface SplHost { suggest?(id: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; exec(id: string, args: any): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number }
 interface SplResult { ok: boolean; error?: string; line?: number; out: string[]; cmds: number; steps: number }
 interface SplTransition { mode:string; steps:{op:string; parts:number}[] }
-interface SplMetadata { title?: string; icon?: string; about?: string; author?: string; pad?: string; gallery?: string }
+interface SplMetadata { title?: string; icon?: string; about?: string; author?: string; pad?: string; gallery?: string; section?: string }
 type SplEditorMode = 'script' | 'design' | 'genre';
 type SplCommandCheck = (id: string, keys: string[]) => string | undefined;
 interface SplScope { block: string; names: string[]; funcs: string[]; words: string[]; knobs: string[]; imports: string[]; local: boolean }

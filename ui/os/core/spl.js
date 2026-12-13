@@ -963,13 +963,13 @@
   function metadata(src, fail) {
     /** @type {SplMetadata} */
     const info = {};
-    const limits = { title:40, icon:48, about:180, author:48, pad:80, gallery:24 };
+    const limits = { title:40, icon:48, about:180, author:48, pad:80, gallery:24, section:20 };
     for (let start=0; start<src.length;) {
       const end = src.indexOf('\n',start);
       const line = src.slice(start,end<0 ? src.length : end).replace(/\r$/,'');
       start = end<0 ? src.length : end+1;
       if (!/^\s*(#|$)/.test(line)) break;
-      const match = /^\s*#\s*@(title|icon|about|author|pad|gallery)\b(.*)$/.exec(line);
+      const match = /^\s*#\s*@(title|icon|about|author|pad|gallery|section)\b(.*)$/.exec(line);
       if (!match) continue;
       const key = /** @type {keyof SplMetadata} */ (match[1]), value = match[2].trim();
       if (info[key] !== undefined) fail?.('Duplicate @'+key);

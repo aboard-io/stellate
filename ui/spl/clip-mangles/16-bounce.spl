@@ -1,5 +1,6 @@
 # @title Bounce
-# @icon rx:REVERSE
+# @section Each pass
+# @icon clipBounce
 # @about Play the loop forward, then backward.
 
 vid.mangle hold=0 alternate=1

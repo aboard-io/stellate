@@ -456,6 +456,24 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(vid.clips(M.song)[slot],original);
       C.exec('vid.mangle',{k:1,reset:1}); assert(!vid.cues(M.song)[1].mangle);
       assert.strictEqual(seek(20),pages[4]);
+      // Menu sections are ordered by first appearance. A later SPL file can
+      // join an earlier group without changing the preset applied to this cue.
+      const options=vid.mangleItems(1), grouped=window.S88K.groupRows(options).rows;
+      const touch=V.lo.sheetDef({kind:'clipMangles',k:1}).items;
+      assert.deepStrictEqual(touch.map(it=>it.head || it.label),grouped.map(it=>it.label));
+      assert.deepStrictEqual(touch.filter(it=>it.head).map(it=>it.head),[...new Set(options.map(it=>it.group))]);
+      assert.strictEqual(touch.filter(it=>it.cmd).length,A.clipTools.length);
+      for(const it of touch.filter(it=>it.cmd)) {
+        const source=options[it.args.value-1];
+        assert.deepStrictEqual([it.label,it.icon,it.tip,it.args.k],[source.label,source.icon,source.tip,1]);
+      }
+      const apply=label=>{const it=touch.find(row=>row.label===label); C.exec(it.cmd,it.args);};
+      apply('CLOSE UP'); apply('REVERSE'); apply('FULL FRAME');
+      assert.strictEqual(vid.cues(M.song)[1].mangle.crop,100);
+      assert.strictEqual(vid.cues(M.song)[1].mangle.reverse,1);
+      apply('STEP BACK');
+      assert.strictEqual(vid.cues(M.song)[1].mangle.stride,-1);
+      apply('RESET CLIP');
       const preset=name=>C.exec('vid.mangle',{k:1,value:1+A.clipTools.findIndex(tool=>tool.name===name)});
       preset('16-bounce');
       assert.deepStrictEqual([seek(20),seek(23),seek(24)],[pages[3],pages[0],pages[0]]);
@@ -545,6 +563,11 @@ module.exports = (H, assert) => {
         }
         assert.fail('Missing touch target '+cmd);
       };
+      const choices=()=>V.lo.sheetDef({kind:'videoScenes',k:1}).items;
+      assert.deepStrictEqual(choices().filter(it=>it.on).map(it=>it.args),[{ch:0,bar:8,slot}]);
+      assert.strictEqual(choices().find(it=>it.on).hint,'PAINT');
+      assert.strictEqual(choices().at(-1).args.slot,-1);
+      assert(!V.lo.sheetDef({kind:'videoScenes',i:0}).items.some(it=>it.cmd!=='vid.layer'));
       press('vid.findClip'); assert.strictEqual(vid.ui().cue,1);
       press('vid.saveVariation'); assert.notStrictEqual(vid.cues(M.song)[1].slot,slot);
     } finally {

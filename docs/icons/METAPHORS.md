@@ -30,12 +30,12 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `vidSolo` | 12, 24 | an eye to show the soloed video channels together | vid:162, vid.solo, v-vid:293, v-vid:778 |
+| `vidSolo` | 12, 24 | an eye to show the soloed video channels together | vid:183, vid.solo, v-vid:293, v-vid:754 |
 | `vidHide` | 12, 24 | a crossed eye to hide a picture without moving its fader | vid.mute, v-vid:293 |
 | `vidTest` | 12, 24 | colour bars and a black level strip for the moving test card | vid.clipTest |
 | `vidType` | 12, 24 | a type cartridge with a capital T on the label | vid.cart |
 | `vidSkip` | 12, 24 | a play arrow meeting a stop bar to skip a box in the loop | vid.boxSkip |
-| `pVid` | 12, 16, 24, 32 | a video monitor showing red, green and blue bars | arrange.picture, design.pixel, vid.view, spl:911, vid:353, v-design:693, ... |
+| `pVid` | 12, 16, 24, 32 | a video monitor showing red, green and blue bars | arrange.picture, design.pixel, vid.view, spl:911, vid:82, vid:83, ... |
 | `full` | 12, 24 | four corners to expand the picture to full screen | paint.focus, vid.full, v-design:882, v-motion:359 |
 
 ## Arranging and film
@@ -45,8 +45,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `scoreRepeat` | 12 | two returning arrows for another pass through the same scene | section.ghost |
 | `scoreCopy` | 12 | two overlapping columns of parts for a new scene | section.copy |
 | `scoreUnlink` | 12 | a fork in the melody where a repeat can take a different path | section.unlink |
-| `filmMotion` | 12 | a moving ball with a trail | vid:208, vid:267, vid:287, vid:312, vid:341, vid:362, ... |
-| `filmSolid` | 12 | a cube seen from above for a three-dimensional scene | v-vid:187, v-vid:512 |
+| `filmMotion` | 12 | a moving ball with a trail | vid:70, vid:229, vid:288, vid:308, vid:333, vid:362, ... |
+| `filmSolid` | 12 | a cube seen from above for a three-dimensional scene | vid:70, v-vid:187 |
 | `filmBehind` | 12, 24 | a gold square behind a blue one | motion.raise |
 | `filmFront` | 12, 24 | a gold square in front of a blue one | motion.raise |
 | `filmSetKey` | 12, 24 | a diamond with a plus to set a pose here | motion.key |
@@ -181,7 +181,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `speaker` | 12, 24 | a loudspeaker and its sound: hear it | audio:24, course.hear, design.genre.listen, sound.audition, fm.slotHear, help.hear, ... |
 | `solo` | 12, 24 | headphones: hear this one alone | pad.solo |
 | `ruler` | 12, 24 | a wooden ruler: a straight line | audio:24, audio.select, audio.trim, loop.half, lane.tool, lane.line, ... |
-| `flip` | 12, 24 | a shape and its reflection: flip it over | audio:22, loop.reverse, vid:223, vid.cueRev, v-paint-brush:51, v-vid:631 |
+| `flip` | 12, 24 | a shape and its reflection: flip it over | audio:22, loop.reverse, vid:244, vid.cueRev, v-paint-brush:51, v-vid:619 |
 | `follow` | 12, 16, 24 | two notes riding a chord line as it steps up: the notes follow the chords | track.follow, menu.follow, follow.adopt |
 | `stutter` | 12 | a rubber stamp: the same slice again and again (small) | remix.pad |
 
@@ -426,6 +426,21 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `stepWiden` | 12, 24 | wider steps | roll.zoom |
 | `rowShorten` | 12, 24 | shorter rows | roll.zoom, lane.zoom |
 | `rowHeighten` | 12, 24 | taller rows | roll.zoom, lane.zoom |
+| `clipHalf` | 12, 24 | one speed bar for half speed |  |
+| `clipNormal` | 12, 24 | two speed bars for normal speed |  |
+| `clipDouble` | 12, 24 | three speed bars for double speed |  |
+| `clipReverse` | 12, 24 | play the picture backwards |  |
+| `clipForward` | 12, 24 | play the picture forwards |  |
+| `clipBeat` | 12, 24 | two equal sections of film |  |
+| `clipHalfBeat` | 12, 24 | four short sections of film |  |
+| `clipBar` | 12, 24 | one long section of film |  |
+| `clipHold` | 12, 24 | pause on the last frame |  |
+| `clipMirror` | 12, 24 | a picture reflected about the centre |  |
+| `clipSpin` | 12, 24 | two reverse triangles for backspin |  |
+| `clipBounce` | 12, 24 | two play arrows facing one another |  |
+| `clipAdvance` | 12, 24 | step forward from the start mark |  |
+| `clipRetreat` | 12, 24 | step back from the end mark |  |
+| `clipTrade` | 12, 24 | arrows trading sides |  |
 
 ## Pointers
 

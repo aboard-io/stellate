@@ -248,6 +248,8 @@ interface VidApi {
   overlapAt(s: Song, ch: number, pos: number): {old:VidChannel,mode:number,pos:number}|null;
   pictureAt(s: Song, ch: number, pos: number): VidChannel & {variation?:VidMangle; elapsed?:number};
   mangleText(q:VidCue):string;
+  sceneChoice(s:Song,slot:number):{label:string;icon:string;hint:string}|null;
+  sceneChoices(s:Song,ch:number,bar?:number):{label:string;icon:string;hint?:string;cmd:string;args:CommandArgs}[];
   mangleItems(k:number):MenuItem[];
   cueState(s: Song, ch: number, pos: number): VidCut;
   BCOLS: string[]; BCOL12: number[];

@@ -1,5 +1,6 @@
 # @title Skip first beat
-# @icon rx:PICKUP
+# @section Loop
+# @icon vidSkip
 # @about Begin one beat into the scene.
 
 vid.mangle offset=4

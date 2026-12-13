@@ -1,5 +1,6 @@
 # @title Forward
-# @icon rx:TAKEOFF
+# @section Speed and direction
+# @icon clipForward
 # @about Play from the beginning of the source window.
 
 vid.mangle reverse=0

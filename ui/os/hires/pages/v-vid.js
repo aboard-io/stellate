@@ -502,22 +502,10 @@ function timeline(x, y, w, h, s) {
 }
 /** @param {Song} s @param {number} i @param {number} [bar] */
 function pictureMenu(s,i,bar) {
-  const ma=window.S88App.motion;
-  const items=/** @type {MenuItem[]} */([]);
-  for (const slot of ma.pictureSlots(s)) {
-    const index=ma.slotScene(s,slot), sc=index<0?null:ma.scene(s,index), clip=vid.clips(s)[slot];
-    if (!sc && !clip) continue;
-    const solid=sc?.shapes.some((/** @type {MotionShape} */ sh)=>ma.core.isSolid(sh.kind));
-    items.push({cmd:bar==null?'vid.layer':'vid.place',args:bar==null?{ch:i,slot}:{ch:i,bar,slot},label:sc?ma.sceneTitle(sc):clip?.name || 'PICTURE '+(slot+1),
-      hint:solid?'3D':sc?'MOTION':'PAINT',icon:solid?'filmSolid':sc?'filmMotion':'pencil'});
-  }
-  if (bar==null) {
-    if (vid.chan(s,i).gen!=='CLIP') items.push({cmd:'vid.capture',args:{ch:i},label:'SAVE '+vid.chan(s,i).gen+' AS SCENE',icon:'filmMotion'});
-    return items.concat(sceneMenu().slice(0,3));
-  }
-  vid.of(s).generators?.forEach((sc,generator)=>items.push({cmd:'vid.place',args:{ch:i,bar,generator},label:sc.name,icon:'pVid',hint:sc.gen}));
-  items.push({cmd:'vid.place',args:{ch:i,bar,slot:-1},label:'LAYER DEFAULT',icon:'pVid'});
-  return items;
+  const items=/** @type {MenuItem[]} */(vid.sceneChoices(s,i,bar));
+  if (bar!=null) return items;
+  if (vid.chan(s,i).gen!=='CLIP') items.push({cmd:'vid.capture',args:{ch:i},label:'SAVE '+vid.chan(s,i).gen+' AS SCENE',icon:'filmMotion'});
+  return items.concat(sceneMenu().slice(0,3));
 }
 /**
  * @param {Song} s @param {number} slot @param {number} x @param {number} y @param {number} current @param {number} [generator]
@@ -630,19 +618,7 @@ function cueStrip(x, y, w, h, s) {
     linkedClips(s,ch.clip,x+w-130,yy+26,k);
     K.menuButton('vid.tl.mangle',x+10,yy+52,122,20,{cmd:'vid.scenes',icon:'flip',label:'MANGLE',
       menuW:176,cols:2,tip:'Change only this appearance. Combine choices or reset the clip.',
-      items:()=>{
-        const items=/** @type {MenuItem[]} */ ([]);
-        let last='';
-        vid.mangleItems(k).forEach((entry,i)=>{
-          const args=window.S88App.clipTools[i].args;
-          const group=args.stride!=null || args.alternate!=null || args.flip!=null?'EACH PASS':args.reset?'VARIATIONS':args.mirror || args.crop || args.cycle?'PICTURE':
-            args.repeat!=null || args.offset!=null || args.hold!=null?'LOOP':'SPEED AND DIRECTION';
-          if (last!==group) items.push({sep:true,label:group});
-          last=group;
-          items.push(entry);
-        });
-        return items;
-      }});
+      items:()=>K.groupRows(vid.mangleItems(k))?.rows || []});
     if (settings) {
       K.button('vid.tl.bypass',x+138,yy+52,106,20,{cmd:'vid.mangle',args:{k,bypass:settings.bypass?0:1},
         label:settings.bypass?'RESTORE':'BYPASS',icon:null,tip:'Compare this appearance with its original scene'});

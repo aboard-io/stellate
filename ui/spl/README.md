@@ -370,7 +370,7 @@ On a layer with a built-in generator, title or installed SPL picture, run `vid.c
 
 Select a clip entrance in Sequence. Try `vid.mangle repeat=4 reverse=1 offset=2 rate=200`. Playback starts two sixteenths into the scene and plays a beat backward at double speed. The repeat lasts half a beat on screen. Other appearances stay linked to the same drawing.
 
-To add a menu choice, copy [Backspin](clip-mangles/14-backspin.spl) into [clip-mangles](clip-mangles) under a new name. Give it a title, icon and short description. Write one `vid.mangle` command with literal integers. Omit `k` so it follows the selection. Run `npm run spl:index` and `npm run spl:check`.
+To add a menu choice, copy [Backspin](clip-mangles/14-backspin.spl) into [clip-mangles](clip-mangles) under a new name. Set `@title`, `@icon`, `@about` and `@section`. Both displays group tools by section in order of first appearance. Use up to 20 characters for a section. A later file can join an earlier group, as [Full frame](clip-mangles/20-pull-back.spl) does in Picture. [Step back](clip-mangles/21-retreat.spl) joins Each pass and walks backwards through a scene one sixteenth at a time. Write one `vid.mangle` command with literal integers. Omit `k` so it follows the selection. Run `npm run spl:index` and `npm run spl:check`.
 
 - Set `rate` in percent (25–400), `offset` (0–255) and `repeat` (0–256) in sixteenths. Zero repeat uses the full scene unless a pass changes. Use `reverse=1` to read the window backward or `hold=1` to stop on the last image.
 - Use `mirror=1` for a horizontal flip, `crop` (100–400 percent) for a closer view and `cycle` (0–64 palette entries per beat) to shift colours. Index zero stays fixed.

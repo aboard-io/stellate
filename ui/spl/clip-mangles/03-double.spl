@@ -1,5 +1,6 @@
 # @title Double speed
-# @icon rx:DOUBLE TIME
+# @section Speed and direction
+# @icon clipDouble
 # @about Fit two beats of movement into one.
 
 vid.mangle rate=200

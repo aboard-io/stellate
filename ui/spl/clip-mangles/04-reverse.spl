@@ -1,5 +1,6 @@
 # @title Reverse
-# @icon rx:REVERSE
+# @section Speed and direction
+# @icon clipReverse
 # @about Run backward from the end of the picture or repeat window.
 
 vid.mangle reverse=1

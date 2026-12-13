@@ -17,6 +17,21 @@ LO.EXCLUDE['vid.view'] = "HI-RES's right-hand panel: LO-RES has its panels as vi
 LO.EXCLUDE['vid.source'] = "HI-RES's SOURCE panel: LO-RES's CHANNEL view is the card and the source's page in one";
 LO.EXCLUDE['vid.boxPage'] = "HI-RES's pages of six tiles: LO-RES lists every box in one scrolling view";
 LO.EXCLUDE['vid.fullOff'] = 'Escape: on LO-RES a tap on the picture leaves FULL SCREEN';
+// Keep each command's original preset number when grouping clips for touch.
+LO.SHEETS.clipMangles = s => {
+  const rows=K.groupRows(vid.mangleItems(s.k))?.rows || [];
+  return {title:'MANGLE THIS CLIP',per:2,items:rows.map(it=>it.sep ? {head:it.label} :
+    {cmd:it.cmd,args:it.args,label:it.label,icon:it.icon,tip:it.tip})};
+};
+LO.SHEETS.videoScenes = s => {
+  const q=s.k==null ? null : vid.cues(M.song)[s.k];
+  const ch=q?.ch ?? s.i ?? vid.ui().sel;
+  const layer=vid.chan(M.song,ch);
+  const slot=q ? q.slot??-1 : layer.gen==='CLIP'?layer.clip:null;
+  const items=vid.sceneChoices(M.song,ch,q?.bar).map(it=>({...it,
+    on:q?.generator!=null ? it.args.generator===q.generator : it.args.slot===slot}));
+  return {title:'LAYER '+(ch+1)+(q?'   BAR '+(q.bar+1):' DEFAULT'),per:1,items};
+};
 // ---- the choices, as LO.pick lists them
 const tracks = () => ['NONE'].concat(M.song.tracks.map(t => t.name));
 const O = /** @type {Record<string, (a: any) => any[]>} */ ({
@@ -57,7 +72,12 @@ function picture(/** @type {number} */ x, /** @type {number} */ y, /** @type {nu
 }
 const picRow = (/** @type {number} */ h) => ({ h, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ hh) => picture(x, y, w, hh) });
 // the channel buttons: which one CHANNEL shows
-const chans = () => ({ row: CH.map(i => btn('vid.sel', { ch: i }, (i + 1) + ' ' + vid.get(M.song, i, 'gen'), null, { on: (vid.ui().sel | 0) === i, col: CHCOL[i] })) });
+/** @param {number} [step] */
+const chans = step => ({ row: CH.map(i => {
+  const layer=step==null ? vid.chan(M.song,i) : vid.pictureAt(M.song,i,step);
+  const label=layer.gen==='CLIP' ? vid.sceneChoice(M.song,layer.clip)?.hint || 'CLIP' : layer.gen;
+  return btn('vid.sel',{ch:i},(i+1)+' '+label,null,{on:vid.ui().sel===i,col:CHCOL[i]});
+}) });
 
 // ======================================================================= the views
 function pictureRows(/** @type {number} */ w, /** @type {number} */ room) {
@@ -77,12 +97,8 @@ function pictureRows(/** @type {number} */ w, /** @type {number} */ room) {
 function channelRows() {
   const s = M.song, i = vid.ui().sel | 0, a = { ch: i }, gen = vid.get(s, i, 'gen'), list = vid.knobList(s, i), pre = vid.PRESETS[gen] || [], env = !!vid.get(s, i, 'env.on');
   const rows = /** @type {any[]} */ ([chans(), { row: [pick('vid.gen', a, 'SOURCE'), btn('vid.random', a, pre.length ? 'RANDOM' : 'NEW SEED', 'dice')] }]);
-  const ma=window.S88App.motion;
   if (gen!=='CLIP') rows.push(btn('vid.capture',a,'SAVE AS SCENE','filmMotion'));
-  for (const slot of ma.pictureSlots(s)) {
-    const index=ma.slotScene(s,slot), scene=index>=0 && ma.scene(s,index), clip=vid.clips(s)[slot];
-    if (scene || clip) rows.push(btn('vid.layer',{ch:i,slot},'USE '+(scene?ma.sceneTitle(scene):clip?.name || 'PICTURE '+(slot+1)),scene?'filmMotion':'pencil'));
-  }
+  if (A.motion.pictureSlots(s).length) rows.push(btn('lo.sheet',{kind:'videoScenes',i},'CHOOSE SCENE','filmMotion',{leads:['vid.layer']}));
   const block=vid.layerBlock(s,i);
   if (block) rows.splice(1,0,{row:[{label:block.label},btn(block.cmd,a,block.action,'vidSolo',{tip:block.tip,on:false})]});
   for (let k = 0; k < pre.length; k += 4) rows.push({ row: pre.slice(k, k + 4).map((p, j) => btn('vid.preset', { ch: i, k: k + j }, p[0], null)) });
@@ -207,23 +223,26 @@ let jumpCue=-1, jumpRow=-1;
 function cuesRows() {
   const l = vid.cues(M.song), play = vid.playing(), now = play ? vid.cueNow(M.song, vid.pos()) : [-1, -1, -1, -1], said = play ? vid.cueWordsNow(M.song, vid.pos()) : [-1, -1, -1, -1];
   const rows = /** @type {any[]} */ ([{ row: [btn('vid.cueAdd', {}, 'ADD A CUE', 'plus', null), btn('vid.cueWords', {}, 'ADD WORDS', 'plus', null)] },
-    { text: !l.length ? 'NO CUES: EVERY CHANNEL IN, ALL THE SONG' : play ? 'NOW BAR ' + (Math.floor(vid.pos() / 16) + 1) + ': THE CUES IN FORCE ARE LIT' : 'STOPPED: PLAY TO SEE THE CUES', col: 'g5' }]);
+    { text: !l.length ? 'All layers play through the song.' : play ? 'BAR ' + (Math.floor(vid.pos() / 16) + 1) + '   ·   PLAYING CUES ARE LIT' : 'Press Play to follow the cues.', col: 'g5' }]);
   const ch=vid.ui().sel, args={ch}, hidden=!!vid.layerBlock(M.song,ch) || !vid.chan(M.song,ch).fader;
-  rows.push(chans(),{row:[
+  rows.push(chans(play?vid.pos():vid.ui().scrub??0),{row:[
     {...btn('vid.visible',{ch,on:hidden?1:0},'',hidden?'vidHide':'vidSolo'),w:30},
     bar('vid.fader',args,'OPACITY',CHCOL[ch]),pick('vid.blend',args,'')
   ]});
   l.forEach((q, k) => { const a = { k }, cut = /^CUT/.test(q.do), words = q.do === 'WORDS';
     if (jumpCue===k) jumpRow=rows.length;
-    rows.push({ head: 'CUE ' + (k + 1) + (now[q.ch & 3] === k || said[q.ch & 3] === k ? ' · IN FORCE' : '') });
+    rows.push({ head: 'CUE ' + (k + 1) + (now[q.ch & 3] === k || said[q.ch & 3] === k ? ' · PLAYING' : '') });
     rows.push({ row: [num('vid.cueBar', a, 'BAR', { fmt: (/** @type {number} */ v) => String(v + 1) }), pick('vid.cueCh', a, 'CH'), Object.assign(pick('vid.cueDo', a, ''), { w: '2fr' })] });
     if (/IN$/.test(q.do)) {
-      const ma=window.S88App.motion;
+      const chosen=q.generator!=null ? vid.of(M.song).generators?.[q.generator] : null;
+      const scene=(q.slot??-1)>=0 ? vid.sceneChoice(M.song,Number(q.slot)) : null;
+      rows.push(btn('lo.sheet',{kind:'videoScenes',k},'SCENE   '+(chosen?.name || scene?.label || 'LAYER DEFAULT'),
+        scene?.icon || 'pVid',{leads:['vid.place']}));
       if (q.generator!=null && vid.of(M.song).generators?.[q.generator])
         rows.push(field('vid.generatorName',{generator:q.generator},24));
       if (vid.joinLimit(M.song,q)) rows.push(pick('vid.join',a,'SPLICE'));
       if (C.can('vid.independent',a)) {
-        rows.push(btn('vid.independent',a,'MAKE INDEPENDENT','dup'),pick('vid.mangle',a,''));
+        rows.push(btn('vid.independent',a,'MAKE INDEPENDENT','dup'),btn('lo.sheet',{kind:'clipMangles',k},'MANGLE','flip',{leads:['vid.mangle']}));
         const settings=vid.clipSettings(M.song,q);
         if (settings) rows.push({text:vid.mangleText({...q,mangle:settings}),col:'ink'},
           btn('vid.mangle',{k,bypass:settings.bypass?0:1},settings.bypass?'RESTORE':'BYPASS',null));
@@ -238,15 +257,6 @@ function cuesRows() {
             }}));
         }
       }
-      const choices=[];
-      for (const slot of [-1,...ma.pictureSlots(M.song)]) {
-        const index=slot<0?-1:ma.slotScene(M.song,slot), clip=vid.clips(M.song)[slot];
-        if (slot>=0 && index<0 && !clip) continue;
-        const title=slot<0?'DEFAULT':index>=0?ma.sceneTitle(ma.scene(M.song,index)):clip?.name || 'PAINT '+(slot+1);
-        choices.push(btn('vid.place',{ch:q.ch,bar:q.bar,slot},title,null));
-      }
-      vid.of(M.song).generators?.forEach((sc,generator)=>choices.push(btn('vid.place',{ch:q.ch,bar:q.bar,generator},sc.name,'pVid')));
-      if (choices.length>1 || (q.slot??-1)>=0) while (choices.length) rows.push({row:choices.splice(0,3)});
     }
     // (a WORDS cue: its text where a wipe's name and beats are)
     const tail = [btn('vid.cuePlay', a, '', 'play', null), btn('vid.cueDel', a, '', 'del', null)];
