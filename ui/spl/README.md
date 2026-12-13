@@ -38,6 +38,14 @@ say notename(key + 12)
 
 B flat and A sharp share a key. The output uses sharps, so you’ll see `70` and `a#5`. Try `F♯3` or `C4`. The [pitch library](libraries/pitch.spl) accepts sharps and flats from C-1 to G9. Courses and lessons use it too. In the [first example](examples/first.spl), change the starting key by name and keep the same intervals.
 
+## Give one part a different ending
+
+In a song with a bass pattern on track 2, run `section.copy k=0 vary=1`.
+SPL counts from zero. The command copies the first section and opens the
+new bass pattern in Notes. Edits to that pattern leave the opening alone.
+Other tracks keep their original patterns. Undo once to remove the new
+section and its pattern. Omit `vary` to share every pattern.
+
 ## Teach a course on the grid
 
 A course can pair a listening example with a task that accepts different answers. In [Bass](courses/bass.spl), [Drums](courses/drums.spl) and [Harmony](courses/harmony.spl), the first `card` line appears under the example. Keep it short enough to read in two lines on a phone. Use the other card lines for details the player can open on demand.

@@ -22,6 +22,12 @@ function openNotes(k, t, pattern) {
   Host.go('notes');
   if (U.lo?.on) C.exec('lo.view', { page:'notes', v:'grid' });
 }
+/** @param {number} k @param {number} t @param {number} source @param {Op} op @param {number} [from] */
+function openCopy(k,t,source,op,from) {
+  openNotes(k,t);
+  const cell=U.roll.editCell;
+  if (cell) cell.copy={op,source,target:cell.p,from};
+}
 // A panel can commit its preview into a new pattern in the same undo step.
 A.copyCellNotes=(c,k,t,edit)=>{
   const source=E.sceneOf(c.s,k)?.pats[t], ops=E.copyCell(c.s,k,t);
@@ -31,9 +37,7 @@ A.copyCellNotes=(c,k,t,edit)=>{
     ops.push(O.set(['tracks',t,'patterns',target,edit.field],edit.value));
     A.selectAfterEdit(c,ops,edit.selection,target);
   }
-  openNotes(k,t);
-  const cell=U.roll.editCell;
-  if (cell) cell.copy={op:ops[0],source,target};
+  openCopy(k,t,source,ops[0]);
   return ops;
 };
 // Copies can share the same pattern even after their scenes are independent.
@@ -47,6 +51,12 @@ A.cellScope = (s,k,t,alone) => {
 // The sequencer measures a division in sixteenths. Triplet grids have 12 or 24 steps per bar.
 /** @param {number} div */
 const stepsPerBar = (div = 1) => 16 / (M._internal.DIV_STEPS[div] || 1);
+// Offer a variation only when the source section is unambiguous.
+A.variation=(k,t)=>{
+  const args={k,vary:t};
+  if (k==null || !C.when('section.copy',args)) return null;
+  return {cmd:'section.copy',args,label:'VARIATION',icon:'scoreCopy',hint:'AFTER '+(k+1)};
+};
 // A first phrase and its variation. Both displays use the actual cell commands so
 // every edit follows the same pattern limits, linked scenes and undo history.
 A.sceneGuide = (s,k) => {
@@ -66,7 +76,9 @@ A.sceneGuide = (s,k) => {
     const line=!loops ? name+' plays '+steps+' of '+p.len+' steps.'
       : tail ? name+' plays '+loops+(loops===1?' loop':' loops')+' + '+tail+(tail===1?' step.':' steps.')
       : loops===1 ? name+' plays once.' : 'This section plays '+name+' '+loops+' times.';
-    return {line,tip:tail ? 'Change BARS to fit the loop.' : 'Copy the scene to try a variation.', action:null};
+    const action=A.variation(k,t);
+    const compact=name+' / '+(!loops ? steps+' of '+p.len+' steps' : loops+'x'+(tail?' + '+tail+' steps':''));
+    return {line,compact,tip:action ? 'Edit a copy in section 2.' : 'Copy the scene to change parts.',action};
   }
   const shared = scene.pats[t] === E.sceneOf(s,1-k)?.pats[t];
   if (shared && !C.when('cell.copyNotes',args)) return null;
@@ -165,11 +177,25 @@ C.defs('arrange', [
     } },
   { id: 'section.add', args: {}, label: 'ADD SECTION', short: 'ADD SECTION', icon: 'plus', tip: 'Capture the current patterns for four bars after this section. Muted tracks rest', when: c => E.sceneRoom(c.s) && c.s.sections.length < 512, whyNot: c => E.sceneRoom(c.s) ? '' : E.SCENES_FULL, gen: () => ({}),
     run: c => { const at = Math.min(c.s.sections.length, (U.arrange.at | 0) + 1), cap = E.captureScene(c.s, { editing: {t:c.t,p:c.p}, color: 't' + (c.s.scenes.length % 8), at, bars: 4 }), id = /** @type {SpliceOp} */ (cap[0]).items[0].id; U.arrange.at = at; Host.say('Added ' + /** @type {SpliceOp} */ (cap[0]).items[0].name); return cap.concat(E.addSection(c.s, at, id, 4)); } },
-  { id: 'section.copy', args: { k: 'int' }, label: 'COPY SCENE', icon: 'scoreCopy', gen: secArgs,
-    when: (c, a) => hasSec(c, a) && E.sceneRoom(c.s) && c.s.sections.length < 512,
-    whyNot: c => E.sceneRoom(c.s) ? 'The song holds 512 sections at most' : E.SCENES_FULL,
-    tip: 'Insert a new scene with the same patterns. Pick different parts or rest a track in the copy',
+  { id: 'section.copy', args: { k: 'int', vary:'int?' }, label: (c,a)=>a.vary==null?'COPY SCENE':'VARIATION', icon: 'scoreCopy', gen: secArgs,
+    when: (c, a) => hasSec(c, a) && E.sceneRoom(c.s) && c.s.sections.length < 512 &&
+      (a.vary==null || C.when('cell.copyNotes',{k:a.k,t:a.vary})),
+    whyNot: (c,a) => !E.sceneRoom(c.s) ? E.SCENES_FULL : c.s.sections.length>=512 ? 'The song holds 512 sections at most' :
+      a.vary==null ? 'Choose a section' : C.whyNot('cell.copyNotes',{k:a.k,t:a.vary}),
+    tip: (c,a) => a.vary==null ? 'Insert a new scene with the same patterns. Pick different parts or rest a track in the copy'
+      : 'Copy section '+(a.k+1)+' and edit '+(c.s.tracks[a.vary]?.name || 'one part')+' in the copy. Other parts keep their patterns.',
     run: (c, a) => {
+      if (a.vary!=null) {
+        // Compose the same two edits as Copy Scene then Copy Notes. Commit
+        // together so the intermediate shared scene never reaches playback.
+        const scene=E.copySection(c.s,a.k), k=a.k+1, t=a.vary;
+        if (!scene.length) return [];
+        const notes=E.copyCell(O.applyAll(c.s,scene),k,t);
+        const source=E.sceneOf(c.s,a.k)?.pats[t];
+        if (!notes.length || source==null) return [];
+        openCopy(k,t,source,notes[0],a.k);
+        return scene.concat(notes);
+      }
       U.arrange.at = a.k + 1;
       // A toast would cover the new Copy Notes button on the small display.
       if (!U.lo?.on || c.s.sections.length>1) Host.say('Scene copied. Both scenes still use the same patterns.');

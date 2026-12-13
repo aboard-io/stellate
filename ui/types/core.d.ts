@@ -252,7 +252,7 @@ interface UiState {
   page: string; track: number; pad: number; op: number; oct: number;
   // NOTES: tool 0 DRAW, 1 SELECT, 2 SUB; sel indexes into the notes; band, lline, sband: boxes and lines dragged out
   roll: {
-    editCell?: { t: number; k: number; p: number; existing?: boolean; copy?: {op:Op; source:number; target:number} };
+    editCell?: { t: number; k: number; p: number; existing?: boolean; copy?: {op:Op; source:number; target:number; from?:number} };
     scroll: number; fscroll: number; fold: number; chord: number; view: number; tool: number; sel: number[]; selKey: string;
     /** the notes copied */
     clip: { notes: Note[]; span: number; drum: boolean } | null;

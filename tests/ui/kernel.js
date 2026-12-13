@@ -1080,6 +1080,46 @@ module.exports = (H, assert) => {
       V.undo(); assert.strictEqual(json(M.song),copied);
     } finally { V.setSong(before); V.selectTrack(t); Object.assign(U.arrange,saved); H.frames(1); }
   };
+  T['arrange: Variation gives one part new notes in one undoable section'] = async () => {
+    const before=V.clone(M.song), saved={...U.arrange}, track=U.track, A=window.S88App;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(1);
+      C.exec('note.add',{notes:[{s:0,n:60,l:1}]});
+      C.exec('section.bars',{k:0,bars:3});
+      V.selectTrack(0); H.move(4,4); H.page('arrange'); H.frames(2);
+      const base=json(M.song), n=Doc.history.length;
+      assert.deepStrictEqual(H.hit('song.step').args,{k:0,vary:1});
+      H.clickId('song.step'); H.frames(2);
+      assert.strictEqual(U.page,'notes'); assert.strictEqual(U.track,1);
+      assert.strictEqual(Doc.history.length,n+1);
+      assert.deepStrictEqual(M.song.sections.map(x=>x.bars),[3,3]);
+      assert.deepStrictEqual(A.cellScope(M.song,0,0).notes,[0,1]);
+      assert.deepStrictEqual(A.cellScope(M.song,1,1).notes,[1]);
+      assert.deepStrictEqual(A.cellScope(M.song,1,1).choices,[1]);
+      assert.strictEqual(C.ctx().p,1);
+      assert.deepStrictEqual(C.ctx().pat.notes,M.song.tracks[1].patterns[0].notes);
+      const changed=json(M.song);
+      V.undo(); H.frames(2); assert.strictEqual(json(M.song),base);
+      assert.strictEqual(C.ctx().p,0); assert.strictEqual(H.hit('pat.arrange').args.k,0);
+      V.redo(); H.frames(2); assert.strictEqual(json(M.song),changed);
+      assert.strictEqual(C.ctx().p,1); assert.strictEqual(H.hit('pat.arrange').args.k,1);
+      C.exec('cell.editNotes',{k:0,t:1}); H.frames(2); H.clickId('pat.uses');
+      const opt=K.menu.opts.find(o=>o.cmd==='section.copy'); K.menu=null;
+      assert.deepStrictEqual(opt.args,{k:0,vary:1});
+      C.exec(opt.cmd,opt.args); H.frames(2);
+      assert.strictEqual(M.song.sections.length,3);
+      assert.strictEqual(C.ctx().p,2);
+      V.undo(); H.frames(2); assert.strictEqual(C.ctx().p,0);
+      assert.strictEqual(U.arrange.at,0);
+      const result=await A.splRun('section.copy k=0 vary=1');
+      assert(result.ok,result.error); H.frames(2);
+      assert.strictEqual(C.ctx().p,2); assert.strictEqual(U.arrange.at,1);
+      V.undo(); H.frames(2);
+      C.exec('cell.set',{k:0,t:1,p:-1});
+      assert(!C.when('section.copy',{k:0,vary:1}));
+      assert(C.when('section.copy',{k:0}));
+    } finally { K.menu=null; V.setSong(before); V.selectTrack(track); Object.assign(U.arrange,saved); H.frames(1); }
+  };
   T['arrange: Edit Notes follows the clicked cell through playback, SPL and a return to Arrange'] = async () => {
     const before=V.clone(M.song), saved={...U.arrange}, spl={...U.spl}, track=U.track, app=window.S88App;
     try {

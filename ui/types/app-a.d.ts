@@ -653,7 +653,8 @@ interface S88AppApi {
   mangleChain(c?: CommandCtx | null, at?: MangleAt | null): Mangle[];
   mangleSetItems(at?: MangleAt): MenuItem[];
   notesParts: NotesParts;
-  sceneGuide(s:Song,k:number):{line:string,tip:string,action:ButtonOpts|null}|null;
+  variation(k:number|undefined,t:number):PatternPlaceItem|null;
+  sceneGuide(s:Song,k:number):{line:string,compact?:string,tip:string,action:ButtonOpts|null}|null;
   cellScope(s:Song,k:number,t:number,alone:boolean):{pattern:number,notes:number[],choices:number[],hint:string};
   patternPlaces(s:Song,t:number,p:number):PatternPlace[];
   patternFocus(places:PatternPlace[],t:number,p:number):{origin?:PatternPlace;copy?:{cmd:string;args:CommandArgs;label:string;icon:string;tip:string}};

@@ -43,7 +43,7 @@ function song(r, p) {
     G.fill(x,top,w,h,'g2');
     if (h>28) K.elide('lo.ar.map',x+5,top+9,w-10,'A scene picks a pattern per track.', 'amber','small');
     const y = top+h-28, tw = w - (step.action ? 112 : 10);
-    K.elide('lo.ar.part',x+5,y+8,tw,step.line,'white','small');
+    K.elide('lo.ar.part',x+5,y+8,tw,step.compact && G.tw(step.line,'small')>tw ? step.compact : step.line,'white','small');
     K.elide('lo.ar.tip',x+5,y+20,tw,step.tip,'g13','small');
     if (step.action) LO.btn('lo.ar.step',x+w-102,y+1,100,26,step.action);
   }

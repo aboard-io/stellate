@@ -36,12 +36,16 @@ Doc.listeners.push((why,ops,recorded) => {
   if (!cell) return;
   const copy=cell.copy;
   const {k,t} = cell;
-  const valid=(/** @type {number} */ p)=>M.song.tracks[t]?.patterns[p] && E.sceneOf(M.song,k)?.pats[t]===p;
+  const valid=(/** @type {number} */ p,section=k)=>M.song.tracks[t]?.patterns[p] && E.sceneOf(M.song,section)?.pats[t]===p;
   // History clones the forward operation. Match its identity so a different
   // edit at the same pattern number cannot take over the editor.
   if (copy && (why==='undo' || why==='redo') && recorded.includes(copy.op)) {
     const p=why==='undo'?copy.source:copy.target;
-    if (U.page==='notes' && U.track===t && valid(p)) {
+    // A variation inserts its own section. Undo removes that section, so
+    // follow the source even if another section now occupies the same slot.
+    const section=copy.from==null?k:copy.from+(why==='redo'?1:0);
+    if (U.page==='notes' && U.track===t && valid(p,section)) {
+      cell.k=U.arrange.at=section;
       cell.p=p;
       cell.existing=why==='undo';
       U.roll.sel=[];

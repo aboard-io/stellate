@@ -345,11 +345,15 @@ LO.SHEETS.places=sh=>{
     }
   })));
   if (share) return {title:'SHARE NOTES WITH ONE SECTION',items};
-  if (!copy) items.unshift({label:'ADD SECTION',hint:'4 BARS · ALL UNMUTED',icon:'plus',cmd:'section.add',args:{}});
+  const focus=app.patternFocus(places,t,p);
+  if (!copy) {
+    const variation=app.variation(focus.origin?.k ?? (places.length===1 ? places[0].k : undefined),t);
+    if (variation) items.unshift(variation);
+    items.unshift({label:'ADD SECTION',hint:'4 BARS · ALL UNMUTED',icon:'plus',cmd:'section.add',args:{}});
+  }
   if (!copy && places.length<M.song.sections.length) items.unshift({label:'USE IN…',icon:'pPattern',cmd:'lo.sheet',args:{kind:'places',mode:'share',t,p}});
   if (!places.length) items.push({label:'OPEN ARRANGE',hint:'NO USES',cmd:'go.arrange',act:()=>LO.go('arrange')});
   else if (!copy) items.unshift({label:'COPY NOTES FOR…',icon:'dup',cmd:'lo.sheet',args:{kind:'places',mode:'copy',t,p}});
-  const focus=app.patternFocus(places,t,p);
   if (!copy && focus.copy) items.unshift(focus.copy);
   return {title:copy?'COPY NOTES FOR':focus.copy?places.length+' SECTIONS SHARE THESE NOTES':places.length?'PATTERN USES':'PLACE PATTERN',items};
 };

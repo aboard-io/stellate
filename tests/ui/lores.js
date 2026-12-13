@@ -377,6 +377,25 @@ module.exports = (H, assert) => {
       });
     } finally { V.setSong(before); V.selectTrack(t); Object.assign(U.arrange,saved); H.frames(1); }
   };
+  T['lo-res: Variation opens the new section in Notes from Arrange or Uses'] = async () => {
+    const before=V.clone(M.song), t=U.track, saved={...U.arrange};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(1);
+      C.exec('note.add',{notes:[{s:0,n:60,l:1}]});
+      await lores(async()=>{
+        LO.go('arrange'); view('arrange','song'); H.frames(2);
+        const base=json();
+        tapId('lo.ar.step');
+        assert.strictEqual(U.page,'notes'); assert.strictEqual(LO.viewOf('notes'),'grid');
+        assert.strictEqual(C.ctx().p,1); assert.strictEqual(U.arrange.at,1);
+        V.undo(); assert.strictEqual(json(),base);
+        view('notes','pattern'); tapId('lo.n.uses'); row('VARIATION');
+        assert.strictEqual(LO.viewOf('notes'),'grid');
+        assert.strictEqual(C.ctx().p,1); assert.strictEqual(U.arrange.at,1);
+        V.undo(); assert.strictEqual(json(),base);
+      });
+    } finally { V.setSong(before); V.selectTrack(t); Object.assign(U.arrange,saved); H.frames(1); }
+  };
   T['lo-res: Edit Notes opens the cell in the grid and returns to its section'] = async () => {
     const before=V.clone(M.song), t=U.track, saved={...U.arrange};
     try {
