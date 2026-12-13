@@ -1194,6 +1194,7 @@ function asSpl(p, x, y, w, h) {
   const eh = h - 22 - 16;
   field.draw(x, y + 22, w, eh);
   if (field.message) G.text(x, y + 22 + eh + 8, G.fit('× ' + field.message, w, 'small'), 'rec', 'small');
+  else if (field.hint) K.elide('dz.hint',x,y+22+eh+8,w,field.hint,'ink','small');
   else if (face?.warning) K.elide('dz.warning',x,y+22+eh+8,w,face.warning,'amberDk','small');
 }
 // ======================================================================= the rack (roadmap 6): the patch as modules

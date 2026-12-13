@@ -286,8 +286,11 @@
    * A graph compiled: { ok, prog, error, cost }. kind: 'WIPE' for WIPE DESIGN; otherwise an effect (FX) if it READs the
    * picture, else a source (GEN). The program: { pix: 1, kind, pal, px, name }.
    */
-  function compile(/** @type {MicroGraph} */ graph, /** @type {string} */ name, /** @type {string=} */ want) {
-    const err = (/** @type {string} */ e) => ({ ok: false, error: e, prog: null, cost: 0 });
+  function compile(/** @type {MicroGraph} */ graph, /** @type {string} */ name, /** @type {string=} */ want, /** @type {PixelTrace|undefined} */ trace=undefined) {
+    const err = (/** @type {string} */ e, /** @type {string|undefined} */ node=undefined) => {
+      if (trace && node) trace.node=node;
+      return {ok:false,error:e,prog:null,cost:0};
+    };
     if (!graph || !Array.isArray(graph.nodes)) return err('NO GRAPH');
     const nodes = new Map();
     for (const n of graph.nodes) {
@@ -296,13 +299,17 @@
       nodes.set(n.id, n);
     }
     const outs = graph.nodes.filter(n => n.type === 'OUT');
-    if (outs.length !== 1) return err(outs.length ? 'ONE OUT AT MOST' : 'NO OUT');
+    if (outs.length !== 1) return err(outs.length ? 'ONE OUT AT MOST' : 'NO OUT',outs[1]?.id);
     const feeds = new Map(); // 'id:i' -> the node feeding that input
     for (const w of graph.wires || []) {
       const a = nodes.get(w.from), b = nodes.get(w.to);
-      if (!a || !b) return err('A CABLE TO NOWHERE');
+      if (!a || !b) {
+        if (!trace || !b) return err('A CABLE TO NOWHERE');
+        const guess=window.S88Spl.nearby(w.from,[...nodes.keys()]);
+        return err(b.id+'.'+w.in+' reads missing node "'+w.from+'".'+(guess?' Try "'+guess+'".':''),b.id);
+      }
       const i = typeof w.in === 'number' ? w.in : NODES[b.type].ins.findIndex(q => q[0] === w.in);
-      if (i < 0 || i >= NODES[b.type].ins.length || !NODES[a.type].outs.length) return err('A CABLE TO NO SOCKET');
+      if (i < 0 || i >= NODES[b.type].ins.length || !NODES[a.type].outs.length) return err('A CABLE TO NO SOCKET',b.id);
       if (feeds.has(b.id + ':' + i)) return err('TWO CABLES INTO ' + b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase());
       feeds.set(b.id + ':' + i, a);
     }
@@ -311,19 +318,24 @@
     const state = new Map();
     const visit = (/** @type {MicroNode} */ n) => {
       if (state.get(n.id) === 2) return;
-      if (state.get(n.id) === 1) throw new Error('A LOOP: A PIXEL CANNOT READ WHAT IT BECOMES');
+      if (state.get(n.id) === 1) {
+        if (trace) trace.node=n.id;
+        throw new Error('A LOOP: A PIXEL CANNOT READ WHAT IT BECOMES');
+      }
       state.set(n.id, 1);
       NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(n.id + ':' + i); if (f) visit(f); });
       state.set(n.id, 2); order.push(n);
     };
     try { visit(outs[0]); } catch (e) { return err(/** @type {Error} */ (e).message); }
-    if (order.some(n=>n.type==='FIT' && (want!=='WIPE' || feeds.get(outs[0].id+':0')!==n))) return err('CONNECT FIT DIRECTLY TO A WIPE OUTPUT');
+    const fit=order.find(n=>n.type==='FIT' && (want!=='WIPE' || feeds.get(outs[0].id+':0')!==n));
+    if (fit) return err('CONNECT FIT DIRECTLY TO A WIPE OUTPUT',fit.id);
     const reads = order.some(n => n.type === 'READ' || n.type === 'BOX2');
-    if (order.some(n => n.type === 'BOX2' && feeds.get(outs[0].id + ':0') !== n)) return err('CONNECT BOX2 DIRECTLY TO OUT');
+    const box=order.find(n=>n.type==='BOX2' && feeds.get(outs[0].id+':0')!==n);
+    if (box) return err('CONNECT BOX2 DIRECTLY TO OUT',box.id);
     const kind = want === 'WIPE' ? 'WIPE' : reads ? 'FX' : 'GEN';
     if (kind === 'WIPE') {
       const bad = order.find(n => ['TIME', 'NOTE', 'SPEED', 'SEED', 'SETTING', 'ROLL', 'READ', 'BOX2'].includes(n.type));
-      if (bad) return err('A WIPE IS DRAWN ONCE: IT READS NO ' + bad.type);
+      if (bad) return err('A WIPE IS DRAWN ONCE: IT READS NO ' + bad.type,bad.id);
     }
     // registers: one a node's value, given back once the last node to read it has; R0 the last
     const P = (/** @type {MicroNode} */ n, /** @type {string} */ nm) => { const d = NODES[n.type].params.find(q => q[0] === nm); const v = n.p && n.p[nm] != null ? +n.p[nm] : d ? d[1] : 0; return Math.round(d ? clamp(v, d[2], d[3]) : v); };
@@ -333,9 +345,30 @@
     const free = Array.from({ length: REGS - 1 }, (_, i) => REGS - 1 - i); // (R1..R15; R0 for the end)
     const regOf = new Map();
     const take = () => { const r = free.pop(); if (r == null) throw new Error('TOO MANY VALUES AT ONCE: 15 AT MOST'); return r; };
-    const emit = (/** @type {string} */ op, /** @type {number} */ d, a = 0, b = 0, imm = 0) => { if (px.length >= MAX) throw new Error('MORE THAN 64 STEPS'); px.push([IDX[op], d, a, b, imm | 0]); };
+    const emit = (/** @type {string} */ op, /** @type {number} */ d, a = 0, b = 0, imm = 0) => {
+      if (px.length >= MAX) {
+        if (!trace) throw new Error('MORE THAN 64 STEPS');
+        const problem=trace.node+' needs step '+(MAX+1)+' of '+MAX+'. ';
+        // Each unwired, nonzero input costs a CONST. A reachable fixed
+        // NUMBER with that value can supply it without another instruction.
+        const fixed=new Map(order.filter(n=>n.type==='NUMBER' && !n.slider).map(n=>[P(n,'v'),n.id]));
+        for (const n of order) {
+          for (const [i,[key]] of NODES[n.type].ins.entries()) {
+            if (feeds.has(n.id+':'+i)) continue;
+            const value=P(n,key), other=fixed.get(value);
+            if (!value || !other) continue;
+            trace.node=n.id;
+            throw new Error(problem+'Use "'+other+'" for '+n.id+'.'+key+' instead of '+value+'.');
+          }
+        }
+        throw new Error(problem+'Try sharing a NUMBER node.');
+      }
+      if (trace) trace.steps.push(trace.node);
+      px.push([IDX[op], d, a, b, imm | 0]);
+    };
     try {
       for (const n of order) {
+        if (trace) trace.node=n.id;
         const T = n.type, temps = /** @type {number[]} */ ([]);
         // an input: the register of what feeds it, or its param as a number now
         const input = (/** @type {number} */ i) => {
@@ -385,23 +418,35 @@
   }
 
   // A pixel row names one node. Numbers set parameters, names connect sockets.
-  /** @param {Record<string,any>} a @returns {MicroGraph} */
-  function patch(a) {
+  /** @typedef {{node:string,row:number,steps:string[],hints?:Map<number,string>}} PixelTrace */
+  /** @param {Record<string,any>} a @param {PixelTrace} [trace] @returns {MicroGraph} */
+  function patch(a,trace) {
     const {name,nodes,knobs=[]}=a;
     const palette=typeof a.palette==='string' ? PALETTES.indexOf(a.palette.toUpperCase()) : a.palette===undefined ? 0 : a.palette;
     if (typeof name!=='string' || !name.trim() || name.length>24 || name==='__proto__') throw Error('Give the picture a name up to 24 characters');
-    if (!Array.isArray(nodes) || !nodes.length || nodes.length>MAX) throw Error('Give the picture 1 to 64 nodes');
+    if (!Array.isArray(nodes) || !nodes.length) throw Error('Give the picture 1 to 64 nodes');
+    if (nodes.length>MAX) {
+      if (trace) trace.row=MAX;
+      throw Error('The picture has '+nodes.length+' nodes. Keep at most '+MAX+', including OUT.');
+    }
     if (!Array.isArray(knobs) || knobs.length>8 || knobs.some(k=>typeof k!=='string' || !k.trim() || k.length>16)) throw Error('Use up to eight short knob names');
     if (a.black != null && typeof a.black !== 'boolean') throw Error('Use black=true to reserve colour zero');
     if (!Number.isInteger(palette) || palette<0 || palette>8) throw Error('Choose a palette from 0 to 8 or '+PALETTES.join(', '));
     /** @type {MicroGraph} */
     const graph={pal:palette,...(a.black ? {black:true} : {}),knobs:Array.from({length:8},(_,i)=>knobs[i] || 'K'+(i+1)),nodes:[],wires:[]};
+    const ids=new Set();
     let sliders=0;
-    for (const row of nodes) {
+    for (const [i,row] of nodes.entries()) {
+      if (trace) trace.row=i;
       if (!Array.isArray(row) || row.length<4 || row.length>6) throw Error('Expected [name, type, x, y, settings, slider]');
       const [id,type,x,y,settings={}]=row;
       if (typeof id!=='string' || !/^[a-zA-Z][a-zA-Z0-9_]{0,23}$/.test(id)) throw Error('Use a short node name starting with a letter');
-      if (typeof type!=='string' || !Object.hasOwn(NODES,type)) throw Error('Unknown pixel node at '+id);
+      if (ids.has(id)) throw Error('Two nodes called "'+id+'". Rename this one.');
+      ids.add(id);
+      if (typeof type!=='string' || !Object.hasOwn(NODES,type)) {
+        const guess=trace && typeof type==='string' && window.S88Spl.nearby(type,Object.keys(NODES));
+        throw Error('Unknown pixel node at '+id+'.'+(guess?' Try "'+guess+'".':''));
+      }
       if (![x,y].every(v=>Number.isInteger(v) && v>=0 && v<=2000)) throw Error('Check the position of '+id);
       if (!settings || typeof settings!=='object' || Array.isArray(settings)) throw Error('Expected settings for '+id);
       const def=NODES[type], p=/** @type {Record<string,number>} */ ({});
@@ -410,7 +455,12 @@
           graph.wires.push({from:v,out:'v',to:id,in:key});
         } else {
           const param=def.params.find(s=>s[0]===key);
-          if (!param || !Number.isInteger(v) || v<param[2] || v>param[3]) throw Error('Check '+id+'.'+key);
+          if (!param) {
+            const keys=[...def.ins,...def.params].map(port=>port[0]);
+            const guess=trace && window.S88Spl.nearby(key,keys);
+            throw Error(id+' has no "'+key+'".'+(guess?' Try "'+guess+'".':keys.length?' Use '+[...new Set(keys)].join(', ')+'.':''));
+          }
+          if (!Number.isInteger(v) || v<param[2] || v>param[3]) throw Error(id+'.'+key+' needs a whole number from '+param[2]+' to '+param[3]+'.');
           p[key]=v;
         }
       }
@@ -425,8 +475,20 @@
       }
       graph.nodes.push({id,type,x,y,p,...(slider ? {slider} : {})});
     }
-    const result=compile(graph,name,a.wipe?'WIPE':undefined);
+    if (trace) trace.row=-1;
+    const result=compile(graph,name,a.wipe?'WIPE':undefined,trace);
     if (!result.ok) throw Error(result.error);
+    if (trace?.hints && result.prog) {
+      const hints=trace.hints;
+      const {px}=result.prog, {steps}=schedule(result.prog,true);
+      const last=new Map(trace.steps.map((name,i)=>[name,i]));
+      const budget=px.length+'/'+MAX+' steps  '+result.cost+' cyc/px';
+      graph.nodes.forEach((n,i)=>{
+        const j=last.get(n.id) ?? -1;
+        hints.set(i,n.type==='OUT'?'OUT  '+budget : j<0?n.id+' does not feed OUT' :
+          n.id+'  '+(j+1)+' '+OPS[px[j][0]][0]+'  '+steps[j].scope+'  '+budget);
+      });
+    }
     return graph;
   }
 
@@ -450,6 +512,30 @@
       if (q[0]===IDX.IN && k>=0 && k<8 && start!=null && Number.isInteger(start) && start>=0 && start<=255) values[k]=start;
     }
     return values;
+  }
+
+  // Associate compiler order with physical SPL rows, including forward
+  // references. Leave expressions and generated graphs to the runtime.
+  /** @param {ReturnType<S88SplApi['parse']>} parsed @param {Map<number,string>} [hints] */
+  function inspectPictures(parsed,hints) {
+    for (const cmd of parsed.prog || []) {
+      if (cmd.id!=='design.pixel') continue;
+      let args;
+      try { args=literalArgs(cmd.args); } catch { continue; }
+      const rows=cmd.args.nodes?.items || [];
+      const trace=/** @type {PixelTrace} */ ({node:'',row:-1,steps:[],hints:hints ? new Map() : undefined});
+      try { patch(args,trace); }
+      catch (e) {
+        const i=trace.node ? args.nodes.findIndex((/** @type {any[]} */ row)=>row[0]===trace.node) : trace.row;
+        return {line:rows[i]?.line || cmd.line,error:/** @type {Error} */ (e).message};
+      }
+      if (hints && trace.hints) for (const [i,hint] of trace.hints) {
+        const line=rows[i]?.line || cmd.line;
+        // No single node owns a compact line with several declarations.
+        hints.set(line,hints.has(line)?'':hint);
+      }
+    }
+    return null;
   }
 
   // Filled by micro-pictures.js from the editable graphs in ui/spl/pictures.
@@ -512,5 +598,5 @@
     return '';
   }
 
-  window.S88Pix = { loadPalettes, palette, backdropError, registerError, starts, wipeVariants, OPS, INS, KINDS, REGS, MAX, PALETTES, NODES, verify, cost, schedule, encode, run, listing, compile, patch, literalArgs, WIPE_OWN, FX_OWN, GEN_OWN };
+  window.S88Pix = { inspectPictures, loadPalettes, palette, backdropError, registerError, starts, wipeVariants, OPS, INS, KINDS, REGS, MAX, PALETTES, NODES, verify, cost, schedule, encode, run, listing, compile, patch, literalArgs, WIPE_OWN, FX_OWN, GEN_OWN };
 })();

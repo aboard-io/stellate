@@ -711,6 +711,7 @@ interface S88MicroFrameApi {
 declare var S88MicroFrame: S88MicroFrameApi;
 /** the VSE-88's pixel microcode in the core (ui/os/core/micro-pix.js, docs 43.20) */
 interface S88PixApi {
+  inspectPictures(parsed:ReturnType<S88SplApi['parse']>,hints?:Map<number,string>):{line:number;error:string}|null;
   starts(p:MicroProg):Record<number,number>;
   wipeVariants(src:string):string[];
   schedule(p:Partial<MicroProg>,detail?:boolean):{cost:number;steps:{scope:string;sources:number[]}[]};

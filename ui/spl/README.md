@@ -256,6 +256,10 @@ Preview [Lava](pictures/lava.spl). Pause and set **Swirl** to zero. Follow the s
 
 Try **Rim** at 128. Only a thin outline changes. To widen it, find the two **RAMP** nodes at the end of the script. Change the second start from 150 to 175 and preview again. The first ramp switches the outline on above 128. The second switches to the inside colour above 175.
 
+In **Script**, click the line starting with `"oct"`. The strip below the code shows which instruction the chip runs and how often. **FRAME** means once per frame. **ROW** and **COL** mean once per row or column. **PIXEL** runs at every dot. Press **Tab** at the end of a partial name inside quotes to complete a node type, input name or wire.
+
+Lava uses all 64 instructions. On the `offset` line, replace `"three"` with `3`. The chip needs one more instruction to load that number. The editor points back to the input that can reuse `"three"`. Undo the change to fit again.
+
 At its opening settings, Lava matches the [Lava Lamp backdrop](backdrops/06-lava-lamp.spl) when you use the same layer seed, pitch and speed. The backdrop runs at speed 40. The SPL version follows the layer speed. Allow four chip cycles per pixel for the editable picture or three for the backdrop, plus mixing.
 
 ### Fly through a tube

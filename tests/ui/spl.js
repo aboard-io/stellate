@@ -245,6 +245,46 @@ module.exports = (H, assert) => {
       assert(!V.scriptField().message); assert(V.scriptField().hint);
     } finally { H.G.rtext=draw; K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['spl-editor: pixel rows explain the actual chip schedule, repair wires and catch overflow before Run'] = async () => {
+    const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song), history=Doc.history.length;
+    const src=fs.readFileSync(path.join(root,'spl','pictures','lava.spl'),'utf8');
+    const line=(s,token)=>s.slice(0,s.indexOf(token)).split('\n').length;
+    try {
+      for (const [token,scope] of [['oct','RAMP  FRAME'],['col','MULS  COL'],['row','MULS  ROW'],['colour','SEL  PIXEL']]) {
+        const hint=A.splCallHint(src,src.indexOf('["'+token+'"')+2);
+        assert(hint.includes(scope) && hint.includes('64/64 steps') && hint.includes('4 cyc/px'),hint);
+      }
+      for (const [word,typo] of [['RAMP','RMAP'],['span','spna'],['three','thre']]) {
+        const bad=src.replace('"'+word+'"','"'+typo+'"'), pos=bad.indexOf('"'+typo+'"')+1+typo.length;
+        const issue=A.splInspect(bad);
+        assert(!issue.ok && issue.line===line(bad,'"'+typo+'"') && issue.error.includes('Try "'+word+'"'),issue.error);
+        C.exec('spl.text',{value:bad}); H.frames(2); H.clickId('sp.src');
+        window.S88Text.goTo(K.edit,pos); H.frames(1);
+        H.key('Tab'); H.frames(1);
+        assert.strictEqual(K.edit.value,src);
+        assert(V.scriptField().hint.includes('64/64'));
+        K.cancelEdit();
+      }
+      const many='design.pixel name="FULL" nodes=[\n'+Array.from({length:65},(_,i)=>'["n'+i+'","TIME",0,0]').join(',\n')+']';
+      assert.strictEqual(A.splInspect(many).line,66);
+      assert.match(A.splInspect(many).error,/65 nodes/);
+      const over=src.replace('"b":"three"','"b":3');
+      const issue=A.splInspect(over,'design');
+      assert.strictEqual(issue.line,line(src,'["offset"'));
+      assert.match(issue.error,/colour.*65.*"three".*offset.b/);
+      const run=await A.splRun('song.bpm value=99\n'+over);
+      assert(!run.ok && run.cmds===0 && run.line===issue.line+1 && run.error===issue.error);
+      const bad=src.replace('"span":132','"span":500');
+      assert.match(A.splInspect(bad).error,/oct.span.*1 to 256/);
+      const duplicate=src.replace('["north",','["east",');
+      assert.strictEqual(A.splInspect(duplicate).line,line(src,'["north"'));
+      const cycle=src.replace('"a":"oct"','"a":"offset"');
+      assert.strictEqual(A.splInspect(cycle).line,line(src,'["offset"'));
+      assert(A.splInspect('let nodes=[]\ndesign.pixel name="MADE" nodes=nodes').ok,'computed graphs are checked by the runtime');
+      assert.strictEqual(JSON.stringify(M.song),before);
+      assert.strictEqual(Doc.history.length,history);
+    } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['spl-editor: studio controls suggest keys in context and repair a draft without running it'] = () => {
     const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
     const src=fs.readFileSync(path.join(root,'spl','studios','acid.spl'),'utf8');

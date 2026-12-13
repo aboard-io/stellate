@@ -10,10 +10,17 @@ A.splCommands = () => C.all().map(c => c.id).filter(host.has).sort();
 const noCommands = id => id + ' cannot run in genre rules. Return a value instead.';
 /** @type {Map<SplEditorMode, {src:string, parsed:ReturnType<S88SplApi['parse']>}>} */
 const lastDraft = new Map();
+/** @type {WeakMap<object,Map<number,string>>} */
+const pixelHints=new WeakMap();
 A.splInspect = (src, mode = 'script') => {
   const last = lastDraft.get(mode);
   if (last?.src === src) return last.parsed;
   const parsed = P.parse(src, mode === 'genre' ? noCommands : host.inspect);
+  if (mode!=='genre' && parsed.ok && src.includes('design.pixel')) {
+    const hints=new Map(), issue=window.S88Pix.inspectPictures(parsed,hints);
+    if (issue) Object.assign(parsed,{ok:false,...issue});
+    else pixelHints.set(parsed,hints);
+  }
   if (mode==='script' && parsed.ok) {
     const guide=P.tutorial(parsed,'draft',host.has,host.inspect);
     if (guide && !guide.ok) Object.assign(parsed,guide);
@@ -131,6 +138,11 @@ function studioArgument(before) {
 /** @param {string} src @param {number} caret @param {SplEditorMode} mode */
 function callHint(src,caret,mode) {
   const parsed=A.splInspect(src,mode);
+  const lines=pixelHints.get(parsed);
+  if (lines) {
+    const hint=lines.get(src.slice(0,caret).split('\n').length);
+    if (hint) return hint;
+  }
   const control=mode==='script' && studioArgument(src.slice(0,caret));
   if (control && (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text'))) {
     const {name,rule,word,choices}=control;
@@ -204,6 +216,32 @@ A.splCallHint=(src,caret,mode='script')=>{
   return lastCall.hint;
 };
 
+// Complete only a quoted type, socket or wire on a single literal node row.
+// The whole list is in scope, so a wire can point to a later declaration.
+/** @param {string} src @param {number} start @param {string} head @param {SplEditorMode} mode */
+function pixelChoices(src,start,head,mode) {
+  if (mode==='genre' || !src.includes('design.pixel')) return null;
+  const line=src.slice(0,start).split('\n').length;
+  const X=window.S88Pix;
+  for (const cmd of A.splInspect(src,mode).prog || []) {
+    if (cmd.id!=='design.pixel' || cmd.args.nodes?.k!=='list') continue;
+    const rows=cmd.args.nodes.items, here=rows.filter((/** @type {any} */ row)=>(row.line || cmd.line)===line);
+    if (here.length!==1 || here[0].k!=='list') continue;
+    const [name,type]=here[0].items;
+    if (/^\s*\["\w+"\s*,\s*"$/.test(head)) return Object.keys(X.NODES);
+    const node=X.NODES[type?.v];
+    if (!node || !Object.hasOwn(X.NODES,type?.v)) return null;
+    if (/[{,]\s*"$/.test(head) && head.includes('{')) return [...new Set([...node.ins,...node.params].map(port=>port[0]))];
+    const input=/"(\w+)"\s*:\s*"$/.exec(head)?.[1];
+    if (input && node.ins.some(port=>port[0]===input))
+      return rows.flatMap((/** @type {any} */ row)=>{
+        const [id,op]=row.items || [];
+        return typeof id?.v==='string' && id.v!==name?.v && op?.v!=='OUT' ? [id.v] : [];
+      });
+  }
+  return null;
+}
+
 // Work from the draft, independent of the console session. The catalog is
 // made from the parser's definitions, so Tab never executes an import.
 A.splComplete = (src, caret, mode = 'script') => {
@@ -220,12 +258,13 @@ A.splComplete = (src, caret, mode = 'script') => {
     const match=P.nearby(word,commands);
     return match ? {insert:match,replace:word.length,list:[]} : none;
   }
-  if (mode==='script' && kind===3 && head.endsWith('"')) {
-    const control=studioArgument(src.slice(0,caret));
-    if (control && control.word===word) {
-      const hits=control.choices.filter(key=>key.startsWith(word));
+  if (kind===3 && head.endsWith('"')) {
+    const control=mode==='script' && studioArgument(src.slice(0,caret));
+    const choices=control && control.word===word ? control.choices : pixelChoices(src,start,head,mode);
+    if (choices) {
+      const hits=choices.filter((/** @type {string} */ key)=>key.startsWith(word));
       if (hits.length) return {insert:A.splCommonPrefix(hits).slice(word.length),list:hits.length>1?hits:[]};
-      const match=P.nearby(word,control.choices);
+      const match=P.nearby(word,choices);
       if (match) return {insert:match,replace:word.length,list:[]};
     }
   }

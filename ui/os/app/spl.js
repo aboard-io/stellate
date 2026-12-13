@@ -490,6 +490,11 @@ A.readStudio = async src => {
 // a run: what it ran, as one undo step labelled RUN
 /** @param {string} src */
 A.splRun = async src => {
+  const issue=src.includes('design.pixel') && window.S88Pix.inspectPictures(P.parse(src));
+  if (issue) {
+    Object.assign(U.spl,{line:issue.line,err:issue.error,ran:0,out:[]});
+    return {ok:false,...issue,out:[],cmds:0,steps:0};
+  }
   built = null; savedVideo=null;
   A.closePanel();
   const targetScene=sceneTarget();
@@ -515,7 +520,7 @@ A.splRun = async src => {
   }
   const targetPixel=pixelTarget();
   if (targetPixel && src===U.spl.src) return updatePixel(targetPixel,src);
-  const parsed = P.parse(src);
+  const parsed=P.parse(src);
   if (parsed.uses?.includes('studio')) {
     try {
       const spec=await A.readStudio(src);

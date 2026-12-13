@@ -983,6 +983,10 @@ A.designFromText = async (src, only=false) => {
   if (!p0 || !(p0.graph || p0.spl)) return { ok: false, error: 'NO DESIGN', line: 0 };
   if (p0.spl && !p0.graph && toolOfProg(p0) === 'MUSIC EFFECT') return reviseEffect(src, i, p0, only);
   if (only) return {ok:false,error:'Pick an SPL effect.',line:0};
+  if (src.includes('design.pixel')) {
+    const issue=PX.inspectPictures(window.S88Spl.parse(src));
+    if (issue) return {ok:false,...issue};
+  }
   const keep = { tool: U.design.tool, view: U.design.view }, before = progs(M.song).length, h0 = Doc.history.length;
   Doc.seal(); Doc.begin();
   let r; try { r = await window.S88Spl.run(src, A.splHost); } finally { Doc.end(); }
