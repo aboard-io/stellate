@@ -1033,6 +1033,14 @@ module.exports = (H, assert) => {
     try {
       await C.exec('song.init',{}, {confirmed:true});
       V.selectTrack(1); Object.assign(U.arrange,{view:0,at:0}); show();
+      assert(H.texts.some(x=>x.s==='ADD SECTION'));
+      const original=json(M.song);
+      press('song.add');
+      assert.strictEqual(U.arrange.at,1);
+      assert.strictEqual(M.song.sections[1].bars,4);
+      assert.notStrictEqual(M.song.sections[0].scene,M.song.sections[1].scene);
+      V.undo(); show();
+      assert.strictEqual(json(M.song),original);
       assert(H.texts.some(x=>x.s.includes('Draw two notes')));
       press('song.step');
       assert.strictEqual(U.page,'notes'); assert.strictEqual(U.track,1);

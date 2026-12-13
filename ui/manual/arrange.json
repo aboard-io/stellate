@@ -19,7 +19,7 @@
     {
       "name": "THE HEADER",
       "where": "the top of the page",
-      "text": "NEW SCENE puts the current patterns after the selected section for four bars. Muted tracks rest. REPEAT uses the same scene again. COPY SCENE makes a new scene with the same patterns. Amber lines mark sections that share a scene. UNLINK gives any one of them its own pattern choices. Notes stay shared until you choose COPY NOTES. Set the length in bars or drag the right edge.",
+      "text": "ADD SECTION puts the current patterns after the selected section for four bars. Muted tracks rest. REPEAT uses the same scene again. COPY SCENE makes a new scene with the same patterns. Amber lines mark sections that share a scene. UNLINK gives any one of them its own pattern choices. Notes stay shared until you choose COPY NOTES. Set the length in bars or drag the right edge.",
       "cmds": ["arrange.view", "section.add", "section.ghost", "section.copy", "section.unlink", "section.remove", "arrange.zoom", "arrange.follow", "perform.set"]
     },
     {
@@ -74,7 +74,7 @@
   "howto": [
     {
       "title": "Make a middle and bring the opening back",
-      "steps": ["Start with two tracks you like together. Choose NEW SCENE in ARRANGE.", "Choose COPY SCENE. In the copy, click a filled cell and choose REST. Leave the other track playing.", "Click ADD beside SCENES and pick the opening scene by name. This puts it at the end.", "Play from the opening. When the missing part returns, does it feel early or late? Drag the middle section's right edge and listen again."]
+      "steps": ["Start with two tracks you like together. Choose ADD SECTION in ARRANGE.", "Choose COPY SCENE. In the copy, click a filled cell and choose REST. Leave the other track playing.", "Click ADD beside SCENES and pick the opening scene by name. This puts it at the end.", "Play from the opening. When the missing part returns, does it feel early or late? Drag the middle section's right edge and listen again."]
     },
     {
       "title": "Save a part for the return",

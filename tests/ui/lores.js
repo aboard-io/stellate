@@ -423,7 +423,7 @@ module.exports = (H, assert) => {
         assert.strictEqual(U.page,'notes');
         assert.deepStrictEqual(window.S88App.patternPlaces(M.song,0,0).map(o=>o.k),[1]);
         V.undo(); assert.strictEqual(json(),rest);
-        tapId('lo.n.uses'); row('NEW SCENE');
+        tapId('lo.n.uses'); row('ADD SECTION');
         assert.strictEqual(M.song.sections.length,3);
         V.undo(); assert.strictEqual(json(),rest);
       });

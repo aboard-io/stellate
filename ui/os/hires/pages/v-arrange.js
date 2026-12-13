@@ -117,7 +117,7 @@ function draw(r) {
   const c0 = V.header(r, perf ? 'PERFORM' : 'ARRANGE', perf ? 'pPerform' : 'pSong'), c = { x: c0.x, y: c0.y, w: c0.w - SIDE, h: c0.h };
   const hy = r.y + 4, at = U.arrange.at = clamp(U.arrange.at | 0, 0, Math.max(0, s.sections.length - 1)), A = { k: at };
   if (!perf) {
-    K.button('song.add', r.x + 150, hy, 96, 18, { cmd: 'section.add', primary: true });
+    K.button('song.add', r.x + 140, hy, 106, 18, { cmd: 'section.add', primary: true });
     K.button('song.ghost', r.x + 250, hy, 74, 18, { cmd: 'section.ghost', args: A });
     K.button('song.copy', r.x + 328, hy, 100, 18, { cmd: 'section.copy', args: A, label: 'COPY SCENE' });
     K.button('song.unlink', r.x + 432, hy, 74, 18, { cmd: 'section.unlink', args: A });
@@ -357,7 +357,7 @@ function draw(r) {
       K.elide('song.map', gx + 4, top + 11, textW, 'A scene picks a pattern per track. A section sets how many bars.', 'white', 'ui');
       K.elide('song.focus', c.x + 14, top + 28, 150, scene ? (at + 1) + '  ' + scene.name : 'START HERE', 'white', 'small');
       const cue = lesson?.guide || (window.S88App.help.tut() ? 'Read down to hear the group. Read across to follow one instrument.'
-        : !scene ? 'Choose NEW SCENE to put the current patterns in the song for four bars.'
+        : !scene ? 'Choose ADD SECTION to put the current patterns in the song for four bars.'
         : step ? step.line+'  '+step.tip
         : linked.length ? 'Linked to '+where+'. UNLINK for different parts. COPY NOTES for different notes.'
         : 'Read down a column for the group. Follow a row to see one track change.');

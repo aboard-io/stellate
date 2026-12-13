@@ -92,7 +92,7 @@ watch("note.add", "Give the bass an even pulse. Try staying on the root, then va
 watch("transport.play", "Press PLAY. Listen for the guitar above the bass. What would the groove sound like without it?", {
 })
 
-watch("section.add", "In ARRANGE, choose NEW SCENE. This captures the current patterns for the next four bars.", {
+watch("section.add", "In ARRANGE, choose ADD SECTION. The current patterns will play for four more bars.", {
   page: "arrange",
   guide: "A scene chooses a pattern or a rest for each track. A section sets how long the scene plays.",
   done: "Both scenes start with the same patterns."

@@ -163,7 +163,7 @@ C.defs('arrange', [
       U.arrange.view=0; U.arrange.scroll=E.sectionStart(c.s,a.k); U.arrange.manualAt=Host.now();
       Host.go('arrange');
     } },
-  { id: 'section.add', args: {}, label: 'NEW SCENE', short: 'NEW SCENE', icon: 'plus', tip: 'Capture the current patterns for four bars after this section. Muted tracks rest', when: c => E.sceneRoom(c.s) && c.s.sections.length < 512, whyNot: c => E.sceneRoom(c.s) ? '' : E.SCENES_FULL, gen: () => ({}),
+  { id: 'section.add', args: {}, label: 'ADD SECTION', short: 'ADD SECTION', icon: 'plus', tip: 'Capture the current patterns for four bars after this section. Muted tracks rest', when: c => E.sceneRoom(c.s) && c.s.sections.length < 512, whyNot: c => E.sceneRoom(c.s) ? '' : E.SCENES_FULL, gen: () => ({}),
     run: c => { const at = Math.min(c.s.sections.length, (U.arrange.at | 0) + 1), cap = E.captureScene(c.s, { editing: {t:c.t,p:c.p}, color: 't' + (c.s.scenes.length % 8), at, bars: 4 }), id = /** @type {SpliceOp} */ (cap[0]).items[0].id; U.arrange.at = at; Host.say('Added ' + /** @type {SpliceOp} */ (cap[0]).items[0].name); return cap.concat(E.addSection(c.s, at, id, 4)); } },
   { id: 'section.copy', args: { k: 'int' }, label: 'COPY SCENE', icon: 'scoreCopy', gen: secArgs,
     when: (c, a) => hasSec(c, a) && E.sceneRoom(c.s) && c.s.sections.length < 512,

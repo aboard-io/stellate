@@ -6,7 +6,7 @@ The project owner enjoyed making a piece and found it hard to keep the layout in
 
 The Return now starts with two notes. It teaches the player to read down a column for the ensemble and across a row for one instrument. The middle leaves a voice out. The return gives it a new ending. Notes shows how far an edit reaches when there is space beside the pattern tools.
 
-In Notes, Uses now offers three choices. New Scene captures four bars from the unmuted tracks. Use In shares the current pattern with another section. Copy Notes For lets one appearance change independently. The desktop and touch tests cover all three choices. We still need to see whether a new player finds Place on an unused pattern.
+In Notes, Uses now offers three choices. Add Section captures four bars from the unmuted tracks. Use In shares the current pattern with another section. Copy Notes For lets one appearance change independently. The desktop and touch tests cover all three choices. We still need to see whether a new player finds Place on an unused pattern.
 
 In Arrange, point at a pattern to see where else it plays. A white line marks the cell under the pointer. Amber lines mark the same notes elsewhere on that track. The guide lists which sections would change if you chose another pattern or Rest. On touch, the current pattern shows its use count and each choice says how many sections it affects.
 

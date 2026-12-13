@@ -260,7 +260,7 @@ function draw(r) {
       if (copy) items.push(copy);
       if (uses) items.push({label:'COPY NOTES FOR…',icon:'dup',act:()=>chooseSection(),tip:'Make a private pattern for one section'});
       if (uses<M.song.sections.length) items.push({label:'USE IN…',icon:'pPattern',act:()=>chooseSection(true),tip:'Share these notes with one more section. Later edits play in both.'});
-      items.push({cmd:'section.add',label:'NEW SCENE',hint:'4 BARS · ALL UNMUTED'});
+      items.push({cmd:'section.add',label:'ADD SECTION',hint:'4 BARS · ALL UNMUTED'});
       if (uses) items.push({sep:true,label:'SHOW IN ARRANGE'},...app.placeItems(places,t,false));
       else items.push({cmd:'go.arrange',label:'OPEN ARRANGE',hint:'NO USES'});
       return items;

@@ -238,7 +238,7 @@ H.arrangeGoal=()=>{
   const hint=action===s.cmd ? 'Check which scene you chose.' :
     action==='section.ghost' ? 'Repeat shares the scene.' :
     action==='section.copy' ? 'Copy made a new scene.' :
-    action==='section.add' ? 'New scene took the current parts.' :
+    action==='section.add' ? 'Add Section used the current parts.' :
     'Add reused an existing scene.';
   if (!undo) return {ready:false,hint:inPlace ? 'Check the extra section at '+(at+1)+'.' : 'Check the order of the scenes.'};
   if (action===s.cmd && s.miss) return {ready:false,undo,hint:/undo/i.test(s.miss)?s.miss:'Undo. '+s.miss};

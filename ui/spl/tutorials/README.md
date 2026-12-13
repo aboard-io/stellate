@@ -38,7 +38,7 @@ For a task with several notes, the guide can read the existing `try.notes` examp
 
 Choose one check or a range per step. The guide shows the next missing position, follows the pitch row for an exact note, and points to the edge of a note that needs resizing. Undo and Redo change the count.
 
-To teach arrangement, use the command and its usual arguments. For example, `watch("section.copy", "Choose Copy Scene.", {args: {k: 0}})` asks for a new scene just after the first section. The guide checks the order and scene links. If the player presses Repeat, it explains that the two sections share a scene and highlights Undo while the addition is the latest edit. The same checks work for Repeat, New Scene and Add. Bar counts, rests and private copies of notes follow Undo and Redo too.
+To teach arrangement, use the command and its usual arguments. For example, `watch("section.copy", "Choose Copy Scene.", {args: {k: 0}})` asks for a new scene just after the first section. The guide checks the order and scene links. If the player presses Repeat, it explains that the two sections share a scene and highlights Undo while the addition is the latest edit. The same checks work for Repeat, Add Section and Add. Bar counts, rests and private copies of notes follow Undo and Redo too.
 
 For section-specific checks, see `part` in [The Return](return.spl). For clip position, tool, fade and trim checks, see [One Picture](mirror.spl). Those checks use the current song, so Undo can change what the guide asks for.
 

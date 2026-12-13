@@ -27,8 +27,8 @@ function playingSection() {
 /** @param {Rect} r @param {LoPage} p */
 function song(r, p) {
   const s = M.song, b = LO.header(r, p), at = U.arrange.at = clamp(U.arrange.at | 0, 0, Math.max(0, s.sections.length - 1)), A = { k: at }, x = b.x + 2, w = b.w - 4;
-  const f = K.cols(x, w, ['1.3fr', '1.2fr', 30, '1.2fr', 30], 2);
-  LO.btn('lo.ar.add', f[0][0], b.y, f[0][1], 26, { cmd: 'section.add', label: 'NEW SCENE', icon: 'plus', primary: true });
+  const f = K.cols(x, w, ['1.6fr', '1.1fr', 30, '1fr', 30], 2);
+  LO.btn('lo.ar.add', f[0][0], b.y, f[0][1], 26, { cmd: 'section.add', primary: true, font: 'small' });
   LO.btn('lo.ar.app', f[1][0], b.y, f[1][1], 26, { cmd: 'lo.sheet', args: { kind: 'append' }, label: 'REUSE', icon: 'plus', tip: 'Add a four-bar section at the end' });
   LO.btn('lo.ar.ghost', f[2][0], b.y, f[2][1], 26, { cmd: 'section.ghost', args: A, label: '' });
   LO.btn('lo.ar.copy', f[3][0], b.y, f[3][1], 26, { cmd: 'section.copy', args: A, label: 'COPY' });

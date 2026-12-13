@@ -120,7 +120,7 @@
       "title": "Bring a part back",
       "steps": [
         "In NOTES, choose a pattern you want to hear again. Open USES. A pattern outside the song says PLACE instead.",
-        "For four new bars, choose NEW SCENE. It takes the current pattern from every unmuted track. Undo to try a different entrance.",
+        "For four new bars, choose ADD SECTION. It takes the current pattern from every unmuted track. Undo to try a different entrance.",
         "To use an existing section, choose USE IN. Look for REST to fill a gap. REPLACE swaps out the pattern in that section. The old pattern stays on the track.",
         "Play across the entrance. Does the part arrive too soon? Undo and try a later section.",
         "An edit to the notes follows the pattern everywhere. For a different ending, choose COPY NOTES FOR before editing."
