@@ -62,12 +62,13 @@ LO.tutorial = (x,y,w,h) => {
     notes.repair && notes.pitch!=null?'Move to '+V.noteName(notes.pitch)+'.':
     notes.repair?notes.hint:(notes.pitch!=null?V.noteName(notes.pitch)+' ':'')+
       (notes.last===notes.first?'Tap '+notes.first:'Drag '+notes.first+' to '+notes.last) : '';
-  const action=steps && steps.total>1 ? title+' '+steps.count+'/'+steps.total : key ? title+' / '+key : notes ? title+' '+notes.count+'/'+notes.total : goal ? goal.label+' '+goal.count+'/'+goal.total : repair==='cell.copyNotes'?'COPY NOTES':repair?'OPEN PATTERN':title;
+  const listen=H.listening();
+  const action=listen?'SECTION '+(listen.section+1):steps && steps.total>1 ? title+' '+steps.count+'/'+steps.total : key ? title+' / '+key : notes ? title+' '+notes.count+'/'+notes.total : goal ? goal.label+' '+goal.count+'/'+goal.total : repair==='cell.copyNotes'?'COPY NOTES':repair?'OPEN PATTERN':title;
   K.bevel3(x,y,w,h,K.isDrag(id),'amber');
   K.elide(id+'.title',x+5,y+8,w-10,(s?(U.help.step+1)+'/'+t.steps.length:'DONE')+' > '+action,'ink','small');
   const arrangement=H.arrangeGoal();
   const done=arrangement?.count || (s?.done && G.tw(s.done,'small')<=w-10?s.done:'Done. Choose Next.');
-  K.elide(id+'.hint',x+5,y+19,w-10,H.stepReady()?done:arrangement?.hint || U.help.mistake || beat || correction || prompt?.hint || hint,'ink','small');
+  K.elide(id+'.hint',x+5,y+19,w-10,H.stepReady()?done:listen?.hint || arrangement?.hint || U.help.mistake || beat || correction || prompt?.hint || hint,'ink','small');
   if (!s) actions.push(['file.saveAs',{checkName:true}]);
   else if (setup) {
     actions.push(['lo.card',{card:'setup'}]);

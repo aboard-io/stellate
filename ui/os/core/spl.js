@@ -1098,7 +1098,7 @@
       throw spErr(line,'Use a literal value in a tutorial.');
     }
     const header='page about chapters finish order';
-    const fields='page touch pointer focus miss done args try hits steps part guide loopTrack bar clipBar trimFrom midFade clipState painting clipTool';
+    const fields='page touch pointer focus miss done args try hits steps part guide loopTrack listen bar clipBar trimFrom midFade clipState painting clipTool';
     const string=(/** @type {any} */ v)=>typeof v==='string' && !!v.trim();
     const map=(/** @type {any} */ v)=>v && typeof v==='object' && !Array.isArray(v);
     /** @type {HelpStep[]} */
@@ -1122,6 +1122,7 @@
           const valid=k==='pointer'?Array.isArray(v) && [2,4].includes(v.length) && v.every(n=>Number.isFinite(n) && n>=0 && n<=1)
             : k==='hits'?Array.isArray(v) && v.length>0 && v.length<=16 && new Set(v).size===v.length &&
                 v.every(n=>Number.isInteger(n) && n>=1 && n<=16)
+            : k==='listen'?Array.isArray(v) && v.length>=2 && v.length<=16 && v.every(cue=>string(cue) && cue.trim() && cue.length<=30)
             : ['args','try','part','steps'].includes(k)?map(v)
             : ['touch','chapters'].includes(k)?Array.isArray(v) && v.every(string) && (k!=='touch' || v.length===2)
             : ['order','bar','clipBar','trimFrom','loopTrack'].includes(k)?Number.isInteger(v)
@@ -1134,6 +1135,13 @@
           (opts.try && inspect?.(id,Object.keys(opts.try),'try'));
         if (error) throw spErr(line,error);
         if (has && !has(id)) throw spErr(line,'Unknown command '+id);
+        if (opts.listen) {
+          const k=opts.args?.k;
+          if (id!=='section.launch' || !Number.isInteger(k) || k<0 || k+opts.listen.length>512)
+            throw spErr(line,'Use listen with section.launch and a starting section k in args.');
+          opts.page ??= 'arrange';
+          opts.touch ??= ['PLAY FROM '+(k+1),'Follow each section.'];
+        }
         if (opts.loopTrack!==undefined) {
           const {k,bars}=opts.args || {};
           if (id!=='section.bars' || opts.loopTrack<0 || opts.loopTrack>7)

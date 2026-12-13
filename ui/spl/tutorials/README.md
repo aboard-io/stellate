@@ -33,6 +33,25 @@ touch labels from `args`. On checked note steps the guide shows your short
 See [Minuet](minuet.spl) for a complete lesson. A `file.save` step waits for
 storage to confirm the write before offering Next.
 
+## Follow a return by ear
+
+On a song with three sections, try this listening step.
+
+```spl
+tutorial("Hear the return", {page: "arrange"})
+watch("section.launch", "Play from the first section.", {
+  args: {k: 0},
+  listen: ["Remember the opening.", "What drops out?", "What comes back?"],
+  done: "Does the return sound different after the middle?"
+})
+```
+
+Give `listen` one short cue per consecutive section, starting at `args.k`.
+Use 2 to 16 cues of up to 30 characters each. The guide follows the
+song clock, so two appearances of a shared scene get their own prompts.
+**Next** appears on the last sixteenth of the first bar of the final
+section. Stop and launch again to retry, or choose **Skip** to move on.
+
 To teach independent loop lengths, name the pattern and the target step count.
 
 ```spl

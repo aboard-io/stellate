@@ -128,6 +128,8 @@ watch("section.launch", "Click the first LOOP heading and choose PLAY FROM HERE.
   page: "arrange",
   args: {k: 0},
   miss: "Start at the first LOOP.",
+  listen: ["Count ONE two three.", "Keep counting in three."],
+  done: "Four groups of three meet the next section on ONE.",
   guide: "Listen for the first beat of the dance as the second section begins."
 })
 

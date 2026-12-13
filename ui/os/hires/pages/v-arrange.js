@@ -306,9 +306,12 @@ function draw(r) {
   const rowHs = s.tracks.map((t, ti) => perf ? V.perfRowH(ti, bases[ti]) : bases[ti]), rowYs = /** @type {number[]} */ ([]); { let yy = y; rowHs.forEach(h => { rowYs.push(yy); yy += h; }); }
   const gridH = rowHs.reduce((a, b) => a + b, 0), rowAt = (/** @type {number} */ my) => { for (let ti = 0; ti < n; ++ti) if (my < rowYs[ti] + rowHs[ti]) return ti; return n - 1; };
   if (typeof goal?.k==='number' && s.sections[goal.k]) {
-    const k=goal.k, sec=s.sections[k], left=bx(starts[k]);
+    const listening=window.S88App.help.listening();
+    const k=listening?.section ?? goal.k, sec=s.sections[k], left=bx(starts[k]);
     const x=Math.max(gx,left+1), w=Math.min(gx+gw,left+sec.bars*(sec.repeat || 1)*bw-1)-x;
     if (w>0 && (target==='section.launch' || (target==='section.bars' && k!==at) || (target==='section.unlink' && (k!==at || unlinkDone)))) spotlight={x,y:sy+2,w,h:sh-4};
+    if (w>0 && listening && listening.progress>0)
+      spotlight={x,y:sy+2,w,h:y+gridH-sy-2};
     if (w>0 && (target==='cell.set' || target==='cell.copyNotes') && typeof goal.t==='number' && rowHs[goal.t])
       spotlight={x,y:rowYs[goal.t]+2,w,h:rowHs[goal.t]-5};
   }

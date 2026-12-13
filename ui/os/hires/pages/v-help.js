@@ -339,7 +339,7 @@ V.tutorialFocus=(y,w,top)=>{
   }
   const n=t.steps.length, height=top?4:9;
   G.fill(0,y,w,height,'g5');
-  const progress=notes ? notes.count/notes.total : steps ? steps.count/steps.total : goal ? goal.count/(goal.total+goal.extra.length) : Number(!!ready);
+  const progress=H.listening()?.progress ?? (notes ? notes.count/notes.total : steps ? steps.count/steps.total : goal ? goal.count/(goal.total+goal.extra.length) : Number(!!ready));
   G.fill(0,y,Math.floor(w*(U.help.step+progress)/n),height,'plus');
   for (let i=1;i<n;i++) G.fill(Math.floor(i*w/n),y,1,height,'g2');
 };
@@ -390,6 +390,8 @@ V.tutorialStrip = (y, w) => {
   else K.button('tut.save', bx - 4 - bw, y, bw, 30, { cmd: 'file.saveAs', args: { checkName: true }, label: 'SAVE AS', icon: null, font: 'small', primary: true });
   const tx = 176, tw = bx - 4 - bw - 8 - tx;
   const arrangement=H.arrangeGoal();
+  const listen=H.listening();
+  if (listen) text='Section '+(listen.section+1)+'   '+listen.hint;
   const mistake=arrangement?.hint || U.help.mistake;
   const done=arrangement?.count?arrangement.count+'. '+(s?.done || 'Choose Next.'):s?.done;
   const lines=G.wrap(ready?(done || 'Done. Choose Next when you are ready.'):(mistake?mistake+' ':'')+text,tw,'ui');

@@ -175,6 +175,32 @@ module.exports = (H, assert) => {
     }
     assert(A.splInspect(src('notes',sample)).ok);
   };
+  T['help: listening cues wait for the song, recover from Stop and reject missing sections'] = async () => {
+    await ready();
+    const saved=V.clone(M.song), before=H.statusPatch;
+    const src='tutorial("Follow")\nwatch("section.launch","Follow.",{args:{k:0},listen:["Opening","Return"]})';
+    try {
+      for (const bad of [src.replace('section.launch','section.select'),src.replace('k:0','k:511'),src.replace(',"Return"','')])
+        assert.equal(A.splInspect(bad).line,2);
+      await C.exec('song.init',{},{confirmed:true});
+      H.page('arrange');
+      const result=await A.splRun(src);assert(result.ok,result.error);
+      C.exec('section.launch',{k:0});H.frames(2);
+      assert.match(A.help.listening().hint,/missing/);
+      C.exec('section.ghost',{k:0});H.frames(1);
+      C.exec('section.launch',{k:1});H.frames(1);
+      assert(!A.help.stepReady() && U.help.mistake.includes('section 1'));
+      C.exec('section.launch',{k:0});
+      H.statusPatch={section:0,transport:{playing:true,mode:'PATTERN',posSteps:1}};H.frames(2);
+      assert.match(A.help.listening().hint,/Stop/);
+      C.exec('transport.stop'); H.statusPatch=before; H.frames(2);
+      assert(!A.help.stepReady() && U.help.mistake.includes('Restart'));
+      C.exec('section.launch',{k:0});H.frames(1);
+      H.listenThrough();
+      C.exec('transport.stop');H.frames(2);
+      assert(A.help.stepReady());
+    } finally {H.statusPatch=before;C.exec('tutorial.stop');C.exec('transport.stop');V.setSong(saved);}
+  };
   T['help: The Return validates one-based step ranges in SPL'] = () => {
     const src=range=>'tutorial("When")\nwatch("note.add","Draw.",{part:{k:0,t:2,range:'+range+'}})';
     for(const invalid of ['[0,1]','[1]','[4,2]','[1,257]','[1,2.5]','"early"']) {
@@ -248,6 +274,7 @@ module.exports = (H, assert) => {
           }
         }
         await C.exec(s.cmd,{...s.try,...s.args},{confirmed:true}); H.frames(2);
+        if (s.listen) H.listenThrough();
         if (s.part?.range) {
           C.exec('edit.undo'); assert(!A.help.stepReady());
           C.exec('edit.redo'); H.frames(1); assert(A.help.stepReady());
@@ -571,6 +598,7 @@ module.exports = (H, assert) => {
         }
         assert.ok(C.when(id, args), t.key + ' step ' + (i + 1) + ' (' + s.text + '): ' + id + ' cannot run now');
         const r = C.exec(id, args, { confirmed: true }); if (r && typeof r.then === 'function') await r; H.frames(1);
+        if (s.listen) H.listenThrough();
         lints(t.key + ' step ' + (i + 1));
         assert(A.help.stepReady() && U.help.step===i,t.key+' step '+(i+1));
         if (id==='section.unlink') {

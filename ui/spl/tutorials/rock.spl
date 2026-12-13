@@ -118,6 +118,8 @@ watch("section.launch", "Click the first LOOP heading and choose PLAY FROM HERE.
   touch: ["PLAY FROM LOOP", "Guitar enters at bar 9."],
   page: "arrange",
   args: {k: 0},
+  listen: ["Drums and bass alone.", "Guitar joins the beat."],
+  done: "Did the guitar change how the same beat felt?",
   guide: "The backbeat stays steady. Which sounds bigger, the opening or the next section?",
   miss: "Start at the first section."
 })

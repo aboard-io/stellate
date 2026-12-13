@@ -225,7 +225,7 @@ module.exports = (H, assert) => {
       const scenes=M.song.sections.map((_,k)=>window.S88Edits.sceneOf(M.song,k));
       assert.deepStrictEqual(scenes.map(s=>s.pats[2]),[-1,0,0]);
       assert.strictEqual(scenes[1].id,scenes[2].id);
-      guide();next();
+      guide();H.listenThrough();next();
       guide();tapId(field('mix.smart').id);next();
       guide();
       const before=H.replyOverride;
@@ -292,7 +292,7 @@ module.exports = (H, assert) => {
       guide();next();tapId('lo.t.stop');
       guide();tapId('lo.ar.bars');type(3);next();
       guide();tapId('lo.ar.ghost');next();
-      guide();next();tapId('lo.t.stop');
+      guide();H.listenThrough();next();tapId('lo.t.stop');
       guide();tapCmd('file.save'); assert(await H.until(()=>help.stepReady()));next();
       assert(!help.step());assert.deepStrictEqual(M.song.sections.map(s=>s.bars),[3,3]);
       assert.deepStrictEqual([...K.lint.keys(),...K.cmdless],[]);
@@ -336,7 +336,7 @@ module.exports = (H, assert) => {
       step(); row('REST');
       step(); row('LOOP');
       next(); assert.strictEqual(U.help.step,9);
-      step(); tapId('lo.t.stop');
+      step(); H.listenThrough(); tapId('lo.t.stop');
       step(); row('+ NEW NOTES');
       assert(!help.stepReady() && help.arrangeGoal()?.undo);
       assert(H.texts.some(t=>t.s.includes('New starts empty. Undo.')));
@@ -346,7 +346,7 @@ module.exports = (H, assert) => {
       tapId('lo.t.undo'); assert.strictEqual(help.partAction(help.step().part),'cell.copyNotes');
       U.lo.zoom=2; U.lo.sx=0;
       draw(); assert(U.lo.sx>0,'scroll to the ending when zoomed in'); next(); assert.strictEqual(U.help.step,12);
-      step(); tapId('lo.t.stop');
+      step(); H.listenThrough(); tapId('lo.t.stop');
       next(); assert.strictEqual(U.help.step,13);
       step(); assert(K.dialog && K.edit); tapId('lo.kb.cancel');
       tapId('lo.t.end'); assert(!help.tut()); assert(H.hit('lo.t.bpm'));

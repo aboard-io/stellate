@@ -7,6 +7,8 @@
 
 [Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse lets players try linked repeats and independent copies on their draft, then points out the first changed hit and waits for playback to reach it in both sections. The [phone walkthrough](../tests/studio-guide.mjs) checks retry feedback, compares both sections in song and loop playback and reverses the edits. A first-time player still needs to try it.
 
+[Listening steps](../ui/spl/tutorials/README.md#follow-a-return-by-ear) in The Return, Minuet and Rock follow the song through section changes. The [browser clock check](../tests/tutorial-listen.mjs) verifies that the spotlight follows a silent three-section song through a shared scene and waits for the ending before offering Next.
+
 All five SPL tutorials now run on both displays. [Rock](../ui/spl/tutorials/rock.spl) keeps both pitches of the guitar chord visible and lets the player hear the backbeat before adding guitar. Its [touch test](../tests/ui/lores.js) checks the guitar entrance and a cancelled export followed by a successful retry.
 
 [Acid House](../ui/spl/tutorials/acid.spl) follows the player's own bass notes across both touch pages. The [touch walkthrough](../tests/ui/lores.js) checks the drum rows, pitch drag, slide, accent, filter, mix, scene copy and save.

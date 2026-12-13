@@ -55,7 +55,7 @@ function start(t) {
   if (t.page) Host.go(t.page);
 }
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, watchWrite:(cmd,write)=>write, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, stepReady:()=>false,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, watchWrite:(cmd,write)=>write, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, listening:()=>null, stepReady:()=>false,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -277,7 +277,11 @@ function watchCell(step,id,args) {
   }
   return true;
 }
+// Status reports the section that is sounding, even while a new launch
+// waits for a bar line. Repeated scenes have separate section numbers.
+let listening=false, heard=-1;
 function resetStepChecks() {
+  listening=false; heard=-1;
   pendingWrite=null; arrangement=null; copied=null; unlinked=''; unlinkAt=-1; pendingCell=null; corrections=new WeakMap();
 }
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
@@ -375,7 +379,33 @@ H.watchWrite=async (cmd,write)=>{
   }
   return result;
 };
+H.listening=()=>{
+  const s=H.step();
+  if (!s?.listen || !listening) return null;
+  const M=window.S88, first=Number(s.args?.k), count=s.listen.length;
+  const clock=M.transport, at=M.status?.section;
+  const wait=(/** @type {string} */ hint)=>({section:first,hint,progress:0});
+  if (!M.song.sections[first+count-1]) return wait('Add the missing section.');
+  if (!clock.playing) return wait(heard<0?'Waiting for playback.':'Restart at section '+(first+1)+'.');
+  if (clock.mode!=='SONG') return wait('Stop the loop. Try again.');
+  const i=at-first;
+  if (i===0 || (i===heard+1 && i<count)) heard=i;
+  if (heard<0) return wait('Waiting for section '+(first+1)+'.');
+  if (i!==heard) return wait('Restart at section '+(first+1)+'.');
+  const section=M.song.sections[at];
+  const start=M.song.sections.slice(0,at).reduce((n,q)=>n+q.bars*(q.repeat||1),0);
+  const span=i===count-1?16:16*section.bars*(section.repeat||1);
+  const local=Math.max(0,clock.posSteps-start*16);
+  // Let the final entrance play through its first bar, including a note
+  // drawn at the very end of the pattern.
+  if (i===count-1 && local>=15) {
+    U.help.ready=true; listening=false;
+    return null;
+  }
+  return {section:at,hint:s.listen[i],progress:(i+Math.min(1,local/span))/count};
+};
 H.stepReady=()=>{
+  if (H.step()?.listen) {H.listening(); return !!U.help.ready;}
   // Watchers see commands before dispatch. Read the resulting pattern so
   // moving a note, changing parts and Undo all update the lesson.
   const arrange=H.arrangeGoal();
@@ -458,6 +488,16 @@ const meets = (s, id, args) => {
 C.watchers.push((id, args) => {
   const s=H.step();
   if (!s || id.startsWith('tutorial.')) return;
+  if (s.listen && id==='section.launch') {
+    listening=meets(s,id,args); heard=-1;
+    U.help.ready=false; U.help.started=Host.now();
+    U.help.mistake=listening?'':'Start at section '+(Number(s.args?.k)+1)+'.';
+    return;
+  }
+  if (s.listen && listening && id==='transport.stop') {
+    listening=false; heard=-1; U.help.mistake='Restart at section '+(Number(s.args?.k)+1)+'.';
+    return;
+  }
   if (watchInsert(s,id,args) || watchCell(s,id,args)) return;
   if (s.cmd==='section.unlink' && id==='section.unlink') {
     unlinkAt=args.k;

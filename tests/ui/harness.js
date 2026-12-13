@@ -157,7 +157,30 @@ function boot(opts = {}) {
   const H = { osFiles, fonts, texts, errors, calls, saved, T, canvas, elements, handlers, winH, listeners, origErr, spy: f => { spy = f; } };
   // the engine run for secs of audio with a fake microphone (a sine of amp at hz; amp 0: silence), as the worklet runs
   // it: its looper and its input meter then patched into the screen's status (the rest of the status stays the fake's), a frame drawn
-  H.eng = (cmd, args = []) => engWords(cmd, args); // (a call straight to the engine: its transport, say)
+  H.eng = (cmd, args = []) => engWords(cmd, args);
+  // The regular fake clock loops its pattern. Supply song positions to
+  // exercise listening cues on both screens, including repeated scenes.
+  H.listenThrough = () => {
+    const help=window.S88App.help, step=help.step(), before=H.statusPatch;
+    const first=step.args.k, last=first+step.listen.length-1;
+    const play=(section,offset)=>{
+      const bar=H.M.song.sections.slice(0,section).reduce((n,q)=>n+q.bars*(q.repeat||1),0);
+      H.statusPatch={...before,section,transport:{...H.M.transport,playing:true,mode:'SONG',posSteps:16*bar+offset}};
+      H.frames(2);
+    };
+    try {
+      if (help.stepReady()) throw Error('The launch alone completed the listening step');
+      for(let k=first;k<=last;k++) {
+        play(k,1);
+        const cue=step.listen[k-first];
+        if (help.stepReady() || !H.texts.some(t=>t.s.includes(cue))) throw Error('Missing cue '+cue+' / '+JSON.stringify(help.listening()));
+      }
+      play(last,14);
+      if (help.stepReady()) throw Error('Skipped the final step');
+      play(last,15.5);
+      if (!help.stepReady()) throw Error('The final bar did not finish the comparison');
+    } finally {H.statusPatch=before;}
+  }; // (a call straight to the engine: its transport, say)
   H.engAudio = (secs, amp = 0.5, hz = 220, receive = null) => {
     const m = eng; if (!m) return null;
     engWords('audioList', []); // (the song sent first, when it has changed)

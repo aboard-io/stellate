@@ -74,6 +74,8 @@ watch("section.launch", "Click the first LOOP heading and choose PLAY FROM HERE.
   touch: ["PLAY FROM LOOP", "Hear KEYS go and return."],
   page: "arrange",
   args: {k: 0},
+  listen: ["A. KEYS and PAD answer.", "B. PAD plays alone.", "A. KEYS comes back."],
+  done: "You heard A-B-A. A return can make a piece feel complete.",
   guide: "The outlined scene at the end shares the opening. Look for the gap on KEYS."
 })
 
@@ -97,5 +99,7 @@ watch("section.launch", "Click the first LOOP and choose PLAY FROM HERE. Does th
   touch: ["PLAY FROM LOOP", "Did the ending change?"],
   page: "arrange",
   args: {k: 0},
+  listen: ["Remember the first note.", "Listen to the gap.", "Hear your new ending."],
+  done: "Would you keep that last note or leave the ending open?",
   guide: "Follow KEYS from left to right. Find the opening, the rest and the new ending."
 })
