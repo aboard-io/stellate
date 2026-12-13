@@ -31,7 +31,7 @@
     {
       "name": "SCENES",
       "where": "the row under the ruler",
-      "text": "In ARRANGE, click a scene heading to choose a transition, play from there or rename the scene. Double-click to rename. Drag the heading to move the section. Drag its right edge to change the length. Right-click for scene options. On the small display, tap the scene name and choose EDIT SECTION to change its patterns. In PERFORM, a click launches the scene immediately.",
+      "text": "In ARRANGE, click a scene heading to choose a transition, play from there or rename the scene. Choose HEAR ENDING to start just before the transition and keep playing into the next section. Double-click to rename. Drag the heading to move the section. Drag its right edge to change the length. Right-click for scene options. On the small display, tap the scene name and choose EDIT SECTION to change its patterns. In PERFORM, a click launches the scene immediately.",
       "cmds": ["section.select", "section.move", "section.bars", "section.launch", "menu.section", "scene.rename", "scene.color", "scene.delete", "menu.scenes", "scene.launch", "menu.toSong", "section.append", "scene.capture"]
     },
     {

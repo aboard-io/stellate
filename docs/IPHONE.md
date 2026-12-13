@@ -75,7 +75,11 @@ land on the beat? Tap the power button to compare with your original steps.
 The Mangle changes how this part plays in the copy. Your steps stay put.
 
 **Transition** changes how the whole section ends. Choose a transition,
-then choose its length. **Earlier** and **Later** move a section.
+then choose its length. The bar and beat above **Hear ending** tell you
+when the change starts. Tap **Hear ending** to listen from just before
+the change. Playback continues into the next section. If a loop is playing,
+the switch to the song happens on the next bar. **Earlier** and **Later**
+move a section.
 
 Acid keeps a draft on this device. **Save** makes a separate copy in Files.
 Choose **Files** and tap a copy to reopen it or insert one section with

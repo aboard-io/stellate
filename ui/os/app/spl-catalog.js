@@ -1286,12 +1286,12 @@ window.S88App.splMetadata = {
   },
   "transitions/auto": {
     "icon": "rx:AUTO REMIX",
-    "about": "Try another seed to hear a different sequence of moves, one per bar.",
+    "about": "Listen for a different move each bar. Which one changes the pulse?",
     "pad": "13 plus rx:AUTO REMIX"
   },
   "transitions/backspin": {
     "icon": "rx:BACKSPIN",
-    "about": "Scratch the first beat, then spin the rest backwards.",
+    "about": "Listen for a short scratch before the sound runs backwards.",
     "pad": "18 t6 rx:BACKSPIN"
   },
   "transitions/bounce": {
@@ -1306,7 +1306,7 @@ window.S88App.splMetadata = {
   },
   "transitions/breath": {
     "icon": "rx:BREATH",
-    "about": "Leave a gap on beat three. Listen for the pickup into the next bar.",
+    "about": "Listen for a gap just after halfway, then a pickup into the next bar.",
     "pad": "23 t7 rx:BREATH"
   },
   "transitions/build": {
@@ -1381,7 +1381,7 @@ window.S88App.splMetadata = {
   },
   "transitions/splicer": {
     "icon": "rx:SPLICER",
-    "about": "Record a bar and cut it into slices. Use Edit to place them or change the seed.",
+    "about": "Listen for pieces of the previous bar returning in a different order.",
     "pad": "15 t2 rx:SPLICER"
   },
   "transitions/stutter": {
@@ -1391,12 +1391,12 @@ window.S88App.splMetadata = {
   },
   "transitions/takeoff": {
     "icon": "rx:TAKEOFF",
-    "about": "Start the tape, double the speed and throw the last beat into echo.",
+    "about": "Hear the tape speed up, jump to double time and end in an echo.",
     "pad": "22 t3 rx:TAKEOFF"
   },
   "transitions/tripwire": {
     "icon": "rx:TRIPWIRE",
-    "about": "Gate the first half, chop the third beat and cut the fourth.",
+    "about": "Listen for the gate, then a burst of short repeats and a sudden silence.",
     "pad": "20 t0 rx:TRIPWIRE"
   },
   "transitions/vapour": {

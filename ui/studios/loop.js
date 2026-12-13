@@ -363,7 +363,7 @@ window.studioReady=(async () => {
       },panel==='files',false,updateReady?{icon:'down',tip:'Files, update ready'}:{})],34);
     const now=sounding();
     const editing=(record?'Rec ':'Edit ')+(index()+1)+' of '+M.song.sections.length+(expanded?' / '+partLabel():'');
-    const position=now<0?M.song.sections.reduce((a,p)=>a+p.bars,0)+' bars':
+    const position=now<0?E.songBars(M.song)+' bars':
       (looping?'Loop ':'Playing ')+(now+1);
     text(message||[spec.title,editing,position].join('    '),'amber');
   }
@@ -473,9 +473,25 @@ window.studioReady=(async () => {
   }
   function transitions(k) {
     const tr=M.song.sections[k].transition, {modes,lengths}=A.transitionChoices(k);
-    const button=(id,o)=>btn(id,o.label,()=>{C.exec(o.cmd,o.args);surface.closePicker();},o.on,false,{icon:o.icon});
-    text('At the end of section '+(k+1));
-    if (tr) grid(lengths.map((o,i)=>button('length'+i,o)),3);
+    const button=(id,o)=>btn(id,o.label,()=>{
+      C.exec(o.cmd,o.args);
+      surface.closePicker();
+      surface.reveal('transition');
+    },o.on,false,{icon:o.icon,tip:o.tip?o.label+' / '+o.tip:o.label});
+    if (tr) {
+      const {where,hear,span}=A.transitionWindow(k);
+      text('All parts / Section '+(k+1)+' / '+where);
+      const tip=modes.find(o=>o.on)?.tip;
+      if (!span) {
+        row([btn('extendEnding','Add one bar',()=>C.exec('section.bars',{k,bars:2}),null,false,{icon:'plus'})]);
+      } else {
+        if (tip) text(tip);
+        row([btn('hearEnding','Hear ending from bar '+(hear.args.bar+1),()=>{
+          M.start(); disarm(); C.exec(hear.cmd,hear.args); pin();
+        },null,false,{icon:hear.icon,tip:hear.tip,primary:true})]);
+        grid(lengths.map((o,i)=>button('length'+i,o)),3);
+      }
+    } else text('Choose how all parts end section '+(k+1)+'.');
     grid(modes.map((o,i)=>button('tx'+i,o)),2);
   }
   function mangles() {
@@ -589,10 +605,12 @@ window.studioReady=(async () => {
     let start=1;
     parts.forEach((part,i)=>{
       const active=i===k;
-      const range=part.bars===1?'Bar '+start:'Bars '+start+' - '+(start+part.bars-1);
+      const bars=part.bars*(part.repeat||1);
+      const range=bars===1?'Bar '+start:'Bars '+start+' - '+(start+bars-1);
+      const tr=part.transition, name=tr?.title || tr?.mode;
       surface.section('section'+i,'Section '+(i+1),()=>select(i),active,
-        score(M.song,i),sounding()===i?Math.floor(M.transport.posSteps||0)%16:null,part.transition?.mode,false,range);
-      start+=part.bars;
+        score(M.song,i),sounding()===i?Math.floor(M.transport.posSteps||0)%16:null,tr?name+' / '+A.transitionWindow(i,start-1).where:null,false,range);
+      start+=bars;
       if (!active) return;
       inlineSections?.();
       if (!room()) text('All pattern slots are in use. Save a copy first.');
@@ -601,7 +619,7 @@ window.studioReady=(async () => {
       },expanded&&t===track,false,{icon:track?'piano':'mDRUMS'})));
       if (expanded) {
         const actions=[btn('mangles','Mangles '+pattern().mangles.length,()=>{panel=panel==='mg'?'':'mg';surface.closePicker();},panel==='mg',false,{icon:'pMangle',font:'small'}),
-          btn('transition','Transition',()=>{panel='tx';expanded=false;disarm();},false,false,{icon:'right',font:'small'})];
+          btn('transition','Transition',()=>{panel='tx';expanded=false;disarm();surface.closePicker();surface.reveal('transition');},false,false,{icon:'right',font:'small'})];
         if (parts.length>1) actions.unshift(btn('copyPart','Copy from',()=>{
           disarm();panel=panel==='sources'?'':'sources';surface.closePicker();
         },panel==='sources',false,{icon:'dup',font:'small',tip:'Copy '+partLabel()+' from another section'}));
@@ -610,7 +628,7 @@ window.studioReady=(async () => {
         if(panel==='mg') mangles();
         editor();
       } else {
-        row([btn('transition','Transition   /   '+(part.transition?.mode||'None'),()=>panel=panel==='tx'?'':'tx',panel==='tx')]);
+        row([btn('transition','Transition   /   '+(name||'None'),()=>{panel=panel==='tx'?'':'tx';surface.reveal('transition');},panel==='tx')]);
         if (panel==='tx') transitions(k);
       }
       row([btn('shorter','-1 bar',()=>C.exec('section.bars',{k,bars:part.bars-1}),null,part.bars<=1),

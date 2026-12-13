@@ -365,7 +365,9 @@ module.exports = (H, assert) => {
       assert.strictEqual(M.song.sections[0].transition.mode,'BREATH');
       click('order.later'); assert.strictEqual(U.arrange.at,1);
       assert.strictEqual(M.song.sections[1].transition.length,'2 BARS');
-      popup(); choose('section.transition','NONE');
+      popup();
+      assert.strictEqual(K.menu.opts.find(o=>o.label==='HEAR ENDING').args.bar,E.sectionStart(M.song,2)-3);
+      choose('section.transition','NONE');
       assert(!M.song.sections[1].transition);
       V.undo(); assert.strictEqual(M.song.sections[1].transition.mode,'BREATH');
     } finally {

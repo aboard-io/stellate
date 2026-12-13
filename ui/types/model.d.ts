@@ -230,7 +230,7 @@ interface S88Model {
   SMOOTH: string[]; STUTTER_LENS: string[];
   TX_OPS: string[];
   TRANSITIONS: {name:string; icon:string; pad:string; colour:string; tip:string}[];
-  REMIX_MODES: string[]; REMIX_LENGTHS: string[]; REMIX_QUANTS: string[]; REMIX_SLICES: string[]; REMIX_CURVES: string[]; REMIX_EDITS: string[];
+  REMIX_MODES: string[]; REMIX_LENGTHS: string[]; REMIX_BARS: number[]; REMIX_QUANTS: string[]; REMIX_SLICES: string[]; REMIX_CURVES: string[]; REMIX_EDITS: string[];
   REMIX_DEFAULTS(): { mode: string; length: string; quant: string; mix: number; target: number; seed: number; slice: string; curve: string };
   ROLES: string[];
   MIX_DEFAULTS(): { gain: number; monoBass: number; monoHz: number; comp: number; glue: number; tape: number; limiter: number; ceiling: number; bits: number; dither: number };

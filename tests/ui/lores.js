@@ -1729,6 +1729,10 @@ module.exports = (H, assert) => {
       assert(!H.calls.slice(c0).some(c=>c[0]==='locate'));
       row('SLOWDOWN'); assert.strictEqual(M.song.sections[1].transition.mode,'SLOWDOWN');
       tapId('lo.ar.s1'); row('LENGTH'); row('2 BARS'); assert.strictEqual(M.song.sections[1].transition.length,'2 BARS');
+      const cue=window.S88App.transitionWindow(1).cue;
+      tapId('lo.ar.s1'); row('HEAR ENDING');
+      assert(H.calls.slice(c0).some(c=>c[0]==='locate' && c[1]?.bar===cue));
+      C.exec('transport.stop'); await H.tick(2);
       tapId('lo.ar.s1'); row('NONE'); assert(!M.song.sections[1].transition);
       tapId('lo.ar.s1'); row('PLAY FROM HERE');
       assert(V.chart().state === 'PLAYING' && H.calls.slice(c0).some(c => c[0] === 'locate' && c[1] === 1), 'and plays the song from it'); C.exec('transport.stop'); await H.tick(2);

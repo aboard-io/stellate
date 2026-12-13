@@ -1,5 +1,5 @@
 # @icon rx:BREATH
-# @about Leave a gap on beat three. Listen for the pickup into the next bar.
+# @about Listen for a gap just after halfway, then a pickup into the next bar.
 # @pad 23 t7 rx:BREATH
 section.transition k=here.section mode="BREATH" steps=[
   {op: "DRY", parts: 2},

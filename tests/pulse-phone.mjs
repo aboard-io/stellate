@@ -59,6 +59,14 @@ try {
   assert.deepEqual(await tabs(),['jump0','jump1','jump2','jump3','jump4']);
   await tap('jump0');
   assert.deepEqual(await hits(),[[0,1,1,velocity]]);
+  await tap('transition');
+  await p.evaluate(()=>S88C.exec('section.bars',{k:0,bars:1}));
+  await tap('tx16');
+  assert.match(await p.locator('#section0').getAttribute('aria-label'),/Splicer needs at least two bars/);
+  await tap('extendEnding');
+  assert.match(await p.locator('#section0').getAttribute('aria-label'),/SPLICER .*Bar 2/);
+  await tap('undo'); await tap('undo'); await tap('undo');
+  await tap('transition');
   await p.setViewportSize({width:568,height:320});
   await p.waitForSelector('#pulse section #blank');
   await tap('copy');

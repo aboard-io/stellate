@@ -1,5 +1,5 @@
 # @icon rx:TRIPWIRE
-# @about Gate the first half, chop the third beat and cut the fourth.
+# @about Listen for the gate, then a burst of short repeats and a sudden silence.
 # @pad 20 t0 rx:TRIPWIRE
 section.transition k=here.section mode="TRIPWIRE" steps=[
   {op: "GATE", parts: 2},

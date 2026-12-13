@@ -51,7 +51,7 @@ const MASTER = [{ k: 'MASTER', name: 'OUT', col: 'g3' }, { k: 'RETURNA', name: '
 /** @type {[string, string, string, string][]} */
 const REMIX = M.TRANSITIONS.map(t => [t.name, t.pad, t.colour, t.tip]);
 const SLICES = ['SHRINK', '1/4', '1/8', '1/16', '1/32'];
-const LENS = ['1/4', '1/2', '1', '2', '4', '8'], LEN_BARS = [0.25, 0.5, 1, 2, 4, 8];
+const LENS = ['1/4', '1/2', '1', '2', '4', '8'], LEN_BARS = M.REMIX_BARS;
 const RX = () => U.perform.remix;
 function remixStop() { const x = RX(); x.mode = null; L.api('remixStop'); L.api('stutter', false, 2, x.mix); }
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()); // (the toolkit's K.now)

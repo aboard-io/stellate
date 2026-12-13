@@ -140,6 +140,12 @@ try {
   assert.deepEqual(await p.evaluate(()=>S88.song.tracks.slice(0,3).map(t=>t.patterns.length)),[1,1,1]);
   await tap('undo');await tap('section0');await tap('transition');await tap('tx1');await tap('length0');
   assert(await p.evaluate(()=>S88.song.sections[0].transition?.mode===S88.REMIX_MODES[0]));
+  assert.match(await p.locator('#section0').getAttribute('aria-label'),/STUTTER .*Bar 7, beat 4/);
+  const savedSections=await p.evaluate(()=>JSON.stringify(S88.song.sections));
+  await tap('hearEnding');
+  await wait(()=>S88.transport.posSteps>=80 && S88.status.remix?.state==='ARMED');
+  await tap('play');
+  assert.equal(await p.evaluate(()=>JSON.stringify(S88.song.sections)),savedSections);
   await tap('transition');
   for(const name of ['ACID','ACID 2']) {
     await tap('save');

@@ -215,7 +215,7 @@ function draw(r) {
     const tr=s.sections[k].transition, choices=window.S88App.transitionChoices(k);
     /** @type {MenuItem[]} */
     const items=[{sep:true,label:'TRANSITION OUT'},...choices.modes];
-    if (tr) items.splice(1, 0, { cmd: 'spl.open', args: { name: 'transitions/' + (tr.steps ? 'current' : tr.mode.toLowerCase().replace(/ /g, '-')) }, label: 'EDIT SPL', icon: 'pencil' });
+    if (tr) items.splice(1, 0, window.S88App.transitionWindow(k).hear, { cmd: 'spl.open', args: { name: 'transitions/' + (tr.steps ? 'current' : tr.mode.toLowerCase().replace(/ /g, '-')) }, label: 'EDIT SPL', icon: 'pencil' });
     if (tr) items.push({sep:true,label:'OVER THE LAST'},...choices.lengths);
     items.unshift({cmd:'section.launch',args:{k},label:'PLAY FROM HERE',icon:'play'},
       {cmd:'scene.rename',args:{i:E.sceneIndex(s,s.sections[k].scene)},label:'RENAME SCENE',icon:'rename'});
@@ -261,13 +261,14 @@ function draw(r) {
   // the transition track: each section's TRANSITION over its last bars, into the next; a click on a section's place in
   // it picks one, its length, or none
   if (!perf) {
-    const ty = y, th = 16, LB = [0.25, 0.5, 1, 2, 4, 8];
+    const ty = y, th = 16;
     G.fill(gx, ty, gw, th, 'g2'); G.clip(gx, ty, gw, th);
     s.sections.forEach((x, k) => {
       const end = starts[k] + x.bars * (x.repeat || 1), xe = bx(end) - 1; if (xe < gx || bx(starts[k]) > gx + gw) return;
       const tr = x.transition;
       if (!tr) { if (K.over(bx(Math.max(starts[k], end - 1)), ty, bw, th)) { G.fill(xe - 14, ty + 3, 12, th - 6, 'g4'); K.label('song.txadd' + k, xe - 11, ty + th / 2, 10, '+', 'g11', 'small'); } return; }
-      const len = Math.min(LB[Math.max(0, M.REMIX_LENGTHS.indexOf(tr.length))] || 1, x.bars * (x.repeat || 1)), x0 = bx(end - len) + 1, w0 = xe - x0;
+      const len = window.S88App.transitionWindow(k,starts[k]).span, x0 = bx(end - len) + 1, w0 = xe - x0;
+      if (!len) { G.icon('rx:SPLICER',xe-13,ty+2,'g7',null,12); return; }
       G.fill(x0, ty + 2, w0, th - 4, 'amber'); G.frame(x0, ty + 2, w0, th - 4, 'black');
       for (let q = 0; q < Math.min(6, Math.floor(w0 / 8)); ++q) G.fill(xe - 4 - q * 6, ty + 5, 1, th - 10, 'amberd'); // (a ramp into the next section)
       const ic = (tr.source && window.S88App.splIcon(tr.source)) || window.S88App.txIcon(tr.mode); if (w0 >= 18) G.icon(ic, x0 + 3, ty + 2, 'ink', null, 12);

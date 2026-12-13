@@ -838,6 +838,7 @@ interface S88ScreenApi {
 }
 
 interface S88AppApi {
+  transitionWindow(k:number,start?:number):{cue:number;span:number;where:string;hear:{cmd:string;args:{bar:number};label:string;icon:string;tip:string}};
   transitionChoices(k:number):{modes:TransitionChoice[];lengths:TransitionChoice[]};
   txIcon(mode: string): string;
   loopsWanted(): SongLoop[];

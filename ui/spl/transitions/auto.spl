@@ -1,5 +1,5 @@
 # @icon rx:AUTO REMIX
-# @about Try another seed to hear a different sequence of moves, one per bar.
+# @about Listen for a different move each bar. Which one changes the pulse?
 # @pad 13 plus rx:AUTO REMIX
 section.transition k=here.section mode="AUTO" steps=[
   {op: "AUTO", parts: 1}

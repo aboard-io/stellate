@@ -85,7 +85,6 @@ A.listenTransition = async draft => {
   const src = U.spl.src, k = U.arrange.at | 0, section = M.song.sections[k];
   const parsed = P.parse(src);
   if (!section || !A.transitionScript(parsed)) return;
-  const tr = section.transition, E = window.S88Edits;
   const found = /** @type {SplTransition[]} */ ([]);
   const literal = P.transition(parsed);
   if (draft) {
@@ -105,9 +104,7 @@ A.listenTransition = async draft => {
     if (!C.when('section.transition',{...found[0],k})) { Host.say('Check the transition steps and parts.'); return; }
     heard = {src,section,score:found[0]};
   }
-  const bars = A.performParts.LEN_BARS[M.REMIX_LENGTHS.indexOf(tr?.length || '1 BAR')] || 1;
-  // Feed the rolling audio buffer before a reverse, shuffle or repeat.
-  const bar = Math.max(E.sectionStart(M.song,k),E.sectionStart(M.song,k+1)-Math.ceil(bars)-1);
+  const bar=A.transitionWindow(k).cue;
   A.transport({type:'LOCATE',bar,preview:found[0]?.steps});
   Host.say((draft ? 'Draft' : 'Song') + ' from bar ' + (bar+1));
 };

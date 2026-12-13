@@ -719,20 +719,21 @@ M.TRANSITIONS = [
   {"name":"ECHO OUT","icon":"rx:ECHO OUT","pad":"rx:ECHO OUT","colour":"t4","tip":"Follow the last sound as its echoes fade into the next section."},
   {"name":"FILTER DROP","icon":"rx:FILTER DROP","pad":"rx:FILTER DROP","colour":"t5","tip":"Follow the high notes as they fade. They come back on beat one."},
   {"name":"PICKUP","icon":"rx:PICKUP","pad":"rx:PICKUP","colour":"t6","tip":"Echoes the last 1/16 of the bar, then plays on."},
-  {"name":"AUTO","icon":"rx:AUTO REMIX","pad":"rx:AUTO REMIX","colour":"plus","tip":"Try another seed to hear a different sequence of moves, one per bar."},
+  {"name":"AUTO","icon":"rx:AUTO REMIX","pad":"rx:AUTO REMIX","colour":"plus","tip":"Listen for a different move each bar. Which one changes the pulse?"},
   {"name":"CHOPPER","icon":"rx:CHOPPER","pad":"rx:CHOPPER","colour":"t0","tip":"Listen for short repeats, gaps and changes of pitch on the beat."},
-  {"name":"SPLICER","icon":"rx:SPLICER","pad":"rx:SPLICER","colour":"t2","tip":"Record a bar and cut it into slices. Use Edit to place them or change the seed."},
+  {"name":"SPLICER","icon":"rx:SPLICER","pad":"rx:SPLICER","colour":"t2","tip":"Listen for pieces of the previous bar returning in a different order."},
   {"name":"BRAKE","icon":"rx:BRAKE","pad":"rx:BRAKE","colour":"t4","tip":"Slow the tape for three parts, then leave the last part silent."},
   {"name":"BOUNCE","icon":"rx:BOUNCE","pad":"rx:BOUNCE","colour":"t2","tip":"Answer half speed with double speed, twice."},
-  {"name":"BACKSPIN","icon":"rx:BACKSPIN","pad":"rx:BACKSPIN","colour":"t6","tip":"Scratch the first beat, then spin the rest backwards."},
+  {"name":"BACKSPIN","icon":"rx:BACKSPIN","pad":"rx:BACKSPIN","colour":"t6","tip":"Listen for a short scratch before the sound runs backwards."},
   {"name":"VAPOUR","icon":"rx:VAPOUR","pad":"rx:VAPOUR","colour":"t5","tip":"Close the filter and let a dotted echo hang in the air."},
-  {"name":"TRIPWIRE","icon":"rx:TRIPWIRE","pad":"rx:TRIPWIRE","colour":"t0","tip":"Gate the first half, chop the third beat and cut the fourth."},
+  {"name":"TRIPWIRE","icon":"rx:TRIPWIRE","pad":"rx:TRIPWIRE","colour":"t0","tip":"Listen for the gate, then a burst of short repeats and a sudden silence."},
   {"name":"RATCHET","icon":"rx:RATCHET","pad":"rx:RATCHET","colour":"t1","tip":"Go from half speed to a tightening drum roll."},
-  {"name":"TAKEOFF","icon":"rx:TAKEOFF","pad":"rx:TAKEOFF","colour":"t3","tip":"Start the tape, double the speed and throw the last beat into echo."},
-  {"name":"BREATH","icon":"rx:BREATH","pad":"rx:BREATH","colour":"t7","tip":"Leave a gap on beat three. Listen for the pickup into the next bar."},
+  {"name":"TAKEOFF","icon":"rx:TAKEOFF","pad":"rx:TAKEOFF","colour":"t3","tip":"Hear the tape speed up, jump to double time and end in an echo."},
+  {"name":"BREATH","icon":"rx:BREATH","pad":"rx:BREATH","colour":"t7","tip":"Listen for a gap just after halfway, then a pickup into the next bar."},
 ];
 M.REMIX_MODES = M.TRANSITIONS.map(t => t.name);
 M.REMIX_LENGTHS = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS', '8 BARS'];
+M.REMIX_BARS = [0.25, 0.5, 1, 2, 4, 8];
 M.REMIX_QUANTS = ['NOW', '1/16', 'BEAT', 'BAR', 'END'];   // when it starts (and, held, when it ends); END: up to the scene's end
 M.REMIX_SLICES = ['SHRINK', '1/4', '1/8', '1/16', '1/32']; // STUTTER's slice (SHRINK: 1/4 -> 1/32 over the length); SHUFFLE: 1/8 or 1/16
 M.REMIX_CURVES = ['LIN', 'EXP'];                           // SLOWDOWN and SPEED UP

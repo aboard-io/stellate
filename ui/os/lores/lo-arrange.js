@@ -67,7 +67,7 @@ function song(r, p) {
       if (k === now) G.icon('play', cx + 3, y + 7, ghost ? 'white' : 'ink');
       K.elide(nid + '.n', cx + (k === now ? 17 : 5), y + 13, cw - (k === now ? 21 : 9), (k + 1) + '  ' + sceneName(k), ghost ? 'white' : 'ink', 'small');
       K.region(cx,y,cw,26,{id:nid,cursor:'finger',cmd:'lo.sheet',args:{kind:'sceneActions',k},
-        cmds:['section.select','lo.view','section.launch','section.transition','section.txLen'],
+        cmds:['section.select','lo.view','section.launch','arrange.locate','section.transition','section.txLen'],
         tip:sceneName(k)+(ghost?', a linked repeat':'')+'. Tap for transitions, playback and editing.',
         click:(mx,my,dd)=>{
           if (dd?.moved) return;
@@ -96,7 +96,7 @@ LO.SHEETS.sceneActions=({k})=>{
     {cmd:'section.launch',args:{k},icon:'play',label:'PLAY FROM HERE'},
     {cmd:'lo.view',args:{page:'arrange',v:'section'},icon:'pencil',label:'EDIT SECTION'},
     {head:'TRANSITION OUT'},
-    ...(tr?[{cmd:'lo.sheet',args:{kind:'sceneLength',k},label:'LENGTH',hint:tr.length}]:[]),
+    ...(tr?[window.S88App.transitionWindow(k).hear,{cmd:'lo.sheet',args:{kind:'sceneLength',k},label:'LENGTH',hint:tr.length}]:[]),
     ...choices.modes
   ]};
 };
@@ -171,7 +171,7 @@ LO.SHEETS.scene = sh => { const sc = M.song.scenes[sh.i]; if (!sc) return { titl
     { label: 'ANOTHER COLOUR', icon: 'fill', cmd: 'scene.color', args: { i } }, { label: 'DELETE', icon: 'trash', cmd: 'scene.delete', args: { i } }] }; };
 
 LO.add({ key: 'arrange', name: 'ARRANGE', icon: 'pSong', tab: 'arrange', hi: 'arrange',
-  views: [{ key: 'song', name: 'SONG', covers: ['section.add', 'section.append', 'section.copy', 'section.ghost', 'section.unlink', 'section.remove', 'section.move', 'section.bars', 'section.select', 'section.launch', 'section.transition', 'section.txLen'] },
+  views: [{ key: 'song', name: 'SONG', covers: ['section.add', 'section.append', 'section.copy', 'section.ghost', 'section.unlink', 'section.remove', 'section.move', 'section.bars', 'section.select', 'section.launch', 'arrange.locate', 'section.transition', 'section.txLen'] },
     { key: 'section', name: 'SECTION', covers: ['section.*', 'cell.set', 'cell.pad', 'cell.editNotes', 'cell.copyNotes', 'cell.newNotes', 'scene.rename', 'scene.color', 'scene.delete', 'scene.prog', 'lo.alone'] },
     { key: 'scenes', name: 'SCENES', covers: ['scene.launch', 'scene.capture', 'scene.rename', 'scene.color', 'scene.delete', 'section.append'] }],
   draw(r, p) { const v = LO.viewOf('arrange'); if (v === 'section') section(r, p); else if (v === 'scenes') scenes(r, p); else song(r, p); } });
