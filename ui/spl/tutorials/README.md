@@ -11,6 +11,22 @@ watch("track.select", "Select the third track.", {args: {t: 2}})
 
 Change `t` and the guide moves its highlight, correction and touch prompt together. The first track is 0. A track step inherits the opening page unless you give it its own. On Notes the guide supplies a touch prompt automatically. Add `done` to name something worth listening for after the player chooses the track.
 
+To teach independent loop lengths, name the pattern and the target step count.
+
+```spl
+tutorial("A shorter loop", {page: "notes"})
+watch("pattern.len", "Set STEPS to 12 on the third track.", {
+  part: {k: 0, t: 2},
+  args: {value: 12}
+})
+```
+
+The guide checks the third track in the first section. On the small display,
+tap the guide to open **Pattern** and enter the length on the keypad.
+Changing another pattern prompts Undo. Setting the right pattern to 13
+asks for one step less. The guide follows Undo and Redo. Add
+`separate: true` inside `part` if this section needs its own copy.
+
 To teach copying, watch `cell.copyNotes` with `args: {k: 2, t: 2}` for the third section and third track. The guide distinguishes opening the original, starting empty and copying the notes. If an edit changes a shared pattern, it counts the affected sections. The Undo highlight follows the actual edit and disappears when another edit takes its place. See [The Return](return.spl) for the following drawing step with `separate: true`.
 
 Press **Tab** inside the first quoted word of `watch` to complete a command name. The editor shows its argument names as you type the options. It checks the keys in `args` and `try` before the guide opens.

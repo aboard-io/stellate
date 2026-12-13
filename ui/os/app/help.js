@@ -207,6 +207,16 @@ window.S88Doc.listeners.push((why,ops,recorded)=>{
   const attempt=pendingCell, step=H.step();
   pendingCell=null;
   if (why!=='user' || !step) return;
+  if (step.cmd==='pattern.len' && step.part) {
+    const {k,t}=step.part, song=window.S88.song;
+    const target=window.S88Edits.sceneOf(song,k)?.pats[t];
+    for (const {path:[root,track,patterns,p,key]} of recorded) {
+      if (root!=='tracks' || patterns!=='patterns' || key!=='len') continue;
+      if (track!==t || p!==target) corrections.set(recorded[0],'Wrong pattern. Undo.');
+      else if (step.part.separate && A.patternPlaces(song,t,target).length>1)
+        corrections.set(recorded[0],'Shared pattern. Undo.');
+    }
+  }
   const target=step.cmd==='cell.copyNotes'?step.args:step.part?.separate?step.part:null;
   if (target && typeof target.k==='number' && typeof target.t==='number') {
     const p=window.S88Edits.sceneOf(window.S88.song,target.k)?.pats[target.t];
@@ -271,6 +281,12 @@ H.arrangeGoal=()=>{
   const latest=window.S88Doc.history.at(-1);
   const correction=latest && corrections.get(latest.ops[0]);
   if (correction) return {ready:false,hint:correction,undo:true};
+  if (s.cmd==='pattern.len' && s.part && typeof s.args?.value==='number') {
+    if (H.partAction(s.part)) return {ready:false,hint:''};
+    const len=C.ctx().pat.len, delta=s.args.value-len;
+    const hint=Math.abs(delta)+(Math.abs(delta)===1?' step':' steps')+(delta>0?' longer.':' shorter.');
+    return {ready:!delta,hint:delta?hint:''};
+  }
   const {k,t,p,bars}=s.args || {};
   if (typeof k==='number') {
     if (s.cmd==='cell.copyNotes' && typeof t==='number' && copied?.step===s) {
@@ -388,6 +404,10 @@ C.watchers.push((id, args) => {
   if (!s || id.startsWith('tutorial.')) return;
   if (watchInsert(s,id,args) || watchCell(s,id,args)) return;
   if (s.page==='arrange' && (id==='go.arrange' || id==='edit.undo')) U.help.mistake='';
+  if (s.cmd==='pattern.len' && s.part) {
+    if (id==='pattern.len') U.help.started=Host.now();
+    return;
+  }
   if (s.part?.check) {
     if (id==='note.add' || id==='note.edit') {
       U.help.started=Host.now();

@@ -63,6 +63,10 @@ LO.tutorial = (x,y,w,h) => {
   else if (s.page && s.page!=='vid') {
     actions.push(['lo.view',{page:s.page,v:s.page==='notes'?'grid':s.page==='files'?'disks':'song'}]);
     if (s.cmd==='track.select') actions.push(['lo.sheet',{kind:'tracks'}]);
+    if (s.cmd==='pattern.len') {
+      if (repair && s.part) actions.push([repair,{k:s.part.k,t:s.part.t}]);
+      actions.push(['lo.view',{page:'notes',v:'pattern'}]);
+    }
     if (s.cmd==='note.add') {
       if (repair && s.part) actions.push([repair,{k:s.part.k,t:s.part.t}]);
       actions.push(['roll.draw',{}]);

@@ -1102,6 +1102,13 @@
           (opts.try && inspect?.(id,Object.keys(opts.try),'try'));
         if (error) throw spErr(line,error);
         if (has && !has(id)) throw spErr(line,'Unknown command '+id);
+        if (id==='pattern.len' && opts.part) {
+          const length=opts.args?.value;
+          if (!Number.isInteger(length) || length<1 || length>64)
+            throw spErr(line,'Give pattern.len a value from 1 to 64 steps in args.');
+          opts.page ??= 'notes';
+          opts.touch ??= ['TRACK '+(opts.part.t+1),'Set STEPS to '+length+'.'];
+        }
         if (opts.steps) {
           const {track,count}=opts.steps;
           if (!['step.gate','step.pitch','step.slide','step.accent'].includes(id) ||

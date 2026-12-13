@@ -349,6 +349,45 @@ module.exports = (H, assert) => {
       C.exec('step.accent',{s:1}); assert(!guide.stepReady());
     } finally { C.exec('tutorial.stop'); V.setSong(song); V.selectTrack(track); }
   };
+  T['help: Minuet checks the length of the requested instrument and follows Undo'] = async () => {
+    await ready();
+    const original=V.clone(M.song), track=U.track;
+    try {
+      const watch='tutorial("Length", {})\nwatch("pattern.len","Set Steps.",{part:{k:0,t:2},args:{value:12}})';
+      assert(A.splInspect(watch).ok);
+      for(const bad of ['0','65','1.5']) assert.match(A.splInspect(watch.replace('12',bad)).error,/1 to 64/);
+      C.exec('song.init',{},{confirmed:true});
+      C.exec('tutorial.start',{key:'minuet'});
+      while (A.help.step() && A.help.step().cmd!=='pattern.len') C.exec('tutorial.skip');
+      H.page('notes'); C.exec('track.select',{t:0});
+      C.exec('pattern.len',{value:12}); H.frames(2);
+      assert(!A.help.stepReady());
+      assert(A.help.arrangeGoal().undo);
+      assert(H.texts.some(x=>x.s.includes('Wrong pattern')));
+      C.exec('edit.undo'); H.frames(2);
+      assert(!A.help.arrangeGoal().undo);
+      H.clickId('tut.go'); H.frames(2);
+      assert.strictEqual(U.track,2);
+      C.exec('pattern.len',{value:13}); H.frames(2);
+      assert.strictEqual(A.help.arrangeGoal().hint,'1 step shorter.');
+      C.exec('pattern.len',{value:12}); H.frames(2);
+      assert(A.help.stepReady());
+      C.exec('edit.undo'); assert(!A.help.stepReady());
+      C.exec('edit.redo'); assert(A.help.stepReady());
+      lints('length correction');
+      for (const t of [3,1]) {
+        do { C.exec('tutorial.skip'); } while (A.help.step() && A.help.step().cmd!=='pattern.len');
+        H.frames(2);
+        assert.strictEqual(A.help.step().part.t,t);
+        assert(!A.help.stepReady(),'the last instrument already has 12 steps');
+        H.clickId('tut.go'); H.frames(2);
+        assert.strictEqual(U.track,t);
+        C.exec('pattern.len',{value:12}); H.frames(2);
+        assert(A.help.stepReady());
+      }
+      assert.deepEqual(M.song.tracks.slice(0,4).map(t=>t.patterns[0].len),[16,12,12,12]);
+    } finally { C.exec('tutorial.stop'); V.setSong(original); V.selectTrack(track); }
+  };
   T['help: each tutorial, played step by step, makes its song'] = async () => {
     await ready();
     assert.ok(A.help.tuts.length >= 3, 'three first songs');

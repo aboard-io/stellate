@@ -88,6 +88,29 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(help.drumGoal().missing,[s.hits.at(-1)]);
     } finally { C.exec('tutorial.stop'); V.setSong(original); V.selectTrack(track); }
   });
+  T['lo-res: a length watch opens the requested pattern and checks the keypad edit'] = () => lores(async () => {
+    const original=V.clone(M.song), track=U.track, help=window.S88App.help;
+    await help.load();
+    try {
+      C.exec('song.init',{},{confirmed:true});
+      const step=help.tuts.find(t=>t.key==='minuet').steps.find(s=>s.cmd==='pattern.len');
+      help.preview({key:'length',title:'STEPS',page:'notes',steps:[step]});
+      V.selectTrack(0); H.frames(2);
+      tapId('lo.t.step');
+      assert.strictEqual(U.track,2);
+      assert.strictEqual(U.lo.view.notes,'pattern');
+      const set=n=>{
+        const field=K.hits.find(h=>h.cmd==='pattern.len');
+        assert(field,K.hits.map(h=>h.id).join(' '));
+        tapId(field.id);
+        tapId('lo.np.1'); tapId('lo.np.'+n); tapId('lo.np.OK');
+      };
+      set(3); assert(!help.stepReady());
+      assert(H.texts.some(t=>t.s==='1 step shorter.'));
+      set(2); assert(help.stepReady());
+      tapId('lo.t.undo'); assert(!help.stepReady());
+    } finally { C.exec('tutorial.stop'); V.setSong(original); V.selectTrack(track); }
+  });
   T['lo-res: The Return by touch, from Help through the ending and Save As'] = () => lores(async () => {
     const original=V.clone(M.song), help=window.S88App.help, {zoom,sx}=U.lo;
     await help.load();

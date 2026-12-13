@@ -271,6 +271,7 @@ V.tutorialFocus=(y,w,top)=>{
   const target=s && !K.dialog && !U.lo?.sheet && (arrange?.rect || K.hits.find(h=>{
     if (h.y<top || h.y+h.h>y+(top?4:0) || h.id.startsWith('tut.')) return false;
     if (undo) return h.cmd==='edit.undo';
+    if (s.cmd==='pattern.len' && s.part && H.partAction(s.part)) return false;
     if (tool) return h.id===tool.focus;
     if (steps) return h.id===steps.focus;
     if (goal) return h.id===(!top?'dg.grid':U.lo.page?'lo.n.pgL':U.lo.dtool?'lo.n.tool':

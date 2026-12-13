@@ -35,10 +35,11 @@ watch("preset.load", "Open PRESET on SOUND and pick HARPSICHORD, under KEYS.", {
   miss: "Choose HARPSICHORD."
 })
 
-watch("pattern.len", "Set STEPS to 12. Each beat lasts four steps. Count three beats before the dance starts over.", {
+watch("pattern.len", "Set STEPS to 12 for the harpsichord. Each beat lasts four steps. How many beats make a turn?", {
   page: "notes",
+  part: {k: 0, t: 2},
   args: {value: 12},
-  miss: "Use 12 steps for three beats."
+  done: "Three beats of four steps. The grid now fits one turn of the dance."
 })
 
 watch("note.add", "Choose a pitch for each beat. Does the phrase sound different when the last note rises?", {
@@ -61,8 +62,9 @@ watch("preset.load", "Open PRESET on SOUND and pick STRING SECTION, under STRING
 
 watch("pattern.len", "On NOTES, set STEPS to 12 here too, so the strings play in three.", {
   page: "notes",
+  part: {k: 0, t: 3},
   args: {value: 12},
-  miss: "Use 12 steps for three beats."
+  done: "The strings now start each turn with the harpsichord."
 })
 
 watch("note.add", "Hold one string note under all three beats. Listen for the keys moving above it.", {
@@ -85,8 +87,9 @@ watch("preset.load", "Open PRESET on SOUND and pick CELLO, under STRINGS.", {
 
 watch("pattern.len", "On NOTES, set STEPS to 12 for the cello too.", {
   page: "notes",
+  part: {k: 0, t: 1},
   args: {value: 12},
-  miss: "Use 12 steps for three beats."
+  done: "All three parts now return together every 12 steps."
 })
 
 watch("note.add", "Play one low note per beat. Try repeating a pitch so you can hear the pulse clearly.", {
