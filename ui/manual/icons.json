@@ -83,6 +83,8 @@
 {"name":"noteQuantise","is":"three notes aligned to the grid"},
 {"name":"noteSplit","is":"a blade dividing one long note into two"},
 {"name":"noteJoin","is":"two touching notes joined into one long note"},
+{"name":"noteLower","is":"a note moving down a semitone"},
+{"name":"noteRaise","is":"a note moving up a semitone"},
 {"name":"noteHit","is":"a drum pad struck by a stick"},
 {"name":"noteVelocity","is":"three rising bars for the strength of a hit"},
 {"name":"noteTie","is":"two steps held together under one arc"},
@@ -304,4 +306,8 @@
 {"name":"lowcut","is":"the high-pass curve on a screen, the lows rolled off: LOW CUT"},
 {"name":"budget","is":"a strip of slots, most of them taken: the chip budget"},
 {"name":"windowClose","is":"close this view"},
-{"name":"allColumns","is":"show every section in columns"}]}]
+{"name":"allColumns","is":"show every section in columns"},
+{"name":"stepNarrow","is":"narrower steps"},
+{"name":"stepWiden","is":"wider steps"},
+{"name":"rowShorten","is":"shorter rows"},
+{"name":"rowHeighten","is":"taller rows"}]}]

@@ -10,7 +10,34 @@ function accent(p,n,all) {
   }
   return p;
 }
+// Keep pitch edits distinct from changes to the size of the grid.
+function pitch(p,n,up) {
+  const a=['..##..','.####.','######','######','..##..','..##..','..##..','..##..'];
+  if (!up) a.reverse();
+  if (n===12) return p.rect(3,1,2,9,'#').bits(0,7,['.####','#####','####.']).bits(6,2,a);
+  p.rect(7,2,3,17,'#').bits(1,15,['...######','..#######','.########','#########','########.','#######..','.####....']);
+  return p.bits(11,4,a.flatMap(row=>Array(2).fill(row.replace(/./g,'$&$&'))));
+}
+function zoom(p,n,vertical,plus) {
+  const k=n/12, inset=k-1;
+  const arrow=['..##....##..','.###....###.','############','############','.###....###.','..##....##..'];
+  arrow.forEach((row,y)=>[...row].forEach((bit,x)=>{
+    if (bit==='.') return;
+    const along=Math.round(inset+x*(n-2*inset-k)/11), across=inset+k*y-Math.round(y*inset/5);
+    p.rect(vertical?across:along,vertical?along:across,k,k,'#');
+  }));
+  const x=vertical?7*k-inset:3*k, y=vertical?3*k:7*k-inset;
+  p.rect(x,y+2*k+(plus?0:inset),vertical?5*k:6*k,2*k,'#');
+  if (plus) p.rect(x+2*k,y,2*k,5*k,'#');
+  return p;
+}
 export const icons = {
+  noteLower: { preferred:true, is:'a note moving down a semitone', 12:p=>pitch(p,12,false), 24:p=>pitch(p,24,false) },
+  noteRaise: { preferred:true, is:'a note moving up a semitone', 12:p=>pitch(p,12,true), 24:p=>pitch(p,24,true) },
+  stepNarrow: { preferred:true, is:'narrower steps', 12:p=>zoom(p,12,false,false), 24:p=>zoom(p,24,false,false) },
+  stepWiden: { preferred:true, is:'wider steps', 12:p=>zoom(p,12,false,true), 24:p=>zoom(p,24,false,true) },
+  rowShorten: { preferred:true, is:'shorter rows', 12:p=>zoom(p,12,true,false), 24:p=>zoom(p,24,true,false) },
+  rowHeighten: { preferred:true, is:'taller rows', 12:p=>zoom(p,12,true,true), 24:p=>zoom(p,24,true,true) },
   noteHit: { preferred:true, is:'a drum pad struck by a stick',
     12:p=>p.rect(0,7,12,4,'#').rect(3,8,6,1,'.').bits(4,0,['.....##','....##.','...##..','..##...','###....','##.....']),
     24:p=>p.rect(2,14,20,8,'#').rect(5,16,14,2,'.').poly([[9,10],[19,1],[22,4],[11,12]],'#').rect(7,8,5,5,'#')

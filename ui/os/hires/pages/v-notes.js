@@ -318,10 +318,10 @@ function draw(r) {
   }
   // the zoom
   const zf = K.flow(c.x + c.w - (panel ? 236 : 0) - 4 * 21, ty + 26, 1), zy = ty + 26;
-  K.button('roll.zxo', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', args: { axis: 'x', d: -1 } });
-  K.button('roll.zxi', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', args: { axis: 'x', d: 1 } });
-  K.button('roll.zyo', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', args: { axis: 'y', d: -1 } });
-  K.button('roll.zyi', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', args: { axis: 'y', d: 1 } });
+  K.button('roll.zxo', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', label: '', args: { axis: 'x', d: -1 } });
+  K.button('roll.zxi', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', label: '', args: { axis: 'x', d: 1 } });
+  K.button('roll.zyo', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', label: '', args: { axis: 'y', d: -1 } });
+  K.button('roll.zyi', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', label: '', args: { axis: 'y', d: 1 } });
   // the pattern's mangles, then the notes, then velocity and the lanes
   // a singing track: WORDS (a menu), and the word picked (its sounds, where they came from, how early, SAY IT AS) in place
   // of the mangles' chain while it is picked
@@ -777,7 +777,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
       short:k=>G.fit(opts[k]?.label || 'LANES',width-20,'small'),set:k=>C.exec('lane.tab',{j:k})});
   }
   K.menuButton('lane.add', f.take(56), y0, 56, 18, { cmd: 'menu.laneAdd', menuW: 220, items: () => destItems(C.ctx(), 'lane.add', {}) });
-  K.button('lane.zo', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', args: { d: -1 } }); K.button('lane.zi', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', args: { d: 1 } });
+  K.button('lane.zo', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', label: '', args: { d: -1 } }); K.button('lane.zi', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', label: '', args: { d: 1 } });
   // the tools for the tab
   const y1 = y0 + 21, g = K.flow(x0, y1, 3), A = { j };
   if (j >= 0) {

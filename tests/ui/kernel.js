@@ -944,7 +944,14 @@ module.exports = (H, assert) => {
   T['notes: zoom along time and pitch, and scroll the steps'] = async () => {
     H.page('notes'); U.roll.zx = 0; U.roll.zy = 0; U.roll.fold = 0; V.selectTrack(M.song.tracks.findIndex(x => x.mode === 0)); H.page('notes');
     const w0 = H.hit('roll.grid').w / V.pattern().len, k0 = K.hits.filter(h => /^roll\.key/.test(h.id)).length;
-    C.exec('roll.zoom', { axis: 'x', d: 1 }); C.exec('roll.zoom', { axis: 'y', d: 1 }); H.page('notes');
+    const pair = (cmd, axis) => [-1,1].map(d => C.iconOf(cmd, { axis, d }));
+    assert.deepStrictEqual(pair('roll.zoom','x'), ['stepNarrow','stepWiden']);
+    assert.deepStrictEqual(pair('roll.zoom','y'), ['rowShorten','rowHeighten']);
+    assert.deepStrictEqual(pair('lane.zoom'), pair('roll.zoom','y'));
+    assert.deepStrictEqual(pair('notes.transpose'), ['noteLower','noteRaise']);
+    const before = json(V.pattern().notes);
+    H.clickId('roll.zxi'); H.frames(1); H.clickId('roll.zyi'); H.page('notes');
+    assert.strictEqual(json(V.pattern().notes), before);
     const k1 = K.hits.filter(h => /^roll\.key/.test(h.id)).length;
     assert(k1 < k0, 'taller rows: fewer of them'); assert(U.roll.zx === 1);
     C.exec('roll.scrollx', { by: 4 }); assert.strictEqual(U.roll.xs, 4); void w0;
@@ -1462,7 +1469,7 @@ module.exports = (H, assert) => {
   T['icons: transport and editing keep the authored shapes across button states and densities'] = async () => {
     const { pixmap, PACK, packOn, D } = G;
     try {
-      const keys = ['noteHit','noteVelocity','noteTie','noteSlide','noteAccent','noteAccentAll','mixMute', 'mixSolo', 'mixPre', 'mixPost', 'mixThrough', 'mixBypass', 'noteSelect', 'noteCopy', 'noteCut', 'notePaste', 'noteRepeat', 'noteFlip', 'noteReverse', 'noteQuantise', 'noteSplit', 'noteJoin', 'play', 'loop', 'stop', 'rec', 'metro', 'undo', 'redo', 'dup', 'plus', 'del', 'trash', 'pSong', 'pVid', 'full', 'quarterTurn', 'eqBands'];
+      const keys = ['noteLower','noteRaise','stepNarrow','stepWiden','rowShorten','rowHeighten','noteHit','noteVelocity','noteTie','noteSlide','noteAccent','noteAccentAll','mixMute', 'mixSolo', 'mixPre', 'mixPost', 'mixThrough', 'mixBypass', 'noteSelect', 'noteCopy', 'noteCut', 'notePaste', 'noteRepeat', 'noteFlip', 'noteReverse', 'noteQuantise', 'noteSplit', 'noteJoin', 'play', 'loop', 'stop', 'rec', 'metro', 'undo', 'redo', 'dup', 'plus', 'del', 'trash', 'pSong', 'pVid', 'full', 'quarterTurn', 'eqBands'];
       keys.push(...Object.keys(G.ICONS).filter(k => /^sh[A-Z]/.test(k)),
         'pickup', 'dropper', 'magnifier', 'filmFront', 'filmBehind', 'filmSetKey', 'filmDropKey', 'filmSprite');
       // Simulate a pack update adding every button, even drawings unique to Stellate today.

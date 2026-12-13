@@ -382,6 +382,12 @@ LO.SHEETS.word = () => {
   if (n) items.push({ label: 'PUT IT AWAY', icon: 'del', cmd: 'words.pick', args: { i: -1 } });
   return { title: n ? (word || x.w || 'A WORD').toUpperCase() + (x.ph ? '  ' + x.ph : '') : 'TAP A NOTE FOR ITS WORD', items };
 };
+// Transpose falls back to the whole pattern when the selection is empty.
+/** @param {number} d */
+function transposeButton(d) {
+  const scope = window.S88App.notesSel().length ? 'SEL' : 'ALL';
+  return { btn: { cmd:'notes.transpose', args:{ d }, label:scope+(d<0?' -1':' +1'), icon:C.iconOf('notes.transpose',{d}) } };
+}
 /** @param {Rect} r */
 function edit(r) {
   const x = r.x + 2, w = r.w - 4, n = window.S88App.notesSel().length, y1 = r.y + 1;
@@ -402,8 +408,8 @@ function edit(r) {
     { row: [B('sel.length', { dl: -1 }, 'SHORTER'), B('sel.length', { dl: 1 }, 'LONGER'), B('sel.move', { ds: 4, dn: 0 }, '+1 BEAT'), tool('sel.quantize', 'SNAP', 4)] },
     { row: [tool('sel.copy', 'COPY', 4), tool('sel.cut', 'CUT', 4), tool('sel.paste', 'PASTE', 4), tool('sel.dup', 'DUP', 4)] },
     { row: [tool('sel.delete', 'DELETE',5,'DEL'), tool('sel.flip', 'FLIP'), tool('sel.reverse', 'REVERSE',5,'REV'), tool('sel.split', 'SPLIT'), tool('sel.join', 'JOIN')] },
-    { row: [B('notes.transpose', { d: -1 }, 'TRANSPOSE', 'down'), B('notes.transpose', { d: 1 }, 'TRANSPOSE', 'up'), B('words.open', {}, 'LYRIC', 'pVoice')] },
-    { head: 'THE NOTES CHOSEN' },
+    { row: [transposeButton(-1), transposeButton(1), B('words.open', {}, 'LYRIC', 'pVoice')] },
+    { head: 'SELECTED NOTES' },
     { draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => LO.bar('lo.n.vel', xx, y, ww, h, { cmd: 'sel.velocity', args: {}, get: () => selAvg('v'), set: v => C.exec('sel.velocity', { v }), min: 1, max: 127, step: 1, def: 100, tip: C.tipOf('sel.velocity') }, 'VELOCITY', 'select') },
     { draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => LO.bar('lo.n.rvel', xx, y, ww, h, fieldBind('rv', 'RELEASE VEL', 0, 127), 'RELEASE VEL', 'select') },
     { draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => LO.bar('lo.n.chance', xx, y, ww, h, fieldBind('p', 'CHANCE', 0, 100), 'CHANCE', 'select') },
@@ -503,11 +509,11 @@ function pattern(r) {
   LO.form('lo.n.pt', { x: r.x + 2, y: r.y + 29, w: r.w - 4, h: r.h - 30 }, [
     { h: 34, row: [{ num: 'pattern.len', label: 'STEPS' }, { pick: 'track.div', label: 'A STEP IS' }] },
     { h: 34, row: [{ num: 'track.human', label: 'HUMAN' }, { num: 'track.groove', label: 'LATE' }] },
-    { head: tr.name + ': ITS PATTERNS' }, ...pats,
+    { head: tr.name + ' PATTERNS' }, ...pats,
     { row: [B('pattern.new', {}, 'NEW', 'plus'), B('pattern.dup', {}, 'DUPLICATE', 'dup'), B('pattern.clear', {}, 'INIT', 'init'), B('pattern.delete', {}, '', 'trash')] },
     { row: [B('lo.sheet', { kind: 'grooves' }, 'GROOVES', 'star'), B('groove.save', {}, 'SAVE AS GROOVE', 'save')] },
     { row: [B('library.open', {}, 'THE LIBRARY', 'pPattern'), B('library.keep', {}, 'KEEP IN LIBRARY', 'save')] },
-    drum ? null : { row: [B('notes.transpose', { d: -1 }, 'DOWN', 'down'), B('notes.transpose', { d: 1 }, 'UP', 'up'), B('track.snap', {}, 'SNAP TO SCALE', 'scale', { col: 'select' })] },
+    drum ? null : { row: [transposeButton(-1), transposeButton(1), B('track.snap', {}, 'IN SCALE', 'scale', { col: 'select' })] },
     drum ? null : { row: [{ pick: 'roll.fold', label: 'FOLD' }, { pick: 'roll.chord', label: 'DRAW' }] },
   ]);
 }
