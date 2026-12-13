@@ -316,6 +316,42 @@ module.exports = (H, assert) => {
       assert.strictEqual(Doc.history.length,history);
     } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['spl-editor: studio tool names, knob positions and preflight before song.init'] = async () => {
+    const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
+    const top='use "studios"\nsong.init\n', lead=top+'let loop = tool(0, "';
+    const tab=s=>A.splComplete(s,s.length), hint=s=>A.splCallHint(s,s.length);
+    try {
+      assert.strictEqual(tab(lead+'TAPE ').insert,'LOOP');
+      assert.strictEqual(tab(lead+'grain c').insert,'GRAIN CLOUD');
+      assert.strictEqual(tab(lead).list.length,10);
+      assert.match(hint(lead+'TAPE LOOP'),/LENGTH +AGAIN +TONE +MIX/);
+      assert.match(hint(lead+'TAPE LOOP", [max(1, 2), 5'),/2\/4 AGAIN +0 to 100 +Default 60/);
+      assert.match(hint(top+'tool(max(1,2), "PLATE", [\n  1, 2, 3, '),/4\/4 DISTANCE/);
+      for (const s of ['tool(0, "TAPE',top+'# tool(0, "TAPE',top+'say "tool(0, "TAPE',
+          top+'def tool(t,n,k)\n return k\nend\ntool(0, "TAPE'])
+        assert.strictEqual(tab(s).insert,'');
+      for (const [call,message] of [['TAPE LOPO", [])',/Did you mean TAPE LOOP/],
+          ['TAPE LOOP", [5, -2])',/2 is AGAIN/],['PLATE", [101])',/1 is DECAY/],
+          ['GRAIN CLOUD", [1,2,3,4,5])',/up to 4/]]) {
+        const src=lead+call, issue=A.splInspect(src);
+        assert.strictEqual(issue.line,3);
+        assert.match(issue.error,message);
+        const run=await A.splRun(src);
+        assert.strictEqual(run.cmds,0);assert.strictEqual(run.error,issue.error);
+      }
+      const badKnob=lead+'TAPE LOOP", [0, 101])';
+      assert.strictEqual(A.splCallHint(badKnob,badKnob.indexOf('101')+2),'','keep the error visible');
+      assert(A.splInspect(top+'let fx = "PLATE"\ntool(0, fx, [max(1,2)])').ok);
+      const src=fs.readFileSync(path.join(root,'spl','studios','tape-study.spl'),'utf8');
+      const a=src.indexOf('"TAPE LOOP"')+10;
+      const bad=src.slice(0,a-2)+'PO'+src.slice(a);
+      assert.match(A.splCallHint(bad,a),/Tab for TAPE LOOP/);
+      C.exec('spl.text',{value:bad}); H.frames(2); H.clickId('sp.src');
+      window.S88Text.goTo(K.edit,a); H.frames(2); H.key('Tab');
+      assert.strictEqual(K.edit.value,src);
+      assert.strictEqual(JSON.stringify(M.song),before);
+    } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['spl-editor: studio kit and voice names complete from the factory catalog'] = async () => {
     const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
     const src=fs.readFileSync(path.join(root,'spl','studios','acid.spl'),'utf8');

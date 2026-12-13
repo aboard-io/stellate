@@ -565,7 +565,9 @@ A.readStudio = async src => {
 // a run: what it ran, as one undo step labelled RUN
 /** @param {string} src */
 A.splRun = async src => {
-  const issue=src.includes('design.pixel') && window.S88Pix.inspectPictures(P.parse(src));
+  const parsedTools=src.includes('studios') || src.includes('design.pixel') ? P.parse(src) : null;
+  const issue=parsedTools && (A.studioToolIssue(parsedTools) ||
+    (src.includes('design.pixel') && window.S88Pix.inspectPictures(parsedTools)));
   if (issue) {
     Object.assign(U.spl,{line:issue.line,err:issue.error,ran:0,out:[]});
     return {ok:false,...issue,out:[],cmds:0,steps:0};

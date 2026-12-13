@@ -220,6 +220,35 @@ const STUDIOS = [
       { name: 'GRAIN KEYS', file: 'grain-keys', about: 'The choir from the keys as grains, a bell slowed, a bell scattered' }] },
 ];
 A.STUDIOS = STUDIOS;
+// A study can clear the song before it gets to its first tool. Check literal
+// calls first. Leave computed names and settings to the SPL interpreter.
+A.studioToolIssue=parsed=>{
+  if (!parsed.ok || !parsed.uses?.includes('studios') || parsed.defs?.tool) return null;
+  const tools=STUDIOS.flatMap(c=>c.tools);
+  const pending=[...(parsed.prog || []),...Object.values(parsed.defs || {})].reverse();
+  while (pending.length) {
+    const s=pending.pop();
+    for (const block of [s.no,s.yes,s.body]) if (Array.isArray(block))
+      for (let i=block.length-1;i>=0;i--) pending.push(block[i]);
+    if (s.e?.k!=='call' || s.e.f!=='tool') continue;
+    const [,name,settings]=s.e.args;
+    if (name?.k!=='lit' || typeof name.v!=='string') continue;
+    const tool=tools.find(t=>t.name===name.v.toUpperCase()), line=name.line || s.line;
+    if (!tool) {
+      const near=window.S88Spl.nearby(name.v,tools.map(t=>t.name));
+      return {line,error:'Unknown studio tool "'+name.v+'". '+(near?'Did you mean '+near+'?':'Press Tab inside the quotes to see the tools.')};
+    }
+    if (settings?.k!=='list') continue;
+    for (const [i,v] of settings.items.entries()) {
+      const at=v.line || settings.line || line;
+      if (i>=tool.knobs.length) return {line:at,error:tool.name+' takes up to '+tool.knobs.length+' settings in order. '+tool.knobs.join(', ')+'.'};
+      const n=v.k==='lit'?v.v:v.k==='neg' && v.a.k==='lit'?-v.a.v:undefined;
+      if (n!==undefined && (typeof n!=='number' || n<0 || n>100))
+        return {line:at,error:tool.name+' setting '+(i+1)+' is '+tool.knobs[i]+'. Use 0 to 100. The default is '+tool.defaults[i]+'.'};
+    }
+  }
+  return null;
+};
 /** a tool as a design's patch */
 A.studioGraph = (/** @type {StudioTool} */ f) => /** @type {MicroGraph} */ ({ knobs: f.knobs.slice(), defaults: f.defaults.slice(),
   nodes: f.nodes.map(([id, type, x, y, p]) => ({ id, type, x, y, p: Object.assign({}, p) })), wires: f.wires.map(([from, out, to, inp]) => ({ from, out, to, in: inp })) });

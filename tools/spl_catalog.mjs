@@ -16,6 +16,12 @@ for (const mod of ['micro','micro-pix','micro-note','spl','spl-mangle','spl-effe
   runInContext(read(filename), ctx, { filename });
 }
 
+// Read the same DSP patches as the player. No command host is needed.
+Object.assign(ctx.window,{S88App:{},S88State:{U:{}},S88C:{defs(){}}});
+const studioFile=join(ui,'os/app/studios.js');
+runInContext(read(studioFile),ctx,{filename:studioFile});
+const app=ctx.window.S88App;
+
 // Read literal data only. Never execute code from a contributed library.
 const paletteSource=ctx.window.S88Spl.parse(read(join(root,'libraries/palettes.spl')));
 const def=paletteSource.defs?.palettes;
@@ -36,6 +42,8 @@ for (const path of programs) {
   const fail = message => errors.push('ui/spl/' + path + ': ' + message);
   const parsed = ctx.window.S88Spl.parse(source);
   if (!parsed.ok) { fail('line ' + parsed.line + ' — ' + parsed.error); continue; }
+  const issue=app.studioToolIssue(parsed);
+  if (issue) fail('line '+issue.line+' — '+issue.error);
   for (const lib of parsed.uses) imports.push({ lib, fail });
   // The genre and preset builders own their display order and compiled data.
   if (kind === 'genres' || kind === 'presets') continue;
@@ -62,13 +70,14 @@ for (const path of programs) {
     if (!entry || entry.ps.length || entry.body.length!==1 || entry.body[0].k!=='return')
       throw Error('editorstudios() must return a literal list');
     const {cards}=ctx.window.S88Pix.literalArgs({cards:entry.body[0].e});
-    const expected=new Set(['tape','osc','grains','loss']);
+    const expected=new Set([...app.STUDIOS.map(c=>c.id),'loss']);
     for (const card of cards) {
       if (!expected.delete(card.id) || ![12,24].every(n=>artwork.iconSizes(card.icon).includes(n)) ||
           ![card.title,card.about].every(v=>typeof v==='string' && v.trim()) || card.title.length>12)
         fail('Check the editor studio id, title, description and 12/24 px icon for '+card.id);
       if (card.id!=='loss') {
         if (!Array.isArray(card.tools) || !card.tools.length) {fail('List chip tools for '+card.id);continue;}
+        const patches=app.STUDIOS.find(c=>c.id===card.id)?.tools || [];
         const names=new Set();
         for (const tool of card.tools) {
           const pair=(a,ok)=>Array.isArray(a) && a.length===2 && a[0]!==a[1] && a.every(ok);
@@ -77,6 +86,9 @@ for (const path of programs) {
               !short(tool.knob) || !pair(tool.labels,short) || !pair(tool.values,n=>Number.isInteger(n)&&n>=0&&n<=100) ||
               typeof tool.hint!=='string' || !tool.hint.trim() || tool.hint.length>160)
             fail('Check '+card.id+' tool '+tool?.name+' for a unique name, knob, two labels, two values (0 to 100) and a listening hint');
+          const patch=patches.find(p=>p.name===tool?.name);
+          if (!patch) fail('Unknown '+card.id+' tool "'+tool?.name+'". Choose '+patches.map(p=>p.name).join(', '));
+          else if (!patch.knobs.includes(tool.knob)) fail(tool.name+' has no knob "'+tool.knob+'". Choose '+patch.knobs.join(', '));
           names.add(tool?.name);
         }
       } else {

@@ -22,7 +22,9 @@ A.splInspect = (src, mode = 'script') => {
     else pixelHints.set(parsed,hints);
   }
   if (mode==='script' && parsed.ok) {
-    const guide=P.tutorial(parsed,'draft',host.has,host.inspect);
+    const problem=A.studioToolIssue(parsed);
+    if (problem) Object.assign(parsed,{ok:false,...problem});
+    const guide=parsed.ok && P.tutorial(parsed,'draft',host.has,host.inspect);
     if (guide && !guide.ok) Object.assign(parsed,guide);
     if (parsed.ok && parsed.uses?.includes('studio')) {
       const issue=A.studioIssue(parsed);
@@ -203,6 +205,50 @@ function studioPreset(src,caret) {
   return null;
 }
 
+// Read the unfinished tool call backwards. Commas in expressions such as
+// max(a,b), quoted text and comments do not advance the knob position.
+/** @param {string} src @param {number} caret */
+function toolArgument(src,caret,complete=false) {
+  const before=src.slice(0,caret);
+  if (!before.includes('studios') || !before.includes('tool')) return null;
+  const kinds=P.paint(before);
+  if (kinds[caret-1]===4) return null;
+  let depth=0, commas=0, start=0, k=-1;
+  for (let i=caret-1;i>=0;i--) {
+    if (kinds[i]===3 || kinds[i]===4) continue;
+    const ch=before[i];
+    if (')]}'.includes(ch)) {depth++;continue;}
+    if (!depth && ch===',') {commas++;start=i+1;}
+    if (!'([{'.includes(ch)) continue;
+    if (depth) {depth--;continue;}
+    if (ch==='[') {
+      if (complete || k>=0) return null;
+      k=commas;commas=0;continue;
+    }
+    if (ch!=='(' || !/(?:^|[^\w.])tool\s*$/.test(before.slice(0,i))) return null;
+    const scope=P.scope(before.slice(0,before.lastIndexOf('\n',i)+1));
+    if (!scope.imports.includes('studios') || scope.funcs.includes('tool')) return null;
+    if (commas!==(k<0?1:2)) return null;
+    const pattern=k<0?/^\s*"([^"\n]*)$/:/^\s*"([^"\n]*)"\s*,\s*\[/;
+    const name=pattern.exec(before.slice(start));
+    if (!name) return null;
+    const word=name[1], prefix=word.toUpperCase(), tools=A.STUDIOS.flatMap(c=>c.tools);
+    const tool=tools.find(t=>t.name===prefix);
+    if (k>=0) {
+      if (!tool) return null;
+      const hint=k>=tool.knobs.length ? tool.name+' has '+tool.knobs.length+' knobs' :
+        tool.name+'   '+(k+1)+'/'+tool.knobs.length+' '+tool.knobs[k]+'   0 to 100   Default '+tool.defaults[k];
+      return {word:'',hits:[],match:'',hint};
+    }
+    const names=tools.map(t=>t.name), hits=names.filter(n=>n.startsWith(prefix));
+    const match=hits.length?A.splCommonPrefix(hits):P.nearby(word,names);
+    const hint=tool?tool.name+'   '+tool.knobs.join('  '):
+      match && hits.length<=1?'Tab for '+match:'Tab   '+(hits.length?hits:names).join('  ');
+    return {word,hits,match,hint};
+  }
+  return null;
+}
+
 // A constructor's first argument identifies the control. Find the containing
 // list to distinguish the drum and bass tools even in an unfinished map.
 /** @param {string} before */
@@ -235,6 +281,12 @@ function callHint(src,caret,mode) {
   if (lines) {
     const hint=lines.get(src.slice(0,caret).split('\n').length);
     if (hint) return hint;
+  }
+  const tool=mode==='script' && toolArgument(src,caret);
+  if (tool) {
+    if (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text') ||
+        (parsed.error?.startsWith('Unknown studio tool') && tool.hint.startsWith('Tab for '))) return tool.hint;
+    return '';
   }
   const panel=mode==='script' && panelArgument(src.slice(0,caret));
   if (panel && (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text'))) return panel.hint;
@@ -360,7 +412,7 @@ A.splComplete = (src, caret, mode = 'script') => {
   const none = { insert: '', list: [] };
   if (mode==='script') {
     const option=studioKey(src,caret) || ((!src[caret] || /["\n]/.test(src[caret])) &&
-      (studioPreset(src,caret) || panelArgument(src.slice(0,caret))));
+      (studioPreset(src,caret) || toolArgument(src,caret,true) || panelArgument(src.slice(0,caret))));
     if (option) {
       const {match,hits,word}=option;
       const list=hits.length>1?hits:[];
@@ -437,7 +489,7 @@ A.splChange = (src, a, b, key, shift, mode) => {
     const text = src.slice(line, to).split('\n').map(s => shift ? s.replace(/^ {1,2}/, '') : '  ' + s).join('\n');
     return { from: line, to, text, select: true };
   }
-  if (a === b && (/\S/.test(src[a - 1] || '') || (mode==='script' && studioPreset(src,a)))) {
+  if (a === b && (/\S/.test(src[a - 1] || '') || (mode==='script' && (studioPreset(src,a) || toolArgument(src,a,true)?.word)))) {
     const { insert, list, replace=0 } = A.splComplete(src, a, mode);
     return { from: a-replace, to: a, text: insert, list };
   }

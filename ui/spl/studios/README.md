@@ -4,6 +4,24 @@
 
 [Pulse](pulse.spl) is a [drum studio](https://3.stellate.app/?studio=pulse). It uses the same player with a single part. Tap a pad to audition it. Choose **Hit** to enter hits, **Accent** to emphasize a hit or **Velocity** to change its strength. Swing applies to the whole song.
 
+## Read a studio study
+
+Open **Design → Script → Open → Studios → Tape Study**. Find this call.
+
+```spl
+let loop = tool(0, "TAPE LOOP", [62, 68, 55, 45])
+```
+
+Click in the number `68`. The line below the editor tells you this is
+**Again**, the second of four knobs. Again controls how much of the last
+echo feeds back into the tape. Find **Length** by clicking in `62`.
+
+To explore the tools without playing or replacing the song, erase the
+name between the quotes and press **Tab**. Type `TAPE ` and press **Tab**
+again to complete the name. You can use this help in scripts that import
+`use "studios"`. **Run** starts Tape Study with an empty song, so save
+your current work first.
+
 ## Build a song
 
 A section repeats its patterns for the number of bars you choose. The blue number is the section you’re editing. An amber line shows what’s playing. Tap another number to keep the same part open there. Tap **Sections** to get back to the song from any part. Tap a section, then choose **Add section** to insert an empty section after it. **Copy section** starts with copies of all its patterns. You can change the copies without changing the original. Tap a part such as **303 A** or **808** to edit its pattern.
