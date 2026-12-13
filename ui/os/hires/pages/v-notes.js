@@ -498,7 +498,7 @@ function drumGrid(tr, p, x0, y0, w, h, xs, vis) {
       down: () => C.exec('drum.pad', { pad: r, on: true }), up: () => C.exec('drum.pad', { pad: r, on: false }), dbl: () => C.exec('drum.sound', { pad: r }) });
     const by = Math.round(y + (rh - mh) / 2);
     K.muteSolo(['dg.m'+r,'dg.s'+r],{t:U.track,pad:r},x0+nameW,by,ms,mh,{gap:1,iconSize:12});
-    K.field('dg.length'+r,gx0-39,by,37,mh,{cmd:'drum.length',args:{pad:r},min:0,max:64,def:0,bare:true,
+    K.field('dg.length'+r,gx0-39,by,37,mh,{cmd:'drum.length',args:{pad:r},min:0,max:256,def:0,bare:true,
       get:()=>V.pattern().padSteps?.[r]||0,fmt:v=>v?String(v):'KIT',
       set:value=>C.exec('drum.length',{pad:r,value}),tip:V.padName(tr,r)+'. '+C.tipOf('drum.length',{pad:r})});
     G.fill(gx0, y + rh - 1, gw, 1, 'wellLine');

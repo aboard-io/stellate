@@ -567,7 +567,7 @@ module.exports = (H, assert) => {
       assert.match(A.splCallHint(pads,pads.length),/looppad.*pad, label, steps/);
       const split=src.replace('padbutton(1, "Snare")','looppad(1, "Snare", 13)');
       assert(A.splInspect(split).ok);
-      assert.match(A.splInspect(split.replace(', 13)',', 0)')).error,/pads\[1\].*1 to 64/);
+      assert.match(A.splInspect(split.replace(', 13)',', 0)')).error,/pads\[1\].*1 to 256/);
       assert.match(A.splInspect(split.replace(', 13)',')')).error,/takes a pad/);
       for(const bad of ['0','257','1.5','"12"'])
         assert.match(A.splInspect(sized.replace(', 15)',', '+bad+')')).error,/parts\[0\].*1 to 256/);

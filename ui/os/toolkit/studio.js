@@ -358,14 +358,14 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       {tip:'Set section '+number+' to '+n+(n===1?' bar':' bars')})),4,36);
     return open;
   }
-  function stepChoices(id,steps,set) {
-    if (stepLengths) grid(stepLengths.filter(n=>id==='lengthSteps'||n<=64).map(n=>btn(id+n,String(n),()=>set(n),n===steps)),4);
+  function stepChoices(id,steps,set,max=256) {
+    if (stepLengths) grid(stepLengths.filter(n=>n<=max).map(n=>btn(id+n,String(n),()=>set(n),n===steps)),4);
   }
   function loopLength({id,name,unit,steps,linked,link,parent,set,initial=undefined,reset,amount}) {
-    const drum=id==='drumLength';
-    const less=btn(drum?'shorterPad':id+'Less','-',()=>set(steps-1),null,steps<=1||steps>64,{width:42,tip:'Shorten '+name+' loop'});
-    const more=btn(drum?'longerPad':id+'More','+',()=>set(steps+1),null,steps>=64,{width:42,tip:'Lengthen '+name+' loop'});
-    const follow=btn(drum?'followKit':id+'Follow',link,()=>set(linked?Math.min(steps,64):0),linked,false,{width:55,tip:'Follow '+parent+' length'});
+    const drum=id==='drumLength', max=drum?256:64;
+    const less=btn(drum?'shorterPad':id+'Less','-',()=>set(steps-1),null,steps<=1||steps>max,{width:42,tip:'Shorten '+name+' loop'});
+    const more=btn(drum?'longerPad':id+'More','+',()=>set(steps+1),null,steps>=max,{width:42,tip:'Lengthen '+name+' loop'});
+    const follow=btn(drum?'followKit':id+'Follow',link,()=>set(linked?Math.min(steps,max):0),linked,false,{width:55,tip:'Follow '+parent+' length'});
     const count=steps+' '+(steps===1?'step':unit);
     const choose=btn(id,reset?count:name+' / '+count,()=>togglePicker(id),choice===id,false,{font:'small',tip:name+' / '+count});
     if (reset) {
@@ -379,7 +379,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     if (!reset) text(linked?name+' follows '+parent+'. Use - or + to unlink.':name+' loops separately. Tap '+link+' to link it.');
     if (initial && (linked || steps!==initial))
       row([btn('restorePadLength','Restore '+name+' / '+initial+' steps',()=>set(initial),null,false,{icon:'undo',font:'small'})]);
-    stepChoices(id,linked?0:steps,set);
+    stepChoices(id,linked?0:steps,value=>{ if (drum) choice=''; set(value); },max);
   }
   // All rows share a time scale. The dark space after the last tick
   // makes unequal lengths visible even when the transport is stopped.

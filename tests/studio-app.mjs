@@ -46,7 +46,7 @@ try {
     [src.replace('manglebutton("ROLL"','manglebutton("OCT" + "AVE"'),'manglebutton("OCT" +',/drumMangles.*OCTAVE/],
     [src.replace('"ACID BOX"','"ACID BXO"'),'ACID BXO',/Try "ACID BOX"/],
     [src.replace('"BOOM"','"BOMO"'),'BOMO',/Try "BOOM"/],
-    [src.replace('padbutton(7, "Cowbell")','looppad(7, "Cowbell", 8 * 9)'),'looppad(',/pads\[7\].*1 to 64/],
+    [src.replace('padbutton(7, "Cowbell")','looppad(7, "Cowbell", 8 * 33)'),'looppad(',/pads\[7\].*1 to 256/],
     [src.replace('padbutton(0, "Kick")','{pad:0,label:"Kick",icon:"missing"}'),'icon:"missing"',/pads\[0\].*12 and 24/],
     [src.replace('padbutton(7','padbutton(8'),'padbutton(8',/pads\[7\]/],
     [src.replace('takebar("cut"','takebar("cu" + "tt"'),'"cu" +',/Try "cut"/],
@@ -90,6 +90,13 @@ try {
     .replace('sectionBars: [1, 2','sectionBars: [1, 1 + 2').replace('part(1, "303 A")','looppart(1, "303 A", 15)')
     .replace('part(0, "808")','looppart(0, "808", 4 * 3)')
     .replace('padbutton(0, "Kick"), padbutton(1, "Snare")','looppad(1, "Snare", 6 + 1), padbutton(0, "Kick")');
+  const long=await run(cycles.replace('6 + 1','16 * 16'));
+  assert(long.ok,long.error);
+  await player.locator('#part0').click();
+  await player.locator('#stepPage7').waitFor({timeout:4000});
+  await player.locator('#song').click();
+  assert.match(await player.locator('#sectionBars').getAttribute('aria-label'),/16 bars/);
+  await close();
   const launched=await run(cycles);
   assert(launched.ok,launched.error);
   const lengths=()=>Promise.all([1,2,0].map(t=>player.locator('#part'+t).getAttribute('aria-label')));

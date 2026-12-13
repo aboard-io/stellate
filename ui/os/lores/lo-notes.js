@@ -639,7 +639,7 @@ function pattern(r) {
     { h: 34, row: [{ num: 'pattern.len', label: 'STEPS' }, { pick: 'track.div', label: 'A STEP IS' }] },
     ...(drum ? [{h:34,row:[{draw:(/** @type {number} */ x,/** @type {number} */ y,/** @type {number} */ w,/** @type {number} */ h)=>
       LO.num('lo.n.padLength',x,y,w,h,{cmd:'drum.length',args:{pad:U.pad},label:V.padName(tr,U.pad)+' STEPS',
-        min:0,max:64,def:0,get:()=>V.pattern().padSteps?.[U.pad]||0,fmt:v=>v?String(v):'KIT',
+        min:0,max:256,def:0,get:()=>V.pattern().padSteps?.[U.pad]||0,fmt:v=>v?String(v):'KIT',
         set:value=>C.exec('drum.length',{pad:U.pad,value}),tip:C.tipOf('drum.length',{pad:U.pad})})},
       B('drum.length',{pad:U.pad,value:0},'FOLLOW KIT','steps',{on:!V.pattern().padSteps?.[U.pad]})]}] : []),
     { h: 34, row: [{ num: 'track.human', label: 'HUMAN' }, { num: 'track.groove', label: 'LATE' }] },

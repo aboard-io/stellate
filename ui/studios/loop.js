@@ -27,6 +27,8 @@ window.studioReady=(async () => {
   const padDefaults=Array(8).fill(0);
   for (const {pad,steps} of spec.pads) padDefaults[pad]=steps??0;
   const hasPadDefaults=padDefaults.some(Boolean);
+  const barsFor=(track,len)=>Math.ceil(len*(M._internal.DIV_STEPS[M.song.tracks[track].div??1]||1)/16);
+  const initialBars=()=>Math.max(barsFor(0,Math.max(...padDefaults)),...tracks.map(t=>barsFor(t,initialSteps(t))));
   function emptyPart(name,track) {
     const p=E.newPattern(name,initialSteps(track));
     if (!track && hasPadDefaults) p.padSteps=padDefaults.slice();
@@ -68,6 +70,8 @@ window.studioReady=(async () => {
         const p=M.song.scenes[0].pats[t], len=initialSteps(t);
         return M.song.tracks[t].patterns[p].len===len?[]:E.setPatternLength(M.song,t,p,len);
       });
+      const bars=initialBars();
+      if (bars>M.song.sections[0].bars) ops.push(O.set(['sections',0,'bars'],bars));
       if (hasPadDefaults) ops.push(O.set(['tracks',0,'patterns',M.song.scenes[0].pats[0],'padSteps'],padDefaults.slice()));
       if (ops.length) Doc.dispatch(ops);
     }
@@ -270,7 +274,7 @@ window.studioReady=(async () => {
     });
     ops.push(O.insert(['scenes'],song.scenes.length,scene));
     if (unlink) ops.push(O.set(['sections',k,'scene'],scene.id));
-    else ops.push(...E.addSection(song,at,scene.id,(source||song).sections[k].bars));
+    else ops.push(...E.addSection(song,at,scene.id,source?source.sections[k].bars:Math.max(initialBars(),song.sections[k].bars)));
     if (!editSections(ops,unlink?'UNLINK PATTERNS':'ADD SECTION',at)) message='Could not edit section';
   }
   function repeatSection(from) {
@@ -888,15 +892,19 @@ window.studioReady=(async () => {
       if (pattern()!==pat) return;
     }
     surface.closePicker();
-    const song=M.song, k=index(), unit=M._internal.DIV_STEPS[song.tracks[t].div??1]||1;
-    const bars=Math.ceil(value*unit/16);
-    if (value>pat.len && bars>song.sections[k].bars) {
-      const ops=E.setPatternLength(song,t,current().pats[t],value);
-      ops.push(O.set(['sections',k,'bars'],bars));
-      Doc.dispatch(ops,{label:'LENGTHEN PART AND SECTION'});
-      notice('Section '+(k+1)+' now lasts '+bars+' bars');
-    } else C.exec('pattern.len',{value});
+    resizeLoop(value,pat.len,false);
     s=Math.min(s,pattern().len-1);
+  }
+  function resizeLoop(value,previous,drum) {
+    const song=M.song, k=index(), bars=barsFor(t,value || pattern().len);
+    if ((value || pattern().len)>previous && bars>song.sections[k].bars) {
+      const p=current().pats[t];
+      const ops=drum?E.setPadLength(song,t,p,pad,value):E.setPatternLength(song,t,p,value);
+      ops.push(O.set(['sections',k,'bars'],bars));
+      Doc.dispatch(ops,{label:'LENGTHEN LOOP AND SECTION'});
+      notice('Section '+(k+1)+' now lasts '+bars+' bars');
+    } else if (drum) C.exec('drum.length',{pad,value});
+    else C.exec('pattern.len',{value});
   }
   const padLabel=o=>o.pad===7&&M.song.tracks[0].kit[7].name==='CLUB RIDE'?'Ride':o.label;
   // Match the engine's launch clock, including a kit that has wrapped since the last drum hit.
@@ -1035,7 +1043,7 @@ window.studioReady=(async () => {
       for (const {action,label,icon} of spec.tools) {
         if (action==='length') {
           surface.loopLength({id:'drumLength',name:current.label,unit:label,steps:len,linked:!pat.padSteps?.[pad],
-            link:'Kit',parent:partLabel(),initial:current.steps,set:value=>C.exec('drum.length',{pad,value})});
+            link:'Kit',parent:partLabel(),initial:current.steps,set:value=>resizeLoop(value,len,true)});
         } else if (action==='mute'||action==='solo') {
           const name=label+' '+current.label;
           mix.push(btn('tool-'+action,name,()=>C.exec('pad.'+action,{t,pad}),current[action],false,{

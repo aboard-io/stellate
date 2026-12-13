@@ -147,6 +147,7 @@ interface S88EditsApi {
   MAX_SCENES: number; SCENES_MAX: number; SCENES_FULL: string;
   sceneRoom(s: Song): boolean;
   padLength(p: Pattern, pad: number): number;
+  setPadLength(s: Song, t: number, p: number, pad: number, value: number): Op[];
   gridLength(p: Pattern, drums: boolean): number;
   livePads(tr: Track | undefined): number;
   scenePads(sc: Scene | undefined, t: number): number;

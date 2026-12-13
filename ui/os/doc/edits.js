@@ -49,6 +49,10 @@ const remapScenes = (s, map, fill = -1) => {
 };
 // A zero or missing entry follows the kit when its length changes.
 E.padLength = (p,pad) => p.padSteps?.[pad] || p.len;
+E.setPadLength = (s,t,p,pad,value) => {
+  const old=s.tracks[t].patterns[p].padSteps;
+  return [O.set(T(t,'patterns',p,'padSteps'),Array.from({length:8},(_,k)=>k===pad?value:old?.[k]||0))];
+};
 E.gridLength = (p,drums) => drums && p.padSteps ? Math.max(p.len,...p.padSteps) : p.len;
 // the pads a drum track silences live: its padMute, and every pad a solo leaves out (bit n: pad n)
 E.livePads = tr => !tr || tr.mode !== 3 ? 0 : ((tr.padMute || 0) | (tr.padSolo ? ~tr.padSolo : 0)) & 255;

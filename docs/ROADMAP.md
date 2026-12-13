@@ -34,7 +34,7 @@ The [SPL icon picker](../ui/spl/studios/README.md) groups the six studio drawing
 
 [Pulse](../ui/spl/studios/pulse.spl) uses the same player with a single drum part. Its SPL file declares the hit, accent, velocity and swing controls. [Studio tests](../tests/studio-app.mjs) exercise menu launch and Script preview. [Phone tests](../tests/pulse-phone.mjs) cover standalone editing and draft isolation.
 
-[Long patterns and repeats](../tests/studio-repeats.mjs) cover editing through step 256, linked returns, unlinking, independent copies, playback and saving. [Cache recovery](../tests/pwa-mixed.mjs) exercises an older studio missing its chord helpers.
+[Long patterns and repeats](../tests/studio-repeats.mjs) cover editing through step 256, linked returns, unlinking, independent copies, playback and saving. [Independent drum loops](../tests/pad-lengths.mjs) check the last hit in a 256-step row against a 16-step kit, including preview, playback positions and file recall. [Cache recovery](../tests/pwa-mixed.mjs) exercises an older studio missing its chord helpers.
 
 [Section lengths](IPHONE.md#make-a-loop-in-acid) show how many times each part fits and where it stops. Acid and Pulse define the bar and step choices in SPL. [Length checks](../tests/studio-lengths.mjs) cover partial loops, alignment, undo and returning to the selected instrument.
 

@@ -370,13 +370,10 @@ C.defs('notes', [
     gen: (c, r) => { const k = ['v', 'p', 'c', 'r', 'g', 'a', 'rv'][rnd(r, 7)]; return { k, value: { v: 1 + rnd(r, 127), p: rnd(r, 101), c: rnd(r, 6), r: 1 + rnd(r, 8), g: rnd(r, 2), a: rnd(r, 2), rv: rnd(r, 128) }[k] }; },
     run: (c, a) => setSelNotes(c, () => ({ [a.k]: a.k === 'rv' ? clamp(Math.round(a.value), 0, 127) : a.value })) },
   { id:'drum.length', args:{pad:'int',value:'int'}, label:'DRUM STEPS', icon:'steps',
-    when:(c,a)=>c.drum && a.pad>=0 && a.pad<8 && a.value>=0 && a.value<=64,
-    tip:'Loop this drum in 1 to 64 steps. Zero follows the kit.',
-    gen:(c,r)=>({pad:rnd(r,8),value:rnd(r,65)}),
-    run:(c,a)=>{
-      const lengths=Array.from({length:8},(_,k)=>k===a.pad?a.value:c.pat.padSteps?.[k]||0);
-      return [O.set(['tracks',c.t,'patterns',c.p,'padSteps'],lengths)];
-    } },
+    when:(c,a)=>c.drum && a.pad>=0 && a.pad<8 && a.value>=0 && a.value<=256,
+    tip:'Loop this drum in 1 to 256 steps. Zero follows the kit.',
+    gen:(c,r)=>({pad:rnd(r,8),value:rnd(r,257)}),
+    run:(c,a)=>E.setPadLength(c.s,c.t,c.p,a.pad,a.value) },
   { id: 'drum.hit', args: { pad: 'int', s: 'int' }, label: 'A HIT', icon: 'noteHit', when: (c, a) => c.drum && a.s >= 0 && a.s < E.padLength(c.pat,a.pad) && a.pad >= 0 && a.pad < 8, tip: 'Add or remove a hit', gen: (c, r) => { const pad=rnd(r,8); return {s:rnd(r,E.padLength(c.pat,pad)),pad}; },
     run: (c, a) => { const i = c.pat.notes.findIndex(n => n.n === a.pad && n.s === a.s); A.selectPad(a.pad); if (i >= 0) { U.roll.sel = []; return E.removeNotes(c.s, c.t, c.p, [i]); } return E.addNotes(c.s, c.t, c.p, [newNote(a.s, a.pad, { v: 100 })]); } },
   { id: 'drum.accent', needs: dNeeds, args: { pad: 'int', s: 'int' }, label: 'ACCENT A HIT', icon: 'noteAccent', when: (c, a) => c.drum && c.pat.notes.some(n => n.n === a.pad && n.s === a.s), tip: 'Accent a hit', gen: (c, r) => { const h = c.pat.notes[rnd(r, c.pat.notes.length)]; return h ? { s: h.s, pad: h.n } : null; },

@@ -1408,7 +1408,7 @@ Json renderPattern(const Song& s, int t, int p, int bars, int scene, int& len, i
     if (scene < 0 && !s.scenes.empty()) scene = 0;
     if (bars > 0) len = std::min(bars * K, 256 * 16);
     else {
-        // the pattern's length, or the mangles' cycle (DEVELOP, a chord every N bars, the chord track), at most 64 steps
+        // Bound the extra preview for mangles, but always show every editable step.
         long cycleBars = 1;
         double seqBeats = 0;
         if (scene >= 0 && scene < int(s.scenes.size()) && s.scenes[size_t(scene)].prog >= 0) seqBeats = s.progs[size_t(s.scenes[size_t(scene)].prog)].total;
@@ -1419,7 +1419,8 @@ Json renderPattern(const Song& s, int t, int p, int bars, int scene, int& len, i
             if (m.type == MG_PROGRESSION && m.text != "SONG") cycleBars = std::max(cycleBars, long(m.chords.size()) * long(std::max(1.f, m.p[0])));
             if ((m.type == MG_PROGRESSION && m.text == "SONG") || m.type == MG_THEME || m.type == MG_FOLLOW) cycleBars = std::max(cycleBars, long(std::ceil(seqBeats / 4 - 1e-9)));
         }
-        len = std::clamp(int(std::max<long>(P.len, cycleBars * K)), 1, 64);
+        len = std::max(P.len, int(std::min(64L, cycleBars * K)));
+        for (int steps : P.padSteps) len = std::max(len, steps);
     }
     auto list = std::make_unique<NoteList>(), carry = std::make_unique<NoteList>(), carry2 = std::make_unique<NoteList>(), scratch = std::make_unique<NoteList>();
     struct FixedSource : BarSource {

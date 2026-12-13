@@ -177,6 +177,9 @@ module.exports = (H, assert) => {
       assert(!V.pattern().padSteps);
       load(before);
       assert.strictEqual(V.pattern().padSteps[2],19);
+      C.exec('drum.length',{pad:2,value:256}); H.frames(1);
+      assert.strictEqual(H.hit('dg.length2').get(),256);
+      assert(!C.exec('drum.length',{pad:2,value:257}));
     } finally { window.S88App.setSong(saved); H.frames(1); }
   };
   T['drum grid: hits, accents; STEPS: gate, slide, accent'] = async () => {

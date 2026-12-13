@@ -404,7 +404,7 @@ A.studioFields={
   title:'Save name, 1 to 7 capitals or digits. Start with a letter.',
   kit:'Factory drum kit. Try "BOOM".',
   voice:'Factory mono voice. Try "ACID BOX".',
-  stepLengths:'Choose up to 12 part lengths from 1 to 256. Drums and automation also offer the choices up to 64.',
+  stepLengths:'Choose up to 12 part lengths from 1 to 256. Drums use the same range. Automation offers the choices up to 64.',
   sectionBars:'Quick section lengths in bars. Choose up to eight, like [1, 2, 4, 8].',
   group:'Heading for the sound controls',
   guide:'Try variation() for a guided lesson in Sections',
@@ -514,7 +514,7 @@ A.studioIssue=(parsed,spec,iconSizes)=>{
       if (sized) {
         if (!spec && call.args.length!==3) return at(where,lengthFn+' takes a '+key+', a label and a step count.');
         const steps=spec?row.steps:literal(call.args[2]);
-        const max=name==='parts'?256:64;
+        const max=256;
         if ((spec || steps!==undefined) && (!Number.isInteger(steps)||steps<1||steps>max))
           return at(call?.args?.[2]?.line?call.args[2]:where,name+'['+i+'] needs a whole number of steps from 1 to '+max+'.');
       } else if (!spec && call.args.length!==2) return at(where,ctor+' takes a '+key+' and a label.');

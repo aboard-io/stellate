@@ -653,7 +653,7 @@ Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums
     p.name = j["name"].str("A");
     p.len = std::clamp(inum(j, "len", 16), 1, 1024); // (a band section of 64 bars at most)
     if (drums) for (size_t i = 0; i < 8 && i < j["padSteps"].size(); ++i)
-        p.padSteps[i] = uint8_t(std::clamp(j["padSteps"][i].integer(0), 0, 64));
+        p.padSteps[i] = uint16_t(std::clamp(j["padSteps"][i].integer(0), 0, 256));
     for (const auto& n : j["notes"].items()) {
         NoteEv e = noteFrom(n);
         if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 4096) { p.notes.push_back(e); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
