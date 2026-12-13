@@ -1102,6 +1102,13 @@
           (opts.try && inspect?.(id,Object.keys(opts.try),'try'));
         if (error) throw spErr(line,error);
         if (has && !has(id)) throw spErr(line,'Unknown command '+id);
+        if (id==='section.unlink') {
+          const k=opts.args?.k;
+          if (!Number.isInteger(k) || k<0 || k>=512)
+            throw spErr(line,'Give section.unlink a section index from 0 to 511 in args.k.');
+          opts.page ??= 'arrange';
+          opts.touch ??= ['SECTION '+(k+1),'Tap UNLINK.'];
+        }
         if (id==='pattern.len' && opts.part) {
           const length=opts.args?.value;
           if (!Number.isInteger(length) || length<1 || length>64)

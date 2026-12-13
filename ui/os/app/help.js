@@ -194,6 +194,9 @@ const inserts=['section.ghost','section.copy','section.add','section.append'];
 let arrangement=null;
 /** @type {{step:HelpStep, index:number}|null} */
 let copied=null;
+// Each unlink creates a new scene. Remember its identity so a different
+// section, or a scene that was already independent, cannot pass this step.
+let unlinked='', unlinkAt=-1;
 // Cell commands can open Notes before their edit reaches the document.
 // Associate corrections with the recorded operation, so navigation keeps
 // the hint and an unrelated edit never lights the Undo button.
@@ -207,6 +210,16 @@ window.S88Doc.listeners.push((why,ops,recorded)=>{
   const attempt=pendingCell, step=H.step();
   pendingCell=null;
   if (why!=='user' || !step) return;
+  if (step.cmd==='section.unlink') {
+    const change=recorded.find(({path})=>path[0]==='sections' && path[2]==='scene');
+    const k=change?.path[1];
+    if (typeof k==='number') {
+      if (k!==unlinkAt) corrections.set(recorded[0],'That changed the scene. Undo.');
+      else if (k!==step.args?.k) corrections.set(recorded[0],'Unlinked section '+(k+1)+'. Undo.');
+      else unlinked=window.S88.song.sections[k].scene;
+    }
+    unlinkAt=-1;
+  }
   if (step.cmd==='pattern.len' && step.part) {
     const {k,t}=step.part, song=window.S88.song;
     const target=window.S88Edits.sceneOf(song,k)?.pats[t];
@@ -260,11 +273,11 @@ function watchCell(step,id,args) {
   return true;
 }
 function resetArrangeGoal() {
-  arrangement=null; copied=null; pendingCell=null; corrections=new WeakMap();
+  arrangement=null; copied=null; unlinked=''; unlinkAt=-1; pendingCell=null; corrections=new WeakMap();
 }
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
 function watchInsert(s,id,args) {
-  if (!s.cmd || !inserts.includes(s.cmd) || !inserts.includes(id)) return false;
+  if (!s.cmd || (!inserts.includes(s.cmd) && s.cmd!=='section.unlink') || !inserts.includes(id)) return false;
   const song=window.S88.song;
   if (!arrangement || arrangement.step!==s || song.sections.length===arrangement.order.length) {
     const at=id==='section.append'?song.sections.length:1+(id==='section.add'?U.arrange.at:args.k);
@@ -297,6 +310,14 @@ H.arrangeGoal=()=>{
       return {ready:song.sections[k]?.bars===bars,hint:''};
     if (s.cmd==='cell.set' && typeof t==='number' && typeof p==='number' && s.args?.alone==null)
       return {ready:window.S88Edits.sceneOf(song,k)?.pats[t]===p,hint:''};
+  }
+  if (s.cmd==='section.unlink' && typeof k==='number' &&
+      (!arrangement || song.sections.length===arrangement.order.length)) {
+    const ready=!!unlinked && song.sections[k]?.scene===unlinked && window.S88Edits.sceneSections(song,k).length===1;
+    const hint=ready?'':!song.sections[k]?'Repeat the opening first.':
+      window.S88Edits.sceneSections(song,k).length<2?'This scene already plays alone.':
+      U.arrange.at!==k?'Select section '+(k+1)+'.':'';
+    return {ready,hint};
   }
   if (!arrangement || arrangement.step!==s) return null;
   const {order,action,matches,at,scene}=arrangement;
@@ -403,6 +424,11 @@ C.watchers.push((id, args) => {
   const s=H.step();
   if (!s || id.startsWith('tutorial.')) return;
   if (watchInsert(s,id,args) || watchCell(s,id,args)) return;
+  if (s.cmd==='section.unlink' && id==='section.unlink') {
+    unlinkAt=args.k;
+    U.help.started=Host.now();
+    return;
+  }
   if (s.page==='arrange' && (id==='go.arrange' || id==='edit.undo')) U.help.mistake='';
   if (s.cmd==='pattern.len' && s.part) {
     if (id==='pattern.len') U.help.started=Host.now();

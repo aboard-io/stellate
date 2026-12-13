@@ -88,6 +88,23 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(help.drumGoal().missing,[s.hits.at(-1)]);
     } finally { C.exec('tutorial.stop'); V.setSong(original); V.selectTrack(track); }
   });
+  T['lo-res: an unlink watch opens the linked section without changing it'] = () => lores(async () => {
+    const original=V.clone(M.song), help=window.S88App.help;
+    try {
+      await help.load();
+      C.exec('song.init',{},{confirmed:true});
+      C.exec('section.ghost',{k:0}); C.exec('section.select',{k:0});
+      const step=help.tuts.find(t=>t.key==='acid').steps.find(s=>s.cmd==='section.unlink');
+      help.preview({key:'unlink',title:'UNLINK',page:'arrange',steps:[step]});
+      H.frames(2);tapId('lo.t.step');
+      assert.strictEqual(U.arrange.at,1);assert.strictEqual(U.lo.view.arrange,'section');
+      assert(!help.stepReady());
+      const button=K.hits.find(h=>h.cmd==='section.unlink');
+      assert(button && button.h>=22,JSON.stringify(button));
+      tapId(button.id);assert(help.stepReady());
+      tapId('lo.t.undo');assert(!help.stepReady());
+    } finally {C.exec('tutorial.stop');V.setSong(original);}
+  });
   T['lo-res: a length watch opens the requested pattern and checks the keypad edit'] = () => lores(async () => {
     const original=V.clone(M.song), track=U.track, help=window.S88App.help;
     await help.load();

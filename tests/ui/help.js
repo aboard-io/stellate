@@ -121,6 +121,9 @@ module.exports = (H, assert) => {
       assert.strictEqual(step.page,'notes');
       assert.deepStrictEqual(step.touch,['TRACK 3','Pick it in the list.']);
       assert.strictEqual(A.splInspect(short.replace('t:2','t:-1')).line,2);
+      const unlink='tutorial("Links")\nwatch("section.unlink","Split the repeat.",{args:{k:1}})';
+      assert.strictEqual(A.splInspect(unlink.replace('k:1','k:-1')).line,2);
+      assert.strictEqual(A.splInspect(unlink.replace('k:1','k:512')).line,2);
       const prefix=short.slice(0,short.indexOf('track.select'));
       const tab=text=>A.splChange(text,text.length,text.length,'Tab',false,'script');
       assert.strictEqual(tab(prefix+'track.selec').text,'t');
@@ -401,6 +404,8 @@ module.exports = (H, assert) => {
           const rect=V.arrangeFocus?.rect;
           if (s.cmd==='section.bars') assert.strictEqual(rect?.x,H.hit('song.bars').x,'focus the length control, not the ruler');
           if (s.cmd==='section.launch') assert(rect && rect.w<H.hit('song.scenes').w,'highlight just one heading');
+          if (s.cmd==='cell.copyNotes' && t.key==='acid')
+            assert(H.texts.some(q=>q.s.includes('shares notes across sections 1, 2')));
           if (s.cmd==='cell.set' || s.cmd==='cell.copyNotes') {
             const grid=H.hit('song.grid');
             assert(rect && rect.w<grid.w && rect.h<grid.h && rect.y>=grid.y,'focus a single cell');
@@ -484,6 +489,22 @@ module.exports = (H, assert) => {
           H.clickId('tut.skip'); H.frames(1);
           continue;
         }
+        if (id==='section.unlink') {
+          const k=args.k;
+          C.exec('section.select',{k:0});H.frames(2);
+          assert(V.arrangeFocus.rect.w<H.hit('song.scenes').w,'find the right heading first');
+          C.exec('section.unlink',{k:0});H.frames(1);
+          assert(!A.help.stepReady() && A.help.arrangeGoal().undo,'undo the wrong unlink');
+          C.exec('edit.undo');C.exec('section.select',{k});H.frames(2);
+          C.exec('cell.copyNotes',{k,t:1});H.frames(1);
+          assert(!A.help.stepReady() && A.help.arrangeGoal().undo,'copying notes also detaches the scene');
+          C.exec('edit.undo'); H.page('arrange'); C.exec('section.select',{k}); H.frames(2);
+          assert.strictEqual(V.arrangeFocus.rect.x,H.hit('song.unlink').x);
+          assert(H.texts.some(q=>q.s.includes('shared by sections 1, 2')));
+          C.exec('section.copy',{k});H.frames(1);
+          assert(!A.help.stepReady() && A.help.arrangeGoal().undo,'copy adds a section');
+          C.exec('edit.undo');C.exec('section.select',{k});H.frames(1);
+        }
         if (id==='section.copy' || id==='section.ghost' || id==='section.append') {
           const repeat=id==='section.copy', k=Number(args.k || 0);
           C.exec(repeat?'section.ghost':'section.copy',{k}); H.frames(2);
@@ -502,6 +523,10 @@ module.exports = (H, assert) => {
         const r = C.exec(id, args, { confirmed: true }); if (r && typeof r.then === 'function') await r; H.frames(1);
         lints(t.key + ' step ' + (i + 1));
         assert(A.help.stepReady() && U.help.step===i,t.key+' step '+(i+1));
+        if (id==='section.unlink') {
+          assert(H.texts.some(q=>q.s.includes('belongs to section 2 alone')));
+          assert.strictEqual(V.arrangeFocus.rect.y,H.hit('song.scenes').y+2);
+        }
         if (A.help.arrangeGoal()) {
           C.exec('edit.undo'); H.frames(1);
           assert(!A.help.stepReady(),id+' reopens after undo');
@@ -520,6 +545,13 @@ module.exports = (H, assert) => {
         assert.strictEqual(second.join,1);
         assert.strictEqual(second.bar,1);
         assert(H.hit('tut.save'));
+      }
+      if (t.key==='acid') {
+        const [first,second]=M.song.sections.map((_,k)=>window.S88Edits.sceneOf(M.song,k));
+        assert.strictEqual(M.song.sections.length,2);
+        assert.notStrictEqual(first.id,second.id);
+        assert.strictEqual(first.pats[0],second.pats[0],'drums stay shared');
+        assert.notStrictEqual(first.pats[1],second.pats[1],'only the bass is copied');
       }
       if (t.key==='rock') {
         const song=M.song, scenes=song.sections.map((_,k)=>window.S88Edits.sceneOf(song,k));

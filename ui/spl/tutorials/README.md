@@ -58,6 +58,19 @@ Choose one check or a range per step. The guide shows the next missing position,
 
 To teach arrangement, use the command and its usual arguments. For example, `watch("section.copy", "Choose Copy Scene.", {args: {k: 0}})` asks for a new scene just after the first section. The guide checks the order and scene links. If the player presses Repeat, it explains that the two sections share a scene and highlights Undo while the addition is the latest edit. The same checks work for Repeat, Add Section and Add. Bar counts, rests and private copies of notes follow Undo and Redo too.
 
+To show how a repeat becomes an independent scene, start with two linked
+sections. The guide opens Arrange and checks that the player actually
+unlinks the requested section. In the touch editor, tapping the guide
+opens the correct section and leaves **Unlink** to the player.
+
+```spl
+watch("section.unlink", "Unlink the second section.", {args: {k: 1}})
+```
+
+The new scene initially points to the same patterns. Follow with
+`cell.copyNotes` to give one part independent notes, as in [Acid House](acid.spl).
+Players can also use **Copy Notes** directly on a linked section.
+
 For section-specific checks, see `part` in [The Return](return.spl). For clip position, tool, fade and trim checks, see [One Picture](mirror.spl). Those checks use the current song, so Undo can change what the guide asks for.
 
 To contribute, save a lowercase, hyphenated filename here. Give the header an optional numeric `order` and a `finish` prompt. Run `npm run spl:index`, then `npm run spl:check` and `node tools/test.mjs '/^help: (SPL|each tutorial)/'`. Include the generated catalog with the source.

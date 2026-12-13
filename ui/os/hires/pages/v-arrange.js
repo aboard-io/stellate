@@ -179,8 +179,9 @@ function draw(r) {
   const lesson=!perf ? window.S88App.help.step() : null;
   const target=lesson?.page==='arrange' ? lesson.cmd : undefined;
   const goal=lesson?.args;
+  const unlinkDone=target==='section.unlink' && window.S88App.help.stepReady();
   const point=target==='section.append'?'song.sctosong':target==='section.copy'?'song.copy':
-    target==='section.bars'?'song.bars':target==='section.add'?'song.add':target==='section.ghost'?'song.ghost':'';
+    target==='section.bars'?'song.bars':target==='section.add'?'song.add':target==='section.ghost'?'song.ghost':target==='section.unlink'?'song.unlink':'';
   // A hit can cover the whole grid or ruler. Give the lesson the visible
   // part of its actual cell, even when the track rests or the song scrolls.
   V.arrangeFocus=undefined;
@@ -307,7 +308,7 @@ function draw(r) {
   if (typeof goal?.k==='number' && s.sections[goal.k]) {
     const k=goal.k, sec=s.sections[k], left=bx(starts[k]);
     const x=Math.max(gx,left+1), w=Math.min(gx+gw,left+sec.bars*(sec.repeat || 1)*bw-1)-x;
-    if (w>0 && target==='section.launch') spotlight={x,y:sy+2,w,h:sh-4};
+    if (w>0 && (target==='section.launch' || (target==='section.unlink' && (k!==at || unlinkDone)))) spotlight={x,y:sy+2,w,h:sh-4};
     if (w>0 && (target==='cell.set' || target==='cell.copyNotes') && typeof goal.t==='number' && rowHs[goal.t])
       spotlight={x,y:rowYs[goal.t]+2,w,h:rowHs[goal.t]-5};
   }
@@ -363,7 +364,22 @@ function draw(r) {
       const step = !window.S88App.help.tut() && window.S88App.sceneGuide(s,at);
       const textW = gw - 8 - (step && step.action ? 114 : 0);
       if (step && step.action) K.button('song.step',gx+gw-110,top+6,106,26,step.action);
-      K.elide('song.map', gx + 4, top + 11, textW, 'A scene picks a pattern per track. A section sets how many bars.', 'white', 'ui');
+      let map='A scene picks a pattern per track. A section sets how many bars.';
+      if (typeof goal?.k==='number' && s.sections[goal.k]) {
+        const k=goal.k, targetScene=E.sceneOf(s,k);
+        if (target==='section.unlink' && targetScene) {
+          const places=E.sceneSections(s,k);
+          map=places.length>1 ? targetScene.name+' is shared by sections '+places.map(n=>n+1).join(', ')+'.' :
+            targetScene.name+' now belongs to section '+(k+1)+' alone.';
+        }
+        if (target==='cell.copyNotes' && typeof goal.t==='number' && s.tracks[goal.t]) {
+          const tr=s.tracks[goal.t], {pattern,notes}=window.S88App.cellScope(s,k,goal.t,false);
+          const pat=tr.patterns[pattern];
+          map=pat ? tr.name+' · '+pat.name+(notes.length>1?' shares notes across sections '+notes.map(n=>n+1).join(', '):
+            ' plays only in section '+(k+1))+'.' : tr.name+' rests in section '+(k+1)+'.';
+        }
+      }
+      K.elide('song.map', gx + 4, top + 11, textW, map, 'white', 'ui');
       K.elide('song.focus', c.x + 14, top + 28, 150, scene ? (at + 1) + '  ' + scene.name : 'START HERE', 'white', 'small');
       const cue = lesson?.guide || (window.S88App.help.tut() ? 'Read down to hear the group. Read across to follow one instrument.'
         : !scene ? 'Choose ADD SECTION to put the current patterns in the song for four bars.'

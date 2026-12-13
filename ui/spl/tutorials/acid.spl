@@ -117,7 +117,22 @@ watch("section.append", "In ARRANGE, choose ADD beside SCENES. Pick the opening 
   args: {i: 0},
   guide: "A scene remembers the patterns on each track. ADD puts that scene at the end of the song.",
   miss: "Choose LOOP, the opening scene.",
-  done: "Both sections use the same notes. COPY NOTES lets you change just one ending."
+  done: "Two sections, one scene. Look for LOOP twice. Both sections follow the same pattern choices."
+})
+
+watch("section.unlink", "Select the second LOOP. Press UNLINK to give section 2 its own scene.", {
+  args: {k: 1},
+  pointer: [0.5, 0.5],
+  guide: "Unlink lets you switch or rest a pattern here without changing the opening.",
+  done: "The scene has a new name. It sounds the same because both scenes still use the same notes."
+})
+
+watch("cell.copyNotes", "In section 2, click the BASS cell and choose COPY NOTES.", {
+  page: "arrange",
+  args: {k: 1, t: 1},
+  pointer: [0.5, 0.5],
+  guide: "Copy Notes makes one pattern independent. You can also use it directly on a linked section.",
+  done: "Try changing an accent. Only the second bass pattern will change. Both sections still share the drums."
 })
 
 watch("file.save", "Press SAVE to keep this version. Look for it in FILES.", {

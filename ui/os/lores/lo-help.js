@@ -76,6 +76,7 @@ LO.tutorial = (x,y,w,h) => {
     else if (args.k!=null) {
       const k=Number(args.k);
       actions.push(['section.select',{k}]);
+      if (s.cmd==='section.unlink') actions.push(['lo.view',{page:'arrange',v:'section'}]);
       if (args.t!=null) actions.push(['lo.sheet',{kind:'cell',k,t:Number(args.t)}]);
     }
   }
