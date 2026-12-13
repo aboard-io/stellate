@@ -63,6 +63,7 @@ V.splField = (mode, saved, previous, preview) => {
   // The status text and gutter must always refer to the same revision.
   const issue = !parsed.ok ? parsed : face?.error ? face : current ? previous : undefined;
   const error = issue?.error || '', line = error ? issue?.line || 0 : 0;
+  const hint=mode==='script' && K.edit?.id===id ? A.splCallHint(src,K.edit.caret,mode) : '';
   const message = (line ? 'LINE ' + line + ': ' : '') + error;
   /** @type {TextOpts} */
   const opts = {
@@ -70,7 +71,8 @@ V.splField = (mode, saved, previous, preview) => {
     title: mode === 'script' ? U.spl.name || 'SPL' : 'SPL',
     get: () => saved, set: value => C.exec(cmd, { value }),
     code: {
-      kinds: window.S88Spl.paint, inks, marks: line ? { [line]: 'rec' } : {},
+      kinds: window.S88Spl.paint, inks, marks: line && !hint ? { [line]: 'rec' } : {},
+      hint:(value,caret)=>A.splCallHint(value,caret,mode),
       inspect: value => {
         const check = A.splInspect(value, mode);
         return { ok: check.ok, line: check.line, error: check.error?.replace(/^NO (NAME|FUNCTION) \w+\. /, '') };
@@ -78,7 +80,7 @@ V.splField = (mode, saved, previous, preview) => {
     },
     onKey: (e, ed) => key(mode, e, ed)
   };
-  return { src, parsed, current, message, draw(x, y, w, h) {
+  return { src, parsed, current, message, hint, draw(x, y, w, h) {
     if (mode === 'script') findNext(opts);
     K.textArea(id, x, y, w, h, opts);
   } };

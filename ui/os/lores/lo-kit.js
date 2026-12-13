@@ -267,9 +267,10 @@ LO.drawKeyboard = () => {
   // Read the current draft so fixing a word clears its error immediately.
   const source = ed.o.code, check = source?.inspect?.(ed.value);
   const problem = check && !check.ok && check.line ? check : null;
-  const title = problem ? 'Line ' + problem.line + '  ' + problem.error : d ? d.title : ed.o.title;
-  const style = check ? { ...source, marks: problem?.line ? { [problem.line]: /** @type {Colour} */ ('rec') } : {} } : source;
-  K.elide('lo.kb.t', 6, 5, W - 12, title || 'TYPE', problem ? 'amber' : 'white', 'small');
+  const hint=source?.hint?.(ed.value,ed.caret);
+  const title = hint || (problem ? 'Line ' + problem.line + '  ' + problem.error : d ? d.title : ed.o.title);
+  const style = check ? { ...source, marks: problem?.line && !hint ? { [problem.line]: /** @type {Colour} */ ('rec') } : {} } : source;
+  K.elide('lo.kb.t', 6, 5, W - 12, title || 'TYPE', problem && !hint ? 'amber' : 'white', 'small');
   K.textBox('lo.kb.field', 4, 11, W - 8, KH, Object.assign({}, ed.o, { code: style, font: source ? 'ui' : 'title', editOf: ed.id, placeholder: null, elide: false, tip: 'Tap to put the caret there' }), !!ed.multi);
   const type = (/** @type {string} */ key) => K.key({ key, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, preventDefault() {} });
   const cs = K.cols(2, W - 4, Array(10).fill('1fr'), 2);

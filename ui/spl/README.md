@@ -54,6 +54,16 @@ Tab looks for names declared above the cursor, including loop variables, functio
 
 The spelling check leaves the song untouched. Run can still encounter bad values or a missing selection after earlier commands have taken effect. See [how the source reaches the chip](../../docs/ARCHITECTURE.md#from-source-to-the-dsp).
 
+## See the next argument
+
+Type `use "music"` on one line, then `say pitches("C4",` on the next. The editor shows `2/2 offsets` and the function's signature. Try `[0, 4, 7])` to finish the [first example](examples/first.spl). The hint follows the cursor into nested calls on both displays. A unique library match can suggest a missing `use` line.
+
+## Give a contributor or model a short reference
+
+Run `node tools/spl.js --reference music song.bpm` from the repository root. It prints JSON with the language keywords, built-in names, music functions, their parameter names, imported libraries and the tempo command. No script runs. Pass `panels` to include its controls or `loss` to get the loop commands. Omit the filters for the full list.
+
+Pair the result with the [pocket guide](POCKET.md) and one working file close to your idea. A trailing `?` marks an optional argument type. Command availability still depends on the current song and selection. For a command's description, use `node tools/spl.js --commands --json song.bpm`.
+
 ## Find a command
 
 In **Design → Script**, choose a topic under **Commands**. Try **Video → Cues → vid.cueAdd**. Check **bar** to include it in the line below the columns. **Insert** writes the line at the cursor. You can edit it before you run it.

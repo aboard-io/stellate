@@ -427,7 +427,8 @@ interface S88AppApi {
   splFiles: Record<string, string[]>;
   wipePath(id:number):string;
   splWipes: Record<number,string>;
-  splLibraries: Record<string, { funcs: string[]; uses: string[] }>;
+  splLibraries: Record<string, { funcs: Record<string,string[]>; uses: string[] }>;
+  splCallHint(src:string, caret:number, mode?:SplEditorMode): string;
   splComplete(src: string, caret: number, mode?: SplEditorMode): { insert: string; list: string[] };
   pictureLoops():string[];
   loopStill(name:string,libraries:Map<string,string>):Promise<null|((at:number)=>{px:Uint8Array;pal:number[]})>;

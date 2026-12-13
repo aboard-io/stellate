@@ -334,7 +334,8 @@ function script(x, y, w, h) {
   field.draw(r.x, ey, r.w, eh);
   // as it is typed: where the script fails to parse, else the command on the caret's line (its arguments and tip)
   const ed = K.edit && K.edit.id === 'sp.src' ? K.edit : null, src = field.src, hy = ey + eh + 7;
-  if (!pr.ok) G.text(r.x, hy, G.fit('× ' + field.message, r.w, 'small'), 'rec', 'small');
+  if (field.hint) G.text(r.x,hy,G.fit(field.hint,r.w,'ui'),'ink','ui');
+  else if (!pr.ok) G.text(r.x, hy, G.fit('× ' + field.message, r.w, 'small'), 'rec', 'small');
   else if (meta.icon && !A.splIcon(srcNow)) G.text(r.x,hy,G.fit('Choose a 12 and 24 pixel drawing with ICON.',r.w,'small'),'rec','small');
   else if (ed) { const at = src.lastIndexOf('\n', ed.caret - 1) + 1, nl = src.indexOf('\n', ed.caret), hh = window.S88App.consoleHint(src.slice(at, nl < 0 ? src.length : nl));
     if (hh.sig) G.text(r.x, hy, G.fit(hh.sig + (hh.tip ? '   ' + hh.tip : ''), r.w, 'small'), 'g5', 'small'); }

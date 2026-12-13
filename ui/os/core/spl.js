@@ -497,7 +497,7 @@
       if (!isMap(x)) throw spErr(L, 'ONLY A LIST OR A MAP HAS PARTS TO SET');
       return String(k);
     },
-    bad: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ f, /** @type {number} */ n) => { const k = R.N[f]; throw k === undefined ? spErr(L, 'NO FUNCTION ' + f.toUpperCase()) : spErr(L, f.toUpperCase() + ' TAKES ' + k); },
+    bad: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ f, /** @type {number} */ n) => { const k = R.N[f]; throw k === undefined ? spErr(L, 'NO FUNCTION ' + f.toUpperCase()) : spErr(L, f.toUpperCase() + ' TAKES ' + k + ', GOT ' + n + '. Try ' + f + '(' + R.defs[f].ps.join(', ') + ')'); },
     deep: (/** @type {number} */ L) => spErr(L, 'CALLS ' + MAX_DEPTH + ' DEEP AT MOST'),
     // a library's function that failed says where in the library, and the error is the call's line
     // (an error of JavaScript's own, not SPL's, is given the line the run was at)
@@ -803,7 +803,7 @@
     const wf = (/** @type {string} */ f) => !!waits[f];
     // the run: its steps (R.s, to R.m: a program's bound, or a typed line's), commands, depth, output, and the table of
     // its functions by name (each made on its first call; a name not there is no function)
-    /** @type {any} */ const R = { l: 0, s: 0, m: host.steps || (sess ? MAX_STEPS_LIVE : MAX_STEPS), c: 0, d: 0, out, h: host, F: Object.create(null), N: Object.create(null) };
+    /** @type {any} */ const R = { l: 0, s: 0, m: host.steps || (sess ? MAX_STEPS_LIVE : MAX_STEPS), c: 0, d: 0, out, h: host, defs, F: Object.create(null), N: Object.create(null) };
     for (const f of reach) {
       const d = defs[f]; R.N[f] = d.ps.length;
       R.F[f] = (/** @type {any[]} */ ...a) => {
@@ -863,7 +863,7 @@
   /** @param {string} above complete lines before the caret */
   function scope(above) {
     /** @returns {SplScope} */
-    const root = () => ({ block: '', names: [], funcs: [], imports: [], knobs: [], words: [], local: false });
+    const root = () => ({ parameters:Object.create(null), block: '', names: [], funcs: [], imports: [], knobs: [], words: [], local: false });
     let s = root();
     /** @type {{kind:string, outer:SplScope}[]} */ const stack = [];
     for (const line of above.split('\n')) {
@@ -892,7 +892,8 @@
       if (w === 'def' && name) {
         s.funcs.push(name);
         stack.push({ kind: w, outer: s });
-        s = { ...s, local: true, knobs: [], names: t.slice(2).filter(x => x.t === 'id').map(x => x.v) };
+        s.parameters[name] = t.slice(2).filter(x => x.t === 'id').map(x => x.v);
+        s = { ...s, local: true, knobs: [], names: s.parameters[name].slice() };
       } else if (w === 'if' || w === 'repeat' || w === 'for' || w === 'while') {
         stack.push({ kind: w, outer: s });
         s = { ...s, names: s.names.slice() };

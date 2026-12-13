@@ -160,6 +160,33 @@ module.exports = (H, assert) => {
       assert.strictEqual(ed.value, 'effect TEST # open\n  ');
     } finally { K.edit = null; A.consoleReset(); Object.assign(U.spl, saved); H.frames(1); }
   };
+  T['spl-editor: call hints follow imported arguments and the innermost unfinished call'] = async () => {
+    const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
+    const hint=src=>A.splCallHint(src,src.length);
+    const use='use "panels"\n';
+    try {
+      assert.match(hint('say pitch('),/use "pitch"/);
+      assert.match(hint('use "music"\nsay pitch('),/^1\/1 word/);
+      assert.match(hint(use+'let x=slider("a,b", "label", '),/^3\/5 low/);
+      assert.match(hint(use+'let x=slider("a", "label", max(1, 2),\n# ) ,\n'),/^4\/5 high/);
+      assert.match(hint('use "music"\nsay melody([1, 2], [1, '),/^2\/2 lengths/);
+      assert.match(hint('use "music"\nsay pitches(pitch('),/^1\/1 word/);
+      assert.match(hint('use "music"\nsay pitch("C4", '),/Too many/);
+      assert.match(hint('use "music"\ndef pitch(custom)\n return custom\nend\nsay pitch('),/^1\/1 custom/);
+      assert.strictEqual(hint('say "pitch("'),'');
+      assert.strictEqual(hint('say 1 # pitch('),'');
+      assert.strictEqual(hint('def pitch('),'');
+      assert.strictEqual(hint('use "music"\nsay [1\nsay pitch('),'');
+      assert.strictEqual(hint('use "music"\nsong.bpmm value=100\nsay pitch('),'');
+      const draft='use "music"\nsay pitches("C4", ';
+      C.exec('spl.text',{value:draft}); H.frames(2); H.clickId('sp.src');
+      H.key('End',{ctrlKey:true}); H.frames(2);
+      assert(H.texts.some(t=>t.s.includes('2/2 offsets')),JSON.stringify(H.texts.slice(-6)));
+      assert.strictEqual(JSON.stringify(M.song),before);
+      const result=await window.S88Spl.run('use "music"\nsay pitches("C4")', A.splHost);
+      assert(!result.ok && result.line===2 && result.error.includes('pitches(root, offsets)'),result.error);
+    } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['spl-editor: spelling hints keep the failing line and decline ambiguous guesses'] = async () => {
     const P = window.S88Spl;
     const source = fs.readFileSync(path.join(root, 'spl/effects/tremolo.spl'), 'utf8');

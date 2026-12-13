@@ -399,7 +399,7 @@ interface TextOpts extends TextRules {
   /** keys it takes first; true when it took it */
   onKey?: (e: KeyInfo, ed: KitEdit) => boolean;
   /** a text area as code: line numbers, colours by kind, the caret's line, brackets, marked lines */
-  code?: { inspect?: (v: string) => { ok: boolean; line?: number; error?: string }; kinds?: (v: string) => Uint8Array; inks?: Colour[]; marks?: Record<number, Colour> };
+  code?: { hint?: (src:string,caret:number)=>string; inspect?: (v: string) => { ok: boolean; line?: number; error?: string }; kinds?: (v: string) => Uint8Array; inks?: Colour[]; marks?: Record<number, Colour> };
 }
 /** the field being typed in (K.edit): the editor, its field's id, and the pointer's selection */
 interface KitEdit extends TextEd {

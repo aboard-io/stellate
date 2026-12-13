@@ -5,6 +5,7 @@
 //   node tools/spl.js --keep SCRIPT.spl           run it on the factory's first song instead of an empty one
 //   node tools/spl.js --commands [PART]           every command a script may run, with its arguments (PART: a filter)
 //   node tools/spl.js --commands --json [PART]    the same as data: id, args, label, tip (for a program driving it)
+//   node tools/spl.js --reference [TOPIC ...]   compact JSON for authors, with library parameters and imports
 //   node tools/spl.js --repl [--keep]             THE CONSOLE on stdin: a line in, what it said out (errors after !)
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -13,9 +14,29 @@ const { boot } = require('../tests/ui/harness');
 (async () => {
   const argv = process.argv.slice(2), keep = argv.includes('--keep'), list = argv.includes('--commands'), repl = argv.includes('--repl'), json = argv.includes('--json');
   const rest = argv.filter(a => !a.startsWith('--'));
-  if (!list && !repl && !rest.length) { process.stderr.write('node tools/spl.js SCRIPT.spl [OUT.json] | --commands [PART]\n'); process.exit(2); }
+  const reference=argv.includes('--reference');
+  if (!reference && !list && !repl && !rest.length) { process.stderr.write('node tools/spl.js SCRIPT.spl [OUT.json] | --commands [PART]\n'); process.exit(2); }
   const H = boot(); await H.ready;
   const A = global.window.S88App, C = global.window.S88C;
+  if (reference) {
+    const P=global.window.S88Spl, libraries=Object.create(null), commands=Object.create(null);
+    const match=name=>!rest.length || rest.some(topic=>name===topic || name.startsWith(topic+'.'));
+    function include(name) {
+      const lib=A.splLibraries[name];
+      if (!lib?.funcs || libraries[name]) return;
+      libraries[name]=lib;
+      lib.uses.forEach(include);
+    }
+    for (const name of Object.keys(A.splLibraries).filter(match)) include(name);
+    for (const id of A.splCommands().filter(match)) commands[id]=Object.fromEntries(A.splArgs(id));
+    if (!Object.keys(libraries).length && !Object.keys(commands).length)
+      throw Error('No library or command matches '+rest.join(', '));
+    const data={keywords: P.KEYWORDS, builtins:P.FUNCS,
+      syntax:{library:'use "music"',call:'say pitch("C4")',command:'song.bpm value=124',optional:'?',firstIndex:0},
+      libraries,commands};
+    process.stdout.write(JSON.stringify(data)+'\n',()=>process.exit(0));
+    return;
+  }
   if (list) {
     const want = rest[0] || '';
     const cs = C.all().filter(c => A.splHost.has(c.id) && c.id.includes(want)).sort((a, b) => a.id < b.id ? -1 : 1);

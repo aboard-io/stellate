@@ -62,6 +62,74 @@ A.splCommonPrefix = hits => {
   return pre;
 };
 
+// Follow the loader's order. Dependencies come first and local definitions win.
+/** @param {SplScope} scope @param {SplEditorMode} mode */
+function includeLibraries(scope,mode) {
+  const seen = new Set(), local=scope.parameters;
+  const params=Object.create(null);
+  /** @param {string} name */
+  function include(name) {
+    if (seen.has(name)) return;
+    seen.add(name);
+    const lib=A.splLibraries[name];
+    if (lib?.funcs) {
+      lib.uses.forEach(include);
+      Object.assign(params,lib.funcs);
+    } else if (mode!=='genre' && name.startsWith('fx-') && A.splFiles.effects.includes(name.slice(3))) {
+      params['fx_'+name.slice(3)]=[];
+    }
+  }
+  scope.imports.forEach(include);
+  scope.funcs.push(...Object.keys(params));
+  scope.parameters=Object.assign(params,local);
+  return seen;
+}
+
+// An unfinished call need not parse. Ignore commas in strings, maps,
+// nested calls and comments. Cache the last caret position across frames.
+/** @type {{src:string,caret:number,mode:SplEditorMode,hint:string}|undefined} */
+let lastCall;
+/** @param {string} src @param {number} caret @param {SplEditorMode} mode */
+function callHint(src,caret,mode) {
+  const parsed=A.splInspect(src,mode);
+  if (!parsed.ok && parsed.error!=='A BRACKET NOT CLOSED') return '';
+  const before=src.slice(0,caret), kinds=P.paint(before);
+  if (kinds[caret-1]===4) return '';
+  let depth=0, arg=0;
+  for (let i=caret-1;i>=0;i--) {
+    if (kinds[i]===3 || kinds[i]===4) continue;
+    const ch=before[i];
+    if (')]}'.includes(ch)) { depth++; continue; }
+    if (depth===0 && ch===',') arg++;
+    if (!'([{'.includes(ch)) continue;
+    if (depth) { depth--; continue; }
+    if (ch!=='(') { arg=0; continue; }
+    const line=before.lastIndexOf('\n',i)+1;
+    if (!parsed.ok && parsed.line!==before.slice(0,line).split('\n').length) return '';
+    const head=before.slice(line,i);
+    const name=/(?:^|[^\w.])([a-z_]\w*)\s*$/i.exec(head)?.[1];
+    if (!name || /^\s*def\s+/.test(head)) return '';
+    const scope=P.scope(before.slice(0,line));
+    if (scope.block) return '';
+    includeLibraries(scope,mode);
+    const params=/** @type {string[]|undefined} */ (parsed.defs?.[name]?.ps ?? scope.parameters[name]);
+    if (!params) {
+      if (scope.funcs.includes(name)) return '';
+      const libs=Object.keys(A.splLibraries).filter(k=>Object.hasOwn(A.splLibraries[k].funcs,name));
+      return libs.length===1 ? 'Add use "'+libs[0]+'" for '+name+'().' : '';
+    }
+    const sig=name+'('+params.join(', ')+')';
+    if (!params.length) return sig;
+    return (arg<params.length ? (arg+1)+'/'+params.length+' '+params[arg] : 'Too many arguments')+'   '+sig;
+  }
+  return '';
+}
+A.splCallHint=(src,caret,mode='script')=>{
+  if (lastCall?.src!==src || lastCall.caret!==caret || lastCall.mode!==mode)
+    lastCall={src,caret,mode,hint:callHint(src,caret,mode)};
+  return lastCall.hint;
+};
+
 // Work from the draft, independent of the console session. The catalog is
 // made from the parser's definitions, so Tab never executes an import.
 A.splComplete = (src, caret, mode = 'script') => {
@@ -80,16 +148,7 @@ A.splComplete = (src, caret, mode = 'script') => {
     return { insert: name.slice(word.length) + suffix, list: [] };
   }
   const scope = P.scope(src.slice(0, start));
-  const seen = new Set();
-  /** @param {string} name */
-  function include(name) {
-    if (seen.has(name)) return;
-    seen.add(name);
-    const lib = A.splLibraries[name];
-    if (lib?.funcs) { scope.funcs.push(...lib.funcs); lib.uses.forEach(include); }
-    else if (mode !== 'genre' && name.startsWith('fx-') && A.splFiles.effects.includes(name.slice(3))) scope.funcs.push('fx_' + name.slice(3));
-  }
-  scope.imports.forEach(include);
+  const seen=includeLibraries(scope,mode);
   let pool = scope.names.concat(scope.funcs);
   if (first) pool.push(...(mode === 'genre' ? P.KEYWORDS : scope.words));
   if (scope.block === 'effect' && /^\s*(control|switch)\s+$/i.test(head)) pool = scope.knobs;

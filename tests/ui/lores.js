@@ -1246,6 +1246,16 @@ module.exports = (H, assert) => {
       });
     } finally { V.setSong(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['lo-res: SCRIPT keyboard shows the current library argument'] = () => lores(async () => {
+    const saved={...U.spl};
+    try {
+      LO.go('script'); C.exec('spl.text',{value:'use "music"\nsay pitches("C4", '}); H.frames(2);
+      tapId('sp.src'); H.key('End',{ctrlKey:true}); H.frames(2);
+      assert(H.texts.some(t=>t.s.includes('2/2 offsets')));
+      H.key('Home'); H.frames(2);
+      assert(!H.texts.some(t=>t.s.includes('2/2 offsets')));
+    } finally { K.cancelEdit(); Object.assign(U.spl,saved); }
+  });
   T['lo-res: SCRIPT opens a voice, edits a wrapped line and keeps the source across displays'] = async () => {
     const saved = { ...U.spl }, original = V.clone(M.song);
     try {
