@@ -22,12 +22,13 @@ V.sendRow = (id, x, y, w, h, bind, preCmd, preArgs, col) => {
 };
 // a pad's strip: the pad (a click picks it for the insert panel), its insert, EQ, sends, pan, level, meter, M and S
 /** @param {number} t @param {number} p @param {number} x @param {number} y @param {number} w @param {number} h */
-V.padStripDraw = (t, p, x, y, w, h) => {
+V.padStripDraw = (t, p, x, y, w, h,source) => {
   const tr = M.song.tracks[t], st = V.padStrip(tr, p), col = G.TRACK[t % 8], sel = U.mix.sel && U.mix.sel.t === t && U.mix.sel.pad === p && U.track === t, A = { t, pad: p }, split = V.padSplit(tr, p);
   const off = V.padOff(tr, p);
   G.bevel(x, y, w, h, true, sel ? 'g13' : 'g11'); G.frame(x - 1, y - 1, w + 2, h + 2, sel ? 'ink' : 'g6');
   G.fill(x + 1, y + 1, w - 2, 16, col + 'd'); G.fill(x + 1, y + 1, 3, 16, col);
   K.elide('mx.pn' + t + '.' + p, x + 6, y + 9, w - 9, V.padShort(tr, p), off ? 'g6' : 'ink', 'small');
+  if (source?.key===t && source.keyPad===p) G.frame(x+1,y+1,w-2,16,'amber');
   K.region(x, y, w, 18, { id: 'mx.psel' + t + '.' + p, cursor: 'finger', cmd: 'pad.select', tip: V.padName(tr, p) + ' of ' + tr.name + (split ? ', on a strip of its own' : ', as it plays into the kit') + '. Click to edit its insert', click: () => C.exec('pad.select', A) });
   // its one insert, where a track's inserts are; the EQ, the level and the sends row for row with a track's (v-mix.js)
   const L = V.MIX_STRIP, stage = V.mixStage, bx = x + 2, bw = w - 4, eqOn = (st.eq || EQ_DEF()).on !== 0;
@@ -36,7 +37,7 @@ V.padStripDraw = (t, p, x, y, w, h) => {
   const it = st.insert && st.insert.type !== 'OFF' ? st.insert : null, iy = yy;
   if (it) {
     V.insertStrip('mx.pil' + t + '.' + p,it,x,iy,w,!!sel);
-    K.region(x + 2, iy, w - 4, 15, { id: 'mx.pins' + t + '.' + p, cursor: 'finger', cmd: 'pad.select', tip: (it.on===0?'Bypassed · ':'') + (D.INSERT_TIP[it.type] || it.type) + (V.keyed(it) && it.key >= 0 ? ', keyed by ' + V.keyText(M.song, it) : ''), click: () => C.exec('pad.select', A) });
+    K.region(x + 2, iy, w - 4, 15, { id: 'mx.pins' + t + '.' + p, cursor: 'finger', cmd: 'pad.select', tip: C.tipOf('mix.slot',{...A,slot:0}), click: () => C.exec('pad.select', A) });
   } else {
     const id = 'mx.pins' + t + '.' + p, hv = K.isHover(id);
     G.fill(x + 2, iy, w - 4, 15, hv ? 'plus' : 'g11'); G.icon('plus', x + w / 2 - 6, iy + 1, hv ? 'white' : 'g6');
@@ -86,7 +87,7 @@ V.groupStripDraw = (g, x, y, w, h) => {
     const it = list[k], sy = iy + k * 17, id = 'mx.gins' + g + '.' + k, on = sel && U.mix.slot === k;
     if (it) {
       V.insertStrip(id + 'l',it,x,sy,w,on);
-      K.region(x + 2, sy, w - 4, 15, { id, cursor: 'finger', cmd: 'mix.slot', tip: (it.on===0?'Bypassed · ':'') + (D.INSERT_TIP[it.type] || it.type) + (V.keyed(it) && it.key >= 0 ? ', keyed by ' + V.keyText(s, it) : ''), click: () => C.exec('mix.slot', { g, slot: k }) });
+      K.region(x + 2, sy, w - 4, 15, { id, cursor: 'finger', cmd: 'mix.slot', tip: C.tipOf('mix.slot',{g,slot:k}), click: () => C.exec('mix.slot', { g, slot: k }) });
     } else if (k === list.length) {
       const hv = K.isHover(id);
       G.fill(x + 2, sy, w - 4, 15, hv ? 'plus' : 'g11'); G.icon('plus', x + w / 2 - 6, sy + 1, hv ? 'white' : 'g6');
@@ -119,11 +120,13 @@ V.groupStripDraw = (g, x, y, w, h) => {
 // the KEY row of a keyed insert's editor: what it listens to, and the key's high-pass
 /** @param {CommandArgs} A @param {Insert} it @param {number} x @param {number} y @param {number} w */
 V.keyRow = (A, it, x, y, w) => {
-  const ch = V.keyChoices(M.song, A);
-  if (!V.keyed(it)) { K.pick('mx.ikey', x, y, w, 16, Object.assign(bindRun('insert.key', A, { label: 'KEY', lw: 76, opts: ch.map((/** @type {{ label: string }} */ q) => q.label), def: 0, menuW: 210 }), { short: (/** @type {number} */ v) => (ch[v] || ch[0]).label })); return; } // (a VOCODER's)
-  const half = Math.floor((w - 4) / 2);
-  K.pick('mx.ikey', x, y, half, 16, Object.assign(bindRun('insert.key', A, { label: 'KEY', lw: 34, opts: ch.map((/** @type {{ label: string }} */ q) => q.label), def: 0, menuW: 210 }), { short: (/** @type {number} */ v) => (ch[v] || ch[0]).label }));
-  K.slider('mx.ikhp', x + half + 4, y, w - half - 4, 16, bindRun('insert.keyHp', A, { label: 'KEY HP', lw: 50, vw: 46, min: 0, max: 127, def: 0, fmt: (/** @type {number} */ v) => v > 0 ? Math.round(M.eqCutHz(v)) + ' HZ' : 'OFF', col: 'g3' }));
+  const dyn=V.keyed(it), width=dyn?Math.floor((w-4)/2):w;
+  const opts=App.keyOptions(M.song,A), lw=dyn?80:66;
+  K.pick('mx.ikey', x, y, width, 16, Object.assign(bindRun('insert.key', A, {
+    label:App.keyLabel(it),lw,opts,def:0,menuW:188
+  }), {short:(/** @type {number} */ i)=>G.fit(opts[i]?.label || '',width-lw-36,'small')}));
+  if (dyn) K.slider('mx.ikhp',x+width+4,y,w-width-4,16,bindRun('insert.keyHp',A,
+    {label:'LOW CUT',lw:60,vw:46,min:0,max:127,def:0,fmt:App.cutText,col:'g3'}));
 };
 // the master's rows: its EQ, MONO, A/B, and the phase meter (the correlation, the mid and the side)
 /** @param {number} x @param {number} y @param {number} w */

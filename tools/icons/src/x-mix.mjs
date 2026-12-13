@@ -96,6 +96,12 @@ export const icons = {
     24:p=>p.ring(12,12,10,3,'#',Math.PI,2*Math.PI)
       .rect(2,11,6,9,'#').rect(16,11,6,9,'#').rect(6,10,3,12,'#').rect(15,10,3,12,'#'),
   },
+  mixSidechain: {preferred:true, is:'an arrow entering the top of an effect in the signal path',
+    12:p=>p.rect(5,0,2,5,'#').rect(3,2,6,1,'#').rect(4,3,4,1,'#')
+      .rect(0,8,12,2,'#').rect(2,6,8,6,'#').rect(4,8,4,2,'.'),
+    24:p=>p.rect(9,1,6,9,'#').rect(5,4,14,2,'#').rect(7,6,10,2,'#')
+      .rect(1,15,22,5,'#').rect(3,11,18,12,'#').rect(8,15,8,4,'.'),
+  },
   mixThrough: {preferred:true, is:'a signal passing through an active effect',
     12:p=>p.rect(0,5,12,2,'#').rect(2,2,8,8,'#').rect(4,4,4,4,'.').rect(4,5,4,2,'#'),
     24:p=>p.rect(1,11,22,3,'#').rect(5,5,14,15,'#').rect(8,8,8,9,'.').rect(8,11,8,3,'#'),

@@ -98,6 +98,7 @@
 {"name":"mixPost","is":"a send below the fader, following level"},
 {"name":"mixMute","is":"a crossed speaker to mute a strip"},
 {"name":"mixSolo","is":"headphones for hearing a track or group with the other solos"},
+{"name":"mixSidechain","is":"an arrow entering the top of an effect in the signal path"},
 {"name":"mixThrough","is":"a signal passing through an active effect"},
 {"name":"mixBypass","is":"a path around a bypassed effect"},
 {"name":"mixRoute","is":"two tracks feeding a single group bus"}]},{"family":"selection","title":"Editing notes","icons":[{"name":"sub","is":"a stack of variations with notes on the front"},

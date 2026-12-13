@@ -2134,6 +2134,12 @@ module.exports = (H, assert) => {
     C.exec('insert.add', { t: a, type: 'COMPRESSOR' }); C.exec('insert.key', { t: a, slot: 0, value: 1 }); assert.strictEqual(I(a)[0].key, 0, 'keyed by track 1');
     await lores(async () => {
       V.selectTrack(a); tapId('lo.tab.mix'); view('mix', 'inserts'); U.mix.slot = 0; H.frames(1);
+      const a0={t:a,slot:0};
+      const sheet=LO.sheetDef({kind:'pick',cmd:'insert.key',args:a0});
+      const pad=sheet.items.find(o=>o.icon==='noteHit' && o.hint==='2');
+      assert(pad); pad.act();
+      assert.strictEqual(I(a)[0].key,0); assert.strictEqual(I(a)[0].keyPad,1);
+      V.undo(); assert.strictEqual(I(a)[0].keyPad,-1);
       let hp = null; for (let k = 0; k < 40 && !hp; ++k) { hp = K.hits.find(h => h.cmd === 'insert.keyHp' && h.h >= 20 && h.y >= LO.R.y && h.y + h.h <= LO.R.y + LO.R.h); if (!hp) { U.lo.scr['lo.mx.in'] = { y: k * 28, v: 0 }; H.frames(1); } }
       assert(hp, 'a KEY HIGH-PASS bar'); const [cx, cy] = H.center(hp); drag(hp, cx, cy, cx + hp.w / 3, cy);
       assert((I(a)[0].keyHp || 0) > 0, 'the key high-passed'); assert(H.touched.has('insert.keyHp'), 'by a finger');

@@ -79,6 +79,7 @@ function draw(r) {
   K.region(c.x + 6, c.y, stripsW, sh, { id: 'mx.scrollbg', cmd: 'mix.scroll', tip: 'Scroll the strips', hwheel: px => { if (mixBar) mixBar.hwheel(px); } });
   G.clip(c.x + 6, c.y - 1, stripsW, ssh + 2);
   geo.x0 = c.x + 6; geo.first = first; geo.shown = shown; geo.y0 = c.y + TOP + (more ? 1 : 2) * CAP; geo.n = n; geo.lay = lay;
+  const source=App.keySource();
   for (let k = first; k < first + shown; ++k) {
     const q = lay[k], x = c.x + 6 + (k - first) * STRIP, w = STRIP - 3;
     if (q.addTrack) { // room for another: a strip's worth of + TRACK, where the next strip would stand
@@ -86,8 +87,8 @@ function draw(r) {
       for (let p = 0; p < ssh; p += 2) { G.fill(x, c.y + p, 1, 1, 'g6'); G.fill(x + w - 1, c.y + p, 1, 1, 'g6'); }
       K.menuButton('mx.add', x + 3, c.y + 3, w - 6, 22, { cmd: 'menu.addTrack', primary: true, label: w >= 70 ? undefined : '', menuW: 190, items: () => V.addTrackItems() });
     } else if (q.g != null) V.groupStripDraw(q.g, x, c.y, w, ssh);
-    else if (q.pad != null) V.padStripDraw(/** @type {number} */ (q.t), q.pad, x, c.y, w, ssh); // (a pad's: its track's)
-    else { const t = /** @type {number} */ (q.t); strip(s.tracks[t], t, x, c.y, w, ssh); } // (a track's)
+    else if (q.pad != null) V.padStripDraw(/** @type {number} */ (q.t), q.pad, x, c.y, w, ssh,source); // (a pad's: its track's)
+    else { const t = /** @type {number} */ (q.t); strip(s.tracks[t], t, x, c.y, w, ssh,source); } // (a track's)
   }
   dragGhost();
   G.unclip();
@@ -182,17 +183,18 @@ function stage(id, x, y, w, s, right) {
 // through the converter (DAC), the inserts in series, the strip EQ (its low cut first), the MXA-88 trim, the pan and the
 // level (and mute), the sends (after the fader), and so to the master
 /** @param {Track} t @param {number} i @param {number} x @param {number} y @param {number} w @param {number} h */
-function strip(t, i, x, y, w, h) {
+function strip(t, i, x, y, w, h, /** @type {Insert|undefined} */ source) {
   const col = G.TRACK[i % 8], sel = U.track === i;
   G.bevel(x, y, w, h, true, sel ? 'g13' : 'face'); G.frame(x - 1, y - 1, w + 2, h + 2, sel ? 'ink' : 'g5');
   // the track: its colour, its kind and its name (a click selects it, a double-click renames it), as the track list was
   G.fill(x + 1, y + 1, w - 2, 16, col);
   const wide = w >= 70, {silent,label,reason}=window.S88App.trackListen(M.song,t);
-  if (wide) G.icon(D.MODE_ICON[t.mode] || 'mPOLY', x + 4, y + 3, silent ? 'g6' : 'ink');
+  if (wide) G.icon(source?.key===i?'mixSidechain':D.MODE_ICON[t.mode] || 'mPOLY', x + 4, y + 3, silent ? 'g6' : 'ink');
   const drum = t.mode === 3 && Array.isArray(t.kit), pw = drum ? 15 : 0; // (section 35: a DRUMS track's PADS at the name's end)
   K.elide('mx.n' + i, x + (wide ? 18 : 2), y + 9, w - (wide ? 21 : 4) - pw, t.name, silent ? 'g4' : 'ink', wide ? 'ui' : 'small', wide ? 'left' : 'center');
   if (drum) K.button('mx.pads' + i, x + w - 15, y + 3, 12, 12, { cmd: 'mix.pads', args: { t: i }, label: '', flat: true, face: col, iconSize: 12 });
-  K.region(x, y, w - pw, 18, { id: 'mx.sel' + i, cursor: 'finger', cmds: ['track.select', 'track.rename'], tip: reason ? t.name+' · '+reason : `${t.name}, ${D.MODE_NAME(t.mode)} track on MIDI channel ${t.midiCh || i + 1}`,
+  if (source?.key===i) G.frame(x+1,y+1,w-2,16,'amber');
+  K.region(x, y, w - pw, 18, { id: 'mx.sel' + i, cursor: 'finger', cmds: ['track.select', 'track.rename'], tip: source?.key===i ? App.keyLabel(source)+' · '+App.keyText(M.song,source) : reason ? t.name+' · '+reason : `${t.name}, ${D.MODE_NAME(t.mode)} track on MIDI channel ${t.midiCh || i + 1}`,
     click: () => C.exec('track.select', { t: i }), dbl: () => C.exec('track.rename', { t: i }) });
   // the MXA-88 role (AUTO shows, in grey, what the engine hears it as)
   const role = t.role || 'AUTO', res = mixStat('role', i) || '';
@@ -470,7 +472,7 @@ function insert(t, x, y, w, h) {
   const r = K.panel(x, y, w, h, '', /* (the track: the strip lit above) */ { col: tc + 'd' });
   // the title bar: a tab an insert of the track (its type's icon and name, in the order they run), and + for another
   { const tabW = Math.min(170, Math.floor((w - 140) / 3)), ty = y + 2;
-    G.icon('link', x + 5, y + 4, 'white'); K.elide('mx.itn', x + 20, y + 10, 92, String(who), 'white', 'small');
+    G.icon(it && it.on!==0 && it.key>=0 && V.hasKey(it)?'mixSidechain':'link', x + 5, y + 4, 'white'); K.elide('mx.itn', x + 20, y + 10, 92, String(who), 'white', 'small');
     list.forEach((q, k) => { const tx = x + 116 + k * (tabW + 2), on = k === slot, ink = on ? 'ink' : 'white', off = q.on === 0;
       G.fill(tx, ty, tabW, on ? 18 : 16, on ? 'face' : 'g3'); G.frame(tx, ty, tabW, on ? 18 : 16, 'ink'); if (on) G.fill(tx + 1, ty + 16, tabW - 2, 3, 'face');
       G.fill(tx + 1, ty + 1, 3, 14, off ? 'g8' : COL[q.type] || 'g8');

@@ -62,7 +62,7 @@ interface S88ScreenApi {
   stereoMeter(x:number,y:number,w:number):void;
   masterDesk(x: number, y: number, w: number): void;
   /** a drum pad's strip */
-  padStripDraw(t: number, p: number, x: number, y: number, w: number, h: number): void;
+  padStripDraw(t: number, p: number, x: number, y: number, w: number, h: number, source?:Insert): void;
   /** a send bar with its PRE switch */
   sendRow(id: string, x: number, y: number, w: number, h: number, bind: SliderOpts, preCmd: string, preArgs: CommandArgs, col: Colour): void;
 }

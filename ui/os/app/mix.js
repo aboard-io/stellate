@@ -186,7 +186,7 @@ function moveInsert(c, a, copy) {
   return ops;
 }
 C.defs('mix', [
-  { id: 'mix.slot', args: { slot: 'int', t: 'int?', pad: 'int?', g: 'int?' }, label: 'AN INSERT SLOT', icon: 'link', tip: (c, a) => { const x = ins(c, a); return x ? (D.INSERT_TIP[x.type] || x.type) + (x.on === 0 ? ' (bypassed)' : '') : 'Add an insert'; },
+  { id: 'mix.slot', args: { slot: 'int', t: 'int?', pad: 'int?', g: 'int?' }, label: 'AN INSERT SLOT', icon: 'link', tip: (c, a) => { const x = ins(c, a); return x ? (x.on===0?'Bypassed · ':'')+(A.hasKey(x) && x.key>=0 ? A.keyLabel(x)+' '+A.keyText(c.s,x)+' · ' : '')+(D.INSERT_TIP[x.type] || x.type) : 'Add an insert'; },
     when: (c, a) => A.insOwner(c, a), gen: withSlot, run: (c, a) => { if (a.g != null) U.mix.sel = { g: a.g }; else { A.selectTrack(a.t); U.mix.sel = a.pad != null ? { t: a.t, pad: a.pad } : null; } U.mix.slot = a.slot; } },
   { id: 'insert.add', args: { t: 'int?', type: 'str', pad: 'int?', g: 'int?' }, whyNot: (c, a) => a.pad != null ? 'A pad holds one insert' : 'Three inserts at most', label: 'ADD AN INSERT', icon: 'plus', when: (c, a) => A.insOwner(c, a) && A.insList(c.s, a).length < A.insMax(a) && !(a.pad != null && a.type === 'CHOPPER'), tip: (c, a) => a.pad != null ? 'Add an insert to the pad (one)' : 'Add an insert (three at most)',
     gen: (c, r) => ({ t: tg(c, r), type: D.INSERTS[1 + rnd(r, D.INSERTS.length - 1)] }),

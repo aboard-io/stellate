@@ -719,6 +719,9 @@ interface S88AppApi {
   userInsert(song: Song, prog: number, defaults?: number[]): Insert;
   insModes(type: string | undefined): { label: string; group?: string; tip?: string }[];
   insOwner(c: CommandCtx, a: InsWhere): boolean;
+  keyLabel(it:Insert|undefined):string;
+  keyOptions(s:Song,a:InsWhere):{label:string;icon:string;group?:string;hint?:string}[];
+  keySource():Insert|undefined;
   keyChoices(s: Song, a: InsWhere): KeyChoice[];
   keyIndex(s: Song, a: InsWhere, it: Insert | null | undefined): number;
   keyText(s: Song, it: Insert | null | undefined): string;

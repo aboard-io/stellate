@@ -72,8 +72,22 @@ A.keyChoices = (s, a) => {
   });
   return out;
 };
+// Group only the displayed choices. Keep the command index in the
+// original order so a saved action always addresses the same pad.
+A.keyLabel=it=>it?.type==='USER'?'INPUT B':it?.type==='VOCODER'?'VOICE':'SIDECHAIN';
+A.keyOptions=(s,a)=>A.keyChoices(s,a).map(({key,keyPad,label})=>{
+  if (key<0) return {label,icon:label==='ITSELF'?'mixThrough':'del'};
+  const tr=s.tracks[key];
+  return keyPad<0 ? {label,group:'TRACKS',hint:String(key+1),icon:D.MODE_ICON[tr.mode] || 'mPOLY'} :
+    {label:tr.name+' / '+A.padName(tr,keyPad),group:(key+1)+' '+tr.name+' PADS',hint:String(keyPad+1),icon:'noteHit'};
+});
+A.keySource=()=>{
+  const list=A.insList(M.song,A.deskSel());
+  const it=list[clamp(U.mix.slot,0,list.length-1)];
+  return it && it.on!==0 && it.key>=0 && A.hasKey(it) ? it : undefined;
+};
 A.keyIndex = (s, a, it) => { const k = it && it.key != null ? it.key : -1, kp = it && it.keyPad != null ? it.keyPad : -1; return Math.max(0, A.keyChoices(s, a).findIndex(q => q.key === k && q.keyPad === (k < 0 ? -1 : kp))); };
-A.keyText = (s, it) => { if (!it || !(it.key >= 0)) return 'ITSELF'; const tr = s.tracks[it.key]; if (!tr) return '?'; return it.keyPad >= 0 && isDrum(tr) ? A.padShort(tr, it.keyPad) : tr.name; };
+A.keyText = (s, it) => { if (!it || !(it.key >= 0)) return 'ITSELF'; const tr = s.tracks[it.key]; if (!tr) return '?'; return it.keyPad >= 0 && isDrum(tr) ? tr.name+' / '+A.padName(tr,it.keyPad) : tr.name; };
 A.keyed = it => !!it && !!(D.insertDef(it.type) || {}).keyed;
 A.hasKey = it => A.keyed(it) || (!!it && !!(D.insertDef(it.type) || {}).key); // (the dynamics, a VOCODER, a USER program)
 const insAt = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => A.insList(c.s, a)[a.slot];
@@ -309,15 +323,15 @@ C.defs('mix', [
   { id: 'pad.reset', args: { pad: 'int', t: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'RESET THE PAD STRIP', icon: 'init', when: (c, a) => okPad(c, a) && !!((c.s.tracks[a.t].kit || [])[a.pad] || {}).strip, tip: (c, a) => 'Put ' + A.padName(c.s.tracks[a.t], a.pad) + "'s strip back as it came (it plays into the kit as ever)",
     gen: (c, r) => { const x = padGen(c, r); return x && (c.s.tracks[x.t].kit || [])[x.pad].strip ? x : null; }, run: (c, a) => [O.set(['tracks', a.t, 'kit', a.pad, 'strip'], undefined)] },
   // ---- the KEY of a COMPRESSOR or NOISE GATE (section 35), and a VOCODER's (section 37: the track it speaks with)
-  { id: 'insert.key', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: 'KEY', short: 'KEY', noIcon: 'a choice', when: (c, a) => A.insOwner(c, a) && A.hasKey(insAt(c, a)),
+  { id: 'insert.key', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label:(c,a)=>A.keyLabel(insAt(c,a)), icon:'mixSidechain', when: (c, a) => A.insOwner(c, a) && A.hasKey(insAt(c, a)),
     tip: (c, a) => { const x = insAt(c, a) || {}; return x.type === 'USER' ? (x.key >= 0 ? 'Second input: ' + A.keyText(c.s, x) : 'Second input: none yet') // (49.4: BSIDE)
       : !A.keyed(x) ? (x.key >= 0 ? 'Speaks with the voice of ' + A.keyText(c.s, x) : 'No key yet: pick the track that speaks through it')
       : (x.type || 'It') + ' listens to ' + (x.key >= 0 ? A.keyText(c.s, x) + ', ducking or opening with it' : 'its own track'); },
     opts: (c, a) => A.keyChoices(c.s, a).map(q => q.label), get: (c, a) => A.keyIndex(c.s, a, insAt(c, a)), gen: (c, r) => { const x = insArgsGen(c, r); return x ? Object.assign(x, { value: rnd(r, A.keyChoices(c.s, x).length) }) : null; },
     run: (c, a) => { const ch = A.keyChoices(c.s, a)[clamp(a.value | 0, 0, A.keyChoices(c.s, a).length - 1)];
       return A.insOps(c.s, a, l => { l[a.slot] = Object.assign({}, l[a.slot], { key: ch.key, keyPad: ch.keyPad }); return l; }); } },
-  { id: 'insert.keyHp', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: 'KEY HIGH-PASS', short: 'KEY HP', noIcon: 'a bar', when: (c, a) => A.insOwner(c, a) && A.keyed(insAt(c, a)),
-    tip: 'High-pass the key, so its low end does not pump the detector (0 off)', get: (c, a) => (insAt(c, a) || {}).keyHp || 0,
+  { id: 'insert.keyHp', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label: 'SIDECHAIN LOW CUT', short: 'LOW CUT', noIcon: 'a bar', when: (c, a) => A.insOwner(c, a) && A.keyed(insAt(c, a)),
+    tip: 'Filter bass out of the sidechain. The sound you hear keeps its bass. Zero turns the filter off.', get: (c, a) => (insAt(c, a) || {}).keyHp || 0,
     gen: (c, r) => { const x = insArgsGen(c, r); return x ? Object.assign(x, { value: rnd(r, 128) }) : null; },
     run: (c, a) => A.insOps(c.s, a, l => { l[a.slot] = Object.assign({}, l[a.slot], { keyHp: clamp(Math.round(+a.value || 0), 0, 127) }); return l; }) },
   // ---- the master

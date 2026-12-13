@@ -1381,6 +1381,37 @@ module.exports = (H, assert) => {
     } finally { Doc.load(original); }
   };
 
+  T['mix: sidechain groups keep pad addresses and trace the selected insert until bypass'] = async () => {
+    const original=V.clone(M.song), A=window.S88App, t=U.track, mix={...U.mix};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('mix');
+      const a={t:1,slot:0};
+      C.exec('insert.add',{t:1,type:'COMPRESSOR'}); H.frames(2);
+      assert.strictEqual(C.labelOf('insert.key',a),'SIDECHAIN');
+      assert(!A.keySource());
+      const choices=A.keyChoices(M.song,a);
+      const target=choices.findIndex(o=>o.key===0 && o.keyPad===1);
+      H.clickId('mx.ikey'); H.frames(2);
+      const items=K.menu.opts;
+      const index=items.findIndex(o=>o.group==='1 '+M.song.tracks[0].name+' PADS' && o.hint==='2');
+      assert(index>target); assert.strictEqual(items[index].icon,'noteHit');
+      assert(items[index].label.includes(A.padName(M.song.tracks[0],1)));
+      H.click(...H.center(K.hits.find(h=>h.menuItem===index))); H.frames(2);
+      assert.strictEqual(H.hit('mx.ikey').get(),target);
+      assert.strictEqual(A.keySource().key,0); assert.strictEqual(A.keySource().keyPad,1);
+      assert(H.hit('mx.sel0').tip.includes(items[index].label));
+      assert(C.tipOf('mix.slot',a).includes(items[index].label));
+      C.exec('insert.bypass',a); H.frames(2); assert(!A.keySource());
+      assert(!H.hit('mx.sel0').tip.includes(items[index].label));
+      V.undo(); assert.strictEqual(A.keySource().keyPad,1);
+      V.undo(); assert(!A.keySource());
+      for(const [type,label] of [['VOCODER','VOICE'],['USER','INPUT B']]) {
+        C.exec('insert.type',{...a,value:D.INSERTS.indexOf(type)});
+        assert.strictEqual(C.labelOf('insert.key',a),label);
+        assert(!A.keyOptions(M.song,a).some(o=>o.icon==='noteHit'));
+      }
+    } finally { K.menu=null; Doc.load(original); U.track=t; Object.assign(U.mix,mix); H.frames(1); }
+  };
   T['mix: A/B follows track moves, removals and copies with sidechains intact'] = async () => {
     const original = V.clone(M.song), A = window.S88App;
     try {

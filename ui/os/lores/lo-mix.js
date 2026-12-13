@@ -86,7 +86,7 @@ function inserts(r, p) {
   if (list.length < V.insMax(sel)) rows.push({ row: [B('lo.sheet', { kind: 'insertAdd' }, 'ADD AN INSERT', 'plus', { primary: true })] });
   const it = list[U.mix.slot];
   if (it) {
-    const s = U.mix.slot, A = insArgs(s), def = D.insertDef(it.type), ps = D.insertParams(it, M.song);
+    const s = U.mix.slot, A = insArgs(s), ps = D.insertParams(it, M.song);
     const { program, face, name } = V.insertBadge(it);
     rows.push({ head: (s + 1) + ' ' + name });
     rows.push(sel.g != null || sel.pad != null ? { row: [{ pick: 'insert.type', args: A, label: 'TYPE' }, B('insert.remove', A, '', 'trash', { w: 30 })] }
@@ -103,9 +103,9 @@ function inserts(r, p) {
       else rows.push({ text: 'OPEN AN EFFECT IN SCRIPT AND RUN IT.', col: 'ink' },
         B('lo.card', {card: 'script'}, 'OPEN SCRIPT', 'shText'));
     }
-    if (V.keyed(it)) { // (section 35: what it listens to, and the key's high-pass)
-      rows.push({ pick: 'insert.key', args: A, label: 'KEY' });
-      rows.push({ bar: 'insert.keyHp', args: A, label: 'KEY HIGH-PASS', col: 'g3', o: { min: 0, max: 127, def: 0, step: 1, fmt: V.cutText } });
+    if (V.hasKey(it)) rows.push({pick:'insert.key',args:A,label:window.S88App.keyLabel(it),showIcon:true});
+    if (V.keyed(it)) {
+      rows.push({ bar: 'insert.keyHp', args: A, label: 'SIDECHAIN LOW CUT', col: 'g3', o: { min: 0, max: 127, def: 0, step: 1, fmt: V.cutText } });
     }
     rows.push({ bar: 'insert.mix', args: A, label: 'MIX', col, wide: true, o: { min: 0, max: 100, def: 100, step: 1, fmt: K.pct } });
     { const ms = window.S88App.insModes(it.type); if (ms.length) rows.push({ pick: 'insert.mode', args: A, label: 'MODE', opts: ms }); }
@@ -118,8 +118,6 @@ function inserts(r, p) {
     } else if (it.type !== 'USER' || program) ps.forEach((q, k) => { const a = Object.assign({ k }, A), get = () => it.p && it.p[k] != null ? it.p[k] : q.def != null ? q.def : 50;
       if (q.list) rows.push({ pick: 'insert.param', args: a, label: q.label, opts: q.list });
       else rows.push({ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.bar('lo.mx.ip' + k, x, y, w, h, { cmd: 'insert.param', args: a, get, set: v => C.exec('insert.param', Object.assign({ value: v }, a)), min: q.min != null ? q.min : 0, max: q.max != null ? q.max : 100, def: q.def != null ? q.def : 50, step: 1, tip: C.tipOf('insert.param', a), dest: V.destFor ? V.destFor('insert.param', a) : null }, program?.knobs?.[k] || q.label, col) }); });
-    if (def.key) { // (the VOCODER's key: the track it hears)
-      rows.push({ pick: 'insert.key', args: A, label: 'KEY' }); }
     if (it.type === 'TRANCE GATE') { rows.push({ head: 'GATE' }); const ps2 = V.playStep(t);
       for (let h = 0; h < 2; ++h) rows.push({ row: Array.from({ length: 8 }, (_, j) => { const k = h * 8 + j; return B('insert.gate', Object.assign({ k }, A), String(k + 1), null, { col: ps2 != null && ps2 % 16 === k ? 'play' : col, ink: 'ink' }); }) }); }
     if (it.type === 'FIR ECHO') { rows.push({ head: 'TAPS' }); // (section 62: the echo's eight taps; moving one makes them OWN)
@@ -128,6 +126,7 @@ function inserts(r, p) {
   }
   LO.form('lo.mx.in', { x: b.x + 2, y: b.y + 28, w: b.w - 4, h: b.h - 28 }, rows.concat(LO.audRows()).map(rw => rw.row ? Object.assign(rw, { row: rw.row.map(c => c && c.btn && c.btn.w ? Object.assign({ w: c.btn.w }, c) : c) }) : rw));
 }
+LO.opts['insert.key']=args=>window.S88App.keyOptions(M.song,args);
 LO.opts['insert.type'] = args => window.S88App.effectOptions(D.INSERTS, args.pad != null);
 LO.opts['fx.type'] = () => window.S88App.effectOptions(D.FX_TYPES);
 LO.SHEETS.insertAdd = () => {
