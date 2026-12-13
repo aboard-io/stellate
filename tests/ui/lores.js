@@ -396,6 +396,43 @@ module.exports = (H, assert) => {
       });
     } finally { V.setSong(before); V.selectTrack(t); Object.assign(U.arrange,saved); H.frames(1); }
   };
+  T['lo-res: section grids show reach, private copies, variations and a direct return'] = async () => {
+    const before=V.clone(M.song), t=U.track, saved={...U.arrange};
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      C.exec('section.ghost',{k:0});
+      await lores(async()=>{
+        for (const track of [0,1]) {
+          LO.go('arrange'); view('arrange','section');
+          C.exec('cell.editNotes',{k:1,t:track}); H.frames(2);
+          const base=json();
+          assert(H.texts.some(x=>x.s==='In 2 sections'));
+          assert.strictEqual(hit('lo.n.part').cmd,'cell.copyNotes');
+          if (track===0) {
+            const last=hit('lo.n.st15');
+            assert(last.h>=26 && last.y+last.h<=LO.TABY);
+          } else assert(hit('lo.n.grid').h>=80);
+          tapId('lo.n.part'); H.frames(2);
+          assert(H.texts.some(x=>x.s==='Only section 2'));
+          assert.deepStrictEqual(hit('lo.n.part').args,{k:1,vary:track});
+          tapId('lo.n.part'); H.frames(2);
+          assert(H.texts.some(x=>x.s==='Only section 3'));
+          V.undo(); H.frames(2); assert.strictEqual(hit('lo.n.back').args.k,1);
+          V.undo(); H.frames(2); assert.strictEqual(json(),base);
+          assert.strictEqual(hit('lo.n.part').cmd,'cell.copyNotes');
+          V.redo(); H.frames(2); assert.strictEqual(hit('lo.n.back').args.k,1);
+          V.redo(); H.frames(2); assert.strictEqual(hit('lo.n.back').args.k,2);
+          V.undo(); V.undo(); H.frames(2);
+          tapId('lo.n.part'); assert.strictEqual(hit('lo.n.back').args.k,1);
+          assert(!Doc.canRedo());
+          V.undo(); H.frames(2); assert.strictEqual(json(),base);
+          tapId('lo.n.back'); assert.strictEqual(U.page,'arrange');
+          assert.strictEqual(LO.viewOf('arrange'),'section');
+          assert.strictEqual(U.arrange.at,1);
+        }
+      });
+    } finally { V.setSong(before); V.selectTrack(t); Object.assign(U.arrange,saved); H.frames(1); }
+  };
   T['lo-res: Edit Notes opens the cell in the grid and returns to its section'] = async () => {
     const before=V.clone(M.song), t=U.track, saved={...U.arrange};
     try {

@@ -249,9 +249,13 @@ A.patternFocus=(places,t,p)=>{
   const cell=U.roll.editCell;
   if (!cell || cell.t!==t || cell.p!==p || U.page!=='notes' || U.track!==t || A.patternIndex(t)!==p) return {};
   const origin=places.find(place=>place.k===cell.k);
-  if (!origin || places.length<2) return {origin};
+  if (!origin) return {};
   const number=origin.k+1;
-  return {origin,copy:{cmd:'cell.copyNotes',args:{k:origin.k,t},label:'COPY FOR SECTION '+number,icon:'dup',
+  const back={cmd:'section.select',args:{k:origin.k,show:true},icon:'pSong',
+    label:'BACK TO '+number,tip:'Return to '+origin.name+' in Arrange'};
+  const reach=places.length===1 ? 'Only section '+number : 'In '+places.length+' sections';
+  if (places.length===1) return {origin,back,reach};
+  return {origin,back,reach,copy:{cmd:'cell.copyNotes',args:{k:origin.k,t},label:'COPY FOR SECTION '+number,icon:'dup',
     tip:'Make a copy for section '+number+'. Later edits leave the other sections alone.'}};
 };
 A.placeItems = (places,t,copy) => {

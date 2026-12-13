@@ -53,6 +53,7 @@ interface InitParts {
 }
 
 // ======================================================================= arrange.js
+interface PatternAction { cmd:string; args:CommandArgs; label:string; icon:string; tip:string }
 interface PatternPlaceItem { label:string; hint:string; cmd:string; args:CommandArgs; icon:string }
 interface PatternPlace { k:number; name:string; first:number; last:number }
 /** ARRANGE's parts the drawing reads (A.arrangeParts) */
@@ -657,7 +658,7 @@ interface S88AppApi {
   sceneGuide(s:Song,k:number):{line:string,compact?:string,tip:string,action:ButtonOpts|null}|null;
   cellScope(s:Song,k:number,t:number,alone:boolean):{pattern:number,notes:number[],choices:number[],hint:string};
   patternPlaces(s:Song,t:number,p:number):PatternPlace[];
-  patternFocus(places:PatternPlace[],t:number,p:number):{origin?:PatternPlace;copy?:{cmd:string;args:CommandArgs;label:string;icon:string;tip:string}};
+  patternFocus(places:PatternPlace[],t:number,p:number):{origin?:PatternPlace;back?:PatternAction;reach?:string;copy?:PatternAction};
   patternDestinations(s:Song,t:number,p:number):PatternPlaceItem[];
   placeItems(places:PatternPlace[],t:number,copy:boolean):PatternPlaceItem[];
   selectedKeys(c?: CommandCtx): Set<number>;

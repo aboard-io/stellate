@@ -88,7 +88,7 @@ function drums(r) {
   }
   // the sixteen steps of the pad: two rows of eight
   const guided=study || (U.course.shown && window.S88App.courseOverlay());
-  const y3 = y2 + 31, sh = guided?26:30;
+  const y3 = y2 + 31, sh = guided || r.h<124 ? 26 : 30;
   for (let j = 0; j < 16; ++j) {
     const s = s0 + j, row = j >> 3, c = cs[j & 7], y = y3 + row * (sh + 2), id = 'lo.n.st' + j;
     if (s >= pat.len) { G.fill(c[0], y, c[1], sh, 'g10'); continue; }
@@ -357,19 +357,35 @@ LO.SHEETS.places=sh=>{
   if (!copy && focus.copy) items.unshift(focus.copy);
   return {title:copy?'COPY NOTES FOR':focus.copy?places.length+' SECTIONS SHARE THESE NOTES':places.length?'PATTERN USES':'PLACE PATTERN',items};
 };
+/** @param {PatternAction} back */
+function backToSection(back) {
+  if (C.exec(back.cmd,back.args)!==false) showSection();
+}
 LO.patternActions=()=>{
   const app=window.S88App,t=U.track,p=V.patternIndex(t);
-  const places=app.patternPlaces(M.song,t,p), {origin,copy}=app.patternFocus(places,t,p);
+  const places=app.patternPlaces(M.song,t,p), {origin,copy,back}=app.patternFocus(places,t,p);
   const items=/** @type {LoItem[]} */ ([LO.patternUses(places)]);
   if (copy && origin) items.push({...copy,short:()=> 'COPY FOR SEC '+(origin.k+1)});
-  if (origin) {
-    const args={k:origin.k,show:true};
-    items.push({cmd:'section.select',args,label:'BACK TO '+(origin.k+1),icon:'pSong',
-      tip:'Return to '+origin.name+' in Arrange',
-      act:()=>{ if (C.exec('section.select',args)!==false) showSection(); }});
-  }
+  if (back) items.push({...back,act:()=>backToSection(back)});
   return items;
 };
+// Keep the section and the reach of a note edit visible while drawing.
+// A lesson already owns the space around the grid.
+/** @param {Rect} r */
+function sectionGrid(r) {
+  const app=window.S88App,t=U.track;
+  if (U.roll.editCell?.t!==t || app.help.tut() || U.course.shown || app.studyGuide()) return r;
+  const p=V.patternIndex(t), places=app.patternPlaces(M.song,t,p);
+  const {origin,copy,back,reach}=app.patternFocus(places,t,p);
+  if (!origin || !back || !reach) return r;
+  const x=r.x+2, y=r.y+1, w=r.w-4;
+  const next=copy ? {...copy,label:'COPY NOTES'} : app.variation(origin.k,t) || LO.patternUses(places);
+  LO.btn('lo.n.back',x,y,90,26,{...back,label:origin.k>=9?'BACK '+(origin.k+1):back.label,click:()=>backToSection(back)});
+  LO.btn('lo.n.part',x+w-92,y,92,26,next);
+  K.elide('lo.n.trackName',x+94,y+7,w-190,V.tr().name,'ink','small','center');
+  K.elide('lo.n.reach',x+94,y+19,w-190,reach,copy?'recDk':'g3','small','center');
+  return {...r,y:r.y+28,h:r.h-28};
+}
 LO.SHEETS.rollTool = () => ({ title: 'NOTE TOOLS', items: [{ label: 'DRAW', icon: 'pencil', cmd: 'roll.draw', on: (U.roll.tool | 0) === 0, leads: ['note.add', 'note.remove', 'note.edit'] }, { label: 'SELECT', icon: C.iconOf('roll.select'), cmd: 'roll.select', on: U.roll.tool === 1, leads: ['sel.toggle', 'sel.set', 'sel.move'] }, { label: 'SUB', icon: 'sub', cmd: 'roll.sub', on: U.roll.tool === 2, leads: ['sub.add', 'sub.pick'] },...LO.patternActions()] });
 /** @param {Rect} r */
 function subs(r) {
@@ -704,5 +720,5 @@ LO.add({ key: 'notes', name: 'NOTES', icon: 'pPattern', tab: 'notes', hi: 'notes
     { key: 'mangles', name: 'MANGLES', covers: ['mangle.*'] },
     { key: 'pattern', name: 'PATTERN', covers: ['pattern.*', 'track.div', 'track.human', 'track.groove', 'groove.save', 'library.open', 'library.keep', 'notes.transpose', 'track.snap', 'roll.fold', 'roll.chord'] },
     { key: 'track', name: 'TRACK', covers: ['track.rename', 'track.dup', 'track.remove', 'track.move', 'track.select', 'track.add', 'track.addPreset', 'track.follow', 'follow.adopt', 'drum.sound', 'lo.track'] }],
-  draw(r) { const v = LO.viewOf('notes'); if (v === 'panel') notePanel(r); else if (v === 'steps') steps(r); else if (v === 'subs') subs(r); else if (v === 'edit') edit(r); else if (v === 'words') roll(r, true); else if (v === 'lanes') lanes(r); else if (v === 'mangles') mangles(r); else if (v === 'pattern') pattern(r); else if (v === 'track') track(r); else if (V.drum()) drums(r); else roll(r); } });
+  draw(r) { const v = LO.viewOf('notes'); if (v === 'panel') notePanel(r); else if (v === 'steps') steps(r); else if (v === 'subs') subs(r); else if (v === 'edit') edit(r); else if (v === 'words') roll(r, true); else if (v === 'lanes') lanes(r); else if (v === 'mangles') mangles(r); else if (v === 'pattern') pattern(r); else if (v === 'track') track(r); else if (V.drum()) drums(sectionGrid(r)); else roll(sectionGrid(r)); } });
 })();

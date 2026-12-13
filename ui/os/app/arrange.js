@@ -23,10 +23,15 @@ function openNotes(k, t, pattern) {
   if (U.lo?.on) C.exec('lo.view', { page:'notes', v:'grid' });
 }
 /** @param {number} k @param {number} t @param {number} source @param {Op} op @param {number} [from] */
-function openCopy(k,t,source,op,from) {
+function openCopy(k,t,source,op,from=k) {
+  const prev=U.roll.editCell;
+  const chain=prev?.t===t && prev.k===from && prev.p===source ? prev.copies : undefined;
   openNotes(k,t);
   const cell=U.roll.editCell;
-  if (cell) cell.copy={op,source,target:cell.p,from};
+  if (!cell) return;
+  cell.copies=chain || new WeakMap();
+  cell.copies.set(op,{source,target:cell.p,from,to:k});
+  cell.pendingCopy=op;
 }
 // A panel can commit its preview into a new pattern in the same undo step.
 A.copyCellNotes=(c,k,t,edit)=>{

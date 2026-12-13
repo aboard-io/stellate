@@ -1103,6 +1103,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(C.ctx().p,0); assert.strictEqual(H.hit('pat.arrange').args.k,0);
       V.redo(); H.frames(2); assert.strictEqual(json(M.song),changed);
       assert.strictEqual(C.ctx().p,1); assert.strictEqual(H.hit('pat.arrange').args.k,1);
+      assert.deepStrictEqual(H.hit('pat.vary').args,{k:1,vary:1});
       C.exec('cell.editNotes',{k:0,t:1}); H.frames(2); H.clickId('pat.uses');
       const opt=K.menu.opts.find(o=>o.cmd==='section.copy'); K.menu=null;
       assert.deepStrictEqual(opt.args,{k:0,vary:1});

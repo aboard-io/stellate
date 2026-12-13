@@ -34,29 +34,34 @@ A.patternIndex = t => {
 Doc.listeners.push((why,ops,recorded) => {
   const cell = U.roll.editCell;
   if (!cell) return;
-  const copy=cell.copy;
+  const copies=cell.copies;
   const {k,t} = cell;
   const valid=(/** @type {number} */ p,section=k)=>M.song.tracks[t]?.patterns[p] && E.sceneOf(M.song,section)?.pats[t]===p;
-  // History clones the forward operation. Match its identity so a different
-  // edit at the same pattern number cannot take over the editor.
-  if (copy && (why==='undo' || why==='redo') && recorded.includes(copy.op)) {
-    const p=why==='undo'?copy.source:copy.target;
-    // A variation inserts its own section. Undo removes that section, so
-    // follow the source even if another section now occupies the same slot.
-    const section=copy.from==null?k:copy.from+(why==='redo'?1:0);
-    if (U.page==='notes' && U.track===t && valid(p,section)) {
-      cell.k=U.arrange.at=section;
-      cell.p=p;
-      cell.existing=why==='undo';
-      U.roll.sel=[];
-    } else delete U.roll.editCell;
-    return;
+  // Retain each link of a run of variations while this editor stays open.
+  // History clones the forward operations. Bind the copy to the recorded
+  // object so reusing a pattern number after undo cannot revive an old link.
+  if (copies && cell.pendingCopy) {
+    const pending=cell.pendingCopy, copy=copies.get(pending), saved=recorded[ops.indexOf(pending)];
+    if (copy && saved) {
+      copies.set(saved,copy);
+      delete cell.pendingCopy;
+      return;
+    }
   }
-  if (copy) {
-    const i=ops.indexOf(copy.op);
-    if (i>=0 && recorded[i]) { copy.op=recorded[i]; return; }
+  if (copies && (why==='undo' || why==='redo')) {
+    const op=recorded.find(o=>copies.has(o)), copy=op && copies.get(op);
+    if (copy) {
+      const undo=why==='undo', p=undo?copy.source:copy.target, section=undo?copy.from:copy.to;
+      if (U.page==='notes' && U.track===t && valid(p,section)) {
+        cell.k=U.arrange.at=section;
+        cell.p=p;
+        cell.existing=undo;
+        U.roll.sel=[];
+      } else delete U.roll.editCell;
+      return;
+    }
   }
-  if (!cell.existing && !copy) return;
+  if (!cell.existing && !copies) return;
   const changedTarget = ops.some(({path}) => {
     if (!path.length) return true;
     if (path[0] !== 'tracks') return false;

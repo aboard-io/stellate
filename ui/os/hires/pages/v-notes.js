@@ -242,7 +242,7 @@ function draw(r) {
   let x = r.x + 160;
   const app=window.S88App, t=U.track, pattern=ctx.p, places=app.patternPlaces(M.song,t,pattern);
   const right=r.x+r.w-368, maxX=right-108;
-  const {origin,copy}=app.patternFocus(places,t,pattern);
+  const {origin,copy,back,reach}=app.patternFocus(places,t,pattern);
   const uses=places.length, title=uses ? uses+' USE'+(uses===1?'':'S') : 'PLACE…';
   K.menuButton('pat.all',maxX,r.y+4,24,18,{cmd:'menu.patterns',label:'',icon:'caret',menuW:204,
     items:()=>tr.patterns.map((q,i)=>({cmd:'pattern.launch',args:{i},label:(i+1)+'  '+q.name,hint:q.len+' STEPS',on:pattern===i}))});
@@ -333,15 +333,18 @@ function draw(r) {
   const strip = panel || picked ? 0 : mangleStrip(tr, p.mangles, c.x + wbw, ty + 26, c.w - 214 - wbw);
   // Show the reach of this edit while there is space beside the pattern tools.
   if (!panel && !wbw && !p.mangles?.length && c.w >= 630) {
+    const variation=origin && !copy ? app.variation(origin.k,t) : null;
+    const extra=copy?136:variation?104:0;
+    const space=c.w-432-extra;
     const status = !uses ? 'Choose PLACE to add this pattern to the song.'
       : uses===1 ? 'Section '+(places[0].k+1)+'  '+places[0].name+'  ·  bar '+places[0].first
-      : copy ? (c.w<740 ? uses+' SECTIONS' : 'Edits change '+uses+' sections.') : 'Edits reach '+uses+' sections. Choose '+title+' to change one.';
-    K.button('pat.arrange', c.x + 118, ty + 26, 88, 18, origin
-      ? { cmd: 'section.select', args: { k:origin.k, show:true }, label:'BACK TO '+(origin.k+1), font:'small', icon:'pSong', tip:'Return to '+origin.name+' in Arrange' }
+      : copy ? 'Edits change '+uses+' sections.' : 'Edits reach '+uses+' sections. Choose '+title+' to change one.';
+    K.button('pat.arrange', c.x + 118, ty + 26, 88, 18, back
+      ? {...back,font:'small'}
       : { cmd: 'go.arrange', label: 'ARRANGE', icon: 'pSong', tip: 'See which scenes play this pattern' });
-    const extra=copy?136:0;
     if (copy) K.button('pat.copyHere',c.x+212,ty+26,132,18,{...copy,font:'small'});
-    K.elide('pat.places', c.x + 214 + extra, ty + 35, c.w - 432 - extra, status, 'ink', 'small');
+    if (variation) K.button('pat.vary',c.x+212,ty+26,100,18,{...variation,font:'small'});
+    K.elide('pat.places', c.x + 214 + extra, ty + 35, space, reach && G.tw(status,'small')>space ? reach : status, 'ink', 'small');
   }
   // FOLLOW, where you see the notes: amber when the chords move them; OFF in red (the menu has FOLLOW, KEEPING THE SOUND)
   if (!panel && !drum) { const fo = tr.follow || 'DEGREE', on = fo !== 'OFF';
