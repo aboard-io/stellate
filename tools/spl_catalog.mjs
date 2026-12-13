@@ -88,8 +88,10 @@ for (const path of programs) {
     const stmt=parsed.prog[0];
     try {
       const specs={
-        machines:{medium:[0,1,0],copy:[0,2,0],listen:[0,4,0]},
+        machines:{medium:[0,2,0],copy:[0,2,0],listen:[0,4,0]},
         digital:{hz:[0,192000,0],bits:[2,16,16],linear:[0,1,1]},
+        room:{depth:[100,3000,600],width:[100,3000,400],height:[100,3000,300],
+          axis:[0,3,0],reflections:[0,100,40],damping:[0,100,40]},
         tape:{stock:[0,2,0],speed:[188,3000,750],bias:[-100,100,0],wear:[0,100,15],drive:[0,100,25],
           hiss:[0,100,10],wow:[0,100,10],flutter:[0,100,10],dropout:[0,100,0],seed:[0,65535,88]}
       };

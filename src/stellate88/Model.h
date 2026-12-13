@@ -3,6 +3,7 @@
 #pragma once
 #include "Chip.h"
 #include "TapeCopy.h"
+#include "RoomCopy.h"
 #include "TxProgram.h"
 #include "Eq.h"
 #include "Json.h"
@@ -762,6 +763,7 @@ struct LossRoute {
     int grid = 16, length = 16;
     int copyMode = 0, hz = 0, bits = 16, listen = 0, medium = 0;
     TapeSettings tape;
+    RoomSettings room;
     bool linear = true;
 };
 

@@ -60,9 +60,10 @@ function studio(b) {
   const row=Math.min(23,Math.floor((b.h-275)/8)), foot=y+26+row*8;
   const text=(/** @type {string} */ id,/** @type {number} */ py,/** @type {string} */ value)=>K.elide('loss.'+id,x+3,py,label-10,value,'ink','ui');
   const edit=U.looper.deck;
-  const deck=edit!=null && M.song.loss?.[edit]?.medium===1 && M.song.loss[edit].on ? edit : undefined;
-  text('tracks',y+10,deck==null?'TRACK SENDS':'TAPE DECK');
-  if (deck!=null) tapeDeck(x,y+26,w,row*8-3,deck);
+  const deck=edit!=null && M.song.loss?.[edit]?.medium && M.song.loss[edit].on ? edit : undefined;
+  const room=deck!=null && M.song.loss?.[deck]?.medium===2;
+  text('tracks',y+10,deck==null?'TRACK SENDS':room?'ROOM':'TAPE DECK');
+  if (deck!=null) machineView(x,y+26,w,row*8-3,deck,room);
   else M.song.tracks.forEach((t,i)=>{
     const py=y+26+i*row;
     G.fill(x,py,label-6,row-3,i%2?'g10':'g11');
@@ -110,27 +111,28 @@ function studio(b) {
     K.elide('loss.gen'+k,cx,foot+149,half,'PASS '+(l.generation||0),'ink','small');
     K.button('loss.reset'+k,cx+cw-21,foot+139,21,18,{cmd:'loss.reset',args:a,label:''});
     K.meter(cx+half+4,foot+146,half-24,6,l.copyPeak||0,{});
-    const tape=route?.medium===1;
-    const common=A.lossPanels.machines, controls=tape?A.lossPanels.tape:A.lossPanels.digital;
-    const panel=[common[0],tape?null:controls[2],common[1],common[2],controls[0],controls[1]];
+    const details=!!route?.medium;
+    const common=A.lossPanels.machines, controls=A.lossControls(k);
+    const panel=[common[0],details?null:controls[2],common[1],common[2],controls[0],controls[1]];
     panel.forEach((o,i)=>{
       const py=foot+161+Math.floor(i/2)*23, px=cx+(i%2)*(half+4);
       if (!o) {
-        K.button('loss.deck'+k,px,py,half,20,{cmd:'loss.deck',args:a,label:deck===k?'SENDS':'DECK',col:'amber'});
+        K.button('loss.deck'+k,px,py,half,20,{cmd:'loss.deck',args:a,label:deck===k?'SENDS':route?.medium===2?'SPACE':'DECK',col:'amber'});
         return;
       }
       K.pick('loss.'+o.key+k,px,py,half,20,Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',font:'small',menuW:104}));
     });
 
   });
-  K.elide('loss.help',x,foot+241,w,deck!=null?'Change a setting for the next pass. Reset rewinds to the original recording. Choose Sends to return.':
+  K.elide('loss.help',x,foot+241,w,room?'Click a frequency to hear that pair of walls. Double their distance to halve the frequency.':deck!=null?'Change a setting for the next pass. Reset rewinds to the original recording. Choose Sends to return.':
+    M.song.loss?.some(r=>r.medium===2 && r.on)?'Choose Space to move the walls. Select Recopy, then compare the first and latest passes.':
     M.song.loss?.some(r=>r.medium===1 && r.on)?'Choose Deck for tape wear, speed drift and hiss. Recopy adds another generation each time the loop turns.':
     M.song.loss?.some(r=>r.on)?'Choose 12 kHz and Recopy. Compare First and Latest. Freeze to hold a pass. Keep prints the latest copy.':'Raise a send to connect a track. Choose Input and Solo to hear the blend. Turn Input off to hear the loop.','ink','ui');
 }
 
-/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k */
-function tapeDeck(x,y,w,h,k) {
-  const l=A.loopOf(k), display=Math.min(268,Math.floor(w*.36)), cy=y+Math.round(h*.46);
+/** @param {number} x @param {number} y @param {number} display @param {number} h @param {number} k */
+function tapeDeck(x,y,display,h,k) {
+  const l=A.loopOf(k), cy=y+Math.round(h*.46);
   G.well(x,y,display,h,'well');
   const radius=Math.floor(Math.min(display*.203,(h-54)*.41));
   const centres=[x+Math.round(display*.27),x+Math.round(display*.73)];
@@ -158,12 +160,58 @@ function tapeDeck(x,y,w,h,k) {
   K.label('deck.meter',x+8,y+h-13,display-16,'INPUT                 COPY','wellText','small','center');
   K.meter(x+8,y+h-23,display/2-12,4,l.inputPeak||0,{});
   K.meter(x+display/2+4,y+h-23,display/2-12,4,l.copyPeak||0,{});
-  const cols=K.cols(x+display+10,w-display-10,['1fr','1fr'],8), dy=Math.floor(h/5);
-  A.lossPanels.tape.forEach((o,i)=>{
+}
+
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k */
+function space(x,y,w,h,k) {
+  const r=M.song.loss?.[k], times=A.roomTimes(k), sizes=times.map(t=>t.size);
+  const [a,b,c]=sizes, scale=Math.min((w-40)/(a+b),(h-68)/(.35*(a+b)+c));
+  const ox=x+(w+(b-a)*scale)/2, oy=y+(h-6+(.35*(a+b)+c)*scale)/2;
+  const point=(/** @type {number} */ i)=>{
+    const d=i&1?a:0, u=i&2?b:0, v=i&4?c:0;
+    return [Math.round(ox+(d-u)*scale),Math.round(oy-(v+.35*(d+u))*scale)];
+  };
+  G.well(x,y,w,h,'well');
+  K.label('room.title',x+5,y+12,w-10,'ROOM '+(k+1)+'    FIRST RESONANCES','white','small','center');
+  G.fillPoly([0,1,3,2].map(point),'g3');
+  G.fillPoly([3,7,6,2].map(point),'g4');
+  G.fillPoly([1,5,7,3].map(point),'g5');
+  for (let i=7;i>0;i--) for (const mask of [1,2,4]) if (!(i&mask)) {
+    const [x1,y1]=point(i),[x2,y2]=point(i|mask);
+    G.line(x1,y1,x2,y2,'g9');
+  }
+  const colours=['amber','t3','white'];
+  times.forEach((time,i)=>{
+    const [px,py]=point(1<<i), active=!r?.axis || r.axis===i+1;
+    const col=active?colours[i]:'g7';
+    G.line(ox,oy,px,py,col,active?2:1);
+    G.disc(px,py,3,col);
+    const bx=x+5+(w-10)*i/3, bw=(w-10)/3;
+    K.region(bx,y+h-30,bw,28,{id:'room.select'+i,cmd:'loss.set',cursor:'finger',
+      tip:'Select one direction. Select it again to hear all three.',
+      click:()=>C.exec('loss.set',{k,key:'axis',value:r?.axis===i+1?0:i+1})});
+    K.label('room.axis'+i,bx,y+h-22,bw,time.name,col,'small','center');
+    K.label('room.hz'+i,bx,y+h-10,bw,time.hz,col,'ui','center');
+  });
+  G.disc(ox,oy,3,'white');
+}
+
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k @param {boolean} room */
+function machineView(x,y,w,h,k,room) {
+  const display=Math.min(268,Math.floor(w*.36)), controls=A.lossControls(k);
+  if(room) space(x,y,display,h,k);
+  else tapeDeck(x,y,display,h,k);
+  const cols=K.cols(x+display+10,w-display-10,['1fr','1fr'],8);
+  const dy=Math.floor(h/Math.ceil(controls.length/2));
+  controls.forEach((o,i)=>{
     const [px,pw]=cols[i%2], py=y+Math.floor(i/2)*dy;
     const lab=Math.round(pw*.42);
-    K.elide('deck.lab'+i,px+2,py+dy/2,lab-4,o.label.toUpperCase(),'ink','ui');
-    K.pick('deck.'+o.key,px+lab,py+2,pw-lab,dy-4,Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',menuW:132}));
+    const dimension=['depth','width','height'].indexOf(o.key);
+    if(room && dimension>=0) {
+      K.elide('room.delay'+i,px+2,py+dy/2+9,lab-5,A.roomTimes(k)[dimension].delay,'g4','small');
+    }
+    K.elide('deck.lab'+i,px+2,py+dy/2-(dimension>=0?5:0),lab-4,o.label.toUpperCase(),'ink','ui');
+    K.pick('deck.'+o.key,px+lab,py+(room?11:2),pw-lab,dy-(room?22:4),Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',menuW:132}));
   });
 }
 })();

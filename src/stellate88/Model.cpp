@@ -1454,7 +1454,13 @@ Song songFromJson(const Json& j0) {
         r.bits = std::clamp(entry["bits"].integer(16), 2, 16);
         r.listen = std::clamp(entry["listen"].integer(0), 0, 4);
         r.linear = entry["linear"].integer(1) != 0;
-        r.medium = std::clamp(entry["medium"].integer(0), 0, 1);
+        r.medium = std::clamp(entry["medium"].integer(0), 0, 2);
+        r.room.depth = std::clamp(entry["depth"].integer(600), 100, 3000);
+        r.room.width = std::clamp(entry["width"].integer(400), 100, 3000);
+        r.room.height = std::clamp(entry["height"].integer(300), 100, 3000);
+        r.room.reflections = std::clamp(entry["reflections"].integer(40), 0, 100);
+        r.room.damping = std::clamp(entry["damping"].integer(40), 0, 100);
+        r.room.axis = std::clamp(entry["axis"].integer(0), 0, 3);
         r.tape.stock = std::clamp(entry["stock"].integer(0), 0, 2);
         r.tape.speed = std::clamp(entry["speed"].integer(750), 188, 3000);
         r.tape.bias = std::clamp(entry["bias"].integer(0), -100, 100);

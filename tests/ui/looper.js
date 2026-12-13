@@ -142,6 +142,19 @@ module.exports = (H, assert) => {
       H.clickId('loss.deck0'); H.frames(2);
       assert(H.hit('loss.send0.0'));
       assert.strictEqual(M.song.loss[0].speed,375);
+      const room=await A.splRun('loss.set k=2 key="medium" value=2\nloss.set k=2 key="depth" value=500');
+      assert(room.ok && M.song.loss[2].depth===500,room.error); H.frames(2);
+      assert.deepStrictEqual(A.roomTimes(2)[0],{size:500,name:'LENGTH',hz:'34.3 Hz',delay:'29.2 ms'});
+      H.clickId('loss.deck2'); H.frames(2);
+      for(const o of A.lossPanels.room) assert(H.hit('deck.'+o.key),o.key);
+      H.clickId('room.select0'); H.frames(2); assert.strictEqual(M.song.loss[2].axis,1);
+      lints('room with isolated length');
+      H.clickId('room.select0'); H.frames(2); assert.strictEqual(M.song.loss[2].axis,0);
+      await run('loss.set',{k:2,key:'copy',value:2});
+      H.engAudio(2.1,0);
+      assert(A.loopOf(2).generation>=2 && A.loopOf(2).copyPeak>0);
+      assert.strictEqual(M.song.loss[0].medium,1);
+      H.clickId('loss.deck2'); H.frames(2);
       await run('loss.listen',{k:0,key:'solo'}); await run('loss.listen',{k:0,key:'monitor'});
       await run('loss.listen',{k:2,key:'bypass'}); H.engAudio(.1,0); await H.tick(4);
       lints('Loss Studio playing');
@@ -155,6 +168,16 @@ module.exports = (H, assert) => {
       }
       for(const cmd of ['loss.send','loss.source','loss.listen','loss.length','loss.grid','loss.set','loss.reset','loop.rec']) assert(seen.has(cmd),cmd);
       lints('Loss Studio sends by touch');
+      await run('loop.pick',{k:2}); H.engAudio(.03,0); assert.strictEqual(M.looper.sel,2);
+      H.V.lo.scrollBy('lo.loss',-2000); H.frames(1);
+      let axes=false;
+      for(let i=0;i<24;i++){
+        if(K.hits.some(h=>h.cmd==='loss.set' && h.args?.key==='axis' && h.args?.value===1)) {
+          axes=true; lints('room time and pitch by touch'); break;
+        }
+        H.V.lo.scrollBy('lo.loss',20); H.frames(1);
+      }
+      assert(axes,'touch room axes'); await run('loop.pick',{k:0}); H.engAudio(.03,0);
     } finally {
       C.exec('view.lores',{on:0}); M.audioInput=input; U.looper.loss=false; U.looper.deck=undefined;
       for (let k=0;k<4;k++) await run('loop.clear',{k});

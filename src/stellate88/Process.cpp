@@ -797,7 +797,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             auto& bus = c.bus[k];
             bus.active = r.on; bus.monitor = r.monitor;
             bus.silent = r.bypass || (solo && !r.solo);
-            bus.copy = { r.copyMode, r.hz, r.bits, r.linear, r.medium, r.tape, r.listen };
+            bus.copy = { r.copyMode, r.hz, r.bits, r.linear, r.medium, r.tape, r.room, r.listen };
             bus.grid = r.grid; bus.length = r.length;
             bus.left = lossBuf.data() + 2 * k * maxBlock;
             bus.right = bus.left + maxBlock;

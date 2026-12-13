@@ -86,6 +86,18 @@ Use a short recording with a steady sound. A fan or running water makes a good t
 
 These are models for listening experiments. The names describe broad differences in noise, headroom and high-frequency loss. The percentages are relative controls. **Saturation** softens peaks. **Bias** changes the balance of compression and high-frequency loss. **Head wear** widens the effective gap, softening detail over successive passes.
 
+### Which sounds does the room keep?
+
+Record a short stretch of your own speech. Try a whispered word with a sharp consonant and a long vowel. What remains after six trips across the room?
+
+1. Choose **Room** under **Machine**. Open **Space** on the large display or scroll to the dimensions on the small one. Choose **Length** under **Listen Along**. Set **Length** to **2.5 m**, **Reflections** to **60%** and **Damping** to **Hard**.
+2. Choose **Recopy**. At pass six choose **Freeze**. Compare **Match 1** and **Match now**. Notice which parts of the voice still come through.
+3. Double the length to **5 m**. Choose **Reset** and then **Recopy** to start again with the same recording. The return time doubles from 14.6 to 29.2 milliseconds. The first resonance falls from 68.6 to 34.3 Hz. You may hear its higher multiples more clearly.
+4. Click or tap any frequency to hear the corresponding pair of surfaces on the next pass. Choose it again to hear all three pairs. Try a softer surface with **Damping**. Choose **Sends** to return to routing.
+5. To compare machines, send one track to three loops. Give each the same length and arm them before the same bar. Choose **Digital**, **Tape** and **Room**, then **Recopy**. Use **Solo** to compare them. In Digital, try **12 kHz** and **Linear** to hear the changing detail.
+
+The model assumes sound travels 343 metres per second. Each pair of surfaces contributes three round trips. The display gives the first resonance for each dimension. Which frequencies stand out depends on the recording and loop length. The model leaves out angled reflections and furniture. Reflections that arrive after the loop ends wrap to its start.
+
 ### Implementation
 
 - [x] **Routing.** Four independent post-fader stereo blends with input monitoring, solo, bypass and a return level. Verify two levels from one track, a two-track blend and a silent fourth bus with external input present.
@@ -93,6 +105,7 @@ These are models for listening experiments. The names describe broad differences
 - [ ] **Clock.** Record on the next beat or bar. Choose a loop length in beats, bars or subdivisions. Offer capture once, overdub, recopy each pass, freeze, clear and print to an audio clip. Show playhead and generation count. Preserve phase across tempo changes and scene launches. Compare real-time and offline renders at loop boundaries.
 - [x] **Digital memory.** [The chip](../src/stellate88/LossMemory.h) averages each sampling interval, quantizes it to a signed word and reconstructs by linear interpolation or hold. The [native test](../tests/s88loss.cpp) compares 100 exact passes with the original and a tenth generation at two block sizes, including a tempo change. The [SPL panel](../ui/spl/loss/digital.spl) supplies both displays.
 - [x] **Tape.** The [SPL deck](../ui/spl/loss/tape.spl) controls [the tape model](../src/stellate88/TapeCopy.h). Verify seeded repeatability across block sizes, fixed damage, independent noise on each pass and the response of every control in the [native tests](../tests/s88loss.cpp).
-- [ ] **Room and other media.** Re-record through a room response on each pass. Compare how resonances emerge with tape and digital loss. Explore optical film and worn disc later.
+- [x] **Room.** Recopy through a [rectangular room](../src/stellate88/RoomCopy.h) with [SPL controls](../ui/spl/loss/room.spl). Test the impulse timing, resonance change, wrap across the splice and peak level over 100 passes.
+- [ ] **Other media.** Explore optical film and worn disc.
 - [ ] **Control.** Define machine panels, parameter ranges and modulation targets in SPL. Run the copying paths on virtual chips. Connect tempo-synced or free-running LFOs to feedback, head position, speed, filtering and media traits. Smooth changes, keep loop boundaries continuous and make clock reset explicit.
 - [ ] **Containment and recall.** Bound the feedback gain, remove DC and protect the output against nonfinite samples and runaway level. Include a single stop-all control. Meter input, recopy and return separately. Save recordings, machine state and modulation with the piece. Test silence, impulses, long feedback runs, interrupted capture, Undo, save/reopen and deterministic export.

@@ -15,7 +15,7 @@ Every `.spl` file here is editable in a text editor. Open a file on GitHub to re
 | Design a rack or effect | [Give a voice its own controls](../../docs/SPL-PANELS.md#give-a-voice-its-own-controls) · [Racks](racks) · [Effects](effects) · [Tremolo](effects/tremolo.spl) |
 | Lead into the next section | [Transitions](transitions) · [Breath](transitions/breath.spl) |
 | Transform a phrase | [Mangles](mangles) · [Echo](mangles/echo.spl) |
-| Edit a loop machine | [Digital memory](loss/digital.spl) · [Tape](loss/tape.spl) · [Listening exercise](../../docs/SCENES-AND-LOSS.md#how-much-of-a-sound-survives-ten-copies) |
+| Edit a loop machine | [Digital memory](loss/digital.spl) · [Tape](loss/tape.spl) · [Room](loss/room.spl) · [Listening exercise](../../docs/SCENES-AND-LOSS.md#how-much-of-a-sound-survives-ten-copies) |
 | Make visuals | [Pictures](pictures) · [Rings](pictures/rings.spl) |
 | Share functions | [Libraries](libraries) · [Music](libraries/music.spl) · [Panel controls](libraries/panels.spl) |
 | Explore the sound and style collections | [Presets](presets) · [Genres](genres) |
@@ -387,7 +387,7 @@ Place two scenes on the same layer. If their entrances are the first two events,
 
 ### Loss Studio
 
-[Machines](loss/machines.spl) defines the shared selectors. [Digital memory](loss/digital.spl) and [Tape](loss/tape.spl) define the menu order, names and choices for both displays. Each item pairs a stored integer in `values` with the label at the same position in `options`. Keep the initial values aligned with the chip. Run `npm run spl:index` after editing the declaration. The catalog reads literal data without running the program.
+[Machines](loss/machines.spl) defines the shared selectors. [Digital memory](loss/digital.spl), [Tape](loss/tape.spl) and [Room](loss/room.spl) define the menu order, names and choices for both displays. Each item pairs a stored integer in `values` with the label at the same position in `options`. Keep the initial values aligned with the chip. Run `npm run spl:index` after editing the declaration. The catalog reads literal data without running the program.
 
 To try settings from the console, first connect a track to loop 1 in Loss Studio. The SPL address for that loop is zero.
 
@@ -407,5 +407,15 @@ loss.set k=0 key="medium" value=1
 loss.set k=0 key="speed" value=375
 loss.set k=0 key="seed" value=88
 loss.set k=0 key="dropout" value=25
+loss.set k=0 key="copy" value=2
+```
+
+For a room, set the dimensions in centimetres. The `depth` control is labelled **Length**. Choose axis 1 for length, 2 for width, 3 for height or 0 for all three. Try the [room listening exercise](../../docs/SCENES-AND-LOSS.md#which-sounds-does-the-room-keep).
+
+```spl
+loss.set k=0 key="medium" value=2
+loss.set k=0 key="depth" value=500
+loss.set k=0 key="axis" value=1
+loss.set k=0 key="reflections" value=60
 loss.set k=0 key="copy" value=2
 ```

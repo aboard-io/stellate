@@ -74,9 +74,23 @@ function route(song,k,patch) {
 }
 const ready=(/** @type {number} */ k)=>!['REC','DUB','ARMED'].includes(A.loopOf(k).state);
 const lengths=[1,2,4,8,16,32,64].map(value=>({value,label:value===1?'1/16':value===2?'1/8':value===4?'1 BEAT':value===8?'2 BEATS':value===16?'1 BAR':value/16+' BARS'}));
+// The room chip uses 343 m/s. Dimensions on disk are centimetres.
+A.roomTimes=k=>{
+  const r=M.song.loss?.[k];
+  return [r?.depth??600,r?.width??400,r?.height??300].map((size,i)=>({
+    size, name:['LENGTH','WIDTH','HEIGHT'][i], hz:(17150/size).toFixed(1)+' Hz', delay:(20*size/343).toFixed(1)+' ms'
+  }));
+};
+A.lossControls=k=>A.lossPanels[['digital','tape','room'][M.song.loss?.[k]?.medium??0] || 'digital'];
 const control=(/** @type {CommandArgs} */ a)=>A.lossPanels.machines.find(item=>item.key===a.key) ||
-  (M.song.loss?.[a.k]?.medium===1 ? A.lossPanels.tape : A.lossPanels.digital).find(item=>item.key===a.key);
+  A.lossControls(a.k).find(item=>item.key===a.key);
 const machineTips=/** @type {Record<string,string>} */ ({
+  depth:'Distance between the front and back walls',
+  width:'Distance between the side walls',
+  height:'Distance from the floor to the ceiling',
+  axis:'Hear all three directions or isolate one pair of surfaces',
+  reflections:'Balance the direct signal and the echoes recorded on every pass',
+  damping:'Soften the high frequencies of the reflected sound',
   medium:'Choose the machine that makes the next copy',
   stock:'Ferric, chrome or metal changes high frequency loss, hiss and headroom',
   speed:'Tape speed in inches per second. Slower speeds soften the high end.',
@@ -110,8 +124,8 @@ C.defs('looper', [
     when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!L(a).generation,whyNot:'No copies yet',gen:gk,
     run:(c,a)=>act(a.k,'ORIGINAL')},
 
-  {id:'loss.deck',args:{k:'int'},label:'DECK',noIcon:'a view',tip:'Switch between track sends and tape settings',
-    when:(c,a)=>c.s.loss?.[a.k]?.medium===1 && !!c.s.loss?.[a.k]?.on,
+  {id:'loss.deck',args:{k:'int'},label:'DECK',noIcon:'a view',tip:'Switch between track sends and machine settings',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.medium && !!c.s.loss?.[a.k]?.on,
     on:(c,a)=>U.looper.deck===a.k,gen:gk,run:(c,a)=>{U.looper.deck=U.looper.deck===a.k?undefined:a.k;}},
   {id:'loss.view',args:{},label:'LOSS STUDIO',noIcon:'a tab',tip:'Route tracks to the four loops',on:()=>!!U.looper.loss,
     gen:()=>({}),run:()=>{ U.looper.deck=undefined; U.looper.loss=!U.looper.loss; }},

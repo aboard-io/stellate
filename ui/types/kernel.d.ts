@@ -24,6 +24,7 @@ interface Sub { panel?: SubPanel; s: number; len: number; lo: number; hi: number
 interface Pattern { name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[] }
 interface Sound { name: string; patch?: any; kit?: any[] | null }
 interface LossRoute {
+  depth?:number; width?:number; height?:number; reflections?:number; damping?:number; axis?:number;
   medium?:number; stock?:number; speed?:number; bias?:number; wear?:number; drive?:number;
   hiss?:number; wow?:number; flutter?:number; dropout?:number; seed?:number;
   copy?:number; listen?:number; hz?:number; bits?:number; linear?:number; on?:number; monitor?:number; solo?:number; bypass?:number; grid?:number; length?:number }

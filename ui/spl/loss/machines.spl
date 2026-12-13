@@ -1,7 +1,7 @@
 # @title Loss Studio
 # @about Choose a machine for each pass. Listen to the original, first or latest copy.
 let panel = [
-  {key: "medium", label: "Machine", initial: 0, values: [0, 1], options: ["Digital", "Tape"]},
+  {key: "medium", label: "Machine", initial: 0, values: [0, 1, 2], options: ["Digital", "Tape", "Room"]},
   {key: "copy", label: "Copy", initial: 0, values: [0, 1, 2], options: ["Freeze", "Once", "Recopy"]},
   {key: "listen", label: "Listen", initial: 0, values: [0, 1, 2, 3, 4], options: ["Latest", "Original", "First", "Match 1", "Match now"]}
 ]

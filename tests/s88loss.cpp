@@ -13,7 +13,7 @@
 using namespace s88;
 // Synthetic impulses and a full-scale ramp exercise both channels, including
 // the negative endpoint that cannot round-trip through a symmetric float codec.
-static std::vector<int16_t> generations(int block, int mode, int hz, int bits, bool linear, int count, int tapeSeed = -1) {
+static std::vector<int16_t> generations(int block, int mode, int hz, int bits, bool linear, int count, int tapeSeed = -1, bool room = false) {
     constexpr int frames=256;
     std::vector<int16_t> dry(2 * frames);
     for (int f=0; f<frames; ++f) {
@@ -33,6 +33,7 @@ static std::vector<int16_t> generations(int block, int mode, int hz, int bits, b
         c.bus[0].copy.tape.seed=tapeSeed;
         c.bus[0].copy.tape.dropout=50;
     }
+    if (room) c.bus[0].copy.medium=2;
     c.sr=48000;
     float left[512] {}, right[512] {};
     float* ol[numLoops]={left}, *orr[numLoops]={right};
@@ -60,7 +61,7 @@ static std::vector<int16_t> generations(int block, int mode, int hz, int bits, b
         assert(pass[i]==l.memory.read(l.buf,frames,i/2,i%2,2));
         assert(dry[i]==l.memory.read(l.buf,frames,i/2,i%2,1));
     }
-    if (!hz && bits==16 && tapeSeed<0) assert(pass==dry);
+    if (!hz && bits==16 && tapeSeed<0 && !room) assert(pass==dry);
     else assert(pass!=dry);
     c.bus[0].copy.mode=0;
     run(256,32);
@@ -129,7 +130,64 @@ static void tapeChecks() {
     std::puts("Tape: 10 repeatable passes, stable damage, changing hiss, speed, stock, bias, wear, saturation, wow and flutter passed");
 }
 
+static void roomChecks() {
+    // At 34300 samples/s a round trip takes two frames per centimetre.
+    constexpr int size=4000;
+    RoomSettings settings;
+    settings.depth=250;
+    settings.axis=1;
+    settings.damping=0;
+    settings.reflections=60;
+    std::vector<int16_t> pulse(2*size);
+    pulse[0]=30000;
+    auto copy=[&](const std::vector<int16_t>& source) {
+        RoomCopy room;
+        room.prepare(settings,size,34300);
+        std::vector<int16_t> result(2*size);
+        for(int i=0;i<size;++i) {
+            result[2*i]=room.sample(source.data(),size,i,0);
+            assert(room.sample(source.data(),size,i,1)==0);
+        }
+        return result;
+    };
+    auto magnitude=[](const std::vector<int16_t>& signal,int bin) {
+        double re=0, im=0;
+        for(int i=0;i<size;++i) {
+            const double angle=i*bin*6.283185307179586/size;
+            re+=signal[2*i]*std::cos(angle);
+            im+=signal[2*i]*std::sin(angle);
+        }
+        return std::hypot(re,im);
+    };
+    auto first=copy(pulse);
+    assert(first[0]==12000 && first[1000]>first[2000] && first[2000]>first[3000]);
+    auto fourth=copy(copy(copy(first)));
+    assert(magnitude(fourth,8)>29000 && magnitude(fourth,4)<magnitude(first,4)*.05);
+    // Doubling the length admits the lower mode, with no change to loop timing.
+    settings.depth=500;
+    auto longer=copy(pulse);
+    assert(longer[1000]==0 && longer[2000]>0 && magnitude(longer,4)>29000);
+    pulse[0]=0; pulse[2*(size-1)]=30000;
+    assert(copy(pulse)[2*999]==longer[2000]);
+    settings.damping=100;
+    assert(magnitude(copy(pulse),2000)<magnitude(longer,2000)*.6);
+    settings.reflections=0;
+    assert(copy(pulse)==pulse);
+    settings.reflections=100;
+    settings.axis=0;
+    auto state=pulse;
+    for(int i=0;i<100;++i) {
+        auto next=copy(state);
+        assert(*std::max_element(next.begin(),next.end())<=*std::max_element(state.begin(),state.end()));
+        state.swap(next);
+    }
+    assert(generations(127,2,0,16,true,8,-1,true)==generations(17,2,0,16,true,8,-1,true));
+    generations(31,1,0,16,true,5,-1,true);
+    std::puts("Room: impulse timing, modal reinforcement, damping, wrap, 100 bounded passes and block invariance passed");
+}
+
 int main() {
+    roomChecks();
     tapeChecks();
     generations(127,2,0,16,true,100);
     const auto first=generations(64,1,12000,8,true,9);

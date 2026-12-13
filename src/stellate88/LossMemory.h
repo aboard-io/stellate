@@ -2,6 +2,7 @@
 // Source, completed pass and write head never alias. No allocation on playback.
 #pragma once
 #include "TapeCopy.h"
+#include "RoomCopy.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -14,6 +15,7 @@ struct CopySettings {
     bool linear = true;
     int medium = 0;
     TapeSettings tape {};
+    RoomSettings room {};
     int listen = 0; // latest, original, first, level-matched first or latest
 };
 
@@ -96,11 +98,13 @@ private:
         long cells = 0;
         int bits = 16;
         bool linear = true;
-        bool useTape = false;
+        int medium = 0;
+        RoomCopy room;
         TapeCopy tape;
         void prepare(const CopySettings& choice, long len, double sr, unsigned pass) {
-            useTape = choice.medium == 1;
-            if (useTape) { tape.prepare(choice.tape, len, sr, pass); return; }
+            medium = choice.medium;
+            if (medium == 2) { room.prepare(choice.room, len, sr); return; }
+            if (medium == 1) { tape.prepare(choice.tape, len, sr, pass); return; }
             cells = choice.hz > 0 && choice.hz < sr
                 ? std::clamp(std::lround(len * double(choice.hz) / sr), 1L, len) : len;
             bits = std::clamp(choice.bits, 2, 16);
@@ -109,7 +113,8 @@ private:
         // A circular box filter integrates the input over each converter cell.
         // Quantize before reconstruction. Hold and linear share the same clock.
         int16_t sample(const int16_t* data, long len, long frame, int ch) const {
-            if (useTape) return tape.sample(data, len, frame, ch);
+            if (medium == 2) return room.sample(data, len, frame, ch);
+            if (medium == 1) return tape.sample(data, len, frame, ch);
             if (cells == len && bits == 16) return data[2 * frame + ch];
             const double pos = double(frame) * double(cells) / double(len);
             const long cell = long(pos);
