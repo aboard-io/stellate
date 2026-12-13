@@ -292,7 +292,7 @@ function cuesRows() {
       const change=btn('lo.sheet',{kind:'videoScenes',k},chosen?'CHANGE SCENE':'SCENE   '+(scene?.label || 'LAYER DEFAULT'),
         scene?.icon || 'pVid',{leads:['vid.place']});
       if (chosen) {
-        const edit=V.backdropButton(q.generator??-1);
+        const edit=V.backdropButton(q.generator??-1,q);
         rows.push({row:[change,{label:chosen.gen,col:'g5',w:80}]},
           {row:[{label:'RENAME',col:'g5',w:56},field('vid.generatorName',{generator:q.generator},24)]});
         if (edit) rows.push({btn:edit});
@@ -432,7 +432,9 @@ function sequence(b) {
   const label=scene?.label || 'LAYER DEFAULT';
   const exit=q?.bar===bar && q.do==='WIPE OUT';
   const details=()=>{jumpCue=k; C.exec('lo.view',{page:'vid',v:'cues'});};
-  const sceneW=w-(linked?56:28);
+  const join=active && vid.joinLimit(s,q);
+  const sceneW=w-(linked?56:28)-(join && scene?.edit?28:0);
+  if (join && scene?.edit) LO.btn('lo.seq.edit',x+sceneW+2,y+28,26,26,{...scene.edit,label:'',icon:'pencil'});
   if (linked) LO.btn('lo.seq.links',x+w-54,y+28,26,26,{cmd:'lo.sheet',args:{kind:'sceneLinks',args:{ch,k:entrance}},
     label:'',icon:'link',tip:'Find every clip that uses this scene',leads:['vid.findClip']});
   const named=here || (active && scene);
@@ -446,7 +448,7 @@ function sequence(b) {
   const half=Math.floor((w-30)/2);
   LO.btn('lo.seq.mangle',x,y+56,half,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:'MANGLE',icon:'vidMangle',
     disabled:!active || !C.can('vid.independent',{k}),tip:'Change only this clip'});
-  if (active && vid.joinLimit(s,q)) LO.pick('lo.seq.join',x+half+2,y+56,w-half-30,26,{cmd:'vid.join',args:{k}});
+  if (join) LO.pick('lo.seq.join',x+half+2,y+56,w-half-30,26,{cmd:'vid.join',args:{k}});
   else if (scene?.edit) LO.btn('lo.seq.edit',x+half+2,y+56,w-half-30,26,{...scene.edit,label:'EDIT',icon:'pencil'});
   else LO.btn('lo.seq.layerEdit',x+half+2,y+56,w-half-30,26,{cmd:'lo.view',args:{page:'vid',v:'chan'},label:'LAYER',icon:null,tip:'Edit layer '+(ch+1)+' and save its picture as a scene'});
   LO.btn('lo.seq.details',x+w-26,y+56,26,26,{cmd:'lo.view',args:{page:'vid',v:'cues'},icon:'more16',label:'',click:details,tip:'Clip details and timing'});

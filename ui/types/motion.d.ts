@@ -41,12 +41,12 @@ interface S88SolidLibApi { [k: string]: any }
 interface Window { S88Motion: S88MotionApi; S88Solid: S88SolidApi; S88SolidLib: S88SolidLibApi }
 interface S88AppApi { motion: MotionApp }
 interface S88ScreenApi {
-  openPictureScript(name:string,ch?:number):void;
+  openPictureScript(name:string,ch?:number,clip?:{ch:number;bar:number}):void;
   wipeChoice(k:number|null,id:number):{cmd:string,args:CommandArgs,tip:string,click:()=>void};
   wipeScriptButton(id:number,ch:number):ButtonOpts|null;
   chipPictures():(ReturnType<S88ScreenApi["newTitle"]> & {hint:string;tip?:string})[];
   newTitle():{label:string;icon:string;cmd:string;args:CommandArgs;act:()=>void};
-  backdropButton(generator:number):ButtonOpts|null;
+  backdropButton(generator:number,clip?:{ch:number;bar:number}):ButtonOpts|null;
   editorPreview(kind:string,touch?:boolean):ButtonOpts;
   layerDefaults(paint:boolean):{label:string;cmd:string;args:{ch:number}}[];
   sequenceScene(ch:number,k:number|null):{label:string;icon:string;edit:ButtonOpts|null}|null;

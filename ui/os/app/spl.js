@@ -324,7 +324,7 @@ async function previewVoice(/** @type {CommandArgs} */ a) {
 
 // A shortcut belongs to one successful save and its exact editor state.
 // Undo, another document, or a fresh draft cannot target a reused scene index.
-let destination=/** @type {{ch:number;bar:number}|null} */ (null);
+let destination=/** @type {{ch:number;bar:number;clip?:boolean}|null} */ (null);
 let savedVideo=/** @type {{song:Song;src:string;scene:VidPreviewScene}|null} */ (null);
 /** @param {VidPreviewScene} scene */
 function rememberVideo(scene) {
@@ -614,6 +614,14 @@ function sceneTarget() {
   return recalledBackdrop?.path===U.spl.name ? recalledBackdrop : null;
 }
 A.backdropEdit=sceneTarget;
+// Match the entrance, never the scrub position inside the clip or an old
+// cue index. Other layers can insert cues ahead of it during an edit.
+A.backdropClip=()=>{
+  const target=sceneTarget();
+  if (!destination?.clip || !target || target.links.length<2) return null;
+  const {ch,bar}=destination;
+  return target.links.find(link=>link.ch===ch && link.bar===bar) || null;
+};
 // Allocate a program only when the picture itself changed. Knobs live on each scene.
 /** @param {Op[]} ops @param {MicroProg} program */
 function sceneProgram(ops,program) {
@@ -625,8 +633,8 @@ function sceneProgram(ops,program) {
   return list.length;
 }
 // Keep the draft open on its new scene, so the next Update cannot change the original.
-/** @param {VidGenerator} scene @param {string} src @param {MicroProg} [program] @returns {SplResult} */
-function copyScene(scene,src,program) {
+/** @param {VidGenerator} scene @param {string} src @param {MicroProg} [program] @param {number} [clip] @returns {SplResult} */
+function copyScene(scene,src,program,clip) {
   const vid=A.vid, list=vid.of(M.song).generators || [], draft=A.pixelDraft(), ops=[];
   const fail=(/** @type {string} */ error)=>({ok:false,error,out:[],cmds:0,steps:0});
   if (!draft?.frame) return fail('Preview this scene first.');
@@ -642,8 +650,9 @@ function copyScene(scene,src,program) {
     if (readPixel(src)?.program.name!==name) return fail('Set name directly on the vid.backdrop line.');
   }
   ops.push(...vid.setOps(M.song,['generators'],[...list,{...scene,name}]));
+  if (clip!=null) ops.push(window.S88Ops.set(['video','cues',clip,'generator'],list.length));
   Doc.seal();
-  if (!Doc.dispatch(ops,{label:'COPY VIDEO SCENE'})) return fail('Check the scene settings.');
+  if (!Doc.dispatch(ops,{label:clip==null?'COPY VIDEO SCENE':'EDIT ONE CLIP'})) return fail('Check the scene settings.');
   if (draft.backdrop && draft.title==null) draft.program={...draft.program,name};
   U.spl.name='scenes/'+(list.length+1);
   U.spl.src=src;
@@ -653,8 +662,8 @@ function copyScene(scene,src,program) {
   U.spl.out=[]; U.spl.err=''; U.spl.line=0; U.spl.ran=ops.length;
   return {ok:true,out:[],cmds:ops.length,steps:0};
 }
-/** @param {NonNullable<ReturnType<typeof savedBackdrop>>} target @param {string} src @returns {SplResult} */
-function updateBackdrop(target,src,asCopy=false) {
+/** @param {NonNullable<ReturnType<typeof savedBackdrop>>} target @param {string} src @param {boolean} [asCopy] @param {boolean} [only] @returns {SplResult} */
+function updateBackdrop(target,src,asCopy=false,only=false) {
   const fail=(/** @type {string} */ error)=>{
     U.spl.err=error; U.spl.line=U.spl.ran=0;
     return {ok:false,error,out:[],cmds:0,steps:0};
@@ -662,9 +671,12 @@ function updateBackdrop(target,src,asCopy=false) {
   const live=savedBackdrop(target.path), plan=A.pixelPlan(src), draft=A.pixelDraft();
   if (!live || live.scene!==target.scene || !window.S88Ops.equal(live.links,target.links))
     return fail('The scene or its clips changed. Reopen it in Video.');
+  const spot=only && A.backdropClip();
+  const clip=spot ? A.vid.appearances(M.song,-1,target.index).find(l=>l.ch===spot.ch && l.bar===spot.bar)?.k : undefined;
+  if (only && (clip==null || !asCopy)) return fail('Reopen this clip in Sequence.');
   if (target.picture) {
     if (live.picture?.program!==target.picture.program) return fail('The picture changed. Reopen it in Video.');
-    return updatePixel(target.picture,src,target.index,asCopy);
+    return updatePixel(target.picture,src,target.index,asCopy,clip);
   }
   if (!plan || plan.backdrop===undefined) return fail(target.scene.gen==='WORDS'?'Keep one vid.title command with literal settings.':'Keep one vid.backdrop command with literal settings.');
   if (draft?.busy || draft?.error) return fail(draft.error || 'Wait for Preview to finish.');
@@ -677,7 +689,7 @@ function updateBackdrop(target,src,asCopy=false) {
     next.font=A.vid.FONTS[plan.knobs[9]];
     next.look=A.vid.LOOKS[plan.knobs[10]];
   }
-  if (asCopy) return copyScene(next,src);
+  if (asCopy) return copyScene(next,src,undefined,clip);
   const ops=A.vid.setOps(M.song,['generators',target.index],next);
   Doc.seal();
   if (ops.length && !Doc.dispatch(ops,{label:'UPDATE VIDEO SCENE'})) return fail('Check the scene settings.');
@@ -979,8 +991,8 @@ A.pixelEdit=()=>{
   const p=A.pixelPlan(U.spl.src);
   return {ch:target.ch,copy:!!p && sharedPixel(target) && changedGraph(target,p)};
 };
-/** @param {InstalledPixel} target @param {string} src @param {number} [sceneIndex] @returns {SplResult} */
-function updatePixel(target,src,sceneIndex,asCopy=false) {
+/** @param {InstalledPixel} target @param {string} src @param {number} [sceneIndex] @param {boolean} [asCopy] @param {number} [clip] @returns {SplResult} */
+function updatePixel(target,src,sceneIndex,asCopy=false,clip) {
   const fail=(/** @type {string} */ error)=>{
     U.spl.err=error; U.spl.line=U.spl.ran=0;
     return {ok:false,error,out:[],cmds:0,steps:0};
@@ -1016,7 +1028,7 @@ function updatePixel(target,src,sceneIndex,asCopy=false) {
   }
   const program={...p.program};
   if (target.program.about && !program.about) program.about=target.program.about;
-  if (asCopy && scene) return copyScene({...scene,k},text,changed ? program : undefined);
+  if (asCopy && scene) return copyScene({...scene,k},text,changed ? program : undefined,clip);
   if (changed) {
     if (copy) {
       if (!scene && program.name===target.program.name) {
@@ -1394,17 +1406,18 @@ C.defs('global', [
     tip:'See the saved scene in Sequence. Choose where to place a new scene.',
     when:()=>A.hasSavedVideo() && !A.vid.playing() && !A.vid.override && !A.render?.job,
     whyNot:'Save a scene and stop playback first',gen:()=>({}),run:showVideo },
-  { id:'spl.savePicture',args:{copy:'bool?'},label:(c,a)=>a.copy?'SAVE COPY':'SAVE SCENE',icon:'filmMotion',
-    tip:'Keep this preview in Video Scenes. Leave the layers and cuts alone.',
+  { id:'spl.savePicture',args:{copy:'bool?',only:'bool?'},label:(c,a)=>a.only?'THIS CLIP':a.copy?'SAVE COPY':'SAVE SCENE',icon:'filmMotion',
+    tip:(c,a)=>a.only?'Give this clip its own scene. Keep its timing, wipe and Mangles.':'Keep this preview in Video Scenes. Leave the layers and cuts alone.',
     when:(c,a)=>{
       const d=A.pixelDraft();
       if (!d?.frame || d.busy || d.error || A.pixelEdit()) return false;
+      if (a.only) return !!A.backdropClip();
       return a.copy ? !!sceneTarget() : d.program.kind==='GEN' && !sceneTarget();
     },whyNot:'Preview a picture from Script first',gen:()=>({}),run:(c,a)=>{
-      if (!a.copy) return savePicture();
+      if (!a.copy && !a.only) return savePicture();
       const target=sceneTarget();
       if (!target) return;
-      const result=updateBackdrop(target,U.spl.src,true);
+      const result=updateBackdrop(target,U.spl.src,true,!!a.only);
       Host.say(result.ok ? 'Saved '+sceneTarget()?.scene.name : result.error);
     } },
   { id:'spl.picture',args:{ch:'int?',words:'str?',bypass:'bool?',scene:'str?',copy:'bool?',at:'int?',source:'bool?',playing:'bool?',j:'int?',value:'int?'},label:'PREVIEW',icon:'pVid',
@@ -1467,7 +1480,7 @@ C.defs('global', [
       if (program) return Host.say(program.name + '   ' + (C.can('design.use', {}) ? C.tipOf('design.use', {}) : C.whyNot('design.use', {})));
       Host.say(A.scriptPanel() ? 'PREVIEW' : 'RAN ' + r.cmds + (r.cmds === 1 ? ' COMMAND' : ' COMMANDS'));
     }) },
-  { id: 'spl.open', args: { name: 'str', preview:'bool?', ch:'int?', layer:'int?', bar:'int?' }, label: (c, a) => a.name ? String(a.name).toUpperCase() : 'OPEN SCRIPT', icon: 'open', when: (c, a) => !!A.splFind(String(a.name || '')),
+  { id: 'spl.open', args: { name: 'str', preview:'bool?', ch:'int?', layer:'int?', bar:'int?', clip:'bool?' }, label: (c, a) => a.name ? String(a.name).toUpperCase() : 'OPEN SCRIPT', icon: 'open', when: (c, a) => !!A.splFind(String(a.name || '')),
     whyNot: 'Name one of the machine\'s scripts: songs/fugue, studios/tape-study, east, house',
     tip: (c, a) => a.name ? 'Open ' + A.splFind(String(a.name)) : 'Open a script',
     gen: (c, r) => { const k = SHIPPED[Math.floor(r() * SHIPPED.length)]; return { name: pathOf(k.kind, k.files[Math.floor(r() * k.files.length)]) }; },
@@ -1478,7 +1491,7 @@ C.defs('global', [
         return null;
       }
       return A.splOpen(name).then(async o => {
-        if (o.ok && a.layer>=0 && a.layer<4 && a.bar>=0 && a.bar<=999) destination={ch:a.layer,bar:a.bar};
+        if (o.ok && a.layer>=0 && a.layer<4 && a.bar>=0 && a.bar<=999) destination={ch:a.layer,bar:a.bar,clip:!!a.clip};
         if (o.ok && (a.preview || (!U.lo?.on && o.path.startsWith('effects/'))) && A.effectPlan(o.src)) { C.exec('spl.effect',{}); return null; }
         if (o.ok && A.voiceScript(o.src) && (a.preview || (!U.lo?.on && o.path.startsWith('voices/')))) { await C.exec('spl.voice',{}); return null; }
         if (o.ok && (A.backdropEdit() || pixelTarget() || ((a.preview || o.path.startsWith('backdrops/')) && (A.pictureScript(o.src) || A.pixelPlan(o.src))))) {

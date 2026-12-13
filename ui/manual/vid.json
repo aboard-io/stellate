@@ -36,7 +36,7 @@
     {
       "name": "NEW TITLE",
       "where": "Scenes in Sequence",
-      "text": "Type a heading. Use / to start the second line. Try Font and Look, then scroll down to choose how the letters arrive. Save keeps the title in Scenes. Choose In Video (Video on touch) to try it at the selected bar. Choose Place Scene to keep it there. Edit Scene changes the words on every linked clip. A font marked OUT appears as Sans until you insert the cartridge or disk.",
+      "text": "Type a heading. Use / to start the second line. Try Font and Look, then scroll down to choose how the letters arrive. Save keeps the title in Scenes. Choose In Video (Video on touch) to try it at the selected bar. Choose Place Scene to keep it there. Choose This Clip for one title or All for every linked clip. A font marked OUT appears as Sans until you insert the cartridge or disk.",
       "cmds": ["vid.title"]
     },
     {
@@ -54,7 +54,7 @@
     {
       "name": "EDIT A SAVED PICTURE",
       "where": "Scenes, beside the clip count",
-      "text": "Put Spiral at bars 1 and 3. Select the second clip, choose Edit Scene and switch Spiral off. The stripes close into rings. Update changes both clips. To keep the first spiral, choose Save Copy, then In Video and Replace Clip. On touch, use Copy and Video. You can also choose Make Independent before you edit.",
+      "text": "Put Spiral at bars 1 and 3. Select the second clip, choose Edit Scene and switch Spiral off. The stripes close into rings. Choose This Clip to keep the first spiral. Undo, reopen the second clip and try All 2 to change both. Save Copy keeps a new scene without changing the sequence.",
       "cmds": []
     },
     {

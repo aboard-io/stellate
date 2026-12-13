@@ -137,15 +137,20 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
       const width=Math.min(128,Math.floor((r.h-72)*1.6),Math.floor((r.w-4)*0.42)), left=right-width;
       const body={x,y:y+28,w:left-x-3,h:r.h-30};
       const controls=draft?V.pixelSettings(draft):[];
+      const clip=frame && A.backdropClip();
       const choose=!pixel.backdrop && !A.pixelEdit() && !A.backdropEdit();
       if (choose) {
         body.h-=28;
         LO.btn('lo.sp.channel',x,r.y+r.h-27,controls.length?body.w-34:body.w,26,V.pixelChannel(pixel));
       }
+      if (clip) {
+        body.h-=28;
+        LO.btn('lo.sp.only',x,r.y+r.h-27,controls.length?body.w-34:body.w,26,{cmd:'spl.savePicture',args:{only:true},label:'THIS CLIP',icon:'vidIndependent'});
+      }
       if (draft && controls.length) {
-        if (!choose) body.h-=28;
-        LO.btn('lo.sp.source',choose?x+body.w-32:x,r.y+r.h-27,choose?32:body.w,26,{cmd:'spl.picture',args:{source:!draft.source},
-          label:choose?'':draft.source?'CONTROLS':'SOURCE',icon:draft.source?'pMix':'studyCode'});
+        if (!choose && !clip) body.h-=28;
+        LO.btn('lo.sp.source',choose||clip?x+body.w-32:x,r.y+r.h-27,choose||clip?32:body.w,26,{cmd:'spl.picture',args:{source:!draft.source},
+          label:choose||clip?'':draft.source?'CONTROLS':'SOURCE',icon:draft.source?'pMix':'studyCode'});
       }
       if (draft && controls.length && !draft.source) {
         const rows=/** @type {LoRow[]} */ ([]);
@@ -170,7 +175,7 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
         const load=frame.cost/frame.budget, over=load>1;
         const percent=over ? Math.ceil(load*100) : Math.round(load*100);
         const count=A.backdropEdit()?.links.length;
-        const scope=count==null ? (frame.testCard?'BARS ':'SOLO ') : count===0?'SCENE ':count+(count===1?' CLIP ':' CLIPS ');
+        const scope=clip?'L'+(clip.ch+1)+' BAR '+(clip.bar+1)+'  ':count==null ? (frame.testCard?'BARS ':'SOLO ') : count===0?'SCENE ':count+(count===1?' CLIP ':' CLIPS ');
         K.elide('lo.sp.cost',left,y+34+h,width,scope+percent+'% VSE',over?'recDk':'ink','small');
         G.fill(left,y+39+h,width,3,'g9');
         G.fill(left,y+39+h,Math.round(width*Math.min(1,load)),3,over?'rec':'select');

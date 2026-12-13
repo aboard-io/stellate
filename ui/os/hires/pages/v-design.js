@@ -265,7 +265,8 @@ function icons(browse,group) {
 }
 V.splCode = { commandMenu, icons };
 V.pictureAction = current => {
-  if (A.backdropEdit()) return {cmd:'spl.run',label:'UPDATE',icon:null,primary:true,
+  const scene=A.backdropEdit();
+  if (scene) return {cmd:'spl.run',label:scene.links.length>1?'ALL '+scene.links.length:'UPDATE',icon:null,primary:true,
     tip:'Update this scene everywhere. Each clip keeps its own timing and Mangle settings.'};
   if (current && A.pixelPlan(U.spl.src)?.title!=null) return {cmd:'spl.run',label:'SAVE',icon:null,primary:true,tip:'Save this title in Scenes'};
   const target=A.pixelEdit();
@@ -727,9 +728,11 @@ V.pixelSettings=d=>{
 function pixelPanel(plan,r) {
   const d=A.pixelDraft(), frame=d?.frame, x=r.x+4, w=r.w-8;
   let y=r.y+4;
-  const edit=A.pixelEdit(), scene=A.backdropEdit();
+  const edit=A.pixelEdit(), scene=A.backdropEdit(), clip=A.backdropClip();
   if (scene && frame) {
-    K.button('sp.pixel.copy',x,y,w,23,{cmd:'spl.savePicture',args:{copy:true},icon:'dup',label:'SAVE COPY'});
+    const split=clip ? Math.floor(w/2)+2 : 0;
+    if (clip) K.button('sp.pixel.only',x,y,split-4,23,{cmd:'spl.savePicture',args:{only:true},icon:'vidIndependent',label:'THIS CLIP'});
+    K.button('sp.pixel.copy',x+split,y,w-split,23,{cmd:'spl.savePicture',args:{copy:true},icon:'dup',label:'SAVE COPY'});
     y+=27;
   } else if (!edit && !plan.backdrop && !scene) {
     const save=frame && plan.program.kind==='GEN';
@@ -771,14 +774,14 @@ function pixelPanel(plan,r) {
     });
   }
   const links=scene?.links.length || 0;
-  const text=d?.error || U.spl.err || (links>1?'Update changes every linked clip. Save Copy leaves them as they are.':'') || (edit?.copy?'Another channel uses this design. Copy keeps its version unchanged.':'') || window.S88Spl.metadata(U.spl.src).about || plan.program.about || '';
+  const text=d?.error || U.spl.err || (links>1?'Choose All to update every linked clip. Save Copy leaves the sequence alone.':'') || (edit?.copy?'Another channel uses this design. Copy keeps its version unchanged.':'') || window.S88Spl.metadata(U.spl.src).about || plan.program.about || '';
   for (const line of G.wrap(text,w,'ui')) {
     if (y+24>=r.y+r.h) break;
     G.text(x,y+8,line,d?.error||U.spl.err?'rec':'ink','ui'); y+=15;
   }
   const action=edit ? edit.copy?'COPY':'UPDATE' : 'RUN';
   const target=!edit && plan.program.kind==='GEN' ? ' REPLACES '+A.vid.pictureLabel(M.song,A.vid.chan(M.song,plan.ch)) : '  >  LAYER '+((edit?.ch??plan.ch)+1);
-  const scope=links ? 'UPDATE  ·  '+links+(links===1?' LINKED CLIP':' LINKED CLIPS') : 'UPDATE SAVED SCENE';
+  const scope=links ? (clip?'L'+(clip.ch+1)+' BAR '+(clip.bar+1):'UPDATE')+'  ·  '+links+(links===1?' LINKED CLIP':' LINKED CLIPS') : 'UPDATE SAVED SCENE';
   K.elide('sp.pixel.run',x,r.y+r.h-11,w,scene?scope:plan.title!=null?'SAVE ADDS A TITLE TO SCENES':plan.backdrop?'RUN SAVES A NEW SCENE':action+target,'g4','small');
 }
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {SplField} field */

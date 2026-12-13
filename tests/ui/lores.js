@@ -899,11 +899,23 @@ module.exports = (H, assert) => {
         tapId('lo.seq.new'); row('NIGHT ORBIT'); H.frames(2);
         assert(hit('lo.try.copy')); tapId('lo.try.script');
         assert(await H.until(()=>d()?.frame)); H.frames(2);
-        assert(H.texts.some(t=>t.s.includes('2 CLIPS'))); assert(H.texts.some(t=>t.s==='UPDATE'));
+        assert(H.texts.some(t=>t.s.includes('2 CLIPS'))); assert(H.texts.some(t=>t.s==='ALL 2'));
         tapId('lo.sp.pixel.8'); assert(await H.until(()=>!d().busy && d().knobs[8]!==16));
         const speed=d().knobs[8]; assert.strictEqual(json(),before);
         tapId('lo.sp.run'); assert(await H.until(()=>vid.of(M.song).generators[0].speed===speed));
         assert.strictEqual(vid.of(M.song).generators.length,1);
+        V.undo(); assert.strictEqual(json(),before);
+        C.exec('spl.text',{value:''}); LO.go('vid'); view('vid','sequence');
+        C.exec('vid.findClip',{ch:0,k:1}); C.exec('vid.scrub',{step:51}); H.frames(2);
+        tapId('lo.seq.edit');
+        assert(await H.until(()=>d()?.frame)); H.frames(2);
+        assert.deepStrictEqual(A.backdropClip(),{ch:0,bar:2});
+        tapId('lo.sp.pixel.8'); assert(await H.until(()=>!d().busy && d().knobs[8]!==16));
+        tapId('lo.sp.only'); H.frames(2);
+        assert.deepStrictEqual(vid.cues(M.song).map(q=>q.generator),[0,1]);
+        assert.strictEqual(A.backdropEdit().links.length,1);
+        tapId('lo.sp.video'); H.frames(2);
+        assert.strictEqual(vid.ui().cue,1);
         V.undo(); assert.strictEqual(json(),before);
       });
     } finally { C.exec('spl.text',{value:''}); Object.assign(U.spl,saved); U.design.tool=tool; V.setSong(start); U.vid=ui; H.frames(1); }

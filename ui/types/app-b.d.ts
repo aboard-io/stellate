@@ -449,6 +449,7 @@ interface S88AppApi {
   splOpen(name: string, stillWanted?: ()=>boolean): Promise<{ ok: boolean, path: string, src: string }>;
   pixelPlan(src:string):PixelPlan|null;
   pixelLink(ch:number,key:string):{name:string;label:string}|null;
+  backdropClip():{ch:number;bar:number}|null;
   backdropEdit():{path:string;index:number;scene:VidGenerator;links:{ch:number;bar:number}[]}|null;
   pixelEdit():{ch:number;copy:boolean}|null;
   hasSavedVideo():boolean;

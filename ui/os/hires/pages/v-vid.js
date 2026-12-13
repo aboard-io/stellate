@@ -7,12 +7,12 @@ const Host = window.S88Host;
 const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, C = window.S88C, U = V.U;
 const { vid, barField, rnd, CH, NV, chGen, nth, flip, choice, cueGen, cueChoice, NUMS, SLOTS, clipText, libText, slotName, selects, bind, CHCOL } = window.S88App.vidParts; // (os/app/vid.js)
 // Both displays open the installed program with the channel's own settings.
-V.backdropButton=generator=>{
+V.backdropButton=(generator,clip)=>{
   const name='scenes/'+(generator+1);
   if (!window.S88App.splFind(name)) return null;
   return {cmd:'spl.open',args:{name,preview:true},label:'EDIT SCENE',icon:'studyCode',
-    tip:'Edit the base picture in SPL. Update changes every linked clip.',
-    click:()=>V.openPictureScript(name)};
+    tip:clip?'Edit this picture for one clip or all linked clips.':'Edit the base picture in SPL for all linked clips.',
+    click:()=>V.openPictureScript(name,undefined,clip)};
 };
 // Only offer the artwork in the editor. Paint and Motion may share an
 // address, and an empty Motion scene does not yet own its slot.
@@ -41,9 +41,9 @@ V.sequenceScene=(ch,k)=>{
   const select=()=>{ C.exec('vid.sel',{ch}); vid.ui().cue=k; };
   const saved=generator!=null && vid.of(s).generators?.[generator];
   if (saved && generator!=null) {
-    const button=V.backdropButton(generator);
+    const button=V.backdropButton(generator,q);
     return {label:saved.name,icon:vid.sceneBadge(saved).icon,edit:button && {...button,
-      tip:'Edit '+saved.name+' in Script. Update changes every linked clip.',
+      tip:'Edit '+saved.name+' for this clip or all linked clips.',
       click:()=>{ select(); button.click?.(); }}};
   }
   const layer=vid.chan(s,ch);
@@ -820,7 +820,7 @@ function cueStrip(x, y, w, h, s) {
   }
   if (C.can('vid.independent',{k})) {
     const settings=vid.clipSettings(s,q), saved=ch.gen!=='CLIP';
-    const edit=saved && q.generator!=null ? V.backdropButton(q.generator) : null;
+    const edit=saved && q.generator!=null ? V.backdropButton(q.generator,q) : null;
     if (edit) K.button('vid.tl.edit',x+10,yy+26,122,20,edit);
     else if (saved) K.elide('vid.tl.type',x+10,yy+36,120,vid.pictureLabel(s,ch),'g5','ui');
     K.button('vid.tl.independent',x+138,yy+26,188,20,{cmd:'vid.independent',args:{k},label:'MAKE INDEPENDENT'});
