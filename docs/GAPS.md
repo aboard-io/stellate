@@ -68,10 +68,8 @@ Struck from here when it lands (and the spec says so). Written 2026-12-12.
 - **A CONV whose impulse is a sample plays silence outside a song.** Done (spec 73: resolveImpulses, microRun).
 - **Factory designs not written: OTA, FUZZ (2x), FOLD.** Done (spec 73: OTA FILTER, FUZZ 2X, FOLDER).
 - **Routes and lanes stopped at a USER insert's fourth knob.** Done (spec 73: INSERT n P5..P16).
-- **The DELAY timed by a knob reads the knob before it is computed** (micro.js): TAPE DELAY's TIME is wrong.
-  Being fixed in the current merge.
-- **Frame ops priced under their measured cost** (FFT, IFFT at 2048; CURVE, FREEZE, ROBOT). Being fixed in the
-  current merge.
+- **The DELAY timed by a knob read the knob before it was computed.** Done (micro.js `visit()`; TAPE DELAY's TIME).
+- **Frame ops priced under their measured cost.** Done (measured, best of six, +10%; spec 59).
 - **Plan steps 1l, 1n-1s** (docs/PLAN-MICROCODE-SPL.md; 1k and 1m done, spec 72): compile-time structure,
   factory designs compiled to C++, the library's remaining items, events in audio programs, any rate per region,
   export.
@@ -106,9 +104,9 @@ Struck from here when it lands (and the spec says so). Written 2026-12-12.
 
 ## Content and checks already failing (not from this round)
 
-- **SCHOLA's level** reads -22.0 LUFS, outside tolerance.
+- **SCHOLA's level.** Done (2 dB up; -20 LUFS).
 - **check_content: 33 patch-content errors.**
-- **s88mixdesk "the new destinations appended"**: fails on the base; being looked at in the current merge.
+- **s88mixdesk "the new destinations appended".** Done (the check was stale: FILTER SHAPE and PLACE come after).
 
 ## Outside the code
 
