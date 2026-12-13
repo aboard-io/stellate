@@ -49,7 +49,7 @@ try {
   // and both displays should then work offline alongside the studios.
   await context.setOffline(false);
   await page.locator('#full').tap();
-  await page.waitForFunction(()=>!S88BootScreen.showing() && S88V.U.lo.tab==='notes');
+  await page.waitForFunction(()=>window.S88BootScreen && window.S88V?.ready && !S88BootScreen.showing() && S88V.U.lo.tab==='notes');
   const editor=await page.evaluate(async()=>({
     tables:performance.getEntriesByType('resource').filter(e=>new URL(e.name).pathname.endsWith('/tables.wav')).length,
     bytes:(await S88.tableBytes()).byteLength, sets:S88.TABLE_ROM.length
