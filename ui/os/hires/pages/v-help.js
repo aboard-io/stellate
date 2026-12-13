@@ -52,12 +52,12 @@ function layout(ch, w) {
       }
     }
   } else if (ch === 'tutorials') {
-    para('Choose a piece to make. You can change the notes as you go.'); gap();
+    para('Choose a piece or a film to make. You can change it as you go.'); gap();
     L.push({ t: 'h', s: 'LESSONS' }); gap();
     para('Each study starts a new piece. Save & Start keeps your current song in Files. Choose Leave to switch back or keep playing your new piece.', 'dim'); gap();
     for (const [key, title, about] of LESSONS) { L.push({ t: 'tut', kind: 'lesson', s: title, key }); para(about, 'dim', 24); gap(); }
     L.push({ t: 'h', s: 'TUTORIALS' }); gap();
-    para('Follow the strip at the bottom of the screen. It advances as you play. Choose SKIP to move on or STOP to keep the song.', 'dim');
+    para('Follow the strip at the bottom of the screen. It advances as you play. Use the arrow to skip a step or the X to leave your work open.', 'dim');
     gap();
     if (!H.tuts.length) para('(The tutorials are still loading.)', 'dim');
     for (const t of H.tuts) { L.push({ t: 'tut', s: t.title + '  (' + t.steps.length + ' STEPS)', key: t.key }); para(t.about, 'dim', 24); gap(); }
@@ -69,6 +69,10 @@ function layout(ch, w) {
     if (!c) { para('(This chapter is still loading.)', 'dim'); laid = { key: '', lines: L }; return L; }
     if (ch === 'machine') { L.push({ t: 'tut', kind: 'learn', s: 'NEW HERE? LEARN: TUTORIALS, COURSES, LESSONS', key: 'tutorials' }); gap(); }
     para(c.lead); gap();
+    for (const t of H.tuts) if (t.chapters?.includes(ch)) {
+      L.push({ t:'tut', s:'TRY IT   '+t.title+'  ('+t.steps.length+' STEPS)', key:t.key });
+      para(t.about,'dim',24); gap();
+    }
     for (const p of c.about || []) { para(p); gap(); }
     if ((c.areas || []).length) { L.push({ t: 'h', s: c.parts || 'THE PARTS OF THE PAGE' }); gap(); }
     for (const a of c.areas || []) {
@@ -191,7 +195,7 @@ V.tutorialStrip = (y, w) => {
   if (s) K.button('tut.skip', bx - 4 - bw, y + 2, bw, 14, { cmd: 'tutorial.skip', label: '', icon: 'studyNext', tip: 'Skip this step' });
   else K.button('tut.save', bx - 4 - bw, y + 2, bw, 14, { cmd: 'file.saveAs', args: { checkName: true }, label: 'SAVE AS', icon: null, font: 'small', primary: true });
   const tx = 176, tw = bx - 4 - bw - 8 - tx;
-  K.elide('tut.step', tx, y + 9, tw, s ? s.text : 'What would you change on a second listen? Save a version to come back to.', 'ink', 'ui');
+  K.elide('tut.step', tx, y + 9, tw, s ? s.text : t.finish || 'What would you change on a second listen? Save a version to come back to.', 'ink', 'ui');
   return true;
 };
 })();

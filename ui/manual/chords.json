@@ -9,6 +9,15 @@
   ],
   "areas": [
     {
+      "name": "ONE STEP AROUND THE CIRCLE",
+      "where": "FIFTHS above the keyboard",
+      "text": "How far can you travel by changing one note? Open FIFTHS. Move one place clockwise and look for the six notes the two major scales share. In C major, the move to G replaces F with F sharp. Move another place and find the new note. Click the centre to come home. Your song stays in its original key. Choose VOICES to return to the keyboard.",
+      "cmds": [
+        "chords.circle",
+        "chords.inspect"
+      ]
+    },
+    {
       "name": "THE HEADER",
       "where": "the top of the page",
       "text": "The sequence you are editing: click to choose another. Then new, duplicate, rename and delete the sequence, and transpose every chord a step down or up. On the right, which scenes play this sequence.",

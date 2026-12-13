@@ -134,6 +134,154 @@
   ]
  },
  {
+  "key": "mirror",
+  "title": "ONE PICTURE",
+  "page": "files",
+  "chapters": [
+   "vid",
+   "paint"
+  ],
+  "about": "Paint a mark. Give it two appearances in a film. Make the second answer the first from across the screen.",
+  "finish": "Select the second clip and change DISSOLVE to WIPE. Which entrance suits the beat?",
+  "steps": [
+   {
+    "text": "Save any work you want to keep. Open EMPTY SONG in FILES to start your film.",
+    "cmd": "song.init",
+    "page": "files"
+   },
+   {
+    "text": "Open VID. Choose SCENES, then NEW PAINT. This picture will appear twice.",
+    "cmd": "paint.new",
+    "page": "vid",
+    "try": {}
+   },
+   {
+    "text": "Draw a big loop on the left. Leave the right side empty for its reflection.",
+    "cmd": "paint.stroke",
+    "page": "vid",
+    "try": {
+     "tool": "SOLIDBOX",
+     "fg": 9,
+     "pts": [
+      [
+       36,
+       46
+      ],
+      [
+       120,
+       154
+      ]
+     ]
+    }
+   },
+   {
+    "text": "Choose SEQUENCE. A scene holds the picture. A clip is one appearance of it.",
+    "cmd": "vid.view",
+    "page": "vid",
+    "args": {
+     "value": 11
+    }
+   },
+   {
+    "text": "Click the number 1 beside the top layer. Both clips will share this layer.",
+    "cmd": "vid.sel",
+    "page": "vid",
+    "args": {
+     "ch": 0
+    }
+   },
+   {
+    "text": "Click SOLO below the layers. The moving background disappears so you can see the drawing clearly.",
+    "cmd": "vid.solo",
+    "page": "vid",
+    "args": {
+     "ch": 0
+    }
+   },
+   {
+    "text": "Click the gold part of the ruler at bar 1. This sets the first entrance.",
+    "cmd": "vid.scrub",
+    "page": "vid",
+    "bar": 1,
+    "try": {
+     "step": 4
+    }
+   },
+   {
+    "text": "Choose SCENE AT BAR 1, then PAINT 1. The picture stays until the next cut.",
+    "cmd": "vid.place",
+    "page": "vid",
+    "args": {
+     "ch": 0,
+     "bar": 0
+    },
+    "painting": true
+   },
+   {
+    "text": "Click the gold part of the ruler at bar 3. Count two bars from the start.",
+    "cmd": "vid.scrub",
+    "page": "vid",
+    "bar": 3,
+    "try": {
+     "step": 36
+    }
+   },
+   {
+    "text": "Choose SCENE AT BAR 3, then PAINT 1 again. Look for the count of two clips.",
+    "cmd": "vid.place",
+    "page": "vid",
+    "args": {
+     "ch": 0,
+     "bar": 2
+    },
+    "painting": true
+   },
+   {
+    "text": "Choose MANGLE, then MIRROR. Only the second clip moves to the right.",
+    "cmd": "vid.mangle",
+    "page": "vid",
+    "clipBar": 3,
+    "clipTool": "11-mirror"
+   },
+   {
+    "text": "Choose BYPASS. Does the mark return to its original side?",
+    "cmd": "vid.mangle",
+    "page": "vid",
+    "clipBar": 3,
+    "args": {
+     "bypass": 1
+    }
+   },
+   {
+    "text": "Choose RESTORE to bring back the reflection. The first clip stays on the left.",
+    "cmd": "vid.mangle",
+    "page": "vid",
+    "clipBar": 3,
+    "args": {
+     "bypass": 0
+    }
+   },
+   {
+    "text": "Open CUT and choose DISSOLVE. Look for both marks halfway through the change.",
+    "cmd": "vid.join",
+    "page": "vid",
+    "clipBar": 3,
+    "args": {
+     "value": 1
+    }
+   },
+   {
+    "text": "Drag along the ruler across bar 3. Watch one mark fade as the other appears.",
+    "cmd": "vid.scrub",
+    "page": "vid",
+    "bar": 3,
+    "try": {
+     "step": 40
+    }
+   }
+  ]
+ },
+ {
   "key": "acid",
   "title": "ACID HOUSE",
   "page": "files",

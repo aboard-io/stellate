@@ -1,18 +1,27 @@
 {
   "key": "vid",
   "title": "VID",
-  "lead": "Give a song a moving picture. Start with a loop, draw a frame or let a track play the lights.",
+  "lead": "Play a picture like a pattern. A scene holds the picture. Each time it appears in the sequence, you get a clip. Put clips side by side to cut between them, or on different layers to see them together.",
   "about": [
-    "Open MOTION and pick an empty scene. Point at a loop to see it move. The arrows above the pictures change collections. On a small screen, use the arrows below the picture to try one loop at a time.",
-    "Choose a loop to try its controls in SCRIPT. RUN puts the picture on channel 1. If you want the previous picture back, choose UNDO.",
-    "A scene holds a picture and its movement. Place it on a layer in SEQUENCE, then drag the dotted ends to decide how long it stays in view. Edit the scene to change every appearance."
+    "Open SCENES and choose NEW PAINT. Draw a mark on the left of the canvas. In SEQUENCE, click layer 1, then bar 1 on the ruler. Choose SCENE AT BAR 1 and pick your painting.",
+    "Place it again at bar 3. Select that clip and choose MANGLE, then MIRROR. Drag across bar 3 on the ruler. Does the jump feel like an answer to the first picture? Change CUT to DISSOLVE and watch the two overlap.",
+    "On touch, open CUES and tap the scene name under a cut. The heading shows the layer and bar. The current scene is blue. Choose another picture to replace it, or open MANGLE to change just this appearance."
   ],
   "areas": [
     {
-      "name": "THE VIEWS",
+      "name": "PLACE A SCENE",
       "where": "the buttons at the top right",
-      "text": "Open SCENES to start a painting, animation or 3D scene. In SEQUENCE, select a layer number, click the ruler and choose SCENE AT BAR. Repeat farther along to cut to another scene. Pick an entrance and use CHANGE SCENE to keep its wipe. EDIT SCENE changes every linked clip. Choose MAKE INDEPENDENT first to change only this appearance. The arrow beside the layer sets its default picture. MIX adjusts the balance. MORE holds the cue list, generator settings and broadcast playlist.",
-      "cmds": ["vid.view", "vid.place", "vid.independent", "vid.layer"]
+      "text": "Choose SCENES to start a painting, animation or 3D scene. Place it in SEQUENCE. CHANGE SCENE keeps the timing and wipe. EDIT SCENE changes every linked appearance. For a separate drawing choose MAKE INDEPENDENT first. The arrow beside a layer sets its default picture. MORE opens the cue list, generator settings and broadcast playlist.",
+      "cmds": ["vid.view", "vid.scenes", "vid.more", "vid.place", "vid.independent", "vid.layer"]
+    },
+    {
+      "name": "KEEP A GENERATOR",
+      "where": "SEQUENCE, above the layers",
+      "text": "Select a layer playing a generator such as Plasma. Choose SAVE AS SCENE. Give the scene a name at its entrance. Change the layer default and play the entrance again. The saved scene keeps its own settings. Choose LAYER DEFAULT from CHANGE SCENE to follow the layer again.",
+      "cmds": [
+        "vid.capture",
+        "vid.generatorName"
+      ]
     },
     {
       "name": "MIX TWO PICTURES",
@@ -47,14 +56,14 @@
     {
       "name": "THE PICTURE",
       "where": "the left of the page, with a bar under it",
-      "text": "The four channels mixed, as the chip draws them. Under it, FULL SCREEN shows the picture alone, filling the screen (F also does it); a click or Escape leaves. CHIP LOAD shows what the next frame costs the chip; past the green the frame rate falls.",
+      "text": "Press F to watch the layers together at full screen. Click or press Escape to return. If a movement looks uneven, check CHIP LOAD. When the meter goes past green, try hiding one layer to see which picture takes the longest to draw.",
       "cmds": ["vid.full", "vid.fullOff"]
     },
     {
-      "name": "CHANNELS",
+      "name": "MIX",
       "where": "the four strips in MIX",
       "text": "Use the crossed eye to mute a picture without moving its fader. Select the open eye to solo a channel. Select a second eye to see the two together. Mute takes priority. If a picture disappears, open Source and choose Unmute or Join Solo. The fader controls opacity, Blend sets how the layers combine and Notes links a track to the picture.",
-      "cmds": ["vid.sel", "vid.gen", "vid.blend", "vid.mute", "vid.solo", "vid.fader", "vid.from"]
+      "cmds": ["vid.sel", "vid.gen", "vid.mute", "vid.from"]
     },
     {
       "name": "THE CHANNEL'S CARD",
@@ -63,21 +72,21 @@
       "cmds": ["vid.source", "vid.seed", "vid.speed", "vid.env", "vid.a", "vid.d", "vid.s", "vid.r", "vid.trig", "vid.level"]
     },
     {
-      "name": "MOVED WHOLE",
-      "where": "MOTION, its CHANNEL tab; MOVE on a channel's card",
-      "text": "MOTION's CHANNEL tab moves a whole channel: X and Y, SIZE (256 its own), and its turn as a studio's DVE turned a picture, in degrees: TILT toward you, TURN about its upright, SPIN in its own plane. DEPTH is how far you look from. A drag on the picture moves it; RESET puts it back. Channel 1 is the top.",
+      "name": "MOVE A LAYER",
+      "where": "MOTION, in CHANNEL",
+      "text": "Move the whole layer with X and Y. SIZE 256 shows it at its original size. TILT tips the top toward you. TURN rotates it around a vertical axis. SPIN turns it like a clock hand. Try a small turn, then change DEPTH to see what distance does to the perspective. RESET puts the picture back.",
       "cmds": ["vid.x", "vid.y", "vid.zoom", "vid.rotX", "vid.rotY", "vid.rotZ", "vid.eye", "motion.layer", "motion.home"]
     },
     {
       "name": "WORDS AND CLIP",
       "where": "the foot of the card, and on MORE > GENERATOR SETTINGS",
-      "text": "WORDS: a line of words (a / starts line 2), a FONT and a LOOK. Empty, it shows the words a track sings: the one sent to it, else the one singing, else the first with words. Typed words come first; clear the line to go back. CLIP: a clip slot, LOOP FROM and LOOP TO, PING-PONG. On SOURCE, STEP picks what moves the film: TIME, NOTES (a page a note) or PITCH (C3 the first frame).",
+      "text": "For WORDS, type a title. Use a slash to start a second line. Clear the field to follow a singing track. For CLIP, set LOOP FROM and LOOP TO. Try PING-PONG to reverse at each end. In GENERATOR SETTINGS, change STEP from TIME to NOTES to advance a frame with each note. PITCH picks a frame by note, starting at C3.",
       "cmds": ["vid.text", "vid.font", "vid.look", "vid.clip", "vid.loopA", "vid.loopB", "vid.ping"]
     },
     {
       "name": "SOURCE",
       "where": "MORE > GENERATOR SETTINGS",
-      "text": "The picked channel's source as a page of its own. The numbers at the top right pick the channel. Its presets and RANDOM (new settings and seed, within taste) sit on a row, then the source's own settings, then SEED, SPEED, X, Y, ZOOM and ENVELOPE. Drag the handles on the envelope's curve, or set A, D, S and R below it. The last line says what the channel follows.",
+      "text": "Choose a layer by number. Try a preset or press RANDOM for a new starting point. Change SPEED to slow the movement. Drag the envelope handles to make a picture bloom with each note, then shorten the release until the light goes out between notes. The last line shows which track drives the picture.",
       "cmds": ["vid.preset", "vid.random", "vid.knob"]
     },
     {
@@ -88,8 +97,8 @@
     },
     {
       "name": "SETUP",
-      "where": "the right side, the SETUP view: the top panel",
-      "text": "FRAME RATE: 30 or 25 frames a second. PICTURE SIZE: 320x200 or WIDE. SCREEN: SHARP, SOFT or TV lines. ANTIALIAS smooths jagged edges, LOW or HIGH. PULSE is a soft swell of light on the beat, never a flash, with DEPTH. SMEAR leaves a fading trail of movement. STUTTER holds a picture every so many frames and mixes it back by MIX (not with WIDE). SCANLINES darkens every other line.",
+      "where": "MORE > SETUP",
+      "text": "Choose 25 or 30 frames per second and a standard or wide picture. Compare SHARP, SOFT and TV. Try ANTIALIAS on diagonal edges. PULSE swells the light on the beat. SMEAR leaves a trail. At standard size, STUTTER holds a frame and mixes it with the moving picture. Use SCANLINES to darken alternate lines.",
       "cmds": ["vid.fps", "vid.wide", "vid.screen", "vid.aa", "vid.pulse", "vid.depth", "vid.trails", "vid.echo", "vid.echoMix", "vid.scan"]
     },
     {
@@ -101,25 +110,25 @@
     {
       "name": "FACES DISK 1",
       "where": "the SETUP view, beside the cartridge",
-      "text": "The disk drive beside the slot. Put FACES DISK 1 in for eight pixel faces of the machine's own for WORDS, for BLOCKS' boxes and for PAINT's TEXT; take it out and words set in them are drawn in SANS. The drive turns red when the song wants a face on the disk and it is out.",
+      "text": "Insert FACES DISK 1 to add eight pixel typefaces to Words, the broadcast playlist and Paint. Remove the disk to compare the lettering with Sans. A red drive means the song uses a face from the missing disk.",
       "cmds": ["vid.disk"]
     },
     {
       "name": "KARAOKE",
       "where": "the SETUP view, at the foot",
-      "text": "KARAOKE puts the singer's lines over the picture, sung a syllable at a time. PITCH BARS adds the singer's notes as bars by pitch. SINGER picks the track whose words are shown. SING ALONG opens the microphone: while the song plays, your pitch is a line of dots over the bars, green on the note and red off it (any octave counts), with a score beside the button. RENDER KARAOKE: a film of it.",
+      "text": "Choose a SINGER track to show the words as each syllable sounds. PITCH BARS shows the melody. SING ALONG uses the microphone to trace your pitch in dots. Green means you matched the note in any octave. Red means your pitch differs. RENDER KARAOKE makes a film.",
       "cmds": ["vid.kara", "vid.karaBars", "vid.karaFrom", "vid.karaSing", "vid.render"]
     },
     {
       "name": "CLIPS",
-      "where": "the right side, the CLIPS view",
+      "where": "MORE > CLIPS",
       "text": "Choose an empty slot. Use the arrow to import a picture or film, or press the colour bars for a moving test card. In an occupied slot the bars replace the clip. Undo brings it back. Select the slot to edit its title, year, source and licence. The last button clears the slot.",
       "cmds": ["vid.clipPick", "vid.clipImport", "vid.clipTest", "vid.clipDel", "vid.clipName", "vid.clipNote", "vid.clipTitle", "vid.clipYear", "vid.clipCat", "vid.clipLicence"]
     },
     {
       "name": "LIBRARY",
-      "where": "the right side, the LIBRARY view",
-      "text": "Films to use as clips, a tile each; the picked one plays its loop. Under the tiles are its NAME, NOTE, TITLE, YEAR, CAT. NO. and LICENCE; what you write there is kept on this machine. Pick the slot it goes INTO and how many FRAMES it brings (MOST: what fits), then PUT IN. The clip memory holds 65 frames; fewer frames make a choppier loop.",
+      "where": "MORE > LIBRARY",
+      "text": "Choose a film to preview its loop. Read the source and licence below the tiles. Changes to that information stay on this machine. Pick a destination slot and a frame count. MOST takes as many frames as will fit. Press PUT IN. Compare a short loop with a longer one. Where do you notice the cut?",
       "cmds": ["vid.libPick", "vid.libName", "vid.libNote", "vid.libTitle", "vid.libYear", "vid.libCat", "vid.libLicence", "vid.libSlot", "vid.libLen", "vid.libPut"]
     },
     {
@@ -130,54 +139,54 @@
     },
     {
       "name": "1980s PICTURE LOOPS",
-      "where": "VID, Motion or Solid, an empty scene",
+      "where": "VID, Motion or 3D, an empty scene",
       "text": "Point at a picture or use the arrows on a small screen. Open Peak hold. Count four twice. Turn off 1, 3, 5 and 7. The meters lift on beats 2 and 4 of each bar, a backbeat you can see. Try the opposite. Which feels stronger? Run puts the loop on channel 1. Choose Controls in Motion to reopen the switches. Script opens the program itself.",
       "cmds": []
     },
     {
-      "name": "TIMELINE",
+      "name": "TRIM A CLIP",
       "where": "the SEQUENCE view",
-      "text": "Turn on MUSIC. Find an entrance and click the layer below it to add a wipe. Drag either dotted grip to trim by whole bars. Dragging the end of a wipe keeps its duration. Use ZOOM for a closer view or FIT to see the whole sequence. Drag the ruler to inspect the wipe. Smear and Stutter pause while you scrub. Note envelopes stay live. Press Play at the left to hear the bar or X to leave the preview. Click a Motion or Solid frame to edit it.",
-      "cmds": ["vid.showMusic", "vid.scrub", "vid.timeZoom", "vid.layer"]
+      "text": "Turn on MUSIC to line up a cut with a beat. Drag a dotted end to trim a clip by whole bars. Pull the amber tab to mix the two pictures. Choose ZOOM for a closer view or FIT for the whole sequence. Drag the ruler to inspect the change. Smear and Stutter pause while you scrub. Press Play beside the ruler to hear the bar or X to leave the preview.",
+      "cmds": ["vid.showMusic", "vid.scrub", "vid.timeMenu", "vid.timeZoom"]
     },
     {
       "name": "CLIP ART",
       "where": "the LIBRARY view, CLIP ART at its top",
-      "text": "CLIP ART DISK 1: the machine's own icons, 16 by 16, in drawers by subject. Pick a drawer, then an icon; it shows large beside its name. Choose its SIZE (16, 32 or 64), the slot it goes INTO, and PUT IN SLOT: a picture a SPRITE on MOTION or a CLIP source can use, its key left out. STAMP IN PAINT picks it up as PAINT's brush: each press stamps it.",
+      "text": "Choose a collection and select an icon to see it enlarged. Set the size to 16, 32 or 64 pixels. PUT IN SLOT makes a picture you can use as a Motion sprite or a clip. STAMP IN PAINT turns the icon into a brush. Stamp it several times at different sizes to suggest distance.",
       "cmds": ["vid.libKind", "vid.artCat", "vid.artPick", "vid.artSize", "vid.artPut", "vid.artBrush"]
     },
     {
       "name": "PHOTOS",
       "where": "the LIBRARY view, PHOTOS at its top",
-      "text": "PHOTO DISK 1: stock photos, every one public domain or CC0, already made into pictures of 64 colours by PAINT's photo maths. Pick a drawer, then a photo; its card says who took it and its licence. PUT IN SLOT makes it the slot's picture, its card with it. RETOUCH IN PAINT holds it on PAINT's PHOTO panel to change and KEEP. PAINT's PHOTO and BRUSH panels open the disks too.",
+      "text": "Open a collection and select a photograph. The card shows the photographer and licence. PUT IN SLOT keeps the picture and its credit together. Choose RETOUCH IN PAINT to adjust the colours before you press KEEP.",
       "cmds": ["vid.photoCat", "vid.photoPick", "vid.photoPut", "vid.photoPaint", "vid.libOpen"]
     },
     {
       "name": "CUES",
-      "where": "the right side, the CUES view",
-      "text": "The song's video cues, a row each: the BAR it starts on, the CHANNEL it moves, what it DOES (CUT IN, CUT OUT, WIPE IN, WIPE OUT), its WIPE and how many BEATS a wipe takes. The wipe's name opens the WIPES sheet for that cue. The play button plays from the bar before the cue; the last button deletes it. ADD puts a cue on the bar after the last. With no cues, every channel is in all song.",
-      "cmds": ["vid.cueAdd", "vid.cueBar", "vid.cueCh", "vid.cueDo", "vid.wipeSheet", "vid.cueBeats", "vid.cuePlay", "vid.cueDel"]
+      "where": "MORE > CUES",
+      "text": "A cue tells a layer what to do at a bar. CUT IN brings the picture on at once. WIPE IN reveals it over a number of beats. CUT OUT and WIPE OUT take it off. Click Play beside a cue to hear the bar leading into it. With no cues, the layers play throughout the song.",
+      "cmds": ["vid.cueAdd", "vid.cueBar", "vid.cueCh", "vid.cueDo", "vid.cuePlay", "vid.cueDel"]
     },
     {
       "name": "WORDS ON A CUE",
-      "where": "the right side, the CUES view: WORDS in its header, and the text on a cue's row",
-      "text": "A cue that DOES WORDS moves nothing: from its bar on, its channel (a WORDS source) says the text on its row, until the channel's next WORDS cue. Empty, the channel says its own again. WORDS in the header adds one, so a song's titles change bar by bar. Stopped, every channel says its own.",
+      "where": "MORE > CUES, beside WORDS",
+      "text": "Set a layer to WORDS. Click WORDS above the cues and type a line. It stays on screen from that bar until the next words cue on the same layer. Leave the next line empty to bring back the original title. Stop playback to see the original titles again.",
       "cmds": ["vid.cueWords", "vid.cueText"]
     },
     {
       "name": "WIPES",
       "where": "the right side, the WIPES view",
       "text": "Choose a wipe cue, then a shape. Set Edge to 4 and choose Gold. Try shows the stripe moving across the cue's channel. Soft blurs the edge. Reverse changes direction. Without a cue, Try uses the selected channel. Pick Blinds 8/135 and press Script. Pause halfway. Set Slats to 9 and turn Phase to tilt the edges. Run saves the wipe on this channel. Choose Its own on the cue to use your version.",
-      "cmds": ["vid.wipeFam", "vid.wipePage", "vid.wipeTry", "vid.cueWipe", "vid.cueSoft", "vid.cueBorder", "vid.cueBcol", "vid.cueRev"]
+      "cmds": ["vid.wipeFam", "vid.wipePage", "vid.wipeTry", "vid.cueSoft", "vid.cueBorder", "vid.cueBcol", "vid.cueRev"]
     },
     {
-      "name": "BLOCKS",
+      "name": "BROADCAST PLAYLIST",
       "where": "MORE > BROADCAST PLAYLIST",
       "text": "Each box holds a picture, words and music. Click a box to edit it or + to add one. The numbers below turn the page. ON AIR plays the boxes in a loop. Open SEQUENCE to see the clock and what plays next. RETURN TO SONG or OFF AIR brings your music back. Boxes stay on this machine. Undo cannot recover a box edit.",
       "cmds": ["vid.blocksAir", "vid.boxPick", "vid.boxAdd", "vid.boxPage"]
     },
     {
-      "name": "THE BOX",
+      "name": "EDIT A PLAYLIST ENTRY",
       "where": "MORE > BROADCAST PLAYLIST, under the boxes",
       "text": "Use the arrows to move a box earlier or later. The arrow against a bar skips this box on each pass. Press it again to bring the box back. Choose Duplicate to try a second version. Set the picture, words and crawl, then choose a duration and an entrance wipe. Every sets how often this box appears in the loop.",
       "cmds": ["vid.boxMove", "vid.boxDup", "vid.boxSkip", "vid.boxDel", "vid.boxBg", "vid.boxPre", "vid.boxRandom", "vid.boxKind", "vid.boxFont", "vid.boxLook", "vid.boxText", "vid.boxCrawl", "vid.boxMusic", "vid.boxLen", "vid.boxSecs", "vid.boxBars", "vid.boxEvery", "vid.boxWipe"]
@@ -185,13 +194,13 @@
     {
       "name": "AN AD",
       "where": "MORE > BROADCAST PLAYLIST, under the boxes: WORDS set to AD",
-      "text": "With WORDS set to AD the box plays an ad: a ten-second clip for a made-up business, built from the chip's own parts. Two pictures with a wipe between them, its lines as text on cues, each line zoomed, slid or turned in. THE AD picks which. The box's CRAWL, MUSIC and length are still yours; it cuts in.",
+      "text": "Choose AD under WORDS to try a ten-second commercial. Watch the wipe between the two pictures and the way each line of type enters. Choose a different ad and compare the timing. You can change the crawl, music and duration.",
       "cmds": ["vid.boxAd"]
     },
-    {"name": "MOTION", "where": "the MOTION view: the stage, the timeline under it", "text": "Choose a picture below the stage. Use the arrows to browse more scenes. Click the name above the drawing controls to rename a scene. A scripted picture takes its title from SPL. On the small screen tap the scene name. CH 1 means channel 1 uses this picture. Choose another picture to edit it. The audience still sees the first one. To switch, open Scene and press 1 under On Channel. Undo takes you back. To draw a new picture, pick Empty, then New Scene. Add a shape and drag it on the stage.", "cmds": ["motion.scene", "motion.name", "motion.new", "motion.remove", "motion.bars", "motion.slot", "motion.bg", "motion.loop", "motion.air", "motion.add", "motion.del", "motion.pick", "motion.raise", "motion.text", "motion.points", "motion.set", "motion.tab", "motion.tool"]},
+    {"name": "MOTION", "where": "the MOTION view: the stage, the timeline under it", "text": "Choose a scene below the stage and drag a shape. The scene name above the controls lets you rename it. Scripted scenes take their names from SPL. CH 1 means layer 1 uses this scene. You can work on another scene while the first stays on screen. To switch, open Scene and choose 1 under On Channel.", "cmds": ["motion.scene", "motion.name", "motion.new", "motion.remove", "motion.bars", "motion.slot", "motion.bg", "motion.loop", "motion.air", "motion.add", "motion.del", "motion.pick", "motion.raise", "motion.text", "motion.points", "motion.set", "motion.tab", "motion.tool"]},
     {"name": "KEYS AND PATHS", "where": "the MOTION view: the timeline, THE SHAPE tab", "text": "Add a box and choose MOVE. Drag it left at the start, advance one beat and drag it right. Each drag saves a pose. Move the cursor between them. On the first key, try LINEAR and STEP under TWEEN. LINEAR moves steadily. STEP waits, then jumps. SET KEY saves a pose. DROP KEY removes it. WAIT holds the pose until the chosen track plays a note.", "cmds": ["motion.at", "motion.key", "motion.keyDel", "motion.keyGo", "motion.ease", "motion.pose", "motion.path", "motion.wait", "motion.track"]},
-    {"name": "SOLID", "where": "the 3D view: the same stage and timeline", "text": "Solids on the stage and timeline. LIBRARY: hundreds in twelve folders, found by name; a tap adds one. IMPORT: an OBJ or STL file, thinned to fit. Drawn FLAT, SMOOTH or WIRE in the colour's palette row. SPIN keys a turn. The camera goes round, up and back; two lights and the room's shade it. + CAM keys them, as a shape is keyed. Priced against the chip's cycles.", "cmds": ["solid.add", "solid.lib", "solid.folder", "solid.find", "solid.import", "solid.spin", "solid.cam", "solid.light", "solid.amb", "solid.camKey", "solid.camKeyDel", "solid.camEase"]},
-    {"name": "CHARTS", "where": "the 3D view: CHART beside LIBRARY", "text": "CHART adds business graphics in 3D, the way 1980s presentation software drew them: a PIE (one slice can be pulled out), BARS on a floor, a LINE ribbon or a filled AREA. Type the numbers, with names if you like (SALES 42, RENT 18, ADS 12), up to eight; each slice or bar gets its own colour. The key below the picture shows each name and value. A line or area reads left to right. GROW builds the chart in over the first bar, one piece after another. Camera, lights and SPIN work on it too.", "cmds": ["solid.data", "solid.grow"]}
+    {"name": "3D", "where": "the 3D view: the same stage and timeline", "text": "Choose a shape from LIBRARY or import an OBJ or STL model. Turn on SPIN and watch the edges catch the light. Move the camera closer and adjust the two lights. Use + CAM to save the view at the cursor. Move ahead a beat and set a different view. Watch the chip cost as you add detail.", "cmds": ["solid.add", "solid.lib", "solid.folder", "solid.find", "solid.import", "solid.spin", "solid.cam", "solid.light", "solid.amb", "solid.camKey", "solid.camKeyDel", "solid.camEase"]},
+    {"name": "CHARTS", "where": "the 3D view: CHART beside LIBRARY", "text": "Enter up to eight numbers. Try SALES 42, RENT 18, ADS 12. Each name and value appears in the key below the picture. Compare the proportions as a pie and as bars. For a series over time, use LINE or AREA and read from left to right. GROW reveals the chart over the first bar. Try a slow camera turn as the last value arrives.", "cmds": ["solid.data", "solid.grow"]}
   ],
   "howto": [
     {
@@ -235,7 +244,7 @@
     {
       "title": "Use a film as a clip",
       "steps": [
-        "Pick LIBRARY in the header and click a film.",
+        "Open MORE, choose LIBRARY and click a film.",
         "Pick the slot it goes into and press PUT IN.",
         "Set a channel's SOURCE to CLIP and pick that slot."
       ]
@@ -243,7 +252,7 @@
     {
       "title": "Wipe a channel in on a bar",
       "steps": [
-        "Pick CUES and press ADD.",
+        "Open MORE, choose CUES and press ADD.",
         "Set its BAR, its CHANNEL, and DOES to WIPE IN.",
         "Click the wipe's name and pick a wipe on the sheet.",
         "Press the cue's play button to see it."
@@ -253,16 +262,16 @@
       "title": "Change a title bar by bar",
       "steps": [
         "Give a channel the WORDS source and set its blend to KEY.",
-        "Pick CUES and press WORDS: a cue on bar 1, for that channel.",
+        "Open MORE, choose CUES and press WORDS: a cue on bar 1, for that channel.",
         "Type what it says on the cue's row. A / starts a second line.",
         "Press WORDS again for the next title, and set its BAR.",
         "Play: each title comes in on its bar."
       ]
     },
     {
-      "title": "Run a loop of boxes",
+      "title": "Run a broadcast playlist",
       "steps": [
-        "Pick BLOCKS and press + to add a box.",
+        "Open MORE, choose BROADCAST PLAYLIST and press + to add an entry.",
         "Set its PICTURE, its WORDS, its MUSIC and how long it runs.",
         "Press ON AIR. Press OFF AIR to stop and have your song back."
       ]
@@ -274,6 +283,6 @@
         "Click, or press Escape, to come back."
       ]
     },
-    {"title": "Make a title slide in", "steps": ["VID, the MOTION view, NEW SCENE.", "TEXT, and type the title. Drag it off the left edge.", "Move the timeline's cursor a bar on. Drag the title to the middle: a key.", "THE SCENE tab, ON CHANNEL 1. PLAY."]}
+    {"title": "Make a title slide in", "steps": ["In VID, open SCENES and choose NEW MOTION.", "TEXT, and type the title. Drag it off the left edge.", "Move the timeline's cursor a bar on. Drag the title to the middle: a key.", "THE SCENE tab, ON CHANNEL 1. PLAY."]}
   ]
 }

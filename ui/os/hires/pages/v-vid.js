@@ -243,7 +243,17 @@ function timeline(x, y, w, h, s) {
   const scrub = (/** @type {number} */ mx) => { ui.cue=-1; C.exec('vid.scrub', { step: Host.clamp(Math.round(((mx - gx) / bw + b0) * 16), 0, Math.max(0, end * 16 - 1)) }); };
   K.region(gx, y, gw, rh + sh, { id: 'vid.tl.ruler', tip:'Drag to preview. Choose Scene at Bar to place a picture here.', cmd: 'vid.scrub', args: { step: 0 }, cursor: 'finger', down: scrub, move: scrub });
   G.clip(gx, y, gw, h);
-  for (let b = Math.floor(b0); b <= b0 + vis; ++b) { const xx = Math.round(bx(b)); if (b % 4 === 0) { G.fill(xx, y + 2, 1, rh - 2, 'g8'); G.text(xx + 3, y + rh / 2, String(b + 1), 'g11', 'small'); } else G.fill(xx, y + rh - 4, 1, 4, 'g6'); }
+  const target=window.S88App.help.step()?.bar;
+  const numberWidth=G.tw(String(Math.ceil(b0+vis)+1),'small')+6;
+  const interval=bw>=numberWidth ? 1 : 2*bw>=numberWidth ? 2 : 4;
+  for (let b=Math.floor(b0); b<=b0+vis; ++b) {
+    const xx=Math.round(bx(b)), highlight=b+1===target;
+    if (highlight) G.fill(xx,y,Math.round(bx(b+1))-xx,rh,'amber');
+    if (b%interval===0 || highlight) {
+      G.fill(xx,y+2,1,rh-2,'g8');
+      G.text(xx+3,y+rh/2,String(b+1),highlight?'ink':'g11','small');
+    } else G.fill(xx,y+rh-4,1,4,'g6');
+  }
   s.sections.forEach((q, k) => { const sc = /** @type {Partial<Scene>} */ (window.S88Edits.sceneOf(s, k) || {}), col = sc.color && G.C[sc.color] ? sc.color : 'select', xx = bx(starts[k]) + 1, ww = q.bars * (q.repeat || 1) * bw - 2;
     G.fill(xx, y + rh + 2, ww, sh - 4, /** @type {Colour} */ (col)); G.frame(xx, y + rh + 2, ww, sh - 4, 'black');
     if (ww > 24) K.elide('vid.tl.sec' + k, xx + 4, y + rh + sh / 2, ww - 8, String(sc.name || ''), 'ink', 'small');
@@ -569,7 +579,7 @@ function cueStrip(x, y, w, h, s) {
       K.elide('vid.tl.saved',x+10,y+104,w-20,'SCENE   '+ch.name,'ink','ui');
       return;
     }
-    if (ch.gen!=='CLIP') K.button('vid.tl.capture',x+172,y+94,164,22,{cmd:'vid.capture',args:{ch:layer}});
+    if (ch.gen!=='CLIP') K.button('vid.tl.capture',x+172,y+94,164,22,{cmd:'vid.capture',args:{ch:layer},label:'SAVE AS SCENE'});
     K.button('vid.tl.source', x + 10, y + 94, 154, 22, { cmd: 'vid.view', args: { value: vid.VIEWS.indexOf('SOURCE') }, label: 'EDIT ' + ch.gen, icon: 'pencil' });
     return;
   }
@@ -602,7 +612,7 @@ function cueStrip(x, y, w, h, s) {
         {elide:true,max:24,set:(/** @type {string} */ value)=>C.exec('vid.generatorName',{generator,value})}));
       linkedClips(s,-1,x+w-130,yy,k,generator);
     }
-    else K.button('vid.tl.capture',x+222,yy,164,18,{cmd:'vid.capture',args:{ch:layer}});
+    else K.button('vid.tl.capture',x+222,yy,164,18,{cmd:'vid.capture',args:{ch:layer},label:'SAVE AS SCENE'});
   }
   if (/IN$/.test(q.do) && ch.gen==='CLIP' && (scene || vid.clips(s)[ch.clip])) {
     const name=scene?ma.sceneTitle(scene):vid.clips(s)[ch.clip]?.name;

@@ -30,7 +30,7 @@ function rows(ch, w) {
         if (b.ins) para('IN: ' + b.ins, 'g5'); if (b.outs) para('OUT: ' + b.outs, 'g5'); if (b.params) para('SETTINGS: ' + b.params, 'g5');
         if (f.key === 'sound' && C.when('help.hear', { type: b.type })) R.push({ btn: { cmd: 'help.hear', args: { type: b.type }, label: 'HEAR ' + b.type } }); } }
   } else if (ch === 'tutorials') {
-    para('Each tutorial makes a whole first song, a step at a time. They run in HI-RES: their steps are its controls.');
+    para('Switch to HI-RES for guided tutorials. Make your first song or turn one painting into a film.');
     R.push({ btn: { cmd: 'view.lores', args: { on: 0 }, label: 'HI-RES' } });
     for (const t of H.tuts) { R.push({ head: t.title + ' (' + t.steps.length + ' STEPS)' }); para(t.about, 'g5'); }
   } else {

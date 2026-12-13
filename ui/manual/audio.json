@@ -63,6 +63,46 @@
       "cmds": ["go.looper", "loop.pick", "loop.rec", "loop.play", "loop.dub", "loop.stop", "loop.undo", "loop.redo", "loop.clear"]
     },
     {
+      "name": "LOSS STUDIO",
+      "where": "Looper, beside the loop controls",
+      "text": "Send a track to two loops. Each send takes the sound after the track fader. Choose TRACKS for a mix or EXTERNAL for the input. Use INPUT and SOLO to check a blend before recording. BYPASS silences a return while its clock runs. STOP ALL stops the track loops, cancels unfinished captures and keeps finished takes.",
+      "cmds": [
+        "loss.view",
+        "loss.source",
+        "loss.send",
+        "loss.listen",
+        "loss.stopAll"
+      ]
+    },
+    {
+      "name": "TWO CLOCKS",
+      "where": "Loss Studio, above the sends",
+      "text": "Set both loops to start on a bar. Give one a beat and the other a bar. Arm both before the next downbeat. Count how many times the short sound comes back while the other loop plays once. Try the same capture with different tracks in the two loops.",
+      "cmds": [
+        "loss.grid",
+        "loss.length"
+      ]
+    },
+    {
+      "name": "WHAT SURVIVES TEN COPIES?",
+      "where": "Loss Studio, DECK",
+      "text": "Record a pencil tap or a short word. Choose Digital, 12 kHz, 12 bit and Linear. Turn on RECOPY. Each pass records the previous copy. At ten passes, choose FREEZE. Compare ORIGINAL, FIRST and LATEST. Is the sharp edge of the sound still there? RESET discards the copies and keeps your recording. Try Tape or Room with the same sound.",
+      "cmds": [
+        "loss.deck",
+        "loss.set",
+        "loss.reset"
+      ]
+    },
+    {
+      "name": "A THREE-BEAT WAVE",
+      "where": "Loss Studio, LFO",
+      "text": "Record a four-beat loop. Set the LFO to Feedback, 40% and three beats. Turn on RECOPY. Listen for the softest moment. On pass four the wave starts where it began, but the sound carries all three previous passes. FREEZE holds the sound. RESTART returns the clock to its starting phase and keeps the copies.",
+      "cmds": [
+        "loss.lfo",
+        "loss.phase"
+      ]
+    },
+    {
       "name": "LOOP SETTINGS",
       "where": "under each loop, and at the top right",
       "text": "HALF, DOUBLE (to overdub), REVERSE. LEVEL: how loud; FADE: what an overdub keeps below it. THROUGH: through a track's inserts. KEEP: a clip on the AUDIO track at KEEP AT. FOOTSWITCH (F2, CC 80, LEARN): record, play, overdub. MONITOR: hear the input through the picked loop. TRIM: record earlier or later, in ms, past the computer's delay.",

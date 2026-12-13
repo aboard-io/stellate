@@ -67,6 +67,13 @@ module.exports = (H, assert) => {
     C.exec('help.open', { cmd: 'mix.smart' }); H.frames(1);
     assert.strictEqual(U.help.ch, 'mix');
     C.exec('help.back'); H.frames(1);
+    for (const [cmd,ch] of [['vid.capture','vid'],['loss.send','audio'],['course.read','machine'],['chords.inspect','chords']]) {
+      C.exec('help.open',{cmd}); H.frames(2);
+      assert.strictEqual(U.help.ch,ch);
+      assert.strictEqual(U.help.cmd,cmd);
+      assert(K.scrolls['hp.text'].v>0,cmd+' scrolls to its explanation');
+      C.exec('help.back'); H.frames(1);
+    }
   };
   T['icons: drawing a personal button, switching sizes and restoring the original leaves the song alone'] = async () => {
     await ready();
@@ -113,11 +120,35 @@ module.exports = (H, assert) => {
         const id = s.cmd || s.cmds[0], c = C.get(id); assert.ok(c, t.key + ' step ' + (i + 1) + ': no command ' + id);
         let args = Object.assign({}, s.try || {}, s.args || {});
         if (!s.try && !s.args && c.gen) { const g = c.gen(C.ctx(), () => 0.5); if (g) args = g; }
+        if (s.clipBar) args.k=A.vid.ui().cue;
+        if (s.clipTool) args.value=1+A.clipTools.findIndex(tool=>tool.name===s.clipTool);
+        if (s.painting) args.slot=A.paint.ui().slot;
+        if (s.bar) {
+          C.exec('vid.scrub',{step:-1});
+          assert.strictEqual(U.help.step,i,'leaving the ruler does not count');
+        }
+        if (s.clipTool) {
+          C.exec('vid.mangle',{k:0,value:args.value});
+          assert.strictEqual(U.help.step,i,'the other clip does not count');
+          C.exec('vid.mangle',{k:0,reset:1});
+          C.exec('vid.mangle',{k:args.k,value:1+A.clipTools.findIndex(tool=>tool.name==='02-normal')});
+          assert.strictEqual(U.help.step,i,'a different tool does not count');
+        }
         assert.ok(C.when(id, args), t.key + ' step ' + (i + 1) + ' (' + s.text + '): ' + id + ' cannot run now');
         const r = C.exec(id, args, { confirmed: true }); if (r && typeof r.then === 'function') await r; H.frames(1);
         lints(t.key + ' step ' + (i + 1));
       }
       assert.strictEqual(A.help.step(), null, t.key + ': every step done');
+      if (t.key==='mirror') {
+        const [first,second]=A.vid.cues(M.song);
+        assert.strictEqual(first.slot,second.slot);
+        assert.strictEqual(first.mangle,undefined);
+        assert.strictEqual(second.mangle.mirror,1);
+        assert.strictEqual(second.mangle.bypass,0);
+        assert.strictEqual(second.join,1);
+        assert.strictEqual(second.bar,2);
+        assert(H.hit('tut.save'));
+      }
       if (t.key === 'return') {
         assert(H.hit('tut.save'), 'the finished piece can be named and saved');
         const song = M.song, keys = song.tracks[2], parts = song.sections.map((_, k) => window.S88Edits.sceneOf(song, k).pats);

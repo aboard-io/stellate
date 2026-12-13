@@ -61,12 +61,26 @@ const chapterOfPage = key => Object.keys(PARTS).find(k => PARTS[k].page === key 
 H.tut = () => H.tuts.find(t => t.key === U.help.tut) || null;
 H.step = () => { const t = H.tut(); return t && U.help.step < t.steps.length ? t.steps[U.help.step] : null; };
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
-const meets = (s, id, args) => (s.cmds || [s.cmd]).includes(id) && Object.entries(s.args || {}).every(([k, v]) => args[k] === v);
+const meets = (s, id, args) => {
+  if (!(s.cmds || [s.cmd]).includes(id)) return false;
+  if (s.bar!=null && Math.floor(args.step/16)+1!==s.bar) return false;
+  if (s.clipBar!=null) {
+    const q=A.vid.cues(window.S88.song)[args.k ?? A.vid.ui().cue];
+    if (q?.ch!==0 || q.bar+1!==s.clipBar || q.slot!==A.paint.ui().slot) return false;
+  }
+  if (s.painting && args.slot!==A.paint.ui().slot) return false;
+  if (s.clipTool && A.clipTools[args.value-1]?.name!==s.clipTool) return false;
+  return Object.entries(s.args || {}).every(([k,v])=>args[k]===v);
+};
 C.watchers.push((id, args) => {
   const s = H.step(); if (!s || !meets(s, id, args)) return;
   if (id === 'song.init') {
     // The first eight bars and the names of two-bar sections should both be visible.
     U.arrange.view = 0; U.arrange.at = 0; U.arrange.scroll = 0; U.arrange.zoom = A.arrangeParts.BW.length - 1;
+    if (H.tut()?.chapters?.includes('vid')) {
+      const ui=A.vid.ui();
+      ui.timeBars=8; ui.timelineStart=0; ui.cue=-1;
+    }
     U.roll.tool = 0; U.roll.zx = 0; U.roll.xs = 0;
   }
   const t = /** @type {HelpTutorial} */ (H.tut()); U.help.step++;

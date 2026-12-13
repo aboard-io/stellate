@@ -206,6 +206,25 @@
    ]
   },
   {
+   "name": "READ TWO VOICES",
+   "where": "Counterpoint, in Notes",
+   "text": "Choose STAFF to see the two lines together. Pick a place in the score. Find the same moment on the roll and look at the keys. Follow the cello through a long note. How many times does the oboe move before the cello moves again? Switch back to the lanes to edit.",
+   "cmds": [
+    "course.staff",
+    "course.read"
+   ]
+  },
+  {
+   "name": "FOLLOW A MARK",
+   "where": "Counterpoint, after Check",
+   "text": "Choose a numbered mark and press FIND. Look one note before it. Did the two voices move in the same direction or apart? Try changing the approach, then check again. If you changed the fixed melody by accident, RESTORE CELLO keeps your oboe line. Undo brings the cello edit back.",
+   "cmds": [
+    "course.mark",
+    "course.find",
+    "course.restore"
+   ]
+  },
+  {
    "name": "COURSES",
    "where": "the course word in the console, or COURSES in LO-RES's MORE",
    "text": "In Counterpoint, follow the cello and write the oboe part through five species after Fux. Choose Map for all 36 exercises. A tick records a past pass. Hear plays the example. Show reveals intervals. Write opens your line. Check marks notes to revisit. New Cantus changes the melody. Stop keeps drafts on this device. Save the song for a separate copy.",
