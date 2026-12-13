@@ -1989,7 +1989,7 @@ module.exports = (H, assert) => {
     try {
       const keys = ['noteLower','noteRaise','stepNarrow','stepWiden','rowShorten','rowHeighten','noteHit','noteVelocity','noteTie','noteSlide','noteAccent','noteAccentAll','mixMute', 'mixSolo', 'mixPre', 'mixPost', 'mixThrough', 'mixBypass', 'noteSelect', 'noteCopy', 'noteCut', 'notePaste', 'noteRepeat', 'noteFlip', 'noteReverse', 'noteQuantise', 'noteSplit', 'noteJoin', 'play', 'loop', 'stop', 'rec', 'metro', 'undo', 'redo', 'dup', 'plus', 'del', 'trash', 'pSong', 'pVid', 'full', 'quarterTurn', 'eqBands'];
       keys.push(...Object.keys(G.ICONS).filter(k=>/^drum[A-Z]/.test(k)), 'noteAll','noteNone','noteOctaveUp','noteOctaveDown','mixRoute','noteEarlier','noteLater','noteShorten','noteLengthen','mixGainMatch','mixBassCentre','mixLimit','mixDither','noteEmphasis','noteDrift','noteFold','noteOrbit','noteRipple',
-        ...Object.keys(G.ICONS).filter(k => /^(sh|clip|lane)[A-Z]/.test(k)),
+        ...Object.keys(G.ICONS).filter(k => /^(sh|clip|lane|noteDraw|noteRows)[A-Z]/.test(k)),
         'pickup', 'dropper', 'magnifier', 'filmFront', 'filmBehind', 'filmSetKey', 'filmDropKey', 'filmSprite');
       // Simulate a pack update adding every button, even drawings unique to Stellate today.
       G.PACK = { icons: Object.fromEntries(keys.map(k => [k, { 12: '' }])), accent: {}, pal: [] };

@@ -140,12 +140,11 @@ function drums(r) {
 }
 
 // ======================================================================= a pitched track: a piano roll for a finger
-const rowsOf = (/** @type {{ notes: Note[] }} */ pat) => { // the scale's rows, and any row with a note on it, low to high
-  const have = new Set(pat.notes.map(n => n.n)), out = /** @type {number[]} */ ([]);
-  for (let n = 24; n <= 108; ++n) if (M.inScale(n, /** @type {{ key: number, scale: string }} */ (M.song)) || have.has(n)) out.push(n);
-  return out;
-};
-LO.rowsOf = rowsOf;
+// Keep the scale keyboard for step entry and SUB ranges. The roll can
+// also show all pitches, the chord track or only the rows in use.
+const rowsOf = (/** @type {{notes:Note[]}} */ pat,fold=1) =>
+  window.S88App.notesParts.rowsOf(pat,fold,108)?.reverse() ?? Array.from({length:128},(_,i)=>i);
+LO.rowsOf = pat=>rowsOf(pat,U.lo.fold);
 // the keys glide after a flick and settle on a whole row
 /** @param {number} maxR */
 function glide(maxR) {
@@ -179,17 +178,23 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
     LO.btn('lo.n.word', f.x, y1, x + w - f.x, 26, { cmd: 'lo.sheet', args: { kind: 'word' }, label: lab, icon: 'caret', col: 'select', leads: ['words.pron', 'words.unpron', 'note.lead', 'track.lang', 'track.wordsFrom', 'voice.say', 'words.pick'], tip: 'The word picked: its sounds, how early, how it is said' });
   } else {
   LO.btn('lo.n.len', f.take(50), y1, 50, 26, { cmd: 'lo.len', label: 'LEN ' + LENS[U.lo.len | 0] });
-  LO.btn('lo.n.sel', f.x, y1, x + w - f.x, 26, { cmd: 'lo.sheet', args: { kind: 'rollTool' }, label: ['DRAW', 'SELECT', 'SUB'][U.roll.tool | 0] || 'DRAW', icon: C.iconOf(['roll.draw','roll.select','roll.sub'][U.roll.tool | 0]), leads: ['sel.toggle', 'sel.set', 'sel.move', 'sub.add', 'sub.pick'], col: 'select', tip: 'Tool: DRAW, SELECT or SUB' });
+  const shape=!mono && !U.roll.tool && U.roll.chord;
+  LO.btn('lo.n.sel', f.x, y1, x + w - f.x, 26, { cmd: 'lo.sheet', args: { kind: 'rollTool' }, label: shape ? M.CHORDS[shape] : ['DRAW', 'SELECT', 'SUB'][U.roll.tool | 0] || 'DRAW', icon: shape ? C.iconOf('roll.chord') : C.iconOf(['roll.draw','roll.select','roll.sub'][U.roll.tool | 0]), leads: ['sel.toggle', 'sel.set', 'sel.move', 'sub.add', 'sub.pick'], col: 'select', tip: 'Tool: DRAW, SELECT or SUB' });
   }
   // the grid: the keys down the left (drag them up and down), then the cells
   const reading = sel && !score && !ctx.drum ? window.S88App.selectedKeys(ctx) : null;
-  if (reading) K.elide('lo.n.read', x+2, y1+35, w-4, window.S88App.readSelection(ctx) || 'Select two notes for an interval or a stack for a chord.', 'ink', 'small');
+  const analysis=reading && window.S88App.readSelection(ctx);
+  if (analysis) K.elide('lo.n.read',x+2,y1+35,w-4,analysis,'ink','small');
   // Keep the whole target chord on the keyboard, even outside the song scale.
   // The extra rows belong to this exercise and leave the track settings alone.
   const lesson=U.help.tut && !wordT ? window.S88App.help : null;
   const guide=lesson?.noteGoal(), step=guide && lesson?.step();
   const targetNotes=step?.part?.check==='notes' ? /** @type {Note[]} */ (step.try?.notes) : [];
-  const gy = y1 + (reading ? 42 : 28), gh = r.y + r.h - gy - 1, kx = x, kw = 28, gx = x + kw + 1, gw = w - kw - 1, rows = rowsOf(targetNotes.length ? {notes:pat.notes.concat(targetNotes)} : pat);
+  const gy = y1 + (analysis ? 42 : 28), gh = r.y + r.h - gy - 1, kx = x, kw = 28, gx = x + kw + 1, gw = w - kw - 1, rows = rowsOf(targetNotes.length ? {notes:pat.notes.concat(targetNotes)} : pat,score || course || study ? 1 : U.lo.fold);
+  if (!rows.length) {
+    LO.btn('lo.n.unfold',gx,gy,gw,26,{cmd:'roll.fold',args:{value:1},label:'NO NOTES YET   SHOW SCALE'});
+    return;
+  }
   // zoomed to fit (a course's SHOW, while its voices are shown): the whole pattern across, the rows its notes and the
   // other voice's span as tall as will go; - or + goes back to the zoom steps
   const other = U.lo.fit && course ? course : null, fit = !!other || !!(study && U.lo.fit);
@@ -233,6 +238,11 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   glide(maxR); U.lo.sx = clamp(U.lo.sx, 0, Math.max(0, pat.len - vs));
   const sy = U.lo.sy, r0 = Math.floor(sy), off = Math.round((sy - r0) * rh), s0 = U.lo.sx, rowY = (/** @type {number} */ i) => gy + gh - (i - r0 + 1) * rh + off, ps = V.playStep(t), now = ps != null ? ps % pat.len : -1;
   if (U.help.tut) V.tutorialGrid={x:gx-s0*cw,step:cw,row:n=>rowY(rows.indexOf(n)),height:rh};
+  const drawAt=(/** @type {number} */ n)=>window.S88App.notesParts.drawPitches(
+    // Folded rows include written pitches and lesson targets outside the scale.
+    !U.lo.fold && !guide && !course && !study && !score && V.tr().snap ? M.snapToScale(n,/** @type {{key:number,scale:string}} */(M.song)) : n,mono);
+  const held=K.drag?.h.id==='lo.n.grid' && !wordT && !sel && !subT && K.drag.on<0 ? K.drag.cell : null;
+  const preview=held && rows[held.i]!=null ? drawAt(rows[held.i]) : [];
   G.fill(kx, gy, kw, gh, 'g11'); G.fill(gx, gy, gw, gh, 'well');
   G.clip(kx, gy, w, gh);
   for (let i = Math.max(0, r0 - 1); i < Math.min(rows.length, r0 + vr + 2); ++i) {
@@ -241,7 +251,7 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
     G.fill(gx, y + rh - 1, gw, 1, c ? 'wellLine2' : 'wellLine');
     // the keys: white and black as a piano has them, the octaves named on every C (and every row when they fit)
     const black = /** @type {any[]} */ ([1, 3, 6, 8, 10]).includes(n % 12);
-    const lit=score ? score.keys.includes(n) : reading?.has(n) || (study && study.keys.has(n));
+    const lit=score ? score.keys.includes(n) : preview.includes(n) || reading?.has(n) || (study && study.keys.has(n));
     G.fill(kx, y, kw, rh - 1, lit ? 'amber' : black ? 'g4' : root ? 'paper' : 'g13');
     if (rh<10) continue;
     if (c) { G.fill(kx, y + rh - 1, kw, 1, 'ink'); K.label('lo.n.oct' + n, kx + 2, y + rh / 2, kw - 3, 'C' + (Math.floor(n / 12) - 1), 'ink', 'small'); }
@@ -256,6 +266,10 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   }
   for (let s = s0; s <= Math.min(pat.len, s0 + vs); ++s) if (s % 4 === 0) G.fill(gx + (s - s0) * cw, gy, 1, gh, s % 16 === 0 ? 'wellLine2' : 'wellLine');
   if (pat.len - s0 < vs) G.dither(gx + (pat.len - s0) * cw, gy, gw - (pat.len - s0) * cw, gh, 'g2', 'well'); // past the end
+  if (held) for (const n of preview) {
+    const i=rows.indexOf(n);
+    if (i>=0) G.frame(gx+(held.s-s0)*cw+1,rowY(i)+1,Math.max(2,cw-2),rh-2,'amber');
+  }
   const { noteStart } = window.S88Edits;
   /** @type {(Note & { l: number })[]} */ (pat.notes).forEach((nt, k) => {
     const i = rows.indexOf(nt.n); if (i < r0 - 1 || i >= r0 + vr + 2 || noteStart(nt) + nt.l <= s0 || noteStart(nt) >= s0 + vs + 1) return;
@@ -316,8 +330,9 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
         return;
       }
       const l = d.moved && b.s > a.s ? b.s - a.s + 1 : LENS[U.lo.len | 0];
-      C.exec('note.add', { notes: [{ s: a.s, n, l: Math.min(l, pat.len - a.s) }], mono });
-      if (M.liveNoteOn) { M.liveNoteOn(t, n, 100); M.liveNoteOff(t, n); }
+      const pitches=drawAt(n);
+      C.exec('note.add',{notes:pitches.map(n=>({s:a.s,n,l:Math.min(l,pat.len-a.s)})),mono});
+      if (M.liveNoteOn) for (const pitch of pitches) { M.liveNoteOn(t,pitch,100); M.liveNoteOff(t,pitch); }
     } });
 }
 
@@ -424,7 +439,13 @@ function sectionGrid(r) {
   K.elide('lo.n.reach',x+94,y+19,w-190,reach,copy?'recDk':'g3','small','center');
   return {...r,y:r.y+28,h:r.h-28};
 }
-LO.SHEETS.rollTool = () => ({ title: 'NOTE TOOLS', items: [{ label: 'DRAW', icon: 'pencil', cmd: 'roll.draw', on: (U.roll.tool | 0) === 0, leads: ['note.add', 'note.remove', 'note.edit'] }, { label: 'SELECT', icon: C.iconOf('roll.select'), cmd: 'roll.select', on: U.roll.tool === 1, leads: ['sel.toggle', 'sel.set', 'sel.move'] }, { label: 'SUB', icon: 'sub', cmd: 'roll.sub', on: U.roll.tool === 2, leads: ['sub.add', 'sub.pick'] },...LO.patternActions()] });
+LO.SHEETS.rollTool = () => ({ title: 'NOTE TOOLS', items: [{ label: 'DRAW', icon: 'pencil', cmd: 'roll.draw', on: (U.roll.tool | 0) === 0, leads: ['note.add', 'note.remove', 'note.edit'] }, { label: 'SELECT', icon: C.iconOf('roll.select'), cmd: 'roll.select', on: U.roll.tool === 1, leads: ['sel.toggle', 'sel.set', 'sel.move'] }, { label: 'SUB', icon: 'sub', cmd: 'roll.sub', on: U.roll.tool === 2, leads: ['sub.add', 'sub.pick'] },
+  ...(V.mono()?['roll.fold']:['roll.fold','roll.chord']).map(cmd=>{
+    const choice=LO.optsOf(cmd)[LO.getOf(cmd)];
+    return {cmd:'lo.sheet',args:{kind:'pick',cmd},label:cmd==='roll.chord'?'CHORDS':C.labelOf(cmd),icon:C.iconOf(cmd),
+      hint:typeof choice==='string'?choice:choice?.label};
+  }),
+  ...LO.patternActions()] });
 /** @param {Rect} r */
 function subs(r) {
   const x = r.x + 2, w = r.w - 4, y1 = r.y + 1, pat = V.pattern(), list = pat.subs || [], drum = V.drum();
@@ -625,8 +646,6 @@ LO.SHEETS.mangleAdd = sh => ({ title: 'ADD A MANGLE', items: D.manglesFor(sh && 
 LO.SHEETS.mangleChains = sh => { const at = sh && sh.op != null ? { op: sh.op } : {}, pk = V.presetPicker(/** @type {PresetContext} */ (Object.assign({ for: 'mangles' }, at))); return { title: 'MANGLE SETS', items: /** @type {LoItem[]} */ (pk.items.map(it => ({ label: it.name, hint: it.src === 'USER' ? 'YOURS' : it.kind === 'ALL' ? 'ANY' : it.kind, cmd: 'preset.load', args: Object.assign({ for: 'mangles', name: it.name }, at) }))).concat(V.mangleChain(null, at).length ? [{ label: 'SAVE THIS SET', icon: 'save', cmd: 'mangle.saveSet', args: at }] : []) }; };
 
 // ======================================================================= PATTERN and TRACK: their settings
-LO.opts['roll.fold'] = () => ['NONE', 'SCALE', 'CHORD', 'ACTIVE'];
-LO.opts['roll.chord'] = () => (M.CHORDS || ['NOTE']).slice();
 /** @param {Rect} r */
 function pattern(r) {
   const x = r.x + 2, w = r.w - 4, y1 = r.y + 1, tr = V.tr(), drum = V.drum();
@@ -649,7 +668,7 @@ function pattern(r) {
     { row: [B('lo.sheet', { kind: 'grooves' }, 'GROOVES', 'star'), B('groove.save', {}, 'SAVE AS GROOVE', 'save')] },
     { row: [B('library.open', {}, 'THE LIBRARY', 'pPattern'), B('library.keep', {}, 'KEEP IN LIBRARY', 'save')] },
     drum ? null : { row: [transposeButton(-1), transposeButton(1), B('track.snap', {}, 'IN SCALE', 'scale', { col: 'select' })] },
-    drum ? null : { row: [{ pick: 'roll.fold', label: 'FOLD' }, { pick: 'roll.chord', label: 'DRAW' }] },
+    drum ? null : { row: [{ pick: 'roll.fold', label: 'FOLD', showIcon:true }, { pick: 'roll.chord', label: 'DRAW', showIcon:true }] },
   ]);
 }
 LO.opts['track.follow'] = () => V.FOLLOWS.slice();

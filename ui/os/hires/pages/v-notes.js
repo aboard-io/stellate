@@ -216,8 +216,8 @@ function draw(r) {
   if (!drum) {
     if (mono) { const vx = f.take(126); K.tabs('pat.view', vx, ty, 126, 20, [0, 1].map(v => ({ id: 'pat.view.' + v, cmd: 'notes.view', args: { v } }))); }
     if (!mono || U.roll.view === 0) {
-      K.pick('pat.fold', f.take(98), ty, 98, 20, Object.assign(C.bind('roll.fold'), { label: 'FOLD', opts: D.FOLDS.map((s, i) => ({ label: s, icon: 'fold', tip: D.FOLD_TIP[i] })), def: 0, short: (/** @type {number} */ v) => D.FOLDS[v].slice(0, 3) }));
-      K.pick('pat.chord', f.take(80), ty, 80, 20, Object.assign(C.bind('roll.chord'), { label: undefined, opts: (M.CHORDS || ['NOTE']).map(s => ({ label: s, icon: s === 'NOTE' ? 'piano' : 'chord' })), def: 0, short: (/** @type {number} */ v) => (M.CHORDS || ['NOTE'])[v].slice(0, 3) }));
+      K.pick('pat.fold', f.take(98), ty, 98, 20, Object.assign(C.bind('roll.fold'), { label: 'FOLD', menuW: 116, def: 0, short: (/** @type {number} */ v) => D.FOLDS[v].slice(0, 3) }));
+      if (!mono) K.pick('pat.chord', f.take(98), ty, 98, 20, C.bind('roll.chord',{}, {label:undefined,menuW:188,def:0}));
     }
     K.button('pat.snap', f.take(24), ty, 24, 20, { cmd: 'track.snap', label: '' });
     K.button('pat.tdn', f.take(22), ty, 22, 20, { cmd: 'notes.transpose', args: { d: -1 }, label: '' });
@@ -359,6 +359,15 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
     rows = shown; noteOfRow = r => top - r; rowOf = n => top - n;
   }
   if (U.help.tut) V.tutorialGrid={x:gx,step:sw,row:n=>y0+rowOf(n)*rh,height:rh};
+  const at = (/** @type {number} */ mx, /** @type {number} */ my) => ({ s: clamp(Math.floor((mx - gx) / sw), 0, p.len - 1), r: clamp(Math.floor((my - y0) / rh), 0, rows - 1) });
+  const noteAt = (/** @type {number} */ mx, /** @type {number} */ my) => { const { r } = at(mx, my), n = noteOfRow(r), fs = (mx - gx) / sw; return p.notes.findIndex(nt => nt.n === n && fs >= E.noteStart(nt) && fs < E.noteStart(nt) + nt.l); };
+  const drawAt=(/** @type {number} */ n)=>window.S88App.notesParts.drawPitches(
+    tr.snap && !K.mouse.shift ? M.snapToScale(n,s) : n,ctx.mono);
+  const hover=U.roll.chord && !ctx.mono && !U.roll.tool && !K.mouse.alt && !K.drag && !K.menu && !K.dialog &&
+    K.over(gx0,y0,gw,h) && noteAt(K.mouse.x,K.mouse.y)<0 ? at(K.mouse.x,K.mouse.y) : null;
+  const rootPitch=hover && noteOfRow(hover.r);
+  const preview=rootPitch==null ? [] : drawAt(rootPitch);
+  for (const n of preview) keys.add(n);
   G.well(x0, y0, w, h, 'well');
   const col = G.TRACK[U.track % 8];
   const pcs = new Set(V.chords().flatMap(ch => ch.notes));
@@ -374,7 +383,7 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
     const blk = BLACK.includes(n % 12);
     G.fill(x0, y, labW - 1, rh, keys.has(n) ? 'amber' : blk ? 'g2' : 'g12'); G.fill(x0, y + rh - 1, labW - 1, 1, 'g6');
     if (home.has(n % 12)) G.fill(x0 + labW - 5, y + 1, 4, Math.max(1, rh - 2), 'amber');
-    if (rh >= 9 && (folded || n % 12 === 0 || rh >= 12)) K.label('roll.lab' + r, x0 + 3, y + rh / 2, labW - 6, M.noteName(n), !keys.has(n) && blk ? 'white' : 'ink', rh >= 12 ? 'ui' : 'small');
+    if (rh >= 9 && (folded || keys.has(n) || n % 12 === 0 || rh >= 12)) K.label('roll.lab' + r, x0 + 3, y + rh / 2, labW - 6, M.noteName(n), !keys.has(n) && blk ? 'white' : 'ink', rh >= 12 ? 'ui' : 'small');
     K.region(x0, y, labW - 1, rh, { id: 'roll.key' + r, cursor: 'finger', cmd: 'keys.play', tip: 'Play ' + M.noteName(n) + (home.has(n % 12) ? ' (in the home chord, ' + window.S88Chords.name(/** @type {Prog} */ (pr).chords[0], s) + ')' : ''),
       down: () => C.exec('keys.play', { n, vel: 100, on: true }), up: () => C.exec('keys.play', { n, on: false }), wheel: (d, sh) => { if (K.mouse.meta) return C.exec('roll.zoom', { axis: 'y', d }); scroll(d, sh); } });
   }
@@ -383,6 +392,10 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
   for (let st = 0; st <= p.len; ++st) G.fill(gx + st * sw, y0, 1, h, st % 16 === 0 ? 'wellBar' : st % 4 === 0 ? 'wellLine2' : 'wellLine');
   const ps = V.playStep(U.track);
   if (ps != null) { G.alpha(0.35); G.fill(gx + ps * sw, y0, sw, h, 'play'); G.alpha(1); G.fill(gx + ps * sw, y0, 2, h, 'play'); }
+  if (hover) for (const n of preview) {
+    const r=rowOf(n);
+    if (r>=0 && r<rows) G.frame(gx+hover.s*sw+1,y0+r*rh+1,Math.max(2,sw-2),rh-2,'amber');
+  }
   // what the mangles make of it: ghost notes, outlined (the engine's own render when it has one)
   const panel = window.S88App.scriptPanel();
   const gn = panel ? panel.ghosts : p.mangles.some(m => m.on) ? ghostNotes(U.track, V.patternIndex(U.track)) : null, hide = (/** @type {Note} */ nt) => (p.subs || []).some(u => (u.sel || 0) !== 0 && E.subInside(u, nt)); // (the preview plays each SUB's first variant)
@@ -412,13 +425,11 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
   sband('roll.grid');
   if (V.rollOverlay) V.rollOverlay({ X: st => gx + st * sw, Y: n => { const r = rowOf(n); return r < 0 || r >= rows ? null : y0 + r * rh; }, rh, sw }); // (a course's other voice and marks: os/hires/course-card.js)
   G.unclip();
-  const at = (/** @type {number} */ mx, /** @type {number} */ my) => ({ s: clamp(Math.floor((mx - gx) / sw), 0, p.len - 1), r: clamp(Math.floor((my - y0) / rh), 0, rows - 1) });
-  const noteAt = (/** @type {number} */ mx, /** @type {number} */ my) => { const { r } = at(mx, my), n = noteOfRow(r), fs = (mx - gx) / sw; return p.notes.findIndex(nt => nt.n === n && fs >= E.noteStart(nt) && fs < E.noteStart(nt) + nt.l); };
   /** @param {number} ax @param {number} ay @param {number} bx2 @param {number} by2 */
   const inside = (ax, ay, bx2, by2) => p.notes.map((nt, i) => { const r = rowOf(nt.n); if (r < 0 || r >= rows) return -1; const x = gx + E.noteStart(nt) * sw, y = y0 + r * rh, x2 = x + Math.min(nt.l, p.len - E.noteStart(nt)) * sw, y2 = y + rh; return x < bx2 && x2 > ax && y < by2 && y2 > ay ? i : -1; }).filter(i => i >= 0);
   const selecting = () => U.roll.tool === 1 || K.mouse.alt;
   K.region(gx0, y0, gw, h, { id: 'roll.grid', cursor: U.roll.tool ? 'arrow' : 'pencil', cmds: ['note.add', 'note.remove', 'note.edit', 'sel.set', 'sel.toggle', 'sel.move', 'sel.length', 'sub.add', 'sub.pick', 'words.edit'],
-    tip: U.roll.tool === 2 ? SUB_TIP : U.roll.tool === 1 ? 'Select notes. Drag a box around them' : 'Draw notes. Click a note to remove it',
+    tip: U.roll.tool === 2 ? SUB_TIP : U.roll.tool === 1 ? 'Select notes. Drag a box around them' : preview.length ? preview.map(n=>M.noteName(n)).join('  ') : 'Draw notes. Click a note to remove it',
     down: (mx, my) => {
       const d = /** @type {KitDrag} */ (K.drag), i = noteAt(mx, my), cx = C.ctx(); // (the kit sets K.drag before down)
       // a double click on a note of a singing track retypes its syllable (in DRAW the first click took it away: back first)
@@ -435,12 +446,10 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
         const nt = p.notes[i]; d.mode = mx > gx + (E.noteStart(nt) + nt.l) * sw - Math.min(6, sw / 3) ? 'slen' : 'smove'; d.r0 = at(mx, my).r; d.s0 = at(mx, my).s; d.h.cursorDrag = d.mode === 'slen' ? 'ew' : 'hand'; audition(nt.n, nt.v); return;
       }
       if (i >= 0) { const ex = p.notes[i]; d.note = i; d.mode = mx > gx + (E.noteStart(ex) + ex.l) * sw - Math.min(6, sw / 3) ? 'len' : 'move'; d.s0 = ex.s; d.n0 = ex.n; d.h.cursorDrag = d.mode === 'len' ? 'ew' : 'hand'; audition(ex.n, ex.v); return; }
-      const { s: st, r } = at(mx, my); let n = noteOfRow(r); if (n == null) return;
-      if (tr.snap && !K.mouse.shift) n = M.snapToScale(n, s);
-      const notes = M.chordOf ? M.chordOf(n, s, (M.CHORDS || ['NOTE'])[U.roll.chord] || 'NOTE') : [n];
-      const before = p.notes.length;
-      C.exec('note.add', { notes: notes.filter(q => q >= 0 && q <= 127).map(q => ({ s: st, n: q, l: 1 })), mono: V.mono() }, { merge: 'drag:' + d.t0 });
-      const after = V.pattern().notes.length; void before;
+      const { s: st, r } = at(mx, my); const n = noteOfRow(r); if (n == null) return;
+      const notes = drawAt(n);
+      C.exec('note.add', { notes: notes.map(q => ({ s: st, n: q, l: 1 })), mono: V.mono() }, { merge: 'drag:' + d.t0 });
+      const after = V.pattern().notes.length;
       d.made = Array.from({ length: notes.length }, (_, k) => after - notes.length + k);
       d.mode = 'paint'; d.s0 = st; d.h.cursorDrag = 'ew';
       notes.forEach(nn => audition(nn));

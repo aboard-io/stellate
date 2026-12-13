@@ -5,6 +5,7 @@
   "about": [
     "Choose EDIT NOTES in Arrange. The pattern stays open as the song plays. USES lists the sections that share it. Choose COPY FOR SECTION before changing one ending. BACK TO returns to that section. On touch, read the line above the grid. COPY NOTES gives this section its own notes. If it already has its own, VARIATION adds a new section for your next edit.",
     "The middle of the page changes with the track. A track of notes shows the ROLL: the pattern's notes as bars, higher is higher in pitch, longer is longer. A drum track shows the DRUM GRID, a row a pad. A MONO track can also show STEPS, the acid way: a note, a gate, a tie, a slide and an accent on every step.",
+    "FOLD changes the rows you see. SCALE shows the song scale. CHORD shows pitches from the chord track. Both keep the notes you wrote visible. ACTIVE shows only pitches already in the pattern. Choose NONE for every pitch. On touch, tap the tool name to find FOLD.",
     "Choose SELECT and pick two notes. The distance between them appears in semitones. Select a whole chord and look at the lit keys. Which note is lowest? Select just the lowest note and press OCT with the up arrow. Select the chord again. Did its name change? Which note is lowest now?",
     "Under the notes are the lanes. The first is VELOCITY, how hard each note is struck. Every other lane holds a value per step for any setting of the machine, so a filter can open and close in time with the notes.",
     "Above the notes is the chain of MANGLES: generators that write notes as the pattern plays, and rewriters that change the notes going past. A singing track has WORDS there too, and its syllables sit over its notes.",
@@ -26,7 +27,7 @@
     {
       "name": "THE TOOLS",
       "where": "the first row of the page",
-      "text": "DRAW, SELECT and SUB are the three tools (keys D, S and B). Then the pattern's name, its STEPS and how long each STEP is. On a track of notes come FOLD, which hides the rows you do not need, the chord DRAW CHORDS puts down at a click, SNAP TO SCALE and TRANSPOSE, a semitone down or up. A MONO track has ROLL and STEPS to change the view.",
+      "text": "Choose DRAW (D), SELECT (S) or SUB (B). On a poly track, switch NOTE to TRIAD. Move across empty cells and watch the keys light up. Drag right to set the length of the whole chord. On touch, tap the tool name, choose CHORDS and hold the grid to see the pitches before you lift your finger. Choose NOTE to draw one pitch again.",
       "cmds": ["roll.draw", "roll.select", "roll.sub", "pattern.name", "pattern.len", "track.div", "notes.view", "roll.fold", "roll.chord", "track.snap", "notes.transpose"]
     },
     {

@@ -699,7 +699,7 @@ C.watchers.push((id, args) => {
       const ui=A.vid.ui();
       ui.timeBars=8; ui.timelineStart=0; ui.cue=-1; ui.sel=0; delete ui.scrub;
     }
-    U.roll.tool = 0; U.roll.zx = 0; U.roll.xs = 0;
+    U.roll.tool = 0; U.roll.chord=0; U.lo.fold=1; U.roll.zx = 0; U.roll.xs = 0;
   }
   U.help.ready=true;
   U.help.mistake='';

@@ -1848,6 +1848,35 @@ module.exports = (H, assert) => {
     });
   };
 
+  T['lo-res: NOTES shape picker draws a stack in one gesture and Fold changes the rows'] = async () => {
+    const song=V.clone(M.song),roll={...U.roll},lo={...U.lo},track=U.track;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      await lores(async()=>{
+        V.selectTrack(trackOfMode(0)); LO.go('notes'); view('notes','grid');
+        Object.assign(U.lo,{zoom:2,sy:-1,sx:0,fold:1}); C.exec('roll.draw'); H.frames(2);
+        const choose=(tool,name)=>{tapId('lo.n.sel'); row(tool); row(name); H.frames(2);};
+        choose('FOLD','ACTIVE'); tapId('lo.n.unfold'); assert.strictEqual(U.lo.fold,1);
+        choose('CHORDS','SEVENTH');
+        assert.strictEqual(C.iconOf('roll.chord'),'noteDrawSeventh');
+        const g=hit('lo.n.grid'), x=g.x+10,y=g.y+g.h-12;
+        H.down(x,y,touch); H.frames(2);
+        assert.strictEqual(V.pattern().notes.length,0,'holding previews the stack');
+        H.move(x+48,y,touch); H.frames(1); H.up(x+48,y,touch); H.frames(2);
+        const notes=V.pattern().notes;
+        assert.strictEqual(notes.length,4);
+        assert(notes.every(n=>n.s===0 && n.l===3));
+        choose('FOLD','ACTIVE');
+        assert.deepStrictEqual(LO.rowsOf(V.pattern()),notes.map(n=>n.n));
+        choose('FOLD','NONE'); assert.strictEqual(LO.rowsOf(V.pattern()).length,128);
+        choose('FOLD','CHORD'); assert(notes.every(n=>LO.rowsOf(V.pattern()).includes(n.n)));
+        V.undo(); assert.strictEqual(V.pattern().notes.length,0);
+        V.selectTrack(trackOfMode(1)); view('notes','grid'); H.frames(2);
+        assert.strictEqual(C.bind('roll.chord').get(),0);
+        assert(!LO.sheetDef({kind:'rollTool'}).items.some(it=>it.label==='CHORDS'));
+      });
+    } finally { V.setSong(song); V.selectTrack(track); Object.assign(U.roll,roll); Object.assign(U.lo,lo); }
+  };
   T['lo-res: NOTES: drag the keys up and down to move through the octaves (a flick glides and settles on a whole row), C rows named; draw, take away, select'] = async () => {
     await lores(async () => {
       const p = trackOfMode(0); V.selectTrack(p); tapId('lo.tab.notes'); view('notes', 'grid'); U.lo.zoom = 1; U.lo.sy = 10; U.lo.sx = 0; H.frames(2);

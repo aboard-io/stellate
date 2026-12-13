@@ -142,6 +142,28 @@ module.exports = (H, assert) => {
     H.drag(g2.x + (free + 0.5) * sw2, g2.y + g2.h / 2, g2.x + (free + 2.5) * sw2, g2.y + g2.h / 2);
     assert.strictEqual(V.pattern().notes.length, before + 1, 'still there'); assert.strictEqual(V.pattern().notes[before].s, free + 2, 'moved two steps');
   };
+  T['piano roll: hover previews the pitches that a single drag writes and Undo removes'] = async () => {
+    const saved=V.clone(M.song), roll={...U.roll}, track=U.track;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); keys(trackOfMode(0)); H.page('notes');
+      Object.assign(U.roll,{scroll:48,fold:0,zx:0,zy:0});
+      C.exec('roll.chord',{value:2}); H.frames(2);
+      const grid=H.hit('roll.grid'), [x,y]=H.center(grid), before=json();
+      H.move(x,y); H.frames(2);
+      const hint=H.hit('roll.grid').tip;
+      assert.strictEqual(hint.split('  ').length,4,hint);
+      assert.strictEqual(json(),before);
+      H.drag(x,y,x+2*grid.w/V.pattern().len,y);
+      const made=V.pattern().notes;
+      assert.strictEqual(made.map(n=>M.noteName(n.n)).join('  '),hint);
+      assert(made.every(n=>n.l===3));
+      V.undo(); assert.strictEqual(json(),before);
+      const parts=window.S88App.notesParts;
+      assert.deepStrictEqual(parts.drawPitches(127,false),[127]);
+      assert.deepStrictEqual(parts.drawPitches(60,true),[60]);
+      assert(parts.rowsOf({notes:[{n:119}]},1).includes(119));
+    } finally { V.setSong(saved); keys(track); Object.assign(U.roll,roll); }
+  };
   T['piano roll folds: NONE, SCALE, CHORD, ACTIVE'] = async () => {
     keys(trackOfMode(0)); if (!V.pattern().notes.length) C.exec('note.add', { notes: [{ s: 0, n: 62, l: 2 }] });
     const counts = [];
