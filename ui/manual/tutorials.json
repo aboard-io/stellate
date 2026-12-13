@@ -179,8 +179,8 @@
    "vid",
    "paint"
   ],
-  "about": "Paint a mark. Give it two appearances in a film. Make the second answer the first from across the screen.",
-  "finish": "Select the second clip and change DISSOLVE to WIPE. Which entrance suits the beat?",
+  "about": "Paint one mark. Let its reflection answer from across the screen. How long should it wait?",
+  "finish": "Which felt better, one bar or two? Set LEN on the first clip to keep your choice.",
   "steps": [
    {
     "touch": ["EMPTY SONG", "Save your work first."],
@@ -275,7 +275,7 @@
    },
    {
     "touch": ["PLACE SCENE", "Same scene, new clip."],
-    "text": "Choose SCENE AT BAR 3, then PAINT 1 again. Look for the count of two clips.",
+    "text": "Choose SCENE AT BAR 3, then PAINT 1 again. The chain links both clips to one drawing.",
     "cmd": "vid.place",
     "page": "vid",
     "args": {
@@ -326,16 +326,37 @@
     }
    },
    {
-    "touch": ["RULER", "Drag slowly across bar 3."],
+    "touch": ["RULER", "Find both marks at once."],
+    "midFade": true,
     "clipBar": 3,
     "clipState": "dissolve",
-    "text": "Drag along the ruler across bar 3. Watch one mark fade as the other appears.",
+    "text": "Drag across the gold bar. Pause when both marks look equally bright.",
     "cmd": "vid.scrub",
     "page": "vid",
     "bar": 3,
     "try": {
      "step": 40
     }
+   },
+   {
+    "touch": ["FIRST CLIP", "Tap LEN and enter 1."],
+    "text": "Click inside the first clip. Set LEN to 1. The same reflection now arrives a bar sooner.",
+    "cmd": "vid.clipLength",
+    "page": "vid",
+    "clipBar": 1,
+    "args": {"value": 1}
+   },
+   {
+    "touch": ["RULER", "Find both marks again."],
+    "text": "Find both marks again on the gold bar. Does the quicker answer feel like an echo or a surprise?",
+    "cmd": "vid.scrub",
+    "page": "vid",
+    "clipBar": 2,
+    "trimFrom": 1,
+    "clipState": "dissolve",
+    "midFade": true,
+    "bar": 2,
+    "try": {"step": 24}
    }
   ]
  },

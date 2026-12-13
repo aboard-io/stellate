@@ -328,7 +328,7 @@ function timeline(x, y, w, h, s) {
     ui.cue=-1; C.exec('vid.scrub', { step: Host.clamp(Math.round(((mx - gx) / bw + b0) * 16), 0, Math.max(0, end * 16 - 1)) }); };
   K.region(gx, y, gw, rh + sh, { id: 'vid.tl.ruler', tip:destination?'Choose a bar for this scene':'Drag to preview. Choose Scene at Bar to place a picture here.', cmd: 'vid.scrub', args: { step: 0 }, cursor: 'finger', down: scrub, move: scrub });
   G.clip(gx, y, gw, h);
-  const target=window.S88App.help.step()?.bar;
+  const target=window.S88App.help.guideBar();
   const numberWidth=G.tw(String(Math.ceil(b0+vis)+1),'small')+6;
   const interval=bw>=numberWidth ? 1 : 2*bw>=numberWidth ? 2 : 4;
   for (let b=Math.floor(b0); b<=b0+vis; ++b) {

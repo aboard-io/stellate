@@ -42,7 +42,7 @@ const blocks = () => FAMILIES.map(f => {
       params: d.params.map(([n, def, lo, hi]) => n.toUpperCase() + ' ' + num(lo) + ' TO ' + num(hi) + ' (' + num(def) + ')').join(', ') }; }) };
 });
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], tuts: [], ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], tuts: [], ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -74,6 +74,12 @@ H.clipTarget=s=>{
   const cues=A.vid.cues(window.S88.song);
   const k=cues.findIndex(q=>q.ch===0 && q.bar+1===s.clipBar && /IN$/.test(q.do));
   const q=cues[k];
+  if (!q && s.trimFrom!=null) {
+    const start=cues.findIndex(e=>e.ch===0 && e.bar+1===s.trimFrom && /IN$/.test(e.do));
+    const next=A.vid.clipLength(window.S88.song,start)?.next;
+    if (next!=null && next>=0 && cues[start].slot===A.paint.ui().slot &&
+        cues[next].slot===cues[start].slot && /IN$/.test(cues[next].do)) return {k:start,need:'trim'};
+  }
   if (!q || q.slot!==A.paint.ui().slot) return {k,need:'place'};
   if (s.clipState) {
     if (!q.mangle?.mirror) return {k,need:'mirror'};
@@ -83,6 +89,15 @@ H.clipTarget=s=>{
   }
   return {k,need:null};
 };
+// Keep both rulers on the midpoint when the player changes the fade length.
+H.guideBar=()=>{
+  const s=H.step();
+  if (!s?.midFade) return s?.bar;
+  const target=H.clipTarget(s);
+  if (!target || target.need) return s.bar;
+  const song=window.S88.song, q=A.vid.cues(song)[target.k];
+  return q.bar+1+Math.floor(Math.min(q.beats,A.vid.joinLimit(song,q))/8);
+};
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
 const meets = (s, id, args) => {
   // Both view pickers take the player to the same sequence.
@@ -90,9 +105,16 @@ const meets = (s, id, args) => {
     return s.args?.value===A.vid.VIEWS.indexOf('TIMELINE');
   if (!(s.cmds || [s.cmd]).includes(id)) return false;
   if (s.part && H.partAction(s.part)) return false;
-  if (s.bar!=null && Math.floor(args.step/16)+1!==s.bar) return false;
+  // A player can stretch the dissolve beyond its entrance bar. Follow its actual duration.
+  if (!s.midFade && s.bar!=null && Math.floor(args.step/16)+1!==s.bar) return false;
   const target=H.clipTarget(s);
   if (target && (target.need || (id!=='vid.scrub' && (args.k ?? A.vid.ui().cue)!==target.k))) return false;
+  if (s.midFade && target) {
+    const song=window.S88.song, q=A.vid.cues(song)[target.k];
+    const beats=Math.min(q.beats,A.vid.joinLimit(song,q));
+    const elapsed=args.step-q.bar*16;
+    if (!Number.isFinite(elapsed) || !beats || elapsed<beats || elapsed>3*beats) return false;
+  }
   if (s.painting && args.slot!==A.paint.ui().slot) return false;
   if (s.clipTool && A.clipTools[args.value-1]?.name!==s.clipTool) return false;
   return Object.entries(s.args || {}).every(([k,v])=>args[k]===v);

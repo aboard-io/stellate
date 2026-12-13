@@ -445,7 +445,7 @@ function sequence(b) {
     LO.btn('lo.seq.page'+d,d<0?b.x+2:b.x+b.w-28,ry,26,26,{cmd:'vid.scrub',args:{step},label:'',
       icon:d<0?'left':'right',disabled:step<0 || step>=16000,tip:d<0?'Previous eight bars':'Next eight bars'});
   }
-  const guide=A.help.step(), target=guide?.cmd==='vid.scrub'?guide.bar:undefined;
+  const guide=A.help.step(), target=guide?.cmd==='vid.scrub'?A.help.guideBar():undefined;
   for(let i=0;i<8;i++) {
     const a=left+Math.round(i*width/8), ww=Math.round((i+1)*width/8)-Math.round(i*width/8), n=first+i;
     const edge=cues.find(c=>c.ch===ch && c.bar===n && c.do!=='WORDS');

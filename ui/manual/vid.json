@@ -12,44 +12,44 @@
     {
       "name": "PLACE A SCENE",
       "where": "the buttons at the top right",
-      "text": "Stop playback. Open SCENES to draw, animate or build in 3D. Pick a saved scene to watch it alone. On touch, tap + in SEQUENCE. Choose a layer and tap or drag across the eight bars above the picture. The white outline runs to the next cut or the edge of the ruler. Tap BAR to reach another page. Tap the preview name to compare pictures at the same spot. PLACE SCENE keeps your choice. Removing the last clip keeps the scene. CHANGE SCENE keeps the wipe. EDIT SCENE changes every linked clip. To change just one drawing, choose MAKE INDEPENDENT first.",
-      "cmds": ["vid.view", "vid.scenes", "vid.more", "vid.place", "vid.independent", "vid.layer"]
+      "text": "Stop playback. Open Scenes and pick a picture to watch it alone. On touch, tap + in Sequence. Choose a layer and tap or drag across the eight bars above the picture. The white outline runs to the next cut or the edge of the ruler. Tap Bar to reach another page. Tap the preview name to try another picture. Place Scene keeps your choice. Removing the last clip keeps the scene.",
+      "cmds": ["vid.view", "vid.scenes", "vid.more", "vid.layer"]
     },
     {
       "name": "IN MIX",
       "where": "Scenes, while previewing a picture",
       "text": "Pick a scene. At first it plays alone. Choose a layer and bar, then turn on In Mix. Try a second bar. The preview shows the cut with the other layers, including opacity and any wipe at the entrance. If the picture disappears, check mute and solo. Place Scene keeps the cut. Close leaves the sequence alone.",
-      "cmds": ["vid.previewMix", "vid.previewLoop", "vid.place"]
+      "cmds": ["vid.previewMix"]
     },
     {
       "name": "CHIP PICTURES",
       "where": "Scenes or the + in Sequence",
       "text": "Pick a layer and a bar, then open Petals. Turn Twist and watch the stripes bend. Switch Rings on. Does the flower seem to move towards you? Save Scene keeps this version. Choose In Video, then Place Scene to put it at the bar you picked. On touch, use Save and Video. Run changes the layer itself.",
-      "cmds": ["spl.open", "spl.picture", "spl.savePicture", "spl.video"]
+      "cmds": ["spl.video"]
     },
     {
       "name": "NEW TITLE",
       "where": "Scenes or the + in Sequence",
       "text": "Type a heading. Use / to start the second line. Try Font and Look, then scroll down to choose how the letters arrive. Save keeps the title in Scenes. Choose In Video (Video on touch) to try it at the selected bar. Choose Place Scene to keep it there. Edit Scene changes the words on every linked clip. A font marked OUT appears as Sans until you insert the cartridge or disk.",
-      "cmds": ["vid.title", "spl.picture", "spl.run", "spl.video"]
+      "cmds": ["vid.title"]
     },
     {
       "name": "START WITH A MOVING PICTURE",
       "where": "SCENES or the + in SEQUENCE",
       "text": "Stop playback. Choose NEW BACKDROP. Watch the globe turn in THE NEWS. Choose TRY ANOTHER or tap the arrows on touch. Find SNOWFALL and place it at bar 1. At bar 3, place THE NEWS from NEW BACKDROP. Change CUT to DISSOLVE. How long should the snow hang in the air as the globe comes into view? Both pictures are now in SCENES.",
-      "cmds": ["vid.previewLoop", "vid.backdrop", "vid.place", "vid.join"]
+      "cmds": ["vid.backdrop"]
     },
     {
       "name": "ONE GLOBE OR TWO?",
       "where": "SEQUENCE, beside MAKE INDEPENDENT",
       "text": "Place Night Orbit at bar 1. At bar 3, choose the saved Night Orbit again. Select the second clip and choose EDIT SCENE. On touch, open CLIP DETAILS first. Turn up SPEED. UPDATE changes both globes. Back in Sequence, choose MAKE INDEPENDENT on the second clip. Edit its size. Can you make the globe seem to leap toward you on the cut?",
-      "cmds": ["vid.independent", "spl.open", "spl.picture", "spl.run"]
+      "cmds": ["vid.independent"]
     },
     {
       "name": "EDIT A SAVED PICTURE",
       "where": "Scenes, beside the clip count",
       "text": "Put Spiral at bars 1 and 3. Select the second clip, choose Edit Scene and switch Spiral off. The stripes close into rings. Update changes both clips. To keep the first spiral, choose Save Copy, then In Video and Replace Clip. On touch, use Copy and Video. You can also choose Make Independent before you edit.",
-      "cmds": ["spl.savePicture", "spl.open", "vid.independent"]
+      "cmds": []
     },
     {
       "name": "KEEP A GENERATOR",
@@ -81,19 +81,19 @@
     {
       "name": "ONE SCENE, TWO WAYS",
       "where": "SEQUENCE, below the selected clip",
-      "text": "Save Plasma as a scene and place it at bars 1 and 3. Stop playback. On the second clip, choose MANGLE then BACKSPIN. Set SPEED to 100%. Set 16THS to 4 and count the pulses between jumps. Try 3. Does the jump still land on the beat? Compare BEFORE and AFTER. Try HOLD LAST FRAME with 16THS at 4. Switch between LOOP and FREEZE. Which makes the next cut feel stronger? APPLY keeps your settings. During playback, each tool takes effect immediately at its starting values.",
+      "text": "Save Plasma as a scene. Place it at bars 1 and 3. Stop playback. On the second clip choose Mangle, then Backspin. Set Speed to 100% and 16ths to 4. Count the pulses between jumps. Try 3. Does the jump still land on the beat? Compare Before and After. Apply keeps your settings. During playback each tool takes effect immediately at its starting values.",
       "cmds": ["vid.mangle"]
     },
     {
       "name": "SHUTTLE",
       "where": "SEQUENCE, under MANGLE in VARIATIONS",
       "text": "Choose a clip with something moving across the screen. Stop playback and open SHUTTLE. Set 16THS to 4 and STEP to 0. Watch where the motion turns around. Raise STEP to 1. Each pass now starts a sixteenth later. On the second tab try ONE WAY, then BOUNCE. On touch, tap the title to turn the page. Choose APPLY to keep all three pages or CANCEL to leave the clip alone.",
-      "cmds": ["vid.mangle", "vid.previewLoop"]
+      "cmds": []
     },
     {
       "name": "KEEP A VARIATION",
       "where": "SEQUENCE, with the selected clip",
-      "text": "Try Backspin on a clip and choose SAVE VARIATION. The clip now plays a new scene with MIX in its name. Place that scene again at another bar. Select either clip. A chain and a white line mark the clips that share this scene. Click the linked count to jump between them. On touch, tap the chain beside the scene name. White lines mark the layers and starting bars. Change the speed on one clip and choose RESET CLIP to return to the saved speed. BYPASS shows the plain picture.",
+      "text": "Try Backspin on a clip and choose Save Variation. Place the new scene with MIX in its name at another bar. Select either clip. A chain and white lines mark both appearances. Click the linked count or tap the chain on touch to jump between them. Change the speed on one clip. Reset Clip brings back the saved speed. Bypass shows the plain picture.",
       "cmds": ["vid.saveVariation", "vid.findClip"]
     },
     {
@@ -190,12 +190,12 @@
       "name": "CHOOSE A BAR",
       "where": "Sequence",
       "text": "Click an empty stretch of a layer and choose Scene at Bar. With a scene in preview, click a layer at the bar you want. The white frame shows how far the picture will run. A red frame marks a wipe out. Pick another bar. Try In Mix, then Place Scene or Replace Clip. To wipe a layer off the screen, click inside a clip and choose Wipe Out at the bar shown. In a gap, use Wipe In.",
-      "cmds": ["vid.scrub", "vid.place", "vid.previewMix", "vid.cueAdd"]
+      "cmds": ["vid.place"]
     },
     {
       "name": "TRIM A CLIP",
       "where": "the SEQUENCE view",
-      "text": "Click inside a clip to select it. Drag inside to preview. BAR shows where the clip starts. Type 2 in LEN and the next cut moves two bars from the start. OPEN means the picture plays on. Give it a length to add a cut out. A wipe starts at the new cut and keeps its length in beats. Drag a dotted end to trim by eye or drag LEN for one bar at a time. Turn on MUSIC to see how the cut lines up with the notes.",
+      "text": "Click a clip to select it. Drag inside to preview. Bar shows where the clip starts. Type 2 in Len to move the next cut two bars from the start. Open means the picture plays on. Give it a length to add a cut out. A wipe starts at the new cut and keeps its beat count. Drag a dotted end to trim by eye or drag Len one bar at a time. Turn on Music to line up the cut with the notes.",
       "cmds": ["vid.clipLength", "vid.showMusic", "vid.scrub", "vid.timeMenu", "vid.timeZoom"]
     },
     {

@@ -160,6 +160,7 @@ module.exports = (H, assert) => {
         const id = s.cmd || s.cmds[0], c = C.get(id); assert.ok(c, t.key + ' step ' + (i + 1) + ': no command ' + id);
         let args = Object.assign({}, s.try || {}, s.args || {});
         if (!s.try && !s.args && c.gen) { const g = c.gen(C.ctx(), () => 0.5); if (g) args = g; }
+        if (id==='vid.clipLength') C.exec('vid.findClip',{ch:0,k:0});
         if (s.clipBar && id!=='vid.scrub') args.k=A.vid.ui().cue;
         if (s.clipTool) args.value=1+A.clipTools.findIndex(tool=>tool.name===s.clipTool);
         if (s.painting) args.slot=A.paint.ui().slot;
@@ -186,7 +187,7 @@ module.exports = (H, assert) => {
         assert.strictEqual(second.mangle.mirror,1);
         assert.strictEqual(second.mangle.bypass,0);
         assert.strictEqual(second.join,1);
-        assert.strictEqual(second.bar,2);
+        assert.strictEqual(second.bar,1);
         assert(H.hit('tut.save'));
       }
       if (t.key === 'return') {

@@ -195,6 +195,7 @@ V.tutorialStrip = (y, w) => {
   let text=s?.text || t.finish || 'What would you change on a second listen? Save a version to come back to.';
   const clip=s && H.clipTarget(s);
   if (clip?.need) text=({
+    trim:'Select the first clip and set LEN to 1 again. The reflection starts at bar 2.',
     place:'Place the painting again on layer 1 at bar '+s?.clipBar+'.',
     mirror:'On the second clip, choose MANGLE, then MIRROR and APPLY to bring back the reflection.',
     bypass:'Choose BYPASS on the second clip to see the original before restoring the reflection.',

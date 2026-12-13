@@ -31,6 +31,7 @@ function videoStep(s,actions) {
       : ['TRY ANOTHER','Pick MIRROR.'];
   }
   actions.push(['vid.findClip',{k,ch:0}]);
+  if (need==='trim' || s.cmd==='vid.clipLength') return ['FIRST CLIP','Tap LEN and enter 1.'];
   if (need==='dissolve' || (!need && s.cmd==='vid.join'))
     actions.push(['lo.sheet',{kind:'pick',cmd:'vid.join',args:{k},title:'SPLICE'}]);
   else actions.push(['lo.sheet',{kind:'clipMangles',k}]);
@@ -50,7 +51,7 @@ LO.tutorial = (x,y,w,h) => {
   /** @type {[string,CommandArgs][]} */
   const actions=[];
   const video=s?.page==='vid' && videoStep(s,actions);
-  const [title,hint]=video || s?.touch || ['SAVE AS',t.chapters?.includes('vid')?'Try a wipe next.':'Keep this ending.'];
+  const [title,hint]=video || s?.touch || ['SAVE AS',t.chapters?.includes('vid')?'One bar or two?':'Keep this ending.'];
   const action=repair==='cell.copyNotes'?'COPY NOTES':repair?'OPEN PATTERN':title;
   K.bevel3(x,y,w,h,K.isDrag(id),'amber');
   K.label(id+'.title',x+5,y+8,w-10,(s?(U.help.step+1)+'/'+t.steps.length:'DONE')+' > '+action,'ink','small');

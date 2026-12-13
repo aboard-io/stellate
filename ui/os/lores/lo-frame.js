@@ -289,9 +289,12 @@ function sheet() {
 // modulate or automate it: what a right-click does on HI-RES.
 const touchWords = (/** @type {unknown} */ s) => String(s).replace(/[Dd]ouble-click/g, m => m[0] === 'D' ? 'Double-tap' : 'double-tap').replace(/[Rr]ight-click/g, m => m[0] === 'R' ? 'Press and hold' : 'press and hold').replace(/\b([Cc])lick(s?)\b/g, (m, c, p) => (c === 'C' ? 'Tap' : 'tap') + p);
 LO.tipOf = h => touchWords((h && (h.tip || (h.cmd && C.tipOf(h.cmd)))) || '');
+// A new touch dismisses the previous message. Keep any feedback the tap itself produces.
+let dismissedToast=K.toast;
 K.tapHook = (h, x, y, e) => {
   LO.pointer = (e && e.pointerType) || 'mouse';
   if (!U.lo.on) return false;
+  dismissedToast=K.toast;
   const l = lo();
   if (l.tip && !(h && /^lo\.(tip|info)/.test(h.id))) l.tip = null; // any tap closes the card
   if (l.explain && h && h.id !== 'lo.info' && !/^lo\.tab\./.test(h.id) && !h.layer) { const t = LO.tipOf(h); if (t) l.tip = { text: t, id: h.id }; return true; }
@@ -311,7 +314,7 @@ const cardActs = (/** @type {Region | null | undefined} */ h) => {
   return out;
 };
 function tipCard() {
-  const l = lo(), fresh = K.now() - K.toast.t < 3000;
+  const l = lo(), fresh = K.toast!==dismissedToast && K.now() - K.toast.t < 3000;
   // a hover still for a while with a mouse (never on a touch screen): the same card
   const hover = !l.tip && LO.pointer !== 'touch' && K.hover && !K.drag && K.mouse.inside && K.now() - K.mouse.still > 900 && !K.tipHide ? LO.tipOf(K.hover) : '';
   const text = l.tip ? l.tip.text : hover || (fresh ? K.toast.text : '');
