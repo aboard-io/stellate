@@ -16,9 +16,20 @@ LO.EXCLUDE['vid.boxPage'] = "HI-RES's pages of six tiles: LO-RES lists every box
 LO.EXCLUDE['vid.fullOff'] = 'Escape: on LO-RES a tap on the picture leaves FULL SCREEN';
 // Keep each command's original preset number when grouping clips for touch.
 LO.SHEETS.clipMangles = s => {
-  const rows=K.groupRows(vid.mangleItems(s.k))?.rows || [];
-  return {title:'MANGLE THIS CLIP',per:2,items:rows.map(it=>it.sep ? {head:it.label} :
-    {cmd:it.cmd,args:it.args,label:it.label,icon:it.icon,tip:it.tip})};
+  const tools=vid.mangleItems(s.k), step=A.help.step(), target=step && A.help.clipTarget(step);
+  // Move the relevant family to the top without changing the SPL preset numbers.
+  if (target && target.k===s.k) {
+    const name=target.need==='mirror'?'11-mirror':step?.clipTool;
+    const i=A.clipTools.findIndex(t=>t.name===name);
+    if (i>0) tools.unshift(...tools.splice(i,1));
+  }
+  const rows=K.groupRows(tools)?.rows || [];
+  const items=/** @type {LoItem[]} */ (rows.map(it=>it.sep ? {head:it.label} :
+    {cmd:it.cmd,args:it.args,label:it.label,icon:it.icon,tip:it.tip}));
+  const q=vid.cues(M.song)[s.k], settings=q && vid.clipSettings(M.song,q);
+  if (settings) items.unshift({cmd:'vid.mangle',args:{k:s.k,bypass:settings.bypass?0:1},
+    label:settings.bypass?'RESTORE':'BYPASS',icon:'flip',hint:'BAR '+(q.bar+1)});
+  return {title:'MANGLE THIS CLIP',per:2,items};
 };
 LO.SHEETS.newPicture = () => ({title:'NEW SCENE',per:1,items:vid.newSceneMenu()});
 LO.SHEETS.placePicture = s => {
@@ -410,12 +421,14 @@ function sequence(b) {
     LO.btn('lo.seq.page'+d,d<0?b.x+2:b.x+b.w-28,ry,26,26,{cmd:'vid.scrub',args:{step},label:'',
       icon:d<0?'left':'right',disabled:step<0 || step>=16000,tip:d<0?'Previous eight bars':'Next eight bars'});
   }
+  const guide=A.help.step(), target=guide?.cmd==='vid.scrub'?guide.bar:undefined;
   for(let i=0;i<8;i++) {
     const a=left+Math.round(i*width/8), ww=Math.round((i+1)*width/8)-Math.round(i*width/8), n=first+i;
     const edge=cues.find(c=>c.ch===ch && c.bar===n && c.do!=='WORDS');
     G.fill(a,ry,ww-1,26,n===bar?'select':'well');
     if (edge) G.fill(a,ry+20,ww-1,6,/IN$/.test(edge.do)?CHCOL[ch]:'rec');
     else if (active && n>q.bar && (!end || n<end.bar)) G.fill(a-1,ry+24,ww,2,CHCOL[ch]);
+    if (target===n+1) G.frame(a,ry,ww-1,26,'amber');
     K.label('lo.seq.tick'+i,a,ry+11,ww-1,String(n+1),'white','small','center');
   }
   G.fill(left+Math.floor((step-first*16)*width/128),ry,2,26,'amber');

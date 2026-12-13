@@ -20,6 +20,47 @@ module.exports = (H, assert) => {
   const view = (page, v) => { C.exec('lo.view', { page, v }); H.frames(1); };
   const row = label => { H.frames(1); const s = U.lo.sheet, items = LO.sheetDef(s).items, i = items.findIndex(x => !x.head && (x.label === label || x.label.startsWith(label))); assert(i >= 0, 'a row ' + label + ' in ' + items.map(x => x.label));
     for (let k = 0; k < 30; ++k) { const h = H.hit('lo.sh.' + i); if (h && h.h >= 20) { tap(...H.center(h)); return; } s.sc.y += 28; s.sc.v = 0; H.frames(1); } assert.fail('row ' + label + ' never in view'); };
+  T['lo-res: One Picture follows the second clip by touch through Mirror, bypass and a dissolve'] = () => lores(async () => {
+    const original=V.clone(M.song), help=window.S88App.help, vid=V.vid, ui={...vid.ui()};
+    const guide=()=>tapId('lo.t.step');
+    const at=n=>{ H.frames(2); assert.strictEqual(U.help.step,n); };
+    const seek=step=>{const h=hit('lo.seq.ruler');tap(h.x+(step+.5)*h.w/128,h.y+12);};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await help.load();
+      K.lint.clear(); K.cmdless.clear();
+      LO.go('help'); H.frames(2); tapId('lo.hp.ch'); row('LEARN');
+      tapId(K.hits.find(h=>h.cmd==='tutorial.start' && h.args.key==='mirror').id);
+      guide(); tapId('lo.fl.d.0'); if (K.dialog) tapId('dlg.b1'); at(1);
+      guide(); row('NEW PAINT'); at(2);
+      guide(); const h=hit('paint.canvas');
+      drag(h,h.x+10,h.y+10,h.x+50,h.y+65); at(3);
+      tapId('lo.vd.views'); row('PICTURE'); at(3);
+      guide(); at(4); tapId('lo.seq.layer0'); tapId('lo.seq.solo'); at(6);
+      seek(0); guide(); row('PAINT 1'); at(8);
+      seek(32); guide(); row('PAINT 1'); at(10);
+      seek(0); tapId('lo.seq.mangle'); row('MIRROR'); tapId('lo.trial.apply'); at(10);
+      tapId('lo.t.undo'); at(10);
+      guide();
+      const items=LO.sheetDef(U.lo.sheet).items;
+      assert.strictEqual(items.find(it=>!it.head).label,'MIRROR');
+      row('MIRROR'); at(10); tapId('lo.trial.apply'); at(11);
+      assert(!vid.cues(M.song)[0].mangle && vid.cues(M.song)[1].mangle.mirror);
+      tapId('lo.t.undo'); guide(); row('MIRROR'); tapId('lo.trial.apply'); at(11);
+      guide(); row('BYPASS'); at(12); assert(vid.cues(M.song)[1].mangle.bypass);
+      tapId('lo.t.undo'); guide(); row('BYPASS'); at(12);
+      guide(); row('RESTORE'); at(13);
+      tapId('lo.t.undo'); guide(); row('RESTORE'); at(13);
+      guide(); row('DISSOLVE'); at(14);
+      tapId('lo.t.undo'); seek(40); at(14);
+      guide(); row('DISSOLVE'); at(14);
+      const r=hit('lo.seq.ruler'); drag(r,r.x+44,r.y+12,r.x+84,r.y+12); at(15);
+      const [a,b]=vid.cues(M.song);
+      assert(a.slot===b.slot && !a.mangle && b.mangle.mirror && !b.mangle.bypass && b.join);
+      guide(); assert(K.dialog && K.edit); tapId('lo.kb.cancel'); tapId('lo.t.end');
+      assert.deepStrictEqual([...K.lint.keys(),...K.cmdless],[]);
+    } finally { C.exec('tutorial.stop'); vid.stopPreview(); V.setSong(original); U.vid=ui; }
+  });
   T['lo-res: The Return by touch, from Help through the ending and Save As'] = () => lores(async () => {
     const original=V.clone(M.song), help=window.S88App.help;
     await help.load();

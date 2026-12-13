@@ -42,7 +42,7 @@ const blocks = () => FAMILIES.map(f => {
       params: d.params.map(([n, def, lo, hi]) => n.toUpperCase() + ' ' + num(lo) + ' TO ' + num(hi) + ' (' + num(def) + ')').join(', ') }; }) };
 });
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], tuts: [], ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], tuts: [], ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -67,15 +67,32 @@ H.partAction=({k,t,separate})=>{
   if (U.page!=='notes' || U.track!==t || target==null || target<0 || A.patternIndex(t)!==target) return 'cell.editNotes';
   return null;
 };
+// Cue indexes move when the player inserts or removes another clip. Check
+// the current entrance and the state needed for the comparison after Undo.
+H.clipTarget=s=>{
+  if (s.clipBar==null) return null;
+  const cues=A.vid.cues(window.S88.song);
+  const k=cues.findIndex(q=>q.ch===0 && q.bar+1===s.clipBar && /IN$/.test(q.do));
+  const q=cues[k];
+  if (!q || q.slot!==A.paint.ui().slot) return {k,need:'place'};
+  if (s.clipState) {
+    if (!q.mangle?.mirror) return {k,need:'mirror'};
+    if (s.clipState==='bypassed' && !q.mangle.bypass) return {k,need:'bypass'};
+    if (s.clipState!=='bypassed' && q.mangle.bypass) return {k,need:'restore'};
+    if (s.clipState==='dissolve' && (!q.join || q.do!=='CUT IN')) return {k,need:'dissolve'};
+  }
+  return {k,need:null};
+};
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
 const meets = (s, id, args) => {
+  // Both view pickers take the player to the same sequence.
+  if (id==='lo.view' && args.page==='vid' && args.v==='sequence' && s.cmd==='vid.view')
+    return s.args?.value===A.vid.VIEWS.indexOf('TIMELINE');
   if (!(s.cmds || [s.cmd]).includes(id)) return false;
   if (s.part && H.partAction(s.part)) return false;
   if (s.bar!=null && Math.floor(args.step/16)+1!==s.bar) return false;
-  if (s.clipBar!=null) {
-    const q=A.vid.cues(window.S88.song)[args.k ?? A.vid.ui().cue];
-    if (q?.ch!==0 || q.bar+1!==s.clipBar || q.slot!==A.paint.ui().slot) return false;
-  }
+  const target=H.clipTarget(s);
+  if (target && (target.need || (id!=='vid.scrub' && (args.k ?? A.vid.ui().cue)!==target.k))) return false;
   if (s.painting && args.slot!==A.paint.ui().slot) return false;
   if (s.clipTool && A.clipTools[args.value-1]?.name!==s.clipTool) return false;
   return Object.entries(s.args || {}).every(([k,v])=>args[k]===v);
@@ -87,12 +104,12 @@ C.watchers.push((id, args) => {
     U.arrange.view = 0; U.arrange.at = 0; U.arrange.scroll = 0; U.arrange.zoom = A.arrangeParts.BW.length - 1;
     if (H.tut()?.chapters?.includes('vid')) {
       const ui=A.vid.ui();
-      ui.timeBars=8; ui.timelineStart=0; ui.cue=-1;
+      ui.timeBars=8; ui.timelineStart=0; ui.cue=-1; ui.sel=0; delete ui.scrub;
     }
     U.roll.tool = 0; U.roll.zx = 0; U.roll.xs = 0;
   }
   const t = /** @type {HelpTutorial} */ (H.tut()); U.help.step++;
-  if (U.help.step >= t.steps.length) Host.say('End of ' + t.title + '. Choose SAVE AS to keep a version.');
+  if (U.help.step >= t.steps.length && !U.lo?.on) Host.say('End of ' + t.title + '. Choose SAVE AS to keep a version.');
 });
 C.defs('global', [
   { id: 'help.open', args: { cmd: 'str?', ch: 'str?', topic: 'str?' }, label: 'HELP', icon: 'mHELP', keys: ['f1', '?'],

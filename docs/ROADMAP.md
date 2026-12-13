@@ -185,6 +185,7 @@
 - [ ] Review the [chip and language plan](archive/2026-12-12/PLAN-MICROCODE-SPL.md) against the running engine. Move remaining suitable native effects and picture operations onto the chips. Compare cost, timing and output for each.
 - [x] Share command arguments across the browser, console and editors. Check spelling while typing. Complete local, chip and imported names with [Tab on both displays](../ui/spl/README.md#complete-a-word). Trace [Tremolo from SPL to the DSP](ARCHITECTURE.md#from-source-to-the-dsp).
 - [x] Share [editing rules](../ui/os/app/spl-editor.js) and [the source field](../ui/os/hires/spl-editor.js) across Script, Design and Genre Code. Check hook signatures, hide stale previews and preserve selections when an edit exceeds the size limit.
+- [x] Follow One Picture by touch from a blank canvas to a dissolve. Show the requested SPL tool first, compare the reflected clip with the original and recover from Undo.
 - [x] Teach scene reuse with [One Picture](../ui/manual/tutorials.json) in Learn, VID and Paint. Highlight the target bar and check the second clip independently. Add contextual help for the score, Fifths and Loss Studio.
 - [ ] Rewrite the remaining tutorials and screen text around listening and composing. Connect techniques to music history and give the player a choice they can hear.
 

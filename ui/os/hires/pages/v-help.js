@@ -193,6 +193,14 @@ V.tutorialStrip = (y, w) => {
   const action=part && H.partAction(part), args=part?{k:part.k,t:part.t}:{};
   const back=action && C.can(action,args), copy=action==='cell.copyNotes';
   let text=s?.text || t.finish || 'What would you change on a second listen? Save a version to come back to.';
+  const clip=s && H.clipTarget(s);
+  if (clip?.need) text=({
+    place:'Place the painting again on layer 1 at bar '+s?.clipBar+'.',
+    mirror:'On the second clip, choose MANGLE, then MIRROR and APPLY to bring back the reflection.',
+    bypass:'Choose BYPASS on the second clip to see the original before restoring the reflection.',
+    restore:'Choose RESTORE on the second clip to see the reflection before the dissolve.',
+    dissolve:'On the second clip, choose DISSOLVE again before dragging across the change.'
+  })[clip.need];
   if (back || (page && page!==U.page && C.get('go.'+page))) {
     const label=back && part ? copy?'COPY NOTES':window.S88.song.tracks[part.t].name.slice(0,8)+' · '+(part.k+1) : V.page(page || '')?.name;
     if (back && part) text=copy?'These notes are shared again. Choose COPY NOTES to change just section '+(part.k+1)+'.':

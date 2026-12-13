@@ -160,7 +160,7 @@ module.exports = (H, assert) => {
         const id = s.cmd || s.cmds[0], c = C.get(id); assert.ok(c, t.key + ' step ' + (i + 1) + ': no command ' + id);
         let args = Object.assign({}, s.try || {}, s.args || {});
         if (!s.try && !s.args && c.gen) { const g = c.gen(C.ctx(), () => 0.5); if (g) args = g; }
-        if (s.clipBar) args.k=A.vid.ui().cue;
+        if (s.clipBar && id!=='vid.scrub') args.k=A.vid.ui().cue;
         if (s.clipTool) args.value=1+A.clipTools.findIndex(tool=>tool.name===s.clipTool);
         if (s.painting) args.slot=A.paint.ui().slot;
         if (s.bar) {

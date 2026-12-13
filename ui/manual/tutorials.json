@@ -183,17 +183,20 @@
   "finish": "Select the second clip and change DISSOLVE to WIPE. Which entrance suits the beat?",
   "steps": [
    {
+    "touch": ["EMPTY SONG", "Save your work first."],
     "text": "Save any work you want to keep. Open EMPTY SONG in FILES to start your film.",
     "cmd": "song.init",
     "page": "files"
    },
    {
+    "touch": ["NEW SCENE", "Choose NEW PAINT."],
     "text": "Open VID. Choose SCENES, then NEW PAINT. This picture will appear twice.",
     "cmd": "paint.new",
     "page": "vid",
     "try": {}
    },
    {
+    "touch": ["DRAW", "Loop on the left side."],
     "text": "Draw a big loop on the left. Leave the right side empty for its reflection.",
     "cmd": "paint.stroke",
     "page": "vid",
@@ -213,6 +216,7 @@
     }
    },
    {
+    "touch": ["OPEN SEQUENCE", "A scene is your picture."],
     "text": "Choose SEQUENCE. A scene holds the picture. A clip is one appearance of it.",
     "cmd": "vid.view",
     "page": "vid",
@@ -221,6 +225,7 @@
     }
    },
    {
+    "touch": ["LAYER 1", "Tap 1 above PLACE SCENE."],
     "text": "Click the number 1 beside the top layer. Both clips will share this layer.",
     "cmd": "vid.sel",
     "page": "vid",
@@ -229,6 +234,7 @@
     }
    },
    {
+    "touch": ["SOLO", "Tap SOLO to see it alone."],
     "text": "Click SOLO below the layers. The moving background disappears so you can see the drawing clearly.",
     "cmd": "vid.solo",
     "page": "vid",
@@ -237,6 +243,7 @@
     }
    },
    {
+    "touch": ["RULER", "Tap bar 1 for the start."],
     "text": "Click the gold part of the ruler at bar 1. This sets the first entrance.",
     "cmd": "vid.scrub",
     "page": "vid",
@@ -246,6 +253,7 @@
     }
    },
    {
+    "touch": ["PLACE SCENE", "PAINT 1 starts a clip."],
     "text": "Choose SCENE AT BAR 1, then PAINT 1. The picture stays until the next cut.",
     "cmd": "vid.place",
     "page": "vid",
@@ -256,6 +264,7 @@
     "painting": true
    },
    {
+    "touch": ["RULER", "Tap bar 3, two bars on."],
     "text": "Click the gold part of the ruler at bar 3. Count two bars from the start.",
     "cmd": "vid.scrub",
     "page": "vid",
@@ -265,6 +274,7 @@
     }
    },
    {
+    "touch": ["PLACE SCENE", "Same scene, new clip."],
     "text": "Choose SCENE AT BAR 3, then PAINT 1 again. Look for the count of two clips.",
     "cmd": "vid.place",
     "page": "vid",
@@ -275,6 +285,7 @@
     "painting": true
    },
    {
+    "touch": ["MANGLE AT BAR 3", "Pick MIRROR, then APPLY."],
     "text": "Choose MANGLE, then MIRROR. Look for your mark on the right. Choose APPLY.",
     "cmd": "vid.mangle",
     "page": "vid",
@@ -282,6 +293,8 @@
     "clipTool": "11-mirror"
    },
    {
+    "touch": ["MANGLE AT BAR 3", "BYPASS. Back on the left?"],
+    "clipState": "mirror",
     "text": "Choose BYPASS. Does the mark return to its original side?",
     "cmd": "vid.mangle",
     "page": "vid",
@@ -291,6 +304,8 @@
     }
    },
    {
+    "touch": ["MANGLE AT BAR 3", "RESTORE the reflection."],
+    "clipState": "bypassed",
     "text": "Choose RESTORE to bring back the reflection. The first clip stays on the left.",
     "cmd": "vid.mangle",
     "page": "vid",
@@ -300,6 +315,8 @@
     }
    },
    {
+    "touch": ["CUT AT BAR 3", "Pick DISSOLVE. See both?"],
+    "clipState": "mirror",
     "text": "Open CUT and choose DISSOLVE. Look for both marks halfway through the change.",
     "cmd": "vid.join",
     "page": "vid",
@@ -309,6 +326,9 @@
     }
    },
    {
+    "touch": ["RULER", "Drag slowly across bar 3."],
+    "clipBar": 3,
+    "clipState": "dissolve",
     "text": "Drag along the ruler across bar 3. Watch one mark fade as the other appears.",
     "cmd": "vid.scrub",
     "page": "vid",

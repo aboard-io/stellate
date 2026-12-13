@@ -7,6 +7,39 @@ const G = window.S88G, K = window.S88K, V = window.S88V, U = V.U, C = window.S88
 const H = /** @type {HelpApi} */ (window.S88App.help);
 const touchLesson = (/** @type {HelpTutorial} */ t) => t.steps.length > 0 && t.steps.every(s => s.touch);
 
+// Use the same pickers as the sequence. Locate the clip by layer and bar
+// each time, since edits on other layers can reorder the cue list.
+/** @param {HelpStep} s @param {[string,CommandArgs][]} actions */
+function videoStep(s,actions) {
+  const vid=V.vid;
+  actions.push(['lo.view',{page:'vid',v:s.cmd==='paint.stroke'?'paint':'sequence'}]);
+  if (s.cmd==='paint.new') actions.push(['lo.sheet',{kind:'newPicture'}]);
+  if (s.cmd==='paint.stroke') actions.push(['paint.tool',{key:'DRAW'}]);
+  if (s.cmd==='vid.solo' && vid.ui().sel!==0) actions.push(['vid.sel',{ch:0}]);
+  if (s.painting) actions.push(['lo.sheet',{kind:'placePicture',args:{ch:0,bar:s.args?.bar}}]);
+  const target=H.clipTarget(s);
+  if (!target || (s.cmd==='vid.scrub' && !target.need)) return;
+  const {k,need}=target;
+  if (need==='place') {
+    actions.push(['lo.sheet',{kind:'placePicture',args:{ch:0,bar:Number(s.clipBar)-1}}]);
+    return ['PLACE PAINT 1','Put it back at bar '+s.clipBar+'.'];
+  }
+  const trial=vid.loopPreview()?.trial;
+  if (trial?.k===k && (need==='mirror' || s.clipTool)) {
+    return window.S88App.clipTools[trial.value-1]?.name===(s.clipTool || '11-mirror')
+      ? ['CHECK PREVIEW','On the right? Tap APPLY.']
+      : ['TRY ANOTHER','Pick MIRROR.'];
+  }
+  actions.push(['vid.findClip',{k,ch:0}]);
+  if (need==='dissolve' || (!need && s.cmd==='vid.join'))
+    actions.push(['lo.sheet',{kind:'pick',cmd:'vid.join',args:{k},title:'SPLICE'}]);
+  else actions.push(['lo.sheet',{kind:'clipMangles',k}]);
+  if (need==='mirror') return ['APPLY MIRROR','Get the reflection back.'];
+  if (need==='bypass') return ['BYPASS','See the original first.'];
+  if (need==='restore') return ['RESTORE','Show the reflection.'];
+  if (need==='dissolve') return ['PICK DISSOLVE','Bring back the fade.'];
+}
+
 // Keep playback, undo and the page tabs available. A tap opens the actual
 // picker or editor so the player still chooses the track, pattern or scene.
 LO.tutorial = (x,y,w,h) => {
@@ -14,15 +47,16 @@ LO.tutorial = (x,y,w,h) => {
   if (!t || !touchLesson(t)) return false;
   const s=H.step(), id='lo.t.step', args=s?.args || {};
   const repair=s?.part && H.partAction(s.part);
-  const [title,hint]=s?.touch || ['SAVE AS','Keep this ending.'];
+  /** @type {[string,CommandArgs][]} */
+  const actions=[];
+  const video=s?.page==='vid' && videoStep(s,actions);
+  const [title,hint]=video || s?.touch || ['SAVE AS',t.chapters?.includes('vid')?'Try a wipe next.':'Keep this ending.'];
   const action=repair==='cell.copyNotes'?'COPY NOTES':repair?'OPEN PATTERN':title;
   K.bevel3(x,y,w,h,K.isDrag(id),'amber');
   K.label(id+'.title',x+5,y+8,w-10,(s?(U.help.step+1)+'/'+t.steps.length:'DONE')+' > '+action,'ink','small');
   K.label(id+'.hint',x+5,y+19,w-10,hint,'ink','small');
-  /** @type {[string,CommandArgs][]} */
-  const actions=[];
   if (!s) actions.push(['file.saveAs',{checkName:true}]);
-  else if (s.page) {
+  else if (s.page && s.page!=='vid') {
     actions.push(['lo.view',{page:s.page,v:s.page==='notes'?'grid':s.page==='files'?'disks':'song'}]);
     if (s.cmd==='track.select') actions.push(['lo.sheet',{kind:'tracks'}]);
     if (s.cmd==='note.add') {
@@ -68,11 +102,10 @@ function rows(ch, w) {
         if (b.ins) para('IN: ' + b.ins, 'g5'); if (b.outs) para('OUT: ' + b.outs, 'g5'); if (b.params) para('SETTINGS: ' + b.params, 'g5');
         if (f.key === 'sound' && C.when('help.hear', { type: b.type })) R.push({ btn: { cmd: 'help.hear', args: { type: b.type }, label: 'HEAR ' + b.type } }); } }
   } else if (ch === 'tutorials') {
-    for (const t of H.tuts.filter(touchLesson)) {
-      R.push({ btn: { cmd: 'tutorial.start', args: { key:t.key }, label:t.title, primary:true } });
-      para(t.about);
-      para('Tap the amber prompt for each step. Close it with X to keep working on your own.', 'g5');
-    }
+    const lessons=H.tuts.filter(touchLesson);
+    R.push({row:lessons.map(t=>({btn:{cmd:'tutorial.start',args:{key:t.key},label:t.title,primary:true}}))});
+    para('Tap the amber prompt for each step. Close it with X to work on your own.');
+    for (const t of lessons) { R.push({head:t.title}); para(t.about); }
     if (H.step()) R.push({btn:{cmd:'tutorial.skip'}});
     R.push({head:'MORE TUTORIALS IN HI-RES'});
     R.push({ btn: { cmd: 'view.lores', args: { on: 0 }, label: 'HI-RES' } });
@@ -80,6 +113,8 @@ function rows(ch, w) {
   } else {
     const c = H.ch[ch];
     if (!c) { para('(This chapter is still loading.)', 'g5'); return { rows: R, at }; }
+    for (const t of H.tuts.filter(touchLesson)) if (t.chapters?.includes(ch))
+      R.push({btn:{cmd:'tutorial.start',args:{key:t.key},label:'TRY '+t.title,primary:true}});
     para(c.lead); for (const p of c.about || []) para(p);
     for (const a of c.areas || []) {
       R.push({ head: a.name + (a.where ? ' (' + a.where.toUpperCase() + ')' : '') }); para(a.text);
