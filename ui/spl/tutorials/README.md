@@ -18,6 +18,7 @@ Start with one `tutorial` call followed by one or more `watch` calls. Each takes
 | `page` | Set the starting page in the header or the destination of a step. |
 | `args` | Match each named command argument. Track and section indices start at zero. Omit this to accept any arguments. |
 | `hits` | Check one drum row against the printed steps 1 through 16. Supply `args: {pad: 0}` for the first row. List each step once. The guide marks missing and extra hits and follows Undo. See [Acid House](acid.spl). |
+| `steps` | Check a mono pattern in Notes as the player edits it. Use `steps: {track: 1, count: 6}` on `step.gate` for at least six gates in the first bar. The player chooses where. With `steps: {track: 1}`, `step.pitch` looks for two adjacent pitches that differ, `step.slide` for a slide into the second of such a pair, and `step.accent` for a note with an accent. Undo and Redo update the result. |
 | `focus` | Highlight a control by its screen ID. Without it the guide looks for a control that issues the watched command. |
 | `pointer` | Point at a position inside the control with `[x,y]`, or demonstrate a drag with `[fromX,fromY,toX,toY]`. Each coordinate runs from 0 to 1. The demonstration cannot click or edit. |
 | `miss` and `done` | Give a correction for an incorrect attempt and a short confirmation for success. The player decides when to continue. |

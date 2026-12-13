@@ -263,11 +263,12 @@ V.studyStrip=()=>{
 V.tutorialFocus=(y,w,top)=>{
   const t=H.tut(),s=H.step();
   if (!t) return;
-  const goal=H.drumGoal(), ready=H.stepReady(), color=ready?'plus':'amber';
+  const steps=H.stepGoal(), goal=H.drumGoal(), ready=H.stepReady(), color=ready?'plus':'amber';
   const ids=s?.cmds || [s?.cmd];
   const arrange=!top && U.page==='arrange' && !s?.focus ? V.arrangeFocus : undefined;
   const target=s && !K.dialog && !U.lo?.sheet && (arrange?.rect || K.hits.find(h=>{
     if (h.y<top || h.y+h.h>y+(top?4:0) || h.id.startsWith('tut.')) return false;
+    if (steps) return h.id===steps.focus;
     if (goal) return h.id===(!top?'dg.grid':U.lo.page?'lo.n.pgL':U.lo.dtool?'lo.n.tool':
       U.pad!==goal.pad || ready?'lo.n.pad'+goal.pad:
       'lo.n.st'+((goal.extra[0] ?? goal.missing[0] ?? 1)-1));
@@ -276,7 +277,8 @@ V.tutorialFocus=(y,w,top)=>{
       Object.entries(s.args || {}).every(([k,v])=>h.args?.[k]==null || h.args[k]===v);
   }));
   if (target) {
-    const {x,w:tw}=target;
+    const label=!top && steps?.focus.startsWith('st.') && K.hits.find(r=>r.id.startsWith('st.l') && r.y===target.y);
+    const x=label ? label.x : target.x, tw=target.x+target.w-x;
     const row=goal && !top ? target.h/8 : target.h;
     const ty=target.y+(goal && !top ? goal.pad*row : 0), h=Math.min(row,y-ty);
     G.alpha(.7);
@@ -284,7 +286,8 @@ V.tutorialFocus=(y,w,top)=>{
     G.fill(x+tw,ty,w-x-tw,h,'black'); G.fill(0,ty+h,w,(arrange?.bottom ?? y)-ty-h,'black');
     if (arrange && arrange.bottom<y) G.fill(arrange.right,arrange.bottom,w-arrange.right,y-arrange.bottom,'black');
     G.alpha(1); G.frame(x,ty,tw,h,color);
-    const path=s?.pointer;
+    const mark=label && V.stepPointer;
+    const path=mark ? [(mark.x-x)/tw,(mark.y-ty)/h,(mark.x-x)/tw,(mark.y+mark.dy-ty)/h] : s?.pointer;
     if (path && !ready && !K.drag) {
       const elapsed=K.now()-(U.help.started ?? 0);
       const t=Math.max(0,Math.min(1,(elapsed-600)/1400));
@@ -294,7 +297,7 @@ V.tutorialFocus=(y,w,top)=>{
   }
   const n=t.steps.length, height=top?4:9;
   G.fill(0,y,w,height,'g5');
-  const progress=goal ? goal.count/(goal.total+goal.extra.length) : Number(!!ready);
+  const progress=steps ? steps.count/steps.total : goal ? goal.count/(goal.total+goal.extra.length) : Number(!!ready);
   G.fill(0,y,Math.floor(w*(U.help.step+progress)/n),height,'plus');
   for (let i=1;i<n;i++) G.fill(Math.floor(i*w/n),y,1,height,'g2');
 };
@@ -314,6 +317,8 @@ V.tutorialStrip = (y, w) => {
   let text=s?.text || t.finish || 'What would you change on a second listen? Save a version to come back to.';
   if (goal) text=goal.label+'  '+goal.count+'/'+goal.total+'   '+goal.hint+
     (goal.extra.length?' Click the marked hit again to clear it.':' '+text);
+  const steps=H.stepGoal();
+  if (steps) text=steps.hint || (steps.total>1 ? steps.count+'/'+steps.total+'   ' : '')+text;
   const clip=s && H.clipTarget(s);
   if (clip?.need) text=({
     trim:'Select the first clip and set LEN to 1 again. The reflection starts at bar 2.',

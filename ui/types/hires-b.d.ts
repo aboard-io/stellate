@@ -28,6 +28,7 @@ interface S88ScreenApi {
   studyStrip():void;
   studyTarget(x:number,y:number,w:number,h:number,first:boolean):void;
   tutorialPointer(x:number,y:number,size:number):void;
+  stepPointer?:{x:number;y:number;dy:number};
   arrangeFocus?:{rect:Rect; bottom:number; right:number};
   tutorialFocus(y:number,w:number,top:number):void;
   tutorialStrip?(y: number, w: number): boolean;

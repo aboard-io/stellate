@@ -10,7 +10,7 @@ interface HelpChapter { key: string; title: string; lead: string; about: string[
 interface HelpIconFamily { family: string; title: string; icons: { name: string; is: string }[] }
 /** a tutorial's step: done when cmd (or one of cmds) runs, with args among its arguments if given; try: an example of
  *  the rest of its arguments (what the test runs it with) */
-interface HelpStep { hits?:number[]; pointer?:number[]; focus?:string; miss?:string; done?:string; touch?: [string,string]; part?: {k:number;t:number;separate?:boolean}; guide?:string; bar?: number; clipBar?: number; trimFrom?:number; midFade?:boolean; clipState?: 'mirror'|'bypassed'|'dissolve'; painting?: boolean; clipTool?: string; text: string; cmd?: string; cmds?: string[]; args?: Record<string, unknown>; try?: Record<string, unknown>; page?: string }
+interface HelpStep { steps?:{track:number;count?:number}; hits?:number[]; pointer?:number[]; focus?:string; miss?:string; done?:string; touch?: [string,string]; part?: {k:number;t:number;separate?:boolean}; guide?:string; bar?: number; clipBar?: number; trimFrom?:number; midFade?:boolean; clipState?: 'mirror'|'bypassed'|'dissolve'; painting?: boolean; clipTool?: string; text: string; cmd?: string; cmds?: string[]; args?: Record<string, unknown>; try?: Record<string, unknown>; page?: string }
 /** a tutorial: a first song, step by step; page: where it starts */
 interface HelpTutorial { order?:number; chapters?: string[]; finish?: string; key: string; title: string; about: string; page?: string; steps: HelpStep[] }
 /** THE BLOCKS: a microcode's node kinds, a page each (its ports and settings as text) */
@@ -36,6 +36,7 @@ interface HelpApi {
   /** the tutorial under way, and the step it is on */
   tut(): HelpTutorial | null;
   step(): HelpStep | null;
+  stepGoal(): {count:number;total:number;focus:string;marks:number[];hint:string} | null;
   drumGoal(): {pad:number; label:string; missing:number[]; extra:number[]; count:number; total:number; hint:string} | null;
   stepReady():boolean;
   guideBar():number|undefined;

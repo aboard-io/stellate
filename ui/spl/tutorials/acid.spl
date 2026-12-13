@@ -1,6 +1,7 @@
 tutorial("ACID HOUSE", {
   page: "files",
-  about: "Four on the floor from the CLUB kit, an acid line that squelches and slides, SMART MIX, and a song on the disk. About fifteen minutes.",
+  about: "Build a beat and choose where the bass slips between notes. Then play the filter like an instrument.",
+  finish: "Play your loop again. Does the bass pull against the beat or move with it? Save a second version with a different accent.",
   order: 30
 })
 
@@ -9,7 +10,7 @@ watch("song.init", "Save any work you want to keep. In FILES, open EMPTY SONG. I
   done: "The empty song is ready."
 })
 
-watch("song.bpm", "Set TEMPO on the top bar to 124: drag it up, or double-click it and type 124.", {
+watch("song.bpm", "Drag the tempo on the top bar to 124 beats per minute. You can also double-click and type 124.", {
   args: {value: 124},
   miss: "Set tempo to 124."
 })
@@ -46,15 +47,17 @@ watch("drum.hit", "Put the hat halfway between kicks. Count one AND two AND.", {
   done: "The hats play on each AND. Listen for the space between kicks."
 })
 
-watch("transport.play", "Press PLAY. Leave the drums running and listen for the clap against the kick.", {
+watch("transport.play", "Press PLAY. Count the four kicks. Can you hear the hat between them?", {
+  done: "Keep the beat running while you add the bass."
 })
 
-watch("track.select", "Choose BASS in the track list.", {
+watch("track.select", "Choose BASS on the left. The drums will keep playing.", {
   page: "sound",
-  args: {t: 1}
+  args: {t: 1},
+  done: "In the 1980s, Phuture helped shape acid house by experimenting with a programmable bass machine."
 })
 
-watch("track.mode", "On SOUND, set the track kind to MONO: one note at a time, as an acid bass plays.", {
+watch("track.mode", "On SOUND, choose MONO. The bass plays one note at a time, so a new pitch can take over from the last one.", {
   page: "sound",
   args: {v: 1}
 })
@@ -65,30 +68,47 @@ watch("preset.load", "Open PRESET at the top of SOUND and pick ACID BOX, under B
   miss: "Choose ACID BOX."
 })
 
-watch("notes.view", "On NOTES, set VIEW to STEPS: a row of sixteen steps, as on the acid boxes themselves.", {
+watch("notes.view", "Open NOTES and choose STEPS. Read left to right. Each column is one sixteenth of a bar.", {
   page: "notes",
-  args: {v: 1}
+  args: {v: 1},
+  done: "The top row shows pitch. The switches below decide when a note sounds and how it starts."
 })
 
-watch("step.gate", "Click a step's GATE to play it. Give the bar six or seven notes, and leave gaps.", {
-  page: "notes",
-  try: {s: 0}
+watch("step.gate", "Light six GATE switches anywhere. Put two side by side and leave some gaps for the drums.", {
+  steps: {track: 1, count: 6},
+  done: "Listen for where the kick comes through on its own. Move a gate if you want more space."
 })
 
-watch("step.pitch", "Drag a step's note up or down to change it. Stay low: it is the bass.", {
-  page: "notes",
-  try: {s: 0, n: 38}
+watch("step.pitch", "Drag a marked note up or down. Give two neighboring notes different pitches.", {
+  steps: {track: 1},
+  done: "Listen to the jump between those two pitches. Next, make the bass travel between them."
 })
 
-watch("step.slide", "Turn on SLIDE on a step or two: the note glides into it. ACCENT on a step makes it bite.", {
-  page: "notes",
-  try: {s: 0}
+watch("step.slide", "Click SLIDE under a marked note. The pitch will glide into that note from its neighbor.", {
+  steps: {track: 1},
+  miss: "Try an amber square.",
+  done: "Follow the line joining the two pitches. Switch SLIDE off and on to hear the difference."
 })
 
-watch("go.mix", "Go to MIX: every track has its strip, with its level, pan and sends.", {
+watch("step.accent", "Choose one lit note to stand out. Click its square in the ACCENT row.", {
+  steps: {track: 1},
+  done: "Listen for a sharper attack. Try moving that accent between the kicks."
 })
 
-watch("mix.smart", "Press SMART MIX. It sets each track's level, pan, EQ and sends by what the track plays.", {
+watch("patch.value", "In SOUND, sweep CUT slowly right and back. Stop where the bass has just enough bite.", {
+  page: "sound",
+  args: {key: "cut"},
+  try: {value: 62},
+  focus: "v.cut",
+  pointer: [0.38, 0.5, 0.73, 0.5],
+  miss: "Use CUT to open the filter.",
+  done: "The notes stayed the same. Opening the filter let more of the high harmonics through."
+})
+
+watch("go.mix", "Open MIX. Listen to the kick and bass together. Which one is easier to pick out?", {
+})
+
+watch("mix.smart", "Press SMART MIX. Listen again. Did the kick become clearer? Use Undo if you liked your balance better.", {
   page: "mix"
 })
 
@@ -100,5 +120,5 @@ watch("section.append", "In ARRANGE, choose ADD beside SCENES. Pick the opening 
   done: "Both sections use the same notes. COPY NOTES lets you change just one ending."
 })
 
-watch("file.save", "Press SAVE. Your first acid track is in the disk box on FILES.", {
+watch("file.save", "Press SAVE to keep this version. Look for it in FILES.", {
 })

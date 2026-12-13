@@ -15,14 +15,14 @@
     {
       "name": "VOICE PREVIEW",
       "where": "Script, Open, Voices",
-      "text": "Open Drawbar organ. On the small display, tap Preview. The line shows one cycle of sound. Each bar below it measures one harmonic. Turn Upper up and press Hear. Which bars appear? Reset brings back the settings in the script. Run adds the voice to Design. Use puts it on the selected operator.",
-      "cmds": ["spl.voice"]
+      "text": "Open Drawbar organ. On the small display, tap Preview. The line shows one cycle of sound. Each bar below it measures one harmonic. Turn Upper up and press Hear. Which bars appear? Choose an operator letter. USE ON replaces that operator and opens the new wave in Table. Undo restores the previous sound. On the small display choose Run, then Use.",
+      "cmds": ["spl.voice", "spl.applyVoice"]
     },
     {
       "name": "EFFECT PREVIEW",
       "where": "Script, Open, Effects",
-      "text": "Open Echo. On the small display, tap Preview. Press Dry for a single hit, then Effect for its repeats. The vertical lines mark beats. Move Delay from 4/16 to 3/16. Does the first echo arrive before the beat? Reset restores the script settings. Run saves your settings in Design. Use adds the effect to the selected track.",
-      "cmds": ["spl.effect"]
+      "text": "Open Echo. On the small display, tap Preview. Press Dry for a single hit, then Effect for its repeats. The vertical lines mark beats. Move Delay from 4/16 to 3/16. Does the first echo arrive before the beat? ADD TO saves the effect and opens it on the named track in Mix. Undo removes both edits. On the small display choose Run, then Use.",
+      "cmds": ["spl.effect", "spl.applyEffect"]
     },
     {
       "name": "SCRIPT CONTROLS",

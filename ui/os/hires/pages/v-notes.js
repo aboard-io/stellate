@@ -675,6 +675,8 @@ function stepView(tr, p, x0, y0, w, h, xs, vis) {
   for (let m = lo0; m <= hi; m += 12) { const yy = pitchY(m); G.fill(gx0, yy, gw, 1, 'wellLine2'); }
   /** @type {number[] | null} */
   let prev = null;
+  const goal=window.S88App.help.stepGoal();
+  V.stepPointer=undefined;
   for (let st = 0; st < n; ++st) {
     const nt = at(st), x = gx + st * sw;
     if (nt) {
@@ -688,6 +690,17 @@ function stepView(tr, p, x0, y0, w, h, xs, vis) {
     const cells = [!!nt, nt && nt.l > 1, nt && nt.g, nt && nt.a], cc = ['play', 'link', 'glide', 'accent'];
     let yy2 = y0 + ph;
     cells.forEach((on, k) => { G.fill(x + 3, yy2 + 4, sw - 5, 14, on ? cc[k] : 'well2'); G.frame(x + 3, yy2 + 4, sw - 5, 14, on ? 'black' : 'wellLine2'); yy2 += 22; });
+    if (goal && !goal.count && goal.marks.includes(st)) {
+      const pitch=goal.focus==='st.notes' && nt;
+      const row=['st.gate','st.tie','st.slide','st.accent'].indexOf(goal.focus);
+      if (!pitch && row<0) continue;
+      const cy=pitch ? pitchY(pitch.n) : y0+ph+22*row+11, half=pitch ? 7 : 9;
+      G.frame(x+1,cy-half,sw-2,half*2,pitch?'white':'amber',2);
+      if (!pitch) G.fill(x+5,cy-5,sw-9,10,'amber');
+      if (!V.stepPointer && x>=gx0 && x+sw<=gx0+gw) {
+        V.stepPointer={x:x+sw/2,y:cy,dy:pitch ? (cy<y0+ph/2 ? 25 : -25) : 0};
+      }
+    }
   }
   /** @param {SubRect} u @returns {HiBox} */
   const subBox = u => [gx + u.s * sw, y0, u.len * sw, ph];

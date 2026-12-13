@@ -53,7 +53,7 @@ function start(t) {
   if (t.page) Host.go(t.page);
 }
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepReady:()=>false,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, stepReady:()=>false,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -85,7 +85,38 @@ H.drumGoal=()=>{
     :extra.length?'Remove step '+extra[0]+'.':missing.length?'Add step '+missing[0]+'.':'';
   return {pad,label,missing,extra,total,count,hint};
 };
+// The player chooses the rhythm. Read the same neighboring notes that
+// Steps joins with a glide, even after Undo or a change of track.
+H.stepGoal=()=>{
+  const s=H.step();
+  if (!s?.steps) return null;
+  const {track,count:total=1}=s.steps, {t,mono,pat}=C.ctx();
+  const goal={count:0,total,focus:'',marks:/** @type {number[]} */ ([]),hint:''};
+  if (t!==track) return {...goal,focus:'trk.'+track,hint:'Choose track '+(track+1)+' to continue.'};
+  if (!mono) return {...goal,hint:'Choose MONO on Sound to edit this track in Steps.'};
+  if (U.roll.view!==1) return {...goal,focus:'pat.view.1',hint:'Choose STEPS above the notes.'};
+  const notes=pat.notes.filter(n=>n.s>=0 && n.s<Math.min(16,pat.len));
+  const byStep=new Map(notes.map(n=>[n.s,n]));
+  if (s.cmd==='step.gate') return {...goal,focus:'st.gate',count:Math.min(total,byStep.size)};
+  if (s.cmd==='step.accent') return {...goal,focus:'st.accent',marks:[...byStep.keys()],count:Number(notes.some(n=>n.a))};
+  const pairs=notes.filter(n=>byStep.has(n.s-1));
+  if (!pairs.length) {
+    const marks=[];
+    for (let i=0;i<Math.min(16,pat.len);i++) {
+      if (!byStep.has(i) && (byStep.has(i-1) || byStep.has(i+1))) marks.push(i);
+    }
+    return {...goal,focus:'st.gate',marks,hint:notes.length?'Add a gate beside a lit gate. The two notes need to touch.':'Turn on two neighboring gates.'};
+  }
+  const moves=pairs.filter(n=>byStep.get(n.s-1)?.n!==n.n);
+  if (!moves.length && U.roll.tool) return {...goal,focus:'roll.draw',hint:'Choose DRAW so you can drag a note up or down.'};
+  if (s.cmd==='step.pitch' || !moves.length) return {...goal,focus:'st.notes',
+    marks:pairs.map(n=>n.s),count:Number(!!moves.length),
+    hint:s.cmd==='step.slide'?'Drag a marked note up or down. A slide needs two different pitches.':''};
+  return {...goal,focus:'st.slide',marks:moves.map(n=>n.s),count:Number(moves.some(n=>n.g))};
+};
 H.stepReady=()=>{
+  const steps=H.stepGoal();
+  if (steps) return steps.count===steps.total;
   const goal=H.drumGoal();
   return goal ? !goal.hint : !!U.help.ready;
 };
@@ -151,6 +182,11 @@ const meets = (s, id, args) => {
 C.watchers.push((id, args) => {
   const s=H.step();
   if (!s || id.startsWith('tutorial.')) return;
+  if (s.steps) {
+    const goal=H.stepGoal();
+    U.help.mistake=id===s.cmd && goal && !goal.count && !goal.hint && s.miss ? s.miss : '';
+    return;
+  }
   if (s.hits) {
     if (id==='drum.hit') {
       U.help.mistake=args.pad===s.args?.pad?'':'Wrong row. Undo that hit.';
