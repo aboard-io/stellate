@@ -65,9 +65,15 @@ to return to the selected section without interrupting playback. On short screen
 the number buttons sit under the selected section.
 
 **Reuse one part.** Open a part in the destination section and tap
-**Copy from**. Choose a source section by its miniature pattern. The copy
-includes Mangles and filter moves. The other parts, mix, bar count and
-transition stay as they were. Tap **Undo** to restore the previous pattern.
+**Copy from**. Choose **This song** or **Saved loops**. For example, open
+**303 B**, choose **Saved loops**, tap a saved song and select **From 303 A**.
+Tap the miniature pattern for the section you want. Empty patterns are grey.
+If the destination already has edits, confirm the replacement or cancel.
+
+The copy includes Mangles and filter moves. The destination keeps its sounds,
+tempo, chords, other parts, bar count and transition. Tap **Undo** to restore
+the previous pattern. You can also start in **Files** with a part open.
+Choose a saved song and tap **Copy into** followed by the part name.
 
 **Vary a repeat.** Copy a section, open **808** in the copy and tap
 **Mangles → Add mangle → Leave gaps**. Raise **Chance**. Which hits still

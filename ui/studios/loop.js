@@ -68,7 +68,8 @@ window.studioReady=(async () => {
     dirty=true;
   }
   const index=()=>Math.max(0,M.song.sections.findIndex(x=>x.scene===selected));
-  const partLabel=()=>spec.parts.find(o=>o.track===t).label;
+  const partLabel=(track=t)=>spec.parts.find(o=>o.track===track).label;
+  let sourceTrack=t, savedParts=false, readId=0;
   const current=()=>E.sceneOf(M.song,index());
   const pattern=()=>M.song.tracks[t].patterns[current().pats[t]];
   const sounding=()=>A.playing()?A.sectionOfScene(A.playingScene()):-1;
@@ -274,20 +275,27 @@ window.studioReady=(async () => {
     catch { notice('Save failed. Try again.'); }
     finally { saving=false; dirty=true; }
   }
-  async function browse() {
-    surface.root.scrollTop=0;
-    panel='files'; source=null; files=[]; message='Opening Files';
+  async function browse(partsOnly=false) {
+    if (!partsOnly) surface.root.scrollTop=0;
+    else surface.reveal('copyPart');
+    const id=++readId, view=partsOnly?'sources':'files';
+    panel=view; savedParts=partsOnly;
+    source=null; files=[]; message='Opening Files';
     try {
       const family=new RegExp('^'+spec.title+'( [0-9]+)*$');
-      files=(await window.S88L.api('listSongs')).filter(x=>family.test(x.name)).sort((a,b)=>b.modified-a.modified);
+      const list=await window.S88L.api('listSongs');
+      if (id!==readId || panel!==view) return;
+      files=list.filter(x=>family.test(x.name)).sort((a,b)=>b.modified-a.modified);
       message=files.length?'Choose a saved copy':'No saved copies yet';
-    } catch { message='Could not read Files'; }
+    } catch { if (id===readId && panel===view) message='Could not read Files'; }
     dirty=true;
   }
   async function inspect(item) {
+    const id=++readId, view=panel;
     message='Reading '+item.name;
     try {
       const disk=await window.S88PNG.importSong(window.S88PNG.fromB64(item.png));
+      if (id!==readId || panel!==view) return;
       const song=JSON.parse(disk.json);
       const legacy=spec.title==='ACID' && song.tracks[0].kit[0].name==='CLUB KICK';
       const active=legacy && song.tracks[2].mode!==1?tracks.filter(t=>t!==2):tracks;
@@ -301,7 +309,8 @@ window.studioReady=(async () => {
           song.tracks.some((tr,i)=>!active.includes(i)&&tr.patterns.some(p=>p.notes.length)))
         throw Error('Open in Files');
       source=song; message=item.name+' / '+song.bpm+' BPM';
-    } catch { message='Try '+item.name+' in the full editor'; }
+      if (panel==='sources') showSource(song);
+    } catch { if (id===readId && panel===view) message='Try '+item.name+' in the full editor'; }
     dirty=true;
   }
   async function reset(song) {
@@ -546,9 +555,10 @@ window.studioReady=(async () => {
       row([btn('update','Update and reopen',updateStudio,null,busy || !storage,{icon:'down',primary:true})]);
     }
     if (build && build!=='dev') text('Build '+build.slice(0,8));
-    if (!source) grid(files.map((f,i)=>btn('file'+i,f.name,()=>inspect(f))),2);
+    if (!source) savedLoops();
     else {
       row([btn('replace','Open as draft',()=>reset(source)),btn('back','Back',()=>browse())]);
+      if (expanded) row([btn('filePart','Copy into '+partLabel(),()=>showSource(source),null,false,{icon:'dup'})]);
       text('Insert after section '+(index()+1)+' with current sounds');
       source.sections.forEach((part,i)=>surface.section('import'+i,'Add '+(i+1)+' / '+part.bars+' bars',()=>{
         insertPart(source,i);panel='';
@@ -558,29 +568,55 @@ window.studioReady=(async () => {
   // Copy the pattern into the destination's private slot. Track sound,
   // effects, bar count and the transition belong to the destination.
   const hasEdits=p=>p.notes.length||p.lanes.length||p.mangles.length||p.subs?.length;
-  async function copyPattern(i) {
-    const from=E.sceneOf(M.song,i).pats[t], to=current().pats[t];
-    if (from===to) return;
-    const dst=pattern(), incoming=M.song.tracks[t].patterns[from];
-    if (!hasEdits(incoming)) return;
+  function savedLoops() {
+    grid(files.map((f,i)=>btn('file'+i,f.name,()=>inspect(f))),2);
+  }
+  // Older Acid saves have only one 303. Never offer their unused poly track.
+  const compatible=song=>spec.parts.filter(({track})=>t?song.tracks[track]?.mode===1:track===0);
+  function showSource(song) {
+    disarm(); surface.closePicker();
+    panel='sources'; savedParts=song!==M.song;
+    const parts=compatible(song).filter(p=>savedParts || song.sections.length>1 || p.track!==t);
+    const usable=parts.filter(({track})=>song.sections.some((_,i)=>{
+      const p=song.tracks[track].patterns[E.sceneOf(song,i).pats[track]];
+      return p!==pattern() && hasEdits(p);
+    }));
+    const choices=usable.length?usable:parts;
+    sourceTrack=(choices.find(p=>p.track===t) || choices[0]).track;
+    surface.reveal('copyPart');
+  }
+  async function copyPattern(incoming,i) {
+    const to=current().pats[t], dst=pattern();
+    if (incoming===dst || !hasEdits(incoming)) return;
     if (hasEdits(dst) && !await surface.ask('Replace '+partLabel()+' in section '+(index()+1)+'? Undo restores it.')) return;
     const copy=O.clone(incoming);
     copy.name=dst.name;
     const ok=Doc.dispatch([O.set(['tracks',t,'patterns',to],copy)],{label:'COPY PART'});
-    notice(ok?partLabel()+' copied from '+(i+1)+' to '+(index()+1):'Could not copy this part');
+    notice(ok?partLabel(sourceTrack)+' / '+(i+1)+' copied to '+partLabel()+' / '+(index()+1):'Could not copy this part');
     panel='';
     surface.reveal('part'+t);
     dirty=true;
   }
+  const canCopyLocal=()=>M.song.sections.length>1 || (t!==0 && voices.length>1);
   function patternSources() {
-    text('Copy '+partLabel()+' into section '+(index()+1)+' from');
-    M.song.sections.forEach((_,i)=>{
-      if (i===index()) return;
-      const p=M.song.tracks[t].patterns[E.sceneOf(M.song,i).pats[t]];
+    const local=canCopyLocal();
+    text('Into '+partLabel()+' / Section '+(index()+1));
+    row([btn('localParts','This song',()=>{readId++;message='';showSource(M.song);},!savedParts,!local),
+      btn('savedParts','Saved loops',()=>browse(true),savedParts,false,{icon:'open'})]);
+    if (savedParts && !source) { savedLoops(); return; }
+    const song=savedParts?source:M.song;
+    if (savedParts) text('From '+song.name+' / Keep current sounds and tempo');
+    const choices=compatible(song);
+    if (choices.length>1) row(choices.map(({track,label})=>btn('source'+track,'From '+label,()=>{
+      sourceTrack=track; surface.reveal('copyPart');
+    },track===sourceTrack,!savedParts && song.sections.length===1 && track===t)));
+    song.sections.forEach((_,i)=>{
+      const p=song.tracks[sourceTrack].patterns[E.sceneOf(song,i).pats[sourceTrack]];
+      if (!savedParts && sourceTrack===t && i===index()) return;
       const count=p.notes.length;
       const detail=hasEdits(p)?[count+' '+(t?'note':'hit')+(count===1?'':'s'),
         p.lanes.length?'moves':'',p.mangles.length?'mangles':''].filter(Boolean).join(' / '):'Empty';
-      surface.section('from'+i,'Section '+(i+1),()=>copyPattern(i),false,[{track:t,notes:p.notes}],null,undefined,!hasEdits(p),detail);
+      surface.section('from'+i,'Section '+(i+1),()=>copyPattern(p,i),false,[{track:sourceTrack,notes:p.notes}],null,undefined,!hasEdits(p),detail);
     });
   }
   function score(song,i) {
@@ -620,9 +656,12 @@ window.studioReady=(async () => {
       if (expanded) {
         const actions=[btn('mangles','Mangles '+pattern().mangles.length,()=>{panel=panel==='mg'?'':'mg';surface.closePicker();},panel==='mg',false,{icon:'pMangle',font:'small'}),
           btn('transition','Transition',()=>{panel='tx';expanded=false;disarm();surface.closePicker();surface.reveal('transition');},false,false,{icon:'right',font:'small'})];
-        if (parts.length>1) actions.unshift(btn('copyPart','Copy from',()=>{
-          disarm();panel=panel==='sources'?'':'sources';surface.closePicker();
-        },panel==='sources',false,{icon:'dup',font:'small',tip:'Copy '+partLabel()+' from another section'}));
+        actions.unshift(btn('copyPart','Copy from',()=>{
+          readId++; disarm(); surface.closePicker(); message='';
+          if (panel==='sources') panel='';
+          else if (canCopyLocal()) showSource(M.song);
+          else browse(true);
+        },panel==='sources',false,{icon:'dup',font:'small',tip:'Copy into '+partLabel()+' in section '+(index()+1)}));
         row(actions);
         if(panel==='sources') patternSources();
         if(panel==='mg') mangles();

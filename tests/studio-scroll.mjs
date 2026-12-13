@@ -37,6 +37,16 @@ try {
     const head=await p.locator('#acid header').boundingBox();
     assert(rect.y>=head.height-1 && rect.y+rect.height<=p.viewportSize().height+1,id+' on screen');
   };
+  const inHeader=async id=>{
+    const control=p.locator('#acid header #'+id);
+    const rect=await control.boundingBox();
+    const head=await p.locator('#acid header').boundingBox();
+    assert(rect && rect.y>=0 && rect.y+rect.height<=head.y+head.height+1,id+' in sticky header');
+    assert(await control.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;
+    }),id+' unobstructed');
+  };
   const checkSize=async()=>{
     await frames();
     const dims=await p.evaluate(()=>{
@@ -55,7 +65,7 @@ try {
   assert.equal(await p.evaluate(()=>S88C.ctx().tr.patch.cut),64);
   assert(await p.locator('#acid header #song').evaluate(el=>el.getBoundingClientRect().top>=0 && el.getBoundingClientRect().bottom<=innerHeight));
   await tap('song');
-  await visible(end);await visible('blank');await visible('copy');
+  await visible(end);await inHeader('blank');await inHeader('copy');
   assert.equal(await selected(),end);
   assert.equal(await p.locator('#cut').count(),0);
   await p.locator('#open').tap();

@@ -154,6 +154,27 @@ try {
   await p.setViewportSize({width:320,height:568});
   assert(await p.evaluate(()=>{const r=document.querySelector('#acid');return r.scrollWidth<=r.clientWidth;}));
   await tap('fresh');await tap('confirm');await wait(()=>S88.song.sections.length===1);
+  // A saved part can go into the other 303, even with only one section.
+  const freshTempo=await p.evaluate(()=>S88.song.bpm);
+  await tap('part2'); await tap('copyPart'); await tap('savedParts'); await tap('file0');
+  assert.equal(await p.locator('#source0').count(),0);
+  await tap('source1'); await tap('from1');
+  assert.deepEqual(await notes(),[n]);
+  assert.deepEqual(await parts(),[[8,0,0,1]]);
+  assert.equal(await p.evaluate(()=>S88.song.bpm),freshTempo);
+  await tap('part1'); await tap('copyPart');
+  assert.equal(await p.locator('#source2').getAttribute('aria-pressed'),'true');
+  await tap('from0'); await tap('accent');
+  assert.deepEqual(await notes(),changed);
+  await tap('part2'); assert.deepEqual(await notes(),[n]);
+  await tap('open'); await tap('file0'); await tap('filePart');
+  await tap('source2'); await tap('from1'); await tap('cancel');
+  assert.deepEqual(await notes(),[n]);
+  await tap('from1'); await tap('confirm');
+  assert.deepEqual(await lanes(),take);
+  await tap('undo'); assert.deepEqual(await notes(),[n]);
+  await tap('undo');await tap('undo');await tap('undo');
+  assert.deepEqual(await parts(),[[8,0,0,0]]);
   await tap('open');await tap('file0');await tap('import1');
   assert.deepEqual(await parts(),[[8,0,0,0],[8,1,1,0]]);
   await tap('open');await tap('file0');await tap('replace');await tap('confirm');
