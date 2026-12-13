@@ -80,33 +80,76 @@
     const k = index(), scene = E.sceneOf(M.song,k);
     selected = scene.id;
     V.U.arrange.at = k;
-    Doc.dispatch(E.sceneNow(M.song,E.sceneIndex(M.song,selected)),{history:false,label:'FOCUS'});
+    // The playhead owns the sounding pattern while a section is playing.
+    if (!A.playing()) Doc.dispatch(E.sceneNow(M.song,E.sceneIndex(M.song,selected)),{history:false,label:'FOCUS'});
     if (arranging) V.selectTrack(1); // Song controls always address the bass, even from Drums.
     else pinGrid();
   }
   function view(song) {
-    C.exec('transport.stop');
+    if (song && A.chart().state==='LOOPING SCENE') C.exec('transport.play');
     arranging = song;
     root.classList.toggle('arranging',song);
     focusSection();
     render();
     root.scrollTop = 0;
   }
-  $('song').onclick = () => view(true);
+  $('song').onclick = () => { if (!arranging) view(true); };
   $('edit').onclick = () => view(false);
-  const stepMarks = (song,k,t) => {
-    const pattern = song.tracks[t].patterns[E.sceneOf(song,k).pats[t]];
-    const row = document.createElement('div');
-    row.className = 'marks';
-    row.setAttribute('aria-hidden','true');
-    const hits = new Set(pattern.notes.map(n=>n.s));
-    for (let i=0;i<16;i++) {
-      const mark = document.createElement('i');
-      if (hits.has(i)) mark.className = 'lit';
-      row.append(mark);
-    }
-    return row;
-  };
+  // Scale the whole list together so a transposed copy moves vertically.
+  function loopPreviews(song) {
+    let low = Infinity, high = -Infinity;
+    const loops = song.sections.map((_,k) => {
+      const pats = E.sceneOf(song,k).pats;
+      const [drums,bass] = [0,1].map(t => song.tracks[t].patterns[pats[t]].notes);
+      for (const note of bass) {
+        low = Math.min(low,note.n);
+        high = Math.max(high,note.n);
+      }
+      return {bass,drums};
+    });
+    const pitch = n => 10 - (n-(high+low)/2)*14/Math.max(12,high-low);
+    return loops.map(({bass,drums}) => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+      svg.setAttribute('class','marks');
+      svg.setAttribute('viewBox','0 0 160 34');
+      svg.setAttribute('preserveAspectRatio','none');
+      svg.setAttribute('role','img');
+      const ordered = bass.slice().sort((a,b)=>a.s-b.s);
+      const pitches = ordered.map(n=>M.noteName(n.n));
+      svg.setAttribute('aria-label','Bass: '+(pitches.join(', ') || 'silent')+'. Drum hits: '+drums.length);
+      function path(name,d) {
+        if (!d) return;
+        const el = document.createElementNS(svg.namespaceURI,'path');
+        el.setAttribute('class',name);
+        el.setAttribute('d',d);
+        svg.append(el);
+      }
+      path('beats','M0 0h39v34H0z M80 0h39v34H80z');
+      path('divider','M0 20H160');
+      let notes='', accents='', slides='', ties='', hits='';
+      ordered.forEach((n,i) => {
+        const x = n.s*10+1, y = pitch(n.n);
+        const line = 'M'+x+' '+y+'h8';
+        const end = Math.min(n.s+n.l,ordered[i+1]?.s ?? 16);
+        if (end>n.s+1) ties += 'M'+(x+8)+' '+y+'H'+(end*10-1);
+        if (n.a) accents += line;
+        else notes += line;
+        const prev = ordered[i-1];
+        if (n.g && prev?.s===n.s-1) slides += 'M'+(x-6)+' '+pitch(prev.n)+'L'+(x+4)+' '+y;
+      });
+      for (const n of drums) {
+        const lane = n.n===0 ? 32 : n.n===2 ? 28 : 24;
+        hits += 'M'+(n.s*10+1)+' '+lane+'h8';
+      }
+      path('slides',slides);
+      path('ties',ties);
+      path('notes',notes);
+      path('accents',accents);
+      path('hits',hits);
+      path('cursor','M5 0V34');
+      return svg;
+    });
+  }
   function revealPart(i) {
     const list = $('parts'), row = list.children[i];
     if (!row) return;
@@ -123,34 +166,33 @@
     $('remove').disabled = song.sections.length===1;
     $('copy').disabled = !room();
     $('parts').replaceChildren();
+    const previews = loopPreviews(song);
     let start = 1;
     song.sections.forEach((part,i) => {
-      const b = document.createElement('button'), marks = document.createElement('div');
+      const b = document.createElement('button');
       b.innerHTML = '<strong></strong><small></small>';
       b.firstChild.textContent = String(i+1).padStart(2,'0');
       b.lastChild.textContent = part.bars===1?'Bar '+start:'Bars '+start+'–'+(start+part.bars-1);
       start += part.bars;
-      marks.append(stepMarks(song,i,1),stepMarks(song,i,0));
-      b.append(marks);
+      b.append(previews[i]);
       press(b,i===k);
       b.onclick = () => {
-        C.exec('transport.stop');
         selected = part.scene;
         focusSection();
+        if (A.playing()) C.exec('section.launch',{k:i});
         drawSong();
       };
       $('parts').append(b);
     });
     $('total').textContent = (start-1)+(start===2?' bar':' bars');
     revealPart(k);
-    $('hint').textContent = room() ? 'Play starts at the selected section. Copy makes a new loop you can edit separately.' :
+    $('hint').textContent = room() ? 'Tap a section, then Bass or Drums to edit it. During playback, it comes in on the next bar.' :
       'No room for another pattern. Save a copy before starting a new draft.';
   }
   const room = () => E.sceneRoom(M.song) && M.song.sections.length<512 &&
     [0,1].every(t=>M.song.tracks[t].patterns.length<E.PATTERNS_MAX);
   function insertPart(source,k) {
     if (!room()) return;
-    C.exec('transport.stop');
     const song = M.song, at = index()+1;
     const scene = O.clone(E.sceneOf(song,index()));
     scene.id = E.newSceneId(song);
@@ -178,12 +220,10 @@
       C.exec('section.bars',{k,bars:M.song.sections[k].bars+d});
     };
     $(d<0?'earlier':'later').onclick = () => {
-      C.exec('transport.stop');
       C.exec('section.move',{k:index(),to:index()+d});
     };
   }
   $('remove').onclick = () => {
-    C.exec('transport.stop');
     // Release the private patterns too. Undo restores both tracks and the
     // scene together, even when it came before later patterns on disk.
     const song = M.song, scene = E.sceneOf(song,index()), ops = [];
@@ -235,10 +275,11 @@
               const tip = document.createElement('p');
               tip.textContent = 'Or add notes after section '+(index()+1)+' using the current tempo and sound.';
               list.append(tip);
+              const previews = loopPreviews(song);
               song.sections.forEach((part,i)=>{
                 const add = document.createElement('button');
                 add.textContent = '+ Section '+(i+1)+' · '+part.bars+' bars';
-                add.append(stepMarks(song,i,1),stepMarks(song,i,0));
+                add.append(previews[i]);
                 add.onclick = () => { saved.close(); insertPart(song,i); };
                 list.append(add);
               });
@@ -274,6 +315,11 @@
       input.nextElementSibling.value = input.value;
     }
   }
+  function showScope() {
+    const count = M.song.sections.length, k = index();
+    const other = sounding>=0 && sounding!==k ? ' · Playing '+(sounding+1) : '';
+    $('scope').textContent = count>1 ? 'Editing section '+(k+1)+' of '+count+other : '';
+  }
   function render() {
     $('undo').disabled = !Doc.canUndo();
     $('redo').disabled = !Doc.canRedo();
@@ -282,11 +328,11 @@
     if (!$('filter').hidden) drawFilter();
     // Keep the playing row and scroll position intact during a filter sweep.
     if (adjusting) return;
+    press($('song'),arranging);
+    press($('bass'),!arranging && bass);
+    press($('drums'),!arranging && !bass);
     if (arranging) return drawSong();
-    const count = M.song.sections.length;
-    $('scope').textContent = count>1 ? 'Editing section '+(index()+1)+' of '+count : '';
-    press($('bass'),bass);
-    press($('drums'),!bass);
+    showScope();
     $('line').hidden = !bass;
     $('kit').hidden = bass;
     const drum = pads.find(b => +b.dataset.pad===pad).textContent;
@@ -317,6 +363,7 @@
   }
   for (const id of ['bass','drums']) $(id).onclick = () => {
     bass = id==='bass';
+    if (arranging) return view(false);
     pinGrid();
     render();
   };
@@ -335,7 +382,6 @@
     $(d<0?'slower':'faster').onclick = () => C.exec('song.bpm',{value:M.song.bpm+d});
   }
   for (const id of ['undo','redo']) $(id).onclick = () => {
-    if (arranging) C.exec('transport.stop');
     V[id]();
     focusSection();
     render();
@@ -350,7 +396,7 @@
       pinGrid();
     }
   };
-  let playing, cursor;
+  let playing, cursor, sounding;
   function clock() {
     if (!root.isConnected) return;
     if (playing!==A.playing()) {
@@ -359,13 +405,26 @@
       press($('play'),playing);
     }
     if (arranging) {
-      const current = playing ? A.sectionAtBar((M.transport.posSteps || 0)/16) : -1;
+      const position = Math.floor(M.transport.posSteps || 0);
+      const current = playing ? A.sectionOfScene(A.playingScene()) : -1;
       const rows = $('parts').children;
       const last = $('parts').querySelector('.playing');
       if (last!==(rows[current] || null)) {
         last?.classList.remove('playing');
         rows[current]?.classList.add('playing');
         revealPart(current);
+      }
+      if (rows[current]) {
+        const marker = rows[current].querySelector('.cursor');
+        const x = (position%16)*10;
+        if (marker.style.translate!==x+'px') marker.style.translate = x+'px';
+      }
+    }
+    if (!arranging) {
+      const current = playing ? A.sectionOfScene(A.playingScene()) : -1;
+      if (sounding!==current) {
+        sounding = current;
+        showScope();
       }
     }
     const pos = A.playStep(bass?1:0);

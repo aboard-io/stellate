@@ -54,17 +54,29 @@ body.studio{background:#161720;touch-action:pan-y;justify-content:flex-start}
   #acid .deck,#acid nav,#acid section,#acid p{grid-column:2}
   #acid p{grid-row:5;align-self:center}
 }
-#acid:not(.arranging) article,#acid.arranging :is(nav,#grid,section,#scope){display:none}
+#acid:not(.arranging) article,#acid.arranging :is(#grid,section,#scope){display:none}
 #acid article{grid-column:1/-1}
+@media (max-width:629px), (min-height:501px){
+  #acid nav{position:sticky;top:0;z-index:1;background:#161720}
+}
+
 #acid :is(#open,#close){margin-left:auto;flex:none}
 #acid #parts{display:grid;gap:6px;max-height:32dvh;overflow:auto;padding:3px}
 #acid #parts button{display:grid;grid-template-columns:36px 1fr 42%;align-items:center;padding:6px;gap:4px;text-align:left}
 #acid #parts strong{min-width:0}
 #acid #parts small{color:inherit;letter-spacing:0}
 #acid #parts .playing{outline:3px solid var(--ice)}
-#acid .marks{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin:3px 0}
-#acid .marks i{background:currentColor;opacity:.2;height:7px}
-#acid .marks i.lit{opacity:1}
+#acid .marks{display:block;width:100%;height:34px;stroke:var(--hot);stroke-width:3;fill:none}
+#acid button[aria-pressed=true] .marks{stroke:#292432}
+#acid .marks .beats{fill:currentColor;opacity:.09;stroke:none}
+#acid .marks .divider{stroke:currentColor;opacity:.32;stroke-width:1}
+#acid .marks :is(.slides,.ties){stroke-width:1.5}
+#acid .marks .accents{stroke-width:6}
+#acid .marks .cursor{display:none;stroke:currentColor;stroke-width:10;opacity:.32}
+#acid .playing .cursor{display:block}
+#acid .marks .hits{stroke:var(--ice)}
+#acid button[aria-pressed=true] .hits{stroke:#005750}
+#acid #copies .marks{margin-top:8px}
 #acid #edit{background:var(--ice);color:#191820}
 #acid #saved{background:#20222f;color:#fff;border:none;border-radius:12px;width:min(94%,410px);max-height:85dvh;touch-action:pan-y}
 #acid #saved::backdrop{background:#11121bd9}
@@ -72,6 +84,7 @@ body.studio{background:#161720;touch-action:pan-y;justify-content:flex-start}
 #acid #copies button{padding:10px}
 #acid.arranging :is(header,footer,.deck,p){grid-column:auto;grid-row:auto}
 @media (min-width:630px) and (max-height:500px){
+  #acid.arranging nav{grid-column:1/-1}
   #acid.arranging #filter{grid-column:1}
   #acid.arranging article{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
   #acid.arranging #parts{grid-column:1;grid-row:2/5;max-height:42dvh}

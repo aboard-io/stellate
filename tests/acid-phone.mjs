@@ -54,12 +54,19 @@ try {
   await tap('#song');
   await tap('#open');
   await tap('#copies button:first-child');
+  await phone.waitForSelector('#copies .marks',{timeout:5000});
+  assert.equal(await phone.locator('#copies .accents').count(),1);
   await tap('#copies button:last-child');
   const parts = () => phone.evaluate(()=> S88.song.sections.map((x,k)=>{
     const p = S88Edits.sceneOf(S88.song,k).pats;
     return [x.bars,...[0,1].map(t=>S88.song.tracks[t].patterns[p[t]].notes.length)];
   }));
   assert.deepEqual(await parts(),[[8,0,1],[8,1,1]]);
+  const preview = i => phone.locator('#parts .marks').nth(i);
+  const pitchY = (i,kind) => preview(i).locator(kind).evaluate(path=>path.getPointAtLength(0).y);
+  assert(await pitchY(1,'.accents') < await pitchY(0,'.notes'));
+  assert.equal(await preview(1).locator('.ties').evaluate(path=>path.getTotalLength()),10);
+  assert.equal(await preview(1).locator('.hits').count(),1);
   await tap('#shorter');
   await tap('#copy');
   assert.deepEqual(await parts(),[[8,0,1],[7,1,1],[7,1,1]]);
@@ -71,6 +78,9 @@ try {
   await tap('#grid button:nth-child(2)');
   assert.deepEqual(await parts(),[[8,0,1],[7,1,1],[7,1,2]]);
   await tap('#song');
+  assert.equal(await pitchY(1,'.accents'),await pitchY(2,'.accents'));
+  assert.equal(await preview(2).locator('.ties').count(),0);
+  assert.equal(await preview(2).locator('.notes').count(),1);
   await tap('#earlier');
   assert.deepEqual(await parts(),[[8,0,1],[7,1,2],[7,1,1]]);
   await tap('#remove');
@@ -90,6 +100,9 @@ try {
   await tap('#play');
   await phone.waitForSelector('#parts button:nth-child(2).playing',{timeout:4000});
   const row = await phone.locator('#parts .playing').elementHandle();
+  const cursor = phone.locator('#parts .playing .cursor');
+  const start = await cursor.evaluate(el=>el.style.translate);
+  await phone.waitForFunction(start=>document.querySelector('#parts .playing .cursor')?.style.translate!==start,start,{timeout:4000});
   await phone.locator('#cut').focus();
   await phone.keyboard.press('ArrowRight');
   assert.deepEqual(await filters(),[kitCut,bassCut+1]);
@@ -111,6 +124,43 @@ try {
   await tap('#copies button:first-child');
   assert.deepEqual(await parts(),[[8,0,1],[7,1,2],[7,1,1]]);
   assert.deepEqual(await filters(),[kitCut,bassCut+1]);
+  // The three tabs never stop transport. Change sections on a bar,
+  // then leave the grid pinned as the song advances to the third section.
+  await tap('#play');
+  await phone.waitForSelector('#grid .playing',{timeout:5000});
+  await phone.evaluate(()=>{
+    window.interruptions = 0;
+    const stop = S88.stop;
+    S88.stop = function(...args) { interruptions++; return stop.apply(this,args); };
+  });
+  await tap('#song');
+  await phone.waitForFunction(()=>S88.transport.mode==='SONG',null,{timeout:6000});
+  await tap('#parts button:nth-child(2)');
+  await tap('#drums');
+  assert(await phone.locator('#kit').isVisible());
+  assert.equal(await phone.evaluate(()=>S88C.ctx().p),2);
+  await tap('#bass');
+  assert.equal(await phone.evaluate(()=>S88C.ctx().p),2);
+  await phone.waitForSelector('#grid .playing',{timeout:6000});
+  await tap('#song');
+  await phone.waitForSelector('#parts button:nth-child(2).playing',{timeout:5000});
+  await phone.evaluate(()=>S88C.exec('section.bars',{k:1,bars:1}));
+  await tap('#bass');
+  await phone.waitForFunction(()=>document.querySelector('#scope').textContent.includes('Playing 3'),null,{timeout:6500});
+  assert.equal(await phone.evaluate(()=>S88C.ctx().p),2);
+  const accents = () => phone.evaluate(()=>S88.song.sections.map((_,i)=>{
+    const p = S88Edits.sceneOf(S88.song,i).pats[1];
+    return !!S88.song.tracks[1].patterns[p].notes[0].a;
+  }));
+  await tap('#accent');
+  assert.deepEqual(await accents(),[false,false,true]);
+  await tap('#undo');
+  assert.deepEqual(await accents(),[false,true,true]);
+  await tap('#song');
+  await tap('#copy');
+  await tap('#edit');
+  assert.deepEqual(await phone.evaluate(()=>[interruptions,S88App.playing()]),[0,true]);
+  await tap('#play');
   const line = await notes();
   await tap('#full');
   await phone.waitForFunction(()=>!S88BootScreen.showing() && S88V.U.lo.tab==='notes');

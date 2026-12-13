@@ -22,8 +22,19 @@ Switch to **Drums** to tap in a kick, clap or hat on the same grid.
 Acid keeps one draft in this browser. **Save** makes a separate copy in
 Stellate Files each time. **New** clears the draft after confirmation.
 Open **Song** to shape the loop into sections. Each row shows the bars it
-occupies. The upper strip marks bass notes and the lower strip marks drums.
-Select a row and press **Play** to hear the song from there. Use **−** and
+occupies. Read the little score from left to right, one shaded or clear
+block per beat. Higher notes sit higher across all sections. A thick mark
+is an accent, a thin tail holds a note, and a diagonal line shows a slide.
+Below the line, the three rows show hat, clap and kick from top to bottom.
+The same score appears in **Saved loops**.
+
+Select a row and press **Play** to hear the song from there. If a loop is
+already playing, tap **Song** to let the arrangement take over on the next
+bar. Tap another row to cue it for the next bar. The green outline follows
+playback. Tap **Bass** or **Drums** to edit the selected section while the
+song continues. The grid stays on your selection as the song moves on.
+
+Use **−** and
 **+** beside the bar count to set how long it lasts. **Earlier** and
 **Later** move it through the song.
 
