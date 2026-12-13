@@ -539,7 +539,8 @@ vid.syncPreview = () => {
 };
 /** @param {VidLoopPreview} job */
 function touchPreview(job) {
-  return job.trial ? V.lo?.viewOf('vid')==='cues' || V.lo?.viewOf('vid')==='sequence' : !!job.scene && V.lo?.viewOf('vid')==='chan';
+  const page=V.lo?.viewOf('vid');
+  return job.trial ? page==='cues' || page==='sequence' : !!job.scene && (page==='chan' || page==='sequence');
 }
 // Render the ruler picture off the live clock. Keep at most four seconds
 // of RGBA in memory (under 38 MiB even in wide mode). No audio transport.
@@ -575,6 +576,7 @@ vid.startPreview=(scene,trial)=>{
   const preview=trial && trialWindow(s,trial.next,step,fps);
   const start=preview?.start ?? (scene?0:q?q.bar*16:Math.max(0,ui.scrub??0));
   const total=Math.max(1,Math.min(fps*4,Math.ceil((preview?.length || length || 16)/step-1e-8)));
+  const destination=loop?.song===s ? loop.scene?.target : undefined;
   loop={song:s,cue:ui.cue,at:0,start,total,step,fps,frames:[],since:0,count:0,peak:0,layers:[],scene,trial};
   if (trial && !trial.before) {
     const video=vid.whole(s);
@@ -591,7 +593,10 @@ vid.startPreview=(scene,trial)=>{
     video.kara={on:0,t:-1,bars:1};
     video.master={...vid.defMaster(),aa:vid.master(s).aa};
     const pick=vid.cues(s)[ui.cue];
-    loop.scene={...scene,target:{ch:U.lo?.on?ui.sel:pick?.ch??ui.sel,bar:Math.min(999,pick?.bar??Math.floor((ui.scrub??0)/16))}};
+    const cursor=Math.floor((ui.scrub??0)/16);
+    const ch=U.lo?.on?ui.sel:pick?.ch??ui.sel;
+    const bar=U.lo?.on && V.lo?.viewOf('vid')==='sequence'?cursor:pick?.bar??cursor;
+    loop.scene={...scene,target:destination?{...destination}:{ch,bar:Math.min(999,bar)}};
     loop.draft={...s,video};
   }
 };

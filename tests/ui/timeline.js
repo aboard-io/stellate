@@ -371,6 +371,9 @@ module.exports = (H, assert) => {
       H.clickId('vid.tl.ch2'); H.frames(1);
       const r=H.hit('vid.tl.ruler'), x=r.x+r.w*3.25/8, y=r.y+5;
       H.down(x,y); H.up(x,y); H.frames(2);
+      C.exec('vid.previewLoop',{slot}); H.frames(2);
+      assert.deepStrictEqual(H.hit('vid.try.place').args,{slot,ch:2,bar:3});
+      C.exec('vid.previewLoop',{generator:0}); H.frames(2);
       assert.deepStrictEqual(H.hit('vid.try.place').args,{generator:0,ch:2,bar:3});
       assert.strictEqual(vid.ui().scrub,20);
       assert.deepStrictEqual(M.song,original); assert.strictEqual(window.S88Doc.history.length,history);

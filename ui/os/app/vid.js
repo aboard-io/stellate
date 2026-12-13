@@ -84,9 +84,31 @@ vid.previewScenes=s=>{
   }));
   return items;
 };
+/** @param {string} kind */
+function showEditor(kind) {
+  if (U.lo?.on) C.exec('lo.view',{page:'vid',v:kind.toLowerCase()});
+  else C.exec('vid.view',{value:vid.VIEWS.indexOf(kind)});
+}
+/** @param {number} slot */
+vid.openPainting=slot=>{
+  const value=A.paint.addresses(M.song).indexOf(slot);
+  if (value<0) return;
+  C.exec('paint.slot',{value});
+  showEditor('PAINT');
+};
+/** @param {number} ch @param {number} index @param {number} at */
+vid.openScene=(ch,index,at)=>{
+  const scene = A.motion.scene(M.song, index);
+  if (!scene) return;
+  const solid = scene.shapes.some((/** @type {MotionShape} */ shape) => A.motion.core.isSolid(shape.kind));
+  C.exec('vid.sel', { ch }); C.exec('motion.scene', { value: index });
+  C.exec('motion.tab', { key: 'SCENE' }); C.exec('motion.at', { value: at });
+  if (solid) C.exec('solid.lib', { on: 0 });
+  showEditor(solid?'SOLID':'MOTION');
+};
 // Both displays create an independent scene before choosing where to place it.
 vid.newSceneMenu=()=>['PAINT','MOTION','SOLID'].map(kind=>({
-  label:'NEW '+(kind==='SOLID'?'3D':kind),icon:'plus',cmd:kind==='PAINT'?'paint.new':'motion.new',
+  label:'NEW '+(kind==='SOLID'?'3D':kind),icon:kind==='PAINT'?'pencil':kind==='SOLID'?'filmSolid':'filmMotion',cmd:kind==='PAINT'?'paint.new':'motion.new',
   act:()=>{
     if (kind==='PAINT') C.exec('paint.new',{});
     else {
@@ -94,8 +116,7 @@ vid.newSceneMenu=()=>['PAINT','MOTION','SOLID'].map(kind=>({
       C.exec('motion.new',{independent:1}); C.exec('motion.tab',{key:'SCENE'});
       if (kind==='SOLID') C.exec('solid.lib',{on:0});
     }
-    if (U.lo?.on) C.exec('lo.view',{page:'vid',v:kind.toLowerCase()});
-    else C.exec('vid.view',{value:vid.VIEWS.indexOf(kind)});
+    showEditor(kind);
   }
 }));
 vid.sceneChoices=(s,ch,bar)=>{
@@ -405,7 +426,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const ui=vid.ui();
       ui.sel=ch; ui.cue=cues.findIndex(q=>q.generator===generator);
       if (!vid.playing() && ui.cue>=0) ui.scrub=cues[ui.cue].bar*16;
-      Host.say(name+' saved. Choose Scene at Bar to use it again.');
+      Host.say(name+' saved in Scenes.');
       return vid.then(s,vid.setOps(s,['generators'],[...scenes,saved]),t=>vid.setOps(t,['cues'],cues));
     } },
   { id:'vid.place',args:{ch:'int',bar:'int',slot:'int?',generator:'int?' },label:'PLACE SCENE',icon:'filmMotion',

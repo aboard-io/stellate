@@ -138,6 +138,7 @@
 
 ## Paint a picture that plays
 
+- [x] Compare saved scenes from Sequence on either display. Keep the chosen layer and bar when switching pictures. Open the linked artwork directly from the touch preview.
 - [x] Add colour stencils to both displays. Check drawing over protected colours, inverting the selection, clearing, animation frames and undo. Try **Paint behind a sun** in Help.
 - [x] Review the canvas at 1×, 2× and 4×. Show the actual brush under the pointer, its handle and the pixels it will change. Keep a magnified detail beside the full composition.
 - [x] Pick up an animated brush from a range of frames. Paint with its sequence, reverse it and set the spacing. Test an outline, a cutout, a stencil and a palette cycle together.

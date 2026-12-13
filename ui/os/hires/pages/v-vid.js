@@ -194,7 +194,7 @@ function sceneMenu() {
     // Empty scenes have no image to preview. Keep their editors reachable.
     ma.scenes(s).forEach((/** @type {MotionScene|null} */ sc, /** @type {number} */ index)=>{
       if (sc && ma.slotScene(s,sc.slot)!==index)
-        items.push({label:ma.sceneTitle(sc),hint:'EDIT',icon:'filmMotion',act:()=>openScene(vid.ui().sel,index,0)});
+        items.push({label:ma.sceneTitle(sc),hint:'EDIT',icon:'filmMotion',act:()=>vid.openScene(vid.ui().sel,index,0)});
     });
     return items;
   }
@@ -211,11 +211,11 @@ function sceneMenu() {
     if (!sc) return;
     const solid=sc.shapes.some(sh=>ma.core.isSolid(sh.kind));
     items.push({label:ma.sceneTitle(sc),hint:solid?'3D':'MOTION',icon:solid?'filmSolid':'filmMotion',
-      act:()=>openScene(vid.ui().sel,index,0)});
+      act:()=>vid.openScene(vid.ui().sel,index,0)});
   });
   vid.clips(s).forEach((clip,k)=>{
     if (clip) items.push({label:clip.name || 'PICTURE '+(k+1),hint:'PAINT',icon:'pencil',
-      act:()=>openPainting(k)});
+      act:()=>vid.openPainting(k)});
   });
   return items;
 }
@@ -244,24 +244,7 @@ function scenePreview(x,y,w,h,s,scene) {
   if (saved) K.button('vid.try.copy',x+416,row,178,26,{cmd:'vid.layer',args:{...source,ch},label:(saved.variation?'COPY BASE TO ':'COPY TO LAYER ')+(ch+1),icon:'dup',
     tip:'Copy the base settings. Use Place Scene to include the saved variation.'});
   else K.button('vid.try.edit',x+416,row,154,26,{cmd:'vid.view',args:{value:vid.VIEWS.indexOf(index<0?'PAINT':'MOTION')},label:'EDIT SCENE',icon:'pencil',
-    click:()=>{vid.stopPreview(); if(index<0)openPainting(slot);else openScene(ch,index,0);}});
-}
-/** @param {number} slot */
-function openPainting(slot) {
-  const value=window.S88App.paint.addresses(M.song).indexOf(slot);
-  if (value<0) return;
-  C.exec('paint.slot',{value});
-  C.exec('vid.view',{value:vid.VIEWS.indexOf('PAINT')});
-}
-/** @param {number} ch @param {number} index @param {number} at */
-function openScene(ch, index, at) {
-  const scene = window.S88App.motion.scene(M.song, index);
-  if (!scene) return;
-  const solid = scene.shapes.some((/** @type {MotionShape} */ shape) => window.S88Motion.isSolid(shape.kind));
-  C.exec('vid.sel', { ch }); C.exec('motion.scene', { value: index });
-  C.exec('motion.tab', { key: 'SCENE' }); C.exec('motion.at', { value: at });
-  if (solid) C.exec('solid.lib', { on: 0 });
-  C.exec('vid.view', { value: vid.VIEWS.indexOf(solid ? 'SOLID' : 'MOTION') });
+    click:()=>{vid.stopPreview(); if(index<0)vid.openPainting(slot);else vid.openScene(ch,index,0);}});
 }
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
 function timeline(x, y, w, h, s) {
@@ -364,7 +347,7 @@ function timeline(x, y, w, h, s) {
       K.button('vid.tl.edit' + i, x + 46, buttonY, LW - 69, 20, {
         cmd: 'vid.view', args: { value: vid.VIEWS.indexOf(source) }, label: solid ? '3D' : source, icon: null, font: 'small',
         tip: 'Edit '+(scene?ma.sceneTitle(scene):painting && painting.name)+' on layer '+(i+1),
-        click: () => { if (scene) openScene(i,index,0); else { C.exec('vid.sel',select); openPainting(slot); } }
+        click: () => { if (scene) vid.openScene(i,index,0); else { C.exec('vid.sel',select); vid.openPainting(slot); } }
       });
     } else {
       K.elide('vid.tl.g' + i, x + 48, ry + rowH / 2, LW - 72, gen, selected===i?'white':'g11','small');
@@ -615,7 +598,7 @@ function cueStrip(x, y, w, h, s) {
       K.region(left, top, width, height + 18, { id: 'vid.tl.frame' + n, cmd: 'motion.at', args: { value: at },
         cursor: 'finger', tip: 'Edit this pose at ' + label, click: () => {
           if (vid.playing()) C.exec('transport.stop', {});
-          openScene(ui.sel, index, at);
+          vid.openScene(ui.sel, index, at);
         } });
     }
     K.label('vid.tl.open', x + 10, y + h - 14, w - 148, 'Click a frame to edit or the ruler to place a scene.', 'ink', 'ui');
@@ -626,7 +609,7 @@ function cueStrip(x, y, w, h, s) {
     K.elide('vid.tl.hint', x + 10, y + 70, w - 20, 'Click inside a layer to add a wipe. Drag the dotted ends to trim.', 'ink', 'ui');
     if (ch.gen==='CLIP' && vid.clips(s)[ch.clip]) {
       K.button('vid.tl.paint',x+10,y+94,154,22,{cmd:'vid.view',args:{value:vid.VIEWS.indexOf('PAINT')},
-        label:'EDIT PAINTING',icon:'pencil',click:()=>openPainting(ch.clip)});
+        label:'EDIT PAINTING',icon:'pencil',click:()=>vid.openPainting(ch.clip)});
       return;
     }
     if (ch.name) {
@@ -673,7 +656,7 @@ function cueStrip(x, y, w, h, s) {
     const title=scene?(scene.shapes.some(sh=>ma.core.isSolid(sh.kind))?'SOLID':'MOTION'):'PAINT';
     K.button('vid.tl.editScene',x+10,yy+26,122,20,{cmd:'vid.view',args:{value:vid.VIEWS.indexOf(title)},
       label:'EDIT SCENE',icon:'pencil',tip:'Edit every appearance of '+name,
-      click:()=>scene?openScene(layer,index,0):openPainting(ch.clip)});
+      click:()=>scene?vid.openScene(layer,index,0):vid.openPainting(ch.clip)});
     K.elide('vid.tl.name',x+336,yy+36,w-472,name || 'SCENE','ink','ui');
     linkedClips(s,ch.clip,x+w-130,yy+26,k);
   }
