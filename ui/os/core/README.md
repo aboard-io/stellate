@@ -14,7 +14,7 @@ headless (`tests/core.test.mjs`).
   - `fmt`: how a value reads on every surface (`pct`, `ms`, `db`, `signed`, `pan`); the toolkit's `K.pct` ... are these.
   - A command's shape is in `ui/types/commands.d.ts` (`CommandSpec`).
 - **`S88App`**: the pages' shared logic (package app). HI-RES's `V` reads through to it. The core puts in what is in
-  front: `tr()`, `patch()`, `selectTrack(t)`, `inserts(track)`, `padName(track, k)`, `padShort(track, k)`.
+  front: `tr()`, `patch()`, `selectTrack(t)`, `selectPad(pad, openStrip)`, `drumFace(track, k)`, `inserts(track)`, `padName(track, k)`, `padShort(track, k)`.
 - **`S88State`**: the screen's state in one store, declared with its shape (`SHAPE`, `U`, `check()`, `reset()`): what
   is selected and where. Not the song.
 - **`S88D`**: the tables: operator types, algorithms, filters, inserts, mangles, effects ... It prefers the engine's own.

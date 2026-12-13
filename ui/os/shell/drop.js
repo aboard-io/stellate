@@ -55,7 +55,7 @@ const ignored = (/** @type {number} */ n) => n ? '. ' + plural(n, 'other file') 
 function open(song) {
   if (V.playing && V.playing() && M.stop) M.stop();
   Doc.load(song, { undoable: true, label: 'OPEN' });
-  U.track = Math.max(0, Math.min(U.track, M.song.tracks.length - 1)); U.pad = 0; if (U.roll) U.roll.sel = [];
+  U.track = Math.max(0, Math.min(U.track, M.song.tracks.length - 1)); window.S88App.selectPad(0); if (U.roll) U.roll.sel = [];
 }
 V.openFiles = async (/** @type {(InstFile | null | undefined)[] | null | undefined} */ files0) => {
   V.dragEnd();

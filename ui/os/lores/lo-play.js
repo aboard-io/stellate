@@ -108,10 +108,9 @@ function pads(/** @type {number} */ x, /** @type {number} */ y, /** @type {numbe
   for (let k = 0; k < 8; ++k) {
     const c = cs[k & 3], y0 = y + (k >> 2) * (rh + 2), off = V.padOff(tr, k), muted = V.padBit(tr, 'padMute', k), solo = V.padBit(tr, 'padSolo', k), bw = c[1] - sw - 2;
     LO.btn('lo.pm.' + k, c[0], y0, bw, rh, { cmd: 'pad.mute', args: { t, pad: k }, label: '', icon: null, on: false, face: off ? 'g8' : null });
-    if (!off) G.fill(c[0] + 3, y0 + rh - 6, bw - 6, 3, col);
-    if (muted) G.icon('mute', c[0] + bw - 15, y0 + 3, 'g4');
-    K.label('lo.pm.n' + k, c[0] + 3, y0 + rh / 2 - 2, bw - (muted ? 19 : 6), LO.short(V.padShort(tr, k), bw - (muted ? 19 : 6)), off ? 'g6' : 'ink', 'small');
-    LO.btn('lo.ps.' + k, c[0] + bw + 2, y0, sw, rh, { cmd: 'pad.solo', args: { t, pad: k }, label: '', col: 'amber', ink: 'ink', on: solo });
+    if (!off) G.fill(c[0]+3,y0+rh-4,bw-6,2,col);
+    LO.padCaption('lo.pm.n'+k,c[0],y0,bw,rh-2,tr,k,off?'g2':'ink',muted?'mixMute':null);
+    LO.btn('lo.ps.' + k, c[0] + bw + 2, y0, sw, rh, { cmd: 'pad.solo', args: { t, pad: k }, label: '', icon:'mixSolo', col: 'amber', ink: 'ink', on: solo });
   }
 }
 

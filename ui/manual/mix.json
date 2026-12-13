@@ -44,7 +44,7 @@
     {
       "name": "PAD STRIPS",
       "where": "after a DRUMS track's strip, when opened",
-      "text": "A DRUMS track has a small button at the end of its name (THE PAD STRIPS). It opens a strip for each pad of the kit, after the track's own. A pad strip has one insert, an EQ, pan, level, sends and MUTE and SOLO. It plays into the drum track's strip, so the drum track is the kit's bus. RESET THE PAD STRIP puts a pad back as it came.",
+      "text": "Choose a drum in NOTES. On touch, open MIX and tap PADS to adjust that drum. On the large display, click the arrow beside the drum track name to see all eight strips. Each drum has its own level, pan, EQ, sends and one insert. The track controls the whole kit. MUTE and SOLO affect every section. To drop a drum from just one scene, use its pad in ARRANGE.",
       "cmds": ["pad.select", "pad.eqOn", "pad.eq", "pad.pan", "pad.level", "pad.send", "pad.sendPre", "pad.reset"]
     },
     {

@@ -74,7 +74,26 @@ Doc.listeners.push((why,ops,recorded) => {
 });
 /** the sound in front: the track's patch, or on DRUMS the pad's */
 A.patch = () => { const t = A.tr(); return t.mode === 3 && t.kit ? t.kit[U.pad] || t.kit[0] : t.patch; };
-A.selectTrack = (/** @type {number} */ t) => { if (U.track !== t) delete U.roll.editCell; U.track = Math.max(0, Math.min(t, M.song.tracks.length - 1)); U.pad = 0; U.roll.sel = []; if (M.select) M.select(U.track); };
+// Notes and Sound share the current drum. Follow it in the insert panel
+// when opening a strip or when the panel already shows a pad of this kit.
+A.selectPad = (pad,openStrip=false) => {
+  U.pad=pad;
+  const sel=U.mix?.sel;
+  if (openStrip || (sel?.t===U.track && sel.pad!=null && sel.pad!==pad)) {
+    U.mix.sel={t:U.track,pad};
+    U.mix.slot=0;
+  }
+};
+A.selectTrack = t => {
+  const track=Math.max(0,Math.min(t,M.song.tracks.length-1));
+  if (U.track!==track) {
+    delete U.roll.editCell;
+    U.track=track;
+    U.pad=U.mix?.sel?.t===track && M.song.tracks[track]?.mode===3 ? U.mix.sel.pad ?? 0 : 0;
+  }
+  U.roll.sel=[];
+  if (M.select) M.select(U.track);
+};
 /** a track's inserts (an older song's one insert read as a list) */
 A.inserts = (/** @type {any} */ tr) => Array.isArray(tr.inserts) ? tr.inserts : tr.insert && tr.insert.type !== 'OFF' ? [Object.assign({ on: 1 }, tr.insert)] : [];
 A.padName = (/** @type {any} */ tr, /** @type {number} */ k) => ((tr && tr.kit) || [])[k] && tr.kit[k].name ? tr.kit[k].name : 'PAD ' + (k + 1);
@@ -88,7 +107,8 @@ const drumIcons={
 A.drumFace=(tr,k)=>{
   const name=A.padName(tr,k), match=/(?:^| )(OPEN HAT|[^ ]+)$/i.exec(name);
   const role=(match?.[1] || '').toUpperCase(), sound=role==='OPEN HAT'?'OPEN':role;
-  return {icon:drumIcons[sound] || null,label:sound==='COWBELL'?'BELL':sound,
+  const icon=drumIcons[sound] || null;
+  return {icon,label:!icon?A.padShort(tr,k):sound==='COWBELL'?'BELL':sound,
     role,kit:name.slice(0,match?.index ?? 0)};
 };
 /** Drop the numeric prefix on a narrow pad. */

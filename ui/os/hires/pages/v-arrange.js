@@ -500,7 +500,7 @@ function draw(r) {
         .concat(loops.length?[{sep:true,label:'EDIT LOOP LENGTH'},...loops]:[])
         .concat((tr.sounds || []).length ? /** @type {MenuItem[]} */ ([{ sep: true, label: 'SOUND FOR THIS SECTION' }]).concat([-1].concat(Array.from({ length: /** @type {Sound[]} */ (tr.sounds).length + 1 }, (_, v) => v)).map(v => ({ cmd: 'section.pc', args: { k, t: ti, v }, label: v < 0 ? 'NO CHANGE' : (v + 1) + ' ' + soundName(s, ti, v) }))) : [])
         .concat(tr.mode !== 3 ? [] : /** @type {MenuItem[]} */ ([{ sep: true, label: 'PADS' }]).concat([0, 1, 2, 3, 4, 5, 6, 7].map(pad => { const off = (E.scenePads(E.sceneOf(M.song, k), ti) >> pad) & 1;
-          return /** @type {MenuItem} */ ({ cmd: 'cell.pad', args: { k, t: ti, pad, alone }, label: V.padName(tr, pad), icon: off ? 'mute' : 'mDRUMS', col: off ? 'g7' : null, hint: off ? 'DROPPED' : '' }); })))
+          return /** @type {MenuItem} */ ({ cmd: 'cell.pad', args: { k, t: ti, pad, alone }, label: V.padName(tr, pad), icon: off ? 'mixMute' : V.drumFace(tr,pad).icon || 'mDRUMS', col: off ? 'g7' : null, hint: off ? 'DROPPED' : '' }); })))
         .map(it => it.sep ? it : Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it));
       C.exec('section.select', { k }); V.selectTrack(ti);
       const open = () => { const list = items(); K.openMenu('song.cellmenu', mx, my + 4, loops.length?284:232, list, -1, i => { const it = list[i]; if (!it || !it.cmd) return; C.exec(it.cmd, it.args); if (it.cmd === 'cell.pad' && !/** @type {CommandArgs} */ (it.args).alone) open(); }, 1, 'cell.set'); };

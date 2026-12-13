@@ -2408,6 +2408,45 @@ module.exports = (H, assert) => {
       });
     } finally { V.setSong(start); V.selectTrack(t); Object.assign(U.mix,mix); H.frames(1); }
   };
+  T['lo-res: a drum follows the player across Notes, Mix, Sound and Play'] = async () => {
+    const start=V.clone(M.song), {track,pad}=U, mix={...U.mix}, {dtool,set}=U.lo;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      await lores(async()=>{
+        C.exec('group.add');V.selectTrack(0); U.mix.sel=null; U.lo.dtool=0;
+        await C.exec('preset.load',{for:'kit',name:'BOOM'});
+        const saved=json();
+        tapId('lo.tab.notes');view('notes','grid');tapId('lo.n.pad1');
+        assert.deepStrictEqual(V.deskSel(),{t:0},'leave track inserts alone');
+        tapId('lo.tab.mix');view('mix','pads');
+        const at=k=>{
+          const mute=K.hits.find(h=>h.cmd==='pad.mute' && h.h>=24);
+          assert.strictEqual(mute.args.pad,k);
+          assert.strictEqual(U.pad,k);
+        };
+        at(1);
+        tapId(K.hits.find(h=>h.cmd==='pad.select' && h.args.pad===5).id);at(5);
+        tapId('lo.tab.notes');assert.strictEqual(U.pad,5);
+        tapId('lo.n.pad3');assert.deepStrictEqual(V.deskSel(),{t:0,pad:3});
+        C.exec('sound.pad',{pad:2});H.frames(2);
+        assert.deepStrictEqual(V.deskSel(),{t:0,pad:2});
+        tapId('lo.tab.mix');at(2);
+        tapId('lo.tab.play');view('play','bars');U.lo.set=LO.SETS.findIndex(x=>x[0]==='PADS');H.frames(2);
+        for(const label of ['KICK','SNARE','CLAP','HAT','OPEN','TOM','RIM','BELL'])
+          assert(H.texts.some(txt=>txt.s===label),'show '+label+' on the pad');
+        assert.match(C.tipOf('pad.mute',{t:0,pad:2}),/every section/);
+        assert.match(C.tipOf('cell.pad',{k:0,t:0,pad:2,alone:true}),/this section only/);
+        C.exec('group.select',{g:0});
+        assert.deepStrictEqual(V.deskSel(),{g:0});
+        tapId('lo.tab.notes');tapId('lo.n.pad4');
+        assert.deepStrictEqual(V.deskSel(),{g:0},'leave group inserts alone');
+        assert.strictEqual(json(),saved,'navigation is not a song edit');
+      });
+    } finally {
+      V.setSong(start);V.selectTrack(track);U.pad=pad;
+      Object.assign(U.mix,mix);Object.assign(U.lo,{dtool,set});
+    }
+  };
   T['lo-res: MIX: pad mute and solo are within reach before scrolling'] = async () => {
     const start=V.clone(M.song);
     try {

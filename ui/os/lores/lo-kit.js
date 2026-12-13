@@ -35,6 +35,17 @@ LO.name2 = (id, x, cy, w, s0, c, o = {}) => {
   K.label(id, x, cy, w, a, c, 'small', 'center');
   if (b) K.label(id + '.2', x, cy + 11, w, b, c, 'small', 'center');
 };
+// Keep the sound name above its picture. An unfamiliar sample uses both
+// lines for its name. A mute replaces the picture without hiding the name.
+LO.padCaption=(id,x,y,w,h,tr,k,ink,mark)=>{
+  const {label,icon}=V.drumFace(tr,k), glyph=mark || icon;
+  const mid=Math.floor(y+h/2);
+  if (!glyph) return LO.name2(id,x+1,mid-6,w-2,label,ink);
+  const size=h>=44 && w>=32 ? 24 : 12;
+  const top=mid-Math.floor((size+9)/2);
+  K.elide(id,x+1,top+4,w-2,label,ink,'small','center');
+  G.icon(glyph,x+Math.floor((w-size)/2),top+9,ink,null,size);
+};
 // a heading in a page: the name large
 LO.title = (x, y, w, s, c = 'ink') => K.elide('lo.h:' + s, x, y, w, s, c, 'title');
 // a caption over a group of rows, ruled

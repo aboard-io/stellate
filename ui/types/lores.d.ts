@@ -95,6 +95,7 @@ interface S88LoApi {
   fitCols(x: number, w: number, needs: number[], gap?: number): [number, number][];
   cut(s: unknown, w: number, f?: FontName): string;
   short(s: unknown, w: number, f?: FontName): string;
+  padCaption(id:string,x:number,y:number,w:number,h:number,tr:Track,k:number,ink:Colour,mark?:string|null):void;
   name2(id: string, x: number, cy: number, w: number, s: unknown, c: Colour, o?: { one?: boolean }): void;
   title(x: number, y: number, w: number, s: string, c?: Colour): void;
   head(id: string, x: number, y: number, w: number, s: string, ink?: Colour): void;

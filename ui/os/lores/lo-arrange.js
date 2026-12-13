@@ -148,8 +148,9 @@ function section(r, p) {
       // a drum track: its pads here, a tap drops one from the scene (or plays it again); one dropped is dimmed
       const drop = E.scenePads(sc, ti);
       return [row, { row: [0, 1, 2, 3, 4, 5, 6, 7].map(pad => ({ draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => { const off = (drop >> pad) & 1;
-        LO.btn('lo.ar.pad' + ti + '.' + pad, xx, y, ww, h, { cmd: 'cell.pad', args: { k, t: ti, pad, alone }, label: G.fit(V.padShort(t, pad), ww - 6, 'small'), icon: null, on: false, face: off ? 'g8' : null, inkOff: off ? 'g6' : 'ink' });
-        if (!off) G.fill(xx + 3, y + h - 5, ww - 6, 2, G.TRACK[ti % 8]); } })) }];
+        LO.btn('lo.ar.pad' + ti + '.' + pad, xx, y, ww, h, { cmd: 'cell.pad', args: { k, t: ti, pad, alone }, label: '', icon: null, on: false, face: off ? 'g8' : null });
+        LO.padCaption('lo.ar.name'+ti+'.'+pad,xx,y,ww,h-2,t,pad,off?'g2':'ink',off?'mixMute':null);
+        if (!off) G.fill(xx + 3, y + h - 4, ww - 6, 2, G.TRACK[ti % 8]); } })) }];
     }),
   ]);
   LO.form('lo.ar.sec', b, rows.map(rw => rw.row ? Object.assign(rw, { row: rw.row.map(c => c && c.btn && c.btn.w ? Object.assign({ w: c.btn.w }, c) : c) }) : rw));

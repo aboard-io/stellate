@@ -44,9 +44,9 @@ LO.add({ key: 'keys', name: 'KEYS', icon: 'piano', tab: 'more', hi: null, tip: '
     const n = drum ? 36 + k : base + Math.floor(k / sc.length) * 12 + sc[k % sc.length], c = cs[k % per], y = gy + (1 - Math.floor(k / per)) * (ph + 2), hh = ph, id = 'lo.k.' + k, on = M.status?.heldNotes?.[U.track]?.includes(n) ?? (held[id] != null);
     K.bevel3(c[0], y, c[1], hh, on, on ? col : 'g12');
     if (on) G.fill(c[0] + 4, y + hh - 6, c[1] - 8, 2, 'ink');
-    if (drum) LO.name2(id + '.n', c[0] + 2, y + 8, c[1] - 4, V.padShort(V.tr(), k), on ? 'ink' : 'g4');
+    if (drum) LO.padCaption(id+'.n',c[0],y,c[1],hh-3,V.tr(),k,on?'ink':'g4');
     else K.elide(id + '.n', c[0] + 3, y + 8, c[1] - 6, M.noteName(n), on ? 'ink' : 'g4', 'small');
-    K.region(c[0], y, c[1], hh, { id, cursor: 'finger', cmd: 'keys.play', tip: (drum ? 'Pad ' + (k + 1) : M.noteName(n)) + '. Lower on the pad is louder',
+    K.region(c[0], y, c[1], hh, { id, cursor: 'finger', cmd: 'keys.play', tip: (drum ? V.padName(V.tr(),k) : M.noteName(n)) + '. Lower on the pad is louder',
       down: (mx, my) => { held[id] = n; C.exec('keys.play', { n, on: true, vel: clamp(Math.round(50 + (my - y) / hh * 77), 1, 127), own: drum }); }, // (a drum track's pads are its own: no KEY ZONES)
       up: () => { if (held[id] != null) { C.exec('keys.play', { n, on: false, own: drum }); delete held[id]; } } });
   }

@@ -497,8 +497,7 @@ function drumGrid(tr, p, x0, y0, w, h, xs, vis) {
     K.region(x0, y, nameW, rh, { id: 'dg.pad' + r, cursor: 'finger', cmds: ['drum.pad', 'drum.sound'], tip: C.tipOf('drum.pad', { pad: r }),
       down: () => C.exec('drum.pad', { pad: r, on: true }), up: () => C.exec('drum.pad', { pad: r, on: false }), dbl: () => C.exec('drum.sound', { pad: r }) });
     const by = Math.round(y + (rh - mh) / 2);
-    K.button('dg.m' + r, x0 + nameW, by, ms, mh, { cmd: 'pad.mute', args: { t: U.track, pad: r }, label: '', col: 'g4', ink: 'white', acc: 'rec', iconSize: 12 });
-    K.button('dg.s' + r, x0 + nameW + ms + 1, by, ms, mh, { cmd: 'pad.solo', args: { t: U.track, pad: r }, label: '', col: 'amber', ink: 'ink', iconSize: 12 });
+    K.muteSolo(['dg.m'+r,'dg.s'+r],{t:U.track,pad:r},x0+nameW,by,ms,mh,{gap:1,iconSize:12});
     K.field('dg.length'+r,gx0-39,by,37,mh,{cmd:'drum.length',args:{pad:r},min:0,max:64,def:0,bare:true,
       get:()=>V.pattern().padSteps?.[r]||0,fmt:v=>v?String(v):'KIT',
       set:value=>C.exec('drum.length',{pad:r,value}),tip:V.padName(tr,r)+'. '+C.tipOf('drum.length',{pad:r})});
@@ -570,7 +569,7 @@ function drumGrid(tr, p, x0, y0, w, h, xs, vis) {
         if (!sel().includes(ex)) C.exec('sel.set', { idxs: [ex] });
         d.mode = 'smove'; d.s0 = st; d.r0 = r; return;
       }
-      U.pad = r;
+      V.selectPad(r);
       if (ex >= 0 && K.mouse.shift) { C.exec('drum.accent', { s: st, pad: r }); d.mode = 'none'; return; }
       if (ex >= 0) { d.mode = 'hit'; d.note = ex; d.v0 = p.notes[ex].v; return; }
       C.exec('drum.hit', { s: st, pad: r }, { merge: 'drag:' + d.t0 }); d.mode = 'paint'; d.row = r; d.seen = new Set([st]); M.liveNoteOn(U.track, 36 + r, 100); setTimeout(() => M.liveNoteOff(U.track, 36 + r), 120);

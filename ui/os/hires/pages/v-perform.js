@@ -165,8 +165,10 @@ V.perfRow = (ti, x, y, w, h, base) => {
   K.label('pf.padsl' + ti, x + 6, py + 8, 32, 'PADS', 'g4', 'small');
   for (let k = 0; k < 8; ++k) {
     const px = Math.round(x + 40 + (k % 4) * pw), ww = Math.round(pw) - 4, off = V.padOff(t, k), yy = py + (k >> 2) * 18;
-    K.button('pf.pm' + ti + '.' + k, px, yy, ww - 15, 16, { cmd: 'pad.mute', args: { t: ti, pad: k }, label: G.fit(V.padName(t, k), ww - 21, 'small'), icon: null, font: 'small', inkOff: off ? 'g7' : 'ink', on: false, face: off ? 'g9' : null });
-    K.button('pf.ps' + ti + '.' + k, px + ww - 14, yy, 14, 16, { cmd: 'pad.solo', args: { t: ti, pad: k }, label: 'S', icon: null, font: 'small', col: 'amber', ink: 'ink' });
+    const face=V.drumFace(t,k), icon=V.padBit(t,'padMute',k)?'mixMute':face.icon;
+    const room=ww-15-(icon?19:6), name=V.padName(t,k);
+    K.button('pf.pm' + ti + '.' + k, px, yy, ww - 15, 16, { cmd: 'pad.mute', args: { t: ti, pad: k }, label: G.fit(G.tw(name,'small')<=room?name:face.label,room,'small'), icon, font: 'small', inkOff: off ? 'g3' : 'ink', on: false, face: off ? 'g10' : null });
+    K.button('pf.ps' + ti + '.' + k, px + ww - 14, yy, 14, 16, { cmd: 'pad.solo', args: { t: ti, pad: k }, label: '', icon: 'mixSolo', col: 'amber', ink: 'ink' });
   }
 };
 

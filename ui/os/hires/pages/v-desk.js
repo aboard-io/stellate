@@ -26,8 +26,10 @@ V.padStripDraw = (t, p, x, y, w, h,source) => {
   const tr = M.song.tracks[t], st = V.padStrip(tr, p), col = G.TRACK[t % 8], sel = U.mix.sel && U.mix.sel.t === t && U.mix.sel.pad === p && U.track === t, A = { t, pad: p }, split = V.padSplit(tr, p);
   const {off,status} = V.padMix(tr, p);
   G.bevel(x, y, w, h, true, sel ? 'g13' : 'g11'); G.frame(x - 1, y - 1, w + 2, h + 2, sel ? 'ink' : 'g6');
-  G.fill(x + 1, y + 1, w - 2, 16, col + 'd'); G.fill(x + 1, y + 1, 3, 16, col);
-  K.elide('mx.pn' + t + '.' + p, x + 6, y + 9, w - 9, V.padShort(tr, p), off ? 'g6' : 'ink', 'small');
+  G.fill(x + 1, y + 1, w - 2, 16, off?'g10':sel?col:col+'l'); G.fill(x + 1, y + 1, 3, 16, col);
+  const face=V.drumFace(tr,p), ink=off?'g3':'ink', indent=face.icon?21:6;
+  if (face.icon) G.icon(face.icon,x+6,y+3,ink);
+  K.elide('mx.pn'+t+'.'+p,x+indent,y+9,w-indent-3,face.label,ink,'small');
   if (source?.key===t && source.keyPad===p) G.frame(x+1,y+1,w-2,16,'amber');
   K.region(x, y, w, 18, { id: 'mx.psel' + t + '.' + p, cursor: 'finger', cmd: 'pad.select', tip: V.padName(tr, p) + ' of ' + tr.name + (split ? ', on a strip of its own' : ', as it plays into the kit') + (status ? '. '+status : '') + '. Click to edit its insert', click: () => C.exec('pad.select', A) });
   // its one insert, where a track's inserts are; the EQ, the level and the sends row for row with a track's (v-mix.js)

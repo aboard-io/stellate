@@ -160,6 +160,7 @@ interface S88AppApi {
   /** the sound in front: the track's patch, or on a drum track the selected pad's */
   patch(): Patch;
   selectTrack(t: number): void;
+  selectPad(pad:number,openStrip?:boolean):void;
   /** a track's insert chain (an old song's single insert read as one) */
   inserts(tr: Track): Insert[];
   padName(tr: Track | null | undefined, k: number): string;

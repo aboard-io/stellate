@@ -77,7 +77,7 @@ function inserts(r, p) {
   const slot=U.mix.slot=clamp(U.mix.slot,0,Math.max(0,list.length-1)), it=list[slot];
   const badge=it && V.insertBadge(it);
   LO.trackHeader(b.x+2,b.y,b.w-4,26,{
-    owner:sel,col,icon:badge?.glyph || (sel.g!=null?'mixRoute':sel.pad!=null?'mDRUMS':undefined),
+    owner:sel,col,icon:badge?.glyph || (sel.g!=null?'mixRoute':sel.pad!=null?V.drumFace(M.song.tracks[t],sel.pad).icon || 'mDRUMS':undefined),
     line:badge?(it.on===0?'OFF  ':'')+(slot+1)+'  '+badge.name:'NO INSERTS',
     extra:it?[{id:'lo.mx.bypass',w:30,o:{cmd:'insert.bypass',args:insArgs(slot),label:'',col:'play',ink:'ink'}}]:[]
   });
@@ -197,10 +197,10 @@ function pads(r, p) {
   LO.trackHeader(b.x + 2, b.y, b.w - 4, 26);
   const box = { x: b.x + 2, y: b.y + 28, w: b.w - 4, h: b.h - 28 };
   if (!tr || tr.mode !== 3 || !Array.isArray(tr.kit)) { LO.form('lo.mx.pd', box, [{ text: 'A DRUMS TRACK HAS A STRIP FOR EACH PAD', col: 'g4' }]); return; }
-  const pd = U.mix.sel && U.mix.sel.t === t && U.mix.sel.pad != null ? U.mix.sel.pad : 0, A = { t, pad: pd }, st = V.padStrip(tr, pd), eqOn = (st.eq || {}).on !== 0, it = st.insert && st.insert.type !== 'OFF' ? st.insert : null;
+  const pd = U.pad, A = { t, pad: pd }, st = V.padStrip(tr, pd), eqOn = (st.eq || {}).on !== 0, it = st.insert && st.insert.type !== 'OFF' ? st.insert : null;
   const padBtn = (/** @type {number} */ k) => {
-    const {icon,status,off}=V.padMix(tr,k);
-    return B('pad.select', { t, pad: k }, V.padShort(tr,k), icon, { on:k===pd, col:'select', inkOff:off?'g5':'ink',
+    const {icon,status,off}=V.padMix(tr,k), face=V.drumFace(tr,k);
+    return B('pad.select', { t, pad: k }, face.label, icon || face.icon, { on:k===pd, col:'select', inkOff:off?'g5':'ink',
       tip:[V.padName(tr,k),status,V.padSplit(tr,k)?'On its own strip':''].filter(Boolean).join('. ') });
   };
   const rows = [

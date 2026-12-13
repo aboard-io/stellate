@@ -74,7 +74,7 @@ A.setSong = (json, name, o = {}) => {
   if (name) s.name = name;
   if (!s.tracks || !s.tracks.length) s.tracks = [M.newTrack(0)];
   Doc.load(s, { undoable: true, label: o.label || 'NEW SONG' });
-  U.track = Math.min(U.track, M.song.tracks.length - 1); U.pad = 0; U.roll.sel = [];
+  U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = [];
 };
 // replace the whole song without stopping (COMPOSE's MIX IN): playing, the engine takes it at the next bar, the
 // arrangement's place kept (replaceSong, docs/STELLATE88.md 34); one undo step, undone the same way
@@ -83,7 +83,7 @@ A.replaceSong = (json, label) => {
   if (!s.tracks || !s.tracks.length) return false;
   if (M.replaceSoon) M.replaceSoon();
   Doc.load(s, { undoable: true, label: label || 'SONG' });
-  U.track = Math.min(U.track, M.song.tracks.length - 1); U.pad = 0; U.roll.sel = [];
+  U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = [];
   return true;
 };
 // ======================================================================= the transport's statechart

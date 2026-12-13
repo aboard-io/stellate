@@ -168,12 +168,12 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `mixReverbLast` | 12, 24 | a fading series of reflections at the end of the chain | fx.reverbLast |
 | `mixPre` | 12, 24 | a send above the fader, independent of level | desk:230 |
 | `mixPost` | 12, 24 | a send below the fader, following level | desk:230 |
-| `mixMute` | 12, 24 | a crossed speaker to mute a strip | group.mute, shell:35, track.mute, kit:883 |
-| `mixSolo` | 12, 24 | headphones for hearing a track or group with the other solos | group.solo, shell:35, track.solo, kit:884 |
+| `mixMute` | 12, 24 | a crossed speaker to mute a strip | group.mute, shell:35, track.mute, cell.pad, pad.mute, kit:883 |
+| `mixSolo` | 12, 24 | headphones for hearing a track or group with the other solos | group.solo, shell:35, track.solo, pad.solo, kit:884 |
 | `mixSidechain` | 12, 24 | an arrow entering the top of an effect in the signal path | insert.key, drawn in v-mix, effects/duck.spl |
 | `mixThrough` | 12, 24 | a signal passing through an active effect | desk:71, insert.bypass |
 | `mixBypass` | 12, 24 | a path around a bypassed effect | insert.bypass, v-mix:30 |
-| `mixRoute` | 12, 24 | two tracks feeding a single group bus | desk:257, track.out, v-desk:75, lo-mix:80 |
+| `mixRoute` | 12, 24 | two tracks feeding a single group bus | desk:257, track.out, v-desk:77, lo-mix:80 |
 
 ## Drum pads
 
@@ -218,8 +218,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `noteHit` | 12, 24 | a drum pad struck by a stick | desk:74, drum.hit |
 | `noteVelocity` | 12, 24 | three rising bars for the strength of a hit | sel.velocity, drum.velocity |
 | `noteTie` | 12, 24 | two steps held together under one arc | step.tie, drawn in lo-notes |
-| `noteSlide` | 12, 24 | a glide from a low step to a high one | step.slide, v-notes:838, drawn in lo-notes |
-| `noteAccent` | 12, 24 | an accent mark for a stronger attack | drum.accent, step.accent, v-notes:839, drawn in lo-notes |
+| `noteSlide` | 12, 24 | a glide from a low step to a high one | step.slide, v-notes:837, drawn in lo-notes |
+| `noteAccent` | 12, 24 | an accent mark for a stronger attack | drum.accent, step.accent, v-notes:838, drawn in lo-notes |
 | `noteAccentAll` | 12, 24 | one accent across every pad on a step | drum.accentStep, drawn in v-notes |
 | `noteEmphasis` | 12, 24 | an accent above the tallest of three velocity bars | panels/accent.spl |
 | `noteDrift` | 12, 24 | two rows of beats with the second row sliding to the right | panels/drift.spl |
@@ -245,7 +245,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `jump` | 12, 24 | a lightning bolt: at once | audio.untrim, course.skip, perform.smooth |
 | `stairs` | 12 | a staircase: in steps | audio:22, paint.spread, paint-palette FROM THE COLOURS, perform.smooth, v-chip:100, v-chip:140, ... |
 | `scene` | 12, 16, 24 | a clapperboard: a scene | section.select, menu.scenes, design.genre.sec.fill, paint.move.draw, scene.launch, v-arrange:175, ... |
-| `mute` | 12, 24 | a loudspeaker with a red cross: silent | cell.pad, audio:21, drawn in v-arrange, drawn in lo-notes, drawn in lo-play |
+| `mute` | 12, 24 | a loudspeaker with a red cross: silent | cell.pad, audio:21, drawn in v-arrange |
 | `speaker` | 12, 24 | a loudspeaker and its sound: hear it | audio:24, course.hear, design.genre.listen, sound.audition, fm.slotHear, help.hear, ... |
 | `solo` | 12, 24 | headphones: hear this one alone | pad.solo |
 | `ruler` | 12, 24 | a wooden ruler: a straight line | audio:24, audio.select, audio.trim, loop.half, lane.tool, lane.line, ... |
@@ -436,25 +436,25 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `mg:EUCLID` | 12, 24 | five beads spaced evenly round a ring: a Euclidean rhythm | lo-notes:627, lessons/three.spl, songs/necklaces.spl |
-| `mg:GROOVE` | 12, 24 | a black record, its grooves catching the light: the groove of a genre | lo-notes:627 |
-| `mg:ARP` | 12, 24 | a harp: the notes of a chord one at a time | v-driver:161, lo-notes:627 |
-| `mg:PROGRESSION` | 12, 24 | a row of chord cards: a progression | lo-notes:627 |
-| `mg:ACID` | 12, 24 | the acid smiley: an acid line | lo-notes:627 |
-| `mg:THEME` | 12, 24 | a songbird: a theme to sing over the chords | lo-notes:627 |
-| `mg:FOLLOW` | 12, 24 | notes riding the chord line: transposes the notes to follow the chords | lo-notes:627 |
-| `mg:SCALE` | 12, 24 | a magnet: snaps the notes to the scale | lo-notes:627 |
-| `mg:CHORD` | 12, 24 | the chord: each note becomes a chord | lo-notes:627 |
-| `mg:HARMONY` | 12, 24 | two bells ringing together: a second voice a third away | lo-notes:627 |
-| `mg:STRUM` | 12, 24 | a plectrum: the chord strummed | lo-notes:627 |
-| `mg:OCTAVE` | 12, 24 | a ladder: up and down the octaves | lo-notes:627 |
-| `mg:SLIDE` | 12, 24 | the playground slide: slides and accents, acid style | lo-notes:627 |
-| `mg:VELOCITY` | 12, 24 | a hammer: how hard each note is struck | lo-notes:627 |
-| `mg:HUMANIZE` | 12, 24 | a person: loosened, like a human plays | lo-notes:627 |
-| `mg:THIN` | 12, 24 | scissors: drops notes at random | lo-notes:627 |
-| `mg:ROLL` | 12, 24 | two drumsticks side by side: notes into rolls | lo-notes:627 |
-| `mg:ECHO` | 12, 24 | a bouncing ball, each bounce smaller: notes echoed as notes | lo-notes:627, effects/echo.spl |
-| `mg:DEVELOP` | 12, 24 | a seedling in its pot: the theme develops | lo-notes:627 |
+| `mg:EUCLID` | 12, 24 | five beads spaced evenly round a ring: a Euclidean rhythm | lo-notes:623, lessons/three.spl, songs/necklaces.spl |
+| `mg:GROOVE` | 12, 24 | a black record, its grooves catching the light: the groove of a genre | lo-notes:623 |
+| `mg:ARP` | 12, 24 | a harp: the notes of a chord one at a time | v-driver:161, lo-notes:623 |
+| `mg:PROGRESSION` | 12, 24 | a row of chord cards: a progression | lo-notes:623 |
+| `mg:ACID` | 12, 24 | the acid smiley: an acid line | lo-notes:623 |
+| `mg:THEME` | 12, 24 | a songbird: a theme to sing over the chords | lo-notes:623 |
+| `mg:FOLLOW` | 12, 24 | notes riding the chord line: transposes the notes to follow the chords | lo-notes:623 |
+| `mg:SCALE` | 12, 24 | a magnet: snaps the notes to the scale | lo-notes:623 |
+| `mg:CHORD` | 12, 24 | the chord: each note becomes a chord | lo-notes:623 |
+| `mg:HARMONY` | 12, 24 | two bells ringing together: a second voice a third away | lo-notes:623 |
+| `mg:STRUM` | 12, 24 | a plectrum: the chord strummed | lo-notes:623 |
+| `mg:OCTAVE` | 12, 24 | a ladder: up and down the octaves | lo-notes:623 |
+| `mg:SLIDE` | 12, 24 | the playground slide: slides and accents, acid style | lo-notes:623 |
+| `mg:VELOCITY` | 12, 24 | a hammer: how hard each note is struck | lo-notes:623 |
+| `mg:HUMANIZE` | 12, 24 | a person: loosened, like a human plays | lo-notes:623 |
+| `mg:THIN` | 12, 24 | scissors: drops notes at random | lo-notes:623 |
+| `mg:ROLL` | 12, 24 | two drumsticks side by side: notes into rolls | lo-notes:623 |
+| `mg:ECHO` | 12, 24 | a bouncing ball, each bounce smaller: notes echoed as notes | lo-notes:623, effects/echo.spl |
+| `mg:DEVELOP` | 12, 24 | a seedling in its pot: the theme develops | lo-notes:623 |
 
 ## Other
 

@@ -21,8 +21,8 @@ G.setup(cv);
 // the pads of a track as a menu: mute (a column) and solo (the next); it stays open to set several
 V.padMenu = (id, x, y, t) => {
   const items = () => { const tr = M.song.tracks[t]; if (!tr || tr.mode !== 3) return []; const pads = [0, 1, 2, 3, 4, 5, 6, 7];
-    return pads.map(k => Object.assign(C.itemOpts('pad.mute', { t, pad: k }), { cmd: 'pad.mute', args: { t, pad: k }, label: V.padName(tr, k), icon: V.padBit(tr, 'padMute', k) ? 'padmute' : 'mDRUMS', col: V.padOff(tr, k) ? 'g7' : undefined }))
-      .concat(pads.map(k => Object.assign(C.itemOpts('pad.solo', { t, pad: k }), { cmd: 'pad.solo', args: { t, pad: k }, label: 'SOLO', icon: 'solo', col: V.padBit(tr, 'padSolo', k) ? 'ink' : 'g7', hint: V.padBit(tr, 'padSolo', k) ? 'ON' : '' }))); };
+    return pads.map(k => Object.assign(C.itemOpts('pad.mute', { t, pad: k }), { cmd: 'pad.mute', args: { t, pad: k }, label: V.padName(tr, k), icon: V.padBit(tr, 'padMute', k) ? 'mixMute' : V.drumFace(tr,k).icon || 'mDRUMS', col: V.padOff(tr, k) ? 'g7' : undefined }))
+      .concat(pads.map(k => Object.assign(C.itemOpts('pad.solo', { t, pad: k }), { cmd: 'pad.solo', args: { t, pad: k }, label: 'SOLO', icon: 'mixSolo', col: V.padBit(tr, 'padSolo', k) ? 'ink' : 'g7', hint: V.padBit(tr, 'padSolo', k) ? 'ON' : '' }))); };
   const open = () => { const list = items(); K.openMenu(id, x, y, 150, list, -1, i => { const it = list[i]; if (!it) return; C.exec(it.cmd, it.args); open(); }, 2, 'menu.pads'); };
   C.exec('menu.pads', { t, open });
 };

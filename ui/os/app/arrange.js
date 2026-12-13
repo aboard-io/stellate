@@ -352,7 +352,7 @@ C.defs('arrange', [
     gen: (c,r) => { const x = secArgs(c,r); return x && { k:x.k, t:rnd(r,c.s.tracks.length) }; },
     run: (c,a) => {
       openNotes(a.k,a.t,E.sceneOf(c.s,a.k)?.pats[a.t]);
-      if (a.pad!=null) U.pad=a.pad;
+      if (a.pad!=null) A.selectPad(a.pad);
       if (a.lane!=null) U.roll.lane=a.lane;
       if (U.lo?.on && (a.pad!=null || a.lane!=null))
         C.exec('lo.view',{page:'notes',v:a.pad!=null?'pattern':'lanes'});
