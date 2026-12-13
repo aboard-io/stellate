@@ -2148,6 +2148,37 @@ module.exports = (H, assert) => {
       });
     } finally { U.chords=old; }
   };
+  T['lo-res: chord palette, full-size keys, bass and quality follow the active chord'] = async () => {
+    const before=V.clone(M.song), old={...U.chords};
+    try {
+      await lores(async()=>{
+        C.exec('song.key',{value:0}); C.exec('song.scale',{value:'MINOR'});
+        C.exec('lo.card',{card:'chords'}); view('chords','seq');
+        U.chords.p=0; U.chords.sel=-1; U.lo.scr={}; H.frames(2);
+        const add=K.hits.find(h=>h.args?.kind==='chordAdd');
+        assert(add); tap(...H.center(add)); row('Eb MAJ');
+        const i=U.chords.sel, args={p:0,i}, ch=()=>M.song.progs[0].chords[i];
+        assert.strictEqual(ch().root,'Eb');
+        view('chords','chord'); H.frames(2);
+        for (let n=0;n<12;n++) {
+          const h=hit('rootk'+n);
+          assert(h.w>=26 && h.h>=26,'pitch '+n+' has a full touch target '+JSON.stringify([h.x,h.y,h.w,h.h,LO.R]));
+        }
+        const length=window.S88Doc.history.length;
+        tapId('rootk3'); assert.strictEqual(window.S88Doc.history.length,length);
+        tapId('rootk2.u'); assert.strictEqual(ch().root,'D'); V.undo(); H.frames(1);
+        U.lo.scr['lo.ch.c']={y:114,v:0}; H.frames(2);
+        const pick=cmd=>tap(...H.center(K.hits.find(h=>h.cmd===cmd && h.kind==='pick')));
+        pick('chord.q'); H.frames(1);
+        const items=LO.sheetDef(U.lo.sheet).items;
+        assert.strictEqual(items[0].head,'IN C MINOR');
+        assert.strictEqual(items.find(o=>o.label==='MIN').hint,'Eb Gb Bb');
+        row('MIN'); assert.strictEqual(ch().q,'MIN'); H.frames(1);
+        pick('chord.bass'); row('Bb'); assert.strictEqual(ch().bass,'Bb');
+        assert.strictEqual(LO.optsOf('chord.bass',args)[LO.getOf('chord.bass',args)].label,'Bb');
+      });
+    } finally { V.setSong(before); Object.assign(U.chords,old); }
+  };
   T['lo-res: by touch, a chord opened by a tap: DUPLICATE, what often comes next, DELETE'] = async () => {
     const before = json();
     await lores(async () => {

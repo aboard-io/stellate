@@ -1773,6 +1773,35 @@ module.exports = (H, assert) => {
       assert.strictEqual(ops[0].value.root,H.ROOTS[(pc+1)%12]);
     }
   };
+  T['chords: add and edit by note in the current scale without remapping quality indices'] = () => {
+    const before=V.clone(M.song), old={...U.chords};
+    const pick=label=>{
+      const i=K.menu.opts.findIndex(o=>o.label===label);
+      assert(i>=0,label); H.clickId('menu.'+i); H.frames(2);
+    };
+    try {
+      C.exec('song.key',{value:0}); C.exec('song.scale',{value:'MINOR'});
+      U.chords.p=0; U.chords.sel=-1; H.page('chords'); H.frames(2);
+      const list=()=>M.song.progs[0].chords, n=list().length;
+      H.clickId('ch.addend'); H.frames(2);
+      assert.strictEqual(list().length,n);
+      assert.strictEqual(K.menu.opts[0].label,'IN C MINOR');
+      assert.strictEqual(K.menu.opts.find(o=>o.label==='Eb MAJ').hint,'Eb G Bb');
+      pick('Eb MAJ');
+      assert.strictEqual(U.chords.sel,n); assert.strictEqual(list()[n].root,'Eb');
+      H.clickId('ch.q'); H.frames(2);
+      assert.strictEqual(K.menu.opts[0].label,'IN C MINOR');
+      assert.strictEqual(K.menu.opts.find(o=>o.label==='minor').hint,'Eb Gb Bb');
+      pick('minor'); assert.strictEqual(list()[n].q,'MIN');
+      const fit=window.S88App.chordFit(M.song,list()[n]);
+      assert.strictEqual(fit.detail,'Gb outside C MINOR');
+      assert(window.S88App.chordVoicing(M.song,list()[n],fit.tones).some(v=>v.startsWith('Gb')));
+      assert.deepStrictEqual(window.S88App.chordFit(M.song,{root:'C',q:'MIN',bass:'F#'}).outside,['F#']);
+      H.clickId('ch.add'); H.frames(2); pick('C MIN');
+      assert.strictEqual(list()[n+1].root,'C');
+      V.undo(); V.undo(); V.undo(); assert.strictEqual(list().length,n);
+    } finally { K.menu=null; V.setSong(before); Object.assign(U.chords,old); }
+  };
   T['chords: scale triads agree with the keyboard in every key and scale'] = () => {
     const H=window.S88Chords;
     for (const scale of M.SCALE_NAMES) for (let key=0;key<12;key++) {

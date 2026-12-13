@@ -339,28 +339,9 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   function chordKeyboard(tones,press,playing=[]) {
     // Reveal from the top of the keyboard after a tall picker folds away.
     if (revealId==='chordKeyboard') revealId='rootk0.u';
-    const active=new Set(playing.map(tone=>tone.pc));
-    const byPitch=new Map(tones.map(tone=>[tone.pc,tone]));
-    const names=window.S88Chords.rootNames(M.song);
     const h=84;
-    K.keyboard(5,y,W-10,h,{
-      base:0,nWhite:7,track:0,octaves:false,offScale:()=>false,down:()=>false,
-      guide(pc,cx,black) {
-        const tone=byPitch.get(pc);
-        if (active.has(pc)) G.fill(cx-7,y+4,14,5,'plus');
-        const width=black?26:40, mid=y+(black?25:66);
-        if (tone) G.fill(Math.round(cx-width/2),mid-12,width,24,tone.interval?'select':'amber');
-        K.elide('chord.name'+pc,cx-width/2,mid,width,tone?.name || names[pc],
-          tone?(tone.interval?'white':'ink'):(black?'g11':'g6'),'ui','center');
-      },
-      keyHit(key,x,yy,w,height,pc) {
-        const id='root'+key, tone=byPitch.get(pc);
-        const label=names[pc];
-        const tip=(tone?(tone.interval?tone.name+', chord tone. Set root to '+label:tone.name+', root. Hear chord'):'Set root to '+label)+(active.has(pc)?', playing':'');
-        const button=btn(id,tip,()=>press(pc),!!tone);
-        K.region(x,yy,w,height,{id,tip,cmd:tone?.interval===0?'chord.select':'chord.root',click:button.click});
-        mirror(id,x,w,height,button,yy);
-      }
+    K.chordKeyboard(5,y,W-10,h,tones,press,playing,(id,x,yy,w,height,tip,click,on)=>{
+      mirror(id,x,w,height,btn(id,tip,click,on),yy);
     });
     y+=h+4;
   }

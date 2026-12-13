@@ -14,6 +14,17 @@ const clamp = Host.clamp;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 V.add({ key: 'chords', name: 'CHORDS', icon: 'chord', tip: 'Edit the song\'s chord sequences', draw });
 
+// Adding a chord is a choice. Opening or dismissing the menu leaves
+// the sequence alone. The insert position belongs to the clicked button.
+/** @param {string} id @param {number} x @param {number} y @param {number} p @param {number} i @param {boolean} end */
+function addButton(id,x,y,p,i,end) {
+  K.menuButton(id,x,y,end?80:22,end?16:18,{
+    label:end?'CHORD':'',icon:'plus',primary:end,font:'small',menuW:200,
+    disabled:!C.can('chord.add',{p,i}),tip:end?'Add a chord at the end':'Add a chord after this one',
+    items:()=>window.S88App.chordAddItems(M.song,p,i).map(it=>
+      'head' in it?{sep:true,label:it.head}:{...it,icon:null})
+  });
+}
 // ======================================================================= the editor of one chord: a strip
 /** @param {number} x @param {number} y @param {number} w @returns {number} */
 V.chordEditor = (x, y, w) => {
@@ -24,11 +35,13 @@ V.chordEditor = (x, y, w) => {
   K.label('ch.name', f.take(76), y + 9, 74, H.name(ch, s), 'ink', 'head');
   K.pick('ch.deg', f.take(76), y, 76, 18, C.bind('chord.deg', A));
   if (ch.root) K.pick('ch.root', f.take(54), y, 54, 18, /** @type {PickOpts} */ (C.bind('chord.root', A, { cols: 2 })));
-  K.pick('ch.q', f.take(80), y, 80, 18, /** @type {PickOpts} */ (C.bind('chord.q', A, { cols: 3 })));
+  K.pick('ch.q', f.take(80), y, 80, 18, /** @type {PickOpts} */ (C.bind('chord.q', A, { menuW:260, short:(/** @type {number} */ v)=>H.QUALS[v],
+    opts:window.S88App.chordQualities(s,ch).map(o=>({...o,label:o.name})) })));
   K.pick('ch.inv', f.take(72), y, 72, 18, /** @type {PickOpts} */ (C.bind('chord.inv', A, { short: (/** @type {number} */ v) => ['ROOT', '1ST', '2ND', '3RD'][v] })));
   K.pick('ch.bass', f.take(70), y, 70, 18, C.bind('chord.bass', A, { label: 'BASS', cols: 2 }));
   K.field('ch.beats', f.take(84), y, 84, 18, C.bind('chord.beats', A, { label: 'BEATS' }));
-  for (const [id, cmd, args] of /** @type {[string, string, CommandArgs][]} */ ([['ch.add', 'chord.add', A], ['ch.dup', 'chord.dup', A], ['ch.del', 'chord.remove', A], ['ch.tdn', 'prog.transpose', { p, d: -1 }], ['ch.tup', 'prog.transpose', { p, d: 1 }], ['ch.x', 'chord.close', {}]]))
+  if (f.x+22<=x+w) addButton('ch.add',f.take(22),y,p,i,false);
+  for (const [id, cmd, args] of /** @type {[string, string, CommandArgs][]} */ ([['ch.dup', 'chord.dup', A], ['ch.del', 'chord.remove', A], ['ch.tdn', 'prog.transpose', { p, d: -1 }], ['ch.tup', 'prog.transpose', { p, d: 1 }], ['ch.x', 'chord.close', {}]]))
     if (f.x + 22 <= x + w) K.button(id, f.take(22), y, 22, 18, { cmd, args, label: '' });
   // what usually comes next
   const g = K.flow(x, y + 22, 3);
@@ -106,7 +119,7 @@ function draw(r) {
   K.button('ch.scl', ex + ew - 80 - 6 - 30, y, 30, 16, { cmd: 'tuning.import', args: { where: 'song' }, label: 'SCL', icon: null, font: 'small' });
   K.button('ch.circle',ex+ew-376,y,90,16,{cmd:'chords.circle',label:U.chords.circle?'VOICES':'FIFTHS',font:'small'});
   K.elide('ch.seq', ex, y + 6, Math.min(300, ew - 386), pr.name + ' · ' + pr.chords.length + ' CHORDS · ' + Math.round(pr.chords.reduce((a, q) => a + q.beats, 0) / 4 * 10) / 10 + ' BARS', 'g3', 'small');
-  K.button('ch.addend', ex + ew - 80, y, 80, 16, { cmd: 'chord.add', args: { p, i: pr.chords.length - 1 }, label: 'CHORD', primary: true, font: 'small' });
+  addButton('ch.addend',ex+ew-80,y,p,pr.chords.length-1,true);
   y += 20;
   const by = y, bh = 40, playing = window.S88App.playingChord(p);
   G.well(ex, by, ew, bh, 'well2');
@@ -132,13 +145,13 @@ function draw(r) {
   // the keyboard: each chord's notes, voice-led, and how the voices move from one to the next
   const selected = pr.chords[U.chords.sel];
   if (selected) {
-    const notes = H.spell(selected, s, 60), root = M.chordPcs(selected)?.root;
+    const fit=window.S88App.chordFit(s,selected), notes=window.S88App.chordVoicing(s,selected,fit.tones);
     G.fill(ex, y + 2, 10, 11, 'amber');
     G.frame(ex + 2, y + 4, 6, 7, 'ink');
-    K.label('ch.rootName', ex + 13, y + 8, 74, 'ROOT ' + (root == null ? '?' : H.ROOTS[root]), 'ink', 'small');
+    K.label('ch.rootName', ex + 13, y + 8, 74, 'ROOT ' + (fit.tones[0]?.name || '?'), 'ink', 'small');
     G.fill(ex + 85, y + 2, 10, 11, 'select');
     G.fill(ex + 88, y + 6, 4, 4, 'white');
-    K.elide('ch.voicing', ex + 100, y + 8, ew - 100, 'OTHER TONES      LOW TO HIGH   ' + notes.map(n => M.noteName(n)).join('  ') + '      LIT KEYS ARE SOUNDING', 'ink', 'small');
+    K.elide('ch.voicing', ex + 100, y + 8, ew - 100, 'LOW TO HIGH   ' + notes.join('  ') + '      ' + fit.detail, 'ink', 'small');
     y += 18;
   }
   const ky = y, kh = c.y + c.h - 6 - ky, lo = 36, hi = 84, rows = hi - lo, rh = kh / rows, kw = 22;

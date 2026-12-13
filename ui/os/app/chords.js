@@ -14,6 +14,57 @@ const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.flo
 const PS = (/** @type {Song} */ s) => s.progs;
 const progIdx = (/** @type {Song} */ s, /** @type {string | null | undefined} */ id) => Math.max(0, PS(s).findIndex(x => x.id === id));
 A.progOfScene = (s, sc) => PS(s)[progIdx(s, sc && sc.prog)] || PS(s)[0];
+// Share pitch spelling, membership and command order across both displays
+// and the studio. A slash bass can be outside even when the triad fits.
+A.chordFit=(s,ch)=>{
+  const key={key:s.key??0,scale:s.scale||'MAJOR'};
+  const pc=M.chordPcs(ch,key.key,key.scale), names=H.rootNames(key);
+  const root=ch.root && !ch.tr?ch.root:pc && names[pc.root];
+  const tones=root?M.chordKeys({root,q:pc?.q},s):[];
+  const outside=tones.filter(t=>!M.inScale(t.pc,key)).map(t=>t.name);
+  if (ch.bass && pc && !M.inScale(pc.bass,key) && !tones.some(t=>t.pc===pc.bass))
+    outside.push(ch.tr?names[pc.bass]:ch.bass);
+  const scale=names[key.key]+' '+key.scale;
+  const detail=outside.length?outside.join(', ')+' outside '+scale:'All notes in '+scale;
+  return {tones,notes:tones.map(t=>t.name).join(' '),outside,scale,detail};
+};
+A.chordVoicing=(s,ch,tones)=>H.spell(ch,s,60).map(n=>
+  H.noteName(n,s,tones.find(t=>t.pc===n%12)?.name));
+A.pressChordKey=(p,i,pc)=>{
+  const ch=M.song.progs[p]?.chords[i];
+  if (!ch) return;
+  if (pc===M.chordPcs(ch)?.root) C.exec('chord.select',{p,i});
+  else C.exec('chord.root',{p,i,value:(pc-(ch.tr||0)+12)%12});
+};
+// Keep quality indices stable for SPL, wheel editing and saved commands.
+A.chordQualities=(s,ch)=>H.QUALS.map(label=>{
+  const {notes,outside,scale}=A.chordFit(s,{...ch,q:label});
+  const name=H.qualityName(label), group=outside.length?'OUTSIDE '+scale:'IN '+scale;
+  const tip=name+', '+notes+', '+(outside.length?outside.join(', ')+' outside '+scale:'in '+scale);
+  return {label,name,hint:notes,group,tip,firstGroup:!outside.length,outside:!!outside.length};
+});
+A.chordPalette=s=>{
+  const triads=H.scaleTriads(s), roots=H.rootNames(s).map(root=>({root,q:'MAJ'}));
+  return [...triads,...roots].map(({root,q},i)=>{
+    const chord={root,q,inv:0,beats:4}, hint=A.chordFit(s,chord).notes;
+    return {inKey:i<triads.length,label:root+' '+q,hint,tip:root+' '+H.qualityName(q)+', '+hint,chord};
+  });
+};
+A.chordAddItems=(s,p,i)=>{
+  const items=/** @type {ReturnType<S88AppApi['chordAddItems']>} */ ([]);
+  const seen=new Set();
+  let last;
+  for (const {inKey,label,hint,tip,chord} of A.chordPalette(s)) {
+    if (seen.has(label)) continue;
+    seen.add(label);
+    if (last!==inKey) {
+      items.push({head:inKey?'IN '+H.rootNames(s)[s.key??0]+' '+(s.scale||'MAJOR'):'MORE MAJOR CHORDS'});
+      last=inKey;
+    }
+    items.push({label,hint,tip,cmd:'chord.add',args:{p,i,chord}});
+  }
+  return items;
+};
 A.playingChord = p => {
   const st = M.status, i = st?.chordIndex ?? -1;
   return A.playing() && st?.chordProg === p && M.song.progs[p]?.chords[i] ? i : -1;
@@ -154,7 +205,7 @@ C.defs('global', [
   { id: 'chord.bass', get: (c, a) => { const b = (PS(c.s)[a.p].chords[a.i] || {}).bass; return b ? H.rootPc({root:b},c.s) : -1; }, opts: (c,a) => /** @type {{ label: string, tip?: string, value: number }[]} */ ([{ label: '—', tip: 'No bass note', value: -1 }]).concat(H.rootNames(c.s,PS(c.s)[a.p]?.chords[a.i]?.bass).map((n, k) => ({ label: n, value: k }))), args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'BASS NOTE', noIcon: 'a choice', requires: ['chords.chord'], tip: 'A bass note under the chord (a slash chord), or none', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 13) - 1 }) : null; }, run: (c, a) => setChord(c, a, { bass: a.value >= 0 ? H.rootNames(c.s,PS(c.s)[a.p].chords[a.i].bass)[a.value] : '' }) },
   { id: 'chord.beats', args: { beats: 'int?', i: 'int', p: 'int', value: 'int?' }, get: (c, a) => ((PS(c.s)[a.p].chords[a.i] || {}).beats || 0) | 0, range: { min: 1, max: 64, step: 1, def: 4 }, writes: ['progs', 'prog'], label: 'CHORD LENGTH', noIcon: 'a drag', requires: ['chords.chord'], tip: 'How many beats the chord lasts', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { beats: 1 + rnd(r, 16) }) : null; },
     run: (c, a) => { const b = clamp(Math.round(a.value != null ? a.value : a.beats), 1, 64); return PS(c.s)[a.p].chords[a.i].beats === b ? [] : sync(c.s, [O.set(CP(a.p, a.i).concat('beats'), b)]); } },
-  { id: 'chord.add', args: { i: 'int', p: 'int' }, label: 'ADD A CHORD', icon: 'plus', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length < 512 && (a.i == null || (a.i >= -1 && a.i < PS(c.s)[a.p].chords.length)) /* (not past the sequence's end: one shortened since, by a band path) */, tip: 'Add a chord after this one', gen: (c, r) => { const x = progArgs(c, r); return Object.assign(x, { i: PS(c.s)[x.p].chords.length - 1 }); },
+  { id: 'chord.add', args: { i: 'int', p: 'int', chord: 'obj?' }, label: 'ADD A CHORD', icon: 'plus', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length < 512 && (a.i == null || (a.i >= -1 && a.i < PS(c.s)[a.p].chords.length)) /* (not past the sequence's end: one shortened since, by a band path) */, tip: 'Add a chord after this one', gen: (c, r) => { const x = progArgs(c, r); return Object.assign(x, { i: PS(c.s)[x.p].chords.length - 1 }); },
     run: (c, a) => { const chs = PS(c.s)[a.p].chords, prev = chs[a.i], ch = a.chord || (prev ? H.suggest(prev, c.s)[0] : { deg: 'I', q: H.diatonic('I', c.s), inv: 0, beats: 4 }), at = (a.i == null ? chs.length - 1 : a.i) + 1; U.chords.p = a.p; U.chords.sel = at; hear(ch, c.s); return sync(c.s, [O.insert(CP(a.p), at, ch)]); } },
   { id: 'chord.suggest', args: { chord: 'obj', i: 'int', p: 'int' }, label: 'WHAT COMES NEXT', icon: 'star', when: (c, a) => okChord(c, a) && !!a.chord, tip: (c, a) => a.chord ? 'Add ' + H.name(a.chord, c.s) + ' after this one' : '', gen: (c, r) => { const x = chordArgs(c, r); if (!x) return null; const sg = H.suggest(PS(c.s)[x.p].chords[x.i], c.s); return Object.assign(x, { chord: sg[rnd(r, sg.length)] }); },
     run: (c, a) => /** @type {RunnableCommand} */ (C.get('chord.add')).run(c, a) },

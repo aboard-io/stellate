@@ -745,6 +745,12 @@ interface S88AppApi {
   channel: BlocksChannel;
   // (chords.js)
   /** the chord library: the song's genres' sequences first (captions between), then the general */
+  chordVoicing(s:Song,ch:ChordLike,tones:ReturnType<S88Model['chordKeys']>):string[];
+  pressChordKey(p:number,i:number,pc:number):void;
+  chordFit(s:Song,ch:ChordLike):{notes:string;outside:string[];scale:string;detail:string;tones:ReturnType<S88Model['chordKeys']>};
+  chordQualities(s:Song,ch:ChordLike):{label:string;group:string;hint:string;tip:string;name:string;firstGroup:boolean;outside:boolean}[];
+  chordPalette(s:Song):{inKey:boolean;label:string;hint:string;tip:string;chord:Chord}[];
+  chordAddItems(s:Song,p:number,i:number):({head:string}|{label:string;hint:string;tip:string;cmd:string;args:{p:number;i:number;chord:Chord}})[];
   chordLib(s: Song): ChordLibRow[];
   /** who follows the chords, said when one changes */
   followers(s: Song): string;

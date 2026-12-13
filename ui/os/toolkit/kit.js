@@ -114,6 +114,33 @@ K.keyboard = (x0,y,w,h,{base,nWhite,track,down,guide,keyHit,zones=()=>[],offScal
   }
   for (const [x, n] of blacks) { const on = down(n), zk = on ? zones(n) : []; G.fill(x, y, kw * 0.64, h * blackFraction, on ? G.TRACK[(zk.length ? zk[0].t : track) % 8] : 'ink'); G.fill(x + 1, y + h * blackFraction - 3, kw * 0.64 - 2, 2, on ? 'white' : 'g4'); mark?.(n, x, kw * 0.64); dot?.(n, x, kw * 0.64, y + 12, 'white'); guide(n, x + kw * 0.32, true); if (x >= x0) keyHit('k' + n, x, y, kw * 0.64, h * blackFraction, n); }
 };
+// Keep selected tones distinct from the chord currently sounding.
+K.chordKeyboard=(x,y,w,h,tones,press,playing,mirror)=>{
+  const blackHeight=Math.min(h*0.6,h-28);
+  const active=new Set(playing.map(tone=>tone.pc));
+  const byPitch=new Map(tones.map(tone=>[tone.pc,tone]));
+  const names=window.S88Chords.rootNames(window.S88.song);
+  K.keyboard(x,y,w,h,{blackFraction:blackHeight/h,
+    base:0,nWhite:7,track:0,octaves:false,offScale:()=>false,down:()=>false,
+    guide(pc,cx,black) {
+      const tone=byPitch.get(pc);
+      if (active.has(pc)) G.fill(cx-7,y+1,14,4,'plus');
+      const width=Math.min(black?26:40,Math.floor(w/7*(black?0.64:1))-1), mid=y+Math.round(black?blackHeight/2+1:(h+blackHeight)/2-1);
+      if (tone) G.fill(Math.round(cx-width/2),mid-12,width,24,tone.interval?'select':'amber');
+      K.elide('chord.name'+pc,cx-width/2,mid,width,tone?.name || names[pc],
+        tone?(tone.interval?'white':'ink'):(black?'g11':'g6'),'ui','center');
+    },
+    keyHit(key,x,yy,w,height,pc,vy,vh,main) {
+      const id='root'+key, tone=byPitch.get(pc);
+      const label=names[pc];
+      const tip=(tone?(tone.interval?tone.name+', chord tone. Set root to '+label:tone.name+', root. Hear chord'):'Set root to '+label)+(active.has(pc)?', playing':'');
+      const click=()=>press(pc);
+      // A white key's narrow neck extends its full-width touch target below.
+      K.region(x,yy,w,height,{id,tip,small:!!main,cmd:tone?.interval===0?'chord.select':'chord.root',click});
+      mirror?.(id,x,yy,w,height,tip,click,!!tone);
+    }
+  });
+};
 // a thing chosen (a frame, a route, a tab of operators): two pixels of amber round it
 K.selFrame = (x, y, w, h) => G.frame(x - 1, y - 1, w + 2, h + 2, 'amber', 2);
 
@@ -602,7 +629,12 @@ K.groupRows = (/** @type {MenuOpt[]} */ opts) => {
   const gOf = op => typeof op === 'object' && op ? op.group : undefined;
   if (!opts.some(op => gOf(op))) return null;
   /** @type {string[]} */ const order = [];
-  opts.forEach(op => { const g = gOf(op) || ''; if (!order.includes(g)) order.push(g); });
+  for (const op of opts) {
+    const g=gOf(op)||'';
+    if (order.includes(g)) continue;
+    if (typeof op==='object' && op?.firstGroup) order.unshift(g);
+    else order.push(g);
+  }
   /** @type {MenuItem[]} */ const rows = []; /** @type {number[]} */ const map = [];
   for (const g of order) {
     if (g) { rows.push({ sep: true, label: g }); map.push(-1); }

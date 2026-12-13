@@ -206,6 +206,12 @@ note. Changing the key updates the choices and keeps existing chords intact.
 During playback, green marks show the current chord on both keyboards.
 You can edit a different chord while the play marker moves.
 
+In the full editor, open **Chords** and tap **Add a chord** to put a
+chord at the end. To insert one in the middle, open the chord just before
+the gap and tap **Add after**. Both menus list the chords in your key
+first. Tap the amber key to hear your choice or another key to move
+the root. **Bass** changes the lowest note while keeping the root.
+
 **Separate the chords.** New sections share chords with the section you
 started from. **Chords** lists the sections that will change together.
 Tap **Separate chords** to keep a copy just for this section. Try changing

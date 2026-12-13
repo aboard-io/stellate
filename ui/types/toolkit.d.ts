@@ -298,7 +298,7 @@ interface RegionOpts {
   spots?: () => number[][];
   /** a scroll host's: the list it scrolls takes a drag that starts on a control in it */
   clipTo?: (o: Region) => void;
-  /** LO-RES: cut to the list it is in */
+  /** LO-RES: clipped by a list or an extension of a full-size target */
   small?: boolean;
 }
 /** a region as registered: where it is and its layer (0 the screen, 1 a menu, 2 a dialog) */
@@ -343,7 +343,7 @@ interface MenuItem {
   leads?: string[] | null;
   short?: string;
   /** a pop-up's option: the heading it is listed under (K.groupRows) */
-  group?: string;
+  group?: string; firstGroup?: boolean;
 }
 type MenuOpt = string | MenuItem;
 /** the menu open (K.menu) */
@@ -602,6 +602,8 @@ interface S88KitApi {
   laneCurve(math:Pick<NotesParts,'heldVals'|'shapedAt'>,l:Lane,x:number,y:number,stepWidth:number,height:number):void;
   studioStyles():Promise<unknown>;
   studio(slug:string,title:string,invalidate:()=>void,endGesture:()=>void,stepLengths?:number[]):StudioSurface;
+  chordKeyboard(x:number,y:number,w:number,h:number,tones:ReturnType<S88Model['chordKeys']>,press:(pc:number)=>void,
+    playing:ReturnType<S88Model['chordKeys']>,mirror?:(id:string,x:number,y:number,w:number,h:number,tip:string,click:()=>void,on:boolean)=>void):void;
   keyboard(x:number,y:number,w:number,h:number,options:{
     base:number,nWhite:number,track:number,octaves?:boolean,blackFraction?:number,down:(n:number)=>boolean,
     guide:(n:number,cx:number,black:boolean)=>void,

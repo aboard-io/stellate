@@ -678,42 +678,34 @@ window.studioReady=(async () => {
       surface.closePicker();
       chord=chords.length;
       M.start();
-      C.exec('chord.add',{...args,chord:{...choice,inv:0,beats:4}});
+      C.exec('chord.add',{...args,chord:choice});
     };
     row([btn('addChord','Add chord',()=>open||all?surface.closePicker():surface.togglePicker('addChord'),
       open||all,!C.can('chord.add',args),{icon:'plus',help:'Choose a chord in '+keyLabel()})]);
     if (!open && !all) return;
-    const triads=H.scaleTriads(song);
+    const palette=A.chordPalette(song), triads=palette.filter(o=>o.inKey);
     if (open && triads.length) {
       text('In '+keyLabel()+' / tap to add and hear');
-      const choices=triads.map((c,i)=>{
-        const notes=M.chordKeys(c,song).map(n=>n.name).join(' ');
-        return btn('addChord'+i,c.root+' '+c.q,()=>add(c),null,false,
-          {detail:notes,tip:c.root+' '+H.qualityName(c.q)+', '+notes});
-      });
+      const choices=triads.map(({label,chord,hint,tip},i)=>
+        btn('addChord'+i,label,()=>add(chord),null,false,{detail:hint,tip}));
       choices.push(btn('allRoots','All roots',()=>surface.togglePicker('allRoots'),null,false,{icon:'piano',font:'small'}));
       grid(choices,4,38);
     } else {
       text('Choose any root. Change Quality below the keys.');
-      grid(H.rootNames(song).map((root,i)=>btn('anyRoot'+i,root,()=>add({root,q:'MAJ'}))),6,38);
+      grid(palette.filter(o=>!o.inKey).map(({chord,tip},i)=>btn('anyRoot'+i,chord.root,()=>add(chord),null,false,{tip})),6,38);
       if (triads.length) row([btn('inKey','In '+keyLabel(),()=>surface.togglePicker('addChord'),null,false,{icon:'left'})]);
     }
   }
-  function qualityPicker(c,p,i,song,tones) {
+  function qualityPicker(c,p,i,song,{scale,detail}) {
     const open=surface.picked('quality');
-    const outside=keys=>keys.filter(tone=>!M.inScale(tone.pc,song)).map(tone=>tone.name);
-    const other=outside(tones), scale=keyLabel();
-    const detail=other.length?other.join(', ')+' outside '+scale:'All notes in '+scale;
     const label='Quality   '+H.qualityName(c.q);
     row([btn('quality',label,()=>surface.togglePicker('quality'),open,false,
       {detail,tip:label+', '+detail})],40);
     if (!open) return;
     const inside=[],borrowed=[];
-    for (const [value,q] of H.QUALS.entries()) {
-      const keys=M.chordKeys({...c,q},song), extra=outside(keys);
-      const name=H.qualityName(q), notes=keys.map(k=>k.name).join(' ');
-      const tip=name+', '+notes+', '+(extra.length?extra.join(', ')+' outside '+scale:'in '+scale);
-      const choices=extra.length?borrowed:inside;
+    for (const [value,option] of A.chordQualities(song,c).entries()) {
+      const {label:q,name,tip,hint:notes,outside}=option;
+      const choices=outside?borrowed:inside;
       choices.push(btn('quality'+value,name,()=>{
         surface.closePicker();
         M.start();
@@ -749,14 +741,13 @@ window.studioReady=(async () => {
     chordChoices(song,p,chords);
     const c=chords[chord],i=chord;
     if (!c) return;
-    const tones=M.chordKeys(c,song);
+    const fit=A.chordFit(song,c), {tones}=fit;
     text(live?'Green follows playback. Tap amber to hear your chord.':'Tap amber to hear the chord. Tap another root to move it.');
     surface.chordKeyboard(tones,pc=>{
       M.start(); surface.closePicker();
-      if (pc===tones[0]?.pc) C.exec('chord.select',{p,i});
-      else C.exec('chord.root',{p,i,value:(pc-(c.tr||0)+12)%12});
+      A.pressChordKey(p,i,pc);
     },live?M.chordKeys(live,song):[]);
-    qualityPicker(c,p,i,song,tones);
+    qualityPicker(c,p,i,song,fit);
     row([{id:'beats',label:'Beats',min:1,max:64,get:()=>c.beats,set:value=>C.exec('chord.beats',{p,i,value})},btn('deleteChord','Remove chord',()=>C.exec('chord.remove',{p,i}),null,false,{icon:'trash'})]);
   }
   let envIndex=0;

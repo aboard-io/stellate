@@ -87,8 +87,8 @@ H.rootNames=(s,current)=>{
   if (current) names[H.rootPc({root:current},s)]=current;
   return names;
 };
-H.noteName=(n,s)=>{
-  const name=signatureNames(s)[((n%12)+12)%12];
+H.noteName=(n,s,spelling)=>{
+  const name=spelling || signatureNames(s)[((n%12)+12)%12];
   const octave=Math.floor(n/12)-1+(name==='Cb'?1:name==='B#'?-1:0);
   return name+octave;
 };

@@ -28,7 +28,7 @@ The [SPL icon picker](../ui/spl/studios/README.md) groups the six studio drawing
 
 [Acid](../ui/spl/studios/acid.spl) runs from one SPL file on the phone and in the desktop web player. [Studio authoring](../ui/spl/studios/README.md) covers the first layout.
 
-[Acid controls](../tests/acid-controls.mjs) cover pitch stripes, restoring rests, mute and solo, the filter and volume envelopes, and recording filter depth. [Chord checks](../tests/acid-chords.mjs) exercise in-key triads, note spellings and the Quality menu. [Editor tests](../tests/ui/kernel.js) check that the root and bass retain their pitch across spellings.
+[Acid controls](../tests/acid-controls.mjs) cover pitch stripes, restoring rests, mute and solo, the filter and volume envelopes, and recording filter depth. [Chord checks](../tests/acid-chords.mjs) exercise in-key triads, note spellings and the Quality menu. [Editor tests](../tests/ui/kernel.js) cover the same choices in the full editor. [Touch tests](../tests/ui/lores.js) check all twelve keys at 320 × 200 and verify the bass pitch in a flat key.
 
 [Pulse](../ui/spl/studios/pulse.spl) uses the same player with a single drum part. Its SPL file declares the hit, accent, velocity and swing controls. [Studio tests](../tests/studio-app.mjs) exercise menu launch and Script preview. [Phone tests](../tests/pulse-phone.mjs) cover standalone editing and draft isolation.
 

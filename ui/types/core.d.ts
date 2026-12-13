@@ -536,7 +536,7 @@ interface S88ChordsApi {
   /** the chord's root pitch class in a song */
   rootPc(ch: ChordLike, s: KeyScale): number;
   rootNames(s:KeyScale,current?:string):string[];
-  noteName(n:number,s:KeyScale):string;
+  noteName(n:number,s:KeyScale,spelling?:string):string;
   /** the quality the degree has in the key */
   diatonic(deg: string, s: KeyScale): string;
   scaleTriads(s:KeyScale):{root:string,q:string}[];
