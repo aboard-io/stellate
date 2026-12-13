@@ -857,7 +857,7 @@ int Studio::keepLoop(int k, int t, int bar) {
     if (t < 0 || t >= int(doc["tracks"].size()) || doc["tracks"][size_t(t)]["mode"].integer(0) != MODE_AUDIO) return -1;
     std::vector<float> x;
     double steps = 0;
-    if (!eng->loopCopy(k, x, steps) || steps <= 0) return -1;
+    if (!eng->loopCopy(k, x, steps, true) || steps <= 0) return -1;
     const size_t frames = x.size() / 2;
     const double sr = eng->sampleRate(), bpm = std::clamp(steps / 4 * 60 / (double(frames) / sr), 20.0, 300.0); // (the tempo its bars were played at)
     const int id = addTake(toTake(x.data(), frames, 2, sr), "LOOP " + std::to_string(k + 1), bpm);
@@ -1217,6 +1217,8 @@ std::string Studio::statusJson(bool withTape) const {
         o += ",\"pos\":"; num(l.pos);
         o += ",\"level\":"; num(std::round(l.level * 100));
         o += ",\"fade\":"; num(std::round(l.fade * 100));
+        o += ",\"generation\":"; o += std::to_string(l.generation);
+        o += ",\"copyPeak\":"; num(l.copyPeak);
         o += ",\"inputPeak\":"; num(l.inputPeak);
         o += ",\"peak\":"; num(l.peak);
         o += ",\"track\":"; num(l.track);

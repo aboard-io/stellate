@@ -6,7 +6,7 @@
 
 namespace s88 {
 
-const char* const LOOP_ACT_NAMES[LA_COUNT] = { "REC", "PLAY", "DUB", "STOP", "CYCLE", "UNDO", "REDO", "CLEAR", "HALF", "DOUBLE", "REVERSE" };
+const char* const LOOP_ACT_NAMES[LA_COUNT] = { "REC", "PLAY", "DUB", "STOP", "CYCLE", "UNDO", "REDO", "CLEAR", "HALF", "DOUBLE", "REVERSE", "ORIGINAL" };
 const char* const LOOP_STATE_NAMES[6] = { "EMPTY", "ARMED", "REC", "PLAY", "DUB", "STOP" };
 
 int loopActIndex(const char* name) {
@@ -30,6 +30,7 @@ void Looper::setBuffers(int k, void* mem, long cap) {
     l.undo = l.buf + 2 * cap;
     l.touched = reinterpret_cast<uint64_t*>(l.buf + 4 * cap);
     l.cap = cap;
+    l.memory.attach(reinterpret_cast<int16_t*>(l.touched + loopUndoLayers * l.words()), cap);
     l.state = LP_EMPTY; l.pend = -1; l.len = 0; l.steps = 0; l.job = -1;
     l.rev = l.free = l.oneBar = l.waitStart = false;
     resetUndo(l, false);
@@ -38,6 +39,7 @@ void Looper::setBuffers(int k, void* mem, long cap) {
 // the UNDO stack emptied: as many layer slots as fit the undo buffer at this length (8 at most); base: UNDO under them
 // empties the loop (the first recording)
 void Looper::resetUndo(Loop& l, bool base) {
+    l.memory.reset();
     l.nSlots = int(std::clamp(l.len > 0 ? l.cap / l.len : 1L, 1L, long(loopUndoLayers)));
     l.lay0 = l.nApplied = l.nRedo = l.dubSlot = l.jobSlot = 0;
     l.baseOn = base; l.baseUndone = false;
@@ -73,6 +75,7 @@ bool Looper::active() const {
 // a new layer on the stack (the layers taken off are gone; the stack full, its oldest goes, and with it the way back
 // to the first recording)
 void Looper::startDub(Loop& l) {
+    l.memory.reset();
     l.nRedo = 0; l.baseUndone = false;
     if (l.nApplied >= l.nSlots) { l.lay0 = (l.lay0 + 1) % l.nSlots; --l.nApplied; l.baseOn = false; }
     l.dubSlot = (l.lay0 + l.nApplied) % l.nSlots;
@@ -154,7 +157,9 @@ bool Looper::act(int k, int a, bool playing, bool canFree, double sr, bool inter
         if (l.state == LP_PLAY) { if (playing) l.pend = LP_STOP; else l.state = LP_STOP; }
         else if (l.state == LP_STOP) l.pend = -1;
         return false;
+    case LA_ORIGINAL: l.memory.reset(); return false;
     case LA_UNDO:
+        l.memory.reset();
         if (l.state == LP_DUB) { l.state = LP_PLAY; ++l.ver; }
         if (l.job >= 0 || !has) return false;
         if (l.nApplied > 0) { --l.nApplied; ++l.nRedo; l.jobSlot = (l.lay0 + l.nApplied) % l.nSlots; l.job = 0; }
@@ -162,6 +167,7 @@ bool Looper::act(int k, int a, bool playing, bool canFree, double sr, bool inter
         flags(l);
         return false;
     case LA_REDO:
+        l.memory.reset();
         if (l.job >= 0 || l.len <= 0) return false;
         if (l.baseUndone) { if (l.state != LP_EMPTY) return false; l.baseUndone = false; l.state = LP_PLAY; ++l.ver; }
         else if (l.nRedo > 0 && has) { l.jobSlot = (l.lay0 + l.nApplied) % l.nSlots; ++l.nApplied; --l.nRedo; l.job = 0; }
@@ -266,6 +272,8 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
                 l.state = LP_PLAY; l.pend = -1; ++l.ver;
             }
         }
+        if (!bus.active && l.memory.generation) l.memory.reset();
+        if (!c.playing || !bus.active || l.state != LP_PLAY || l.job >= 0) l.memory.interrupt();
         if (l.job >= 0) runJob(l);
         float pk = 0, input = 0;
         float* oL = outL[k];
@@ -334,6 +342,8 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
             const double p = c.p0 + double(i) / c.sps;
             double q = std::fmod(p - l.start16, l.steps);
             if (q < 0) q += l.steps;
+            if (bus.active && l.state == LP_PLAY && l.job < 0)
+                l.memory.tick(bus.digital, l.buf, l.len, q / l.steps, 1 / (c.sps * l.steps), c.sr);
             double f = q / l.steps * double(l.len);
             if (std::fabs(f - std::round(f)) < 1e-6) f = std::round(f);
             if (l.rev) { f = double(l.len - 1) - f; if (f < 0) f += double(l.len); }
@@ -341,8 +351,15 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
             if (f0 >= l.len) f0 = l.len - 1;
             const long f1 = f0 + 1 < l.len ? f0 + 1 : 0;
             const float fr = float(f - double(f0));
-            const float vl = f16(l.buf[2 * f0]) + (f16(l.buf[2 * f1]) - f16(l.buf[2 * f0])) * fr;
-            const float vr = f16(l.buf[2 * f0 + 1]) + (f16(l.buf[2 * f1 + 1]) - f16(l.buf[2 * f0 + 1])) * fr;
+            const auto read = [&](int channel) {
+                const auto sample = [&](long frame) {
+                    return f16(l.memory.read(l.buf, l.len, frame, channel, bus.digital.listen));
+                };
+                const float a = sample(f0);
+                return a + (sample(f1) - a) * fr;
+            };
+            const float gain = l.memory.gain(bus.digital.listen);
+            const float vl = read(0) * gain, vr = read(1) * gain;
             if (!bus.silent && !bus.monitor) {
                 oL[i] += vl * l.level;
                 oR[i] += vr * l.level;
@@ -389,6 +406,7 @@ void Looper::status(LoopStatus* out) const {
         const Loop& l = L[k];
         LoopStatus& s = out[k];
         s.state = l.state; s.pend = l.state == LP_ARMED && l.oneBar ? LP_PLAY : l.pend;
+        s.generation = l.memory.generation; s.copyPeak = l.memory.peak;
         s.inputPeak = l.inputPeak;
         s.frames = l.len; s.steps = l.state == LP_EMPTY ? 0 : l.steps;
         s.pos = l.pos; s.level = l.level; s.fade = l.fade; s.peak = l.peak; s.track = l.track;
@@ -398,16 +416,17 @@ void Looper::status(LoopStatus* out) const {
     }
 }
 
-bool Looper::copy(int k, float* out, long maxFrames, long& frames) const {
+bool Looper::copy(int k, float* out, long maxFrames, long& frames, bool latest) const {
     frames = 0;
     if (!ok(k)) return false;
     const Loop& l = L[k];
     if (l.buf == nullptr || l.len <= 0 || !(l.state == LP_PLAY || l.state == LP_DUB || l.state == LP_STOP)) return false;
+    const int16_t* source = latest ? l.memory.latest(l.buf) : l.buf;
     frames = std::min(l.len, maxFrames);
     for (long f = 0; f < frames; ++f) {
         const long s = l.rev ? l.len - 1 - f : f;
-        out[2 * f] = f16(l.buf[2 * s]);
-        out[2 * f + 1] = f16(l.buf[2 * s + 1]);
+        out[2 * f] = f16(source[2 * s]);
+        out[2 * f + 1] = f16(source[2 * s + 1]);
     }
     return frames > 0;
 }

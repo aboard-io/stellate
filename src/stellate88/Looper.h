@@ -10,6 +10,7 @@
 // The buffers are the studio's (made off the audio thread); here nothing allocates. Pure: tests/s88looper.cpp drives
 // it with no engine.
 #pragma once
+#include "LossMemory.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -21,8 +22,8 @@ constexpr double loopSecs = 30; // the longest loop, in seconds at the engine's 
 
 enum LoopState { LP_EMPTY, LP_ARMED, LP_REC, LP_PLAY, LP_DUB, LP_STOP };
 // what a loop is told. CYCLE is the footswitch: REC, then PLAY, then OVERDUB and PLAY in turn (STOP: PLAY)
-enum LoopAct { LA_REC, LA_PLAY, LA_DUB, LA_STOP, LA_CYCLE, LA_UNDO, LA_REDO, LA_CLEAR, LA_HALF, LA_DOUBLE, LA_REVERSE, LA_COUNT };
-extern const char* const LOOP_ACT_NAMES[LA_COUNT]; // "REC" .. "REVERSE"
+enum LoopAct { LA_REC, LA_PLAY, LA_DUB, LA_STOP, LA_CYCLE, LA_UNDO, LA_REDO, LA_CLEAR, LA_HALF, LA_DOUBLE, LA_REVERSE, LA_ORIGINAL, LA_COUNT };
+extern const char* const LOOP_ACT_NAMES[LA_COUNT]; // "REC" .. "ORIGINAL"
 extern const char* const LOOP_STATE_NAMES[6];      // "EMPTY" .. "STOP"
 int loopActIndex(const char* name);
 
@@ -31,6 +32,8 @@ struct LoopStatus {
     int state = LP_EMPTY, pend = -1; // pend: the state it goes to at the next bar line (-1 none)
     long frames = 0;                 // its length in frames (recording: so far)
     double steps = 0;                // its length on the song, in sixteenths
+    unsigned generation = 0;
+    float copyPeak = 0;
     float inputPeak = 0;
     float pos = 0;                   // where it plays, 0..1
     float level = 1, fade = 1, peak = 0;
@@ -61,6 +64,7 @@ public:
         bool waitStart = false;  // free, done: its place is the transport's when it starts
         long job = -1;           // UNDO or REDO swapping the layer back, from this frame on (a few blocks)
         float inputPeak = 0;
+        LossMemory memory;
         int captureSteps = 0;
         bool internal = false;
         float pos = 0;
@@ -69,8 +73,8 @@ public:
         uint64_t* touched = nullptr; // each layer slot's: a bit a frame it wrote (words() a slot)
         size_t words() const { return size_t(cap) / 64 + 1; }
     };
-    // the bytes loop k's buffers take for cap frames (one block: the loop, its undo, each layer's touched frames' bits)
-    static size_t bytes(long cap) { return size_t(cap) * 8 + size_t(loopUndoLayers) * (size_t(cap) / 64 + 1) * 8; }
+    // the bytes loop k's buffers take for cap frames (one block: the loop, its undo, each layer's touched frames' bits, two copy pages)
+    static size_t bytes(long cap) { return size_t(cap) * 16 + size_t(loopUndoLayers) * (size_t(cap) / 64 + 1) * 8; }
     // its buffers: mem of bytes(cap), 8-byte aligned (the studio's, made before)
     void setBuffers(int k, void* mem, long cap);
     // the engine's clock for this block
@@ -87,6 +91,7 @@ public:
         bool lossPass = false;
         struct Bus {
             bool active = false, monitor = false, silent = false;
+            DigitalCopy digital;
             int grid = 16, length = 16;
             const float* left = nullptr;
             const float* right = nullptr;
@@ -118,7 +123,7 @@ public:
     // at `at` round its length; stopped or playing; ver its version (the studio's). False when it does not fit
     bool load(int k, const int16_t* pcm, long frames, double steps, double at, bool stopped, unsigned ver);
     // a loop's frames as they play now, forwards (REVERSE applied): stereo floats; false when there is nothing to copy
-    bool copy(int k, float* out, long maxFrames, long& frames) const;
+    bool copy(int k, float* out, long maxFrames, long& frames, bool latest = false) const;
 
 private:
     Loop L[numLoops];

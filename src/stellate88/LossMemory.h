@@ -1,0 +1,132 @@
+// Loss Studio. One sweep builds the next stereo generation in spare memory.
+// Source, completed pass and write head never alias. No allocation on playback.
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+
+namespace s88 {
+
+struct DigitalCopy {
+    int mode = 0; // 0 freeze, 1 first pass only, 2 continuous
+    int hz = 0, bits = 16; // zero Hz selects the native clock
+    bool linear = true;
+    int listen = 0; // latest, original, first, level-matched first or latest
+};
+
+class LossMemory {
+public:
+    void attach(int16_t* storage, long cap) {
+        pages[0] = storage;
+        pages[1] = storage + 2 * cap;
+        reset();
+    }
+    void reset() {
+        page = -1;
+        generation = 0;
+        peak = 0;
+        firstGain = latestGain = 1;
+        interrupt();
+    }
+    void interrupt() { writing = false; previous = -1; }
+    const int16_t* latest(const int16_t* dry) const { return page < 0 ? dry : pages[page]; }
+    unsigned generation = 0;
+    float peak = 0;
+
+    // Advance in recorded frames, independently of playback speed and direction.
+    // A seek abandons partial work. A tempo change moves the head without
+    // skipping frames. The maximum work per audio sample is bounded.
+    void tick(const DigitalCopy& settings, const int16_t* dry, long len,
+              double phase, double increment, double sr) {
+        const bool enabled = settings.mode == 2 || (settings.mode == 1 && !generation);
+        if (!enabled) { interrupt(); return; }
+        if (previous >= 0 && std::abs(phase - expected) > 1e-6 &&
+            std::abs(std::abs(phase - expected) - 1) > 1e-6) interrupt();
+        const bool edge = previous < 0 ? phase < increment : phase < previous;
+        previous = phase;
+        expected = phase + increment;
+        if (expected >= 1) expected -= 1;
+        if (edge) {
+            if (writing && written == len) {
+                page = dest;
+                ++generation;
+                peak = peakNext;
+                if (generation == 1) { first = converter; originalEnergy = energyIn; }
+                // Match RMS for listening only. Never lift noise by more than
+                // 12 dB or push a peak past full scale.
+                latestGain = energyOut > 0 && originalEnergy > 0 && peak > 0
+                    ? std::min({4.f, 1.f / peak, float(std::sqrt(originalEnergy / energyOut))}) : 1.f;
+                if (generation == 1) firstGain = latestGain;
+            }
+            writing = settings.mode == 2 || !generation;
+            if (!writing) return;
+            dest = page == 0 ? 1 : 0;
+            written = 0;
+            peakNext = 0;
+            energyIn = energyOut = 0;
+            converter.prepare(settings, len, sr);
+        }
+        if (!writing) return;
+        const long to = std::min(len, long(std::ceil((phase + increment) * double(len))));
+        if (to - written > 32) { interrupt(); return; }
+        const auto* source = latest(dry);
+        for (; written < to; ++written) {
+            for (int ch = 0; ch < 2; ++ch) {
+                const int16_t v = converter.sample(source, len, written, ch);
+                pages[dest][2 * written + ch] = v;
+                if (!generation) {
+                    const double d = dry[2 * written + ch];
+                    energyIn += d * d;
+                }
+                energyOut += double(v) * v;
+                peakNext = std::max(peakNext, std::abs(float(v)) / 32767.f);
+            }
+        }
+    }
+    float gain(int listen) const { return listen == 3 ? firstGain : listen == 4 ? latestGain : 1.f; }
+    int16_t read(const int16_t* dry, long len, long frame, int channel, int listen) const {
+        if ((listen == 2 || listen == 3) && generation) return first.sample(dry, len, frame, channel);
+        return (listen == 1 ? dry : latest(dry))[2 * frame + channel];
+    }
+private:
+    struct Converter {
+        long cells = 0;
+        int bits = 16;
+        bool linear = true;
+        void prepare(const DigitalCopy& choice, long len, double sr) {
+            cells = choice.hz > 0 && choice.hz < sr
+                ? std::clamp(std::lround(len * double(choice.hz) / sr), 1L, len) : len;
+            bits = std::clamp(choice.bits, 2, 16);
+            linear = choice.linear;
+        }
+        // A circular box filter integrates the input over each converter cell.
+        // Quantize before reconstruction. Hold and linear share the same clock.
+        int16_t sample(const int16_t* data, long len, long frame, int ch) const {
+            if (cells == len && bits == 16) return data[2 * frame + ch];
+            const double pos = double(frame) * double(cells) / double(len);
+            const long cell = long(pos);
+            auto value = [&](long k) {
+                if (k >= cells) k = 0;
+                const long lo = long(k * int64_t(len) / cells);
+                const long hi = long((k + 1) * int64_t(len) / cells);
+                long sum = 0;
+                for (long j = lo; j < hi; ++j) sum += data[2 * j + ch];
+                const double mean = double(sum) / (hi - lo);
+                if (bits == 16) return mean;
+                const int quantum = 1 << (16 - bits);
+                return std::min(std::round(mean / quantum) * quantum, 32768. - quantum);
+            };
+            const double a = value(cell);
+            const double v = linear && cells < len ? a + (value(cell + 1) - a) * (pos - cell) : a;
+            return int16_t(std::clamp(std::lround(v), -32768L, 32767L));
+        }
+    } converter, first;
+    int16_t* pages[2] {};
+    int page = -1, dest = 0;
+    bool writing = false;
+    long written = 0;
+    double previous = -1, expected = 0;
+    float peakNext = 0, firstGain = 1, latestGain = 1;
+    double originalEnergy = 0, energyIn = 0, energyOut = 0;
+};
+} // namespace s88

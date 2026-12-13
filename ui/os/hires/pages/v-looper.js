@@ -57,7 +57,7 @@ function draw(r) {
 function studio(b) {
   const x=b.x+8,y=b.y+7,w=b.w-16,label=126;
   const columns=K.cols(x+label,w-label,['1fr','1fr','1fr','1fr'],6);
-  const row=Math.min(26,Math.floor((b.h-201)/8)), foot=y+26+row*8;
+  const row=Math.min(23,Math.floor((b.h-275)/8)), foot=y+26+row*8;
   const text=(/** @type {string} */ id,/** @type {number} */ py,/** @type {string} */ value)=>K.elide('loss.'+id,x+3,py,label-10,value,'ink','ui');
   text('tracks',y+10,'TRACK SENDS');
   M.song.tracks.forEach((t,i)=>{
@@ -70,6 +70,10 @@ function studio(b) {
   text('clock',foot+34,'START / LENGTH');
   text('loop',foot+59,'CAPTURE');
   text('position',foot+130,'LOOP POSITION');
+  const panel=A.lossPanels.digital;
+  text('generation',foot+149,'DIGITAL MEMORY');
+  for(let row=0;row<3;row++) text('row'+row,foot+171+row*23,
+    panel.slice(row*2,row*2+2).map(o=>o.label.toUpperCase()).join(' / '));
   text('output',foot+84,'RETURN');
   text('listen',foot+110,'TO MASTER');
   columns.forEach(([cx,cw],k)=>{
@@ -100,7 +104,14 @@ function studio(b) {
     K.meter(cx,foot+95,cw,3,on && !route?.bypass ? (route?.monitor?(l.inputPeak||0)*l.level/100:l.peak) : 0,{});
     G.well(cx,foot+126,cw,8,'well');
     if (l.frames) G.fill(cx+1,foot+127,Math.max(1,(cw-2)*l.pos),6,COL[l.state]||'select');
+    K.elide('loss.gen'+k,cx,foot+149,cw/2,'PASS '+(l.generation||0),'ink','small');
+    K.meter(cx+half+4,foot+146,half,6,l.copyPeak||0,{});
+    panel.forEach((o,i)=>{
+      const py=foot+161+Math.floor(i/2)*23, px=cx+(i%2)*(half+4);
+      K.pick('loss.'+o.key+k,px,py,half,20,Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',font:'small',menuW:104}));
+    });
+    K.button('loss.reset'+k,cx+half+4,foot+207,half,20,{cmd:'loss.reset',args:a,font:'small'});
   });
-  K.elide('loss.help',x,foot+151,w,'Raise a send to connect a track. Choose Input and Solo to hear the blend. Turn Input off to hear the loop.','ink','ui');
+  K.elide('loss.help',x,foot+241,w,M.song.loss?.some(r=>r.on)?'Choose 12 kHz and Recopy. Compare First and Latest. Freeze to hold a pass. Keep prints the latest copy.':'Raise a send to connect a track. Choose Input and Solo to hear the blend. Turn Input off to hear the loop.','ink','ui');
 }
 })();

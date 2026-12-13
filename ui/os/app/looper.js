@@ -74,7 +74,30 @@ function route(song,k,patch) {
 }
 const ready=(/** @type {number} */ k)=>!['REC','DUB','ARMED'].includes(A.loopOf(k).state);
 const lengths=[1,2,4,8,16,32,64].map(value=>({value,label:value===1?'1/16':value===2?'1/8':value===4?'1 BEAT':value===8?'2 BEATS':value===16?'1 BAR':value/16+' BARS'}));
+const control=(/** @type {CommandArgs} */ a)=>A.lossPanels.digital.find(item=>item.key===a.key);
+const digitalTips=/** @type {Record<string,string>} */ ({
+  copy:'Freeze keeps the last complete pass. Once makes the first copy. Recopy feeds each pass into the next.',
+  listen:'Match 1 and Match now bring the first and latest copies closer to the original level for listening',
+  hz:'Sampling rate inside the copy. Native and 16 bit together make an exact copy.',
+  bits:'Round each sample to this word length before writing the next pass',
+  linear:'Join neighbouring samples with a slope or hold each until the next'
+});
 C.defs('looper', [
+  {id:'loss.set',args:{k:'int',key:'str',value:'int'},writes:['loss'],noIcon:'a menu',
+    label:(c,a)=>control(a)?.label||'DIGITAL',tip:(c,a)=>digitalTips[a.key]||'Digital memory',
+    opts:(c,a)=>{const o=control(a);return o?o.values.map((value,i)=>({value,label:o.options[i]})):[];},
+    get:(c,a)=>{const o=control(a);return o?(c.s.loss?.[a.k]?.[o.key]??o.initial):0;},
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!control(a),whyNot:'Connect a track and choose a digital control',
+    gen:(c,r)=>({...gk(c,r),key:'bits',value:8}),
+    run:(c,a)=>{
+      const o=control(a);
+      if (!o?.values.includes(a.value)) return null;
+      return [route(c.s,a.k,{[o.key]:a.value})];
+    }},
+  {id:'loss.reset',args:{k:'int'},label:'RESET',icon:'undo',tip:'Discard the copy history and begin again from the recording',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!L(a).generation,whyNot:'No copies yet',gen:gk,
+    run:(c,a)=>act(a.k,'ORIGINAL')},
+
   {id:'loss.view',args:{},label:'LOSS STUDIO',noIcon:'a tab',tip:'Route tracks to the four loops',on:()=>!!U.looper.loss,
     gen:()=>({}),run:()=>{ U.looper.loss=!U.looper.loss; }},
   {id:'loss.source',args:{k:'int'},label:'TRACKS',noIcon:'a switch',writes:['loss'],tip:'Use the track sends instead of the external input',

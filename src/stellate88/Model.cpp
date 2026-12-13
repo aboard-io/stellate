@@ -1448,6 +1448,12 @@ Song songFromJson(const Json& j0) {
         r.bypass = entry["bypass"].integer(0) != 0;
         r.grid = entry["grid"].integer(16) == 4 ? 4 : 16;
         r.length = std::clamp(entry["length"].integer(16), 1, 64);
+        r.copyMode = std::clamp(entry["copy"].integer(0), 0, 2);
+        r.hz = entry["hz"].integer(0);
+        if (r.hz) r.hz = std::clamp(r.hz, 4000, 192000);
+        r.bits = std::clamp(entry["bits"].integer(16), 2, 16);
+        r.listen = std::clamp(entry["listen"].integer(0), 0, 4);
+        r.linear = entry["linear"].integer(1) != 0;
         s.lossActive |= r.on;
     }
     s.master = float(j["master"].num(85));

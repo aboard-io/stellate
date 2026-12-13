@@ -15,6 +15,7 @@ Every `.spl` file here is editable in a text editor. Open a file on GitHub to re
 | Design a rack or effect | [Give a voice its own controls](../../docs/SPL-PANELS.md#give-a-voice-its-own-controls) · [Racks](racks) · [Effects](effects) · [Tremolo](effects/tremolo.spl) |
 | Lead into the next section | [Transitions](transitions) · [Breath](transitions/breath.spl) |
 | Transform a phrase | [Mangles](mangles) · [Echo](mangles/echo.spl) |
+| Edit a loop machine | [Digital memory](loss/digital.spl) · [Listening exercise](../../docs/SCENES-AND-LOSS.md#how-much-of-a-sound-survives-ten-copies) |
 | Make visuals | [Pictures](pictures) · [Rings](pictures/rings.spl) |
 | Share functions | [Libraries](libraries) · [Music](libraries/music.spl) · [Panel controls](libraries/panels.spl) |
 | Explore the sound and style collections | [Presets](presets) · [Genres](genres) |
@@ -382,3 +383,19 @@ Use `vid.saveVariation k=1` after changing a clip. It copies the artwork and sav
 ## Splice two scenes
 
 Place two scenes on the same layer. If their entrances are the first two events, try `vid.join k=1 value=1 beats=4`. The first picture dissolves into the second over one bar. Set `value=2` to use a wipe, then try `vid.cueWipe k=1 value=0` for a left wipe. Set `value=0` on `vid.join` to cut. The duration runs from 1 to 64 beats and stops at the next picture edit. The index `k` counts all events from zero, including titles.
+
+
+### Digital memory
+
+[Digital memory](loss/digital.spl) defines the menu order, names and choices for both displays. Each item pairs a stored integer in `values` with the label at the same position in `options`. Keep the initial values aligned with the chip. Run `npm run spl:index` after editing the declaration. The catalog reads literal data without running the program.
+
+To try settings from the console, first connect a track to loop 1 in Loss Studio. The SPL address for that loop is zero.
+
+```spl
+loss.set k=0 key="hz" value=12000
+loss.set k=0 key="bits" value=12
+loss.set k=0 key="linear" value=1
+loss.set k=0 key="copy" value=2
+```
+
+Set `copy` to zero to freeze. Use `loss.reset k=0` to go back to the original. The recording stays intact.

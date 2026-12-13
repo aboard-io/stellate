@@ -759,6 +759,8 @@ struct KeyZone { int t = 0, lo = 0, hi = 127, ch = 0, tr = 0, vlo = 1, vhi = 127
 struct LossRoute {
     bool on = false, monitor = false, solo = false, bypass = false;
     int grid = 16, length = 16;
+    int copyMode = 0, hz = 0, bits = 16, listen = 0;
+    bool linear = true;
 };
 
 struct Song {

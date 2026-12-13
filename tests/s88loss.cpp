@@ -1,5 +1,9 @@
 // Standalone routing and clock checks. Compile with src/stellate88/Looper.cpp.
 #include "../src/stellate88/Looper.h"
+#include <algorithm>
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -7,7 +11,72 @@
 #include <vector>
 
 using namespace s88;
+// Synthetic impulses and a full-scale ramp exercise both channels, including
+// the negative endpoint that cannot round-trip through a symmetric float codec.
+static std::vector<int16_t> generations(int block, int mode, int hz, int bits, bool linear, int count) {
+    constexpr int frames=256;
+    std::vector<int16_t> dry(2 * frames);
+    for (int f=0; f<frames; ++f) {
+        dry[2*f]=int16_t(f*256-32768);
+        dry[2*f+1]=f==0?32767:0;
+    }
+    Looper lp;
+    std::vector<uint64_t> mem(Looper::bytes(frames)/8+1);
+    lp.setBuffers(0,mem.data(),frames);
+    assert(lp.load(0,dry.data(),frames,4,0,false,1));
+    const auto& l=lp.loop(0);
+    Looper::Ctx c;
+    c.lossPass=c.playing=c.bus[0].active=true;
+    c.bus[0].digital={mode,hz,bits,linear,0};
+    c.sr=48000;
+    float left[512] {}, right[512] {};
+    float* ol[numLoops]={left}, *orr[numLoops]={right};
+    auto run=[&](int samples, double sps) {
+        c.sps=sps;
+        while(samples>0) {
+            c.n=std::min(samples,block);
+            lp.process(c,nullptr,nullptr,ol,orr);
+            c.p0+=c.n/sps;
+            samples-=c.n;
+        }
+    };
+    run(128,64);
+    run(64,32); // tempo doubles mid-pass
+    assert(l.memory.generation==0);
+    run((count-1)*128+1,32);
+    assert(l.memory.generation==unsigned(mode==1?1:count));
+    const auto* current=l.memory.latest(l.buf);
+    std::vector<int16_t> pass(current,current+2*frames);
+    assert(std::equal(dry.begin(),dry.end(),l.buf));
+    assert(l.memory.gain(0)==1 && l.memory.gain(1)==1 && l.memory.gain(2)==1);
+    assert(l.memory.gain(3)>0 && l.memory.gain(3)<=4 && l.memory.gain(4)>0 && l.memory.gain(4)<=4);
+    if (!linear && bits<16) for (int16_t v:pass) assert(v%(1<<(16-bits))==0);
+    if (mode==1) for (int i=0;i<2*frames;++i) {
+        assert(pass[i]==l.memory.read(l.buf,frames,i/2,i%2,2));
+        assert(dry[i]==l.memory.read(l.buf,frames,i/2,i%2,1));
+    }
+    if (!hz && bits==16) assert(pass==dry);
+    else assert(pass!=dry);
+    c.bus[0].digital.mode=0;
+    run(256,32);
+    assert(std::equal(pass.begin(),pass.end(),l.memory.latest(l.buf)));
+    float printed[2*frames]; long n=0;
+    assert(lp.copy(0,printed,frames,n,true) && n==frames);
+    for (int i=0;i<2*frames;++i) assert(std::abs(printed[i]-pass[i]/32767.f)<1e-6);
+    lp.act(0,LA_ORIGINAL,true,false,48000,true);
+    assert(!l.memory.generation && l.memory.latest(l.buf)==l.buf);
+    return pass;
+}
+
 int main() {
+    generations(127,2,0,16,true,100);
+    const auto first=generations(64,1,12000,8,true,9);
+    const auto tenth=generations(128,2,12000,8,true,10);
+    assert(first==generations(17,2,12000,8,true,1));
+    assert(first!=tenth && tenth==generations(7,2,12000,8,true,10));
+    assert(first!=generations(73,1,12000,8,false,1));
+    assert(first!=generations(73,1,12000,16,true,1));
+    std::puts("100 exact copies, cumulative conversion, freeze, reset and block invariance passed");
     Looper lp;
     constexpr int frames = 512;
     std::vector<uint64_t> mem(Looper::bytes(frames) / 8 + 1);

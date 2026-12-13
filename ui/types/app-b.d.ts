@@ -414,6 +414,7 @@ interface S88AppApi {
   splChange(src: string, a: number, b: number, key: 'Enter' | 'Tab', shift: boolean, mode: SplEditorMode): { from: number; to: number; text: string; select?: boolean; list?: string[] };
   splInspect(src: string, mode?: SplEditorMode): ReturnType<S88SplApi['parse']>;
   /** the machine's own scripts by kind (ui/spl/**), a name as its path, one opened into SCRIPT, the OPEN menu's items */
+  lossPanels: Record<string, {key:keyof LossRoute; label:string; initial:number; values:number[]; options:string[]}[]>;
   clipTools: {name:string; args:CommandArgs}[];
   splFiles: Record<string, string[]>;
   wipePath(id:number):string;

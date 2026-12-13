@@ -46,6 +46,7 @@
 - [x] Compare key signatures and the selected chord on a circle of fifths in Chords. Check spelling and touch on both displays.
 - [x] [Teach beside the music](SCENES-AND-LOSS.md#teaching-tools-beside-the-music). Link the Counterpoint staves to the roll, keys and correction marks. Follow a tied fourth into a third.
 - [x] [Route tracks to Loss Studio](SCENES-AND-LOSS.md#try-a-parallel-capture). Capture four independent stereo blends on a beat or bar on both displays.
+- [x] [Copy a sound through digital memory](SCENES-AND-LOSS.md#how-much-of-a-sound-survives-ten-copies). Compare the original, first and latest passes. Check 100 exact copies and print the latest generation.
 - [ ] [Loss Studio](SCENES-AND-LOSS.md#loss-studio). Bus tracks to synchronized digital, tape and room loops. Control successive copies with SPL and LFOs, compare generations and print the result.
 
 ## Next release · Hear how it works

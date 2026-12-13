@@ -61,12 +61,26 @@ Open **Looper → Loss Studio**. Each column shares a recording with the same nu
 
 The available lengths run from a sixteenth to four bars, within the shared 30-second recording buffer. Stopping the transport during an unfinished internal capture discards the partial take. The track sends and routing switches live in the song.
 
+### How much of a sound survives ten copies?
+
+Record a short sound with a sharp attack. A door latch, a pencil tap or a spoken consonant works well. If you recorded through **External**, switch the finished loop to **Tracks**. Turn **Input** off and **Solo** on.
+
+1. In **Digital Memory**, choose **12 kHz**, **12 bit**, **Linear** and **Recopy**. Watch the pass count. Each completed pass feeds the next. Changes to the converter take effect at the start of the next sweep.
+2. At ten passes choose **Freeze**. The last complete copy keeps playing. Compare **Original**, **First** and **Latest**. Where did the sharp edge of the sound go?
+3. Choose **Match 1** and **Match now** to compare the first and latest copies at approximately the original RMS level. The listening gain stops at four times the signal or full peak level, whichever comes first. It never goes into the copy.
+4. Choose **Reset**, **Hold** and **Once**. Listen to how the steps between samples sound. Hold repeats each sample until the next. Linear joins the samples with a slope. A second trip through the same quantizer can leave already rounded values unchanged.
+5. For a control, choose **Native**, **16 bit**, **Reset** and **Recopy**. This setting copies every stored sample exactly. The counter advances even when the sound stays the same.
+
+**Reset** discards the working copies and leaves the recording in place. **Once** makes the first generation and waits. Overdubbing, undoing a layer or changing the loop length starts a fresh experiment. **Clear** removes the recording.
+
+**To save a generation**, freeze it, select an audio track, then choose **Keep** in Looper. This prints the latest complete pass at its recorded level regardless of which comparison you hear. The song saves the original loop and machine settings. Working passes and their counter are temporary.
+
 ### Implementation
 
 - [x] **Routing.** Four independent post-fader stereo blends with input monitoring, solo, bypass and a return level. Verify two levels from one track, a two-track blend and a silent fourth bus with external input present.
 - [x] **Capture.** Quantize the start to a beat or bar. Set a length and begin playback at its end, even within one audio block. Check an interrupted take and a change of source. See [the clock test](../tests/s88loss.cpp) and [browser engine tests](../tests/ui/looper.js).
 - [ ] **Clock.** Record on the next beat or bar. Choose a loop length in beats, bars or subdivisions. Offer capture once, overdub, recopy each pass, freeze, clear and print to an audio clip. Show playhead and generation count. Preserve phase across tempo changes and scene launches. Compare real-time and offline renders at loop boundaries.
-- [ ] **Digital memory.** Model sample rate, bit depth, quantization and interpolation. Include an exact-copy setting and prove it stays unchanged over 100 passes. Apply conversion inside the recopy path so losses can accumulate.
+- [x] **Digital memory.** [The chip](../src/stellate88/LossMemory.h) averages each sampling interval, quantizes it to a signed word and reconstructs by linear interpolation or hold. The [native test](../tests/s88loss.cpp) compares 100 exact passes with the original and a tenth generation at two block sizes, including a tempo change. The [SPL panel](../ui/spl/loss/digital.spl) supplies both displays.
 - [ ] **Tape.** Choose tape formulation, speed, bias, head wear, saturation, hiss, wow, flutter and dropouts. Separate stable machine traits from changes on each pass. Provide repeatable random seeds for renders.
 - [ ] **Room and other media.** Re-record through a room response on each pass. Compare how resonances emerge with tape and digital loss. Explore optical film and worn disc later.
 - [ ] **Control.** Define machine panels, parameter ranges and modulation targets in SPL. Run the copying paths on virtual chips. Connect tempo-synced or free-running LFOs to feedback, head position, speed, filtering and media traits. Smooth changes, keep loop boundaries continuous and make clock reset explicit.

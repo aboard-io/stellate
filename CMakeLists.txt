@@ -525,6 +525,9 @@ add_test(NAME s88midiout COMMAND s88midiout WORKING_DIRECTORY ${CMAKE_BINARY_DIR
 add_executable(s88audio tests/s88audio.cpp)
 target_link_libraries(s88audio PRIVATE s88_engine)
 add_test(NAME s88audio COMMAND s88audio WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+add_executable(s88loss tests/s88loss.cpp src/stellate88/Looper.cpp)
+add_test(NAME s88loss COMMAND s88loss WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
 add_executable(s88looper tests/s88looper.cpp)
 target_link_libraries(s88looper PRIVATE s88_engine)
 add_test(NAME s88looper COMMAND s88looper WORKING_DIRECTORY ${CMAKE_BINARY_DIR})

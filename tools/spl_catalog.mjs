@@ -15,11 +15,11 @@ for (const mod of ['micro','micro-pix','micro-note','spl','spl-mangle','spl-effe
   runInContext(read(filename), ctx, { filename });
 }
 
-const folders = ['songs','examples','panels','lessons','courses','studios','voices','racks','pictures','clip-mangles','mangles','effects','transitions','libraries','wipes'];
+const folders = ['songs','examples','panels','lessons','courses','studios','voices','racks','pictures','loss','clip-mangles','mangles','effects','transitions','libraries','wipes'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f)).sort();
 const artwork = loadG(), metadata = {}, libraries = {};
-const clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
+const lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
 for (const path of programs) {
   const parts = path.split(sep), kind = parts[0], file = parts.at(-1), name = file.slice(0,-4);
   const source = read(join(root,path));
@@ -84,6 +84,27 @@ for (const path of programs) {
   if (info.gallery && (kind!=='pictures' || !info.title || !info.icon || !info.about)) fail('A @gallery picture needs @title, @icon and @about in pictures/');
   if (info.pad && kind!=='transitions') fail('Only transitions use @pad');
   if (Object.keys(info).length) metadata[kind+'/'+name] = info;
+  if (kind==='loss') {
+    const stmt=parsed.prog[0];
+    try {
+      if (name!=='digital' || parsed.prog.length!==1 || stmt?.k!=='let' || stmt.n!=='panel' || parsed.uses.length || Object.keys(parsed.defs).length)
+        throw Error('Digital memory takes one literal panel declaration');
+      const {panel}=ctx.window.S88Pix.literalArgs({panel:stmt.e});
+      const defaults={copy:0,listen:0,hz:0,bits:16,linear:1};
+      const limits={copy:[0,2],listen:[0,4],hz:[0,192000],bits:[2,16],linear:[0,1]};
+      if (!Array.isArray(panel) || new Set(panel.map(c=>c.key)).size!==5 || panel.length!==5)
+        throw Error('Include each digital control once');
+      for (const {key,label,initial,options,values} of panel) {
+        const range=Object.hasOwn(limits,key) && limits[key];
+        if (!range || initial!==defaults[key] || typeof label!=='string' || !label || label.length>12 || !Array.isArray(options) ||
+            !Array.isArray(values) || !values.includes(initial) || options.length!==values.length ||
+            new Set(values).size!==values.length || options.some(s=>typeof s!=='string' || !s || s.length>9) ||
+            values.some(v=>!Number.isInteger(v) || v<range[0] || v>range[1] || (key==='hz' && v && v<4000)))
+          throw Error('Check digital control '+key);
+      }
+      lossPanels[name]=panel;
+    } catch(e) { fail(e.message); }
+  }
   if (kind==='clip-mangles') {
     const cmd=parsed.prog[0];
     if (!info.title || !info.about || parsed.prog.length!==1 || cmd?.id!=='vid.mangle' ||
@@ -150,6 +171,7 @@ const text = [
   'window.S88App.splMetadata = ' + JSON.stringify(metadata,null,2) + ';',
   'window.S88App.splPicks = ' + rows(picks) + ';',
   'window.S88App.studies = ' + rows(studies.map(o => o.entry)) + ';',
+  'window.S88App.lossPanels = ' + JSON.stringify(lossPanels) + ';',
   'window.S88App.clipTools = ' + rows(clipTools) + ';',
   'window.S88App.panelTools = ' + rows(panels) + ';', ''
 ].join('\n');

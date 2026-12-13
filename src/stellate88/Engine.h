@@ -213,7 +213,7 @@ public:
     // ---- THE LOOPER (section 60): a free loop's tempo, once (the message thread writes it into the song); loop k's
     // frames as it plays now (stereo floats at the engine's rate) and its length in sixteenths, for KEEP
     bool looperTempo(double& b) { const double v = loopTempoOut.exchange(0); if (v <= 0) return false; b = v; return true; }
-    bool loopCopy(int k, std::vector<float>& out, double& steps) const;
+    bool loopCopy(int k, std::vector<float>& out, double& steps, bool latest = false) const;
     // the interface's round trip the looper records earlier by (section 61.5): what the shell reports (samples: a
     // browser's base and output latency and its microphone's, the native machine's device buffers; the plugin has none
     // to read) and the hand trim (ms, + earlier, - later)

@@ -158,13 +158,13 @@ void Engine::runLooper(int n, double p0, double sps) {
     if (t > 0) { bpmHold = t; bpm = bpmGoal = t; bpmRate = 0; loopTempoOut.store(t); loopWantPlay = true; } // (the transport starts with the next block)
 }
 
-bool Engine::loopCopy(int k, std::vector<float>& out, double& steps) const {
+bool Engine::loopCopy(int k, std::vector<float>& out, double& steps, bool latest) const {
     out.clear();
     if (k < 0 || k >= numLoops) return false;
     const Looper::Loop& l = looper.loop(k);
     out.resize(size_t(std::max(0L, l.len)) * 2);
     long frames = 0;
-    if (!looper.copy(k, out.data(), l.len, frames)) { out.clear(); return false; }
+    if (!looper.copy(k, out.data(), l.len, frames, latest)) { out.clear(); return false; }
     out.resize(size_t(frames) * 2);
     steps = l.steps;
     return true;
@@ -797,6 +797,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             auto& bus = c.bus[k];
             bus.active = r.on; bus.monitor = r.monitor;
             bus.silent = r.bypass || (solo && !r.solo);
+            bus.digital = { r.copyMode, r.hz, r.bits, r.linear, r.listen };
             bus.grid = r.grid; bus.length = r.length;
             bus.left = lossBuf.data() + 2 * k * maxBlock;
             bus.right = bus.left + maxBlock;
