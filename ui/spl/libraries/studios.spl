@@ -1,15 +1,53 @@
 # THE STUDIOS' own words (ui/spl/studios/*.spl; docs/ROADMAP.md 1b): a studio's tool on a track, a recording played at
 # any speed from the keys and backwards, a knob of a tool moved along the pattern. use "studios"
 
-# a studio's tool NAME (THE STUDIOS, on DESIGN) opened as a design of the song's and played on track T as a USER
-# insert, its four knobs at KNOBS (0 to 100). Gives back the insert's place on the track (0 the first)
+# tool(0, "TAPE LOOP", {length: 62, again: 68}) changes just those knobs.
+# A list sets knobs in order. Check the whole request before touching the track.
 def tool(t, name, knobs)
+  let id = upper(name)
+  let tools = here.tools
+  if not has(tools, id)
+    fail "Unknown studio tool " + id
+  end
+  let labels = tools[id].knobs
+  let settings = {}
+  if type(knobs) == "list"
+    if len(knobs) > len(labels)
+      fail id + " takes up to " + len(labels) + " settings. " + join(labels, ", ")
+    end
+    for v in knobs as k
+      settings[labels[k]] = v
+    end
+  else
+    if type(knobs) != "map"
+      fail "Give " + id + " a map of named knobs or a list of values."
+    end
+    for key in keys(knobs)
+      let label = upper(join(split(key, "_"), " "))
+      if not has(labels, label)
+        fail id + " has no " + label + ". Choose " + join(labels, ", ")
+      end
+      if has(settings, label)
+        fail "Set " + label + " only once."
+      end
+      settings[label] = knobs[key]
+    end
+  end
+  for control in keys(settings)
+    let amount = settings[control]
+    if type(amount) != "number" or amount != floor(amount) or amount < 0 or amount > 100
+      fail id + " " + control + " needs a whole number from 0 to 100."
+    end
+  end
+  if len(song.tracks[t].inserts) >= 3
+    fail "Remove an insert before adding " + id + "."
+  end
   track.select t=t
-  design.studio name=name
+  design.studio name=id
   design.use
   let slot = len(song.tracks[t].inserts) - 1
-  for v in knobs as k
-    insert.param k=k slot=slot t=t value=v
+  for knob in keys(settings)
+    insert.param k=index(labels, knob) slot=slot t=t value=settings[knob]
   end
   return slot
 end

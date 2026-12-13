@@ -48,7 +48,11 @@ const host = {
   exec: (id, args) => C.exec(id, named(id, args), { confirmed: true }),
   whyNot: (id, args) => C.whyNot(id, args),
   // where the machine is: what a script may ask of the screen (the chosen track, its pattern, the page, the operator)
-  here: () => { return { values:{}, get clip(){ return A.vid.clipValues(M.song); }, section: U.arrange.at | 0, track: U.track, pattern: A.patternIndex(U.track), page: U.page, op: U.op, lores: !!(U.lo && U.lo.on), tab: U.lo ? U.lo.tab : '' }; },
+  here: () => { return { values:{},
+    get tools() {
+      return Object.fromEntries(A.STUDIOS.flatMap(c=>c.tools.map(f=>[f.name,{knobs:f.knobs,defaults:f.defaults}])));
+    },
+    get clip(){ return A.vid.clipValues(M.song); }, section: U.arrange.at | 0, track: U.track, pattern: A.patternIndex(U.track), page: U.page, op: U.op, lores: !!(U.lo && U.lo.on), tab: U.lo ? U.lo.tab : '' }; },
   lib: async name => {
     // Import a factory effect as a function, retaining the original block for editing.
     // Restrict the generated identifier to factory filenames we actually ship.

@@ -316,6 +316,50 @@ module.exports = (H, assert) => {
       assert.strictEqual(Doc.history.length,history);
     } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['spl-editor: studio settings by name use the chip defaults and check every value before installation'] = async () => {
+    const U=editor(), K=H.K, saved={...U.spl}, song=V.clone(M.song),track=U.track,design={...U.design};
+    const top='use "studios"\n', lead=top+'tool(1, "TAPE LOOP", {';
+    const tab=s=>A.splComplete(s,s.length);
+    try {
+      assert.strictEqual(tab(lead+'len').insert,'gth: ');
+      assert.strictEqual(tab(lead+'length: max(1, 2), ag').insert,'ain: ');
+      assert.strictEqual(tab(top+'tool(1,"WOW AND FLUTTER",{wow_r').insert,'ate: ');
+      const src=lead+'again: 68, length: 62})', caret=src.indexOf('68')+2;
+      assert.match(A.splCallHint(src,caret),/2\/4 AGAIN +0 to 100 +Default 60/);
+      const bad=src.replace('again','agian'),at=bad.indexOf('agian')+5;
+      assert.match(A.splInspect(bad).error,/Did you mean again/);
+      C.exec('spl.text',{value:bad}); H.frames(2); H.clickId('sp.src');
+      window.S88Text.goTo(K.edit,at); H.frames(2); H.key('Tab');
+      assert.strictEqual(K.edit.value,src);
+      K.cancelEdit();
+      await C.exec('song.init',{},{confirmed:true});
+      const empty=JSON.stringify(M.song), history=Doc.history.length;
+      for (const args of ['{length: 10, LENGTH: 12}', '{length: 1.5}', '{length: "low"}', '{nope: 12}']) {
+        const r=await A.splRun(top+'song.bpm value=80\ntool(1,"TAPE LOOP",'+args+')');
+        assert(!r.ok && r.line===3 && r.cmds===0,r.error);
+      }
+      for (const args of ['{length: 10, again: 100+1}', '[10, 1/2]', '{wrong: 42}', '[1,2,3,4,5]', '3']) {
+        const r=await A.splRun(top+'let settings = '+args+'\ntool(1,"TAPE LOOP",settings)');
+        assert(!r.ok && r.cmds===0,r.error);
+        assert.match(r.error,/TAPE LOOP/);
+      }
+      assert.strictEqual(JSON.stringify(M.song),empty);
+      assert.strictEqual(Doc.history.length,history);
+      const run=async s=>{const r=await A.splRun(s);assert(r.ok,r.error);};
+      const chain=()=>A.inserts(M.song.tracks[1]);
+      await run(src);
+      assert.deepStrictEqual(chain()[0].p,[62,68,60,50]);
+      V.undo(); assert.strictEqual(JSON.stringify(M.song),empty);
+      V.redo(); assert.deepStrictEqual(chain()[0].p,[62,68,60,50]);
+      await run(top+'tool(1,"WOW AND FLUTTER",{wow_rate:85})');
+      assert.deepStrictEqual(chain()[1].p,[35,30,85,50]);
+      await run(top+'tool(1,"TAPE LOOP",[62,68])');
+      assert.deepStrictEqual(chain()[0].p,chain()[2].p);
+      const full=JSON.stringify(M.song), blocked=await A.splRun(src);
+      assert.match(blocked.error,/Remove an insert/);
+      assert.strictEqual(JSON.stringify(M.song),full);
+    } finally {K.cancelEdit();V.setSong(song);V.selectTrack(track);Object.assign(U.spl,saved);Object.assign(U.design,design);H.frames(1);}
+  };
   T['spl-editor: studio tool names, knob positions and preflight before song.init'] = async () => {
     const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
     const top='use "studios"\nsong.init\n', lead=top+'let loop = tool(0, "';

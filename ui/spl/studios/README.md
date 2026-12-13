@@ -22,6 +22,29 @@ again to complete the name. You can use this help in scripts that import
 `use "studios"`. **Run** starts Tape Study with an empty song, so save
 your current work first.
 
+## Set a knob by name
+
+To try Tape Loop on the first track of the current song, open a blank
+script and run these two lines. The track needs a free insert slot.
+
+```spl
+use "studios"
+tool(0, "TAPE LOOP", {length: 62, again: 68})
+```
+
+**Length** spaces the echoes. **Again** feeds them back. Open **Mix** to
+hear how they interact. The two other knobs, **Tone** and **Mix**, keep
+their factory settings. Undo removes the effect.
+
+Type `len` inside the braces and press **Tab** to get `length: `.
+Use underscores for spaces, as in `wow_rate` on **Wow and Flutter**.
+To inspect a tool without adding it, try `say here.tools["TAPE LOOP"]`.
+
+Supply whole numbers from 0 to 100. Script checks direct literal settings
+before running the study. For calculated settings, `tool` checks the
+values before adding the effect. Earlier commands in the script may have
+already changed the song. Undo restores those changes.
+
 ## Build a song
 
 A section repeats its patterns for the number of bars you choose. The blue number is the section you’re editing. An amber line shows what’s playing. Tap another number to keep the same part open there. Tap **Sections** to get back to the song from any part. Tap a section, then choose **Add section** to insert an empty section after it. **Copy section** starts with copies of all its patterns. You can change the copies without changing the original. Tap a part such as **303 A** or **808** to edit its pattern.

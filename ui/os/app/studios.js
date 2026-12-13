@@ -238,13 +238,22 @@ A.studioToolIssue=parsed=>{
       const near=window.S88Spl.nearby(name.v,tools.map(t=>t.name));
       return {line,error:'Unknown studio tool "'+name.v+'". '+(near?'Did you mean '+near+'?':'Press Tab inside the quotes to see the tools.')};
     }
-    if (settings?.k!=='list') continue;
-    for (const [i,v] of settings.items.entries()) {
+    if (settings?.k==='lit') return {line:settings.line || line,error:'Give '+tool.name+' a map of named knobs or a list of values.'};
+    if (settings?.k!=='list' && settings?.k!=='map') continue;
+    const seen=new Set();
+    for (const [key,v] of settings.k==='list'?settings.items.entries():settings.kv) {
       const at=v.line || settings.line || line;
+      const i=typeof key==='number'?key:tool.knobs.indexOf(key.replaceAll('_',' ').toUpperCase());
+      if (i<0) {
+        const near=window.S88Spl.nearby(key,tool.knobs.map(n=>n.toLowerCase().replaceAll(' ','_')));
+        return {line:at,error:tool.name+' has no knob "'+key+'". '+(near?'Did you mean '+near+'?':'Choose '+tool.knobs.join(', ')+'.')};
+      }
+      if (seen.has(i)) return {line:at,error:'Set '+tool.knobs[i]+' only once.'};
+      seen.add(i);
       if (i>=tool.knobs.length) return {line:at,error:tool.name+' takes up to '+tool.knobs.length+' settings in order. '+tool.knobs.join(', ')+'.'};
       const n=v.k==='lit'?v.v:v.k==='neg' && v.a.k==='lit'?-v.a.v:undefined;
-      if (n!==undefined && (typeof n!=='number' || n<0 || n>100))
-        return {line:at,error:tool.name+' setting '+(i+1)+' is '+tool.knobs[i]+'. Use 0 to 100. The default is '+tool.defaults[i]+'.'};
+      if (n!==undefined && (!Number.isInteger(n) || n<0 || n>100))
+        return {line:at,error:tool.name+' setting '+(i+1)+' is '+tool.knobs[i]+'. Use a whole number from 0 to 100. The default is '+tool.defaults[i]+'.'};
     }
   }
   return null;

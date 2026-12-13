@@ -213,7 +213,7 @@ function toolArgument(src,caret,complete=false) {
   if (!before.includes('studios') || !before.includes('tool')) return null;
   const kinds=P.paint(before);
   if (kinds[caret-1]===4) return null;
-  let depth=0, commas=0, start=0, k=-1;
+  let depth=0, commas=0, start=0, k=-1, field=null;
   for (let i=caret-1;i>=0;i--) {
     if (kinds[i]===3 || kinds[i]===4) continue;
     const ch=before[i];
@@ -221,25 +221,45 @@ function toolArgument(src,caret,complete=false) {
     if (!depth && ch===',') {commas++;start=i+1;}
     if (!'([{'.includes(ch)) continue;
     if (depth) {depth--;continue;}
-    if (ch==='[') {
-      if (complete || k>=0) return null;
+    if (ch==='[' || ch==='{') {
+      if ((complete && ch==='[') || k>=0) return null;
+      if (ch==='{') field=before.slice(commas?start:i+1).trimStart();
       k=commas;commas=0;continue;
     }
     if (ch!=='(' || !/(?:^|[^\w.])tool\s*$/.test(before.slice(0,i))) return null;
     const scope=P.scope(before.slice(0,before.lastIndexOf('\n',i)+1));
     if (!scope.imports.includes('studios') || scope.funcs.includes('tool')) return null;
     if (commas!==(k<0?1:2)) return null;
-    const pattern=k<0?/^\s*"([^"\n]*)$/:/^\s*"([^"\n]*)"\s*,\s*\[/;
+    const pattern=k<0?/^\s*"([^"\n]*)$/:/^\s*"([^"\n]*)"\s*,\s*[\[{]/;
     const name=pattern.exec(before.slice(start));
     if (!name) return null;
     const word=name[1], prefix=word.toUpperCase(), tools=A.STUDIOS.flatMap(c=>c.tools);
     const tool=tools.find(t=>t.name===prefix);
     if (k>=0) {
       if (!tool) return null;
+      if (field!==null) {
+        const keys=tool.knobs.map(label=>label.toLowerCase().replaceAll(' ','_'));
+        const part=/^(\w*)\s*(:|$)/.exec(field);
+        if (!part) return null;
+        const word=part[1], typed=word.toLowerCase();
+        if (!part[2]) {
+          if (/\w/.test(src[caret]||'')) return null;
+          const hits=keys.filter(key=>key.startsWith(typed));
+          const key=hits.length?A.splCommonPrefix(hits):P.nearby(typed,keys);
+          const suffix=key && hits.length<=1 && !/^\s*:/.test(src.slice(caret))?': ':'';
+          const hint=key && hits.length<=1?'Tab for '+key+'   Default '+tool.defaults[keys.indexOf(key)]:
+            tool.name+'   '+(hits.length?hits:keys).join('  ');
+          return {word,hits,match:key+suffix,hint};
+        }
+        if (complete) return null;
+        k=keys.indexOf(typed);
+        if (k<0) return null;
+      }
       const hint=k>=tool.knobs.length ? tool.name+' has '+tool.knobs.length+' knobs' :
         tool.name+'   '+(k+1)+'/'+tool.knobs.length+' '+tool.knobs[k]+'   0 to 100   Default '+tool.defaults[k];
       return {word:'',hits:[],match:'',hint};
     }
+    if (complete && src[caret] && !/["\n]/.test(src[caret])) return null;
     const names=tools.map(t=>t.name), hits=names.filter(n=>n.startsWith(prefix));
     const match=hits.length?A.splCommonPrefix(hits):P.nearby(word,names);
     const hint=tool?tool.name+'   '+tool.knobs.join('  '):
@@ -285,7 +305,7 @@ function callHint(src,caret,mode) {
   const tool=mode==='script' && toolArgument(src,caret);
   if (tool) {
     if (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text') ||
-        (parsed.error?.startsWith('Unknown studio tool') && tool.hint.startsWith('Tab for '))) return tool.hint;
+        (tool.hint.startsWith('Tab for ') && (parsed.error?.startsWith('Unknown studio tool') || parsed.error?.includes('has no knob') || !parsed.prog))) return tool.hint;
     return '';
   }
   const panel=mode==='script' && panelArgument(src.slice(0,caret));
@@ -411,8 +431,8 @@ A.splComplete = (src, caret, mode = 'script') => {
   const word = /[a-z_]\w*(?:\.\w*)*$/i.exec(before)?.[0];
   const none = { insert: '', list: [] };
   if (mode==='script') {
-    const option=studioKey(src,caret) || ((!src[caret] || /["\n]/.test(src[caret])) &&
-      (studioPreset(src,caret) || toolArgument(src,caret,true) || panelArgument(src.slice(0,caret))));
+    const option=studioKey(src,caret) || toolArgument(src,caret,true) || ((!src[caret] || /["\n]/.test(src[caret])) &&
+      (studioPreset(src,caret) || panelArgument(src.slice(0,caret))));
     if (option) {
       const {match,hits,word}=option;
       const list=hits.length>1?hits:[];
