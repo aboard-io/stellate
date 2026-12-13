@@ -406,6 +406,7 @@ interface S88AppApi {
   voiceDraft():VoiceDraft|null;
   voiceCycle(d:VoiceDraft):Float32Array;
   buildVoice(src:string):Promise<{program?:MicroProg;result:SplResult}>;
+  installEffect(c:CommandCtx,p:MicroProg):boolean;
   keepVoice(p:MicroProg):boolean;
   splBuilt(): MicroProg | null;
   splRun(src: string): Promise<SplResult>;

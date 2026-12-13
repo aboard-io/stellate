@@ -453,6 +453,32 @@ A.buildVoice=async src=>{
   if (!checked.ok) return {result:{...result,ok:false,error:checked.error}};
   return {result,program};
 };
+// Use the program in hand. During installation its index is still one
+// past the end of the bank until both edits pass document validation.
+/** @param {CommandCtx} c @param {MicroProg} p @param {number} i */
+function effectInsert(c,p,i) {
+  const x = A.userInsert(c.s,i,p.defaults);
+  return A.insertOps(c.t,list=>list.concat([x]));
+}
+/** @param {CommandCtx} c @param {MicroProg} p */
+function showInsert(c,p) {
+  U.mix.sel = null;
+  U.mix.slot = A.inserts(c.tr).length;
+  Host.say(p.name+' on '+c.tr.name+', insert '+(U.mix.slot+1));
+}
+A.installEffect=(c,p)=>{
+  const check = MC.verify(p), i = progs(c.s).length;
+  if (!check.ok || i>=64 || !c.tr || A.inserts(c.tr).length>=3) return false;
+  const entry=effectEntry(p,check.cost), previous={...U.design};
+  const ops=[...addDesign(c,entry,entry.name),...effectInsert(c,entry,i)];
+  window.S88Doc.seal();
+  if (!window.S88Doc.dispatch(ops,{label:'ADD EFFECT'})) {
+    Object.assign(U.design,previous);
+    return false;
+  }
+  showInsert(c,entry);
+  return true;
+};
 A.keepVoice=p=>{
   if (!p.wave || p.error || p.tool!=='VOICE' || progs(M.song).length>=64) return false;
   window.S88Doc.seal();
@@ -679,8 +705,8 @@ C.defs('design', [
         }
         return v.setOps(c.s,['channels',ch],{...channel,gen:'USER',prog:i,fader:channel.fader || 255});
       }
-      const t = U.track, x = A.userInsert(c.s, i);
-      Host.say(p.name + ' on ' + c.tr.name + ', insert ' + (A.inserts(c.tr).length + 1)); U.mix.sel = null; U.mix.slot = A.inserts(c.tr).length; return A.insertOps(t, l => l.concat([x])); } },
+      showInsert(c,p);
+      return effectInsert(c,p,i); } },
   { id: 'design.edit', args: { value: 'int' }, label: 'EDIT', icon: 'pencil', when: (c, a) => !!progs(c.s)[a.value], whyNot: () => 'No design chosen', tip: 'Edit design', gen: (c, r) => progs(c.s).length ? { value: rnd(r, progs(c.s).length) } : null,
     run: (c, a) => { U.design.prog = a.value | 0; U.design.tool = TOOL_AT[toolOfProg(progs(c.s)[U.design.prog])]; U.design.sel = ''; Host.go('design'); } },
 ]);

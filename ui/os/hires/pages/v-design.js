@@ -615,7 +615,7 @@ function effectPanel(r,d) {
   K.label('sp.effect.cost',x,y,w,d.read.prog.cost+' / '+MC.CAPACITY+' CYCLES','g4','small');
   y+=14;
   const rows=V.effectSettings(d).flatMap(o=>o.heading ? [o.heading,o] : [o]);
-  y=scrollControls('sp.effect',d,{x,y,w,h:bottom-y-22},rows,(o,yy,width)=>{
+  y=scrollControls('sp.effect',d,{x,y,w,h:bottom-y-26},rows,(o,yy,width)=>{
     if (typeof o==='string') G.text(x,yy+10,o,'g4','small');
     else V.draftControl('sp.effect.'+o.k,{x,y:yy,w:width,h:20},o.control,o.k,o.value,o.def,'spl.effect');
   });
@@ -624,7 +624,9 @@ function effectPanel(r,d) {
     if (y+36>bottom) break;
     G.text(x,y+10,line,d.error || U.spl.err?'rec':'ink','ui'); y+=15;
   }
-  K.label('sp.effect.keep',x,bottom-10,w,'RUN KEEPS THESE SETTINGS','g4','small');
+  const cmd='spl.applyEffect', reason=C.whyNot(cmd,{}), name=M.song.tracks[U.track]?.name || '';
+  K.button('sp.effect.apply',x,bottom-23,w,22,{cmd,primary:true,
+    label:reason ? reason.toUpperCase() : G.fit('ADD TO '+name,w-32,'ui')});
 }
 // Share Table's analysis with the two Script displays. A control change
 // makes a new program, so an idle preview never recalculates its spectrum.

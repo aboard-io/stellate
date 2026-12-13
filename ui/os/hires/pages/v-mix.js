@@ -443,8 +443,13 @@ function programPanel(r, it, a, col, /** @type {{x:number,w:number}} */ picker) 
   const rows = Math.max(1, Math.ceil(order.length / cols));
   const step = Math.min(19, Math.floor((bottom - top) / rows));
   const grid = K.grid(r.x, top, r.w, rows * step - 2, cols, rows, 2);
+  const gutter = cols===2 ? 6 : 0;
   order.forEach(({ k }, i) => {
     const cell = grid(i % cols, Math.floor(i / cols)), def = program?.defaults?.[k] ?? 50;
+    if (gutter) {
+      if (i%cols) cell.x+=gutter;
+      cell.w-=gutter;
+    }
     V.effectControl('mx.ip' + k, cell, controls[k], { ...a, k }, def, col);
   });
   const half = Math.floor((r.w - 16) / 2);

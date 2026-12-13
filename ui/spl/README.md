@@ -116,11 +116,15 @@ knobs and signal calculations, add `signal hit` for a short noise burst or
 between them. This choice costs no DSP instructions. The preview runs a
 private copy of the program at 32 kHz and follows the song tempo.
 
-Reset restores the file settings. Run copies the chosen values into the
-knob declarations and adds the program to Design. Use inserts it on the
-selected track. Undo once to remove the insert, twice to remove the program
-too. On hosts without preview audio, use the traces to compare levels and
-listen on the track after Use.
+Reset restores the file settings. On the large display, select a track
+and choose **Add to** followed by its name. Mix opens with the new insert
+selected. The effect keeps the settings you heard. Undo once to remove both
+the insert and its saved design.
+
+To keep an effect for later, choose **Run**. It writes the settings into
+the knob declarations and saves the program in Design. Choose **Use** to
+insert it separately. This two-step route also works on the small display.
+Each step has its own Undo.
 
 ## Follow an effect into the DSP
 

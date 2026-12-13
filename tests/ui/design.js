@@ -1135,6 +1135,56 @@ module.exports = (H, assert) => {
       Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['design: effect preview installs the auditioned program and insert in one edit'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, mix={...U.mix};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design'); V.selectTrack(1);
+      C.exec('insert.add',{t:1,type:'FILTER'});
+      await C.exec('spl.open',{name:'effects/echo'});
+      const src=U.spl.src;
+      await C.exec('spl.run');
+      await C.exec('spl.open',{name:'effects/echo'});
+      C.exec('spl.effect',{k:1,value:78});
+      assert(!C.when('spl.applyEffect',{}));
+      H.wait(150); lints('add effect');
+      const before=json(M.song), h=Doc.history.length, i=M.song.micro.length;
+      assert(i>0 && A.effectDraft()?.wet);
+      H.clickId('sp.effect.apply'); H.frames(2);
+      assert.strictEqual(U.page,'mix');
+      assert.strictEqual(Doc.history.length,h+1);
+      const inserts=A.inserts(M.song.tracks[1]);
+      assert.deepStrictEqual(inserts.map(x=>x.type),['FILTER','USER']);
+      assert.strictEqual(U.mix.slot,1);
+      assert.strictEqual(inserts[1].prog,i);
+      assert.strictEqual(inserts[1].p[1],78);
+      assert.strictEqual(M.song.micro[i].defaults[1],78);
+      assert.notStrictEqual(M.song.micro[i].name,M.song.micro[i-1].name);
+      assert.strictEqual(U.spl.src,src.replace('knob FEEDBACK = 45','knob FEEDBACK = 78'));
+      assert.strictEqual(M.song.micro[i].spl,U.spl.src.trimEnd());
+      assert(!A.effectDraft() && !C.when('spl.applyEffect',{}));
+      const after=json(M.song);
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+      Doc.redo(); assert.strictEqual(json(M.song),after);
+      C.exec('insert.add',{t:1,type:'FILTER'});
+      H.page('design'); await C.exec('spl.open',{name:'effects/echo'});
+      H.wait(150); lints('full inserts');
+      const full=json(M.song);
+      assert.strictEqual(C.whyNot('spl.applyEffect',{}),'Track inserts full');
+      C.exec('spl.applyEffect'); assert.strictEqual(json(M.song),full);
+      V.selectTrack(2); assert(C.when('spl.applyEffect',{}));
+      C.exec('spl.text',{value:src+'\nsong.init'});
+      assert(!C.when('spl.applyEffect',{}));
+      C.exec('spl.applyEffect'); assert.strictEqual(json(M.song),full);
+      const micro=Array.from({length:64},(_,i)=>({...V.clone(M.song.micro[0]),name:'FX '+i}));
+      Doc.load({...V.clone(M.song),micro}); V.selectTrack(2);
+      await C.exec('spl.open',{name:'effects/echo'}); H.wait(150);
+      assert.strictEqual(C.whyNot('spl.applyEffect',{}),'Design bank full');
+      const blocked=json(M.song);
+      C.exec('spl.applyEffect'); assert.strictEqual(json(M.song),blocked);
+    } finally {
+      Doc.load(original); Object.assign(U.mix,mix); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1);
+    }
+  };
   T['design: effect preview scrolls to knob sixteen and preserves the source comment'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design};
     try {

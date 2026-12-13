@@ -714,7 +714,7 @@ interface S88AppApi {
   /** an insert type's modes as a pop-up's options (MULTIMODE's: the filter library's types, grouped) */
   effectOptions(types: string[], pad?: boolean): { label: string; group?: string; icon: string; tip: string; disabled: boolean }[];
   effectIcon(program?: MicroProg | null): string;
-  userInsert(song: Song, prog: number): Insert;
+  userInsert(song: Song, prog: number, defaults?: number[]): Insert;
   insModes(type: string | undefined): { label: string; group?: string; tip?: string }[];
   insOwner(c: CommandCtx, a: InsWhere): boolean;
   keyChoices(s: Song, a: InsWhere): KeyChoice[];

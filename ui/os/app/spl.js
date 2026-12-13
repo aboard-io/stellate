@@ -199,6 +199,41 @@ function effectText(d) {
   return lines.join('\n');
 }
 
+// Run and direct installation must agree on both source and knob defaults.
+/** @param {EffectDraft} d */
+function checkedEffect(d) {
+  const text=effectText(d);
+  const prog=text.length<=20000 && A.effectPlan(text)?.prog;
+  if (prog && window.S88Ops.equal(prog.defaults,d.values)) return {text,prog};
+  U.spl.err='Check the knob values and script length.';
+  return null;
+}
+/** @param {CommandCtx} c */
+function effectBlocker(c) {
+  const d=A.effectDraft();
+  if (!d || d.error) return 'Preview an effect first';
+  if (!d.wet) return 'Rendering preview';
+  if (!c.tr) return 'Select a track';
+  if (A.inserts(c.tr).length>=3) return 'Track inserts full';
+  if ((c.s.micro?.length || 0)>=64) return 'Design bank full';
+  return '';
+}
+/** @param {CommandCtx} c */
+function applyEffect(c) {
+  const d=A.effectDraft();
+  if (!d) return;
+  const checked=checkedEffect(d);
+  if (!checked) return;
+  if (!A.installEffect(c,checked.prog)) {
+    U.spl.err='Could not add this effect.';
+    return;
+  }
+  built=null;
+  effect=null;
+  Object.assign(U.spl,{src:checked.text,err:'',line:0,ran:1,out:[]});
+  Host.go('mix');
+}
+
 // Only a preview of the current text and song can be installed.
 let voice=/** @type {VoiceDraft|null} */ (null);
 A.voiceScript=src=>/^(?:\s*#.*\n)*\s*design\.tool[ \t]+value\s*=\s*5\b/.test(src);
@@ -291,12 +326,9 @@ A.splRun = async src => {
   if (targetScene && src===U.spl.src) return updateBackdrop(targetScene,src);
   const draftEffect=A.effectDraft(), fx=draftEffect?.src===src ? draftEffect : null;
   if (fx) {
-    const text=effectText(fx);
-    if (text.length>20000 || !window.S88Ops.equal(A.effectPlan(text)?.prog.defaults,fx.values)) {
-      U.spl.err='Check the knob values and script length.';
-      return {ok:false,error:U.spl.err,out:[],cmds:0,steps:0};
-    }
-    src=text;
+    const checked=checkedEffect(fx);
+    if (!checked) return {ok:false,error:U.spl.err,out:[],cmds:0,steps:0};
+    src=checked.text;
   }
   const draftVoice=A.voiceDraft();
   if (draftVoice && draftVoice.src===src) {
@@ -1164,6 +1196,9 @@ C.defs('global', [
   { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',dry:'bool?'},label:'PREVIEW',icon:'pMix',
     tip:'Compare a test sound before and after this effect.',when:()=>!!A.effectPlan(U.spl.src),
     whyNot:'Open a single effect block',gen:()=>({}),run:(c,a)=>previewEffect(a) },
+  { id:'spl.applyEffect',args:{},label:'ADD EFFECT',icon:'link',
+    tip:c=>'Save these settings in Design and add the effect to '+(c.tr?.name || 'the selected track')+'. Undo removes both.',
+    when:c=>!effectBlocker(c),whyNot:effectBlocker,gen:()=>({}),run:applyEffect },
   { id:'spl.voice',args:{k:'int?',value:'int?',source:'bool?',hear:'bool?'},label:'PREVIEW',icon:'pSound',
     tip:'Print a cycle on the DSP-88 without changing the song.',when:()=>A.voiceScript(U.spl.src),
     whyNot:'Open a voice script first',gen:()=>({}),run:(c,a)=>previewVoice(a) },

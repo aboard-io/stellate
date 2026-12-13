@@ -118,8 +118,7 @@ const firstEffect = (/** @type {Song} */ song) => {
   const list = effects(song).filter(p => !p.disabled);
   return (list.find(p => p.value === U.design.prog) || list[0])?.value ?? -1;
 };
-A.userInsert = (song, prog) => {
-  const d = song.micro?.[prog]?.defaults;
+A.userInsert = (song, prog, d = song.micro?.[prog]?.defaults) => {
   const x = M.insert({ type: 'USER' });
   return { ...x, on: 1, prog, p: d && d.length >= 4 ? d.slice(0, window.S88Micro.NKNOB) : x.p };
 };
