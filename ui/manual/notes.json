@@ -5,7 +5,7 @@
   "about": [
     "Choose Edit Notes in Arrange. The pattern stays open as the song plays. If several sections share it, choose Copy for Section before you change one ending. Back To returns to that section. On touch, read the line above the grid. If the part is shared, tap COPY NOTES to change it here alone. When it belongs to one section, VARIATION adds a new section for your next edit. Uses shows every section that plays these notes.",
     "The middle of the page changes with the track. A track of notes shows the ROLL: the pattern's notes as bars, higher is higher in pitch, longer is longer. A drum track shows the DRUM GRID, a row a pad. A MONO track can also show STEPS, the acid way: a note, a gate, a tie, a slide and an accent on every step.",
-    "Choose SELECT and pick two notes. The distance between them appears in semitones. Select a whole chord and look at the lit keys. Which note is lowest? Move that note up an octave and check whether the chord name stays the same as the inversion changes.",
+    "Choose SELECT and pick two notes. The distance between them appears in semitones. Select a whole chord and look at the lit keys. Which note is lowest? Select just the lowest note and press OCT with the up arrow. Select the chord again. Did its name change? Which note is lowest now?",
     "Under the notes are the lanes. The first is VELOCITY, how hard each note is struck. Every other lane holds a value per step for any setting of the machine, so a filter can open and close in time with the notes.",
     "Above the notes is the chain of MANGLES: generators that write notes as the pattern plays, and rewriters that change the notes going past. A singing track has WORDS there too, and its syllables sit over its notes."
   ],
@@ -85,7 +85,7 @@
     {
       "name": "THE SELECTION",
       "where": "the right end of the lane tabs, while notes are selected",
-      "text": "Scissors cut. The bin deletes. Copy leaves the notes in place. Paste starts at the playhead during playback. When stopped, it starts after the selection, or at step 1 if nothing is selected. Duplicate repeats the phrase. Flip mirrors pitch. Backwards mirrors time. Quantise lines notes up with the grid. Split divides a note. Join connects touching notes of the same pitch.",
+      "text": "ALL selects every note, including those past a shortened loop. NONE clears the selection. The bin deletes notes. OCT moves the selection by twelve semitones, even with scale snap on. Copy leaves the notes in place. Paste starts at the playhead during playback. When stopped, it starts after the selection, or at step 1 if nothing is selected. Duplicate repeats the phrase. Flip mirrors pitch. Backwards mirrors time. Quantise lines notes up with the grid. Split divides a note. Join connects touching notes of the same pitch.",
       "cmds": ["sel.copy", "sel.cut", "sel.paste", "sel.dup", "sel.delete", "sel.flip", "sel.reverse", "sel.quantize", "sel.split", "sel.join", "sel.all", "sel.none", "sel.nudge"]
     },
     {
@@ -159,7 +159,7 @@
       "steps": [
         "Press SELECT (or S) and drag a box around the notes.",
         "Press Cmd-D, or the duplicate button, to put a copy right after them.",
-        "Nudge the copy with the arrow keys. Hold Shift to move an octave or a bar."
+        "Nudge the copy with the arrow keys. Shift with up or down moves one octave. Shift with left or right moves one bar at the current step rate."
       ]
     },
     {

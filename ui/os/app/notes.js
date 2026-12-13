@@ -43,10 +43,10 @@ const hasSel = (/** @type {CommandCtx} */ c) => sel(c).length > 0;
 // (the walk's way in to a command on the selection: every note selected first, when the pattern has some)
 const selNeeds = (/** @type {CommandCtx} */ c) => hasSel(c) || !c.pat.notes.length ? null : /** @type {[string, object]} */ (["sel.all", {}]);
 const lo = (/** @type {CommandCtx} */ c) => c.drum ? 0 : 0, hiNote = (/** @type {CommandCtx} */ c) => c.drum ? 7 : 127;
-// a pitch moved by dn, kept in the scale when snap is on (rounding the way it moved)
+// Snap directional pitch edits to the scale. Octave shifts preserve accidentals.
 const movePitch = (/** @type {CommandCtx} */ c, /** @type {number} */ n, /** @type {number} */ dn) => {
   let v = clamp(n + dn, lo(c), hiNote(c));
-  if (!c.drum && c.tr.snap && dn && !M.inScale(v, KS(c.s))) { const dir = dn > 0 ? 1 : -1; for (let k = 1; k < 12; ++k) { if (M.inScale(v + dir * k, KS(c.s))) { v += dir * k; break; } } }
+  if (!c.drum && c.tr.snap && dn % 12 !== 0 && !M.inScale(v, KS(c.s))) { const dir = dn > 0 ? 1 : -1; for (let k = 1; k < 12; ++k) { if (M.inScale(v + dir * k, KS(c.s))) { v += dir * k; break; } } }
   return clamp(v, lo(c), hiNote(c));
 };
 // the pattern's notes as ops that set a few fields of the selected ones
@@ -332,11 +332,17 @@ C.defs('notes', [
     run: (c, a) => { setSel(c, (a.add ? sel(c) : []).concat(a.idxs || [])); } },
   { id: 'sel.toggle', args: { i: 'int' }, label: 'SELECT A NOTE', icon: 'noteSelect', tip: 'Add the note to the selection, or take it away', when: (c, a) => !!c.pat.notes[a.i], gen: (c, r) => c.pat.notes.length ? { i: rnd(r, c.pat.notes.length) } : null,
     run: (c, a) => { const s0 = sel(c); setSel(c, s0.includes(a.i) ? s0.filter(i => i !== a.i) : s0.concat(a.i)); } },
-  { id: 'sel.all', args: {}, label: 'SELECT ALL', icon: 'noteSelect', keys: ['cmd+a'], tip: 'Select every note of the pattern', gen: () => ({}), run: c => { setSel(c, c.pat.notes.map((_, i) => i)); } },
-  { id: 'sel.none', needs: selNeeds, args: {}, shadows: ['aud.stop'], whyNot: 'No notes are selected', label: 'SELECT NONE', icon: 'del', keys: ['esc'], requires: ['notes.sel'], tip: 'Let the selection go', gen: () => ({}), run: () => { U.roll.sel = []; } },
+  { id: 'sel.all', args: {}, label: 'SELECT ALL', icon: 'noteAll', keys: ['cmd+a'], tip: 'Select every note of the pattern', gen: () => ({}), run: c => { setSel(c, c.pat.notes.map((_, i) => i)); } },
+  { id: 'sel.none', needs: selNeeds, args: {}, shadows: ['aud.stop'], whyNot: 'No notes are selected', label: 'SELECT NONE', icon: 'noteNone', keys: ['esc'], requires: ['notes.sel'], tip: 'Deselect the notes and keep them in the pattern', gen: () => ({}), run: () => { U.roll.sel = []; } },
   { id: 'sel.nudge', needs: selNeeds, args: { dn: 'int?', ds: 'int?' }, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'NUDGE',
-    icon: (c,a) => a.dn ? (c.drum ? a.dn<0?'left':'right' : a.dn<0?'noteLower':'noteRaise') : a.ds<0?'noteEarlier':'noteLater', keys: ['left', 'right', 'up', 'down', 'shift+left', 'shift+right', 'shift+up', 'shift+down'], requires: ['notes.sel'],
-    keyArgs: (c, key) => { const big = /shift/.test(key), d = /left|down/.test(key) ? -1 : 1; return /left|right/.test(key) ? { ds: d * (big ? 16 : 1) } : { dn: d * (big ? (c.drum ? 1 : 12) : 1) }; },
+    icon: (c,a) => {
+      if (!a.dn) return a.ds<0?'noteEarlier':'noteLater';
+      if (c.drum) return a.dn<0?'left':'right';
+      if (Math.abs(a.dn)===12) return a.dn<0?'noteOctaveDown':'noteOctaveUp';
+      return a.dn<0?'noteLower':'noteRaise';
+    },
+    keys: ['left', 'right', 'up', 'down', 'shift+left', 'shift+right', 'shift+up', 'shift+down'], requires: ['notes.sel'],
+    keyArgs: (c, key) => { const big = /shift/.test(key), d = /left|down/.test(key) ? -1 : 1; return /left|right/.test(key) ? { ds: d * (big ? A.arrangeParts.stepsPerBar(c.tr.div) : 1) } : { dn: d * (big ? (c.drum ? 1 : 12) : 1) }; },
     tip: (c,a) => a.ds ? 'Move the selection '+Math.abs(a.ds)+(Math.abs(a.ds)===1?' step':' steps')+(a.ds<0?' earlier':' later')
       : !a.dn ? 'Nudge the selection' : c.drum ? 'Move hits to the '+(a.dn<0?'previous':'next')+' pad'
       : (a.dn<0?'Lower':'Raise')+' selected notes'+(Math.abs(a.dn)===12?' by an octave':c.tr.snap?' in the scale':' by a semitone'), gen: (c, r) => r() < 0.5 ? { ds: r() < 0.5 ? -1 : 1 } : { dn: r() < 0.5 ? -1 : 12 }, run: (c, a) => /** @type {RunnableCommand} */ (C.get('sel.move')).run(c, a) },
@@ -344,7 +350,7 @@ C.defs('notes', [
     icon: (c,a) => a.ds && !a.dn ? a.ds<0?'noteEarlier':'noteLater' : 'hand', requires: ['notes.sel'],
     tip: (c,a) => !a.dn && Math.abs(a.ds)===A.arrangeParts.stepsPerBar(c.tr.div)/4
       ? 'Move the selection one beat '+(a.ds<0?'earlier':'later')+' ('+Math.abs(a.ds)+' steps)' : 'Move the selected notes', gen: (c, r) => ({ ds: rnd(r, 5) - 2, dn: rnd(r, 5) - 2 }),
-    run: (c, a) => { const idx = sel(c), ns = idx.map(i => c.pat.notes[i]), minS = Math.min(...ns.map(n => n.s)), maxS = Math.max(...ns.map(n => n.s)), ds = clamp(a.ds || 0, -minS, Math.max(-minS, c.pat.len - 1 - maxS)); // (a note past a shortened pattern's end: never before step 0)
+    run: (c, a) => { const idx = sel(c), ns = idx.map(i => c.pat.notes[i]), minS = Math.min(...ns.map(n => n.s)), maxS = Math.max(...ns.map(n => n.s)), ds = clamp(a.ds || 0, -minS, Math.max(0, c.pat.len - 1 - maxS)); // Hidden notes must not pull a pitch edit backwards.
       return E.setNotes(c.s, c.t, c.p, idx, nt => ({ s: nt.s + ds, n: a.dn ? movePitch(c, nt.n, a.dn) : nt.n })); } },
   { id: 'sel.length', needs: selNeeds, args: { dl: 'int' }, writes: ['tracks.*.patterns'], whyNot: c => c.drum ? 'Drum hits have no length' : 'Select some notes first', label: (c,a) => a.dl<0?'SHORTEN NOTES':a.dl>0?'LENGTHEN NOTES':'CHANGE NOTE LENGTH',
     icon: (c,a) => a.dl<0?'noteShorten':'noteLengthen', requires: ['notes.sel', '!drum'], tip: (c,a) => (a.dl<0?'Shorten':a.dl>0?'Lengthen':'Change the length of')+' selected notes without moving their starts', gen: (c, r) => ({ dl: rnd(r, 5) - 2 }), run: (c, a) => setSelNotes(c, nt => ({ l: Math.max(1, nt.l + (a.dl || 0)) })) },

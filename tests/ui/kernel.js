@@ -517,6 +517,29 @@ module.exports = (H, assert) => {
       V.undo(); assert.strictEqual(V.pattern().notes[0].s, 3);
     } finally { C.exec('roll.draw'); window.S88App.setSong(start); H.frames(1); }
   };
+  T['notes: octave buttons preserve accidentals and timing beyond a shortened loop'] = async () => {
+    const saved=V.clone(M.song), track=U.track;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      V.selectTrack(2); H.page('notes');
+      if (!C.ctx().tr.snap) C.exec('track.snap');
+      C.exec('note.add',{notes:[{s:12,n:61,l:1}]});
+      C.exec('pattern.len',{value:8});
+      C.exec('sel.all'); H.frames(2);
+      const pos=()=>V.pattern().notes.map(n=>[n.s,n.n]);
+      assert(C.ctx().tr.snap && !M.inScale(61,M.song));
+      assert.strictEqual(C.iconOf('sel.all'),'noteAll');
+      assert.strictEqual(C.iconOf('sel.none'),'noteNone');
+      assert.strictEqual(C.iconOf('sel.nudge',{dn:12}),'noteOctaveUp');
+      assert.strictEqual(C.iconOf('sel.nudge',{dn:-12}),'noteOctaveDown');
+      H.clickId('sel.oct1'); H.frames(1);
+      assert.deepEqual(pos(),[[12,73]]);
+      H.clickId('sel.oct0'); H.frames(1);
+      assert.deepEqual(pos(),[[12,61]]);
+      V.undo(); assert.deepEqual(pos(),[[12,73]]);
+      C.exec('sel.none'); assert.deepEqual(pos(),[[12,73]]);
+    } finally { V.setSong(saved); V.selectTrack(track); U.roll.sel=[]; }
+  };
   T['notes: rubber band, shift-click, move the selection, copy and paste, delete, undo'] = async () => {
     const t = M.song.tracks.findIndex(x => x.mode === 0); V.selectTrack(t); C.exec('pattern.new'); U.roll.fold = 0; U.roll.zx = 0; U.roll.zy = 0; U.roll.scroll = 54; H.page('notes');
     C.exec('note.add', { notes: [{ s: 0, n: 60, l: 1 }] }); C.exec('note.add', { notes: [{ s: 2, n: 62, l: 1 }] }); C.exec('note.add', { notes: [{ s: 8, n: 64, l: 1 }] });
@@ -1782,7 +1805,7 @@ module.exports = (H, assert) => {
     const { pixmap, PACK, packOn, D } = G;
     try {
       const keys = ['noteLower','noteRaise','stepNarrow','stepWiden','rowShorten','rowHeighten','noteHit','noteVelocity','noteTie','noteSlide','noteAccent','noteAccentAll','mixMute', 'mixSolo', 'mixPre', 'mixPost', 'mixThrough', 'mixBypass', 'noteSelect', 'noteCopy', 'noteCut', 'notePaste', 'noteRepeat', 'noteFlip', 'noteReverse', 'noteQuantise', 'noteSplit', 'noteJoin', 'play', 'loop', 'stop', 'rec', 'metro', 'undo', 'redo', 'dup', 'plus', 'del', 'trash', 'pSong', 'pVid', 'full', 'quarterTurn', 'eqBands'];
-      keys.push('mixRoute','noteEarlier','noteLater','noteShorten','noteLengthen','mixGainMatch','mixBassCentre','mixLimit','mixDither','noteEmphasis','noteDrift','noteFold','noteOrbit','noteRipple',
+      keys.push('noteAll','noteNone','noteOctaveUp','noteOctaveDown','mixRoute','noteEarlier','noteLater','noteShorten','noteLengthen','mixGainMatch','mixBassCentre','mixLimit','mixDither','noteEmphasis','noteDrift','noteFold','noteOrbit','noteRipple',
         ...Object.keys(G.ICONS).filter(k => /^(sh|clip|lane)[A-Z]/.test(k)),
         'pickup', 'dropper', 'magnifier', 'filmFront', 'filmBehind', 'filmSetKey', 'filmDropKey', 'filmSprite');
       // Simulate a pack update adding every button, even drawings unique to Stellate today.

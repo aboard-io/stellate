@@ -1,5 +1,5 @@
 // STELLATE 88 page: NOTES (it was PATTERN). The piano roll, the drum grid with accents, and the STEPS view, with
-// two tools (as ARRANGE has):
+// three tools:
 //   DRAW (D): drag empty space to draw a note, click a note to remove it, drag a note to move it, its end to
 //   lengthen it. Option-drag draws a selection box instead.
 //   SELECT (S): click a note to select it, shift-click to add or take it away, drag empty space for a box; drag a
@@ -24,93 +24,6 @@ V.add({ key: 'notes', name: 'NOTES', icon: 'pPattern', tip: 'Write a pattern: pi
  
  
  
-
-C.defs('notes', [
-  
-  
-  // the patterns of the track
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  // notes, drawn and moved
-  
-  
-  
-  // the selection
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  // the drum grid
-  
-  
-  
-  
-  
-  
-  // the STEPS
-  
-  
-  // under the grid: velocity and the lanes (song version 3: a pattern has as many lanes as it needs)
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  // the pattern's mangles: a strip above the notes
-  
-  // a mangle set: the chain, kept as a user preset (as a sound is KEPT), to load onto any pattern (or an operator's MANGLE
-  // tab, a.op: the same chain editor)
-  
-  
-  
-  
-  
-  
-  
-  // zoom and the view along time
-  
-  
-  
-  
-  
-]);
 
 // the grips of the SUBs on a grid (after its own region, so they take the pointer where they are)
 /** @param {CommandCtx} c @param {HiSubGeo} geo */
@@ -890,11 +803,18 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     const g2 = K.grid(sx + 6, y1 + 20, sideW - 12, y0 + h - y1 - 26, 2, 4, 4);
     let cc = g2(0, 0); K.field('sel.v', cc.x, cc.y, cc.w, cc.h, fb('v', { label: 'VEL', min: 1, max: 127, def: 100 }));
     cc = g2(0, 3); K.field('sel.rv', cc.x, cc.y, cc.w, cc.h, fb('rv', { label: 'REL VEL', min: 0, max: 127, def: 64 })); // (its release velocity, spec 57.7)
+    {
+      const slot=g2(1,3), cells=K.cols(slot.x,slot.w,['*','*'],3);
+      for (const [i,dn] of [-12,12].entries()) {
+        const [x,w]=cells[i];
+        K.button('sel.oct'+i,x,slot.y,w,slot.h,{cmd:'sel.nudge',args:{dn},label:'OCT',font:'small'});
+      }
+    }
     cc = g2(1, 0); K.field('sel.p', cc.x, cc.y, cc.w, cc.h, fb('p', { label: 'CHANCE', min: 0, max: 100, def: 100, fmt: K.pct }));
     cc = g2(0, 1); K.pick('sel.c', cc.x, cc.y, cc.w, cc.h, fb('c', { label: 'WHEN', opts: D.CONDS, def: 0 }));
     cc = g2(1, 1); K.field('sel.r', cc.x, cc.y, cc.w, cc.h, fb('r', { label: 'RATCHET', min: 1, max: 8, def: 1 }));
-    cc = g2(0, 2); K.toggle('sel.g', cc.x, cc.y, cc.w, cc.h, fb('g', { icon: 'slide', label: 'SLIDE', col: 'glide', ink: 'ink' }));
-    cc = g2(1, 2); K.toggle('sel.a', cc.x, cc.y, cc.w, cc.h, fb('a', { icon: 'accent', label: 'ACCENT', col: 'accent', ink: 'ink' }));
+    cc = g2(0, 2); K.toggle('sel.g', cc.x, cc.y, cc.w, cc.h, fb('g', { icon: 'noteSlide', label: 'SLIDE', col: 'glide', ink: 'ink' }));
+    cc = g2(1, 2); K.toggle('sel.a', cc.x, cc.y, cc.w, cc.h, fb('a', { icon: 'noteAccent', label: 'ACCENT', col: 'accent', ink: 'ink' }));
   }
 }
 })();

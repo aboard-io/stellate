@@ -2498,6 +2498,8 @@ module.exports = (H, assert) => {
       for (const [value,steps] of [2,4,8,3,6].entries()) {
         C.exec('track.div',{value});
         for (const d of [1,-1]) {
+          const bar=C.get('sel.nudge').keyArgs(C.ctx(),d<0?'shift+left':'shift+right');
+          assert.strictEqual(bar.ds,d*steps*4);
           assert.strictEqual(C.iconOf('sel.nudge',{ds:d*steps}),d>0?'noteLater':'noteEarlier');
           assert.strictEqual(C.iconOf('sel.move',{ds:d*steps,dn:0}),d>0?'noteLater':'noteEarlier');
           assert(C.tipOf('sel.move',{ds:d*steps,dn:0}).includes(steps+' steps'));
@@ -2506,6 +2508,10 @@ module.exports = (H, assert) => {
           assert.strictEqual(note().l,2);
         }
       }
+      action('sel.nudge','dn',12);
+      assert.strictEqual(note().n,72);
+      action('sel.nudge','dn',-12);
+      assert.strictEqual(note().n,60);
       action('sel.nudge','ds',1);
       for(const d of [-1,1]) {
         assert.strictEqual(C.iconOf('sel.length',{dl:d}),d<0?'noteShorten':'noteLengthen');

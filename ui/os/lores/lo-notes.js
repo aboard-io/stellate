@@ -477,9 +477,9 @@ function edit(r) {
   /** @param {string} cmd @param {CommandArgs} args */
   const editButton=(cmd,args,label='')=>B(cmd,args,label,C.iconOf(cmd,args));
   LO.form('lo.n.ed', { x: r.x + 2, y: r.y + 29, w: r.w - 4, h: r.h - 30 }, [
-    { row: [B('roll.draw', {}, 'DRAW', 'pencil'), B('roll.select', {}, 'SELECT', C.iconOf('roll.select')), B('sel.all', {}, 'ALL'), B('sel.none', {}, 'NONE')] },
+    { row: [B('roll.draw', {}, 'DRAW', 'pencil'), B('roll.select', {}, 'SELECT', C.iconOf('roll.select')), editButton('sel.all',{},'ALL'), editButton('sel.none',{},'NONE')] },
     { row: [editButton('sel.nudge',{ds:-1}),editButton('sel.nudge',{ds:1}),editButton('sel.nudge',{dn:-1}),editButton('sel.nudge',{dn:1}),
-      B('sel.nudge',{dn:-12},'OCT-'),B('sel.nudge',{dn:12},'OCT+')] },
+      editButton('sel.nudge',{dn:-12},'OCT'),editButton('sel.nudge',{dn:12},'OCT')] },
     { row: [editButton('sel.length',{dl:-1},'SHORT'),editButton('sel.length',{dl:1},'LONG'),
       editButton('sel.move',{ds:-beat,dn:0},'BEAT'),editButton('sel.move',{ds:beat,dn:0},'BEAT'),tool('sel.quantize','SNAP')] },
     { row: [tool('sel.copy', 'COPY', 4), tool('sel.cut', 'CUT', 4), tool('sel.paste', 'PASTE', 4), tool('sel.dup', 'DUP', 4)] },
@@ -490,7 +490,7 @@ function edit(r) {
     { draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => LO.bar('lo.n.rvel', xx, y, ww, h, fieldBind('rv', 'RELEASE VEL', 0, 127), 'RELEASE VEL', 'select') },
     { draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => LO.bar('lo.n.chance', xx, y, ww, h, fieldBind('p', 'CHANCE', 0, 100), 'CHANCE', 'select') },
     { row: [{ draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => LO.num('lo.n.cond', xx, y, ww, h, fieldBind('c', 'CONDITION', 0, 5)) }, { draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => LO.num('lo.n.rep', xx, y, ww, h, fieldBind('r', 'REPEAT', 1, 8)) },
-      B('sel.field', { k: 'g', value: selAvg('g') ? 0 : 1 }, 'GLIDE', 'slide'), B('sel.field', { k: 'a', value: selAvg('a') ? 0 : 1 }, 'ACCENT', 'accent')], h: 30 },
+      B('sel.field', { k: 'g', value: selAvg('g') ? 0 : 1 }, 'GLIDE', 'noteSlide'), B('sel.field', { k: 'a', value: selAvg('a') ? 0 : 1 }, 'ACCENT', 'noteAccent')], h: 30 },
   ]);
 }
 

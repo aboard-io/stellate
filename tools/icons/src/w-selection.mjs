@@ -19,7 +19,39 @@ function mirror(p,n,time) {
   }
   return p;
 }
+// The same four handles surround either a filled selection or an empty one.
+function selection(p,n,all) {
+  const m=n===12?0:1, w=n===12?5:10, t=n===12?2:4;
+  for (const x of [m,n-m-w]) for (const y of [m,n-m-w]) {
+    p.rect(x,y===m?y:y+w-t,w,t,'#').rect(x===m?x:x+w-t,y,t,w,'#');
+  }
+  if (all) {
+    if (n===12) p.rect(3,3,4,2,'#').rect(5,7,4,2,'#');
+    else p.rect(6,6,10,5,'#').rect(8,13,10,5,'#');
+  }
+  return p;
+}
+// A figure eight beside the arrow distinguishes octaves from single steps.
+function octave(p,n,up) {
+  const eight=['.###.','#####','##.##','##.##','.###.','##.##','##.##','##.##','#####','.###.'];
+  const arrow=['..##..','.####.','######','######','..##..','..##..','..##..','..##..','..##..','..##..'];
+  if (!up) arrow.reverse();
+  if (n===12) return p.bits(0,1,eight).bits(6,1,arrow);
+  p.bits(1,2,eight.flatMap(row=>Array(2).fill(row.replace(/./g,'$&$&'))));
+  // Leave two pixels of background between the figure and the arrow.
+  const large=['....##....','...####...','..######..','.########.','##########','##########',...Array(14).fill('..######..')];
+  p.bits(13,2,up?large:large.reverse());
+  return p;
+}
 export const icons = {
+  noteAll:{preferred:true,is:'selection corners enclosing all the notes',
+    12:p=>selection(p,12,true),24:p=>selection(p,24,true)},
+  noteNone:{preferred:true,is:'empty selection corners to release the notes without deleting them',
+    12:p=>selection(p,12,false),24:p=>selection(p,24,false)},
+  noteOctaveUp:{preferred:true,is:'an eight and an upward arrow to raise notes one octave',
+    12:p=>octave(p,12,true),24:p=>octave(p,24,true)},
+  noteOctaveDown:{preferred:true,is:'an eight and a downward arrow to lower notes one octave',
+    12:p=>octave(p,12,false),24:p=>octave(p,24,false)},
   noteSelect: { preferred:true, is:'a box around two notes to select them',
     12:p=>{
       for(const x of [0,8]) for(const y of [0,8]) {
