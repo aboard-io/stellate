@@ -20,12 +20,21 @@ module.exports = (H, assert) => {
         if (i) { await C.exec('course.next', {}); H.frames(1); }
         const c = A.course(); assert(c && c.at === i, name + ': phase ' + (i + 1));
         assert(c.exampleOk, name + ', ' + c.phase + ': the example keeps its rules (a mistake: is marked)');
+        assert(!U.course.open && H.hit(c.example?'course.write':'course.sCheck'),name+' grid '+i);
+        C.exec('course.show',{which:'task'}); H.frames(1);
+        assert(A.courseGuide() && H.hit('course.sSkip'),name+' write '+i);
         if (wrong[i]) {
-          await write(wrong[i].src); await C.exec('course.check', {});
+          await write(wrong[i].src);
+          assert(A.courseGuide()?.issue && !C.when('course.next',{}),name+' '+i+' error while writing');
+          await C.exec('course.check', {});
           assert(!A.course().passed && U.course.marks.some(m => m.rule === wrong[i].rule), name + ', ' + c.phase + ': the wrong part is marked (' + wrong[i].rule + '): ' + said());
-          assert(!C.when('course.next', {}) && /TO MEND/.test(U.course.lines[0]) && U.course.lines.length === U.course.marks.length + 1, name + ': NEXT held back, a line for each mark');
+          assert(!C.when('course.next', {}) && /TO REVIEW/.test(U.course.lines[0]) && U.course.lines.length === U.course.marks.length + 1, name + ': NEXT held back, a line for each mark');
         }
-        await write(co.phases[i].answer); await C.exec('course.check', {});
+        C.exec('course.show',{which:'task'});
+        await write(co.phases[i].answer);
+        const live=A.courseGuide();
+        assert(live?.ok && live.done===live.total && H.hit('course.sNext'),name+' '+i+' '+JSON.stringify(live));
+        await C.exec('course.check', {});
         assert(A.course().passed && /IT HOLDS/.test(U.course.lines[0]), name + ', ' + c.phase + ': the model answer holds: ' + said());
         assert(C.when('course.next', {}), name + ': NEXT, now');
       }
@@ -52,7 +61,8 @@ module.exports = (H, assert) => {
     try {
       for (const name of ['harmony', 'bass', 'drums']) {
         H.page('arrange'); await C.exec('course.open', { name }); H.frames(2);
-        assert(H.hit('course.ph') || H.hit('course.next'), name + ': the card is drawn'); lints(name + '\'s card');
+        H.clickId('course.sCard'); H.frames(1);
+        assert(H.hit('course.skip'), name + ': the card is drawn'); lints(name + '\'s card');
         C.exec('course.show', { which: 'example' }); H.frames(2);
         const o = A.courseOverlay(); assert(U.page === 'notes' && o && (name === 'drums' || o.verts.length >= 3), name + ': SHOW, figured: ' + (o ? o.verts.map(v => v.num).join(' ') : 'none'));
         if (name === 'harmony') assert(o.verts.map(v => v.num).join(' ') === 'I I6 I64', 'the chords named over the notes: ' + o.verts.map(v => v.num).join(' '));
@@ -62,6 +72,41 @@ module.exports = (H, assert) => {
         C.exec('course.stop', {});
       }
     } finally { if (A.course()) C.exec('course.stop', {}); C.exec('transport.stop', {}); A.setSong(start); H.page('arrange'); H.frames(1); }
+  };
+
+  T['course: touch guides leave all drum steps accessible and switch between harmony tracks'] = async () => {
+    const start=V.clone(M.song); setUp();
+    try {
+      C.exec('view.lores',{on:1}); H.frames(2);
+      const touch={pointerType:'touch',pointerId:3,isPrimary:true};
+      const tap=id=>{const [x,y]=H.center(H.hit(id)); H.down(x,y,touch); H.up(x,y,touch); H.frames(2);};
+      for (const name of ['bass','drums','harmony']) {
+        await C.exec('course.open',{name}); H.frames(2); tap('course.write');
+        const c=A.course(), g=A.courseGuide();
+        assert(!g.ok && g.done===0 && H.hit('course.sSkip'));
+        if (name==='bass') {
+          assert(H.texts.some(t=>t.s==='LEN 16'));
+          await write((await parsed(name)).phases[0].answer);
+          await C.exec('course.check'); C.exec('course.show',{which:'task'}); H.frames(2);
+          assert(A.course().passed && H.hit('course.sNext'));
+          C.exec('note.edit',{i:0,l:8}); H.frames(2);
+          assert(!A.course().passed && A.courseGuide().issue.rule==='hold' && A.courseGuide().done===3);
+          A.undo(); H.frames(2); assert(H.hit('course.sNext'));
+        }
+        if (name==='drums') {
+          const h=H.hit('lo.n.st15');
+          assert(h.y+h.h<=H.hit('course.footer').y);
+          tap('lo.n.st15');
+          assert(A.courseGuide().issue.rule==='kick4' && A.courseGuide().pad===0);
+          tap('lo.n.st15'); assert(!A.courseGuide().issue);
+        }
+        if (name==='harmony') {
+          tap('course.voice'); assert.strictEqual(U.track,c.voices[0]);
+          tap('course.voice'); assert.strictEqual(U.track,c.voices[1]);
+        }
+        C.exec('course.stop'); H.frames(1);
+      }
+    } finally { if (A.course()) C.exec('course.stop'); C.exec('view.lores',{on:0}); A.setSong(start); H.frames(1); }
   };
 
   T['course: the course word lists every course, and LO-RES\'s COURSES has a button for each'] = async () => {

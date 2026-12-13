@@ -720,6 +720,7 @@ window.S88App.splLibraries = {
       "phase",
       "card",
       "cue",
+      "guide",
       "example",
       "mistake",
       "task",

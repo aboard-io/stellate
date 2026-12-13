@@ -579,6 +579,8 @@ function drumGrid(tr, p, x0, y0, w, h, xs, vis) {
     G.fill(x + 2, y + ch - 3, Math.max(1, (cw - 4) * vv), 2, 'black');
     if (nt.r > 1) for (let k = 1; k < nt.r; ++k) G.fill(x + cw * k / nt.r, y + 2, 1, ch - 4, 'black');
   });
+  const guide=window.S88App.courseGuide();
+  if (guide?.pad!=null) G.frame(gx+guide.at*sw,y0+guide.pad*rh,sw,rh,'amber',2);
   for (let st = 0; st < p.len; ++st) {
     const any = p.notes.filter(n => n.s === st), acc = any.length && any.every(n => n.a);
     G.fill(gx + st * sw + 2, ay + 3, sw - 3, rh - 6, acc ? 'accent' : 'well2'); G.frame(gx + st * sw + 2, ay + 3, sw - 3, rh - 6, acc ? 'black' : 'wellLine2');

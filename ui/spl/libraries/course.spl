@@ -29,6 +29,12 @@ def cue(text)
   say text
 end
 
+# A short prompt for the roll, the number of progress segments and
+# the initial length of a tapped note in steps.
+def guide(prompt, segments, duration)
+  say prompt
+end
+
 # the worked example begins: the lines after it write it on the example's tracks; it keeps the rules of SPECIES
 # (0: no check, only the intervals shown)
 def example(species)

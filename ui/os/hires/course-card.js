@@ -32,7 +32,7 @@ V.courseCard = () => {
   K.overlayBegin(1);
   try {
     if (!U.course.open) {
-      if (c.name==='counterpoint' && guidedRoll(c,lo)) return;
+      if (guidedRoll(c,lo)) return;
       return tucked(c, lo, f, bh);
     }
     if (c.map) return exerciseMap(c,lo);
@@ -177,19 +177,21 @@ function loCard(c) {
 /** @param {NonNullable<ReturnType<typeof A.course>>} c @param {boolean} lo */
 function guidedRoll(c,lo) {
   const score=A.courseScore();
-  if (!score || (lo && (U.lo.sheet || U.lo.tab!=='notes' || V.lo.viewOf('notes')!=='grid'))) return false;
-  const grid=K.hits.find(h=>h.id===(lo?'lo.n.grid':'roll.grid'));
+  const drums=c.name==='drums', example=U.course.shown==='example';
+  const [lower,upper]=c.voices.slice(example?2:0);
+  if (!U.course.shown || U.page!=='notes' || (U.track!==upper && (U.track!==lower || drums)) || (lo && (U.lo.sheet || U.lo.tab!=='notes' || V.lo.viewOf('notes')!=='grid'))) return false;
+  const grid=K.hits.find(h=>h.id===(drums?lo?'lo.n.st0':'dg.grid':lo?'lo.n.grid':'roll.grid'));
   const staff=K.hits.find(h=>h.id==='course.score');
   const focus=grid || staff;
   if (!focus) return false;
-  const w=G.W, y=G.H-(lo?58:72), x=lo?0:Math.max(0,focus.x-39);
-  const top=lo?focus.y-29:focus.y, bottom=Math.min(y,(staff || focus).y+(staff || focus).h+2);
+  const w=G.W, y=G.H-(lo?drums?56:58:72), x=lo?0:Math.max(0,focus.x-(drums?100:39));
+  const top=lo?29:focus.y, bottom=lo?y:Math.min(y,(staff || focus).y+(staff || focus).h+2);
   G.alpha(0.72);
   G.fill(0,0,w,top,'black'); G.fill(0,top,x,bottom-top,'black');
   G.fill(0,bottom,w,y-bottom,'black'); G.alpha(1);
   G.frame(x,top,w-x,bottom-top,'amber');
   G.fill(0,y,w,G.H-y,'g2');
-  const example=U.course.shown==='example', live=A.courseGuide();
+  const live=A.courseGuide();
   const cue=A.courseCue();
   const total=cue>=0?c.cues.length:live?.total || c.phases, done=cue>=0?cue+1:live?.done ?? c.at;
   K.region(0,y,w,G.H-y,{id:'course.footer',cmd:'course.card',tip:'Open the lesson',click:()=>C.exec('course.card',{open:true})});
@@ -201,7 +203,7 @@ function guidedRoll(c,lo) {
   });
   else G.fill(0,barY,Math.floor(w*done/total),barH,fg);
   for (let i=1;i<total;i++) G.fill(Math.floor(i*w/total),barY,2,barH,'g2');
-  const v=score.interval, read=lo && U.course.staffTouch && score.at>=0;
+  const v=score?.interval, read=lo && U.course.staffTouch && score && score.at>=0;
   const step=U.course.target;
   const message=read ? 'STEP '+(score.at+1)+'   '+(score.keys.map(n=>window.S88.noteName(n)).join(' + ') || 'REST')
     : example ? (c.cues[cue] || c.card[0])
@@ -216,12 +218,15 @@ function guidedRoll(c,lo) {
     c.next?['course.sNext','course.next',c.at+1===c.phases?'DONE':'NEXT',{}]:['course.sSkip','course.skip','SKIP',{}]
   ]);
   if (example) controls.splice(4,1);
+  else if (!c.example) controls.splice(3,1);
+  if (c.name==='harmony') controls[1]=['course.voice','track.select',U.track===upper?'LOWER':'UPPER',{t:U.track===upper?lower:upper}];
+  else if (!score) controls.splice(1,1);
   const bw=lo?Math.floor(w/controls.length):70, left=w-controls.length*bw;
   const textW=(lo?w:left)-14, f=lo?'small':'ui', lines=G.wrap(message,textW,f);
   K.elide('course.guide',7,y+(lo?12:32),textW,lines[0] || '',live?.issue?'amber':'white',f);
   const second=read && v ? (v.held?'HELD ':'')+v.name.replace(/^(AN? |THE )/,'') : lines.slice(1).join(' ');
   if (second) K.elide('course.guide2',7,y+(lo?24:50),textW,second,'white',f);
-  controls.forEach(([id,cmd,label,args],i)=>K.button(id,left+i*bw,y+(lo?31:26),bw-2,lo?26:30,
+  controls.forEach(([id,cmd,label,args],i)=>K.button(id,left+i*bw,y+(lo?drums?30:31:26),bw-2,lo?26:30,
     {cmd,args,label,icon:null,font:f,primary:cmd==='course.next' || id==='course.write'}));
   return true;
 }
@@ -359,9 +364,21 @@ V.rollOverlay = g => {
   // (a mark that names its note, n: that one, where two sound at once on a track)
   const tr = window.S88.song.tracks, at = (/** @type {number} */ t, /** @type {number} */ s, /** @type {number | undefined} */ n = undefined) => { const p = tr[t] && tr[t].patterns[tr[t].cur || 0];
     return p ? p.notes.filter(x => s >= x.s && s < x.s + x.l).sort((a, b) => (n != null ? (b.n === n ? 1 : 0) - (a.n === n ? 1 : 0) : 0) || b.s - a.s)[0] : null; };
+  // Keep chord figures legible when a phone fits a whole exercise.
+  // Zooming in reveals the labels that could not fit side by side.
+  /** @type {Rect[]} */
+  const labels=[];
+  /** @param {number} x @param {number} y @param {number} w */
+  function reserve(x,y,w) {
+    if (!lo) return true;
+    if (labels.some(r=>x<r.x+r.w && x+w>r.x && y<r.y+r.h && y+th+2>r.y)) return false;
+    labels.push({x,y,w,h:th+2});
+    return true;
+  }
   // the figures: over the line's note where each sound begins
   for (const v of o.verts) { const x = at(o.cp, v.at); if (!x) continue; const y = g.Y(x.n); if (y == null) continue;
     const s = String(v.num), tw = G.tw(s, f) + 3, fx = Math.round(g.X(v.at)) + 1, fy = Math.round(y) - th;
+    if (!reserve(fx,fy,tw)) continue;
     G.fill(fx, fy, tw, th, 'black'); G.text(fx + 2, fy + th / 2 + 1, s, KIND[v.kind] || 'white', f); }
   const cue=A.courseCue();
   const v=o.verts[cue], live=A.courseGuide();
@@ -373,13 +390,14 @@ V.rollOverlay = g => {
       V.tutorialPointer(x+width+1,y-th,lo?1:3);
     }
   } else if (live && !live.ok && !U.course.target) {
-    const note=at(o.cp,live.at) || at(o.cf,live.at), y=note && g.Y(note.n);
+    const voice=live.issue?.voice==='cf'?o.cf:o.cp;
+    const note=at(voice,live.at) || (A.courseScore()?at(o.cf,live.at):null), y=note && g.Y(note.n);
     if (note && y!=null) {
       const x=Math.round(g.X(live.at)), width=Math.max(4,Math.round((note.s+note.l-live.at)*g.sw));
       G.frame(x,y-1,width,g.rh+2,live.issue?'rec':'amber');
       // A silent rehearsal of the gesture. Stop as soon as the learner starts.
       if (U.course.demoAt!=null && !K.drag && !U.course.open && !o.verts.length &&
-          !live.issue && !live.at && A.course()?.at===0 && !at(o.cp,0)) {
+          !live.issue && !live.at && A.course()?.name==='counterpoint' && A.course()?.at===0 && !at(o.cp,0)) {
         const elapsed=K.now()-U.course.demoAt, py=g.Y(note.n+4);
         if (py!=null && elapsed>=0 && elapsed<3600) {
           const length=lo?width:Math.max(2,Math.round(width*Math.min(1,Math.max(0,(elapsed-700)/1400))));
@@ -408,6 +426,8 @@ V.rollOverlay = g => {
       const position=nx+','+y;
       if (badges.has(position)) continue;
       badges.add(position);
-      const s = String(i + 1), tw = G.tw(s, f) + 4; G.fill(nx - 1, Math.round(y) + g.rh + 1, tw, th + 1, 'rec'); G.text(nx + 1, Math.round(y) + g.rh + 2 + th / 2, s, 'white', f); } } });
+      const s = String(i + 1), tw = G.tw(s, f) + 4;
+      if (!reserve(nx-1,Math.round(y)+g.rh+1,tw)) continue;
+      G.fill(nx - 1, Math.round(y) + g.rh + 1, tw, th + 1, 'rec'); G.text(nx + 1, Math.round(y) + g.rh + 2 + th / 2, s, 'white', f); } } });
 };
 })();

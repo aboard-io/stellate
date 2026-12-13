@@ -21,7 +21,7 @@ const CP = window.S88Counterpoint;
 const COURSES = ['counterpoint', 'harmony', 'bass', 'drums'];
 /** @typedef {{ src: string, species: number | string, wrong: boolean }} CExample */
 /** @typedef {{ cf: string, answer: string, mend: string }} CChoice another cantus a task offers: its model answer, and the line given to mend over it (none: the line cleared) */
-/** @typedef {{ title: string, focus?: string, card: string[], cues: string[], lead: string, example: CExample | null, task: string, given: string, answer: string, check: number | string, choices: CChoice[], unit: number }} CPhase */
+/** @typedef {{ title: string, focus?: string, guide?: {prompt:string,segments:number,duration:number}, card: string[], cues: string[], lead: string, example: CExample | null, task: string, given: string, answer: string, check: number | string, choices: CChoice[], unit: number }} CPhase */
 /** @typedef {{ name: string, title: string, pre: string, voices: number[], phases: CPhase[] }} CCourse */
 /** the course under way: its phases, the one shown (-1: none yet), the history's length before each ran, which passed,
  * the cantus up in each (0: the phase's own)
@@ -30,7 +30,7 @@ let CO = null;
 let sess = P.session(A.splHost); // (the course's names, from phase to phase)
 
 // ============================================================ the script, cut into phases
-const MARK = /^\s*(course|voices|phase|card|cue|example|mistake|task|answer|check|cantus)\((.*)\)\s*(#.*)?$/;
+const MARK = /^\s*(course|voices|phase|card|cue|guide|example|mistake|task|answer|check|cantus)\((.*)\)\s*(#.*)?$/;
 /** a course's text read: what runs before the first phase, and its phases @param {string} name @param {string} text @returns {CCourse} */
 const parse = (name, text) => {
   /** @type {CCourse} */ const co = { name, title: name.toUpperCase(), pre: '', voices: [1, 2, 3, 5], phases: [] };
@@ -50,6 +50,8 @@ const parse = (name, text) => {
     if (w === 'phase') { close(); ph = { title: String(a[0] || ''), card: [], cues: [], lead: '', example: null, task: '', given: '', answer: '', check: 0, choices: [], unit: 8 }; co.phases.push(ph); parts = {}; into = 'lead'; continue; }
     if (!ph) continue;
     if (w === 'card') ph.card.push(String(a[0] || ''));
+    else if (w==='guide' && typeof a[0]==='string' && Number.isInteger(a[1]) && a[1]>0 && a[1]<=64 && [1,2,4,8,16].includes(a[2]))
+      ph.guide={prompt:a[0],segments:a[1],duration:a[2]};
     else if (w === 'cue') ph.cues.push(String(a[0] || ''));
     else if (w === 'example' || w === 'mistake') { ph.example = { src: '', species: typeof a[0] === 'string' ? a[0] : Number(a[0]) || 0, wrong: w === 'mistake' }; into = 'example'; }
     else if (w === 'task') { ph.task = String(a[0] || ''); into = 'given'; }
@@ -139,8 +141,13 @@ let checkedLine = '';
 // YOURS follows pattern insertions and deletions through the scene editor.
 const taskScene = () => M.song.scenes.findIndex(s => s.name === 'YOURS');
 const celloSlot = () => M.song.scenes[taskScene()]?.pats[pair('task')[0]];
-const fingerprint = () => JSON.stringify([M.song.key, M.song.scale, celloSlot(), M.song.tracks[pair('task')[0]].cur || 0,
-  cantusPattern().len, ...pair('task').map(notesOf)]);
+const fingerprint = () => {
+  const s=M.song;
+  return JSON.stringify([s.key,s.scale,s.swing,s.swingDiv,celloSlot(),...pair('task').map(t=>{
+    const tr=s.tracks[t],p=tr.patterns[tr.cur || 0];
+    return [tr.cur,tr.mode,p.len,p.notes];
+  })]);
+};
 const invalidate = () => {
   if (!checkedLine || !CO || CO.at < 0 || running || checkedLine === fingerprint()) return;
   CO.passed[CO.at] = false;
@@ -216,7 +223,7 @@ const runPhase = async (i, whole = i === 0, choice) => {
   else co.exOk[i] = true;
   note();
   Host.say(co.title + ', ' + (i + 1) + ' OF ' + co.phases.length + ': ' + p.title);
-  if (co.name==='counterpoint' && p.example && choice==null) show('example');
+  if (choice==null) show(p.example?'example':'task');
   return true;
 };
 const finish = () => { const co = CO; if (!co) return; saveLine(); note(p => { p.end = 1; }); CO = null; fresh(); U.course.open = 0; hush(); Host.say(co.title + ': DONE. WHAT YOU WROTE STAYS; UNDO STEPS BACK.'); };
@@ -279,14 +286,15 @@ M.onStatus = st => { if (prevStatus) prevStatus(st); if (!hearing.which) return;
 /** the page the notes are on, the line's track in front, the roll at its notes (on LO-RES, zoomed so the whole cantus fits) @param {string} which */
 const show = which => {
   const [ct, lt] = pair(which); C.exec('track.select', { t: lt });
-  if (CO?.name==='counterpoint' && !U.lo?.on && U.console.open) C.exec('console.open',{});
+  if (!U.lo?.on && U.console.open) C.exec('console.open',{});
   U.course.staffTouch = false;
-  if (CO?.name==='counterpoint') {
+  if (CO) {
     U.course.demoAt=Host.now();
     if (which==='task') {
       U.roll.tool=0;
       const species=ph()?.check;
-      if (U.lo?.on) U.lo.len=species===3?1:species===2?2:3;
+      const duration=ph()?.guide?.duration;
+      if (U.lo?.on) U.lo.len=duration?Math.log2(duration):species===3?1:species===2?2:3;
     }
   }
   U.course.shown = which; U.course.open = 0; U.course.target = null;
@@ -295,9 +303,13 @@ const show = which => {
     if (C.get('lo.tab')) C.exec('lo.tab', { tab: 'notes' });
     if (C.get('lo.view')) C.exec('lo.view',{page:'notes',v:'grid'});
     U.lo.sy = -1; U.lo.sx = 0; U.lo.fit = 1;
+    if (CO?.name==='drums') { U.lo.page=0; U.lo.dtool=0; U.pad=0; }
   }
   else if (C.get('go.notes')) C.exec('go.notes', {});
-  const ns = notesOf(ct).concat(notesOf(lt)); if (ns.length) { const lo = Math.min(...ns.map(x => x.n)); U.roll.scroll = Math.max(0, lo - 3); } U.roll.xs = 0;
+  const ns = notesOf(ct).concat(notesOf(lt)); if (ns.length) { const lo = Math.min(...ns.map(x => x.n)); U.roll.scroll = Math.max(0, lo - 3); }
+  if (which==='task' && CO?.name==='bass') U.roll.scroll=26;
+  if (which==='task' && CO?.name==='harmony') U.roll.scroll=40;
+  U.roll.xs = 0;
 };
 
 // ============================================================ the check, and the nearest mends
@@ -323,11 +335,15 @@ let guide=null;
 let guideKey='';
 A.courseGuide=()=>{
   const p=ph();
-  if (CO?.name!=='counterpoint' || !p || running || U.page!=='notes' || U.course.shown!=='task') return null;
+  if (!CO || !p || running || U.page!=='notes' || U.course.shown!=='task') return null;
   const [ct,lt]=pair('task');
   if (U.track!==lt && U.track!==ct) return null;
-  const key=CO.at+'|'+pickNow()+'|'+U.lo?.on+'|'+fingerprint();
+  const key=CO.name+'|'+CO.at+'|'+pickNow()+'|'+U.lo?.on+'|'+fingerprint();
   if (guide && key===guideKey) return guide;
+  if (p.guide) {
+    guideKey=key;
+    return guide=guidedTask(CO.name,p.guide,ct,lt,p.check);
+  }
   const cf=notesOf(ct).sort((a,b)=>a.s-b.s), cp=notesOf(lt), total=cf.length;
   const changed=celloState();
   if (changed || !total) return {done:0,total:total||8,ok:false,at:changed?.at||0,text:'The fixed cello part changed. Open Card and choose Restore.'};
@@ -359,6 +375,68 @@ A.courseGuide=()=>{
   guideKey=key;
   return guide={done:complete.filter(Boolean).length,complete,total,ok:result.ok,issue,at,text};
 };
+// The musical rules can also recognize a cadence in a shorter phrase.
+// Hold a course pass until the whole requested phrase is present.
+/** @param {number} ct @param {number} lt @param {number|string} rules */
+function taskResult(ct,lt,rules) {
+  const result=judge(ct,lt,rules), spec=ph()?.guide;
+  if (!spec) return result;
+  if (rules==='bass:roots') for (const note of notesOf(lt)) {
+    if (note.l===spec.duration) continue;
+    result.ok=false;
+    result.marks.push({rule:'hold',at:note.s,unit:0,voice:'cp',n:note.n,
+      text:'Bar '+(Math.floor(note.s/16)+1)+'. Hold the root for '+spec.duration+' steps. This note lasts '+note.l+'.'});
+  }
+  if (!result.ok) return result;
+  const harmony=CO?.name==='harmony', tr=M.song.tracks[lt];
+  const count=harmony?result.verts.length:tr.patterns[tr.cur || 0].len/16;
+  if (count!==spec.segments) {
+    const text='Use '+spec.segments+(harmony?' chords. You have ':' bars. You have ')+count+'.';
+    result.ok=false;
+    result.marks.push({rule:'length',at:0,unit:0,voice:'both',text});
+  }
+  return result;
+}
+// Bars in the rhythm courses, chord changes in Harmony. Use the same
+// judgment as Check, including velocity, swing and articulation.
+/** @param {string} name @param {NonNullable<CPhase['guide']>} spec
+  * @param {number} ct @param {number} lt @param {number|string} rules */
+function guidedTask(name,spec,ct,lt,rules) {
+  const harmony=name==='harmony', total=spec.segments;
+  const result=taskResult(ct,lt,rules);
+  const notes=harmony?notesOf(ct).concat(notesOf(lt)):notesOf(lt);
+  const starts=[...new Set(notes.map(x=>x.s))].sort((a,b)=>a-b);
+  const index=(/** @type {number} */ at)=>harmony?starts.indexOf(at):Math.floor(at/16);
+  const marks=/** @type {CPMark[]} */ (result.marks);
+  // A partial progression lacks its ending by design. Keep the already
+  // finished chords green while the next chord is still being built.
+  const building=harmony && (starts.length<total || marks.some(m=>m.rule==='count'));
+  const waiting=(/** @type {CPMark} */ m)=>building &&
+    (m.rule==='cadence' || m.rule==='length' || m.text.includes('CHORDS ARE ASKED FOR'));
+  const complete=Array.from({length:total},(_,i)=>result.ok ||
+    (starts.some(s=>index(s)===i) && !marks.some(m=>!waiting(m) && index(m.at)===i)));
+  const last=starts[starts.length-1] ?? -1;
+  const current=marks.filter(m=>m.at<=last && m.rule!=='empty' && !waiting(m));
+  const issue=current.find(m=>!['density','need','count'].includes(m.rule)) || current[0];
+  const pad=name==='drums' && issue && ['kick4','kick1','kick3','backbeat','half','offhat'].includes(issue.rule)
+    ? /** @type {CPMark & {n?:number}} */ (issue).n : undefined;
+  const at=issue?.at ?? marks.find(m=>!waiting(m))?.at ?? 0;
+  let text=spec.prompt;
+  if (result.ok) text='Ready. Choose Hear to listen, then Next.';
+  else if (issue) {
+    const bar=Math.floor(at/16)+1, step=at%16+1;
+    if (rules==='harmony:melody' && !notesOf(ct).length && notes.length===total) text=spec.prompt;
+    else if (harmony && issue.rule==='count') text='Chord '+(index(at)+1)+'. Add the missing voice on '+(issue.voice==='cf'?'Lower':'Upper')+'. Each track holds two notes.';
+    else if (name==='drums' && issue.rule==='offhat') text='Bar '+bar+'. Add a hi-hat at step '+step+', halfway between the kicks.';
+    else if (name==='drums' && issue.rule==='kick4') text='Bar '+bar+'. Add a kick at step '+step+' to keep the pulse.';
+    else if (issue.rule==='cadence') text=issue.text.includes('HALF CADENCE')?'Pause on V at the end of the first phrase.':'End on I. Approach from V and listen for the return home.';
+    else if (issue.rule==='hold' || issue.rule==='length') text=issue.text;
+    else if (issue.rule==='swing') text='Set Swing to 56–72%. Include hats between the beats to hear the delay.';
+    else if (issue.rule==='backbeat') text='Bar '+bar+'. Play a loud snare or clap only on beats two and four.';
+    else text=issue.text.replace(/: /g,'. ').toLowerCase().replace(/(^|\. )\w/g,s=>s.toUpperCase());
+  }
+  return {ok:result.ok,total,done:complete.filter(Boolean).length,complete,issue,at,pad,text};
+}
 /** @param {CPMark} m */
 function explain(m) {
   if (m.rule==='hidden') return 'Both voices rise or fall into a fifth or octave. Try opposite motion.';
@@ -391,8 +469,8 @@ const checkNow = () => {
       lines: [text, 'Restore the fixed cello melody, then check your oboe line again.'] });
     return { ok: false, marks: [mark] };
   }
-  const X = own(p.check), r = X ? judge(ct, lt, p.check) : CP.check(o), ms = r.ok || X ? [] : CP.mends(o);
-  if (co.name === 'counterpoint') { checkedLine = fingerprint(); saveLine(); }
+  const X = own(p.check), r = X ? taskResult(ct,lt,p.check) : CP.check(o), ms = r.ok || X ? [] : CP.mends(o);
+  checkedLine = fingerprint(); saveLine();
   co.passed[co.at] = r.ok; const sp = typeof p.check === 'string' ? 'THIS PHASE' : CP.SPECIES[p.check] || '';
   const counterpoint = co.name === 'counterpoint';
   const empty = counterpoint && !o.cp.length && o.cf.length >= 2;

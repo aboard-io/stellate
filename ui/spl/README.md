@@ -21,6 +21,12 @@ Every `.spl` file here is editable in a text editor. Open a file on GitHub to re
 | Share functions | [Libraries](libraries) · [Music](libraries/music.spl) · [Panel controls](libraries/panels.spl) |
 | Explore the sound and style collections | [Presets](presets) · [Genres](genres) |
 
+## Teach a course on the grid
+
+A course can pair a listening example with a task that accepts different answers. In [Bass](courses/bass.spl), [Drums](courses/drums.spl) and [Harmony](courses/harmony.spl), the first `card` line appears under the example. Keep it short enough to read in two lines on a phone. Use the other card lines for details the player can open on demand.
+
+Put `guide(prompt, segments, duration)` before `task`. The prompt goes under the grid. Each segment represents a bar in Bass and Drums or a chord in Harmony. The duration sets the initial note length on touch, in grid steps. Choose 1, 2, 4, 8 or 16. The course uses the rule named by `check` for live feedback and the detailed review. The first [Counterpoint](courses/counterpoint.spl) example also uses `cue` lines to point out successive intervals.
+
 ## Complete a word
 
 Type `song.bp` and press **Tab**. Add `va` and press **Tab** again to get `song.bpm value=`. You can undo each completion separately. On the small display, **Tab** is beside **Space**.

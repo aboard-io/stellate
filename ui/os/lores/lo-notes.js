@@ -11,7 +11,7 @@ const Host = window.S88Host;
 const M = window.S88, G = window.S88G, K = window.S88K, D = window.S88D, V = window.S88V, U = V.U, C = window.S88C, LO = /** @type {S88LoRes} */ (V.lo);
 const clamp = Host.clamp, rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const ZOOM = [[10, 10], [16, 14], [24, 22]]; // a cell: [step width, row height]
-const LENS = [1, 2, 4, 8];
+const LENS = [1, 2, 4, 8, 16];
 // the piano roll has no scroll bar (the scroll lint, tests/ui/scroll.js, is told why): it is panned directly, the keys
 // dragged (a flick glides) and named as a ruler is; a bar a finger wide would take two of its eight rows
 K.SCROLL_EXEMPT['^lo\\.n\\.(keys|grid)$'] = "LO-RES's piano roll: panned directly by its keys, which name the rows; a finger-wide bar would take two of eight rows";
@@ -72,11 +72,13 @@ function drums(r) {
   LO.pick('lo.n.tool', f.x, y1, x + w - f.x, 26, { cmd:'lo.tool', showIcon:true, fmt:i=>i===2 ? 'ALL' : i===3 ? 'LEVEL' : DTOOLS[i] });
   // the eight pads: a tap plays one and chooses it (MUTE or SOLO chosen above: a tap mutes or solos it). A pad silent
   // now is dimmed, a muted one marked, a soloed one lit amber at its foot
+  const guide=window.S88App.courseGuide();
   const y2 = y1 + 28, cs = K.cols(x, w, Array(8).fill('1fr'), 2);
   for (let k = 0; k < 8; ++k) {
     const on = U.pad === k, act = M.activity && M.activity[t] ? M.activity[t][k] || 0 : 0, off = V.padOff(tr, k);
     const pa = /** @type {[string, CommandArgs]} */ (padTool === 'MUTE' ? ['pad.mute', { t, pad: k }] : padTool === 'SOLO' ? ['pad.solo', { t, pad: k }] : ['drum.pad', { pad: k, tap: true }]);
     LO.btn('lo.n.pad' + k, cs[k][0], y2, cs[k][1], 28, { cmd: pa[0], args: pa[1], label: '', icon: null, on, col, ink: 'ink', face: off && !on ? 'g9' : null });
+    if (guide?.pad===k) G.frame(cs[k][0],y2,cs[k][1],28,'amber');
     // (its name on two lines, the first word over the rest; a muted pad has the mark in place of the second line)
     const muted = V.padBit(tr, 'padMute', k);
     if (act > 0.3) G.fill(cs[k][0] + 3, y2 + 2, cs[k][1] - 6, 2, 'rec');
@@ -85,7 +87,8 @@ function drums(r) {
     LO.name2('lo.n.padl' + k, cs[k][0] + 1, y2 + 8, cs[k][1] - 2, V.padShort(tr, k), off ? 'g7' : on ? 'ink' : 'g3', { one: muted });
   }
   // the sixteen steps of the pad: two rows of eight
-  const y3 = y2 + 31, sh = 30;
+  const guided=U.course.shown && window.S88App.courseOverlay();
+  const y3 = y2 + 31, sh = guided?26:30;
   for (let j = 0; j < 16; ++j) {
     const s = s0 + j, row = j >> 3, c = cs[j & 7], y = y3 + row * (sh + 2), id = 'lo.n.st' + j;
     if (s >= pat.len) { G.fill(c[0], y, c[1], sh, 'g10'); continue; }
@@ -95,6 +98,7 @@ function drums(r) {
     if (hit && hit.a) G.icon('noteAccent', c[0] + c[1] - 15, y + 3, 'ink');
     if (hit) G.fill(c[0] + 3, y + sh - 10, Math.round((c[1] - 6) * (hit.v || 100) / 127), 2, 'ink'); // (its loudness)
     K.label(id + '.n', c[0] + 4, y + 9, c[1] - 8, String(s + 1), hit ? 'ink' : 'g6', 'small');
+    if (guide?.at===s && guide.pad===U.pad) G.frame(c[0],y,c[1],sh,'amber',2);
     if (s === now) G.frame(c[0] + 1, y + 1, c[1] - 2, sh - 2, K.PLAYHEAD, 2);
     if ((pat.subs || []).some(u => s >= u.s && s < u.s + u.len)) G.fill(c[0] + 2, y + 2, c[1] - 4, 2, 'amber'); // (in a SUB)
     if (tool === 4) { // SUB: drag across the steps to make a SUB of them, every pad; a tap on one in a SUB chooses it
@@ -110,7 +114,7 @@ function drums(r) {
   }
   // the whole pattern, small: eight lanes, the page shown framed
   const y4 = y3 + 2 * (sh + 2), oh = r.y + r.h - y4 - 1, sw = w / pat.len, lh = Math.max(1, Math.floor(oh / 8));
-  if (oh < 3) return;
+  if (guided || oh < 3) return;
   G.fill(x, y4, w, oh, 'well');
   for (const n of pat.notes) if (n.n >= 0 && n.n < 8) G.fill(x + n.s * sw, y4 + n.n * lh, Math.max(1, sw - 1), Math.max(1, lh - (lh > 2 ? 1 : 0)), n.n === U.pad ? 'white' : col);
   for (const u of pat.subs || []) G.frame(Math.round(x + u.s * sw), y4, Math.max(2, Math.round(u.len * sw)), oh, 'accent');
@@ -140,7 +144,8 @@ function glide(maxR) {
 function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the notes with their syllables, a tap types one)
   const score = !wordT && window.S88App.courseScore();
   if (score && U.course.staffTouch) return V.courseStaff(score,r.x,r.y,r.w);
-  if (score) r={...r,h:r.h-30}; // Keep the grid clear of the course strip.
+  const course=!wordT && U.course.shown && window.S88App.courseOverlay();
+  if (course) r={...r,h:r.h-30}; // Keep the grid clear of the course strip.
   const t = U.track, pat = V.pattern(), x = r.x + 2, w = r.w - 4, col = G.TRACK[t % 8], mono = V.mono(), sel = !wordT && U.roll.tool === 1, subT = !wordT && U.roll.tool === 2;
   const ctx = C.ctx(), W = V.W, words = pat.notes.some(n => n.w || n.ph) || W.sings(V.tr());
   const y1 = r.y + 1, f = K.flow(x, y1, 2);
@@ -163,10 +168,14 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   const gy = y1 + (reading ? 42 : 28), gh = r.y + r.h - gy - 1, kx = x, kw = 28, gx = x + kw + 1, gw = w - kw - 1, rows = rowsOf(pat);
   // zoomed to fit (a course's SHOW, while its voices are shown): the whole pattern across, the rows its notes and the
   // other voice's span as tall as will go; - or + goes back to the zoom steps
-  const other = U.lo.fit && !wordT && window.S88App.courseOverlay ? window.S88App.courseOverlay() : null, fit = !!other;
+  const other = U.lo.fit && course ? course : null, fit = !!other;
   const span = (fit ? pat.notes.concat(other ? other.notes : []) : []).map(n => rows.indexOf(n.n)).filter(i => i >= 0);
+  if (fit && U.course.shown==='task' && !score) {
+    const bass=window.S88App.course()?.name==='bass';
+    span.push(rows.indexOf(bass?29:40),rows.indexOf(bass?41:72));
+  }
   let [cw, rh] = ZOOM[clamp(U.lo.zoom | 0, 0, ZOOM.length - 1)];
-  if (fit) { cw = gw / Math.max(1, pat.len); if (span.length) rh = clamp(Math.floor(gh / (Math.max(...span) - Math.min(...span) + 3)), score ? 4 : 10, 22); }
+  if (fit) { cw = gw / Math.max(1, pat.len); if (span.length) rh = clamp(Math.floor(gh / (Math.max(...span) - Math.min(...span) + 3)), score ? 4 : 2, 22); }
   const vr = Math.max(1, Math.floor(gh / rh)), vs = Math.max(1, Math.floor(gw / cw + 1e-6)), maxR = Math.max(0, rows.length - vr);
   const target = U.course.target;
   if (target?.pending && !wordT && (other || score)) {
