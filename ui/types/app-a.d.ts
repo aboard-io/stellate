@@ -257,6 +257,7 @@ interface VidApi {
   spans(s: Song, ch: number, end: number): [number, number][];
   joinLimit(s: Song, q: VidCue): number;
   overlapAt(s: Song, ch: number, pos: number): {old:VidChannel,mode:number,pos:number}|null;
+  entranceAt(s:Song,ch:number,pos:number):number|null;
   pictureAt(s: Song, ch: number, pos: number): VidChannel & {variation?:VidMangle; elapsed?:number};
   mangleText(q:Pick<VidCue,"mangle">):string;
   sceneChoice(s:Song,slot:number):{label:string;icon:string;hint:string}|null;

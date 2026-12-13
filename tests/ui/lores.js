@@ -594,6 +594,10 @@ module.exports = (H, assert) => {
         assert(vid.chan(M.song,0).solo);
         seek(0); button('scene'); row('PAINT 1');
         const first=V.clone(M.song);
+        seek(48); button('edit'); H.frames(2);
+        assert.strictEqual(LO.viewOf('vid'),'paint');
+        assert.deepStrictEqual(M.song,first);
+        tapId('lo.vd.views'); row('SEQUENCE');
         seek(48); button('new'); row('PAINT 1'); H.frames(2);
         assert.strictEqual(hit('lo.try.place').args.bar,3,'target the ruler even while a previous clip is selected');
         tapId('lo.try.edit'); H.frames(2);

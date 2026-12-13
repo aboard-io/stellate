@@ -19,6 +19,29 @@ V.backdropButton=generator=>{
     tip:'Edit the base picture in SPL. Update changes every linked clip.',
     click:()=>V.openPictureScript(name)};
 };
+// The strip and touch inspector share the artwork and the return address.
+V.sequenceScene=(ch,k)=>{
+  if (k==null) return null;
+  const s=M.song, q=vid.cues(s)[k], generator=q?.generator;
+  const select=()=>{ C.exec('vid.sel',{ch}); vid.ui().cue=k; };
+  const saved=generator!=null && vid.of(s).generators?.[generator];
+  if (saved && generator!=null) {
+    const button=V.backdropButton(generator);
+    return {label:saved.name,icon:vid.sceneBadge(saved).icon,edit:button && {...button,
+      tip:'Edit '+saved.name+' in Script. Update changes every linked clip.',
+      click:()=>{ select(); button.click?.(); }}};
+  }
+  const layer=vid.chan(s,ch);
+  const slot=q ? vid.cueSlot(s,q) : layer.gen==='CLIP'?layer.clip:-1;
+  if (slot<0) return null;
+  const choice=vid.sceneChoice(s,slot);
+  if (!choice) return null;
+  const index=window.S88App.motion.slotScene(s,slot);
+  const view=choice.hint==='3D'?'SOLID':choice.hint;
+  return {...choice,edit:{cmd:'vid.view',args:{value:vid.VIEWS.indexOf(view)},label:'EDIT SCENE',icon:'pencil',
+    tip:'Edit '+choice.label+' on layer '+(ch+1)+'. Changes apply to every linked clip.',
+    click:()=>{ select(); if (index<0) vid.openPainting(slot); else vid.openScene(ch,index,0); }}};
+};
 V.pixelScriptButton=(ch,key)=>{
   const link=window.S88App.pixelLink(ch,key);
   if (!link) return null;
@@ -297,7 +320,7 @@ function timeline(x, y, w, h, s) {
   const ui = vid.ui(), LW = 118, gx = x + LW, gw = w - LW, cuesL = vid.cues(s);
   const loop=vid.loopPreview(), meter=vid.meter(), destination=loop?.scene?.target;
   const selected=destination?.ch ?? cuesL[ui.cue]?.ch ?? ui.sel;
-  const linked=loop ? null : vid.linkedBars(s,selected,ui.cue>=0 ? ui.cue : vid.cueNow(s,vid.previewStep()??0)[selected]);
+
   const budget=meter?.budget || 1, cost=loop?.peak || meter?.cost || 0;
   const loads=destination?[]:(loop?.layers.length?loop.layers:meter?.layers || []).map(n=>Math.round(n*100/budget));
   const over=cost>budget;
@@ -316,6 +339,9 @@ function timeline(x, y, w, h, s) {
   const scoreH = trackH * s.tracks.length, rowH = Math.min(48, Math.floor((room - scoreH) / 4));
   G.fill(x, y, w, rh, 'g3');
   const preview = destination ? destination.bar*16 : vid.previewStep();
+  const cursor=preview ?? (vid.playing()?vid.pos():0);
+  const focus=ui.cue>=0 ? ui.cue : vid.entranceAt(s,selected,cursor);
+  const linked=loop || focus==null ? null : vid.linkedBars(s,selected,focus);
   if (preview == null) K.label('vid.tl.rulerLabel', x + 6, y + rh / 2, LW - 10, 'DRAG TO PREVIEW', 'g11', 'small');
   else {
     K.button('vid.tl.from', x, y, LW - 22, rh, { cmd: 'arrange.locate', args: { bar: Math.floor(preview / 16) },
@@ -371,13 +397,9 @@ function timeline(x, y, w, h, s) {
     });
   }
   CH.forEach(i => {
-    const ry=r0+i*(rowH+2), cursor=preview ?? (vid.playing()?vid.pos():0);
-    const current=vid.pictureAt(s,i,cursor), {gen,clip:slot}=current, ma=window.S88App.motion;
-    const painting=gen==='CLIP' && vid.clips(s)[slot];
-    const index = gen === 'CLIP' ? ma.slotScene(s, slot) : -1;
-    const scene = /** @type {MotionScene | null} */ (index < 0 ? null : ma.scene(s, index));
-    const solid = scene?.shapes.some(shape => ma.core.isSolid(shape.kind));
-    const source = scene ? (solid ? 'SOLID' : 'MOTION') : painting?'PAINT':gen;
+    const ry=r0+i*(rowH+2);
+    const ma=window.S88App.motion, entrance=vid.entranceAt(s,i,cursor);
+    const current=V.sequenceScene(i,entrance);
     const select = { ch: i };
     const layer=vid.chan(s,i), block=vid.layerBlock(s,i), hidden=!!block || !layer.fader;
     const buttonY=ry+(rowH-20)/2;
@@ -390,20 +412,16 @@ function timeline(x, y, w, h, s) {
     if (over && loads[i]) G.fill(x+3,ry+rowH-3,Math.min(LW-6,(LW-6)*loads[i]/100),2,'amber');
     K.label('vid.tl.n' + i, x + 3, ry + rowH / 2, 18, String(i + 1), 'white', 'ui', 'center');
     K.region(x, ry, 23, rowH, { id: 'vid.tl.ch' + i, cmd: 'vid.sel', args: select, tip: 'Mix layer ' + (i + 1)+(loads.length?'   '+loads[i]+'% of the chip budget':''), click: () => { if (destination) destination.ch=i; else { C.exec('vid.sel', select); ui.cue = -1; } } });
-    if (scene || painting) {
-      K.button('vid.tl.edit' + i, x + 46, buttonY, LW - 69, 20, {
-        cmd: 'vid.view', args: { value: vid.VIEWS.indexOf(source) }, label: solid ? '3D' : source, icon: null, font: 'small',
-        tip: 'Edit '+(scene?ma.sceneTitle(scene):painting && painting.name)+' on layer '+(i+1),
-        click: () => { if (scene) vid.openScene(i,index,0); else { C.exec('vid.sel',select); vid.openPainting(slot); } }
-      });
+    if (current?.edit && !destination) {
+      K.button('vid.tl.edit'+i,x+46,buttonY,LW-50,20,{...current.edit,
+        label:G.fit(current.label,LW-58,'small'),icon:null,font:'small'});
     } else {
-      K.elide('vid.tl.g' + i, x + 48, ry + rowH / 2, LW - 72, vid.pictureLabel(s,current), selected===i?'white':'g11','small');
-      K.region(x+46,ry,LW-69,rowH,{id:'vid.tl.gen'+i,cmd:'vid.sel',args:select,tip:'Select layer '+(i+1),
-        click:()=>{ C.exec('vid.sel',select); ui.cue=-1; }});
+      const label=entrance==null?'GAP':current?.label || vid.pictureLabel(s,layer);
+      K.elide('vid.tl.g'+i,x+48,ry+rowH/2,LW-52,label,selected===i?'white':'g11','small');
+      K.region(x+46,ry,LW-50,rowH,{id:'vid.tl.gen'+i,cmd:'vid.sel',args:select,
+        tip:'Select layer '+(i+1)+'   '+label,
+        click:()=>{ if (destination) destination.ch=i; else { C.exec('vid.sel',select); ui.cue=-1; } }});
     }
-    K.menuButton('vid.tl.layer'+i,x+LW-22,ry+(rowH-20)/2,20,20,{cmd:'vid.scenes',label:'',icon:'caret',menuW:264,
-      tip:'Choose the default picture for layer '+(i+1)+'. Keep its cuts and wipes.',
-      items:()=>pictureMenu(s,i)});
     G.fill(gx, ry, gw, rowH, 'g1');
     G.clip(gx, ry, gw, rowH);
     const picture = cuesL.map((q,k)=>({q,k})).filter(({q})=>q.ch===i && q.do!=='WORDS');
@@ -644,9 +662,11 @@ function linkedClips(s,slot,x,y,current,generator) {
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
 function cueStrip(x, y, w, h, s) {
   const ui = vid.ui(), l = vid.cues(s), k = Math.max(-1, Math.min(l.length - 1, ui.cue | 0)), q = l[k];
-  const bar=q?.bar ?? Math.floor((vid.previewStep() ?? 0)/16), layer=q?.ch ?? ui.sel;
+  const cursor=vid.previewStep() ?? (vid.playing()?vid.pos():0);
+  const bar=q?.bar ?? Math.floor(cursor/16), layer=q?.ch ?? ui.sel;
+  const entrance=vid.entranceAt(s,layer,cursor);
   const ch = vid.pictureAt(s,layer,bar*16), ma = window.S88App.motion;
-  const index = ch.gen === 'CLIP' ? ma.slotScene(s, ch.clip | 0) : -1;
+  const index = (q || entrance!=null) && ch.gen === 'CLIP' ? ma.slotScene(s, ch.clip | 0) : -1;
   const scene = /** @type {MotionScene | null} */ (index < 0 ? null : ma.scene(s, index));
   panel(x, y, w, h, q ? 'LAYER '+(layer+1)+'   BAR '+(bar+1) : scene ? 'LAYER ' + (layer + 1) + '   ' + G.fit(ma.sceneTitle(scene),w-536,'title') : 'LAYER ' + (layer + 1));
   if (!q || /IN$/.test(q.do)) K.menuButton('vid.tl.place',x+w-410,y+3,174,18,{
@@ -661,6 +681,10 @@ function cueStrip(x, y, w, h, s) {
   K.button('vid.tl.add',x+w-138,y+3,130,18,{cmd:'vid.cueAdd',label:action+' AT '+(at+1),icon:'plus',font:'small',
     args:{bar:at,ch:layer,do:action,wipe:ui.tryW||0},disabled:occupied || !C.can('vid.cueAdd',{}),
     tip:occupied?'A cut or wipe starts here. Pick another bar.':action+' on layer '+(layer+1)+' at bar '+(at+1)});
+  if (!q && entrance==null) {
+    K.elide('vid.tl.gap',x+10,y+48,w-20,'No clip here. Choose Scene at Bar '+(bar+1)+' to start one on this layer.','ink','ui');
+    return;
+  }
   if (!q && ch.gen==='CLIP') linkedClips(s,ch.clip,x+w-130,y+h-26,-1);
   if (!q && scene) {
     const width = Math.min(Math.floor((w - 34) / 4), Math.floor((h - 78) * 1.6)), height = Math.floor(width / 1.6);
@@ -690,7 +714,9 @@ function cueStrip(x, y, w, h, s) {
       return;
     }
     if (ch.name) {
-      K.elide('vid.tl.saved',x+10,y+104,w-20,'SCENE   '+ch.name,'ink','ui');
+      const edit=V.sequenceScene(layer,entrance)?.edit;
+      if (edit) K.button('vid.tl.edit',x+10,y+94,154,22,edit);
+      K.elide('vid.tl.saved',x+174,y+104,w-184,'SCENE   '+ch.name,'ink','ui');
       return;
     }
     if (ch.gen!=='CLIP') K.button('vid.tl.capture',x+172,y+94,164,22,{cmd:'vid.capture',args:{ch:layer},label:'SAVE AS SCENE'});

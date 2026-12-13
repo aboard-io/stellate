@@ -2,6 +2,41 @@
 'use strict';
 module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, C = window.S88C, vid = window.S88App.vid;
+  T['timeline: layer names and editors follow entrances through wipes and clear in gaps'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, saved={...H.U.spl}, tool=H.U.design.tool;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid');
+      C.exec('vid.view',{value:11});
+      C.exec('vid.capture',{ch:1,name:'BLUE HOUR'});
+      C.exec('vid.capture',{ch:2,name:'LAST LIGHT'});
+      C.exec('vid.place',{ch:3,bar:1,generator:0});
+      C.exec('vid.cueWords',{ch:3,bar:2,value:'NEWS'});
+      C.exec('vid.cueAdd',{ch:3,bar:3,do:'WIPE OUT',wipe:1});
+      C.exec('vid.place',{ch:3,bar:5,generator:1});
+      C.exec('vid.cueAdd',{ch:3,bar:6,do:'CUT OUT'});
+      const cues=vid.cues(M.song), exit=cues.find(q=>q.ch===3 && q.do==='WIPE OUT');
+      C.exec('vid.cueBeats',{k:cues.indexOf(exit),value:2});
+      const before=V.clone(M.song), history=window.S88Doc.history.length;
+      const seek=step=>{ vid.ui().cue=-1; C.exec('vid.scrub',{step}); H.frames(2); };
+      assert.strictEqual(vid.entranceAt(M.song,0,0),-1);
+      for (const [step,name] of [[0,null],[16,'BLUE HOUR'],[32,'BLUE HOUR'],[55,'BLUE HOUR'],
+          [56,null],[80,'LAST LIGHT'],[96,null],[89,'LAST LIGHT']]) {
+        seek(step);
+        const k=vid.entranceAt(M.song,3,step);
+        assert.strictEqual(V.sequenceScene(3,k)?.label??null,name);
+        if (name) assert(H.hit('vid.tl.edit3').tip.includes(name));
+        else { assert(!H.hit('vid.tl.edit3')); assert(!H.hit('vid.tl.edit')); }
+      }
+      C.exec('vid.sel',{ch:0}); H.U.spl.src=''; H.frames(1);
+      H.clickId('vid.tl.edit3'); await H.tick(4);
+      assert.strictEqual(H.U.spl.name,'scenes/2');
+      assert.strictEqual(vid.ui().sel,3);
+      assert.strictEqual(vid.ui().cue,vid.entranceAt(M.song,3,89));
+      assert.deepStrictEqual(M.song,before); assert.strictEqual(window.S88Doc.history.length,history);
+    } finally {
+      V.setSong(start); H.U.vid=ui; H.U.spl=saved; H.U.design.tool=tool; H.frames(1);
+    }
+  };
   T['timeline: generator thumbnails match placed scenes without changing the running chip'] = async () => {
     const A=window.S88App, start=V.clone(M.song), ui={...vid.ui()}, tool=H.U.design.tool;
     const original=H.G.rgbaCanvas, doc=window.S88Doc;
@@ -791,6 +826,9 @@ module.exports = (H, assert) => {
       C.exec('solid.add',{kind:'CUBE'});
       const prior=V.clone(vid.chan(M.song,0));
       C.exec('vid.layer',{ch:0,slot:3}); H.frames(1);
+      C.exec('vid.scrub',{step:0}); H.frames(1);
+      assert(!H.hit('vid.tl.edit0'),'the layer default is off before the first cut');
+      C.exec('vid.scrub',{step:16}); H.frames(1);
       assert(H.hit('vid.tl.edit0')); assert.strictEqual(vid.chan(M.song,0).clip,3);
       assert.deepStrictEqual(vid.cues(M.song),before);
       V.undo(); assert.deepStrictEqual(vid.chan(M.song,0),prior);

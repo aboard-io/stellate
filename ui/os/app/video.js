@@ -652,6 +652,22 @@ vid.overlapAt = (s,ch,pos) => {
   if (old.elapsed!=null) old.elapsed+=dt+1;
   return {old,mode:q.do==='WIPE IN'?2:1,pos:Math.round(dt*256/span)};
 };
+// The chip retains a picture after it cuts away. Editors need the entrance
+// still on screen. -1 is the layer default, null is a gap.
+vid.entranceAt=(s,ch,pos)=>{
+  const cues=vid.cues(s);
+  let entrance=/** @type {number|null} */ (-1), first=true;
+  for (let k=0;k<cues.length;k++) {
+    const q=cues[k];
+    if (q.ch!==ch || q.do==='WORDS') continue;
+    const start=q.bar*16, incoming=/IN$/.test(q.do);
+    if (start>pos) return first && incoming ? null : entrance;
+    first=false;
+    if (incoming) entrance=k;
+    else if (q.do==='CUT OUT' || pos>=start+(q.beats||4)*4) entrance=null;
+  }
+  return entrance;
+};
 vid.pictureAt = (s,ch,pos) => {
   const channel=vid.chan(s,ch), cues=vid.cues(s);
   for (let i=cues.length-1;i>=0;i--) {

@@ -16,6 +16,12 @@
       "cmds": ["vid.view", "vid.scenes", "vid.more", "vid.layer"]
     },
     {
+      "name": "FOLLOW A SCENE",
+      "where": "Sequence, beside the eye on each layer",
+      "text": "Drag the ruler across a cut. The name beside the eye changes as the next scene arrives. Click the name to edit the picture everywhere it appears. On touch, choose Edit or use the three dots for clip details. In a gap, choose Scene at Bar to start a new clip.",
+      "cmds": []
+    },
+    {
       "name": "IN MIX",
       "where": "Scenes, while previewing a picture",
       "text": "Pick a scene. At first it plays alone. Choose a layer and bar, then turn on In Mix. Try a second bar. The preview shows the cut with the other layers, including opacity and any wipe at the entrance. If the picture disappears, check mute and solo. Place Scene keeps the cut. Close leaves the sequence alone.",
@@ -54,7 +60,7 @@
     {
       "name": "KEEP A GENERATOR",
       "where": "SEQUENCE, above the layers",
-      "text": "Select a layer playing Plasma. Choose SAVE AS SCENE and name it at its entrance. On another layer, open the arrow beside its number and pick the scene marked COPY. On touch, use LAYER then SET SCENE. Slow the copy down. The saved scene keeps its speed. To use that version at a particular bar, choose SCENE AT BAR.",
+      "text": "Select a layer playing Plasma. Choose SAVE AS SCENE and name it at its entrance. Select another layer. Open More, Generator Settings, Set Scene and pick the scene marked Copy. On touch, use Layer then Set Scene. Slow the copy down. The saved scene keeps its speed. To use that version at a particular bar, choose SCENE AT BAR.",
       "cmds": [
         "vid.capture",
         "vid.generatorName"

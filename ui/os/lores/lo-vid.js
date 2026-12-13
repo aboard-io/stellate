@@ -399,7 +399,8 @@ function sequence(b) {
   const s=M.song, ui=vid.ui(), ch=ui.sel, cues=vid.cues(s);
   const step=Math.max(0,Math.min(15999,Math.floor(vid.playing()?vid.pos():ui.scrub??0)));
   const bar=Math.floor(step/16), first=bar-bar%8, k=vid.cueNow(s,step)[ch], q=cues[k];
-  const linked=vid.linkedBars(s,ch,k);
+  const entrance=vid.entranceAt(s,ch,step);
+  const linked=entrance==null?null:vid.linkedBars(s,ch,entrance);
   const active=q && /IN$/.test(q.do), here=active && q.bar===bar;
   const length=vid.clipLength(s,k), end=cues[length?.next??-1];
   if (!length) K.label('lo.seq.which',b.x+b.w-74,b.y-15,72,'LAYER '+(ch+1),'ink','small','center');
@@ -420,23 +421,23 @@ function sequence(b) {
   if (linked) CH.forEach(i=>{ if (linked[i].size) G.fill(x+i*28+5,y+21,16,2,'white'); });
   LO.num('lo.seq.bar',x+112,y,w-112,26,{cmd:'vid.scrub',label:'BAR',pixelsPerStep:8,min:1,max:1000,
     get:()=>bar+1,set:v=>C.exec('vid.scrub',{step:(v-1)*16})});
-  const saved=active && q.generator!=null ? vid.of(s).generators?.[q.generator] : null;
-  const scene=active?vid.sceneChoice(s,vid.cueSlot(s,q)):null;
-  const label=saved?.name || scene?.label || 'LAYER DEFAULT';
+  const scene=V.sequenceScene(ch,entrance);
+  const label=scene?.label || 'LAYER DEFAULT';
   const exit=q?.bar===bar && q.do==='WIPE OUT';
   const details=()=>{jumpCue=k; C.exec('lo.view',{page:'vid',v:'cues'});};
   const sceneW=w-(linked?56:28);
-  if (linked) LO.btn('lo.seq.links',x+w-54,y+28,26,26,{cmd:'lo.sheet',args:{kind:'sceneLinks',args:{ch,k}},
+  if (linked) LO.btn('lo.seq.links',x+w-54,y+28,26,26,{cmd:'lo.sheet',args:{kind:'sceneLinks',args:{ch,k:entrance}},
     label:'',icon:'link',tip:'Find every clip that uses this scene',leads:['vid.findClip']});
   LO.btn('lo.seq.scene',x,y+28,sceneW,26,exit?
     {cmd:'lo.view',args:{page:'vid',v:'cues'},label:'EXIT HERE',click:details}:
     {cmd:'lo.sheet',args:{kind:'placePicture',args:{ch,bar}},icon:here?scene?.icon||'pVid':'caret',
-      label:here?G.fit(label,sceneW-26,'small'):q?.bar===bar?'REPLACE EXIT':'PLACE SCENE',primary:true,tip:'Pick a scene for bar '+(bar+1)});
+      label:here || (active && scene)?G.fit(label,sceneW-26,'small'):q?.bar===bar?'REPLACE EXIT':'PLACE SCENE',primary:true,tip:'Pick a scene for bar '+(bar+1)});
   LO.btn('lo.seq.new',x+w-26,y+28,26,26,{cmd:'lo.sheet',args:{kind:'newPicture'},label:'',icon:'plus',tip:'Create a scene or preview a saved picture'});
   const half=Math.floor((w-30)/2);
   LO.btn('lo.seq.mangle',x,y+56,half,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:'MANGLE',icon:null,
     disabled:!active || !C.can('vid.independent',{k}),tip:'Change only this clip'});
   if (active && vid.joinLimit(s,q)) LO.pick('lo.seq.join',x+half+2,y+56,w-half-30,26,{cmd:'vid.join',args:{k}});
+  else if (scene?.edit) LO.btn('lo.seq.edit',x+half+2,y+56,w-half-30,26,{...scene.edit,label:'EDIT',icon:'pencil'});
   else LO.btn('lo.seq.layerEdit',x+half+2,y+56,w-half-30,26,{cmd:'lo.view',args:{page:'vid',v:'chan'},label:'LAYER',icon:null,tip:'Edit layer '+(ch+1)+' and save its picture as a scene'});
   LO.btn('lo.seq.details',x+w-26,y+56,26,26,{cmd:'lo.view',args:{page:'vid',v:'cues'},icon:'more16',label:'',click:details,tip:'Clip details and timing'});
   const ry=y+84, left=b.x+30, width=b.w-60;
