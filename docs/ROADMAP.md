@@ -2,6 +2,7 @@
 
 ## Current release · Make a piece
 
+- [x] Give Counterpoint an [exercise map](COUNTERPOINT.md#choose-an-exercise). Open any phase and melody by touch, pointer or console. Track 36 separate passes, keep drafts across jumps and show the current row on a phone.
 - [x] Connect four studies to longer courses through SPL. [Two Voices leads to Fux](COUNTERPOINT.md), Ground Bass to Bass, Home and Away to Harmony, and Three Against Two to Drums. Check failed writes, edits during saving, reopening copies and the first mark on touch.
 - [x] Teach the [five species after Fux](COUNTERPOINT.md) in nine phases. Check all 36 tasks through the course interface. Keep separate drafts, check real note lengths and point back to a moment in the learner’s line.
 - [x] Share SPL picture control labels and initial settings between preview and Design. Preserve edited settings when applying the same source again.

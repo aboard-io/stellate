@@ -34,6 +34,7 @@ let cantus = "c4 d4 f4 e4 g4 f4 d4 c4"
 let given = "c4 e4 d4 g4 f4 e4 d4 c4"
 
 phase("THE INTERVALS")
+# @focus Settled or tense?
 card("In 1725 Johann Joseph Fux taught counterpoint in five stages. Here the cello plays a fixed melody, the cantus. You take the oboe.")
 card("Choose Hear. When does the oboe start to pull against the cello? Choose Show to see the intervals.")
 card("Count letters from C through E for a third. The first five pairs settle. The last three ask to move on.")
@@ -53,6 +54,7 @@ voice(2, "e4 f4 g4 e4 a4 g4 f4 e4", 8)
 check("consonance")
 
 phase("FIRST SPECIES")
+# @focus One against one
 card("Sing the oboe part. Then follow the cello. Could you remember each tune on its own?")
 card("Start above the cantus on a fifth or octave, or together in unison. Finish on a unison or octave by step in opposite directions.")
 card("Move mostly by step. After a leap larger than a fourth, step back. Avoid repeated pitches and parallel fifths or octaves.")
@@ -71,6 +73,7 @@ voice(2, "c5 g4 a4 b4 d5 c5 b4 c5", 8)
 check(1)
 
 phase("THE MOTIONS")
+# @focus Follow both lines
 card("Trace one voice with each hand. When one rises and the other falls, the motion is contrary. When one stays still, it is oblique.")
 card("Move both hands the same way. If the interval number stays the same, the motion is parallel. If it changes, it is similar.")
 card("Listen for three parallel sixths. Now look for a fifth or octave reached by similar motion in your task. We call it hidden.")
@@ -88,7 +91,8 @@ answer()
 voice(2, "c5 g4 a4 b4 d5 c5 b4 c5", 8)
 check(1)
 
-phase("WHY PARALLELS ARE OUT")
+phase("PARALLELS")
+# @focus Hear both voices
 card("Listen to the octaves. Can you follow the lower voice without singing the upper one?")
 card("Choose Show. See how the same number follows the voices as they move? Try thirds or sixths where you want that shared motion.")
 mistake(1)
@@ -106,6 +110,7 @@ voice(2, "c5 g4 a4 b4 d5 c5 b4 c5", 8)
 check(1)
 
 phase("SECOND SPECIES")
+# @focus Two against one
 card("Tap once for each cello note. The first oboe note on each tap must agree with the cello.")
 card("Between taps a clash can pass by step to the next consonance or step away and back as a neighbor.")
 card("Compare the notes on your taps alone. Listen for parallel fifths or octaves hiding under the faster rhythm.")
@@ -124,6 +129,7 @@ voice(2, "c5/2 a4/2 b4/2 c5/2 b4/2 a4/2 e5/2 d5/2 f5/2 d5/2 c5/2 e5/2 a4/2 b4/2 
 check(2)
 
 phase("THIRD SPECIES")
+# @focus Four against one
 card("Count four to each cello note. Land on a consonance at one. Pass through a clash by step or turn back.")
 card("Try tracing a cambiata with your hand. Step down to a clash, drop a third, then step back up.")
 example(3)
@@ -141,6 +147,7 @@ voice(2, "c5/4 b4/4 a4/4 g4/4 c5/4 d5/4 c5/4 b4/4 d5/4 c5/4 b4/4 a4/4 b4/4 c5/4 
 check(3)
 
 phase("FOURTH SPECIES")
+# @focus Hold and resolve
 card("Listen for the cello to change while the oboe stays still. The oboe starts on a consonance. That prepares the suspension.")
 card("Choose Show. Find a held seventh or fourth. Follow it down one scale step to a sixth or third. That release is the resolution.")
 example(4)
@@ -158,6 +165,7 @@ voice(2, "~/2 c5 b4 d5 e5 d5 c5 b4/2 c5", 8)
 check(4)
 
 phase("FIFTH SPECIES")
+# @focus Mix the rhythms
 card("Where does the oboe hurry? Where does it wait for the cello? Notice how a held note can change the pace.")
 card("Florid counterpoint mixes the earlier species. Keep the beats consonant unless a prepared suspension resolves down by step.")
 example(5)
@@ -174,7 +182,8 @@ answer()
 voice(2, "~/2 c5/2 b4/4 a4/4 g4/4 a4/4 b4/2 d5 c5/8 b4/8 a4/8 b4/8 c5/4 b4/4 a4*0.75 g4/4 c5 b4/2 c5", 8)
 check(5)
 
-phase("A PIECE OF YOUR OWN")
+phase("YOUR PIECE")
+# @focus Shape the close
 card("Follow the last two cello notes first. Which way do they move? Bring your voice home by step in the opposite direction.")
 card("Choose where the line should breathe and where it should move. Play Hear Mine twice, following a different voice each time.")
 silence(3)

@@ -20,6 +20,7 @@ V.courseCard = () => {
   K.overlayBegin(1);
   try {
     if (!U.course.open) return tucked(c, lo, f, bh);
+    if (c.map) return exerciseMap(c,lo);
     if (lo) return loCard(c);
     const top = V.consoleTop ? Math.min(G.H, V.consoleTop()) : G.H; // (the console open under it: its log not dimmed, still typed to)
     G.dither(0, 0, G.W, top, 'black', null);
@@ -34,7 +35,9 @@ V.courseCard = () => {
     const y = Math.max(lo ? 2 : 40, Math.min(Math.round((G.H - h) / 2) - (lo ? 0 : 30), top - h - 4));
     const r = K.panel(x, y, w, h, c.title + '   ' + (c.at + 1) + ' OF ' + c.phases, { col: 'select', icon: lo ? undefined : 'mCOURSE' });
     const ix = r.x + (lo ? 0 : 4); let cy = r.y + (lo ? 0 : 2);
-    K.label('course.ph', ix, cy + lh / 2, iw, c.phase + (c.done ? '   (' + c.done.toUpperCase() + ')' : ''), 'ink', lo ? 'small' : 'head'); cy += lh + gap;
+    const mapped=c.name==='counterpoint';
+    if (mapped) K.button('course.map',ix+iw-80,cy-2,80,19,{cmd:'course.map',label:'MAP',icon:'studyMap',font:f});
+    K.label('course.ph', ix, cy + lh / 2, mapped?iw-84:iw, c.phase + (c.done ? '   (' + c.done.toUpperCase() + ')' : ''), 'ink', lo ? 'small' : 'head'); cy += lh + gap;
     if (c.resume >= 0) { // (opened again: where it was left, a press away)
       K.button('course.resume', ix, cy, 150, bh, { cmd: 'course.resume', args: { name: c.name }, label: 'RESUME AT ' + (c.resume + 1), icon: C.iconOf('course.resume', { name: c.name }), primary: true, font: f });
       K.label('course.resl', ix + 158, cy + bh / 2, iw - 158, 'LAST TIME YOU GOT TO PHASE ' + (c.resume + 1) + ' OF ' + c.phases, 'g5', f); cy += bh + gap; }
@@ -62,6 +65,48 @@ V.courseCard = () => {
     else { row(foot.slice(0, 2), fy, fw); let bx = ix + iw - 3 * fw - 2 * gap; for (const [cmd, args, id, primary] of foot.slice(2)) { K.button(id, bx, fy, fw, bh, { cmd, args, label: id === 'course.next' && c.at >= c.phases - 1 ? 'FINISH' : C.labelOf(cmd, args), icon: C.iconOf(cmd, args), primary: !!primary, font: f }); bx += fw + gap; } }
   } finally { K.overlayBegin(0); }
 };
+/** @param {NonNullable<ReturnType<typeof A.course>>} c @param {boolean} lo */
+function exerciseMap(c,lo) {
+  const rows=A.courseMap(), LO=/** @type {S88LoRes} */ (V.lo);
+  const width=lo?LO.W:G.W, height=lo?LO.H:Math.min(G.H,V.consoleTop?.() ?? G.H);
+  const w=lo?width-6:Math.min(560,width-12), step=lo?33:34;
+  const h=lo?height-6:Math.min(height-10,rows.length*step+84);
+  const x=Math.floor((width-w)/2), y=Math.floor((height-h)/2);
+  const all=rows.flatMap(row=>row.passed), count=all.filter(Boolean).length;
+  G.dither(0,0,width,height,'black',null);
+  K.region(0,0,width,height,{id:'course.map.bg',cmd:'course.map',tip:'Return to the current card',click:()=>C.exec('course.map',{})});
+  const r=K.panel(x,y,w,h,'COUNTERPOINT   '+count+' / '+all.length+' PASSED',{col:'select',icon:lo?undefined:'studyMap'});
+  const pad=lo?1:6, left=r.x+pad, inner=r.w-2*pad, top=r.y+(lo?29:36);
+  const drawButton=lo?LO.btn:K.button;
+  drawButton('course.map.close',left+inner-(lo?30:90),r.y+1,lo?30:90,lo?26:24,
+    {cmd:'course.map',label:lo?'':'CARD',icon:'windowClose',tip:'Return to the current exercise'});
+  K.label('course.map.hint',left,r.y+(lo?14:13),inner-(lo?34:96),lo?'Choose a phase and cantus':'Choose a cantus. Ticks show completed exercises.','ink',lo?'small':'ui');
+  const box={x:left,y:top,w:inner,h:r.y+r.h-top-1};
+  const draw=(/** @type {number} */ y0,/** @type {number} */ iw)=>{
+    const gap=lo?2:4, bw=lo?32:55, columns=Math.max(...rows.map(row=>row.passed.length)), labels=iw-columns*(bw+gap);
+    rows.forEach((row,i)=>{
+      const by=y0+i*step;
+      if (by+step<=top || by>=top+box.h) return;
+      const active=c.at===i;
+      G.fill(left,by,iw,step-1,active?'select':i%2?'g11':'face');
+      const text=active?'white':'ink', code='course.map.'+i;
+      K.elide(code+'.name',left+4,by+(lo?8:9),labels-6,(i+1)+'  '+row.title,text,lo?'small':'head');
+      K.elide(code+'.focus',left+4,by+(lo?21:23),labels-6,row.focus,active?'white':'g3',lo?'small':'ui');
+      row.passed.forEach((passed,k)=>{
+        const args={phase:i+1,cantus:k+1}, here=active && c.cantus===k;
+        drawButton(code+'.'+k,left+labels+k*(bw+gap),by+2,bw,step-5,{
+          cmd:'course.visit',args,label:String(k+1),font:lo?'small':'ui',icon:passed?'check':null,
+          on:here,col:here?'select':undefined,tip:C.tipOf('course.visit',args)+(passed?' Passed.':'')});
+      });
+    });
+  };
+  if (lo) {
+    box.h=Math.min(box.h,4*step);
+    U.lo.scr['course.map.rows'] ||= {y:Math.max(0,c.at-1)*step,v:0,t:0};
+    LO.scroller('course.map.rows',box,rows.length*step,draw,{snap:step,tip:'Scroll through the nine phases'});
+  }
+  else draw(box.y,box.w);
+}
 // Each Check and each new task supplies fresh lines. Keep the reader's
 // place while scrolling, then show the new feedback or heading immediately.
 /** @type {string[] | null} */ let lastLines = null;
@@ -80,6 +125,7 @@ function loCard(c) {
   const row = (/** @type {[string, Record<string, any>, string, string, boolean?][]} */ bs, /** @type {number} */ by) => { const bw = Math.floor((iw - (bs.length - 1) * gap) / bs.length); let bx = ix;
     for (const [cmd, args, id, label, primary] of bs) { LO.btn(id, bx, by, bw, bh, { cmd, args, label, primary: !!primary }); bx += bw + gap; } };
   const more = /** @type {[string, Record<string, any>, string, string, boolean?][]} */ ([]);
+  if (c.name==='counterpoint') more.push(['course.map', {}, 'course.map', 'MAP']);
   if (c.resume >= 0) more.push(['course.resume', { name: c.name }, 'course.resume', 'RESUME AT ' + (c.resume + 1), true]);
   if (c.cantusOf > 1) more.push(['course.cantus', {}, 'course.cantus', 'NEW CANTUS ' + (c.cantus + 1) + '/' + c.cantusOf]);
   if (c.mend) more.push(['course.mend', {}, 'course.mend', 'TRY THE MEND', true]);

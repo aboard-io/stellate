@@ -18,6 +18,20 @@ const arrow = reverse => P => {
   return P.poly(points.map(([x,y])=>[reverse ? 24-x : x,y]),'#');
 };
 export const icons = {
+  studyMap: { is: 'a practice chart with the centre exercise filled in', 12: [
+    '............',
+    '.##########.',
+    '.#..#..#..#.',
+    '.#..#..#..#.',
+    '.##########.',
+    '.#..####..#.',
+    '.#..####..#.',
+    '.##########.',
+    '.#..#..#..#.',
+    '.#..#..#..#.',
+    '.##########.',
+    '............',
+  ] },
   studyNext: { is: 'next step', 12: next, 24: arrow(false) },
   studyBack: { is: 'previous step', 12: next.map(r => [...r].reverse().join('')), 24: arrow(true) },
   studyAgain: { is: 'repeat this step', 12: [

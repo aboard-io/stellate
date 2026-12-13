@@ -8306,13 +8306,15 @@ course run through it).
 
 ### 54.6 COUNTERPOINT, the first course
 
-Nine phases: THE INTERVALS (consonance and dissonance, heard and figured), FIRST SPECIES, THE MOTIONS (a hidden fifth
-to mend), WHY PARALLELS ARE OUT (a mistake shown, parallel fifths to mend), SECOND, THIRD, FOURTH and FIFTH SPECIES,
-and A PIECE OF YOUR OWN over a new cantus. Cello for the cantus, oboe for the line, 80 BPM, a cantus note half a bar,
-eight to the four-bar pattern. Tests: `tests/ui/course.js` (the whole course from its commands, right and wrong
-answers, NEXT held back, SKIP, BACK, STOP; the console's word; the card and strip on HI-RES and LO-RES, the lints).
-Not yet: more courses (harmony, the bass line, the drum groove). Since built: a choice of cantus (54.8), the nearest
-mend (54.9), progress kept between visits (54.7), HEAR on the transport (54.10), LO-RES SHOW fitted (54.11).
+The cello plays a cantus at 80 BPM. Each of its eight notes lasts half a bar. The player writes the oboe part.
+The [course guide](COUNTERPOINT.md) covers the nine phases from intervals to a piece of your own.
+
+**Map** (`course.map`) shows one row per SPL phase, with the listening cue from its `# @focus` line. The first
+column opens the supplied task. Each additional `cantus(...)` gives a numbered alternative. Select a cell with
+`course.visit phase=7 cantus=2` or type `course map 7 2` in the console. Both numbers start at one.
+The runner saves the outgoing line and loads the chosen task in one undo step. A jump leaves intervening phases
+unmarked. Back goes to the previous numbered phase. A check mark records a successful check on this exercise.
+A new visit still requires Check or Skip. Forget Progress clears the marks and drafts.
 
 ### 54.7 What is done, kept between visits (2026-12-11)
 
@@ -8338,7 +8340,7 @@ own `voice` line), the LINE cleared or the line to mend written, one undo step (
 from the cantus track, so UNDO keeps the card true; the check runs on whichever is up. COUNTERPOINT gives each of its
 nine tasks three more, in C major, a tenth at most, home by step (the last phase's from B, as its card says). Every
 one is held by `tests/counterpoint.test.mjs`: a cantus by `S88Counterpoint.cantus`, its model answer passing the
-phase's check, its line to mend marked by the phase's rule alone (THE MOTIONS: a hidden fifth; WHY PARALLELS ARE OUT:
+phase's check, its line to mend marked by the phase's rule alone (THE MOTIONS: a hidden fifth; PARALLELS:
 parallels) with a mend found.
 
 ### 54.9 The nearest mend

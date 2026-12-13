@@ -118,7 +118,7 @@ const WORDS = {
       out('Try route A to follow an operator or trace 1 to inspect the first step. Hear the original with stage 0, then try stage 1.');
       out('Type lesson to browse. Type lesson one save to save a copy and begin.');
       out('SCRIPTS: open LISTS THE MACHINE\'S OWN (SONGS, STUDIES, RACKS, PICTURES, GENRES); open fugue OPENS ONE, open run RUNS IT.');
-      out('COURSES: course LISTS THEM; course counterpoint: A CARD, AN EXAMPLE TO HEAR, A TASK, A CHECK, A PHASE AT A TIME.');
+      out('Type course to browse. Try course counterpoint save to keep your song first. Then type course map to choose an exercise.');
       out('SOUNDS: osc, sound: WHAT THE TRACK COULD SOUND LIKE, AS LINKS; ONE CHOSEN IS HEARD.');
       out('COMPOSING: in track NAME, then > < unit sel hear show = (write) style up down oct step inv rev harm del copy paste rows fugue [2-4] [develop]. A NUMBER FOLLOWS A LINK.');
       out('PHRASES KEPT: x = sel, THEN x | up 2 | rev (HEARD), y = x | inv, = x (WRITTEN). SCRIPTS: phrase.put text=x bar=2, phrase.move, phrase.fugue.');

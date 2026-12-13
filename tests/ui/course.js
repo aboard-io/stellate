@@ -160,6 +160,70 @@ module.exports = (H, assert) => {
     } finally { if (A.course()) C.exec('course.stop', {}); U.console.cur = null; U.console.links = null; A.consoleReset(); A.setSong(start); H.page('arrange'); H.frames(1); }
   };
 
+  T['course: map visits a cantus directly, keeps each line and distinguishes past checks from a current pass'] = async () => {
+    const start=V.clone(M.song); setUp();
+    try {
+      assert(!C.when('course.map',{}));
+      await C.exec('course.open',{name:'counterpoint'}); H.frames(2);
+      assert.strictEqual(A.consoleComplete('course ma').text,'course map ');
+      assert.deepStrictEqual(A.consoleComplete('course map ').list,['1','2','3','4','5','6','7','8','9']);
+      assert.deepStrictEqual(A.consoleComplete('course map 7 ').list,['1','2','3','4']);
+      const co=await course(), first=co.phases[0], rows=()=>A.courseMap();
+      assert(rows().length===9 && rows().every(r=>r.focus && r.passed.length===4 && !r.passed.some(Boolean)));
+      await write(first.answer); await C.exec('course.check');
+      const original=V.clone(lineOf()), h=Doc.history.length;
+      H.clickId('course.map'); H.frames(2); lints('the phase map');
+      assert(A.course().map && rows()[0].passed[0] && !rows()[0].passed[1]);
+      assert.strictEqual(K.hits.filter(b=>b.cmd==='course.visit').length,36);
+      H.clickId('course.map.0.0'); H.frames(1);
+      assert(!A.course().map && A.course().passed && Doc.history.length===h);
+      H.clickId('course.map'); H.frames(1); H.clickId('course.map.6.1');
+      assert(await H.until(()=>A.course().at===6)); H.frames(2);
+      assert.strictEqual(Doc.history.length,h+1);
+      assert(A.course().cantus===1 && !A.course().map && !C.when('course.next',{}));
+      assert.strictEqual(A.courseProgress('counterpoint').skipped,0);
+      const alt=co.phases[6].choices[0];
+      await write('voice(2, "'+alt.answer+'", 8)'); await C.exec('course.check');
+      assert(A.course().passed && rows()[6].passed[1]);
+      C.exec('track.select',{t:2}); C.exec('note.edit',{i:0,l:1});
+      const draft=V.clone(lineOf());
+      assert(!A.course().passed && rows()[6].passed[1]);
+      await C.exec('course.back'); assert.strictEqual(A.course().at,5);
+      await A.consoleLine('course map 1 1');
+      assert.deepStrictEqual(lineOf(),original); assert(!C.when('course.next',{}));
+      const before=Doc.history.length;
+      for (const where of ['0 1','3 5','1.5 1','10 2','1 2 extra']) await A.consoleLine('course map '+where);
+      assert.strictEqual(Doc.history.length,before); assert.strictEqual(A.course().at,0);
+      await A.consoleLine('course map'); assert(A.course().map);
+      await A.consoleLine('course map 7 2'); assert.deepStrictEqual(lineOf(),draft);
+      await C.exec('course.stop'); await C.exec('course.resume',{name:'counterpoint'});
+      assert.deepStrictEqual(lineOf(),draft); assert(!A.course().passed && rows()[6].passed[1]);
+      assert.strictEqual(rows().flatMap(r=>r.passed).filter(Boolean).length,2);
+      await C.exec('course.stop'); await C.exec('course.forget',{name:'counterpoint'},{confirmed:true});
+      await C.exec('course.open',{name:'counterpoint'});
+      assert(!rows().some(r=>r.passed.some(Boolean)) && !lineOf().length);
+    } finally { setUp(); Doc.load(start); }
+  };
+  T['course: phone map scrolls to the last exercise, jumps by touch and reopens on the current row'] = async () => {
+    const start=V.clone(M.song); setUp();
+    const tap=id=>{ H.frames(2); const h=H.hit(id); assert(h,id);
+      const [x,y]=H.center(h), touch={pointerType:'touch',pointerId:2,isPrimary:true};
+      H.down(x,y,touch); H.up(x,y,touch); H.frames(2); };
+    try {
+      C.exec('view.lores',{on:1}); H.frames(2);
+      window.S88Host.say('Outside the course'); H.frames(2);
+      assert(H.texts.some(t=>t.s==='Outside the course'));
+      await C.exec('course.open',{name:'counterpoint'}); tap('course.map');
+      assert(A.course().map); lints('phone map');
+      for (let i=0;i<5;i++) tap('course.map.rows.sb.dn');
+      lints('phone map, last four rows'); tap('course.map.8.3');
+      assert(await H.until(()=>A.course().at===8));
+      assert.strictEqual(A.course().cantus,3);
+      await A.consoleLine('course map 2 1'); tap('course.map');
+      assert(H.hit('course.map.1.0')); tap('course.map.close');
+      assert(!A.course().map && U.course.open && A.course().at===1);
+    } finally { setUp(); C.exec('view.lores',{on:0}); Doc.load(start); H.frames(2); }
+  };
   T['course: counterpoint checks all 36 lines and gives a listening cue on each pass'] = async () => {
     const start = V.clone(M.song); setUp();
     try {
@@ -183,6 +247,8 @@ module.exports = (H, assert) => {
         await C.exec('course.next', {});
       }
       assert(A.courseProgress('counterpoint').finished);
+      await C.exec('course.open',{name:'counterpoint'});
+      assert.strictEqual(A.courseMap().flatMap(row=>row.passed).filter(Boolean).length,36);
     } finally { setUp(); Doc.load(start); }
   };
   T['course: counterpoint keeps separate drafts and rechecks written durations'] = async () => {

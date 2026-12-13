@@ -6,6 +6,12 @@ To go straight to the course with a copy of your current piece, type `course cou
 
 The five species come from Johann Joseph Fux’s [Gradus ad Parnassum (1725)](https://imslp.org/wiki/Gradus_ad_Parnassum_%28Fux%2C_Johann_Joseph%29). Stellate uses a two-voice adaptation in C major. The exercises and answers live in [counterpoint.spl](../ui/spl/courses/counterpoint.spl). For a fuller account of consonance, including why a fourth above the bass is treated as a dissonance here, see [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/chapter/species-counterpoint/).
 
+## Choose an exercise
+
+Choose **Map** to see the nine phases. Each row offers four different cello melodies. To practice suspensions, go to **Fourth Species** and choose **2**. From the console, type `course map 7 2`. On a phone, drag the list up to reveal the later phases.
+
+You can jump from one phase to another without skipping the ones in between. **Back** goes to the preceding numbered phase. A tick shows which melodies you have passed. It stays there if you try another solution. **Check** evaluates the line you have now. Earlier versions recorded only phase results. Those still appear on the cards. Use Check on each saved line to add its tick to the map.
+
 ## At the grid
 
 Choose **Write**. Each cello note lasts eight grid steps. Drag the end of an oboe note to meet the next one. A scale step means moving to the next pitch in the scale. A grid step measures time.
