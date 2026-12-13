@@ -37,6 +37,85 @@ module.exports = (H, assert) => {
       X.noteOff(0,60); vid.step(6); assert.strictEqual(vid.opacity(0),0);
     } finally { delete vid.ui().scrub; Object.assign(vid.ui(),ui); V.setSong(before); vid.restart(); }
   };
+  T['timeline: save an inherited generator across old wipes and titles, reuse and reopen'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      C.exec('vid.gen',{ch:0,value:vid.GENS.indexOf('BARS')});
+      C.exec('vid.preset',{ch:0,k:1}); C.exec('vid.solo',{ch:0});
+      C.exec('vid.cueAdd',{ch:0,bar:1,do:'WIPE OUT',wipe:0});
+      C.exec('vid.cueWords',{ch:0,bar:2,value:'NEWS'});
+      C.exec('vid.cueAdd',{ch:0,bar:3,do:'WIPE IN',wipe:5});
+      C.exec('vid.cueSoft',{k:2,value:12}); C.exec('vid.cueRev',{k:2});
+      const steps=[0,15,16,18,20,32,47,48,50,52,60];
+      const seek=step=>{C.exec('vid.scrub',{step}); vid.step(4); return vid.checksum();};
+      const old=V.clone(M.song.video), expected=steps.map(seek);
+      assert(new Set(expected).size>=4);
+      vid.ui().sel=0; vid.ui().cue=-1; H.frames(2); H.clickId('vid.tl.capture'); H.frames(2);
+      assert.strictEqual(vid.of(M.song).generators[0].name,'BARS');
+      assert.deepStrictEqual(steps.map(seek),expected);
+      assert.deepStrictEqual(M.song.video.channels,old.channels);
+      assert.deepStrictEqual(vid.cues(M.song).map(q=>q.do),['CUT IN','WIPE OUT','WORDS','WIPE IN']);
+      V.undo(); assert.deepStrictEqual(M.song.video,old);
+      const result=await window.S88Spl.run('vid.capture ch=0 name="Test signal"',window.S88App.splHost);
+      assert(result.ok,result.error);
+      C.exec('vid.gen',{ch:0,value:vid.GENS.indexOf('GLOBE')});
+      assert.deepStrictEqual(steps.map(seek),expected);
+      C.exec('vid.place',{ch:0,bar:4,generator:0});
+      assert.strictEqual(seek(64),expected[0]);
+      C.exec('vid.place',{ch:0,bar:5,slot:-1});
+      assert.notStrictEqual(seek(80),expected[0]);
+      assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+      V.setSong(await H.L.songFromPNG(await H.L.songPNG('SIGNAL'))); H.frames(2);
+      assert.strictEqual(vid.of(M.song).generators[0].name,'TEST SIGNAL');
+      assert.deepStrictEqual(steps.map(seek),expected);
+      C.exec('vid.place',{ch:0,bar:3,slot:-1});
+      assert.strictEqual(vid.pictureAt(M.song,0,52).gen,'GLOBE');
+      assert.strictEqual(vid.cues(M.song)[3].do,'WIPE IN');
+      C.exec('vid.gen',{ch:0,value:vid.GENS.indexOf('WORDS')});
+      C.exec('vid.capture',{ch:0});
+      C.exec('vid.place',{ch:2,bar:3,generator:1});
+      assert.strictEqual(vid.pictureAt(M.song,2,48).gen,'WORDS');
+      assert.strictEqual(vid.textOf(M.song,0,true,52,vid.pictureAt(M.song,0,52)),'NEWS');
+    } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
+  };
+  T['timeline: dissolve and wipe between a saved SPL generator and a title in either direction'] = async () => {
+    const A=window.S88App, start=V.clone(M.song), ui={...vid.ui()}, saved={...H.U.spl}, tool=H.U.design.tool;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      const r=await A.splRun((await A.splOpen('pictures/rings')).src); assert(r.ok,r.error);
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      C.exec('vid.solo',{ch:0}); C.exec('vid.capture',{ch:0,name:'RINGS'});
+      const {src}=await A.splOpen('pictures/channel-1-source');
+      C.exec('spl.text',{value:src.replace('"Density"','"Spacing"')});
+      assert(A.pixelEdit().copy,'saved scenes keep their pixel program');
+      C.exec('vid.gen',{ch:0,value:vid.GENS.indexOf('WORDS')});
+      C.exec('vid.text',{ch:0,value:'THE NEWS'});
+      C.exec('vid.capture',{ch:0,name:'TITLE'});
+      C.exec('vid.place',{ch:0,bar:1,generator:1});
+      C.exec('vid.place',{ch:0,bar:2,generator:0});
+      C.exec('vid.gen',{ch:0,value:vid.GENS.indexOf('BARS')});
+      const seek=step=>{C.exec('vid.scrub',{step}); let wait=32; while (!vid.step() && --wait) {} assert(wait,'chip drew the requested frame'); return vid.checksum();};
+      assert.strictEqual(vid.pictureAt(M.song,0,0).gen,'USER');
+      const title=seek(16), full=seek(20), rings=seek(32);
+      assert.notStrictEqual(title,rings);
+      C.exec('vid.place',{ch:0,bar:1,generator:0});
+      const outgoing=seek(16);
+      C.exec('vid.place',{ch:0,bar:1,generator:1});
+      C.exec('vid.join',{k:1,value:1,beats:1});
+      C.exec('vid.join',{k:2,value:2,beats:1});
+      assert.strictEqual(vid.previewStep()!=null,true);
+      assert.strictEqual(seek(16),outgoing,'outgoing generator');
+      assert.strictEqual(seek(32),title,'outgoing title');
+      assert.strictEqual(seek(20),full,'incoming title');
+      assert.notStrictEqual(seek(18),title);
+      assert.notStrictEqual(seek(34),title);
+      const middle=seek(18); seek(36); assert.strictEqual(seek(18),middle,'seek midpoint');
+    } finally { V.setSong(start); H.U.vid=ui; Object.assign(H.U.spl,saved); H.U.design.tool=tool; H.frames(2); }
+  };
   T['timeline: dragging the ruler across a wipe in both directions restores the same chip pixels'] = async () => {
     const before = V.clone(M.song);
     try {

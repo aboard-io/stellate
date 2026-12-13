@@ -39,6 +39,8 @@ enum VseParam {
 enum VseMaster { M_TRAILS, M_ECHO, M_ECHO_MIX, M_STROBE, M_SCAN, M_PULSE, M_TEMPO, M_AA, M_PREVIEW_FRAME, M_COUNT };
 
 namespace {
+// Registers, picture programs and titles share the same bank addresses.
+vse88::Channel &bank(int ch) { return ch < vse88::CHANNELS ? the().ch[size_t(ch)] : the().outgoing[size_t(ch - vse88::CHANNELS)]; }
 char text[256];  // the screen writes a string here (vse_buf), then names what it is for
 }
 
@@ -50,8 +52,8 @@ int32_t ibuf[3 + vse88::PIX_MAX * 5];
 }
 VSE_API int32_t *vse_ibuf() { return ibuf; }
 VSE_API int vse_prog(int ch, int slot, int count) {
-  if (ch < 0 || ch >= vse88::CHANNELS || slot < 0 || slot > 2) return 0;
-  vse88::Channel &c = the().ch[size_t(ch)];
+  if (ch < 0 || ch >= 2 * vse88::CHANNELS || slot < 0 || slot > 2) return 0;
+  vse88::Channel &c = bank(ch);
   auto p = count > 0 ? vse88::pixFrom(ibuf, count < int(sizeof ibuf / 4) ? count : int(sizeof ibuf / 4)) : nullptr;
   if (p && int(p->kind) != slot) p = nullptr;
   (slot == 0 ? c.pixGen : slot == 1 ? c.pixFx : c.pixWipe) = p;
@@ -75,7 +77,7 @@ VSE_API int vse_h() { return vse88::H; }
 
 VSE_API void vse_set(int ch, int param, int v) {
   if (ch < 0 || ch >= 2 * vse88::CHANNELS) return;
-  vse88::Channel &c = ch < vse88::CHANNELS ? the().ch[size_t(ch)] : the().outgoing[size_t(ch - vse88::CHANNELS)];
+  vse88::Channel &c = bank(ch);
   auto clamp = [](int x, int lo, int hi) { return x < lo ? lo : x > hi ? hi : x; };
   switch (param) {
     case P_GEN: c.gen = vse88::Gen(clamp(v, 0, vse88::GENS - 1)); break;
@@ -150,8 +152,8 @@ VSE_API void vse_master(int param, int v) {
 VSE_API char *vse_buf() { return text; }
 // WORDS: channel ch says the n bytes written.
 VSE_API void vse_text(int ch, int n) {
-  if (ch < 0 || ch >= vse88::CHANNELS) return;
-  the().ch[size_t(ch)].text.assign(text, size_t(n < 0 ? 0 : n > 255 ? 255 : n));
+  if (ch < 0 || ch >= 2 * vse88::CHANNELS) return;
+  bank(ch).text.assign(text, size_t(n < 0 ? 0 : n > 255 ? 255 : n));
 }
 // PAINT's TEXT (43.18): the n bytes written, one line in font at cap height size, as a coverage mask (0..255) of
 // vse_w() x vse_h() a byte a pixel: its left 8 px in, its baseline at size * 5 / 4 + 4. Returns the mask; vse_type_w()

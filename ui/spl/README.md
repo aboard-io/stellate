@@ -361,6 +361,10 @@ For an optional listening note, add a short paragraph per `# @listen` line under
 
 The catalog check parses the source, checks imports and verifies that menu entries are current. The catalogue and Script preview share a private graph builder that compiles and verifies each voice on the DSP-88. Play the change as well. A program can parse correctly and still put the accent on the wrong beat.
 
+## Save a generator as a video scene
+
+On a layer with a built-in generator, title or installed SPL picture, run `vid.capture ch=0 name="AFTERGLOW"`. The layer’s existing entrances that use its default picture now point to that scene. The first saved generator is number zero. Use `vid.place ch=1 bar=4 generator=0` to show it on layer two from bar five. Rename every appearance with `vid.generatorName generator=0 value="DUSK"`. To follow the layer default again, use `vid.place ch=1 bar=4 slot=-1`.
+
 ## Change one video clip
 
 Select a clip entrance in Sequence. Try `vid.mangle repeat=4 reverse=1 offset=2 rate=200`. Playback starts two sixteenths into the scene and plays a beat backward at double speed. The repeat lasts half a beat on screen. Other appearances stay linked to the same drawing.

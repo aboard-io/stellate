@@ -41,6 +41,13 @@ function placement(s,ch,bar) {
   const opening=!edges.length && bar>0 && !layer.mute && layer.fader>0;
   return {edge,opening,room:cues.length+(edge?0:1)+(opening?1:0)<=vid.MAX_CUES};
 }
+// A default picture can be on air before the first exit. Only make an
+// entrance there when the layer doesn't already have a bar-zero edge.
+/** @param {Song} s @param {number} ch */
+function needsOpening(s,ch) {
+  const first=vid.cues(s).find(q=>q.ch===ch && q.do!=='WORDS');
+  return !first || (first.bar>0 && /OUT$/.test(first.do));
+}
 const normalClip={stride:0,alternate:0,flip:0,rate:100,offset:0,repeat:0,reverse:0,hold:0,mirror:0,crop:100,cycle:0,bypass:0};
 /** @type {Record<keyof VidMangle,number[]>} */
 const clipRanges={stride:[-256,256],alternate:[0,1],flip:[0,1],rate:[25,400],offset:[0,255],repeat:[0,256],reverse:[0,1],hold:[0,1],mirror:[0,1],crop:[100,400],cycle:[0,64],bypass:[0,1]};
@@ -268,13 +275,48 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const offset=q && (q.join || q.do==='WIPE IN') ? Math.min(15,q.beats*2) : 0;
       C.exec('vid.scrub',{step:bar*16+offset});
     } },
-  { id:'vid.place',args:{ch:'int',bar:'int',slot:'int'},label:'PLACE SCENE',icon:'filmMotion',
+  { id:'vid.generatorName',args:{generator:'int',value:'str'},label:'SCENE NAME',noIcon:'text',
+    tip:'Rename this scene everywhere it appears',get:(c,a)=>vid.of(c.s).generators?.[a.generator]?.name || '',
+    when:(c,a)=>!!vid.of(c.s).generators?.[a.generator],whyNot:'Save a generator as a scene first',
+    gen:c=>vid.of(c.s).generators?.length?{generator:0,value:'SUNRISE'}:null,
+    run:(c,a)=>{
+      const name=a.value.trim().toUpperCase().slice(0,24);
+      if (!name) return [];
+      return vid.setOps(c.s,['generators',a.generator,'name'],name);
+    } },
+  { id:'vid.capture',args:{ch:'int',name:'str?'},label:'SAVE AS SCENE',icon:'filmMotion',
+    tip:'Save the layer generator as a scene and link its existing entrances. Keep the mix, titles and wipes.',
+    when:(c,a)=>a.ch>=0 && a.ch<4 && vid.chan(c.s,a.ch).gen!=='CLIP' &&
+      (!needsOpening(c.s,a.ch) || vid.cues(c.s).length<vid.MAX_CUES),
+    whyNot:'Choose a generator layer with room for its opening',gen:chGen,
+    run:(c,a)=>{
+      const ch=a.ch, s=c.s, {gen,seed,speed,text,font,look,prog}=vid.chan(s,ch);
+      const scenes=vid.of(s).generators || [], generator=scenes.length;
+      const title=(a.name?.trim() || (gen==='WORDS' && text) || gen).toUpperCase().slice(0,24);
+      const used=new Set(scenes.map(sc=>sc.name));
+      let name=title;
+      for (let i=2;used.has(name);i++) name=title.slice(0,23-String(i).length)+' '+i;
+      const saved={name,gen,seed,speed,text,font,look,prog,k:vid.knobs(s,ch)};
+      const cues=vid.cues(s).map(q=>q.ch===ch && /IN$/.test(q.do) && (q.slot??-1)<0 && (q.generator??-1)<0 ?
+        {...q,generator} : q);
+      if (needsOpening(s,ch)) {
+        cues.push({ch,bar:0,do:'CUT IN',generator,wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0});
+        cues.sort((x,y)=>x.bar-y.bar || x.ch-y.ch);
+      }
+      const ui=vid.ui();
+      ui.sel=ch; ui.cue=cues.findIndex(q=>q.generator===generator);
+      if (!vid.playing() && ui.cue>=0) ui.scrub=cues[ui.cue].bar*16;
+      Host.say(name+' saved. Choose Scene at Bar to use it again.');
+      return vid.then(s,vid.setOps(s,['generators'],[...scenes,saved]),t=>vid.setOps(t,['cues'],cues));
+    } },
+  { id:'vid.place',args:{ch:'int',bar:'int',slot:'int?',generator:'int?' },label:'PLACE SCENE',icon:'filmMotion',
     tip:(c,a)=>'Start this picture on layer '+(a.ch+1)+' at bar '+(a.bar+1),
     when:(c,a)=>{
       if (a.ch<0 || a.ch>3 || a.bar<0 || a.bar>999 || a.slot< -1) return false;
       const {edge,room}=placement(c.s,a.ch,a.bar);
       return room && (!edge || /IN$/.test(edge.do)) &&
-        (a.slot===-1 || !!vid.clips(c.s)[a.slot] || A.motion.slotScene(c.s,a.slot)>=0);
+        (a.generator!=null ? a.slot==null && !!vid.of(c.s).generators?.[a.generator] :
+          a.slot!=null && (a.slot===-1 || !!vid.clips(c.s)[a.slot] || A.motion.slotScene(c.s,a.slot)>=0));
     },
     whyNot:(c,a)=>!placement(c.s,a.ch,a.bar).room?'The cue list is full':'Choose a picture and a bar without an exit',
     gen:()=>({ch:0,bar:0,slot:-1}),
@@ -282,7 +324,11 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const {edge,opening}=placement(c.s,a.ch,a.bar), cues=vid.cues(c.s).slice();
       const cut={ch:a.ch,do:'CUT IN',wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0};
       if (opening) cues.push({...cut,bar:0});
-      const q=/** @type {VidCue} */ ({...(edge || cut),bar:a.bar,slot:a.slot});
+      const q=/** @type {VidCue} */ ({...(edge || cut),bar:a.bar,slot:a.slot??-1});
+      if (a.generator!=null) {
+        q.generator=a.generator;
+        delete q.mangle;
+      } else delete q.generator;
       if (edge && vid.cueSlot(c.s,edge)!==vid.cueSlot(c.s,q) && vid.variation(c.s,vid.cueSlot(c.s,q))) delete q.mangle;
       if (edge) cues[cues.indexOf(edge)]=q; else cues.push(q);
       cues.sort((x,y)=>x.bar-y.bar || x.ch-y.ch);

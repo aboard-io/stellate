@@ -78,6 +78,7 @@ function channelRows() {
   const s = M.song, i = vid.ui().sel | 0, a = { ch: i }, gen = vid.get(s, i, 'gen'), list = vid.knobList(s, i), pre = vid.PRESETS[gen] || [], env = !!vid.get(s, i, 'env.on');
   const rows = /** @type {any[]} */ ([chans(), { row: [pick('vid.gen', a, 'SOURCE'), btn('vid.random', a, pre.length ? 'RANDOM' : 'NEW SEED', 'dice')] }]);
   const ma=window.S88App.motion;
+  if (gen!=='CLIP') rows.push(btn('vid.capture',a,'SAVE AS SCENE','filmMotion'));
   for (const slot of ma.pictureSlots(s)) {
     const index=ma.slotScene(s,slot), scene=index>=0 && ma.scene(s,index), clip=vid.clips(s)[slot];
     if (scene || clip) rows.push(btn('vid.layer',{ch:i,slot},'USE '+(scene?ma.sceneTitle(scene):clip?.name || 'PICTURE '+(slot+1)),scene?'filmMotion':'pencil'));
@@ -218,6 +219,8 @@ function cuesRows() {
     rows.push({ row: [num('vid.cueBar', a, 'BAR', { fmt: (/** @type {number} */ v) => String(v + 1) }), pick('vid.cueCh', a, 'CH'), Object.assign(pick('vid.cueDo', a, ''), { w: '2fr' })] });
     if (/IN$/.test(q.do)) {
       const ma=window.S88App.motion;
+      if (q.generator!=null && vid.of(M.song).generators?.[q.generator])
+        rows.push(field('vid.generatorName',{generator:q.generator},24));
       if (vid.joinLimit(M.song,q)) rows.push(pick('vid.join',a,'SPLICE'));
       if (C.can('vid.independent',a)) {
         rows.push(btn('vid.independent',a,'MAKE INDEPENDENT','dup'),pick('vid.mangle',a,''));
@@ -242,6 +245,7 @@ function cuesRows() {
         const title=slot<0?'DEFAULT':index>=0?ma.sceneTitle(ma.scene(M.song,index)):clip?.name || 'PAINT '+(slot+1);
         choices.push(btn('vid.place',{ch:q.ch,bar:q.bar,slot},title,null));
       }
+      vid.of(M.song).generators?.forEach((sc,generator)=>choices.push(btn('vid.place',{ch:q.ch,bar:q.bar,generator},sc.name,'pVid')));
       if (choices.length>1 || (q.slot??-1)>=0) while (choices.length) rows.push({row:choices.splice(0,3)});
     }
     // (a WORDS cue: its text where a wipe's name and beats are)
@@ -295,13 +299,13 @@ function blocksRows() {
 }
 const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
   ['pic', 'PICTURE', () => [], ['vid.full', 'vid.fader', 'vid.mute', 'vid.solo', 'vid.sel']],
-  ['chan', 'CHANNEL', channelRows, ['vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
+  ['chan', 'CHANNEL', channelRows, ['vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
     'motion.layer', 'vid.from', 'vid.env', 'vid.level', 'vid.trig', 'vid.a', 'vid.d', 'vid.s', 'vid.r']],
   ['setup', 'SETUP', setupRows, ['vid.fps', 'vid.wide', 'vid.screen', 'vid.aa', 'vid.pulse', 'vid.depth', 'vid.trails', 'vid.echo', 'vid.echoMix', 'vid.scan', 'vid.cart', 'vid.disk', 'vid.kara', 'vid.karaBars', 'vid.karaFrom', 'vid.karaSing', 'vid.render']],
   ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],
   ['library', 'LIBRARY', libraryRows, ['vid.libPick', 'vid.libName', 'vid.libNote', 'vid.libTitle', 'vid.libYear', 'vid.libCat', 'vid.libLicence', 'vid.libSlot', 'vid.libLen', 'vid.libPut',
     'vid.libKind', 'vid.artCat', 'vid.artPick', 'vid.artSize', 'vid.artPut', 'vid.artBrush', 'vid.photoCat', 'vid.photoPick', 'vid.photoPut', 'vid.photoPaint']],
-  ['cues', 'CUES', cuesRows, ['vid.visible','vid.join','vid.mangle','vid.saveVariation','vid.findClip','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
+  ['cues', 'CUES', cuesRows, ['vid.visible','vid.generatorName','vid.join','vid.mangle','vid.saveVariation','vid.findClip','vid.independent','vid.place','vid.cueAdd', 'vid.cueWords', 'vid.cueText', 'vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel']],
   ['wipes', 'WIPES', wipesRows, ['vid.wipeFam', 'vid.wipePage', 'vid.wipeTry', 'vid.cueWipe', 'vid.cueSoft', 'vid.cueBorder', 'vid.cueBcol', 'vid.cueRev']],
   ['blocks', 'BLOCKS', blocksRows, ['vid.blocksAir', 'vid.boxPick', 'vid.boxAdd', 'vid.boxMove', 'vid.boxDup', 'vid.boxSkip', 'vid.boxDel', 'vid.boxBg', 'vid.boxRandom', 'vid.boxPre', 'vid.boxKind', 'vid.boxAd',
     'vid.boxFont', 'vid.boxLook', 'vid.boxText', 'vid.boxCrawl', 'vid.boxMusic', 'vid.boxLen', 'vid.boxBars', 'vid.boxSecs', 'vid.boxEvery', 'vid.boxWipe']],

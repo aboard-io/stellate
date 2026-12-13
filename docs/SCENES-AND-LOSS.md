@@ -18,9 +18,13 @@ The sequence stores up to 8,000 events across four layers and 1,000 bars. We tes
 
 **Layer controls** — Click an eye to show or hide a layer. Select its number to adjust Solo, Opacity and Blend below the timeline. Amber bars indicate the load on each layer when the chip falls behind. Stop playback and choose **Cache Preview** to loop up to four seconds of the clean ruler picture at the project frame rate. The preview is silent and disappears on the next edit.
 
+**Older projects** — Select a generator layer in Sequence and choose **Save as Scene**. Its entrances now use that picture. If the layer starts on screen, a cut at bar one marks its opening. Existing cuts, wipes, words and layer controls stay in place. Rename the scene beside Delete. Use **Scene at Bar** to bring it back on any layer. The clip count lists its appearances. You can dissolve or wipe between generators, titles and drawings.
+
+Changing the layer generator leaves saved pictures alone. Choose **Layer Default** on a clip to follow it again. A saved SPL generator still uses its installed program. Editing that program through the layer’s SPL editor makes a separate copy when the graph changes. Layer effects, position and blend stay with the layer.
+
 **Next steps**
 
-Import existing channel settings, cues and wipes into the sequence. Compare a frame before, during and after each transition. Keep Blocks accessible as a separate broadcast playlist while it still supplies wall-clock scheduling, announcements and automatic rotation. Retire that editor when a playlist of scenes covers those jobs and existing schedules can be opened.
+Keep Blocks accessible as a separate broadcast playlist while it still supplies wall-clock scheduling, announcements and automatic rotation. Retire that editor when a playlist of scenes covers those jobs and existing schedules can be opened.
 
 Check each stage with pointer, keyboard, touch, Undo, save and reopen. A first-time player should be able to put a painted title over a moving scene and shorten it without learning about generator selection or channel assignment.
 

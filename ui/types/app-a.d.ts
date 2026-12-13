@@ -96,7 +96,7 @@ interface VidMaster { trails: number; echo: number; echoMix: number; pulse: numb
 /** a cue of the video lane: at a bar, a channel cut or wiped in or out (its wipe's edge: SOFT, BORDER, colour, REVERSE) */
 /** (the schema fills in the edge: soft, border, bcol, rev) */
 interface VidMangle { stride:number; alternate:number; flip:number; rate:number; offset:number; repeat:number; reverse:number; hold:number; mirror:number; crop:number; cycle:number; bypass:number }
-interface VidCue { join?:number; mangle?:VidMangle; slot?: number; bar: number; ch: number; do: string; wipe: number; beats: number; soft: number; border: number; bcol: number; rev: number; text?: string }
+interface VidCue { generator?:number; join?:number; mangle?:VidMangle; slot?: number; bar: number; ch: number; do: string; wipe: number; beats: number; soft: number; border: number; bcol: number; rev: number; text?: string }
 /** a clip: frames of indexes into a palette, run-length coded, base64; its card's fields */
 interface VidClip {
   variation?:VidMangle;
@@ -110,7 +110,8 @@ interface VidCycle { lo: number; hi: number; rate: number; beat: number; rev: nu
 /** karaoke's lines */
 interface VidKara { on: number; t: number; bars: number }
 /** the song's video (song.video) */
-interface VidVideo { v?: number; fps: number; channels: VidChannel[]; master: VidMaster; cues: VidCue[]; clips: (VidClip | null)[]; kara: VidKara; wide?: number }
+type VidGenerator = Pick<VidChannel,'gen'|'seed'|'speed'|'text'|'font'|'look'|'k'|'prog'> & {name:string};
+interface VidVideo { generators?:VidGenerator[]; v?: number; fps: number; channels: VidChannel[]; master: VidMaster; cues: VidCue[]; clips: (VidClip | null)[]; kara: VidKara; wide?: number }
 /** a source's setting: a number up to max (fmt: how it reads) or a choice of opts; lo..hi where RANDOM picks (keep: RANDOM leaves it) */
 interface VidKnob { control?: FaceControl; label: string; max?: number; lo?: number; hi?: number; opts?: string[]; keep?: number; tip: string; fmt?: (v: number) => string }
 /** a source's preset: its name, its settings, its speed */
@@ -161,7 +162,7 @@ interface VidApi {
   facesIn(): string[];
   DISK: { name: string; first: number }; isDiskFace(f: string): boolean;
   /** (43.20) the pixel microcode: the kinds by slot, the song's picture designs of a kind, a channel's three as the chip's integers */
-  PIX_KINDS: string[]; pixDesigns(s: Song, kind: string): [number, MicroProg][]; pixOf(s: Song, i: number): (number[] | null)[];
+  PIX_KINDS: string[]; pixDesigns(s: Song, kind: string): [number, MicroProg][]; pixOf(s: Song, i: number, source?: VidChannel): (number[] | null)[];
   LOOKS: string[]; BLENDS: string[]; FPS: number[]; TRIGS: string[]; CUE_DO: string[]; WIPES: string[]; PULSES: string[];
   PULSE_HZ: number; PULSE_MAX: number; SCREENS: string[]; AAS: string[];
   W: number; H: number; CW: number; CH: number; CLIP_SLOTS: number; CLIP_FRAMES: number; CLIP_RAM: number; MAX_CUES: number;
@@ -262,7 +263,7 @@ interface VidApi {
   override: VidVideo | null;
   titleNow: VidTitle | null;
   pitchBars(notes: Note[] | null | undefined, pos: number, cyc: number): VidPitchBar[];
-  textOf(s: Song, i: number, play: boolean, pos?: number): string;
+  textOf(s: Song, i: number, play: boolean, pos?: number, source?: VidChannel): string;
   chordShift(s: Song, pos: number): number;
   notesSent: number; syllables: number;
   WIPE_COUNT: number; ICON_W: number; ICON_H: number;

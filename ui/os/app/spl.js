@@ -563,6 +563,7 @@ function channelSource(target) {
 }
 /** @param {InstalledPixel} target */
 function sharedPixel(target) {
+  if (target.slot.key==='prog' && A.vid.of(M.song).generators?.some(sc=>sc.gen==='USER' && sc.prog===target.index)) return true;
   for (let i=0;i<4;i++) {
     if (i!==target.ch && A.vid.chan(M.song,i)[target.slot.key]===target.index) return true;
   }

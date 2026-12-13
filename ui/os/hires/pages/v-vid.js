@@ -172,6 +172,15 @@ function sceneMenu() {
         open(kind);
       }});
   }
+  // Visit a saved generator on the ruler without assigning it to a new layer.
+  const first=new Map();
+  vid.cues(s).forEach((q,k)=>{
+    if (q.generator!=null && q.generator>=0 && /IN$/.test(q.do) && !first.has(q.generator))
+      first.set(q.generator,{ch:q.ch,k});
+  });
+  vid.of(s).generators?.forEach((sc,generator)=>{
+    if (first.has(generator)) items.push({label:sc.name,hint:sc.gen,icon:'pVid',cmd:'vid.findClip',args:first.get(generator)});
+  });
   ma.scenes(s).forEach((/** @type {MotionScene|null} */ sc, /** @type {number} */ index)=>{
     if (!sc) return;
     const solid=sc.shapes.some(sh=>ma.core.isSolid(sh.kind));
@@ -320,9 +329,9 @@ function timeline(x, y, w, h, s) {
           G.fill(bx(bar), ry + rowH - 10, 1, 6, 'white');
         }
       }
-      if (gen === 'CLIP') {
+      if (gen === 'CLIP' || c.name) {
         const clip = vid.clips(s)[slot];
-        const text = scene ? ma.sceneTitle(scene) + '   ' + scene.bars + (scene.bars === 1 ? ' BAR' : ' BARS') + (scene.loop ? '   LOOP' : '   HOLD') : clip?.name || 'EMPTY SLOT ' + (slot + 1);
+        const text = c.name ? String(c.name) : scene ? ma.sceneTitle(scene) + '   ' + scene.bars + (scene.bars === 1 ? ' BAR' : ' BARS') + (scene.loop ? '   LOOP' : '   HOLD') : clip?.name || 'EMPTY SLOT ' + (slot + 1);
         const fadeIn = picture.find(({q})=>(q.join || q.do==='WIPE IN') && q.bar===a)?.q;
         const fadeOut = picture.find(({q})=>q.do==='WIPE OUT' && q.bar+(q.beats||4)/4===b)?.q;
         const left = Math.max(gx+4,xa+18,fadeIn ? bx(a+Math.min((fadeIn.beats||4)/4,b-a))+12 : xa);
@@ -502,15 +511,20 @@ function pictureMenu(s,i,bar) {
     items.push({cmd:bar==null?'vid.layer':'vid.place',args:bar==null?{ch:i,slot}:{ch:i,bar,slot},label:sc?ma.sceneTitle(sc):clip?.name || 'PICTURE '+(slot+1),
       hint:solid?'3D':sc?'MOTION':'PAINT',icon:solid?'filmSolid':sc?'filmMotion':'pencil'});
   }
-  if (bar==null) return items.concat(sceneMenu().slice(0,3));
+  if (bar==null) {
+    if (vid.chan(s,i).gen!=='CLIP') items.push({cmd:'vid.capture',args:{ch:i},label:'SAVE '+vid.chan(s,i).gen+' AS SCENE',icon:'filmMotion'});
+    return items.concat(sceneMenu().slice(0,3));
+  }
+  vid.of(s).generators?.forEach((sc,generator)=>items.push({cmd:'vid.place',args:{ch:i,bar,generator},label:sc.name,icon:'pVid',hint:sc.gen}));
   items.push({cmd:'vid.place',args:{ch:i,bar,slot:-1},label:'LAYER DEFAULT',icon:'pVid'});
   return items;
 }
 /**
- * @param {Song} s @param {number} slot @param {number} x @param {number} y @param {number} current
+ * @param {Song} s @param {number} slot @param {number} x @param {number} y @param {number} current @param {number} [generator]
  */
-function linkedClips(s,slot,x,y,current) {
-  const list=vid.appearances(s,slot);
+function linkedClips(s,slot,x,y,current,generator) {
+  const list=generator==null ? vid.appearances(s,slot) : vid.cues(s).flatMap((q,k)=>
+    q.generator===generator && /IN$/.test(q.do) ? [{ch:q.ch,bar:q.bar,k}] : []);
   if (!list.length) return;
   K.menuButton('vid.tl.uses',x,y,120,20,{cmd:'vid.scenes',label:list.length+(list.length===1?' CLIP':' CLIPS'),
     menuW:208,tip:'Find every appearance of this scene by layer and bar',
@@ -563,6 +577,11 @@ function cueStrip(x, y, w, h, s) {
         label:'EDIT PAINTING',icon:'pencil',click:()=>openPainting(ch.clip)});
       return;
     }
+    if (ch.name) {
+      K.elide('vid.tl.saved',x+10,y+104,w-20,'SCENE   '+ch.name,'ink','ui');
+      return;
+    }
+    if (ch.gen!=='CLIP') K.button('vid.tl.capture',x+172,y+94,164,22,{cmd:'vid.capture',args:{ch:layer}});
     K.button('vid.tl.source', x + 10, y + 94, 154, 22, { cmd: 'vid.view', args: { value: vid.VIEWS.indexOf('SOURCE') }, label: 'EDIT ' + ch.gen, icon: 'pencil' });
     return;
   }
@@ -588,6 +607,15 @@ function cueStrip(x, y, w, h, s) {
   yy += 28;
   K.button('vid.tl.play', x + 10, yy, 110, 18, { cmd: 'vid.cuePlay', args: { k }, label: 'PLAY FROM', icon: 'play' });
   K.button('vid.tl.del', x + 126, yy, 90, 18, { cmd: 'vid.cueDel', args: { k }, label: 'DELETE', icon: 'del' });
+  if (/IN$/.test(q.do) && ch.gen!=='CLIP') {
+    if (ch.name && q.generator!=null) {
+      const generator=q.generator;
+      K.textField('vid.tl.saved',x+224,yy,w-362,18,Object.assign(bind('vid.generatorName',{generator}),
+        {elide:true,max:24,set:(/** @type {string} */ value)=>C.exec('vid.generatorName',{generator,value})}));
+      linkedClips(s,-1,x+w-130,yy,k,generator);
+    }
+    else K.button('vid.tl.capture',x+222,yy,164,18,{cmd:'vid.capture',args:{ch:layer}});
+  }
   if (/IN$/.test(q.do) && ch.gen==='CLIP' && (scene || vid.clips(s)[ch.clip])) {
     const name=scene?ma.sceneTitle(scene):vid.clips(s)[ch.clip]?.name;
     const title=scene?(scene.shapes.some(sh=>ma.core.isSolid(sh.kind))?'SOLID':'MOTION'):'PAINT';

@@ -65,8 +65,8 @@ vid.of = s => (s && s.video) || DEF;
 // (GEN a source, FX an effect, WIPE a wipe), as [index, design]; a channel's three, as the chip's integers (null: none)
 vid.PIX_KINDS = ['GEN', 'FX', 'WIPE'];
 vid.pixDesigns = (s, kind) => (/** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || [])).map((p, i) => /** @type {[number, MicroProg]} */ ([i, p])).filter(([, p]) => !!p && Array.isArray(p.px) && p.px.length > 0 && !p.error && p.kind === kind);
-vid.pixOf = (s, i) => {
-  const c = vid.chan(s, i), list = /** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || []), PX = window.S88Pix;
+vid.pixOf = (s, i, c=vid.chan(s,i)) => {
+  const list = /** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || []), PX = window.S88Pix;
   return [c.gen === 'USER' ? c.prog : -1, c.fx, c.wprog].map((k, slot) => {
     const p = k != null && k >= 0 ? list[/** @type {number} */ (k)] : null;
     return p && PX && Array.isArray(p.px) && p.px.length && !p.error && p.kind === vid.PIX_KINDS[slot] ? PX.encode(p) : null;
@@ -97,7 +97,7 @@ vid.variation = (s,slot) => {
   const index=A.motion.slotScene(s,slot);
   return index<0 ? vid.clips(s)[slot]?.variation : A.motion.scene(s,index)?.variation;
 };
-vid.cueSlot = (s,q) => q.slot!=null && q.slot>=0 ? q.slot :
+vid.cueSlot = (s,q) => vid.of(s).generators?.[q.generator??-1] ? -1 : q.slot!=null && q.slot>=0 ? q.slot :
   vid.get(s,q.ch,'gen')==='CLIP' ? Number(vid.get(s,q.ch,'clip')) : -1;
 vid.clipSettings = (s,q) => q.mangle ?? vid.variation(s,vid.cueSlot(s,q));
 // Count a layer's opening picture only when it actually starts on screen.
@@ -119,7 +119,7 @@ vid.appearances = (s,slot) => {
     };
     vid.cues(s).forEach((q,k)=>{
       if (q.ch!==ch || q.do==='WORDS') return;
-      if (/IN$/.test(q.do)) add(q.slot!=null && q.slot>=0?q.slot:base,q.bar,k);
+      if (/IN$/.test(q.do)) add(vid.cueSlot(s,q),q.bar,k);
       else if (first && (q.bar>0 || q.do==='WIPE OUT')) add(base,0,-1);
       first=false;
     });
@@ -579,7 +579,6 @@ vid.joinLimit = (s,q) => {
   if (!/IN$/.test(q.do) || !q.bar) return 0;
   const before=cueAt(s,q.ch,q.bar*16-1);
   if (!before || !/IN$/.test(before.do)) return 0;
-  if (vid.pictureAt(s,q.ch,before.bar*16).gen!=='CLIP' || vid.pictureAt(s,q.ch,q.bar*16).gen!=='CLIP') return 0;
   const next=vid.cues(s).find(c=>c.ch===q.ch && c.do!=='WORDS' && c.bar>q.bar);
   return next ? Math.min(64,(next.bar-q.bar)*4) : 64;
 };
@@ -599,6 +598,8 @@ vid.pictureAt = (s,ch,pos) => {
   for (let i=cues.length-1;i>=0;i--) {
     const q=cues[i];
     if (q.ch!==ch || q.bar*16>pos || !/IN$/.test(q.do)) continue;
+    const saved=vid.of(s).generators?.[q.generator??-1];
+    if (saved) return {...channel,...saved};
     if (q.slot!=null && q.slot>=0) {
       const k=vid.knobs(s,ch);
       k[5]=k[6]=k[7]=0;
@@ -769,8 +770,8 @@ vid.firstLine = (s, i) => {
 // what a WORDS channel says: its own text (typed words come first); with none, the word sung now by the track with
 // words (vid.wordsTrack: playing; the track's words, 43.4). While the song plays, its WORDS cue's text comes first
 // (text on a cue: titles that change bar by bar). Stopped, the first line of the picked track's words (vid.firstLine)
-vid.textOf = (s, i, play, pos) => {
-  const c = vid.chan(s, i), cued = play && c.gen === 'WORDS' ? vid.cueText(s, i, pos == null ? posNow() : pos) : '';
+vid.textOf = (s, i, play, pos, c=vid.chan(s,i)) => {
+  const cued = play && c.gen === 'WORDS' ? vid.cueText(s, i, pos == null ? posNow() : pos) : '';
   if (cued) return cued.slice(0, 49);
   if (c.text || c.gen !== 'WORDS') return c.text || '';
   if (!play) return vid.firstLine(s, i);

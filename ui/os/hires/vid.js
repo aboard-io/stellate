@@ -125,7 +125,7 @@ const chip = () => /** @type {VseChip} */ (mod);
 // PAINT's TEXT (43.18): the letters are the chip's own type, set where the chip is running
 { const PT = window.S88App.paint; if (PT && PT.text) { PT.typeset = (f, size, str) => on() ? X.type(f, size, str) : null; PT.canType = () => !!on() && !!X.backend() && !!(/** @type {VseChip} */ (X.backend())).type; } }
 
-let textNow = ['', '', '', ''], titleNow = '', /** @type {string | null} */ crawlNow = null, cartNow = -1, /** @type {Song | null} */ cartWarned = null;
+let textNow = Array(8).fill(''), titleNow = '', /** @type {string | null} */ crawlNow = null, cartNow = -1, /** @type {Song | null} */ cartWarned = null;
 let diskNow = -1, /** @type {Song | null} */ diskWarned = null;
 // the clips into the chip's clip memory, when they change (and after the chip starts again)
 // (a slot is loaded when its clip is not the one loaded: the song's copies are shared until they change, so a stroke
@@ -133,7 +133,7 @@ let diskNow = -1, /** @type {Song | null} */ diskWarned = null;
 // cycling or its card changed, sends its cycling alone, 43.18)
 /** @type {(VidClip | null)[] | null} */ let clipsIn = null;
 // the channels' pixel microcode (43.20) as last sent: a slot is sent again when its program changes
-let pixIn = ['', '', '', '', '', '', '', '', '', '', '', ''];
+let pixIn = Array(24).fill('');
 // the scenes (MOTION, SOLID, 43.33): a slot's scene list as last sent; sent again when it changes, its time every frame
 /** @type {(Int32Array | null)[]} */ let scenesIn = [];
 /** @param {VseChip} b @param {number} slot @param {VidClip|null} c */
@@ -309,7 +309,7 @@ const push = (/** @type {Song} */ s0) => {
   const progress=inspect ? tryNow(inspect.ch)?.pos ?? 128 : 0;
   const preview = inspect ? inspect.bar*16+span*progress/256 : vid.previewStep();
   const resting=U.page==='vid' && vid.VIEWS[ui.view]==='TIMELINE' && !playing() &&
-    !vid.override && preview==null && vid.exportStep==null && vid.cues(s).some(q=>(q.slot??-1)>=0);
+    !vid.override && preview==null && vid.exportStep==null && vid.cues(s).some(q=>(q.slot??-1)>=0 || (q.generator??-1)>=0);
   const v = vid.of(s), play = playing() || !!vid.override || preview != null || resting;
   const pos = resting ? 0 : preview ?? posNow();
   const active=/** @type {number[]} */ ([]), shared=new Map();
@@ -359,6 +359,15 @@ const push = (/** @type {Song} */ s0) => {
       sourceRegisters(set,c,cl(c.speed + mo(7), 0, 255)); set(P.FADER, cl(c.fader + mo(0), 0, 255));
       set(P.MUTE, c.mute); set(P.SOLO, c.solo);
       set(P.ENV_ON, e.on); set(P.A, e.a); set(P.D, e.d); set(P.S, e.s); set(P.R, e.r); set(P.X, cl(c.x + mo(2), -320, 320)); set(P.Y, cl(c.y + mo(3), -200, 200)); set(P.ZOOM, cl(c.zoom + mo(1), 32, 1024));
+      // Both sides of a splice can be live generators with different
+      // programs and titles. The mix and wipe still belong to the layer.
+      vid.pixOf(s,i,c).forEach((ints,slot)=>{
+        if (bank>=4 && slot!==0) return;
+        const key=ints ? ints.join(',') : '', at=bank*3+slot;
+        if (key!==pixIn[at]) { pixIn[at]=key; X.prog?.(bank,slot,ints); }
+      });
+      const tx=vid.textOf(s,i,play,pos,c);
+      if (tx!==textNow[bank]) { textNow[bank]=tx; chip().text(bank,tx); }
       set(P.CLIP_BEATS, beats);
       set(P.SONG_STEP, beats && play && !vid.override ? Math.floor(pos * 256) : -1);
       // the DVE (43.19): the song's degrees as the chip's 1024ths of a turn (the nearest, a half up: S88Dve.deg's rule)
@@ -376,9 +385,7 @@ const push = (/** @type {Song} */ s0) => {
     set(P.WIPE, q.wipe); set(P.WIPE_POS, join?.pos ?? q.pos);
     const ed = audition?.edge || c.edge || (play && !vid.override ? vid.cueEdge(s, i, pos) : { soft: 0, border: 0, bcol: 0xFFF, rev: 0 }); // (BLOCKS' ads: their own cues' edge)
     set(P.WIPE_SOFT, ed.soft); set(P.WIPE_BORDER, ed.border); set(P.WIPE_BCOL, ed.bcol); set(P.WIPE_REV, ed.rev);
-    vid.pixOf(s, i).forEach((ints, slot) => { const key = ints ? ints.join(',') : ''; if (key !== pixIn[i * 3 + slot]) { pixIn[i * 3 + slot] = key; if (X.prog) X.prog(i, slot, ints); } });
-    const tx = vid.textOf(s, i, play, pos);
-    if (tx !== textNow[i]) { textNow[i] = tx; chip().text(i, tx); }
+
   }
   const mm = vid.master(s);
   // One sixteenth lasts 15 / bpm seconds. Keep the chip's real clock
@@ -509,7 +516,7 @@ vid.step = (n = 1) => {
   let fps = vid.of(s).fps === 25 ? 25 : 30;
   const wide = vid.of(M.song).wide ? 1 : 0;
   if (wide !== wideNow) { ramps.length=0; icons.length=0; animKey=''; }
-  if (fps !== fpsNow || wide !== wideNow) { { const d = chip().start(fps, wide); vid.W = d.w; vid.H = d.h; } wideNow = wide; cvs = null; fpsNow = fps; follow.length = 0; textNow = ['', '', '', '']; titleNow = ''; crawlNow = null; cartNow = -1; diskNow = -1; clipsIn = null; pixIn = pixIn.map(() => ''); }
+  if (fps !== fpsNow || wide !== wideNow) { { const d = chip().start(fps, wide); vid.W = d.w; vid.H = d.h; } wideNow = wide; cvs = null; fpsNow = fps; follow.length = 0; textNow = Array(8).fill(''); titleNow = ''; crawlNow = null; cartNow = -1; diskNow = -1; clipsIn = null; pixIn = pixIn.map(() => ''); }
   let drew = 0;
   for (let i = 0; i < n; ++i) { push(s); followNotes(s); drew += chip().tick(sampling) ? 1 : 0; }
   if (drew) dirty = true;

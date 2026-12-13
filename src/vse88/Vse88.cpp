@@ -871,6 +871,11 @@ void Chip::splice(int i, int t, Picture &pic) {
   old.notes = c.notes;
   old.clipStart = c.clipStart;
   old.pixFx = c.pixFx;
+  // Carry a departing title's entrance animation across the bank switch.
+  if (old.gen == Gen::WORDS && old.text == c.textWas) {
+    old.textWas = old.text;
+    old.textAt = c.textAt;
+  }
   std::copy_n(pic.px.begin(), PIXELS, splice_.px.begin());
   drawChannel(i, old, t, splice_);
   drawChannel(i, c, t, pic);

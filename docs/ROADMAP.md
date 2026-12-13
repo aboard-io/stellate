@@ -40,6 +40,7 @@
 - [x] Prepare incoming scenes one tick at a time. Check all 60 frames of a two-second overlap with two wipes and two dissolves.
 - [x] Mix layers in Sequence. Identify expensive overlaps and cache up to four seconds of ruler preview. Keep broadcast scheduling separate.
 - [x] Vary the start, direction and reflection of a scene on each pass. Compare saved Paint and Motion loops with the frames sent to the encoder.
+- [x] Save a generator layer as a reusable scene. Preserve existing entrances, wipes, titles and mix. Splice saved generators and titles on the chip.
 - [ ] Verify older schedules against the scene playlist before retiring Blocks.
 - [x] Show held notes on the selected track and distinguish the chord root from the bass and other tones.
 - [ ] [Teach beside the music](SCENES-AND-LOSS.md#teaching-tools-beside-the-music). Show the circle of fifths in context and link notation to Counterpoint.
