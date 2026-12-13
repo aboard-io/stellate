@@ -3,6 +3,7 @@
   "title": "MIX",
   "lead": "Follow a track down its strip. How close should it sound? Set its level, then send a little of it to a room or a hall.",
   "about": [
+    "On touch, open INSERTS. The top card names the track, pad or group and the effect you are editing. Tap the name to switch tracks, groups or pads. Tap the green signal button to hear that strip without the effect. Tap again to bring it back. Mute and Solo beside it control the named strip.",
     "Each track has a strip, and the sound runs down it from top to bottom: in through the converter (DAC), through up to three INSERTS, the EQ, the TRIM, the pan and LEVEL, then out by the SENDS and on to the master or a GROUP.",
     "Every value on a strip is a bar. Drag it, or turn the mouse wheel over it. While RECORD is on, a move of a bar is written into the pattern as a lane, so the mix can change as the song plays. The MOVES panel at the top right sets how a move is recorded and played back.",
     "The master strip stands at the right end of the row of strips. Under the strips is the editor for the insert you picked; beside it are the master EQ and the listening tools. Down the right side are MOVES and the DSP-88's three effects, A, B and C.",

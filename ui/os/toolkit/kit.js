@@ -832,14 +832,16 @@ function typedValue(id, x, y, w, h, o, v) {
 }
 // (The STELLATE 88 has no knobs and no faders: every value is a bar, K.bar, or a number, K.field.)
 
-// ======================================================================= MUTE and SOLO of a track (one pair everywhere)
+// ======================================================================= MUTE and SOLO of a track, pad or group
 // MUTE grey (a red cross on it when on), SOLO amber; ids [mute, solo], each w wide, gap apart. Its size is its
 // context's: K.MS_ROW in a row of tracks, half the strip in MIX, a finger's in LO-RES (o.btn: LO.btn).
 K.muteSolo = (ids, t, x, y, w, h, o = {}) => {
   const btn = o.btn || K.button, gap = o.gap != null ? o.gap : 2;
   const sz = o.iconSize ? { iconSize: o.iconSize } : {}; // (none given: the button's own)
-  btn(ids[0], x, y, w, h, Object.assign({ cmd: 'track.mute', args: { t }, label: '', col: 'g4', ink: 'white', acc: 'rec' }, sz));
-  btn(ids[1], x + w + gap, y, w, h, Object.assign({ cmd: 'track.solo', args: { t }, label: '', col: 'amber', ink: 'ink' }, sz));
+  const args=typeof t==='number'?{t}:t;
+  const group=args.g!=null, pad=args.pad!=null;
+  btn(ids[0], x, y, w, h, { cmd:group?'group.mute':pad?'pad.mute':'track.mute', args, icon:'mixMute', label:'', col:'g4', ink:'white', acc:'rec', ...sz });
+  btn(ids[1], x+w+gap, y, w, h, { cmd:group?'group.solo':pad?'pad.solo':'track.solo', args, icon:'mixSolo', label:'', col:'amber', ink:'ink', ...sz });
 };
 
 // ======================================================================= level meters (one for the machine)

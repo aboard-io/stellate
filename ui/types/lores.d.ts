@@ -78,7 +78,7 @@ type LoRows = (LoRow | null | undefined | false | 0 | '')[];
 type LoStep = (string | CommandArgs)[];
 interface LoRoute { page: string; view: string | null }
 interface LoParity { missing: string[]; stale: string[]; nothing: string[]; pages: string[]; features: string[]; routes: Map<string, LoRoute[]> }
-interface LoTrackHeaderOpts { title?: string; col?: Colour; noMS?: boolean; line?: string; extra?: { id: string; w: number; o: ButtonOpts }[] }
+interface LoTrackHeaderOpts { owner?: InsWhere; icon?: string; title?: string; col?: Colour; noMS?: boolean; line?: string; extra?: { id: string; w: number; o: ButtonOpts }[] }
 
 interface S88LoApi {
   tutorial(x:number, y:number, w:number, h:number): boolean;

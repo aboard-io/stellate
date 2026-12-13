@@ -133,7 +133,7 @@ C.defs('lores', [
     run: (c, a) => { lo().view[a.page] = a.v; lo().sheet = null; } },
   { id: 'lo.track', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'THE TRACK BEFORE' : 'THE NEXT TRACK', icon: (c, a) => a.d < 0 ? 'left' : 'right', keys: ['left', 'right'], keyArgs: (c, key) => ({ d: key === 'left' ? -1 : 1 }),
     when: (c, a) => (a.d === -1 || a.d === 1) && !lo().sheet,
-    tip: (c, a) => lo().tab === 'mix' ? (a.d < 0 ? 'The strip before' : 'Next strip, then the master') : a.d < 0 ? 'Previous track' : 'Next track',
+    tip: (c, a) => lo().tab === 'mix' && LO.viewOf('mix')!=='inserts' ? (a.d < 0 ? 'The strip before' : 'Next strip, then the master') : a.d < 0 ? 'Previous track' : 'Next track',
     gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }), run: (c, a) => LO.step(a.d) },
   { id: 'lo.set', args: { v: 'int' }, label: 'WHICH BARS', noIcon: 'its label', short: (c, a) => (LO.SETS[a.v] || LO.SETS[0])[0], on: (c, a) => lo().set === a.v, when: (c, a) => a.v >= 0 && a.v < LO.SETS.length && LO.setOk(a.v),
     tip: (c, a) => 'PLAY shows ' + (LO.SETS[a.v] || LO.SETS[0])[2].toLowerCase() + '. Tap for the next', gen: (c, r) => ({ v: rnd(r, LO.SETS.length - (V.drum() ? 0 : 1)) }), run: (c, a) => { lo().set = a.v; } },
@@ -150,6 +150,10 @@ C.defs('lores', [
 LO.step = d => {
   const l = lo(), n = M.song.tracks.length;
   if (l.tab === 'mix') {
+    if (LO.viewOf('mix')==='inserts') {
+      C.exec('mix.slot',{t:(U.track+d+n)%n,slot:0});
+      return;
+    }
     if (l.master) { l.master = 0; V.selectTrack(d < 0 ? n - 1 : 0); return; }
     if ((d > 0 && U.track >= n - 1) || (d < 0 && U.track === 0)) { l.master = 1; return; }
   }
@@ -233,7 +237,7 @@ LO.header = (r, p, o = {}) => {
 // SHEETS[kind](sheet) -> {title, items: [{label, hint, icon, col, on, cmd, args, act}]}: a row runs its command (or
 // act) and the sheet closes
 /** @type {Record<string, string[]>} */
-const SHEET_NAMES = { groupInputs: ['GROUP INPUTS','mixRoute','Choose tracks for this group'], sceneLinks: ['LINKED CLIPS','link','Find every clip that uses this scene'], chipPictures: ['CHIP PICTURES','pVid','Try a picture on the video chip'], videoScenes: ['SCENES', 'filmMotion', 'Choose a scene for this layer'], clipMangles: ['MANGLE', 'flip', 'Change this clip and leave the other appearances alone'], paintTools: ['PAINT TOOLS', 'pencil', 'Choose a drawing tool'], voices: ['VOICES', 'star', 'Load a voice: the factory\'s or one you saved'], word: ['THE WORD', 'pVoice', 'The word picked: its sounds, how early, how it is said'], tracks: ['TRACKS', 'hand', 'Choose a track, or add one'], patterns: ['PATTERNS', 'pPattern', "Choose a pattern"], presets: ['PRESETS', 'star', 'Load a preset into the track'],
+const SHEET_NAMES = { insertOwners: ['INSERTS','mixRoute','Choose a track, group or pad'], groupInputs: ['GROUP INPUTS','mixRoute','Choose tracks for this group'], sceneLinks: ['LINKED CLIPS','link','Find every clip that uses this scene'], chipPictures: ['CHIP PICTURES','pVid','Try a picture on the video chip'], videoScenes: ['SCENES', 'filmMotion', 'Choose a scene for this layer'], clipMangles: ['MANGLE', 'flip', 'Change this clip and leave the other appearances alone'], paintTools: ['PAINT TOOLS', 'pencil', 'Choose a drawing tool'], voices: ['VOICES', 'star', 'Load a voice: the factory\'s or one you saved'], word: ['THE WORD', 'pVoice', 'The word picked: its sounds, how early, how it is said'], tracks: ['TRACKS', 'hand', 'Choose a track, or add one'], patterns: ['PATTERNS', 'pPattern', "Choose a pattern"], presets: ['PRESETS', 'star', 'Load a preset into the track'],
   songs: ['OPEN A SONG', 'open', 'Open a song'], grooves: ['GROOVES', 'star', 'Load a groove into the pattern'], inserts: ['INSERTS', 'link', "The strip's inserts"],
   slot: ['THIS INSERT', 'link', 'Remove, move or copy this insert'], slotTo: ['MOVE OR COPY TO', 'hand', 'Move or copy the insert to'], smooth: ['SMOOTH', 'stairs', 'How long a move takes'],
   pick: ['CHOOSE', 'caret', 'The choices'], views: ['VIEWS', 'more16', "Choose a view"] };

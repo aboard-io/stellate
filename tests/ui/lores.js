@@ -2089,6 +2089,34 @@ module.exports = (H, assert) => {
           C.exec('edit.undo'); H.frames(2); assert.notStrictEqual(get().on,0);
           press('mix.slot'); assert.strictEqual(LO.viewOf('mix'),'inserts');
           assert.deepStrictEqual(V.deskSel(),owner);
+          U.lo.scr['lo.mx.in']={y:0,v:0}; H.frames(2);
+          assert(!K.hits.some(h=>h.args?.kind==='slot'),'track menu hidden on '+v);
+          const remove=K.hits.find(h=>h.cmd==='insert.remove');
+          assert.deepStrictEqual(remove.args,{...owner,slot:0});
+          LO.scrollBy('lo.mx.in',150); H.frames(2);
+          const kind=v==='groups'?'group':'pad';
+          const label=V.insName(M.song,owner);
+          assert(H.texts.some(x=>x.s===label),label);
+          assert(H.texts.some(x=>x.s==='1  COMPRESSOR'));
+          for (const action of ['mute','solo']) {
+            const h=hit('lo.'+action), cmd=kind+'.'+action;
+            assert.strictEqual(h.cmd,cmd); assert.deepStrictEqual(h.args,owner);
+            tapId(h.id);
+            assert(C.buttonOpts(cmd,owner).on);
+            assert(!M.song.tracks[0][action],'the track must stay unchanged');
+            V.undo(); H.frames(2); assert(!C.buttonOpts(cmd,owner).on);
+          }
+          tapId('lo.mx.bypass');
+          assert.strictEqual(get().on,0);
+          assert(H.texts.some(x=>x.s==='OFF  1  COMPRESSOR'));
+          V.undo(); H.frames(2); assert.notStrictEqual(get().on,0);
+          tapId('lo.trk');
+          const choices=LO.sheetDef(U.lo.sheet).items;
+          assert(choices.some(r=>r.on && r.label===label && r.hint==='COMPRESSOR'));
+          row('BASS'); assert.deepStrictEqual(V.deskSel(),{t:1});
+          tapId('lo.trk'); row(label); assert.deepStrictEqual(V.deskSel(),owner);
+          const next=(U.track+1)%M.song.tracks.length;
+          tapId('lo.next'); assert.deepStrictEqual(V.deskSel(),{t:next});
         }
       });
     } finally { V.setSong(start); V.selectTrack(t); Object.assign(U.mix,mix); H.frames(1); }

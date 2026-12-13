@@ -74,23 +74,37 @@ function source(r,p) {
 /** @param {Rect} r @param {LoPage} p */
 function inserts(r, p) {
   const b = head(r, p), t = U.track, sel = V.deskSel(), list = V.insList(M.song, sel), col = sel.g != null ? V.GROUP_COL[sel.g % 2] : G.TRACK[t % 8];
-  LO.trackHeader(b.x + 2, b.y, b.w - 4, 26);
-  if (sel.g != null || sel.pad != null) { const nm = V.insName(M.song, sel); G.fill(b.x + 2, b.y + 18, b.w - 4, 8, col); K.elide('lo.mx.inwho', b.x + 5, b.y + 22, b.w - 10, (sel.g != null ? 'GROUP ' : 'PAD ') + nm, 'ink', 'small'); }
-  if (U.mix.slot >= list.length) U.mix.slot = Math.max(0, list.length - 1);
+  const slot=U.mix.slot=clamp(U.mix.slot,0,Math.max(0,list.length-1)), it=list[slot];
+  const badge=it && V.insertBadge(it);
+  LO.trackHeader(b.x+2,b.y,b.w-4,26,{
+    owner:sel,col,icon:badge?.glyph || (sel.g!=null?'mixRoute':sel.pad!=null?'mDRUMS':undefined),
+    line:badge?(it.on===0?'OFF  ':'')+(slot+1)+'  '+badge.name:'NO INSERTS',
+    extra:it?[{id:'lo.mx.bypass',w:30,o:{cmd:'insert.bypass',args:insArgs(slot),label:'',col:'play',ink:'ink'}}]:[]
+  });
   /** @type {LoRow[]} */ const rows = [];
-  list.forEach((x, s) => {
-    const A = insArgs(s), on = x.on !== 0;
-    const { name, glyph:icon } = V.insertBadge(x);
-    rows.push({ row: [B('mix.slot', A, (s + 1) + ' ' + name, icon, { on: U.mix.slot === s, col: 'select', w: '2fr', tip: 'Insert ' + (s + 1) + ', ' + name + ': tap to open it' }), B('insert.bypass', A, on ? 'ON' : 'OFF', C.iconOf('insert.bypass',A), { col: 'play', ink: 'ink' }), B('lo.sheet', { kind: 'slot', slot: s }, '…', null, { font: 'title', w: 30 })] });
+  const track=sel.g==null && sel.pad==null;
+  // Move and Copy address track slots. Pads and groups have their own
+  // Remove button and must never open the underlying track's slot menu.
+  const menu=(/** @type {number} */ slot)=>B('lo.sheet',{kind:'slot',slot},'','more16',{w:30,tip:'Move, copy or remove insert '+(slot+1)});
+  if (list.length>1) list.forEach((x,s)=>{
+    const args=insArgs(s), {name,glyph}=V.insertBadge(x);
+    const row=[B('mix.slot',args,(s+1)+' '+name,glyph,{on:slot===s,col:'select',w:'2fr',tip:'Open '+name}),
+      B('insert.bypass',args,x.on===0?'OFF':'ON',C.iconOf('insert.bypass',args),{col:'play',ink:'ink'})];
+    if (track) row.push(menu(s));
+    rows.push({row});
   });
   if (list.length < V.insMax(sel)) rows.push({ row: [B('lo.sheet', { kind: 'insertAdd' }, 'ADD AN INSERT', 'plus', { primary: true })] });
-  const it = list[U.mix.slot];
-  if (it) {
-    const s = U.mix.slot, A = insArgs(s), ps = D.insertParams(it, M.song);
-    const { program, face, name } = V.insertBadge(it);
-    rows.push({ head: (s + 1) + ' ' + name });
-    rows.push(sel.g != null || sel.pad != null ? { row: [{ pick: 'insert.type', args: A, label: 'TYPE' }, B('insert.remove', A, '', 'trash', { w: 30 })] }
-      : { row: [{ pick: 'insert.type', args: A, label: 'TYPE' }, B('lo.sheet', { kind: 'insertPresets', slot: s }, 'PRESETS', 'star'), B('insert.move', Object.assign({ to: s - 1 }, A), '', 'up', { w: 30 }), B('insert.move', Object.assign({ to: s + 1 }, A), '', 'down', { w: 30 })] });
+  if (it && badge) {
+    const A = insArgs(slot), ps = D.insertParams(it, M.song);
+    const { program, face } = badge;
+    /** @type {LoCell[]} */
+    const type=[{pick:'insert.type',args:A,label:'TYPE'}];
+    if (track) {
+      type.push(B('lo.sheet',{kind:'insertPresets',slot},'PRESETS','star'));
+      if (list.length===1) type.push(menu(slot));
+      else for (const d of [-1,1]) type.push(B('insert.move',{...A,to:slot+d},'',d<0?'up':'down',{w:30}));
+    } else type.push(B('insert.remove',A,'','trash',{w:30}));
+    rows.push({row:type});
     if (it.type === 'USER') {
       if (program?.spl && !program.graph) {
         const args = { page:'mix',v:'source' };
@@ -129,6 +143,32 @@ function inserts(r, p) {
 LO.opts['insert.key']=args=>window.S88App.keyOptions(M.song,args);
 LO.opts['insert.type'] = args => window.S88App.effectOptions(D.INSERTS, args.pad != null);
 LO.opts['fx.type'] = () => window.S88App.effectOptions(D.FX_TYPES);
+// The insert editor can address a different strip from the Notes track.
+// Use the same owner address as the desktop mixer when changing strips.
+LO.SHEETS.insertOwners=()=>{
+  const s=M.song, sel=V.deskSel();
+  /** @type {LoItem[]} */
+  const items=[];
+  /** @param {InsWhere} owner @param {string} icon @param {Colour} col */
+  function add(owner,icon,col) {
+    const list=V.insList(s,owner);
+    const on=owner.g===sel.g && owner.t===sel.t && owner.pad===sel.pad;
+    items.push({label:V.insName(s,owner),icon,col,on,cmd:'mix.slot',args:{...owner,slot:on?U.mix.slot:0},
+      hint:list.length?list.map(it=>V.insertBadge(it).name).join(' · '):'EMPTY'});
+  }
+  items.push({head:'TRACKS'});
+  s.tracks.forEach((tr,t)=>add({t},D.MODE_ICON[tr.mode] || 'mPOLY',G.TRACK[t%8]));
+  if (s.groups?.length) {
+    items.push({head:'GROUPS'});
+    s.groups.forEach((_,g)=>add({g},'mixRoute',V.GROUP_COL[g%2]));
+  }
+  s.tracks.forEach((tr,t)=>{
+    if (tr.mode!==3 || !tr.kit) return;
+    items.push({head:tr.name+' · PADS'});
+    tr.kit.slice(0,8).forEach((_,pad)=>add({t,pad},'mDRUMS',G.TRACK[t%8]));
+  });
+  return {title:'INSERTS',items,per:1};
+};
 LO.SHEETS.insertAdd = () => {
   const sel = V.deskSel();
   const opts = window.S88App.effectOptions(D.INSERTS, sel.pad != null).filter(o => o.label !== 'OFF' && !o.disabled);

@@ -20,23 +20,32 @@ LO.trackHeader = (x, y, w, h, o = {}) => {
   let bx = cx + cw + 2;
   (o.extra || []).forEach(b => { LO.btn(b.id, bx, y, b.w, h, b.o); bx += b.w + 2; });
   if (bw) {
-    K.muteSolo(['lo.mute', 'lo.solo'], t, bx, y, bw, h, { btn: LO.btn });
+    K.muteSolo(['lo.mute', 'lo.solo'], o.owner || t, bx, y, bw, h, { btn: LO.btn });
   }
   // the card: the colour, the kind, the name (large), and a line of what it plays
   const id = 'lo.trk', pr = K.isDrag(id) && !/** @type {KitDrag} */ (K.drag).moved;
   K.bevel3(cx, y, cw, h, pr, o.title ? 'g12' : 'g13');
   G.fill(cx + 2, y + 2, K.STRIPE, h - 4, col);
-  const listen=o.title?null:window.S88App.trackListen(s,tr), silent=listen?.silent;
-  if (!o.title) G.icon(D.MODE_ICON[tr.mode] || 'mPOLY', cx + 10, y + 3, silent ? 'g7' : 'ink');
+  const group=o.owner?.g, pad=o.owner?.pad, sub=group!=null || pad!=null;
+  const owner=sub && o.owner ? V.insName(s,o.owner) : tr.name;
+  const prefix=group!=null?'GROUP ':pad!=null?'PAD ':'';
+  const name=owner.startsWith(prefix)?owner:prefix+owner;
+  const listen=o.title || sub?null:A.trackListen(s,tr), silent=listen?.silent;
+  if (!o.title) G.icon(o.icon || D.MODE_ICON[tr.mode] || 'mPOLY', cx + 10, y + (o.owner?7:3), silent ? 'g7' : 'ink');
   // (the name large where the card is tall enough to hold it over the line: the upright screen's)
   const tall = h >= 38;
-  K.elide('lo.trk.n', cx + (o.title ? 11 : 25), y + (tall ? 11 : 8), cw - (o.title ? 15 : 29), o.title || tr.name, silent ? 'g6' : 'ink', tall ? 'title' : 'small');
+  const title=o.owner && listen?.label?listen.label+' · '+name:o.title || name;
+  K.elide('lo.trk.n', cx + (o.title ? 11 : 25), y + (tall ? 11 : 8), cw - (o.title ? 15 : 29), title, silent ? 'g6' : 'ink', tall ? 'title' : 'small');
   const pat = tr.patterns[/** @type {number} */ (tr.cur)], ps = V.playStep(t), sc = s.scenes[/** @type {number} */ (s.curScene)];
   const line = o.line || listen?.label || ((t + 1) + '/' + s.tracks.length + ' · ' + (pat ? pat.name : '—') + (ps != null && pat ? ' ' + (ps % pat.len + 1) + '/' + pat.len : '') + (sc ? ' · ' + sc.name : ''));
-  K.elide('lo.trk.l', cx + 10, y + h - (tall ? 10 : h >= 30 ? 9 : 8), cw - 14, line, 'g5', 'small');
-  K.meter(cx + 10, y + h - 3, cw - 14, 1, M.meters && M.meters[o.title ? M.meters.length - 1 : t], { bg: o.title ? 'g12' : 'g13', pad: 0 });
-  K.region(cx, y, cw, h, { id, cursor: 'finger', cmds: ['lo.sheet', 'lo.track'], args: { kind: 'tracks' }, tip: listen?.reason ? tr.name+' · '+listen.reason : (o.title || tr.name) + '',
-    click: (mx, my, d) => { if (d && Math.abs(mx - d.x0) > 24) { C.exec('lo.track', { d: mx < d.x0 ? 1 : -1 }); return; } if (d && d.moved) return; C.exec('lo.sheet', { kind: 'tracks' }); },
+  const indent=o.owner?25:10;
+  K.elide('lo.trk.l', cx + indent, y + h - (tall ? 10 : h >= 30 ? 9 : 8), cw - indent - 4, line, o.owner?'g3':'g5', 'small');
+  const peak=group!=null ? M.status?.mix?.groups?.[group]?.peak || 0 :
+    pad!=null ? M.status?.mix?.pads?.[t]?.[pad] || 0 : M.meters?.[o.title ? M.meters.length - 1 : t];
+  K.meter(cx + 10, y + h - 3, cw - 14, 1, peak, { bg: o.title ? 'g12' : 'g13', pad: 0 });
+  const picker={kind:o.owner?'insertOwners':'tracks'};
+  K.region(cx, y, cw, h, { id, cursor: 'finger', cmds: ['lo.sheet', 'lo.track'], args: picker, tip: o.owner?'Choose a track, group or pad':listen?.reason ? tr.name+' · '+listen.reason : (o.title || name) + '',
+    click: (mx, my, d) => { if (d && Math.abs(mx - d.x0) > 24) { C.exec('lo.track', { d: mx < d.x0 ? 1 : -1 }); return; } if (d && d.moved) return; C.exec('lo.sheet', picker); },
     up: (mx, my, d) => { if (d && Math.abs(mx - d.x0) > 24 && !(mx >= cx && mx < cx + cw && my >= y && my < y + h)) C.exec('lo.track', { d: mx < d.x0 ? 1 : -1 }); } });
 };
 

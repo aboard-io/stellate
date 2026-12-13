@@ -55,8 +55,7 @@ V.padStripDraw = (t, p, x, y, w, h,source) => {
   stage('mx.pst.snd' + t + '.' + p, x + 1, yy, w - 2, 'SENDS'); yy += L.CAP;
   for (let k = 0; k < 3; ++k) { V.sendRow('mx.ps' + k + '.' + t + '.' + p, bx, yy, bw, L.BAR, bindRun('pad.send', Object.assign({ k }, A), { label: SENDK(k), min: 0, max: 100, def: 0 }), 'pad.sendPre', Object.assign({ k }, A), SEND_COL[k]); yy += L.ROW; }
   const hb = (w - 9) / 2, my = y + h - 22 - L.CAP;
-  K.button('mx.pm' + t + '.' + p, x + 3, my, hb, 18, { cmd: 'pad.mute', args: A, label: '', col: 'g4', ink: 'white', acc: 'rec' });
-  K.button('mx.ps' + t + '.' + p, x + 6 + hb, my, hb, 18, { cmd: 'pad.solo', args: A, label: '', col: 'amber', ink: 'ink' });
+  K.muteSolo(['mx.pm' + t + '.' + p, 'mx.ps' + t + '.' + p], A, x + 3, my, hb, 18, {gap:3});
   stage('mx.pst.out' + t + '.' + p, x + 1, y + h - L.CAP - 2, w - 2, w >= 70 ? 'TO ' + tr.name : tr.name);
 };
 // a GROUP's strip: its name (double-click renames), remove, its three inserts, EQ, sends, pan, level, meter, M and S
@@ -113,8 +112,7 @@ V.groupStripDraw = (g, x, y, w, h) => {
   stage('mx.gst.snd' + g, x + 1, yy, w - 2, 'SENDS'); yy += L.CAP;
   for (let k = 0; k < 3; ++k) { V.sendRow('mx.gs' + k + '.' + g, bx, yy, bw, L.BAR, C.bind('group.send', Object.assign({ k }, A), { label: SENDK(k) }), 'group.sendPre', Object.assign({ k }, A), SEND_COL[k]); yy += L.ROW; }
   const hb = (w - 9) / 2, my = y + h - 22 - L.CAP;
-  K.button('mx.gm' + g, x + 3, my, hb, 18, { cmd: 'group.mute', args: A, label: '', col: 'g4', ink: 'white', acc: 'rec' });
-  K.button('mx.gso' + g, x + 6 + hb, my, hb, 18, { cmd: 'group.solo', args: A, label: '', col: 'amber', ink: 'ink' });
+  K.muteSolo(['mx.gm' + g, 'mx.gso' + g], A, x + 3, my, hb, 18, {gap:3});
   stage('mx.gst.out' + g, x + 1, y + h - L.CAP - 2, w - 2, w >= 70 ? 'TO MASTER' : 'MASTER');
 };
 // the KEY row of a keyed insert's editor: what it listens to, and the key's high-pass

@@ -718,7 +718,7 @@ interface S88KitApi {
   onChange(o: { get: () => number; set: (v: number) => void }): (v: number) => void;
   slider(id: string, x: number, y: number, w: number, h: number, o: SliderOpts): Region;
   /** a track's MUTE and SOLO; o.btn: the button to draw them with */
-  muteSolo(ids: string[], t: number, x: number, y: number, w: number, h: number, o?: { btn?: (id: string, x: number, y: number, w: number, h: number, o: ButtonOpts) => unknown; gap?: number; iconSize?: number }): void;
+  muteSolo(ids: string[], t: number | InsWhere, x: number, y: number, w: number, h: number, o?: { btn?: (id: string, x: number, y: number, w: number, h: number, o: ButtonOpts) => unknown; gap?: number; iconSize?: number }): void;
   METER_GAIN: number;
   /** an engine level as a meter's, 0..1 */
   meterLevel(raw: number | null | undefined): number;
