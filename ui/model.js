@@ -903,12 +903,41 @@ M.cardBytes = M.cardBytes || {}; // a card's data as the browser fetched it (ui/
 // the HTTP cache before the service worker finishes its first installation.
 const romStamp = ''; /* @ROM */
 /** @param {string} base @param {string} file */
-const readRom = (base,file) => !base && romStamp
-  ? fetch(file+'?rom='+romStamp,{cache:'force-cache'})
-  : fetch(base+file);
+async function readRom(base,file) {
+  const get = async (/** @type {string} */ path) => {
+    const r = await (!base && romStamp ? fetch(path+'?rom='+romStamp,{cache:'force-cache'}) : fetch(base+path));
+    if (!r.ok) throw Error(path+': '+r.status);
+    return r;
+  };
+  if (!base && romStamp && typeof DecompressionStream==='function') {
+    try {
+      const response=await get(file+'.bin');
+      if (!response.body) throw Error('Missing bank data');
+      const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+      const buf=await new Response(stream).arrayBuffer(), view=new DataView(buf);
+      // Reverse the three differences in build_pwa, modulo 2^16.
+      for (let pass=0;pass<3;pass++) for (let i=2;i<buf.byteLength;i+=2)
+        view.setUint16(i,view.getUint16(i,true)+view.getUint16(i-2,true),true);
+      if (view.getUint32(0)!==0x52494646 || view.getUint32(4,true)+8!==buf.byteLength) throw Error('Bad bank header');
+      return buf;
+    } catch (e) { console.warn('Loading the original '+file,e); }
+  }
+  return (await get(file)).arrayBuffer();
+}
+// The worklet, waveform display and offline renderer use the same indexes.
+const indexes=/** @type {Map<string, Promise<string>>} */ (new Map());
+M.bankIndex=(file,base='')=>{
+  const read=()=>fetch(base+file).then(r=>{if (!r.ok) throw Error(file+': '+r.status); return r.text();});
+  if (base || !window.S88Web || window.S88Web.native) return read();
+  const cached=indexes.get(file);
+  if (cached) return cached;
+  const pending=read().catch(e=>{indexes.delete(file);throw e;});
+  indexes.set(file,pending);
+  return pending;
+};
 // The library's audio, fetched once (the web backend hands the same bytes to the engine): samples.wav
 M.libraryBytes = (base = '') => M._libraryBytes || (M._libraryBytes = (async () => {
-  const buf = await readRom(base,'samples.wav').then(r => { if (!r.ok) throw new Error('samples.wav: ' + r.status); return r.arrayBuffer(); });
+  const buf = await readRom(base,'samples.wav');
   BOOT.set('samples', { bytes: buf.byteLength });
   return { buf, wav: true };
 })());
@@ -934,7 +963,7 @@ M.loadLibrary = async (base = '') => {
   BOOT.begin('samples', native ? 'SAMPLES, CPU A' : 'SAMPLE ROM', { icon: 'bt:srom' });
   let lib = null;
   try {
-    const meta = /** @type {SampleMeta[]} */ (await fetch(base + 'samples.json').then(r => r.json()));
+    const meta = /** @type {SampleMeta[]} */ (JSON.parse(await M.bankIndex('samples.json',base)));
     lib = await M.libraryBytes(base);
     const pcm = wavFloats(lib.buf);
     M.samples = meta.filter(m => m.offset + m.len <= pcm.length).map(m => ({ ...m, data: pcm.subarray(m.offset, m.offset + m.len), slices: null }));
@@ -995,17 +1024,14 @@ M.TABLE_ROM = ['SAW', 'SQUARE', 'DRAWN'].map((name, k) => ({ name, cat: 'BASIC',
 // the shared browser copy. Native and alternate libraries load independently.
 let tables = /** @type {Promise<ArrayBuffer>|undefined} */ (undefined);
 M.tableBytes = (base = '') => {
-  const read = () => readRom(base,'tables.wav').then(r => {
-    if (!r.ok) throw new Error('tables.wav: '+r.status);
-    return r.arrayBuffer();
-  });
+  const read = () => readRom(base,'tables.wav');
   if (base || !window.S88Web || window.S88Web.native) return read();
   return tables ??= read().catch(e => { tables = undefined; throw e; });
 };
 M.loadTables = async (base = '') => {
   BOOT.begin('tables', window.S88Web && window.S88Web.native ? 'TABLES, CPU A' : 'WAVETABLE ROM', { icon: 'bt:trom' });
   try {
-    const meta = /** @type {TableMeta[]} */ (await fetch(base + 'tables.json').then(r => { if (!r.ok) throw 0; return r.json(); }));
+    const meta = /** @type {TableMeta[]} */ (JSON.parse(await M.bankIndex('tables.json',base)));
     const buf = await M.tableBytes(base), pcm = wavFloats(buf);
     // a card's set (section 41): up to 512 frames of 1024 or 2048 points, shown as 256 (each point the mean of its run)
     const ptsOf = (/** @type {TableMeta} */ m) => m.card && (m.pts === 1024 || m.pts === 2048) ? m.pts : 256;

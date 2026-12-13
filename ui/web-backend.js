@@ -120,15 +120,16 @@ async function loadBanks(tables) {
   const B=window.S88Boot;
   // the library: the same bytes model.js shows the samples from (the line is done when both have them)
   B.begin('samples', 'SAMPLE ROM', { icon: 'bt:srom' });
-  const [json, lib] = await Promise.all([fetch('samples.json').then(r => r.text()).catch(() => '[]'), M.libraryBytes().catch(() => ({ buf: new ArrayBuffer(0) }))]);
+  const [json, lib] = await Promise.all([M.bankIndex('samples.json').catch(() => '[]'), M.libraryBytes().catch(() => ({ buf: new ArrayBuffer(0) }))]);
   const why = (/** @type {{ error?: string } | boolean | null} */ r) => (r && typeof r === 'object' && r.error) || undefined; // (the answer, parsed: post's)
   roms.lib = { json, buf: lib.buf };
-  const lr = await post({ type: 'library', json, bytes: lib.buf.slice(0) });
+  const bytes = lib.buf.slice(0);
+  const lr = await post({ type: 'library', json, bytes }, [bytes]);
   if (why(lr)) throw new Error(why(lr));
   B.done('samples');
   // the wavetable ROM
   B.begin('tables', 'WAVETABLE ROM', { icon: 'bt:trom' });
-  const [tj, tw] = await Promise.all([fetch('tables.json').then(r => r.text()).catch(() => '{}'), tables || M.tableBytes()]);
+  const [tj, tw] = await Promise.all([M.bankIndex('tables.json').catch(() => '{}'), tables || M.tableBytes()]);
   roms.tables = { json: tj, buf: tw };
   const transfer = tw.slice(0);
   const tr = await post({ type: 'tables', json: tj, bytes: transfer }, [transfer]);
@@ -395,17 +396,20 @@ async function call(cmd, ...args) {
 // clips), run a block at a time by whoever asked: it plays no sound, and its samples and status are read as it goes.
 //   offline(rate) -> Promise<{rate, call(cmd, ...args) -> answer, process(n) -> [left, right] (n at most 128; views,
 //                            good until the next call), status() -> the status, free()}>
-/** @type {Promise<ArrayBuffer[]> | null} */
+/** @type {Promise<[ArrayBuffer,string,ArrayBuffer,string,ArrayBuffer]> | null} */
 let offRoms = null;
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
   if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   const get = (/** @type {string} */ f) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); });
-  const roms = await (offRoms || (offRoms = Promise.all(['s88engine.wasm', 'samples.json', 'samples.wav', 'tables.json', 'tables.wav'].map(get)))).catch(e => { offRoms = null; throw e; });
+  const roms = await (offRoms || (offRoms = Promise.all([
+    wasmBytes || get('s88engine.wasm'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
+    M.bankIndex('tables.json'), M.tableBytes()
+  ]))).catch(e => { offRoms = null; throw e; });
   const m = await G.S88Engine({ wasmBinary: roms[0].slice(0), print() {}, printErr() {} });
   const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, 128);
-  const rom = (/** @type {(j: number, p: number, n: number) => unknown} */ fn, /** @type {ArrayBuffer} */ json, /** @type {ArrayBuffer} */ wav) => { const u = new Uint8Array(wav), j = str(new TextDecoder().decode(json)), p = m._malloc(Math.max(1, u.length)); if (!p) throw new Error('no memory for the ROMs'); m.HEAPU8.set(u, p); fn(j, p, u.length); m._free(j); m._free(p); };
+  const rom = (/** @type {(j: number, p: number, n: number) => unknown} */ fn, /** @type {string} */ json, /** @type {ArrayBuffer} */ wav) => { const u = new Uint8Array(wav), j = str(json), p = m._malloc(Math.max(1, u.length)); if (!p) throw new Error('no memory for the ROMs'); m.HEAPU8.set(u, p); fn(j, p, u.length); m._free(j); m._free(p); };
   rom(m._s88_load_library, roms[1], roms[2]); rom(m._s88_load_tables, roms[3], roms[4]);
   return {
     rate,

@@ -28,13 +28,14 @@ self.addEventListener('install', e => {
     const query=new URL(self.location.href).search;
     const studio = /^\?studio(?:-\d+)?$/.test(query) || (!query &&
       (await windows()).some(w=>recovery(w) || new URL(w.url).searchParams.get('studio')==='acid'));
-    const roms = ROM && !studio ? ['samples.wav','tables.wav'] : [];
+    const banks=['samples.wav','tables.wav'];
+    const roms = ROM && !studio ? banks.map(file=>typeof DecompressionStream==='function'?file+'.bin':file) : [];
     await Promise.all(roms.map(async file=>{
       const response=await fetch(file+'?rom='+ROM,{cache:'force-cache'});
       if (!response.ok) throw Error('Missing '+file);
       await c.put(file,response);
     }));
-    const files=ASSETS.filter(file=>!roms.includes(file) && (!studio ||
+    const files=ASSETS.filter(file=>!banks.some(bank=>file===bank || file===bank+'.bin') && (!studio ||
       /^(?:\.\/|index.html|manifest.webmanifest|os\/(?:app\/(?:looper|studios|desk)|core\/micro)\.js|os\/toolkit\/studio\.css|(?:model|bridge|web-backend|midi-io|s88engine|worklet|clockin|studio)\.js|s88engine\.wasm|presets\/(?:patches|kits)\.json|spl\/libraries\/studio.spl)$/.test(file) ||
       /^(?:fonts|icons|studios|spl\/studios)\//.test(file)));
     // in pieces, so one slow file does not hold the rest; any file missing fails the install (and the old one stays)

@@ -1,5 +1,7 @@
 // Serve the output of tools/build_pwa.mjs locally, then pass its URL.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import { chromium } from 'playwright';
 
 const url = process.argv[2] || 'http://127.0.0.1:8107/';
@@ -15,7 +17,7 @@ try {
     const paths = performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname);
     return {
       scripts: [...document.scripts].filter(s=>s.src).length,
-      heavy: paths.filter(path=>/\.wav$|vse88|dmaos-|\/video\//.test(path)),
+      heavy: paths.filter(path=>/\.wav(?:\.bin)?$|vse88|dmaos-|\/video\//.test(path)),
       ms: Math.round(performance.now()),
     };
   });
@@ -50,11 +52,17 @@ try {
   await context.setOffline(false);
   await page.locator('#full').tap();
   await page.waitForFunction(()=>window.S88BootScreen && window.S88V?.ready && !S88BootScreen.showing() && S88V.U.lo.tab==='notes');
+  const hashes=['samples','tables'].map(name=>createHash('sha256').update(readFileSync(new URL('../ui/'+name+'.wav',import.meta.url))).digest('hex'));
+  const checkBanks=async()=>assert.deepEqual(await page.evaluate(async()=>{
+    const banks=[(await S88.libraryBytes()).buf,await S88.tableBytes()];
+    return Promise.all(banks.map(async buf=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),b=>b.toString(16).padStart(2,'0')).join('')));
+  }),hashes);
+  await checkBanks();
   const editor=await page.evaluate(async()=>({
-    tables:performance.getEntriesByType('resource').filter(e=>new URL(e.name).pathname.endsWith('/tables.wav')).length,
+    banks:performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname.split('/').pop()).filter(f=>/^(samples|tables)\./.test(f)).sort(),
     bytes:(await S88.tableBytes()).byteLength, sets:S88.TABLE_ROM.length
   }));
-  assert.equal(editor.tables,1);
+  assert.deepEqual(editor.banks,['samples.json','samples.wav.bin','tables.json','tables.wav.bin']);
   assert.ok(editor.bytes>0 && editor.sets>3,'Shared ROM was transferred or failed to decode');
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js?editor=1'),null,{timeout:90000});
   await context.setOffline(true);
@@ -63,6 +71,7 @@ try {
     await page.waitForFunction(()=>window.S88V?.ready);
     await page.evaluate(async()=>{await S88V.ready; S88BootScreen.input();});
     await page.waitForFunction(()=>!S88BootScreen.showing() && S88K.hits.length);
+    await checkBanks();
     assert.deepEqual(await page.evaluate(()=>[S88Boot.failed().length,S88V.U.lo.on?1:0]),[0,mode]);
   }
   assert.deepEqual(errors,[]);

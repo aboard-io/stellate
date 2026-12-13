@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { Script } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
@@ -63,7 +64,20 @@ generated.set('index.html',Buffer.from(html.replace(order[0], 'const OS = ' + JS
 files.push(...bundles,'studio.js');
 
 const romHash = crypto.createHash('sha256');
-for (const name of ['samples.wav','tables.wav']) romHash.update(fs.readFileSync(path.join(UI,name)));
+// Three finite differences make smooth 16-bit waveforms compressible.
+// Work on every word, including the header, so decoding restores the exact
+// original file without needing a WAV parser. Keep WAVs for older browsers.
+for (const name of ['samples.wav','tables.wav']) {
+  const data=fs.readFileSync(path.join(UI,name));
+  if (data.length%2) throw Error('Expected whole 16-bit words in '+name);
+  const view=new DataView(data.buffer,data.byteOffset,data.length);
+  for (let pass=0;pass<3;pass++) for (let i=data.length-2;i>=2;i-=2)
+    view.setUint16(i,view.getUint16(i,true)-view.getUint16(i-2,true),true);
+  const packed=gzipSync(data);
+  romHash.update(packed);
+  generated.set(name+'.bin',packed);
+  files.push(name+'.bin');
+}
 const stamp = romHash.digest('hex').slice(0,16);
 const model = fs.readFileSync(path.join(UI,'model.js'),'utf8');
 generated.set('model.js',Buffer.from(model.replace("const romStamp = ''; /* @ROM */", "const romStamp = '"+stamp+"';")));

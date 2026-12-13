@@ -270,6 +270,7 @@ interface S88Model {
   // samples and wavetables
   samples: Sample[];
   _libraryBytes?: Promise<{ buf: ArrayBuffer; wav: boolean }>;
+  bankIndex(file: 'samples.json'|'tables.json', base?: string): Promise<string>;
   libraryBytes(base?: string): Promise<{ buf: ArrayBuffer; wav: boolean }>;
   wavFloats(buf: ArrayBuffer): Float32Array;
   loadLibrary(base?: string): Promise<void>;
