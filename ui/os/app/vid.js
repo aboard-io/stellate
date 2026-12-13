@@ -72,19 +72,29 @@ vid.sceneChoice=(s,slot)=>{
   const clip=vid.clips(s)[slot];
   return clip ? {label:clip.name || 'PICTURE '+(slot+1),hint:'PAINT',icon:'pencil'} : null;
 };
-vid.sceneChoices=(s,ch,bar)=>{
-  const items=/** @type {ReturnType<typeof vid.sceneChoices>} */([]);
+// The library does not depend on a scene having any clips in the sequence.
+vid.previewScenes=s=>{
+  const items=/** @type {ReturnType<typeof vid.previewScenes>} */([]);
   for (const slot of A.motion.pictureSlots(s)) {
     const choice=vid.sceneChoice(s,slot);
-    if (choice) items.push({...choice,cmd:bar==null?'vid.layer':'vid.place',args:bar==null?{ch,slot}:{ch,bar,slot}});
+    if (choice) items.push({...choice,cmd:'vid.previewLoop',args:{slot}});
   }
   vid.of(s).generators?.forEach((sc,generator)=>items.push({
-    cmd:bar==null?'vid.layer':'vid.place',args:bar==null?{ch,generator}:{ch,bar,generator},
-    label:sc.name,icon:'pVid',hint:bar==null?(sc.variation?'COPY BASE':'COPY '+sc.gen):sc.gen
+    cmd:'vid.previewLoop',args:{generator},label:sc.name,icon:'pVid',hint:sc.gen
   }));
-  if (bar!=null) {
-    items.push({cmd:'vid.place',args:{ch,bar,slot:-1},label:'LAYER DEFAULT',icon:'pVid'});
+  return items;
+};
+vid.sceneChoices=(s,ch,bar)=>{
+  const items=/** @type {ReturnType<typeof vid.sceneChoices>} */([]);
+  for (const item of vid.previewScenes(s)) {
+    if (bar!=null) items.push({...item,cmd:'vid.place',args:{ch,bar,...item.args}});
+    else {
+      const saved=vid.of(s).generators?.[item.args.generator??-1];
+      const hint=saved ? (saved.variation?'COPY BASE':'COPY '+saved.gen) : item.hint;
+      items.push({...item,cmd:'vid.layer',args:{ch,...item.args},hint});
+    }
   }
+  if (bar!=null) items.push({cmd:'vid.place',args:{ch,bar,slot:-1},label:'LAYER DEFAULT',icon:'pVid'});
   return items;
 };
 vid.mangleItems=k=>A.clipTools.map(({name},i)=>{
@@ -219,12 +229,23 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     get: c => vid.of(c.s).fps === 25 ? 1 : 0, gen: (c, r) => ({ value: rnd(r, 2) }), run: (c, a) => vid.fpsOps(c.s, vid.FPS[(a.value | 0) ? 1 : 0]) },
   { id: 'vid.wide', args: { value: 'int' }, label: 'PICTURE SIZE', noIcon: 'a choice', tip: '320 by 200, or WIDE 384 by 216. WIDE takes STUTTER\'s memory',
     get: c => vid.of(c.s).wide ? 1 : 0, gen: (c, r) => ({ value: rnd(r, 2) }), run: (c, a) => vid.setOps(c.s, ['wide'], (a.value | 0) ? 1 : 0) },
-  { id:'vid.previewLoop',args:{},label:'CACHE PREVIEW',icon:'loop',
-    tip:'Loop up to four seconds of the ruler picture at full frame rate. Start at the selected cut or ruler.',
-    when:()=>U.page==='vid' && vid.VIEWS[vid.ui().view]==='TIMELINE' &&
-      vid.ready() && !vid.playing() && !vid.override && !A.render?.job,
-    whyNot:'Stop playback and open Sequence to cache a preview',gen:()=>null,
-    run:()=>{ if (vid.loopPreview()) vid.stopPreview(); else vid.startPreview(); } },
+  { id:'vid.previewLoop',args:{slot:'int?',generator:'int?'},label:'CACHE PREVIEW',icon:'loop',
+    tip:(c,a)=>a.generator!=null || a.slot!=null ? 'Preview this scene alone without placing it' :
+      'Loop up to four seconds from the selected cut or ruler.',
+    when:(c,a)=>{
+      if (U.page!=='vid' || !vid.ready() || vid.playing() || vid.override || A.render?.job) return false;
+      if (a.generator!=null) return a.slot==null && !!vid.of(c.s).generators?.[a.generator];
+      if (a.slot!=null) return !!vid.sceneChoice(c.s,a.slot);
+      return !!vid.loopPreview() || (!U.lo?.on && vid.VIEWS[vid.ui().view]==='TIMELINE');
+    },
+    whyNot:'Stop playback to preview a scene in Video',gen:()=>null,
+    run:(c,a)=>{
+      if (a.slot!=null || a.generator!=null) {
+        vid.ui().view=vid.VIEWS.indexOf('TIMELINE');
+        vid.startPreview(a.generator!=null?{generator:a.generator}:{slot:a.slot});
+      } else if (vid.loopPreview()) vid.stopPreview();
+      else vid.startPreview();
+    } },
   { id: 'vid.scrub', args: { step: 'int' }, label: 'PREVIEW PICTURE', noIcon: 'the bar ruler',
     tip: 'Drag to inspect a clean frame. Smear and Stutter wait for playback. Note envelopes stay live.',
     gen: () => ({ step: 0 }), run: (c, a) => {
@@ -257,8 +278,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     tip:'Change this clip without editing its scene. Timing uses sixteenths.',
     get:()=>0,opts:()=>['MANGLE',...vid.mangleItems(0).map(it=>it.label || '')],
     when:(c,a)=>{
-      const k=selectedClip(a), q=vid.cues(c.s)[k];
-      if (!canCopyAppearance(c.s,k)) return false;
+      if (!canCopyAppearance(c.s,selectedClip(a))) return false;
       if (a.value!=null && (a.value<0 || a.value>A.clipTools.length)) return false;
       return clipKeys.every(key=>a[key]==null || (a[key]>=clipRanges[key][0] && a[key]<=clipRanges[key][1]));
     },

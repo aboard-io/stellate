@@ -11,7 +11,7 @@ const BL = () => V.channel; // (BLOCKS: os/hires/channel.js)
 LO.EXCLUDE = LO.EXCLUDE || {};
 LO.EXCLUDE['vid.scenes'] = 'The large scene menu opens Paint, Motion and 3D. Touch lists pictures in Layer.';
 LO.EXCLUDE['vid.more'] = 'The touch view menu already lists the additional video tools.';
-LO.EXCLUDE['vid.previewLoop'] = 'Preview loops use the wide Sequence ruler. Touch uses the cue list.';
+LO.SHEETS.videoPreview=()=>({title:'PREVIEW SCENE',per:1,items:vid.previewScenes(M.song)});
 LO.EXCLUDE['vid.timeMenu'] = LO.EXCLUDE['vid.timeZoom'] = 'The wide Sequence ruler zooms. Touch uses the cue list.';
 LO.EXCLUDE['vid.view'] = "HI-RES's right-hand panel: LO-RES has its panels as views of its own (lo.view)";
 LO.EXCLUDE['vid.source'] = "HI-RES's SOURCE panel: LO-RES's CHANNEL view is the card and the source's page in one";
@@ -98,8 +98,10 @@ function channelRows() {
   const s = M.song, i = vid.ui().sel | 0, a = { ch: i }, gen = vid.get(s, i, 'gen'), list = vid.knobList(s, i), pre = vid.PRESETS[gen] || [], env = !!vid.get(s, i, 'env.on');
   const rows = /** @type {any[]} */ ([chans(), { row: [pick('vid.gen', a, 'TYPE'), btn('vid.random', a, pre.length ? 'RANDOM' : 'NEW SEED', 'dice')] }]);
   const scenes=[];
-  if (vid.of(s).generators?.length || A.motion.pictureSlots(s).length)
+  if (vid.of(s).generators?.length || A.motion.pictureSlots(s).length) {
     scenes.push(btn('lo.sheet',{kind:'videoScenes',i},'SET SCENE','caret',{leads:['vid.layer']}));
+    scenes.push({...btn('lo.sheet',{kind:'videoPreview'},'','vidSolo',{tip:'Preview a scene on its own',leads:['vid.previewLoop']}),w:28});
+  }
   if (gen!=='CLIP') scenes.push(btn('vid.capture',a,'SAVE AS SCENE','filmMotion'));
   if (scenes.length) rows.push({row:scenes});
   const block=vid.layerBlock(s,i);
@@ -314,7 +316,7 @@ function blocksRows() {
 }
 const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
   ['pic', 'PICTURE', () => [], ['vid.full', 'vid.fader', 'vid.mute', 'vid.solo', 'vid.sel']],
-  ['chan', 'LAYER', channelRows, ['vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
+  ['chan', 'LAYER', channelRows, ['vid.previewLoop','vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
     'motion.layer', 'vid.from', 'vid.env', 'vid.level', 'vid.trig', 'vid.a', 'vid.d', 'vid.s', 'vid.r']],
   ['setup', 'SETUP', setupRows, ['vid.fps', 'vid.wide', 'vid.screen', 'vid.aa', 'vid.pulse', 'vid.depth', 'vid.trails', 'vid.echo', 'vid.echoMix', 'vid.scan', 'vid.cart', 'vid.disk', 'vid.kara', 'vid.karaBars', 'vid.karaFrom', 'vid.karaSing', 'vid.render']],
   ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],
@@ -345,6 +347,27 @@ LO.PATHS['vid.boxBars'] = [['vid.boxAdd', {}], ['vid.boxPick', { n: 0 }], ['vid.
 LO.PATHS['vid.boxSecs'] = [['vid.boxAdd', {}], ['vid.boxPick', { n: 0 }], ['vid.boxLen', { n: 0, value: 0 }]];
 // (a box's picture, its preset and dice, its words' face and finish: a box of your words, not an AD, whose own are its)
 ['vid.boxBg', 'vid.boxRandom', 'vid.boxPre', 'vid.boxFont', 'vid.boxLook', 'vid.boxText'].forEach(id => { LO.PATHS[id] = [['vid.boxAdd', {}], ['vid.boxPick', { n: 0 }], ['vid.boxKind', { n: 0, value: 0 }]]; });
+/** @param {Rect} b @param {VidPreviewScene} scene */
+function soloScene(b,scene) {
+  const {target,...source}=scene;
+  if (!target) return;
+  const {ch,bar}=target, saved=vid.of(M.song).generators?.[scene.generator??-1];
+  const title=saved?.name || vid.sceneChoice(M.song,scene.slot??-1)?.label || 'SCENE';
+  const tall=b.h>=260, pw=tall?b.w:Math.min(b.w-148,Math.floor(b.h*1.6));
+  const ph=tall?Math.min(b.h-114,Math.round(pw*vid.H/vid.W)):b.h;
+  picture(b.x,b.y,pw,ph);
+  const x=tall?b.x:b.x+pw+4, y=tall?b.y+ph+3:b.y, w=b.x+b.w-x;
+  K.elide('lo.try.name',x,y+12,w,title,'ink','ui','center');
+  const half=Math.floor((w-2)/2);
+  LO.num('lo.try.layer',x,y+25,half,26,{label:'LAYER',min:1,max:4,get:()=>target.ch+1,set:v=>{target.ch=v-1;}});
+  LO.num('lo.try.bar',x+half+2,y+25,half,26,{label:'BAR',min:1,max:1000,get:()=>target.bar+1,set:v=>{target.bar=v-1;}});
+  const edge=vid.cues(M.song).find(q=>q.ch===ch && q.bar===bar && q.do!=='WORDS');
+  LO.btn('lo.try.place',x,y+53,w,26,{cmd:'vid.place',args:{...source,ch,bar},primary:true,icon:'filmMotion',
+    label:edge?/IN$/.test(edge.do)?'REPLACE CLIP':'EXIT HERE':'PLACE SCENE'});
+  LO.btn('lo.try.copy',x,y+81,w-30,26,{cmd:'vid.layer',args:{...source,ch},icon:null,
+    label:(saved?.variation?'COPY BASE ':'SET LAYER ')+(ch+1)});
+  LO.btn('lo.try.close',x+w-28,y+81,28,26,{cmd:'vid.previewLoop',icon:'windowClose',label:'',tip:'Close the preview'});
+}
 LO.add({ key: 'vid', name: 'VID', icon: 'pVid', tab: 'more', hi: 'vid', tip: 'The VSE-88: the picture, its channels, cues, clips and items',
   views: VIEWS.map(([key, name, , covers]) => ({ key, name, covers })),
   draw(r, p) {
@@ -360,6 +383,11 @@ LO.add({ key: 'vid', name: 'VID', icon: 'pVid', tab: 'more', hi: 'vid', tip: 'Th
       leads: ['paint.tool', 'paint.pickup'], tip: 'Choose another drawing tool',
     });
     const b = { x: r.x, y: r.y + 29, w: r.w, h: r.h - 29 };
+    if (v==='chan') {
+      if (vid.state==='OFF') vid.load();
+      const scene=vid.loopPreview()?.scene;
+      if (scene) { soloScene(b,scene); return; }
+    }
     if (V0[0] === 'pic' && b.h < 260) { // (on its side: the picture on the left, a tap on it FULL SCREEN; the channels on the right)
       const pw = Math.min(Math.round(b.h * vid.W / vid.H), b.w - 150), ph = Math.round(pw * vid.H / vid.W);
       picture(b.x + 2, b.y, pw, ph);

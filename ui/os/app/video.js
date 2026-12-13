@@ -684,7 +684,7 @@ vid.previewStep = () => {
   const ui = U.vid;
   if (vid.exportStep!=null || !ui || U.page !== 'vid' || vid.VIEWS[ui.view] !== 'TIMELINE' || vid.override || playing()) return;
   const loop=vid.loopPreview?.();
-  return loop ? loop.start+loop.at*loop.step : vid.ui().scrub;
+  return loop && (!loop.scene || loop.sampling) ? loop.start+loop.at*loop.step : vid.ui().scrub;
 };
 // PULSE now (0..64): a swell on each pulse, up in a fifth of it and down over the rest, eased; the pulses spread to
 // keep under PULSE_HZ (at 200 BPM a beat's pulse is every two beats). sec: the song's seconds a beat

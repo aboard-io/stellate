@@ -137,7 +137,8 @@ interface VidPitchBar { start: number; len: number; note: number }
 /** a file read in as a clip (L.local.importFile's) */
 interface VidFile { name: string; base64: string }
 /** the chip's frame cost, and the frame rate it makes (vid.meter) */
-interface VidLoopPreview { at:number; count:number; total:number; fps:number; start:number; step:number; peak:number; layers:number[] }
+interface VidPreviewScene { slot?:number; generator?:number; target?:{ch:number;bar:number} }
+interface VidLoopPreview { scene?:VidPreviewScene; sampling?:boolean; at:number; count:number; total:number; fps:number; start:number; step:number; peak:number; layers:number[] }
 interface VidMeter { cost:number; layers?:number[]; fps: number; rate: number; next: number; budget: number; [k: string]: unknown }
 /** the VSE-88 (A.vid): the song's video and the chip's driver (os/app/video.js; the chip's part os/hires/vid.js) */
 interface PixelFrame { readonly position:number; testCard?:boolean; compare?(bypass:boolean):PixelFrame; advance(now:number):Uint8Array|null; w:number; h:number; rgba:Uint8Array; cost:number; budget:number }
@@ -247,7 +248,7 @@ interface VidApi {
   joinLimit(s: Song, q: VidCue): number;
   overlapAt(s: Song, ch: number, pos: number): {old:VidChannel,mode:number,pos:number}|null;
   pictureAt(s: Song, ch: number, pos: number): VidChannel & {variation?:VidMangle; elapsed?:number};
-  mangleText(q:VidCue):string;
+  mangleText(q:Pick<VidCue,"mangle">):string;
   sceneChoice(s:Song,slot:number):{label:string;icon:string;hint:string}|null;
   sceneChoices(s:Song,ch:number,bar?:number):{label:string;icon:string;hint?:string;cmd:string;args:CommandArgs}[];
   mangleItems(k:number):MenuItem[];
@@ -295,7 +296,8 @@ interface VidApi {
   background(now: number): number;
   meter(): VidMeter | null;
   loopPreview(): VidLoopPreview | null;
-  startPreview():void;
+  startPreview(scene?:VidPreviewScene):void;
+  previewScenes(s:Song):{cmd:string;args:CommandArgs;label:string;hint?:string;icon:string}[];
   stopPreview():void;
   syncPreview():void;
   layerBlock(s:Song,i:number):{label:string;short:string;cmd:string;action:string;tip:string}|null;

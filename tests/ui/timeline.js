@@ -320,6 +320,94 @@ module.exports = (H, assert) => {
       assert.strictEqual(vid.cues(M.song)[1].bar,4);
     } finally { V.setSong(start);H.U.vid=old; H.frames(2); }
   };
+  T['timeline: preview an unused scene in isolation and choose its destination before placing'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, A=window.S88App, paint={...A.paint.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      C.exec('vid.view',{value:11});
+      C.exec('vid.capture',{ch:1,name:'BLUE HOUR'});
+      C.exec('vid.cueDel',{k:0}); C.exec('vid.gen',{ch:1,value:0});
+      C.exec('paint.new',{}); const slot=A.paint.ui().slot;
+      C.exec('paint.stroke',{tool:'SOLIDBOX',fg:2,pts:[[0,0],[319,199]]});
+      C.exec('vid.view',{value:11}); C.exec('vid.timeZoom',{bars:8});
+      C.exec('vid.mute',{ch:0}); C.exec('vid.solo',{ch:3});
+      C.exec('vid.scrub',{step:20}); H.frames(2);
+      const original=V.clone(M.song), history=window.S88Doc.history.length;
+      assert(!C.can('vid.previewLoop',{generator:0,slot}));
+      assert(!C.can('vid.previewLoop',{generator:2}));
+      const finish=()=>{
+        const loop=vid.loopPreview();
+        assert(loop?.scene);
+        for(let n=0;n<150 && loop.count<loop.total;n++) vid.pump(2000+n);
+        assert.strictEqual(loop.count,loop.total);
+        vid.pump(loop.since);
+      };
+      C.exec('vid.previewLoop',{slot}); finish();
+      assert.deepStrictEqual(Array.from(vid.rgba().slice(0,3)),[255,0,0]);
+      H.frames(1); assert(H.hit('vid.try.edit')); H.clickId('vid.try.close'); H.frames(1);
+      assert(!vid.loopPreview());
+      H.clickId('vid.scenes'); H.frames(1);
+      const item=H.K.menu.opts.find(o=>o.label==='BLUE HOUR');
+      assert(item && item.cmd==='vid.previewLoop');
+      H.K.menu=null; C.exec(item.cmd,item.args); finish();
+      const first=vid.rgba(); vid.pump(vid.loopPreview().since+500);
+      assert.notDeepStrictEqual(first,vid.rgba());
+      H.frames(1); assert(!H.hit('vid.tl.uses'));
+      H.clickId('vid.tl.ch2'); H.frames(1);
+      const r=H.hit('vid.tl.ruler'), x=r.x+r.w*3.25/8, y=r.y+5;
+      H.down(x,y); H.up(x,y); H.frames(2);
+      assert.deepStrictEqual(H.hit('vid.try.place').args,{generator:0,ch:2,bar:3});
+      assert.strictEqual(vid.ui().scrub,20);
+      assert.deepStrictEqual(M.song,original); assert.strictEqual(window.S88Doc.history.length,history);
+      H.clickId('vid.try.place'); H.frames(2);
+      assert(!vid.loopPreview());
+      assert.strictEqual(vid.pictureAt(M.song,2,48).name,'BLUE HOUR');
+      assert.strictEqual(window.S88Doc.history.length,history+1);
+      V.undo(); assert.deepStrictEqual(M.song,original);
+    } finally { vid.stopPreview(); V.setSong(start); H.U.vid=ui; Object.assign(A.paint.ui(),paint); H.frames(2); }
+  };
+  T['timeline: isolated Motion, 3D and saved SPL previews match the placed frames'] = async () => {
+    const A=window.S88App, ma=A.motion, start=V.clone(M.song), ui={...vid.ui()}, cursor={...ma.ui()};
+    const spl={...H.U.spl}, tool=H.U.design.tool;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      C.exec('motion.scene',{value:0}); C.exec('motion.new',{independent:1,bars:1});
+      C.exec('motion.add',{kind:'BOX',x:40,y:100,w:12,h:12,col:2});
+      C.exec('motion.at',{value:16}); C.exec('motion.key',{x:280});
+      C.exec('motion.scene',{value:1}); C.exec('motion.new',{independent:1});
+      C.exec('solid.add',{kind:'CUBE'});
+      const r=await A.splRun((await A.splOpen('pictures/rings')).src); assert(r.ok,r.error);
+      C.exec('vid.capture',{ch:0,name:'RINGS'});
+      C.exec('vid.mangle',{k:0,repeat:8,rate:200,mirror:1}); C.exec('vid.saveVariation',{k:0});
+      C.exec('vid.view',{value:11}); C.exec('vid.solo',{ch:0}); C.exec('vid.blend',{ch:0,value:0});
+      for (const wide of [0,1]) {
+        C.exec('vid.wide',{value:wide});
+        const items=vid.previewScenes(M.song);
+        for (const hint of ['MOTION','3D','RINGS MIX']) {
+          const item=items.find(it=>it.hint===hint || it.label===hint);
+          assert(item,hint);
+          C.exec('vid.place',{ch:0,bar:0,...item.args});
+          const expected=[0,4].map(step=>{ C.exec('vid.scrub',{step}); vid.step(4); return Buffer.from(vid.rgba()); });
+          assert(expected[0].some((v,i)=>i%4!==3 && v>0),hint+' draws');
+          if (hint==='MOTION') assert(!expected[0].equals(expected[1]));
+          C.exec(item.cmd,item.args);
+          const job=vid.loopPreview(); assert(job?.scene);
+          for(let i=0;i<160 && job.count<job.total;i++) vid.pump(10000+i);
+          assert.strictEqual(job.count,job.total);
+          for (const j of [0,1]) {
+            vid.pump(job.since+500*j);
+            assert(expected[j].equals(vid.rgba()),hint+' at '+wide+' and '+j);
+          }
+          vid.stopPreview();
+        }
+      }
+    } finally {
+      vid.stopPreview(); V.setSong(start); H.U.vid=ui; Object.assign(ma.ui(),cursor);
+      Object.assign(H.U.spl,spl); H.U.design.tool=tool; H.frames(2);
+    }
+  };
   T['timeline: cache a heavy overlap, inspect its layer costs and invalidate on edit'] = async () => {
     const start=V.clone(M.song), old={...vid.ui()}, paint=window.S88App.paint, settings={...paint.ui()};
     try {

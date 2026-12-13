@@ -11,7 +11,7 @@
     {
       "name": "PLACE A SCENE",
       "where": "the buttons at the top right",
-      "text": "Choose SCENES to start a painting, animation or 3D scene. Place it in SEQUENCE. CHANGE SCENE keeps the timing and wipe. EDIT SCENE changes every linked appearance. For a separate drawing choose MAKE INDEPENDENT first. The arrow beside a layer sets its default picture. MORE opens the cue list, generator settings and broadcast playlist.",
+      "text": "Stop playback. Open SCENES to draw, animate or build in 3D. Pick a saved scene to watch it alone. On touch, tap the eye beside SET SCENE in LAYER. Choose a layer and bar, then PLACE SCENE. Removing the last clip keeps the scene. CHANGE SCENE keeps the wipe. EDIT SCENE changes every linked clip. To change just one drawing, choose MAKE INDEPENDENT first.",
       "cmds": ["vid.view", "vid.scenes", "vid.more", "vid.place", "vid.independent", "vid.layer"]
     },
     {
@@ -32,7 +32,7 @@
     {
       "name": "WATCH A BUSY TRANSITION",
       "where": "SEQUENCE, beside ZOOM",
-      "text": "When the picture slows down, look for the amber bars under the layer names. A longer bar means more work for the chip. Stop playback, select the transition and choose CACHE PREVIEW. Stellate draws up to four seconds of the ruler picture and loops it silently. STOP LOOP returns to the ruler. You can also click farther along the ruler to preview a later part.",
+      "text": "When the picture slows down, look for the amber bars under the layer names. A longer bar means more work for the chip. Stop playback, select the transition and choose CACHE PREVIEW. Stellate draws up to four seconds of the full mix at the ruler and loops it silently. STOP LOOP returns to the ruler. You can also click farther along the ruler to preview a later part.",
       "cmds": ["vid.previewLoop"]
     },
     {

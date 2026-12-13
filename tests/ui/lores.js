@@ -490,6 +490,30 @@ module.exports = (H, assert) => {
       Doc.load(saved); Object.assign(vid.ui(),ui); Object.assign(U.spl,spl); U.design.tool=tool; H.frames(2);
     }
   };
+  T['lo-res: VID previews a saved scene before placing it by touch'] = async () => {
+    const vid=V.vid, saved=V.clone(M.song), ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load();
+      C.exec('vid.capture',{ch:1,name:'BLUE HOUR'});
+      C.exec('vid.cueDel',{k:0}); C.exec('vid.sel',{ch:2});
+      C.exec('vid.scrub',{step:32});
+      const before=V.clone(M.song);
+      await lores(async()=>{
+        LO.go('vid'); view('vid','chan'); H.frames(2);
+        const open=()=>{
+          tapId(K.hits.find(h=>h.args?.kind==='videoPreview').id); row('BLUE HOUR'); H.frames(2);
+          assert.strictEqual(vid.loopPreview()?.scene.generator,0);
+        };
+        open(); tapId('lo.try.close'); assert(!vid.loopPreview());
+        assert.deepStrictEqual(M.song,before);
+        open(); assert.strictEqual(hit('lo.try.place').args.ch,2);
+        tapId('lo.try.place'); H.frames(2);
+        assert(!vid.loopPreview()); assert.strictEqual(vid.cues(M.song)[0].generator,0);
+        V.undo(); assert.deepStrictEqual(M.song,before);
+      });
+    } finally { vid.stopPreview(); V.setSong(saved); U.vid=ui; H.frames(2); }
+  };
   T['lo-res: VID uses the visible picture and restores layers by touch'] = async () => {
     const vid=V.vid, saved=V.clone(M.song), ui={...vid.ui()}, B=V.channel, boxes=V.clone(B.boxes());
     try {

@@ -130,7 +130,7 @@ function timelineView(c, s) {
     panel(ex, py - 2, ew, ph + 4, 'PLAYLIST ON AIR');
     const remaining = Math.max(0, Math.ceil((block.until - K.now()) / 1000));
     K.label('vid.tl.clock', ex + 12, py + 48, ew - 24, 'ITEM ' + (block.at + 1) + '   ' + remaining + ' SEC LEFT', 'ink', 'title');
-    K.label('vid.tl.air', ex + 12, py + 76, ew - 24, 'Blocks runs on its own clock. Return to the song to see its cues.', 'ink', 'ui');
+    K.label('vid.tl.air', ex + 12, py + 76, ew - 24, 'Return to the song to see its sequence.', 'ink', 'ui');
     K.button('vid.tl.return', ex + 12, py + 100, 168, 22, { cmd: 'vid.blocksAir', label: 'RETURN TO SONG', primary: true });
     const boxes = V.channel.boxes(), top = py + ph + 12, width = c.w - 16;
     const cols = K.cols(px + 10, width - 20, [100, '2fr', '2fr', '2fr', 114], 8);
@@ -152,11 +152,13 @@ function timelineView(c, s) {
     }
     return;
   }
-  cueStrip(ex, py - 2, ew, ph + 4, s);
+  const preview=vid.loopPreview()?.scene;
+  if (preview) scenePreview(ex,py-2,ew,ph+4,s,preview);
+  else cueStrip(ex, py - 2, ew, ph + 4, s);
   const ty = py + ph + 10; timeline(c.x + 6, ty, c.w - 12, c.y + c.h - 4 - ty, s);
 }
 /** @returns {MenuItem[]} */
-function sceneMenu() {
+function newSceneMenu() {
   const ma=window.S88App.motion, s=M.song, items=/** @type {MenuItem[]} */([]);
   const open=(/** @type {string} */ key)=>C.exec('vid.view',{value:vid.VIEWS.indexOf(key)});
   const empty=ma.nextScene(s);
@@ -172,7 +174,22 @@ function sceneMenu() {
         open(kind);
       }});
   }
-  // Visit a saved generator on the ruler without assigning it to a new layer.
+  return items;
+}
+/** @returns {MenuItem[]} */
+function sceneMenu() {
+  const ma=window.S88App.motion, s=M.song, items=newSceneMenu();
+  const preview=vid.ready() && !vid.playing() && !vid.override && !window.S88App.render?.job;
+  if (preview) {
+    items.push(...vid.previewScenes(s));
+    // Empty scenes have no image to preview. Keep their editors reachable.
+    ma.scenes(s).forEach((/** @type {MotionScene|null} */ sc, /** @type {number} */ index)=>{
+      if (sc && ma.slotScene(s,sc.slot)!==index)
+        items.push({label:ma.sceneTitle(sc),hint:'EDIT',icon:'filmMotion',act:()=>openScene(vid.ui().sel,index,0)});
+    });
+    return items;
+  }
+  // During playback jump to an entrance without taking over the screen.
   const first=new Map();
   vid.cues(s).forEach((q,k)=>{
     if (q.generator!=null && q.generator>=0 && /IN$/.test(q.do) && !first.has(q.generator))
@@ -192,6 +209,33 @@ function sceneMenu() {
       act:()=>openPainting(k)});
   });
   return items;
+}
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s @param {VidPreviewScene} scene */
+function scenePreview(x,y,w,h,s,scene) {
+  const {target,...source}=scene, slot=scene.slot??-1, {generator}=scene;
+  if (!target) return;
+  const saved=vid.of(s).generators?.[generator??-1], choice=vid.sceneChoice(s,slot);
+  const ma=window.S88App.motion, index=ma.slotScene(s,slot);
+  const {ch,bar}=target, args={...source,ch,bar}, uses=vid.appearances(s,slot,generator);
+  const name=saved?.name || choice?.label || 'SCENE';
+  panel(x,y,w,h,'PREVIEW  ·  '+(saved?.gen || choice?.hint || ''));
+  K.button('vid.try.close',x+w-26,y+3,20,18,{cmd:'vid.previewLoop',icon:'windowClose',label:'',tip:'Return to the sequence'});
+  K.elide('vid.try.title',x+10,y+46,w-160,name,'ink','title');
+  linkedClips(s,slot,x+w-132,y+36,-2,generator);
+  K.label('vid.try.uses',x+10,y+72,w-20,uses.length?'Choose the clip count to find this scene in the sequence.':'This scene is saved. It has no clips in the sequence.','ink','ui');
+  const variation=saved?.variation || vid.variation(s,slot);
+  if (variation) K.elide('vid.try.mix',x+10,y+94,w-20,vid.mangleText({mangle:variation}),'g5','small');
+  K.elide('vid.try.tip',x+10,y+h-61,w-20,'Pick a layer number and a bar on the ruler. The preview keeps playing.','ink','ui');
+  const edge=vid.cues(s).find(q=>q.ch===ch && q.bar===bar && q.do!=='WORDS');
+  const row=y+h-42;
+  K.pick('vid.try.layer',x+10,row,116,26,{label:'LAYER',lw:50,opts:['1','2','3','4'],get:()=>target.ch,set:v=>{target.ch=v;}});
+  K.field('vid.try.bar',x+132,row,104,26,{label:'BAR',lw:32,min:1,max:1000,get:()=>target.bar+1,set:v=>{target.bar=v-1;}});
+  K.button('vid.try.place',x+244,row,162,26,{cmd:'vid.place',args,primary:true,icon:'filmMotion',
+    label:edge?/IN$/.test(edge.do)?'REPLACE CLIP':'EXIT AT THIS BAR':'PLACE SCENE'});
+  if (saved) K.button('vid.try.copy',x+416,row,178,26,{cmd:'vid.layer',args:{...source,ch},label:(saved.variation?'COPY BASE TO ':'COPY TO LAYER ')+(ch+1),icon:'dup',
+    tip:'Copy the base settings. Use Place Scene to include the saved variation.'});
+  else K.button('vid.try.edit',x+416,row,154,26,{cmd:'vid.view',args:{value:vid.VIEWS.indexOf(index<0?'PAINT':'MOTION')},label:'EDIT SCENE',icon:'pencil',
+    click:()=>{vid.stopPreview(); if(index<0)openPainting(slot);else openScene(ch,index,0);}});
 }
 /** @param {number} slot */
 function openPainting(slot) {
@@ -213,10 +257,10 @@ function openScene(ch, index, at) {
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
 function timeline(x, y, w, h, s) {
   const ui = vid.ui(), LW = 118, gx = x + LW, gw = w - LW, cuesL = vid.cues(s);
-  const selected=cuesL[ui.cue]?.ch ?? ui.sel;
-  const loop=vid.loopPreview(), meter=vid.meter();
+  const loop=vid.loopPreview(), meter=vid.meter(), destination=loop?.scene?.target;
+  const selected=destination?.ch ?? cuesL[ui.cue]?.ch ?? ui.sel;
   const budget=meter?.budget || 1, cost=loop?.peak || meter?.cost || 0;
-  const loads=(loop?.layers.length?loop.layers:meter?.layers || []).map(n=>Math.round(n*100/budget));
+  const loads=destination?[]:(loop?.layers.length?loop.layers:meter?.layers || []).map(n=>Math.round(n*100/budget));
   const over=cost>budget;
   const detail=loads.map((v,i)=>'Layer '+(i+1)+' '+v+'%').join('   ');
   const starts = /** @type {number[]} */ ([]); let songEnd = 0; s.sections.forEach(q => { starts.push(songEnd); songEnd += q.bars * (q.repeat || 1); });
@@ -232,7 +276,7 @@ function timeline(x, y, w, h, s) {
   const trackH = ui.showMusic ? Math.min(16, Math.max(0, Math.floor((room - 4 * 24) / s.tracks.length))) : 0;
   const scoreH = trackH * s.tracks.length, rowH = Math.min(48, Math.floor((room - scoreH) / 4));
   G.fill(x, y, w, rh, 'g3');
-  const preview = vid.previewStep();
+  const preview = destination ? destination.bar*16 : vid.previewStep();
   if (preview == null) K.label('vid.tl.rulerLabel', x + 6, y + rh / 2, LW - 10, 'DRAG TO PREVIEW', 'g11', 'small');
   else {
     K.button('vid.tl.from', x, y, LW - 22, rh, { cmd: 'arrange.locate', args: { bar: Math.floor(preview / 16) },
@@ -240,8 +284,10 @@ function timeline(x, y, w, h, s) {
     K.button('vid.tl.resume', gx - 20, y, 18, rh, { cmd:'vid.scrub', args:{step:-1}, label:'', icon:'windowClose',
       tip:'Leave the ruler and resume live video' });
   }
-  const scrub = (/** @type {number} */ mx) => { ui.cue=-1; C.exec('vid.scrub', { step: Host.clamp(Math.round(((mx - gx) / bw + b0) * 16), 0, Math.max(0, end * 16 - 1)) }); };
-  K.region(gx, y, gw, rh + sh, { id: 'vid.tl.ruler', tip:'Drag to preview. Choose Scene at Bar to place a picture here.', cmd: 'vid.scrub', args: { step: 0 }, cursor: 'finger', down: scrub, move: scrub });
+  const scrub = (/** @type {number} */ mx) => {
+    if (destination) { destination.bar=Host.clamp(Math.floor((mx-gx)/bw+b0),0,Math.min(999,end-1)); return; }
+    ui.cue=-1; C.exec('vid.scrub', { step: Host.clamp(Math.round(((mx - gx) / bw + b0) * 16), 0, Math.max(0, end * 16 - 1)) }); };
+  K.region(gx, y, gw, rh + sh, { id: 'vid.tl.ruler', tip:destination?'Choose a bar for this scene':'Drag to preview. Choose Scene at Bar to place a picture here.', cmd: 'vid.scrub', args: { step: 0 }, cursor: 'finger', down: scrub, move: scrub });
   G.clip(gx, y, gw, h);
   const target=window.S88App.help.step()?.bar;
   const numberWidth=G.tw(String(Math.ceil(b0+vis)+1),'small')+6;
@@ -304,7 +350,7 @@ function timeline(x, y, w, h, s) {
       tip:hidden?(block?.cmd==='vid.solo'?'Join the solo layers':!layer.fader?'Show layer '+(i+1)+' at full opacity':'Show layer '+(i+1)):'Hide layer '+(i+1)+' and keep its opacity'});
     if (over && loads[i]) G.fill(x+3,ry+rowH-3,Math.min(LW-6,(LW-6)*loads[i]/100),2,'amber');
     K.label('vid.tl.n' + i, x + 3, ry + rowH / 2, 18, String(i + 1), 'white', 'ui', 'center');
-    K.region(x, ry, 23, rowH, { id: 'vid.tl.ch' + i, cmd: 'vid.sel', args: select, tip: 'Mix layer ' + (i + 1)+(loads.length?'   '+loads[i]+'% of the chip budget':''), click: () => { C.exec('vid.sel', select); ui.cue = -1; } });
+    K.region(x, ry, 23, rowH, { id: 'vid.tl.ch' + i, cmd: 'vid.sel', args: select, tip: 'Mix layer ' + (i + 1)+(loads.length?'   '+loads[i]+'% of the chip budget':''), click: () => { if (destination) destination.ch=i; else { C.exec('vid.sel', select); ui.cue = -1; } } });
     if (scene || painting) {
       K.button('vid.tl.edit' + i, x + 46, buttonY, LW - 69, 20, {
         cmd: 'vid.view', args: { value: vid.VIEWS.indexOf(source) }, label: solid ? '3D' : source, icon: null, font: 'small',
@@ -499,12 +545,12 @@ function timeline(x, y, w, h, s) {
     }
   } else if (over || loop) {
     const compact=end>vis;
-    const busy=loads.map((v,i)=>v?'L'+(i+1)+' '+v+'%':'').filter(Boolean).join('  ');
+    const busy=destination?'SOLO '+Math.round(cost*100/budget)+'%':loads.map((v,i)=>v?'L'+(i+1)+' '+v+'%':'').filter(Boolean).join('  ');
     const rate=loop?loop.fps:Math.round(meter?.rate || 0);
     const width=compact?90:infoW;
     const label=compact?rate+' FPS  '+Math.round(cost*100/budget)+'%':rate+' FPS   '+busy;
     K.elide('vid.tl.cost',infoX,fy+9,width,label,over?'amber':'g12','small');
-    K.region(infoX,fy,width,18,{id:'vid.tl.load',tip:(loop?'Peak':'Frame')+' cost '+Math.round(cost*100/budget)+'%. '+detail+'. Shared scenes count on their first layer.'});
+    K.region(infoX,fy,width,18,{id:'vid.tl.load',tip:destination?'Peak cost of this scene alone':(loop?'Peak':'Frame')+' cost '+Math.round(cost*100/budget)+'%. '+detail+'. Shared scenes count on their first layer.'});
   } else if (end <= vis) K.elide('vid.tl.how',infoX,fy+9,infoW,vid.layerBlock(s,selected)?.label ||
     (preview!=null?'Preview pauses Smear and Stutter.':'Dots trim. Amber tabs dissolve.'),'g12','small');
   const inset=over || loop ? 94 : 0;
@@ -515,7 +561,7 @@ function pictureMenu(s,i,bar) {
   const items=/** @type {MenuItem[]} */(vid.sceneChoices(s,i,bar));
   if (bar!=null) return items;
   if (vid.chan(s,i).gen!=='CLIP') items.push({cmd:'vid.capture',args:{ch:i},label:'SAVE '+vid.chan(s,i).gen+' AS SCENE',icon:'filmMotion'});
-  return items.concat(sceneMenu().slice(0,3));
+  return items.concat(newSceneMenu());
 }
 /**
  * @param {Song} s @param {number} slot @param {number} x @param {number} y @param {number} current @param {number} [generator]

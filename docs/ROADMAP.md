@@ -41,6 +41,7 @@
 - [x] Prepare incoming scenes one tick at a time. Check all 60 frames of a two-second overlap with two wipes and two dissolves.
 - [x] Mix layers in Sequence. Identify expensive overlaps and cache up to four seconds of ruler preview. Keep broadcast scheduling separate.
 - [x] Vary the start, direction and reflection of a scene on each pass. Compare saved Paint and Motion loops with the frames sent to the encoder.
+- [x] Preview saved scenes on both displays, including pictures with no clips. Choose a layer and bar while watching. Make placement a single undoable edit.
 - [x] Apply the same [SPL clip Mangles](../ui/spl/README.md#change-one-video-clip) to saved generators, titles and SPL pictures. Save variations, check both sides of a splice and compare repeated frames at 25 and 30 fps.
 - [x] Copy saved titles, generators and SPL pictures into [editable layer defaults](../ui/spl/README.md#save-a-generator-as-a-video-scene) from Sequence, Generator Settings and touch. Keep linked entrances and verify undo and reopening.
 - [x] Save a generator layer as a reusable scene. Preserve existing entrances, wipes, titles and mix. Splice saved generators and titles on the chip.

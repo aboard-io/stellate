@@ -518,13 +518,13 @@ const followNotes = (/** @type {Song} */ s) => {
 // The chip's frame periods from the time: a tick each 1/fps s (at most four at once: after a pause it goes on from now)
 vid.step = (n = 1) => {
   if (!on()) return 0;
-  const s = M.song;
+  const s = loop?.sampling && loop.solo ? loop.solo : M.song;
   let fps = vid.of(s).fps === 25 ? 25 : 30;
   const wide = vid.of(M.song).wide ? 1 : 0;
   if (wide !== wideNow) { ramps.length=0; icons.length=0; animKey=''; }
   if (fps !== fpsNow || wide !== wideNow) { { const d = chip().start(fps, wide); vid.W = d.w; vid.H = d.h; } wideNow = wide; cvs = null; fpsNow = fps; follow.length = 0; textNow = Array(8).fill(''); titleNow = ''; crawlNow = null; cartNow = -1; diskNow = -1; clipsIn = null; pixIn = pixIn.map(() => ''); }
   let drew = 0;
-  for (let i = 0; i < n; ++i) { push(s); followNotes(s); drew += chip().tick(sampling) ? 1 : 0; }
+  for (let i = 0; i < n; ++i) { push(s); followNotes(s); drew += chip().tick(!!loop?.sampling) ? 1 : 0; }
   if (drew) dirty = true;
   return drew;
 };
@@ -535,23 +535,36 @@ vid.syncPreview = () => {
   const ui=vid.ui();
   const blocks=U.lo?.on ? V.lo?.viewOf('vid')==='blocks' : vid.VIEWS[ui.view]==='BLOCKS';
   vid.override=blocks ? V.channel.preview(ui.box|0) : null;
+  if (loop?.scene && U.lo?.on && V.lo?.viewOf('vid')!=='chan') vid.stopPreview();
 };
 // Render the ruler picture off the live clock. Keep at most four seconds
 // of RGBA in memory (under 38 MiB even in wide mode). No audio transport.
-let loop=/** @type {(VidLoopPreview & {song:Song,cue:number,frames:Uint8Array[],since:number})|null} */ (null);
-let sampling=false;
+let loop=/** @type {(VidLoopPreview & {song:Song,solo?:Song,cue:number,frames:Uint8Array[],since:number})|null} */ (null);
 vid.stopPreview=()=>{ if (loop) { loop=null; dirty=true; t0=0; } };
 vid.loopPreview=()=>loop;
-vid.startPreview=()=>{
-  const s=M.song, ui=vid.ui(), q=vid.cues(s)[ui.cue];
+vid.startPreview=scene=>{
+  const s=M.song, ui=vid.ui(), q=scene ? undefined : vid.cues(s)[ui.cue];
   const fps=vid.of(s).fps===25?25:30, step=(s.bpm || 120)/(15*fps);
   const length=q?.join?Math.min(q.beats,vid.joinLimit(s,q))*4:q?.do.startsWith('WIPE')?q.beats*4:0;
-  const start=q?q.bar*16:Math.max(0,ui.scrub??0);
+  const start=scene?0:q?q.bar*16:Math.max(0,ui.scrub??0);
   const total=Math.max(1,Math.min(fps*4,Math.ceil((length || 16)/step-1e-8)));
-  loop={song:s,cue:ui.cue,at:0,start,total,step,fps,frames:[],since:0,count:0,peak:0,layers:[]};
+  loop={song:s,cue:ui.cue,at:0,start,total,step,fps,frames:[],since:0,count:0,peak:0,layers:[],scene};
+  if (scene) {
+    // Use the ordinary cue renderer on a private layer. Keep the artwork,
+    // program bank and video size, leaving the real mix and ruler untouched.
+    const video=vid.whole(s);
+    video.channels=vid.defVideo().channels;
+    Object.assign(video.channels[0],{solo:1,blend:'ADD'});
+    video.cues=[{...scene,ch:0,bar:0,do:'CUT IN',wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0}];
+    video.kara={on:0,t:-1,bars:1};
+    video.master={...vid.defMaster(),aa:vid.master(s).aa};
+    const pick=vid.cues(s)[ui.cue];
+    loop.scene={...scene,target:{ch:U.lo?.on?ui.sel:pick?.ch??ui.sel,bar:Math.min(999,pick?.bar??Math.floor((ui.scrub??0)/16))}};
+    loop.solo={...s,video};
+  }
 };
 function cachedFrame() {
-  return loop && loop.count===loop.total && !sampling ? loop.frames[loop.at] : null;
+  return loop && loop.count===loop.total && !loop.sampling ? loop.frames[loop.at] : null;
 }
 /** @param {number} now */
 function pumpPreview(now) {
@@ -565,7 +578,7 @@ function pumpPreview(now) {
   // Keep the pointer responsive even when the chip is busy.
   const began=Host.now();
   try {
-    sampling=true;
+    job.sampling=true;
     for (let i=0;i<4 && job.count<job.total;i++) {
       job.at=job.count;
       if (!vid.step(1)) break;
@@ -578,13 +591,13 @@ function pumpPreview(now) {
     if (job.count===job.total) { job.since=now; job.at=0; }
   } catch (e) {
     vid.stopPreview(); Host.say('Could not cache the preview. '+String(e));
-  } finally { sampling=false; }
+  } finally { job.sampling=false; }
   return 1;
 }
 vid.pump = (/** @type {number} */ now) => {
   if (!on()) return 0;
   if (loop && (loop.song!==M.song || loop.cue!==vid.ui().cue || playing() || vid.override ||
-      U.page!=='vid' || vid.VIEWS[vid.ui().view]!=='TIMELINE' || U.lo?.on)) vid.stopPreview();
+      U.page!=='vid' || vid.VIEWS[vid.ui().view]!=='TIMELINE' || (U.lo?.on && (!loop.scene || V.lo?.viewOf('vid')!=='chan')))) vid.stopPreview();
   if (loop) return pumpPreview(now);
   const fps = vid.of(M.song).fps === 25 ? 25 : 30;
   if (!t0 || fps !== fpsNow) { t0 = now; ticks = 0; return vid.step(1); }
