@@ -379,7 +379,7 @@ A.studioControls={
   bassMangles:mangleButtons(1),
   drumMangles:mangleButtons(3),
   parts:{fn:'part',lengthFn:'looppart',key:'track',allowed:[0,1,2],max:3},
-  tools:{fn:'stepbutton',key:'action',allowed:['hit','accent','velocity'],max:3},
+  tools:{fn:'stepbutton',key:'action',allowed:['hit','accent','velocity','mute','solo'],max:5},
   timing:{fn:'timebar',key:'key',allowed:['swing'],max:1},
   sends:{fn:'sendbar',key:'slot',allowed:[0,1,2],max:3},
   switches:{fn:'stepbutton',key:'action',allowed:['slide','accent','tie'],max:3},

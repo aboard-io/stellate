@@ -522,18 +522,32 @@ window.studioReady=(async () => {
     s=Math.min(s,pattern().len-1);
     partLength();
     const padLabel=o=>o.pad===7&&M.song.tracks[0].kit[7].name==='CLUB RIDE'?'Ride':o.label;
+    let mixHint='';
     if (!t) {
-      surface.drumPads(spec.pads.map(o=>({...o,label:padLabel(o)})),pad,pattern().notes,cursor(),value=>{
+      const pads=spec.pads.map(o=>({...o,label:padLabel(o),...A.padMix(M.song.tracks[t],o.pad)}));
+      const current=pads.find(o=>o.pad===pad);
+      surface.drumPads(pads,pad,pattern().notes,cursor(),value=>{
         pad=value;
         M.start();
         C.exec('drum.pad',{pad,tap:true});
       });
-      row(spec.tools.map(o=>btn('tool-'+o.action,o.label,()=>tool=o.action,tool===o.action)));
+      const mix=[],edit=[];
+      for (const {action,label} of spec.tools) {
+        if (action==='mute'||action==='solo') {
+          const name=label+' '+current.label;
+          mix.push(btn('tool-'+action,name,()=>C.exec('pad.'+action,{t,pad}),current[action],false,{
+            icon:action==='mute'?'mixMute':'mixSolo',tip:name+' across all sections',font:'small'
+          }));
+        } else edit.push(btn('tool-'+action,label,()=>tool=action,tool===action));
+      }
+      if (mix.length) row(mix);
+      row(edit);
+      if (current.off) mixHint=current.mute?current.label+' is muted across all sections.':'Another drum is soloed. '+current.label+' is silent.';
     }
     const noteAt=i=>pattern().notes.find(n=>n.s===i&&(t||n.n===pad));
     const pos=cursor(),note=noteAt(s);
     const drumHint=tool==='accent'?'Tap a hit to give it extra weight.':tool==='velocity'?'Select a hit, then adjust its strength.':spec.hints.drums;
-    text(!t?drumHint:note?spec.hints.note:spec.hints.bass);
+    text(!t?mixHint||drumHint:note?spec.hints.note:spec.hints.bass);
     surface.steps({len:pattern().len,noteAt,padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
       selected:t||tool==='velocity'?s:-1,pos,onlyHits:!t&&tool!=='hit',press:i=>{
         if (!t) {

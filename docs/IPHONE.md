@@ -62,7 +62,12 @@ rate, including triplets. Tracks set to Rest do not count.
 for drums alone. Tap a pad to hear it. Choose **Hit** to place or remove hits,
 **Accent** to emphasize them or **Velocity** to adjust a single hit.
 Swing affects the whole song. In Acid, the BOOM kit has kick, snare, clap, closed and open hats, tom, rim
-and cowbell. Each pad has its own row of hits across the sixteen steps.
+and cowbell. Each pad has its own row of hits across the shared 808 loop.
+
+**Listen to one drum.** Tap **Snare**, then **Solo Snare**. Other pads dim.
+Solo another pad to hear both drums together. **Mute Snare** silences the
+snare even while soloed. These switches apply across all sections and leave
+your hits intact. Tap each lit switch again to clear it.
 
 **Shape a sound.** Press **Play**. Move **Cutoff** or **Resonance** to change
 that bass across the song. **Record filter** loops the selected section.

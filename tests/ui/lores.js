@@ -2164,6 +2164,25 @@ module.exports = (H, assert) => {
       });
     } finally { V.setSong(start); V.selectTrack(t); Object.assign(U.mix,mix); H.frames(1); }
   };
+  T['lo-res: MIX: pad mute and solo are within reach before scrolling'] = async () => {
+    const start=V.clone(M.song);
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      await lores(async () => {
+        const t=trackOfMode(3);
+        V.selectTrack(t); tapId('lo.tab.mix'); view('mix','pads');
+        const press=cmd=>tap(...H.center(K.hits.find(h=>h.cmd===cmd && h.h>=24)));
+        press('pad.solo');
+        const state=()=>V.padMix(M.song.tracks[t],0);
+        assert.strictEqual(state().solo,true);
+        assert.strictEqual(V.padMix(M.song.tracks[t],1).off,true);
+        press('pad.mute');
+        assert.strictEqual(state().off,true);
+        V.undo(); H.frames(1);
+        assert.strictEqual(state().off,false);
+      });
+    } finally { window.S88App.setSong(start); H.frames(1); }
+  };
   T['lo-res: MIX: pre and post sends on tracks, pads and groups follow a tap and undo'] = async () => {
     const start=V.clone(M.song);
     try {

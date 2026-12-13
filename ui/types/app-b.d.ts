@@ -112,6 +112,7 @@ interface S88AppApi {
   /** a pad of a DRUMS track muted (padMute) or soloed (padSolo) live */
   padBit(tr: Track | null | undefined, key: 'padMute' | 'padSolo', k: number): boolean; // (shell.js)
   /** a pad silent now (muted, or another soloed) */
+  padMix(tr: Track, k: number): {mute:boolean,solo:boolean,off:boolean,status:string,icon:string|null};
   padOff(tr: Track | undefined, k: number): boolean; // (shell.js)
   perf: ScreenPerf; // (shell.js)
   shellParts: {

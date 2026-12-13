@@ -24,12 +24,12 @@ V.sendRow = (id, x, y, w, h, bind, preCmd, preArgs, col) => {
 /** @param {number} t @param {number} p @param {number} x @param {number} y @param {number} w @param {number} h */
 V.padStripDraw = (t, p, x, y, w, h,source) => {
   const tr = M.song.tracks[t], st = V.padStrip(tr, p), col = G.TRACK[t % 8], sel = U.mix.sel && U.mix.sel.t === t && U.mix.sel.pad === p && U.track === t, A = { t, pad: p }, split = V.padSplit(tr, p);
-  const off = V.padOff(tr, p);
+  const {off,status} = V.padMix(tr, p);
   G.bevel(x, y, w, h, true, sel ? 'g13' : 'g11'); G.frame(x - 1, y - 1, w + 2, h + 2, sel ? 'ink' : 'g6');
   G.fill(x + 1, y + 1, w - 2, 16, col + 'd'); G.fill(x + 1, y + 1, 3, 16, col);
   K.elide('mx.pn' + t + '.' + p, x + 6, y + 9, w - 9, V.padShort(tr, p), off ? 'g6' : 'ink', 'small');
   if (source?.key===t && source.keyPad===p) G.frame(x+1,y+1,w-2,16,'amber');
-  K.region(x, y, w, 18, { id: 'mx.psel' + t + '.' + p, cursor: 'finger', cmd: 'pad.select', tip: V.padName(tr, p) + ' of ' + tr.name + (split ? ', on a strip of its own' : ', as it plays into the kit') + '. Click to edit its insert', click: () => C.exec('pad.select', A) });
+  K.region(x, y, w, 18, { id: 'mx.psel' + t + '.' + p, cursor: 'finger', cmd: 'pad.select', tip: V.padName(tr, p) + ' of ' + tr.name + (split ? ', on a strip of its own' : ', as it plays into the kit') + (status ? '. '+status : '') + '. Click to edit its insert', click: () => C.exec('pad.select', A) });
   // its one insert, where a track's inserts are; the EQ, the level and the sends row for row with a track's (v-mix.js)
   const L = V.MIX_STRIP, stage = V.mixStage, bx = x + 2, bw = w - 4, eqOn = (st.eq || EQ_DEF()).on !== 0;
   let yy = y + L.TOP;

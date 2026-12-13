@@ -129,9 +129,13 @@ K.studio=(slug,title,invalidate,endGesture)=>{
   }
   function drumPads(pads,pad,notes,pos,press) {
     const sounding=new Set(notes.filter(n=>n.s===pos).map(n=>n.n));
-    grid(pads.map(({pad:i,label})=>btn('pad'+i,label,()=>press(i),i===pad,false,{
-      selected:sounding.has(i),face:sounding.has(i)?'amber':'g12'
-    })),4,40);
+    grid(pads.map(({pad:i,label,icon,status,off})=>{
+      const hit=!off&&sounding.has(i);
+      return btn('pad'+i,label,()=>press(i),i===pad,false,{
+        icon,font:icon?'small':undefined,tip:status?label+', '+status:label,
+        inkOff:off?'g5':'ink',selected:hit,face:hit?'amber':'g12'
+      });
+    }),4,40);
   }
   function steps({len,noteAt,padLabel,selected,pos,press,onlyHits=false}) {
     grid(Array.from({length:len},(_,i)=>{

@@ -194,14 +194,18 @@ function pads(r, p) {
   const box = { x: b.x + 2, y: b.y + 28, w: b.w - 4, h: b.h - 28 };
   if (!tr || tr.mode !== 3 || !Array.isArray(tr.kit)) { LO.form('lo.mx.pd', box, [{ text: 'A DRUMS TRACK HAS A STRIP FOR EACH PAD', col: 'g4' }]); return; }
   const pd = U.mix.sel && U.mix.sel.t === t && U.mix.sel.pad != null ? U.mix.sel.pad : 0, A = { t, pad: pd }, st = V.padStrip(tr, pd), eqOn = (st.eq || {}).on !== 0, it = st.insert && st.insert.type !== 'OFF' ? st.insert : null;
-  const padBtn = (/** @type {number} */ k) => B('pad.select', { t, pad: k }, V.padShort(tr, k), null, { on: k === pd, col: 'select', tip: V.padName(tr, k) + (V.padSplit(tr, k) ? ', on its own strip' : '') });
+  const padBtn = (/** @type {number} */ k) => {
+    const {icon,status,off}=V.padMix(tr,k);
+    return B('pad.select', { t, pad: k }, V.padShort(tr,k), icon, { on:k===pd, col:'select', inkOff:off?'g5':'ink',
+      tip:[V.padName(tr,k),status,V.padSplit(tr,k)?'On its own strip':''].filter(Boolean).join('. ') });
+  };
   const rows = [
     { row: [0, 1, 2, 3].map(padBtn) }, { row: [4, 5, 6, 7].map(padBtn) },
+    { row: [B('pad.eqOn', A, 'EQ', 'eqBands', { col: 'select' }), B('pad.mute', A, 'MUTE', 'mixMute', { col: 'g4', ink: 'white' }), B('pad.solo', A, 'SOLO', 'mixSolo', { col: 'amber', ink: 'ink' }), B('pad.reset', A, '', 'init', { w: 30 })].map(wd) },
     { head: V.padName(tr, pd) + (V.padSplit(tr, pd) ? ' · ITS OWN STRIP' : ' · AS IT CAME') },
     { bar: 'pad.level', args: A, label: 'LEVEL', col, o: { min: 0, max: 127, def: 100, step: 1 } },
     { bar: 'pad.pan', args: A, label: 'PAN', col: 'g3', o: { min: -100, max: 100, def: 0, step: 1, fmt: K.pan } },
     ...[0, 1, 2].map(k => ({ row: [{ bar: 'pad.send', args: Object.assign({ k }, A), label: 'SEND ' + 'ABC'[k] + ' ' + ((M.song.fx[k] || {}).type || 'OFF'), col: SEND_COL[k], o: { min: 0, max: 100, def: 0, step: 1 } }, sendSwitch('pad.sendPre', Object.assign({ k }, A))].map(wd) })),
-    { row: [B('pad.eqOn', A, 'EQ', null, { col: 'select' }), B('pad.mute', A, 'MUTE', null, { col: 'g4', ink: 'white' }), B('pad.solo', A, 'SOLO', null, { col: 'amber', ink: 'ink' }), B('pad.reset', A, '', 'init', { w: 30 })].map(wd) },
     ...EQB().map(([k, l, nm]) => ({ bar: 'pad.eq', args: Object.assign({ band: k }, A), label: nm, col: eqOn ? col : 'g6', o: { min: 0, max: 127, def: k === 'cut' ? 0 : k === 'midF' ? 55 : 64, step: 1 } })),
     it ? insertRow(it,{...A,slot:0})
       : { row: [B('insert.add', Object.assign({ type: 'TRANSIENT' }, A), 'ADD A TRANSIENT', 'plus', { primary: true }), B('insert.add', Object.assign({ type: 'NOISE GATE' }, A), 'A NOISE GATE', 'plus', { primary: true })] },

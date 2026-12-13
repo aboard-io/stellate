@@ -29,6 +29,11 @@ A.FOLLOW_SHORT = ['OFF', 'DEG', 'SEMI', 'TONES'];
 // instrument: pad.mute and pad.solo here; a scene's own mask is ARRANGE's (cell.pad)
 A.padBit = (/** @type {Track | null | undefined} */ tr, /** @type {'padMute' | 'padSolo'} */ key, /** @type {number} */ k) => !!tr && tr.mode === 3 && !!((((tr[key] || 0) | 0) >> k) & 1);
 A.padOff = (/** @type {Track | undefined} */ tr, /** @type {number} */ k) => !!((E.livePads(tr) >> k) & 1);
+A.padMix = (tr,k) => {
+  const mute=A.padBit(tr,'padMute',k), solo=A.padBit(tr,'padSolo',k), off=A.padOff(tr,k);
+  const status=mute ? (solo?'Muted and soloed':'Muted') : solo?'Soloed':off?'Another drum is soloed':'';
+  return {mute,solo,off,status,icon:mute?'mixMute':solo?'mixSolo':null};
+};
 const drumTracks = (/** @type {Song} */ s) => s.tracks.map((t, i) => t.mode === 3 ? i : -1).filter(i => i >= 0);
 C.need('tracks.room', c => c.s.tracks.length < A.maxTracks(), 'room for another track');
 C.need('tracks.more', c => c.s.tracks.length > 1, 'more than one track');
@@ -87,7 +92,7 @@ C.defs('global', [
       return (tr.solo?'Stop soloing ':'Solo ')+tr.name+(state.reason?' · '+state.reason:'');
     }, requires: ['track.at'], gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'solo'], c.s.tracks[a.t].solo ? 0 : 1)] },
   { id: 'pad.mute', args: { pad: 'int', t: 'int' }, label: 'MUTE A PAD', icon: 'padmute', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padMute', a.pad), requires: ['pad'], writes: ['tracks.*.padMute'], needs: padNeeds, gen: padGen, run: (c, a) => padFlip(c, a, 'padMute'),
-    tip: (c, a) => (A.padBit(c.s.tracks[a.t], 'padMute', a.pad) ? 'Play ' : 'Mute ') + A.padName(c.s.tracks[a.t], a.pad) + ' of ' + (c.s.tracks[a.t] || c.tr).name + ' now' },
+    tip: (c, a) => (A.padBit(c.s.tracks[a.t], 'padMute', a.pad) ? 'Unmute ' : 'Mute ') + A.padName(c.s.tracks[a.t], a.pad) + ' of ' + (c.s.tracks[a.t] || c.tr).name + ' now' },
   { id: 'pad.solo', args: { pad: 'int', t: 'int' }, label: 'SOLO A PAD', icon: 'solo', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padSolo', a.pad), requires: ['pad'], writes: ['tracks.*.padSolo'], needs: padNeeds, gen: padGen, run: (c, a) => padFlip(c, a, 'padSolo'),
     tip: (c, a) => A.padBit(c.s.tracks[a.t], 'padSolo', a.pad) ? 'Stop soloing ' + A.padName(c.s.tracks[a.t], a.pad) : 'Play only the soloed pads, ' + A.padName(c.s.tracks[a.t], a.pad) + ' with them' },
   { id: 'menu.pads', args: { open: 'fn?', t: 'int?' }, label: 'PADS', icon: 'mDRUMS', tip: 'Mute or solo the pads of this drum track', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
