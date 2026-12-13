@@ -222,6 +222,59 @@ function sourceRegisters(set,c,speed) {
   set(P.BLEND,Math.max(0,vid.BLENDS.indexOf(c.blend)));
   for (let j=0;j<8;j++) set(P.K0+j,c.k?.[j]|0);
 }
+/**
+ * @param {VidChannel} c @param {VidMangle|undefined} change
+ */
+function usesClock(c,change) {
+  return !!(c.broadcast || change && (change.rate!==100 || change.offset || change.reverse || change.hold || change.repeat || change.stride || change.alternate || change.flip));
+}
+/**
+ * @param {(p:number,v:number)=>void} set @param {VidChannel} c @param {VidMangle|undefined} change
+ * @param {number} age @param {boolean} timed @param {number} rateMod
+ */
+function clipRegisters(set,c,change,age,timed,rateMod) {
+  set(P.CLOCK_TEMPO,Number(c.clockTempo) || 0);
+  // Generator time is floored to frames by the chip. Round the Q16
+  // input up so an exact frame boundary cannot slip into the previous one.
+  const ticks=age*65536;
+  set(P.CLIP_AGE,timed ? (c.gen==='CLIP'?Math.round(ticks):Math.ceil(ticks-1e-7)) : -1);
+  if (timed) {
+    set(P.CLIP_RATE,Host.clamp((change?.rate??100)+rateMod,25,400));
+    set(P.CLIP_OFFSET,change?.offset || 0); set(P.CLIP_REPEAT,change?.repeat || 0);
+    set(P.STRIDE,change?.stride || 0); set(P.ALTERNATE,change?.alternate || 0); set(P.FLIP,change?.flip || 0);
+    set(P.CLIP_REVERSE,change?.reverse || 0); set(P.CLIP_HOLD,change?.hold || 0);
+  }
+  set(P.MIRROR,change?.mirror || 0);
+  set(P.HUE_STEP,change?.cycle ? Math.floor(age*change.cycle/4)%255 : 0);
+  if (change) c.zoom=Math.round(c.zoom*change.crop/100);
+}
+// Menu stills never borrow the running chip or Script's animated preview.
+/** @type {Promise<VseChip>|null} */
+let stillChip=null;
+vid.generatorStill=async (s,scene)=>{
+  if (!stillChip) stillChip=X.independent().catch(e=>{stillChip=null;throw e;});
+  const b=await stillChip, v=vid.of(s), fps=v.fps===25?25:30, bpm=s.bpm||120;
+  const {w,h}=b.start(fps,v.wide?1:0);
+  const c={...vid.defChannel(0),...scene,blend:'ADD'};
+  const set=(/** @type {number} */ p,/** @type {number} */ x)=>b.set(0,p,x);
+  // A beat into the scene, after the entrance of most titles.
+  const age=4, change=scene.variation?.bypass ? undefined : scene.variation;
+  clipRegisters(set,c,change,age,usesClock(c,change),0);
+  sourceRegisters(set,c,c.speed);
+  set(P.ZOOM,Host.clamp(c.zoom,32,1024)); set(P.FADER,255); set(P.SOLO,1); set(P.LEVEL,255);
+  b.master(MS.TEMPO,Math.round(bpm*100));
+  b.master(MS.PREVIEW_FRAME,Math.floor(age*15*fps/bpm+1e-8));
+  b.master(MS.AA,Math.max(0,vid.AAS.indexOf(vid.master(s).aa)));
+  if (c.gen==='WORDS') { b.cart(cartIn); b.disk(diskIn); b.text(0,c.text); }
+  if (c.gen==='USER') {
+    const code=vid.pixOf(s,0,c)[0];
+    if (!code || !b.prog?.(0,0,code)) return null;
+  }
+  const {cost,budget}=b.stats();
+  for (let n=Math.ceil(cost/Math.max(1,budget))+1;n>0;n--)
+    if (b.tick()) return {w,h,rgba:b.rgba(true)};
+  return null;
+};
 /** @type {Promise<VseChip>|null} */
 let previewChip=null;
 vid.pixelFrame=async (s,plan,startFrame=0,saved)=>{
@@ -339,7 +392,7 @@ const push = (/** @type {Song} */ s0) => {
       const beats = c.gen === 'CLIP' ? vid.clips(s)[c.clip]?.beats || 0 : 0;
       const variation=/** @type {{variation?:VidMangle,elapsed?:number}} */ (c);
       const change=variation.variation, age=variation.elapsed || 0;
-      const timed=c.broadcast || change && (change.rate!==100 || change.offset || change.reverse || change.hold || change.repeat || change.stride || change.alternate || change.flip);
+      const timed=usesClock(c,change);
       // A timed display list needs a private destination. Keep the original
       // sprite bank intact and share resident images where the clocks agree.
       const privateTime=c.gen==='CLIP' && timed && window.S88App.motion.slotScene(s,c.clip)>=0;
@@ -355,20 +408,7 @@ const push = (/** @type {Song} */ s0) => {
           if (!privateTime) shared.set(id,c.clip);
         } else c.clip=shared.get(id);
       }
-      set(P.CLOCK_TEMPO,Number(c.clockTempo) || 0);
-      // Generator time is floored to frames by the chip. Round the Q16
-      // input up so an exact frame boundary cannot slip into the previous one.
-      const ticks=age*65536;
-      set(P.CLIP_AGE,timed ? (c.gen==='CLIP'?Math.round(ticks):Math.ceil(ticks-1e-7)) : -1);
-      if (timed) {
-        set(P.CLIP_RATE,cl((change?.rate??100)+(c.gen==='CLIP'?mo(7):0),25,400));
-        set(P.CLIP_OFFSET,change?.offset || 0); set(P.CLIP_REPEAT,change?.repeat || 0);
-        set(P.STRIDE,change?.stride || 0); set(P.ALTERNATE,change?.alternate || 0); set(P.FLIP,change?.flip || 0);
-        set(P.CLIP_REVERSE,change?.reverse || 0); set(P.CLIP_HOLD,change?.hold || 0);
-      }
-      set(P.MIRROR,change?.mirror || 0);
-      set(P.HUE_STEP,change?.cycle ? Math.floor(age*change.cycle/4)%255 : 0);
-      if (change) c.zoom=Math.round(c.zoom*change.crop/100);
+      clipRegisters(set,c,change,age,timed,c.gen==='CLIP'?mo(7):0);
       sourceRegisters(set,c,cl(c.speed + mo(7), 0, 255)); set(P.FADER, cl(c.fader + mo(0), 0, 255));
       set(P.MUTE, c.mute); set(P.SOLO, c.solo);
       set(P.ENV_ON, e.on); set(P.A, e.a); set(P.D, e.d); set(P.S, e.s); set(P.R, e.r); set(P.X, cl(c.x + mo(2), -320, 320)); set(P.Y, cl(c.y + mo(3), -200, 200)); set(P.ZOOM, cl(c.zoom + mo(1), 32, 1024));

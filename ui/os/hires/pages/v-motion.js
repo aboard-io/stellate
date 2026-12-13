@@ -88,7 +88,46 @@ function sceneTile(slot) {
   sceneTiles.set(slot,{source,pattern,surface});
   return surface;
 }
+// Request one visible scene per redraw. While the chip loads, keep the
+// instrument icon. A changed program or display setting needs a new still.
+const generatorTiles=/** @type {WeakMap<VidGenerator,{key:string,program:unknown,surface:RgbaCanvas|null}>} */ (new WeakMap());
+let drawingTile=false;
+/** @param {number} index */
+function generatorTile(index) {
+  const song=M.song, v=vid.of(song), scene=v.generators?.[index];
+  if (!scene || !vid.ready() || (scene.gen==='WORDS' && !scene.text.trim())) return null;
+  const program=scene.gen==='USER'?song.micro?.[scene.prog]:null;
+  const key=[song.bpm,v.fps,v.wide,vid.master(song).aa,vid.cartIn(),vid.diskIn()].join('/');
+  const prev=generatorTiles.get(scene);
+  if (prev && prev.program===program && prev.key===key) return prev.surface;
+  if (drawingTile) return null;
+  drawingTile=true;
+  const entry={key,program,surface:/** @type {RgbaCanvas|null} */ (null)};
+  generatorTiles.set(scene,entry);
+  vid.generatorStill(song,scene).then(frame=>{
+    if (!frame) return;
+    const surface=G.rgbaCanvas(64,40);
+    if (!surface) return;
+    // Average each 5x5 or 6x5 patch so narrow strokes survive reduction.
+    const {w,h,rgba}=frame, dx=w/64, dy=h/40, bytes=new Uint8ClampedArray(64*40*4);
+    for (let y=0;y<h;y+=dy) for (let x=0;x<w;x+=dx) {
+      let r=0,g=0,b=0;
+      for (let j=y;j<y+dy;j++) for (let i=x;i<x+dx;i++) {
+        const p=(j*w+i)*4;
+        r+=rgba[p]; g+=rgba[p+1]; b+=rgba[p+2];
+      }
+      const at=(y/dy*64+x/dx)*4, count=dx*dy;
+      bytes[at]=r/count; bytes[at+1]=g/count; bytes[at+2]=b/count; bytes[at+3]=255;
+    }
+    surface.put(bytes);
+    entry.surface=surface;
+  }).catch(()=>{ /* Keep the icon when this host cannot render a separate chip. */ })
+    .finally(()=>{drawingTile=false;});
+  return null;
+}
 V.sceneItems=items=>items.map(item=>{
+  const generator=item.args?.generator;
+  if (generator!=null && generator>=0) return {...item,thumbnail:()=>generatorTile(generator)};
   const slot=item.args?.slot;
   return slot!=null && slot>=0 ? {...item,thumbnail:()=>sceneTile(slot)} : item;
 });

@@ -138,6 +138,7 @@
 - [x] Label the stereo meter on both displays. Check silence, cancellation and RIVER during playback. Draw polarity, mono and delay compensation at 12 and 24 pixels. Put Keep beside Mix A and Mix B.
 - [x] Illustrate the five [lane shapes](../tools/icons/src/ze-lanes.mjs) at 12 and 24 pixels. Keep the curve visible while changing intensity on touch. Match forward-pass endings for Loop, Once and Ping-Pong.
 - [ ] Continue the icon review across the remaining families, including the note tools, mixer, effects and video tools. Check every size on its actual button, selected, disabled and playing. Keep the glossary and artwork in sync.
+- [x] Show saved titles, backdrops and SPL pictures in the same scene menus as Paint and 3D. Sample one beat in, including saved Mangle settings, on a private chip. Compare both video sizes with placed clips.
 - [x] Show Paint, Motion and 3D thumbnails when choosing a scene to preview or place. Check scrolling through 91 pictures, edits and undo.
 - [x] Group Paint, Motion and 3D under Scenes and distinguish creating a scene from returning to an editor. Use layer names in Motion on both displays.
 - [x] Compare a scene alone and in the sequence before placement on desktop and touch. Verify the proposed title, wipe replacement and backdrop against 18 frames after placement at 25 and 30 fps.

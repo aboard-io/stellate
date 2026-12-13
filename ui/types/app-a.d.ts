@@ -161,6 +161,7 @@ type PixelDraft = PixelPlan & {
   src:string; base:Song; source:boolean; playing:boolean; frame?:PixelFrame; error:string; busy:boolean;
 }
 interface VidApi {
+  generatorStill(s:Song,scene:VidGenerator):Promise<{w:number;h:number;rgba:Uint8Array}|null>;
   pixelFrame(s:Song, plan:PixelPlan, startFrame?:number, saved?:VidGenerator): Promise<PixelFrame>;
   GENS: string[]; FONTS: string[]; CART: { name: string; first: number };
   isCartFace(f: string): boolean;

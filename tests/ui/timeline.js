@@ -2,6 +2,57 @@
 'use strict';
 module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, C = window.S88C, vid = window.S88App.vid;
+  T['timeline: generator thumbnails match placed scenes without changing the running chip'] = async () => {
+    const A=window.S88App, start=V.clone(M.song), ui={...vid.ui()}, tool=H.U.design.tool;
+    const original=H.G.rgbaCanvas, doc=window.S88Doc;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      const r=await A.splRun((await A.splOpen('pictures/rings')).src); assert(r.ok,r.error);
+      C.exec('vid.view',{value:11}); C.exec('vid.solo',{ch:1});
+      C.exec('vid.capture',{ch:0,name:'RINGS'});
+      C.exec('vid.gen',{ch:0,value:vid.GENS.indexOf('WORDS')});
+      C.exec('vid.text',{ch:0,value:'THE NEWS'});
+      C.exec('vid.capture',{ch:0,name:'TITLE'});
+      C.exec('vid.capture',{ch:1,name:'BLUE HOUR'});
+      C.exec('vid.place',{ch:1,bar:0,generator:2});
+      const k=vid.cues(M.song).findIndex(q=>q.ch===1 && q.bar===0);
+      C.exec('vid.mangle',{k,repeat:8,rate:200,mirror:1}); C.exec('vid.saveVariation',{k});
+      const scenes=vid.of(M.song).generators;
+      assert.deepStrictEqual(scenes.map(sc=>sc.gen),['USER','WORDS','PLASMA','PLASMA']);
+      assert.strictEqual(scenes[3].variation.rate,200);
+      assert.strictEqual(scenes[3].variation.mirror,1);
+      for (const wide of [0,1]) {
+        C.exec('vid.wide',{value:wide}); C.exec('vid.fps',{value:wide});
+        const checksums=new Set();
+        for (const [generator,scene] of vid.of(M.song).generators.entries()) {
+          C.exec('vid.place',{ch:1,bar:0,generator});
+          C.exec('vid.scrub',{step:4}); vid.step(4);
+          assert.strictEqual(vid.cues(M.song)[k].generator,generator);
+          checksums.add(vid.checksum());
+          const before=vid.rgba(), history=doc.history.length;
+          const frame=await vid.generatorStill(M.song,scene);
+          assert.strictEqual(frame.w,wide?384:320);
+          assert(Buffer.from(frame.rgba).equals(before),scene.name+' '+frame.w);
+          assert(Buffer.from(vid.rgba()).equals(before));
+          assert.strictEqual(doc.history.length,history);
+        }
+        assert.strictEqual(checksums.size,4);
+      }
+      let draws=0;
+      H.G.rgbaCanvas=(w,h)=>({canvas:{width:w,height:h},put(bytes){this.bytes=bytes;draws++;}});
+      const preview=V.sceneItems(vid.previewScenes(M.song));
+      const place=V.lo.sheetDef({kind:'placePicture',args:{ch:2,bar:7}}).items;
+      const tile=list=>list.find(o=>o.args?.generator===2).thumbnail();
+      tile(preview); await H.tick(2);
+      const first=tile(preview);
+      assert.strictEqual(first.bytes.length,64*40*4);
+      assert(new Set(first.bytes).size>10);
+      assert.strictEqual(tile(place),first); assert.strictEqual(draws,1);
+    } finally {
+      H.G.rgbaCanvas=original; V.setSong(start); H.U.vid=ui; H.U.design.tool=tool; H.frames(1);
+    }
+  };
   T['timeline: scene thumbnails share pixels across preview and placement and follow edits and undo'] = async () => {
     const start=V.clone(M.song), A=window.S88App, ui={...vid.ui()}, paint={...A.paint.ui()}, ma=A.motion;
     const original=H.G.rgbaCanvas, motion={...ma.ui()}, doc=window.S88Doc;
@@ -153,7 +204,7 @@ module.exports = (H, assert) => {
       C.exec('vid.fader',{ch:2,value:137});
       const before=V.clone(M.song.video), saved=before.generators[0];
       const choices=vid.sceneChoices(M.song,2);
-      assert.deepStrictEqual(choices,V.lo.sheetDef({kind:'videoScenes',i:2}).items.map(({on,...choice})=>choice));
+      assert.deepStrictEqual(choices,V.lo.sheetDef({kind:'videoScenes',i:2}).items.map(({on,thumbnail,...choice})=>choice));
       assert.strictEqual(choices[0].hint,'COPY PLASMA');
       assert.deepStrictEqual(choices[0].args,{ch:2,generator:0});
       for (const args of [{},{slot:0,generator:0},{generator:-1},{generator:1}]) {
