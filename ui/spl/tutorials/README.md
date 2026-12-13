@@ -5,18 +5,11 @@ Open **Design → Script → Open → Tutorials** and choose [The Return](return
 This complete example teaches one control without adding anything to the song.
 
 ```spl
-tutorial("Find the keys", {page: "notes", about: "Pick a track by name."})
-
-watch("track.select", "Select the third track on the left.", {
-  args: {t: 2},
-  focus: "trk.2",
-  pointer: [0.5, 0.5],
-  miss: "Choose track 3.",
-  done: "The grid now shows that track.",
-  touch: ["PICK TRACK 3", "Tap the third row."],
-  page: "notes"
-})
+tutorial("Find the keys", {page: "notes"})
+watch("track.select", "Select the third track.", {args: {t: 2}})
 ```
+
+Change `t` and the guide moves its highlight, correction and touch prompt together. The first track is 0. A track step inherits the opening page unless you give it its own. On Notes the guide supplies a touch prompt automatically. Add `done` to name something worth listening for after the player chooses the track.
 
 Start with one `tutorial` call followed by one or more `watch` calls. Each takes literal values. Stellate reads the whole file before opening the first step. The command in a watch is the action the player takes. Running a tutorial never performs that action for them.
 

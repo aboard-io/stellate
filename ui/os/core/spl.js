@@ -1038,6 +1038,16 @@
           throw spErr(line,'Use hits with drum.hit and args containing only a pad from 0 to 7.');
         if (opts.part && (![opts.part.k,opts.part.t].every(n=>Number.isInteger(n) && n>=0)))
           throw spErr(line,'Give part a section k and a track t.');
+        // Derive both displays from one command address. Authors can still
+        // override the hint or point to a different control.
+        if (id==='track.select' && opts.args?.t!==undefined) {
+          const t=opts.args.t;
+          if (!Number.isInteger(t) || t<0) throw spErr(line,'Choose a track index starting at 0.');
+          opts.focus ??= 'trk.'+t;
+          opts.miss ??= 'Choose track '+(t+1)+'.';
+          opts.page ??= options.page;
+          if (opts.page==='notes') opts.touch ??= ['TRACK '+(t+1),'Pick it in the list.'];
+        }
         steps.push({...opts,cmd:id,text:args[1]});
       }
       if (!steps.length) throw spErr(line,'Add a watch step.');

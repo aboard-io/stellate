@@ -16,9 +16,7 @@ watch("song.init", "Save any work you want to keep. In FILES, open EMPTY SONG. I
 watch("track.select", "In NOTES, select KEYS. Give the piece a high voice.", {
   touch: ["PICK KEYS", "Start with a high voice."],
   page: "notes",
-  args: {t: 2},
-  focus: "trk.2",
-  miss: "Choose track 3."
+  args: {t: 2}
 })
 
 watch("note.add", "Draw a short note near the start of the grid. This is your first pattern.", {
@@ -32,9 +30,7 @@ watch("note.add", "Draw a short note near the start of the grid. This is your fi
 watch("track.select", "Select PAD. Give the first voice someone to answer it.", {
   touch: ["PICK PAD", "Give KEYS an answer."],
   page: "notes",
-  args: {t: 3},
-  focus: "trk.3",
-  miss: "Choose track 4."
+  args: {t: 3}
 })
 
 watch("note.add", "Draw a lower note halfway across the grid. Leave a little silence after it.", {

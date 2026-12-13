@@ -79,6 +79,23 @@ These declarations test reuse. If every view name requires an entire new native 
 
 Separate three decisions. What does the contributor type? What can the catalog inspect without execution? What does the player need to run offline? These can have different answers.
 
+### Can Lua target a chip without a new parser?
+
+Yes, by constructing a graph. The [experiment](../tools/compare_studio_languages.mjs) runs a fixed Lua expression with a small set of node constructors. Stock Lua handles the syntax. Stellate receives nodes, constants and wires, then compiles the graph with [the existing note compiler](../ui/os/core/micro-note.js).
+
+The existing [DROP](../ui/spl/mangles/drop.spl) tool checks whether snapping a note to the scale leaves it unchanged. The Lua equivalent in the experiment is
+
+```lua
+local note = node("NOTE")
+output(pick(same(snap(note), note), note, -1))
+```
+
+Both paths produced the same five instructions. The check also compares the result against scale membership for every MIDI pitch in each major key. This establishes one path to note microcode. DSP, video, live scripting and safe execution of contributed Lua remain separate questions.
+
+Arithmetic can use Lua metamethods. [Lua comparisons](https://www.lua.org/manual/5.5/manual.html#2.4) produce booleans, which is why the test uses `same`. An ordinary Lua `if` chooses a branch while building the graph. A chip that must choose while processing a note needs a node like `pick`. Compiling ordinary Lua control flow directly would require a front end that can inspect the program and translate a supported subset. A third-party parser could supply the syntax tree.
+
+Smallness matters here. Keep a two-line example close to each editable surface. In the [tutorial example](../ui/spl/tutorials/README.md), changing one track index moves the highlight, correction and touch prompt. The author need not know screen IDs or write a second interface.
+
 For example, the tape speed selector shows **3.75 ips** and the machine stores **375**. All three spellings need the same knowledge of the selected loop, allowed values and units. A better authoring interface would let a contributor name the displayed value and have the editor resolve it against [the machine definition](../ui/spl/loss/tape.spl). The compiler can report the available speeds on the offending line. Keep stored values independent of translated labels.
 
 The [comparison](../tools/compare_studio_languages.mjs) runs the current SPL engine, local Lua and local Python over the same generated Loss controls. Run `node tools/compare_studio_languages.mjs` from the root with Lua 5.4 or later and Python 3.10 or later installed. They are optional research tools. With Lua 5.5.1 and Python 3.15.2 the three versions agreed on 1,888 displayed labels for 299 single-setting cases across seven panels. Each case changes one value and holds the others at their defaults. This tests translation of data, without measuring model accuracy, execution cost in a browser, audio output or runtime isolation.

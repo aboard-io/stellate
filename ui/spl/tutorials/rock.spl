@@ -16,9 +16,7 @@ watch("song.bpm", "Set TEMPO on the top bar to 132.", {
 
 watch("track.select", "Choose DRUMS in the track list on the left.", {
   page: "sound",
-  args: {t: 0},
-  focus: "trk.0",
-  miss: "Choose track 1."
+  args: {t: 0}
 })
 
 watch("preset.load", "On SOUND, open KITS and pick POWER.", {
@@ -50,9 +48,7 @@ watch("drum.hit", "Add a hat every other step. Keep the gaps even.", {
 
 watch("track.select", "Choose KEYS in the track list: it becomes the guitar.", {
   page: "sound",
-  args: {t: 2},
-  focus: "trk.2",
-  miss: "Choose track 3."
+  args: {t: 2}
 })
 
 watch("preset.load", "Open PRESET on SOUND and pick CUBE DRIVE GTR, under PLUCK.", {
@@ -76,9 +72,7 @@ watch("prog.new", "Press A NEW SEQUENCE: I IV V I, the changes of a thousand roc
 
 watch("track.select", "Choose BASS in the track list.", {
   page: "sound",
-  args: {t: 1},
-  focus: "trk.1",
-  miss: "Choose track 2."
+  args: {t: 1}
 })
 
 watch("preset.load", "Open PRESET on SOUND and pick FAT BASS.", {

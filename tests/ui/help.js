@@ -114,6 +114,13 @@ module.exports = (H, assert) => {
     const src=['tutorial("Test", {page:"notes"})',
       'watch("track.select", "Choose the first track.", {args:{t:0}, miss:"Try the first row.", done:"First row selected.", focus:"trk.0"})'].join('\n');
     try {
+      const short='tutorial("Find the keys", {page:"notes"})\nwatch("track.select","Select the third track.",{args:{t:2}})';
+      const step=window.S88Spl.tutorial(window.S88Spl.parse(short)).value.steps[0];
+      assert.strictEqual(step.focus,'trk.2');
+      assert.strictEqual(step.miss,'Choose track 3.');
+      assert.strictEqual(step.page,'notes');
+      assert.deepStrictEqual(step.touch,['TRACK 3','Pick it in the list.']);
+      assert.strictEqual(A.splInspect(short.replace('t:2','t:-1')).line,2);
       const bad=src+'\nsong.init';
       assert.strictEqual(A.splInspect(bad).line,3);
       assert(!(await A.splRun(bad)).ok && !A.help.tut());

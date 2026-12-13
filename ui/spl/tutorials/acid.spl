@@ -16,9 +16,7 @@ watch("song.bpm", "Set TEMPO on the top bar to 124: drag it up, or double-click 
 
 watch("track.select", "Choose DRUMS in the track list on the left.", {
   page: "sound",
-  args: {t: 0},
-  focus: "trk.0",
-  miss: "Choose track 1."
+  args: {t: 0}
 })
 
 watch("preset.load", "On SOUND, open KITS at the top of the page and pick CLUB.", {
@@ -53,9 +51,7 @@ watch("transport.play", "Press PLAY on the top bar. The pattern goes round; leav
 
 watch("track.select", "Choose BASS in the track list.", {
   page: "sound",
-  args: {t: 1},
-  focus: "trk.1",
-  miss: "Choose track 2."
+  args: {t: 1}
 })
 
 watch("track.mode", "On SOUND, set the track kind to MONO: one note at a time, as an acid bass plays.", {
