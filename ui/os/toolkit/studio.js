@@ -23,9 +23,9 @@ K.studio=(slug,title,invalidate,endGesture)=>{
   const W=320, nodes=new Map();
   let revealId,y,top,topMessage,seen,choice='',question,scale,offset;
   const togglePicker=id=>choice=choice===id?'':id;
-  function ask(prompt) {
+  function ask(prompt,action="Replace") {
     return new Promise(resolve=>{
-      question={prompt,answer:v=>{question=null;resolve(v);invalidate();}};
+      question={prompt,action,answer:v=>{question=null;resolve(v);invalidate();}};
       invalidate();
     });
   }
@@ -133,12 +133,12 @@ K.studio=(slug,title,invalidate,endGesture)=>{
       selected:sounding.has(i),face:sounding.has(i)?'amber':'g12'
     })),4,40);
   }
-  function steps({noteAt,padLabel,selected,pos,press,onlyHits=false}) {
-    grid(Array.from({length:16},(_,i)=>{
+  function steps({len,noteAt,padLabel,selected,pos,press,onlyHits=false}) {
+    grid(Array.from({length:len},(_,i)=>{
       const n=noteAt(i), name=n?(padLabel||M.noteName(n.n)):'Rest';
       const flags=n?[!padLabel&&n.g&&'Slide',n.a&&'Accent',!padLabel&&n.l>1&&'Tie'].filter(Boolean):[];
       return btn('step'+i,n&&!padLabel?name:String(i+1),()=>press(i),!!n,onlyHits&&!n,{
-        tip:['Step '+(i+1),name,...flags].join(', '),selected:selected===i,
+        width:36,tip:['Step '+(i+1),name,...flags,pos===i?'playing':''].filter(Boolean).join(', '),selected:selected===i,
         face:pos===i?'amber':i%8<4?'g12':'g10',col:pos===i?'amber':n?.a?'rec':'select',font:'small'
       });
     }),8,37);
@@ -156,19 +156,22 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     if (detail) K.elide(id+'.detail',28,top+28,w-28,detail,ink,'small');
     const x=w+9;
     G.well(x,top,160,40,'well');
-    for (let beat=0;beat<4;beat+=2) G.fill(x+beat*40,top+1,40,38,'desk2');
-    parts.forEach(({track,notes},r)=>{
+    parts.forEach(({track,notes,len},r)=>{
+      const lane=36/parts.length, y0=top+2+r*lane, dx=158/len;
+      const edge=i=>x+1+Math.round(i*dx);
+      for (let i=0;i<len;i+=8) G.fill(edge(i),y0,edge(Math.min(i+4,len))-edge(i),lane,'desk2');
       for (const note of notes) {
-        const lane=36/parts.length;
+        if (note.s>=len) continue;
         const offset=track?1-K.clamp((note.n-24)/36,0,1):1-note.n/7;
         const yy=top+2+Math.round(r*lane+offset*(lane-3));
-        const left=x+note.s*10+1;
-        G.fill(left,yy,8,note.a?3:2,G.TRACK[track]);
-        if (track&&note.l>1) G.fill(left+8,yy,Math.min(15-note.s,note.l-1)*10,1,G.TRACK[track]);
+        const left=edge(note.s), width=Math.max(1,edge(note.s+1)-left-1);
+        G.fill(left,yy,width,note.a?3:2,G.TRACK[track]);
+        if (track&&note.l>1) G.fill(left+width,yy,edge(Math.min(len,note.s+note.l))-left-width,1,G.TRACK[track]);
         if (track&&note.g) G.fill(left-1,yy-1,2,4,'white');
       }
+      const step=pos?.[track];
+      if (step>=0 && step<len) G.fill(edge(step),y0,2,lane,'amber');
     });
-    if (pos!=null) G.fill(x+pos*10,top+1,2,38,'amber');
     if (transition) G.icon('right',x+147,top+1,'amber',null,12);
   }
   // One key per pitch class. The stepped white-key hits use the same
@@ -231,7 +234,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     G.begin(); G.fill(0,0,W,G.H,'desk');
     if (question) {
       text(question.prompt);
-      row([btn('cancel','Cancel',()=>question.answer(false)),btn('confirm','Replace',()=>question.answer(true))]);
+      row([btn('cancel','Cancel',()=>question.answer(false)),btn('confirm',question.action,()=>question.answer(true))]);
     } else {
       transport();
       if (height>=450) sections();

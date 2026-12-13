@@ -28,7 +28,7 @@ Try replacing `res` with `fenv` and the label with `Envelope`. Type `fe` inside 
 
 ## What belongs in the file
 
-Import `use "studio"` and build a map named `studio`. The [library](../libraries/studio.spl) supplies the control constructors. Lists set the order on screen. The first supported layout, `kind: "loop"`, places a drum kit and up to two sixteen-step mono instruments inside each song section.
+Import `use "studio"` and build a map named `studio`. The [library](../libraries/studio.spl) supplies the control constructors. Lists set the order on screen. The first supported layout, `kind: "loop"`, places a drum kit and up to two mono instruments inside each song section. Each part starts at 16 steps and loops independently at any length from 1 to 64 steps.
 
 | Field | What to give it |
 | --- | --- |

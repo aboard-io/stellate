@@ -81,7 +81,7 @@ window.studioReady=(async () => {
       t=tracks.includes(pos.t)?pos.t:pos.bass===false?0:first;
       expanded=pos.expanded??!pos.arranging;
       if (spec.pads.some(x=>x.pad===pos.pad)) pad=pos.pad;
-      if (Number.isInteger(pos.s)&&pos.s>=0&&pos.s<16) s=pos.s;
+      if (Number.isInteger(pos.s)&&pos.s>=0&&pos.s<pattern().len) s=pos.s;
     }
   } catch {}
   const build=document.documentElement.dataset.build;
@@ -252,13 +252,13 @@ window.studioReady=(async () => {
   const laneFor=key=>pattern().lanes.find(l=>l.dst===takes.get(key).id);
   function write(key,value) {
     const step=cursor();
-    if (!record || step==null) return;
+    if (!record || step==null || step>=pattern().len) return;
     const p=current().pats[t], path=['tracks',t,'patterns',p,'lanes'];
     const lane=laneFor(key), j=lane?pattern().lanes.indexOf(lane):pattern().lanes.length;
     const {min,max,id}=takes.get(key);
     value=Math.round((value-min)*127/(max-min));
     if (lane?.vals[step]===value) return;
-    const vals=lane?lane.vals.slice():Array(16).fill(-1);
+    const vals=lane?lane.vals.slice():Array(pattern().len).fill(-1);
     vals[step]=value;
     const op=lane?O.set([...path,j,'vals'],vals):O.insert(path,j,{
       dst:id,shape:'GLIDE',intensity:100,on:1,play:'LOOP',vals});
@@ -304,8 +304,7 @@ window.studioReady=(async () => {
           (!legacy && song.tracks[0].kit[0].name!==spec.firstPad) ||
           new Set(song.sections.map(x=>x.scene)).size!==song.sections.length ||
           active.some(t=>new Set(song.sections.map((_,i)=>E.sceneOf(song,i).pats[t])).size!==song.sections.length ||
-            t && (song.tracks[t].mode!==1 || song.tracks[t].patch.name!==spec.voice) ||
-            song.sections.some((_,i)=>song.tracks[t].patterns[E.sceneOf(song,i).pats[t]].len!==16)) ||
+            t && (song.tracks[t].mode!==1 || song.tracks[t].patch.name!==spec.voice)) ||
           song.tracks.some((tr,i)=>!active.includes(i)&&tr.patterns.some(p=>p.notes.length)))
         throw Error('Open in Files');
       source=song; message=item.name+' / '+song.bpm+' BPM';
@@ -477,7 +476,34 @@ window.studioReady=(async () => {
       row([b],local?52:36);
     }
   }
+  async function resizePart(value) {
+    const pat=pattern();
+    if (value===pat.len) { surface.closePicker(); return; }
+    disarm();
+    if (value<pat.len && (pat.lanes.some(l=>l.vals.slice(value).some(v=>v>=0)) ||
+        pat.subs?.some(u=>u.s+u.len>value))) {
+      if (!await surface.ask('Trim moves or SUBs past step '+value+'? Undo restores them.','Trim')) return;
+      if (pattern()!==pat) return;
+    }
+    surface.closePicker();
+    C.exec('pattern.len',{value});
+    s=Math.min(s,pattern().len-1);
+  }
+  function partLength() {
+    const len=pattern().len, open=surface.picked('lengths');
+    const {min,max}=C.range('pattern.len',{});
+    row([btn('fewerSteps','-',()=>resizePart(len-1),null,len<=min,{width:48,tip:'One fewer step'}),
+      btn('partSteps',partLabel()+' / '+len+(len===1?' step':' steps'),()=>surface.togglePicker('lengths'),open,false,{icon:'steps'}),
+      btn('moreSteps','+',()=>resizePart(len+1),null,len>=max,{width:48,tip:'One more step'})],38);
+    if (open) {
+      text('Only '+partLabel()+' in section '+(index()+1)+' changes. Use - or + for any length from '+min+' to '+max+'.');
+      grid([4,8,12,16,24,32,48,64].map(n=>btn('lengthSteps'+n,String(n),()=>resizePart(n),n===len)),4);
+      text('Shorter loops hide later notes. Lengthen to bring them back.');
+    }
+  }
   function editor() {
+    s=Math.min(s,pattern().len-1);
+    partLength();
     const padLabel=o=>o.pad===7&&M.song.tracks[0].kit[7].name==='CLUB RIDE'?'Ride':o.label;
     if (!t) {
       surface.drumPads(spec.pads.map(o=>({...o,label:padLabel(o)})),pad,pattern().notes,cursor(),value=>{
@@ -491,7 +517,7 @@ window.studioReady=(async () => {
     const pos=cursor(),note=noteAt(s);
     const drumHint=tool==='accent'?'Tap a hit to give it extra weight.':tool==='velocity'?'Select a hit, then adjust its strength.':spec.hints.drums;
     text(!t?drumHint:note?spec.hints.note:spec.hints.bass);
-    surface.steps({noteAt,padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
+    surface.steps({len:pattern().len,noteAt,padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
       selected:t||tool==='velocity'?s:-1,pos,onlyHits:!t&&tool!=='hit',press:i=>{
         if (!t) {
           s=i;
@@ -617,7 +643,7 @@ window.studioReady=(async () => {
   }
   // Copy the pattern into the destination's private slot. Track sound,
   // effects, bar count and the transition belong to the destination.
-  const hasEdits=p=>p.notes.length||p.lanes.length||p.mangles.length||p.subs?.length;
+  const hasEdits=p=>p.len!==16||p.notes.length||p.lanes.length||p.mangles.length||p.subs?.length;
   function savedLoops() {
     grid(files.map((f,i)=>btn('file'+i,f.name,()=>inspect(f))),2);
   }
@@ -663,15 +689,18 @@ window.studioReady=(async () => {
     song.sections.forEach((_,i)=>{
       const p=song.tracks[sourceTrack].patterns[E.sceneOf(song,i).pats[sourceTrack]];
       if (!savedParts && sourceTrack===t && i===index()) return;
-      const count=p.notes.length;
-      const detail=hasEdits(p)?[count+' '+(t?'note':'hit')+(count===1?'':'s'),
+      const count=p.notes.filter(n=>n.s<p.len).length;
+      const detail=hasEdits(p)?[p.len+' steps',count+' '+(t?'note':'hit')+(count===1?'':'s'),
         p.lanes.length?'moves':'',p.mangles.length?'mangles':''].filter(Boolean).join(' / '):'Empty';
-      surface.section('from'+i,'Section '+(i+1),()=>copyPattern(p,i),false,[{track:sourceTrack,notes:p.notes}],null,undefined,!hasEdits(p),detail);
+      surface.section('from'+i,'Section '+(i+1),()=>copyPattern(p,i),false,[{track:sourceTrack,notes:p.notes,len:p.len}],null,undefined,!hasEdits(p),detail);
     });
   }
   function score(song,i) {
     const {pats}=E.sceneOf(song,i);
-    return tracks.map(t=>({track:t,notes:song.tracks[t].patterns[pats[t]].notes}));
+    return tracks.map(track=>{
+      const {notes,len}=song.tracks[track].patterns[pats[track]];
+      return {track,notes,len};
+    });
   }
   function sectionControls() {
     const k=index(), full=!room();
@@ -695,14 +724,17 @@ window.studioReady=(async () => {
       const range=bars===1?'Bar '+start:'Bars '+start+' - '+(start+bars-1);
       const tr=part.transition, name=tr?.title || tr?.mode;
       surface.section('section'+i,'Section '+(i+1),()=>select(i),active,
-        score(M.song,i),sounding()===i?Math.floor(M.transport.posSteps||0)%16:null,tr?name+' / '+A.transitionWindow(i,start-1).where:null,false,range);
+        score(M.song,i),sounding()===i?M.playSteps:null,tr?name+' / '+A.transitionWindow(i,start-1).where:null,false,range);
       start+=bars;
       if (!active) return;
       inlineSections?.();
       if (!room()) text('All pattern slots are in use. Save a copy first.');
-      row(spec.parts.map(({track,label})=>btn('part'+track,label,()=>{
+      const partLen=track=>M.song.tracks[track].patterns[current().pats[track]].len;
+      const lengths=tracks.some(track=>partLen(track)!==16);
+      row(spec.parts.map(({track,label})=>btn('part'+track,lengths?label+' / '+partLen(track):label,()=>{
         disarm(); expanded=t!==track||!expanded||panel==='tx'; t=track; panel='';surface.closePicker();pin();
-      },expanded&&t===track,false,{icon:track?'piano':'mDRUMS'})));
+      },expanded&&t===track,false,{icon:track?'piano':'mDRUMS',font:lengths?'small':'ui',
+        tip:label+', '+partLen(track)+' steps'})));
       if (expanded) {
         const actions=[btn('mangles','Mangles '+pattern().mangles.length,()=>{panel=panel==='mg'?'':'mg';surface.closePicker();},panel==='mg',false,{icon:'pMangle',font:'small'}),
           btn('transition','Transition',()=>{panel='tx';expanded=false;disarm();surface.closePicker();surface.reveal('transition');},false,false,{icon:'right',font:'small'})];
@@ -731,7 +763,7 @@ window.studioReady=(async () => {
   }
   let last;
   function tick() {
-    const now=[A.playing(),sounding(),cursor(),M.status?.chordProg,M.status?.chordIndex,M.status?.heldNotes?.[t],A.chart().state].join('/');
+    const now=[A.playing(),sounding(),M.playSteps,M.status?.chordProg,M.status?.chordIndex,M.status?.heldNotes?.[t],A.chart().state].join('/');
     if (last!==now) {
       last=now; dirty=true;
       if (held) write(held.key,held.v);

@@ -32,6 +32,22 @@ engine plays them. A pitch outside the octave lights its matching key.
 Tap the selected step again for a rest. **Slide** glides into this note,
 **Accent** emphasizes it and **Tie** holds it longer.
 
+**Give each instrument its own loop.** Open **303 A** and tap **−** beside
+**16 steps** once. Keep the **808** at 16. Watch their amber markers in
+the section preview. The bass now starts over one step earlier on each
+pass. This is called polymeter. Tap the step count for quick lengths or
+use **−** and **+** for any length from 1 to 64. All eight drum pads
+share the 808 length.
+
+The length belongs to this part in this section. **Copy section** keeps
+the lengths. **Add section** starts at 16. In song playback, each new
+section restarts its parts together. Shortening hides later notes. Extend
+the pattern to see them again. If shortening would cut recorded moves,
+choose **Cancel** to keep them or **Trim** to proceed. Undo restores them.
+
+In the full editor, select the instrument and pattern, then change
+**Notes → Steps**. On the small display use **Notes → Pattern → Steps**.
+
 **Add drums.** Open **808** or start with [Pulse](https://3.stellate.app/?studio=pulse)
 for drums alone. Tap a pad to hear it. Choose **Hit** to place or remove hits,
 **Accent** to emphasize them or **Velocity** to adjust a single hit.

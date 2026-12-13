@@ -565,12 +565,12 @@ type EditCmd = 'selectAll' | 'cut' | 'copy' | 'paste' | 'undo' | 'redo' | 'left'
 interface StudioSurface {
   reveal(id:string):void;
   drumPads(pads:{pad:number,label:string}[],pad:number,notes:Note[],pos:number|null,press:(pad:number)=>void):void;
-  steps(o:{onlyHits?:boolean,noteAt:(i:number)=>Note|undefined,padLabel:string,selected:number,pos:number|null,press:(i:number)=>void}):void;
-  section(id:string,label:string,click:()=>void,active:boolean,parts:{track:number,notes:Note[]}[],pos:number|null,transition?:string,disabled?:boolean,detail?:string):void;
+  steps(o:{len:number,onlyHits?:boolean,noteAt:(i:number)=>Note|undefined,padLabel:string,selected:number,pos:number|null,press:(i:number)=>void}):void;
+  section(id:string,label:string,click:()=>void,active:boolean,parts:{track:number,notes:Note[],len:number}[],pos:Int32Array|null,transition?:string,disabled?:boolean,detail?:string):void;
   root:HTMLElement;
   draw(header:()=>void,content:()=>void):void;
   mount():void;
-  ask(prompt:string):Promise<boolean>;
+  ask(prompt:string,action?:string):Promise<boolean>;
   row(items:object[],height?:number):void;
   grid(items:object[],columns:number,height?:number):void;
   text(label:string,col?:string):void;
