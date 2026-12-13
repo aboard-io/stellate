@@ -177,7 +177,7 @@
 ## Authoring and the machine
 
 - [ ] [Compare SPL, Lua and Python for studio authors](STUDIO-EXPLORATION.md#compare-model-written-scripts). Check model-written tools against the same tasks, including untouched originals, one-step undo and useful diagnostics. The control lookup comparison alone does not settle the language choice.
-- [ ] Watch every requested drum hit in Acid House and Rock. Mark the missing cells from the same SPL data, explain a wrong row and update progress after Undo.
+- [x] Watch every requested drum hit in [Acid House](../ui/spl/tutorials/acid.spl) and [Rock](../ui/spl/tutorials/rock.spl). Mark missing and extra hits from one row definition, explain a wrong row and update progress after Undo and Redo.
 
 - [x] Share script editing and navigation across both displays. Verify long lines, page movement, search, touch editing and cancel.
 - [x] Share step switches between note tools and picture scripts. [Peak hold](SPL-PANELS.md#let-the-picture-keep-time) shows a backbeat on both displays. Check rapid taps, preview, Run and undo.

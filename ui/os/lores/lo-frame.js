@@ -163,7 +163,10 @@ function transport() {
   LO.btn('lo.t.play', f.take(30), y, 30, h, { cmd: 'transport.play', solidOn: true, label: '', col: 'play', ink: 'ink' });
   if (!lo().sheet && LO.tutorial(2,TABY,W-64,h)) {
     V.tutorialFocus(TABY-4,W,TOP);
-    if (window.S88App.help.step()) LO.btn('lo.t.next',W-60,TABY,58,h,{cmd:'tutorial.skip',label:U.help.ready?'NEXT':'SKIP',icon:null,primary:!!U.help.ready});
+    if (window.S88App.help.step()) {
+      const ready=window.S88App.help.stepReady();
+      LO.btn('lo.t.next',W-60,TABY,58,h,{cmd:'tutorial.skip',label:ready?'NEXT':'SKIP',icon:null,primary:ready});
+    }
     LO.btn('lo.t.stop', 34, y, 30, h, { cmd: 'transport.stop', label: '' });
     LO.btn('lo.t.undo', W - 64, y, 30, h, { cmd: 'edit.undo', label: '' });
     LO.btn('lo.t.end', W - 32, y, 30, h, { cmd: 'tutorial.stop', label: '', icon: 'windowClose' });

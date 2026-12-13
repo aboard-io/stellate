@@ -73,6 +73,21 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual([...K.lint.keys(),...K.cmdless],[]);
     } finally { C.exec('tutorial.stop'); vid.stopPreview(); V.setSong(original); U.vid=ui; }
   });
+  T['lo-res: a guided drum row follows taps and Undo'] = () => lores(async () => {
+    const original=V.clone(M.song), help=window.S88App.help, track=U.track;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(0);
+      LO.go('notes'); view('notes','grid'); U.lo.dtool=0;
+      const t=help.tuts.find(t=>t.key==='acid'), s=t.steps.find(s=>s.hits && s.args.pad!==0);
+      help.preview({...t,page:'notes',steps:[{...s,touch:['DRUMS','Try a hit.']}]});
+      H.frames(2); tapId('lo.n.pad'+s.args.pad);
+      for (const n of s.hits) tapId('lo.n.st'+(n-1));
+      H.frames(1); assert(help.stepReady() && H.texts.some(t=>t.s==='NEXT'));
+      tapId('lo.t.undo'); H.frames(1); assert(!help.stepReady());
+      assert(H.texts.some(t=>t.s==='SKIP'));
+      assert.deepStrictEqual(help.drumGoal().missing,[s.hits.at(-1)]);
+    } finally { C.exec('tutorial.stop'); V.setSong(original); V.selectTrack(track); }
+  });
   T['lo-res: The Return by touch, from Help through the ending and Save As'] = () => lores(async () => {
     const original=V.clone(M.song), help=window.S88App.help;
     await help.load();

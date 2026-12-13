@@ -95,7 +95,7 @@ Use the same model, fresh context, equal token budget and equal reference materi
 |---|---|
 | Tape speed neighbours | Try every speed, off and empty loops, a different medium, and a loop other than the first. No fabricated controls or invalid speeds. |
 | Instrument inspection | Read the East and West graphs without executing the example passages or writing to a fixed track. Display the stage driving the selected control. |
-| Tutorial feedback | In the existing Acid House and Rock drum steps, count each requested hit once, identify a wrong row, and recalculate after Undo. The current command watcher accepts any single hit. |
+| Tutorial feedback | In the existing Acid House and Rock drum steps, count each requested hit once, identify a wrong row, and recalculate after Undo. Compare the result against the built-in row checker. |
 | One return | Apply an existing note tool only to the selected return. Changing the selection while a draft is open invalidates the draft. One Undo restores sharing. |
 | Change request | Replace a control with a different valid one. Update preview, error text and touch layout from the same definition. Check the author's diff for duplicated values. |
 

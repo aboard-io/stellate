@@ -263,16 +263,21 @@ V.studyStrip=()=>{
 V.tutorialFocus=(y,w,top)=>{
   const t=H.tut(),s=H.step();
   if (!t) return;
-  const ready=U.help.ready, color=ready?'plus':'amber';
+  const goal=H.drumGoal(), ready=H.stepReady(), color=ready?'plus':'amber';
   const ids=s?.cmds || [s?.cmd];
   const target=s && !K.dialog && !U.lo?.sheet && K.hits.find(h=>{
     if (h.y<top || h.y+h.h>y+(top?4:0) || h.id.startsWith('tut.')) return false;
+    if (goal) return h.id===(!top?'dg.grid':U.lo.page?'lo.n.pgL':U.lo.dtool?'lo.n.tool':
+      U.pad!==goal.pad || ready?'lo.n.pad'+goal.pad:
+      'lo.n.st'+((goal.extra[0] ?? goal.missing[0] ?? 1)-1));
     if (s.focus) return h.id===(top && s.focus==='roll.grid'?'lo.n.grid':s.focus);
     return ids.some(cmd=>cmd && (h.cmd===cmd || h.cmds?.includes(cmd))) &&
       Object.entries(s.args || {}).every(([k,v])=>h.args?.[k]==null || h.args[k]===v);
   });
   if (target) {
-    const {x,y:ty,w:tw}=target, h=Math.min(target.h,y-ty);
+    const {x,w:tw}=target;
+    const row=goal && !top ? target.h/8 : target.h;
+    const ty=target.y+(goal && !top ? goal.pad*row : 0), h=Math.min(row,y-ty);
     G.alpha(.7);
     G.fill(0,top,w,ty-top,'black'); G.fill(0,ty,x,h,'black');
     G.fill(x+tw,ty,w-x-tw,h,'black'); G.fill(0,ty+h,w,y-ty-h,'black');
@@ -287,14 +292,15 @@ V.tutorialFocus=(y,w,top)=>{
   }
   const n=t.steps.length, height=top?4:9;
   G.fill(0,y,w,height,'g5');
-  G.fill(0,y,Math.floor(w*(U.help.step+Number(!!ready))/n),height,'plus');
+  const progress=goal ? goal.count/(goal.total+goal.extra.length) : Number(!!ready);
+  G.fill(0,y,Math.floor(w*(U.help.step+progress)/n),height,'plus');
   for (let i=1;i<n;i++) G.fill(Math.floor(i*w/n),y,1,height,'g2');
 };
 /** @param {number} y @param {number} w the status bar's top and width (18 high): true when a tutorial took it */
 V.tutorialStrip = (y, w) => {
   const t = H.tut(); if (!t) return false;
   const s = H.step(), n = t.steps.length, at = Math.min(U.help.step, n);
-  const ready=!!U.help.ready;
+  const ready=H.stepReady(), goal=H.drumGoal();
   y=580;
   G.fill(0,y,w,60,'g2');
   V.tutorialFocus(y,w,0);
@@ -304,6 +310,8 @@ V.tutorialStrip = (y, w) => {
   const action=part && H.partAction(part), args=part?{k:part.k,t:part.t}:{};
   const back=action && C.can(action,args), copy=action==='cell.copyNotes';
   let text=s?.text || t.finish || 'What would you change on a second listen? Save a version to come back to.';
+  if (goal) text=goal.label+'  '+goal.count+'/'+goal.total+'   '+goal.hint+
+    (goal.extra.length?' Click the marked hit again to clear it.':' '+text);
   const clip=s && H.clipTarget(s);
   if (clip?.need) text=({
     trim:'Select the first clip and set LEN to 1 again. The reflection starts at bar 2.',

@@ -1004,7 +1004,7 @@
       throw spErr(line,'Use a literal value in a tutorial.');
     }
     const header='page about chapters finish order';
-    const fields='page touch pointer focus miss done args try part guide bar clipBar trimFrom midFade clipState painting clipTool';
+    const fields='page touch pointer focus miss done args try hits part guide bar clipBar trimFrom midFade clipState painting clipTool';
     const string=(/** @type {any} */ v)=>typeof v==='string' && !!v.trim();
     const map=(/** @type {any} */ v)=>v && typeof v==='object' && !Array.isArray(v);
     /** @type {HelpStep[]} */
@@ -1022,6 +1022,8 @@
         for (const [k,v] of Object.entries(opts)) {
           if (!(i?fields:header).split(' ').includes(k)) throw spErr(line,'Unknown '+name+' option '+k);
           const valid=k==='pointer'?Array.isArray(v) && [2,4].includes(v.length) && v.every(n=>Number.isFinite(n) && n>=0 && n<=1)
+            : k==='hits'?Array.isArray(v) && v.length>0 && v.length<=16 && new Set(v).size===v.length &&
+                v.every(n=>Number.isInteger(n) && n>=1 && n<=16)
             : ['args','try','part'].includes(k)?map(v)
             : ['touch','chapters'].includes(k)?Array.isArray(v) && v.every(string) && (k!=='touch' || v.length===2)
             : ['order','bar','clipBar','trimFrom'].includes(k)?Number.isInteger(v)
@@ -1031,6 +1033,9 @@
         if (!i) { title=id; options=opts; continue; }
         if (!string(args[1])) throw spErr(line,'Write an instruction for '+id);
         if (has && !has(id)) throw spErr(line,'Unknown command '+id);
+        if (opts.hits && (id!=='drum.hit' || !Number.isInteger(opts.args?.pad) ||
+            opts.args.pad<0 || opts.args.pad>7 || Object.keys(opts.args).length!==1 || opts.try))
+          throw spErr(line,'Use hits with drum.hit and args containing only a pad from 0 to 7.');
         if (opts.part && (![opts.part.k,opts.part.t].every(n=>Number.isInteger(n) && n>=0)))
           throw spErr(line,'Give part a section k and a track t.');
         steps.push({...opts,cmd:id,text:args[1]});

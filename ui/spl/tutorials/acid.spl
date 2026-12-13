@@ -23,18 +23,29 @@ watch("track.select", "Choose DRUMS in the track list on the left.", {
 
 watch("preset.load", "On SOUND, open KITS at the top of the page and pick CLUB.", {
   page: "sound",
-  args: {for: "kit"},
-  try: {name: "CLUB"}
+  args: {for: "kit", name: "CLUB"},
+  miss: "Choose CLUB."
 })
 
-watch("drum.hit", "On NOTES, click step 1 of the CLUB KICK row, then steps 5, 9 and 13: four on the floor.", {
+watch("drum.hit", "Click the amber squares. Each group of four steps lasts one beat.", {
   page: "notes",
-  try: {pad: 0, s: 0}
+  args: {pad: 0},
+  hits: [1, 5, 9, 13],
+  done: "Four kicks, evenly spaced. Count along to hear the pulse."
 })
 
-watch("drum.hit", "Put a CLUB CLAP on steps 5 and 13, and a CLUB HAT on the offbeats: steps 3, 7, 11 and 15.", {
+watch("drum.hit", "Put a clap on beats two and four. Each clap lands with a kick.", {
   page: "notes",
-  try: {pad: 2, s: 4}
+  args: {pad: 2},
+  hits: [5, 13],
+  done: "The clap marks the backbeat."
+})
+
+watch("drum.hit", "Put the hat halfway between kicks. Count one AND two AND.", {
+  page: "notes",
+  args: {pad: 3},
+  hits: [3, 7, 11, 15],
+  done: "The hats play on each AND. Listen for the space between kicks."
 })
 
 watch("transport.play", "Press PLAY on the top bar. The pattern goes round; leave it playing while you work.", {
@@ -54,8 +65,8 @@ watch("track.mode", "On SOUND, set the track kind to MONO: one note at a time, a
 
 watch("preset.load", "Open PRESET at the top of SOUND and pick ACID BOX, under BASS.", {
   page: "sound",
-  args: {for: "patch"},
-  try: {name: "ACID BOX"}
+  args: {for: "patch", name: "ACID BOX"},
+  miss: "Choose ACID BOX."
 })
 
 watch("notes.view", "On NOTES, set VIEW to STEPS: a row of sixteen steps, as on the acid boxes themselves.", {

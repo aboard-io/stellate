@@ -23,18 +23,29 @@ watch("track.select", "Choose DRUMS in the track list on the left.", {
 
 watch("preset.load", "On SOUND, open KITS and pick POWER.", {
   page: "sound",
-  args: {for: "kit"},
-  try: {name: "POWER"}
+  args: {for: "kit", name: "POWER"},
+  miss: "Choose POWER."
 })
 
-watch("drum.hit", "On NOTES, put a POWER KICK on steps 1 and 9, and one on 11 to push.", {
+watch("drum.hit", "Add the kicks. The last pair comes closer together.", {
   page: "notes",
-  try: {pad: 0, s: 0}
+  args: {pad: 0},
+  hits: [1, 9, 11],
+  done: "That quick second kick gives the beat a push."
 })
 
-watch("drum.hit", "Put the POWER SNARE on steps 5 and 13 (the backbeat), and a POWER HAT on every other step.", {
+watch("drum.hit", "Add the snare on beats two and four.", {
   page: "notes",
-  try: {pad: 1, s: 4}
+  args: {pad: 1},
+  hits: [5, 13],
+  done: "The snare answers the kick. That is the backbeat."
+})
+
+watch("drum.hit", "Add a hat every other step. Keep the gaps even.", {
+  page: "notes",
+  args: {pad: 3},
+  hits: [1, 3, 5, 7, 9, 11, 13, 15],
+  done: "The hats keep time while the kick changes its spacing."
 })
 
 watch("track.select", "Choose KEYS in the track list: it becomes the guitar.", {
@@ -46,8 +57,8 @@ watch("track.select", "Choose KEYS in the track list: it becomes the guitar.", {
 
 watch("preset.load", "Open PRESET on SOUND and pick CUBE DRIVE GTR, under PLUCK.", {
   page: "sound",
-  args: {for: "patch"},
-  try: {name: "CUBE DRIVE GTR"}
+  args: {for: "patch", name: "CUBE DRIVE GTR"},
+  miss: "Choose CUBE DRIVE GTR."
 })
 
 watch("note.add", "In NOTES, draw a power chord with E and the B above it. Try holding both for four steps.", {
@@ -72,8 +83,8 @@ watch("track.select", "Choose BASS in the track list.", {
 
 watch("preset.load", "Open PRESET on SOUND and pick FAT BASS.", {
   page: "sound",
-  args: {for: "patch"},
-  try: {name: "FAT BASS"}
+  args: {for: "patch", name: "FAT BASS"},
+  miss: "Choose FAT BASS."
 })
 
 watch("note.add", "On NOTES, draw the bass on the root, two steps a note, right through the bar.", {

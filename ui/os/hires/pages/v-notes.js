@@ -317,7 +317,7 @@ function draw(r) {
   if (panel) {
     const scope = panel.selection ? sel(ctx).length + ' selected' : 'Whole pattern';
     const choices=app.panelScope(panel);
-    G.text(c.x+6,ty+35,choices.length?scope:scope+'   ·   Press SPL to return to the lanes.','ink','ui');
+    G.text(c.x+6,ty+35,choices.length?scope:scope+'   ·   Choose Close to return to the lanes.','ink','ui');
     choices.forEach((choice,i)=>K.button('pat.scope'+i,c.x+124+112*i,ty+26,110,18,{...choice,font:'small'}));
   }
   // the zoom
@@ -587,6 +587,16 @@ function drumGrid(tr, p, x0, y0, w, h, xs, vis) {
     if (nt.r > 1) for (let k = 1; k < nt.r; ++k) G.fill(x + cw * k / nt.r, y + 2, 1, ch - 4, 'black');
   });
   const guide=window.S88App.courseGuide();
+  const goal=window.S88App.help.drumGoal();
+  if (goal) {
+    for (const step of [...goal.missing,...goal.extra]) {
+      const x=gx+(step-1)*sw, y=y0+goal.pad*rh;
+      const remove=goal.extra.includes(step), label=(remove?'X ':'')+step;
+      G.frame(x+1,y+1,sw-2,rh-2,remove?'rec':'amber',2);
+      const width=G.tw(label,'ui');
+      if (sw>=width+6 && rh>=16) G.text(x+(sw-width)/2,y+rh/2,label,remove?'ink':'amber','ui');
+    }
+  }
   if (guide?.pad!=null) G.frame(gx+guide.at*sw,y0+guide.pad*rh,sw,rh,'amber',2);
   for (let st = 0; st < p.len; ++st) {
     const any = p.notes.filter(n => n.s === st), acc = any.length && any.every(n => n.a);

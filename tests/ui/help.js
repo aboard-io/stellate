@@ -179,6 +179,37 @@ module.exports = (H, assert) => {
       assert.strictEqual(U.help.step,last+1);
     } finally { C.exec('tutorial.stop'); C.exec('transport.stop'); V.setSong(original); H.frames(2); }
   };
+  T['help: drum tutorials follow the real row, including wrong hits, undo and redo'] = async () => {
+    const song=V.clone(M.song), track=U.track, guide=A.help;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(0);
+      const t=guide.tuts.find(t=>t.key==='acid'), step=t.steps.find(s=>s.hits);
+      const [first,...rest]=step.hits;
+      guide.preview({...t,page:'notes',steps:[step]});
+      const hit=(n,pad=step.args.pad)=>C.exec('drum.hit',{pad,s:n-1});
+      hit(first,1); assert.match(U.help.mistake,/Wrong row/);
+      assert.strictEqual(guide.drumGoal().count,0); C.exec('edit.undo');
+      assert.strictEqual(U.help.mistake,'');
+      for (const n of rest.reverse()) hit(n);
+      assert.deepStrictEqual(guide.drumGoal().missing,[first]);
+      hit(first); lints('complete drum row');
+      assert(guide.stepReady() && H.texts.some(t=>t.s==='NEXT'));
+      C.exec('edit.undo'); assert(!guide.stepReady());
+      C.exec('edit.redo'); assert(guide.stepReady());
+      hit(first); assert(!guide.stepReady()); hit(first);
+      const extra=first+1; hit(extra);
+      assert(!guide.stepReady()); assert.deepStrictEqual(guide.drumGoal().extra,[extra]);
+      lints('one extra hit'); assert(H.texts.some(t=>t.s.includes('Remove step '+extra)));
+      hit(extra); assert(guide.stepReady());
+      const header='tutorial("Check")\n';
+      for (const hits of ['[]','[0]','[17]','[1,1]','[1.5]']) {
+        const result=A.splInspect(header+'watch("drum.hit","Check",{args:{pad:0}, hits:'+hits+'})');
+        assert.strictEqual(result.line,2,hits);
+      }
+      assert.strictEqual(A.splInspect(header+'watch("drum.hit","Check",{hits:[1]})').line,2);
+      assert.strictEqual(A.splInspect(header+'watch("track.select","Check",{args:{pad:0},hits:[1]})').line,2);
+    } finally { C.exec('tutorial.stop'); V.setSong(song); V.selectTrack(track); }
+  };
   T['help: each tutorial, played step by step, makes its song'] = async () => {
     await ready();
     assert.ok(A.help.tuts.length >= 3, 'three first songs');
@@ -206,10 +237,17 @@ module.exports = (H, assert) => {
           C.exec('vid.mangle',{k:args.k,value:1+A.clipTools.findIndex(tool=>tool.name==='02-normal')});
           assert.strictEqual(U.help.step,i,'a different tool does not count');
         }
+        if (s.hits) {
+          for (const step of s.hits.slice(0,-1)) {
+            C.exec(id,{...args,s:step-1});
+            assert(!A.help.stepReady(),'a partial row cannot finish the step');
+          }
+          args.s=s.hits.at(-1)-1;
+        }
         assert.ok(C.when(id, args), t.key + ' step ' + (i + 1) + ' (' + s.text + '): ' + id + ' cannot run now');
         const r = C.exec(id, args, { confirmed: true }); if (r && typeof r.then === 'function') await r; H.frames(1);
         lints(t.key + ' step ' + (i + 1));
-        assert(U.help.ready && U.help.step===i,t.key+' step '+(i+1));
+        assert(A.help.stepReady() && U.help.step===i,t.key+' step '+(i+1));
         H.clickId('tut.skip'); H.frames(1);
       }
       assert.strictEqual(A.help.step(), null, t.key + ': every step done');

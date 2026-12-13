@@ -53,7 +53,7 @@ function start(t) {
   if (t.page) Host.go(t.page);
 }
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepReady:()=>false,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -70,6 +70,25 @@ const chapterOfPage = key => Object.keys(PARTS).find(k => PARTS[k].page === key 
 // ---- the tutorials: a step is done when its command runs (with the arguments it names, if it names any)
 H.tut = () => draft || H.tuts.find(t => t.key === U.help.tut) || null;
 H.step = () => { const t = H.tut(); return t && U.help.step < t.steps.length ? t.steps[U.help.step] : null; };
+// A hit toggles a cell. Measure the resulting row, including after a drag,
+// Undo, Redo or an edit made before this step. Hits use the printed numbers.
+H.drumGoal=()=>{
+  const s=H.step();
+  if (!s?.hits) return null;
+  const {drum,tr,pat}=C.ctx(), pad=Number(s.args?.pad);
+  const label=drum && tr.kit?.[pad]?.name || 'PAD '+(pad+1);
+  const row=new Set(drum ? pat.notes.filter(n=>n.n===pad && n.s<16).map(n=>n.s+1) : []);
+  const hits=s.hits, missing=hits.filter(step=>!row.has(step));
+  const extra=[...row].filter(step=>!hits.includes(step));
+  const total=hits.length, count=total-missing.length;
+  const hint=!drum?'Choose a drum track.':pat.len<Math.max(...hits)?'Lengthen the pattern to 16 steps.'
+    :extra.length?'Remove step '+extra[0]+'.':missing.length?'Add step '+missing[0]+'.':'';
+  return {pad,label,missing,extra,total,count,hint};
+};
+H.stepReady=()=>{
+  const goal=H.drumGoal();
+  return goal ? !goal.hint : !!U.help.ready;
+};
 // A note belongs to a pattern, even if the transport is in another section.
 H.partAction=({k,t,separate})=>{
   const song=window.S88.song, target=window.S88Edits.sceneOf(song,k)?.pats[t];
@@ -132,6 +151,13 @@ const meets = (s, id, args) => {
 C.watchers.push((id, args) => {
   const s=H.step();
   if (!s || id.startsWith('tutorial.')) return;
+  if (s.hits) {
+    if (id==='drum.hit') {
+      U.help.mistake=args.pad===s.args?.pad?'':'Wrong row. Undo that hit.';
+      U.help.started=Host.now();
+    } else if (id==='edit.undo' || id==='edit.redo' || id==='track.select') U.help.mistake='';
+    return;
+  }
   if (id==='edit.undo' && U.help.ready) {
     U.help.ready=false;
     U.help.mistake='Undone. Try again.';
@@ -179,7 +205,7 @@ C.defs('global', [
     } },
   { id: 'tutorial.stop', args: {}, label: 'STOP THE TUTORIAL', icon: 'del', tip: 'Put the tutorial away (your song stays as it is)',
     when: () => !!U.help.tut, gen: () => ({}), run: () => { draft=null; U.help.tut = ''; U.help.step = 0; U.help.ready=false; U.help.mistake=''; } },
-  { id: 'tutorial.skip', needs: () => (H.step() || !H.tuts.length ? null : ['tutorial.start', { key: H.tuts[0].key }]), args: {}, label: () => U.help.ready?'NEXT':'SKIP', icon: 'right', tip: () => U.help.ready?'Continue to the next step':'Skip this step',
+  { id: 'tutorial.skip', needs: () => (H.step() || !H.tuts.length ? null : ['tutorial.start', { key: H.tuts[0].key }]), args: {}, label: () => H.stepReady()?'NEXT':'SKIP', icon: 'right', tip: () => H.stepReady()?'Continue to the next step':'Skip this step',
     when: () => !!H.step(), gen: () => ({}), run: () => { U.help.step++; U.help.started=Host.now(); U.help.ready=false; U.help.mistake=''; } },
 ]);
 C.defs('help', [
