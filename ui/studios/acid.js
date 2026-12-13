@@ -10,7 +10,7 @@
   await Promise.all([V.ready, styled]);
   if (window.S88Boot.failed().length || location.hash) return;
 
-  const key = 'stellate.acid.draft';
+  const key = 'stellate.acid.draft', positionKey = key+'.position';
   let draft, storage = true;
   try { draft = JSON.parse(localStorage.getItem(key)); } catch { storage = false; }
   async function empty() {
@@ -66,7 +66,31 @@
   const pads = [...root.querySelectorAll('[data-pad]')];
   // The song page selects a section, the grid edits just its two patterns.
   // Playback can advance the engine's current track while this selection stays put.
-  let arranging = false, selected = M.song.scenes[M.song.curScene || 0].id;
+  let arranging = false, selected = M.song.scenes[M.song.curScene || 0]?.id;
+  // The playhead and the editor can be in different scenes. Keep the
+  // editor's place local to this draft, out of saved songs and undo.
+  if (draft) {
+    try {
+      const pos = JSON.parse(localStorage.getItem(positionKey));
+      if (pos && M.song.sections.some(part=>part.scene===pos.selected)) {
+        selected = pos.selected;
+        arranging = pos.arranging===true;
+        bass = pos.bass!==false;
+        if (pads.some(b=>+b.dataset.pad===pos.pad)) pad = pos.pad;
+        if (Number.isInteger(pos.s) && pos.s>=0 && pos.s<16) s = pos.s;
+      }
+    } catch { /* A missing position must not prevent opening the draft. */ }
+  }
+  let lastPosition;
+  function rememberPosition() {
+    if (resetting || !storage) return;
+    const position = JSON.stringify({selected,arranging,bass,pad,s});
+    if (position===lastPosition) return;
+    try {
+      localStorage.setItem(positionKey,position);
+      lastPosition = position;
+    } catch { /* The song takes priority when space is tight. */ }
+  }
   const index = () => Math.max(0,M.song.sections.findIndex(x => x.scene===selected));
   // Pin the same edit target as Arrange → Edit Notes without navigating
   // the browser to #notes, which would bypass Acid on the next reload.
@@ -180,7 +204,7 @@
         selected = part.scene;
         focusSection();
         if (A.playing()) C.exec('section.launch',{k:i});
-        drawSong();
+        render();
       };
       $('parts').append(b);
     });
@@ -212,6 +236,7 @@
     }
     selected = scene.id;
     focusSection();
+    render();
   }
   $('copy').onclick = () => insertPart(M.song,index());
   for (const d of [-1,1]) {
@@ -232,8 +257,11 @@
         ops.push(...E.deletePattern(song,t,scene.pats[t]));
     }
     ops.push(...E.deleteScene(song,E.sceneIndex(song,scene.id)));
-    Doc.dispatch(ops,{label:'REMOVE SECTION'});
+    const k = index();
+    if (!Doc.dispatch(ops,{label:'REMOVE SECTION'})) return;
+    selected = M.song.sections[Math.min(k,M.song.sections.length-1)].scene;
     focusSection();
+    render();
   };
 
   // Read only the saved document. Do not install samples or media while browsing.
@@ -336,6 +364,7 @@
     if (!$('filter').hidden) drawFilter();
     // Keep the playing row and scroll position intact during a filter sweep.
     if (adjusting) return;
+    rememberPosition();
     showPlay();
     press($('song'),arranging);
     press($('bass'),!arranging && bass);
@@ -507,6 +536,7 @@
     }
   };
   window.addEventListener('hashchange', () => { if (root.isConnected) $('full').click(); }, {once:true});
+  root.classList.toggle('arranging',arranging);
   focusSection();
   Doc.listeners.push(changed);
   root.addEventListener('keydown',e => e.stopPropagation());

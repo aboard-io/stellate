@@ -19,8 +19,11 @@ Tap a square to add a bass note. Each row is one beat. Press **Play** and move
 or add a slide into it. Tap the selected square again to leave a rest.
 Switch to **Drums** to tap in a kick, clap or hat on the same grid.
 
-Acid keeps one draft in this browser. **Save** makes a separate copy in
-Stellate Files each time. **New** clears the draft after confirmation.
+Acid keeps one draft in this browser. Reopen it to return to the tab,
+section, bass step and drum pad you last edited. Playback stays stopped.
+**Save** makes a separate copy in Stellate Files each time. **New** clears
+the draft after confirmation.
+
 Open **Song** to shape the loop into sections. Each row shows the bars it
 occupies. Read the little score from left to right, one shaded or clear
 block per beat. Higher notes sit higher across all sections. A thick mark

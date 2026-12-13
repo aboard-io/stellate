@@ -39,6 +39,9 @@ try {
   await tap('#play');
   await phone.reload();
   await ready();
+  assert(await phone.locator('#kit').isVisible());
+  assert.equal(await phone.locator('[data-pad="2"]').getAttribute('aria-pressed'),'true');
+  await tap('#bass');
   assert.deepEqual(await notes(),[n]);
   for (const name of ['ACID','ACID 2']) {
     await tap('#save');
@@ -84,6 +87,7 @@ try {
   await tap('#earlier');
   assert.deepEqual(await parts(),[[8,0,1],[7,1,2],[7,1,1]]);
   await tap('#remove');
+  assert.equal(await phone.locator('#parts [aria-pressed=true] strong').textContent(),'02');
   assert.deepEqual(await phone.evaluate(()=>S88.song.tracks.slice(0,2).map(t=>t.patterns.length)),[2,2]);
   assert.deepEqual(await parts(),[[8,0,1],[7,1,1]]);
   await tap('#undo');
@@ -170,6 +174,8 @@ try {
   await tap('#bass');
   await tap('#song');
   await tap('#copy');
+  const selectedRow = () => phone.locator('#parts [aria-pressed=true] strong').textContent();
+  assert.equal(await selectedRow(),'03');
   await tap('#edit');
   assert.deepEqual(await phone.evaluate(()=>[interruptions,S88App.playing()]),[0,true]);
   await tap('#play');
@@ -177,8 +183,32 @@ try {
   await tap('#switchMode');
   await phone.waitForFunction(()=>S88App.playing() && S88App.chart().state==='PLAYING');
   assert.equal(await switchMode.textContent(),'Loop 3');
-  await tap('#play');
+  // Close while listening to another section. Reopen on the edit target
+  // and its selected step, with playback stopped.
+  await tap('#song');
+  await tap('#parts button:first-child');
+  await phone.waitForSelector('#parts button:first-child.playing',{timeout:6000});
+  await tap('#copy');
+  await tap('#bass');
+  await tap('#grid button:nth-child(9)');
   const line = await notes();
+  await phone.reload();
+  await ready();
+  assert.equal(await phone.evaluate(()=>S88App.playing()),false);
+  assert.equal(await phone.locator('#scope').textContent(),'Editing section 2 of 5');
+  assert.equal(await phone.locator('#step').textContent(),'Step 9');
+  assert.deepEqual(await notes(),line);
+  await tap('#song');
+  await phone.reload();
+  await ready();
+  assert(await phone.locator('#parts').isVisible());
+  assert.equal(await selectedRow(),'02');
+  await tap('#edit');
+  // Damage to the local cursor must leave the underlying song usable.
+  await phone.evaluate(()=>localStorage.setItem('stellate.acid.draft.position','{'));
+  await phone.reload();
+  await ready();
+  assert.deepEqual(await notes(),line);
   await tap('#full');
   await phone.waitForFunction(()=>!S88BootScreen.showing() && S88V.U.lo.tab==='notes');
   assert.deepEqual(await notes(),line);
