@@ -1200,6 +1200,34 @@ module.exports = (H, assert) => {
       Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['design: Duck previews a separate hit across render blocks and installs without the test signal'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, mix={...U.mix};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design'); V.selectTrack(1);
+      const before=json(M.song), history=Doc.history.length, draft=()=>A.effectDraft();
+      await C.exec('spl.open',{name:'effects/duck'}); H.wait(150); H.frames(2);
+      lints('Duck preview');
+      const first=draft();
+      assert(first?.wet && first.side);
+      assert.strictEqual(first.side.findIndex(v=>v!==0),16000);
+      assert.deepStrictEqual(first.dry.slice(0,16000),first.wet[0].slice(0,16000));
+      assert(Math.abs(first.wet[0][16384])<0.3);
+      C.exec('spl.effect',{k:1,value:100}); H.wait(150);
+      assert(Math.abs(draft().wet[0][24576])<Math.abs(first.wet[0][24576]));
+      H.clickId('sp.effect.side'); H.wait(150); H.frames(2);
+      assert.strictEqual(draft().side,null);
+      assert.deepStrictEqual(draft().dry,draft().wet[0]);
+      H.clickId('sp.effect.side'); H.wait(150); H.frames(2);
+      assert(draft().side && draft().values[1]===100);
+      assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,history);
+      H.clickId('sp.effect.apply'); H.frames(2);
+      assert.strictEqual(U.page,'mix');
+      assert.strictEqual(H.hit('mx.ikey').get(),0);
+      assert(!A.keySource());
+      assert.strictEqual(A.inserts(M.song.tracks[1])[0].p[1],100);
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+    } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); Object.assign(U.mix,mix); H.frames(1); }
+  };
   T['design: effect preview installs the auditioned program and insert in one edit'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, mix={...U.mix};
     try {

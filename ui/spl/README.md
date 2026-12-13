@@ -127,6 +127,17 @@ knobs and signal calculations, add `signal hit` for a short noise burst or
 between them. This choice costs no DSP instructions. The preview runs a
 private copy of the program at 32 kHz and follows the song tempo.
 
+Open [Duck](effects/duck.spl) and compare **B Hit** with **B Off**. The
+middle trace shows a single hit half a second in. Listen for the buzz to
+dip, then raise Release and watch how long the bottom trace takes to recover.
+The test hit stays in the preview. After installing Duck, select a drum
+track under **Input B** in Mix.
+
+Inside an effect, `inputB` is the mono sample from that track. It reads
+zero when disconnected. Use `if hasInputB` when silence and a missing
+connection should behave differently. Both names are read-only. The compiler
+only requests the signal or connection flag when your code reads it.
+
 Reset restores the file settings. On the large display, select a track
 and choose **Add to** followed by its name. Mix opens with the new insert
 selected. The effect keeps the settings you heard. Undo once to remove both

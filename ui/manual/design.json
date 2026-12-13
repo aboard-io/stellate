@@ -21,7 +21,7 @@
     {
       "name": "EFFECT PREVIEW",
       "where": "Script, Open, Effects",
-      "text": "Open Echo. On the small display, tap Preview. Press Dry for a single hit, then Effect for its repeats. The vertical lines mark beats. Move Delay from 4/16 to 3/16. Does the first echo arrive before the beat? ADD TO saves the effect and opens it on the named track in Mix. Undo removes both edits. On the small display choose Run, then Use.",
+      "text": "Open Echo. On the small display, tap Preview. Press Dry for a single hit, then Effect for its repeats. The vertical lines mark beats. Move Delay from 4/16 to 3/16. Does the first echo arrive before the beat? Try Duck next. B HIT sends one hit to the second input. Watch the bottom trace dip. Raise Release to stretch the dip, then switch B off to compare. ADD TO saves the effect and opens it on the named track in Mix. Undo removes both edits. On the small display choose Run, then Use.",
       "cmds": ["spl.effect", "spl.applyEffect"]
     },
     {

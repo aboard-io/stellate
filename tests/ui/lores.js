@@ -1271,6 +1271,23 @@ module.exports = (H, assert) => {
       });
     } finally { Object.assign(U.spl,saved); V.setSong(original); }
   };
+  T['lo-res: SCRIPT previews Duck with an independent Input B switch'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, A=window.S88App;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      await lores(async()=>{
+        LO.go('script'); await C.exec('spl.open',{name:'effects/duck'}); H.frames(2);
+        const before=json(), d=()=>A.effectDraft();
+        tapId('lo.sp.effect'); assert(await H.until(()=>d()?.wet)); H.frames(2);
+        assert(d().side && !d().hit);
+        tapId('lo.sp.effect.side'); assert(!d().side);
+        tapId('lo.sp.effect.signal'); assert(!d().side && d().hit);
+        tapId('lo.sp.effect.side'); assert(d().side.length===d().dry.length);
+        tapId('lo.sp.effect'); assert(d().side && !d().hit);
+        assert.strictEqual(json(),before);
+      });
+    } finally { V.setSong(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['lo-res: SCRIPT previews Tremolo and keeps Depth across source and Use'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, A=window.S88App;
     try {

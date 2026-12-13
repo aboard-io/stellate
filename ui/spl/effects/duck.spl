@@ -1,0 +1,20 @@
+# @title Duck
+# @icon mixSidechain
+# @about Hear the dip as B hits. Raise Release.
+effect DUCK
+  about "Lower the volume when another track plays."
+  knob DEPTH = 85
+  knob RELEASE = 60
+  faceplate "Duck"
+  meter level
+  signal buzz
+  control DEPTH "Depth" linear 0 100 "%" "How far a loud hit turns the track down."
+  control RELEASE "Release" exp 25 1000 "ms" "How long it takes most of the volume to return."
+  state peak = 0
+  let seconds = 0.025 * pow(40, RELEASE)
+  let decay = exp(-1 / (sr * seconds))
+  peak = max(abs(inputB), peak * decay)
+  let gain = 1 - DEPTH * min(1, peak)
+  left = left * gain
+  right = right * gain
+end

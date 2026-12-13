@@ -144,12 +144,12 @@ Doc.listeners.push((why,ops)=>{
   setTimeout(()=>renderEffect(d),60);
 });
 /** @param {boolean} hit */
-function testSignal(hit) {
-  const data=new Float32Array(testRate*(hit?2.5:1.5));
+function testSignal(hit, length=testRate*(hit?2.5:1.5), offset=0) {
+  const data=new Float32Array(length);
   let seed=88;
-  for (let i=0;i<data.length;i++) {
+  for (let i=0;i<data.length-offset;i++) {
     seed=Math.imul(seed,1664525)+1013904223|0;
-    data[i]=hit ? (seed/2147483648)*Math.exp(-i/660) : (i%256/128-1)*Math.min(1,i/200,(data.length-1-i)/600);
+    data[i+offset]=hit ? (seed/2147483648)*Math.exp(-i/660) : (i%256/128-1)*Math.min(1,i/200,(data.length-1-i)/600);
   }
   return data;
 }
@@ -165,6 +165,7 @@ function renderEffect(d) {
   function block() {
     if (A.effectDraft()!==d) return;
     const part=d.dry.subarray(i,i+4096);
+    if (d.side) dsp.setSide(d.side.subarray(i,i+part.length));
     const {L,R}=dsp.run(part,part,d.values,bpm,inc*i,inc);
     for (let j=0;j<part.length;j++) peak=Math.max(peak,Math.abs(L[j]),Math.abs(R[j]));
     if (!Number.isFinite(peak)) { d.error='Check the output level.'; return; }
@@ -189,7 +190,9 @@ function previewEffect(a) {
     if (!window.S88L.playBuffer(out,testRate)) Host.say('Use this effect on a track to hear it here.');
     return;
   }
-  const edit=a.k!=null || a.hit!=null;
+  const dual=window.S88Micro.readsSide(read.prog);
+  if (a.side!=null && !dual) return;
+  const edit=a.k!=null || a.hit!=null || a.side!=null;
   if (edit && !prior) return;
   const values=(edit && prior ? prior.values : read.prog.defaults || []).slice();
   if (a.k!=null) {
@@ -198,8 +201,14 @@ function previewEffect(a) {
   }
   const hit=a.hit ?? (edit ? prior?.hit : read.face.signal==='hit');
   const bpm=M.song.bpm || 120;
+  const dry=prior && prior.hit===hit ? prior.dry : testSignal(hit);
+  // Undefined for single-input programs, null for a disconnected socket.
+  // A single delayed hit makes the response visible against a steady buzz.
+  const connected=a.side ?? (!edit || !!prior?.side);
+  const side=!dual ? undefined : !connected ? null : prior?.side?.length===dry.length ?
+    prior.side : testSignal(true,dry.length,testRate/2);
   const d=effect={bpm,samplesPerBeat:60*testRate/bpm,src:U.spl.src,base:M.song,read,values,source:prior?.source||false,scroll:prior?.scroll||0,
-    hit,dry:prior && prior.hit===hit ? prior.dry : testSignal(hit)};
+    hit,dry,side};
   setTimeout(()=>renderEffect(d),a.k==null?0:60);
 }
 // Only the compiler's knob declaration lines may change. Keep comments,
@@ -1404,7 +1413,7 @@ async function runPicture(/** @type {string} */ src) {
   return r;
 }
 C.defs('global', [
-  { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',dry:'bool?'},label:'PREVIEW',icon:'pMix',
+  { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',side:'bool?',dry:'bool?'},label:'PREVIEW',icon:'pMix',
     tip:'Compare a test sound before and after this effect.',when:()=>!!A.effectPlan(U.spl.src),
     whyNot:'Open a single effect block',gen:()=>({}),run:(c,a)=>previewEffect(a) },
   { id:'spl.applyEffect',args:{},label:'ADD EFFECT',icon:'link',

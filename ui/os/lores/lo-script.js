@@ -98,14 +98,18 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
       const d=field.current ? A.effectDraft() : null, width=132, left=right-width, by=r.y+r.h-27;
       if (d && !d.source) {
         const rows=audioRows('spl.effect',V.effectSettings(d));
-        if (!rows.length) rows.push({text:d.read.about || d.read.name});
+        if (d.side!==undefined || !rows.length)
+          rows.push({text:window.S88Spl.metadata(d.src).about || d.read.about || d.read.name});
         LO.form('lo.sp.effects',{x,y:y+28,w:left-x-3,h:by-y-30},rows,{pair:false});
       } else field.draw(x,y+28,d?left-x-3:r.w-4,by-y-30);
       if (d) {
         V.effectScope(d,left,y+28,width,by-y-58);
         LO.btn('lo.sp.effect.dry',left,by-28,56,26,{...V.effectButton(d,true),icon:null});
         LO.btn('lo.sp.effect.wet',left+58,by-28,width-58,26,{...V.effectButton(d,false),icon:null});
-        LO.btn('lo.sp.effect.signal',left,by,width-30,26,V.signalButton(d));
+        if (d.side!==undefined) {
+          LO.btn('lo.sp.effect.signal',left,by,48,26,{...V.signalButton(d),icon:null,font:'small'});
+          LO.btn('lo.sp.effect.side',left+50,by,width-80,26,{...V.sideButton(d),font:'small'});
+        } else LO.btn('lo.sp.effect.signal',left,by,width-30,26,V.signalButton(d));
         LO.btn('lo.sp.effect.source',x,by,left-x-3,26,{cmd:'spl.effect',args:{source:!d.source},
           icon:d.source?'pMix':'studyCode',label:d.source?'CONTROLS':'SOURCE'});
       } else K.elide('lo.sp.effect.tip',x,by+13,left-x-3,field.message || 'Compare Dry and Effect',field.message?'recDk':'ink','small');

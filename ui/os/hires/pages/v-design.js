@@ -516,18 +516,19 @@ V.pixelView=(d,frame,x,y,w,h)=>{
   G.image(still.cv.canvas,x,y,w,h);
 
 };
-// Use one scale for both traces so changes in gain and delay stay visible.
+// Use one scale for all traces so changes in gain and delay stay visible.
 const envelopes=new WeakMap();
 V.effectScope=(d,x,y,w,h)=>{
-  const left=w<150?0:42, width=w-left-4, height=Math.floor((h-6)/2);
+  const rows=d.side ? 3 : 2, left=w<150?26:42, width=w-left-4, height=Math.floor((h-2)/rows)-2;
   G.fill(x,y,w,h,'well');
   const beat=width*d.samplesPerBeat/d.dry.length;
   for (let pos=beat;beat>=1 && pos<width;pos+=beat)
     G.fill(x+left+2+Math.round(pos),y+1,1,h-2,'wellLine');
   const full=Math.max(1,d.peak||0);
-  for (let row=0;row<2;row++) {
-    const channels=row ? d.wet : [d.dry], mid=y+2+Math.floor(height/2)+row*(height+2);
-    if (left) G.text(x+4,mid,row?'FX':'DRY','wellText','small');
+  for (let row=0;row<rows;row++) {
+    const out=row===rows-1, channels=out ? d.wet : [row && d.side || d.dry];
+    const mid=y+2+Math.floor(height/2)+row*(height+2);
+    if (left) G.text(x+4,mid,out?'FX':row?'B':'DRY','wellText','small');
     G.fill(x+left+2,mid,width,1,'wellLine');
     if (!channels) {
       G.text(x+left+5,mid,d.error?'CHECK LEVEL':'RENDERING','wellText','small');
@@ -544,7 +545,7 @@ V.effectScope=(d,x,y,w,h)=>{
     }
     for (let i=0;i<width;i++) {
       const dy=Math.round((height/2-1)*trace[i]/full);
-      if (dy) G.fill(x+left+2+i,mid-dy,1,2*dy,row?'amber':'opTABLE');
+      if (dy) G.fill(x+left+2+i,mid-dy,1,2*dy,out?'amber':row?'play':'opTABLE');
     }
   }
 };
@@ -556,6 +557,8 @@ V.effectSettings=d=>{
 };
 V.effectButton=(d,dry)=>({cmd:'spl.effect',args:{dry},label:dry?'DRY':'EFFECT',icon:'speaker',
   disabled:!dry && !d.wet,tip:dry?'Hear the test sound alone':'Hear the same sound through this effect'});
+V.sideButton=d=>({cmd:'spl.effect',args:{side:!d.side},label:d.side?'B HIT':'B OFF',on:!!d.side,icon:null,
+  tip:d.side?'Disconnect the test hit from Input B':'Send one hit to Input B half a second into the preview'});
 V.signalButton=d=>({cmd:'spl.effect',args:{hit:!d.hit},label:d.hit?'HIT':'BUZZ',icon:'right',
   tip:d.hit?'Try a steady buzz to hear changes in tone or level':'Try a short hit to hear echoes and resonance'});
 /** @template T
@@ -592,8 +595,10 @@ function effectPanel(r,d) {
   K.button('sp.effect',d?x+w-26:x,y,d?26:w,22,{cmd:'spl.effect',icon:d?'studyAgain':'pMix',
     label:d?'':'PREVIEW',primary:!d,tip:d?'Restore the script settings':'Preview the controls on a private DSP-88'});
   if (!d) return;
-  K.button('sp.effect.signal',x,y,84,22,V.signalButton(d));
-  K.label('sp.effect.bpm',x+88,y+11,w-118,d.bpm+' BPM','ink','small');
+  const dual=d.side!==undefined;
+  K.button('sp.effect.signal',x,y,dual?70:84,22,V.signalButton(d));
+  if (dual) K.button('sp.effect.side',x+74,y,w-104,22,V.sideButton(d));
+  else K.label('sp.effect.bpm',x+88,y+11,w-118,d.bpm+' BPM','ink','small');
   y+=28;
   V.effectScope(d,x,y,w,92); y+=97;
   const half=Math.floor((w-4)/2);

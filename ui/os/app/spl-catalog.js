@@ -571,6 +571,7 @@ window.S88App.splFiles = {
     "velocity"
   ],
   "effects": [
+    "duck",
     "echo",
     "folder",
     "lowpass",
@@ -922,6 +923,11 @@ window.S88App.splMetadata = {
     "section": "Edit",
     "icon": "vidAdjust",
     "about": "Start with this clip's settings. Try a change, then compare with Before."
+  },
+  "effects/duck": {
+    "title": "Duck",
+    "icon": "mixSidechain",
+    "about": "Hear the dip as B hits. Raise Release."
   },
   "effects/echo": {
     "title": "Echo",
