@@ -162,7 +162,7 @@ C.defs('arrange', [
     gen: () => ({}), run: (c, a) => {
       const ui = A.vid.ui();
       ui.view = A.vid.VIEWS.indexOf('TIMELINE'); ui.showMusic = true; ui.cue = -1;
-      ui.timelineStart = U.arrange.scroll; ui.scoreBars = view.gw / BW[U.arrange.zoom];
+      delete ui.timeBars; ui.timelineStart = U.arrange.scroll; ui.scoreBars = view.gw / BW[U.arrange.zoom];
       if (A.chart().state === 'STOPPED') ui.scrub = Math.max(0, a.step ?? Math.ceil(U.arrange.scroll * 16));
       Host.go('vid');
     } },

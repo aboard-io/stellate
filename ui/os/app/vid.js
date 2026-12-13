@@ -122,6 +122,29 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id: 'vid.showMusic', args: {}, label: 'MUSIC', icon: 'pSong', tip: 'Show the instruments above the picture channels. Line up a cue with a musical entrance.',
     on: () => !!vid.ui().showMusic, gen: () => ({}), run: () => { const ui = vid.ui(); ui.showMusic = !ui.showMusic; } },
   { id: 'vid.sel', args: { ch: 'int' }, label: 'A CHANNEL', noIcon: 'its strip', tip: (c, a) => 'Show the channel\'s card' + nth(a), on: (c, a) => vid.ui().sel === (a.ch | 0), gen: chGen, run: (c, a) => { vid.ui().sel = Host.clamp(a.ch | 0, 0, 3); } },
+  { id:'vid.layer',args:{ch:'int',slot:'int'},label:'PLACE SCENE',icon:'filmMotion',
+    tip:(c,a)=>'Use this picture throughout layer '+(a.ch+1)+' and keep its cuts and wipes',
+    when:(c,a)=>a.ch>=0 && a.ch<4 && a.slot>=0 && a.slot<vid.CLIP_SLOTS &&
+      (!!vid.clips(c.s)[a.slot] || A.motion.slotScene(c.s,a.slot)>=0),
+    whyNot:()=> 'Choose a scene with a picture', gen:()=>({ch:0,slot:0}),
+    run:(c,a)=>{
+      const k=vid.knobs(c.s,a.ch).slice(); k[5]=k[6]=k[7]=0;
+      const old=vid.chan(c.s,a.ch);
+      const ch={...old,gen:'CLIP',clip:a.slot,mute:0,fader:old.fader || 255,speed:64,loopA:0,loopB:0,ping:0,k};
+      vid.ui().sel=a.ch; vid.ui().cue=-1;
+      return vid.setOps(c.s,['channels',a.ch],ch);
+    } },
+  { id:'vid.timeZoom',args:{bars:'int'},label:'BARS IN VIEW',icon:'pVid',
+    tip:'Zoom around the selected cue or preview. Fit shows the whole sequence.',
+    when:(c,a)=>[0,8,16,32,64].includes(a.bars), whyNot:()=> 'Choose Fit, 8, 16, 32 or 64 bars',
+    gen:()=>({bars:16}), run:(c,a)=>{
+      const ui=vid.ui(), bar=ui.scrub!=null ? ui.scrub/16 : vid.cues(c.s)[ui.cue]?.bar ?? ui.timelineStart ?? 0;
+      ui.timeBars=a.bars;
+      ui.timelineStart=a.bars ? Math.max(0,Math.floor(bar-a.bars/2)) : 0;
+    } },
+  { id:'vid.timeMenu',args:{open:'fn?'},label:'ZOOM',icon:'caret',tip:'Choose how many bars to show',gen:()=>({}),run:(c,a)=>a.open?.() },
+  { id:'vid.scenes',args:{open:'fn?'},label:'SCENES',icon:'filmMotion',tip:'Open a picture or start a new scene',gen:()=>({}),run:(c,a)=>a.open?.() },
+  { id:'vid.more',args:{open:'fn?'},label:'MORE',icon:'caret',tip:'Clip storage, cue list, generator settings and broadcast tools',gen:()=>({}),run:(c,a)=>a.open?.() },
   { id: 'vid.view', args: { value: 'int' }, label: 'VID VIEW', noIcon: 'a choice', tip: (c, a) => a.value != null ? 'Show ' + vid.VIEWS[Host.clamp(a.value | 0, 0, NV - 1)] : 'What the right side shows',
     get: () => vid.ui().view | 0, gen: (c, r) => ({ value: rnd(r, NV) }), run: (c, a) => { vid.ui().view = Host.clamp(a.value | 0, 0, NV - 1); } },
   // TYPE CARTRIDGE 1 (43.13): in or out of the card's slot (the machine's, not the song's)

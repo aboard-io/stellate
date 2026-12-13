@@ -40,7 +40,7 @@ V.wipeScriptButton = (id,ch) => {
 // (MOVE: a channel moved whole is MOTION's CHANNEL, os/app/motion.js: moved, away from the middle, its size or facing you)
 const moved = (/** @type {Song} */ s, /** @type {number} */ i) => { const MA = window.S88App.motion; return !!MA && MA.moved(s, i); };
 // (its tab after MIX's: the sound's last page, then the picture's)
-const page = { key: 'vid', name: 'VID', icon: 'pVid', tip: 'The VSE-88: four channels of video, played by the tracks', draw };
+const page = { key: 'vid', name: 'VID', icon: 'pVid', tip: 'Make a picture, layer it over the music and time the transitions', draw };
 { const at = V.pages.findIndex(p => p.key === 'mix'); if (at >= 0) V.pages.splice(at + 1, 0, page); else V.add(page); }
  // (the picture and its channels are the song's, not a track's: no track list beside it)
 
@@ -50,7 +50,25 @@ const page = { key: 'vid', name: 'VID', icon: 'pVid', tip: 'The VSE-88: four cha
 /** @param {Rect} r */
 function draw(r) {
   const c = V.header(r, 'VID', 'pVid'), ui = vid.ui(), s = M.song;
-  K.seg('vid.view', r.x + r.w - 706, r.y + 4, 700, 18, Object.assign(bind('vid.view', {}), { opts: vid.VIEWS, col: 'amber', ink: 'black', font: 'small' }));
+  const topY=r.y+4, start=r.x+r.w-706;
+  const tabs = /** @type {[string,string,number][]} */ ([
+    ['TIMELINE','SEQUENCE',104],['PAINT','PAINT',76],['MOTION','MOTION',82],
+    ['SOLID','3D',58],['WIPES','WIPES',76],['CHANNELS','MIX',70]
+  ]);
+  let tx=start;
+  for (const [key,label,width] of tabs) {
+    const value=vid.VIEWS.indexOf(key);
+    K.button('vid.view.'+value,tx,topY,width,18,{cmd:'vid.view',args:{value},label,font:'ui',on:ui.view===value,col:'amber',ink:'ink'});
+    tx+=width+3;
+    if (key==='TIMELINE') {
+      K.menuButton('vid.scenes',tx,topY,96,18,{cmd:'vid.scenes',label:'SCENES',font:'ui',menuW:264,items:sceneMenu});
+      tx+=99;
+    }
+  }
+  const more = ['CLIPS','CUES','SOURCE','LIBRARY','SETUP','BLOCKS'];
+  const active = more.includes(vid.VIEWS[ui.view]);
+  K.menuButton('vid.more',tx,topY,start+700-tx,18,{cmd:'vid.more',label:active ? (ui.view===5 ? 'PLAYLIST' : ui.view===6 ? 'GENERATOR' : vid.VIEWS[ui.view]) : 'MORE',on:active,font:'small',menuW:214,
+    items:()=>more.map(key=>({cmd:'vid.view',args:{value:vid.VIEWS.indexOf(key)},label:key==='BLOCKS'?'BROADCAST PLAYLIST':key==='SOURCE'?'GENERATOR SETTINGS':key}))});
   if (!vid.ready() && vid.state !== 'NONE') vid.load();
   // BLOCKS: the box picked shows on the picture while its view is up (on the air, the channel's own)
   vid.syncPreview();
@@ -137,6 +155,36 @@ function timelineView(c, s) {
   cueStrip(ex, py - 2, ew, ph + 4, s);
   const ty = py + ph + 10; timeline(c.x + 6, ty, c.w - 12, c.y + c.h - 4 - ty, s);
 }
+/** @returns {MenuItem[]} */
+function sceneMenu() {
+  const ma=window.S88App.motion, s=M.song, items=/** @type {MenuItem[]} */([]);
+  const open=(/** @type {string} */ key)=>C.exec('vid.view',{value:vid.VIEWS.indexOf(key)});
+  const empty=Array.from({length:ma.core.MAX_SCENES},(_,i)=>i).find(i=>!ma.scene(s,i));
+  const slot=Array.from({length:vid.CLIP_SLOTS},(_,i)=>i).find(i=>!vid.clips(s)[i] && !ma.scenes(s).some((/** @type {MotionScene|null} */ sc)=>sc?.slot===i));
+  for (const kind of ['PAINT','MOTION','SOLID']) {
+    items.push({label:'NEW '+(kind==='SOLID'?'3D':kind),icon:'plus',disabled:slot==null || (kind!=='PAINT' && empty==null),
+      act:()=>{
+        if (kind==='PAINT') C.exec('paint.slot',{value:slot});
+        else {
+          C.exec('motion.scene',{value:empty});
+          C.exec('motion.new',{slot}); C.exec('motion.tab',{key:'SCENE'});
+          if (kind==='SOLID') C.exec('solid.lib',{on:0});
+        }
+        open(kind);
+      }});
+  }
+  ma.scenes(s).forEach((/** @type {MotionScene|null} */ sc, /** @type {number} */ index)=>{
+    if (!sc) return;
+    const solid=sc.shapes.some(sh=>ma.core.isSolid(sh.kind));
+    items.push({label:ma.sceneTitle(sc),hint:solid?'3D':'MOTION',icon:solid?'filmSolid':'filmMotion',
+      act:()=>openScene(vid.ui().sel,index,0)});
+  });
+  vid.clips(s).forEach((clip,k)=>{
+    if (clip) items.push({label:clip.name || 'PICTURE '+(k+1),hint:'PAINT',icon:'pencil',
+      act:()=>{C.exec('paint.slot',{value:k});open('PAINT');}});
+  });
+  return items;
+}
 /** @param {number} ch @param {number} index @param {number} at */
 function openScene(ch, index, at) {
   const scene = window.S88App.motion.scene(M.song, index);
@@ -151,8 +199,11 @@ function openScene(ch, index, at) {
 function timeline(x, y, w, h, s) {
   const ui = vid.ui(), LW = 96, gx = x + LW, gw = w - LW, cuesL = vid.cues(s);
   const starts = /** @type {number[]} */ ([]); let songEnd = 0; s.sections.forEach(q => { starts.push(songEnd); songEnd += q.bars * (q.repeat || 1); });
-  const end = Math.max(8, songEnd + (ui.scoreBars ? 8 : 0), ...cuesL.map(q => q.bar + 2));
-  const bw = ui.scoreBars ? gw / ui.scoreBars : Math.max(6, gw / end), vis = gw / bw;
+  // Hold the ruler still while an edit changes the last bar.
+  const trim = /** @type {any} */ (K.drag)?.videoTrim;
+  const end = trim?.end ?? Math.max(8, songEnd + (ui.scoreBars ? 8 : 0), ...cuesL.map(q => q.bar + 2));
+  const bars=ui.timeBars ?? ui.scoreBars;
+  const bw = bars ? gw / bars : Math.max(6, gw / end), vis = gw / bw;
   const b0 = ui.timelineStart = Host.clamp(ui.timelineStart || 0, 0, Math.max(0, end - vis)), bx = (/** @type {number} */ b) => gx + (b - b0) * bw, barAt = (/** @type {number} */ mx) => Math.max(0, Math.round((mx - gx) / bw + b0));
   G.fill(x, y, w, h, 'g2'); G.frame(x - 1, y - 1, w + 2, h + 2, 'black');
   // the ruler and the sections
@@ -213,17 +264,32 @@ function timeline(x, y, w, h, s) {
     const select = { ch: i };
     G.fill(x, ry, LW - 2, rowH, 'g3'); G.fill(x + 3, ry + 3, 18, rowH - 6, CHCOL[i]);
     K.label('vid.tl.n' + i, x + 3, ry + rowH / 2, 18, String(i + 1), 'white', 'ui', 'center');
-    K.region(x, ry, scene ? 23 : LW - 2, rowH, { id: 'vid.tl.ch' + i, cmd: 'vid.sel', args: select, tip: 'Select channel ' + (i + 1), click: () => { C.exec('vid.sel', select); ui.cue = -1; } });
+    K.region(x, ry, scene ? 23 : LW - 23, rowH, { id: 'vid.tl.ch' + i, cmd: 'vid.sel', args: select, tip: 'Select channel ' + (i + 1), click: () => { C.exec('vid.sel', select); ui.cue = -1; } });
     if (scene) {
-      K.button('vid.tl.edit' + i, x + 24, ry + (rowH - 20) / 2, LW - 28, 20, {
-        cmd: 'vid.view', args: { value: vid.VIEWS.indexOf(source) }, label: source, icon: solid ? 'filmSolid' : 'filmMotion', font: 'small',
+      K.button('vid.tl.edit' + i, x + 24, ry + (rowH - 20) / 2, LW - 47, 20, {
+        cmd: 'vid.view', args: { value: vid.VIEWS.indexOf(source) }, label: solid ? '3D' : 'MOTION', icon: null, font: 'small',
         tip: 'Edit ' + ma.sceneTitle(scene) + ' on channel ' + (i + 1),
         click: () => openScene(i, index, 0)
       });
-    } else K.elide('vid.tl.g' + i, x + 26, ry + rowH / 2, LW - 30, gen, ui.sel === i ? 'white' : 'g11', 'small');
+    } else K.elide('vid.tl.g' + i, x + 26, ry + rowH / 2, LW - 50, gen, ui.sel === i ? 'white' : 'g11', 'small');
+    K.menuButton('vid.tl.layer'+i,x+LW-22,ry+(rowH-20)/2,20,20,{cmd:'vid.scenes',label:'',icon:'caret',menuW:264,
+      tip:'Choose the picture for all of layer '+(i+1)+'. Keep its cuts and wipes.',
+      items:()=>{
+        const items=/** @type {MenuItem[]} */([]);
+        for (let slot=0;slot<vid.CLIP_SLOTS;slot++) {
+          const index=ma.slotScene(s,slot), sc=index<0?null:ma.scene(s,index), clip=vid.clips(s)[slot];
+          if (!sc && !clip) continue;
+          const solid=sc?.shapes.some((/** @type {MotionShape} */ sh)=>ma.core.isSolid(sh.kind));
+          items.push({cmd:'vid.layer',args:{ch:i,slot},label:sc?ma.sceneTitle(sc):clip?.name || 'PICTURE '+(slot+1),
+            hint:solid?'3D':sc?'MOTION':'PAINT',icon:solid?'filmSolid':sc?'filmMotion':'pencil'});
+        }
+        return items.concat(sceneMenu().slice(0,3));
+      }});
     G.fill(gx, ry, gw, rowH, 'g1');
     G.clip(gx, ry, gw, rowH);
-    for (const [a, b] of vid.spans(s, i, end)) {
+    const picture = cuesL.map((q,k)=>({q,k})).filter(({q})=>q.ch===i && q.do!=='WORDS');
+    const spans = vid.spans(s,i,end);
+    for (const [a, b] of spans) {
       const xa = bx(a), xb = bx(b);
       G.fill(xa, ry + 4, xb - xa, rowH - 8, /** @type {Colour} */ (CHCOL[i] + 'd'));
       G.fill(xa, ry + 4, xb - xa, 2, CHCOL[i]);
@@ -238,8 +304,11 @@ function timeline(x, y, w, h, s) {
       if (gen === 'CLIP') {
         const clip = vid.clips(s)[slot];
         const text = scene ? ma.sceneTitle(scene) + '   ' + scene.bars + (scene.bars === 1 ? ' BAR' : ' BARS') + (scene.loop ? '   LOOP' : '   HOLD') : clip?.name || 'EMPTY SLOT ' + (slot + 1);
-        const left = Math.max(gx + 4, xa + (a ? 30 : 5)), room = Math.min(gx + gw, xb) - left - 6;
-        if (room >= 24) K.elide('vid.tl.clip' + i + '.' + a, left, ry + rowH / 2, room, text, 'white', 'small');
+        const fadeIn = picture.find(({q})=>q.do==='WIPE IN' && q.bar===a)?.q;
+        const fadeOut = picture.find(({q})=>q.do==='WIPE OUT' && q.bar+(q.beats||4)/4===b)?.q;
+        const left = Math.max(gx+4,xa+18,fadeIn ? bx(a+(fadeIn.beats||4)/4)+4 : xa);
+        const right = Math.min(gx+gw-4,xb-18,fadeOut ? bx(fadeOut.bar)-6 : xb);
+        if (right-left>=24) K.elide('vid.tl.clip'+i+'.'+a,left,ry+rowH/2,right-left,text,'white','ui');
       }
     }
     cuesL.forEach((q, k) => { if (q.ch !== i) return; const xx = Math.round(bx(q.bar)), sel = (ui.cue | 0) === k;
@@ -252,12 +321,74 @@ function timeline(x, y, w, h, s) {
     });
     G.unclip();
     // a click: the cue under the pointer picked (and dragged), or a new one there; the wheel scrolls the bars
-    const cueNear = (/** @type {number} */ mx) => cuesL.findIndex(q => q.ch === i && Math.abs(bx(q.bar) - mx) < 7);
+    const cueNear = (/** @type {number} */ mx) => {
+      let closest = -1, distance = 9;
+      cuesL.forEach((q,k) => {
+        const dx = Math.abs(bx(q.bar)-mx);
+        if (q.ch === i && dx < distance) { closest = k; distance = dx; }
+      });
+      return closest;
+    };
     K.region(gx, ry, gw, rowH, { id: 'vid.tl.row' + i, cursor: 'finger', cmds: ['vid.cueAdd', 'vid.cueBar', 'vid.sel'], tip: 'Channel ' + (i + 1) + ': click to cut or wipe it in or out here, drag a cue to move it',
       wheel: d => { ui.timelineStart = b0 + d * 2; },
-      down: mx => { const k = cueNear(mx), d = /** @type {any} */ (K.drag); C.exec('vid.sel', { ch: i }); if (k >= 0) { ui.cue = k; if (d) d.cueK = k; return; }
-        const b = barAt(mx), on = vid.spans(s, i, end).some(([a, z]) => b >= a && b < z); C.exec('vid.cueAdd', { bar: b, ch: i, do: on ? 'WIPE OUT' : 'WIPE IN', wipe: ui.tryW || 0 }); },
-      move: mx => { const d = /** @type {any} */ (K.drag); if (d && d.cueK != null && d.moved) { const b = barAt(mx), q = vid.cues(M.song)[d.cueK]; if (q && q.bar !== b) { C.exec('vid.cueBar', { k: d.cueK, value: b }, { merge: 'tl.move:' + d.t0 }); d.cueK = vid.cues(M.song).findIndex(x => x.ch === q.ch && x.bar === b && x.do === q.do && (x.wipe | 0) === (q.wipe | 0)); ui.cue = d.cueK; } } } }); // (the cues are new after an edit: found again by what it is)
+      down: mx => {
+        const k = cueNear(mx), d = /** @type {any} */ (K.drag);
+        C.exec('vid.sel',{ch:i});
+        if (k >= 0) {
+          ui.cue = k;
+          if (d) d.videoTrim = {end,k,bar:cuesL[k].bar,lo:0,hi:999};
+          return;
+        }
+        const b = barAt(mx), on = spans.some(([a,z]) => b >= a && b < z);
+        C.exec('vid.cueAdd',{bar:b,ch:i,do:on ? 'WIPE OUT' : 'WIPE IN',wipe:ui.tryW || 0});
+      },
+      move: moveEdge });
+    // Give the visible ends their own targets. A wipe-out ends after its
+    // cue, so measure the drag relative to the grab, never the cue start.
+    spans.forEach(([a,b],j) => {
+      if (b<=a) return;
+      for (const left of [true,false]) {
+        const edge = left ? a : b, xx = Math.round(bx(edge));
+        if (xx<gx || xx>gx+gw) continue;
+        const hit = picture.find(({q})=>left ? /IN$/.test(q.do) && q.bar===a
+          : /OUT$/.test(q.do) && q.bar+(q.do==='WIPE OUT' ? (q.beats||4)/4 : 0)===b);
+        const bar = hit?.q.bar ?? edge;
+        const grip = Math.min(12,Math.floor((b-a)*bw/2));
+        if (grip<2) continue;
+        const x0 = left ? xx : xx-grip, cy = Math.round(ry+rowH/2);
+        G.fill(x0,cy-8,grip,16,'ink');
+        G.fill(x0+1,cy-7,grip-2,14,hit && ui.cue===hit.k ? 'amber' : 'g12');
+        if (grip>=7) for (const dy of [-4,0,4]) G.fill(x0+Math.floor(grip/2)-1,cy+dy-1,2,2,'ink');
+        const pad = Math.min(5,Math.floor(bw/3));
+        const hx = Math.max(gx,x0-(left ? pad : 3)), right = Math.min(gx+gw,x0+grip+(left ? 3 : pad));
+        K.region(hx,ry+2,right-hx,rowH-4,{id:'vid.tl.trim'+i+'.'+j+(left?'.in':'.out'),float:true,cursor:'ew',
+          cmds:['vid.cueBar','vid.cueAdd','vid.sel'],tip:'Drag to change the '+(left?'start':'end')+' by whole bars. The wipe keeps its length.',
+          down: () => {
+            C.exec('vid.sel',{ch:i}); ui.cue=hit?.k ?? -1;
+            const d=/** @type {any} */ (K.drag); if (!d) return;
+            const before=picture.filter(({q})=>q.bar<bar).at(-1)?.q.bar ?? -1;
+            const after=picture.find(({q})=>q.bar>bar)?.q.bar ?? 1000;
+            d.videoTrim={end,k:ui.cue,bar,lo:before+1,hi:after-1,left,channel:i};
+          },move:moveEdge});
+      }
+    });
+    /** @param {number} mx */
+    function moveEdge(mx) {
+      const d=/** @type {any} */ (K.drag), grab=d?.videoTrim;
+      if (!grab || !d.moved) return;
+      const value=Host.clamp(grab.bar+Math.round((mx-d.x0)/bw),grab.lo,grab.hi);
+      const merge='tl.move:'+d.t0;
+      if (grab.k<0) {
+        if (value===grab.bar || !C.when('vid.cueAdd',{})) return;
+        C.exec('vid.cueAdd',{bar:value,ch:i,do:grab.left?'CUT IN':'CUT OUT'},{merge});
+        grab.k=ui.cue;
+      } else {
+        const q=vid.cues(M.song)[grab.k];
+        if (!q || q.bar===value) return;
+        C.exec('vid.cueBar',{k:grab.k,value},{merge});
+        grab.k=ui.cue=vid.cues(M.song).findIndex(x=>x.ch===i && x.bar===value && x.do===q.do && x.wipe===q.wipe);
+      }
+    }
   });
   // under the rows: how to use it, and the bars' scroll
   const fy = r0 + 4 * (rowH + 2) + 4;
@@ -266,8 +397,17 @@ function timeline(x, y, w, h, s) {
     if (ph >= gx && ph < gx + gw) G.fill(ph, y, 1, fy - y - 6, preview == null ? 'rec' : 'white');
   }
   K.button('vid.tl.music', x + 2, fy, LW - 6, 18, { cmd: 'vid.showMusic', label: 'MUSIC' });
-  if (end <= vis) K.elide('vid.tl.how', gx, fy + 8, gw - 6, preview != null ? 'Clean frame. Smear and Stutter resume on exit. Note envelopes stay live.' : 'Click a row to change the picture. Drag a cue to move it. Open Motion or Solid to edit a scene.', 'g12', 'small');
-  if (end > vis) K.scrollbar('vid.tl.sb', gx, fy + 2, gw, K.SB(), { axis: 'x', pos: b0, view: vis, total: end, notch: 4, set: v => { ui.timelineStart = v; }, tip: 'Scroll the bars' });
+  const zoomX=x+w-84;
+  K.menuButton('vid.tl.zoom',zoomX,fy,84,18,{cmd:'vid.timeMenu',label:ui.timeBars ? ui.timeBars+' BARS' : 'ZOOM',font:'small',menuW:136,
+    items:()=>[8,16,32,64,0].map(bars=>({cmd:'vid.timeZoom',args:{bars},label:bars?bars+' BARS':'FIT'}))});
+  if (trim && trim.k>=0) {
+    const q=vid.cues(s)[trim.k];
+    if (q) {
+      const span=vid.spans(s,q.ch,end).find(([a,b])=>a===q.bar || b===q.bar+(q.do==='WIPE OUT'?(q.beats||4)/4:0));
+      K.label('vid.tl.length',gx,fy+8,gw-90,'BAR '+(q.bar+1)+(span?'    LENGTH '+(span[1]-span[0])+' BARS':''),'amber','ui');
+    }
+  } else if (end <= vis) K.elide('vid.tl.how', gx, fy + 8, gw - 90, preview != null ? 'Clean frame. Smear and Stutter resume on exit. Note envelopes stay live.' : 'Drag the dotted ends to trim. Click inside a layer to add a wipe.', 'g12', 'small');
+  if (!trim && end > vis) K.scrollbar('vid.tl.sb', gx, fy + 2, gw-90, K.SB(), { axis: 'x', pos: b0, view: vis, total: end, notch: 4, set: v => { ui.timelineStart = v; }, tip: 'Scroll the bars' });
 }
 // the picked cue's settings, beside the picture
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
@@ -295,7 +435,7 @@ function cueStrip(x, y, w, h, s) {
           openScene(ui.sel, index, at);
         } });
     }
-    K.label('vid.tl.open', x + 10, y + h - 14, w - 20, 'Choose a frame to pause and edit. Click a channel number to see its source.', 'ink', 'ui');
+    K.label('vid.tl.open', x + 10, y + h - 14, w - 20, 'Choose a frame to edit. Use the arrow on a layer to change its picture.', 'ink', 'ui');
     return;
   }
   if (!q) {
@@ -395,7 +535,7 @@ function card(i, x, y, w, h, s) {
   G.fill(x, y, w, h, 'g12'); G.frame(x, y, w, h, 'g8');
   const gen = vid.get(s, i, 'gen');
   K.label('vid.card', x + 8, y + 11, w - 120, 'CHANNEL ' + (i + 1) + ' · ' + gen, 'ink', 'title');
-  K.button('vid.source' + i, x + w - 104, y + 3, 98, 18, { cmd: 'vid.source', args: { ch: i }, label: 'SOURCE' });
+  K.button('vid.source' + i, x + w - 104, y + 3, 98, 18, { cmd: 'vid.source', args: { ch: i }, label: 'EDIT' });
   const cs = K.cols(x + 8, w - 16, ['1fr', '1fr'], 10), row = (/** @type {number} */ k) => y + 24 + k * 22;
   timing(s, i, String(i), cs, row(0));
   // MOVE: its place, size and turn are MOTION's (a channel moved whole: MOTION's CHANNEL), with everything else that moves

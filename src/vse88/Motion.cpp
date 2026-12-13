@@ -37,6 +37,7 @@ struct Scene {
   std::vector<SceneKey> cams;
   std::vector<SceneNote> notes;
   std::vector<SceneShape> shapes;
+  std::vector<uint8_t> legend;  // indexed rows along the bottom, independent of the camera
 };
 
 namespace {
@@ -459,6 +460,16 @@ std::shared_ptr<const Scene> sceneFrom(const int32_t *p, int n) {
     }
     sc->shapes.push_back(std::move(sh));
   }
+  // Optional KEY1 plane. Four palette indices per word, low byte first.
+  if (!bad && i < n) {
+    if (get() != 0x4b455931) return nullptr;
+    const int rows = count(96, 1);
+    if (n - i != rows * SW / 4) return nullptr;
+    for (; i < n; ++i) {
+      const uint32_t word = uint32_t(p[i]);
+      for (int shift = 0; shift < 32; shift += 8) sc->legend.push_back(uint8_t(word >> shift));
+    }
+  }
   if (bad || i != n) return nullptr;
   return sc;
 }
@@ -477,6 +488,11 @@ SceneDraw sceneDraw(const Scene &sc, int64_t T, const std::array<Clip, CLIP_SLOT
     const Place at = placeQ(sh, poseQ(sh, tt, sc.notes));
     const SceneDraw r = sh.kind >= FLAT_KINDS ? solidQ(px, zb, sh, at, cam) : flatQ(px, sh, at, clips, sc.slot);
     all.pixels += r.pixels, all.tris += r.tris, cost += r.cost;
+  }
+  if (!sc.legend.empty()) {
+    std::copy(sc.legend.begin(), sc.legend.end(), px + CLIP_PIXELS - sc.legend.size());
+    all.pixels += uint32_t(sc.legend.size());
+    cost += C_SHAPE + sc.legend.size() * C_SPRITE;
   }
   all.cost = uint32_t(std::min<uint64_t>(cost, UINT32_MAX));
   return all;

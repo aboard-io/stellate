@@ -10,7 +10,7 @@ const ABOUT = /** @type {Record<string, string>} */ ({ counterpoint: 'TWO TUNES 
   bass: 'BASS LINES UNDER CHORDS: THE ROOT, THE BEAT, ROOT AND FIFTH, THE CHORD\'S TONES, OCTAVES, LEADING IN, WALKING, OFF THE BEAT, AN ACID LINE.',
   drums: 'A GROOVE A FAMILY, EACH ON ONE OF THE KITS: FOUR ON THE FLOOR, THE BACKBEAT, THE HATS\' SHAPE, GHOST NOTES, SWING, HALF TIME, THE CLAVE, A BROKEN BEAT, A FILL.' });
 LO.add({ key: 'course', name: 'COURSES', icon: 'mCOURSE', tab: 'more', hi: null, tip: 'Courses: a craft a phase at a time, with an example, a task and a check',
-  views: [{ key: 'list', name: 'COURSES', covers: ['course.open', 'course.map', 'course.visit', 'course.resume', 'course.forget', 'course.next', 'course.back', 'course.hear', 'course.show', 'course.check', 'course.skip', 'course.stop', 'course.card', 'course.cantus', 'course.mend'] }],
+  views: [{ key: 'list', name: 'COURSES', covers: ['course.open', 'course.map', 'course.visit', 'course.mark', 'course.find', 'course.restore', 'course.resume', 'course.forget', 'course.next', 'course.back', 'course.hear', 'course.show', 'course.check', 'course.skip', 'course.stop', 'course.card', 'course.cantus', 'course.mend'] }],
   draw(r, p) {
     const b = LO.header(r, p, { title: 'COURSES' }), c = A.course(), w = LO.textW(b), R = /** @type {any[]} */ ([]);
     const para = (/** @type {string} */ s, /** @type {string | undefined} */ col = undefined) => G.wrap(s, w, 'small').forEach(l => R.push({ text: l, col }));
@@ -44,5 +44,8 @@ LO.PATHS['course.visit'] = OPEN.concat([['course.map', {}]]);
 LO.PATHS['course.back'] = LO.PATHS['course.forget'] = ON;
 LO.PATHS['course.resume'] = ON.concat([['course.stop', {}]]);
 LO.PATHS['course.mend'] = MOTIONS;
+LO.PATHS['course.find'] = MOTIONS;
+LO.PATHS['course.mark'] = MOTIONS;
+LO.PATHS['course.restore'] = OPEN.concat([['track.select',{t:1}],['note.edit',{i:0,l:4}]]);
 LO.PATHS['course.next'] = MOTIONS.concat([['course.mend', {}]]);
 })();

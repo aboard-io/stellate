@@ -9,6 +9,9 @@ const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, C = win
 const A = window.S88App, VP = A.vidParts, CH = [0, 1, 2, 3], SLOTS = VP.SLOTS, CHCOL = VP.CHCOL;
 const BL = () => V.channel; // (BLOCKS: os/hires/channel.js)
 LO.EXCLUDE = LO.EXCLUDE || {};
+LO.EXCLUDE['vid.scenes'] = 'The large scene menu opens Paint, Motion and 3D. Touch lists pictures in Channel.';
+LO.EXCLUDE['vid.more'] = 'The touch view menu already lists the additional video tools.';
+LO.EXCLUDE['vid.timeMenu'] = LO.EXCLUDE['vid.timeZoom'] = 'The wide Sequence ruler zooms. Touch uses the cue list.';
 LO.EXCLUDE['vid.view'] = "HI-RES's right-hand panel: LO-RES has its panels as views of its own (lo.view)";
 LO.EXCLUDE['vid.source'] = "HI-RES's SOURCE panel: LO-RES's CHANNEL view is the card and the source's page in one";
 LO.EXCLUDE['vid.boxPage'] = "HI-RES's pages of six tiles: LO-RES lists every box in one scrolling view";
@@ -73,6 +76,11 @@ function pictureRows(/** @type {number} */ w, /** @type {number} */ room) {
 function channelRows() {
   const s = M.song, i = vid.ui().sel | 0, a = { ch: i }, gen = vid.get(s, i, 'gen'), list = vid.knobList(s, i), pre = vid.PRESETS[gen] || [], env = !!vid.get(s, i, 'env.on');
   const rows = /** @type {any[]} */ ([chans(), { row: [pick('vid.gen', a, 'SOURCE'), btn('vid.random', a, pre.length ? 'RANDOM' : 'NEW SEED', 'dice')] }]);
+  const ma=window.S88App.motion;
+  for (const slot of SLOTS) {
+    const index=ma.slotScene(s,slot), scene=index>=0 && ma.scene(s,index), clip=vid.clips(s)[slot];
+    if (scene || clip) rows.push(btn('vid.layer',{ch:i,slot},'USE '+(scene?ma.sceneTitle(scene):clip?.name || 'PICTURE '+(slot+1)),scene?'filmMotion':'pencil'));
+  }
   const block=vid.layerBlock(s,i);
   if (block) rows.splice(1,0,{row:[{label:block.label},btn(block.cmd,a,block.action,'vidSolo',{tip:block.tip,on:false})]});
   for (let k = 0; k < pre.length; k += 4) rows.push({ row: pre.slice(k, k + 4).map((p, j) => btn('vid.preset', { ch: i, k: k + j }, p[0], null)) });
@@ -250,7 +258,7 @@ function blocksRows() {
 }
 const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
   ['pic', 'PICTURE', () => [], ['vid.full', 'vid.fader', 'vid.mute', 'vid.solo', 'vid.sel']],
-  ['chan', 'CHANNEL', channelRows, ['vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
+  ['chan', 'CHANNEL', channelRows, ['vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
     'motion.layer', 'vid.from', 'vid.env', 'vid.level', 'vid.trig', 'vid.a', 'vid.d', 'vid.s', 'vid.r']],
   ['setup', 'SETUP', setupRows, ['vid.fps', 'vid.wide', 'vid.screen', 'vid.aa', 'vid.pulse', 'vid.depth', 'vid.trails', 'vid.echo', 'vid.echoMix', 'vid.scan', 'vid.cart', 'vid.disk', 'vid.kara', 'vid.karaBars', 'vid.karaFrom', 'vid.karaSing', 'vid.render']],
   ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],

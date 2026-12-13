@@ -26,6 +26,15 @@
 - [x] Guide the first two sections in Arrange on both displays. Open an empty pattern, count its passes and offer a private copy for a variation. Verify selection and Undo.
 - [ ] Record the result of a first-time player completing a piece without coaching. Revise the steps where they hesitate.
 
+## Scenes, teaching tools and Loss Studio
+
+- [x] Open Video on Sequence. Choose a scene on each layer, zoom and drag visible handles to trim a span. Check that wipes and titles survive the edit.
+- [x] Label pie, bar, line and area charts on the video chip. Compare the preview and WebAssembly frame pixel for pixel.
+
+- [ ] [Make a film with scenes](SCENES-AND-LOSS.md#make-a-film-with-scenes). Build a scene collection independent of chip slots. Place, trim, layer, mangle and splice clips with SPL transitions. Keep broadcast scheduling separate.
+- [ ] [Teach beside the music](SCENES-AND-LOSS.md#teaching-tools-beside-the-music). Light the keyboard for sounding chords, show the circle of fifths in context and link notation to Counterpoint.
+- [ ] [Loss Studio](SCENES-AND-LOSS.md#loss-studio). Bus tracks to synchronized digital, tape and room loops. Control successive copies with SPL and LFOs, compare generations and print the result.
+
 ## Next release · Hear how it works
 
 - [x] Add exact durations and reusable phrase transformations. Keep editing separate from pure musical calculations.

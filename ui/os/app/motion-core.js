@@ -303,6 +303,52 @@ MO.COST = { fill: 1, edge: 2, corner: 32, sprite: 2, spriteMoved: 3, shape: 64 }
 MO.LIST_ID = 0x4D4F3031; // ('MO01')
 MO.LIMITS = { notes: 1024, polys: 512, corners: 128, verts: 2048, faces: 4096, faceN: 8, edges: 8192 };
 const I = (/** @type {unknown} */ v) => Math.round(+(/** @type {any} */ (v)) || 0);
+// Bake the chart key once, after expanding the solids. A stationary plane
+// keeps names legible through a spin without spending a slot per label.
+const KEY_PLANE = 0x4b455931;
+/** @param {MotionScene} sc */
+const chartLayout = sc => {
+  const charts = (sc.shapes || []).filter(sh => sh?.kind === 'CHART' && sh.keys?.length)
+    .sort((a,b) => a.keys[0].x-b.keys[0].x);
+  if (!charts.length || !MO.solid) return null;
+  const groups = charts.map(sh => {
+    const {style,items} = MO.solid.chart(sh);
+    return items.map((/** @type {{name:string,v:number}} */ item, /** @type {number} */ i) => ({
+      col: MO.solid.chartCol(sh.col, style === 'LINE' || style === 'AREA' ? 0 : i),
+      name: item.name || String(i+1), value: String(item.v)
+    }));
+  });
+  const labels = groups.flat();
+  if (!labels.length) return null;
+  const longest = Math.max(...labels.map(q => q.name.length+1+q.value.length));
+  const cols = Math.min(labels.length, Math.max(Math.ceil(labels.length/8),longest<=10 ? 4 : longest<=14 ? 3 : 2));
+  const w = Math.floor(320/cols), rows = Math.ceil(labels.length/cols);
+  const length=320*(rows*11+3);
+  return {length,groups,cols,w,rows};
+};
+MO.chartKey = (/** @type {MotionScene} */ sc) => {
+  const layout = chartLayout(sc); if (!layout) return null;
+  const {length,groups,cols,w,rows} = layout;
+  const px = new Uint8Array(length).fill(17);
+  px.fill(24,0,320);
+  // Pair two charts side by side when each fits half the key.
+  const paired = groups.length === 2 && cols%2 === 0 && groups.every(g => g.length <= rows*cols/2);
+  let index = 0;
+  groups.forEach((group,g) => group.forEach((/** @type {{name:string,value:string,col:number}} */ q, /** @type {number} */ j) => {
+    const k = paired ? Math.floor(j/(cols/2))*cols + g*cols/2 + j%(cols/2) : index++;
+    const x = (k%cols)*w+5, y = Math.floor(k/cols)*11+3;
+    const cap = Math.floor((w-16)/6);
+    const value = q.value.length <= cap-2 ? q.value : Number(q.value).toExponential(2);
+    const name = q.name.slice(0,Math.max(0,cap-1-value.length));
+    const text = (name+' '+value).trim().slice(0,cap);
+    for (let r=0;r<7;r++) px.fill(q.col,(y+r)*320+x,(y+r)*320+x+7);
+    for (const [a,b,c,d] of MO.strokes(text)) {
+      const cx = x+10+text.length*3-1;
+      R.walk(cx+a,y+3+b,cx+c,y+3+d,(/** @type {number} */ u, /** @type {number} */ v) => { px[v*320+u]=1; });
+    }
+  }));
+  return px;
+};
 // the list for a scene. o: notes (MO.unroll's), base (the slot's clip is under it)
 MO.encode = (sc, o = {}) => {
   const out = [MO.LIST_ID, MO.len(sc), sc.loop ? 1 : 0, sc.bg & 255, o.base ? 1 : 0, clamp(sc.slot | 0, 0, 7)];
@@ -333,6 +379,11 @@ MO.encode = (sc, o = {}) => {
     }
     const polys = kind === 5 ? [] : MO.local(sh).slice(0, MO.LIMITS.polys).map((/** @type {number[][]} */ p) => p.slice(0, MO.LIMITS.corners)); out.push(polys.length);
     for (const p of polys) { out.push(p.length); for (const q of p) out.push(clamp(Math.round(q[0] * 16), -32767, 32767), clamp(Math.round(q[1] * 16), -32767, 32767)); }
+  }
+  const legend = MO.chartKey(sc);
+  if (legend) {
+    out.push(KEY_PLANE,legend.length/MO.W);
+    for (let i=0;i<legend.length;i+=4) out.push(legend[i] | legend[i+1]<<8 | legend[i+2]<<16 | legend[i+3]<<24);
   }
   return Int32Array.from(out);
 };
@@ -372,6 +423,16 @@ MO.decode = ints => {
       sh.type={w,h,px:bytes.subarray(1024),ink:bytes.subarray(0,1024)};
     } else for (let k = count(Lm.polys); k > 0 && !bad; --k) { const p = []; for (let q = count(Lm.corners); q > 0 && !bad; --q) p.push([clamp(get(), -32767, 32767), clamp(get(), -32767, 32767)]); sh.polys.push(p); }
     L.shapes.push(sh);
+  }
+  if (!bad && i<n) {
+    if (get() !== KEY_PLANE) return null;
+    const size = count(96,1)*MO.W;
+    if (bad || n-i !== size/4) return null;
+    L.legend = new Uint8Array(size);
+    for (let k=0;k<size;k+=4) {
+      const word = get();
+      for (let j=0;j<4;j++) L.legend[k+j] = word >>> (8*j);
+    }
   }
   return bad || i !== n ? null : L;
 };
@@ -526,6 +587,11 @@ MO.drawList = (L, T, o = {}) => {
   const ctx = { cam: L.cams.length ? keyedQ(L.cams, [], tt, 0, 0) : null, z: null, sprite: (/** @type {number} */ k) => k === L.slot || !o.sprite ? null : o.sprite(k) };
   let px = 0, cost = 0, tris = 0;
   for (const sh of L.shapes) { const r = drawQ(bm, sh, placeQ(sh, poseQ(sh, tt, L.notes)), ctx); px += r.px; cost += r.cost; tris += r.tris; }
+  if (L.legend) {
+    bm.px.set(L.legend,bm.px.length-L.legend.length);
+    px += L.legend.length;
+    cost += MO.COST.shape + L.legend.length*MO.COST.sprite;
+  }
   return { px: bm.px, pixels: px, cost, tris };
 };
 // ======================================================================= the screen's own use
@@ -565,7 +631,8 @@ MO.place = (shape, pose) => {
 };
 // what a scene takes of the clip memory: the frame it is drawn into, and its own data (a shape 24 bytes, a point 4,
 // a key 20, a letter 1; a solid's mesh as solid-core.js counts it)
-MO.bytes = sc => MO.W * MO.H + 32 + (sc.shapes || []).reduce((/** @type {number} */ n, /** @type {MotionShape} */ sh) => n + 24 + ((sh.pts || []).length + (sh.path || []).length) * 4 + (sh.keys || []).length * 20 + String(sh.text || '').length
+MO.bytes = sc => MO.W * MO.H + 32 + (sc.shapes?.some((/** @type {MotionShape} */ sh)=>sh.kind==='CHART')
+  ? (chartLayout(sc)?.length || 0) : 0) + (sc.shapes || []).reduce((/** @type {number} */ n, /** @type {MotionShape} */ sh) => n + 24 + ((sh.pts || []).length + (sh.path || []).length) * 4 + (sh.keys || []).length * 20 + String(sh.text || '').length
   + (MO.isSolid(sh.kind) && MO.solid ? MO.solid.bytes(sh) : 0), 0) + (sc.camKeys || []).length * 24;
 // the frames a second a frame's cost leaves (the chip drops the rate, never the frame: 30, 15, 10 ...)
 MO.rate = (cost, budget, fps) => fps / Math.max(1, Math.ceil(cost / Math.max(1, budget)));

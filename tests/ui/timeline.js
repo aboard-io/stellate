@@ -123,6 +123,50 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'the song valid');
     } finally { V.setSong(start); vid.ui().view = 0; H.frames(1); }
   };
+  T['timeline: trim the visible wipe end, start and an uncut layer with one undo per drag'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, doc=window.S88Doc;
+    try {
+      await C.exec('song.init',{},{confirmed:true}); H.page('vid');
+      C.exec('vid.view',{value:11});
+      C.exec('vid.cueAdd',{ch:0,bar:1,do:'CUT IN'});
+      C.exec('vid.cueAdd',{ch:0,bar:5,do:'WIPE OUT',wipe:3});
+      C.exec('vid.cueBeats',{k:1,value:6});
+      C.exec('vid.cueWords',{bar:4,ch:0,value:'TITLE'});
+      C.exec('vid.timeZoom',{bars:8}); H.frames(2);
+      assert(H.hit('vid.scenes') && H.hit('vid.more') && !H.hit('vid.view.5'));
+      const row=H.hit('vid.tl.row0'), width=row.w/8;
+      const drag=(ch,side,bars)=>{
+        const grip=H.hit('vid.tl.trim'+ch+'.0.'+side); assert(grip,side);
+        const [x,y]=H.center(grip);
+        H.down(x,y); H.move(x+bars*width/2,y); H.frames(2);
+        H.move(x+bars*width,y); H.frames(2);
+        assert(H.texts.some(t=>t.s.includes('LENGTH ')));
+        H.up(x+bars*width,y); H.frames(2);
+      };
+      const before=V.clone(vid.cues(M.song)), h=doc.history.length;
+      const out=()=>vid.cues(M.song).find(q=>q.do==='WIPE OUT');
+      assert(Math.abs(H.hit('vid.tl.trim0.0.out').x-row.x-6.5*width)<18);
+      drag(0,'out',-2);
+      assert.deepStrictEqual([out().bar,out().beats,out().wipe],[3,6,3]);
+      assert.strictEqual(vid.cues(M.song).find(q=>q.do==='WORDS').bar,4);
+      assert.strictEqual(doc.history.length,h+1); V.undo(); H.frames(2);
+      assert.deepStrictEqual(vid.cues(M.song),before);
+      drag(0,'in',2); assert.strictEqual(vid.cues(M.song)[0].bar,3);
+      V.undo(); H.frames(2); assert.deepStrictEqual(vid.cues(M.song),before);
+      C.exec('vid.timeZoom',{bars:0}); H.frames(2);
+      const g=H.hit('vid.tl.trim1.0.out'), [x,y]=H.center(g);
+      H.drag(x,y,x-row.w/3,y); H.frames(2);
+      assert.strictEqual(vid.cues(M.song).filter(q=>q.ch===1).length,1);
+      V.undo(); assert.deepStrictEqual(vid.cues(M.song),before);
+      C.exec('motion.scene',{value:0}); C.exec('motion.new',{slot:3});
+      C.exec('solid.add',{kind:'CUBE'});
+      const prior=V.clone(vid.chan(M.song,0));
+      C.exec('vid.layer',{ch:0,slot:3}); H.frames(1);
+      assert(H.hit('vid.tl.edit0')); assert.strictEqual(vid.chan(M.song,0).clip,3);
+      assert.deepStrictEqual(vid.cues(M.song),before);
+      V.undo(); assert.deepStrictEqual(vid.chan(M.song,0),prior);
+    } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
+  };
   T['timeline: animated slots show their own frames, open at the chosen beat and leave cues alone'] = async () => {
     const start = V.clone(M.song), ma = window.S88App.motion;
     try {

@@ -78,17 +78,22 @@ T('a CHART: numbers read from words; each style\'s pieces closed and the right w
     for (const p of c.pieces) assert.deepStrictEqual(LIB.check({ v: p.v, f: p.f }), [], what);
     const sc = Object.assign(MO.defScene(), { shapes: [sh] }), L = MO.decode(MO.encode(sc));
     assert(L && L.shapes.length === c.pieces.length && L.shapes.every(q => q.kind === MO.CHIP_KINDS - 1), what + ': a solid a piece, of a kind the chip knows'); assert.strictEqual(MO.chipShapes(sc), c.pieces.length);
+    assert(L.legend.some(v=>v===1) && L.legend.includes(SO.chartCol(sh.col,0)), 'label text and swatch');
+    assert.strictEqual(MO.decode(MO.encode(sc).slice(0,-1)),null,'refuse an incomplete key');
     const cols = SO.pieces(sh).filter((q, i) => c.pieces[i].k >= 0).map(q => SO.ramp(q.col));
     if (chart === 'PIE' || chart === 'BARS') assert.strictEqual(new Set(cols).size, cols.length, what + ': a row of the palette a slice');
     const m = SO.mesh(sh), r = MO.render(sc, 0); assert(m.tris > 20 && m.tris < 600 && m.v.every(q => Math.hypot(...q) <= 1.0001), what + ': ' + m.tris + ' triangles, in the ball');
     assert(r.pixels > 2000 && r.tris > 10 && r.cost > r.tris * SO.COST.tri && r.cost < 200000, what + ': drawn ' + JSON.stringify({ px: r.pixels, tris: r.tris, cost: r.cost }));
-    assert.strictEqual(MO.bytes(sc), 64000 + 32 + 24 + 20 + SO.bytes(sh)); assert(SO.bytes(sh) > c.pieces.length * 100, 'its pieces in the clip memory');
+    assert.strictEqual(MO.bytes(sc), 64000 + 32 + 24 + 20 + SO.bytes(sh) + L.legend.length); assert(SO.bytes(sh) > c.pieces.length * 100, 'its pieces in the clip memory');
   }
   // GROW: keys of g 0, 500, 1000 over a bar: at 0 a bar chart is its floor alone; half way, half its bars; then whole
   const sh = MO.defShape('CHART', { chart: 'BARS', data: '4 6 8 5', w: 160, keys: [Object.assign(MO.defKey(0), { g: 0 }), Object.assign(MO.defKey(8), { g: 500 }), Object.assign(MO.defKey(16), { g: 1000 })] }), sc = Object.assign(MO.defScene(), { shapes: [sh] });
   const ps = SO.pieces(sh); assert.deepStrictEqual(ps.map(p => p.keys.map(k => k.s)), [[100, 100, 100], [0, 100, 100], [0, 100, 100], [0, 0, 100], [0, 0, 100]], 'the floor whole; the bars in turn');
   const f0 = MO.render(sc, 0), f8 = MO.render(sc, 8), f16 = MO.render(sc, 16); assert(f0.pixels < f8.pixels && f8.pixels < f16.pixels, 'it grows: ' + [f0.pixels, f8.pixels, f16.pixels]);
-  assert(f0.tris > 0 && f0.px.every(v => v === 0 || (v >= 16 && v < 32)), 'at 0 the floor alone, in the greys'); assert(f8.px.some(v => v >= 32), 'then bars in colour');
+  const legend = MO.chartKey(sc);
+  assert.deepStrictEqual(f0.px.slice(-legend.length),legend);
+  assert.deepStrictEqual(f16.px.slice(-legend.length),legend,'stable through growth');
+  assert(f0.tris > 0 && f0.px.slice(0,-legend.length).every(v => v === 0 || (v >= 16 && v < 32)), 'at 0 the floor alone, in the greys'); assert(f8.px.slice(0,-legend.length).some(v => v >= 32), 'then bars in colour');
   assert.deepStrictEqual([SO.growAt(sh, 0), SO.growAt(sh, 4), SO.growAt(sh, 12), SO.growAt(sh, 99)], [0, 250, 750, 1000]);
 });
 console.log('\n' + n + ' passed');

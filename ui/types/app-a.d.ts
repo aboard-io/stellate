@@ -120,7 +120,7 @@ interface LibClip {
 }
 /** VID's state (U.vid): the channel whose card shows, the view, WIPES' family, page and cue, FULL, BLOCKS' box, the clip slot,
  *  the library's film and its FRAMES */
-type VidUi = NonNullable<UiState['vid']> & { libN?: number; boxPg?: number; tryW?: number; wipePer?:number; showMusic?: boolean; scrub?: number; scoreBars?: number; timelineStart?: number };
+type VidUi = NonNullable<UiState['vid']> & { libN?: number; boxPg?: number; tryW?: number; wipePer?:number; showMusic?: boolean; scrub?: number; scoreBars?: number; timeBars?: number; timelineStart?: number };
 /** a word sung: its text and its syllables' notes, where each sits in it */
 interface VidWord { text: string; parts: { n: Note; from: number; len: number }[] }
 /** a karaoke line: its text and its syllables (step, length, where in the text) */
