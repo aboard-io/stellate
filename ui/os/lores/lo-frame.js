@@ -169,6 +169,7 @@ function transport() {
     }
     LO.btn('lo.t.stop', 34, y, 30, h, { cmd: 'transport.stop', label: '' });
     LO.btn('lo.t.undo', W - 64, y, 30, h, { cmd: 'edit.undo', label: '' });
+    if (window.S88App.help.arrangeGoal()?.undo) G.frame(W-64,y,30,h,'amber',2);
     LO.btn('lo.t.end', W - 32, y, 30, h, { cmd: 'tutorial.stop', label: '', icon: 'windowClose' });
     return;
   }

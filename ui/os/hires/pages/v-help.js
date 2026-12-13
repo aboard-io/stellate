@@ -266,9 +266,11 @@ V.tutorialFocus=(y,w,top)=>{
   const notes=H.noteGoal(), steps=H.stepGoal(), goal=H.drumGoal(), ready=H.stepReady(), color=ready?'plus':'amber';
   const tool=H.noteTool();
   const ids=s?.cmds || [s?.cmd];
-  const arrange=!top && U.page==='arrange' && !s?.focus ? V.arrangeFocus : undefined;
+  const undo=H.arrangeGoal()?.undo;
+  const arrange=!undo && !top && U.page==='arrange' && !s?.focus ? V.arrangeFocus : undefined;
   const target=s && !K.dialog && !U.lo?.sheet && (arrange?.rect || K.hits.find(h=>{
     if (h.y<top || h.y+h.h>y+(top?4:0) || h.id.startsWith('tut.')) return false;
+    if (undo) return h.cmd==='edit.undo';
     if (tool) return h.id===tool.focus;
     if (steps) return h.id===steps.focus;
     if (goal) return h.id===(!top?'dg.grid':U.lo.page?'lo.n.pgL':U.lo.dtool?'lo.n.tool':
@@ -295,7 +297,7 @@ V.tutorialFocus=(y,w,top)=>{
     if (arrange && arrange.bottom<y) G.fill(arrange.right,arrange.bottom,w-arrange.right,y-arrange.bottom,'black');
     G.alpha(1); G.frame(x,ty,tw,h,color);
     const mark=label && V.stepPointer;
-    let path=mark ? [(mark.x-x)/tw,(mark.y-ty)/h,(mark.x-x)/tw,(mark.y+mark.dy-ty)/h] : s?.pointer;
+    let path=mark ? [(mark.x-x)/tw,(mark.y-ty)/h,(mark.x-x)/tw,(mark.y+mark.dy-ty)/h] : undo ? [.5,.5] : s?.pointer;
     if (!tool && notes && !ready && grid && s?.focus==='roll.grid') {
       const rh=grid.height, py=notes.pitch!=null && grid.row?.(notes.pitch);
       const start=grid.x+(notes.edge!=null ? notes.edge*grid.step-Math.min(3,grid.step/5) : (notes.first-.5)*grid.step);
@@ -367,8 +369,9 @@ V.tutorialStrip = (y, w) => {
   if (s) K.button('tut.skip', bx - 4 - bw, y, bw, 30, { cmd: 'tutorial.skip', label:ready?'NEXT':'SKIP', icon:null, primary:ready });
   else K.button('tut.save', bx - 4 - bw, y, bw, 30, { cmd: 'file.saveAs', args: { checkName: true }, label: 'SAVE AS', icon: null, font: 'small', primary: true });
   const tx = 176, tw = bx - 4 - bw - 8 - tx;
-  const lines=G.wrap(ready?(s?.done || 'Done. Choose Next when you are ready.'):(U.help.mistake?U.help.mistake+' ':'')+text,tw,'ui');
-  K.elide('tut.step',tx,y+(lines.length>1?7:15),tw,lines[0],ready?'plus':U.help.mistake || notes?.repair?'amber':'white','ui');
+  const mistake=H.arrangeGoal()?.hint || U.help.mistake;
+  const lines=G.wrap(ready?(s?.done || 'Done. Choose Next when you are ready.'):(mistake?mistake+' ':'')+text,tw,'ui');
+  K.elide('tut.step',tx,y+(lines.length>1?7:15),tw,lines[0],ready?'plus':mistake || notes?.repair?'amber':'white','ui');
   if (lines.length>1) K.elide('tut.more',tx,y+23,tw,lines.slice(1).join(' '),'white','ui');
   return true;
 };

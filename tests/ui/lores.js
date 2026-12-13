@@ -117,7 +117,10 @@ module.exports = (H, assert) => {
       step(); row('4 PAD'); draw();
       next(); assert.strictEqual(U.help.step,5);
       step(); tapId('lo.ar.g0'); tapId('lo.np.2'); tapId('lo.np.OK');
-      step(); tapId('lo.ar.copy');
+      step(); tapId('lo.ar.ghost');
+      assert(!help.stepReady());
+      assert(H.texts.some(t=>t.s.includes('Repeat shares')));
+      tapId('lo.t.undo'); step(); tapId('lo.ar.copy');
       step(); row('REST');
       step(); row('LOOP');
       next(); assert.strictEqual(U.help.step,9);

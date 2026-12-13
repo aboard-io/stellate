@@ -41,6 +41,7 @@ interface HelpApi {
   noteTool(): {focus:string;hint:string}|null;
   noteGoal(): {count:number;total:number;first:number;last:number;pitch?:number;edge?:number;hint:string;repair:boolean}|null;
   noteScroll(start:number,visible:number):number;
+  arrangeGoal(): {ready:boolean;hint:string;undo?:boolean}|null;
   stepReady():boolean;
   guideBar():number|undefined;
   clipTarget(s:HelpStep): {k:number; need:'trim'|'place'|'mirror'|'bypass'|'restore'|'dissolve'|null} | null;

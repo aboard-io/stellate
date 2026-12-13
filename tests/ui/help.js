@@ -408,10 +408,30 @@ module.exports = (H, assert) => {
           H.clickId('tut.skip'); H.frames(1);
           continue;
         }
+        if (id==='section.copy' || id==='section.ghost' || id==='section.append') {
+          const repeat=id==='section.copy', k=Number(args.k || 0);
+          C.exec(repeat?'section.ghost':'section.copy',{k}); H.frames(2);
+          assert(!A.help.stepReady());
+          assert(A.help.arrangeGoal().undo);
+          C.exec('section.bars',{k,bars:M.song.sections[k].bars+1});
+          assert(!A.help.arrangeGoal().undo,'do not point to undo for an unrelated edit');
+          C.exec('edit.undo'); H.frames(1);
+          assert(A.help.arrangeGoal().undo);
+          assert(H.texts.some(line=>line.s.includes(repeat?'Repeat shares':'Copy made')),t.key+' explains sharing');
+          C.exec('edit.undo'); H.frames(2);
+          assert(!A.help.stepReady() && !A.help.arrangeGoal().hint);
+          C.exec('section.select',{k});
+        }
         assert.ok(C.when(id, args), t.key + ' step ' + (i + 1) + ' (' + s.text + '): ' + id + ' cannot run now');
         const r = C.exec(id, args, { confirmed: true }); if (r && typeof r.then === 'function') await r; H.frames(1);
         lints(t.key + ' step ' + (i + 1));
         assert(A.help.stepReady() && U.help.step===i,t.key+' step '+(i+1));
+        if (A.help.arrangeGoal()) {
+          C.exec('edit.undo'); H.frames(1);
+          assert(!A.help.stepReady(),id+' reopens after undo');
+          C.exec('edit.redo'); H.frames(1);
+          assert(A.help.stepReady(),id+' follows redo');
+        }
         H.clickId('tut.skip'); H.frames(1);
       }
       assert.strictEqual(A.help.step(), null, t.key + ': every step done');

@@ -47,6 +47,7 @@ let draft=null;
 /** @param {HelpTutorial} t */
 function start(t) {
   framed='';
+  arrangement=null; copied=null;
   if (A.course()) C.exec('course.stop',{});
   if (A.lessonStop) A.lessonStop();
   Object.assign(U.help,{tut:t.key,step:0,started:Host.now(),ready:false,mistake:''});
@@ -54,7 +55,7 @@ function start(t) {
   if (t.page) Host.go(t.page);
 }
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, stepReady:()=>false,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, stepReady:()=>false,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -185,9 +186,69 @@ H.noteScroll=(start,visible)=>{
   if (first-1>=start && last<=start+visible) return start;
   return Math.floor((first-1+last-visible)/2);
 };
+// The same buttons can add a repeat, a new scene or a copy. Capture the
+// starting order before the first attempt. Watchers run before dispatch, so
+// the actual scene links decide whether the step survived Undo or Redo.
+const inserts=['section.ghost','section.copy','section.add','section.append'];
+/** @type {{step:HelpStep, order:string[], action:string, matches:boolean, at:number, scene?:string}|null} */
+let arrangement=null;
+/** @type {{step:HelpStep, index:number}|null} */
+let copied=null;
+/** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
+function watchInsert(s,id,args) {
+  if (!s.cmd || !inserts.includes(s.cmd) || !inserts.includes(id)) return false;
+  const song=window.S88.song;
+  if (!arrangement || arrangement.step!==s || song.sections.length===arrangement.order.length) {
+    const at=id==='section.append'?song.sections.length:1+(id==='section.add'?U.arrange.at:args.k);
+    const scene=id==='section.append'?song.scenes[args.i]?.id:song.sections[at-1]?.scene;
+    arrangement={step:s,order:song.sections.map(sec=>sec.scene),action:id,matches:meets(s,id,args),at,scene};
+  }
+  U.help.started=Host.now();
+  U.help.mistake='';
+  return true;
+}
+H.arrangeGoal=()=>{
+  const s=H.step(), song=window.S88.song;
+  if (!s) return null;
+  const {k,t,p,bars}=s.args || {};
+  if (typeof k==='number') {
+    if (s.cmd==='cell.copyNotes' && typeof t==='number' && copied?.step===s) {
+      const index=window.S88Edits.sceneOf(song,k)?.pats[t];
+      return {ready:index===copied.index && A.patternPlaces(song,t,index).length===1,hint:''};
+    }
+    if (s.cmd==='section.bars' && typeof bars==='number')
+      return {ready:song.sections[k]?.bars===bars,hint:''};
+    if (s.cmd==='cell.set' && typeof t==='number' && typeof p==='number' && s.args?.alone==null)
+      return {ready:window.S88Edits.sceneOf(song,k)?.pats[t]===p,hint:''};
+  }
+  if (!arrangement || arrangement.step!==s) return null;
+  const {order,action,matches,at,scene}=arrangement;
+  const count=song.sections.length-order.length;
+  if (!count) return {ready:false,hint:''};
+  const history=window.S88Doc.history;
+  const undo=history[history.length-1]?.ops.some(op=>op.op==='splice' && op.path[0]==='sections' &&
+    op.path.length===1 && op.items.length===1 && !op.n && (count>1 || op.at===at));
+  if (count<0) return {ready:false,hint:'A section is missing.'};
+  if (count>1) return {ready:false,undo,hint:undo?'Extra sections. Undo the last addition.':'Remove the extra sections.'};
+  const inserted=song.sections[at]?.scene;
+  const linked=action==='section.ghost' || action==='section.append';
+  const inPlace=order.every((id,k)=>song.sections[k+(k>=at?1:0)]?.scene===id);
+  if (matches && inPlace && inserted && (linked?inserted===scene:!order.includes(inserted)))
+    return {ready:true,hint:''};
+  const hint=action===s.cmd ? 'Check which scene you chose.' :
+    action==='section.ghost' ? 'Repeat shares the scene.' :
+    action==='section.copy' ? 'Copy made a new scene.' :
+    action==='section.add' ? 'New scene took the current parts.' :
+    'Add reused an existing scene.';
+  if (!undo) return {ready:false,hint:inPlace ? 'Check the extra section at '+(at+1)+'.' : 'Check the order of the scenes.'};
+  if (action===s.cmd && s.miss) return {ready:false,undo,hint:/undo/i.test(s.miss)?s.miss:'Undo. '+s.miss};
+  return {ready:false,undo,hint:hint+' Undo.'};
+};
 H.stepReady=()=>{
   // Watchers see commands before dispatch. Read the resulting pattern so
   // moving a note, changing parts and Undo all update the lesson.
+  const arrange=H.arrangeGoal();
+  if (arrange) return arrange.ready;
   const part=H.step()?.part;
   if (part?.check) {
     const goal=H.noteGoal();
@@ -264,6 +325,7 @@ const meets = (s, id, args) => {
 C.watchers.push((id, args) => {
   const s=H.step();
   if (!s || id.startsWith('tutorial.')) return;
+  if (watchInsert(s,id,args)) return;
   if (s.part?.check) {
     if (id==='note.add' || id==='note.edit') {
       U.help.started=Host.now();
@@ -310,6 +372,7 @@ C.watchers.push((id, args) => {
       : s.miss || 'Check your selection.';
     return;
   }
+  if (id==='cell.copyNotes') copied={step:s,index:window.S88.song.tracks[args.t].patterns.length};
   if (id === 'song.init') {
     // The first eight bars and the names of two-bar sections should both be visible.
     U.arrange.view = 0; U.arrange.at = 0; U.arrange.scroll = 0; U.arrange.zoom = A.arrangeParts.BW.length - 1;
@@ -340,9 +403,9 @@ C.defs('global', [
       H.load(); Host.go('help');
     } },
   { id: 'tutorial.stop', args: {}, label: 'STOP THE TUTORIAL', icon: 'del', tip: 'Put the tutorial away (your song stays as it is)',
-    when: () => !!U.help.tut, gen: () => ({}), run: () => { draft=null; U.help.tut = ''; U.help.step = 0; U.help.ready=false; U.help.mistake=''; } },
+    when: () => !!U.help.tut, gen: () => ({}), run: () => { draft=null; arrangement=null; copied=null; U.help.tut = ''; U.help.step = 0; U.help.ready=false; U.help.mistake=''; } },
   { id: 'tutorial.skip', needs: () => (H.step() || !H.tuts.length ? null : ['tutorial.start', { key: H.tuts[0].key }]), args: {}, label: () => H.stepReady()?'NEXT':'SKIP', icon: 'right', tip: () => H.stepReady()?'Continue to the next step':'Skip this step',
-    when: () => !!H.step(), gen: () => ({}), run: () => { U.help.step++; U.help.started=Host.now(); U.help.ready=false; U.help.mistake=''; } },
+    when: () => !!H.step(), gen: () => ({}), run: () => { arrangement=null; copied=null; U.help.step++; U.help.started=Host.now(); U.help.ready=false; U.help.mistake=''; } },
 ]);
 C.defs('help', [
   { id: 'help.chapter', args: { ch: 'str' }, label: (c, a) => a.ch ? H.titleOf(String(a.ch)) : 'A CHAPTER',
