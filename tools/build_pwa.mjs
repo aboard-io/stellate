@@ -80,6 +80,11 @@ for (const rel of files) {
 const sw = fs.readFileSync(path.join(UI, 'sw.js'), 'utf8');
 hash.update(sw);
 const version = hash.digest('hex').slice(0, 16);
+// Stamp the page after hashing the template. The running studio can now
+// compare its own build with the one that took control in the background.
+const shell=generated.get('index.html').toString().replace('data-build="dev"', 'data-build="'+version+'"');
+if (!shell.includes('data-build="'+version+'"')) throw Error('Missing build marker in index.html');
+fs.writeFileSync(path.join(OUT,'index.html'),shell);
 const assets = ['./', ...files.filter(f => !f.startsWith('cards/')).filter(f => !bundled.has(f))]; // (a card, THE GM CARD's 9 MB, is fetched when it is put in, then kept: not installed with the rest)
 const out = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")
   .replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)

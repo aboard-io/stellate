@@ -15,24 +15,40 @@ try {
     const paths = performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname);
     return {
       scripts: [...document.scripts].filter(s=>s.src).length,
-      tables: paths.filter(path=>path.endsWith('/tables.wav')).length,
-      bytes: (await S88.tableBytes()).byteLength,
-      sets: S88.TABLE_ROM.length,
+      heavy: paths.filter(path=>/\.wav$|vse88|dmaos-|\/video\//.test(path)),
       ms: Math.round(performance.now()),
     };
   });
   assert.ok(start.scripts<16,'Check for a return to serial loading');
-  assert.equal(start.tables,1);
-  assert.ok(start.bytes>0 && start.sets>3,'Shared ROM was transferred or failed to decode');
+  assert.deepEqual(start.heavy,[],'Acid should start without video, sound banks or desktop code');
   await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,null,{timeout:90000});
   await context.setOffline(true);
   await page.reload({waitUntil:'commit'});
   await page.waitForSelector('#acid');
+  await page.goto(url+'?studio=pulse');
+  await page.waitForSelector('#pulse #swing');
+  await page.goto(url+'?studio=acid');
+  await page.waitForSelector('#acid #full');
+  // The first handoff installs the rest of the editor. Its sound banks
+  // and both displays should then work offline alongside the studios.
+  await context.setOffline(false);
   await page.locator('#full').tap();
   await page.waitForFunction(()=>!S88BootScreen.showing() && S88V.U.lo.tab==='notes');
-  await page.goto(url+'?lores=0',{waitUntil:'commit'});
-  await page.waitForFunction(()=>window.S88V?.ready);
-  assert.deepEqual(await page.evaluate(()=>[S88Boot.failed().length,S88V.U.lo.on?1:0]),[0,0]);
+  const editor=await page.evaluate(async()=>({
+    tables:performance.getEntriesByType('resource').filter(e=>new URL(e.name).pathname.endsWith('/tables.wav')).length,
+    bytes:(await S88.tableBytes()).byteLength, sets:S88.TABLE_ROM.length
+  }));
+  assert.equal(editor.tables,1);
+  assert.ok(editor.bytes>0 && editor.sets>3,'Shared ROM was transferred or failed to decode');
+  await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js'),null,{timeout:90000});
+  await context.setOffline(true);
+  for (const mode of [1,0]) {
+    await page.goto(url+'?lores='+mode,{waitUntil:'commit'});
+    await page.waitForFunction(()=>window.S88V?.ready);
+    await page.evaluate(async()=>{await S88V.ready; S88BootScreen.input();});
+    await page.waitForFunction(()=>!S88BootScreen.showing() && S88K.hits.length);
+    assert.deepEqual(await page.evaluate(()=>[S88Boot.failed().length,S88V.U.lo.on?1:0]),[0,mode]);
+  }
   assert.deepEqual(errors,[]);
-  console.log('Web release starts online and offline',start);
+  console.log('Web release starts online and offline',start,editor);
 } finally { await browser.close(); }

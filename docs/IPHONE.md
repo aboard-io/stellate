@@ -12,6 +12,10 @@ the [native app and Audio Unit](#2-the-xcode-way-an-ios-app-and-an-audio-unit).
 2. Choose **Share → Add to Home Screen**, then tap **Add**.
 3. Open the new icon. Let the first download finish before going offline.
 
+### Update a studio
+
+If an older copy opens, leave it online while the new files download. Save your work and reopen it once. In recent versions **Files** shows the current build. When a new build is ready, a down arrow appears on **Files**. Stop playback, then choose **Files → Update and reopen**. The studio saves the draft on this device and restores your selected section. Reloading clears Undo history. If the draft cannot be stored, use **Save** before closing.
+
 ### Make a loop in Acid
 
 Acid opens on the song. Tap a section to see its three parts. Tap **303 A**,

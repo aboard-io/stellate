@@ -83,6 +83,34 @@ window.studioReady=(async () => {
       if (Number.isInteger(pos.s)&&pos.s>=0&&pos.s<16) s=pos.s;
     }
   } catch {}
+  const build=document.documentElement.dataset.build;
+  let updateReady=false;
+  if (window.top===window && build && build!=='dev' && 'serviceWorker' in navigator) {
+    const workers=navigator.serviceWorker;
+    const identify=()=>workers.controller?.postMessage('stellate.build');
+    workers.addEventListener('message',e=>{
+      if (e.source!==workers.controller || e.data?.type!=='stellate.build') return;
+      const available=e.data.version!==build;
+      if (available && !updateReady && !message) notice('Update ready in Files');
+      updateReady=available;
+      dirty=true;
+    });
+    workers.addEventListener('controllerchange',identify);
+    identify();
+    // A home-screen app can resume the same document for days.
+    document.addEventListener('visibilitychange',()=>{
+      if (document.hidden) return;
+      identify();
+      workers.getRegistration().then(reg=>reg?.update()).catch(()=>{});
+    });
+  }
+  function updateStudio() {
+    if (!updateReady || A.playing() || record || saving || resetting) return;
+    persist();
+    if (!storage) return notice('Draft unavailable. Use Save first.');
+    remember();
+    location.reload();
+  }
   function pin() {
     A.selectTrack(t);
     A.U.page='notes';
@@ -236,7 +264,7 @@ window.studioReady=(async () => {
     try {
       const family=new RegExp('^'+spec.title+'( [0-9]+)*$');
       files=(await window.S88L.api('listSongs')).filter(x=>family.test(x.name)).sort((a,b)=>b.modified-a.modified);
-      message=files.length?'Choose a saved copy':'Save a copy first';
+      message=files.length?'Choose a saved copy':'No saved copies yet';
     } catch { message='Could not read Files'; }
     dirty=true;
   }
@@ -316,7 +344,7 @@ window.studioReady=(async () => {
       btn('open','Files',()=>{
         if (panel==='files') {panel='';message='';surface.reveal('section'+index());}
         else browse();
-      },panel==='files')],34);
+      },panel==='files',false,updateReady?{icon:'down',tip:'Files, update ready'}:{})],34);
     const now=sounding();
     const editing=(record?'Rec ':'Edit ')+(index()+1)+' of '+M.song.sections.length+(expanded?' / '+partLabel():'');
     const position=now<0?M.song.sections.reduce((a,p)=>a+p.bars,0)+' bars':
@@ -456,6 +484,13 @@ window.studioReady=(async () => {
       btn('add-'+d.type,d.type,()=>{C.exec('mangle.add',{type:d.type});surface.closePicker();},false,false,{icon:surface.mangleIcon(d.type)})),2);
   }
   function fileList() {
+    if (updateReady) {
+      const busy=A.playing() || record || saving || resetting;
+      text(!storage?'Use Save before reopening the app.':saving?'Wait for Save to finish.':
+        busy?'Stop playback before updating.':'Your draft will reopen. Undo history ends.');
+      row([btn('update','Update and reopen',updateStudio,null,busy || !storage,{icon:'down',primary:true})]);
+    }
+    if (build && build!=='dev') text('Build '+build.slice(0,8));
     if (!source) grid(files.map((f,i)=>btn('file'+i,f.name,()=>inspect(f))),2);
     else {
       row([btn('replace','Open as draft',()=>reset(source)),btn('back','Back',()=>browse())]);

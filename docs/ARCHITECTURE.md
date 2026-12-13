@@ -27,8 +27,17 @@ the display and audio recovery.
 
 Build with `node tools/build_pwa.mjs build/pages`, then serve that directory
 on localhost. Run `node tests/pwa-startup.mjs http://localhost:8107/` with
-the server's port. It checks script count, the shared download, decoded
-tables, and both displays after the browser goes offline.
+the server's port. A fresh studio installation caches Acid and Pulse. The
+first handoff to the full editor needs a connection. The test checks both
+studios offline, then the shared wavetable download and both editor displays
+offline after handoff.
+
+Run `node tests/pwa-update.mjs build/pages` to serve two releases locally.
+The page and worker share a build identifier. The studio compares its
+stamp with the active worker after a change of controller or a return from
+the background. Files offers a reload only once installation succeeds.
+The test checks playback, an unavailable draft store and offline recovery
+of the selected section.
 
 ## Reuse across hosts
 

@@ -39,6 +39,12 @@ self.addEventListener('activate', e => {
   })());
 });
 
+// Only the worker controlling the page answers. A download still in
+// progress (or one that failed) must never prompt a player to reload.
+self.addEventListener('message', e => {
+  if (e.data==='stellate.build') e.source?.postMessage({type:'stellate.build',version:VERSION});
+});
+
 self.addEventListener('fetch', e => {
   const r = e.request, url = new URL(r.url);
   if (r.method !== 'GET' || url.origin !== self.location.origin) return;
