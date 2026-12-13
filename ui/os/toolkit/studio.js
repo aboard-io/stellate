@@ -274,13 +274,13 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   }
   // The selected section stays in the middle of a moving five-button
   // window. The play marker belongs to the sounding section, even mid-cue.
-  function sectionBar(count,current,playing,choose,add,copy) {
+  function sectionBar(count,current,playing,choose,add,copy,repeat) {
     if (count===1) {
-      // The only section is already visible. Share its row with Add and Copy.
-      for (const [i,o] of [add,copy].entries()) {
-        const x=216+i*51;
-        K.button(o.id,x,y-44,48,40,{...o,label:'',iconSize:24});
-        mirror(o.id,x,48,40,o,y-44);
+      // The only section shares a row with the three insertion actions.
+      for (const [i,o] of [add,copy,repeat].entries()) {
+        const x=189+i*43;
+        K.button(o.id,x,y-44,40,40,{...o,label:'',iconSize:24});
+        mirror(o.id,x,40,40,o,y-44);
       }
       return;
     }
@@ -293,8 +293,8 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     });
     const wide=count<=2;
     const top=y;
-    row([...tabs,{...add,label:wide?add.label:'Add',width:wide?108:52},
-      {...copy,label:wide?copy.label:'Copy',width:wide?114:60}]);
+    row([...tabs,...[add,copy,repeat].map((o,i)=>({...o,label:wide?['Add','Copy','Repeat'][i]:'',
+      width:wide?76:38,iconSize:wide?12:24,font:'small'}))]);
     if (playing>=first && playing<first+tabs.length) {
       const hit=K.hits.find(h=>h.id==='jump'+playing);
       if (hit) G.fill(hit.x+4,top+27,hit.w-8,4,'amber');
@@ -359,13 +359,13 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     return open;
   }
   function stepChoices(id,steps,set) {
-    if (stepLengths) grid(stepLengths.map(n=>btn(id+n,String(n),()=>set(n),n===steps)),4);
+    if (stepLengths) grid(stepLengths.filter(n=>id==='lengthSteps'||n<=64).map(n=>btn(id+n,String(n),()=>set(n),n===steps)),4);
   }
   function loopLength({id,name,unit,steps,linked,link,parent,set,initial=undefined,reset,amount}) {
     const drum=id==='drumLength';
-    const less=btn(drum?'shorterPad':id+'Less','-',()=>set(steps-1),null,steps<=1,{width:42,tip:'Shorten '+name+' loop'});
+    const less=btn(drum?'shorterPad':id+'Less','-',()=>set(steps-1),null,steps<=1||steps>64,{width:42,tip:'Shorten '+name+' loop'});
     const more=btn(drum?'longerPad':id+'More','+',()=>set(steps+1),null,steps>=64,{width:42,tip:'Lengthen '+name+' loop'});
-    const follow=btn(drum?'followKit':id+'Follow',link,()=>set(linked?steps:0),linked,false,{width:55,tip:'Follow '+parent+' length'});
+    const follow=btn(drum?'followKit':id+'Follow',link,()=>set(linked?Math.min(steps,64):0),linked,false,{width:55,tip:'Follow '+parent+' length'});
     const count=steps+' '+(steps===1?'step':unit);
     const choose=btn(id,reset?count:name+' / '+count,()=>togglePicker(id),choice===id,false,{font:'small',tip:name+' / '+count});
     if (reset) {
@@ -422,8 +422,21 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       });
     }),4,40);
   }
-  function steps({len,noteAt,padLabel,selected,pos,press,onlyHits=false}) {
-    grid(Array.from({length:len},(_,i)=>{
+  function steps({len,noteAt,padLabel,selected,pos,press,onlyHits=false,at=0,go}) {
+    // Keep every step address absolute while paging through long parts.
+    const span=len>64?32:len, start=Math.floor(at/span)*span;
+    if(len>64) {
+      const pages=Math.ceil(len/span);
+      row(Array.from({length:pages},(_,n)=>{
+        const first=n*span, last=Math.min(len,first+span);
+        return btn('stepPage'+n,pages>4?String(n+1):(first+1)+'-'+last,()=>go(first),first===start,false,{
+          tip:'Steps '+(first+1)+' to '+last,face:pos!=null && pos>=first && pos<last?'amber':undefined,font:'small'
+        });
+      }));
+      text('Steps '+(start+1)+' to '+Math.min(start+span,len)+' of '+len);
+    }
+    grid(Array.from({length:Math.min(len-start,span)},(_,j)=>{
+      const i=start+j;
       const n=noteAt(i), name=n?(padLabel||window.S88Chords.noteName(n.n,M.song)):'Rest';
       const flags=n?[!padLabel&&n.g&&'Slide',n.a&&'Accent',!padLabel&&n.l>1&&'Tie'].filter(Boolean):[];
       return btn('step'+i,n&&!padLabel?name:String(i+1),()=>press(i),!!n,onlyHits&&!n,{
@@ -434,7 +447,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   }
   // The same pattern miniature opens a section or imports its patterns.
   function section(id,label,click,active,parts,pos,transition,disabled=false,detail='',compact=false) {
-    const top=y, w=compact?100:142, plot=compact?104:160, tip=label+(detail?', '+detail:'')+(transition?' / '+transition:'');
+    const top=y, w=compact?100:142, plot=compact?77:160, tip=label+(detail?', '+detail:'')+(transition?' / '+transition:'');
     mirror(id,5,w+4+plot,40,{label,tip,click,on:active,disabled},top);
     y+=44;
     if (top+40<offset || top>offset+G.H) return;

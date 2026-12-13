@@ -9,7 +9,7 @@ let studio = {
   voice: "ACID BOX",
   kit: "BOOM",
   sectionBars: [1, 2, 4, 8, 12, 16, 24, 32],
-  stepLengths: [4, 8, 12, 15, 16, 24, 32, 64],
+  stepLengths: [4, 8, 12, 15, 16, 24, 32, 64, 96, 128, 192, 256],
   parts: [part(1, "303 A"), part(2, "303 B"), part(0, "808")],
   pads: [padbutton(0, "Kick"), padbutton(1, "Snare"), padbutton(2, "Clap"), padbutton(3, "Hat"),
          padbutton(4, "Open"), padbutton(5, "Tom"), padbutton(6, "Rim"), padbutton(7, "Cowbell")],

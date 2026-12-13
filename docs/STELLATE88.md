@@ -109,7 +109,7 @@ track's own sound, k its sound k).
 ### Pattern and note
 
 ```
-pattern = { name, len (1..64 steps), padSteps?: [0..64], notes: [note], lane: { dst, vals: [len] }, subs?: [...] }   // subs: section 19
+pattern = { name, len (1..256 steps), padSteps?: [0..64], notes: [note], lane: { dst, vals: [len] }, subs?: [...] }   // subs: section 19
 note    = { s, n, l, v, p, c, r, o, g, a }
 ```
 On a drum track, each of the eight entries in `padSteps` sets the loop length of one pad.

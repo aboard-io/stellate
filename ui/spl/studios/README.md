@@ -194,8 +194,8 @@ Import `use "studio"` and build a map named `studio`. The [library](../libraries
 | `title` | A distinct name for your saves, up to seven capitals and digits, starting with a letter. |
 | `voice`, `kit` | Factory names from Sound. Omit the voice for a drum-only studio. |
 | `sectionBars` | Optional list of one to eight different whole numbers from 1 to 256. Sets the shortcuts for section duration in bars. |
-| `stepLengths` | Optional list of one to eight different whole numbers from 1 to 64. Parts, individual drums and recorded moves share these shortcuts. The plus and minus buttons still cover the full range. |
-| `parts` | Include `part(0, "Drums")` for the kit. Tracks 1 and 2 are optional mono voices. The first listed part opens on launch. Use `part(track, label)` for 16 steps or `looppart(track, label, steps)` to choose a starting length. |
+| `stepLengths` | Optional list of one to twelve different whole numbers from 1 to 256. Individual drums and recorded moves use the shortcuts up to 64. The plus and minus buttons still cover the full range. |
+| `parts` | Include `part(0, "Drums")` for the kit. Tracks 1 and 2 are optional mono voices. The first listed part opens on launch. Use `part(track, label)` for 16 steps or `looppart(track, label, steps)` to choose a starting length from 1 to 256 steps. |
 | `sends` | Use `sendbar(slot, label)` for up to three effect sends. Slots 0, 1 and 2 start as Echo, Ensemble and Hall. |
 | `pads` | One to eight controls. Use `padbutton(number, label)` to follow the kit or `looppad(number, label, steps)` for an independent 1–64 step loop. Drum slots run from 0 to 7. The first button starts selected. |
 | `tools` | Include `stepbutton("hit", "Hit")` to enter hits. Add `accent` and `velocity` to edit them. Optional `mute` and `solo` buttons affect the selected drum across all sections. You can solo several drums. Mute takes priority. Add `stepbutton("length", "Steps")` to let players choose a separate loop length for each drum in a section. |

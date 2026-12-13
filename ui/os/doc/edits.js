@@ -377,7 +377,7 @@ E.setLaneLength = (s,t,p,j,steps) => {
   const sketch=stretchSketch(lane,len);
   const next=sketch||{...lane,vals:fit(all,len)};
   if (steps) next.steps=steps; else delete next.steps;
-  if (!sketch && steps && all.length>len) next.tail=all.slice(len,64); else delete next.tail;
+  if (!sketch && steps && all.length>len) next.tail=all.slice(len,256); else delete next.tail;
   return [O.set(LP(t,p).concat(j),next)];
 };
 E.setLaneVals = (s, t, p, j, vals) => O.equal(s.tracks[t].patterns[p].lanes[j].vals, vals) ? [] : [O.set(LP(t, p).concat(j, 'vals'), vals)];

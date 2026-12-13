@@ -87,7 +87,10 @@ window.studioReady=(async () => {
     },3000);
     dirty=true;
   }
-  const index=()=>Math.max(0,M.song.sections.findIndex(x=>x.scene===selected));
+  // A scene may occur more than once. Keep the position as well as its
+  // identity so a repeat can be launched, removed or moved on its own.
+  let slot=0;
+  const index=()=>M.song.sections[slot]?.scene===selected?slot:Math.max(0,M.song.sections.findIndex(x=>x.scene===selected));
   const partLabel=(track=t)=>spec.parts.find(o=>o.track===track).label;
   let sourceTrack=t, savedParts=false, readId=0;
   const current=()=>E.sceneOf(M.song,index());
@@ -95,13 +98,22 @@ window.studioReady=(async () => {
   const rests=new Map();
   const restKey=i=>[selected,t,current().pats[t],i].join('/');
   const pattern=()=>M.song.tracks[t].patterns[current().pats[t]];
-  const sounding=()=>A.playing()?A.sectionOfScene(A.playingScene()):-1;
+  const sounding=()=>{
+    if(!A.playing()) return -1;
+    const reported=M.status?.section;
+    if(reported>=0 && M.song.sections[reported]?.scene===M.song.scenes[A.playingScene()]?.id) return reported;
+    if(M.transport?.mode==='SONG') {
+      const at=A.sectionAtBar((M.transport.posSteps||0)/16);
+      if(at>=0 && M.song.sections[at].scene===M.song.scenes[A.playingScene()]?.id) return at;
+    }
+    return A.sectionOfScene(A.playingScene());
+  };
   const cursor=()=>sounding()===index()?A.playStep(t):null;
   const elapsed=(track,pat,step)=>step==null?null:(M.trackState?.[track]?.pass||0)*pat.len+step;
   if (draft) try {
     const pos=JSON.parse(localStorage.getItem(positionKey));
     if (pos && M.song.sections.some(x=>x.scene===pos.selected)) {
-      selected=pos.selected;
+      selected=pos.selected;slot=pos.slot??0;
       t=tracks.includes(pos.t)?pos.t:pos.bass===false?0:first;
       expanded=pos.expanded??!pos.arranging;
       if (spec.pads.some(x=>x.pad===pos.pad)) pad=pos.pad;
@@ -162,7 +174,7 @@ window.studioReady=(async () => {
     A.U.roll.editCell={k:index(),t,p:current().pats[t],existing:true};
   }
   function focusSection() {
-    selected=current().id;
+    slot=index();selected=current().id;
     A.U.arrange.at=index();
     if (!A.playing()) Doc.dispatch(E.sceneNow(M.song,E.sceneIndex(M.song,selected)),{history:false,label:'FOCUS'});
     pin();
@@ -183,7 +195,7 @@ window.studioReady=(async () => {
   document.addEventListener('visibilitychange',()=>{if(document.hidden) persist();});
   function remember() {
     if (lesson) return;
-    const pos=JSON.stringify({selected,t,s,pad,expanded,rests:[...rests]});
+    const pos=JSON.stringify({selected,slot:index(),t,s,pad,expanded,rests:[...rests]});
     if (!storage||pos===lastPosition) return;
     try { localStorage.setItem(positionKey,pos); lastPosition=pos; } catch {}
   }
@@ -204,10 +216,11 @@ window.studioReady=(async () => {
   // The selected scene is local to the studio. Keep it with the edit so
   // undoing a deletion can find the original, even in the middle of a song.
   const sectionEdits=new WeakMap();
-  function editSections(ops,label,next) {
+  function editSections(ops,label,after) {
+    const before=index();
     if (!Doc.dispatch(ops,{label})) return false;
-    sectionEdits.set(Doc.history.at(-1),{before:selected,after:next});
-    selected=next;
+    sectionEdits.set(Doc.history.at(-1),{before,after});
+    slot=after;selected=M.song.sections[slot].scene;
     panel=''; surface.closePicker();
     surface.reveal('section'+index());
     focusSection();
@@ -218,8 +231,9 @@ window.studioReady=(async () => {
     disarm();
     const edit=sectionEdits.get((redo?Doc.future:Doc.history).at(-1));
     if (redo) A.redo(); else A.undo();
-    if (edit && selected===(redo?edit.before:edit.after)) {
-      selected=redo?edit.after:edit.before;
+    if (edit) {
+      slot=redo?edit.after:edit.before;
+      selected=M.song.sections[slot].scene;
       panel=''; surface.closePicker();
       surface.reveal('section'+index());
     }
@@ -228,7 +242,7 @@ window.studioReady=(async () => {
   function select(i,keepPart=false) {
     disarm();
     const same=i===index();
-    selected=M.song.sections[i].scene;
+    selected=M.song.sections[i].scene;slot=i;
     if (!keepPart) expanded=false;
     panel=''; surface.closePicker();
     focusSection();
@@ -236,11 +250,12 @@ window.studioReady=(async () => {
     surface.reveal('section'+i);
     pin();
   }
-  const room = () => E.sceneRoom(M.song) && M.song.sections.length<512 &&
+  const sceneRoom = () => E.sceneRoom(M.song) &&
     tracks.every(t=>M.song.tracks[t].patterns.length<E.PATTERNS_MAX);
-  function insertPart(source,k) {
-    if (!room()) return;
-    const song = M.song, at = index()+1;
+  const room=()=>M.song.sections.length<512 && sceneRoom();
+  function insertPart(source,k,unlink=false) {
+    if (!sceneRoom() || (!unlink && M.song.sections.length>=512)) return;
+    const song = M.song, at = unlink?k:index()+1;
     const scene = O.clone(E.sceneOf(song,index()));
     scene.id = E.newSceneId(song);
     let number = song.scenes.length+1;
@@ -253,21 +268,31 @@ window.studioReady=(async () => {
       p.name = scene.name;
       return O.insert(['tracks',t,'patterns'],scene.pats[t],p);
     });
-    ops.push(O.insert(['scenes'],song.scenes.length,scene),...E.addSection(song,at,scene.id,(source||song).sections[k].bars));
-    if (!editSections(ops,'ADD SECTION',scene.id)) message='Could not add section';
+    ops.push(O.insert(['scenes'],song.scenes.length,scene));
+    if (unlink) ops.push(O.set(['sections',k,'scene'],scene.id));
+    else ops.push(...E.addSection(song,at,scene.id,(source||song).sections[k].bars));
+    if (!editSections(ops,unlink?'UNLINK PATTERNS':'ADD SECTION',at)) message='Could not edit section';
+  }
+  function repeatSection(from) {
+    const at=index()+1, source=M.song.sections[from];
+    if(!source || M.song.sections.length>=512) return;
+    editSections(E.addSection(M.song,at,source.scene,source.bars),'REPEAT SECTION',at);
   }
   function remove() {
     // Release the private patterns too. Undo restores all tracks and the
     // scene together, even when it came before later patterns on disk.
     const song = M.song, scene = E.sceneOf(song,index()), ops = [];
+    const k=index(), next=Math.min(k,song.sections.length-2);
+    if (E.sceneSections(song,k).length>1) {
+      editSections(E.removeSection(song,k),'REMOVE REPEAT',next);
+      return;
+    }
     for (const t of tracks) {
       if (!song.scenes.some(x=>x!==scene && x.pats[t]===scene.pats[t]))
         ops.push(...E.deletePattern(song,t,scene.pats[t]));
     }
     ops.push(...E.deleteScene(song,E.sceneIndex(song,scene.id)));
-    const k = index();
-    const next=song.sections[k+1] || song.sections[k-1];
-    if (next && !editSections(ops,'REMOVE SECTION',next.scene)) message='Could not remove section';
+    if (next>=0 && !editSections(ops,'REMOVE SECTION',next)) message='Could not remove section';
   };
 
   // SPL chooses the controls. The same destination table as Notes
@@ -338,8 +363,7 @@ window.studioReady=(async () => {
       if (disk.samples.length || song.media?.length || window.S88Schema.validate(song).length ||
           song.tracks[0].mode!==3 || !song.sections.length ||
           (!legacy && song.tracks[0].kit[0].name!==spec.firstPad) ||
-          new Set(song.sections.map(x=>x.scene)).size!==song.sections.length ||
-          active.some(t=>new Set(song.sections.map((_,i)=>E.sceneOf(song,i).pats[t])).size!==song.sections.length ||
+          active.some(t=>new Set(song.scenes.map(sc=>sc.pats[t])).size!==song.scenes.length ||
             t && (song.tracks[t].mode!==1 || song.tracks[t].patch.name!==spec.voice)) ||
           song.tracks.some((tr,i)=>!active.includes(i)&&tr.patterns.some(p=>p.notes.length)))
         throw Error('Open in Files');
@@ -357,7 +381,7 @@ window.studioReady=(async () => {
       document.body.append(status);
       await install(song);
       rests.clear();
-      selected=M.song.sections[0].scene;
+      selected=M.song.sections[0].scene;slot=0;
       t=first; tool='hit'; pad=spec.pads[0].pad; s=chord=0; expanded=true;
       panel='';surface.closePicker(); surface.root.scrollTop=0;
       focusSection();
@@ -640,10 +664,12 @@ window.studioReady=(async () => {
       const prog=A.progOfScene(song,E.sceneOf(song,i));
       users[song.progs.indexOf(prog)].push(i+1);
     });
-    const k=E.sceneIndex(song,selected), shared=users[p].length>1;
+    const k=E.sceneIndex(song,selected), linked=E.sceneSections(song,index());
+    const shared=users[p].length>linked.length;
     const scope=list=>list.length===1?'Section '+list[0]:'Sections '+list.join(', ');
     text('Chord edits affect '+scope(users[p])+'.');
-    if (shared) {
+    if (linked.length>1) text('Unlink the patterns first to change just this section.');
+    if (shared && linked.length===1) {
       const full=song.progs.length>=64;
       row([btn('splitChords','Separate chords for section '+(index()+1),()=>{
         const copy=A.copyProg(song,p);
@@ -830,7 +856,14 @@ window.studioReady=(async () => {
       if (pattern()!==pat) return;
     }
     surface.closePicker();
-    C.exec('pattern.len',{value});
+    const song=M.song, k=index(), unit=M._internal.DIV_STEPS[song.tracks[t].div??1]||1;
+    const bars=Math.ceil(value*unit/16);
+    if (value>pat.len && bars>song.sections[k].bars) {
+      const ops=E.setPatternLength(song,t,current().pats[t],value);
+      ops.push(O.set(['sections',k,'bars'],bars));
+      Doc.dispatch(ops,{label:'LENGTHEN PART AND SECTION'});
+      notice('Section '+(k+1)+' now lasts '+bars+' bars');
+    } else C.exec('pattern.len',{value});
     s=Math.min(s,pattern().len-1);
   }
   const padLabel=o=>o.pad===7&&M.song.tracks[0].kit[7].name==='CLUB RIDE'?'Ride':o.label;
@@ -900,7 +933,7 @@ window.studioReady=(async () => {
       btn('solo','Solo',()=>C.exec('track.solo',{t}),!!M.song.tracks[t].solo,false,
         {width:65,icon:'mixSolo',help:'Listen to '+partLabel()+' alone. Tap again to hear the mix.'})],38);
     if (open) {
-      text('Section '+(index()+1)+' / '+partLabel()+'. Use - or + for 1 to 64 steps.');
+      text('Section '+(index()+1)+' / '+partLabel()+'. Use - or + for 1 to '+max+' steps.');
       surface.stepChoices('lengthSteps',len,resizePart);
       cycleFit();
       text('Shorter loops hide notes. Lengthen to hear them again.');
@@ -936,7 +969,7 @@ window.studioReady=(async () => {
   }
   function stepGrid(len,tick,noteAt) {
     const pos=tick==null?null:tick%len;
-    surface.steps({len,noteAt,padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
+    surface.steps({len,noteAt,at:Math.min(s,len-1),go:first=>{s=first;},padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
       selected:t||tool==='velocity'?s:-1,pos,onlyHits:!t&&tool!=='hit',press:i=>{
         if (!t) {
           if (lesson) lesson.touched=true;
@@ -1174,7 +1207,21 @@ window.studioReady=(async () => {
       btn('blank','Add section',()=>insertPart(null,k),null,full,
         {icon:'plus',primary:true,tip:'Add an empty section after section '+(k+1)}),
       btn('copy','Copy section',()=>insertPart(M.song,k),null,full,
-        {icon:'dup',tip:'Copy section '+(k+1)+' with independent patterns'}));
+        {icon:'dup',tip:'Copy section '+(k+1)+' with independent patterns'}),
+      btn('repeatSection','Repeat',()=>M.song.sections.length===1?repeatSection(k):surface.togglePicker('repeatSection'),
+        surface.picked('repeatSection'),M.song.sections.length>=512,{icon:'link',tip:'Repeat an existing section here with linked patterns'}));
+    if(surface.picked('repeatSection')) {
+      text('Repeat after '+(k+1)+'. Edits change every linked section.');
+      grid(M.song.sections.map((part,i)=>btn('repeatFrom'+i,String(i+1),()=>repeatSection(i),i===k,false,
+        {tip:'Repeat section '+(i+1)+' after '+(k+1)})),6);
+    }
+    const uses=E.sceneSections(M.song,k);
+    if(uses.length>1) {
+      const others=uses.filter(i=>i!==k).map(i=>i+1);
+      const linked=others.length>4?others.length+' other sections':'section'+(others.length===1?' ':'s ')+others.join(', ');
+      row([btn('unlinkPatterns','Unlink from '+linked,()=>insertPart(M.song,k,true),null,!sceneRoom(),
+        {icon:'dup',font:'small',help:'Give section '+(k+1)+' its own patterns. Chords stay shared.'})]);
+    }
   }
   function song() {
     if (lesson) return lessonBody();
@@ -1187,18 +1234,21 @@ window.studioReady=(async () => {
     if(panel==='harmony') harmony();
     if (!expanded) text(parts.length===1?spec.hints.start:spec.hints.song);
     let start=1;
+    const firstUse=new Map();
     parts.forEach((part,i)=>{
       const active=i===k;
       const bars=part.bars*(part.repeat||1);
       const range=bars===1?'Bar '+start:'Bars '+start+' - '+(start+bars-1);
       const tr=part.transition, name=tr?.title || tr?.mode;
-      surface.section('section'+i,'Section '+(i+1),()=>select(i),active,
+      if (!firstUse.has(part.scene)) firstUse.set(part.scene,i);
+      const first=firstUse.get(part.scene);
+      surface.section('section'+i,'Section '+(i+1)+(first<i?' = '+(first+1):''),()=>select(i),active,
         score(M.song,i,playing===i),playing===i?M.playSteps:null,tr?name+' / '+A.transitionWindow(i,start-1).where:null,false,range,parts.length===1);
       start+=bars;
       if (!active) return;
       sectionControls();
       if (spec.guide && !expanded && !panel) row([btn('lesson','Learn / '+spec.guide.title,startLesson,null,record||saving||resetting,{icon:'studyMap'})],38);
-      if (!room()) text('All pattern slots are in use. Save a copy first.');
+      if (!room()) text(parts.length>=512?'The song has 512 sections.':'Patterns full. Repeat a section with the link button.');
       const partLen=track=>M.song.tracks[track].patterns[current().pats[track]].len;
       const lengths=tracks.some(track=>partLen(track)!==16);
       row(spec.parts.map(({track,label})=>partButton('part'+track,track,lengths?label+' '+partLen(track):label,()=>{
@@ -1223,8 +1273,8 @@ window.studioReady=(async () => {
         if (panel==='tx') transitions(k);
       }
       sectionLength(k,part);
-      if (parts.length>1) row([btn('earlier','Earlier',()=>{C.exec('section.move',{k,to:k-1});focusSection();},null,!k,{icon:'left'}),
-        btn('later','Later',()=>{C.exec('section.move',{k,to:k+1});focusSection();},null,k===parts.length-1,{icon:'right'}),
+      if (parts.length>1) row([btn('earlier','Earlier',()=>editSections(E.moveSection(M.song,k,k-1),'MOVE SECTION',k-1),null,!k,{icon:'left'}),
+        btn('later','Later',()=>editSections(E.moveSection(M.song,k,k+1),'MOVE SECTION',k+1),null,k===parts.length-1,{icon:'right'}),
         btn('remove','Remove',remove,null,false,{icon:'trash'})]);
     });
     text(storage?'Draft on this device':preview?'Preview / Save to keep':'Use Save to keep edits');

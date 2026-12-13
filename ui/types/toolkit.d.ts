@@ -575,7 +575,7 @@ interface StudioSurface {
   stepChoices(id:string,steps:number,set:(steps:number)=>void):void;
   loopLength(o:{id:string,name:string,unit:string,steps:number,linked:boolean,link:string,parent:string,set:(value:number)=>void,initial?:number}):void;
   drumPads(pads:{pad:number,label:string,length:number,off:boolean,status:string,icon:string|null}[],pad:number,notes:Note[],pos:number|null,press:(pad:number)=>void):void;
-  steps(o:{len:number,onlyHits?:boolean,noteAt:(i:number)=>Note|undefined,padLabel:string,selected:number,pos:number|null,press:(i:number)=>void}):void;
+  steps(o:{len:number,at?:number,go?:(step:number)=>void,onlyHits?:boolean,noteAt:(i:number)=>Note|undefined,padLabel:string,selected:number,pos:number|null,press:(i:number)=>void}):void;
   section(id:string,label:string,click:()=>void,active:boolean,parts:{track:number,notes:Note[],len:number,partLength:number,padSteps?:number[],tick?:number|null}[],pos:Int32Array|null,transition?:string,disabled?:boolean,detail?:string,compact?:boolean):void;
   root:HTMLElement;
   draw(header:()=>void,content:()=>void):void;

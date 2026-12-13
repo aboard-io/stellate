@@ -93,6 +93,8 @@ bring the song you're editing. Opening the link directly starts in **Files**.
 
 ### Update a studio
 
+If the screen reports a missing chord helper, open [Repair Acid](https://3.stellate.app/?studio=acid&repair=1) online in the same browser. The player and chord tools now download together. Keep the site data so the studio can reopen your draft.
+
 If Acid still shows **Bass / Drums / Song**, save your work and open [Refresh Acid](https://3.stellate.app/acid.html?studio=acid) in the same browser. Stay online until **303 A**, **303 B** and **808** appear. An older screen can appear briefly during the download. Keep the site data. It holds your draft and saved copies.
 
 Leave the studio online while the new files download. If the update finishes during the first 45 seconds of an untouched launch, the studio reopens automatically. Older installations may need one extra visit to pick up this behavior.
@@ -122,8 +124,22 @@ emphasizes it and **Tie** holds it longer.
 **16 steps** once. Keep the **808** at 16. Watch their amber markers in
 the section preview. The bass now starts over one step earlier on each
 pass. This is called polymeter. Tap the step count for quick lengths or
-use **−** and **+** for any length from 1 to 64. The eight drums follow
-the 808 length until you change one.
+use **−** and **+** for any length from 1 to 256. Above 64 steps, tap
+the page numbers to edit 32 steps at a time. A 256-step pattern spans
+16 bars at the usual speed. If a longer pattern needs more room, its
+current section grows with it. Each drum follows the 808 length until
+you give it a separate loop of 1 to 64 steps.
+
+**Bring a section back.** Tap the chain beside the copy button. With one
+section this repeats it immediately. With several, choose the number you
+want to hear again. It goes after the selected section. **Section 3 = 1**
+means both use the same patterns. Editing either changes both. Each
+appearance can have its own duration and transition. **Remove** takes
+just that appearance out of the song.
+
+Choose **Unlink** to give one appearance independent patterns in place.
+Use **Copy** if you want to add an independent variation instead. Both
+keep the chord sequence shared until you choose **Separate chords**.
 
 **Give one drum a different length.** Choose **808**, then **Snare**.
 Use **−** beside **Snare / 16 Steps**. The snare now wraps at 15 while
@@ -153,7 +169,7 @@ The button only appears when a longer section can finish every loop
 within the 256-bar limit. **Loop** lets the patterns run freely.
 
 The length belongs to this part in this section. **Copy section** keeps
-the lengths. **Add section** starts at 16. In song playback, each new
+the lengths. **Add section** starts at 16 steps. In song playback, each new
 section restarts its parts together. Shortening hides later notes. Extend
 the pattern to see them again. If shortening would cut recorded moves,
 choose **Cancel** to keep them or **Trim** to proceed. Undo restores them.

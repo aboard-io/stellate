@@ -139,7 +139,7 @@ function build(M) {
   S.LANE_PLAY = ['LOOP', 'ONCE', 'PINGPONG'];
   // shape: how it moves between its steps (STEP a level per step; spec "Lane shapes"); intensity: how far the shape goes
   S.LANE_SHAPES = ['STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'];
-  S.lane = obj({ handles: arr(int(0,63,0),0,64), steps: int(0,64,0), tail: arr(int(-1,127,-1),0,64), dst: str(64, 'CUTOFF'), vals: arr(int(-1, 127, -1), 0, 64), play: oneOf(S.LANE_PLAY, 'LOOP'), on: bit(1), shape: oneOf(S.LANE_SHAPES, 'STEP'), intensity: int(0, 100, 50) }, { req: ['dst', 'vals'] });
+  S.lane = obj({ handles: arr(int(0,255,0),0,256), steps: int(0,64,0), tail: arr(int(-1,127,-1),0,256), dst: str(64, 'CUTOFF'), vals: arr(int(-1, 127, -1), 0, 256), play: oneOf(S.LANE_PLAY, 'LOOP'), on: bit(1), shape: oneOf(S.LANE_SHAPES, 'STEP'), intensity: int(0, 100, 50) }, { req: ['dst', 'vals'] });
   // a SUB (section 19): a rectangle of the pattern (steps s..s+len-1, rows lo..hi: notes, or pads on a drum track) with
   // a chain of variants, each played rep loops in turn. The shown variant (sel) is the pattern's own notes inside the
   // rectangle (its stored notes are empty); the others keep theirs, steps from s and rows from lo
@@ -147,8 +147,8 @@ function build(M) {
   const panelInt = int(Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 0);
   const panelControl = obj({ key: str(64, ''), value: either(panelInt, arr(bit(0), 1, 12), str(24, '')) });
   const subPanel = obj({ src: str(20000, ''), controls: arr(panelControl, 0, 16), input: arr(int(0, 33554431, 0), 0, 4096) }, { req: ['src', 'controls'] });
-  S.sub = obj({ panel: subPanel, s: int(0, 63, 0), len: int(1, 64, 1), lo: int(0, 127, 0), hi: int(0, 127, 127), sel: int(0, 15, 0), vars: arr(S.subVar, 1, 16) }, { req: ['s', 'len', 'lo', 'hi', 'vars'] });
-  S.pattern = obj({ padSteps: arr(int(0, 64, 0), 0, 8), name: str(16, 'A'), len: int(1, 64, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8) }, { req: ['name', 'len', 'notes'] });
+  S.sub = obj({ panel: subPanel, s: int(0, 255, 0), len: int(1, 256, 1), lo: int(0, 127, 0), hi: int(0, 127, 127), sel: int(0, 15, 0), vars: arr(S.subVar, 1, 16) }, { req: ['s', 'len', 'lo', 'hi', 'vars'] });
+  S.pattern = obj({ padSteps: arr(int(0, 64, 0), 0, 8), name: str(16, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8) }, { req: ['name', 'len', 'notes'] });
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
   // (lyric: a chant's, a word a note across the whole form, runs to 430 characters (ORGANUM, seed 8735); at 400 the

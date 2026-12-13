@@ -45,7 +45,7 @@ try {
   await tap('play','undo');
   assert.deepEqual(await lengths(),[[15,12,16]]);
   await tap('copy','part0','partSteps','lengthSteps64');
-  assert(await p.locator('#moreSteps').isDisabled());
+  assert(await p.locator('#moreSteps').isEnabled());
   await tap('step63','fewerSteps');
   assert.equal(await p.locator('#step63').count(),0);
   await tap('moreSteps');

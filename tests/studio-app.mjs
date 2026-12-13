@@ -42,7 +42,7 @@ try {
     [src.replace('guide: variation()', 'guide: {title:"Try", steps:[{goal:"hit", ask:"Try", done:""}]}'),'goal:"hit"',/steps\[0\].done/],
     [src.replace('guide: variation()', 'guide: {title:"Try", steps:[{goal:"hi"+"t", ask:"Try"}]}'),'goal:"hi"',/steps\[0\].done/],
     [src.replace('drums:', 'drmus:'),'drmus:',/Use hints.drums/],
-    [src.replace('part(1, "303 A")','looppart(1, "303 A", 32 + 33)'),'looppart(',/1 to 64/],
+    [src.replace('part(1, "303 A")','looppart(1, "303 A", 256 + 1)'),'looppart(',/1 to 256/],
     [src.replace('manglebutton("ROLL"','manglebutton("OCT" + "AVE"'),'manglebutton("OCT" +',/drumMangles.*OCTAVE/],
     [src.replace('"ACID BOX"','"ACID BXO"'),'ACID BXO',/Try "ACID BOX"/],
     [src.replace('"BOOM"','"BOMO"'),'BOMO',/Try "BOOM"/],

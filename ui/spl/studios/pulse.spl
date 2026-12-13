@@ -8,7 +8,7 @@ let studio = {
   title: "PULSE",
   kit: "ELECTRO",
   sectionBars: [1, 2, 3, 4, 6, 8, 12, 16],
-  stepLengths: [4, 7, 8, 12, 16, 24, 32, 64],
+  stepLengths: [4, 7, 8, 12, 16, 24, 32, 64, 96, 128, 192, 256],
   parts: [part(0, "Electro")],
   pads: [padbutton(0, "Kick"), padbutton(1, "Snare"), padbutton(2, "Clap"), padbutton(3, "Hat"),
          padbutton(4, "Open"), padbutton(5, "Zap tom"), padbutton(6, "Rim"), padbutton(7, "Bell")],
