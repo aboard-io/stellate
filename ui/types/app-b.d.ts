@@ -465,7 +465,7 @@ interface S88AppApi {
   /** (COURSES, os/app/course.js) the courses shipped, the one under way as its card shows it, the roll's overlay, the card in words */
   courses(): string[];
   courseMap(): { title: string, focus: string, passed: boolean[] }[];
-  course(): { map: boolean, name: string, title: string, at: number, phases: number, phase: string, card: string[], task: string, check: number | string, example: boolean, passed: boolean, next: boolean, exampleOk: boolean, voices: number[], cantus: number, cantusOf: number, mend: boolean, resume: number, done: string } | null;
+  course(): { map: boolean, name: string, title: string, at: number, phases: number, phase: string, card: string[], task: string, check: number | string, example: boolean, passed: boolean, next: boolean, exampleOk: boolean, voices: number[], cantus: number, cantusOf: number, restore: boolean, mend: boolean, resume: number, done: string } | null;
   /** what is done of a course, kept between visits: passed, skipped, the phase to RESUME at (-1: none), finished, anything kept */
   keepCourseDraft(): void;
   courseProgress(name: string): { passed: number, skipped: number, at: number, finished: boolean, kept: boolean, done: Record<string, string> };

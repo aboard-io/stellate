@@ -89,11 +89,31 @@ const ph = () => CO && CO.at >= 0 ? CO.phases[CO.at] : null;
 /** the pair of tracks a part of the phase is on: [cantus, line] @param {string} which */
 const pair = which => CO ? (which === 'example' ? [CO.voices[2], CO.voices[3]] : [CO.voices[0], CO.voices[1]]) : [0, 0];
 // Keep the written notes with the exact exercise. A revised cantus cannot inherit an unrelated line.
-const draftKey = (/** @type {number} */ i) => i + '/' + JSON.stringify(notesOf(pair('task')[0]));
+// Remember what SPL actually put on the cello track, including timing.
+// A variable in the course source may stand for a different melody next time.
+/** @type {WeakMap<CPhase, Map<number, {pattern:number, len:number, notes:Note[]}>>} */
+const fixed = new WeakMap();
+const cantusPattern = () => {
+  const tr = M.song.tracks[pair('task')[0]];
+  return tr.patterns[tr.cur || 0];
+};
+/** @param {CPhase} phase @param {number} k */
+const rememberCantus = (phase,k) => {
+  if (CO?.name !== 'counterpoint') return;
+  if (!fixed.has(phase)) fixed.set(phase,new Map());
+  const pat = cantusPattern();
+  fixed.get(phase)?.set(k, { pattern: M.song.tracks[pair('task')[0]].cur || 0, len: pat.len,
+    notes: pat.notes.map(n => ({...n})).sort((a,b) => a.s-b.s) });
+};
+/** @param {number} i @param {number} k */
+const draftKey = (i,k) => {
+  const original = CO && fixed.get(CO.phases[i])?.get(k);
+  return i + '/' + JSON.stringify(original?.notes.map(({s,n,l}) => ({s,n,l})) || notesOf(pair('task')[0]));
+};
 const linePattern = () => { const t = pair('task')[1], tr = M.song.tracks[t], p = tr.cur || 0; return { t, p, notes: tr.patterns[p].notes }; };
 const saveLine = () => {
   if (!CO || CO.name !== 'counterpoint' || CO.at < 0 || running) return;
-  const key = draftKey(CO.at), data = JSON.stringify(linePattern().notes);
+  const key = draftKey(CO.at,pickNow()), data = JSON.stringify(linePattern().notes);
   note(p => { (p.drafts ||= {})[key] = data; });
 };
 // The browser can suspend this tab before the learner chooses Check or Stop.
@@ -102,9 +122,9 @@ A.keepCourseDraft = () => {
   pickNow();
   saveLine();
 };
-const restoreLine = (/** @type {number} */ i) => {
+const restoreLine = (/** @type {number} */ i, /** @type {number} */ k) => {
   if (!CO || CO.name !== 'counterpoint') return false;
-  const data = kept[CO.name]?.drafts?.[draftKey(i)];
+  const data = kept[CO.name]?.drafts?.[draftKey(i,k)];
   if (!data) return false;
   const { t, p } = linePattern();
   let ns;
@@ -115,7 +135,11 @@ const restoreLine = (/** @type {number} */ i) => {
   return true;
 };
 let checkedLine = '';
-const fingerprint = () => JSON.stringify([M.song.key, M.song.scale, ...pair('task').map(notesOf)]);
+// YOURS follows pattern insertions and deletions through the scene editor.
+const taskScene = () => M.song.scenes.findIndex(s => s.name === 'YOURS');
+const celloSlot = () => M.song.scenes[taskScene()]?.pats[pair('task')[0]];
+const fingerprint = () => JSON.stringify([M.song.key, M.song.scale, celloSlot(), M.song.tracks[pair('task')[0]].cur || 0,
+  cantusPattern().len, ...pair('task').map(notesOf)]);
 const invalidate = () => {
   if (!checkedLine || !CO || CO.at < 0 || running || checkedLine === fingerprint()) return;
   CO.passed[CO.at] = false;
@@ -130,8 +154,38 @@ const choiceSrc = (p, k) => { const c = p.choices[k - 1]; if (!c || !CO) return 
 /** the pitches of a line as the course's words write it (c4 d4/2 ~ ...: the rests left out) @param {string} text */
 const pitches = text => String(text).trim().split(/\s+/).map(w => /^([a-g])(#|b(?=-?\d))?(-?\d+)/i.exec(w)).filter(m => !!m).map(m => { const x = /** @type {RegExpExecArray} */ (m);
   return 'c d ef g a b'.indexOf(x[1].toLowerCase()) + (x[2] === '#' ? 1 : x[2] ? -1 : 0) + 12 * (Number(x[3]) + 1); }).join();
+// Match the written notes in time order so Undo can revisit an earlier
+// choice. An unfamiliar line still belongs to the last selected exercise.
+/** @param {Note[]} expected @param {Note[]} actual */
+const firstDifference = (expected,actual) => {
+  const i = expected.findIndex((note,i) => note.s !== actual[i]?.s || note.n !== actual[i].n || note.l !== actual[i].l);
+  return i >= 0 ? i : expected.length === actual.length ? -1 : expected.length;
+};
+const celloState = () => {
+  const co = CO, phase = ph();
+  if (!co || !phase || co.name !== 'counterpoint' || running) return null;
+  const choices = fixed.get(phase), original = choices?.get(co.pick[co.at]);
+  if (!choices || !original) return null;
+  const tr = M.song.tracks[pair('task')[0]];
+  const slot = celloSlot() ?? original.pattern;
+  if (!tr.patterns[slot]) return { original, at: 0, unit: 1, text: 'THE YOURS SCENE HAS NO CELLO PATTERN.' };
+  if (slot !== (tr.cur || 0))
+    return { original, at: 0, unit: 1, text: 'A DIFFERENT CELLO PATTERN IS OPEN.' };
+  const pat = cantusPattern();
+  if (original.len !== pat.len) return { original, at: 0, unit: 1, text: 'THE CELLO PATTERN CHANGED LENGTH.' };
+  const actual = pat.notes.slice().sort((a,b) => a.s-b.s);
+  const i = firstDifference(original.notes,actual);
+  if (i < 0) return null;
+  for (const [k,other] of choices) {
+    if (other !== original && firstDifference(other.notes,actual) < 0) { co.pick[co.at] = k; return null; }
+  }
+  return { original, at: Math.min(original.notes[i]?.s ?? Infinity, actual[i]?.s ?? Infinity), unit: i+1,
+    text: 'CELLO NOTE ' + (i+1) + ' HAS CHANGED.' };
+};
 /** which cantus of the phase is up, read from the cantus track (so UNDO keeps it true): another's, or the phase's own */
-const pickNow = () => { const co = CO, p = ph(); if (!co || !p || !p.choices.length) return 0; const now = notesOf(pair('task')[0]).sort((a, b) => a.s - b.s).map(x => x.n).join();
+const pickNow = () => { const co = CO, p = ph(); if (!co || !p || !p.choices.length) return 0;
+  if (co.name === 'counterpoint') { celloState(); return co.pick[co.at]; }
+  const now = notesOf(pair('task')[0]).sort((a, b) => a.s - b.s).map(x => x.n).join();
   const k = p.choices.findIndex(c => pitches(c.cf) === now); co.pick[co.at] = k + 1; return k + 1; };
 /** the scenes HEAR plays: EXAMPLE and YOURS, each its pair of tracks, the rest resting; made where missing @returns {Op[]} */
 const SCENES = /** @type {[string, string][]} */ ([['example', 'EXAMPLE'], ['task', 'YOURS']]);
@@ -152,7 +206,7 @@ const runPhase = async (i, whole = i === 0, choice) => {
   C.exec('transport.stop', {}); hush();
   const k = Math.min(choice ?? (co.pick[i] || 0), p.choices.length);
   const src = (whole ? co.pre + '\n' : '') + [p.lead, p.example ? p.example.src : '', p.given, k ? choiceSrc(p, k) : ''].join('\n');
-  Doc.seal(); Doc.begin(); let r; running++; try { r = await sess.run(src); if (r.ok) { restoreLine(i); const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: 'SCENES' }); } } finally { running--; Doc.end(); }
+  Doc.seal(); Doc.begin(); let r; running++; try { r = await sess.run(src); if (r.ok) { rememberCantus(p,k); restoreLine(i,k); const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: 'SCENES' }); } } finally { running--; Doc.end(); }
   Doc.collapse(h0, ('COURSE ' + (i + 1) + ': ' + p.title).slice(0, 32));
   if (!r.ok) { while (Doc.history.length > h0 && Doc.canUndo()) A.undo(); Host.say('THE PHASE COULD NOT RUN' + (r.line ? ' (LINE ' + r.line + ')' : '') + ': ' + r.error); return false; }
   if (choice != null) { co.marks = []; co.jump = i; }
@@ -252,6 +306,15 @@ const firstEntry = (species, unit) => {
 /** the check run on the learner's line: the marks, a line for each with its mend where there is one */
 const checkNow = () => {
   const co = CO, p = ph(); if (!co || !p) return null; const [ct, lt] = pair('task'), o = { cf: notesOf(ct), cp: notesOf(lt), species: p.check, key: M.song.key, scale: M.song.scale };
+  const changed = celloState();
+  if (changed) {
+    checkedLine = fingerprint(); saveLine(); co.passed[co.at] = false;
+    const text = changed.text;
+    const mark = { at: changed.at, unit: changed.unit, voice: /** @type {const} */ ('cf'), rule: 'cantus', text };
+    Object.assign(U.course, { marks: [mark], mends: [], ok: 0, checked: 1, open: 1, shown: 'task',
+      lines: [text, 'Restore the fixed cello melody, then check your oboe line again.'] });
+    return { ok: false, marks: [mark] };
+  }
   const X = own(p.check), r = X ? judge(ct, lt, p.check) : CP.check(o), ms = r.ok || X ? [] : CP.mends(o);
   if (co.name === 'counterpoint') { checkedLine = fingerprint(); saveLine(); }
   co.passed[co.at] = r.ok; const sp = typeof p.check === 'string' ? 'THIS PHASE' : CP.SPECIES[p.check] || '';
@@ -284,7 +347,7 @@ const has = () => !!CO, noCourse = 'NO COURSE UNDER WAY: OPEN ONE (COURSES, OR c
 const canNext = () => { invalidate(); const p = ph(); return !!CO && (!p || !p.check || !!CO.passed[CO.at]); };
 const WHICH = (/** @type {any} */ a) => a.which === 'example' || a.which === 'task' ? a.which : (ph() || { task: '' }).task ? 'task' : 'example';
 /** where a course was left, to go back to: the phase (from 0), or -1 (never begun, finished, or at its first phase) @param {string} name */
-const leftAt = name => { const p = kept[name] ? progOf(name) : null; return p && !p.end && p.at > 0 ? p.at : -1; };
+const leftAt = name => { const p = kept[name] ? progOf(name) : null; return p && !p.end && (p.at > 0 || p.drafts) ? p.at : -1; };
 const UP = (/** @type {any} */ a) => String(a.name || '').toUpperCase();
 // A pass belongs to this particular task and melody. Reordering the alternatives
 // in SPL should carry its check mark along, and a changed exercise starts fresh.
@@ -352,7 +415,7 @@ C.defs('global', [
   { id: 'course.cantus', args: {}, label: 'NEW CANTUS', icon: 'dice', tip: () => { const p = ph(); return 'Another cantus to write against' + (p && p.choices.length ? ' (' + ((pickNow() + 1) % (p.choices.length + 1) + 1) + ' of ' + (p.choices.length + 1) + ')' : '') + (CO?.name === 'counterpoint' ? ': return to a cantus to resume its line' : ': your line starts again'); },
     when: () => { const p = ph(); return !!p && !!p.task && p.choices.length > 0; }, whyNot: () => CO ? 'This phase has one cantus' : noCourse, gen: () => ({}),
     run: async () => { const co = CO, p = ph(); if (!co || !p) return null; hush(); saveLine(); const k = (pickNow() + 1) % (p.choices.length + 1), h0 = Doc.history.length;
-      Doc.seal(); Doc.begin(); let r, restored = false; running++; try { r = await sess.run(choiceSrc(p, k)); if (r.ok) restored = restoreLine(co.at); } finally { running--; Doc.end(); }
+      Doc.seal(); Doc.begin(); let r, restored = false; running++; try { r = await sess.run(choiceSrc(p, k)); if (r.ok) { rememberCantus(p,k); restored = restoreLine(co.at,k); } } finally { running--; Doc.end(); }
       Doc.collapse(h0, 'NEW CANTUS');
       if (!r.ok) { Host.say('THAT CANTUS COULD NOT BE WRITTEN: ' + r.error); return null; }
       co.pick[co.at] = k; co.passed[co.at] = false; const open = U.course.open, shown = U.course.shown; fresh(); U.course.open = open; U.course.shown = shown; note();
@@ -363,6 +426,31 @@ C.defs('global', [
   { id: 'course.show', args: { which: 'str?' }, label: (c, a) => WHICH(a) === 'task' ? 'WRITE' : 'SHOW', icon: 'pPattern', tip: (c, a) => WHICH(a) === 'task' ? 'Write your line on NOTES, the cantus shown under it' : 'See the example on NOTES: both voices, the intervals figured',
     when: (c, a) => { const p = ph(); return !!p && (WHICH(a) === 'task' ? !!p.task : !!p.example); }, whyNot: () => CO ? 'Nothing to show in this phase' : noCourse, gen: () => ({}),
     run: (c, a) => show(WHICH(a)) },
+  { id: 'course.restore', args: {}, label: 'RESTORE CELLO', icon: 'undo', writes: ['tracks.*.patterns','tracks.*.cur','scenes.*.pats'],
+    tip: 'Restore the fixed cello melody and keep your oboe line. Undo brings back your edit.',
+    when: () => !!celloState(), whyNot: () => 'The cello already plays the fixed melody', gen: () => ({}),
+    run: () => {
+      const changed = celloState(); if (!changed) return;
+      const t = pair('task')[0], tr = M.song.tracks[t], original = changed.original;
+      const p = celloSlot() ?? original.pattern;
+      const ops = [], set = window.S88Ops.set;
+      if (!tr.patterns[p]) {
+        const scene = taskScene(), index = tr.patterns.length;
+        if (index >= window.S88Edits.PATTERNS_MAX || scene < 0) {
+          Host.say('Undo the deleted pattern or choose a cello pattern in Yours.'); return;
+        }
+        const pat = window.S88Edits.newPattern('CANTUS',original.len);
+        pat.notes = original.notes.map(n => ({...n}));
+        return [window.S88Ops.insert(['tracks',t,'patterns'],index,pat),
+          set(['tracks',t,'cur'],index), set(['scenes',scene,'pats',t],index)];
+      }
+      if (p !== (tr.cur || 0)) ops.push(set(['tracks',t,'cur'],p));
+      if (tr.patterns[p].len !== original.len) ops.push(set(['tracks',t,'patterns',p,'len'],original.len));
+      const notes = tr.patterns[p].notes.slice().sort((a,b) => a.s-b.s);
+      if (firstDifference(original.notes,notes) >= 0)
+        ops.push(set(['tracks',t,'patterns',p,'notes'],original.notes.map(n => ({...n}))));
+      return ops;
+    } },
   { id: 'course.check', args: {}, label: 'CHECK', icon: 'check', tip: 'Check your line by this phase\'s rules: marks on the notes, mends where near', when: () => !!(ph() || { check: 0 }).check,
     whyNot: () => CO ? 'Nothing to check in this phase: NEXT goes on' : noCourse, gen: () => ({}),
     run: () => { const r = checkNow(); if (r) Host.say(r.ok ? 'IT HOLDS' : U.course.lines.join(' ').slice(0, 160)); } },
@@ -395,7 +483,7 @@ A.courseProgress = name => { const p = progOf(name), d = Object.values(p.done); 
 A.course = () => { invalidate(); const co = CO; if (!co) return null; const p = co.phases[co.at], kp = progOf(co.name), left = leftAt(co.name);
   return { map: !!co.map, name: co.name, title: co.title, at: co.at, phases: co.phases.length, phase: p ? p.title : '', card: p ? p.card.slice() : [], task: p ? p.task : '', check: p ? p.check : 0,
     example: !!(p && p.example), passed: !!co.passed[co.at], next: canNext(), exampleOk: !!co.exOk[co.at], voices: co.voices.slice(),
-    cantus: p ? pickNow() : 0, cantusOf: p ? p.choices.length + 1 : 1, mend: !!mendOf(), resume: left > co.at && co.at === 0 ? left : -1, done: kp.done[co.at] || '' }; };
+    cantus: p ? pickNow() : 0, cantusOf: p ? p.choices.length + 1 : 1, restore: !!celloState(), mend: !!mendOf(), resume: left > co.at && co.at === 0 ? left : -1, done: kp.done[co.at] || '' }; };
 /** what the notes page draws over its roll while the course shows a voice: the other voice, the intervals, the marks */
 A.courseOverlay = () => {
   invalidate(); const co = CO, p = ph(); if (!co || !p || !U.course.shown) return null;
@@ -416,6 +504,7 @@ if (K) {
   const WAYS = /** @type {Record<string, string>} */ ({ next: 'course.next', back: 'course.back', hear: 'course.hear', show: 'course.show', check: 'course.check', skip: 'course.skip', stop: 'course.stop', card: 'course.card', cantus: 'course.cantus', mend: 'course.mend' });
   const offer = () => { const c = A.course(); if (!c) return; /** @type {[string, string][]} */ const ls = [];
     if (c.resume >= 0) ls.push(['RESUME AT ' + (c.resume + 1), 'course resume ' + c.name]);
+    if (c.restore) ls.push(['RESTORE CELLO', 'course restore']);
     if (c.mend) ls.push(['TRY THE MEND', 'course mend']);
     if (c.example) ls.push(['HEAR', 'course hear example']); if (c.task) ls.push(['WRITE', 'course show']); if (c.check) ls.push(['CHECK', 'course check']);
     ls.push([c.at >= c.phases - 1 ? 'FINISH' : 'NEXT', 'course next'], ['SKIP', 'course skip'], ['BACK', 'course back'], ['STOP', 'course stop']); if (K.links) K.links(ls.slice(0, 5)); };
@@ -424,7 +513,7 @@ if (K) {
     return (g.finished ? 'FINISHED' : g.at >= 0 ? 'LEFT AT ' + (g.at + 1) + ': ' + (co.phases[g.at] || { title: '' }).title : 'BEGUN') + ', ' + g.passed + ' PASSED' + (g.skipped ? ', ' + g.skipped + ' SKIPPED' : ''); };
   K.COMPLETE.course = words => {
     const [action, phase] = words;
-    if (!action) return [...COURSES, 'resume', 'forget', ...(hasMap() ? ['map'] : []), ...(CO ? Object.keys(WAYS) : [])];
+    if (!action) return [...COURSES, 'resume', 'forget', ...(hasMap() ? ['map'] : []), ...(celloState() ? ['restore'] : []), ...(CO ? Object.keys(WAYS) : [])];
     if (action === 'map' && hasMap()) {
       const rows=A.courseMap();
       if (words.length === 1) return rows.map((_,i)=>String(i+1));
@@ -458,6 +547,7 @@ if (K) {
       if (!C.when(id, { name: n })) return K.err((C.whyNot(id, { name: n }) || 'NOT NOW').toUpperCase());
       await C.exec(id, { name: n }, { confirmed: true }); if (w === 'forget') { K.out('FORGOT ' + n.toUpperCase() + '. course ' + n + ' BEGINS IT AGAIN'); return; }
       for (const l of A.courseText().slice(1)) K.out(l); offer(); return; }
+    if (w === 'restore' && celloState()) { await C.exec('course.restore', {}); if (!celloState()) K.out('Cello restored. Choose Check.'); offer(); return; }
     if (WAYS[w]) { const a = /** @type {Record<string, any>} */ ({}); if ((w === 'hear' || w === 'show') && ws[1]) a.which = ws[1].toLowerCase() === 'mine' ? 'task' : ws[1].toLowerCase();
       if (w === 'mend' && ws[1]) a.k = Number(ws[1]) - 1;
       if (!C.when(WAYS[w], a)) return K.err((C.whyNot(WAYS[w], a) || 'NOT NOW').toUpperCase());

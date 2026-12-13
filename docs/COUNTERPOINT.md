@@ -38,6 +38,10 @@ A [suspension](https://hansenmedia.net/courses/counterpoint/lessons/fourth-speci
 
 **Check** points to the cello note where a problem occurs. **Try the Mend** changes a pitch when a small repair is available. **Undo** reverses it. Change lengths by hand. After a pass, follow the listening cue with **Hear Mine**. The checker can count intervals. You decide whether the voices sing.
 
+### If the cello changes
+
+Check compares the pitches, starts and lengths of the cello notes with the fixed melody for this exercise. If you accidentally edit the cello, Check points to the first difference. Choose **Restore Cello** (**Restore** on touch) or type `course restore`. Your oboe line stays in place. Undo brings back the cello edit. Choose **Hear Mine** to listen to the pair, then **Check** again.
+
 ## Keeping your work
 
 Each phase has four melodies. **New Cantus** cycles through them. Check, switch melodies, change phases or choose **Stop** to keep the current Line on this device. Switching tabs or reloading also saves the current draft when the browser signals that the page is leaving. **Resume** returns to the furthest phase reached. Return to an earlier melody to recover its draft. A previous pass stays in your history. Check the current line again after edits. **Forget Progress** closes the active course and removes its drafts and marks. Your song stays open. Save the song separately to keep a full copy, especially if browser storage is unavailable.

@@ -30,7 +30,7 @@ V.courseCard = () => {
     const card = c.card.flatMap(wrap), task = c.task ? wrap(c.task) : [], res = U.course.lines.flatMap(wrap);
     const maxRes = lo ? 4 : 8, shownRes = res.length > maxRes ? res.slice(0, maxRes - 1).concat(['AND ' + (res.length - maxRes + 1) + ' MORE LINES: THE MARKS ARE ON THE NOTES']) : res;
     const exH = c.example ? bh + gap : 0, taskH = c.task ? lh + task.length * lh + gap + bh + gap : 0, resH = shownRes.length ? shownRes.length * lh + gap : 0;
-    const mendH = c.mend ? bh + gap : 0, backH = c.resume >= 0 ? bh + gap : 0;
+    const mendH = c.mend || c.restore ? bh + gap : 0, backH = c.resume >= 0 ? bh + gap : 0;
     const h = (lo ? 22 : 30) + lh + gap + backH + card.length * lh + gap + exH + taskH + resH + mendH + bh + (lo ? 8 : 14);
     const y = Math.max(lo ? 2 : 40, Math.min(Math.round((G.H - h) / 2) - (lo ? 0 : 30), top - h - 4));
     const r = K.panel(x, y, w, h, c.title + '   ' + (c.at + 1) + ' OF ' + c.phases, { col: 'select', icon: lo ? undefined : 'mCOURSE' });
@@ -56,7 +56,10 @@ V.courseCard = () => {
       cy += bh + gap;
     }
     shownRes.forEach((l, i) => K.label('course.r' + i, ix, cy + lh / 2 + i * lh, iw, l, resultInk(), f)); cy += resH;
-    if (c.mend) { K.button('course.mend', ix, cy, 150, bh, { cmd: 'course.mend', args: {}, label: C.labelOf('course.mend', {}), icon: C.iconOf('course.mend', {}), primary: true, font: f });
+    if (c.restore) {
+      K.button('course.restore', ix, cy, 150, bh, { cmd: 'course.restore', args: {}, label: 'RESTORE CELLO', icon: 'undo', primary: true, font: f });
+      K.label('course.restoreTip', ix + 158, cy + bh / 2, iw - 158, 'KEEP YOUR OBOE LINE', 'g5', f);
+    } else if (c.mend) { K.button('course.mend', ix, cy, 150, bh, { cmd: 'course.mend', args: {}, label: C.labelOf('course.mend', {}), icon: C.iconOf('course.mend', {}), primary: true, font: f });
       K.label('course.mendl', ix + 158, cy + bh / 2, iw - 158, 'ONE NOTE MOVED; UNDO TAKES IT BACK', 'g5', f); cy += bh + gap; }
     // the way on, at the foot: BACK and STOP on the left, TUCK, SKIP and NEXT on the right
     const fy = r.y + r.h - bh, fw = lo ? Math.floor((iw - 4 * gap) / 5) : 84;
@@ -126,9 +129,12 @@ function loCard(c) {
     for (const [cmd, args, id, label, primary] of bs) { LO.btn(id, bx, by, bw, bh, { cmd, args, label, primary: !!primary }); bx += bw + gap; } };
   const more = /** @type {[string, Record<string, any>, string, string, boolean?][]} */ ([]);
   if (c.name==='counterpoint') more.push(['course.map', {}, 'course.map', 'MAP']);
-  if (c.resume >= 0) more.push(['course.resume', { name: c.name }, 'course.resume', 'RESUME AT ' + (c.resume + 1), true]);
-  if (c.cantusOf > 1) more.push(['course.cantus', {}, 'course.cantus', 'NEW CANTUS ' + (c.cantus + 1) + '/' + c.cantusOf]);
-  if (c.mend) more.push(['course.mend', {}, 'course.mend', 'TRY THE MEND', true]);
+  // Up to four actions share the phone row. Keep the cantus number visible.
+  const compact = Number(c.name==='counterpoint') + Number(c.resume >= 0) + Number(c.cantusOf > 1) + Number(c.restore || c.mend) >= 3;
+  if (c.resume >= 0) more.push(['course.resume', { name: c.name }, 'course.resume', compact ? 'RESUME' : 'RESUME AT ' + (c.resume + 1), true]);
+  if (c.cantusOf > 1) more.push(['course.cantus', {}, 'course.cantus', (compact ? 'NEW ' : 'NEW CANTUS ') + (c.cantus + 1) + '/' + c.cantusOf]);
+  if (c.restore) more.push(['course.restore', {}, 'course.restore', 'RESTORE', true]);
+  else if (c.mend) more.push(['course.mend', {}, 'course.mend', compact ? 'MEND' : 'TRY THE MEND', true]);
   const fy = r.y + r.h - bh, ay = acts.length ? fy - bh - gap : fy, my = more.length ? ay - bh - gap : ay;
   row(foot, fy); if (acts.length) row(acts, ay); if (more.length) row(more, my);
   if (lastLines !== U.course.lines) {

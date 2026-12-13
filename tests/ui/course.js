@@ -228,6 +228,71 @@ module.exports = (H, assert) => {
       assert(!A.course().map && U.course.open && A.course().at===1);
     } finally { setUp(); C.exec('view.lores',{on:0}); Doc.load(start); H.frames(2); }
   };
+  T['course: restore the fixed cello without losing the oboe, awarding a different exercise or breaking Undo'] = async () => {
+    const start=V.clone(M.song); setUp();
+    try {
+      const co=await course();
+      await C.exec('course.open',{name:'counterpoint'});
+      await C.exec('course.cantus',{});
+      await write('voice(2, "' + co.phases[0].choices[0].answer + '", 8)');
+      const ct=A.course().voices[0], cello=()=>M.song.tracks[ct].patterns[M.song.tracks[ct].cur||0].notes;
+      const expected=V.clone(cello()), oboe=V.clone(lineOf());
+      C.exec('track.select',{t:ct});
+      C.exec('note.edit',{i:2,l:7});
+      await C.exec('course.check',{});
+      assert.strictEqual(A.course().cantus,1);
+      assert(!A.course().passed && !C.when('course.next',{}) && !A.course().mend);
+      assert.strictEqual(U.course.marks[0].rule,'cantus');
+      assert.strictEqual(U.course.marks[0].unit,3);
+      assert(!A.courseMap()[0].passed.some(Boolean));
+      lints('cello changed'); const h=Doc.history.length;
+      H.clickId('course.restore'); H.frames(2);
+      assert.strictEqual(Doc.history.length,h+1);
+      assert.deepStrictEqual(cello(),expected); assert.deepStrictEqual(lineOf(),oboe);
+      assert(!A.course().restore && !U.course.checked);
+      await C.exec('course.check',{});
+      assert.deepStrictEqual(A.courseMap()[0].passed,[false,true,false,false]);
+      Doc.undo(); assert(A.course().restore && !A.course().passed);
+      await A.consoleLine('course restore');
+      assert.deepStrictEqual(cello(),expected);
+      C.exec('track.select',{t:ct});
+      const slot=M.song.tracks[ct].cur || 0;
+      C.exec('pattern.new',{});
+      const other=M.song.tracks[ct].cur;
+      assert.notStrictEqual(slot,other);
+      await C.exec('course.check',{}); assert(A.course().restore && !A.course().passed);
+      C.exec('course.restore',{});
+      assert.strictEqual(M.song.tracks[ct].cur,slot);
+      assert.deepStrictEqual(M.song.tracks[ct].patterns[other].notes,[]);
+      assert.deepStrictEqual(cello(),expected);
+      Doc.undo(); assert.strictEqual(M.song.tracks[ct].cur,other);
+      Doc.redo(); assert.strictEqual(M.song.tracks[ct].cur,slot);
+      C.exec('pattern.delete',{});
+      assert(A.course().restore);
+      const remaining=V.clone(M.song.tracks[ct].patterns);
+      C.exec('course.restore',{});
+      assert.deepStrictEqual(cello(),expected);
+      assert.deepStrictEqual(M.song.tracks[ct].patterns.slice(0,-1),remaining);
+      assert(!A.course().restore);
+      Doc.undo(); assert(A.course().restore);
+      Doc.undo(); assert(!A.course().restore);
+      C.exec('note.remove',{i:0});
+      assert(A.course().restore && A.course().cantus===1);
+      await C.exec('course.stop',{});
+      await C.exec('course.resume',{name:'counterpoint'});
+      assert.strictEqual(A.course().cantus,1);
+      assert.deepStrictEqual(lineOf(),oboe); assert.deepStrictEqual(cello(),expected);
+      await C.exec('course.visit',{phase:2,cantus:1});
+      await C.exec('course.visit',{phase:1,cantus:2});
+      assert.strictEqual(A.course().resume,1);
+      C.exec('track.select',{t:ct}); C.exec('note.edit',{i:0,l:4});
+      C.exec('view.lores',{on:1}); await C.exec('course.check',{}); H.frames(2);
+      lints('restore cello on touch');
+      const [x,y]=H.center(H.hit('course.restore')), touch={pointerType:'touch',pointerId:2,isPrimary:true};
+      H.down(x,y,touch); H.up(x,y,touch); H.frames(2);
+      assert.deepStrictEqual(cello(),expected); assert.deepStrictEqual(lineOf(),oboe);
+    } finally { C.exec('view.lores',{on:0}); setUp(); Doc.load(start); H.frames(1); }
+  };
   T['course: counterpoint checks all 36 lines and gives a listening cue on each pass'] = async () => {
     const start = V.clone(M.song); setUp();
     try {
