@@ -517,10 +517,16 @@ module.exports = (H, assert) => {
         assert(vid.loopPreview()?.trial);
         tapId('lo.trial.compare'); assert(vid.loopPreview().trial.before);
         tapId('lo.trial.compare'); assert(!vid.loopPreview().trial.before);
-        tapId('lo.trial.choose'); row('DOUBLE SPEED'); H.frames(2);
+        tapId('lo.trial.choose'); row('BACKSPIN'); H.frames(2);
+        const length=hit('lo.trial.repeat'), [x,y]=H.center(length);
+        drag(length,x,y,x+20,y); H.frames(2);
+        const steps=hit('lo.trial.repeat').get();
+        assert(steps>4);
+        tapId('lo.trial.compare'); tapId('lo.trial.compare');
         assert.deepStrictEqual(M.song,placed);
         tapId('lo.trial.apply'); H.frames(2);
         assert.strictEqual(vid.cues(M.song)[0].mangle.rate,200);
+        assert.strictEqual(vid.cues(M.song)[0].mangle.repeat,steps);
         V.undo(); assert.deepStrictEqual(M.song,placed);
         V.undo(); assert.deepStrictEqual(M.song,before);
       });

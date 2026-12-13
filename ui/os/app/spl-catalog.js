@@ -1104,7 +1104,7 @@ window.S88App.splMetadata = {
     "title": "Skip first beat",
     "section": "Loop",
     "icon": "vidSkip",
-    "about": "Begin one beat into the scene."
+    "about": "Start partway through the scene. Four sixteenths skip one beat."
   },
   "clip-mangles/11-mirror": {
     "title": "Mirror",
@@ -1122,13 +1122,13 @@ window.S88App.splMetadata = {
     "title": "Cycle colours",
     "section": "Picture",
     "icon": "vidTest",
-    "about": "Move through the palette eight colours per beat. Keep index zero for keying."
+    "about": "Choose how many colours to move through each beat. Keep index zero for keying."
   },
   "clip-mangles/14-backspin": {
     "title": "Backspin",
     "section": "Variations",
     "icon": "clipSpin",
-    "about": "Play the first beat backward at double speed and mirror it."
+    "about": "Mirror a loop and play it backward. Four sixteenths make a beat."
   },
   "clip-mangles/15-reset": {
     "title": "Reset clip",
@@ -1146,7 +1146,7 @@ window.S88App.splMetadata = {
     "title": "Advance",
     "section": "Each pass",
     "icon": "clipAdvance",
-    "about": "Move the start one sixteenth later on each pass."
+    "about": "Move the start later on each pass. Count the distance in sixteenths."
   },
   "clip-mangles/18-reflect": {
     "title": "Trade sides",
@@ -1170,7 +1170,7 @@ window.S88App.splMetadata = {
     "title": "Step back",
     "section": "Each pass",
     "icon": "clipRetreat",
-    "about": "Start one sixteenth earlier on each pass. Wrap around to the end of the scene."
+    "about": "Start earlier on each pass. Wrap around to the end of the scene."
   },
   "effects/echo": {
     "title": "Echo",
@@ -1917,18 +1917,18 @@ window.S88App.clipTools = [
   {"name":"07-eighth","args":{"repeat":2,"hold":0}},
   {"name":"08-bar","args":{"repeat":16,"hold":0}},
   {"name":"09-hold","args":{"hold":1,"repeat":0}},
-  {"name":"10-skip","args":{"offset":4}},
+  {"name":"10-skip","args":{"offset":4},"controls":[{"key":"offset","label":"Skip 16ths","min":0,"max":64,"initial":4}]},
   {"name":"11-mirror","args":{"mirror":1}},
-  {"name":"12-crop","args":{"crop":200}},
-  {"name":"13-cycle","args":{"cycle":8}},
-  {"name":"14-backspin","args":{"reset":1,"reverse":1,"rate":200,"repeat":4,"mirror":1}},
+  {"name":"12-crop","args":{"crop":200},"controls":[{"key":"crop","label":"Zoom %","min":100,"max":400,"initial":200}]},
+  {"name":"13-cycle","args":{"cycle":8},"controls":[{"key":"cycle","label":"Per beat","min":0,"max":64,"initial":8}]},
+  {"name":"14-backspin","args":{"rate":200,"repeat":4,"reset":1,"reverse":1,"mirror":1},"controls":[{"key":"rate","label":"Speed %","min":25,"max":400,"initial":200},{"key":"repeat","label":"16ths","min":1,"max":32,"initial":4}]},
   {"name":"15-reset","args":{"reset":1}},
   {"name":"16-bounce","args":{"hold":0,"alternate":1}},
-  {"name":"17-advance","args":{"hold":0,"stride":1}},
+  {"name":"17-advance","args":{"stride":1,"hold":0},"controls":[{"key":"stride","label":"Step 16ths","min":1,"max":32,"initial":1}]},
   {"name":"18-reflect","args":{"hold":0,"flip":1}},
   {"name":"19-fixed","args":{"flip":0,"alternate":0,"stride":0}},
   {"name":"20-pull-back","args":{"crop":100}},
-  {"name":"21-retreat","args":{"hold":0,"stride":-1}},
+  {"name":"21-retreat","args":{"stride":-1,"hold":0},"controls":[{"key":"stride","label":"Step 16ths","min":-32,"max":-1,"initial":-1}]},
 ];
 window.S88App.panelTools = [
   {"name":"accent","label":"Moving accents","tip":"Shift the emphasis without moving a note. Count chords as one attack.","pitched":false},

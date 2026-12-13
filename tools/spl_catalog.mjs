@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { clipPanel } from './clip_panel.mjs';
 import { loadG } from './icons/lib.mjs';
 import { createContext, runInContext } from 'node:vm';
 
@@ -128,21 +129,10 @@ for (const path of programs) {
     } catch(e) { fail(e.message); }
   }
   if (kind==='clip-mangles') {
-    const cmd=parsed.prog[0];
-    if (!info.title || !info.about || !info.icon || !info.section || parsed.prog.length!==1 || cmd?.id!=='vid.mangle' ||
-        parsed.uses.length || Object.keys(parsed.defs).length) {
-      fail('Supply @title, @section, @icon, @about and one vid.mangle command for the selected clip');
-      continue;
-    }
     try {
-      const args=ctx.window.S88Pix.literalArgs(cmd.args);
-      const ranges={stride:[-256,256],alternate:[0,1],flip:[0,1],rate:[25,400],reverse:[0,1],repeat:[0,256],hold:[0,1],offset:[0,255],
-        mirror:[0,1],cycle:[0,64],crop:[100,400],reset:[0,1]};
-      for (const [key,v] of Object.entries(args)) {
-        const r=Object.hasOwn(ranges,key) && ranges[key];
-        if (!r || !Number.isInteger(v) || v<r[0] || v>r[1]) fail('Invalid clip setting '+key);
-      }
-      clipTools.push({name,args});
+      if (!info.title || !info.about || !info.icon || !info.section)
+        throw Error('Supply @title, @section, @icon and @about');
+      clipTools.push({name,...clipPanel(parsed,ctx.window.S88Pix.literalArgs)});
     } catch (e) { fail(e.message); }
   }
   if (kind === 'panels') {

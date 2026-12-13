@@ -1,6 +1,9 @@
 # @title Advance
 # @section Each pass
 # @icon clipAdvance
-# @about Move the start one sixteenth later on each pass.
+# @about Move the start later on each pass. Count the distance in sixteenths.
 
-vid.mangle hold=0 stride=1
+use "controls"
+let stride = slider("stride", "Step 16ths", 1, 32, 1)
+let panel = [stride]
+vid.mangle hold=0 stride=stride.value

@@ -356,14 +356,17 @@ function previewBox(b) {
   return {x,y,w};
 }
 /** @param {Rect} b @param {VidTrial} trial */
-function clipTrial(b,{k,value,before}) {
+function clipTrial(b,trial) {
+  const {k,value,before}=trial, controls=vid.trialControls(trial);
   const {x,y,w}=previewBox(b), half=Math.floor((w-2)/2);
   const item=vid.mangleItems(k)[value-1];
   K.elide('lo.trial.name',x,y+12,w,before?'BEFORE':item.label || '', 'ink','ui','center');
-  LO.btn('lo.trial.choose',x,y+25,w,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:'TRY ANOTHER',icon:item.icon});
-  LO.btn('lo.trial.compare',x,y+53,w,26,{cmd:'vid.previewLoop',args:{k,value,before:before?0:1},label:before?'AFTER':'BEFORE',icon:null});
+  const pair=controls.length>0;
+  controls.forEach((control,i)=>LO.num('lo.trial.'+control.key,x+i*(half+2),y+25,controls.length===1?w:half,26,control));
+  LO.btn('lo.trial.choose',x,y+(pair?53:25),pair?half:w,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:pair?'CHANGE':'TRY ANOTHER',icon:pair?null:item.icon});
+  LO.btn('lo.trial.compare',pair?x+half+2:x,y+53,pair?half:w,26,{cmd:'vid.previewLoop',args:{k,value,before:before?0:1},label:before?'AFTER':'BEFORE',icon:null});
   LO.btn('lo.trial.cancel',x,y+81,half,26,{cmd:'vid.previewLoop',label:'CANCEL',icon:null});
-  LO.btn('lo.trial.apply',x+half+2,y+81,half,26,{cmd:'vid.mangle',args:{k,value},label:'APPLY',primary:true,icon:null});
+  LO.btn('lo.trial.apply',x+half+2,y+81,half,26,{cmd:'vid.mangle',args:pair?{k,...trial.args}:{k,value},label:'APPLY',primary:true,icon:null});
 }
 /** @param {Rect} b @param {VidPreviewScene} scene */
 function soloScene(b,scene) {

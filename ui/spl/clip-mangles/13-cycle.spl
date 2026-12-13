@@ -1,6 +1,9 @@
 # @title Cycle colours
 # @section Picture
 # @icon vidTest
-# @about Move through the palette eight colours per beat. Keep index zero for keying.
+# @about Choose how many colours to move through each beat. Keep index zero for keying.
 
-vid.mangle cycle=8
+use "controls"
+let cycle = slider("cycle", "Per beat", 0, 64, 8)
+let panel = [cycle]
+vid.mangle cycle=cycle.value

@@ -1,6 +1,10 @@
 # @title Backspin
 # @section Variations
 # @icon clipSpin
-# @about Play the first beat backward at double speed and mirror it.
+# @about Mirror a loop and play it backward. Four sixteenths make a beat.
 
-vid.mangle reset=1 reverse=1 rate=200 repeat=4 mirror=1
+use "controls"
+let rate = slider("rate", "Speed %", 25, 400, 200)
+let span = slider("repeat", "16ths", 1, 32, 4)
+let panel = [rate, span]
+vid.mangle reset=1 reverse=1 rate=rate.value repeat=span.value mirror=1

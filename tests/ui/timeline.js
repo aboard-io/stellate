@@ -672,6 +672,22 @@ module.exports = (H, assert) => {
       apply('MIRROR'); seek(16); assert.deepStrictEqual(Buffer.from(vid.rgba()),draft);
       assert.strictEqual(window.S88Doc.history.length,history+1);
       V.undo(); assert.deepStrictEqual(M.song,untouched);
+      choose('BACKSPIN');
+      H.hit('vid.trial.rate').set(150); H.frames(1);
+      H.hit('vid.trial.repeat').set(6); H.frames(1);
+      H.clickId('vid.trial.compare'); H.frames(1);
+      H.clickId('vid.trial.compare'); H.frames(1);
+      const tweaked=frame();
+      assert.deepStrictEqual(M.song,untouched);
+      assert.strictEqual(window.S88Doc.history.length,history);
+      H.clickId('vid.trial.apply'); H.frames(1);
+      seek(16); assert.deepStrictEqual(Buffer.from(vid.rgba()),tweaked);
+      const custom=V.clone(vid.cues(M.song)[1]);
+      assert.strictEqual(custom.mangle.rate,150); assert.strictEqual(custom.mangle.repeat,6);
+      assert.strictEqual(window.S88Doc.history.length,history+1);
+      V.undo(); assert.deepStrictEqual(M.song,untouched);
+      choose('BACKSPIN'); assert.strictEqual(H.hit('vid.trial.rate').get(),200);
+      H.clickId('vid.trial.cancel'); H.frames(1);
       apply('CLOSE UP'); apply('REVERSE'); apply('FULL FRAME');
       assert.strictEqual(vid.cues(M.song)[1].mangle.crop,100);
       assert.strictEqual(vid.cues(M.song)[1].mangle.reverse,1);
@@ -690,6 +706,13 @@ module.exports = (H, assert) => {
       for (const [i,tool] of A.clipTools.entries()) {
         vid.ui().cue=1;
         const src=require('fs').readFileSync(require.resolve('../../ui/spl/clip-mangles/'+tool.name+'.spl'),'utf8');
+        if (tool.name==='14-backspin') {
+          const h=A.splHost;
+          const adjusted=await window.S88Spl.run(src,{...h,here:()=>({...h.here(),values:{rate:150,repeat:6}})});
+          assert(adjusted.ok,adjusted.error);
+          assert.deepStrictEqual(vid.cues(M.song)[1],custom);
+          C.exec('vid.mangle',{k:1,reset:1});
+        }
         await run(src);
         const result=V.clone(vid.cues(M.song)[1]);
         C.exec('vid.mangle',{k:1,reset:1});

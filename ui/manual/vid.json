@@ -44,7 +44,7 @@
     {
       "name": "ONE SCENE, TWO WAYS",
       "where": "SEQUENCE, below the selected clip",
-      "text": "Save Plasma as a scene and place it at bars 1 and 3. Stop playback. On the second clip, choose MANGLE then BACKSPIN. Watch the first beat repeat backward at double speed in a mirror. Compare BEFORE and AFTER. Which version makes the cut feel stronger? TRY ANOTHER, CANCEL or APPLY. During playback, your choice takes effect immediately.",
+      "text": "Save Plasma as a scene and place it at bars 1 and 3. Stop playback. On the second clip, choose MANGLE then BACKSPIN. Set SPEED to 100%. Set 16THS to 4 and count the pulses between jumps. Try 3. Does the jump still land on the beat? Compare BEFORE and AFTER. APPLY keeps your settings. During playback, each tool takes effect immediately at its starting values.",
       "cmds": ["vid.mangle"]
     },
     {

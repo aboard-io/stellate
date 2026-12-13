@@ -1,0 +1,43 @@
+// Index the same controls SPL runs in Script, without executing contributions.
+const ranges={stride:[-256,256],alternate:[0,1],flip:[0,1],rate:[25,400],reverse:[0,1],repeat:[0,256],hold:[0,1],offset:[0,255],
+  mirror:[0,1],cycle:[0,64],crop:[100,400],reset:[0,1]};
+
+export function clipPanel({prog,uses,defs},literalArgs) {
+  const cmd=prog.at(-1), panel=prog.at(-2);
+  if (cmd?.id!=='vid.mangle' || Object.keys(defs).length || !Object.keys(cmd.args).length)
+    throw Error('End with one vid.mangle command for the selected clip');
+  const sliders=new Map(), args={};
+  if (panel || uses.length) {
+    if (uses.length!==1 || uses[0]!=='controls' || panel?.k!=='let' || panel.n!=='panel' || panel.e.k!=='list' ||
+        prog.length<3 || prog.length>4 || panel.e.items.length!==prog.length-2)
+      throw Error('Use "controls" and put one or two sliders in let panel = [...]');
+    for (const {k,n,e} of prog.slice(0,-2)) {
+      if (k!=='let' || n==='panel' || sliders.has(n) || e.k!=='call' || e.f!=='slider' || e.args.length!==5)
+        throw Error('Give each slider a distinct name and five literal arguments');
+      const [key,label,min,max,initial]=Object.values(literalArgs(e.args));
+      const range=Object.hasOwn(ranges,key) && ranges[key];
+      if (typeof key!=='string' || !range || typeof label!=='string' || !label.trim() || label.length>12 ||
+          ![min,max,initial].every(Number.isInteger) || min<range[0] || max>range[1] || min>=max || initial<min || initial>max)
+        throw Error('Check the label (1–12 characters), range and initial value of slider '+key);
+      sliders.set(n,{key,label,min,max,initial});
+    }
+  }
+  const controls=[];
+  for (const ref of panel?.e.items || []) {
+    const slider=sliders.get(ref.n), field=slider && cmd.args[slider.key];
+    if (ref.k!=='var' || !slider || controls.some(c=>c.key===slider.key) || field?.k!=='get' ||
+        field.a.k!=='var' || field.a.n!==ref.n || field.path.length!==1 || field.path[0]!=='value')
+      throw Error('List each slider once and use its .value for the matching clip setting');
+    args[slider.key]=slider.initial;
+    controls.push(slider);
+  }
+  for (const [key,expr] of Object.entries(cmd.args)) {
+    if (Object.hasOwn(args,key)) continue;
+    const range=Object.hasOwn(ranges,key) && ranges[key];
+    if (!range) throw Error('Invalid clip setting '+key);
+    const {v}=literalArgs({v:expr});
+    if (!Number.isInteger(v) || v<range[0] || v>range[1]) throw Error('Invalid clip setting '+key);
+    args[key]=v;
+  }
+  return controls.length ? {args,controls} : {args};
+}

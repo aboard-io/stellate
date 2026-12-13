@@ -112,6 +112,23 @@ function changedClip(s,q,args) {
   else delete next.mangle;
   return next;
 }
+// Let a drag survive multiple preview rebuilds. Never retain settings on
+// the shared SPL tool, or commit a preview while the player is comparing.
+/** @param {Song} s @param {number} k @param {number} value @param {CommandArgs} args @param {boolean} before */
+function tryClip(s,k,value,args,before) {
+  const next=changedClip(s,vid.cues(s)[k],args);
+  vid.startPreview(undefined,{k,value,args,next,before});
+}
+vid.trialControls=({k,value,args})=>(A.clipTools[value-1].controls || []).map(({key,label,min,max,initial})=>({
+  key,label:label.toUpperCase(),min,max,def:initial,get:()=>args[key],
+  set:v=>{
+    const trial=vid.loopPreview()?.trial;
+    if (!trial || trial.k!==k || trial.value!==value || !Number.isFinite(v)) return;
+    const n=Host.clamp(Math.round(v),min,max);
+    if (trial.args[key]===n && !trial.before) return;
+    tryClip(M.song,k,value,{...trial.args,[key]:n},false);
+  }
+}));
 vid.mangleItems=k=>A.clipTools.map(({name},i)=>{
   const meta=A.splMetadata['clip-mangles/'+name];
   const args={k,value:i+1};
@@ -260,9 +277,10 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     whyNot:'Stop playback to preview a scene in Video',gen:()=>null,
     run:(c,a)=>{
       if (a.k!=null) {
-        const {k,value}=a, q=vid.cues(c.s)[k], next=changedClip(c.s,q,A.clipTools[value-1].args);
+        const {k,value}=a, trial=vid.loopPreview()?.trial;
+        const compare=a.before!=null && trial?.k===k && trial?.value===value;
         vid.ui().view=vid.VIEWS.indexOf('TIMELINE');
-        vid.startPreview(undefined,{k,value,next,before:!!a.before});
+        tryClip(c.s,k,value,compare && trial ? trial.args : A.clipTools[value-1].args,!!a.before);
       } else if (a.slot!=null || a.generator!=null) {
         vid.ui().view=vid.VIEWS.indexOf('TIMELINE');
         vid.startPreview(a.generator!=null?{generator:a.generator}:{slot:a.slot});
