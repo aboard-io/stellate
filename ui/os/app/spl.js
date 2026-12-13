@@ -90,6 +90,8 @@ A.listenTransition = async draft => {
   const src = U.spl.src, k = U.arrange.at | 0, section = M.song.sections[k];
   const parsed = P.parse(src);
   if (!section || !A.transitionScript(parsed)) return;
+  const issue=P.transitionIssue(parsed,M.TX_OPS,M.TRANSITIONS);
+  if (draft && issue) { Host.say('Line '+issue.line+'. '+issue.error); return; }
   const found = /** @type {SplTransition[]} */ ([]);
   const literal = P.transition(parsed);
   if (draft) {
@@ -109,7 +111,8 @@ A.listenTransition = async draft => {
     if (!C.when('section.transition',{...found[0],k})) { Host.say('Check the transition steps and parts.'); return; }
     heard = {src,section,score:found[0]};
   }
-  const bar=A.transitionWindow(k).cue;
+  const {cue:bar,span,where}=A.transitionWindow(k,undefined,found[0]?.steps[0].op);
+  if (!span) { Host.say(where); return; }
   A.transport({type:'LOCATE',bar,preview:found[0]?.steps});
   Host.say((draft ? 'Draft' : 'Song') + ' from bar ' + (bar+1));
 };
@@ -631,8 +634,9 @@ A.readStudio = async (src,iconSizes) => {
 // a run: what it ran, as one undo step labelled RUN
 /** @param {string} src */
 A.splRun = async src => {
-  const parsedTools=src.includes('studios') || src.includes('design.pixel') ? P.parse(src) : null;
-  const issue=parsedTools && (A.studioToolIssue(parsedTools) ||
+  const parsedTools=src.includes('studios') || src.includes('design.pixel') || src.includes('section.transition') ? P.parse(src) : null;
+  const issue=parsedTools && (P.transitionIssue(parsedTools,M.TX_OPS,M.TRANSITIONS) ||
+    A.studioToolIssue(parsedTools) ||
     (src.includes('design.pixel') && window.S88Pix.inspectPictures(parsedTools)));
   if (issue) {
     Object.assign(U.spl,{line:issue.line,err:issue.error,ran:0,out:[]});

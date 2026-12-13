@@ -223,14 +223,19 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
     const lines = error ? G.wrap(error, width, 'small') : [];
     const extra = !compare && lines.length > 1 ? 12 : 0;
     field.draw(x, y + 28, r.w - 4, r.h - (compare ? 58 : 44) - extra);
+    const move = compare && (A.readTransition(sp.src) || window.S88Spl.transition(parsed));
+    const k=U.arrange.at, op=move && move.steps[0]?.op;
+    const timing=op==='SPLICER' && window.S88.song.sections[k] ? A.transitionWindow(k,undefined,op) : null;
     if (compare) {
       const by = r.y+r.h-27;
       LO.btn('lo.sp.song',right-136,by,66,26,{cmd:'spl.listen',args:{draft:false},label:'SONG',icon:'play'});
-      LO.btn('lo.sp.draft',right-68,by,68,26,{cmd:'spl.listen',args:{draft:true},label:'DRAFT',icon:'play'});
+      if (timing && !timing.span) LO.btn('lo.sp.extend',right-68,by,68,26,{cmd:'section.bars',args:{k,bars:2},
+        label:'SET 2 BARS',icon:null,tip:'Extend this section to two bars so Splicer can record the first.'});
+      else LO.btn('lo.sp.draft',right-68,by,68,26,{cmd:'spl.listen',args:{draft:true},label:'DRAFT',icon:'play'});
     }
-    const move = compare && (A.readTransition(sp.src) || window.S88Spl.transition(parsed));
     const title = window.S88Spl.metadata(sp.src).title || (move && move.mode) || sp.name;
-    const status = patch ? patch.name + '  ' + (C.can('design.use', {}) ? C.tipOf('design.use', {}) : C.whyNot('design.use', {})) : sp.out[sp.out.length - 1] || title || 'SPL   Open a script or tap to write';
+    const splice=timing && (timing.span?'Record 4 beats, slice '+timing.span*4:'Splicer needs 2 bars');
+    const status = splice || (patch ? patch.name + '  ' + (C.can('design.use', {}) ? C.tipOf('design.use', {}) : C.whyNot('design.use', {})) : sp.out[sp.out.length - 1] || title || 'SPL   Open a script or tap to write');
     const bottom = r.y + r.h - (compare ? 14 : 7);
     if (lines.length > 1) K.elide('lo.sp.problem', x + 2, bottom - 12, width, lines[0], 'recDk', 'small');
     K.elide('lo.sp.status', x + 2, bottom, width, lines.length ? lines.slice(1).join(' ') || lines[0] : status, error ? 'recDk' : 'ink', 'small');

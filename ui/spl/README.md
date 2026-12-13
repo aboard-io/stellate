@@ -464,6 +464,20 @@ Listen to the last bar. The first two beats play unchanged. The third falls sile
 
 Use 1 to 16 steps with 1 to 16 parts each. Their proportions divide the time available. The [chip operations](../model.js) are listed under `M.TX_OPS`. AUTO chooses its own sequence and SPLICER needs a recording bar, so each takes a whole move. A script can calculate its steps. For a standalone move ending in `section.transition k=here.section`, Run saves the source along with the steps. Edit SPL brings back your comments and calculations. Moves generated inside a larger song script reopen as a list of steps.
 
+In **Design → Script**, open [Breath](transitions/breath.spl). Put the caret
+inside the quotes at the end of an operation name. Replace it with
+`FILTER DROP` and press **Tab**. The editor supplies the chip spelling
+`FILTERDROP` and a listening tip from the pad. Clear the name and press
+**Tab** for choices. **Draft** tries the edit once. **Song** plays the
+saved version. **Run** keeps the change.
+
+The editor checks literal steps before Run, including their weights, names
+and position. A mistake points to the step that needs work. Calculated
+values are checked when the script runs. **Splicer** records one bar before
+it plays slices. If the section only lasts one bar, choose **Set section to
+2 bars** or **Set 2 bars** on the small display. This changes the song
+length immediately. Undo restores it.
+
 To contribute a pad, copy a file in [transitions](transitions). Write a listening tip in `# @about`. In `# @pad 23 t7 rx:BREATH`, 23 is the slot (counting from zero), t7 is the colour and rx:BREATH is the 16/32 pixel pad drawing. Choose the next free slot. Use the uppercase move name as the filename in lowercase with hyphens. Keep existing slot numbers stable for automation. Run `npm run spl:index` and `npm run spl:check`, then rebuild the browser engine with `sh wasm/build.sh`. The factory compiler reads literal steps without executing scripts. Edits to a move in your own song work immediately.
 
 ## Your first pull request

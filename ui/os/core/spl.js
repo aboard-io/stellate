@@ -1260,6 +1260,56 @@
     }
   }
 
+  // Inspect only the literal parts of a score. Expressions still belong to
+  // the interpreter, including calculated weights and whole step lists.
+  /** @type {S88SplApi['transitionIssue']} */
+  function transitionIssue(p,ops,pads=[]) {
+    if (!p.ok) return null;
+    for (const cmd of p.prog || []) {
+      if (cmd.id!=='section.transition') continue;
+      const {mode,steps}=cmd.args;
+      if (!steps) {
+        if (pads.length && mode?.k==='lit' && mode.v && !pads.some(t=>t.name===mode.v)) {
+          const name=String(mode.v), match=pads.find(t=>t.op===name.toUpperCase())?.name || nearby(name,pads.map(t=>t.name));
+          return {line:mode.line || cmd.line,error:'Unknown transition "'+name+'". '+(match?'Try "'+match+'".':'Supply steps for a custom move.')};
+        }
+        continue;
+      }
+      if (mode?.k==='lit' && !/^[A-Z][A-Z0-9 ]{0,14}$/.test(mode.v))
+        return {line:mode.line || cmd.line,error:'Name the move in 1 to 15 uppercase letters, spaces or digits. Start with a letter.'};
+      if (steps.k!=='list') continue;
+      const rows=steps.items;
+      if (!rows.length || rows.length>16)
+        return {line:rows[16]?.line || steps.line || cmd.line,error:'Use 1 to 16 transition steps.'};
+      for (const [i,row] of rows.entries()) {
+        const line=row.line || cmd.line, label='Step '+(i+1)+'. ';
+        if (row.k==='lit' || row.k==='list') return {line,error:label+'Write {op: "DRY", parts: 1}.'};
+        if (row.k!=='map') continue;
+        const seen=new Set();
+        for (const [key,value] of row.kv) {
+          if (seen.has(key)) return {line:value.line || line,error:label+'Duplicate '+key+'.'};
+          if (key!=='op' && key!=='parts') return {line:value.line || line,error:label+'Unknown '+key+'. Use op and parts.'};
+          seen.add(key);
+        }
+        const {op,parts}=Object.fromEntries(row.kv);
+        if (!op || !parts) return {line,error:label+'Add '+(!op?'op':'parts')+'.'};
+        if (op.k==='lit') {
+          if (!ops.includes(op.v)) {
+            const name=String(op.v);
+            const match=pads.find(t=>t.name===name.toUpperCase())?.op || nearby(name,ops);
+            return {line:op.line || line,error:label+'Unknown operation "'+name+'". '+(match?'Try "'+match+'".':'Press Tab inside op quotes.')};
+          }
+          if (rows.length>1 && ['AUTO','SPLICER'].includes(op.v))
+            return {line:op.line || line,error:label+op.v+' needs the whole transition.'};
+        }
+        if ((parts.k==='neg' && parts.a.k==='lit') ||
+            (parts.k==='lit' && (!Number.isInteger(parts.v) || parts.v<1 || parts.v>16)))
+          return {line:parts.line || line,error:label+'Use a whole number from 1 to 16 for parts.'};
+      }
+    }
+    return null;
+  }
+
   // Read a literal transition without running the script. Shared by the live
   // diagram and factory compiler. General SPL expressions still run normally.
   /** @param {ReturnType<S88SplApi['parse']>} p */
@@ -1300,5 +1350,5 @@
     return info;
   }
 
-  window.S88Spl = { controlNumber, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  window.S88Spl = { controlNumber, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
 })();

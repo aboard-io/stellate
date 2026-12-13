@@ -13,6 +13,8 @@ for (const name of readdirSync(file('ui/spl/transitions')).filter(n=>n.endsWith(
   const fail = msg => { throw Error(path+': '+msg); };
   const p = window.S88Spl.parse(source);
   if (!p.ok) fail(p.error+' at '+p.line);
+  const issue=window.S88Spl.transitionIssue(p,[...ops]);
+  if (issue) fail(issue.error+' at '+issue.line);
   const score = window.S88Spl.transition(p);
   if (!score) fail('Expected section.transition k=here.section mode="NAME" steps=[{op:"DRY", parts:1}]');
   const info = window.S88Spl.metadata(source,fail);
@@ -23,11 +25,7 @@ for (const name of readdirSync(file('ui/spl/transitions')).filter(n=>n.endsWith(
   if (name!==pad.name.toLowerCase().replaceAll(' ','-')+'.spl' || name==='current.spl' || pad.name==='SPL') fail('Use the pad name as its filename. SPL and CURRENT are reserved');
   if (![12,24].every(n=>G.iconSizes(pad.icon).includes(n)) || ![16,32].every(n=>G.iconSizes(pad.pad).includes(n))) fail('Need 12/24px icon and 16/32px pad');
   pad.steps = score.steps;
-  if (pad.steps.length<1 || pad.steps.length>16) fail('Use 1 to 16 steps');
-  for (const step of pad.steps) {
-    if (!ops.has(step.op) || !Number.isInteger(step.parts) || step.parts<1 || step.parts>16) fail('Unknown operation or parts outside 1..16');
-    if (pad.steps.length>1 && ['AUTO','SPLICER'].includes(step.op)) fail('Auto and Splicer need the whole phrase');
-  }
+  if (pad.steps.length===1) pad.op=pad.steps[0].op;
   pads.push(pad);
 }
 pads.sort((a,b)=>a.slot-b.slot);
@@ -42,7 +40,7 @@ const cpp = banner+'\n'+
 const model = read('ui/model.js');
 const begin = model.indexOf(banner), end = model.indexOf('M.REMIX_LENGTHS =');
 if (begin<0 || end<begin) throw Error('Missing model table markers');
-const js = banner+'\nM.TX_OPS = '+JSON.stringify([...ops])+';\nM.TRANSITIONS = [\n'+pads.map(({name,icon,pad,colour,tip})=>'  '+JSON.stringify({name,icon,pad,colour,tip})+',').join('\n')+'\n];\nM.REMIX_MODES = M.TRANSITIONS.map(t => t.name);\n';
+const js = banner+'\nM.TX_OPS = '+JSON.stringify([...ops])+';\nM.TRANSITIONS = [\n'+pads.map(({name,icon,pad,colour,tip,op})=>'  '+JSON.stringify({name,icon,pad,colour,tip,op})+',').join('\n')+'\n];\nM.REMIX_MODES = M.TRANSITIONS.map(t => t.name);\n';
 for (const [path,text] of [['ui/model.js',model.slice(0,begin)+js+model.slice(end)],['src/stellate88/Transitions.inc',cpp]]) {
   if (process.argv.includes('--check')) { if(read(path)!==text) throw Error(path+' needs npm run spl:index'); }
   else writeFileSync(file(path),text);

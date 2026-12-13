@@ -22,7 +22,7 @@ A.splInspect = (src, mode = 'script') => {
     else pixelHints.set(parsed,hints);
   }
   if (mode==='script' && parsed.ok) {
-    const problem=A.studioToolIssue(parsed);
+    const problem=P.transitionIssue(parsed,window.S88.TX_OPS,window.S88.TRANSITIONS) || A.studioToolIssue(parsed);
     if (problem) Object.assign(parsed,{ok:false,...problem});
     const guide=parsed.ok && P.tutorial(parsed,'draft',host.has,host.inspect);
     if (guide && !guide.ok) Object.assign(parsed,guide);
@@ -139,6 +139,33 @@ function panelArgument(before) {
   const match=hits.length?A.splCommonPrefix(hits):P.nearby(word,choices);
   const hint=hints.has(word)?word+'   '+hints.get(word):
     match && hits.length<=1?'Tab for '+match:(hits.length?hits:choices).join('   ');
+  return {word,hits,match,hint};
+}
+
+// Only offer chip operations in the op field of a transition step.
+// Close the unfinished row for the parser without evaluating the draft.
+/** @param {string} src @param {number} caret */
+function transitionArgument(src,caret) {
+  if (!src.includes('section.transition') || (src[caret] && !/["\n]/.test(src[caret]))) return null;
+  const before=src.slice(0,caret);
+  const m=/(?:\bop|"op")\s*:\s*"([a-z0-9 ]*)$/i.exec(before);
+  if (!m) return null;
+  const word=m[1], marker='__txOp'+caret;
+  const parsed=P.parse(before.slice(0,caret-word.length)+marker+'"}]');
+  const cmd=parsed.prog?.at(-1);
+  if (!parsed.ok || cmd?.id!=='section.transition' || cmd.args.steps?.k!=='list') return null;
+  const rows=cmd.args.steps.items, row=rows.at(-1);
+  if (row?.k!=='map' || Object.fromEntries(row.kv).op?.v!==marker) return null;
+  const M=window.S88;
+  const choices=M.TX_OPS.filter(op=>rows.length===1 || !['AUTO','SPLICER'].includes(op));
+  const upper=word.toUpperCase(), pad=M.TRANSITIONS.find(t=>t.name===upper);
+  const hits=choices.filter(op=>op.startsWith(upper));
+  const match=hits.length ? A.splCommonPrefix(hits) :
+    pad?.op && choices.includes(pad.op) ? pad.op : P.nearby(word,choices);
+  const move=M.TRANSITIONS.find(t=>t.op===match);
+  const tip=move?.tip || (match==='DRY'?'Leave the sound unchanged.':match==='REST'?'Leave this part silent.':'');
+  const hint=match && hits.length<=1 ? (match===word?move?.name || match:'Tab for '+match)+'   '+tip :
+    (hits.length?hits:choices).join('   ');
   return {word,hits,match,hint};
 }
 
@@ -383,7 +410,10 @@ A.splIconHint=(src,caret)=>{
 function callHint(src,caret,mode) {
   const icon=mode==='script' && A.splIconHint(src,caret);
   if (icon) return icon.hint;
+  const op=mode==='script' && transitionArgument(src,caret);
   const parsed=A.splInspect(src,mode);
+  if (op && (parsed.ok || parsed.continuation || (parsed.error?.includes('Unknown operation') &&
+      parsed.line===src.slice(0,caret).split('\n').length))) return op.hint;
   const lines=pixelHints.get(parsed);
   if (lines) {
     const hint=lines.get(src.slice(0,caret).split('\n').length);
@@ -519,7 +549,7 @@ A.splComplete = (src, caret, mode = 'script') => {
   const word = /[a-z_]\w*(?:\.\w*)*$/i.exec(before)?.[0];
   const none = { insert: '', list: [] };
   if (mode==='script') {
-    const option=A.splIconHint(src,caret) || studioKey(src,caret) || toolArgument(src,caret,true) || ((!src[caret] || /["\n]/.test(src[caret])) &&
+    const option=A.splIconHint(src,caret) || transitionArgument(src,caret) || studioKey(src,caret) || toolArgument(src,caret,true) || ((!src[caret] || /["\n]/.test(src[caret])) &&
       (studioPreset(src,caret) || panelArgument(src.slice(0,caret))));
     if (option) {
       const {match,hits,word}=option;

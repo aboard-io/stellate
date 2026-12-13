@@ -260,6 +260,49 @@ module.exports = (H, assert) => {
       assert.strictEqual(JSON.stringify(M.song),before);
     } finally { A.closePanel(); K.cancelEdit(); A.selectTrack(track); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['spl-editor: transition steps map pad names to the chip and stop bad rows before Run'] = async () => {
+    const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song), history=Doc.history.length;
+    const top='section.transition k=here.section mode="SPACE" steps=[\n  {op: "';
+    const score=op=>top+op+'", parts: 1}\n]';
+    try {
+      for (const pad of M.TRANSITIONS.filter(t=>t.op)) {
+        const src=score(pad.name), caret=top.length+pad.name.length;
+        const change=A.splChange(src,caret,caret,'Tab',false,'script');
+        assert.strictEqual(src.slice(0,change.from)+change.text+src.slice(change.to),score(pad.op));
+        assert(A.splCallHint(score(pad.op),top.length+pad.op.length).includes(pad.tip));
+      }
+      const complete=s=>A.splComplete(s,s.length);
+      assert.deepStrictEqual(complete(top).list,M.TX_OPS);
+      assert.strictEqual(complete(top+'ECHO').insert,'OUT');
+      assert.strictEqual(complete(top+'REVRESE').insert,'REVERSE');
+      assert.strictEqual(complete('let a={op:"ECHO').insert,'');
+      assert.strictEqual(complete(top+'DRY",parts:1},\n# {op:"ECHO').insert,'');
+      assert(A.splInspect('let n=2\n'+score('DRY').replace('parts: 1','parts: n')).ok);
+      for (const [bad,hint] of [
+        [score('FILTER DROP'),/FILTERDROP/],
+        [score('GATE').replace('parts: 1','parts: 17'),/1 to 16/],
+        [score('DRY').replace('parts:', 'part:'),/op and parts/],
+        [score('DRY').replace('parts:','parts: 3, parts:'),/Duplicate/],
+        [score('AUTO').replace('}', '}, {op:"DRY", parts:1}'),/whole transition/]
+      ]) {
+        const issue=A.splInspect(bad);
+        assert(!issue.ok && issue.line===2,JSON.stringify(issue));
+        assert.match(issue.error,hint);
+        const r=await A.splRun('song.init\n'+bad);
+        assert(!r.ok && r.cmds===0 && r.line===3 && r.error===issue.error,JSON.stringify(r));
+      }
+      assert.match(A.splInspect('section.transition k=0 mode="FILTERDROP"').error,/FILTER DROP/);
+      const draft=score('HALF TIME');
+      C.exec('spl.text',{value:draft}); H.frames(2);
+      H.clickId('sp.src'); window.S88Text.goTo(K.edit,top.length+9); H.frames(1);
+      assert.match(V.scriptField().hint,/Tab for HALF/);
+      H.key('Tab'); H.frames(2);
+      assert.strictEqual(K.edit.value,score('HALF'));
+      assert(H.hit('sp.tx.hear') && !V.scriptField().message);
+      assert.strictEqual(JSON.stringify(M.song),before);
+      assert.strictEqual(Doc.history.length,history);
+    } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['spl-editor: panel errors stay marked inside a call until the draft changes'] = async () => {
     const U=editor(), K=H.K, saved={...U.spl};
     const src='use "panels"\nlet title="Check"\nlet panel=[\n  steps("gate","Gate",[1,2])\n]';

@@ -455,23 +455,26 @@ function transitionSide(score, r, info) {
     return;
   }
   const tr = section.transition, steps = score.steps, length = tr?.length || '1 BAR';
-  const total = steps.reduce((n,s)=>n+s.parts,0), bars = A.performParts.LEN_BARS[M.REMIX_LENGTHS.indexOf(length)] || 1;
+  const total = steps.reduce((n,s)=>n+s.parts,0);
+  const {span:wet,lead}=A.transitionWindow(k,undefined,steps[0].op);
+  const span=wet+lead, beats=span*4;
+  const recordWidth=Math.round(w*lead/span);
   const end = E.sectionStart(M.song,k+1);
   const applied = (!tr?.source || tr.source === (K.edit?.id === 'sp.src' ? K.edit.value : U.spl.src)) && tr?.title === score.mode && steps.length === tr.steps?.length &&
     steps.every((s,i)=>s.op===tr.steps?.[i].op && s.parts===tr.steps?.[i].parts);
   K.elide('sp.tx.name',x,y+7,w,info.title || score.mode,'ink','head');
   K.elide('sp.tx.section',x,y+26,w,(k+1)+'  '+(E.sceneOf(M.song,k)?.name || 'SECTION')+'   /   '+length,'ink','ui');
   const colour = (/** @type {number} */ i) => steps[i].op==='REST' ? 'g10' : 't'+i%8;
+  const boundary=(/** @type {number} */ parts)=>recordWidth+Math.round((w-recordWidth)*parts/total);
   let at = 0;
   G.fill(x,y+42,w,32,'ink');
+  if (lead) G.fill(x+1,y+43,recordWidth-1,30,'g10');
   for (const [i,step] of steps.entries()) {
-    const a = Math.round(w*at/total); at += step.parts;
-    const b = Math.round(w*at/total);
+    const a = boundary(at); at += step.parts;
+    const b = boundary(at);
     if (b-a>1) G.fill(x+a+1,y+43,b-a-1,30,colour(i));
   }
   // Count the actual beats into the next section. SPLICER also records a bar.
-  const span = Math.min(end - E.sectionStart(M.song,k),bars + (steps[0].op==='SPLICER'?1:0));
-  const beats = span*4;
   for (let beat=0;beat<=beats;beat++) {
     const tick = x+Math.round((w-1)*beat/beats);
     G.fill(tick,y+74,1,beat%4===0 ? 6 : 3,'ink');
@@ -484,32 +487,40 @@ function transitionSide(score, r, info) {
   G.text(x,y+91,'MOVE','g5','small');
   G.text(x+w-104,y+91,'BEATS','g5','small');
   G.text(x+w-46,y+91,'PARTS','g5','small');
-  const row = Math.min(22,Math.floor((r.h-185)/steps.length));
+  const row = Math.min(22,Math.floor((r.h-185)/(steps.length+lead)));
+  if (lead) {
+    const cy=y+103+Math.floor(row/2);
+    G.fill(x,cy-5,10,10,'g10'); G.frame(x,cy-5,10,10,'ink');
+    G.text(x+18,cy,'RECORD','ink','ui');
+    G.text(x+w-104,cy,'4','ink','ui');
+  }
   steps.forEach((step,i)=>{
-    const cy = y+103+i*row+Math.floor(row/2);
+    const cy = y+103+(i+lead)*row+Math.floor(row/2);
     G.fill(x,cy-5,10,10,colour(i)); G.frame(x,cy-5,10,10,'ink');
     G.text(x+18,cy,step.op,'ink','ui');
-    const count = step.parts*beats/total;
+    const count = step.parts*wet*4/total;
     G.text(x+w-104,cy,String(Number(count.toFixed(2))),'ink','ui');
     G.text(x+w-38,cy,String(step.parts),'ink','ui');
   });
-  const by = y+114+steps.length*row;
+  const by = y+114+(steps.length+lead)*row;
   const status = applied ? 'IN THE SONG' : tr?.mode===score.mode ? 'RUN TO KEEP EDITS' : 'RUN TO APPLY';
-  G.text(x,by,status,applied?'ink':'select','ui');
-  listenButtons(x,by+14,w);
+  K.elide('sp.tx.status',x,by,w,wet?status:'Splicer needs 2 bars',!wet?'recDk':applied?'ink':'select','ui');
+  listenButtons(x,by+14,w,!wet);
+  if (!wet) K.button('sp.tx.extend',x,by+70,w,22,{cmd:'section.bars',args:{k,bars:2},label:'SET SECTION TO 2 BARS',
+    tip:'Record the first bar and play slices in the second. Undo restores the original length.'});
   K.button('sp.tx.back',x,by+42,w,22,{cmd:'go.arrange',label:'ARRANGE',icon:'pSong'});
   const note = [info.about,info.author && 'By '+info.author].filter(Boolean).join('  ');
-  if (note) {
+  if (note && wet) {
     const lines = G.wrap(note,w,'ui');
     if (by+78+lines.length*14 <= r.y+r.h)
       lines.forEach((line,i)=>G.text(x,by+84+i*14,line,'ink','ui'));
   }
 }
 /** @param {number} x @param {number} y @param {number} w */
-function listenButtons(x,y,w) {
+function listenButtons(x,y,w,disabled=false) {
   const half = Math.floor((w-4)/2);
   K.button('sp.tx.song',x,y,half,24,{cmd:'spl.listen',args:{draft:false},label:'SONG'});
-  K.button('sp.tx.hear',x+half+4,y,half,24,{cmd:'spl.listen',args:{draft:true},label:'DRAFT',primary:true});
+  K.button('sp.tx.hear',x+half+4,y,half,24,{cmd:'spl.listen',args:{draft:true},label:'DRAFT',primary:true,disabled});
 }
 let still=/** @type {{frame:PixelFrame;cv:RgbaCanvas}|null} */ (null);
 V.pixelView=(d,frame,x,y,w,h)=>{

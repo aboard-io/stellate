@@ -775,6 +775,7 @@ interface S88SplApi {
   nextIndent(line: string): string;
   nearby(name: string, pool: string[]): string;
   metadata(src: string, fail?: (reason:string)=>void): SplMetadata;
+  transitionIssue(p:ReturnType<S88SplApi['parse']>,ops:string[],pads?:{name:string;op?:string}[]):{line:number;error:string}|null;
   transition(p: ReturnType<S88SplApi['parse']>): SplTransition | null;
   MAX_STEPS: number; MAX_STEPS_LIVE: number; MAX_CMDS: number; MAX_LOOP: number; MAX_LEN: number; MAX_DEPTH: number; FUNCS: string[]; KEYWORDS: string[];
   parse(src: string, inspect?: SplCommandCheck): { continuation?:number; ok: boolean; prog?: any[]; defs?: Record<string, any>; uses?: string[]; error?: string; line?: number };

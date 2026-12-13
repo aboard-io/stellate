@@ -205,19 +205,19 @@ function validScore(a) {
 A.txIcon = (/** @type {string} */ m) => TX_ICON[m] || 'right';
 // Bars are zero-based in the transport. Show the first affected beat on
 // the song ruler. Leave a bar to fill the rolling buffer when possible.
-A.transitionWindow=(k,start=E.sectionStart(M.song,k))=>{
+A.transitionWindow=(k,start=E.sectionStart(M.song,k),draftOp)=>{
   const section=M.song.sections[k], end=start+section.bars*(section.repeat||1);
   const requested=M.REMIX_BARS[M.REMIX_LENGTHS.indexOf(section.transition?.length || '1 BAR')] || 1;
   // The chip records one dry bar before SPLICER can play any slices.
   const tr=section.transition;
-  const lead=tr?.mode==='SPLICER' || tr?.steps?.[0]?.op==='SPLICER'?1:0;
+  const lead=(draftOp ?? tr?.steps?.[0]?.op ?? tr?.mode)==='SPLICER'?1:0;
   const span=Math.min(end-start-lead,requested), first=end-span;
   const cue=Math.max(start,Math.floor(first)-1);
   const where=!span?'Splicer needs at least two bars':span<1?'Bar '+end+', beat '+(1+(1-span)*4):
     span===1?'Bar '+end:'Bars '+(first+1)+' - '+end;
   const hear={cmd:'arrange.locate',args:{bar:cue},label:'HEAR ENDING',icon:'play',
     tip:span?'Play from bar '+(cue+1)+' through the end of section '+(k+1):where};
-  return {cue,span,where,hear};
+  return {cue,span,lead,where,hear};
 };
 // Both displays choose the transition on this particular use of the scene.
 A.transitionChoices=k=>{

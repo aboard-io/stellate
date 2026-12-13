@@ -111,6 +111,39 @@ module.exports = (H, assert) => {
       assert(!M.song.sections[0].transition.steps && !M.song.sections[0].transition.title);
     } finally { V.setSong(start); Object.assign(H.U.spl,script); H.U.design.tool = tool; H.U.arrange.at = at; H.frames(1); }
   };
+  T['transitions: the SPL diagram separates the recording bar from the sliced beats'] = async () => {
+    const A=window.S88App, U=H.U, original=V.clone(M.song), saved={...U.spl}, at=U.arrange.at, tool=U.design.tool;
+    const transport=A.transport, events=[];
+    try {
+      const song=V.clone(original);
+      Object.assign(song.sections[0],{bars:2,repeat:1,transition:null});
+      V.setSong(song); U.arrange.at=0;
+      A.transport=e=>events.push(e);
+      H.page('design'); C.exec('design.tool',{value:6});
+      C.exec('spl.text',{value:fs.readFileSync(path.join(root,'spl/transitions/splicer.spl'),'utf8')});
+      H.frames(2);
+      const record=H.texts.find(t=>t.s==='RECORD'), splice=H.texts.find(t=>t.s==='SPLICER' && t.y>record?.y);
+      for (const row of [record,splice])
+        assert(row && H.texts.some(t=>t.y===row.y && t.x>row.x && t.s==='4'),JSON.stringify(H.texts.slice(-15)));
+      await A.listenTransition(true);
+      assert.strictEqual(events[0].preview[0].op,'SPLICER');
+      events.length=0;
+      C.exec('section.bars',{k:0,bars:1}); H.frames(2);
+      assert(H.texts.some(t=>t.s.includes('Splicer needs 2 bars')),JSON.stringify(H.texts.slice(-15)));
+      await A.listenTransition(true);
+      assert.strictEqual(events.length,0);
+      await A.listenTransition(false);
+      assert.strictEqual(events.length,1,'the saved song can still play');
+      H.clickId('sp.tx.extend'); H.frames(2);
+      assert.strictEqual(M.song.sections[0].bars,2);
+      assert(!H.hit('sp.tx.extend'));
+      V.undo(); H.frames(2);
+      assert(H.hit('sp.tx.extend'));
+    } finally {
+      A.transport=transport; V.setSong(original); Object.assign(U.spl,saved);
+      U.arrange.at=at; U.design.tool=tool; H.frames(1);
+    }
+  };
   T['transitions: compare a computed SPL draft to the song and reopen the exact text after saving'] = async () => {
     const A = window.S88App, U = H.U, original = V.clone(M.song), saved = {...U.spl}, tool = U.design.tool, at = U.arrange.at;
     const transport = A.transport, events = [];

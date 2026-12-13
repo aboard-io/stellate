@@ -1704,6 +1704,21 @@ module.exports = (H, assert) => {
       });
     } finally { V.setSong(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['lo-res: SCRIPT gives Splicer room to record and restores Draft after extending'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design};
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      C.exec('section.bars',{k:0,bars:1});
+      await lores(async()=>{
+        LO.go('script'); await C.exec('spl.open',{name:'transitions/splicer'}); H.frames(2);
+        assert(!H.hit('lo.sp.draft') && H.texts.some(t=>t.s.includes('Splicer needs')));
+        tapId('lo.sp.extend'); H.frames(2);
+        assert.strictEqual(M.song.sections[0].bars,2);
+        assert(hit('lo.sp.draft') && H.texts.some(t=>t.s.includes('Record 4 beats')));
+        V.undo(); H.frames(2); assert(hit('lo.sp.extend'));
+      });
+    } finally { V.setSong(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['lo-res: SCRIPT previews a pulse, moves Shape and uses the print on a track'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, A=window.S88App;
     try {
