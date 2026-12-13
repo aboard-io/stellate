@@ -480,12 +480,19 @@ window.studioReady=(async () => {
   }
   function mangles() {
     const D=window.S88D, list=pattern().mangles;
+    const field=t?'bassMangles':'drumMangles';
+    text(partLabel()+' / Section '+(index()+1)+' only');
+    if (!list.length) text('Change playback. Keep the steps you entered.');
     list.forEach((m,i)=>{
       const active=A.U.roll.mangle===i;
-      row([btn('mg'+i,m.type,()=>C.exec('mangle.select',{i}),active,false,{icon:surface.mangleIcon(m.type)}),
+      const label=spec[field]?.find(o=>o.type===m.type)?.label || m.type;
+      const tip=D.mangleDef(m.type)?.tip;
+      const detail=(m.on?'':'Off / ')+(label.toUpperCase()===m.type?'':m.type+' / ')+(tip||'');
+      row([btn('mg'+i,label,()=>C.exec('mangle.select',{i}),active,false,{icon:surface.mangleIcon(m.type),tip:label+' / '+detail}),
         ...['bypass','left','right','remove'].map((op,j)=>btn(op+i,'',()=>C.exec('mangle.'+op,{i}),
-          j===0&&!!m.on,j===1&&!i||j===2&&i===list.length-1,{width:36,icon:['power','left','right','trash'][j],tip:op+' '+m.type}))]);
+          j===0&&!!m.on,j===1&&!i||j===2&&i===list.length-1,{width:36,icon:['power','left','right','trash'][j],tip:op+' '+label}))]);
       if (!active) return;
+      if (detail) text(detail);
       for (const [k,label,kind,a,b,def] of D.mangleParams(M.song,m)) {
         const get=()=>m.p?.[k]??def,set=value=>C.exec('mangle.param',{i,k,value}),id='param'+k;
         if (kind==='n') row([{id,label,get,set,min:a,max:b}]);
@@ -496,8 +503,24 @@ window.studioReady=(async () => {
       }
     });
     row([btn('addMangle','Add mangle',()=>surface.togglePicker('add'),surface.picked('add'),list.length>=A.notesParts.mmax({}))]);
-    if (surface.picked('add')) grid(D.manglesFor(M.song.tracks[t].mode).filter(d=>d.kind!=='gen'&&d.p.every(p=>['n','o'].includes(p[2]))).map(d=>
-      btn('add-'+d.type,d.type,()=>{C.exec('mangle.add',{type:d.type});surface.closePicker();},false,false,{icon:surface.mangleIcon(d.type)})),2);
+    if (!surface.picked('add')) return;
+    const choices=new Set(A.studioControls[field].allowed);
+    const button=(type,label)=>{
+      const tip=C.tipOf('mangle.add',{type});
+      return btn('add-'+type,label,()=>{
+        C.exec('mangle.add',{type});
+        surface.closePicker();
+        surface.reveal('mg'+A.U.roll.mangle);
+      },false,false,{icon:surface.mangleIcon(type),tip:label+' / '+tip});
+    };
+    if (spec[field]) {
+      grid(spec[field].map(({type,label})=>{
+        choices.delete(type);
+        return button(type,label);
+      }),2);
+      if (choices.size) text('More for '+partLabel());
+    }
+    grid([...choices].map(type=>button(type,type)),2);
   }
   function fileList() {
     if (updateReady) {

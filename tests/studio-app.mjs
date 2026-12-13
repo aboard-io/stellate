@@ -36,6 +36,7 @@ try {
     assert.equal(await page.locator('.studio-preview').count(),0);
   }
   for (const [invalid,mark,expected] of [
+    [src.replace('manglebutton("ROLL"','manglebutton("OCT" + "AVE"'),'manglebutton("OCT" +',/drumMangles.*OCTAVE/],
     [src.replace('"ACID BOX"','"ACID BXO"'),'ACID BXO',/Try "ACID BOX"/],
     [src.replace('"BOOM"','"BOMO"'),'BOMO',/Try "BOOM"/],
     [src.replace('padbutton(7','padbutton(8'),'padbutton(8',/pads\[7\]/],
@@ -55,8 +56,12 @@ try {
     assert(!(await run(invalid)).ok);
     assert.equal(await page.locator('.studio-preview').count(),0);
   }
-  assert((await run(pulse)).ok);
+  assert((await run(pulse.replace('manglebutton("ROLL", "Roll")','manglebutton("ECHO", "Repeat")'))).ok);
   await player.locator('#preview #tool-velocity').waitFor();
+  await player.locator('#mangles').click();
+  await player.locator('#addMangle').click();
+  assert.match(await player.locator('#add-ECHO').getAttribute('aria-label'),/^Repeat/);
+  assert.equal(await player.locator('#add-ROLL').count(),1);
   assert.equal(await player.locator('#harmony').count(),0);
   await close();
   assert.equal(await page.evaluate(()=>localStorage.getItem('stellate.pulse.draft')),null);

@@ -11,6 +11,7 @@ let studio = {
   pads: [padbutton(0, "Kick"), padbutton(1, "Snare"), padbutton(2, "Clap"), padbutton(3, "Hat"),
          padbutton(4, "Open"), padbutton(5, "Zap tom"), padbutton(6, "Rim"), padbutton(7, "Bell")],
   tools: [stepbutton("hit", "Hit"), stepbutton("accent", "Accent"), stepbutton("velocity", "Velocity")],
+  drumMangles: [manglebutton("ROLL", "Roll"), manglebutton("THIN", "Leave gaps"), manglebutton("HUMANIZE", "Loosen"), manglebutton("VELOCITY", "Accents")],
   timing: [timebar("swing", "Swing")],
   sends: [sendbar(0, "Delay"), sendbar(2, "Reverb")],
   hints: {

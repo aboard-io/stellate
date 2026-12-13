@@ -11,6 +11,11 @@ def stepbutton(action, label)
   return {action: action, label: label}
 end
 
+# A shortcut to a pattern transformation. The full list stays available.
+def manglebutton(kind, label)
+  return {type: kind, label: label}
+end
+
 def tone(key, label)
   return {key: key, label: label}
 end

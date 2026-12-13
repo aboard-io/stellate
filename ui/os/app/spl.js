@@ -370,7 +370,17 @@ async function showVideo() {
 
 // One vocabulary for Script completion, source checks and the evaluated
 // studio. Keep source positions in the parser, never in user data.
+/** @param {number} mode */
+const mangleButtons=mode=>({
+  fn:'manglebutton',key:'type',max:4,
+  get allowed() {
+    return window.S88D.manglesFor(mode).filter(d=>d.kind!=='gen' &&
+      d.p.every(p=>p[2]==='n'||p[2]==='o')).map(d=>d.type);
+  }
+});
 A.studioControls={
+  bassMangles:mangleButtons(1),
+  drumMangles:mangleButtons(3),
   parts:{fn:'part',key:'track',allowed:[0,1,2],max:3},
   tools:{fn:'stepbutton',key:'action',allowed:['hit','accent','velocity'],max:3},
   timing:{fn:'timebar',key:'key',allowed:['swing'],max:1},
@@ -420,7 +430,7 @@ A.studioIssue=(parsed,spec)=>{
     const node=field(name), items=node?.k==='list'?node.items:null;
     const rows=spec?spec[name]:items;
     if (!spec && !items) continue;
-    if (rows==null && (name==='timing'||(!pitched && (name==='switches'||name==='sliders')))) continue;
+    if (rows==null && (fn==='manglebutton'||name==='timing'||(!pitched && (name==='switches'||name==='sliders')))) continue;
     if (!Array.isArray(rows)||!rows.length||rows.length>max)
       return at(items?.[max]||node,'Use '+(max===1?'one':'1 to '+max)+' '+fn+' control'+(max===1?'':'s')+' in '+name+'.');
     const used=new Set();

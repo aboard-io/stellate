@@ -47,6 +47,18 @@ Import `use "studio"` and build a map named `studio`. The [library](../libraries
 
 Use each control once per list. The player supplies touch handling, playback, section editing, saving and undo. SPL builds the interface in an isolated session with access to the studio library. It cannot issue song commands while building the interface.
 
+## Put useful Mangles first
+
+The first buttons in **Add mangle** can be different for drums and bass. Try this field in place of Pulse’s `drumMangles`.
+
+```spl
+  drumMangles: [manglebutton("ECHO", "Repeat"), manglebutton("THIN", "Leave gaps")],
+```
+
+Press **Run**, open **Mangles → Add mangle** and choose **Repeat**. The control keeps your label. The line below it names ECHO and explains what it does. Tap power to compare with the steps you entered.
+
+Use `bassMangles` for the mono parts. Each list is optional and takes one to four different buttons. Labels can have up to 12 characters. Inside the first pair of quotes, press **Tab** after a few letters to find a compatible transformation. The studio shows the other compatible choices below the shortcuts. Removing a shortcut leaves saved patterns intact.
+
 ## Add it to the menu
 
 Copy the file here under a lowercase name such as `my-loop.spl`. Use letters, digits and hyphens. The name `preview` is reserved. Give the file its own `@title`, `@icon` and `@about`. Run `npm run spl:index` and `npm run spl:check`, then open `?studio=my-loop` on your local web build. Include the generated catalog in your change.

@@ -112,8 +112,13 @@ K.studio=(slug,title,invalidate,endGesture)=>{
   function grid(items,n,h) { for(let i=0;i<items.length;i+=n) row(items.slice(i,i+n),h); }
   function text(str,col='white') {
     if (col==='amber' && !topMessage) {root.setAttribute('aria-description',str);topMessage=true;}
-    K.elide('caption'+y,6,y+10,W-12,str,col,'small');
-    y+=21;
+    // Keep the sticky transport at a fixed height as status messages change.
+    const lines=top && col!=='amber'?G.wrap(str,W-12,'small'):[str];
+    for (const line of lines) {
+      K.elide('caption'+y,6,y+10,W-12,line,col,'small');
+      y+=12;
+    }
+    y+=9;
   }
   function bar(id,label,cmd,args={},extra={}) {
     return {id,label,...C.range(cmd,args),get:()=>C.getValue(cmd,args),set:value=>C.exec(cmd,{...args,value}),...extra};

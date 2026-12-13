@@ -67,9 +67,13 @@ the number buttons sit under the selected section.
 includes Mangles and filter moves. The other parts, mix, bar count and
 transition stay as they were. Tap **Undo** to restore the previous pattern.
 
-**Vary a repeat.** Use **Mangles** to
-change how a pattern plays. Choose **Transition** to change how the section
-ends, then choose the length. **Earlier** and **Later** move a section.
+**Vary a repeat.** Copy a section, open **808** in the copy and tap
+**Mangles → Add mangle → Leave gaps**. Raise **Chance**. Which hits still
+land on the beat? Tap the power button to compare with your original steps.
+The Mangle changes how this part plays in the copy. Your steps stay put.
+
+**Transition** changes how the whole section ends. Choose a transition,
+then choose its length. **Earlier** and **Later** move a section.
 
 Acid keeps a draft on this device. **Save** makes a separate copy in Files.
 Choose **Files** and tap a copy to reopen it or insert one section with

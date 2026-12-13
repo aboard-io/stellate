@@ -345,6 +345,12 @@ module.exports = (H, assert) => {
     const top='use "studio"\nlet studio = {\n';
     const hint=s=>A.splCallHint(s,s.length);
     try {
+      const lead=top+'bassMangles: [manglebutton("OCT';
+      assert.strictEqual(A.splComplete(lead,lead.length).insert,'AVE');
+      assert.match(hint(lead+'AVE"'),/OCTAVE.*octave/i);
+      assert(!hint(top+'drumMangles: [manglebutton(').includes('OCTAVE'));
+      assert.match(A.splInspect(src.replace('manglebutton("ROLL"','manglebutton("OCTAVE"')).error,/drumMangles.*OCTAVE/);
+      assert.match(A.splInspect(src.replace('manglebutton("ROLL"','manglebutton("THIN"')).error,/repeats type THIN/);
       assert.match(hint(top+'tools: [stepbutton('),/hit.*accent.*velocity/);
       assert.match(hint(top+'switches: [stepbutton('),/slide.*accent.*tie/);
       assert.match(hint(top+'sliders: [tone("cut"'),/^cut +.+/);
