@@ -703,8 +703,9 @@ Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums
             if (lj["shape"].isNumber()) l.shape = std::clamp(lj["shape"].integer(0), 0, LS_COUNT - 1);
             l.intensity = std::clamp(inum(lj, "intensity", 50), 0, 100);
         }
-        l.vals.assign(size_t(p.len), -1);
-        for (size_t i = 0; i < lj["vals"].size() && i < size_t(p.len); ++i) l.vals[i] = std::clamp(lj["vals"][i].integer(-1), -1, 127);
+        const int steps = std::clamp(inum(lj, "steps", 0), 0, 64);
+        l.vals.assign(size_t(steps ? steps : p.len), -1);
+        for (size_t i = 0; i < lj["vals"].size() && i < l.vals.size(); ++i) l.vals[i] = std::clamp(lj["vals"][i].integer(-1), -1, 127);
         p.lanes.push_back(std::move(l));
     }
     return p;

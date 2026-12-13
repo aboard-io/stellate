@@ -25,7 +25,12 @@ function gesture(c, value, final, smooth, a = {}) {
   const sm = smooth || (K.mouse.shift ? 'JUMP' : smoothNow()); value = clamp(Math.round(value), c.min, c.max);
   // a strip with no EQ yet: the engine has none to ramp, so the first move writes one into the song (flat, then this)
   if (c.P && 'eq' in c.P && c.P.eq && O.get(M.song, c.path.slice(0, -1)) == null && !(a.record != null ? a.record : !!U.perform.record !== !!K.mouse.alt)) return setOps(c, value);
-  const mo = /** @type {MotionUi} */ (U.perform.motion && U.perform.motion.param === String(c.key) ? U.perform.motion : (U.perform.motion = { param: String(c.key), t0: K.now(), pts: [], from: valueOf(c), step0: Math.floor((M.transport && M.transport.posSteps) || 0) })); // (the key as a string: a host parameter's number never reads as a strip's t0EQLO)
+  const track=c.t==null?null:M.song.tracks[c.t];
+  const step0=track && c.t!=null && M.playSteps?.[c.t]>=0
+    ? M.playSteps[c.t]+(M.trackState?.[c.t]?.pass||0)*track.patterns[track.cur||0].len
+    : Math.floor(M.transport?.posSteps||0);
+  const mo = /** @type {MotionUi} */ (U.perform.motion && U.perform.motion.param === String(c.key) ? U.perform.motion :
+    (U.perform.motion = { param:String(c.key), t0:K.now(), pts:[], from:valueOf(c), step0 }));
   mo.pts.push([Math.round(K.now() - mo.t0), value]);
   U.perform.targets[c.key] = value;
   const record = a.record != null ? !!a.record : !!U.perform.record !== !!K.mouse.alt, play = PLAYS[a.play != null ? a.play : U.perform.play] || 'ONCE';

@@ -79,8 +79,8 @@
     {
       "name": "VELOCITY AND THE LANES",
       "where": "the bottom of the page",
-      "text": "Velocity is how hard you strike a note. Release Vel is how fast you let go. Choose + Lane to move a setting over time. When the tabs fill up, open the numbered list to reach all 32 lanes. Draw values by hand or use Line. Watch the green line when the pattern repeats. Loop returns to the start. Once holds the last value you drew. Ping-Pong reads the steps backward on alternate passes. Shape sets how the value travels between steps. Intensity sets how much of that shape you hear.",
-      "cmds": ["lane.tab", "menu.laneAdd", "lane.add", "menu.laneDst", "lane.dst", "lane.play", "lane.on", "lane.shape", "lane.intensity", "lane.tool", "lane.set", "lane.line", "lane.ramp", "lane.smooth", "lane.invert", "lane.randomize", "lane.humanize", "lane.clear", "lane.remove", "lane.zoom", "sel.velocity"]
+      "text": "Velocity is how hard you strike a note. Release Vel is how fast you let go. Choose + Lane to move a setting over time. When the tabs fill up, open the numbered list to reach all 32 lanes. Draw values by hand or use Line. Set Steps beside the lane to 15 while the pattern plays 16. Watch the green line return one step earlier each time. Enter 0 to follow the part again. Loop returns to the start. Once holds the last value you drew. Ping-Pong reads the steps backward on alternate passes. Shape sets how the value travels between steps. Intensity sets how much of that shape you hear.",
+      "cmds": ["lane.tab", "menu.laneAdd", "lane.add", "menu.laneDst", "lane.dst", "lane.length", "lane.play", "lane.on", "lane.shape", "lane.intensity", "lane.tool", "lane.set", "lane.line", "lane.ramp", "lane.smooth", "lane.invert", "lane.randomize", "lane.humanize", "lane.clear", "lane.remove", "lane.zoom", "sel.velocity"]
     },
     {
       "name": "THE SELECTION",

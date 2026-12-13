@@ -267,11 +267,18 @@ window.studioReady=(async () => {
   const recordedIds=new Set([...takes.values()].map(d=>d.id));
   const recordLabel=spec.recordLabel||'Record moves';
   const laneFor=key=>pattern().lanes.find(l=>l.dst===takes.get(key).id);
+  function takeStep(lane,step) {
+    if (!lane) return step;
+    const pos=M.laneIndex(lane,step,M.trackState?.[t]?.pass||0,pattern().len);
+    return pos<0?null:pos;
+  }
   function write(key,value) {
-    const step=cursor();
-    if (!record || step==null || step>=pattern().len) return;
+    const pos=cursor();
+    if (!record || pos==null || pos>=pattern().len) return;
     const p=current().pats[t], path=['tracks',t,'patterns',p,'lanes'];
     const lane=laneFor(key), j=lane?pattern().lanes.indexOf(lane):pattern().lanes.length;
+    const step=takeStep(lane,pos);
+    if (step==null) return;
     const {min,max,id}=takes.get(key);
     value=Math.round((value-min)*127/(max-min));
     if (lane?.vals[step]===value) return;
@@ -478,7 +485,7 @@ window.studioReady=(async () => {
       const scope=local && (record || lane) ? section : 'Whole song';
       const b=bar(key,label+' / '+scope,'patch.value',{key});
       if (lane) {
-        const step=pos??s, values=A.notesParts.heldVals(lane.vals), base=b.get;
+        const step=pos==null?s%lane.vals.length:takeStep(lane,pos)??0, values=A.notesParts.heldVals(lane.vals), base=b.get;
         b.take=lane; b.position=step; b.math=A.notesParts;
         b.get=()=>values[step]==null?base():Math.round(local.min+(local.max-local.min)*values[step]/127);
         b.valueText=b.get()+', step '+(step+1)+', recorded';
@@ -491,13 +498,17 @@ window.studioReady=(async () => {
         b.set=v=>{held={key,v};write(key,v);};
       }
       row([b],local?52:36);
+      if (lane && !record) surface.loopLength({
+        id:key+'Steps',name:label,unit:'steps',steps:lane.vals.length,linked:!lane.steps,link:'Part',parent:partLabel(),
+        set:value=>C.exec('lane.length',{j:pattern().lanes.indexOf(lane),value})
+      });
     }
   }
   async function resizePart(value) {
     const pat=pattern();
     if (value===pat.len) { surface.closePicker(); return; }
     disarm();
-    if (value<pat.len && (pat.lanes.some(l=>l.vals.slice(value).some(v=>v>=0)) ||
+    if (value<pat.len && (pat.lanes.some(l=>!l.steps&&l.vals.slice(value).some(v=>v>=0)) ||
         pat.subs?.some(u=>u.s+u.len>value))) {
       if (!await surface.ask('Trim moves or SUBs past step '+value+'? Undo restores them.','Trim')) return;
       if (pattern()!==pat) return;
@@ -518,7 +529,8 @@ window.studioReady=(async () => {
       const k=index(), cycle=A.sectionCycle(M.song,k,tracks);
       if (cycle) {
         const section=M.song.sections[k], span=section.bars*(section.repeat||1);
-        text('Together every '+cycle.period+' bars. Section '+(k+1)+' lasts '+span+(span===1?' bar.':' bars.'));
+        text(cycle.period>99999?'These loops need over 99,999 bars to meet.':
+          'Together every '+cycle.period+' bars. Section '+(k+1)+' lasts '+span+(span===1?' bar.':' bars.'));
         if (cycle.bars>256) text('Use Loop to keep going past the section end.');
         else if (!cycle.aligned) row([btn('fitLoops',cycle.label,()=>C.exec('section.bars',{k,bars:cycle.bars}),
           null,false,{tip:cycle.tip,icon:'steps'})]);
@@ -545,18 +557,8 @@ window.studioReady=(async () => {
       const mix=[],edit=[];
       for (const {action,label} of spec.tools) {
         if (action==='length') {
-          const linked=!pat.padSteps?.[pad];
-          const set=value=>C.exec('drum.length',{pad,value});
-          row([btn('shorterPad','-',()=>set(len-1),null,len<=1,{width:42,tip:'Shorten '+current.label}),
-            btn('drumLength',current.label+' / '+len+' '+label,()=>surface.togglePicker('padLength'),surface.picked('padLength'),false,{font:'small'}),
-            btn('longerPad','+',()=>set(len+1),null,len>=64,{width:42,tip:'Lengthen '+current.label}),
-            btn('followKit','Kit',()=>set(linked?len:0),linked,false,{width:55,tip:'Follow the kit length'})],36);
-          if (surface.picked('padLength')) {
-            text(linked?current.label+' follows '+partLabel()+'. Use - or + to unlink.':current.label+' loops separately. Tap Kit to link it.');
-            if (current.steps && current.steps!==pat.padSteps?.[pad])
-              row([btn('restorePadLength','Restore '+current.label+' / '+current.steps+' steps',()=>set(current.steps),null,false,{icon:'undo',font:'small'})]);
-            grid([4,8,12,16,24,32,48,64].map(n=>btn('drumLength'+n,String(n),()=>set(n),!linked&&n===len)),4);
-          }
+          surface.loopLength({id:'drumLength',name:current.label,unit:label,steps:len,linked:!pat.padSteps?.[pad],
+            link:'Kit',parent:partLabel(),initial:current.steps,set:value=>C.exec('drum.length',{pad,value})});
         } else if (action==='mute'||action==='solo') {
           const name=label+' '+current.label;
           mix.push(btn('tool-'+action,name,()=>C.exec('pad.'+action,{t,pad}),current[action],false,{

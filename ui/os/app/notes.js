@@ -107,13 +107,9 @@ const PLAY = ['LOOP', 'ONCE', 'PINGPONG'];
 A.laneStep=(t,lane)=>{
   const step=A.playStep(t);
   if (step==null || !lane) return step;
-  const n=lane.vals.length, pass=M.trackState?.[t]?.pass ?? 0;
-  if (!n || lane.on===0) return null;
-  if (lane.play==='ONCE' && pass>0) {
-    for (let i=n-1;i>=0;i--) if (lane.vals[i]>=0) return i;
-    return null;
-  }
-  return lane.play==='PINGPONG' && (pass&1) ? n-1-step%n : step%n;
+  const length=lane.steps?M.song.tracks[t].patterns[A.patternIndex(t)].len:lane.vals.length;
+  const at=M.laneIndex(lane,step,M.trackState?.[t]?.pass??0,length);
+  return lane.on===0 || at<0?null:at;
 };
 // how a lane moves between its steps (spec "Lane shapes"; the engine's laneShaped, Song3.cpp): its value at x (0..1)
 // through a step whose held level is cur, prev the one before, next and next2 the two after; k the intensity 0..100
@@ -411,8 +407,14 @@ C.defs('notes', [
   { id: 'lane.remove', args: { j: 'int' }, label: 'REMOVE THE LANE', icon: 'trash', when: (c, a) => !!c.pat.lanes[a.j], tip: 'Remove this lane', gen: laneArgs, run: (c, a) => { U.roll.lane = -1; return [O.remove(LP(c), a.j)]; } },
   { id: 'lane.dst', args: { dst: 'str', j: 'int' }, label: 'LANE MOVES', noIcon: 'a choice', when: (c, a) => !!c.pat.lanes[a.j], tip: 'What the lane moves', gen: (c, r) => { const x = laneArgs(c, r); if (!x) return null; const d = laneDsts(c); return Object.assign(x, { dst: d[rnd(r, d.length)] }); },
     run: (c, a) => c.pat.lanes[a.j].dst === a.dst ? [] : [O.set(LP(c).concat(a.j, 'dst'), a.dst)] },
+  { id:'lane.length', args:{j:'int',value:'int'}, label:'LANE STEPS', noIcon:'a number',
+    tip:'Loop this lane in 1 to 64 steps. Zero follows the pattern.',
+    when:(c,a)=>!!c.pat.lanes[a.j] && Number.isInteger(a.value) && a.value>=0 && a.value<=64,
+    get:(c,a)=>c.pat.lanes[a.j]?.steps||0, range:{min:0,max:64,step:1,def:0},
+    gen:(c,r)=>c.pat.lanes.length?{j:rnd(r,c.pat.lanes.length),value:rnd(r,65)}:null,
+    run:(c,a)=>E.setLaneLength(c.s,c.t,c.p,a.j,a.value) },
   { id: 'lane.play', args: { j: 'int', v: 'int' }, label: 'LANE PLAYS', icon: (c,a)=>['laneLoop','laneOnce','laneBounce'][a.v] || 'laneLoop', short: (c, a) => ['LOOP', 'ONCE', 'PING-PONG'][a.v], on: (c, a) => !!c.pat.lanes[a.j] && (c.pat.lanes[a.j].play || 'LOOP') === PLAY[a.v], when: (c, a) => !!c.pat.lanes[a.j] && Number.isInteger(a.v) && !!PLAY[a.v],
-    tip: (c, a) => ['Return to the first step each time the pattern repeats', 'Play once and hold the last value you drew', 'Read forward on one pass and backward on the next'][a.v], gen: (c, r) => { const x = laneArgs(c, r); return x ? Object.assign(x, { v: rnd(r, 3) }) : null; },
+    tip: (c, a) => ['Return to the first step when this lane ends', 'Play once and hold the last value you drew', 'Read forward on one pass and backward on the next'][a.v], gen: (c, r) => { const x = laneArgs(c, r); return x ? Object.assign(x, { v: rnd(r, 3) }) : null; },
     run: (c, a) => c.pat.lanes[a.j].play === PLAY[a.v] ? [] : [O.set(LP(c).concat(a.j, 'play'), PLAY[a.v])] },
   { id: 'lane.shape', args: { j: 'int' }, label: 'LANE SHAPE', icon: (c,a)=>A.laneShapeChoices.find(o=>o.label===(a.value || c.pat.lanes[a.j]?.shape))?.icon || 'laneStep', when: (c, a) => !!c.pat.lanes[a.j], tip: (c, a) => c.pat.lanes[a.j] ? (c.pat.lanes[a.j].shape || 'STEP') + ' (' + SHAPE_TIPS[c.pat.lanes[a.j].shape || 'STEP'].toLowerCase() + ')' : 'How the lane moves between its steps',
     value: { path: (c, a) => LP(c).concat(a.j, 'shape'), show: v => Math.max(0, SHAPES.indexOf(v || 'STEP')), unshow: i => SHAPES[i] || 'STEP', choices: () => SHAPES },
@@ -421,16 +423,16 @@ C.defs('notes', [
     value: { path: (c, a) => LP(c).concat(a.j, 'intensity') }, gen: (c, r) => { const x = laneArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; } },
   { id: 'lane.on', args: { j: 'int' }, label: 'LANE ON', icon: 'power', on: (c, a) => !!c.pat.lanes[a.j] && c.pat.lanes[a.j].on !== 0, when: (c, a) => !!c.pat.lanes[a.j], tip: 'Turn the lane on or off', gen: laneArgs, run: (c, a) => [O.set(LP(c).concat(a.j, 'on'), c.pat.lanes[a.j].on === 0 ? 1 : 0)] },
   { id: 'lane.tool', args: { v: 'int' }, label: 'LANE TOOL', noIcon: 'its label', short: (c, a) => ['DRAW', 'LINE'][a.v], icon: (c, a) => ['pencil', 'ruler'][a.v], on: (c, a) => U.roll.ltool === a.v, tip: (c, a) => ['Draw a value per step', 'Draw a straight line between two values'][a.v], gen: (c, r) => ({ v: rnd(r, 2) }), run: (c, a) => { U.roll.ltool = a.v; } },
-  { id: 'lane.set', args: { j: 'int', s: 'int', v: 'int' }, label: 'DRAW A STEP', icon: 'pencil', when: (c, a) => a.s >= 0 && a.s < (ownLane(a.j)?rowLength(c,U.pad):c.pat.len) && (ownLane(a.j) || !!c.pat.lanes[a.j]), tip: 'Draw the lane', gen: (c, r) => { const j = rnd(r, c.pat.lanes.length + 2) - 2; return { j, s: rnd(r, c.pat.len), v: rnd(r, 128) }; },
+  { id: 'lane.set', args: { j: 'int', s: 'int', v: 'int' }, label: 'DRAW A STEP', icon: 'pencil', when: (c, a) => a.s >= 0 && a.s < (ownLane(a.j)?rowLength(c,U.pad):c.pat.lanes[a.j]?.vals.length) && (ownLane(a.j) || !!c.pat.lanes[a.j]), tip: 'Draw the lane', gen: (c, r) => { const j = rnd(r, c.pat.lanes.length + 2) - 2; return { j, s: rnd(r, c.pat.len), v: rnd(r, 128) }; },
     run: (c, a) => { if (a.j < 0) return velAt(c, a.s, a.v, VK(a.j)); const v = clamp(Math.round(a.v), -1, 127); return c.pat.lanes[a.j].vals[a.s] === v ? [] : [O.set(LP(c).concat(a.j, 'vals', a.s), v)]; } },
-  { id: 'lane.line', args: { j: 'int', s0: 'int', s1: 'int', v0: 'int', v1: 'int' }, label: 'A LINE', icon: 'ruler', when: (c, a) => (ownLane(a.j) || !!c.pat.lanes[a.j]) && a.s0 >= 0 && a.s1 < (ownLane(a.j)?rowLength(c,U.pad):c.pat.len), tip: 'A straight line between two values', gen: (c, r) => { const j = rnd(r, c.pat.lanes.length + 2) - 2, s0 = rnd(r, c.pat.len), s1 = rnd(r, c.pat.len); return { j, s0: Math.min(s0, s1), s1: Math.max(s0, s1), v0: rnd(r, 128), v1: rnd(r, 128) }; },
+  { id: 'lane.line', args: { j: 'int', s0: 'int', s1: 'int', v0: 'int', v1: 'int' }, label: 'A LINE', icon: 'ruler', when: (c, a) => (ownLane(a.j) || !!c.pat.lanes[a.j]) && a.s0 >= 0 && a.s1 < (ownLane(a.j)?rowLength(c,U.pad):c.pat.lanes[a.j]?.vals.length), tip: 'A straight line between two values', gen: (c, r) => { const j = rnd(r, c.pat.lanes.length + 2) - 2, s0 = rnd(r, c.pat.len), s1 = rnd(r, c.pat.len); return { j, s0: Math.min(s0, s1), s1: Math.max(s0, s1), v0: rnd(r, 128), v1: rnd(r, 128) }; },
     run: (c, a) => shape(c, a.j, (v, s) => s < a.s0 || s > a.s1 ? v : Math.round(a.v0 + (a.v1 - a.v0) * (a.s1 === a.s0 ? 0 : (s - a.s0) / (a.s1 - a.s0)))) },
   .../** @type {[string, string, string, string, (vals: number[], len: number) => number[]][]} */ ([['ramp', 'RAMP', 'ruler', 'A ramp from the lowest value to the highest', (vals, len) => vals.map((v, s) => Math.round(lohi(vals)[0] + (lohi(vals)[1] - lohi(vals)[0]) * s / Math.max(1, len - 1)))],
     ['smooth', 'SMOOTH', 'smooth', 'Smooth the lane', vals => vals.map((v, s) => v < 0 ? v : Math.round((at3(vals, s - 1, v) + 2 * v + at3(vals, s + 1, v)) / 4))],
     ['invert', 'INVERT', 'flip', 'Flip the lane: high becomes low', vals => vals.map(v => v < 0 ? v : 127 - v)],
     ['clear', 'CLEAR', 'init', 'Clear the lane', vals => vals.map(() => -1)]]).map(([k, label, icon, tip, fn]) => /** @type {CommandSpec} */ ({
     id: 'lane.' + k, args: { j: 'int' }, label, short: label, icon, tip, when: (c, a) => ownLane(a.j) || !!c.pat.lanes[a.j], gen: (c, r) => ({ j: rnd(r, c.pat.lanes.length + 2) - 2 }),
-    run: (c, a) => a.j < 0 ? velShape(c, (v, s, vals) => fn(vals.map(x => x), vals.length)[s], k === 'clear', VK(a.j)) : E.setLaneVals(c.s, c.t, c.p, a.j, fn(c.pat.lanes[a.j].vals.slice(), c.pat.len)) })),
+    run: (c, a) => a.j < 0 ? velShape(c, (v, s, vals) => fn(vals.map(x => x), vals.length)[s], k === 'clear', VK(a.j)) : E.setLaneVals(c.s, c.t, c.p, a.j, fn(c.pat.lanes[a.j].vals.slice(), c.pat.lanes[a.j].vals.length)) })),
   { id: 'lane.randomize', args: { j: 'int', seed: 'int' }, label: 'RANDOMIZE', short: 'RANDOM', icon: 'random', when: (c, a) => ownLane(a.j) || !!c.pat.lanes[a.j], tip: 'Random values within the range drawn', gen: (c, r) => ({ j: rnd(r, c.pat.lanes.length + 2) - 2, seed: 1 + rnd(r, 999) }),
     run: (c, a) => { const R = prng(a.seed || 1); if (a.j < 0) return velShape(c, () => Math.round(40 + R() * 87), false, VK(a.j)); const vals = c.pat.lanes[a.j].vals, [lo, hi] = lohi(vals, [0, 127]); return E.setLaneVals(c.s, c.t, c.p, a.j, vals.map(() => Math.round(lo + R() * (hi - lo)))); } },
   { id: 'lane.humanize', args: { amount: 'int?', j: 'int', seed: 'int' }, label: 'HUMANIZE', short: 'HUMAN', icon: 'hand', when: (c, a) => ownLane(a.j) || !!c.pat.lanes[a.j], tip: 'Random drift around the values drawn', gen: (c, r) => ({ j: rnd(r, c.pat.lanes.length + 2) - 2, seed: 1 + rnd(r, 999), amount: 4 + rnd(r, 12) }),

@@ -87,6 +87,11 @@ copy its own take. Record again to overwrite steps, or use
 **To song** returns to the arrangement. Each part has its own level, delay
 and reverb sends. Each bass has its own drive.
 
+**Loop the filter separately.** After **End take**, use the step count under
+each recorded slider. Try 15 steps on Cutoff while the bass repeats after 16.
+The same filter movement lands on a different step each pass. The Resonance
+take keeps its own length. Tap **Part** to follow the bass again.
+
 **Change the harmony.** Open **Chords** to set the key and scale. Choose
 **Add chord** and choose C. The amber key marks the root. The blue keys
 show the other chord tones. Tap amber to hear the chord. Change **Quality**

@@ -194,6 +194,7 @@ interface S88Model {
   modGroupOf(dst: string | number): number;
   destShort(id: string): string;
   LANES: { id: string; perform?: string }[]; LANE_PLAY: string[]; LANE_FROM_V2: (string | null)[];
+  laneIndex(lane: { vals: number[]; play?: string }, local: number, pass: number, len: number): number;
   laneValue(lane: { vals: number[]; play?: string }, local: number, pass: number, len: number): number;
 
   // the DSP-88

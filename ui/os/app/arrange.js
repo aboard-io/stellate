@@ -69,10 +69,17 @@ A.sectionCycle=(song,k,tracks)=>{
     const pat=tr.patterns[scene.pats[t]];
     if (!pat || tr.mode===4) continue;
     const lengths=tr.mode===3 && pat.padSteps ? [pat.len,...pat.padSteps] : [pat.len];
+    for (const lane of pat.lanes||[]) {
+      if (lane.on===0 || lane.play==='ONCE') continue;
+      if (lane.play==='PINGPONG') lengths.push(2*(lane.steps||pat.len));
+      else if (lane.steps) lengths.push(lane.steps);
+    }
     for (const length of lengths) {
       if (!length) continue;
       const bars=length/gcd(length,stepsPerBar(tr.div));
       period=period/gcd(period,bars)*bars;
+      if (!Number.isSafeInteger(period)) return {period:Infinity,bars:Infinity,aligned:false,
+        label:'Over 256 bars',tip:'The next full cycle exceeds 256 bars.'};
     }
   }
   if (period===1) return null;

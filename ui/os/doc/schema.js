@@ -139,7 +139,7 @@ function build(M) {
   S.LANE_PLAY = ['LOOP', 'ONCE', 'PINGPONG'];
   // shape: how it moves between its steps (STEP a level per step; spec "Lane shapes"); intensity: how far the shape goes
   S.LANE_SHAPES = ['STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'];
-  S.lane = obj({ dst: str(64, 'CUTOFF'), vals: arr(int(-1, 127, -1), 0, 64), play: oneOf(S.LANE_PLAY, 'LOOP'), on: bit(1), shape: oneOf(S.LANE_SHAPES, 'STEP'), intensity: int(0, 100, 50) }, { req: ['dst', 'vals'] });
+  S.lane = obj({ steps: int(0,64,0), tail: arr(int(-1,127,-1),0,64), dst: str(64, 'CUTOFF'), vals: arr(int(-1, 127, -1), 0, 64), play: oneOf(S.LANE_PLAY, 'LOOP'), on: bit(1), shape: oneOf(S.LANE_SHAPES, 'STEP'), intensity: int(0, 100, 50) }, { req: ['dst', 'vals'] });
   // a SUB (section 19): a rectangle of the pattern (steps s..s+len-1, rows lo..hi: notes, or pads on a drum track) with
   // a chain of variants, each played rep loops in turn. The shown variant (sel) is the pattern's own notes inside the
   // rectangle (its stored notes are empty); the others keep theirs, steps from s and rows from lo
@@ -373,7 +373,7 @@ function build(M) {
       if (!t || !Array.isArray(t.patterns)) return;
       if (t.cur != null && t.cur >= t.patterns.length) errs.push(`tracks.${i}.cur: ${t.cur} of ${t.patterns.length} patterns`);
       if (t.mode === 3 && !Array.isArray(t.kit)) errs.push(`tracks.${i}.kit: a drum track without a kit`);
-      t.patterns.forEach((/** @type {any} */ p, /** @type {any} */ k) => (p && p.lanes || []).forEach((/** @type {any} */ l, /** @type {any} */ j) => { if (l && Array.isArray(l.vals) && l.vals.length !== p.len) errs.push(`tracks.${i}.patterns.${k}.lanes.${j}: ${l.vals.length} values for ${p.len} steps`); }));
+      t.patterns.forEach((/** @type {any} */ p, /** @type {any} */ k) => (p && p.lanes || []).forEach((/** @type {any} */ l, /** @type {any} */ j) => { if (l && Array.isArray(l.vals) && l.vals.length !== (l.steps||p.len)) errs.push(`tracks.${i}.patterns.${k}.lanes.${j}: ${l.vals.length} values for ${l.steps||p.len} steps`); }));
       // SUBs: inside the pattern, rows in order, the shown variant there, none over another
       t.patterns.forEach((/** @type {any} */ p, /** @type {any} */ k) => (p && Array.isArray(p.subs) ? p.subs : []).forEach((/** @type {any} */ u, /** @type {any} */ j) => {
         if (!u || !Array.isArray(u.vars)) return;
@@ -642,7 +642,7 @@ function build(M) {
         delete q.lane;
         if (!Array.isArray(q.mangles)) q.mangles = [];
         if (!Array.isArray(q.lanes)) q.lanes = [];
-        for (const l of q.lanes) { if (!Array.isArray(l.vals)) l.vals = []; if (l.vals.length !== q.len) l.vals = Array.from({ length: q.len }, (_, i) => l.vals[i] != null ? l.vals[i] : -1); if (!l.play) l.play = 'LOOP'; if (l.on == null) l.on = 1; }
+        for (const l of q.lanes) { if (!Array.isArray(l.vals)) l.vals = []; const len=clampI(jint(l.steps,0),0,64)||q.len; if (l.vals.length !== len) l.vals = Array.from({ length: len }, (_, i) => l.vals[i] != null ? l.vals[i] : -1); if (!l.play) l.play = 'LOOP'; if (l.on == null) l.on = 1; }
       }
     }
     const nT = (s.tracks || []).length;

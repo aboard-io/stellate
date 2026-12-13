@@ -43,14 +43,17 @@ float laneShaped(int shape, float intensity, float prev, float cur, float next, 
 }
 
 int laneValue(const LaneDef& l, int local, int pass, int len) {
-    const int n = std::min(len, int(l.vals.size()));
-    if (n <= 0 || local < 0) return -1;
-    local %= n;
-    if (l.play == LP_ONCE && pass > 0) { // the first pass, then its last value held
+    const int n = int(l.vals.size());
+    if (n <= 0 || len <= 0 || local < 0) return -1;
+    // The lane counts from the same launch as the notes. Wrap and reverse on its own pass.
+    const int64_t tick = int64_t(pass) * len + local;
+    const int64_t cycle = n == len ? pass : tick / n;
+    local = int(tick % n);
+    if (l.play == LP_ONCE && cycle > 0) { // the first pass, then its last value held
         for (int i = n - 1; i >= 0; --i) if (l.vals[size_t(i)] >= 0) return l.vals[size_t(i)];
         return -1;
     }
-    if (l.play == LP_PINGPONG && (pass & 1)) local = n - 1 - local;
+    if (l.play == LP_PINGPONG && (cycle & 1)) local = n - 1 - local;
     return l.vals[size_t(local)];
 }
 

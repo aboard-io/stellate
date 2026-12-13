@@ -108,7 +108,7 @@ function draw(r) {
   fxGeo.y = [0,1,2].map(i=>fy0+i*(fh+gap)); fxGeo.h = fh; fxGeo.gap = gap;
   // The original title owns the drag until release. Show its proposed
   // neighbours without changing the song, the DSP or any send letter.
-  const from=K.drag?.moved ? K.drag.fx : undefined, to=fxPlaceAt(K.mouse.y);
+  const from=K.drag?.moved ? K.drag.fxSlot : undefined, to=fxPlaceAt(K.mouse.y);
   const preview=from!=null && from!==to;
   const order=preview?App.mixLo.fxMove(s,from,to):M.fxOrderOf(s);
   const chain=preview?{...s,fxOrder:order}:s;
@@ -162,9 +162,9 @@ const fxPlaceAt = my => { let best = 0; fxGeo.y.forEach((y, i) => { if (my >= y 
 // while an effect is dragged by its title: where it would land is framed
 /** @param {number} x @param {number} w */
 function fxGhost(x, w) {
-  const d = K.drag; if (!d || !d.moved || d.fx == null) return;
+  const d = K.drag; if (!d || !d.moved || d.fxSlot == null) return;
   const to = fxPlaceAt(K.mouse.y);
-  G.frame(x - 2, fxGeo.y[to] - 2, w + 4, fxGeo.h + 4, to === d.fx ? 'g6' : 'amber', 2);
+  G.frame(x - 2, fxGeo.y[to] - 2, w + 4, fxGeo.h + 4, to === d.fxSlot ? 'g6' : 'amber', 2);
 }
 // a stage of the signal's way down a strip: a small caption and a rule, a mark pointing down (the signal goes on below);
 // right: a reading at the rule's end
@@ -525,7 +525,7 @@ function fxSlot(k, i, x, y, w, h) {
   if (idle) K.label('fx.idle'+k,x+w-96,y+10,90,'FEED '+Math.round(fx.feed)+'% IDLE','white','small','right');
   // its title is the handle: drag it above or below another to move it along the chain
   K.region(x + 1, y + 1, w - 2, 18, { id: 'fx.drag' + k, cursor: 'hand', cursorDrag: 'grabbing', cmd: 'fx.order', tip: 'Drag to move effect ' + 'ABC'[k] + ' along the chain',
-    down: () => { if (K.drag) K.drag.fx = i; }, up: (mx, my, d) => { if (!d || !d.moved) return; const to = fxPlaceAt(my); if (to !== i) C.exec('fx.order', { from: i, to }); } });
+    down: () => { if (K.drag) K.drag.fxSlot = i; }, up: (mx, my, d) => { if (!d || !d.moved) return; const to = fxPlaceAt(my); if (to !== i) C.exec('fx.order', { from: i, to }); } });
   K.pick('fx.type' + k, r.x, r.y, 140, 18, { cmd: 'fx.type', opts: App.effectOptions(D.FX_TYPES), get: () => Math.max(0, D.FX_TYPES.indexOf(fx.type)), set: v => C.exec('fx.type', { k, value: v }), def: 0, tip: C.tipOf('fx.type', { k }), menuW: 150, cols: 2 });
   K.menuButton('fx.pre' + k, r.x + 144, r.y, 26, 18, { cmd: 'menu.fxPreset', args: { k }, label: '', menuW: 180, items: () => { const pk = V.presetPicker({ for: 'fx' }); return pk.items.length ? pk.items.map(p => ({ cmd: 'preset.load', args: { for: 'fx', slot: k, name: p.name }, hint: /** @type {NonNullable<PickRec['slot']>} */ (p.rec.slot).type })) : [{ label: 'NONE YET', disabled: true }]; } });
   K.button('fx.init' + k, r.x + 174, r.y, 26, 18, { cmd: 'fx.init', args: { k }, label: '' });

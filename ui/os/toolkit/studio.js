@@ -127,6 +127,18 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     row([btn(id,label,()=>choice=choice===id?'':id,choice===id)]);
     if (choice===id) grid(values.map((v,i)=>btn(id+i,v,()=>{set(i);choice='';},chosen===i)),n);
   }
+  function loopLength({id,name,unit,steps,linked,link,parent,set,initial}) {
+    const drum=id==='drumLength';
+    row([btn(drum?'shorterPad':id+'Less','-',()=>set(steps-1),null,steps<=1,{width:42,tip:'Shorten '+name+' loop'}),
+      btn(id,name+' / '+steps+' '+unit,()=>togglePicker(id),choice===id,false,{font:'small'}),
+      btn(drum?'longerPad':id+'More','+',()=>set(steps+1),null,steps>=64,{width:42,tip:'Lengthen '+name+' loop'}),
+      btn(drum?'followKit':id+'Follow',link,()=>set(linked?steps:0),linked,false,{width:55,tip:'Follow '+parent+' length'})],36);
+    if (choice!==id) return;
+    text(linked?name+' follows '+parent+'. Use - or + to unlink.':name+' loops separately. Tap '+link+' to link it.');
+    if (initial && (linked || steps!==initial))
+      row([btn('restorePadLength','Restore '+name+' / '+initial+' steps',()=>set(initial),null,false,{icon:'undo',font:'small'})]);
+    grid([4,8,12,16,24,32,48,64].map(n=>btn(id+n,String(n),()=>set(n),!linked&&n===steps)),4);
+  }
   function drumPads(pads,pad,notes,pos,press) {
     const sounding=new Set();
     if (pos!=null) {
@@ -306,7 +318,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     root.addEventListener('scroll',invalidate,{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
-  return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,picker,keyboard,chordKeyboard,drumPads,steps,section,mangleIcon:G.mangleIcon,
+  return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,picker,keyboard,chordKeyboard,loopLength,drumPads,steps,section,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
 };
 })();

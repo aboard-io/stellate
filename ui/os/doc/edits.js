@@ -180,7 +180,7 @@ E.setPatternLength = (s, t, p, len) => {
   // a SUB past the new end is cut there; one that starts past it goes (its shown notes stay, past the end)
   /** @type {Op[]} */ const subs = [];
   (q.subs || []).forEach((u, k) => { if (u.s >= len) subs.push(O.remove(T(t, 'patterns', p, 'subs'), k)); else if (u.s + u.len > len) subs.push(O.set(T(t, 'patterns', p, 'subs', k, 'len'), len - u.s)); });
-  return [O.set(T(t, 'patterns', p, 'len'), len)].concat(q.lanes.map((l, j) => O.set(T(t, 'patterns', p, 'lanes', j, 'vals'), fit(l.vals, len))), subs.reverse());
+  return [O.set(T(t, 'patterns', p, 'len'), len)].concat(q.lanes.flatMap((l,j)=>l.steps?[]:[O.set(T(t,'patterns',p,'lanes',j,'vals'),fit(l.vals,len))]), subs.reverse());
 };
 E.clearPattern = (s, t, p) => [O.set(T(t, 'patterns', p, 'notes'), []), O.set(T(t, 'patterns', p, 'lanes'), [])].concat(s.tracks[t].patterns[p].subs ? [O.set(T(t, 'patterns', p, 'subs'), undefined)] : []);
 // a groove (or any pattern) into this one: its notes, its length and its SUBs (none if it has none)
@@ -337,6 +337,16 @@ E.moveMangle = (s, t, p, i, to) => {
 /** @param {number} t @param {number} p */
 const LP = (t, p) => T(t, 'patterns', p, 'lanes');
 E.addLane = (s, t, p, dst, play = 'LOOP') => [O.insert(LP(t, p), s.tracks[t].patterns[p].lanes.length, { dst, vals: Array(s.tracks[t].patterns[p].len).fill(-1), play, on: 1 })];
+// Retain the end of an independent take so sweeping the length back and
+// forth is reversible. Linking to the part resumes ordinary pattern trims.
+E.setLaneLength = (s,t,p,j,steps) => {
+  const pat=s.tracks[t].patterns[p], lane=pat.lanes[j], len=steps||pat.len;
+  const all=lane.vals.concat(lane.tail||[]);
+  const next={...lane,vals:fit(all,len)};
+  if (steps) next.steps=steps; else delete next.steps;
+  if (steps && all.length>len) next.tail=all.slice(len,64); else delete next.tail;
+  return [O.set(LP(t,p).concat(j),next)];
+};
 E.setLaneVals = (s, t, p, j, vals) => O.equal(s.tracks[t].patterns[p].lanes[j].vals, vals) ? [] : [O.set(LP(t, p).concat(j, 'vals'), vals)];
 
 // ======================================================================= SUBs (section 19): a rectangle of a pattern whose

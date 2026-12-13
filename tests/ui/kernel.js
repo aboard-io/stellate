@@ -596,6 +596,40 @@ module.exports = (H, assert) => {
       assert.strictEqual(U.roll.lane,0);
     } finally { K.menu=null; V.setSong(before); V.selectTrack(t); U.roll.lane=lane; H.frames(1); }
   };
+  T['notes: lane lengths wrap independently in the engine, screen and saved document'] = async () => {
+    const before=V.clone(M.song), track=U.track, previous=U.roll.lane;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      V.selectTrack(0); H.page('notes');
+      C.exec('pattern.len',{value:4});
+      C.exec('drum.hit',{pad:0,s:0});
+      const path=['tracks',0,'patterns',0,'lanes'];
+      Doc.dispatch([O.insert(path,0,{dst:'VELOCITY',play:'LOOP',on:1,vals:[55,65,75,85]})]);
+      const lane=()=>V.pattern().lanes[0];
+      U.roll.lane=0;
+      const resize=value=>C.exec('lane.length',{j:0,value});
+      const render=()=>H.eng('render',[0,0,1]).map(n=>n.v);
+      resize(3); H.frames(2);
+      assert.strictEqual(H.hit('lane.length').get(),3);
+      assert.deepStrictEqual(render(),[55,65,75,55]);
+      assert.deepStrictEqual([0,1,2,3].map(pass=>M.laneValue(lane(),0,pass,4)),render());
+      assert.strictEqual(window.S88App.sectionCycle(M.song,0,[0]).period,3);
+      resize(7);
+      assert.deepStrictEqual(lane().vals,[55,65,75,85,-1,-1,-1]);
+      C.exec('lane.set',{j:0,s:4,v:95});
+      assert.deepStrictEqual(render(),[55,95,65,100]);
+      C.exec('pattern.len',{value:2});
+      assert.strictEqual(lane().vals.length,7);
+      assert.deepStrictEqual(S.validate(M.song),[]);
+      resize(0); assert.strictEqual(lane().vals.length,2);
+      V.undo(); assert.strictEqual(lane().vals[4],95);
+      resize(3);
+      for (const v of [1,2]) {
+        C.exec('lane.play',{j:0,v});
+        assert.deepStrictEqual(render(),Array.from({length:8},(_,i)=>M.laneValue(lane(),0,i,2)));
+      }
+    } finally { V.setSong(before); V.selectTrack(track); U.roll.lane=previous; H.frames(1); }
+  };
   T['notes: lane position follows the pattern pass and holds the final written step'] = () => {
     const A=window.S88App, play=A.playStep,state=M.trackState;
     const lane={vals:[0,45,-1,87,-1],play:'LOOP'};

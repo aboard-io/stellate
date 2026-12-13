@@ -738,7 +738,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     const name=laneName(ctx,k);
     return {name,width:Math.min(120,Math.ceil(G.tw(name,'small'))+14),off:l.on===0};
   });
-  const space=tabsEnd-f.x-105;
+  const space=tabsEnd-f.x-105-(j>=0?86:0);
   if (lanes.reduce((n,l)=>n+l.width+3,0)<=space) {
     lanes.forEach(({name,width,off},k)=>K.button('lane.t'+k,f.take(width),y0,width,18,{
       cmd:'lane.tab',args:{j:k},label:G.fit(name,width-8,'small'),font:'small',face:off?'g9':null
@@ -750,6 +750,8 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
       opts,none:lanes.length+' LANES',tip:'Choose a lane',get:()=>j<0?-1:j,
       short:k=>G.fit(opts[k]?.label || 'LANES',width-20,'small'),set:k=>C.exec('lane.tab',{j:k})});
   }
+  if (j>=0) K.field('lane.length',f.take(83),y0,83,18,C.bind('lane.length',{j},{
+    label:'STEPS',fmt:(/** @type {number} */ n)=>n?String(n):'PART'}));
   K.menuButton('lane.add', f.take(56), y0, 56, 18, { cmd: 'menu.laneAdd', menuW: 220, items: () => destItems(C.ctx(), 'lane.add', {}) });
   K.button('lane.zo', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', label: '', args: { d: -1 } }); K.button('lane.zi', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', label: '', args: { d: 1 } });
   // the tools for the tab
@@ -778,12 +780,12 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     }
   } else if (U.roll.clip && U.roll.clip.drum === V.drum()) K.button('sel.paste', x0 + lw - 24, y0, 22, 18, { cmd: 'sel.paste', label: '' });
   // the values
-  const gy = y1 + 22, gh = y0 + h - gy, labW = V.drum() ? DRUM_LABEL_WIDTH : V.mono() && U.roll.view === 1 ? 70 : 38, gx0 = x0 + labW, gw = lw - labW - (sideW ? 0 : rr), sw = gw / vis, gx = gx0 - xs * sw;
+  const gy = y1 + 22, gh = y0 + h - gy, labW = V.drum() ? DRUM_LABEL_WIDTH : V.mono() && U.roll.view === 1 ? 70 : 38, gx0 = x0 + labW, gw = lw - labW - (sideW ? 0 : rr), sw = gw / (p.lanes[j]?.steps||vis), gx = gx0 - (p.lanes[j]?.steps?0:xs) * sw;
   G.well(x0, gy, lw, gh, 'well');
   K.label('lane.lab', x0 + 4, gy + gh / 2, labW - 8, j === -2 ? 'REL' : j < 0 ? 'VEL' : 'LANE', 'wellText', 'small');
   const col = G.TRACK[U.track % 8];
   const padLane=V.drum() && j<0;
-  const laneLength=padLane?E.padLength(p,U.pad):p.len;
+  const laneLength=padLane?E.padLength(p,U.pad):p.lanes[j]?.vals.length||p.len;
   G.clip(gx0, gy, gw, gh);
   for (let st = 0; st <= laneLength; ++st) G.fill(gx + st * sw, gy, 1, gh, st % 4 === 0 ? 'wellLine2' : 'wellLine');
   let ps = window.S88App.laneStep(U.track,p.lanes[j]);
@@ -799,7 +801,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
   if (U.roll.lline) { const [a, b, c2, d2] = U.roll.lline; G.line(a, b, c2, d2, 'white', 1); }
   G.unclip();
   const stepAt = (/** @type {number} */ mx) => clamp(Math.floor((mx - gx) / sw), 0, laneLength - 1), valAt = (/** @type {number} */ my) => clamp(Math.round((gy + gh - my) / gh * 127), 0, 127);
-  K.region(gx0, gy, Math.max(0,Math.min(gw,(laneLength-xs)*sw)), gh, { id: j === -2 ? 'low.rvel' : j < 0 ? 'low.vel' : 'low.lane', cursor: 'pencil', cmds: ['lane.set', 'lane.line'], tip: (U.roll.ltool ? 'Draw a straight line' : j === -2 ? (selIdx.length ? 'Release velocity of the selected notes' : 'Draw release velocities') : j < 0 ? (selIdx.length ? 'Velocity of the selected notes' : 'Draw velocities') : 'Draw the lane'),
+  K.region(gx0, gy, Math.max(0,Math.min(gw,gx+laneLength*sw-gx0)), gh, { id: j === -2 ? 'low.rvel' : j < 0 ? 'low.vel' : 'low.lane', cursor: 'pencil', cmds: ['lane.set', 'lane.line'], tip: (U.roll.ltool ? 'Draw a straight line' : j === -2 ? (selIdx.length ? 'Release velocity of the selected notes' : 'Draw release velocities') : j < 0 ? (selIdx.length ? 'Velocity of the selected notes' : 'Draw velocities') : 'Draw the lane'),
     down: (mx, my) => { const d = /** @type {KitDrag} */ (K.drag); d.s0 = stepAt(mx); d.v0 = valAt(my); if (U.roll.ltool) return; C.exec('lane.set', { j, s: d.s0, v: d.v0 }, { merge: 'drag:' + d.t0 }); },
     move: (mx, my) => { const d = /** @type {KitDrag} */ (K.drag); if (U.roll.ltool) { U.roll.lline = [gx + (d.s0 + 0.5) * sw, gy + gh - (gh - 4) * d.v0 / 127, mx, my]; return; } C.exec('lane.set', { j, s: stepAt(mx), v: valAt(my) }, { merge: 'drag:' + d.t0 }); },
     up: (mx, my, d) => { U.roll.lline = null; if (U.roll.ltool && d) { const s1 = stepAt(mx), v1 = valAt(my); C.exec('lane.line', s1 >= d.s0 ? { j, s0: d.s0, v0: d.v0, s1, v1 } : { j, s0: s1, v0: v1, s1: d.s0, v1: d.v0 }); } },

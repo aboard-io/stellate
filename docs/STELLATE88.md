@@ -115,9 +115,17 @@ note    = { s, n, l, v, p, c, r, o, g, a }
 On a drum track, each of the eight entries in `padSteps` sets the loop length of one pad.
 Zero or a missing entry follows `len`. A separate length counts from the beginning of the section
 or pattern launch, continuing through kit wraps. Hit conditions count the pad’s own passes.
-Automation and SUB variation changes still follow the kit. Shortening a row hides later hits.
+SUB variation changes follow the kit. Shortening a row hides later hits.
 In Notes, type a length beside the drum name or enter 0 to restore **KIT**.
 On the touch display, select a pad and open **Pattern**.
+
+An automation lane follows the pattern unless its `steps` field is 1 to 64.
+In Notes, choose a lane and set **Steps**. Enter 0 to follow the part again.
+The command `lane.length j=0 value=15` sets the first lane to 15 steps.
+Loop, Once and Ping-Pong count passes of that lane. The `vals` array holds
+one value per active step. Shorter independent loops store later values
+in `tail` so extending the lane can restore them. Linking to the pattern
+fits the values to its current length and discards any excess. Undo restores them.
 
 `s` step, `n` MIDI note (or pad 0..7 on a drum track), `l` length in steps, `v` velocity, `p` chance %,
 `c` condition, `r` ratchet, `o` offset; new: **`g` slide** (1 = glide into this note from the one

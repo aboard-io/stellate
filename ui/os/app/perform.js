@@ -123,8 +123,8 @@ function heard(mo, to, sm, play) {
 // between two points the value is the line between them (a ramp is written as a ramp)
 /** @param {number} t @param {string} dst @param {{ pts: [number, number][], step0: number }} mo @param {{ min: number, max: number }} q @param {string} play @returns {Op[]} */
 function recordLane(t, dst, mo, q, play) {
-  const tr = M.song.tracks[t], pi = tr.cur || 0, pat = tr.patterns[pi], len = pat.len, j = pat.lanes.findIndex(l => l.dst === dst);
-  const P0 = mo.pts, dur = P0[P0.length - 1][0], steps = Math.max(1, Math.min(len, Math.round(dur / stepMs()) + 1)), s0 = A.playing() ? mo.step0 % len : 0;
+  const tr = M.song.tracks[t], pi = tr.cur || 0, pat = tr.patterns[pi], j = pat.lanes.findIndex(l => l.dst === dst), len = pat.lanes[j]?.vals.length || pat.len;
+  const P0 = mo.pts, dur = P0[P0.length - 1][0], steps = Math.max(1, Math.min(len, Math.round(dur / (stepMs() * (M._internal.DIV_STEPS[tr.div??1]||1))) + 1)), s0 = A.playing() ? mo.step0 % len : 0;
   const at = (/** @type {number} */ tms) => { if (tms <= P0[0][0]) return P0[0][1]; for (let k = 1; k < P0.length; ++k) if (tms <= P0[k][0]) { const [a0, v0] = P0[k - 1], [a1, v1] = P0[k]; return a1 > a0 ? v0 + (v1 - v0) * (tms - a0) / (a1 - a0) : v1; } return P0[P0.length - 1][1]; };
   const vals = j >= 0 ? pat.lanes[j].vals.slice() : Array(len).fill(-1);
   for (let k = 0; k < steps; ++k) vals[(s0 + k) % len] = clamp(Math.round((at(k * stepMs()) - q.min) / (q.max - q.min) * 127), 0, 127);

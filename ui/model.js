@@ -410,12 +410,17 @@ M.LANE_PLAY = ['LOOP', 'ONCE', 'PINGPONG']; // every pass; the first pass after 
 // v2's single lane as v3's lanes (the engine's migration, src/stellate88/Song3.cpp, and the screen's schema)
 M.LANE_FROM_V2 = [null, 'CUTOFF', 'RESONANCE', 'DRIVE', 'TABLE X', 'FM AMOUNT', 'BEND', 'VOWEL', 'AGE', 'PAN', 'SEND A', 'SEND B', 'SEND C', 'TABLE Y', 'TABLE Z'];
 // a lane's value at a step in a pass (-1 none), as the engine plays it
-M.laneValue = (lane, local, pass, len) => {
-  const n = Math.min(len, (lane.vals || []).length); if (n <= 0) return -1; local %= n;
-  if (lane.play === 'ONCE' && pass > 0) { for (let i = n - 1; i >= 0; --i) if (lane.vals[i] >= 0) return lane.vals[i]; return -1; }
-  if (lane.play === 'PINGPONG' && (pass & 1)) local = n - 1 - local;
-  const v = lane.vals[local]; return v == null ? -1 : v;
+M.laneIndex = (lane, local, pass, len) => {
+  const n=lane.vals?.length, tick=pass*len+local;
+  if (!n || local<0 || len<=0) return -1;
+  const cycle=Math.floor(tick/n);
+  if (lane.play==='ONCE' && cycle>0) {
+    for (let i=n-1;i>=0;i--) if (lane.vals[i]>=0) return i;
+    return -1;
+  }
+  return lane.play==='PINGPONG' && cycle%2 ? n-1-tick%n : tick%n;
 };
+M.laneValue = (lane,local,pass,len) => lane.vals?.[M.laneIndex(lane,local,pass,len)]??-1;
 M.FX_TYPES = ['OFF', 'HALL', 'PLATE', 'ROOM', 'GATED', 'ECHO', 'PING-PONG', 'ENSEMBLE', 'FLANGER', 'PHASER', 'CRUSHER', 'DRIVE', 'TAPE ECHO', 'SHIMMER', 'REVERSE',
   'SPRING', 'HARMONIZER', 'ROTARY', 'SPACE', 'RESONATOR']; // (the effects pack's, section 37: appended)
 M.FX_PARAMS = {

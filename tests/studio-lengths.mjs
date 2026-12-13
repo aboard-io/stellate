@@ -54,13 +54,27 @@ try {
   assert.equal((await lane()).length,4);
   await tap('undo');
   assert.deepEqual(await lane(),take);
-  await tap('save');
+  await tap('cutSteps','cutSteps4');
+  assert.equal((await lane()).length,4);
+  await tap('cutSteps16');
+  assert.deepEqual((await lane()).slice(0,15),take);
+  await tap('cutStepsLess','cutStepsLess');
+  assert.equal((await lane()).length,14);
+  await tap('cutSteps','play');
+  await wait(()=>S88.status.playPass[1]===1 && S88.playSteps[1]===0 &&
+    document.querySelector('#cut').getAttribute('aria-valuetext').includes('step 2,'));
+  await tap('play','save');
   await wait(()=>document.querySelector('#acid').getAttribute('aria-description').includes('in Files'));
   await tap('blank');
   assert.deepEqual(await lengths(),[[15,12,16],[15,12,64],[16,16,16]]);
   await tap('open','file0','replace','confirm');
   await wait(()=>S88.song.sections.length===2);
   assert.deepEqual(await lengths(),[[15,12,16],[15,12,64]]);
+  await tap('jump1');
+  await wait(()=>S88C.ctx().pat?.lanes?.[0]?.steps===14);
+  assert.deepEqual(await lane(),take.slice(0,14));
+  await tap('cutStepsFollow');
+  assert.equal((await lane()).length,15);
   assert.deepEqual(errors,[]);
   console.log('Independent cycles, section copy, hidden hits, take trimming, undo and saved lengths passed');
 } finally {await b.close()}

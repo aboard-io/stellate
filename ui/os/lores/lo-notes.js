@@ -504,12 +504,12 @@ LO.gets['lane.tab'] = () => U.roll.lane === -2 ? V.pattern().lanes.length + 1 : 
 function lanes(r) {
   const pat = V.pattern(), x = r.x + 2, w = r.w - 4, y1 = r.y + 1, col = G.TRACK[U.track % 8];
   if (U.roll.lane >= pat.lanes.length || U.roll.lane < -2) U.roll.lane = -1;
-  const j = U.roll.lane, ln = pat.lanes[j], len = pat.len;
+  const j = U.roll.lane, ln = pat.lanes[j], len = ln?.vals.length || (V.drum()?E.padLength(pat,U.pad):pat.len);
   LO.viewBtn('lo.n.view', x, y1, 72, 'notes');
   // which lane: VELOCITY or one of the pattern's (a sheet of them); add one
   LO.btn('lo.n.lane', x + 74, y1, w - 74 - 60, 26, { cmd: 'lo.sheet', args: { kind: 'lanes' }, label: j === -2 ? 'RELEASE VEL' : j < 0 ? 'VELOCITY' : G.fit(V.laneDstLabel(ln.dst), w - 74 - 60 - 32, 'small'), icon: 'caret', leads: ['lane.dst', 'lane.on', 'lane.play', 'lane.remove'], tip: 'Which lane' });
   LO.btn('lo.n.ladd', x + w - 58, y1, 58, 26, { cmd: 'lo.sheet', args: { kind: 'laneAdd' }, label: 'ADD', icon: 'plus', primary: true, tip: 'Add a lane' });
-  const vals = j < 0 ? Array.from({ length: len }, (_, s) => { const ns = pat.notes.filter(n => n.s === s); return ns.length ? Math.max(...ns.map(n => j === -2 ? (n.rv == null ? 64 : n.rv) : n.v || 100)) : -1; }) : ln.vals;   // (-2: each note's release velocity, spec 57.7)
+  const vals = j < 0 ? Array.from({ length: len }, (_, s) => { const ns = pat.notes.filter(n => n.s === s && (!V.drum()||n.n===U.pad)); return ns.length ? Math.max(...ns.map(n => j === -2 ? (n.rv == null ? 64 : n.rv) : n.v || 100)) : -1; }) : ln.vals;   // (-2: each note's release velocity, spec 57.7)
   const B = /** @type {LoBtnCell} */ ((cmd, args, label, icon) => ({ btn: { cmd, args, label, icon: icon || null } })), A = { j };
   LO.form('lo.n.ln', { x: r.x + 2, y: r.y + 29, w: r.w - 4, h: r.h - 30 }, [
     { h: ln?52:60, draw: (/** @type {number} */ gx, /** @type {number} */ gy, /** @type {number} */ gw, /** @type {number} */ gh) => {
@@ -522,7 +522,8 @@ function lanes(r) {
         const hh=Math.max(1,Math.round(v/127*(gh-2)));
         G.fill(gx+s*sw+1,gy+gh-1-hh,Math.max(1,sw-1),hh,bars);
       });
-      const ps=window.S88App.laneStep(U.track,ln);
+      let ps=window.S88App.laneStep(U.track,ln);
+      if (!ln && V.drum() && ps!=null) ps=((M.trackState?.[U.track]?.pass||0)*pat.len+ps)%len;
       if (ln) K.laneCurve(window.S88App.notesParts,ln,gx,gy,sw,gh);
       G.clip(gx,gy,gw,gh); K.laneCursor(gx,gy,sw,gh,ps); G.unclip();
       const at = (/** @type {number} */ mx, /** @type {number} */ my) => ({ s: clamp(Math.floor((mx - gx) / sw), 0, len - 1), v: clamp(Math.round((gy + gh - my) / gh * 127), 0, 127) });
@@ -531,6 +532,8 @@ function lanes(r) {
         move: (mx, my) => { if (U.roll.ltool) return; const p = at(mx, my); C.exec('lane.set', { j, s: p.s, v: p.v }, { merge: 'drag:' + /** @type {KitDrag} */ (K.drag).t0 }); },
         up: (mx, my, d) => { if (!U.roll.ltool || !d || !d.p0) return; const p = at(mx, my), a = d.p0.s <= p.s ? [d.p0, p] : [p, d.p0]; C.exec('lane.line', { j, s0: a[0].s, s1: a[1].s, v0: a[0].v, v1: a[1].v }); } });
     } },
+    ln ? {row:[{num:'lane.length',args:A,label:'STEPS',o:{fmt:(/** @type {number} */ n)=>n?String(n):'PART'}},
+      B('lane.length',{j,value:0},'FOLLOW PART','steps')]} : null,
     ln ? { row: [0,1,2].map(v=>({btn:{cmd:'lane.play',args:{j,v}}})) } : null,
     ln ? { row: [
       { pick:'lane.shape',args:A,label:'SHAPE',showIcon:true },
