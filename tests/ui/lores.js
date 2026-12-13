@@ -125,6 +125,10 @@ module.exports = (H, assert) => {
       step(); row('LOOP');
       next(); assert.strictEqual(U.help.step,9);
       step(); tapId('lo.t.stop');
+      step(); row('+ NEW NOTES');
+      assert(!help.stepReady() && help.arrangeGoal()?.undo);
+      assert(H.texts.some(t=>t.s.includes('New starts empty. Undo.')));
+      tapId('lo.t.undo'); assert(!help.arrangeGoal()?.undo);
       step(); row('COPY NOTES');
       next(); assert.strictEqual(U.help.step,11);
       tapId('lo.t.undo'); assert.strictEqual(help.partAction(help.step().part),'cell.copyNotes');

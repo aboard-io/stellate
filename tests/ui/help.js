@@ -207,6 +207,43 @@ module.exports = (H, assert) => {
           assert(!A.help.stepReady() && H.texts.some(t=>t.s.includes(first===1?'Late.':'Early.')));
           C.exec('edit.undo'); assert(!A.help.stepReady());
         }
+        if (s.cmd==='cell.set') {
+          const before=V.clone(M.song);
+          C.exec('cell.set',{...s.args,k:0}); H.frames(2);
+          assert(A.help.arrangeGoal().undo && !A.help.stepReady());
+          assert.match(A.help.arrangeGoal().hint,/Section 1.*2/);
+          C.exec('section.bars',{k:0,bars:3});
+          assert(!A.help.arrangeGoal().undo);
+          C.exec('edit.undo'); assert(A.help.arrangeGoal().undo);
+          C.exec('edit.undo'); assert(!A.help.arrangeGoal().undo);
+          C.exec('edit.redo'); assert(A.help.arrangeGoal().undo);
+          C.exec('edit.undo'); assert.deepStrictEqual(M.song,before);
+        }
+        if (s.cmd==='cell.copyNotes') {
+          const before=V.clone(M.song);
+          C.exec('cell.editNotes',s.args); H.frames(2);
+          assert(H.texts.some(x=>x.s.includes('Edits reach 2 sections')));
+          assert(!A.help.arrangeGoal()?.undo && !A.help.stepReady());
+          C.exec('note.add',t.steps[last].try); H.frames(1);
+          assert(A.help.arrangeGoal()?.undo);
+          assert.match(A.help.arrangeGoal().hint,/Changed 2 sections/);
+          C.exec('edit.undo'); H.frames(1);
+          assert.deepStrictEqual(M.song,before);
+          H.clickId('tut.go'); H.frames(1);
+          for (const [cmd,args,hint] of [
+            ['cell.copyNotes',{...s.args,t:3},/KEYS/],
+            ['cell.newNotes',s.args,/empty/],
+            ['cell.set',{...s.args,p:-1},/silences/]
+          ]) {
+            C.exec(cmd,args); H.frames(2);
+            assert(A.help.arrangeGoal()?.undo && !A.help.stepReady(),cmd);
+            assert.match(A.help.arrangeGoal().hint,hint);
+            C.exec('edit.undo'); H.frames(1);
+            assert(!A.help.arrangeGoal()?.undo && !A.help.stepReady());
+            assert.deepStrictEqual(M.song,before);
+            if (H.hit('tut.go')) { H.clickId('tut.go'); H.frames(1); }
+          }
+        }
         await C.exec(s.cmd,{...s.try,...s.args},{confirmed:true}); H.frames(2);
         if (s.part?.range) {
           C.exec('edit.undo'); assert(!A.help.stepReady());

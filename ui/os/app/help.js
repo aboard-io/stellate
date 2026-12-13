@@ -47,7 +47,7 @@ let draft=null;
 /** @param {HelpTutorial} t */
 function start(t) {
   framed='';
-  arrangement=null; copied=null;
+  resetArrangeGoal();
   if (A.course()) C.exec('course.stop',{});
   if (A.lessonStop) A.lessonStop();
   Object.assign(U.help,{tut:t.key,step:0,started:Host.now(),ready:false,mistake:''});
@@ -194,6 +194,64 @@ const inserts=['section.ghost','section.copy','section.add','section.append'];
 let arrangement=null;
 /** @type {{step:HelpStep, index:number}|null} */
 let copied=null;
+// Cell commands can open Notes before their edit reaches the document.
+// Associate corrections with the recorded operation, so navigation keeps
+// the hint and an unrelated edit never lights the Undo button.
+const cellActions=['cell.set','cell.copyNotes','cell.newNotes','cell.editNotes'];
+/** @type {WeakMap<Op,string>} */
+let corrections=new WeakMap();
+/** @type {{step:HelpStep,k:number,t:number,hint:string}|null} */
+let pendingCell=null;
+window.S88Doc.listeners.push((why,ops,recorded)=>{
+  if (!U.help.tut || !recorded.length) return;
+  const attempt=pendingCell, step=H.step();
+  pendingCell=null;
+  if (why!=='user' || !step) return;
+  const target=step.cmd==='cell.copyNotes'?step.args:step.part?.separate?step.part:null;
+  if (target && typeof target.k==='number' && typeof target.t==='number') {
+    const p=window.S88Edits.sceneOf(window.S88.song,target.k)?.pats[target.t];
+    if (p!=null && p>=0 && recorded.some(({path:[root,t,patterns,index,key]})=>
+        root==='tracks' && t===target.t && patterns==='patterns' && index===p && key==='notes')) {
+      const count=A.patternPlaces(window.S88.song,target.t,p).length;
+      if (count>1) corrections.set(recorded[0],'Changed '+count+' sections. Undo.');
+    }
+  }
+  if (!attempt || step!==attempt.step) return;
+  const {k,t,hint}=attempt;
+  const scene=window.S88Edits.sceneOf(window.S88.song,k);
+  const i=scene && window.S88Edits.sceneIndex(window.S88.song,scene.id);
+  if (recorded.some(({path:[root,n,key,track]})=>
+    root==='scenes' && n===i && key==='pats' && track===t ||
+    root==='sections' && n===k && key==='scene')) corrections.set(recorded[0],hint);
+});
+/** @param {HelpStep} step @param {string} id @param {CommandArgs} args */
+function watchCell(step,id,args) {
+  if (step.cmd!=='cell.copyNotes' && step.cmd!=='cell.set') return false;
+  if (!cellActions.includes(id)) return false;
+  const {k,t}=args, goal=step.args;
+  if (typeof goal?.k!=='number' || typeof goal.t!=='number') return false;
+  pendingCell=null;
+  U.help.mistake='';
+  if (meets(step,id,args)) return false;
+  U.help.started=Host.now();
+  const scope=A.cellScope(window.S88.song,k,t,!!args.alone);
+  const wrong=k!==goal.k?'Section '+(k+1)+', aim for '+(goal.k+1)+'.':
+    t!==goal.t?'Use '+window.S88.song.tracks[goal.t]?.name+' in '+(goal.k+1)+'.':'';
+  if (id==='cell.editNotes') {
+    U.help.mistake=wrong || (scope.notes.length>1?'Edits reach '+scope.notes.length+' sections.':'Edit opens the original.');
+  } else if (id==='cell.set' && !args.alone && args.p===scope.pattern) {
+    U.help.mistake=wrong || step.miss || 'That part is unchanged.';
+  } else {
+    const reason=wrong || (id==='cell.newNotes'?'New starts empty.':
+      id==='cell.copyNotes'?'Copy keeps the notes.':
+      args.p===-1?'Rest silences this part.':'That switches patterns.');
+    pendingCell={step,k,t,hint:reason+' Undo.'};
+  }
+  return true;
+}
+function resetArrangeGoal() {
+  arrangement=null; copied=null; pendingCell=null; corrections=new WeakMap();
+}
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
 function watchInsert(s,id,args) {
   if (!s.cmd || !inserts.includes(s.cmd) || !inserts.includes(id)) return false;
@@ -210,6 +268,9 @@ function watchInsert(s,id,args) {
 H.arrangeGoal=()=>{
   const s=H.step(), song=window.S88.song;
   if (!s) return null;
+  const latest=window.S88Doc.history.at(-1);
+  const correction=latest && corrections.get(latest.ops[0]);
+  if (correction) return {ready:false,hint:correction,undo:true};
   const {k,t,p,bars}=s.args || {};
   if (typeof k==='number') {
     if (s.cmd==='cell.copyNotes' && typeof t==='number' && copied?.step===s) {
@@ -325,7 +386,8 @@ const meets = (s, id, args) => {
 C.watchers.push((id, args) => {
   const s=H.step();
   if (!s || id.startsWith('tutorial.')) return;
-  if (watchInsert(s,id,args)) return;
+  if (watchInsert(s,id,args) || watchCell(s,id,args)) return;
+  if (s.page==='arrange' && (id==='go.arrange' || id==='edit.undo')) U.help.mistake='';
   if (s.part?.check) {
     if (id==='note.add' || id==='note.edit') {
       U.help.started=Host.now();
@@ -403,9 +465,9 @@ C.defs('global', [
       H.load(); Host.go('help');
     } },
   { id: 'tutorial.stop', args: {}, label: 'STOP THE TUTORIAL', icon: 'del', tip: 'Put the tutorial away (your song stays as it is)',
-    when: () => !!U.help.tut, gen: () => ({}), run: () => { draft=null; arrangement=null; copied=null; U.help.tut = ''; U.help.step = 0; U.help.ready=false; U.help.mistake=''; } },
+    when: () => !!U.help.tut, gen: () => ({}), run: () => { draft=null; resetArrangeGoal(); U.help.tut = ''; U.help.step = 0; U.help.ready=false; U.help.mistake=''; } },
   { id: 'tutorial.skip', needs: () => (H.step() || !H.tuts.length ? null : ['tutorial.start', { key: H.tuts[0].key }]), args: {}, label: () => H.stepReady()?'NEXT':'SKIP', icon: 'right', tip: () => H.stepReady()?'Continue to the next step':'Skip this step',
-    when: () => !!H.step(), gen: () => ({}), run: () => { arrangement=null; copied=null; U.help.step++; U.help.started=Host.now(); U.help.ready=false; U.help.mistake=''; } },
+    when: () => !!H.step(), gen: () => ({}), run: () => { resetArrangeGoal(); U.help.step++; U.help.started=Host.now(); U.help.ready=false; U.help.mistake=''; } },
 ]);
 C.defs('help', [
   { id: 'help.chapter', args: { ch: 'str' }, label: (c, a) => a.ch ? H.titleOf(String(a.ch)) : 'A CHAPTER',
