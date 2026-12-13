@@ -240,7 +240,7 @@ int Engine::liveNoteOn(int t, int n, int vel) {
     const Pattern& p = tr.patterns[size_t(std::clamp(rt.cur, 0, int(tr.patterns.size()) - 1))];
     const double raw = (pos16 - rt.origin) / DIV_STEPS[tr.div], q = quant / 100.0;
     const double near = std::round(raw), at = raw + (near - raw) * q;
-    const int s = rtmod(long(std::round(at)), p.len);
+    const int s = rtmod(long(std::round(at)), p.loopSteps(rtmod(n, 8)));
     const int off = int(std::lround((at - std::round(at)) * 100));
     const int nn = tr.mode == MODE_DRUMS ? rtmod(n, 8) : n;
     RecordEvent e;

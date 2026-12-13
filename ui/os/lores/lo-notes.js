@@ -16,6 +16,7 @@ const LENS = [1, 2, 4, 8, 16];
 // dragged (a flick glides) and named as a ruler is; a bar a finger wide would take two of its eight rows
 K.SCROLL_EXEMPT['^lo\\.n\\.(keys|grid)$'] = "LO-RES's piano roll: panned directly by its keys, which name the rows; a finger-wide bar would take two of eight rows";
 const DTOOLS = ['HIT', 'ACCENT', 'ACCENT ALL', 'LOUDNESS', 'SUB', 'MUTE', 'SOLO'], FLAGS = ['TIE', 'SLIDE', 'ACCENT'];
+const E=window.S88Edits;
 const perPage = () => LO.viewOf('notes') === 'steps' ? 8 : 16;
 C.defs('lores', [
   { id: 'lo.zoom', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'ZOOM OUT' : 'ZOOM IN', noIcon: 'its label, - or +', when: (c, a) => !!U.lo.fit || (U.lo.zoom + a.d >= 0 && U.lo.zoom + a.d < ZOOM.length), tip: (c, a) => U.lo.fit ? (a.d < 0 ? 'Back from the whole pattern to the zoom steps' : 'Zoom in from the whole pattern') : a.d < 0 ? 'Zoom out' : 'Zoom in', gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }), run: (c, a) => { if (U.lo.fit) { U.lo.fit = 0; U.lo.sy = -1; if (a.d < 0) return; } U.lo.zoom = clamp(U.lo.zoom + a.d, 0, ZOOM.length - 1); } },
@@ -24,8 +25,8 @@ C.defs('lores', [
     run: (c, a) => { if (a.axis === 'y') { U.lo.vy = 0; U.lo.sy = a.to != null ? Math.max(0, a.to) : Math.max(0, (U.lo.sy < 0 ? 0 : U.lo.sy) + a.d * 3); } else U.lo.sx = Math.max(0, U.lo.sx + a.d * 8); } },
   { id: 'lo.len', args: { v: 'int?' }, label: 'NOTE LENGTH', noIcon: 'its label', short: () => 'LEN ' + LENS[U.lo.len | 0], tip: () => 'A tap draws a note ' + LENS[U.lo.len | 0] + ' step' + (LENS[U.lo.len | 0] > 1 ? 's' : '') + ' long. Tap for longer', gen: (c, r) => ({ v: rnd(r, LENS.length) }),
     run: (c, a) => { U.lo.len = a.v != null ? clamp(a.v, 0, LENS.length - 1) : ((U.lo.len | 0) + 1) % LENS.length; } },
-  { id: 'lo.page', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'STEPS BEFORE' : 'STEPS AFTER', icon: (c, a) => a.d < 0 ? 'left' : 'right', when: (c, a) => { const n = Math.ceil(c.pat.len / perPage()); return U.lo.page + a.d >= 0 && U.lo.page + a.d < n; },
-    tip: (c, a) => (a.d < 0 ? 'The steps before' : 'The next steps') + '. ' + c.pat.len + ' in all', gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }), run: (c, a) => { U.lo.page = Math.max(0, U.lo.page + a.d); } },
+  { id: 'lo.page', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'STEPS BEFORE' : 'STEPS AFTER', icon: (c, a) => a.d < 0 ? 'left' : 'right', when: (c, a) => { const n = Math.ceil((c.drum?E.padLength(c.pat,U.pad):c.pat.len) / perPage()); return U.lo.page + a.d >= 0 && U.lo.page + a.d < n; },
+    tip: (c, a) => (a.d < 0 ? 'The steps before' : 'The next steps') + '. ' + (c.drum?E.padLength(c.pat,U.pad):c.pat.len) + ' in all', gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }), run: (c, a) => { U.lo.page = Math.max(0, U.lo.page + a.d); } },
   { id: 'lo.tool', args: { value: 'int' }, label: 'WHAT A TAP DOES', noIcon: 'each choice has its own icon',
     get: c => activeTool(c.drum),
     tip: c => c.drum ? 'Choose what to do with a hit or a pad' : 'Choose the row under the notes',
@@ -60,14 +61,15 @@ const BEAT = ['t0', 't1', 'accent', 'paper']; // the four beats, as the classic 
 /** @param {Rect} r */
 function drums(r) {
   const t = U.track, tr = V.tr(), pat = V.pattern(), x = r.x + 2, w = r.w - 4, col = G.TRACK[t % 8];
-  const pages = Math.max(1, Math.ceil(pat.len / 16)); U.lo.page = clamp(U.lo.page | 0, 0, pages - 1);
-  const pg = U.lo.page, s0 = pg * 16, ps = V.playStep(t), now = ps != null ? ps % pat.len : -1, tool = activeTool(true), padTool = tool >= 5 ? DTOOLS[tool] : '';
+  const length=E.padLength(pat,U.pad);
+  const pages = Math.max(1, Math.ceil(length / 16)); U.lo.page = clamp(U.lo.page | 0, 0, pages - 1);
+  const pg = U.lo.page, s0 = pg * 16, ps = V.playStep(t), now = ps != null ? ((M.status?.playPass?.[t]||0)*pat.len+ps) % length : -1, tool = activeTool(true), padTool = tool >= 5 ? DTOOLS[tool] : '';
   // the top row: the views, the steps page, what a tap does
   const y1 = r.y + 1, f = K.flow(x, y1, 2);
   LO.viewBtn('lo.n.view', f.take(72), y1, 72, 'notes');
   patternButton(f.take(58), y1, 58, 26);
   LO.btn('lo.n.pgL', f.take(28), y1, 28, 26, { cmd: 'lo.page', args: { d: -1 }, label: '' });
-  const lw = 44, lx = f.take(lw); K.label('lo.n.pgl', lx, y1 + 13, lw, (s0 + 1) + '-' + Math.min(pat.len, s0 + 16), 'ink', 'small', 'center');
+  const lw = 44, lx = f.take(lw); K.label('lo.n.pgl', lx, y1 + 13, lw, (s0 + 1) + '-' + Math.min(length, s0 + 16), 'ink', 'small', 'center');
   LO.btn('lo.n.pgR', f.take(28), y1, 28, 26, { cmd: 'lo.page', args: { d: 1 }, label: '' });
   LO.pick('lo.n.tool', f.x, y1, x + w - f.x, 26, { cmd:'lo.tool', showIcon:true, fmt:i=>i===2 ? 'ALL' : i===3 ? 'LEVEL' : DTOOLS[i] });
   // the eight pads: a tap plays one and chooses it (MUTE or SOLO chosen above: a tap mutes or solos it). A pad silent
@@ -91,7 +93,7 @@ function drums(r) {
   const y3 = y2 + 31, sh = guided || r.h<124 ? 26 : 30;
   for (let j = 0; j < 16; ++j) {
     const s = s0 + j, row = j >> 3, c = cs[j & 7], y = y3 + row * (sh + 2), id = 'lo.n.st' + j;
-    if (s >= pat.len) { G.fill(c[0], y, c[1], sh, 'g10'); continue; }
+    if (s >= length) { G.fill(c[0], y, c[1], sh, 'g10'); continue; }
     const hi = pat.notes.findIndex(n => n.n === U.pad && n.s === s), hit = pat.notes[hi], pr = K.isDrag(id);
     K.bevel3(c[0], y, c[1], sh, pr, hit ? col : 'g12');
     G.fill(c[0] + 3, y + sh - 7, c[1] - 6, 3, BEAT[(s >> 2) & 3]);
@@ -597,6 +599,11 @@ function pattern(r) {
   const pats = []; for (let i = 0; i < tr.patterns.length; i += 4) pats.push({ row: tr.patterns.slice(i, i + 4).map((p, k) => B('pattern.launch', { i: i + k }, p.name, null, { on: V.patternIndex(U.track) === i + k, col: G.TRACK[U.track % 8], ink: 'ink' })).concat(Array(Math.max(0, 4 - (tr.patterns.length - i))).fill({ draw() {} })) });
   LO.form('lo.n.pt', { x: r.x + 2, y: r.y + 29, w: r.w - 4, h: r.h - 30 }, [
     { h: 34, row: [{ num: 'pattern.len', label: 'STEPS' }, { pick: 'track.div', label: 'A STEP IS' }] },
+    ...(drum ? [{h:34,row:[{draw:(/** @type {number} */ x,/** @type {number} */ y,/** @type {number} */ w,/** @type {number} */ h)=>
+      LO.num('lo.n.padLength',x,y,w,h,{cmd:'drum.length',args:{pad:U.pad},label:V.padName(tr,U.pad)+' STEPS',
+        min:0,max:64,def:0,get:()=>V.pattern().padSteps?.[U.pad]||0,fmt:v=>v?String(v):'KIT',
+        set:value=>C.exec('drum.length',{pad:U.pad,value}),tip:C.tipOf('drum.length',{pad:U.pad})})},
+      B('drum.length',{pad:U.pad,value:0},'FOLLOW KIT','steps',{on:!V.pattern().padSteps?.[U.pad]})]}] : []),
     { h: 34, row: [{ num: 'track.human', label: 'HUMAN' }, { num: 'track.groove', label: 'LATE' }] },
     { head: tr.name + ' PATTERNS' }, ...pats,
     { row: [B('pattern.new', {}, 'NEW', 'plus'), B('pattern.dup', {}, 'DUPLICATE', 'dup'), B('pattern.clear', {}, 'INIT', 'init'), B('pattern.delete', {}, '', 'trash')] },

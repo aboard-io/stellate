@@ -109,9 +109,16 @@ track's own sound, k its sound k).
 ### Pattern and note
 
 ```
-pattern = { name, len (1..64 steps), notes: [note], lane: { dst, vals: [len] }, subs?: [...] }   // subs: section 19
+pattern = { name, len (1..64 steps), padSteps?: [0..64], notes: [note], lane: { dst, vals: [len] }, subs?: [...] }   // subs: section 19
 note    = { s, n, l, v, p, c, r, o, g, a }
 ```
+On a drum track, each of the eight entries in `padSteps` sets the loop length of one pad.
+Zero or a missing entry follows `len`. A separate length counts from the beginning of the section
+or pattern launch, continuing through kit wraps. Hit conditions count the pad’s own passes.
+Automation and SUB variation changes still follow the kit. Shortening a row hides later hits.
+In Notes, type a length beside the drum name or enter 0 to restore **KIT**.
+On the touch display, select a pad and open **Pattern**.
+
 `s` step, `n` MIDI note (or pad 0..7 on a drum track), `l` length in steps, `v` velocity, `p` chance %,
 `c` condition, `r` ratchet, `o` offset; new: **`g` slide** (1 = glide into this note from the one
 before, acid style; on a drum track, nothing) and **`a` accent** (1 = accent).

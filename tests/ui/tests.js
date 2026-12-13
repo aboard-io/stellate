@@ -154,6 +154,31 @@ module.exports = (H, assert) => {
     H.click(...H.center(K.hits.find(h => h.menuItem === 3))); assert.strictEqual(U.roll.fold, 3);
     U.roll.fold = 0;
   };
+  T['drum grid: hit and velocity past the kit end, a shorter row and undo'] = async () => {
+    const saved=V.clone(M.song);
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      keys(trackOfMode(3)); U.roll.tool=0; U.roll.zx=0; H.page('notes');
+      C.exec('drum.length',{pad:2,value:19}); H.frames(1);
+      assert.strictEqual(H.hit('dg.length2').get(),19);
+      const grid=H.hit('dg.grid'), x=grid.x+18.5*grid.w/19;
+      H.click(x,grid.y+2.5*grid.h/8);
+      assert.deepStrictEqual(V.pattern().notes.map(n=>[n.s,n.n]),[[18,2]]);
+      C.exec('lane.set',{j:-1,s:18,v:74});
+      assert.strictEqual(V.pattern().notes[0].v,74);
+      C.exec('drum.length',{pad:2,value:8}); H.frames(1);
+      assert(!C.exec('drum.hit',{pad:2,s:12}));
+      V.undo(); H.frames(1);
+      assert.strictEqual(H.hit('dg.length2').get(),19);
+      assert.strictEqual(V.pattern().notes[0].v,74);
+      const {t,p}=C.ctx(), before=V.pattern();
+      const load=pattern=>window.S88Doc.dispatch(window.S88Edits.replacePattern(M.song,t,p,pattern));
+      load({len:16,notes:[]});
+      assert(!V.pattern().padSteps);
+      load(before);
+      assert.strictEqual(V.pattern().padSteps[2],19);
+    } finally { window.S88App.setSong(saved); H.frames(1); }
+  };
   T['drum grid: hits, accents; STEPS: gate, slide, accent'] = async () => {
     keys(trackOfMode(3)); U.roll.tool = 0; H.page('notes'); const p = V.pattern();
     const g = H.hit('dg.grid'), sw = g.w / p.len, rh = g.h / 8;

@@ -12,7 +12,7 @@ let studio = {
   pads: [padbutton(0, "Kick"), padbutton(1, "Snare"), padbutton(2, "Clap"), padbutton(3, "Hat"),
          padbutton(4, "Open"), padbutton(5, "Tom"), padbutton(6, "Rim"), padbutton(7, "Cowbell")],
   tools: [stepbutton("hit", "Hit"), stepbutton("accent", "Accent"), stepbutton("velocity", "Velocity"),
-          stepbutton("mute", "Mute"), stepbutton("solo", "Solo")],
+          stepbutton("mute", "Mute"), stepbutton("solo", "Solo"), stepbutton("length", "Steps")],
   bassMangles: [manglebutton("SLIDE", "Glide"), manglebutton("OCTAVE", "Jump"), manglebutton("THIN", "Leave gaps"), manglebutton("ECHO", "Echo")],
   drumMangles: [manglebutton("ROLL", "Roll"), manglebutton("THIN", "Leave gaps"), manglebutton("HUMANIZE", "Loosen"), manglebutton("VELOCITY", "Accents")],
   timing: [timebar("swing", "Swing")],

@@ -1237,9 +1237,12 @@ void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& 
                 if (np == nullptr) continue;
             }
             const NoteEv& nt = *np;
-            if (nt.s != local) continue;
+            // The pattern pass carries phase through kit wraps and resets at a section boundary.
+            const int length = P.loopSteps(nt.n);
+            const int64_t tick = int64_t(pass) * P.len + local;
+            if (nt.s != (length == P.len ? local : tick % length)) continue;
             if (nt.p < 100 && hash01(hash32(c.song->seed, uint32_t(c.t) * 977u + uint32_t(pat), uint32_t(c.bar) * 64u + uint32_t(j), uint32_t(ni))) * 100 >= float(nt.p)) continue;
-            if (nt.c >= 1 && nt.c <= 3 && pass % (nt.c + 1) != 0) continue;
+            if (nt.c >= 1 && nt.c <= 3 && (length == P.len ? pass : tick / length) % (nt.c + 1) != 0) continue;
             const int reps = std::max(1, nt.r);
             for (int q = 0; q < reps; ++q) {
                 MNote x;

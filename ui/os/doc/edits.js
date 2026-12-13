@@ -47,6 +47,9 @@ const remapScenes = (s, map, fill = -1) => {
   }
   return ops;
 };
+// A zero or missing entry follows the kit when its length changes.
+E.padLength = (p,pad) => p.padSteps?.[pad] || p.len;
+E.gridLength = (p,drums) => drums && p.padSteps ? Math.max(p.len,...p.padSteps) : p.len;
 // the pads a drum track silences live: its padMute, and every pad a solo leaves out (bit n: pad n)
 E.livePads = tr => !tr || tr.mode !== 3 ? 0 : ((tr.padMute || 0) | (tr.padSolo ? ~tr.padSolo : 0)) & 255;
 // the pads a scene drops on track t
@@ -184,6 +187,8 @@ E.clearPattern = (s, t, p) => [O.set(T(t, 'patterns', p, 'notes'), []), O.set(T(
 E.replacePattern = (s, t, p, q) => {
   const len = q.len || s.tracks[t].patterns[p].len, had = !!s.tracks[t].patterns[p].subs;
   const ops = [O.set(T(t, 'patterns', p, 'notes'), q.notes.map(n => M().note(n)))].concat(had ? [O.set(T(t, 'patterns', p, 'subs'), undefined)] : []);
+  if (s.tracks[t].mode===3 && (q.padSteps || s.tracks[t].patterns[p].padSteps))
+    ops.push(O.set(T(t,'patterns',p,'padSteps'),q.padSteps?.slice()));
   const d = O.applyAll(s, ops), subs = (q.subs || []).filter(u => u.s + u.len <= len);
   return ops.concat(E.setPatternLength(d, t, p, len), subs.length ? [O.set(T(t, 'patterns', p, 'subs'), clone(subs))] : []);
 };

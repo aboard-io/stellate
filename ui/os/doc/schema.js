@@ -148,7 +148,7 @@ function build(M) {
   const panelControl = obj({ key: str(64, ''), value: either(panelInt, arr(bit(0), 1, 12), str(24, '')) });
   const subPanel = obj({ src: str(20000, ''), controls: arr(panelControl, 0, 16), input: arr(int(0, 33554431, 0), 0, 4096) }, { req: ['src', 'controls'] });
   S.sub = obj({ panel: subPanel, s: int(0, 63, 0), len: int(1, 64, 1), lo: int(0, 127, 0), hi: int(0, 127, 127), sel: int(0, 15, 0), vars: arr(S.subVar, 1, 16) }, { req: ['s', 'len', 'lo', 'hi', 'vars'] });
-  S.pattern = obj({ name: str(16, 'A'), len: int(1, 64, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8) }, { req: ['name', 'len', 'notes'] });
+  S.pattern = obj({ padSteps: arr(int(0, 64, 0), 0, 8), name: str(16, 'A'), len: int(1, 64, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8) }, { req: ['name', 'len', 'notes'] });
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
   // (lyric: a chant's, a word a note across the whole form, runs to 430 characters (ORGANUM, seed 8735); at 400 the

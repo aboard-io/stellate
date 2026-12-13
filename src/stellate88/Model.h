@@ -545,6 +545,9 @@ struct Sub {
     int variantAt(int pass) const; // the variant playing on a pass of the pattern
 };
 struct Pattern {
+    // Zero follows the kit. Positive lengths use the same uninterrupted section clock.
+    uint8_t padSteps[8] = {};
+    int loopSteps(int pad) const { return unsigned(pad) < 8 && padSteps[pad] ? padSteps[pad] : len; }
     std::string name; int len = 16; std::vector<NoteEv> notes; std::vector<MangleDef> mangles; std::vector<LaneDef> lanes; std::vector<Sub> subs;
     std::vector<std::string> w, ph; // each note's syllable and its own phonemes (note.w, note.ph: Words.h)
     std::vector<int16_t> sung;      // its syllables (Track::words) in the order they are sung: live notes sing them in turn

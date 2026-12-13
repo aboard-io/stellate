@@ -519,21 +519,34 @@ window.studioReady=(async () => {
     }
   }
   function editor() {
-    s=Math.min(s,pattern().len-1);
+    const pat=pattern(), len=t?pat.len:E.padLength(pat,pad);
+    s=Math.min(s,len-1);
+    const step=cursor(), tick=step==null?null:step+(M.status?.playPass?.[t]||0)*pat.len;
     partLength();
     const padLabel=o=>o.pad===7&&M.song.tracks[0].kit[7].name==='CLUB RIDE'?'Ride':o.label;
     let mixHint='';
     if (!t) {
-      const pads=spec.pads.map(o=>({...o,label:padLabel(o),...A.padMix(M.song.tracks[t],o.pad)}));
+      const pads=spec.pads.map(o=>({...o,label:padLabel(o),length:E.padLength(pat,o.pad),...A.padMix(M.song.tracks[t],o.pad)}));
       const current=pads.find(o=>o.pad===pad);
-      surface.drumPads(pads,pad,pattern().notes,cursor(),value=>{
+      surface.drumPads(pads,pad,pat.notes,tick,value=>{
         pad=value;
         M.start();
         C.exec('drum.pad',{pad,tap:true});
       });
       const mix=[],edit=[];
       for (const {action,label} of spec.tools) {
-        if (action==='mute'||action==='solo') {
+        if (action==='length') {
+          const linked=!pat.padSteps?.[pad];
+          const set=value=>C.exec('drum.length',{pad,value});
+          row([btn('shorterPad','-',()=>set(len-1),null,len<=1,{width:42,tip:'Shorten '+current.label}),
+            btn('drumLength',current.label+' / '+len+' '+label,()=>surface.togglePicker('padLength'),surface.picked('padLength'),false,{font:'small'}),
+            btn('longerPad','+',()=>set(len+1),null,len>=64,{width:42,tip:'Lengthen '+current.label}),
+            btn('followKit','Kit',()=>set(linked?len:0),linked,false,{width:55,tip:'Follow the kit length'})],36);
+          if (surface.picked('padLength')) {
+            text('Kit follows '+partLabel()+'. Use - or + for a separate loop.');
+            grid([4,8,12,16,24,32,48,64].map(n=>btn('drumLength'+n,String(n),()=>set(n),!linked&&n===len)),4);
+          }
+        } else if (action==='mute'||action==='solo') {
           const name=label+' '+current.label;
           mix.push(btn('tool-'+action,name,()=>C.exec('pad.'+action,{t,pad}),current[action],false,{
             icon:action==='mute'?'mixMute':'mixSolo',tip:name+' across all sections',font:'small'
@@ -545,10 +558,10 @@ window.studioReady=(async () => {
       if (current.off) mixHint=current.mute?current.label+' is muted across all sections.':'Another drum is soloed. '+current.label+' is silent.';
     }
     const noteAt=i=>pattern().notes.find(n=>n.s===i&&(t||n.n===pad));
-    const pos=cursor(),note=noteAt(s);
+    const pos=tick==null?null:tick%len,note=noteAt(s);
     const drumHint=tool==='accent'?'Tap a hit to give it extra weight.':tool==='velocity'?'Select a hit, then adjust its strength.':spec.hints.drums;
     text(!t?mixHint||drumHint:note?spec.hints.note:spec.hints.bass);
-    surface.steps({len:pattern().len,noteAt,padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
+    surface.steps({len,noteAt,padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
       selected:t||tool==='velocity'?s:-1,pos,onlyHits:!t&&tool!=='hit',press:i=>{
         if (!t) {
           s=i;
@@ -674,7 +687,7 @@ window.studioReady=(async () => {
   }
   // Copy the pattern into the destination's private slot. Track sound,
   // effects, bar count and the transition belong to the destination.
-  const hasEdits=(p,track)=>p.len!==initialSteps(track)||p.notes.length||p.lanes.length||p.mangles.length||p.subs?.length;
+  const hasEdits=(p,track)=>p.len!==initialSteps(track)||p.padSteps?.some(Boolean)||p.notes.length||p.lanes.length||p.mangles.length||p.subs?.length;
   function savedLoops() {
     grid(files.map((f,i)=>btn('file'+i,f.name,()=>inspect(f))),2);
   }
@@ -720,18 +733,19 @@ window.studioReady=(async () => {
     song.sections.forEach((_,i)=>{
       const p=song.tracks[sourceTrack].patterns[E.sceneOf(song,i).pats[sourceTrack]];
       if (!savedParts && sourceTrack===t && i===index()) return;
-      const count=p.notes.filter(n=>n.s<p.len).length;
+      const preview=miniature(p,sourceTrack), count=preview.notes.length;
       const detail=hasEdits(p,sourceTrack)?[p.len+' steps',count+' '+(t?'note':'hit')+(count===1?'':'s'),
         p.lanes.length?'moves':'',p.mangles.length?'mangles':''].filter(Boolean).join(' / '):'Empty';
-      surface.section('from'+i,'Section '+(i+1),()=>copyPattern(p,i),false,[{track:sourceTrack,notes:p.notes,len:p.len}],null,undefined,!hasEdits(p,sourceTrack),detail);
+      surface.section('from'+i,'Section '+(i+1),()=>copyPattern(p,i),false,[preview],null,undefined,!hasEdits(p,sourceTrack),detail);
     });
+  }
+  function miniature(p,track) {
+    const notes=p.notes.filter(n=>n.s<(track?p.len:E.padLength(p,n.n)));
+    return {track,notes,len:E.gridLength(p,!track)};
   }
   function score(song,i) {
     const {pats}=E.sceneOf(song,i);
-    return tracks.map(track=>{
-      const {notes,len}=song.tracks[track].patterns[pats[track]];
-      return {track,notes,len};
-    });
+    return tracks.map(track=>miniature(song.tracks[track].patterns[pats[track]],track));
   }
   function sectionControls() {
     const k=index(), full=!room();
@@ -794,7 +808,7 @@ window.studioReady=(async () => {
   }
   let last;
   function tick() {
-    const now=[A.playing(),sounding(),M.playSteps,M.status?.chordProg,M.status?.chordIndex,M.status?.heldNotes?.[t],A.chart().state].join('/');
+    const now=[A.playing(),sounding(),M.playSteps,M.status?.playPass?.[t],M.status?.chordProg,M.status?.chordIndex,M.status?.heldNotes?.[t],A.chart().state].join('/');
     if (last!==now) {
       last=now; dirty=true;
       if (held) write(held.key,held.v);

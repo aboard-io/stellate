@@ -36,8 +36,14 @@ Tap the selected step again for a rest. **Slide** glides into this note,
 **16 steps** once. Keep the **808** at 16. Watch their amber markers in
 the section preview. The bass now starts over one step earlier on each
 pass. This is called polymeter. Tap the step count for quick lengths or
-use **−** and **+** for any length from 1 to 64. All eight drum pads
-share the 808 length.
+use **−** and **+** for any length from 1 to 64. The eight drums follow
+the 808 length until you change one.
+
+**Give one drum a different length.** Choose **808**, then **Snare**.
+Use **−** beside **Snare / 16 Steps**. The snare now wraps at 15 while
+the other drums stay at 16. Tap **Kit** to link the snare to the 808 again.
+Each section remembers its own lengths. A shorter row hides later hits
+until you lengthen it again.
 
 **Find where the loops meet.** Try 15 steps on **303 A**, 12 on **303 B**
 and 16 on **808**. Tap a step count. These patterns line up on a bar line
@@ -62,7 +68,7 @@ rate, including triplets. Tracks set to Rest do not count.
 for drums alone. Tap a pad to hear it. Choose **Hit** to place or remove hits,
 **Accent** to emphasize them or **Velocity** to adjust a single hit.
 Swing affects the whole song. In Acid, the BOOM kit has kick, snare, clap, closed and open hats, tom, rim
-and cowbell. Each pad has its own row of hits across the shared 808 loop.
+and cowbell. Each pad has its own row of hits with its own loop length.
 
 **Listen to one drum.** Tap **Snare**, then **Solo Snare**. Other pads dim.
 Solo another pad to hear both drums together. **Mute Snare** silences the

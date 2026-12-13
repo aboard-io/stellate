@@ -56,7 +56,7 @@ Import `use "studio"` and build a map named `studio`. The [library](../libraries
 | `parts` | Include `part(0, "Drums")` for the kit. Tracks 1 and 2 are optional mono voices. The first listed part opens on launch. Use `part(track, label)` for 16 steps or `looppart(track, label, steps)` to choose a starting length. |
 | `sends` | Use `sendbar(slot, label)` for up to three effect sends. Slots 0, 1 and 2 start as Echo, Ensemble and Hall. |
 | `pads` | One to eight `padbutton(number, label)` controls. Drum slots run from 0 to 7. The first button starts selected. |
-| `tools` | Include `stepbutton("hit", "Hit")` to enter hits. Add `accent` and `velocity` to edit them. Optional `mute` and `solo` buttons affect the selected drum across all sections. You can solo several drums. Mute takes priority. |
+| `tools` | Include `stepbutton("hit", "Hit")` to enter hits. Add `accent` and `velocity` to edit them. Optional `mute` and `solo` buttons affect the selected drum across all sections. You can solo several drums. Mute takes priority. Add `stepbutton("length", "Steps")` to let players choose a separate loop length for each drum in a section. |
 | `timing` | Optionally include `timebar("swing", "Swing")`. |
 | `switches` | For mono voices, choose from `slide`, `accent` and `tie` with `stepbutton(action, label)`. |
 | `group`, `sliders` | For mono voices, a group label and one to four sliders. Use `tone(key, label)` for a song-wide setting. Choose `cut`, `res`, `drive`, `fenv`, `age`, `glide`, `width` or `level`. |

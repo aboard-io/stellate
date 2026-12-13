@@ -648,13 +648,15 @@ bool laneDstFrom(const Json& d, const std::vector<MangleDef>& mangles, LaneDef& 
     return false;
 }
 
-Pattern patternFrom(const Json& j, int key, const std::string& scale) {
+Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums) {
     Pattern p;
     p.name = j["name"].str("A");
     p.len = std::clamp(inum(j, "len", 16), 1, 1024); // (a band section of 64 bars at most)
+    if (drums) for (size_t i = 0; i < 8 && i < j["padSteps"].size(); ++i)
+        p.padSteps[i] = uint8_t(std::clamp(j["padSteps"][i].integer(0), 0, 64));
     for (const auto& n : j["notes"].items()) {
         NoteEv e = noteFrom(n);
-        if (e.s >= 0 && e.s < p.len && p.notes.size() < 4096) { p.notes.push_back(e); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
+        if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 4096) { p.notes.push_back(e); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
     }
     for (const auto& sj : j["subs"].items()) { // (section 19) at most 8, none over another, none outside the pattern
         if (!sj.isObject() || p.subs.size() >= 8 || sj["vars"].size() < 1) continue;
@@ -1350,7 +1352,7 @@ Song songFromJson(const Json& j0) {
         tr.solo = inum(tj, "solo", 0);
         tr.padMute = inum(tj, "padMute", 0) & 255;
         tr.padSolo = inum(tj, "padSolo", 0) & 255;
-        for (const auto& pj : tj["patterns"].items()) { if (tr.patterns.size() >= 256) break; tr.patterns.push_back(patternFrom(pj, s.key, s.scale)); }
+        for (const auto& pj : tj["patterns"].items()) { if (tr.patterns.size() >= 256) break; tr.patterns.push_back(patternFrom(pj, s.key, s.scale, tr.mode == MODE_DRUMS)); }
         if (tr.patterns.empty()) { Pattern p; p.name = "A"; tr.patterns.push_back(p); }
         tr.cur = std::clamp(inum(tj, "cur", 0), 0, int(tr.patterns.size()) - 1);
         tr.div = std::clamp(inum(tj, "div", 1), 0, 4);

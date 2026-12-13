@@ -21,7 +21,7 @@ interface SubVar { rep: number; notes: Note[] }
 type PanelValue = number | number[] | string;
 interface SubPanel { input?: number[]; src: string; controls: { key: string; value: PanelValue }[] }
 interface Sub { panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
-interface Pattern { name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[] }
+interface Pattern { padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[] }
 interface Sound { name: string; patch?: any; kit?: any[] | null }
 interface LossRoute {
   slit?:number; contrast?:number; filmRate?:number; weave?:number; grain?:number; dust?:number;
@@ -145,6 +145,8 @@ interface S88EditsApi {
   newSceneId(s: Song): string;
   MAX_SCENES: number; SCENES_MAX: number; SCENES_FULL: string;
   sceneRoom(s: Song): boolean;
+  padLength(p: Pattern, pad: number): number;
+  gridLength(p: Pattern, drums: boolean): number;
   livePads(tr: Track | undefined): number;
   scenePads(sc: Scene | undefined, t: number): number;
   // tracks
@@ -167,7 +169,7 @@ interface S88EditsApi {
   deletePattern(s: Song, t: number, p: number): Op[];
   setPatternLength(s: Song, t: number, p: number, len: number): Op[];
   clearPattern(s: Song, t: number, p: number): Op[];
-  replacePattern(s: Song, t: number, p: number, q: { notes: Note[]; len?: number; subs?: Sub[] }): Op[];
+  replacePattern(s: Song, t: number, p: number, q: { notes: Note[]; len?: number; subs?: Sub[]; padSteps?: number[] }): Op[];
   // notes
   addNotes(s: Song, t: number, p: number, notes: Partial<Note>[]): Op[];
   removeNotes(s: Song, t: number, p: number, idxs: number[]): Op[];

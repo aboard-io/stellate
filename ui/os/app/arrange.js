@@ -68,8 +68,12 @@ A.sectionCycle=(song,k,tracks)=>{
     if (tracks && !tracks.includes(t)) continue;
     const pat=tr.patterns[scene.pats[t]];
     if (!pat || tr.mode===4) continue;
-    const bars=pat.len/gcd(pat.len,stepsPerBar(tr.div));
-    period=period/gcd(period,bars)*bars;
+    const lengths=tr.mode===3 && pat.padSteps ? [pat.len,...pat.padSteps] : [pat.len];
+    for (const length of lengths) {
+      if (!length) continue;
+      const bars=length/gcd(length,stepsPerBar(tr.div));
+      period=period/gcd(period,bars)*bars;
+    }
   }
   if (period===1) return null;
   // Repeats run continuously. The editable length is per repeat.

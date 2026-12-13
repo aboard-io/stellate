@@ -128,7 +128,12 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     if (choice===id) grid(values.map((v,i)=>btn(id+i,v,()=>{set(i);choice='';},chosen===i)),n);
   }
   function drumPads(pads,pad,notes,pos,press) {
-    const sounding=new Set(notes.filter(n=>n.s===pos).map(n=>n.n));
+    const sounding=new Set();
+    if (pos!=null) {
+      const at=[];
+      for (const o of pads) at[o.pad]=pos%o.length;
+      for (const n of notes) if (at[n.n]===n.s) sounding.add(n.n);
+    }
     grid(pads.map(({pad:i,label,icon,status,off})=>{
       const hit=!off&&sounding.has(i);
       return btn('pad'+i,label,()=>press(i),i===pad,false,{
