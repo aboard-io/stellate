@@ -103,6 +103,11 @@ void Engine::runCommand(const Command& c) {
     case Command::SetMonitor: monitorMono = (c.a & 1) != 0; break;
     case Command::Loop: // ---- THE LOOPER (section 60)
         switch (c.b) {
+        case LA_STOP_LOSS:
+            // Stop the routed slots together, even if the display is a block behind.
+            for (int k = 0; k < numLoops; ++k) loopAct(k, LA_STOP_LOSS);
+            lossReturn.reset();
+            break;
         case LOOP_BUFFERS: looper.setBuffers(c.a, c.pcm, long(c.cap)); break;
         case LOOP_LEVEL: looper.setLevel(c.a, c.x); break;
         case LOOP_FADE: looper.setFade(c.a, c.x); break;
@@ -789,7 +794,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         c.playing = playing; c.p0 = lossStart; c.sps = lossSps; c.n = n; c.sr = sr;
         float* left[numLoops];
         float* right[numLoops];
-        bool solo = false;
+        // Track taps are finished. Reuse their scratch space for the wet sum.
+        std::fill_n(tap, n, 0.f);
+        std::fill_n(tap + maxBlock, n, 0.f);
+        bool solo = false, audible = false;
         for (const auto& r : S.loss) solo |= r.on && r.solo && !r.bypass;
         if (solo) { std::fill_n(mainL, n, 0.f); std::fill_n(mainR, n, 0.f); }
         for (int k = 0; k < numLoops; ++k) {
@@ -801,10 +809,15 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             bus.grid = r.grid; bus.length = r.length;
             bus.left = lossBuf.data() + 2 * k * maxBlock;
             bus.right = bus.left + maxBlock;
-            left[k] = mainL; right[k] = mainR;
+            left[k] = tap; right[k] = tap + maxBlock;
+            audible |= bus.active && !bus.silent && (bus.monitor || playing);
         }
+        // A scheduled start or stop can fall anywhere in the block. Let the
+        // filter decay through normal stops, independent of the block size.
+        if (!audible) lossReturn.reset();
         looper.process(c, nullptr, nullptr, left, right);
-    }
+        lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
+    } else lossReturn.reset();
     const float mg = S.master / 100 * float(MASTER_GAIN), mg0 = masterPrev < 0 ? mg : masterPrev, dm = (mg - mg0) / float(n); // (a ramp glides across the block)
     masterPrev = mg;
     for (int i = 0; i < n; ++i) { const float g = mg0 + dm * float(i + 1); mainL[i] *= g; mainR[i] *= g; }

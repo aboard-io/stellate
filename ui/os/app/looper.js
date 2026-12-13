@@ -125,6 +125,15 @@ C.defs('looper', [
       if (!o?.values.includes(a.value)) return null;
       return [route(c.s,a.k,{[o.key]:a.value})];
     }},
+  {id:'loss.stopAll',args:{},label:'STOP ALL',icon:'stop',writes:['loss'],
+    tip:'Stop all track loops now. Cancel unfinished captures and turn off Input and Solo',
+    when:c=>!!c.s.loss?.some(r=>r.on),whyNot:'Connect a track first',gen:()=>({}),
+    run:c=>{
+      act(0,'STOP_LOSS');
+      const routes=c.s.loss;
+      if (!routes?.some(r=>r.on && (r.monitor || r.solo))) return null;
+      return [O.set(['loss'],routes.map(r=>r.on?{...r,monitor:0,solo:0}:r))];
+    }},
   {id:'loss.reset',args:{k:'int'},label:'RESET',icon:'undo',tip:'Discard the copy history and begin again from the recording',
     when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!L(a).generation,whyNot:'No copies yet',gen:gk,
     run:(c,a)=>act(a.k,'ORIGINAL')},

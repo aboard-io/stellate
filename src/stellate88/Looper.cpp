@@ -6,7 +6,7 @@
 
 namespace s88 {
 
-const char* const LOOP_ACT_NAMES[LA_COUNT] = { "REC", "PLAY", "DUB", "STOP", "CYCLE", "UNDO", "REDO", "CLEAR", "HALF", "DOUBLE", "REVERSE", "ORIGINAL", "REPHASE" };
+const char* const LOOP_ACT_NAMES[LA_COUNT] = { "REC", "PLAY", "DUB", "STOP", "CYCLE", "UNDO", "REDO", "CLEAR", "HALF", "DOUBLE", "REVERSE", "ORIGINAL", "REPHASE", "STOP_LOSS" };
 const char* const LOOP_STATE_NAMES[6] = { "EMPTY", "ARMED", "REC", "PLAY", "DUB", "STOP" };
 
 int loopActIndex(const char* name) {
@@ -149,6 +149,22 @@ bool Looper::act(int k, int a, bool playing, bool canFree, double sr, bool inter
     case LA_DUB:
         if (l.state == LP_REC) { if (l.free) { finishFree(l, sr); l.pend = LP_DUB; return tempoReq > 0; } l.pend = LP_DUB; return false; }
         if ((l.state == LP_PLAY || l.state == LP_STOP) && l.job < 0 && l.len > 0) { l.internal = internal; startDub(l); l.pend = -1; }
+        return false;
+    case LA_STOP_LOSS:
+        // The rack stop is immediate. A normal footswitch stop waits for the grid.
+        if (!internal) return false;
+        l.pend = -1;
+        l.waitStart = l.oneBar = false;
+        l.captureSteps = 0;
+        l.memory.interrupt();
+        if (l.state == LP_ARMED || l.state == LP_REC) {
+            l.state = LP_EMPTY;
+            l.len = 0;
+            l.steps = 0;
+        } else if (l.state == LP_PLAY || l.state == LP_DUB) {
+            if (l.state == LP_DUB) ++l.ver;
+            l.state = LP_STOP;
+        }
         return false;
     case LA_STOP:
         if (l.state == LP_ARMED) { l.state = LP_EMPTY; l.oneBar = false; return false; }

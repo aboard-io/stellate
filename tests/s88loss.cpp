@@ -1,5 +1,6 @@
 // Standalone routing and clock checks. Compile with src/stellate88/Looper.cpp.
 #include "../src/stellate88/Looper.h"
+#include "../src/stellate88/LossReturn.h"
 #include <algorithm>
 #ifdef NDEBUG
 #undef NDEBUG
@@ -61,6 +62,15 @@ static std::vector<int16_t> generations(int block, int mode, int hz, int bits, b
         assert(l.memory.motion.position()==0);
     }
     assert(l.memory.generation==unsigned(mode==1?1:count));
+    lp.act(0,LA_STOP_LOSS,true,false,48000,false);
+    assert(l.state==LP_PLAY); // an external slot stays on
+    lp.act(0,LA_STOP_LOSS,true,false,48000,true);
+    assert(l.state==LP_STOP && l.pend<0 && l.len==frames);
+    lp.act(0,LA_PLAY,true,false,48000,true);
+    assert(l.pend==LP_PLAY);
+    lp.act(0,LA_STOP_LOSS,true,false,48000,true);
+    assert(l.pend<0 && l.memory.generation==unsigned(mode==1?1:count));
+    lp.act(0,LA_PLAY,false,false,48000,true);
     const auto* current=l.memory.latest(l.buf);
     std::vector<int16_t> pass(current,current+2*frames);
     assert(std::equal(dry.begin(),dry.end(),l.buf));
@@ -196,7 +206,28 @@ static void roomChecks() {
     std::puts("Room: impulse timing, modal reinforcement, damping, wrap, 100 bounded passes and block invariance passed");
 }
 
+static void returnChecks() {
+    constexpr int n=48000;
+    std::vector<float> left(n,8), right(n,-4), a(n), b(n), c(n), d(n);
+    LossReturn guard;
+    guard.mix(left.data(), right.data(), a.data(), b.data(), n, 48000);
+    assert(a[0]>.9f && a[0]<1.f && std::abs(a.back())<1e-8f);
+    for (int i=0;i<n;i++) assert(std::abs(a[i])<=1 && b[i]==-.5f*a[i]);
+    guard.reset();
+    for (int i=0;i<n;i+=127)
+        guard.mix(left.data()+i,right.data()+i,c.data()+i,d.data()+i,std::min(n-i,127),48000);
+    assert(c==a && d==b);
+    left[0]=std::numeric_limits<float>::infinity();
+    right[0]=std::numeric_limits<float>::quiet_NaN();
+    left[1]=.25f; right[1]=-.75f;
+    float l[2]={.5f,.25f}, r[2]={-.5f,0};
+    guard.mix(left.data(),right.data(),l,r,2,48000);
+    assert(l[0]==.5f && r[0]==-.5f && l[1]==.5f && r[1]==-.75f);
+    std::puts("Loss return: DC decay, linked stereo overload, invalid input, dry mix and block invariance passed");
+}
+
 int main() {
+    returnChecks();
     roomChecks();
     tapeChecks();
     LossMotion clock;
@@ -273,6 +304,15 @@ int main() {
     lp.act(0, LA_REC, true, false, 48000, true);
     run();
     assert(l.state == LP_REC && l.len == 32);
+    lp.act(0, LA_STOP_LOSS, true, false, 48000, true);
+    assert(l.state==LP_EMPTY && !l.len && !l.captureSteps);
+    lp.act(0, LA_REC, true, false, 48000, true);
+    assert(l.state==LP_ARMED);
+    lp.act(0, LA_STOP_LOSS, true, false, 48000, true);
+    assert(l.state==LP_EMPTY && l.pend<0);
+    lp.act(0, LA_REC, true, false, 48000, true);
+    run();
+    assert(l.state==LP_REC);
     lp.transportStopped(16.5, 64);
     assert(l.state == LP_EMPTY && !l.len);
     // If undo removes a connection mid-capture, cancel it without taking mic input.

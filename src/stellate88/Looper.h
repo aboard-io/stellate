@@ -22,8 +22,8 @@ constexpr double loopSecs = 30; // the longest loop, in seconds at the engine's 
 
 enum LoopState { LP_EMPTY, LP_ARMED, LP_REC, LP_PLAY, LP_DUB, LP_STOP };
 // what a loop is told. CYCLE is the footswitch: REC, then PLAY, then OVERDUB and PLAY in turn (STOP: PLAY)
-enum LoopAct { LA_REC, LA_PLAY, LA_DUB, LA_STOP, LA_CYCLE, LA_UNDO, LA_REDO, LA_CLEAR, LA_HALF, LA_DOUBLE, LA_REVERSE, LA_ORIGINAL, LA_REPHASE, LA_COUNT };
-extern const char* const LOOP_ACT_NAMES[LA_COUNT]; // "REC" .. "REPHASE"
+enum LoopAct { LA_REC, LA_PLAY, LA_DUB, LA_STOP, LA_CYCLE, LA_UNDO, LA_REDO, LA_CLEAR, LA_HALF, LA_DOUBLE, LA_REVERSE, LA_ORIGINAL, LA_REPHASE, LA_STOP_LOSS, LA_COUNT };
+extern const char* const LOOP_ACT_NAMES[LA_COUNT]; // "REC" .. "STOP_LOSS"
 extern const char* const LOOP_STATE_NAMES[6];      // "EMPTY" .. "STOP"
 int loopActIndex(const char* name);
 

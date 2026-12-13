@@ -8,6 +8,7 @@
 #pragma once
 #include "Audio.h"
 #include "Looper.h"
+#include "LossReturn.h"
 #include "ClockIn.h"
 #include "Converter.h"
 #include "Prof.h"
@@ -470,6 +471,7 @@ private:
     // ---- THE LOOPER (section 60): its loops; the master's share of them (loops through no track); a free loop's tempo
     // held until the song has it (bpmHold), and told to the message thread
     Looper looper;
+    LossReturn lossReturn;
     std::vector<float> loopBuf, lossBuf;
     double lossStart = 0, lossSps = 1;
     bool loopMix = false, loopWantPlay = false;

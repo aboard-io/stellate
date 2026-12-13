@@ -50,7 +50,8 @@
 - [x] [Run a loop through tape](SCENES-AND-LOSS.md#can-you-hear-the-same-flaw-twice). Compare stock, speed and head wear across repeatable passes.
 - [x] [Listen to the room](SCENES-AND-LOSS.md#which-sounds-does-the-room-keep). Isolate a pair of surfaces and compare the predicted frequency with a measured impulse response.
 - [x] [Move a control on every pass](SCENES-AND-LOSS.md#what-happens-on-the-fourth-pass). Give each machine a beat or hertz clock and preserve the first pass for comparison.
-- [ ] [Loss Studio recall and safety](SCENES-AND-LOSS.md#implementation). Check scene launches, save and reopen, offline export, long feedback runs and stop-all.
+- [x] [Stop all track loops](SCENES-AND-LOSS.md#try-a-parallel-capture). Protect the combined return while keeping the original recording and every completed comparison intact.
+- [ ] [Loss Studio recall](SCENES-AND-LOSS.md#implementation). Check scene launches, save and reopen, offline export and long feedback runs.
 
 ## Next release · Hear how it works
 

@@ -17,7 +17,10 @@ function draw(r) {
   K.button('lp.cycle', r.x + r.w - 110, r.y + 4, 104, 18, { cmd: 'loop.cycle', primary: true, label: 'FOOTSWITCH', font: 'small' });
   K.button('lp.learn', r.x + r.w - 180, r.y + 4, 66, 18, { cmd: 'loop.learn', font: 'small', col: 'amber', icon: null });
   K.field('lp.cc', r.x + r.w - 250, r.y + 4, 66, 18, Object.assign(C.bind('loop.cc'), { label: 'CC', fmt: (/** @type {number} */ v) => (v < 0 ? 'OFF' : String(v)) }));
-  if (U.looper.loss) return studio(b);
+  if (U.looper.loss) {
+    K.button('loss.stopAll',r.x+290,r.y+4,106,18,{cmd:'loss.stopAll',col:'rec'});
+    return studio(b);
+  }
   const x0 = b.x + 8, w0 = b.w - 16;
   let y = b.y + 6;
   // ---- the input

@@ -59,6 +59,10 @@ Open **Looper → Loss Studio**. Each column shares a recording with the same nu
 3. While the song plays, set both columns to **Bar**. Choose a beat in one and a bar in the other. Press each red record button before the next bar line. Both start there. The short recording repeats four times while the long one fills. **Beat** starts on the next beat instead.
 4. Switch **Solo** between the loops. **Bypass** silences a return while its clock continues. **Input** listens to the live blend in place of the recording. Use **Dub** to layer a new pass. Return to **Looper** for **Keep**, which writes the recording to the selected audio track.
 
+**Stop All** stops the track loops together. It cancels armed and unfinished captures, keeps completed recordings and copies, and turns off Input and Solo. External loops and the song continue. Use the individual Stop button for a stop on the grid.
+
+The four returns meet before the master. A 5 Hz filter removes DC and a shared gain curve eases peaks above 90% toward full scale. This affects what you hear. Copies and printed takes keep their original samples.
+
 The available lengths run from a sixteenth to four bars, within the shared 30-second recording buffer. Stopping the transport during an unfinished internal capture discards the partial take. The track sends and routing switches live in the song.
 
 ### How much of a sound survives ten copies?
@@ -117,4 +121,5 @@ Each loop has its own clock. Beats follow tempo changes. Hertz holds a constant 
 - [x] **Room.** Recopy through a [rectangular room](../src/stellate88/RoomCopy.h) with [SPL controls](../ui/spl/loss/room.spl). Test the impulse timing, resonance change, wrap across the splice and peak level over 100 passes.
 - [ ] **Other media.** Explore optical film and worn disc.
 - [x] **Control.** Define machine panels, parameter ranges and modulation targets in SPL. Run the copying paths on virtual chips. Connect tempo-synced or free-running LFOs to feedback, head position, speed, filtering and media traits. Smooth changes, keep loop boundaries continuous and make clock reset explicit.
-- [ ] **Containment and recall.** Bound the feedback gain, remove DC and protect the output against nonfinite samples and runaway level. Include a single stop-all control. Meter input, recopy and return separately. Save recordings, machine state and modulation with the piece. Test silence, impulses, long feedback runs, interrupted capture, Undo, save/reopen and deterministic export.
+- [x] **Containment.** Stop all routed slots, cancel incomplete captures and keep completed passes. Protect the stereo return against DC, overload and nonfinite inputs. Meter input, recopy and return separately.
+- [ ] **Recall.** Save recordings, working copies, machine state and modulation with the piece. Test silence, impulses, long feedback runs, interrupted capture, Undo, save/reopen and deterministic export.
