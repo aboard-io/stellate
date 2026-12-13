@@ -11,6 +11,7 @@ interface Tuning {
   /** 1: it sits on the song's key (else on root) */
   keyed?: number; root?: number;
   /** a .kbm's key map (-1 unmapped), its size, its formal octave's degree, its reference key and frequency */
+  first?: number; last?: number;
   map?: number[]; size?: number; octave?: number; ref?: number; hz?: number;
 }
 /** a built-in tuning: t null for equal temperament */

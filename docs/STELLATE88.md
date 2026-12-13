@@ -4731,12 +4731,12 @@ Roadmap 2b.4. A song has a tuning, and a track may have its own over it; a DRUMS
 keep their pitches).
 
 **The form.** `song.tuning` and `track.tuning` (null or missing: equal temperament) are a Scala scale laid on the
-keys by a keyboard map: `{ name, scale, map, size, octave, root, keyed, ref, hz }`. `scale` holds the cents of
+keys by a keyboard map: `{ name, scale, map, size, octave, root, keyed, ref, hz, first, last }`. `scale` holds the cents of
 degrees 1 to N, the last the period (usually 1200). `map` gives each key in a cycle of `size` keys its degree (-1:
-unmapped, which sounds as the nearest mapped key below it); missing, each key is the next degree. A cycle moves
+unmapped, which sounds as the nearest mapped key below it, even across a cycle boundary). Without a map each key advances one degree. A cycle moves
 `octave` degrees (0: N). Degree 0 is on `root`, or with `keyed` on middle C plus the song's key, so a twelve-note
 tuning follows the key. `ref` and `hz` pin a key to a frequency; without them (`ref` -1) the root keeps its
-equal-tempered pitch. `Model.cpp`'s `tuningTable` turns it into each key's pitch as a fractional note
+equal-tempered pitch. The inclusive range `first` to `last` defaults to 0 through 127. Keys outside that range keep their equal-tempered pitches. The reference still sets the frequency inside the range even if it lies outside it. `Model.cpp`'s `tuningTable` turns it into each key's pitch as a fractional note
 (`Track::tune`, 128 of them; `Song::tune` for the sends).
 
 **What hears it.** A note's pitch is the table's (`Track::tuned`, at note-on, retrigger and a mono line's return),

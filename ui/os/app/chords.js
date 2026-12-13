@@ -61,7 +61,10 @@ A.importTuning = async where => {
   const now = where === 'track' ? (s.tracks[U.track] || {}).tuning || s.tuning : s.tuning;
   const t = kbm ? D.parseKbm(text, now) : D.parseScl(text, f.name);
   if (!t) { Host.say(kbm && !now ? 'A keyboard map needs a scale first: import a .scl' : "Couldn't read " + (f.name || 'the file')); return null; }
-  C.exec('tuning.set', { where, t }); Host.say((kbm ? 'Mapped ' : 'Tuned to ') + t.name + (where === 'track' ? ' on ' + s.tracks[U.track].name : ''));
+  C.exec('tuning.set', { where, t });
+  const first = t.first ?? 0, last = t.last ?? 127;
+  const range = first || last < 127 ? ' from ' + M.noteName(first) + ' to ' + M.noteName(last) : '';
+  Host.say((kbm ? 'Mapped ' : 'Tuned to ') + t.name + range + (where === 'track' ? ' on ' + s.tracks[U.track].name : ''));
   return null;
 };
 

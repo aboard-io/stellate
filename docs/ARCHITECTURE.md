@@ -23,11 +23,24 @@ These are candidates for evaluation. None is required by the runtime.
 
 | Library | First comparison | Decision |
 | --- | --- | --- |
-| [Surge Tuning Library](https://github.com/surge-synthesizer/tuning-library) | Run the same Scala scales and keyboard maps through both readers. Compare reference frequency, all 128 keys, unmapped keys and non-octave periods. | Resolve differences in the import rules before considering a shared parser. |
+| [Surge Tuning Library](https://github.com/surge-synthesizer/tuning-library) | [Compare nine keyboard maps](#check-scala-tunings) across the screen, native engine and Surge. | Keep the reader. Use Surge as an independent reference for mapped pitches. |
 | [libebur128](https://github.com/jiixyj/libebur128) | Measure the same stereo samples on both sides of a silence, level change and intersample peak. Match time windows and gate resets. | Use an external check of the master meter alongside the local test helpers. |
 | [KissFFT](https://github.com/mborgerding/kissfft) | Compare an impulse, a single frequency and seeded noise in Tables, Chip, Glottis and Kinds. Account for inverse scaling and precision. | Consolidate only after comparing output, allocations and cost in native and WebAssembly builds. |
 | [image-q](https://github.com/ibezkrovnyi/image-quantization) | Compare Paint photo imports at 16, 32 and 255 usable colours. Round to the chip palette and preserve the transparent entry. | Judge edge detail, gradients and processing time at display size. |
 | [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) | Compare offline stretches against the existing WSOLA path on speech, sustained sounds and transients. | Check duration, onset placement and loop seams before considering live use. |
+
+### Check Scala tunings
+
+The optional reference test needs a native CMake build and [Surge Tuning Library](https://github.com/surge-synthesizer/tuning-library/tree/d6fcc08f938cc2ad812b82f83e59e2b4070afdb7) headers. For a single-configuration Unix build under `build/native`, place the indicated revision at `build/surge` and run these commands from the repository root.
+
+```sh
+cmake --build build/native --target s88tunings
+build/native/s88tunings
+c++ -std=c++20 -Ibuild/surge/include tests/tuning-reference.cpp build/native/libs88_engine.a build/native/libs88_musl_math.a -o build/tuneref
+node tests/tuning-reference.mjs build/tuneref
+```
+
+The [Scala keyboard map example](https://huygens-fokker.org/scala/examples.html) defines the formal octave as the pitch difference between adjacent repeats. The partial-period case advances six degrees of a twelve-degree scale every three keys. At this revision Surge advances by a full period for some entries. Compare against the equivalent six-key map spanning all twelve degrees and check both encodings in Stellate. The test checks excluded keys against equal temperament and unmapped keys against Stellate’s preceding-key rule separately.
 
 ## From a phrase to the score
 

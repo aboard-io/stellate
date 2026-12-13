@@ -1699,22 +1699,26 @@ bool tuningTable(const Json& j, int songKey, std::array<float, 128>& out) {
     const int root = j["keyed"].integer(0) ? 60 + songKey : std::clamp(int(j["root"].integer(60)), 0, 127);
     auto fdiv = [](int a, int b) { return a >= 0 ? a / b : -((-a + b - 1) / b); };
     auto centsOf = [&](int deg) { const int o = fdiv(deg, N), d = deg - o * N; return o * period + (d == 0 ? 0.0 : sc[size_t(d - 1)]); };
+    // Carry the preceding degree across the seam when a map starts with x.
+    int previous = 0;
+    for (auto it = map.rbegin(); it != map.rend(); ++it)
+        if (*it >= 0) { previous = *it - D; break; }
+    for (int& degree : map) {
+        if (degree < 0) degree = previous;
+        else previous = degree;
+    }
     double cents[128];
     for (int k = 0; k < 128; ++k) {
         const int m = k - root, c = fdiv(m, M), i = m - c * M;
-        int deg = map[size_t(i)];
-        if (deg < 0) { // unmapped: the nearest mapped key below in the cycle sounds (a key never falls silent here)
-            int b = i;
-            while (b > 0 && map[size_t(b)] < 0) --b;
-            deg = map[size_t(b)] < 0 ? 0 : map[size_t(b)];
-        }
-        cents[k] = centsOf(deg + c * D);
+        cents[k] = centsOf(map[size_t(i)] + c * D);
     }
     const bool hasRef = j["ref"].integer(-1) >= 0 && j["hz"].num(0) > 0;
     const int ref = hasRef ? std::clamp(int(j["ref"].integer(69)), 0, 127) : root;
     const double hz = hasRef ? j["hz"].num(440) : noteHz(ref);
     const double refNote = 69 + 12 * s88m::log2(hz / 440);
-    for (int k = 0; k < 128; ++k) out[size_t(k)] = float(refNote + (cents[k] - cents[ref]) / 100);
+    const int first = j["first"].integer(0), last = j["last"].integer(127);
+    for (int k = 0; k < 128; ++k)
+        out[size_t(k)] = k < first || k > last ? float(k) : float(refNote + (cents[k] - cents[ref]) / 100);
     return true;
 }
 

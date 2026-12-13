@@ -2053,6 +2053,24 @@ module.exports = (H, assert) => {
   };
   // alternate tunings (2b.4): the Scala reader (cents and ratios, comments, a keyboard map over it); the song's
   // tuning on CHORDS, a track's own on SOUND (SONG by default), each valid in the schema and one undo
+  T['tunings: a keyboard map limits the retuned range and carries gaps across repeats'] = async () => {
+    const scl = D.parseScl('Test\n3\n100.0\n200.0\n300.0\n','test.scl');
+    const file='4\n60\n64\n60\n61\n440\n3\nx\n0\n1\n2\n';
+    const map=D.parseKbm(file,scl);
+    assert.deepStrictEqual(D.tuningTable(map).slice(59,66),[59,68,69,70,71,71,65]);
+    assert.deepStrictEqual(map.map,[-1,0,1,2]);
+    const before=json(M.song);
+    C.exec('tuning.set',{where:'song',t:map});
+    assert.deepStrictEqual(S.validate(M.song).filter(s=>s.includes('tuning')),[]);
+    assert.deepStrictEqual(D.tuningTable(JSON.parse(json(M.song)).tuning),D.tuningTable(map));
+    V.undo(); assert.strictEqual(json(M.song),before);
+    const full=D.parseKbm('0\n0\n127\n60\n61\n440\n0\n',map);
+    assert.strictEqual(D.tuningTable(full)[65],73);
+    for (const bad of ['9999999999','257','-1','4.5','4junk'])
+      assert.strictEqual(D.parseKbm(bad+file.slice(1),scl),null);
+    for (const [from,to] of [['64','59'],['64','128'],['440','Infinity'],['440','0'],['x','unknown'],['x','256']])
+      assert.strictEqual(D.parseKbm(file.replace(from,to),scl),null);
+  };
   T['tunings: a Scala scale and keyboard map read; the song\'s on CHORDS and a track\'s own on SOUND, valid, one undo each; the keys on screen show it'] = async () => {
     const scl = D.parseScl('! meantone.scl\n!\nQuarter-comma meantone\n 3\n!\n 193.157\n 5/4\n 2/1\n', 'meantone.scl');
     assert(scl && scl.scale.length === 3 && scl.scale[0] === 193.157 && Math.abs(scl.scale[1] - 386.314) < 0.001 && scl.scale[2] === 1200, 'cents and ratios: ' + json(scl));

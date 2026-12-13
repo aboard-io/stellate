@@ -97,16 +97,22 @@ D.tuningTable = (j, songKey) => {
   const map = map0.length ? map0.slice(0, M0) : Array.from({ length: M0 }, (_, i) => i); while (map.length < M0) map.push(-1);
   const D0 = j.octave !== undefined && j.octave > 0 ? j.octave : N, root = j.keyed ? 60 + (songKey || 0) : Math.max(0, Math.min(127, j.root == null ? 60 : j.root));
   const fdiv = /** @param {number} a @param {number} b */ (a, b) => Math.floor(a / b), centsOf = /** @param {number} deg */ deg => { const o = fdiv(deg, N), d = deg - o * N; return o * period + (d === 0 ? 0 : sc[d - 1]); };
+  // A leading x borrows the final mapped key of the preceding cycle.
+  let previous = 0;
+  for (let i = M0 - 1; i >= 0; --i) if (map[i] >= 0) { previous = map[i] - D0; break; }
+  for (let i = 0; i < M0; ++i) {
+    if (map[i] < 0) map[i] = previous;
+    else previous = map[i];
+  }
   /** @type {number[]} */
   const cents = [];
   for (let k = 0; k < 128; ++k) {
-    const m = k - root, c = fdiv(m, M0), i = m - c * M0; let deg = map[i];
-    if (deg < 0) { let b = i; while (b > 0 && map[b] < 0) --b; deg = map[b] < 0 ? 0 : map[b]; }
-    cents.push(centsOf(deg + c * D0));
+    const m = k - root, c = fdiv(m, M0), i = m - c * M0;
+    cents.push(centsOf(map[i] + c * D0));
   }
   const hasRef = j.ref !== undefined && j.ref >= 0 && j.hz !== undefined && j.hz > 0, ref = hasRef ? Math.max(0, Math.min(127, /** @type {number} */ (j.ref))) : root; // (hasRef: ref and hz are numbers)
   const refNote = hasRef ? 69 + 12 * Math.log2(/** @type {number} */ (j.hz) / 440) : ref;
-  return cents.map(c => refNote + (c - cents[ref]) / 100);
+  return cents.map((c,k) => k < (j.first ?? 0) || k > (j.last ?? 127) ? k : refNote + (c - cents[ref]) / 100);
 };
 // which built-in a tuning is (by name), -1: an imported one, 0: none (equal)
 D.tuningIndex = t => !t ? 0 : D.TUNINGS.findIndex((b, i) => i > 0 && b.name === t.name);
@@ -133,12 +139,16 @@ D.parseScl = (text, name) => {
 D.parseKbm = (text, t) => {
   const v = String(t ? text : '').split(/\r?\n/).filter(l => !/^\s*!/.test(l) && l.trim()).map(l => l.trim().split(/\s+/)[0]);
   if (!t || v.length < 7) return null;
-  const size = parseInt(v[0], 10), root = parseInt(v[3], 10), ref = parseInt(v[4], 10), hz = parseFloat(v[5]), octave = parseInt(v[6], 10);
-  if (!(size >= 0) || !(root >= 0 && root < 128) || !(ref >= 0 && ref < 128) || !(hz > 0)) return null;
-  const map = v.slice(7, 7 + size).map(w => /^x$/i.test(w) ? -1 : parseInt(w, 10));
-  const out = Object.assign({}, t, { root, ref, hz, size: size || 0, octave: octave > 0 ? octave : 0 });
+  const integer = (/** @type {string} */ w) => /^\d+$/.test(w) ? Number(w) : NaN;
+  const [size, first, last, root, ref] = v.slice(0,5).map(integer);
+  const hz = Number(v[5]), octave = integer(v[6]);
+  if (!(size <= 256 && first <= last && last <= 127 && root <= 127 && ref <= 127 &&
+        hz > 0 && hz <= 20000 && octave <= 256)) return null;
+  const map = v.slice(7, 7 + size).map(w => /^x$/i.test(w) ? -1 : integer(w));
+  if (map.some(degree => !(degree <= 255))) return null;
+  const out = { ...t, root, ref, hz, size, octave, first, last };
   delete out.keyed;
-  if (size > 0) out.map = map.concat(Array(Math.max(0, size - map.length)).fill(-1)); else delete out.map;
+  if (size > 0) out.map = map.concat(Array(size - map.length).fill(-1)); else delete out.map;
   return out;
 };
 D.trackDac = (s, tr) => (tr && tr.dac && tr.dac !== 'SONG') ? tr.dac : ((s && s.machine) || {}).dac || 'CLEAN'; // the converter a track is heard through

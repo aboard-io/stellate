@@ -62,6 +62,12 @@ int main() {
         return hzOf(out, size_t(0.2 * SR), out.size());
     };
 
+    {
+        std::array<float,128> tuned{};
+        const auto map = Json::parse(R"({"scale":[100,200,300],"map":[-1,0,1,2],"root":60,"ref":61,"hz":440,"first":60,"last":64})");
+        check(tuningTable(map, 0, tuned) && tuned[59]==59 && tuned[60]==68 && tuned[61]==69 &&
+              tuned[63]==71 && tuned[64]==71 && tuned[65]==65, "KBM range includes both edges, leading gaps carry from the preceding cycle");
+    }
     const std::string JUST = "{\"name\":\"JUST\",\"scale\":[111.731,203.91,315.641,386.314,498.045,590.224,701.955,813.686,884.359,1017.596,1088.269,1200],\"keyed\":1}";
     const std::string EDO19 = [] { std::string s = "{\"name\":\"19 EQUAL\",\"scale\":["; for (int i = 1; i <= 19; ++i) s += (i > 1 ? "," : "") + std::to_string(1200.0 * i / 19); return s + "],\"root\":60}"; }();
 
