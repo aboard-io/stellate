@@ -68,15 +68,23 @@ const sliceIndex = (/** @type {Operator} */ op) => op.slice === -2 ? 1 : op.slic
 A.sliceIndex = sliceIndex;
 /** @type {Record<string, SoundField>} */
 const ENVF = { a: ['A', 0, 10000, 2, C.fmt.ms, 'Attack time'], d: ['D', 1, 10000, 400, C.fmt.ms, 'Decay time'], s: ['S', 0, 100, 80, C.fmt.pct, 'Sustain level'], r: ['R', 1, 10000, 300, C.fmt.ms, 'Release time'] };
+// The voice controls, automation curves and host must agree on the range.
+/** @param {string} id @param {string} label @param {string} tip @returns {SoundField} */
+function trackField(id,label,tip) {
+  const param=M.TRACK_PARAMS.find(p=>p.id===id);
+  if (!param) throw Error('Missing track parameter '+id);
+  const {min,max,def}=param;
+  return [label,min,max,def,min<0?C.fmt.signed:null,tip];
+}
 /** @type {Record<string, SoundField>} */
 const PF = {
   glide: ['GLIDE', 0, 1000, 0, C.fmt.ms, 'Glide time'], glideMode: ['WHEN', 0, 2, 0, null, 'When to glide: always, on overlapping notes, or on notes marked slide'],
-  accent: ['ACCENT', 0, 100, 50, C.fmt.pct, 'Accent amount: louder, with a sharper filter envelope'], filter: ['FILTER', 0, (M.FILTERS || []).length - 1 || 6, 1, null, 'Filter type'], fshape: ['SHAPE', 0, 127, 64, null, 'What it does is the filter type\'s'], cut: ['CUT', 0, 127, 110, null, 'Cutoff'],
-  res: ['RES', 0, 100, 10, null, 'Resonance'], fenv: ['ENV', -100, 100, 0, C.fmt.signed, 'Filter envelope amount'], drive: ['DRIVE', 0, 100, 0, null, 'Drive into the filter'],
+  accent: ['ACCENT', 0, 100, 50, C.fmt.pct, 'Accent amount: louder, with a sharper filter envelope'], filter: ['FILTER', 0, (M.FILTERS || []).length - 1 || 6, 1, null, 'Filter type'], fshape: ['SHAPE', 0, 127, 64, null, 'What it does is the filter type\'s'], cut: trackField('cutoff','CUT','Cutoff'),
+  res: trackField('res','RES','Resonance'), fenv: trackField('env','ENV','Filter envelope amount'), drive: trackField('drive','DRIVE','Drive into the filter'),
   keytrack: ['KEY', 0, 100, 30, C.fmt.pct, 'Filter key tracking'], level: ['LEVEL', 0, 100, 90, null, 'Voice level'], width: ['WIDE', 0, 100, 30, C.fmt.pct, 'Stereo width'],
   panMode: ['PAN', 0, 3, 0, null, 'How voices spread across the stereo field'], bits: ['BITS', 8, 16, 16, null, 'The voice\'s word, 8 to 16 bits. Fewer bits, more grit'], rate: ['RATE', 0, 3, 0, null, 'The voice\'s own clock. Lower rates sound like a sample pitched down'],
   law: ['LAW', 0, 1, 0, null, 'COMPAND keeps quiet tails clean at low BITS, as the old 8 bit samplers did'],
-  choke: ['CHOKE', 0, 4, 0, null, 'Pads in the same choke group cut each other off'], age: ['AGE', 0, 100, 0, null, 'Drift, wobble and noise'],
+  choke: ['CHOKE', 0, 4, 0, null, 'Pads in the same choke group cut each other off'], age: trackField('age','AGE','Drift, wobble and noise'),
   slop: ['CARDS', 0, 100, 15, null, 'How much each voice differs from the others. 0 is exact'],
 };
 /** @type {(T: Record<string, SoundField>, key: string) => SoundField} */

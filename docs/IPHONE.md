@@ -190,6 +190,12 @@ stripe follow the sound. Drag a handle to change its height or timing.
 Double tap a handle to remove it. **Reset** clears just this curve and
 reveals the part setting again. **Undo** brings the curve back.
 
+Swipe the empty grid to scroll. Dragging a handle shows its step and
+value. For precise edits with a keyboard, focus the graph and press
+**Enter** to add a handle. Use **Left** and **Right** to choose a step,
+**Up** and **Down** to change its value, and **Delete** to remove the
+handle. Hold **Shift** to change the value in larger jumps.
+
 **Loop the filter separately.** Tap the step count above the graph.
 Try 15 steps against a 16-step bass. Hear the peak arrive one step
 earlier each time. Set each curve from 1 to 64 steps, or tap **Follow**

@@ -767,9 +767,9 @@ window.studioReady=(async () => {
       const op=laneFor(key)?O.set([...path,j],edited):O.insert(path,j,edited);
       Doc.dispatch([op],{merge:'sketch.'+key,label:'SHAPE '+label.toUpperCase()});
     };
-    surface.loopLength({
-      id:key+'Steps',name:label,unit:'steps',steps:len,linked:!lane?.steps,link:'Part',parent:partLabel(),amount:b.get(),reset,
-      set:value=>{
+    surface.sketch(b,{steps:len,points,put,position:pos==null?null:takeStep(lane,pos),
+      math:A.notesParts,scope:[t,p,key,len].join('.'),name:label,parent:partLabel(),reset,
+      resize:value=>{
         if(lane) C.exec('lane.length',{j,value});
         else {
           const initial=Array(value||pat.len).fill(-1);
@@ -778,8 +778,6 @@ window.studioReady=(async () => {
         }
       }
     });
-    surface.sketch(b,{steps:len,points,put,position:pos==null?null:takeStep(lane,pos),
-      math:A.notesParts,scope:[t,p,key,len].join('.')});
   }
   function toneControls() {
     const recorded=pattern().lanes.some(l=>recordedIds.has(l.dst));

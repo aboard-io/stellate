@@ -60,14 +60,26 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     const geometry='left:'+x/W*100+'%;width:'+w/W*100+'%;top:'+yy*scale+'px;height:'+h*scale+'px';
     if (el.geometry!==geometry) { el.style.cssText=geometry; el.geometry=geometry; }
     if (o.get) {
-      el.style.touchAction=o.sketch?'none':'';
+      // The browser chooses pan or drag before pointerdown. Reserve only
+      // the line and handles for edits. Leave the grid available to scroll.
+      const zones=o.zones||[];
+      while(el.childElementCount>zones.length) el.lastElementChild.remove();
+      zones.forEach(({x,y,w,h},i)=>{
+        const hit=el.children[i]||el.appendChild(document.createElement('span'));
+        const rect='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
+        if(hit.geometry!==rect) {hit.style.cssText=rect;hit.geometry=rect;}
+      });
       const value=o.accessible||o;
       for (const [k,v] of Object.entries({min:value.min,max:value.max,now:value.get()})) el.setAttribute('aria-value'+k,v);
       if (o.locked) el.setAttribute('aria-readonly','true');
       else el.removeAttribute('aria-readonly');
       if (o.valueText) el.setAttribute('aria-valuetext',o.valueText);
       else el.removeAttribute('aria-valuetext');
+      el.onblur=o.sketchKey?()=>{cursor=null;invalidate();}:null;
       el.onkeydown=e=>{
+        if (o.sketchKey?.(e)) {
+          e.preventDefault();endGesture();invalidate();return;
+        }
         if (!/^Arrow/.test(e.key)) return;
         e.preventDefault();
         const next=value.get()+(/Right|Up/.test(e.key)?1:-1);
@@ -94,48 +106,103 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   const btn=(id,label,click,on,disabled=false,extra={})=>({id,label,click,on,disabled,...extra});
   // One graph per SPL takebar. Double taps are local to a step and never
   // commit on a cancelled scroll. A drag edits from the initial snapshot.
-  let lastTap;
-  function sketch(b,{steps,points,put,position,math,scope}) {
+  let lastTap, cursor=null;
+  function sketch(b,{steps,points,put,position,math,scope,name,parent,reset,resize}) {
+    const id=b.id, lane=b.take;
+    const raw=i=>lane?math.heldVals(lane.vals)[i]??0:Math.round((b.get()-b.min)*127/(b.max-b.min));
+    const amount=v=>Math.round(b.min+v*(b.max-b.min)/127);
+    const focus=cursor?.scope===scope?cursor.step:null;
+    loopLength({id:id+'Steps',name,unit:'steps',steps,linked:!lane?.steps,link:'Part',parent,
+      amount:focus!=null && lane?amount(raw(focus)):b.get(),reset,set:resize});
     const x=5,w=W-10,h=76, top=y+6, left=x+7, height=h-12, dx=(w-14)/steps;
     const px=i=>left+i*dx, py=v=>top+height-1-(height-2)*v/127;
     const value=yy=>K.clamp(Math.round((top+height-1-yy)*127/(height-2)),0,127);
     const index=xx=>K.clamp(Math.round((xx-left)/dx),0,steps-1);
-    const id=b.id, lane=b.take;
-    const tip=b.help+'. Double tap to add a handle. Drag to shape. Double tap a handle to remove it.';
+    const tip=b.help+'. Double tap to add or remove a handle. Drag to shape. Enter adds a handle. Use arrows to move between steps and adjust values. Delete removes a handle.';
+    const sketchKey=e=>{
+      if(e.altKey || e.metaKey || e.ctrlKey) return false;
+      const i=cursor?.scope===scope?cursor.step:b.position??0;
+      let step=i;
+      const next=points.slice();
+      if(e.key==='Enter') {
+        if(next[i]<0) {next[i]=raw(i);put(next);}
+      } else if(!lane) return false;
+      else if(e.key==='ArrowLeft' || e.key==='ArrowRight') step=(i+steps+(e.key==='ArrowLeft'?-1:1))%steps;
+      else if(e.key==='ArrowUp' || e.key==='ArrowDown') {
+        next[i]=K.clamp(raw(i)+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?8:1),0,127);
+        put(next);
+      } else if(e.key==='Backspace' || e.key==='Delete') {
+        if(next[i]>=0) {next[i]=-1;put(next);}
+      } else return false;
+      cursor={scope,step};return true;
+    };
     G.well(x,y,w,h,'well');
     if (position!=null) G.fill(px(position),y+2,dx,h-4,'select');
     for(let i=0;i<=steps;i++) G.fill(px(i),y+2,1,h-4,i%4?'g3':'g6');
     G.fill(left,py(64),w-14,1,'g4');
     if (lane) K.laneCurve(math,lane,left,top,dx,height);
-    if (!points.some(v=>v>=0)) G.fill(left,py((b.get()-b.min)*127/(b.max-b.min)),w-14,2,'white');
+    const zones=[], flat=!lane?py((b.get()-b.min)*127/(b.max-b.min)):null;
+    const radius=13;
+    const zone=(cx,cy,width)=>zones.push({x:(cx-x-width/2)*100/w,y:(cy-y-radius)*100/h,w:width*100/w,h:2*radius*100/h});
+    if (flat!=null) {
+      G.fill(left,flat,w-14,2,'white');
+      zone(x+w/2,flat,w);
+    }
     points.forEach((v,i)=>{
       if (v<0) return;
+      zone(px(i),py(v),2*radius);
       G.fill(px(i)-5,py(v)-5,11,11,'ink');
       G.fill(px(i)-4,py(v)-4,9,9,'amber');
     });
-    let grab=-1;
+    const readout={...b,help:tip,zones,sketchKey};
+    if(focus!=null && lane) {
+      const v=raw(focus);
+      G.frame(px(focus)-6,py(v)-6,13,13,'white',1);
+      const info='Step '+(focus+1)+' / '+amount(v);
+      const at=px(focus)<x+w/2?x+w-104:x+3;
+      G.fill(at,y+3,100,16,'ink');
+      K.label(id+'.point',at+3,y+11,94,info,'amber','small');
+      readout.get=()=>amount(v);
+      readout.valueText=info+(points[focus]>=0?', handle':', between handles');
+      readout.locked=false;
+    }
+    let grab=-1, dragLine=false, shiftX=0,shiftY=0;
     const nearest=(xx,yy)=>{
-      let hit=-1,best=13;
+      let hit=-1,best=Infinity;
       points.forEach((v,i)=>{
         if(v<0) return;
-        const d=Math.hypot(px(i)-xx,py(v)-yy);
+        const ax=Math.abs(px(i)-xx), ay=Math.abs(py(v)-yy);
+        if(ax>radius || ay>radius) return;
+        const d=Math.hypot(ax,ay);
         if(d<best) {best=d;hit=i;}
       });
       return hit;
     };
     K.region(x,y,w,h,{id,cmd:'lane.set',tip,set:b.set,
-      down(xx,yy){grab=nearest(xx,yy);},
+      down(xx,yy,e){
+        cursor=null;
+        const touch=e.pointerType==='touch';
+        dragLine=flat!=null && (!touch || Math.abs(yy-flat)<=radius);
+        grab=nearest(xx,yy);
+        if(grab>=0) {
+          // A finger can land off-centre, especially on a long cycle.
+          shiftX=xx-px(grab);shiftY=yy-py(points[grab]);
+        }
+      },
       move(xx,yy){
         if(!K.drag?.moved) return;
         lastTap=null;
-        if(grab<0 && !lane) {
-          b.set(Math.round(b.min+value(yy)*(b.max-b.min)/127));
+        if(dragLine) {
+          b.set(amount(value(yy)));
           return;
         }
         if(grab<0) return;
         const next=points.slice();
-        next[grab]=-1; next[index(xx)]=value(yy);
-        put(next);
+        let step=index(xx-shiftX);
+        // Moving through another point must not silently delete it.
+        while(step!==grab && next[step]>=0) step+=Math.sign(grab-step);
+        next[grab]=-1; next[step]=value(yy-shiftY);
+        cursor={scope,step};put(next);
       },
       click(xx,yy,d){
         if(d.moved) return;
@@ -149,7 +216,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
         } else lastTap={x:xx,y:yy,scope,time:now};
       }
     });
-    mirror(id,x,w,h,{...b,help:tip,sketch:true});
+    mirror(id,x,w,h,readout);
     y+=h+4;
   }
   // Keep the whole slider draggable, including the curve. Only
@@ -294,7 +361,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   function stepChoices(id,steps,set) {
     if (stepLengths) grid(stepLengths.map(n=>btn(id+n,String(n),()=>set(n),n===steps)),4);
   }
-  function loopLength({id,name,unit,steps,linked,link,parent,set,initial,reset,amount}) {
+  function loopLength({id,name,unit,steps,linked,link,parent,set,initial=undefined,reset,amount}) {
     const drum=id==='drumLength';
     const less=btn(drum?'shorterPad':id+'Less','-',()=>set(steps-1),null,steps<=1,{width:42,tip:'Shorten '+name+' loop'});
     const more=btn(drum?'longerPad':id+'More','+',()=>set(steps+1),null,steps>=64,{width:42,tip:'Lengthen '+name+' loop'});
@@ -547,9 +614,11 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   // One slider gesture at a time, independent of any fingers playing keys.
   let sliderPointer=null;
   root.onpointerdown=e=>{
-    if (!(e.target instanceof HTMLElement)||e.target.role!=='slider'||sliderPointer!==null) return;
-    sliderPointer=e.pointerId;
-    e.target.setPointerCapture(e.pointerId);
+    if (!(e.target instanceof HTMLElement)) return;
+    const control=e.target.closest('[role=slider]');
+    if (!control || sliderPointer!==null) return;
+    cursor=null;sliderPointer=e.pointerId;
+    control.setPointerCapture(e.pointerId);
     K.pointerDown(...point(e),e);
   };
   root.onpointermove=e=>{if(K.drag && sliderPointer===e.pointerId) {K.pointerMove(...point(e),e);invalidate();}};
@@ -557,12 +626,13 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     if(sliderPointer!==e.pointerId) return;
     sliderPointer=null;
     if (K.drag) K.pointerUp(...point(e));
+    cursor=null;
     endGesture(); invalidate();
   };
   function cancelSlider() {
     if (sliderPointer===null) return;
     sliderPointer=null;
-    K.pointerCancel();endGesture();invalidate();
+    cursor=null;K.pointerCancel();endGesture();invalidate();
   }
   root.onpointercancel=root.onlostpointercapture=e=>{
     if (sliderPointer===e.pointerId) cancelSlider();
@@ -574,7 +644,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     document.body.append(root);
     document.body.classList.add('studio');
     G.setLores(W,1,640); G.setMode('lores'); G.setup(canvas);
-    root.addEventListener('scroll',invalidate,{passive:true});
+    root.addEventListener('scroll',()=>{lastTap=null;invalidate();},{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
   return {root,draw,mount,ask,sketch,envelope,lessonProgress,lessonFooter,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,picker,pickers,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
