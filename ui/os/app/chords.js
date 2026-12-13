@@ -27,6 +27,16 @@ C.need('chords.chord', okChord, 'a chord of a sequence (p, i)');
 const chordArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const ps = PS(c.s).map((x, p) => x.chords.length ? p : -1).filter(p => p >= 0); if (!ps.length) return null; const p = ps[rnd(r, ps.length)]; return { p, i: rnd(r, PS(c.s)[p].chords.length) }; };
 const progArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ p: rnd(r, PS(c.s).length) });
 const newProgId = (/** @type {Song} */ s) => { const used = new Set(PS(s).map(x => x.id)); let n = PS(s).length + 1; while (used.has('p' + n)) n++; return 'p' + n; };
+A.copyProg = (s, p) => {
+  const copy = O.clone(PS(s)[p]);
+  copy.id = newProgId(s);
+  const names = new Set(PS(s).map(x => x.name));
+  const base = (copy.name || 'CHORDS').slice(0, 21);
+  let n = 2;
+  while (names.has(base + ' ' + n)) n++;
+  copy.name = base + ' ' + n;
+  return copy;
+};
 // the library: the song's own genres first (each its changes as the composer plays them and its style's idioms, in
 // the song's key and scale: S88.band.chordLibrary), then the general one. A row
 // is a caption ({head}) or a sequence ({name, text, bars, chords?})
@@ -161,7 +171,7 @@ C.defs('global', [
   { id: 'prog.library', args: { lib: 'int' }, label: (c, a) => (libAt(c.s, a.lib) || {}).name || 'A SEQUENCE', icon: 'star', when: (c, a) => !!libAt(c.s, a.lib) && PS(c.s).length < 64, tip: (c, a) => libAt(c.s, a.lib) ? 'A new sequence: ' + /** @type {ChordLibSeq} */ (libAt(c.s, a.lib)).text : '',
     gen: (c, r) => { const ok = A.chordLib(c.s).map((x, i) => x.head ? -1 : i).filter(i => i >= 0); return { lib: ok[rnd(r, ok.length)] }; }, run: (c, a) => /** @type {RunnableCommand} */ (C.get('prog.new')).run(c, a) },
   { id: 'prog.dup', args: { p: 'int' }, label: 'DUPLICATE THE SEQUENCE', icon: 'dup', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s).length < 64, tip: 'Copy this sequence', gen: progArgs,
-    run: (c, a) => { const x = O.clone(PS(c.s)[a.p]); x.id = newProgId(c.s); x.name = ((x.name || '').slice(0, 21) + ' 2'); U.chords.p = PS(c.s).length; return [O.insert(['progs'], PS(c.s).length, x)]; } },
+    run: (c, a) => { const x = A.copyProg(c.s, a.p); U.chords.p = PS(c.s).length; return [O.insert(['progs'], PS(c.s).length, x)]; } },
   { id: 'prog.rename', args: { p: 'int' }, label: 'RENAME THE SEQUENCE', icon: 'rename', when: (c, a) => !!PS(c.s)[a.p], tip: 'Rename the sequence', prompt: { title: 'RENAME SEQUENCE', text: "The sequence's name:", value: (c, a) => PS(c.s)[a.p].name || '', max: 24 }, gen: (c, r) => Object.assign(progArgs(c, r), { value: 'SEQ ' + rnd(r, 99) }),
     run: (c, a) => [O.set(['progs', a.p, 'name'], String(a.value).slice(0, 24))] },
   { id: 'prog.remove', args: { p: 'int' }, label: 'DELETE THE SEQUENCE', icon: 'trash', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s).length > 1, tip: 'Delete the sequence', gen: progArgs,

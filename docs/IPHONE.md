@@ -58,6 +58,13 @@ Tap another key to change the root. Undo takes you back.
 During playback, green marks show the current chord on both keyboards.
 You can edit a different chord while the play marker moves.
 
+**Separate the chords.** New sections share chords with the section you
+started from. **Chords** lists the sections that will change together.
+Tap **Separate chords** to keep a copy just for this section. Try changing
+its quality, then check the original. **Use chords from** links sections
+again. You can also recover unused chords there. Key, scale and each
+bass’s **Follow** setting apply to the whole song.
+
 **Beats** sets how long the chord lasts. Each bass can follow the chords
 independently. Leave **Follow** off to keep the pitches you entered.
 The chord preview uses a polyphonic track so you can hear the tones together.

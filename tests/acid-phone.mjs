@@ -135,6 +135,23 @@ try {
   await tap('blank');
   assert.deepEqual(await parts(),[[8,1,1,0],[8,0,0,0]]);
   assert.equal(await p.locator('#section1').getAttribute('aria-pressed'),'true');
+  await tap('harmony');
+  const qualities=()=>p.evaluate(()=>S88.song.sections.map((_,i)=>
+    S88App.progOfScene(S88.song,S88Edits.sceneOf(S88.song,i)).chords[0]?.q));
+  await tap('splitChords');
+  assert.deepEqual(await qualities(),['MIN','MIN']);
+  await tap('quality');await tap('quality0');
+  assert.deepEqual(await qualities(),['MIN','MAJ']);
+  await tap('chordSource');await tap('linkChords0');
+  assert.deepEqual(await qualities(),['MIN','MIN']);
+  await tap('chordSource');
+  assert.match(await p.locator('#linkChords1').getAttribute('aria-label'),/Unused/);
+  await tap('linkChords1');
+  assert.deepEqual(await qualities(),['MIN','MAJ']);
+  for(let i=0;i<4;i++) await tap('undo');
+  assert.equal(await p.evaluate(()=>S88.song.progs.length),1);
+  assert.deepEqual(await qualities(),['MIN','MIN']);
+  await tap('harmony');
   await tap('part2');assert.deepEqual(await lanes(),[]);
   await tap('jump0');
   assert.deepEqual(await lanes(),take);

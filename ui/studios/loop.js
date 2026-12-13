@@ -376,22 +376,62 @@ window.studioReady=(async () => {
       (looping?'Loop ':'Playing ')+(now+1);
     text(message||[spec.title,editing,position].join('    '),'amber');
   }
+  function chordScope(song,p) {
+    if (song.sections.length===1 && song.progs.length===1) return;
+    const users=song.progs.map(()=>[]);
+    song.sections.forEach((_,i)=>{
+      const prog=A.progOfScene(song,E.sceneOf(song,i));
+      users[song.progs.indexOf(prog)].push(i+1);
+    });
+    const k=E.sceneIndex(song,selected), shared=users[p].length>1;
+    const scope=list=>list.length===1?'Section '+list[0]:'Sections '+list.join(', ');
+    text('Chord edits affect '+scope(users[p])+'.');
+    if (shared) {
+      const full=song.progs.length>=64;
+      row([btn('splitChords','Separate chords for section '+(index()+1),()=>{
+        const copy=A.copyProg(song,p);
+        surface.closePicker();
+        Doc.dispatch([O.insert(['progs'],song.progs.length,copy),O.set(['scenes',k,'prog'],copy.id)],
+          {label:'SEPARATE CHORDS'});
+      },null,full,{icon:'dup',tip:'Give section '+(index()+1)+' its own copy of the chords'})]);
+      if (full) text('This song has 64 chord sequences. Remove one in the full editor.');
+    }
+    if (song.progs.length>1) {
+      const open=surface.picked('chordSource');
+      row([btn('chordSource','Use chords from',()=>surface.togglePicker('chordSource'),open)]);
+      if (open) {
+        text('Choose a section to share edits. Unused chords stay here.');
+        song.progs.forEach((seq,i)=>{
+          if (i===p) return;
+          const owner=users[i].length?scope(users[i]):'Unused '+(i+1);
+          const names=seq.chords.slice(0,4).map(c=>H.name(c,song)).join(' ')||'Empty';
+          row([btn('linkChords'+i,owner+' / '+names+(seq.chords.length>4?' ...':''),()=>{
+            surface.closePicker();
+            C.exec('scene.prog',{k,p:i});
+            chord=0;
+          })]);
+        });
+      }
+    }
+  }
   function harmony() {
     const song=M.song, prog=A.progOfScene(song,current()), p=song.progs.indexOf(prog);
+    text('Key, scale and follow settings apply to the whole song.');
     picker('key','Key   '+M.NOTE_NAMES[song.key],M.NOTE_NAMES,song.key,value=>C.exec('song.key',{value}),6);
     picker('scale','Scale   '+song.scale,M.SCALE_NAMES,M.SCALE_NAMES.indexOf(song.scale),i=>C.exec('song.scale',{value:M.SCALE_NAMES[i]}),2);
     for (const {track,label} of spec.parts) if (track) {
       const follow=song.tracks[track].follow;
       picker('follow'+track,label+'    Follow   '+follow,A.FOLLOWS,A.FOLLOWS.indexOf(follow),value=>C.exec('track.follow',{t:track,value}),2);
     }
+    chordScope(song,p);
     const chords=prog.chords;
     chord=Math.max(0,Math.min(chord,chords.length-1));
     const playing=A.playingChord(p), live=chords[playing];
-    text(live?'Playing '+(playing+1)+' / Editing '+(chord+1):'Song chords / choose a root to add a chord');
+    text(live?'Playing '+(playing+1)+' / Editing '+(chord+1):'Choose a root to add a chord');
     grid(chords.map((c,i)=>btn('chord'+i,(c.root||c.deg)+' '+c.q,()=>{chord=i;surface.closePicker();},i===chord,false,
       playing===i?{icon:'play',tip:H.name(c,song)+', playing'}:{})),4);
     picker('addChord','Add chord',H.ROOTS,-1,i=>{
-      C.exec('chord.add',{p,i:chords.length-1,chord:{root:H.ROOTS[i],deg:'',q:'MAJ',inv:0,beats:4}});
+      C.exec('chord.add',{p,i:chords.length-1,chord:{root:H.ROOTS[i],q:'MAJ',inv:0,beats:4}});
       chord=chords.length;
     },6);
     const c=chords[chord],i=chord;

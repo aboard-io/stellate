@@ -71,8 +71,9 @@ bool chordFromJson(const Json& j, int key, const std::string& scale, Chord& out,
     Chord c;
     bool minor = false;
     int q = qualityIndex(j["q"].str(""));
-    if (j["deg"].isString()) {
-        const std::string d = j["deg"].str();
+    // Fixed roots in saved studio drafts may include an empty degree.
+    const std::string d = j["deg"].str("");
+    if (!d.empty()) {
         size_t used = 0;
         if (!degreeRoot(d, key, scale, c.root, minor, used)) return false;
         if (q < 0 && used < d.size()) { // a whole numeral with its suffix ('ii7', 'V65'), as the old chord track read it
