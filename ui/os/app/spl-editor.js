@@ -111,6 +111,35 @@ const tutorialSource = src => /^(?:\s|#[^\n]*\n)*tutorial\s*\(/.test(src);
 // nested calls and comments. Cache the last caret position across frames.
 /** @type {{src:string,caret:number,mode:SplEditorMode,hint:string}|undefined} */
 let lastCall;
+// Only names from visible declarations are safe to suggest. Run checks
+// the final panel too, including inline controls and computed keys.
+/** @param {string} before */
+function panelArgument(before) {
+  const m=/\b(button|presetbutton)\s*\(\s*"(\w*)$/.exec(before);
+  if (!m || P.paint(before)[m.index]===4) return null;
+  const scope=P.scope(before.slice(0,before.lastIndexOf('\n')+1));
+  if (!scope.imports.includes('panels') || scope.funcs.includes(m[1])) return null;
+  const hints=new Map();
+  if (m[1]==='button') {
+    for (const [key,description] of Object.entries(A.panelButtons)) hints.set(key,description);
+  } else {
+    for (const {fn,literals} of scope.bindings.values()) {
+      if (!['slider','field','steps','choice'].includes(fn) || scope.funcs.includes(fn)) continue;
+      const [key,label,low,high]=literals;
+      if (typeof key!=='string') continue;
+      const range=fn==='slider' && typeof low==='number' && typeof high==='number'?'   '+low+' to '+high:'';
+      hints.set(key,(typeof label==='string'?label:fn)+range);
+    }
+  }
+  if (!hints.size) return null;
+  const word=m[2], choices=Array.from(hints.keys());
+  const hits=choices.filter(k=>k.startsWith(word));
+  const match=hits.length?A.splCommonPrefix(hits):P.nearby(word,choices);
+  const hint=hints.has(word)?word+'   '+hints.get(word):
+    match && hits.length<=1?'Tab for '+match:(hits.length?hits:choices).join('   ');
+  return {word,hits,match,hint};
+}
+
 // Only complete a direct string value in the studio map. Work on the
 // unfinished prefix so an absent closing quote or brace is harmless.
 /** @param {string} src @param {number} caret */
@@ -170,6 +199,8 @@ function callHint(src,caret,mode) {
     const hint=lines.get(src.slice(0,caret).split('\n').length);
     if (hint) return hint;
   }
+  const panel=mode==='script' && panelArgument(src.slice(0,caret));
+  if (panel && (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text'))) return panel.hint;
   const preset=mode==='script' && (!src[caret] || /["\n]/.test(src[caret])) && studioPreset(src,caret);
   if (preset) {
     const {field,word,hits,match,exact}=preset;
@@ -288,9 +319,9 @@ A.splComplete = (src, caret, mode = 'script') => {
   const word = /[a-z_]\w*(?:\.\w*)*$/i.exec(before)?.[0];
   const none = { insert: '', list: [] };
   if (mode==='script' && (!src[caret] || /["\n]/.test(src[caret]))) {
-    const preset=studioPreset(src,caret);
-    if (preset) {
-      const {match,hits,word}=preset;
+    const option=studioPreset(src,caret) || panelArgument(src.slice(0,caret));
+    if (option) {
+      const {match,hits,word}=option;
       const list=hits.length>1?hits:[];
       if (!match || match===word) return {insert:'',list};
       return match.startsWith(word)?{insert:match.slice(word.length),list}:{insert:match,replace:word.length,list};

@@ -229,6 +229,37 @@ module.exports = (H, assert) => {
     const lib = await run('use "panels"\nlet x = slidr()');
     assert(!lib.ok && lib.error.includes('slider?'), JSON.stringify(lib));
   };
+  T['spl-editor: panel buttons complete actions and declared control keys'] = async () => {
+    const U=editor(), K=H.K, track=U.track, saved={...U.spl}, before=JSON.stringify(M.song);
+    const top='use "panels"\nlet title="Check"\nlet amount=slider("turn","Rotation",-8,8,1)\n';
+    const hint=s=>A.splCallHint(s,s.length);
+    const tab=s=>A.splComplete(s,s.length);
+    try {
+      assert.match(hint(top+'let panel=[button("after'),/Hear the preview/);
+      assert.match(hint(top+'let panel=[presetbutton("turn'),/Rotation.*-8 to 8/);
+      assert.strictEqual(tab(top+'let panel=[button("seq').insert,'uence');
+      assert.strictEqual(tab(top+'let panel=[presetbutton("tu').insert,'rn');
+      for (const s of ['let panel=[button("ap',top+'# button("ap',top+'let panel=[button("stop","ap',
+        top+'def button(a,b)\n return a\nend\nlet x=button("ap'])
+        assert.strictEqual(tab(s).insert,'');
+      const bad=top+'let panel=[amount,\n  presetbutton("trun","Reset",0)]';
+      C.exec('spl.text',{value:bad});
+      const result=await A.splRun(bad); assert(!result.ok && result.line===5); H.frames(2);
+      H.clickId('sp.src'); window.S88Text.goTo(K.edit,bad.indexOf('trun')+4); H.frames(2);
+      H.key('Tab'); assert.strictEqual(K.edit.value,bad.replace('trun','turn'));
+      K.commitEdit();
+      assert((await A.splRun(U.spl.src)).ok);
+      A.selectTrack(1);
+      const orbit=fs.readFileSync(path.join(root,'spl','panels','orbit.spl'),'utf8');
+      const reset=orbit.replace('presetbutton("gate", "Swap inside and outside", other)','presetbutton("turn", "Reset rotation", 0)');
+      assert.notStrictEqual(reset,orbit);
+      C.exec('spl.text',{value:reset});
+      const preview=await A.splRun(reset); assert(preview.ok,preview.error);
+      await C.exec('spl.action',{action:'preset',row:2});
+      assert.strictEqual(A.panelControl('turn').value,0);
+      assert.strictEqual(JSON.stringify(M.song),before);
+    } finally { A.closePanel(); K.cancelEdit(); A.selectTrack(track); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['spl-editor: panel errors stay marked inside a call until the draft changes'] = async () => {
     const U=editor(), K=H.K, saved={...U.spl};
     const src='use "panels"\nlet title="Check"\nlet panel=[\n  steps("gate","Gate",[1,2])\n]';

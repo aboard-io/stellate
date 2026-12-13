@@ -4,6 +4,10 @@
 const A = window.S88App, C = window.S88C, U = window.S88State.U, M = window.S88;
 /** @type {ScriptPanel | null} */ let current = null;
 /** @type {Record<string, PanelValue>} */ let values = Object.create(null);
+A.panelButtons={
+  before:'Hear the original notes',after:'Hear the preview',stop:'Stop listening',
+  apply:'Write the preview to the pattern',sequence:'Hear the cycle from loopbutton'
+};
 const isControl = (/** @type {ScriptWidget} */ w) => w?.kind === 'slider' || w?.kind === 'steps' || w?.kind === 'choice' || w?.kind === 'field';
 const fitsField = (/** @type {ScriptWidget} */ w, /** @type {unknown} */ value) =>
   typeof value === 'string' && !/[\r\n]/.test(value) && value.length <= (w.limit ?? 0);
@@ -76,7 +80,7 @@ function check(condition, message) { if (!condition) throw Error(message); }
 A.checkControls = (widgets,picture,origins)=>{
   check(Array.isArray(widgets),'Set panel to a list of controls');
   const keys = new Set();
-  let height = 0, rows=0;
+  let height = 0, rows=0, loops=0;
   for (const w of widgets) {
     /** @param {unknown} ok @param {string} message */
     function checkWidget(ok,message) {
@@ -89,7 +93,31 @@ A.checkControls = (widgets,picture,origins)=>{
       rows+=w.kind==='steps'?2:1;
       checkWidget(rows<=6,'A picture holds six rows. Steps take two.');
     }
-    checkWidget(w && ['slider','choice','field','steps','caption','roll','levels','keylights','before','after','apply','stop','preset','loop','sequence'].includes(w.kind) && typeof w.label === 'string' && w.label.trim(), 'Check the panel controls and labels');
+    checkWidget(w && typeof w.label==='string' && w.label.trim(),'Give this control a label.');
+    if (!isControl(w) && !['caption','roll','levels','keylights','preset','loop'].includes(w.kind) &&
+        !Object.hasOwn(A.panelButtons,w.kind)) {
+      const names=Object.keys(A.panelButtons), hint=window.S88Spl.nearby(String(w.kind),names);
+      checkWidget(false,'Unknown action "'+w.kind+'". '+(hint?'Try "'+hint+'".':'Use '+names.join(', ')+'.'));
+    }
+    if (w.kind==='sequence') checkWidget(widgets.some(o=>o?.kind==='loop'),'Add a loopbutton to hear a cycle.');
+    if (w.kind==='loop') checkWidget(++loops===1,'Use one loop button per panel.');
+    if (w.kind==='preset') {
+      const inputs=widgets.filter(isControl), target=inputs.find(o=>o.key===w.key);
+      if (!target) {
+        const names=inputs.map(o=>o.key).filter(k=>typeof k==='string');
+        const hint=window.S88Spl.nearby(String(w.key),names);
+        checkWidget(false,'No control "'+w.key+'". '+(hint?'Try "'+hint+'".':names.length?'Choose '+names.join(', ')+'.':'Add a control to panel.'));
+      } else if (target.kind==='field') {
+        checkWidget(fitsField(target,w.value),target.label+' needs one line of up to '+target.limit+' characters.');
+      } else if (target.kind==='steps') {
+        const count=Array.isArray(target.value)?target.value.length:0;
+        checkWidget(Array.isArray(w.value) && w.value.length===count && w.value.every(v=>v===0 || v===1),
+          target.label+' needs '+count+' switches. Use 0 or 1 for each.');
+      } else {
+        checkWidget(typeof w.value==='number' && Number.isInteger(w.value) && w.value>=target.low && w.value<=target.high,
+          target.label+' needs '+(target.kind==='choice'?'an index':'a whole number')+' from '+target.low+' to '+target.high+'.');
+      }
+    }
     height += w.kind === 'roll' || w.kind === 'levels' || w.kind === 'keylights' ? 96 : w.kind === 'steps' ? 44 : 26;
     if (!picture) checkWidget(height<=352,'Too many controls for one panel');
     if (w.kind === 'keylights') {
@@ -126,11 +154,6 @@ function readPanel(vars, t, p, pat, selected, order, origins) {
   check(typeof title === 'string' && title.trim(), 'Give the panel a title');
   check(Array.isArray(widgets) && widgets.length, 'Set panel to a list of controls');
   A.checkControls(widgets,false,origins);
-  for (const w of widgets) if (w.kind === 'preset') {
-    const target = widgets.find((/** @type {ScriptWidget} */ o) => o.key === w.key && isControl(o));
-    check(target && (target.kind === 'field' ? fitsField(target,w.value) : target.kind === 'steps' ? Array.isArray(w.value) && w.value.length === target.value.length && w.value.every((/** @type {number} */ v) => v === 0 || v === 1)
-      : Number.isInteger(w.value) && w.value >= target.low && w.value <= target.high), 'Check the preset key and value');
-  }
   /** @param {any} list */
   function transform(list) {
     const notes = pat.notes.slice(), seen = new Set(), removed = new Set();
@@ -204,9 +227,7 @@ function readPanel(vars, t, p, pat, selected, order, origins) {
     return { before: pat.notes[i].v ?? 100, after: removed.has(i) ? 0 : indexed[i].v ?? 100 };
   }) : [];
   const edits = added || removed.size ? [window.S88Ops.set(['tracks', t, 'patterns', p, 'notes'], preview)] : preview.flatMap((n,i) => n === pat.notes[i] ? [] : window.S88Edits.setNote(M.song, t, p, i, n));
-  const loops = widgets.filter((/** @type {ScriptWidget} */ w) => w.kind === 'loop');
-  check(loops.length <= 1, 'Use one loop button per panel');
-  const loop = loops[0];
+  const loop = widgets.find((/** @type {ScriptWidget} */ w) => w.kind === 'loop');
   let cycle, review, problem = '';
   const target = recalled && U.spl.name === 'SUB' ? pat.subs?.findIndex(u => u.panel === recalled) ?? -1 : -1;
   if (loop) {
@@ -227,7 +248,6 @@ function readPanel(vars, t, p, pat, selected, order, origins) {
       }
     } else cycle = made;
   }
-  check(loop || !widgets.some((/** @type {ScriptWidget} */ w) => w.kind === 'sequence'), 'Add a loop button to hear a cycle');
   const study = !edits.length && widgets.some((/** @type {ScriptWidget} */ w)=>w.kind==='keylights') &&
     !widgets.some((/** @type {ScriptWidget} */ w)=>['apply','loop','before','after','sequence'].includes(w.kind));
   return { title, widgets, study, levels, resultSelection, t, p, pat, preview, ghosts, removed, added, edits, cycle, review, revising: target >= 0 && !!loop, problem, selection: selected.join(',') };

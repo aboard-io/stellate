@@ -945,7 +945,7 @@
           try {
             const {e,rest}=expr(t.slice(3),0);
             if (!rest.length && e.k==='call') s.bindings.set(name,{fn:e.f,
-              literals:e.args.map((/** @type {any} */ a)=>a.k==='lit' ? a.v : undefined)});
+              literals:e.args.map(scalarLiteral)});
           } catch { /* The declaration is still being typed. */ }
         }
       } else if (!s.block && t[1]?.v==='=') s.bindings.delete(w);
@@ -1037,6 +1037,12 @@
     return {source,cmd:row.id,args:Object.fromEntries(keys.map(k=>[k,row.args[k].v]))};
   }
 
+  /** @param {any} e */
+  function scalarLiteral(e) {
+    if (e.k==='lit') return e.v;
+    if (e.k==='neg' && e.a.k==='lit' && typeof e.a.v==='number') return -e.a.v;
+  }
+
   // Read a whole tutorial before starting it. No watched command, sample
   // argument or other line of contributed code runs while reading the file.
   /** @type {S88SplApi['tutorial']} */
@@ -1046,8 +1052,8 @@
     let line=prog[0].line;
     /** @param {any} e @returns {any} */
     function literal(e) {
-      if (e.k==='lit') return e.v;
-      if (e.k==='neg' && e.a.k==='lit' && typeof e.a.v==='number') return -e.a.v;
+      const value=scalarLiteral(e);
+      if (value!==undefined) return value;
       if (e.k==='list') return e.items.map(literal);
       if (e.k==='map') {
         const keys=new Set();

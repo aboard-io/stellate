@@ -389,6 +389,7 @@ interface S88AppApi {
   panelItems(): MenuItem[];
   hasPanel(): boolean;
   panelControl(key:string,scene?:boolean): ScriptWidget | undefined;
+  panelButtons:Record<string,string>;
   checkControls(widgets:ScriptWidget[],picture:boolean,origins?:WeakMap<object,number>):number;
   refreshPicture(draft:PictureDraft):Promise<void>;
   showTouchPanel():void;

@@ -119,6 +119,18 @@ Set `title` to a string and `panel` to a list. Its order is the order on screen.
 | `levels("Velocity")` | Compares [input and proposed velocities](#move-the-accent) for the selection. |
 | `button("after", "Listen")` | Calls a host action. Choose `before`, `after`, `sequence`, `stop` or `apply`. |
 
+### Check a button in Script
+
+Choose a melodic track and open **panels/orbit**. In `button("after", "Hear the rotation")`, put the cursor just after `after` and before the quote. The hint explains what the button does. Replace `after` with `af` and press **Tab** to complete the action.
+
+Replace the line containing **Swap inside and outside** with a reset button. Orbit already uses all its rows.
+
+```spl
+push(panel, presetbutton("turn", "Reset rotation", 0))
+```
+
+Type `tu` inside the first pair of quotes and press **Tab**. The hint gives the slider’s label and range. A preset uses the key you gave the control, even if you rename its variable. **Run** checks the controls that actually appear, including any you create inside a loop. Try a value of `20` to see the error on the reset button’s line. Put it back to `0` to try the preview.
+
 ## Change notes
 
 Set `changes` to a list of edits. To change an existing note, reference its zero-based input index `i` once. All indices refer to the input before any changes. The host keeps words and any field you omit.

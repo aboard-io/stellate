@@ -327,7 +327,7 @@ module.exports = (H, assert) => {
       await C.exec('spl.action',{action:'preset',row:2});
       assert.strictEqual(A.scriptPanel().widgets[1].label,'First');
       for (const bad of [src.replace('16,','25,'),src.replace('16,','2,'),src.replace('"Reset","First"','"Reset",0')]) {
-        const r=await run(bad); assert(!r.ok && /field limit|preset key/.test(r.error),r.error);
+        const r=await run(bad); assert(!r.ok && /field limit|Reset.*Label.*16 characters/.test(r.error),r.error);
       }
       assert.strictEqual(M.song,song);
     } finally { K.cancelEdit(); A.closePanel(); Object.assign(U.spl,saved); }
@@ -362,6 +362,12 @@ module.exports = (H, assert) => {
       for (const [body,line,detail] of [
         ['let panel=[\nslider("a","First",0,5,1),\nslider("a","Second",0,5,2)]',5,/Second.*distinct key.*"a"/],
         ['def switches(bits)\n  return steps("gate","Gate",bits)\nend\nlet panel=[switches([1,2])]',4,/Gate.*zeroes or ones/],
+        ['let panel=[\nbutton("aply","Keep")]',4,/Keep.*Try "apply"/],
+        ['let panel=[\nbutton("sequence","Listen")]',4,/Listen.*loopbutton/],
+        ['let panel=[\npresetbutton("trun","Reset",0),\nslider("turn","Rotation",-8,8,1)]',4,/Reset.*Try "turn"/],
+        ['let panel=[slider("turn","Rotation",-8,8,1),\npresetbutton("turn","Reset",20)]',4,/Reset.*Rotation.*-8 to 8/],
+        ['let panel=[steps("gate","Switches",[0,1,1]),\npresetbutton("gate","Clear",[0,0])]',4,/Clear.*Switches.*3 switches/],
+        ['let panel=[choice("mode","Shape",["A","B"],0),\npresetbutton("mode","Next",2)]',4,/Next.*Shape.*index.*0 to 1/],
         ['let panel=[\nslider("n","Size",5,2,3)]',4,/Size.*minimum below/]
       ]) {
         U.spl.src=top+body;
