@@ -78,7 +78,7 @@ function audioRows(cmd,settings) {
 
 LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null,
   tip: 'Read, edit and run SPL. Your draft also appears in Design.',
-  covers: ['spl.insert', 'spl.icon', 'spl.openMenu', 'spl.open', 'spl.text', 'spl.find', 'spl.run', 'spl.listen', 'spl.control', 'spl.field', 'spl.picture', 'spl.savePicture', 'spl.voice', 'spl.effect', 'design.use'],
+  covers: ['spl.insert', 'spl.icon', 'spl.openMenu', 'spl.open', 'spl.text', 'spl.find', 'spl.run', 'spl.listen', 'spl.control', 'spl.field', 'spl.picture', 'spl.video', 'spl.savePicture', 'spl.voice', 'spl.effect', 'design.use'],
   draw(r) {
     const y = r.y + 1, x = r.x + 2, right = r.x + r.w - 2;
     LO.btn('lo.back', x, y, 28, 26, { cmd: 'lo.card', args: { card: '' }, label: '' });
@@ -87,7 +87,10 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
     const patch = field.current ? A.splBuilt() : null;
     const edge = patch ? right - 46 : right;
     if (patch) LO.btn('lo.sp.use', edge + 2, y, 44, 26, { cmd: 'design.use', label: 'USE', icon: null, primary: true });
-    K.textField('sp.find', x + 94, y, edge - x - 182, 26, V.splFindOpts);
+    const video=field.current && A.hasSavedVideo();
+    if (video) LO.btn('lo.sp.video',x+94,y,66,26,{cmd:'spl.video',label:'VIDEO'});
+    const find=x+(video?162:94);
+    K.textField('sp.find', find, y, edge-find-88, 26, V.splFindOpts);
     LO.btn('lo.sp.next', edge - 86, y, 30, 26, { cmd: 'spl.find', args: { value: U.spl.find }, label: '', icon: 'studyNext', tip: 'Find next match' });
     LO.btn('lo.sp.run', edge - 54, y, 54, 26, {...V.pictureAction(field.current),primary:!patch});
     const compare = field.current && A.transitionScript(parsed);

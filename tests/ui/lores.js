@@ -783,6 +783,7 @@ module.exports = (H, assert) => {
       await lores(async()=>{
         const before=json(), d=()=>A.pixelDraft();
         LO.go('vid'); view('vid','sequence'); H.frames(2);
+        C.exec('vid.sel',{ch:2}); C.exec('vid.scrub',{step:48}); H.frames(1);
         tapId('lo.seq.new'); row('NEW TITLE');
         assert(await H.until(()=>d()?.frame)); H.frames(2);
         assert(hit('lo.sp.title'));
@@ -794,7 +795,10 @@ module.exports = (H, assert) => {
         tapId('lo.sp.run'); assert(await H.until(()=>vid.of(M.song).generators?.length));
         const sc=vid.of(M.song).generators[0];
         assert.deepStrictEqual([sc.text,sc.font,sc.look],['NIGHT WATCH','NEWS','NEON']);
+        assert(await H.until(()=>A.hasSavedVideo())); H.frames(2); tapId('lo.sp.video'); H.frames(2);
+        assert.deepStrictEqual(hit('lo.try.place').args,{ch:2,bar:3,generator:0});
         assert.strictEqual(vid.cues(M.song).length,0);
+        tapId('lo.try.close');
         V.undo(); assert.strictEqual(json(),before);
       });
     } finally { Object.assign(U.spl,saved); U.design.tool=tool; V.setSong(start); U.vid=ui; H.frames(1); }

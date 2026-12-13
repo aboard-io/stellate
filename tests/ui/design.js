@@ -1901,21 +1901,28 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual([sc.name,sc.text,sc.font,sc.look,sc.speed],['EVENING EDITION',text,'NEWS','NEON',120]);
       assert.strictEqual(vid.cues(M.song).length,0);
       vid.setCart(false); assert(vid.cartMissing(M.song).includes('NEWS')); vid.setCart(true);
-      H.page('vid'); C.exec('vid.view',{value:11});
+      H.frames(2); assert(H.hit('sp.video')); lints('Title saved');
+      const savedTitle=json(M.song);
+      H.clickId('sp.video'); H.frames(2);
+      assert.strictEqual(vid.loopPreview().scene.generator,0);
+      assert.strictEqual(json(M.song),savedTitle);
       C.exec('vid.place',{generator:0,ch:0,bar:0}); C.exec('vid.place',{generator:0,ch:0,bar:2});
       C.exec('vid.scrub',{step:0}); vid.restart(); vid.step(1);
       assert(frame.rgba.some((v,i)=>i%4!==3 && v));
       assert.strictEqual(vid.rgba().findIndex((v,i)=>frame.rgba[i]!==v),-1,'solo title matches preview');
       C.exec('vid.join',{k:1,value:2,beats:2});
       const prior=V.clone(M.song.video);
-      await C.exec('spl.open',{name:'scenes/1'});
+      H.page('design'); await C.exec('spl.open',{name:'scenes/1'});
       assert.strictEqual(A.backdropEdit().links.length,2);
       await C.exec('spl.picture',{words:'LATE/EDITION'});
       await C.exec('spl.run');
       assert.deepStrictEqual(vid.cues(M.song),prior.cues);
       assert.deepStrictEqual(vid.of(M.song).channels,prior.channels);
       for (const pos of [0,32]) assert.strictEqual(vid.pictureAt(M.song,0,pos).text,'LATE/EDITION');
-      Doc.undo(); assert.deepStrictEqual(M.song.video,prior);
+      await C.exec('spl.video',{}); H.frames(2);
+      assert.strictEqual(U.page,'vid'); assert.strictEqual(vid.ui().cue,1);
+      assert(!vid.loopPreview()); assert(H.hit('vid.tl.edit'));
+      Doc.undo(); assert.deepStrictEqual(M.song.video,prior); assert(!C.can('spl.video',{}));
     } finally {
       vid.setCart(cart); C.exec('spl.text',{value:''}); V.setSong(start); Object.assign(U.spl,saved); U.design.tool=tool; U.vid=ui; H.frames(1);
     }
@@ -2060,8 +2067,8 @@ module.exports = (H, assert) => {
       await C.exec('spl.picture',{}); H.frames(2); lints('Save picture');
       const count=Doc.history.length;
       H.clickId('sp.pixel.save');
-      assert.strictEqual(Doc.history.length,count+1);
-      await C.exec('spl.picture',{j:1,value:0});
+      assert.strictEqual(Doc.history.length,count+1); assert(C.can('spl.video',{}));
+      await C.exec('spl.picture',{j:1,value:0}); H.frames(1); assert(!A.hasSavedVideo()); assert(!H.hit('sp.video'));
       const frame=A.pixelDraft().frame;
       C.exec('spl.savePicture',{});
       assert.strictEqual(json(vid.of(M.song).channels),layers);

@@ -244,10 +244,47 @@ async function previewVoice(/** @type {CommandArgs} */ a) {
   voice={src,base,program,frames:A.designVoiceFrames(program),source:false,result};
 }
 
+// A shortcut belongs to one successful save and its exact editor state.
+// Undo, another document, or a fresh draft cannot target a reused scene index.
+let destination=/** @type {{ch:number;bar:number}|null} */ (null);
+let savedVideo=/** @type {{song:Song;src:string;scene:VidPreviewScene}|null} */ (null);
+/** @param {VidPreviewScene} scene */
+function rememberVideo(scene) {
+  savedVideo={song:M.song,src:U.spl.src,scene};
+}
+A.hasSavedVideo=()=>savedVideo?.song===M.song && savedVideo?.src===U.spl.src;
+async function showVideo() {
+  const saved=savedVideo, vid=A.vid, page=U.page;
+  if (!saved || !A.hasSavedVideo()) return;
+  if (!vid.ready()) await vid.load();
+  if (page!==U.page || !A.hasSavedVideo() || saved!==savedVideo || vid.playing() || vid.override || A.render?.job) return;
+  if (!vid.ready()) return Host.say('The video chip is unavailable.');
+  if (U.lo?.on) {
+    C.exec('lo.card',{card:'vid'});
+    C.exec('lo.view',{page:'vid',v:'sequence'});
+  } else C.exec('go.vid',{});
+  if (U.page!=='vid') return;
+  const ui=vid.ui(), {generator,slot}=saved.scene;
+  const links=vid.appearances(M.song,slot??-1,generator);
+  const clip=links.find(l=>l.k===ui.cue) || links.find(l=>l.ch===destination?.ch && l.bar===destination?.bar) || links[0];
+  if (clip) {
+    C.exec('vid.findClip',{ch:clip.ch,k:clip.k});
+    return;
+  }
+  // A new scene has no entrance. Show it privately at the original ruler
+  // position and let Place or Replace make the first change to the sequence.
+  if (destination) {
+    ui.sel=destination.ch; ui.cue=-1;
+    ui.timelineStart=Math.max(0,destination.bar-Math.floor((ui.timeBars||8)/2));
+    C.exec('vid.scrub',{step:destination.bar*16});
+  }
+  C.exec('vid.previewLoop',saved.scene);
+}
+
 // a run: what it ran, as one undo step labelled RUN
 /** @param {string} src */
 A.splRun = async src => {
-  built = null;
+  built = null; savedVideo=null;
   A.closePanel();
   const targetScene=sceneTarget();
   if (targetScene && src===U.spl.src) return updateBackdrop(targetScene,src);
@@ -282,6 +319,7 @@ A.splRun = async src => {
   const firstNew = M.song.micro?.length || 0;
   const draft=A.pixelDraft();
   const overrides=draft && !draft.error && draft.src===src ? {...draft.knobs} : null;
+  const firstScene=src===U.spl.src && A.pixelPlan(src)?.backdrop ? A.vid.of(M.song).generators?.length || 0 : -1;
   const transition = A.transitionScript(parsed);
   let applied = false;
   const target = { ...host, exec: (/** @type {string} */ id, /** @type {CommandArgs} */ args) => {
@@ -304,6 +342,10 @@ A.splRun = async src => {
     }
   } finally { Doc.end(); }
   Doc.collapse(h0, 'RUN');
+  if (r.ok && firstScene>=0 && src===U.spl.src && A.vid.of(M.song).generators?.length===firstScene+1) {
+    if (draft) draft.base=M.song;
+    rememberVideo({generator:firstScene});
+  }
   if (r.ok && fx && fx===effect) { U.spl.src=src; effect=null; }
   const program = M.song.micro?.[firstNew];
   if (r.ok && !applied && program && !program.error && M.song.micro?.length === firstNew + 1 &&
@@ -383,6 +425,7 @@ function updateBackdrop(target,src) {
   Doc.seal();
   if (ops.length && !Doc.dispatch(ops,{label:'UPDATE VIDEO SCENE'})) return fail('Check the scene settings.');
   recalledBackdrop=savedBackdrop(target.path);
+  rememberVideo({generator:target.index});
   if (draft) { draft.base=M.song; draft.originalText=src; }
   U.spl.out=[]; U.spl.err=''; U.spl.line=0; U.spl.ran=ops.length;
   return {ok:true,out:[],cmds:ops.length,steps:0};
@@ -448,6 +491,7 @@ A.splOpen = name => { const p = A.splFind(name); if (!p) return Promise.resolve(
     if (family && src!=null) src=window.S88Pix.wipeVariants(src)[id-parseInt(family,10)];
     if (src == null || (patch && !src)) return { ok: false, path: p, src: '' };
     A.closePanel(); revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; U.spl.name = p; if (U.design) U.design.tool = SCRIPT;
+    savedVideo=null; destination=null;
     recalledScene=scene; recalledPixel=installed; recalledBackdrop=backdrop;
     return { ok: true, path: p, src: U.spl.src }; }); };
 const SCRIPT = 6; // (DESIGN's SCRIPT tool: A.DESIGN_TOOLS)
@@ -731,6 +775,7 @@ function updatePixel(target,src,sceneIndex) {
   if (scene) recalledBackdrop=savedBackdrop(target.path);
   else recalledPixel=installedPixel(target.path);
   U.spl.src=text;
+  if (sceneIndex!=null) rememberVideo({generator:sceneIndex});
   if (draft) { draft.base=M.song; draft.src=U.spl.src; draft.original=undefined; }
   U.spl.out=[]; U.spl.err=''; U.spl.line=0; U.spl.ran=ops.length;
   return {ok:true,out:[],cmds:ops.length,steps:0};
@@ -820,6 +865,7 @@ function savePicture() {
   Doc.seal();
   if (!Doc.dispatch(ops,{label:'SAVE VIDEO SCENE'})) return Host.say('Check the picture settings.');
   d.base=M.song;
+  rememberVideo({generator:(vid.of(M.song).generators || []).length-1});
   Host.say(name+' saved in Video Scenes.');
 }
 let pixelSrc='', plan=/** @type {PixelPlan|null} */ (null);
@@ -863,6 +909,7 @@ async function previewPixel(/** @type {PixelPlan} */ p, /** @type {CommandArgs} 
   }
   if (prior && a.playing!=null) { prior.playing=a.playing; return; }
   if (prior && a.source!=null) { prior.source=a.source; return; }
+  savedVideo=null;
   const knobs={...p.knobs,...(a.ch!=null ? prior?.knobs : null)};
   const sliders=p.program.graph?.nodes.filter(n=>n.slider) || [];
   const original=prior?.original || sliders.map(n=>Number(n.p?.v));
@@ -932,6 +979,7 @@ A.pictureDraft = () => picture && picture.src===U.spl.src && picture.base===M.so
 let revision=0;
 let pending=/** @type {Promise<void>|null} */ (null);
 async function buildPicture(/** @type {PictureDraft|null} */ prior, /** @type {number | undefined} */ copyTo=undefined) {
+  savedVideo=null;
   const id=++revision, base=M.song, src=U.spl.src, original=A.motion.ui().scene|0;
   const k=copyTo ?? original;
   const built=await preparePicture(base,k,src,prior,A.motion.scene(base,k)===recalledScene,copyTo!=null);
@@ -1054,6 +1102,8 @@ async function runPicture(/** @type {string} */ src) {
     if (!ops.length || Doc.dispatch(ops,{label:edit?'UPDATE PICTURE':'RUN'})) {
       A.motion.ui().sel=built.selection.sel;
       A.motion.ui().at=built.selection.at;
+      const scene=A.motion.scene(M.song,k);
+      if (src===editor && scene?.slot!=null && scene.slot>=0) rememberVideo({slot:scene.slot});
       if (edit && d) {
         recalledScene=A.motion.scene(M.song,k);
         d.base=M.song;
@@ -1072,6 +1122,10 @@ C.defs('global', [
   { id:'spl.voice',args:{k:'int?',value:'int?',source:'bool?',hear:'bool?'},label:'PREVIEW',icon:'pSound',
     tip:'Print a cycle on the DSP-88 without changing the song.',when:()=>A.voiceScript(U.spl.src),
     whyNot:'Open a voice script first',gen:()=>({}),run:(c,a)=>previewVoice(a) },
+  { id:'spl.video',args:{},label:'IN VIDEO',icon:'pVid',
+    tip:'See the saved scene in Sequence. Choose where to place a new scene.',
+    when:()=>A.hasSavedVideo() && !A.vid.playing() && !A.vid.override && !A.render?.job,
+    whyNot:'Save a scene and stop playback first',gen:()=>({}),run:showVideo },
   { id:'spl.savePicture',args:{},label:'SAVE SCENE',icon:'filmMotion',
     tip:'Keep this preview in Video Scenes. Leave the layers and cuts alone.',
     when:()=>{
@@ -1102,7 +1156,7 @@ C.defs('global', [
       await pending;
     } },
   { id: 'spl.text', args: { value: 'str' }, label: 'SCRIPT', noIcon: 'typed', tip: 'The script',
-    gen: () => ({ value: U.spl.src }), run: (c, a) => { A.closePanel(); recalledScene=null; if (!String(a.value).trim()) { recalledPixel=null; recalledBackdrop=null; } revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(a.value).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; } },
+    gen: () => ({ value: U.spl.src }), run: (c, a) => { A.closePanel(); savedVideo=null; recalledScene=null; if (!String(a.value).trim()) { recalledPixel=null; recalledBackdrop=null; } revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(a.value).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; } },
   { id: 'spl.icon', args: { name: 'str' }, label: 'SCRIPT ICON', icon: 'pencil',
     tip: 'Choose a picture for the script. Its name stays in the source.',
     when: (c,a) => a.name === '' || fits(a.name), gen: () => ({name:'pencil'}),
@@ -1137,11 +1191,12 @@ C.defs('global', [
       if (program) return Host.say(program.name + '   ' + (C.can('design.use', {}) ? C.tipOf('design.use', {}) : C.whyNot('design.use', {})));
       Host.say(A.scriptPanel() ? 'PREVIEW' : 'RAN ' + r.cmds + (r.cmds === 1 ? ' COMMAND' : ' COMMANDS'));
     }) },
-  { id: 'spl.open', args: { name: 'str', preview:'bool?', ch:'int?' }, label: (c, a) => a.name ? String(a.name).toUpperCase() : 'OPEN SCRIPT', icon: 'open', when: (c, a) => !!A.splFind(String(a.name || '')),
+  { id: 'spl.open', args: { name: 'str', preview:'bool?', ch:'int?', layer:'int?', bar:'int?' }, label: (c, a) => a.name ? String(a.name).toUpperCase() : 'OPEN SCRIPT', icon: 'open', when: (c, a) => !!A.splFind(String(a.name || '')),
     whyNot: 'Name one of the machine\'s scripts: songs/fugue, studios/tape-study, east, house',
     tip: (c, a) => a.name ? 'Open ' + A.splFind(String(a.name)) : 'Open a script',
     gen: (c, r) => { const k = SHIPPED[Math.floor(r() * SHIPPED.length)]; return { name: pathOf(k.kind, k.files[Math.floor(r() * k.files.length)]) }; },
     run: (c, a) => A.splOpen(String(a.name)).then(async o => {
+      if (o.ok && a.layer>=0 && a.layer<4 && a.bar>=0 && a.bar<=999) destination={ch:a.layer,bar:a.bar};
       if (o.ok && (a.preview || (!U.lo?.on && o.path.startsWith('effects/'))) && A.effectPlan(o.src)) { C.exec('spl.effect',{}); return null; }
       if (o.ok && A.voiceScript(o.src) && (a.preview || (!U.lo?.on && o.path.startsWith('voices/')))) { await C.exec('spl.voice',{}); return null; }
       if (o.ok && (A.backdropEdit() || pixelTarget() || ((a.preview || o.path.startsWith('backdrops/')) && (A.pictureScript(o.src) || A.pixelPlan(o.src))))) {

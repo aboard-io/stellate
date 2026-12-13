@@ -243,6 +243,15 @@ module.exports = (H, assert) => {
       assert.strictEqual(M.song,base); assert.strictEqual(Doc.history.length,n);
       const r=await A.splRun(src); assert(r.ok,r.error); assert.strictEqual(Doc.history.length,n+1);
       assert.strictEqual(MA.scene(M.song).shapes.find(sh=>sh.text===place).fit,124);
+      assert(A.hasSavedVideo()); lints('Caption saved'); assert(H.hit('sp.video'));
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      const prior=M.song, slot=MA.scene(M.song).slot;
+      await C.exec('spl.video',{}); H.frames(2);
+      assert.strictEqual(U.page,'vid'); assert.strictEqual(vid.VIEWS[vid.ui().view],'TIMELINE');
+      if (vid.appearances(M.song,slot).length) assert.strictEqual(vid.pictureAt(M.song,vid.ui().sel,0).clip,slot);
+      else assert.strictEqual(vid.loopPreview().scene.slot,slot);
+      assert.strictEqual(M.song,prior); assert.strictEqual(Doc.history.length,n+1);
+      vid.stopPreview();
       const disk=await H.L.songPNG('CAPTION');
       A.setSong(await H.L.songFromPNG(disk)); C.exec('motion.scene',{value:0});
       const kept=V.clone(M.song); C.exec('spl.text',{value:'# Leave this alone'});

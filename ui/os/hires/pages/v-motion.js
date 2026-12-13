@@ -145,9 +145,11 @@ V.openPictureScript = (name,ch) => {
   const open=()=>{
     const index=A.pictureLoops().indexOf(name);
     if (index>=0) loopIndex=index;
+    const ui=vid.ui(), target=vid.loopPreview()?.scene?.target;
+    const spot=V.U.page==='vid' ? {layer:target?.ch??ui.sel,bar:target?.bar??Math.floor((ui.scrub??0)/16)} : {};
     if (G.mode==='lores' && V.lo) V.lo.go('script');
     else C.exec('go.design');
-    C.exec('spl.open',ch==null ? {name,preview:true} : {name,preview:true,ch});
+    C.exec('spl.open',{name,preview:true,...spot,...(ch==null?{}:{ch})});
   };
   if (!V.U.spl.src.trim()) return open();
   K.ask({title:'OPEN IN SCRIPT',icon:'pVid',text:'Replace the text in Script? Preview leaves your song untouched.',

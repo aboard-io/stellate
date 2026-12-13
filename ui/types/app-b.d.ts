@@ -438,6 +438,7 @@ interface S88AppApi {
   pixelLink(ch:number,key:string):{name:string;label:string}|null;
   backdropEdit():{path:string;index:number;scene:VidGenerator;links:{ch:number;bar:number}[]}|null;
   pixelEdit():{ch:number;copy:boolean}|null;
+  hasSavedVideo():boolean;
   pixelDraft():PixelDraft|null;
   pictureScript(src:string):boolean;
   pictureDraft():PictureDraft|null;

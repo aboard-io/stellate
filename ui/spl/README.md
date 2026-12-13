@@ -224,7 +224,7 @@ Open **Scenes → New Title** to try [Title](pictures/title-card.spl). The text 
 
 The six knobs control motion, size, typing speed, colour, position and entrance. Try motion 1 for still lettering or 2 for rolling credits. A size of zero fits the words to the screen.
 
-**Save** adds a scene. In Video, place it on layer 1 above a moving scene on layer 2. **Edit Scene** changes the lettering wherever the scene appears. The library name stays the same so you can still find it.
+**Save** adds a scene. Choose **In Video** (**Video** on touch) to try the saved title at the layer and bar you started from. Choose **Place Scene** to put it there or close the preview to leave the sequence alone. **Edit Scene** changes the lettering wherever the scene appears. The library name stays the same so you can still find it.
 
 ### Keep two takes of a picture
 

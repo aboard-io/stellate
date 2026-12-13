@@ -324,7 +324,9 @@ function script(x, y, w, h) {
     }, kind ? null : 2, 'spl.openMenu');
   };
   K.menuButton('sp.open', r.x + 142, r.y, 64, 18, { cmd: 'spl.openMenu', label: 'OPEN', icon: 'open', menuW: 220, cols: 2, items: () => A.splOpenItems(browse) });
-  const fx = r.x + 212, fw = Math.max(40, r.w - 212 - 28);
+  const video=field.current && A.hasSavedVideo();
+  if (video) K.button('sp.video',r.x+212,r.y,84,18,{cmd:'spl.video',label:'IN VIDEO'});
+  const fx = r.x + (video?300:212), fw = Math.max(40, r.x+r.w-fx-28);
   K.textField('sp.find', fx, r.y, fw, 18, V.splFindOpts);
   K.button('sp.next', fx + fw + 4, r.y, 24, 18, { cmd: 'spl.find', args: { value: U.spl.find }, label: '', icon: 'studyNext', tip: 'Find next match' });
   const pr = field.parsed, runError = pr.ok && field.message;
