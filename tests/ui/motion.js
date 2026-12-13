@@ -363,7 +363,8 @@ module.exports = (H, assert) => {
       assert.strictEqual(Doc.history.length,count+1);
       V.undo(); assert.deepStrictEqual(M.song,base);
       const bad=await MA.draft(src.replace('[1,1,1,1,1,1,1,1]','[2,1,1,1,1,1,1,1]'),base,0);
-      assert(!bad.result.ok && /zeroes or ones/.test(bad.result.error));
+      assert(!bad.result.ok && /Lift on beats.*zeroes or ones/.test(bad.result.error));
+      assert.strictEqual(bad.result.line,src.split('\n').findIndex(line=>line.includes('steps("beats"'))+1);
     } finally { A.setSong(start); Object.assign(MA.ui(),old); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
   };
   T['motion: local picture controls leave Design alone, protect hand edits and commit once'] = async () => {

@@ -783,7 +783,7 @@ interface S88SplApi {
   NUMS: string[];
 }
 /** what a console keeps from line to line: names, functions, libraries loaded, the random source */
-interface SplSession { vars: Map<string, any>; defs: Record<string, any>; loaded: Set<string>; rng: number }
+interface SplSession { origins?: WeakMap<object,number>; vars: Map<string, any>; defs: Record<string, any>; loaded: Set<string>; rng: number }
 declare var S88Spl: S88SplApi;
 /** a mangle written in SPL (ui/os/core/spl-mangle.js, docs 55): a block of formulas read into MANGLER DESIGN's graph, and a graph written back as its block */
 interface S88MangleApi { READS: Record<string, string>; ENDS: string[]; FNS: Record<string, [string, number, number]>; read(name: string, makes: boolean, lines: { line: number, text: string }[], at: number): { name: string, about: string, makes: boolean, graph: MicroGraph }; calls(r: { name: string, about: string, makes: boolean, graph: MicroGraph }, spl?: string): any[][]; text(graph: MicroGraph, name: string, about?: string, defaults?: number[]): string[] }

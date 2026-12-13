@@ -44,7 +44,7 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
   const ctx = {...C.ctx(),revisionSlot:revision && occupied ? MA.scene(base,k).slot : -1,s:occupied ? O.applyAll(base,MA.sceneOps(base,k,null)) : base};
   // Reopening a scene must not re-route its channels or allocate a second Paint clip.
   const colours = /** @type {Map<number,number>} */ (new Map());
-  const session = {vars:new Map(),defs:Object.create(null),loaded:new Set(),rng:88};
+  const session = {origins:new WeakMap(),vars:new Map(),defs:Object.create(null),loaded:new Set(),rng:88};
   let reason = '', count = 0;
   const result = await window.S88Spl.run(src,{
     ...A.splHost,
@@ -89,7 +89,7 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
   if (result.ok) try {
     if (!MA.scene(ctx.s,k)) throw Error('Add a scene with motion.new');
     if (widgets.length && !window.S88Spl.parse(src).uses?.includes('controls')) throw Error('Add use "controls" above the sliders');
-    A.checkControls(widgets,true);
+    A.checkControls(widgets,true,session.origins);
     if (hasType(MA.scene(ctx.s,k)) && !PT.canType()) await vid.load();
     if (revision) {
       // Only a colour that changed in SPL can replace a painted colour.
@@ -104,7 +104,7 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
         ctx.s=O.applyAll(ctx.s,vid.setOps(ctx.s,['motion',k,'name'],old.name));
       ctx.s=O.applyAll(ctx.s,scenePalette(ctx.s,k,revision.slot,pal));
     }
-  } catch (e) { result.ok=false; result.error=/** @type {Error} */ (e).message; }
+  } catch (e) { result.ok=false; result.error=/** @type {Error} */ (e).message; result.line=/** @type {{line?:number}} */ (e).line; }
   return {result,song:ctx.s,colours,widgets:result.ok ? widgets : [],selection};
 };
 MA.TOOLS = [['MOVE', 'MOVE', 'A drag moves the shape: a key where the cursor is'], ['PATH', 'PATH', 'A drag draws the path the shape goes along'], ['DRAW', 'DRAW', 'A drag draws a POLY\'s corners, or a LATHE\'s profile']];

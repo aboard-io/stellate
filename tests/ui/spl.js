@@ -229,6 +229,22 @@ module.exports = (H, assert) => {
     const lib = await run('use "panels"\nlet x = slidr()');
     assert(!lib.ok && lib.error.includes('slider?'), JSON.stringify(lib));
   };
+  T['spl-editor: panel errors stay marked inside a call until the draft changes'] = async () => {
+    const U=editor(), K=H.K, saved={...U.spl};
+    const src='use "panels"\nlet title="Check"\nlet panel=[\n  steps("gate","Gate",[1,2])\n]';
+    const draw=H.G.rtext, marks=[];
+    H.G.rtext=(x,y,s,c,f)=>{if (s==='4' && c==='white') marks.push(x); return draw(x,y,s,c,f);};
+    try {
+      C.exec('spl.text',{value:src});
+      const result=await A.splRun(src); assert(!result.ok); H.frames(2);
+      H.clickId('sp.src'); window.S88Text.goTo(K.edit,src.indexOf('2]')); marks.length=0; H.frames(2);
+      assert(H.texts.some(t=>t.s.includes('Gate') && t.s.includes('zeroes')),JSON.stringify(H.texts.slice(-8)));
+      const box=H.hit('sp.src');
+      assert(marks.some(x=>x>box.x && x<box.x+32),'line 4 marked in the gutter');
+      H.key('Delete'); H.type('0'); H.frames(1);
+      assert(!V.scriptField().message); assert(V.scriptField().hint);
+    } finally { H.G.rtext=draw; K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['spl-editor: studio controls suggest keys in context and repair a draft without running it'] = () => {
     const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
     const src=fs.readFileSync(path.join(root,'spl','studios','acid.spl'),'utf8');

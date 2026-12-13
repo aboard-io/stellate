@@ -73,56 +73,64 @@ function combined(review) {
 /** @param {unknown} condition @param {string} message */
 function check(condition, message) { if (!condition) throw Error(message); }
 // A picture has six rows beside the frame. A switch bank needs a label row too.
-A.checkControls = (widgets,picture)=>{
+A.checkControls = (widgets,picture,origins)=>{
   check(Array.isArray(widgets),'Set panel to a list of controls');
-  if (picture) {
-    check(widgets.every(isControl),'Use sliders, choices, fields and steps for a picture');
-    check(widgets.reduce((n,w)=>n+(w.kind==='steps'?2:1),0)<=6,'A picture holds six rows. Steps take two.');
-  }
   const keys = new Set();
-  let height = 0;
+  let height = 0, rows=0;
   for (const w of widgets) {
-    check(w && ['slider','choice','field','steps','caption','roll','levels','keylights','before','after','apply','stop','preset','loop','sequence'].includes(w.kind) && typeof w.label === 'string' && w.label.trim(), 'Check the panel controls and labels');
+    /** @param {unknown} ok @param {string} message */
+    function checkWidget(ok,message) {
+      if (ok) return;
+      const name=typeof w?.label==='string' && w.label.trim() ? w.label.slice(0,32) : '';
+      throw Object.assign(Error((name?name+' — ':'')+message),{line:origins?.get(w)});
+    }
+    if (picture) {
+      checkWidget(isControl(w),'Use sliders, choices, fields and steps for a picture');
+      rows+=w.kind==='steps'?2:1;
+      checkWidget(rows<=6,'A picture holds six rows. Steps take two.');
+    }
+    checkWidget(w && ['slider','choice','field','steps','caption','roll','levels','keylights','before','after','apply','stop','preset','loop','sequence'].includes(w.kind) && typeof w.label === 'string' && w.label.trim(), 'Check the panel controls and labels');
     height += w.kind === 'roll' || w.kind === 'levels' || w.kind === 'keylights' ? 96 : w.kind === 'steps' ? 44 : 26;
+    if (!picture) checkWidget(height<=352,'Too many controls for one panel');
     if (w.kind === 'keylights') {
-      check(Number.isInteger(w.low) && w.low>=0 && w.low<=115 && w.low%12===0 &&
+      checkWidget(Number.isInteger(w.low) && w.low>=0 && w.low<=115 && w.low%12===0 &&
         Array.isArray(w.value) && w.value.length<=13 && w.value.every((/** @type {number} */ n)=>Number.isInteger(n) && n>=w.low && n<=w.low+12),
         'Start on C and light keys from that C to the next.');
     }
     if (!isControl(w)) continue;
-    check(typeof w.key === 'string' && w.key.length <= 64 && /^[A-Za-z][A-Za-z0-9_]*$/.test(w.key) && !keys.has(w.key), 'Give each control a distinct key');
+    checkWidget(typeof w.key === 'string' && w.key.length <= 64 && /^[A-Za-z][A-Za-z0-9_]*$/.test(w.key), 'Start the key with a letter. Use up to 64 letters, digits or underscores.');
+    checkWidget(!keys.has(w.key),'Give each control a distinct key. Already used "'+w.key+'".');
     keys.add(w.key);
-    if (w.kind === 'steps') check(Array.isArray(w.value) && w.value.length >= 1 && w.value.length <= 12 && w.value.every((/** @type {number} */ v) => v === 0 || v === 1), 'Give steps 1 to 12 zeroes or ones');
+    if (w.kind === 'steps') checkWidget(Array.isArray(w.value) && w.value.length >= 1 && w.value.length <= 12 && w.value.every((/** @type {number} */ v) => v === 0 || v === 1), 'Give steps 1 to 12 zeroes or ones');
     else if (w.kind === 'field') {
       const limit = w.limit ?? 0;
-      check(Number.isInteger(limit) && limit >= 1 && limit <= 24 && fitsField(w,w.value),
+      checkWidget(Number.isInteger(limit) && limit >= 1 && limit <= 24 && fitsField(w,w.value),
         'Use one line of text within the field limit of 1 to 24 characters');
     }
     else if (w.kind === 'choice') {
       const names = w.options;
-      check(Array.isArray(names) && names.length >= 2 && names.length <= 64 &&
+      checkWidget(Array.isArray(names) && names.length >= 2 && names.length <= 64 &&
         names.every(name => typeof name === 'string' && name.trim() && name.length <= 32 && !/[\r\n]/.test(name)) &&
         new Set(names.map(name=>name.trim().toUpperCase())).size === names.length,
         'Give a choice 2 to 64 distinct names of up to 32 characters');
-      check(w.low === 0 && w.high === (names?.length ?? 0)-1 && typeof w.value === 'number' &&
+      checkWidget(w.low === 0 && w.high === (names?.length ?? 0)-1 && typeof w.value === 'number' &&
         Number.isInteger(w.value) && w.value >= 0 && w.value <= w.high, 'Check the choice index');
     }
-    else check(typeof w.value==='number' && [w.low,w.value,w.high].every(Number.isSafeInteger) && w.low < w.high && w.low <= w.value && w.value <= w.high, 'Check the slider range');
+    else checkWidget(typeof w.value==='number' && [w.low,w.value,w.high].every(Number.isSafeInteger) && w.low < w.high && w.low <= w.value && w.value <= w.high, 'Use whole numbers. Set the minimum below the maximum and keep the value between them.');
   }
   return height;
 };
-/** @param {Map<string, any>} vars @param {number} t @param {number} p @param {Pattern} pat @param {number[]} selected @param {number[]} order */
-function readPanel(vars, t, p, pat, selected, order) {
+/** @param {Map<string, any>} vars @param {number} t @param {number} p @param {Pattern} pat @param {number[]} selected @param {number[]} order @param {WeakMap<object,number>} origins */
+function readPanel(vars, t, p, pat, selected, order, origins) {
   const title = vars.get('title'), widgets = vars.get('panel'), changes = vars.get('changes') ?? [];
   check(typeof title === 'string' && title.trim(), 'Give the panel a title');
   check(Array.isArray(widgets) && widgets.length, 'Set panel to a list of controls');
-  const height = A.checkControls(widgets,false);
+  A.checkControls(widgets,false,origins);
   for (const w of widgets) if (w.kind === 'preset') {
     const target = widgets.find((/** @type {ScriptWidget} */ o) => o.key === w.key && isControl(o));
     check(target && (target.kind === 'field' ? fitsField(target,w.value) : target.kind === 'steps' ? Array.isArray(w.value) && w.value.length === target.value.length && w.value.every((/** @type {number} */ v) => v === 0 || v === 1)
       : Number.isInteger(w.value) && w.value >= target.low && w.value <= target.high), 'Check the preset key and value');
   }
-  check(height <= 352, 'Too many controls for one panel');
   /** @param {any} list */
   function transform(list) {
     const notes = pat.notes.slice(), seen = new Set(), removed = new Set();
@@ -251,7 +259,7 @@ A.runPanel = async src => {
   const order = notes.map((_,i) => i).sort((a,b) => notes[a].s - notes[b].s || notes[a].n - notes[b].n);
   const defaults = recalled && U.spl.name === 'SUB' ? Object.fromEntries(recalled.controls.map(o => [o.key, o.value])) : {};
   const here = { order, notes: notes.map(n => ({ ...n, v: n.v ?? 100 })), length: pat.len, values: { ...defaults, ...values }, track: t, pattern: p };
-  const session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
+  const session = { origins:new WeakMap(), vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const r = await window.S88Spl.run(src, { song: () => ({}), here: () => here, lib: A.splHost.lib,
     has: () => false, check: () => [], exec: () => false, whyNot: () => 'Panels cannot run commands' }, session);
   if (id !== generation) return r;
@@ -259,8 +267,8 @@ A.runPanel = async src => {
   if (section!==sectionFor(t,p) || U.spl.src !== src || selected.join(',') !== A.notesSel().join(',') || t !== U.track || M.song.tracks[t]?.patterns[p] !== pat || A.patternIndex(t) !== p)
     return { ...r, ok: false, error: 'Pattern or script changed. Run again.' };
   source = src;
-  if (r.ok) try { current = {...readPanel(session.vars, t, p, pat, selected, order),section,only}; }
-  catch (e) { r.ok = false; r.error = String(/** @type {Error} */ (e).message); }
+  if (r.ok) try { current = {...readPanel(session.vars, t, p, pat, selected, order, session.origins),section,only}; }
+  catch (e) { r.ok = false; r.error = String(/** @type {Error} */ (e).message); r.line=/** @type {{line?:number}} */ (e).line; }
   U.spl.out = r.out.slice(-200); U.spl.err = r.error || ''; U.spl.line = r.line || 0; U.spl.ran = 0;
   return r;
 };

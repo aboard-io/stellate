@@ -342,6 +342,24 @@ module.exports = (H, assert) => {
         assert.throws(()=>A.checkControls([{kind:'keylights',label:'Keys',low,value}],false),/Start on C/);
     } finally { A.closePanel(); Object.assign(U.spl,saved); }
   };
+  T['design: SPL control errors identify the constructor, even inside a helper'] = async () => {
+    const saved={...U.spl}, song=json(M.song), history=Doc.history.length;
+    try {
+      H.page('notes');
+      const top='use "panels"\nlet title="Test"\n';
+      for (const [body,line,detail] of [
+        ['let panel=[\nslider("a","First",0,5,1),\nslider("a","Second",0,5,2)]',5,/Second.*distinct key.*"a"/],
+        ['def switches(bits)\n  return steps("gate","Gate",bits)\nend\nlet panel=[switches([1,2])]',4,/Gate.*zeroes or ones/],
+        ['let panel=[\nslider("n","Size",5,2,3)]',4,/Size.*minimum below/]
+      ]) {
+        U.spl.src=top+body;
+        const bad=await A.splRun(U.spl.src);
+        assert(!bad.ok); assert.match(bad.error,detail);
+        assert.strictEqual(bad.line,line); assert.strictEqual(U.spl.line,line);
+        assert(!A.scriptPanel()); assert.strictEqual(json(M.song),song); assert.strictEqual(Doc.history.length,history);
+      }
+    } finally { A.closePanel(); Object.assign(U.spl,saved); }
+  };
   T['design: SPL choices provide names, validate labels and follow a preset without editing the pattern'] = async () => {
     const saved={...U.spl}, song=M.song;
     try {

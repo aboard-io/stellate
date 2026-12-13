@@ -63,7 +63,8 @@ V.splField = (mode, saved, previous, preview) => {
   // The status text and gutter must always refer to the same revision.
   const issue = !parsed.ok ? parsed : face?.error ? face : current ? previous : undefined;
   const error = issue?.error || '', line = error ? issue?.line || 0 : 0;
-  const hint=mode==='script' && K.edit?.id===id ? A.splCallHint(src,K.edit.caret,mode) : '';
+  const runtimeError=parsed.ok && current && !!previous?.error;
+  const hint=!runtimeError && mode==='script' && K.edit?.id===id ? A.splCallHint(src,K.edit.caret,mode) : '';
   const message = (line ? 'LINE ' + line + ': ' : '') + error;
   /** @type {TextOpts} */
   const opts = {
@@ -72,9 +73,10 @@ V.splField = (mode, saved, previous, preview) => {
     get: () => saved, set: value => C.exec(cmd, { value }),
     code: {
       kinds: window.S88Spl.paint, inks, marks: line && !hint ? { [line]: 'rec' } : {},
-      hint:(value,caret)=>A.splCallHint(value,caret,mode),
+      hint:(value,caret)=>value===saved && previous?.error ? '' : A.splCallHint(value,caret,mode),
       inspect: value => {
         const check = A.splInspect(value, mode);
+        if (check.ok && value===saved && previous?.error) return {ok:false,line:previous.line,error:previous.error};
         return { ok: check.ok, line: check.line, error: check.error?.replace(/^NO (NAME|FUNCTION) \w+\. /, '') };
       }
     },

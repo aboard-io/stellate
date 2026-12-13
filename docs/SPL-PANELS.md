@@ -10,6 +10,20 @@ Choose **Tools** in Notes. Try a transformation and close it to return to the sa
 
 In Notes, open the view menu at the top left and choose **Tools**. Pick a tool or choose **Run open panel** for the script in Design. The heading shows whether the tool sees a selection or every note. Scroll down for the preview and listening buttons. Grey notes show the pattern, green notes show additions or new positions, and red notes will disappear. Close with **×** to discard a preview. Applying an edit or making a SUB takes one undo step.
 
+## Find a broken control
+
+In **Design → Script**, try this small panel.
+
+```spl
+use "panels"
+let title = "Switches"
+let panel = [
+  steps("gate", "Gate", [1, 0, 1, 0])
+]
+```
+
+Change the last zero to `2` and press **Run**. The editor names **Gate** and marks line 4, where you made the switches. A switch can be on (`1`) or off (`0`). Correct the value and press **Run** again. If you build a control inside a helper function, the mark takes you to the constructor inside that function. Picture controls use the same checks.
+
 ## Light up the keys
 
 Choose **Notes → Tools → Name the interval**. Count C, D, E, F. The fourth letter tells you why C to F♯ is a fourth. Choose **Spell as Gb4**. The count now reaches G, the fifth letter. The same two keys stay lit, six semitone steps apart.

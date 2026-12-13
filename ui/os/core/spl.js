@@ -835,6 +835,17 @@
         const sig = (d.lib || '') + '|' + (waits[f] ? 1 : 0) + (d.cs || []).map((/** @type {string} */ g) => waits[g] ? 1 : 0).join('');
         const memo = d.body.$js || (d.body.$js = new Map());
         let fn = memo.get(sig); if (!fn) { fn = makeJs(d.body, { top: false, ps: d.ps, lib: d.lib || null, again: false, waits: wf, async: !!waits[f] }); memo.set(sig, fn); }
+        // Preview sessions can locate maps returned by synchronous library
+        // constructors. Keep the shared compiled function and SPL data clean.
+        const origins=sess?.origins;
+        if (origins && d.lib && !waits[f]) {
+          const make=fn;
+          fn=(/** @type {any[]} */ ...args)=>{
+            const value=make(...args);
+            if (isMap(value)) origins.set(value,args[1]);
+            return value;
+          };
+        }
         R.F[f] = fn; return fn(...a);
       };
     }
