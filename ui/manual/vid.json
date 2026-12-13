@@ -27,6 +27,12 @@
       "cmds": ["vid.independent", "spl.open", "spl.picture", "spl.run"]
     },
     {
+      "name": "EDIT A SAVED PICTURE",
+      "where": "Scenes, beside the clip count",
+      "text": "In Script, open Pictures and preview Spiral. Choose Save Scene. In Video, open Scenes and pick Spiral. Choose Edit Scene, then switch Spiral off. The stripes close into rings. Update changes every clip that uses this scene. For just one clip, choose Make Independent in Sequence before you edit.",
+      "cmds": ["spl.savePicture", "spl.open", "vid.independent"]
+    },
+    {
       "name": "KEEP A GENERATOR",
       "where": "SEQUENCE, above the layers",
       "text": "Select a layer playing Plasma. Choose SAVE AS SCENE and name it at its entrance. On another layer, open the arrow beside its number and pick the scene marked COPY. On touch, use LAYER then SET SCENE. Slow the copy down. The saved scene keeps its speed. To use that version at a particular bar, choose SCENE AT BAR.",

@@ -161,7 +161,7 @@ type PixelDraft = PixelPlan & {
   src:string; base:Song; source:boolean; playing:boolean; frame?:PixelFrame; error:string; busy:boolean;
 }
 interface VidApi {
-  pixelFrame(s:Song, plan:PixelPlan, startFrame?:number): Promise<PixelFrame>;
+  pixelFrame(s:Song, plan:PixelPlan, startFrame?:number, saved?:VidGenerator): Promise<PixelFrame>;
   GENS: string[]; FONTS: string[]; CART: { name: string; first: number };
   isCartFace(f: string): boolean;
   facesIn(): string[];
@@ -255,6 +255,7 @@ interface VidApi {
   pictureAt(s: Song, ch: number, pos: number): VidChannel & {variation?:VidMangle; elapsed?:number};
   mangleText(q:Pick<VidCue,"mangle">):string;
   sceneChoice(s:Song,slot:number):{label:string;icon:string;hint:string}|null;
+  sceneBadge(sc:VidGenerator):{icon:string;hint:string};
   generatorName(s:Song,title:string):string;
   backdrop(s:Song,title:string):VidGenerator|undefined;
   backdrops: {label:string;tip?:string;hint:string;cmd:string;args:{backdrop:string};icon:string}[];

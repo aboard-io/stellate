@@ -73,6 +73,7 @@ vid.sceneChoice=(s,slot)=>{
   return clip ? {label:clip.name || 'PICTURE '+(slot+1),hint:'PAINT',icon:'pencil'} : null;
 };
 // The library does not depend on a scene having any clips in the sequence.
+vid.sceneBadge=sc=>sc.gen==='USER' ? {icon:'studyCode',hint:'SPL'} : {icon:'pVid',hint:sc.gen};
 vid.previewScenes=s=>{
   const items=/** @type {ReturnType<typeof vid.previewScenes>} */([]);
   for (const slot of A.motion.pictureSlots(s)) {
@@ -80,7 +81,7 @@ vid.previewScenes=s=>{
     if (choice) items.push({...choice,cmd:'vid.previewLoop',args:{slot}});
   }
   vid.of(s).generators?.forEach((sc,generator)=>items.push({
-    cmd:'vid.previewLoop',args:{generator},label:sc.name,icon:'pVid',hint:sc.gen
+    cmd:'vid.previewLoop',args:{generator},label:sc.name,...vid.sceneBadge(sc)
   }));
   return items;
 };
@@ -148,7 +149,7 @@ vid.sceneChoices=(s,ch,bar)=>{
     if (bar!=null) items.push({...item,cmd:'vid.place',args:{ch,bar,...item.args}});
     else {
       const saved=vid.of(s).generators?.[item.args.generator??-1];
-      const hint=saved ? (saved.variation?'COPY BASE':'COPY '+saved.gen) : item.hint;
+      const hint=saved ? (saved.variation?'COPY BASE':'COPY '+item.hint) : item.hint;
       items.push({...item,cmd:'vid.layer',args:{ch,...item.args},hint});
     }
   }

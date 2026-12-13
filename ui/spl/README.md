@@ -222,6 +222,10 @@ In Script, preview [Spiral](pictures/spiral.spl) and choose **Save Scene** (**Sa
 
 Each take keeps the preview’s settings, speed and seed. The two scenes share a design slot. Saving leaves the sequence alone. **Run** replaces the selected layer’s picture.
 
+To revise a take, open **Scenes**, pick its name and choose **Edit Scene**. Watch the clip count. **Update** changes every linked clip while keeping each clip’s timing, wipe and Mangle settings. For one clip, select it in Sequence and choose **Make Independent** first.
+
+Try changing the palette in the code. If another scene or layer shares the design, Stellate uses a free slot for the changed program. Adjusting the controls alone needs no extra slot.
+
 ### Follow a stripe around the centre
 
 Open [Spiral](pictures/spiral.spl) in Script and press **Preview**. Pause and follow a stripe around the centre. Where do you land after one turn? Switch **Spiral** off and trace it again. Now every point on the stripe is the same distance from the centre. In the graph, **DIST** draws those rings and **ANGLE** winds them into a spiral.

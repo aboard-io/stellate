@@ -1956,6 +1956,53 @@ module.exports = (H, assert) => {
       assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,count);
     } finally { V.setSong(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
   };
+  T['design: edit a saved SPL picture independently of its layer and other takes'] = async () => {
+    const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool, ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      C.exec('vid.seed',{ch:1,value:731}); C.exec('vid.speed',{ch:1,value:123});
+      await C.exec('spl.open',{name:'pictures/spiral',preview:true});
+      await C.exec('spl.picture',{playing:false}); await C.exec('spl.picture',{j:2,value:157});
+      const original=A.pixelDraft().frame;
+      original.advance(0); const sample=original.advance(90).slice();
+      C.exec('spl.savePicture',{}); C.exec('spl.savePicture',{});
+      C.exec('vid.seed',{ch:1,value:99}); C.exec('vid.speed',{ch:1,value:7});
+      H.page('vid'); C.exec('vid.view',{value:11});
+      C.exec('vid.place',{ch:1,bar:0,generator:1}); C.exec('vid.place',{ch:1,bar:2,generator:1});
+      C.exec('vid.join',{k:1,value:2,beats:2}); C.exec('vid.mangle',{k:1,mirror:1});
+      const before=V.clone(M.song); C.exec('spl.text',{value:''}); H.frames(2);
+      H.clickId('vid.tl.edit');
+      assert(await H.until(()=>A.pixelDraft()?.frame));
+      await C.exec('spl.picture',{playing:false}); H.frames(2);
+      assert(!H.hit('sp.pixel.channel') && !H.hit('sp.pixel.save') && !C.can('spl.savePicture',{}));
+      assert(H.texts.some(t=>t.s.includes('2 LINKED CLIPS'))); lints('Edit Spiral');
+      const frame=A.pixelDraft().frame;
+      frame.advance(0);
+      assert.strictEqual(frame.advance(90).findIndex((b,i)=>b!==sample[i]),-1,'seed and speed belong to the take');
+      await C.exec('spl.picture',{j:1,value:0}); await C.exec('spl.run');
+      assert.strictEqual(M.song.micro.length,1);
+      assert.deepStrictEqual(vid.of(M.song).generators.map(sc=>sc.k[1]),[255,0]);
+      assert.strictEqual(A.pixelPlan(U.spl.src).knobs[1],0);
+      const prior=V.clone(M.song);
+      C.exec('spl.text',{value:U.spl.src.replace('palette=2','palette=5')});
+      await C.exec('spl.picture',{}); await C.exec('spl.run');
+      assert.deepStrictEqual(M.song.micro.map(p=>p.graph.pal),[2,5]);
+      assert.deepStrictEqual(vid.of(M.song).generators.map(sc=>sc.prog),[0,1]);
+      assert.deepStrictEqual(vid.cues(M.song),before.video.cues);
+      assert.deepStrictEqual(vid.of(M.song).channels,before.video.channels);
+      for (const step of [0,32]) assert.strictEqual(vid.pictureAt(M.song,1,step).prog,1);
+      Doc.undo(); assert.deepStrictEqual(M.song,prior);
+      assert(!(await A.splRun(U.spl.src)).ok);
+      V.setSong(await H.L.songFromPNG(await H.L.songPNG('SPIRAL')));
+      await C.exec('spl.open',{name:'scenes/2'});
+      assert.strictEqual(A.pixelDraft().knobs[1],0);
+      C.exec('vid.independent',{k:1});
+      assert(!(await A.splRun(U.spl.src)).ok,'reopen when the links change');
+    } finally {
+      C.exec('spl.text',{value:''}); V.setSong(start); Object.assign(U.spl,saved); U.design.tool=tool; U.vid=ui; H.frames(1);
+    }
+  };
   T['design: save picture takes from Preview without replacing layers or cuts'] = async () => {
     const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool;
     try {

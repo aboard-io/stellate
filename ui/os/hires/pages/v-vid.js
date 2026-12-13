@@ -212,7 +212,7 @@ function sceneMenu() {
       first.set(q.generator,{ch:q.ch,k});
   });
   vid.of(s).generators?.forEach((sc,generator)=>{
-    if (first.has(generator)) items.push({label:sc.name,hint:sc.gen,icon:'pVid',cmd:'vid.findClip',args:first.get(generator)});
+    if (first.has(generator)) items.push({label:sc.name,...vid.sceneBadge(sc),cmd:'vid.findClip',args:first.get(generator)});
   });
   ma.scenes(s).forEach((/** @type {MotionScene|null} */ sc, /** @type {number} */ index)=>{
     if (!sc) return;
@@ -234,7 +234,7 @@ function scenePreview(x,y,w,h,s,scene) {
   const ma=window.S88App.motion, index=ma.slotScene(s,slot);
   const {ch,bar}=target, args={...source,ch,bar}, uses=vid.appearances(s,slot,generator);
   const name=scene.backdrop || saved?.name || choice?.label || 'SCENE';
-  panel(x,y,w,h,'PREVIEW  ·  '+(scene.backdrop?'BACKDROP':saved?.gen || choice?.hint || ''));
+  panel(x,y,w,h,'PREVIEW  ·  '+(scene.backdrop?'BACKDROP':saved?vid.sceneBadge(saved).hint:choice?.hint || ''));
   K.button('vid.try.close',x+w-26,y+3,20,18,{cmd:'vid.previewLoop',icon:'windowClose',label:'',tip:'Return to the sequence'});
   const edit=saved && generator!=null ? V.backdropButton(generator) : null;
   K.elide('vid.try.title',x+10,y+46,w-(edit?296:160),name,'ink','title');

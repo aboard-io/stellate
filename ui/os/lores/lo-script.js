@@ -129,7 +129,7 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
       const width=Math.min(128,Math.floor((r.h-72)*1.6),Math.floor((r.w-4)*0.42)), left=right-width;
       const body={x,y:y+28,w:left-x-3,h:r.h-30};
       const controls=draft?V.pixelSettings(draft):[];
-      const choose=!pixel.backdrop && !A.pixelEdit();
+      const choose=!pixel.backdrop && !A.pixelEdit() && !A.backdropEdit();
       if (choose) {
         body.h-=28;
         LO.btn('lo.sp.channel',x,r.y+r.h-27,controls.length?body.w-34:body.w,26,V.pixelChannel(pixel));

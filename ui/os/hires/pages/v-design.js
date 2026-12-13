@@ -697,7 +697,7 @@ function pixelPanel(plan,r) {
   const d=A.pixelDraft(), frame=d?.frame, x=r.x+4, w=r.w-8;
   let y=r.y+4;
   const edit=A.pixelEdit();
-  if (!edit && !plan.backdrop) {
+  if (!edit && !plan.backdrop && !A.backdropEdit()) {
     const save=frame && plan.program.kind==='GEN';
     K.button('sp.pixel.channel',x,y,save?w-106:w,23,V.pixelChannel(plan));
     if (save) K.button('sp.pixel.save',x+w-102,y,102,23,{cmd:'spl.savePicture',label:'SAVE SCENE'});
@@ -736,9 +736,9 @@ function pixelPanel(plan,r) {
     G.text(x,y+8,line,d?.error||U.spl.err?'rec':'ink','ui'); y+=15;
   }
   const action=edit ? edit.copy?'COPY':'UPDATE' : 'RUN';
-  const target=!edit && plan.program.kind==='GEN' ? ' REPLACES '+A.vid.chan(M.song,plan.ch).gen : '  >  LAYER '+((edit?.ch??plan.ch)+1);
+  const target=!edit && plan.program.kind==='GEN' ? ' REPLACES '+A.vid.pictureLabel(M.song,A.vid.chan(M.song,plan.ch)) : '  >  LAYER '+((edit?.ch??plan.ch)+1);
   const scope=links ? 'UPDATE  ·  '+links+(links===1?' LINKED CLIP':' LINKED CLIPS') : 'UPDATE SAVED SCENE';
-  K.label('sp.pixel.run',x,r.y+r.h-11,w,scene?scope:plan.backdrop?'RUN SAVES A NEW SCENE':action+target,'g4','small');
+  K.elide('sp.pixel.run',x,r.y+r.h-11,w,scene?scope:plan.backdrop?'RUN SAVES A NEW SCENE':action+target,'g4','small');
 }
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {SplField} field */
 function scriptSide(x, y, w, h, field) {
