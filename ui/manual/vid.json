@@ -15,6 +15,12 @@
       "cmds": ["vid.view", "vid.scenes", "vid.more", "vid.place", "vid.independent", "vid.layer"]
     },
     {
+      "name": "IN MIX",
+      "where": "Scenes, while previewing a picture",
+      "text": "Pick a scene. At first it plays alone. Choose a layer and bar, then turn on In Mix. Try a second bar. The preview shows the cut with the other layers, including opacity and any wipe at the entrance. If the picture disappears, check mute and solo. Place Scene keeps the cut. Close leaves the sequence alone.",
+      "cmds": ["vid.previewMix", "vid.previewLoop", "vid.place"]
+    },
+    {
       "name": "NEW TITLE",
       "where": "Scenes or the + in Sequence",
       "text": "Type a heading. Use / to start the second line. Try Font and Look, then scroll down to choose how the letters arrive. Save keeps the title in Scenes. Choose In Video (Video on touch) to try it at the selected bar. Choose Place Scene to keep it there. Edit Scene changes the words on every linked clip. A font marked OUT appears as Sans until you insert the cartridge or disk.",
@@ -262,7 +268,7 @@
       "steps": [
         "Put a moving picture on layer 2. In Scenes, choose New Title. On touch, tap + in Sequence first.",
         "Type EVENING/EDITION. Try Wide and News. Which face leaves more of the picture in view?",
-        "Set Look to Neon. Choose Save, then In Video. Select layer 1 and bar 1. Choose Place Scene.",
+        "Set Look to Neon. Choose Save, then In Video. Select layer 1 and bar 1. Turn on In Mix. Can you read both lines over the moving picture? Choose Place Scene.",
         "Place it again at bar 3. Select that clip and choose Make Independent, then Edit Scene.",
         "Change the first word to LATE and choose Update. Play from the start. Does the change land where you expected?"
       ]

@@ -250,7 +250,12 @@ function scenePreview(x,y,w,h,s,scene) {
   K.label('vid.try.uses',x+10,y+72,w-20,scene.backdrop?'Try another backdrop. Placing one saves it in Scenes.':uses.length?'Choose the clip count to find this scene in the sequence.':'This scene is saved. It has no clips in the sequence.','ink','ui');
   const variation=saved?.variation || vid.variation(s,slot);
   if (variation) K.elide('vid.try.mix',x+10,y+94,w-20,vid.mangleText({mangle:variation}),'g5','small');
-  K.elide('vid.try.tip',x+10,y+h-61,w-20,'Pick a layer number and a bar on the ruler. The preview keeps playing.','ink','ui');
+  const mix=!!vid.loopPreview()?.mix;
+  K.button('vid.try.inMix',x+10,y+h-76,104,24,{cmd:'vid.previewMix',label:'IN MIX',on:mix});
+  const hidden=vid.layerBlock(s,ch);
+  const hint=mix ? hidden?'Layer '+(ch+1)+(hidden.cmd==='vid.mute'?' is muted.':' is hidden by Solo.'):'Showing the proposed cut with the other layers.' :
+    'See the scene alone. Turn on In Mix to check it against the other layers.';
+  K.elide('vid.try.tip',x+124,y+h-64,w-134,hint,'ink','ui');
   const edge=vid.cues(s).find(q=>q.ch===ch && q.bar===bar && q.do!=='WORDS');
   const row=y+h-42;
   K.pick('vid.try.layer',x+10,row,116,26,{label:'LAYER',lw:50,opts:['1','2','3','4'],get:()=>target.ch,set:v=>{target.ch=v;}});
@@ -555,12 +560,12 @@ function timeline(x, y, w, h, s) {
     }
   } else if (over || loop) {
     const compact=end>vis;
-    const busy=destination?'SOLO '+Math.round(cost*100/budget)+'%':loads.map((v,i)=>v?'L'+(i+1)+' '+v+'%':'').filter(Boolean).join('  ');
+    const busy=destination?(loop?.mix?'MIX ':'SOLO ')+Math.round(cost*100/budget)+'%':loads.map((v,i)=>v?'L'+(i+1)+' '+v+'%':'').filter(Boolean).join('  ');
     const rate=loop?loop.fps:Math.round(meter?.rate || 0);
     const width=compact?90:infoW;
     const label=compact?rate+' FPS  '+Math.round(cost*100/budget)+'%':rate+' FPS   '+busy;
     K.elide('vid.tl.cost',infoX,fy+9,width,label,over?'amber':'g12','small');
-    K.region(infoX,fy,width,18,{id:'vid.tl.load',tip:destination?'Peak cost of this scene alone':(loop?'Peak':'Frame')+' cost '+Math.round(cost*100/budget)+'%. '+detail+'. Shared scenes count on their first layer.'});
+    K.region(infoX,fy,width,18,{id:'vid.tl.load',tip:destination?(loop?.mix?'Peak cost with all layers':'Peak cost of this scene alone'):(loop?'Peak':'Frame')+' cost '+Math.round(cost*100/budget)+'%. '+detail+'. Shared scenes count on their first layer.'});
   } else if (end <= vis) K.elide('vid.tl.how',infoX,fy+9,infoW,vid.layerBlock(s,selected)?.label ||
     (preview!=null?'Preview pauses Smear and Stutter.':'Dots trim. Amber tabs dissolve.'),'g12','small');
   const inset=over || loop ? 94 : 0;

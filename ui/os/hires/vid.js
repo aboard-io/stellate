@@ -578,7 +578,7 @@ function trialWindow(s,q,step,fps) {
   const end=Math.min(room,Math.max(Math.min(16,cap),turn<room?turn+4:0));
   return {start:q.bar*16+Math.max(0,end-cap),length:Math.min(end,cap)};
 }
-vid.startPreview=(scene,trial)=>{
+vid.startPreview=(scene,trial,mix=!!loop?.mix)=>{
   const s=M.song, ui=vid.ui(), q=scene ? undefined : vid.cues(s)[ui.cue];
   const fps=vid.of(s).fps===25?25:30, step=(s.bpm || 120)/(15*fps);
   const length=q?.join?Math.min(q.beats,vid.joinLimit(s,q))*4:q?.do.startsWith('WIPE')?q.beats*4:0;
@@ -593,6 +593,23 @@ vid.startPreview=(scene,trial)=>{
     loop.draft={...s,video};
   }
   if (scene) {
+    const pick=vid.cues(s)[ui.cue];
+    const cursor=Math.floor((ui.scrub??0)/16);
+    const ch=U.lo?.on?ui.sel:pick?.ch??ui.sel;
+    const bar=U.lo?.on && V.lo?.viewOf('vid')==='sequence'?cursor:pick?.bar??cursor;
+    loop.scene={...scene,target:destination || {ch,bar:Math.min(999,bar)}};
+    if (mix) {
+      const draft=vid.previewPlacement(s,loop.scene);
+      if (draft && loop.scene.target) {
+        loop.mix={...loop.scene.target};
+        loop.start=loop.mix.bar*16;
+        const block=vid.layerBlock(draft,loop.mix.ch);
+        if (U.lo?.on && block) Host.say('Layer '+(loop.mix.ch+1)+' '+block.label.toLowerCase());
+        loop.draft=draft;
+        return;
+      }
+      Host.say('Showing the scene alone. Choose a bar where it can be placed.');
+    }
     // Use the ordinary cue renderer on a private layer. Keep the artwork,
     // program bank and video size, leaving the real mix and ruler untouched.
     const video=vid.whole(s);
@@ -600,15 +617,11 @@ vid.startPreview=(scene,trial)=>{
     Object.assign(video.channels[0],{solo:1,blend:'ADD'});
     const draft=scene.backdrop && vid.backdrop(s,scene.backdrop);
     if (draft) video.generators=[draft];
-    const picture=draft?{generator:0}:scene;
+    const {target,...source}=scene;
+    const picture=draft?{generator:0}:source;
     video.cues=[{...picture,ch:0,bar:0,do:'CUT IN',wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0}];
     video.kara={on:0,t:-1,bars:1};
     video.master={...vid.defMaster(),aa:vid.master(s).aa};
-    const pick=vid.cues(s)[ui.cue];
-    const cursor=Math.floor((ui.scrub??0)/16);
-    const ch=U.lo?.on?ui.sel:pick?.ch??ui.sel;
-    const bar=U.lo?.on && V.lo?.viewOf('vid')==='sequence'?cursor:pick?.bar??cursor;
-    loop.scene={...scene,target:destination?{...destination}:{ch,bar:Math.min(999,bar)}};
     loop.draft={...s,video};
   }
 };
@@ -647,6 +660,11 @@ vid.pump = (/** @type {number} */ now) => {
   if (!on()) return 0;
   if (loop && (loop.song!==M.song || loop.cue!==vid.ui().cue || playing() || vid.override ||
       U.page!=='vid' || vid.VIEWS[vid.ui().view]!=='TIMELINE' || (U.lo?.on && !touchPreview(loop)))) vid.stopPreview();
+  // Number fields and the ruler both edit the same destination. Rebuild
+  // once per display frame even if the pointer moved several times.
+  const target=loop?.scene?.target;
+  if (loop?.mix && target && (target.ch!==loop.mix.ch || target.bar!==loop.mix.bar))
+    vid.startPreview(loop.scene);
   if (loop) return pumpPreview(now);
   const fps = vid.of(M.song).fps === 25 ? 25 : 30;
   if (!t0 || fps !== fpsNow) { t0 = now; ticks = 0; return vid.step(1); }

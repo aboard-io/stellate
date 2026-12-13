@@ -649,9 +649,13 @@ module.exports = (H, assert) => {
         V.undo(); H.frames(2); assert.deepStrictEqual(M.song,before);
         tapId('lo.seq.new'); row('BLUE HOUR'); H.frames(2);
         assert.strictEqual(hit('lo.try.place').args.ch,2);
+        tapId('lo.try.inMix'); H.frames(2);
+        assert.deepStrictEqual(vid.loopPreview().mix,{ch:2,bar:2});
         tapId('lo.try.bar'); tapId('lo.np.5'); tapId('lo.np.OK');
         tapId('lo.try.name'); row('BLUE HOUR'); H.frames(2);
         assert.strictEqual(hit('lo.try.place').args.bar,4);
+        assert.deepStrictEqual(vid.loopPreview().mix,{ch:2,bar:4});
+        tapId('lo.try.inMix'); assert(!vid.loopPreview().mix);
         tapId('lo.try.close'); H.frames(2);
         assert.deepStrictEqual(M.song,before);
         tapId('lo.seq.new'); row('BLUE HOUR'); H.frames(2);

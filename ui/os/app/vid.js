@@ -41,6 +41,46 @@ function placement(s,ch,bar) {
   const opening=!edges.length && bar>0 && !layer.mute && layer.fader>0;
   return {edge,opening,room:cues.length+(edge?0:1)+(opening?1:0)<=vid.MAX_CUES};
 }
+/** @param {Song} s @param {CommandArgs} a */
+function canPlace(s,a) {
+  if (!Number.isInteger(a.ch) || !Number.isInteger(a.bar) || a.ch<0 || a.ch>3 || a.bar<0 || a.bar>999 || a.slot< -1) return false;
+  const {edge,room}=placement(s,a.ch,a.bar);
+  return room && (!edge || edge.do==='CUT OUT' || /IN$/.test(edge.do)) &&
+    (a.backdrop!=null ? a.slot==null && a.generator==null && !!vid.backdrop(s,a.backdrop) :
+     a.generator!=null ? a.slot==null && !!vid.of(s).generators?.[a.generator] :
+      a.slot!=null && (a.slot===-1 || !!vid.clips(s)[a.slot] || A.motion.slotScene(s,a.slot)>=0));
+}
+// Build exactly the same cuts, variation and layer visibility for a
+// private preview and a real placement. Only Place moves the ruler.
+/** @param {Song} s @param {CommandArgs} a */
+function planPlacement(s,a) {
+  const {edge,opening}=placement(s,a.ch,a.bar), cues=vid.cues(s).slice();
+  const cut={ch:a.ch,do:'CUT IN',wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0};
+  if (opening) cues.push({...cut,bar:0});
+  const q=/** @type {VidCue} */ ({...(edge && edge.do!=='CUT OUT'?edge:cut),bar:a.bar,slot:a.slot??-1});
+  const scene=a.backdrop!=null && vid.backdrop(s,a.backdrop);
+  const saved=vid.of(s).generators || [];
+  if (scene || a.generator!=null) {
+    q.generator=scene?saved.length:a.generator;
+    if (edge?.generator!==q.generator) delete q.mangle;
+  } else {
+    if ((edge?.generator??-1)>=0) delete q.mangle;
+    delete q.generator;
+  }
+  if (edge && vid.cueSlot(s,edge)!==vid.cueSlot(s,q) && vid.variation(s,vid.cueSlot(s,q))) delete q.mangle;
+  if (edge) cues[cues.indexOf(edge)]=q; else cues.push(q);
+  cues.sort((x,y)=>x.bar-y.bar || x.ch-y.ch);
+  const place=vid.setOps(s,['cues'],cues);
+  const ops=scene?vid.then(s,place,t=>vid.setOps(t,['generators'],[...saved,scene])):place;
+  return {cue:cues.indexOf(q),ops:edge ? ops : vid.then(s,ops,t=>vid.showOps(t,a.ch,s))};
+}
+vid.previewPlacement=(s,scene)=>{
+  const {target,...picture}=scene;
+  if (!target) return null;
+  const args={...picture,...target};
+  if (!canPlace(s,args)) return null;
+  return window.S88Ops.applyAll(s,planPlacement(s,args).ops);
+};
 // A default picture can be on air before the first exit. Only make an
 // entrance there when the layer doesn't already have a bar-zero edge.
 /** @param {Song} s @param {number} ch */
@@ -333,6 +373,14 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     get: c => vid.of(c.s).fps === 25 ? 1 : 0, gen: (c, r) => ({ value: rnd(r, 2) }), run: (c, a) => vid.fpsOps(c.s, vid.FPS[(a.value | 0) ? 1 : 0]) },
   { id: 'vid.wide', args: { value: 'int' }, label: 'PICTURE SIZE', noIcon: 'a choice', tip: '320 by 200, or WIDE 384 by 216. WIDE takes STUTTER\'s memory',
     get: c => vid.of(c.s).wide ? 1 : 0, gen: (c, r) => ({ value: rnd(r, 2) }), run: (c, a) => vid.setOps(c.s, ['wide'], (a.value | 0) ? 1 : 0) },
+  { id:'vid.previewMix',args:{},label:'IN MIX',icon:'pMix',
+    tip:'Try this scene with all layers at the chosen bar. Switch off to see it alone.',
+    on:()=>!!vid.loopPreview()?.mix,
+    when:()=>!!vid.loopPreview()?.scene && !vid.playing(),whyNot:'Preview a scene in Video first',
+    gen:()=>null,run:()=>{
+      const job=vid.loopPreview();
+      if (job?.scene) vid.startPreview(job.scene,undefined,!job.mix);
+    } },
   { id:'vid.previewLoop',args:{backdrop:'str?',slot:'int?',generator:'int?',k:'int?',value:'int?',before:'int?'},label:'CACHE PREVIEW',icon:'loop',
     tip:(c,a)=>a.k!=null ? 'Compare this change in the sequence before applying it' : a.backdrop!=null || a.generator!=null || a.slot!=null ? 'Preview this scene alone without placing it' :
       'Loop up to four seconds from the selected cut or ruler.',
@@ -484,39 +532,14 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     } },
   { id:'vid.place',args:{backdrop:'str?',ch:'int',bar:'int',slot:'int?',generator:'int?' },label:'PLACE SCENE',icon:'filmMotion',
     tip:(c,a)=>'Start this picture on layer '+(a.ch+1)+' at bar '+(a.bar+1),
-    when:(c,a)=>{
-      if (a.ch<0 || a.ch>3 || a.bar<0 || a.bar>999 || a.slot< -1) return false;
-      const {edge,room}=placement(c.s,a.ch,a.bar);
-      return room && (!edge || edge.do==='CUT OUT' || /IN$/.test(edge.do)) &&
-        (a.backdrop!=null ? a.slot==null && a.generator==null && !!vid.backdrop(c.s,a.backdrop) :
-         a.generator!=null ? a.slot==null && !!vid.of(c.s).generators?.[a.generator] :
-          a.slot!=null && (a.slot===-1 || !!vid.clips(c.s)[a.slot] || A.motion.slotScene(c.s,a.slot)>=0));
-    },
+    when:(c,a)=>canPlace(c.s,a),
     whyNot:(c,a)=>!placement(c.s,a.ch,a.bar).room?'The cue list is full':'Choose a picture and a bar without a wipe out',
     gen:()=>({ch:0,bar:0,slot:-1}),
     run:(c,a)=>{
-      const {edge,opening}=placement(c.s,a.ch,a.bar), cues=vid.cues(c.s).slice();
-      const cut={ch:a.ch,do:'CUT IN',wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0};
-      if (opening) cues.push({...cut,bar:0});
-      const q=/** @type {VidCue} */ ({...(edge && edge.do!=='CUT OUT'?edge:cut),bar:a.bar,slot:a.slot??-1});
-      const scene=a.backdrop!=null && vid.backdrop(c.s,a.backdrop);
-      const saved=vid.of(c.s).generators || [];
-      if (scene || a.generator!=null) {
-        q.generator=scene?saved.length:a.generator;
-        if (edge?.generator!==q.generator) delete q.mangle;
-      } else {
-        if ((edge?.generator??-1)>=0) delete q.mangle;
-        delete q.generator;
-      }
-      if (edge && vid.cueSlot(c.s,edge)!==vid.cueSlot(c.s,q) && vid.variation(c.s,vid.cueSlot(c.s,q))) delete q.mangle;
-      if (edge) cues[cues.indexOf(edge)]=q; else cues.push(q);
-      cues.sort((x,y)=>x.bar-y.bar || x.ch-y.ch);
-      const ui=vid.ui();
-      ui.sel=a.ch; ui.cue=cues.indexOf(q);
+      const {cue,ops}=planPlacement(c.s,a), ui=vid.ui();
+      ui.sel=a.ch; ui.cue=cue;
       if (!vid.playing()) ui.scrub=a.bar*16;
-      const place=vid.setOps(c.s,['cues'],cues);
-      const ops=scene?vid.then(c.s,place,t=>vid.setOps(t,['generators'],[...saved,scene])):place;
-      return edge ? ops : vid.then(c.s,ops,t=>vid.showOps(t,a.ch,c.s));
+      return ops;
     } },
   { id:'vid.layer',args:{ch:'int',slot:'int?',generator:'int?'},label:'LAYER DEFAULT',icon:'filmMotion',
     tip:(c,a)=>a.generator!=null ? 'Copy the settings to layer '+(a.ch+1)+'. The saved scene stays unchanged.' :

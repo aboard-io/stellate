@@ -354,7 +354,7 @@ function blocksRows() {
 const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
   ['sequence','SEQUENCE',()=>[],['vid.scrub','vid.place','vid.sel','vid.join','vid.mangle']],
   ['pic', 'PICTURE', () => [], ['vid.full', 'vid.fader', 'vid.mute', 'vid.solo', 'vid.sel']],
-  ['chan', 'LAYER', channelRows, ['vid.previewLoop','vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
+  ['chan', 'LAYER', channelRows, ['vid.previewLoop','vid.previewMix','vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
     'motion.layer', 'vid.from', 'vid.env', 'vid.level', 'vid.trig', 'vid.a', 'vid.d', 'vid.s', 'vid.r']],
   ['setup', 'SETUP', setupRows, ['vid.fps', 'vid.wide', 'vid.screen', 'vid.aa', 'vid.pulse', 'vid.depth', 'vid.trails', 'vid.echo', 'vid.echoMix', 'vid.scan', 'vid.cart', 'vid.disk', 'vid.kara', 'vid.karaBars', 'vid.karaFrom', 'vid.karaSing', 'vid.render']],
   ['clips', 'CLIPS', clipsRows, ['vid.clipPick', 'vid.clipImport', 'vid.clipTest', 'vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence']],
@@ -484,7 +484,7 @@ function clipTrial(b,trial) {
   LO.btn('lo.trial.apply',x+half+2,y+81,half,26,{cmd:'vid.mangle',args:pair?{k,...trial.args}:{k,value},label:'APPLY',primary:true,icon:null});
 }
 /** @param {Rect} b @param {VidPreviewScene} scene */
-function soloScene(b,scene) {
+function previewScene(b,scene) {
   const {target,...source}=scene;
   if (!target) return;
   const {ch,bar}=target, saved=vid.of(M.song).generators?.[scene.generator??-1];
@@ -532,7 +532,8 @@ LO.add({ key: 'vid', name: 'VID', icon: 'pVid', tab: 'more', hi: 'vid', tip: 'Ma
     const v = LO.viewOf('vid'), V0 = VIEWS.find(q => q[0] === v) || VIEWS[0];
     LO.btn('lo.back', r.x + 2, r.y + 1, 28, 26, { cmd: 'lo.card', args: { card: '' }, label: '' });
     const preview=vid.loopPreview();
-    if (v==='sequence' && !preview?.scene) LO.btn('lo.seq.solo',r.x+32,r.y+1,68,26,{cmd:'vid.solo',args:{ch:vid.ui().sel},label:'SOLO',icon:'vidSolo'});
+    if (preview?.scene) LO.btn('lo.try.inMix',r.x+32,r.y+1,68,26,{cmd:'vid.previewMix',label:'IN MIX',icon:null,on:!!preview.mix});
+    else if (v==='sequence') LO.btn('lo.seq.solo',r.x+32,r.y+1,68,26,{cmd:'vid.solo',args:{ch:vid.ui().sel},label:'SOLO',icon:'vidSolo'});
     else { G.icon('pVid', r.x + 34, r.y + 6, 'ink', 'amber', 16); LO.title(r.x + 54, r.y + 14, 44, 'VID'); }
     const tool = v === 'paint' ? A.paint.toolOf(A.paint.ui().tool) : null;
     const toolW = v==='sequence' && !preview ? 74 : tool ? Math.floor((r.w - 104) / 2) : 0;
@@ -547,7 +548,7 @@ LO.add({ key: 'vid', name: 'VID', icon: 'pVid', tab: 'more', hi: 'vid', tip: 'Ma
       const trial=vid.loopPreview()?.trial;
       if (trial && v!=='chan') { clipTrial(b,trial); return; }
       const scene=vid.loopPreview()?.scene;
-      if (scene && v!=='cues') { soloScene(b,scene); return; }
+      if (scene && v!=='cues') { previewScene(b,scene); return; }
     }
     if (v==='sequence') return sequence(b);
     if (V0[0] === 'pic' && b.h < 260) { // (on its side: the picture on the left, a tap on it FULL SCREEN; the channels on the right)

@@ -139,7 +139,7 @@ interface VidFile { name: string; base64: string }
 /** the chip's frame cost, and the frame rate it makes (vid.meter) */
 interface VidPreviewScene { backdrop?:string; slot?:number; generator?:number; target?:{ch:number;bar:number} }
 interface VidTrial { args:CommandArgs; k:number; value:number; next:VidCue; before:boolean }
-interface VidLoopPreview { trial?:VidTrial; scene?:VidPreviewScene; sampling?:boolean; at:number; count:number; total:number; fps:number; start:number; step:number; peak:number; layers:number[] }
+interface VidLoopPreview { mix?:{ch:number;bar:number}; trial?:VidTrial; scene?:VidPreviewScene; sampling?:boolean; at:number; count:number; total:number; fps:number; start:number; step:number; peak:number; layers:number[] }
 interface VidMeter { cost:number; layers?:number[]; fps: number; rate: number; next: number; budget: number; [k: string]: unknown }
 /** the VSE-88 (A.vid): the song's video and the chip's driver (os/app/video.js; the chip's part os/hires/vid.js) */
 interface PixelFrame { readonly position:number; testCard?:boolean; compare?(bypass:boolean):PixelFrame; advance(now:number):Uint8Array|null; w:number; h:number; rgba:Uint8Array; cost:number; budget:number }
@@ -311,7 +311,8 @@ interface VidApi {
   background(now: number): number;
   meter(): VidMeter | null;
   loopPreview(): VidLoopPreview | null;
-  startPreview(scene?:VidPreviewScene,trial?:VidTrial):void;
+  previewPlacement(s:Song,scene:VidPreviewScene):Song|null;
+  startPreview(scene?:VidPreviewScene,trial?:VidTrial,mix?:boolean):void;
   previewScenes(s:Song):{cmd:string;args:CommandArgs;label:string;hint?:string;icon:string}[];
   stopPreview():void;
   syncPreview():void;

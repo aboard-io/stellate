@@ -133,6 +133,7 @@
 - [x] Preview effect routing during a drag, preserve the chosen order with Reverb Last and put the selected feed under the touch chain. Teach TO MIX and FEED with an echo into a hall.
 - [x] Label the stereo meter on both displays. Check silence, cancellation and RIVER during playback. Draw polarity, mono and delay compensation at 12 and 24 pixels. Put Keep beside Mix A and Mix B.
 - [ ] Continue the icon review across the remaining families, including the note tools, mixer, effects and video tools. Check every size on its actual button, selected, disabled and playing. Keep the glossary and artwork in sync.
+- [x] Compare a scene alone and in the sequence before placement on desktop and touch. Verify the proposed title, wipe replacement and backdrop against 18 frames after placement at 25 and 30 fps.
 - [ ] Review each screen at playing size. Make the score and picture easy to read, keep controls consistent and remove ambiguous labels. Check both displays, keyboard, pointer and touch.
 - [x] Show voice envelopes and separate insert input, insert output and track levels in Design. Check [pass-through, zero gain, bypass and silence](../tests/insert-levels.test.mjs) and [stale readings](../tests/ui/audition.js).
 

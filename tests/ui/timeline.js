@@ -426,6 +426,75 @@ module.exports = (H, assert) => {
       V.undo(); assert.deepStrictEqual(M.song,original);
     } finally { vid.stopPreview(); V.setSong(start); H.U.vid=ui; Object.assign(A.paint.ui(),paint); H.frames(2); }
   };
+  T['timeline: In Mix respects mute and declines an occupied wipe exit'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load();
+      C.exec('vid.view',{value:11}); C.exec('vid.mute',{ch:0});
+      C.exec('vid.cueAdd',{ch:0,bar:3,do:'WIPE OUT',wipe:1});
+      C.exec('vid.scrub',{step:0}); vid.step(4);
+      const expected=Buffer.from(vid.rgba()), before=V.clone(M.song);
+      C.exec('vid.previewLoop',{backdrop:'SNOWFALL'});
+      const target=vid.loopPreview().scene.target;
+      target.ch=0; target.bar=0;
+      C.exec('vid.previewMix',{});
+      const job=vid.loopPreview(); assert(job.mix);
+      for (let i=0;i<150 && job.count<job.total;i++) vid.pump(10000+i);
+      assert.strictEqual(job.count,job.total); vid.pump(job.since);
+      assert(expected.equals(vid.rgba()));
+      target.bar=3; vid.pump(12000);
+      assert(!vid.loopPreview().mix);
+      assert.strictEqual(vid.loopPreview().scene.backdrop,'SNOWFALL');
+      assert(!C.when('vid.place',{ch:0,bar:3,backdrop:'SNOWFALL'}));
+      assert.deepStrictEqual(M.song,before);
+    } finally { vid.stopPreview(); V.setSong(start); H.U.vid=ui; H.frames(2); }
+  };
+  T['timeline: In Mix matches placing a title, replacing a wipe and adding a backdrop'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, Doc=window.S88Doc;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      C.exec('vid.view',{value:11});
+      C.exec('vid.title',{text:'NIGHT WATCH',font:'WIDE',look:'CHROME',speed:64,knobs:[1]});
+      C.exec('vid.title',{text:'NEWS',font:'NEWS',look:'NEON',speed:64,knobs:[1]});
+      C.exec('vid.fader',{ch:0,value:180});
+      C.exec('vid.place',{ch:0,bar:0,generator:1}); C.exec('vid.place',{ch:0,bar:2,generator:1});
+      C.exec('vid.join',{k:1,value:2,beats:2}); C.exec('vid.cueWipe',{k:1,value:5});
+      const frame=i=>{
+        const job=vid.loopPreview();
+        for (let n=0;n<160 && job.count<job.total;n++) vid.pump(10000+n);
+        assert.strictEqual(job.count,job.total);
+        vid.pump(job.since+15000*i/job.fps);
+        return Buffer.from(vid.rgba());
+      };
+      for (const wide of [0,1]) {
+        // At both frame rates, 15 frames span exactly four ruler steps.
+        C.exec('vid.wide',{value:wide}); C.exec('vid.fps',{value:wide});
+        C.exec('song.bpm',{value:wide?100:120});
+        for (const args of [{generator:0,ch:0,bar:1},{generator:0,ch:0,bar:2},{backdrop:'SNOWFALL',ch:1,bar:3}]) {
+          const {ch,bar,...source}=args;
+          const before=V.clone(M.song), count=Doc.history.length;
+          C.exec('vid.previewLoop',source); H.frames(2);
+          const alone=frame(1);
+          H.clickId('vid.try.inMix'); H.frames(2);
+          const target=vid.loopPreview().scene.target;
+          target.ch=ch; target.bar=bar; vid.pump(9000);
+          assert.deepStrictEqual(vid.loopPreview().mix,{ch,bar});
+          const proposed=[0,1,2].map(frame);
+          assert(!alone.equals(proposed[1]));
+          assert.deepStrictEqual(M.song,before); assert.strictEqual(Doc.history.length,count);
+          H.frames(2); H.clickId('vid.try.place'); H.frames(2);
+          assert.strictEqual(Doc.history.length,count+1);
+          for (const i of [0,1,2]) {
+            C.exec('vid.scrub',{step:bar*16+4*i}); vid.step(4);
+            assert(proposed[i].equals(vid.rgba()),'width '+wide+' bar '+bar+' frame '+i);
+          }
+          V.undo(); assert.deepStrictEqual(M.song,before);
+        }
+      }
+    } finally { vid.stopPreview(); V.setSong(start); H.U.vid=ui; H.frames(2); }
+  };
   T['timeline: isolated Motion, 3D and saved SPL previews match the placed frames'] = async () => {
     const A=window.S88App, ma=A.motion, start=V.clone(M.song), ui={...vid.ui()}, cursor={...ma.ui()};
     const spl={...H.U.spl}, tool=H.U.design.tool;
