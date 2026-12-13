@@ -1,5 +1,5 @@
 # Turn one note into a little rhythm. The first switch keeps the original.
-# @icon mg:ECHO
+# @icon noteRipple
 use "panels"
 let title = "Ripple"
 let taps = steps("taps", "Original and three echoes", [1, 1, 0, 1])

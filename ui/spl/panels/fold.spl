@@ -1,5 +1,5 @@
 # Reflect high notes across a movable pitch. Let the low notes hold steady.
-# @icon flip
+# @icon noteFold
 # @pitched
 use "panels"
 let title = "Fold the melody"

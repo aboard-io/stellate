@@ -98,6 +98,12 @@ export function usage(G) {
       if (/MODE_ICON =|const ICON = |FX_ICON|MANGLE_ICON/.test(line)) for (const s of lits(line)) add(s, base + ' table');
     });
   }
+  // Use the same metadata as the menus. A program may be the only place
+  // where an icon is named, including programs added by a contributor.
+  const catalog = { window: { S88App: {} } };
+  vm.runInNewContext(fs.readFileSync(path.join(UI, 'os/app/spl-catalog.js'), 'utf8'), catalog);
+  for (const [program, info] of Object.entries(catalog.window.S88App.splMetadata))
+    if (info.icon) add(info.icon, program + '.spl');
   // kit.js draws these itself
   add('caret', 'menu button (kit)'); add('up', 'list scroll (kit)'); add('down', 'list scroll (kit)'); add('gear', 'dialog title (kit)');
   return new Map([...use].map(([k, v]) => [k, [...v]]));

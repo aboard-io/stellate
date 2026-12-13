@@ -291,6 +291,7 @@ A.showTouchPanel = () => {
   delete U.lo.scr['lo.n.panel.'+view.title];
 };
 const tools = A.panelTools;
+let toolRequest=0;
 A.panelItems = () => {
   /** @type {MenuItem[]} */ const items = [];
   if (A.hasPanel()) items.push({ cmd: 'spl.panel', label: 'Run open panel', icon: 'play' });
@@ -300,20 +301,23 @@ A.panelItems = () => {
 };
 
 C.defs('global', [
-  { id: 'spl.tools', args: { open: 'fn?' }, label: 'SPL', icon: 'shText', tip: 'Choose a musical tool for selected notes or the whole pattern',
+  { id: 'spl.tools', args: { open: 'fn?' }, label: 'TOOLS', icon: 'shText', tip: 'Choose a musical tool for selected notes or the whole pattern',
     gen: () => ({}), run: (c,a) => { if (a.open) a.open(); } },
   { id: 'spl.tool', args: { name: 'str' }, label: 'OPEN PANEL', icon: 'shText', tip: 'Open a tool in Script and preview it in Notes',
     when: (c,a) => tools.some(o => o.name === a.name && (!c.drum || !o.pitched)), whyNot: 'Choose a pitched track',
     gen: () => ({ name: 'drift' }),
     run: (c,a) => {
+      const original=U.spl.src, title=tools.find(o=>o.name===a.name)?.label || a.name;
       const open = async () => {
-        const o = await A.splOpen('panels/' + a.name);
+        const id=++toolRequest;
+        const o = await A.splOpen('panels/' + a.name,()=>id===toolRequest && U.spl.src===original);
+        if (id!==toolRequest || (!o.ok && U.spl.src!==original)) return;
         if (!o.ok || !A.hasPanel()) { window.S88Host.say('Could not open that panel'); return; }
         const r = await A.splRun(o.src);
         if (!r.ok) window.S88Host.say(r.error || 'Check the panel');
       };
-      if (!U.spl.src.trim()) return open();
-      window.S88Host.confirm({ title: 'OPEN PANEL', text: 'Replace the script in Design with ' + a.name + '? Your notes stay as they are.', ok: 'OPEN' }, () => { void open(); });
+      if (!original.trim() || A.factoryPanelOpen()) return open();
+      window.S88Host.confirm({ title: 'OPEN TOOL', text: 'Replace the script in Design with ' + title + '? Your notes stay as they are.', ok: 'OPEN' }, () => { void open(); });
     } },
   { id: 'spl.compare', args: { action: 'str', i: 'int?' }, label: 'COMPARE', noIcon: 'variation choices',
     tip: 'Compare the saved SUB with the new variations', gen: () => ({ action: 'saved' }),

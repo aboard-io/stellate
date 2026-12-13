@@ -107,7 +107,7 @@ export const icons = {
       'mm......mm']).outline() },
   fold: { is: 'an accordion, its bellows pressed shut: fold the rows away',
     12: P => { P.rect(1, 1, 2, 10, 'r').rect(9, 1, 2, 10, 'r'); for (let x = 3; x < 9; ++x) P.rect(x, 2, 1, 8, x % 2 ? 'W' : 'S'); return P.outline(); },
-    24: P => { P.rect(2, 2, 4, 20, 'r').rect(18, 2, 4, 20, 'r'); for (let x = 6; x < 18; ++x) P.rect(x, 4, 1, 16, x % 2 ? 'S' : 'W'); return P.outline().rect(3, 3, 1, 6, 'W').rect(19, 3, 1, 6, 'W'); } },
+    24: P => { P.rect(2, 3, 4, 18, 'r').rect(18, 3, 4, 18, 'r'); for (let x = 6; x < 18; ++x) P.rect(x, 6, 1, 12, x % 2 ? 'S' : 'W'); return P.outline().rect(3, 4, 1, 6, 'W').rect(19, 4, 1, 6, 'W'); } },
   accent: { is: 'the accent mark: play it harder', lint: { weight: 'a chevron is two strokes and the air between them' },
     12: P => P.bits(1, 2, [
       'oooo......',

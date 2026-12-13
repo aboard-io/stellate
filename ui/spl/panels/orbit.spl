@@ -1,5 +1,5 @@
 # Pass pitches around a circle. Leave the rhythm where it is.
-# @icon loop
+# @icon noteOrbit
 # @pitched
 use "panels"
 let title = "Pitch orbit"

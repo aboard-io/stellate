@@ -608,11 +608,14 @@ function notePanel(r) {
   const rows=/** @type {LoRow[]} */ ([]);
   if (!view) {
     LO.btn('lo.n.source',x+74,y,w-74,26,{cmd:'lo.card',args:{card:'script'},label:'OPEN SCRIPT',icon:'shText'});
-    rows.push({text:U.spl.err || 'Choose a tool. Try it before keeping the changes.'});
-    for (const item of app.panelItems()) {
-      if (!item.cmd || item.cmd==='go.design') continue;
-      rows.push({btn:{cmd:item.cmd,args:item.args,label:item.label,icon:item.icon,tip:item.tip,align:'left'}});
-    }
+    const count=app.notesSel().length;
+    rows.push({text:U.spl.err || (count ? 'Try on '+count+' selected '+(count===1?'note':'notes') : 'Try on the whole pattern')});
+    /** @type {LoCell[]} */
+    const buttons=app.panelItems().filter(item=>item.cmd && item.cmd!=='go.design').map(item=>({
+      btn:{cmd:item.cmd,args:item.args,label:item.label,icon:item.icon,tip:item.tip,align:'left'}
+    }));
+    const cols=w>=300 ? 2 : 1;
+    for (let i=0;i<buttons.length;i+=cols) rows.push({row:buttons.slice(i,i+cols)});
     LO.form('lo.n.tools',body,rows,{pair:false});
     return;
   }
@@ -620,7 +623,10 @@ function notePanel(r) {
   if (choices.length) rows.push({row:choices.map(btn=>({btn}))});
   const scope=(view.selection ? app.notesSel().length+' SELECTED' : 'ALL NOTES')+
     (choices.length?' · '+(view.only?'SEC '+(Number(view.section)+1):'ALL USES'):'');
-  K.elide('lo.n.title',x+78,y+7,w-142,view.title,'ink','small');
+  const icon=app.splIcon(U.spl.src);
+  const inset=icon && G.iconSizes(icon).includes(12) && G.tw(view.title,'small')<=w-157 ? 15 : 0;
+  if (icon && inset) G.icon(icon,x+77,y+1,'ink');
+  K.elide('lo.n.title',x+78+inset,y+7,w-142-inset,view.title,'ink','small');
   K.elide('lo.n.scope',x+78,y+20,w-142,scope,'ink','small');
   LO.btn('lo.n.source',x+w-58,y,28,26,{cmd:'lo.card',args:{card:'script'},label:'',icon:'shText',tip:'Edit this tool in Script'});
   LO.btn('lo.n.close',x+w-28,y,28,26,{cmd:'spl.panel',label:'',icon:'windowClose',tip:'Close without changing the notes'});
@@ -670,7 +676,7 @@ function notePanel(r) {
 
 LO.add({ key: 'notes', name: 'NOTES', icon: 'pPattern', tab: 'notes', hi: 'notes', covers: ['lo.sheet', 'pattern.new', 'pattern.dup', 'pattern.clear', 'pattern.delete', 'pattern.queue', 'cell.newNotes', 'preset.load'],
   views: [{ key: 'grid', name: 'NOTES', covers: ['course.staff', 'course.read', 'lo.zoom', 'lo.scroll', 'lo.len', 'lo.page', 'lo.tool', 'sub.add', 'sub.pick', 'roll.sub', 'note.add', 'note.remove', 'note.edit', 'drum.hit', 'drum.accent', 'drum.accentStep', 'drum.velocity', 'drum.pad', 'pad.mute', 'pad.solo', 'keys.play', 'roll.draw', 'roll.select', 'sel.toggle', 'sel.set', 'sel.move'] },
-    { key: 'panel', name: 'SPL', tip: 'Try a tool on the selected notes or the whole pattern', covers: ['spl.panel','spl.tool','spl.control','spl.field','spl.action','spl.scope','spl.compare','spl.update'] },
+    { key: 'panel', name: 'TOOLS', tip: 'Try a tool on the selected notes or the whole pattern', covers: ['spl.panel','spl.tool','spl.control','spl.field','spl.action','spl.scope','spl.compare','spl.update'] },
     { key: 'steps', name: 'STEPS', track: 'mono', covers: ['step.*', 'lo.page', 'lo.tool'] },
     { key: 'words', name: 'WORDS', track: 'pitched', covers: ['words.edit', 'note.word', 'words.open', 'words.set', 'voice.say', 'track.lang', 'track.wordsFrom', 'words.pick', 'note.lead', 'words.pron', 'words.unpron', 'lo.zoom', 'lo.scroll'] },
     { key: 'edit', name: 'EDIT', track: 'pitched', covers: ['sel.*', 'roll.draw', 'roll.select', 'notes.transpose', 'words.open'] },

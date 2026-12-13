@@ -12,51 +12,51 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | icon | sizes | the thing | used by |
 |---|---|---|---|
 | `shLine` | 12, 24 | a straight blue rod from corner to corner: a line | motion.add, page LINE |
-| `shCurve` | 12, 24 | a blue rod bent in an arch: a curve | page str, page CURVE |
+| `shCurve` | 12, 24 | a blue rod bent in an arch: a curve | page str, page CURVE, pictures/surf.spl |
 | `shBox` | 12, 24 | an empty blue frame: a box drawn round | motion.add, page BOX |
 | `shSolidBox` | 12, 24 | a solid blue block: a filled box | page SOLIDBOX |
-| `shOval` | 12, 24 | an empty blue ring, wider than tall: an ellipse drawn round | motion.add, page OVAL |
+| `shOval` | 12, 24 | an empty blue ring, wider than tall: an ellipse drawn round | motion.add, page OVAL, pictures/rings.spl |
 | `shSolidOval` | 12, 24 | a solid blue egg on its side: a filled ellipse | page SOLIDOVAL |
 | `shShape` | 12, 24 | a lumpy blue cut-out: a shape drawn round and filled | motion.add, page SHAPE |
 | `shSpray` | 12, 24 | a red spray can and its mist of dots: the airbrush | page AIRBRUSH |
-| `shDither` | 12, 24 | a card of white and blue in a checker: a dithered fill | page DITHER |
+| `shDither` | 12, 24 | a card of white and blue in a checker: a dithered fill | page DITHER, pictures/munching-squares.spl |
 | `shText` | 12, 24 | a heavy blue capital A with its serifs: the words set in the type ROM | design.genre.codeExample, design.genre.script, design:21, str, design.script, motion.add, ... |
 | `shGradient` | 12, 24 | a card shaded in bands, purple through red and yellow to white: a gradient fill | page GRADIENT |
 | `pickup` | 12, 24 | a box of dashes round a red ball: pick that part of the picture up as your brush | vid.artBrush, page BRUSH, paint.photo.take, paint.text.brush, paint.pickup |
 | `dropper` | 12, 24 | an eyedropper, its red rubber bulb up to the right: take the colour under it | page PICK, v-paint-brush:51 |
-| `magnifier` | 12, 24 | a magnifying glass: see the picture bigger | design.genre.seq, design.genre.zoom, page MAGNIFY |
+| `magnifier` | 12, 24 | a magnifying glass: see the picture bigger | design.genre.seq, design.genre.zoom, page MAGNIFY, clip-mangles/12-crop.spl |
 
 ## Video
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `vidSolo` | 12, 24 | an eye to show the soloed video channels together | vid:418, vid.solo, v-vid:431, v-vid:945, lo-vid:576 |
-| `vidHide` | 12, 24 | a crossed eye to hide a picture without moving its fader | vid.mute, v-vid:431 |
-| `vidTest` | 12, 24 | colour bars and a black level strip for the moving test card | vid.clipTest |
+| `vidSolo` | 12, 24 | an eye to show the soloed video channels together | vid:422, vid.solo, v-vid:424, v-vid:969, lo-vid:581 |
+| `vidHide` | 12, 24 | a crossed eye to hide a picture without moving its fader | vid.mute, v-vid:424 |
+| `vidTest` | 12, 24 | colour bars and a black level strip for the moving test card | vid.clipTest, backdrops/07-test-card.spl, clip-mangles/13-cycle.spl, pictures/marquee.spl |
 | `vidType` | 12, 24 | a type cartridge with a capital T on the label | vid.cart |
-| `vidSkip` | 12, 24 | a play arrow meeting a stop bar to skip a box in the loop | vid.boxSkip |
-| `pVid` | 12, 16, 24, 32 | a video monitor showing red, green and blue bars | arrange.picture, design.palette, design.pixel, vid.view, spl:1162, spl:1179, ... |
-| `full` | 12, 24 | four corners to expand the picture to full screen | paint.focus, vid.full, v-design:925, v-motion:431 |
-| `vidGlobe` | 12, 24 | a wire globe for The News | vid:591 |
-| `vidSunrise` | 12, 24 | the sun rising over water |  |
-| `vidSnow` | 12, 24 | snow against a night sky |  |
-| `vidRoad` | 12, 24 | a highway receding to the horizon |  |
-| `vidWaves` | 12, 24 | two ribbons on water |  |
-| `vidLava` | 12, 24 | bubbles in a lava lamp |  |
-| `vidTape` | 12, 24 | a band of video noise |  |
-| `vidSpiral` | 12, 24 | a spiral turning inwards |  |
-| `vidDiamond` | 12, 24 | a faceted diamond |  |
-| `vidFlower` | 12, 24 | a flower opening in the tunnel |  |
-| `vidStadium` | 12, 24 | laser beams fanning upwards |  |
-| `vidAdjust` | 12, 24 | three sliders set at different positions |  |
-| `vidPlace` | 12, 24 | an arrow dropping a scene into a gap in the sequence | vid:623, v-vid:330, v-vid:699, lo-vid:538 |
-| `vidCapture` | 12, 24 | a picture held in four viewfinder corners | vid:600, v-vid:674 |
-| `vidMangle` | 12, 24 | a frame sliced into three sliding strips | vid:527, v-vid:805, lo-vid:442 |
-| `vidInMix` | 12, 24 | two pictures sharing part of the screen | vid:446 |
-| `vidSplice` | 12, 24 | two halves of a picture meeting on a diagonal | vid:512 |
-| `vidIndependent` | 12, 24 | one path branching to two separate frames | vid:549 |
-| `vidVariation` | 12, 24 | a picture with a sparkle in its upper corner | vid:554 |
-| `vidFindClip` | 12, 24 | a magnifier around a play arrow | vid:562 |
+| `vidSkip` | 12, 24 | a play arrow meeting a stop bar to skip a box in the loop | vid.boxSkip, clip-mangles/10-skip.spl |
+| `pVid` | 12, 16, 24, 32 | a video monitor showing red, green and blue bars | arrange.picture, design.palette, design.pixel, vid.view, spl:1170, spl:1187, ... |
+| `full` | 12, 24 | four corners to expand the picture to full screen | paint.focus, vid.full, v-design:925, v-motion:431, clip-mangles/20-pull-back.spl |
+| `vidGlobe` | 12, 24 | a wire globe for The News | vid:595, backdrops/01-the-news.spl, backdrops/13-night-orbit.spl |
+| `vidSunrise` | 12, 24 | the sun rising over water | backdrops/02-sunrise.spl, pictures/sundown.spl |
+| `vidSnow` | 12, 24 | snow against a night sky | backdrops/03-snowfall.spl |
+| `vidRoad` | 12, 24 | a highway receding to the horizon | backdrops/04-sunset-drive.spl |
+| `vidWaves` | 12, 24 | two ribbons on water | backdrops/05-waves.spl, pictures/plasma.spl |
+| `vidLava` | 12, 24 | bubbles in a lava lamp | backdrops/06-lava-lamp.spl, pictures/marble.spl |
+| `vidTape` | 12, 24 | a band of video noise | backdrops/08-worn-tape.spl |
+| `vidSpiral` | 12, 24 | a spiral turning inwards | backdrops/09-hypno-spiral.spl, pictures/spiral.spl |
+| `vidDiamond` | 12, 24 | a faceted diamond | backdrops/10-diamond.spl, pictures/diamonds.spl |
+| `vidFlower` | 12, 24 | a flower opening in the tunnel | backdrops/11-flower.spl, pictures/petals.spl |
+| `vidStadium` | 12, 24 | laser beams fanning upwards | backdrops/12-stadium.spl, pictures/tunnel.spl |
+| `vidAdjust` | 12, 24 | three sliders set at different positions | clip-mangles/23-adjust.spl |
+| `vidPlace` | 12, 24 | an arrow dropping a scene into a gap in the sequence | vid:627, v-vid:323, v-vid:724, lo-vid:444, lo-vid:543 |
+| `vidCapture` | 12, 24 | a picture held in four viewfinder corners | vid:604, v-vid:667 |
+| `vidMangle` | 12, 24 | a frame sliced into three sliding strips | vid:531, v-vid:829, lo-vid:447 |
+| `vidInMix` | 12, 24 | two pictures sharing part of the screen | vid:450 |
+| `vidSplice` | 12, 24 | two halves of a picture meeting on a diagonal | vid:516, lo-vid:443 |
+| `vidIndependent` | 12, 24 | one path branching to two separate frames | vid:553 |
+| `vidVariation` | 12, 24 | a picture with a sparkle in its upper corner | vid:558 |
+| `vidFindClip` | 12, 24 | a magnifier around a play arrow | vid:566 |
 
 ## Arranging and film
 
@@ -65,8 +65,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `scoreRepeat` | 12 | two returning arrows for another pass through the same scene | section.ghost |
 | `scoreCopy` | 12 | two overlapping columns of parts for a new scene | section.copy |
 | `scoreUnlink` | 12 | a fork in the melody where a repeat can take a different path | section.unlink |
-| `filmMotion` | 12 | a moving ball with a trail | spl:1166, vid:129, vid:216, vid:634, vid:666, v-vid:30, ... |
-| `filmSolid` | 12 | a cube seen from above for a three-dimensional scene | vid:129, vid:216, v-vid:290 |
+| `filmMotion` | 12 | a moving ball with a trail | spl:1174, vid:129, vid:219, vid:638, vid:670, v-vid:25, ... |
+| `filmSolid` | 12 | a cube seen from above for a three-dimensional scene | vid:129, vid:219, v-vid:283 |
 | `filmBehind` | 12, 24 | a gold square behind a blue one | motion.raise |
 | `filmFront` | 12, 24 | a gold square in front of a blue one | motion.raise |
 | `filmSetKey` | 12, 24 | a diamond with a plus to set a pose here | motion.key |
@@ -77,12 +77,12 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `studyMap` | 12 | a practice chart with the centre exercise filled in | course.map, course-card:51, course-card:96 |
-| `studyNext` | 12, 24 | next step | spl.find, tutorial.skip, v-motion:239, v-motion:259 |
-| `studyBack` | 12, 24 | previous step | spl:660, v-design:284, v-design:982, v-design:983, v-motion:239, v-motion:259 |
+| `studyMap` | 12 | a practice chart with the centre exercise filled in | course.map, course-card:54, course-card:99 |
+| `studyNext` | 12, 24 | next step | spl.find, v-motion:239, v-motion:259 |
+| `studyBack` | 12, 24 | previous step | spl:668, v-design:284, v-design:982, v-design:983, v-motion:239, v-motion:259 |
 | `studyAgain` | 12 | repeat this step | v-design:583, v-design:649, v-design:725, lo-script:113, lo-script:131, lo-script:185 |
-| `studyNotes` | 12, 24 | two joined notes for editing the phrase | spl:693, v-design-genre RETURNS, v-design:822, v-design STEP BY STEP, v-help:150, console.line, ... |
-| `studyCode` | 12, 24 | angle brackets around the source | spl:669, spl:677, spl:689, spl:693, spl.example, vid:135, ... |
+| `studyNotes` | 12, 24 | two joined notes for editing the phrase | spl:701, v-design-genre RETURNS, v-design:822, v-design STEP BY STEP, v-help:148, lo-help:113, ... |
+| `studyCode` | 12, 24 | angle brackets around the source | spl:677, spl:685, spl:697, spl:701, spl.example, vid:135, ... |
 | `studyLeave` | 12 | an arrow through an open door |  |
 
 ## Transport
@@ -100,7 +100,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | icon | sizes | the thing | used by |
 |---|---|---|---|
 | `plus` | 12, 24 | a green plus to add an item | section.autoTx, section.add, menu.toSong, section.append, int, vid.boxAdd, ... |
-| `del` | 12, 24 | a red cross to remove an item | section.transition, audio:20, audio.selectNone, vid.boxDel, chip.remove, chip.tick, ... |
+| `del` | 12, 24 | a red cross to remove an item | arrange:101, section.transition, audio:20, audio.selectNone, vid.boxDel, chip.remove, ... |
 | `trash` | 12, 24 | a lidded bin to delete the selection | section.remove, audio.remove, chord.remove, prog.remove, console.clear, course.forget, ... |
 | `dup` | 12, 24 | two sheets with matching lines to make a copy | cell.copyNotes, audio:20, vid.boxDup, chord.dup, prog.dup, loop.double, ... |
 | `undo` | 12, 24 | a left arrow to undo the last change | course.restore, design.textRevert, band.undo, looper:120, loop.undo, mix.smartUndo, ... |
@@ -109,16 +109,16 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `rename` | 12, 24 | a name field and the text cursor: type a new name | prog.rename, design.genre.type, design.rename, design.knob, group.rename, fm.slotName, ... |
 | `check` | 12, 24 | a green tick: done | audio.selectAll, course.mark, course.check, design.text, mix.abForget, loop.keep, ... |
 | `power` | 12, 24 | the power switch sign: on and off | group.eqOn, pad.eqOn, mix.eqOn, lane.on, mangle.bypass, morph.on, ... |
-| `gear` | 12, 24 | a steel cog: settings | kit:1202, dialog title (kit) |
+| `gear` | 12, 24 | a steel cog: settings | kit:1210, dialog title (kit) |
 | `link` | 12, 16, 24 | two links of a chain: joined | design:17, design.wire, design.use, mix.slot, sample.use, design.studio, ... |
 | `random` | 12, 24 | two arrows crossing: shuffled | lane.randomize, paint.swap |
 | `dice` | 12, 24 | a die showing five: at random | vid.boxRandom, course.cantus, design.genre.reseed, band.any, band.another, remix.dice, ... |
 | `bake` | 12 | a loaf of bread: bake into notes | audio.effect |
 | `fill` | 12, 24 | two drumsticks over a drum: a fill | page FILL, transport.fill, scene.color, lo-arrange ANOTHER COLOUR |
-| `more16` | 12, 16, 32 | three dots: there is more | str, v-sound:18, page more, lo.card, str?, lo-vid:447 |
+| `more16` | 12, 16, 32 | three dots: there is more | str, v-sound:18, page more, lo.card, str?, lo-vid:452 |
 | `smartmix` | 12, 24 | a fader and a spark over it: the mix set by itself | mix.smart, v-mix:355 |
-| `eqBands` | 12, 24 | three frequency bands at different levels for the equalizer | track.eqOn |
-| `quarterTurn` | 12, 24 | a bent arrow turning a drawing clockwise | v-paint-brush:51 |
+| `eqBands` | 12, 24 | three frequency bands at different levels for the equalizer | track.eqOn, pictures/80-levels.spl, pictures/chart.spl, pictures/monitor-wall.spl, pictures/shutters.spl, pictures/tv-tonight.spl, ... |
+| `quarterTurn` | 12, 24 | a bent arrow turning a drawing clockwise | v-paint-brush:51, pictures/80-radar.spl, pictures/pulse.spl, pictures/tv-news.spl, pictures/wipe-chevron.spl |
 
 ## Arrows
 
@@ -135,7 +135,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | icon | sizes | the thing | used by |
 |---|---|---|---|
 | `save` | 12, 24 | a 3.5" floppy disk: keep it | design.genre.save, design.block.save, fm.export, fm.exportBank, fm.slotStore, fm.bankSave, ... |
-| `open` | 12, 24 | a yellow folder, open | vid.libOpen, files DISK BOX, disk.open, file.open, spl:695, spl.open, ... |
+| `open` | 12, 24 | a yellow folder, open | vid.libOpen, files DISK BOX, disk.open, file.open, spl:703, spl.open, ... |
 | `export` | 12, 24 | a green arrow out of a tray: send it out | vid.render, file.export |
 | `import` | 12, 24 | a blue arrow into a tray: bring it in | vid.artPut, vid.photoPut, audio:21, audio.import, tuning.import, solid.import, ... |
 | `newdoc` | 12, 16, 24 | a clean page, its corner turned, and a green plus: a new one | prog.new, song.init, file.new, lo-files:34 |
@@ -162,7 +162,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `sub` | 12, 24 | a stack of variations with notes on the front | roll.sub, sub.add, spl-panel:262, drawn in v-arrange, v-design:841, roll.select, ... |
+| `sub` | 12, 24 | a stack of variations with notes on the front | roll.sub, sub.add, spl-panel:284, drawn in v-arrange, v-design:841, roll.select, ... |
 | `noteKeep` | 12, 24 | a check above two notes, keeping only the variation on screen | sub.dissolve |
 | `noteSelect` | 12, 24 | a box around two notes to select them | roll.select, sel.set, sel.toggle, sel.all |
 | `noteCopy` | 12, 24 | overlapping pages for copying notes to the clipboard | sel.copy |
@@ -182,6 +182,11 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `noteSlide` | 12, 24 | a glide from a low step to a high one | step.slide, drawn in lo-notes |
 | `noteAccent` | 12, 24 | an accent mark for a stronger attack | drum.accent, step.accent, drawn in lo-notes |
 | `noteAccentAll` | 12, 24 | one accent across every pad on a step | drum.accentStep, drawn in v-notes |
+| `noteEmphasis` | 12, 24 | an accent above the tallest of three velocity bars | panels/accent.spl |
+| `noteDrift` | 12, 24 | two rows of beats with the second row sliding to the right | panels/drift.spl |
+| `noteFold` | 12, 24 | a high note reflected below a dotted pitch line | panels/fold.spl |
+| `noteOrbit` | 12, 24 | three pitches trading places around a ring | panels/orbit.spl |
+| `noteRipple` | 12, 24 | one long note followed by three shrinking echoes | panels/ripple.spl |
 
 ## Notes tools
 
@@ -192,15 +197,15 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `hand` | 12, 24 | an open hand: pick it up, move it | section.move, audio.move, chord.move, str, group.select, pad.select, ... |
 | `piano` | 12, 16, 24, 32 | piano keys: play it on the keys | notes.view, step.pitch, sample.toKeys, page str?, keys.play, zone.learn, ... |
 | `steps` | 12 | two rows of step keys, some lit: the step grid | design.genre.length, notes.view, step.gate, aud.kind |
-| `chord` | 12, 16, 24, 32 | three note heads on one stem, on the staff: a chord | chords:77, chord.select, scene.prog, menu.sceneProg, page chords, drawn in v-chords, ... |
+| `chord` | 12, 16, 24, 32 | three note heads on one stem, on the staff: a chord | chords:77, chord.select, scene.prog, menu.sceneProg, course.staff, page chords, ... |
 | `scale` | 12, 24 | a horseshoe magnet: snap to the scale | track.snap |
 | `fold` | 12, 24 | an accordion, its bellows pressed shut: fold the rows away | course.card, v-notes FOLD |
-| `accent` | 12, 24 | the accent mark: play it harder | v-notes:876 |
-| `slide` | 12, 24 | a playground slide: one note slides into the next (the acid slide) | audio:23, page glideMode, v-notes:875, v-sound:620 |
+| `accent` | 12, 24 | the accent mark: play it harder | v-notes:887 |
+| `slide` | 12, 24 | a playground slide: one note slides into the next (the acid slide) | audio:23, page glideMode, v-notes:886, v-sound:620 |
 | `smooth` | 12, 24 | a clothes iron: smooth it out | audio:23, paint.makeSafe, vid.env, v-chip:147, v-driver:231, v-mix:93, ... |
 | `jump` | 12, 24 | a lightning bolt: at once | audio.untrim, course.skip, perform.smooth |
 | `stairs` | 12 | a staircase: in steps | audio:22, paint.spread, paint-palette FROM THE COLOURS, perform.smooth, v-chip:100, v-chip:140, ... |
-| `scene` | 12, 16, 24 | a clapperboard: a scene | section.select, menu.scenes, design.genre.sec.fill, paint.move.draw, scene.launch, v-arrange:110, ... |
+| `scene` | 12, 16, 24 | a clapperboard: a scene | section.select, menu.scenes, design.genre.sec.fill, paint.move.draw, scene.launch, v-arrange:167, ... |
 | `mute` | 12, 24 | a loudspeaker with a red cross: silent | cell.pad, audio:21, drawn in v-arrange, drawn in lo-notes, drawn in lo-play |
 | `speaker` | 12, 24 | a loudspeaker and its sound: hear it | audio:24, course.hear, design.genre.listen, sound.audition, fm.slotHear, help.hear, ... |
 | `solo` | 12, 24 | headphones: hear this one alone | pad.solo |
@@ -213,18 +218,18 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `pSong` | 12, 16, 24, 32 | three coloured parts aligned in scene columns | band.toArrange, notes:241, notes:262, vid.showMusic, page arrange, v-design-genre:175, ... |
+| `pSong` | 12, 16, 24, 32 | three coloured parts aligned in scene columns | band.toArrange, notes:250, notes:271, vid.showMusic, page arrange, v-design-genre:175, ... |
 | `pPattern` | 12, 16, 24, 32 | two quavers, beamed: the notes | cell.set, cell.editNotes, menu.cell, course.show, course.find, menu.genreLibrary, ... |
 | `pSound` | 12, 16, 24, 32 | the ISD-88 sound chip on its legs, its label striped in the eight track colours | section.pc, design:20, drum.sound, menu.sounds, sound.edit, sound.algo, ... |
 | `pTable` | 12, 16, 24, 32 | a stack of wave cards: the wavetables | page table |
-| `pMod` | 12, 16, 24, 32 | a jack plug on its patch cord: modulation | mod.modulate, page mod, v-mod:21, v-mod:30 |
+| `pMod` | 12, 16, 24, 32 | a jack plug on its patch cord: modulation | mod.modulate, page mod, v-mod:21, v-mod:30, effects/tremolo.spl |
 | `pSample` | 12, 16, 24, 32 | a cassette: the samples | page sample, go.sample |
 | `pVoice` | 12, 16, 24, 32 | a microphone on its stand: the singer | words.open, menu.words, drawn in v-voice, v-voice:237, v-voice:259, words:26 |
 | `pMangle` | 12, 16, 24 | a laundry mangle from the front: two rollers, the crank on the top one, a sheet of notes squeezed out under them | design:18, v-design:1625, mangle.select, v-notes MANGLES, drawn in main |
-| `pMix` | 12, 16, 24, 32 | three faders: the mixer | design:16, design:19, spl:1156, v-design:62, v-design:77, v-design:583, ... |
+| `pMix` | 12, 16, 24, 32 | three faders: the mixer | design:16, design:19, spl:1164, v-design:62, v-design:77, v-design:583, ... |
 | `pPerform` | 12, 16, 24, 32 | four drum pads, one lit: play it live | page play, view.lores |
 | `pBand` | 12, 16, 24, 32 | a chart of the stars: the band, Stellate | design.genre.open, design:15, design.tool, page band, v-design-genre:41, v-design-genre:62, ... |
-| `pFiles` | 12, 16, 24, 32 | a box of floppy disks: your songs | menu.song, page files, main:743 |
+| `pFiles` | 12, 16, 24, 32 | a box of floppy disks: your songs | menu.song, page files, main:745 |
 | `mPOLY` | 12, 16, 24 | a keyboard lit blue: a poly track, chords (the piano keys of NOTES, in blue) | track.add, track.addPreset, track.mode, defs table, drawn in v-arrange, track header (v-arrange), ... |
 | `mMONO` | 12, 16, 24 | one note with its flag: a mono line | track.add, track.mode, defs table, track header (v-arrange), track header (v-mix), track header (lo-play), ... |
 | `mDRUMS` | 12, 16, 24 | a snare drum: a drum track | drum.pad, sample.toKit, menu.pads, track.add, track.addPreset, track.mode, ... |
@@ -232,38 +237,38 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `mMEMORY` | 12, 16, 24, 32 | a memory card: its chips in a row on the green board, its gold fingers (the MEMORY page, section 45) | v-design:833, page memory |
 | `pConsole` | 12, 16, 24, 32 | a little screen, a green prompt and its cursor on black: THE CONSOLE, the machine at a prompt (section 54) | console.open, page console |
 | `mHELP` | 12, 16, 24, 32 | the manual: a blue book, spiral bound, a white question mark on its cover (the HELP page) | str?, page help, v-help:22, drawn in v-help |
-| `mCOURSE` | 12, 16, 24, 32 | a mortarboard: the square board, the cap under it, a yellow tassel hanging over its edge (COURSES) | course.open, course.visit, course-card:48, page course |
+| `mCOURSE` | 12, 16, 24, 32 | a mortarboard: the square board, the cap under it, a yellow tassel hanging over its edge (COURSES) | course.open, course.visit, course-card:51, page course |
 
 ## Operators
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `oMANGLE` | 12, 24 | a laundry mangle: the notes fed through its rollers come out changed (small) |  |
+| `oMANGLE` | 12, 24 | a laundry mangle: the notes fed through its rollers come out changed (small) | voices/saw.spl |
 | `T_MANGLE` | 12, 16, 24, 32 | a laundry mangle: the notes fed through its rollers come out changed | fm.wide, op.kind, operator card (v-sound), drawn in v-sound, lo-sound:212 |
-| `oOSC` | 12, 16, 24 | a scope showing a sine: the oscillator (small) |  |
-| `T_OSC` | 12, 16, 24, 32 | a scope showing a sine: the oscillator | fm.wide, op.kind, menu.opWave, operator card (v-sound), lo-sound:212 |
-| `oPD` | 12, 24 | a scope with its sine bent: phase distortion (small) |  |
+| `oOSC` | 12, 16, 24 | a scope showing a sine: the oscillator (small) | voices/sine.spl |
+| `T_OSC` | 12, 16, 24, 32 | a scope showing a sine: the oscillator | fm.wide, op.kind, menu.opWave, operator card (v-sound), lo-sound:212, racks/east.spl |
+| `oPD` | 12, 24 | a scope with its sine bent: phase distortion (small) | voices/parabolic.spl |
 | `T_PD` | 12, 16, 24, 32 | a scope with its sine bent: phase distortion | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
-| `oTABLE` | 12, 24 | a stack of screens, each with its wave, front to back: the wavetable (small) | table.frame, op.table, table.set, v-voice:254 |
+| `oTABLE` | 12, 24 | a stack of screens, each with its wave, front to back: the wavetable (small) | table.frame, op.table, table.set, v-voice:254, voices/triangle.spl |
 | `T_TABLE` | 12, 16, 24, 32 | a stack of screens, each with its wave, front to back: the wavetable | fm.wide, op.kind, operator card (v-sound), v-table:396, lo-sound:212 |
-| `oFM` | 12, 24 | a transistor radio: FM, one wave bending another (small) |  |
+| `oFM` | 12, 24 | a transistor radio: FM, one wave bending another (small) | lessons/bell.spl |
 | `T_FM` | 12, 16, 24, 32 | a transistor radio: FM, one wave bending another | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
-| `oPLUCK` | 12, 24 | an acoustic guitar: a plucked string (small) |  |
+| `oPLUCK` | 12, 24 | an acoustic guitar: a plucked string (small) | effects/string.spl |
 | `T_PLUCK` | 12, 16, 24, 32 | an acoustic guitar: a plucked string | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
 | `oSAMPLE` | 12, 24 | a cassette: a recording (small) | menu.opSample, op.sample, studio.keys, audio.sample, drawn in v-sample, lo-sample:37 |
 | `T_SAMPLE` | 12, 16, 24, 32 | a cassette: a recording | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
 | `oVOICE` | 12, 24 | a singer in profile, hair swept back, mouth open on a note (small) | voice.wide, v-voice:213, op.kind |
 | `T_VOICE` | 12, 16, 24, 32 | a singer in profile, hair swept back, mouth open on a note | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
 | `oDRUM` | 12, 24 | a snare drum and its sticks (small) | menu.padSound, preset.load |
-| `T_DRUM` | 12, 16, 24, 32 | a snare drum and its sticks | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
+| `T_DRUM` | 12, 16, 24, 32 | a snare drum and its sticks | fm.wide, op.kind, operator card (v-sound), lo-sound:212, voices/pulse.spl |
 | `oOFF` | 12, 24 | an empty socket: nothing plugged in (small) |  |
 | `T_OFF` | 12, 16, 24, 32 | an empty socket: nothing plugged in | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
 | `T_PHYS` | 12, 16, 24, 32 | a row of organ pipes on their wind chest: a body blown, bowed or struck | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
 | `T_ADD` | 12, 16, 24, 32 | the drawbars of an organ, pulled out: partials added up | fm.wide, op.kind, op.resynth, operator card (v-sound), lo-sound:212 |
 | `T_SPECTRA` | 12, 16, 24, 32 | a prism parting a beam into its colours: a sound held as its spectrum | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
-| `T_VECTOR` | 12, 16, 24, 32 | a joystick: four sources mixed by where it leans | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
+| `T_VECTOR` | 12, 16, 24, 32 | a joystick: four sources mixed by where it leans | fm.wide, op.kind, operator card (v-sound), lo-sound:212, voices/abs-sine.spl |
 | `T_SPLICE` | 12, 16, 24, 32 | a scope whose wave starts ragged and settles into a sine: a sampled attack on a synthesised sustain | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
-| `T_SHAPER` | 12, 16, 24, 32 | a scope showing an S-shaped transfer curve: a sine bent through it | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
+| `T_SHAPER` | 12, 16, 24, 32 | a scope showing an S-shaped transfer curve: a sine bent through it | fm.wide, op.kind, operator card (v-sound), lo-sound:212, voices/half-sine.spl |
 | `T_FORMANT` | 12, 16, 24, 32 | a pair of open lips: formants, the mouth shaping a vowel | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
 | `T_CHAOS` | 12, 16, 24, 32 | a double pendulum: two arms that never swing the same way twice | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
 | `T_FM6` | 12, 16, 24, 32 | three stacks of two boxes: six operators, each modulating the one under it | fm.wide, op.kind, operator card (v-sound), lo-sound:212 |
@@ -280,7 +285,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `bullseye16` | 16 | a red and white target: aim the automorph | table.aim |
 | `bullseye` | 12, 16, 24 | a red and white target: aim at a frame | page str, page MOVE, paint.move.place, op.morph, table.morphTo, table.aimAt, ... |
 | `rotate16` | 16 | an arrow going round: turn the cube | table.turn, table.squareOn |
-| `cube16` | 12, 16, 24, 32 | a cube: the frames in three dimensions | table.cube, audio.cube, table CUBE, table.newCube, table.open |
+| `cube16` | 12, 16, 24, 32 | a cube: the frames in three dimensions | table.cube, audio.cube, table CUBE, table.newCube, table.open, pictures/80-vector.spl, ... |
 | `waterfall16` | 16 | three waves one behind the other on a screen: the 3D view | table 3D |
 | `grid16` | 16 | four small waves on a screen in a grid: the frames laid flat, the GRID view | table GRID |
 | `morph16` | 16 | an arrow into a frame: morph to here |  |
@@ -294,8 +299,8 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `fx:OFF` | 12, 16, 32 | an empty socket: no effect |  |
 | `fx:TRANCE GATE` | 12, 16, 24 | a level-crossing barrier: the sound let through, then stopped, in time | insert.type |
 | `fx:CHOPPER` | 12, 16, 24 | a cleaver: chops the sound | insert.type, sample.chop |
-| `fx:FILTER` | 12, 16, 24 | a funnel: lets some through | insert.type |
-| `fx:DRIVE` | 12, 16, 24 | a flame: hot, driven | insert.type, fx.type |
+| `fx:FILTER` | 12, 16, 24 | a funnel: lets some through | insert.type, effects/lowpass.spl |
+| `fx:DRIVE` | 12, 16, 24 | a flame: hot, driven | insert.type, fx.type, effects/folder.spl |
 | `fx:CRUSHER` | 12, 16, 24 | a wave cut into stairs on a screen: fewer bits, a lower rate | insert.type, fx.type |
 | `fx:AUTOPAN` | 12, 16, 24 | two speakers and a two-way arrow over them: the sound moving between them | insert.type |
 | `fx:HALL` | 12, 16, 24 | a concert hall | insert.type, fx.type |
@@ -355,54 +360,54 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `rx:STUTTER` | 12, 16, 24, 32 | a rubber stamp and its prints: the same slice again and again | remix.pad |
-| `rx:SLOWDOWN` | 12, 16, 24, 32 | a snail: it slows to a halt | remix.pad |
-| `rx:SPEED UP` | 12, 16, 24, 32 | a rocket on its fins: it winds up and takes off | remix.pad |
-| `rx:HALF TIME` | 12, 16, 24, 32 | a minim: each beat held twice as long | remix.pad |
-| `rx:DOUBLE TIME` | 12, 16, 24, 32 | two semiquavers beamed: twice as many beats | remix.pad |
-| `rx:REVERSE` | 12, 16, 24, 32 | a U-turn sign: backwards | remix.pad |
-| `rx:SHUFFLE` | 12, 16, 24, 32 | two playing cards: the slices dealt in another order | remix.pad |
-| `rx:SCRATCH` | 12, 16, 24, 32 | a record under the needle: back and forth by hand | remix.pad |
-| `rx:GATE` | 12, 16, 24, 32 | a garden gate between its posts: open, shut, open, in time | remix.pad |
-| `rx:BUILD` | 12, 16, 24, 32 | a wall of bricks rising: the build to the drop | remix.pad |
-| `rx:ECHO OUT` | 12, 16, 24, 32 | a megaphone calling out, the echoes fading | remix.pad |
-| `rx:FILTER DROP` | 12, 16, 24, 32 | a funnel letting a drop through: the filter closes, then the drop | remix.pad |
-| `rx:PICKUP` | 12, 16, 24, 32 | a sixteenth note and its echoes, each fainter: the bar's last 1/16 echoed | remix.pad |
-| `rx:AUTO REMIX` | 12, 16, 24, 32 | a robot: the machine picks the transition by itself | remix.pad |
-| `rx:CHOPPER` | 12, 16, 24, 32 | a cleaver over the pieces it cut: the mix chopped on the grid | remix.pad |
-| `rx:SPLICER` | 12, 16, 24, 32 | a strip of tape cut into slices and put back in another order | remix.pad |
-| `rx:BRAKE` | 12, 16, 24, 32 | a falling staircase ending in silence | remix.pad |
-| `rx:BOUNCE` | 12, 16, 24, 32 | two short beats alternating with two tall beats | remix.pad |
-| `rx:BACKSPIN` | 12, 16, 24, 32 | a short scratch followed by a long rewind | remix.pad |
-| `rx:VAPOUR` | 12, 16, 24, 32 | four echoes fading into the distance | remix.pad |
-| `rx:TRIPWIRE` | 12, 16, 24, 32 | a long gate with a clipped third pulse | remix.pad |
-| `rx:RATCHET` | 12, 16, 24, 32 | four rising steps for an accelerating roll | remix.pad |
-| `rx:TAKEOFF` | 12, 16, 24, 32 | a rising ramp with a last short echo | remix.pad |
-| `rx:BREATH` | 12, 16, 24, 32 | two beats, a space and a pickup | remix.pad |
+| `rx:STUTTER` | 12, 16, 24, 32 | a rubber stamp and its prints: the same slice again and again | remix.pad, transitions/stutter.spl |
+| `rx:SLOWDOWN` | 12, 16, 24, 32 | a snail: it slows to a halt | remix.pad, transitions/slowdown.spl |
+| `rx:SPEED UP` | 12, 16, 24, 32 | a rocket on its fins: it winds up and takes off | remix.pad, pictures/80-city.spl, transitions/speed-up.spl |
+| `rx:HALF TIME` | 12, 16, 24, 32 | a minim: each beat held twice as long | remix.pad, transitions/half-time.spl |
+| `rx:DOUBLE TIME` | 12, 16, 24, 32 | two semiquavers beamed: twice as many beats | remix.pad, transitions/double-time.spl |
+| `rx:REVERSE` | 12, 16, 24, 32 | a U-turn sign: backwards | remix.pad, transitions/reverse.spl |
+| `rx:SHUFFLE` | 12, 16, 24, 32 | two playing cards: the slices dealt in another order | remix.pad, pictures/80-confetti.spl, pictures/80-orbit.spl, pictures/bloom.spl, pictures/pendulum.spl, transitions/shuffle.spl |
+| `rx:SCRATCH` | 12, 16, 24, 32 | a record under the needle: back and forth by hand | remix.pad, transitions/scratch.spl |
+| `rx:GATE` | 12, 16, 24, 32 | a garden gate between its posts: open, shut, open, in time | remix.pad, transitions/gate.spl |
+| `rx:BUILD` | 12, 16, 24, 32 | a wall of bricks rising: the build to the drop | remix.pad, pictures/brickwork.spl, transitions/build.spl |
+| `rx:ECHO OUT` | 12, 16, 24, 32 | a megaphone calling out, the echoes fading | remix.pad, transitions/echo-out.spl |
+| `rx:FILTER DROP` | 12, 16, 24, 32 | a funnel letting a drop through: the filter closes, then the drop | remix.pad, transitions/filter-drop.spl |
+| `rx:PICKUP` | 12, 16, 24, 32 | a sixteenth note and its echoes, each fainter: the bar's last 1/16 echoed | remix.pad, transitions/pickup.spl |
+| `rx:AUTO REMIX` | 12, 16, 24, 32 | a robot: the machine picks the transition by itself | remix.pad, transitions/auto.spl |
+| `rx:CHOPPER` | 12, 16, 24, 32 | a cleaver over the pieces it cut: the mix chopped on the grid | remix.pad, transitions/chopper.spl |
+| `rx:SPLICER` | 12, 16, 24, 32 | a strip of tape cut into slices and put back in another order | remix.pad, transitions/splicer.spl |
+| `rx:BRAKE` | 12, 16, 24, 32 | a falling staircase ending in silence | remix.pad, transitions/brake.spl |
+| `rx:BOUNCE` | 12, 16, 24, 32 | two short beats alternating with two tall beats | remix.pad, pictures/80-rally.spl, transitions/bounce.spl |
+| `rx:BACKSPIN` | 12, 16, 24, 32 | a short scratch followed by a long rewind | remix.pad, pictures/80-cassette.spl, transitions/backspin.spl |
+| `rx:VAPOUR` | 12, 16, 24, 32 | four echoes fading into the distance | remix.pad, pictures/80-tunnel.spl, pictures/iris.spl, transitions/vapour.spl |
+| `rx:TRIPWIRE` | 12, 16, 24, 32 | a long gate with a clipped third pulse | remix.pad, pictures/80-prism.spl, transitions/tripwire.spl |
+| `rx:RATCHET` | 12, 16, 24, 32 | four rising steps for an accelerating roll | remix.pad, transitions/ratchet.spl |
+| `rx:TAKEOFF` | 12, 16, 24, 32 | a rising ramp with a last short echo | remix.pad, pictures/80-coast.spl, transitions/takeoff.spl |
+| `rx:BREATH` | 12, 16, 24, 32 | two beats, a space and a pickup | remix.pad, transitions/breath.spl |
 
 ## Mangles
 
 | icon | sizes | the thing | used by |
 |---|---|---|---|
-| `mg:EUCLID` | 12, 24 | five beads spaced evenly round a ring: a Euclidean rhythm | mangle.add, lo-notes:525 |
-| `mg:GROOVE` | 12, 24 | a black record, its grooves catching the light: the groove of a genre | mangle.add, lo-notes:525 |
-| `mg:ARP` | 12, 24 | a harp: the notes of a chord one at a time | v-driver:161, mangle.add, lo-notes:525 |
-| `mg:PROGRESSION` | 12, 24 | a row of chord cards: a progression | mangle.add, lo-notes:525 |
-| `mg:ACID` | 12, 24 | the acid smiley: an acid line | mangle.add, lo-notes:525 |
-| `mg:THEME` | 12, 24 | a songbird: a theme to sing over the chords | mangle.add, lo-notes:525 |
-| `mg:FOLLOW` | 12, 24 | notes riding the chord line: transposes the notes to follow the chords | mangle.add, lo-notes:525 |
-| `mg:SCALE` | 12, 24 | a magnet: snaps the notes to the scale | mangle.add, lo-notes:525 |
-| `mg:CHORD` | 12, 24 | the chord: each note becomes a chord | mangle.add, lo-notes:525 |
-| `mg:HARMONY` | 12, 24 | two bells ringing together: a second voice a third away | mangle.add, lo-notes:525 |
-| `mg:STRUM` | 12, 24 | a plectrum: the chord strummed | mangle.add, lo-notes:525 |
-| `mg:OCTAVE` | 12, 24 | a ladder: up and down the octaves | mangle.add, lo-notes:525 |
-| `mg:SLIDE` | 12, 24 | the playground slide: slides and accents, acid style | mangle.add, lo-notes:525 |
-| `mg:VELOCITY` | 12, 24 | a hammer: how hard each note is struck | mangle.add, lo-notes:525 |
-| `mg:HUMANIZE` | 12, 24 | a person: loosened, like a human plays | mangle.add, lo-notes:525 |
-| `mg:THIN` | 12, 24 | scissors: drops notes at random | mangle.add, lo-notes:525 |
-| `mg:ROLL` | 12, 24 | two drumsticks side by side: notes into rolls | mangle.add, lo-notes:525 |
-| `mg:ECHO` | 12, 24 | a bouncing ball, each bounce smaller: notes echoed as notes | mangle.add, lo-notes:525 |
-| `mg:DEVELOP` | 12, 24 | a seedling in its pot: the theme develops | mangle.add, lo-notes:525 |
+| `mg:EUCLID` | 12, 24 | five beads spaced evenly round a ring: a Euclidean rhythm | mangle.add, lo-notes:554, lessons/three.spl, songs/necklaces.spl |
+| `mg:GROOVE` | 12, 24 | a black record, its grooves catching the light: the groove of a genre | mangle.add, lo-notes:554 |
+| `mg:ARP` | 12, 24 | a harp: the notes of a chord one at a time | v-driver:161, mangle.add, lo-notes:554 |
+| `mg:PROGRESSION` | 12, 24 | a row of chord cards: a progression | mangle.add, lo-notes:554 |
+| `mg:ACID` | 12, 24 | the acid smiley: an acid line | mangle.add, lo-notes:554 |
+| `mg:THEME` | 12, 24 | a songbird: a theme to sing over the chords | mangle.add, lo-notes:554 |
+| `mg:FOLLOW` | 12, 24 | notes riding the chord line: transposes the notes to follow the chords | mangle.add, lo-notes:554 |
+| `mg:SCALE` | 12, 24 | a magnet: snaps the notes to the scale | mangle.add, lo-notes:554 |
+| `mg:CHORD` | 12, 24 | the chord: each note becomes a chord | mangle.add, lo-notes:554 |
+| `mg:HARMONY` | 12, 24 | two bells ringing together: a second voice a third away | mangle.add, lo-notes:554 |
+| `mg:STRUM` | 12, 24 | a plectrum: the chord strummed | mangle.add, lo-notes:554 |
+| `mg:OCTAVE` | 12, 24 | a ladder: up and down the octaves | mangle.add, lo-notes:554 |
+| `mg:SLIDE` | 12, 24 | the playground slide: slides and accents, acid style | mangle.add, lo-notes:554 |
+| `mg:VELOCITY` | 12, 24 | a hammer: how hard each note is struck | mangle.add, lo-notes:554 |
+| `mg:HUMANIZE` | 12, 24 | a person: loosened, like a human plays | mangle.add, lo-notes:554 |
+| `mg:THIN` | 12, 24 | scissors: drops notes at random | mangle.add, lo-notes:554 |
+| `mg:ROLL` | 12, 24 | two drumsticks side by side: notes into rolls | mangle.add, lo-notes:554 |
+| `mg:ECHO` | 12, 24 | a bouncing ball, each bounce smaller: notes echoed as notes | mangle.add, lo-notes:554, effects/echo.spl |
+| `mg:DEVELOP` | 12, 24 | a seedling in its pot: the theme develops | mangle.add, lo-notes:554 |
 
 ## Other
 
@@ -423,7 +428,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `bt:srom` | 12, 16, 24 | the sample ROM: a cartridge with a sound wave on its label |  |
 | `bt:trom` | 12, 16, 24 | the wavetable ROM: a cartridge with three waves stacked on its label |  |
 | `bt:os` | 12, 16 | DMAOS: the system disk, a blue floppy labelled with the badge |  |
-| `bt:song` | 12, 16 | a song: a red floppy with a note on its label | main:751 |
+| `bt:song` | 12, 16 | a song: a red floppy with a note on its label | main:753 |
 | `bt:sounds` | 12, 16 | the sounds and kits: a row of piano keys |  |
 | `bt:effects` | 12, 16 | the effects: a stomp box, its footswitch and its lamp |  |
 | `bt:grooves` | 12, 16 | the grooves: a grid of steps, some lit |  |
@@ -444,27 +449,27 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `padmute` | 12, 16 | a drum pad struck through in red: this pad muted | pad.mute |
 | `lowcut` | 12, 16, 24 | the high-pass curve on a screen, the lows rolled off: LOW CUT |  |
 | `budget` | 12, 16 | a strip of slots, most of them taken: the chip budget |  |
-| `windowClose` | 12, 24 | close this view | chord.close, mix.smartClose, pop.close, course-card:100, v-design:930, tutorial.stop, ... |
+| `windowClose` | 12, 24 | close this view | chord.close, mix.smartClose, pop.close, course-card:103, v-design:930, tutorial.stop, ... |
 | `allColumns` | 12, 24 | show every section in columns | v-design:929, v-design:1001 |
 | `stepNarrow` | 12, 24 | narrower steps | roll.zoom |
 | `stepWiden` | 12, 24 | wider steps | roll.zoom |
 | `rowShorten` | 12, 24 | shorter rows | roll.zoom, lane.zoom |
 | `rowHeighten` | 12, 24 | taller rows | roll.zoom, lane.zoom |
-| `clipHalf` | 12, 24 | one speed bar for half speed |  |
-| `clipNormal` | 12, 24 | two speed bars for normal speed |  |
-| `clipDouble` | 12, 24 | three speed bars for double speed |  |
-| `clipReverse` | 12, 24 | play the picture backwards |  |
-| `clipForward` | 12, 24 | play the picture forwards |  |
-| `clipBeat` | 12, 24 | two equal sections of film |  |
-| `clipHalfBeat` | 12, 24 | four short sections of film |  |
-| `clipBar` | 12, 24 | one long section of film |  |
-| `clipHold` | 12, 24 | pause on the last frame |  |
-| `clipMirror` | 12, 24 | a picture reflected about the centre |  |
-| `clipSpin` | 12, 24 | two reverse triangles for backspin |  |
-| `clipBounce` | 12, 24 | two play arrows facing one another |  |
-| `clipAdvance` | 12, 24 | step forward from the start mark |  |
-| `clipRetreat` | 12, 24 | step back from the end mark |  |
-| `clipTrade` | 12, 24 | arrows trading sides |  |
+| `clipHalf` | 12, 24 | one speed bar for half speed | clip-mangles/01-half.spl |
+| `clipNormal` | 12, 24 | two speed bars for normal speed | clip-mangles/02-normal.spl |
+| `clipDouble` | 12, 24 | three speed bars for double speed | clip-mangles/03-double.spl |
+| `clipReverse` | 12, 24 | play the picture backwards | clip-mangles/04-reverse.spl |
+| `clipForward` | 12, 24 | play the picture forwards | clip-mangles/05-forward.spl |
+| `clipBeat` | 12, 24 | two equal sections of film | clip-mangles/06-quarter.spl |
+| `clipHalfBeat` | 12, 24 | four short sections of film | clip-mangles/07-eighth.spl |
+| `clipBar` | 12, 24 | one long section of film | clip-mangles/08-bar.spl |
+| `clipHold` | 12, 24 | pause on the last frame | clip-mangles/09-hold.spl |
+| `clipMirror` | 12, 24 | a picture reflected about the centre | clip-mangles/11-mirror.spl |
+| `clipSpin` | 12, 24 | two reverse triangles for backspin | clip-mangles/14-backspin.spl |
+| `clipBounce` | 12, 24 | two play arrows facing one another | clip-mangles/16-bounce.spl, clip-mangles/22-shuttle.spl |
+| `clipAdvance` | 12, 24 | step forward from the start mark | clip-mangles/17-advance.spl |
+| `clipRetreat` | 12, 24 | step back from the end mark | clip-mangles/21-retreat.spl |
+| `clipTrade` | 12, 24 | arrows trading sides | clip-mangles/18-reflect.spl |
 | `laneStep` | 12, 24 | three levels held until the next step | notes:135, lane.shape |
 | `laneGlide` | 12, 24 | a straight slide between two levels | notes:135 |
 | `laneCurve` | 12, 24 | a rounded crest joining the steps | notes:135 |

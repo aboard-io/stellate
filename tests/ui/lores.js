@@ -411,7 +411,7 @@ module.exports = (H, assert) => {
       await lores(async()=>{
         LO.go('notes'); view('notes','pattern'); C.exec('spl.text',{value:''});
         const base=json();
-        tapId('lo.n.view'); row('SPL'); H.frames(2);
+        tapId('lo.n.view'); row('TOOLS'); H.frames(2);
         const tool=K.hits.find(h=>h.cmd==='spl.tool' && h.args.name==='accent');
         assert(tool); tap(...H.center(tool));
         assert(await H.until(()=>A.scriptPanel()),U.spl.err); H.frames(2);
@@ -437,7 +437,7 @@ module.exports = (H, assert) => {
       await lores(async()=>{
         LO.go('notes'); view('notes','pattern'); C.exec('sel.set',{idxs:[0]});
         const base=json();
-        tapId('lo.n.view'); row('SPL');
+        tapId('lo.n.view'); row('TOOLS');
         const press=(cmd,match)=>{ H.frames(2); const h=K.hits.find(h=>h.cmd===cmd && match(h.args));
           assert(h,cmd+' '+K.hits.map(h=>h.id).join(' ')); tap(...H.center(h)); };
         LO.scrollBy('lo.n.tools',1000);

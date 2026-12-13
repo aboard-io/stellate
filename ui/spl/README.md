@@ -399,7 +399,7 @@ Try changing one musical idea. For example, copy [Fold](panels/fold.spl) to `pan
    python3 -m http.server 8088 --bind 127.0.0.1 --directory ui
    ```
 
-3. Open [Stellate](http://127.0.0.1:8088/). Select a few notes and choose your tool under **Notes → SPL**. Listen to the original and the result. Check what happens on an empty pattern, then apply the edit and undo it.
+3. Open [Stellate](http://127.0.0.1:8088/). Select a few notes and choose your tool under **Notes → Tools**. Listen to the original and the result. Check what happens on an empty pattern, then apply the edit and undo it.
 4. Include your source and any changes to the [catalog](../os/app/spl-catalog.js) or [factory voices](../os/core/micro-voices.js) in the PR. Both are generated. If either conflicts with another contribution, rerun `npm run spl:index` after combining the sources.
 5. Say where to find the change, what to listen for and how you tested it. A short written example is enough. Leave recordings, builds and unrelated formatting changes out of the PR.
 

@@ -1,5 +1,5 @@
 # Shift only the chosen hits. Hear them walk past the steady beat.
-# @icon mg:GROOVE
+# @icon noteDrift
 use "panels"
 let title = "Drifting rhythm"
 let stride = slider("stride", "Step shift", -4, 4, 1)

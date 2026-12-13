@@ -1354,19 +1354,19 @@ window.S88App.splMetadata = {
     "about": "Keep the same deck and oxide scars while the transport slips differently on each pass."
   },
   "panels/accent": {
-    "icon": "accent"
+    "icon": "noteEmphasis"
   },
   "panels/drift": {
-    "icon": "mg:GROOVE"
+    "icon": "noteDrift"
   },
   "panels/fold": {
-    "icon": "flip"
+    "icon": "noteFold"
   },
   "panels/orbit": {
-    "icon": "loop"
+    "icon": "noteOrbit"
   },
   "panels/ripple": {
-    "icon": "mg:ECHO"
+    "icon": "noteRipple"
   },
   "pictures/80-cassette": {
     "title": "Side B",

@@ -1,5 +1,5 @@
 # Shift the emphasis without moving a note. Count chords as one attack.
-# @icon accent
+# @icon noteEmphasis
 use "panels"
 let title = "Moving accents"
 let count = choice("count", "Count", ["Attacks", "Steps"], 0)

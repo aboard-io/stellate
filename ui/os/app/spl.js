@@ -517,9 +517,13 @@ A.splFind = name => {
   for (const k of SHIPPED) if ((!a || k.kind === a) && k.files.includes(b)) return pathOf(k.kind, b);
   return a ? '' : 'genres/' + b;
 };
+// An unchanged factory tool can be reopened without risking an author's edits.
+let factoryPanel='';
+A.factoryPanelOpen = () => !!factoryPanel && U.spl.src===factoryPanel && U.spl.name.startsWith('panels/');
 /** one of the machine's scripts, into SCRIPT (U.spl.src) to read and RUN @param {string} name
+ * @param {()=>boolean} [stillWanted]
  * @returns {Promise<{ ok: boolean, path: string, src: string }>} */
-A.splOpen = name => { const p = A.splFind(name); if (!p) return Promise.resolve({ ok: false, path: '', src: '' });
+A.splOpen = (name,stillWanted) => { const p = A.splFind(name); if (!p) return Promise.resolve({ ok: false, path: '', src: '' });
   // Keep the author’s exact spelling. A move made by a larger script reopens as a list.
   const tr = p === 'transitions/current' ? M.song.sections[U.arrange.at].transition : null;
   const scene = p === 'pictures/current' ? A.motion.scene(M.song) : null;
@@ -531,8 +535,9 @@ A.splOpen = name => { const p = A.splFind(name); if (!p) return Promise.resolve(
     tr.steps.map(s => '  {op: ' + JSON.stringify(s.op) + ', parts: ' + Number(s.parts) + '}').join(',\n') + '\n]\n' : window.S88L.fetchText('spl/' + (family ? 'wipes/'+family : p) + '.spl'));
   return Promise.resolve(source).then(src => {
     if (family && src!=null) src=window.S88Pix.wipeVariants(src)[id-parseInt(family,10)];
-    if (src == null || (patch && !src)) return { ok: false, path: p, src: '' };
+    if ((stillWanted && !stillWanted()) || src == null || (patch && !src)) return { ok: false, path: p, src: '' };
     A.closePanel(); revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; U.spl.name = p; if (U.design) U.design.tool = SCRIPT;
+    factoryPanel=p.startsWith('panels/') ? U.spl.src : '';
     savedVideo=null; destination=null;
     recalledScene=scene; recalledPixel=installed; recalledBackdrop=backdrop;
     return { ok: true, path: p, src: U.spl.src }; }); };

@@ -489,6 +489,23 @@ module.exports = (H, assert) => {
     } finally { A.hearPattern = hear; A.closePanel(); Object.assign(U.spl, original); U.track = oldTrack; U.roll.sel = []; Doc.load(start); H.frames(1); }
   };
 
+  T['design: SPL tool switching protects edits and ignores a late file'] = async () => {
+    const saved={...U.spl}, before=json(M.song);
+    try {
+      H.page('notes'); C.exec('spl.text',{value:''});
+      await C.exec('spl.tool',{name:'accent'}); assert(A.factoryPanelOpen());
+      await C.exec('spl.tool',{name:'drift'});
+      assert.strictEqual(U.spl.name,'panels/drift'); assert(!K.dialog);
+      const draft=U.spl.src+'\n# a change';
+      const late=C.exec('spl.tool',{name:'accent'});
+      C.exec('spl.text',{value:draft});
+      await late; assert.strictEqual(U.spl.src,draft);
+      assert(!A.factoryPanelOpen());
+      await C.exec('spl.tool',{name:'ripple'});
+      assert(K.dialog); assert.strictEqual(U.spl.src,draft);
+      assert.strictEqual(json(M.song),before);
+    } finally { K.dialog=null; A.closePanel(); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['design: SPL section scope isolates notes or a loop and restores the shared selection on undo'] = async () => {
     const start=V.clone(M.song), saved={...U.spl}, track=U.track, t=1;
     try {
@@ -533,7 +550,7 @@ module.exports = (H, assert) => {
       const before=json(pat()), history=Doc.history.length;
       C.exec('spl.text',{value:''});
       const item=A.panelItems().find(o=>o.args?.name==='accent');
-      assert.strictEqual(item.icon,'accent'); await C.exec(item.cmd,item.args);
+      assert.strictEqual(item.icon,'noteEmphasis'); await C.exec(item.cmd,item.args);
       const view=()=>A.scriptPanel(), adjust=(key,value)=>C.exec('spl.control',{key,value});
       assert(view(),U.spl.err); lints('Moving accents');
       assert.deepStrictEqual(view().levels.map(o=>[o.before,o.after]),[[60,84],[120,127],[80,80],[70,70],[88,112]]);

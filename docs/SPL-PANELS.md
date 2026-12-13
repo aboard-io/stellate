@@ -2,13 +2,17 @@
 
 To share your panel, save it as a plain text file under [ui/spl/panels](../ui/spl/panels). Follow the [contribution guide](../ui/spl/README.md#your-first-pull-request) to add it to Notes.
 
+## Try several tools
+
+Choose **Tools** in Notes. Try a transformation and close it to return to the same notes. You can switch between built-in tools without a prompt. If you edit the script, Stellate asks before replacing it. Save your changes in Design before switching.
+
 ## Open a panel by touch
 
-In Notes, open the view menu at the top left and choose **SPL**. Pick a tool or choose **Run open panel** for the script in Design. The heading shows whether the tool sees a selection or every note. Scroll down for the preview and listening buttons. Grey notes show the pattern, green notes show additions or new positions, and red notes will disappear. Close with **×** to discard a preview. Applying an edit or making a SUB takes one undo step.
+In Notes, open the view menu at the top left and choose **Tools**. Pick a tool or choose **Run open panel** for the script in Design. The heading shows whether the tool sees a selection or every note. Scroll down for the preview and listening buttons. Grey notes show the pattern, green notes show additions or new positions, and red notes will disappear. Close with **×** to discard a preview. Applying an edit or making a SUB takes one undo step.
 
 ## Change one return
 
-In Arrange, open a pattern that plays in several sections. Choose **Edit Notes**, then **SPL** and [Moving accents](../ui/spl/panels/accent.spl). Turn up Strength and compare the original with the preview.
+In Arrange, open a pattern that plays in several sections. Choose **Edit Notes**, then **Tools** and [Moving accents](../ui/spl/panels/accent.spl). Turn up Strength and compare the original with the preview.
 
 **All uses** changes every return. Choose **Only section** to let this one stand out. The section number follows the cell you opened, even during playback. Close the preview and the sections still share a pattern. Keep the accents or save the alternating loop and Stellate makes the copy and the edit together. Undo once to rejoin the original.
 
@@ -16,7 +20,7 @@ The editor supplies this choice automatically. The SPL file describes the edit o
 
 ## Move the hats and hold the beat
 
-In **Notes**, select the hi-hats in a drum pattern. Choose **SPL → Drifting rhythm**. Set **Step shift** to 1, **Variations** to 3 and **Loops each** to 1. Press **Hear the cycle**. Tap along with the kick. When do the hats meet it?
+In **Notes**, select the hi-hats in a drum pattern. Choose **Tools → Drifting rhythm**. Set **Step shift** to 1, **Variations** to 3 and **Loops each** to 1. Press **Hear the cycle**. Tap along with the kick. When do the hats meet it?
 
 On the first pass you hear your original pattern. The hats move one step later on the second pass, two steps later on the third and three steps later on the fourth. A hit at the end wraps to the start. The kick and snare stay put. Try a negative shift and listen for the difference.
 
@@ -24,7 +28,7 @@ Choose **Make a looping SUB**. The letters A through D below the grid are now or
 
 ## Play with the space after a note
 
-Select one snare hit with a little silence after it and choose **SPL → Ripple**. The four switches represent the original hit and three possible echoes. Turn off switch 1. Can you still hear where the snare used to land? Turn up **Spacing** and listen to the echoes separate.
+Select one snare hit with a little silence after it and choose **Tools → Ripple**. The four switches represent the original hit and three possible echoes. Turn off switch 1. Can you still hear where the snare used to land? Turn up **Spacing** and listen to the echoes separate.
 
 The red line through a note marks it for removal. Amber outlines show proposed notes. **Keep the ripples** writes the phrase. **Ripple every other loop** lets the original answer it. Try the same switches on a short melody. [The script](../ui/spl/panels/ripple.spl) decides which echoes fit before the end of the pattern and how much softer each should be.
 

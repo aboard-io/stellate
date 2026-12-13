@@ -326,7 +326,7 @@ const OPS24 = {
     return P.rect(3, 13, 18, 1, 'S').shift(0, 1);
   },
   OFF: P => {
-    P.rect(3, 2, 18, 20, 'w').outline();
+    P.rect(4, 2, 16, 20, 'w').outline();
     P.disc(12, 12, 6, 'm').ring(12, 12, 7, 1, '#');
     return P.rect(9, 10, 2, 4, '#').rect(13, 10, 2, 4, '#').rect(11, 15, 2, 2, '#').px(12, 3, 'G').px(12, 20, 'G');
   },

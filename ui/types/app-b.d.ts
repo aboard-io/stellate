@@ -437,7 +437,8 @@ interface S88AppApi {
   studies: [string, string, string][];
   splFind(name: string): string;
   splOpenHint(path: string, src: string): string;
-  splOpen(name: string): Promise<{ ok: boolean, path: string, src: string }>;
+  factoryPanelOpen(): boolean;
+  splOpen(name: string, stillWanted?: ()=>boolean): Promise<{ ok: boolean, path: string, src: string }>;
   pixelPlan(src:string):PixelPlan|null;
   pixelLink(ch:number,key:string):{name:string;label:string}|null;
   backdropEdit():{path:string;index:number;scene:VidGenerator;links:{ch:number;bar:number}[]}|null;

@@ -242,8 +242,8 @@ function draw(r) {
   if (U.roll.selKey !== selKey(ctx)) { U.roll.sel = []; U.roll.selKey = selKey(ctx); }
   const c = V.header(r, 'NOTES', 'pPattern', G.tc(U.track, 'd'));
   const panel = window.S88App.scriptPanel();
-  if (panel) K.button('pat.spl', r.x + 100, r.y + 4, 54, 18, { cmd: 'spl.panel', label: 'SPL', icon: null });
-  else K.menuButton('pat.spl', r.x + 100, r.y + 4, 54, 18, { cmd: 'spl.tools', label: 'SPL', icon: null, menuW: 178, items: window.S88App.panelItems });
+  if (panel) K.button('pat.spl', r.x + 100, r.y + 4, 54, 18, { cmd: 'spl.panel', label: 'CLOSE', icon: null, tip:'Close without changing the notes' });
+  else K.menuButton('pat.spl', r.x + 100, r.y + 4, 54, 18, { cmd: 'spl.tools', label: 'TOOLS', icon: null, menuW: 178, items: window.S88App.panelItems });
   // ---- the patterns of this track, along the header
   let x = r.x + 160;
   const app=window.S88App, t=U.track, pattern=ctx.p, places=app.patternPlaces(M.song,t,pattern);
