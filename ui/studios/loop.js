@@ -151,11 +151,11 @@ window.studioReady=(async () => {
     }
     focusSection();
   }
-  function select(i) {
+  function select(i,keepPart=false) {
     disarm();
     const same=i===index();
     selected=M.song.sections[i].scene;
-    expanded=false;
+    if (!keepPart) expanded=false;
     panel=''; surface.closePicker();
     focusSection();
     if (A.playing()&&!same) C.exec('section.launch',{k:i});
@@ -497,7 +497,16 @@ window.studioReady=(async () => {
     const {pats}=E.sceneOf(song,i);
     return tracks.map(t=>({track:t,notes:song.tracks[t].patterns[pats[t]].notes}));
   }
-  function song() {
+  function sectionControls() {
+    const k=index(), full=!room();
+    surface.sectionBar(M.song.sections.length,k,sounding(),
+      i=>i===k?showSections():select(i,true),
+      btn('blank','Add section',()=>insertPart(null,k),null,full,
+        {icon:'plus',primary:true,tip:'Add an empty section after section '+(k+1)}),
+      btn('copy','Copy section',()=>insertPart(M.song,k),null,full,
+        {icon:'dup',tip:'Copy section '+(k+1)+' with independent patterns'}));
+  }
+  function song(inlineSections) {
     const parts=M.song.sections,k=index();
     if(panel==='files') fileList();
     if (voices.length) row([btn('harmony',A.keyName()+'   /   Chords',()=>{panel=panel==='harmony'?'':'harmony';surface.closePicker();},panel==='harmony',false,{icon:'piano'})]);
@@ -511,10 +520,8 @@ window.studioReady=(async () => {
         score(M.song,i),sounding()===i?Math.floor(M.transport.posSteps||0)%16:null,part.transition?.mode,false,range);
       start+=part.bars;
       if (!active) return;
-      const full=!room();
-      row([btn('blank','Add section',()=>insertPart(null,k),null,full,{icon:'plus',primary:true,tip:'Add an empty section'}),
-        btn('copy','Copy section',()=>insertPart(M.song,k),null,full,{icon:'dup'})]);
-      if (full) text('All pattern slots are in use. Save a copy first.');
+      inlineSections?.();
+      if (!room()) text('All pattern slots are in use. Save a copy first.');
       row(spec.parts.map(({track,label})=>btn('part'+track,label,()=>{
         disarm(); expanded=t!==track||!expanded||panel==='tx'; t=track; panel='';surface.closePicker();pin();
       },expanded&&t===track,false,{icon:track?'piano':'mDRUMS'})));
@@ -548,7 +555,7 @@ window.studioReady=(async () => {
       last=now; dirty=true;
       if (held) write(held.key,held.v);
     }
-    if (dirty) { dirty=false; surface.draw(transport,song); remember(); }
+    if (dirty) { dirty=false; surface.draw(transport,song,sectionControls); remember(); }
     requestAnimationFrame(tick);
   }
   surface.mount();

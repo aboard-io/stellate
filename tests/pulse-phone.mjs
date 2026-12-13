@@ -51,6 +51,19 @@ try {
   assert.equal(await p.evaluate(()=>S88.song.swing),swing);
   assert.equal(await p.evaluate(()=>localStorage.getItem('stellate.acid.draft')),null);
   assert.deepEqual(await p.evaluate(()=>S88Schema.validate(S88.song)),[]);
+  for (let i=0;i<6;i++) await tap('blank');
+  const tabs=()=>p.locator('[id^=jump]').evaluateAll(nodes=>nodes.map(n=>n.id));
+  assert.deepEqual(await tabs(),['jump3','jump4','jump5','jump6','jump7']);
+  await tap('jump3');
+  await tap('jump2');
+  assert.deepEqual(await tabs(),['jump0','jump1','jump2','jump3','jump4']);
+  await tap('jump0');
+  assert.deepEqual(await hits(),[[0,1,1,velocity]]);
+  await p.setViewportSize({width:568,height:320});
+  await p.waitForSelector('#pulse section #blank');
+  await tap('copy');
+  assert.equal(await p.locator('#jump1').getAttribute('aria-pressed'),'true');
+  assert.deepEqual(await hits(),[[0,1,1,velocity]]);
   assert.deepEqual(errors,[]);
   console.log('Pulse pad audition, hit editing, swing, private patterns, file recall and draft isolation passed');
 } finally {await browser.close();}

@@ -36,9 +36,9 @@ K.studio=(slug,title,invalidate,endGesture)=>{
       el=document.createElement(o.get?'div':'button');
       el.id=id;
       if (o.get) { el.setAttribute('role','slider'); el.tabIndex=0; }
-      parent.append(el);
       nodes.set(id,el);
     }
+    if (el.parentNode!==parent) parent.append(el);
     seen.add(id);
     el.setAttribute('aria-label',o.tip||o.label);
     const geometry='left:'+x/W*100+'%;width:'+w/W*100+'%;top:'+yy*scale+'px;height:'+h*scale+'px';
@@ -89,6 +89,25 @@ K.studio=(slug,title,invalidate,endGesture)=>{
       if (o.selected) K.selFrame(x,y,w,h);
     });
     y+=h+4;
+  }
+  // The selected section stays in the middle of a moving five-button
+  // window. The play marker belongs to the sounding section, even mid-cue.
+  function sectionBar(count,current,playing,choose,add,copy) {
+    const first=Math.max(0,Math.min(current-2,count-5));
+    const tabs=Array.from({length:Math.min(5,count)},(_,slot)=>{
+      const i=first+slot;
+      return btn('jump'+i,count===1?'Section 1':String(i+1),()=>choose(i),current===i,false,{
+        tip:'Section '+(i+1)+(playing===i?', playing':'')
+      });
+    });
+    const wide=count<=2;
+    const top=y;
+    row([...tabs,{...add,label:wide?add.label:'Add',width:wide?108:52},
+      {...copy,label:wide?copy.label:'Copy',width:wide?114:60}]);
+    if (playing>=first && playing<first+tabs.length) {
+      const hit=K.hits.find(h=>h.id==='jump'+playing);
+      if (hit) G.fill(hit.x+4,top+27,hit.w-8,4,'amber');
+    }
   }
   function grid(items,n,h) { for(let i=0;i<items.length;i+=n) row(items.slice(i,i+n),h); }
   function text(str,col='white') {
@@ -165,7 +184,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
       });
       y+=104;
   }
-  function draw(transport,song) {
+  function draw(transport,song,sections) {
     // Keep the backing store one screen tall, even with 64 sections and
     // a long list of saved songs. Hits remain in document coordinates.
     scale=root.clientWidth/W;
@@ -181,6 +200,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
       row([btn('cancel','Cancel',()=>question.answer(false)),btn('confirm','Replace',()=>question.answer(true))]);
     } else {
       transport();
+      if (height>=450) sections();
       const dialog=window.frameElement?.closest('dialog.studio-preview');
       if (dialog && dialog.tagName==='DIALOG') row([btn('closeStudio','Close studio',()=>/** @type {HTMLDialogElement} */ (dialog).close())],30);
     }
@@ -195,10 +215,19 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     G.fill(0,0,W,G.H,'desk');
     G.begin(offset);
     if (!question) {
-      song();
+      song(height<450 ? sections : null);
       body.style.height=Math.max(root.clientHeight,y*scale)+'px';
     }
     for (const [id,node] of nodes) if(!seen.has(id)) {node.remove();nodes.delete(id);}
+    // Keep keyboard and screen-reader traversal in drawing order when
+    // a row opens inline or a new section enters the strip from the left.
+    let previous=strip;
+    for (const id of seen) {
+      const node=nodes.get(id);
+      if (node.parentNode!==previous.parentNode) previous=canvas;
+      if (previous.nextSibling!==node) previous.after(node);
+      previous=node;
+    }
     if (revealId) {
       const target=nodes.get(revealId);
       if (target && (target.offsetTop<root.scrollTop+head.offsetHeight ||
@@ -231,7 +260,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     root.addEventListener('scroll',invalidate,{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
-  return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,picker,keyboard,drumPads,steps,section,mangleIcon:G.mangleIcon,
+  return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,picker,keyboard,drumPads,steps,section,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
 };
 })();

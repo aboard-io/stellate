@@ -46,6 +46,12 @@ try {
   assert.equal(await slider('cut'),'Cutoff / Section 1');
   assert.equal(await slider('drive'),'Drive / Whole song');
   await wait(()=>S88App.playStep(2)!=null);
+  const toolbarVisible=()=>p.evaluate(()=>['blank','copy','jump0'].every(id=>{
+    const rect=document.getElementById(id).getBoundingClientRect();
+    return rect.top>=0 && rect.bottom<=innerHeight && document.elementFromPoint(rect.x+8,rect.y+8).id===id;
+  }));
+  await p.locator('#res').scrollIntoViewIfNeeded();
+  assert(await toolbarVisible());
   await tap('song');
   assert.equal(await p.locator('#record').getAttribute('aria-pressed'),'true');
   assert(await p.evaluate(()=>S88App.playing()));
@@ -90,6 +96,11 @@ try {
   assert.deepEqual(await parts(),[[8,1,1,0],[8,0,0,0]]);
   assert.equal(await p.locator('#section1').getAttribute('aria-pressed'),'true');
   await tap('part2');assert.deepEqual(await lanes(),[]);
+  await tap('jump0');
+  assert.deepEqual(await lanes(),take);
+  assert.equal(await p.locator('#part2').getAttribute('aria-pressed'),'true');
+  await tap('jump1');
+  assert.deepEqual(await lanes(),[]);
   await tap('copyPart');await tap('from0');
   assert.deepEqual(await lanes(),take);
   assert.equal(await slider('res'),'Resonance / Section 2');
@@ -135,7 +146,7 @@ try {
     const stop=S88.stop;
     S88.stop=function(...args){interruptions++;return stop.apply(this,args);};
   });
-  await tap('section1');await tap('part0');await tap('part2');
+  await tap('jump1');await tap('part0');await tap('part2');
   await wait(()=>S88App.sectionOfScene(S88App.playingScene())===1);
   await tap('loop');await tap('loop');
   await wait(()=>S88.transport.mode==='SONG');
