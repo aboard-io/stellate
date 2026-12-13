@@ -167,6 +167,9 @@ function transport() {
   LO.btn('lo.t.play', f.take(30), y, 30, h, { cmd: 'transport.play', solidOn: true, label: '', col: 'play', ink: 'ink' });
   if (!lo().sheet && LO.tutorial(2,TABY,W-64,h)) {
     V.tutorialFocus(TABY-4,W,TOP);
+    const lesson=window.S88App.help.step();
+    if (lesson?.part?.check && lesson.touch)
+      K.elide('lo.t.listen',68,y+h/2,W-136,lesson.touch[1],'ink','small','center');
     if (window.S88App.help.step()) {
       const ready=window.S88App.help.stepReady();
       LO.btn('lo.t.next',W-60,TABY,58,h,{cmd:'tutorial.skip',label:ready?'NEXT':'SKIP',icon:null,primary:ready});
@@ -288,9 +291,19 @@ function sheet() {
   const y0 = TOP, h = H - TOP;
   G.fill(0, y0, W, h, 'g2');
   // (it may hold a name: cut, not a lint. One too long to show large is at the size of the other words, whole)
-  K.elide('lo.sh.title', 6, y0 + 15, W - 44, def.title, 'white', G.tw(def.title, 'title') <= W - 44 ? 'title' : 'small');
+  const watch=window.S88App.help.step();
+  const target=watch?.args ? def.items.findIndex(it=>{
+    if (it.cmd!==watch.cmd || !it.args) return false;
+    if (watch.cmd==='track.select') return it.args.t===watch.args?.t;
+    if (watch.cmd==='preset.load') return it.args.name===watch.args?.name && it.args.for===watch.args?.for;
+    if (watch.cmd==='song.key') return it.args.value===watch.args?.value;
+    if (watch.cmd==='song.scale') return it.label===watch.args?.value;
+    return false;
+  }) : -1;
+  const title=target>=0?'CHOOSE '+def.items[target].label:def.title;
+  K.elide('lo.sh.title', 6, y0 + 15, W - 44, title, 'white', G.tw(title, 'title') <= W - 44 ? 'title' : 'small');
   LO.btn('lo.sh.x', W - 32, y0 + 1, 30, 26, { cmd: 'lo.sheetClose', label: '' });
-  LO.list('lo.sh', { x: 0, y: y0 + 29, w: W, h: h - 29 }, def.items, { headInk: 'g12', per: def.per ?? (s.cmd==='motion.scene' || s.kind==='places' ? 1 : undefined), state: s.sc = s.sc || { y: 0, v: 0 }, after: () => { lo().sheet = null; } });
+  LO.list('lo.sh', { x: 0, y: y0 + 29, w: W, h: h - 29 }, def.items, { reveal:target, headInk: 'g12', per: def.per ?? (s.cmd==='motion.scene' || s.kind==='places' ? 1 : undefined), state: s.sc = s.sc || { y: 0, v: 0 }, after: () => { lo().sheet = null; } });
   if (!def.items.length) K.label('lo.sh.none', 8, y0 + 44, W - 16, 'NOTHING HERE YET', 'g9', 'small');
 }
 

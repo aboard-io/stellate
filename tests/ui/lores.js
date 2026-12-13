@@ -128,6 +128,58 @@ module.exports = (H, assert) => {
       tapId('lo.t.undo'); assert(!help.stepReady());
     } finally { C.exec('tutorial.stop'); V.setSong(original); V.selectTrack(track); }
   });
+  T['lo-res: Minuet by touch from setup through preset choices, beat lengths and Save'] = () => lores(async () => {
+    const original=V.clone(M.song), help=window.S88App.help, {zoom,sx,sy,len}=U.lo, track=U.track;
+    await help.load();
+    const next=()=>{
+      H.frames(2);
+      assert(help.stepReady(),U.help.step+' '+help.step().cmd+' '+U.help.mistake+' '+JSON.stringify(help.noteGoal()));
+      tapId('lo.t.next');H.frames(2);
+    };
+    const guide=()=>tapId('lo.t.step');
+    const tapCmd=cmd=>tapId(K.hits.find(h=>h.cmd===cmd)?.id||cmd);
+    const type=n=>{for(const digit of String(n)) tapId('lo.np.'+digit);tapId('lo.np.OK');};
+    try {
+      K.lint.clear();K.cmdless.clear();
+      LO.go('help');H.frames(2);tapId('lo.hp.ch');row('LEARN');
+      tapId(K.hits.find(h=>h.cmd==='tutorial.start' && h.args.key==='minuet')?.id||'minuet');
+      guide();tapId('lo.fl.d.0');if(K.dialog)tapId('dlg.b1');next();
+      guide();tapCmd('song.bpm');type(96);next();
+      guide();row('G');next();
+      guide();row('MAJOR');next();
+      for(const t of [2,3,1]) {
+        guide();row(String(t+1)+' ');next();
+        const name=help.step().args.name;
+        guide();H.frames(2);
+        const preset=K.hits.find(h=>h.cmd==='preset.load' && h.args?.name===name);
+        assert(preset && preset.h>=20,'reveal '+name);
+        tapId(preset.id);next();
+        guide();tapCmd('pattern.len');type(12);next();
+        U.lo.zoom=2;U.lo.sy=0;U.lo.len=0;guide();H.frames(2);
+        const example=help.step().try.notes[0];
+        for(let start=0;start<12;start+=example.l) {
+          const goal=help.noteGoal(), grid=V.tutorialGrid, h=hit('lo.n.grid');
+          const y=goal.pitch==null?h.y+h.h/2:grid.row(goal.pitch)+grid.height/2;
+          const x=grid.x+(start+.5)*grid.step, end=x+(example.l-1)*grid.step;
+          assert(y>=h.y && y<h.y+h.h && x>=h.x && end<h.x+h.w,'the whole gesture fits');
+          if (t===2 && !start) {
+            tap(x,y);H.frames(2);
+            assert(!help.stepReady() && H.texts.some(q=>q.s==='Tap note. Draw again.'));
+            tap(x,y);H.frames(2);
+          }
+          drag(h,x,y,end,y);H.frames(2);
+        }
+        next();
+      }
+      guide();next();tapId('lo.t.stop');
+      guide();tapId('lo.ar.bars');type(3);next();
+      guide();tapId('lo.ar.ghost');next();
+      guide();next();tapId('lo.t.stop');
+      guide();tapCmd('file.save'); assert(await H.until(()=>help.stepReady()));next();
+      assert(!help.step());assert.deepStrictEqual(M.song.sections.map(s=>s.bars),[3,3]);
+      assert.deepStrictEqual([...K.lint.keys(),...K.cmdless],[]);
+    } finally {C.exec('tutorial.stop');C.exec('transport.stop');V.setSong(original);V.selectTrack(track);Object.assign(U.lo,{zoom,sx,sy,len});}
+  });
   T['lo-res: The Return by touch, from Help through the ending and Save As'] = () => lores(async () => {
     const original=V.clone(M.song), help=window.S88App.help, {zoom,sx}=U.lo;
     await help.load();

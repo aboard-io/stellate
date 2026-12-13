@@ -47,23 +47,35 @@ LO.tutorial = (x,y,w,h) => {
   const t=H.tut();
   if (!t || !touchLesson(t)) return false;
   const s=H.step(), id='lo.t.step', args=s?.args || {};
+  const setup=s?.cmd==='song.bpm' || s?.cmd==='song.key' || s?.cmd==='song.scale';
   const repair=s?.part && H.partAction(s.part);
   /** @type {[string,CommandArgs][]} */
   const actions=[];
   const video=s?.page==='vid' && videoStep(s,actions);
+  const key=s?.cmd==='song.key' && typeof args.value==='number' && window.S88.NOTE_NAMES[args.value];
   const [title,hint]=video || s?.touch || ['SAVE AS',t.chapters?.includes('vid')?'One bar or two?':'Keep this ending.'];
   const notes=H.noteGoal(), goal=H.drumGoal();
   const correction=goal && (U.lo.page?'Go back to step 1.':U.lo.dtool?'Choose Hit.':
     U.pad!==goal.pad?'Tap pad '+(goal.pad+1)+'.':goal.hint);
-  const action=goal ? goal.label+' '+goal.count+'/'+goal.total : repair==='cell.copyNotes'?'COPY NOTES':repair?'OPEN PATTERN':title;
+  const beat=notes && !H.stepReady() ? notes.edge!=null?'Tap note. Draw again.':
+    notes.repair && notes.pitch!=null?'Move to '+V.noteName(notes.pitch)+'.':
+    notes.repair?notes.hint:(notes.pitch!=null?V.noteName(notes.pitch)+' ':'')+
+      (notes.last===notes.first?'Tap '+notes.first:'Drag '+notes.first+' to '+notes.last) : '';
+  const action=key ? title+' / '+key : notes ? title+' '+notes.count+'/'+notes.total : goal ? goal.label+' '+goal.count+'/'+goal.total : repair==='cell.copyNotes'?'COPY NOTES':repair?'OPEN PATTERN':title;
   K.bevel3(x,y,w,h,K.isDrag(id),'amber');
   K.elide(id+'.title',x+5,y+8,w-10,(s?(U.help.step+1)+'/'+t.steps.length:'DONE')+' > '+action,'ink','small');
   const arrangement=H.arrangeGoal();
   const done=arrangement?.count || (s?.done && G.tw(s.done,'small')<=w-10?s.done:'Done. Choose Next.');
-  K.elide(id+'.hint',x+5,y+19,w-10,H.stepReady()?done:arrangement?.hint || U.help.mistake || notes?.hint || correction || hint,'ink','small');
+  K.elide(id+'.hint',x+5,y+19,w-10,H.stepReady()?done:arrangement?.hint || U.help.mistake || beat || correction || hint,'ink','small');
   if (!s) actions.push(['file.saveAs',{checkName:true}]);
+  else if (setup) {
+    actions.push(['lo.card',{card:'setup'}]);
+    if (s.cmd && s.cmd!=='song.bpm') actions.push(['lo.sheet',{kind:'pick',cmd:s.cmd,title:hint}]);
+  } else if (s.cmd==='transport.play') actions.push(['transport.play',{}]);
   else if (s.page && s.page!=='vid') {
-    actions.push(['lo.view',{page:s.page,v:s.page==='notes'?'grid':s.page==='files'?'disks':'song'}]);
+    const v=s.page==='notes'?'grid':s.page==='sound'?'main':s.page==='files' && s.cmd!=='file.save'?'disks':'song';
+    actions.push(['lo.view',{page:s.page,v}]);
+    if (s.cmd==='preset.load') actions.push(['lo.sheet',{kind:'soundPresets'}]);
     if (s.cmd==='track.select') actions.push(['lo.sheet',{kind:'tracks'}]);
     if (s.cmd==='pattern.len') {
       if (repair && s.part) actions.push([repair,{k:s.part.k,t:s.part.t}]);
@@ -83,9 +95,11 @@ LO.tutorial = (x,y,w,h) => {
     }
   }
   K.region(x,y,w,h,{ id, cmds:actions.map(([cmd])=>cmd), cursor:'finger', tip:action, click:()=>{
-    if (s?.page) LO.go(s.page);
+    if (setup) U.lo.scr['lo.s']={y:0,v:0};
+    else if (s?.page) LO.go(s.page);
     if (s?.loopTrack!=null) U.lo.scr['lo.ar.sec']={y:0,v:0};
     for (const [cmd,a] of actions) C.exec(cmd,a);
+    if (s?.cmd==='note.add') U.help.started=K.now();
   }});
   return true;
 };
@@ -115,7 +129,8 @@ function rows(ch, w) {
         if (f.key === 'sound' && C.when('help.hear', { type: b.type })) R.push({ btn: { cmd: 'help.hear', args: { type: b.type }, label: 'HEAR ' + b.type } }); } }
   } else if (ch === 'tutorials') {
     const lessons=H.tuts.filter(touchLesson);
-    R.push({row:lessons.map(t=>({btn:{cmd:'tutorial.start',args:{key:t.key},label:t.title,primary:true}}))});
+    for (let i=0;i<lessons.length;i+=2)
+      R.push({row:lessons.slice(i,i+2).map(t=>({btn:{cmd:'tutorial.start',args:{key:t.key},label:t.title,primary:true}}))});
     para('Tap the amber prompt to find the control. Skip changes to Next when you finish each step. Close with X to work on your own.');
     for (const t of lessons) { R.push({head:t.title}); para(t.about); }
     if (H.step()) R.push({btn:{cmd:'tutorial.skip'}});

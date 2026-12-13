@@ -34,7 +34,7 @@ interface LoItem {
   disabled?: boolean; cmd?: string; cmds?: string[]; args?: CommandArgs; leads?: string[] | null; tip?: string;
   act?: () => void; dbl?: (() => void) | null;
 }
-interface LoListOpts { headInk?: Colour; per?: number; state?: FingerScroll; after?: (it: LoItem) => void }
+interface LoListOpts { reveal?:number; headInk?: Colour; per?: number; state?: FingerScroll; after?: (it: LoItem) => void }
 interface LoScrollOpts { state?: FingerScroll; snap?: number; tip?: string }
 /** what a sheet shows: its title and its rows */
 interface LoSheetDef { per?: number; title: string; items: LoItem[] }

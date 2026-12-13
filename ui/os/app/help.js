@@ -47,7 +47,7 @@ let draft=null;
 /** @param {HelpTutorial} t */
 function start(t) {
   framed='';
-  resetArrangeGoal();
+  resetStepChecks();
   if (A.course()) C.exec('course.stop',{});
   if (A.lessonStop) A.lessonStop();
   Object.assign(U.help,{tut:t.key,step:0,started:Host.now(),ready:false,mistake:''});
@@ -55,7 +55,7 @@ function start(t) {
   if (t.page) Host.go(t.page);
 }
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, stepReady:()=>false,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, watchSave:write=>write, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, stepReady:()=>false,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -277,8 +277,8 @@ function watchCell(step,id,args) {
   }
   return true;
 }
-function resetArrangeGoal() {
-  arrangement=null; copied=null; unlinked=''; unlinkAt=-1; pendingCell=null; corrections=new WeakMap();
+function resetStepChecks() {
+  pendingSave=null; arrangement=null; copied=null; unlinked=''; unlinkAt=-1; pendingCell=null; corrections=new WeakMap();
 }
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
 function watchInsert(s,id,args) {
@@ -356,6 +356,24 @@ H.arrangeGoal=()=>{
   if (!undo) return {ready:false,hint:inPlace ? 'Check the extra section at '+(at+1)+'.' : 'Check the order of the scenes.'};
   if (action===s.cmd && s.miss) return {ready:false,undo,hint:/undo/i.test(s.miss)?s.miss:'Undo. '+s.miss};
   return {ready:false,undo,hint:hint+' Undo.'};
+};
+// A button press starts a write. Only its acknowledgement completes this
+// step. A late reply cannot finish a different step or a restarted lesson.
+/** @type {Promise<Uint8Array|null>|null} */
+let pendingSave=null;
+H.watchSave=async write=>{
+  const step=H.step();
+  if (step?.cmd!=='file.save') return write;
+  pendingSave=write;
+  U.help.ready=false;
+  U.help.mistake='Saving...';
+  const result=await write;
+  if (pendingSave===write && step===H.step()) {
+    pendingSave=null;
+    U.help.ready=!!result;
+    U.help.mistake=result?'':'Save failed. Try again.';
+  }
+  return result;
 };
 H.stepReady=()=>{
   // Watchers see commands before dispatch. Read the resulting pattern so
@@ -500,6 +518,7 @@ C.watchers.push((id, args) => {
       : s.miss || 'Check your selection.';
     return;
   }
+  if (id==='file.save') return;
   if (id==='cell.copyNotes') copied={step:s,index:window.S88.song.tracks[args.t].patterns.length};
   if (id === 'song.init') {
     // The first eight bars and the names of two-bar sections should both be visible.
@@ -531,9 +550,9 @@ C.defs('global', [
       H.load(); Host.go('help');
     } },
   { id: 'tutorial.stop', args: {}, label: 'STOP THE TUTORIAL', icon: 'del', tip: 'Put the tutorial away (your song stays as it is)',
-    when: () => !!U.help.tut, gen: () => ({}), run: () => { draft=null; resetArrangeGoal(); U.help.tut = ''; U.help.step = 0; U.help.ready=false; U.help.mistake=''; } },
+    when: () => !!U.help.tut, gen: () => ({}), run: () => { draft=null; resetStepChecks(); U.help.tut = ''; U.help.step = 0; U.help.ready=false; U.help.mistake=''; } },
   { id: 'tutorial.skip', needs: () => (H.step() || !H.tuts.length ? null : ['tutorial.start', { key: H.tuts[0].key }]), args: {}, label: () => H.stepReady()?'NEXT':'SKIP', icon: 'right', tip: () => H.stepReady()?'Continue to the next step':'Skip this step',
-    when: () => !!H.step(), gen: () => ({}), run: () => { resetArrangeGoal(); U.help.step++; U.help.started=Host.now(); U.help.ready=false; U.help.mistake=''; } },
+    when: () => !!H.step(), gen: () => ({}), run: () => { resetStepChecks(); U.help.step++; U.help.started=Host.now(); U.help.ready=false; U.help.mistake=''; } },
 ]);
 C.defs('help', [
   { id: 'help.chapter', args: { ch: 'str' }, label: (c, a) => a.ch ? H.titleOf(String(a.ch)) : 'A CHAPTER',

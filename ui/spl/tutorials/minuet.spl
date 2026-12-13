@@ -1,10 +1,12 @@
 tutorial("MINUET", {
   page: "files",
   about: "Count a court dance in three. Learn how four turns of a short pattern fit into three bars on the ruler.",
+  finish: "Count three across the join. Does the dance keep moving?",
   order: 50
 })
 
 watch("song.init", "Save any work you want to keep. In FILES, open EMPTY SONG. Its first scene is LOOP.", {
+  touch: ["EMPTY SONG", "Save your work first."],
   page: "files",
   done: "The empty song is ready."
 })
@@ -43,6 +45,7 @@ watch("pattern.len", "Set STEPS to 12 for the harpsichord. Each beat lasts four 
 })
 
 watch("note.add", "Choose a pitch for each beat. Does the phrase sound different when the last note rises?", {
+  touch: ["KEYS", "One note per beat."],
   page: "notes",
   try: {notes: [{s: 0, n: 67, l: 4, v: 90}]},
   part: {k: 0, t: 2, check: "beats"},
@@ -68,6 +71,7 @@ watch("pattern.len", "On NOTES, set STEPS to 12 here too, so the strings play in
 })
 
 watch("note.add", "Hold one string note under all three beats. Listen for the keys moving above it.", {
+  touch: ["STRINGS", "Hold for three beats."],
   page: "notes",
   try: {notes: [{s: 0, n: 55, l: 12, v: 80}]},
   part: {k: 0, t: 3, check: "notes"},
@@ -93,6 +97,7 @@ watch("pattern.len", "On NOTES, set STEPS to 12 for the cello too.", {
 })
 
 watch("note.add", "Play one low note per beat. Try repeating a pitch so you can hear the pulse clearly.", {
+  touch: ["CELLO", "Try a low pitch."],
   page: "notes",
   try: {notes: [{s: 0, n: 43, l: 4, v: 90}]},
   part: {k: 0, t: 1, check: "beats"},
@@ -100,6 +105,7 @@ watch("note.add", "Play one low note per beat. Try repeating a pitch so you can 
 })
 
 watch("transport.play", "Press PLAY. Count ONE two three as the harpsichord comes round. Can you keep counting without looking at the grid?", {
+  touch: ["PLAY", "Count ONE two three."],
 })
 
 watch("section.bars", "Set BARS to 3. Each green block is a 12-step turn. Amber shows where the dance breaks off.", {
@@ -110,6 +116,7 @@ watch("section.bars", "Set BARS to 3. Each green block is a 12-step turn. Amber 
 })
 
 watch("section.ghost", "Press REPEAT. The same scene now plays for another three bars.", {
+  touch: ["REPEAT", "Use the same scene."],
   page: "arrange",
   args: {k: 0},
   guide: "A scene chooses the patterns. Each section sets how long they play.",
@@ -117,11 +124,15 @@ watch("section.ghost", "Press REPEAT. The same scene now plays for another three
 })
 
 watch("section.launch", "Click the first LOOP heading and choose PLAY FROM HERE. Keep counting in three across the join.", {
+  touch: ["PLAY FROM LOOP", "Count across the join."],
   page: "arrange",
   args: {k: 0},
   miss: "Start at the first LOOP.",
   guide: "Listen for the first beat of the dance as the second section begins."
 })
 
-watch("file.save", "Press SAVE. Your minuet is in the disk box on FILES.", {
+watch("file.save", "Press SAVE to keep your minuet in FILES.", {
+  touch: ["SAVE", "Keep your dance."],
+  done: "Saved in FILES.",
+  page: "files"
 })

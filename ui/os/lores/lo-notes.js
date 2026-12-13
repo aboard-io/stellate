@@ -143,6 +143,7 @@ function glide(maxR) {
   } else if (!K.isDrag('lo.n.keys') && l.sy !== Math.round(l.sy)) l.sy = Math.round(l.sy);
   l.vyt = now; l.sy = clamp(l.sy, 0, maxR);
 }
+let framedNote='';
 /** @param {Rect} r */
 function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the notes with their syllables, a tap types one)
   const score = !wordT && window.S88App.courseScore();
@@ -180,6 +181,8 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   }
   let [cw, rh] = ZOOM[clamp(U.lo.zoom | 0, 0, ZOOM.length - 1)];
   if (fit) { cw = gw / Math.max(1, pat.len); if (span.length) rh = clamp(Math.floor(gh / (Math.max(...span) - Math.min(...span) + 3)), score || study ? 4 : 2, 22); }
+  const guide=U.help.tut ? window.S88App.help.noteGoal() : null;
+  if (guide && guide.count<guide.total) cw=Math.min(cw,gw/(guide.last-guide.first+1));
   const vr = Math.max(1, Math.floor(gh / rh)), vs = Math.max(1, Math.floor(gw / cw + 1e-6)), maxR = Math.max(0, rows.length - vr);
   const target = U.course.target;
   if (target?.pending && !wordT && (other || score)) {
@@ -194,6 +197,16 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   if (U.lo.sy < 0 && fit && span.length) U.lo.sy = Math.max(0, Math.round((Math.min(...span) + Math.max(...span)) / 2) - Math.floor(vr / 2));
   if (U.lo.sy < 0) { const ns = pat.notes.map(n => rows.indexOf(n.n)).filter(i => i >= 0), mid = ns.length ? Math.round((Math.min(...ns) + Math.max(...ns)) / 2) : Math.max(0, rows.indexOf(/** @type {number} */ (rows.find(n => n >= 60)))); U.lo.sy = mid - Math.floor(vr / 2); }
   if (U.help.tut) U.lo.sx=window.S88App.help.noteScroll(U.lo.sx,vs);
+  const pitch=guide?.pitch, cue=pitch==null?'':[U.help.tut,U.help.step,pitch,vr].join('/');
+  if (!K.drag) {
+    if (pitch!=null && cue!==framedNote) {
+      const row=rows.indexOf(pitch);
+      if (row>=0 && (row<U.lo.sy || row>=U.lo.sy+vr)) {
+        U.lo.vy=0; U.lo.sy=Math.max(0,row-Math.floor(vr/2));
+      }
+    }
+    framedNote=cue;
+  }
   glide(maxR); U.lo.sx = clamp(U.lo.sx, 0, Math.max(0, pat.len - vs));
   const sy = U.lo.sy, r0 = Math.floor(sy), off = Math.round((sy - r0) * rh), s0 = U.lo.sx, rowY = (/** @type {number} */ i) => gy + gh - (i - r0 + 1) * rh + off, ps = V.playStep(t), now = ps != null ? ps % pat.len : -1;
   if (U.help.tut) V.tutorialGrid={x:gx-s0*cw,step:cw,row:n=>rowY(rows.indexOf(n)),height:rh};

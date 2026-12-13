@@ -9,7 +9,15 @@ tutorial("Find the keys", {page: "notes"})
 watch("track.select", "Select the third track.", {args: {t: 2}})
 ```
 
-Change `t` and the guide moves its highlight, correction and touch prompt together. The first track is 0. A track step inherits the opening page unless you give it its own. On Notes the guide supplies a touch prompt automatically. Add `done` to name something worth listening for after the player chooses the track.
+Change `t` and the guide moves its highlight, correction and touch prompt together. The first track is 0. A track step inherits the opening page unless you give it its own. On Notes and Sound the guide supplies a touch prompt automatically. Add `done` to name something worth listening for after the player chooses the track.
+
+For touch lessons, the guide opens Setup for tempo, key and scale. A
+`preset.load` step with a patch or kit name opens the picker at that sound.
+The player chooses it. Track, tempo, key, scale and preset steps can derive their
+touch labels from `args`. On checked note steps the guide shows your short
+`touch` hint above the grid and derives the drag range from the example.
+See [Minuet](minuet.spl) for a complete lesson. A `file.save` step waits for
+storage to confirm the write before offering Next.
 
 To teach independent loop lengths, name the pattern and the target step count.
 
@@ -59,7 +67,7 @@ Start with one `tutorial` call followed by one or more `watch` calls. Each takes
 | `focus` | Highlight a control by its screen ID. Without it the guide looks for a control that issues the watched command. |
 | `pointer` | Point at a position inside the control with `[x,y]`, or demonstrate a drag with `[fromX,fromY,toX,toY]`. Each coordinate runs from 0 to 1. The demonstration cannot click or edit. |
 | `miss` and `done` | Give a correction for an incorrect attempt and a short confirmation for success. The player decides when to continue. |
-| `touch` | Give a short action label and hint. Supply both for every step to list the tutorial on touch. See [One Picture](mirror.spl) for supported pickers. |
+| `touch` | Give a short action label and hint. Every step needs a supplied or automatic prompt to appear on touch. See [One Picture](mirror.spl) for supported pickers. |
 | `try` | Provide arguments for the automated walkthrough. These do not constrain the player's choices. |
 
 To teach placement while leaving pitch to the player, set `part` on a `note.add` step. For example, `part: {k: 2, t: 2, separate: true, range: [13, 16]}` asks for a note starting on one of the last four steps of a 16-step pattern. The section and track count from zero. The inclusive range uses the step numbers printed on the grid. Both displays highlight the same strip. Moving the last matching note outside it or undoing the copy reopens the task. Omit `separate` when shared notes are welcome.

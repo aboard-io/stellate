@@ -1175,7 +1175,17 @@
           opts.focus ??= 'trk.'+t;
           opts.miss ??= 'Choose track '+(t+1)+'.';
           opts.page ??= options.page;
-          if (opts.page==='notes') opts.touch ??= ['TRACK '+(t+1),'Pick it in the list.'];
+          if (opts.page==='notes' || opts.page==='sound') opts.touch ??= ['TRACK '+(t+1),'Pick it in the list.'];
+        }
+        if (id==='song.bpm' && Number.isInteger(opts.args?.value))
+          opts.touch ??= ['TEMPO '+opts.args.value,'Tap BPM to type it.'];
+        if (id==='song.key' && Number.isInteger(opts.args?.value))
+          opts.touch ??= ['KEY','Choose the root.'];
+        if (id==='song.scale' && string(opts.args?.value))
+          opts.touch ??= ['SCALE','Choose '+opts.args.value+'.'];
+        if (id==='preset.load' && ['kit','patch'].includes(opts.args?.for) && string(opts.args.name)) {
+          opts.page ??= 'sound';
+          opts.touch ??= [opts.args.for==='kit'?'KIT':'SOUND',opts.args.name];
         }
         steps.push({...opts,cmd:id,text:args[1]});
       }

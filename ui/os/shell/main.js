@@ -39,7 +39,7 @@ C.defs('global', [
   
   // files
   
-  { id: 'file.save', args: {}, label: 'SAVE', icon: 'save', tip: 'Save the song to the disk box', gen: () => ({}), run: () => V.saveSong() },
+  { id: 'file.save', args: {}, label: 'SAVE', icon: 'save', tip: 'Save the song to the disk box', gen: () => ({}), run: () => window.S88App.help.watchSave(V.saveSong()) },
   { id: 'file.saveAs', args: { checkName: 'bool?' }, label: 'SAVE AS…', icon: 'save', tip: 'Save the song under a new name', prompt: { title: 'SAVE AS', text: 'A name for the song:', value: c => c.s.name || '', max: 20 }, gen: (c, r) => ({ value: 'COPY ' + Math.floor(r() * 9) }),
     run: async (c, a) => {
       const name = String(a.value).trim();

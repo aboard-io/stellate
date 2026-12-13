@@ -351,6 +351,10 @@ LO.list = (id, r, items, o = {}) => {
     items.forEach(it => { if (it.head) { if (col) { y += RH + 2; col = 0; } at.push({ x: 0, y, w: rw - 8, h: 14, it }); y += 16; return; } at.push({ x: col * (cw + 2), y, w: cw, h: RH, it }); col++; if (col === per) { col = 0; y += RH + 2; } });
     total = y + (col ? RH + 2 : 0) + 2; };
   lay(r.w); lay(LO.innerW(r, total));
+  // Start a guided picker near its target, then leave scrolling to the player.
+  const target=o.reveal!=null && at[o.reveal];
+  if (target && o.state && o.state.max==null)
+    o.state.y=Math.max(0,target.y-Math.floor((r.h-RH)/2));
   return LO.scroller(id, { x: r.x, y: r.y, w: r.w, h: r.h }, total, y0 => {
     at.forEach((a, k) => {
       const x = r.x + 2 + a.x, yy = y0 + 2 + a.y, it = a.it, rid = id + '.' + k;
@@ -358,6 +362,7 @@ LO.list = (id, r, items, o = {}) => {
       if (it.head) { LO.head(rid, x, yy, a.w, it.head, o.headInk); return; }
       const ok = !it.disabled && (!it.cmd || it.act || C.when(it.cmd, it.args || {})), pr = K.isDrag(rid) && !/** @type {KitDrag} */ (K.drag).moved, on = !!it.on;
       K.bevel3(x, yy, a.w - 1, RH, pr, on ? 'select' : pr ? 'g11' : 'g12');
+      if (k===o.reveal) G.frame(x+1,yy+1,a.w-3,RH-2,'amber',2);
       let tx = x + 5;
       if (it.col) { G.fill(x + 3, yy + 3, K.STRIPE, RH - 6, it.col); tx += 6; }
       const thumb=it.thumbnail?.();

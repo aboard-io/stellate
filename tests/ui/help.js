@@ -352,6 +352,25 @@ module.exports = (H, assert) => {
       C.exec('step.accent',{s:1}); assert(!guide.stepReady());
     } finally { C.exec('tutorial.stop'); V.setSong(song); V.selectTrack(track); }
   };
+  T['help: Save waits for storage and ignores late replies after restarting'] = async () => {
+    await ready();
+    const save=V.saveSong, help=A.help, step=help.tuts.find(t=>t.key==='minuet').steps.at(-1);
+    const begin=()=>help.preview({key:'save',title:'SAVE',page:'files',steps:[step]});
+    try {
+      let finish;
+      V.saveSong=()=>new Promise(resolve=>finish=resolve);
+      begin();
+      const failed=C.exec('file.save');
+      assert(!help.stepReady()); finish(null);await failed;
+      assert(!help.stepReady());assert.match(U.help.mistake,/Save failed/);
+      const stale=C.exec('file.save');
+      C.exec('tutorial.stop');begin();finish(new Uint8Array(1));await stale;
+      assert(!help.stepReady());
+      const retry=C.exec('file.save');
+      finish(new Uint8Array(1));await retry;
+      assert(help.stepReady() && !U.help.mistake);
+    } finally {V.saveSong=save;C.exec('tutorial.stop');}
+  };
   T['help: a section watch counts partial loops and catches the wrong section'] = async () => {
     await ready();
     const original=V.clone(M.song), track=U.track, arrange={...U.arrange};
