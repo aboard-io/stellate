@@ -21,7 +21,7 @@ interface EngineStatus {
   vidMod?: number[];
   /** blocks whose mix went NaN or infinite and were zeroed (Process.cpp) */
   healed?: number;
-  tracks?: number; meters: number[]; masterLR?: [number, number]; mts?: string; activity: number[][]; pool: number[];
+  tracks?: number; meters: number[]; masterLR?: [number, number]; mts?: string; activity: number[][]; heldNotes?: number[][]; pool: number[];
   transport: Partial<Record<'playing' | 'mode' | 'rec' | 'metro' | 'quant' | 'posSteps' | 'bar' | 'bpm', any>>; fill: boolean;
   speechNow: Partial<SpeechNow> & { f1: number }; glfo?: number; playStep: number[]; playPass?: number[]; cur: number[]; queued: number[];
   tablePos?: (number[] | null)[]; eq?: (number[] | null)[]; playPos?: any[]; drvRow?: any[]; chipTick?: any[]; scenePending: number; stutter?: number;

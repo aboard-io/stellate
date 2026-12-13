@@ -91,6 +91,15 @@ check(r0.ms < secs * 1000 * 0.5, 'fast enough: under half of realtime on one cor
   e.m._s88_midi(0, 0x92, 60, 100);
   e.render(4096);
   check(e.status().pool[2] > 0, 's88_midi: a note on channel 3 plays track 3');
+  const lit = () => e.status().heldNotes[2].includes(60);
+  check(lit(), 'keyboard lights the MIDI pitch on its routed track');
+  e.m._s88_midi(0, 0xb2, 64, 127);
+  e.m._s88_midi(0, 0x82, 60, 0);
+  e.render(4096);
+  check(lit(), 'pedal holds the light after key up');
+  e.m._s88_midi(0, 0xb2, 64, 0);
+  e.render(4096);
+  check(!lit(), 'pedal release clears the light before the tail ends');
 }
 
 // ---------------------------------------------------------------- model.js mirrors the engine's tables

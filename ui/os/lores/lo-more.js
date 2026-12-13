@@ -41,8 +41,9 @@ LO.add({ key: 'keys', name: 'KEYS', icon: 'piano', tab: 'more', hi: null, tip: '
   const sg = /** @type {HiSong} */ (M.song), sc = M.SCALES[sg.scale] || M.SCALES.MINOR, base = 48 + sg.key + U.oct * 12, gy = b.y + 28, gh = b.y + b.h - gy, ph = Math.floor((gh - 2) / 2);
   const mw = 28, per = drum ? 4 : 8, cs = K.cols(x, w - mw - 2, Array(per).fill('1fr'), 2), held = U.keys.held;
   for (let k = 0; k < 2 * per; ++k) {
-    const n = drum ? 36 + k : base + Math.floor(k / sc.length) * 12 + sc[k % sc.length], c = cs[k % per], y = gy + (1 - Math.floor(k / per)) * (ph + 2), hh = ph, id = 'lo.k.' + k, on = held[id] != null;
+    const n = drum ? 36 + k : base + Math.floor(k / sc.length) * 12 + sc[k % sc.length], c = cs[k % per], y = gy + (1 - Math.floor(k / per)) * (ph + 2), hh = ph, id = 'lo.k.' + k, on = M.status?.heldNotes?.[U.track]?.includes(n) ?? (held[id] != null);
     K.bevel3(c[0], y, c[1], hh, on, on ? col : 'g12');
+    if (on) G.fill(c[0] + 4, y + hh - 6, c[1] - 8, 2, 'ink');
     if (drum) LO.name2(id + '.n', c[0] + 2, y + 8, c[1] - 4, V.padShort(V.tr(), k), on ? 'ink' : 'g4');
     else K.elide(id + '.n', c[0] + 3, y + 8, c[1] - 6, M.noteName(n), on ? 'ink' : 'g4', 'small');
     K.region(c[0], y, c[1], hh, { id, cursor: 'finger', cmd: 'keys.play', tip: (drum ? 'Pad ' + (k + 1) : M.noteName(n)) + '. Lower on the pad is louder',

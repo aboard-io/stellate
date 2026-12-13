@@ -220,7 +220,24 @@ V.trackTools = (x, y, h, ink = 'g11') => {
 
 // ======================================================================= the keyboard
 function keyboard() {
-  const y = 580, h = 40, held = U.keys.held;
+  const y = 580, h = 40, live = M.status?.heldNotes?.[U.track];
+  const down = (/** @type {number} */ n) => live ? live.includes(n) : U.keys.held['k' + n] != null;
+  // Include the bass octave of the chord audition. Keep exact pitches as the keyboard scrolls.
+  const study = U.page === 'chords' || U.page === 'arrange';
+  const ch = study && M.song.progs[U.chords.p]?.chords[U.chords.sel];
+  const tones = ch ? window.S88Chords.spell(ch, M.song, 60) : [];
+  const chordRoot = ch ? M.chordPcs(ch)?.root : null;
+  const guide = (/** @type {number} */ n, /** @type {number} */ cx, /** @type {boolean} */ black) => {
+    const x = Math.round(cx) - 3;
+    if (down(n)) G.fill(x, y + (black ? 18 : 22), 6, 2, 'white');
+    if (!tones.includes(n)) return;
+    const isRoot = n % 12 === chordRoot;
+    const ink = black || down(n) ? 'white' : 'ink';
+    if (isRoot) G.frame(x, y + 7, 6, 7, ink);
+    else G.fill(x + 1, y + 9, 4, 4, ink);
+    const width = black ? 10 : 16;
+    G.fill(Math.round(cx - width / 2), y + (black ? 20 : 36), width, 4, isRoot ? 'amber' : 'select');
+  };
   G.fill(0, 576, W, 46, 'g2'); G.fill(0, 576, W, 1, 'black');
   K.button('kb.dn', 6, y - 1, 22, 15, { cmd: 'keys.octDown', label: '' });
   K.button('kb.up', 30, y - 1, 22, 15, { cmd: 'keys.octUp', label: '' });
@@ -236,7 +253,7 @@ function keyboard() {
   // AUDITION (os/app/shell.js): LOOP plays a phrase on the track over and over while you edit; under it, what it plays
   K.button('kb.loop', 78, y, 56, 18, { cmd: 'aud.loop', label: 'LOOP', col: 'amber', ink: 'ink' });
   K.button('kb.phrase', 78, y + 22, 56, 18, { cmd: 'aud.kind', label: V.AUD_KINDS[V.aud.kind], icon: null, font: 'small' });
-  const x0 = 140, base = 36 + 12 + U.oct * 12, nWhite = 42, kw = (W - x0 - 6) / nWhite, drum = V.drum();
+  const x0 = 140, base = (study ? 36 : 48) + U.oct * 12, nWhite = 42, kw = (W - x0 - 6) / nWhite, drum = V.drum();
   // a SAMPLE operator's ROOT (section 31): an amber mark on its key; a chop BY KEY marks the keys its slices are on
   const sop = drum ? null : sampleOpShown(), root = sop && V.sampleRoot ? V.sampleRoot(sop) : -1;
   const nsl = sop && sop.slice === -2 ? (sop.slices || []).length : 0;
@@ -250,7 +267,7 @@ function keyboard() {
   for (let n = base; wi < nWhite; ++n) {
     const pc = n % 12, white = [0, 2, 4, 5, 7, 9, 11].includes(pc);
     if (!white) { blacks.push([x0 + wi * kw - kw * 0.32, n]); continue; }
-    const x = x0 + wi * kw, on = held['k' + n] != null;
+    const x = x0 + wi * kw, on = down(n);
     const zk = zs.length ? window.S88App.zonesOf(n) : [], kc = G.TRACK[(zk.length ? zk[0].t : U.track) % 8]; // (a key in a zone: the zone's track's colour, its edge too)
     G.fill(x, y, kw - 1, h, on ? kc : 'paper');
     G.fill(x, y + h - 3, kw - 1, 3, on ? kc + 'd' : zk.length ? kc : 'g10');
@@ -258,13 +275,14 @@ function keyboard() {
     if (pc === 0) K.label('kb.c' + n, x + 2, y + h - 12, kw - 3, 'C' + (Math.floor(n / 12) - 1), 'g6', 'small');
     if (root >= 0) mark(n, x, kw - 1);
     dot(n, x, kw - 1, y + 30, 't2');
+    guide(n, x + kw / 2, false);
     // a white key's hit: under the black keys, full width; between them, as wide as the gap (no two keys overlap)
     const bl = [2, 4, 7, 9, 11].includes(pc) ? kw * 0.32 : 0, br = [0, 2, 5, 7, 9].includes(pc) && wi < nWhite - 1 ? kw * 0.32 : 0;
     keyHit('k' + n + '.u', x + bl, y, kw - bl - br - (br ? 0 : 1), h * 0.6, n, y, h, 'k' + n);
     keyHit('k' + n, x, y + h * 0.6, kw - 1, h * 0.4, n, y, h);
     wi++;
   }
-  for (const [x, n] of blacks) { const on = held['k' + n] != null, zk = on && zs.length ? window.S88App.zonesOf(n) : []; G.fill(x, y, kw * 0.64, h * 0.6, on ? G.TRACK[(zk.length ? zk[0].t : U.track) % 8] : 'ink'); G.fill(x + 1, y + h * 0.6 - 3, kw * 0.64 - 2, 2, on ? 'white' : 'g4'); if (root >= 0) mark(n, x, kw * 0.64); dot(n, x, kw * 0.64, y + 12, 'white'); if (x >= x0) keyHit('k' + n, x, y, kw * 0.64, h * 0.6, n); }
+  for (const [x, n] of blacks) { const on = down(n), zk = on && zs.length ? window.S88App.zonesOf(n) : []; G.fill(x, y, kw * 0.64, h * 0.6, on ? G.TRACK[(zk.length ? zk[0].t : U.track) % 8] : 'ink'); G.fill(x + 1, y + h * 0.6 - 3, kw * 0.64 - 2, 2, on ? 'white' : 'g4'); if (root >= 0) mark(n, x, kw * 0.64); dot(n, x, kw * 0.64, y + 12, 'white'); guide(n, x + kw * 0.32, true); if (x >= x0) keyHit('k' + n, x, y, kw * 0.64, h * 0.6, n); }
 }
 // the selected sound's SAMPLE operator: the one selected, else the first
 function sampleOpShown() {

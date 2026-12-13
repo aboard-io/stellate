@@ -40,7 +40,8 @@
 - [x] Prepare incoming scenes one tick at a time. Check all 60 frames of a two-second overlap with two wipes and two dissolves.
 - [x] Mix layers in Sequence. Identify expensive overlaps and cache up to four seconds of ruler preview. Keep broadcast scheduling separate.
 - [ ] Vary a transformation on each pass. Verify older schedules against the scene playlist before retiring Blocks.
-- [ ] [Teach beside the music](SCENES-AND-LOSS.md#teaching-tools-beside-the-music). Light the keyboard for sounding chords, show the circle of fifths in context and link notation to Counterpoint.
+- [x] Show held notes on the selected track and distinguish the chord root from the bass and other tones.
+- [ ] [Teach beside the music](SCENES-AND-LOSS.md#teaching-tools-beside-the-music). Show the circle of fifths in context and link notation to Counterpoint.
 - [ ] [Loss Studio](SCENES-AND-LOSS.md#loss-studio). Bus tracks to synchronized digital, tape and room loops. Control successive copies with SPL and LFOs, compare generations and print the result.
 
 ## Next release · Hear how it works

@@ -1162,6 +1162,18 @@ std::string Studio::statusJson(bool withTape) const {
         for (int v = 0; v < numVoices; ++v) { if (v) o += ','; num(s.activity[t][v]); }
         o += ']';
     }
+    o += "],\"heldNotes\":[";
+    for (int t = 0; t < nt; ++t) {
+        if (t) o += ',';
+        o += '[';
+        bool first = true;
+        for (auto n : s.heldNotes[t]) if (n) {
+            if (!first) o += ',';
+            num(n - 1);
+            first = false;
+        }
+        o += ']';
+    }
     o += "],\"keyIn\":" + std::to_string(eng->keySeen.load(std::memory_order_relaxed)); // (KEY ZONES' LEARN: the last key down, section 59)
     o += ",\"pool\":[";
     for (int t = 0; t < nt; ++t) { if (t) o += ','; num(s.pool[t]); }

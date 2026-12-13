@@ -141,7 +141,7 @@
 // ====END
 //
 // Event "s88status", about 30 times a second, JSON text:
-//   { tracks: n, meters: [n + 1] (the tracks, then the master; peaks, decaying), activity: [n][8] (voice levels),
+//   { tracks: n, meters: [n + 1] (the tracks, then the master; peaks, decaying), activity: [n][8] (voice levels), heldNotes: [n][] (gated MIDI pitches),
 //     pool: [n] (each track's slots in use), slots, slotsMax (the machine's, and the pool), stolen: [n] (notes the budget took), prog: [n], transport: {playing, posSteps, bar, rec, mode, metro, bpm}, fill,
 //     playStep: [n], playPass: [n] (the pass of the pattern playing, for its SUBs), cur: [n] (pattern playing), queued: [n] (-1 or the pattern waiting for the bar),
 //     tablePos: [n] (each track's first TABLE operator on its most recent voice: [x, y, z], 0..127 along each axis (as pos) of

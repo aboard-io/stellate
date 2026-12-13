@@ -896,6 +896,7 @@ void Engine::voiceStatus(int t, float decay) {
     int used = 0;
     for (int vi = 0; vi < numVoices; ++vi) {
         const Voice& v = voices[size_t(t * numVoices + vi)];
+        st.heldNotes[t][vi] = v.on && v.held && v.fadeStep <= 0 ? uint8_t(v.note + 1) : 0;
         float a = 0;
         if (v.on) { if (v.fadeStep <= 0) used += patchOf(v).cost; a = 0.15f; /* (a voice fading out has given its slots back) */ for (const auto& s : v.ops) a = std::max(a, s.env); }
         else a = st.activity[t][vi] * decay;
@@ -903,6 +904,7 @@ void Engine::voiceStatus(int t, float decay) {
     }
     for (int vi = numVoices; vi < 2 * numVoices; ++vi) { // (the layers' voices take slots too)
         const Voice& v = voiceAt(t, vi);
+        st.heldNotes[t][vi] = v.on && v.held && v.fadeStep <= 0 ? uint8_t(v.note + 1) : 0;
         if (v.on && v.fadeStep <= 0) used += patchOf(v).cost;
     }
     st.pool[t] = used;

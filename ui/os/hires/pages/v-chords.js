@@ -128,6 +128,17 @@ function draw(r) {
     if (un.length) K.button('ch.adopt', ex + ew - bwid, y, bwid, 18, { cmd: 'follow.adopt', args: {}, icon: 'chord', face: 'amber', font: 'small', label: 'MAKE THEM FOLLOW' });
     y += 24; }
   // the keyboard: each chord's notes, voice-led, and how the voices move from one to the next
+  const selected = pr.chords[U.chords.sel];
+  if (selected) {
+    const notes = H.spell(selected, s, 60), root = M.chordPcs(selected)?.root;
+    G.fill(ex, y + 2, 10, 11, 'amber');
+    G.frame(ex + 2, y + 4, 6, 7, 'ink');
+    K.label('ch.rootName', ex + 13, y + 8, 74, 'ROOT ' + (root == null ? '?' : H.ROOTS[root]), 'ink', 'small');
+    G.fill(ex + 85, y + 2, 10, 11, 'select');
+    G.fill(ex + 88, y + 6, 4, 4, 'white');
+    K.elide('ch.voicing', ex + 100, y + 8, ew - 100, 'OTHER TONES      LOW TO HIGH   ' + notes.map(n => M.noteName(n)).join('  ') + '      LIT KEYS ARE SOUNDING', 'ink', 'small');
+    y += 18;
+  }
   const ky = y, kh = c.y + c.h - 6 - ky, lo = 36, hi = 84, rows = hi - lo, rh = kh / rows, kw = 22;
   G.well(ex, ky, ew, kh, 'well');
   for (let n = lo; n < hi; ++n) { const yy = ky + kh - (n - lo + 1) * rh, blk = [1, 3, 6, 8, 10].includes(n % 12); G.fill(ex, yy, kw, rh, blk ? 'g2' : 'g12'); if (n % 12 === 0) { G.fill(ex + kw, yy + rh - 1, ew - kw, 1, 'wellLine2'); K.label('ch.k' + n, ex + 2, yy + rh / 2, kw - 3, 'C' + (n / 12 - 1), blk ? 'white' : 'ink', 'small'); } }

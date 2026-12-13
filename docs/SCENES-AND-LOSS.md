@@ -25,7 +25,7 @@ Check each stage with pointer, keyboard, touch, Undo, save and reopen. A first-t
 
 ## Teaching tools beside the music
 
-- [ ] **Keyboard.** Light the pitches sounding on the selected track. When exploring a chord, distinguish the root, chord tones and notes actually held. Respect inversions, sustain, octave and transposition. Clear lights on release, Stop and track changes. Use shapes alongside color.
+- [x] **Keyboard.** Open a chord and change its inversion. Read the pitches from low to high. The first note is the bass. Find the root by its hollow square and amber edge. Other pitches have a solid dot and blue edge. A lit key with a white line means the selected track is holding that pitch. The sustain pedal keeps it lit until release. On the small screen, Chords lists the voicing and the Keys pads light as you play.
 - [ ] **Circle of fifths.** Offer it when exploring keys, chord relationships or a modulation. Anchor it to the current key. Show major and relative minor, the current chord and the adjacent keys. Select a sector to inspect its spelling. Changing the song requires an explicit action.
 - [ ] **Notation.** Start with a linked reading view in Counterpoint. Show the cello and oboe on separate staves with aligned beats, ties across bar lines, rests and correctly spelled accidentals. Clicking a check mark should locate the same moment in staff, roll and keyboard. Verify a suspension and its resolution before expanding to the rest of the instrument.
 

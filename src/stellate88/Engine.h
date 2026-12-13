@@ -115,6 +115,7 @@ struct Status {
     bool hostTuned = false;          // MTS-ESP: the DAW's tuning is playing (2b.4)
     bool hostClock = false;          // an outside clock leads (the host's, or MIDI clock in: section 60)
     char hostTuning[32] = {};        // ... its scale's name
+    uint8_t heldNotes[numTracks][2 * numVoices] = {}; // main and layer voices, MIDI note + 1 (zero means released)
     float activity[numTracks][numVoices] = {};
     int pool[numTracks] = {};  // the slots each track's voices take now (section 22)
     int slots = 0, slotsMax = poolPeriod; // the whole machine's, and the pool
