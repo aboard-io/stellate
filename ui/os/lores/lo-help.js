@@ -31,7 +31,13 @@ function videoStep(s,actions) {
       : ['TRY ANOTHER','Pick MIRROR.'];
   }
   actions.push(['vid.findClip',{k,ch:0}]);
-  if (need==='trim' || s.cmd==='vid.clipLength') return ['FIRST CLIP','Tap LEN and enter 1.'];
+  const trim=H.trimGoal();
+  if (trim) {
+    const grip=K.byId('lo.seq.trim')?.trimEdge;
+    if (K.byId('lo.seq.length')?.args?.k!==trim.k) return ['FIND CLIP','Tap here for bar '+(trim.start+1)+'.'];
+    if (!grip || grip.ch!==0 || grip.start!==trim.start) return ['CLIP LENGTH','Tap LEN and enter '+trim.wanted+'.'];
+    return ['CLIP LENGTH','Drag dots to bar '+(trim.start+trim.wanted+1)+'.'];
+  }
   if (need==='dissolve' || (!need && s.cmd==='vid.join'))
     actions.push(['lo.sheet',{kind:'pick',cmd:'vid.join',args:{k},title:'SPLICE'}]);
   else actions.push(['lo.sheet',{kind:'clipMangles',k}]);
@@ -68,7 +74,7 @@ LO.tutorial = (x,y,w,h) => {
   K.elide(id+'.title',x+5,y+8,w-10,(s?(U.help.step+1)+'/'+t.steps.length:'DONE')+' > '+action,'ink','small');
   const arrangement=H.arrangeGoal();
   const done=arrangement?.count || (s?.done && G.tw(s.done,'small')<=w-10?s.done:'Done. Choose Next.');
-  K.elide(id+'.hint',x+5,y+19,w-10,H.stepReady()?done:H.markGoal()?.hint || listen?.hint || arrangement?.hint || U.help.mistake || sweep?.hint || beat || correction || prompt?.hint || hint,'ink','small');
+  K.elide(id+'.hint',x+5,y+19,w-10,H.stepReady()?done:H.markGoal()?.hint || listen?.hint || arrangement?.hint || (!video && H.fadeHint()) || U.help.mistake || sweep?.hint || beat || correction || prompt?.hint || hint,'ink','small');
   if (!s) actions.push(['file.saveAs',{checkName:true}]);
   else if (setup) {
     actions.push(['lo.card',{card:'setup'}]);

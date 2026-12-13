@@ -488,7 +488,7 @@ function sequence(b) {
   }
   G.fill(left+Math.floor((step-first*16)*width/128),ry,2,26,'amber');
   const read=(/** @type {number} */ px)=>C.exec('vid.scrub',{step:first*16+Math.max(0,Math.min(127,Math.floor((px-left)*128/width)))});
-  K.region(left,ry,width,26,{id:'lo.seq.ruler',cmd:'vid.scrub',cursor:'finger',tip:'Drag to preview a bar, then place a scene',down:read,move:read});
+  K.region(left,ry,width,26,{id:'lo.seq.ruler',videoRuler:{first,unit:width/8},cmd:'vid.scrub',cursor:'finger',tip:'Drag to preview a bar, then place a scene',down:read,move:read});
   if (!layers.length) return;
   const unit=width/8, right=left+width;
   const at=(/** @type {number} */ n)=>left+Math.round((n-first)*unit);
@@ -529,7 +529,7 @@ function sequence(b) {
     const edge=at(cut), id='lo.seq.trim';
     K.bevel3(edge-26,top,26,26,K.isDrag(id),end?'amber':'g12');
     for (const dy of [8,13,18]) G.fill(edge-14,top+dy-1,3,3,'ink');
-    K.region(edge-26,top,26,26,{id,float:true,cmd:'vid.clipLength',args:{k},cursor:'ew',
+    K.region(edge-26,top,26,26,{id,float:true,cmd:'vid.clipLength',args:{k},cursor:'ew',trimEdge:{ch,start:q.bar,unit},
       tip:'Drag to set the end. Hold at the ruler edge to scroll.',
       down:()=>{
         const d=K.drag;

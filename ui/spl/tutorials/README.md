@@ -169,3 +169,21 @@ left half. Use `"right"` for the other half. The active frame needs at least
 24 painted pixels spanning 24 pixels horizontally or vertically. Any paint
 in the opposite half blocks Next. Undo, Redo and erasing update the result.
 Choose a span from 1 to 160 in picture pixels, independent of screen size.
+
+### Guide a shared cut
+
+Use a one-based entrance bar and a length in bars. For example, this step
+moves the second entrance to bar 2 when the two clips touch.
+
+```spl
+watch("vid.clipLength", "Drag the dotted end to bar 2.", {
+  page: "vid", clipBar: 1, args: {value: 1},
+  touch: ["FIRST CLIP", "Drag dots to bar 2."]
+})
+```
+
+The guide checks the length of the current painting on layer 1. Dragging
+either side of the shared cut or setting LEN counts. On a compact display,
+tap the guide to select the clip and enter LEN. For the next step, see
+`midFade` and `trimFrom` in [One Picture](mirror.spl). The preview stays
+bright while the player finds the middle half of the dissolve.

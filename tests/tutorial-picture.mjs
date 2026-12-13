@@ -41,6 +41,48 @@ try {
   assert.equal(await ready(),false);
   await p.evaluate(()=>S88C.exec('edit.redo'));
   assert(await ready());
+  await p.evaluate(()=>{
+    const picture=S88App.help.tuts.find(t=>t.key==='mirror');
+    S88App.help.preview({...picture,page:'vid',steps:picture.steps.slice(-2)});
+    S88C.exec('vid.view',{value:11});
+    S88C.exec('vid.solo',{ch:0});
+    for (const bar of [0,2]) S88C.exec('vid.place',{bar,ch:0,slot:S88App.paint.ui().slot});
+    S88C.exec('vid.mangle',{k:1,value:1+S88App.clipTools.findIndex(t=>t.name==='11-mirror')});
+    S88C.exec('vid.join',{k:1,value:1});
+    S88C.exec('vid.scrub',{step:40});
+  });
+  await p.waitForFunction(()=>S88K.byId('vid.tl.trim0.0.out'),null,{timeout:8000});
+  const grip=await p.evaluate(()=>{
+    const r=S88K.byId('vid.tl.trim0.0.out'), box=document.querySelector('#scr').getBoundingClientRect();
+    return {x:box.left+(r.x+r.w/2)*box.width/1024,y:box.top+(r.y+r.h/2)*box.height/640,
+      unit:r.trimEdge.unit*box.width/1024};
+  });
+  if (process.env.REVIEW) await p.screenshot({path:'build/review/trim.png'});
+  assert.equal(await ready(),false);
+  await p.mouse.move(grip.x,grip.y);
+  await p.mouse.down();
+  await p.mouse.move(grip.x-grip.unit,grip.y,{steps:12});
+  await p.mouse.up();
+  assert(await ready(),JSON.stringify(await p.evaluate(()=>S88App.help.trimGoal())));
+  await p.evaluate(()=>S88C.exec('edit.undo'));
+  assert.equal(await ready(),false);
+  await p.evaluate(()=>S88C.exec('edit.redo'));
+  assert(await ready());
+  await p.evaluate(()=>S88C.exec('tutorial.skip'));
+  assert.equal(await p.evaluate(()=>S88App.help.guideBar()),2);
+  const midpoint=await p.evaluate(()=>{
+    const r=S88K.byId('vid.tl.ruler'), box=document.querySelector('#scr').getBoundingClientRect();
+    return {x:box.left+(r.x+(1.5-r.videoRuler.first)*r.videoRuler.unit)*box.width/1024,
+      y:box.top+(r.y+6)*box.height/640};
+  });
+  await p.mouse.click(midpoint.x,midpoint.y);
+  if (process.env.REVIEW) await p.screenshot({path:'build/review/fade.png'});
+  assert(await ready());
+  await p.evaluate(()=>S88C.exec('vid.cueBeats',{k:1,value:16}));
+  assert.equal(await ready(),false);
+  assert.equal(await p.evaluate(()=>S88App.help.guideBar()),4);
+  await p.evaluate(()=>S88C.exec('edit.undo'));
+  assert(await ready());
   assert.deepEqual(errors,[]);
-  console.log('One Picture checked both halves, Undo and Redo.');
+  console.log('One Picture checked painting, dragging the shared edge, Undo, Redo and the earlier dissolve.');
 } finally {await browser.close();}

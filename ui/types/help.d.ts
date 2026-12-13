@@ -48,7 +48,9 @@ interface HelpApi {
   sweepGoal():{hint:string;progress:number;direction:number;track:number;wrongTrack:boolean}|null;
   listening():{section:number;hint:string;progress:number}|null;
   stepReady():boolean;
+  fadeHint():string;
   guideBar():number|undefined;
+  trimGoal():{start:number;bars:number;wanted:number;k:number}|null;
   clipTarget(s:HelpStep): {k:number; need:'trim'|'place'|'mirror'|'bypass'|'restore'|'dissolve'|null} | null;
   partAction(part:NonNullable<HelpStep['part']>): 'cell.editNotes'|'cell.copyNotes'|null;
   /** the command of the control under the pointer (the surface says: F1 looks it up) */

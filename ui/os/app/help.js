@@ -55,7 +55,7 @@ function start(t) {
   if (t.page) Host.go(t.page);
 }
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, watchWrite:(cmd,write)=>write, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, markGoal:()=>null, sweepGoal:()=>null, listening:()=>null, stepReady:()=>false,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, watchWrite:(cmd,write)=>write, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, trimGoal:()=>null, clipTarget: () => null, fadeHint:()=>'', guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, markGoal:()=>null, sweepGoal:()=>null, listening:()=>null, stepReady:()=>false,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -294,7 +294,7 @@ const accentEdits=new Set();
 /** @type {{low:number;high:number;direction:number;progress:number}|null} */
 let sweep=null;
 function resetStepChecks() {
-  lastMark=null; listening=false; heard=-1; sweep=null; accentEdits.clear();
+  scrubbed=false; lastMark=null; listening=false; heard=-1; sweep=null; accentEdits.clear();
   pendingWrite=null; arrangement=null; copied=null; unlinked=''; unlinkAt=-1; pendingCell=null; corrections=new WeakMap();
 }
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
@@ -478,7 +478,25 @@ H.markGoal=()=>{
     count && progress<1 ? 'Draw a longer stroke.' : '';
   return lastMark={px,mark,progress,hint};
 };
+// The timeline moves a shared cue. LEN edits the preceding clip. Both
+// gestures must leave the same distance between the two entrances.
+H.trimGoal=()=>{
+  const s=H.step();
+  if (!s?.clipBar || (s.cmd!=='vid.clipLength' && !s.trimFrom)) return null;
+  const clip=H.clipTarget(s);
+  if (!clip || (clip.need && clip.need!=='trim')) return null;
+  const repair=clip.need==='trim';
+  if (!repair && s.cmd!=='vid.clipLength') return null;
+  const start=(s.trimFrom ?? s.clipBar)-1;
+  const wanted=repair ? s.clipBar-1-start : Number(s.args?.value);
+  const length=A.vid.clipLength(window.S88.song,clip.k);
+  if (!length || !Number.isInteger(wanted) || wanted<1) return null;
+  return {start,bars:length.bars,wanted,k:clip.k};
+};
 H.stepReady=()=>{
+  if (H.step()?.midFade) return scrubbed && !fadeHint();
+  const trim=H.trimGoal();
+  if (trim) return H.step()?.cmd==='vid.clipLength' && trim.bars===trim.wanted;
   if (H.step()?.mark) return H.markGoal()?.progress===1;
   if (H.step()?.listen) {H.listening(); return !!U.help.ready;}
   // Watchers see commands before dispatch. Read the resulting pattern so
@@ -528,14 +546,29 @@ H.clipTarget=s=>{
   }
   return {k,need:null};
 };
+// Joining the clips parks the preview in the middle. Wait for the player
+// to explore it, then follow the live position if the splice changes.
+let scrubbed=false;
+function fadeWindow() {
+  const s=H.step(), target=s && H.clipTarget(s);
+  if (!target || target.need) return null;
+  const song=window.S88.song, q=A.vid.cues(song)[target.k];
+  const beats=Math.min(q.beats,A.vid.joinLimit(song,q));
+  return beats ? {middle:q.bar*16+2*beats,tolerance:beats} : null;
+}
+function fadeHint() {
+  const fade=fadeWindow(), step=A.vid.ui().scrub;
+  if (!fade || step==null) return 'Try the gold bar.';
+  const offset=step-fade.middle;
+  return offset < -fade.tolerance?'Too early. Drag right.':offset>fade.tolerance?'Too late. Drag left.':'';
+}
 // Keep both rulers on the midpoint when the player changes the fade length.
+H.fadeHint=()=>scrubbed && H.step()?.midFade ? fadeHint() : '';
 H.guideBar=()=>{
   const s=H.step();
   if (!s?.midFade) return s?.bar;
-  const target=H.clipTarget(s);
-  if (!target || target.need) return s.bar;
-  const song=window.S88.song, q=A.vid.cues(song)[target.k];
-  return q.bar+1+Math.floor(Math.min(q.beats,A.vid.joinLimit(song,q))/8);
+  const fade=fadeWindow();
+  return fade ? 1+Math.floor(fade.middle/16) : s.bar;
 };
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
 const meets = (s, id, args) => {
@@ -550,12 +583,6 @@ const meets = (s, id, args) => {
   if (!s.midFade && s.bar!=null && Math.floor(args.step/16)+1!==s.bar) return false;
   const target=H.clipTarget(s);
   if (target && (target.need || (id!=='vid.scrub' && (args.k ?? A.vid.ui().cue)!==target.k))) return false;
-  if (s.midFade && target) {
-    const song=window.S88.song, q=A.vid.cues(song)[target.k];
-    const beats=Math.min(q.beats,A.vid.joinLimit(song,q));
-    const elapsed=args.step-q.bar*16;
-    if (!Number.isFinite(elapsed) || !beats || elapsed<beats || elapsed>3*beats) return false;
-  }
   if (s.painting && args.slot!==A.paint.ui().slot) return false;
   if (s.clipTool && A.clipTools[args.value-1]?.name!==s.clipTool) return false;
   return Object.entries(s.args || {}).every(([k,v])=>args[k]===v);
@@ -563,6 +590,18 @@ const meets = (s, id, args) => {
 C.watchers.push((id, args) => {
   const s=H.step();
   if (!s || id.startsWith('tutorial.')) return;
+  if (s.midFade) {
+    if (id==='vid.scrub') scrubbed=args.step>=0 && H.clipTarget(s)?.need===null;
+    if (id==='vid.join' || id==='vid.clipLength' || id==='vid.cueBar') scrubbed=false;
+    return;
+  }
+  if (s.cmd==='vid.clipLength' && s.clipBar) {
+    if (id==='edit.undo' || id==='edit.redo' || id==='vid.cueBar' || id==='vid.clipLength') {
+      U.help.started=Host.now();
+      U.help.mistake=id==='vid.clipLength' && args.k!==H.clipTarget(s)?.k ? 'Use the clip at bar '+s.clipBar+'.' : '';
+    }
+    return;
+  }
   if (s.mark) return;
   if (s.sweep) {
     if (id==='patch.value') moveSweep(s,args);

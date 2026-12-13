@@ -267,12 +267,18 @@ V.tutorialFocus=(y,w,top)=>{
   const tool=H.noteTool();
   const ids=s?.cmds || [s?.cmd];
   const sweep=H.sweepGoal();
+  const trim=H.trimGoal();
   const undo=H.arrangeGoal()?.undo;
   const arrange=!undo && !top && U.page==='arrange' && !s?.focus ? V.arrangeFocus : undefined;
   const prompt=top && steps ? V.lo?.stepPrompt(steps) : null;
   const target=s && !K.dialog && !U.lo?.sheet && (arrange?.rect || K.hits.find(h=>{
     if (h.y<top || h.y+h.h>y+(top?4:0) || h.id.startsWith('tut.')) return false;
     if (undo) return h.cmd==='edit.undo';
+    if (trim) {
+      if (top && !K.byId('lo.seq.trim')) return h.id==='lo.seq.length' && h.args?.k===trim.k;
+      return h.trimEdge?.ch===0 && h.trimEdge.start===trim.start;
+    }
+    if (s.cmd==='vid.scrub' && s.bar) return h.id===(top?'lo.seq.ruler':'vid.tl.ruler');
     if (sweep?.wrongTrack && !top) return h.id==='trk.'+sweep.track;
     if (s.cmd==='pattern.len' && s.part && H.partAction(s.part)) return false;
     if (tool) return h.id===tool.focus;
@@ -294,7 +300,28 @@ V.tutorialFocus=(y,w,top)=>{
     const range=notes && !ready ? [notes.first,Math.max(notes.last,notes.edge||0)] : s?.part?.range, grid=V.tutorialGrid;
     const box=sweep && /** @type {Rect & {controlRect?:Rect}} */ (target).controlRect;
     let x=box?box.x:label?label.x:target.x, tw=box?box.w:target.x+target.w-x;
-    const view=/** @type {Rect & Partial<RegionOpts>} */(target).paintView;
+    const {paintView:view,trimEdge,videoRuler}=/** @type {Rect & Partial<RegionOpts>} */(target);
+    let dragPath;
+    if (videoRuler) {
+      const bar=H.guideBar();
+      if (bar!=null) {
+        const a=target.x+(bar-1-videoRuler.first)*videoRuler.unit;
+        const l=Math.max(target.x,Math.round(a));
+        const r=Math.min(target.x+target.w,Math.round(a+videoRuler.unit));
+        if (r>l) { x=l; tw=r-l; }
+      }
+    }
+    if (trim && trimEdge && trim.bars) {
+      const ruler=K.byId(top?'lo.seq.ruler':'vid.tl.ruler');
+      if (ruler) {
+        const from=x+tw/2, dx=Math.round((trim.wanted-trim.bars)*trimEdge.unit);
+        const to=Math.max(ruler.x,Math.min(ruler.x+ruler.w,from+dx));
+        const right=Math.min(ruler.x+ruler.w,Math.ceil(Math.max(from,to)+tw/2));
+        x=Math.max(ruler.x,Math.floor(Math.min(from,to)-tw/2));
+        tw=right-x;
+        dragPath=[(from-x)/tw,.5,(to-x)/tw,.5];
+      }
+    }
     if (s?.mark && view) {
       const mid=Math.round(view.x+(window.S88App.paint.W/2-view.zx)*view.scale);
       if (mid>x && mid<x+tw) {
@@ -314,7 +341,15 @@ V.tutorialFocus=(y,w,top)=>{
     const row=goal && !top ? target.h/8 : target.h;
     const ty=target.y+(goal && !top ? goal.pad*row : 0), h=Math.min(row,y-ty);
     G.alpha(.7);
-    G.fill(0,top,w,ty-top,'black'); G.fill(0,ty,x,h,'black');
+    // Leave the picture at full brightness when comparing the two marks.
+    const picture=videoRuler && s?.midFade && K.byId(top?'lo.seq.full':'vid.pic');
+    if (picture && picture.y>=top && picture.y+picture.h<=ty) {
+      G.fill(0,top,w,picture.y-top,'black');
+      G.fill(0,picture.y,picture.x,picture.h,'black');
+      G.fill(picture.x+picture.w,picture.y,w-picture.x-picture.w,picture.h,'black');
+      G.fill(0,picture.y+picture.h,w,ty-picture.y-picture.h,'black');
+    } else G.fill(0,top,w,ty-top,'black');
+    G.fill(0,ty,x,h,'black');
     G.fill(x+tw,ty,w-x-tw,h,'black');
     const ruler=top && s?.loopTrack!=null && target===K.byId('lo.ar.bars') && V.loopRulerRect;
     if (ruler && ruler.y>=ty+h && ruler.y+ruler.h<=y) {
@@ -326,7 +361,7 @@ V.tutorialFocus=(y,w,top)=>{
     if (arrange && arrange.bottom<y) G.fill(arrange.right,arrange.bottom,w-arrange.right,y-arrange.bottom,'black');
     G.alpha(1); G.frame(x,ty,tw,h,color);
     const mark=label && V.stepPointer;
-    let path=mark ? [(mark.x-x)/tw,(mark.y-ty)/h,(mark.x-x)/tw,(mark.y+mark.dy-ty)/h] : undo ? [.5,.5] : s?.pointer;
+    let path=dragPath ?? (mark ? [(mark.x-x)/tw,(mark.y-ty)/h,(mark.x-x)/tw,(mark.y+mark.dy-ty)/h] : undo ? [.5,.5] : s?.pointer);
     if (sweep?.wrongTrack) path=undefined;
     else if (sweep && path?.length===4) {
       // Keep the name and readout bright. The pointer travels only on the bar.
@@ -387,7 +422,7 @@ V.tutorialStrip = (y, w) => {
   if (notes && !ready) text=H.noteTool()?.hint || notes.count+'/'+notes.total+'   '+notes.hint+' '+text;
   const clip=s && H.clipTarget(s);
   if (clip?.need) text=({
-    trim:'Select the first clip and set LEN to 1 again. The reflection starts at bar 2.',
+    trim:'Drag the dotted end of the first clip back to bar '+s?.clipBar+'.',
     place:'Place the painting again on layer 1 at bar '+s?.clipBar+'.',
     mirror:'On the second clip, choose MANGLE, then MIRROR and APPLY to bring back the reflection.',
     bypass:'Choose BYPASS on the second clip to see the original before restoring the reflection.',
@@ -415,7 +450,7 @@ V.tutorialStrip = (y, w) => {
   const listen=H.listening(), sweep=H.sweepGoal();
   if (sweep?.hint) text=sweep.hint;
   if (listen) text='Section '+(listen.section+1)+'   '+listen.hint;
-  const mistake=H.markGoal()?.hint || arrangement?.hint || U.help.mistake;
+  const mistake=H.markGoal()?.hint || arrangement?.hint || (!clip?.need && (H.fadeHint() || U.help.mistake));
   const done=arrangement?.count?arrangement.count+'. '+(s?.done || 'Choose Next.'):s?.done;
   const lines=G.wrap(ready?(done || 'Done. Choose Next when you are ready.'):(mistake?mistake+' ':'')+text,tw,'ui');
   K.elide('tut.step',tx,y+(lines.length>1?7:15),tw,lines[0],ready?'plus':mistake || notes?.repair?'amber':'white','ui');

@@ -118,12 +118,12 @@ watch("vid.scrub", "Drag across the gold bar. Pause when both marks look equally
   try: {step: 40}
 })
 
-watch("vid.clipLength", "Click inside the first clip. Set LEN to 1. The same reflection now arrives a bar sooner.", {
-  touch: ["FIRST CLIP", "Tap LEN and enter 1."],
+watch("vid.clipLength", "Drag the first clip’s dotted right edge to bar 2. Or select that clip and set LEN to 1.", {
+  touch: ["FIRST CLIP", "Drag dots to bar 2."],
   page: "vid",
   clipBar: 1,
   args: {value: 1},
-  miss: "Set length to 1 bar."
+  done: "One bar. The reflection now arrives a bar sooner."
 })
 
 watch("vid.scrub", "Find both marks again on the gold bar. Does the quicker answer feel like an echo or a surprise?", {

@@ -377,7 +377,7 @@ function timeline(x, y, w, h, s) {
   const scrub = (/** @type {number} */ mx) => {
     if (destination) { destination.bar=Host.clamp(Math.floor((mx-gx)/bw+b0),0,Math.min(999,end-1)); return; }
     ui.cue=-1; C.exec('vid.scrub', { step: Host.clamp(Math.round(((mx - gx) / bw + b0) * 16), 0, Math.max(0, end * 16 - 1)) }); };
-  K.region(gx, y, gw, rh + sh, { id: 'vid.tl.ruler', tip:destination?'Choose a bar for this scene':'Drag to preview. Choose Scene at Bar to place a picture here.', cmd: 'vid.scrub', args: { step: 0 }, cursor: 'finger', down: scrub, move: scrub });
+  K.region(gx, y, gw, rh + sh, { id: 'vid.tl.ruler', videoRuler:{first:b0,unit:bw}, tip:destination?'Choose a bar for this scene':'Drag to preview. Choose Scene at Bar to place a picture here.', cmd: 'vid.scrub', args: { step: 0 }, cursor: 'finger', down: scrub, move: scrub });
   G.clip(gx, y, gw, h);
   const target=window.S88App.help.guideBar();
   const numberWidth=G.tw(String(Math.ceil(b0+vis)+1),'small')+6;
@@ -595,6 +595,7 @@ function timeline(x, y, w, h, s) {
         const hx=Math.max(gx,x0-(left?pad:inset)), right=Math.min(gx+gw,x0+grip+(left?inset:pad));
         if (right<=hx) continue;
         K.region(hx,ry+2,right-hx,rowH-4,{id:'vid.tl.trim'+i+'.'+j+(left?'.in':'.out'),float:true,cursor:'ew',
+          trimEdge:left?undefined:{ch:i,start:a,unit:bw},
           cmds:['vid.cueBar','vid.cueAdd','vid.sel'],tip:'Drag to change the '+(left?'start':'end')+' by bars. Hold at the edge to scroll.',
           down: () => {
             C.exec('vid.sel',{ch:i});

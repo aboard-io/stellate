@@ -63,14 +63,24 @@ module.exports = (H, assert) => {
       guide(); row('DISSOLVE'); at(14);
       const r=hit('lo.seq.ruler'); drag(r,r.x+44,r.y+12,r.x+84,r.y+12); at(15);
       const shorten=()=>{guide(); tapId('lo.seq.length'); tapId('lo.np.1'); tapId('lo.np.OK');};
-      shorten(); at(16);
+      guide(); H.frames(2);
+      assert(H.texts.some(t=>t.s.includes('Tap LEN')));
+      LO.grid={w:320,h:480,d:2}; H.frames(2);
+      const grip=hit('lo.seq.trim'), [gx,gy]=H.center(grip);
+      assert.strictEqual(grip.trimEdge.start,0);
+      drag(grip,gx,gy,gx-grip.trimEdge.unit,gy); H.frames(2);
+      assert(help.stepReady());
+      tapId('lo.t.undo'); at(15);
+      C.exec('edit.redo'); at(16);
+      LO.grid=null; H.frames(2);
       tapId('lo.t.undo'); H.frames(1);
       assert(H.texts.some(t=>t.s.includes('CLIP LENGTH')));
       seek(24); at(16);
-      assert(!H.texts.some(t=>t.s.includes('CLIP LENGTH')));
+      assert(H.texts.some(t=>t.s.includes('Tap LEN')));
       assert.strictEqual(help.clipTarget(help.step()).need,'trim');
       shorten(); at(16);
-      seek(16); at(16);
+      seek(16); at(16); assert(help.fadeHint().includes('right'));
+      seek(31); at(16); assert(help.fadeHint().includes('left'));
       C.exec('vid.cueBeats',{k:1,value:16}); seek(24); at(16);
       assert.strictEqual(help.guideBar(),4); seek(48); at(17);
       const [a,b]=vid.cues(M.song);
@@ -78,7 +88,7 @@ module.exports = (H, assert) => {
       assert(a.slot===b.slot && !a.mangle && b.mangle.mirror && !b.mangle.bypass && b.join);
       guide(); assert(K.dialog && K.edit); tapId('lo.kb.cancel'); tapId('lo.t.end');
       assert.deepStrictEqual([...K.lint.keys(),...K.cmdless],[]);
-    } finally { C.exec('tutorial.stop'); vid.stopPreview(); V.setSong(original); U.vid=ui; }
+    } finally { LO.grid=null; C.exec('tutorial.stop'); vid.stopPreview(); V.setSong(original); U.vid=ui; }
   });
   T['lo-res: a guided drum row follows taps and Undo'] = () => lores(async () => {
     const original=V.clone(M.song), help=window.S88App.help, track=U.track;
