@@ -100,6 +100,7 @@ struct Command {
     size_t cap = 0;
     int16_t* pcm = nullptr; // (AudioRec: its buffer, cap frames of stereo 16-bit)
     int8_t pats[numTracks] = {};
+    const LossRecall* recall = nullptr; // LOOP_LOAD, owned until loopLoads advances
     TxProgram preview; // Locate only, consumed on arrival at the bar
 };
 
@@ -214,6 +215,7 @@ public:
     // ---- THE LOOPER (section 60): a free loop's tempo, once (the message thread writes it into the song); loop k's
     // frames as it plays now (stereo floats at the engine's rate) and its length in sixteenths, for KEEP
     bool looperTempo(double& b) { const double v = loopTempoOut.exchange(0); if (v <= 0) return false; b = v; return true; }
+    bool lossCopy(int k, unsigned revision, bool first, std::vector<float>& out) const;
     bool loopCopy(int k, std::vector<float>& out, double& steps, bool latest = false) const;
     // the interface's round trip the looper records earlier by (section 61.5): what the shell reports (samples: a
     // browser's base and output latency and its microphone's, the native machine's device buffers; the plugin has none

@@ -292,7 +292,7 @@ public:
     // ------------------------------------------------------------------ state
     void getStateInformation(juce::MemoryBlock& dest) override {
         const std::lock_guard<std::mutex> lock(studioLock);
-        studio.syncLoops(); // (61.5: the loops as takes, saved with the song's)
+        studio.syncLoops(true); // (61.5: the loops as takes, saved with the song's)
         juce::ValueTree state("stellate88");
         state.setProperty("song", juce::String(studio.songJson(true)), nullptr);
         state.setProperty("loopTrim", studio.engine().loopTrimMs.load(), nullptr); // (61.5: the round trip's hand trim)

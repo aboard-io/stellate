@@ -505,7 +505,8 @@ V.saveSong = async (name) => {
     Host.say('Saved ' + name);
     return png;
   } catch (e) {
-    Host.say(/** @type {Error | null} */ (e)?.name === 'QuotaExceededError'
+    const error = /** @type {Error | null} */ (e);
+    Host.say(error?.name === 'LoopStorageError' ? error.message : error?.name === 'QuotaExceededError'
       ? 'Storage full. Export your song as a PNG.' : 'Save unconfirmed. Check Files before trying again.');
     return null;
   }

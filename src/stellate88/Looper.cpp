@@ -260,7 +260,7 @@ void Looper::runJob(Loop& l) {
     if (l.job < 0) ++l.ver;
 }
 
-bool Looper::load(int k, const int16_t* pcm, long frames, double steps, double at, bool stopped, unsigned ver) {
+bool Looper::load(int k, const int16_t* pcm, long frames, double steps, double at, bool stopped, unsigned ver, const LossRecall* recall) {
     if (!ok(k)) return false;
     Loop& l = L[k];
     if (l.buf == nullptr || pcm == nullptr || frames <= 0 || frames > l.cap || steps < 1) return false;
@@ -270,6 +270,7 @@ bool Looper::load(int k, const int16_t* pcm, long frames, double steps, double a
     l.state = stopped ? LP_STOP : LP_PLAY; l.pend = -1; l.job = -1; l.pos = 0; l.peak = 0;
     l.rev = l.free = l.oneBar = l.waitStart = false;
     resetUndo(l, false);
+    if (recall) l.memory.recall(*recall, frames);
     l.ver = ver;
     return true;
 }
@@ -426,6 +427,7 @@ void Looper::status(LoopStatus* out) const {
         LoopStatus& s = out[k];
         s.state = l.state; s.pend = l.state == LP_ARMED && l.oneBar ? LP_PLAY : l.pend;
         s.lfoPhase = float(l.memory.motion.position()); s.lfoValue = float(l.memory.motion.value());
+        s.copyRevision = l.memory.revision;
         s.generation = l.memory.generation; s.copyPeak = l.memory.peak;
         s.inputPeak = l.inputPeak;
         s.frames = l.len; s.steps = l.state == LP_EMPTY ? 0 : l.steps;

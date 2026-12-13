@@ -117,7 +117,7 @@ void Engine::runCommand(const Command& c) {
         case LOOP_LEARN: loopLearn = c.c != 0; break;
         case LOOP_MONITOR: looper.setMonitor(c.c != 0); break;
         case LOOP_LOAD:
-            looper.load(c.a, c.pcm, long(c.cap), double(c.x), c.buf != nullptr ? double(c.buf[0]) : 0, (c.d & 1) != 0, c.u);
+            looper.load(c.a, c.pcm, long(c.cap), double(c.x), c.buf != nullptr ? double(c.buf[0]) : 0, (c.d & 1) != 0, c.u, c.recall);
             loopLoads.fetch_add(1, std::memory_order_release); // (its frames copied: the studio may free them)
             break;
         default: if (c.b >= 0 && c.b < LA_COUNT) loopAct(c.a, c.b); break;
@@ -161,6 +161,21 @@ void Engine::runLooper(int n, double p0, double sps) {
     loopMix = true;
     const double t = looper.takeTempo(); // (a free loop that filled its buffer)
     if (t > 0) { bpmHold = t; bpm = bpmGoal = t; bpmRate = 0; loopTempoOut.store(t); loopWantPlay = true; } // (the transport starts with the next block)
+}
+
+bool Engine::lossCopy(int k, unsigned revision, bool first, std::vector<float>& out) const {
+    if (k < 0 || k >= numLoops) return false;
+    const auto& l = looper.loop(k);
+    if (!l.memory.generation || l.memory.revision != revision || l.len <= 0) return false;
+    const auto* source = first ? l.memory.first() : l.memory.latest(l.buf);
+    const long n = l.len;
+    out.resize(2 * size_t(n));
+    for (long i = 0; i < n; ++i) {
+        const long j = l.rev ? n-1-i : i;
+        out[2*i] = source[2*j] / 32767.f;
+        out[2*i+1] = source[2*j+1] / 32767.f;
+    }
+    return l.memory.revision == revision && l.len == n;
 }
 
 bool Engine::loopCopy(int k, std::vector<float>& out, double& steps, bool latest) const {

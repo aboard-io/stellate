@@ -299,7 +299,8 @@ function build(M) {
       on: bit(0), monitor: bit(0), solo: bit(0), bypass: bit(0), grid: int(4, 16, 16), length: int(1, 64, 16) }), 0, 4),
     // THE LOOPER's loops saved with the song (section 61.5): loop k (0..3), its take (media), its length and where its
     // first frame falls (sixteenths), LEVEL and FADE (%), the track it plays through (-1 the master), stopped
-    loops: arr(obj({ k: int(0, 3, 0), media: int(1, 0x7FFFFFFF, 1), steps: num(1, 1 << 16, 16), at: num(0, 1 << 16, 0), level: num(0, 200, 100), fade: num(0, 100, 100), track: int(-1, 15, -1), stop: bit(0) }, { req: ['k', 'media'] }), 0, 4),
+    loops: arr(obj({ k: int(0, 3, 0), media: int(1, 0x7FFFFFFF, 1), steps: num(1, 1 << 16, 16), at: num(0, 1 << 16, 0), level: num(0, 200, 100), fade: num(0, 100, 100), track: int(-1, 15, -1), stop: bit(0),
+      firstMedia:int(1,0x7FFFFFFF,1), latestMedia:int(1,0x7FFFFFFF,1), passCount:int(1,0x7FFFFFFF,1), passPhase:num(0,1,0) }, { req: ['k', 'media'] }), 0, 4),
     groups: arr(S.group, 0, M.MAX_GROUPS || 2), // ---- the MXA-88 desk (section 35): the GROUP buses (missing: none)
     // DSP-88 TRANSITION (src/stellate88/Remix.h; its key from when it was the REMIX): names are stored; an index (host
     // automation) loads too. quant END: the pads' (up to the scene's end)

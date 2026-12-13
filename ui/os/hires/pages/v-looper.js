@@ -113,7 +113,7 @@ function studio(b) {
     K.meter(cx,foot+95,cw,3,on && !route?.bypass ? (route?.monitor?(l.inputPeak||0)*l.level/100:l.peak) : 0,{});
     G.well(cx,foot+126,cw,8,'well');
     if (l.frames) G.fill(cx+1,foot+127,Math.max(1,(cw-2)*l.pos),6,COL[l.state]||'select');
-    K.elide('loss.gen'+k,cx,foot+149,54,'PASS '+(l.generation||0),'ink','small');
+    K.elide('loss.gen'+k,cx,foot+149,54,l.passFull?'NO ROOM':'PASS '+(l.generation||0),'ink','small');
     K.button('loss.reset'+k,cx+cw-21,foot+139,21,18,{cmd:'loss.reset',args:a,label:''});
     K.meter(cx+56,foot+146,Math.max(1,cw-125),6,l.copyPeak||0,{});
     K.button('loss.lfo'+k,cx+cw-65,foot+139,40,18,{cmd:'loss.lfo',args:a,label:lfo===k?'BACK':'LFO',col:'select',font:'small'});

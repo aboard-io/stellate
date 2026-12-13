@@ -77,7 +77,11 @@ Record a short sound with a sharp attack. A door latch, a pencil tap or a spoken
 
 **Reset** discards the working copies and leaves the recording in place. **Once** makes the first generation and waits. Overdubbing, undoing a layer or changing the loop length starts a fresh experiment. **Clear** removes the recording.
 
-**To save a generation**, freeze it, select an audio track, then choose **Keep** in Looper. This prints the latest complete pass at its recorded level regardless of which comparison you hear. The song saves the original loop and machine settings. Working passes and their counter are temporary.
+**Save the experiment.** Choose **Freeze** to hold a particular generation, then save the song. Reopen it and switch between **Original**, **First** and **Latest**. The song holds these recordings, the count, the machine settings and the LFO phase. Choose **Recopy** to keep going. If you save while it runs, the last completed pass goes on disk. The partly written pass starts over on a loop boundary.
+
+Stellate stores loop takes as stereo audio at 44.1 kHz. A single pass shares one take between First and Latest. Later passes use a second take for Latest. Intermediate generations are discarded. **No Room** means the machine lacks space for a new take. Free space and save again before leaving the song.
+
+**Print a generation.** Select an audio track, then choose **Keep** in Looper. This prints the latest complete pass at its recorded level regardless of which comparison you hear.
 
 ### Can you hear the same flaw twice?
 
@@ -122,4 +126,5 @@ Each loop has its own clock. Beats follow tempo changes. Hertz holds a constant 
 - [ ] **Other media.** Explore optical film and worn disc.
 - [x] **Control.** Define machine panels, parameter ranges and modulation targets in SPL. Run the copying paths on virtual chips. Connect tempo-synced or free-running LFOs to feedback, head position, speed, filtering and media traits. Smooth changes, keep loop boundaries continuous and make clock reset explicit.
 - [x] **Containment.** Stop all routed slots, cancel incomplete captures and keep completed passes. Protect the stereo return against DC, overload and nonfinite inputs. Meter input, recopy and return separately.
-- [ ] **Recall.** Save recordings, working copies, machine state and modulation with the piece. Test silence, impulses, long feedback runs, interrupted capture, Undo, save/reopen and deterministic export.
+- [x] **Recall.** Save the original, first and latest passes, generation count, machine settings and clock phase. Check the song file with remapped take IDs and save again after resuming.
+- [ ] **Playback and export.** Check long feedback runs, scene launches, Undo and deterministic export against real-time playback.

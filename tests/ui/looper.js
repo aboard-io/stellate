@@ -194,6 +194,50 @@ module.exports = (H, assert) => {
         H.V.lo.scrollBy('lo.loss',20); H.frames(1);
       }
       assert(axes,'touch room axes'); await run('loop.pick',{k:0}); H.engAudio(.03,0);
+      await H.tick(3);
+      const take=M.song.loops.find(l=>l.k===0), once=M.song.loops.find(l=>l.k===1);
+      assert(take.passCount>=2 && take.firstMedia!==take.latestMedia,JSON.stringify(M.song.loops));
+      assert(once.passCount===1 && once.firstMedia===once.latestMedia);
+      const hashes=l=>Promise.all([l.media,l.firstMedia,l.latestMedia].map(id=>M.call('audioHash',id)));
+      const expected=await hashes(take);
+      assert.strictEqual(new Set(expected).size,3);
+      const audioOut=M.audioOut;
+      try {
+        M.audioOut=async ids=>(await audioOut(ids)).filter(m=>m.id!==take.firstMedia);
+        await assert.rejects(H.L.songPNG('INCOMPLETE'),/Missing loop audio/);
+      } finally { M.audioOut=audioOut; }
+      const disk=await H.L.songPNG('LOSS TEST');
+      const back=await H.L.songFromPNG(disk), saved=back.loops.find(l=>l.k===0);
+      assert(saved.firstMedia!==take.firstMedia && saved.latestMedia!==take.latestMedia);
+      assert.deepStrictEqual(await hashes(saved),expected);
+      assert.deepStrictEqual(window.S88Schema.validate(back),[]);
+      H.eng('stop'); H.engAudio(.03,0);
+      for(let k=0;k<4;k++) await run('loop.clear',{k});
+      H.engAudio(.05,0); await H.tick(3);
+      assert.strictEqual(A.loopOf(0).generation,0);
+      A.setSong(back);
+      H.frames(1); // a stale EMPTY status before the new song reaches the engine
+      assert(M.song.loops?.some(l=>l.firstMedia===saved.firstMedia));
+      await H.tick(4); H.engAudio(.12,0); await H.tick(4);
+      const restored=A.loopOf(0);
+      assert.strictEqual(restored.generation,take.passCount,JSON.stringify(restored));
+      assert.strictEqual(restored.state,'STOP');
+      assert.strictEqual(A.loopOf(1).generation,1);
+      assert(Math.abs(restored.lfoPhase-take.passPhase)<.0001);
+      assert.strictEqual(M.song.loss[0].period,-100);
+      assert.deepStrictEqual(await hashes(M.song.loops.find(l=>l.k===0)),expected);
+      await run('loop.play',{k:0}); H.engAudio(3.2,0); await H.tick(3);
+      const advanced=A.loopOf(0).generation;
+      assert(advanced>saved.passCount,JSON.stringify(A.loopOf(0)));
+      const resumed=await H.L.songFromPNG(await H.L.songPNG('PASS TWO'));
+      const next=resumed.loops.find(l=>l.k===0);
+      assert.strictEqual(next.passCount,advanced);
+      const changed=await hashes(next);
+      assert.deepStrictEqual(changed.slice(0,2),expected.slice(0,2));
+      assert.notStrictEqual(changed[2],expected[2]);
+      M.flush(); await H.tick(3); await run('loss.reset',{k:0}); H.engAudio(.08,0); await H.tick(3);
+      assert(!M.song.loops.find(l=>l.k===0).firstMedia);
+      assert.strictEqual(A.loopOf(1).generation,1);
     } finally {
       C.exec('view.lores',{on:0}); M.audioInput=input; U.looper.loss=false; U.looper.deck=undefined;
       for (let k=0;k<4;k++) await run('loop.clear',{k});

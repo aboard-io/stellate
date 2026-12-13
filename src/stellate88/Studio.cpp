@@ -30,6 +30,7 @@ void Studio::prepare(double sampleRate, int maxBlock) {
     publish();
     // (61.5) the engine's loops emptied: the song's back, at the engine's rate now
     for (int& m : loopMedia) m = 0;
+    for (auto& p : passes) p = {};
     loopsFromSong(Json());
 }
 
@@ -736,31 +737,109 @@ bool Studio::loopBuffers(int k) {
 
 // ---- (61.5) the loops saved with the song. A loop whose frames settled (playing or stopped, no UNDO swapping) since
 // its take was written: written again, under the same id, so the song (and its history) keeps pointing at it
-void Studio::syncLoops() {
+void Studio::Passes::write(Json& o) const {
+    if (!count) return;
+    o.set("firstMedia", first); o.set("latestMedia", latest);
+    o.set("passCount", count); o.set("passPhase", phase);
+}
+
+// Checkpoint a stable comparison once, never on every turn of a short loop.
+// Explicit file saves can also capture the most recent completed generation.
+void Studio::syncPasses(int k, const LoopStatus& l, bool saving, long& reserved) {
+    auto& p = passes[k];
+    if (!l.generation || !loopMedia[k]) { p = {}; return; }
+    if (l.state != LP_PLAY && l.state != LP_STOP) return;
+    const auto& route = doc["loss"][size_t(k)];
+    if (!route["on"].integer(0)) { p = {}; return; }
+    if (p.loading && unsigned(p.count) == l.generation) {
+        p.loading = false;
+        p.revision = l.copyRevision;
+    }
+    if (p.revision == l.copyRevision && p.count && !p.full) {
+        if (saving || l.state == LP_STOP) p.phase = l.lfoPhase;
+        return;
+    }
+    if (!saving && ((l.state == LP_PLAY && route["copy"].integer(0) == 2) ||
+                    (p.full && p.revision == l.copyRevision))) return;
+    const Media* dry = med.find(loopMedia[k]);
+    if (!dry || !dry->pcm) return;
+    const int count = int(std::min(l.generation, 0x7fffffffu));
+    const long need = dry->bytes() * (count == 1 ? 1 : 2);
+    long replaced = 0;
+    const auto& entries = doc["loops"].items();
+    for (const auto& e : entries) if (e["k"].integer(-1) == k) {
+        if (const auto* m = med.find(e["firstMedia"].integer(0))) replaced += m->bytes();
+        if (e["latestMedia"].integer(0) != e["firstMedia"].integer(0))
+            if (const auto* m = med.find(e["latestMedia"].integer(0))) replaced += m->bytes();
+    }
+    if (need - replaced > audioRoom() - reserved) { p.full = true; p.revision = l.copyRevision; return; }
+    std::vector<float> x;
+    auto take = [&](bool first) {
+        Media m;
+        if (!eng->lossCopy(k, l.copyRevision, first, x)) return m;
+        auto pcm = toTake(x.data(), x.size()/2, 2, eng->sampleRate());
+        // Conversion to the device rate and back rounds down twice. Complete
+        // any fractional end frame with the corresponding start of the loop.
+        if (pcm.size() < 4 || pcm.size() > dry->pcm->size() || dry->pcm->size()-pcm.size() > 16) return m;
+        const size_t frames = pcm.size();
+        while (pcm.size() < dry->pcm->size()) {
+            const int16_t sample = pcm[pcm.size() % frames];
+            pcm.push_back(sample);
+        }
+        m.name = "LOOP " + std::to_string(k+1) + (first ? " FIRST" : " LATEST");
+        m.bpm = dry->bpm;
+        m.pcm = std::make_shared<const std::vector<int16_t>>(std::move(pcm));
+        return m;
+    };
+    // A reset changes the revision without adding a generation. Only reuse
+    // First when the two counters advanced together since the last save.
+    const bool reuse = p.count && !p.full && p.count < count &&
+        l.copyRevision - p.revision == unsigned(count - p.count) && med.find(p.first);
+    Media first = reuse ? Media{} : take(true), latest;
+    if (count > 1) latest = take(false);
+    if ((!reuse && !first.pcm) || (count > 1 && !latest.pcm)) return;
+    const int a = reuse ? p.first : med.add(std::move(first));
+    const int b = count == 1 ? a : med.add(std::move(latest));
+    p = {a, b, count, l.copyRevision, l.lfoPhase};
+    reserved += need - replaced;
+    ++mediaVer;
+}
+
+void Studio::syncLoops(bool saving) {
     const unsigned done = eng->loopLoads.load(std::memory_order_acquire);
     loopLoading.erase(std::remove_if(loopLoading.begin(), loopLoading.end(), [&](const LoopLoad& l) { return int(done - l.seq) >= 0; }), loopLoading.end());
     const Status st = eng->status();
     const double sr = eng->sampleRate();
+    long reserved = 0;
     for (int k = 0; k < numLoops; ++k) {
         const LoopStatus& l = st.loops[k];
-        if (l.ver == loopVer[k]) continue;
         if (std::any_of(loopLoading.begin(), loopLoading.end(), [&](const LoopLoad& ld) { return ld.k == k; })) continue; // (one going in)
+        if (l.ver == loopVer[k]) { syncPasses(k, l, saving, reserved); continue; }
+        if (l.ver == failedLoopVer[k] && !saving && l.state != LP_EMPTY) continue;
+        passes[k] = {};
         if (l.state == LP_EMPTY) { loopMedia[k] = 0; loopVer[k] = l.ver; continue; }
         if (l.state != LP_PLAY && l.state != LP_STOP) continue; // (recording, overdubbing: when it settles)
         std::vector<float> x;
         double steps = 0;
         if (!eng->loopCopy(k, x, steps) || steps <= 0 || x.size() < 4) continue;
-        loopVer[k] = l.ver;
         std::vector<int16_t> pcm = toTake(x.data(), x.size() / 2, 2, sr);
         const Media* old = loopMedia[k] > 0 ? med.find(loopMedia[k]) : nullptr;
-        if (long(pcm.size()) * 2 > audioRoom() + (old != nullptr ? long(old->bytes()) : 0)) continue; // (no room: the song keeps the last)
+        if (long(pcm.size()) * 2 > audioRoom() - reserved + (old != nullptr ? long(old->bytes()) : 0)) {
+            failedLoopVer[k] = l.ver;
+            passes[k].full = true;
+            continue;
+        }
+        failedLoopVer[k] = 0;
         Media m;
         m.kind = MEDIA_AUDIO;
         m.name = "LOOP " + std::to_string(k + 1);
         m.bpm = std::clamp(steps / 4 * 60 / (double(x.size() / 2) / sr), 20.0, 300.0);
         m.pcm = std::make_shared<const std::vector<int16_t>>(std::move(pcm));
+        reserved += m.bytes() - (old ? old->bytes() : 0);
+        loopVer[k] = l.ver;
         if (old != nullptr) { m.id = loopMedia[k]; med.put(std::move(m)); }
         else loopMedia[k] = med.add(std::move(m));
+        syncPasses(k, l, saving, reserved);
         ++mediaVer;
     }
 }
@@ -780,6 +859,7 @@ Json Studio::loopsJson() const {
         o.set("k", k); o.set("media", loopMedia[k]); o.set("steps", l.steps); o.set("at", l.at);
         o.set("level", std::round(l.level * 100)); o.set("fade", std::round(l.fade * 100)); o.set("track", l.track);
         o.set("stop", l.state == LP_STOP ? 1 : 0);
+        passes[k].write(o);
         out.push(std::move(o));
     }
     return out;
@@ -788,6 +868,7 @@ Json Studio::loopsJson() const {
 std::set<int> Studio::loopTakes() const {
     std::set<int> ids;
     for (int m : loopMedia) if (m > 0) ids.insert(m);
+    for (const auto& p : passes) if (p.count) { ids.insert(p.first); ids.insert(p.latest); }
     return ids;
 }
 
@@ -806,7 +887,7 @@ void Studio::loopsFromSong(const Json& old) {
         const Json* ne = loopEntry(doc, k);
         const Json* oe = loopEntry(old, k);
         if (ne == nullptr) {
-            if (oe != nullptr && loopMedia[k] > 0 && (*oe)["media"].integer(-1) == loopMedia[k]) { eng->command({ Command::Loop, k, LA_CLEAR }); loopMedia[k] = 0; }
+            if (oe != nullptr && loopMedia[k] > 0 && (*oe)["media"].integer(-1) == loopMedia[k]) { eng->command({ Command::Loop, k, LA_CLEAR }); loopMedia[k] = 0; passes[k] = {}; }
             continue;
         }
         const Json& e = *ne;
@@ -842,6 +923,29 @@ void Studio::loopsFromSong(const Json& old) {
             c.d = e["stop"].integer(0) != 0 ? 1 : 0;
             c.u = 0x80000000u | ld.seq; // (its version: what the take holds, so it is not written again)
             c.buf = ld.at.get();
+            passes[k] = {};
+            const int count = e["passCount"].integer(0);
+            const int first = e["firstMedia"].integer(0), latest = e["latestMedia"].integer(0);
+            if (count > 0 && first > 0 && latest > 0 && doc["loss"][size_t(k)]["on"].integer(0)) {
+                auto read = [&](int key) {
+                    const Media* m = med.find(key);
+                    if (!m || m->kind != MEDIA_AUDIO || !m->pcm || m->pcm->size() != n*2)
+                        return std::vector<int16_t>{};
+                    for (size_t i = 0; i < n*2; ++i) x[i] = (*m->pcm)[i] / 32767.f;
+                    return toTake(x.data(), n, 2, audioRate, size_t(sr * loopSecs), sr);
+                };
+                auto r = std::make_unique<LossRecall>();
+                r->first = read(first);
+                if (count > 1) r->latest = read(latest);
+                if (r->first.size() == ld.pcm->size() && (count == 1 || r->latest.size() == ld.pcm->size())) {
+                    r->generation = unsigned(count);
+                    r->phase = std::clamp(e["passPhase"].num(0), 0., 1.);
+                    r->measure(*ld.pcm);
+                    passes[k] = {first, latest, count, 0, r->phase, true};
+                    c.recall = r.get();
+                    ld.recall = std::move(r);
+                }
+            }
             eng->command(c);
             loopVer[k] = c.u;
             loopMedia[k] = id;
@@ -1231,6 +1335,14 @@ std::string Studio::statusJson(bool withTape) const {
         o += ",\"layers\":"; num(l.layers);
         o += ",\"at\":"; num(l.at);
         o += ",\"media\":"; num(loopMedia[k]);
+        const auto& p = passes[k];
+        if (p.count) {
+            o += ",\"firstMedia\":"; num(p.first);
+            o += ",\"latestMedia\":"; num(p.latest);
+            o += ",\"passCount\":"; num(p.count);
+            o += ",\"passPhase\":"; num(p.phase);
+        }
+        if (p.full) o += ",\"passFull\":true";
         o += '}';
     }
     o += ']';

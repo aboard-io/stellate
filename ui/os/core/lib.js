@@ -146,10 +146,23 @@ L.patchFrom = rec => rec && rec.patch ? M.patch(JSON.parse(JSON.stringify(rec.pa
 // the takes and cubes a song points at (its AUDIO tracks' clips, song.cubes), by id; and the same pointed at new ids
 L.mediaOf = song => { const ids = new Set(); for (const t of (song && song.tracks) || []) if (t.mode === 4) for (const c of t.clips || []) if (c.media > 0) ids.add(c.media);
   for (const cb of (song && song.cubes) || []) if (cb && cb.media > 0) ids.add(cb.media);
-  for (const lp of (song && song.loops) || []) if (lp && lp.media > 0) ids.add(lp.media); return [...ids].sort((a, b) => a - b); }; // (the looper's: 61.5)
+  for (const lp of (song && song.loops) || []) if (lp) {
+    for (const id of [lp.media,lp.firstMedia,lp.latestMedia]) if (id && id>0) ids.add(id);
+  }
+  return [...ids].sort((a, b) => a - b); }; // (the looper's: 61.5)
 L.remapMedia = (song, map) => { for (const t of song.tracks || []) for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media];
   for (const cb of song.cubes || []) if (cb && map[cb.media]) cb.media = map[cb.media];
-  for (const lp of song.loops || []) if (lp && map[lp.media]) lp.media = map[lp.media]; return song; };
+  for (const lp of song.loops || []) if (lp) {
+    if (map[lp.media]) lp.media = map[lp.media];
+    if (lp.firstMedia && lp.latestMedia) {
+      if (map[lp.firstMedia] && map[lp.latestMedia]) {
+        lp.firstMedia = map[lp.firstMedia]; lp.latestMedia = map[lp.latestMedia];
+      } else {
+        delete lp.firstMedia; delete lp.latestMedia; delete lp.passCount; delete lp.passPhase;
+      }
+    }
+  }
+  return song; };
 L.userSamples = () => (M.samples || []).map((s, i) => /** @type {[Sample, number]} */ ([s, i])).filter(([s]) => s && s.user && s.data);
 // Save a separate, self-contained disk without renaming the open song or adding an undo step.
 L.saveSongCopy = async () => {
@@ -171,14 +184,28 @@ L.songPNG = async (name) => {
   const song = M.song, us = L.userSamples();
   const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data, v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
   let json = M.songJSON ? M.songJSON() : JSON.stringify(song);
+  if (song.loss?.some(r=>r.on) && M.loopSnapshot) {
+    const loops = await M.loopSnapshot();
+    if (Array.isArray(loops) && loops.length) json = JSON.stringify({...JSON.parse(json),loops});
+  }
   if (name && name !== song.name) json = JSON.stringify({ ...JSON.parse(json), name });
   // an instrument's zone (ui/os/core/instrument.js) keeps its group, keys, layer, tuning and loop (zone: absent for a lone sample)
   /** @param {Sample} s */
   const zoneOf = s => s.group && !/^U[0-9]+$/.test(s.group) ? { group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : undefined;
   if (us.length) { const o = JSON.parse(json); o.userSamples = us.map(([s, i]) => ({ index: i, name: s.name, zone: zoneOf(s) })); json = JSON.stringify(o); }
   // the takes and cubes it uses (section 44.4), their bytes in the song's text: put back under new ids when it is opened
-  const ids = L.mediaOf(song);
-  if (ids.length && M.audioOut) { const o = JSON.parse(json); o.media = await M.audioOut(ids); json = JSON.stringify(o); }
+  const file = JSON.parse(json), ids = L.mediaOf(file);
+  if (ids.length && M.audioOut) {
+    file.media = await M.audioOut(ids);
+    const stored = new Set(file.media.map((/** @type {TakeFile} */ m)=>m.id));
+    for (const loop of file.loops || []) if (loop.passCount &&
+        ![loop.media,loop.firstMedia,loop.latestMedia].every(id=>stored.has(id))) {
+      const error = new Error('Missing loop audio. Freeze the loop and try saving again.');
+      error.name = 'LoopStorageError';
+      throw error;
+    }
+    json = JSON.stringify(file);
+  }
   return P.exportSong(json, M, samples);
 };
 // the song in PNG bytes (its own samples imported into the library first), or null: it is not loaded

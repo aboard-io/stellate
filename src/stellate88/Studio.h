@@ -102,7 +102,7 @@ public:
     // (61.5) the loops saved with the song: each loop whose frames settled since last time a take in the media store (its
     // own id, kept from save to save); song.loops as they are now (the screen writes them into its song; the plugin's
     // state saves them); the takes they are (kept as the song's)
-    void syncLoops();
+    void syncLoops(bool saving = false);
     Json loopsJson() const;
     std::set<int> loopTakes() const;
     // ---- RESAMPLE TO CUBE (roadmap 14.9, section 46): track t's sound held at 8 keys x 4 velocities by an engine of its
@@ -159,9 +159,18 @@ private:
     void takeRecorded(); // (idle: a finished take onto its track as a clip)
     std::unique_ptr<uint64_t[]> loopMem[numLoops]; // (THE LOOPER's buffers: Looper::bytes each, made once)
     int loopMedia[numLoops] = {};          // (61.5) each loop's take in the media store (0: none), as the song has it
+    unsigned failedLoopVer[numLoops] = {}; // avoid retrying an oversized take every idle tick
     unsigned loopVer[numLoops] = {};       // the loop's version that take holds
+    struct Passes {
+        int first = 0, latest = 0, count = 0;
+        unsigned revision = 0;
+        double phase = 0;
+        bool loading = false, full = false;
+        void write(Json& o) const;
+    } passes[numLoops];
+    void syncPasses(int k, const LoopStatus& l, bool saving, long& reserved);
     bool loopMonitor = false;
-    struct LoopLoad { unsigned seq = 0; int k = 0; std::unique_ptr<std::vector<int16_t>> pcm; std::unique_ptr<float[]> at; };
+    struct LoopLoad { unsigned seq = 0; int k = 0; std::unique_ptr<std::vector<int16_t>> pcm; std::unique_ptr<float[]> at; std::unique_ptr<LossRecall> recall; };
     std::vector<LoopLoad> loopLoading;     // saved loops handed to the engine, freed once it has copied them
     unsigned loopLoadSeq = 0;
     bool loopBuffers(int k);               // loop k's buffers, made the first time

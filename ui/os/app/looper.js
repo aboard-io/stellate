@@ -38,7 +38,7 @@ const act = (k, act) => { M.loop(k, act); return null; };
 const STATES_PLAY = ['PLAY', 'DUB', 'STOP'];
 
 // ---- the loops in the song (61.5): each loop with a take, as the engine has it (going in: the song's entry kept)
-const LKEYS = ['k', 'media', 'steps', 'at', 'level', 'fade', 'track', 'stop'];
+const LKEYS = ['k', 'media', 'steps', 'at', 'level', 'fade', 'track', 'stop', 'firstMedia', 'latestMedia', 'passCount', 'passPhase'];
 /** @param {any} e */
 const norm = e => LKEYS.map(key => (e && e[key] != null ? +e[key] : 0)).join(',');
 /** song.loops as the engine's status says @returns {SongLoop[]} */
@@ -48,7 +48,8 @@ A.loopsWanted = () => {
   M.looper.loops.forEach((l, k) => {
     if (!(l.media && l.media > 0)) return;
     if (l.state === 'EMPTY' || !(l.steps > 0)) { const e = have.find(x => x.k === k && x.media === l.media); if (e) out.push(e); return; }
-    out.push({ k, media: l.media, steps: l.steps, at: l.at || 0, level: l.level, fade: l.fade, track: l.track, stop: l.state === 'STOP' ? 1 : 0 });
+    out.push({ k, media: l.media, steps: l.steps, at: l.at || 0, level: l.level, fade: l.fade, track: l.track, stop: l.state === 'STOP' ? 1 : 0,
+      ...(l.passCount ? {firstMedia:l.firstMedia, latestMedia:l.latestMedia, passCount:l.passCount, passPhase:l.passPhase||0} : {}) });
   });
   return out;
 };

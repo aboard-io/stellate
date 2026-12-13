@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <vector>
 
 namespace s88 {
 
@@ -21,6 +22,31 @@ struct CopySettings {
     MotionSettings motion {};
 };
 
+// Prepared beside the original take on the message thread. Only complete
+// generations cross a song boundary. Pass one shares its page with Latest.
+struct LossRecall {
+    std::vector<int16_t> first, latest;
+    unsigned generation = 0;
+    double phase = 0, energy = 0;
+    float firstGain = 1, latestGain = 1, peak = 0;
+    void measure(const std::vector<int16_t>& dry) {
+        energy = 0;
+        for (double v : dry) energy += v*v;
+        auto match = [&](const std::vector<int16_t>& pcm) {
+            double sum = 0;
+            peak = 0;
+            for (double v : pcm) {
+                peak = std::max(peak, float(std::abs(v)/32767.));
+                sum += v*v;
+            }
+            return sum > 0 && energy > 0 && peak > 0
+                ? std::min({4.f, 1.f / peak, float(std::sqrt(energy / sum))}) : 1.f;
+        };
+        firstGain = match(first);
+        latestGain = generation == 1 ? firstGain : match(latest);
+    }
+};
+
 class LossMemory {
 public:
     LossMotion motion;
@@ -31,6 +57,7 @@ public:
         reset();
     }
     void reset() {
+        ++revision;
         motion.reset();
         page = -1;
         generation = 0;
@@ -38,6 +65,22 @@ public:
         firstGain = latestGain = 1;
         interrupt();
     }
+    void recall(const LossRecall& r, long len) {
+        if (!r.generation || r.first.size() != 2*size_t(len) ||
+            (r.generation > 1 && r.latest.size() != r.first.size())) return;
+        reset();
+        std::copy(r.first.begin(), r.first.end(), pages[0]);
+        if (r.generation > 1) std::copy(r.latest.begin(), r.latest.end(), pages[1]);
+        page = r.generation == 1 ? 0 : 1;
+        generation = r.generation;
+        peak = r.peak;
+        originalEnergy = r.energy;
+        firstGain = r.firstGain;
+        latestGain = r.latestGain;
+        motion.recall(r.phase);
+    }
+    unsigned revision = 0;
+    const int16_t* first() const { return generation ? pages[0] : nullptr; }
     void interrupt() { writing = false; previous = -1; }
     const int16_t* latest(const int16_t* dry) const { return page < 0 ? dry : pages[page]; }
     unsigned generation = 0;
@@ -60,6 +103,7 @@ public:
             if (writing && written == len) {
                 page = dest;
                 ++generation;
+                ++revision;
                 peak = peakNext;
                 if (generation == 1) originalEnergy = energyIn;
                 // Match RMS for listening only. Never lift noise by more than

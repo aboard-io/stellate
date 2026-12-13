@@ -25,7 +25,7 @@ LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper',
         {row:[B('loss.grid',a,route?.grid===4?'BEAT':'BAR','',{icon:null}),{pick:'loss.length',args:a,label:'LEN'}]},
         {row:['monitor','solo','bypass'].map((key,i)=>B('loss.listen',{k,key},['INPUT','SOLO','BYPASS'][i],'',{icon:null,col:'amber'}))},
         {num:'loop.level',args:a,label:'RETURN',o:{min:0,max:200}},
-        {head:(['DIGITAL MEMORY','TAPE','ROOM'][route?.medium??0])+'   PASS '+(l.generation||0)},
+        {head:(['DIGITAL MEMORY','TAPE','ROOM'][route?.medium??0])+(l.passFull?'   NO ROOM':'   PASS '+(l.generation||0))},
         ...[...A.lossPanels.machines,...A.lossControls(k)].map(item=>({pick:'loss.set',args:{k,key:item.key},label:item.label.toUpperCase()})),
         route?.medium===2 && {head:'FIRST RESONANCES'},
         ...(route?.medium===2 ? A.roomTimes(k).map((time,i)=>({

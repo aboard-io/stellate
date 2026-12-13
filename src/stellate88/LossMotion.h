@@ -13,6 +13,7 @@ struct MotionSettings {
 class LossMotion {
 public:
     void reset() { *this = LossMotion{}; }
+    void recall(double p) { reset(); phase = p - std::floor(p); }
     void restart() { phase = 0; }
     double position() const { return phase; }
     double value() const { return signal; }

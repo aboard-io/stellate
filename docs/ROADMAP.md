@@ -51,7 +51,8 @@
 - [x] [Listen to the room](SCENES-AND-LOSS.md#which-sounds-does-the-room-keep). Isolate a pair of surfaces and compare the predicted frequency with a measured impulse response.
 - [x] [Move a control on every pass](SCENES-AND-LOSS.md#what-happens-on-the-fourth-pass). Give each machine a beat or hertz clock and preserve the first pass for comparison.
 - [x] [Stop all track loops](SCENES-AND-LOSS.md#try-a-parallel-capture). Protect the combined return while keeping the original recording and every completed comparison intact.
-- [ ] [Loss Studio recall](SCENES-AND-LOSS.md#implementation). Check scene launches, save and reopen, offline export and long feedback runs.
+- [x] [Reopen a Loss Studio experiment](SCENES-AND-LOSS.md#how-much-of-a-sound-survives-ten-copies). Recover the comparisons and clock phase, then make another copy.
+- [ ] [Loss Studio playback and export](SCENES-AND-LOSS.md#implementation). Check scene launches, Undo, offline export and long feedback runs.
 
 ## Next release · Hear how it works
 

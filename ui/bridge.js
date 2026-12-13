@@ -478,7 +478,8 @@ function onStatus(raw) {
   if (st.looper) {
     const lp = st.looper; M.looper.sel = lp.sel; M.looper.cc = lp.cc; M.looper.learn = !!lp.learn; if (Array.isArray(lp.loops)) M.looper.loops = lp.loops;
     M.looper.monitor = !!lp.monitor; M.looper.io = lp.io | 0; M.looper.trim = lp.trim | 0; M.looper.late = lp.late | 0;
-    if (M.onLoops) M.onLoops();
+    // A queued status from the previous song must never erase incoming takes.
+    if (M.onLoops && !commitTimer && sentRevision === receivedRevision) M.onLoops();
   }
   if (st.audioRec) { Object.assign(M.audioRec, st.audioRec); if (st.audioRec.media !== mediaVersion) { mediaVersion = st.audioRec.media; refreshTakes(); } }
   if (samplesVersion >= 0 && st.samplesVersion !== samplesVersion) refreshSamples();
@@ -515,6 +516,17 @@ M.audioGc = ids => call('audioGc', ids || []);
 /** @returns {LoopState} */
 const emptyLoop = () => ({ state: 'EMPTY', pend: null, frames: 0, steps: 0, pos: 0, level: 100, fade: 100, peak: 0, track: -1, rev: false, undo: false, redo: false, ready: false });
 M.looper = { sel: 0, cc: 80, learn: false, loops: [emptyLoop(), emptyLoop(), emptyLoop(), emptyLoop()], monitor: false, io: 0, trim: 0, late: 0 };
+M.loopSnapshot = async () => {
+  M.flush();
+  const loops = await call('loopSnapshot');
+  if (loops === 'FULL') {
+    const error = new Error('Free audio memory to save the loop comparisons.');
+    error.name = 'LoopStorageError';
+    throw error;
+  }
+  await refreshTakes();
+  return loops;
+};
 M.loop = (k, act) => call('loop', k, act);
 M.loopSet = (k, key, v) => call('loopSet', k, key, v);
 M.loopSelect = k => call('loopSelect', k);

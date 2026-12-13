@@ -33,7 +33,7 @@ struct LoopStatus {
     long frames = 0;                 // its length in frames (recording: so far)
     double steps = 0;                // its length on the song, in sixteenths
     float lfoPhase = 0, lfoValue = 0;
-    unsigned generation = 0;
+    unsigned generation = 0, copyRevision = 0;
     float copyPeak = 0;
     float inputPeak = 0;
     float pos = 0;                   // where it plays, 0..1
@@ -122,7 +122,7 @@ public:
     void reset(); // every loop empty (the buffers kept)
     // a loop saved with the song, back: frames of stereo 16-bit at the engine's rate (copied in), steps long, its frame 0
     // at `at` round its length; stopped or playing; ver its version (the studio's). False when it does not fit
-    bool load(int k, const int16_t* pcm, long frames, double steps, double at, bool stopped, unsigned ver);
+    bool load(int k, const int16_t* pcm, long frames, double steps, double at, bool stopped, unsigned ver, const LossRecall* recall = nullptr);
     // a loop's frames as they play now, forwards (REVERSE applied): stereo floats; false when there is nothing to copy
     bool copy(int k, float* out, long maxFrames, long& frames, bool latest = false) const;
 

@@ -51,7 +51,7 @@ const place = (/** @type {CommandCtx} */ c, /** @type {number} */ id, /** @type 
   return [O.set(T, clips(c).concat([cl]))];
 };
 // the takes the history points at (the song's, and every song an undo or a redo can bring back), the rest let go
-A.audioGc = () => { if (!M.audioGc) return; const Doc = window.S88Doc, ids = new Set(L.mediaOf(M.song)), re = /"media":(\d+)/g;
+A.audioGc = () => { if (!M.audioGc) return; const Doc = window.S88Doc, ids = new Set(L.mediaOf(M.song)), re = /"(?:media|firstMedia|latestMedia)":(\d+)/g;
   for (const e of (Doc.history || []).concat(Doc.future || [])) { const s = JSON.stringify(e); let m; while ((m = re.exec(s))) ids.add(+m[1]); }
   M.audioGc([...ids]); };
 if (window.S88Doc) window.S88Doc.listeners.push(why => { if (why === 'load') setTimeout(A.audioGc, 0); });

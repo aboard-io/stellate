@@ -319,6 +319,11 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "audioRecord") return recordAudio(I(0, -1), I(1, 0), a[2].isNumber() ? I(2, -1) : -1, I(3, 1));
     if (cmd == "audioRecStop") { command({ C::AudioRecStop }); return true; }
     // ---- THE LOOPER (section 60)
+    if (cmd == "loopSnapshot") {
+        syncLoops(true);
+        for (const auto& p : passes) if (p.full) return "FULL";
+        return loopsJson();
+    }
     if (cmd == "loop") return loopAct(I(0, -1), a[1].str("CYCLE"));
     if (cmd == "loopSet") { // (k, key, value): level 0..200 (%), fade 0..100 (%), track -1..15 (-1 the master)
         const int k = I(0, -1);

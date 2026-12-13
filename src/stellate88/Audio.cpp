@@ -133,7 +133,9 @@ std::set<int> mediaOfSong(const Json& song) {
         if (t["mode"].integer(0) == MODE_AUDIO)
             for (const auto& c : t["clips"].items()) if (c["media"].isNumber()) ids.insert(int(c["media"].integer(-1)));
     for (const auto& c : song["cubes"].items()) if (c["media"].isNumber()) ids.insert(int(c["media"].integer(-1))); // (14.9)
-    for (const auto& l : song["loops"].items()) if (l["media"].isNumber()) ids.insert(int(l["media"].integer(-1))); // (61.5: the looper's)
+    for (const auto& l : song["loops"].items())
+        for (const char* key : {"media", "firstMedia", "latestMedia"})
+            if (l[key].integer(0) > 0) ids.insert(l[key].integer(0));
     return ids;
 }
 
