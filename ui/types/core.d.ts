@@ -747,19 +747,19 @@ interface S88NoteApi {
 }
 declare var S88Note: S88NoteApi;
 /** SPL, the Stellate Programming Language (53): a host gives it the commands and the song */
-interface SplHost { tutorial?(t:HelpTutorial):void; suggest?(id: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; exec(id: string, args: any): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number }
-interface SplResult { tutorial?:boolean; ok: boolean; error?: string; line?: number; out: string[]; cmds: number; steps: number }
+interface SplHost { inspect?:SplCommandCheck; tutorial?(t:HelpTutorial):void; suggest?(id: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; exec(id: string, args: any): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number }
+interface SplResult { studio?:boolean; tutorial?:boolean; ok: boolean; error?: string; line?: number; out: string[]; cmds: number; steps: number }
 interface SplTransition { mode:string; steps:{op:string; parts:number}[] }
 interface SplMetadata { title?: string; icon?: string; about?: string; author?: string; pad?: string; gallery?: string; section?: string }
 type SplEditorMode = 'script' | 'design' | 'genre';
-type SplCommandCheck = (id: string, keys: string[]) => string | undefined;
+type SplCommandCheck = (id: string, keys: string[], field?: "args"|"try") => string | undefined;
 interface SplScope { bindings:Map<string,{fn:string;literals:unknown[]}>; parameters: Record<string,string[]>; block: string; names: string[]; funcs: string[]; words: string[]; knobs: string[]; imports: string[]; local: boolean }
 type StudyGoal = {kind:'pitch';count:number} | {kind:'time'} | {kind:'pad';pad:number};
 interface StudyAction { source:string;cmd:string;args:CommandArgs }
 interface S88SplApi {
   studyGoal(source:string):StudyGoal|null;
   studyAction(source:string):StudyAction|null;
-  tutorial(p:ReturnType<S88SplApi['parse']>,key?:string,has?:(id:string)=>boolean): {ok:true;value:HelpTutorial}|{ok:false;line:number;error:string}|null;
+  tutorial(p:ReturnType<S88SplApi['parse']>,key?:string,has?:(id:string)=>boolean,inspect?:SplCommandCheck): {ok:true;value:HelpTutorial}|{ok:false;line:number;error:string}|null;
   scope(above: string): SplScope;
   nextIndent(line: string): string;
   nearby(name: string, pool: string[]): string;

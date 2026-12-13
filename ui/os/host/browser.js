@@ -4,6 +4,22 @@
 (function () {
 'use strict';
 if (typeof document === 'undefined' || !document.createElement) return;
+// A private player shares the factory code, never the editor's document.
+if (!window.__JUCE__) window.S88Host.openStudio = (name,src) => {
+  const dialog=document.createElement('dialog'), close=document.createElement('button'), frame=document.createElement('iframe');
+  dialog.className='studio-preview';
+  dialog.setAttribute('aria-label',name+' studio');
+  close.textContent=src?'Close preview':'Close studio';
+  close.onclick=()=>dialog.close();
+  frame.title=name;
+  if (src) frame.dataset.source=src;
+  frame.src='?studio='+(src?'preview':encodeURIComponent(name));
+  dialog.append(close,frame);
+  dialog.onclose=()=>dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+  dialog.addEventListener('keydown',e=>e.stopPropagation());
+};
 // the microphone, for karaoke's live line (os/app/karaoke.js): a stream into an analyser, whose newest window is read
 // each frame. Nothing is recorded or kept, and nothing of it reaches the speakers.
 /** @type {{ ctx: AudioContext, stream: MediaStream, an: AnalyserNode, buf: Float32Array } | null} */

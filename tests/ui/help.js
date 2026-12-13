@@ -121,6 +121,27 @@ module.exports = (H, assert) => {
       assert.strictEqual(step.page,'notes');
       assert.deepStrictEqual(step.touch,['TRACK 3','Pick it in the list.']);
       assert.strictEqual(A.splInspect(short.replace('t:2','t:-1')).line,2);
+      const prefix=short.slice(0,short.indexOf('track.select'));
+      const tab=text=>A.splChange(text,text.length,text.length,'Tab',false,'script');
+      assert.strictEqual(tab(prefix+'track.selec').text,'t');
+      const typo=tab(prefix+'track.selet');
+      assert.strictEqual(typo.from,prefix.length);
+      assert.strictEqual(typo.text,'track.select');
+      assert.strictEqual(tab(prefix+'track.select", "track.selec').text,'');
+      const unfinished=prefix+'track.select", "Try it", {\n  args: {';
+      assert.match(A.splCallHint(unfinished,unfinished.length),/track.select.*t:/);
+      for (const [badStep,hint] of [
+        [short.replace('track.select','track.selet'),'track.select'],
+        [short.replace('args:', 'agrs:'),'args'],
+        [short.replace('t:2','track:2'),'use t:'],
+        [short.replace('args:{t:2}', 'try:{track:2}'),'In try use t:'],
+        [short.replace('t:2','t:1,t:2'),'Duplicate tutorial field t'],
+      ]) {
+        const check=A.splInspect(badStep);
+        assert(!check.ok && check.line===2 && check.error.includes(hint),JSON.stringify(check));
+        const run=await A.splRun(badStep);
+        assert(!run.ok && run.line===2 && run.error===check.error && !A.help.tut(),JSON.stringify(run));
+      }
       const bad=src+'\nsong.init';
       assert.strictEqual(A.splInspect(bad).line,3);
       assert(!(await A.splRun(bad)).ok && !A.help.tut());

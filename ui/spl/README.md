@@ -8,6 +8,7 @@ The [interval table](libraries/intervals.spl) comes from [Tonal](https://github.
 
 | I want to… | Start here |
 | --- | --- |
+| Make a phone or desktop studio | [Studio guide](studios/README.md) · [Acid](studios/acid.spl) |
 | Explore interval spelling | [Name the interval](panels/interval.spl) · [Light up the keys](../../docs/SPL-PANELS.md#light-up-the-keys) |
 | Build a tool for selected notes | [Panels](panels) · [Fold a melody](panels/fold.spl) · [Move a rhythm](panels/drift.spl) |
 | Write a short musical example | [Examples](examples) · [Build a chord](examples/first.spl) · [Call and response](examples/answer.spl) |

@@ -1,0 +1,22 @@
+# @title Acid
+# @icon mPOLY
+# @about Edit a bass loop, tap in drums and shape the song while it plays.
+use "studio"
+
+let studio = {
+  kind: "loop",
+  title: "ACID",
+  voice: "ACID BOX",
+  kit: "CLUB",
+  tabs: [tab("bass", "Bass"), tab("drums", "Drums"), tab("song", "Song")],
+  pads: [padbutton(0, "Kick"), padbutton(2, "Clap"), padbutton(3, "Hat")],
+  switches: [stepbutton("slide", "Slide"), stepbutton("accent", "Accent"), stepbutton("tie", "Tie")],
+  group: "Bass filter",
+  sliders: [tone("cut", "Cutoff"), tone("res", "Resonance")],
+  hints: {
+    bass: "Tap a step to add a note. Each row lasts one beat.",
+    note: "Tap the selected step again to rest. Slide glides into this note.",
+    drums: "Choose a drum. Tap steps to add or remove hits.",
+    song: "Tap a section, then Bass or Drums to edit it. During playback, it comes in on the next bar."
+  }
+}

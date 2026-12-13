@@ -28,7 +28,7 @@ const folders = ['songs','examples','panels','lessons','tutorials','courses','st
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f)).sort();
 const artwork = loadG(), metadata = {}, libraries = {};
-const tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
+const studios = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
 for (const path of programs) {
   const parts = path.split(sep), kind = parts[0], file = parts.at(-1), name = file.slice(0,-4);
   const source = read(join(root,path));
@@ -56,6 +56,11 @@ for (const path of programs) {
   };
   files[kind].push(name);
   const info = ctx.window.S88Spl.metadata(source,fail);
+  if (parsed.uses.includes('studio')) {
+    if (kind!=='studios' || name==='preview' || !info.title || !info.icon || !info.about)
+      fail('Put a studio in studios/ with @title, @icon and @about. The name preview is reserved.');
+    else studios.push(name);
+  }
   const pixel = /^# @pixel (\d+)\s*$/m.exec(source);
   if (pixel || kind==='wipes') {
     const X=ctx.window.S88Pix, cmd=parsed.prog[1], order=Number(pixel?.[1]);
@@ -237,6 +242,7 @@ const text = [
   'window.S88App.splLibraries = {\n' + Object.entries(libraries).map(([name,lib]) =>
     '  '+JSON.stringify(name)+': '+JSON.stringify(lib)).join(',\n') + '\n};',
   'window.S88App.splMetadata = ' + JSON.stringify(metadata,null,2) + ';',
+  'window.S88App.splStudios = ' + JSON.stringify(studios) + ';',
   'window.S88App.splPicks = ' + rows(picks) + ';',
   'window.S88App.tutorials = ' + rows(tutorials.sort((a,b)=>(a.order??999)-(b.order??999))) + ';',
   'window.S88App.studies = ' + rows(studies.map(o => o.entry)) + ';',

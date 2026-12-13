@@ -1,0 +1,16 @@
+# A studio describes its controls. The host owns playback and the draft.
+def tab(view, label)
+  return {view: view, label: label}
+end
+
+def padbutton(pad, label)
+  return {pad: pad, label: label}
+end
+
+def stepbutton(action, label)
+  return {action: action, label: label}
+end
+
+def tone(key, label)
+  return {key: key, label: label}
+end

@@ -4,47 +4,54 @@
   const {S88:M, S88V:V, S88C:C, S88Doc:Doc, S88App:A, S88Edits:E, S88Ops:O} = window;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'studios/acid.css';
+  css.href = 'studios/loop.css';
   const styled = new Promise((resolve,reject) => { css.onload = resolve; css.onerror = reject; });
   document.head.append(css);
   await Promise.all([V.ready, styled]);
   if (window.S88Boot.failed().length || location.hash) return;
 
-  const key = 'stellate.acid.draft', positionKey = key+'.position';
-  let draft, storage = true;
-  try { draft = JSON.parse(localStorage.getItem(key)); } catch { storage = false; }
+  const slug=document.body.dataset.studio;
+  const preview=slug==='preview' && window.frameElement?.dataset.source;
+  if (!preview && !A.splStudios.includes(slug)) return;
+  const src=preview || await window.S88L.fetchText('spl/studios/'+slug+'.spl');
+  if (!src || !window.S88Spl.parse(src).uses?.includes('studio')) return;
+  const spec=await A.readStudio(src);
+  const key = 'stellate.'+slug+'.draft', positionKey = key+'.position';
+  let draft, storage = !preview;
+  if (storage) try { draft = JSON.parse(localStorage.getItem(key)); } catch { storage = false; }
   async function empty() {
     await C.exec('song.init', {}, {confirmed:true});
-    C.exec('file.rename',{value:'ACID'});
+    C.exec('file.rename',{value:spec.title});
     V.selectTrack(0);
-    await C.exec('preset.load', {for:'kit', name:'CLUB'});
+    await C.exec('preset.load', {for:'kit', name:spec.kit});
     V.selectTrack(1);
     C.exec('track.mode',{v:1});
-    await C.exec('preset.load', {for:'patch', name:'ACID BOX'});
+    await C.exec('preset.load', {for:'patch', name:spec.voice});
   }
   if (draft) A.setSong(draft);
   else await empty();
   V.selectTrack(1);
   Doc.clearHistory();
   const root = document.createElement('main');
-  root.id = 'acid';
+  root.id = slug;
+  root.className = 'loop-studio';
   root.innerHTML = `
-    <header><div><small>STELLATE 88</small><h1>ACID</h1></div>
+    <header><div><small>STELLATE 88</small><h1></h1></div>
       <button id="undo" aria-label="Undo">↶</button><button id="redo" aria-label="Redo">↷</button>
       <button id="save">Save</button></header>
     <div class="deck">
       <button id="play">▶ Play</button>
       <button id="slower" aria-label="Slower">−</button><strong id="tempo"></strong><button id="faster" aria-label="Faster">+</button>
     </div>
-    <nav aria-label="Instrument"><button id="bass">Bass</button><button id="drums">Drums</button><button id="song">Song</button></nav>
+    <nav aria-label="Instrument"></nav>
     <div id="sectionBar" hidden><div id="scope" role="status"></div><button id="switchMode"></button></div>
     <div id="grid" role="group" aria-label="Sixteen steps"></div>
     <section id="line">
       <div class="row"><small id="step"></small><button id="down" aria-label="Lower one semitone">−</button>
         <strong id="pitch"></strong><button id="up" aria-label="Raise one semitone">+</button></div>
-      <div class="row"><button id="slide">Slide</button><button id="accent">Accent</button><button id="tie">Tie</button></div>
+      <div class="row" id="switches"></div>
     </section>
-    <section id="kit" hidden><div class="row"><button data-pad="0">Kick</button><button data-pad="2">Clap</button><button data-pad="3">Hat</button></div></section>
+    <section id="kit" hidden><div class="row"></div></section>
     <article>
       <div class="row"><small>Song</small><small id="total"></small><button id="open">Saved loops</button></div>
       <div id="parts" aria-label="Sections"></div>
@@ -53,16 +60,42 @@
       <div class="row"><button id="copy">Copy</button><button id="edit">Edit loop</button></div>
     </article>
     <div id="filter" role="group" aria-labelledby="filter-scope">
-      <small id="filter-scope">Bass filter · Whole song</small>
-      <label>Cutoff<input type="range" id="cut"><output for="cut"></output></label>
-      <label>Resonance<input type="range" id="res"><output for="res"></output></label>
+      <small id="filter-scope"></small>
     </div>
     <dialog id="saved"><div class="row"><small>Saved loops</small><button id="close">Close</button></div><div id="copies"></div></dialog>
     <p id="hint"></p>
     <footer><button id="fresh">New</button><span role="status" id="status"></span><button id="full">Full editor ↗</button></footer>`;
   const $ = id => root.querySelector('#'+id);
+  root.querySelector('h1').textContent=spec.title;
+  root.querySelector('#filter-scope').textContent=spec.group+' · Whole song';
+  for (const {view,label} of spec.tabs) {
+    const button=document.createElement('button');
+    button.id=view;
+    button.textContent=label;
+    root.querySelector('nav').append(button);
+  }
+  for (const {pad,label} of spec.pads) {
+    const button=document.createElement('button');
+    button.dataset.pad=pad;
+    button.textContent=label;
+    root.querySelector('#kit .row').append(button);
+  }
+  for (const {action,label} of spec.switches) {
+    const button=document.createElement('button');
+    button.id=action;
+    button.textContent=label;
+    $('switches').append(button);
+  }
+  for (const {key,label} of spec.sliders) {
+    const row=document.createElement('label'), input=document.createElement('input'), out=document.createElement('output');
+    input.type='range';
+    input.id=key;
+    out.setAttribute('for',key);
+    row.append(label,input,out);
+    $('filter').append(row);
+  }
   const press = (el,on) => el.setAttribute('aria-pressed', String(!!on));
-  let bass = true, pad = 0, s = 0, adjusting = false;
+  let bass = true, pad = spec.pads[0].pad, s = 0, adjusting = false;
   const pads = [...root.querySelectorAll('[data-pad]')];
   // The song page selects a section, the grid edits just its two patterns.
   // Playback can advance the engine's current track while this selection stays put.
@@ -162,7 +195,8 @@
         if (n.g && prev?.s===n.s-1) slides += 'M'+(x-6)+' '+pitch(prev.n)+'L'+(x+4)+' '+y;
       });
       for (const n of drums) {
-        const lane = n.n===0 ? 32 : n.n===2 ? 28 : 24;
+        const slot = spec.pads.findIndex(p=>p.pad===n.n);
+        const lane = slot<0 ? 22 : 32-slot*(10/spec.pads.length);
         hits += 'M'+(n.s*10+1)+' '+lane+'h8';
       }
       path('slides',slides);
@@ -210,7 +244,7 @@
     });
     $('total').textContent = (start-1)+(start===2?' bar':' bars');
     revealPart(k);
-    $('hint').textContent = room() ? 'Tap a section, then Bass or Drums to edit it. During playback, it comes in on the next bar.' :
+    $('hint').textContent = room() ? spec.hints.song :
       'No room for another pattern. Save a copy before starting a new draft.';
   }
   const room = () => E.sceneRoom(M.song) && M.song.sections.length<512 &&
@@ -221,8 +255,8 @@
     const scene = O.clone(E.sceneOf(song,index()));
     scene.id = E.newSceneId(song);
     let number = song.scenes.length+1;
-    while (song.scenes.some(x=>x.name==='ACID '+number)) number++;
-    scene.name = 'ACID '+number;
+    while (song.scenes.some(x=>x.name===spec.title+' '+number)) number++;
+    scene.name = spec.title+' '+number;
     const ops = [0,1].map(t=>{
       const p = O.clone(source.tracks[t].patterns[E.sceneOf(source,k).pats[t]]);
       scene.pats[t] = song.tracks[t].patterns.length;
@@ -272,7 +306,8 @@
     saved.showModal();
     list.textContent = 'Looking in Files…';
     try {
-      const items = (await window.S88L.api('listSongs')).filter(x=>/^ACID( \d+)*$/.test(x.name));
+      const family = new RegExp('^'+spec.title+'( \\d+)*$');
+      const items = (await window.S88L.api('listSongs')).filter(x=>family.test(x.name));
       list.textContent = items.length?'':'Save a loop first. Your copies will appear here.';
       for (const item of items.sort((a,b)=>b.modified-a.modified)) {
         const b = document.createElement('button');
@@ -283,9 +318,9 @@
             const disk = await window.S88PNG.importSong(window.S88PNG.fromB64(item.png));
             const song = JSON.parse(disk.json);
             if (disk.samples.length || song.media?.length || window.S88Schema.validate(song).length ||
-                song.tracks[0].mode!==3 || song.tracks[1].mode!==1 || song.tracks[1].patch.name!=='ACID BOX' ||
+                song.tracks[0].mode!==3 || song.tracks[1].mode!==1 || song.tracks[1].patch.name!==spec.voice ||
                 [0,1].some(t=>new Set(song.sections.map((_,i)=>E.sceneOf(song,i).pats[t])).size!==song.sections.length) ||
-                song.tracks[0].kit[0].name!=='CLUB KICK' || !song.sections.length ||
+                song.tracks[0].kit[0].name!==spec.firstPad || !song.sections.length ||
                 new Set(song.sections.map(x=>x.scene)).size!==song.sections.length ||
                 !song.sections.every((_,i)=>[0,1].every(t=>song.tracks[t].patterns[E.sceneOf(song,i).pats[t]].len===16)))
               throw new Error('Open in Files');
@@ -335,7 +370,7 @@
   });
   const noteAt = i => C.ctx().pat.notes.find(n => n.s===i && (bass || n.n===pad));
   function drawFilter() {
-    for (const key of ['cut','res']) {
+    for (const {key} of spec.sliders) {
       const input = $(key), {min,max} = C.range('patch.value',{key});
       input.min = min;
       input.max = max;
@@ -386,17 +421,16 @@
       b.classList.toggle('selected',bass && i===s);
     });
     const n = noteAt(s);
-    $('hint').textContent = !bass ? 'Choose a drum. Tap steps to add or remove hits.' :
-      n ? 'Tap the selected step again to rest. Slide glides into this note.' :
-      'Tap a step to add a note. Each row lasts one beat.';
+    $('hint').textContent = !bass ? spec.hints.drums : n ? spec.hints.note : spec.hints.bass;
     if (!bass) return;
     $('step').textContent = 'Step '+(s+1);
     $('pitch').textContent = n ? M.noteName(n.n) : 'Rest';
     $('down').disabled = !n || n.n<=24;
     $('up').disabled = !n || n.n>=84;
-    for (const [id,on] of [['slide',n?.g],['accent',n?.a],['tie',n?.l>1]]) {
+    const flags={slide:n?.g,accent:n?.a,tie:n?.l>1};
+    for (const {action:id} of spec.switches) {
       $(id).disabled = !n;
-      press($(id),on);
+      press($(id),flags[id]);
     }
   }
   for (const id of ['bass','drums']) $(id).onclick = () => {
@@ -406,8 +440,8 @@
     render();
   };
   pads.forEach(b => b.onclick = () => { pad = +b.dataset.pad; render(); });
-  for (const id of ['slide','accent','tie']) $(id).onclick = () => C.exec('step.'+id,{s});
-  for (const key of ['cut','res']) {
+  for (const {action:id} of spec.switches) $(id).onclick = () => C.exec('step.'+id,{s});
+  for (const {key} of spec.sliders) {
     $(key).oninput = e => {
       adjusting = true;
       try { C.exec('patch.value',{key,value:+e.target.value}); }
@@ -492,7 +526,7 @@
     if (storage) {
       try { localStorage.setItem(key,JSON.stringify(M.song)); } catch { storage = false; }
     }
-    $('status').textContent = storage ? 'Draft on this device' : 'Use Save to keep edits';
+    $('status').textContent = storage ? 'Draft on this device' : preview ? 'Preview · Save to keep' : 'Use Save to keep edits';
     render();
   }
   $('save').onclick = async () => {
@@ -511,18 +545,31 @@
     root.inert = resetting = true;
     try {
       C.exec('transport.stop');
-      if (song) A.setSong(song,'ACID');
+      if (song) A.setSong(song,spec.title);
       else await empty();
       V.selectTrack(1);
       selected = M.song.sections[0].scene;
       bass = true;
-      pad = s = 0;
+      pad = spec.pads[0].pad; s = 0;
       view(false);
       Doc.clearHistory();
     } finally { root.inert = resetting = false; }
     changed();
   }
   $('full').onclick = () => {
+    const dialog=window.frameElement?.closest('dialog.studio-preview');
+    if (dialog) {
+      if (!confirm('Open '+spec.title+' in the full editor? This replaces the song behind the studio. Undo brings it back.')) return;
+      const {S88App:app,S88V:screen,S88C:commands}=window.parent;
+      const k=index(), t=bass?1:0;
+      app.setSong(JSON.stringify(M.song));
+      screen.U.arrange.at=k;
+      if (!arranging) commands.exec('cell.editNotes',{k,t});
+      else commands.exec('go.arrange');
+      if (screen.U.lo.on) screen.lo.go(arranging?'arrange':'notes');
+      dialog.close();
+      return;
+    }
     Doc.listeners.splice(Doc.listeners.indexOf(changed),1);
     document.body.classList.remove('studio');
     root.remove();
@@ -544,4 +591,4 @@
   document.body.classList.add('studio');
   changed();
   clock();
-})().catch(console.error).finally(() => document.body.classList.remove('acid-loading'));
+})().catch(console.error).finally(() => document.body.classList.remove('studio-loading'));

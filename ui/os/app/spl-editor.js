@@ -5,20 +5,6 @@
 const A = window.S88App, C = window.S88C, P = window.S88Spl, host = A.splHost;
 A.splCommands = () => C.all().map(c => c.id).filter(host.has).sort();
 
-// Only inspect spelling. Values, command availability and the song itself
-// can change while running, so they belong to the execution host.
-const inspectCommand = /** @type {SplCommandCheck} */ ((id, keys) => {
-  if (!host.has(id)) {
-    const hint = host.suggest?.(id);
-    return hint ? 'Did you mean ' + hint + '?' : 'No command ' + id;
-  }
-  if (!keys.length || !C.get(id)?.args) return;
-  const allowed = A.splArgs(id).map(([key]) => key);
-  for (const key of keys) if (!allowed.includes(key)) {
-    const hint = P.nearby(key, allowed);
-    return hint ? 'Try ' + hint + '= instead of ' + key + '= on ' + id : id + ' takes no ' + key;
-  }
-});
 // Genre code supplies values to the band. Its host accepts no commands.
 /** @type {SplCommandCheck} */
 const noCommands = id => id + ' cannot run in genre rules. Return a value instead.';
@@ -27,9 +13,9 @@ const lastDraft = new Map();
 A.splInspect = (src, mode = 'script') => {
   const last = lastDraft.get(mode);
   if (last?.src === src) return last.parsed;
-  const parsed = P.parse(src, mode === 'genre' ? noCommands : inspectCommand);
+  const parsed = P.parse(src, mode === 'genre' ? noCommands : host.inspect);
   if (mode==='script' && parsed.ok) {
-    const guide=P.tutorial(parsed,'draft',host.has);
+    const guide=P.tutorial(parsed,'draft',host.has,host.inspect);
     if (guide && !guide.ok) Object.assign(parsed,guide);
   }
   if (mode === 'genre' && parsed.ok) {
@@ -105,6 +91,11 @@ function fieldCorrection(name,part,fields) {
   return P.nearby(part,fields.map(f=>f.slice(name.length+1)));
 }
 
+// Inside a tutorial the first string in watch names a command. All other
+// quoted text is prose, even when it happens to look like a command.
+/** @param {string} src */
+const tutorialSource = src => /^(?:\s|#[^\n]*\n)*tutorial\s*\(/.test(src);
+
 // An unfinished call need not parse. Ignore commas in strings, maps,
 // nested calls and comments. Cache the last caret position across frames.
 /** @type {{src:string,caret:number,mode:SplEditorMode,hint:string}|undefined} */
@@ -152,6 +143,12 @@ function callHint(src,caret,mode) {
     if (!name || /^\s*def\s+/.test(head)) return '';
     const scope=P.scope(before.slice(0,line));
     if (scope.block) return '';
+    if (mode==='script' && name==='watch' && tutorialSource(before)) {
+      const id=/^\s*"([\w.]+)"/.exec(before.slice(i+1))?.[1];
+      if (!id || !host.has(id)) return '';
+      const fields=A.splArgs(id).map(([k])=>k+':').join(' ');
+      return id+(fields ? '   args: { '+fields+' }' : '   No arguments');
+    }
     includeLibraries(scope,mode);
     const params=/** @type {string[]|undefined} */ (parsed.defs?.[name]?.ps ?? scope.parameters[name]);
     if (!params) {
@@ -179,8 +176,15 @@ A.splComplete = (src, caret, mode = 'script') => {
   const none = { insert: '', list: [] };
   if (!word || /[\w.]/.test(src[caret] || '')) return none;
   const kind = P.paint(before)[before.length - 1];
-  if (kind === 3 || kind === 4) return none;
   const head = before.slice(0, -word.length), first = !head.trim();
+  if (mode==='script' && /^\s*watch\s*\(\s*"$/.test(head) && tutorialSource(src)) {
+    const commands=A.splCommands();
+    const hits=commands.filter(id=>id.startsWith(word));
+    if (hits.length) return {insert:A.splCommonPrefix(hits).slice(word.length),list:hits.length>1?hits:[]};
+    const match=P.nearby(word,commands);
+    return match ? {insert:match,replace:word.length,list:[]} : none;
+  }
+  if (kind === 3 || kind === 4) return none;
   if (mode === 'genre' && /^\s*def\s+$/.test(head)) {
     const hooks = Object.entries(A.genreHooks).filter(([name]) => name.startsWith(word));
     if (!hooks.length) return none;

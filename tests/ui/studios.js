@@ -18,7 +18,8 @@ module.exports = (H, assert) => {
       assert(H.hit('dz.studio'), 'THE STUDIOS on the page, with the music effects'); lints('MUSIC EFFECT DESIGN with THE STUDIOS');
       H.click(...H.center(H.hit('dz.studio'))); H.frames(1);
       const tools = A.STUDIOS.reduce((n, c) => n + c.tools.length, 0), keys = A.STUDIOS.reduce((n, c) => n + c.keys.length, 0), pieces = A.STUDIOS.reduce((n, c) => n + c.pieces.length, 0);
-      assert(K.menu && K.menu.id === 'dz.studio' && K.menu.opts.length === A.STUDIOS.length + tools + keys + pieces && keys >= 2, 'the menu: each card\'s name, its tools, its keyboards and its pieces');
+      assert(K.menu && K.menu.id === 'dz.studio' && K.menu.opts.length === A.splStudios.length + A.STUDIOS.length + tools + keys + pieces && keys >= 2, 'the menu: each card\'s name, its tools, its keyboards and its pieces');
+      assert(K.menu.opts.some(o=>o.cmd==='spl.open' && o.args.name==='studios/acid' && o.args.preview));
       assert(K.menu.opts.filter(o => o.cmd).every(o => o.tip && o.tip.length <= 80), 'each with its tip');
       lints('the menu open');
       const menu = K.menu; menu.set(menu.opts.findIndex(o => o.label === 'TAPE LOOP')); K.menu = null; H.frames(2);

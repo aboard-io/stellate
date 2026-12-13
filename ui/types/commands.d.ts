@@ -119,6 +119,7 @@ interface ControlDesc {
 declare var S88C: S88CApi;
 /** what the core asks of the surface that shows it (ui/os/host/host.js) */
 interface S88HostApi {
+  openStudio?(name:string,src?:string):void;
   mic(on: boolean): Promise<boolean>;
   micRead(): { buf: Float32Array; rate: number } | null;
   say(text: string): void; now(): number;

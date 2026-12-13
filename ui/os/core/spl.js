@@ -781,7 +781,7 @@
     let pr = PARSED.get(src); if (!pr) { pr = parse(src); if (PARSED.size >= 256) PARSED.clear(); PARSED.set(src, pr); }
     const out = /** @type {string[]} */ ([]);
     if (!pr.ok) return { ok: false, error: pr.error, line: pr.line, out, cmds: 0, steps: 0 };
-    const lesson=tutorial(pr,'draft',host.has);
+    const lesson=tutorial(pr,'draft',host.has,host.inspect);
     if (lesson) {
       if (!lesson.ok) return {...lesson,out,cmds:0,steps:0};
       if (!host.tutorial) return {ok:false,error:'Open the tutorial in Stellate.',line:1,out,cmds:0,steps:0};
@@ -1022,7 +1022,7 @@
   // Read a whole tutorial before starting it. No watched command, sample
   // argument or other line of contributed code runs while reading the file.
   /** @type {S88SplApi['tutorial']} */
-  function tutorial(p,key='draft',has) {
+  function tutorial(p,key='draft',has,inspect) {
     const prog=p.prog || [];
     if (prog[0]?.e?.f!=='tutorial' || prog[0].k!=='expr' || p.defs?.tutorial) return null;
     let line=prog[0].line;
@@ -1031,7 +1031,14 @@
       if (e.k==='lit') return e.v;
       if (e.k==='neg' && e.a.k==='lit' && typeof e.a.v==='number') return -e.a.v;
       if (e.k==='list') return e.items.map(literal);
-      if (e.k==='map') return Object.fromEntries(e.kv.map(([k,v])=>[k,literal(v)]));
+      if (e.k==='map') {
+        const keys=new Set();
+        return Object.fromEntries(e.kv.map(([k,v])=>{
+          if (keys.has(k)) throw spErr(line,'Duplicate tutorial field '+k);
+          keys.add(k);
+          return [k,literal(v)];
+        }));
+      }
       throw spErr(line,'Use a literal value in a tutorial.');
     }
     const header='page about chapters finish order';
@@ -1051,7 +1058,11 @@
         const args=s.e.args.map(literal), id=args[0], opts=args[i?2:1] ?? {};
         if (!string(id) || !map(opts)) throw spErr(line,'Give '+name+' a name and an options map.');
         for (const [k,v] of Object.entries(opts)) {
-          if (!(i?fields:header).split(' ').includes(k)) throw spErr(line,'Unknown '+name+' option '+k);
+          const allowed=(i?fields:header).split(' ');
+          if (!allowed.includes(k)) {
+            const hint=nearby(k,allowed);
+            throw spErr(line,'Unknown '+name+' option '+k+(hint?'. Did you mean '+hint+'?':''));
+          }
           const valid=k==='pointer'?Array.isArray(v) && [2,4].includes(v.length) && v.every(n=>Number.isFinite(n) && n>=0 && n<=1)
             : k==='hits'?Array.isArray(v) && v.length>0 && v.length<=16 && new Set(v).size===v.length &&
                 v.every(n=>Number.isInteger(n) && n>=1 && n<=16)
@@ -1063,6 +1074,9 @@
         }
         if (!i) { title=id; options=opts; continue; }
         if (!string(args[1])) throw spErr(line,'Write an instruction for '+id);
+        const error=inspect?.(id,Object.keys(opts.args || {}),'args') ||
+          (opts.try && inspect?.(id,Object.keys(opts.try),'try'));
+        if (error) throw spErr(line,error);
         if (has && !has(id)) throw spErr(line,'Unknown command '+id);
         if (opts.steps) {
           const {track,count}=opts.steps;

@@ -522,6 +522,7 @@ K.WORDS.osc = (/** @type {string[]} */ ws) => {
 const isLow = (/** @type {string} */ x) => x.toLowerCase();
 K.WORDS.open = async (/** @type {string[]} */ ws) => {
   const S = A.SPL_SHIPPED; let q = ws.join(' ').trim().toLowerCase(), page = 1; const pm = /\s*\/(\d+)$/.exec(q); if (pm) { page = +pm[1]; q = q.slice(0, pm.index).trim(); }
+  if (q==='studies') q='studios';
   const kindOf = (/** @type {string} */ w) => S.find(k => k.kind === w || isLow(k.name) === w);
   if (!q) {
     K.out('Open a starting point or browse a folder. Opening a script leaves your music alone.');

@@ -799,7 +799,7 @@ module.exports = (H, assert) => {
     try {
       // the lists are the folders
       for (const k of A.SPL_SHIPPED) assert.deepStrictEqual(k.files, fs.readdirSync(path.join(dir, k.kind)).filter(f => f.endsWith('.spl')).map(f => f.replace(/\.spl$/, '')).sort(), 'the ' + k.name + ' listed are ui/spl/' + k.kind + '\'s');
-      await run('open'); assert(U.console.links.some(l => l.line === 'open songs') && U.console.links.some(l => l.line === 'open studies'), 'open: the kinds as links: ' + U.console.links.map(l => l.line).join('|'));
+      await run('open'); assert(U.console.links.some(l => l.line === 'open songs') && U.console.links.some(l => l.line === 'open studios'), 'open: the kinds as links: ' + U.console.links.map(l => l.line).join('|'));
       await run('open studies'); assert(U.console.links.some(l => l.line === 'open studios/tape-study'), 'a kind: its scripts as links');
       const genres = JSON.parse(fs.readFileSync(path.join(dir, 'genres/index.json'), 'utf8')).genres;
       await run('open genres'); assert(said().some(s => s.startsWith(genres.length + ' GENRES')) && U.console.links.some(l => l.line === 'open genres/house'), 'the genres, from their index: ' + said().join('|'));
@@ -831,7 +831,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(items[0].label, 'START HERE');
       assert.strictEqual(items[13].label, 'ALL FOLDERS');
       assert.strictEqual(new Set(items.slice(1,13).map(it => it.args.name)).size, 12);
-      assert(items.some(i => i.label === 'STUDIES'));
+      assert(items.some(i => i.label === 'STUDIOS'));
       H.clickId('menu.14'); H.frames(1);
       assert(K.menu.opts.some(i => i.cmd === 'spl.open' && i.args.name === 'songs/fifty-hertz'));
       H.clickId('menu.0'); H.frames(1);

@@ -410,6 +410,7 @@ interface S88AppApi {
   voiceTargetError(c:CommandCtx,index?:number):string;
   keepVoice(p:MicroProg,frames?:Float32Array[]):boolean;
   splBuilt(): MicroProg | null;
+  readStudio(src:string):Promise<{title:string; [name:string]:any}>;
   splRun(src: string): Promise<SplResult>;
   genreHooks: Record<string, string[]>;
   splCommands(): string[];
@@ -426,6 +427,7 @@ interface S88AppApi {
   splPictureSources:{file:string;cost:number}[];
   splBackdrops:{seed?:number;preset?:number;file:string;name:string;gen:string;speed:number;knobs:number[]}[];
   clipTools: {name:string; args:CommandArgs; controls?:{key:keyof VidMangle;label:string;min:number;max:number;initial:number|null;options?:string[]}[]}[];
+  splStudios: string[];
   splFiles: Record<string, string[]>;
   wipePath(id:number):string;
   splWipes: Record<number,string>;

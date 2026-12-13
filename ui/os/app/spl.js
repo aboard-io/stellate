@@ -28,6 +28,22 @@ const host = {
   song: () => M.song,
   suggest: id => P.nearby(id, C.all().map(c => c.id).filter(host.has)),
   has: id => !!C.get(id) && !/^(spl\.|menu\.|help\.|console\.)/.test(id), // (not SPL's own, a menu's or the manual's)
+  // Check spelling without reading song state or running a command. A watch
+  // can match a subset of the arguments, expressed as a literal map.
+  inspect(id, keys, field) {
+    if (!host.has(id)) {
+      const hint = host.suggest?.(id);
+      return hint ? 'Did you mean ' + hint + '?' : 'No command ' + id;
+    }
+    if (!keys.length || (!field && !C.get(id)?.args)) return;
+    const allowed = A.splArgs(id).map(([key]) => key);
+    for (const key of keys) if (!allowed.includes(key)) {
+      const hint = P.nearby(key, allowed) || (field && allowed.length===1 ? allowed[0] : '');
+      if (field) return hint ? 'In ' + field + ' use ' + hint + ': instead of ' + key + ': for ' + id
+        : id + ' takes no ' + key + (allowed.length ? '. Use ' + allowed.join(', ') : '');
+      return hint ? 'Try ' + hint + '= instead of ' + key + '= on ' + id : id + ' takes no ' + key;
+    }
+  },
   check: (id, args) => C.checkArgs(id, named(id, args)),
   exec: (id, args) => C.exec(id, named(id, args), { confirmed: true }),
   whyNot: (id, args) => C.whyNot(id, args),
@@ -343,6 +359,43 @@ async function showVideo() {
   C.exec('vid.previewLoop',saved.scene);
 }
 
+// Evaluate a studio as data. It has no command access, live song or file
+// handles. The same reader feeds the phone and the Script preview.
+A.readStudio = async src => {
+  const session = {vars:new Map(),defs:Object.create(null),loaded:new Set(),rng:88};
+  const result = await P.run(src,{
+    song:()=>({}), has:()=>false, check:()=>[], exec:()=>false,
+    whyNot:()=> 'Studio definitions cannot run commands.',
+    lib:name=>name==='studio' ? host.lib?.(name) ?? null : null
+  },session);
+  if (!result.ok) throw Error(result.error);
+  const spec=session.vars.get('studio');
+  if (spec?.kind!=='loop') throw Error('Define a loop studio in let studio.');
+  if (!/^[A-Z][A-Z0-9]{0,6}$/.test(spec.title) || typeof spec.title!=='string')
+    throw Error('Use 1 to 7 capital letters or digits for the studio title.');
+  const kit=window.S88L.loadPresets('kits')?.find(k=>k.name===spec.kit);
+  if (!kit?.kit?.[0]) throw Error('Choose a factory drum kit.');
+  if (!window.S88L.loadPresets('patches')?.some(p=>p.name===spec.voice && p.patch && !/^(DRUM|PERC)$/i.test(p.cat || ''))) throw Error('Choose a factory voice.');
+  for (const [name,key,allowed,max] of /** @type {[string,string,any[],number][]} */ ([
+    ['tabs','view',['bass','drums','song'],3],
+    ['switches','action',['slide','accent','tie'],3],
+    ['pads','pad',[0,1,2,3,4,5,6,7],4],
+    ['sliders','key',['cut','res','drive','fenv','glide','age','width','level'],4]
+  ])) {
+    const rows=spec[name], used=new Set();
+    if (!Array.isArray(rows) || !rows.length || rows.length>max || (name==='tabs' && rows.length!==3))
+      throw Error('Check the number of '+name+'.');
+    for (const row of rows) {
+      if (!allowed.includes(row?.[key]) || used.has(row[key])) throw Error('Use distinct '+name+' from '+allowed.join(', ')+'.');
+      if (typeof row.label!=='string' || !row.label.trim() || row.label.length>12) throw Error('Give each control in '+name+' a short label.');
+      used.add(row[key]);
+    }
+  }
+  for (const text of [spec.group,spec.hints?.bass,spec.hints?.note,spec.hints?.drums,spec.hints?.song])
+    if (typeof text!=='string' || !text.trim() || text.length>160) throw Error('Give the slider group and each view a short description.');
+  return {...spec,firstPad:kit.kit[0].name};
+};
+
 // a run: what it ran, as one undo step labelled RUN
 /** @param {string} src */
 A.splRun = async src => {
@@ -372,6 +425,19 @@ A.splRun = async src => {
   const targetPixel=pixelTarget();
   if (targetPixel && src===U.spl.src) return updatePixel(targetPixel,src);
   const parsed = P.parse(src);
+  if (parsed.uses?.includes('studio')) {
+    try {
+      const spec=await A.readStudio(src);
+      if (!Host.openStudio) throw Error('Preview this studio in the browser.');
+      Host.openStudio(spec.title,src);
+      Object.assign(U.spl,{ran:0,err:'',line:0,out:[spec.title]});
+      return {ok:true,studio:true,cmds:0,steps:0,out:[spec.title]};
+    } catch (e) {
+      const error=String(e instanceof Error?e.message:e);
+      Object.assign(U.spl,{ran:0,err:error,line:0,out:[]});
+      return {ok:false,cmds:0,steps:0,out:[],error};
+    }
+  }
   if (parsed.uses?.includes('panels')) return A.runPanel(src);
   if (parsed.uses?.includes('controls') && A.pictureScript(src)) return runPicture(src);
   const h0 = Doc.history.length; Doc.seal(); Doc.begin();
@@ -540,7 +606,7 @@ const SHIPPED = [
   { kind: 'lessons', name: 'LESSONS', about: 'The console\'s lessons, run whole', files: A.splFiles.lessons },
   { kind: 'tutorials', name: 'TUTORIALS', about: 'Follow a guided task or edit its steps and run it again', files: A.splFiles.tutorials },
   { kind: 'courses', name: 'COURSES', about: 'The courses, run whole: their examples and model answers', files: A.splFiles.courses },
-  { kind: 'studios', name: 'STUDIES', about: 'THE STUDIOS\' pieces, each from an empty machine', files: A.splFiles.studios },
+  { kind: 'studios', name: 'STUDIOS', about: 'Playable studios and their studies', files: A.splFiles.studios },
   { kind: 'voices', name: 'VOICES', about: 'Build a playable waveform from the chip’s instructions', files: A.splFiles.voices },
   { kind: 'racks', name: 'RACKS', about: 'Patches on DESIGN, a module at a time', files: A.splFiles.racks },
   { kind: 'pictures', name: 'PICTURES', about: 'MOTION and SOLID scenes on the VSE-88', files: A.splFiles.pictures },
@@ -601,6 +667,7 @@ A.splOpen = (name,stillWanted) => { const p = A.splFind(name); if (!p) return Pr
     return { ok: true, path: p, src: U.spl.src }; }); };
 const SCRIPT = 6; // (DESIGN's SCRIPT tool: A.DESIGN_TOOLS)
 A.splOpenHint = (path, src) => {
+  if (P.parse(src).uses?.includes('studio')) return 'Run to open this studio in a separate preview. Your song stays here.';
   if (path.startsWith('tutorials/')) return 'Run to try the tutorial. Each step waits for you to use the control.';
   if (path.startsWith('macros/')) return 'Edit the function, then Run to apply the call at the bottom.';
   const installed=installedPixel(path);
@@ -1295,7 +1362,7 @@ C.defs('global', [
   { id: 'spl.run', args: {}, label: 'RUN', icon: 'play', when: () => !!U.spl.src.trim(), whyNot: () => 'Write a script first', tip: 'Run the script',
     gen: () => ({}), run: () => A.splRun(U.spl.src).then(r => {
       if (!r.ok) return Host.say(r.line ? 'LINE ' + r.line + ': ' + r.error : r.error);
-      if (r.tutorial) return;
+      if (r.tutorial || r.studio) return;
       const updated=A.backdropEdit();
       if (updated) return Host.say('Updated '+updated.scene.name);
       if (A.pixelPlan(U.spl.src)?.backdrop) return Host.say('Saved in Video Scenes');
@@ -1312,17 +1379,24 @@ C.defs('global', [
     whyNot: 'Name one of the machine\'s scripts: songs/fugue, studios/tape-study, east, house',
     tip: (c, a) => a.name ? 'Open ' + A.splFind(String(a.name)) : 'Open a script',
     gen: (c, r) => { const k = SHIPPED[Math.floor(r() * SHIPPED.length)]; return { name: pathOf(k.kind, k.files[Math.floor(r() * k.files.length)]) }; },
-    run: (c, a) => A.splOpen(String(a.name)).then(async o => {
-      if (o.ok && a.layer>=0 && a.layer<4 && a.bar>=0 && a.bar<=999) destination={ch:a.layer,bar:a.bar};
-      if (o.ok && (a.preview || (!U.lo?.on && o.path.startsWith('effects/'))) && A.effectPlan(o.src)) { C.exec('spl.effect',{}); return null; }
-      if (o.ok && A.voiceScript(o.src) && (a.preview || (!U.lo?.on && o.path.startsWith('voices/')))) { await C.exec('spl.voice',{}); return null; }
-      if (o.ok && (A.backdropEdit() || pixelTarget() || ((a.preview || o.path.startsWith('backdrops/')) && (A.pictureScript(o.src) || A.pixelPlan(o.src))))) {
-        await C.exec('spl.picture',a.ch!=null && !pixelTarget() ? {ch:a.ch} : {});
+    run: (c, a) => {
+      const name=String(a.name);
+      if (a.preview && Host.openStudio && name.startsWith('studios/') && A.splStudios.includes(name.slice(8))) {
+        Host.openStudio(name.slice(8));
         return null;
       }
-      Host.say(o.ok ? A.splOpenHint(o.path, o.src) : 'No script called ' + a.name);
-      return null;
-    }) },
+      return A.splOpen(name).then(async o => {
+        if (o.ok && a.layer>=0 && a.layer<4 && a.bar>=0 && a.bar<=999) destination={ch:a.layer,bar:a.bar};
+        if (o.ok && (a.preview || (!U.lo?.on && o.path.startsWith('effects/'))) && A.effectPlan(o.src)) { C.exec('spl.effect',{}); return null; }
+        if (o.ok && A.voiceScript(o.src) && (a.preview || (!U.lo?.on && o.path.startsWith('voices/')))) { await C.exec('spl.voice',{}); return null; }
+        if (o.ok && (A.backdropEdit() || pixelTarget() || ((a.preview || o.path.startsWith('backdrops/')) && (A.pictureScript(o.src) || A.pixelPlan(o.src))))) {
+          await C.exec('spl.picture',a.ch!=null && !pixelTarget() ? {ch:a.ch} : {});
+          return null;
+        }
+        Host.say(o.ok ? A.splOpenHint(o.path, o.src) : 'No script called ' + a.name);
+        return null;
+      });
+    } },
   { id: 'spl.openMenu', args: { open: 'fn?' }, label: 'OPEN', icon: 'open', tip: 'Factory scripts',
     gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'spl.example', args: {}, label: 'EXAMPLE', icon: 'studyCode', tip: 'Example script', gen: () => ({}),

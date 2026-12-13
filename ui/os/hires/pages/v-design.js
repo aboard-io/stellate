@@ -231,7 +231,10 @@ function tools(x, y, w, h) {
   // recording chosen on SAMPLE from the keys) and its pieces (scripts, opened in SCRIPT)
   const st = U.design.tool === 2 ? 22 : 0;
   if (st) K.menuButton('dz.studio', q.x, q.y + 44, q.w, 18, { cmd: 'design.studioMenu', label: 'STUDIOS', icon: 'folder', align: 'left', menuW: 230,
-    items: () => A.STUDIOS.flatMap((cd, card) => /** @type {any[]} */ ([{ sep: true, label: cd.name }]).concat(cd.tools.map((f, tool) => ({ cmd: 'design.studio', args: { card, tool }, label: f.name, hint: 'TOOL' })), cd.keys.map((f, k) => ({ cmd: 'studio.keys', args: { card, k }, label: f.name, hint: 'KEYS' })), cd.pieces.map((pc, k) => ({ cmd: 'design.studioPiece', args: { card, k }, label: pc.name, hint: 'SCRIPT' })))) });
+    items: () => [
+      ...A.splStudios.map(name=>({cmd:'spl.open',args:{name:'studios/'+name,preview:true},
+        label:A.splMetadata['studios/'+name].title?.toUpperCase() || name, hint:'OPEN',icon:A.splMetadata['studios/'+name].icon})),
+      ...A.STUDIOS.flatMap((cd, card) => /** @type {any[]} */ ([{ sep: true, label: cd.name }]).concat(cd.tools.map((f, tool) => ({ cmd: 'design.studio', args: { card, tool }, label: f.name, hint: 'TOOL' })), cd.keys.map((f, k) => ({ cmd: 'studio.keys', args: { card, k }, label: f.name, hint: 'KEYS' })), cd.pieces.map((pc, k) => ({ cmd: 'design.studioPiece', args: { card, k }, label: pc.name, hint: 'SCRIPT' }))))] });
   const ly = q.y + 44 + st, rows = Math.max(1, Math.floor((q.h - 48 - st) / 18));
   if (!list.length) { G.text(q.x, ly + 8, 'EMPTY', 'g5', 'small'); return; }
   const unit = mang() ? ' steps' : ' cycles';

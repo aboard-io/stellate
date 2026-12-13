@@ -11,6 +11,8 @@ watch("track.select", "Select the third track.", {args: {t: 2}})
 
 Change `t` and the guide moves its highlight, correction and touch prompt together. The first track is 0. A track step inherits the opening page unless you give it its own. On Notes the guide supplies a touch prompt automatically. Add `done` to name something worth listening for after the player chooses the track.
 
+Press **Tab** inside the first quoted word of `watch` to complete a command name. The editor shows its argument names as you type the options. It checks the keys in `args` and `try` before the guide opens.
+
 Start with one `tutorial` call followed by one or more `watch` calls. Each takes literal values. Stellate reads the whole file before opening the first step. The command in a watch is the action the player takes. Running a tutorial never performs that action for them.
 
 | Option | How it works |
