@@ -115,6 +115,8 @@ function section(r, p) {
   const B = (cmd, args, label, icon, o) => ({ btn: Object.assign({ cmd, args, label, icon: icon || null }, o || {}) });
   const other=E.sceneSections(s,k).filter(i=>i!==k).map(i=>i+1);
   const cycle=window.S88App.sectionCycle(s,k);
+  V.loopRulerRect=undefined;
+  const ruler=window.S88App.help.step()?.loopTrack!=null?window.S88App.help.arrangeGoal()?.ruler:null;
   const rows = /** @type {LoRow[]} */ ([
     { row: [B('section.select', { k: k - 1 }, '', 'left', { w: 30 }), { draw: (xx, y, ww, h) => { G.fill(xx, y, ww, h, secCol(k)); G.frame(xx, y, ww, h, 'black'); K.elide('lo.ar.sn', xx + 5, y + h / 2, ww - 10, (k + 1) + '/' + s.sections.length + ' ' + sceneName(k) + (other.length ? '  LINKED TO '+other.slice(0,3).join(', ')+(other.length>3?' +'+(other.length-3):'') : ''), 'ink', 'small'); } }, B('section.select', { k: k + 1 }, '', 'right', { w: 30 })] },
     { row: [B('section.launch', A, 'PLAY HERE', 'play'), B('scene.rename', { i }, 'RENAME', 'rename'), B('scene.color', { i }, 'COLOUR', 'fill')] },
@@ -123,6 +125,10 @@ function section(r, p) {
         ? {label:cycle.aligned?'LOOPS FIT':'OVER 256',col:'g4',w:80}
         : B('section.bars',{k,bars:cycle.bars},'FIT '+cycle.bars+' BARS',null,{w:96,tip:cycle.tip})]),
       s.progs.length ? B('lo.sheet', { kind: 'sceneProg', k: i }, s.progs[LO.gets['scene.prog']({ k: i })]?.name || 'NO CHORDS', 'chord', {tip:'Choose the chord progression for this scene'}) : { label: 'NO CHORDS' }], h: 30 },
+    ...(ruler?[{h:38,draw:(/** @type {number} */ x,/** @type {number} */ y,/** @type {number} */ w)=>{
+      V.loopRulerRect={x,y,w,h:38};
+      K.loopRuler('lo.ar.turns',x,y,w,ruler);
+    }}]:[]),
     { row: [B('section.ghost', A, 'REPEAT', 'scoreRepeat'), B('section.unlink', A, 'UNLINK', 'scoreUnlink'), B('section.remove', A, 'TAKE OUT', 'del'), B('scene.delete', { i }, '', 'trash', { w: 30 })] },
     { row: [{ label: 'WHAT EACH TRACK PLAYS', col: 'g4', w: '2fr' }, B('lo.alone', {}, 'ALONE', null, { on: alone, col: 'amber', ink: 'ink' })] },
     ...s.tracks.flatMap((t, ti) => { const pi = sc.pats[ti], pat = pi >= 0 ? t.patterns[pi] : null;

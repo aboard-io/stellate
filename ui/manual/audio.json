@@ -59,7 +59,7 @@
     {
       "name": "THE LOOPER",
       "where": "the loop button under OCT, by the keyboard",
-      "text": "Set Steps on each input loop before recording. Choose 1 to 64 for a timed recording at song tempo. Choose 0 for Free. When stopped, the first free recording sets the tempo. During playback, REC starts at the next bar and PLAY closes a free recording at a bar. DUB layers the input over it; UNDO and REDO take layers off and back, up to eight. STOP silences it at the bar, CLEAR empties it. The loops save with the song. The meter shows the input.",
+      "text": "Set Steps to 1 through 64 to record in time, or 0 for Free. When stopped, the first free take sets the tempo. During playback, REC starts at the next bar and PLAY closes a free take on a bar line. DUB adds a layer. UNDO and REDO work up to eight layers deep. STOP silences the loop at the bar. CLEAR empties it. The meter shows the input. Loops save with the song.",
       "cmds": ["go.looper", "loop.pick", "loop.length", "loop.rec", "loop.play", "loop.dub", "loop.stop", "loop.undo", "loop.redo", "loop.clear"]
     },
     {

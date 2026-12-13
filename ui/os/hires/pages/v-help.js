@@ -294,7 +294,14 @@ V.tutorialFocus=(y,w,top)=>{
     const ty=target.y+(goal && !top ? goal.pad*row : 0), h=Math.min(row,y-ty);
     G.alpha(.7);
     G.fill(0,top,w,ty-top,'black'); G.fill(0,ty,x,h,'black');
-    G.fill(x+tw,ty,w-x-tw,h,'black'); G.fill(0,ty+h,w,(arrange?.bottom ?? y)-ty-h,'black');
+    G.fill(x+tw,ty,w-x-tw,h,'black');
+    const ruler=top && s?.loopTrack!=null && target===K.byId('lo.ar.bars') && V.loopRulerRect;
+    if (ruler && ruler.y>=ty+h && ruler.y+ruler.h<=y) {
+      G.fill(0,ty+h,w,ruler.y-ty-h,'black');
+      G.fill(0,ruler.y,ruler.x,ruler.h,'black');
+      G.fill(ruler.x+ruler.w,ruler.y,w-ruler.x-ruler.w,ruler.h,'black');
+      G.fill(0,ruler.y+ruler.h,w,y-ruler.y-ruler.h,'black');
+    } else G.fill(0,ty+h,w,(arrange?.bottom ?? y)-ty-h,'black');
     if (arrange && arrange.bottom<y) G.fill(arrange.right,arrange.bottom,w-arrange.right,y-arrange.bottom,'black');
     G.alpha(1); G.frame(x,ty,tw,h,color);
     const mark=label && V.stepPointer;
@@ -370,8 +377,10 @@ V.tutorialStrip = (y, w) => {
   if (s) K.button('tut.skip', bx - 4 - bw, y, bw, 30, { cmd: 'tutorial.skip', label:ready?'NEXT':'SKIP', icon:null, primary:ready });
   else K.button('tut.save', bx - 4 - bw, y, bw, 30, { cmd: 'file.saveAs', args: { checkName: true }, label: 'SAVE AS', icon: null, font: 'small', primary: true });
   const tx = 176, tw = bx - 4 - bw - 8 - tx;
-  const mistake=H.arrangeGoal()?.hint || U.help.mistake;
-  const lines=G.wrap(ready?(s?.done || 'Done. Choose Next when you are ready.'):(mistake?mistake+' ':'')+text,tw,'ui');
+  const arrangement=H.arrangeGoal();
+  const mistake=arrangement?.hint || U.help.mistake;
+  const done=arrangement?.count?arrangement.count+'. '+(s?.done || 'Choose Next.'):s?.done;
+  const lines=G.wrap(ready?(done || 'Done. Choose Next when you are ready.'):(mistake?mistake+' ':'')+text,tw,'ui');
   K.elide('tut.step',tx,y+(lines.length>1?7:15),tw,lines[0],ready?'plus':mistake || notes?.repair?'amber':'white','ui');
   if (lines.length>1) K.elide('tut.more',tx,y+23,tw,lines.slice(1).join(' '),'white','ui');
   return true;

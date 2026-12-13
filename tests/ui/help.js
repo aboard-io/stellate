@@ -352,6 +352,37 @@ module.exports = (H, assert) => {
       C.exec('step.accent',{s:1}); assert(!guide.stepReady());
     } finally { C.exec('tutorial.stop'); V.setSong(song); V.selectTrack(track); }
   };
+  T['help: a section watch counts partial loops and catches the wrong section'] = async () => {
+    await ready();
+    const original=V.clone(M.song), track=U.track, arrange={...U.arrange};
+    try {
+      const src='tutorial("Count", {})\nwatch("section.bars","Set BARS.",{loopTrack:2,args:{k:0,bars:3}})';
+      assert(A.splInspect(src).ok);
+      for(const bad of [src.replace('Track:2','Track:8'),src.replace('bars:3','bars:0'),
+          src.replace('k:0','k:-1'),src.replace('section.bars','section.copy').replace(',bars:3','')])
+        assert(!A.splInspect(bad).ok,bad);
+      await C.exec('song.init',{},{confirmed:true});
+      V.selectTrack(2);C.exec('pattern.len',{value:12});
+      C.exec('section.ghost',{k:0});C.exec('section.select',{k:1});
+      const step=A.help.tuts.find(t=>t.key==='minuet').steps.find(s=>s.cmd==='section.bars');
+      A.help.preview({key:'count',title:'COUNT',page:'arrange',steps:[step]});H.frames(2);
+      assert.match(A.help.arrangeGoal().hint,/Select section 1/);
+      assert.strictEqual(V.arrangeFocus.rect.y,H.hit('song.scenes').y+2);
+      C.exec('section.bars',{k:1,bars:3});H.frames(2);
+      assert(A.help.arrangeGoal().undo && !A.help.stepReady());
+      assert(H.texts.some(t=>t.s.includes('Resized section 2. Undo.')));
+      C.exec('edit.undo');C.exec('section.select',{k:0});
+      C.exec('section.bars',{k:0,bars:4});H.frames(2);
+      assert(!A.help.stepReady());
+      assert(H.texts.some(t=>t.s.includes('5 loops + 4 steps.')));
+      assert.deepStrictEqual(A.help.arrangeGoal().ruler,{track:'KEYS',len:12,steps:64,bars:4});
+      assert(H.texts.some(t=>t.s==='KEYS / 12 STEPS'));
+      C.exec('section.bars',{k:0,bars:3});H.frames(2);
+      assert(A.help.stepReady() && H.texts.some(t=>t.s.includes('4 loops.')));
+      C.exec('edit.undo');assert.strictEqual(A.help.arrangeGoal().count,'5 loops + 4 steps');
+      C.exec('edit.redo');assert(A.help.stepReady());
+    } finally { C.exec('tutorial.stop'); V.setSong(original); V.selectTrack(track);Object.assign(U.arrange,arrange); }
+  };
   T['help: Minuet checks the length of the requested instrument and follows Undo'] = async () => {
     await ready();
     const original=V.clone(M.song), track=U.track;

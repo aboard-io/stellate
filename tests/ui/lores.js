@@ -156,7 +156,9 @@ module.exports = (H, assert) => {
       step(); row('3 KEYS'); draw();
       step(); row('4 PAD'); draw();
       next(); assert.strictEqual(U.help.step,5);
-      step(); tapId('lo.ar.g0'); tapId('lo.np.2'); tapId('lo.np.OK');
+      step(); assert.strictEqual(U.lo.view.arrange,'section');
+      tapId('lo.ar.bars'); tapId('lo.np.2'); tapId('lo.np.OK'); H.frames(2);
+      assert(H.texts.some(t=>t.s==='2 loops') && H.texts.some(t=>t.s==='16 STEPS') && H.texts.some(t=>t.s==='2 BARS'));
       step(); tapId('lo.ar.ghost');
       assert(!help.stepReady());
       assert(H.texts.some(t=>t.s.includes('Repeat shares')));

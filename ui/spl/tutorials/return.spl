@@ -42,12 +42,10 @@ watch("note.add", "Draw a note in the lit strip halfway across the grid. Try a l
 })
 
 watch("section.bars", "Set BARS to 2. A section tells the song how long to play a scene.", {
-  touch: ["OPEN SONG", "Tap BARS. Set it to 2."],
+  loopTrack: 2,
   page: "arrange",
   args: {k: 0, bars: 2},
-  guide: "Read down LOOP. A scene picks the patterns that play together.",
-  miss: "Set section 1 to 2 bars.",
-  done: "Each pattern lasts one bar. Both play twice."
+  done: "Listen for the keys starting over as the second bar begins."
 })
 
 watch("section.copy", "Choose COPY SCENE to make the middle section. You can silence a part here and keep it in the opening.", {

@@ -1066,7 +1066,7 @@
       throw spErr(line,'Use a literal value in a tutorial.');
     }
     const header='page about chapters finish order';
-    const fields='page touch pointer focus miss done args try hits steps part guide bar clipBar trimFrom midFade clipState painting clipTool';
+    const fields='page touch pointer focus miss done args try hits steps part guide loopTrack bar clipBar trimFrom midFade clipState painting clipTool';
     const string=(/** @type {any} */ v)=>typeof v==='string' && !!v.trim();
     const map=(/** @type {any} */ v)=>v && typeof v==='object' && !Array.isArray(v);
     /** @type {HelpStep[]} */
@@ -1092,7 +1092,7 @@
                 v.every(n=>Number.isInteger(n) && n>=1 && n<=16)
             : ['args','try','part','steps'].includes(k)?map(v)
             : ['touch','chapters'].includes(k)?Array.isArray(v) && v.every(string) && (k!=='touch' || v.length===2)
-            : ['order','bar','clipBar','trimFrom'].includes(k)?Number.isInteger(v)
+            : ['order','bar','clipBar','trimFrom','loopTrack'].includes(k)?Number.isInteger(v)
             : ['painting','midFade'].includes(k)?typeof v==='boolean':string(v);
           if (!valid) throw spErr(line,'Check the value of '+k);
         }
@@ -1102,6 +1102,15 @@
           (opts.try && inspect?.(id,Object.keys(opts.try),'try'));
         if (error) throw spErr(line,error);
         if (has && !has(id)) throw spErr(line,'Unknown command '+id);
+        if (opts.loopTrack!==undefined) {
+          const {k,bars}=opts.args || {};
+          if (id!=='section.bars' || opts.loopTrack<0 || opts.loopTrack>7)
+            throw spErr(line,'Use loopTrack with section.bars and a track index from 0 to 7.');
+          if (!Number.isInteger(k) || k<0 || k>=512 || !Number.isInteger(bars) || bars<1 || bars>256)
+            throw spErr(line,'Give section.bars a section k from 0 to 511 and bars from 1 to 256 in args.');
+          opts.page ??= 'arrange';
+          opts.touch ??= ['SET '+bars+(bars===1?' BAR':' BARS'),'Tap the bar count.'];
+        }
         if (id==='section.unlink') {
           const k=opts.args?.k;
           if (!Number.isInteger(k) || k<0 || k>=512)

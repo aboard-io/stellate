@@ -9,6 +9,30 @@ const G = window.S88G, K = window.S88K = /** @type {S88KitApi} */ ({});
 /** @type {(v: number, a: number, b: number) => number} */
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 K.clamp = clamp;
+// Two rows share the section's time scale. The last pattern may stop
+// short. For dense sections keep the totals legible instead of aliasing.
+K.loopRuler=(id,x,y,w,{steps,len,bars,track})=>{
+  G.fill(x,y,w,38,'g2');
+  const label=w<340?108:158, width=w-label-6, left=x+label;
+  const edge=(/** @type {number} */ i)=>left+Math.round(width*i/steps);
+  for (let r=0;r<2;r++) {
+    const top=y+4+r*16, unit=r?len:steps/bars;
+    const size=len+(len===1?' STEP':' STEPS'), full=track+' / '+size;
+    const name=r?(G.tw(full,'small')<=label-10?full:size):bars+(bars===1?' BAR':' BARS');
+    K.elide(id+'.'+r,x+6,top+6,label-10,name,'white','small');
+    if (width*unit/steps<4) {
+      const n=Math.floor(steps/unit), extra=steps%unit;
+      K.elide(id+'.total'+r,left,top+6,width,r?n+' LOOPS'+(extra?' + '+extra+' STEPS':''):steps+' STEPS','white','small');
+      continue;
+    }
+    for (let i=0;i<steps;i+=unit) {
+      const right=Math.min(i+unit,steps), shade=!r?'g11':right-i<unit?'amber':'plus';
+      G.fill(edge(i),top,Math.max(1,edge(right)-edge(i)-2),12,shade);
+      if (width/steps>=4)
+        for (let j=i+1;j<right;j++) G.fill(edge(j),top+9,1,3,'g2');
+    }
+  }
+};
 // Both displays show the same interpolation through held steps. Draw each
 // step separately so an attack never looks like a slide from the last step.
 K.laneCurve = ({heldVals,shapedAt},lane,x,y,stepWidth,height) => {

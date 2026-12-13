@@ -102,12 +102,11 @@ watch("note.add", "Play one low note per beat. Try repeating a pitch so you can 
 watch("transport.play", "Press PLAY. Count ONE two three as the harpsichord comes round. Can you keep counting without looking at the grid?", {
 })
 
-watch("section.bars", "Open ARRANGE. Set the first section to 3 BARS so the dance ends on a complete turn.", {
+watch("section.bars", "Set BARS to 3. Each green block is a 12-step turn. Amber shows where the dance breaks off.", {
   page: "arrange",
   args: {k: 0, bars: 3},
-  guide: "One bar on the ruler holds 16 steps. Three bars hold 48, enough for four turns of 12.",
-  miss: "Set the first section to 3 bars.",
-  done: "Four groups of three beats fit in three groups of four."
+  loopTrack: 2,
+  done: "Three bars hold 48 steps. Count ONE two three across the bar lines."
 })
 
 watch("section.ghost", "Press REPEAT. The same scene now plays for another three bars.", {

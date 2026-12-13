@@ -3,11 +3,12 @@
   "title": "NOTES",
   "lead": "A pattern holds the notes for one track. Change a note here and listen for it each time the pattern returns.",
   "about": [
-    "Choose Edit Notes in Arrange. The pattern stays open as the song plays. If several sections share it, choose Copy for Section before you change one ending. Back To returns to that section. On touch, read the line above the grid. If the part is shared, tap COPY NOTES to change it here alone. When it belongs to one section, VARIATION adds a new section for your next edit. Uses shows every section that plays these notes.",
+    "Choose EDIT NOTES in Arrange. The pattern stays open as the song plays. USES lists the sections that share it. Choose COPY FOR SECTION before changing one ending. BACK TO returns to that section. On touch, read the line above the grid. COPY NOTES gives this section its own notes. If it already has its own, VARIATION adds a new section for your next edit.",
     "The middle of the page changes with the track. A track of notes shows the ROLL: the pattern's notes as bars, higher is higher in pitch, longer is longer. A drum track shows the DRUM GRID, a row a pad. A MONO track can also show STEPS, the acid way: a note, a gate, a tie, a slide and an accent on every step.",
     "Choose SELECT and pick two notes. The distance between them appears in semitones. Select a whole chord and look at the lit keys. Which note is lowest? Select just the lowest note and press OCT with the up arrow. Select the chord again. Did its name change? Which note is lowest now?",
     "Under the notes are the lanes. The first is VELOCITY, how hard each note is struck. Every other lane holds a value per step for any setting of the machine, so a filter can open and close in time with the notes.",
-    "Above the notes is the chain of MANGLES: generators that write notes as the pattern plays, and rewriters that change the notes going past. A singing track has WORDS there too, and its syllables sit over its notes."
+    "Above the notes is the chain of MANGLES: generators that write notes as the pattern plays, and rewriters that change the notes going past. A singing track has WORDS there too, and its syllables sit over its notes.",
+    "Give a sound its own rhythm. Set a lane to 15 steps while the pattern plays 16. Watch the green line return one step earlier each time. Listen for the moment the movement lines up with the notes again. Set the lane length to 0 to follow the part."
   ],
   "areas": [
     {
@@ -37,7 +38,7 @@
     {
       "name": "TOOLS",
       "where": "Beside NOTES or in the view menu on the small display",
-      "text": "Select a note with space after it. Open Tools and choose Ripple. The switches keep the original and add echoes. Turn off the first switch. Can you still hear where the beat began? Compare Original and Hear the ripples. Keep the ripples writes the change. ALL USES changes every return. Choose ONE SECTION (SECTION on touch) and pick a bar range to change just that return. From Arrange, ONLY SECTION already names the section you opened. Close the panel to leave the notes alone.",
+      "text": "Select a note with space after it. Open Tools and choose Ripple. Switch off the first hit. Can you still hear where the beat began? Compare Original and Hear the ripples. ALL USES changes every return. Choose ONE SECTION (SECTION on touch) and a bar range for just one return. KEEP THE RIPPLES writes the change. Close the panel to leave the notes alone.",
       "cmds": ["spl.panel", "spl.tool", "spl.control", "spl.action", "spl.scope"]
     },
     {
@@ -61,8 +62,8 @@
     {
       "name": "THE DRUM GRID",
       "where": "the middle of the page, on a drum track",
-      "text": "Click a square to add or remove a hit. Drag it up or down to change its strength. Shift-click to accent one hit, or click the ACCENT row to bring out every pad on that step. On touch, tap HIT and choose ACCENT or ACCENT ALL. Try both on a step where two pads play together. Listen for which sound comes forward. Click a pad name to hear it or double-click to edit its sound.",
-      "cmds": ["drum.hit", "drum.accent", "drum.velocity", "drum.accentStep", "drum.pad", "drum.sound"]
+      "text": "Click a square to add or remove a hit. Drag up or down for strength. Shift-click to accent one drum. The ACCENT row brings out every drum on a step. On touch, tap HIT for ACCENT or ACCENT ALL. Set a pad's step count beside its name to loop it independently. Enter 0 to follow the kit. On touch, select the pad and open PATTERN for its length.",
+      "cmds": ["drum.hit", "drum.accent", "drum.velocity", "drum.accentStep", "drum.pad", "drum.length", "drum.sound"]
     },
     {
       "name": "THE STEPS",
@@ -79,13 +80,13 @@
     {
       "name": "VELOCITY AND THE LANES",
       "where": "the bottom of the page",
-      "text": "Velocity is how hard you strike a note. Release Vel is how fast you let go. Choose + Lane to move a setting over time. When the tabs fill up, open the numbered list to reach all 32 lanes. Draw values by hand or use Line. Set Steps beside the lane to 15 while the pattern plays 16. Watch the green line return one step earlier each time. Enter 0 to follow the part again. Loop returns to the start. Once holds the last value you drew. Ping-Pong reads the steps backward on alternate passes. Shape sets how the value travels between steps. Intensity sets how much of that shape you hear.",
+      "text": "Velocity measures how hard you strike a note. Release Vel measures how fast you let go. Choose + Lane to move a setting. The numbered list reaches all 32 lanes. Draw by hand or use Line. Loop starts over. Once holds the last value. Ping-Pong reverses every other pass. Shape sets how values change between steps. Intensity controls how much you hear.",
       "cmds": ["lane.tab", "menu.laneAdd", "lane.add", "menu.laneDst", "lane.dst", "lane.length", "lane.play", "lane.on", "lane.shape", "lane.intensity", "lane.tool", "lane.set", "lane.line", "lane.ramp", "lane.smooth", "lane.invert", "lane.randomize", "lane.humanize", "lane.clear", "lane.remove", "lane.zoom", "sel.velocity"]
     },
     {
       "name": "THE SELECTION",
       "where": "the right end of the lane tabs, while notes are selected",
-      "text": "ALL selects every note, including those past a shortened loop. NONE clears the selection. The bin deletes notes. OCT moves the selection by twelve semitones, even with scale snap on. Copy leaves the notes in place. Paste starts at the playhead during playback. When stopped, it starts after the selection, or at step 1 if nothing is selected. Duplicate repeats the phrase. Flip mirrors pitch. Backwards mirrors time. Quantise lines notes up with the grid. Split divides a note. Join connects touching notes of the same pitch.",
+      "text": "ALL includes notes beyond a shortened loop. NONE clears the selection. The bin deletes it. OCT moves 12 semitones even with scale snap on. Paste starts at the playhead or, when stopped, after the selection or at step 1. Duplicate repeats. Flip mirrors pitch. Backwards reverses time. Quantise aligns to the grid. Split cuts a note. Join connects touching notes of equal pitch.",
       "cmds": ["sel.copy", "sel.cut", "sel.paste", "sel.dup", "sel.delete", "sel.flip", "sel.reverse", "sel.quantize", "sel.split", "sel.join", "sel.all", "sel.none", "sel.nudge"]
     },
     {
@@ -151,7 +152,7 @@
         "Pick a drum track. The DRUM GRID shows a row for each pad.",
         "Click the squares where each pad should hit.",
         "Shift-click a hit to accent it, or drag it up or down for its velocity.",
-        "Click a pad's name to hear it; double-click to change its sound."
+        "Click a pad's name to hear it. Double-click to change its sound."
       ]
     },
     {

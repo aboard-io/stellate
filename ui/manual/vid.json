@@ -6,7 +6,7 @@
     "In Sequence, choose layer 1 and click the first bar. Choose New Paint. If you already have scenes, open Scene at Bar 1 to find New Paint. Draw a mark on the left of the canvas. Choose Try in Sequence. Watch it alone, then choose In Mix. Place Scene starts the clip.",
     "To keep working, open SCENES and look under RESUME EDITING. PAINT, MOTION and 3D take you back to the editor. Stop playback and look under PREVIEW A SCENE. A painting shows its first frame. Motion and 3D show a pose a quarter of the way through. Pick a picture to watch it move.",
     "Click bar 3 on the ruler. Pick the painting beneath Try a Scene, then choose Place Scene. If you have more than six pictures, All Scenes shows the rest. Select that clip and choose MANGLE, then MIRROR and APPLY. Drag across bar 3 on the ruler. Does the jump feel like an answer to the first picture? Change CUT to DISSOLVE and watch the two overlap.",
-    "On touch, choose a layer and tap a bar. Tap Scenes for Paint, Motion or 3D. Draw a mark or add a shape, then tap Try Clip. Place Scene starts a clip there. In portrait, tap a clip in its layer. Drag the amber grip at its right edge to move the cut by whole bars. A grey grip means the clip plays on. Drag it left to set an end. Tap the eye to hide or show a layer. On any screen, tap LEN to type a length in bars."
+    "On touch, choose a layer and tap a bar. Open Scenes for Paint, Motion or 3D. Make a mark, tap Try Clip, then Place Scene. In portrait, tap a clip and drag its amber grip to move the cut. A grey grip means the clip plays on. Drag it left to set an end. The amber arrow jumps to a long clip's end. Tap the eye to hide or show a layer. Tap LEN to type a length."
   ],
   "areas": [
     {
@@ -207,7 +207,7 @@
     {
       "name": "TRIM A CLIP",
       "where": "the SEQUENCE view",
-      "text": "Click a clip to select it. Drag inside to preview. Bar shows where the clip starts. Type 2 in Len to move the next cut two bars from the start. Open means the picture plays on. Give it a length to add a cut out. A wipe starts at the new cut and keeps its beat count. For a short clip, click the magnifier beside Len. Drag a dotted end to trim by eye or drag Len one bar at a time. Hold the handle at the ruler edge to scroll. On a tall touch screen, tap the amber arrow on a long clip to find its end. At a shared cut, grab the handle inside the clip you want to keep selected. Turn on Music to line up the cut with the notes.",
+      "text": "Click a clip. Drag inside to preview. BAR shows its start. Set LEN to 2 to cut after two bars. OPEN plays on. Use the magnifier for short clips. Drag LEN or a dotted end in whole bars. Hold at the ruler edge to scroll. At a shared cut, grab inside the clip you want selected. The wipe moves with the cut and keeps its beat count. Turn on MUSIC to line up notes and cuts.",
       "cmds": ["vid.clipLength", "vid.showMusic", "vid.scrub", "vid.timeMenu", "vid.timeZoom"]
     },
     {

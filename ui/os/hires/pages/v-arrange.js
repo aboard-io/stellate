@@ -308,7 +308,7 @@ function draw(r) {
   if (typeof goal?.k==='number' && s.sections[goal.k]) {
     const k=goal.k, sec=s.sections[k], left=bx(starts[k]);
     const x=Math.max(gx,left+1), w=Math.min(gx+gw,left+sec.bars*(sec.repeat || 1)*bw-1)-x;
-    if (w>0 && (target==='section.launch' || (target==='section.unlink' && (k!==at || unlinkDone)))) spotlight={x,y:sy+2,w,h:sh-4};
+    if (w>0 && (target==='section.launch' || (target==='section.bars' && k!==at) || (target==='section.unlink' && (k!==at || unlinkDone)))) spotlight={x,y:sy+2,w,h:sh-4};
     if (w>0 && (target==='cell.set' || target==='cell.copyNotes') && typeof goal.t==='number' && rowHs[goal.t])
       spotlight={x,y:rowYs[goal.t]+2,w,h:rowHs[goal.t]-5};
   }
@@ -320,7 +320,8 @@ function draw(r) {
   const focus = cell ? cell.k : overGrid ? secAt(K.mouse.x) : -1;
   const track = cell ? cell.t : overGrid ? rowAt(K.mouse.y) : -1;
   const alone = cell ? !!cell.alone : K.mouse.alt;
-  const trace = !lesson?.guide && !perf && focus >= 0 && s.tracks[track] && s.tracks[track].mode !== 4
+  const ruler=target==='section.bars' && lesson?.loopTrack!=null ? window.S88App.help.arrangeGoal()?.ruler : null;
+  const trace = !ruler && !lesson?.guide && !perf && focus >= 0 && s.tracks[track] && s.tracks[track].mode !== 4
     ? window.S88App.cellScope(s,focus,track,alone) : null;
   const video = window.S88App.vid;
   if (guide && video.inUse(s) && !window.S88App.help.tut()) {
@@ -343,6 +344,8 @@ function draw(r) {
     G.unclip();
     K.region(gx, top, gw, guide - 4, { id: 'song.film', cmd: 'arrange.picture', cursor: 'finger', wheel: vwheel, hwheel,
       click: mx => C.exec('arrange.picture', { step: Math.floor((b0 + (mx - gx) / bw) * 16) }) });
+  } else if (guide && ruler) {
+    K.loopRuler('song.turns',c.x+6,c.y+c.h-guide,c.w-12,ruler);
   } else if (guide) {
     const top = c.y + c.h - guide, scene = E.sceneOf(s, at);
     const linked = uses.filter(i=>i!==at).map(i=>i+1);

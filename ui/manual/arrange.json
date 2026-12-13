@@ -7,7 +7,8 @@
     "Try one change. In a new song, choose EDIT NOTES below the first section. Draw two notes and press Play. Go back to ARRANGE and choose VARIATION below the grid. Move the last note in the copy. The opening stays the same. The other tracks still share their patterns. Listen for the change as the second section begins.",
     "A section puts a scene in the song for a number of bars. A short pattern loops to fill those bars. Try a 12-step pattern at the usual four steps per beat. Set BARS to 3 and count four complete turns. Set it to 4 and listen for the extra four steps after the fifth turn. An outline marks another appearance of the same scene.",
     "ARRANGE has two views, chosen at the top right. ARRANGE shows the song along the bars. PERFORM shows each track as a row of bars you move by hand while the song plays, and records those moves if you ask it to.",
-    "On the large display, SONG ORDER lists each section and its starting bar. Choose a row to bring it into view, then use EARLIER or LATER to move it. PLAY FROM HERE starts at the selected section. Switch to PERFORM for live transition pads, recording and master levels."
+    "On the large display, SONG ORDER lists each section and its starting bar. Choose a row to bring it into view, then use EARLIER or LATER to move it. PLAY FROM HERE starts at the selected section. Switch to PERFORM for live transition pads, recording and master levels.",
+    "Point at a pattern to see how often it plays. The white line breaks where the pattern starts over. On touch, open SECTION for loop counts below the track names. FIT LOOPS extends the section until all parts finish together. If the count looks surprising, open a pattern menu to check for drums and lanes with their own lengths."
   ],
   "areas": [
     {
@@ -31,7 +32,7 @@
     {
       "name": "SCENES",
       "where": "the row under the ruler",
-      "text": "In ARRANGE, click a scene heading to choose a transition, play from there or rename the scene. Choose HEAR ENDING to start just before the transition and keep playing into the next section. Double-click to rename. Drag the heading to move the section. Drag its right edge to change the length. Right-click for scene options. On the small display, tap the scene name and choose EDIT SECTION to change its patterns. In PERFORM, a click launches the scene immediately.",
+      "text": "Click a heading to choose a transition, play from there or rename the scene. HEAR ENDING plays across the join. Double-click to rename. Drag the heading to move a section or its right edge to resize it. Right-click for scene options. On touch, tap the scene name and choose EDIT SECTION to change patterns. In PERFORM, a click launches the scene immediately.",
       "cmds": ["section.select", "section.move", "section.bars", "section.launch", "menu.section", "scene.rename", "scene.color", "scene.delete", "menu.scenes", "scene.launch", "menu.toSong", "section.append", "scene.capture"]
     },
     {
@@ -49,7 +50,7 @@
     {
       "name": "THE TRACKS",
       "where": "the rows filling the page",
-      "text": "Point at a cell. The count below the grid shows how many times the pattern plays. The white line breaks where it starts over. Amber lines show where the same notes return. On the small display, open Section to see loop counts below the track names. Open a pattern menu and look under EDIT LOOP LENGTH for individual drums and lanes with their own clocks. Choose one to edit it in Notes. Choose EDIT NOTES to change them everywhere or COPY NOTES to give this section its own version. NEW NOTES starts empty. REST leaves a space. Check the count beside each choice. To switch patterns in one section of a repeated scene, Option-click the cell or turn on ALONE on the small display.",
+      "text": "Point at a cell. Amber lines mark other uses of its notes. EDIT NOTES changes them everywhere. COPY NOTES makes a private copy for this section. NEW NOTES starts empty. REST silences the part. To switch patterns for one appearance of a scene, Option-click the cell or turn on ALONE on touch. Choose a drum or lane under EDIT LOOP LENGTH to change its timing in Notes.",
       "cmds": ["menu.cell", "cell.set", "cell.newNotes", "cell.editNotes", "cell.copyNotes", "cell.pad", "section.pc"]
     },
     {

@@ -210,6 +210,11 @@ window.S88Doc.listeners.push((why,ops,recorded)=>{
   const attempt=pendingCell, step=H.step();
   pendingCell=null;
   if (why!=='user' || !step) return;
+  if (step.cmd==='section.bars' && typeof step.args?.k==='number') {
+    const op=recorded.find(({path})=>path[0]==='sections' && path[2]==='bars');
+    const k=op?.path[1];
+    if (typeof k==='number' && k!==step.args.k) corrections.set(recorded[0],'Resized section '+(k+1)+'. Undo.');
+  }
   if (step.cmd==='section.unlink') {
     const change=recorded.find(({path})=>path[0]==='sections' && path[2]==='scene');
     const k=change?.path[1];
@@ -306,8 +311,18 @@ H.arrangeGoal=()=>{
       const index=window.S88Edits.sceneOf(song,k)?.pats[t];
       return {ready:index===copied.index && A.patternPlaces(song,t,index).length===1,hint:''};
     }
-    if (s.cmd==='section.bars' && typeof bars==='number')
-      return {ready:song.sections[k]?.bars===bars,hint:''};
+    if (s.cmd==='section.bars' && typeof bars==='number') {
+      const section=song.sections[k];
+      if (!section) return {ready:false,hint:'Section '+(k+1)+' is missing.'};
+      const ready=section.bars===bars;
+      if (!ready && U.arrange.at!==k) return {ready,hint:'Select section '+(k+1)+'.'};
+      const t=s.loopTrack, tr=t==null?null:song.tracks[t];
+      const pat=t==null?null:tr?.patterns[window.S88Edits.sceneOf(song,k)?.pats[t]??-1];
+      if (!tr || !pat || tr.mode===4) return {ready,hint:''};
+      const {summary:count,steps,len}=A.loopSpan(section,tr.div,pat.len);
+      const ruler={steps,len,bars:section.bars*(section.repeat||1),track:tr.name};
+      return {ready,count,ruler,hint:ready?'':count+'.'};
+    }
     if (s.cmd==='cell.set' && typeof t==='number' && typeof p==='number' && s.args?.alone==null)
       return {ready:window.S88Edits.sceneOf(song,k)?.pats[t]===p,hint:''};
   }
@@ -430,6 +445,11 @@ C.watchers.push((id, args) => {
     return;
   }
   if (s.page==='arrange' && (id==='go.arrange' || id==='edit.undo')) U.help.mistake='';
+  if (s.cmd==='section.bars' && s.loopTrack!=null) {
+    if (id==='section.bars') U.help.started=Host.now();
+    U.help.mistake='';
+    return;
+  }
   if (s.cmd==='pattern.len' && s.part) {
     if (id==='pattern.len') U.help.started=Host.now();
     return;

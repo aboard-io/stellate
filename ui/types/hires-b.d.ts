@@ -30,6 +30,7 @@ interface S88ScreenApi {
   tutorialPointer(x:number,y:number,size:number):void;
   tutorialGrid?:{x:number;step:number;row?:(pitch:number)=>number;height?:number};
   stepPointer?:{x:number;y:number;dy:number};
+  loopRulerRect?:Rect;
   arrangeFocus?:{rect:Rect; bottom:number; right:number};
   tutorialFocus(y:number,w:number,top:number):void;
   tutorialStrip?(y: number, w: number): boolean;

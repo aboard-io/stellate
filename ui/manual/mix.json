@@ -7,7 +7,8 @@
     "Each track has a strip, and the sound runs down it from top to bottom: in through the converter (DAC), through up to three INSERTS, the EQ, the TRIM, the pan and LEVEL, then out by the SENDS and on to the master or a GROUP.",
     "Every value on a strip is a bar. Drag it, or turn the mouse wheel over it. While RECORD is on, a move of a bar is written into the pattern as a lane, so the mix can change as the song plays. The MOVES panel at the top right sets how a move is recorded and played back.",
     "The master strip stands at the right end of the row of strips. Under the strips is the editor for the insert you picked; beside it are the master EQ and the listening tools. Down the right side are MOVES and the DSP-88's three effects, A, B and C.",
-    "The readouts at the top show S (loudness now), I (loudness since you pressed PLAY), TP (the true peak) and LIM (how much the limiter is taking off). TP and LIM turn amber when they run hot."
+    "The readouts at the top show S (loudness now), I (loudness since you pressed PLAY), TP (the true peak) and LIM (how much the limiter is taking off). TP and LIM turn amber when they run hot.",
+    "Try a drum pad as the SIDECHAIN for a compressor or gate. The amber frame marks the track it listens to. Raise LOW CUT to keep deep hits from triggering the effect. The track itself keeps its bass. On a vocoder, the source is called VOICE."
   ],
   "areas": [
     {
@@ -67,7 +68,7 @@
     {
       "name": "THE INSERT EDITOR",
       "where": "under the strips, at the left",
-      "text": "Choose an insert tab to see its controls. A line through a box means the effect is on. A line over the box means the sound goes around it. Click that button to compare the two. MIX blends the original sound with the effect. Use the arrows to change the order. For a compressor or noise gate, SIDECHAIN chooses the sound it listens to. Try a single drum pad. The amber frame marks the source track while that insert is active. LOW CUT filters bass out of the sidechain. The track keeps its bass. A vocoder calls its source VOICE. For an SPL effect, choose a second track under INPUT B. B UNUSED means the current effect ignores that track. The mixer remembers your choice when you switch effects.",
+      "text": "Choose an insert tab. A line through the box means the effect is on. A line over it means bypass. Click to compare. MIX blends dry and processed sound. The arrows change the order. For an SPL effect, choose a second track under INPUT B. B UNUSED means the effect ignores it. The mixer remembers your choice when you switch effects.",
       "cmds": ["insert.type", "menu.insertPreset", "insert.bypass", "insert.remove", "insert.mix", "insert.param", "insert.gate", "insert.key", "insert.keyHp", "insert.mode"]
     },
     {

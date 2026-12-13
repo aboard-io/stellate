@@ -27,6 +27,23 @@ Changing another pattern prompts Undo. Setting the right pattern to 13
 asks for one step less. The guide follows Undo and Redo. Add
 `separate: true` inside `part` if this section needs its own copy.
 
+To show how a short pattern fills a section, add `loopTrack` to a length step.
+The track number starts at zero. The guide reads the pattern in that section
+and counts its full loops and remaining steps as the player changes BARS.
+The two rows show ruler bars and pattern repeats. Amber marks a partial
+repeat. This diagram takes the place of the usual Arrange guide.
+
+```spl
+watch("section.bars", "Set BARS to 3. Watch how often the keys return.", {
+  args: {k: 0, bars: 3},
+  loopTrack: 2
+})
+```
+
+On touch, the prompt opens the selected section. The player sets its length.
+The count follows changes to track speed and pattern length. The target is
+the number of bars, so a resting track can still pass the step.
+
 To teach copying, watch `cell.copyNotes` with `args: {k: 2, t: 2}` for the third section and third track. The guide distinguishes opening the original, starting empty and copying the notes. If an edit changes a shared pattern, it counts the affected sections. The Undo highlight follows the actual edit and disappears when another edit takes its place. See [The Return](return.spl) for the following drawing step with `separate: true`.
 
 Press **Tab** inside the first quoted word of `watch` to complete a command name. The editor shows its argument names as you type the options. It checks the keys in `args` and `try` before the guide opens.
