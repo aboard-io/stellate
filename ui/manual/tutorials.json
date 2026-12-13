@@ -11,11 +11,13 @@
   "finish": "Listen for the new ending. Save this version, then try a shorter middle.",
   "steps": [
    {
+    "touch": ["EMPTY SONG", "Save your work first."],
     "text": "Save any work you want to keep. In FILES, open EMPTY SONG. Its first scene is LOOP.",
     "cmd": "song.init",
     "page": "files"
    },
    {
+    "touch": ["PICK KEYS", "Start with a high voice."],
     "text": "In NOTES, select KEYS. Give the piece a high voice.",
     "cmd": "track.select",
     "page": "notes",
@@ -24,6 +26,7 @@
     }
    },
    {
+    "touch": ["DRAW IN KEYS", "Tap near the start."],
     "text": "Draw a short note near the start of the grid. This is your first pattern.",
     "cmd": "note.add",
     "page": "notes",
@@ -43,6 +46,7 @@
     }
    },
    {
+    "touch": ["PICK PAD", "Give KEYS an answer."],
     "text": "Select PAD. Give the first voice someone to answer it.",
     "cmd": "track.select",
     "page": "notes",
@@ -51,6 +55,7 @@
     }
    },
    {
+    "touch": ["DRAW IN PAD", "Tap lower, halfway in."],
     "text": "Draw a lower note halfway across the grid. Leave a little silence after it.",
     "cmd": "note.add",
     "page": "notes",
@@ -70,6 +75,7 @@
     }
    },
    {
+    "touch": ["OPEN SONG", "Tap BARS. Set it to 2."],
     "text": "In ARRANGE, set BARS to 2. How many times will each pattern play?",
     "cmd": "section.bars",
     "page": "arrange",
@@ -80,6 +86,7 @@
     "guide": "Read down LOOP. KEYS and PAD play together. Each pattern lasts one bar."
    },
    {
+    "touch": ["OPEN SONG", "Tap COPY for a new scene."],
     "text": "Choose COPY SCENE. Listen for what stays the same as the second section begins.",
     "cmd": "section.copy",
     "page": "arrange",
@@ -89,6 +96,7 @@
     "guide": "A copy can choose different patterns. For now it plays the same two voices."
    },
    {
+    "touch": ["SECTION 2 KEYS", "REST leaves PAD alone."],
     "text": "Click the outlined KEYS cell in section 2. Choose REST.",
     "cmd": "cell.set",
     "page": "arrange",
@@ -100,6 +108,7 @@
     "guide": "Follow the KEYS row across. Resting here leaves PAD alone in the middle."
    },
    {
+    "touch": ["REUSE A SCENE", "LOOP brings KEYS back."],
     "text": "Click ADD beside SCENES. Pick LOOP to bring back both voices.",
     "cmd": "section.append",
     "page": "arrange",
@@ -109,6 +118,7 @@
     "guide": "Add the opening scene again. The two sections will share its pattern choices."
    },
    {
+    "touch": ["PLAY FROM LOOP", "Hear KEYS go and return."],
     "text": "Click the first LOOP heading. Listen for the high voice to disappear and come back.",
     "cmd": "section.launch",
     "page": "arrange",
@@ -118,6 +128,7 @@
     "guide": "The outlined scene at the end shares the opening. Look for the gap on KEYS."
    },
    {
+    "touch": ["SECTION 3 KEYS", "Pick COPY NOTES."],
     "text": "Click the outlined KEYS cell in section 3. Choose COPY NOTES.",
     "cmd": "cell.copyNotes",
     "page": "arrange",
@@ -128,6 +139,7 @@
     "guide": "Editing the shared pattern changes both ends. Copy its notes to change just the return."
    },
    {
+    "touch": ["DRAW IN KEYS", "Add a note near the end."],
     "text": "In NOTES, add one note near the end of the KEYS copy. Listen for it on each pass.",
     "cmd": "note.add",
     "page": "notes",
@@ -148,6 +160,7 @@
     }
    },
    {
+    "touch": ["PLAY FROM LOOP", "Did the ending change?"],
     "text": "Click the first LOOP again. Does the new note make the return feel final?",
     "cmd": "section.launch",
     "page": "arrange",

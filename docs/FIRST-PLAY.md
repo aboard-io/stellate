@@ -20,6 +20,10 @@ The Return is available from the Arrange and Notes chapters as well as Learn. Th
 
 The automated browser check followed the strip between pages, used the scene and cell menus, undid Copy Notes and returned from the opening to the ending. The [tutorial test](../tests/ui/help.js) checks that a note drawn in the opening cannot complete the ending step. During an independent session, watch whether the player notices the shortcut and can explain what will happen before choosing Copy Notes.
 
+### Following the song by touch
+
+In LO-RES, open More, Help, then Learn. Choose The Return. Tap the amber prompt for the relevant picker, section or pattern. Play, Stop and Undo stay available throughout. X leaves the song in place. The [touch test](../tests/ui/lores.js) follows all thirteen steps, reverses Copy Notes, restores a separate ending and opens Save As. It cancels before writing a file.
+
 ## Independent session still needed
 
 Use a fresh profile. Record the build and display size. Give the player this invitation and let them choose where to start.

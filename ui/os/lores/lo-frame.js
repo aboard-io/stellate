@@ -161,6 +161,12 @@ function transport() {
   G.fill(0, 0, W, TOP - 1, 'face'); G.fill(0, 0, W, 1, 'faceHi'); G.fill(0, TOP - 1, W, 1, 'black');
   const y = 1, h = 26, f = K.flow(2, y, 2), T = M.transport || {}, st = V.chart();
   LO.btn('lo.t.play', f.take(30), y, 30, h, { cmd: 'transport.play', solidOn: true, label: '', col: 'play', ink: 'ink' });
+  if (LO.tutorial(66, y, W - 132, h)) {
+    LO.btn('lo.t.stop', 34, y, 30, h, { cmd: 'transport.stop', label: '' });
+    LO.btn('lo.t.undo', W - 64, y, 30, h, { cmd: 'edit.undo', label: '' });
+    LO.btn('lo.t.end', W - 32, y, 30, h, { cmd: 'tutorial.stop', label: '', icon: 'windowClose' });
+    return;
+  }
   LO.btn('lo.t.loop', f.take(30), y, 30, h, { cmd: 'transport.loop', label: '', col: 'select' });
   LO.btn('lo.t.stop', f.take(30), y, 30, h, { cmd: 'transport.stop', label: '' });
   LO.btn('lo.t.rec', f.take(30), y, 30, h, { cmd: 'transport.rec', solidOn: true, label: '', col: 'rec', acc: 'rec', ink: 'white', inkOff: 'recDk' });

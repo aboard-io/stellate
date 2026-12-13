@@ -20,6 +20,42 @@ module.exports = (H, assert) => {
   const view = (page, v) => { C.exec('lo.view', { page, v }); H.frames(1); };
   const row = label => { H.frames(1); const s = U.lo.sheet, items = LO.sheetDef(s).items, i = items.findIndex(x => !x.head && (x.label === label || x.label.startsWith(label))); assert(i >= 0, 'a row ' + label + ' in ' + items.map(x => x.label));
     for (let k = 0; k < 30; ++k) { const h = H.hit('lo.sh.' + i); if (h && h.h >= 20) { tap(...H.center(h)); return; } s.sc.y += 28; s.sc.v = 0; H.frames(1); } assert.fail('row ' + label + ' never in view'); };
+  T['lo-res: The Return by touch, from Help through the ending and Save As'] = () => lores(async () => {
+    const original=V.clone(M.song), help=window.S88App.help;
+    await help.load();
+    const step=()=>tapId('lo.t.step');
+    const draw=pos=>{
+      step();
+      const h=hit('lo.n.grid');
+      tap(h.x+h.w*pos,h.y+h.h/2);
+    };
+    try {
+      K.lint.clear(); K.cmdless.clear();
+      LO.go('help'); H.frames(2); tapId('lo.hp.ch'); row('LEARN');
+      tapId(K.hits.find(h=>h.cmd==='tutorial.start').id);
+      step(); tapId('lo.fl.d.0');
+      if (K.dialog) tapId('dlg.b1');
+      H.frames(2); assert.strictEqual(U.help.step,1);
+      step(); row('3 KEYS'); draw(.08);
+      step(); row('4 PAD'); draw(.52);
+      assert.strictEqual(U.help.step,5);
+      step(); tapId('lo.ar.g0'); tapId('lo.np.2'); tapId('lo.np.OK');
+      step(); tapId('lo.ar.copy');
+      step(); row('REST');
+      step(); row('LOOP');
+      assert.strictEqual(U.help.step,9);
+      step(); tapId('lo.t.stop');
+      step(); row('COPY NOTES');
+      assert.strictEqual(U.help.step,11);
+      tapId('lo.t.undo'); assert.strictEqual(help.partAction(help.step().part),'cell.copyNotes');
+      draw(.88); assert.strictEqual(U.help.step,12);
+      step(); tapId('lo.t.stop');
+      assert.strictEqual(U.help.step,13);
+      step(); assert(K.dialog && K.edit); tapId('lo.kb.cancel');
+      tapId('lo.t.end'); assert(!help.tut()); assert(H.hit('lo.t.bpm'));
+      assert.deepStrictEqual([...K.lint.keys(),...K.cmdless],[]);
+    } finally { C.exec('tutorial.stop'); C.exec('transport.stop'); V.setSong(original); }
+  });
   // every LO-RES view: each page and each of its views in each kind of track, every sheet
   const everyView = function* () {
     for (const mode of [3, 0, 1]) { V.selectTrack(trackOfMode(mode)); for (const p of LO.pages) { if (p.tab === 'more') C.exec('lo.card', { card: p.key }); else C.exec('lo.tab', { tab: p.key });

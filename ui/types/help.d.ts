@@ -10,7 +10,7 @@ interface HelpChapter { key: string; title: string; lead: string; about: string[
 interface HelpIconFamily { family: string; title: string; icons: { name: string; is: string }[] }
 /** a tutorial's step: done when cmd (or one of cmds) runs, with args among its arguments if given; try: an example of
  *  the rest of its arguments (what the test runs it with) */
-interface HelpStep { part?: {k:number;t:number;separate?:boolean}; guide?:string; bar?: number; clipBar?: number; painting?: boolean; clipTool?: string; text: string; cmd?: string; cmds?: string[]; args?: Record<string, unknown>; try?: Record<string, unknown>; page?: string }
+interface HelpStep { touch?: [string,string]; part?: {k:number;t:number;separate?:boolean}; guide?:string; bar?: number; clipBar?: number; painting?: boolean; clipTool?: string; text: string; cmd?: string; cmds?: string[]; args?: Record<string, unknown>; try?: Record<string, unknown>; page?: string }
 /** a tutorial: a first song, step by step; page: where it starts */
 interface HelpTutorial { chapters?: string[]; finish?: string; key: string; title: string; about: string; page?: string; steps: HelpStep[] }
 /** THE BLOCKS: a microcode's node kinds, a page each (its ports and settings as text) */

@@ -25,6 +25,7 @@
 - [x] Place a pattern directly from [Notes](../ui/manual/notes.json) on both displays. Show rests and replacements in USE IN, keep other repeats intact and offer PLACE for unused patterns. Check Undo on both paths.
 - [x] Guide the first two sections in Arrange on both displays. Open an empty pattern, count its passes and offer a private copy for a variation. Verify selection and Undo.
 - [x] Guide The Return across pages and mark the exact scene controls and cells in Arrange. Check the intended pattern and help the player recover after undoing Copy Notes.
+- [x] Follow The Return by touch from Help through Save As. Check the ending after Undo and keep room for the grid at 320 by 200.
 - [ ] Record the result of a first-time player completing a piece without coaching. Revise the steps where they hesitate.
 
 ## Scenes, teaching tools and Loss Studio

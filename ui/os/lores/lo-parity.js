@@ -15,6 +15,11 @@ LO.FRAME = ['transport.play', 'transport.loop', 'transport.stop', 'transport.rec
 /** @type {Record<string, string>} */
 const LATER_PAGES = { design: "DESIGN, the patch editor: HI-RES's for now (LO-RES's own is with LO-RES, at the roadmap's end)" };
 LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own: LO.EXCLUDE[id] = 'why')
+  'chords.circle': 'The small display opens FIFTHS as its own view in CHORDS.',
+  'loss.lfo': 'The small display keeps LOOP LFO in the scrolling machine controls.',
+  'loss.deck': 'The small display keeps TRACK SENDS below the machine controls.',
+  'course.staff': 'The two staves above the editing lanes currently need the large display.',
+  'course.read': 'Drag on the large display score to follow both voices on the keyboard.',
   'console.open': "HI-RES's ` key; LO-RES opens THE CONSOLE as a card of MORE (lo.card)",
   'spl.example': 'Open examples/first from the EXAMPLES folder in SCRIPT',
   ...Object.fromEntries(['panel', 'action', 'control', 'compare', 'recall', 'tool', 'tools', 'update'].map(k => ['spl.' + k, 'Note tool previews and selection controls use the large piano roll'])),
@@ -26,9 +31,6 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'vid.prog': "a USER source's design: LO-RES picks it on the source page once the song has one, made on HI-RES's DESIGN (with DESIGN on LO-RES, at the roadmap's end)",
   'vid.fx': "a channel's effect design: LO-RES picks it on the source page once the song has one, made on HI-RES's DESIGN",
   'vid.wprog': "a channel's own wipe design: LO-RES picks it on the source page once the song has one, made on HI-RES's DESIGN",
-  'tutorial.start': "the tutorials run in HI-RES: their steps are its controls (LO-RES's HELP says so)",
-  'tutorial.stop': "the tutorials run in HI-RES: their steps are its controls (LO-RES's HELP says so)",
-  'tutorial.skip': "the tutorials run in HI-RES: their steps are its controls (LO-RES's HELP says so)",
   'tuning.set': 'run by the Scala import (tuning.import), which LO-RES has on SETUP',
   'memory.view': "HI-RES's MEMORY, CPU and SYSTEM switch: LO-RES has them as views of its own (lo.view)",
   'transport.toggle': 'the space bar: PLAY and STOP are on the transport',
@@ -110,6 +112,9 @@ const DRUM = { track: 'drum' }, MONO = { track: 'mono' }, PITCHED = { track: 'pi
 const RESYNTH = [['op.select', { k: 0 }, PITCHED], ['op.kind', { k: 0, type: 'ADD' }, PITCHED], ['op.value', { k: 0, key: 'wave', value: 1 }, PITCHED]];
 const ALL = [['roll.draw', {}, PITCHED], ['note.add', {}, PITCHED], ['sel.all', {}, PITCHED]], SUB = [['roll.sub', {}, PITCHED], ['sub.add', {}, PITCHED]], REC = [['perform.record', {}], ['perform.gesture', {}]];
 LO.PATHS = Object.assign(LO.PATHS || {}, {
+  'tutorial.start': [['help.chapter', {ch:'tutorials'}]],
+  'tutorial.stop': [['tutorial.start', {key:'return'}]],
+  'tutorial.skip': [['tutorial.start', {key:'return'}], ['help.chapter', {ch:'tutorials'}]],
   'morph.aimPoint': TABLE, 'morph.from': TABLE, 'morph.point': LEG, 'morph.leg': LEG, 'morph.time': LEG, 'morph.sync': LEG, 'morph.delLeg': LEG,
   'perform.clearLane': REC, 'perform.clearTrack': REC, 'insert.gate': [['insert.remove', {}], ['insert.add', { type: 'TRANCE GATE' }]], 'mix.smartClose': [['mix.smart', {}]], 'insert.remove': [['insert.add', {}]], 'follow.adopt': [['track.follow', { value: 0 }, PITCHED]], 'mix.smartUndo': [['mix.smart', {}]], 'band.pick': [['band.search', { value: '' }]], 'band.mixIn': [['band.search', { value: '' }]], 'band.play': [['band.search', { value: '' }]], 'band.undo': [['band.search', { value: '' }], ['band.newSong', {}]],
   'pad.mute': [['lo.tool', { value: 5 }, DRUM]], 'pad.solo': [['lo.tool', { value: 6 }, DRUM]],

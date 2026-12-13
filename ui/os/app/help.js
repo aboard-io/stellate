@@ -137,7 +137,7 @@ C.defs('help', [
     gen: (c, r) => { const ks = window.S88Micro ? Object.keys(window.S88Micro.NODES).filter(k => k !== 'NATIVE') : []; return ks.length ? { type: ks[Math.floor(r() * ks.length)] } : null; },
     run: (c, a) => { const MC = window.S88Micro, sr = 32000, s = MC.demoSound(String(a.type), sr); if (!s) { Host.say('Nothing to hear for ' + a.type); return; } L.playBuffer([s.L, s.R], sr); Host.say('Hearing ' + a.type); } },
   { id: 'tutorial.start', args: { key: 'str' }, label: (c, a) => ((H.tuts.find(t => t.key === a.key) || { title: '' }).title || 'A TUTORIAL'),
-    icon: 'play', tip: 'Start this tutorial: it shows each step along the bottom',
+    icon: 'play', tip: 'Start this tutorial: follow the steps on screen',
     when: (c, a) => H.tuts.some(t => t.key === a.key),
     gen: (c, r) => H.tuts.length ? { key: H.tuts[Math.floor(r() * H.tuts.length)].key } : null,
     run: (c, a) => { U.help.tut = String(a.key); U.help.step = 0; const t = H.tut(); if (t && t.page) Host.go(t.page); } },

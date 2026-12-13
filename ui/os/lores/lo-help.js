@@ -1,10 +1,48 @@
 // STELLATE 88: LO-RES HELP (roadmap 11; HI-RES's v-help.js). The manual, a chapter at a time: CHAPTERS lists them,
 // SHOW ME goes to the page a chapter is about. A long press on any control offers HELP, which opens the manual at that
-// control's command (as F1 does over one in HI-RES). The tutorials are HI-RES's: their steps are its controls.
+// control's command (as F1 does over one in HI-RES).
 (function () {
 'use strict';
 const G = window.S88G, K = window.S88K, V = window.S88V, U = V.U, C = window.S88C, LO = /** @type {S88LoRes} */ (V.lo);
 const H = /** @type {HelpApi} */ (window.S88App.help);
+const touchLesson = (/** @type {HelpTutorial} */ t) => t.steps.length > 0 && t.steps.every(s => s.touch);
+
+// Keep playback, undo and the page tabs available. A tap opens the actual
+// picker or editor so the player still chooses the track, pattern or scene.
+LO.tutorial = (x,y,w,h) => {
+  const t=H.tut();
+  if (!t || !touchLesson(t)) return false;
+  const s=H.step(), id='lo.t.step', args=s?.args || {};
+  const repair=s?.part && H.partAction(s.part);
+  const [title,hint]=s?.touch || ['SAVE AS','Keep this ending.'];
+  const action=repair==='cell.copyNotes'?'COPY NOTES':repair?'OPEN PATTERN':title;
+  K.bevel3(x,y,w,h,K.isDrag(id),'amber');
+  K.label(id+'.title',x+5,y+8,w-10,(s?(U.help.step+1)+'/'+t.steps.length:'DONE')+' > '+action,'ink','small');
+  K.label(id+'.hint',x+5,y+19,w-10,hint,'ink','small');
+  /** @type {[string,CommandArgs][]} */
+  const actions=[];
+  if (!s) actions.push(['file.saveAs',{checkName:true}]);
+  else if (s.page) {
+    actions.push(['lo.view',{page:s.page,v:s.page==='notes'?'grid':s.page==='files'?'disks':'song'}]);
+    if (s.cmd==='track.select') actions.push(['lo.sheet',{kind:'tracks'}]);
+    if (s.cmd==='note.add') {
+      if (repair && s.part) actions.push([repair,{k:s.part.k,t:s.part.t}]);
+      actions.push(['roll.draw',{}]);
+    }
+    if (s.cmd==='section.append') actions.push(['lo.sheet',{kind:'append'}]);
+    if (s.cmd==='section.launch') actions.push(['section.launch',{k:Number(args.k)}]);
+    else if (args.k!=null) {
+      const k=Number(args.k);
+      actions.push(['section.select',{k}]);
+      if (args.t!=null) actions.push(['lo.sheet',{kind:'cell',k,t:Number(args.t)}]);
+    }
+  }
+  K.region(x,y,w,h,{ id, cmds:actions.map(([cmd])=>cmd), cursor:'finger', tip:action, click:()=>{
+    if (s?.page) LO.go(s.page);
+    for (const [cmd,a] of actions) C.exec(cmd,a);
+  }});
+  return true;
+};
 const KEYS = () => H.CHAPTERS.concat(H.EXTRA);
 const titleOf = (/** @type {string} */ k) => H.titleOf(k);
 const labelOf = (/** @type {string} */ id) => { try { return C.labelOf(id, {}) || id; } catch (e) { return id; } };
@@ -30,9 +68,15 @@ function rows(ch, w) {
         if (b.ins) para('IN: ' + b.ins, 'g5'); if (b.outs) para('OUT: ' + b.outs, 'g5'); if (b.params) para('SETTINGS: ' + b.params, 'g5');
         if (f.key === 'sound' && C.when('help.hear', { type: b.type })) R.push({ btn: { cmd: 'help.hear', args: { type: b.type }, label: 'HEAR ' + b.type } }); } }
   } else if (ch === 'tutorials') {
-    para('Switch to HI-RES for guided tutorials. Make your first song or turn one painting into a film.');
+    for (const t of H.tuts.filter(touchLesson)) {
+      R.push({ btn: { cmd: 'tutorial.start', args: { key:t.key }, label:t.title, primary:true } });
+      para(t.about);
+      para('Tap the amber prompt for each step. Close it with X to keep working on your own.', 'g5');
+    }
+    if (H.step()) R.push({btn:{cmd:'tutorial.skip'}});
+    R.push({head:'MORE TUTORIALS IN HI-RES'});
     R.push({ btn: { cmd: 'view.lores', args: { on: 0 }, label: 'HI-RES' } });
-    for (const t of H.tuts) { R.push({ head: t.title + ' (' + t.steps.length + ' STEPS)' }); para(t.about, 'g5'); }
+    for (const t of H.tuts.filter(t=>!touchLesson(t))) { R.push({ head: t.title + ' (' + t.steps.length + ' STEPS)' }); para(t.about, 'g5'); }
   } else {
     const c = H.ch[ch];
     if (!c) { para('(This chapter is still loading.)', 'g5'); return { rows: R, at }; }
@@ -56,7 +100,7 @@ function rows(ch, w) {
 }
 let litFor = '';
 LO.add({ key: 'help', name: 'HELP', icon: 'mHELP', tab: 'more', hi: 'help', tip: 'The manual: what every page, control and icon is for',
-  views: [{ key: 'read', name: 'HELP', covers: ['icon.edit', 'icon.tool', 'icon.ink', 'icon.stroke', 'icon.action', 'help.chapter', 'help.show', 'help.back', 'help.open', 'help.hear'] }],
+  views: [{ key: 'read', name: 'HELP', covers: ['icon.edit', 'icon.tool', 'icon.ink', 'icon.stroke', 'icon.action', 'help.chapter', 'help.show', 'help.back', 'help.open', 'help.hear', 'tutorial.start', 'tutorial.stop', 'tutorial.skip'] }],
   draw(r, p) {
     if (U.help.ch === 'icons' && window.S88App.iconEditor.current) return V.iconEditor(r, true);
     H.load();

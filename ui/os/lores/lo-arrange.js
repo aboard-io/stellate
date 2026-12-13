@@ -73,7 +73,9 @@ function song(r, p) {
       const gid = 'lo.ar.g' + k, bars = sec.bars, fw = Math.max(18, Math.round((gw - 2) * Math.min(1, bars * (sec.repeat || 1) / maxBars)));
       G.fill(gx, y, gw, 26, 'well'); G.fill(gx + 1, y + 1, fw, 24, ghost ? 'g4' : col);
       G.fill(gx + fw - 6, y + 4, 5, 18, 'g13'); G.frame(gx + fw - 6, y + 4, 5, 18, 'black');
-      K.elide(gid + '.l', gx + 4, y + 13, gw - 10, bars + (bars === 1 ? ' BAR' : ' BARS') + (/** @type {number} */ (sec.repeat) > 1 ? ' x' + sec.repeat : ''), 'white', 'small');
+      const label = bars + (bars === 1 ? ' BAR' : ' BARS') + (/** @type {number} */ (sec.repeat) > 1 ? ' x' + sec.repeat : '');
+      const outside = G.tw(label,'small') > fw - 12 && G.tw(label,'small') <= gw - fw - 6;
+      K.elide(gid + '.l', gx + 4 + (outside ? fw : 0), y + 13, outside ? gw - fw - 6 : fw - 12, label, 'white', 'small');
       const set = (/** @type {number} */ v) => C.exec('section.bars', { k, bars: clamp(Math.round(v), 1, 256) }, { merge: K.drag ? 'drag:' + K.drag.t0 : null });
       K.region(gx, y, gw, 26, { id: gid, cursor: 'ew', cmd: 'section.bars', args: { k }, axis: 'x', tip: 'How long ' + sceneName(k) + ' plays',
         get: () => (s.sections[k] || {}).bars || 1, set, min: 1, max: 256, def: 4, step: 1,
