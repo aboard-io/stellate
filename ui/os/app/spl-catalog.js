@@ -474,6 +474,7 @@ window.S88App.splFiles = {
     "iris",
     "kaleidoscope",
     "key-shadow",
+    "lava",
     "marble",
     "marquee",
     "mirror",
@@ -1117,6 +1118,11 @@ window.S88App.splMetadata = {
     "icon": "shText",
     "about": "Give a cut-out title a shadow in colour 1. Use a dark first swatch and leave the background at zero."
   },
+  "pictures/lava": {
+    "title": "Lava",
+    "icon": "vidLava",
+    "about": "Start with Swirl at zero. Watch the two waves cross, then turn up Swirl to bend their edges. Move Rim to change the outline colour."
+  },
   "pictures/marble": {
     "title": "Marble",
     "icon": "vidLava",
@@ -1712,6 +1718,7 @@ window.S88App.lossPanels = {"digital":[{"key":"hz","label":"Rate","initial":0,"t
 window.S88App.splPictureSources = [
   {"file":"brickwork","cost":5},
   {"file":"diamonds","cost":3},
+  {"file":"lava","cost":4},
   {"file":"marble","cost":4},
   {"file":"marquee","cost":5},
   {"file":"munching-squares","cost":1},

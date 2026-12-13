@@ -250,6 +250,14 @@ At zero on both controls this patch draws the chip’s standard Plasma. The firs
 
 To see all four waves behind a wall of monitors, start with a fresh picture and run **Rings** and **Monitor wall** on channel 1. Run **Four waves** on channel 2. In **VID → Channels**, bring channel 1’s fader down to 50%. Follow one band of colour as it crosses the seam between two monitors. At 320 × 200 with smoothing on Low, the two channels use 480,000 of 512,000 cycles per frame. Watch **Chip load** while trying a wipe. The extra work lasts as long as the wipe.
 
+### Draw the rim of a lava lamp
+
+Preview [Lava](pictures/lava.spl). Pause and set **Swirl** to zero. Follow the straight rows and columns of pools. Raise **Swirl** slowly. Each row shifts across by an amount that depends on its height. Each column moves up or down according to its distance from the left edge.
+
+Try **Rim** at 128. Only a thin outline changes. To widen it, find the two **RAMP** nodes at the end of the script. Change the second start from 150 to 175 and preview again. The first ramp switches the outline on above 128. The second switches to the inside colour above 175.
+
+At its opening settings, Lava matches the [Lava Lamp backdrop](backdrops/06-lava-lamp.spl) when you use the same layer seed, pitch and speed. The backdrop runs at speed 40. The SPL version follows the layer speed. Allow four chip cycles per pixel for the editable picture or three for the backdrop, plus mixing.
+
 ### Fly through a tube
 
 Preview [Through the tube](pictures/tunnel.spl). Turn **Twist** up, then switch **Rings** on. Follow a band towards the edge. How can the picture still move forward when it has stopped turning?

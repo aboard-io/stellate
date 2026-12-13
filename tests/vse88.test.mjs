@@ -492,6 +492,41 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
     check(JSON.stringify(reference)===JSON.stringify(plasmaFrames(true,...args,wide)) && new Set(reference).size>1,
       'Four waves matches native Plasma at '+m._vse_w()+' pixels, seed/speed/note '+args);
   }
+  // Native Plasma's two-wave Lava mode. SCALE works in 256ths, the
+  // channel page in 64ths. Measure just the ticks, excluding RGBA copies.
+  const lava=own('LAVA','GEN');
+  check(lava.cost===4 && lava.prog.px.length<=64,'Lava fits four cycles per pixel');
+  const lavaFrames=(patch,wide,seed,speed,note,scale,swirl,rim=250)=>{
+    m._vse_size(wide); m._vse_init(30);
+    set(0,P.GEN,patch?14:GEN.PLASMA); set(0,P.FADER,255);
+    set(0,P.SEED,seed); set(0,P.SPEED,speed);
+    const knobs=patch?[scale*4,swirl,rim]:[2,scale,swirl,1,1];
+    knobs.forEach((v,i)=>set(0,P.K0+i,v));
+    if (patch && !m._vse_prog(0,0,put(lava.prog))) throw Error('Lava refused');
+    if (note>=0) m._vse_note_on(0,note,100);
+    const area=m._vse_w()*m._vse_h(), frames=[], times=[];
+    if (m._vse_next_cost()!==area*(patch?5:4)) throw Error('Lava frame cost');
+    for (let i=0;i<12;i++) {
+      const start=performance.now();
+      if (!m._vse_tick()) throw Error('Lava dropped a frame');
+      times.push(performance.now()-start);
+      const ptr=m._vse_rgba();
+      frames.push(Buffer.from(m.HEAPU8.subarray(ptr,ptr+area*4)));
+    }
+    return {frames,times};
+  };
+  for (const wide of [0,1]) {
+    const nativeTimes=[], patchTimes=[];
+    for (const args of [[1,40,-1,40,60],[0,17,12,1,0],[7321,133,63,47,141],[2147483647,255,127,63,255]]) {
+      const ref=lavaFrames(false,wide,...args), patch=lavaFrames(true,wide,...args);
+      nativeTimes.push(...ref.times.slice(2)); patchTimes.push(...patch.times.slice(2));
+      check(ref.frames.every((f,i)=>f.equals(patch.frames[i])) && !ref.frames[0].equals(ref.frames.at(-1)),
+        'Lava matches Plasma at '+m._vse_w()+' pixels, seed/speed/note/scale/swirl '+args);
+      if (args[0]===1) check(!patch.frames[0].equals(lavaFrames(true,wide,...args,128).frames[0]),'Rim recolours the edges');
+    }
+    const median=times=>times.sort((a,b)=>a-b)[Math.floor(times.length/2)].toFixed(2);
+    console.log('Lava '+m._vse_w()+' median tick (ms) native '+median(nativeTimes)+' SPL '+median(patchTimes));
+  }
   m._vse_size(0);
   // Two layers with a keyed foreground and low antialiasing, as on a fresh video page.
   m._vse_init(30); m._vse_master(7,1);

@@ -185,6 +185,16 @@
       ]
     },
     {
+      "title": "Trace the edge of a lava lamp",
+      "steps": [
+        "In Script, open Pictures and choose Lava. Preview, then pause.",
+        "Set Swirl to zero. Pick one pool. Bring Swirl back up and watch how the waves bend its edges.",
+        "Move Rim from 250 to 128. Which part of the pool changes colour?",
+        "Find the RAMP named inside near the end of the script. Change its start from 150 to 175. Preview again. The rim covers more of the pool.",
+        "Choose Save Scene to keep this version. For a lighter background, Lava Lamp in Scenes uses three chip cycles per pixel. Lava uses four."
+      ]
+    },
+    {
       "title": "Shape the water in Sundown",
       "steps": [
         "Open Script, choose Pictures, then Sundown. Press Preview. Pause with the sun reflected in the water.",

@@ -1,0 +1,81 @@
+# @title Lava
+# @pixel 22
+# @icon vidLava
+# @about Start with Swirl at zero. Watch the two waves cross, then turn up Swirl to bend their edges. Move Rim to change the outline colour.
+
+design.tool value=1
+design.pixel name="LAVA" palette="FIRE" knobs=["SCALE","SWIRL","RIM"] nodes=[
+  # Two waves share a slow clock. An octave changes both wavelengths.
+  ["clock", "TIME", 20, 20],
+  ["rate", "SPEED", 20, 100],
+  ["ticks", "MULT", 150, 20, {"a":"clock","b":"rate"}],
+  ["t", "DIV", 280, 20, {"a":"ticks","b":48}],
+  ["note", "NOTE", 20, 200],
+  # Eleven octaves cover all MIDI notes. One step on this ramp is twelve semitones.
+  ["oct", "RAMP", 150, 200, {"a":"note","start":0,"span":132,"rise":11}],
+  ["offset", "SUB", 280, 200, {"a":"oct","b":"three"}],
+  ["idle", "LESS", 150, 280, {"a":"note","b":0}],
+  ["base", "PICK", 540, 200, {"if":"idle","a":2,"b":"offset"}],
+  ["one", "NUMBER", 540, 280, {"v":1}],
+  ["four", "NUMBER", 20, 380, {"v":4}],
+  ["turn", "NUMBER", 20, 460, {"v":256}],
+  ["scale", "SETTING", 20, 540, {"k":0}],
+  ["swirl", "SETTING", 20, 620, {"k":1}],
+  ["three", "NUMBER", 20, 700, {"v":3}],
+  ["x", "X", 150, 800],
+  ["y", "Y", 150, 880],
+
+  # Bend each column by a sine from its row, and each row by a sine from its column.
+  ["first", "ROLL", 410, 380, {"draw":1,"limit":"four"}],
+  ["kx", "ADD", 670, 380, {"a":"first","b":"base"}],
+  ["wide", "MAX", 800, 380, {"a":"kx","b":"one"}],
+  ["col", "SCALE", 280, 500, {"a":"x","b":"scale"}],
+  ["across", "MULT", 930, 500, {"a":"col","b":"wide"}],
+  ["p1", "ROLL", 410, 580, {"draw":4,"limit":"turn"}],
+  ["px", "ADD", 1060, 500, {"a":"p1","b":"t"}],
+  ["y3", "MULT", 280, 700, {"a":"y","b":"three"}],
+  ["yt", "ADD", 410, 700, {"a":"y3","b":"t"}],
+  ["wavey", "SIN", 540, 700, {"phase":"yt"}],
+  ["sway", "MULT", 670, 700, {"a":"wavey","b":"swirl"}],
+  ["dx", "DIV", 800, 700, {"a":"sway","b":"turn"}],
+  ["bendx", "MULT", 930, 700, {"a":"dx","b":"wide"}],
+  ["east", "ADD", 1190, 500, {"a":"across","b":"px"}],
+  ["a", "ADD", 1320, 500, {"a":"east","b":"bendx"}],
+  ["horizontal", "SIN", 1450, 500, {"phase":"a"}],
+
+  ["second", "ROLL", 410, 840, {"draw":2,"limit":"four"}],
+  ["ky", "ADD", 670, 840, {"a":"second","b":"base"}],
+  ["tall", "MAX", 800, 840, {"a":"ky","b":"one"}],
+  ["row", "SCALE", 280, 940, {"a":"y","b":"scale"}],
+  ["down", "MULT", 930, 940, {"a":"row","b":"tall"}],
+  ["p2", "ROLL", 410, 1020, {"draw":5,"limit":"turn"}],
+  ["py", "SUB", 1060, 940, {"a":"p2","b":"t"}],
+  ["x3", "MULT", 280, 1140, {"a":"x","b":"three"}],
+  ["xt", "SUB", 410, 1140, {"a":"x3","b":"t"}],
+  ["wavex", "SIN", 540, 1140, {"phase":"xt"}],
+  ["curl", "MULT", 670, 1140, {"a":"wavex","b":"swirl"}],
+  ["dy", "DIV", 800, 1140, {"a":"curl","b":"turn"}],
+  ["bendy", "MULT", 930, 1140, {"a":"dy","b":"tall"}],
+  ["north", "ADD", 1190, 940, {"a":"down","b":"py"}],
+  ["b", "ADD", 1320, 940, {"a":"north","b":"bendy"}],
+  ["vertical", "SIN", 1450, 940, {"phase":"b"}],
+
+  # Wrap the sum into a palette index. The rim occupies entries 129 to 150.
+  ["sum", "ADD", 1580, 740, {"a":"horizontal","b":"vertical"}],
+  ["ink", "MOD", 1710, 740, {"a":"sum","b":"turn"}],
+  ["rim", "SETTING", 20, 1300, {"k":2}],
+  ["soft", "SHIFT", 150, 1380, {"a":"ink","n":-3}],
+  ["low", "ADD", 280, 1380, {"a":"soft","b":30}],
+  ["edge", "RAMP", 280, 1480, {"a":"ink","start":128,"span":1,"rise":1}],
+  ["border", "PICK", 410, 1380, {"if":"edge","a":"rim","b":"low"}],
+  ["fade", "SHIFT", 150, 1580, {"a":"ink","n":-1}],
+  ["high", "ADD", 280, 1580, {"a":"fade","b":115}],
+  ["inside", "RAMP", 410, 1680, {"a":"ink","start":150,"span":1,"rise":1}],
+  ["colour", "PICK", 540, 1480, {"if":"inside","a":"high","b":"border"}],
+  ["out", "OUT", 670, 1480, {"v":"colour"}]
+]
+design.control k=0 start=160 label="Scale" high=100 unit="%" tip="Raise the scale to fit more waves across the frame."
+design.control k=1 start=60 label="Swirl" high=255 tip="Bend each wave with the other axis."
+design.control k=2 start=250 label="Rim" high=255 tip="Choose the palette entry along the edge of each pool."
+vid.sel ch=1
+design.use
