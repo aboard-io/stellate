@@ -368,12 +368,12 @@ window.studioReady=(async () => {
   }
   async function openTools(info) {
     if (record || resetting || loading) return;
-    panel='tools'; card=info; toolName=info.tools[0];
+    panel='tools'; card=info; toolName=info.tools[0].name;
     surface.closePicker(); surface.root.scrollTop=0;
     loading=dirty=true;
     try {
       await A.loadStudioTools();
-      toolName=info.tools.find(name=>A.studioOn({name,t}))||toolName;
+      toolName=info.tools.find(({name})=>A.studioOn({name,t}))?.name||toolName;
     } catch {
       if (panel==='tools') {panel='studios';notice('Could not load tools. Try again.');}
     } finally {loading=false;dirty=true;}
@@ -386,17 +386,17 @@ window.studioReady=(async () => {
       btn('toolFull','Editor',()=>full(card.id),null,A.playing()||saving,{icon:'right',tip:'Stop to open a copy in the full editor'})],40);
     row(spec.parts.map(({track,label})=>btn('toolPart'+track,label,()=>choosePart(track),t===track)));
     text('Changes affect '+partLabel()+' in every section.');
-    if (card.tools.length>1) grid(card.tools.map((name,i)=>{
+    if (card.tools.length>1) grid(card.tools.map(({name},i)=>{
       const active=A.studioOn({name,t});
       return btn('toolChoice'+i,name,()=>{toolName=name;},name===toolName,false,
         {font:'small',icon:active?'check':null,tip:name+(active?', on this track':'')});
     }),2);
     const f=family.tools.find(o=>o.name===toolName);
     if (!f) return text('Unknown tool in '+card.title+'.');
-    text(card.tools.length===1?toolName+' / '+f.tip:f.tip);
     const args={t,name:toolName}, slot=A.studioSlot(args);
     const list=A.inserts(M.song.tracks[t]);
     if (slot<0) {
+      text(card.tools.length===1?toolName+' / '+f.tip:f.tip);
       const ready=C.can('studio.put',args);
       row([btn('toolAdd','Add '+toolName,()=>{C.exec('studio.put',args);pin();},null,!ready,{icon:'plus',primary:true})],40);
       if (!ready) text(C.whyNot('studio.put',args));
@@ -405,17 +405,22 @@ window.studioReady=(async () => {
       row([btn('toolBypass',enabled?'On':'Bypassed',()=>C.exec('insert.bypass',{t,slot}),enabled,false,{icon:'power'}),
         btn('toolRemove','Remove',()=>C.exec('studio.put',args),null,false,{icon:'trash'})]);
       const knobs=window.S88D.insertParams(insert,M.song);
+      const guide=A.studioGuide(t,slot);
+      if (guide?.choices.length) {
+        text(guide.hint);
+        row(guide.choices.map(({label,click,on,disabled,tip},i)=>btn('compare'+i,label,click,on,disabled,{tip})));
+      }
       knobs.forEach(({label,min=0,max=100,def},k)=>row([
-        {id:'toolKnob'+k,...C.bind('insert.param',{t,slot,k},{label,min,max,def})}
+        {id:'toolKnob'+k,...C.bind('insert.param',{t,slot,k},{label,min,max,def}),selected:k===guide?.k && enabled}
       ],42));
     }
     if (list.length) {
       text('Signal order / '+list.length+' of 3 slots');
       list.forEach((x,i)=>{
         const name=x.type==='USER'?M.song.micro?.[x.prog]?.name:x.type;
-        const group=x.type==='USER' && cards.find(c=>c.tools.some(n=>name===n||name?.startsWith(n+' ')));
+        const guide=A.studioGuide(t,i),group=cards.find(c=>c.id===guide?.id);
         row([btn('toolSlot'+i,(i+1)+'  '+name,()=>{
-          card=group; toolName=group.tools.find(n=>n===name||name.startsWith(n+' '));
+          card=group; toolName=guide.name;
           surface.root.scrollTop=0;
         },i===slot,!group,{font:'small'}),
         btn('slotPower'+i,'',()=>C.exec('insert.bypass',{t,slot:i}),x.on!==0,false,{icon:'power',width:44,tip:'Bypass '+name})]);

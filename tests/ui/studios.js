@@ -10,6 +10,34 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what); };
   const settle = async () => { for (let i = 0; i < 12; ++i) await Promise.resolve(); await H.tick(3); H.frames(1); };
 
+  T['studios: trying the same tool again reuses only a free unchanged design'] = async () => {
+    const start=V.clone(M.song),track=U.track,design={...U.design};
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      const put=t=>C.exec('studio.put',{name:'TAPE LOOP',t});
+      const slot=t=>A.inserts(M.song.tracks[t])[0]?.prog;
+      put(1);put(1);put(1);
+      assert.equal(M.song.micro.length,1,'a repeated audition needs one design');
+      assert.equal(slot(1),0);
+      put(2);assert.equal(slot(2),1,'two tracks stay independently editable');
+      put(1);put(2);
+      M.song.micro[0].defaults[0]=12;
+      put(1);assert.equal(slot(1),1,'leave a custom design alone');
+      put(1);
+      const s=V.clone(M.song);
+      while(s.micro.length<64) s.micro.push({...s.micro[0],name:'OTHER '+s.micro.length});
+      V.setSong(s);
+      const args={name:'TAPE LOOP',t:1};
+      assert(C.can('studio.put',args));
+      put(1);assert.equal(slot(1),1);
+      assert.equal(M.song.micro.length,64);
+      assert(!C.can('studio.put',{...args,t:2}));
+      V.undo();assert.equal(slot(1),undefined);
+      V.redo();assert.equal(slot(1),1);
+      assert.equal(M.song.micro[0].defaults[0],12);
+    } finally {V.setSong(start); V.selectTrack(track); Object.assign(U.design,design);}
+  };
+
   T['studios: THE STUDIOS on DESIGN: the cards\' menu, a tool opened as a design and put on the track, a piece opened in SCRIPT and run'] = async () => {
     const start = V.clone(M.song), tool0 = U.design.tool, src0 = U.spl.src;
     try {
@@ -82,6 +110,10 @@ module.exports = (H, assert) => {
       const n = (M.song.micro || []).length, h = Doc.history.length; tap(btn);
       const ins = A.inserts(M.song.tracks[t]);
       assert(ins.length === 1 && ins[0].type === 'USER' && M.song.micro.length === n + 1 && M.song.micro[ins[0].prog].name === 'TAPE LOOP' && Doc.history.length === h + 1, 'a tap: TAPE LOOP on the track as a USER insert, one undo step');
+      const compare=find(r=>r.cmd==='insert.param' && r.args?.value===80 && r.h>=24);
+      assert(compare);tap(compare);
+      assert.equal(A.inserts(M.song.tracks[t])[0].p[0],80);
+      V.undo();H.frames(1);assert.equal(A.inserts(M.song.tracks[t])[0].p[0],55);
       V.undo(); H.frames(1); assert(A.inserts(M.song.tracks[t]).length === 0 && (M.song.micro || []).length === n, 'undo takes it all away');
       assert(!C.when('studio.put', { name: 'NO SUCH TOOL' }) && C.whyNot('studio.put', { name: 'NO SUCH TOOL' }) === 'No such tool on the cards', 'a tool there is not');
       const pc = find(r => r.cmd === 'console.line' && r.args && r.args.value === 'open studios/tape-study'); assert(pc, 'TAPE STUDY a button');

@@ -98,7 +98,19 @@ other studios or their sounds.
 
 [editorstudios()](../libraries/studios.spl) supplies the other four destinations.
 Tape, Oscillator and Grains list the chip tools to show on the current
-track. Rearrange the names in a card's `tools` list to change their order.
+track. Rearrange the entries in a card's `tools` list to change their order.
+Each entry gives the listener two settings to try on the same knob.
+
+```spl
+{name: "TAPE LOOP", knob: "LENGTH", values: [20, 80], labels: ["Short gaps", "Long gaps"],
+ hint: "Four tape heads play the same sound. Can you hear the echoes alternate left and right?"}
+```
+
+Use the exact tool and knob names. Each label selects the value at the
+same position in `values`. Run `npm run spl:index` to rebuild the catalog.
+With the app running on port 8088, run `node tests/studio-tools.mjs`
+to check that every comparison points to a real knob.
+
 The controls come from the graph's knob names and defaults. Each tool
 uses one of the track's three insert slots. Use `?studio=acid&tools=tape`
 to go straight to Tape. Opening the panel leaves the song unchanged. Loss

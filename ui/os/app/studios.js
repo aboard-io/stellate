@@ -230,14 +230,36 @@ const pieceAt = (/** @type {CommandArgs} */ a) => { const c = STUDIOS[a.card | 0
 const progs = (/** @type {Song} */ s) => /** @type {MicroProg[]} */ (/** @type {any} */ (s).micro || []);
 const SCRIPT = 6, MUSIC = 2; // (DESIGN's tools: A.DESIGN_TOOLS)
 
+// Compare the complete program, including graph, defaults and instructions.
+// Keep designs in use independent even when their knob values happen to match.
+const factory=new WeakMap();
+/** @param {StudioTool} f */
+function original(f) {
+  if (!factory.has(f)) factory.set(f,A.effectEntry(A.studioGraph(f),f.name,f.about));
+  return /** @type {MicroProg} */ (factory.get(f));
+}
+/** @param {string} name @param {string} base */
+const named=(name,base)=>name===base ||
+  name.startsWith(base+' ') && /^\d+$/.test(name.slice(base.length+1));
+/** @param {Song} song @param {StudioTool} f */
+function available(song,f) {
+  const list=progs(song);
+  if (!list.some(p=>named(p.name,f.name))) return -1;
+  const used=new Set();
+  A.remapInserts(song,x=>{if (x.type==='USER') used.add(x.prog);return x;});
+  const entry=original(f);
+  return list.findIndex((p,i)=>!used.has(i) && named(p.name,f.name) && O.equal(p,{...entry,name:p.name}));
+}
 /** @param {CommandCtx} c @param {StudioTool} f */
-function prepare(c,f) {
-  const e=A.effectEntry(A.studioGraph(f),f.name,f.about);
-  const list=progs(c.s), used=new Set(list.map(p=>p.name));
-  let name=f.name.slice(0,24), k=1;
-  while (used.has(name)) name=(f.name.slice(0,21)+' '+(++k)).slice(0,24);
-  e.name=name; U.design.tool=MUSIC; U.design.prog=list.length; U.design.sel=''; U.design.wire=null;
-  return {entry:e,index:list.length,ops:[O.set(['micro'],list.concat([e]))]};
+function prepare(c,f,reuse=false) {
+  const list=progs(c.s), free=reuse?available(c.s,f):-1;
+  const index=free<0?list.length:free;
+  U.design.tool=MUSIC; U.design.prog=index; U.design.sel=''; U.design.wire=null;
+  if (free>=0) return {entry:list[index],index,ops:[]};
+  const entry=O.clone(original(f)), used=new Set(list.map(p=>p.name));
+  let k=1;
+  while (used.has(entry.name)) entry.name=(f.name.slice(0,21)+' '+(++k)).slice(0,24);
+  return {entry,index,ops:[O.set(['micro'],list.concat([entry]))]};
 }
 C.defs('design', [
   { id: 'design.studioMenu', args: { open: 'fn?' }, label: 'STUDIOS', icon: 'folder', tip: 'Studio tools and pieces', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
@@ -261,13 +283,34 @@ C.defs('design', [
 const tToolOn = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const t = a.t != null ? a.t | 0 : U.track; return c.s.tracks[t] || null; };
 /** the insert slot on the track playing this tool (a design of its name, or its name and a number), or -1 */
 const slotOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const f = toolAt(a), tr = tToolOn(c, a); if (!f || !tr) return -1; const l = progs(c.s);
-  return A.inserts(tr).findIndex(x => x.type === 'USER' && !!l[x.prog] && (l[x.prog].name === f.name || l[x.prog].name.startsWith(f.name.slice(0, 21) + ' '))); };
+  return A.inserts(tr).findIndex(x => x.type === 'USER' && !!l[x.prog] && named(l[x.prog].name,f.name)); };
 A.studioSlot = a=>slotOf(C.ctx(),a);
+// Resolve the named knob on this particular insert. A hand-edited graph
+// may have moved it, or no longer have it at all.
+A.studioGuide=(t,slot)=>{
+  const insert=A.inserts(M.song.tracks[t])[slot];
+  if (insert?.type!=='USER') return null;
+  const program=progs(M.song)[insert.prog];
+  if (!program) return null;
+  for (const card of A.editorStudios) {
+    const tool=card.tools?.find(o=>named(program.name,o.name));
+    if (!tool) continue;
+    const {knob,hint,name}=tool;
+    const k=program.knobs?.indexOf(knob)??-1, disabled=insert.on===0;
+    const choices=k<0?[]:tool.values.map((value,i)=>{
+      const label=tool.labels[i],args={t,slot,k,value};
+      return {label,args,tip:label+', '+knob+' '+value,disabled,on:(insert.p?.[k]??program.defaults?.[k])===value,
+        click:()=>{window.S88Doc.seal();C.exec('insert.param',args);window.S88Doc.seal();}};
+    });
+    return {id:card.id,name,knob,k,hint:disabled?'Turn the tool on to compare settings.':hint,choices};
+  }
+  return null;
+};
 A.studioOn = (/** @type {CommandArgs} */ a) => slotOf(C.ctx(), a) >= 0;
 C.defs('global', [
   { id: 'studio.put', args: { name: 'str?', card: 'int?', tool: 'int?', t: 'int?' }, label: (c, a) => { const f = toolAt(a); return f ? f.name : 'A STUDIO\'S TOOL ON THE TRACK'; }, icon: 'link',
     on: (c, a) => slotOf(c, a) >= 0, // (on the track: the same button takes it off)
-    when: (c, a) => { const f = toolAt(a), tr = tToolOn(c, a); return !!f && !!tr && (slotOf(c, a) >= 0 || (progs(c.s).length < 64 && tr.mode !== 4 && A.inserts(tr).length < 3)); },
+    when: (c, a) => { const f = toolAt(a), tr = tToolOn(c, a); return !!f && !!tr && (slotOf(c, a) >= 0 || (tr.mode !== 4 && A.inserts(tr).length < 3 && (progs(c.s).length < 64 || available(c.s,f)>=0))); },
     whyNot: (c, a) => { const tr = tToolOn(c, a); return !toolAt(a) ? 'No such tool on the cards' : progs(c.s).length >= 64 ? '64 designs at most' : !tr ? 'No such track' : tr.mode === 4 ? 'An audio track plays its clips: no inserts' : 'The track has three inserts'; },
     tip: (c, a) => { const f = toolAt(a); if (!f) return 'One of a studio\'s tools, played on this track as a USER insert'; if (slotOf(c, a) >= 0) return 'Take ' + f.name + ' off this track'; const s = f.tip + ': on this track, as a USER insert'; return s.length <= 80 ? s : f.tip; }, // (a long tip alone: the copy rule's 80)
     gen: (c, r) => { const card = rnd(r, STUDIOS.length); return { card, tool: rnd(r, STUDIOS[card].tools.length) }; },
@@ -275,7 +318,7 @@ C.defs('global', [
       const f=/** @type {StudioTool} */ (toolAt(a)), t=a.t!=null?a.t|0:U.track, slot=slotOf(c,a);
       if (slot>=0) { C.exec('insert.remove',{t,slot}); Host.say(f.name+' OFF '+c.s.tracks[t].name); return; }
       if (U.track!==t) A.selectTrack(t);
-      const {entry,index,ops}=prepare(c,f);
+      const {entry,index,ops}=prepare(c,f,true);
       if (entry.error) { Host.say(entry.error); return; }
       U.mix.sel=null; U.mix.slot=A.inserts(c.s.tracks[t]).length;
       Host.say(f.name+' ON '+c.s.tracks[t].name);

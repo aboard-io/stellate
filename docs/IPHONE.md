@@ -31,9 +31,13 @@ open the tools on your Acid draft. The picker stays in the current song.
 
 1. Choose a tool and tap **Add**. It affects the selected track in every
    section. Just looking through the tools leaves the song alone.
-2. Drag a slider. Tap **On** to bypass the tool, then **Bypassed** to
+2. With a pattern playing, try **Tape Loop**. Tap **Short gaps**, then
+   **Long gaps**. Listen for the spacing between echoes. The outlined
+   **Length** slider shows what changed. Drag it to find a setting in
+   between. Each tap changes the song and can be undone with **Undo**.
+3. Tap **On** to bypass the tool, then **Bypassed** to
    compare it with the same settings. **Remove** frees a slot.
-3. Scroll to **Signal order**. Tap any of the three slots in use to edit
+4. Scroll to **Signal order**. Tap any of the three slots in use to edit
    that tool. **Pattern** returns to the notes without stopping playback.
 
 The song keeps the chip programs and their settings. Stop playback and tap

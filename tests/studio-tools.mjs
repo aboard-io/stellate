@@ -28,16 +28,21 @@ try {
   assert(await p.evaluate(()=>S88App.playing()));
   assert(await p.evaluate(()=>S88App.editorStudios.filter(c=>c.tools).every(c=>{
     const tools=S88App.STUDIOS.find(f=>f.id===c.id).tools;
-    return c.tools.length===tools.length && c.tools.every(name=>tools.some(t=>t.name===name));
+    return c.tools.length===tools.length && c.tools.every(({name,knob})=>tools.some(t=>t.name===name && t.knobs.includes(knob)));
   })));
   await tap('toolAdd');
   assert.deepEqual(await values(),[['TAPE LOOP',1,55]]);
+  await tap('compare0');assert.equal((await values())[0][2],20);
+  await tap('compare1');assert.equal((await values())[0][2],80);
+  await tap('undo');assert.equal((await values())[0][2],20);
+  await tap('undo');assert.equal((await values())[0][2],55);
   const box=await p.locator('#toolKnob0').boundingBox();
   await p.touchscreen.tap(box.x+box.width*.8,box.y+20);
   await p.waitForFunction(()=>S88App.inserts(S88.song.tracks[2])[0].p[0]===80);
   await tap('undo');assert.equal((await values())[0][2],55);
   await tap('redo');assert.equal((await values())[0][2],80);
   await tap('toolBypass');assert.equal((await values())[0][1],0);
+  assert(await p.locator('#compare0').isDisabled());
   await tap('toolMenu');await tap('studio-grains');await tap('toolAdd');
   await tap('toolMenu');await tap('studio-osc');await tap('toolChoice3');await tap('toolAdd');
   await tap('toolChoice1');
@@ -67,6 +72,10 @@ try {
   await p.goto(new URL('?studio=acid&tools=grains',p.url()).href);
   await tap('toolPart2');await p.waitForSelector('#toolKnob0');
   assert.deepEqual(await values(),saved);
+  const count=await p.evaluate(()=>S88.song.micro.length);
+  await tap('toolRemove');await tap('toolAdd');
+  assert.equal(await p.evaluate(()=>S88.song.micro.length),count);
+  assert.equal((await values()).at(-1)[0],'GRAIN CLOUD');
   assert.deepEqual(errors,[]);
   console.log('Live chip tools, three slots, knob edits, bypass, undo, disk and draft recall passed');
 } finally {await browser.close();}

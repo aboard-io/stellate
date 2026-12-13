@@ -68,9 +68,17 @@ for (const path of programs) {
           ![card.title,card.about].every(v=>typeof v==='string' && v.trim()) || card.title.length>12)
         fail('Check the editor studio id, title, description and 12/24 px icon for '+card.id);
       if (card.id!=='loss') {
-        if (!Array.isArray(card.tools) || !card.tools.length || new Set(card.tools).size!==card.tools.length ||
-            card.tools.some(name=>typeof name!=='string'|| !/^[A-Z0-9 ]{1,24}$/.test(name)))
-          fail('List distinct chip tool names for '+card.id);
+        if (!Array.isArray(card.tools) || !card.tools.length) {fail('List chip tools for '+card.id);continue;}
+        const names=new Set();
+        for (const tool of card.tools) {
+          const pair=(a,ok)=>Array.isArray(a) && a.length===2 && a[0]!==a[1] && a.every(ok);
+          const short=s=>typeof s==='string' && s.trim() && s.length<=14;
+          if (!tool || typeof tool.name!=='string' || !/^[A-Z0-9 ]{1,24}$/.test(tool.name) || names.has(tool.name) ||
+              !short(tool.knob) || !pair(tool.labels,short) || !pair(tool.values,n=>Number.isInteger(n)&&n>=0&&n<=100) ||
+              typeof tool.hint!=='string' || !tool.hint.trim() || tool.hint.length>160)
+            fail('Check '+card.id+' tool '+tool?.name+' for a unique name, knob, two labels, two values (0 to 100) and a listening hint');
+          names.add(tool?.name);
+        }
       } else {
         const tabs=new Set(['sends','machine','motion']);
         if (!Array.isArray(card.tabs) || card.tabs.some(t=>!tabs.delete(t.id) ||

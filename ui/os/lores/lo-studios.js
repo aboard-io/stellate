@@ -43,6 +43,12 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: null,
       if (!all && info) rows.push({text:info.about,col:'g4'});
       rows.push({ head: cd.name }, { text: 'Tap a tool to add it to '+(tr?.name || 'this track')+'. Tap again to remove it. Adjust it in Mix.', col:'g5' });
       for (let i = 0; i < cd.tools.length; i += 2) rows.push({ row: /** @type {any[]} */ (cd.tools.slice(i, i + 2).map((f, j) => btn('studio.put', { card, tool: i + j }, f.name, 'link'))).concat(cd.tools.length - i === 1 ? [{ label: '' }] : []) });
+      A.inserts(tr).forEach((_,slot)=>{
+        const guide=A.studioGuide(U.track,slot);
+        if (!guide?.choices.length || guide.id!==cd.id) return;
+        rows.push({head:guide.name+' / '+guide.knob},{text:guide.hint,col:'g4'},
+          {row:guide.choices.map(({args,label,...opts})=>btn('insert.param',args,label,null,opts))});
+      });
       cd.keys.forEach((f, k) => rows.push(btn('studio.keys', { card, k }, f.name + ': ' + (U.sample.sel || 'A RECORDING') + ' FROM THE KEYS', 'oSAMPLE')));
       cd.pieces.forEach(pc => rows.push(btn('console.line', { value: 'open studios/' + pc.file }, pc.name, 'shText', { click: () => piece(pc.file), tip: pc.about })));
     });
