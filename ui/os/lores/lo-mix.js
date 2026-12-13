@@ -246,18 +246,28 @@ function smartRows(S) {
 function master(r, p) {
   const b = head(r, p), m = M.status && M.status.mix, f1 = (/** @type {number | null | undefined} */ v) => v == null ? '—' : v.toFixed(1), S = U.mix.smart;
   const smart = S ? [B('mix.smartUndo', {}, 'UNDO SMART MIX', 'undo'), B('mix.smartClose', {}, 'KEEP IT', 'windowClose')] : [B('mix.smart', {}, U.mix.busy ? 'MIXING…' : 'SMART MIX', U.mix.busy ? null : 'smartmix', { face: U.mix.busy ? 'amber' : 'plus', inkOff: 'white' }), B('mix.flat', {}, 'FLAT MIX', 'init')];
+  /** @param {string} cmd @param {string} bar @returns {LoCell[]} */
+  const pair = (cmd,bar) => {
+    const o=C.buttonOpts(cmd,{});
+    const label=cmd==='mix.dither'?'DITHER <16':o.label;
+    return [{btn:{cmd,icon:o.icon,label:label+(o.on?' ON':' OFF'),col:'select'},w:136},{bar,col:'g3'}];
+  };
   LO.form('lo.mx.ms', b, [
     { row: smart },
     { text: S ? S.n + ' CHANGE' + (S.n === 1 ? '' : 'S') + (S.stub ? ', LEVELS ONLY' : '') + '' : 'LUFS ' + f1(m && m.lufsS) + ' · TRUE PEAK ' + f1(m && m.truePeak) + ' DB' + (m && m.limiter ? ' · LIMITING ' + f1(m.limiter) : ''), col: 'g4' },
     ...smartRows(S),
     { bar: 'song.master', label: 'MASTER', col: 'g3' },
     ...[0, 1, 2].map(k => ({ bar: 'fx.ret', args: { k }, label: 'RETURN ' + 'ABC'[k] + ' ' + ((M.song.fx[k] || {}).type || 'OFF'), col: SEND_COL[k] })),
-    { head: 'THE MXA-88' },
-    ...['glue', 'tape', 'gain', 'monoHz', 'ceiling', 'bits'].map(k => ({ bar: 'mix.' + k, col: 'g3' })),
-    { row: ['monoBass', 'comp', 'limiter', 'dither'].map(k => ({ btn: { cmd: 'mix.' + k, args: {}, col: 'select' } })) }, // (the command's own short: a null label drew none)
+    { head: 'MASTER OUTPUT' },
+    { row: pair('mix.comp','mix.gain') },
+    { row: pair('mix.monoBass','mix.monoHz') },
+    { bar:'mix.glue',col:'g3' },
+    { row: pair('mix.limiter','mix.ceiling') },
+    { bar:'mix.tape',col:'g3' },
+    { row: pair('mix.dither','mix.bits') },
     // the desk (section 35): the master EQ, MONO, A/B, the phase meter
     { head: 'THE MASTER EQ' },
-    { row: [B('mix.eqOn', {}, 'EQ', null, { col: 'select' })] },
+    { row: [B('mix.eqOn', {}, 'EQ', 'eqBands', { col: 'select' })] },
     ...EQB().map(([k, l, nm]) => ({ bar: 'mix.eq', args: { band: k }, label: nm, col: 'g3', o: { min: 0, max: 127, def: k === 'cut' ? 0 : k === 'midF' ? 55 : 64, step: 1 } })),
     { head: 'LISTEN' },
     { row: [B('mix.mono', {}, 'MONO', 'mixMono', { col: 'amber', ink: 'ink' }), B('mix.ab', { v: 0 }, 'MIX A', null, { col: 'select' }), B('mix.ab', { v: 1 }, 'MIX B', null, { col: 'select' }), B('mix.abForget', {}, 'KEEP', 'check', { w: 60 })].map(wd) },

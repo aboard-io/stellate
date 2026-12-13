@@ -1985,6 +1985,30 @@ module.exports = (H, assert) => {
     while (I(a).length) C.exec('insert.remove', { t: a, slot: 0 }); while (I(b).length) C.exec('insert.remove', { t: b, slot: 0 });
   };
   // PDC (section 69): a late track's LATENCY on STRIP, the output's and the PDC switch on MASTER
+  T['lo-res: MIX: each master switch stays beside its setting and names its state'] = async () => {
+    const original=V.clone(M.song), icon=G.icon, drawn=new Set();
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      await lores(async()=>{
+        G.icon=(name,...args)=>{drawn.add(name); return icon(name,...args);};
+        tapId('lo.tab.mix'); view('mix','master'); LO.scrollBy('lo.mx.ms',168); H.frames(2);
+        for(const [key,bar,label] of [['comp','gain','GAIN MATCH'],['monoBass','monoHz','MONO BASS'],
+          ['limiter','ceiling','LIMITER'],['dither','bits','DITHER <16']]) {
+          if (key==='dither') { LO.scrollBy('lo.mx.ms',64); H.frames(2); }
+          const cmd='mix.'+key;
+          const find=k=>K.hits.find(h=>h.cmd===k && h.w>0);
+          for(const on of [true,false]) {
+            const button=find(cmd), field=find('mix.'+bar);
+            assert(button && field && button.y===field.y && button.x+button.w<=field.x,key);
+            assert(drawn.has(C.iconOf(cmd)),key+' icon');
+            assert(H.texts.some(t=>t.s===label+(on?' ON':' OFF')),key+' label');
+            drawn.clear(); tap(...H.center(button)); H.frames(2);
+            assert.strictEqual(C.buttonOpts(cmd,{}).on,!on);
+          }
+        }
+      });
+    } finally { G.icon=icon; V.setSong(original); H.frames(1); }
+  };
   T['lo-res: MIX: LATENCY on the strip and the master, PDC by touch (69)'] = async () => {
     try {
       H.frames(1); const mix0 = M.status.mix, n = M.song.tracks.length;

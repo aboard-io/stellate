@@ -72,6 +72,8 @@ export function usage(G) {
       const flip = /\bflip\('(vid\.\w+)', '[^']+', '[^']+', '(\w+)'/.exec(line);
       if (flip) add(flip[2],flip[1]);
       if (base === 'notes') for (const [,key,icon] of line.matchAll(/\['(gate|tie|slide|accent)', '[A-Z]+', '(\w+)'/g)) add(icon,'step.'+key);
+      const masterSwitch = base==='mix' && line.match(/^\s*\['(\w+)', '[^']+', '(mix[A-Z]\w+)'/);
+      if (masterSwitch) add(masterSwitch[2], 'mix.'+masterSwitch[1]);
       if (!/icon|ICON/.test(line)) return;
       const who = at => {
         const before = line.slice(0, at);

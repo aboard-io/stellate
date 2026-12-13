@@ -75,7 +75,7 @@ export const icons = {
   pPerform: { is: 'four drum pads, one lit: play it live',
     12: P => P.rect(1, 1, 4, 4, 'm').rect(6, 1, 4, 4, 'o').rect(1, 6, 4, 4, 'm').rect(6, 6, 4, 4, 'm').outline(),
     16: P => P.rect(2, 2, 5, 5, 'm').rect(8, 2, 5, 5, 'o').rect(2, 8, 5, 5, 'm').rect(8, 8, 5, 5, 'm').outline(),
-    24: P => P.rect(2, 2, 9, 9, 'm').rect(12, 2, 9, 9, 'o').rect(2, 12, 9, 9, 'm').rect(12, 12, 9, 9, 'm').outline() },
+    24: P => P.rect(2, 2, 8, 8, 'm').rect(14, 2, 8, 8, 'o').rect(2, 14, 8, 8, 'm').rect(14, 14, 8, 8, 'm').outline() },
   pBand: { lint: { weight: 'a screen fills its box, like the other screens' }, is: 'a chart of the stars: the band, Stellate',
     12: P => P.rect(1, 1, 10, 10, 'k').outline().line(3, 8, 6, 3, 'U').line(6, 3, 9, 7, 'U').bits(2, 7, [' J ', 'JJJ', ' J ']).bits(5, 2, [' J ', 'JJJ', ' J ']).bits(8, 6, [' J ', 'JJJ', ' J ']),
     16: P => { P.rect(2, 2, 12, 12, 'k').outline().line(4, 11, 7, 5, 'U').line(7, 5, 11, 9, 'U');

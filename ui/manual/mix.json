@@ -54,8 +54,14 @@
     {
       "name": "MASTER",
       "where": "the strip at the right end of the row",
-      "text": "Everything sums here and runs down in order: LEVEL; TRIM (COMP keeps the level steady as drive and resonance change, GAIN sets the level in); MONO BASS and the frequency below which the bass is mono; GLUE, a gentle compressor; LIMITER and its CEILING; TAPE saturation; DITHER and the output BITS. At the foot, the output meters and GR, the limiter's gain reduction.",
-      "cmds": ["song.master", "mix.comp", "mix.gain", "mix.monoBass", "mix.monoHz", "mix.glue", "mix.limiter", "mix.ceiling", "mix.tape", "mix.dither", "mix.bits"]
+      "text": "GAIN MATCH steadies the level when you change drive or resonance. Use the gain beside it to adjust the whole mix. MONO BASS centres sounds below the frequency you set. Higher sounds keep their stereo positions. To check the whole mix in mono, use MONO under LISTEN instead.",
+      "cmds": ["song.master", "mix.comp", "mix.gain", "mix.monoBass", "mix.monoHz"]
+    },
+    {
+      "name": "LISTEN TO THE OUTPUT",
+      "where": "below MONO BASS on the master strip",
+      "text": "GLUE gently compresses the mix. LIMITER catches peaks before TAPE adds colour. Watch GR to see how much the limiter turns down a peak. To hear DITHER, lower BITS to 8 and let a sound fade. Switch DITHER off and on. Listen for the rough edge of the fade to give way to soft noise. At 16 bits the switch has no effect.",
+      "cmds": ["mix.glue", "mix.limiter", "mix.ceiling", "mix.tape", "mix.dither", "mix.bits"]
     },
     {
       "name": "THE INSERT EDITOR",

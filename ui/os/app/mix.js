@@ -87,10 +87,10 @@ const MIXV = [
 ];
 /** @type {[MixSwitch, string, string, string][]} */
 const MIXB = [
-  ['monoBass', 'MONO BASS', 'MONO', 'Bass in mono below the set frequency'],
-  ['comp', 'COMPENSATION', 'COMP', 'Keeps the level steady as drive and resonance change'],
-  ['limiter', 'LIMITER', 'LIMIT', 'True-peak limiter on the output'],
-  ['dither', 'DITHER', 'DITH', 'Dither the output'],
+  ['monoBass', 'MONO BASS', 'mixBassCentre', 'Centre frequencies below the cutoff. Higher sounds keep their stereo position'],
+  ['comp', 'GAIN MATCH', 'mixGainMatch', 'Keep the level steady as drive and resonance change'],
+  ['limiter', 'LIMITER', 'mixLimit', 'Limit peaks to the ceiling before tape saturation'],
+  ['dither', 'DITHER', 'mixDither', 'Below 16 bits, add a little noise to soften distortion in quiet sounds'],
 ];
 const STRIP_EQ = [['low', 'EQ LOW'], ['lowF', 'EQ LOW FREQUENCY'], ['mid', 'EQ MID'], ['midF', 'EQ MID FREQUENCY'], ['midQ', 'EQ MID WIDTH'], ['high', 'EQ HIGH'], ['highF', 'EQ HIGH FREQUENCY']];
 const cutOf = (/** @type {Track | null | undefined} */ tr) => ((tr && tr.eq) || {}).cut || 0;
@@ -282,7 +282,7 @@ C.defs('mix', [
   { id: 'track.role', args: { t: 'int' }, label: 'ROLE', noIcon: 'a choice', when: (c, a) => !!T(c, a), tip: (c, a) => { const t = T(c, a) || c.tr, res = mixStat('role', a.t); return t.name + "'s role in the mix: " + (t.role || 'AUTO') + ((t.role || 'AUTO') === 'AUTO' && res ? ' (as ' + res + ')' : ''); },
     value: { path: (c, a) => ['tracks', a.t, 'role'], show: v => Math.max(0, ROLES().indexOf(v || 'AUTO')), unshow: i => ROLES()[i] || 'AUTO', choices: () => ROLES() }, gen: (c, r) => ({ t: tg(c, r), value: ROLES()[rnd(r, ROLES().length)] }) },
   ...MIXV.map(([k, label, short, tip, fmt]) => ({ id: 'mix.' + k, args: {}, label, short, noIcon: 'a slider', tip, value: { path: () => ['mix', k], fmt }, gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const n = /** @type {NumNode} */ (S.at(['mix', k])); return { value: n.min + rnd(r, n.max - n.min + 1) }; } })),
-  ...MIXB.map(([k, label, short, tip]) => ({ id: 'mix.' + k, args: {}, label, short, noIcon: 'its label', tip, on: (/** @type {CommandCtx} */ c) => mixOf(c.s)[k] !== 0, gen: () => ({}), run: (/** @type {CommandCtx} */ c) => [O.set(['mix', k], mixOf(c.s)[k] !== 0 ? 0 : 1)] })),
+  ...MIXB.map(([k, label, icon, tip]) => ({ id: 'mix.' + k, args: {}, label, short:label, icon, tip, on: (/** @type {CommandCtx} */ c) => mixOf(c.s)[k] !== 0, gen: () => ({}), run: (/** @type {CommandCtx} */ c) => [O.set(['mix', k], mixOf(c.s)[k] !== 0 ? 0 : 1)] })),
   { id: 'song.master', args: {}, label: 'MASTER', short: 'MASTER', noIcon: 'a number', tip: 'Master level', value: { path: () => ['master'] }, gen: (c, r) => ({ value: rnd(r, 101) }) },
   { id: 'mix.flat', args: {}, label: 'FLAT MIX', short: 'FLAT MIX', icon: 'init', tip: 'Every level 80, centred, no sends', confirm: { title: 'FLAT MIX', text: 'Set every track to level 80, centred, with no sends?', ok: 'FLAT' }, gen: () => ({}),
     run: c => c.s.tracks.flatMap((q, i) => [O.set(['tracks', i, 'level'], 80), O.set(['tracks', i, 'pan'], 0), O.set(['tracks', i, 'sends'], [0, 0, 0])]) },

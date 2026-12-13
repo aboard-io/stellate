@@ -312,20 +312,25 @@ function masterStrip(x, y, w, h) {
   let yy = y + 34;
   const ix = x + 3, iw = w - 6, bt = 38, rest = iw - bt - V.BAR_GAP;
   const row = () => { const r0 = yy; yy += RS; return r0; };
+  // The stage names the process. The switch says whether it's running, even without colour.
+  /** @param {string} id @param {string} cmd @param {number} ry */
+  const toggle = (id,cmd,ry) => K.button(id, ix, ry, bt, RH, {
+    cmd, font:'small', col:'select', label:C.buttonOpts(cmd,{}).on ? 'ON' : 'OFF'
+  });
   stage('mx.ms.lev', x + 1, yy, w - 2, 'LEVEL'); yy += CAP;
   V.masterBar(ix, row(), iw, RH, { id: 'mx.mlev', label: 'LEV' });
-  stage('mx.ms.trim', x + 1, yy, w - 2, 'TRIM'); yy += CAP;
-  { const ry = row(); K.button('mx.comp', ix, ry, bt, RH, { cmd: 'mix.comp', font: 'small', col: 'select' }); K.field('mx.gain', ix + bt + V.BAR_GAP, ry, rest, RH, Object.assign(C.bind('mix.gain'), { label: undefined, step: 0.5, fmt: (/** @type {number} */ v) => dbf(v) + ' DB' })); }
+  stage('mx.ms.trim', x + 1, yy, w - 2, 'GAIN MATCH'); yy += CAP;
+  { const ry = row(); toggle('mx.comp','mix.comp',ry); K.field('mx.gain', ix + bt + V.BAR_GAP, ry, rest, RH, Object.assign(C.bind('mix.gain'), { label: undefined, step: 0.5, fmt: (/** @type {number} */ v) => dbf(v) + ' DB' })); }
   stage('mx.ms.mono', x + 1, yy, w - 2, 'MONO BASS'); yy += CAP;
-  { const ry = row(); K.button('mx.mono', ix, ry, bt, RH, { cmd: 'mix.monoBass', font: 'small', col: 'select' }); K.field('mx.monoHz', ix + bt + V.BAR_GAP, ry, rest, RH, Object.assign(C.bind('mix.monoHz'), { label: undefined, dim: !m.monoBass })); }
+  { const ry = row(); toggle('mx.mono','mix.monoBass',ry); K.field('mx.monoHz', ix + bt + V.BAR_GAP, ry, rest, RH, Object.assign(C.bind('mix.monoHz'), { label: undefined, dim: !m.monoBass })); }
   stage('mx.ms.glue', x + 1, yy, w - 2, 'GLUE'); yy += CAP;
   K.slider('mx.glue', ix, row(), iw, RH, C.bind('mix.glue', {}, { label: 'GLUE', inside: true, col: 't3', tip: C.tipOf('mix.glue') + (glue ? ', now ' + glue.map((/** @type {number} */ g) => g.toFixed(1)).join(' / ') + ' dB' : '') }));
   stage('mx.ms.lim', x + 1, yy, w - 2, 'LIMITER'); yy += CAP;
-  { const ry = row(); K.button('mx.lim', ix, ry, bt, RH, { cmd: 'mix.limiter', font: 'small', col: 'select' }); K.field('mx.ceil', ix + bt + V.BAR_GAP, ry, rest, RH, Object.assign(C.bind('mix.ceiling'), { label: undefined, step: 0.1, dim: !m.limiter })); }
+  { const ry = row(); toggle('mx.lim','mix.limiter',ry); K.field('mx.ceil', ix + bt + V.BAR_GAP, ry, rest, RH, Object.assign(C.bind('mix.ceiling'), { label: undefined, step: 0.1, dim: !m.limiter })); }
   stage('mx.ms.tape', x + 1, yy, w - 2, 'TAPE'); yy += CAP;
   K.slider('mx.tape', ix, row(), iw, RH, C.bind('mix.tape', {}, { label: 'TAPE', inside: true, col: 't1' }));
-  stage('mx.ms.dac', x + 1, yy, w - 2, 'DAC'); yy += CAP;
-  { const ry = row(); K.button('mx.dith', ix, ry, bt, RH, { cmd: 'mix.dither', font: 'small', col: 'select' }); K.field('mx.bits', ix + bt + V.BAR_GAP, ry, rest, RH, Object.assign(C.bind('mix.bits'), { label: undefined, fmt: (/** @type {number} */ v) => v + ' BITS' })); }
+  stage('mx.ms.dac', x + 1, yy, w - 2, 'DITHER <16 BIT'); yy += CAP;
+  { const ry = row(); toggle('mx.dith','mix.dither',ry); K.field('mx.bits', ix + bt + V.BAR_GAP, ry, rest, RH, Object.assign(C.bind('mix.bits'), { label: undefined, fmt: (/** @type {number} */ v) => v + ' BITS' })); }
   // (section 69) the delay compensation, and the output's latency: the PDC's delay and the limiter's lookahead
   stage('mx.ms.pdc', x + 1, yy, w - 2, 'LATENCY'); yy += CAP;
   { const ry = row(); K.button('mx.pdc', ix, ry, bt, RH, { cmd: 'mix.pdc', font: 'small', col: 'select', label: 'PDC' });

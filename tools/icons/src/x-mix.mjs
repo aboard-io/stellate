@@ -23,6 +23,23 @@ const send = pre => ({
 const wire = ['..###.......','..###.......','..###.......'];
 const branch = ['..###..###..','..#########.','..###..###..'];
 export const icons = {
+  mixGainMatch: {preferred:true, is:'two level meters at the same height under a reference line',
+    12:p=>p.rect(1,1,10,2,'#').rect(2,5,3,6,'#').rect(7,5,3,6,'#'),
+    24:p=>p.rect(2,2,20,3,'#').rect(4,8,6,4,'#').rect(14,8,6,4,'#')
+      .rect(4,13,6,4,'#').rect(14,13,6,4,'#').rect(4,18,6,4,'#').rect(14,18,6,4,'#'),
+  },
+  mixBassCentre: {preferred:true, is:'two stereo channels converging on one low speaker',
+    12:p=>p.line(1,1,5,5,'#',2).line(10,1,6,5,'#',2).rect(4,4,4,3,'#').ring(6,8,3,2,'#'),
+    24:p=>p.line(2,2,10,10,'#',3).line(21,2,13,10,'#',3).ring(12,15,7,3,'#').disc(12,15,2,'#'),
+  },
+  mixLimit: {preferred:true, is:'a rising signal held below a ceiling',
+    12:p=>p.rect(1,1,10,2,'#').rect(1,8,2,3,'#').rect(4,6,2,5,'#').rect(7,4,4,7,'#'),
+    24:p=>p.rect(2,2,20,3,'#').rect(2,17,4,5,'#').rect(8,12,4,10,'#').rect(14,7,8,15,'#'),
+  },
+  mixDither: {preferred:true, is:'scattered grains of noise between digital steps',
+    12:p=>grains(p,1,2),
+    24:p=>grains(p,2,4),
+  },
   mixPolarity: {preferred:true, is:'a slashed circle to invert the polarity of a track',
     12:p=>p.ring(6,6,5,2,'#').line(1,10,10,1,'#',2),
     24:p=>p.ring(12,12,10,3,'#').line(2,21,21,2,'#',3),
@@ -90,3 +107,9 @@ export const icons = {
       .rect(6,8,12,13,'#').rect(8,10,8,9,'.'),
   },
 };
+
+function grains(p,offset,size) {
+  for(let y=0;y<5;y++) for(let x=y%2;x<5;x+=2)
+    p.rect(offset+x*size,offset+y*size,size,size,'#');
+  return p;
+}
