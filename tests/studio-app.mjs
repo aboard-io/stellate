@@ -93,7 +93,7 @@ try {
   const long=await run(cycles.replace('6 + 1','16 * 16'));
   assert(long.ok,long.error);
   await player.locator('#part0').click();
-  await player.locator('#stepPage7').waitFor({timeout:4000});
+  await player.locator('#step255').waitFor({timeout:4000});
   await player.locator('#song').click();
   assert.match(await player.locator('#sectionBars').getAttribute('aria-label'),/16 bars/);
   await close();

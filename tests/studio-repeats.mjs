@@ -20,7 +20,12 @@ try {
   assert.equal((await inspect()).len,256);
   assert(await p.locator('#moreSteps').isDisabled());
   assert((await inspect()).bars[0]>=16);
-  await tap('stepPage7','step255');
+  assert.equal(await p.locator('[id^=stepPage]').count(),0);
+  const grid=await p.evaluate(()=>Array.from({length:256},(_,i)=>document.getElementById('step'+i).offsetTop));
+  assert(grid.every((y,i)=>i<8||y>grid[i-8]));
+  await tap('step31','step32');
+  assert.deepEqual((await inspect()).steps,[31,32]);
+  await tap('step32','step31','step31','step255');
   assert.deepEqual((await inspect()).steps,[255]);
   await snap('repeat-long');
   await tap('repeatSection');
@@ -58,7 +63,7 @@ try {
   await p.waitForFunction(()=>S88App.playStep(1)>=254 && document.querySelector('#acid').getAttribute('aria-description').includes('Playing 3'),null,{timeout:26000});
   await p.waitForFunction(()=>S88App.playStep(1)<16 && document.querySelector('#acid').getAttribute('aria-description').includes('Playing 4'),null,{timeout:3500});
   await tap('play');
-  await tap('part0','partSteps','lengthSteps128','stepPage3','step127');
+  await tap('part0','partSteps','lengthSteps128','step127');
   assert.equal((await inspect()).len,128);
   assert.deepEqual((await inspect()).steps,[127]);
   assert.deepEqual((await inspect()).errors,[]);

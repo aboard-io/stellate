@@ -626,7 +626,7 @@ window.studioReady=(async () => {
       if (current.off) text('This drum is silent. Choose another pad.');
       else {
         text(current.label+' / '+E.padLength(pat,pad)+' steps');
-        stepGrid(E.padLength(pat,pad),tick,i=>pat.notes.find(n=>n.s===i&&n.n===pad));
+        stepGrid(E.padLength(pat,pad),tick,stepNotes(pat));
       }
     } else {
       const listen=action==='compare';
@@ -1007,9 +1007,14 @@ window.studioReady=(async () => {
     });
     return current;
   }
+  function stepNotes(pat) {
+    const notes=[];
+    for (const n of pat.notes) if (t || n.n===pad) notes[n.s]??=n;
+    return i=>notes[i];
+  }
   function stepGrid(len,tick,noteAt) {
     const pos=tick==null?null:tick%len;
-    surface.steps({len,noteAt,at:Math.min(s,len-1),go:first=>{s=first;},padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
+    surface.steps({len,noteAt,padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
       selected:t||tool==='velocity'?s:-1,pos,onlyHits:!t&&tool!=='hit',press:i=>{
         if (!t) {
           if (lesson) lesson.touched=true;
@@ -1055,7 +1060,7 @@ window.studioReady=(async () => {
       row(edit);
       if (current.off) mixHint=current.mute?current.label+' is muted across all sections.':'Another drum is soloed. '+current.label+' is silent.';
     }
-    const noteAt=i=>pattern().notes.find(n=>n.s===i&&(t||n.n===pad));
+    const noteAt=stepNotes(pat);
     const note=noteAt(s);
     const drumHint=tool==='accent'?'Tap a hit to give it extra weight.':tool==='velocity'?'Select a hit, then adjust its strength.':spec.hints.drums;
     text(!t?mixHint||drumHint:note?spec.hints.note:spec.hints.bass);

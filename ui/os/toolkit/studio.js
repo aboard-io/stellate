@@ -234,11 +234,15 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       if (v>=0) G.fill(Math.round(left+i*step)-1,cy+ch-5-Math.round(v*(ch-7)/127),3,3,'amber');
     });
   }
-  function row(items,h=34) {
+  function row(items,h=34,paint=true) {
     const cols=K.cols(5,W-10,items.map(o=>o?.width||'*'),3);
     items.forEach((o,i)=>{
       if (!o) return;
       const [x,cell]=cols[i];
+      if (!paint) {
+        mirror(o.id,x,cell,h,o);
+        return;
+      }
       // A split button has one footprint and two independent tab stops.
       const w=o.side?cell-35:cell;
       if (o.take) takeBar(o,x,w,h);
@@ -422,28 +426,21 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       });
     }),4,40);
   }
-  function steps({len,noteAt,padLabel,selected,pos,press,onlyHits=false,at=0,go}) {
-    // Keep every step address absolute while paging through long parts.
-    const span=len>64?32:len, start=Math.floor(at/span)*span;
-    if(len>64) {
-      const pages=Math.ceil(len/span);
-      row(Array.from({length:pages},(_,n)=>{
-        const first=n*span, last=Math.min(len,first+span);
-        return btn('stepPage'+n,pages>4?String(n+1):(first+1)+'-'+last,()=>go(first),first===start,false,{
-          tip:'Steps '+(first+1)+' to '+last,face:pos!=null && pos>=first && pos<last?'amber':undefined,font:'small'
+  function steps({len,noteAt,padLabel,selected,pos,press,onlyHits=false}) {
+    // One continuous grid. Keep every button accessible while only painting visible rows.
+    for (let start=0;start<len;start+=8) {
+      if (len>32 && start%16===0) text('Steps '+(start+1)+' to '+Math.min(start+16,len),'g12');
+      const items=Array.from({length:Math.min(8,len-start)},(_,j)=>{
+        const i=start+j;
+        const n=noteAt(i), name=n?(padLabel||window.S88Chords.noteName(n.n,M.song)):'Rest';
+        const flags=n?[!padLabel&&n.g&&'Slide',n.a&&'Accent',!padLabel&&n.l>1&&'Tie'].filter(Boolean):[];
+        return btn('step'+i,n&&!padLabel?name:String(i+1),()=>press(i),!!n,onlyHits&&!n,{
+          width:36,tip:['Step '+(i+1),name,...flags,pos===i?'playing':''].filter(Boolean).join(', '),selected:selected===i,
+          face:pos===i?'amber':i%8<4?'g12':'g10',col:pos===i?'amber':n?.a?'rec':'select',font:'small'
         });
-      }));
-      text('Steps '+(start+1)+' to '+Math.min(start+span,len)+' of '+len);
-    }
-    grid(Array.from({length:Math.min(len-start,span)},(_,j)=>{
-      const i=start+j;
-      const n=noteAt(i), name=n?(padLabel||window.S88Chords.noteName(n.n,M.song)):'Rest';
-      const flags=n?[!padLabel&&n.g&&'Slide',n.a&&'Accent',!padLabel&&n.l>1&&'Tie'].filter(Boolean):[];
-      return btn('step'+i,n&&!padLabel?name:String(i+1),()=>press(i),!!n,onlyHits&&!n,{
-        width:36,tip:['Step '+(i+1),name,...flags,pos===i?'playing':''].filter(Boolean).join(', '),selected:selected===i,
-        face:pos===i?'amber':i%8<4?'g12':'g10',col:pos===i?'amber':n?.a?'rec':'select',font:'small'
       });
-    }),8,37);
+      row(items,37,y+37>=offset && y<=offset+G.H);
+    }
   }
   // The same pattern miniature opens a section or imports its patterns.
   function section(id,label,click,active,parts,pos,transition,disabled=false,detail='',compact=false) {

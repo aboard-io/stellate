@@ -127,12 +127,12 @@ emphasizes it and **Tie** holds it longer.
 **16 steps** once. Keep the **808** at 16. Watch their amber markers in
 the section preview. The bass now starts over one step earlier on each
 pass. This is called polymeter. Tap the step count for quick lengths or
-use **−** and **+** for any length from 1 to 256. Above 64 steps, tap
-the page numbers to edit 32 steps at a time. A 256-step pattern spans
+use **−** and **+** for any length from 1 to 256. Scroll down through the
+whole pattern. Labels mark each group of 16 steps. A 256-step pattern spans
 16 bars at the usual speed. If a longer pattern needs more room, its
 current section grows with it. Each drum follows the 808 length until
 you give it a separate loop of 1 to 256 steps. For example, set **Snare**
-to 256 while the kit stays at 16. Tap page **8** for steps 225–256.
+to 256 while the kit stays at 16. Scroll to the last row for steps 249–256.
 The snare takes 16 bars to come back around while the kick repeats every bar.
 
 **Bring a section back.** Tap the chain beside the copy button. With one

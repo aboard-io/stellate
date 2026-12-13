@@ -25,7 +25,7 @@ try {
   assert.equal(await bars(),8);
   assert.equal(await p.locator('#drumLength256').count(),0);
   await tap('drumLength');
-  await tap('drumLength256','stepPage7','step255');
+  await tap('drumLength256','step255');
   assert(await p.locator('#longerPad').isDisabled());
   const lastHit=bars=>p.evaluate(async b=>(await S88.render(0,0,b)).map(n=>n.s),bars);
   assert.deepEqual(await lastHit(0),[255]);
@@ -65,7 +65,7 @@ try {
   assert.deepEqual(await positions(),[16,33]);
   await tap('copy','pad1','drumLength','drumLength8');
   assert.deepEqual(await lengths(),[17,8]);
-  await tap('drumLength','drumLength256','stepPage7','step255','save');
+  await tap('drumLength','drumLength256','step255','save');
   await p.waitForFunction(()=>document.querySelector('#acid').getAttribute('aria-description').includes('in Files'));
   await tap('blank','open','file0','replace','confirm');
   await p.waitForFunction(()=>S88.song.sections.length===2);
