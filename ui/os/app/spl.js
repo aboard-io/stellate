@@ -558,9 +558,9 @@ A.studioIssue=(parsed,spec,iconSizes)=>{
       if (order<=last || (order>=2 && order!==last+1))
         return at(studioField(node,'goal')||node,'Use hit, copy, vary, compare in order. Start with hit or copy.');
       last=order;
-      for (const key of ['ask','done','miss']) {
+      for (const key of ['ask','done','miss','linked','late']) {
         const v=get(key);
-        if (v===undefined && (!spec || key==='miss')) continue;
+        if (v===undefined && (!spec || (key!=='ask' && key!=='done'))) continue;
         if (!shortText(v,160)) return at(studioField(node,key)||node,'Give guide.steps['+i+'].'+key+' 1 to 160 characters.');
       }
     }

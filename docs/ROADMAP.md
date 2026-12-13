@@ -5,7 +5,7 @@
 - [ ] Record the result of a first-time player completing a piece without coaching. Revise the steps where they hesitate.
 - [ ] Rewrite the remaining tutorials and screen text around listening and composing. Connect techniques to music history and give the player a choice they can hear.
 
-[Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse teaches independent pattern copies on the current draft. The [phone walkthrough](../tests/studio-guide.mjs) checks retry feedback, compares both sections in song and loop playback and reverses the edits. A first-time player still needs to try it.
+[Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse lets players try linked repeats and independent copies on their draft, then points out the first changed hit and waits for playback to reach it in both sections. The [phone walkthrough](../tests/studio-guide.mjs) checks retry feedback, compares both sections in song and loop playback and reverses the edits. A first-time player still needs to try it.
 
 All five SPL tutorials now run on both displays. [Rock](../ui/spl/tutorials/rock.spl) keeps both pitches of the guitar chord visible and lets the player hear the backbeat before adding guitar. Its [touch test](../tests/ui/lores.js) checks the guitar entrance and a cancelled export followed by a successful retry.
 

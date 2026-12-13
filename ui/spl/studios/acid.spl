@@ -30,7 +30,7 @@ let studio = {
     bass: "Tap a step, then a pitch on a key.",
     note: "Tap again for a rest. Slide glides into this note.",
     drums: "Choose a drum. Tap steps to add or remove hits.",
-    start: "Add starts empty. Copy keeps your notes.",
+    start: "Add starts empty. Copy lets you vary. Repeat links edits.",
     song: "Tap a section to edit it or cue it for the next bar."
   }
 }

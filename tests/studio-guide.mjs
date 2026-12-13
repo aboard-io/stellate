@@ -33,21 +33,33 @@ try {
     assert.match(await info(),/last hit is gone/);
     await tap('step0','lessonNext');
     await snap('copy');
-    await tap('copy');
+    const linked=()=>p.evaluate(()=>S88.song.sections[0].scene===S88.song.sections[1].scene);
+    if (slug==='pulse') {
+      await tap('repeatSection');
+      assert(await linked());
+      assert.match(await info(),/Repeat links/);
+      await snap('linked');
+      await tap('unlinkPatterns');
+    } else await tap('copy');
+    assert.equal(await linked(),false);
     assert.deepEqual(await hits(),[1,1]);
     await tap('lessonNext','step1','step1');
     assert.match(await info(),/match again/);
     await snap('retry');
-    await tap('step2');
+    await tap('step10');
     assert.deepEqual(await hits(),[1,2]);
     await tap('lessonNext');
+    assert.match(await info(),/Snare on step 11/);
     await snap('listen');
     const history=()=>p.evaluate(()=>S88Doc.history.length);
     const count=await history();
     await tap('hear0');
     await p.waitForFunction(()=>document.querySelector('#hear0').getAttribute('aria-pressed')==='true');
+    await p.waitForSelector('#hear0[aria-label*="Played"]');
     await tap('hear1');
     await snap('queued');
+    await p.waitForSelector('#hear1[aria-label*="Listening"]');
+    assert.match(await p.locator('#lessonNext').getAttribute('aria-label'),/Skip/);
     await p.waitForSelector('#lessonNext[aria-label="Finish"]');
     await snap('finish');
     assert.equal(await history(),count);
@@ -56,7 +68,9 @@ try {
     assert.equal(await p.evaluate(()=>S88App.chart().state),slug==='pulse'?'LOOPING SCENE':'PLAYING');
     await tap('play','undo');
     assert.deepEqual(await hits(),[1,1]);
-    await tap('undo','undo','undo');assert.deepEqual(await hits(),[1]);
+    await tap('undo','undo'); // Both taps on step 2
+    if (slug==='pulse') { await tap('undo'); assert(await linked()); }
+    await tap('undo');assert.deepEqual(await hits(),[1]);
     assert.deepEqual(errors,[]);
     await p.close();
     console.log(slug+' guide, retry, live comparison, return and Undo passed');

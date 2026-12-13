@@ -565,23 +565,47 @@ window.studioReady=(async () => {
     M.start();
     A.transport({type:'SECTION',k,i:E.sceneIndex(M.song,M.song.sections[k].scene),audition:true});
   }
+  const lessonLinked=()=>lesson.copy!==null &&
+    M.song.sections[lesson.original].scene===M.song.sections[lesson.copy].scene;
   function lessonHeader() {
     const {original,copy,heard,waiting,step}=lesson;
-    const {goal:action,ask,done,miss}=goal();
+    const {goal:action,ask,done,miss,linked,late}=goal();
     const track=M.song.tracks[0];
+    const patternAt=i=>track.patterns[E.sceneOf(M.song,i).pats[0]];
     const hits=i=>{
-      const p=track.patterns[E.sceneOf(M.song,i).pats[0]];
-      return new Set(p.notes.filter(n=>n.s<E.padLength(p,n.n) && !A.padOff(track,n.n)).map(n=>n.n+'/'+n.s));
+      const p=patternAt(i);
+      return new Map(p.notes.filter(n=>n.s<E.padLength(p,n.n) && !A.padOff(track,n.n)).map(n=>[n.n+'/'+n.s,n]));
     };
-    if (waiting!==null && sounding()===waiting && M.playSteps?.[0]>=0 &&
-        M.status?.cur?.[0]===E.sceneOf(M.song,waiting).pats[0]) {
-      heard.add(waiting); lesson.waiting=null;
+    let hint=lesson.touched && miss?miss:ask;
+    if (action==='hit') lesson.ready=hits(original).size>0;
+    if (action==='copy') {
+      lesson.ready=copy!==null && !lessonLinked();
+      if (lessonLinked()) hint=linked||ask;
     }
     if (action==='vary') {
       const a=hits(original),b=hits(copy);
-      lesson.ready=a.size!==b.size || [...a].some(n=>!b.has(n));
-    } else lesson.ready=action==='hit'?hits(original).size>0:action==='copy'?copy!==null:heard.size===2;
-    lesson.feedback=lesson.ready?done:lesson.touched && miss?miss:ask;
+      const delta=[...a,...b].filter(([key])=>a.has(key)!==b.has(key)).map(([,n])=>n);
+      const first=delta.sort((x,y)=>x.s-y.s)[0];
+      const span=i=>A.loopSpan(M.song.sections[i],track.div,patternAt(i).len).steps;
+      lesson.ready=!!first && first.s<Math.min(span(original),span(copy));
+      lesson.change=lesson.ready?first:null;
+      if (first && !lesson.ready) hint=late||ask;
+    }
+    if (action==='compare') {
+      // Use the sounding pattern clock, even when the editor is on another section.
+      if (waiting!==null && sounding()===waiting && M.playSteps?.[0]>=0 &&
+          M.status?.cur?.[0]===E.sceneOf(M.song,waiting).pats[0] &&
+          elapsed(0,patternAt(waiting),M.playSteps[0])>=lesson.change.s) {
+        heard.add(waiting); lesson.waiting=null;
+      }
+      lesson.ready=heard.size===2;
+    }
+    lesson.feedback=lesson.ready?done:hint;
+    if (lesson.change) {
+      const drum=spec.pads.find(o=>o.pad===lesson.change.n);
+      lesson.feedback=lesson.feedback.replaceAll('{step}',String(lesson.change.s+1))
+        .replaceAll('{drum}',()=>drum?padLabel(drum):'Drum');
+    }
     surface.lessonProgress(spec.guide.title,step,spec.guide.steps.length,lesson.ready,lesson.feedback);
     row([btn('lessonExit','Sections',endLesson,null,false,{icon:'left'}),
       btn('play',A.playing()?'Stop':'Play',()=>{
@@ -605,17 +629,25 @@ window.studioReady=(async () => {
       for (const i of [original,copy]) {
         if (i===null) continue;
         const active=sounding()===i;
-        const state=lesson.waiting===i?'Queued':active?'Playing':heard.has(i)?'Played':'';
-        surface.section('hear'+i,(i===original?'Original':'Copy')+' '+(i+1),()=>{
+        const state=lesson.waiting===i?(active?'Listening':'Queued'):heard.has(i)?'Played':active?'Playing':'';
+        surface.section('hear'+i,(i===original?'Original':lessonLinked()?'Repeat':'Copy')+' '+(i+1),()=>{
           lesson.waiting=i; hearSection(i);
         },active,score(M.song,i,active),active?M.playSteps:null,null,!listen,
           listen?state||'Tap to play':M.song.sections[i].bars+(M.song.sections[i].bars===1?' bar':' bars'));
       }
-      if (!listen && copy===null) row([btn('copy','Copy section',()=>{
-        if (lesson.copy!==null) return;
-        insertPart(M.song,original);
-        if (index()!==original) lesson.copy=index();
-      },null,false,{icon:'dup',primary:true})],44);
+      if (!listen && copy===null) {
+        const add=repeat=>{
+          if (lesson.copy!==null) return;
+          if (repeat) repeatSection(original);
+          else insertPart(M.song,original);
+          if (index()!==original) lesson.copy=index();
+        };
+        const choices=[btn('copy','Copy section',()=>add(false),null,false,{icon:'dup',primary:true})];
+        if (goal().linked) choices.push(btn('repeatSection','Repeat',()=>add(true),null,false,{icon:'link'}));
+        row(choices,44);
+      } else if (lessonLinked()) {
+        row([btn('unlinkPatterns','Unlink',()=>insertPart(M.song,copy,true),null,false,{icon:'dup'})],44);
+      }
     }
     const last=step+1===spec.guide.steps.length;
     surface.lessonFooter(lesson.feedback,ready,last,()=>{

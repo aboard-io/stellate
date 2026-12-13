@@ -46,7 +46,13 @@ Use up to four steps in order. **hit** checks for a drum hit inside its
 loop on a pad that can sound. **copy** waits for a new section with its
 own patterns. **vary** compares the drum hits in those two sections.
 **compare** waits for the player to launch both and for playback to reach
-each one. You can start at **copy** or finish after any step.
+the first changed step in each one. You can start at **copy** or finish after any step.
+
+Add a `linked` message to **copy** to offer **Repeat** and explain why
+the player needs to unlink the patterns before editing. In **vary**, use
+`late` when the section ends before the change. In the success message for
+**vary** and the text for **compare**, `{drum}` and `{step}` name the
+first difference using the pad label and step number shown to the player.
 
 Each step needs `ask` and `done`. Use `miss` to help someone who removes
 the last hit or makes the two patterns identical again. Each message can

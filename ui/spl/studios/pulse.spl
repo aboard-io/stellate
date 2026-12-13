@@ -21,7 +21,7 @@ let studio = {
   hints: {
     cycles: "Tap a row to edit. Amber shows the current step.",
     drums: "Tap a pad to hear it. Tap steps to place hits.",
-    start: "Add starts empty. Copy gives you new patterns with the same notes.",
+    start: "Add starts empty. Copy lets you vary. Repeat links edits.",
     song: "Copy a section, then change the weight of a hit."
   }
 }

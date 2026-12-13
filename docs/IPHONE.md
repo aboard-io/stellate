@@ -29,10 +29,13 @@ want to keep the draft exactly as it is.
 
 1. Pick a drum and tap a step. If you already have a rhythm, tap **Next**.
 2. Tap **Copy section**. The new section gets its own patterns. Changing
-   a drum hit here leaves the original alone. Both use the same mixer.
+   a drum hit here leaves the original alone. Try **Repeat** to share patterns
+   instead, then **Unlink** to make the second section independent.
 3. Add or remove a hit in the copy. If the patterns match again, the
    guide tells you immediately.
-4. Tap **Original** and **Copy**. Watch the play marker switch at the bar.
+4. Tap **Original**, wait for **Played**, then tap **Copy**. Listen for
+   the drum and step named in the lesson. Each marker waits until playback
+   reaches that step.
    **Finish** returns to Sections. Try **Earlier** to hear the variation first.
 
 **Skip** leaves the lesson and keeps your edits. **Undo** reverses each
