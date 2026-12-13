@@ -192,6 +192,10 @@ V.tutorialPointer=(x,y,size)=>{
 };
 // Listening studies use the transport as their clock. The footer's buttons
 // dispatch the very same actions a console player can type.
+V.studyTarget=(x,y,w,h,first)=>{
+  G.frame(x,y,w,h,'amber',2);
+  if (first && !K.drag) V.tutorialPointer(Math.round(x+w/2),Math.round(y+h/2),U.lo?.on?1:2);
+};
 V.studyStrip=()=>{
   const guide=window.S88App.studyGuide();
   if (!guide) return;
@@ -211,16 +215,23 @@ V.studyStrip=()=>{
     const last=guide.at===guide.total-1;
     const label=guide.progress<1?'SKIP':last?'FINISH':'NEXT';
     const nav=(/** @type {string} */ id,/** @type {string} */ title)=>({id,cmd:'console.line',args:{value:'lesson '+id},label:title});
+    /** @type {{id:string,cmd:string,args:CommandArgs,label:string}[]} */
     const controls=[nav('leave','LEAVE'),nav('again','HEAR'),nav('details','MORE')];
     if (guide.at) controls.splice(1,0,nav('back','BACK'));
-    const away=guide.track!==U.track;
-    const tries=away?[{cmd:'track.select',args:{t:guide.track},label:'RETURN',hint:'Return to the study track'}]:guide.actions;
+    const back=guide.track!==U.track?{cmd:'track.select',args:{t:guide.track}}
+      :guide.pattern!=null && guide.pattern!==V.patternIndex(U.track)?{cmd:'pattern.launch',args:{i:guide.pattern}}
+      :lo && guide.pad!=null && U.pad!==guide.pad?{cmd:'drum.pad',args:{pad:guide.pad,tap:true}}:null;
+    const away=!!back;
+    if (guide.wrong && guide.pattern!=null) controls.push({id:'undo',cmd:'edit.undo',args:{},label:'UNDO'});
+    const tries=back?[{...back,label:'RETURN',hint:'Return to the exercise'}]:guide.actions;
     const buttons=[...controls,...tries.map((a,i)=>({...a,id:'try'+i})),nav('next',label)];
     const widths=buttons.map(b=>Math.max(lo?28:74,G.tw(b.label,'small')+8));
     const space=w-widths.reduce((x,y)=>x+y,0);
     let bx=lo?0:space;
     const tw=(lo?w:bx)-12, font=lo?'small':'ui';
-    const message=away?'Choose Return to get back to this part.':guide.text;
+    const message=away && !guide.wrong
+      ? back.cmd==='drum.pad'?'Choose Return to select the highlighted drum.':'Choose Return to get back to this part.'
+      : guide.text;
     const lines=G.wrap(message,tw,font);
     if (!lo) K.elide('study.heading',6,y+20,tw,(guide.at+1)+'/'+guide.total+'   '+guide.title.toUpperCase(),'amber','small');
     K.elide('study.prompt1',6,y+(lo?11:37),tw,lines[0],guide.wrong?'amber':'white',font);

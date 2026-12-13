@@ -56,7 +56,8 @@ note.add notes=pulse(transpose(pitches(home, [0, 7]), -12), 2, 8, 2, 72)
 say "An organ answers between the plucks. Try following just the lower voice."
 
 step("An ending")
+# @explore pitch last 1
 note.add notes=[{s: 12, n: home - 12, l: 4, v: 80}]
 play("loop")
-say "Change the last note. Which ending feels settled?"
+say "Which ending feels settled?"
 say "Choose FINISH, then SAVE AS. Give your piece a name you will recognise in Files."

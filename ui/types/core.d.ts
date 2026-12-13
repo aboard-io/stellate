@@ -757,8 +757,10 @@ interface SplMetadata { title?: string; icon?: string; about?: string; author?: 
 type SplEditorMode = 'script' | 'design' | 'genre';
 type SplCommandCheck = (id: string, keys: string[]) => string | undefined;
 interface SplScope { block: string; names: string[]; funcs: string[]; words: string[]; knobs: string[]; imports: string[]; local: boolean }
+type StudyGoal = {kind:'pitch';count:number} | {kind:'time'} | {kind:'pad';pad:number};
 interface StudyAction { source:string;cmd:string;args:CommandArgs }
 interface S88SplApi {
+  studyGoal(source:string):StudyGoal|null;
   studyAction(source:string):StudyAction|null;
   tutorial(p:ReturnType<S88SplApi['parse']>,key?:string,has?:(id:string)=>boolean): {ok:true;value:HelpTutorial}|{ok:false;line:number;error:string}|null;
   scope(above: string): SplScope;

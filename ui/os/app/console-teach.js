@@ -19,7 +19,7 @@ const K = A.consoleParts; // (os/app/console.js: its words, its log, its session
 /** the lessons shipped with the screen: ui/spl/lessons/NAME.spl */
 const LESSONS = A.studies.map(s => s[0]);
 /** @typedef {{ name: string, label: string }} FollowUp */
-/** @typedef {{ title: string, src: string, play: string, actions: StudyAction[], view?:string, beats:number, track?:number, cue?:string, words?: string[] }} Step */
+/** @typedef {{ title: string, src: string, play: string, actions: StudyAction[], goal?:StudyGoal, view?:string, beats:number, track?:number, original?:Note[], pattern?:number, cue?:string, words?: string[] }} Step */
 /** the lesson under way: its steps, the one last run (-1: none yet), and the undo entry created by each step
  * @type {{ name: string, title: string, follow?: FollowUp, pre: string, steps: Step[], context: string[], contextAt?: number, at: number, marks: (HistoryEntry | null)[], promptAt: number, original: string, guided?:boolean, heard?:number, previous?:number, track?:number, mistake?:string, tried?:Set<StudyAction>, busy?:boolean } | null} */
 let L = null;
@@ -27,7 +27,7 @@ const links = (/** @type {[string, string][]} */ ls) => { if (K.links) K.links(l
 
 /** a lesson's text cut into what runs before the first step and its steps @param {string} name @param {string} text */
 const parse = (name, text) => {
-  let title = name.toUpperCase(); /** @type {string[]} */ const pre = []; /** @type {{ title: string, lines: string[], play: string, actions: StudyAction[], view?:string, beats:number }[]} */ const steps = [];
+  let title = name.toUpperCase(); /** @type {string[]} */ const pre = []; /** @type {{ title: string, lines: string[], play: string, actions: StudyAction[], goal?:StudyGoal, view?:string, beats:number }[]} */ const steps = [];
   /** @type {string[]} */ const context = [];
   /** @type {string|undefined} */ let defaultView;
   for (const raw of String(text).replace(/\r/g, '').split('\n')) {
@@ -40,6 +40,11 @@ const parse = (name, text) => {
     if (view) { if (st) st.view=view[1]; else defaultView=view[1]; continue; }
     const hint=/^# @beats (\d+)$/.exec(raw);
     if (st && hint) { st.beats=Math.max(1,Number(hint[1])); continue; }
+    const explore=/^# @explore (.+)$/.exec(raw);
+    if (st && explore) {
+      st.goal=window.S88Spl.studyGoal(explore[1]) || undefined;
+      continue;
+    }
     const action=/^# @try (.+)$/.exec(raw);
     if (st && action) {
       const item=window.S88Spl.studyAction(action[1]);
@@ -51,7 +56,7 @@ const parse = (name, text) => {
   }
   const tag = /^# @course ([a-z][a-z0-9-]*) ([A-Z]{2,8})$/m.exec(text);
   const follow = tag && A.courses().includes(tag[1]) ? { name: tag[1], label: tag[2] } : undefined;
-  return { name, title, follow, context, pre: pre.join('\n'), steps: steps.map(s => ({ title: s.title, actions:s.actions, view:s.view, beats:s.beats, src: s.lines.join('\n'), play: s.play })) };
+  return { name, title, follow, context, pre: pre.join('\n'), steps: steps.map(s => ({ title: s.title, actions:s.actions, goal:s.goal, view:s.view, beats:s.beats, src: s.lines.join('\n'), play: s.play })) };
 };
 const fetchLesson = async (/** @type {string} */ name) => { const t = await window.S88L.fetchText('spl/lessons/' + name + '.spl'); return typeof t === 'string' ? parse(name, t) : null; };
 const looping = () => !!C.describe('transport.loop').on;
@@ -84,6 +89,12 @@ const runStep = async i => {
   l.marks[i] = entry; l.at = i; st.cue=r.out[0]; st.words = r.out.slice();
   for (const action of st.actions) {
     const hint='Try '+action.source;
+    K.out(hint); st.words.push(hint);
+  }
+  if (st.goal) {
+    st.pattern=A.patternIndex(U.track);
+    st.original=A.pattern().notes.map(n=>({...n}));
+    const hint=exercisePrompt(st.goal);
     K.out(hint); st.words.push(hint);
   }
   st.track=U.track; l.track=U.track; l.heard=0; l.previous=undefined; l.mistake=''; l.tried=new Set();
@@ -125,6 +136,8 @@ function focusStudy() {
   const video=st.view==='picture' || st.actions.some(a=>a.cmd.startsWith('paint.')), steps=st.view==='steps' || st.actions.some(a=>a.cmd.startsWith('step.'));
   if (st.track!=null && M.song.tracks[st.track] && U.track!==st.track) C.exec('track.select',{t:st.track});
   if (U.console.open && !U.lo?.on) C.exec('console.open',{});
+  if (st.goal?.kind==='pad') U.pad=st.goal.pad;
+  if (st.goal) U.roll.fold=0;
   U.roll.tool=0; U.roll.xs=0; U.roll.zx=0;
   if (C.when('notes.view',{v:steps?1:0})) C.exec('notes.view',{v:steps?1:0});
   const lane=st.actions.find(a=>a.cmd==='lane.set');
@@ -134,7 +147,8 @@ function focusStudy() {
     if (video) C.exec('lo.card',{card:'vid'});
     else C.exec('lo.tab',{tab:'notes'});
     C.exec('lo.view',{page:video?'vid':'notes',v:video?'pic':steps?'steps':'grid'});
-    if (steps) C.exec('lo.tool',{value:1});
+    if (st.goal?.kind==='pad') C.exec('lo.tool',{value:0});
+    else if (steps) C.exec('lo.tool',{value:1});
   } else if (C.get(video?'go.vid':'go.notes')) C.exec(video?'go.vid':'go.notes',{});
 }
 // Only count steps reported by the audio transport. A paused transport
@@ -191,13 +205,67 @@ function present(/** @type {StudyAction} */ action) {
     default: return button(C.labelOf(cmd,a),'to try it');
   }
 }
+/** @param {StudyGoal} goal */
+function exercisePrompt(goal,visual=false) {
+  if (goal.kind==='time') return visual?'Drag the last note left or right. Keep its pitch.':'Move the last note earlier or later. Keep its pitch.';
+  if (goal.kind==='pad') {
+    const pad=M.song.tracks[U.track].kit?.[goal.pad]?.name || 'pad '+(goal.pad+1);
+    return visual?(U.lo?.on?'Tap ':'Click ')+'a lit '+pad+' step, then an empty step in the same row.':'Move one '+pad+' hit. Keep the other drums in place.';
+  }
+  const end=goal.count===1?'note':(goal.count===2?'two':goal.count)+' notes';
+  return visual?'Drag the last '+end+' up or down. Keep the rhythm.':'Change the pitch of the last '+end+'. Keep the rhythm.';
+}
+
+// Re-read the actual notes after every edit, including Undo, a console edit
+// and a return from another display. Array order is not musical order.
+/** @param {StudyGoal} goal @param {Note[]} original @param {Note[]} notes */
+function exercise(goal,original,notes) {
+  const start=window.S88Edits.noteStart;
+  const prompt=exercisePrompt(goal,true);
+  const state=(/** @type {number} */ progress,/** @type {string} */ text,/** @type {number[]} */ targets=[],wrong=false)=>({progress,text,targets,wrong});
+  const retry=(/** @type {string} */ text)=>state(0,text,[],true);
+  const shape=(/** @type {Note} */ n)=>[n.s,n.o||0,n.l??1,n.n].join('/');
+  const same=(/** @type {Note[]} */ a,/** @type {Note[]} */ b)=>a.map(shape).sort().join(',')===b.map(shape).sort().join(',');
+  if (goal.kind==='pad') {
+    const other=(/** @type {Note} */ n)=>n.n!==goal.pad;
+    if (!same(original.filter(other),notes.filter(other))) return retry('Another drum changed. Undo that edit and keep its rhythm.');
+    const before=original.filter(n=>!other(n)), hits=notes.filter(n=>!other(n));
+    const removed=before.filter(n=>!hits.some(h=>start(h)===start(n)));
+    const added=hits.filter(n=>!before.some(h=>start(h)===start(n)));
+    if (hits.length!==before.length-removed.length+added.length || new Set(hits.map(start)).size!==hits.length)
+      return retry('Two hits share a step. Undo and choose an empty step.');
+    if (removed.length>1 || added.length>1) return retry('More than one hit changed. Undo the extra change.');
+    const targets=notes.flatMap((n,i)=>!other(n) && !added.includes(n)?[i]:[]);
+    if (!added.length && !removed.length) return state(0,prompt,targets);
+    if (!added.length) return state(.5,'Now choose a different empty step in the same row.');
+    if (!removed.length) return state(.5,'Now remove one of the original hits in this row.',targets);
+    return state(1,'One hit moved. How does the pulse feel against the other drums?');
+  }
+  const sorted=(/** @type {Note[]} */ ns)=>ns.slice().sort((a,b)=>start(a)-start(b) || a.n-b.n);
+  const a=sorted(original), b=sorted(notes), count=goal.kind==='pitch'?goal.count:1;
+  if (a.length<count) return retry('There are too few notes for this exercise. Go back and try again.');
+  if (b.length!==a.length) return retry(b.length<a.length?'A note disappeared. Undo, then drag from its middle.':'That added a note. Undo, then drag an existing note.');
+  if (goal.kind==='time') {
+    const end=a[a.length-1];
+    const i=notes.findIndex((n,i)=>n.n===end.n && n.l===end.l && same(a.slice(0,-1),notes.filter((_,j)=>i!==j)));
+    if (i<0) return retry('Keep the pitches and lengths. Undo and drag the last note sideways.');
+    return start(notes[i])===start(end)?state(0,prompt,[i]):state(1,'The timing changed. Where do you hear the echo answer now?');
+  }
+  if (a.some((n,i)=>n.s!==b[i].s || (n.o||0)!==(b[i].o||0) || n.l!==b[i].l))
+    return retry('The rhythm changed. Undo and drag straight up or down.');
+  if (!same(a.slice(0,-count),b.slice(0,-count))) return retry('An earlier note changed. Undo and try the ending.');
+  const remaining=b.flatMap((n,i)=>i>=a.length-count && n.n===a[i].n?[notes.indexOf(n)]:[]);
+  if (remaining.length===count) return state(0,prompt,remaining);
+  if (remaining.length) return state(1-remaining.length/count,remaining.length===1?'One left. Drag the highlighted note up or down.':remaining.length+' left. Change the highlighted pitches.',remaining);
+  return state(1,'The rhythm stayed the same. How does the new ending feel?');
+}
 A.studyVisible=()=>!!L?.guided && L.at>=0 && (U.lo?.on
   ? !U.lo.sheet && (U.lo.tab==='notes' || (U.lo.tab==='more' && U.lo.card==='vid'))
   : !U.console.open && (U.page==='notes' || U.page==='vid'));
 A.studyGuide=()=>{
   const l=L, st=l?.steps[l.at];
   if (!l || !st || !A.studyVisible()) return null;
-  const progress=Math.min(1,(l.heard || 0)/(4*st.beats));
+  let progress=Math.min(1,(l.heard || 0)/(4*st.beats));
   const cue=st.cue || st.title, actions=st.actions.map(present);
   const keys=/** @type {Set<number>} */ (new Set());
   const pending=actions.filter((_,i)=>!l.tried?.has(st.actions[i]));
@@ -215,8 +283,15 @@ A.studyGuide=()=>{
       text=keys.size?[chord,Array.from(keys).sort((a,b)=>a-b).map(n=>M.noteName(n)).join('  ')].filter(Boolean).join('   '):'Rest';
     }
   }
+  const pattern=st.pattern, pad=st.goal?.kind==='pad'?st.goal.pad:undefined;
+  const task=st.goal && st.original && U.track===st.track && A.patternIndex(U.track)===pattern
+    ? exercise(st.goal,st.original,A.pattern().notes) : null;
+  if (task) {
+    if (progress===1 || task.progress || task.wrong) text=task.text;
+    progress=task.progress;
+  } else if (st.goal) progress=0;
   text=l.mistake || text;
-  return {text,keys,actions,progress,at:l.at,total:l.steps.length,title:st.title,busy:!!l.busy,wrong:!!l.mistake,track:l.track};
+  return {text,keys,actions,progress,pattern,pad,targets:task?.targets || [],at:l.at,total:l.steps.length,title:st.title,busy:!!l.busy,wrong:!!l.mistake || !!task?.wrong,track:l.track};
 };
 C.watchers.push((id,args)=>{
   const l=L, st=l?.steps[l.at];

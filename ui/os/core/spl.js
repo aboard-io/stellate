@@ -946,6 +946,16 @@
     return hint ? 'NO ' + m[1] + ' ' + m[2] + '. Did you mean ' + hint + '?' : message;
   }
 
+  // An open exercise describes what may change, without supplying an answer.
+  /** @type {S88SplApi['studyGoal']} */
+  function studyGoal(source) {
+    const pitch=/^pitch last ([1-9]\d?)$/.exec(source);
+    if (pitch) return {kind:'pitch',count:Number(pitch[1])};
+    if (source==='time last 1') return {kind:'time'};
+    const pad=/^move pad ([0-7])$/.exec(source);
+    return pad?{kind:'pad',pad:Number(pad[1])}:null;
+  }
+
   // A study suggests a single action. Parse its arguments without running
   // anything. Only these reversible controls may appear on the guide.
   /** @type {S88SplApi['studyAction']} */
@@ -1072,5 +1082,5 @@
     return info;
   }
 
-  window.S88Spl = { scope, nextIndent, nearby, metadata, studyAction, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  window.S88Spl = { scope, nextIndent, nearby, metadata, studyAction, studyGoal, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
 })();

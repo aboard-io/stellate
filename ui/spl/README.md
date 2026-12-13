@@ -429,6 +429,16 @@ Put `# @view picture` above the first step to follow a picture throughout a stud
 
 Step actions open Steps automatically. Use `# @view steps` to show it during listening alone. The progress bar follows playback for four beats by default. Set `# @beats 8` inside a step for a longer comparison. The bar measures listening time. Players can try an edit or move on. Test both `lesson acid` and `lesson acid guided`.
 
+**Give the player a choice.** Place one `# @explore` line inside a step. The guide remembers the notes after the step runs. It checks the player's edits against those notes, so Undo and Redo update progress too. The first `say` gives a listening cue. After the first pass the guide describes the gesture. Skip stays available until the edit is complete.
+
+| What the player chooses | SPL | Example |
+|---|---|---|
+| Pitches for the final two notes, keeping their rhythm | `# @explore pitch last 2` | [Three against two](lessons/three.spl) |
+| When the final note starts, keeping its pitch and length | `# @explore time last 1` | [The space after a note](lessons/echo.spl) |
+| Which hit to move on the first pad and where it lands | `# @explore move pad 0` | [The missing beat](lessons/space.spl) |
+
+Pitch exercises count notes in time order. Use a single melodic line with distinct starts. Drum pads count from zero. Players can remove the original hit or place the new one first.
+
 A study can lead straight to a longer course. Add one line such as `# @course counterpoint FUX`. The first word after the tag names a file in [courses](courses). The second is a button label of two to eight uppercase letters. Choose **Finish** in [Two Voices](lessons/voices.spl), then **Fux**. The console saves a new copy in Files before opening the course. If the save fails or the song changes during the save, your piece stays open. Check Files before choosing **Retry**.
 
 For an optional listening note, add a short paragraph per `# @listen` line under the study description. Name the work or experiment, tell the player what to listen for, and explain how your piece differs. Link to the source in [Listening beside the score](../../docs/LISTENING.md). Check **Context** and **Step** while the example loops.

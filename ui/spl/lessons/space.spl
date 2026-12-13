@@ -22,6 +22,6 @@ say "The missing kick now lands halfway between two and three. Keep your foot st
 say "An accent away from the expected beat can create syncopation."
 
 step("An anchor")
+# @explore move pad 0
 note.add notes=[{s: 4, n: 2, l: 1, v: 90}, {s: 12, n: 2, l: 1, v: 90}]
 say "Clap on two and four. Is the offbeat kick easier to place now?"
-say "Move one kick in Notes. Leave the claps where they are. What happens to the pulse?"

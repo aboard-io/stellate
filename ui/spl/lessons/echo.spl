@@ -28,6 +28,6 @@ say "Choose CHIP to find FEEDBACK in the two write lines."
 # @try insert.param t=2 slot=0 k=1 value=0
 
 step("A different rhythm")
+# @explore time last 1
 turn_on(2, 0, "TIME", 15)
 say "The echo now waits three sixteenths. Tap four even beats against it."
-say "Choose SHOW. Move the second note until a repeat seems to answer it."

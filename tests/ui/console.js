@@ -507,6 +507,76 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(M.song, start);
     } finally { C.exec('transport.stop', {}); A.consoleReset(); A.setSong(start); H.frames(1); }
   };
+  T['console: guided open edits follow actual drags, taps and undo on both displays'] = async () => {
+    const start=V.clone(M.song), lo=U.lo.on, paint=V.studyTarget;
+    const guide=()=>A.studyGuide(), progress=()=>guide().progress;
+    const last=async name=>{
+      await run('lesson '+name+' guided');
+      for(let i=1;i<A.lesson().steps;i++) { await run('lesson next'); assert.strictEqual(A.lesson().at,i); }
+      H.frames(2); assert.strictEqual(progress(),0);
+    };
+    let target;
+    V.studyTarget=(x,y,w,h,first)=>{ if(first) target=[x+w/2,y+h/2,h]; paint(x,y,w,h,first); };
+    try {
+      const parse=window.S88Spl.studyGoal;
+      assert(!parse('pitch last 0') && !parse('move pad 8') && !parse('pitch last here.track'));
+      for (const on of [0,1]) {
+        const opts=on?{pointerType:'touch',pointerId:2,isPrimary:true}:{};
+        C.exec('view.lores',{on});
+        const drag=(dx,dy)=>{
+          target=null; H.frames(1); assert(target,'a visible note to drag');
+          const [x,y,h]=target;
+          H.drag(x,y,x+dx,y+dy*h,6,opts);
+        };
+        await last('one');
+        C.exec('note.edit',{i:0,n:A.pattern().notes[0].n+1}); H.frames(1);
+        assert(guide().wrong && H.hit('study.undo'));
+        H.clickId('study.undo'); H.frames(1);
+        assert(!guide().wrong && !progress());
+        drag(0,-1); assert.strictEqual(progress(),1,'one on '+on);
+        await run('lesson details'); await run('lesson focus'); assert.strictEqual(progress(),1);
+        await run('lesson stop');
+        await last('three');
+        C.exec('note.edit',{i:guide().targets[0],s:11}); H.frames(1);
+        assert(guide().wrong && guide().text.includes('rhythm'));
+        H.clickId('study.undo',opts); H.frames(1);
+        const timing=()=>A.pattern().notes.map(n=>[n.s,n.o,n.l]), before=timing();
+        drag(0,-1); assert.strictEqual(progress(),.5,'first triplet on '+on);
+        drag(0,-1); assert.strictEqual(progress(),1,'second triplet on '+on);
+        assert.deepStrictEqual(timing(),before);
+        C.exec('edit.undo'); assert.strictEqual(progress(),.5,'triplet undo '+on);
+        C.exec('edit.redo'); assert.strictEqual(progress(),1);
+        await run('lesson stop');
+        await last('echo');
+        C.exec('note.remove',{i:guide().targets[0]}); H.frames(1);
+        assert(guide().wrong && guide().text.includes('disappeared'));
+        H.clickId('study.undo',opts); H.frames(1);
+        drag(on?36:90,0); assert.strictEqual(progress(),1,'echo on '+on);
+        await run('lesson stop');
+        await last('space');
+        const hit=s=>{
+          if(on) H.clickId('lo.n.st'+s,opts);
+          else { const g=H.hit('dg.grid'); H.click(g.x+(s+.5)*g.w/16,g.y+g.h/16); }
+          H.frames(1);
+        };
+        hit(3); assert.strictEqual(progress(),.5,'space '+on+' '+guide().text);
+        hit(0); assert.strictEqual(progress(),1);
+        C.exec('drum.hit',{s:4,pad:2}); assert(guide().wrong && !progress());
+        lints('wrong pad '+on); H.clickId('study.undo',opts); H.frames(1);
+        assert.strictEqual(progress(),1);
+        if (on) {
+          assert.strictEqual(H.hit('study.try0').cmd,'drum.pad');
+          H.clickId('study.try0',opts); H.frames(1); assert.strictEqual(U.pad,0);
+        }
+        hit(3); assert.strictEqual(progress(),.5,'space '+on+' '+guide().text);
+        hit(0); assert.strictEqual(progress(),0);
+        await run('lesson stop');
+      }
+    } finally {
+      V.studyTarget=paint; C.exec('transport.stop'); A.consoleReset(); U.console.open=0; K.edit=null;
+      C.exec('view.lores',{on:lo}); A.setSong(start); H.frames(1);
+    }
+  };
   T['console: guided chords follow the written keys through the rest and the next chord'] = async () => {
     const start=V.clone(M.song), play=A.playStep;
     A.consoleReset();

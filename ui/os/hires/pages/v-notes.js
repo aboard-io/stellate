@@ -468,6 +468,7 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
     if (nt.g) G.fill(x - 3, y + nh / 2 - 1, 4, 2, 'glide');
     if (nt.a) G.fill(x + nw - 4, y + 1, 3, 3, 'accent');
     if (nt.r > 1) for (let k = 1; k < nt.r; ++k) G.fill(x + nw * k / nt.r, y + 1, 1, nh - 2, 'black');
+    if (study?.targets.includes(i)) V.studyTarget(x-1,y-1,nw+2,nh+2,study.targets[0]===i);
     if (nt.p < 100) for (let k = 2; k < nw - 2; k += 4) G.fill(x + k, y + nh - 2, 2, 1, 'black');
   });
   // the SUBs: rows from the highest note to the lowest it holds
@@ -572,6 +573,7 @@ function drumGrid(tr, p, x0, y0, w, h, xs, vis) {
   const panel = window.S88App.scriptPanel();
   const gn = panel ? panel.ghosts : p.mangles.some(m => m.on) ? ghostNotes(U.track, V.patternIndex(U.track)) : null;
   if (gn) for (const nt of gn) { if (nt.n < 0 || nt.n > 7 || nt.s >= p.len || (p.subs || []).some(u => (u.sel || 0) !== 0 && E.subInside(u, nt))) continue; G.frame(Math.round(gx + nt.s * sw + 3), Math.round(y0 + nt.n * rh + 3), Math.max(2, Math.round(sw - 5)), Math.max(2, Math.round(rh - 6)), panel ? 'amber' : col + 'l'); }
+  const targets=window.S88App.studyGuide()?.targets;
   p.notes.forEach((nt, i) => {
     const r = nt.n; if (r < 0 || r > 7 || nt.s >= p.len) return;
     const x = gx + nt.s * sw + 2, y = y0 + r * rh + 2, cw = sw - 3, ch = rh - 4, vv = nt.v / 127, on = selected.has(i);
@@ -579,6 +581,7 @@ function drumGrid(tr, p, x0, y0, w, h, xs, vis) {
     G.fill(x, y, cw, 1, 'white'); G.frame(x, y, cw, ch, on ? 'white' : 'black'); if (on) G.frame(x - 1, y - 1, cw + 2, ch + 2, 'black');
     if (panel?.removed.has(i)) G.fill(x, y + Math.floor(ch / 2), cw, 2, 'rec');
     G.fill(x + 2, y + ch - 3, Math.max(1, (cw - 4) * vv), 2, 'black');
+    if (targets?.includes(i)) V.studyTarget(x,y,cw,ch,false);
     if (nt.r > 1) for (let k = 1; k < nt.r; ++k) G.fill(x + cw * k / nt.r, y + 2, 1, ch - 4, 'black');
   });
   const guide=window.S88App.courseGuide();

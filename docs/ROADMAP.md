@@ -8,7 +8,7 @@
 - [x] Show all 68 listening steps on both displays. [Acid](../ui/spl/lessons/acid.spl) uses one SPL action for the console, mouse and touch. Check the wrong step, Undo and returning from More.
 - [x] Use the same SPL action for pitch, decay, damping, effect controls and picture timing. Check nine suggestions against the console and Undo on both displays.
 - [x] Light the keys in guided note rolls. Read the current chord, pitches and rests from the edited pattern in [Home and Away](../ui/spl/lessons/home.spl).
-- [ ] Guide open-ended tasks on the grid, including the last note in One, the kick in Space and the high triplets in Three. Leave the player free to choose pitches and timing.
+- [x] Guide open-ended edits on both grids using [SPL](../ui/spl/README.md). Check the last pitch in One, both triplets in Three, a kick in Space and the answer in Echo. Follow Undo, Redo and the player's choice of pitch or timing.
 
 - [x] Give Counterpoint an [exercise map](COUNTERPOINT.md#choose-an-exercise). Open any phase and melody by touch, pointer or console. Track 36 separate passes, keep drafts across jumps and show the current row on a phone.
 - [x] Connect four studies to longer courses through SPL. [Two Voices leads to Fux](COUNTERPOINT.md), Ground Bass to Bass, Home and Away to Harmony, and Three Against Two to Drums. Check failed writes, edits during saving, reopening copies and the first mark on touch.

@@ -72,13 +72,13 @@ function drums(r) {
   LO.pick('lo.n.tool', f.x, y1, x + w - f.x, 26, { cmd:'lo.tool', showIcon:true, fmt:i=>i===2 ? 'ALL' : i===3 ? 'LEVEL' : DTOOLS[i] });
   // the eight pads: a tap plays one and chooses it (MUTE or SOLO chosen above: a tap mutes or solos it). A pad silent
   // now is dimmed, a muted one marked, a soloed one lit amber at its foot
-  const guide=window.S88App.courseGuide();
+  const guide=window.S88App.courseGuide(), study=window.S88App.studyGuide();
   const y2 = y1 + 28, cs = K.cols(x, w, Array(8).fill('1fr'), 2);
   for (let k = 0; k < 8; ++k) {
     const on = U.pad === k, act = M.activity && M.activity[t] ? M.activity[t][k] || 0 : 0, off = V.padOff(tr, k);
     const pa = /** @type {[string, CommandArgs]} */ (padTool === 'MUTE' ? ['pad.mute', { t, pad: k }] : padTool === 'SOLO' ? ['pad.solo', { t, pad: k }] : ['drum.pad', { pad: k, tap: true }]);
     LO.btn('lo.n.pad' + k, cs[k][0], y2, cs[k][1], 28, { cmd: pa[0], args: pa[1], label: '', icon: null, on, col, ink: 'ink', face: off && !on ? 'g9' : null });
-    if (guide?.pad===k) G.frame(cs[k][0],y2,cs[k][1],28,'amber');
+    if (guide?.pad===k || study?.pad===k) G.frame(cs[k][0],y2,cs[k][1],28,'amber');
     // (its name on two lines, the first word over the rest; a muted pad has the mark in place of the second line)
     const muted = V.padBit(tr, 'padMute', k);
     if (act > 0.3) G.fill(cs[k][0] + 3, y2 + 2, cs[k][1] - 6, 2, 'rec');
@@ -87,7 +87,7 @@ function drums(r) {
     LO.name2('lo.n.padl' + k, cs[k][0] + 1, y2 + 8, cs[k][1] - 2, V.padShort(tr, k), off ? 'g7' : on ? 'ink' : 'g3', { one: muted });
   }
   // the sixteen steps of the pad: two rows of eight
-  const guided=window.S88App.studyVisible() || (U.course.shown && window.S88App.courseOverlay());
+  const guided=study || (U.course.shown && window.S88App.courseOverlay());
   const y3 = y2 + 31, sh = guided?26:30;
   for (let j = 0; j < 16; ++j) {
     const s = s0 + j, row = j >> 3, c = cs[j & 7], y = y3 + row * (sh + 2), id = 'lo.n.st' + j;
@@ -98,6 +98,7 @@ function drums(r) {
     if (hit && hit.a) G.icon('noteAccent', c[0] + c[1] - 15, y + 3, 'ink');
     if (hit) G.fill(c[0] + 3, y + sh - 10, Math.round((c[1] - 6) * (hit.v || 100) / 127), 2, 'ink'); // (its loudness)
     K.label(id + '.n', c[0] + 4, y + 9, c[1] - 8, String(s + 1), hit ? 'ink' : 'g6', 'small');
+    if (study?.targets.includes(hi)) V.studyTarget(c[0],y,c[1],sh,false);
     if (guide?.at===s && guide.pad===U.pad) G.frame(c[0],y,c[1],sh,'amber',2);
     if (s === now) G.frame(c[0] + 1, y + 1, c[1] - 2, sh - 2, K.PLAYHEAD, 2);
     if ((pat.subs || []).some(u => s >= u.s && s < u.s + u.len)) G.fill(c[0] + 2, y + 2, c[1] - 4, 2, 'amber'); // (in a SUB)
@@ -221,6 +222,7 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
     const nx = gx + (noteStart(nt) - s0) * cw, ny = rowY(i);
     G.fill(nx + 1, ny + 1, Math.max(2, nt.l * cw - 2), rh - 2, U.roll.sel.includes(k) ? 'white' : col);
     if (rh>=7) G.frame(nx + 1, ny + 1, Math.max(2, nt.l * cw - 2), rh - 2, 'black');
+    if (study && study.targets.includes(k)) V.studyTarget(nx,ny,nt.l*cw,rh,study.targets[0]===k);
     const sy = words ? W.label(ctx, k) : ''; if (sy && nt.l * cw >= 12 && rh >= 9) G.text(nx + 3, ny + rh / 2, G.fit(sy, nt.l * cw - 5, 'small'), U.roll.sel.includes(k) ? 'ink' : 'white', 'small'); // (its syllable)
   });
   // the SUBs: amber frames, from the highest row they hold to the lowest

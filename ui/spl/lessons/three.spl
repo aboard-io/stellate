@@ -37,8 +37,8 @@ say "Tap both hands together, then right, left, right. Repeat slowly."
 say "Where do the hands meet again?"
 
 step("Melody")
+# @explore pitch last 2
 pattern.clear
 let tune = melody([67, 69, 72, 71, 69, 67, 64, 67, 69, 67, none, 64], thirds)
 note.add notes=score(tune, beats(0, 1), 78)
 say "Keep tapping the threes. Can you carry the high part through its silence?"
-say "Write a new ending. Drag the last two high notes up or down in Notes to keep the triplet timing."

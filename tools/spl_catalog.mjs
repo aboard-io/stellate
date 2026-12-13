@@ -176,6 +176,13 @@ for (const path of programs) {
     else tutorials.push(t.value);
   }
   if (kind === 'lessons') {
+    let step=false, goal=false;
+    for (const line of source.split(/\r?\n/)) {
+      if (/^step\("/.test(line)) { step=true; goal=false; }
+      if (!/^# @explore\b/.test(line)) continue;
+      if (!step || goal || !ctx.window.S88Spl.studyGoal(line.replace(/^# @explore /,''))) fail('Expected one valid # @explore inside a step: '+line);
+      goal=true;
+    }
     for (const m of source.matchAll(/^# @try (.+)$/gm))
       if (!ctx.window.S88Spl.studyAction(m[1])) fail('Invalid study action '+m[1]);
     const title = /^lesson\("([^"\n]+)"\)/m.exec(source)?.[1];
