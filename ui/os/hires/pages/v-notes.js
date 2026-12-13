@@ -855,8 +855,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
   const col = G.TRACK[U.track % 8];
   G.clip(gx0, gy, gw, gh);
   for (let st = 0; st <= p.len; ++st) G.fill(gx + st * sw, gy, 1, gh, st % 4 === 0 ? 'wellLine2' : 'wellLine');
-  const ps = V.playStep(U.track);
-  if (ps != null) G.fill(gx + ps * sw, gy, 2, gh, 'play');
+  const ps = window.S88App.laneStep(U.track,p.lanes[j]);
   const bar = (/** @type {number} */ st, /** @type {number} */ v, /** @type {Colour} */ c2) => G.fill(gx + st * sw + 2, Math.round(gy + gh - (gh - 4) * v / 127), Math.max(1, sw - 3), Math.round((gh - 4) * v / 127), c2);
   if (j < 0) { const chosen = new Set(selIdx), rel = j === -2; for (let st = 0; st < p.len; ++st) { const ns = p.notes.filter((n, i) => n.s === st && (selIdx.length ? chosen.has(i) : !V.drum() || n.n === U.pad)); if (ns.length) bar(st, Math.max(...ns.map(n => rel ? (n.rv == null ? 64 : n.rv) : /** @type {number} */ (n.v))), rel ? (selIdx.length ? 't3' : 'g6') : selIdx.length ? col + 'l' : col); } }
   else {
@@ -864,6 +863,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     l.vals.forEach((v, st) => { if (v >= 0) bar(st, v, l.on === 0 ? 'g6' : l.shape && l.shape!=='STEP' ? 't3d' : 't3'); });
     K.laneCurve(window.S88App.notesParts,l,gx,gy+2,sw,gh-2);
   }
+  K.laneCursor(gx,gy,sw,gh,ps);
   if (U.roll.lline) { const [a, b, c2, d2] = U.roll.lline; G.line(a, b, c2, d2, 'white', 1); }
   G.unclip();
   const stepAt = (/** @type {number} */ mx) => clamp(Math.floor((mx - gx) / sw), 0, p.len - 1), valAt = (/** @type {number} */ my) => clamp(Math.round((gy + gh - my) / gh * 127), 0, 127);

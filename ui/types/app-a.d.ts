@@ -784,6 +784,7 @@ interface S88AppApi {
   patternIndex(t:number): number;
   pattern(): Pattern;
   playStep(t: number): number | null;
+  laneStep(t:number,lane?:Lane):number|null;
   playing(): boolean;
   playingScene(): number;
   presetOps(cx: PresetContext, rec: PickRec): Op[];

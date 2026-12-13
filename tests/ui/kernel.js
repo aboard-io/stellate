@@ -539,6 +539,27 @@ module.exports = (H, assert) => {
       assert.strictEqual(U.roll.lane,0);
     } finally { K.menu=null; V.setSong(before); V.selectTrack(t); U.roll.lane=lane; H.frames(1); }
   };
+  T['notes: lane position follows the pattern pass and holds the final written step'] = () => {
+    const A=window.S88App, play=A.playStep,state=M.trackState;
+    const lane={vals:[0,45,-1,87,-1],play:'LOOP'};
+    let step=0;
+    try {
+      M.trackState=[{pass:0}]; A.playStep=()=>step;
+      const read=pass=>{M.trackState[0].pass=pass;return lane.vals.map((_,i)=>{step=i;return A.laneStep(0,lane);});};
+      assert.deepStrictEqual(read(1),[0,1,2,3,4]);
+      lane.play='PINGPONG';
+      assert.deepStrictEqual(read(0),[0,1,2,3,4]);
+      assert.deepStrictEqual(read(1),[4,3,2,1,0]);
+      assert.deepStrictEqual(read(2),[0,1,2,3,4]);
+      lane.play='ONCE';
+      assert.deepStrictEqual(read(0),[0,1,2,3,4]);
+      assert.deepStrictEqual(read(2),[3,3,3,3,3]);
+      lane.vals.fill(-1); assert.strictEqual(A.laneStep(0,lane),null);
+      lane.play='LOOP';lane.on=0;assert.strictEqual(A.laneStep(0,lane),null);
+      assert.strictEqual(A.laneStep(0),step);
+      step=null;lane.on=1;assert.strictEqual(A.laneStep(0,lane),null);
+    } finally { A.playStep=play; M.trackState=state; }
+  };
   T['notes: lanes: add one, draw it, a line, randomize (seeded) and humanize, velocity too; undo'] = async () => {
     H.page('notes'); const p = () => V.pattern(), n0 = p().lanes.length;
     C.exec('lane.add', { dst: 'CUTOFF' }); assert.strictEqual(p().lanes.length, n0 + 1); const j = n0;

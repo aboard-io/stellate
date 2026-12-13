@@ -100,6 +100,19 @@ function pasteProblem(/** @type {CommandCtx} */ c) {
 }
 // ======================================================================= lanes and the mangles: helpers
 const PLAY = ['LOOP', 'ONCE', 'PINGPONG'];
+// Follow Song3::laneValue. Reversing a lane repeats the endpoint on
+// the turn. Once holds the last written value even after blank steps.
+A.laneStep=(t,lane)=>{
+  const step=A.playStep(t);
+  if (step==null || !lane) return step;
+  const n=lane.vals.length, pass=M.trackState?.[t]?.pass ?? 0;
+  if (!n || lane.on===0) return null;
+  if (lane.play==='ONCE' && pass>0) {
+    for (let i=n-1;i>=0;i--) if (lane.vals[i]>=0) return i;
+    return null;
+  }
+  return lane.play==='PINGPONG' && (pass&1) ? n-1-step%n : step%n;
+};
 // how a lane moves between its steps (spec "Lane shapes"; the engine's laneShaped, Song3.cpp): its value at x (0..1)
 // through a step whose held level is cur, prev the one before, next and next2 the two after; k the intensity 0..100
 const SHAPES = ['STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'];
@@ -378,8 +391,8 @@ C.defs('notes', [
   { id: 'lane.remove', args: { j: 'int' }, label: 'REMOVE THE LANE', icon: 'trash', when: (c, a) => !!c.pat.lanes[a.j], tip: 'Remove this lane', gen: laneArgs, run: (c, a) => { U.roll.lane = -1; return [O.remove(LP(c), a.j)]; } },
   { id: 'lane.dst', args: { dst: 'str', j: 'int' }, label: 'LANE MOVES', noIcon: 'a choice', when: (c, a) => !!c.pat.lanes[a.j], tip: 'What the lane moves', gen: (c, r) => { const x = laneArgs(c, r); if (!x) return null; const d = laneDsts(c); return Object.assign(x, { dst: d[rnd(r, d.length)] }); },
     run: (c, a) => c.pat.lanes[a.j].dst === a.dst ? [] : [O.set(LP(c).concat(a.j, 'dst'), a.dst)] },
-  { id: 'lane.play', args: { j: 'int', v: 'int' }, label: 'LANE PLAYS', noIcon: 'its label', short: (c, a) => ['LOOP', 'ONCE', 'PING-PONG'][a.v], on: (c, a) => !!c.pat.lanes[a.j] && c.pat.lanes[a.j].play === PLAY[a.v], when: (c, a) => !!c.pat.lanes[a.j],
-    tip: (c, a) => ['Play the lane every pass', 'Play the lane once, then hold', 'Play the lane forward, then back'][a.v], gen: (c, r) => { const x = laneArgs(c, r); return x ? Object.assign(x, { v: rnd(r, 3) }) : null; },
+  { id: 'lane.play', args: { j: 'int', v: 'int' }, label: 'LANE PLAYS', icon: (c,a)=>['laneLoop','laneOnce','laneBounce'][a.v] || 'laneLoop', short: (c, a) => ['LOOP', 'ONCE', 'PING-PONG'][a.v], on: (c, a) => !!c.pat.lanes[a.j] && (c.pat.lanes[a.j].play || 'LOOP') === PLAY[a.v], when: (c, a) => !!c.pat.lanes[a.j] && Number.isInteger(a.v) && !!PLAY[a.v],
+    tip: (c, a) => ['Return to the first step each time the pattern repeats', 'Play once and hold the last value you drew', 'Read forward on one pass and backward on the next'][a.v], gen: (c, r) => { const x = laneArgs(c, r); return x ? Object.assign(x, { v: rnd(r, 3) }) : null; },
     run: (c, a) => c.pat.lanes[a.j].play === PLAY[a.v] ? [] : [O.set(LP(c).concat(a.j, 'play'), PLAY[a.v])] },
   { id: 'lane.shape', args: { j: 'int' }, label: 'LANE SHAPE', icon: (c,a)=>A.laneShapeChoices.find(o=>o.label===(a.value || c.pat.lanes[a.j]?.shape))?.icon || 'laneStep', when: (c, a) => !!c.pat.lanes[a.j], tip: (c, a) => c.pat.lanes[a.j] ? (c.pat.lanes[a.j].shape || 'STEP') + ' (' + SHAPE_TIPS[c.pat.lanes[a.j].shape || 'STEP'].toLowerCase() + ')' : 'How the lane moves between its steps',
     value: { path: (c, a) => LP(c).concat(a.j, 'shape'), show: v => Math.max(0, SHAPES.indexOf(v || 'STEP')), unshow: i => SHAPES[i] || 'STEP', choices: () => SHAPES },

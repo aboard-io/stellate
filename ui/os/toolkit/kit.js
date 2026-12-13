@@ -39,6 +39,17 @@ K.laneCurve = ({heldVals,shapedAt},lane,x,y,stepWidth,height) => {
   }
 };
 
+// The dark edge separates the playhead from bright lane values.
+K.laneCursor=(x,y,sw,h,step)=>{
+  if (step==null) return;
+  const left=Math.round(x+step*sw);
+  const cap=Math.max(2,Math.min(10,Math.round(sw)));
+  G.fill(left,y,3,h,'ink');
+  G.fill(left,y,cap,5,'ink');
+  G.fill(left,y,2,h,K.PLAYHEAD);
+  G.fill(left,y,cap-1,4,K.PLAYHEAD);
+};
+
 K.H = 18; // the standard control height
 K.ROW = 22; // the standard row pitch
 // the machine's constants: one of each, HI-RES and LO-RES alike

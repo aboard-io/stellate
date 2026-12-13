@@ -123,7 +123,7 @@ export const FAMILIES = [
   ['files', 'Files', n => ['save', 'open', 'export', 'import', 'newdoc', 'folder', 'star', 'newnotes'].includes(n)],
   ['mixer', 'Mixer', n => /^mix[A-Z]/.test(n)],
   ['selection', 'Editing notes', n => n==='sub' || /^note[A-Z]/.test(n)],
-  ['notes', 'Notes tools', n => ['pencil', 'eraser', 'hand', 'piano', 'steps', 'chord', 'scale', 'fold', 'accent', 'slide', 'stutter', 'smooth', 'jump', 'stairs', 'scene', 'mute', 'speaker', 'solo', 'ruler', 'flip', 'follow'].includes(n)],
+  ['notes', 'Notes tools', n => /^lane[A-Z]/.test(n) || ['pencil', 'eraser', 'hand', 'piano', 'steps', 'chord', 'scale', 'fold', 'accent', 'slide', 'stutter', 'smooth', 'jump', 'stairs', 'scene', 'mute', 'speaker', 'solo', 'ruler', 'flip', 'follow'].includes(n)],
   ['pages', 'Pages and track kinds', n => /^p[A-Z]/.test(n) || /^m[A-Z]+$/.test(n)],
   ['operators', 'Operators', n => /^o[A-Z]/.test(n) || n.startsWith('T_')],
   ['table', 'Wavetable tools', n => /16$/.test(n) || n === 'bullseye' || n === 'opentable'],

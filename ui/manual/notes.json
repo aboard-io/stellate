@@ -79,7 +79,7 @@
     {
       "name": "VELOCITY AND THE LANES",
       "where": "the bottom of the page",
-      "text": "Velocity is how hard you strike a note. Release Vel is how fast you let go. Choose + Lane to move a setting over time. When the tabs fill up, open the numbered list to reach all 32 lanes. Draw values by hand or use Line. Choose Loop, Once or Ping-Pong. Shape sets how the value travels between steps. Intensity sets how much of that shape you hear.",
+      "text": "Velocity is how hard you strike a note. Release Vel is how fast you let go. Choose + Lane to move a setting over time. When the tabs fill up, open the numbered list to reach all 32 lanes. Draw values by hand or use Line. Watch the green line when the pattern repeats. Loop returns to the start. Once holds the last value you drew. Ping-Pong reads the steps backward on alternate passes. Shape sets how the value travels between steps. Intensity sets how much of that shape you hear.",
       "cmds": ["lane.tab", "menu.laneAdd", "lane.add", "menu.laneDst", "lane.dst", "lane.play", "lane.on", "lane.shape", "lane.intensity", "lane.tool", "lane.set", "lane.line", "lane.ramp", "lane.smooth", "lane.invert", "lane.randomize", "lane.humanize", "lane.clear", "lane.remove", "lane.zoom", "sel.velocity"]
     },
     {

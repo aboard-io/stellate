@@ -2147,6 +2147,10 @@ module.exports = (H, assert) => {
     await lores(async () => {
       tapId('lo.tab.notes'); view('notes', 'lanes'); H.frames(1);
       const inView = (cmd, k0) => { for (let k = 0; k < 20; ++k) { const h = K.hits.find(q => (q.cmd === cmd || (q.args && q.args.cmd === cmd)) && q.h >= 20 && q.y >= LO.R.y && q.y + q.h <= LO.R.y + LO.R.h); if (h) return h; U.lo.scr['lo.n.ln'] = { y: (k0 || 0) + k * 28, v: 0 }; H.frames(1); } return null; };
+      const modes=K.hits.filter(h=>h.cmd==='lane.play');
+      assert.deepStrictEqual(modes.map(h=>C.iconOf(h.cmd,h.args)),['laneLoop','laneOnce','laneBounce']);
+      tap(...H.center(modes[2])); H.frames(2);
+      assert.strictEqual(V.pattern().lanes[j].play,'PINGPONG');
       assert(!K.hits.some(h => h.cmd === 'lane.intensity'), 'STEP: no INTENSITY'); const sh = inView('lane.shape'); assert(sh, 'a SHAPE');
       tap(...H.center(sh)); assert.strictEqual(U.lo.sheet && U.lo.sheet.kind, 'pick', 'SHAPE opens its list'); row('GLIDE');
       assert.strictEqual(V.pattern().lanes[j].shape, 'GLIDE', 'GLIDE'); assert(H.touched.has('lane.shape'), 'the SHAPE by a finger'); H.frames(1);
