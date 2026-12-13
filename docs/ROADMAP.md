@@ -44,7 +44,7 @@
 - [x] Open existing Blocks schedules in Broadcast Playlist. Copy song scenes into the rotation and verify timing, skips, announcements and wipes after reload.
 - [x] Show held notes on the selected track and distinguish the chord root from the bass and other tones.
 - [x] Compare key signatures and the selected chord on a circle of fifths in Chords. Check spelling and touch on both displays.
-- [ ] [Teach beside the music](SCENES-AND-LOSS.md#teaching-tools-beside-the-music). Link notation to Counterpoint.
+- [x] [Teach beside the music](SCENES-AND-LOSS.md#teaching-tools-beside-the-music). Link the Counterpoint staves to the roll, keys and correction marks. Follow a tied fourth into a third.
 - [ ] [Loss Studio](SCENES-AND-LOSS.md#loss-studio). Bus tracks to synchronized digital, tape and room loops. Control successive copies with SPL and LFOs, compare generations and print the result.
 
 ## Next release · Hear how it works

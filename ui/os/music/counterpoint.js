@@ -204,10 +204,27 @@ const check = o => {
   return done(above);
 };
 
+// Count letters in the same sharp spelling that the course uses for pitches.
+// C to C sharp is an augmented unison. Counting semitones alone gives a second.
+/** @param {number} n */
+const staffStep=n=>7*(Math.floor(n/12)-5)+'CDEFGAB'.indexOf(LETTERS[pc(n)][0]);
+/** @param {number} a @param {number} b */
+const written=(a,b)=>{
+  const steps=Math.abs(staffStep(a)-staffStep(b)), n=steps+1, simple=steps%7;
+  const distance=Math.abs(a-b);
+  const delta=distance-(Math.floor(steps/7)*12+[0,2,4,5,7,9,11][simple]);
+  const perfect=[0,3,4].includes(simple);
+  const ordinal=['UNISON','SECOND','THIRD','FOURTH','FIFTH','SIXTH','SEVENTH','OCTAVE'][steps] || ORD[n];
+  if (!ordinal) return {num:n,name:name(distance)};
+  if (delta>0) return {num:n,name:'AN AUGMENTED '+ordinal};
+  if (delta<(perfect?0:-1)) return {num:n,name:'A DIMINISHED '+ordinal};
+  return {num:n,name:name(distance)};
+};
+
 /** the sounds two lines make, at each place either strikes: the interval (the line's side positive), its figure, its
  * name and kind, and how the voices moved into it (for a card, and the figures under the notes)
- * @param {CNote[]} cf @param {CNote[]} cp @returns {(CVert & { motion: string })[]} */
-const verticals = (cf, cp) => {
+ * @param {CNote[]} cf @param {CNote[]} cp @param {boolean} [staff] @returns {(CVert & { motion: string })[]} */
+const verticals = (cf, cp, staff=false) => {
   const a = line(cf).notes, end = a.length ? a[a.length - 1].s + a[a.length - 1].l : 0, b = line((cp || []).filter(x => x.s < end)).notes;
   if (!a.length || !b.length) return [];
   const at = (/** @type {CNote[]} */ v, /** @type {number} */ t) => v.find(x => t >= x.s && t < x.s + x.l), above = b.reduce((m, x) => m + x.n, 0) / b.length >= a.reduce((m, x) => m + x.n, 0) / a.length;
@@ -215,7 +232,7 @@ const verticals = (cf, cp) => {
   for (const t of [...new Set(a.map(x => x.s).concat(b.map(x => x.s)))].sort((x, y) => x - y)) {
     const c = at(a, t), d = at(b, t); if (!c || !d) continue;
     const iv = above ? d.n - c.n : c.n - d.n;
-    out.push({ at: t, iv, num: num(iv), name: name(iv), kind: kind(iv), held: d.s < t, motion: p ? motion(p[0], p[1], c.n, d.n) : '' }); p = [c.n, d.n];
+    out.push({ at: t, iv, ...(staff ? written(c.n,d.n) : {num:num(iv),name:name(iv)}), kind: kind(iv), held: d.s < t, motion: p ? motion(p[0], p[1], c.n, d.n) : '' }); p = [c.n, d.n];
   }
   return out;
 };
@@ -276,5 +293,5 @@ const cantus = (cf, key = 0, scale = 'MAJOR') => {
   if (hi - lo > 16) out.push('WIDER THAN A TENTH'); if (v.filter(x => x.n === hi).length > 1) out.push('ITS HIGHEST NOTE TWICE');
   return { ok: !out.length, faults: out };
 };
-root.S88Counterpoint = /** @type {any} */ ({ SPECIES, RULES, RULESETS, check, verticals, mends, cantus, noteName, name, num, kind, motion });
+root.S88Counterpoint = /** @type {any} */ ({ SPECIES, RULES, RULESETS, check, verticals, staffStep, mends, cantus, noteName, name, num, kind, motion });
 })(typeof window !== 'undefined' ? window : globalThis);

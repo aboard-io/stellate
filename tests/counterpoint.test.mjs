@@ -16,6 +16,10 @@ const rules = r => r.marks.map(m => m.rule + '@' + m.unit).join(' ');
 const CF = 'c4 d4 f4 e4 g4 f4 d4 c4', CF2 = 'c4 e4 d4 g4 f4 e4 d4 c4';
 
 // the words
+for (const [a,b,num,label] of [[60,73,8,'AN AUGMENTED OCTAVE'],[66,72,5,'A DIMINISHED FIFTH'],[60,66,4,'AN AUGMENTED FOURTH']]) {
+  const [v]=CP.verticals([{s:0,l:4,n:a}],[{s:0,l:4,n:b}],true);
+  check(v.num===num && v.name===label,'staff spelling '+label);
+}
 check(CP.name(7) === 'A FIFTH' && CP.name(12) === 'AN OCTAVE' && CP.name(9) === 'A MAJOR SIXTH' && CP.name(16) === 'A MAJOR TENTH' && CP.name(0) === 'A UNISON', 'intervals named: ' + [7, 12, 9, 16, 0].map(CP.name).join(', '));
 check(CP.num(19) === 12 && CP.num(3) === 3 && CP.num(6) === 4, 'figures: a twelfth, a third, the tritone as a fourth');
 check(['perfect', 'imperfect', 'dissonant', 'dissonant', 'imperfect', 'perfect'].join() === [0, 3, 5, 6, 8, 19].map(CP.kind).join(), 'kinds: the fourth and the tritone dissonant in two voices');

@@ -470,6 +470,7 @@ interface S88AppApi {
   /** what is done of a course, kept between visits: passed, skipped, the phase to RESUME at (-1: none), finished, anything kept */
   keepCourseDraft(): void;
   courseProgress(name: string): { passed: number, skipped: number, at: number, finished: boolean, kept: boolean, done: Record<string, string> };
+  courseScore(): { cf: CPNote[], cp: CPNote[], at: number, keys: number[], interval?: CPVert } | null;
   courseOverlay(): { other: number, notes: { s: number, n: number, l: number }[], verts: ((CPVert & { motion: string }) | { at: number, num: number | string, kind: string, motion?: string })[], marks: { at: number, voice: string, rule: string, text: string, unit: number, n?: number }[], cf: number, cp: number } | null;
   courseText(): string[];
   courseParse(name: string, text: string): any;

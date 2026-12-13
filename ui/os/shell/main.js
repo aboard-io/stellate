@@ -227,9 +227,13 @@ function keyboard() {
   const ch = study && M.song.progs[U.chords.p]?.chords[U.chords.sel];
   const tones = ch ? window.S88Chords.spell(ch, M.song, 60) : [];
   const chordRoot = ch ? M.chordPcs(ch)?.root : null;
+  const reading = U.page === "notes" && U.course.target && window.S88App.courseScore();
   const guide = (/** @type {number} */ n, /** @type {number} */ cx, /** @type {boolean} */ black) => {
     const x = Math.round(cx) - 3;
     if (down(n)) G.fill(x, y + (black ? 18 : 22), 6, 2, 'white');
+    if (reading && reading.keys.includes(n)) {
+      G.fill(x-1,y+6,8,9,'amber'); G.frame(x-1,y+6,8,9,'ink');
+    }
     if (!tones.includes(n)) return;
     const isRoot = n % 12 === chordRoot;
     const ink = black || down(n) ? 'white' : 'ink';

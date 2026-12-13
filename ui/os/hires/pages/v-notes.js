@@ -347,7 +347,8 @@ function draw(r) {
   if (U.course.target?.pending) U.roll.xs = U.course.target.at - Math.floor(vis/2);
   U.roll.xs = clamp(U.roll.xs, 0, Math.max(0, p.len - vis));
   const subH = !panel && subsOf(ctx).length ? 24 : 0;
-  const gx = c.x, gy = ty + 50 + strip, gw = c.w - (panel ? 236 : 0), lowerH = panel ? 0 : [116, 156, 206][U.roll.lz] || 116, gh = c.h - (gy - c.y) - lowerH - 6 - subH, xs = U.roll.xs;
+  const score = !panel && !U.course.lanes && window.S88App.courseScore();
+  const gx = c.x, gy = ty + 50 + strip, gw = c.w - (panel ? 236 : 0), lowerH = panel ? 0 : score ? 160 : [116, 156, 206][U.roll.lz] || 116, gh = c.h - (gy - c.y) - lowerH - 6 - subH, xs = U.roll.xs;
   // the scroll bars (the machine's, K.scrollbar): the piano roll's rows down its right (the lanes keep that width free,
   // so their steps stay under the roll's), the steps along the foot of the grid when they do not all show
   const SB = K.SB(), rows = !drum && !(mono && U.roll.view === 1), rr = rows ? SB + 2 : 0, hb = vis < p.len ? SB + 2 : 0;
@@ -357,6 +358,7 @@ function draw(r) {
   else stepsBar = null;
   if (subH) subStrip(C.ctx(), gx, gy + gh + 6, gw);
   if (panel) V.scriptPreview(panel, c.x + c.w - 230, ty + 26, 230, c.h - 30);
+  else if (score) V.courseStaff(score,gx,gy+gh+6+subH,gw);
   else lower(tr, p, gx, gy + gh + 6 + subH, gw, lowerH, xs, vis, rr);
 }
 // the steps' bar drawn last (a trackpad's left and right, a pixel a pixel; before it is drawn, a step a gesture)

@@ -300,7 +300,7 @@ interface UiState {
   /** SPL (53): the script, its last run's output, the line that failed and why, the commands it ran */
   spl: { src: string; out: string[]; err: string; line: number; ran: number; name: string; find: string; seek: number };
   console: { open: number; log: { k: 'in' | 'out' | 'err' | 'say', s: string }[]; hist: string[]; at: { kind: 'section' | 'scene' | 'track' | 'pattern', i: number }[]; more: string[]; draft: string; hi: number; focus: number; scroll: number; n: number; cur: { at: number, unit: string, sel: number[] | null, style: string } | null; links: { label: string, line: string }[] | null; clip: { steps: number, notes: { s: number, n: number, l: number }[] } | null; prefill: string; tab: { stem: string | null, i: number, at: string } | null };
-  course: { open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number; hearing: string };
+  course: { lanes?: boolean; open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number; hearing: string };
   ui: UiToolkitState;
   /** KEY ZONES (59): the zone end the next key sets (LEARN; seen: the engine's last key when it was armed), Web MIDI on */
   midi: { tab: number; out: string[]; offset: number[]; clock: number[]; src: number; clockIn: string; web?: number };
@@ -585,7 +585,8 @@ interface S88CounterpointApi {
   /** what the old teaching books would mark in a line (cp) against a cantus (cf) */
   check(o: { cf: CPNote[], cp: CPNote[], species?: number | string, key?: number, scale?: string }): { ok: boolean, marks: CPMark[], verts: CPVert[], above: boolean, species: number };
   /** the sounds two lines make, at each place either strikes */
-  verticals(cf: CPNote[], cp: CPNote[]): (CPVert & { motion: string })[];
+  staffStep(n:number): number;
+  verticals(cf: CPNote[], cp: CPNote[], staff?:boolean): (CPVert & { motion: string })[];
   name(iv: number): string;
   num(iv: number): number;
   kind(iv: number): string;

@@ -437,6 +437,19 @@ C.defs('global', [
       U.course.mark = a.number-1; U.course.target = null; U.course.open = 1;
       if (U.lo) delete U.lo.scr['course.words'];
     } },
+  { id: 'course.staff', args: {}, label: 'STAFF', tip: 'Switch between the score and the editing lanes',
+    when: () => !!A.courseScore(), gen: () => ({}),
+    run: () => { U.course.lanes = !U.course.lanes; } },
+  { id: 'course.read', args: { step:'int' }, label:'READ', tip:'Locate this step on the roll and the keys',
+    when: (c,a) => !!A.courseScore() && a.step >= 0 && a.step < 64, gen: () => ({step:0}),
+    run: (c,a) => {
+      const score=A.courseScore(); if (!score) return;
+      const at=a.step, notes=notesOf(U.track);
+      const idxs=notes.flatMap((x,i)=>x.s<=at && at<x.s+x.l ? [i] : []);
+      const pitch=notes[idxs[0]]?.n ?? [...score.cf,...score.cp].find(x=>x.s<=at && at<x.s+x.l)?.n ?? 60;
+      C.exec('sel.set',{idxs});
+      U.course.target={at,pitch,pending:true};
+    } },
   { id: 'course.find', args: {}, label: 'FIND', icon: 'pPattern',
     tip: 'Find this mark on the grid and select the sounding oboe note',
     when: () => { invalidate(); return !!CO && U.course.mark >= 0; },
@@ -446,6 +459,7 @@ C.defs('global', [
       if (!mark) return;
       Host.say(''); // The mark strip now tells the player where to look.
       show('task');
+      U.course.lanes=false;
       U.roll.view = 0;
       if (U.lo?.on) {
         C.exec('lo.view',{page:'notes',v:'grid'});
@@ -518,14 +532,24 @@ A.course = () => { invalidate(); const co = CO; if (!co) return null; const p = 
   return { map: !!co.map, name: co.name, title: co.title, at: co.at, phases: co.phases.length, phase: p ? p.title : '', card: p ? p.card.slice() : [], task: p ? p.task : '', check: p ? p.check : 0,
     example: !!(p && p.example), passed: !!co.passed[co.at], next: canNext(), exampleOk: !!co.exOk[co.at], voices: co.voices.slice(),
     cantus: p ? pickNow() : 0, cantusOf: p ? p.choices.length + 1 : 1, restore: !!celloState(), mend: !!mendOf(), resume: left > co.at && co.at === 0 ? left : -1, done: kp.done[co.at] || '' }; };
-/** what the notes page draws over its roll while the course shows a voice: the other voice, the intervals, the marks */
+/** The staff, keyboard and interval readout share the same half-open note boundaries as the roll. */
+A.courseScore = () => {
+  if (CO?.name !== 'counterpoint' || !U.course.shown || U.page !== 'notes') return null;
+  invalidate();
+  const [c,l]=pair(U.course.shown);
+  if (U.track!==c && U.track!==l) return null;
+  const cf=notesOf(c), cp=notesOf(l), at=U.course.target?.at ?? -1;
+  const keys=[...cf,...cp].filter(n=>n.s<=at && at<n.s+n.l).map(n=>n.n);
+  const interval=keys.length===2 ? CP.verticals(cf,cp,true).reverse().find(v=>v.at<=at) : undefined;
+  return {cf,cp,at,keys,interval};
+};
 A.courseOverlay = () => {
   invalidate(); const co = CO, p = ph(); if (!co || !p || !U.course.shown) return null;
   const [ct, lt] = pair(U.course.shown); if (U.track !== lt && U.track !== ct) return null;
   const other = U.track === lt ? ct : lt, cf = notesOf(ct), cp = notesOf(lt);
   const ex = U.course.shown === 'example' && p.example, marks = ex ? (p.example && p.example.species ? judge(ct, lt, p.example.species).marks : []) : U.course.marks;
   const sp = ex ? (p.example ? p.example.species : 0) : p.check;
-  return { other, notes: notesOf(other), verts: own(sp) ? judge(ct, lt, sp).verts : CP.verticals(cf, cp), marks, cf: ct, cp: lt };
+  return { other, notes: notesOf(other), verts: own(sp) ? judge(ct, lt, sp).verts : CP.verticals(cf, cp, co.name==='counterpoint'), marks, cf: ct, cp: lt };
 };
 /** the card in words, for the console and a screen reader */
 A.courseText = () => { const c = A.course(); if (!c) return []; const out = [c.title + ', ' + (c.at + 1) + ' OF ' + c.phases + ': ' + c.phase].concat(c.card);

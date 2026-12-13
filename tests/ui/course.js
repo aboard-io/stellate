@@ -228,6 +228,29 @@ module.exports = (H, assert) => {
       assert(!A.course().map && U.course.open && A.course().at===1);
     } finally { setUp(); C.exec('view.lores',{on:0}); Doc.load(start); H.frames(2); }
   };
+  T['course: follow a fourth through the tie into a third on the score, roll and keyboard'] = async () => {
+    const start=V.clone(M.song); setUp();
+    try {
+      await C.exec('course.open',{name:'counterpoint'});
+      await C.exec('course.visit',{phase:7,cantus:1});
+      C.exec('course.show',{which:'example'}); H.frames(2);
+      const before=V.clone(M.song), r=H.hit('course.score'), x=s=>r.x+(s+.5)*(r.w-14)/64;
+      H.down(x(0),r.y+25); H.frames(1);
+      assert.deepStrictEqual(A.courseScore().keys,[60]);
+      H.move(x(32),r.y+25); H.frames(1);
+      const held=A.courseScore();
+      assert(held.at===32 && held.interval.held && held.interval.num===4 && !U.course.target.pending);
+      assert.deepStrictEqual(held.keys,[67,72]); assert.deepStrictEqual(V.notesSel(),[3]);
+      H.move(x(36),r.y+25); H.up(x(36),r.y+25); H.frames(1);
+      const resolved=A.courseScore();
+      assert(resolved.at===36 && !resolved.interval.held && resolved.interval.num===3);
+      assert.deepStrictEqual(resolved.keys,[67,71]); assert.deepStrictEqual(V.notesSel(),[4]);
+      lints('resolution');
+      H.clickId('course.staff'); H.frames(1); assert(U.course.lanes);
+      H.clickId('course.staff'); H.frames(1); assert(!U.course.lanes && H.hit('course.score'));
+      assert.deepStrictEqual(M.song,before);
+    } finally { setUp(); Doc.load(start); H.frames(2); }
+  };
   T['course: step through marks and find a sounding note or an empty step without changing the line'] = async () => {
     const start=V.clone(M.song); setUp();
     try {
@@ -247,6 +270,7 @@ module.exports = (H, assert) => {
       H.clickId('course.find'); H.frames(2);
       assert.deepStrictEqual(V.notesSel(),[2]); assert.strictEqual(U.roll.tool,1);
       assert(!U.course.open && U.course.target.at===16 && !U.course.target.pending);
+      assert(H.hit('course.score') && A.courseScore().at===16 && A.courseScore().keys.includes(before[2].n));
       await A.consoleLine('course mark '+(gap+1)); H.frames(2);
       assert.strictEqual(U.course.mark,gap); assert(!A.course().mend && !C.when('course.mend',{}));
       assert.strictEqual(U.course.marks[gap].at,48);

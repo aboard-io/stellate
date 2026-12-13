@@ -97,6 +97,7 @@ interface S88ScreenApi {
   pixelSettings(d:PixelDraft):{j:number;control?:FaceControl;heading?:string;min:number;max:number;label:string;tip:string;get:()=>number;set:(v:number)=>void}[];
   /** (os/hires/course-card.js) a course's card over any page; the roll's overlay while it shows its voices */
   courseCard(): void;
+  courseStaff(score: NonNullable<ReturnType<typeof window.S88App.courseScore>>, x:number,y:number,w:number): void;
   rollOverlay(g: { X: (s: number) => number, Y: (n: number) => number | null, rh: number, sw: number }): void;
   /** DESIGN's GENRE DESIGN, drawn (hires/pages/v-design-genre.js): the genres to open, and the genre being designed */
   faceRows(controls: Record<number, FaceControl>, keys: number[]): { k: number; heading: string }[];

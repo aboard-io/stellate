@@ -176,11 +176,96 @@ function tucked(c, lo, f, bh) {
   G.fill(x + 2, y + 2, w, h, 'black'); G.fill(x, y, w, h, 'select'); G.frame(x - 1, y - 1, w + 2, h + 2, 'ink');
   const sb = lo ? 26 : bh - 4, by = y + (h - sb) / 2, cw = lo ? 52 : 84, gap = 3;
   const bs = /** @type {[string, Record<string, any>, string][]} */ (c.check ? [['course.check', {}, 'course.sCheck'], ['course.card', { open: true }, 'course.sCard']] : [['course.next', {}, 'course.sNext'], ['course.card', { open: true }, 'course.sCard']]);
+  const score = !lo && A.courseScore();
+  if (score) bs.unshift(['course.staff',{},'course.staff']);
   let bx = x + w - bs.length * (cw + gap) - 2;
   const said = U.course.checked ? (U.course.ok ? 'IT HOLDS: NEXT GOES ON' : awaitingLine() ? U.course.lines[1] : U.course.marks.length + ' TO MEND') : c.task ? c.task : c.phase;
-  K.elide('course.sTxt', x + 6, y + h / 2, bx - x - 10, U.course.target ? 'MARK ' + (U.course.mark+1) + '  STEP ' + (U.course.target.at+1) + '  ' + U.course.marks[U.course.mark].rule.toUpperCase() : c.title + ' ' + (c.at + 1) + '/' + c.phases + ': ' + said, 'white', f);
-  for (const [cmd, args, id] of bs) { K.button(id, bx, by, cw, sb, { cmd, args, label: id === 'course.sCard' ? 'CARD' : C.labelOf(cmd, args), icon: null, font: f, primary: id !== 'course.sCard' }); bx += cw + gap; }
+  let caption = c.title + ' ' + (c.at + 1) + '/' + c.phases + ': ' + said;
+  const mark=U.course.marks[U.course.mark], target=U.course.target;
+  if (target && mark) caption='MARK '+(U.course.mark+1)+'  STEP '+(target.at+1)+'  '+mark.rule.toUpperCase();
+  if (score && score.at>=0) {
+    const pitches=score.keys.map(n=>window.S88.noteName(n)).join(' + ') || 'REST';
+    caption='STEP '+(score.at+1)+'   '+pitches+(mark?.at===score.at?'   MARK '+(U.course.mark+1):'');
+  }
+  K.elide('course.sTxt', x + 6, y + h / 2, bx - x - 10, caption, 'white', f);
+  for (const [cmd, args, id] of bs) { K.button(id, bx, by, cw, sb, { cmd, args, label: id === 'course.staff' ? U.course.lanes ? 'STAFF' : 'LANES' : id === 'course.sCard' ? 'CARD' : C.labelOf(cmd, args), icon: null, font: f, primary: id !== 'course.sCard' }); bx += cw + gap; }
 }
+
+// Counterpoint is four bars of 4/4. Divide a syncopation at the cello's
+// half-bar pulse so the preparation, suspension and release can be read.
+V.courseStaff = (score,x,y,w) => {
+  const left=x+86, sw=(w-100)/64, paper='well', ink='white';
+  const X=(/** @type {number} */ s)=>Math.round(left+(s+.47)*sw);
+  G.fill(x,y,w,120,paper);
+  const cursor=score.at;
+  if (cursor>=0) G.fill(X(cursor)-6,y+1,13,118,'select');
+  for (let s=0;s<=64;s+=16) G.fill(X(s)-8,y+16,1,84,'g6');
+  for (const upper of [true,false]) {
+    const mid=y+(upper?29:83), notes=upper?score.cp:score.cf;
+    const stroke=(/** @type {number[][]} */ pts)=>G.poly(pts.map(([a,b])=>[x+63+a,mid+b]),ink,1,false);
+    G.text(x+7,mid,upper?'OBOE':'CELLO','wellText','small');
+    for (let j=-2;j<=2;j++) G.fill(x+48,mid+6*j,w-54,1,'g5');
+    // G clef, curling around the second line from the bottom.
+    stroke([[1,12],[-4,10],[-6,6],[-5,2],[0,0],[5,2],[7,6],[6,10],[2,14],[-4,14],[-9,10],[-9,5],[-6,-1],[4,-11],[5,-16],[3,-20],[0,-17],[-1,-11],[4,18],[2,22],[-3,22],[-5,19]]);
+    G.disc(x+59,mid+19,2,ink);
+    G.clip(left-9,mid-26,w-78,59);
+    const state=new Map();
+    let until=0;
+    /** @param {number} start @param {number} end @param {number} [pitch] */
+    function write(start,end,pitch) {
+      for (let s=start;s<end;) {
+        const room=Math.min(end-s,8-s%8);
+        const len=room>=8?8:room>=4?4:room>=2?2:1;
+        const a=X(s), b=X(s+len), active=s<=cursor && cursor<s+len, col=active?'amber':ink;
+        if (s%16===0) state.clear();
+        if (pitch==null) {
+          if (len===8) G.fill(a-4,mid-3,9,3,col);
+          else if (len===4) G.poly([[a-2,mid-8],[a+2,mid-3],[a-2,mid+1],[a+2,mid+5],[a-2,mid+4],[a,mid+8]],col,2,false);
+          else {
+            G.line(a+3,mid-4,a-1,mid+6,col);
+            G.disc(a-1,mid-3,2,col); G.line(a-1,mid-2,a+3,mid-4,col);
+            if (len===1) G.disc(a-3,mid+1,2,col);
+          }
+        } else {
+          const pc=pitch%12, sharp=[1,3,6,8,10].includes(pc);
+          const degree=window.S88Counterpoint.staffStep(pitch)-6;
+          const ny=mid-degree*3, dir=degree>=0?1:-1;
+          for (let j=6;j<=Math.min(12,Math.abs(degree));j+=2) G.fill(a-7,mid+dir*j*3,15,1,col);
+          if (s===start && sharp!==(state.get(degree)??false)) {
+            const l=a-12;
+            G.fill(l,ny-5,1,sharp?11:9,col); G.fill(l+4,ny-(sharp?6:4),1,10,col);
+            for (const d of [-2,2]) G.line(l-(sharp?1:0),ny+d+1,l+(sharp?5:4),ny+d-1,col);
+          }
+          if (s===start) state.set(degree,sharp);
+          G.fill(a-4,ny-1,9,3,col); G.fill(a-3,ny-2,7,5,col);
+          if (len===8) G.fill(a-2,ny-1,5,3,active?'select':paper);
+          const stem=a-dir*4, tip=ny+dir*16;
+          G.line(stem,ny,stem,tip,col);
+          for (let i=len;i<4;i*=2) {
+            const h=tip-(i===len?0:4*dir);
+            G.poly([[stem,h],[stem+5,h-dir*5],[stem+5,h-dir*8]],col,2,false);
+          }
+          if (s+len<end) {
+            const h=ny-dir*4;
+            G.poly([[a+2,h],[(2*a+b)/3,h-dir*4],[(a+2*b)/3,h-dir*4],[b-2,h]],col,1,false);
+          }
+        }
+        s+=len;
+      }
+    }
+    for (const n of notes.slice().sort((a,b)=>a.s-b.s)) {
+      write(until,Math.min(n.s,64)); write(n.s,Math.min(64,n.s+n.l),n.n);
+      until=Math.max(until,n.s+n.l);
+    }
+    write(until,64);
+    G.unclip();
+  }
+  const read=(/** @type {number} */ px)=>C.exec('course.read',{step:Math.min(63,Math.max(0,Math.floor((px-left)/sw)))});
+  K.region(left,y,w-86,120,{id:'course.score',cmd:'course.read',cursor:'finger',tip:'Drag to follow both voices on the roll and keyboard',down:read,move:read});
+  const v=score.interval;
+  const hint=v ? (v.held?'OBOE HELD   ':'')+v.name : 'DRAG TO READ BOTH PARTS';
+  K.elide('course.interval',x+6,y+137,w-578,hint,'ink','ui');
+};
 
 /** the roll's overlay while a course shows its voices: the other voice, the intervals, the marks
  * @param {{ X: (s: number) => number, Y: (n: number) => number | null, rh: number, sw: number }} g */
@@ -205,11 +290,16 @@ V.rollOverlay = g => {
       G.fill(x-1,y-th,2,g.rh+th*2,'amber');
     }
   }
+  const badges=new Set();
   o.marks.forEach((m, i) => {
     if (U.course.shown === 'task' && U.course.mark >= 0 && i !== U.course.mark) return;
     for (const t of m.voice === 'cf' ? [o.cf] : m.voice === 'cp' ? [o.cp] : [o.cp, o.cf]) { const x = at(t, m.at, m.n); if (!x) continue; const y = g.Y(x.n); if (y == null) continue;
     const nx = Math.round(g.X(Math.max(x.s, m.at))), nw = Math.max(4, Math.round(Math.min(x.l, x.s + x.l - m.at) * g.sw));
     G.frame(nx - 1, y - 1, nw + 2, g.rh + 2, 'rec'); G.frame(nx, y, nw, g.rh, 'rec');
-    if (t === o.cp || m.voice === 'cf') { const s = String(i + 1), tw = G.tw(s, f) + 4; G.fill(nx - 1, Math.round(y) + g.rh + 1, tw, th + 1, 'rec'); G.text(nx + 1, Math.round(y) + g.rh + 2 + th / 2, s, 'white', f); } } });
+    if (t === o.cp || m.voice === 'cf') {
+      const position=nx+','+y;
+      if (badges.has(position)) continue;
+      badges.add(position);
+      const s = String(i + 1), tw = G.tw(s, f) + 4; G.fill(nx - 1, Math.round(y) + g.rh + 1, tw, th + 1, 'rec'); G.text(nx + 1, Math.round(y) + g.rh + 2 + th / 2, s, 'white', f); } } });
 };
 })();
