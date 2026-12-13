@@ -198,8 +198,10 @@ take keeps its own length. Tap **Part** to follow the bass again.
 **Change the harmony.** Open **Chords** and set the key and scale. **Add
 chord** shows triads whose notes all belong to that scale. In C minor,
 choose **C MIN**. Tap the amber root to hear the chord. The blue keys
-mark the other chord tones. Change **Quality** to major and watch E flat
-move up to E while C and G stay put. **All roots** lets you start on any
+mark the other chord tones. Open **Quality**. The first group uses notes
+in C minor. Each button shows the notes you’ll hear. Choose **major** in
+the second group. Watch E flat move up to E while C and G stay put.
+The button names E as the note outside the scale. **All roots** lets you start on any
 note. Changing the key updates the choices and keeps existing chords intact.
 During playback, green marks show the current chord on both keyboards.
 You can edit a different chord while the play marker moves.

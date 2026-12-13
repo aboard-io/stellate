@@ -1757,6 +1757,22 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(tones.map(t=>t.pc),M.CHORD_TONES[q].map(n=>(9+n)%12));
     }
   };
+  T['chords: root and bass menus keep the spelling and pitch of fixed notes'] = () => {
+    const ctx=C.ctx(), args={p:0,i:0}, H=window.S88Chords;
+    const s={...ctx.s,key:0,scale:'MINOR',progs:[{...ctx.s.progs[0],chords:[]}]};
+    const c={...ctx,s};
+    assert.strictEqual(H.rootNames(s)[3],'Eb');
+    for (const [root,pc] of [['Eb',3],['D#',3],['Bb',10],['B',11],['Cb',11],['E#',5]]) {
+      s.progs[0].chords=[{root,bass:root,q:'MAJ',beats:4}];
+      const r=C.get('chord.root'), b=C.get('chord.bass');
+      assert.strictEqual(r.get(c,args),pc);
+      assert.strictEqual(r.opts(c,args)[pc],root);
+      assert.strictEqual(b.get(c,args),pc);
+      assert.strictEqual(b.opts(c,args).find(o=>o.value===pc).label,root);
+      const ops=C.get('prog.transpose').run(c,{p:0,d:1});
+      assert.strictEqual(ops[0].value.root,H.ROOTS[(pc+1)%12]);
+    }
+  };
   T['chords: scale triads agree with the keyboard in every key and scale'] = () => {
     const H=window.S88Chords;
     for (const scale of M.SCALE_NAMES) for (let key=0;key<12;key++) {

@@ -433,7 +433,12 @@ K.button = (id, x, y, w, h, o) => {
   const ink = o.disabled ? K.GHOST.ink : on ? (o.ink || 'white') : (o.inkOff || 'ink');
   const isz = o.iconSize || (h >= 30 ? 24 : 12), lab = o.label != null && o.label !== '' ? String(o.label) : '';
   const f = o.font || 'ui', off = pressed ? 1 : 0;
-  if (o.icon && lab) {
+  if (o.detail && h>=32 && !o.icon) {
+    const mid=y+h/2+off, left=x+3+off;
+    K.elide(id,left,mid-6,w-6,lab,ink,G.tw(lab,f)<=w-6?f:'small',o.align || 'center');
+    const detailFont=G.tw(o.detail,'ui')<=w-6?'ui':'small';
+    K.elide(id+'.detail',left,mid+8,w-6,o.detail,on||o.disabled?ink:'g4',detailFont,o.align || 'center');
+  } else if (o.icon && lab) {
     // (where the two do not fit with the usual air about them, they close up: LO-RES's narrow buttons)
     const close = G.tw(lab, f) > w - isz - 13, gap = close ? 3 : 5, pad = close ? 2 : 4;
     const tw = Math.min(G.tw(lab, f), w - isz - gap - 2 * pad + (close ? 0 : 3)), total = isz + gap + tw, ix = x + (o.align === 'left' ? 5 : Math.max(pad, (w - total) / 2));

@@ -58,22 +58,50 @@ H.fifths=s=>{
 const SCALE = s => { const sc = M.SCALES && M.SCALES[String(s.scale)]; return sc && sc.length === 7 ? sc : [0, 2, 4, 5, 7, 9, 11]; };
 // the chord's root pitch class in a song
 H.rootPc = (ch, s) => {
-  if (ch.root) { const i = H.ROOTS.indexOf(String(ch.root).replace('b', '').toUpperCase()); const flat = /b$/.test(ch.root) ? -1 : 0; return ((i < 0 ? 0 : i) + flat + 12) % 12; }
+  if (ch.root) {
+    const pcs=M.chordPcs?.({root:ch.root},s.key,s.scale);
+    if (pcs) return pcs.root;
+    const base=H.ROOTS.indexOf(ch.root[0].toUpperCase());
+    return (base+(ch.root[1]==='b'?-1:ch.root[1]==='#'?1:0)+12)%12;
+  }
   const m = /^(b|#)?([ivIV]+)$/.exec(ch.deg || 'I'), d = m ? Math.max(0, H.DEGREES.indexOf(m[2].toUpperCase())) : 0, acc = m && m[1] === 'b' ? -1 : m && m[1] === '#' ? 1 : 0;
   return ((s.key || 0) + SCALE(s)[d] + acc + 120) % 12;
 };
 // the quality the degree has in the key, for a new chord on it
 H.diatonic = (deg, s) => { const sc = SCALE(s), d = Math.max(0, H.DEGREES.indexOf(String(deg).toUpperCase())), third = (sc[(d + 2) % 7] - sc[d] + 12) % 12, fifth = (sc[(d + 4) % 7] - sc[d] + 12) % 12; return fifth === 6 ? 'DIM' : fifth === 8 ? 'AUG' : third === 3 ? 'MIN' : 'MAJ'; };
+// Keep the twelve command indices in pitch order. A saved spelling wins
+// over the key signature when the user reopens a fixed root or bass.
+const nameCache=new Map();
+/** @param {KeyScale} s @returns {string[]} */
+function signatureNames(s) {
+  const id=(s.key??0)+'/'+(s.scale||'MAJOR');
+  if (!nameCache.has(id)) {
+    const signature=H.fifths(s).pairs[0], names=H.ROOTS.slice();
+    signature.pitches.forEach((pc,i)=>names[pc]=signature.notes[i]);
+    nameCache.set(id,names);
+  }
+  return nameCache.get(id);
+}
+H.rootNames=(s,current)=>{
+  const names=signatureNames(s).slice();
+  if (current) names[H.rootPc({root:current},s)]=current;
+  return names;
+};
+H.noteName=(n,s)=>{
+  const name=signatureNames(s)[((n%12)+12)%12];
+  const octave=Math.floor(n/12)-1+(name==='Cb'?1:name==='B#'?-1:0);
+  return name+octave;
+};
 // A chord button must promise only pitches the selected scale contains.
 // Roman degrees in the engine use major for non-seven-note scales, so
 // look up the actual collection and keep the chosen root explicit.
 H.scaleTriads = s => {
   const key=s.key??0, steps=M.SCALES?.[s.scale||'MAJOR'];
   if (!steps) return [];
-  const signature=H.fifths(s).pairs[0];
+  const names=H.rootNames(s);
   return steps.flatMap((step,i)=>{
     const pc=(key+step)%12;
-    const root=signature.notes[signature.pitches.indexOf(pc)] || H.ROOTS[pc];
+    const root=names[pc];
     const fits=['MAJ','MIN','DIM','AUG'].filter(q=>
       (M.CHORD_TONES?.[q] || H.intervals(q)).every(n=>steps.includes((step+n)%12)));
     if (steps.length!==7) return fits.map(q=>({root,q}));
@@ -90,7 +118,7 @@ H.spell = (ch, s, near = 60) => {
   for (let k = 0; k < (/** @type {number} */ (ch.inv) | 0) && k < iv.length - 1; ++k) iv.push(/** @type {number} */ (iv.shift()) + 12); // (inv | 0: none is 0)
   let notes = iv.map(i => r + i), mid = notes.reduce((a, b) => a + b, 0) / notes.length;
   const shift = Math.round((near - mid) / 12) * 12; notes = notes.map(n => n + shift);
-  if (ch.bass) { const b = H.ROOTS.indexOf(String(ch.bass).toUpperCase()); if (b >= 0) { let bn = Math.min(...notes) - 1; while (bn % 12 !== b) bn--; notes.unshift(bn); } }
+  if (ch.bass) { const b = H.rootPc({root:ch.bass},s); if (b >= 0) { let bn = Math.min(...notes) - 1; while (bn % 12 !== b) bn--; notes.unshift(bn); } }
   return notes.sort((a, b) => a - b);
 };
 H.voiceLead = (chords, s) => { let near = 60; return chords.map(ch => { const n = H.spell(ch, s, near); near = n.reduce((a, b) => a + b, 0) / n.length; return n; }); };

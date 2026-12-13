@@ -287,7 +287,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   }
   function steps({len,noteAt,padLabel,selected,pos,press,onlyHits=false}) {
     grid(Array.from({length:len},(_,i)=>{
-      const n=noteAt(i), name=n?(padLabel||M.noteName(n.n)):'Rest';
+      const n=noteAt(i), name=n?(padLabel||window.S88Chords.noteName(n.n,M.song)):'Rest';
       const flags=n?[!padLabel&&n.g&&'Slide',n.a&&'Accent',!padLabel&&n.l>1&&'Tie'].filter(Boolean):[];
       return btn('step'+i,n&&!padLabel?name:String(i+1),()=>press(i),!!n,onlyHits&&!n,{
         width:36,tip:['Step '+(i+1),name,...flags,pos===i?'playing':''].filter(Boolean).join(', '),selected:selected===i,
@@ -337,8 +337,11 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   // One key per pitch class. The stepped white-key hits use the same
   // geometry as the note keyboard, with separate ids for changing a root.
   function chordKeyboard(tones,press,playing=[]) {
+    // Reveal from the top of the keyboard after a tall picker folds away.
+    if (revealId==='chordKeyboard') revealId='rootk0.u';
     const active=new Set(playing.map(tone=>tone.pc));
     const byPitch=new Map(tones.map(tone=>[tone.pc,tone]));
+    const names=window.S88Chords.rootNames(M.song);
     const h=84;
     K.keyboard(5,y,W-10,h,{
       base:0,nWhite:7,track:0,octaves:false,offScale:()=>false,down:()=>false,
@@ -347,12 +350,12 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
         if (active.has(pc)) G.fill(cx-7,y+4,14,5,'plus');
         const width=black?26:40, mid=y+(black?25:66);
         if (tone) G.fill(Math.round(cx-width/2),mid-12,width,24,tone.interval?'select':'amber');
-        K.elide('chord.name'+pc,cx-width/2,mid,width,tone?.name || window.S88Chords.ROOTS[pc],
+        K.elide('chord.name'+pc,cx-width/2,mid,width,tone?.name || names[pc],
           tone?(tone.interval?'white':'ink'):(black?'g11':'g6'),'ui','center');
       },
       keyHit(key,x,yy,w,height,pc) {
         const id='root'+key, tone=byPitch.get(pc);
-        const label=window.S88Chords.ROOTS[pc];
+        const label=names[pc];
         const tip=(tone?(tone.interval?tone.name+', chord tone. Set root to '+label:tone.name+', root. Hear chord'):'Set root to '+label)+(active.has(pc)?', playing':'');
         const button=btn(id,tip,()=>press(pc),!!tone);
         K.region(x,yy,w,height,{id,tip,cmd:tone?.interval===0?'chord.select':'chord.root',click:button.click});
@@ -372,7 +375,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       keyHit(key,x,yy,w,h,base) {
         const narrow=key.endsWith('.u'), black=!narrow && yy===y;
         for (let i=0;i<5;i++) {
-          const n=base+12*(4-i), on=live.has(n), name=M.noteName(n);
+          const n=base+12*(4-i), on=live.has(n), name=window.S88Chords.noteName(n,M.song);
           const id='k'+n+(base===36 && n!==84?'.end':'')+(narrow?'.u':'');
           const top=yy+i*h/5, bh=h/5, ink=on?'white':black?'g11':'ink';
           const scale=M.inScale(n,{key:M.song.key,scale:M.song.scale});
@@ -380,7 +383,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
           G.fill(x,top+bh-1,w,1,black?'g4':'g10');
           if (n===selected) G.frame(x+1,top+1,w-2,bh-3,'amber',2);
           if (narrow) {
-            K.label(id+'.octave',x,top+bh/2,w,String(Math.floor(n/12)-1),on?'white':'g7','small','center');
+            K.label(id+'.octave',x,top+bh/2,w,name.slice(-1),on?'white':'g7','small','center');
           } else {
             K.label(id+'.label',x,top+bh/2-1,w,name,ink,'small','center');
             if (scale || chord.has(n%12)) G.fill(x+w/2-4,top+bh-7,8,3,chord.has(n%12)?'plus':on?'white':'select');
@@ -409,7 +412,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
         },
         keyHit(key,x,yy,w,h,n) {
           const id=hold?'live'+t+'-'+key:key;
-          const button=btn(id,M.noteName(n)+(active.has(n%12)?', current chord tone':''),()=>press(n),down(n),
+          const button=btn(id,window.S88Chords.noteName(n,M.song)+(active.has(n%12)?', current chord tone':''),()=>press(n),down(n),
             false,hold?{hold:()=>hold(n)}:{});
           K.region(x,yy,w,h,{id,tip:button.label,cmd:hold?'keys.play':'step.pitch',click:button.click});
           mirror(id,x,w,h,button,yy);

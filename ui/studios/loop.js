@@ -671,6 +671,7 @@ window.studioReady=(async () => {
       }
     }
   }
+  const keyLabel=()=>H.rootNames(M.song)[M.song.key]+' '+M.song.scale;
   function chordChoices(song,p,chords) {
     const args={p,i:chords.length-1}, open=surface.picked('addChord'), all=surface.picked('allRoots');
     const add=choice=>{
@@ -680,28 +681,54 @@ window.studioReady=(async () => {
       C.exec('chord.add',{...args,chord:{...choice,inv:0,beats:4}});
     };
     row([btn('addChord','Add chord',()=>open||all?surface.closePicker():surface.togglePicker('addChord'),
-      open||all,!C.can('chord.add',args),{icon:'plus',help:'Choose a chord in '+A.keyName()})]);
+      open||all,!C.can('chord.add',args),{icon:'plus',help:'Choose a chord in '+keyLabel()})]);
     if (!open && !all) return;
     const triads=H.scaleTriads(song);
     if (open && triads.length) {
-      text('In '+A.keyName()+' / tap to add and hear');
+      text('In '+keyLabel()+' / tap to add and hear');
       const choices=triads.map((c,i)=>{
         const notes=M.chordKeys(c,song).map(n=>n.name).join(' ');
         return btn('addChord'+i,c.root+' '+c.q,()=>add(c),null,false,
-          {tip:c.root+' '+H.qualityName(c.q)+', '+notes});
+          {detail:notes,tip:c.root+' '+H.qualityName(c.q)+', '+notes});
       });
       choices.push(btn('allRoots','All roots',()=>surface.togglePicker('allRoots'),null,false,{icon:'piano',font:'small'}));
       grid(choices,4,38);
     } else {
       text('Choose any root. Change Quality below the keys.');
-      grid(H.ROOTS.map((root,i)=>btn('anyRoot'+i,root,()=>add({root,q:'MAJ'}))),6,38);
-      if (triads.length) row([btn('inKey','In '+A.keyName(),()=>surface.togglePicker('addChord'),null,false,{icon:'left'})]);
+      grid(H.rootNames(song).map((root,i)=>btn('anyRoot'+i,root,()=>add({root,q:'MAJ'}))),6,38);
+      if (triads.length) row([btn('inKey','In '+keyLabel(),()=>surface.togglePicker('addChord'),null,false,{icon:'left'})]);
     }
+  }
+  function qualityPicker(c,p,i,song,tones) {
+    const open=surface.picked('quality');
+    const outside=keys=>keys.filter(tone=>!M.inScale(tone.pc,song)).map(tone=>tone.name);
+    const other=outside(tones), scale=keyLabel();
+    const detail=other.length?other.join(', ')+' outside '+scale:'All notes in '+scale;
+    const label='Quality   '+H.qualityName(c.q);
+    row([btn('quality',label,()=>surface.togglePicker('quality'),open,false,
+      {detail,tip:label+', '+detail})],40);
+    if (!open) return;
+    const inside=[],borrowed=[];
+    for (const [value,q] of H.QUALS.entries()) {
+      const keys=M.chordKeys({...c,q},song), extra=outside(keys);
+      const name=H.qualityName(q), notes=keys.map(k=>k.name).join(' ');
+      const tip=name+', '+notes+', '+(extra.length?extra.join(', ')+' outside '+scale:'in '+scale);
+      const choices=extra.length?borrowed:inside;
+      choices.push(btn('quality'+value,name,()=>{
+        surface.closePicker();
+        M.start();
+        C.exec('chord.q',{p,i,value});
+        surface.reveal('chordKeyboard');
+      },q===c.q,false,{detail:notes,tip}));
+    }
+    if (inside.length) {text('In '+scale);grid(inside,2,40);}
+    if (borrowed.length) {text('Uses notes outside '+scale);grid(borrowed,2,40);}
   }
   function harmony() {
     const song=M.song, prog=A.progOfScene(song,current()), p=song.progs.indexOf(prog);
+    const tonics=M.NOTE_NAMES.map((_,key)=>H.rootNames({key,scale:song.scale})[key]);
     surface.pickers([
-      {id:'key',label:'Key  '+M.NOTE_NAMES[song.key],values:M.NOTE_NAMES,chosen:song.key,n:6,
+      {id:'key',label:'Key  '+tonics[song.key],values:tonics,chosen:song.key,n:6,
         set:value=>C.exec('song.key',{value}),options:{icon:'piano',width:101,help:'Set the key for all sections'}},
       {id:'scale',label:'Scale  '+song.scale,values:M.SCALE_NAMES,chosen:M.SCALE_NAMES.indexOf(song.scale),n:2,
         set:i=>C.exec('song.scale',{value:M.SCALE_NAMES[i]}),options:{help:'Set the scale for all sections'}}
@@ -729,8 +756,7 @@ window.studioReady=(async () => {
       if (pc===tones[0]?.pc) C.exec('chord.select',{p,i});
       else C.exec('chord.root',{p,i,value:(pc-(c.tr||0)+12)%12});
     },live?M.chordKeys(live,song):[]);
-    picker('quality','Quality   '+H.qualityName(c.q),H.QUALS.map(H.qualityName),H.QUALS.indexOf(c.q),
-      value=>C.exec('chord.q',{p,i,value}),2);
+    qualityPicker(c,p,i,song,tones);
     row([{id:'beats',label:'Beats',min:1,max:64,get:()=>c.beats,set:value=>C.exec('chord.beats',{p,i,value})},btn('deleteChord','Remove chord',()=>C.exec('chord.remove',{p,i}),null,false,{icon:'trash'})]);
   }
   let envIndex=0;
@@ -957,7 +983,7 @@ window.studioReady=(async () => {
       row(spec.switches.map(({action,label,icon})=>btn(action,label,()=>C.exec('step.'+action,{s}),
         !!({slide:note?.g,accent:note?.a,tie:note?.l>1}[action]),!note,{icon:icon || C.iconOf('step.'+action,{s}),help:C.tipOf('step.'+action,{s})})));
       const live=liveChord();
-      text('Step '+(s+1)+' / '+(note?M.noteName(note.n):'Rest')+'     '+A.keyName()+(live?' / green '+H.name(live,M.song):' / blue marks the scale'));
+      text('Step '+(s+1)+' / '+(note?H.noteName(note.n,M.song):'Rest')+'     '+keyLabel()+(live?' / green '+H.name(live,M.song):' / blue marks the scale'));
       piano(note?.n,n=>{
         rests.delete(restKey(s));
         C.exec('step.pitch',{s,n});
@@ -1141,7 +1167,7 @@ window.studioReady=(async () => {
     if(panel==='studios') return studioPicker();
     if(panel==='tools') return tools();
     if(panel==='files') {fileList();return;}
-    if (voices.length) row([btn('harmony',A.keyName()+'   /   Chords',()=>{panel=panel==='harmony'?'':'harmony';surface.closePicker();},panel==='harmony',false,{icon:'piano'})]);
+    if (voices.length) row([btn('harmony',keyLabel()+'   /   Chords',()=>{panel=panel==='harmony'?'':'harmony';surface.closePicker();},panel==='harmony',false,{icon:'piano'})]);
     if(panel==='harmony') harmony();
     if (!expanded) text(parts.length===1?spec.hints.start:spec.hints.song);
     let start=1;

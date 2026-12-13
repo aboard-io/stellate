@@ -10,11 +10,35 @@ try {
   await tap('harmony');
   for (const id of ['key','key2','scale','scale0','addChord']) await tap(id);
   assert.equal(await p.locator('#addChord0').getAttribute('aria-label'),'D major, D F# A');
+  await tap('key');await tap('key6');
+  assert.equal(await p.locator('#k41').getAttribute('aria-label'),'E#2');
+  await tap('addChord');
+  assert.equal(await p.locator('#addChord6').getAttribute('aria-label'),'E# diminished, E# G# B');
   for (const id of ['key','key0','scale','scale1','addChord']) await tap(id);
   assert.equal(await p.locator('#addChord0').getAttribute('aria-label'),'C minor, C Eb G');
   assert.equal(await p.locator('#addChord2').getAttribute('aria-label'),'Eb major, Eb G Bb');
   await tap('addChord2');
   assert.deepEqual(await p.evaluate(()=>S88.song.progs[0].chords.map(c=>[c.root,c.q])),[['Eb','MAJ']]);
+  await tap('quality');
+  const label=id=>p.locator('#'+id).getAttribute('aria-label');
+  assert.match(await label('quality0'),/Eb G Bb, in C MINOR/);
+  assert.match(await label('quality1'),/Eb Gb Bb, Gb outside C MINOR/);
+  const order=await p.locator('[id^=quality]').evaluateAll(els=>els.map(el=>el.id));
+  assert(order.indexOf('quality0')<order.indexOf('quality1'));
+  await tap('quality1');
+  assert.match(await label('quality'),/Gb outside C MINOR/);
+  assert.match(await label('rootk6'),/^Gb, chord tone/);
+  assert.equal(await p.locator('#rootk7').getAttribute('aria-pressed'),'false');
+  const visible=await p.evaluate(()=>{
+    const top=document.querySelector('#acid header').getBoundingClientRect().bottom;
+    return ['rootk0.u','quality'].every(id=>{
+      const r=document.getElementById(id).getBoundingClientRect();
+      return r.top>=top-1 && r.bottom<=innerHeight;
+    });
+  });
+  assert(visible,'Choosing a quality returns to its notes and scale feedback');
+  await tap('undo');
+  assert.match(await label('quality'),/All notes in C MINOR/);
   await tap('undo');
   for(const id of ['addChord','allRoots','anyRoot0','copy','harmony','splitChords','quality','quality1']) await tap(id);
   // Restore the shape saved by older studios. The empty degree must not

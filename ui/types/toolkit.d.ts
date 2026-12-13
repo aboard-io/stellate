@@ -425,6 +425,8 @@ interface TextScroll { x: number; y: number; t?: number; c?: number; a?: number;
 /** what a value control binds: its command, its tooltip, a ghost */
 interface CmdBound { cmd?: string; cmds?: string[]; args?: CommandArgs; tip?: string; label?: string | null; kind?: string; disabled?: boolean }
 interface ButtonOpts extends CmdBound {
+  /** Secondary line on a tall text button. */
+  detail?: string;
   align?: 'left' | 'center';
   icon?: string | null; on?: boolean | number; col?: Colour; colHi?: Colour; ink?: Colour; inkOff?: Colour;
   click?: (() => void) | null;
