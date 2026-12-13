@@ -333,7 +333,7 @@ const push = (/** @type {Song} */ s0) => {
       const timed=c.broadcast || change && (change.rate!==100 || change.offset || change.reverse || change.hold || change.repeat || change.stride || change.alternate || change.flip);
       // A timed display list needs a private destination. Keep the original
       // sprite bank intact and share resident images where the clocks agree.
-      const privateTime=timed && window.S88App.motion.slotScene(s,c.clip)>=0;
+      const privateTime=c.gen==='CLIP' && timed && window.S88App.motion.slotScene(s,c.clip)>=0;
       if (c.gen==='CLIP' && (c.clip>=vid.CLIP_SLOTS || privateTime)) {
         const id=c.clip;
         if (privateTime || !shared.has(id)) {
@@ -346,9 +346,13 @@ const push = (/** @type {Song} */ s0) => {
           if (!privateTime) shared.set(id,c.clip);
         } else c.clip=shared.get(id);
       }
-      set(P.CLIP_AGE,timed?Math.round(age*65536):-1);
+      set(P.CLOCK_TEMPO,Number(c.clockTempo) || 0);
+      // Generator time is floored to frames by the chip. Round the Q16
+      // input up so an exact frame boundary cannot slip into the previous one.
+      const ticks=age*65536;
+      set(P.CLIP_AGE,timed ? (c.gen==='CLIP'?Math.round(ticks):Math.ceil(ticks-1e-7)) : -1);
       if (timed) {
-        set(P.CLIP_RATE,cl((change?.rate??100)+mo(7),25,400));
+        set(P.CLIP_RATE,cl((change?.rate??100)+(c.gen==='CLIP'?mo(7):0),25,400));
         set(P.CLIP_OFFSET,change?.offset || 0); set(P.CLIP_REPEAT,change?.repeat || 0);
         set(P.STRIDE,change?.stride || 0); set(P.ALTERNATE,change?.alternate || 0); set(P.FLIP,change?.flip || 0);
         set(P.CLIP_REVERSE,change?.reverse || 0); set(P.CLIP_HOLD,change?.hold || 0);

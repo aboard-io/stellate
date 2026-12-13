@@ -6887,6 +6887,14 @@ CREDITS; an icon into a slot as one undo step, doubled in its middle; a SPRITE d
 stamps it where pressed; a photo into a slot with its pixels, palette and card; RETOUCH IN PAINT; LO-RES at every
 width with the lints; every command in HELP and with a way in on LO-RES).
 
+### 43.38 One clock per video clip
+
+A saved generator, title or pixel program can carry the same optional variation as a Paint or Motion scene. A cue can override it. Reset drops the override, bypass shows the underlying picture and Save Variation makes a named scene for subsequent placements. The layer menu copies the base generator settings. The sequence plays the whole scene.
+
+Each side of a splice receives its own Q16 age in sixteenths. A negative age keeps the ordinary clock. A timed generator starts from its entrance. Reverse or Hold uses 16 steps if there is no explicit window or pass setting. A negative stride wraps through a bar or the loop length if longer. The chip retains hundredths of a tick through the rate calculation, then converts to a frame at the current tempo and film rate. Register 54, CLOCK_TEMPO, lets each playlist picture retain its captured tempo in hundredths of a beat per minute. Zero follows the song.
+
+Mirror runs before the pixel effect and costs one cycle per pixel. Palette rotation costs 255 cycles when active and keeps entry zero for keying. The existing zoom stage handles crop. The song clock still drives the wipe and the live envelope.
+
 ## 45. The EXPANDED card, all of it: the disk, the slots, the MEMORY page (2026-12-08, roadmap 14.6)
 
 EXPANDED (`song.machine.expanded`, section 22) is the machine's memory card: 512 operator slots for 256, 8 MB of RAM

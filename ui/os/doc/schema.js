@@ -263,7 +263,7 @@ function build(M) {
     camKeys: arr(obj({ t: int(0, 256, 0), ease: oneOf(['LINEAR', 'EASE IN', 'EASE OUT', 'BOTH', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'], 'LINEAR'), yaw: int(-360, 360, 0), pitch: int(-90, 90, 0), eye: int(64, 4000, 400),
       amb: int(0, 100, 20), az0: int(-360, 360, -40), el0: int(-90, 90, 40), level0: int(0, 100, 80), az1: int(-360, 360, 120), el1: int(-90, 90, 10), level1: int(0, 100, 0) }, { req: ['t'] }), 0, 32) }, { req: ['shapes'] });
   // v: the channels' order (43.2): 2, channel 1 on top (a song without it, from before, had 4 on top: S.vidTop turns it round)
-  S.video = obj({ v: int(1, 2, 2), fps: oneOf([30, 25], 30), wide: bit(0), channels: arr(S.vidChannel, 4, 4), generators: arr(obj({name:str(24,'SCENE'), ...generatorFields}),0,2147483647), master: nul(S.vidMaster), cues: arr(S.vidCue, 0, 8000), clips: arr(nul(S.vidClip), 0, 2147483647), motion: arr(nul(S.motScene), 0, 2147483647),
+  S.video = obj({ v: int(1, 2, 2), fps: oneOf([30, 25], 30), wide: bit(0), channels: arr(S.vidChannel, 4, 4), generators: arr(obj({name:str(24,'SCENE'), variation:clipVariation, ...generatorFields}),0,2147483647), master: nul(S.vidMaster), cues: arr(S.vidCue, 0, 8000), clips: arr(nul(S.vidClip), 0, 2147483647), motion: arr(nul(S.motScene), 0, 2147483647),
     kara: nul(obj({ on: bit(0), t: int(-1, 15, -1), bars: bit(1) })) }); // karaoke: the lines of the track that sings, over the picture
   S.song = obj({
     v: int(1, 4, 4), name: str(24, 'UNTITLED'), id: str(64, ''), bpm: num(20, 300, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),

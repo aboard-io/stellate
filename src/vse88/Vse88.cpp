@@ -725,9 +725,9 @@ uint32_t Chip::frameCost(std::array<uint32_t, CHANNELS> *layers) const {
     if (c.gen == Gen::CLIP) {  // a clip's colour cycling (43.18): its ranges turned each frame
       const Clip &k = clips[size_t(c.clip & (CLIP_SLOTS - 1))];
       if (!k.frames.empty()) cost += cycleCost(k.cycle);
-      if (c.clock.mirrors(c.mirror)) cost += PIXELS;
-      if (c.hueStep) cost += 255;
     }
+    if (c.clock.mirrors(c.mirror)) cost += PIXELS;
+    if (c.hueStep) cost += 255;
   };
   for (int i = 0; i < CHANNELS; ++i) {
     if (!audible(i)) continue;
@@ -906,11 +906,26 @@ void Chip::drawChannel(int i, Channel &c, int t, Picture &pic) {
   // A held frame must neither retrigger nor age a live entrance.
   const bool preview = master.previewFrame >= 0;
   if (preview) t = master.previewFrame;
-  const int clipAge = preview ? t : t - c.clipStart;
   if (!preview && c.gen == Gen::WORDS && c.text != c.textWas) c.textWas = c.text, c.textAt = t;  // (ENTRANCE: the frames since the words changed, in the eighth setting)
   if (!c.join && hidden(c)) return;  // wiped all the way out: neither drawn nor mixed (43.35)
+  // Procedural sources have no last cel. Reverse and hold use a bar unless
+  // the clip sets a window. A speed change alone can run the whole song.
+  const int tempo = c.clockTempo ? c.clockTempo : std::max(1, master.tempo);
+  const bool local = c.gen != Gen::CLIP && c.clock.age >= 0;
+  if (local) {
+    ClipClock clock = c.clock;
+    if ((clock.reverse || clock.hold) && !clock.window()) clock.repeat = 16;
+    // A retreat through zero wraps into the preceding bar.
+    const int steps = clock.stride < 0 ? std::max(16, clock.window()) : 1 << 18;
+    // Rate is a percentage. Keep the hundredths of a tick until the
+    // final frame division so half speed shows each frame exactly twice.
+    constexpr int64_t unit = 100 * ClipClock::step;
+    const int64_t at = clock.at(steps * unit, false, 100);
+    t = int(std::min<int64_t>(1000000, at * 1500 * fps_ / (unit * tempo)));
+  }
+  const int clipAge = preview || local ? t : t - c.clipStart;
   if (c.gen == Gen::WORDS) {
-    Knobs k = c.knob; k[7] = preview ? 255 : std::min(255, std::max(0, t - c.textAt));
+    Knobs k = c.knob; k[7] = local ? std::min(255, t) : preview ? 255 : std::min(255, std::max(0, t - c.textAt));
     words(c.text, c.seed, c.speed, t, c.frame, c.note, c.font >= DISK_FIRST ? (disk ? c.font : 0) : c.font >= CART_FIRST && !cart ? 0 : c.font, c.look, &k);
   }
   else if (c.gen == Gen::CLIP) {
@@ -921,7 +936,7 @@ void Chip::drawChannel(int i, Channel &c, int t, Picture &pic) {
       if (!isWide()) std::copy(sf.begin(), sf.end(), c.frame.px.begin());
       else for (int y = 0; y < H; ++y) { const uint8_t *row = &sf[size_t((y * CLIP_H / H) * CLIP_W)]; for (int x = 0; x < W; ++x) c.frame.px[size_t(y * W + x)] = row[x * CLIP_W / W]; }
       c.frame.pal = k.pal;
-      if (!k.cycle.empty()) cyclePalette(c.frame.pal, k.cycle, t, fps_, master.tempo);
+      if (!k.cycle.empty()) cyclePalette(c.frame.pal, k.cycle, t, fps_, tempo);
       clipLook(c.frame, t, &c.knob);
     } else if (!n) { c.frame.px.fill(0); c.frame.pal.fill(0); }
     else {
@@ -939,7 +954,7 @@ void Chip::drawChannel(int i, Channel &c, int t, Picture &pic) {
         // Beat-locked pages and free-running cels use the same source window.
         const int scale = c.clipBeats ? 1 : 1500 * fps_;
         const int64_t period = c.clipBeats ? c.clipBeats * 4 * ClipClock::step :
-            int64_t(n) * std::max(1, master.tempo) * ClipClock::step;
+            int64_t(n) * tempo * ClipClock::step;
         idx = int(c.clock.at(period, false, scale) * n / period);
       } else if (step == 2) idx = c.note < 0 ? 0 : ((c.note - 48) % n + n) % n;
       else if (step == 0 && c.clipBeats > 0 && c.songStep >= 0) {
@@ -964,16 +979,9 @@ void Chip::drawChannel(int i, Channel &c, int t, Picture &pic) {
       if (!isWide()) std::copy(src.begin(), src.end(), c.frame.px.begin());
       else for (int y = 0; y < H; ++y) { const uint8_t *row = &src[size_t((y * CLIP_H / H) * CLIP_W)]; for (int x = 0; x < W; ++x) c.frame.px[size_t(y * W + x)] = row[x * CLIP_W / W]; }  // (WIDE: the clip filled to it)
       c.frame.pal = k.pal;
-      if (!k.cycle.empty()) cyclePalette(c.frame.pal, k.cycle, t, fps_, master.tempo);  // (its colour cycling, 43.18)
+      if (!k.cycle.empty()) cyclePalette(c.frame.pal, k.cycle, t, fps_, tempo);  // (its colour cycling, 43.18)
       clipLook(c.frame, t, &c.knob);
     }
-    if (c.clock.mirrors(c.mirror)) {
-      for (int y = 0; y < H; ++y) {
-        auto row = c.frame.px.begin() + y * W;
-        std::reverse(row, row + W);
-      }
-    }
-    if (c.hueStep) std::rotate(c.frame.pal.begin() + 1, c.frame.pal.begin() + 1 + c.hueStep, c.frame.pal.end());
   } else if (c.gen == Gen::STARS && c.knob[5]) {  // (JUMP: the frames since its last note, in the eighth setting)
     Knobs k = c.knob; k[7] = std::min(255, std::max(0, clipAge));
     generate(c.gen, c.seed, c.speed, t, c.frame, c.note, &k);
@@ -990,6 +998,13 @@ void Chip::drawChannel(int i, Channel &c, int t, Picture &pic) {
       }
     }
   } else generate(c.gen, c.seed, c.speed, t, c.frame, c.note, &c.knob);
+  if (c.clock.mirrors(c.mirror)) {
+    for (int y = 0; y < H; ++y) {
+      auto row = c.frame.px.begin() + y * W;
+      std::reverse(row, row + W);
+    }
+  }
+  if (c.hueStep) std::rotate(c.frame.pal.begin() + 1, c.frame.pal.begin() + 1 + c.hueStep, c.frame.pal.end());
   std::array<Rgb15, 256> lut;
   for (int k = 0; k < 256; ++k) lut[size_t(k)] = widen(c.frame.pal[size_t(k)]);
   int op = c.opacity();

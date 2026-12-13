@@ -99,12 +99,14 @@ vid.variation = (s,slot) => {
 };
 vid.cueSlot = (s,q) => vid.of(s).generators?.[q.generator??-1] ? -1 : q.slot!=null && q.slot>=0 ? q.slot :
   vid.get(s,q.ch,'gen')==='CLIP' ? Number(vid.get(s,q.ch,'clip')) : -1;
-vid.clipSettings = (s,q) => q.mangle ?? vid.variation(s,vid.cueSlot(s,q));
+vid.clipSettings = (s,q) => q.mangle ?? vid.of(s).generators?.[q.generator??-1]?.variation ?? vid.variation(s,vid.cueSlot(s,q));
 // Count a layer's opening picture only when it actually starts on screen.
 // An initial entrance keeps it off air until that entrance.
 /** @typedef {{ch:number,bar:number,k:number}} Appearance */
 const links=/** @type {WeakMap<VidVideo,Map<number,Appearance[]>>} */ (new WeakMap());
-vid.appearances = (s,slot) => {
+vid.appearances = (s,slot,generator) => {
+  if (generator!=null && generator>=0) return vid.cues(s).flatMap((q,k)=>
+    q.generator===generator && /IN$/.test(q.do) ? [{ch:q.ch,bar:q.bar,k}] : []);
   const video=vid.of(s), cached=links.get(video);
   if (cached) return cached.get(slot) || [];
   const index=/** @type {Map<number,Appearance[]>} */ (new Map());
@@ -130,6 +132,7 @@ vid.appearances = (s,slot) => {
 };
 vid.pictureName = (s,source,limit=24,kind='COPY') => {
   const names=new Set(vid.clips(s).map(c=>c?.name));
+  for (const sc of vid.of(s).generators || []) names.add(sc.name);
   for (const sc of vid.of(s).motion || []) if (sc) names.add(A.motion.sceneTitle(sc));
   const root=source?.replace(kind==='MIX'?/ (COPY|MIX)( [0-9]+)?$/:/ COPY( [0-9]+)?$/,'');
   for (let n=1;;n++) {
@@ -599,13 +602,15 @@ vid.pictureAt = (s,ch,pos) => {
     const q=cues[i];
     if (q.ch!==ch || q.bar*16>pos || !/IN$/.test(q.do)) continue;
     const saved=vid.of(s).generators?.[q.generator??-1];
-    if (saved) return {...channel,...saved};
-    if (q.slot!=null && q.slot>=0) {
+    if (saved) {
+      const {variation,...picture}=saved;
+      Object.assign(channel,picture);
+    } else if (q.slot!=null && q.slot>=0) {
       const k=vid.knobs(s,ch);
       k[5]=k[6]=k[7]=0;
       Object.assign(channel,{gen:'CLIP',clip:q.slot,speed:64,loopA:0,loopB:0,ping:0,k});
     }
-    const variation=channel.gen==='CLIP' && (q.mangle ?? vid.variation(s,channel.clip));
+    const variation=(saved || channel.gen==='CLIP') && vid.clipSettings(s,q);
     return variation && !variation.bypass ? {...channel,variation,elapsed:pos-q.bar*16} : channel;
   }
   const variation=channel.gen==='CLIP' && vid.variation(s,channel.clip);

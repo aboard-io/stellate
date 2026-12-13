@@ -80,7 +80,7 @@ vid.sceneChoices=(s,ch,bar)=>{
   }
   vid.of(s).generators?.forEach((sc,generator)=>items.push({
     cmd:bar==null?'vid.layer':'vid.place',args:bar==null?{ch,generator}:{ch,bar,generator},
-    label:sc.name,icon:'pVid',hint:bar==null?'COPY '+sc.gen:sc.gen
+    label:sc.name,icon:'pVid',hint:bar==null?(sc.variation?'COPY BASE':'COPY '+sc.gen):sc.gen
   }));
   if (bar!=null) {
     items.push({cmd:'vid.place',args:{ch,bar,slot:-1},label:'LAYER DEFAULT',icon:'pVid'});
@@ -96,15 +96,23 @@ const selectedClip=(/** @type {CommandArgs} */ a)=>a.k ?? vid.ui().cue;
 function canCopyAppearance(s,k) {
   const q=vid.cues(s)[k];
   if (!q || !/IN$/.test(q.do)) return false;
+  if (vid.of(s).generators?.[q.generator??-1]) return true;
   const slot=vid.cueSlot(s,q);
   return slot>=0 && (!!vid.clips(s)[slot] || A.motion.slotScene(s,slot)>=0);
 }
 /** @param {Song} s @param {number} k @param {boolean} [save] */
 function copyAppearance(s,k,save=false) {
-  const q=vid.cues(s)[k], from=vid.cueSlot(s,q), slot=vid.nextPicture(s);
-  const clip=vid.clips(s)[from], ma=A.motion, index=ma.slotScene(s,from);
+  const q=vid.cues(s)[k], sources=vid.of(s).generators || [], source=sources[q.generator??-1];
   const kind=save?'MIX':'COPY';
   const preset=save ? {variation:q.mangle} : {};
+  if (source) {
+    const copy={...source,...preset,name:vid.pictureName(s,source.name,24,kind)};
+    const next={...q,generator:sources.length};
+    if (save) delete next.mangle;
+    return vid.then(s,vid.setOps(s,['generators'],[...sources,copy]),t=>vid.setOps(t,['cues',k],next));
+  }
+  const from=vid.cueSlot(s,q), slot=vid.nextPicture(s);
+  const clip=vid.clips(s)[from], ma=A.motion, index=ma.slotScene(s,from);
   let ops=clip ? vid.clipOps(s,slot,{...clip,...(index<0?preset:{}),name:vid.pictureName(s,clip.name,24,kind)}) : [];
   if (index>=0) {
     const scene=ma.scene(s,index);
@@ -250,7 +258,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     get:()=>0,opts:()=>['MANGLE',...vid.mangleItems(0).map(it=>it.label || '')],
     when:(c,a)=>{
       const k=selectedClip(a), q=vid.cues(c.s)[k];
-      if (!q || !/IN$/.test(q.do) || vid.pictureAt(c.s,q.ch,q.bar*16).gen!=='CLIP') return false;
+      if (!canCopyAppearance(c.s,k)) return false;
       if (a.value!=null && (a.value<0 || a.value>A.clipTools.length)) return false;
       return clipKeys.every(key=>a[key]==null || (a[key]>=clipRanges[key][0] && a[key]<=clipRanges[key][1]));
     },
@@ -258,7 +266,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     run:(c,a)=>{
       if (a.value===0) return [];
       const k=selectedClip(a), q=vid.cues(c.s)[k], args=a.value?A.clipTools[a.value-1].args:a;
-      const base=vid.variation(c.s,vid.cueSlot(c.s,q));
+      const base=vid.clipSettings(c.s,{...q,mangle:undefined});
       const m={...normalClip,...(args.reset?{}:q.mangle??base),bypass:0};
       for (const key of clipKeys) if (args[key]!=null) m[key]=args[key];
       const next={...q};
@@ -351,8 +359,11 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const q=/** @type {VidCue} */ ({...(edge || cut),bar:a.bar,slot:a.slot??-1});
       if (a.generator!=null) {
         q.generator=a.generator;
-        delete q.mangle;
-      } else delete q.generator;
+        if (edge?.generator!==a.generator) delete q.mangle;
+      } else {
+        if ((edge?.generator??-1)>=0) delete q.mangle;
+        delete q.generator;
+      }
       if (edge && vid.cueSlot(c.s,edge)!==vid.cueSlot(c.s,q) && vid.variation(c.s,vid.cueSlot(c.s,q))) delete q.mangle;
       if (edge) cues[cues.indexOf(edge)]=q; else cues.push(q);
       cues.sort((x,y)=>x.bar-y.bar || x.ch-y.ch);

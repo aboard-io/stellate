@@ -110,7 +110,7 @@ interface VidCycle { lo: number; hi: number; rate: number; beat: number; rev: nu
 /** karaoke's lines */
 interface VidKara { on: number; t: number; bars: number }
 /** the song's video (song.video) */
-type VidGenerator = Pick<VidChannel,'gen'|'seed'|'speed'|'text'|'font'|'look'|'k'|'prog'> & {name:string};
+type VidGenerator = Pick<VidChannel,'gen'|'seed'|'speed'|'text'|'font'|'look'|'k'|'prog'> & {name:string;variation?:VidMangle};
 interface VidVideo { broadcastLists?:Record<number,Int32Array>; generators?:VidGenerator[]; v?: number; fps: number; channels: VidChannel[]; master: VidMaster; cues: VidCue[]; clips: (VidClip | null)[]; kara: VidKara; wide?: number }
 /** a source's setting: a number up to max (fmt: how it reads) or a choice of opts; lo..hi where RANDOM picks (keep: RANDOM leaves it) */
 interface VidKnob { control?: FaceControl; label: string; max?: number; lo?: number; hi?: number; opts?: string[]; keep?: number; tip: string; fmt?: (v: number) => string }
@@ -196,7 +196,7 @@ interface VidApi {
   variation(s: Song, slot:number): VidMangle | undefined;
   cueSlot(s:Song,q:VidCue):number;
   clipSettings(s:Song,q:VidCue):VidMangle | undefined;
-  appearances(s: Song, slot:number): {ch:number,bar:number,k:number}[];
+  appearances(s: Song, slot:number, generator?:number): {ch:number,bar:number,k:number}[];
   nextPicture(s: Song): number;
   clipOps(s: Song, slot: number, clip: VidClip | null): Op[];
   fromOf(s: Song, i: number): number;

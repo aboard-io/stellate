@@ -17,8 +17,8 @@ const m = await VSE88({ wasmBinary: readFileSync(join(root, 'ui', 'vse88.wasm'))
 // the parameters by number (src/vse88/VseApi.cpp, ui/os/hires/vid.js)
 const P = { GEN: 0, SEED: 1, SPEED: 2, FADER: 3, BLEND: 4, MUTE: 5, SOLO: 6, ENV_ON: 7, A: 8, D: 9, S: 10, R: 11, X: 12, Y: 13, ZOOM: 14,
   LEVEL: 15, WIPE: 16, WIPE_POS: 17, CLIP: 18, LOOP_A: 19, LOOP_B: 20, PINGPONG: 21,
-  WIPE_SOFT: 22, WIPE_BORDER: 23, WIPE_BCOL: 24, WIPE_REV: 25, FONT: 26, LOOK: 27, K0: 28, ROT_X: 36, ROT_Y: 37, ROT_Z: 38, EYE: 39 };
-const MS = { TRAILS: 0, ECHO: 1, ECHO_MIX: 2, STROBE: 3, SCAN: 4, PULSE: 5, TEMPO: 6 };
+  WIPE_SOFT: 22, WIPE_BORDER: 23, WIPE_BCOL: 24, WIPE_REV: 25, FONT: 26, LOOK: 27, K0: 28, ROT_X: 36, ROT_Y: 37, ROT_Z: 38, EYE: 39, AGE:42, RATE:43, OFFSET:44, REPEAT:45, REVERSE:46, HOLD:47, MIRROR:48, HUE:49, STRIDE:51, ALTERNATE:52, FLIP:53 };
+const MS = { TRAILS: 0, ECHO: 1, ECHO_MIX: 2, STROBE: 3, SCAN: 4, PULSE: 5, TEMPO: 6, PREVIEW:8 };
 const GEN = { BARS: 0, PLASMA: 1, CYCLE: 2, TUNNEL: 3, STARS: 4, NOISE: 5, CUBE: 6, WORDS: 7, CLIP: 8, GRID: 9, SWOOP: 10, GLOBE: 11, FLARE: 12, LASER: 13 }, BLEND = { ADD: 0, MULTIPLY: 1, SCREEN: 2, DIFFERENCE: 3, KEY: 4 };
 
 // ---- the API scenario: tests/vse88.cpp apiRun, 0xe023f52c
@@ -311,6 +311,29 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
     m._vse_tick(); return m._vse_checksum();
   };
   [['MIRROR', 1], ['FLIP', 2], ['KALEIDOSCOPE', 3]].forEach(([nm, look]) => check(runClip(look, null) === runClip(0, own(nm, 'FX').prog), nm + ' in microcode is the clip\'s MIRROR ' + look + ', pixel for pixel'));
+  // A generator can run on the entrance's clock. Compare with direct seeks
+  // using the global clock, including fractional last frames and skipped passes.
+  for (const [wide,fps,tempo] of [[0,30,12000],[1,25,9700]]) {
+    m._vse_size(wide); m._vse_init(fps); m._vse_master(MS.TEMPO,tempo);
+    set(0,P.GEN,GEN.PLASMA); set(0,P.FADER,255); set(0,P.SPEED,64);
+    const draw=(step,age=-1,args={})=>{
+      m._vse_master(MS.PREVIEW,Math.floor(step*1500*fps/tempo));
+      set(0,P.AGE,age<0?-1:age*65536);
+      for (const [key,value] of Object.entries({RATE:100,REPEAT:0,OFFSET:0,REVERSE:0,HOLD:0,MIRROR:0,HUE:0,STRIDE:0,ALTERNATE:0,FLIP:0,...args}))
+        set(0,P[key],value);
+      if (!m._vse_sample()) throw Error('generator sample refused');
+      return m._vse_checksum();
+    };
+    const last=16-1/65536;
+    check(draw(0,20,{HOLD:1})===draw(last) && draw(0,1,{REVERSE:1})===draw(last-1) &&
+      draw(0,21,{RATE:200})===draw(42) && draw(0,7,{REPEAT:4,OFFSET:2})===draw(5) &&
+      draw(0,5,{ALTERNATE:1,STRIDE:1})===draw(4-1/65536) && draw(0,4,{STRIDE:-1})===draw(15),
+      'Generator repeat, rate, reverse, hold and stride at '+fps+' fps');
+    const plain=draw(0), cost=m._vse_next_cost(), flipped=draw(0,-1,{MIRROR:1});
+    check(flipped!==plain && m._vse_next_cost()===cost+m._vse_w()*m._vse_h() &&
+      draw(0,4,{FLIP:1})===flipped && draw(0,-1,{HUE:8})!==plain && m._vse_next_cost()===cost+255 &&
+      draw(0)===plain,'Generator reflection and palette costs, clean bypass at '+fps+' fps');
+  }
   // Cycle rotates a palette over an index field. Diamonds moves the index
   // instead. Check the resulting colours after the same pitch and frame offset.
   const diamonds=own('DIAMONDS','GEN');

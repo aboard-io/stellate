@@ -198,12 +198,13 @@ B.sceneList=sc=>{
 function picture(v,b,slot,ms) {
   const sc=b.scene, base=chanOf(b,false);
   if (!sc) return base;
-  if (sc.source) return {...base,...sc.source,broadcastProgram:sc.program};
+  const clock={elapsed:Math.max(0,ms)*sc.bpm/15000,clockTempo:Math.round(sc.bpm*100)};
+  if (sc.source) return {...base,...sc.source,...clock,broadcastProgram:sc.program};
   if (!sc.clip) return base;
   v.clips[slot]=sc.clip;
   if (sc.list) (v.broadcastLists ||= {})[slot]=B.sceneList(sc);
   return {...base,gen:'CLIP',clip:slot,k:[],speed:64,broadcast:true,
-    elapsed:Math.max(0,ms)*sc.bpm/15000,variation:sc.variation};
+    ...clock,variation:sc.variation};
 }
 // ======================================================================= a box as the chip's video
 // Made bottom up, then turned round for the chip, whose channel 1 is the top (43.2): its picture, its words over it

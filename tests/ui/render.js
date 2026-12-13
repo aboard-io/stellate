@@ -146,6 +146,34 @@ module.exports = (H, assert) => {
       window.S88Doc.load(start); H.frames(2);
     }
   };
+  T['render: a generator repeats the first half bar frame for frame at both film rates'] = async () => {
+    const vid=A.vid, start=V.clone(M.song), prior=M.offline, last=R.last, seen={}, ui={...vid.ui()};
+    const was=Host.use({encoder:standIn(seen),download:()=>true});
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid');
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=fs.readFileSync(path.join(UI,'vse88.wasm'));
+      await vid.load(); await H.tick(2);
+      C.exec('song.bpm',{value:120});
+      window.S88Doc.dispatch([O.set(['sections'],[{...M.song.sections[0],bars:2,repeat:1}])]);
+      C.exec('vid.solo',{ch:1}); C.exec('vid.capture',{ch:1,name:'TIDE'});
+      C.exec('vid.place',{ch:1,bar:1,generator:0});
+      C.exec('vid.mangle',{k:1,repeat:8});
+      M.offline=offline;
+      for (const fps of [25,30]) for (const rate of [100,50]) {
+        C.exec('vid.fps',{value:fps===25?1:0});
+        C.exec('vid.mangle',{k:1,rate});
+        assert(await R.start(),R.last);
+        assert.strictEqual(seen.cfg.fps,fps);
+        const first=seen.frames.slice(0,fps).map(f=>f.h);
+        assert.strictEqual(new Set(first).size,fps);
+        for (let k=0;k<2*fps;k++)
+          assert.strictEqual(seen.frames[2*fps+k].h,first[Math.floor(k*rate/100)%fps],fps+' fps, '+rate+'%, frame '+k);
+      }
+    } finally {
+      if (prior) M.offline=prior; else delete M.offline;
+      R.last=last; Host.use(was); V.setSong(start); H.U.vid=ui; H.page('notes');
+    }
+  };
   T['render: forty Paint and Motion cuts from a saved disk reach the encoder as previewed'] = async () => {
     const vid=A.vid, ma=A.motion, start=V.clone(M.song), prior=M.offline, last=R.last, seen={}, cursor={...ma.ui()};
     const paint={...A.paint.ui()}, video={...vid.ui()}, was=Host.use({encoder:standIn(seen),download:()=>true});

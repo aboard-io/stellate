@@ -521,8 +521,7 @@ function pictureMenu(s,i,bar) {
  * @param {Song} s @param {number} slot @param {number} x @param {number} y @param {number} current @param {number} [generator]
  */
 function linkedClips(s,slot,x,y,current,generator) {
-  const list=generator==null ? vid.appearances(s,slot) : vid.cues(s).flatMap((q,k)=>
-    q.generator===generator && /IN$/.test(q.do) ? [{ch:q.ch,bar:q.bar,k}] : []);
+  const list=vid.appearances(s,slot,generator);
   if (!list.length) return;
   K.menuButton('vid.tl.uses',x,y,120,20,{cmd:'vid.scenes',label:list.length+(list.length===1?' CLIP':' CLIPS'),
     menuW:208,tip:'Find every appearance of this scene by layer and bar',
@@ -617,15 +616,18 @@ function cueStrip(x, y, w, h, s) {
   if (/IN$/.test(q.do) && ch.gen==='CLIP' && (scene || vid.clips(s)[ch.clip])) {
     const name=scene?ma.sceneTitle(scene):vid.clips(s)[ch.clip]?.name;
     const title=scene?(scene.shapes.some(sh=>ma.core.isSolid(sh.kind))?'SOLID':'MOTION'):'PAINT';
-    const settings=vid.clipSettings(s,q);
-    if (q.mangle && !q.mangle.bypass)
-      K.button('vid.tl.saveVariation',x+222,yy,164,18,{cmd:'vid.saveVariation',args:{k},label:'SAVE VARIATION'});
     K.button('vid.tl.editScene',x+10,yy+26,122,20,{cmd:'vid.view',args:{value:vid.VIEWS.indexOf(title)},
       label:'EDIT SCENE',icon:'pencil',tip:'Edit every appearance of '+name,
       click:()=>scene?openScene(layer,index,0):openPainting(ch.clip)});
-    K.button('vid.tl.independent',x+138,yy+26,188,20,{cmd:'vid.independent',args:{k},label:'MAKE INDEPENDENT'});
     K.elide('vid.tl.name',x+336,yy+36,w-472,name || 'SCENE','ink','ui');
     linkedClips(s,ch.clip,x+w-130,yy+26,k);
+  }
+  if (C.can('vid.independent',{k})) {
+    const settings=vid.clipSettings(s,q), saved=ch.gen!=='CLIP';
+    if (saved) K.label('vid.tl.type',x+10,yy+36,120,ch.gen,'g5','ui');
+    K.button('vid.tl.independent',x+138,yy+26,188,20,{cmd:'vid.independent',args:{k},label:'MAKE INDEPENDENT'});
+    if (q.mangle && !q.mangle.bypass)
+      K.button('vid.tl.saveVariation',x+(saved?332:222),yy+(saved?26:0),164,18,{cmd:'vid.saveVariation',args:{k},label:'SAVE VARIATION'});
     K.menuButton('vid.tl.mangle',x+10,yy+52,122,20,{cmd:'vid.scenes',icon:'flip',label:'MANGLE',
       menuW:176,cols:2,tip:'Change only this appearance. Combine choices or reset the clip.',
       items:()=>K.groupRows(vid.mangleItems(k))?.rows || []});

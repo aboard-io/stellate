@@ -400,7 +400,11 @@ The recorder keeps the last value in a series of adjustments to the same control
 
 ## Change one video clip
 
-Select a clip entrance in Sequence. Try `vid.mangle repeat=4 reverse=1 offset=2 rate=200`. Playback starts two sixteenths into the scene and plays a beat backward at double speed. The repeat lasts half a beat on screen. Other appearances stay linked to the same drawing.
+Select a clip entrance in Sequence. Try `vid.mangle repeat=4 reverse=1 offset=2 rate=200`. Playback starts two sixteenths into the scene and plays a beat backward at double speed. The repeat lasts half a beat on screen. Other appearances keep playing as before.
+
+Try this with a saved generator, title or SPL picture. Choose **Save as Scene** first, place the scene twice and select the second entrance. **Backspin** takes the first beat and runs it backward twice per beat. Choose **Save Variation**, then place the new **Mix** scene on another layer with a dissolve. Both sides keep their own clocks. **Copy Base** in the layer menu copies the generator settings alone. Use **Scene at Bar** to include the saved Mangle.
+
+A generator can run forever. **Reverse** and **Hold** use a bar when there is no loop length. Try `vid.mangle reset=1 hold=1 repeat=8` to freeze the last frame of the second beat. A timing change starts the clock at the entrance. A mirror, crop or colour cycle alone leaves the original movement in time.
 
 To add a menu choice, copy [Backspin](clip-mangles/14-backspin.spl) into [clip-mangles](clip-mangles) under a new name. Set `@title`, `@icon`, `@about` and `@section`. Both displays group tools by section in order of first appearance. Use up to 20 characters for a section. A later file can join an earlier group, as [Full frame](clip-mangles/20-pull-back.spl) does in Picture. [Step back](clip-mangles/21-retreat.spl) joins Each pass and walks backwards through a scene one sixteenth at a time. Write one `vid.mangle` command with literal integers. Omit `k` so it follows the selection. Run `npm run spl:index` and `npm run spl:check`.
 

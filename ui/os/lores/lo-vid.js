@@ -9,7 +9,7 @@ const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, C = win
 const A = window.S88App, VP = A.vidParts, CH = [0, 1, 2, 3], SLOTS = VP.SLOTS, CHCOL = VP.CHCOL;
 const BL = () => V.channel; // (BLOCKS: os/hires/channel.js)
 LO.EXCLUDE = LO.EXCLUDE || {};
-LO.EXCLUDE['vid.scenes'] = 'The large scene menu opens Paint, Motion and 3D. Touch lists pictures in Channel.';
+LO.EXCLUDE['vid.scenes'] = 'The large scene menu opens Paint, Motion and 3D. Touch lists pictures in Layer.';
 LO.EXCLUDE['vid.more'] = 'The touch view menu already lists the additional video tools.';
 LO.EXCLUDE['vid.previewLoop'] = 'Preview loops use the wide Sequence ruler. Touch uses the cue list.';
 LO.EXCLUDE['vid.timeMenu'] = LO.EXCLUDE['vid.timeZoom'] = 'The wide Sequence ruler zooms. Touch uses the cue list.';
@@ -247,12 +247,12 @@ function cuesRows() {
       } else rows.push(change);
       if (vid.joinLimit(M.song,q)) rows.push(pick('vid.join',a,'SPLICE'));
       if (C.can('vid.independent',a)) {
-        rows.push(btn('vid.independent',a,'MAKE INDEPENDENT','dup'),btn('lo.sheet',{kind:'clipMangles',k},'MANGLE','flip',{leads:['vid.mangle']}));
+        rows.push(btn('vid.independent',a,'MAKE INDEPENDENT','dup'),btn('lo.sheet',{kind:'clipMangles',k},'MANGLE   LAYER '+(q.ch+1)+'   BAR '+(q.bar+1),'flip',{leads:['vid.mangle']}));
         const settings=vid.clipSettings(M.song,q);
         if (settings) rows.push({text:vid.mangleText({...q,mangle:settings}),col:'ink'},
           btn('vid.mangle',{k,bypass:settings.bypass?0:1},settings.bypass?'RESTORE':'BYPASS',null));
         if (q.mangle && !q.mangle.bypass) rows.push(btn('vid.saveVariation',a,'SAVE VARIATION','dup'));
-        const uses=vid.appearances(M.song,vid.cueSlot(M.song,q));
+        const uses=vid.appearances(M.song,vid.cueSlot(M.song,q),q.generator);
         if (uses.length>1) {
           const at=uses.findIndex(u=>u.k===k), next=uses[(at+1)%uses.length];
           const args={k:next.k,ch:next.ch};

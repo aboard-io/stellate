@@ -121,6 +121,46 @@ module.exports = (H, assert) => {
       assert.strictEqual(vid.pictureAt(M.song,2,64).k[0],1);
     } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
   };
+  T['timeline: Mangle a saved generator, reuse its clock, splice, bypass and reopen'] = async () => {
+    const A=window.S88App, start=V.clone(M.song), ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      C.exec('vid.solo',{ch:1}); C.exec('vid.capture',{ch:1,name:'SEA'});
+      for (const bar of [1,2,3]) C.exec('vid.place',{ch:1,bar,generator:0});
+      const seek=step=>{C.exec('vid.scrub',{step}); vid.step(4); return vid.checksum();};
+      const before=V.clone(M.song.video), raw=[0,2,16,18,32,36,48].map(seek);
+      const r=await window.S88Spl.run('vid.mangle k=1 repeat=4 rate=200',A.splHost);
+      assert(r.ok,r.error); H.frames(2);
+      assert(H.hit('vid.tl.mangle') && H.hit('vid.tl.saveVariation') && H.hit('vid.tl.independent'));
+      assert.deepStrictEqual([16,17,18,19,32,36,48].map(seek),[raw[0],raw[1],raw[0],raw[1],...raw.slice(4)]);
+      assert.notStrictEqual(raw[0],raw[2]);
+      V.undo(); assert.deepStrictEqual(M.song.video,before);
+      C.exec('vid.mangle',{k:1,value:1+A.clipTools.findIndex(t=>t.name==='14-backspin')});
+      const loop=[16,17,18,19].map(seek);
+      assert.strictEqual(loop[0],loop[2]); assert.notStrictEqual(loop[0],loop[1]);
+      C.exec('vid.saveVariation',{k:1}); H.frames(2);
+      assert.strictEqual(vid.of(M.song).generators[1].name,'SEA MIX');
+      assert(!vid.cues(M.song)[1].mangle);
+      C.exec('vid.place',{ch:1,bar:3,generator:1});
+      assert.deepStrictEqual([48,49,50,51].map(seek),loop);
+      assert.deepStrictEqual(vid.appearances(M.song,-1,1).map(u=>u.k),[1,3]);
+      C.exec('vid.mangle',{k:1,bypass:1}); assert.strictEqual(seek(16),raw[2]);
+      assert.strictEqual(seek(48),loop[0]);
+      C.exec('vid.mangle',{k:1,reset:1}); assert.strictEqual(seek(16),loop[0]);
+      C.exec('vid.join',{k:2,value:1,beats:1});
+      assert.strictEqual(seek(32),loop[0]); assert.strictEqual(seek(36),raw[5]);
+      const mid=seek(34);
+      C.exec('vid.independent',{k:3});
+      assert.strictEqual(vid.cues(M.song)[3].generator,2);
+      assert.strictEqual(seek(48),loop[0]);
+      assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+      V.setSong(await H.L.songFromPNG(await H.L.songPNG('SEA'))); H.frames(2);
+      assert.strictEqual(seek(34),mid); assert.deepStrictEqual([48,49,50,51].map(seek),loop);
+      assert.deepStrictEqual(vid.of(M.song).generators[0],before.generators[0]);
+    } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
+  };
   T['timeline: dissolve and wipe between a saved SPL generator and a title in either direction'] = async () => {
     const A=window.S88App, start=V.clone(M.song), ui={...vid.ui()}, saved={...H.U.spl}, tool=H.U.design.tool;
     try {
@@ -154,6 +194,14 @@ module.exports = (H, assert) => {
       assert.notStrictEqual(seek(18),title);
       assert.notStrictEqual(seek(34),title);
       const middle=seek(18); seek(36); assert.strictEqual(seek(18),middle,'seek midpoint');
+      for (const k of [1,2]) {
+        const at=16*k+6, direct=seek(at);
+        C.exec('vid.mangle',{k,mirror:1,repeat:4});
+        const changed=seek(at);
+        assert.notStrictEqual(changed,direct,'title and SPL picture both respond to Mangle');
+        assert.strictEqual(seek(at+4),changed);
+        C.exec('vid.mangle',{k,bypass:1}); assert.strictEqual(seek(at),direct);
+      }
     } finally { V.setSong(start); H.U.vid=ui; Object.assign(H.U.spl,saved); H.U.design.tool=tool; H.frames(2); }
   };
   T['timeline: dragging the ruler across a wipe in both directions restores the same chip pixels'] = async () => {
@@ -902,7 +950,9 @@ module.exports = (H, assert) => {
       pick(2,0);
       const r=await A.splRun((await A.splOpen('pictures/rings')).src); assert(r.ok,r.error);
       C.exec('vid.capture',{ch:0,name:'RINGS'});
-      C.exec('vid.boxBg',{n:3,value:B.backgrounds(3).indexOf('RINGS')});
+      C.exec('vid.mangle',{k:vid.ui().cue,rate:200,repeat:4,mirror:1});
+      C.exec('vid.saveVariation',{k:vid.ui().cue});
+      C.exec('vid.boxBg',{n:3,value:B.backgrounds(3).indexOf('RINGS MIX')});
       assert(B.boxes()[3].scene.program.length);
       const reload=JSON.parse(JSON.stringify(B.boxes()));
       assert.deepStrictEqual(reload.map(({scene,...b})=>b),before);
@@ -919,6 +969,9 @@ module.exports = (H, assert) => {
       const t=60000/M.song.bpm;
       B.wall=()=>0;
       const first=frame(0,0), next=frame(0,t);
+      const ring=frame(3,t/4);
+      assert.notStrictEqual(ring,frame(3,0));
+      assert.strictEqual(ring,frame(3,3*t/4),'double-speed repeat on a playlist generator');
       assert.notStrictEqual(first,next,'second cel on beat two');
       await C.exec('song.init',{}, {confirmed:true}); B.set(reload);
       assert.strictEqual(frame(1,0),a,'frame(1,0),a'); assert.strictEqual(frame(2,0),b,'frame(2,0),b');
@@ -927,7 +980,9 @@ module.exports = (H, assert) => {
       const clock=()=>B.videoOf(B.boxes()[0]).channels[2].text;
       const midnight=clock(); B.wall=()=>60000;
       assert(midnight && clock()!==midnight,'live clock over a saved scene');
-      frame(3,0); assert.deepStrictEqual(vid.override.channels[3].broadcastProgram,reload[3].scene.program);
+      C.exec('song.bpm',{value:87});
+      assert.strictEqual(frame(3,t/4),ring,'the source clock keeps the saved tempo across songs');
+      assert.deepStrictEqual(vid.override.channels[3].broadcastProgram,reload[3].scene.program);
       assert.strictEqual(B.boxes()[0].crawl,'NEWS');
       assert.deepStrictEqual(A.blocksParts.nextOf(0,1),{i:3,loop:1});
       assert.deepStrictEqual(A.blocksParts.nextOf(0,2),{i:1,loop:2});

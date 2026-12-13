@@ -112,7 +112,7 @@ type VseFactory = (o: { wasmBinary?: ArrayBuffer | Uint8Array; print(): void; pr
 interface S88VseApi extends VseChip {
   independent(): Promise<VseChip>;
   /** a channel's parameters by number (src/vse88/VseApi.cpp's VseParam) */
-  P: Record<'GEN' | 'SEED' | 'SPEED' | 'FADER' | 'BLEND' | 'MUTE' | 'SOLO' | 'ENV_ON' | 'A' | 'D' | 'S' | 'R' | 'X' | 'Y' | 'ZOOM' | 'LEVEL' | 'WIPE' | 'WIPE_POS' | 'CLIP' | 'LOOP_A' | 'LOOP_B' | 'PINGPONG' | 'WIPE_SOFT' | 'WIPE_BORDER' | 'WIPE_BCOL' | 'WIPE_REV' | 'FONT' | 'LOOK' | 'K0' | 'ROT_X' | 'ROT_Y' | 'ROT_Z' | 'EYE' | 'CLIP_BEATS' | 'SONG_STEP' | 'CLIP_AGE' | 'CLIP_RATE' | 'CLIP_OFFSET' | 'CLIP_REPEAT' | 'CLIP_REVERSE' | 'CLIP_HOLD' | 'MIRROR' | 'HUE_STEP' | 'JOIN' | 'STRIDE' | 'ALTERNATE' | 'FLIP', number>;
+  P: Record<'GEN' | 'SEED' | 'SPEED' | 'FADER' | 'BLEND' | 'MUTE' | 'SOLO' | 'ENV_ON' | 'A' | 'D' | 'S' | 'R' | 'X' | 'Y' | 'ZOOM' | 'LEVEL' | 'WIPE' | 'WIPE_POS' | 'CLIP' | 'LOOP_A' | 'LOOP_B' | 'PINGPONG' | 'WIPE_SOFT' | 'WIPE_BORDER' | 'WIPE_BCOL' | 'WIPE_REV' | 'FONT' | 'LOOK' | 'K0' | 'ROT_X' | 'ROT_Y' | 'ROT_Z' | 'EYE' | 'CLIP_BEATS' | 'SONG_STEP' | 'CLIP_AGE' | 'CLIP_RATE' | 'CLIP_OFFSET' | 'CLIP_REPEAT' | 'CLIP_REVERSE' | 'CLIP_HOLD' | 'MIRROR' | 'HUE_STEP' | 'JOIN' | 'STRIDE' | 'ALTERNATE' | 'FLIP' | 'CLOCK_TEMPO', number>;
   /** the master's (VseMaster) */
   MS: Record<'TRAILS' | 'ECHO' | 'ECHO_MIX' | 'STROBE' | 'SCAN' | 'PULSE' | 'TEMPO' | 'AA' | 'PREVIEW_FRAME', number>;
   state: 'OFF' | 'LOADING' | 'ON' | 'NONE';

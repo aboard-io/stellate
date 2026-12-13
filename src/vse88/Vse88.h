@@ -239,6 +239,7 @@ struct Channel {
   int clipBeats = 0;      // TIME: beats per loop, 0 follows the local frame clock
   int songStep = -1;      // 256ths of a sixteenth, negative when free-running
   ClipClock clock;
+  int clockTempo = 0;     // playlist snapshots keep their tempo, zero follows the song
   bool mirror = false;
   int hueStep = 0;        // palette rotation, preserving key index zero
   int clipStart = 0;      // CLIP: the frame period its last note started it

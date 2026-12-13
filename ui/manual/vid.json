@@ -5,7 +5,7 @@
   "about": [
     "Open SCENES and choose NEW PAINT. Draw a mark on the left of the canvas. In SEQUENCE, click layer 1, then bar 1 on the ruler. Choose SCENE AT BAR 1 and pick your painting.",
     "Place it again at bar 3. Select that clip and choose MANGLE, then MIRROR. Drag across bar 3 on the ruler. Does the jump feel like an answer to the first picture? Change CUT to DISSOLVE and watch the two overlap.",
-    "On touch, open CUES. Tap the scene name or CHANGE SCENE under a cut. The heading shows the layer and bar. The current scene is blue. RENAME changes the saved name everywhere. For a drawing or animation, use MANGLE to change just this appearance."
+    "On touch, open CUES. Tap the scene name or CHANGE SCENE under a cut. The heading shows the layer and bar. The current scene is blue. RENAME changes the saved name everywhere. MANGLE names the layer and bar it changes."
   ],
   "areas": [
     {
@@ -44,12 +44,12 @@
     {
       "name": "ONE SCENE, TWO WAYS",
       "where": "SEQUENCE, below the selected clip",
-      "text": "Put the same animation at bars 1 and 3. Select its entrance at bar 3 and choose MANGLE, then BACKSPIN. Watch the first beat repeat backward at double speed in a mirror. The first clip still plays as you drew it. Try BYPASS to compare them. RESTORE brings the trick back. Choose RESET CLIP in MANGLE to clear it.",
+      "text": "Save Plasma as a scene. Place it at bars 1 and 3. Select the entrance at bar 3 and choose MANGLE, then BACKSPIN. Watch the first beat repeat backward at double speed in a mirror. The first clip keeps flowing. Try BYPASS and RESTORE. Which version makes the cut feel stronger? Try the same move on a title, drawing or 3D scene.",
       "cmds": ["vid.mangle"]
     },
     {
       "name": "KEEP A VARIATION",
-      "where": "SEQUENCE, beside DELETE",
+      "where": "SEQUENCE, with the selected clip",
       "text": "Try Backspin on a clip and choose SAVE VARIATION. The clip now plays a new scene with MIX in its name. Place that scene again at another bar. Click the clip count beside its name to jump between appearances. Change the speed on one clip and choose RESET CLIP to return to the saved speed. BYPASS shows the plain picture.",
       "cmds": ["vid.saveVariation", "vid.findClip"]
     },
