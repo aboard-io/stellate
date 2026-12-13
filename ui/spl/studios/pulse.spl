@@ -1,0 +1,20 @@
+# @title Pulse
+# @icon mDRUMS
+# @about Tap a drum part, shape individual hits and hear how swing changes the whole song.
+use "studio"
+
+let studio = {
+  kind: "loop",
+  title: "PULSE",
+  kit: "ELECTRO",
+  parts: [part(0, "Electro")],
+  pads: [padbutton(0, "Kick"), padbutton(1, "Snare"), padbutton(2, "Clap"), padbutton(3, "Hat"),
+         padbutton(4, "Open"), padbutton(5, "Zap tom"), padbutton(6, "Rim"), padbutton(7, "Bell")],
+  tools: [stepbutton("hit", "Hit"), stepbutton("accent", "Accent"), stepbutton("velocity", "Velocity")],
+  timing: [timebar("swing", "Swing")],
+  sends: [sendbar(0, "Delay"), sendbar(2, "Reverb")],
+  hints: {
+    drums: "Tap a pad to hear it. Tap steps to place hits.",
+    song: "Copy a section to try a different rhythm."
+  }
+}

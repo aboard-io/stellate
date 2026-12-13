@@ -375,16 +375,22 @@ A.readStudio = async src => {
     throw Error('Use 1 to 7 capital letters or digits for the studio title.');
   const kit=window.S88L.loadPresets('kits')?.find(k=>k.name===spec.kit);
   if (!kit?.kit?.[0]) throw Error('Choose a factory drum kit.');
-  if (!window.S88L.loadPresets('patches')?.some(p=>p.name===spec.voice && p.patch && !/^(DRUM|PERC)$/i.test(p.cat || ''))) throw Error('Choose a factory voice.');
+  const pitched=Array.isArray(spec.parts) && spec.parts.some(part=>part?.track>0);
+  if (pitched) await window.S88L.presetsReady('patches');
+  if (pitched && !window.S88L.loadPresets('patches')?.some(p=>p.name===spec.voice && p.patch && !/^(DRUM|PERC)$/i.test(p.cat || ''))) throw Error('Choose a factory voice.');
   for (const [name,key,allowed,max] of /** @type {[string,string,any[],number][]} */ ([
     ['parts','track',[0,1,2],3],
+    ['tools','action',['hit','accent','velocity'],3],
+    ['timing','key',['swing'],1],
     ['sends','slot',[0,1,2],3],
     ['switches','action',['slide','accent','tie'],3],
     ['pads','pad',[0,1,2,3,4,5,6,7],8],
     ['sliders','key',['cut','res','drive','fenv','glide','age','width','level'],4]
   ])) {
     const rows=spec[name], used=new Set();
-    if (!Array.isArray(rows) || !rows.length || rows.length>max || (name==='parts' && rows.length!==3))
+    if (!pitched && (name==='switches'||name==='sliders') && rows==null) continue;
+    if (name==='timing' && rows==null) continue;
+    if (!Array.isArray(rows) || !rows.length || rows.length>max)
       throw Error('Check the number of '+name+'.');
     for (const row of rows) {
       if (!allowed.includes(row?.[key]) || used.has(row[key])) throw Error('Use distinct '+name+' from '+allowed.join(', ')+'.');
@@ -392,7 +398,10 @@ A.readStudio = async src => {
       used.add(row[key]);
     }
   }
-  for (const text of [spec.group,spec.hints?.bass,spec.hints?.note,spec.hints?.drums,spec.hints?.song])
+  if (!spec.parts.some(part=>part.track===0)) throw Error('Include part(0, "Drums") for the drum kit.');
+  if (!spec.tools.some(tool=>tool.action==='hit')) throw Error('Include a hit tool so you can enter drum steps.');
+  const voiceHints=pitched?[spec.group,spec.hints?.bass,spec.hints?.note]:[];
+  for (const text of [...voiceHints,spec.hints?.drums,spec.hints?.song])
     if (typeof text!=='string' || !text.trim() || text.length>160) throw Error('Give the slider group and each view a short description.');
   return {...spec,firstPad:kit.kit[0].name};
 };

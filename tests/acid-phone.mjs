@@ -66,6 +66,13 @@ try {
   for(const id of ['harmony','addChord','addChord0','quality','quality1','follow1','follow13']) await tap(id);
   assert.deepEqual(await p.evaluate(()=>[S88.song.progs[0].chords[0].q,S88.song.tracks[1].follow]),['MIN','CHORD TONES']);
   await tap('harmony');
+  assert(await p.locator('#blank').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+  await tap('blank');
+  assert.deepEqual(await parts(),[[8,1,1,0],[8,0,0,0]]);
+  assert.equal(await p.locator('#section1').getAttribute('aria-pressed'),'true');
+  await tap('part2');assert.deepEqual(await lanes(),[]);
+  await tap('undo');assert.deepEqual(await parts(),[[8,1,1,0]]);
+  await tap('part1');
   await tap('copy');await tap('shorter');await tap('step0');
   assert.deepEqual(await parts(),[[8,1,1,0],[7,1,0,0]]);
   await tap('earlier');await tap('remove');

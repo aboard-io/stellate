@@ -2,6 +2,8 @@
 
 [Acid](acid.spl) is both the [phone app](https://3.stellate.app/?studio=acid) and the instrument in **Design → Music Effect → Studios** on the web. Each studio keeps its own draft in the browser. **Full editor** brings that draft into Stellate.
 
+[Pulse](pulse.spl) is a [drum studio](https://3.stellate.app/?studio=pulse). It uses the same player with a single part. Tap a pad to audition it. Choose **Hit** to enter hits, **Accent** to emphasize a hit or **Velocity** to change its strength. Swing applies to the whole song.
+
 ## Try a change
 
 Open **Design → Script → Open → All folders → Studios → Acid**. Find this line.
@@ -14,18 +16,20 @@ Replace `tone("res", "Resonance")` with `tone("fenv", "Envelope")`. Press **Run*
 
 ## What belongs in the file
 
-Import `use "studio"` and build a map named `studio`. The [library](../libraries/studio.spl) supplies the control constructors. Lists set the order on screen. The first supported layout, `kind: "loop"`, places two sixteen-step mono instruments and a drum kit inside each song section.
+Import `use "studio"` and build a map named `studio`. The [library](../libraries/studio.spl) supplies the control constructors. Lists set the order on screen. The first supported layout, `kind: "loop"`, places a drum kit and up to two sixteen-step mono instruments inside each song section.
 
 | Field | What to give it |
 | --- | --- |
 | `title` | A distinct name for your saves, up to seven capitals and digits, starting with a letter. |
-| `voice`, `kit` | Factory names from Sound. |
-| `parts` | One `part(track, label)` for each track. Track 0 is drums. Tracks 1 and 2 are mono voices. |
+| `voice`, `kit` | Factory names from Sound. Omit the voice for a drum-only studio. |
+| `parts` | Include `part(0, "Drums")` for the kit. Tracks 1 and 2 are optional mono voices. The first listed part opens on launch. |
 | `sends` | Use `sendbar(slot, label)` for up to three effect sends. Slots 0, 1 and 2 start as Echo, Ensemble and Hall. |
 | `pads` | One to eight `padbutton(number, label)` controls. Drum slots run from 0 to 7. The first button starts selected. |
-| `switches` | Choose from `slide`, `accent` and `tie` with `stepbutton(action, label)`. |
-| `group`, `sliders` | A group label and one to four `tone(key, label)` controls. Keys include `cut`, `res`, `drive`, `fenv`, `glide`, `age`, `width` and `level`. These control the voice across the song. Record cutoff and resonance to override them for one pattern. |
-| `hints` | Instructions for `bass`, a selected `note`, `drums` and `song`. |
+| `tools` | Include `stepbutton("hit", "Hit")` to enter hits. Add `accent` and `velocity` to edit them. |
+| `timing` | Optionally include `timebar("swing", "Swing")`. |
+| `switches` | For mono voices, choose from `slide`, `accent` and `tie` with `stepbutton(action, label)`. |
+| `group`, `sliders` | For mono voices, a group label and one to four `tone(key, label)` controls. Keys include `cut`, `res`, `drive`, `fenv`, `glide`, `age`, `width` and `level`. These control the voice across the song. Record cutoff and resonance to override them for one pattern. |
+| `hints` | Instructions for `drums` and `song`. Include `bass` and `note` when using mono voices. |
 
 Use each control once per list. The player supplies touch handling, playback, section editing, saving and undo. SPL builds the interface in an isolated session with access to the studio library. It cannot issue song commands while building the interface.
 

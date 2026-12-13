@@ -21,7 +21,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
   // Draw in the same coordinate system as LO-RES. Mirror the transport
   // into a sticky strip so the tap targets stay put while the song scrolls.
   const W=320, nodes=new Map();
-  let y,top,topMessage,seen,choice='',headerHeight=1,question;
+  let revealId,y,top,topMessage,seen,choice='',headerHeight=1,question;
   const togglePicker=id=>choice=choice===id?'':id;
   function ask(prompt) {
     return new Promise(resolve=>{
@@ -82,17 +82,23 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     row([btn(id,label,()=>choice=choice===id?'':id,choice===id)]);
     if (choice===id) grid(values.map((v,i)=>btn(id+i,v,()=>{set(i);choice='';},chosen===i)),n);
   }
-  function steps({noteAt,padLabel,selected,pos,press}) {
+  function drumPads(pads,pad,notes,pos,press) {
+    const sounding=new Set(notes.filter(n=>n.s===pos).map(n=>n.n));
+    grid(pads.map(({pad:i,label})=>btn('pad'+i,label,()=>press(i),i===pad,false,{
+      selected:sounding.has(i),face:sounding.has(i)?'amber':'g12'
+    })),4,40);
+  }
+  function steps({noteAt,padLabel,selected,pos,press,onlyHits=false}) {
     grid(Array.from({length:16},(_,i)=>{
       const n=noteAt(i), name=n?(padLabel||M.noteName(n.n)):'Rest';
-      const flags=n&&!padLabel?[n.g&&'Slide',n.a&&'Accent',n.l>1&&'Tie'].filter(Boolean):[];
-      return btn('step'+i,n&&!padLabel?name:String(i+1),()=>press(i),!!n,false,{
+      const flags=n?[!padLabel&&n.g&&'Slide',n.a&&'Accent',!padLabel&&n.l>1&&'Tie'].filter(Boolean):[];
+      return btn('step'+i,n&&!padLabel?name:String(i+1),()=>press(i),!!n,onlyHits&&!n,{
         tip:['Step '+(i+1),name,...flags].join(', '),selected:selected===i,
         face:pos===i?'amber':i%8<4?'g12':'g10',col:pos===i?'amber':n?.a?'rec':'select',font:'small'
       });
     }),8,37);
   }
-  // The same three-strip miniature opens a section or imports its patterns.
+  // The same pattern miniature opens a section or imports its patterns.
   function section(id,label,click,active,parts,pos,transition,disabled=false) {
     const top=y, w=142, tip=label+(transition?' / '+transition:'');
     K.button(id,5,top,w,40,{label,click,on:active,disabled,align:'left',font:'small',
@@ -103,7 +109,9 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     for (let beat=0;beat<4;beat+=2) G.fill(x+beat*40,top+1,40,38,'desk2');
     parts.forEach(({track,notes},r)=>{
       for (const note of notes) {
-        const yy=top+2+r*12+(track?9-Math.round(K.clamp((note.n-24)/36,0,1)*9):7-note.n);
+        const lane=36/parts.length;
+        const offset=track?1-K.clamp((note.n-24)/36,0,1):1-note.n/7;
+        const yy=top+2+Math.round(r*lane+offset*(lane-3));
         const left=x+note.s*10+1;
         G.fill(left,yy,8,note.a?3:2,G.TRACK[track]);
         if (track&&note.l>1) G.fill(left+8,yy,Math.min(15-note.s,note.l-1)*10,1,G.TRACK[track]);
@@ -157,6 +165,13 @@ K.studio=(slug,title,invalidate,endGesture)=>{
       root.style.setProperty('--head',root.clientWidth*top/W+'px');
       body.style.marginTop='calc(-1 * var(--head))';
     }
+    if (revealId) {
+      const target=nodes.get(revealId);
+      if (target && (target.offsetTop<root.scrollTop+head.offsetHeight ||
+          target.offsetTop+3*target.offsetHeight>root.scrollTop+root.clientHeight))
+        root.scrollTop=Math.max(0,target.offsetTop-head.offsetHeight);
+      revealId=null;
+    }
     strip.getContext('2d').drawImage(canvas,0,0,canvas.width,h,0,0,canvas.width,h);
 
   }
@@ -182,7 +197,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     G.setLores(W,1,640); G.setMode('lores'); G.setup(canvas);
     window.addEventListener('resize',()=>{G.resize();invalidate();});
   }
-  return {root,draw,mount,ask,row,btn,grid,text,bar,picker,keyboard,steps,section,mangleIcon:G.mangleIcon,
+  return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,picker,keyboard,drumPads,steps,section,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
 };
 })();

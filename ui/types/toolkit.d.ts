@@ -563,7 +563,9 @@ interface ClipSys { write?(s: string): void | Promise<unknown>; read?(): string 
 /** the editing commands */
 type EditCmd = 'selectAll' | 'cut' | 'copy' | 'paste' | 'undo' | 'redo' | 'left' | 'right';
 interface StudioSurface {
-  steps(o:{noteAt:(i:number)=>Note|undefined,padLabel:string,selected:number,pos:number|null,press:(i:number)=>void}):void;
+  reveal(id:string):void;
+  drumPads(pads:{pad:number,label:string}[],pad:number,notes:Note[],pos:number|null,press:(pad:number)=>void):void;
+  steps(o:{onlyHits?:boolean,noteAt:(i:number)=>Note|undefined,padLabel:string,selected:number,pos:number|null,press:(i:number)=>void}):void;
   section(id:string,label:string,click:()=>void,active:boolean,parts:{track:number,notes:Note[]}[],pos:number|null,transition?:string,disabled?:boolean):void;
   root:HTMLElement;
   draw(header:()=>void,content:()=>void):void;

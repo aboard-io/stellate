@@ -5,7 +5,7 @@ window.studioReady=(async () => {
   const styled=K.studioStyles();
   const status=document.getElementById('studio-progress');
   status.textContent='Loading drum kit and voices';
-  await Promise.all([M.ready, styled, window.S88L.presetsReady('kits'), window.S88L.presetsReady('patches')]);
+  await Promise.all([M.ready, styled, window.S88L.presetsReady('kits')]);
   Doc.load(A.INIT.song());
   if (window.S88Boot.failed().length) throw Error('Studio startup failed');
 
@@ -18,15 +18,16 @@ window.studioReady=(async () => {
   const key = 'stellate.'+slug+'.draft', positionKey = key+'.position';
   let draft, storage = !preview;
   if (storage) try { draft = JSON.parse(localStorage.getItem(key)); } catch { storage = false; }
+  const tracks=spec.parts.map(part=>part.track), voices=tracks.filter(t=>t!==0);
+  const first=tracks[0];
   let banks;
   async function loadSounds(song) {
-    const sounds=song ? song.tracks.slice(0,3).flatMap(t=>t.mode===3?t.kit:[t.patch]) :
-      [...window.S88L.loadPresets('kits').find(k=>k.name===spec.kit).kit,window.S88L.loadPresets('patches').find(p=>p.name===spec.voice).patch];
+    const sounds=song ? tracks.flatMap(i=>i?[song.tracks[i].patch]:song.tracks[i].kit) :
+      [...window.S88L.loadPresets('kits').find(k=>k.name===spec.kit).kit,voices.length && window.S88L.loadPresets('patches').find(p=>p.name===spec.voice).patch];
     if (!sounds.some(p=>p?.ops?.some(o=>['SAMPLE','TABLE','GRAIN','VECTOR'].includes(o.type)))) return;
     status.textContent='Loading waveforms';
     await (banks ??= window.S88Web.loadStudioBanks());
   }
-  const tracks=spec.parts.map(part=>part.track);
   async function install(song) {
     await loadSounds(song);
     if (song) A.setSong(song,spec.title);
@@ -37,7 +38,7 @@ window.studioReady=(async () => {
       await C.exec('preset.load',{for:'kit',name:spec.kit});
       Doc.dispatch([O.set(['progs',0,'chords'],[]),O.set(['prog'],{text:'',bars:2})]);
     }
-    for (const t of [1,2]) {
+    for (const t of voices) {
       if (song && song.tracks[t].mode===1) continue;
       A.selectTrack(t);
       C.exec('track.mode',{v:1});
@@ -55,8 +56,8 @@ window.studioReady=(async () => {
   await install(draft);
   const surface=K.studio(slug,spec.title,()=>dirty=true,()=>{held=null;if(!record) Doc.seal();});
   const {btn,row,text,grid,bar,picker,keyboard}=surface;
-  let selected=M.song.sections[0].scene,t=1,s=0,pad=spec.pads[0].pad,oct=3,expanded=true;
-  let panel='',chord=0,record=false,dirty=true,resetting=false,saving=false;
+  let selected=M.song.sections[0].scene,t=first,s=0,pad=spec.pads[0].pad,oct=3,expanded=true;
+  let tool='hit',panel='',chord=0,record=false,dirty=true,resetting=false,saving=false;
   let held,message='',files=[],source=null,sourceName='',lastPosition,saveTimer;
   const index=()=>Math.max(0,M.song.sections.findIndex(x=>x.scene===selected));
   const current=()=>E.sceneOf(M.song,index());
@@ -67,7 +68,7 @@ window.studioReady=(async () => {
     const pos=JSON.parse(localStorage.getItem(positionKey));
     if (pos && M.song.sections.some(x=>x.scene===pos.selected)) {
       selected=pos.selected;
-      t=tracks.includes(pos.t)?pos.t:pos.bass===false?0:1;
+      t=tracks.includes(pos.t)?pos.t:pos.bass===false?0:first;
       expanded=pos.expanded??!pos.arranging;
       if (spec.pads.some(x=>x.pad===pos.pad)) pad=pos.pad;
       if (Number.isInteger(pos.s)&&pos.s>=0&&pos.s<16) s=pos.s;
@@ -131,18 +132,21 @@ window.studioReady=(async () => {
     while (song.scenes.some(x=>x.name===spec.title+' '+number)) number++;
     scene.name = spec.title+' '+number;
     const ops = tracks.map(t=>{
-      const p = t===2 && source.tracks[t].mode!==1 ? E.newPattern(scene.name,16) :
+      const p = !source || (t===2 && source.tracks[t].mode!==1) ? E.newPattern(scene.name,16) :
         O.clone(source.tracks[t].patterns[E.sceneOf(source,k).pats[t]]);
       scene.pats[t] = song.tracks[t].patterns.length;
       p.name = scene.name;
       return O.insert(['tracks',t,'patterns'],scene.pats[t],p);
     });
-    ops.push(O.insert(['scenes'],song.scenes.length,scene),...E.addSection(song,at,scene.id,source.sections[k].bars));
+    ops.push(O.insert(['scenes'],song.scenes.length,scene),...E.addSection(song,at,scene.id,(source||song).sections[k].bars));
     if (!Doc.dispatch(ops,{label:'ADD SECTION'})) {
       message = 'Could not add section';
       return;
     }
     selected = scene.id;
+    panel='';
+    surface.closePicker();
+    surface.reveal('section'+at);
     focusSection();
     disarm();
   }
@@ -201,13 +205,14 @@ window.studioReady=(async () => {
     try {
       const disk=await window.S88PNG.importSong(window.S88PNG.fromB64(item.png));
       const song=JSON.parse(disk.json);
-      const active=song.tracks[2].mode===1?tracks:[0,1];
+      const legacy=spec.title==='ACID' && song.tracks[0].kit[0].name==='CLUB KICK';
+      const active=legacy && song.tracks[2].mode!==1?tracks.filter(t=>t!==2):tracks;
       if (disk.samples.length || song.media?.length || window.S88Schema.validate(song).length ||
-          song.tracks[0].mode!==3 || song.tracks[1].mode!==1 || !song.sections.length ||
-          ![spec.firstPad,'CLUB KICK'].includes(song.tracks[0].kit[0].name) ||
+          song.tracks[0].mode!==3 || !song.sections.length ||
+          (!legacy && song.tracks[0].kit[0].name!==spec.firstPad) ||
           new Set(song.sections.map(x=>x.scene)).size!==song.sections.length ||
           active.some(t=>new Set(song.sections.map((_,i)=>E.sceneOf(song,i).pats[t])).size!==song.sections.length ||
-            t && song.tracks[t].patch.name!==spec.voice ||
+            t && (song.tracks[t].mode!==1 || song.tracks[t].patch.name!==spec.voice) ||
             song.sections.some((_,i)=>song.tracks[t].patterns[E.sceneOf(song,i).pats[t]].len!==16)) ||
           song.tracks.some((tr,i)=>!active.includes(i)&&tr.patterns.some(p=>p.notes.length)))
         throw Error('Open in Files');
@@ -224,7 +229,7 @@ window.studioReady=(async () => {
       document.body.append(status);
       await install(song);
       selected=M.song.sections[0].scene;
-      t=1; pad=spec.pads[0].pad; s=chord=0; expanded=true;
+      t=first; tool='hit'; pad=spec.pads[0].pad; s=chord=0; expanded=true;
       panel='';surface.closePicker(); surface.root.scrollTop=0;
       focusSection();
     } finally { status.remove(); surface.root.inert=resetting=false; }
@@ -262,8 +267,8 @@ window.studioReady=(async () => {
       disarm();
       if (looping) C.exec('transport.play'); else loop();
     },looping),bar('tempo','BPM','song.bpm',{}, {width:114})]);
-    row(spec.parts.map(({track,label})=>btn('mute'+track,label,()=>C.exec('track.mute',{t:track}),
-      !!M.song.tracks[track].mute,false,{icon:'mixMute',tip:'Mute '+label,col:'rec'})));
+    row(spec.parts.map(({track,label})=>btn('mute'+track,(M.song.tracks[track].mute?'Unmute ':'Mute ')+label,()=>C.exec('track.mute',{t:track}),
+      !!M.song.tracks[track].mute,false,{font:'small',tip:(M.song.tracks[track].mute?'Unmute ':'Mute ')+label,col:'rec'})));
     row([btn('undo','Undo',()=>{disarm();A.undo();focusSection();},null,!Doc.canUndo()),
       btn('redo','Redo',()=>{disarm();A.redo();focusSection();},null,!Doc.canRedo()),
       btn('save',saving?'Saving':'Save',save,null,saving),
@@ -320,17 +325,37 @@ window.studioReady=(async () => {
   }
   function editor() {
     const padLabel=o=>o.pad===7&&M.song.tracks[0].kit[7].name==='CLUB RIDE'?'Ride':o.label;
-    if (!t) grid(spec.pads.map(o=>btn('pad'+o.pad,padLabel(o),()=>pad=o.pad,pad===o.pad)),4);
+    if (!t) {
+      surface.drumPads(spec.pads.map(o=>({...o,label:padLabel(o)})),pad,pattern().notes,cursor(),value=>{
+        pad=value;
+        M.start();
+        C.exec('drum.pad',{pad,tap:true});
+      });
+      row(spec.tools.map(o=>btn('tool-'+o.action,o.label,()=>tool=o.action,tool===o.action)));
+    }
     const noteAt=i=>pattern().notes.find(n=>n.s===i&&(t||n.n===pad));
     const pos=cursor(),note=noteAt(s);
-    text(!t?spec.hints.drums:note?spec.hints.note:spec.hints.bass);
+    const drumHint=tool==='accent'?'Tap a hit to give it extra weight.':tool==='velocity'?'Select a hit, then adjust its strength.':spec.hints.drums;
+    text(!t?drumHint:note?spec.hints.note:spec.hints.bass);
     surface.steps({noteAt,padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
-      selected:t?s:-1,pos,press:i=>{
-        if (!t) return C.exec('drum.hit',{s:i,pad});
+      selected:t||tool==='velocity'?s:-1,pos,onlyHits:!t&&tool!=='hit',press:i=>{
+        if (!t) {
+          s=i;
+          if (tool!=='velocity') C.exec('drum.'+tool,{s,pad});
+          return;
+        }
         if (s===i||!noteAt(i)) C.exec('step.gate',{s:i});
         s=i;
         if (noteAt(i)) oct=Math.min(6,Math.floor(noteAt(i).n/12));
       }});
+    if (!t&&tool==='velocity') {
+      if (note) row([{id:'velocity',label:'Step '+(s+1)+'   Velocity',min:1,max:127,get:()=>note.v,
+        set:v=>{
+          const i=pattern().notes.findIndex(n=>n.s===s&&n.n===pad);
+          if (i>=0) C.exec('drum.velocity',{i,v});
+        }}],44);
+      else text('Choose a lit step to edit its velocity.','amber');
+    }
     if (t) {
       row(spec.switches.map(({action,label})=>btn(action,label,()=>C.exec('step.'+action,{s}),
         !!({slide:note?.g,accent:note?.a,tie:note?.l>1}[action]),!note)));
@@ -341,6 +366,10 @@ window.studioReady=(async () => {
         if (!A.playing()) {M.start(); A.notesParts.audition(n);}
       });
       filter();
+    }
+    if (!t&&spec.timing?.length) {
+      text('Whole song / 50% straight, 66% shuffle');
+      for (const {key,label} of spec.timing) row([bar(key,label,'song.'+key)],42);
     }
     text('Mix / whole song');
     row([bar('level','Level','track.level',{t})]);
@@ -392,17 +421,21 @@ window.studioReady=(async () => {
     const parts=M.song.sections,k=index();
     text(message||spec.title+'   /   '+(sounding()<0?'Song':'Playing '+(sounding()+1))+'   /   '+parts.reduce((a,p)=>a+p.bars,0)+' bars','amber');
     if(panel==='files') fileList();
-    row([btn('harmony',A.keyName()+'   /   Chords',()=>{panel=panel==='harmony'?'':'harmony';surface.closePicker();},panel==='harmony',false,{icon:'piano'})]);
+    if (voices.length) row([btn('harmony',A.keyName()+'   /   Chords',()=>{panel=panel==='harmony'?'':'harmony';surface.closePicker();},panel==='harmony',false,{icon:'piano'})]);
     if(panel==='harmony') harmony();
     text(spec.hints.song);
     let start=1;
     parts.forEach((part,i)=>{
       const active=i===k;
       const range=part.bars===1?'Bar '+start:'Bars '+start+' - '+(start+part.bars-1);
-      surface.section('section'+i,(i+1)+'   '+range,()=>select(i),active,
+      surface.section('section'+i,'Section '+(i+1)+'   '+range,()=>select(i),active,
         score(M.song,i),sounding()===i?Math.floor(M.transport.posSteps||0)%16:null,part.transition?.mode);
       start+=part.bars;
       if (!active) return;
+      const full=!room();
+      row([btn('blank','Add section',()=>insertPart(null,k),null,full,{icon:'plus',primary:true,tip:'Add an empty section'}),
+        btn('copy','Copy section',()=>insertPart(M.song,k),null,full,{icon:'dup'})]);
+      if (full) text('All pattern slots are in use. Save a copy first.');
       row(spec.parts.map(({track,label})=>btn('part'+track,label,()=>{
         disarm(); expanded=t!==track||!expanded||panel==='tx'; t=track; panel='';surface.closePicker();pin();
       },expanded&&t===track,false,{icon:track?'piano':'mDRUMS'})));
@@ -416,8 +449,7 @@ window.studioReady=(async () => {
         if (panel==='tx') transitions(k);
       }
       row([btn('shorter','-1 bar',()=>C.exec('section.bars',{k,bars:part.bars-1}),null,part.bars<=1),
-        btn('longer','+1 bar',()=>C.exec('section.bars',{k,bars:part.bars+1}),null,part.bars>=256),
-        btn('copy','Copy',()=>insertPart(M.song,k),null,!room(),{primary:true})]);
+        btn('longer','+1 bar',()=>C.exec('section.bars',{k,bars:part.bars+1}),null,part.bars>=256)]);
       row([btn('earlier','Earlier',()=>{C.exec('section.move',{k,to:k-1});focusSection();},null,!k),
         btn('later','Later',()=>{C.exec('section.move',{k,to:k+1});focusSection();},null,k===parts.length-1),
         btn('remove','Remove',remove,null,parts.length===1)]);

@@ -18,3 +18,7 @@ end
 def sendbar(slot, label)
   return {slot: slot, label: label}
 end
+
+def timebar(key, label)
+  return {key: key, label: label}
+end

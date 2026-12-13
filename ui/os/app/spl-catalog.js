@@ -435,6 +435,7 @@ window.S88App.splFiles = {
     "grain-keys",
     "grain-study",
     "oscillator-study",
+    "pulse",
     "splice-study",
     "tape-study"
   ],
@@ -713,7 +714,7 @@ window.S88App.splLibraries = {
   "racks": {"funcs":{"rack":["name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
   "river-form": {"funcs":{"players":[],"sections":["form"]},"fields":{},"uses":[]},
   "songs": {"funcs":{"setup":["t","mode","name","level","sends"],"tracks":["n"],"sequence":["p","chords"],"beat":["name","lines","level","hat","loud","accent"],"part":["k","name","bars","pats"],"again":["k","i","bars"],"lane":["dst","vals"],"sub":["s","steps","lo","hi","rep","vars"],"fade":["dst","vals"],"ramp":["n","a","b"]},"fields":{},"uses":[]},
-  "studio": {"funcs":{"part":["track","label"],"padbutton":["pad","label"],"stepbutton":["action","label"],"tone":["key","label"],"sendbar":["slot","label"]},"fields":{"part":["track","label"],"padbutton":["pad","label"],"stepbutton":["action","label"],"tone":["key","label"],"sendbar":["slot","label"]},"uses":[]},
+  "studio": {"funcs":{"part":["track","label"],"padbutton":["pad","label"],"stepbutton":["action","label"],"tone":["key","label"],"sendbar":["slot","label"],"timebar":["key","label"]},"fields":{"part":["track","label"],"padbutton":["pad","label"],"stepbutton":["action","label"],"tone":["key","label"],"sendbar":["slot","label"],"timebar":["key","label"]},"uses":[]},
   "studios": {"funcs":{"tool":["t","name","knobs"],"recording":["t","name","group","level","ring"],"keyboard":["t","name","group"],"backwards":["t","on"],"score":["name","steps","notes"],"sweep":["slot","k","a","b"],"glide":["dst","a","b"],"stage":["n","bars"]},"fields":{},"uses":[]},
   "writing": {"funcs":{"fresh":["t"],"wordlen":["w","unit"],"wordnotes":["w"],"chorale":["lo","hi","text","unit"],"quality":["rest"],"changes":["t","text"],"bassline":["t","text","unit"],"groove":["t","lines"]},"fields":{},"uses":["course"]}
 };
@@ -1266,6 +1267,11 @@ window.S88App.splMetadata = {
     "icon": "mPOLY",
     "about": "Edit two bass lines, tap in drums and record filter moves as you play."
   },
+  "studios/pulse": {
+    "title": "Pulse",
+    "icon": "mDRUMS",
+    "about": "Tap a drum part, shape individual hits and hear how swing changes the whole song."
+  },
   "transitions/auto": {
     "icon": "rx:AUTO REMIX",
     "about": "Try another seed to hear a different sequence of moves, one per bar.",
@@ -1665,7 +1671,7 @@ window.S88App.splMetadata = {
     "about": "Try seven points. The base radius of 110 sets how deep the valleys cut into the star."
   }
 };
-window.S88App.splStudios = ["acid"];
+window.S88App.splStudios = ["acid","pulse"];
 window.S88App.splPicks = [
   {"path":"lessons/one","title":"One note","cue":"Tap along with the pluck. Leave a space for the lower voice to answer."},
   {"path":"voices/sine","title":"Sine wave","cue":"Hold one key. Listen for a single pitch before adding another sound."},

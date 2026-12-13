@@ -35,6 +35,19 @@ try {
     assert(!result.ok,result.error);
     assert.equal(await page.locator('.studio-preview').count(),0);
   }
+  const pulse=await page.evaluate(async()=>(await S88App.splOpen('studios/pulse')).src);
+  for(const invalid of [pulse.replace('"hit"','"delete"'),pulse.replace('part(0','part(1'),pulse.replace('"swing"','"song.init"')]) {
+    assert(!(await run(invalid)).ok);
+    assert.equal(await page.locator('.studio-preview').count(),0);
+  }
+  assert((await run(pulse)).ok);
+  await player.locator('#preview #tool-velocity').waitFor();
+  assert.equal(await player.locator('#harmony').count(),0);
+  await close();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('stellate.pulse.draft')),null);
+  await page.evaluate(()=>S88C.exec('spl.open',{name:'studios/pulse',preview:true}));
+  await player.locator('#pulse #swing').waitFor();
+  await close();
   const custom=src.replace('"ACID"','"TEST"').replace('tone("cut", "Cutoff")','tone("fenv", "Envelope")')
     .replace('padbutton(0, "Kick")','padbutton(0, "Bass drum")').replace('stepbutton("tie", "Tie")','').replace(', ]',']');
   const result=await run(custom);

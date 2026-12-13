@@ -24,8 +24,10 @@ engine plays them. A pitch outside the octave lights its matching key.
 Tap the selected step again for a rest. **Slide** glides into this note,
 **Accent** emphasizes it and **Tie** holds it longer.
 
-**Add drums.** Open **808**, choose a pad and tap steps to place or remove
-hits. The BOOM kit has kick, snare, clap, closed and open hats, tom, rim
+**Add drums.** Open **808** or start with [Pulse](https://3.stellate.app/?studio=pulse)
+for drums alone. Tap a pad to hear it. Choose **Hit** to place or remove hits,
+**Accent** to emphasize them or **Velocity** to adjust a single hit.
+Swing affects the whole song. In Acid, the BOOM kit has kick, snare, clap, closed and open hats, tom, rim
 and cowbell. Each pad has its own row of hits across the sixteen steps.
 
 **Shape a sound.** Press **Play**. Move **Cutoff** or **Resonance** to change
@@ -41,8 +43,9 @@ and reverb sends. Each bass has its own drive.
 Each bass can follow the chords independently. Leave **Follow** off
 to keep playing the pitches you entered.
 
-**Build a second section.** Use **Copy** for independent patterns on all
-three parts. Tap a section as the song plays to cue it at the next bar.
+**Build a second section.** Look under the selected section. Tap **Add section**
+for empty patterns or **Copy section** to start with independent copies of
+the current patterns. Both insert after the selection and keep its bar count. Tap a section as the song plays to cue it at the next bar.
 The editor stays on that section as playback moves on. Use **Mangles** to
 change how a pattern plays. Choose **Transition** to change how the section
 ends, then choose the length. **Earlier** and **Later** move a section.
