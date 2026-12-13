@@ -17,15 +17,12 @@ Expect `60` and `c5`. Try another starting key. A semitone is one step on the ke
 
 ```spl
 use "music"
-def distance(a, b)
-  return pitch(b) - pitch(a)
-end
-
-let pair = {low: "Bb3", high: "F4"}
-say distance(pair.low, pair.high)
+let pair = interval("Bb3", "F4")
+say pair.name
+say pair.semitones
 ```
 
-The answer is `7`, a perfect fifth. Change `Bb3` to `A#3`. Does the distance in semitones change? Does the written interval still span five letter names?
+The answer is `perfect fifth` and `7`. Change `Bb3` to `A#3`. Does the distance in semitones change? Does the written interval still span five letter names?
 
 ## Read a script
 

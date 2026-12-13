@@ -82,8 +82,13 @@ A.checkControls = (widgets,picture)=>{
   const keys = new Set();
   let height = 0;
   for (const w of widgets) {
-    check(w && ['slider','choice','field','steps','caption','roll','levels','before','after','apply','stop','preset','loop','sequence'].includes(w.kind) && typeof w.label === 'string' && w.label.trim(), 'Check the panel controls and labels');
-    height += w.kind === 'roll' || w.kind === 'levels' ? 96 : w.kind === 'steps' ? 44 : 26;
+    check(w && ['slider','choice','field','steps','caption','roll','levels','keylights','before','after','apply','stop','preset','loop','sequence'].includes(w.kind) && typeof w.label === 'string' && w.label.trim(), 'Check the panel controls and labels');
+    height += w.kind === 'roll' || w.kind === 'levels' || w.kind === 'keylights' ? 96 : w.kind === 'steps' ? 44 : 26;
+    if (w.kind === 'keylights') {
+      check(Number.isInteger(w.low) && w.low>=0 && w.low<=115 && w.low%12===0 &&
+        Array.isArray(w.value) && w.value.length<=13 && w.value.every((/** @type {number} */ n)=>Number.isInteger(n) && n>=w.low && n<=w.low+12),
+        'Start on C and light keys from that C to the next.');
+    }
     if (!isControl(w)) continue;
     check(typeof w.key === 'string' && w.key.length <= 64 && /^[A-Za-z][A-Za-z0-9_]*$/.test(w.key) && !keys.has(w.key), 'Give each control a distinct key');
     keys.add(w.key);
@@ -215,7 +220,9 @@ function readPanel(vars, t, p, pat, selected, order) {
     } else cycle = made;
   }
   check(loop || !widgets.some((/** @type {ScriptWidget} */ w) => w.kind === 'sequence'), 'Add a loop button to hear a cycle');
-  return { title, widgets, levels, resultSelection, t, p, pat, preview, ghosts, removed, added, edits, cycle, review, revising: target >= 0 && !!loop, problem, selection: selected.join(',') };
+  const study = !edits.length && widgets.some((/** @type {ScriptWidget} */ w)=>w.kind==='keylights') &&
+    !widgets.some((/** @type {ScriptWidget} */ w)=>['apply','loop','before','after','sequence'].includes(w.kind));
+  return { title, widgets, study, levels, resultSelection, t, p, pat, preview, ghosts, removed, added, edits, cycle, review, revising: target >= 0 && !!loop, problem, selection: selected.join(',') };
 }
 
 /** @param {ScriptPanel} view @param {Sub} cycle */
@@ -267,7 +274,7 @@ function canCopy(/** @type {ScriptPanel} */ view) {
   return view.section!=null && C.when('cell.copyNotes',{k:view.section,t:view.t});
 }
 A.panelScope=view=>{
-  if (view.section==null || view.revising) return [];
+  if (view.study || view.section==null || view.revising) return [];
   const uses=A.patternPlaces(M.song,view.t,view.p).length;
   if (uses<2 && !view.only) return [];
   const number=view.section+1;

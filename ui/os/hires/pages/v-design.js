@@ -408,6 +408,23 @@ V.scriptLevels = ({levels}, x, y, w, h) => {
     G.fill(bx,bottom-Math.max(1,Math.round(before*height/127)),bar,1,'white');
   }
 };
+// A full octave with its upper C. Keep the reference key distinct on both displays.
+V.scriptKeys = (o,x,y,w,h) => {
+  if (!Array.isArray(o.value)) return;
+  const keys=o.value, edge=(/** @type {number} */ i)=>x+Math.round(w*i/8);
+  G.fill(x,y,w,h,'ink');
+  [0,2,4,5,7,9,11,12].forEach((step,i)=>{
+    const n=o.low+step, left=edge(i)+1, width=edge(i+1)-left-1;
+    G.fill(left,y+1,width,h-2,n===keys[0]?'amber':keys.includes(n)?'select':'paper');
+    G.ctext(left,y+h-10,width,'CDEFGABC'[i],n!==keys[0] && keys.includes(n)?'white':'ink','small');
+  });
+  [1,3,6,8,10].forEach((step,i)=>{
+    const n=o.low+step, half=Math.floor(w/26), left=edge(i+1+(i>=2?1:0))-half;
+    const height=Math.floor(h*0.58);
+    G.fill(left,y,2*half,height,'ink');
+    if (keys.includes(n)) G.fill(left+1,y+1,2*half-2,height-3,n===keys[0]?'amber':'select');
+  });
+};
 V.scriptPreview = (view, x, y, w, h) => {
   const r = K.panel(x, y, w, h, G.fit(view.title, w - 35, 'ui'), { icon: A.splIcon(U.spl.src) || 'pencil' });
   const { pat, preview, edits } = view;
@@ -424,10 +441,11 @@ V.scriptPreview = (view, x, y, w, h) => {
     } else if (o.kind === 'steps' && Array.isArray(o.value)) {
       stepRow(id, o, r.x, yy, r.w);
       yy += 18;
-    } else if (o.kind === 'roll' || o.kind === 'levels') {
+    } else if (o.kind === 'roll' || o.kind === 'levels' || o.kind === 'keylights') {
       G.text(r.x, yy + 6, G.fit(label, r.w, 'small'), 'g6', 'small');
       G.clip(r.x, yy + 15, r.w, 72);
-      if (o.kind === 'levels') V.scriptLevels(view,r.x,yy+15,r.w,72);
+      if (o.kind === 'keylights') V.scriptKeys(o,r.x,yy+15,r.w,72);
+      else if (o.kind === 'levels') V.scriptLevels(view,r.x,yy+15,r.w,72);
       else V.consoleRoll?.(r.x + 1, yy + 16, r.w - 2, 70, A.panelRoll(view));
       G.unclip();
       yy += 70;
@@ -435,6 +453,7 @@ V.scriptPreview = (view, x, y, w, h) => {
     else K.button(id, r.x, yy, r.w, 20, { ...A.panelAction(view,i), label:G.fit(label,r.w-30,'ui') });
     yy += 26;
   });
+  if (view.study) return;
   const summary = view.added || view.removed.size ? view.added + ' added, ' + view.removed.size + ' removed' : edits.length ? edits.length + (edits.length === 1 ? ' edit' : ' edits') : 'No changes';
   const picks = view.review?.use.map((on,i) => on ? String.fromCharCode(65+i) : '').filter(Boolean).join(' ');
   const status = view.review ? (U.page !== 'design' ? 'Choose variations in Design.' : picks ? 'Using SPL for ' + picks : 'Keeping all saved variations') : !pat.notes.length && !preview.length ? 'Draw notes first, then run again.' : view.problem || (view.selection ? 'Selection' : 'Pattern') + ' · ' + summary;

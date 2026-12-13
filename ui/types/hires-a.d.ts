@@ -107,6 +107,7 @@ interface S88ScreenApi {
   insertBadge(it: Insert): {name:string; icon:string; program:MicroProg | null; face:EffectFace | null};
   effectFace(p?: MicroProg | null): EffectFace | null;
   effectControl(id: string, r: Rect, c: FaceControl, where: CommandArgs, def: number, col: Colour): void;
+  scriptKeys(o:ScriptWidget, x:number, y:number, w:number, h:number):void;
   scriptLevels(view: ScriptPanel, x:number, y:number, w:number, h:number): void;
   scriptPreview(view: ScriptPanel, x: number, y: number, w: number, h: number): void;
   voiceKnobs(k: number): number[];

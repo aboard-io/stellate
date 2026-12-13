@@ -180,6 +180,7 @@
 - [x] Share [pitch names and numbers](../ui/spl/libraries/pitch.spl) across lessons, courses and ordinary music scripts. Check all 128 keys and give authors a [pocket guide](../ui/spl/POCKET.md).
 - [x] Show [the next argument](../ui/spl/README.md#see-the-next-argument) while typing on either display. Export the same library signatures and command arguments through `node tools/spl.js --reference`. [Reference tests](../tests/spl-reference.test.mjs)
 - [x] [Trace an SPL effect](../ui/spl/README.md#follow-an-effect-into-the-dsp) in both directions on the large display. Show the draft instructions and cycle count before Apply.
+- [x] Compare [written intervals and keyboard distance](SPL-PANELS.md#light-up-the-keys) with a reusable keyboard on both displays. Generate interval qualities from Tonal.
 - [ ] Make short SPL examples easy for people and models to adapt. Check common mistakes against the running editor and show the corresponding control or chip instruction when possible.
 - [x] Watch every requested drum hit in [Acid House](../ui/spl/tutorials/acid.spl) and [Rock](../ui/spl/tutorials/rock.spl). Mark missing and extra hits from one row definition, explain a wrong row and update progress after Undo and Redo.
 

@@ -477,6 +477,25 @@ module.exports = (H, assert) => {
       });
     } finally { A.closePanel(); Object.assign(U.spl,saved); V.setSong(before); V.selectTrack(t); H.frames(1); }
   };
+  T['lo-res: interval study keeps the keyboard and spelling button together'] = async () => {
+    const A=window.S88App, saved={...U.spl}, song=M.song;
+    try {
+      await lores(async()=>{
+        LO.go('notes'); view('notes','pattern'); C.exec('spl.text',{value:''});
+        tapId('lo.n.view'); row('TOOLS'); H.frames(2);
+        const tool=K.hits.find(h=>h.cmd==='spl.tool' && h.args.name==='interval');
+        assert(tool,'study in Tools'); tap(...H.center(tool));
+        assert(await H.until(()=>A.scriptPanel()),U.spl.err); H.frames(2);
+        const spell=K.hits.find(h=>h.cmd==='spl.action' && h.args?.action==='preset');
+        assert(spell,K.hits.map(h=>h.id).join(' '));
+        assert(H.texts.some(t=>t.s==='augmented fourth'));
+        tap(...H.center(spell)); await H.tick(8); H.frames(2);
+        assert.strictEqual(A.scriptPanel().widgets[2].label,'diminished fifth');
+        assert(H.texts.some(t=>t.s==='6 semitones'));
+        assert.strictEqual(M.song,song);
+      });
+    } finally { A.closePanel(); Object.assign(U.spl,saved); }
+  };
   T['lo-res: reopen SUB source, compare a single change and undo the update'] = async () => {
     const A=window.S88App, before=V.clone(M.song), saved={...U.spl}, t=U.track, log=U.console.log.slice(), hear=A.hearPattern;
     try {

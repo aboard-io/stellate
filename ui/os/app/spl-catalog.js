@@ -398,6 +398,7 @@ window.S88App.splFiles = {
     "accent",
     "drift",
     "fold",
+    "interval",
     "orbit",
     "ripple"
   ],
@@ -608,6 +609,7 @@ window.S88App.splFiles = {
     "fm",
     "genres",
     "grooves",
+    "intervals",
     "lesson",
     "mangles",
     "music",
@@ -697,13 +699,14 @@ window.S88App.splLibraries = {
   "fm": {"funcs":{"char_code":["c"],"name10":["s"],"op6":["o"],"fm6":["v"],"ratios4":[],"op4":["o"],"fm4":["v"],"fm_patch":["p","kind","numbers"]},"uses":[]},
   "genres": {"funcs":{"genre":["name","family"],"tempo":["bpm","swing"],"meter":["m"],"key":["note","mode","scale"],"harmony":["chords","follow"],"form":["plan","bars"],"changes":["c","x"],"named":["name","chords"],"verse":["x"],"chorus":["x"],"bridge":["x"],"drums":["lanes"],"lane":["letter","line"],"four":[],"backbeat":[],"offbeats":[],"eighths":[],"sixteenths":[],"spread":["n","steps","rot"],"themes":["three"],"bassline":["line"],"comp":["line"],"tune":["line"],"drummer":["sound","kit","level","tone"],"bass":["sound","who","walk","level","tone"],"keyplayer":["sound","who","look","plays","level","tone"],"chair3":["sound","who","look","plays","level","tone"],"lead":["sound","who","look","sentence","amp","level","tone"],"colour":["m","insert","amount","mix","chorus","delay","reverb","lfo","depth","sync","pan"],"rules":["hold","anchor","glue","habits"],"began":["year","place","source"],"placed":["x","y","how","kin"],"notes":["text"],"tags":["words"],"tempos":["lo","hi"],"variation":["t","kind","n","w"],"edited":["t","line","w","name"],"vary":["pct"],"section":["role","bars","reps","keep","low","mid","top"],"sectiondrums":["role","bars","reps","keep","low","mid","top","drums"],"each":["n"],"songlength":["lo","hi"],"must":["roles"],"norepeat":[],"energy":["curve"],"keychange":["n"],"rulescode":["text"]},"uses":["euclid"]},
   "grooves": {"funcs":{"cycle":["name"],"drums_bigroom":[],"drums_nu_jazz":[],"drums_electro_body":[],"drums_bleep_techno":[],"drums_girl_group":[],"drums_psych_funk":[],"drums_boom_bap":[],"drums_rock":[],"drums_coastrock":[],"drums_jangle_pop":[],"drums_punk":[],"drums_death_metal":[],"drums_speed_metal":[],"drums_pop__punk":[],"drums_ska_punk":[],"drums_blues":[],"drums_sludge_metal":[],"drums_folk_rock":[],"drums_doom_metal":[],"drums_rap_rock":[],"drums_j_jazz":[],"drums_reggae":[],"drums_vaporwave":[],"drums_dramascore":[],"drums_chip":[],"drums_bolero":[],"drums_filmi":[],"drums_mtn_ctry":[],"drums_synth_soul":[],"drums_tango":[],"drums_new_wave":[],"drums_shidaiqu":[],"drums_west_swing":[],"drums_mandopop":[],"drums_fantasyscore":[],"drums_ballad":[],"drums_breakbeat":[],"drums_klezmer":[],"drums_firqa":[],"drums_kunqu":[],"themes_house":[],"themes_techno":[],"themes_disco":[],"themes_funk":[],"themes_boom_bap":[],"themes_rock":[],"themes_punk":[],"themes_blues":[],"themes_jazz":[],"themes_ambient":[],"themes_chip":[],"themes_country":[],"themes_synthpop":[],"themes_gospel":[],"themes_trap":[],"themes_afrobeat":[],"themes_dub":[],"themes_kraut":[],"themes_dream_pop":[],"themes_waltz":[],"themes_ska":[],"themes_cumbia":[],"themes_tango":[],"themes_polka":[],"themes_highlife":[],"themes_swing":[],"themes_samba":[],"themes_reggaeton":[],"themes_city_pop":[],"themes_ballad":[],"themes_garage":[],"themes_chorale":[],"themes_bluegrass":[],"themes_mariachi":[],"themes_trip_hop":[],"themes_salsa":[],"themes_ragtime":[],"themes_big_beat":[],"themes_merengue":[],"themes_bachata":[],"themes_grunge":[],"themes_prog_rock":[],"themes_yacht_rock":[],"themes_new_jack":[],"themes_g__funk":[],"themes_klezmer":[],"themes_fado":[],"themes_gamelan":[],"themes_barbershop":[]},"uses":[]},
+  "intervals": {"funcs":{"tonalquality":["steps","span"]},"uses":[]},
   "lesson": {"funcs":{"lesson":["title"],"step":["title"],"play":["how"],"notesof":["t"]},"uses":["pitch"]},
   "mangles": {"funcs":{"mangle_new":["name","makes","about"],"mangle_knob":["k","name","start"],"mangle_node":["id","kind","x","y"],"mangle_set":["id","name","value"],"mangle_socket":["kind","input"],"mangle_wire":["from","to","input"],"mangle_build":["name","g"]},"uses":[]},
   "music": {"funcs":{"firstpitch":["notes","fallback"],"pitches":["root","offsets"],"transpose":["line","semitones"],"pulse":["line","start","spacing","duration","velocity"],"beats":["count","parts"],"plusbeats":["a","b"],"melody":["line","lengths"],"stretch":["phrase","count","parts"],"score":["phrase","start","velocity"]},"uses":["pitch"]},
   "neon": {"funcs":{"box":["x","y","w","h","ink"],"disc":["x","y","w","h","ink"],"caption":["words","x","y","size","ink"],"paper":["x","y","corners","ink"],"outline":[],"pose":["t","x","y","scale","angle"],"glide":["t","x","y"],"turn":["t","angle"]},"uses":[]},
   "palettes": {"funcs":{"palettes":[]},"uses":[]},
-  "panels": {"funcs":{"caption":["label"],"roll":["label"],"button":["action","label"],"presetbutton":["key","label","value"],"loopbutton":["label","first","passes"],"newnote":["start","pitch","duration","velocity"],"omitnote":["i"],"levels":["label"]},"uses":["controls"]},
-  "pitch": {"funcs":{"pitch":["word"],"notename":["n"]},"uses":[]},
+  "panels": {"funcs":{"caption":["label"],"roll":["label"],"button":["action","label"],"presetbutton":["key","label","value"],"loopbutton":["label","first","passes"],"newnote":["start","pitch","duration","velocity"],"omitnote":["i"],"levels":["label"],"keylights":["label","low","notes"]},"uses":["controls"]},
+  "pitch": {"funcs":{"spelling":["word"],"pitch":["word"],"interval":["first","second"],"notename":["n"]},"uses":["intervals"]},
   "presets": {"funcs":{"operator":[],"lfo":["shape","rate"],"route":[],"voice":["name"],"patch":["p"],"op":["p"],"pad":["i"],"hat_choke":["i"],"kit":["k"],"fx":["f"],"insert":["i"],"steps":["s"],"chain":["c"],"mangles":["m"],"groove":["g"],"lanes":["m"],"bass_line":["spec"],"macro":["v","loop","rel"],"chip_of":["c"]},"uses":[]},
   "racks": {"funcs":{"rack":["name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"uses":[]},
   "river-form": {"funcs":{"players":[],"sections":["form"]},"uses":[]},
@@ -988,6 +991,9 @@ window.S88App.splMetadata = {
   },
   "panels/fold": {
     "icon": "noteFold"
+  },
+  "panels/interval": {
+    "icon": "mPOLY"
   },
   "panels/orbit": {
     "icon": "noteOrbit"
@@ -1746,6 +1752,7 @@ window.S88App.panelTools = [
   {"name":"accent","label":"Moving accents","tip":"Shift the emphasis without moving a note. Count chords as one attack.","pitched":false},
   {"name":"drift","label":"Drifting rhythm","tip":"Shift only the chosen hits. Hear them walk past the steady beat.","pitched":false},
   {"name":"fold","label":"Fold the melody","tip":"Reflect high notes across a movable pitch. Let the low notes hold steady.","pitched":true},
+  {"name":"interval","label":"Name the interval","tip":"Change the spelling of a note and watch what happens to the interval.","pitched":false},
   {"name":"orbit","label":"Pitch orbit","tip":"Pass pitches around a circle. Leave the rhythm where it is.","pitched":true},
   {"name":"ripple","label":"Ripple","tip":"Turn one note into a little rhythm. The first switch keeps the original.","pitched":false},
 ];

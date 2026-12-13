@@ -1,5 +1,7 @@
+use "intervals"
+
 # The same key by name or number. Middle C is C4, key 60.
-def pitch(word)
+def spelling(word)
   let w = lower(trim(word))
   let letter = slice(w, 0, 1)
   let n = index("c d ef g a b", letter)
@@ -24,7 +26,35 @@ def pitch(word)
   if n < 0 or n > 127
     fail "Choose a key from C-1 to G9. Check " + str(word)
   end
-  return n
+  return {key: n, staff: 7 * (num(octave) + 1) + index("cdefgab", letter)}
+end
+
+def pitch(word)
+  return spelling(word).key
+end
+
+# Keep letter distance separate from keyboard distance. C to F# and C to Gb
+# share the same keys. Only the latter spans five letters.
+def interval(first, second)
+  let a = spelling(first)
+  let b = spelling(second)
+  let steps = abs(b.staff - a.staff)
+  let distance = b.key - a.key
+  let span = distance
+  if b.staff < a.staff
+    span = -distance
+  end
+  if b.staff == a.staff
+    span = abs(distance)
+  end
+  let quality = tonalquality(steps, span)
+  let names = ["unison", "second", "third", "fourth", "fifth", "sixth", "seventh", "octave", "ninth", "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth"]
+  let suffix = ["th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th"]
+  let name = str(steps + 1) + suffix[(steps + 1) % 10]
+  if steps < len(names)
+    name = names[steps]
+  end
+  return {keys: [a.key, b.key], semitones: distance, number: steps + 1, quality: quality, name: quality + " " + name}
 end
 
 # a note's name as a phrase line writes it: 60 is c4, 61 c#4

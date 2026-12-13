@@ -138,6 +138,12 @@ say pitches("C4", [0, 4, 7])`);
     const r = await music('say pitch(' + JSON.stringify(word) + ')');
     check(!r.ok && r.error.includes('Check'), 'music: explains invalid pitch ' + JSON.stringify(word));
   }
+  const pairs = await music('for pair in [interval("C4","F#4"), interval("C4","Gb4"), interval("F4","A#3"), interval("C#4","Db4"), interval("Bb3","D5"), interval("B#3","Fb4")]\n say [pair.name,pair.semitones,pair.keys]\nend');
+  if (!pairs.ok) throw Error(pairs.error);
+  const intervals = pairs.out.map(s=>JSON.parse(s));
+  check(intervals.map(v=>v[0]).join() === 'augmented fourth,diminished fifth,diminished sixth,diminished second,major tenth,triply diminished fifth' &&
+    intervals.map(v=>v[1]).join() === '6,6,-7,0,16,4' && intervals[0][2].join() === intervals[1][2].join(),
+    'written intervals preserve letter distance, signed keyboard distance, compounds and altered spellings');
   const timed = await music(`
 let triplet = beats(1, 3)
 let tune = melody([60, none, 67], list(3, triplet))

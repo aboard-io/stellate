@@ -35,3 +35,8 @@ end
 def levels(label)
   return {kind: "levels", label: label}
 end
+
+# A keyboard from one C to the next. The first lit key is the reference.
+def keylights(label, low, notes)
+  return {kind: "keylights", label: label, low: low, value: notes}
+end

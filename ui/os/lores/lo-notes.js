@@ -621,7 +621,7 @@ function notePanel(r) {
   }
   const choices=app.panelScope(view);
   if (choices.length) rows.push({row:choices.map(btn=>({btn}))});
-  const scope=(view.selection ? app.notesSel().length+' SELECTED' : 'ALL NOTES')+
+  const scope=view.study?'STUDY':(view.selection ? app.notesSel().length+' SELECTED' : 'ALL NOTES')+
     (choices.length?' · '+(view.only?'SEC '+(Number(view.section)+1):'ALL USES'):'');
   const icon=app.splIcon(U.spl.src);
   const inset=icon && G.iconSizes(icon).includes(12) && G.tw(view.title,'small')<=w-157 ? 15 : 0;
@@ -630,27 +630,30 @@ function notePanel(r) {
   K.elide('lo.n.scope',x+78,y+20,w-142,scope,'ink','small');
   LO.btn('lo.n.source',x+w-58,y,28,26,{cmd:'lo.card',args:{card:'script'},label:'',icon:'shText',tip:'Edit this tool in Script'});
   LO.btn('lo.n.close',x+w-28,y,28,26,{cmd:'spl.panel',label:'',icon:'windowClose',tip:'Close without changing the notes'});
-  // Keep a velocity chart visible while the player drags the controls.
+  // Keep a single chart visible while the player drags the controls.
   // A narrow display or a review needs the whole width for its buttons.
-  const charts=view.widgets.filter(o=>o.kind==='levels');
-  const width=Math.min(160,Math.floor(w*0.36)), left=x+w-width;
+  const charts=view.widgets.filter(o=>o.kind==='levels' || o.kind==='keylights');
+  const piano=charts[0]?.kind==='keylights';
+  const width=Math.min(160,Math.floor(w*(piano?0.48:0.36))), left=x+w-width;
   const lines=charts.length===1 ? G.wrap(charts[0].label,width,'small') : [];
-  const pinned=!view.review && lines.length && lines.length<=2 && w>=300 ? charts[0] : null;
+  const pinned=!view.review && lines.length && lines.length<=2 && w>=(piano?280:300) ? charts[0] : null;
   if (pinned) {
     body.w-=width+3;
     const top=body.y+lines.length*12+2;
     lines.forEach((line,i)=>G.text(left,body.y+6+i*12,line,'ink','small'));
-    V.scriptLevels(view,left,top,width,body.y+body.h-top);
+    if (pinned.kind==='keylights') V.scriptKeys(pinned,left,top,width,body.y+body.h-top);
+    else V.scriptLevels(view,left,top,width,body.y+body.h-top);
   }
   view.widgets.forEach((o,i)=>{
     if (o===pinned) return;
     if (view.revising && (o.kind==='apply' || o.kind==='loop')) return;
     if (o.kind==='steps' || o.kind==='slider' || o.kind==='choice' || o.kind==='field') rows.push(...LO.controlRows([o],'lo.n.control.'));
     else if (o.kind==='caption') rows.push({text:o.label});
-    else if (o.kind==='roll' || o.kind==='levels') {
+    else if (o.kind==='roll' || o.kind==='levels' || o.kind==='keylights') {
       rows.push({head:o.label},{h:60,draw:(xx,yy,ww,hh)=>{
         G.clip(xx,yy,ww,hh);
-        if (o.kind==='levels') V.scriptLevels(view,xx,yy,ww,hh);
+        if (o.kind==='keylights') V.scriptKeys(o,xx,yy,ww,hh);
+        else if (o.kind==='levels') V.scriptLevels(view,xx,yy,ww,hh);
         else V.consoleRoll?.(xx+1,yy+1,ww-2,hh-2,app.panelRoll(view));
         G.unclip();
       }});
@@ -668,7 +671,7 @@ function notePanel(r) {
       {btn:{cmd:'spl.update',args:{token:review.token},label:'UPDATE SUB',primary:true}});
     const picks=review.use.flatMap((use,i)=>use ? [String.fromCharCode(65+i)] : []);
     rows.push({text:picks.length ? 'Changing '+picks.join(' ') : 'Keeping all saved variations'});
-  } else rows.push({text:view.problem || (!view.pat.notes.length && !view.preview.length ? 'Draw notes first, then run again.'
+  } else if (!view.study) rows.push({text:view.problem || (!view.pat.notes.length && !view.preview.length ? 'Draw notes first, then run again.'
     : view.added || view.removed.size ? view.added+' added, '+view.removed.size+' removed'
     : view.edits.length ? view.edits.length+(view.edits.length===1?' edit':' edits') : 'No changes')});
   LO.form('lo.n.panel.'+view.title,body,rows,{pair:false});

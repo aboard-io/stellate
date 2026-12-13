@@ -315,7 +315,7 @@ function draw(r) {
     K.button('pat.tup', f.take(22), ty, 22, 20, { cmd: 'notes.transpose', args: { d: 1 }, label: '' });
   }
   if (panel) {
-    const scope = panel.selection ? sel(ctx).length + ' selected' : 'Whole pattern';
+    const scope = panel.study ? 'Study' : panel.selection ? sel(ctx).length + ' selected' : 'Whole pattern';
     const choices=app.panelScope(panel);
     G.text(c.x+6,ty+35,choices.length?scope:scope+'   ·   Choose Close to return to the lanes.','ink','ui');
     choices.forEach((choice,i)=>K.button('pat.scope'+i,c.x+124+112*i,ty+26,110,18,{...choice,font:'small'}));

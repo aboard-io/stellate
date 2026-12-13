@@ -2,12 +2,13 @@
 
 New to SPL? The [pocket guide](POCKET.md) fits the core language, the chip boundary and two small experiments on one page.
 
-Every `.spl` file here is editable in a text editor. Open a file on GitHub to read it, or try it in Stellate under **Design → Script → Open**. From the console, try `open panels/orbit` and then `open run` on a melodic track. Save your work before running songs and lessons that start a new piece.
+The [interval table](libraries/intervals.spl) comes from [Tonal](https://github.com/tonaljs/tonal) through [its generator](../../tools/spl_intervals.mjs). Run `npm ci` once before rebuilding with `npm run spl:index`. Edit the other SPL files in a text editor. Open a file on GitHub to read it, or try it in Stellate under **Design → Script → Open**. From the console, try `open panels/orbit` and then `open run` on a melodic track. Save your work before running songs and lessons that start a new piece.
 
 **Start Here** offers twelve things to hear. **All Folders** includes the full collection. In the console, type `open picks`. To change the selection, edit [first.txt](first.txt). Each line gives the path without its extension, the title and a short invitation to listen. Run `npm run spl:index` and `npm run spl:check` from the repository root.
 
 | I want to… | Start here |
 | --- | --- |
+| Explore interval spelling | [Name the interval](panels/interval.spl) · [Light up the keys](../../docs/SPL-PANELS.md#light-up-the-keys) |
 | Build a tool for selected notes | [Panels](panels) · [Fold a melody](panels/fold.spl) · [Move a rhythm](panels/drift.spl) |
 | Write a short musical example | [Examples](examples) · [Build a chord](examples/first.spl) · [Call and response](examples/answer.spl) |
 | Guide a player through the controls | [Tutorials](tutorials/README.md) · [The Return](tutorials/return.spl) · [One Picture](tutorials/mirror.spl) |

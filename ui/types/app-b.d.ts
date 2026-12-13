@@ -643,7 +643,7 @@ interface ScriptTopic { label:string; icon:string; count:number; sections:Map<st
 interface ScriptWidget {
   options?: string[];
   limit?: number;
-  kind: 'caption' | 'field' | 'slider' | 'choice' | 'steps' | 'roll' | 'levels' | 'before' | 'after' | 'apply' | 'stop' | 'preset' | 'loop' | 'sequence';
+  kind: 'caption' | 'field' | 'slider' | 'choice' | 'steps' | 'roll' | 'levels' | 'keylights' | 'before' | 'after' | 'apply' | 'stop' | 'preset' | 'loop' | 'sequence';
   label: string; key: string; low: number; high: number; value: PanelValue;
 }
 interface CycleReview {
@@ -651,6 +651,7 @@ interface CycleReview {
 }
 interface ScriptPanel {
   section?:number; only?:boolean;
+  study:boolean;
   levels: {before:number; after:number}[];
   revising: boolean; review?: CycleReview;
   ghosts: Note[]; removed: Set<number>; added: number;

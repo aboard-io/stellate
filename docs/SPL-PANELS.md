@@ -10,6 +10,22 @@ Choose **Tools** in Notes. Try a transformation and close it to return to the sa
 
 In Notes, open the view menu at the top left and choose **Tools**. Pick a tool or choose **Run open panel** for the script in Design. The heading shows whether the tool sees a selection or every note. Scroll down for the preview and listening buttons. Grey notes show the pattern, green notes show additions or new positions, and red notes will disappear. Close with **×** to discard a preview. Applying an edit or making a SUB takes one undo step.
 
+## Light up the keys
+
+Choose **Notes → Tools → Name the interval**. Count C, D, E, F. The fourth letter tells you why C to F♯ is a fourth. Choose **Spell as Gb4**. The count now reaches G, the fifth letter. The same two keys stay lit, six semitone steps apart.
+
+The [study](../ui/spl/panels/interval.spl) uses one pair of names for the keys, label and distance. Try a fixed pair in Script.
+
+```spl
+use "panels"
+use "pitch"
+let title = "Same keys?"
+let pair = interval("C4", "Gb4")
+let panel = [keylights(pair.name, pitch("C4"), pair.keys)]
+```
+
+The keyboard spans one C to the next, inclusive. The first key in the list lights amber and the others light blue. An empty list clears the lights. `interval` keeps the spelling, counts both letters in `number` and returns a signed distance in `semitones`. The keys are in the order you gave them. Try reversing the pair.
+
 ## Change one return
 
 In Arrange, open a pattern that plays in several sections. Choose **Edit Notes**, then **Tools** and [Moving accents](../ui/spl/panels/accent.spl). Turn up Strength and compare the original with the preview.

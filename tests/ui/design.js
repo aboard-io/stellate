@@ -320,6 +320,28 @@ module.exports = (H, assert) => {
       assert.strictEqual(M.song,song);
     } finally { K.cancelEdit(); A.closePanel(); Object.assign(U.spl,saved); }
   };
+  T['design: interval study changes spelling without changing keys or notes'] = async () => {
+    const saved={...U.spl}, song=json(M.song), history=Doc.history.length;
+    try {
+      H.page('notes'); C.exec('spl.text',{value:''});
+      await C.exec('spl.tool',{name:'interval'}); H.frames(2);
+      const view=A.scriptPanel();
+      assert(view?.study,U.spl.err);
+      assert.strictEqual(view.widgets[2].label,'augmented fourth');
+      assert.strictEqual(view.widgets[2].value.join(),'60,66');
+      assert(!H.hit('pat.scope0')); lints('interval study');
+      await C.exec('spl.action',{action:'preset',row:3}); H.frames(2);
+      const changed=A.scriptPanel();
+      assert.strictEqual(changed.widgets[2].label,'diminished fifth');
+      assert.strictEqual(changed.widgets[2].value.join(),'60,66');
+      assert.strictEqual(changed.widgets[4].label,'C D E F G (5)');
+      await C.exec('spl.control',{key:'first',value:17});
+      assert.strictEqual(A.scriptPanel().widgets[4].label,'C B A G (4)');
+      assert.strictEqual(json(M.song),song); assert.strictEqual(Doc.history.length,history);
+      for(const [low,value] of [[61,[61]],[60,[59]],[60,[73]],[60,[60.5]],[60,'C4']])
+        assert.throws(()=>A.checkControls([{kind:'keylights',label:'Keys',low,value}],false),/Start on C/);
+    } finally { A.closePanel(); Object.assign(U.spl,saved); }
+  };
   T['design: SPL choices provide names, validate labels and follow a preset without editing the pattern'] = async () => {
     const saved={...U.spl}, song=M.song;
     try {

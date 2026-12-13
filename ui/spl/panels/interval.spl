@@ -1,0 +1,39 @@
+# Change the spelling of a note and watch what happens to the interval.
+# @icon mPOLY
+use "panels"
+use "pitch"
+let title = "Name the interval"
+let names = ["C4", "C#4", "Db4", "D4", "D#4", "Eb4", "E4", "F4", "F#4", "Gb4", "G4", "G#4", "Ab4", "A4", "A#4", "Bb4", "B4", "C5"]
+let a = choice("first", "From", names, 0)
+let b = choice("second", "To", names, 8)
+let pair = interval(a.selected, b.selected)
+let count = abs(pair.semitones)
+let distance = str(count) + " semitones"
+if count == 1
+  distance = "1 semitone"
+end
+let panel = [a, b, keylights(pair.name, pitch("C4"), pair.keys)]
+let other = 8
+for note in names as i
+  if pitch(note) == pair.keys[1] and note != b.selected
+    other = i
+  end
+end
+let action = "Try " + names[other]
+if pitch(names[other]) == pair.keys[1]
+  action = "Spell as " + names[other]
+end
+push(panel, presetbutton("second", action, other))
+let letters = "CDEFGABC"
+let start = spelling(a.selected).staff - spelling("C4").staff
+let finish = spelling(b.selected).staff - spelling("C4").staff
+let line = ""
+repeat pair.number as i
+  let pos = start + i
+  if start > finish
+    pos = start - i
+  end
+  line = line + slice(letters, pos, pos + 1) + " "
+end
+push(panel, caption(trim(line) + " (" + str(pair.number) + ")"))
+push(panel, caption(distance))

@@ -13,6 +13,22 @@
 
 Follow the [package boundaries](../ui/os/README.md). The application runs without a bundler in several hosts. Keep the document and musical operations independent of drawing.
 
+## Reuse across hosts
+
+Stellate can use a library in the tools, in a reference test, or in the running machine. Choose the smallest place that solves the problem. Document the version, license and update path. Keep offline use and reproducible output across hosts.
+
+[Tonal](https://github.com/tonaljs/tonal) supplies interval qualities through [a generator](../tools/spl_intervals.mjs). The package lock pins the implementation. Run `npm ci`, `npm run spl:index` and `node tests/spl-intervals.test.mjs` to rebuild the data and compare every pair in the study with Tonal. The checked-in SPL runs without npm.
+
+These are candidates for evaluation. None is required by the runtime.
+
+| Library | First comparison | Decision |
+| --- | --- | --- |
+| [Surge Tuning Library](https://github.com/surge-synthesizer/tuning-library) | Run the same Scala scales and keyboard maps through both readers. Compare reference frequency, all 128 keys, unmapped keys and non-octave periods. | Resolve differences in the import rules before considering a shared parser. |
+| [libebur128](https://github.com/jiixyj/libebur128) | Measure the same stereo samples on both sides of a silence, level change and intersample peak. Match time windows and gate resets. | Use an external check of the master meter alongside the local test helpers. |
+| [KissFFT](https://github.com/mborgerding/kissfft) | Compare an impulse, a single frequency and seeded noise in Tables, Chip, Glottis and Kinds. Account for inverse scaling and precision. | Consolidate only after comparing output, allocations and cost in native and WebAssembly builds. |
+| [image-q](https://github.com/ibezkrovnyi/image-quantization) | Compare Paint photo imports at 16, 32 and 255 usable colours. Round to the chip palette and preserve the transparent entry. | Judge edge detail, gradients and processing time at display size. |
+| [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) | Compare offline stretches against the existing WSOLA path on speech, sustained sounds and transients. | Check duration, onset placement and loop seams before considering live use. |
+
 ## From a phrase to the score
 
 ```text
