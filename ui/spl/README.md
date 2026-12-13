@@ -216,6 +216,12 @@ Switch **Hold colour** on. The frame stands still. Bring **Drift** halfway up. T
 
 For a title, keep the lettering on layer 1 and choose **To layer 2** before pressing **Run**. Run replaces that layer’s picture. For the opening look at a lower chip cost, use Cycle with Waves, two rings, Ice and eight bands. Cycle saves three cycles per pixel when you only need the colours to move.
 
+### Keep two takes of a picture
+
+In Script, preview [Spiral](pictures/spiral.spl) and choose **Save Scene** (**Save** on the small display). Switch **Spiral** off and save again. Open **Video → Scenes**. Try **Spiral** and **Spiral 2** on the same layer at different bars. Add a wipe where they meet.
+
+Each take keeps the preview’s settings, speed and seed. The two scenes share a design slot. Saving leaves the sequence alone. **Run** replaces the selected layer’s picture.
+
 ### Follow a stripe around the centre
 
 Open [Spiral](pictures/spiral.spl) in Script and press **Preview**. Pause and follow a stripe around the centre. Where do you land after one turn? Switch **Spiral** off and trace it again. Now every point on the stripe is the same distance from the centre. In the graph, **DIST** draws those rings and **ANGLE** winds them into a spiral.

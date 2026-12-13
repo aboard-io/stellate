@@ -113,16 +113,16 @@ vid.backdrops=A.splBackdrops.map(({file,name,gen})=>{
   return {label:name,hint:gen,icon:icon || 'pVid',tip:about,cmd:'vid.previewLoop',args:{backdrop:name}};
 });
 /** @param {Song} s @param {string} title */
-function generatorName(s,title) {
+vid.generatorName=(s,title)=>{
   const used=new Set((vid.of(s).generators || []).map(sc=>sc.name));
   let name=title;
   for (let i=2;used.has(name);i++) name=title.slice(0,23-String(i).length)+' '+i;
   return name;
-}
+};
 /** @param {Song} s @param {CommandArgs} args @returns {VidGenerator} */
 function backdropScene(s,{name,gen,knobs,speed,seed=1}) {
   const {text,font,look,prog}=vid.defChannel(0);
-  return {name:generatorName(s,name.trim().toUpperCase()),gen,seed,text,font,look,prog,speed,
+  return {name:vid.generatorName(s,name.trim().toUpperCase()),gen,seed,text,font,look,prog,speed,
     k:Array.from({length:8},(_,j)=>knobs[j] ?? 0)};
 }
 vid.backdrop=(s,title)=>{
@@ -446,7 +446,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const ch=a.ch, s=c.s, layer=vid.chan(s,ch), {gen,seed,speed,text,font,look,prog}=layer;
       const scenes=vid.of(s).generators || [], generator=scenes.length;
       const title=(a.name?.trim() || (gen==='WORDS' && text) || vid.pictureLabel(s,layer)).toUpperCase().slice(0,24);
-      const name=generatorName(s,title);
+      const name=vid.generatorName(s,title);
       const saved={name,gen,seed,speed,text,font,look,prog,k:vid.knobs(s,ch)};
       const cues=vid.cues(s).map(q=>q.ch===ch && /IN$/.test(q.do) && (q.slot??-1)<0 && (q.generator??-1)<0 ?
         {...q,generator} : q);

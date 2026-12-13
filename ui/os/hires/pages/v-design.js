@@ -698,7 +698,9 @@ function pixelPanel(plan,r) {
   let y=r.y+4;
   const edit=A.pixelEdit();
   if (!edit && !plan.backdrop) {
-    K.button('sp.pixel.channel',x,y,w,23,V.pixelChannel(plan));
+    const save=frame && plan.program.kind==='GEN';
+    K.button('sp.pixel.channel',x,y,save?w-106:w,23,V.pixelChannel(plan));
+    if (save) K.button('sp.pixel.save',x+w-102,y,102,23,{cmd:'spl.savePicture',label:'SAVE SCENE'});
     y+=27;
   }
   if (frame && d) K.button('sp.pixel.play',x,y,w-31,23,{cmd:'spl.picture',args:{playing:!d.playing},
@@ -761,7 +763,7 @@ function scriptSide(x, y, w, h, field) {
     K.button('sp.picture',r.x+3,r.y+4,r.w-6,24,{cmd:'spl.picture',label:'PREVIEW',icon:'play',primary:true});
     return;
   }
-  if (pixel) return pixelPanel(pixel,K.panel(x,y,w,h,pixel.backdrop || (pixel.program.kind==='GEN'?'PIXEL SOURCE':(pixel.program.kind==='WIPE'?'WIPE':'PIXEL FX')+' · LAYER '+(pixel.ch+1)),{icon:A.splIcon(U.spl.src)||'pVid'}));
+  if (pixel) return pixelPanel(pixel,K.panel(x,y,w,h,pixel.backdrop || (pixel.program.kind==='GEN'?'PICTURE':(pixel.program.kind==='WIPE'?'WIPE':'PIXEL FX')+' · LAYER '+(pixel.ch+1)),{icon:A.splIcon(U.spl.src)||'pVid'}));
   if (A.pictureScript(U.spl.src) && h>=300) {
     const d=A.pictureDraft(), MA=A.motion, info=window.S88Spl.metadata(U.spl.src);
     const r=K.panel(x,y,w,h,'PICTURE',{icon:A.splIcon(U.spl.src)||'pVid'});

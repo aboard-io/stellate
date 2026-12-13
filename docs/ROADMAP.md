@@ -171,6 +171,7 @@
 - [x] Preview [SPL clip Mangles](../ui/spl/README.md#change-one-video-clip) in the mix on both displays. Compare the current clip with a draft, switch tools, cancel or apply in one edit. Keep live performance immediate.
 - [x] Compare velocity edits with the SPL `levels` display on both screens. [Moving accents](SPL-PANELS.md#move-the-accent) can count attacks or grid steps and save alternating dynamics as a SUB.
 - [x] Let [SPL note panels](SPL-PANELS.md) choose what stays selected after Apply. Restore the original selection on Undo and the result on Redo.
+- [x] [Save picture takes](../ui/spl/README.md#keep-two-takes-of-a-picture) from Script into Scenes on both displays. Share identical programs, preserve layer defaults and cuts, and undo a take in one step.
 - [ ] Extend SPL-defined panels across notes, voices, effects and video. Keep selection, audition, apply and undo consistent. Make a new transformation possible with a text file and documented examples.
 - [x] [Reopen a saved backdrop](../ui/spl/README.md#return-to-a-saved-backdrop) in Script from a clip or the scene preview. Show the linked clip count, keep the seed, update in one undo and reject stale edits. Check a shared scene and an independent copy after disk recall.
 - [x] Define [backdrops in SPL](../ui/spl/README.md#make-a-backdrop-in-spl) and share the settings with the generator presets. Preview a private chip on both displays, write slider edits into the text and save a scene without changing the sequence.

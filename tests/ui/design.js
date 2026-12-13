@@ -1956,6 +1956,45 @@ module.exports = (H, assert) => {
       assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,count);
     } finally { V.setSong(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
   };
+  T['design: save picture takes from Preview without replacing layers or cuts'] = async () => {
+    const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true});
+      H.page('design'); C.exec('vid.solo',{ch:1});
+      const before=json(M.song), layers=json(vid.of(M.song).channels), cuts=json(vid.cues(M.song));
+      await A.splOpen('pictures/spiral');
+      assert(!C.can('spl.savePicture',{}));
+      await C.exec('spl.picture',{}); H.frames(2); lints('Save picture');
+      const count=Doc.history.length;
+      H.clickId('sp.pixel.save');
+      assert.strictEqual(Doc.history.length,count+1);
+      await C.exec('spl.picture',{j:1,value:0});
+      const frame=A.pixelDraft().frame;
+      C.exec('spl.savePicture',{});
+      assert.strictEqual(json(vid.of(M.song).channels),layers);
+      assert.strictEqual(json(vid.cues(M.song)),cuts);
+      const scenes=vid.of(M.song).generators;
+      assert.deepStrictEqual(scenes.map(sc=>[sc.name,sc.prog,sc.k[1]]),[['SPIRAL',0,255],['SPIRAL 2',0,0]]);
+      assert.strictEqual(M.song.micro.length,1);
+      const full=JSON.parse(json(M.song));
+      while (full.micro.length<64) full.micro.push({...full.micro[0],name:'COPY '+full.micro.length});
+      C.exec('vid.place',{ch:1,bar:0,generator:1});
+      H.page('vid'); C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      C.exec('vid.scrub',{step:0}); vid.step(1);
+      assert.strictEqual(vid.rgba().findIndex((b,i)=>frame.rgba[i]!==b),-1,'placed scene matches the preview');
+      Doc.undo(); Doc.undo(); assert.strictEqual(vid.of(M.song).generators.length,1);
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+      Doc.load(full); H.page('design');
+      await C.exec('spl.open',{name:'pictures/spiral',preview:true});
+      C.exec('spl.savePicture',{});
+      assert.strictEqual(vid.of(M.song).generators[2]?.prog,0,'reuse the graph after reload with every slot occupied');
+      const unchanged=json(M.song);
+      await C.exec('spl.open',{name:'pictures/marble',preview:true});
+      C.exec('spl.savePicture',{});
+      assert.strictEqual(json(M.song),unchanged,'a new graph needs a free slot');
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
   T['design: pixel preview matches the solo VSE frame and cost without touching the live chip'] = async () => {
     const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool;
     try {

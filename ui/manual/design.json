@@ -121,10 +121,10 @@
       "cmds": ["spl.insert"]
     },
     {
-      "name": "PIXEL SOURCE",
+      "name": "SAVE SCENE",
       "where": "Design, Script, Open, Pictures, Rings",
-      "text": "Preview Rings. Pause the picture and raise Density. Where do the bands turn back? Each row in design.pixel adds an operation. Follow X and Y down to DIST, which measures how far a pixel lies from the centre. The meter shows the cost per frame. Choose a channel before Run replaces its source. To share your setting, edit start on the design.control line.",
-      "cmds": ["design.pixel"]
+      "text": "Preview Rings. Pause the picture and raise Density. Where do the bands turn back? Each row in design.pixel adds an operation. Follow X and Y down to DIST, which measures how far a pixel lies from the centre. Choose Save Scene (Save on the small display). Try a different density and save again. Find both takes in Video, Scenes. Run replaces the picture on the selected layer.",
+      "cmds": ["design.pixel", "spl.savePicture"]
     },
     {
       "name": "PICTURE PREVIEW",
@@ -175,7 +175,7 @@
         "In Script, open Pictures and choose Four waves. Press Preview.",
         "Pause on a bright patch. Raise Slant to 128 to shift the diagonal wave half a turn.",
         "Reset the picture. Try Bend instead. Which colour bands curve around the others?",
-        "Use the channel button to try another seed. Run replaces the source on the channel shown. Undo restores it."
+        "Choose another layer to try its seed. Save Scene keeps this version in Video. Run replaces the picture on that layer."
       ]
     },
     {
@@ -185,7 +185,7 @@
         "Turn Swell down to zero. Do the strips line up with the sun? Raise Swell slowly and watch the edge break up.",
         "Play the picture. Switch Reflection off and back on. Which parts of the picture move?",
         "On the small display, tap the code icon. Find the design.control lines and change the group named Water to Sea in both places. Preview again.",
-        "Choose a channel. Run replaces its source. Undo brings the previous one back."
+        "Choose Save Scene. In Video, choose a bar in Sequence and place Sundown there. Undo the placement. Can you still find Sundown in Scenes?"
       ]
     },
     {

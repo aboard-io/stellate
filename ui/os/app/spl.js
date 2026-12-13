@@ -440,7 +440,7 @@ A.splOpenHint = (path, src) => {
   if (A.pixelPlan(src)?.backdrop) return 'Preview the picture. Run saves a new scene in Video.';
   if (A.pixelPlan(src)?.program.kind==='WIPE') return 'Preview a wipe on this channel. Run sets its own wipe for cues.';
   if (A.pixelPlan(src)?.program.kind==='FX') return 'Preview the effect on the channel. Run replaces its pixel effect.';
-  if (A.pixelPlan(src)) return 'Choose a channel. Run replaces its source.';
+  if (A.pixelPlan(src)) return 'Preview and save a scene, or run to replace the picture on a layer.';
   if (A.pictureScript(src)) return 'Preview draws a private scene. Run builds it in the selected empty scene.';
   if (path.startsWith('voices/')) return 'Preview the wave. Run saves the voice. Use puts it on this track.';
   if (path.startsWith('transitions/')) return 'Compare Song and Draft. Run keeps the draft on this section.';
@@ -764,6 +764,28 @@ function readPixel(src) {
   }
   return {program,ch,knobs:{...window.S88Pix.starts(program),...knobs}};
 }
+// Keep the private chip's source settings. A second take with different
+// knobs shares the program, but has its own name and settings in Scenes.
+function savePicture() {
+  const d=A.pixelDraft();
+  if (!d?.frame || d.busy || d.error || d.backdrop!==undefined || d.program.kind!=='GEN' || A.pixelEdit()) return;
+  const s=M.song, vid=A.vid, O=window.S88Ops, list=s.micro || [], ops=[];
+  let prog=list.findIndex(p=>O.equal(p,d.program));
+  if (prog<0) {
+    if (list.length>=64) return Host.say('Free a design slot to save this picture.');
+    prog=list.length;
+    ops.push(O.set(['micro'],[...list,d.program]));
+  }
+  const {seed,speed,font,look}=vid.chan(s,d.ch);
+  const name=vid.generatorName(s,d.program.name.trim().toUpperCase().slice(0,24) || 'PICTURE');
+  const k=Object.assign(vid.knobs(s,d.ch),d.knobs);
+  const scene={name,gen:'USER',prog,seed,speed,font,look,text:'',k};
+  ops.push(...vid.setOps(s,['generators'],[...(vid.of(s).generators || []),scene]));
+  Doc.seal();
+  if (!Doc.dispatch(ops,{label:'SAVE VIDEO SCENE'})) return Host.say('Check the picture settings.');
+  d.base=M.song;
+  Host.say(name+' saved in Video Scenes.');
+}
 let pixelSrc='', plan=/** @type {PixelPlan|null} */ (null);
 let pixel=/** @type {PixelDraft|null} */ (null);
 A.pixelPlan=src=>{
@@ -1005,6 +1027,12 @@ C.defs('global', [
   { id:'spl.voice',args:{k:'int?',value:'int?',source:'bool?',hear:'bool?'},label:'PREVIEW',icon:'pSound',
     tip:'Print a cycle on the DSP-88 without changing the song.',when:()=>A.voiceScript(U.spl.src),
     whyNot:'Open a voice script first',gen:()=>({}),run:(c,a)=>previewVoice(a) },
+  { id:'spl.savePicture',args:{},label:'SAVE SCENE',icon:'filmMotion',
+    tip:'Keep this preview in Video Scenes. Leave the layers and cuts alone.',
+    when:()=>{
+      const d=A.pixelDraft();
+      return !!d?.frame && !d.busy && !d.error && d.program.kind==='GEN' && !A.pixelEdit();
+    },whyNot:'Preview a picture from Script first',gen:()=>({}),run:savePicture },
   { id:'spl.picture',args:{ch:'int?',bypass:'bool?',scene:'str?',copy:'bool?',at:'int?',source:'bool?',playing:'bool?',j:'int?',value:'int?'},label:'PREVIEW',icon:'pVid',
     tip:'Preview a scene, source, effect or wipe without changing the song.',
     when:(c,a)=>a?.scene ? !!A.motion.scene(M.song)?.panel?.src : A.pictureScript(U.spl.src)||!!A.pixelPlan(U.spl.src),whyNot:'Open a scene, source, effect or wipe',
