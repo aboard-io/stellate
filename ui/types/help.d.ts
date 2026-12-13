@@ -43,7 +43,7 @@ interface HelpApi {
   noteGoal(): {count:number;total:number;first:number;last:number;pitch?:number;edge?:number;hint:string;repair:boolean}|null;
   noteScroll(start:number,visible:number):number;
   arrangeGoal(): {ready:boolean;hint:string;undo?:boolean;count?:string;ruler?:LoopRuler}|null;
-  watchSave(write:Promise<Uint8Array|null>):Promise<Uint8Array|null>;
+  watchWrite(cmd:'file.save'|'file.export',write:Promise<Uint8Array|null>):Promise<Uint8Array|null>;
   stepReady():boolean;
   guideBar():number|undefined;
   clipTarget(s:HelpStep): {k:number; need:'trim'|'place'|'mirror'|'bypass'|'restore'|'dissolve'|null} | null;

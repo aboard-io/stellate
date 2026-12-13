@@ -319,6 +319,11 @@ V.tutorialFocus=(y,w,top)=>{
       const end=grid.x+(notes.last-.5)*grid.step;
       if (typeof py==='number' && rh && py>=ty && py+rh<=ty+h) {
         G.frame(x,Math.round(py),tw,Math.round(rh),color,2);
+        const keys=top && K.byId('lo.n.keys');
+        if (keys && notes.pitch!=null && rh>=10) {
+          G.fill(keys.x,py,keys.w,rh-1,color);
+          K.elide('tut.key',keys.x+2,py+rh/2,keys.w-3,V.noteName(notes.pitch),'ink','small');
+        }
         const cy=(py+rh/2-ty)/h;
         if ((!notes.repair || notes.edge!=null) && start>=x && start<x+tw && end>=x && end<x+tw) path=[(start-x)/tw,cy,(end-x)/tw,cy];
       } else if (notes.pitch==null && !notes.repair && start>=x && end<x+tw) {

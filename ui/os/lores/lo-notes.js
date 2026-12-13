@@ -185,7 +185,12 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   // the grid: the keys down the left (drag them up and down), then the cells
   const reading = sel && !score && !ctx.drum ? window.S88App.selectedKeys(ctx) : null;
   if (reading) K.elide('lo.n.read', x+2, y1+35, w-4, window.S88App.readSelection(ctx) || 'Select two notes for an interval or a stack for a chord.', 'ink', 'small');
-  const gy = y1 + (reading ? 42 : 28), gh = r.y + r.h - gy - 1, kx = x, kw = 28, gx = x + kw + 1, gw = w - kw - 1, rows = rowsOf(pat);
+  // Keep the whole target chord on the keyboard, even outside the song scale.
+  // The extra rows belong to this exercise and leave the track settings alone.
+  const lesson=U.help.tut && !wordT ? window.S88App.help : null;
+  const guide=lesson?.noteGoal(), step=guide && lesson?.step();
+  const targetNotes=step?.part?.check==='notes' ? /** @type {Note[]} */ (step.try?.notes) : [];
+  const gy = y1 + (reading ? 42 : 28), gh = r.y + r.h - gy - 1, kx = x, kw = 28, gx = x + kw + 1, gw = w - kw - 1, rows = rowsOf(targetNotes.length ? {notes:pat.notes.concat(targetNotes)} : pat);
   // zoomed to fit (a course's SHOW, while its voices are shown): the whole pattern across, the rows its notes and the
   // other voice's span as tall as will go; - or + goes back to the zoom steps
   const other = U.lo.fit && course ? course : null, fit = !!other || !!(study && U.lo.fit);
@@ -196,7 +201,9 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   }
   let [cw, rh] = ZOOM[clamp(U.lo.zoom | 0, 0, ZOOM.length - 1)];
   if (fit) { cw = gw / Math.max(1, pat.len); if (span.length) rh = clamp(Math.floor(gh / (Math.max(...span) - Math.min(...span) + 3)), score || study ? 4 : 2, 22); }
-  const guide=U.help.tut ? window.S88App.help.noteGoal() : null;
+  const stack=guide && targetNotes.length ? targetNotes.filter(n=>n.s===guide.first-1).map(n=>rows.indexOf(n.n)) : [];
+  const low=stack.length ? Math.min(...stack) : 0, high=stack.length ? Math.max(...stack) : 0;
+  if (high>low) rh=Math.min(rh,Math.max(10,Math.floor(gh/(1+high-low))));
   if (guide && guide.count<guide.total) cw=Math.min(cw,gw/(guide.last-guide.first+1));
   const vr = Math.max(1, Math.floor(gh / rh)), vs = Math.max(1, Math.floor(gw / cw + 1e-6)), maxR = Math.max(0, rows.length - vr);
   const target = U.course.target;
@@ -216,7 +223,9 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   if (!K.drag) {
     if (pitch!=null && cue!==framedNote) {
       const row=rows.indexOf(pitch);
-      if (row>=0 && (row<U.lo.sy || row>=U.lo.sy+vr)) {
+      if (high>low && high-low<vr) {
+        U.lo.vy=0; U.lo.sy=Math.max(0,Math.floor((low+high+1-vr)/2));
+      } else if (row>=0 && (row<U.lo.sy || row>=U.lo.sy+vr)) {
         U.lo.vy=0; U.lo.sy=Math.max(0,row-Math.floor(vr/2));
       }
     }

@@ -55,7 +55,7 @@ function start(t) {
   if (t.page) Host.go(t.page);
 }
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, watchSave:write=>write, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, stepReady:()=>false,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, watchWrite:(cmd,write)=>write, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, arrangeGoal:()=>null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined, drumGoal:()=>null, stepGoal:()=>null, noteGoal:()=>null, noteTool:()=>null, noteScroll:start=>start, stepReady:()=>false,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
@@ -278,7 +278,7 @@ function watchCell(step,id,args) {
   return true;
 }
 function resetStepChecks() {
-  pendingSave=null; arrangement=null; copied=null; unlinked=''; unlinkAt=-1; pendingCell=null; corrections=new WeakMap();
+  pendingWrite=null; arrangement=null; copied=null; unlinked=''; unlinkAt=-1; pendingCell=null; corrections=new WeakMap();
 }
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
 function watchInsert(s,id,args) {
@@ -360,18 +360,18 @@ H.arrangeGoal=()=>{
 // A button press starts a write. Only its acknowledgement completes this
 // step. A late reply cannot finish a different step or a restarted lesson.
 /** @type {Promise<Uint8Array|null>|null} */
-let pendingSave=null;
-H.watchSave=async write=>{
-  const step=H.step();
-  if (step?.cmd!=='file.save') return write;
-  pendingSave=write;
+let pendingWrite=null;
+H.watchWrite=async (cmd,write)=>{
+  const step=H.step(), exporting=cmd==='file.export';
+  if (step?.cmd!==cmd) return write;
+  pendingWrite=write;
   U.help.ready=false;
-  U.help.mistake='Saving...';
+  U.help.mistake=exporting?'Exporting...':'Saving...';
   const result=await write;
-  if (pendingSave===write && step===H.step()) {
-    pendingSave=null;
+  if (pendingWrite===write && step===H.step()) {
+    pendingWrite=null;
     U.help.ready=!!result;
-    U.help.mistake=result?'':'Save failed. Try again.';
+    U.help.mistake=result?'':exporting?'No export. Try again.':'Save failed. Try again.';
   }
   return result;
 };
@@ -520,7 +520,7 @@ C.watchers.push((id, args) => {
       : s.miss || 'Check your selection.';
     return;
   }
-  if (id==='file.save') return;
+  if (id==='file.save' || id==='file.export') return;
   if (id==='cell.copyNotes') copied={step:s,index:window.S88.song.tracks[args.t].patterns.length};
   if (id === 'song.init') {
     // The first eight bars and the names of two-bar sections should both be visible.

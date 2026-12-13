@@ -128,8 +128,8 @@ module.exports = (H, assert) => {
       tapId('lo.t.undo'); assert(!help.stepReady());
     } finally { C.exec('tutorial.stop'); V.setSong(original); V.selectTrack(track); }
   });
-  T['lo-res: Acid House by touch from drums to an independent bass pattern'] = () => lores(async () => {
-    const original=V.clone(M.song), help=window.S88App.help, track=U.track, {page,stepTool,dtool}=U.lo;
+  const drumLesson=(key,finish)=>lores(async () => {
+    const original=V.clone(M.song), help=window.S88App.help, track=U.track, {page,stepTool,dtool,zoom,sx,sy,len}=U.lo;
     await help.load();
     const next=()=>{
       H.frames(2);
@@ -141,7 +141,8 @@ module.exports = (H, assert) => {
     try {
       K.lint.clear();K.cmdless.clear();
       LO.go('help');H.frames(2);tapId('lo.hp.ch');row('LEARN');
-      tapId(field('tutorial.start',{key:'acid'}).id);
+      for (const t of help.tuts) field('tutorial.start',{key:t.key});
+      tapId(field('tutorial.start',{key}).id);
       guide();tapId('lo.fl.d.0');if(K.dialog)tapId('dlg.b1');next();
       guide();tapId(field('song.bpm').id);
       for(const d of String(help.step().args.value))tapId('lo.np.'+d);
@@ -154,6 +155,13 @@ module.exports = (H, assert) => {
         next();
       }
       guide();next();
+      await finish({help,guide,next,field});
+      assert(!help.step());
+      assert.deepStrictEqual([...K.lint.keys(),...K.cmdless],[]);
+    } finally {C.exec('tutorial.stop');C.exec('transport.stop');V.setSong(original);V.selectTrack(track);Object.assign(U.lo,{page,stepTool,dtool,zoom,sx,sy,len});}
+  });
+  T['lo-res: Acid House by touch from drums to an independent bass pattern'] = () =>
+    drumLesson('acid',async ({help,guide,next,field})=>{
       guide();row('2 ');next();
       guide();tapId(field('track.mode',{v:1}).id);next();
       guide();tapId(field('preset.load',{name:help.step().args.name}).id);next();
@@ -184,10 +192,60 @@ module.exports = (H, assert) => {
       guide();tapId(field('section.unlink').id);next();
       guide();row('COPY NOTES');next();
       guide();tapId(field('file.save').id);assert(await H.until(()=>help.stepReady()));next();
-      assert(!help.step());
-      assert.deepStrictEqual([...K.lint.keys(),...K.cmdless],[]);
-    } finally {C.exec('tutorial.stop');C.exec('transport.stop');V.setSong(original);V.selectTrack(track);Object.assign(U.lo,{page,stepTool,dtool});}
-  });
+    });
+  T['lo-res: Rock by touch through the guitar entrance and disk export'] = () =>
+    drumLesson('rock',async ({help,guide,next,field})=>{
+      for(const t of [2,1]){
+        guide();row((t+1)+' ');next();
+        guide();tapId(field('preset.load',{name:help.step().args.name}).id);next();
+        U.lo.zoom=2;U.lo.sy=0;U.lo.len=0;
+        guide();
+        const total=help.noteGoal().total;
+        if (t===2) {
+          const h=hit('lo.n.grid'), grid=V.tutorialGrid;
+          for (const n of help.step().try.notes) {
+            const y=grid.row(n.n);
+            assert(y>=h.y && y+grid.height<=h.y+h.h,'show both pitches at maximum zoom');
+          }
+        }
+        for(let i=0;i<total;i++){
+          const goal=help.noteGoal(), grid=V.tutorialGrid, h=hit('lo.n.grid');
+          const y=goal.pitch==null?h.y+h.h/2:grid.row(goal.pitch)+grid.height/2;
+          const start=grid.x+(goal.first-.5)*grid.step, end=grid.x+(goal.last-.5)*grid.step;
+          assert(y>=h.y && y<h.y+h.h && start>=h.x && end<h.x+h.w,'the target fits on screen');
+          if (goal.pitch!=null) assert(H.texts.some(t=>t.s===V.noteName(goal.pitch) && t.x<h.x),'name the highlighted key');
+          drag(h,start,y,end,y);H.frames(2);
+          assert.strictEqual(help.noteGoal().count,i+1);
+        }
+        next();
+      }
+      guide();tapId('lo.ar.add');next();
+      guide();tapId('lo.ar.ghost');next();
+      guide();row('REST');next();
+      const scenes=M.song.sections.map((_,k)=>window.S88Edits.sceneOf(M.song,k));
+      assert.deepStrictEqual(scenes.map(s=>s.pats[2]),[-1,0,0]);
+      assert.strictEqual(scenes[1].id,scenes[2].id);
+      guide();next();
+      guide();tapId(field('mix.smart').id);next();
+      guide();
+      const before=H.replyOverride;
+      try {
+        H.replyOverride=cmd=>cmd==='exportFile'?'':undefined;
+        tapId(field('file.export').id);
+        assert(await H.until(()=>U.help.mistake.includes('No export')));
+        assert(!help.stepReady());
+      } finally {H.replyOverride=before;}
+      tapId(field('file.export').id);
+      assert(await H.until(()=>help.stepReady()));
+      assert.strictEqual(H.saved.exported.mime,'image/png');
+      next();
+      const saved=json();
+      C.exec('file.rename',{value:'CHANGED'});
+      assert.notStrictEqual(json(),saved);
+      H.saved.importNext={name:'rock.png',base64:H.saved.exported.base64};
+      await V.importSong();await H.tick(2);
+      assert.strictEqual(json(),saved,'the disk reopens the full arrangement');
+    });
   T['lo-res: Minuet by touch from setup through preset choices, beat lengths and Save'] = () => lores(async () => {
     const original=V.clone(M.song), help=window.S88App.help, {zoom,sx,sy,len}=U.lo, track=U.track;
     await help.load();

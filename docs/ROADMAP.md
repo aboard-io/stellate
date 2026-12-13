@@ -5,6 +5,8 @@
 - [ ] Record the result of a first-time player completing a piece without coaching. Revise the steps where they hesitate.
 - [ ] Rewrite the remaining tutorials and screen text around listening and composing. Connect techniques to music history and give the player a choice they can hear.
 
+All five SPL tutorials now run on both displays. [Rock](../ui/spl/tutorials/rock.spl) keeps both pitches of the guitar chord visible and lets the player hear the backbeat before adding guitar. Its [touch test](../tests/ui/lores.js) checks the guitar entrance and a cancelled export followed by a successful retry.
+
 [Acid House](../ui/spl/tutorials/acid.spl) follows the player's own bass notes across both touch pages. The [touch walkthrough](../tests/ui/lores.js) checks the drum rows, pitch drag, slide, accent, filter, mix, scene copy and save.
 
 [Minuet](../ui/spl/tutorials/minuet.spl) now runs on both displays. The [touch walkthrough](../tests/ui/lores.js) checks Setup, preset choices, drawing through a beat, counting pattern repeats and saving. [Save checks](../tests/ui/help.js) cover refused writes and stale replies.

@@ -1,10 +1,12 @@
 tutorial("ROCK", {
   page: "files",
   about: "Build a backbeat. Keep the opening spare and listen for the lift when the guitar enters.",
+  finish: "Try resting the drums instead of the guitar in the opening. Which entrance makes the biggest change?",
   order: 40
 })
 
 watch("song.init", "Save any work you want to keep. In FILES, open EMPTY SONG. Its first scene is LOOP.", {
+  touch: ["EMPTY SONG", "Save your work first."],
   page: "files",
   done: "The empty song is ready."
 })
@@ -46,6 +48,11 @@ watch("drum.hit", "Add a hat every other step. Keep the gaps even.", {
   done: "The hats keep time while the kick changes its spacing."
 })
 
+watch("transport.play", "Press PLAY. Count one, TWO, three, FOUR with the snare. Keep the beat running as you add the guitar.", {
+  touch: ["PLAY", "Snare on two and four."],
+  done: "Hear the backbeat?"
+})
+
 watch("track.select", "Select KEYS. This track will play the guitar.", {
   page: "sound",
   args: {t: 2}
@@ -57,18 +64,12 @@ watch("preset.load", "Open PRESET on SOUND and pick CUBE DRIVE GTR, under PLUCK.
   miss: "Choose CUBE DRIVE GTR."
 })
 
-watch("note.add", "Stack two notes to make a power chord. Listen to the fifth between them.", {
+watch("note.add", "Draw the lower note first. Listen, then stack the second note above it. That distance is a perfect fifth. Together they make a power chord.", {
+  touch: ["POWER CHORD", "Stack a perfect fifth."],
   page: "notes",
   try: {notes: [{s: 0, n: 52, l: 4, v: 100}, {s: 0, n: 59, l: 4, v: 100}]},
   part: {k: 0, t: 2, check: "notes"},
-  done: "Both notes start together. The fifth gives the guitar its open sound."
-})
-
-watch("go.chords", "Go to CHORDS. The song's chords live here, and the tracks follow them.", {
-})
-
-watch("prog.new", "Press A NEW SEQUENCE: I IV V I, the changes of a thousand rock songs.", {
-  page: "chords"
+  done: "Without a third, the chord leaves major or minor open. Listen to how the bass changes its color."
 })
 
 watch("track.select", "Choose BASS in the track list.", {
@@ -82,23 +83,23 @@ watch("preset.load", "Open PRESET on SOUND and pick FAT BASS.", {
   miss: "Choose FAT BASS."
 })
 
-watch("note.add", "Give the bass an even pulse. Try staying on the root, then vary the pitch.", {
+watch("note.add", "Give the bass an even pulse. Choose the pitches. Can you hear two bass notes for every beat?", {
+  touch: ["BASS", "Two notes per beat."],
   page: "notes",
   try: {notes: [{s: 0, n: 40, l: 2, v: 100}]},
   part: {k: 0, t: 1, check: "beats"},
   done: "Hear how the bass divides each beat in two."
 })
 
-watch("transport.play", "Press PLAY. Listen for the guitar above the bass. What would the groove sound like without it?", {
-})
-
 watch("section.add", "In ARRANGE, choose ADD SECTION. The current patterns will play for four more bars.", {
+  touch: ["ADD SECTION", "Keep all three parts."],
   page: "arrange",
   guide: "A scene chooses a pattern or a rest for each track. A section sets how long the scene plays.",
   done: "Both scenes start with the same patterns."
 })
 
 watch("section.ghost", "With section 2 selected, press REPEAT. That scene will play twice.", {
+  touch: ["REPEAT", "Repeat section 2."],
   page: "arrange",
   args: {k: 1},
   guide: "An outline marks the return of a scene. Sections 2 and 3 share the same pattern choices.",
@@ -106,6 +107,7 @@ watch("section.ghost", "With section 2 selected, press REPEAT. That scene will p
 })
 
 watch("cell.set", "Click the outlined guitar cell in section 1. Choose REST to let drums and bass open the song.", {
+  touch: ["GUITAR", "Choose REST in LOOP."],
   page: "arrange",
   args: {k: 0, t: 2, p: -1},
   guide: "Follow the third row across. The guitar rests at first, then plays in sections 2 and 3.",
@@ -113,6 +115,7 @@ watch("cell.set", "Click the outlined guitar cell in section 1. Choose REST to l
 })
 
 watch("section.launch", "Click the first LOOP heading and choose PLAY FROM HERE. Listen for the guitar at bar 9.", {
+  touch: ["PLAY FROM LOOP", "Guitar enters at bar 9."],
   page: "arrange",
   args: {k: 0},
   guide: "The backbeat stays steady. Which sounds bigger, the opening or the next section?",
@@ -120,8 +123,11 @@ watch("section.launch", "Click the first LOOP heading and choose PLAY FROM HERE.
 })
 
 watch("mix.smart", "On MIX, press SMART MIX.", {
+  touch: ["SMART MIX", "Can you hear the bass?"],
   page: "mix"
 })
 
-watch("file.export", "Press EXPORT PNG on the song row. The disk picture contains the song. Open it again in FILES.", {
+watch("file.export", "Press EXPORT PNG on the song row. The disk picture contains the song. Use IMPORT in FILES to open it again.", {
+  touch: ["EXPORT", "Save a disk picture."],
+  page: "files"
 })

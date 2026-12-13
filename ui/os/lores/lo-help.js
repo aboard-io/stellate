@@ -76,7 +76,7 @@ LO.tutorial = (x,y,w,h) => {
   else if (s.page && s.page!=='vid') {
     const v=s.page==='notes' ? (steps || (s.cmd==='notes.view' && args.v===1)?'steps':'grid') :
       s.page==='sound' ? (s.cmd==='patch.value'?'voice':'main') :
-      s.page==='mix'?'master':s.page==='files' && s.cmd!=='file.save'?'disks':'song';
+      s.page==='mix'?'master':s.page==='files' && s.cmd==='song.init'?'disks':'song';
     actions.push(['lo.view',{page:s.page,v}]);
     if (prompt?.tool!=null) actions.push(['lo.tool',{value:prompt.tool}]);
     if (s.hits) actions.push(['lo.tool',{value:0}]);
@@ -104,6 +104,7 @@ LO.tutorial = (x,y,w,h) => {
     else if (s?.page) LO.go(s.page);
     if (s?.hits) U.lo.page=0;
     if (s?.cmd==='patch.value' && args.key==='cut') U.lo.scr['lo.vc']={y:100,v:0};
+    if (s?.page==='files') U.lo.scr['lo.fl.s']={y:0,v:0};
     if (s?.page==='mix') U.lo.scr['lo.mx.ms']={y:0,v:0};
     if (s?.loopTrack!=null || s?.cmd==='section.unlink') U.lo.scr['lo.ar.sec']={y:0,v:0};
     for (const [cmd,a] of actions) C.exec(cmd,a);
@@ -145,9 +146,12 @@ function rows(ch, w) {
     R.push({head:'LISTENING STUDIES'});
     for (const [key,title] of window.S88App.studies)
       R.push({btn:{cmd:'console.line',args:{value:'lesson '+key+' guided'},label:title,icon:'studyNotes',click:()=>V.startStudy(key)}});
-    R.push({head:'MORE TUTORIALS IN HI-RES'});
-    R.push({ btn: { cmd: 'view.lores', args: { on: 0 }, label: 'HI-RES' } });
-    for (const t of H.tuts.filter(t=>!touchLesson(t))) { R.push({ head: t.title + ' (' + t.steps.length + ' STEPS)' }); para(t.about, 'g5'); }
+    const desktop=H.tuts.filter(t=>!touchLesson(t));
+    if (desktop.length) {
+      R.push({head:'MORE TUTORIALS IN HI-RES'});
+      R.push({ btn: { cmd: 'view.lores', args: { on: 0 }, label: 'HI-RES' } });
+      for (const t of desktop) { R.push({ head: t.title + ' (' + t.steps.length + ' STEPS)' }); para(t.about, 'g5'); }
+    }
   } else {
     const c = H.ch[ch];
     if (!c) { para('(This chapter is still loading.)', 'g5'); return { rows: R, at }; }

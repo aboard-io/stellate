@@ -17,6 +17,14 @@ supplies the drum prompt and progress count. Give a `steps` watch a short
 eight-step page, points to the page arrow if needed and opens the matching
 Slide or Accent tool when the player taps the guide.
 
+For a chord, give the notes the same start in `try.notes` and use
+`part.check: "notes"` as in [Rock](rock.spl). The touch roll includes the
+requested pitches even outside the scale. It lights the next key and fits
+the stack when space allows. This leaves the song key and scale intact.
+
+A `file.save` or `file.export` step waits for the storage or export result.
+A cancelled download leaves the step open so the player can retry.
+
 For touch lessons, the guide opens Setup for tempo, key and scale. A
 `preset.load` step with a patch or kit name opens the picker at that sound.
 The player chooses it. Track, tempo, key, scale and preset steps can derive their
