@@ -133,7 +133,7 @@ MA.sceneRoute = (s,k) => {
   const uses=vid.cues(s).filter(q=>q.slot===sc.slot && /IN$/.test(q.do)).length;
   if (uses) return uses+(uses===1?' CLIP':' CLIPS');
   const channels=MA.onAir(s,sc);
-  return channels.length ? 'CH '+channels.map(i=>i+1).join(' ') : sc.slot>=vid.CLIP_SLOTS ? 'UNUSED' : 'NO CHANNEL';
+  return channels.length ? (channels.length===1?'LAYER ':'LAYERS ')+channels.map(i=>i+1).join(' ') : sc.slot>=vid.CLIP_SLOTS ? 'UNUSED' : 'NO LAYER';
 };
 MA.nextScene = s => {
   const scenes=MA.scenes(s), hole=scenes.indexOf(null);
@@ -549,7 +549,7 @@ C.defs('vid', [
   sceneNum('motion.bg', 'bg', 'BACKGROUND', 0, 255, 'The stage\'s colour. 0 is the key: a KEY channel shows through it'),
   { id: 'motion.loop', needs: needScene, args: {}, label: 'LOOP', icon: 'loop', tip: 'Loop the scene, or hold the last frame', when: has, whyNot: NO_SCENE, on: c => { const sc = MA.scene((c || C.ctx()).s); return !!sc && !!sc.loop; },
     gen: c => has(c) ? {} : null, run: c => edit(c.s, sc => { sc.loop = sc.loop ? 0 : 1; }) },
-  { id: 'motion.air', needs: needScene, args: { ch: 'int', key:'bool?' }, label: (c, a) => 'ON CHANNEL ' + ((a.ch | 0) + 1), short: (c, a) => String((a.ch | 0) + 1), noIcon: 'a number', tip: (c, a) => 'Channel ' + ((a.ch | 0) + 1) + ' plays this scene: its source CLIP, the scene\'s slot, up',
+  { id: 'motion.air', needs: needScene, args: { ch: 'int', key:'bool?' }, label: (c, a) => 'SET LAYER ' + ((a.ch | 0) + 1), short: (c, a) => String((a.ch | 0) + 1), noIcon: 'a number', tip: (c, a) => 'Use this scene as the default picture on layer ' + ((a.ch | 0) + 1) + ' at full opacity. Place timed clips in Sequence.',
     when: c => { const sc=MA.scene(c.s); return !!sc && !slotConflict(c.s,sc); },
     whyNot: c => has(c) ? 'Another scene uses this slot. Choose a different one under Plays Into.' : NO_SCENE,
     on: (c,a) => { const s=(c || C.ctx()).s, sc=MA.scene(s); return !!sc && MA.onAir(s,sc).includes(a.ch|0); },
@@ -637,12 +637,12 @@ C.defs('vid', [
     run: (c, a) => editShape(c.s, sh => { const l = MA.thin(a.pts, sh.kind === 'LATHE' ? 16 : MO.MAX_PTS); sh.pts = l.length >= (sh.kind === 'LATHE' ? 2 : 3) ? l : []; }) },
   { id: 'motion.tool', args: { key: 'str' }, label: (c, a) => { const t = MA.TOOLS.find(q => q[0] === a.key); return t ? t[1] : 'A TOOL'; }, icon: (c, a) => a.key === 'MOVE' ? 'bullseye' : a.key === 'PATH' ? 'shCurve' : 'pencil', tip: (c, a) => { const t = MA.TOOLS.find(q => q[0] === a.key); return t ? t[2] : 'What a drag on the stage does'; },
     on: (c, a) => MA.ui().tool === a.key, when: (c, a) => MA.TOOLS.some(q => q[0] === a.key), gen: (c, r) => ({ key: MA.TOOLS[rnd(r, MA.TOOLS.length)][0] }), run: (c, a) => { MA.ui().tool = String(a.key); } },
-  { id: 'motion.tab', args: { key: 'str' }, label: (c, a) => a.key === 'SHAPE' ? 'SHAPE' : a.key === 'CHANNEL' ? 'CHANNEL' : 'SCENE', noIcon: 'its name',
-    tip: (c, a) => a.key === 'SHAPE' ? 'The picked shape\'s settings, and its pose at the cursor' : a.key === 'CHANNEL' ? 'A whole channel moved: its place, size and turn' : 'The scene: its length, where it plays, camera, lights, cost',
+  { id: 'motion.tab', args: { key: 'str' }, label: (c, a) => a.key === 'SHAPE' ? 'SHAPE' : a.key === 'CHANNEL' ? 'LAYER' : 'SCENE', noIcon: 'its name',
+    tip: (c, a) => a.key === 'SHAPE' ? 'The picked shape\'s settings, and its pose at the cursor' : a.key === 'CHANNEL' ? 'Move, resize or turn the entire layer' : 'The scene: its length, where it plays, camera, lights, cost',
     on: (c, a) => MA.tabNow((c || C.ctx()).s) === a.key, when: (c, a) => a.key === 'SCENE' || a.key === 'CHANNEL' || (a.key === 'SHAPE' && picked(c)), whyNot: NO_SHAPE, gen: (c, r) => ({ key: picked(c) && r() < 0.3 ? 'SHAPE' : r() < 0.5 ? 'CHANNEL' : 'SCENE' }),
     run: (c, a) => { MA.ui().tab = a.key === 'SHAPE' ? 'SHAPE' : a.key === 'CHANNEL' ? 'CHANNEL' : 'SCENE'; } },
   // a channel moved whole (CHANNEL): from its card, its page or LO-RES's channel, MOVE opens MOTION on it
-  { id: 'motion.layer', args: { ch: 'int' }, label: 'MOVE', icon: 'right', tip: (c, a) => 'Move channel ' + ((a.ch | 0) + 1) + ': its place, size and turn, on MOTION', gen: (c, r) => ({ ch: rnd(r, 4) }),
+  { id: 'motion.layer', args: { ch: 'int' }, label: 'MOVE', icon: 'right', tip: (c, a) => 'Move layer ' + ((a.ch | 0) + 1) + ': its place, size and turn, on MOTION', gen: (c, r) => ({ ch: rnd(r, 4) }),
     run: (c, a) => { const u = vid.ui(); u.sel = clamp(a.ch | 0, 0, 3); u.view = vid.VIEWS.indexOf('MOTION'); MA.ui().tab = 'CHANNEL'; if (U.lo && U.lo.view) U.lo.view.vid = 'motion'; } },
   { id: 'motion.home', args: { ch: 'int' }, label: 'RESET', icon: 'undo', tip: (c, a) => 'Channel ' + ((a.ch | 0) + 1) + ' back in the middle, its own size, facing you',
     when: (c, a) => MA.moved(c.s, a.ch | 0), whyNot: 'It is in the middle, its own size, facing you', gen: (c, r) => ({ ch: rnd(r, 4) }),

@@ -39,7 +39,7 @@ const control = (/** @type {string} */ cmd, /** @type {any} */ q) => q.list ? pi
 const VB = (/** @type {string} */ cmd, /** @type {number} */ ch, /** @type {string} */ label, /** @type {number} */ min, /** @type {number} */ max) => bar(cmd, { ch }, label, min, max);
 function layerRows(/** @type {number} */ w) {
   const s = M.song, i = A.vid.ui().sel | 0;
-  return [{ head: 'CHANNEL ' + (i + 1) + ' · ' + A.vid.get(s, i, 'gen') }, ...rowsOf([0, 1, 2, 3].map(ch => btn('vid.sel', { ch }, String(ch + 1), { on: i === ch })), w < 150 ? 2 : 4),
+  return [{ head: 'LAYER ' + (i + 1) + ' · ' + A.vid.get(s, i, 'gen') }, ...rowsOf([0, 1, 2, 3].map(ch => btn('vid.sel', { ch }, String(ch + 1), { on: i === ch })), w < 150 ? 2 : 4),
     VB('vid.x', i, 'X', -320, 320), VB('vid.y', i, 'Y', -200, 200), VB('vid.zoom', i, 'SIZE', 32, 1024), VB('vid.eye', i, 'DEPTH', 64, 1024),
     VB('vid.rotX', i, 'TILT', -360, 360), VB('vid.rotY', i, 'TURN', -360, 360), VB('vid.rotZ', i, 'SPIN', -360, 360), btn('motion.home', { ch: i }, 'RESET')];
 }
@@ -90,7 +90,7 @@ function rows(/** @type {boolean} */ solid, /** @type {number} */ w) {
   const compact=w<tabs.length*54+20;
   const out=/** @type {any[]} */ ([{row:tabs.map(key=>{
     const icon=key==='SCENE'?'scene':key==='SHAPE'?'shShape':'pVid';
-    return btn('motion.tab',{key},compact?'':key,{icon:compact?icon:null});
+    return btn('motion.tab',{key},compact?'':key==='CHANNEL'?'LAYER':key,{icon:compact?icon:null});
   })}]);
   if (MA.tabNow(s) === 'CHANNEL') return out.concat(layerRows(w));
   out.push(pick('motion.scene', {}, ''));
@@ -116,7 +116,7 @@ function rows(/** @type {boolean} */ solid, /** @type {number} */ w) {
   out.push({head:'THE SCENE'});
   if (!sc.panel?.src) out.push({field:'motion.name',args:{},max:16,upper:false});
   out.push(bar('motion.bars', {}, 'BARS', 1, MO.MAX_BARS), btn('motion.loop', {}, 'LOOP'), ...(sc.slot<A.vid.CLIP_SLOTS?[pick('motion.slot', {}, 'PLAYS INTO')]:[]),
-    { text: 'ON CHANNEL', col: 'g5' }, ...rowsOf([0, 1, 2, 3].map(ch => btn('motion.air', { ch }, String(ch + 1))), w < 150 ? 2 : 4), pick('motion.track', {}, 'NOTES FROM'), bar('motion.bg', {}, 'BACKGROUND', 0, 255));
+    { text: 'SET LAYER', col: 'g5' }, ...rowsOf([0, 1, 2, 3].map(ch => btn('motion.air', { ch }, String(ch + 1))), w < 150 ? 2 : 4), pick('motion.track', {}, 'NOTES FROM'), bar('motion.bg', {}, 'BACKGROUND', 0, 255));
   if (solid) {
     out.push({ head: 'CAMERA AND LIGHTS' + (MA.camKeyed(s) ? ', KEYED' : '') }, { row: [btn('solid.camKey', {}, '+ CAM KEY'), btn('solid.camKeyDel', {}, '- CAM KEY')] }, pick('solid.camEase', {}, 'CAMERA TWEEN'), ...Object.keys(MA.CAM).map(key => bar('solid.cam', { key }, MA.CAM[key][0], MA.CAM[key][2], MA.CAM[key][3])), bar('solid.amb', {}, 'ROOM LIGHT', 0, 100));
     for (let n = 0; n < 2; ++n) for (const key of Object.keys(MA.LIGHT)) out.push(bar('solid.light', { n, key }, 'LIGHT ' + (n + 1) + ' ' + MA.LIGHT[key][0], MA.LIGHT[key][2], MA.LIGHT[key][3]));

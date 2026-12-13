@@ -14,6 +14,14 @@ module.exports = (H, assert) => {
         assert(i>=0); H.K.menu=null; menu.set(i); H.frames(2);
         assert.strictEqual(vid.VIEWS[vid.ui().view],editor);
         assert.strictEqual(vid.cues(M.song).length,0);
+        const before=JSON.stringify(M.song);
+        C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')}); H.frames(2);
+        assert(!H.hit('vid.view.'+vid.VIEWS.indexOf(editor)));
+        H.clickId('vid.scenes'); H.frames(1);
+        const resume=H.K.menu, j=resume.opts.findIndex(o=>o.cmd==='vid.view' && o.args.value===vid.VIEWS.indexOf(editor));
+        assert(j>=0); H.K.menu=null; resume.set(j); H.frames(2);
+        assert.strictEqual(vid.VIEWS[vid.ui().view],editor);
+        assert.strictEqual(JSON.stringify(M.song),before);
       }
     } finally { V.setSong(start); H.U.vid=ui; H.frames(1); }
   };

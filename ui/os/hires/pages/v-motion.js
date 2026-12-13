@@ -303,20 +303,20 @@ const LAYER = /** @type {[string, string, number, number][]} */ ([['vid.x', 'X',
 function layer(x, y, w) {
   const s = M.song, i = vid.ui().sel | 0;
   K.seg('motion.ch', x + 6, y, 4 * 30, 20, { items: [0, 1, 2, 3].map(k => ({ cmd: 'vid.sel', args: { ch: k }, label: String(k + 1) })), col: 'amber', ink: 'black', idOf: k => 'motion.ch' + k });
-  K.elide('motion.chName', x + 6 + 4 * 30 + 8, y + 10, w - 4 * 30 - 100, 'CHANNEL ' + (i + 1) + ' · ' + vid.get(s, i, 'gen'), 'ink', 'ui');
+  K.elide('motion.chName', x + 6 + 4 * 30 + 8, y + 10, w - 4 * 30 - 100, 'LAYER ' + (i + 1) + ' · ' + vid.get(s, i, 'gen'), 'ink', 'ui');
   K.button('motion.home', x + w - 6 - 76, y, 76, 20, { cmd: 'motion.home', args: { ch: i }, font: 'small' });
   let yy = y + 26; const c2 = K.cols(x + 6, w - 12, ['1fr', '1fr'], 4);
   LAYER.forEach(([id, label, min, max], j) => { const b = C.bind(id, { ch: i }), c = j < 2 ? c2[j] : j < 4 ? c2[j - 2] : null;
     const at = c ? c : [x + 6, w - 12], ry = j < 2 ? yy : j < 4 ? yy + 22 : yy + 44 + (j - 4) * 22;
     K.bar('motion.layer.' + id.slice(4), at[0], ry, at[1], 18, Object.assign(b, { label, min, max, set: K.onChange({ get: b.get, set: b.set }), col: 'amber' })); });
   yy += 44 + 3 * 22 + 4;
-  K.elide('motion.layerNote', x + 8, yy + 9, w - 16, 'CHANNEL 1 IS ON TOP. TO ANIMATE A SHAPE, USE SCENE AND SHAPE', 'g5', 'small');
+  K.elide('motion.layerNote', x + 8, yy + 9, w - 16, 'LAYER 1 IS ON TOP. USE SHAPE TO ANIMATE ONE OBJECT.', 'g5', 'small');
 }
 // the tabs at the panel's foot
 /** @param {number} x @param {number} y @param {number} w @param {boolean} scene */
 function tabs(x, y, w, scene) {
   const keys = scene ? ['SCENE', 'SHAPE', 'CHANNEL'] : ['SCENE', 'CHANNEL'], tw = Math.floor((w - 12) / keys.length), now = MA.tabNow(M.song);
-  keys.forEach((key, k) => K.button('motion.tab.' + key, x + 6 + k * tw, y, tw - 2, 20, { cmd: 'motion.tab', args: { key }, label: key, on: now === key, font: 'small' }));
+  keys.forEach((key, k) => K.button('motion.tab.' + key, x + 6 + k * tw, y, tw - 2, 20, { cmd: 'motion.tab', args: { key }, label: key==='CHANNEL'?'LAYER':key, on: now === key, font: 'small' }));
 }
 // ======================================================================= the panel, down the right
 const SHORT = /** @type {Record<string, string>} */ ({ SPRITE: 'SPRT', LETTER: 'LETR', TEAPOT: 'TPOT' });
@@ -465,7 +465,7 @@ function panel(solid, x, y, w, h) {
     { const sw = Math.floor((w - 98) / 8); for (let k = 0; k < 8; ++k) K.button('motion.slot.' + k, x + 90 + k * sw, yy, sw - 2, 18, { cmd: 'motion.slot', args: { value: k }, label: String(k + 1), on: (sc.slot | 0) === k, col: 'amber', font: 'small', tip: 'Drawn into slot ' + (k + 1) + ' of the clip memory as it plays' }); }
   }
   yy += 22;
-  K.label('motion.airL', x + 8, yy + 9, 78, 'ON CHANNEL', 'ink', 'small');
+  K.label('motion.airL', x + 8, yy + 9, 78, 'SET LAYER', 'ink', 'small');
   for (let i = 0; i < 4; ++i) K.button('motion.air.' + i, x + 90 + i * 28, yy, 26, 18, { cmd: 'motion.air', args: { ch: i }, label: String(i + 1), font: 'small' });
   K.pick('motion.track', x + 90 + 4 * 28 + 6, yy, w - 96 - 4 * 28 - 6, 18, Object.assign(C.bind('motion.track', {}), { label: 'NOTES', lw: 44, opts: ['NONE'].concat(s.tracks.map(t => t.name)) }));
   yy += 22;

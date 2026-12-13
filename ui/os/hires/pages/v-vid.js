@@ -57,10 +57,10 @@ const page = { key: 'vid', name: 'VID', icon: 'pVid', tip: 'Make a picture, laye
 /** @param {Rect} r */
 function draw(r) {
   const c = V.header(r, 'VID', 'pVid'), ui = vid.ui(), s = M.song;
-  const topY=r.y+4, start=r.x+r.w-706;
+  const topY=r.y+4, start=r.x+r.w-536;
+  const editor=sceneEditors.find(([key])=>vid.VIEWS[ui.view]===key);
   const tabs = /** @type {[string,string,number][]} */ ([
-    ['TIMELINE','SEQUENCE',104],['PAINT','PAINT',76],['MOTION','MOTION',82],
-    ['SOLID','3D',58],['WIPES','WIPES',76],['CHANNELS','MIX',70]
+    ['TIMELINE','SEQUENCE',104],['WIPES','WIPES',76],['CHANNELS','MIX',70]
   ]);
   let tx=start;
   for (const [key,label,width] of tabs) {
@@ -68,13 +68,14 @@ function draw(r) {
     K.button('vid.view.'+value,tx,topY,width,18,{cmd:'vid.view',args:{value},label,font:'ui',on:ui.view===value,col:'amber',ink:'ink'});
     tx+=width+3;
     if (key==='TIMELINE') {
-      K.menuButton('vid.scenes',tx,topY,96,18,{cmd:'vid.scenes',label:'SCENES',font:'ui',menuW:264,items:sceneMenu});
-      tx+=99;
+      K.menuButton('vid.scenes',tx,topY,154,18,{cmd:'vid.scenes',label:editor?'SCENES · '+editor[1]:'SCENES',
+        on:!!editor,col:'amber',ink:'ink',font:'ui',menuW:264,items:sceneMenu});
+      tx+=157;
     }
   }
   const more = ['CLIPS','CUES','SOURCE','LIBRARY','SETUP','BLOCKS'];
   const active = more.includes(vid.VIEWS[ui.view]);
-  K.menuButton('vid.more',tx,topY,start+700-tx,18,{cmd:'vid.more',label:active ? (ui.view===5 ? 'PLAYLIST' : ui.view===6 ? 'GENERATOR' : vid.VIEWS[ui.view]) : 'MORE',on:active,font:'small',menuW:214,
+  K.menuButton('vid.more',tx,topY,start+530-tx,18,{cmd:'vid.more',label:active ? (ui.view===5 ? 'PLAYLIST' : ui.view===6 ? 'GENERATOR' : vid.VIEWS[ui.view]) : 'MORE',on:active,font:'small',menuW:214,
     items:()=>more.map(key=>({cmd:'vid.view',args:{value:vid.VIEWS.indexOf(key)},label:key==='BLOCKS'?'BROADCAST PLAYLIST':key==='SOURCE'?'GENERATOR SETTINGS':key}))});
   if (!vid.ready() && vid.state !== 'NONE') vid.load();
   // BLOCKS: the box picked shows on the picture while its view is up (on the air, the channel's own)
@@ -194,18 +195,28 @@ function newSceneMenu() {
   // Desktop menus execute cmd before act. Each editor needs the full action.
   return [...vid.newSceneMenu(),V.newTitle()].map(({label,icon,act})=>({label,icon,act}));
 }
+const sceneEditors=[['PAINT','PAINT','pencil'],['MOTION','MOTION','filmMotion'],['SOLID','3D','filmSolid']];
 /** @returns {MenuItem[]} */
 function sceneMenu() {
   const ma=window.S88App.motion, s=M.song, items=newSceneMenu();
   const preview=vid.ready() && !vid.playing() && !vid.override && !window.S88App.render?.job;
   if (preview) {
-    items.push({...vid.backdrops[0],label:'NEW BACKDROP'},...vid.previewScenes(s));
+    items.push({...vid.backdrops[0],label:'NEW BACKDROP'});
+  }
+  items.push({sep:true,label:'RESUME EDITING'});
+  for (const [key,label,icon] of sceneEditors)
+    items.push({cmd:'vid.view',args:{value:vid.VIEWS.indexOf(key)},label,icon});
+  const saved=items.length;
+  items.push({sep:true,label:preview?'PREVIEW A SCENE':'OPEN A SCENE'});
+  const finish=()=>items.length===saved+1 ? items.slice(0,saved) : items;
+  if (preview) {
+    items.push(...vid.previewScenes(s));
     // Empty scenes have no image to preview. Keep their editors reachable.
     ma.scenes(s).forEach((/** @type {MotionScene|null} */ sc, /** @type {number} */ index)=>{
       if (sc && ma.slotScene(s,sc.slot)!==index)
         items.push({label:ma.sceneTitle(sc),hint:'EDIT',icon:'filmMotion',act:()=>vid.openScene(vid.ui().sel,index,0)});
     });
-    return items;
+    return finish();
   }
   // During playback jump to an entrance without taking over the screen.
   const first=new Map();
@@ -226,7 +237,7 @@ function sceneMenu() {
     if (clip) items.push({label:clip.name || 'PICTURE '+(k+1),hint:'PAINT',icon:'pencil',
       act:()=>vid.openPainting(k)});
   });
-  return items;
+  return finish();
 }
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s @param {VidPreviewScene} scene */
 function scenePreview(x,y,w,h,s,scene) {
