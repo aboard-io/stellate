@@ -432,6 +432,7 @@ interface S88AppApi {
   loopStill(name:string,libraries:Map<string,string>):Promise<null|((at:number)=>{px:Uint8Array;pal:number[]})>;
   panelTools: {name: string; label: string; tip: string; pitched: boolean}[];
   SPL_SHIPPED: { kind: string, name: string, about: string, files: string[] }[];
+  tutorials: HelpTutorial[];
   studies: [string, string, string][];
   splFind(name: string): string;
   splOpenHint(path: string, src: string): string;
@@ -479,10 +480,12 @@ interface S88AppApi {
   /** (COURSES, os/app/course.js) the courses shipped, the one under way as its card shows it, the roll's overlay, the card in words */
   courses(): string[];
   courseMap(): { title: string, focus: string, passed: boolean[] }[];
-  course(): { map: boolean, name: string, title: string, at: number, phases: number, phase: string, card: string[], task: string, check: number | string, example: boolean, passed: boolean, next: boolean, exampleOk: boolean, voices: number[], cantus: number, cantusOf: number, restore: boolean, mend: boolean, resume: number, done: string } | null;
+  course(): { map: boolean, name: string, title: string, at: number, phases: number, phase: string, card: string[], cues: string[], task: string, check: number | string, example: boolean, passed: boolean, next: boolean, exampleOk: boolean, voices: number[], cantus: number, cantusOf: number, restore: boolean, mend: boolean, resume: number, done: string } | null;
   /** what is done of a course, kept between visits: passed, skipped, the phase to RESUME at (-1: none), finished, anything kept */
   keepCourseDraft(): void;
   courseProgress(name: string): { passed: number, skipped: number, at: number, finished: boolean, kept: boolean, done: Record<string, string> };
+  courseCue():number;
+  courseGuide():{complete?:boolean[];done:number;total:number;ok:boolean;at:number;issue?:CPMark;text:string}|null;
   courseScore(): { cf: CPNote[], cp: CPNote[], at: number, keys: number[], interval?: CPVert } | null;
   courseOverlay(): { other: number, notes: { s: number, n: number, l: number }[], verts: ((CPVert & { motion: string }) | { at: number, num: number | string, kind: string, motion?: string })[], marks: { at: number, voice: string, rule: string, text: string, unit: number, n?: number }[], cf: number, cp: number } | null;
   courseText(): string[];

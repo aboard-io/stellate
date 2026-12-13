@@ -20,7 +20,7 @@ LO.add({ key: 'course', name: 'COURSES', icon: 'mCOURSE', tab: 'more', hi: null,
       for (const l of U.course.lines) para(l, U.course.ok ? 'plusDk' : 'rec');
       R.push({ btn: { cmd: 'course.card', args: { open: true }, label: 'THE CARD' } });
       if (c.check) R.push({ btn: { cmd: 'course.check', args: {}, label: 'CHECK' } });
-      if (c.mend) R.push({ btn: { cmd: 'course.mend', args: {}, label: 'TRY THE MEND' } });
+      if (c.mend) R.push({ btn: { cmd: 'course.mend', args: {}, label: 'MOVE NOTE' } });
       if (c.cantusOf > 1) R.push({ btn: { cmd: 'course.cantus', args: {}, label: 'NEW CANTUS (' + (c.cantus + 1) + ' OF ' + c.cantusOf + ')' } });
       R.push({ btn: { cmd: 'course.next', args: {}, label: c.at >= c.phases - 1 ? 'FINISH' : 'NEXT' } }, { btn: { cmd: 'course.stop', args: {}, label: 'STOP' } });
     }

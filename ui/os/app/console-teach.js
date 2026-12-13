@@ -201,6 +201,7 @@ K.WORDS.lesson = async (/** @type {string[]} */ ws) => {
     catch { return K.err('Could not confirm the copy. Your music is still open. Check Files or export a PNG.'); }
     if (song !== M.song) return K.err('Saved ' + copy + '. Your music changed, so the study did not start.');
   }
+  if (U.help.tut) C.exec('tutorial.stop',{});
   if (A.course && A.course()) await C.exec('course.stop', {}); // (one at a time: a course under way is left, as its STOP leaves it)
   Doc.sync();
   follow = undefined;
@@ -329,6 +330,7 @@ K.WORDS.open = async (/** @type {string[]} */ ws) => {
   if (q === 'show') { if (!U.spl.src.trim()) return K.err('NOTHING OPEN. open LISTS THE SCRIPTS'); U.spl.src.replace(/\n$/, '').split('\n').forEach((l, i) => K.out(String(i + 1).padStart(3, ' ') + ' ' + l)); return; }
   if (q === 'run') { if (!U.spl.src.trim()) return K.err('NOTHING OPEN. open LISTS THE SCRIPTS');
     const r = await A.splRun(U.spl.src); r.out.forEach((/** @type {string} */ x) => K.out(x)); if (!r.ok) return K.err('LINE ' + r.line + ': ' + r.error);
+    if (r.tutorial) return;
     if (A.scriptPanel()) {
       if (U.lo?.on) return A.showTouchPanel();
       if (!C.get('go.design')) return K.out('Panel ready in Notes.');

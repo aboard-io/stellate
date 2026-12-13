@@ -24,6 +24,11 @@ def card(text)
   say text
 end
 
+# One caption per interval in the example. The guide points as it reads.
+def cue(text)
+  say text
+end
+
 # the worked example begins: the lines after it write it on the example's tracks; it keeps the rules of SPECIES
 # (0: no check, only the intervals shown)
 def example(species)

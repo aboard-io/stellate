@@ -10,9 +10,9 @@ interface HelpChapter { key: string; title: string; lead: string; about: string[
 interface HelpIconFamily { family: string; title: string; icons: { name: string; is: string }[] }
 /** a tutorial's step: done when cmd (or one of cmds) runs, with args among its arguments if given; try: an example of
  *  the rest of its arguments (what the test runs it with) */
-interface HelpStep { touch?: [string,string]; part?: {k:number;t:number;separate?:boolean}; guide?:string; bar?: number; clipBar?: number; trimFrom?:number; midFade?:boolean; clipState?: 'mirror'|'bypassed'|'dissolve'; painting?: boolean; clipTool?: string; text: string; cmd?: string; cmds?: string[]; args?: Record<string, unknown>; try?: Record<string, unknown>; page?: string }
+interface HelpStep { pointer?:number[]; focus?:string; miss?:string; done?:string; touch?: [string,string]; part?: {k:number;t:number;separate?:boolean}; guide?:string; bar?: number; clipBar?: number; trimFrom?:number; midFade?:boolean; clipState?: 'mirror'|'bypassed'|'dissolve'; painting?: boolean; clipTool?: string; text: string; cmd?: string; cmds?: string[]; args?: Record<string, unknown>; try?: Record<string, unknown>; page?: string }
 /** a tutorial: a first song, step by step; page: where it starts */
-interface HelpTutorial { chapters?: string[]; finish?: string; key: string; title: string; about: string; page?: string; steps: HelpStep[] }
+interface HelpTutorial { order?:number; chapters?: string[]; finish?: string; key: string; title: string; about: string; page?: string; steps: HelpStep[] }
 /** THE BLOCKS: a microcode's node kinds, a page each (its ports and settings as text) */
 interface HelpBlockFamily { key: string; title: string; about: string; nodes: { type: string; group: string; about: string; ins: string; outs: string; params: string }[] }
 interface HelpApi {
@@ -24,6 +24,7 @@ interface HelpApi {
   blocks(): HelpBlockFamily[];
   ch: Record<string, HelpChapter>;
   icons: HelpIconFamily[];
+  preview(t:HelpTutorial):void;
   tuts: HelpTutorial[];
   ready: Promise<void> | null;
   /** fetch the manual (once) */

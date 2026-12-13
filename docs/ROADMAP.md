@@ -2,6 +2,10 @@
 
 ## Current release · Make a piece
 
+- [x] Move the five Help tutorials to [SPL](../ui/spl/tutorials/README.md). Show the target, give feedback and let the player choose Next. Preview edits in Script.
+- [x] Start Fux on the two voices. Point out the interval numbers, demonstrate drawing a note and check each edit against the exercise.
+- [ ] Extend the guided view to the console studies and the other courses. Review prompts on a phone, including wrong turns and Undo.
+
 - [x] Give Counterpoint an [exercise map](COUNTERPOINT.md#choose-an-exercise). Open any phase and melody by touch, pointer or console. Track 36 separate passes, keep drafts across jumps and show the current row on a phone.
 - [x] Connect four studies to longer courses through SPL. [Two Voices leads to Fux](COUNTERPOINT.md), Ground Bass to Bass, Home and Away to Harmony, and Three Against Two to Drums. Check failed writes, edits during saving, reopening copies and the first mark on touch.
 - [x] Teach the [five species after Fux](COUNTERPOINT.md) in nine phases. Check all 36 tasks through the course interface. Keep separate drafts, check real note lengths and point back to a moment in the learner’s line.
@@ -219,7 +223,7 @@
 - [x] Share [editing rules](../ui/os/app/spl-editor.js) and [the source field](../ui/os/hires/spl-editor.js) across Script, Design and Genre Code. Check hook signatures, hide stale previews and preserve selections when an edit exceeds the size limit.
 - [x] Compare a reflection after one bar and two in One Picture. Check both sides of the dissolve, shorten the opening clip and recover the timing after Undo.
 - [x] Follow One Picture by touch from a blank canvas to a dissolve. Show the requested SPL tool first, compare the reflected clip with the original and recover from Undo.
-- [x] Teach scene reuse with [One Picture](../ui/manual/tutorials.json) in Learn, VID and Paint. Highlight the target bar and check the second clip independently. Add contextual help for the score, Fifths and Loss Studio.
+- [x] Teach scene reuse with [One Picture](../ui/spl/tutorials/mirror.spl) in Learn, VID and Paint. Highlight the target bar and check the second clip independently. Add contextual help for the score, Fifths and Loss Studio.
 - [ ] Rewrite the remaining tutorials and screen text around listening and composing. Connect techniques to music history and give the player a choice they can hear.
 
 ## Release review

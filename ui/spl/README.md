@@ -8,6 +8,7 @@ Every `.spl` file here is editable in a text editor. Open a file on GitHub to re
 | --- | --- |
 | Build a tool for selected notes | [Panels](panels) · [Fold a melody](panels/fold.spl) · [Move a rhythm](panels/drift.spl) |
 | Write a short musical example | [Examples](examples) · [Build a chord](examples/first.spl) · [Call and response](examples/answer.spl) |
+| Guide a player through the controls | [Tutorials](tutorials/README.md) · [The Return](tutorials/return.spl) · [One Picture](tutorials/mirror.spl) |
 | Teach something by ear | [Lessons](lessons) · [One note](lessons/one.spl) · [Courses](courses) |
 | Bring a melody back over a different chord | [River Form](libraries/river-form.spl) · [Try it in Design → Genre → Code](../../docs/RIVER.md) |
 | Compose a piece | [Songs](songs) · [Studio pieces](studios) |

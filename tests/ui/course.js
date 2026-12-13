@@ -19,6 +19,28 @@ module.exports = (H, assert) => {
   const write = async src => { const s = P.session(A.splHost); const r = await s.run('use "course"\n' + src); assert(r.ok, 'written: ' + (r.error || '')); H.frames(1); };
   const lineOf = () => { const t = A.course().voices[1], tr = M.song.tracks[t]; return tr.patterns[tr.cur || 0].notes; };
 
+  T['course: live intervals teach the figures and follow an edit and undo without opening a card'] = async () => {
+    const start=V.clone(M.song); setUp();
+    try {
+      const co=await course();
+      await C.exec('course.open',{name:'counterpoint'}); H.frames(2);
+      assert(H.texts.some(t=>t.s.includes('intervals')));
+      U.course.demoAt-=4900; H.frames(1);
+      assert(H.texts.some(t=>t.s.includes('third')));
+      H.clickId('course.write'); H.frames(1);
+      assert(A.courseGuide().done===0 && H.hit('course.sSkip'));
+      await write(co.phases[0].answer);
+      assert(A.courseGuide().ok && H.hit('course.sNext') && !U.course.checked);
+      C.exec('note.edit',{i:0,l:1}); H.frames(1);
+      const g=A.courseGuide();
+      assert(g.issue && g.done===7 && !g.complete[0] && !U.course.open && H.hit('course.sSkip'),JSON.stringify(g));
+      A.undo(); H.frames(1);
+      assert(A.courseGuide().ok && H.hit('course.sNext'));
+      await C.exec('course.next');
+      assert(A.course().at===1 && A.courseMap()[0].passed[0]);
+    } finally { C.exec('course.stop',{}); A.setSong(start); H.frames(1); }
+  };
+
   T['course: counterpoint from its commands: each phase one undo step, its example holding; CHECK holds NEXT back until the line holds; SKIP, BACK, STOP'] = async () => {
     const start = V.clone(M.song); setUp();
     try {
@@ -28,13 +50,13 @@ module.exports = (H, assert) => {
       let c = A.course(); assert(c && c.at === 0 && c.phases === 9 && c.phase === 'THE INTERVALS', 'open: the first phase: ' + JSON.stringify(c));
       assert(Doc.history.length === h0 + 1 && /^COURSE 1: THE INTERVALS/.test(Doc.history[h0].label), 'one undo step, named: ' + (Doc.history[h0] || {}).label);
       assert(M.song.tracks[c.voices[0]].name === 'CANTUS' && M.song.tracks[c.voices[1]].name === 'LINE', 'the course\'s tracks');
-      assert(c.exampleOk && U.course.open === 1, 'the example holds; the card is open');
+      assert(c.exampleOk && !U.course.open && U.course.shown==='example', 'the example opens on the roll');
       assert(!C.when('course.next', {}) && /CHECK/i.test(C.whyNot('course.next', {})), 'NEXT waits for the check');
       // a wrong line: a second over the cantus's first note
       await C.exec('course.check', {}); assert(!A.course().passed && U.course.marks.length && /NOTHING|EMPTY|NO LINE|WRITE/i.test(U.course.marks[0].text), 'an empty line is marked: ' + JSON.stringify(U.course.marks[0]));
       await write('voice(2, "d4 f4 g4 e4 a4 g4 f4 e4", 8)');
       await C.exec('course.check', {}); assert(!A.course().passed && U.course.marks.some(m => m.unit === 1), 'a dissonance on the first note, marked: ' + JSON.stringify(U.course.marks));
-      assert(U.course.lines.length === U.course.marks.length + 1 && /TO MEND/.test(U.course.lines[0]), 'a line for each mark: ' + U.course.lines.join('|'));
+      assert(U.course.lines.length === U.course.marks.length + 1 && /TO REVIEW/.test(U.course.lines[0]), 'a line for each mark: ' + U.course.lines.join('|'));
       assert(!C.when('course.next', {}), 'still held back');
       // the model answer passes
       await write(co.phases[0].answer); await C.exec('course.check', {});
@@ -68,16 +90,18 @@ module.exports = (H, assert) => {
     const start = V.clone(M.song); setUp();
     try {
       H.page('arrange'); await C.exec('course.open', { name: 'counterpoint' }); H.frames(2);
-      assert(H.hit('course.ph') || H.hit('course.next'), 'the card is drawn');
+      assert(H.hit('course.sSkip') && H.hit('course.write') && !H.hit('course.bg'));
+      H.clickId('course.sCard'); H.frames(2);
+      assert(H.hit('course.skip'), 'the card is drawn');
       lints('the course card');
       C.exec('course.hear', { which: 'example' }); H.wait(200); H.frames(1); C.exec('transport.stop', {});
       H.clickId('course.showEx'); H.frames(2);
       assert(U.page === 'notes' && U.course.shown === 'example' && !U.course.open && U.track === A.course().voices[3], 'SHOW: NOTES, the example\'s line in front, the card tucked');
       assert(A.courseOverlay() && A.courseOverlay().verts.length >= 8, 'the intervals figured');
-      assert(H.hit('course.sCheck') && H.hit('course.sCard'), 'the strip: CHECK and CARD');
+      assert(H.hit('course.write') && H.hit('course.sCard'), 'the strip: WRITE and CARD');
       lints('NOTES with the strip and the example figured');
       assert(!C.when('course.next', {}) && A.course().at === 0, 'NEXT held back: nothing written yet');
-      H.clickId('course.sCheck'); await settle();
+      H.clickId('course.write'); H.frames(2); H.clickId('course.sCheck'); await settle();
       assert(U.course.open && U.course.checked && U.course.marks.length, 'CHECK from the strip: the card, the marks');
       H.clickId('course.tuck'); C.exec('course.show', { which: 'task' }); H.frames(2);
       assert(U.course.shown === 'task' && A.courseOverlay().marks.length, 'the marks over the task\'s notes');
@@ -115,7 +139,7 @@ module.exports = (H, assert) => {
       lints('LO-RES COURSES');
       const b = K.hits.find(h => /^lo\.course/.test(h.id) && h.cmd === 'course.open'); assert(b, 'a button for the course');
       const [x, y] = H.center(b); H.down(x, y, touch); H.up(x, y, touch); await H.until(() => !!A.course()); H.frames(2);
-      assert(A.course() && A.course().at === 0 && U.course.open, 'opened by touch, the card up');
+      assert(A.course()?.at===0 && H.hit('course.write'), 'opened by touch on the example'); tapId('course.sCard');
       lints('the course card on LO-RES');
       const words=()=>U.lo.scr['course.words'];
       words().y=words().max; H.frames(2); assert(words().y>0);
@@ -130,7 +154,7 @@ module.exports = (H, assert) => {
       tapId('course.sCard'); tapId('course.skip'); await H.until(() => A.course().at === 1); H.frames(1); assert(A.course().at === 1, 'SKIP by touch');
       // the last phase: its way on, DONE, fits a fifth of the foot
       while (A.course().at < A.course().phases - 1) await C.exec('course.skip', {});
-      U.course.open = 1; H.frames(2); assert(H.hit('course.next'), 'the card at the last phase'); lints('the LO-RES card at the last phase');
+      U.course.open = 1; H.frames(2); assert(H.hit('course.skip'), 'the card at the last phase'); lints('the LO-RES card at the last phase');
     } finally { if (A.course()) C.exec('course.stop', {}); U.lo.card = ''; C.exec('transport.stop', {}); C.exec('view.lores', { on: 0 }); H.frames(2); A.setSong(start); H.frames(1); }
   };
   T['course: progress kept between visits: passed and skipped, where it was left; the list says it; RESUME goes back there, one undo step; BACK from there; FORGET'] = async () => {
@@ -146,7 +170,7 @@ module.exports = (H, assert) => {
       U.console.log.length = 0; await A.consoleLine('course'); H.frames(1);
       assert(said().some(s => /^course counterpoint: .*LEFT AT 3: THE MOTIONS, 1 PASSED, 1 SKIPPED/.test(s)) && U.console.links.some(l => /RESUME/.test(l.label)), 'the list says it: ' + said().join('|'));
       // opened again: at its first phase, RESUME offered on the card
-      await C.exec('course.open', { name: 'counterpoint' }); H.page('arrange'); H.frames(2);
+      await C.exec('course.open', { name: 'counterpoint' }); C.exec('course.card',{open:true}); H.page('arrange'); H.frames(2);
       assert(A.course().at === 0 && A.course().resume === 2 && A.course().done === 'passed', 'the first phase, RESUME AT 3 offered, phase 1 passed before: ' + JSON.stringify(A.course()));
       assert(H.hit('course.resume'), 'RESUME on the card'); lints('the card with RESUME');
       const h0 = Doc.history.length; H.clickId('course.resume'); await H.until(() => A.course() && A.course().at === 2); H.frames(1);
@@ -217,7 +241,7 @@ module.exports = (H, assert) => {
       C.exec('view.lores',{on:1}); H.frames(2);
       window.S88Host.say('Outside the course'); H.frames(2);
       assert(H.texts.some(t=>t.s==='Outside the course'));
-      await C.exec('course.open',{name:'counterpoint'}); tap('course.map');
+      await C.exec('course.open',{name:'counterpoint'}); H.frames(2); tap('course.sCard'); tap('course.map');
       assert(A.course().map); lints('phone map');
       for (let i=0;i<5;i++) tap('course.map.rows.sb.dn');
       lints('phone map, last four rows'); tap('course.map.8.3');
@@ -408,7 +432,9 @@ module.exports = (H, assert) => {
         }
         for (let k = 0; k < 4; ++k) {
           if (k) await C.exec('course.cantus', {});
+          await C.exec('course.show',{which:'task'});
           await write(k ? 'voice(2, "' + phase.choices[k-1].answer + '", 8)' : phase.answer);
+          assert(A.courseGuide()?.ok && A.courseGuide().done===8,phase.title+' '+JSON.stringify(A.courseGuide()));
           await C.exec('course.check', {});
           assert(A.course().passed && U.course.lines[1], phase.title + '/' + k + ' ' + U.course.lines.join(' '));
           if (i === 6 && !k) assert(/SUSPENSION RESOLVE/.test(U.course.lines[1]), U.course.lines[1]);
@@ -474,12 +500,12 @@ module.exports = (H, assert) => {
     const said = () => U.console.log.filter(e => e.k !== 'in').map(e => e.s);
     try {
       await C.exec('course.open', { name: 'counterpoint' }); await to(2); const lt = A.course().voices[1];
-      assert(!C.when('course.mend', {}) && /CHECK/.test(C.whyNot('course.mend', {})), 'no mend before a check');
+      assert(!C.when('course.mend', {}) && /CHECK/i.test(C.whyNot('course.mend', {})), 'no mend before a check');
       await C.exec('course.check', {}); H.page('arrange'); H.frames(2);
       assert(U.course.mends.length === U.course.marks.length && U.course.mends[0] && /TRY: A4 UP .* TO D5/.test(U.course.lines[1]), 'a mend for the hidden fifth, said: ' + U.course.lines.join('|'));
       assert(A.course().mend && H.hit('course.mend'), 'TRY THE MEND on the card'); lints('the card with a mend');
       const before = notesOn(lt).map(x => x.n), h0 = Doc.history.length; H.clickId('course.mend'); H.frames(1);
-      assert(Doc.history.length === h0 + 1 && Doc.history[h0].label === 'COURSE: THE MEND', 'one undo step: ' + (Doc.history[h0] || {}).label);
+      assert(Doc.history.length === h0 + 1 && Doc.history[h0].label === 'COURSE: MOVE NOTE', 'one undo step: ' + (Doc.history[h0] || {}).label);
       assert(A.course().passed && U.course.ok && !A.course().mend, 'mended, checked again: it holds: ' + U.course.lines.join('|'));
       assert(notesOn(lt).filter((x, i) => x.n !== before[i]).length === 1, 'one note moved');
       A.undo(); await C.exec('course.check', {}); assert(!A.course().passed && A.course().mend, 'UNDO: the mark again');
@@ -566,7 +592,8 @@ module.exports = (H, assert) => {
     const start = V.clone(M.song); setUp();
     try {
       H.page('arrange'); U.console.open = 1; await C.exec('course.open', { name: 'counterpoint' }); H.frames(2);
-      const bg = H.hit('course.bg'), top = V.consoleTop(), nx = H.hit('course.next');
+      assert(!U.console.open); C.exec('course.card',{open:true}); C.exec('console.open',{}); H.frames(2);
+      const bg = H.hit('course.bg'), top = V.consoleTop(), nx = H.hit('course.skip');
       assert(top < 622 && bg && bg.y + bg.h <= top + 1 && nx && nx.y + nx.h <= top, 'the card and its dimming above the console: ' + JSON.stringify([bg && [bg.y, bg.h], nx && [nx.y, nx.h], top]));
       assert(H.hit('console.log') && H.hit('console.field'), 'the console still answers');
       U.console.open = 0; H.frames(2); const bg2 = H.hit('course.bg'); assert(bg2 && bg2.y + bg2.h > top, 'the console shut: the whole page dimmed');
@@ -588,7 +615,7 @@ module.exports = (H, assert) => {
     const start = V.clone(M.song); setUp();
     try {
       C.exec('view.lores', { on: 1 }); H.frames(2);
-      await C.exec('course.open', { name: 'counterpoint' }); await to(1); H.frames(2);
+      await C.exec('course.open', { name: 'counterpoint' }); await to(1); C.exec('course.card',{open:true}); H.frames(2);
       assert(H.hit('course.cantus'), 'NEW CANTUS on the phone\'s card'); lints('the LO-RES card with NEW CANTUS');
       C.exec('course.show', { which: 'example' }); H.frames(3);
       assert(U.lo.fit === 1, 'fitted');

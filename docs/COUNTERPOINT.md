@@ -8,13 +8,17 @@ The five species come from Johann Joseph Fux’s [Gradus ad Parnassum (1725)](ht
 
 ## Choose an exercise
 
-Choose **Map** to see the nine phases. Each row offers four different cello melodies. To practice suspensions, go to **Fourth Species** and choose **2**. From the console, type `course map 7 2`. On a phone, drag the list up to reveal the later phases.
+Choose **Card → Map** to see the nine phases. Each row offers four different cello melodies. To practice suspensions, go to **Fourth Species** and choose **2**. From the console, type `course map 7 2`. On a phone, drag the list up to reveal the later phases.
 
 You can jump from one phase to another without skipping the ones in between. **Back** goes to the preceding numbered phase. A tick shows which melodies you have passed. It stays there if you try another solution. **Check** evaluates the line you have now. Earlier versions recorded only phase results. Those still appear on the cards. Use Check on each saved line to add its tick to the map.
 
 ## At the grid
 
-Choose **Write**. Each cello note lasts eight grid steps. Drag the end of an oboe note to meet the next one. A scale step means moving to the next pitch in the scale. A grid step measures time.
+The large pointer follows the numbers in the opening example. Choose **Hear** to follow at playback speed. The captions come from the course’s SPL `cue` lines, one per interval.
+
+Choose **Write**. The pointer demonstrates the gesture without editing the grid. Each segment of the progress bar belongs to one cello note. A red outline identifies a mistake. Correct the note to fill the segment. **Skip** changes to **Next** when the line passes. **Check** opens a detailed review. Where a suggested correction is available, **Move Note** applies it in one undoable edit.
+
+Each cello note lasts eight grid steps. Drag the end of an oboe note to meet the next one. A scale step means moving to the next pitch in the scale. A grid step measures time.
 
 | Phase | What to try | What to listen for |
 | --- | --- | --- |

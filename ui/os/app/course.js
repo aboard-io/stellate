@@ -21,7 +21,7 @@ const CP = window.S88Counterpoint;
 const COURSES = ['counterpoint', 'harmony', 'bass', 'drums'];
 /** @typedef {{ src: string, species: number | string, wrong: boolean }} CExample */
 /** @typedef {{ cf: string, answer: string, mend: string }} CChoice another cantus a task offers: its model answer, and the line given to mend over it (none: the line cleared) */
-/** @typedef {{ title: string, focus?: string, card: string[], lead: string, example: CExample | null, task: string, given: string, answer: string, check: number | string, choices: CChoice[], unit: number }} CPhase */
+/** @typedef {{ title: string, focus?: string, card: string[], cues: string[], lead: string, example: CExample | null, task: string, given: string, answer: string, check: number | string, choices: CChoice[], unit: number }} CPhase */
 /** @typedef {{ name: string, title: string, pre: string, voices: number[], phases: CPhase[] }} CCourse */
 /** the course under way: its phases, the one shown (-1: none yet), the history's length before each ran, which passed,
  * the cantus up in each (0: the phase's own)
@@ -30,7 +30,7 @@ let CO = null;
 let sess = P.session(A.splHost); // (the course's names, from phase to phase)
 
 // ============================================================ the script, cut into phases
-const MARK = /^\s*(course|voices|phase|card|example|mistake|task|answer|check|cantus)\((.*)\)\s*(#.*)?$/;
+const MARK = /^\s*(course|voices|phase|card|cue|example|mistake|task|answer|check|cantus)\((.*)\)\s*(#.*)?$/;
 /** a course's text read: what runs before the first phase, and its phases @param {string} name @param {string} text @returns {CCourse} */
 const parse = (name, text) => {
   /** @type {CCourse} */ const co = { name, title: name.toUpperCase(), pre: '', voices: [1, 2, 3, 5], phases: [] };
@@ -47,9 +47,10 @@ const parse = (name, text) => {
     const w = m[1];
     if (w === 'course') { co.title = String(a[0] || co.title); continue; }
     if (w === 'voices') { if (a.length === 4) co.voices = a.map(Number); pre.push(raw); continue; }
-    if (w === 'phase') { close(); ph = { title: String(a[0] || ''), card: [], lead: '', example: null, task: '', given: '', answer: '', check: 0, choices: [], unit: 8 }; co.phases.push(ph); parts = {}; into = 'lead'; continue; }
+    if (w === 'phase') { close(); ph = { title: String(a[0] || ''), card: [], cues: [], lead: '', example: null, task: '', given: '', answer: '', check: 0, choices: [], unit: 8 }; co.phases.push(ph); parts = {}; into = 'lead'; continue; }
     if (!ph) continue;
     if (w === 'card') ph.card.push(String(a[0] || ''));
+    else if (w === 'cue') ph.cues.push(String(a[0] || ''));
     else if (w === 'example' || w === 'mistake') { ph.example = { src: '', species: typeof a[0] === 'string' ? a[0] : Number(a[0]) || 0, wrong: w === 'mistake' }; into = 'example'; }
     else if (w === 'task') { ph.task = String(a[0] || ''); into = 'given'; }
     else if (w === 'answer') into = 'answer';
@@ -215,6 +216,7 @@ const runPhase = async (i, whole = i === 0, choice) => {
   else co.exOk[i] = true;
   note();
   Host.say(co.title + ', ' + (i + 1) + ' OF ' + co.phases.length + ': ' + p.title);
+  if (co.name==='counterpoint' && p.example && choice==null) show('example');
   return true;
 };
 const finish = () => { const co = CO; if (!co) return; saveLine(); note(p => { p.end = 1; }); CO = null; fresh(); U.course.open = 0; hush(); Host.say(co.title + ': DONE. WHAT YOU WROTE STAYS; UNDO STEPS BACK.'); };
@@ -236,6 +238,7 @@ const begin = async (name, at, save = false) => {
     K.out('Saved ' + copy + ' in Files.');
   }
   saveLine();
+  if (U.help.tut) C.exec('tutorial.stop',{});
   if (A.lessonStop) A.lessonStop(); // (one at a time: a lesson under way is left, as its STOP leaves it)
   if (!at && kept[name] && kept[name].end) { const { drafts, solved } = kept[name]; kept[name] = { at: 0, done: {}, pick: {}, drafts, solved }; keep(); } // (finished, begun again: a new go)
   const kp = progOf(name), pick = co.phases.map((p, i) => Math.min(Number(kp.pick[i]) || 0, p.choices.length));
@@ -249,6 +252,7 @@ const begin = async (name, at, save = false) => {
 // gone once round. The transport's own playback: the cursor runs on NOTES, the mixer's levels and inserts apply.
 /** @type {{ which: string, p0: number, len: number, began: boolean }} */ let hearing = { which: '', p0: -1, len: 0, began: false };
 const hush = () => { if (hearing.which && M.transport && M.transport.playing) C.exec('transport.stop', {}); hearing = { which: '', p0: -1, len: 0, began: false }; U.course.hearing = ''; };
+const cueTime=4800;
 /** @param {string} which */
 const hear = which => {
   hush(); C.exec('transport.stop', {});
@@ -260,6 +264,7 @@ const hear = which => {
   if (M.call) M.call('launchScene', M.song.scenes[k].id); // (not M.launchScene: that moves curScene in place, an undo step)
   if (M.transport) M.transport.mode = 'PATTERN';
   M.play(); A.followEngine();
+  if (which==='example' && U.course.shown==='example') U.course.demoAt=Host.now();
   hearing = { which, p0: -1, len, began: false }; U.course.hearing = which;
   return true;
 };
@@ -268,11 +273,22 @@ const prevStatus = M.onStatus;
 M.onStatus = st => { if (prevStatus) prevStatus(st); if (!hearing.which) return; const T = M.transport;
   if (!T.playing) { if (hearing.began) { hearing = { which: '', p0: -1, len: 0, began: false }; U.course.hearing = ''; } return; }
   hearing.began = true; if (hearing.p0 < 0) { hearing.p0 = T.posSteps; return; }
+  if (hearing.which==='example' && U.course.shown==='example' && ph()?.cues.length)
+    U.course.demoAt=Host.now()-Math.floor((T.posSteps-hearing.p0)/(ph()?.unit || 8))*cueTime;
   if (T.posSteps - hearing.p0 >= hearing.len) { C.exec('transport.stop', {}); hearing = { which: '', p0: -1, len: 0, began: false }; U.course.hearing = ''; } };
 /** the page the notes are on, the line's track in front, the roll at its notes (on LO-RES, zoomed so the whole cantus fits) @param {string} which */
 const show = which => {
   const [ct, lt] = pair(which); C.exec('track.select', { t: lt });
+  if (CO?.name==='counterpoint' && !U.lo?.on && U.console.open) C.exec('console.open',{});
   U.course.staffTouch = false;
+  if (CO?.name==='counterpoint') {
+    U.course.demoAt=Host.now();
+    if (which==='task') {
+      U.roll.tool=0;
+      const species=ph()?.check;
+      if (U.lo?.on) U.lo.len=species===3?1:species===2?2:3;
+    }
+  }
   U.course.shown = which; U.course.open = 0; U.course.target = null;
   if (U.lo?.on) {
     Host.say(''); // The phase announcement would cover the course strip.
@@ -299,6 +315,59 @@ const listenBack = (cf, cp, species) => {
   if (contrary) return 'AT CELLO NOTE ' + unit(contrary) + ', FOLLOW THE TWO VOICES MOVING IN OPPOSITE DIRECTIONS.';
   return 'FOLLOW THE CELLO ONCE, THEN THE OBOE. CAN YOU HEAR EACH INTERVAL CHANGE?';
 };
+
+// Give one piece of feedback at the grid. Missing future attacks are
+// invitations to keep writing, rather than errors on the first note.
+/** @type {ReturnType<typeof A.courseGuide>} */
+let guide=null;
+let guideKey='';
+A.courseGuide=()=>{
+  const p=ph();
+  if (CO?.name!=='counterpoint' || !p || running || U.page!=='notes' || U.course.shown!=='task') return null;
+  const [ct,lt]=pair('task');
+  if (U.track!==lt && U.track!==ct) return null;
+  const key=CO.at+'|'+pickNow()+'|'+U.lo?.on+'|'+fingerprint();
+  if (guide && key===guideKey) return guide;
+  const cf=notesOf(ct).sort((a,b)=>a.s-b.s), cp=notesOf(lt), total=cf.length;
+  const changed=celloState();
+  if (changed || !total) return {done:0,total:total||8,ok:false,at:changed?.at||0,text:'The fixed cello part changed. Open Card and choose Restore.'};
+  const result=CP.check({cf,cp,species:p.check,key:M.song.key,scale:M.song.scale});
+  const last=Math.max(-1,...cp.map(n=>n.s));
+  const tail=cp.find(n=>n.s===last);
+  const next=p.check===5 && tail && last<cf[total-1].s ? tail.s+tail.l : null;
+  // The checker judges a finished line. A partial florid line can continue
+  // at the release of the last note. A passing tone still needs its exit.
+  const issue=result.marks.find(m=>!(next!=null && m.at===last && m.text.startsWith('EXTEND THIS NOTE')) &&
+    !(m.at===last && m.text.includes('OFF THE BEAT') && last<cf[total-1].s) && m.rule!=='empty' && m.at<=last && !m.text.startsWith('MIX AT LEAST') &&
+    (!m.text.startsWith('MISSING ATTACK') || m.at<last)) ||
+    result.marks.find(m=>m.text.startsWith('MIX AT LEAST') && last>=cf[total-1].s);
+  const missing=result.marks.find(m=>m.at>last);
+  const at=issue?.at ?? next ?? missing?.at ?? (p.check===4?4:0);
+  const complete=cf.map((n,i)=>result.ok || (n.s<=last && !result.marks.some(m=>m.unit===i+1)));
+  let text='';
+  if (result.ok) text='Both voices fit. Listen to your line, then choose Next.';
+  else if (!cp.length) {
+    const length=p.unit/(p.check===3?4:p.check===2?2:1);
+    text=p.check===4?'Leave 4 steps empty. Start at step 5 and hold for 8 steps.'
+      : p.check===5?'Join short and long notes without gaps. Hold the final note for 8 steps.'
+      : U.lo?.on?'Tap above the first cello note. Use LEN '+length+' for each oboe note.'
+      : 'Draw above the first cello note. Drag right for '+length+' steps.';
+  }
+  else if (issue) text='Step '+(issue.at+1)+'. '+explain(issue);
+  else if (next!=null || missing) text='Keep going. Start the next note at step '+(at+1)+'.';
+  else text='Choose Check to review the line.';
+  guideKey=key;
+  return guide={done:complete.filter(Boolean).length,complete,total,ok:result.ok,issue,at,text};
+};
+/** @param {CPMark} m */
+function explain(m) {
+  if (m.rule==='hidden') return 'Both voices rise or fall into a fifth or octave. Try opposite motion.';
+  if (m.rule==='parallel') return 'Both voices move together in perfect intervals. Try changing the oboe’s direction.';
+  if (m.rule==='one') return 'Two oboe notes overlap. Shorten the first note so the second can enter.';
+  if (m.rule==='dissonance' && CO?.at===0) return 'This pair clashes. Try a third, fifth, sixth or octave.';
+  if (m.rule==='cross') return 'The voices cross. Keep the oboe on the same side of the cello.';
+  return m.text.replace(/CANTUS/g,'CELLO').replace(/: /g,'. ').toLowerCase().replace(/(^|\. )\w/g,s=>s.toUpperCase());
+}
 
 // An empty line needs an entry point. Lengths here are grid steps, not intervals.
 /** @param {number|string} species @param {number} unit */
@@ -331,9 +400,9 @@ const checkNow = () => {
   if (r.ok) lines = counterpoint ? ['IT HOLDS. HEAR MINE', listenBack(o.cf, o.cp, o.species)] : ['IT HOLDS: EVERY RULE OF ' + sp + ' KEPT. NEXT GOES ON.'];
   else if (empty) lines = ['CHOOSE WRITE', firstEntry(p.check, p.unit)];
   else {
-    lines = [r.marks.length + ' TO MEND'];
+    lines = [r.marks.length + (r.marks.length===1?' PLACE TO REVIEW':' PLACES TO REVIEW')];
     r.marks.forEach((/** @type {CPMark} */ m, /** @type {number} */ i) => {
-      const where = m.unit ? (counterpoint ? 'CANTUS ' : 'NOTE ') + m.unit + ': ' : '';
+      const where = m.unit ? (counterpoint ? 'CELLO NOTE ' : 'NOTE ') + m.unit + ': ' : '';
       const mend = ms[i];
       lines.push((i+1) + '. ' + where + m.text + (mend ? '. TRY: ' + mend.text : ''));
     });
@@ -353,7 +422,7 @@ const mendOf = k => { invalidate(); const ms = U.course.mends || []; const index
 
 // ============================================================ the commands
 const has = () => !!CO, noCourse = 'NO COURSE UNDER WAY: OPEN ONE (COURSES, OR course AT THE CONSOLE)';
-const canNext = () => { invalidate(); const p = ph(); return !!CO && (!p || !p.check || !!CO.passed[CO.at]); };
+const canNext = () => { invalidate(); const p = ph(); return !!CO && (!p || !p.check || !!CO.passed[CO.at] || !!A.courseGuide()?.ok); };
 const WHICH = (/** @type {any} */ a) => a.which === 'example' || a.which === 'task' ? a.which : (ph() || { task: '' }).task ? 'task' : 'example';
 /** where a course was left, to go back to: the phase (from 0), or -1 (never begun, finished, or at its first phase) @param {string} name */
 const leftAt = name => { const p = kept[name] ? progOf(name) : null; return p && !p.end && (p.at > 0 || p.drafts) ? p.at : -1; };
@@ -410,7 +479,7 @@ C.defs('global', [
     } },
   { id: 'course.next', args: {}, label: 'NEXT', icon: 'right', tip: 'The next phase of the course (once your line holds: CHECK it, or SKIP)', when: canNext, needs: () => canNext() ? null : mendOf() ? ['course.mend', {}] : toMend(),
     whyNot: () => CO ? 'Check your line first: CHECK, or SKIP to go on' : noCourse, gen: () => ({}),
-    run: async () => { const co = CO; if (!co) return null; if (co.at >= co.phases.length - 1) { finish(); return null; } await runPhase(co.at + 1); return null; } },
+    run: async () => { const co = CO; if (!co) return null; if (!co.passed[co.at] && A.courseGuide()?.ok) checkNow(); if (co.at >= co.phases.length - 1) { finish(); return null; } await runPhase(co.at + 1); return null; } },
   { id: 'course.skip', args: {}, label: 'SKIP', icon: 'jump', tip: 'Go on to the next phase without the check', when: has, whyNot: noCourse, gen: () => ({}),
     run: async () => { const co = CO; if (!co) return null; note(p => { if (p.done[co.at] !== 'passed') p.done[co.at] = 'skipped'; });
       if (co.at >= co.phases.length - 1) { finish(); return null; } await runPhase(co.at + 1); return null; } },
@@ -428,7 +497,7 @@ C.defs('global', [
       Doc.collapse(h0, 'NEW CANTUS');
       if (!r.ok) { Host.say('THAT CANTUS COULD NOT BE WRITTEN: ' + r.error); return null; }
       co.pick[co.at] = k; co.passed[co.at] = false; const open = U.course.open, shown = U.course.shown; fresh(); U.course.open = open; U.course.shown = shown; note();
-      Host.say('CANTUS ' + (k + 1) + ' OF ' + (p.choices.length + 1) + (restored ? ': LINE RESTORED' : p.choices[k - 1] && p.choices[k - 1].mend ? ': A LINE OVER IT TO MEND' : ': READY TO WRITE')); return null; } },
+      Host.say('CANTUS ' + (k + 1) + ' OF ' + (p.choices.length + 1) + (restored ? ': LINE RESTORED' : p.choices[k - 1] && p.choices[k - 1].mend ? ': TRY CHANGING ONE NOTE' : ': READY TO WRITE')); return null; } },
   { id: 'course.hear', args: { which: 'str?' }, label: (c, a) => WHICH(a) === 'task' ? 'HEAR MINE' : 'HEAR', icon: 'speaker', tip: (c, a) => WHICH(a) === 'task' ? 'Hear the cantus and your line together, once through, on the mixer' : 'Hear the example: its two voices together, once through, on the mixer',
     when: (c, a) => { const p = ph(); return !!p && (WHICH(a) === 'task' ? !!p.task : !!p.example); }, whyNot: () => CO ? 'Nothing to hear in this phase' : noCourse, gen: () => ({}),
     run: (c, a) => { const w = WHICH(a); if (hear(w)) Host.say(w === 'task' ? 'HEARING YOUR LINE OVER THE CANTUS' : 'HEARING THE EXAMPLE'); } },
@@ -505,16 +574,16 @@ C.defs('global', [
         ops.push(set(['tracks',t,'patterns',p,'notes'],original.notes.map(n => ({...n}))));
       return ops;
     } },
-  { id: 'course.check', args: {}, label: 'CHECK', icon: 'check', tip: 'Check your line by this phase\'s rules: marks on the notes, mends where near', when: () => !!(ph() || { check: 0 }).check,
+  { id: 'course.check', args: {}, label: 'CHECK', icon: 'check', tip: 'Show one place to revise and explain why', when: () => !!(ph() || { check: 0 }).check,
     whyNot: () => CO ? 'Nothing to check in this phase: NEXT goes on' : noCourse, gen: () => ({}),
     run: () => { const r = checkNow(); if (r) Host.say(r.ok ? 'IT HOLDS' : U.course.lines.join(' ').slice(0, 160)); } },
-  { id: 'course.mend', args: { k: 'int?' }, label: 'TRY THE MEND', icon: 'pencil', tip: () => { const m = mendOf(); return m ? 'Move ' + m.text.toLowerCase().replace(/^(\w+)/, s => s.toUpperCase()) + ': it clears mark ' + (m.mark + 1) + ' (UNDO takes it back)' : 'The nearest mend the check found'; },
-    when: (c, a) => !!CO && !!mendOf(a.k), needs: () => mendOf() ? null : toMend(), whyNot: () => CO ? (U.course.checked ? 'No mend near: move a note yourself' : 'CHECK first: it finds the mends') : noCourse, gen: () => ({}),
+  { id: 'course.mend', args: { k: 'int?' }, label: 'MOVE NOTE', icon: 'pencil', tip: () => { const m = mendOf(); return m ? 'Move ' + m.text.toLowerCase().replace(/^(\w+)/, s => s.toUpperCase()) + ': it clears mark ' + (m.mark + 1) + ' (UNDO takes it back)' : 'Move the suggested note, then check again'; },
+    when: (c, a) => !!CO && !!mendOf(a.k), needs: () => mendOf() ? null : toMend(), whyNot: () => CO ? (U.course.checked ? 'Try moving the note by hand' : 'Choose Check to see a suggestion') : noCourse, gen: () => ({}),
     run: (c, a) => { const m = mendOf(a.k); if (!m) return; const [, lt] = pair('task'), cur = notesOf(lt)[m.i];
       if (!cur || cur.n !== m.from || cur.s !== m.s) { checkNow(); Host.say('YOUR LINE HAS CHANGED: CHECKED AGAIN'); return; }
       if (U.track !== lt) C.exec('track.select', { t: lt });
-      const h0 = Doc.history.length; C.exec('note.edit', { i: m.i, n: m.to }); if (Doc.history.length > h0) Doc.history[Doc.history.length - 1].label = 'COURSE: THE MEND';
-      const r = checkNow(); Host.say('MENDED: ' + m.text + (r && r.ok ? '. IT HOLDS' : r ? '. ' + r.marks.length + ' TO MEND' : '')); } },
+      const h0 = Doc.history.length; C.exec('note.edit', { i: m.i, n: m.to }); if (Doc.history.length > h0) Doc.history[Doc.history.length - 1].label = 'COURSE: MOVE NOTE';
+      const r = checkNow(); Host.say('Moved one note. Undo to compare.'); } },
   { id: 'course.card', args: { open: 'bool?' }, label: () => U.course.open ? 'TUCK' : 'CARD', icon: 'fold', tip: () => U.course.open ? 'Tuck the card into a strip while you work' : 'Bring the card back', when: has, whyNot: noCourse, gen: () => ({}),
     run: (c, a) => { U.course.open = a.open === undefined ? (U.course.open ? 0 : 1) : a.open ? 1 : 0; } },
   { id: 'course.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Leave the course: what it made and what you wrote stay, and where you were (RESUME)', when: has, whyNot: noCourse, gen: () => ({}),
@@ -535,10 +604,15 @@ A.courses = () => COURSES.slice();
 A.courseProgress = name => { const p = progOf(name), d = Object.values(p.done); return { passed: d.filter(x => x === 'passed').length, skipped: d.filter(x => x === 'skipped').length, at: leftAt(name), finished: !!p.end, kept: !!kept[name], done: Object.assign({}, p.done) }; };
 /** the course under way, as the card shows it */
 A.course = () => { invalidate(); const co = CO; if (!co) return null; const p = co.phases[co.at], kp = progOf(co.name), left = leftAt(co.name);
-  return { map: !!co.map, name: co.name, title: co.title, at: co.at, phases: co.phases.length, phase: p ? p.title : '', card: p ? p.card.slice() : [], task: p ? p.task : '', check: p ? p.check : 0,
+  return { map: !!co.map, name: co.name, title: co.title, at: co.at, phases: co.phases.length, phase: p ? p.title : '', cues: p ? p.cues : [], card: p ? p.card.slice() : [], task: p ? p.task : '', check: p ? p.check : 0,
     example: !!(p && p.example), passed: !!co.passed[co.at], next: canNext(), exampleOk: !!co.exOk[co.at], voices: co.voices.slice(),
     cantus: p ? pickNow() : 0, cantusOf: p ? p.choices.length + 1 : 1, restore: !!celloState(), mend: !!mendOf(), resume: left > co.at && co.at === 0 ? left : -1, done: kp.done[co.at] || '' }; };
 /** The staff, keyboard and interval readout share the same half-open note boundaries as the roll. */
+A.courseCue=()=>{
+  const start=U.course.demoAt, count=ph()?.cues.length;
+  if (start==null || !count || U.course.shown!=='example') return -1;
+  return Math.min(count-1,Math.max(0,Math.floor((Host.now()-start)/cueTime)));
+};
 A.courseScore = () => {
   if (CO?.name !== 'counterpoint' || !U.course.shown || U.page !== 'notes') return null;
   invalidate();
@@ -570,7 +644,7 @@ if (K) {
     if (c.resume >= 0) ls.push(['RESUME AT ' + (c.resume + 1), 'course resume ' + c.name]);
     if (U.course.mark >= 0) ls.push(['FIND MARK ' + (U.course.mark+1), 'course find']);
     if (c.restore) ls.push(['RESTORE CELLO', 'course restore']);
-    if (c.mend) ls.push(['TRY THE MEND', 'course mend']);
+    if (c.mend) ls.push(['MOVE NOTE', 'course mend']);
     if (c.example) ls.push(['HEAR', 'course hear example']); if (c.task) ls.push(['WRITE', 'course show']); if (c.check) ls.push(['CHECK', 'course check']);
     ls.push([c.at >= c.phases - 1 ? 'FINISH' : 'NEXT', 'course next'], ['SKIP', 'course skip'], ['BACK', 'course back'], ['STOP', 'course stop']); if (K.links) K.links(ls.slice(0, 5)); };
   /** a course's progress in words @param {string} n @param {CCourse} co */

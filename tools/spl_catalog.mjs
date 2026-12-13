@@ -24,11 +24,11 @@ if (!paletteSource.ok || !def || def.ps.length || def.body.length!==1 || def.bod
 const {rows:paletteRows}=ctx.window.S88Pix.literalArgs({rows:def.body[0].e});
 ctx.window.S88Pix.loadPalettes(paletteRows);
 
-const folders = ['songs','examples','panels','lessons','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes'];
+const folders = ['songs','examples','panels','lessons','tutorials','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f)).sort();
 const artwork = loadG(), metadata = {}, libraries = {};
-const backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
+const tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
 for (const path of programs) {
   const parts = path.split(sep), kind = parts[0], file = parts.at(-1), name = file.slice(0,-4);
   const source = read(join(root,path));
@@ -169,6 +169,12 @@ for (const path of programs) {
     if (!parsed.uses.includes('panels') || !label || !tip) fail('Include use "panels", a literal let title and a short # description');
     panels.push({ name, label, tip, pitched: /^# @pitched\s*$/m.test(source) });
   }
+  if (kind === 'tutorials') {
+    const t=ctx.window.S88Spl.tutorial(parsed,name);
+    if (!t) fail('Start with tutorial("TITLE", {page: "notes"})');
+    else if (!t.ok) fail('line '+t.line+' — '+t.error);
+    else tutorials.push(t.value);
+  }
   if (kind === 'lessons') {
     const title = /^lesson\("([^"\n]+)"\)/m.exec(source)?.[1];
     const follow = source.split(/\r?\n/).filter(s => /^# @course\b/.test(s));
@@ -213,6 +219,7 @@ const text = [
   'window.S88App.splLibraries = ' + JSON.stringify(libraries,null,2) + ';',
   'window.S88App.splMetadata = ' + JSON.stringify(metadata,null,2) + ';',
   'window.S88App.splPicks = ' + rows(picks) + ';',
+  'window.S88App.tutorials = ' + rows(tutorials.sort((a,b)=>(a.order??999)-(b.order??999))) + ';',
   'window.S88App.studies = ' + rows(studies.map(o => o.entry)) + ';',
   'window.S88App.lossPanels = ' + JSON.stringify(lossPanels) + ';',
   'window.S88App.splPictureSources = ' + rows(pixels.filter(p=>p.kind==='GEN').map(({file,cost})=>({file,cost}))) + ';',
@@ -257,4 +264,4 @@ if (process.argv.includes('--check')) {
   if (pixelText!==read(pixelFile)) { console.error('Pixel factory is stale. Run npm run spl:index.'); process.exit(1); }
   if (text !== read(out)) { console.error('SPL catalog is stale. Run npm run spl:index and include ui/os/app/spl-catalog.js.'); process.exit(1); }
 } else { writeFileSync(paletteFile,paletteText); writeFileSync(out,text); writeFileSync(romFile,romText); writeFileSync(pixelFile,pixelText); }
-console.log(programs.length + ' SPL files parsed, ' + panels.length + ' panels, ' + studies.length + ' lessons.');
+console.log(programs.length + ' SPL files parsed, ' + panels.length + ' panels, ' + studies.length + ' lessons, ' + tutorials.length + ' tutorials.');

@@ -31,7 +31,10 @@ V.courseCard = () => {
   const lo = G.mode === 'lores', f = lo ? 'small' : 'ui', lh = lo ? 10 : 15, bh = lo ? 22 : K.ROW, gap = lo ? 2 : 6;
   K.overlayBegin(1);
   try {
-    if (!U.course.open) return tucked(c, lo, f, bh);
+    if (!U.course.open) {
+      if (c.name==='counterpoint' && guidedRoll(c,lo)) return;
+      return tucked(c, lo, f, bh);
+    }
     if (c.map) return exerciseMap(c,lo);
     if (lo) return loCard(c);
     const top = V.consoleTop ? Math.min(G.H, V.consoleTop()) : G.H; // (the console open under it: its log not dimmed, still typed to)
@@ -70,17 +73,17 @@ V.courseCard = () => {
     shownRes.forEach((l, i) => K.label('course.r' + i, ix, cy + lh / 2 + i * lh, iw, l, resultInk(), f)); cy += resH;
     if (U.course.mark >= 0) {
       markRow(ix,cy,iw-156,bh);
-      if (c.mend) K.button('course.mend',ix+iw-150,cy,150,bh,{cmd:'course.mend',args:{},icon:'pencil',label:'TRY THE MEND',font:f});
+      if (c.mend) K.button('course.mend',ix+iw-150,cy,150,bh,{cmd:'course.mend',args:{},icon:'pencil',label:'MOVE NOTE',font:f});
     } else if (c.restore) {
       K.button('course.restore', ix, cy, 150, bh, { cmd: 'course.restore', args: {}, label: 'RESTORE CELLO', icon: 'undo', primary: true, font: f });
       K.label('course.restoreTip', ix + 158, cy + bh / 2, iw - 158, 'KEEP YOUR OBOE LINE', 'g5', f);
     } else if (c.mend) { K.button('course.mend', ix, cy, 150, bh, { cmd: 'course.mend', args: {}, label: C.labelOf('course.mend', {}), icon: C.iconOf('course.mend', {}), primary: true, font: f });
       K.label('course.mendl', ix + 158, cy + bh / 2, iw - 158, 'ONE NOTE MOVED; UNDO TAKES IT BACK', 'g5', f); cy += bh + gap; }
-    // the way on, at the foot: BACK and STOP on the left, TUCK, SKIP and NEXT on the right
+    // One way forward. Skip becomes Next when the exercise passes.
     const fy = r.y + r.h - bh, fw = lo ? Math.floor((iw - 4 * gap) / 5) : 84;
-    const foot = /** @type {[string, Record<string, any>, string, boolean?][]} */ ([['course.back', {}, 'course.back'], ['course.stop', {}, 'course.stop'], ['course.card', { open: false }, 'course.tuck'], ['course.skip', {}, 'course.skip'], ['course.next', {}, 'course.next', true]]);
+    const foot = /** @type {[string, Record<string, any>, string, boolean?][]} */ ([['course.back', {}, 'course.back'], ['course.stop', {}, 'course.stop'], ['course.card', { open: false }, 'course.tuck'], c.next ? ['course.next', {}, 'course.next', true] : ['course.skip', {}, 'course.skip']]);
     if (lo) row(foot, fy, fw);
-    else { row(foot.slice(0, 2), fy, fw); let bx = ix + iw - 3 * fw - 2 * gap; for (const [cmd, args, id, primary] of foot.slice(2)) { K.button(id, bx, fy, fw, bh, { cmd, args, label: id === 'course.next' && c.at >= c.phases - 1 ? 'FINISH' : C.labelOf(cmd, args), icon: C.iconOf(cmd, args), primary: !!primary, font: f }); bx += fw + gap; } }
+    else { row(foot.slice(0, 2), fy, fw); let bx = ix + iw - 2 * fw - gap; for (const [cmd, args, id, primary] of foot.slice(2)) { K.button(id, bx, fy, fw, bh, { cmd, args, label: id === 'course.next' && c.at >= c.phases - 1 ? 'FINISH' : C.labelOf(cmd, args), icon: C.iconOf(cmd, args), primary: !!primary, font: f }); bx += fw + gap; } }
   } finally { K.overlayBegin(0); }
 };
 /** @param {NonNullable<ReturnType<typeof A.course>>} c @param {boolean} lo */
@@ -139,7 +142,7 @@ function loCard(c) {
   if (c.example) acts.push(['course.hear', { which: 'example' }, 'course.hearEx', 'HEAR'], ['course.show', { which: 'example' }, 'course.showEx', 'SHOW']);
   if (c.task) acts.push(['course.show', { which: 'task' }, 'course.write', 'WRITE', true], ['course.hear', { which: 'task' }, 'course.hearMine', 'MINE']);
   if (c.check) acts.push(['course.check', {}, 'course.check', 'CHECK']);
-  const foot = /** @type {[string, Record<string, any>, string, string, boolean?][]} */ ([['course.back', {}, 'course.back', 'BACK'], ['course.stop', {}, 'course.stop', 'STOP'], ['course.card', { open: false }, 'course.tuck', 'TUCK'], ['course.skip', {}, 'course.skip', 'SKIP'], ['course.next', {}, 'course.next', c.at >= c.phases - 1 ? 'DONE' : 'NEXT', true]]); // (FINISH: too wide for a fifth of a phone)
+  const foot = /** @type {[string, Record<string, any>, string, string, boolean?][]} */ ([['course.back', {}, 'course.back', 'BACK'], ['course.stop', {}, 'course.stop', 'STOP'], ['course.card', { open: false }, 'course.tuck', 'TUCK'], c.next ? ['course.next', {}, 'course.next', c.at >= c.phases - 1 ? 'DONE' : 'NEXT', true] : ['course.skip', {}, 'course.skip', 'SKIP']]); // (FINISH: too wide for a fifth of a phone)
   const row = (/** @type {[string, Record<string, any>, string, string, boolean?][]} */ bs, /** @type {number} */ by) => { const bw = Math.floor((iw - (bs.length - 1) * gap) / bs.length); let bx = ix;
     for (const [cmd, args, id, label, primary] of bs) { LO.btn(id, bx, by, bw, bh, { cmd, args, label, primary: !!primary }); bx += bw + gap; } };
   const more = /** @type {[string, Record<string, any>, string, string, boolean?][]} */ ([]);
@@ -149,7 +152,7 @@ function loCard(c) {
   if (c.resume >= 0) more.push(['course.resume', { name: c.name }, 'course.resume', compact ? 'RESUME' : 'RESUME AT ' + (c.resume + 1), true]);
   if (c.cantusOf > 1) more.push(['course.cantus', {}, 'course.cantus', (compact ? 'NEW ' : 'NEW CANTUS ') + (c.cantus + 1) + '/' + c.cantusOf]);
   if (c.restore) more.push(['course.restore', {}, 'course.restore', 'RESTORE', true]);
-  else if (c.mend) more.push(['course.mend', {}, 'course.mend', compact ? 'MEND' : 'TRY THE MEND', true]);
+  else if (c.mend) more.push(['course.mend', {}, 'course.mend', compact ? 'MOVE' : 'MOVE NOTE', true]);
   const fy = r.y + r.h - bh, ay = acts.length ? fy - bh - gap : fy, my = more.length ? ay - bh - gap : ay;
   row(foot, fy); if (acts.length) row(acts, ay); if (more.length) row(more, my);
   if (lastLines !== U.course.lines) {
@@ -169,6 +172,60 @@ function loCard(c) {
   try { LO.scroller('course.words', sr, cH, (/** @type {number} */ y0) => { lines.forEach(([l, col], i) => { const ly = y0 + 1 + i * lh; if (l && ly + lh > sr.y && ly < sr.y + sr.h) G.text(ix + 2, ly + lh / 2, l, col, 'small'); }); }, { tip: 'Drag to read the rest of the card' }); }
   finally { G.unclip(); }
 }
+// The grid stays live. Dim the rest of the workstation and reserve the
+// bottom edge for one instruction and the progress of the current line.
+/** @param {NonNullable<ReturnType<typeof A.course>>} c @param {boolean} lo */
+function guidedRoll(c,lo) {
+  const score=A.courseScore();
+  if (!score || (lo && (U.lo.sheet || U.lo.tab!=='notes' || V.lo.viewOf('notes')!=='grid'))) return false;
+  const grid=K.hits.find(h=>h.id===(lo?'lo.n.grid':'roll.grid'));
+  const staff=K.hits.find(h=>h.id==='course.score');
+  const focus=grid || staff;
+  if (!focus) return false;
+  const w=G.W, y=G.H-(lo?58:72), x=lo?0:Math.max(0,focus.x-39);
+  const top=lo?focus.y-29:focus.y, bottom=Math.min(y,(staff || focus).y+(staff || focus).h+2);
+  G.alpha(0.72);
+  G.fill(0,0,w,top,'black'); G.fill(0,top,x,bottom-top,'black');
+  G.fill(0,bottom,w,y-bottom,'black'); G.alpha(1);
+  G.frame(x,top,w-x,bottom-top,'amber');
+  G.fill(0,y,w,G.H-y,'g2');
+  const example=U.course.shown==='example', live=A.courseGuide();
+  const cue=A.courseCue();
+  const total=cue>=0?c.cues.length:live?.total || c.phases, done=cue>=0?cue+1:live?.done ?? c.at;
+  K.region(0,y,w,G.H-y,{id:'course.footer',cmd:'course.card',tip:'Open the lesson',click:()=>C.exec('course.card',{open:true})});
+  const fg=live?.ok?'plus':live?.issue?'amber':'select';
+  const barY=lo?y:y+6, barH=lo?6:11;
+  G.fill(0,barY,w,barH,'g5');
+  if (live?.complete) live.complete.forEach((ok,i)=>{
+    if (ok) G.fill(Math.floor(i*w/total),barY,Math.ceil(w/total),barH,'plus');
+  });
+  else G.fill(0,barY,Math.floor(w*done/total),barH,fg);
+  for (let i=1;i<total;i++) G.fill(Math.floor(i*w/total),barY,2,barH,'g2');
+  const v=score.interval, read=lo && U.course.staffTouch && score.at>=0;
+  const step=U.course.target;
+  const message=read ? 'STEP '+(score.at+1)+'   '+(score.keys.map(n=>window.S88.noteName(n)).join(' + ') || 'REST')
+    : example ? (c.cues[cue] || c.card[0])
+    : step && U.course.mark>=0 ? 'Step '+(step.at+1)+'. '+U.course.marks[U.course.mark].text
+    : live?.text || c.task;
+  const controls=/** @type {[string,string,string,CommandArgs][]} */ ([
+    ['course.sCard','course.card','CARD',{open:true}],
+    ['course.staff','course.staff',lo?U.course.staffTouch?'GRID':'STAFF':U.course.lanes?'STAFF':'LANES',{}],
+    ['course.listen','course.hear','HEAR',{which:example?'example':'task'}],
+    [example?'course.write':'course.showEx','course.show',example?'WRITE':'SHOW',{which:example?'task':'example'}],
+    ['course.sCheck','course.check','CHECK',{}],
+    c.next?['course.sNext','course.next',c.at+1===c.phases?'DONE':'NEXT',{}]:['course.sSkip','course.skip','SKIP',{}]
+  ]);
+  if (example) controls.splice(4,1);
+  const bw=lo?Math.floor(w/controls.length):70, left=w-controls.length*bw;
+  const textW=(lo?w:left)-14, f=lo?'small':'ui', lines=G.wrap(message,textW,f);
+  K.elide('course.guide',7,y+(lo?12:32),textW,lines[0] || '',live?.issue?'amber':'white',f);
+  const second=read && v ? (v.held?'HELD ':'')+v.name.replace(/^(AN? |THE )/,'') : lines.slice(1).join(' ');
+  if (second) K.elide('course.guide2',7,y+(lo?24:50),textW,second,'white',f);
+  controls.forEach(([id,cmd,label,args],i)=>K.button(id,left+i*bw,y+(lo?31:26),bw-2,lo?26:30,
+    {cmd,args,label,icon:null,font:f,primary:cmd==='course.next' || id==='course.write'}));
+  return true;
+}
+
 /** the strip: where the course is, what the last check found, CHECK (or HEAR) and CARD @param {any} c @param {boolean} lo @param {string} f @param {number} bh */
 function tucked(c, lo, f, bh) {
   const PR = lo ? /** @type {any} */ (V.lo).R : V.pageRect ? V.pageRect() : { x: 0, y: 0, w: G.W, h: G.H };
@@ -180,7 +237,7 @@ function tucked(c, lo, f, bh) {
   const reading = lo && U.course.staffTouch && score;
   if (score) bs.unshift(['course.staff',{},'course.staff']);
   let bx = x + w - bs.length * (cw + gap) - 2;
-  const said = U.course.checked ? (U.course.ok ? 'IT HOLDS: NEXT GOES ON' : awaitingLine() ? U.course.lines[1] : U.course.marks.length + ' TO MEND') : c.task ? c.task : c.phase;
+  const said = U.course.checked ? (U.course.ok ? 'IT HOLDS: NEXT GOES ON' : awaitingLine() ? U.course.lines[1] : U.course.marks.length + ' TO REVIEW') : c.task ? c.task : c.phase;
   let caption = c.title + ' ' + (c.at + 1) + '/' + c.phases + ': ' + said;
   if (lo && score && !U.course.checked) caption=(c.at+1)+'  '+c.phase;
   const mark=U.course.marks[U.course.mark], target=U.course.target;
@@ -306,6 +363,32 @@ V.rollOverlay = g => {
   for (const v of o.verts) { const x = at(o.cp, v.at); if (!x) continue; const y = g.Y(x.n); if (y == null) continue;
     const s = String(v.num), tw = G.tw(s, f) + 3, fx = Math.round(g.X(v.at)) + 1, fy = Math.round(y) - th;
     G.fill(fx, fy, tw, th, 'black'); G.text(fx + 2, fy + th / 2 + 1, s, KIND[v.kind] || 'white', f); }
+  const cue=A.courseCue();
+  const v=o.verts[cue], live=A.courseGuide();
+  if (v && !U.course.open && !U.course.staffTouch) {
+    const note=at(o.cp,v.at), y=note && g.Y(note.n);
+    if (y!=null) {
+      const x=Math.round(g.X(v.at)), width=G.tw(String(v.num),f)+5;
+      G.frame(x,y-th-1,width,th+2,'amber');
+      V.tutorialPointer(x+width+1,y-th,lo?1:3);
+    }
+  } else if (live && !live.ok && !U.course.target) {
+    const note=at(o.cp,live.at) || at(o.cf,live.at), y=note && g.Y(note.n);
+    if (note && y!=null) {
+      const x=Math.round(g.X(live.at)), width=Math.max(4,Math.round((note.s+note.l-live.at)*g.sw));
+      G.frame(x,y-1,width,g.rh+2,live.issue?'rec':'amber');
+      // A silent rehearsal of the gesture. Stop as soon as the learner starts.
+      if (U.course.demoAt!=null && !K.drag && !U.course.open && !o.verts.length &&
+          !live.issue && !live.at && A.course()?.at===0 && !at(o.cp,0)) {
+        const elapsed=K.now()-U.course.demoAt, py=g.Y(note.n+4);
+        if (py!=null && elapsed>=0 && elapsed<3600) {
+          const length=lo?width:Math.max(2,Math.round(width*Math.min(1,Math.max(0,(elapsed-700)/1400))));
+          if (elapsed>700) G.frame(x,py,length,g.rh,'white');
+          V.tutorialPointer(x+(lo?2:length),py+Math.floor(g.rh/2),lo?1:3);
+        }
+      }
+    }
+  }
   // the marks: each note it is about framed, its number beside it
   const target = U.course.target;
   if (target) {

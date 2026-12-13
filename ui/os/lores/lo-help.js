@@ -55,7 +55,7 @@ LO.tutorial = (x,y,w,h) => {
   const action=repair==='cell.copyNotes'?'COPY NOTES':repair?'OPEN PATTERN':title;
   K.bevel3(x,y,w,h,K.isDrag(id),'amber');
   K.label(id+'.title',x+5,y+8,w-10,(s?(U.help.step+1)+'/'+t.steps.length:'DONE')+' > '+action,'ink','small');
-  K.label(id+'.hint',x+5,y+19,w-10,hint,'ink','small');
+  K.label(id+'.hint',x+5,y+19,w-10,U.help.ready?(s?.done && G.tw(s.done,'small')<=w-10?s.done:'Done. Choose Next.'):U.help.mistake || hint,'ink','small');
   if (!s) actions.push(['file.saveAs',{checkName:true}]);
   else if (s.page && s.page!=='vid') {
     actions.push(['lo.view',{page:s.page,v:s.page==='notes'?'grid':s.page==='files'?'disks':'song'}]);
@@ -105,7 +105,7 @@ function rows(ch, w) {
   } else if (ch === 'tutorials') {
     const lessons=H.tuts.filter(touchLesson);
     R.push({row:lessons.map(t=>({btn:{cmd:'tutorial.start',args:{key:t.key},label:t.title,primary:true}}))});
-    para('Tap the amber prompt for each step. Close it with X to work on your own.');
+    para('Tap the amber prompt to find the control. Skip changes to Next when you finish each step. Close with X to work on your own.');
     for (const t of lessons) { R.push({head:t.title}); para(t.about); }
     if (H.step()) R.push({btn:{cmd:'tutorial.skip'}});
     R.push({head:'MORE TUTORIALS IN HI-RES'});

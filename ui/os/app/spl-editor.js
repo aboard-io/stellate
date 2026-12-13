@@ -28,6 +28,10 @@ A.splInspect = (src, mode = 'script') => {
   const last = lastDraft.get(mode);
   if (last?.src === src) return last.parsed;
   const parsed = P.parse(src, mode === 'genre' ? noCommands : inspectCommand);
+  if (mode==='script' && parsed.ok) {
+    const guide=P.tutorial(parsed,'draft',host.has);
+    if (guide && !guide.ok) Object.assign(parsed,guide);
+  }
   if (mode === 'genre' && parsed.ok) {
     for (const [name, def] of Object.entries(parsed.defs || {})) {
       const params = A.genreHooks[name];

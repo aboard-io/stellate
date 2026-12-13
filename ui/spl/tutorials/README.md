@@ -1,0 +1,35 @@
+# Write a guided tutorial
+
+Open **Design → Script → Open → Tutorials** and choose [The Return](return.spl). Change an instruction and press **Run**. The preview waits for your actions. Close it with **X** to return to your own work. You can also type `open tutorials/return` and then `open run` in the console.
+
+This complete example teaches one control without adding anything to the song.
+
+```spl
+tutorial("Find the keys", {page: "notes", about: "Pick a track by name."})
+
+watch("track.select", "Select the third track on the left.", {
+  args: {t: 2},
+  focus: "trk.2",
+  pointer: [0.5, 0.5],
+  miss: "Choose track 3.",
+  done: "The grid now shows that track.",
+  touch: ["PICK TRACK 3", "Tap the third row."],
+  page: "notes"
+})
+```
+
+Start with one `tutorial` call followed by one or more `watch` calls. Each takes literal values. Stellate reads the whole file before opening the first step. The command in a watch is the action the player takes. Running a tutorial never performs that action for them.
+
+| Option | How it works |
+| --- | --- |
+| `page` | Set the starting page in the header or the destination of a step. |
+| `args` | Match each named command argument. Track and section indices start at zero. Omit this to accept any arguments. |
+| `focus` | Highlight a control by its screen ID. Without it the guide looks for a control that issues the watched command. |
+| `pointer` | Point at a position inside the control with `[x,y]`, or demonstrate a drag with `[fromX,fromY,toX,toY]`. Each coordinate runs from 0 to 1. The demonstration cannot click or edit. |
+| `miss` and `done` | Give a correction for an incorrect attempt and a short confirmation for success. The player decides when to continue. |
+| `touch` | Give a short action label and hint. Supply both for every step to list the tutorial on touch. See [One Picture](mirror.spl) for supported pickers. |
+| `try` | Provide arguments for the automated walkthrough. These do not constrain the player's choices. |
+
+For section-specific checks, see `part` in [The Return](return.spl). For clip position, tool, fade and trim checks, see [One Picture](mirror.spl). Those checks use the current song, so Undo can change what the guide asks for.
+
+To contribute, save a lowercase, hyphenated filename here. Give the header an optional numeric `order` and a `finish` prompt. Run `npm run spl:index`, then `npm run spl:check` and `node tools/test.mjs '/^help: (SPL|each tutorial)/'`. Include the generated catalog with the source.

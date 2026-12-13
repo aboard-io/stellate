@@ -2,7 +2,7 @@
 // (os/hires/pages/v-help.js draws it). The manual is data: ui/manual/<chapter>.json, one a page of the machine and
 // THE MACHINE for what is everywhere (each its lead, its paragraphs, its areas with the commands that live there, its
 // how-tos), ui/manual/icons.json (every icon, what it is a picture of: tools/make_icons.mjs writes it) and
-// ui/manual/tutorials.json (first songs, step by step: a step is done when its command runs). Every command a person
+// ui/spl/tutorials/*.spl (first songs, step by step: a step is done when its command runs). Every command a person
 // can run is in one chapter's area (tests/ui/help.js), so the manual cannot fall behind the machine. F1 (or ?) over a
 // control opens the manual at that control's command.
 (function () {
@@ -41,14 +41,24 @@ const blocks = () => FAMILIES.map(f => {
     return { type, group: d.group, about: d.about, ins: ports(d.ins), outs: ports(d.outs),
       params: d.params.map(([n, def, lo, hi]) => n.toUpperCase() + ' ' + num(lo) + ' TO ' + num(hi) + ' (' + num(def) + ')').join(', ') }; }) };
 });
+// A draft stays out of the installed menu and never replaces a bundled lesson.
+/** @type {HelpTutorial|null} */
+let draft=null;
+/** @param {HelpTutorial} t */
+function start(t) {
+  if (A.course()) C.exec('course.stop',{});
+  if (A.lessonStop) A.lessonStop();
+  Object.assign(U.help,{tut:t.key,step:0,started:Host.now(),ready:false,mistake:''});
+  if (U.console.open) C.exec('console.open',{});
+  if (t.page) Host.go(t.page);
+}
 /** @type {HelpApi} */
-const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], tuts: [], ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined,
+const H = A.help = { CHAPTERS, EXTRA: Object.keys(EXTRA), titleOf: key => EXTRA[key] || (H.ch[key] || { title: key.toUpperCase() }).title, blocks, ch: {}, icons: [], get tuts(){return A.tutorials || [];}, preview:t=>{draft=t; start(t);}, ready: null, load: () => Promise.resolve(), find: () => null, tut: () => null, step: () => null, partAction: () => null, clipTarget: () => null, guideBar: () => undefined,
   partIcon: key => PARTS[key] ? PARTS[key].icon : '',
   hovered: () => '' }; // (hovered: the command of the control under the pointer, the surface's to say: F1 looks it up)
 H.load = () => H.ready || (H.ready = Promise.all([
   ...CHAPTERS.map(k => L.fetchJSON('manual/' + k + '.json').then(v => { if (v && typeof v === 'object') H.ch[k] = /** @type {HelpChapter} */ (v); })),
   L.fetchJSON('manual/icons.json').then(v => { H.icons = Array.isArray(v) ? v : []; }),
-  L.fetchJSON('manual/tutorials.json').then(v => { H.tuts = Array.isArray(v) ? v : []; }),
 ]).then(() => undefined));
 /** where a command is explained: its chapter and the area it lives in */
 H.find = id => {
@@ -58,7 +68,7 @@ H.find = id => {
 /** @param {string} key */
 const chapterOfPage = key => Object.keys(PARTS).find(k => PARTS[k].page === key && PARTS[k].at()) || (CHAPTERS.includes(key) ? key : 'machine');
 // ---- the tutorials: a step is done when its command runs (with the arguments it names, if it names any)
-H.tut = () => H.tuts.find(t => t.key === U.help.tut) || null;
+H.tut = () => draft || H.tuts.find(t => t.key === U.help.tut) || null;
 H.step = () => { const t = H.tut(); return t && U.help.step < t.steps.length ? t.steps[U.help.step] : null; };
 // A note belongs to a pattern, even if the transport is in another section.
 H.partAction=({k,t,separate})=>{
@@ -120,7 +130,24 @@ const meets = (s, id, args) => {
   return Object.entries(s.args || {}).every(([k,v])=>args[k]===v);
 };
 C.watchers.push((id, args) => {
-  const s = H.step(); if (!s || !meets(s, id, args)) return;
+  const s=H.step();
+  if (!s || id.startsWith('tutorial.')) return;
+  if (id==='edit.undo' && U.help.ready) {
+    U.help.ready=false;
+    U.help.mistake='Undone. Try again.';
+    return;
+  }
+  if (!meets(s,id,args)) {
+    // Ignore navigation and playback. Explain attempts at the requested action.
+    if (!(s.cmds || [s.cmd]).includes(id)) return;
+    U.help.ready=false;
+    U.help.started=Host.now();
+    U.help.mistake=s.part && H.partAction(s.part)?'Wrong pattern.'
+      : s.bar!=null?'Aim for bar '+H.guideBar()+'.'
+      : s.clipBar && args.k!==H.clipTarget(s)?.k?'Use the clip at bar '+s.clipBar+'.'
+      : s.miss || 'Check your selection.';
+    return;
+  }
   if (id === 'song.init') {
     // The first eight bars and the names of two-bar sections should both be visible.
     U.arrange.view = 0; U.arrange.at = 0; U.arrange.scroll = 0; U.arrange.zoom = A.arrangeParts.BW.length - 1;
@@ -130,8 +157,8 @@ C.watchers.push((id, args) => {
     }
     U.roll.tool = 0; U.roll.zx = 0; U.roll.xs = 0;
   }
-  const t = /** @type {HelpTutorial} */ (H.tut()); U.help.step++;
-  if (U.help.step >= t.steps.length && !U.lo?.on) Host.say('End of ' + t.title + '. Choose SAVE AS to keep a version.');
+  U.help.ready=true;
+  U.help.mistake='';
 });
 C.defs('global', [
   { id: 'help.open', args: { cmd: 'str?', ch: 'str?', topic: 'str?' }, label: 'HELP', icon: 'mHELP', keys: ['f1', '?'],
@@ -151,9 +178,9 @@ C.defs('global', [
       H.load(); Host.go('help');
     } },
   { id: 'tutorial.stop', args: {}, label: 'STOP THE TUTORIAL', icon: 'del', tip: 'Put the tutorial away (your song stays as it is)',
-    when: () => !!U.help.tut, gen: () => ({}), run: () => { U.help.tut = ''; U.help.step = 0; } },
-  { id: 'tutorial.skip', needs: () => (H.step() || !H.tuts.length ? null : ['tutorial.start', { key: H.tuts[0].key }]), args: {}, label: 'SKIP THIS STEP', icon: 'right', tip: 'Go on to the next step without doing this one',
-    when: () => !!H.step(), gen: () => ({}), run: () => { U.help.step++; } },
+    when: () => !!U.help.tut, gen: () => ({}), run: () => { draft=null; U.help.tut = ''; U.help.step = 0; U.help.ready=false; U.help.mistake=''; } },
+  { id: 'tutorial.skip', needs: () => (H.step() || !H.tuts.length ? null : ['tutorial.start', { key: H.tuts[0].key }]), args: {}, label: () => U.help.ready?'NEXT':'SKIP', icon: 'right', tip: () => U.help.ready?'Continue to the next step':'Skip this step',
+    when: () => !!H.step(), gen: () => ({}), run: () => { U.help.step++; U.help.started=Host.now(); U.help.ready=false; U.help.mistake=''; } },
 ]);
 C.defs('help', [
   { id: 'help.chapter', args: { ch: 'str' }, label: (c, a) => a.ch ? H.titleOf(String(a.ch)) : 'A CHAPTER',
@@ -179,7 +206,7 @@ C.defs('help', [
     icon: 'play', tip: 'Start this tutorial: follow the steps on screen',
     when: (c, a) => H.tuts.some(t => t.key === a.key),
     gen: (c, r) => H.tuts.length ? { key: H.tuts[Math.floor(r() * H.tuts.length)].key } : null,
-    run: (c, a) => { U.help.tut = String(a.key); U.help.step = 0; const t = H.tut(); if (t && t.page) Host.go(t.page); } },
+    run: (c, a) => { const t=H.tuts.find(t=>t.key===a.key); if (t) { draft=null; start(t); } } },
 ]);
 H.load();
 })();

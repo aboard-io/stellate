@@ -1,0 +1,102 @@
+tutorial("ROCK", {
+  page: "files",
+  about: "A POWER kit backbeat, a driven guitar, the bass on the root, chords that the tracks follow, a verse and a chorus, and a floppy to share. About twenty minutes.",
+  order: 40
+})
+
+watch("song.init", "On FILES, open the EMPTY SONG disk: eight tracks, 120 BPM, nothing written yet.", {
+  page: "files",
+  done: "The empty song is ready."
+})
+
+watch("song.bpm", "Set TEMPO on the top bar to 132.", {
+  args: {value: 132},
+  miss: "Set tempo to 132."
+})
+
+watch("track.select", "Choose DRUMS in the track list on the left.", {
+  page: "sound",
+  args: {t: 0},
+  focus: "trk.0",
+  miss: "Choose track 1."
+})
+
+watch("preset.load", "On SOUND, open KITS and pick POWER.", {
+  page: "sound",
+  args: {for: "kit"},
+  try: {name: "POWER"}
+})
+
+watch("drum.hit", "On NOTES, put a POWER KICK on steps 1 and 9, and one on 11 to push.", {
+  page: "notes",
+  try: {pad: 0, s: 0}
+})
+
+watch("drum.hit", "Put the POWER SNARE on steps 5 and 13 (the backbeat), and a POWER HAT on every other step.", {
+  page: "notes",
+  try: {pad: 1, s: 4}
+})
+
+watch("track.select", "Choose KEYS in the track list: it becomes the guitar.", {
+  page: "sound",
+  args: {t: 2},
+  focus: "trk.2",
+  miss: "Choose track 3."
+})
+
+watch("preset.load", "Open PRESET on SOUND and pick CUBE DRIVE GTR, under PLUCK.", {
+  page: "sound",
+  args: {for: "patch"},
+  try: {name: "CUBE DRIVE GTR"}
+})
+
+watch("note.add", "In NOTES, draw a power chord with E and the B above it. Try holding both for four steps.", {
+  page: "notes",
+  try: {notes: [{s: 0, n: 52, l: 4, v: 100}, {s: 0, n: 59, l: 4, v: 100}]},
+  focus: "roll.grid"
+})
+
+watch("go.chords", "Go to CHORDS. The song's chords live here, and the tracks follow them.", {
+})
+
+watch("prog.new", "Press A NEW SEQUENCE: I IV V I, the changes of a thousand rock songs.", {
+  page: "chords"
+})
+
+watch("track.select", "Choose BASS in the track list.", {
+  page: "sound",
+  args: {t: 1},
+  focus: "trk.1",
+  miss: "Choose track 2."
+})
+
+watch("preset.load", "Open PRESET on SOUND and pick FAT BASS.", {
+  page: "sound",
+  args: {for: "patch"},
+  try: {name: "FAT BASS"}
+})
+
+watch("note.add", "On NOTES, draw the bass on the root, two steps a note, right through the bar.", {
+  page: "notes",
+  try: {notes: [{s: 0, n: 40, l: 2, v: 100}]},
+  focus: "roll.grid"
+})
+
+watch("transport.play", "Press PLAY. Each track follows the chords as they change.", {
+})
+
+watch("section.add", "In ARRANGE, choose NEW SCENE. The patterns on your tracks now play together for another four bars.", {
+  page: "arrange"
+})
+
+watch("section.ghost", "Select the first section and press REPEAT. Both sections now share one scene.", {
+  page: "arrange",
+  try: {k: 0}
+})
+
+watch("mix.smart", "On MIX, press SMART MIX.", {
+  page: "mix"
+})
+
+watch("file.export", "Press EXPORT PNG on the song row: the song as a floppy disk picture you can share and open again.", {
+})

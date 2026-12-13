@@ -24,6 +24,7 @@ const named = (id, a) => {
 // the host the language is given: the commands as the page runs them (confirmed: the script is the answer), the song
 /** @type {Parameters<S88SplApi['run']>[1]} */
 const host = {
+  tutorial: t=>A.help.preview(t),
   song: () => M.song,
   suggest: id => P.nearby(id, C.all().map(c => c.id).filter(host.has)),
   has: id => !!C.get(id) && !/^(spl\.|menu\.|help\.|console\.)/.test(id), // (not SPL's own, a menu's or the manual's)
@@ -479,6 +480,7 @@ const SHIPPED = [
   { kind: 'examples', name: 'EXAMPLES', about: 'Short scripts that show one thing', files: A.splFiles.examples },
   { kind: 'panels', name: 'PANELS', about: 'Musical tools for selected notes or a whole pattern', files: A.splFiles.panels },
   { kind: 'lessons', name: 'LESSONS', about: 'The console\'s lessons, run whole', files: A.splFiles.lessons },
+  { kind: 'tutorials', name: 'TUTORIALS', about: 'Follow a guided task or edit its steps and run it again', files: A.splFiles.tutorials },
   { kind: 'courses', name: 'COURSES', about: 'The courses, run whole: their examples and model answers', files: A.splFiles.courses },
   { kind: 'studios', name: 'STUDIES', about: 'THE STUDIOS\' pieces, each from an empty machine', files: A.splFiles.studios },
   { kind: 'voices', name: 'VOICES', about: 'Build a playable waveform from the chip’s instructions', files: A.splFiles.voices },
@@ -536,6 +538,7 @@ A.splOpen = name => { const p = A.splFind(name); if (!p) return Promise.resolve(
     return { ok: true, path: p, src: U.spl.src }; }); };
 const SCRIPT = 6; // (DESIGN's SCRIPT tool: A.DESIGN_TOOLS)
 A.splOpenHint = (path, src) => {
+  if (path.startsWith('tutorials/')) return 'Run to try the tutorial. Each step waits for you to use the control.';
   if (path.startsWith('macros/')) return 'Edit the function, then Run to apply the call at the bottom.';
   const installed=installedPixel(path);
   if (installed) return 'Preview the '+installed.slot.label+' on channel '+(installed.ch+1)+'. Update keeps your changes.';
@@ -1223,6 +1226,7 @@ C.defs('global', [
   { id: 'spl.run', args: {}, label: 'RUN', icon: 'play', when: () => !!U.spl.src.trim(), whyNot: () => 'Write a script first', tip: 'Run the script',
     gen: () => ({}), run: () => A.splRun(U.spl.src).then(r => {
       if (!r.ok) return Host.say(r.line ? 'LINE ' + r.line + ': ' + r.error : r.error);
+      if (r.tutorial) return;
       const updated=A.backdropEdit();
       if (updated) return Host.say('Updated '+updated.scene.name);
       if (A.pixelPlan(U.spl.src)?.backdrop) return Host.say('Saved in Video Scenes');

@@ -57,7 +57,7 @@ function layout(ch, w) {
     para('Each study starts a new piece. Save & Start keeps your current song in Files. Choose Leave to switch back or keep playing your new piece.', 'dim'); gap();
     for (const [key, title, about] of LESSONS) { L.push({ t: 'tut', kind: 'lesson', s: title, key }); para(about, 'dim', 24); gap(); }
     L.push({ t: 'h', s: 'TUTORIALS' }); gap();
-    para('Follow the strip at the bottom. Click the page name there to find your next step. The arrow skips a step. The X ends the lesson and leaves your work open.', 'dim');
+    para('Follow the instruction at the bottom. Click the page name to find the control. Skip changes to Next when you finish a step. Close with X to keep working on your own.', 'dim');
     gap();
     if (!H.tuts.length) para('(The tutorials are still loading.)', 'dim');
     for (const t of H.tuts) { L.push({ t: 'tut', s: t.title + '  (' + t.steps.length + ' STEPS)', key: t.key }); para(t.about, 'dim', 24); gap(); }
@@ -183,11 +183,56 @@ function row(l, i, x, y, w, h, sel) {
 }
 
 // ======================================================================= the tutorial's line, in the status bar's place
+// The pointer is painted on the display, never dispatched as input.
+const arrow=['#','##','#o#','#oo#','#ooo#','#oooo#','#ooooo#','#oooooo#','#ooooooo#','#oooo#####','#oo#oo#','#o##oo#','##  #oo#','    #oo#','     ##'];
+/** @param {number} x @param {number} y @param {number} size */
+V.tutorialPointer=(x,y,size)=>{
+  arrow.forEach((row,j)=>{
+    for (let i=0;i<row.length;i++) if (row[i]!==' ')
+      G.fill(x+i*size,y+j*size,size,size,row[i]==='#'?'black':'amber');
+  });
+};
+// Locate the real control again after each page, scroll or zoom change.
+/** @param {number} y @param {number} w @param {number} top */
+V.tutorialFocus=(y,w,top)=>{
+  const t=H.tut(),s=H.step();
+  if (!t) return;
+  const ready=U.help.ready, color=ready?'plus':'amber';
+  const ids=s?.cmds || [s?.cmd];
+  const target=s && !K.dialog && !U.lo?.sheet && K.hits.find(h=>{
+    if (h.y<top || h.y+h.h>y+(top?4:0) || h.id.startsWith('tut.')) return false;
+    if (s.focus) return h.id===(top && s.focus==='roll.grid'?'lo.n.grid':s.focus);
+    return ids.some(cmd=>cmd && (h.cmd===cmd || h.cmds?.includes(cmd))) &&
+      Object.entries(s.args || {}).every(([k,v])=>h.args?.[k]==null || h.args[k]===v);
+  });
+  if (target) {
+    const {x,y:ty,w:tw}=target, h=Math.min(target.h,y-ty);
+    G.alpha(.7);
+    G.fill(0,top,w,ty-top,'black'); G.fill(0,ty,x,h,'black');
+    G.fill(x+tw,ty,w-x-tw,h,'black'); G.fill(0,ty+h,w,y-ty-h,'black');
+    G.alpha(1); G.frame(x,ty,tw,h,color);
+    const path=s?.pointer;
+    if (path && !ready && !K.drag) {
+      const elapsed=K.now()-(U.help.started ?? 0);
+      const t=Math.max(0,Math.min(1,(elapsed-600)/1400));
+      const [x0,y0,x1=x0,y1=y0]=path;
+      if (elapsed<3600) V.tutorialPointer(Math.round(x+tw*(x0+t*(x1-x0))),Math.round(ty+h*(y0+t*(y1-y0))),top?1:3);
+    }
+  }
+  const n=t.steps.length, height=top?4:9;
+  G.fill(0,y,w,height,'g5');
+  G.fill(0,y,Math.floor(w*(U.help.step+Number(!!ready))/n),height,'plus');
+  for (let i=1;i<n;i++) G.fill(Math.floor(i*w/n),y,1,height,'g2');
+};
 /** @param {number} y @param {number} w the status bar's top and width (18 high): true when a tutorial took it */
 V.tutorialStrip = (y, w) => {
   const t = H.tut(); if (!t) return false;
   const s = H.step(), n = t.steps.length, at = Math.min(U.help.step, n);
-  G.fill(0, y, w, 18, 'tip'); G.fill(0, y, w, 1, 'black');
+  const ready=!!U.help.ready;
+  y=580;
+  G.fill(0,y,w,60,'g2');
+  V.tutorialFocus(y,w,0);
+  y+=20;
   const count=(s?at+1:n)+'/'+n;
   const part=s?.part, page=s?.page;
   const action=part && H.partAction(part), args=part?{k:part.k,t:part.t}:{};
@@ -202,24 +247,26 @@ V.tutorialStrip = (y, w) => {
     restore:'Choose RESTORE on the second clip to see the reflection before the dissolve.',
     dissolve:'On the second clip, choose DISSOLVE again before dragging across the change.'
   })[clip.need];
-  if (back || (page && page!==U.page && C.get('go.'+page))) {
+  if (!ready && (back || (page && page!==U.page && C.get('go.'+page)))) {
     const label=back && part ? copy?'COPY NOTES':window.S88.song.tracks[part.t].name.slice(0,8)+' · '+(part.k+1) : V.page(page || '')?.name;
     if (back && part) text=copy?'These notes are shared again. Choose COPY NOTES to change just section '+(part.k+1)+'.':
       'Open '+label+' to work on the pattern in section '+(part.k+1)+'.';
-    K.button('tut.go',4,y+2,116,14,{cmd:back?action:'go.'+page,args:back?args:{},
+    K.button('tut.go',4,y,116,30,{cmd:back?action:'go.'+page,args:back?args:{},
       label,icon:back?(copy?'dup':'pPattern'):V.page(page || '')?.icon,font:'small',primary:true,
       tip:back?text:'Go to '+label+' for this step'});
-    K.label('tut.count',124,y+9,48,count,'select','small','center');
+    K.label('tut.count',124,y+15,48,count,'white','small','center');
   } else {
-    G.icon('mHELP', 6, y + 3, 'ink', null, 12);
-    K.elide('tut.where', 22, y + 9, 150, t.title+' '+count, 'select', 'small');
+    G.icon('mHELP', 6, y + 8, 'white', null, 12);
+    K.elide('tut.where', 22, y + 15, 150, t.title+' '+count, 'white', 'small');
   }
-  const bw = s ? 24 : 66, bx = w - 28;
-  K.button('tut.stop', bx, y + 2, 24, 14, { cmd: 'tutorial.stop', label: '', icon: 'windowClose', tip: s ? 'End tutorial' : 'Close tutorial' });
-  if (s) K.button('tut.skip', bx - 4 - bw, y + 2, bw, 14, { cmd: 'tutorial.skip', label: '', icon: 'studyNext', tip: 'Skip this step' });
-  else K.button('tut.save', bx - 4 - bw, y + 2, bw, 14, { cmd: 'file.saveAs', args: { checkName: true }, label: 'SAVE AS', icon: null, font: 'small', primary: true });
+  const bw = 78, bx = w - 38;
+  K.button('tut.stop', bx, y, 32, 30, { cmd: 'tutorial.stop', label: '', icon: 'windowClose', tip: s ? 'End tutorial' : 'Close tutorial' });
+  if (s) K.button('tut.skip', bx - 4 - bw, y, bw, 30, { cmd: 'tutorial.skip', label:ready?'NEXT':'SKIP', icon:null, primary:ready });
+  else K.button('tut.save', bx - 4 - bw, y, bw, 30, { cmd: 'file.saveAs', args: { checkName: true }, label: 'SAVE AS', icon: null, font: 'small', primary: true });
   const tx = 176, tw = bx - 4 - bw - 8 - tx;
-  K.elide('tut.step', tx, y + 9, tw, text, 'ink', 'ui');
+  const lines=G.wrap(ready?(s?.done || 'Done. Choose Next when you are ready.'):(U.help.mistake?U.help.mistake+' ':'')+text,tw,'ui');
+  K.elide('tut.step',tx,y+(lines.length>1?7:15),tw,lines[0],ready?'plus':U.help.mistake?'amber':'white','ui');
+  if (lines.length>1) K.elide('tut.more',tx,y+23,tw,lines.slice(1).join(' '),'white','ui');
   return true;
 };
 })();

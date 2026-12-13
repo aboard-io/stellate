@@ -1,0 +1,94 @@
+tutorial("ACID HOUSE", {
+  page: "files",
+  about: "Four on the floor from the CLUB kit, an acid line that squelches and slides, SMART MIX, and a song on the disk. About fifteen minutes.",
+  order: 30
+})
+
+watch("song.init", "On FILES, open the EMPTY SONG disk: eight tracks, 120 BPM, nothing written yet.", {
+  page: "files",
+  done: "The empty song is ready."
+})
+
+watch("song.bpm", "Set TEMPO on the top bar to 124: drag it up, or double-click it and type 124.", {
+  args: {value: 124},
+  miss: "Set tempo to 124."
+})
+
+watch("track.select", "Choose DRUMS in the track list on the left.", {
+  page: "sound",
+  args: {t: 0},
+  focus: "trk.0",
+  miss: "Choose track 1."
+})
+
+watch("preset.load", "On SOUND, open KITS at the top of the page and pick CLUB.", {
+  page: "sound",
+  args: {for: "kit"},
+  try: {name: "CLUB"}
+})
+
+watch("drum.hit", "On NOTES, click step 1 of the CLUB KICK row, then steps 5, 9 and 13: four on the floor.", {
+  page: "notes",
+  try: {pad: 0, s: 0}
+})
+
+watch("drum.hit", "Put a CLUB CLAP on steps 5 and 13, and a CLUB HAT on the offbeats: steps 3, 7, 11 and 15.", {
+  page: "notes",
+  try: {pad: 2, s: 4}
+})
+
+watch("transport.play", "Press PLAY on the top bar. The pattern goes round; leave it playing while you work.", {
+})
+
+watch("track.select", "Choose BASS in the track list.", {
+  page: "sound",
+  args: {t: 1},
+  focus: "trk.1",
+  miss: "Choose track 2."
+})
+
+watch("track.mode", "On SOUND, set the track kind to MONO: one note at a time, as an acid bass plays.", {
+  page: "sound",
+  args: {v: 1}
+})
+
+watch("preset.load", "Open PRESET at the top of SOUND and pick ACID BOX, under BASS.", {
+  page: "sound",
+  args: {for: "patch"},
+  try: {name: "ACID BOX"}
+})
+
+watch("notes.view", "On NOTES, set VIEW to STEPS: a row of sixteen steps, as on the acid boxes themselves.", {
+  page: "notes",
+  args: {v: 1}
+})
+
+watch("step.gate", "Click a step's GATE to play it. Give the bar six or seven notes, and leave gaps.", {
+  page: "notes",
+  try: {s: 0}
+})
+
+watch("step.pitch", "Drag a step's note up or down to change it. Stay low: it is the bass.", {
+  page: "notes",
+  try: {s: 0, n: 38}
+})
+
+watch("step.slide", "Turn on SLIDE on a step or two: the note glides into it. ACCENT on a step makes it bite.", {
+  page: "notes",
+  try: {s: 0}
+})
+
+watch("go.mix", "Go to MIX: every track has its strip, with its level, pan and sends.", {
+})
+
+watch("mix.smart", "Press SMART MIX. It sets each track's level, pan, EQ and sends by what the track plays.", {
+  page: "mix"
+})
+
+watch("section.append", "In ARRANGE, choose ADD beside SCENES. Pick the opening scene to hear your loop for four more bars.", {
+  page: "arrange",
+  try: {i: 0}
+})
+
+watch("file.save", "Press SAVE. Your first acid track is in the disk box on FILES.", {
+})

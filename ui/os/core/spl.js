@@ -763,6 +763,13 @@
     let pr = PARSED.get(src); if (!pr) { pr = parse(src); if (PARSED.size >= 256) PARSED.clear(); PARSED.set(src, pr); }
     const out = /** @type {string[]} */ ([]);
     if (!pr.ok) return { ok: false, error: pr.error, line: pr.line, out, cmds: 0, steps: 0 };
+    const lesson=tutorial(pr,'draft',host.has);
+    if (lesson) {
+      if (!lesson.ok) return {...lesson,out,cmds:0,steps:0};
+      if (!host.tutorial) return {ok:false,error:'Open the tutorial in Stellate.',line:1,out,cmds:0,steps:0};
+      host.tutorial(lesson.value);
+      return {ok:true,tutorial:true,out:[lesson.value.title],cmds:0,steps:0};
+    }
     /** @type {Record<string, any>} */ const defs = sess ? sess.defs : Object.create(null);
     // the libraries: each one's functions, and the ones it uses (a name the script makes again is the script's)
     /** @type {Set<string>} */ const loaded = sess ? sess.loaded : new Set();
@@ -939,6 +946,60 @@
     return hint ? 'NO ' + m[1] + ' ' + m[2] + '. Did you mean ' + hint + '?' : message;
   }
 
+  // Read a whole tutorial before starting it. No watched command, sample
+  // argument or other line of contributed code runs while reading the file.
+  /** @type {S88SplApi['tutorial']} */
+  function tutorial(p,key='draft',has) {
+    const prog=p.prog || [];
+    if (prog[0]?.e?.f!=='tutorial' || prog[0].k!=='expr' || p.defs?.tutorial) return null;
+    let line=prog[0].line;
+    /** @param {any} e @returns {any} */
+    function literal(e) {
+      if (e.k==='lit') return e.v;
+      if (e.k==='neg' && e.a.k==='lit' && typeof e.a.v==='number') return -e.a.v;
+      if (e.k==='list') return e.items.map(literal);
+      if (e.k==='map') return Object.fromEntries(e.kv.map(([k,v])=>[k,literal(v)]));
+      throw spErr(line,'Use a literal value in a tutorial.');
+    }
+    const header='page about chapters finish order';
+    const fields='page touch pointer focus miss done args try part guide bar clipBar trimFrom midFade clipState painting clipTool';
+    const string=(/** @type {any} */ v)=>typeof v==='string' && !!v.trim();
+    const map=(/** @type {any} */ v)=>v && typeof v==='object' && !Array.isArray(v);
+    /** @type {HelpStep[]} */
+    const steps=[];
+    let title='',options;
+    try {
+      if (p.uses?.length || Object.keys(p.defs || {}).length) throw spErr(line,'Keep only tutorial and watch calls in this file.');
+      for (const [i,s] of prog.entries()) {
+        line=s.line;
+        const name=i?'watch':'tutorial';
+        if (s.k!=='expr' || s.e.f!==name || s.e.args.length<(i?2:1) || s.e.args.length>(i?3:2))
+          throw spErr(line,'Expected '+name+' here.');
+        const args=s.e.args.map(literal), id=args[0], opts=args[i?2:1] ?? {};
+        if (!string(id) || !map(opts)) throw spErr(line,'Give '+name+' a name and an options map.');
+        for (const [k,v] of Object.entries(opts)) {
+          if (!(i?fields:header).split(' ').includes(k)) throw spErr(line,'Unknown '+name+' option '+k);
+          const valid=k==='pointer'?Array.isArray(v) && [2,4].includes(v.length) && v.every(n=>Number.isFinite(n) && n>=0 && n<=1)
+            : ['args','try','part'].includes(k)?map(v)
+            : ['touch','chapters'].includes(k)?Array.isArray(v) && v.every(string) && (k!=='touch' || v.length===2)
+            : ['order','bar','clipBar','trimFrom'].includes(k)?Number.isInteger(v)
+            : ['painting','midFade'].includes(k)?typeof v==='boolean':string(v);
+          if (!valid) throw spErr(line,'Check the value of '+k);
+        }
+        if (!i) { title=id; options=opts; continue; }
+        if (!string(args[1])) throw spErr(line,'Write an instruction for '+id);
+        if (has && !has(id)) throw spErr(line,'Unknown command '+id);
+        if (opts.part && (![opts.part.k,opts.part.t].every(n=>Number.isInteger(n) && n>=0)))
+          throw spErr(line,'Give part a section k and a track t.');
+        steps.push({...opts,cmd:id,text:args[1]});
+      }
+      if (!steps.length) throw spErr(line,'Add a watch step.');
+      return {ok:true,value:{about:'',...options,key,title,steps}};
+    } catch (e) {
+      return {ok:false,line,error:e instanceof Error?e.message:String(e)};
+    }
+  }
+
   // Read a literal transition without running the script. Shared by the live
   // diagram and factory compiler. General SPL expressions still run normally.
   /** @param {ReturnType<S88SplApi['parse']>} p */
@@ -979,5 +1040,5 @@
     return info;
   }
 
-  window.S88Spl = { scope, nextIndent, nearby, metadata, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  window.S88Spl = { scope, nextIndent, nearby, metadata, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
 })();

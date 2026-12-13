@@ -108,6 +108,32 @@ module.exports = (H, assert) => {
     const all = Object.keys(window.S88G.ICONS).filter(n => !named.has(n));
     assert.deepStrictEqual(all, [], 'icons with no entry (each drawing\'s is:, tools/icons/src; node tools/make_icons.mjs)');
   };
+  T['help: SPL tutorial drafts watch actions without performing them and reject a bad step before opening'] = async () => {
+    await ready();
+    const before=V.clone(M.song), original=U.track, library=A.help.tuts;
+    const src=['tutorial("Test", {page:"notes"})',
+      'watch("track.select", "Choose the first track.", {args:{t:0}, miss:"Try the first row.", done:"First row selected.", focus:"trk.0"})'].join('\n');
+    try {
+      const bad=src+'\nsong.init';
+      assert.strictEqual(A.splInspect(bad).line,3);
+      assert(!(await A.splRun(bad)).ok && !A.help.tut());
+      assert.strictEqual(A.splInspect(src.replace('track.select','track.typo')).line,2);
+      assert.strictEqual(A.splInspect(src.replace('miss:', 'oops:')).line,2);
+      assert.strictEqual(A.splInspect(src.replace('miss:', 'pointer:[2,0], miss:')).line,2);
+      const r=await A.splRun(src); H.frames(2);
+      assert(r.ok && r.cmds===0 && !U.help.ready && A.help.tut().title==='Test',r.error);
+      assert.strictEqual(U.track,original);
+      assert(r.tutorial && A.help.tuts===library);
+      C.exec('track.select',{t:1}); H.frames(2);
+      assert(!U.help.ready && H.texts.some(t=>t.s.includes('Try the first row.')));
+      C.exec('track.select',{t:0}); H.frames(2);
+      assert(U.help.ready && H.texts.some(t=>t.s.includes('First row selected.')));
+      H.clickId('tut.skip'); H.frames(2);
+      assert(!A.help.step());
+      assert.deepStrictEqual(M.song,before);
+    } finally { C.exec('tutorial.stop'); C.exec('track.select',{t:original}); H.frames(2); }
+  };
+
   T['help: The Return follows the intended pattern through a detour and Undo'] = async () => {
     await ready();
     const original=V.clone(M.song);
@@ -124,6 +150,8 @@ module.exports = (H, assert) => {
         }
         if (s.guide) assert(H.texts.some(x=>x.s===s.guide),s.guide);
         await C.exec(s.cmd,{...s.try,...s.args},{confirmed:true}); H.frames(2);
+        assert(U.help.ready && U.help.step===i && H.texts.some(t=>t.s==='NEXT'));
+        H.clickId('tut.skip'); H.frames(1);
         assert.strictEqual(U.help.step,i+1);
       }
       const s=A.help.step();
@@ -136,6 +164,7 @@ module.exports = (H, assert) => {
       const copy=V.clone(M.song);
       C.exec('cell.editNotes',{k:0,t:2}); H.frames(2);
       C.exec('note.add',s.try); H.frames(2);
+      assert(!U.help.ready && U.help.mistake);
       assert.strictEqual(U.help.step,last,'a note in the opening does not finish the return');
       V.undo(); H.frames(2);
       assert.deepStrictEqual(M.song,copy);
@@ -145,6 +174,8 @@ module.exports = (H, assert) => {
       assert.strictEqual(A.help.partAction(s.part),null);
       assert.deepStrictEqual(M.song,copy,'returning to the pattern leaves the song unchanged');
       C.exec('note.add',s.try); H.frames(2);
+      assert(U.help.ready);
+      H.clickId('tut.skip'); H.frames(1);
       assert.strictEqual(U.help.step,last+1);
     } finally { C.exec('tutorial.stop'); C.exec('transport.stop'); V.setSong(original); H.frames(2); }
   };
@@ -178,6 +209,8 @@ module.exports = (H, assert) => {
         assert.ok(C.when(id, args), t.key + ' step ' + (i + 1) + ' (' + s.text + '): ' + id + ' cannot run now');
         const r = C.exec(id, args, { confirmed: true }); if (r && typeof r.then === 'function') await r; H.frames(1);
         lints(t.key + ' step ' + (i + 1));
+        assert(U.help.ready && U.help.step===i,t.key+' step '+(i+1));
+        H.clickId('tut.skip'); H.frames(1);
       }
       assert.strictEqual(A.help.step(), null, t.key + ': every step done');
       if (t.key==='mirror') {

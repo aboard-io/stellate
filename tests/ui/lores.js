@@ -23,7 +23,7 @@ module.exports = (H, assert) => {
   T['lo-res: One Picture follows the second clip by touch through Mirror, bypass and a dissolve'] = () => lores(async () => {
     const original=V.clone(M.song), help=window.S88App.help, vid=V.vid, ui={...vid.ui()};
     const guide=()=>tapId('lo.t.step');
-    const at=n=>{ H.frames(2); assert.strictEqual(U.help.step,n); };
+    const at=n=>{ H.frames(2); if (U.help.ready) tapId('lo.t.next'); assert.strictEqual(U.help.step,n); };
     const seek=step=>{const h=hit('lo.seq.ruler');tap(h.x+(step+.5)*h.w/128,h.y+12);};
     try {
       vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
@@ -36,9 +36,9 @@ module.exports = (H, assert) => {
       guide(); const h=hit('paint.canvas');
       drag(h,h.x+10,h.y+10,h.x+50,h.y+65); at(3);
       tapId('lo.vd.views'); row('PICTURE'); at(3);
-      guide(); at(4); tapId('lo.seq.layer0'); tapId('lo.seq.solo'); at(6);
-      seek(0); guide(); row('PAINT 1'); at(8);
-      seek(32); guide(); row('PAINT 1'); at(10);
+      guide(); at(4); tapId('lo.seq.layer0'); at(5); tapId('lo.seq.solo'); at(6);
+      seek(0); at(7); guide(); row('PAINT 1'); at(8);
+      seek(32); at(9); guide(); row('PAINT 1'); at(10);
       seek(0); tapId('lo.seq.mangle'); row('MIRROR'); tapId('lo.trial.apply'); at(10);
       tapId('lo.t.undo'); at(10);
       guide();
@@ -76,7 +76,8 @@ module.exports = (H, assert) => {
   T['lo-res: The Return by touch, from Help through the ending and Save As'] = () => lores(async () => {
     const original=V.clone(M.song), help=window.S88App.help;
     await help.load();
-    const step=()=>tapId('lo.t.step');
+    const next=()=>{H.frames(1); assert(U.help.ready && H.texts.some(t=>t.s==='NEXT'),'ready at '+U.help.step); tapId('lo.t.next');};
+    const step=()=>{ if (U.help.ready) next(); tapId('lo.t.step'); };
     const draw=pos=>{
       step();
       const h=hit('lo.n.grid');
@@ -88,22 +89,22 @@ module.exports = (H, assert) => {
       tapId(K.hits.find(h=>h.cmd==='tutorial.start').id);
       step(); tapId('lo.fl.d.0');
       if (K.dialog) tapId('dlg.b1');
-      H.frames(2); assert.strictEqual(U.help.step,1);
+      H.frames(2); next(); assert.strictEqual(U.help.step,1);
       step(); row('3 KEYS'); draw(.08);
       step(); row('4 PAD'); draw(.52);
-      assert.strictEqual(U.help.step,5);
+      next(); assert.strictEqual(U.help.step,5);
       step(); tapId('lo.ar.g0'); tapId('lo.np.2'); tapId('lo.np.OK');
       step(); tapId('lo.ar.copy');
       step(); row('REST');
       step(); row('LOOP');
-      assert.strictEqual(U.help.step,9);
+      next(); assert.strictEqual(U.help.step,9);
       step(); tapId('lo.t.stop');
       step(); row('COPY NOTES');
-      assert.strictEqual(U.help.step,11);
+      next(); assert.strictEqual(U.help.step,11);
       tapId('lo.t.undo'); assert.strictEqual(help.partAction(help.step().part),'cell.copyNotes');
-      draw(.88); assert.strictEqual(U.help.step,12);
+      draw(.88); next(); assert.strictEqual(U.help.step,12);
       step(); tapId('lo.t.stop');
-      assert.strictEqual(U.help.step,13);
+      next(); assert.strictEqual(U.help.step,13);
       step(); assert(K.dialog && K.edit); tapId('lo.kb.cancel');
       tapId('lo.t.end'); assert(!help.tut()); assert(H.hit('lo.t.bpm'));
       assert.deepStrictEqual([...K.lint.keys(),...K.cmdless],[]);

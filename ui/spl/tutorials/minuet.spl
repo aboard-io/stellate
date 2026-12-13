@@ -1,0 +1,109 @@
+tutorial("MINUET", {
+  page: "files",
+  about: "A classical dance in three: a harpsichord tune in G, strings under it, a cello bass, no drums. About fifteen minutes.",
+  order: 50
+})
+
+watch("song.init", "On FILES, open the EMPTY SONG disk: eight tracks, 120 BPM, nothing written yet.", {
+  page: "files",
+  done: "The empty song is ready."
+})
+
+watch("song.bpm", "Set TEMPO to 96: a minuet walks, it does not run.", {
+  args: {value: 96},
+  miss: "Set tempo to 96."
+})
+
+watch("song.key", "Set KEY on the top bar to G.", {
+  args: {value: 7},
+  miss: "Choose G."
+})
+
+watch("song.scale", "Set SCALE to MAJOR.", {
+})
+
+watch("track.select", "Choose KEYS in the track list: it will be the harpsichord.", {
+  page: "sound",
+  args: {t: 2},
+  focus: "trk.2",
+  miss: "Choose track 3."
+})
+
+watch("preset.load", "Open PRESET on SOUND and pick HARPSICHORD, under KEYS.", {
+  page: "sound",
+  args: {for: "patch"},
+  try: {name: "HARPSICHORD"}
+})
+
+watch("pattern.len", "On NOTES, set STEPS to 12: three beats of four steps. A minuet is in three.", {
+  page: "notes",
+  args: {value: 12},
+  miss: "Use 12 steps for three beats."
+})
+
+watch("note.add", "Draw the tune: a G on the first beat, then a B and a D, each a beat (four steps) long.", {
+  page: "notes",
+  try: {notes: [{s: 0, n: 67, l: 4, v: 90}]},
+  focus: "roll.grid"
+})
+
+watch("track.select", "Choose PAD in the track list: it will be the strings.", {
+  page: "sound",
+  args: {t: 3},
+  focus: "trk.3",
+  miss: "Choose track 4."
+})
+
+watch("preset.load", "Open PRESET on SOUND and pick STRING SECTION, under STRINGS.", {
+  page: "sound",
+  args: {for: "patch"},
+  try: {name: "STRING SECTION"}
+})
+
+watch("pattern.len", "On NOTES, set STEPS to 12 here too, so the strings play in three.", {
+  page: "notes",
+  args: {value: 12},
+  miss: "Use 12 steps for three beats."
+})
+
+watch("note.add", "Hold a G under the bar: press at step 1 and drag to the end, one note twelve steps long.", {
+  page: "notes",
+  try: {notes: [{s: 0, n: 55, l: 12, v: 80}]},
+  focus: "roll.grid"
+})
+
+watch("track.select", "Choose BASS in the track list: it will be the cello.", {
+  page: "sound",
+  args: {t: 1},
+  focus: "trk.1",
+  miss: "Choose track 2."
+})
+
+watch("preset.load", "Open PRESET on SOUND and pick CELLO, under STRINGS.", {
+  page: "sound",
+  args: {for: "patch"},
+  try: {name: "CELLO"}
+})
+
+watch("pattern.len", "On NOTES, set STEPS to 12 for the cello too.", {
+  page: "notes",
+  args: {value: 12},
+  miss: "Use 12 steps for three beats."
+})
+
+watch("note.add", "Draw a low G on each beat: three notes, four steps each.", {
+  page: "notes",
+  try: {notes: [{s: 0, n: 43, l: 4, v: 90}]},
+  focus: "roll.grid"
+})
+
+watch("transport.play", "Press PLAY. Three tracks, in three, in G.", {
+})
+
+watch("section.append", "In ARRANGE, choose ADD beside SCENES and pick the opening scene. Hear the dance begin again.", {
+  page: "arrange",
+  try: {i: 0}
+})
+
+watch("file.save", "Press SAVE. Your minuet is in the disk box on FILES.", {
+})

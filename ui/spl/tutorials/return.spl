@@ -1,0 +1,106 @@
+tutorial("THE RETURN", {
+  page: "files",
+  about: "Make three sections from two notes. Let one voice fall silent, then bring it back with a different ending.",
+  chapters: ["arrange", "notes"],
+  finish: "Listen for the new ending. Save this version, then try a shorter middle.",
+  order: 10
+})
+
+watch("song.init", "Save any work you want to keep. In FILES, open EMPTY SONG. Its first scene is LOOP.", {
+  touch: ["EMPTY SONG", "Save your work first."],
+  page: "files",
+  pointer: [0.7, 0.45],
+  done: "The empty song is ready."
+})
+
+watch("track.select", "In NOTES, select KEYS. Give the piece a high voice.", {
+  touch: ["PICK KEYS", "Start with a high voice."],
+  page: "notes",
+  args: {t: 2},
+  focus: "trk.2",
+  miss: "Choose track 3."
+})
+
+watch("note.add", "Draw a short note near the start of the grid. This is your first pattern.", {
+  touch: ["DRAW IN KEYS", "Tap near the start."],
+  page: "notes",
+  try: {notes: [{s: 0, n: 67, l: 3, v: 100}]},
+  part: {k: 0, t: 2},
+  focus: "roll.grid"
+})
+
+watch("track.select", "Select PAD. Give the first voice someone to answer it.", {
+  touch: ["PICK PAD", "Give KEYS an answer."],
+  page: "notes",
+  args: {t: 3},
+  focus: "trk.3",
+  miss: "Choose track 4."
+})
+
+watch("note.add", "Draw a lower note halfway across the grid. Leave a little silence after it.", {
+  touch: ["DRAW IN PAD", "Tap lower, halfway in."],
+  page: "notes",
+  try: {notes: [{s: 8, n: 60, l: 4, v: 100}]},
+  part: {k: 0, t: 3},
+  focus: "roll.grid"
+})
+
+watch("section.bars", "In ARRANGE, set BARS to 2. How many times will each pattern play?", {
+  touch: ["OPEN SONG", "Tap BARS. Set it to 2."],
+  page: "arrange",
+  args: {k: 0, bars: 2},
+  guide: "Read down LOOP. KEYS and PAD play together. Each pattern lasts one bar.",
+  miss: "Set section 1 to 2 bars."
+})
+
+watch("section.copy", "Choose COPY SCENE. Listen for what stays the same as the second section begins.", {
+  touch: ["OPEN SONG", "Tap COPY for a new scene."],
+  page: "arrange",
+  args: {k: 0},
+  guide: "A copy can choose different patterns. For now it plays the same two voices."
+})
+
+watch("cell.set", "Click the outlined KEYS cell in section 2. Choose REST.", {
+  touch: ["SECTION 2 KEYS", "REST leaves PAD alone."],
+  page: "arrange",
+  args: {k: 1, t: 2, p: -1},
+  guide: "Follow the KEYS row across. Resting here leaves PAD alone in the middle.",
+  miss: "Rest the Keys part."
+})
+
+watch("section.append", "Click ADD beside SCENES. Pick LOOP to bring back both voices.", {
+  touch: ["REUSE A SCENE", "LOOP brings KEYS back."],
+  page: "arrange",
+  args: {i: 0},
+  guide: "Add the opening scene again. The two sections will share its pattern choices."
+})
+
+watch("section.launch", "Click the first LOOP heading. Listen for the high voice to disappear and come back.", {
+  touch: ["PLAY FROM LOOP", "Hear KEYS go and return."],
+  page: "arrange",
+  args: {k: 0},
+  guide: "The outlined scene at the end shares the opening. Look for the gap on KEYS."
+})
+
+watch("cell.copyNotes", "Click the outlined KEYS cell in section 3. Choose COPY NOTES.", {
+  touch: ["SECTION 3 KEYS", "Pick COPY NOTES."],
+  page: "arrange",
+  args: {k: 2, t: 2},
+  guide: "Editing the shared pattern changes both ends. Copy its notes to change just the return.",
+  done: "The ending has its own notes. Changes here leave the opening alone."
+})
+
+watch("note.add", "In NOTES, add one note near the end of the KEYS copy. Listen for it on each pass.", {
+  touch: ["DRAW IN KEYS", "Add a note near the end."],
+  page: "notes",
+  try: {notes: [{s: 14, n: 62, l: 2, v: 90}]},
+  part: {k: 2, t: 2, separate: true},
+  focus: "roll.grid"
+})
+
+watch("section.launch", "Click the first LOOP again. Does the new note make the return feel final?", {
+  touch: ["PLAY FROM LOOP", "Did the ending change?"],
+  page: "arrange",
+  args: {k: 0},
+  guide: "Follow KEYS from left to right. Find the opening, the rest and the new ending."
+})

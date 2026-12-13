@@ -298,9 +298,9 @@
    "title": "Take the counterpoint course",
    "steps": [
     "Open the console with the ` key and type course counterpoint (in LO-RES: MORE, then COURSES).",
-    "Read the card. HEAR plays the example, SHOW puts it on NOTES.",
-    "Write your line on the LINE track and press CHECK. Mend what is marked, CHECK again, then NEXT.",
-    "Stuck? Read the TRY line under a mark and press TRY THE MEND, or NEW CANTUS for another tune. Next visit, RESUME takes you back."
+    "Follow the pointer. Each number tells you how far apart the two pitches are. HEAR plays the example.",
+    "Choose WRITE and draw the oboe above the cello. Follow the highlighted note. Choose NEXT when the bar fills.",
+    "Choose CHECK for details. MOVE NOTE applies a suggested change. CARD opens the lesson and its map."
    ]
   }
  ]

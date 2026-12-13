@@ -161,7 +161,9 @@ function transport() {
   G.fill(0, 0, W, TOP - 1, 'face'); G.fill(0, 0, W, 1, 'faceHi'); G.fill(0, TOP - 1, W, 1, 'black');
   const y = 1, h = 26, f = K.flow(2, y, 2), T = M.transport || {}, st = V.chart();
   LO.btn('lo.t.play', f.take(30), y, 30, h, { cmd: 'transport.play', solidOn: true, label: '', col: 'play', ink: 'ink' });
-  if (LO.tutorial(66, y, W - 132, h)) {
+  if (!lo().sheet && LO.tutorial(2,TABY,W-64,h)) {
+    V.tutorialFocus(TABY-4,W,TOP);
+    if (window.S88App.help.step()) LO.btn('lo.t.next',W-60,TABY,58,h,{cmd:'tutorial.skip',label:U.help.ready?'NEXT':'SKIP',icon:null,primary:!!U.help.ready});
     LO.btn('lo.t.stop', 34, y, 30, h, { cmd: 'transport.stop', label: '' });
     LO.btn('lo.t.undo', W - 64, y, 30, h, { cmd: 'edit.undo', label: '' });
     LO.btn('lo.t.end', W - 32, y, 30, h, { cmd: 'tutorial.stop', label: '', icon: 'windowClose' });
@@ -395,7 +397,8 @@ LO.frame = () => {
       const h0 = K.hits.length;
       try { page.draw(R, page); } finally { G.unclip(); }
       boundsLint(h0, R);
-      tabBar();
+      if (!window.S88App.help.tut()?.steps.every(s=>s.touch)) tabBar();
+      else G.fill(0,TABY,W,H-TABY,'g2');
     }
   } catch (err) { G.text(8, 60, 'ERROR: ' + /** @type {Error} */ (err).message, 'rec', 'small'); V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   try { transport(); } catch (err) { V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); }

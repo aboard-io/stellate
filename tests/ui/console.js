@@ -279,7 +279,7 @@ module.exports = (H, assert) => {
       const tap=id=>{ const [x,y]=H.center(H.hit(id)); H.down(x,y,touch); H.up(x,y,touch); H.frames(2); };
       assert(!H.hit('lo.kb.bg'), 'no desktop keyboard over the touch links');
       tap('lo.con.link1');
-      assert(await H.until(()=>A.course()?.at===0 && U.course.open),said().join('|'));
+      assert(await H.until(()=>A.course()?.at===0 && U.course.shown==="example"),said().join('|'));
       assert.strictEqual(A.course().name,'counterpoint');
       assert.strictEqual(disk.get('TWO VOICES'),'untouched');
       C.exec('course.stop'); C.exec('view.lores',{on:0});
