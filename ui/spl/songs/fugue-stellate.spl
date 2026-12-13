@@ -12,6 +12,16 @@ song.key value=2
 song.scale value="MINOR"
 preset.load for="fx" slot=0 name="SMALL HALL"
 preset.load for="fx" slot=2 name="LONG HALL"
+# (slot B an eighth-dotted echo, the empty song's as it was when this was written: the empty song's chain has since
+# put its echo first, and the halls above would leave its ENSEMBLE here)
+fx.type k=1 value=5
+fx.param k=1 j=0 value=50
+fx.param k=1 j=1 value=40
+fx.param k=1 j=2 value=50
+fx.param k=1 j=3 value=20
+fx.ret k=1 value=60
+fx.sync k=1
+fx.div k=1 value=3
 let voices = [[2, "FM6 HARPSI", "HARPSICHORD"], [5, "CUBE VIOLIN", "VIOLIN"], [3, "CHURCH ORGAN", "ORGAN"], [1, "CUBE CELLO", "CELLO"]]
 let order = []
 for v in voices
