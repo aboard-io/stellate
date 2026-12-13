@@ -419,7 +419,7 @@ interface S88AppApi {
   lossMachine(k:number): {panel:string; title:string; button:string; colour:string; hint:string; detail:string};
   lossControls(k:number): typeof window.S88App.lossPanels[string];
   lossPanels: Record<string, {key:keyof LossRoute; tip:string; machines?:ReturnType<typeof window.S88App.lossMachine>[]; label:string; initial:number; values:number[]; options:string[]}[]>;
-  splBackdrops:{preset?:number;file:string;name:string;gen:string;speed:number;knobs:number[]}[];
+  splBackdrops:{seed?:number;preset?:number;file:string;name:string;gen:string;speed:number;knobs:number[]}[];
   clipTools: {name:string; args:CommandArgs; controls?:{key:string;label:string;min:number;max:number;initial:number;options?:string[]}[]}[];
   splFiles: Record<string, string[]>;
   wipePath(id:number):string;
@@ -436,6 +436,7 @@ interface S88AppApi {
   splOpen(name: string): Promise<{ ok: boolean, path: string, src: string }>;
   pixelPlan(src:string):PixelPlan|null;
   pixelLink(ch:number,key:string):{name:string;label:string}|null;
+  backdropEdit():{path:string;index:number;scene:VidGenerator;links:{ch:number;bar:number}[]}|null;
   pixelEdit():{ch:number;copy:boolean}|null;
   pixelDraft():PixelDraft|null;
   pictureScript(src:string):boolean;

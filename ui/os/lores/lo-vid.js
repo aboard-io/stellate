@@ -278,8 +278,10 @@ function cuesRows() {
       const change=btn('lo.sheet',{kind:'videoScenes',k},chosen?'CHANGE SCENE':'SCENE   '+(scene?.label || 'LAYER DEFAULT'),
         scene?.icon || 'pVid',{leads:['vid.place']});
       if (chosen) {
+        const edit=V.backdropButton(q.generator??-1);
         rows.push({row:[change,{label:chosen.gen,col:'g5',w:80}]},
           {row:[{label:'RENAME',col:'g5',w:56},field('vid.generatorName',{generator:q.generator},24)]});
+        if (edit) rows.push({btn:edit});
       } else rows.push(change);
       if (vid.joinLimit(M.song,q)) rows.push(pick('vid.join',a,'SPLICE'));
       if (C.can('vid.independent',a)) {
@@ -506,8 +508,12 @@ function soloScene(b,scene) {
         icon:d<0?'left':'right',label:'',tip:'Preview '+item.label});
     }
   }
-  else if (saved) LO.btn('lo.try.copy',x,y+81,w-30,26,{cmd:'vid.layer',args:{...source,ch},icon:null,
-    label:(saved?.variation?'COPY BASE ':'SET LAYER ')+(ch+1)});
+  else if (saved) {
+    const edit=V.backdropButton(scene.generator??-1);
+    if (edit) LO.btn('lo.try.script',x,y+81,w-60,26,{...edit,label:'EDIT'});
+    LO.btn('lo.try.copy',edit?x+w-58:x,y+81,edit?28:w-30,26,{cmd:'vid.layer',args:{...source,ch},icon:edit?'dup':null,
+      label:edit?'':(saved.variation?'COPY BASE ':'SET LAYER ')+(ch+1)});
+  }
   else {
     const slot=scene.slot??-1, index=A.motion.slotScene(M.song,slot);
     LO.btn('lo.try.edit',x,y+81,w-30,26,{cmd:'lo.view',args:{page:'vid',v:index<0?'paint':'motion'},

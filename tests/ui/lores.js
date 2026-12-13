@@ -752,6 +752,28 @@ module.exports = (H, assert) => {
       });
     } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
   };
+  T['lo-res: saved backdrop preview opens the linked scene in Script by touch'] = async () => {
+    const A=window.S88App, saved={...U.spl}, tool=U.design.tool, start=V.clone(M.song), vid=A.vid, ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true}); H.page('vid');
+      C.exec('vid.place',{ch:0,bar:0,backdrop:'NIGHT ORBIT'});
+      C.exec('vid.place',{ch:0,bar:2,generator:0}); C.exec('spl.text',{value:''});
+      await lores(async()=>{
+        const before=json(), d=()=>A.pixelDraft();
+        LO.go('vid'); view('vid','sequence'); H.frames(2);
+        tapId('lo.seq.new'); row('NIGHT ORBIT'); H.frames(2);
+        assert(hit('lo.try.copy')); tapId('lo.try.script');
+        assert(await H.until(()=>d()?.frame)); H.frames(2);
+        assert(H.texts.some(t=>t.s.includes('2 CLIPS'))); assert(H.texts.some(t=>t.s==='UPDATE'));
+        tapId('lo.sp.pixel.8'); assert(await H.until(()=>!d().busy && d().knobs[8]!==16));
+        const speed=d().knobs[8]; assert.strictEqual(json(),before);
+        tapId('lo.sp.run'); assert(await H.until(()=>vid.of(M.song).generators[0].speed===speed));
+        assert.strictEqual(vid.of(M.song).generators.length,1);
+        V.undo(); assert.strictEqual(json(),before);
+      });
+    } finally { C.exec('spl.text',{value:''}); Object.assign(U.spl,saved); U.design.tool=tool; V.setSong(start); U.vid=ui; H.frames(1); }
+  };
   T['lo-res: SCRIPT edits a backdrop from Sequence and saves it without placing a clip'] = async () => {
     const A=window.S88App, saved={...U.spl}, tool=U.design.tool, start=V.clone(M.song), vid=A.vid, ui={...vid.ui()};
     try {

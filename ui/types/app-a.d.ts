@@ -144,8 +144,8 @@ interface VidMeter { cost:number; layers?:number[]; fps: number; rate: number; n
 /** the VSE-88 (A.vid): the song's video and the chip's driver (os/app/video.js; the chip's part os/hires/vid.js) */
 interface PixelFrame { readonly position:number; testCard?:boolean; compare?(bypass:boolean):PixelFrame; advance(now:number):Uint8Array|null; w:number; h:number; rgba:Uint8Array; cost:number; budget:number }
 type PixelPlan = {ch:number;knobs:Record<number,number>} & (
-  {backdrop?:undefined;program:MicroProg} |
-  {backdrop:string;program:{kind:'BACKDROP';name:string;graph?:never;knobs?:never;about?:never}}
+  {backdrop?:undefined;seed?:never;program:MicroProg} |
+  {backdrop:string;seed:number;program:{kind:'BACKDROP';name:string;graph?:never;knobs?:never;about?:never}}
 );
 interface EffectDraft {
   bpm:number; samplesPerBeat:number;

@@ -234,7 +234,7 @@ vid.pixelFrame=async (s,plan,startFrame=0)=>{
   const testCard=wipe && c.gen==='WORDS' && !vid.textOf(s,i,false,0).trim();
   if (testCard) c.gen='BARS';
   if (plan.backdrop) {
-    c.gen=plan.backdrop; c.speed=plan.knobs[8]; c.blend='ADD';
+    c.gen=plan.backdrop; c.seed=plan.seed; c.speed=plan.knobs[8]; c.blend='ADD';
     c.k=Array.from({length:8},(_,j)=>plan.knobs[j]??0);
   } else {
     if (!fx && !wipe) c.gen='USER';

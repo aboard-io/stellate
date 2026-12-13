@@ -120,8 +120,8 @@ function generatorName(s,title) {
   return name;
 }
 /** @param {Song} s @param {CommandArgs} args @returns {VidGenerator} */
-function backdropScene(s,{name,gen,knobs,speed}) {
-  const {seed,text,font,look,prog}=vid.defChannel(0);
+function backdropScene(s,{name,gen,knobs,speed,seed=1}) {
+  const {text,font,look,prog}=vid.defChannel(0);
   return {name:generatorName(s,name.trim().toUpperCase()),gen,seed,text,font,look,prog,speed,
     k:Array.from({length:8},(_,j)=>knobs[j] ?? 0)};
 }
@@ -428,7 +428,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       if (!name) return [];
       return vid.setOps(c.s,['generators',a.generator,'name'],name);
     } },
-  { id:'vid.backdrop',args:{name:'str',gen:'str',speed:'int',knobs:'list'},label:'SAVE BACKDROP',icon:'vidGlobe',
+  { id:'vid.backdrop',args:{name:'str',gen:'str',speed:'int',knobs:'list',seed:'int?'},label:'SAVE BACKDROP',icon:'vidGlobe',
     tip:'Save a chip picture in Scenes without placing a clip',
     when:(c,a)=>!window.S88Pix.backdropError(a),whyNot:(c,a)=>window.S88Pix.backdropError(a),
     gen:()=>({name:'GLOBE',gen:'GLOBE',speed:64,knobs:[]}),

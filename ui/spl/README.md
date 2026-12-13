@@ -411,6 +411,22 @@ preset to a factory backdrop. Omit it for a new contribution.
 Run `npm run spl:index` and include the updated catalogue with your file.
 The new backdrop appears in both displays and in **Script → Open → Backdrops**.
 
+### Return to a saved backdrop
+
+Select a clip and choose **Edit Scene**, or open the saved picture in **Scenes**.
+On touch, use **Clip Details** or tap **Edit** in the scene preview.
+Script opens the base picture with its current settings. The optional `seed`
+argument (1 to 9999) keeps the same pattern of stars or grain.
+
+**Update** changes the scene everywhere it appears. Check the linked clip
+count before committing. Timing, wipes and Mangle settings stay with each
+clip. For a local edit, use **Make Independent** on that clip first.
+Undo restores the previous picture. Reopen it after undoing or changing
+the links to start another edit from the current version.
+
+The link lives in the editor. Copying the command into a fresh script
+and running it saves a new scene.
+
 ## Save a generator as a video scene
 
 On a layer with a built-in generator, title or installed SPL picture, run `vid.capture ch=0 name="AFTERGLOW"`. The layer’s existing entrances that use its default picture now point to that scene. The first saved generator is number zero. Use `vid.place ch=1 bar=4 generator=0` to show it on layer two from bar five. Rename every appearance with `vid.generatorName generator=0 value="DUSK"`. To follow the layer default again, use `vid.place ch=1 bar=4 slot=-1`.

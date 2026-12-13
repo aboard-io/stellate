@@ -1869,6 +1869,55 @@ module.exports = (H, assert) => {
       assert.strictEqual(vid.knobs(M.song,1)[1],37);
     } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; vid.ui().sel=sel; H.frames(1); }
   };
+  T['design: update a saved backdrop across linked clips, isolate one and reject stale edits'] = async () => {
+    const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool, ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true}); H.page('vid');
+      C.exec('vid.view',{value:11}); C.exec('vid.seed',{ch:1,value:731});
+      C.exec('vid.capture',{ch:1,name:'TIDE "A"'});
+      C.exec('vid.place',{ch:1,bar:2,generator:0});
+      C.exec('vid.join',{k:1,value:2,beats:2}); C.exec('vid.cueWipe',{k:1,value:5});
+      C.exec('vid.mangle',{k:1,mirror:1}); H.frames(2);
+      const initial=V.clone(M.song.video), count=Doc.history.length;
+      C.exec('spl.text',{value:''}); H.clickId('vid.tl.edit');
+      assert(await H.until(()=>A.pixelDraft()?.frame)); H.frames(2);
+      assert.strictEqual(A.backdropEdit().links.length,2);
+      assert.strictEqual(A.pixelDraft().seed,731); assert.strictEqual(A.pixelDraft().program.name,'TIDE "A"');
+      assert(H.texts.some(t=>t.s.includes('2 LINKED CLIPS'))); lints('Edit shared scene');
+      await C.exec('spl.picture',{j:8,value:87});
+      assert.deepStrictEqual(M.song.video,initial);
+      await C.exec('spl.run'); H.frames(1);
+      assert.strictEqual(Doc.history.length,count+1);
+      assert.strictEqual(vid.of(M.song).generators.length,1);
+      assert.deepStrictEqual(vid.cues(M.song),initial.cues);
+      assert.deepStrictEqual(vid.of(M.song).channels,initial.channels);
+      for(const step of [0,32]) assert.strictEqual(vid.pictureAt(M.song,1,step).speed,87);
+      await C.exec('spl.picture',{j:0,value:2}); await C.exec('spl.picture',{});
+      assert.strictEqual(A.pixelDraft().knobs[8],87);
+      V.undo(); assert.deepStrictEqual(M.song.video,initial);
+      assert(!(await A.splRun(U.spl.src)).ok,'undo invalidated this editor target');
+      await C.exec('spl.open',{name:'scenes/1'});
+      C.exec('vid.independent',{k:1});
+      assert(!(await A.splRun(U.spl.src)).ok,'the set of linked clips changed');
+      await C.exec('spl.open',{name:'scenes/2'});
+      assert.strictEqual(A.backdropEdit().links.length,1);
+      await C.exec('spl.picture',{j:8,value:138}); await C.exec('spl.run');
+      assert.deepStrictEqual(vid.of(M.song).generators[0],initial.generators[0]);
+      assert.strictEqual(vid.of(M.song).generators[1].speed,138);
+      assert.deepStrictEqual(vid.cues(M.song)[1],{...initial.cues[1],generator:1});
+      V.setSong(await H.L.songFromPNG(await H.L.songPNG('TIDE')));
+      await C.exec('spl.open',{name:'scenes/2'});
+      assert.strictEqual(A.pixelDraft().knobs[8],138);
+      assert.strictEqual(A.pixelDraft().seed,731);
+      const final=json(M.song);
+      C.exec('spl.text',{value:U.spl.src+'\nsong.init'});
+      assert(!(await A.splRun(U.spl.src)).ok);
+      assert.strictEqual(json(M.song),final);
+    } finally {
+      C.exec('spl.text',{value:''}); V.setSong(start); Object.assign(U.spl,saved); U.design.tool=tool; U.vid=ui; H.frames(1);
+    }
+  };
   T['design: backdrop SPL previews every chip picture and writes edits into the source'] = async () => {
     const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool;
     try {

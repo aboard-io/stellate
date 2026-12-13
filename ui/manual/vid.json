@@ -21,6 +21,12 @@
       "cmds": ["vid.previewLoop", "vid.backdrop", "vid.place", "vid.join"]
     },
     {
+      "name": "ONE GLOBE OR TWO?",
+      "where": "SEQUENCE, beside MAKE INDEPENDENT",
+      "text": "Place Night Orbit at bar 1. At bar 3, choose the saved Night Orbit again. Select the second clip and choose EDIT SCENE. On touch, open CLIP DETAILS first. Turn up SPEED. UPDATE changes both globes. Back in Sequence, choose MAKE INDEPENDENT on the second clip. Edit its size. Can you make the globe seem to leap toward you on the cut?",
+      "cmds": ["vid.independent", "spl.open", "spl.picture", "spl.run"]
+    },
+    {
       "name": "KEEP A GENERATOR",
       "where": "SEQUENCE, above the layers",
       "text": "Select a layer playing Plasma. Choose SAVE AS SCENE and name it at its entrance. On another layer, open the arrow beside its number and pick the scene marked COPY. On touch, use LAYER then SET SCENE. Slow the copy down. The saved scene keeps its speed. To use that version at a particular bar, choose SCENE AT BAR.",

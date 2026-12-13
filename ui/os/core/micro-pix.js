@@ -455,7 +455,8 @@
   // The Script command and the catalogue accept the same VSE register values.
   /** @param {Record<string,any>} a */
   function backdropError(a) {
-    if (Object.keys(a).some(k=>!['name','gen','speed','knobs'].includes(k))) return 'Use name, gen, speed and knobs';
+    if (Object.keys(a).some(k=>!['name','gen','speed','knobs','seed'].includes(k))) return 'Use name, gen, speed, knobs and optional seed';
+    if (a.seed!==undefined && (!Number.isInteger(a.seed) || a.seed<1 || a.seed>9999)) return 'Choose a seed from 1 to 9999';
     if (typeof a.name!=='string' || !a.name.trim() || a.name.trim().toUpperCase().length>24 || /[\r\n]/.test(a.name))
       return 'Give the scene a name of up to 24 characters';
     if (!['BARS','PLASMA','CYCLE','TUNNEL','STARS','NOISE','CUBE','GRID','SWOOP','GLOBE','FLARE','LASER'].includes(a.gen))

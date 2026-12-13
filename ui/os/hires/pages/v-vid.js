@@ -12,6 +12,13 @@ const Host = window.S88Host;
 const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, C = window.S88C, U = V.U;
 const { vid, rnd, CH, NV, chGen, nth, flip, choice, cueGen, cueChoice, NUMS, SLOTS, clipText, libText, slotName, selects, bind, CHCOL } = window.S88App.vidParts; // (os/app/vid.js)
 // Both displays open the installed program with the channel's own settings.
+V.backdropButton=generator=>{
+  const name='scenes/'+(generator+1);
+  if (!window.S88App.splFind(name)) return null;
+  return {cmd:'spl.open',args:{name,preview:true},label:'EDIT SCENE',icon:'studyCode',
+    tip:'Edit the base picture in SPL. Update changes every linked clip.',
+    click:()=>V.openPictureScript(name)};
+};
 V.pixelScriptButton=(ch,key)=>{
   const link=window.S88App.pixelLink(ch,key);
   if (!link) return null;
@@ -229,7 +236,9 @@ function scenePreview(x,y,w,h,s,scene) {
   const name=scene.backdrop || saved?.name || choice?.label || 'SCENE';
   panel(x,y,w,h,'PREVIEW  ·  '+(scene.backdrop?'BACKDROP':saved?.gen || choice?.hint || ''));
   K.button('vid.try.close',x+w-26,y+3,20,18,{cmd:'vid.previewLoop',icon:'windowClose',label:'',tip:'Return to the sequence'});
-  K.elide('vid.try.title',x+10,y+46,w-160,name,'ink','title');
+  const edit=saved && generator!=null ? V.backdropButton(generator) : null;
+  K.elide('vid.try.title',x+10,y+46,w-(edit?296:160),name,'ink','title');
+  if (edit) K.button('vid.try.script',x+w-270,y+34,130,24,edit);
   const preset=scene.backdrop && window.S88App.splBackdrops.find(p=>p.name===scene.backdrop);
   if (preset) {
     const name='backdrops/'+preset.file;
@@ -669,7 +678,9 @@ function cueStrip(x, y, w, h, s) {
   }
   if (C.can('vid.independent',{k})) {
     const settings=vid.clipSettings(s,q), saved=ch.gen!=='CLIP';
-    if (saved) K.label('vid.tl.type',x+10,yy+36,120,ch.gen,'g5','ui');
+    const edit=saved && q.generator!=null ? V.backdropButton(q.generator) : null;
+    if (edit) K.button('vid.tl.edit',x+10,yy+26,122,20,edit);
+    else if (saved) K.label('vid.tl.type',x+10,yy+36,120,ch.gen,'g5','ui');
     K.button('vid.tl.independent',x+138,yy+26,188,20,{cmd:'vid.independent',args:{k},label:'MAKE INDEPENDENT'});
     if (q.mangle && !q.mangle.bypass)
       K.button('vid.tl.saveVariation',x+(saved?332:222),yy+(saved?26:0),164,18,{cmd:'vid.saveVariation',args:{k},label:'SAVE VARIATION'});

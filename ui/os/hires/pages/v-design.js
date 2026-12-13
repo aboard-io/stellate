@@ -289,6 +289,8 @@ function icons(browse,group) {
 }
 V.splCode = { commandMenu, icons };
 V.pictureAction = current => {
+  if (A.backdropEdit()) return {cmd:'spl.run',label:'UPDATE',icon:null,primary:true,
+    tip:'Update this scene everywhere. Each clip keeps its own timing and Mangle settings.'};
   const target=A.pixelEdit();
   if (target) return {cmd:'spl.run',label:target.copy?'COPY':'UPDATE',icon:null,primary:true,
     tip:target.copy?'Give channel '+(target.ch+1)+' its own copy. Other channels keep the original.':'Update the design on channel '+(target.ch+1)};
@@ -301,7 +303,7 @@ V.pictureAction = current => {
 /** the script, RUN, and the line that failed @param {number} x @param {number} y @param {number} w @param {number} h */
 function script(x, y, w, h) {
   const field = V.scriptField(), srcNow = field.src;
-  const meta = window.S88Spl.metadata(srcNow), title = meta.title || U.spl.name;
+  const meta = window.S88Spl.metadata(srcNow), title = meta.title || A.backdropEdit()?.scene.name || U.spl.name;
   const r = K.panel(x, y, w, h, G.fit('SPL' + (title ? '  ·  ' + title.toUpperCase() : ''),w-64,'head'), { icon: A.splIcon(srcNow) || 'studyCode', right:28 });
   const pick = (/** @type {string} */ group) => {
     const items = icons(pick,group);
@@ -725,14 +727,16 @@ function pixelPanel(plan,r) {
       else K.slider('sp.pixel.'+o.j,x,y,width,20,{...o,cmd:'spl.picture',args:{j:o.j},label:G.fit(o.label,85,'ui'),lw:o.fmt?74:88,vw:o.fmt?72:30,step:1});
     });
   }
-  const text=d?.error || U.spl.err || (edit?.copy?'Another channel uses this design. Copy keeps its version unchanged.':'') || window.S88Spl.metadata(U.spl.src).about || plan.program.about || '';
+  const scene=A.backdropEdit(), links=scene?.links.length || 0;
+  const text=d?.error || U.spl.err || (links>1?'Update changes every linked clip. For one clip, choose Make Independent in Sequence first.':'') || (edit?.copy?'Another channel uses this design. Copy keeps its version unchanged.':'') || window.S88Spl.metadata(U.spl.src).about || plan.program.about || '';
   for (const line of G.wrap(text,w,'ui')) {
     if (y+24>=r.y+r.h) break;
     G.text(x,y+8,line,d?.error||U.spl.err?'rec':'ink','ui'); y+=15;
   }
   const action=edit ? edit.copy?'COPY':'UPDATE' : 'RUN';
   const target=!edit && plan.program.kind==='GEN' ? ' REPLACES '+A.vid.chan(M.song,plan.ch).gen : '  >  LAYER '+((edit?.ch??plan.ch)+1);
-  K.label('sp.pixel.run',x,r.y+r.h-11,w,plan.backdrop?'RUN SAVES A NEW SCENE':action+target,'g4','small');
+  const scope=links ? 'UPDATE  ·  '+links+(links===1?' LINKED CLIP':' LINKED CLIPS') : 'UPDATE SAVED SCENE';
+  K.label('sp.pixel.run',x,r.y+r.h-11,w,scene?scope:plan.backdrop?'RUN SAVES A NEW SCENE':action+target,'g4','small');
 }
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {SplField} field */
 function scriptSide(x, y, w, h, field) {
