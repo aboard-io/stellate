@@ -42,6 +42,10 @@ try {
   assert.deepEqual(await notes(),[]);
   await tap('record');
   await wait(()=>S88App.playStep(2)!=null);
+  await tap('song');
+  assert.equal(await p.locator('#record').getAttribute('aria-pressed'),'true');
+  assert(await p.evaluate(()=>S88App.playing()));
+  assert(await p.locator('#blank').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
   await tap('cut');await tap('res');await tap('record');
   assert.deepEqual((await lanes()).map(l=>[l.dst,l.vals.some(v=>v>=0)]),[['CUTOFF',true],['RESONANCE',true]]);
   await tap('undo');assert.deepEqual(await lanes(),[]);
@@ -123,7 +127,7 @@ try {
   await wait(()=>S88App.sectionOfScene(S88App.playingScene())===0);
   assert.equal(await p.evaluate(()=>S88C.ctx().p===S88Edits.sceneOf(S88.song,1).pats[2]),true);
   assert.equal(await p.evaluate(()=>interruptions),0);
-  assert.match(await p.locator('#acid').getAttribute('aria-description'),/Edit 2 \/ 303 B +Playing 1/);
+  assert.match(await p.locator('#acid').getAttribute('aria-description'),/Edit 2 of 2 \/ 303 B +Playing 1/);
   assert.deepEqual(await p.evaluate(()=>S88Schema.validate(S88.song)),[]);
   await tap('play');
   await p.locator('#full').tap();await p.waitForFunction(()=>window.S88V?.ready,null,{timeout:75000});

@@ -38,7 +38,7 @@ try {
   await tap('swing');
   const swing=await p.evaluate(()=>S88.song.swing);
   assert(swing>50);
-  await tap('copy');await tap('tool-hit');await tap('step0');
+  await tap('song');await tap('copy');await tap('part0');await tap('tool-hit');await tap('step0');
   assert.deepEqual(await hits(),[]);
   assert.deepEqual(await p.evaluate(()=>S88.song.tracks.slice(0,3).map(t=>t.patterns.length)),[2,1,1]);
   await tap('save');

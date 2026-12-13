@@ -43,7 +43,8 @@ and reverb sends. Each bass has its own drive.
 Each bass can follow the chords independently. Leave **Follow** off
 to keep playing the pitches you entered.
 
-**Build a second section.** Look under the selected section. Tap **Add section**
+**Build a second section.** Tap **Sections** in the toolbar to return to the
+section you’re editing without interrupting playback. Tap **Add section**
 for empty patterns or **Copy section** to start with independent copies of
 the current patterns. Both insert after the selection and keep its bar count. Tap a section as the song plays to cue it at the next bar.
 The header shows which section you’re editing and which one you hear.

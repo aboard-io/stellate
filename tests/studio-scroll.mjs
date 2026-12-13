@@ -10,6 +10,18 @@ try {
   await p.goto(new URL('?studio=acid',process.argv[2]||'http://localhost:8088/').href);
   await p.waitForSelector('#blank');
   const frames=()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  const tap=async id=>{await p.locator('#'+id).tap({timeout:4000});await frames();};
+  const selected=()=>p.locator('#acid [id^="section"][aria-pressed="true"]').getAttribute('id');
+  await tap('copy'); await tap('blank'); await tap('copy');
+  assert.equal(await selected(),'section3');
+  await tap('undo'); assert.equal(await selected(),'section2');
+  await tap('redo'); assert.equal(await selected(),'section3');
+  await tap('section1');
+  const scene=await p.evaluate(()=>S88.song.sections[1].scene);
+  await tap('remove'); assert.equal(await selected(),'section1');
+  await tap('undo'); assert.equal(await selected(),'section1');
+  assert.equal(await p.evaluate(()=>S88C.ctx().s.sections[1].scene),scene);
+  await tap('redo'); await tap('section2'); await tap('part1');
   const count=await p.evaluate(async()=>{
     const limit=S88Edits.PATTERNS_MAX;
     for(let i=1;i<limit&&!document.querySelector('#blank').disabled;i++) {
@@ -41,6 +53,11 @@ try {
   await p.locator('#cut').tap();
   await visible('cut');
   assert.equal(await p.evaluate(()=>S88C.ctx().tr.patch.cut),64);
+  assert(await p.locator('#acid header #song').evaluate(el=>el.getBoundingClientRect().top>=0 && el.getBoundingClientRect().bottom<=innerHeight));
+  await tap('song');
+  await visible(end);await visible('blank');await visible('copy');
+  assert.equal(await selected(),end);
+  assert.equal(await p.locator('#cut').count(),0);
   await p.locator('#open').tap();
   await frames();
   assert.equal(await p.evaluate(()=>document.querySelector('#acid').scrollTop),0);

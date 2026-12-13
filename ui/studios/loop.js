@@ -120,6 +120,37 @@ window.studioReady=(async () => {
     else A.transport({type:'LAUNCH_SCENE',i:E.sceneIndex(M.song,selected),k:-1});
     pin();
   }
+  // Navigate within the song without cueing another scene or ending a take.
+  function showSections() {
+    if (panel==='files') message='';
+    panel=''; surface.closePicker();
+    if (!record) expanded=false;
+    surface.reveal('section'+index());
+  }
+  // The selected scene is local to the studio. Keep it with the edit so
+  // undoing a deletion can find the original, even in the middle of a song.
+  const sectionEdits=new WeakMap();
+  function editSections(ops,label,next) {
+    if (!Doc.dispatch(ops,{label})) return false;
+    sectionEdits.set(Doc.history.at(-1),{before:selected,after:next});
+    selected=next;
+    panel=''; surface.closePicker();
+    surface.reveal('section'+index());
+    focusSection();
+    disarm();
+    return true;
+  }
+  function historyStep(redo) {
+    disarm();
+    const edit=sectionEdits.get((redo?Doc.future:Doc.history).at(-1));
+    if (redo) A.redo(); else A.undo();
+    if (edit && selected===(redo?edit.before:edit.after)) {
+      selected=redo?edit.after:edit.before;
+      panel=''; surface.closePicker();
+      surface.reveal('section'+index());
+    }
+    focusSection();
+  }
   function select(i) {
     disarm();
     const same=i===index();
@@ -149,16 +180,7 @@ window.studioReady=(async () => {
       return O.insert(['tracks',t,'patterns'],scene.pats[t],p);
     });
     ops.push(O.insert(['scenes'],song.scenes.length,scene),...E.addSection(song,at,scene.id,(source||song).sections[k].bars));
-    if (!Doc.dispatch(ops,{label:'ADD SECTION'})) {
-      message = 'Could not add section';
-      return;
-    }
-    selected = scene.id;
-    panel='';
-    surface.closePicker();
-    surface.reveal('section'+at);
-    focusSection();
-    disarm();
+    if (!editSections(ops,'ADD SECTION',scene.id)) message='Could not add section';
   }
   function remove() {
     // Release the private patterns too. Undo restores all tracks and the
@@ -170,10 +192,8 @@ window.studioReady=(async () => {
     }
     ops.push(...E.deleteScene(song,E.sceneIndex(song,scene.id)));
     const k = index();
-    if (!Doc.dispatch(ops,{label:'REMOVE SECTION'})) return;
-    selected = M.song.sections[Math.min(k,M.song.sections.length-1)].scene;
-    focusSection();
-    disarm();
+    const next=song.sections[k+1] || song.sections[k-1];
+    if (next && !editSections(ops,'REMOVE SECTION',next.scene)) message='Could not remove section';
   };
 
   const destinations={cut:'CUTOFF',res:'RESONANCE'};
@@ -280,15 +300,16 @@ window.studioReady=(async () => {
     },looping),bar('tempo','BPM','song.bpm',{}, {width:114})]);
     row(spec.parts.map(({track,label})=>btn('mute'+track,(M.song.tracks[track].mute?'Unmute ':'Mute ')+label,()=>C.exec('track.mute',{t:track}),
       !!M.song.tracks[track].mute,false,{font:'small',tip:(M.song.tracks[track].mute?'Unmute ':'Mute ')+label,col:'rec'})));
-    row([btn('undo','Undo',()=>{disarm();A.undo();focusSection();},null,!Doc.canUndo()),
-      btn('redo','Redo',()=>{disarm();A.redo();focusSection();},null,!Doc.canRedo()),
+    row([btn('song','Sections',showSections,null,false,{icon:'pSong',width:100,tip:'Sections, add or copy after section '+(index()+1)}),
+      btn('undo','',()=>historyStep(false),null,!Doc.canUndo(),{icon:'undo',tip:'Undo',width:40}),
+      btn('redo','',()=>historyStep(true),null,!Doc.canRedo(),{icon:'redo',tip:'Redo',width:40}),
       btn('save',saving?'Saving':'Save',save,null,saving),
       btn('open','Files',()=>{
         if (panel==='files') {panel='';message='';surface.reveal('section'+index());}
         else browse();
-      },panel==='files')],31);
+      },panel==='files')],34);
     const now=sounding();
-    const editing=(record?'Rec ':'Edit ')+(index()+1)+(expanded?' / '+partLabel():'');
+    const editing=(record?'Rec ':'Edit ')+(index()+1)+' of '+M.song.sections.length+(expanded?' / '+partLabel():'');
     const position=now<0?M.song.sections.reduce((a,p)=>a+p.bars,0)+' bars':
       (looping?'Loop ':'Playing ')+(now+1);
     text(message||[spec.title,editing,position].join('    '),'amber');
