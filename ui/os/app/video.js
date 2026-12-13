@@ -514,12 +514,37 @@ const clipKey = (/** @type {Song} */ s) => vid.clips(s).map(c => c ? c.name + ':
 const cueAt = (/** @type {Song} */ s, /** @type {number} */ ch, /** @type {number} */ pos) => {
   /** @type {VidCue | null} */
   let cur = null; for (const c of vid.cues(s)) if (c.ch === ch && c.do !== 'WORDS' && c.bar * 16 <= pos) cur = c; return cur; };
-/** where a channel is in the picture along the song: [from bar, to bar, wipe in beats or 0] spans; no cue, in all along @param {Song} s @param {number} ch @param {number} end */
+// A picture belongs to an entrance. Keep it through the outgoing wipe.
+// Looking back from song time also works after a backwards seek.
+vid.pictureAt = (s,ch,pos) => {
+  const channel=vid.chan(s,ch), cues=vid.cues(s);
+  for (let i=cues.length-1;i>=0;i--) {
+    const q=cues[i];
+    if (q.ch!==ch || q.bar*16>pos || !/IN$/.test(q.do)) continue;
+    if (q.slot==null || q.slot<0) break;
+    const k=vid.knobs(s,ch);
+    k[5]=k[6]=k[7]=0;
+    return {...channel,gen:'CLIP',clip:q.slot,speed:64,loopA:0,loopB:0,ping:0,k};
+  }
+  return channel;
+};
+// Visible intervals in bars, including the outgoing wipe up to the next cut.
 vid.spans = (s, ch, end) => {
   const mine = vid.cues(s).filter(q => q.ch === ch && q.do !== 'WORDS'), out = /** @type {[number, number][]} */ ([]);
   if (!mine.length) return [[0, end]];
   let on = !/IN$/.test(mine[0].do), from = 0;
-  for (const q of mine) { const isIn = /IN$/.test(q.do); if (isIn && !on) { on = true; from = q.bar; } else if (!isIn && on) { const w = /^WIPE/.test(q.do) ? (q.beats || 4) / 4 : 0; out.push([from, q.bar + w]); on = false; } }
+  for (const q of mine) {
+    if (/IN$/.test(q.do)) {
+      if (on && from<q.bar) out.push([from,q.bar]);
+      const prev=out.at(-1);
+      if (prev && prev[1]>q.bar) prev[1]=q.bar;
+      on=true; from=q.bar;
+    } else if (on) {
+      const to=q.bar+(q.do==='WIPE OUT' ? (q.beats || 4)/4 : 0);
+      if (to>from) out.push([from,to]);
+      on=false;
+    }
+  }
   if (on) out.push([from, end]);
   return out;
 };

@@ -219,7 +219,7 @@ function timeline(x, y, w, h, s) {
     K.button('vid.tl.resume', gx - 20, y, 18, rh, { cmd:'vid.scrub', args:{step:-1}, label:'', icon:'windowClose',
       tip:'Leave the ruler and resume live video' });
   }
-  const scrub = (/** @type {number} */ mx) => C.exec('vid.scrub', { step: Host.clamp(Math.round(((mx - gx) / bw + b0) * 16), 0, Math.max(0, end * 16 - 1)) });
+  const scrub = (/** @type {number} */ mx) => { ui.cue=-1; C.exec('vid.scrub', { step: Host.clamp(Math.round(((mx - gx) / bw + b0) * 16), 0, Math.max(0, end * 16 - 1)) }); };
   K.region(gx, y, gw, rh + sh, { id: 'vid.tl.ruler', cmd: 'vid.scrub', args: { step: 0 }, cursor: 'finger', down: scrub, move: scrub });
   G.clip(gx, y, gw, h);
   for (let b = Math.floor(b0); b <= b0 + vis; ++b) { const xx = Math.round(bx(b)); if (b % 4 === 0) { G.fill(xx, y + 2, 1, rh - 2, 'g8'); G.text(xx + 3, y + rh / 2, String(b + 1), 'g11', 'small'); } else G.fill(xx, y + rh - 4, 1, 4, 'g6'); }
@@ -273,23 +273,17 @@ function timeline(x, y, w, h, s) {
       });
     } else K.elide('vid.tl.g' + i, x + 26, ry + rowH / 2, LW - 50, gen, ui.sel === i ? 'white' : 'g11', 'small');
     K.menuButton('vid.tl.layer'+i,x+LW-22,ry+(rowH-20)/2,20,20,{cmd:'vid.scenes',label:'',icon:'caret',menuW:264,
-      tip:'Choose the picture for all of layer '+(i+1)+'. Keep its cuts and wipes.',
-      items:()=>{
-        const items=/** @type {MenuItem[]} */([]);
-        for (let slot=0;slot<vid.CLIP_SLOTS;slot++) {
-          const index=ma.slotScene(s,slot), sc=index<0?null:ma.scene(s,index), clip=vid.clips(s)[slot];
-          if (!sc && !clip) continue;
-          const solid=sc?.shapes.some((/** @type {MotionShape} */ sh)=>ma.core.isSolid(sh.kind));
-          items.push({cmd:'vid.layer',args:{ch:i,slot},label:sc?ma.sceneTitle(sc):clip?.name || 'PICTURE '+(slot+1),
-            hint:solid?'3D':sc?'MOTION':'PAINT',icon:solid?'filmSolid':sc?'filmMotion':'pencil'});
-        }
-        return items.concat(sceneMenu().slice(0,3));
-      }});
+      tip:'Choose the default picture for layer '+(i+1)+'. Keep its cuts and wipes.',
+      items:()=>pictureMenu(s,i)});
     G.fill(gx, ry, gw, rowH, 'g1');
     G.clip(gx, ry, gw, rowH);
     const picture = cuesL.map((q,k)=>({q,k})).filter(({q})=>q.ch===i && q.do!=='WORDS');
     const spans = vid.spans(s,i,end);
     for (const [a, b] of spans) {
+      if (b<=b0 || a>=b0+vis) continue;
+      const c=vid.pictureAt(s,i,a*16), gen=c.gen, slot=c.clip;
+      const index=gen==='CLIP'?ma.slotScene(s,slot):-1;
+      const scene=index<0?null:ma.scene(s,index);
       const xa = bx(a), xb = bx(b);
       G.fill(xa, ry + 4, xb - xa, rowH - 8, /** @type {Colour} */ (CHCOL[i] + 'd'));
       G.fill(xa, ry + 4, xb - xa, 2, CHCOL[i]);
@@ -351,7 +345,8 @@ function timeline(x, y, w, h, s) {
         const edge = left ? a : b, xx = Math.round(bx(edge));
         if (xx<gx || xx>gx+gw) continue;
         const hit = picture.find(({q})=>left ? /IN$/.test(q.do) && q.bar===a
-          : /OUT$/.test(q.do) && q.bar+(q.do==='WIPE OUT' ? (q.beats||4)/4 : 0)===b);
+          : /OUT$/.test(q.do) && q.bar+(q.do==='WIPE OUT' ? (q.beats||4)/4 : 0)===b)
+          ?? (!left ? picture.find(({q})=>/IN$/.test(q.do) && q.bar===b) : undefined);
         const bar = hit?.q.bar ?? edge;
         const grip = Math.min(12,Math.floor((b-a)*bw/2));
         if (grip<2) continue;
@@ -409,14 +404,35 @@ function timeline(x, y, w, h, s) {
   } else if (end <= vis) K.elide('vid.tl.how', gx, fy + 8, gw - 90, preview != null ? 'Clean frame. Smear and Stutter resume on exit. Note envelopes stay live.' : 'Drag the dotted ends to trim. Click inside a layer to add a wipe.', 'g12', 'small');
   if (!trim && end > vis) K.scrollbar('vid.tl.sb', gx, fy + 2, gw-90, K.SB(), { axis: 'x', pos: b0, view: vis, total: end, notch: 4, set: v => { ui.timelineStart = v; }, tip: 'Scroll the bars' });
 }
+/** @param {Song} s @param {number} i @param {number} [bar] */
+function pictureMenu(s,i,bar) {
+  const ma=window.S88App.motion;
+  const items=/** @type {MenuItem[]} */([]);
+  for (let slot=0;slot<vid.CLIP_SLOTS;slot++) {
+    const index=ma.slotScene(s,slot), sc=index<0?null:ma.scene(s,index), clip=vid.clips(s)[slot];
+    if (!sc && !clip) continue;
+    const solid=sc?.shapes.some((/** @type {MotionShape} */ sh)=>ma.core.isSolid(sh.kind));
+    items.push({cmd:bar==null?'vid.layer':'vid.place',args:bar==null?{ch:i,slot}:{ch:i,bar,slot},label:sc?ma.sceneTitle(sc):clip?.name || 'PICTURE '+(slot+1),
+      hint:solid?'3D':sc?'MOTION':'PAINT',icon:solid?'filmSolid':sc?'filmMotion':'pencil'});
+  }
+  if (bar==null) return items.concat(sceneMenu().slice(0,3));
+  items.push({cmd:'vid.place',args:{ch:i,bar,slot:-1},label:'LAYER DEFAULT',icon:'pVid'});
+  return items;
+}
 // the picked cue's settings, beside the picture
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
 function cueStrip(x, y, w, h, s) {
   const ui = vid.ui(), l = vid.cues(s), k = Math.max(-1, Math.min(l.length - 1, ui.cue | 0)), q = l[k];
-  const ch = vid.chan(s, ui.sel), ma = window.S88App.motion;
+  const bar=q?.bar ?? Math.floor((vid.previewStep() ?? 0)/16), layer=q?.ch ?? ui.sel;
+  const ch = vid.pictureAt(s,layer,bar*16), ma = window.S88App.motion;
   const index = !q && ch.gen === 'CLIP' ? ma.slotScene(s, ch.clip | 0) : -1;
   const scene = /** @type {MotionScene | null} */ (index < 0 ? null : ma.scene(s, index));
-  panel(x, y, w, h, q ? 'CUE ' + (k + 1) : scene ? 'CHANNEL ' + (ui.sel + 1) + '   ' + G.fit(ma.sceneTitle(scene),w-310,'title') : 'CHANNEL ' + (ui.sel + 1));
+  panel(x, y, w, h, q ? 'LAYER '+(layer+1)+'   BAR '+(bar+1) : scene ? 'LAYER ' + (layer + 1) + '   ' + G.fit(ma.sceneTitle(scene),w-440,'title') : 'LAYER ' + (layer + 1));
+  if (!q || /IN$/.test(q.do)) K.menuButton('vid.tl.place',x+w-370,y+3,174,18,{
+    cmd:'vid.scenes',label:q?'CHANGE SCENE':'SCENE AT BAR '+(bar+1),icon:'filmMotion',menuW:264,
+    tip:'Choose a scene for layer '+(layer+1)+' from bar '+(bar+1)+' until the next cut or wipe.',
+    items:()=>pictureMenu(s,layer,bar)
+  });
   K.button('vid.tl.words', x + w - 192, y + 3, 90, 18, { cmd: 'vid.cueWords', label: 'WORDS', icon: 'plus' });
   K.button('vid.tl.add', x + w - 98, y + 3, 90, 18, { cmd: 'vid.cueAdd', label: 'ADD', icon: 'plus' });
   if (scene) {
@@ -435,12 +451,12 @@ function cueStrip(x, y, w, h, s) {
           openScene(ui.sel, index, at);
         } });
     }
-    K.label('vid.tl.open', x + 10, y + h - 14, w - 20, 'Choose a frame to edit. Use the arrow on a layer to change its picture.', 'ink', 'ui');
+    K.label('vid.tl.open', x + 10, y + h - 14, w - 20, 'Choose a frame to edit. For a cut, click the ruler and choose Scene at Bar.', 'ink', 'ui');
     return;
   }
   if (!q) {
-    K.elide('vid.tl.none', x + 10, y + 48, w - 20, 'Click a row below to change the picture on a bar.', 'ink', 'ui');
-    K.elide('vid.tl.hint', x + 10, y + 70, w - 20, 'Try a wipe on the first bar of the chorus. Drag it earlier and listen again.', 'ink', 'ui');
+    K.elide('vid.tl.none', x + 10, y + 48, w - 20, 'Select a layer number, click the ruler and choose Scene at Bar.', 'ink', 'ui');
+    K.elide('vid.tl.hint', x + 10, y + 70, w - 20, 'Click inside a layer to add a wipe. Drag the dotted ends to trim.', 'ink', 'ui');
     K.button('vid.tl.source', x + 10, y + 94, 154, 22, { cmd: 'vid.view', args: { value: vid.VIEWS.indexOf('SOURCE') }, label: 'EDIT ' + ch.gen, icon: 'pencil' });
     return;
   }

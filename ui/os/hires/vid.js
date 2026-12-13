@@ -268,7 +268,8 @@ const push = (/** @type {Song} */ s0) => {
   const s = vid.override ? Object.assign({}, s0, { video: vid.override }) : s0;
   const preview = vid.previewStep(), v = vid.of(s), play = playing() || !!vid.override || preview != null, pos = preview ?? posNow();
   for (let i = 0; i < 4; ++i) {
-    const c = vid.chan(s, i), e = Object.assign({ on: 0, a: 2, d: 6, s: 200, r: 12 }, c.env), set = (/** @type {number} */ p, /** @type {number} */ x) => chip().set(i, p, x | 0);
+    const c = play && !vid.override ? vid.pictureAt(s,i,pos) : vid.chan(s,i);
+    const e = Object.assign({ on: 0, a: 2, d: 6, s: 200, r: 12 }, c.env), set = (/** @type {number} */ p, /** @type {number} */ x) => chip().set(i, p, x | 0);
     // VIDEO's destinations (spec 15.1): what the tracks' routes and lanes move on this channel, added to its own values
     const mv = M.vidMod, mo = (/** @type {number} */ q) => mv ? mv[i * 8 + q] || 0 : 0, cl = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
     sourceRegisters(set,c,cl(c.speed + mo(7), 0, 255)); set(P.FADER, cl(c.fader + mo(0), 0, 255));
@@ -462,7 +463,16 @@ vid.background = (/** @type {number} */ now) => {
   if (U.vid && vid.ui().scoreBars && (U.page !== 'vid' || vid.VIEWS[U.vid.view] !== 'TIMELINE')) {
     delete vid.ui().scoreBars; delete vid.ui().timelineStart;
   }
-  if (U.vid && vid.ui().scrub != null && (U.page !== 'vid' || vid.VIEWS[U.vid.view] !== 'TIMELINE' || vid.override || window.S88App.chart().state !== 'STOPPED')) delete vid.ui().scrub;
+  // The engine acknowledges STOP asynchronously. Keep the requested
+  // ruler position until both the chart and the engine have stopped.
+  if (U.vid && vid.ui().scrub != null) {
+    const ui=vid.ui(), stopped=window.S88App.chart().state==='STOPPED' && !playing();
+    if (stopped) delete ui.scrubStopping;
+    if (U.page!=='vid' || vid.VIEWS[ui.view]!=='TIMELINE' || vid.override || (!stopped && !ui.scrubStopping)) {
+      delete ui.scrub;
+      delete ui.scrubStopping;
+    }
+  }
   if (s) toneSet(vid.toneWanted(s));
   if (vid.override && !(V.channel && V.channel.on()) && U.page !== 'vid') vid.override = null; // (BLOCKS' box picked: shown on VID only)
   if (!s || !((vid.inUse(s) && playing()) || vid.override)) return 0;

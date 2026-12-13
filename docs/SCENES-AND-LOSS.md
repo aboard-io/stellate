@@ -4,6 +4,10 @@
 
 A **scene** is a picture you can play. A **clip** is one appearance of it in the sequence. A **layer** holds clips. A scene can come from Paint, 3D, Motion, a camera image, type or an SPL picture program. Give each instrument its own Edit button and controls.
 
+**Available now** — Select a layer number in Sequence, click the ruler, then choose **Scene at Bar**. Repeat on a later bar for a cut. Drag the shared edge to move the cut. Select an entrance and choose **Change Scene** to keep its timing and wipe. Choose **Layer Default** to return to the layer’s picture. For a wipe between two pictures, put the incoming picture on the layer above and wipe it in. The current song format still holds four Motion or 3D scenes and eight picture slots.
+
+**Next steps**
+
 1. Open Video on the sequence. Make a scene, name it and see its thumbnail. Put it on a layer. Drag either end of the clip to trim it. Show the new length in bars and beats. Keep the source intact.
 2. Give each scene a stable identifier. Keep an ordered collection in the song. Remove the eight-slot limit from the collection. Load only the pictures needed for playback into chip slots. Cache by scene revision and prefetch the next cut. Validate with a song containing 40 distinct scenes and many more placements. Reopen it and compare playback with export.
 3. A clip stores the scene identifier, start, duration, source offset and loop or hold behavior. Two clips can refer to one scene. Editing the scene changes both. **Make Independent** copies it for just this clip. Show the other appearances before editing.

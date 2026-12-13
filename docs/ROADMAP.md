@@ -29,6 +29,7 @@
 ## Scenes, teaching tools and Loss Studio
 
 - [x] Open Video on Sequence. Choose a scene on each layer, zoom and drag visible handles to trim a span. Check that wipes and titles survive the edit.
+- [x] Splice scenes on one layer with Scene at Bar. Move the shared cut, keep wipe settings and titles, then reopen and check the sequence.
 - [x] Label pie, bar, line and area charts on the video chip. Compare the preview and WebAssembly frame pixel for pixel.
 
 - [ ] [Make a film with scenes](SCENES-AND-LOSS.md#make-a-film-with-scenes). Build a scene collection independent of chip slots. Place, trim, layer, mangle and splice clips with SPL transitions. Keep broadcast scheduling separate.

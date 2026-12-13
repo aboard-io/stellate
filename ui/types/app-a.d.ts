@@ -95,7 +95,7 @@ interface VidChannel {
 interface VidMaster { trails: number; echo: number; echoMix: number; pulse: number; depth: number; scan: number; screen: string; aa: string; strobe?: number; [k: string]: unknown }
 /** a cue of the video lane: at a bar, a channel cut or wiped in or out (its wipe's edge: SOFT, BORDER, colour, REVERSE) */
 /** (the schema fills in the edge: soft, border, bcol, rev) */
-interface VidCue { bar: number; ch: number; do: string; wipe: number; beats: number; soft: number; border: number; bcol: number; rev: number; text?: string }
+interface VidCue { slot?: number; bar: number; ch: number; do: string; wipe: number; beats: number; soft: number; border: number; bcol: number; rev: number; text?: string }
 /** a clip: frames of indexes into a palette, run-length coded, base64; its card's fields */
 interface VidClip {
   name: string; n: number; pal: number[]; data: string;
@@ -120,7 +120,7 @@ interface LibClip {
 }
 /** VID's state (U.vid): the channel whose card shows, the view, WIPES' family, page and cue, FULL, BLOCKS' box, the clip slot,
  *  the library's film and its FRAMES */
-type VidUi = NonNullable<UiState['vid']> & { libN?: number; boxPg?: number; tryW?: number; wipePer?:number; showMusic?: boolean; scrub?: number; scoreBars?: number; timeBars?: number; timelineStart?: number };
+type VidUi = NonNullable<UiState['vid']> & { libN?: number; boxPg?: number; tryW?: number; wipePer?:number; showMusic?: boolean; scrub?: number; scrubStopping?: boolean; scoreBars?: number; timeBars?: number; timelineStart?: number };
 /** a word sung: its text and its syllables' notes, where each sits in it */
 interface VidWord { text: string; parts: { n: Note; from: number; len: number }[] }
 /** a karaoke line: its text and its syllables (step, length, where in the text) */
@@ -233,6 +233,7 @@ interface VidApi {
   lines(notes: Note[] | null | undefined): VidLine[];
   title(lines: VidLine[], pos: number): VidTitle;
   spans(s: Song, ch: number, end: number): [number, number][];
+  pictureAt(s: Song, ch: number, pos: number): VidChannel;
   cueState(s: Song, ch: number, pos: number): VidCut;
   BCOLS: string[]; BCOL12: number[];
   wipeSlice(list:number[],picked:number,per:number):number[];

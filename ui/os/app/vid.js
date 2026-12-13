@@ -32,6 +32,15 @@ const mnum = (id, key, label, min, max, tip, fmt) => ({ id, args: { value: 'num'
 // a cue's values (a.k: which cue)
 // (the walk's way in to a command on a cue: a cue first)
 const CUE_SAYS = ['VERSE ONE', 'CHORUS', 'THE BRIDGE/HOLD ON', 'Tonight', ''];
+/** @param {Song} s @param {number} ch @param {number} bar */
+function placement(s,ch,bar) {
+  const cues=vid.cues(s), layer=vid.chan(s,ch);
+  const edges=cues.filter(q=>q.ch===ch && q.do!=='WORDS');
+  const edge=edges.reverse().find(q=>q.bar===bar);
+  // The first cut on an already visible layer must preserve the opening.
+  const opening=!edges.length && bar>0 && !layer.mute && layer.fader>0;
+  return {edge,opening,room:cues.length+(edge?0:1)+(opening?1:0)<=vid.MAX_CUES};
+}
 const cueNeeds = (/** @type {CommandCtx} */ c) => vid.cues(c.s).length ? null : /** @type {[string, object]} */ (['vid.cueAdd', {}]);
 /** @type {(f: (c: CommandCtx, r: () => number) => CommandArgs) => (c: CommandCtx, r: () => number) => CommandArgs | null} */
 const cueGen = f => (c, r) => { const n = vid.cues(c.s).length; return n ? Object.assign({ k: rnd(r, n) }, f(c, r)) : null; };
@@ -116,14 +125,39 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id: 'vid.scrub', args: { step: 'int' }, label: 'PREVIEW PICTURE', noIcon: 'the bar ruler',
     tip: 'Drag to inspect a clean frame. Smear and Stutter wait for playback. Note envelopes stay live.',
     gen: () => ({ step: 0 }), run: (c, a) => {
-      if (A.chart().state !== 'STOPPED') A.transport('STOP');
-      if (a.step<0) delete vid.ui().scrub; else vid.ui().scrub = a.step | 0;
+      const ui=vid.ui();
+      ui.scrubStopping=a.step>=0 && (vid.playing() || A.chart().state!=='STOPPED');
+      if (ui.scrubStopping) A.transport('STOP');
+      if (a.step<0) delete ui.scrub; else ui.scrub=a.step | 0;
     } },
   { id: 'vid.showMusic', args: {}, label: 'MUSIC', icon: 'pSong', tip: 'Show the instruments above the picture channels. Line up a cue with a musical entrance.',
     on: () => !!vid.ui().showMusic, gen: () => ({}), run: () => { const ui = vid.ui(); ui.showMusic = !ui.showMusic; } },
   { id: 'vid.sel', args: { ch: 'int' }, label: 'A CHANNEL', noIcon: 'its strip', tip: (c, a) => 'Show the channel\'s card' + nth(a), on: (c, a) => vid.ui().sel === (a.ch | 0), gen: chGen, run: (c, a) => { vid.ui().sel = Host.clamp(a.ch | 0, 0, 3); } },
-  { id:'vid.layer',args:{ch:'int',slot:'int'},label:'PLACE SCENE',icon:'filmMotion',
-    tip:(c,a)=>'Use this picture throughout layer '+(a.ch+1)+' and keep its cuts and wipes',
+  { id:'vid.place',args:{ch:'int',bar:'int',slot:'int'},label:'PLACE SCENE',icon:'filmMotion',
+    tip:(c,a)=>'Start this picture on layer '+(a.ch+1)+' at bar '+(a.bar+1),
+    when:(c,a)=>{
+      if (a.ch<0 || a.ch>3 || a.bar<0 || a.bar>999 || a.slot< -1 || a.slot>=vid.CLIP_SLOTS) return false;
+      const {edge,room}=placement(c.s,a.ch,a.bar);
+      return room && (!edge || /IN$/.test(edge.do)) &&
+        (a.slot===-1 || !!vid.clips(c.s)[a.slot] || A.motion.slotScene(c.s,a.slot)>=0);
+    },
+    whyNot:(c,a)=>!placement(c.s,a.ch,a.bar).room?'The cue list is full':'Choose a picture and a bar without an exit',
+    gen:()=>({ch:0,bar:0,slot:-1}),
+    run:(c,a)=>{
+      const {edge,opening}=placement(c.s,a.ch,a.bar), cues=vid.cues(c.s).slice();
+      const cut={ch:a.ch,do:'CUT IN',wipe:0,beats:4,soft:0,border:0,bcol:0,rev:0};
+      if (opening) cues.push({...cut,bar:0});
+      const q={...(edge || cut),bar:a.bar,slot:a.slot};
+      if (edge) cues[cues.indexOf(edge)]=q; else cues.push(q);
+      cues.sort((x,y)=>x.bar-y.bar || x.ch-y.ch);
+      const ui=vid.ui();
+      ui.sel=a.ch; ui.cue=cues.indexOf(q);
+      if (!vid.playing()) ui.scrub=a.bar*16;
+      const ops=vid.setOps(c.s,['cues'],cues);
+      return edge ? ops : vid.then(c.s,ops,t=>vid.showOps(t,a.ch));
+    } },
+  { id:'vid.layer',args:{ch:'int',slot:'int'},label:'LAYER DEFAULT',icon:'filmMotion',
+    tip:(c,a)=>'Set the default picture for layer '+(a.ch+1)+' and keep its cuts and wipes',
     when:(c,a)=>a.ch>=0 && a.ch<4 && a.slot>=0 && a.slot<vid.CLIP_SLOTS &&
       (!!vid.clips(c.s)[a.slot] || A.motion.slotScene(c.s,a.slot)>=0),
     whyNot:()=> 'Choose a scene with a picture', gen:()=>({ch:0,slot:0}),

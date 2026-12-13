@@ -167,6 +167,51 @@ module.exports = (H, assert) => {
       V.undo(); assert.deepStrictEqual(vid.chan(M.song,0),prior);
     } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
   };
+  T['timeline: splice two scenes, seek, trim their shared cut and reopen'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js'));
+      vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true});
+      H.page('vid'); await vid.load(); await H.tick(2);
+      for (const slot of [0,1]) {
+        C.exec('motion.scene',{value:slot}); C.exec('motion.new',{slot,bars:2});
+        if (slot) C.exec('solid.add',{kind:'CUBE'});
+        else C.exec('motion.add',{kind:'BOX'});
+      }
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      C.exec('vid.layer',{ch:0,slot:0}); C.exec('vid.solo',{ch:0});
+      C.exec('vid.timeZoom',{bars:8});
+      const seek=step=>{ C.exec('vid.scrub',{step}); vid.step(4); return vid.checksum(); };
+      const original=seek(32);
+      const place=(bar,slot)=>C.exec('vid.place',{ch:0,bar,slot});
+      place(2,1);
+      assert.deepStrictEqual(vid.spans(M.song,0,8),[[0,2],[2,8]]);
+      const cube=seek(32); assert.notStrictEqual(cube,original);
+      assert.strictEqual(seek(0),original);
+      assert.strictEqual(seek(32),cube);
+      V.undo(); assert.strictEqual(vid.cues(M.song).length,0);
+      place(2,1); place(4,-1);
+      assert.strictEqual(seek(64),original);
+      C.exec('vid.cueWords',{bar:3,ch:0,value:'TITLE'});
+      H.frames(2);
+      const [x,y]=H.center(H.hit('vid.tl.trim0.0.out')), dx=H.hit('vid.tl.row0').w/8;
+      H.down(x,y); H.move(x+dx,y); H.frames(2); H.up(x+dx,y); H.frames(2);
+      assert.deepStrictEqual(vid.spans(M.song,0,8),[[0,3],[3,4],[4,8]]);
+      V.undo(); H.frames(2);
+      C.exec('vid.cueAdd',{ch:0,bar:5,do:'WIPE IN',wipe:3});
+      place(5,1);
+      C.exec('vid.cueAdd',{ch:0,bar:6,do:'WIPE OUT',wipe:3});
+      const saved=JSON.stringify(M.song);
+      V.setSong(saved,'SPLICE'); H.frames(2);
+      assert.deepStrictEqual(vid.cues(M.song),JSON.parse(saved).video.cues);
+      assert.strictEqual(vid.pictureAt(M.song,0,56).clip,1,'words leave the scene alone');
+      assert.strictEqual(vid.pictureAt(M.song,0,64).clip,0);
+      assert.deepStrictEqual(vid.cueState(M.song,0,88),{wipe:3,pos:128});
+      assert.strictEqual(vid.pictureAt(M.song,0,104).clip,1,'outgoing picture stays through wipe');
+      assert.strictEqual(vid.chan(M.song,0).clip,0);
+    } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
+  };
   T['timeline: animated slots show their own frames, open at the chosen beat and leave cues alone'] = async () => {
     const start = V.clone(M.song), ma = window.S88App.motion;
     try {
