@@ -12,6 +12,8 @@ const G = window.S88G, K = window.S88K, V = window.S88V, A = window.S88App, C = 
 const KIND = /** @type {Record<string, string>} */ ({ imperfect: 'white', perfect: 'amber', dissonant: 'rec' });
 
 /** the card: open over the page, or tucked into a strip at its foot */
+const awaitingLine = () => U.course.marks.length === 1 && U.course.marks[0].rule === 'empty' && U.course.marks[0].voice === 'cp';
+const resultInk = () => U.course.ok ? 'plusDk' : awaitingLine() ? 'ink' : 'recDk';
 V.courseCard = () => {
   const c = A.course(); if (!c) return;
   const lo = G.mode === 'lores', f = lo ? 'small' : 'ui', lh = lo ? 10 : 15, bh = lo ? 22 : K.ROW, gap = lo ? 2 : 6;
@@ -50,7 +52,7 @@ V.courseCard = () => {
         K.label('course.cantusN', nx + 130, cy + bh / 2, ix + iw - nx - 130, (c.cantus + 1) + ' OF ' + c.cantusOf, 'g5', f); }
       cy += bh + gap;
     }
-    shownRes.forEach((l, i) => K.label('course.r' + i, ix, cy + lh / 2 + i * lh, iw, l, U.course.ok ? 'plusDk' : 'rec', f)); cy += resH;
+    shownRes.forEach((l, i) => K.label('course.r' + i, ix, cy + lh / 2 + i * lh, iw, l, resultInk(), f)); cy += resH;
     if (c.mend) { K.button('course.mend', ix, cy, 150, bh, { cmd: 'course.mend', args: {}, label: C.labelOf('course.mend', {}), icon: C.iconOf('course.mend', {}), primary: true, font: f });
       K.label('course.mendl', ix + 158, cy + bh / 2, iw - 158, 'ONE NOTE MOVED; UNDO TAKES IT BACK', 'g5', f); cy += bh + gap; }
     // the way on, at the foot: BACK and STOP on the left, TUCK, SKIP and NEXT on the right
@@ -60,6 +62,9 @@ V.courseCard = () => {
     else { row(foot.slice(0, 2), fy, fw); let bx = ix + iw - 3 * fw - 2 * gap; for (const [cmd, args, id, primary] of foot.slice(2)) { K.button(id, bx, fy, fw, bh, { cmd, args, label: id === 'course.next' && c.at >= c.phases - 1 ? 'FINISH' : C.labelOf(cmd, args), icon: C.iconOf(cmd, args), primary: !!primary, font: f }); bx += fw + gap; } }
   } finally { K.overlayBegin(0); }
 };
+// Each Check and each new task supplies fresh lines. Keep the reader's
+// place while scrolling, then show the new feedback or heading immediately.
+/** @type {string[] | null} */ let lastLines = null;
 /** the card on LO-RES: the whole screen, its words in a scroller (a finger drags them), and two rows of buttons at the
  * foot, a finger wide: the example's and the task's, then the way on @param {any} c */
 function loCard(c) {
@@ -80,13 +85,16 @@ function loCard(c) {
   if (c.mend) more.push(['course.mend', {}, 'course.mend', 'TRY THE MEND', true]);
   const fy = r.y + r.h - bh, ay = acts.length ? fy - bh - gap : fy, my = more.length ? ay - bh - gap : ay;
   row(foot, fy); if (acts.length) row(acts, ay); if (more.length) row(more, my);
-  // the words: the phase, its card, the task, what the check found
+  if (lastLines !== U.course.lines) {
+    lastLines = U.course.lines;
+    delete U.lo.scr['course.words'];
+  }
   const th = my - gap - r.y, tw = LO.innerW({ x: ix, y: r.y, w: iw, h: th }, 1e9) - 4, wrap = (/** @type {string} */ s) => G.wrap(s, tw, 'small');
   const lines = /** @type {[string, string][]} */ ([[c.phase, 'select'], ['', '']]);
+  for (const s of U.course.lines) for (const l of wrap(s)) lines.push([l, resultInk()]);
+  if (U.course.lines.length) lines.push(['', '']);
   for (const s of c.card) for (const l of wrap(s)) lines.push([l, 'ink']);
   if (c.task) { lines.push(['', ''], ['YOUR TURN', 'select']); for (const l of wrap(c.task)) lines.push([l, 'ink']); }
-  if (U.course.lines.length) lines.push(['', '']);
-  for (const s of U.course.lines) for (const l of wrap(s)) lines.push([l, U.course.ok ? 'plusDk' : 'rec']);
   const cH = lines.length * lh + 2, sr = { x: ix, y: r.y, w: iw, h: th };
   G.clip(sr.x, sr.y, sr.w, sr.h);
   try { LO.scroller('course.words', sr, cH, (/** @type {number} */ y0) => { lines.forEach(([l, col], i) => { const ly = y0 + 1 + i * lh; if (l && ly + lh > sr.y && ly < sr.y + sr.h) G.text(ix + 2, ly + lh / 2, l, col, 'small'); }); }, { tip: 'Drag to read the rest of the card' }); }
@@ -100,7 +108,7 @@ function tucked(c, lo, f, bh) {
   const sb = lo ? 26 : bh - 4, by = y + (h - sb) / 2, cw = lo ? 52 : 84, gap = 3;
   const bs = /** @type {[string, Record<string, any>, string][]} */ (c.check ? [['course.check', {}, 'course.sCheck'], ['course.card', { open: true }, 'course.sCard']] : [['course.next', {}, 'course.sNext'], ['course.card', { open: true }, 'course.sCard']]);
   let bx = x + w - bs.length * (cw + gap) - 2;
-  const said = U.course.checked ? (U.course.ok ? 'IT HOLDS: NEXT GOES ON' : U.course.marks.length + ' TO MEND') : c.task ? c.task : c.phase;
+  const said = U.course.checked ? (U.course.ok ? 'IT HOLDS: NEXT GOES ON' : awaitingLine() ? U.course.lines[1] : U.course.marks.length + ' TO MEND') : c.task ? c.task : c.phase;
   K.elide('course.sTxt', x + 6, y + h / 2, bx - x - 10, c.title + ' ' + (c.at + 1) + '/' + c.phases + ': ' + said, 'white', f);
   for (const [cmd, args, id] of bs) { K.button(id, bx, by, cw, sb, { cmd, args, label: id === 'course.sCard' ? 'CARD' : C.labelOf(cmd, args), icon: null, font: f, primary: id !== 'course.sCard' }); bx += cw + gap; }
 }

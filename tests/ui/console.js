@@ -161,6 +161,59 @@ module.exports = (H, assert) => {
       A.setSong(start); H.frames(1);
     }
   };
+  T['console: a finished study can save its line and open the course named in SPL'] = async () => {
+    const start=V.clone(M.song), call=M.call, disk=H.saved.songs, open=U.console.open;
+    A.consoleReset();
+    try {
+      if (!open) C.exec('console.open');
+      for (const [study,target] of [['ground','bass'],['home','harmony'],['three','drums'],['voices','counterpoint']]) {
+        await run('lesson '+study);
+        const count=A.lesson().steps;
+        for (let i=0; i<count; i++) await run('lesson next');
+        assert(!A.lesson());
+        assert.strictEqual(U.console.links[4].line,'course '+target+' save');
+        assert(H.hit('console.choice.4') && said().some(s=>s.includes('saves a copy in Files')));
+      }
+      C.exec('song.bpm',{value:129});
+      const before=JSON.stringify(M.song), h=Doc.history.length;
+      disk.set('TWO VOICES','untouched');
+      M.call=async (cmd,...args)=>cmd==='createSong'?false:call(cmd,...args);
+      await run('5');
+      assert(!A.course() && said().some(s=>s.includes('still open')));
+      assert.strictEqual(JSON.stringify(M.song),before); assert.strictEqual(Doc.history.length,h);
+      assert.strictEqual(U.console.links[1].line,'course counterpoint save');
+      M.call=async (cmd,...args)=>{
+        const result=await call(cmd,...args);
+        if (cmd==='createSong') C.exec('song.bpm',{value:141});
+        return result;
+      };
+      await run('2');
+      assert(!A.course() && M.song.bpm===141 && disk.has('TWO VOICES 2'));
+      assert(said().some(s=>s.includes('music changed')));
+      M.call=call;
+      if (U.console.open) C.exec('console.open');
+      C.exec('view.lores',{on:1}); H.frames(2); C.exec('console.open'); H.frames(2);
+      const touch={pointerType:'touch',pointerId:2,isPrimary:true};
+      const tap=id=>{ const [x,y]=H.center(H.hit(id)); H.down(x,y,touch); H.up(x,y,touch); H.frames(2); };
+      assert(!H.hit('lo.kb.bg'), 'no desktop keyboard over the touch links');
+      tap('lo.con.link1');
+      assert(await H.until(()=>A.course()?.at===0 && U.course.open),said().join('|'));
+      assert.strictEqual(A.course().name,'counterpoint');
+      assert.strictEqual(disk.get('TWO VOICES'),'untouched');
+      C.exec('course.stop'); C.exec('view.lores',{on:0});
+      for (const [name,tempo] of [['TWO VOICES 2',129],['TWO VOICES 3',141]]) {
+        await C.exec('disk.open',{kind:'user',name},{confirmed:true});
+        assert.strictEqual(M.song.bpm,tempo);
+        assert.deepStrictEqual(M.song.tracks[3].patterns[0].notes,JSON.parse(before).tracks[3].patterns[0].notes);
+      }
+    } finally {
+      M.call=call; for (const suffix of ['',' 2',' 3']) disk.delete('TWO VOICES'+suffix);
+      if (A.course()) C.exec('course.stop');
+      if (U.lo.on) C.exec('view.lores',{on:0});
+      if (U.console.open!==open) C.exec('console.open');
+      C.exec('transport.stop'); A.consoleReset(); A.setSong(start); H.frames(1);
+    }
+  };
   T['console: Save & Start protects the previous song and refuses an unconfirmed write'] = async () => {
     const start = V.clone(M.song), call = M.call, disk = H.saved.songs;
     A.consoleReset();
@@ -421,6 +474,12 @@ module.exports = (H, assert) => {
       await run('course counterpoint'); assert(A.course() && !A.lesson() && said().some(s => /^LEFT /.test(s)), 'a course opened: the lesson left');
       const c0 = A.course().at; await run('course skip'); assert(A.course().at === c0 + 1, 'SKIP');
       await run('back'); assert(A.course().at === c0, 'back, alone: the course\'s phase back: ' + errs().join('|'));
+      await run('next');
+      assert(said()[0] === '= course next' && A.course().at === c0 && errs().some(e=>/CHECK/.test(e)), 'Back requires another check or explicit Skip');
+      const first=A.courseParse('counterpoint',await window.S88L.fetchText('spl/courses/counterpoint.spl')).phases[0];
+      const session=window.S88Spl.session(A.splHost);
+      assert((await session.run('use "course"\n'+first.answer)).ok);
+      await run('course check'); assert(A.course().passed);
       await run('next'); assert(said()[0] === '= course next' && A.course().at === c0 + 1 && !errs().length, 'next, alone: the course\'s next phase: ' + said().join('|'));
       await run('lesson acid'); assert(A.lesson() && A.lesson().name === 'acid' && !A.course(), 'a lesson opened: the course left');
       await run('lesson stop'); await run('next'); assert(!A.lesson(), 'no lesson: next is the cursor\'s again');
@@ -608,10 +667,16 @@ module.exports = (H, assert) => {
       tapId('lo.con.run'); await settle(); H.frames(1); assert(said().some(s => /^PAGE /.test(s)), 'RUN');
       tapId('lo.con.clear'); assert(!U.console.log.length, 'CLEAR');
       await A.consoleLine('lesson');
-      for (const first of ['ground', 'tremolo', 'one']) {
-        tapId('lo.con.link4'); await settle();
-        assert.strictEqual(U.console.links[0].line, 'lesson ' + first);
+      const listed=[];
+      for (let page=0;page<A.studies.length;page++) {
+        const links=U.console.links, last=links.at(-1);
+        assert(links.length<=5 && ['MORE','FIRST'].includes(last.label));
+        listed.push(...links.slice(0,-1).map(l=>l.line));
+        tapId('lo.con.link'+(links.length-1)); await settle();
+        if (last.label==='FIRST') break;
       }
+      assert.deepStrictEqual(listed,A.studies.map(([name])=>'lesson '+name));
+      assert.strictEqual(U.console.links[0].line,'lesson one');
       // composing by touch: the roll at the top, what to do next a button each, show filling the line
       const t = M.song.tracks.findIndex(x => x.mode !== 3 && x.mode !== 4 && x.patterns && x.patterns.length);
       await A.consoleLine('in track ' + (t + 1)); await A.consoleLine('= c4 e g b'); H.frames(1);

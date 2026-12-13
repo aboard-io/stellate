@@ -25,7 +25,7 @@ const COURSES = ['counterpoint', 'harmony', 'bass', 'drums'];
 /** @typedef {{ name: string, title: string, pre: string, voices: number[], phases: CPhase[] }} CCourse */
 /** the course under way: its phases, the one shown (-1: none yet), the history's length before each ran, which passed,
  * the cantus up in each (0: the phase's own)
- * @type {(CCourse & { at: number, marks: number[], passed: boolean[], skipped: boolean[], exOk: boolean[], pick: number[] }) | null} */
+ * @type {(CCourse & { at: number, marks: number[], passed: boolean[], exOk: boolean[], pick: number[] }) | null} */
 let CO = null;
 let sess = P.session(A.splHost); // (the course's names, from phase to phase)
 
@@ -145,7 +145,7 @@ const runPhase = async (i, whole = i === 0) => {
   Doc.seal(); Doc.begin(); let r; running++; try { r = await sess.run(src); if (r.ok) { restoreLine(i); const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: 'SCENES' }); } } finally { running--; Doc.end(); }
   Doc.collapse(h0, ('COURSE ' + (i + 1) + ': ' + p.title).slice(0, 32));
   if (!r.ok) { while (Doc.history.length > h0 && Doc.canUndo()) A.undo(); Host.say('THE PHASE COULD NOT RUN' + (r.line ? ' (LINE ' + r.line + ')' : '') + ': ' + r.error); return false; }
-  co.marks[i] = h0; co.at = i; co.skipped[i] = false; co.passed[i] = false; co.pick[i] = k; fresh();
+  co.marks[i] = h0; co.at = i; co.passed[i] = false; co.pick[i] = k; fresh();
   if (p.example && p.example.species) { const [ct, lt] = pair('example'), j = judge(ct, lt, p.example.species); co.exOk[i] = p.example.wrong ? !j.ok : j.ok; }
   else co.exOk[i] = true;
   note();
@@ -153,14 +153,28 @@ const runPhase = async (i, whole = i === 0) => {
   return true;
 };
 const finish = () => { const co = CO; if (!co) return; saveLine(); note(p => { p.end = 1; }); CO = null; fresh(); U.course.open = 0; hush(); Host.say(co.title + ': DONE. WHAT YOU WROTE STAYS; UNDO STEPS BACK.'); };
-/** a course opened, at its first phase or (resumed) where it was left @param {string} name @param {number} at */
-const begin = async (name, at) => {
+/** a course opened, at its first phase or (resumed) where it was left @param {string} name @param {number} at @param {boolean} [save] */
+const begin = async (name, at, save = false) => {
+  const song = M.song;
   const co = await fetchCourse(name); if (!co || !co.phases.length) { Host.say('NO COURSE CALLED ' + name.toUpperCase()); return false; }
+  if (save) {
+    const retry = (/** @type {string} */ message) => {
+      K.err(message);
+      K.links?.([['SAVE AS', 'lesson save'], ['RETRY', 'course ' + name + ' save']]);
+      return false;
+    };
+    if (M.song !== song) return retry('The song changed. Check it before starting the course.');
+    let copy;
+    try { copy = await window.S88L.saveSongCopy(); }
+    catch { return retry('Could not confirm the copy. Your music is still open. Check Files before retrying.'); }
+    if (M.song !== song) return retry('Saved ' + copy + '. Your music changed, so the course did not start.');
+    K.out('Saved ' + copy + ' in Files.');
+  }
   saveLine();
   if (A.lessonStop) A.lessonStop(); // (one at a time: a lesson under way is left, as its STOP leaves it)
   if (!at && kept[name] && kept[name].end) { const { drafts } = kept[name]; kept[name] = { at: 0, done: {}, pick: {}, drafts }; keep(); } // (finished, begun again: a new go)
   const kp = progOf(name), pick = co.phases.map((p, i) => Math.min(Number(kp.pick[i]) || 0, p.choices.length));
-  CO = Object.assign(co, { at: -1, marks: /** @type {number[]} */ ([]), passed: /** @type {boolean[]} */ ([]), skipped: /** @type {boolean[]} */ ([]), exOk: /** @type {boolean[]} */ ([]), pick });
+  CO = Object.assign(co, { at: -1, marks: /** @type {number[]} */ ([]), passed: /** @type {boolean[]} */ ([]), exOk: /** @type {boolean[]} */ ([]), pick });
   sess = P.session(A.splHost);
   return runPhase(Math.max(0, Math.min(at, co.phases.length - 1)), true);
 };
@@ -215,15 +229,36 @@ const listenBack = (cf, cp, species) => {
   return 'FOLLOW THE CELLO ONCE, THEN THE OBOE. CAN YOU HEAR EACH INTERVAL CHANGE?';
 };
 
+// An empty line needs an entry point. Lengths here are grid steps, not intervals.
+/** @param {number|string} species @param {number} unit */
+const firstEntry = (species, unit) => {
+  if (species === 4) return 'Leave ' + unit/2 + ' steps empty. Start halfway through the first cello note and drag for ' + unit + ' steps.';
+  if (species === 5) return 'Try a short note and a long one. Join their ends and listen to the rhythm against the cello.';
+  const count = species === 3 ? 4 : species === 2 ? 2 : 1;
+  return 'Start with the cello. Drag your first note for ' + unit/count + ' steps. Choose Hear Mine to listen to the pair.';
+};
+
 /** the check run on the learner's line: the marks, a line for each with its mend where there is one */
 const checkNow = () => {
   const co = CO, p = ph(); if (!co || !p) return null; const [ct, lt] = pair('task'), o = { cf: notesOf(ct), cp: notesOf(lt), species: p.check, key: M.song.key, scale: M.song.scale };
   const X = own(p.check), r = X ? judge(ct, lt, p.check) : CP.check(o), ms = r.ok || X ? [] : CP.mends(o);
   if (co.name === 'counterpoint') { checkedLine = fingerprint(); saveLine(); }
   co.passed[co.at] = r.ok; const sp = typeof p.check === 'string' ? 'THIS PHASE' : CP.SPECIES[p.check] || '';
-  Object.assign(U.course, { marks: r.marks, mends: ms, ok: r.ok ? 1 : 0, checked: 1, open: 1, shown: 'task', // (the marks are on the line: after SHOW the example's voices hid them)
-   
-    lines: r.ok ? (co.name === 'counterpoint' ? ['IT HOLDS. HEAR MINE', listenBack(o.cf, o.cp, o.species)] : ['IT HOLDS: EVERY RULE OF ' + sp + ' KEPT. NEXT GOES ON.']) : [r.marks.length + (r.marks.length > 1 ? ' THINGS' : ' THING') + ' TO MEND (MARKED ON THE NOTES):'].concat(r.marks.map((/** @type {CPMark} */ m, /** @type {number} */ i) => (i + 1) + '. ' + (m.unit ? 'NOTE ' + m.unit + ': ' : '') + m.text + (ms[i] ? '. TRY: ' + /** @type {CPMend} */ (ms[i]).text : ''))) });
+  const counterpoint = co.name === 'counterpoint';
+  const empty = counterpoint && !o.cp.length && o.cf.length >= 2;
+  let lines;
+  if (r.ok) lines = counterpoint ? ['IT HOLDS. HEAR MINE', listenBack(o.cf, o.cp, o.species)] : ['IT HOLDS: EVERY RULE OF ' + sp + ' KEPT. NEXT GOES ON.'];
+  else if (empty) lines = ['CHOOSE WRITE', firstEntry(p.check, p.unit)];
+  else {
+    lines = [r.marks.length + ' TO MEND'];
+    r.marks.forEach((/** @type {CPMark} */ m, /** @type {number} */ i) => {
+      const where = m.unit ? (counterpoint ? 'CANTUS ' : 'NOTE ') + m.unit + ': ' : '';
+      const mend = ms[i];
+      lines.push((i+1) + '. ' + where + m.text + (mend ? '. TRY: ' + mend.text : ''));
+    });
+  }
+  // SHOW may have left the example in front. Marks belong to the task.
+  Object.assign(U.course, { marks: r.marks, mends: ms, ok: r.ok ? 1 : 0, checked: 1, open: 1, shown: 'task', lines });
   if (r.ok) note(q => { q.done[co.at] = 'passed'; });
   return r;
 };
@@ -232,7 +267,7 @@ const mendOf = k => { invalidate(); const ms = U.course.mends || []; return k !=
 
 // ============================================================ the commands
 const has = () => !!CO, noCourse = 'NO COURSE UNDER WAY: OPEN ONE (COURSES, OR course AT THE CONSOLE)';
-const canNext = () => { invalidate(); const p = ph(); return !!CO && (!p || !p.check || !!CO.passed[CO.at] || !!CO.skipped[CO.at]); };
+const canNext = () => { invalidate(); const p = ph(); return !!CO && (!p || !p.check || !!CO.passed[CO.at]); };
 const WHICH = (/** @type {any} */ a) => a.which === 'example' || a.which === 'task' ? a.which : (ph() || { task: '' }).task ? 'task' : 'example';
 /** where a course was left, to go back to: the phase (from 0), or -1 (never begun, finished, or at its first phase) @param {string} name */
 const leftAt = name => { const p = kept[name] ? progOf(name) : null; return p && !p.end && p.at > 0 ? p.at : -1; };
@@ -260,12 +295,12 @@ C.defs('global', [
     whyNot: () => CO ? 'Check your line first: CHECK, or SKIP to go on' : noCourse, gen: () => ({}),
     run: async () => { const co = CO; if (!co) return null; if (co.at >= co.phases.length - 1) { finish(); return null; } await runPhase(co.at + 1); return null; } },
   { id: 'course.skip', args: {}, label: 'SKIP', icon: 'jump', tip: 'Go on to the next phase without the check', when: has, whyNot: noCourse, gen: () => ({}),
-    run: async () => { const co = CO; if (!co) return null; co.skipped[co.at] = true; note(p => { if (p.done[co.at] !== 'passed') p.done[co.at] = 'skipped'; });
+    run: async () => { const co = CO; if (!co) return null; note(p => { if (p.done[co.at] !== 'passed') p.done[co.at] = 'skipped'; });
       if (co.at >= co.phases.length - 1) { finish(); return null; } await runPhase(co.at + 1); return null; } },
   { id: 'course.back', args: {}, label: 'BACK', icon: 'left', tip: 'Back a phase: this one undone, and what you changed in it', when: () => !!CO && CO.at > 0, whyNot: () => CO ? 'At the first phase' : noCourse, gen: () => ({}),
     run: async () => { const co = CO; if (!co) return null; hush(); saveLine(); const mark = co.marks[co.at]; let n = 0; while (Doc.history.length > mark && Doc.canUndo() && n++ < 400) A.undo();
       if (co.marks[co.at - 1] == null) { const prev = co.at - 1; co.at = -1; await runPhase(prev, true); return null; } // (resumed past it: it runs afresh)
-      co.at--; co.skipped[co.at] = false; co.passed[co.at] = false; fresh(); note(); Host.say('BACK TO ' + (co.at + 1) + ' OF ' + co.phases.length + ': ' + co.phases[co.at].title); return null; } },
+      co.at--; co.passed[co.at] = false; fresh(); note(); Host.say('BACK TO ' + (co.at + 1) + ' OF ' + co.phases.length + ': ' + co.phases[co.at].title); return null; } },
   { id: 'course.cantus', args: {}, label: 'NEW CANTUS', icon: 'dice', tip: () => { const p = ph(); return 'Another cantus to write against' + (p && p.choices.length ? ' (' + ((pickNow() + 1) % (p.choices.length + 1) + 1) + ' of ' + (p.choices.length + 1) + ')' : '') + (CO?.name === 'counterpoint' ? ': return to a cantus to resume its line' : ': your line starts again'); },
     when: () => { const p = ph(); return !!p && !!p.task && p.choices.length > 0; }, whyNot: () => CO ? 'This phase has one cantus' : noCourse, gen: () => ({}),
     run: async () => { const co = CO, p = ph(); if (!co || !p) return null; hush(); saveLine(); const k = (pickNow() + 1) % (p.choices.length + 1), h0 = Doc.history.length;
@@ -282,7 +317,7 @@ C.defs('global', [
     run: (c, a) => show(WHICH(a)) },
   { id: 'course.check', args: {}, label: 'CHECK', icon: 'check', tip: 'Check your line by this phase\'s rules: marks on the notes, mends where near', when: () => !!(ph() || { check: 0 }).check,
     whyNot: () => CO ? 'Nothing to check in this phase: NEXT goes on' : noCourse, gen: () => ({}),
-    run: () => { const r = checkNow(); if (r) Host.say(r.ok ? 'IT HOLDS' : r.marks.length + ' TO MEND: ' + r.marks[0].text); } },
+    run: () => { const r = checkNow(); if (r) Host.say(r.ok ? 'IT HOLDS' : U.course.lines.join(' ').slice(0, 160)); } },
   { id: 'course.mend', args: { k: 'int?' }, label: 'TRY THE MEND', icon: 'pencil', tip: () => { const m = mendOf(); return m ? 'Move ' + m.text.toLowerCase().replace(/^(\w+)/, s => s.toUpperCase()) + ': it clears mark ' + (m.mark + 1) + ' (UNDO takes it back)' : 'The nearest mend the check found'; },
     when: (c, a) => !!CO && !!mendOf(a.k), needs: () => mendOf() ? null : toMend(), whyNot: () => CO ? (U.course.checked ? 'No mend near: move a note yourself' : 'CHECK first: it finds the mends') : noCourse, gen: () => ({}),
     run: (c, a) => { const m = mendOf(a.k); if (!m) return; const [, lt] = pair('task'), cur = notesOf(lt)[m.i];
@@ -355,7 +390,11 @@ if (K) {
       if (!C.when(WAYS[w], a)) return K.err((C.whyNot(WAYS[w], a) || 'NOT NOW').toUpperCase());
       await C.exec(WAYS[w], a); if (A.course()) { for (const l of w === 'check' || w === 'mend' ? U.course.lines : A.courseText().slice(1)) K.out(l); offer(); } else K.out('THE COURSE IS OVER. course LISTS THEM.'); return; }
     if (!COURSES.includes(w)) return K.err('NO COURSE CALLED ' + w.toUpperCase() + '. course LISTS THEM');
-    await C.exec('course.open', { name: w }); for (const l of A.courseText().slice(1)) K.out(l); offer();
+    if (ws.length > 1) {
+      if (ws.length !== 2 || ws[1].toLowerCase() !== 'save') return K.err('Try course ' + w + ' save to keep a copy first.');
+      if (!await begin(w, 0, true)) return;
+    } else await C.exec('course.open', { name: w });
+    for (const l of A.courseText().slice(1)) K.out(l); offer();
   };
   // a course under way: next and back alone go on and back, as course next and course back (the console's cursor: > and <)
   K.before.push(async line => { const w = line.trim().toLowerCase(); if (!CO || (w !== 'next' && w !== 'back')) return false;

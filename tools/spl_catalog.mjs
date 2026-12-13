@@ -92,6 +92,12 @@ for (const path of programs) {
   }
   if (kind === 'lessons') {
     const title = /^lesson\("([^"\n]+)"\)/m.exec(source)?.[1];
+    const follow = source.split(/\r?\n/).filter(s => /^# @course\b/.test(s));
+    if (follow.length) {
+      const target = /^# @course ([a-z][a-z0-9-]*) [A-Z]{2,8}$/.exec(follow[0]);
+      if (follow.length !== 1 || !target || !programs.includes(join('courses', target[1]+'.spl')))
+        fail('Use one # @course NAME LABEL with a course file and a two to eight letter uppercase button label');
+    }
     const meta = /^# @study (\d+) (.+)/m.exec(source);
     if (!parsed.uses.includes('lesson') || !title || !meta || !/^step\("/m.test(source)) fail('Include use "lesson", # @study ORDER DESCRIPTION, lesson("TITLE") and a step');
     else studies.push({ order: Number(meta[1]), entry: [name,title,meta[2].trim()] });

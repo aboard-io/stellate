@@ -111,7 +111,12 @@ LO.SETS = [['TONE', ['CUTOFF', 'RES', 'DECAY'], 'Cutoff, resonance and decay'], 
 LO.setOk = v => !!LO.SETS[v] && (LO.SETS[v][0] !== 'PADS' || V.drum());
 C.def({ id: 'view.lores', args: { on: 'int?' }, scope: 'global', lores: true, label: 'LO-RES', noIcon: 'a video mode: its label', on: () => !!U.lo.on,
   tip: () => U.lo.on ? 'Switch to HI-RES' : 'Switch to LO-RES',
-  gen: (c, r) => ({ on: rnd(r, 2) }), run: (c, a) => { U.lo.on = a.on != null ? (a.on ? 1 : 0) : (U.lo.on ? 0 : 1); U.lo.last = ''; if (inBrowser() && store()) try { /** @type {Storage} */ (store()).setItem('s88.lores', String(U.lo.on)); } catch (e) { /* private mode */ } } });
+  gen: (c, r) => ({ on: rnd(r, 2) }), run: (c, a) => {
+    const on = a.on != null ? (a.on ? 1 : 0) : (U.lo.on ? 0 : 1);
+    // Both consoles share the draft. The keyboard belongs to the outgoing field.
+    if (on !== U.lo.on && K.edit?.id === (on ? 'console.field' : 'lo.con.field')) K.commitEdit();
+    U.lo.on = on; U.lo.last = '';
+    if (inBrowser() && store()) try { /** @type {Storage} */ (store()).setItem('s88.lores', String(U.lo.on)); } catch (e) { /* private mode */ } } });
 const tabArg = (/** @type {CommandArgs} */ a) => TABS.find(t => t.key === a.tab) || TABS[0];
 C.defs('lores', [
   { id: 'lo.tab', args: { tab: 'str' }, label: (c, a) => tabArg(a).name, icon: (c, a) => tabArg(a).icon, on: (c, a) => lo().tab === a.tab && !lo().sheet, when: (c, a) => !!TABS.find(t => t.key === a.tab),
@@ -386,8 +391,9 @@ LO.frame = () => {
   } catch (err) { G.text(8, 60, 'ERROR: ' + /** @type {Error} */ (err).message, 'rec', 'small'); V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   try { transport(); } catch (err) { V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); }
   longPress();
-  tipCard();
   if (V.courseCard) V.courseCard(); // a course's card, over any page (os/hires/course-card.js)
+  // The open course fills the screen. Its own words already report the phase and Check.
+  if (!U.course.open || lo().tip) tipCard();
   LO.drawMenu();
   if (K.dialog && (!K.dialog.input || !K.edit)) K.drawDialog();
   LO.drawKeyboard();

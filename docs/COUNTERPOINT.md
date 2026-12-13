@@ -1,6 +1,8 @@
 # Two voices after Fux
 
-Open **More → Courses → Counterpoint** or type `course counterpoint` in the console. The cello plays the fixed melody, or *cantus firmus*. You write the oboe part. Start with **Hear**. Try to follow just the cello on a second listen. **Show** puts both voices on the grid and labels the intervals. Count the letters from the lower note to the upper one, including both ends.
+For a short introduction, type `lesson voices save` in the console. Follow the cello with one hand and the violin with the other. Choose **Finish**, then **Fux** to keep your study in Files and begin the course. The original song and your finished study get separate copies.
+
+To go straight to the course with a copy of your current piece, type `course counterpoint save`. Already saved? Open **More → Courses → Counterpoint** or type `course counterpoint` in the console. The cello plays the fixed melody, or *cantus firmus*. You write the oboe part. Start with **Hear**. Try to follow just the cello on a second listen. **Show** puts both voices on the grid and labels the intervals. Count the letters from the lower note to the upper one, including both ends.
 
 The five species come from Johann Joseph Fux’s [Gradus ad Parnassum (1725)](https://imslp.org/wiki/Gradus_ad_Parnassum_%28Fux%2C_Johann_Joseph%29). Stellate uses a two-voice adaptation in C major. The exercises and answers live in [counterpoint.spl](../ui/spl/courses/counterpoint.spl). For a fuller account of consonance, including why a fourth above the bass is treated as a dissonance here, see [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/chapter/species-counterpoint/).
 

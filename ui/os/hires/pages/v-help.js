@@ -62,7 +62,7 @@ function layout(ch, w) {
     if (!H.tuts.length) para('(The tutorials are still loading.)', 'dim');
     for (const t of H.tuts) { L.push({ t: 'tut', s: t.title + '  (' + t.steps.length + ' STEPS)', key: t.key }); para(t.about, 'dim', 24); gap(); }
     L.push({ t: 'h', s: 'COURSES' }); gap();
-    para('Listen to an example, write a part and choose CHECK for feedback on your notes. You can resume later.', 'dim'); gap();
+    para('A course opens a new piece. Save your current song first. Choose Hear for an example, Write to try it and Check for feedback.', 'dim'); gap();
     for (const [key, title, about] of COURSES) { L.push({ t: 'tut', kind: 'course', s: title, key }); para(about, 'dim', 24); gap(); }
   } else {
     const c = H.ch[ch];
@@ -132,7 +132,7 @@ function draw(r) {
     draw: (i, x, y, w, h, hv, sel) => row(lines[i], i, x + PAD, y, w - 2 * PAD, h, sel) });
 }
 // LEARN's courses and lessons (ui/spl/courses, ui/spl/lessons), each started from its line
-const COURSES = [['counterpoint', 'COUNTERPOINT  (9 PHASES)', 'Two voices, note against note: the intervals, then species 1 to 5, then a piece of your own.'],
+const COURSES = [['counterpoint', 'COUNTERPOINT  (9 PHASES)', 'Follow the cello and write the oboe part. Learn the five species after Fux, from one note at a time to a piece of your own.'],
   ['harmony', 'HARMONY  (9 PHASES)', 'Four voices, as the chorale books taught it: triads, spacing, cadences, the dominant seventh, a tune of your own harmonised.'],
   ['bass', 'BASS LINES  (9 PHASES)', 'Roots, fifths, walking and riffs under a chord sequence.'],
   ['drums', 'DRUM GROOVES  (9 PHASES)', 'Backbeats, fills and feel, one family of grooves at a time.']];

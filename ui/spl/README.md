@@ -349,6 +349,8 @@ Try [Organ](voices/organ.spl) on a melodic track. Choose **Use**, then **Live**.
 
 **Lessons** use `use "lesson"`, a title such as `lesson("ONE NOTE")` and a `step("Listen")` for each section. Add one line such as `# @study 15 Hear a melody against a held note.` The number sets the order in Learn. Choose a number between two existing lessons. Test the lesson with `lesson NAME` in the console.
 
+A study can lead straight to a longer course. Add one line such as `# @course counterpoint FUX`. The first word after the tag names a file in [courses](courses). The second is a button label of two to eight uppercase letters. Choose **Finish** in [Two Voices](lessons/voices.spl), then **Fux**. The console saves a new copy in Files before opening the course. If the save fails or the song changes during the save, your piece stays open. Check Files before choosing **Retry**.
+
 For an optional listening note, add a short paragraph per `# @listen` line under the study description. Name the work or experiment, tell the player what to listen for, and explain how your piece differs. Link to the source in [Listening beside the score](../../docs/LISTENING.md). Check **Context** and **Step** while the example loops.
 
 **Libraries** contain functions and imports. A file named `libraries/intervals.spl` is imported with `use "intervals"`. Keep library names to 32 characters or fewer.

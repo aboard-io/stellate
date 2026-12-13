@@ -97,7 +97,7 @@ module.exports = (H, assert) => {
       assert(A.course() && A.course().at === 0 && said().some(s => /^YOUR TURN:/.test(s)), 'opened, the card said: ' + said().join('|'));
       assert(U.console.links && U.console.links.some(l => l.label === 'CHECK'), 'the ways on, as links');
       U.console.log.length = 0; await A.consoleLine('course next'); assert(U.console.log.some(e => e.k === 'err' && /CHECK/.test(e.s)), 'next, held back, says why');
-      U.console.log.length = 0; await A.consoleLine('course check'); assert(said().some(s => /TO MEND/.test(s)), 'check, said');
+      U.console.log.length = 0; await A.consoleLine('course check'); assert(said().some(s => /CHOOSE WRITE/.test(s)) && said().some(s => /8 steps/.test(s)), 'an empty line gets a starting length');
       await A.consoleLine('course skip'); assert(A.course().at === 1, 'skip');
       await A.consoleLine('course back'); assert(A.course().at === 0, 'back');
       await A.consoleLine('course stop'); assert(!A.course(), 'stop');
@@ -117,6 +117,13 @@ module.exports = (H, assert) => {
       const [x, y] = H.center(b); H.down(x, y, touch); H.up(x, y, touch); await H.until(() => !!A.course()); H.frames(2);
       assert(A.course() && A.course().at === 0 && U.course.open, 'opened by touch, the card up');
       lints('the course card on LO-RES');
+      const words=()=>U.lo.scr['course.words'];
+      words().y=words().max; H.frames(2); assert(words().y>0);
+      tapId('course.check'); H.frames(2);
+      assert.strictEqual(words().y,0);
+      assert(H.texts.some(t=>t.s.includes('CHOOSE WRITE')), 'Check shows the first mark above the lesson');
+      words().y=words().max; tapId('course.cantus'); assert(await H.until(()=>A.course().cantus===1 && !U.course.checked)); H.frames(2);
+      assert.strictEqual(words().y,0); assert(!U.course.checked);
       tapId('course.showEx'); H.frames(2);
       assert(U.course.shown === 'example' && !U.course.open && H.hit('course.sCard'), 'SHOW: NOTES, the strip');
       lints('LO-RES NOTES with the strip');
@@ -160,6 +167,11 @@ module.exports = (H, assert) => {
       await C.exec('course.open', { name: 'counterpoint' });
       for (const [i, phase] of co.phases.entries()) {
         assert.strictEqual(A.course().at, i);
+        if ([0,1,4,5,6,7,8].includes(i)) {
+          await C.exec('course.check', {});
+          const clue=({0:'8 steps',1:'8 steps',4:'4 steps',5:'2 steps',6:'Leave 4 steps',7:'short note',8:'short note'})[i];
+          assert(U.course.lines[1].includes(clue), phase.title+' '+U.course.lines);
+        }
         for (let k = 0; k < 4; ++k) {
           if (k) await C.exec('course.cantus', {});
           await write(k ? 'voice(2, "' + phase.choices[k-1].answer + '", 8)' : phase.answer);

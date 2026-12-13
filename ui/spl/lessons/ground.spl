@@ -1,4 +1,5 @@
 # @study 50 Repeat four bass notes. Hear how one held note changes above them.
+# @course bass BASS
 use "lesson"
 use "music"
 lesson("THE GROUND BASS")

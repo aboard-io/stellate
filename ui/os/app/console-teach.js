@@ -18,9 +18,10 @@ const U = window.S88State.U;
 const K = A.consoleParts; // (os/app/console.js: its words, its log, its session)
 /** the lessons shipped with the screen: ui/spl/lessons/NAME.spl */
 const LESSONS = A.studies.map(s => s[0]);
+/** @typedef {{ name: string, label: string }} FollowUp */
 /** @typedef {{ title: string, src: string, play: string, words?: string[] }} Step */
 /** the lesson under way: its steps, the one last run (-1: none yet), and the undo entry created by each step
- * @type {{ name: string, title: string, pre: string, steps: Step[], context: string[], contextAt?: number, at: number, marks: (HistoryEntry | null)[], promptAt: number, original: string } | null} */
+ * @type {{ name: string, title: string, follow?: FollowUp, pre: string, steps: Step[], context: string[], contextAt?: number, at: number, marks: (HistoryEntry | null)[], promptAt: number, original: string } | null} */
 let L = null;
 const links = (/** @type {[string, string][]} */ ls) => { if (K.links) K.links(ls); };
 
@@ -37,7 +38,9 @@ const parse = (name, text) => {
     m = /^play\("(loop|song|once|none)"\)\s*$/.exec(raw); if (m && st) { st.play = m[1]; continue; }
     (st ? st.lines : pre).push(raw);
   }
-  return { name, title, context, pre: pre.join('\n'), steps: steps.map(s => ({ title: s.title, src: s.lines.join('\n'), play: s.play })) };
+  const tag = /^# @course ([a-z][a-z0-9-]*) ([A-Z]{2,8})$/m.exec(text);
+  const follow = tag && A.courses().includes(tag[1]) ? { name: tag[1], label: tag[2] } : undefined;
+  return { name, title, follow, context, pre: pre.join('\n'), steps: steps.map(s => ({ title: s.title, src: s.lines.join('\n'), play: s.play })) };
 };
 const fetchLesson = async (/** @type {string} */ name) => { const t = await window.S88L.fetchText('spl/lessons/' + name + '.spl'); return typeof t === 'string' ? parse(name, t) : null; };
 const looping = () => !!C.describe('transport.loop').on;
@@ -91,11 +94,19 @@ const studyChip = () => {
   }
   return null;
 };
-const finishLinks = () => links([['SAVE AS', 'lesson save'], ['PLAY', 'play'], ['STOP', 'stop'], ['MORE STUDIES', 'lesson']]);
+/** @type {FollowUp | undefined} */ let follow;
+const finishLinks = () => {
+  /** @type {[string,string][]} */ const items = [['SAVE AS', 'lesson save'], ['PLAY', 'play'], ['STOP', 'stop'], ['STUDIES', 'lesson']];
+  if (follow) {
+    K.out(follow.label + ' saves a copy in Files and opens the ' + follow.name + ' course.');
+    items.push([follow.label, 'course ' + follow.name + ' save']);
+  }
+  links(items);
+};
 /** @type {Record<string, () => any>} */
 const DO = {
   next: () => { const l = L; if (!l) return noLesson();
-    if (l.at >= l.steps.length - 1) { L = null; K.out(l.title + ': DONE. Save your piece or keep playing.'); finishLinks(); return; }
+    if (l.at >= l.steps.length - 1) { follow = l.follow; L = null; K.out(l.title + ': DONE. Save your piece or keep playing.'); finishLinks(); return; }
     return runStep(l.at + 1); },
   again: () => { const l = L; if (!l || l.at < 0) return noLesson(); const st = l.steps[l.at]; K.out('AGAIN: ' + st.title); play(st.play === 'none' ? 'loop' : st.play); offer(); l.promptAt = U.console.n; },
   back: () => { const l = L; if (!l) return noLesson(); if (l.at < 0) { K.out('AT THE START OF ' + l.title); return offer(); }
@@ -192,13 +203,14 @@ K.WORDS.lesson = async (/** @type {string[]} */ ws) => {
   }
   if (A.course && A.course()) await C.exec('course.stop', {}); // (one at a time: a course under way is left, as its STOP leaves it)
   Doc.sync();
+  follow = undefined;
   L = Object.assign(l, { original: JSON.stringify(M.song), at: -1, marks: /** @type {(HistoryEntry | null)[]} */ ([]), promptAt: -1 }); U.console.at.length = 0; // (the lesson chooses its tracks: out of any part)
   K.out(l.title + ': ' + l.steps.length + ' STEPS. Choose NEXT to continue or SHOW to edit the notes.');
   await runStep(0);
   if (copy) window.S88Host.say('Saved ' + copy + ' in Files');
 };
 /** the lesson under way left, as its STOP leaves it (a course opened: one at a time) */
-A.lessonStop = () => { if (L) DO.stop(); };
+A.lessonStop = () => { follow = undefined; if (L) DO.stop(); };
 // a lesson under way: next and back alone step it, as lesson next and lesson back (the cursor's own: > and <, next N, prev)
 K.before.push(async line => { const w = line.trim().toLowerCase(); if (!L || (w !== 'next' && w !== 'back')) return false;
   K.out('= lesson ' + w); await DO[w](); return true; });
@@ -207,7 +219,7 @@ K.before.push(async line => { const w = line.trim().toLowerCase(); if (!L || (w 
 K.after.push(line => { if (!L || /^\s*lesson\b/.test(line)) return; const co = U.console;
   if (!co.links) { co.links = WAYS.map(l => ({ label: l[0], line: l[1] })); return; }
   if (!co.links.some(x => x.line === 'lesson next')) { co.links.push({ label: 'LESSON: NEXT', line: 'lesson next' }); K.out('[' + co.links.length + '] LESSON: NEXT'); } });
-K.reset.push(() => { L = null; last = null; });
+K.reset.push(() => { follow = undefined; L = null; last = null; });
 
 // ============================================================ a sound chosen by ear: sound, osc
 const D = window.S88D;
