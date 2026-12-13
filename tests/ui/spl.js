@@ -285,6 +285,29 @@ module.exports = (H, assert) => {
       assert.strictEqual(Doc.history.length,history);
     } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['spl-editor: studio kit and voice names complete from the factory catalog'] = async () => {
+    const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
+    const src=fs.readFileSync(path.join(root,'spl','studios','acid.spl'),'utf8');
+    const top='use "studio"\nlet studio = {\n';
+    const tab=s=>A.splComplete(s,s.length);
+    try {
+      await Promise.all(['kits','patches'].map(kind=>window.S88L.presetsReady(kind)));
+      assert.strictEqual(tab(top+'kit: "12-').insert,'BIT');
+      assert.strictEqual(tab(top+'voice: "ACID BO').insert,'X');
+      assert(tab(top+'voice: "ACID ').list.includes('ACID BOX'));
+      assert.strictEqual(tab(top+'kit: "rhythm b').insert,'RHYTHM BOX');
+      for (const s of ['let studio = {kit: "12-',top+'# kit: "12-',top+'hints: {kit: "12-',top+'voice: "12-'])
+        assert.strictEqual(tab(s).insert,'');
+      assert.match(A.splCallHint(src,src.indexOf('padbutton(1')+11),/Pad 1 +BOOM SNARE/);
+      assert.match(A.splCallHint(src,src.indexOf('ACID BOX')+8),/ACID BOX +BASS/);
+      const bad=src.replace('ACID BOX','ACID BXO'), a=bad.indexOf('ACID BXO')+8;
+      assert.match(A.splCallHint(bad,a),/Tab for ACID BOX/);
+      C.exec('spl.text',{value:bad}); H.frames(2); H.clickId('sp.src');
+      window.S88Text.goTo(K.edit,a); H.frames(2);
+      H.key('Tab'); assert.strictEqual(K.edit.value,src);
+      assert.strictEqual(JSON.stringify(M.song),before);
+    } finally { K.cancelEdit(); Object.assign(U.spl,saved); H.frames(1); }
+  };
   T['spl-editor: studio controls suggest keys in context and repair a draft without running it'] = () => {
     const U=editor(), K=H.K, saved={...U.spl}, before=JSON.stringify(M.song);
     const src=fs.readFileSync(path.join(root,'spl','studios','acid.spl'),'utf8');

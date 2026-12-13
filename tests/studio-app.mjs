@@ -36,6 +36,8 @@ try {
     assert.equal(await page.locator('.studio-preview').count(),0);
   }
   for (const [invalid,mark,expected] of [
+    [src.replace('"ACID BOX"','"ACID BXO"'),'ACID BXO',/Try "ACID BOX"/],
+    [src.replace('"BOOM"','"BOMO"'),'BOMO',/Try "BOOM"/],
     [src.replace('padbutton(7','padbutton(8'),'padbutton(8',/pads\[7\]/],
     [src.replace('takebar("cut"','takebar("cu" + "tt"'),'"cu" +',/Try "cut"/],
     [src.replace('takebar("res"', '\n    tonn("res"'),'tonn(',/Use tone/]

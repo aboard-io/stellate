@@ -111,11 +111,37 @@ const tutorialSource = src => /^(?:\s|#[^\n]*\n)*tutorial\s*\(/.test(src);
 // nested calls and comments. Cache the last caret position across frames.
 /** @type {{src:string,caret:number,mode:SplEditorMode,hint:string}|undefined} */
 let lastCall;
+// Only complete a direct string value in the studio map. Work on the
+// unfinished prefix so an absent closing quote or brace is harmless.
+/** @param {string} src @param {number} caret */
+function studioPreset(src,caret) {
+  const before=src.slice(0,caret);
+  const m=/\b(kit|voice)\s*:\s*"([^"\\\n]*)$/.exec(before);
+  if (!m || !P.scope(before.slice(0,m.index)).imports.includes('studio')) return null;
+  const kinds=P.paint(before);
+  if (kinds[m.index]===3 || kinds[m.index]===4) return null;
+  let depth=0;
+  for (let i=m.index-1;i>=0;i--) {
+    if (kinds[i]===3 || kinds[i]===4) continue;
+    if (before[i]==='}') depth++;
+    if (before[i]!=='{') continue;
+    if (depth) {depth--;continue;}
+    if (!/\blet\s+studio\s*=\s*$/.test(before.slice(0,i))) return null;
+    const field=m[1]==='kit'?'kit':'voice', word=m[2];
+    const presets=A.studioPresets(field);
+    if (!presets.length) return null;
+    const hits=presets.filter(p=>p.name.toUpperCase().startsWith(word.toUpperCase())).map(p=>p.name);
+    const match=hits.length?A.splCommonPrefix(hits):P.nearby(word,presets.map(p=>p.name));
+    return {field,word,hits,match,exact:presets.find(p=>p.name===word)};
+  }
+  return null;
+}
+
 // A constructor's first argument identifies the control. Find the containing
 // list to distinguish the drum and bass tools even in an unfinished map.
 /** @param {string} before */
 function studioArgument(before) {
-  const match=/\b(\w+)\s*\(\s*(?:"(\w*)"?)?$/.exec(before);
+  const match=/\b(\w+)\s*\(\s*(?:"(\w*)"?|(\d+))?$/.exec(before);
   if (!match || !Object.values(A.studioControls).some(r=>r.fn===match[1] || r.take?.fn===match[1])) return null;
   const kinds=P.paint(before);
   if (kinds[match.index]===3 || kinds[match.index]===4) return null;
@@ -131,7 +157,7 @@ function studioArgument(before) {
     const field=name && A.studioControls[name];
     const rule=field && field.take?.fn===match[1]?field.take:field;
     if (!rule || rule.fn!==match[1]) return null;
-    return {name,rule,word:match[2],choices:rule.allowed.map(String)};
+    return {name,rule,word:match[2]??match[3],choices:rule.allowed.map(String)};
   }
   return null;
 }
@@ -144,10 +170,22 @@ function callHint(src,caret,mode) {
     const hint=lines.get(src.slice(0,caret).split('\n').length);
     if (hint) return hint;
   }
+  const preset=mode==='script' && (!src[caret] || /["\n]/.test(src[caret])) && studioPreset(src,caret);
+  if (preset) {
+    const {field,word,hits,match,exact}=preset;
+    if (exact) return exact.name+'   '+(exact.kit?exact.kit.slice(0,8).map(p=>p.name.replace(exact.name+' ','')).join('  '):exact.cat||'Mono voice');
+    if (match && (!hits.length || hits.length===1)) return 'Tab for '+match;
+    if (hits.length) return hits.slice(0,4).join('   ')+(hits.length>4?'   …':'');
+    return 'Unknown '+field+' '+word+'. Choose a factory '+field+'.';
+  }
   const control=mode==='script' && studioArgument(src.slice(0,caret));
   if (control && (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text'))) {
     const {name,rule,word,choices}=control;
     if (name==='sliders' && choices.includes(word)) return word+'   '+C.tipOf('patch.value',{key:word})+(rule.fn==='takebar'?'   Record per section':'   Whole song');
+    if (name==='pads' && choices.includes(word)) {
+      const pad=A.studioPad(parsed,Number(word));
+      if (pad) return 'Pad '+word+'   '+pad.name;
+    }
     if (name==='parts') return '0 drums   1 and 2 mono voices';
     if (name==='sends') return '0 delay   1 ensemble   2 reverb';
     return rule.fn+'   '+choices.join('  ');
@@ -249,6 +287,15 @@ A.splComplete = (src, caret, mode = 'script') => {
   const start = src.lastIndexOf('\n', caret - 1) + 1, before = src.slice(start, caret);
   const word = /[a-z_]\w*(?:\.\w*)*$/i.exec(before)?.[0];
   const none = { insert: '', list: [] };
+  if (mode==='script' && (!src[caret] || /["\n]/.test(src[caret]))) {
+    const preset=studioPreset(src,caret);
+    if (preset) {
+      const {match,hits,word}=preset;
+      const list=hits.length>1?hits:[];
+      if (!match || match===word) return {insert:'',list};
+      return match.startsWith(word)?{insert:match.slice(word.length),list}:{insert:match,replace:word.length,list};
+    }
+  }
   if (!word || /[\w.]/.test(src[caret] || '')) return none;
   const kind = P.paint(before)[before.length - 1];
   const head = before.slice(0, -word.length), first = !head.trim();
@@ -318,7 +365,7 @@ A.splChange = (src, a, b, key, shift, mode) => {
     const text = src.slice(line, to).split('\n').map(s => shift ? s.replace(/^ {1,2}/, '') : '  ' + s).join('\n');
     return { from: line, to, text, select: true };
   }
-  if (a === b && /\S/.test(src[a - 1] || '')) {
+  if (a === b && (/\S/.test(src[a - 1] || '') || (mode==='script' && studioPreset(src,a)))) {
     const { insert, list, replace=0 } = A.splComplete(src, a, mode);
     return { from: a-replace, to: a, text: insert, list };
   }

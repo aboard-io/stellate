@@ -467,6 +467,18 @@ A.studioIssue=(parsed,spec)=>{
   return null;
 };
 
+// Script completion reads the resident catalog. Only Run waits for a
+// missing bank, and drum-only studios never need the patch catalog.
+A.studioPresets=field=>field==='kit'
+  ? (window.S88L.presets.kits||[]).filter(k=>k.kit?.[0])
+  : (window.S88L.presets.patches||[]).filter(p=>p.patch && !/^(DRUM|PERC)$/i.test(p.cat||''));
+
+A.studioPad=(parsed,n)=>{
+  const root=parsed.prog?.find(s=>s.k==='let' && s.n==='studio')?.e;
+  const name=literal(studioField(root,'kit'));
+  return A.studioPresets('kit').find(p=>p.name===name)?.kit?.[n];
+};
+
 /** @param {string} message @param {number} [line] */
 const studioError=(message,line=1)=>Object.assign(Error(message),{line});
 // Evaluate a studio as data. It has no command access, live song or file
@@ -494,12 +506,13 @@ A.readStudio = async src => {
     return studioError('Unknown '+field+' '+String(spec[field])+'. '+(hint?'Try "'+hint+'".':'Choose a factory '+field+'.'),
       studioField(decl?.e,field)?.line||decl?.line);
   }
-  const kits=window.S88L.loadPresets('kits')||[];
+  await window.S88L.presetsReady('kits');
+  const kits=A.studioPresets('kit');
   const kit=kits.find(k=>k.name===spec.kit);
   if (!kit?.kit?.[0]) throw missing('kit',kits.map(k=>k.name));
   if (spec.parts.some((/** @type {any} */ part)=>part.track>0)) {
-    const patches=await window.S88L.presetsReady('patches').then(()=>window.S88L.loadPresets('patches')||[]);
-    const voices=patches.filter(p=>p.patch && !/^(DRUM|PERC)$/i.test(p.cat||''));
+    await window.S88L.presetsReady('patches');
+    const voices=A.studioPresets('voice');
     if (!voices.some(p=>p.name===spec.voice)) throw missing('voice',voices.map(p=>p.name));
   }
   return {...spec,firstPad:kit.kit[0].name};

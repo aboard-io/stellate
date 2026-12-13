@@ -22,6 +22,8 @@ With **303 A** open, press **Record moves**, drag Drive and press **End take**. 
 
 The preview starts empty and leaves your Acid draft alone. Use **Save** to keep a song from the preview. Close the preview to return to your code.
 
+To change the bass sound, replace the name inside the quotes in `voice: "ACID BOX"` with `ACID RU` and press **Tab**. Choose **Run** to try ACID RUBBER. For a different drum kit, type `12-` inside the quotes after `kit` and press **Tab**. Move the cursor just after the number in `padbutton(1, "Snare")` to see which sound that pad plays. The label is yours to change.
+
 Try replacing `res` with `fenv` and the label with `Envelope`. Type `fe` inside the first pair of quotes and press **Tab** to complete the key. The editor checks literal controls as you type. A message about `sliders[1]` points to the second slider because SPL counts from zero. **Run** also checks values your script calculates.
 
 ## What belongs in the file
