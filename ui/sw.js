@@ -16,7 +16,7 @@ self.addEventListener('install', e => {
     const c = await caches.open(CACHE);
     // The engine has just fetched these by content stamp. Reuse those
     // responses under the canonical offline keys instead of reloading 37 MB.
-    const studio = new URL(self.location.href).search==='?studio';
+    const studio = /^\?studio(?:-\d+)?$/.test(new URL(self.location.href).search);
     const roms = ROM && !studio ? ['samples.wav','tables.wav'] : [];
     await Promise.all(roms.map(async file=>{
       const response=await fetch(file+'?rom='+ROM,{cache:'force-cache'});
