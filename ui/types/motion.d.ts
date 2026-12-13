@@ -44,6 +44,7 @@ interface S88ScreenApi {
   openPictureScript(name:string,ch?:number):void;
   wipeChoice(k:number|null,id:number):{cmd:string,args:CommandArgs,tip:string,click:()=>void};
   wipeScriptButton(id:number,ch:number):ButtonOpts|null;
+  chipPictures():(ReturnType<S88ScreenApi["newTitle"]> & {hint:string;tip?:string})[];
   newTitle():{label:string;icon:string;cmd:string;args:CommandArgs;act:()=>void};
   backdropButton(generator:number):ButtonOpts|null;
   pixelScriptButton(ch:number,key:string):ButtonOpts|null;

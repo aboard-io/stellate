@@ -1,6 +1,6 @@
 # @title Sundown
 # @pixel 14
-# @icon quarterTurn
+# @icon vidSunrise
 # @about Set the sun behind a title. Switch on the reflection and raise the swell to break up its edge.
 
 design.tool value=1

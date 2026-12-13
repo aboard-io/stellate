@@ -790,6 +790,34 @@ module.exports = (H, assert) => {
       });
     } finally { C.exec('spl.text',{value:''}); Object.assign(U.spl,saved); U.design.tool=tool; V.setSong(start); U.vid=ui; H.frames(1); }
   };
+  T['lo-res: Chip Pictures saves a generator and remembers its layer and bar'] = async () => {
+    const A=window.S88App, saved={...U.spl}, tool=U.design.tool, start=V.clone(M.song), vid=A.vid, ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true}); H.page('vid');
+      C.exec('spl.text',{value:''});
+      await lores(async()=>{
+        const before=json(), d=()=>A.pixelDraft();
+        LO.go('vid'); view('vid','sequence'); H.frames(2);
+        C.exec('vid.sel',{ch:2}); C.exec('vid.scrub',{step:48}); H.frames(1);
+        tapId('lo.seq.new'); row('CHIP PICTURES');
+        const names=LO.sheetDef(U.lo.sheet).items.map(it=>it.label);
+        assert.deepStrictEqual(names,names.slice().sort());
+        assert.strictEqual(names.length,Object.keys(window.S88Pix.GEN_OWN).length);
+        row('PETALS');
+        assert(await H.until(()=>d()?.frame)); H.frames(2);
+        assert.strictEqual(d().program.name,'PETALS');
+        assert.strictEqual(d().ch,2);
+        assert.strictEqual(json(),before);
+        tapId('lo.sp.save');
+        assert(await H.until(()=>A.hasSavedVideo())); H.frames(2); tapId('lo.sp.video'); H.frames(2);
+        assert.deepStrictEqual(hit('lo.try.place').args,{ch:2,bar:3,generator:0});
+        assert.strictEqual(vid.cues(M.song).length,0);
+        tapId('lo.try.close');
+        V.undo(); assert.strictEqual(json(),before);
+      });
+    } finally { Object.assign(U.spl,saved); U.design.tool=tool; V.setSong(start); U.vid=ui; H.frames(1); }
+  };
   T['lo-res: New Title previews a type cartridge face and saves a scene by touch'] = async () => {
     const A=window.S88App, saved={...U.spl}, tool=U.design.tool, start=V.clone(M.song), vid=A.vid, ui={...vid.ui()};
     try {

@@ -1,6 +1,6 @@
 # @title Four waves
 # @pixel 12
-# @icon quarterTurn
+# @icon vidWaves
 # @about Watch four waves cross. Move Slant to slide just the diagonal wave. Change the seed for a new set of colours and wavelengths.
 
 design.tool value=1

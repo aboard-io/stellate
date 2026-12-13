@@ -1,6 +1,6 @@
 # @title Surf
 # @pixel 16
-# @icon eqBands
+# @icon shCurve
 # @about Hold the colours. Let the waves slide under a title. Stop the waves and let the colours roll.
 
 design.tool value=1

@@ -43,19 +43,21 @@ LO.SHEETS.clipChoice = s => {
   }))};
 };
 LO.SHEETS.backdrops = () => ({title:'BACKDROPS',per:1,items:vid.backdrops});
+const chipPictures={label:'CHIP PICTURES',cmd:'lo.sheet',args:{kind:'chipPictures'},icon:'pVid'};
+LO.SHEETS.chipPictures=()=>({title:'CHIP PICTURES',per:1,items:V.chipPictures()});
 LO.SHEETS.newPicture = () => {
   const items=/** @type {LoItem[]} */ (vid.newSceneMenu());
   const saved=V.sceneItems(vid.previewScenes(M.song));
   const preview=C.can('vid.previewLoop',vid.backdrops[0].args);
   if (preview) items.push({...vid.backdrops[0],label:'NEW BACKDROP'});
-  items.push(V.newTitle());
+  items.push(V.newTitle(),chipPictures);
   if (saved.length && preview) items.push({head:'PREVIEW'},...saved);
   return {title:'SCENES',per:1,items};
 };
 LO.SHEETS.placePicture = s => {
   const {ch=vid.ui().sel,bar=0}=s.args || {};
   const scenes=V.sceneItems(vid.sceneChoices(M.song,ch,bar));
-  const items=scenes.length===1 ? [...vid.newSceneMenu(),V.newTitle(),...scenes] : scenes;
+  const items=scenes.length===1 ? [...vid.newSceneMenu(),V.newTitle(),chipPictures,...scenes] : scenes;
   return {title:'LAYER '+(ch+1)+'   BAR '+(bar+1),per:1,items};
 };
 LO.SHEETS.videoScenes = s => {

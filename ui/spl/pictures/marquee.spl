@@ -1,6 +1,6 @@
 # @title Marquee
 # @pixel 20
-# @icon noteHit
+# @icon vidTest
 # @about Run a border of lights around a square. Turn it into a diamond and widen the bulbs.
 
 design.tool value=1

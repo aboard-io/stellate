@@ -22,6 +22,12 @@
       "cmds": ["vid.previewMix", "vid.previewLoop", "vid.place"]
     },
     {
+      "name": "CHIP PICTURES",
+      "where": "Scenes or the + in Sequence",
+      "text": "Pick a layer and a bar, then open Petals. Turn Twist and watch the stripes bend. Switch Rings on. Does the flower seem to move towards you? Save Scene keeps this version. Choose In Video, then Place Scene to put it at the bar you picked. On touch, use Save and Video. Run changes the layer itself.",
+      "cmds": ["spl.open", "spl.picture", "spl.savePicture", "spl.video"]
+    },
+    {
       "name": "NEW TITLE",
       "where": "Scenes or the + in Sequence",
       "text": "Type a heading. Use / to start the second line. Try Font and Look, then scroll down to choose how the letters arrive. Save keeps the title in Scenes. Choose In Video (Video on touch) to try it at the selected bar. Choose Place Scene to keep it there. Edit Scene changes the words on every linked clip. A font marked OUT appears as Sans until you insert the cartridge or disk.",

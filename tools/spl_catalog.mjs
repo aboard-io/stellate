@@ -46,7 +46,7 @@ for (const path of programs) {
     else try {
       const args=X.literalArgs(cmd.args), graph=X.patch(args);
       if (X.literalArgs(parsed.prog[0].args).value!==(args.wipe?4:1)) fail('Use tool 4 for wipes and 1 for pictures');
-      const {ok,prog,error}=X.compile(graph,args.name,args.wipe?'WIPE':undefined);
+      const {ok,prog,error,cost}=X.compile(graph,args.name,args.wipe?'WIPE':undefined);
       if (!ok) fail(error);
       else if (kind==='wipes') {
         const first=Number(/^(\d{2,3})-/.exec(name)?.[1]);
@@ -77,7 +77,8 @@ for (const path of programs) {
           controls[a.k]={...control,order:Object.keys(controls).length};
         }
         if (Object.keys(controls).length) graph.controls=controls;
-        pixels.push({order,name:args.name,kind:prog.kind,graph,about:info.about});
+        if (prog.kind==='GEN' && (!info.title || !info.icon)) fail('A chip picture needs @title and @icon');
+        pixels.push({file:name,cost,order,name:args.name,kind:prog.kind,graph,about:info.about});
       }
     } catch (e) { fail(e.message); }
   }
@@ -206,6 +207,7 @@ const text = [
   'window.S88App.splPicks = ' + rows(picks) + ';',
   'window.S88App.studies = ' + rows(studies.map(o => o.entry)) + ';',
   'window.S88App.lossPanels = ' + JSON.stringify(lossPanels) + ';',
+  'window.S88App.splPictureSources = ' + rows(pixels.filter(p=>p.kind==='GEN').map(({file,cost})=>({file,cost}))) + ';',
   'window.S88App.splBackdrops = ' + rows(backdrops) + ';',
   'window.S88App.clipTools = ' + rows(clipTools) + ';',
   'window.S88App.panelTools = ' + rows(panels) + ';', ''

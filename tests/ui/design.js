@@ -1582,6 +1582,9 @@ module.exports = (H, assert) => {
         const {src}=await A.splOpen('pictures/'+file), before=json(M.song);
         const factory=A.DESIGN_PIC_OWN.find(o=>o.name===name);
         const expected=X.compile(factory.own.graph,name);
+        const entry=V.chipPictures().find(it=>it.args.name==='pictures/'+file);
+        if (expected.prog.kind==='GEN') assert.strictEqual(entry.hint,cycles+' CYC/PX');
+        else assert(!entry);
         assert.strictEqual(expected.cost,cycles);
         assert.strictEqual(A.pixelPlan(src).program.kind,expected.prog.kind);
         const r=await A.splRun(src); assert(r.ok,file+' '+r.error);

@@ -194,12 +194,22 @@ function clipTrial(x,y,w,h,s,trial) {
   K.button('vid.trial.cancel',x+w-232,row,104,26,{cmd:'vid.previewLoop',label:'CANCEL',icon:null});
   K.button('vid.trial.apply',x+w-122,row,112,26,{cmd:'vid.mangle',args:controls.length?{k,...trial.args}:args,label:'APPLY',primary:true,icon:item.icon});
 }
+V.chipPictures=()=>window.S88App.splPictureSources.map(({file,cost})=>{
+  const name='pictures/'+file, info=window.S88App.splMetadata[name];
+  const ch=vid.loopPreview()?.scene?.target?.ch??vid.ui().sel;
+  return {label:(info.title||file).toUpperCase(),icon:info.icon||'pVid',hint:cost+' CYC/PX',tip:info.about,
+    cmd:'spl.open',args:{name,preview:true,ch},act:()=>V.openPictureScript(name,ch)};
+}).sort((a,b)=>a.label.localeCompare(b.label));
+function openChipPictures() {
+  const items=V.chipPictures();
+  K.openMenu('vid.chipPictures',K.mouse.x,K.mouse.y,224,items,-1,i=>items[i]?.act(),2,'spl.open');
+}
 V.newTitle=()=>({label:'NEW TITLE',icon:'shText',cmd:'spl.open',args:{name:'pictures/title-card',preview:true},
   act:()=>V.openPictureScript('pictures/title-card')});
 /** @returns {MenuItem[]} */
 function newSceneMenu() {
   // Desktop menus execute cmd before act. Each editor needs the full action.
-  return [...vid.newSceneMenu(),V.newTitle()].map(({label,icon,act})=>({label,icon,act}));
+  return [...vid.newSceneMenu(),V.newTitle(),{label:'CHIP PICTURES',icon:'pVid',act:openChipPictures}].map(({label,icon,act})=>({label,icon,act}));
 }
 const sceneEditors=[['PAINT','PAINT','pencil'],['MOTION','MOTION','filmMotion'],['SOLID','3D','filmSolid']];
 /** @returns {MenuItem[]} */

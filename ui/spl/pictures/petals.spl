@@ -1,6 +1,6 @@
 # @title Petals
 # @pixel 19
-# @icon quarterTurn
+# @icon vidFlower
 # @about Follow a stripe around the opening. Switch to rings and watch the same flower come towards you.
 
 design.tool value=1

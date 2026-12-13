@@ -1,5 +1,6 @@
 # @title MUNCHING SQUARES
 # @pixel 2
+# @icon shDither
 # @about Follow the corners as the squares trade colours.
 
 design.tool value=1

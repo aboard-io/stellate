@@ -1,6 +1,6 @@
 # @title Rings
 # @pixel 1
-# @icon quarterTurn
+# @icon shOval
 # @about Raise Density until the bands seem to turn back on themselves.
 
 design.tool value=1

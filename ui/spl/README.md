@@ -230,6 +230,10 @@ For a title, keep the lettering on layer 1 and choose **To layer 2** before pres
 
 ### Set a title over a moving picture
 
+Open **Scenes → Chip Pictures** to try [Petals](pictures/petals.spl) on the selected layer. On touch use **+** in Sequence. **CYC/PX** shows how many cycles the chip spends on one pixel. Adjust Twist, then choose **Save Scene → In Video** to try it at the current bar. **Place Scene** adds a clip. **Run** replaces the layer default.
+
+To add a picture, give its SPL file a unique `@pixel` number, a `@title`, an `@icon` drawn at both sizes and an `@about` listening or viewing cue. Run `npm run spl:index`. The menu lists generators by title. Effects and wipes stay with their own tools.
+
 Open **Scenes → New Title** to try [Title](pictures/title-card.spl). The text field and menus edit the same SPL line you see in Script. A slash starts the second line.
 
     vid.title text="EVENING/EDITION" font="NEWS" look="NEON" speed=64 knobs=[1, 0, 0, 0, 0, 0]
