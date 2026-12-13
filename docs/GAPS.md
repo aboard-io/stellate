@@ -106,7 +106,7 @@ Struck from here when it lands (and the spec says so). Written 2026-12-12.
 ## Content and checks already failing (not from this round)
 
 - **SCHOLA's level.** Done (2 dB up; -20 LUFS).
-- **check_content: 33 patch-content errors.**
+- **check_content.** Done: real velocity, wheel and brightness routes on the presets it named (CUBE PIZZICATO flat by reason).
 - **s88mixdesk "the new destinations appended".** Done (the check was stale: FILTER SHAPE and PLACE come after).
 
 ## Outside the code
