@@ -168,7 +168,7 @@ function strip(t, i, x, y, w, h) {
   K.pick('mx.role' + i, x + 2, y + 19, w - 22, 14, Object.assign(C.bind('track.role', { t: i }), { label: undefined, opts: ROLES().map(n => ({ label: n === 'AUTO' && res ? 'AUTO: ' + res : n })), menuW: 110,
     short: (/** @type {number} */ v) => { const RS = /** @type {Record<string, string>} */ (w < 64 ? ROLE_TINY : ROLE_SHORT); return v === 0 ? (RS[res] || 'AUTO') : RS[ROLES()[v]] || '?'; }, ink: role === 'AUTO' ? 'g6' : 'ink' }));
   // the polarity (section 35), at the input
-  K.button('mx.ph' + i, x + w - 18, y + 19, 16, 14, { cmd: 'track.phase', args: { t: i }, label: 'Ø', icon: null, font: 'small', col: 'amber', ink: 'ink' });
+  K.button('mx.ph' + i, x + w - 18, y + 19, 16, 14, { cmd: 'track.phase', args: { t: i }, label: '', iconSize: 12, font: 'small', col: 'amber', ink: 'ink' });
   let yy = y + TOP;
   const dac = D.trackDac(M.song, t), own = !!(t.dac && t.dac !== 'SONG');
   if (!V.MIX_STRIP.compact) { stage('mx.st.dac' + i, x + 1, yy, w - 2, 'DAC', w >= 70 ? dac : dac.slice(0, 3));
@@ -306,7 +306,7 @@ function masterStrip(x, y, w, h) {
   { const ry = row(); K.button('mx.dith', ix, ry, bt, RH, { cmd: 'mix.dither', font: 'small', col: 'select' }); K.field('mx.bits', ix + bt + V.BAR_GAP, ry, rest, RH, Object.assign(C.bind('mix.bits'), { label: undefined, fmt: (/** @type {number} */ v) => v + ' BITS' })); }
   // (section 69) the delay compensation, and the output's latency: the PDC's delay and the limiter's lookahead
   stage('mx.ms.pdc', x + 1, yy, w - 2, 'LATENCY'); yy += CAP;
-  { const ry = row(); K.button('mx.pdc', ix, ry, bt, RH, { cmd: 'mix.pdc', font: 'small', col: 'select', icon: null, label: 'PDC' });
+  { const ry = row(); K.button('mx.pdc', ix, ry, bt, RH, { cmd: 'mix.pdc', font: 'small', col: 'select', label: 'PDC' });
     G.well(ix + bt + V.BAR_GAP, ry, rest, RH, 'lcd'); K.label('mx.latv', ix + bt + V.BAR_GAP + 3, ry + RH / 2, rest - 6, latMs(latTotal()), 'lcdText', 'small', 'right');
     K.region(ix + bt + V.BAR_GAP, ry, rest, RH, { id: 'mx.lat', tip: 'Output latency: the inserts\' compensation and the limiter\'s look-ahead' }); }
   stage('mx.ms.out', x + 1, yy, w - 2, 'OUT', 'GR'); yy += CAP;

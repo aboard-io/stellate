@@ -126,6 +126,7 @@
 - [x] Show where each send leaves the strip on tracks, pads and groups. Label PRE and POST on touch, keep effect names beneath their icons and teach the difference in [Leave just the echo](../ui/manual/mix.json). [Touch tests](../tests/ui/lores.js)
 - [x] Show which SUB variation is playing, which one is being edited and which one Keep will retain. Review eight boxes and sixteen variations during playback on both displays, including repeat progress and disabled controls. [Touch](../tests/ui/lores.js) · [Desktop](../tests/ui/kernel.js)
 - [x] Distinguish pitch edits from zoom in Notes. Show the zoom axis on the roll and lanes, and show whether a semitone shift affects all notes or the selection on touch.
+- [x] Label the stereo meter on both displays. Check silence, cancellation and RIVER during playback. Draw polarity, mono and delay compensation at 12 and 24 pixels. Put Keep beside Mix A and Mix B.
 - [ ] Continue the icon review across the remaining families, including the note tools, mixer, effects and video tools. Check every size on its actual button, selected, disabled and playing. Keep the glossary and artwork in sync.
 - [ ] Review each screen at playing size. Make the score and picture easy to read, keep controls consistent and remove ambiguous labels. Check both displays, keyboard, pointer and touch.
 - [x] Show voice envelopes and separate insert input, insert output and track levels in Design. Check [pass-through, zero gain, bypass and silence](../tests/insert-levels.test.mjs) and [stale readings](../tests/ui/audition.js).

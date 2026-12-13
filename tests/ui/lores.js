@@ -1460,6 +1460,23 @@ module.exports = (H, assert) => {
       });
     } finally { K.menu = null; V.setSong(start); }
   };
+  T['lo-res: MIX: listen in mono and keep a comparison on touch'] = async () => {
+    const start=V.clone(M.song), mono=M.monoMonitor;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      await lores(async()=>{
+        tapId('lo.tab.mix'); view('mix','master');
+        H.statusPatch={mix:{...M.status.mix,corr:-0.60,mid:-18,side:-12}};
+        for(let i=0;i<12;i++) { LO.scrollBy('lo.mx.ms',80); H.frames(2); }
+        const tapCmd=cmd=>tapId(K.hits.find(h=>h.cmd===cmd).id);
+        for(const label of ['PHASE -0.60','MID  -18 DB','SIDE  -12 DB']) assert(H.texts.some(t=>t.s===label),label);
+        const before=V.clone(M.song);
+        tapCmd('mix.mono'); assert.strictEqual(!!M.monoMonitor,!mono);
+        tapCmd('mix.ab'); assert(U.mix.ab); tapCmd('mix.abForget'); assert(!U.mix.ab);
+        assert.deepStrictEqual(M.song,before);
+      });
+    } finally { H.statusPatch=null; M.monoMonitor=mono; V.setSong(start); H.frames(2); }
+  };
   T['lo-res: MIX: pre and post sends on tracks, pads and groups follow a tap and undo'] = async () => {
     const start=V.clone(M.song);
     try {

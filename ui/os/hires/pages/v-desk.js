@@ -135,21 +135,38 @@ V.masterDesk = (x, y, w) => {
   const m = (M.song.mix || {}), on = !!m.eq && m.eq.on !== 0, bw = Math.floor((w - 34 - 4 * 3) / 4);
   K.button('mx.meq', x, y, 30, 16, { cmd: 'mix.eqOn', font: 'small', col: 'select', icon: null, label: 'EQ' });
   [['low', 'LO'], ['mid', 'MID'], ['high', 'HI'], ['cut', 'LC']].forEach(([b, l], j) => K.slider('mx.me' + b, x + 34 + j * (bw + 3), y, bw, 16, bindRun('mix.eq', { band: b }, { label: l, inside: true, min: 0, max: 127, def: b === 'cut' ? 0 : EQ_DEF()[/** @type {keyof FullEq} */ (b)], fmt: b === 'cut' ? eqFmt(b) : (/** @type {number} */ v) => { const d = Math.round(M.eqDb(v)); return (d > 0 ? '+' : '') + d; }, col: on ? 'g3' : 'g6' }))); // (whole dB: four bars in a row)
-  const y2 = y + 20, st = (M.status && M.status.mix) || {};
-  K.button('mx.monoL', x, y2, 44, 16, { cmd: 'mix.mono', font: 'small', col: 'amber', ink: 'ink', icon: null, label: 'MONO' });
-  K.button('mx.abA', x + 48, y2, 20, 16, { cmd: 'mix.ab', args: { v: 0 }, font: 'small', col: 'select', icon: null, label: 'A' });
-  K.button('mx.abB', x + 70, y2, 20, 16, { cmd: 'mix.ab', args: { v: 1 }, font: 'small', col: 'select', icon: null, label: 'B' });
-  // the phase meter: -1 .. +1, the needle where the correlation is (red under 0: what a mono radio would lose)
-  const px = x + 96, pw = w - 96 - 70, c = st.corr == null ? 1 : clamp(st.corr, -1, 1);
-  G.well(px, y2, pw, 16, 'lcd');
-  G.fill(px + pw / 2, y2 + 2, 1, 12, 'lcdDim');
-  const nx = px + 2 + (pw - 6) * (c + 1) / 2;
-  G.fill(nx, y2 + 2, 2, 12, c < 0 ? 'rec' : c < 0.3 ? 'amber' : 'play');
-  K.label('mx.corrL', px + 3, y2 + 8, 12, '-', 'lcdDim', 'small'); K.label('mx.corrR', px + pw - 10, y2 + 8, 8, '+', 'lcdDim', 'small');
-  K.region(px, y2, pw, 16, { id: 'mx.corr', tip: 'Phase correlation ' + (c >= 0 ? '+' : '') + c.toFixed(2) + '. +1 is mono, 0 wide, under 0 cancels in mono' });
-  const ms = (st.mid != null && st.side != null && st.mid > -99) ? 'S' + Math.round(st.side - st.mid) : 'S --';
-  G.well(px + pw + 4, y2, 66, 16, 'lcd');
-  K.label('mx.msv', px + pw + 8, y2 + 8, 58, ms + ' DB', 'lcdText', 'small');
-  K.region(px + pw + 4, y2, 66, 16, { id: 'mx.ms', tip: 'The side against the mid, dB: how wide the mix is (-20 narrow, -6 very wide)' });
+  const y2 = y + 20;
+  K.button('mx.monoL', x, y2, 64, 18, { cmd: 'mix.mono', font: 'small', col: 'amber', ink: 'ink', label: 'MONO' });
+  K.button('mx.abA', x + 68, y2, 54, 18, { cmd: 'mix.ab', args: { v: 0 }, font: 'small', col: 'select', icon: null, label: 'MIX A' });
+  K.button('mx.abB', x + 124, y2, 54, 18, { cmd: 'mix.ab', args: { v: 1 }, font: 'small', col: 'select', icon: null, label: 'MIX B' });
+  K.button('mx.keep',x+182,y2,w-182,18,{cmd:'mix.abForget',label:'KEEP',icon:'check',font:'small'});
+  V.stereoMeter(x,y2+23,w);
+};
+// The engine reports +1 for an empty buffer. With both levels at the
+// measurement floor there is no signal to compare, so park the needle.
+/** @param {number} x @param {number} y @param {number} w */
+V.stereoMeter = (x,y,w) => {
+  const st=M.status?.mix, mid=st?.mid, side=st?.side;
+  const active=mid>-100 || side>-100;
+  const c=active && st && Number.isFinite(st.corr) ? clamp(st.corr,-1,1) : null;
+  const col=c==null?'lcdText':c<0?'rec':c<0.3?'amber':'lcdText';
+  const value=c==null?'--':(c>=0?'+':'')+c.toFixed(2);
+  const left=x+112, width=w-133;
+  G.well(x,y,w,42,'lcd');
+  K.label('mx.corrL',x+6,y+11,91,'PHASE '+value,col,'small');
+  K.label('mx.minus',left-18,y+11,16,'-1','lcdText','small');
+  K.label('mx.plus',left+width+4,y+11,16,'+1','lcdText','small');
+  G.fill(left,y+10,width,1,'lcdDim');
+  for (const frac of [0,0.25,0.5,0.75,1]) {
+    const h=frac===0.5?7:3;
+    G.fill(left+Math.round((width-1)*frac),y+10-h,1,2*h+1,'lcdDim');
+  }
+  if (c!=null) G.fill(left+Math.round((width-3)*(c+1)/2),y+4,3,13,col);
+  K.region(x,y,w,20,{id:'mx.corr',tip:'Left and right correlation '+value+'. Below zero, listen in mono for parts that fade.'});
+  const half=Math.floor(w/2);
+  const level=(/** @type {number} */ db)=>db>-100?Math.round(db)+' DB':'--';
+  K.label('mx.mid',x+6,y+31,half-8,'MID  '+level(mid),'lcdText','small');
+  K.label('mx.side',x+half+4,y+31,half-8,'SIDE  '+level(side),'lcdText','small');
+  K.region(x,y+21,w,21,{id:'mx.ms',tip:'Mid is what you hear in mono. Side is the difference between left and right.'});
 };
 })();

@@ -1195,6 +1195,32 @@ module.exports = (H, assert) => {
   };
 
   // ------------------------------------------------------------------ MIX: three inserts, strips that do not stretch
+  T['mix: listening shows silence, mono and cancellation and keeps the selected balance'] = async () => {
+    const start=V.clone(M.song), mono=M.monoMonitor;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('mix'); H.frames(2);
+      const original=V.clone(M.song);
+      const meter=(corr,mid,side,expected)=>{
+        H.statusPatch={mix:{...M.status.mix,corr,mid,side}};
+        H.frames(2);
+        for(const label of expected) assert(H.texts.some(t=>t.s===label),label);
+      };
+      meter(1,-100,-100,['PHASE --','MID  --','SIDE  --']);
+      meter(1,-20,-100,['PHASE +1.00','MID  -20 DB','SIDE  --']);
+      meter(-1,-100,-20,['PHASE -1.00','MID  --','SIDE  -20 DB']);
+      meter(-0.6,-18,-12,['PHASE -0.60','MID  -18 DB','SIDE  -12 DB']);
+      for (const [cmd,icon] of [['track.phase','mixPolarity'],['mix.mono','mixMono'],['mix.pdc','mixAlign']])
+        assert.strictEqual(C.buttonOpts(cmd,{t:0}).icon,icon);
+      assert(!C.can('mix.abForget',{}));
+      H.clickId('mx.monoL'); H.frames(1);
+      assert.strictEqual(!!M.monoMonitor,!mono); assert.deepStrictEqual(M.song,original);
+      H.clickId('mx.abB'); H.frames(1); H.clickId('mx.ph0'); H.frames(1);
+      assert(M.song.tracks[0].phase);
+      H.clickId('mx.abA'); H.frames(1); assert(!M.song.tracks[0].phase);
+      H.clickId('mx.abB'); H.frames(1); assert(M.song.tracks[0].phase);
+      H.clickId('mx.keep'); H.frames(1); assert(!U.mix.ab); assert(M.song.tracks[0].phase);
+    } finally { H.statusPatch=null; M.monoMonitor=mono; V.setSong(start); H.frames(2); }
+  };
   T['mix: A/B restores send order, keeps the lit mix through undo, and detaches on a new song'] = async () => {
     const original = V.clone(M.song);
     try {

@@ -39,7 +39,7 @@ function strip(r, p) {
     { bar: 'track.width', args: { t }, label: 'WIDTH', col: 'g3' },
     { pick: 'track.role', args: { t }, label: 'ROLE', opts: roles },
     // the MXA-88 desk (section 35): where it goes, its polarity
-    { row: [{ pick: 'track.out', args: { t }, label: 'OUT', w: '2fr' }, B('track.phase', { t }, 'Ø INVERT', null, { col: 'amber', ink: 'ink' })] },
+    { row: [{ pick: 'track.out', args: { t }, label: 'OUT', w: '2fr' }, B('track.phase', { t }, 'INVERT', 'mixPolarity', { col: 'amber', ink: 'ink' })] },
     ...(ML().latOf(t) > 0 ? [{ text: 'LATENCY ' + ML().latMs(ML().latOf(t)) + (M.pdc !== false ? '' : ', PDC OFF'), col: 'g4' }] : []), // (section 69: when its inserts make it late)
   ]);
 }
@@ -262,10 +262,10 @@ function master(r, p) {
     { row: [B('mix.eqOn', {}, 'EQ', null, { col: 'select' })] },
     ...EQB().map(([k, l, nm]) => ({ bar: 'mix.eq', args: { band: k }, label: nm, col: 'g3', o: { min: 0, max: 127, def: k === 'cut' ? 0 : k === 'midF' ? 55 : 64, step: 1 } })),
     { head: 'LISTEN' },
-    { row: [B('mix.mono', {}, 'MONO', null, { col: 'amber', ink: 'ink' }), B('mix.ab', { v: 0 }, 'MIX A', null, { col: 'select' }), B('mix.ab', { v: 1 }, 'MIX B', null, { col: 'select' }), B('mix.abForget', {}, '', 'del', { w: 30 })].map(wd) },
+    { row: [B('mix.mono', {}, 'MONO', 'mixMono', { col: 'amber', ink: 'ink' }), B('mix.ab', { v: 0 }, 'MIX A', null, { col: 'select' }), B('mix.ab', { v: 1 }, 'MIX B', null, { col: 'select' }), B('mix.abForget', {}, 'KEEP', 'check', { w: 60 })].map(wd) },
     // (section 69) the delay compensation, and the output's latency
-    { row: [B('mix.pdc', {}, 'PDC', null, { col: 'select', w: 60 }), { label: 'LATENCY ' + ML().latMs(ML().latTotal()), col: 'g4', w: '3fr' }].map(wd) },
-    { text: 'CORRELATION ' + (m && m.corr != null ? (m.corr >= 0 ? '+' : '') + m.corr.toFixed(2) : '--') + ' · SIDE ' + (m && m.mid > -99 && m.side != null ? Math.round(m.side - m.mid) + ' DB UNDER THE MID' : '--'), col: m && m.corr < 0 ? 'rec' : 'g4' },
+    { row: [B('mix.pdc', {}, 'PDC', 'mixAlign', { col: 'select', w: 78 }), { label: 'LATENCY ' + ML().latMs(ML().latTotal()), col: 'g4', w: '3fr' }].map(wd) },
+    { h: 42, draw: V.stereoMeter },
   ]);
 }
 

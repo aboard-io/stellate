@@ -18,7 +18,7 @@
     {
       "name": "THE STRIPS",
       "where": "the row across the page",
-      "text": "A strip per track, all one width. Click a strip's name to pick the track; double-click to rename it. ROLE tells SMART MIX what the track is (AUTO shows what the machine hears it as). The small button beside ROLE inverts the polarity. At the foot, TO sends the track to MASTER or to a GROUP. When there are more strips than room, scroll them with the bar underneath.",
+      "text": "Click a track name to select it. Double-click to rename it. ROLE tells SMART MIX what the track plays. AUTO shows its guess. The slashed circle beside ROLE inverts the track's polarity. Try it on one of two similar sounds. Does the bass get stronger or disappear? The menu at the foot sends the track to MASTER or a GROUP.",
       "cmds": ["mix.scroll", "track.role", "track.phase", "track.out", "mix.pads"]
     },
     {
@@ -78,13 +78,13 @@
     {
       "name": "MASTER EQ, LISTEN",
       "where": "under the strips, beside the insert editor",
-      "text": "EQ turns the master EQ on or off, with LO, MID, HI and LC. MONO lets you hear the mix in mono without changing the song. A and B hold two mixes: press B, change the mix, then switch between A (as it was) and B (the new one). The meter shows the phase: +1 is mono, under 0 cancels in mono. S shows how wide the mix is.",
+      "text": "Use EQ to shape the whole mix. MONO lets you check the balance on one speaker without changing the song. MID measures the sum of left and right. SIDE measures their difference. When PHASE falls below zero, listen for parts that fade in mono. To compare two balances, press MIX B, make a change and switch between MIX A and MIX B. KEEP discards the other mix.",
       "cmds": ["mix.eqOn", "mix.eq", "mix.mono", "mix.ab", "mix.abForget"]
     },
     {
       "name": "LATENCY",
       "where": "the master strip, under DAC",
-      "text": "Some inserts make a track late: a USER program with a frame of FFT, say. Its strip shows by how much, in ms, at the end of its INSERTS rule. With PDC on, the other tracks, the GROUPs and the sends wait for it, so everything meets in time, and a KEY waits with them. LATENCY on the master is the output's whole delay, the one the host is told. PDC off: each track is as late as its inserts.",
+      "text": "Some inserts take time to process sound. Look beside INSERTS for the delay in milliseconds. The two pulses on PDC stand for delay compensation. Turn it on to line up the tracks, groups, sends and sidechains. Turn it off to hear the timing differences. LATENCY on the master includes the limiter's delay.",
       "cmds": ["mix.pdc"]
     },
     {
@@ -173,17 +173,17 @@
     {
       "title": "Compare two mixes",
       "steps": [
-        "Play a passage with a melody and drums. Press B to start with two identical mixes.",
+        "Play a passage with a melody and drums. Press MIX B to start with two identical mixes.",
         "Lower the drums a little. Can you hear the end of each melody note?",
         "Switch between A and B. Which mix keeps the beat moving?",
-        "FORGET A AND B keeps the mix you hear. Opening another song ends the comparison."
+        "Press KEEP to keep the mix you hear and discard the other. Opening another song ends the comparison."
       ]
     },
     {
       "title": "Check the mix in mono",
       "steps": [
-        "Press MONO under the strips and listen.",
-        "Watch the phase meter: under 0, parts cancel in mono.",
+        "Listen for a sound that stretches across both speakers. Watch MID and SIDE as it comes in.",
+        "Press MONO. Does the sound move to the centre or almost vanish? Try this when PHASE goes below zero.",
         "Press MONO again to go back to stereo."
       ]
     }

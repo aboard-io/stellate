@@ -239,7 +239,7 @@ C.defs('mix', [
   // ---- a track's strip
   { id: 'track.out', args: { t: 'int' }, label: 'OUTPUT', short: 'OUT', noIcon: 'a choice', requires: ['track.at'], tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + ' goes to ' + outName(c.s, ((c.s.tracks[a.t] || {}).out || 0) | 0),
     value: { path: (c, a) => ['tracks', a.t, 'out'], choices: c => ['MASTER'].concat(groups((c || C.ctx()).s).map(g => /** @type {string} */ (g.name))) }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, groups(c.s).length + 1) }) },
-  { id: 'track.phase', args: { t: 'int' }, label: 'POLARITY', short: 'Ø', noIcon: 'its sign', on: (c, a) => !!(c.s.tracks[a.t] || {}).phase, requires: ['track.at'], tip: (c, a) => ((c.s.tracks[a.t] || {}).phase ? 'Put back the polarity of ' : 'Invert the polarity of ') + (c.s.tracks[a.t] || c.tr).name,
+  { id: 'track.phase', args: { t: 'int' }, label: 'POLARITY', short: 'INVERT', icon: 'mixPolarity', on: (c, a) => !!(c.s.tracks[a.t] || {}).phase, requires: ['track.at'], tip: (c, a) => ((c.s.tracks[a.t] || {}).phase ? 'Put back the polarity of ' : 'Invert the polarity of ') + (c.s.tracks[a.t] || c.tr).name,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'phase'], c.s.tracks[a.t].phase ? 0 : 1)] },
   { id: 'track.sendPre', args: { k: 'int', t: 'int' }, label: 'PRE-FADER SEND', ...sendSwitch((c, a) => sendsPre(c.s.tracks[a.t], a.k)), when: (c, a) => !!c.s.tracks[a.t] && a.k >= 0 && a.k < 3,
     tip: (c, a) => 'Send ' + SENDK(a.k) + ' of ' + (c.s.tracks[a.t] || c.tr).name + sendTip(sendsPre(c.s.tracks[a.t], a.k)),
@@ -312,10 +312,10 @@ C.defs('mix', [
   { id: 'mix.eq', args: { band: 'str', value: 'int' }, label: 'MASTER EQ', noIcon: 'a bar', when: (c, a) => EQ_BANDS.some(b => b[0] === a.band), tip: (c, a) => 'Master ' + ((EQ_BANDS.find(b => b[0] === a.band) || [])[2] || 'EQ') + (a.band !== 'cut' ? ' (host parameter)' : ''),
     get: (c, a) => Object.assign(/** @type {Record<string, number>} */ ({ cut: 0 }), EQ_DEF(), (c.s.mix || {}).eq || {})[a.band], gen: (c, r) => ({ band: EQ_BANDS[rnd(r, 5)][0], value: rnd(r, 128) }),
     run: (c, a) => { const e = eqSet((c.s.mix || {}).eq, a.band, a.value); return O.equal(e, (c.s.mix || {}).eq) ? [] : [O.set(['mix', 'eq'], e)]; } },
-  { id: 'mix.mono', args: {}, label: 'MONO', short: 'MONO', noIcon: 'its label', on: () => !!M.monoMonitor, tip: () => M.monoMonitor ? 'Back to stereo' : 'Listen in mono (the song is not changed)', gen: () => ({}),
+  { id: 'mix.mono', args: {}, label: 'MONO', short: 'MONO', icon: 'mixMono', on: () => !!M.monoMonitor, tip: () => M.monoMonitor ? 'Back to stereo' : 'Listen in mono (the song is not changed)', gen: () => ({}),
     run: () => { M.monoMonitor = !M.monoMonitor; Host.say(M.monoMonitor ? 'Listening in mono' : 'Stereo'); } },
   // PDC (section 69): the delay compensation, the engine's (not the song's)
-  { id: 'mix.pdc', args: {}, label: 'PDC', short: 'PDC', noIcon: 'its label', on: () => M.pdc !== false, tip: () => M.pdc !== false ? 'Delay compensation on: late inserts keep the tracks in time' : 'Delay compensation off: each track as late as its inserts', gen: () => ({}),
+  { id: 'mix.pdc', args: {}, label: 'DELAY COMPENSATION', short: 'PDC', icon: 'mixAlign', on: () => M.pdc !== false, tip: () => M.pdc !== false ? 'Delay compensation is on. Faster tracks wait for slower inserts.' : 'Delay compensation is off. Each insert adds its own delay.', gen: () => ({}),
     run: () => { M.pdc = M.pdc === false; Host.say(M.pdc ? 'Delay compensation on' : 'Delay compensation off'); } },
   { id: 'mix.ab', args: { v: 'int' }, label: (c, a) => 'MIX ' + 'AB'[a.v | 0], short: (c, a) => 'AB'[a.v | 0], noIcon: 'its letter', when: (c, a) => a.v === 0 || a.v === 1, on: (c, a) => !!U.mix.ab && U.mix.ab.cur === a.v,
     tip: (c, a) => !U.mix.ab ? 'Keep this mix as A and try another as B' : U.mix.ab.cur === a.v ? 'You are hearing mix ' + 'AB'[a.v] : 'Hear mix ' + 'AB'[a.v] + ' (this one is kept as ' + 'AB'[U.mix.ab.cur] + ')',
@@ -335,7 +335,7 @@ C.defs('mix', [
       Host.say('Mix ' + 'AB'[a.v]);
       return ops;
     } },
-  { id: 'mix.abForget', args: {}, label: 'FORGET A AND B', icon: 'del', when: () => !!U.mix.ab, tip: 'Keep the mix you hear, forget the other', gen: () => ({}), run: () => { U.mix.ab = null; } },
+  { id: 'mix.abForget', args: {}, label: 'KEEP CURRENT MIX', icon: 'check', when: () => !!U.mix.ab, tip: 'Keep the mix you hear, forget the other', gen: () => ({}), run: () => { U.mix.ab = null; } },
 ]);
 // (a value command's binding for a get/run command, as the bars take it)
 /** @type {S88AppApi['bindRun']} */

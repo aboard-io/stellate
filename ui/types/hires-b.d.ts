@@ -52,6 +52,7 @@ interface S88ScreenApi {
   /** a keyed insert's KEY row: what it listens to, and the key's high-pass */
   keyRow(A: CommandArgs, it: Insert, x: number, y: number, w: number): void;
   /** the master's rows: its EQ, MONO, A/B and the phase meter */
+  stereoMeter(x:number,y:number,w:number):void;
   masterDesk(x: number, y: number, w: number): void;
   /** a drum pad's strip */
   padStripDraw(t: number, p: number, x: number, y: number, w: number, h: number): void;

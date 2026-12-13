@@ -23,6 +23,20 @@ const send = pre => ({
 const wire = ['..###.......','..###.......','..###.......'];
 const branch = ['..###..###..','..#########.','..###..###..'];
 export const icons = {
+  mixPolarity: {preferred:true, is:'a slashed circle to invert the polarity of a track',
+    12:p=>p.ring(6,6,5,2,'#').line(1,10,10,1,'#',2),
+    24:p=>p.ring(12,12,10,3,'#').line(2,21,21,2,'#',3),
+  },
+  mixMono: {preferred:true, is:'left and right joining one output for mono listening',
+    12:p=>p.rect(1,1,2,4,'#').rect(9,1,2,4,'#').rect(1,4,10,2,'#')
+      .rect(5,6,2,3,'#').rect(3,8,6,3,'#'),
+    24:p=>p.rect(2,2,4,8,'#').rect(18,2,4,8,'#').rect(2,8,20,3,'#')
+      .rect(10,11,4,7,'#').rect(6,16,12,6,'#'),
+  },
+  mixAlign: {preferred:true, is:'two pulses lined up in time by delay compensation',
+    12:p=>p.rect(0,3,12,2,'#').rect(4,1,4,4,'#').rect(0,9,12,2,'#').rect(4,7,4,4,'#'),
+    24:p=>p.rect(1,8,22,3,'#').rect(8,2,8,9,'#').rect(1,19,22,3,'#').rect(8,13,8,9,'#'),
+  },
   mixPre: send(true),
   mixPost: send(false),
   mixMute: {preferred:true, is:'a crossed speaker to mute a strip',
