@@ -48,7 +48,7 @@ private:
     double boxSum = 0;
     float box[MAX_LA] = {};
     int bw = 0;
-    float relG = 1, relK = 0;
+    double relG = 1, relK = 0; // keep small release increments until the limiter reaches unity
     float limGr = 0;
     // the output's true peak
     float oHist[2][4 * TP_HALF] = {};
@@ -71,7 +71,8 @@ private:
     static constexpr int HIST = 750; // 400 ms blocks by loudness, 0.1 LU bins from -70 LUFS
     uint32_t histCount[HIST] = {};
     bool wasPlaying = false;
-    float trim = -1, trimNow = 1;
+    double trimNow = 1;
+    float trim = -1;
     StripEq eq;                       // the master EQ (section 35)
     double cLR = 0, cLL = 0, cRR = 0; // the phase meter's averages
 };

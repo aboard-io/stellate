@@ -180,33 +180,38 @@ L.saveSongCopy = async () => {
   }
   throw new Error('Choose another song name');
 };
-L.songPNG = async (name) => {
-  const song = M.song, us = L.userSamples();
-  const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data, v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
-  let json = M.songJSON ? M.songJSON() : JSON.stringify(song);
-  if (song.loss?.some(r=>r.on) && M.loopSnapshot) {
+// A disk and a film both need the takes belonging to the same completed
+// loop generations. Work on a detached song so neither changes the timeline.
+L.songWithMedia = async json => {
+  const song = JSON.parse(json);
+  if (song.loss?.some((/** @type {LossRoute} */ r)=>r.on) && M.loopSnapshot) {
     const loops = await M.loopSnapshot();
-    if (Array.isArray(loops) && loops.length) json = JSON.stringify({...JSON.parse(json),loops});
+    if (Array.isArray(loops)) song.loops = loops;
   }
-  if (name && name !== song.name) json = JSON.stringify({ ...JSON.parse(json), name });
-  // an instrument's zone (ui/os/core/instrument.js) keeps its group, keys, layer, tuning and loop (zone: absent for a lone sample)
-  /** @param {Sample} s */
-  const zoneOf = s => s.group && !/^U[0-9]+$/.test(s.group) ? { group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : undefined;
-  if (us.length) { const o = JSON.parse(json); o.userSamples = us.map(([s, i]) => ({ index: i, name: s.name, zone: zoneOf(s) })); json = JSON.stringify(o); }
-  // the takes and cubes it uses (section 44.4), their bytes in the song's text: put back under new ids when it is opened
-  const file = JSON.parse(json), ids = L.mediaOf(file);
-  if (ids.length && M.audioOut) {
-    file.media = await M.audioOut(ids);
-    const stored = new Set(file.media.map((/** @type {TakeFile} */ m)=>m.id));
-    for (const loop of file.loops || []) if (loop.passCount &&
-        ![loop.media,loop.firstMedia,loop.latestMedia].every(id=>stored.has(id))) {
+  const ids = L.mediaOf(song);
+  const media = ids.length && M.audioOut ? await M.audioOut(ids) : [];
+  const stored = new Set(media.filter(m=>m.pcm).map(m=>m.id));
+  for (const loop of song.loops || []) {
+    const required = loop.passCount ? [loop.media,loop.firstMedia,loop.latestMedia] : [loop.media];
+    if (required.some(id=>!stored.has(id))) {
       const error = new Error('Missing loop audio. Freeze the loop and try saving again.');
       error.name = 'LoopStorageError';
       throw error;
     }
-    json = JSON.stringify(file);
   }
-  return P.exportSong(json, M, samples);
+  return {song,media};
+};
+L.songPNG = async (name) => {
+  const song = M.song, us = L.userSamples();
+  const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data, v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
+  const {song:file,media} = await L.songWithMedia(M.songJSON ? M.songJSON() : JSON.stringify(song));
+  if (media.length) file.media = media;
+  if (name && name !== song.name) file.name = name;
+  // an instrument's zone (ui/os/core/instrument.js) keeps its group, keys, layer, tuning and loop (zone: absent for a lone sample)
+  /** @param {Sample} s */
+  const zoneOf = s => s.group && !/^U[0-9]+$/.test(s.group) ? { group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : undefined;
+  if (us.length) file.userSamples = us.map(([s, i]) => ({ index: i, name: s.name, zone: zoneOf(s) }));
+  return P.exportSong(JSON.stringify(file), M, samples);
 };
 // the song in PNG bytes (its own samples imported into the library first), or null: it is not loaded
 L.songFromPNG = async bytes => {

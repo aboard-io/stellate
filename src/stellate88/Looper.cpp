@@ -360,12 +360,15 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
             const double p = c.p0 + double(i) / c.sps;
             double q = std::fmod(p - l.start16, l.steps);
             if (q < 0) q += l.steps;
+            // Accumulated block increments can put an exact splice a tiny
+            // fraction of a sample before zero. Wrap before advancing either head.
+            if (std::min(q, l.steps - q) * c.sps < 1e-4) q = 0;
             if (bus.active && l.state == LP_PLAY && l.job < 0) {
                 l.memory.motion.advance(bus.copy.motion, 1 / c.sps, c.sr);
                 l.memory.tick(bus.copy, l.buf, l.len, q / l.steps, 1 / (c.sps * l.steps), c.sr);
             }
             double f = q / l.steps * double(l.len);
-            if (std::fabs(f - std::round(f)) < 1e-6) f = std::round(f);
+            if (std::fabs(f - std::round(f)) < 1e-4) f = std::round(f);
             if (l.rev) { f = double(l.len - 1) - f; if (f < 0) f += double(l.len); }
             long f0 = long(f);
             if (f0 >= l.len) f0 = l.len - 1;

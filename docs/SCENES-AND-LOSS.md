@@ -115,11 +115,17 @@ The model assumes sound travels 343 metres per second. Each pair of surfaces con
 
 Each loop has its own clock. Beats follow tempo changes. Hertz holds a constant rate while the loop plays. **Head** moves the read position. **Speed** changes how quickly the head travels. **Filter** softens high frequencies. **Colour** adds digital grit, increases tape saturation or brings the room sound closer to the microphone. Motion fades at the splice. The first pass has its own memory so you can change machines and still hear exactly what happened on that pass.
 
+### Put the experiment in a film
+
+Choose **Latest** and play the loop. Use **Freeze** for a fixed sound or **Recopy** to let it change through the film. A loop left on **Stop** stays silent. Choose **Video → Setup → Render Karaoke**. The film starts at the beginning of the song with the last completed pass and the saved clock phase. The renderer has its own copy of the recording. Making the film leaves the live generation count alone.
+
+The [render test](../tests/ui/render.js) compares four seconds of stereo audio at the encoder input against a soloed room loop played live through a scene launch. It checks two exports at 30 fps and one at 25 fps. The samples match before compression. The WebM file uses lossy audio.
+
 ### Implementation
 
 - [x] **Routing.** Four independent post-fader stereo blends with input monitoring, solo, bypass and a return level. Verify two levels from one track, a two-track blend and a silent fourth bus with external input present.
 - [x] **Capture.** Quantize the start to a beat or bar. Set a length and begin playback at its end, even within one audio block. Check an interrupted take and a change of source. See [the clock test](../tests/s88loss.cpp) and [browser engine tests](../tests/ui/looper.js).
-- [ ] **Clock.** Record on the next beat or bar. Choose a loop length in beats, bars or subdivisions. Offer capture once, overdub, recopy each pass, freeze, clear and print to an audio clip. Show playhead and generation count. Preserve phase across tempo changes and scene launches. Compare real-time and offline renders at loop boundaries.
+- [x] **Clock.** Record on the next beat or bar. Choose a loop length in beats, bars or subdivisions. Offer capture once, overdub, recopy each pass, freeze, clear and print to an audio clip. Show playhead and generation count. Preserve phase across tempo changes and scene launches. Compare real-time and offline renders at loop boundaries.
 - [x] **Digital memory.** [The chip](../src/stellate88/LossMemory.h) averages each sampling interval, quantizes it to a signed word and reconstructs by linear interpolation or hold. The [native test](../tests/s88loss.cpp) compares 100 exact passes with the original and a tenth generation at two block sizes, including a tempo change. The [SPL panel](../ui/spl/loss/digital.spl) supplies both displays.
 - [x] **Tape.** The [SPL deck](../ui/spl/loss/tape.spl) controls [the tape model](../src/stellate88/TapeCopy.h). Verify seeded repeatability across block sizes, fixed damage, independent noise on each pass and the response of every control in the [native tests](../tests/s88loss.cpp).
 - [x] **Room.** Recopy through a [rectangular room](../src/stellate88/RoomCopy.h) with [SPL controls](../ui/spl/loss/room.spl). Test the impulse timing, resonance change, wrap across the splice and peak level over 100 passes.
@@ -127,4 +133,4 @@ Each loop has its own clock. Beats follow tempo changes. Hertz holds a constant 
 - [x] **Control.** Define machine panels, parameter ranges and modulation targets in SPL. Run the copying paths on virtual chips. Connect tempo-synced or free-running LFOs to feedback, head position, speed, filtering and media traits. Smooth changes, keep loop boundaries continuous and make clock reset explicit.
 - [x] **Containment.** Stop all routed slots, cancel incomplete captures and keep completed passes. Protect the stereo return against DC, overload and nonfinite inputs. Meter input, recopy and return separately.
 - [x] **Recall.** Save the original, first and latest passes, generation count, machine settings and clock phase. Check the song file with remapped take IDs and save again after resuming.
-- [ ] **Playback and export.** Check long feedback runs, scene launches, Undo and deterministic export against real-time playback.
+- [x] **Playback and export.** Check 256 modulated tape passes with two block sizes, overdub Undo and Redo, a live scene launch and repeated room loop renders at both frame rates.

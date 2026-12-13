@@ -208,6 +208,7 @@ interface S88LibApi {
   /** the user's own samples, with their indexes */
   userSamples(): [Sample, number][];
   saveSongCopy(): Promise<string>;
+  songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
   songPNG(name?: string): Promise<Uint8Array>;
   /** the song in PNG bytes, its own samples imported first; null when it carries none */
   songFromPNG(bytes: Uint8Array): Promise<RawSong | null>;

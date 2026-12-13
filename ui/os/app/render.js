@@ -73,7 +73,16 @@ R.start = async () => {
     if (!eng) return refuse('this machine has no engine to play the song off line');
     if (job.stop) return refuse('stopped');
     if (vid.playing()) A.transport('STOP');
-    if (eng.call('setSong', M.songForEngine()) !== true) return refuse('the engine would not take the song');
+    // This engine has its own media store. Keep the song's IDs, including
+    // shared first/latest passes, and install the bytes before loading loops.
+    const {song,media} = await window.S88L.songWithMedia(M.songForEngine());
+    if (job.stop) return refuse('stopped');
+    if (s !== M.song) return refuse('the song changed while loading the audio');
+    if (media.length !== window.S88L.mediaOf(song).length) return refuse('missing audio for the film');
+    for (const {id,pcm,...meta} of media) {
+      if (eng.call('audioPut',id,meta,pcm)!==id) return refuse('could not load '+meta.name);
+    }
+    if (eng.call('setSong', JSON.stringify(song)) !== true) return refuse('the engine would not take the song');
     // (a second of silence first, thrown away: an engine new to a song glides to its tempo, and the first bar of a
     // film would be short or long by it; settled, every bar falls on the plan's sample)
     for (let i = 0; i * 128 < plan.rate; ++i) eng.process(128);

@@ -221,6 +221,54 @@ static void roomChecks() {
     std::puts("Room: impulse timing, modal reinforcement, damping, wrap, 100 bounded passes and block invariance passed");
 }
 
+// Exercise exact musical edges at a rate where adding a block in steps
+// cannot be represented exactly. The same run also checks layer undo.
+static std::vector<float> longRun(int block) {
+    constexpr int frames=6000, rounds=256;
+    Looper lp;
+    std::vector<uint64_t> mem(Looper::bytes(frames)/8+1);
+    lp.setBuffers(0,mem.data(),frames);
+    std::vector<int16_t> dry(2*frames);
+    dry[0]=12000; dry[1]=-6000; dry[2*(frames-1)]=-26000;
+    dry[127]=23000;
+    assert(lp.load(0,dry.data(),frames,1,0,false,1));
+    const auto& l=lp.loop(0);
+    Looper::Ctx c;
+    c.lossPass=c.playing=c.bus[0].active=true;
+    c.sps=frames; c.sr=48000;
+    auto& copy=c.bus[0].copy;
+    copy.mode=2; copy.medium=1; copy.motion={3,30,12,0,45};
+    std::vector<float> output(rounds*frames+1), right(128);
+    auto run=[&](int from,int count) {
+        while(count>0) {
+            c.n=std::min(block,count);
+            float* ol[numLoops]={output.data()+from}, *orr[numLoops]={right.data()};
+            std::fill(right.begin(),right.end(),0.f);
+            lp.process(c,nullptr,nullptr,ol,orr);
+            c.p0+=c.n/c.sps;
+            count-=c.n; from+=c.n;
+        }
+    };
+    run(0,int(output.size()));
+    assert(l.memory.generation==rounds);
+    assert(std::equal(dry.begin(),dry.end(),l.buf));
+    for(float v:output) assert(std::isfinite(v) && std::abs(v)<1.001f);
+    const auto result=output;
+    copy.mode=0;
+    float input[128]={.125f};
+    c.bus[0].left=c.bus[0].right=input;
+    lp.act(0,LA_DUB,true,false,48000,true);
+    run(0,1);
+    lp.act(0,LA_PLAY,true,false,48000,true);
+    assert(!l.memory.generation && !std::equal(dry.begin(),dry.end(),l.buf));
+    const std::vector<int16_t> changed(l.buf,l.buf+2*frames);
+    lp.act(0,LA_UNDO,true,false,48000,true); run(0,1);
+    assert(std::equal(dry.begin(),dry.end(),l.buf));
+    lp.act(0,LA_REDO,true,false,48000,true); run(0,1);
+    assert(std::equal(changed.begin(),changed.end(),l.buf));
+    return result;
+}
+
 static void returnChecks() {
     constexpr int n=48000;
     std::vector<float> left(n,8), right(n,-4), a(n), b(n), c(n), d(n);
@@ -243,6 +291,12 @@ static void returnChecks() {
 
 int main() {
     returnChecks();
+    const auto live=longRun(128), film=longRun(73);
+    for(size_t i=0;i<live.size();i++) if(live[i]!=film[i]) {
+        std::fprintf(stderr,"First mismatch at %zu (%f vs %f)\n",i,live[i],film[i]);
+        assert(false);
+    }
+    std::puts("256 tape generations, sample-accurate edges, overdub undo and redo passed");
     roomChecks();
     tapeChecks();
     LossMotion clock;

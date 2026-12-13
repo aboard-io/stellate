@@ -121,7 +121,8 @@ public:
             converter.prepare(settings, len, sr, generation);
         }
         if (!writing) return;
-        const long to = std::min(len, long(std::ceil((phase + increment) * double(len))));
+        const double end = (phase + increment) * double(len);
+        const long to = std::min(len, long(std::ceil(std::abs(end-std::round(end)) < 1e-4 ? std::round(end) : end)));
         if (to - written > 32) { interrupt(); return; }
         const auto* source = latest(dry);
         for (; written < to; ++written) {

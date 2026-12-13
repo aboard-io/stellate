@@ -25,7 +25,7 @@ void Master::prepare(double rate) {
             const double w = 0.5 + 0.5 * s88m::cos(PI * t / (TP_HALF + 0.5)); // Hann
             tpTaps[p - 1][j] = float((std::fabs(t) < 1e-9 ? 1 : s88m::sin(PI * t) / (PI * t)) * w);
         }
-    relK = float(1 - s88m::exp(-1 / (0.1 * sr)));
+    relK = 1 - s88m::exp(-1 / (0.1 * sr));
     dcK = float(1 - s88m::exp(-2 * PI * 5 / sr));
     const double att[3] = { 0.03, 0.015, 0.008 }, rel[3] = { 0.25, 0.18, 0.12 };
     for (int b = 0; b < 3; ++b) { glueAtt[b] = 1 - s88m::exp(-16 / (att[b] * sr)); glueRel[b] = 1 - s88m::exp(-16 / (rel[b] * sr)); }
@@ -96,8 +96,12 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
     const float tg = s88m::pow(10.f, clampf(m.gain, -24, 24) / 20);
     if (trim < 0) { trim = tg; trimNow = tg; }
     if (tg != trim || std::fabs(trimNow - tg) > 1e-6f) {
-        const float k = float(1 - s88m::exp(-1 / (0.01 * sr)));
-        for (int i = 0; i < n; ++i) { trimNow += (tg - trimNow) * k; L[i] *= trimNow; R[i] *= trimNow; }
+        const double k = 1 - s88m::exp(-1 / (0.01 * sr));
+        for (int i = 0; i < n; ++i) {
+            trimNow += (tg - trimNow) * k;
+            const float gain = float(trimNow);
+            L[i] *= gain; R[i] *= gain;
+        }
         trim = tg;
     } else if (tg != 1) for (int i = 0; i < n; ++i) { L[i] *= tg; R[i] *= tg; }
     // ---------------------------------------------------------------- the master EQ (section 35): the strip EQ's three
@@ -197,8 +201,9 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         if (sinceLow < lookahead) for (int j = 0; j < lookahead; ++j) h = std::min(h, minQ[j]);
         relG = h < relG ? h : relG + (h - relG) * relK;
         if (relG > 0.99999f) relG = 1;
-        boxSum += relG - box[bw];
-        box[bw] = relG;
+        const float release = float(relG);
+        boxSum += double(release) - box[bw];
+        box[bw] = release;
         if (++bw >= lookahead) bw = 0;
         const float g = std::min(1.f, float(boxSum / lookahead));
         const int rd = (dw - delay + DL) % DL;

@@ -64,8 +64,90 @@ module.exports = (H, assert) => {
       C.exec('transport.stop', {}); A.consoleReset(); A.setSong(start); H.frames(1);
     }
   };
+  T['render: Loss Studio plays the saved generations through a scene launch at both film rates'] = async () => {
+    await H.ready;
+    const start=V.clone(M.song), prior=M.offline, vid=A.vid, last=R.last;
+    // Stereo diagnostic impulses at different offsets distinguish the three
+    // takes. The return is soloed so no other signal can mask a missing loop.
+    const impulse=(frame,value)=>{
+      const bytes=Buffer.alloc(22050*4);
+      bytes.writeInt16LE(value,frame*4);
+      bytes.writeInt16LE(-value,(frame+39)*4+2);
+      return bytes.toString('base64');
+    };
+    const sink=()=>{
+      const pcm=[new Float32Array(192000),new Float32Array(192000)];
+      let written=0;
+      return {pcm,get written(){return written;},write(l,r){
+        const n=Math.min(l.length,pcm[0].length-written);
+        if(n<=0) return;
+        pcm[0].set(l.subarray(0,n),written); pcm[1].set(r.subarray(0,n),written); written+=n;
+      }};
+    };
+    let film;
+    const was=Host.use({download:()=>true,encoder:async o=>{
+      assert.strictEqual(o.fps,M.song.video.fps);
+      const e=await standIn({})(o);
+      film=sink(); e.audio=film.write; return e;
+    }});
+    try {
+      H.eng('stop'); H.engAudio(.04,0);
+      await C.exec('song.init',{}, {confirmed:true});
+      H.page('vid'); vid.useFactory(require('../../ui/vse88.js'));
+      vid.wasmBinary=fs.readFileSync(path.join(UI,'vse88.wasm')); await vid.load();
+      const song=V.clone(M.song);
+      song.bpm=120; song.video={...vid.defVideo(),fps:30};
+      song.sections=[{...song.sections[0],bars:2,repeat:1}];
+      const put=(at,v)=>M.call('audioPut',0,{kind:'AUDIO',name:'TEST'},impulse(at,v));
+      const media=await put(500,18000),firstMedia=await put(1200,14000),latestMedia=await put(2800,9000);
+      song.loops=[{k:0,media,firstMedia,latestMedia,passCount:4,passPhase:.375,steps:4,at:0,level:100,fade:100,track:-1,stop:0}];
+      song.loss=[{on:1,solo:1,medium:2,copy:2,target:1,period:12,amount:30,listen:0},{},{},{}];
+      A.setSong(song); M.flush(); await H.tick(3);
+      // Let the live limiter finish releasing the previous test's mix.
+      const initial=H.engAudio(3,0).looper.loops[0];
+      assert.strictEqual(initial.generation,4,JSON.stringify(initial));
+      M.offline=offline;
+      const render=async()=>{
+        assert(await R.start(),R.last);
+        assert.strictEqual(H.engAudio(.04,0).looper.loops[0].generation,4);
+        assert.strictEqual(film.written,192000);
+        return film.pcm;
+      };
+      const first=await render(), second=await render();
+      window.S88Doc.dispatch([O.set(['video','fps'],25)]);
+      const at25=await render();
+      assert.deepStrictEqual(at25,first);
+      assert.deepStrictEqual(first,second);
+      assert(first.every(ch=>ch.some(v=>Math.abs(v)>.01)));
+      assert(first[0].slice(0,2400).every(v=>v===0),'the latest, not an earlier impulse');
+      H.eng('transport',[{mode:'SONG',rec:false,metro:false}]); H.eng('locate',[0]); H.eng('play');
+      const live=sink();
+      H.engAudio(1,0,0,live.write);
+      assert(H.eng('launchScene',[0]));
+      const queued=H.engAudio(.2,0,0,live.write);
+      assert.strictEqual(queued.scenePending,0);
+      const after=H.engAudio(2.8,0,0,live.write);
+      assert.strictEqual(after.scenePending,-1);
+      assert.strictEqual(after.transport.mode,'PATTERN');
+      assert(after.looper.loops[0].generation>=11);
+      assert.strictEqual(live.written,192000);
+      for(let ch=0;ch<2;ch++) {
+        let delta=0,at=0;
+        for(let i=0;i<first[ch].length;i++){
+          const diff=Math.abs(first[ch][i]-live.pcm[ch][i]);
+          if(!Number.isFinite(diff)) assert.fail('invalid output at '+i);
+          if(diff>delta){delta=diff;at=i;}
+        }
+        assert(delta===0,'channel '+ch+' differs by '+delta+' at sample '+at);
+      }
+    } finally {
+      H.eng('stop'); H.eng('loop',[0,'CLEAR']); H.engAudio(.04,0);
+      R.last=last; Host.use(was); if(prior) M.offline=prior; else delete M.offline;
+      window.S88Doc.load(start); H.frames(2);
+    }
+  };
   T['render: forty Paint and Motion cuts from a saved disk reach the encoder as previewed'] = async () => {
-    const vid=A.vid, ma=A.motion, start=V.clone(M.song), prior=M.offline, seen={}, cursor={...ma.ui()};
+    const vid=A.vid, ma=A.motion, start=V.clone(M.song), prior=M.offline, last=R.last, seen={}, cursor={...ma.ui()};
     const paint={...A.paint.ui()}, video={...vid.ui()}, was=Host.use({encoder:standIn(seen),download:()=>true});
     try {
       await C.exec('song.init',{}, {confirmed:true}); H.page('vid');
@@ -119,7 +201,7 @@ module.exports = (H, assert) => {
       }
     } finally {
       if (prior) M.offline=prior; else delete M.offline;
-      Host.use(was); V.setSong(start); Object.assign(ma.ui(),cursor); H.U.paint=paint; H.U.vid=video; H.page('notes');
+      R.last=last; Host.use(was); V.setSong(start); Object.assign(ma.ui(),cursor); H.U.paint=paint; H.U.vid=video; H.page('notes');
     }
   };
   T['render: RENDER KARAOKE on SETUP of both screens; with no encoder it is refused and says why; two bars rendered: the chip\'s frames in time with the engine\'s sound, the same twice, the file handed over; STOP'] = async () => {
