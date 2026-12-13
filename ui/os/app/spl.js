@@ -397,8 +397,47 @@ function sceneTarget() {
   return recalledBackdrop?.path===U.spl.name ? recalledBackdrop : null;
 }
 A.backdropEdit=sceneTarget;
+// Allocate a program only when the picture itself changed. Knobs live on each scene.
+/** @param {Op[]} ops @param {MicroProg} program */
+function sceneProgram(ops,program) {
+  const list=M.song.micro || [], O=window.S88Ops;
+  const index=list.findIndex(p=>O.equal(p,program));
+  if (index>=0) return index;
+  if (list.length>=64) return -1;
+  ops.push(O.set(['micro'],[...list,program]));
+  return list.length;
+}
+// Keep the draft open on its new scene, so the next Update cannot change the original.
+/** @param {VidGenerator} scene @param {string} src @param {MicroProg} [program] @returns {SplResult} */
+function copyScene(scene,src,program) {
+  const vid=A.vid, list=vid.of(M.song).generators || [], draft=A.pixelDraft(), ops=[];
+  const fail=(/** @type {string} */ error)=>({ok:false,error,out:[],cmds:0,steps:0});
+  if (!draft?.frame) return fail('Preview this scene first.');
+  const name=vid.generatorName(M.song,scene.name);
+  if (program) {
+    const prog=sceneProgram(ops,program);
+    if (prog<0) return fail('Free a design slot to save this picture.');
+    scene={...scene,prog};
+  }
+  if (scene.gen!=='USER' && scene.gen!=='WORDS' && name!==scene.name) {
+    src=src.replace(/#[^\n]*|"(?:\\.|[^"\\])*"|(\bname\s*=\s*)"(?:\\.|[^"\\])*"/g,
+      (token,prefix)=>prefix ? prefix+JSON.stringify(name) : token);
+    if (readPixel(src)?.program.name!==name) return fail('Set name directly on the vid.backdrop line.');
+  }
+  ops.push(...vid.setOps(M.song,['generators'],[...list,{...scene,name}]));
+  Doc.seal();
+  if (!Doc.dispatch(ops,{label:'COPY VIDEO SCENE'})) return fail('Check the scene settings.');
+  if (draft.backdrop && draft.title==null) draft.program={...draft.program,name};
+  U.spl.name='scenes/'+(list.length+1);
+  U.spl.src=src;
+  recalledBackdrop=savedBackdrop(U.spl.name);
+  Object.assign(draft,{base:M.song,src,original:undefined,originalText:draft.backdrop?src:undefined});
+  rememberVideo({generator:list.length});
+  U.spl.out=[]; U.spl.err=''; U.spl.line=0; U.spl.ran=ops.length;
+  return {ok:true,out:[],cmds:ops.length,steps:0};
+}
 /** @param {NonNullable<ReturnType<typeof savedBackdrop>>} target @param {string} src @returns {SplResult} */
-function updateBackdrop(target,src) {
+function updateBackdrop(target,src,asCopy=false) {
   const fail=(/** @type {string} */ error)=>{
     U.spl.err=error; U.spl.line=U.spl.ran=0;
     return {ok:false,error,out:[],cmds:0,steps:0};
@@ -408,7 +447,7 @@ function updateBackdrop(target,src) {
     return fail('The scene or its clips changed. Reopen it in Video.');
   if (target.picture) {
     if (live.picture?.program!==target.picture.program) return fail('The picture changed. Reopen it in Video.');
-    return updatePixel(target.picture,src,target.index);
+    return updatePixel(target.picture,src,target.index,asCopy);
   }
   if (!plan || plan.backdrop===undefined) return fail(target.scene.gen==='WORDS'?'Keep one vid.title command with literal settings.':'Keep one vid.backdrop command with literal settings.');
   if (draft?.busy || draft?.error) return fail(draft.error || 'Wait for Preview to finish.');
@@ -421,6 +460,7 @@ function updateBackdrop(target,src) {
     next.font=A.vid.FONTS[plan.knobs[9]];
     next.look=A.vid.LOOKS[plan.knobs[10]];
   }
+  if (asCopy) return copyScene(next,src);
   const ops=A.vid.setOps(M.song,['generators',target.index],next);
   Doc.seal();
   if (ops.length && !Doc.dispatch(ops,{label:'UPDATE VIDEO SCENE'})) return fail('Check the scene settings.');
@@ -715,7 +755,7 @@ A.pixelEdit=()=>{
   return {ch:target.ch,copy:!!p && sharedPixel(target) && changedGraph(target,p)};
 };
 /** @param {InstalledPixel} target @param {string} src @param {number} [sceneIndex] @returns {SplResult} */
-function updatePixel(target,src,sceneIndex) {
+function updatePixel(target,src,sceneIndex,asCopy=false) {
   const fail=(/** @type {string} */ error)=>{
     U.spl.err=error; U.spl.line=U.spl.ran=0;
     return {ok:false,error,out:[],cmds:0,steps:0};
@@ -723,7 +763,7 @@ function updatePixel(target,src,sceneIndex) {
   const p=A.pixelPlan(src);
   if (!p) return fail('Keep one pixel patch with literal settings. Check the nodes and connections.');
   const {ch,slot,index}=target;
-  if (p.backdrop!==undefined || p.ch!==ch || p.program.kind!==slot.kind) return fail('Keep the '+slot.label+' on channel '+(ch+1)+'.');
+  if (!('mc' in p.program) || p.ch!==ch || p.program.kind!==slot.kind) return fail('Keep the '+slot.label+' on channel '+(ch+1)+'.');
   const scene=sceneIndex==null ? null : A.vid.of(M.song).generators?.[sceneIndex];
   if (sceneIndex!=null && !scene) return fail('Reopen the scene in Video.');
   const live=scene ? target : installedPixel(target.path);
@@ -734,7 +774,7 @@ function updatePixel(target,src,sceneIndex) {
   if (draft?.busy || draft?.error) return fail(draft.error || 'Wait for Preview to finish.');
   const changed=changedGraph(target,p), copy=changed && sharedPixel(target,sceneIndex);
   const list=M.song.micro||[], dest=copy ? list.length : index;
-  if (dest>=64) return fail('This design is shared. Free a design slot to keep the other copies unchanged.');
+  if (!asCopy && dest>=64) return fail('This design is shared. Free a design slot to keep the other copies unchanged.');
   const O=window.S88Ops, ops=[];
   const values=draft?.knobs || p.knobs;
   const k=Object.assign(live.settings.slice(),values);
@@ -749,9 +789,10 @@ function updatePixel(target,src,sceneIndex) {
     if (!O.equal(readPixel(text)?.knobs,values))
       return fail('Set the knob value directly on its vid.knob line.');
   }
+  const program={...p.program};
+  if (target.program.about && !program.about) program.about=target.program.about;
+  if (asCopy && scene) return copyScene({...scene,k},text,changed ? program : undefined);
   if (changed) {
-    const program={...p.program};
-    if (target.program.about && !program.about) program.about=target.program.about;
     if (copy) {
       if (!scene && program.name===target.program.name) {
         const suffix=' CH '+(ch+1);
@@ -850,13 +891,9 @@ function readPixel(src) {
 function savePicture() {
   const d=A.pixelDraft();
   if (!d?.frame || d.busy || d.error || d.backdrop!==undefined || d.program.kind!=='GEN' || A.pixelEdit() || A.backdropEdit()) return;
-  const s=M.song, vid=A.vid, O=window.S88Ops, list=s.micro || [], ops=[];
-  let prog=list.findIndex(p=>O.equal(p,d.program));
-  if (prog<0) {
-    if (list.length>=64) return Host.say('Free a design slot to save this picture.');
-    prog=list.length;
-    ops.push(O.set(['micro'],[...list,d.program]));
-  }
+  const s=M.song, vid=A.vid, ops=[];
+  const prog=sceneProgram(ops,d.program);
+  if (prog<0) return Host.say('Free a design slot to save this picture.');
   const {seed,speed,font,look}=vid.chan(s,d.ch);
   const name=vid.generatorName(s,d.program.name.trim().toUpperCase().slice(0,24) || 'PICTURE');
   const k=Object.assign(vid.knobs(s,d.ch),d.knobs);
@@ -1126,12 +1163,19 @@ C.defs('global', [
     tip:'See the saved scene in Sequence. Choose where to place a new scene.',
     when:()=>A.hasSavedVideo() && !A.vid.playing() && !A.vid.override && !A.render?.job,
     whyNot:'Save a scene and stop playback first',gen:()=>({}),run:showVideo },
-  { id:'spl.savePicture',args:{},label:'SAVE SCENE',icon:'filmMotion',
+  { id:'spl.savePicture',args:{copy:'bool?'},label:(c,a)=>a.copy?'SAVE COPY':'SAVE SCENE',icon:'filmMotion',
     tip:'Keep this preview in Video Scenes. Leave the layers and cuts alone.',
-    when:()=>{
+    when:(c,a)=>{
       const d=A.pixelDraft();
-      return !!d?.frame && !d.busy && !d.error && d.program.kind==='GEN' && !A.pixelEdit() && !A.backdropEdit();
-    },whyNot:'Preview a picture from Script first',gen:()=>({}),run:savePicture },
+      if (!d?.frame || d.busy || d.error || A.pixelEdit()) return false;
+      return a.copy ? !!sceneTarget() : d.program.kind==='GEN' && !sceneTarget();
+    },whyNot:'Preview a picture from Script first',gen:()=>({}),run:(c,a)=>{
+      if (!a.copy) return savePicture();
+      const target=sceneTarget();
+      if (!target) return;
+      const result=updateBackdrop(target,U.spl.src,true);
+      Host.say(result.ok ? 'Saved '+sceneTarget()?.scene.name : result.error);
+    } },
   { id:'spl.picture',args:{ch:'int?',words:'str?',bypass:'bool?',scene:'str?',copy:'bool?',at:'int?',source:'bool?',playing:'bool?',j:'int?',value:'int?'},label:'PREVIEW',icon:'pVid',
     tip:'Preview a scene, source, effect or wipe without changing the song.',
     when:(c,a)=>a?.scene ? !!A.motion.scene(M.song)?.panel?.src : A.pictureScript(U.spl.src)||!!A.pixelPlan(U.spl.src),whyNot:'Open a scene, source, effect or wipe',

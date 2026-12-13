@@ -48,7 +48,7 @@
     {
       "name": "EDIT A SAVED PICTURE",
       "where": "Scenes, beside the clip count",
-      "text": "In Script, open Pictures and preview Spiral. Choose Save Scene. In Video, open Scenes and pick Spiral. Choose Edit Scene, then switch Spiral off. The stripes close into rings. Update changes every clip that uses this scene. For just one clip, choose Make Independent in Sequence before you edit.",
+      "text": "Put Spiral at bars 1 and 3. Select the second clip, choose Edit Scene and switch Spiral off. The stripes close into rings. Update changes both clips. To keep the first spiral, choose Save Copy, then In Video and Replace Clip. On touch, use Copy and Video. You can also choose Make Independent before you edit.",
       "cmds": ["spl.savePicture", "spl.open", "vid.independent"]
     },
     {

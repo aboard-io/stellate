@@ -709,8 +709,11 @@ V.pixelSettings=d=>{
 function pixelPanel(plan,r) {
   const d=A.pixelDraft(), frame=d?.frame, x=r.x+4, w=r.w-8;
   let y=r.y+4;
-  const edit=A.pixelEdit();
-  if (!edit && !plan.backdrop && !A.backdropEdit()) {
+  const edit=A.pixelEdit(), scene=A.backdropEdit();
+  if (scene && frame) {
+    K.button('sp.pixel.copy',x,y,w,23,{cmd:'spl.savePicture',args:{copy:true},icon:'dup',label:'SAVE COPY'});
+    y+=27;
+  } else if (!edit && !plan.backdrop && !scene) {
     const save=frame && plan.program.kind==='GEN';
     K.button('sp.pixel.channel',x,y,save?w-106:w,23,V.pixelChannel(plan));
     if (save) K.button('sp.pixel.save',x+w-102,y,102,23,{cmd:'spl.savePicture',label:'SAVE SCENE'});
@@ -749,8 +752,8 @@ function pixelPanel(plan,r) {
       else K.slider('sp.pixel.'+o.j,x,y,width,20,{...o,cmd:'spl.picture',args:{j:o.j},label:G.fit(o.label,85,'ui'),lw:o.fmt?74:88,vw:o.fmt?72:30,step:1});
     });
   }
-  const scene=A.backdropEdit(), links=scene?.links.length || 0;
-  const text=d?.error || U.spl.err || (links>1?'Update changes every linked clip. For one clip, choose Make Independent in Sequence first.':'') || (edit?.copy?'Another channel uses this design. Copy keeps its version unchanged.':'') || window.S88Spl.metadata(U.spl.src).about || plan.program.about || '';
+  const links=scene?.links.length || 0;
+  const text=d?.error || U.spl.err || (links>1?'Update changes every linked clip. Save Copy leaves them as they are.':'') || (edit?.copy?'Another channel uses this design. Copy keeps its version unchanged.':'') || window.S88Spl.metadata(U.spl.src).about || plan.program.about || '';
   for (const line of G.wrap(text,w,'ui')) {
     if (y+24>=r.y+r.h) break;
     G.text(x,y+8,line,d?.error||U.spl.err?'rec':'ink','ui'); y+=15;

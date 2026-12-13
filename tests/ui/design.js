@@ -1955,6 +1955,11 @@ module.exports = (H, assert) => {
       assert.strictEqual(U.page,'vid'); assert.strictEqual(vid.ui().cue,1);
       assert(!vid.loopPreview()); assert(H.hit('vid.tl.edit'));
       Doc.undo(); assert.deepStrictEqual(M.song.video,prior); assert(!C.can('spl.video',{}));
+      H.page('design'); await C.exec('spl.open',{name:'scenes/1'});
+      await C.exec('spl.picture',{words:'MORNING/EDITION'}); H.frames(2);
+      H.clickId('sp.pixel.copy'); H.frames(2); lints('Copied title');
+      assert.deepStrictEqual(vid.of(M.song).generators[1],{...prior.generators[0],name:'EVENING EDITION 2',text:'MORNING/EDITION'});
+      Doc.undo(); assert.deepStrictEqual(M.song.video,prior);
     } finally {
       vid.setCart(cart); C.exec('spl.text',{value:''}); V.setSong(start); Object.assign(U.spl,saved); U.design.tool=tool; U.vid=ui; H.frames(1);
     }
@@ -2039,6 +2044,40 @@ module.exports = (H, assert) => {
       await C.exec('spl.picture',{}); assert.strictEqual(U.spl.src,src);
       assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,count);
     } finally { V.setSong(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['design: Save Copy keeps linked clips intact and edits the new scene'] = async () => {
+    const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool, ui={...vid.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      C.exec('vid.seed',{ch:1,value:731}); C.exec('vid.speed',{ch:1,value:123});
+      await C.exec('spl.open',{name:'pictures/spiral',preview:true});
+      await C.exec('spl.picture',{playing:false}); await C.exec('spl.picture',{j:2,value:157});
+      C.exec('spl.savePicture',{});
+      C.exec('vid.place',{ch:1,bar:0,generator:0}); C.exec('vid.place',{ch:1,bar:2,generator:0});
+      const prior=V.clone(M.song);
+      await C.exec('spl.open',{name:'scenes/1',layer:1,bar:2});
+      await C.exec('spl.picture',{j:1,value:0}); H.frames(2);
+      H.clickId('sp.pixel.copy'); H.frames(2); lints('Copied picture');
+      const scenes=()=>vid.of(M.song).generators;
+      assert.strictEqual(A.backdropEdit().index,1);
+      assert.strictEqual(A.backdropEdit().links.length,0);
+      assert.deepStrictEqual(scenes()[1],{...scenes()[0],name:'SPIRAL 2',k:scenes()[0].k.map((v,i)=>i===1?0:v)});
+      assert.deepStrictEqual(M.song.micro,prior.micro);
+      assert.strictEqual(A.pixelPlan(U.spl.src).knobs[1],0);
+      await C.exec('spl.picture',{j:2,value:41}); await C.exec('spl.run');
+      assert.strictEqual(scenes()[1].k[2],41);
+      C.exec('spl.text',{value:U.spl.src.replace('palette=2','palette=5')});
+      await C.exec('spl.picture',{}); C.exec('spl.savePicture',{copy:true});
+      assert.strictEqual(scenes()[2].prog,1);
+      assert.deepStrictEqual(M.song.micro.map(p=>p.graph.pal),[2,5]);
+      assert.deepStrictEqual(scenes()[0],prior.video.generators[0]);
+      assert.deepStrictEqual(vid.cues(M.song),prior.video.cues);
+      await C.exec('spl.video',{});
+      assert.strictEqual(vid.loopPreview().scene.generator,2);
+      assert.strictEqual(vid.loopPreview().scene.target.bar,2);
+      Doc.undo(); Doc.undo(); Doc.undo(); assert.deepStrictEqual(M.song,prior);
+    } finally { V.setSong(start); Object.assign(U.spl,saved); U.design.tool=tool; U.vid=ui; H.frames(1); }
   };
   T['design: edit a saved SPL picture independently of its layer and other takes'] = async () => {
     const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool, ui={...vid.ui()};

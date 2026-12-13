@@ -177,8 +177,8 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
       } else K.elide('lo.sp.target',left,y+42,width,pixel.backdrop || 'CHANNEL '+(pixel.ch+1),'ink','small');
       if (draft && frame?.compare) LO.btn('lo.sp.fx',left+30,r.y+r.h-27,width-62,26,{cmd:'spl.picture',
         args:{bypass:!draft.bypass},label:'FX',icon:null,on:!draft.bypass,tip:'Turn the pixel effect off or on for this preview'});
-      const save=choose && frame && pixel.program.kind==='GEN';
-      if (save) LO.btn('lo.sp.save',left+30,r.y+r.h-27,width-62,26,{cmd:'spl.savePicture',label:'SAVE',icon:null});
+      const copy=!!A.backdropEdit(), save=frame && (copy || (choose && pixel.program.kind==='GEN'));
+      if (save) LO.btn('lo.sp.save',left+30,r.y+r.h-27,width-62,26,{cmd:'spl.savePicture',args:copy?{copy:true}:{},label:copy?'COPY':'SAVE',icon:null});
       if (draft && frame) LO.btn('lo.sp.play',left,r.y+r.h-27,frame.compare||save?28:width-32,26,{cmd:'spl.picture',args:{playing:!draft.playing},
         label:'',icon:draft.playing?'stop':'play',tip:draft.playing?'Pause the picture':'Play the picture'});
       LO.btn('lo.sp.picture',frame?right-30:left,r.y+r.h-27,frame?30:width,26,{cmd:'spl.picture',label:frame?'':'PREVIEW',

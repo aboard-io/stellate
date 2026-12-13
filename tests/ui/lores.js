@@ -865,6 +865,13 @@ module.exports = (H, assert) => {
         assert(U.spl.src.includes('speed='+speed)); assert.strictEqual(json(),before);
         tapId('lo.sp.run'); assert(await H.until(()=>vid.of(M.song).generators?.length));
         assert.strictEqual(vid.of(M.song).generators[0].speed,speed);
+        await C.exec('spl.open',{name:'scenes/1'}); H.frames(2);
+        tapId('lo.sp.save');
+        const scenes=vid.of(M.song).generators;
+        assert.strictEqual(scenes[1].name,scenes[0].name+' 2');
+        assert.strictEqual(A.pixelPlan(U.spl.src).program.name,scenes[1].name);
+        assert.strictEqual(A.backdropEdit().index,1);
+        V.undo();
         assert.strictEqual(vid.cues(M.song).length,0);
         V.undo(); assert.strictEqual(json(),before);
       });

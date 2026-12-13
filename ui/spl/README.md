@@ -248,7 +248,7 @@ In Script, preview [Spiral](pictures/spiral.spl) and choose **Save Scene** (**Sa
 
 Each take keeps the preview’s settings, speed and seed. The two scenes share a design slot. Saving leaves the sequence alone. **Run** replaces the selected layer’s picture.
 
-To revise a take, open **Scenes**, pick its name and choose **Edit Scene**. Watch the clip count. **Update** changes every linked clip while keeping each clip’s timing, wipe and Mangle settings. For one clip, select it in Sequence and choose **Make Independent** first.
+To revise a take, open **Scenes**, pick its name and choose **Edit Scene**. Watch the clip count. **Update** changes every linked clip while keeping each clip’s timing, wipe and Mangle settings. To keep the original, choose **Save Copy** (**Copy** on touch). The editor follows your copy. Try **In Video → In Mix** to see it with the other layers. **Replace Clip** changes just the selected appearance. You can also choose **Make Independent** in Sequence before you start editing.
 
 Try changing the palette in the code. If another scene or layer shares the design, Stellate uses a free slot for the changed program. Adjusting the controls alone needs no extra slot.
 
