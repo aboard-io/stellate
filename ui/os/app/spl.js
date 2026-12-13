@@ -401,7 +401,7 @@ A.readStudio = async src => {
   if (!spec.parts.some(part=>part.track===0)) throw Error('Include part(0, "Drums") for the drum kit.');
   if (!spec.tools.some(tool=>tool.action==='hit')) throw Error('Include a hit tool so you can enter drum steps.');
   const voiceHints=pitched?[spec.group,spec.hints?.bass,spec.hints?.note]:[];
-  for (const text of [...voiceHints,spec.hints?.drums,spec.hints?.song])
+  for (const text of [...voiceHints,spec.hints?.drums,spec.hints?.start,spec.hints?.song])
     if (typeof text!=='string' || !text.trim() || text.length>160) throw Error('Give the slider group and each view a short description.');
   return {...spec,firstPad:kit.kit[0].name};
 };

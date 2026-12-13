@@ -105,7 +105,7 @@ G.resize = () => {
   if (cv.width !== devW || cv.height !== devH) { cv.width = devW; cv.height = devH; G.patCache = {}; G.iconCache = {}; G.pixCache = {}; }
   g.imageSmoothingEnabled = false;
 };
-G.begin = () => { g.setTransform(G.S, 0, 0, G.S, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1; };
+G.begin = (scrollY = 0) => { g.setTransform(G.S, 0, 0, G.S, 0, -Math.round(scrollY * G.S)); g.imageSmoothingEnabled = false; g.globalAlpha = 1; };
 // a logical coordinate on whole device pixels; at two dots a logical pixel, on the dot grid first (then the nearest
 // device pixel: every dot the same size when a dot is a whole number of them)
 /** @param {number} v */

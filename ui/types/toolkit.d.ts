@@ -133,7 +133,7 @@ interface S88GfxApi {
   /** the canvas's context, once G.setup has run */
   g?: CanvasRenderingContext2D;
   resize(): void;
-  begin(): void;
+  begin(scrollY?:number): void;
   /** a logical coordinate on whole device pixels */
   snap(v: number): number;
   /** one device pixel, in logical units */
@@ -566,7 +566,7 @@ interface StudioSurface {
   reveal(id:string):void;
   drumPads(pads:{pad:number,label:string}[],pad:number,notes:Note[],pos:number|null,press:(pad:number)=>void):void;
   steps(o:{onlyHits?:boolean,noteAt:(i:number)=>Note|undefined,padLabel:string,selected:number,pos:number|null,press:(i:number)=>void}):void;
-  section(id:string,label:string,click:()=>void,active:boolean,parts:{track:number,notes:Note[]}[],pos:number|null,transition?:string,disabled?:boolean):void;
+  section(id:string,label:string,click:()=>void,active:boolean,parts:{track:number,notes:Note[]}[],pos:number|null,transition?:string,disabled?:boolean,detail?:string):void;
   root:HTMLElement;
   draw(header:()=>void,content:()=>void):void;
   mount():void;

@@ -15,6 +15,7 @@ let studio = {
   sends: [sendbar(0, "Delay"), sendbar(2, "Reverb")],
   hints: {
     drums: "Tap a pad to hear it. Tap steps to place hits.",
-    song: "Copy a section to try a different rhythm."
+    start: "A section repeats your patterns for several bars.",
+    song: "Copy a section, then change the weight of a hit."
   }
 }

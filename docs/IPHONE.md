@@ -15,8 +15,8 @@ the [native app and Audio Unit](#2-the-xcode-way-an-ios-app-and-an-audio-unit).
 ### Make a loop in Acid
 
 Acid opens on the song. Tap a section to see its three parts. Tap **303 A**,
-**303 B** or **808** to unfold the pattern below it. The three speaker buttons
-at the top mute those parts. They stay within reach while you scroll.
+**303 B** or **808** to unfold the pattern below it. The three **Mute** buttons
+at the top silence those parts. They stay within reach while you scroll.
 
 **Play a bass line.** Tap a step, then a piano key. Blue marks the scale.
 Amber marks the selected pitch. During playback the keys light up as the
@@ -46,7 +46,14 @@ to keep playing the pitches you entered.
 **Build a second section.** Look under the selected section. Tap **Add section**
 for empty patterns or **Copy section** to start with independent copies of
 the current patterns. Both insert after the selection and keep its bar count. Tap a section as the song plays to cue it at the next bar.
-The editor stays on that section as playback moves on. Use **Mangles** to
+The header shows which section you’re editing and which one you hear.
+
+**Reuse one part.** Open a part in the destination section and tap
+**Copy from**. Choose a source section by its miniature pattern. The copy
+includes Mangles and filter moves. The other parts, mix, bar count and
+transition stay as they were. Tap **Undo** to restore the previous pattern.
+
+**Vary a repeat.** Use **Mangles** to
 change how a pattern plays. Choose **Transition** to change how the section
 ends, then choose the length. **Earlier** and **Later** move a section.
 

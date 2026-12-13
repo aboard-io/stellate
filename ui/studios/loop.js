@@ -58,8 +58,17 @@ window.studioReady=(async () => {
   const {btn,row,text,grid,bar,picker,keyboard}=surface;
   let selected=M.song.sections[0].scene,t=first,s=0,pad=spec.pads[0].pad,oct=3,expanded=true;
   let tool='hit',panel='',chord=0,record=false,dirty=true,resetting=false,saving=false;
-  let held,message='',files=[],source=null,sourceName='',lastPosition,saveTimer;
+  let held,message='',files=[],source=null,lastPosition,saveTimer,noticeTimer;
+  function notice(value) {
+    message=value;
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>{
+      if (message===value) {message='';dirty=true;}
+    },3000);
+    dirty=true;
+  }
   const index=()=>Math.max(0,M.song.sections.findIndex(x=>x.scene===selected));
+  const partLabel=()=>spec.parts.find(o=>o.track===t).label;
   const current=()=>E.sceneOf(M.song,index());
   const pattern=()=>M.song.tracks[t].patterns[current().pats[t]];
   const sounding=()=>A.playing()?A.sectionOfScene(A.playingScene()):-1;
@@ -119,6 +128,7 @@ window.studioReady=(async () => {
     panel=''; surface.closePicker();
     focusSection();
     if (A.playing()&&!same) C.exec('section.launch',{k:i});
+    surface.reveal('section'+i);
     pin();
   }
   const room = () => E.sceneRoom(M.song) && M.song.sections.length<512 &&
@@ -187,11 +197,12 @@ window.studioReady=(async () => {
   }
   async function save() {
     saving=true;
-    try { message=(await window.S88L.saveSongCopy())+' in Files'; }
-    catch { message='Save failed. Try again.'; }
+    try { notice((await window.S88L.saveSongCopy())+' in Files'); }
+    catch { notice('Save failed. Try again.'); }
     finally { saving=false; dirty=true; }
   }
   async function browse() {
+    surface.root.scrollTop=0;
     panel='files'; source=null; files=[]; message='Opening Files';
     try {
       const family=new RegExp('^'+spec.title+'( [0-9]+)*$');
@@ -216,7 +227,7 @@ window.studioReady=(async () => {
             song.sections.some((_,i)=>song.tracks[t].patterns[E.sceneOf(song,i).pats[t]].len!==16)) ||
           song.tracks.some((tr,i)=>!active.includes(i)&&tr.patterns.some(p=>p.notes.length)))
         throw Error('Open in Files');
-      source=song; sourceName=item.name; message=item.name+' / '+song.bpm+' BPM';
+      source=song; message=item.name+' / '+song.bpm+' BPM';
     } catch { message='Try '+item.name+' in the full editor'; }
     dirty=true;
   }
@@ -272,7 +283,15 @@ window.studioReady=(async () => {
     row([btn('undo','Undo',()=>{disarm();A.undo();focusSection();},null,!Doc.canUndo()),
       btn('redo','Redo',()=>{disarm();A.redo();focusSection();},null,!Doc.canRedo()),
       btn('save',saving?'Saving':'Save',save,null,saving),
-      btn('open','Files',()=>panel==='files'?panel='':browse(),panel==='files')],31);
+      btn('open','Files',()=>{
+        if (panel==='files') {panel='';message='';surface.reveal('section'+index());}
+        else browse();
+      },panel==='files')],31);
+    const now=sounding();
+    const editing=(record?'Rec ':'Edit ')+(index()+1)+(expanded?' / '+partLabel():'');
+    const position=now<0?M.song.sections.reduce((a,p)=>a+p.bars,0)+' bars':
+      (looping?'Loop ':'Playing ')+(now+1);
+    text(message||[spec.title,editing,position].join('    '),'amber');
   }
   function harmony() {
     const song=M.song, prog=A.progOfScene(song,current()), p=song.progs.indexOf(prog);
@@ -318,7 +337,7 @@ window.studioReady=(async () => {
           return base();
         };
         if (record) b.set=v=>{held={key,v};write(key,v);};
-        else if (lane) b.set=()=>{message='Record or clear the take to change this filter';};
+        else if (lane) b.set=()=>{notice('Record or clear the take to change this filter');};
       }
       row([b],destinations[key]?52:36);
     }
@@ -371,7 +390,7 @@ window.studioReady=(async () => {
       text('Whole song / 50% straight, 66% shuffle');
       for (const {key,label} of spec.timing) row([bar(key,label,'song.'+key)],42);
     }
-    text('Mix / whole song');
+    text(partLabel()+' mix / whole song');
     row([bar('level','Level','track.level',{t})]);
     for (const {slot,label} of spec.sends) row([bar('send'+slot,label,'track.send',{t,k:slot})]);
   }
@@ -413,23 +432,50 @@ window.studioReady=(async () => {
       },false,score(source,i),null,undefined,!room()));
     }
   }
+  // Copy the pattern into the destination's private slot. Track sound,
+  // effects, bar count and the transition belong to the destination.
+  const hasEdits=p=>p.notes.length||p.lanes.length||p.mangles.length||p.subs?.length;
+  async function copyPattern(i) {
+    const from=E.sceneOf(M.song,i).pats[t], to=current().pats[t];
+    if (from===to) return;
+    const dst=pattern(), incoming=M.song.tracks[t].patterns[from];
+    if (!hasEdits(incoming)) return;
+    if (hasEdits(dst) && !await surface.ask('Replace '+partLabel()+' in section '+(index()+1)+'? Undo restores it.')) return;
+    const copy=O.clone(incoming);
+    copy.name=dst.name;
+    const ok=Doc.dispatch([O.set(['tracks',t,'patterns',to],copy)],{label:'COPY PART'});
+    notice(ok?partLabel()+' copied from '+(i+1)+' to '+(index()+1):'Could not copy this part');
+    panel='';
+    surface.reveal('part'+t);
+    dirty=true;
+  }
+  function patternSources() {
+    text('Copy '+partLabel()+' into section '+(index()+1)+' from');
+    M.song.sections.forEach((_,i)=>{
+      if (i===index()) return;
+      const p=M.song.tracks[t].patterns[E.sceneOf(M.song,i).pats[t]];
+      const count=p.notes.length;
+      const detail=hasEdits(p)?[count+' '+(t?'note':'hit')+(count===1?'':'s'),
+        p.lanes.length?'filter':'',p.mangles.length?'mangles':''].filter(Boolean).join(' / '):'Empty';
+      surface.section('from'+i,'Section '+(i+1),()=>copyPattern(i),false,[{track:t,notes:p.notes}],null,undefined,!hasEdits(p),detail);
+    });
+  }
   function score(song,i) {
     const {pats}=E.sceneOf(song,i);
     return tracks.map(t=>({track:t,notes:song.tracks[t].patterns[pats[t]].notes}));
   }
   function song() {
     const parts=M.song.sections,k=index();
-    text(message||spec.title+'   /   '+(sounding()<0?'Song':'Playing '+(sounding()+1))+'   /   '+parts.reduce((a,p)=>a+p.bars,0)+' bars','amber');
     if(panel==='files') fileList();
     if (voices.length) row([btn('harmony',A.keyName()+'   /   Chords',()=>{panel=panel==='harmony'?'':'harmony';surface.closePicker();},panel==='harmony',false,{icon:'piano'})]);
     if(panel==='harmony') harmony();
-    text(spec.hints.song);
+    text(parts.length===1?spec.hints.start:spec.hints.song);
     let start=1;
     parts.forEach((part,i)=>{
       const active=i===k;
       const range=part.bars===1?'Bar '+start:'Bars '+start+' - '+(start+part.bars-1);
-      surface.section('section'+i,'Section '+(i+1)+'   '+range,()=>select(i),active,
-        score(M.song,i),sounding()===i?Math.floor(M.transport.posSteps||0)%16:null,part.transition?.mode);
+      surface.section('section'+i,'Section '+(i+1),()=>select(i),active,
+        score(M.song,i),sounding()===i?Math.floor(M.transport.posSteps||0)%16:null,part.transition?.mode,false,range);
       start+=part.bars;
       if (!active) return;
       const full=!room();
@@ -440,8 +486,13 @@ window.studioReady=(async () => {
         disarm(); expanded=t!==track||!expanded||panel==='tx'; t=track; panel='';surface.closePicker();pin();
       },expanded&&t===track,false,{icon:track?'piano':'mDRUMS'})));
       if (expanded) {
-        row([btn('mangles','Mangles   '+pattern().mangles.length,()=>{panel=panel==='mg'?'':'mg';surface.closePicker();},panel==='mg',false,{icon:'pMangle'}),
-          btn('transition','Transition',()=>{panel='tx';expanded=false;disarm();},false,false,{icon:'right'})]);
+        const actions=[btn('mangles','Mangles '+pattern().mangles.length,()=>{panel=panel==='mg'?'':'mg';surface.closePicker();},panel==='mg',false,{icon:'pMangle',font:'small'}),
+          btn('transition','Transition',()=>{panel='tx';expanded=false;disarm();},false,false,{icon:'right',font:'small'})];
+        if (parts.length>1) actions.unshift(btn('copyPart','Copy from',()=>{
+          disarm();panel=panel==='sources'?'':'sources';surface.closePicker();
+        },panel==='sources',false,{icon:'dup',font:'small',tip:'Copy '+partLabel()+' from another section'}));
+        row(actions);
+        if(panel==='sources') patternSources();
         if(panel==='mg') mangles();
         editor();
       } else {
@@ -468,6 +519,7 @@ window.studioReady=(async () => {
     requestAnimationFrame(tick);
   }
   surface.mount();
+  if (index()>0) surface.reveal('section'+index());
   focusSection();
   Doc.listeners.push(changed);
   persist(); tick();

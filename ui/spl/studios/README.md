@@ -29,7 +29,7 @@ Import `use "studio"` and build a map named `studio`. The [library](../libraries
 | `timing` | Optionally include `timebar("swing", "Swing")`. |
 | `switches` | For mono voices, choose from `slide`, `accent` and `tie` with `stepbutton(action, label)`. |
 | `group`, `sliders` | For mono voices, a group label and one to four `tone(key, label)` controls. Keys include `cut`, `res`, `drive`, `fenv`, `glide`, `age`, `width` and `level`. These control the voice across the song. Record cutoff and resonance to override them for one pattern. |
-| `hints` | Instructions for `drums` and `song`. Include `bass` and `note` when using mono voices. |
+| `hints` | Instructions for `drums`, `start` (one section) and `song` (multiple sections). Include `bass` and `note` when using mono voices. |
 
 Use each control once per list. The player supplies touch handling, playback, section editing, saving and undo. SPL builds the interface in an isolated session with access to the studio library. It cannot issue song commands while building the interface.
 

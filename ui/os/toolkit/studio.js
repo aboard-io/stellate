@@ -21,7 +21,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
   // Draw in the same coordinate system as LO-RES. Mirror the transport
   // into a sticky strip so the tap targets stay put while the song scrolls.
   const W=320, nodes=new Map();
-  let revealId,y,top,topMessage,seen,choice='',headerHeight=1,question;
+  let revealId,y,top,topMessage,seen,choice='',question,scale,offset;
   const togglePicker=id=>choice=choice===id?'':id;
   function ask(prompt) {
     return new Promise(resolve=>{
@@ -41,7 +41,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     }
     seen.add(id);
     el.setAttribute('aria-label',o.tip||o.label);
-    const geometry='left:'+x/W*100+'%;width:'+w/W*100+'%;top:'+yy/(top?G.H:headerHeight)*100+'%;height:'+h/(top?G.H:headerHeight)*100+'%';
+    const geometry='left:'+x/W*100+'%;width:'+w/W*100+'%;top:'+yy*scale+'px;height:'+h*scale+'px';
     if (el.geometry!==geometry) { el.style.cssText=geometry; el.geometry=geometry; }
     if (o.get) {
       for (const [k,v] of Object.entries({min:o.min,max:o.max,now:o.get()})) el.setAttribute('aria-value'+k,v);
@@ -99,11 +99,16 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     }),8,37);
   }
   // The same pattern miniature opens a section or imports its patterns.
-  function section(id,label,click,active,parts,pos,transition,disabled=false) {
-    const top=y, w=142, tip=label+(transition?' / '+transition:'');
-    K.button(id,5,top,w,40,{label,click,on:active,disabled,align:'left',font:'small',
-      iconSize:12,icon:pos!=null?'play':active?'down':'right',tip});
+  function section(id,label,click,active,parts,pos,transition,disabled=false,detail='') {
+    const top=y, w=142, tip=label+(detail?', '+detail:'')+(transition?' / '+transition:'');
+    mirror(id,5,W-10,40,{label,tip,click,on:active,disabled},top);
     y+=44;
+    if (top+40<offset || top>offset+G.H) return;
+    K.button(id,5,top,w,40,{label:'',click,on:active,disabled,tip});
+    const ink=disabled?'g7':active?'white':'ink';
+    G.icon(pos!=null?'play':active?'down':'right',11,top+14,ink,null,12);
+    K.elide(id+'.title',28,top+(detail?13:20),w-28,label,ink,'ui');
+    if (detail) K.elide(id+'.detail',28,top+28,w-28,detail,ink,'small');
     const x=w+9;
     G.well(x,top,160,40,'well');
     for (let beat=0;beat<4;beat+=2) G.fill(x+beat*40,top+1,40,38,'desk2');
@@ -120,7 +125,6 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     });
     if (pos!=null) G.fill(x+pos*10,top+1,2,38,'amber');
     if (transition) G.icon('right',x+147,top+1,'amber',null,12);
-    mirror(id,5,W-10,40,{label,tip,click,on:active,disabled},top);
   }
   function keyboard(t,base,selected,press) {
       const live=M.status?.heldNotes?.[t]||[];
@@ -141,6 +145,13 @@ K.studio=(slug,title,invalidate,endGesture)=>{
       y+=104;
   }
   function draw(transport,song) {
+    // Keep the backing store one screen tall, even with 64 sections and
+    // a long list of saved songs. Hits remain in document coordinates.
+    scale=root.clientWidth/W;
+    if (!scale) return;
+    const height=Math.max(200,Math.ceil(root.clientHeight/scale));
+    G.setLores(W,1,height);
+    offset=root.scrollTop/scale;
     seen=new Set(); topMessage=false; y=5; top=0;
     K.hits=[]; K.lint.clear();
     G.begin(); G.fill(0,0,W,G.H,'desk');
@@ -153,18 +164,20 @@ K.studio=(slug,title,invalidate,endGesture)=>{
       if (dialog && dialog.tagName==='DIALOG') row([btn('closeStudio','Close studio',()=>/** @type {HTMLDialogElement} */ (dialog).close())],30);
     }
     top=y;
-    if (!question) song();
-    else y=G.H;
-    if (headerHeight!==top) {headerHeight=top;return draw(transport,song);}
-    if (G.H!==y) { G.setLores(W,1,y); return draw(transport,song); }
-    for (const [id,node] of nodes) if(!seen.has(id)) {node.remove();nodes.delete(id);}
     const h=Math.round(top*G.S);
     if (strip.width!==canvas.width||strip.height!==h) {
       strip.width=canvas.width; strip.height=h;
       strip.style.aspectRatio=W+'/'+top;
-      root.style.setProperty('--head',root.clientWidth*top/W+'px');
-      body.style.marginTop='calc(-1 * var(--head))';
     }
+    root.style.setProperty('--head',top*scale+'px');
+    strip.getContext('2d').drawImage(canvas,0,0,canvas.width,h,0,0,canvas.width,h);
+    G.fill(0,0,W,G.H,'desk');
+    G.begin(offset);
+    if (!question) {
+      song();
+      body.style.height=Math.max(root.clientHeight,y*scale)+'px';
+    }
+    for (const [id,node] of nodes) if(!seen.has(id)) {node.remove();nodes.delete(id);}
     if (revealId) {
       const target=nodes.get(revealId);
       if (target && (target.offsetTop<root.scrollTop+head.offsetHeight ||
@@ -172,12 +185,11 @@ K.studio=(slug,title,invalidate,endGesture)=>{
         root.scrollTop=Math.max(0,target.offsetTop-head.offsetHeight);
       revealId=null;
     }
-    strip.getContext('2d').drawImage(canvas,0,0,canvas.width,h,0,0,canvas.width,h);
-
+    if (offset!==root.scrollTop/scale) invalidate();
   }
   /** @returns {[number,number]} */
   function point(e) {
-    const rect=(head.contains(e.target)?strip:canvas).getBoundingClientRect();
+    const rect=(head.contains(e.target)?strip:body).getBoundingClientRect();
     return [(e.clientX-rect.left)*W/rect.width,(e.clientY-rect.top)*W/rect.width];
   }
   root.onpointerdown=e=>{
@@ -195,7 +207,8 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     document.body.append(root);
     document.body.classList.add('studio');
     G.setLores(W,1,640); G.setMode('lores'); G.setup(canvas);
-    window.addEventListener('resize',()=>{G.resize();invalidate();});
+    root.addEventListener('scroll',invalidate,{passive:true});
+    new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
   return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,picker,keyboard,drumPads,steps,section,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
