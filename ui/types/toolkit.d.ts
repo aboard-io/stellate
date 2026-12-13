@@ -563,6 +563,8 @@ interface ClipSys { write?(s: string): void | Promise<unknown>; read?(): string 
 /** the editing commands */
 type EditCmd = 'selectAll' | 'cut' | 'copy' | 'paste' | 'undo' | 'redo' | 'left' | 'right';
 interface StudioSurface {
+  lessonFooter(feedback:string,complete:boolean,last:boolean,advance:()=>void):void;
+  lessonProgress(title:string,step:number,count:number,complete:boolean,feedback:string):void;
   reveal(id:string):void;
   loopRows(rows:{id:string,label:string,parent?:string,track:number,len:number,unit:number,step:number|null,summary?:string,tail?:number,click:()=>void}[]):void;
   sectionLength(number:number,bars:number,presets:number[]|undefined,set:(bars:number)=>void):boolean;

@@ -275,6 +275,9 @@ module.exports = (H, assert) => {
       assert(X.STATES.includes(r.state.state), state + ' + ' + ev);
     }
     const s0 = X.initial(), go = (st, ev) => X.next(st, ev);
+    const audition={type:'SECTION',i:3,k:1,audition:true};
+    assert.deepStrictEqual(go(go(s0,'PLAY').state,audition).effects,[['song',1]]);
+    assert.deepStrictEqual(go(go(s0,'LOOP').state,audition).effects,[['scene',3]]);
     let r = go(s0, 'PLAY'); assert.strictEqual(r.state.state, 'PLAYING'); assert.deepStrictEqual(r.effects.map(e => e[0]), ['rec', 'mode', 'play']);
     r = go(r.state, 'LOOP'); assert.strictEqual(r.state.state, 'LOOPING SCENE');
     r = go(r.state, 'REC'); assert.strictEqual(r.state.state, 'RECORDING');

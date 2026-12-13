@@ -406,6 +406,7 @@ A.studioFields={
   stepLengths:'Quick lengths for parts, drums and recorded moves. Choose up to eight step counts from 1 to 64.',
   sectionBars:'Quick section lengths in bars. Choose up to eight, like [1, 2, 4, 8].',
   group:'Heading for the sound controls',
+  guide:'Try variation() for a guided lesson in Sections',
   hints:'Short instructions for drums, start, song, cycles, bass and note',
   recordLabel:'Record button text, up to 14 characters'
 };
@@ -533,6 +534,33 @@ A.studioIssue=(parsed,spec,iconSizes)=>{
     }
     if (spec && name==='parts' && !used.has(0)) return at(node,'Include part(0, "Drums") for the kit.');
     if (spec && name==='tools' && !used.has('hit')) return at(node,'Include stepbutton("hit", "Hit") to enter drum steps.');
+  }
+  // A guide can start on an existing rhythm. Copy supplies the two
+  // sections needed by the variation and listening goals.
+  const guide=field('guide'), sequence=studioField(guide,'steps');
+  if ((spec && spec.guide!==undefined) || (!spec && guide?.k==='map')) {
+    const title=spec?spec.guide?.title:literal(studioField(guide,'title'));
+    if ((spec || title!==undefined) && !shortText(title,28))
+      return at(studioField(guide,'title')||guide,'Give the guide a title of 1 to 28 characters.');
+    const steps=spec?spec.guide?.steps:sequence?.items;
+    if ((spec || steps!==undefined) && (!Array.isArray(steps) || !steps.length || steps.length>4))
+      return at(sequence||guide,'Use 1 to 4 steps in guide.steps.');
+    const goals=['hit','copy','vary','compare'];
+    let last=-1;
+    for (const [i,step] of (steps||[]).entries()) {
+      const node=sequence?.items?.[i]||guide;
+      const get=(/** @type {string} */ key)=>spec?step?.[key]:literal(studioField(step,key));
+      const goal=get('goal'), order=goals.indexOf(goal);
+      if (!spec && goal===undefined) break;
+      if (order<=last || (order>=2 && order!==last+1))
+        return at(studioField(node,'goal')||node,'Use hit, copy, vary, compare in order. Start with hit or copy.');
+      last=order;
+      for (const key of ['ask','done','miss']) {
+        const v=get(key);
+        if (v===undefined && (!spec || key==='miss')) continue;
+        if (!shortText(v,160)) return at(studioField(node,key)||node,'Give guide.steps['+i+'].'+key+' 1 to 160 characters.');
+      }
+    }
   }
   if (!spec) return null;
   if (spec.hints?.cycles!==undefined && !shortText(spec.hints.cycles,160))

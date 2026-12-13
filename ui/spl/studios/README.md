@@ -24,6 +24,35 @@ again to complete the name. You can use this help in scripts that import
 `use "studios"`. **Run** starts Tape Study with an empty song, so save
 your current work first.
 
+## Teach a variation
+
+Tap **Sections → Learn / Make a variation** in either phone app. The
+[studio library](../libraries/studio.spl) supplies the words and the order
+of the steps. In your studio map, replace `guide: variation(),` with this
+shorter exercise to teach one action.
+
+```spl
+guide: {
+  title: "Find a sound",
+  steps: [
+    {goal: "hit", ask: "Choose a drum and tap a step.",
+     done: "Press Play. Can you hear where the pattern starts again?",
+     miss: "Tap an empty step to put a hit back."}
+  ]
+},
+```
+
+Use up to four steps in order. **hit** checks for a drum hit inside its
+loop on a pad that can sound. **copy** waits for a new section with its
+own patterns. **vary** compares the drum hits in those two sections.
+**compare** waits for the player to launch both and for playback to reach
+each one. You can start at **copy** or finish after any step.
+
+Each step needs `ask` and `done`. Use `miss` to help someone who removes
+the last hit or makes the two patterns identical again. Each message can
+hold up to 160 characters. Running the lesson uses the same controls and
+Undo history as editing a draft.
+
 ## Set a knob by name
 
 To try Tape Loop on the first track of the current song, open a blank
@@ -175,6 +204,7 @@ Import `use "studio"` and build a map named `studio`. The [library](../libraries
 | `group`, `sliders` | For mono voices, a group label and one to four sliders. Use `tone(key, label)` for a song-wide setting. Choose `cut`, `res`, `drive`, `fenv`, `age`, `glide`, `width` or `level`. |
 | `takebar(key, label)` in `sliders` | A song-wide setting you can override with a recorded curve in each section. Choose `cut`, `res`, `drive`, `fenv` or `age`. Use a key only once across both slider types. |
 | `recordLabel` | Optional button text up to 14 characters. The default is **Record moves**. The button appears when the studio includes a `takebar`. |
+| `guide` | Optional lesson in Sections. Use `variation()` or supply a title and steps. |
 | `hints` | Instructions for `drums`, `start` (one section) and `song` (multiple sections). Include `bass` and `note` when using mono voices. |
 
 Use each control once per list. The player supplies touch handling, playback, section editing, saving and undo. SPL builds the interface in an isolated session with access to the studio library. It cannot issue song commands while building the interface.

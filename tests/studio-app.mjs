@@ -1,5 +1,6 @@
 // Run with the same ui/ server as acid-phone.mjs.
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import { chromium } from 'playwright';
 
 const browser=await chromium.launch();
@@ -37,6 +38,9 @@ try {
   }
   for (const [invalid,mark,expected] of [
     [src.replace('sectionBars: [1, 2','sectionBars: [1, 1 + 0'),'sectionBars:',/repeats 1/],
+    [src.replace('guide: variation()', 'guide: {title:"Try", steps:[{goal:"vary", ask:"Try", done:"OK"}]}'),'goal:"vary"',/Start with hit or copy/],
+    [src.replace('guide: variation()', 'guide: {title:"Try", steps:[{goal:"hit", ask:"Try", done:""}]}'),'goal:"hit"',/steps\[0\].done/],
+    [src.replace('guide: variation()', 'guide: {title:"Try", steps:[{goal:"hi"+"t", ask:"Try"}]}'),'goal:"hi"',/steps\[0\].done/],
     [src.replace('drums:', 'drmus:'),'drmus:',/Use hints.drums/],
     [src.replace('part(1, "303 A")','looppart(1, "303 A", 32 + 33)'),'looppart(',/1 to 64/],
     [src.replace('manglebutton("ROLL"','manglebutton("OCT" + "AVE"'),'manglebutton("OCT" +',/drumMangles.*OCTAVE/],
@@ -56,6 +60,15 @@ try {
     assert.equal(await page.evaluate(()=>S88State.U.spl.line),line);
     assert.equal(await page.locator('.studio-preview').count(),0);
   }
+  const manual=readFileSync(new URL('../ui/spl/studios/README.md',import.meta.url),'utf8');
+  const guide=manual.match(/\n(guide: \{[\s\S]*?\n\},)\n/)[1];
+  const trial=await run(src.replace('guide: variation(),',guide));
+  assert(trial.ok,trial.error);
+  for (const id of ['song','lesson','step0']) await player.locator('#'+id).click({timeout:6000});
+  await player.locator('#lessonNext[aria-label="Finish"]').waitFor({timeout:4000});
+  assert.match(await player.locator('#preview').getAttribute('aria-description'),/Find a sound, 1 of 1.*Press Play/);
+  await close();
+  assert.equal(await song(),before);
   const pulse=await page.evaluate(async()=>(await S88App.splOpen('studios/pulse')).src);
   for(const invalid of [pulse.replace('"hit"','"delete"'),pulse.replace('part(0','part(1'),pulse.replace('"swing"','"song.init"')]) {
     assert(!(await run(invalid)).ok);

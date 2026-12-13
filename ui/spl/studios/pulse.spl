@@ -17,10 +17,11 @@ let studio = {
   drumMangles: [manglebutton("ROLL", "Roll"), manglebutton("THIN", "Leave gaps"), manglebutton("HUMANIZE", "Loosen"), manglebutton("VELOCITY", "Accents")],
   timing: [timebar("swing", "Swing")],
   sends: [sendbar(0, "Delay"), sendbar(2, "Reverb")],
+  guide: variation(),
   hints: {
     cycles: "Tap a row to edit. Amber shows the current step.",
     drums: "Tap a pad to hear it. Tap steps to place hits.",
-    start: "Add starts empty. Copy keeps your patterns.",
+    start: "Add starts empty. Copy gives you new patterns with the same notes.",
     song: "Copy a section, then change the weight of a hit."
   }
 }

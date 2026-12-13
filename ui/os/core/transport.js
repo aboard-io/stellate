@@ -86,7 +86,8 @@ X.next = (st, ev) => {
       s.state = loopState(); s.last = 'LOOP'; fx.push(['scene', e.i]); // not in the song: it loops
       break;
     case 'SECTION': // a click on a section: e.k, its scene e.i
-      fx.push(['at', e.k], ['curScene', e.i]);
+      // Comparing sections should leave the editor selection and Undo intact.
+      if (!e.audition) fx.push(['at', e.k], ['curScene', e.i]);
       if (looping(st)) { fx.push(['scene', e.i]); break; }
       fx.push(['song', e.k]);
       if (!playing(st)) { s.state = 'PLAYING'; s.last = 'PLAY'; fx.push(['rec', false], ['mode', 'SONG'], ['play']); }

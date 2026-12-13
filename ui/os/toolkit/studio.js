@@ -160,6 +160,30 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     }
     y+=9;
   }
+  // A focused phone lesson keeps its place while a long step grid scrolls.
+  function lessonProgress(title,step,count,complete,feedback) {
+    root.setAttribute('aria-description',title+', '+(step+1)+' of '+count+'. '+feedback);
+    const done=step+Number(complete);
+    K.elide('lesson.title',6,y+10,W-64,title,'white','ui');
+    K.label('lesson.count',W-56,y+10,50,(step+1)+' / '+count,'amber','ui','right');
+    y+=22;
+    for (let i=0;i<count;i++) {
+      const x=5+Math.round(i*(W-8)/count);
+      G.fill(x,y,Math.round((W-8)/count)-3,10,i<done?'play':i===step?'amber':'wellLine');
+    }
+    y+=16;
+  }
+  function lessonFooter(feedback,complete,last,advance) {
+    y+=6;
+    for (const line of G.wrap(feedback,W-20,'ui')) {
+      K.elide('lesson.line'+y,10,y+9,W-20,line,'white','ui');
+      y+=17;
+    }
+    y+=8;
+    const label=complete?(last?'Finish':'Next'):'Skip';
+    row([btn('lessonNext',label,advance,null,false,{primary:complete,
+      icon:complete?'studyNext':'studyLeave',tip:complete?label:'Skip lesson and keep edits'})],42);
+  }
   function bar(id,label,cmd,args={},extra={}) {
     return {id,label,...C.range(cmd,args),get:()=>C.getValue(cmd,args),set:value=>C.exec(cmd,{...args,value}),...extra};
   }
@@ -424,7 +448,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     root.addEventListener('scroll',invalidate,{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
-  return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,picker,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
+  return {root,draw,mount,ask,lessonProgress,lessonFooter,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,picker,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
 };
 })();

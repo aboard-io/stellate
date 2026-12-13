@@ -378,7 +378,7 @@ type TransportSimpleEvent = 'PLAY' | 'LOOP' | 'STOP' | 'TOGGLE' | 'REC' | 'HOST_
 type TransportEvent =
   | { type: TransportSimpleEvent }
   | { type: 'LAUNCH_SCENE'; i: number; k?: number }
-  | { type: 'SECTION'; k: number; i: number }
+  | { type: 'SECTION'; k: number; i: number; audition?: boolean }
   | { type: 'LOCATE'; bar: number; preview?: SplTransition['steps'] }
   | { type: 'LAUNCH_PATTERN'; t: number; p: number };
 /** what the screen does for the chart: engine calls and song ops */

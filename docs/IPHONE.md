@@ -21,6 +21,23 @@ instrument to go back without leaving the current studio.
 **Acid** and **Pulse** each reopen their own draft. Switching clears Undo.
 The floppy disk saves a named copy in **Files**.
 
+### Make a variation
+
+Open **Sections → Learn / Make a variation** in Acid or Pulse. You work
+in the selected section of your current draft. Save a copy first if you
+want to keep the draft exactly as it is.
+
+1. Pick a drum and tap a step. If you already have a rhythm, tap **Next**.
+2. Tap **Copy section**. The new section gets its own patterns. Changing
+   a drum hit here leaves the original alone. Both use the same mixer.
+3. Add or remove a hit in the copy. If the patterns match again, the
+   guide tells you immediately.
+4. Tap **Original** and **Copy**. Watch the play marker switch at the bar.
+   **Finish** returns to Sections. Try **Earlier** to hear the variation first.
+
+**Skip** leaves the lesson and keeps your edits. **Undo** reverses each
+edit, including the copy. Listening adds no Undo steps.
+
 ### Shape a part while it plays
 
 In Acid or Pulse, choose a part and tap the instrument beside **Sections**.

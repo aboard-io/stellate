@@ -42,3 +42,26 @@ end
 def timebar(key, label)
   return {key: key, label: label}
 end
+
+# Each goal checks the player's own song. No demonstration notes or reset.
+def variation()
+  return {
+    title: "Make a variation",
+    steps: [
+      {goal: "hit",
+       ask: "A pattern is one part that repeats. Pick a drum and tap a step to place a hit.",
+       done: "Your drum pattern has a hit. A section plays all its patterns together for a set number of bars.",
+       miss: "The last hit is gone. Tap an empty step to put one back."},
+      {goal: "copy",
+       ask: "Tap Copy section. You get another section with the same patterns, ready to change.",
+       done: "Each section now has its own notes. The instruments and their volume still belong to the whole song."},
+      {goal: "vary",
+       ask: "Change a hit in the copy. Tap an empty step to add one or a lit step to take one away.",
+       done: "The drum patterns differ. The original keeps its rhythm.",
+       miss: "The rhythms match again. Change a step in the copy."},
+      {goal: "compare",
+       ask: "Tap Original and Copy to hear both. A switch during playback waits for the next bar.",
+       done: "Which version would you use first? Back in Sections, Earlier and Later move the whole section."}
+    ]
+  }
+end

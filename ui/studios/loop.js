@@ -77,7 +77,7 @@ window.studioReady=(async () => {
   const surface=K.studio(slug,spec.title,()=>dirty=true,()=>{held=null;if(!record) Doc.seal();},spec.stepLengths);
   const {btn,row,text,grid,bar,picker,keyboard}=surface;
   let selected=M.song.sections[0].scene,t=first,s=0,pad=spec.pads[0].pad,oct=3,expanded=true;
-  let tool='hit',panel='',chord=0,record=false,dirty=true,resetting=false,saving=false;
+  let lesson=null,tool='hit',panel='',chord=0,record=false,dirty=true,resetting=false,saving=false;
   let held,message='',files=[],source=null,lastPosition,saveTimer,noticeTimer;
   function notice(value) {
     message=value;
@@ -175,6 +175,7 @@ window.studioReady=(async () => {
   window.addEventListener('pagehide',persist);
   document.addEventListener('visibilitychange',()=>{if(document.hidden) persist();});
   function remember() {
+    if (lesson) return;
     const pos=JSON.stringify({selected,t,s,pad,expanded});
     if (!storage||pos===lastPosition) return;
     try { localStorage.setItem(positionKey,pos); lastPosition=pos; } catch {}
@@ -504,7 +505,89 @@ window.studioReady=(async () => {
     } catch { message='Use Save to keep edits'; }
 
   };
+  // Use the draft itself as the exercise. Only explicit taps change the
+  // song, through the same kit and section edits as the regular view.
+  const goal=()=>spec.guide.steps[lesson.step];
+  function startLesson() {
+    if (!room() && spec.guide.steps.some(step=>step.goal==='copy')) return notice('No room for another section');
+    if (M.song.tracks[0].mute) return notice('Unmute '+partLabel(0)+' first');
+    const available=spec.pads.find(p=>!A.padOff(M.song.tracks[0],p.pad));
+    if (!available) return notice('Unmute a drum first');
+    lesson={step:0,original:index(),copy:null,heard:new Set(),waiting:null,touched:false,track:t,tool,pad,s};
+    if (A.padOff(M.song.tracks[0],pad)) pad=available.pad;
+    choosePart(0); tool='hit'; panel=''; message='';
+    surface.root.scrollTop=0;
+  }
+  function endLesson() {
+    t=lesson.track; tool=lesson.tool; pad=lesson.pad; s=lesson.s; pin();
+    lesson=null;
+    showSections();
+  }
+  function hearSection(k) {
+    M.start();
+    A.transport({type:'SECTION',k,i:E.sceneIndex(M.song,M.song.sections[k].scene),audition:true});
+  }
+  function lessonHeader() {
+    const {original,copy,heard,waiting,step}=lesson;
+    const {goal:action,ask,done,miss}=goal();
+    const track=M.song.tracks[0];
+    const hits=i=>{
+      const p=track.patterns[E.sceneOf(M.song,i).pats[0]];
+      return new Set(p.notes.filter(n=>n.s<E.padLength(p,n.n) && !A.padOff(track,n.n)).map(n=>n.n+'/'+n.s));
+    };
+    if (waiting!==null && sounding()===waiting && M.playSteps?.[0]>=0 &&
+        M.status?.cur?.[0]===E.sceneOf(M.song,waiting).pats[0]) {
+      heard.add(waiting); lesson.waiting=null;
+    }
+    if (action==='vary') {
+      const a=hits(original),b=hits(copy);
+      lesson.ready=a.size!==b.size || [...a].some(n=>!b.has(n));
+    } else lesson.ready=action==='hit'?hits(original).size>0:action==='copy'?copy!==null:heard.size===2;
+    lesson.feedback=lesson.ready?done:lesson.touched && miss?miss:ask;
+    surface.lessonProgress(spec.guide.title,step,spec.guide.steps.length,lesson.ready,lesson.feedback);
+    row([btn('lessonExit','Sections',endLesson,null,false,{icon:'left'}),
+      btn('play',A.playing()?'Stop':'Play',()=>{
+        if (A.playing()) {lesson.waiting=null; C.exec('transport.stop');}
+        else hearSection(index());
+      },A.playing(),false,{icon:A.playing()?'stop':'play'})]);
+  }
+  function lessonBody() {
+    const {original,copy,ready,heard,step}=lesson;
+    const action=goal().goal;
+    if (action==='hit'||action==='vary') {
+      text('Section '+(index()+1)+' / '+partLabel());
+      const pat=pattern(), tick=elapsed(t,pat,cursor()), current=playPads(pat,tick);
+      if (current.off) text('This drum is silent. Choose another pad.');
+      else {
+        text(current.label+' / '+E.padLength(pat,pad)+' steps');
+        stepGrid(E.padLength(pat,pad),tick,i=>pat.notes.find(n=>n.s===i&&n.n===pad));
+      }
+    } else {
+      const listen=action==='compare';
+      for (const i of [original,copy]) {
+        if (i===null) continue;
+        const active=sounding()===i;
+        const state=lesson.waiting===i?'Queued':active?'Playing':heard.has(i)?'Played':'';
+        surface.section('hear'+i,(i===original?'Original':'Copy')+' '+(i+1),()=>{
+          lesson.waiting=i; hearSection(i);
+        },active,score(M.song,i,active),active?M.playSteps:null,null,!listen,
+          listen?state||'Tap to play':M.song.sections[i].bars+(M.song.sections[i].bars===1?' bar':' bars'));
+      }
+      if (!listen && copy===null) row([btn('copy','Copy section',()=>{
+        if (lesson.copy!==null) return;
+        insertPart(M.song,original);
+        if (index()!==original) lesson.copy=index();
+      },null,false,{icon:'dup',primary:true})],44);
+    }
+    const last=step+1===spec.guide.steps.length;
+    surface.lessonFooter(lesson.feedback,ready,last,()=>{
+      if (!ready||last) return endLesson();
+      lesson.step++;lesson.touched=false;lesson.waiting=null;
+      surface.root.scrollTop=0;
+    });
+  }
   function transport() {
+    if (lesson) return lessonHeader();
     const playing=A.playing(), looping=A.chart().state==='LOOPING SCENE';
     row([btn('play',playing?'Stop':'Play',()=>{
       M.start(); disarm();
@@ -751,6 +834,21 @@ window.studioReady=(async () => {
     });
     return current;
   }
+  function stepGrid(len,tick,noteAt) {
+    const pos=tick==null?null:tick%len;
+    surface.steps({len,noteAt,padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
+      selected:t||tool==='velocity'?s:-1,pos,onlyHits:!t&&tool!=='hit',press:i=>{
+        if (!t) {
+          if (lesson) lesson.touched=true;
+          s=i;
+          if (tool!=='velocity') C.exec('drum.'+tool,{s,pad});
+          return;
+        }
+        if (s===i||!noteAt(i)) C.exec('step.gate',{s:i});
+        s=i;
+        if (noteAt(i)) oct=Math.min(6,Math.floor(noteAt(i).n/12));
+      }});
+  }
   function editor() {
     const pat=pattern(), len=t?pat.len:E.padLength(pat,pad);
     s=Math.min(s,len-1);
@@ -776,20 +874,10 @@ window.studioReady=(async () => {
       if (current.off) mixHint=current.mute?current.label+' is muted across all sections.':'Another drum is soloed. '+current.label+' is silent.';
     }
     const noteAt=i=>pattern().notes.find(n=>n.s===i&&(t||n.n===pad));
-    const pos=tick==null?null:tick%len,note=noteAt(s);
+    const note=noteAt(s);
     const drumHint=tool==='accent'?'Tap a hit to give it extra weight.':tool==='velocity'?'Select a hit, then adjust its strength.':spec.hints.drums;
     text(!t?mixHint||drumHint:note?spec.hints.note:spec.hints.bass);
-    surface.steps({len,noteAt,padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
-      selected:t||tool==='velocity'?s:-1,pos,onlyHits:!t&&tool!=='hit',press:i=>{
-        if (!t) {
-          s=i;
-          if (tool!=='velocity') C.exec('drum.'+tool,{s,pad});
-          return;
-        }
-        if (s===i||!noteAt(i)) C.exec('step.gate',{s:i});
-        s=i;
-        if (noteAt(i)) oct=Math.min(6,Math.floor(noteAt(i).n/12));
-      }});
+    stepGrid(len,tick,noteAt);
     if (!t&&tool==='velocity') {
       if (note) row([{id:'velocity',label:'Step '+(s+1)+'   Velocity',min:1,max:127,get:()=>note.v,
         set:v=>{
@@ -968,7 +1056,7 @@ window.studioReady=(async () => {
     });
   }
   function sectionControls() {
-    if (panel==='tools') return;
+    if (lesson || panel==='tools') return;
     const k=index(), full=!room();
     surface.sectionBar(M.song.sections.length,k,sounding(),
       i=>i===k?showSections():select(i,true),
@@ -978,6 +1066,7 @@ window.studioReady=(async () => {
         {icon:'dup',tip:'Copy section '+(k+1)+' with independent patterns'}));
   }
   function song(inlineSections) {
+    if (lesson) return lessonBody();
     const parts=M.song.sections,k=index(), playing=sounding();
     if(panel==='studios') return studioPicker();
     if(panel==='tools') return tools();
@@ -996,6 +1085,7 @@ window.studioReady=(async () => {
       start+=bars;
       if (!active) return;
       inlineSections?.();
+      if (spec.guide && !expanded && !panel) row([btn('lesson','Learn / '+spec.guide.title,startLesson,null,record||saving||resetting,{icon:'studyMap'})],38);
       if (!room()) text('All pattern slots are in use. Save a copy first.');
       const partLen=track=>M.song.tracks[track].patterns[current().pats[track]].len;
       const lengths=tracks.some(track=>partLen(track)!==16);
