@@ -46,7 +46,9 @@ L.api = async (cmd, ...args) => {
     }
     try {
       // a dialog waits for the person (no time limit: a save dialog left open is not a failure to fall back from)
-      const r = DIALOGS.has(cmd) ? await M.call(cmd, ...args) : await Promise.race([M.call(cmd, ...args), later(5000)]);
+      // A cold compute worker may still be downloading the engine on a slow connection.
+      const timeout = cmd === 'scala' || cmd === 'smartMix' ? 60000 : 5000;
+      const r = DIALOGS.has(cmd) ? await M.call(cmd, ...args) : await Promise.race([M.call(cmd, ...args), later(timeout)]);
       if (r !== TIMEOUT && r !== undefined && !(r && r.error === 'unknown command')) return typeof r === 'string' && /^\s*[[{]/.test(r) && cmd.startsWith('list') ? JSON.parse(r) : r;
     } catch (e) { /* fall back */ }
   }

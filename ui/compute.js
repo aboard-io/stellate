@@ -21,6 +21,13 @@ const load = async (/** @type {(json: number, p: number, n: number) => number | 
 };
 /** @type {Promise<void> | null} */
 let ready = null;
+// Scala needs only the engine. Fetch the sample banks once, on the first mix request.
+/** @type {Promise<void> | null} */
+let banks = null;
+const loadBanks = async () => {
+  await load(m._s88_load_library, 'samples');
+  await load(m._s88_load_tables, 'tables');
+};
 self.onmessage = async e => {
   /** @type {{ type: 'init', rate?: number } | { type: 'call', id: number, cmd: string, args?: unknown[] } | { type?: undefined }} */
   const d = e.data || {};
@@ -29,8 +36,6 @@ self.onmessage = async e => {
       const wasm = await get('s88engine.wasm').then(r => r.arrayBuffer());
       m = await self.S88Engine({ wasmBinary: wasm, print() {}, printErr() {} });
       m._s88_init(d.rate || 48000, 128);
-      await load(m._s88_load_library, 'samples');
-      await load(m._s88_load_tables, 'tables');
     })();
     ready.then(() => self.postMessage({ type: 'ready' }), err => self.postMessage({ type: 'error', message: String(err && err.message || err) }));
     return;
@@ -39,6 +44,7 @@ self.onmessage = async e => {
     let json;
     try {
       await ready;
+      if (d.cmd !== 'scala') await (banks ??= loadBanks());
       const a = str(d.cmd), b = str(JSON.stringify(d.args || []));
       json = m.UTF8ToString(m._s88_call(a, b));
       m._free(a); m._free(b);
