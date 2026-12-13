@@ -7,7 +7,16 @@ try {
   p.on('pageerror',e=>errors.push(e.message));
   await p.goto(process.argv[2]||'http://localhost:8088/?studio=acid',{waitUntil:'domcontentloaded'});
   const tap=async id=>{await p.locator('#'+id).tap({timeout:8500});await p.waitForTimeout(100)};
-  for(const id of ['harmony','addChord','addChord0','copy','harmony','splitChords','quality','quality1']) await tap(id);
+  await tap('harmony');
+  for (const id of ['key','key2','scale','scale0','addChord']) await tap(id);
+  assert.equal(await p.locator('#addChord0').getAttribute('aria-label'),'D major, D F# A');
+  for (const id of ['key','key0','scale','scale1','addChord']) await tap(id);
+  assert.equal(await p.locator('#addChord0').getAttribute('aria-label'),'C minor, C Eb G');
+  assert.equal(await p.locator('#addChord2').getAttribute('aria-label'),'Eb major, Eb G Bb');
+  await tap('addChord2');
+  assert.deepEqual(await p.evaluate(()=>S88.song.progs[0].chords.map(c=>[c.root,c.q])),[['Eb','MAJ']]);
+  await tap('undo');
+  for(const id of ['addChord','allRoots','anyRoot0','copy','harmony','splitChords','quality','quality1']) await tap(id);
   // Restore the shape saved by older studios. The empty degree must not
   // hide a fixed root from the engine when it switches back to section 1.
   await p.addInitScript(()=>{

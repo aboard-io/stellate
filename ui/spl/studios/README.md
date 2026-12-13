@@ -26,7 +26,7 @@ your current work first.
 
 ## Teach a variation
 
-Tap **Sections → Learn / Make a variation** in either phone app. The
+Tap the section number at the top right, then **Learn / Make a variation** in either phone app. The
 [studio library](../libraries/studio.spl) supplies the words and the order
 of the steps. In your studio map, replace `guide: variation(),` with this
 shorter exercise to teach one action.
@@ -109,7 +109,7 @@ edits in place so you can undo them separately. Playback stays stopped.
 
 ## Build a song
 
-A section repeats its patterns for the number of bars you choose. The blue number is the section you’re editing. An amber line shows what’s playing. Tap another number to keep the same part open there. Tap **Sections** to get back to the song from any part. Tap a section, then choose **Add section** to insert an empty section after it. **Copy section** starts with copies of all its patterns. You can change the copies without changing the original. Tap a part such as **303 A** or **808** to edit its pattern.
+A section repeats its patterns for the number of bars you choose. The blue number is the section you’re editing. An amber line shows what’s playing. Tap another number to keep the same part open there. Tap the section number at the top right to get back to the song from any part. Tap a section, then choose **+** to insert an empty section after it. The **two pages** button starts with copies of all its patterns. You can change the copies without changing the original. Tap a part such as **303 A** or **808** to edit its pattern.
 
 ## Try a change
 
@@ -138,7 +138,7 @@ In Acid, try replacing these two lists in the studio map and pressing **Run**.
   stepLengths: [4, 7, 8, 12, 15, 16],
 ```
 
-Tap the step count on **303 A** and choose **15**. Tap **Sections**, open
+Tap the step count on **303 A** and choose **15**. Tap the section number at the top right, open
 the bar count below **Transition** and choose **3**. The bass plays three
 full loops and three more steps. Tap its row to return to the bass.
 
@@ -201,8 +201,9 @@ Import `use "studio"` and build a map named `studio`. The [library](../libraries
 | `tools` | Include `stepbutton("hit", "Hit")` to enter hits. Add `accent` and `velocity` to edit them. Optional `mute` and `solo` buttons affect the selected drum across all sections. You can solo several drums. Mute takes priority. Add `stepbutton("length", "Steps")` to let players choose a separate loop length for each drum in a section. |
 | `timing` | Optionally include `timebar("swing", "Swing")`. |
 | `switches` | For mono voices, choose from `slide`, `accent` and `tie` with `stepbutton(action, label)`. |
-| `group`, `sliders` | For mono voices, a group label and one to four sliders. Use `tone(key, label)` for a song-wide setting. Choose `cut`, `res`, `drive`, `fenv`, `age`, `glide`, `width` or `level`. |
-| `takebar(key, label)` in `sliders` | A song-wide setting you can override with a recorded curve in each section. Choose `cut`, `res`, `drive`, `fenv` or `age`. Use a key only once across both slider types. |
+| `group`, `sliders` | For mono voices, a group label and one to four sliders. Use `tone(key, label)` for a setting for that track across sections. Choose `cut`, `res`, `drive`, `fenv`, `age`, `glide`, `width` or `level`. |
+| `takebar(key, label)` in `sliders` | A track setting you can override with a recorded curve in each section. Choose `cut`, `res`, `drive`, `fenv` or `age`. Use a key only once across both slider types. |
+| `envelopes` | Optional panels for a mono part. `envpanel("filter", "Filter env")` edits the modulation envelope. `envpanel("amp", "Volume env")` edits the first operator’s volume envelope. Both use the graph from Sound. |
 | `recordLabel` | Optional button text up to 14 characters. The default is **Record moves**. The button appears when the studio includes a `takebar`. |
 | `guide` | Optional lesson in Sections. Use `variation()` or supply a title and steps. |
 | `hints` | Instructions for `drums`, `start` (one section) and `song` (multiple sections). Include `bass` and `note` when using mono voices. |
@@ -225,7 +226,7 @@ Use `bassMangles` for the mono parts. Each list is optional and takes one to fou
 
 Copy the file here under a lowercase name such as `my-loop.spl`. Use letters, digits and hyphens. The name `preview` is reserved. Give the file its own `@title`, `@icon` and `@about`. Run `npm run spl:index` and `npm run spl:check`, then open `?studio=my-loop` on your local web build. Include the generated catalog in your change.
 
-The instrument button beside **Sections** opens the studio picker. Each app
+The instrument button beside **Save** opens the studio picker. Each app
 supplies its own name, description and 12 and 24 pixel artwork through
 `@title`, `@about` and `@icon`. The catalog reads these without loading the
 other studios or their sounds.

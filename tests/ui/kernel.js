@@ -1757,6 +1757,18 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(tones.map(t=>t.pc),M.CHORD_TONES[q].map(n=>(9+n)%12));
     }
   };
+  T['chords: scale triads agree with the keyboard in every key and scale'] = () => {
+    const H=window.S88Chords;
+    for (const scale of M.SCALE_NAMES) for (let key=0;key<12;key++) {
+      const s={key,scale}, choices=H.scaleTriads(s);
+      if (['MAJOR','MINOR','DORIAN','HARMONIC MIN'].includes(scale)) assert.strictEqual(choices.length,7);
+      for (const c of choices) {
+        const notes=M.chordKeys(c,s);
+        assert.strictEqual(notes.length,3);
+        assert(notes.every(n=>M.inScale(n.pc,s)),JSON.stringify({s,c,notes}));
+      }
+    }
+  };
   T['chords: fifths spell major and relative minor, compare modes and inspect without editing'] = () => {
     const {fifths}=window.S88Chords, old={...U.chords}, start=json(M.song);
     const circle=fifths({key:2,scale:'DORIAN'});

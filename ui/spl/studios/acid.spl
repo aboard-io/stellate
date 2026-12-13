@@ -21,15 +21,16 @@ let studio = {
   switches: [stepbutton("slide", "Slide"), stepbutton("accent", "Accent"), stepbutton("tie", "Tie")],
   group: "Bass filter",
   recordLabel: "Record filter",
-  sliders: [takebar("cut", "Cutoff"), takebar("res", "Resonance"), tone("drive", "Drive")],
+  sliders: [takebar("cut", "Cutoff"), takebar("res", "Resonance"), takebar("fenv", "Env amount"), tone("drive", "Drive")],
+  envelopes: [envpanel("filter", "Filter env"), envpanel("amp", "Volume env")],
   sends: [sendbar(0, "Delay"), sendbar(2, "Reverb")],
   guide: variation(),
   hints: {
     cycles: "Tap a row to edit. Amber shows the current step.",
-    bass: "Tap a step, then play a key.",
+    bass: "Tap a step, then a pitch on a key.",
     note: "Tap again for a rest. Slide glides into this note.",
     drums: "Choose a drum. Tap steps to add or remove hits.",
-    start: "Add starts empty. Copy gives you new patterns with the same notes.",
+    start: "Add starts empty. Copy keeps your notes.",
     song: "Tap a section to edit it or cue it for the next bar."
   }
 }

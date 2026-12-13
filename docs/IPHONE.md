@@ -14,7 +14,7 @@ the [native app and Audio Unit](#2-the-xcode-way-an-ios-app-and-an-audio-unit).
 
 ### Switch studios
 
-Tap the little instrument immediately left of **Sections**. You can look
+Tap the little instrument beside **Save**. You can look
 while the song plays. Stop playback before leaving the song. Tap the highlighted
 instrument to go back without leaving the current studio.
 
@@ -23,7 +23,7 @@ The floppy disk saves a named copy in **Files**.
 
 ### Make a variation
 
-Open **Sections → Learn / Make a variation** in Acid or Pulse. You work
+Tap the section number at the top right, then **Learn / Make a variation** in Acid or Pulse. You work
 in the selected section of your current draft. Save a copy first if you
 want to keep the draft exactly as it is.
 
@@ -40,7 +40,7 @@ edit, including the copy. Listening adds no Undo steps.
 
 ### Shape a part while it plays
 
-In Acid or Pulse, choose a part and tap the instrument beside **Sections**.
+In Acid or Pulse, choose a part and tap the instrument beside **Save**.
 Open [Tape](https://3.stellate.app/?studio=tape),
 [Oscillator](https://3.stellate.app/?studio=osc) or
 [Grains](https://3.stellate.app/?studio=grains). These links
@@ -101,15 +101,22 @@ Once you touch the controls, you choose when to update. **Files** shows the curr
 
 ### Make a loop in Acid
 
-Acid opens on the song. Tap a section to see its three parts. Tap **303 A**,
-**303 B** or **808** to unfold the pattern below it. The three **Mute** buttons
-at the top silence those parts. They stay within reach while you scroll.
+Acid opens on the song. One row stays in reach as you scroll. Use the
+triangle to play, the circular arrow to loop the section, and the numbered
+button at the right to get back to the section. Hover over a control with
+a mouse to read its tip.
 
-**Play a bass line.** Tap a step, then a piano key. Blue marks the scale.
-Amber marks the selected pitch. During playback the keys light up as the
-engine plays them. A pitch outside the octave lights its matching key.
-Tap the selected step again for a rest. **Slide** glides into this note,
-**Accent** emphasizes it and **Tie** holds it longer.
+**Listen to a part.** Tap **303 A**, **303 B** or **808** to open the pattern.
+The speaker inside each button mutes that part without changing which one
+you edit. Tap **Solo** beside the step count to hear just that instrument.
+Tap again to return to the mix. You can solo more than one part.
+
+**Play a bass line.** Tap a step. Choose a pitch by tapping a stripe on a
+white or black key. Higher stripes play higher octaves. Try moving from C2
+to C3 on the same key. Blue marks the scale, amber marks your choice, and
+the sounding pitch lights up. Tap the selected step for a rest. Tap it
+again to bring back its pitch. **Slide** glides into this note, **Accent**
+emphasizes it and **Tie** holds it longer.
 
 **Give each instrument its own loop.** Open **303 A** and tap **−** beside
 **16 steps** once. Keep the **808** at 16. Watch their amber markers in
@@ -131,7 +138,7 @@ and watch the amber marks return to the left edge at different times. Tap
 any row to open its controls while the song keeps playing. The small section
 preview marks the kit in amber and independently cycling drums in white.
 
-**See where a section ends.** Set **303 A** to 15 steps. Tap **Sections**,
+**See where a section ends.** Set **303 A** to 15 steps. Tap the section number at the top right,
 then tap the bar count between **−** and **+** below Transition. Choose **4**.
 Four bars give you 64 steps. The 808 plays four whole loops of 16. The bass
 plays four loops of 15 and starts again for four steps, shown in amber.
@@ -168,28 +175,32 @@ Solo another pad to hear both drums together. **Mute Snare** silences the
 snare even while soloed. These switches apply across all sections and leave
 your hits intact. Tap each lit switch again to clear it.
 
-**Shape a sound.** Press **Play**. Move **Cutoff** or **Resonance** to change
-that bass across the song. **Record filter** loops the selected section.
-Move either bar, then press **End take**. Those moves repeat with that
-pattern, one value per step. Amber dots mark the steps you wrote. The
-white line shows how the filter moves between them. Blue follows the
-playing step. Each slider names the section it controls or says **Whole
-song**. Drive always affects the whole song. **Copy section** gives the
-copy its own take. Record again to overwrite steps, or use
-**Clear take** to return to the song settings. **Undo** restores a take.
-**To song** returns to the arrangement. Each part has its own level, delay
-and reverb sends. Each bass has its own drive.
+**Shape a sound.** Each 303 has its own controls shared across sections.
+Open **Filter env**. Start with **Sustain** at zero and raise **Env amount**.
+Move **Decay** to hear the sweep take longer to settle. **Attack** sets the
+time to reach the peak and **Release** sets how long the tail lasts after
+you let go. Switch to **Volume env** to shape loudness instead. The graph
+shows the four stages with a short held note.
+
+**Record a sweep.** **Record filter** loops the selected section. Move
+**Cutoff**, **Resonance** or **Env amount**, then press **End take**. Those
+moves repeat with that pattern, one value per step. Amber dots show what
+you wrote. White shows the curve. Blue follows the playing step. Recorded
+sliders name their section. **Copy section** gives the copy its own take.
+Record again to overwrite steps. **Clear take** returns to the part settings.
+**Undo** restores a take. Tap the lit loop arrow to resume song playback.
 
 **Loop the filter separately.** After **End take**, use the step count under
 each recorded slider. Try 15 steps on Cutoff while the bass repeats after 16.
 The same filter movement lands on a different step each pass. The Resonance
 take keeps its own length. Tap **Part** to follow the bass again.
 
-**Change the harmony.** Open **Chords** to set the key and scale. Choose
-**Add chord** and choose C. The amber key marks the root. The blue keys
-show the other chord tones. Tap amber to hear the chord. Change **Quality**
-from major to minor. Watch E move down to E flat while C and G stay put.
-Tap another key to change the root. Undo takes you back.
+**Change the harmony.** Open **Chords** and set the key and scale. **Add
+chord** shows triads whose notes all belong to that scale. In C minor,
+choose **C MIN**. Tap the amber root to hear the chord. The blue keys
+mark the other chord tones. Change **Quality** to major and watch E flat
+move up to E while C and G stay put. **All roots** lets you start on any
+note. Changing the key updates the choices and keeps existing chords intact.
 During playback, green marks show the current chord on both keyboards.
 You can edit a different chord while the play marker moves.
 
@@ -205,14 +216,13 @@ independently. Leave **Follow** off to keep the pitches you entered.
 The chord preview uses a polyphonic track so you can hear the tones together.
 It leaves the bass steps alone.
 
-**Build a second section.** Find the blue section number in the toolbar. Tap **Add section**
-for empty patterns or **Copy section** to start with independent copies of
+**Build a second section.** Beside the section preview, tap **+**
+for empty patterns or the **two pages** to start with independent copies of
 the current patterns. Both insert after the selection and keep its bar count. Tap a section as the song plays to cue it at the next bar.
 Tap another number to keep the same instrument open as you move between sections.
 Blue shows where you’re editing. An amber line marks the section you hear.
-For longer songs, the row shows up to five nearby sections. Tap **Sections**
-to return to the selected section without interrupting playback. On short screens
-the number buttons sit under the selected section.
+For longer songs, the row shows up to five nearby sections. Tap the section number at the top right
+to return to the selected section without interrupting playback. The number buttons sit under the selected section.
 
 **Reuse one part.** Open a part in the destination section and tap
 **Copy from**. Choose **This song** or **Saved loops**. For example, open
@@ -239,7 +249,7 @@ move a section.
 
 Acid keeps a draft on this device. **Save** makes a separate copy in Files.
 Choose **Files** and tap a copy to reopen it or insert one section with
-the current sounds and tempo. **New** clears the draft after confirmation.
+the current sounds and tempo. **Files → New draft** clears the draft after confirmation.
 **Full editor** opens Notes for an unfolded pattern or Arrange for a
 collapsed section. Further edits there are separate from the Acid draft.
 

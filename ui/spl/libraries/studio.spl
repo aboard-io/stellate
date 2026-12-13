@@ -26,6 +26,10 @@ def manglebutton(kind, label)
   return {type: kind, label: label}
 end
 
+def envpanel(target, label)
+  return {target: target, label: label}
+end
+
 def tone(key, label)
   return {key: key, label: label}
 end

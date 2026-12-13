@@ -81,8 +81,17 @@ K.PLAYHEAD = 'play'; // where the song is playing: a line in this colour (every 
 K.STRIPE = 4; // a track's colour as a stripe down the left of what is the track's: this wide
 K.MS_ROW = 18; // MUTE and SOLO in a row of tracks (the track list, PERFORM's rows): this wide (MIX's strips share the strip)
 K.PRIMARY = { face: 'plusDk', ink: 'white' }; // the button that does the thing (OK, LOAD, ADD): white on green
+// Draw a short held note between decay and release, as on the Sound page.
+K.envelopeGraph = (x,y,w,h,e) => {
+  G.well(x,y,w,h,'well');
+  const decay=(e.a||0)+(e.d||0), total=decay+300+(e.r||0);
+  const sx=(/** @type {number} */ ms)=>Math.round(x+2+ms/total*(w-5));
+  const top=y+3, bottom=y+h-3, level=Math.round(bottom-(bottom-top)*(e.s||0)/100);
+  const pts=[[x+2,bottom],[sx(e.a||0),top],[sx(decay),level],[sx(decay+300),level],[sx(total),bottom]];
+  G.alpha(0.45); G.fillPoly(pts,'t3'); G.alpha(1); G.poly(pts,'wellHi',1);
+};
 // The workstation and studio share pitch geometry, highlights and split white-key hits.
-K.keyboard = (x0,y,w,h,{base,nWhite,track,down,guide,keyHit,zones=()=>[],offScale,mark,dot,octaves=true}) => {
+K.keyboard = (x0,y,w,h,{base,nWhite,track,down,guide,keyHit,zones=()=>[],offScale,mark,dot,octaves=true,blackFraction=0.6}) => {
   const kw=w/nWhite;
   let wi = 0; const blacks = [];
   for (let n = base; wi < nWhite; ++n) {
@@ -99,11 +108,11 @@ K.keyboard = (x0,y,w,h,{base,nWhite,track,down,guide,keyHit,zones=()=>[],offScal
     guide(n, x + kw / 2, false);
     // a white key's hit: under the black keys, full width; between them, as wide as the gap (no two keys overlap)
     const bl = [2, 4, 7, 9, 11].includes(pc) ? kw * 0.32 : 0, br = [0, 2, 5, 7, 9].includes(pc) && wi < nWhite - 1 ? kw * 0.32 : 0;
-    keyHit('k' + n + '.u', x + bl, y, kw - bl - br - (br ? 0 : 1), h * 0.6, n, y, h, 'k' + n);
-    keyHit('k' + n, x, y + h * 0.6, kw - 1, h * 0.4, n, y, h);
+    keyHit('k' + n + '.u', x + bl, y, kw - bl - br - (br ? 0 : 1), h * blackFraction, n, y, h, 'k' + n);
+    keyHit('k' + n, x, y + h * blackFraction, kw - 1, h * (1-blackFraction), n, y, h);
     wi++;
   }
-  for (const [x, n] of blacks) { const on = down(n), zk = on ? zones(n) : []; G.fill(x, y, kw * 0.64, h * 0.6, on ? G.TRACK[(zk.length ? zk[0].t : track) % 8] : 'ink'); G.fill(x + 1, y + h * 0.6 - 3, kw * 0.64 - 2, 2, on ? 'white' : 'g4'); mark?.(n, x, kw * 0.64); dot?.(n, x, kw * 0.64, y + 12, 'white'); guide(n, x + kw * 0.32, true); if (x >= x0) keyHit('k' + n, x, y, kw * 0.64, h * 0.6, n); }
+  for (const [x, n] of blacks) { const on = down(n), zk = on ? zones(n) : []; G.fill(x, y, kw * 0.64, h * blackFraction, on ? G.TRACK[(zk.length ? zk[0].t : track) % 8] : 'ink'); G.fill(x + 1, y + h * blackFraction - 3, kw * 0.64 - 2, 2, on ? 'white' : 'g4'); mark?.(n, x, kw * 0.64); dot?.(n, x, kw * 0.64, y + 12, 'white'); guide(n, x + kw * 0.32, true); if (x >= x0) keyHit('k' + n, x, y, kw * 0.64, h * blackFraction, n); }
 };
 // a thing chosen (a frame, a route, a tab of operators): two pixels of amber round it
 K.selFrame = (x, y, w, h) => G.frame(x - 1, y - 1, w + 2, h + 2, 'amber', 2);

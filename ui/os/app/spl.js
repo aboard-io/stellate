@@ -388,6 +388,7 @@ A.studioControls={
   sends:{fn:'sendbar',key:'slot',allowed:[0,1,2],max:3},
   switches:{fn:'stepbutton',key:'action',allowed:['slide','accent','tie'],max:3},
   pads:{fn:'padbutton',lengthFn:'looppad',key:'pad',allowed:[0,1,2,3,4,5,6,7],max:8},
+  envelopes:{fn:'envpanel',key:'target',allowed:['filter','amp'],max:2},
   sliders:{fn:'tone',take:{fn:'takebar',allowed:['cut','res','drive','fenv','age']},key:'key',allowed:['cut','res','drive','fenv','glide','age','width','level'],max:4}
 };
 A.studioHints={
@@ -477,7 +478,7 @@ A.studioIssue=(parsed,spec,iconSizes)=>{
     const node=field(name), items=node?.k==='list'?node.items:null;
     const rows=spec?spec[name]:items;
     if (!spec && !items) continue;
-    if (rows==null && (fn==='manglebutton'||name==='timing'||(!pitched && (name==='switches'||name==='sliders')))) continue;
+    if (rows==null && (fn==='manglebutton'||name==='timing'||name==='envelopes'||(!pitched && (name==='switches'||name==='sliders')))) continue;
     if (!Array.isArray(rows)||!rows.length||rows.length>max)
       return at(items?.[max]||node,'Use '+(max===1?'one':'1 to '+max)+' '+fn+' control'+(max===1?'':'s')+' in '+name+'.');
     const used=new Set();
@@ -521,7 +522,7 @@ A.studioIssue=(parsed,spec,iconSizes)=>{
         const arg=call?.args?.[0];
         if (!keys.includes(id)) {
           if (recording && allowed.includes(id))
-            return at(where,id+' cannot record. Use '+fn+' for a song-wide slider.');
+            return at(where,id+' cannot record. Use '+fn+' for a track slider.');
           const hint=typeof id==='string'?P.nearby(id,keys.map(String)):'';
           const fix=hint?'Try "'+hint+'".':'Choose '+keys.join(', ')+'.';
           return at(arg?.line?arg:where,control+' has no '+key+' '+String(id)+'. '+fix);

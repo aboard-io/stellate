@@ -548,6 +548,8 @@ module.exports = (H, assert) => {
     try {
       assert.strictEqual(complete(top+'slid').insert,'ers: ');
       assert.strictEqual(complete(top+'stepL').insert,'engths: ');
+      assert.strictEqual(complete(top+'enve').insert,'lopes: ');
+      assert.match(A.splInspect(src.replace('envpanel("amp"','envpanel("filter"')).error,/repeats target filter/);
       assert.match(A.splInspect(src.replace('stepLengths: [4','stepLengths: [65')).error,/stepLengths.*1 to 64/);
       assert.strictEqual(complete(top+'sectionB').insert,'ars: ');
       const bars='sectionBars: [1, 2, 4, 8, 12, 16, 24, 32]';
@@ -632,7 +634,7 @@ module.exports = (H, assert) => {
       for(const s of ['let studio = {sliders: [tone("re',top+'# sliders: [tone("re',top+'sliders: [tone("cut", "re'])
         assert.strictEqual(A.splComplete(s,s.length).insert,'');
       assert.match(hint(top+'sliders: [takebar("age"'),/Record per section/);
-      assert.match(hint(top+'sliders: [tone("age"'),/Whole song/);
+      assert.match(hint(top+'sliders: [tone("age"'),/This track across sections/);
       const prefix=top+'sliders: [takebar("dr';
       assert.strictEqual(A.splComplete(prefix,prefix.length).insert,'ive');
       assert.match(A.splInspect(src.replace('takebar("cut"','takebar("width"')).error,/Use tone/);

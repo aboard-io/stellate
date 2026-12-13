@@ -91,6 +91,9 @@ window.studioReady=(async () => {
   const partLabel=(track=t)=>spec.parts.find(o=>o.track===track).label;
   let sourceTrack=t, savedParts=false, readId=0;
   const current=()=>E.sceneOf(M.song,index());
+  // Keep the last pitch of a silent step in the draft UI, never in the score.
+  const rests=new Map();
+  const restKey=i=>[selected,t,current().pats[t],i].join('/');
   const pattern=()=>M.song.tracks[t].patterns[current().pats[t]];
   const sounding=()=>A.playing()?A.sectionOfScene(A.playingScene()):-1;
   const cursor=()=>sounding()===index()?A.playStep(t):null;
@@ -102,6 +105,10 @@ window.studioReady=(async () => {
       t=tracks.includes(pos.t)?pos.t:pos.bass===false?0:first;
       expanded=pos.expanded??!pos.arranging;
       if (spec.pads.some(x=>x.pad===pos.pad)) pad=pos.pad;
+      if (Array.isArray(pos.rests)) for (const entry of pos.rests) {
+        if (Array.isArray(entry) && typeof entry[0]==='string' && Number.isInteger(entry[1]) && entry[1]>=24 && entry[1]<=84)
+          rests.set(entry[0],entry[1]);
+      }
       if (Number.isInteger(pos.s)&&pos.s>=0&&pos.s<pattern().len) s=pos.s;
     }
   } catch {}
@@ -176,7 +183,7 @@ window.studioReady=(async () => {
   document.addEventListener('visibilitychange',()=>{if(document.hidden) persist();});
   function remember() {
     if (lesson) return;
-    const pos=JSON.stringify({selected,t,s,pad,expanded});
+    const pos=JSON.stringify({selected,t,s,pad,expanded,rests:[...rests]});
     if (!storage||pos===lastPosition) return;
     try { localStorage.setItem(positionKey,pos); lastPosition=pos; } catch {}
   }
@@ -349,6 +356,7 @@ window.studioReady=(async () => {
       C.exec('transport.stop');
       document.body.append(status);
       await install(song);
+      rests.clear();
       selected=M.song.sections[0].scene;
       t=first; tool='hit'; pad=spec.pads[0].pad; s=chord=0; expanded=true;
       panel='';surface.closePicker(); surface.root.scrollTop=0;
@@ -365,6 +373,12 @@ window.studioReady=(async () => {
     else surface.reveal('section'+index());
   }
   let card,toolName,loading=false;
+  function partButton(id,track,label,click,on,extra={}) {
+    const muted=!!M.song.tracks[track].mute;
+    const side=btn('mute'+track,'',()=>C.exec('track.mute',{t:track}),muted,false,
+      {icon:'mixMute',col:'rec',tip:(muted?'Unmute ':'Mute ')+partLabel(track)});
+    return btn(id,label,click,on,false,{font:'small',side,...extra});
+  }
   function choosePart(track) {
     disarm(); t=track; expanded=true; pin();
     surface.closePicker();
@@ -387,7 +401,7 @@ window.studioReady=(async () => {
     row([btn('pattern','Pattern',()=>{panel='';expanded=true;surface.reveal('part'+t);},null,false,{icon:'left'}),
       btn('toolMenu',card.title,studios,true,false,{icon:card.icon,iconSize:24}),
       btn('toolFull','Editor',()=>full(card.id),null,A.playing()||saving,{icon:'right',tip:'Stop to open a copy in the full editor'})],40);
-    row(spec.parts.map(({track,label})=>btn('toolPart'+track,label,()=>choosePart(track),t===track)));
+    row(spec.parts.map(({track,label})=>partButton('toolPart'+track,track,label,()=>choosePart(track),t===track)));
     text(partLabel()+' / All sections');
     if (card.tools.length>1) grid(card.tools.map(({name},i)=>{
       const active=A.studioOn({name,t});
@@ -589,27 +603,29 @@ window.studioReady=(async () => {
   function transport() {
     if (lesson) return lessonHeader();
     const playing=A.playing(), looping=A.chart().state==='LOOPING SCENE';
-    row([btn('play',playing?'Stop':'Play',()=>{
+    row([btn('play','',()=>{
       M.start(); disarm();
       if (playing) C.exec('transport.stop'); else C.exec('section.launch',{k:index()});
       pin();
-    },playing,false,{icon:playing?'stop':'play',primary:true}),
-    btn('loop',looping?'To song':'Loop',()=>{
+    },playing,false,{icon:playing?'stop':'play',tip:playing?'Stop':'Play',iconSize:24,primary:true,width:46}),
+    btn('loop','',()=>{
       disarm();
       if (looping) C.exec('transport.play'); else loop();
-    },looping),bar('tempo','BPM','song.bpm',{}, {width:114})]);
-    row(spec.parts.map(({track,label})=>btn('mute'+track,(M.song.tracks[track].mute?'Unmute ':'Mute ')+label,()=>C.exec('track.mute',{t:track}),
-      !!M.song.tracks[track].mute,false,{font:'small',tip:(M.song.tracks[track].mute?'Unmute ':'Mute ')+label,col:'rec'})));
-    row([...(standalone?[btn('studios','',studios,panel==='studios',false,
-      {icon:A.splMetadata['studios/'+slug].icon,iconSize:24,width:40,tip:'Studios, '+spec.title})]:[]),
-      btn('song','Sections',showSections,null,false,{icon:'pSong',width:92,tip:'Sections, add or copy after section '+(index()+1)}),
-      btn('undo','',()=>historyStep(false),null,!Doc.canUndo(),{icon:'undo',tip:'Undo',width:40}),
-      btn('redo','',()=>historyStep(true),null,!Doc.canRedo(),{icon:'redo',tip:'Redo',width:40}),
-      btn('save','',save,null,saving,{icon:'save',width:40,tip:saving?'Saving':'Save'}),
+    },looping,false,{icon:'loop',iconSize:24,width:42,tip:looping?'Continue through the song':'Repeat the selected section'}),
+    bar('tempo','BPM','song.bpm'),
+    btn('undo','',()=>historyStep(false),null,!Doc.canUndo(),{icon:'undo',iconSize:24,tip:'Undo',width:37}),
+    btn('redo','',()=>historyStep(true),null,!Doc.canRedo(),{icon:'redo',iconSize:24,tip:'Redo',width:37}),
+    btn('song',String(index()+1),showSections,null,false,{icon:'pSong',width:52,tip:'Back to section '+(index()+1)})],36);
+  }
+  function fileBar() {
+    const looping=A.chart().state==='LOOPING SCENE';
+    row([...(standalone?[btn('studios',spec.title,studios,panel==='studios',false,
+      {icon:A.splMetadata['studios/'+slug].icon,iconSize:24,tip:'Studios, '+spec.title})]:[]),
+      btn('save','Save',save,null,saving,{icon:'save',iconSize:24,tip:saving?'Saving':'Save'}),
       btn('open','Files',()=>{
         if (panel==='files') {panel='';message='';surface.reveal('section'+index());}
         else browse();
-      },panel==='files',false,updateReady?{icon:'down',tip:'Files, update ready'}:{})],34);
+      },panel==='files',false,updateReady?{icon:'down',tip:'Files, update ready'}:{icon:'folder',iconSize:24})],34);
     const now=sounding();
     const editing=(record?'Rec ':'Edit ')+(index()+1)+' of '+M.song.sections.length+(expanded?' / '+partLabel():'');
     const position=now<0?E.songBars(M.song)+' bars':
@@ -655,26 +671,55 @@ window.studioReady=(async () => {
       }
     }
   }
+  function chordChoices(song,p,chords) {
+    const args={p,i:chords.length-1}, open=surface.picked('addChord'), all=surface.picked('allRoots');
+    const add=choice=>{
+      surface.closePicker();
+      chord=chords.length;
+      M.start();
+      C.exec('chord.add',{...args,chord:{...choice,inv:0,beats:4}});
+    };
+    row([btn('addChord','Add chord',()=>open||all?surface.closePicker():surface.togglePicker('addChord'),
+      open||all,!C.can('chord.add',args),{icon:'plus',help:'Choose a chord in '+A.keyName()})]);
+    if (!open && !all) return;
+    const triads=H.scaleTriads(song);
+    if (open && triads.length) {
+      text('In '+A.keyName()+' / tap to add and hear');
+      const choices=triads.map((c,i)=>{
+        const notes=M.chordKeys(c,song).map(n=>n.name).join(' ');
+        return btn('addChord'+i,c.root+' '+c.q,()=>add(c),null,false,
+          {tip:c.root+' '+H.qualityName(c.q)+', '+notes});
+      });
+      choices.push(btn('allRoots','All roots',()=>surface.togglePicker('allRoots'),null,false,{icon:'piano',font:'small'}));
+      grid(choices,4,38);
+    } else {
+      text('Choose any root. Change Quality below the keys.');
+      grid(H.ROOTS.map((root,i)=>btn('anyRoot'+i,root,()=>add({root,q:'MAJ'}))),6,38);
+      if (triads.length) row([btn('inKey','In '+A.keyName(),()=>surface.togglePicker('addChord'),null,false,{icon:'left'})]);
+    }
+  }
   function harmony() {
     const song=M.song, prog=A.progOfScene(song,current()), p=song.progs.indexOf(prog);
-    text('Key, scale and follow settings apply to the whole song.');
-    picker('key','Key   '+M.NOTE_NAMES[song.key],M.NOTE_NAMES,song.key,value=>C.exec('song.key',{value}),6);
-    picker('scale','Scale   '+song.scale,M.SCALE_NAMES,M.SCALE_NAMES.indexOf(song.scale),i=>C.exec('song.scale',{value:M.SCALE_NAMES[i]}),2);
-    for (const {track,label} of spec.parts) if (track) {
+    surface.pickers([
+      {id:'key',label:'Key  '+M.NOTE_NAMES[song.key],values:M.NOTE_NAMES,chosen:song.key,n:6,
+        set:value=>C.exec('song.key',{value}),options:{icon:'piano',width:101,help:'Set the key for all sections'}},
+      {id:'scale',label:'Scale  '+song.scale,values:M.SCALE_NAMES,chosen:M.SCALE_NAMES.indexOf(song.scale),n:2,
+        set:i=>C.exec('song.scale',{value:M.SCALE_NAMES[i]}),options:{help:'Set the scale for all sections'}}
+    ]);
+    text('Follow chords / all sections');
+    surface.pickers(spec.parts.filter(o=>o.track).map(({track,label})=>{
       const follow=song.tracks[track].follow;
-      picker('follow'+track,label+'    Follow   '+follow,A.FOLLOWS,A.FOLLOWS.indexOf(follow),value=>C.exec('track.follow',{t:track,value}),2);
-    }
+      return {id:'follow'+track,label:label+' / '+follow,values:A.FOLLOWS,chosen:A.FOLLOWS.indexOf(follow),n:2,
+        set:value=>C.exec('track.follow',{t:track,value}),options:{font:'small',help:'How '+label+' follows the chords'}};
+    }));
     chordScope(song,p);
     const chords=prog.chords;
     chord=Math.max(0,Math.min(chord,chords.length-1));
     const playing=A.playingChord(p), live=chords[playing];
-    text(live?'Playing '+(playing+1)+' / Editing '+(chord+1):'Choose a root to add a chord');
+    if (live) text('Playing '+(playing+1)+' / Editing '+(chord+1));
     grid(chords.map((c,i)=>btn('chord'+i,(c.root||c.deg)+' '+c.q,()=>{chord=i;surface.closePicker();},i===chord,false,
       playing===i?{icon:'play',tip:H.name(c,song)+', playing'}:{})),4);
-    picker('addChord','Add chord',H.ROOTS,-1,i=>{
-      C.exec('chord.add',{p,i:chords.length-1,chord:{root:H.ROOTS[i],q:'MAJ',inv:0,beats:4}});
-      chord=chords.length;
-    },6);
+    chordChoices(song,p,chords);
     const c=chords[chord],i=chord;
     if (!c) return;
     const tones=M.chordKeys(c,song);
@@ -686,22 +731,24 @@ window.studioReady=(async () => {
     },live?M.chordKeys(live,song):[]);
     picker('quality','Quality   '+H.qualityName(c.q),H.QUALS.map(H.qualityName),H.QUALS.indexOf(c.q),
       value=>C.exec('chord.q',{p,i,value}),2);
-    row([{id:'beats',label:'Beats',min:1,max:64,get:()=>c.beats,set:value=>C.exec('chord.beats',{p,i,value})},btn('deleteChord','Remove chord',()=>C.exec('chord.remove',{p,i}))]);
+    row([{id:'beats',label:'Beats',min:1,max:64,get:()=>c.beats,set:value=>C.exec('chord.beats',{p,i,value})},btn('deleteChord','Remove chord',()=>C.exec('chord.remove',{p,i}),null,false,{icon:'trash'})]);
   }
+  let envIndex=0;
   function toneControls() {
     const recorded=pattern().lanes.some(l=>recordedIds.has(l.dst));
     const section='Section '+(index()+1), pos=cursor();
     text(record?(pos==null?'Waiting for '+section:'Recording '+section+' / move a slider'):
-      recorded?'Press '+recordLabel+' to change a take':spec.group,record?'amber':'white');
+      recorded?'Press '+recordLabel+' to change a take':partLabel()+' / '+spec.group,record?'amber':'white');
     if (takes.size) row([btn('record',record?'End take':recordLabel,()=>{
       if (record) return disarm();
       Doc.seal(); record=true;
       if (A.chart().state!=='LOOPING SCENE'||sounding()!==index()) loop();
-    },record,false,{col:'rec'}),btn('erase','Clear take',erase,null,!recorded)]);
+    },record,false,{col:'rec',icon:record?'stop':'rec',help:'Loop this section and capture slider moves for '+partLabel()}),btn('erase','Clear take',erase,null,!recorded,{icon:'eraser',help:'Remove the recorded moves for this part in this section'})]);
     for (const {key,label} of spec.sliders) {
       const local=takes.get(key), lane=local && laneFor(key);
-      const scope=local && (record || lane) ? section : 'Whole song';
-      const b=bar(key,label+' / '+scope,'patch.value',{key});
+      const scoped=local && (record || lane);
+      const b=bar(key,scoped?label+' / '+section:label,'patch.value',{key});
+      b.help+=' on '+partLabel()+(scoped?' in '+section:' across all sections');
       if (lane) {
         const step=pos==null?s%lane.vals.length:takeStep(lane,pos)??0, values=A.notesParts.heldVals(lane.vals), base=b.get;
         b.take=lane; b.position=step; b.math=A.notesParts;
@@ -720,6 +767,15 @@ window.studioReady=(async () => {
         id:key+'Steps',name:label,unit:'steps',steps:lane.vals.length,linked:!lane.steps,link:'Part',parent:partLabel(),
         set:value=>C.exec('lane.length',{j:pattern().lanes.indexOf(lane),value})
       });
+    }
+    if (spec.envelopes?.length) {
+      const patch=M.song.tracks[t].patch;
+      row(spec.envelopes.map(({target,label},i)=>btn('env-'+target,label,()=>envIndex=i,i===envIndex,false,
+        {icon:target==='filter'?'fx:FILTER':'pSound',help:target==='filter'?'Shape the filter sweep on each note':'Shape the volume of each note'})));
+      const {target}=spec.envelopes[envIndex], filter=target==='filter';
+      const e=filter?patch.menv:patch.ops[0]?.env;
+      if (e && !e.pts?.length) surface.envelope(target,filter?'menv':'op',e);
+      else text('Open Sound in the full editor to edit this envelope.');
     }
   }
   async function resizePart(value) {
@@ -796,9 +852,11 @@ window.studioReady=(async () => {
   function partLength() {
     const len=pattern().len, open=surface.picked('lengths');
     const {min,max}=C.range('pattern.len',{});
-    row([btn('fewerSteps','-',()=>resizePart(len-1),null,len<=min,{width:48,tip:'One fewer step'}),
+    row([btn('fewerSteps','-',()=>resizePart(len-1),null,len<=min,{width:42,tip:'One fewer step'}),
       btn('partSteps',partLabel()+' / '+len+(len===1?' step':' steps'),()=>surface.togglePicker('lengths'),open,false,{icon:'steps'}),
-      btn('moreSteps','+',()=>resizePart(len+1),null,len>=max,{width:48,tip:'One more step'})],38);
+      btn('moreSteps','+',()=>resizePart(len+1),null,len>=max,{width:42,tip:'One more step'}),
+      btn('solo','Solo',()=>C.exec('track.solo',{t}),!!M.song.tracks[t].solo,false,
+        {width:65,icon:'mixSolo',help:'Listen to '+partLabel()+' alone. Tap again to hear the mix.'})],38);
     if (open) {
       text('Section '+(index()+1)+' / '+partLabel()+'. Use - or + for 1 to 64 steps.');
       surface.stepChoices('lengthSteps',len,resizePart);
@@ -817,7 +875,7 @@ window.studioReady=(async () => {
   }
   function piano(selectedNote,press,hold) {
     const live=liveChord();
-    row([2,3,4,5,6].map(o=>btn('oct'+o,'Oct '+(o-1),()=>oct=o,oct===o)));
+    if (hold) row([2,3,4,5,6].map(o=>btn('oct'+o,'Oct '+(o-1),()=>oct=o,oct===o)));
     keyboard(t,oct*12,selectedNote,press,live?M.chordKeys(live,M.song):[],hold);
   }
   function playPads(pat,tick) {
@@ -844,9 +902,18 @@ window.studioReady=(async () => {
           if (tool!=='velocity') C.exec('drum.'+tool,{s,pad});
           return;
         }
-        if (s===i||!noteAt(i)) C.exec('step.gate',{s:i});
+        const note=noteAt(i), id=restKey(i);
+        if (note && s===i) {
+          rests.set(id,note.n);
+          C.exec('step.gate',{s:i});
+        } else if (!note) {
+          if (rests.has(id)) {
+            C.exec('step.pitch',{s:i,n:rests.get(id)});
+            rests.delete(id);
+          }
+          else C.exec('step.gate',{s:i});
+        }
         s=i;
-        if (noteAt(i)) oct=Math.min(6,Math.floor(noteAt(i).n/12));
       }});
   }
   function editor() {
@@ -888,20 +955,21 @@ window.studioReady=(async () => {
     }
     if (t) {
       row(spec.switches.map(({action,label,icon})=>btn(action,label,()=>C.exec('step.'+action,{s}),
-        !!({slide:note?.g,accent:note?.a,tie:note?.l>1}[action]),!note,{icon:icon || C.iconOf('step.'+action,{s})})));
+        !!({slide:note?.g,accent:note?.a,tie:note?.l>1}[action]),!note,{icon:icon || C.iconOf('step.'+action,{s}),help:C.tipOf('step.'+action,{s})})));
       const live=liveChord();
       text('Step '+(s+1)+' / '+(note?M.noteName(note.n):'Rest')+'     '+A.keyName()+(live?' / green '+H.name(live,M.song):' / blue marks the scale'));
       piano(note?.n,n=>{
+        rests.delete(restKey(s));
         C.exec('step.pitch',{s,n});
         if (!A.playing()) {M.start(); A.notesParts.audition(n);}
       });
       toneControls();
     }
     if (!t&&spec.timing?.length) {
-      text('Whole song / 50% straight, 66% shuffle');
+      text('Song swing / 50% straight, 66% shuffle');
       for (const {key,label} of spec.timing) row([bar(key,label,'song.'+key)],42);
     }
-    text(partLabel()+' mix / whole song');
+    text(partLabel()+' mix / all sections');
     row([bar('level','Level','track.level',{t})]);
     for (const {slot,label} of spec.sends) row([bar('send'+slot,label,'track.send',{t,k:slot})]);
   }
@@ -973,6 +1041,7 @@ window.studioReady=(async () => {
     grid([...choices].map(type=>button(type,type)),2);
   }
   function fileList() {
+    row([btn('fresh','New draft',()=>reset(),null,false,{icon:'plus',help:'Start over. Saved copies stay in Files.'})]);
     if (updateReady) {
       const busy=A.playing() || record || saving || resetting;
       text(!storage?'Use Save before reopening the app.':saving?'Wait for Save to finish.':
@@ -1065,15 +1134,16 @@ window.studioReady=(async () => {
       btn('copy','Copy section',()=>insertPart(M.song,k),null,full,
         {icon:'dup',tip:'Copy section '+(k+1)+' with independent patterns'}));
   }
-  function song(inlineSections) {
+  function song() {
     if (lesson) return lessonBody();
     const parts=M.song.sections,k=index(), playing=sounding();
+    fileBar();
     if(panel==='studios') return studioPicker();
     if(panel==='tools') return tools();
-    if(panel==='files') fileList();
+    if(panel==='files') {fileList();return;}
     if (voices.length) row([btn('harmony',A.keyName()+'   /   Chords',()=>{panel=panel==='harmony'?'':'harmony';surface.closePicker();},panel==='harmony',false,{icon:'piano'})]);
     if(panel==='harmony') harmony();
-    text(parts.length===1?spec.hints.start:spec.hints.song);
+    if (!expanded) text(parts.length===1?spec.hints.start:spec.hints.song);
     let start=1;
     parts.forEach((part,i)=>{
       const active=i===k;
@@ -1081,21 +1151,21 @@ window.studioReady=(async () => {
       const range=bars===1?'Bar '+start:'Bars '+start+' - '+(start+bars-1);
       const tr=part.transition, name=tr?.title || tr?.mode;
       surface.section('section'+i,'Section '+(i+1),()=>select(i),active,
-        score(M.song,i,playing===i),playing===i?M.playSteps:null,tr?name+' / '+A.transitionWindow(i,start-1).where:null,false,range);
+        score(M.song,i,playing===i),playing===i?M.playSteps:null,tr?name+' / '+A.transitionWindow(i,start-1).where:null,false,range,parts.length===1);
       start+=bars;
       if (!active) return;
-      inlineSections?.();
+      sectionControls();
       if (spec.guide && !expanded && !panel) row([btn('lesson','Learn / '+spec.guide.title,startLesson,null,record||saving||resetting,{icon:'studyMap'})],38);
       if (!room()) text('All pattern slots are in use. Save a copy first.');
       const partLen=track=>M.song.tracks[track].patterns[current().pats[track]].len;
       const lengths=tracks.some(track=>partLen(track)!==16);
-      row(spec.parts.map(({track,label})=>btn('part'+track,lengths?label+' / '+partLen(track):label,()=>{
+      row(spec.parts.map(({track,label})=>partButton('part'+track,track,lengths?label+' '+partLen(track):label,()=>{
         disarm(); expanded=t!==track||!expanded||panel==='tx'; t=track; panel='';surface.closePicker();pin();
-      },expanded&&t===track,false,{icon:track?'piano':'mDRUMS',font:lengths?'small':'ui',
+      },expanded&&t===track,{icon:lengths?null:track?'piano':'mDRUMS',
         tip:label+', '+partLen(track)+' steps'})));
       if (expanded) {
-        const actions=[btn('mangles','Mangles '+pattern().mangles.length,()=>{panel=panel==='mg'?'':'mg';surface.closePicker();},panel==='mg',false,{icon:'pMangle',font:'small'}),
-          btn('transition','Transition',()=>{panel='tx';expanded=false;disarm();surface.closePicker();surface.reveal('transition');},false,false,{icon:'right',font:'small'})];
+        const actions=[btn('mangles','Mangles '+pattern().mangles.length,()=>{panel=panel==='mg'?'':'mg';surface.closePicker();},panel==='mg',false,{icon:'pMangle',font:'small',help:'Transform this pattern as it plays. The steps stay editable.'}),
+          btn('transition','Transition',()=>{panel='tx';expanded=false;disarm();surface.closePicker();surface.reveal('transition');},false,false,{icon:'shCurve',font:'small',help:'Change how this section leads into the next'})];
         actions.unshift(btn('copyPart','Copy from',()=>{
           readId++; disarm(); surface.closePicker(); message='';
           if (panel==='sources') panel='';
@@ -1111,12 +1181,12 @@ window.studioReady=(async () => {
         if (panel==='tx') transitions(k);
       }
       sectionLength(k,part);
-      row([btn('earlier','Earlier',()=>{C.exec('section.move',{k,to:k-1});focusSection();},null,!k),
-        btn('later','Later',()=>{C.exec('section.move',{k,to:k+1});focusSection();},null,k===parts.length-1),
-        btn('remove','Remove',remove,null,parts.length===1)]);
+      if (parts.length>1) row([btn('earlier','Earlier',()=>{C.exec('section.move',{k,to:k-1});focusSection();},null,!k,{icon:'left'}),
+        btn('later','Later',()=>{C.exec('section.move',{k,to:k+1});focusSection();},null,k===parts.length-1,{icon:'right'}),
+        btn('remove','Remove',remove,null,false,{icon:'trash'})]);
     });
     text(storage?'Draft on this device':preview?'Preview / Save to keep':'Use Save to keep edits');
-    row([btn('fresh','New',()=>reset()),btn('full','Full editor',full)]);
+    row([btn('full','Full editor',full,null,false,{icon:'right'})]);
   }
   let last,wasTools=false;
   function tick() {
@@ -1129,7 +1199,7 @@ window.studioReady=(async () => {
       last=now; dirty=true;
       if (held) write(held.key,held.v);
     }
-    if (dirty) { dirty=false; surface.draw(transport,song,sectionControls); remember(); }
+    if (dirty) { dirty=false; surface.draw(transport,song); remember(); }
     requestAnimationFrame(tick);
   }
   surface.mount();

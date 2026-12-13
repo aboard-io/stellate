@@ -537,6 +537,7 @@ interface S88ChordsApi {
   rootPc(ch: ChordLike, s: KeyScale): number;
   /** the quality the degree has in the key */
   diatonic(deg: string, s: KeyScale): string;
+  scaleTriads(s:KeyScale):{root:string,q:string}[];
   name(ch: ChordLike, s?: KeyScale): string;
   /** the notes of a chord (MIDI) near `near`, voice-led */
   spell(ch: ChordLike, s: KeyScale, near?: number): number[];

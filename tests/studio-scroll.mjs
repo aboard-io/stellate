@@ -65,7 +65,7 @@ try {
   assert.equal(await p.evaluate(()=>S88C.ctx().tr.patch.cut),64);
   assert(await p.locator('#acid header #song').evaluate(el=>el.getBoundingClientRect().top>=0 && el.getBoundingClientRect().bottom<=innerHeight));
   await tap('song');
-  await visible(end);await inHeader('blank');await inHeader('copy');
+  await visible(end);await visible('blank');await visible('copy');await inHeader('song');
   assert.equal(await selected(),end);
   assert.equal(await p.locator('#cut').count(),0);
   await p.locator('#open').tap();

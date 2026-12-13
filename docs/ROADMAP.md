@@ -28,6 +28,8 @@ The [SPL icon picker](../ui/spl/studios/README.md) groups the six studio drawing
 
 [Acid](../ui/spl/studios/acid.spl) runs from one SPL file on the phone and in the desktop web player. [Studio authoring](../ui/spl/studios/README.md) covers the first layout.
 
+[Acid controls](../tests/acid-controls.mjs) cover pitch stripes, restoring rests, mute and solo, the filter and volume envelopes, and recording filter depth. [Chord checks](../tests/acid-chords.mjs) exercise in-key triads and the full root picker.
+
 [Pulse](../ui/spl/studios/pulse.spl) uses the same player with a single drum part. Its SPL file declares the hit, accent, velocity and swing controls. [Studio tests](../tests/studio-app.mjs) exercise menu launch and Script preview. [Phone tests](../tests/pulse-phone.mjs) cover standalone editing and draft isolation.
 
 [Section lengths](IPHONE.md#make-a-loop-in-acid) show how many times each part fits and where it stops. Acid and Pulse define the bar and step choices in SPL. [Length checks](../tests/studio-lengths.mjs) cover partial loops, alignment, undo and returning to the selected instrument.

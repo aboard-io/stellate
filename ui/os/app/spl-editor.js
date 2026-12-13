@@ -397,7 +397,7 @@ function callHint(src,caret,mode) {
   if (control && (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text'))) {
     const {name,rule,word,choices}=control;
     if (rule.fn==='manglebutton' && choices.includes(word)) return word+'   '+C.tipOf('mangle.add',{type:word});
-    if (name==='sliders' && choices.includes(word)) return word+'   '+C.tipOf('patch.value',{key:word})+(rule.fn==='takebar'?'   Record per section':'   Whole song');
+    if (name==='sliders' && choices.includes(word)) return word+'   '+C.tipOf('patch.value',{key:word})+(rule.fn==='takebar'?'   Record per section':'   This track across sections');
     if (name==='pads' && choices.includes(word)) {
       const pad=A.studioPad(parsed,Number(word));
       if (pad) return 'Pad '+word+'   '+pad.name;

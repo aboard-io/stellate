@@ -178,7 +178,7 @@ window.studioReady=(async()=>{
     history=copies;
     const state=[A.playing(),copies,...M.looper.loops.flatMap(l=>[l.state,l.pend,l.steps,Math.floor(l.pos*68),l.level,l.passFull])].join('/');
     if (state!==last) {last=state;dirty=true;}
-    if (dirty) {dirty=false;surface.draw(header,body,()=>{});}
+    if (dirty) {dirty=false;surface.draw(header,body);}
     requestAnimationFrame(tick);
   }
   tick();

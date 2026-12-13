@@ -53,11 +53,15 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     }
     if (el.parentNode!==parent) parent.append(el);
     seen.add(id);
-    el.setAttribute('aria-label',o.tip||o.label);
+    const label=o.tip||o.label;
+    el.setAttribute('aria-label',label);
+    const title=o.help||label;
+    if (el.title!==title) el.title=title;
     const geometry='left:'+x/W*100+'%;width:'+w/W*100+'%;top:'+yy*scale+'px;height:'+h*scale+'px';
     if (el.geometry!==geometry) { el.style.cssText=geometry; el.geometry=geometry; }
     if (o.get) {
-      for (const [k,v] of Object.entries({min:o.min,max:o.max,now:o.get()})) el.setAttribute('aria-value'+k,v);
+      const value=o.accessible||o;
+      for (const [k,v] of Object.entries({min:value.min,max:value.max,now:value.get()})) el.setAttribute('aria-value'+k,v);
       if (o.locked) el.setAttribute('aria-readonly','true');
       else el.removeAttribute('aria-readonly');
       if (o.valueText) el.setAttribute('aria-valuetext',o.valueText);
@@ -65,7 +69,9 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       el.onkeydown=e=>{
         if (!/^Arrow/.test(e.key)) return;
         e.preventDefault();
-        K.hits.find(r=>r.id===id)?.set?.(o.get()+(/Right|Up/.test(e.key)?1:-1));
+        const next=value.get()+(/Right|Up/.test(e.key)?1:-1);
+        if (o.accessible) value.set(K.clamp(next,value.min,value.max));
+        else K.hits.find(r=>r.id===id)?.set?.(next);
         endGesture(); invalidate();
       };
     } else {
@@ -103,7 +109,9 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   function row(items,h=34) {
     const cols=K.cols(5,W-10,items.map(o=>o.width||'*'),3);
     items.forEach((o,i)=>{
-      const [x,w]=cols[i];
+      const [x,cell]=cols[i];
+      // A split button has one footprint and two independent tab stops.
+      const w=o.side?cell-35:cell;
       if (o.take) takeBar(o,x,w,h);
       else if (o.recording) K.bar(o.id,x,y,w,h,{step:1,touch:true,...o});
       else if (o.get) K.slider(o.id,x,y,w,h,{inside:true,step:1,touch:true,...o});
@@ -126,6 +134,11 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
         G.fill(x+4,y+h-7,Math.max(1,Math.round((w-8)*K.clamp(o.progress,0,1))),4,o.recordingLoop?'rec':'amber');
       }
       mirror(o.id,x,w,h,o);
+      if (o.side) {
+        const side=o.side;
+        K.button(side.id,x+w,y,35,h,{iconSize:12,...side});
+        mirror(side.id,x+w,35,h,side);
+      }
       if (o.selected) K.selFrame(x,y,w,h);
     });
     y+=h+4;
@@ -133,11 +146,20 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   // The selected section stays in the middle of a moving five-button
   // window. The play marker belongs to the sounding section, even mid-cue.
   function sectionBar(count,current,playing,choose,add,copy) {
+    if (count===1) {
+      // The only section is already visible. Share its row with Add and Copy.
+      for (const [i,o] of [add,copy].entries()) {
+        const x=216+i*51;
+        K.button(o.id,x,y-44,48,40,{...o,label:'',iconSize:24});
+        mirror(o.id,x,48,40,o,y-44);
+      }
+      return;
+    }
     const first=Math.max(0,Math.min(current-2,count-5));
     const tabs=Array.from({length:Math.min(5,count)},(_,slot)=>{
       const i=first+slot;
-      return btn('jump'+i,count===1?'Section 1':String(i+1),()=>choose(i),current===i,false,{
-        tip:'Section '+(i+1)+(playing===i?', playing':'')
+      return btn('jump'+i,String(i+1),()=>choose(i),current===i,false,{
+        tip:'Section '+(i+1)+(playing===i?', playing':'')+(current===i?', show section controls':'')
       });
     });
     const wide=count<=2;
@@ -185,11 +207,17 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       icon:complete?'studyNext':'studyLeave',tip:complete?label:'Skip lesson and keep edits'})],42);
   }
   function bar(id,label,cmd,args={},extra={}) {
-    return {id,label,...C.range(cmd,args),get:()=>C.getValue(cmd,args),set:value=>C.exec(cmd,{...args,value}),...extra};
+    return {id,label,help:C.tipOf(cmd,args)||label,...C.range(cmd,args),get:()=>C.getValue(cmd,args),set:value=>C.exec(cmd,{...args,value}),...extra};
   }
   function picker(id,label,values,chosen,set,n=4) {
-    row([btn(id,label,()=>choice=choice===id?'':id,choice===id)]);
-    if (choice===id) grid(values.map((v,i)=>btn(id+i,v,()=>{set(i);choice='';},chosen===i)),n);
+    pickers([{id,label,values,chosen,set,n}]);
+  }
+  function pickers(items) {
+    row(items.map(({id,label,options})=>btn(id,label,()=>togglePicker(id),choice===id,false,options)));
+    const active=items.find(o=>o.id===choice);
+    if (!active) return;
+    const {id,values,chosen,set,n}=active;
+    grid(values.map((v,i)=>btn(id+i,v,()=>{set(i);choice='';},chosen===i)),n);
   }
   function sectionLength(number,bars,presets,set) {
     const id='sectionBars', open=choice===id;
@@ -268,9 +296,9 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     }),8,37);
   }
   // The same pattern miniature opens a section or imports its patterns.
-  function section(id,label,click,active,parts,pos,transition,disabled=false,detail='') {
-    const top=y, w=142, tip=label+(detail?', '+detail:'')+(transition?' / '+transition:'');
-    mirror(id,5,W-10,40,{label,tip,click,on:active,disabled},top);
+  function section(id,label,click,active,parts,pos,transition,disabled=false,detail='',compact=false) {
+    const top=y, w=compact?100:142, plot=compact?104:160, tip=label+(detail?', '+detail:'')+(transition?' / '+transition:'');
+    mirror(id,5,w+4+plot,40,{label,tip,click,on:active,disabled},top);
     y+=44;
     if (top+40<offset || top>offset+G.H) return;
     K.button(id,5,top,w,40,{label:'',click,on:active,disabled,tip});
@@ -279,9 +307,9 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     K.elide(id+'.title',28,top+(detail?13:20),w-28,label,ink,'ui');
     if (detail) K.elide(id+'.detail',28,top+28,w-28,detail,ink,'small');
     const x=w+9;
-    G.well(x,top,160,40,'well');
+    G.well(x,top,plot,40,'well');
     parts.forEach(({track,notes,len,partLength,padSteps,tick},r)=>{
-      const lane=36/parts.length, y0=top+2+r*lane, dx=158/len;
+      const lane=36/parts.length, y0=top+2+r*lane, dx=(plot-2)/len;
       const edge=i=>x+1+Math.round(i*dx);
       for (let i=0;i<len;i+=8) G.fill(edge(i),y0,edge(Math.min(i+4,len))-edge(i),lane,'desk2');
       for (const note of notes) {
@@ -304,7 +332,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
         if (tick!=null) G.fill(edge(tick%n),yy,3,3,'white');
       }
     });
-    if (transition) G.icon('right',x+147,top+1,'amber',null,12);
+    if (transition) G.icon('right',x+plot-13,top+1,'amber',null,12);
   }
   // One key per pitch class. The stepped white-key hits use the same
   // geometry as the note keyboard, with separate ids for changing a root.
@@ -333,7 +361,41 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     });
     y+=h+4;
   }
+  // Both halves of a stepped white key use the same pitch bands as
+  // the adjacent black keys. The wide ends are the main white targets.
+  function pitchBands(t,selected,press,playing) {
+    const live=new Set(M.status?.heldNotes?.[t]||[]), chord=new Set(playing.map(o=>o.pc));
+    const height=300;
+    K.keyboard(5,y,W-10,height,{
+      base:24,nWhite:8,track:t,octaves:false,blackFraction:0.5,
+      offScale:()=>false,down:()=>false,guide:()=>{},
+      keyHit(key,x,yy,w,h,base) {
+        const narrow=key.endsWith('.u'), black=!narrow && yy===y;
+        for (let i=0;i<5;i++) {
+          const n=base+12*(4-i), on=live.has(n), name=M.noteName(n);
+          const id='k'+n+(base===36 && n!==84?'.end':'')+(narrow?'.u':'');
+          const top=yy+i*h/5, bh=h/5, ink=on?'white':black?'g11':'ink';
+          const scale=M.inScale(n,{key:M.song.key,scale:M.song.scale});
+          G.fill(x,top,w,bh,on?'select':black?'ink':'paper');
+          G.fill(x,top+bh-1,w,1,black?'g4':'g10');
+          if (n===selected) G.frame(x+1,top+1,w-2,bh-3,'amber',2);
+          if (narrow) {
+            K.label(id+'.octave',x,top+bh/2,w,String(Math.floor(n/12)-1),on?'white':'g7','small','center');
+          } else {
+            K.label(id+'.label',x,top+bh/2-1,w,name,ink,'small','center');
+            if (scale || chord.has(n%12)) G.fill(x+w/2-4,top+bh-7,8,3,chord.has(n%12)?'plus':on?'white':'select');
+          }
+          const tip=name+(chord.has(n%12)?', current chord tone':'');
+          const button=btn(id,tip,()=>press(n),on,false,{help:'Set step to '+tip});
+          K.region(x,top,w,bh,{id,tip,cmd:'step.pitch',click:button.click});
+          mirror(id,x,w,bh,button,top);
+        }
+      }
+    });
+    y+=height+4;
+  }
   function keyboard(t,base,selected,press,playing=[],hold) {
+      if (!hold) return pitchBands(t,selected,press,playing);
       const active=new Set(playing.map(tone=>tone.pc));
       const live=M.status?.heldNotes?.[t]||[];
       const down=n=>live.some(p=>p>=base&&p<=base+12?p===n:p%12===n%12&&n<base+12);
@@ -355,7 +417,20 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       });
       y+=104;
   }
-  function draw(transport,song,sections) {
+  function envelope(id,where,e) {
+    K.envelopeGraph(5,y,W-10,46,e);
+    y+=50;
+    // A square law gives short plucks room without losing the long tail.
+    const controls=Object.entries({a:'Attack',d:'Decay',s:'Sustain',r:'Release'}).map(([key,label])=>{
+      const args={where,k:0,key}, b=bar(id+key,label,'env.value',args);
+      if (key==='s') return {...b,fmt:C.fmt.pct};
+      const time=v=>Math.max(b.min,Math.round(v*v/b.max));
+      return {...b,min:0,get:()=>Math.sqrt(b.get()*b.max),set:v=>b.set(time(v)),
+        fmt:v=>C.fmt.ms(time(v)),valueText:C.fmt.ms(b.get()),accessible:b};
+    });
+    grid(controls,2,38);
+  }
+  function draw(transport,song) {
     // Keep the backing store one screen tall, even with 64 sections and
     // a long list of saved songs. Hits remain in document coordinates.
     scale=root.clientWidth/W;
@@ -371,7 +446,6 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       row([btn('cancel','Cancel',()=>question.answer(false)),btn('confirm',question.action,()=>question.answer(true))]);
     } else {
       transport();
-      if (height>=450) sections();
       const dialog=window.frameElement?.closest('dialog.studio-preview');
       if (dialog && dialog.tagName==='DIALOG') row([btn('closeStudio','Close studio',()=>/** @type {HTMLDialogElement} */ (dialog).close())],30);
     }
@@ -386,7 +460,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     G.fill(0,0,W,G.H,'desk');
     G.begin(offset);
     if (!question) {
-      song(height<450 ? sections : null);
+      song();
       body.style.height=Math.max(root.clientHeight,y*scale)+'px';
     }
     for (const [pointer,key] of held) if (!seen.has(key.id)) release(pointer);
@@ -448,7 +522,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     root.addEventListener('scroll',invalidate,{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
-  return {root,draw,mount,ask,lessonProgress,lessonFooter,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,picker,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
+  return {root,draw,mount,ask,envelope,lessonProgress,lessonFooter,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,picker,pickers,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
 };
 })();

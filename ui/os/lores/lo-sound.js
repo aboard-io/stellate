@@ -56,8 +56,7 @@ const envRows = (where, k, e) => {
   const seg = where === 'op' || where === 'menv', A = window.S88App, ps = A.msegPts(/** @type {Env} */ (e)), a = { where, k };
   if (seg && ps.length) return msegRows(a, /** @type {Env} */ (e), ps);
   return /** @type {LoRow[]} */ ([
-    { h: 34, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => { G.well(x, y, w, h, 'well'); const tot = (e.a || 0) + (e.d || 0) + (e.r || 0) + 300, sx = (/** @type {number} */ v) => Math.round(x + 2 + v / tot * (w - 5)), top = y + 3, bot = y + h - 3, sy = Math.round(bot - (bot - top) * (e.s || 0) / 100);
-      const pts = [[x + 2, bot], [sx(e.a || 0), top], [sx((e.a || 0) + (e.d || 0)), sy], [sx((e.a || 0) + (e.d || 0) + 300), sy], [sx(tot), bot]]; G.alpha(0.45); G.fillPoly(pts, 't3'); G.alpha(1); G.poly(pts, 'wellHi', 1); } },
+    { h: 34, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => K.envelopeGraph(x,y,w,h,e) },
     { row: ['a', 'd'].map(key => ({ bar: 'env.value', args: { where, k, key }, label: { a: 'ATTACK', d: 'DECAY' }[key], col: 't3', o: { fmt: SL().ENVF[key][4] } })) },
     { row: ['s', 'r'].map(key => ({ bar: 'env.value', args: { where, k, key }, label: { s: 'SUSTAIN', r: 'RELEASE' }[key], col: 't3', o: { fmt: SL().ENVF[key][4] } })) },
   ]).concat(seg ? [{ row: [B('env.mseg', a, 'MSEG', null, { col: 'select' })] }] : []);

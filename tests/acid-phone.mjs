@@ -41,12 +41,12 @@ try {
   await tap('part2');
   assert.deepEqual(await notes(),[]);
   const slider=(id,attr='label')=>p.locator('#'+id).getAttribute('aria-'+attr);
-  assert.equal(await slider('cut'),'Cutoff / Whole song');
+  assert.equal(await slider('cut'),'Cutoff');
   await tap('record');
   assert.equal(await slider('cut'),'Cutoff / Section 1');
-  assert.equal(await slider('drive'),'Drive / Whole song');
+  assert.equal(await slider('drive'),'Drive');
   await wait(()=>S88App.playStep(2)!=null);
-  const toolbarVisible=()=>p.evaluate(()=>['blank','copy','jump0'].every(id=>{
+  const toolbarVisible=()=>p.evaluate(()=>['song','play','undo'].every(id=>{
     const rect=document.getElementById(id).getBoundingClientRect();
     return rect.top>=0 && rect.bottom<=innerHeight && document.elementFromPoint(rect.x+8,rect.y+8).id===id;
   }));
@@ -69,7 +69,7 @@ try {
   await tap('undo');assert.deepEqual(await lanes(),[]);
   await tap('redo');assert.equal((await lanes()).length,2);
   await tap('erase');assert.deepEqual(await lanes(),[]);
-  assert.equal(await slider('res'),'Resonance / Whole song');
+  assert.equal(await slider('res'),'Resonance');
   assert.equal(await slider('res','valuetext'),null);
   assert.equal(await slider('res','readonly'),null);
   await tap('undo');
@@ -197,7 +197,7 @@ try {
   }
   await p.setViewportSize({width:320,height:568});
   assert(await p.evaluate(()=>{const r=document.querySelector('#acid');return r.scrollWidth<=r.clientWidth;}));
-  await tap('fresh');await tap('confirm');await wait(()=>S88.song.sections.length===1);
+  await tap('open');await tap('fresh');await tap('confirm');await wait(()=>S88.song.sections.length===1);
   // A saved part can go into the other 303, even with only one section.
   const freshTempo=await p.evaluate(()=>S88.song.bpm);
   await tap('part2'); await tap('copyPart'); await tap('savedParts'); await tap('file0');

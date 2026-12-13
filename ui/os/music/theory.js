@@ -64,6 +64,24 @@ H.rootPc = (ch, s) => {
 };
 // the quality the degree has in the key, for a new chord on it
 H.diatonic = (deg, s) => { const sc = SCALE(s), d = Math.max(0, H.DEGREES.indexOf(String(deg).toUpperCase())), third = (sc[(d + 2) % 7] - sc[d] + 12) % 12, fifth = (sc[(d + 4) % 7] - sc[d] + 12) % 12; return fifth === 6 ? 'DIM' : fifth === 8 ? 'AUG' : third === 3 ? 'MIN' : 'MAJ'; };
+// A chord button must promise only pitches the selected scale contains.
+// Roman degrees in the engine use major for non-seven-note scales, so
+// look up the actual collection and keep the chosen root explicit.
+H.scaleTriads = s => {
+  const key=s.key??0, steps=M.SCALES?.[s.scale||'MAJOR'];
+  if (!steps) return [];
+  const signature=H.fifths(s).pairs[0];
+  return steps.flatMap((step,i)=>{
+    const pc=(key+step)%12;
+    const root=signature.notes[signature.pitches.indexOf(pc)] || H.ROOTS[pc];
+    const fits=['MAJ','MIN','DIM','AUG'].filter(q=>
+      (M.CHORD_TONES?.[q] || H.intervals(q)).every(n=>steps.includes((step+n)%12)));
+    if (steps.length!==7) return fits.map(q=>({root,q}));
+    const preferred=H.diatonic(H.DEGREES[i],s);
+    if (!fits.length) return [];
+    return [{root,q:fits.includes(preferred)?preferred:fits[0]}];
+  });
+};
 H.name = (ch, s) => { const r = ch.root ? ch.root : (ch.deg || 'I'), q = ch.q || 'MAJ'; const qs = /** @type {Record<string, string>} */ ({ MAJ: '', MIN: 'm', M7: 'm7', M7B5: 'm7b5', MAJ7: 'maj7', DIM: 'dim', AUG: '+', M6: 'm6', MIN9: 'm9', ADD9: 'add9' })[q]; return r + (qs != null ? qs : q.toLowerCase()) + (ch.inv ? ' /' + ch.inv : '') + (ch.bass ? '/' + ch.bass : ''); };
 // the notes of a chord (MIDI), near `near` (the middle of the last chord), voice-led: each tone the octave closest
 H.spell = (ch, s, near = 60) => {

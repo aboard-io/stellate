@@ -563,6 +563,7 @@ interface ClipSys { write?(s: string): void | Promise<unknown>; read?(): string 
 /** the editing commands */
 type EditCmd = 'selectAll' | 'cut' | 'copy' | 'paste' | 'undo' | 'redo' | 'left' | 'right';
 interface StudioSurface {
+  envelope(id:string,where:string,e:Env):void;
   lessonFooter(feedback:string,complete:boolean,last:boolean,advance:()=>void):void;
   lessonProgress(title:string,step:number,count:number,complete:boolean,feedback:string):void;
   reveal(id:string):void;
@@ -572,7 +573,7 @@ interface StudioSurface {
   loopLength(o:{id:string,name:string,unit:string,steps:number,linked:boolean,link:string,parent:string,set:(value:number)=>void,initial?:number}):void;
   drumPads(pads:{pad:number,label:string,length:number,off:boolean,status:string,icon:string|null}[],pad:number,notes:Note[],pos:number|null,press:(pad:number)=>void):void;
   steps(o:{len:number,onlyHits?:boolean,noteAt:(i:number)=>Note|undefined,padLabel:string,selected:number,pos:number|null,press:(i:number)=>void}):void;
-  section(id:string,label:string,click:()=>void,active:boolean,parts:{track:number,notes:Note[],len:number,partLength:number,padSteps?:number[],tick?:number|null}[],pos:Int32Array|null,transition?:string,disabled?:boolean,detail?:string):void;
+  section(id:string,label:string,click:()=>void,active:boolean,parts:{track:number,notes:Note[],len:number,partLength:number,padSteps?:number[],tick?:number|null}[],pos:Int32Array|null,transition?:string,disabled?:boolean,detail?:string,compact?:boolean):void;
   root:HTMLElement;
   draw(header:()=>void,content:()=>void):void;
   mount():void;
@@ -582,6 +583,7 @@ interface StudioSurface {
   text(label:string,col?:string):void;
   btn(id:string,label:string,click:()=>void,on?:boolean,disabled?:boolean,extra?:object):object;
   bar(id:string,label:string,cmd:string,args?:object,extra?:object):object;
+  pickers(items:{id:string,label:string,values:string[],chosen:number,set:(value:number)=>void,n:number,options?:object}[]):void;
   picker(id:string,label:string,values:string[],chosen:number,set:(value:number)=>void,n?:number):void;
   chordKeyboard(tones:ReturnType<S88Model['chordKeys']>,press:(pc:number)=>void,playing?:ReturnType<S88Model['chordKeys']>):void;
   keyboard(track:number,base:number,selected:number|undefined,press:(n:number)=>void,playing?:ReturnType<S88Model['chordKeys']>,hold?:(n:number)=>()=>void):void;
@@ -591,6 +593,7 @@ interface StudioSurface {
   closePicker():void;
 }
 interface S88KitApi {
+  envelopeGraph(x:number,y:number,w:number,h:number,e:Partial<Env>):void;
   edgeStep(left:number,right:number,margin?:number):-1|0|1;
   laneCursor(x:number,y:number,stepWidth:number,h:number,step:number|null):void;
   loopRuler(id:string,x:number,y:number,w:number,ruler:LoopRuler):void;
@@ -598,7 +601,7 @@ interface S88KitApi {
   studioStyles():Promise<unknown>;
   studio(slug:string,title:string,invalidate:()=>void,endGesture:()=>void,stepLengths?:number[]):StudioSurface;
   keyboard(x:number,y:number,w:number,h:number,options:{
-    base:number,nWhite:number,track:number,octaves?:boolean,down:(n:number)=>boolean,
+    base:number,nWhite:number,track:number,octaves?:boolean,blackFraction?:number,down:(n:number)=>boolean,
     guide:(n:number,cx:number,black:boolean)=>void,
     keyHit:(id:string,x:number,y:number,w:number,h:number,n:number,vy?:number,vh?:number,key?:string)=>void,
     zones?:(n:number)=>{t:number}[],offScale:(n:number)=>boolean,

@@ -64,7 +64,7 @@ try {
   await tap('jump1');
   await tap('save');
   await p.waitForFunction(()=>document.querySelector('#pulse').getAttribute('aria-description')==='PULSE in Files');
-  await tap('fresh');await tap('confirm');
+  await tap('open');await tap('fresh');await tap('confirm');
   await tap('play');await p.waitForFunction(()=>S88App.playing());
   await tap('copyPart');await tap('file0');
   assert(await p.locator('#from1').isDisabled());
