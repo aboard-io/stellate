@@ -640,6 +640,34 @@ module.exports = (H, assert) => {
       });
     } finally { LO.grid=null; vid.stopPreview(); V.setSong(saved); U.vid=ui; H.frames(2); }
   };
+  T['lo-res: Scenes keeps take numbers visible and separates preview from direct placement'] = async () => {
+    const vid=V.vid, saved=V.clone(M.song), ui={...vid.ui()}, grid=LO.grid;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load();
+      for(let i=1;i<=8;i++) C.exec('vid.capture',{ch:1,name:'SUNSET ON THE COAST '+i});
+      C.exec('vid.scrub',{step:48});
+      const before=V.clone(M.song);
+      await lores(async()=>{
+        LO.go('vid'); view('vid','sequence');
+        for(const w of LO.WIDTHS) {
+          LO.grid={w,h:200,d:2}; H.frames(2);
+          tapId('lo.seq.new');
+          assert.strictEqual(LO.sheetDef(U.lo.sheet).per,2);
+          assert.strictEqual(hit('lo.sh.7').cmd,'vid.previewLoop');
+          tapId('lo.sh.x'); tapId('lo.seq.scene');
+          G.texts=[]; G.clips=[]; H.frames(1);
+          const texts=G.texts; G.texts=null;
+          assert.deepStrictEqual(K.textCheck(texts,K.hits),[]);
+          for(let i=1;i<=8;i++) assert(texts.some(t=>t.s.endsWith('COAST '+i)),w+' shows take '+i);
+          assert.strictEqual(hit('lo.sh.7').cmd,'vid.place');
+          assert.deepStrictEqual(hit('lo.sh.7').args,{ch:1,bar:3,generator:7});
+          tapId('lo.sh.x');
+        }
+        assert.deepStrictEqual(M.song,before);
+      });
+    } finally { G.texts=null; LO.grid=grid; V.setSong(saved); H.U.vid=ui; H.frames(2); }
+  };
   T['lo-res: VID previews a saved scene before placing it by touch'] = async () => {
     const vid=V.vid, saved=V.clone(M.song), ui={...vid.ui()};
     try {

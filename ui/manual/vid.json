@@ -6,13 +6,13 @@
     "In Sequence, choose layer 1 and click the first bar. Choose New Paint. If you already have scenes, open Scene at Bar 1 to find New Paint. Draw a mark on the left of the canvas. Choose Try in Sequence. Watch it alone, then choose In Mix. Place Scene starts the clip.",
     "To keep working, open SCENES and look under RESUME EDITING. PAINT, MOTION and 3D take you back to the editor. Stop playback and look under PREVIEW A SCENE. A painting shows its first frame. Motion and 3D show a pose a quarter of the way through. Pick a picture to watch it move.",
     "Click bar 3 on the ruler. Pick the painting beneath Try a Scene, then choose Place Scene. If you have more than six pictures, All Scenes shows the rest. Select that clip and choose MANGLE, then MIRROR and APPLY. Drag across bar 3 on the ruler. Does the jump feel like an answer to the first picture? Change CUT to DISSOLVE and watch the two overlap.",
-    "On touch, choose a layer and tap a bar. Tap + for Paint, Motion or 3D. Draw a mark or add a shape, then tap Try Clip. Place Scene starts a clip there. Tap LEN to type its length in bars, or drag to move the cut. OPEN means it plays on. Use the three dots for clip details."
+    "On touch, choose a layer and tap a bar. Tap Scenes for Paint, Motion or 3D. Draw a mark or add a shape, then tap Try Clip. Place Scene starts a clip there. Tap LEN to type its length in bars, or drag to move the cut. OPEN means it plays on. Use the three dots for clip details."
   ],
   "areas": [
     {
       "name": "PLACE A SCENE",
       "where": "the buttons at the top right",
-      "text": "Stop playback. Open Scenes and pick a picture to watch it alone. On touch, tap + in Sequence. Choose a layer and tap or drag across the eight bars above the picture. The white outline runs to the next cut or the edge of the ruler. Tap Bar to reach another page. Tap the preview name to try another picture. Place Scene keeps your choice. Removing the last clip keeps the scene.",
+      "text": "Stop playback. In Sequence, open Scenes and choose a picture. Pick a layer and drag across the ruler. The white outline ends at the next cut or the edge of the ruler. Tap Bar to go further. Place Scene keeps your choice. On touch, the down arrow beside Scenes places a picture without a preview. Removing the last clip keeps the scene.",
       "cmds": ["vid.view", "vid.scenes", "vid.more", "vid.layer"]
     },
     {
@@ -29,19 +29,19 @@
     },
     {
       "name": "CHIP PICTURES",
-      "where": "Scenes or the + in Sequence",
+      "where": "Scenes in Sequence",
       "text": "Pick a layer and a bar, then open Petals. Turn Twist and watch the stripes bend. Switch Rings on. Does the flower seem to move towards you? Save Scene keeps this version. Choose In Video, then Place Scene to put it at the bar you picked. On touch, use Save and Video. Run changes the layer itself.",
       "cmds": ["spl.video"]
     },
     {
       "name": "NEW TITLE",
-      "where": "Scenes or the + in Sequence",
+      "where": "Scenes in Sequence",
       "text": "Type a heading. Use / to start the second line. Try Font and Look, then scroll down to choose how the letters arrive. Save keeps the title in Scenes. Choose In Video (Video on touch) to try it at the selected bar. Choose Place Scene to keep it there. Edit Scene changes the words on every linked clip. A font marked OUT appears as Sans until you insert the cartridge or disk.",
       "cmds": ["vid.title"]
     },
     {
       "name": "START WITH A MOVING PICTURE",
-      "where": "SCENES or the + in SEQUENCE",
+      "where": "Scenes in Sequence",
       "text": "Stop playback. Choose NEW BACKDROP. Watch the globe turn in THE NEWS. Choose TRY ANOTHER or tap the arrows on touch. Find SNOWFALL and place it at bar 1. At bar 3, place THE NEWS from NEW BACKDROP. Change CUT to DISSOLVE. How long should the snow hang in the air as the globe comes into view? Both pictures are now in SCENES.",
       "cmds": ["vid.backdrop"]
     },
@@ -297,7 +297,7 @@
     {
       "title": "Put words on the picture",
       "steps": [
-        "Put a moving picture on layer 2. In Scenes, choose New Title. On touch, tap + in Sequence first.",
+        "Put a moving picture on layer 2. In Scenes, choose New Title.",
         "Type EVENING/EDITION. Try Wide and News. Which face leaves more of the picture in view?",
         "Set Look to Neon. Choose Save, then In Video. Select layer 1 and bar 1. Turn on In Mix. Can you read both lines over the moving picture? Choose Place Scene.",
         "Place it again at bar 3. Select that clip and choose Make Independent, then Edit Scene.",

@@ -52,12 +52,14 @@ const chipPictures={label:'CHIP PICTURES',cmd:'lo.sheet',args:{kind:'chipPicture
 LO.SHEETS.chipPictures=()=>({title:'CHIP PICTURES',per:1,items:V.chipPictures()});
 LO.SHEETS.newPicture = () => {
   const items=/** @type {LoItem[]} */ (vid.newSceneMenu());
-  const saved=V.sceneItems(vid.previewScenes(M.song));
   const preview=C.can('vid.previewLoop',vid.backdrops[0].args);
   if (preview) items.push({...vid.backdrops[0],label:'NEW BACKDROP'});
   items.push(V.newTitle(),chipPictures);
-  if (saved.length && preview) items.push({head:'PREVIEW'},...saved);
-  return {title:'SCENES',per:1,items};
+  if (preview) {
+    const saved=V.sceneItems(vid.previewScenes(M.song));
+    if (saved.length) items.push({head:'TRY A SCENE'},...saved);
+  }
+  return {title:'SCENES',per:G.W>=300?2:1,items};
 };
 LO.SHEETS.sceneLinks = s => {
   const {ch=vid.ui().sel,k=vid.ui().cue}=s.args || {};
@@ -67,7 +69,7 @@ LO.SHEETS.placePicture = s => {
   const {ch=vid.ui().sel,bar=0}=s.args || {};
   const scenes=V.sceneItems(vid.sceneChoices(M.song,ch,bar));
   const items=scenes.length===1 ? [...LO.SHEETS.newPicture(s).items,...scenes] : scenes;
-  return {title:'LAYER '+(ch+1)+'   BAR '+(bar+1),per:1,items};
+  return {title:'PLACE   LAYER '+(ch+1)+'   BAR '+(bar+1),per:G.W>=300?2:1,items};
 };
 LO.SHEETS.videoScenes = s => {
   const q=s.k==null ? null : vid.cues(M.song)[s.k];
@@ -433,11 +435,14 @@ function sequence(b) {
   const sceneW=w-(linked?56:28);
   if (linked) LO.btn('lo.seq.links',x+w-54,y+28,26,26,{cmd:'lo.sheet',args:{kind:'sceneLinks',args:{ch,k:entrance}},
     label:'',icon:'link',tip:'Find every clip that uses this scene',leads:['vid.findClip']});
-  LO.btn('lo.seq.scene',x,y+28,sceneW,26,exit?
-    {cmd:'lo.view',args:{page:'vid',v:'cues'},label:'EXIT HERE',click:details}:
-    {cmd:'lo.sheet',args:{kind:'placePicture',args:{ch,bar}},icon:here?scene?.icon||'pVid':'caret',
-      label:here || (active && scene)?G.fit(label,sceneW-26,'small'):q?.bar===bar?'REPLACE EXIT':'PLACE SCENE',primary:true,tip:'Pick a scene for bar '+(bar+1)});
-  LO.btn('lo.seq.new',x+w-26,y+28,26,26,{cmd:'lo.sheet',args:{kind:'newPicture'},label:'',icon:'plus',tip:'Create a scene or preview a saved picture'});
+  const named=here || (active && scene);
+  LO.btn('lo.seq.new',x,y+28,sceneW,26,{cmd:'lo.sheet',args:{kind:'newPicture'},primary:true,
+    label:named?G.fit('SCENES   '+label,sceneW-24,'small'):'SCENES',icon:scene?.icon || 'filmMotion',
+    tip:'Create a scene or try a saved picture at bar '+(bar+1)});
+  LO.btn('lo.seq.scene',x+w-26,y+28,26,26,exit?
+    {cmd:'lo.view',args:{page:'vid',v:'cues'},label:'',icon:'vidSplice',click:details,tip:'Edit the exit at bar '+(bar+1)}:
+    {cmd:'lo.sheet',args:{kind:'placePicture',args:{ch,bar}},icon:'vidPlace',label:'',
+      tip:'Place a scene at bar '+(bar+1)+' without previewing it',leads:['vid.place']});
   const half=Math.floor((w-30)/2);
   LO.btn('lo.seq.mangle',x,y+56,half,26,{cmd:'lo.sheet',args:{kind:'clipMangles',k},label:'MANGLE',icon:'vidMangle',
     disabled:!active || !C.can('vid.independent',{k}),tip:'Change only this clip'});

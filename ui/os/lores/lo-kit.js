@@ -327,6 +327,20 @@ LO.drawMenu = () => {
 // label where the whole one does not fit, a command's short one). A tap runs act, or
 // the command; o.after(): what follows a choice (a sheet closes). dbl: a double tap (two taps on the row, the first a
 // tap and not a flick: two quick flicks to scroll are not a double tap)
+// Two lines keep the take number visible on pictures with similar names.
+/** @param {string} name @param {number} room */
+function pictureLines(name,room) {
+  const words=G.wrap(name,room,'small');
+  if (words.length===2 && words.every(s=>G.tw(s,'small')<=room)) return words;
+  const chars=Array.from(name), mid=Math.ceil(chars.length/2);
+  const first=chars.slice(0,mid).join('').trimEnd();
+  let last=chars.slice(mid).join('').trimStart();
+  if (G.tw(last,'small')>room) {
+    while (last.length && G.tw('…'+last,'small')>room) last=last.slice(1);
+    last='…'+last;
+  }
+  return [first,last];
+}
 let lastTap = { id: '', t: 0 };
 LO.list = (id, r, items, o = {}) => {
   const per = o.per || (r.w >= 396 ? 3 : 2), RH = 26; // (two columns; three on a wide screen)
@@ -352,7 +366,12 @@ LO.list = (id, r, items, o = {}) => {
       // (the name first: the hint has what the name leaves, whole, or cut where four letters of it still show; else none)
       const room = a.w - (tx - x) - 6, lab = (it.short && G.tw(it.label || '', 'small') > room ? it.short() || it.label : it.label) || '', free = room - Math.ceil(G.tw(lab, 'small')) - 6, hn = it.hint ? Math.ceil(G.tw(it.hint, 'small')) + 4 : 0;
       const hw = !hn ? 0 : free >= hn ? hn : free >= Math.ceil(G.tw('MMMM…', 'small')) ? free : 0;
-      K.elide(rid + '.l', tx, yy + RH / 2, a.w - (tx - x) - hw - 6, lab, !ok ? 'g7' : on ? 'white' : 'ink', 'small');
+      const ink=!ok?'g7':on?'white':'ink';
+      if (it.thumbnail && G.tw(lab,'small')>room) {
+        const [top,bottom]=pictureLines(lab,room);
+        K.elide(rid+'.l',tx,yy+7,room,top,ink,'small');
+        K.elide(rid+'.l2',tx,yy+19,room,bottom,ink,'small');
+      } else K.elide(rid+'.l',tx,yy+RH/2,room-hw,lab,ink,'small');
       if (hw) K.elide(rid + '.h', x + a.w - hw - 4, yy + RH / 2, hw, it.hint || '', on ? 'white' : 'g6', 'small', 'right');
       K.region(x, yy, a.w - 1, RH, { id: rid, cursor: 'finger', cmd: it.cmd || 'list.choose', cmds: it.cmds, args: it.args, leads: it.leads, tip: it.tip || (it.cmd ? C.tipOf(it.cmd, it.args || {}) : it.label),
         click: (mx, my, d) => { if (d && d.moved) return; lastTap = { id: rid, t: K.now() }; if (!ok) { K.say((it.cmd && C.whyNot(it.cmd, it.args || {})) || 'Not here'); return; } if (o.after) o.after(it); if (it.act) it.act(); else if (it.cmd) C.exec(it.cmd, it.args || {}); },
