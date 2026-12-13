@@ -1,5 +1,4 @@
-// VID's TIMELINE (2026-12-12): the cues across the song's bars, a row a channel; a click in a row makes a cue there
-// (in where the channel is out, out where it is in) and picks it; a drag moves it; its settings beside the picture.
+// Sequence selection, preview, placement and edits on the song ruler.
 'use strict';
 module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, C = window.S88C, vid = window.S88App.vid;
@@ -336,23 +335,54 @@ module.exports = (H, assert) => {
       assert.strictEqual(JSON.stringify(M.song), song);
     } finally { ui.showMusic = false; ui.view = 0; }
   };
-  T['timeline: VID\'s TIMELINE draws the song\'s sections and a row a channel; a click makes a cue, a drag moves it, one undo each; the strip edits it'] = async () => {
-    const start = V.clone(M.song);
+  T['timeline: VID\'s TIMELINE draws the song\'s sections and a row a channel; a click selects, Wipe adds a cue, a drag moves it; the strip edits it'] = async () => {
+    const start=V.clone(M.song), saved={...vid.ui()};
     try {
-      H.page('vid'); C.exec('vid.view', { value: vid.VIEWS.indexOf('TIMELINE') }); H.frames(2);
+      H.page('vid'); C.exec('vid.view',{value:11}); C.exec('vid.scrub',{step:0}); C.exec('vid.timeZoom',{bars:8}); H.frames(2);
       for (const i of [0, 1, 2, 3]) assert(H.hit('vid.tl.row' + i), 'channel ' + (i + 1) + '\'s row');
       assert(H.texts.some(x => x.s === 'SECTIONS'), 'the sections over the rows');
       const n0 = vid.cues(M.song).length, row = H.hit('vid.tl.row2');
       H.click(row.x + 120, row.y + row.h / 2); H.frames(1);
-      const l = vid.cues(M.song); assert.strictEqual(l.length, n0 + 1, 'a click made a cue');
+      assert.strictEqual(vid.cues(M.song).length,n0,'clicking a layer only selects');
+      assert.strictEqual(vid.ui().sel,2);
+      H.clickId('vid.tl.add'); H.frames(2);
+      const l = vid.cues(M.song); assert.strictEqual(l.length,n0+1,'Wipe made a cue');
       const q = l[vid.ui().cue | 0]; assert(q && q.ch === 2 && q.do === 'WIPE OUT', 'on channel 3, out (it was in, with no cue): ' + JSON.stringify(q));
       const b0 = q.bar;
-      H.frames(1); H.drag(row.x + 120, row.y + row.h / 2, row.x + 220, row.y + row.h / 2);
+      H.frames(1);
+      const edge=row.x+b0*row.w/8;
+      H.drag(edge,row.y+row.h/2,edge+100,row.y+row.h/2);
       const q2 = vid.cues(M.song)[vid.ui().cue | 0]; assert(q2 && q2.bar > b0, 'dragged later: bar ' + (b0 + 1) + ' to ' + (q2 && q2.bar + 1));
       assert(H.hit('vid.tl.wipe') && H.hit('vid.tl.del'), 'its wipe and DELETE beside the picture');
       V.undo(); assert.strictEqual(vid.cues(M.song)[vid.ui().cue | 0].bar, b0, 'undo: back where it was made');
       assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'the song valid');
-    } finally { V.setSong(start); vid.ui().view = 0; H.frames(1); }
+    } finally { V.setSong(start); H.U.vid=saved; H.frames(1); }
+  };
+  T['timeline: selecting and scrubbing a clip never inserts a wipe or changes its length'] = async () => {
+    const start=V.clone(M.song), saved={...vid.ui()};
+    try {
+      await C.exec('song.init',{},{confirmed:true}); H.page('vid'); C.exec('vid.view',{value:11});
+      C.exec('vid.cueAdd',{ch:0,bar:1,do:'CUT IN'});
+      C.exec('vid.cueAdd',{ch:0,bar:4,do:'CUT OUT'});
+      C.exec('vid.cueAdd',{ch:0,bar:6,do:'CUT IN'});
+      C.exec('vid.scrub',{step:0}); C.exec('vid.timeZoom',{bars:8}); H.frames(2);
+      const before=V.clone(M.song), count=window.S88Doc.history.length;
+      const row=H.hit('vid.tl.row0'), x=n=>row.x+n*row.w/8, y=row.y+row.h/2;
+      H.click(x(2.5),y); H.frames(2);
+      assert.strictEqual(vid.ui().cue,0); assert.strictEqual(H.hit('vid.tl.length').get(),3);
+      assert.strictEqual(H.hit('vid.tl.add').args.do,'WIPE OUT');
+      H.drag(x(2.5),y,x(3.5),y); H.frames(2);
+      assert.strictEqual(vid.ui().cue,0); assert(Math.abs(vid.previewStep()-56)<=1);
+      H.click(x(5.5),y); H.frames(2);
+      assert.strictEqual(vid.ui().cue,-1); assert(!H.hit('vid.tl.length'));
+      assert.strictEqual(H.hit('vid.tl.add').args.do,'WIPE IN');
+      assert.strictEqual(H.hit('vid.tl.add').args.bar,5);
+      assert.strictEqual(window.S88Doc.history.length,count);
+      assert.deepStrictEqual(M.song,before);
+      H.clickId('vid.tl.add'); H.frames(2);
+      assert.strictEqual(vid.cues(M.song)[2].do,'WIPE IN');
+      V.undo(); assert.deepStrictEqual(M.song,before);
+    } finally { V.setSong(start); H.U.vid=saved; H.frames(2); }
   };
   T['timeline: layer eyes, solo, blend and opacity preserve clip edits and undo'] = async () => {
     const start=V.clone(M.song), old={...vid.ui()};
@@ -460,6 +490,11 @@ module.exports = (H, assert) => {
       const first=vid.rgba(); vid.pump(vid.loopPreview().since+500);
       assert.notDeepStrictEqual(first,vid.rgba());
       H.frames(1); assert(!H.hit('vid.tl.uses'));
+      const lane=H.hit('vid.tl.row1');
+      H.click(lane.x+lane.w*2.5/8,lane.y+lane.h/2); H.frames(2);
+      assert.deepStrictEqual(H.hit('vid.try.place').args,{generator:0,ch:1,bar:2});
+      assert(!H.hit('vid.tl.trim1.0.in'));
+      assert.deepStrictEqual(M.song,original);
       H.clickId('vid.tl.ch2'); H.frames(1);
       const r=H.hit('vid.tl.ruler'), x=r.x+r.w*3.25/8, y=r.y+5;
       H.down(x,y); H.up(x,y); H.frames(2);

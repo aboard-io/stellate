@@ -187,9 +187,15 @@
       "cmds": []
     },
     {
+      "name": "CHOOSE A BAR",
+      "where": "Sequence",
+      "text": "Click an empty stretch of a layer and choose Scene at Bar. With a scene in preview, click a layer at the bar you want. The white frame shows how far the picture will run. A red frame marks a wipe out. Pick another bar. Try In Mix, then Place Scene or Replace Clip. To wipe a layer off the screen, click inside a clip and choose Wipe Out at the bar shown. In a gap, use Wipe In.",
+      "cmds": ["vid.scrub", "vid.place", "vid.previewMix", "vid.cueAdd"]
+    },
+    {
       "name": "TRIM A CLIP",
       "where": "the SEQUENCE view",
-      "text": "Select a clip. BAR shows where it starts. Type 2 in LEN and the next cut moves two bars from the start. OPEN means the picture plays on. Give it a length to add a cut out. A wipe starts at the new cut and keeps its length in beats. Drag a dotted end to trim by eye or drag LEN for one bar at a time. Turn on MUSIC to see how the cut lines up with the notes.",
+      "text": "Click inside a clip to select it. Drag inside to preview. BAR shows where the clip starts. Type 2 in LEN and the next cut moves two bars from the start. OPEN means the picture plays on. Give it a length to add a cut out. A wipe starts at the new cut and keeps its length in beats. Drag a dotted end to trim by eye or drag LEN for one bar at a time. Turn on MUSIC to see how the cut lines up with the notes.",
       "cmds": ["vid.clipLength", "vid.showMusic", "vid.scrub", "vid.timeMenu", "vid.timeZoom"]
     },
     {

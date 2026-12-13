@@ -122,11 +122,8 @@ function draw(r) {
   }
 }
 // ======================================================================= TIMELINE (2026-12-12)
-// Paul: "The scenes, blocks, etc are confusing. I think we might need a video timeline." The film read as an editor
-// reads one: the song's bars across the page, its sections over them (a transition marked where one runs), and a row a
-// channel: where the channel is in the picture, each cue where it falls, a wipe drawn over its beats with its icon, a
-// cut as a line, WORDS as their text. A click in a row puts a cue there (in where the channel is out, out where it is
-// in) and picks it; a cue dragged moves along the bars; the picked cue's settings in the strip by the picture.
+// Sequence shows each layer against the song ruler. The clip body selects and
+// previews, the dotted edges trim, and the amber tab sets the overlap in beats.
 /** @param {Rect} c @param {Song} s */
 function timelineView(c, s) {
   const ui = vid.ui(), px = c.x + 8, py = c.y + 2, pw = 320, ph = Math.round(320 * vid.H / vid.W);
@@ -312,7 +309,7 @@ function timeline(x, y, w, h, s) {
   const end = trim?.end ?? Math.max(8, songEnd + (ui.scoreBars ? 8 : 0), ...cuesL.map(q => q.bar + (q.join?Math.max(2,q.beats/4):2)));
   const bars=ui.timeBars ?? ui.scoreBars;
   const bw = bars ? gw / bars : Math.max(6, gw / end), vis = gw / bw;
-  const b0 = ui.timelineStart = Host.clamp(ui.timelineStart || 0, 0, Math.max(0, end - vis)), bx = (/** @type {number} */ b) => gx + (b - b0) * bw, barAt = (/** @type {number} */ mx) => Math.max(0, Math.round((mx - gx) / bw + b0));
+  const b0 = ui.timelineStart = Host.clamp(ui.timelineStart || 0, 0, Math.max(0, end - vis)), bx = (/** @type {number} */ b) => gx + (b - b0) * bw;
   G.fill(x, y, w, h, 'g2'); G.frame(x - 1, y - 1, w + 2, h + 2, 'black');
   // the ruler and the sections
   const rh = 14, sh = 20, room = h - rh - sh - 34;
@@ -420,6 +417,9 @@ function timeline(x, y, w, h, s) {
       const xa = bx(a), xb = bx(b);
       G.fill(xa, ry + 4, xb - xa, rowH - 8, hidden?'g3':/** @type {Colour} */ (CHCOL[i] + 'd'));
       G.fill(xa, ry + 4, xb - xa, 2, CHCOL[i]);
+      const picked=cuesL[ui.cue];
+      if (!loop && picked?.ch===i && picked.bar===a && /IN$/.test(picked.do))
+        G.frame(xa,ry+3,xb-xa,rowH-6,'white');
       const shared=linked?.[i].has(a);
       if (shared) G.fill(xa+1,ry+rowH-4,Math.max(1,xb-xa-2),2,'white');
       // The chip times animation from the song start. A wipe reveals it mid-cycle.
@@ -453,17 +453,41 @@ function timeline(x, y, w, h, s) {
       else G.fill(xx - 1, ry + 2, 3, rowH - 4, isIn ? 'white' : 'black');
       if (sel) G.frame(xx - 3, ry + 1, wd + 6, rowH - 2, 'white');
     });
+    if (destination?.ch===i) {
+      const from=destination.bar, left=bx(from);
+      const blocked=picture.some(({q})=>q.bar===from && q.do==='WIPE OUT');
+      const until=picture.find(({q})=>q.bar>from)?.q.bar ?? end;
+      if (blocked) G.frame(left,ry+1,Math.max(3,bw),rowH-2,'rec');
+      else {
+        G.frame(left,ry+1,Math.max(3,bx(until)-left),rowH-2,'white');
+        G.fill(left,ry+1,Math.min(4,bw),rowH-2,'white');
+      }
+    }
     G.unclip();
-    // a click: the cue under the pointer picked (and dragged), or a new one there; the wheel scrolls the bars
+    if (destination) {
+      const aim=(/** @type {number} */ mx)=>{ destination.ch=i; scrub(mx); };
+      K.region(gx,ry,gw,rowH,{id:'vid.tl.row'+i,cursor:'finger',cmds:['vid.sel','vid.scrub'],
+        tip:'Try the scene on this layer and bar. Place it to keep the change.',
+        down:aim,move:aim,wheel:d=>{ui.timelineStart=b0+d*2;}});
+      return;
+    }
+    // Seek inside the clip without making an edit. Empty space leaves the
+    // layer selected so Scene at Bar can place a picture in the gap.
+    const selectAt=(/** @type {number} */ mx)=>{
+      const step=Host.clamp(Math.floor(((mx-gx)/bw+b0)*16),0,Math.min(15999,end*16-1));
+      const k=vid.cueNow(s,step)[i], q=cuesL[k];
+      ui.cue=q && (/IN$/.test(q.do) || (q.do==='WIPE OUT' && step<q.bar*16+q.beats*4)) ? k : -1;
+      if (!vid.playing()) C.exec('vid.scrub',{step});
+    };
     const cueNear = (/** @type {number} */ mx) => {
-      let closest = -1, distance = 9;
+      let closest = -1, distance = Math.min(9,bw/3);
       cuesL.forEach((q,k) => {
         const dx = Math.abs(bx(q.bar)-mx);
         if (q.ch === i && dx < distance) { closest = k; distance = dx; }
       });
       return closest;
     };
-    K.region(gx, ry, gw, rowH, { id: 'vid.tl.row' + i, cursor: 'finger', cmds: ['vid.cueAdd', 'vid.cueBar', 'vid.sel'], tip: 'Channel ' + (i + 1) + ': click to cut or wipe it in or out here, drag a cue to move it',
+    K.region(gx, ry, gw, rowH, { id: 'vid.tl.row' + i, cursor: 'finger', cmds: ['vid.scrub', 'vid.cueBar', 'vid.sel'], tip: 'Layer ' + (i + 1) + '. Click a clip to select it. Drag inside to preview or drag an end to trim.',
       wheel: d => { ui.timelineStart = b0 + d * 2; },
       down: mx => {
         const k = cueNear(mx), d = /** @type {any} */ (K.drag);
@@ -473,16 +497,12 @@ function timeline(x, y, w, h, s) {
           if (d) d.videoTrim = {end,k,bar:cuesL[k].bar,lo:0,hi:999};
           return;
         }
-        const overlap=picture.find(({q})=>q.join && mx>=bx(q.bar) && mx<bx(q.bar+Math.min(q.beats,vid.joinLimit(s,q))/4));
-        if (overlap) {
-          ui.cue=overlap.k;
-          if (!vid.playing()) ui.scrub=Math.round((b0+(mx-gx)/bw)*16);
-          return;
-        }
-        const b = barAt(mx), on = spans.some(([a,z]) => b >= a && b < z);
-        C.exec('vid.cueAdd',{bar:b,ch:i,do:on ? 'WIPE OUT' : 'WIPE IN',wipe:ui.tryW || 0});
+        selectAt(mx);
       },
-      move: moveEdge });
+      move:mx=>{
+        if (/** @type {any} */ (K.drag)?.videoTrim) moveEdge(mx);
+        else selectAt(mx);
+      } });
     // Give the visible ends their own targets. A wipe-out ends after its
     // cue, so measure the drag relative to the grab, never the cue start.
     spans.forEach(([a,b],j) => {
@@ -511,7 +531,9 @@ function timeline(x, y, w, h, s) {
             const before=picture.filter(({q})=>q.bar<bar).at(-1)?.q.bar ?? -1;
             const after=picture.find(({q})=>q.bar>bar)?.q.bar ?? 1000;
             d.videoTrim={end,k:ui.cue,bar,lo:before+1,hi:after-1,left,channel:i};
-          },move:moveEdge});
+          },move:moveEdge,click:(mx,my,d)=>{
+            if (!d?.moved) selectAt(Host.clamp(mx,bx(a),bx(b)-1));
+          }});
       }
     });
     // Keep the dotted trim grips. The amber tab above a shared edge
@@ -628,14 +650,19 @@ function cueStrip(x, y, w, h, s) {
   const ch = vid.pictureAt(s,layer,bar*16), ma = window.S88App.motion;
   const index = ch.gen === 'CLIP' ? ma.slotScene(s, ch.clip | 0) : -1;
   const scene = /** @type {MotionScene | null} */ (index < 0 ? null : ma.scene(s, index));
-  panel(x, y, w, h, q ? 'LAYER '+(layer+1)+'   BAR '+(bar+1) : scene ? 'LAYER ' + (layer + 1) + '   ' + G.fit(ma.sceneTitle(scene),w-440,'title') : 'LAYER ' + (layer + 1));
-  if (!q || /IN$/.test(q.do)) K.menuButton('vid.tl.place',x+w-370,y+3,174,18,{
+  panel(x, y, w, h, q ? 'LAYER '+(layer+1)+'   BAR '+(bar+1) : scene ? 'LAYER ' + (layer + 1) + '   ' + G.fit(ma.sceneTitle(scene),w-536,'title') : 'LAYER ' + (layer + 1));
+  if (!q || /IN$/.test(q.do)) K.menuButton('vid.tl.place',x+w-410,y+3,174,18,{
     cmd:'vid.scenes',label:q?'CHANGE SCENE':'SCENE AT BAR '+(bar+1),icon:'filmMotion',menuW:264,
     tip:'Choose a scene for layer '+(layer+1)+' from bar '+(bar+1)+' until the next cut or wipe.',
     items:()=>pictureMenu(s,layer,bar)
   });
-  K.button('vid.tl.words', x + w - 192, y + 3, 90, 18, { cmd: 'vid.cueWords', label: 'WORDS', icon: 'plus' });
-  K.button('vid.tl.add', x + w - 98, y + 3, 90, 18, { cmd: 'vid.cueAdd', label: 'ADD', icon: 'plus' });
+  K.button('vid.tl.words', x + w - 232, y + 3, 90, 18, { cmd: 'vid.cueWords', label: 'WORDS', icon: 'plus' });
+  const at=Host.clamp(Math.floor((vid.previewStep()??bar*16)/16),0,999);
+  const occupied=l.some(e=>e.ch===layer && e.bar===at && e.do!=='WORDS');
+  const action=vid.spans(s,layer,at+1).some(([a,b])=>at>=a && at<b)?'WIPE OUT':'WIPE IN';
+  K.button('vid.tl.add',x+w-138,y+3,130,18,{cmd:'vid.cueAdd',label:action+' AT '+(at+1),icon:'plus',font:'small',
+    args:{bar:at,ch:layer,do:action,wipe:ui.tryW||0},disabled:occupied || !C.can('vid.cueAdd',{}),
+    tip:occupied?'A cut or wipe starts here. Pick another bar.':action+' on layer '+(layer+1)+' at bar '+(at+1)});
   if (!q && ch.gen==='CLIP') linkedClips(s,ch.clip,x+w-130,y+h-26,-1);
   if (!q && scene) {
     const width = Math.min(Math.floor((w - 34) / 4), Math.floor((h - 78) * 1.6)), height = Math.floor(width / 1.6);
@@ -658,7 +685,7 @@ function cueStrip(x, y, w, h, s) {
   }
   if (!q) {
     K.elide('vid.tl.none', x + 10, y + 48, w - 20, 'Select a layer number, click the ruler and choose Scene at Bar.', 'ink', 'ui');
-    K.elide('vid.tl.hint', x + 10, y + 70, w - 20, 'Click inside a layer to add a wipe. Drag the dotted ends to trim.', 'ink', 'ui');
+    K.elide('vid.tl.hint', x + 10, y + 70, w - 20, 'Click a clip to select it. Drag the dotted ends to trim.', 'ink', 'ui');
     if (ch.gen==='CLIP' && vid.clips(s)[ch.clip]) {
       K.button('vid.tl.paint',x+10,y+94,154,22,{cmd:'vid.view',args:{value:vid.VIEWS.indexOf('PAINT')},
         label:'EDIT PAINTING',icon:'pencil',click:()=>vid.openPainting(ch.clip)});
