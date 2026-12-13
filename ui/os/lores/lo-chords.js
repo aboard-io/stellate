@@ -18,7 +18,8 @@ function sequence(r, p) {
   const pi = U.chords.p, pr = s.progs[pi], rows = /** @type {LoRow[]} */ ([]);
   rows.push({ row: [{ pick: 'chords.pick', label: 'SEQUENCE', w: '3fr' }, B('prog.rename', { p: pi }, '', 'rename', { w: 30 })] });
   if (pr) {
-    const tiles = pr.chords.map((ch, i) => B('chord.select', { p: pi, i }, H.name(ch, s) + ' · ' + ch.beats, null, { on: U.chords.sel === i, col: 'amber', ink: 'ink', tip: H.name(ch, s) + ', ' + ch.beats + ' beats: tap to open it', click: () => { C.exec('chord.select', { p: pi, i }); C.exec('lo.view', { page: 'chords', v: 'chord' }); } }));
+    const playing = window.S88App.playingChord(pi);
+    const tiles = pr.chords.map((ch, i) => B('chord.select', { p: pi, i }, H.name(ch, s) + ' · ' + ch.beats, playing === i ? 'play' : null, { on: U.chords.sel === i, col: 'amber', ink: 'ink', tip: H.name(ch, s) + ', ' + ch.beats + ' beats: tap to open it', click: () => { C.exec('chord.select', { p: pi, i }); C.exec('lo.view', { page: 'chords', v: 'chord' }); } }));
     if (!tiles.length) rows.push({ text: 'NO CHORDS YET', col: 'g5' });
     for (let i = 0; i < tiles.length; i += 4) rows.push({ row: fill(tiles.slice(i, i + 4), 4) });
     rows.push({ row: [B('chord.add', { p: pi, i: pr.chords.length - 1 }, 'ADD A CHORD', 'plus', { primary: true }), B('prog.transpose', { p: pi, d: -1 }, 'DOWN', 'down'), B('prog.transpose', { p: pi, d: 1 }, 'UP', 'up')] });

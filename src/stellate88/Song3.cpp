@@ -78,18 +78,24 @@ Chord homeChord(const Song& s, int scene) {
     return chordAt(s, scene, 0);
 }
 
-Chord chordAt(const Song& s, int scene, double beat) {
-    const ChordSeq* q = nullptr;
-    if (scene >= 0 && scene < int(s.scenes.size()) && s.scenes[size_t(scene)].prog >= 0 && s.scenes[size_t(scene)].prog < int(s.progs.size()))
-        q = &s.progs[size_t(s.scenes[size_t(scene)].prog)];
-    else if (!s.progs.empty()) q = &s.progs[0];
+Chord chordAt(const Song& s, int scene, double beat, int* index, int* prog) {
+    if (index) *index = -1;
+    if (prog) *prog = -1;
+    const int requested = scene >= 0 && scene < int(s.scenes.size()) ? s.scenes[size_t(scene)].prog : -1;
+    const int p = requested >= 0 && requested < int(s.progs.size()) ? requested : 0;
+    const ChordSeq* q = s.progs.empty() ? nullptr : &s.progs[size_t(p)];
     if (q != nullptr && !q->chords.empty() && q->total > 0) {
+        if (prog) *prog = p;
         double b = std::fmod(beat, q->total);
         if (!(b >= 0)) b = b < 0 ? b + q->total : 0;
         for (size_t i = 0; i < q->chords.size(); ++i) {
-            if (b < q->beats[i] - 1e-9) return q->chords[i];
+            if (b < q->beats[i] - 1e-9) {
+                if (index) *index = int(i);
+                return q->chords[i];
+            }
             b -= q->beats[i];
         }
+        if (index) *index = int(q->chords.size()) - 1;
         return q->chords.back();
     }
     Chord c; // the key's tonic chord, stacked in the scale

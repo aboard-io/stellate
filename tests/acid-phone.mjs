@@ -119,6 +119,17 @@ try {
   assert.deepEqual(await notes(),[n]);
   await tap('undo');
   assert.deepEqual(await lit(),[0,3,7]);
+  // Equal chord names still occupy distinct places in the loop.
+  await p.evaluate(()=>{S88C.exec('chord.dup',{p:0,i:0});});
+  await tap('play');
+  await wait(()=>S88App.playingChord(0)===0 && document.querySelector('#rootk3')?.ariaLabel.includes('playing'));
+  await wait(()=>S88App.playingChord(0)===1 && document.querySelector('#chord1')?.ariaLabel.includes('playing'));
+  assert.equal(await p.locator('#chord0').getAttribute('aria-pressed'),'true');
+  assert.equal(await p.evaluate(()=>S88App.playingChord(1)),-1);
+  await tap('play');
+  await wait(()=>S88.status.chordIndex===-1 && !document.querySelector('#rootk3').ariaLabel.includes('playing'));
+  await tap('undo');
+  assert.equal(await p.locator('#chord1').count(),0);
   await tap('harmony');
   assert(await p.locator('#blank').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
   await tap('blank');

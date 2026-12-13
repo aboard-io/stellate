@@ -748,6 +748,7 @@ interface S88AppApi {
   tuningTable(t: Tuning | null | undefined, key: number): number[] | null;
   importTuning(where: string): Promise<null>;
   /** the sequence a scene plays */
+  playingChord(p: number): number;
   progOfScene(s: Song, sc: Scene | null | undefined): Prog;
   /** which tuning choice is on: 0 none, a built-in's, or after them an imported one */
   tuningAt(t: Tuning | null | undefined): number;

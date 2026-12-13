@@ -1412,6 +1412,8 @@ std::string Studio::statusJson(bool withTape) const {
     o += "],\"scenePending\":"; num(s.scenePending);
     o += ",\"section\":"; num(s.section);
     o += ",\"scene\":"; num(s.scene);
+    o += ",\"chordProg\":"; num(s.playing ? s.chordProg : -1);
+    o += ",\"chordIndex\":"; num(s.playing ? s.chordIndex : -1);
     o += ",\"loopScene\":"; o += s.mode == 0 ? "true" : "false";
     o += ",\"stutter\":"; o += s.stutter ? "true" : "false";
     o += ",\"reduction\":"; num(s.reduction);

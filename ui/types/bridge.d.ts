@@ -24,7 +24,7 @@ interface EngineStatus {
   tracks?: number; meters: number[]; masterLR?: [number, number]; mts?: string; activity: number[][]; heldNotes?: number[][]; pool: number[];
   transport: Partial<Record<'playing' | 'mode' | 'rec' | 'metro' | 'quant' | 'posSteps' | 'bar' | 'bpm', any>>; fill: boolean;
   speechNow: Partial<SpeechNow> & { f1: number }; glfo?: number; playStep: number[]; playPass?: number[]; cur: number[]; queued: number[];
-  tablePos?: (number[] | null)[]; eq?: (number[] | null)[]; playPos?: any[]; drvRow?: any[]; chipTick?: any[]; scenePending: number; stutter?: number;
+  tablePos?: (number[] | null)[]; eq?: (number[] | null)[]; playPos?: any[]; drvRow?: any[]; chipTick?: any[]; scenePending: number; chordProg?: number; chordIndex?: number; stutter?: number;
   resample?: number; tape?: number[]; tapeSecs?: number; params?: number[]; songVersion: number; samplesVersion: number;
   cube?: Partial<CubeJob>; audioRec?: AudioRec; slots?: number; slotsMax?: number; stolen?: number[];
   /** the TRANSITION (REMIX in the code): startIn, sixteenths until it starts (armed); left, until it ends */

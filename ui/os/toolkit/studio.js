@@ -173,13 +173,15 @@ K.studio=(slug,title,invalidate,endGesture)=>{
   }
   // One key per pitch class. The stepped white-key hits use the same
   // geometry as the note keyboard, with separate ids for changing a root.
-  function chordKeyboard(tones,press) {
+  function chordKeyboard(tones,press,playing=[]) {
+    const active=new Set(playing.map(tone=>tone.pc));
     const byPitch=new Map(tones.map(tone=>[tone.pc,tone]));
     const h=84;
     K.keyboard(5,y,W-10,h,{
       base:0,nWhite:7,track:0,octaves:false,offScale:()=>false,down:()=>false,
       guide(pc,cx,black) {
         const tone=byPitch.get(pc);
+        if (active.has(pc)) G.fill(cx-7,y+4,14,5,'plus');
         const width=black?26:40, mid=y+(black?25:66);
         if (tone) G.fill(Math.round(cx-width/2),mid-12,width,24,tone.interval?'select':'amber');
         K.elide('chord.name'+pc,cx-width/2,mid,width,tone?.name || window.S88Chords.ROOTS[pc],
@@ -188,7 +190,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
       keyHit(key,x,yy,w,height,pc) {
         const id='root'+key, tone=byPitch.get(pc);
         const label=window.S88Chords.ROOTS[pc];
-        const tip=tone?(tone.interval?tone.name+', chord tone. Set root to '+label:tone.name+', root. Hear chord'):'Set root to '+label;
+        const tip=(tone?(tone.interval?tone.name+', chord tone. Set root to '+label:tone.name+', root. Hear chord'):'Set root to '+label)+(active.has(pc)?', playing':'');
         const button=btn(id,tip,()=>press(pc),!!tone);
         K.region(x,yy,w,height,{id,tip,cmd:tone?.interval===0?'chord.select':'chord.root',click:button.click});
         mirror(id,x,w,height,button,yy);
@@ -196,7 +198,8 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     });
     y+=h+4;
   }
-  function keyboard(t,base,selected,press) {
+  function keyboard(t,base,selected,press,playing=[]) {
+      const active=new Set(playing.map(tone=>tone.pc));
       const live=M.status?.heldNotes?.[t]||[];
       const down=n=>live.some(p=>p>=base&&p<=base+12?p===n:p%12===n%12&&n<base+12);
       K.keyboard(5,y,W-10,100,{
@@ -204,10 +207,11 @@ K.studio=(slug,title,invalidate,endGesture)=>{
         down,
         guide(n,cx,black) {
           if (M.inScale(n,{key:M.song.key,scale:M.song.scale})) G.fill(cx-3,y+(black?46:76),6,4,'select');
+          if (active.has(n%12)) G.fill(cx-7,y+(black?34:65),14,5,'plus');
           if (selected===n) G.fill(cx-5,y+9,10,7,'amber');
         },
         keyHit(id,x,yy,w,h,n) {
-          const button=btn(id,M.noteName(n),()=>press(n),down(n));
+          const button=btn(id,M.noteName(n)+(active.has(n%12)?', current chord tone':''),()=>press(n),down(n));
           K.region(x,yy,w,h,{id,tip:button.label,cmd:'step.pitch',click:button.click});
           mirror(id,x,w,h,button,yy);
         }

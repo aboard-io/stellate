@@ -153,6 +153,7 @@
 //       recent first, each SAMPLE or TABLE operator: {op, voice, kind: 'SAMPLE', sample (its name), pos 0..1 through the
 //       zone or slice, loop [a, b] in the same or null, rev} or {op, voice, kind: 'TABLE', pos 0..1 along X, frame (a
 //       row's fractional frame; a cube: tablePos)}; null when nothing sounds),
+//     chordProg and chordIndex (active sequence and entry, both -1 when stopped or empty),
 //     scenePending (-1 or the scene waiting for the bar), section (the song's section playing, -1 looping a scene), scene (the
 //     scene playing: the section's, or the one looping), loopScene (true: looping a scene, false: playing the song),
 //     stutter (the TRANSITION armed or running), reduction (limiter dB),

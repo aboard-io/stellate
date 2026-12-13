@@ -108,10 +108,11 @@ function draw(r) {
   K.elide('ch.seq', ex, y + 6, Math.min(300, ew - 386), pr.name + ' · ' + pr.chords.length + ' CHORDS · ' + Math.round(pr.chords.reduce((a, q) => a + q.beats, 0) / 4 * 10) / 10 + ' BARS', 'g3', 'small');
   K.button('ch.addend', ex + ew - 80, y, 80, 16, { cmd: 'chord.add', args: { p, i: pr.chords.length - 1 }, label: 'CHORD', primary: true, font: 'small' });
   y += 20;
-  const by = y, bh = 40;
+  const by = y, bh = 40, playing = window.S88App.playingChord(p);
   G.well(ex, by, ew, bh, 'well2');
   let beat = 0; const blocks = /** @type {{ k?: number, p: number, i: number, x0: number, ww: number, first: boolean }[]} */ ([]);
   pr.chords.forEach((ch, i) => { const x0 = ex + beat * bw / 4, ww = ch.beats * bw / 4, sel = U.chords.sel === i; G.fill(x0 + 1, by + 2, ww - 2, bh - 4, sel ? 'select' : i % 2 ? 'wellLine2' : 'wellBar'); G.fill(x0, by + 2, 1, bh - 4, 'amber'); G.fill(x0 + ww - 3, by + 8, 2, bh - 16, 'wellText');
+    if (playing === i) G.fill(x0 + 1, by + bh - 6, Math.max(1, ww - 2), 4, 'plus');
     K.elide('ch.b' + i, x0 + 4, by + bh / 2, ww - 8, H.name(ch, s), sel ? 'white' : 'wellHi', 'ui'); blocks.push({ p, i, x0, ww, first: true }); beat += ch.beats; });
   const at = (/** @type {number} */ mx) => blocks.find(b => mx >= b.x0 && mx < b.x0 + b.ww);
   K.region(ex, by, ew, bh, { id: 'ch.blocks', cursor: 'finger', cmds: ['chord.select', 'chord.beats', 'chord.move'], tip: 'Click a chord to edit it',

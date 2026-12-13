@@ -386,8 +386,10 @@ window.studioReady=(async () => {
     }
     const chords=prog.chords;
     chord=Math.max(0,Math.min(chord,chords.length-1));
-    text('Song chords / choose a root to add a chord');
-    grid(chords.map((c,i)=>btn('chord'+i,(c.root||c.deg)+' '+c.q,()=>{chord=i;surface.closePicker();},i===chord)),4);
+    const playing=A.playingChord(p), live=chords[playing];
+    text(live?'Playing '+(playing+1)+' / Editing '+(chord+1):'Song chords / choose a root to add a chord');
+    grid(chords.map((c,i)=>btn('chord'+i,(c.root||c.deg)+' '+c.q,()=>{chord=i;surface.closePicker();},i===chord,false,
+      playing===i?{icon:'play',tip:H.name(c,song)+', playing'}:{})),4);
     picker('addChord','Add chord',H.ROOTS,-1,i=>{
       C.exec('chord.add',{p,i:chords.length-1,chord:{root:H.ROOTS[i],deg:'',q:'MAJ',inv:0,beats:4}});
       chord=chords.length;
@@ -395,12 +397,12 @@ window.studioReady=(async () => {
     const c=chords[chord],i=chord;
     if (!c) return;
     const tones=M.chordKeys(c,song);
-    text('Tap amber to hear the chord. Tap another root to move it.');
+    text(live?'Green follows playback. Tap amber to hear your chord.':'Tap amber to hear the chord. Tap another root to move it.');
     surface.chordKeyboard(tones,pc=>{
       M.start(); surface.closePicker();
       if (pc===tones[0]?.pc) C.exec('chord.select',{p,i});
       else C.exec('chord.root',{p,i,value:(pc-(c.tr||0)+12)%12});
-    });
+    },live?M.chordKeys(live,song):[]);
     picker('quality','Quality   '+H.qualityName(c.q),H.QUALS.map(H.qualityName),H.QUALS.indexOf(c.q),
       value=>C.exec('chord.q',{p,i,value}),2);
     row([{id:'beats',label:'Beats',min:1,max:64,get:()=>c.beats,set:value=>C.exec('chord.beats',{p,i,value})},btn('deleteChord','Remove chord',()=>C.exec('chord.remove',{p,i}))]);
@@ -471,12 +473,13 @@ window.studioReady=(async () => {
     if (t) {
       row(spec.switches.map(({action,label})=>btn(action,label,()=>C.exec('step.'+action,{s}),
         !!({slide:note?.g,accent:note?.a,tie:note?.l>1}[action]),!note)));
-      text('Step '+(s+1)+' / '+(note?M.noteName(note.n):'Rest')+'     '+A.keyName()+' / blue marks the scale');
+      const p=M.status?.chordProg??-1, live=M.song.progs[p]?.chords[A.playingChord(p)];
+      text('Step '+(s+1)+' / '+(note?M.noteName(note.n):'Rest')+'     '+A.keyName()+(live?' / green '+H.name(live,M.song):' / blue marks the scale'));
       row([2,3,4,5,6].map(o=>btn('oct'+o,'Oct '+(o-1),()=>oct=o,oct===o)));
       keyboard(t,oct*12,note?.n,n=>{
         C.exec('step.pitch',{s,n});
         if (!A.playing()) {M.start(); A.notesParts.audition(n);}
-      });
+      },live?M.chordKeys(live,M.song):[]);
       toneControls();
     }
     if (!t&&spec.timing?.length) {
@@ -688,7 +691,7 @@ window.studioReady=(async () => {
   }
   let last;
   function tick() {
-    const now=[A.playing(),sounding(),cursor(),M.status?.heldNotes?.[t],A.chart().state].join('/');
+    const now=[A.playing(),sounding(),cursor(),M.status?.chordProg,M.status?.chordIndex,M.status?.heldNotes?.[t],A.chart().state].join('/');
     if (last!==now) {
       last=now; dirty=true;
       if (held) write(held.key,held.v);

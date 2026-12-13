@@ -517,8 +517,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const double p16 = std::max(0.0, clk.pos16);
         const long bar = long(std::floor(p16 / 16));
         const int scene = S.scenes.empty() ? -1 : sceneFor(bar, sceneBar);
+        st.chordProg = st.chordIndex = -1;
         if (scene >= 0) {
-            const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::floor(std::fmod(p16, 16.0) / 4));
+            const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::floor(std::fmod(p16, 16.0) / 4), &st.chordIndex, &st.chordProg);
             if (ch.n > 0) {
                 songCtx.chordRoot = ((ch.root % 12) + 12) % 12;
                 for (int q = 0; q < ch.n && q < 6; ++q) songCtx.chord = uint16_t(songCtx.chord | (1u << (((ch.root + ch.tones[q]) % 12 + 12) % 12)));

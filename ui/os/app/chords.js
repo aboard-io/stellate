@@ -14,6 +14,10 @@ const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.flo
 const PS = (/** @type {Song} */ s) => s.progs;
 const progIdx = (/** @type {Song} */ s, /** @type {string | null | undefined} */ id) => Math.max(0, PS(s).findIndex(x => x.id === id));
 A.progOfScene = (s, sc) => PS(s)[progIdx(s, sc && sc.prog)] || PS(s)[0];
+A.playingChord = p => {
+  const st = M.status, i = st?.chordIndex ?? -1;
+  return A.playing() && st?.chordProg === p && M.song.progs[p]?.chords[i] ? i : -1;
+};
 const CP = (/** @type {number} */ p, /** @type {number | null} */ i = null) => ['progs', p, 'chords'].concat(i == null ? [] : [i]);
 // the one-line chord track the engine reads today follows the first sequence
 const sync = (/** @type {Song} */ s0, /** @type {Op[]} */ ops) => { const s = O.applyAll(s0, ops), first = PS(s)[0]; if (!first) return ops; const text = H.toText(first.chords), bars = clamp(Math.round(((first.chords[0] || {}).beats || 8) / 4), 1, 16);

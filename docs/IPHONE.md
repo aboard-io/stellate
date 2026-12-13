@@ -55,6 +55,8 @@ and reverb sends. Each bass has its own drive.
 show the other chord tones. Tap amber to hear the chord. Change **Quality**
 from major to minor. Watch E move down to E flat while C and G stay put.
 Tap another key to change the root. Undo takes you back.
+During playback, green marks show the current chord on both keyboards.
+You can edit a different chord while the play marker moves.
 
 **Beats** sets how long the chord lasts. Each bass can follow the chords
 independently. Leave **Follow** off to keep the pitches you entered.

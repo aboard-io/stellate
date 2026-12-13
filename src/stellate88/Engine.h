@@ -154,6 +154,7 @@ struct Status {
     bool stutter = false;  // the TRANSITION (the REMIX in the code) is armed or running
     RemixStatus remix;     // ---- DSP-88 TRANSITION
     int scenePending = -1; // a scene launched, waiting for the bar
+    int chordProg = -1, chordIndex = -1; // the sequence and entry in use by the DSP, independent of editor selection
     int section = -1, scene = -1; // the section playing (in the song) and its scene, or the scene looping
     // each track's first TABLE operator on its most recent voice: where it reads in the set (0..127 per axis, as pos)
     bool tableOn[numTracks] = {};

@@ -842,7 +842,7 @@ Json migrateSong(const Json& j);
 // OUTRO, LOOP), a scene in no section its music's, numbered where taken (VERSE 2), unique, at most 16 characters.
 std::vector<std::string> sceneNames(const Json& song, const std::vector<std::string>& ids);
 // The chord under a scene, beats into it (the scene's sequence looped; the key's tonic chord when there is none)
-Chord chordAt(const Song& s, int scene, double beat);
+Chord chordAt(const Song& s, int scene, double beat, int* index = nullptr, int* prog = nullptr);
 // The home chord the scene's patterns are written against: its sequence's `home` (kept when its chords are edited), else its first
 Chord homeChord(const Song& s, int scene);
 // A note written against `home` as it sounds under `ch` (FollowMode), and back (-1 when no written note sounds as n)
