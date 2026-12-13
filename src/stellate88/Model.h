@@ -2,6 +2,7 @@
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
 #include "Chip.h"
+#include "TapeCopy.h"
 #include "TxProgram.h"
 #include "Eq.h"
 #include "Json.h"
@@ -759,7 +760,8 @@ struct KeyZone { int t = 0, lo = 0, hi = 127, ch = 0, tr = 0, vlo = 1, vhi = 127
 struct LossRoute {
     bool on = false, monitor = false, solo = false, bypass = false;
     int grid = 16, length = 16;
-    int copyMode = 0, hz = 0, bits = 16, listen = 0;
+    int copyMode = 0, hz = 0, bits = 16, listen = 0, medium = 0;
+    TapeSettings tape;
     bool linear = true;
 };
 

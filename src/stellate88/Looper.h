@@ -91,7 +91,7 @@ public:
         bool lossPass = false;
         struct Bus {
             bool active = false, monitor = false, silent = false;
-            DigitalCopy digital;
+            CopySettings copy;
             int grid = 16, length = 16;
             const float* left = nullptr;
             const float* right = nullptr;

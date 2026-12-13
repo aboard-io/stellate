@@ -291,7 +291,9 @@ function build(M) {
     // pedal the sustain pedal reaches it, thru the port (1..4, 0 OFF) its keys go out on as played (section 60.5).
     // Missing or none: the input goes where it always went
     zones: arr(obj({ t: int(0, 15, 0), lo: int(0, 127, 0), hi: int(0, 127, 127), ch: int(0, 16, 0), tr: int(-48, 48, 0), vlo: int(1, 127, 1), vhi: int(1, 127, 127), pedal: bit(1), thru: int(0, 4, 0) }, { req: ['t'] }), 0, 8),
-    loss: arr(obj({ copy:int(0,2,0), listen:int(0,4,0), hz:int(0,192000,0), bits:int(2,16,16), linear:bit(1),
+    loss: arr(obj({ medium:int(0,1,0), stock:int(0,2,0), speed:int(188,3000,750), bias:int(-100,100,0),
+      wear:int(0,100,15), drive:int(0,100,25), hiss:int(0,100,10), wow:int(0,100,10), flutter:int(0,100,10),
+      dropout:int(0,100,0), seed:int(0,65535,88), copy:int(0,2,0), listen:int(0,4,0), hz:int(0,192000,0), bits:int(2,16,16), linear:bit(1),
       on: bit(0), monitor: bit(0), solo: bit(0), bypass: bit(0), grid: int(4, 16, 16), length: int(1, 64, 16) }), 0, 4),
     // THE LOOPER's loops saved with the song (section 61.5): loop k (0..3), its take (media), its length and where its
     // first frame falls (sixteenths), LEVEL and FADE (%), the track it plays through (-1 the master), stopped

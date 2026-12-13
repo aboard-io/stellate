@@ -87,20 +87,25 @@ for (const path of programs) {
   if (kind==='loss') {
     const stmt=parsed.prog[0];
     try {
-      if (name!=='digital' || parsed.prog.length!==1 || stmt?.k!=='let' || stmt.n!=='panel' || parsed.uses.length || Object.keys(parsed.defs).length)
-        throw Error('Digital memory takes one literal panel declaration');
+      const specs={
+        machines:{medium:[0,1,0],copy:[0,2,0],listen:[0,4,0]},
+        digital:{hz:[0,192000,0],bits:[2,16,16],linear:[0,1,1]},
+        tape:{stock:[0,2,0],speed:[188,3000,750],bias:[-100,100,0],wear:[0,100,15],drive:[0,100,25],
+          hiss:[0,100,10],wow:[0,100,10],flutter:[0,100,10],dropout:[0,100,0],seed:[0,65535,88]}
+      };
+      if (!Object.hasOwn(specs,name) || parsed.prog.length!==1 || stmt?.k!=='let' || stmt.n!=='panel' || parsed.uses.length || Object.keys(parsed.defs).length)
+        throw Error('A loop machine takes one literal panel declaration');
       const {panel}=ctx.window.S88Pix.literalArgs({panel:stmt.e});
-      const defaults={copy:0,listen:0,hz:0,bits:16,linear:1};
-      const limits={copy:[0,2],listen:[0,4],hz:[0,192000],bits:[2,16],linear:[0,1]};
-      if (!Array.isArray(panel) || new Set(panel.map(c=>c.key)).size!==5 || panel.length!==5)
-        throw Error('Include each digital control once');
+      const limits=specs[name], count=Object.keys(limits).length;
+      if (!Array.isArray(panel) || new Set(panel.map(c=>c.key)).size!==count || panel.length!==count)
+        throw Error('Include each '+name+' control once');
       for (const {key,label,initial,options,values} of panel) {
         const range=Object.hasOwn(limits,key) && limits[key];
-        if (!range || initial!==defaults[key] || typeof label!=='string' || !label || label.length>12 || !Array.isArray(options) ||
+        if (!range || initial!==range[2] || typeof label!=='string' || !label || label.length>12 || !Array.isArray(options) ||
             !Array.isArray(values) || !values.includes(initial) || options.length!==values.length ||
             new Set(values).size!==values.length || options.some(s=>typeof s!=='string' || !s || s.length>9) ||
             values.some(v=>!Number.isInteger(v) || v<range[0] || v>range[1] || (key==='hz' && v && v<4000)))
-          throw Error('Check digital control '+key);
+          throw Error('Check '+name+' control '+key);
       }
       lossPanels[name]=panel;
     } catch(e) { fail(e.message); }

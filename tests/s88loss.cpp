@@ -13,7 +13,7 @@
 using namespace s88;
 // Synthetic impulses and a full-scale ramp exercise both channels, including
 // the negative endpoint that cannot round-trip through a symmetric float codec.
-static std::vector<int16_t> generations(int block, int mode, int hz, int bits, bool linear, int count) {
+static std::vector<int16_t> generations(int block, int mode, int hz, int bits, bool linear, int count, int tapeSeed = -1) {
     constexpr int frames=256;
     std::vector<int16_t> dry(2 * frames);
     for (int f=0; f<frames; ++f) {
@@ -27,7 +27,12 @@ static std::vector<int16_t> generations(int block, int mode, int hz, int bits, b
     const auto& l=lp.loop(0);
     Looper::Ctx c;
     c.lossPass=c.playing=c.bus[0].active=true;
-    c.bus[0].digital={mode,hz,bits,linear,0};
+    c.bus[0].copy={mode,hz,bits,linear,0};
+    if (tapeSeed>=0) {
+        c.bus[0].copy.medium=1;
+        c.bus[0].copy.tape.seed=tapeSeed;
+        c.bus[0].copy.tape.dropout=50;
+    }
     c.sr=48000;
     float left[512] {}, right[512] {};
     float* ol[numLoops]={left}, *orr[numLoops]={right};
@@ -55,9 +60,9 @@ static std::vector<int16_t> generations(int block, int mode, int hz, int bits, b
         assert(pass[i]==l.memory.read(l.buf,frames,i/2,i%2,2));
         assert(dry[i]==l.memory.read(l.buf,frames,i/2,i%2,1));
     }
-    if (!hz && bits==16) assert(pass==dry);
+    if (!hz && bits==16 && tapeSeed<0) assert(pass==dry);
     else assert(pass!=dry);
-    c.bus[0].digital.mode=0;
+    c.bus[0].copy.mode=0;
     run(256,32);
     assert(std::equal(pass.begin(),pass.end(),l.memory.latest(l.buf)));
     float printed[2*frames]; long n=0;
@@ -68,7 +73,64 @@ static std::vector<int16_t> generations(int block, int mode, int hz, int bits, b
     return pass;
 }
 
+static void tapeChecks() {
+    const auto one=generations(13,1,0,16,true,5,88);
+    const auto ten=generations(127,2,0,16,true,10,88);
+    assert(one!=ten);
+    assert(ten==generations(512,2,0,16,true,10,88));
+    assert(ten!=generations(127,2,0,16,true,10,89));
+    constexpr long count=48000;
+    std::vector<int16_t> dry(count*2);
+    TapeSettings settings;
+    settings.hiss=settings.wow=settings.flutter=0;
+    settings.dropout=100;
+    TapeCopy first, next;
+    first.prepare(settings,count,48000,0);
+    next.prepare(settings,count,48000,1);
+    for(long i=0;i<count;++i) assert(first.sample(dry.data(),count,i,0)==0);
+    std::fill(dry.begin(),dry.end(),12000);
+    int dips=0;
+    for(long i=0;i<count;++i) {
+        const int a=first.sample(dry.data(),count,i,0);
+        if (a<6000) ++dips;
+        assert(a==next.sample(dry.data(),count,i,0));
+    }
+    assert(dips>0 && dips<count/2);
+    settings.dropout=0;
+    settings.hiss=50;
+    first.prepare(settings,count,48000,0);
+    next.prepare(settings,count,48000,1);
+    int different=0;
+    for(long i=0;i<512;++i) different+=first.sample(dry.data(),count,i,0)!=next.sample(dry.data(),count,i,0);
+    assert(different>450);
+    settings.hiss=0;
+    for (long i=0;i<count;++i) dry[2*i]=int16_t((i%4<2)?16000:-16000);
+    const auto energy=[&](TapeSettings t) {
+        first.prepare(t,count,48000,0);
+        double sum=0;
+        for(long i=0;i<512;++i) {
+            const double v=first.sample(dry.data(),count,i,0);
+            sum+=v*v;
+        }
+        return sum;
+    };
+    const auto base=energy(settings);
+    auto t=settings; t.stock=2; assert(energy(t)>base);
+    t=settings; t.wear=60; assert(energy(t)<base);
+    t=settings; t.bias=50; assert(energy(t)<base);
+    t=settings; t.drive=75; assert(energy(t)<base);
+    t=settings; t.speed=375; assert(energy(t)<base);
+    // At the lowest speed a worn head cannot pass alternating samples unchanged.
+    t=settings; t.speed=188; t.wear=100;
+    for (long i=0;i<count;++i) dry[2*i]=int16_t(i%2?16000:-16000);
+    assert(energy(t)<energy(settings)*.01);
+    t=settings; t.wow=50; assert(energy(t)!=base);
+    t=settings; t.flutter=50; assert(energy(t)!=base);
+    std::puts("Tape: 10 repeatable passes, stable damage, changing hiss, speed, stock, bias, wear, saturation, wow and flutter passed");
+}
+
 int main() {
+    tapeChecks();
     generations(127,2,0,16,true,100);
     const auto first=generations(64,1,12000,8,true,9);
     const auto tenth=generations(128,2,12000,8,true,10);

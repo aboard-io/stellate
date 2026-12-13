@@ -74,8 +74,20 @@ function route(song,k,patch) {
 }
 const ready=(/** @type {number} */ k)=>!['REC','DUB','ARMED'].includes(A.loopOf(k).state);
 const lengths=[1,2,4,8,16,32,64].map(value=>({value,label:value===1?'1/16':value===2?'1/8':value===4?'1 BEAT':value===8?'2 BEATS':value===16?'1 BAR':value/16+' BARS'}));
-const control=(/** @type {CommandArgs} */ a)=>A.lossPanels.digital.find(item=>item.key===a.key);
-const digitalTips=/** @type {Record<string,string>} */ ({
+const control=(/** @type {CommandArgs} */ a)=>A.lossPanels.machines.find(item=>item.key===a.key) ||
+  (M.song.loss?.[a.k]?.medium===1 ? A.lossPanels.tape : A.lossPanels.digital).find(item=>item.key===a.key);
+const machineTips=/** @type {Record<string,string>} */ ({
+  medium:'Choose the machine that makes the next copy',
+  stock:'Ferric, chrome or metal changes high frequency loss, hiss and headroom',
+  speed:'Tape speed in inches per second. Slower speeds soften the high end.',
+  bias:'Overbias dulls the top end. Either extreme adds compression.',
+  wear:'A worn head loses fine detail on each pass',
+  drive:'How strongly the tape compresses peaks',
+  hiss:'Add a fresh layer of noise to each copy',
+  wow:'Slow pitch drift from the capstan',
+  flutter:'Fast fluctuations in tape speed',
+  dropout:'Damaged patches return at the same places on every pass',
+  seed:'Choose a repeatable deck and pattern of tape damage',
   copy:'Freeze keeps the last complete pass. Once makes the first copy. Recopy feeds each pass into the next.',
   listen:'Match 1 and Match now bring the first and latest copies closer to the original level for listening',
   hz:'Sampling rate inside the copy. Native and 16 bit together make an exact copy.',
@@ -84,7 +96,7 @@ const digitalTips=/** @type {Record<string,string>} */ ({
 });
 C.defs('looper', [
   {id:'loss.set',args:{k:'int',key:'str',value:'int'},writes:['loss'],noIcon:'a menu',
-    label:(c,a)=>control(a)?.label||'DIGITAL',tip:(c,a)=>digitalTips[a.key]||'Digital memory',
+    label:(c,a)=>control(a)?.label||'DIGITAL',tip:(c,a)=>machineTips[a.key]||'Digital memory',
     opts:(c,a)=>{const o=control(a);return o?o.values.map((value,i)=>({value,label:o.options[i]})):[];},
     get:(c,a)=>{const o=control(a);return o?(c.s.loss?.[a.k]?.[o.key]??o.initial):0;},
     when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!control(a),whyNot:'Connect a track and choose a digital control',
@@ -98,8 +110,11 @@ C.defs('looper', [
     when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!L(a).generation,whyNot:'No copies yet',gen:gk,
     run:(c,a)=>act(a.k,'ORIGINAL')},
 
+  {id:'loss.deck',args:{k:'int'},label:'DECK',noIcon:'a view',tip:'Switch between track sends and tape settings',
+    when:(c,a)=>c.s.loss?.[a.k]?.medium===1 && !!c.s.loss?.[a.k]?.on,
+    on:(c,a)=>U.looper.deck===a.k,gen:gk,run:(c,a)=>{U.looper.deck=U.looper.deck===a.k?undefined:a.k;}},
   {id:'loss.view',args:{},label:'LOSS STUDIO',noIcon:'a tab',tip:'Route tracks to the four loops',on:()=>!!U.looper.loss,
-    gen:()=>({}),run:()=>{ U.looper.loss=!U.looper.loss; }},
+    gen:()=>({}),run:()=>{ U.looper.deck=undefined; U.looper.loss=!U.looper.loss; }},
   {id:'loss.source',args:{k:'int'},label:'TRACKS',noIcon:'a switch',writes:['loss'],tip:'Use the track sends instead of the external input',
     on:(c,a)=>!!c.s.loss?.[a.k]?.on,when:(c,a)=>a.k>=0 && a.k<N && ready(a.k),whyNot:'Finish recording before switching inputs',
     gen:gk,run:(c,a)=>[route(c.s,a.k,{on:c.s.loss?.[a.k]?.on?0:1,monitor:0,solo:0,bypass:0})]},

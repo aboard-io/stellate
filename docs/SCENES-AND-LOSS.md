@@ -65,7 +65,7 @@ The available lengths run from a sixteenth to four bars, within the shared 30-se
 
 Record a short sound with a sharp attack. A door latch, a pencil tap or a spoken consonant works well. If you recorded through **External**, switch the finished loop to **Tracks**. Turn **Input** off and **Solo** on.
 
-1. In **Digital Memory**, choose **12 kHz**, **12 bit**, **Linear** and **Recopy**. Watch the pass count. Each completed pass feeds the next. Changes to the converter take effect at the start of the next sweep.
+1. For **Machine**, choose **Digital**. Set **12 kHz**, **12 bit**, **Linear** and **Recopy**. Watch the pass count. Each completed pass feeds the next. Changes to the converter take effect at the start of the next sweep.
 2. At ten passes choose **Freeze**. The last complete copy keeps playing. Compare **Original**, **First** and **Latest**. Where did the sharp edge of the sound go?
 3. Choose **Match 1** and **Match now** to compare the first and latest copies at approximately the original RMS level. The listening gain stops at four times the signal or full peak level, whichever comes first. It never goes into the copy.
 4. Choose **Reset**, **Hold** and **Once**. Listen to how the steps between samples sound. Hold repeats each sample until the next. Linear joins the samples with a slope. A second trip through the same quantizer can leave already rounded values unchanged.
@@ -75,13 +75,24 @@ Record a short sound with a sharp attack. A door latch, a pencil tap or a spoken
 
 **To save a generation**, freeze it, select an audio track, then choose **Keep** in Looper. This prints the latest complete pass at its recorded level regardless of which comparison you hear. The song saves the original loop and machine settings. Working passes and their counter are temporary.
 
+### Can you hear the same flaw twice?
+
+Use a short recording with a steady sound. A fan or running water makes a good test. In **Loss Studio**, choose **Tracks** for the finished loop. Turn off **Input**, turn on **Solo** and choose **Tape** under **Machine**.
+
+1. Open **Deck**. On the small display, scroll below **Machine**. Set **Hiss**, **Wow** and **Flutter** to Off and **Dropouts** to 50%. Choose **Once**. If the loop already has copies, press **Reset**. Listen for a brief dip and watch the loop position.
+2. Select **Recopy**. Damage follows the same stretch of tape each time. Raise **Hiss** to 25%. The noise changes on every pass. **Wow** bends the pitch slowly and **Flutter** adds faster movement. Both channels share the same transport.
+3. Choose **Freeze**. Compare **Match 1** with **Match now**. Which details survived? Try **Ferric** at **3.75 ips** and then **Metal** at **15 ips**. Press **Reset** between trials to start with the same recording. Tape speed changes the amount of detail the head can pick up. The loop stays on the beat.
+4. Keep the same **Deck seed** to repeat the experiment. A different seed moves the damaged spots and changes the pattern of drift and hiss. Settings take effect at the next full pass. **Sends** returns to routing.
+
+These are models for listening experiments. The names describe broad differences in noise, headroom and high-frequency loss. The percentages are relative controls. **Saturation** softens peaks. **Bias** changes the balance of compression and high-frequency loss. **Head wear** widens the effective gap, softening detail over successive passes.
+
 ### Implementation
 
 - [x] **Routing.** Four independent post-fader stereo blends with input monitoring, solo, bypass and a return level. Verify two levels from one track, a two-track blend and a silent fourth bus with external input present.
 - [x] **Capture.** Quantize the start to a beat or bar. Set a length and begin playback at its end, even within one audio block. Check an interrupted take and a change of source. See [the clock test](../tests/s88loss.cpp) and [browser engine tests](../tests/ui/looper.js).
 - [ ] **Clock.** Record on the next beat or bar. Choose a loop length in beats, bars or subdivisions. Offer capture once, overdub, recopy each pass, freeze, clear and print to an audio clip. Show playhead and generation count. Preserve phase across tempo changes and scene launches. Compare real-time and offline renders at loop boundaries.
 - [x] **Digital memory.** [The chip](../src/stellate88/LossMemory.h) averages each sampling interval, quantizes it to a signed word and reconstructs by linear interpolation or hold. The [native test](../tests/s88loss.cpp) compares 100 exact passes with the original and a tenth generation at two block sizes, including a tempo change. The [SPL panel](../ui/spl/loss/digital.spl) supplies both displays.
-- [ ] **Tape.** Choose tape formulation, speed, bias, head wear, saturation, hiss, wow, flutter and dropouts. Separate stable machine traits from changes on each pass. Provide repeatable random seeds for renders.
+- [x] **Tape.** The [SPL deck](../ui/spl/loss/tape.spl) controls [the tape model](../src/stellate88/TapeCopy.h). Verify seeded repeatability across block sizes, fixed damage, independent noise on each pass and the response of every control in the [native tests](../tests/s88loss.cpp).
 - [ ] **Room and other media.** Re-record through a room response on each pass. Compare how resonances emerge with tape and digital loss. Explore optical film and worn disc later.
 - [ ] **Control.** Define machine panels, parameter ranges and modulation targets in SPL. Run the copying paths on virtual chips. Connect tempo-synced or free-running LFOs to feedback, head position, speed, filtering and media traits. Smooth changes, keep loop boundaries continuous and make clock reset explicit.
 - [ ] **Containment and recall.** Bound the feedback gain, remove DC and protect the output against nonfinite samples and runaway level. Include a single stop-all control. Meter input, recopy and return separately. Save recordings, machine state and modulation with the piece. Test silence, impulses, long feedback runs, interrupted capture, Undo, save/reopen and deterministic export.

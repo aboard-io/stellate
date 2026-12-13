@@ -59,8 +59,11 @@ function studio(b) {
   const columns=K.cols(x+label,w-label,['1fr','1fr','1fr','1fr'],6);
   const row=Math.min(23,Math.floor((b.h-275)/8)), foot=y+26+row*8;
   const text=(/** @type {string} */ id,/** @type {number} */ py,/** @type {string} */ value)=>K.elide('loss.'+id,x+3,py,label-10,value,'ink','ui');
-  text('tracks',y+10,'TRACK SENDS');
-  M.song.tracks.forEach((t,i)=>{
+  const edit=U.looper.deck;
+  const deck=edit!=null && M.song.loss?.[edit]?.medium===1 && M.song.loss[edit].on ? edit : undefined;
+  text('tracks',y+10,deck==null?'TRACK SENDS':'TAPE DECK');
+  if (deck!=null) tapeDeck(x,y+26,w,row*8-3,deck);
+  else M.song.tracks.forEach((t,i)=>{
     const py=y+26+i*row;
     G.fill(x,py,label-6,row-3,i%2?'g10':'g11');
     G.fill(x,py,3,row-3,G.TRACK[i]);
@@ -70,10 +73,10 @@ function studio(b) {
   text('clock',foot+34,'START / LENGTH');
   text('loop',foot+59,'CAPTURE');
   text('position',foot+130,'LOOP POSITION');
-  const panel=A.lossPanels.digital;
-  text('generation',foot+149,'DIGITAL MEMORY');
-  for(let row=0;row<3;row++) text('row'+row,foot+171+row*23,
-    panel.slice(row*2,row*2+2).map(o=>o.label.toUpperCase()).join(' / '));
+  text('generation',foot+149,'GENERATION');
+  text('medium',foot+171,'MACHINE');
+  text('control',foot+194,'COPY / LISTEN');
+  text('setting',foot+217,'SETTINGS');
   text('output',foot+84,'RETURN');
   text('listen',foot+110,'TO MASTER');
   columns.forEach(([cx,cw],k)=>{
@@ -81,7 +84,7 @@ function studio(b) {
     const half=Math.floor(cw/2)-2;
     K.button('loss.pick'+k,cx,y,half,20,{cmd:'loop.pick',args:a,label:'LOOP '+(k+1),col:'select'});
     K.button('loss.source'+k,cx+half+4,y,half,20,{cmd:'loss.source',args:a,label:on?'TRACKS':'EXTERNAL',col:'amber',font:'small'});
-    M.song.tracks.forEach((t,i)=>{
+    if (deck==null) M.song.tracks.forEach((t,i)=>{
       const level=t.lossSends?.[k]??0;
       K.slider('loss.send'+k+'.'+i,cx,y+26+i*row,cw,row-3,C.bind('loss.send',{k,t:i},{inside:true,label:'',col:on?G.TRACK[i]:'g4',fmt:()=>level?level+'%':'–'}));
     });
@@ -104,14 +107,63 @@ function studio(b) {
     K.meter(cx,foot+95,cw,3,on && !route?.bypass ? (route?.monitor?(l.inputPeak||0)*l.level/100:l.peak) : 0,{});
     G.well(cx,foot+126,cw,8,'well');
     if (l.frames) G.fill(cx+1,foot+127,Math.max(1,(cw-2)*l.pos),6,COL[l.state]||'select');
-    K.elide('loss.gen'+k,cx,foot+149,cw/2,'PASS '+(l.generation||0),'ink','small');
-    K.meter(cx+half+4,foot+146,half,6,l.copyPeak||0,{});
+    K.elide('loss.gen'+k,cx,foot+149,half,'PASS '+(l.generation||0),'ink','small');
+    K.button('loss.reset'+k,cx+cw-21,foot+139,21,18,{cmd:'loss.reset',args:a,label:''});
+    K.meter(cx+half+4,foot+146,half-24,6,l.copyPeak||0,{});
+    const tape=route?.medium===1;
+    const common=A.lossPanels.machines, controls=tape?A.lossPanels.tape:A.lossPanels.digital;
+    const panel=[common[0],tape?null:controls[2],common[1],common[2],controls[0],controls[1]];
     panel.forEach((o,i)=>{
       const py=foot+161+Math.floor(i/2)*23, px=cx+(i%2)*(half+4);
+      if (!o) {
+        K.button('loss.deck'+k,px,py,half,20,{cmd:'loss.deck',args:a,label:deck===k?'SENDS':'DECK',col:'amber'});
+        return;
+      }
       K.pick('loss.'+o.key+k,px,py,half,20,Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',font:'small',menuW:104}));
     });
-    K.button('loss.reset'+k,cx+half+4,foot+207,half,20,{cmd:'loss.reset',args:a,font:'small'});
+
   });
-  K.elide('loss.help',x,foot+241,w,M.song.loss?.some(r=>r.on)?'Choose 12 kHz and Recopy. Compare First and Latest. Freeze to hold a pass. Keep prints the latest copy.':'Raise a send to connect a track. Choose Input and Solo to hear the blend. Turn Input off to hear the loop.','ink','ui');
+  K.elide('loss.help',x,foot+241,w,deck!=null?'Change a setting for the next pass. Reset rewinds to the original recording. Choose Sends to return.':
+    M.song.loss?.some(r=>r.medium===1 && r.on)?'Choose Deck for tape wear, speed drift and hiss. Recopy adds another generation each time the loop turns.':
+    M.song.loss?.some(r=>r.on)?'Choose 12 kHz and Recopy. Compare First and Latest. Freeze to hold a pass. Keep prints the latest copy.':'Raise a send to connect a track. Choose Input and Solo to hear the blend. Turn Input off to hear the loop.','ink','ui');
+}
+
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} k */
+function tapeDeck(x,y,w,h,k) {
+  const l=A.loopOf(k), display=Math.min(268,Math.floor(w*.36)), cy=y+Math.round(h*.46);
+  G.well(x,y,display,h,'well');
+  const radius=Math.floor(Math.min(display*.203,(h-54)*.41));
+  const centres=[x+Math.round(display*.27),x+Math.round(display*.73)];
+  K.label('deck.title',x+5,y+13,display-10,'TAPE   '+(k+1)+'     PASS   '+(l.generation||0),'amber','ui','center');
+  for (const [i,cx] of centres.entries()) {
+    G.disc(cx,cy,radius,'g8'); G.disc(cx,cy,radius-2,'g2');
+    G.disc(cx,cy,radius-5,'ink'); G.disc(cx,cy,radius-8,'g4');
+    const turns=Math.max(1,Math.round(l.frames*(M.song.loss?.[k]?.speed||750)/36000000));
+    const phase=l.pos*2*Math.PI*turns;
+    for(let j=0;j<3;j++){
+      const angle=phase+j*2*Math.PI/3;
+      const dx=Math.cos(angle), dy=Math.sin(angle);
+      G.line(cx,cy,cx+dx*(radius-3),cy+dy*(radius-3),'g10',6);
+      G.disc(cx+dx*radius*.66,cy+dy*radius*.66,3,'ink');
+    }
+    G.disc(cx,cy,10,'g12'); G.disc(cx,cy,6,'ink'); G.disc(cx,cy,2,'white');
+    const roller=cx+(i?-1:1)*Math.round(radius*.67), bottom=cy+radius+10;
+    // Leave each spool tangent to its rim, then run under the guide.
+    const dir=i?1:-1;
+    G.line(cx+dir*radius*.51,cy+radius*.86,roller,bottom,'amber',2);
+    G.line(roller,bottom,x+display/2,bottom,'amber',2);
+    G.disc(roller,bottom-4,5,'g8'); G.disc(roller,bottom-4,2,'ink');
+  }
+  G.fill(x+display/2-12,cy+radius+1,24,8,'g10');
+  K.label('deck.meter',x+8,y+h-13,display-16,'INPUT                 COPY','wellText','small','center');
+  K.meter(x+8,y+h-23,display/2-12,4,l.inputPeak||0,{});
+  K.meter(x+display/2+4,y+h-23,display/2-12,4,l.copyPeak||0,{});
+  const cols=K.cols(x+display+10,w-display-10,['1fr','1fr'],8), dy=Math.floor(h/5);
+  A.lossPanels.tape.forEach((o,i)=>{
+    const [px,pw]=cols[i%2], py=y+Math.floor(i/2)*dy;
+    const lab=Math.round(pw*.42);
+    K.elide('deck.lab'+i,px+2,py+dy/2,lab-4,o.label.toUpperCase(),'ink','ui');
+    K.pick('deck.'+o.key,px+lab,py+2,pw-lab,dy-4,Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',menuW:132}));
+  });
 }
 })();

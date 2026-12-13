@@ -485,7 +485,9 @@ window.S88App.splFiles = {
     "wipe-ribbons"
   ],
   "loss": [
-    "digital"
+    "digital",
+    "machines",
+    "tape"
   ],
   "clip-mangles": [
     "01-half",
@@ -1173,6 +1175,14 @@ window.S88App.splMetadata = {
     "title": "Digital memory",
     "about": "Copy a loop through a slower clock or a narrower word. Compare the first copy with the latest."
   },
+  "loss/machines": {
+    "title": "Loss Studio",
+    "about": "Choose a machine for each pass. Listen to the original, first or latest copy."
+  },
+  "loss/tape": {
+    "title": "Tape",
+    "about": "Keep the same deck and oxide scars while the transport slips differently on each pass."
+  },
   "panels/accent": {
     "icon": "accent"
   },
@@ -1837,7 +1847,7 @@ window.S88App.studies = [
   ["bounce","MAKE A BEAT VISIBLE","Watch a ball land on a kick drum. Change which beats feel strong."],
   ["fugue","FUGUE FOR THREE","Follow a tune as three voices take turns playing it."],
 ];
-window.S88App.lossPanels = {"digital":[{"key":"copy","label":"Copy","initial":0,"values":[0,1,2],"options":["Freeze","Once","Recopy"]},{"key":"listen","label":"Listen","initial":0,"values":[0,1,2,3,4],"options":["Latest","Original","First","Match 1","Match now"]},{"key":"hz","label":"Rate","initial":0,"values":[0,32000,22050,16000,12000,8000,4000],"options":["Native","32 kHz","22.05 k","16 kHz","12 kHz","8 kHz","4 kHz"]},{"key":"bits","label":"Depth","initial":16,"values":[16,14,12,10,8,6,4,2],"options":["16 bit","14 bit","12 bit","10 bit","8 bit","6 bit","4 bit","2 bit"]},{"key":"linear","label":"Read","initial":1,"values":[1,0],"options":["Linear","Hold"]}]};
+window.S88App.lossPanels = {"digital":[{"key":"hz","label":"Rate","initial":0,"values":[0,32000,22050,16000,12000,8000,4000],"options":["Native","32 kHz","22.05 k","16 kHz","12 kHz","8 kHz","4 kHz"]},{"key":"bits","label":"Depth","initial":16,"values":[16,14,12,10,8,6,4,2],"options":["16 bit","14 bit","12 bit","10 bit","8 bit","6 bit","4 bit","2 bit"]},{"key":"linear","label":"Read","initial":1,"values":[1,0],"options":["Linear","Hold"]}],"machines":[{"key":"medium","label":"Machine","initial":0,"values":[0,1],"options":["Digital","Tape"]},{"key":"copy","label":"Copy","initial":0,"values":[0,1,2],"options":["Freeze","Once","Recopy"]},{"key":"listen","label":"Listen","initial":0,"values":[0,1,2,3,4],"options":["Latest","Original","First","Match 1","Match now"]}],"tape":[{"key":"stock","label":"Stock","initial":0,"values":[0,1,2],"options":["Ferric","Chrome","Metal"]},{"key":"speed","label":"Speed","initial":750,"values":[188,375,750,1500,3000],"options":["1.88 ips","3.75 ips","7.5 ips","15 ips","30 ips"]},{"key":"bias","label":"Bias","initial":0,"values":[-100,-50,0,50,100],"options":["-100","-50","Normal","+50","+100"]},{"key":"drive","label":"Saturation","initial":25,"values":[0,10,25,50,75,100],"options":["Clean","10%","25%","50%","75%","100%"]},{"key":"wear","label":"Head wear","initial":15,"values":[0,15,35,60,80,100],"options":["New","15%","35%","60%","80%","Worn"]},{"key":"hiss","label":"Hiss","initial":10,"values":[0,5,10,25,50,100],"options":["Off","5%","10%","25%","50%","100%"]},{"key":"wow","label":"Wow","initial":10,"values":[0,5,10,25,50,100],"options":["Off","5%","10%","25%","50%","100%"]},{"key":"flutter","label":"Flutter","initial":10,"values":[0,5,10,25,50,100],"options":["Off","5%","10%","25%","50%","100%"]},{"key":"dropout","label":"Dropouts","initial":0,"values":[0,5,10,25,50,100],"options":["Off","5%","10%","25%","50%","100%"]},{"key":"seed","label":"Deck seed","initial":88,"values":[1,7,23,42,88,101,303,808,1234],"options":["1","7","23","42","88","101","303","808","1234"]}]};
 window.S88App.clipTools = [
   {"name":"01-half","args":{"rate":50}},
   {"name":"02-normal","args":{"rate":100}},

@@ -1,16 +1,19 @@
 // Loss Studio. One sweep builds the next stereo generation in spare memory.
 // Source, completed pass and write head never alias. No allocation on playback.
 #pragma once
+#include "TapeCopy.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
 
 namespace s88 {
 
-struct DigitalCopy {
+struct CopySettings {
     int mode = 0; // 0 freeze, 1 first pass only, 2 continuous
     int hz = 0, bits = 16; // zero Hz selects the native clock
     bool linear = true;
+    int medium = 0;
+    TapeSettings tape {};
     int listen = 0; // latest, original, first, level-matched first or latest
 };
 
@@ -36,7 +39,7 @@ public:
     // Advance in recorded frames, independently of playback speed and direction.
     // A seek abandons partial work. A tempo change moves the head without
     // skipping frames. The maximum work per audio sample is bounded.
-    void tick(const DigitalCopy& settings, const int16_t* dry, long len,
+    void tick(const CopySettings& settings, const int16_t* dry, long len,
               double phase, double increment, double sr) {
         const bool enabled = settings.mode == 2 || (settings.mode == 1 && !generation);
         if (!enabled) { interrupt(); return; }
@@ -64,7 +67,7 @@ public:
             written = 0;
             peakNext = 0;
             energyIn = energyOut = 0;
-            converter.prepare(settings, len, sr);
+            converter.prepare(settings, len, sr, generation);
         }
         if (!writing) return;
         const long to = std::min(len, long(std::ceil((phase + increment) * double(len))));
@@ -93,7 +96,11 @@ private:
         long cells = 0;
         int bits = 16;
         bool linear = true;
-        void prepare(const DigitalCopy& choice, long len, double sr) {
+        bool useTape = false;
+        TapeCopy tape;
+        void prepare(const CopySettings& choice, long len, double sr, unsigned pass) {
+            useTape = choice.medium == 1;
+            if (useTape) { tape.prepare(choice.tape, len, sr, pass); return; }
             cells = choice.hz > 0 && choice.hz < sr
                 ? std::clamp(std::lround(len * double(choice.hz) / sr), 1L, len) : len;
             bits = std::clamp(choice.bits, 2, 16);
@@ -102,6 +109,7 @@ private:
         // A circular box filter integrates the input over each converter cell.
         // Quantize before reconstruction. Hold and linear share the same clock.
         int16_t sample(const int16_t* data, long len, long frame, int ch) const {
+            if (useTape) return tape.sample(data, len, frame, ch);
             if (cells == len && bits == 16) return data[2 * frame + ch];
             const double pos = double(frame) * double(cells) / double(len);
             const long cell = long(pos);

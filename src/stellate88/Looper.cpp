@@ -343,7 +343,7 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
             double q = std::fmod(p - l.start16, l.steps);
             if (q < 0) q += l.steps;
             if (bus.active && l.state == LP_PLAY && l.job < 0)
-                l.memory.tick(bus.digital, l.buf, l.len, q / l.steps, 1 / (c.sps * l.steps), c.sr);
+                l.memory.tick(bus.copy, l.buf, l.len, q / l.steps, 1 / (c.sps * l.steps), c.sr);
             double f = q / l.steps * double(l.len);
             if (std::fabs(f - std::round(f)) < 1e-6) f = std::round(f);
             if (l.rev) { f = double(l.len - 1) - f; if (f < 0) f += double(l.len); }
@@ -353,12 +353,12 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
             const float fr = float(f - double(f0));
             const auto read = [&](int channel) {
                 const auto sample = [&](long frame) {
-                    return f16(l.memory.read(l.buf, l.len, frame, channel, bus.digital.listen));
+                    return f16(l.memory.read(l.buf, l.len, frame, channel, bus.copy.listen));
                 };
                 const float a = sample(f0);
                 return a + (sample(f1) - a) * fr;
             };
-            const float gain = l.memory.gain(bus.digital.listen);
+            const float gain = l.memory.gain(bus.copy.listen);
             const float vl = read(0) * gain, vr = read(1) * gain;
             if (!bus.silent && !bus.monitor) {
                 oL[i] += vl * l.level;

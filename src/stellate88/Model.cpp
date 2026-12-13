@@ -1454,6 +1454,17 @@ Song songFromJson(const Json& j0) {
         r.bits = std::clamp(entry["bits"].integer(16), 2, 16);
         r.listen = std::clamp(entry["listen"].integer(0), 0, 4);
         r.linear = entry["linear"].integer(1) != 0;
+        r.medium = std::clamp(entry["medium"].integer(0), 0, 1);
+        r.tape.stock = std::clamp(entry["stock"].integer(0), 0, 2);
+        r.tape.speed = std::clamp(entry["speed"].integer(750), 188, 3000);
+        r.tape.bias = std::clamp(entry["bias"].integer(0), -100, 100);
+        r.tape.wear = std::clamp(entry["wear"].integer(15), 0, 100);
+        r.tape.drive = std::clamp(entry["drive"].integer(25), 0, 100);
+        r.tape.hiss = std::clamp(entry["hiss"].integer(10), 0, 100);
+        r.tape.wow = std::clamp(entry["wow"].integer(10), 0, 100);
+        r.tape.flutter = std::clamp(entry["flutter"].integer(10), 0, 100);
+        r.tape.dropout = std::clamp(entry["dropout"].integer(0), 0, 100);
+        r.tape.seed = std::clamp(entry["seed"].integer(88), 0, 65535);
         s.lossActive |= r.on;
     }
     s.master = float(j["master"].num(85));
