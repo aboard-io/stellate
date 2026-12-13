@@ -1,0 +1,5 @@
+# @title Title
+# @icon shText
+# @about A slash starts a second line. Try a wide face for a short title or a narrow one for a long name.
+
+vid.title text="NIGHT WATCH" font="WIDE" look="CHROME" speed=64 knobs=[1, 0, 0, 0, 0, 0]

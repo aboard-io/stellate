@@ -25,6 +25,7 @@ function missingFaces(s,matches) {
     const c=vid.chan(s,i);
     if (c.gen==='WORDS' && matches(c.font)) names.add(c.font);
   }
+  for (const sc of vid.of(s).generators || []) if (sc.gen==='WORDS' && matches(sc.font)) names.add(sc.font);
   for (const sc of vid.of(s).motion || []) for (const sh of sc?.shapes || []) {
     if (sh.kind!=='TEXT') continue;
     const name=vid.FONTS[(sh.face||0)-3];
@@ -234,6 +235,9 @@ vid.pixelFrame=async (s,plan,startFrame=0,saved)=>{
   const testCard=wipe && c.gen==='WORDS' && !vid.textOf(s,i,false,0).trim();
   if (testCard) c.gen='BARS';
   if (plan.backdrop) {
+    if (plan.title!=null) {
+      c.text=plan.title; c.font=vid.FONTS[plan.knobs[9]]; c.look=vid.LOOKS[plan.knobs[10]];
+    }
     c.gen=plan.backdrop; c.seed=plan.seed; c.speed=plan.knobs[8]; c.blend='ADD';
     c.k=Array.from({length:8},(_,j)=>plan.knobs[j]??0);
   } else {
@@ -258,8 +262,8 @@ vid.pixelFrame=async (s,plan,startFrame=0,saved)=>{
     if (scene && !b.scene?.(address,scene.list)) throw new Error('The chip refused the scene.');
     b.master(MS.TEMPO,Math.round((s.bpm||120)*100));
   } else if (c.gen==='WORDS') {
-    const text=vid.textOf(s,i,false,0);
-    if (!text.trim()) throw new Error('No text. Try another channel.');
+    const text=vid.textOf(s,i,false,0,c);
+    if (plan.title==null && !text.trim()) throw new Error('No text. Try another channel.');
     b.cart(cartIn); b.disk(diskIn); b.text(i,text);
   }
   const period=1000/(v.fps===25?25:30);

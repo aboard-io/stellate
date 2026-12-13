@@ -216,6 +216,16 @@ Switch **Hold colour** on. The frame stands still. Bring **Drift** halfway up. T
 
 For a title, keep the lettering on layer 1 and choose **To layer 2** before pressing **Run**. Run replaces that layer’s picture. For the opening look at a lower chip cost, use Cycle with Waves, two rings, Ice and eight bands. Cycle saves three cycles per pixel when you only need the colours to move.
 
+### Set a title over a moving picture
+
+Open **Scenes → New Title** to try [Title](pictures/title-card.spl). The text field and menus edit the same SPL line you see in Script. A slash starts the second line.
+
+    vid.title text="EVENING/EDITION" font="NEWS" look="NEON" speed=64 knobs=[1, 0, 0, 0, 0, 0]
+
+The six knobs control motion, size, typing speed, colour, position and entrance. Try motion 1 for still lettering or 2 for rolling credits. A size of zero fits the words to the screen.
+
+**Save** adds a scene. In Video, place it on layer 1 above a moving scene on layer 2. **Edit Scene** changes the lettering wherever the scene appears. The library name stays the same so you can still find it.
+
 ### Keep two takes of a picture
 
 In Script, preview [Spiral](pictures/spiral.spl) and choose **Save Scene** (**Save** on the small display). Switch **Spiral** off and save again. Open **Video → Scenes**. Try **Spiral** and **Spiral 2** on the same layer at different bars. Add a wipe where they meet.

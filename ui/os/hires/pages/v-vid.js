@@ -187,10 +187,12 @@ function clipTrial(x,y,w,h,s,trial) {
   K.button('vid.trial.cancel',x+w-232,row,104,26,{cmd:'vid.previewLoop',label:'CANCEL',icon:null});
   K.button('vid.trial.apply',x+w-122,row,112,26,{cmd:'vid.mangle',args:controls.length?{k,...trial.args}:args,label:'APPLY',primary:true,icon:item.icon});
 }
+V.newTitle=()=>({label:'NEW TITLE',icon:'shText',cmd:'spl.open',args:{name:'pictures/title-card',preview:true},
+  act:()=>V.openPictureScript('pictures/title-card')});
 /** @returns {MenuItem[]} */
 function newSceneMenu() {
   // Desktop menus execute cmd before act. Each editor needs the full action.
-  return vid.newSceneMenu().map(({label,icon,act})=>({label,icon,act}));
+  return [...vid.newSceneMenu(),V.newTitle()].map(({label,icon,act})=>({label,icon,act}));
 }
 /** @returns {MenuItem[]} */
 function sceneMenu() {

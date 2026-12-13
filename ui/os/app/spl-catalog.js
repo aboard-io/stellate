@@ -478,6 +478,7 @@ window.S88App.splFiles = {
     "sundown",
     "surf",
     "title",
+    "title-card",
     "tunnel",
     "tv-ident",
     "tv-lower-third",
@@ -1510,6 +1511,11 @@ window.S88App.splMetadata = {
     "title": "Surf",
     "icon": "eqBands",
     "about": "Hold the colours. Let the waves slide under a title. Stop the waves and let the colours roll."
+  },
+  "pictures/title-card": {
+    "title": "Title",
+    "icon": "shText",
+    "about": "A slash starts a second line. Try a wide face for a short title or a narrow one for a long name."
   },
   "pictures/title": {
     "title": "Moving title",

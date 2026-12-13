@@ -143,7 +143,7 @@ interface VidLoopPreview { trial?:VidTrial; scene?:VidPreviewScene; sampling?:bo
 interface VidMeter { cost:number; layers?:number[]; fps: number; rate: number; next: number; budget: number; [k: string]: unknown }
 /** the VSE-88 (A.vid): the song's video and the chip's driver (os/app/video.js; the chip's part os/hires/vid.js) */
 interface PixelFrame { readonly position:number; testCard?:boolean; compare?(bypass:boolean):PixelFrame; advance(now:number):Uint8Array|null; w:number; h:number; rgba:Uint8Array; cost:number; budget:number }
-type PixelPlan = {ch:number;knobs:Record<number,number>} & (
+type PixelPlan = {title?:string;ch:number;knobs:Record<number,number>} & (
   {backdrop?:undefined;seed?:never;program:MicroProg} |
   {backdrop:string;seed:number;program:{kind:'BACKDROP';name:string;graph?:never;knobs?:never;about?:never}}
 );
@@ -255,6 +255,7 @@ interface VidApi {
   pictureAt(s: Song, ch: number, pos: number): VidChannel & {variation?:VidMangle; elapsed?:number};
   mangleText(q:Pick<VidCue,"mangle">):string;
   sceneChoice(s:Song,slot:number):{label:string;icon:string;hint:string}|null;
+  titleCard(s:Song,args:CommandArgs):VidGenerator|string;
   sceneBadge(sc:VidGenerator):{icon:string;hint:string};
   generatorName(s:Song,title:string):string;
   backdrop(s:Song,title:string):VidGenerator|undefined;

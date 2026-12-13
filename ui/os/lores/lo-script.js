@@ -16,6 +16,11 @@ LO.SHEETS.scripts = s => s.mode==='commands' ? {
   })
 });
 
+LO.opts['spl.picture'] = a => {
+  const d=A.pixelDraft();
+  return d ? V.pixelSettings(d).find(o=>o.j===a.j)?.opts || [] : [];
+};
+LO.gets['spl.picture'] = a => A.pixelDraft()?.knobs[a.j] ?? 0;
 LO.opts['spl.control'] = a => A.panelControl(a.key,a.scene)?.options || [];
 LO.gets['spl.control'] = a => Number(A.panelControl(a.key,a.scene)?.value ?? 0);
 LO.pictureRows=(d,scene=false)=>LO.controlRows(d.widgets,scene?'lo.mo.control.':'lo.sp.control.',scene);
@@ -141,9 +146,14 @@ LO.add({ key: 'script', name: 'SCRIPT', icon: 'studyCode', tab: 'more', hi: null
       }
       if (draft && controls.length && !draft.source) {
         const rows=/** @type {LoRow[]} */ ([]);
+        if (draft.title!=null) rows.push({draw:(xx,yy,ww,hh)=>V.titleField('lo.sp.title',draft,xx,yy,ww,hh)});
         for (const o of controls) {
           if (o.heading) rows.push({head:o.heading});
           const id='lo.sp.pixel.'+o.j, args={j:o.j};
+          if (o.opts) {
+            rows.push({draw:(xx,yy,ww,hh)=>LO.pick(id,xx,yy,ww,hh,{cmd:'spl.picture',args,label:o.label})});
+            continue;
+          }
           const face=o.control && LO.faceRow(o.control,'spl.picture',args,255,pixel.knobs[o.j],'select',o.get());
           rows.push({draw:(xx,yy,ww,hh)=>face?.btn ? LO.btn(id,xx,yy,ww,hh,face.btn) :
             LO.bar(id,xx,yy,ww,hh,{...o,cmd:'spl.picture',args,step:1,...face?.o},o.label,'select')});

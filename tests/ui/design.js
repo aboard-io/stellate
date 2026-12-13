@@ -1875,6 +1875,51 @@ module.exports = (H, assert) => {
       assert.strictEqual(vid.knobs(M.song,1)[1],37);
     } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; vid.ui().sel=sel; H.frames(1); }
   };
+  T['design: preview a title, place it twice and edit its words without changing its cuts'] = async () => {
+    const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool, ui={...vid.ui()}, cart=vid.cartIn();
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      vid.setCart(true); C.exec('vid.solo',{ch:0});
+      const before=json(M.song), {src}=await A.splOpen('pictures/title-card');
+      assert(!A.pixelPlan(src.replace('WIDE','BROKEN')) && !A.pixelPlan(src+'\nsong.init'));
+      C.exec('spl.text',{value:'# font="BLOCK" speed=15\n'+src});
+      await C.exec('spl.picture',{}); H.frames(2);
+      assert(H.hit('sp.title')); lints('Title');
+      const text='EVENING/EDITION';
+      await C.exec('spl.picture',{words:'"NEWS" speed=17'});
+      await C.exec('spl.picture',{j:8,value:120});
+      assert.strictEqual(A.pixelDraft().title,'"NEWS" speed=17');
+      await C.exec('spl.picture',{words:text});
+      await C.exec('spl.picture',{j:9,value:4});
+      await C.exec('spl.picture',{j:10,value:2});
+      assert(U.spl.src.startsWith('# font="BLOCK" speed=15'));
+      const frame=A.pixelDraft().frame;
+      assert.strictEqual(json(M.song),before);
+      await C.exec('spl.run');
+      const sc=vid.of(M.song).generators[0];
+      assert.deepStrictEqual([sc.name,sc.text,sc.font,sc.look,sc.speed],['EVENING EDITION',text,'NEWS','NEON',120]);
+      assert.strictEqual(vid.cues(M.song).length,0);
+      vid.setCart(false); assert(vid.cartMissing(M.song).includes('NEWS')); vid.setCart(true);
+      H.page('vid'); C.exec('vid.view',{value:11});
+      C.exec('vid.place',{generator:0,ch:0,bar:0}); C.exec('vid.place',{generator:0,ch:0,bar:2});
+      C.exec('vid.scrub',{step:0}); vid.restart(); vid.step(1);
+      assert(frame.rgba.some((v,i)=>i%4!==3 && v));
+      assert.strictEqual(vid.rgba().findIndex((v,i)=>frame.rgba[i]!==v),-1,'solo title matches preview');
+      C.exec('vid.join',{k:1,value:2,beats:2});
+      const prior=V.clone(M.song.video);
+      await C.exec('spl.open',{name:'scenes/1'});
+      assert.strictEqual(A.backdropEdit().links.length,2);
+      await C.exec('spl.picture',{words:'LATE/EDITION'});
+      await C.exec('spl.run');
+      assert.deepStrictEqual(vid.cues(M.song),prior.cues);
+      assert.deepStrictEqual(vid.of(M.song).channels,prior.channels);
+      for (const pos of [0,32]) assert.strictEqual(vid.pictureAt(M.song,0,pos).text,'LATE/EDITION');
+      Doc.undo(); assert.deepStrictEqual(M.song.video,prior);
+    } finally {
+      vid.setCart(cart); C.exec('spl.text',{value:''}); V.setSong(start); Object.assign(U.spl,saved); U.design.tool=tool; U.vid=ui; H.frames(1);
+    }
+  };
   T['design: update a saved backdrop across linked clips, isolate one and reject stale edits'] = async () => {
     const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool, ui={...vid.ui()};
     try {

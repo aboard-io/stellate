@@ -73,7 +73,7 @@ vid.sceneChoice=(s,slot)=>{
   return clip ? {label:clip.name || 'PICTURE '+(slot+1),hint:'PAINT',icon:'pencil'} : null;
 };
 // The library does not depend on a scene having any clips in the sequence.
-vid.sceneBadge=sc=>sc.gen==='USER' ? {icon:'studyCode',hint:'SPL'} : {icon:'pVid',hint:sc.gen};
+vid.sceneBadge=sc=>sc.gen==='WORDS' ? {icon:'shText',hint:'TITLE'} : sc.gen==='USER' ? {icon:'studyCode',hint:'SPL'} : {icon:'pVid',hint:sc.gen};
 vid.previewScenes=s=>{
   const items=/** @type {ReturnType<typeof vid.previewScenes>} */([]);
   for (const slot of A.motion.pictureSlots(s)) {
@@ -126,6 +126,18 @@ function backdropScene(s,{name,gen,knobs,speed,seed=1}) {
   return {name:vid.generatorName(s,name.trim().toUpperCase()),gen,seed,text,font,look,prog,speed,
     k:Array.from({length:8},(_,j)=>knobs[j] ?? 0)};
 }
+// Preview and Run accept the same literal title card. Its text supplies
+// a library name on first save. Renaming a scene never changes its words.
+vid.titleCard=(s,args)=>{
+  const {text,font,look,speed,knobs,seed=1}=args;
+  if (Object.keys(args).some(k=>!['text','font','look','speed','knobs','seed'].includes(k))) return 'Check the title settings.';
+  if (typeof text!=='string' || text.length>49 || /[\r\n]/.test(text)) return 'Use up to 49 characters. A slash starts line two.';
+  if (!vid.FONTS.includes(font) || !vid.LOOKS.includes(look)) return 'Choose a title font and finish.';
+  const error=window.S88Pix.registerError(args);
+  if (error) return error;
+  const name=text.replaceAll('/',' ').trim().toUpperCase().slice(0,24) || 'TITLE';
+  return {...backdropScene(s,{name,gen:'WORDS',seed,knobs,speed}),text,font,look};
+};
 vid.backdrop=(s,title)=>{
   const preset=A.splBackdrops.find(p=>p.name===title);
   return preset && backdropScene(s,preset);
@@ -428,6 +440,15 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       const name=a.value.trim().toUpperCase().slice(0,24);
       if (!name) return [];
       return vid.setOps(c.s,['generators',a.generator,'name'],name);
+    } },
+  { id:'vid.title',args:{text:'str',font:'str',look:'str',speed:'int',knobs:'list',seed:'int?'},label:'SAVE TITLE',icon:'shText',
+    tip:'Save a title in Scenes. Use a slash for a second line.',
+    when:(c,a)=>typeof vid.titleCard(c.s,a)!=='string',whyNot:(c,a)=>String(vid.titleCard(c.s,a)),
+    gen:()=>({text:'NIGHT WATCH',font:'WIDE',look:'CHROME',speed:64,knobs:[1]}),
+    run:(c,a)=>{
+      const saved=vid.titleCard(c.s,a);
+      if (typeof saved==='string') return Host.say(saved);
+      return vid.setOps(c.s,['generators'],[...(vid.of(c.s).generators || []),saved]);
     } },
   { id:'vid.backdrop',args:{name:'str',gen:'str',speed:'int',knobs:'list',seed:'int?'},label:'SAVE BACKDROP',icon:'vidGlobe',
     tip:'Save a chip picture in Scenes without placing a clip',

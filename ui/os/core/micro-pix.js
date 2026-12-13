@@ -456,16 +456,20 @@
   /** @param {Record<string,any>} a */
   function backdropError(a) {
     if (Object.keys(a).some(k=>!['name','gen','speed','knobs','seed'].includes(k))) return 'Use name, gen, speed, knobs and optional seed';
-    if (a.seed!==undefined && (!Number.isInteger(a.seed) || a.seed<1 || a.seed>9999)) return 'Choose a seed from 1 to 9999';
     if (typeof a.name!=='string' || !a.name.trim() || a.name.trim().toUpperCase().length>24 || /[\r\n]/.test(a.name))
       return 'Give the scene a name of up to 24 characters';
     if (!['BARS','PLASMA','CYCLE','TUNNEL','STARS','NOISE','CUBE','GRID','SWOOP','GLOBE','FLARE','LASER'].includes(a.gen))
       return 'Choose a built-in picture generator such as GLOBE';
+    return registerError(a);
+  }
+  /** @param {Record<string,any>} a */
+  function registerError(a) {
+    if (a.seed!==undefined && (!Number.isInteger(a.seed) || a.seed<1 || a.seed>9999)) return 'Choose a seed from 1 to 9999';
     const byte=(/** @type {number} */ v)=>Number.isInteger(v) && v>=0 && v<=255;
     if (!byte(a.speed)) return 'Set speed to an integer from 0 to 255';
     if (!Array.isArray(a.knobs) || a.knobs.length>8 || !a.knobs.every(byte)) return 'Supply up to eight knob values from 0 to 255';
     return '';
   }
 
-  window.S88Pix = { backdropError, starts, wipeVariants, OPS, INS, KINDS, REGS, MAX, PALETTES, NODES, verify, cost, schedule, encode, run, listing, compile, patch, literalArgs, WIPE_OWN, FX_OWN, GEN_OWN };
+  window.S88Pix = { backdropError, registerError, starts, wipeVariants, OPS, INS, KINDS, REGS, MAX, PALETTES, NODES, verify, cost, schedule, encode, run, listing, compile, patch, literalArgs, WIPE_OWN, FX_OWN, GEN_OWN };
 })();

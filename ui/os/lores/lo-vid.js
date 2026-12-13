@@ -6,6 +6,7 @@ const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, C = win
 const A = window.S88App, VP = A.vidParts, CH = [0, 1, 2, 3], SLOTS = VP.SLOTS, CHCOL = VP.CHCOL;
 const BL = () => V.channel; // (BLOCKS: os/hires/channel.js)
 LO.EXCLUDE = LO.EXCLUDE || {};
+LO.EXCLUDE['vid.title'] = 'Save a title from the Script preview opened by New Title.';
 LO.EXCLUDE['vid.backdrop'] = 'Run a backdrop in Script to save the scene without placing a clip.';
 LO.EXCLUDE['vid.scenes'] = 'The large scene menu opens Paint, Motion and 3D. The plus in Sequence opens the same editors on touch.';
 LO.EXCLUDE['vid.more'] = 'The touch view menu already lists the additional video tools.';
@@ -45,16 +46,16 @@ LO.SHEETS.backdrops = () => ({title:'BACKDROPS',per:1,items:vid.backdrops});
 LO.SHEETS.newPicture = () => {
   const items=/** @type {LoItem[]} */ (vid.newSceneMenu());
   const saved=vid.previewScenes(M.song);
-  if (C.can('vid.previewLoop',vid.backdrops[0].args)) {
-    items.push({...vid.backdrops[0],label:'NEW BACKDROP'});
-    if (saved.length) items.push({head:'PREVIEW'},...saved);
-  }
+  const preview=C.can('vid.previewLoop',vid.backdrops[0].args);
+  if (preview) items.push({...vid.backdrops[0],label:'NEW BACKDROP'});
+  items.push(V.newTitle());
+  if (saved.length && preview) items.push({head:'PREVIEW'},...saved);
   return {title:'SCENES',per:1,items};
 };
 LO.SHEETS.placePicture = s => {
   const {ch=vid.ui().sel,bar=0}=s.args || {};
   const scenes=vid.sceneChoices(M.song,ch,bar);
-  const items=scenes.length===1 ? [...vid.newSceneMenu(),...scenes] : scenes;
+  const items=scenes.length===1 ? [...vid.newSceneMenu(),V.newTitle(),...scenes] : scenes;
   return {title:'LAYER '+(ch+1)+'   BAR '+(bar+1),per:1,items};
 };
 LO.SHEETS.videoScenes = s => {

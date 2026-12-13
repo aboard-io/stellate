@@ -94,7 +94,8 @@ interface S88ScreenApi {
   signalButton(d:EffectDraft):ButtonOpts;
   voiceScope(d:VoiceDraft,x:number,y:number,w:number,h:number):void;
   voiceSettings(d:VoiceDraft):{k:number;heading:string;control:FaceControl;value:number}[];
-  pixelSettings(d:PixelDraft):{j:number;fmt?:(v:number)=>string;control?:FaceControl;heading?:string;min:number;max:number;label:string;tip:string;get:()=>number;set:(v:number)=>void}[];
+  titleField(id:string,d:PixelDraft,x:number,y:number,w:number,h:number):void;
+  pixelSettings(d:PixelDraft):{j:number;opts?:string[];fmt?:(v:number)=>string;control?:FaceControl;heading?:string;min:number;max:number;label:string;tip:string;get:()=>number;set:(v:number)=>void}[];
   /** (os/hires/course-card.js) a course's card over any page; the roll's overlay while it shows its voices */
   courseCard(): void;
   courseStaff(score: NonNullable<ReturnType<typeof window.S88App.courseScore>>, x:number,y:number,w:number): void;

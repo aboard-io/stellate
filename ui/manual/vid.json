@@ -15,6 +15,12 @@
       "cmds": ["vid.view", "vid.scenes", "vid.more", "vid.place", "vid.independent", "vid.layer"]
     },
     {
+      "name": "NEW TITLE",
+      "where": "Scenes or the + in Sequence",
+      "text": "Type a heading. Use / to start the second line. Try Font and Look, then scroll down to choose how the letters arrive. Save keeps the title in Scenes. Place it on layer 1 over a picture on layer 2. Edit Scene changes the words on every linked clip. A font marked OUT appears as Sans until you insert the cartridge or disk.",
+      "cmds": ["vid.title", "spl.picture", "spl.run"]
+    },
+    {
       "name": "START WITH A MOVING PICTURE",
       "where": "SCENES or the + in SEQUENCE",
       "text": "Stop playback. Choose NEW BACKDROP. Watch the globe turn in THE NEWS. Choose TRY ANOTHER or tap the arrows on touch. Find SNOWFALL and place it at bar 1. At bar 3, place THE NEWS from NEW BACKDROP. Change CUT to DISSOLVE. How long should the snow hang in the air as the globe comes into view? Both pictures are now in SCENES.",
@@ -254,9 +260,11 @@
     {
       "title": "Put words on the picture",
       "steps": [
-        "In Generator Settings, choose a layer and set Type to Words.",
-        "Type a title. Use / to start a second line.",
-        "Pick a FONT and a LOOK."
+        "Put a moving picture on layer 2. In Scenes, choose New Title. On touch, tap + in Sequence first.",
+        "Type EVENING/EDITION. Try Wide and News. Which face leaves more of the picture in view?",
+        "Set Look to Neon. Choose Save. In Video, select layer 1 and place Evening Edition at bar 1.",
+        "Place it again at bar 3. Select that clip and choose Make Independent, then Edit Scene.",
+        "Change the first word to LATE and choose Update. Play from the start. Does the change land where you expected?"
       ]
     },
     {

@@ -291,6 +291,7 @@ V.splCode = { commandMenu, icons };
 V.pictureAction = current => {
   if (A.backdropEdit()) return {cmd:'spl.run',label:'UPDATE',icon:null,primary:true,
     tip:'Update this scene everywhere. Each clip keeps its own timing and Mangle settings.'};
+  if (current && A.pixelPlan(U.spl.src)?.title!=null) return {cmd:'spl.run',label:'SAVE',icon:null,primary:true,tip:'Save this title in Scenes'};
   const target=A.pixelEdit();
   if (target) return {cmd:'spl.run',label:target.copy?'COPY':'UPDATE',icon:null,primary:true,
     tip:target.copy?'Give channel '+(target.ch+1)+' its own copy. Other channels keep the original.':'Update the design on channel '+(target.ch+1)};
@@ -667,12 +668,22 @@ function voicePanel(r,d) {
 V.pixelChannel=plan=>({cmd:'spl.picture',args:{ch:(plan.ch+1)%4},icon:'right',
   label:plan.program.kind==='GEN'?'TO LAYER '+(plan.ch+1):'ON '+(plan.ch+1)+'  '+A.vid.chan(M.song,plan.ch).gen,
   tip:'Preview on the next layer. Run applies the script to the selected layer.'});
+V.titleField=(id,d,x,y,w,h)=>K.textField(id,x,y,w,h,{cmd:'spl.picture',max:49,upper:false,allowEmpty:true,
+  title:'TITLE',placeholder:'Follow singing track',tip:'Type a title. A slash starts line two.',elide:true,
+  get:()=>d.title || '',set:words=>C.exec('spl.picture',{words})});
 V.pixelSettings=d=>{
   if (d.backdrop) {
-    const specs=A.vid.KNOBS[d.backdrop];
-    return [8,...Object.keys(d.knobs).map(Number).filter(j=>j<8)].map(j=>{
+    const specs=A.vid.KNOBS[d.backdrop].slice();
+    const keys=Object.keys(d.knobs).map(Number).filter(j=>j<8);
+    if (d.title!=null) {
+      const faces=A.vid.facesIn();
+      specs[9]={label:'FONT',opts:A.vid.FONTS.map(f=>faces.includes(f)?f:f+' (OUT)'),
+        tip:'Missing fonts display as Sans until you insert the cartridge or disk.'};
+      specs[10]={label:'LOOK',opts:A.vid.LOOKS,tip:'Choose the finish.'};
+    }
+    return (d.title!=null ? [9,10,...keys,8] : [8,...keys]).map(j=>{
       const spec=specs[j];
-      return {j,label:j===8?'SPEED':spec?.label || 'K'+(j+1),min:0,
+      return {j,opts:d.title!=null ? spec?.opts : undefined,label:j===8?'SPEED':spec?.label || 'K'+(j+1),min:0,
         max:spec?.opts ? spec.opts.length-1 : spec?.max??255,
         tip:spec?.tip || 'Playback speed. 64 is normal.',get:()=>d.knobs[j],
         fmt:spec?.opts ? (/** @type {number} */ v)=>spec.opts?.[v]??String(v) : undefined,
@@ -721,10 +732,17 @@ function pixelPanel(plan,r) {
     K.label('sp.pixel.cost',x,y,w,(frame.testCard?'TEST BARS  ':'SOLO  ')+frame.cost+' / '+frame.budget+' CYCLES','ink','small');
     G.fill(x,y+9,w,4,'g9'); G.fill(x,y+9,Math.min(w,Math.round(w*frame.cost/frame.budget)),4,ink);
     y+=24;
+    if (d.title!=null) {
+      V.titleField('sp.title',d,x,y,w,20);
+      y+=24;
+    }
     // Scroll the controls independently so the live picture stays in sight.
     const rows=V.pixelSettings(d).flatMap(o=>o.heading ? [o.heading,o] : [o]);
     y=scrollControls('sp.pixel',d,{x,y,w,h:r.y+r.h-y-22},rows,(o,y,width)=>{
       if (typeof o==='string') G.text(x,y+10,o,'g4','small');
+      else if (o.opts) K.pick('sp.pixel.'+o.j,x,y,width,20,{cmd:'spl.picture',args:{j:o.j},
+        opts:o.opts,get:o.get,set:o.set,label:o.label,lw:64,tip:o.tip,
+        short:i=>G.fit(o.opts?.[i] || '',width-86,'small')});
       else if (o.control) V.draftControl('sp.pixel.'+o.j,{x,y,w:width,h:20},o.control,o.j,o.get(),plan.knobs[o.j]);
       else K.slider('sp.pixel.'+o.j,x,y,width,20,{...o,cmd:'spl.picture',args:{j:o.j},label:G.fit(o.label,85,'ui'),lw:o.fmt?74:88,vw:o.fmt?72:30,step:1});
     });
@@ -738,7 +756,7 @@ function pixelPanel(plan,r) {
   const action=edit ? edit.copy?'COPY':'UPDATE' : 'RUN';
   const target=!edit && plan.program.kind==='GEN' ? ' REPLACES '+A.vid.pictureLabel(M.song,A.vid.chan(M.song,plan.ch)) : '  >  LAYER '+((edit?.ch??plan.ch)+1);
   const scope=links ? 'UPDATE  ·  '+links+(links===1?' LINKED CLIP':' LINKED CLIPS') : 'UPDATE SAVED SCENE';
-  K.elide('sp.pixel.run',x,r.y+r.h-11,w,scene?scope:plan.backdrop?'RUN SAVES A NEW SCENE':action+target,'g4','small');
+  K.elide('sp.pixel.run',x,r.y+r.h-11,w,scene?scope:plan.title!=null?'SAVE ADDS A TITLE TO SCENES':plan.backdrop?'RUN SAVES A NEW SCENE':action+target,'g4','small');
 }
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {SplField} field */
 function scriptSide(x, y, w, h, field) {
@@ -763,7 +781,7 @@ function scriptSide(x, y, w, h, field) {
     K.button('sp.picture',r.x+3,r.y+4,r.w-6,24,{cmd:'spl.picture',label:'PREVIEW',icon:'play',primary:true});
     return;
   }
-  if (pixel) return pixelPanel(pixel,K.panel(x,y,w,h,pixel.backdrop || (pixel.program.kind==='GEN'?'PICTURE':(pixel.program.kind==='WIPE'?'WIPE':'PIXEL FX')+' · LAYER '+(pixel.ch+1)),{icon:A.splIcon(U.spl.src)||'pVid'}));
+  if (pixel) return pixelPanel(pixel,K.panel(x,y,w,h,pixel.title!=null?'TITLE':pixel.backdrop || (pixel.program.kind==='GEN'?'PICTURE':(pixel.program.kind==='WIPE'?'WIPE':'PIXEL FX')+' · LAYER '+(pixel.ch+1)),{icon:A.splIcon(U.spl.src)||'pVid'}));
   if (A.pictureScript(U.spl.src) && h>=300) {
     const d=A.pictureDraft(), MA=A.motion, info=window.S88Spl.metadata(U.spl.src);
     const r=K.panel(x,y,w,h,'PICTURE',{icon:A.splIcon(U.spl.src)||'pVid'});

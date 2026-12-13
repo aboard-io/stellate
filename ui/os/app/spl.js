@@ -319,7 +319,7 @@ function backdropAt(path) {
   const m=/^scenes\/([1-9]\d*)$/.exec(path);
   if (!m) return null;
   const index=Number(m[1])-1, scene=A.vid.of(M.song).generators?.[index];
-  if (!scene || ['WORDS','CLIP'].includes(scene.gen)) return null;
+  if (!scene || scene.gen==='CLIP') return null;
   if (scene.gen!=='USER') return {path,index,scene,picture:null};
   const prog=scene.prog??-1, program=M.song.micro?.[prog];
   if (!program?.px?.length || program.kind!=='GEN' || !program.graph || program.error) return null;
@@ -342,6 +342,9 @@ function backdropSource(scene) {
   let count=A.vid.KNOBS[gen]?.length || 0;
   k.forEach((v,i)=>{ if (v) count=Math.max(count,i+1); });
   const knobs=Array.from({length:count},(_,j)=>k[j]??0);
+  if (gen==='WORDS') return iconLine('shText')+'\nvid.title text='+JSON.stringify(scene.text)+
+    ' font='+JSON.stringify(scene.font)+' look='+JSON.stringify(scene.look)+
+    ' seed='+seed+' speed='+speed+' knobs=['+knobs.join(', ')+']\n';
   const icon=A.vid.backdrops.find(p=>p.hint===gen)?.icon || 'pVid';
   return iconLine(icon)+'\nvid.backdrop name='+JSON.stringify(name)+' gen="'+gen+'" seed='+seed+
     ' speed='+speed+' knobs=['+knobs.join(', ')+']\n';
@@ -365,10 +368,17 @@ function updateBackdrop(target,src) {
     if (live.picture?.program!==target.picture.program) return fail('The picture changed. Reopen it in Video.');
     return updatePixel(target.picture,src,target.index);
   }
-  if (!plan || plan.backdrop===undefined) return fail('Keep one vid.backdrop command with literal settings.');
+  if (!plan || plan.backdrop===undefined) return fail(target.scene.gen==='WORDS'?'Keep one vid.title command with literal settings.':'Keep one vid.backdrop command with literal settings.');
   if (draft?.busy || draft?.error) return fail(draft.error || 'Wait for Preview to finish.');
   const next={...target.scene,name:plan.program.name.trim().toUpperCase(),gen:plan.backdrop,
     seed:plan.seed,speed:plan.knobs[8],k:Array.from({length:8},(_,j)=>plan.knobs[j]??0)};
+  if (target.scene.gen==='WORDS' || plan.backdrop==='WORDS') {
+    if (target.scene.gen!=='WORDS' || plan.title==null) return fail('Keep the same kind of scene.');
+    next.name=target.scene.name;
+    next.text=plan.title;
+    next.font=A.vid.FONTS[plan.knobs[9]];
+    next.look=A.vid.LOOKS[plan.knobs[10]];
+  }
   const ops=A.vid.setOps(M.song,['generators',target.index],next);
   Doc.seal();
   if (ops.length && !Doc.dispatch(ops,{label:'UPDATE VIDEO SCENE'})) return fail('Check the scene settings.');
@@ -449,6 +459,7 @@ A.splOpenHint = (path, src) => {
   if (path.startsWith('lessons/')) return 'Run replaces your piece with the whole study. Save first.';
   if (/^(songs|studios)\//.test(path) || /^\s*song\.init\b/m.test(src)) return 'Run replaces the current piece. Save first.';
   if (backdropAt(path)) return 'Update changes the scene everywhere it appears.';
+  if (A.pixelPlan(src)?.title!=null) return 'Preview the lettering. Save keeps the title in Scenes.';
   if (A.pixelPlan(src)?.backdrop) return 'Preview the picture. Run saves a new scene in Video.';
   if (A.pixelPlan(src)?.program.kind==='WIPE') return 'Preview a wipe on this channel. Run sets its own wipe for cues.';
   if (A.pixelPlan(src)?.program.kind==='FX') return 'Preview the effect on the channel. Run replaces its pixel effect.';
@@ -729,9 +740,17 @@ function updatePixel(target,src,sceneIndex) {
 // Never execute a script to discover what it might do to the current song.
 /** @param {string} src @returns {PixelPlan|null} */
 function readPixel(src) {
-  if (!/^[ \t]*(?:design\.(open|pixel)|vid\.backdrop)\b/m.test(src)) return null;
+  if (!/^[ \t]*(?:design\.(open|pixel)|vid\.(backdrop|title))\b/m.test(src)) return null;
   const parsed=P.parse(src), list=parsed.prog;
   if (!parsed.ok || !list || parsed.uses?.length || Object.keys(parsed.defs||{}).length) return null;
+  if (list.length===1 && list[0].id==='vid.title') {
+    try {
+      const a=window.S88Pix.literalArgs(list[0].args), card=A.vid.titleCard(M.song,a);
+      if (typeof card==='string') return null;
+      return {ch:0,backdrop:'WORDS',title:card.text,seed:card.seed,program:{kind:'BACKDROP',name:'TITLE'},
+        knobs:{...a.knobs,8:card.speed,9:A.vid.FONTS.indexOf(card.font),10:A.vid.LOOKS.indexOf(card.look)}};
+    } catch { return null; }
+  }
   if (list.length===1 && list[0].id==='vid.backdrop') {
     const X=window.S88Pix;
     try {
@@ -850,11 +869,20 @@ async function previewPixel(/** @type {PixelPlan} */ p, /** @type {CommandArgs} 
   const originalText=p.backdrop ? prior?.originalText ?? U.spl.src : undefined;
   if (p.backdrop && prior && originalText) {
     if (a.j!=null && (!(a.j in knobs) || !Number.isInteger(a.value) || a.value<0 || a.value>255)) return;
-    const src=a.j==null ? originalText : backdropText(U.spl.src,a.j,a.value);
+    let src;
+    if (p.title!=null && (a.words!=null || a.j===9 || a.j===10)) {
+      const key=a.words!=null?'text':a.j===9?'font':'look';
+      const value=a.words??(a.j===9?A.vid.FONTS:A.vid.LOOKS)[a.value];
+      if (typeof value!=='string') return;
+      // Skip quoted phrases and comments containing e.g. font="NEWS".
+      src=U.spl.src.replace(/#[^\n]*|(\b(text|font|look)\s*=\s*)?"(?:\\.|[^"\\])*"/g,
+        (token,prefix,k)=>k===key ? prefix+JSON.stringify(value) : token);
+    } else src=a.j==null ? originalText : backdropText(U.spl.src,a.j,a.value);
     const next=src.length<=20000 && readPixel(src);
     if (!next || next.backdrop!==p.backdrop || next.seed!==p.seed || next.program.name!==p.program.name ||
+        (a.words!=null && next.title!==a.words) ||
         (a.j!=null && !window.S88Ops.equal(next.knobs,{...knobs,[a.j]:a.value}))) {
-      Host.say('Check the speed and knob numbers in Script.'); return;
+      Host.say(p.title!=null?'Check the title settings in Script.':'Check the speed and knob numbers in Script.'); return;
     }
     if (src!==U.spl.src) C.exec('spl.text',{value:src});
     Object.assign(knobs,next.knobs);
@@ -1050,7 +1078,7 @@ C.defs('global', [
       const d=A.pixelDraft();
       return !!d?.frame && !d.busy && !d.error && d.program.kind==='GEN' && !A.pixelEdit() && !A.backdropEdit();
     },whyNot:'Preview a picture from Script first',gen:()=>({}),run:savePicture },
-  { id:'spl.picture',args:{ch:'int?',bypass:'bool?',scene:'str?',copy:'bool?',at:'int?',source:'bool?',playing:'bool?',j:'int?',value:'int?'},label:'PREVIEW',icon:'pVid',
+  { id:'spl.picture',args:{ch:'int?',words:'str?',bypass:'bool?',scene:'str?',copy:'bool?',at:'int?',source:'bool?',playing:'bool?',j:'int?',value:'int?'},label:'PREVIEW',icon:'pVid',
     tip:'Preview a scene, source, effect or wipe without changing the song.',
     when:(c,a)=>a?.scene ? !!A.motion.scene(M.song)?.panel?.src : A.pictureScript(U.spl.src)||!!A.pixelPlan(U.spl.src),whyNot:'Open a scene, source, effect or wipe',
     gen:()=>({}),run:async(c,a)=>{
