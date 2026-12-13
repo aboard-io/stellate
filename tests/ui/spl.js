@@ -360,6 +360,7 @@ module.exports = (H, assert) => {
         assert.match(A.splInspect(sized.replace(', 15)',', '+bad+')')).error,/parts\[0\].*1 to 64/);
       assert.match(A.splCallHint(top+'slid',top.length+4),/sliders.*tone.*takebar/);
       assert.strictEqual(complete(top+'hints: {dru').insert,'ms: ');
+      assert.strictEqual(complete(top+'hints: {cyc').insert,'les: ');
       assert.strictEqual(complete(top+'title: "TEST", ti').insert,'ming: ');
       for (const text of [top+'other: {slid',top+'# {slid',top+'hints: {slid',
         top+'hints: {drums: "Tap, slid','let studio = {slid'])

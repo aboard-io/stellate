@@ -139,6 +139,30 @@ K.studio=(slug,title,invalidate,endGesture)=>{
       row([btn('restorePadLength','Restore '+name+' / '+initial+' steps',()=>set(initial),null,false,{icon:'undo',font:'small'})]);
     grid([4,8,12,16,24,32,48,64].map(n=>btn(id+n,String(n),()=>set(n),!linked&&n===steps)),4);
   }
+  // All rows share a time scale. The dark space after the last tick
+  // makes unequal lengths visible even when the transport is stopped.
+  function loopRows(rows) {
+    const span=Math.max(...rows.map(r=>r.len*r.unit));
+    for (const {id,label,parent,track,len,unit,step,click} of rows) {
+      const tip=(parent?parent+' / ':'')+label+', '+len+(len===1?' step':' steps')+(step==null?'':', playing step '+(step+1));
+      const width=174, x=W-width-9, edge=i=>x+Math.round(width*i*unit/span);
+      mirror(id,5,W-10,36,{label,tip,click});
+      if (y+36>=offset && y<=offset+G.H) {
+        K.button(id,5,y,W-10,36,{label:'',click,tip});
+        if (parent) K.elide(id+'.part',11,y+11,91,parent,'g5','small');
+        K.elide(id+'.name',11,y+(parent?24:18),91,label,'ink','small');
+        K.label(id+'.len',104,y+18,23,String(len),'ink','ui','right');
+        G.well(x-2,y+5,width+4,26,'well');
+        for (let i=0;i<len;i++) {
+          const w=Math.max(1,edge(i+1)-edge(i)-1);
+          G.fill(edge(i),y+8,w,20,i%8<4?'wellLine2':'wellLine');
+          G.fill(edge(i),y+26,w,2,G.TRACK[track]);
+        }
+        if (step!=null) G.fill(edge(step),y+8,Math.max(2,edge(step+1)-edge(step)-1),20,'amber');
+      }
+      y+=39;
+    }
+  }
   function drumPads(pads,pad,notes,pos,press) {
     const sounding=new Set();
     if (pos!=null) {
@@ -177,12 +201,12 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     if (detail) K.elide(id+'.detail',28,top+28,w-28,detail,ink,'small');
     const x=w+9;
     G.well(x,top,160,40,'well');
-    parts.forEach(({track,notes,len},r)=>{
+    parts.forEach(({track,notes,len,partLength,padSteps,tick},r)=>{
       const lane=36/parts.length, y0=top+2+r*lane, dx=158/len;
       const edge=i=>x+1+Math.round(i*dx);
       for (let i=0;i<len;i+=8) G.fill(edge(i),y0,edge(Math.min(i+4,len))-edge(i),lane,'desk2');
       for (const note of notes) {
-        if (note.s>=len) continue;
+        if (note.s>=(padSteps?.[note.n]||partLength)) continue;
         const offset=track?1-K.clamp((note.n-24)/36,0,1):1-note.n/7;
         const yy=top+2+Math.round(r*lane+offset*(lane-3));
         const left=edge(note.s), width=Math.max(1,edge(note.s+1)-left-1);
@@ -191,7 +215,15 @@ K.studio=(slug,title,invalidate,endGesture)=>{
         if (track&&note.g) G.fill(left-1,yy-1,2,4,'white');
       }
       const step=pos?.[track];
-      if (step>=0 && step<len) G.fill(edge(step),y0,2,lane,'amber');
+      if (step>=0 && step<len) {
+        G.fill(edge(step),y0,2,lane,'amber');
+      }
+      if (padSteps) for (const [pad,n] of padSteps.entries()) {
+        if (!n || n===partLength) continue;
+        const yy=Math.round(y0+(1-pad/7)*(lane-3));
+        G.fill(edge(n)-1,yy,1,3,'g9');
+        if (tick!=null) G.fill(edge(tick%n),yy,3,3,'white');
+      }
     });
     if (transition) G.icon('right',x+147,top+1,'amber',null,12);
   }
@@ -318,7 +350,7 @@ K.studio=(slug,title,invalidate,endGesture)=>{
     root.addEventListener('scroll',invalidate,{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
-  return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,picker,keyboard,chordKeyboard,loopLength,drumPads,steps,section,mangleIcon:G.mangleIcon,
+  return {root,draw,mount,ask,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,picker,keyboard,chordKeyboard,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
 };
 })();

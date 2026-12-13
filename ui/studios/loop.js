@@ -91,6 +91,7 @@ window.studioReady=(async () => {
   const pattern=()=>M.song.tracks[t].patterns[current().pats[t]];
   const sounding=()=>A.playing()?A.sectionOfScene(A.playingScene()):-1;
   const cursor=()=>sounding()===index()?A.playStep(t):null;
+  const elapsed=(track,pat,step)=>step==null?null:(M.trackState?.[track]?.pass||0)*pat.len+step;
   if (draft) try {
     const pos=JSON.parse(localStorage.getItem(positionKey));
     if (pos && M.song.sections.some(x=>x.scene===pos.selected)) {
@@ -517,6 +518,43 @@ window.studioReady=(async () => {
     C.exec('pattern.len',{value});
     s=Math.min(s,pattern().len-1);
   }
+  const padLabel=o=>o.pad===7&&M.song.tracks[0].kit[7].name==='CLUB RIDE'?'Ride':o.label;
+  // Match the engine's launch clock, including a kit that has wrapped since the last drum hit.
+  function clockRows() {
+    const playing=sounding()===index(), rows=[];
+    for (const {track,label} of spec.parts) {
+      const tr=M.song.tracks[track], pat=tr.patterns[current().pats[track]];
+      const step=playing?A.playStep(track):null, pass=M.trackState?.[track]?.pass||0;
+      const unit=M._internal.DIV_STEPS[tr.div??1]||1;
+      const open=(target,drum)=>{
+        disarm();
+        t=track; panel=''; pin();
+        if (drum!=null) pad=drum;
+        surface.closePicker();
+        surface.togglePicker(target==='partSteps'?'lengths':target);
+        surface.reveal(target);
+      };
+      rows.push({id:'cyclePart'+track,label,track,unit,len:pat.len,step,click:()=>open('partSteps')});
+      if (!track) {
+        const canEdit=spec.tools.some(o=>o.action==='length');
+        for (const drum of spec.pads) {
+          const len=pat.padSteps?.[drum.pad];
+          if (!len) continue;
+          rows.push({id:'cyclePad'+drum.pad,label:padLabel(drum),parent:label,track,unit,len,
+            step:step==null?null:elapsed(track,pat,step)%len,
+            click:()=>open(canEdit?'drumLength':'partSteps',drum.pad)});
+        }
+      } else for (const {key,label:name} of spec.sliders) {
+        const dest=takes.get(key);
+        const lane=dest && pat.lanes.find(l=>l.dst===dest.id);
+        if (!lane?.steps || lane.on===0) continue;
+        const at=step==null?-1:M.laneIndex(lane,step,pass,pat.len);
+        rows.push({id:'cycle'+track+'-'+key,label:name,parent:label,track,unit,len:lane.steps,
+          step:at<0?null:at,click:()=>open(key+'Steps')});
+      }
+    }
+    return rows;
+  }
   function partLength() {
     const len=pattern().len, open=surface.picked('lengths');
     const {min,max}=C.range('pattern.len',{});
@@ -524,7 +562,7 @@ window.studioReady=(async () => {
       btn('partSteps',partLabel()+' / '+len+(len===1?' step':' steps'),()=>surface.togglePicker('lengths'),open,false,{icon:'steps'}),
       btn('moreSteps','+',()=>resizePart(len+1),null,len>=max,{width:48,tip:'One more step'})],38);
     if (open) {
-      text('Only '+partLabel()+' in section '+(index()+1)+' changes. Use - or + for any length from '+min+' to '+max+'.');
+      text('Section '+(index()+1)+' / '+partLabel()+'. Use - or + for 1 to 64 steps.');
       grid([4,8,12,16,24,32,48,64].map(n=>btn('lengthSteps'+n,String(n),()=>resizePart(n),n===len)),4);
       const k=index(), cycle=A.sectionCycle(M.song,k,tracks);
       if (cycle) {
@@ -536,15 +574,19 @@ window.studioReady=(async () => {
           null,false,{tip:cycle.tip,icon:'steps'})]);
         else text('All loops finish together at the section end.');
       }
-      text('Shorter loops hide later notes. Lengthen to bring them back.');
+      text('Shorter loops hide notes. Lengthen to hear them again.');
+      const clocks=clockRows();
+      if (clocks.length>1) {
+        text(spec.hints.cycles||'Watch each loop restart. Tap a row to edit.');
+        surface.loopRows(clocks);
+      }
     }
   }
   function editor() {
     const pat=pattern(), len=t?pat.len:E.padLength(pat,pad);
     s=Math.min(s,len-1);
-    const step=cursor(), tick=step==null?null:step+(M.status?.playPass?.[t]||0)*pat.len;
+    const tick=elapsed(t,pat,cursor());
     partLength();
-    const padLabel=o=>o.pad===7&&M.song.tracks[0].kit[7].name==='CLUB RIDE'?'Ride':o.label;
     let mixHint='';
     if (!t) {
       const pads=spec.pads.map(o=>({...o,label:padLabel(o),length:E.padLength(pat,o.pad),...A.padMix(M.song.tracks[t],o.pad)}));
@@ -746,19 +788,22 @@ window.studioReady=(async () => {
     song.sections.forEach((_,i)=>{
       const p=song.tracks[sourceTrack].patterns[E.sceneOf(song,i).pats[sourceTrack]];
       if (!savedParts && sourceTrack===t && i===index()) return;
-      const preview=miniature(p,sourceTrack), count=preview.notes.length;
+      const preview=miniature(p,sourceTrack), count=p.notes.filter(n=>n.s<(sourceTrack?p.len:E.padLength(p,n.n))).length;
       const detail=hasEdits(p,sourceTrack)?[p.len+' steps',count+' '+(t?'note':'hit')+(count===1?'':'s'),
         p.lanes.length?'moves':'',p.mangles.length?'mangles':''].filter(Boolean).join(' / '):'Empty';
       surface.section('from'+i,'Section '+(i+1),()=>copyPattern(p,i),false,[preview],null,undefined,!hasEdits(p,sourceTrack),detail);
     });
   }
   function miniature(p,track) {
-    const notes=p.notes.filter(n=>n.s<(track?p.len:E.padLength(p,n.n)));
-    return {track,notes,len:E.gridLength(p,!track)};
+    return {track,notes:p.notes,len:E.gridLength(p,!track),partLength:p.len,padSteps:track?undefined:p.padSteps};
   }
-  function score(song,i) {
+  function score(song,i,live) {
     const {pats}=E.sceneOf(song,i);
-    return tracks.map(track=>miniature(song.tracks[track].patterns[pats[track]],track));
+    return tracks.map(track=>{
+      const pat=song.tracks[track].patterns[pats[track]], part=miniature(pat,track);
+      if (live && part.padSteps) part.tick=elapsed(track,pat,A.playStep(track));
+      return part;
+    });
   }
   function sectionControls() {
     const k=index(), full=!room();
@@ -770,7 +815,7 @@ window.studioReady=(async () => {
         {icon:'dup',tip:'Copy section '+(k+1)+' with independent patterns'}));
   }
   function song(inlineSections) {
-    const parts=M.song.sections,k=index();
+    const parts=M.song.sections,k=index(), playing=sounding();
     if(panel==='files') fileList();
     if (voices.length) row([btn('harmony',A.keyName()+'   /   Chords',()=>{panel=panel==='harmony'?'':'harmony';surface.closePicker();},panel==='harmony',false,{icon:'piano'})]);
     if(panel==='harmony') harmony();
@@ -782,7 +827,7 @@ window.studioReady=(async () => {
       const range=bars===1?'Bar '+start:'Bars '+start+' - '+(start+bars-1);
       const tr=part.transition, name=tr?.title || tr?.mode;
       surface.section('section'+i,'Section '+(i+1),()=>select(i),active,
-        score(M.song,i),sounding()===i?M.playSteps:null,tr?name+' / '+A.transitionWindow(i,start-1).where:null,false,range);
+        score(M.song,i,playing===i),playing===i?M.playSteps:null,tr?name+' / '+A.transitionWindow(i,start-1).where:null,false,range);
       start+=bars;
       if (!active) return;
       inlineSections?.();
@@ -821,7 +866,7 @@ window.studioReady=(async () => {
   }
   let last;
   function tick() {
-    const now=[A.playing(),sounding(),M.playSteps,M.status?.playPass?.[t],M.status?.chordProg,M.status?.chordIndex,M.status?.heldNotes?.[t],A.chart().state].join('/');
+    const now=[A.playing(),sounding(),M.playSteps,M.status?.playPass,M.status?.chordProg,M.status?.chordIndex,M.status?.heldNotes?.[t],A.chart().state].join('/');
     if (last!==now) {
       last=now; dirty=true;
       if (held) write(held.key,held.v);

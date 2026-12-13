@@ -387,6 +387,7 @@ A.studioControls={
   sliders:{fn:'tone',take:{fn:'takebar',allowed:['cut','res','drive','fenv','age']},key:'key',allowed:['cut','res','drive','fenv','glide','age','width','level'],max:4}
 };
 A.studioHints={
+  cycles:'What to watch when loops have different lengths',
   drums:'How to enter a drum hit',
   start:'What to try with one section',
   song:'What to try with several sections',
@@ -399,7 +400,7 @@ A.studioFields={
   kit:'Factory drum kit. Try "BOOM".',
   voice:'Factory mono voice. Try "ACID BOX".',
   group:'Heading for the sound controls',
-  hints:'Short instructions for drums, start, song, bass and note',
+  hints:'Short instructions for drums, start, song, cycles, bass and note',
   recordLabel:'Record button text, up to 14 characters'
 };
 for (const [name,rule] of Object.entries(A.studioControls)) {
@@ -500,6 +501,8 @@ A.studioIssue=(parsed,spec)=>{
     if (spec && name==='tools' && !used.has('hit')) return at(node,'Include stepbutton("hit", "Hit") to enter drum steps.');
   }
   if (!spec) return null;
+  if (spec.hints?.cycles!==undefined && !shortText(spec.hints.cycles,160))
+    return at(studioField(field('hints'),'cycles')||field('hints'),'Give hints.cycles 1 to 160 characters.');
   if (pitched && !shortText(spec.group,160)) return at(field('group'),'Name the slider group in group.');
   for (const key of pitched?['bass','note','drums','start','song']:['drums','start','song']) {
     if (!shortText(spec.hints?.[key],160))

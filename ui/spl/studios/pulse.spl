@@ -16,6 +16,7 @@ let studio = {
   timing: [timebar("swing", "Swing")],
   sends: [sendbar(0, "Delay"), sendbar(2, "Reverb")],
   hints: {
+    cycles: "Tap a row to edit. Amber shows the current step.",
     drums: "Tap a pad to hear it. Tap steps to place hits.",
     start: "Add starts empty. Copy keeps your patterns.",
     song: "Copy a section, then change the weight of a hit."

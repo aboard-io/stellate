@@ -60,9 +60,15 @@ try {
   assert.deepEqual((await lane()).slice(0,15),take);
   await tap('cutStepsLess','cutStepsLess');
   assert.equal((await lane()).length,14);
-  await tap('cutSteps','play');
+  await tap('cutSteps','partSteps','play');
   await wait(()=>S88.status.playPass[1]===1 && S88.playSteps[1]===0 &&
-    document.querySelector('#cut').getAttribute('aria-valuetext').includes('step 2,'));
+    document.querySelector('#cut').getAttribute('aria-valuetext').includes('step 2,') &&
+    document.querySelector('#cycle1-cut').getAttribute('aria-label').endsWith('playing step 2'));
+  await tap('cyclePart2');
+  assert.equal(await p.evaluate(()=>S88C.ctx().t),2);
+  await tap('cycle1-cut');
+  assert.equal(await p.locator('#cutSteps').getAttribute('aria-pressed'),'true');
+  assert(await p.evaluate(()=>S88App.playing()));
   await tap('play','save');
   await wait(()=>document.querySelector('#acid').getAttribute('aria-description').includes('in Files'));
   await tap('blank');

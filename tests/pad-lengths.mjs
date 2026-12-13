@@ -19,15 +19,24 @@ try {
   await tap('part0','pad1','shorterPad','step0');
   assert.deepEqual(await positions(),[0,15,30,45]);
   assert.deepEqual(await lengths(),[15]);
-  await tap('step0','play');
+  await tap('step0','partSteps','play');
   await p.waitForFunction(()=>S88.status?.playPass?.[0]===1 && S88.playSteps[0]===0 &&
-    document.querySelector('#step1').getAttribute('aria-label').includes('playing'),null,{timeout:8000});
+    document.querySelector('#step1').getAttribute('aria-label').includes('playing') &&
+    document.querySelector('#cyclePad1').getAttribute('aria-label')==='808 / Snare, 15 steps, playing step 2' &&
+    document.querySelector('#cyclePart0').getAttribute('aria-label').endsWith('playing step 1'),null,{timeout:8000});
+  await tap('cyclePad1');
+  assert.equal(await p.locator('#drumLength').getAttribute('aria-pressed'),'true');
+  assert(await p.evaluate(()=>S88App.playing()));
+  await tap('drumLength');
   await tap('play','step0','pad0');
   assert.equal(await p.locator('#step15').count(),1);
   await tap('pad1','partSteps');
   assert.match(await p.locator('#fitLoops').getAttribute('aria-label'),/every 15 bars/);
   await tap('partSteps','followKit');
   assert.deepEqual(await positions(),[0,16,32]);
+  await tap('partSteps');
+  assert.equal(await p.locator('#cyclePad1').count(),0);
+  await tap('partSteps');
   await tap('undo','longerPad','longerPad','step0','step16');
   assert.deepEqual(await positions(),[16,33]);
   await tap('shorterPad');

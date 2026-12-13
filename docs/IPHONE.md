@@ -45,6 +45,13 @@ the other drums stay at 16. Tap **Kit** to link the snare to the 808 again.
 Each section remembers its own lengths. A shorter row hides later hits
 until you lengthen it again.
 
+**See the loops together.** Tap the step count beside the instrument name.
+Scroll past the length buttons. Each row shows a part, a drum with its own
+length or a separate recorded move. The bars share a time scale. Press Play
+and watch the amber marks return to the left edge at different times. Tap
+any row to open its controls while the song keeps playing. The small section
+preview marks the kit in amber and independently cycling drums in white.
+
 **Find where the loops meet.** Try 15 steps on **303 A**, 12 on **303 B**
 and 16 on **808**. Tap a step count. These patterns line up on a bar line
 every 15 bars. An eight-bar section restarts them before then. Tap **Fit

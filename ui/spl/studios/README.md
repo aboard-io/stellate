@@ -45,6 +45,10 @@ For a separate drum loop, replace `padbutton(1, "Snare")` with
 change the kit length. Other drums still follow the kit. Tap **Kit** to
 link the snare again, or open its step count to restore the SPL setting.
 
+Open a part’s step count to see its loop alongside the other parts.
+A separate drum or recorded move gets its own row. The optional
+`hints.cycles` field supplies the instruction above these rows.
+
 Try typing `par` at the start of a field in `let studio`. Press **Tab** to
 complete `parts: `. Inside `hints`, try `dru` for `drums: `. The editor
 shows what each hint teaches and can fix a typo such as `drmus` with

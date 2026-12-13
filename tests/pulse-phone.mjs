@@ -27,6 +27,11 @@ try {
   await tap('pad1');
   assert.deepEqual(await p.evaluate(()=>window.taps),[[0,37,110]]);
   assert.deepEqual(await hits(),[]);
+  await tap('shorterPad');await tap('partSteps');
+  assert.equal(await p.locator('#cyclePad1').getAttribute('aria-label'),'Electro / Snare, 15 steps');
+  await tap('cyclePad1');
+  assert.deepEqual(await p.evaluate(()=>window.taps),[[0,37,110]]);
+  await tap('drumLength');await tap('undo');
   const pressed=id=>p.locator('#'+id).getAttribute('aria-pressed');
   await tap('tool-solo');
   assert.equal(await pressed('tool-solo'),'true');
