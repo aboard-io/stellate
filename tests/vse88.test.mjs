@@ -407,26 +407,35 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
   }
   // Same round tube, with its source editable in SPL. Compare every RGBA byte,
   // including the black centre after pitch rotates the rest of the palette.
-  const tube=own('TUNNEL','GEN');
+  const tube=own('TUNNEL','GEN'), petals=own('PETALS','GEN'), marquee=own('MARQUEE','GEN'), bricks=own('BRICKWORK','GEN');
+  for (const patch of [petals,marquee,bricks])
+    check(patch.cost===5 && patch.prog.black && patch.prog.px.length<=64,patch.prog.name+' reserves black and fits five cycles per pixel');
   check(tube.cost===4 && tube.prog.black && tube.prog.px.length<=64,'Tunnel fits the chip and reserves colour zero');
   const wrong={...tube.prog,kind:'FX'};
   check(!X.verify(wrong).ok && !m._vse_prog(0,1,put(wrong)),'only a source can reserve black');
-  const tubeFrames=(user,wide,seed,speed,note,rings,hole,pal,extra)=>{
+  const tubeFrames=(user,wide,seed,speed,note,texture,hole,pal,extra,shape=0,variant=0)=>{
+    const program=texture===3 ? bricks : shape===0 ? tube : shape===3 ? petals : marquee;
     m._vse_size(wide); m._vse_init(30);
     set(0,P.GEN,user ? 14 : GEN.TUNNEL); set(0,P.SEED,seed); set(0,P.SPEED,speed); set(0,P.FADER,255);
     if (user) {
-      if (!m._vse_prog(0,0,put({...tube.prog,pal}))) throw Error('Tunnel refused');
-      set(0,P.K0,extra*32); set(0,P.K0+1,((hole||6)-1)*4); set(0,P.K0+2,rings?255:0);
+      if (!m._vse_prog(0,0,put({...program.prog,pal}))) throw Error('Tunnel refused');
+      // Match the original geometry and palette indices before testing edits.
+      const controls=program===bricks ? [128,variant || 128,201,61,31]
+        : program===petals ? [variant || 64,texture===1?255:0]
+        : program===marquee ? [shape===2?255:0,variant || 56,231,11]
+        : [texture?255:0];
+      [extra*32,((hole||6)-1)*4,...controls].forEach((v,k)=>set(0,P.K0+k,v));
     } else {
-      if (extra) {
+      if (program!==tube) set(0,P.K0,extra+1);
+      else if (extra) {
         const twist=X.run({px:[[0,1,0,0,3],[ops.indexOf('ROLL'),0,1,0,2]]},{seed},0,0);
         set(0,P.K0,twist+extra+1);
       }
-      set(0,P.K0+1,rings); set(0,P.K0+2,hole); set(0,P.K0+4,pal);
+      set(0,P.K0+1,texture); set(0,P.K0+2,hole); set(0,P.K0+3,shape); set(0,P.K0+4,pal);
     }
     if (note>=0) m._vse_note_on(0,note,100);
     const bytes=m._vse_w()*m._vse_h()*4, cost=m._vse_next_cost(), frames=[];
-    if (cost!==(user?5:4)*bytes/4) throw Error('Tunnel cost '+cost);
+    if (cost!==(user?program.cost+1:4)*bytes/4) throw Error('Tunnel cost '+cost);
     for (let i=0;i<8;i++) {
       if (!m._vse_tick()) throw Error('Tunnel dropped a frame');
       const ptr=m._vse_rgba();
@@ -438,6 +447,19 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
     const native=tubeFrames(false,wide,...args), patch=tubeFrames(true,wide,...args);
     check(native.every((frame,i)=>frame.equals(patch[i])) && !native[0].equals(native.at(-1)),
       'Tunnel matches native at '+m._vse_w()+' pixels, seed/speed/note/rings/hole/palette/twist '+args);
+  }
+  for (const wide of [0,1]) for (const [shape,texture] of [[0,3],[1,4],[2,4],[3,1],[3,2]]) {
+    const name=texture===3?'Brickwork':shape===3?'Petals':'Marquee';
+    for (const [seed,speed,note,hole,pal,turn] of [[0,60,-1,12,7,1],[2,133,63,1,0,0],[7321,255,127,20,1,7]]) {
+      const args=[wide,seed,speed,note,texture,hole,pal,turn,shape];
+      const native=tubeFrames(false,...args), patch=tubeFrames(true,...args);
+      check(native.every((frame,i)=>frame.equals(patch[i])),
+        name+' matches Tunnel at '+m._vse_w()+' for shape/texture/seed '+[shape,texture,seed]);
+      if (!seed) {
+        const changed=tubeFrames(true,...args,160);
+        check(!patch[0].equals(changed[0]) && !patch[0].equals(patch.at(-1)),name+' moves and responds to its size control');
+      }
+    }
   }
   m._vse_size(0);
   // Compare complete images, including the palette and pitch response.

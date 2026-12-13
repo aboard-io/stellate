@@ -207,6 +207,16 @@
       ]
     },
     {
+      "title": "Change the walls of a tunnel",
+      "steps": [
+        "Open Script, choose Pictures and preview Petals. Widen the opening until you can count the petals. Switch Rings on. Which way does your eye travel now?",
+        "Open Marquee. Switch Diamond on and raise Bulb until the lights meet. Lower it until you can see four corners again.",
+        "Pause Brickwork. Set Twist and Stagger to zero. Raise Stagger to 16 and watch every other row shift half a brick. Resume the preview.",
+        "Save a scene and put it under a title in Sequence. Lower the picture layer’s opacity until the lettering is easy to read.",
+        "Each design costs five cycles per pixel before mixing. If the motion starts to skip, the built-in Tunnel uses three."
+      ]
+    },
+    {
       "title": "Find the fold in a moving picture",
       "steps": [
         "In Script, open Pictures and choose Mirror. Press Preview.",

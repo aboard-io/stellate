@@ -1,0 +1,74 @@
+# @title Brickwork
+# @pixel 21
+# @icon rx:BUILD
+# @about Pause the flight. Line up the seams, then shift every other row. What changes when you start moving again?
+
+design.tool value=1
+design.pixel name="BRICKWORK" palette=8 black=true knobs=["TWIST","OPENING","STAGGER","GAP","BRICK A","BRICK B","MORTAR"] nodes=[
+  ["x","X",20,20],
+  ["w","WIDTH",20,80],
+  ["cx","SHIFT",140,80,{"a":"w","n":-1}],
+  ["dx","SUB",260,20,{"a":"x","b":"cx"}],
+  ["y","Y",20,160],
+  ["h","HEIGHT",20,220],
+  ["cy","SHIFT",140,220,{"a":"h","n":-1}],
+  ["dy","SUB",260,160,{"a":"y","b":"cy"}],
+  ["clock","TIME",20,300],
+  ["speed","SPEED",20,380],
+  ["ticks","MULT",140,300,{"a":"clock","b":"speed"}],
+  ["time","SHIFT",260,300,{"a":"ticks","n":-4}],
+  ["rotation","SHIFT",380,300,{"a":"time","n":-2}],
+  ["angle","ANGLE",380,160,{"dx":"dx","dy":"dy"}],
+
+  ["radius","DIST",380,20,{"dx":"dx","dy":"dy"}],
+  # Pitch changes the length of the corridor. Depth increases near its centre.
+  ["note","NOTE",20,640],
+  ["oct","DIV",140,640,{"a":"note","b":12}],
+  ["pitch","ADD",260,640,{"a":"oct","b":3}],
+  ["idle","LESS",140,720,{"a":"note","b":0}],
+  ["scale","PICK",380,640,{"if":"idle","a":8,"b":"pitch"}],
+  ["roll","ROLL",20,800,{"limit":2048,"draw":1}],
+  ["base","ADD",140,800,{"a":"roll","b":2048}],
+  ["span","MULT",500,640,{"a":"scale","b":"base"}],
+  ["length","SHIFT",620,640,{"a":"span","n":-3}],
+  ["depth","DIV",740,640,{"a":"length","b":"radius"}],
+
+  ["opening","SETTING",980,460,{"k":1}],
+  ["size","SHIFT",1100,460,{"a":"opening","n":-2}],
+  ["hole","ADD",1220,460,{"a":"size","b":1}],
+  ["inside","LESS",1340,460,{"a":"radius","b":"hole"}],
+  ["twist","SETTING",620,820,{"k":0}],
+  ["turns","SHIFT",740,820,{"a":"twist","n":-5}],
+  ["spin","MULT",860,640,{"a":"depth","b":"turns"}],
+  ["shift","ADD",860,740,{"a":"angle","b":"rotation"}],
+  ["around","ADD",980,640,{"a":"shift","b":"spin"}],
+  ["advance","ADD",980,820,{"a":"depth","b":"time"}],
+
+  # The low five bits locate the row. Bit five selects alternate rows.
+  ["row","AND",1100,820,{"a":"advance","b":31}],
+  ["odd","AND",1100,720,{"a":"advance","b":32}],
+  ["stagger","SETTING",860,300,{"k":2}],
+  ["seam","SHIFT",980,300,{"a":"stagger","n":-3}],
+  ["slide","PICK",1220,640,{"if":"odd","a":"seam","b":0}],
+  ["column","ADD",1340,640,{"a":"around","b":"slide"}],
+  ["tile","AND",1460,640,{"a":"column","b":32}],
+  ["warm","SETTING",1460,740,{"k":4}],
+  ["cool","SETTING",1460,840,{"k":5}],
+  ["brick","PICK",1580,640,{"if":"tile","a":"warm","b":"cool"}],
+  ["space","SETTING",1100,940,{"k":3}],
+  ["gap","SHIFT",1220,940,{"a":"space","n":-3}],
+  ["joint","LESS",1340,940,{"a":"row","b":"gap"}],
+  ["mortar","SETTING",1580,940,{"k":6}],
+  ["colour","PICK",1700,640,{"if":"joint","a":"mortar","b":"brick"}],
+  ["wall","PICK",1820,460,{"if":"inside","a":0,"b":"colour"}],
+  ["out","OUT",1940,460,{"v":"wall"}]
+]
+design.control k=0 start=32 label="Twist" scale="steps" low=0 high=7 tip="Set zero for straight seams. Add turns to wind them around the centre."
+design.control k=1 start=44 label="Opening" scale="steps" low=1 high=64 unit="px" tip="Widen the dark opening. Put a title on the layer above."
+design.control k=2 start=128 label="Stagger" scale="steps" low=0 high=31 tip="Shift alternate rows by half a brick at 16. At zero the seams line up."
+design.control k=3 start=64 label="Gap" scale="steps" low=0 high=31 tip="Set the thickness of the mortar. Try 16 for the original Tunnel."
+design.control k=4 start=110 label="Brick A" high=255 tip="Pick a colour for the first brick. The original uses 201."
+design.control k=5 start=52 label="Brick B" high=255 tip="Match Brick A to hide the seams. The original uses 61."
+design.control k=6 start=11 label="Mortar" high=255 tip="Use zero to see through the gaps in Key mode. The original uses 31."
+vid.sel ch=1
+design.use

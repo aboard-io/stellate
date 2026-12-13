@@ -196,7 +196,19 @@ Preview [Through the tube](pictures/tunnel.spl). Turn **Twist** up, then switch 
 
 Find the node named `depth`. Dividing by the distance from the centre packs the bands close together around the opening. Adding time moves them. The `angle` branch wraps checks around the walls. Rings masks out that branch. Try `palette=7` for Miami colours. With `black=true`, index zero stays black even when a note rotates the palette. Key still lets the next channel show through at zero.
 
-With Twist at zero, Opening at six pixels and Rings off, this draws the standard round Tunnel. Use the native source for other shapes, stripes, bricks or dots. It also saves one cycle per pixel.
+With Twist at zero, Opening at six pixels and Rings off, this draws the standard round Tunnel. Here Twist adds turns to the seed’s own setting. The three designs below give you direct control over the number of turns.
+
+### Change the walls of a tunnel
+
+Open **Design → Script → Pictures**. Preview a design, then pause to see what each setting changes. Try a short station break with a title on layer 1 and the tunnel on layer 2. Choose **Save Scene** to keep a take for Sequence.
+
+| Design | Try this | Match the built-in Tunnel |
+|---|---|---|
+| [Petals](pictures/petals.spl) | Widen the opening. Count the lobes and switch Rings on. Which way do your eyes follow the stripes now? | Flower with five petals. Rings off gives Stripes. Rings on gives Rings. |
+| [Marquee](pictures/marquee.spl) | Switch Diamond on. Raise Bulb until the lights meet. Set Wall to zero and use Key to reveal another picture through the gaps. | Square or Diamond with Dots. Set Bulb to 8, Lamp to 231 and Wall to 11. |
+| [Brickwork](pictures/brickwork.spl) | Set Twist and Stagger to zero, then move Stagger to 16. Watch every other row shift half a brick. | Round with Bricks. Set Stagger and Gap to 16, Brick A to 201, Brick B to 61 and Mortar to 31. |
+
+For a direct comparison use the same palette, seed, opening, twist, speed and pitch. The built-in Tunnel costs three cycles per pixel before mixing. Through the tube costs four. The three designs above cost five each. Use the built-in version to free up space for more layers when you only need its standard shapes and textures.
 
 ### Turn a diamond into a square
 

@@ -1577,7 +1577,7 @@ module.exports = (H, assert) => {
     const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, X=window.S88Pix;
     try {
       await C.exec('song.init',{}, {confirmed:true});
-      for (const [file,name,cycles] of [['rings','CYCLE',1],['diamonds','DIAMONDS',3],['surf','SURF',3],['spiral','SPIRAL',4],['marble','MARBLE',4],['plasma','PLASMA',2],['tunnel','TUNNEL',4],['munching-squares','MUNCHING SQUARES',1],['mirror','MIRROR',1],['flip','FLIP',1],['kaleidoscope','KALEIDOSCOPE',1],
+      for (const [file,name,cycles] of [['rings','CYCLE',1],['diamonds','DIAMONDS',3],['surf','SURF',3],['spiral','SPIRAL',4],['marble','MARBLE',4],['plasma','PLASMA',2],['tunnel','TUNNEL',4],['petals','PETALS',5],['marquee','MARQUEE',5],['brickwork','BRICKWORK',5],['munching-squares','MUNCHING SQUARES',1],['mirror','MIRROR',1],['flip','FLIP',1],['kaleidoscope','KALEIDOSCOPE',1],
         ['shoulder','SHOULDER',2],['monitor-wall','MONITOR WALL',2],['key-shadow','KEY SHADOW',2]]) {
         const {src}=await A.splOpen('pictures/'+file), before=json(M.song);
         const factory=A.DESIGN_PIC_OWN.find(o=>o.name===name);
@@ -1588,7 +1588,7 @@ module.exports = (H, assert) => {
         const p=M.song.micro[U.design.prog];
         assert.deepStrictEqual(X.encode(p),X.encode(expected.prog));
         assert.strictEqual(p.cost,cycles);
-        if (name==='SPIRAL' || name==='MARBLE') {
+        if (['SPIRAL','MARBLE','PETALS','MARQUEE','BRICKWORK'].includes(name)) {
           assert.strictEqual(V.vid.pictureLabel(M.song,V.vid.chan(M.song,1)),name);
           C.exec('vid.capture',{ch:1});
           assert.strictEqual(V.vid.of(M.song).generators.at(-1).name,name);

@@ -457,6 +457,7 @@ window.S88App.splFiles = {
     "80-tunnel",
     "80-vector",
     "bloom",
+    "brickwork",
     "chart",
     "diamonds",
     "flip",
@@ -464,10 +465,12 @@ window.S88App.splFiles = {
     "kaleidoscope",
     "key-shadow",
     "marble",
+    "marquee",
     "mirror",
     "monitor-wall",
     "munching-squares",
     "pendulum",
+    "petals",
     "plasma",
     "pulse",
     "rings",
@@ -1420,6 +1423,11 @@ window.S88App.splMetadata = {
     "icon": "rx:SHUFFLE",
     "about": "Trace each petal with your eye. Close the centre to turn the flower into a wheel, then open it again."
   },
+  "pictures/brickwork": {
+    "title": "Brickwork",
+    "icon": "rx:BUILD",
+    "about": "Pause the flight. Line up the seams, then shift every other row. What changes when you start moving again?"
+  },
   "pictures/chart": {
     "title": "Growing chart",
     "icon": "eqBands",
@@ -1454,6 +1462,11 @@ window.S88App.splMetadata = {
     "icon": "vidLava",
     "about": "Hold the colour and move the diagonal wave. Let go of Hold. Which makes a quieter background for a title?"
   },
+  "pictures/marquee": {
+    "title": "Marquee",
+    "icon": "noteHit",
+    "about": "Run a border of lights around a square. Turn it into a diamond and widen the bulbs."
+  },
   "pictures/mirror": {
     "title": "MIRROR",
     "about": "Fold the left half of the picture over the right."
@@ -1472,6 +1485,11 @@ window.S88App.splMetadata = {
     "gallery": "Optical Toys",
     "icon": "rx:SHUFFLE",
     "about": "Follow one pearl. Each moves straight up and down. Give its neighbours a head start and watch the wave travel sideways."
+  },
+  "pictures/petals": {
+    "title": "Petals",
+    "icon": "quarterTurn",
+    "about": "Follow a stripe around the opening. Switch to rings and watch the same flower come towards you."
   },
   "pictures/plasma": {
     "title": "Four waves",
