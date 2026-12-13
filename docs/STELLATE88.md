@@ -119,7 +119,7 @@ SUB variation changes follow the kit. Shortening a row hides later hits.
 In Notes, type a length beside the drum name or enter 0 to restore **KIT**.
 On the touch display, select a pad and open **Pattern**.
 
-An automation lane follows the pattern unless its `steps` field is 1 to 64.
+An automation lane follows the pattern unless its `steps` field is 1 to 256.
 In Notes, choose a lane and set **Steps**. Enter 0 to follow the part again.
 The command `lane.length j=0 value=15` sets the first lane to 15 steps.
 Loop, Once and Ping-Pong count passes of that lane. The `vals` array holds

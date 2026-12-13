@@ -1421,6 +1421,7 @@ Json renderPattern(const Song& s, int t, int p, int bars, int scene, int& len, i
         }
         len = std::max(P.len, int(std::min(64L, cycleBars * K)));
         for (int steps : P.padSteps) len = std::max(len, steps);
+        for (const auto& lane : P.lanes) if (lane.on) len = std::max(len, int(lane.vals.size()));
     }
     auto list = std::make_unique<NoteList>(), carry = std::make_unique<NoteList>(), carry2 = std::make_unique<NoteList>(), scratch = std::make_unique<NoteList>();
     struct FixedSource : BarSource {

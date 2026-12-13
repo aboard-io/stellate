@@ -139,7 +139,7 @@ function build(M) {
   S.LANE_PLAY = ['LOOP', 'ONCE', 'PINGPONG'];
   // shape: how it moves between its steps (STEP a level per step; spec "Lane shapes"); intensity: how far the shape goes
   S.LANE_SHAPES = ['STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'];
-  S.lane = obj({ handles: arr(int(0,255,0),0,256), steps: int(0,64,0), tail: arr(int(-1,127,-1),0,256), dst: str(64, 'CUTOFF'), vals: arr(int(-1, 127, -1), 0, 256), play: oneOf(S.LANE_PLAY, 'LOOP'), on: bit(1), shape: oneOf(S.LANE_SHAPES, 'STEP'), intensity: int(0, 100, 50) }, { req: ['dst', 'vals'] });
+  S.lane = obj({ handles: arr(int(0,255,0),0,256), steps: int(0,256,0), tail: arr(int(-1,127,-1),0,256), dst: str(64, 'CUTOFF'), vals: arr(int(-1, 127, -1), 0, 256), play: oneOf(S.LANE_PLAY, 'LOOP'), on: bit(1), shape: oneOf(S.LANE_SHAPES, 'STEP'), intensity: int(0, 100, 50) }, { req: ['dst', 'vals'] });
   // a SUB (section 19): a rectangle of the pattern (steps s..s+len-1, rows lo..hi: notes, or pads on a drum track) with
   // a chain of variants, each played rep loops in turn. The shown variant (sel) is the pattern's own notes inside the
   // rectangle (its stored notes are empty); the others keep theirs, steps from s and rows from lo
@@ -642,7 +642,7 @@ function build(M) {
         delete q.lane;
         if (!Array.isArray(q.mangles)) q.mangles = [];
         if (!Array.isArray(q.lanes)) q.lanes = [];
-        for (const l of q.lanes) { if (!Array.isArray(l.vals)) l.vals = []; const len=clampI(jint(l.steps,0),0,64)||q.len; if (l.vals.length !== len) l.vals = Array.from({ length: len }, (_, i) => l.vals[i] != null ? l.vals[i] : -1); if (!l.play) l.play = 'LOOP'; if (l.on == null) l.on = 1; }
+        for (const l of q.lanes) { if (!Array.isArray(l.vals)) l.vals = []; const len=clampI(jint(l.steps,0),0,256)||q.len; if (l.vals.length !== len) l.vals = Array.from({ length: len }, (_, i) => l.vals[i] != null ? l.vals[i] : -1); if (!l.play) l.play = 'LOOP'; if (l.on == null) l.on = 1; }
       }
     }
     const nT = (s.tracks || []).length;

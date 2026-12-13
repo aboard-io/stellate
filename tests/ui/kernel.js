@@ -675,6 +675,18 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(S.validate(M.song),[]);
       resize(0); assert.strictEqual(lane().vals.length,2);
       V.undo(); assert.strictEqual(lane().vals[4],95);
+      resize(256); H.frames(2);
+      assert.strictEqual(H.hit('lane.length').get(),256);
+      assert(!resize(257));
+      C.exec('lane.set',{j:0,s:254,v:117});
+      assert.strictEqual(lane().vals[254],117);
+      assert.deepStrictEqual(S.validate(M.song),[]);
+      const preview=H.eng('render',[0,0,0]);
+      assert.strictEqual(preview.at(-1).s,254);
+      assert.strictEqual(preview.at(-1).v,117);
+      assert.strictEqual(H.eng('render',[0,0,17])[128].v,55);
+      resize(64); resize(256);
+      assert.strictEqual(lane().vals[254],117);
       resize(3);
       for (const v of [1,2]) {
         C.exec('lane.play',{j:0,v});

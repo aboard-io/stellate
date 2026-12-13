@@ -816,28 +816,34 @@ window.studioReady=(async () => {
   function sketchControl(b,key,label,dest,lane,pos) {
     const pat=pattern(), p=current().pats[t], len=lane?.vals.length||pat.len;
     const path=['tracks',t,'patterns',p,'lanes'], j=lane?pat.lanes.indexOf(lane):pat.lanes.length;
-    const handles=lane?E.laneHandles(lane):[];
-    const points=Array.from({length:len},(_,i)=>handles.includes(i)?lane.vals[i]:-1);
+    const points=Array(len).fill(-1);
+    if (lane) for (const i of E.laneHandles(lane)) points[i]=lane.vals[i];
     const reset=()=>{
       if (laneFor(key)) C.exec('lane.remove',{j});
       else b.set(b.def);
     };
-    const put=(next,steps=lane?.steps)=>{
+    const sketch=(points,steps)=>E.sketchLane({dst:dest.id,vals:[],...(steps?{steps}:{})},points);
+    const put=next=>{
       if(!next.some(v=>v>=0)) return reset();
       if(t!==path[1] || current().pats[t]!==p) return;
-      const edited=E.sketchLane({dst:dest.id,vals:[],...(steps?{steps}:{})},next);
+      const edited=sketch(next,lane?.steps);
       const op=laneFor(key)?O.set([...path,j],edited):O.insert(path,j,edited);
       Doc.dispatch([op],{merge:'sketch.'+key,label:'SHAPE '+label.toUpperCase()});
     };
     surface.sketch(b,{steps:len,points,put,position:pos==null?null:takeStep(lane,pos),
       math:A.notesParts,scope:[t,p,key,len].join('.'),name:label,parent:partLabel(),reset,
       resize:value=>{
-        if(lane) C.exec('lane.length',{j,value});
-        else {
-          const initial=Array(value||pat.len).fill(-1);
-          initial[0]=Math.round((b.get()-dest.min)*127/(dest.max-dest.min));
-          put(initial,value);Doc.seal();
+        const length=value||pat.len;
+        if (lane) {
+          if (!growSection(len,length,()=>E.setLaneLength(M.song,t,p,j,value)))
+            C.exec('lane.length',{j,value});
+          return;
         }
+        const initial=Array(length).fill(-1);
+        initial[0]=Math.round((b.get()-dest.min)*127/(dest.max-dest.min));
+        const created=sketch(initial,value);
+        const insert=()=>[O.insert(path,j,created)];
+        if (!growSection(len,length,insert)) Doc.dispatch(insert(),{label:'SET '+label.toUpperCase()+' LENGTH'});
       }
     });
   }
@@ -895,15 +901,19 @@ window.studioReady=(async () => {
     resizeLoop(value,pat.len,false);
     s=Math.min(s,pattern().len-1);
   }
+  // Extend only this appearance of a section. Undo restores both clocks together.
+  function growSection(previous,length,edit) {
+    const k=index(), bars=barsFor(t,length);
+    if (length<=previous || bars<=M.song.sections[k].bars) return false;
+    Doc.dispatch([...edit(),O.set(['sections',k,'bars'],bars)],{label:'LENGTHEN LOOP AND SECTION'});
+    notice('Section '+(k+1)+' now lasts '+bars+' bars');
+    return true;
+  }
   function resizeLoop(value,previous,drum) {
-    const song=M.song, k=index(), bars=barsFor(t,value || pattern().len);
-    if ((value || pattern().len)>previous && bars>song.sections[k].bars) {
-      const p=current().pats[t];
-      const ops=drum?E.setPadLength(song,t,p,pad,value):E.setPatternLength(song,t,p,value);
-      ops.push(O.set(['sections',k,'bars'],bars));
-      Doc.dispatch(ops,{label:'LENGTHEN LOOP AND SECTION'});
-      notice('Section '+(k+1)+' now lasts '+bars+' bars');
-    } else if (drum) C.exec('drum.length',{pad,value});
+    const p=current().pats[t];
+    if (growSection(previous,value||pattern().len,()=>drum?
+      E.setPadLength(M.song,t,p,pad,value):E.setPatternLength(M.song,t,p,value))) return;
+    if (drum) C.exec('drum.length',{pad,value});
     else C.exec('pattern.len',{value});
   }
   const padLabel=o=>o.pad===7&&M.song.tracks[0].kit[7].name==='CLUB RIDE'?'Ride':o.label;

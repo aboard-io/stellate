@@ -219,8 +219,10 @@ handle. Hold **Shift** to change the value in larger jumps.
 
 **Loop the filter separately.** Tap the step count above the graph.
 Try 15 steps against a 16-step bass. Hear the peak arrive one step
-earlier each time. Set each curve from 1 to 64 steps, or tap **Follow**
-to match the part. The chain icon means their lengths are linked.
+earlier each time. Set each curve from 1 to 256 steps, or tap **Follow**
+to match the part. For a long sweep, leave the bass at 16 and set
+Cutoff to 256. The bass repeats 16 times per sweep. The selected section
+grows to fit, and Undo restores both lengths together. The chain icon means their lengths are linked.
 Sketching works on Cutoff, Resonance, Env amount and Drive on either 303.
 
 **Record a sweep.** Press **Record moves** to loop this section. Move a
