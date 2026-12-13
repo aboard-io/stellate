@@ -212,6 +212,85 @@ module.exports = (H, assert) => {
       assert.strictEqual(vid.chan(M.song,0).clip,0);
     } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
   };
+  T['timeline: SPL mangles one Paint appearance, with exact repeats, bypass, undo and disk recall'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, A=window.S88App, paint={...A.paint.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      C.exec('paint.new',{}); const slot=A.paint.ui().slot;
+      for(let k=0;k<8;k++) {
+        if (k) C.exec('paint.addFrame');
+        C.exec('paint.stroke',{tool:'SOLIDBOX',fg:k+1,pts:[[15,15],[60,60]]});
+      }
+      C.exec('paint.beats',{value:2});
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')}); C.exec('vid.solo',{ch:0});
+      for (const bar of [0,1,2]) C.exec('vid.place',{bar,ch:0,slot});
+      const original=V.clone(vid.clips(M.song)[slot]);
+      const seek=step=>{C.exec('vid.scrub',{step}); vid.step(3); return vid.checksum();};
+      const pages=Array.from({length:8},(_,k)=>seek(k));
+      assert.strictEqual(new Set(pages).size,8);
+      const run=async src=>{const r=await window.S88Spl.run(src,A.splHost); assert(r.ok,r.error);};
+      await run('vid.mangle k=1 repeat=4 reverse=1 offset=2 rate=200');
+      for (const t of [0,1,2,3,7,12,15]) assert.strictEqual(seek(16+t),pages[t%2?3:5]);
+      assert.strictEqual(seek(32),pages[0]);
+      assert.strictEqual(seek(5),pages[5]);
+      H.frames(2); H.clickId('vid.tl.bypass'); H.frames(2);
+      assert.strictEqual(seek(16),pages[0]); V.undo();
+      assert.strictEqual(seek(16),pages[5]);
+      await run('vid.mangle k=1 reset=1 hold=1 rate=50');
+      assert.strictEqual(seek(24),pages[4]);
+      await run('vid.mangle k=1 rate=200');
+      assert.strictEqual(seek(24),pages[7]);
+      await run('vid.mangle k=1 reset=1 mirror=1');
+      const mirrored=seek(16); assert.notStrictEqual(mirrored,pages[0]);
+      const rgb=x=>Array.from(vid.rgba().slice((30*320+x)*4,(30*320+x)*4+3));
+      assert.deepStrictEqual(rgb(30),[0,0,0]); assert.deepStrictEqual(rgb(289),[255,255,255]);
+      await run('vid.mangle k=1 cycle=1');
+      const shifted=seek(20); assert.notStrictEqual(shifted,seek(4));
+      assert.strictEqual(seek(16),mirrored);
+      assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+      V.setSong(await H.L.songFromPNG(await H.L.songPNG('FLIP')));
+      assert.strictEqual(seek(20),shifted);
+      assert.deepStrictEqual(vid.clips(M.song)[slot],original);
+      C.exec('vid.mangle',{k:1,reset:1}); assert(!vid.cues(M.song)[1].mangle);
+      assert.strictEqual(seek(20),pages[4]);
+      for (const [i,tool] of A.clipTools.entries()) {
+        vid.ui().cue=1;
+        const src=require('fs').readFileSync(require.resolve('../../ui/spl/clip-mangles/'+tool.name+'.spl'),'utf8');
+        await run(src);
+        const result=V.clone(vid.cues(M.song)[1]);
+        C.exec('vid.mangle',{k:1,reset:1});
+        C.exec('vid.mangle',{k:1,value:i+1});
+        assert.deepStrictEqual(vid.cues(M.song)[1],result,tool.name);
+        C.exec('vid.mangle',{k:1,reset:1});
+      }
+    } finally { V.setSong(start); H.U.vid=ui; H.U.paint=paint; H.frames(2); }
+  };
+  T['timeline: two layers share an animated drawing with independent playback clocks'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, ma=window.S88App.motion, cursor={...ma.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      C.exec('motion.scene',{value:0}); C.exec('motion.new',{independent:1,bars:1});
+      C.exec('motion.add',{kind:'BOX',x:40,y:100,w:12,h:12,col:2});
+      C.exec('motion.at',{value:16}); C.exec('motion.key',{x:280});
+      const scene=ma.scene(M.song), before=V.clone(scene);
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      for (let ch=0;ch<2;ch++) C.exec('vid.place',{ch,bar:0,slot:scene.slot});
+      C.exec('vid.mangle',{k:1,reverse:1});
+      const row=step=>{
+        C.exec('vid.scrub',{step}); vid.step(4);
+        const bytes=vid.rgba();
+        return Array.from({length:320},(_,x)=>bytes[(100*320+x)*4]);
+      };
+      const first=row(4);
+      assert(first[100]>0 && first[220]>0,'forward and reverse positions are both visible');
+      assert.deepStrictEqual(row(12),first);
+      C.exec('vid.mangle',{k:1,bypass:1});
+      const both=row(4); assert(both[100]>0 && both[220]===0);
+      assert.deepStrictEqual(ma.scene(M.song),before);
+    } finally { V.setSong(start); H.U.vid=ui; Object.assign(ma.ui(),cursor); H.frames(2); }
+  };
   T['timeline: forty scenes share chip memory across four layers and reopen with distinct palettes'] = async () => {
     const start=V.clone(M.song), ma=window.S88App.motion, ui={...vid.ui()}, cursor={...ma.ui()};
     try {

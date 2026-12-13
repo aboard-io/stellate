@@ -1,0 +1,5 @@
+# @title Skip first beat
+# @icon rx:PICKUP
+# @about Begin one beat into the scene.
+
+vid.mangle offset=4

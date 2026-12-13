@@ -1,0 +1,5 @@
+# @title Repeat one beat
+# @icon loop
+# @about Return to the first beat on every pulse.
+
+vid.mangle repeat=4 hold=0

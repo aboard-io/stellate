@@ -15,6 +15,12 @@
       "cmds": ["vid.view", "vid.place", "vid.independent", "vid.layer"]
     },
     {
+      "name": "ONE SCENE, TWO WAYS",
+      "where": "SEQUENCE, below the selected clip",
+      "text": "Put the same animation at bars 1 and 3. Select its entrance at bar 3 and choose MANGLE, then BACKSPIN. Watch the first beat repeat backward at double speed in a mirror. The first clip still plays as you drew it. Try BYPASS to compare them. RESTORE brings the trick back. Choose RESET CLIP in MANGLE to clear it.",
+      "cmds": ["vid.mangle"]
+    },
+    {
       "name": "THE PICTURE",
       "where": "the left of the page, with a bar under it",
       "text": "The four channels mixed, as the chip draws them. Under it, FULL SCREEN shows the picture alone, filling the screen (F also does it); a click or Escape leaves. CHIP LOAD shows what the next frame costs the chip; past the green the frame rate falls.",

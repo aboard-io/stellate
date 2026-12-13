@@ -1,0 +1,5 @@
+# @title Repeat one bar
+# @icon loop
+# @about Repeat the first bar of a longer scene.
+
+vid.mangle repeat=16 hold=0

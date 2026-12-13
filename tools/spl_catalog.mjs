@@ -15,11 +15,11 @@ for (const mod of ['micro','micro-pix','micro-note','spl','spl-mangle','spl-effe
   runInContext(read(filename), ctx, { filename });
 }
 
-const folders = ['songs','examples','panels','lessons','courses','studios','voices','racks','pictures','mangles','effects','transitions','libraries','wipes'];
+const folders = ['songs','examples','panels','lessons','courses','studios','voices','racks','pictures','clip-mangles','mangles','effects','transitions','libraries','wipes'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f)).sort();
 const artwork = loadG(), metadata = {}, libraries = {};
-const wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
+const clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
 for (const path of programs) {
   const parts = path.split(sep), kind = parts[0], file = parts.at(-1), name = file.slice(0,-4);
   const source = read(join(root,path));
@@ -84,6 +84,24 @@ for (const path of programs) {
   if (info.gallery && (kind!=='pictures' || !info.title || !info.icon || !info.about)) fail('A @gallery picture needs @title, @icon and @about in pictures/');
   if (info.pad && kind!=='transitions') fail('Only transitions use @pad');
   if (Object.keys(info).length) metadata[kind+'/'+name] = info;
+  if (kind==='clip-mangles') {
+    const cmd=parsed.prog[0];
+    if (!info.title || !info.about || parsed.prog.length!==1 || cmd?.id!=='vid.mangle' ||
+        parsed.uses.length || Object.keys(parsed.defs).length) {
+      fail('Supply @title, @about and one vid.mangle command for the selected clip');
+      continue;
+    }
+    try {
+      const args=ctx.window.S88Pix.literalArgs(cmd.args);
+      const ranges={rate:[25,400],reverse:[0,1],repeat:[0,256],hold:[0,1],offset:[0,255],
+        mirror:[0,1],cycle:[0,64],crop:[100,400],reset:[0,1]};
+      for (const [key,v] of Object.entries(args)) {
+        const r=Object.hasOwn(ranges,key) && ranges[key];
+        if (!r || !Number.isInteger(v) || v<r[0] || v>r[1]) fail('Invalid clip setting '+key);
+      }
+      clipTools.push({name,args});
+    } catch (e) { fail(e.message); }
+  }
   if (kind === 'panels') {
     const label = /^let\s+title\s*=\s*"([^"\n]+)"/m.exec(source)?.[1];
     const tip = /^# (?!@)(.+)/m.exec(source)?.[1]?.trim();
@@ -132,6 +150,7 @@ const text = [
   'window.S88App.splMetadata = ' + JSON.stringify(metadata,null,2) + ';',
   'window.S88App.splPicks = ' + rows(picks) + ';',
   'window.S88App.studies = ' + rows(studies.map(o => o.entry)) + ';',
+  'window.S88App.clipTools = ' + rows(clipTools) + ';',
   'window.S88App.panelTools = ' + rows(panels) + ';', ''
 ].join('\n');
 const romFile=join(ui,'../src/vse88/WipeRom.inc');

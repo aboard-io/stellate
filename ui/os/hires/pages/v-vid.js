@@ -309,7 +309,7 @@ function timeline(x, y, w, h, s) {
         const fadeOut = picture.find(({q})=>q.do==='WIPE OUT' && q.bar+(q.beats||4)/4===b)?.q;
         const left = Math.max(gx+4,xa+18,fadeIn ? bx(a+(fadeIn.beats||4)/4)+4 : xa);
         const right = Math.min(gx+gw-4,xb-18,fadeOut ? bx(fadeOut.bar)-6 : xb);
-        if (right-left>=24) K.elide('vid.tl.clip'+i+'.'+a,left,ry+rowH/2,right-left,text,'white','ui');
+        if (right-left>=24) K.elide('vid.tl.clip'+i+'.'+a,left,ry+rowH/2,right-left,(c.variation?'* ':'')+text,'white','ui');
       }
     }
     cuesL.forEach((q, k) => { if (q.ch !== i) return; const xx = Math.round(bx(q.bar)), sel = (ui.cue | 0) === k;
@@ -498,6 +498,26 @@ function cueStrip(x, y, w, h, s) {
       click:()=>scene?openScene(layer,index,0):openPainting(ch.clip)});
     K.button('vid.tl.independent',x+138,yy+26,188,20,{cmd:'vid.independent',args:{k},label:'MAKE INDEPENDENT'});
     K.elide('vid.tl.uses',x+336,yy+36,w-346,name+'   '+uses+(uses===1?' CLIP':' CLIPS'),'ink','ui');
+    K.menuButton('vid.tl.mangle',x+10,yy+52,122,20,{cmd:'vid.scenes',icon:'flip',label:'MANGLE',
+      menuW:224,tip:'Change only this appearance. Combine choices or reset the clip.',
+      items:()=>{
+        const items=/** @type {MenuItem[]} */ ([]);
+        let last='';
+        vid.mangleItems(k).forEach((entry,i)=>{
+          const args=window.S88App.clipTools[i].args;
+          const group=args.reset?'VARIATIONS':args.mirror || args.crop || args.cycle?'PICTURE':
+            args.repeat!=null || args.offset!=null || args.hold!=null?'LOOP':'SPEED AND DIRECTION';
+          if (last!==group) items.push({sep:true,label:group});
+          last=group;
+          items.push(entry);
+        });
+        return items;
+      }});
+    if (q.mangle) {
+      K.button('vid.tl.bypass',x+138,yy+52,106,20,{cmd:'vid.mangle',args:{k,bypass:q.mangle.bypass?0:1},
+        label:q.mangle.bypass?'RESTORE':'BYPASS',icon:null,tip:'Compare this appearance with its original scene'});
+      K.elide('vid.tl.changes',x+254,yy+62,w-264,vid.mangleText(q),'ink','small');
+    } else K.elide('vid.tl.local',x+142,yy+62,w-152,'Try a repeat, a change of speed or a mirror on this clip.','g5','small');
   }
 }
 // the chip's picture into a rectangle, as SETUP's SCREEN says: SHARP, SOFT, or TV (soft, with its lines)

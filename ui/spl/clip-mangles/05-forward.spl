@@ -1,0 +1,5 @@
+# @title Forward
+# @icon rx:TAKEOFF
+# @about Play from the beginning of the source window.
+
+vid.mangle reverse=0

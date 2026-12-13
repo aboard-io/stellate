@@ -484,6 +484,23 @@ window.S88App.splFiles = {
     "wipe-chevron",
     "wipe-ribbons"
   ],
+  "clip-mangles": [
+    "01-half",
+    "02-normal",
+    "03-double",
+    "04-reverse",
+    "05-forward",
+    "06-quarter",
+    "07-eighth",
+    "08-bar",
+    "09-hold",
+    "10-skip",
+    "11-mirror",
+    "12-crop",
+    "13-cycle",
+    "14-backspin",
+    "15-reset"
+  ],
   "mangles": [
     "acid",
     "answer",
@@ -1013,6 +1030,81 @@ window.S88App.splLibraries = {
   }
 };
 window.S88App.splMetadata = {
+  "clip-mangles/01-half": {
+    "title": "Half speed",
+    "icon": "rx:HALF TIME",
+    "about": "Let one beat of movement take two beats."
+  },
+  "clip-mangles/02-normal": {
+    "title": "Normal speed",
+    "icon": "pVid",
+    "about": "Restore the original speed and keep the other changes."
+  },
+  "clip-mangles/03-double": {
+    "title": "Double speed",
+    "icon": "rx:DOUBLE TIME",
+    "about": "Fit two beats of movement into one."
+  },
+  "clip-mangles/04-reverse": {
+    "title": "Reverse",
+    "icon": "rx:REVERSE",
+    "about": "Run backward from the end of the picture or repeat window."
+  },
+  "clip-mangles/05-forward": {
+    "title": "Forward",
+    "icon": "rx:TAKEOFF",
+    "about": "Play from the beginning of the source window."
+  },
+  "clip-mangles/06-quarter": {
+    "title": "Repeat one beat",
+    "icon": "loop",
+    "about": "Return to the first beat on every pulse."
+  },
+  "clip-mangles/07-eighth": {
+    "title": "Repeat half beat",
+    "icon": "rx:STUTTER",
+    "about": "Repeat two sixteenths. Try it on a spinning shape."
+  },
+  "clip-mangles/08-bar": {
+    "title": "Repeat one bar",
+    "icon": "loop",
+    "about": "Repeat the first bar of a longer scene."
+  },
+  "clip-mangles/09-hold": {
+    "title": "Hold last frame",
+    "icon": "rx:BRAKE",
+    "about": "Play through once and leave the final image on screen."
+  },
+  "clip-mangles/10-skip": {
+    "title": "Skip first beat",
+    "icon": "rx:PICKUP",
+    "about": "Begin one beat into the scene."
+  },
+  "clip-mangles/11-mirror": {
+    "title": "Mirror",
+    "icon": "flip",
+    "about": "Flip the picture left to right."
+  },
+  "clip-mangles/12-crop": {
+    "title": "Close up",
+    "icon": "cube16",
+    "about": "Fill the screen with the middle of the picture."
+  },
+  "clip-mangles/13-cycle": {
+    "title": "Cycle colours",
+    "icon": "T_VECTOR",
+    "about": "Move through the palette eight colours per beat. Keep index zero for keying."
+  },
+  "clip-mangles/14-backspin": {
+    "title": "Backspin",
+    "icon": "rx:BACKSPIN",
+    "about": "Play the first beat backward at double speed and mirror it."
+  },
+  "clip-mangles/15-reset": {
+    "title": "Reset clip",
+    "icon": "pVid",
+    "about": "Remove all changes to this appearance."
+  },
   "effects/echo": {
     "title": "Echo",
     "icon": "mg:ECHO",
@@ -1713,6 +1805,23 @@ window.S88App.studies = [
   ["acid","THE TALKING BASS","Give a bass line a voice with slides, accents and a moving filter."],
   ["bounce","MAKE A BEAT VISIBLE","Watch a ball land on a kick drum. Change which beats feel strong."],
   ["fugue","FUGUE FOR THREE","Follow a tune as three voices take turns playing it."],
+];
+window.S88App.clipTools = [
+  {"name":"01-half","args":{"rate":50}},
+  {"name":"02-normal","args":{"rate":100}},
+  {"name":"03-double","args":{"rate":200}},
+  {"name":"04-reverse","args":{"reverse":1}},
+  {"name":"05-forward","args":{"reverse":0}},
+  {"name":"06-quarter","args":{"repeat":4,"hold":0}},
+  {"name":"07-eighth","args":{"repeat":2,"hold":0}},
+  {"name":"08-bar","args":{"repeat":16,"hold":0}},
+  {"name":"09-hold","args":{"hold":1,"repeat":0}},
+  {"name":"10-skip","args":{"offset":4}},
+  {"name":"11-mirror","args":{"mirror":1}},
+  {"name":"12-crop","args":{"crop":200}},
+  {"name":"13-cycle","args":{"cycle":8}},
+  {"name":"14-backspin","args":{"reset":1,"reverse":1,"rate":200,"repeat":4,"mirror":1}},
+  {"name":"15-reset","args":{"reset":1}},
 ];
 window.S88App.panelTools = [
   {"name":"accent","label":"Moving accents","tip":"Shift the emphasis without moving a note. Count chords as one attack.","pitched":false},

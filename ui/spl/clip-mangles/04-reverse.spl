@@ -1,0 +1,5 @@
+# @title Reverse
+# @icon rx:REVERSE
+# @about Run backward from the end of the picture or repeat window.
+
+vid.mangle reverse=1

@@ -1,3 +1,4 @@
+#include <algorithm>
 // The VSE-88's core: blends, generators, the envelope, the budget and the mixer (docs/STELLATE88.md section 43).
 #include "Vse88.h"
 
@@ -726,6 +727,8 @@ uint32_t Chip::frameCost() const {
     if (c.gen == Gen::CLIP) {  // a clip's colour cycling (43.18): its ranges turned each frame
       const Clip &k = clips[size_t(c.clip & (CLIP_SLOTS - 1))];
       if (!k.frames.empty()) cost += cycleCost(k.cycle);
+      if (c.mirror) cost += PIXELS;
+      if (c.hueStep) cost += 255;
     }
   }
   // MOTION and SOLID (43.33): each scene on the air, once however many channels play it, as it cost to draw
@@ -740,6 +743,17 @@ uint32_t Chip::frameCost() const {
   if (!title.bars.empty()) cost += 2 * 36 * W;  // the pitch bars' band
   if (crawl.on()) cost += 2 * (Crawl::y1() - Crawl::y0()) * W;  // the crawl's band
   return cost;
+}
+
+int64_t ClipClock::at(int64_t period, bool stop, int scale) const {
+  // Free cels use a rational period. Include half an input tick to recover
+  // exact page boundaries rounded down when the host supplied Q16 age.
+  const int64_t unit = step * scale;
+  const int64_t span = repeat ? std::min(period, repeat * unit) : period;
+  const int64_t elapsed = (int64_t(age) * scale + scale / 2) * rate / 100;
+  const int64_t phase = hold || (stop && !repeat) ? std::min(elapsed, span - 1) : elapsed % span;
+  const int64_t source = offset * unit + (reverse ? span - 1 - phase : phase);
+  return hold || (stop && !repeat) ? std::min(source, period - 1) : source % period;
 }
 
 bool Chip::sceneOnAir(int slot) const {
@@ -762,7 +776,16 @@ bool Chip::tick() {
   bool drew = false;
   if (debt_ == 0) {  // the chip is free: start (and, in the model, finish) the next frame now, at this frame's time
     for (int k = 0; k < CLIP_SLOTS; ++k)  // (MOTION and SOLID, 43.33: the scenes on the air drawn first, their cost the frame's)
-      if (sceneOnAir(k)) drawScene(k, sceneTime[size_t(k)]);
+      if (sceneOnAir(k)) {
+        int64_t time = sceneTime[size_t(k)];
+        for (const auto &c : ch) {
+          if (c.gen == Gen::CLIP && c.clip == k && c.clock.age >= 0) {
+            time = scenePosition(*scene[size_t(k)], c.clock);
+            break;
+          }
+        }
+        drawScene(k, time);
+      }
     render(t_, pic_);
     lastCost_ = frameCost();  // (counted as drawn: each channel's cells, 43.35)
     ++drawn_;
@@ -817,7 +840,13 @@ void Chip::drawChannel(int i, int t, Picture &pic) {
       int len = b - a, p = step == 1 ? c.notes : clipAge * c.speed / 64;
       if (p < 0) p = 0;
       int idx;
-      if (step == 2) idx = c.note < 0 ? 0 : ((c.note - 48) % n + n) % n;
+      if (c.clock.age >= 0) {
+        // Beat-locked pages and free-running cels use the same source window.
+        const int scale = c.clipBeats ? 1 : 1500 * fps_;
+        const int64_t period = c.clipBeats ? c.clipBeats * 4 * ClipClock::step :
+            int64_t(n) * std::max(1, master.tempo) * ClipClock::step;
+        idx = int(c.clock.at(period, false, scale) * n / period);
+      } else if (step == 2) idx = c.note < 0 ? 0 : ((c.note - 48) % n + n) % n;
       else if (step == 0 && c.clipBeats > 0 && c.songStep >= 0) {
         // One complete traversal per musical cycle. Seek directly, even across a dropped frame or a tempo change.
         const int period = c.clipBeats * 4 * 256;
@@ -831,8 +860,8 @@ void Chip::drawChannel(int i, int t, Picture &pic) {
       }
       // Its page (43.16): REVERSE (the frames played backwards, the loop's the same), SCRATCH (a note rocks the clip
       // back and forth, as a hand on a turntable, for half a second)
-      if (c.knob[5] == 1) idx = (n - 1) - idx;
-      if (c.knob[6]) {
+      if (c.clock.age < 0 && c.knob[5] == 1) idx = (n - 1) - idx;
+      if (c.clock.age < 0 && c.knob[6]) {
         int age = clipAge;
         if (age >= 0 && age < 16) idx = ((idx + sin8(age * 24) * c.knob[6] / (127 * 24)) % n + n) % n;
       }
@@ -843,6 +872,13 @@ void Chip::drawChannel(int i, int t, Picture &pic) {
       if (!k.cycle.empty()) cyclePalette(c.frame.pal, k.cycle, t, fps_, master.tempo);  // (its colour cycling, 43.18)
       clipLook(c.frame, t, &c.knob);
     }
+    if (c.mirror) {
+      for (int y = 0; y < H; ++y) {
+        auto row = c.frame.px.begin() + y * W;
+        std::reverse(row, row + W);
+      }
+    }
+    if (c.hueStep) std::rotate(c.frame.pal.begin() + 1, c.frame.pal.begin() + 1 + c.hueStep, c.frame.pal.end());
   } else if (c.gen == Gen::STARS && c.knob[5]) {  // (JUMP: the frames since its last note, in the eighth setting)
     Knobs k = c.knob; k[7] = std::min(255, std::max(0, clipAge));
     generate(c.gen, c.seed, c.speed, t, c.frame, c.note, &k);

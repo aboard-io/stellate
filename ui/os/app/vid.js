@@ -41,6 +41,23 @@ function placement(s,ch,bar) {
   const opening=!edges.length && bar>0 && !layer.mute && layer.fader>0;
   return {edge,opening,room:cues.length+(edge?0:1)+(opening?1:0)<=vid.MAX_CUES};
 }
+const normalClip={rate:100,offset:0,repeat:0,reverse:0,hold:0,mirror:0,crop:100,cycle:0,bypass:0};
+/** @type {Record<keyof VidMangle,number[]>} */
+const clipRanges={rate:[25,400],offset:[0,255],repeat:[0,256],reverse:[0,1],hold:[0,1],mirror:[0,1],crop:[100,400],cycle:[0,64],bypass:[0,1]};
+const clipKeys=/** @type {(keyof VidMangle)[]} */ (Object.keys(clipRanges));
+vid.mangleText=q=>{
+  const m=q.mangle;
+  if (!m) return '';
+  return [m.bypass?'BYPASSED':'',m.rate!==100?m.rate+'%':'',m.offset?'+'+m.offset+' STEPS':'',
+    m.repeat?'REPEAT '+(m.repeat/4)+' BEAT'+(m.repeat===4?'':'S'):'',m.reverse?'REVERSE':'',
+    m.hold?'HOLD':'',m.mirror?'MIRROR':'',m.crop!==100?'CROP '+m.crop+'%':'',
+    m.cycle?'CYCLE '+m.cycle:''].filter(Boolean).join('   ');
+};
+vid.mangleItems=k=>A.clipTools.map(({name},i)=>{
+  const meta=A.splMetadata['clip-mangles/'+name];
+  return {cmd:'vid.mangle',args:{k,value:i+1},label:meta.title?.toUpperCase(),tip:meta.about,icon:meta.icon||null};
+});
+const selectedClip=(/** @type {CommandArgs} */ a)=>a.k ?? vid.ui().cue;
 const cueNeeds = (/** @type {CommandCtx} */ c) => vid.cues(c.s).length ? null : /** @type {[string, object]} */ (['vid.cueAdd', {}]);
 /** @type {(f: (c: CommandCtx, r: () => number) => CommandArgs) => (c: CommandCtx, r: () => number) => CommandArgs | null} */
 const cueGen = f => (c, r) => { const n = vid.cues(c.s).length; return n ? Object.assign({ k: rnd(r, n) }, f(c, r)) : null; };
@@ -133,6 +150,32 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id: 'vid.showMusic', args: {}, label: 'MUSIC', icon: 'pSong', tip: 'Show the instruments above the picture channels. Line up a cue with a musical entrance.',
     on: () => !!vid.ui().showMusic, gen: () => ({}), run: () => { const ui = vid.ui(); ui.showMusic = !ui.showMusic; } },
   { id: 'vid.sel', args: { ch: 'int' }, label: 'A CHANNEL', noIcon: 'its strip', tip: (c, a) => 'Show the channel\'s card' + nth(a), on: (c, a) => vid.ui().sel === (a.ch | 0), gen: chGen, run: (c, a) => { vid.ui().sel = Host.clamp(a.ch | 0, 0, 3); } },
+  { id:'vid.mangle',label:'MANGLE',icon:'flip',
+    args:{k:'int?',value:'int?',reset:'int?',rate:'int?',offset:'int?',repeat:'int?',reverse:'int?',hold:'int?',mirror:'int?',crop:'int?',cycle:'int?',bypass:'int?'},
+    tip:'Change this clip without editing its scene. Timing uses sixteenths.',
+    get:()=>0,opts:()=>['MANGLE',...vid.mangleItems(0).map(it=>it.label || '')],
+    when:(c,a)=>{
+      const k=selectedClip(a), q=vid.cues(c.s)[k];
+      if (!q || !/IN$/.test(q.do) || vid.pictureAt(c.s,q.ch,q.bar*16).gen!=='CLIP') return false;
+      if (a.value!=null && (a.value<0 || a.value>A.clipTools.length)) return false;
+      return clipKeys.every(key=>a[key]==null || (a[key]>=clipRanges[key][0] && a[key]<=clipRanges[key][1]));
+    },
+    whyNot:'Select a picture entrance and check the clip settings',gen:cueGen(()=>({mirror:1})),
+    run:(c,a)=>{
+      if (a.value===0) return [];
+      const k=selectedClip(a), q=vid.cues(c.s)[k], args=a.value?A.clipTools[a.value-1].args:a;
+      const m={...normalClip,...(args.reset?{}:q.mangle),bypass:0};
+      for (const key of clipKeys) if (args[key]!=null) m[key]=args[key];
+      const next={...q};
+      if (clipKeys.some(key=>key!=='bypass' && m[key]!==normalClip[key])) next.mangle=m;
+      else delete next.mangle;
+      const ui=vid.ui();
+      ui.cue=k; ui.sel=q.ch;
+      if (!vid.playing() && (ui.scrub==null || ui.scrub<q.bar*16 ||
+          vid.cues(c.s).some(t=>t.ch===q.ch && t.do!=='WORDS' && t.bar>q.bar && t.bar*16<=(ui.scrub??0))))
+        ui.scrub=q.bar*16+(q.do==='WIPE IN'?Math.min(12,q.beats*4):0);
+      return vid.setOps(c.s,['cues',k],next);
+    } },
   { id:'vid.independent',args:{k:'int'},label:'MAKE INDEPENDENT',icon:'dup',
     tip:'Copy this scene for just this clip. Keep the timing and wipe.',
     when:(c,a)=>{

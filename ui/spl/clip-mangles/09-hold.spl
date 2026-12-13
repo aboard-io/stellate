@@ -1,0 +1,5 @@
+# @title Hold last frame
+# @icon rx:BRAKE
+# @about Play through once and leave the final image on screen.
+
+vid.mangle hold=1 repeat=0

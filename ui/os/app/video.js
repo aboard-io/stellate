@@ -542,10 +542,14 @@ vid.pictureAt = (s,ch,pos) => {
   for (let i=cues.length-1;i>=0;i--) {
     const q=cues[i];
     if (q.ch!==ch || q.bar*16>pos || !/IN$/.test(q.do)) continue;
-    if (q.slot==null || q.slot<0) break;
-    const k=vid.knobs(s,ch);
-    k[5]=k[6]=k[7]=0;
-    return {...channel,gen:'CLIP',clip:q.slot,speed:64,loopA:0,loopB:0,ping:0,k};
+    if (q.slot!=null && q.slot>=0) {
+      const k=vid.knobs(s,ch);
+      k[5]=k[6]=k[7]=0;
+      Object.assign(channel,{gen:'CLIP',clip:q.slot,speed:64,loopA:0,loopB:0,ping:0,k});
+    }
+    if (channel.gen==='CLIP' && q.mangle && !q.mangle.bypass)
+      return {...channel,variation:q.mangle,elapsed:pos-q.bar*16};
+    break;
   }
   return channel;
 };

@@ -272,17 +272,35 @@ vid.pixelFrame=async (s,plan,startFrame=0)=>{
 const push = (/** @type {Song} */ s0) => {
   const s = vid.override ? Object.assign({}, s0, { video: vid.override }) : s0;
   const preview = vid.previewStep(), v = vid.of(s), play = playing() || !!vid.override || preview != null, pos = preview ?? posNow();
-  const active=/** @type {number[]} */ ([]);
+  const active=/** @type {number[]} */ ([]), shared=new Map();
   for (let i = 0; i < 4; ++i) {
     const c = play && !vid.override ? vid.pictureAt(s,i,pos) : vid.chan(s,i);
     const e = Object.assign({ on: 0, a: 2, d: 6, s: 200, r: 12 }, c.env), set = (/** @type {number} */ p, /** @type {number} */ x) => chip().set(i, p, x | 0);
     // VIDEO's destinations (spec 15.1): what the tracks' routes and lanes move on this channel, added to its own values
     const mv = M.vidMod, mo = (/** @type {number} */ q) => mv ? mv[i * 8 + q] || 0 : 0, cl = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
     const beats = c.gen === 'CLIP' ? vid.clips(s)[c.clip]?.beats || 0 : 0;
-    if (c.gen==='CLIP' && c.clip>=vid.CLIP_SLOTS) {
-      if (!active.includes(c.clip)) active.push(c.clip);
-      c.clip=vid.CLIP_SLOTS+active.indexOf(c.clip);
+    const variation=/** @type {{variation?:VidMangle,elapsed?:number}} */ (c);
+    const change=variation.variation, age=variation.elapsed || 0;
+    const timed=change && (change.rate!==100 || change.offset || change.reverse || change.hold || change.repeat);
+    // A timed display list needs a private destination. Keep the original
+    // sprite bank intact and share resident images where the clocks agree.
+    const privateTime=timed && window.S88App.motion.slotScene(s,c.clip)>=0;
+    if (c.gen==='CLIP' && (c.clip>=vid.CLIP_SLOTS || privateTime)) {
+      const id=c.clip;
+      if (privateTime || !shared.has(id)) {
+        c.clip=vid.CLIP_SLOTS+active.length; active.push(id);
+        if (!privateTime) shared.set(id,c.clip);
+      } else c.clip=shared.get(id);
     }
+    set(P.CLIP_AGE,timed?Math.round(age*65536):-1);
+    if (timed) {
+      set(P.CLIP_RATE,cl(change.rate+mo(7),25,400));
+      set(P.CLIP_OFFSET,change.offset); set(P.CLIP_REPEAT,change.repeat);
+      set(P.CLIP_REVERSE,change.reverse); set(P.CLIP_HOLD,change.hold);
+    }
+    set(P.MIRROR,change?.mirror || 0);
+    set(P.HUE_STEP,change?.cycle ? Math.floor(age*change.cycle/4)%255 : 0);
+    if (change) c.zoom=Math.round(c.zoom*change.crop/100);
     sourceRegisters(set,c,cl(c.speed + mo(7), 0, 255)); set(P.FADER, cl(c.fader + mo(0), 0, 255));
     set(P.MUTE, c.mute); set(P.SOLO, c.solo);
     set(P.ENV_ON, e.on); set(P.A, e.a); set(P.D, e.d); set(P.S, e.s); set(P.R, e.r); set(P.X, cl(c.x + mo(2), -320, 320)); set(P.Y, cl(c.y + mo(3), -200, 200)); set(P.ZOOM, cl(c.zoom + mo(1), 32, 1024));

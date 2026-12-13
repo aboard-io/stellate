@@ -360,3 +360,13 @@ For an optional listening note, add a short paragraph per `# @listen` line under
 **Genres and presets** have their own ordered indexes. Update the relevant [genre](genres/index.json) or [preset](presets/index.json) index when adding files. Run `node tools/genres.js` or `node tools/presets.js` from the repository root and include the generated data. Append `--check` to verify it.
 
 The catalog check parses the source, checks imports and verifies that menu entries are current. The catalogue and Script preview share a private graph builder that compiles and verifies each voice on the DSP-88. Play the change as well. A program can parse correctly and still put the accent on the wrong beat.
+
+## Change one video clip
+
+Select a clip entrance in Sequence. Try `vid.mangle repeat=4 reverse=1 offset=2 rate=200`. Playback starts two sixteenths into the scene and plays a beat backward at double speed. The repeat lasts half a beat on screen. Other appearances stay linked to the same drawing.
+
+To add a menu choice, copy [Backspin](clip-mangles/14-backspin.spl) into [clip-mangles](clip-mangles) under a new name. Give it a title, icon and short description. Write one `vid.mangle` command with literal integers. Omit `k` so it follows the selection. Run `npm run spl:index` and `npm run spl:check`.
+
+- Set `rate` in percent (25–400), `offset` (0–255) and `repeat` (0–256) in sixteenths. Zero repeat uses the full scene. Use `reverse=1` to read the window backward or `hold=1` to stop on the last image.
+- Use `mirror=1` for a horizontal flip, `crop` (100–400 percent) for a closer view and `cycle` (0–64 palette entries per beat) to shift colours. Index zero stays fixed.
+- Settings accumulate. Use `reset=1` to start from the original. In a script, `k` selects a zero-based cue index. Compare with `bypass=1` and return with `bypass=0`.

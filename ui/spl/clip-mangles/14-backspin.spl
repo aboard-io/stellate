@@ -1,0 +1,5 @@
+# @title Backspin
+# @icon rx:BACKSPIN
+# @about Play the first beat backward at double speed and mirror it.
+
+vid.mangle reset=1 reverse=1 rate=200 repeat=4 mirror=1

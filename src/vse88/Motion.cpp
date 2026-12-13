@@ -474,6 +474,11 @@ std::shared_ptr<const Scene> sceneFrom(const int32_t *p, int n) {
   return sc;
 }
 
+int64_t scenePosition(const Scene &sc, const ClipClock &clock) {
+  const int64_t period = sc.len * ClipClock::step;
+  return clock.at(period, !sc.loop) / 256;
+}
+
 SceneDraw sceneDraw(const Scene &sc, int64_t T, const std::array<Clip, CLIP_SLOTS> &clips, uint8_t *px, int resident) {
   // Independent scenes share the resident address with their copied backdrop.
   const Clip &own = clips[size_t(sc.slot == PAINT_SLOTS ? resident & (CLIP_SLOTS - 1) : sc.slot)];

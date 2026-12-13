@@ -323,6 +323,7 @@ const SHIPPED = [
   { kind: 'voices', name: 'VOICES', about: 'Build a playable waveform from the chip’s instructions', files: A.splFiles.voices },
   { kind: 'racks', name: 'RACKS', about: 'Patches on DESIGN, a module at a time', files: A.splFiles.racks },
   { kind: 'pictures', name: 'PICTURES', about: 'MOTION and SOLID scenes on the VSE-88', files: A.splFiles.pictures },
+  { kind:'clip-mangles', name:'CLIP MANGLES', about:'Change one appearance of a video scene', files:A.splFiles['clip-mangles'] },
   { kind: 'mangles', name: 'MANGLES', about: 'The machine\'s mangles, written in SPL', files: A.splFiles.mangles },
   { kind: 'effects', name: 'EFFECTS', about: 'Insert effects written in SPL, a sample at a time', files: A.splFiles.effects },
   { kind: 'transitions', name: 'TRANSITIONS', about: 'Change how the selected section leads into the next', files: A.splFiles.transitions },

@@ -163,6 +163,14 @@ constexpr int CLIP_FRAMES = 64;  // the most a clip holds (4 MB of clip memory: 
 // colour cycling and its page kept), and what it cost is the frame's (Chip::frameCost).
 constexpr int32_t SCENE_LIST_ID = 0x4D4F3031;  // ('MO01')
 struct Scene;
+// One clock per appearance. Units are Q16 sixteenths, independent of frame rate.
+struct ClipClock {
+  static constexpr int64_t step = 65536;
+  int age = -1, rate = 100, offset = 0, repeat = 0;
+  bool reverse = false, hold = false;
+  int64_t at(int64_t period, bool stop, int scale = 1) const;
+};
+int64_t scenePosition(const Scene &sc, const ClipClock &clock);
 struct SceneDraw { uint32_t cost = 0, pixels = 0, tris = 0; };
 std::shared_ptr<const Scene> sceneFrom(const int32_t *p, int n);
 // the scene at T into px (CLIP_PIXELS): the slot's clip's first frame under it if it says so, its sprites from the clip memory
@@ -223,6 +231,9 @@ struct Channel {
   bool pingpong = false;  // CLIP: back and forth (the stutter)
   int clipBeats = 0;      // TIME: beats per loop, 0 follows the local frame clock
   int songStep = -1;      // 256ths of a sixteenth, negative when free-running
+  ClipClock clock;
+  bool mirror = false;
+  int hueStep = 0;        // palette rotation, preserving key index zero
   int clipStart = 0;      // CLIP: the frame period its last note started it
   int notes = 0;          // the notes started on it (CLIP's STEP, NOTES: a flipbook, a page a note)
   // the pixel microcode (43.20): its USER generator, a USER effect on whatever it draws, its USER wipe (wipe WIPE_USER)

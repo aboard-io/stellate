@@ -34,7 +34,8 @@
 
 - [x] Store independent Motion and 3D scenes, browse and name them, then verify 40 scenes over 80 cuts after reopening.
 - [x] Save independent Paint animations. Copy a single appearance with its backdrop and wipe. Compare every frame of 40 static cuts at the encoder input.
-- [ ] [Make a film with scenes](SCENES-AND-LOSS.md#make-a-film-with-scenes). Check animated scenes in encoded films. Place, trim, layer, mangle and splice clips with SPL transitions. Keep broadcast scheduling separate.
+- [x] Mangle one clip with SPL. Check simultaneous forward and reverse playback and decode an animated WebM with a wipe.
+- [ ] [Make a film with scenes](SCENES-AND-LOSS.md#make-a-film-with-scenes). Drag clips together for a dissolve or SPL wipe. Scrub the overlap in both directions. Keep broadcast scheduling separate.
 - [ ] [Teach beside the music](SCENES-AND-LOSS.md#teaching-tools-beside-the-music). Light the keyboard for sounding chords, show the circle of fifths in context and link notation to Counterpoint.
 - [ ] [Loss Studio](SCENES-AND-LOSS.md#loss-studio). Bus tracks to synchronized digital, tape and room loops. Control successive copies with SPL and LFOs, compare generations and print the result.
 

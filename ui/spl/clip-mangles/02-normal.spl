@@ -1,0 +1,5 @@
+# @title Normal speed
+# @icon pVid
+# @about Restore the original speed and keep the other changes.
+
+vid.mangle rate=100

@@ -6566,6 +6566,13 @@ The chip continues to tick and process note envelopes. The ruler sends no synthe
 
 ### 43.33 MOTION: scenes drawn by the chip (2026-12-11, as built; roadmap 2.2)
 
+Each appearance can have a private clock. Channel registers 42–49 hold age since entrance
+(Q16 sixteenths, negative for the shared clock), rate in percent, offset and repeat in sixteenths,
+reverse, hold, mirror and palette rotation. The driver evaluates colour cycling and crop at the
+playhead. The chip maps age into a source window for both Paint and Motion. Two layers playing
+a display list at different times need separate render targets in slots 8–11. Paint layers read
+their own page from a shared set of frames. Slots 0–7 remain available to sprites.
+
 A scene is shapes on a stage of 320 x 200 (`ui/os/app/motion-core.js`): LINE, BOX, OVAL, POLY, TEXT and SPRITE, and
 SOLID's eight (43.34). Each shape has keys on a timeline counted in sixteenths (a beat is 4, a bar 16). A key is a
 whole pose: x, y, z, size, turn, tip, spin and how far along the shape's path. A key also names the tween that

@@ -1,0 +1,5 @@
+# @title Close up
+# @icon cube16
+# @about Fill the screen with the middle of the picture.
+
+vid.mangle crop=200

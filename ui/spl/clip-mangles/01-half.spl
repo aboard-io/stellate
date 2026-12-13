@@ -1,0 +1,5 @@
+# @title Half speed
+# @icon rx:HALF TIME
+# @about Let one beat of movement take two beats.
+
+vid.mangle rate=50
