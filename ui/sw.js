@@ -11,12 +11,19 @@ const ROM = ''; /* @ROM */
 const CACHE = 's88-' + VERSION;
 const DEV = VERSION === 'dev';
 
+// Old Acid registered bare sw.js and cached the entire workstation. Its
+// page has no update handler. Keep an explicit recovery visit small even
+// if the old page tries to register the full worker again.
+const recovery = new URL('?refresh=acid',self.registration.scope).href;
+const windows = () => self.clients.matchAll({type:'window',includeUncontrolled:true});
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     // The engine has just fetched these by content stamp. Reuse those
     // responses under the canonical offline keys instead of reloading 37 MB.
-    const studio = /^\?studio(?:-\d+)?$/.test(new URL(self.location.href).search);
+    const query=new URL(self.location.href).search;
+    const studio = /^\?studio(?:-\d+)?$/.test(query) || (!query &&
+      (await windows()).some(w=>w.url===recovery || new URL(w.url).search==='?studio=acid'));
     const roms = ROM && !studio ? ['samples.wav','tables.wav'] : [];
     await Promise.all(roms.map(async file=>{
       const response=await fetch(file+'?rom='+ROM,{cache:'force-cache'});
@@ -36,6 +43,10 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k.startsWith('s88-') && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
+    // Never navigate a normal tab. It could be playing or have unsaved work.
+    for (const w of await windows()) {
+      if (w.url===recovery) void w.navigate(new URL('?studio=acid',self.registration.scope).href).catch(()=>{});
+    }
   })());
 });
 

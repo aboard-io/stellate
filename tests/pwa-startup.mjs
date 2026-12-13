@@ -40,7 +40,7 @@ try {
   }));
   assert.equal(editor.tables,1);
   assert.ok(editor.bytes>0 && editor.sets>3,'Shared ROM was transferred or failed to decode');
-  await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js'),null,{timeout:90000});
+  await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js?editor=1'),null,{timeout:90000});
   await context.setOffline(true);
   for (const mode of [1,0]) {
     await page.goto(url+'?lores='+mode,{waitUntil:'commit'});

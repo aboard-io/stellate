@@ -104,6 +104,10 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
   if (inPlugin) document.body.classList.add('plugin');
   // Explicit display modes, deep links and embedded hosts keep their own startup.
   const phone = !inPlugin && matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 500;
+  // A stale worker serves its old shell regardless of query. Only the new
+  // shell consumes this one-shot request, before registering its worker.
+  if (!inPlugin && location.search==='?refresh=acid' && !location.hash)
+    history.replaceState(history.state,'','?studio=acid');
   const studio = !inPlugin && !location.hash && (location.search.match(/^\?studio=([a-z0-9-]+)$/)?.[1] || (phone && !location.search && 'acid'));
   const progress = document.createElement('div');
   if (studio) {
@@ -125,7 +129,7 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
   // sound libraries the connection first. Studio frames share the worker.
   function installOffline() {
     if (!inPlugin && window.top===window && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
-      navigator.serviceWorker.register(studio?'sw.js?studio-2':'sw.js').catch(e => console.info('STELLATE 88: no offline copy here (' + (e && e.message || e) + ')'));
+      navigator.serviceWorker.register(studio?'sw.js?studio-3':'sw.js?editor=1', {updateViaCache:'none'}).catch(e => console.info('STELLATE 88: no offline copy here (' + (e && e.message || e) + ')'));
   }
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); });
   const optional = src => load(src).then(() => true, () => false);

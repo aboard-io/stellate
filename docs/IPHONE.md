@@ -14,6 +14,8 @@ the [native app and Audio Unit](#2-the-xcode-way-an-ios-app-and-an-audio-unit).
 
 ### Update a studio
 
+If Acid still shows **Bass / Drums / Song**, save your work and open [Refresh Acid](https://3.stellate.app/?refresh=acid) in the same browser. Stay online until **303 A**, **303 B** and **808** appear. An older screen can appear briefly during the download. Keep the site data. It holds your draft and saved copies.
+
 Leave the studio online while the new files download. If the update finishes during the first 45 seconds of an untouched launch, the studio reopens automatically. Older installations may need one extra visit to pick up this behavior.
 
 Once you touch the controls, you choose when to update. **Files** shows the current build. A down arrow on **Files** means a new version is ready. Stop playback, then choose **Files → Update and reopen**. The studio saves the draft on this device and restores your selected section. Reloading clears Undo history. If the draft cannot be stored, use **Save** before closing.

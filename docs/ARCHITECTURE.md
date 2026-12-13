@@ -40,6 +40,10 @@ After input, Files offers a reload once installation succeeds. The test checks
 automatic adoption, playback, an unavailable draft store and offline recovery
 of the selected section.
 
+Early Acid builds registered bare `sw.js` and served the same cached shell for every navigation. They cannot react to a change of controller. On an explicit `?refresh=acid` visit, the replacement worker installs the studio files and reopens only that recovery window. Navigation must start without awaiting its response inside activation, since the fetch waits for activation to finish. The current shell consumes the request immediately. The full editor registers separately with `?editor=1` so its offline installation still runs after recovery.
+
+Run `node tests/pwa-recovery.mjs build/pages` for the stale shell case. Pass an archived Acid release directory as a second argument to check an actual saved tempo across migration and offline reload. Set `WEBKIT=1` to repeat in WebKit.
+
 ## Reuse across hosts
 
 Stellate can use a library in the tools, in a reference test, or in the running machine. Choose the smallest place that solves the problem. Document the version, license and update path. Keep offline use and reproducible output across hosts.
