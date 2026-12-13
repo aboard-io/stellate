@@ -131,7 +131,7 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
   // sound libraries the connection first. Studio frames share the worker.
   function installOffline() {
     if (!inPlugin && window.top===window && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
-      navigator.serviceWorker.register(studio?'sw.js?studio-5':'sw.js?editor=1', {updateViaCache:'none'}).catch(e => console.info('STELLATE 88: no offline copy here (' + (e && e.message || e) + ')'));
+      navigator.serviceWorker.register(studio?'sw.js?studio-6':'sw.js?editor=1', {updateViaCache:'none'}).catch(e => console.info('STELLATE 88: no offline copy here (' + (e && e.message || e) + ')'));
   }
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); });
   const optional = src => load(src).then(() => true, () => false);
@@ -182,7 +182,10 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
     if (studio) {
       progress.textContent='Loading studio controls';
       for (const file of STUDIO_FILES) await load(file);
-      await load('studios/loop.js');
+      if (studio==='loss') {
+        await load('os/app/looper.js');
+        await load('studios/loss.js');
+      } else await load('studios/loop.js');
       await window.studioReady;
       progress.remove();
       installOffline();

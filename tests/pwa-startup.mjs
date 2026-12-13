@@ -28,10 +28,16 @@ try {
   for (const path of ['acid.html','?studio=acid&utm_source=share','?refresh=acid&utm_source=share']) {
     await page.goto(url+path);
     await page.waitForSelector('#acid #blank');
-    assert.equal(await page.locator('#acid #part2').getAttribute('aria-label'),'303 B');
+    assert.equal(await page.locator('#acid #part2').getAttribute('aria-label'),'303 B, 16 steps');
   }
   await page.goto(url+'?studio=pulse');
   await page.waitForSelector('#pulse #swing');
+  await page.locator('#studios').tap();
+  await page.locator('#studio-loss').tap();
+  await page.waitForSelector('#loss #send0');
+  await page.locator('#send0').tap();
+  await page.locator('#machine').tap();
+  await page.waitForSelector('#set-medium');
   await page.goto(url+'?studio=acid');
   await page.waitForSelector('#acid #full');
   // The first handoff installs the rest of the editor. Its sound banks

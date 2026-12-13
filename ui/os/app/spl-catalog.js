@@ -1683,7 +1683,7 @@ window.S88App.splMetadata = {
     "about": "Try seven points. The base radius of 110 sets how deep the valleys cut into the star."
   }
 };
-window.S88App.editorStudios = [{"id":"tape","title":"Tape","icon":"studioTape","about":"Change playback speed, pitch and tape wear."},{"id":"osc","title":"Oscillator","icon":"studioOsc","about":"Tune a bank of oscillators and shape the sound with filters."},{"id":"grains","title":"Grains","icon":"studioGrains","about":"Scatter tiny fragments of a recording."},{"id":"loss","title":"Loss","icon":"studioLoss","about":"Send tracks to four loops and listen as each copy changes."}];
+window.S88App.editorStudios = [{"id":"tape","title":"Tape","icon":"studioTape","about":"Change playback speed, pitch and tape wear."},{"id":"osc","title":"Oscillator","icon":"studioOsc","about":"Tune a bank of oscillators and shape the sound with filters."},{"id":"grains","title":"Grains","icon":"studioGrains","about":"Scatter tiny fragments of a recording."},{"id":"loss","title":"Loss","icon":"studioLoss","about":"Send tracks to four loops and listen as each copy changes.","tabs":[{"id":"sends","label":"Tracks","hint":"Raise a track send to feed this loop."},{"id":"machine","label":"Machine","hint":"Choose Machine to change how the loop copies itself."},{"id":"motion","label":"LFO","hint":"Choose a target. Set Copy to Recopy in Machine to hear the movement on each pass."}]}];
 window.S88App.splStudios = ["acid","pulse"];
 window.S88App.splPicks = [
   {"path":"lessons/one","title":"One note","cue":"Tap along with the pluck. Leave a space for the lower voice to answer."},

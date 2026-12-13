@@ -438,7 +438,7 @@ interface S88AppApi {
   splPictureSources:{file:string;cost:number}[];
   splBackdrops:{seed?:number;preset?:number;file:string;name:string;gen:string;speed:number;knobs:number[]}[];
   clipTools: {name:string; args:CommandArgs; controls?:{key:keyof VidMangle;label:string;min:number;max:number;initial:number|null;options?:string[]}[]}[];
-  editorStudios: {id:string;title:string;icon:string;about:string}[];
+  editorStudios: {id:string;title:string;icon:string;about:string;tabs?:{id:string;label:string;hint:string}[]}[];
   splStudios: string[];
   splFiles: Record<string, string[]>;
   wipePath(id:number):string;

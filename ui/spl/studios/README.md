@@ -96,9 +96,13 @@ supplies its own name, description and 12 and 24 pixel artwork through
 `@title`, `@about` and `@icon`. The catalog reads these without loading the
 other studios or their sounds.
 
-The second group opens the current song in the full editor. Its four destinations
-are declared in [editorstudios()](../libraries/studios.spl). Keep the IDs stable
-when you edit the labels, order or icons. The host handles navigation. Choosing
-a studio never runs an example or puts an effect on a track.
+[editorstudios()](../libraries/studios.spl) supplies the other four destinations.
+Tape, Oscillator and Grains open the current song in the full editor. Loss
+has its own phone player. Its three tabs get their order, names and hints
+from the same table. The [machine controls](../loss/machines.spl) and
+[LFO](../loss/motion.spl) are shared with the full editor. Keep the IDs
+stable when you edit the labels, order or icons. The host handles navigation,
+capture and audio storage. Choosing a studio never runs an example or puts
+an effect on a track.
 
 The other files here are studies. They build example projects when run. Only files using the studio library appear as playable apps.

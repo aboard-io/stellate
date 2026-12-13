@@ -16,7 +16,9 @@
 
 [Pulse](../ui/spl/studios/pulse.spl) uses the same player with a single drum part. Its SPL file declares the hit, accent, velocity and swing controls. [Studio tests](../tests/studio-app.mjs) exercise menu launch and Script preview. [Phone tests](../tests/pulse-phone.mjs) cover standalone editing and draft isolation.
 
-The [studio picker](IPHONE.md#switch-studios) reads SPL metadata for Acid and Pulse and a [table of editor destinations](../ui/spl/libraries/studios.spl) for Tape, Oscillator, Grains and Loss. [Phone checks](../tests/studio-picker.mjs) cover navigation, draft isolation and opening the selected track.
+The [studio picker](IPHONE.md#switch-studios) reads SPL metadata for Acid and Pulse and a [table of destinations](../ui/spl/libraries/studios.spl) for Tape, Oscillator, Grains and Loss. [Phone checks](../tests/studio-picker.mjs) cover navigation, draft isolation and opening the selected track.
+
+[Loss](IPHONE.md#try-loss-studio) opens a private copy of an Acid or Pulse draft in a standalone player. [Capture tests](../tests/loss-phone.mjs) check recording and recall with the four send routes. [Offline startup](../tests/pwa-startup.mjs) covers the extra looper code.
 
 - [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Keep the full editor available separately. Try [the inline song](IPHONE.md#make-a-loop-in-acid) with two saved loops. Record a filter sweep, copy a section and try a Mangle and a transition. Check whether players can hear and explain which edits affect one section and which affect the whole song. Leave desktop feature parity out of the phone workflow.
 

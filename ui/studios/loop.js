@@ -364,7 +364,7 @@ window.studioReady=(async () => {
     const busy=A.playing() || record || saving || resetting;
     const ready=!busy && storage;
     text(!storage?'Draft unavailable. Use Save before leaving.':saving?'Wait for Save to finish.':
-      busy?'Stop playback before changing studios.':'Each studio keeps its own draft. Switching clears Undo.');
+      busy?'Stop playback before changing studios.':'Each loop app keeps its draft. Switching clears Undo.');
     const apps=A.splStudios.map(id=>({id,...A.splMetadata['studios/'+id]}));
     const buttons=(cards,editor)=>grid(cards.map(({id,title,icon,about})=>{
       const current=id===slug;
@@ -375,12 +375,15 @@ window.studioReady=(async () => {
         if (!storage) return notice('Draft unavailable. Use Save first.');
         remember();
         if (editor) return full(id);
-        location.assign('?studio='+id);
+        location.assign('?studio='+id+(id==='loss'?'&from='+slug:''));
       },current,!current && !ready,{icon,iconSize:24,tip:title+(current?', current':editor?', full editor':'')+'. '+about});
     }),2,44);
+    const loss=A.editorStudios.find(c=>c.id==='loss');
     buttons(apps,false);
+    text('Loss / Record loops from a copy of this song');
+    buttons([loss],false);
     text('Full editor / Open a copy of this song');
-    buttons(A.editorStudios,true);
+    buttons(A.editorStudios.filter(c=>c!==loss),true);
     text('Tap the selected studio to return to your song.');
   }
   async function full(studio) {

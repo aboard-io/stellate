@@ -85,6 +85,10 @@ K.studio=(slug,title,invalidate,endGesture)=>{
       else if (o.recording) K.bar(o.id,x,y,w,h,{step:1,touch:true,...o});
       else if (o.get) K.slider(o.id,x,y,w,h,{inside:true,step:1,touch:true,...o});
       else K.button(o.id,x,y,w,h,{iconSize:12,...o});
+      if (o.progress!=null) {
+        G.fill(x+4,y+h-7,w-8,4,'well');
+        G.fill(x+4,y+h-7,Math.max(1,Math.round((w-8)*K.clamp(o.progress,0,1))),4,o.recordingLoop?'rec':'amber');
+      }
       mirror(o.id,x,w,h,o);
       if (o.selected) K.selFrame(x,y,w,h);
     });

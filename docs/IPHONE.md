@@ -21,10 +21,30 @@ instrument to go back without leaving the current studio.
 **Acid** and **Pulse** each reopen their own draft. Switching clears Undo.
 The floppy disk saves a named copy in **Files**.
 
-**Tape**, **Oscillator**, **Grains** and **Loss** open a copy of the current
+**Tape**, **Oscillator** and **Grains** open a copy of the current
 song in the full editor. Save your changes there if you want to keep them.
 The phone draft stays separate. In the full editor's touch view, choose
 **More → Studios → All** to see the choices again.
+
+### Try Loss Studio
+
+[Loss](https://3.stellate.app/?studio=loss) works on a separate copy of an
+Acid or Pulse draft on this device. Tap **Loss** in the studio picker to
+bring the song you're editing. Opening the link directly starts in **Files**.
+
+1. Choose loop **1**. Raise the send for a track you've written. Leave the
+   other sends at zero to hear what happens to one part.
+2. Choose **Beat** or **Bar** for the start. Set **Steps** to the length
+   you want to capture. Press **Play** at the top, then **Capture**.
+   The bar under the loop number shows its position.
+3. Choose **Machine → Tape**. Try **Copy → Recopy**. Each pass through the
+   deck becomes the input to the next. Compare **Listen → Original** with
+   **Latest**. Use **Freeze** to keep the pass you like.
+4. Try a different length on loop **2**. In **LFO**, choose a target
+   and a cycle in beats to move a control in time with the song.
+5. Stop at the top and tap **Save**. Open **Files** to recall the recording,
+   copies and settings. Save before leaving or reloading. Audio experiments
+   have no automatic draft. The original Acid or Pulse draft stays separate.
 
 ### Update a studio
 

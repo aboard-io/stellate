@@ -67,6 +67,13 @@ for (const path of programs) {
       if (!expected.delete(card.id) || ![12,24].every(n=>artwork.iconSizes(card.icon).includes(n)) ||
           ![card.title,card.about].every(v=>typeof v==='string' && v.trim()) || card.title.length>12)
         fail('Check the editor studio id, title, description and 12/24 px icon for '+card.id);
+      if (card.id==='loss') {
+        const tabs=new Set(['sends','machine','motion']);
+        if (!Array.isArray(card.tabs) || card.tabs.some(t=>!tabs.delete(t.id) ||
+            typeof t.label!=='string' || !t.label.trim() || t.label.length>10 ||
+            typeof t.hint!=='string' || !t.hint.trim() || t.hint.length>160) || tabs.size)
+          fail('Give Loss one tab each for sends, machine and motion with a short label and hint');
+      }
       editorStudios.push(card);
     }
     if (expected.size) fail('Missing editor studios: '+[...expected].join(', '));
