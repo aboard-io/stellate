@@ -258,7 +258,7 @@ function keyboard() {
   // AUDITION (os/app/shell.js): LOOP plays a phrase on the track over and over while you edit; under it, what it plays
   K.button('kb.loop', 78, y, 56, 18, { cmd: 'aud.loop', label: 'LOOP', col: 'amber', ink: 'ink' });
   K.button('kb.phrase', 78, y + 22, 56, 18, { cmd: 'aud.kind', label: V.AUD_KINDS[V.aud.kind], icon: null, font: 'small' });
-  const x0 = 140, base = (study ? 36 : 48) + U.oct * 12, nWhite = 42, kw = (W - x0 - 6) / nWhite, drum = V.drum();
+  const x0 = 140, base = (study ? 36 : 48) + U.oct * 12, nWhite = 42, drum = V.drum();
   // a SAMPLE operator's ROOT (section 31): an amber mark on its key; a chop BY KEY marks the keys its slices are on
   const sop = drum ? null : sampleOpShown(), root = sop && V.sampleRoot ? V.sampleRoot(sop) : -1;
   const nsl = sop && sop.slice === -2 ? (sop.slices || []).length : 0;
@@ -268,26 +268,10 @@ function keyboard() {
   const trk = /** @type {Partial<Track>} */ (M.song.tracks[U.track] || {}), tun = drum ? null : window.S88App.tuningTable(trk.tuning || M.song.tuning, M.song.key ?? 0);
   const dev = (/** @type {number} */ n) => { if (!tun) return 0; const p = tun[n]; return (p - Math.round(p)) * 100; };
   const dot = (/** @type {number} */ n, /** @type {number} */ x, /** @type {number} */ w, /** @type {number} */ top, /** @type {Colour} */ ink) => { if (!tun) return; const c = dev(n); if (Math.abs(c) < 1) return; G.fill(Math.round(x + w / 2 - 2), Math.round(top - Host.clamp(c, -50, 50) / 50 * 6), 4, 2, c > 0 ? 'amber' : ink); };
-  let wi = 0; const blacks = [];
-  for (let n = base; wi < nWhite; ++n) {
-    const pc = n % 12, white = [0, 2, 4, 5, 7, 9, 11].includes(pc);
-    if (!white) { blacks.push([x0 + wi * kw - kw * 0.32, n]); continue; }
-    const x = x0 + wi * kw, on = down(n);
-    const zk = zs.length ? window.S88App.zonesOf(n) : [], kc = G.TRACK[(zk.length ? zk[0].t : U.track) % 8]; // (a key in a zone: the zone's track's colour, its edge too)
-    G.fill(x, y, kw - 1, h, on ? kc : 'paper');
-    G.fill(x, y + h - 3, kw - 1, 3, on ? kc + 'd' : zk.length ? kc : 'g10');
-    if (!drum && !M.inScale(n, /** @type {{ key: number, scale: string }} */ (M.song))) G.fill(x + 2, y + h - 10, kw - 5, 4, 'g11');
-    if (pc === 0) K.label('kb.c' + n, x + 2, y + h - 12, kw - 3, 'C' + (Math.floor(n / 12) - 1), 'g6', 'small');
-    if (root >= 0) mark(n, x, kw - 1);
-    dot(n, x, kw - 1, y + 30, 't2');
-    guide(n, x + kw / 2, false);
-    // a white key's hit: under the black keys, full width; between them, as wide as the gap (no two keys overlap)
-    const bl = [2, 4, 7, 9, 11].includes(pc) ? kw * 0.32 : 0, br = [0, 2, 5, 7, 9].includes(pc) && wi < nWhite - 1 ? kw * 0.32 : 0;
-    keyHit('k' + n + '.u', x + bl, y, kw - bl - br - (br ? 0 : 1), h * 0.6, n, y, h, 'k' + n);
-    keyHit('k' + n, x, y + h * 0.6, kw - 1, h * 0.4, n, y, h);
-    wi++;
-  }
-  for (const [x, n] of blacks) { const on = down(n), zk = on && zs.length ? window.S88App.zonesOf(n) : []; G.fill(x, y, kw * 0.64, h * 0.6, on ? G.TRACK[(zk.length ? zk[0].t : U.track) % 8] : 'ink'); G.fill(x + 1, y + h * 0.6 - 3, kw * 0.64 - 2, 2, on ? 'white' : 'g4'); if (root >= 0) mark(n, x, kw * 0.64); dot(n, x, kw * 0.64, y + 12, 'white'); guide(n, x + kw * 0.32, true); if (x >= x0) keyHit('k' + n, x, y, kw * 0.64, h * 0.6, n); }
+  K.keyboard(x0,y,W-x0-6,h,{base,nWhite,track:U.track,down,guide,keyHit,
+    zones:n=>zs.length ? window.S88App.zonesOf(n) : [],
+    offScale:n=>!drum && !M.inScale(n, /** @type {{ key: number, scale: string }} */ (M.song)),
+    mark:root>=0 ? mark : undefined,dot});
 }
 // the selected sound's SAMPLE operator: the one selected, else the first
 function sampleOpShown() {
@@ -735,18 +719,18 @@ window.addEventListener('resize', () => G.resize());
 const fromHash = () => { const m = /^#([a-z]+)(\d+)?$/i.exec((typeof location !== 'undefined' && location.hash) || ''); if (!m) return; const key = m[1].toLowerCase(); if (V.page(key)) V.go(key); if (m[2] && M.song) U.track = Host.clamp(+m[2] - 1, 0, M.song.tracks.length - 1); };
  // the engine and the library: if they take longer, the screen starts without them and says so
 V.ready = (async () => {
-  // the engine and the library: if they fail, or take more than 20 s, the screen still starts and says why
+  // the engine and the library: if they fail, or time out, the screen still starts and says why
   const why = (/** @type {unknown} */ e) => {
     const m = String((e && (/** @type {Error} */ (e).message || e)) || 'unknown'); V.bootError = m; console.error('STELLATE 88: the engine did not start:', e);
     if (Bt.failed().length) return; // (the backend said which part, and why)
     const l = Bt.lines.find((/** @type {BootLine} */ x) => x.state === 'busy');
-    Bt.fail(l ? l.id : 'engine', /20 s/.test(m) ? 'It took more than ' + GUARD_MS / 1000 + ' s to answer' : m, 'Reload to try again. If it keeps happening, quit other programs using sound.');
+    Bt.fail(l ? l.id : 'engine', m, 'Reload to try again. If it keeps happening, quit other programs using sound.');
   };
   // the song library (the demos, and the songs saved here), read while the engine starts
   Bt.begin('songs', 'SONG LIBRARY', { icon: 'pFiles' });
   const songs = Promise.all([L.songIndexReady(), M.files ? Promise.resolve(M.files.listSongs()).catch(() => []) : []])
     .then(([demos, mine]) => Bt.done('songs', (demos || []).length + ' DEMOS, ' + (Array.isArray(mine) ? mine.length : 0) + ' SAVED'));
-  try { await Promise.race([(M.ready || (M.loadLibrary && M.loadLibrary())), new Promise((_, no) => setTimeout(() => no(new Error('the engine took more than 20 s to start')), GUARD_MS))]); } catch (e) { why(e); }
+  try { await Promise.race([(M.ready || (M.loadLibrary && M.loadLibrary())), new Promise((_, no) => setTimeout(() => no(new Error('The engine took more than '+GUARD_MS/1000+' s to start')), GUARD_MS))]); } catch (e) { why(e); }
   await songs;
   if (!M.song) M.newSong();
   U.transport = X.initial({ armed: !!(M.transport && M.transport.rec), sync: !!(M.pluginSettings && M.pluginSettings.syncToHost && M.plugin) });

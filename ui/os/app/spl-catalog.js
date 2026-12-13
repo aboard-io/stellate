@@ -713,7 +713,7 @@ window.S88App.splLibraries = {
   "racks": {"funcs":{"rack":["name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
   "river-form": {"funcs":{"players":[],"sections":["form"]},"fields":{},"uses":[]},
   "songs": {"funcs":{"setup":["t","mode","name","level","sends"],"tracks":["n"],"sequence":["p","chords"],"beat":["name","lines","level","hat","loud","accent"],"part":["k","name","bars","pats"],"again":["k","i","bars"],"lane":["dst","vals"],"sub":["s","steps","lo","hi","rep","vars"],"fade":["dst","vals"],"ramp":["n","a","b"]},"fields":{},"uses":[]},
-  "studio": {"funcs":{"tab":["view","label"],"padbutton":["pad","label"],"stepbutton":["action","label"],"tone":["key","label"]},"fields":{"tab":["view","label"],"padbutton":["pad","label"],"stepbutton":["action","label"],"tone":["key","label"]},"uses":[]},
+  "studio": {"funcs":{"part":["track","label"],"padbutton":["pad","label"],"stepbutton":["action","label"],"tone":["key","label"],"sendbar":["slot","label"]},"fields":{"part":["track","label"],"padbutton":["pad","label"],"stepbutton":["action","label"],"tone":["key","label"],"sendbar":["slot","label"]},"uses":[]},
   "studios": {"funcs":{"tool":["t","name","knobs"],"recording":["t","name","group","level","ring"],"keyboard":["t","name","group"],"backwards":["t","on"],"score":["name","steps","notes"],"sweep":["slot","k","a","b"],"glide":["dst","a","b"],"stage":["n","bars"]},"fields":{},"uses":[]},
   "writing": {"funcs":{"fresh":["t"],"wordlen":["w","unit"],"wordnotes":["w"],"chorale":["lo","hi","text","unit"],"quality":["rest"],"changes":["t","text"],"bassline":["t","text","unit"],"groove":["t","lines"]},"fields":{},"uses":["course"]}
 };
@@ -1264,7 +1264,7 @@ window.S88App.splMetadata = {
   "studios/acid": {
     "title": "Acid",
     "icon": "mPOLY",
-    "about": "Edit a bass loop, tap in drums and shape the song while it plays."
+    "about": "Edit two bass lines, tap in drums and record filter moves as you play."
   },
   "transitions/auto": {
     "icon": "rx:AUTO REMIX",

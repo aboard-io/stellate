@@ -46,7 +46,7 @@ async function boot() {
   // A browser starts audio only after a click, a tap or a key (and some run the worklet only then): until then, a sign
   // that says so, and the first one anywhere starts it. iOS counts a finger's lifting (pointerup, touchend) as the
   // gesture, not its press, so both are listened for, and the listeners stay until the sound is running.
-  if (ctx.state !== 'running' && document.body) {
+  if (ctx.state !== 'running' && document.body && !document.body.dataset.studio) {
     const sign = document.createElement('button');
     sign.textContent = '\u25B6 CLICK TO START THE STELLATE 88';
     sign.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;padding:14px 22px;font:700 16px/1 system-ui,sans-serif;letter-spacing:.05em;color:#111;background:#ffd23c;border:0;border-radius:6px;box-shadow:0 4px 18px #0008;cursor:pointer';
@@ -81,7 +81,8 @@ async function boot() {
   window.addEventListener('focus', back);
   ctx.addEventListener('statechange', () => { if (/** @type {string} */ (ac.state) === 'interrupted') { wanted = true; armWake(); } else if (ac.state === 'running') wanted = false; }); // (interrupted: iOS's own)
   B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
-  const tables = M.tableBytes().catch(() => new ArrayBuffer(0));
+  const studio=!!document.body?.dataset?.studio;
+  const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
   const [wasm] = await Promise.all([fetch('s88engine.wasm').then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
     ctx.audioWorklet.addModule('s88engine.js')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
@@ -108,6 +109,15 @@ async function boot() {
   said(); if (ctx.state !== 'running') ctx.addEventListener('statechange', () => { if (ac.state === 'running') B.set('audio', { detail: ac.sampleRate + ' HZ', waiting: false }); });
   await ready; // (the worklet compiled and instantiated the WebAssembly)
   B.done('engine', 'WASM ' + M.bytesText(wasm.byteLength) + ', RUNNING');
+  if (studio) return;
+  await loadBanks(tables);
+  const demo = await fetch('songs/river.json').then(r => r.text()).catch(() => null);
+  if (demo) await post({ type: 'call', cmd: 'setSong', args: [demo] });
+}
+
+/** @param {Promise<ArrayBuffer>|null} tables */
+async function loadBanks(tables) {
+  const B=window.S88Boot;
   // the library: the same bytes model.js shows the samples from (the line is done when both have them)
   B.begin('samples', 'SAMPLE ROM', { icon: 'bt:srom' });
   const [json, lib] = await Promise.all([fetch('samples.json').then(r => r.text()).catch(() => '[]'), M.libraryBytes().catch(() => ({ buf: new ArrayBuffer(0) }))]);
@@ -118,15 +128,12 @@ async function boot() {
   B.done('samples');
   // the wavetable ROM
   B.begin('tables', 'WAVETABLE ROM', { icon: 'bt:trom' });
-  const [tj, tw] = await Promise.all([fetch('tables.json').then(r => r.text()).catch(() => '{}'), tables]);
+  const [tj, tw] = await Promise.all([fetch('tables.json').then(r => r.text()).catch(() => '{}'), tables || M.tableBytes()]);
   roms.tables = { json: tj, buf: tw };
   const transfer = tw.slice(0);
   const tr = await post({ type: 'tables', json: tj, bytes: transfer }, [transfer]);
   if (why(tr)) throw new Error(why(tr));
   B.done('tables');
-  // the song: RIVER, as the plugin starts with it
-  const demo = await fetch('songs/river.json').then(r => r.text()).catch(() => null);
-  if (demo) await post({ type: 'call', cmd: 'setSong', args: [demo] });
 }
 
 // the worklet's node, made (at the start, and again after a failure), its messages wired; resolves once its engine runs
@@ -418,6 +425,9 @@ window.S88Web = {
   start,
   context: () => ctx,
   revive, // (the engine's node made again, as after a failure: what onprocessorerror runs; the tests run it by hand)
+  async loadStudioBanks() {
+    await Promise.all([M.loadLibrary(),loadBanks(null)]);
+  },
   ready: () => booted || (booted = boot()),
   midi: (status, d1, d2) => node && node.port.postMessage({ type: 'midi', status, d1, d2 }),
   async enableMidi() { // a MIDI keyboard on the computer, as the plugin gets MIDI from the host; and the ports out (section 60)

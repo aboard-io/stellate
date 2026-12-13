@@ -3,6 +3,10 @@
     "tag": "1",
     "hash": "5abab128fca41b53"
   },
+  "sw.js": {
+    "tag": "studio",
+    "hash": "9e9a8bc7d28cecc6"
+  },
   "worklet.js": {
     "tag": "8",
     "hash": "eccf783a8f51d25a"

@@ -95,12 +95,6 @@ C.defs('notes', [
   
   // the pattern's mangles: a strip above the notes
   
-  { id: 'mangle.add', args: { op: 'int?', type: 'str' }, label: (c, a) => a.type || 'A MANGLE', icon: (c, a) => G.mangleIcon(a.type), tip: (c, a) => (D.mangleDef(a.type) || {}).tip || '',
-    when: (c, a) => !!D.mangleDef(a.type) && (!onOp(a) || opOk(c, a)) && mlist(c, a).length < mmax(a) && D.manglesFor(mmode(c, a)).some(d => d.type === a.type),
-    gen: (c, r) => { const d = D.manglesFor(c.tr.mode); return d.length ? { type: d[rnd(r, d.length)].type } : null; },
-    run: (c, a) => { const l = mlist(c, a); mselSet(a, l.length); Host.say('Added ' + a.type + (onOp(a) ? ' to operator ' + 'ABCD'[a.op] : ' to ' + c.pat.name)); const m = D.newMangle(a.type, !onOp(a) && c.tr.mode === 3);
-      return onOp(a) ? [Array.isArray(V.soundOp(c, a.op).mangles) ? O.insert(ML(c, a), l.length, m) : O.set(ML(c, a), [m])] : E.addMangle(c.s, c.t, c.p, m); } },
-  
   // a mangle set: the chain, kept as a user preset (as a sound is KEPT), to load onto any pattern (or an operator's MANGLE
   // tab, a.op: the same chain editor)
   

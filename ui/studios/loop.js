@@ -1,254 +1,127 @@
 // One phone instrument. The grid reads the active pattern and sends the same
 // commands as Notes. Handing off to the workstation keeps the live document.
-(async () => {
-  const {S88:M, S88V:V, S88C:C, S88Doc:Doc, S88App:A, S88Edits:E, S88Ops:O} = window;
-  const css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = 'studios/loop.css';
-  const styled = new Promise((resolve,reject) => { css.onload = resolve; css.onerror = reject; });
-  document.head.append(css);
-  await Promise.all([V.ready, styled]);
-  if (window.S88Boot.failed().length || location.hash) return;
+window.studioReady=(async () => {
+  const {S88K:K,S88Chords:H,S88:M, S88C:C, S88Doc:Doc, S88App:A, S88Edits:E, S88Ops:O} = window;
+  const styled=K.studioStyles();
+  const status=document.getElementById('studio-progress');
+  status.textContent='Loading drum kit and voices';
+  await Promise.all([M.ready, styled, window.S88L.presetsReady('kits'), window.S88L.presetsReady('patches')]);
+  Doc.load(A.INIT.song());
+  if (window.S88Boot.failed().length) throw Error('Studio startup failed');
 
   const slug=document.body.dataset.studio;
   const preview=slug==='preview' && window.frameElement?.dataset.source;
-  if (!preview && !A.splStudios.includes(slug)) return;
+  if (!preview && !A.splStudios.includes(slug)) throw Error('Unknown studio');
   const src=preview || await window.S88L.fetchText('spl/studios/'+slug+'.spl');
-  if (!src || !window.S88Spl.parse(src).uses?.includes('studio')) return;
+  if (!src || !window.S88Spl.parse(src).uses?.includes('studio')) throw Error('Missing studio definition');
   const spec=await A.readStudio(src);
   const key = 'stellate.'+slug+'.draft', positionKey = key+'.position';
   let draft, storage = !preview;
   if (storage) try { draft = JSON.parse(localStorage.getItem(key)); } catch { storage = false; }
-  async function empty() {
-    await C.exec('song.init', {}, {confirmed:true});
-    C.exec('file.rename',{value:spec.title});
-    V.selectTrack(0);
-    await C.exec('preset.load', {for:'kit', name:spec.kit});
-    V.selectTrack(1);
-    C.exec('track.mode',{v:1});
-    await C.exec('preset.load', {for:'patch', name:spec.voice});
+  let banks;
+  async function loadSounds(song) {
+    const sounds=song ? song.tracks.slice(0,3).flatMap(t=>t.mode===3?t.kit:[t.patch]) :
+      [...window.S88L.loadPresets('kits').find(k=>k.name===spec.kit).kit,window.S88L.loadPresets('patches').find(p=>p.name===spec.voice).patch];
+    if (!sounds.some(p=>p?.ops?.some(o=>['SAMPLE','TABLE','GRAIN','VECTOR'].includes(o.type)))) return;
+    status.textContent='Loading waveforms';
+    await (banks ??= window.S88Web.loadStudioBanks());
   }
-  if (draft) A.setSong(draft);
-  else await empty();
-  V.selectTrack(1);
-  Doc.clearHistory();
-  const root = document.createElement('main');
-  root.id = slug;
-  root.className = 'loop-studio';
-  root.innerHTML = `
-    <header><div><small>STELLATE 88</small><h1></h1></div>
-      <button id="undo" aria-label="Undo">↶</button><button id="redo" aria-label="Redo">↷</button>
-      <button id="save">Save</button></header>
-    <div class="deck">
-      <button id="play">▶ Play</button>
-      <button id="slower" aria-label="Slower">−</button><strong id="tempo"></strong><button id="faster" aria-label="Faster">+</button>
-    </div>
-    <nav aria-label="Instrument"></nav>
-    <div id="sectionBar" hidden><div id="scope" role="status"></div><button id="switchMode"></button></div>
-    <div id="grid" role="group" aria-label="Sixteen steps"></div>
-    <section id="line">
-      <div class="row"><small id="step"></small><button id="down" aria-label="Lower one semitone">−</button>
-        <strong id="pitch"></strong><button id="up" aria-label="Raise one semitone">+</button></div>
-      <div class="row" id="switches"></div>
-    </section>
-    <section id="kit" hidden><div class="row"></div></section>
-    <article>
-      <div class="row"><small>Song</small><small id="total"></small><button id="open">Saved loops</button></div>
-      <div id="parts" aria-label="Sections"></div>
-      <div class="row"><button id="shorter" aria-label="One bar shorter">−</button><strong id="bars"></strong><button id="longer" aria-label="One bar longer">+</button></div>
-      <div class="row"><button id="earlier">Earlier</button><button id="later">Later</button><button id="remove">Remove</button></div>
-      <div class="row"><button id="copy">Copy</button><button id="edit">Edit loop</button></div>
-    </article>
-    <div id="filter" role="group" aria-labelledby="filter-scope">
-      <small id="filter-scope"></small>
-    </div>
-    <dialog id="saved"><div class="row"><small>Saved loops</small><button id="close">Close</button></div><div id="copies"></div></dialog>
-    <p id="hint"></p>
-    <footer><button id="fresh">New</button><span role="status" id="status"></span><button id="full">Full editor ↗</button></footer>`;
-  const $ = id => root.querySelector('#'+id);
-  root.querySelector('h1').textContent=spec.title;
-  root.querySelector('#filter-scope').textContent=spec.group+' · Whole song';
-  for (const {view,label} of spec.tabs) {
-    const button=document.createElement('button');
-    button.id=view;
-    button.textContent=label;
-    root.querySelector('nav').append(button);
-  }
-  for (const {pad,label} of spec.pads) {
-    const button=document.createElement('button');
-    button.dataset.pad=pad;
-    button.textContent=label;
-    root.querySelector('#kit .row').append(button);
-  }
-  for (const {action,label} of spec.switches) {
-    const button=document.createElement('button');
-    button.id=action;
-    button.textContent=label;
-    $('switches').append(button);
-  }
-  for (const {key,label} of spec.sliders) {
-    const row=document.createElement('label'), input=document.createElement('input'), out=document.createElement('output');
-    input.type='range';
-    input.id=key;
-    out.setAttribute('for',key);
-    row.append(label,input,out);
-    $('filter').append(row);
-  }
-  const press = (el,on) => el.setAttribute('aria-pressed', String(!!on));
-  let bass = true, pad = spec.pads[0].pad, s = 0, adjusting = false;
-  const pads = [...root.querySelectorAll('[data-pad]')];
-  // The song page selects a section, the grid edits just its two patterns.
-  // Playback can advance the engine's current track while this selection stays put.
-  let arranging = false, selected = M.song.scenes[M.song.curScene || 0]?.id;
-  // The playhead and the editor can be in different scenes. Keep the
-  // editor's place local to this draft, out of saved songs and undo.
-  if (draft) {
-    try {
-      const pos = JSON.parse(localStorage.getItem(positionKey));
-      if (pos && M.song.sections.some(part=>part.scene===pos.selected)) {
-        selected = pos.selected;
-        arranging = pos.arranging===true;
-        bass = pos.bass!==false;
-        if (pads.some(b=>+b.dataset.pad===pos.pad)) pad = pos.pad;
-        if (Number.isInteger(pos.s) && pos.s>=0 && pos.s<16) s = pos.s;
+  const tracks=spec.parts.map(part=>part.track);
+  async function install(song) {
+    await loadSounds(song);
+    if (song) A.setSong(song,spec.title);
+    else {
+      await C.exec('song.init', {}, {confirmed:true});
+      C.exec('file.rename',{value:spec.title});
+      A.selectTrack(0);
+      await C.exec('preset.load',{for:'kit',name:spec.kit});
+      Doc.dispatch([O.set(['progs',0,'chords'],[]),O.set(['prog'],{text:'',bars:2})]);
+    }
+    for (const t of [1,2]) {
+      if (song && song.tracks[t].mode===1) continue;
+      A.selectTrack(t);
+      C.exec('track.mode',{v:1});
+      await C.exec('preset.load',{for:'patch',name:spec.voice});
+      C.exec('track.follow',{t,value:0});
+      // Earlier Acid drafts shared the unused third track across sections.
+      if (song) {
+        const patterns=M.song.scenes.map(sc=>E.newPattern(sc.name,16));
+        Doc.dispatch([O.set(['tracks',t,'patterns'],patterns),
+          ...patterns.map((_,i)=>O.set(['scenes',i,'pats',t],i))]);
       }
-    } catch { /* A missing position must not prevent opening the draft. */ }
+    }
+    Doc.clearHistory();
   }
-  let lastPosition;
-  function rememberPosition() {
-    if (resetting || !storage) return;
-    const position = JSON.stringify({selected,arranging,bass,pad,s});
-    if (position===lastPosition) return;
-    try {
-      localStorage.setItem(positionKey,position);
-      lastPosition = position;
-    } catch { /* The song takes priority when space is tight. */ }
-  }
-  const index = () => Math.max(0,M.song.sections.findIndex(x => x.scene===selected));
-  // Pin the same edit target as Arrange → Edit Notes without navigating
-  // the browser to #notes, which would bypass Acid on the next reload.
-  function pinGrid() {
-    const k = index(), t = bass?1:0;
-    V.selectTrack(t);
-    V.U.page = 'notes';
-    V.U.roll.editCell = {k,t,p:E.sceneOf(M.song,k).pats[t],existing:true};
+  await install(draft);
+  const surface=K.studio(slug,spec.title,()=>dirty=true,()=>{held=null;if(!record) Doc.seal();});
+  const {btn,row,text,grid,bar,picker,keyboard}=surface;
+  let selected=M.song.sections[0].scene,t=1,s=0,pad=spec.pads[0].pad,oct=3,expanded=true;
+  let panel='',chord=0,record=false,dirty=true,resetting=false,saving=false;
+  let held,message='',files=[],source=null,sourceName='',lastPosition,saveTimer;
+  const index=()=>Math.max(0,M.song.sections.findIndex(x=>x.scene===selected));
+  const current=()=>E.sceneOf(M.song,index());
+  const pattern=()=>M.song.tracks[t].patterns[current().pats[t]];
+  const sounding=()=>A.playing()?A.sectionOfScene(A.playingScene()):-1;
+  const cursor=()=>sounding()===index()?A.playStep(t):null;
+  if (draft) try {
+    const pos=JSON.parse(localStorage.getItem(positionKey));
+    if (pos && M.song.sections.some(x=>x.scene===pos.selected)) {
+      selected=pos.selected;
+      t=tracks.includes(pos.t)?pos.t:pos.bass===false?0:1;
+      expanded=pos.expanded??!pos.arranging;
+      if (spec.pads.some(x=>x.pad===pos.pad)) pad=pos.pad;
+      if (Number.isInteger(pos.s)&&pos.s>=0&&pos.s<16) s=pos.s;
+    }
+  } catch {}
+  function pin() {
+    A.selectTrack(t);
+    A.U.page='notes';
+    A.U.roll.editCell={k:index(),t,p:current().pats[t],existing:true};
   }
   function focusSection() {
-    const k = index(), scene = E.sceneOf(M.song,k);
-    selected = scene.id;
-    V.U.arrange.at = k;
-    // The playhead owns the sounding pattern while a section is playing.
+    selected=current().id;
+    A.U.arrange.at=index();
     if (!A.playing()) Doc.dispatch(E.sceneNow(M.song,E.sceneIndex(M.song,selected)),{history:false,label:'FOCUS'});
-    if (arranging) V.selectTrack(1); // Song controls always address the bass, even from Drums.
-    else pinGrid();
+    pin();
+    dirty=true;
   }
-  function view(song) {
-    if (song && A.chart().state==='LOOPING SCENE') C.exec('transport.play');
-    arranging = song;
-    root.classList.toggle('arranging',song);
+  function persist() {
+    clearTimeout(saveTimer);
+    if (storage && !resetting) try { localStorage.setItem(key,JSON.stringify(M.song)); } catch { storage=false; }
+  }
+  function changed(why) {
+    if (why==='engine'||resetting) return;
+    dirty=true;
+    message='';
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(persist,150);
+  }
+  window.addEventListener('pagehide',persist);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) persist();});
+  function remember() {
+    const pos=JSON.stringify({selected,t,s,pad,expanded});
+    if (!storage||pos===lastPosition) return;
+    try { localStorage.setItem(positionKey,pos); lastPosition=pos; } catch {}
+  }
+  function disarm() { held=null; record=false; Doc.seal(); }
+  function loop() {
+    M.start();
+    if (!A.playing()) { focusSection(); C.exec('transport.loop'); }
+    else A.transport({type:'LAUNCH_SCENE',i:E.sceneIndex(M.song,selected),k:-1});
+    pin();
+  }
+  function select(i) {
+    disarm();
+    const same=i===index();
+    selected=M.song.sections[i].scene;
+    expanded=false;
+    panel=''; surface.closePicker();
     focusSection();
-    render();
-    root.scrollTop = 0;
-  }
-  $('song').onclick = () => { if (!arranging) view(true); };
-  $('edit').onclick = () => view(false);
-  // Scale the whole list together so a transposed copy moves vertically.
-  function loopPreviews(song) {
-    let low = Infinity, high = -Infinity;
-    const loops = song.sections.map((_,k) => {
-      const pats = E.sceneOf(song,k).pats;
-      const [drums,bass] = [0,1].map(t => song.tracks[t].patterns[pats[t]].notes);
-      for (const note of bass) {
-        low = Math.min(low,note.n);
-        high = Math.max(high,note.n);
-      }
-      return {bass,drums};
-    });
-    const pitch = n => 10 - (n-(high+low)/2)*14/Math.max(12,high-low);
-    return loops.map(({bass,drums}) => {
-      const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-      svg.setAttribute('class','marks');
-      svg.setAttribute('viewBox','0 0 160 34');
-      svg.setAttribute('preserveAspectRatio','none');
-      svg.setAttribute('role','img');
-      const ordered = bass.slice().sort((a,b)=>a.s-b.s);
-      const pitches = ordered.map(n=>M.noteName(n.n));
-      svg.setAttribute('aria-label','Bass: '+(pitches.join(', ') || 'silent')+'. Drum hits: '+drums.length);
-      function path(name,d) {
-        if (!d) return;
-        const el = document.createElementNS(svg.namespaceURI,'path');
-        el.setAttribute('class',name);
-        el.setAttribute('d',d);
-        svg.append(el);
-      }
-      path('beats','M0 0h39v34H0z M80 0h39v34H80z');
-      path('divider','M0 20H160');
-      let notes='', accents='', slides='', ties='', hits='';
-      ordered.forEach((n,i) => {
-        const x = n.s*10+1, y = pitch(n.n);
-        const line = 'M'+x+' '+y+'h8';
-        const end = Math.min(n.s+n.l,ordered[i+1]?.s ?? 16);
-        if (end>n.s+1) ties += 'M'+(x+8)+' '+y+'H'+(end*10-1);
-        if (n.a) accents += line;
-        else notes += line;
-        const prev = ordered[i-1];
-        if (n.g && prev?.s===n.s-1) slides += 'M'+(x-6)+' '+pitch(prev.n)+'L'+(x+4)+' '+y;
-      });
-      for (const n of drums) {
-        const slot = spec.pads.findIndex(p=>p.pad===n.n);
-        const lane = slot<0 ? 22 : 32-slot*(10/spec.pads.length);
-        hits += 'M'+(n.s*10+1)+' '+lane+'h8';
-      }
-      path('slides',slides);
-      path('ties',ties);
-      path('notes',notes);
-      path('accents',accents);
-      path('hits',hits);
-      path('cursor','M5 0V34');
-      return svg;
-    });
-  }
-  function revealPart(i) {
-    const list = $('parts'), row = list.children[i];
-    if (!row) return;
-    const dy = row.getBoundingClientRect().top-list.getBoundingClientRect().top;
-    if (dy<0 || dy+row.offsetHeight>list.clientHeight) list.scrollTop += dy;
-  }
-  function drawSong() {
-    const song = M.song, k = index(), bars = song.sections[k].bars;
-    $('bars').textContent = bars+(bars===1?' bar':' bars');
-    $('shorter').disabled = bars<=1;
-    $('longer').disabled = bars>=256;
-    $('earlier').disabled = !k;
-    $('later').disabled = k===song.sections.length-1;
-    $('remove').disabled = song.sections.length===1;
-    $('copy').disabled = !room();
-    $('parts').replaceChildren();
-    const previews = loopPreviews(song);
-    let start = 1;
-    song.sections.forEach((part,i) => {
-      const b = document.createElement('button');
-      b.innerHTML = '<strong></strong><small></small>';
-      b.firstChild.textContent = String(i+1).padStart(2,'0');
-      b.lastChild.textContent = part.bars===1?'Bar '+start:'Bars '+start+'–'+(start+part.bars-1);
-      start += part.bars;
-      b.append(previews[i]);
-      press(b,i===k);
-      b.onclick = () => {
-        selected = part.scene;
-        focusSection();
-        if (A.playing()) C.exec('section.launch',{k:i});
-        render();
-      };
-      $('parts').append(b);
-    });
-    $('total').textContent = (start-1)+(start===2?' bar':' bars');
-    revealPart(k);
-    $('hint').textContent = room() ? spec.hints.song :
-      'No room for another pattern. Save a copy before starting a new draft.';
+    if (A.playing()&&!same) C.exec('section.launch',{k:i});
+    pin();
   }
   const room = () => E.sceneRoom(M.song) && M.song.sections.length<512 &&
-    [0,1].every(t=>M.song.tracks[t].patterns.length<E.PATTERNS_MAX);
+    tracks.every(t=>M.song.tracks[t].patterns.length<E.PATTERNS_MAX);
   function insertPart(source,k) {
     if (!room()) return;
     const song = M.song, at = index()+1;
@@ -257,36 +130,27 @@
     let number = song.scenes.length+1;
     while (song.scenes.some(x=>x.name===spec.title+' '+number)) number++;
     scene.name = spec.title+' '+number;
-    const ops = [0,1].map(t=>{
-      const p = O.clone(source.tracks[t].patterns[E.sceneOf(source,k).pats[t]]);
+    const ops = tracks.map(t=>{
+      const p = t===2 && source.tracks[t].mode!==1 ? E.newPattern(scene.name,16) :
+        O.clone(source.tracks[t].patterns[E.sceneOf(source,k).pats[t]]);
       scene.pats[t] = song.tracks[t].patterns.length;
       p.name = scene.name;
       return O.insert(['tracks',t,'patterns'],scene.pats[t],p);
     });
     ops.push(O.insert(['scenes'],song.scenes.length,scene),...E.addSection(song,at,scene.id,source.sections[k].bars));
     if (!Doc.dispatch(ops,{label:'ADD SECTION'})) {
-      $('status').textContent = 'Could not add section';
+      message = 'Could not add section';
       return;
     }
     selected = scene.id;
     focusSection();
-    render();
+    disarm();
   }
-  $('copy').onclick = () => insertPart(M.song,index());
-  for (const d of [-1,1]) {
-    $(d<0?'shorter':'longer').onclick = () => {
-      const k = index();
-      C.exec('section.bars',{k,bars:M.song.sections[k].bars+d});
-    };
-    $(d<0?'earlier':'later').onclick = () => {
-      C.exec('section.move',{k:index(),to:index()+d});
-    };
-  }
-  $('remove').onclick = () => {
-    // Release the private patterns too. Undo restores both tracks and the
+  function remove() {
+    // Release the private patterns too. Undo restores all tracks and the
     // scene together, even when it came before later patterns on disk.
     const song = M.song, scene = E.sceneOf(song,index()), ops = [];
-    for (const t of [0,1]) {
+    for (const t of tracks) {
       if (!song.scenes.some(x=>x!==scene && x.pats[t]===scene.pats[t]))
         ops.push(...E.deletePattern(song,t,scene.pats[t]));
     }
@@ -295,273 +159,84 @@
     if (!Doc.dispatch(ops,{label:'REMOVE SECTION'})) return;
     selected = M.song.sections[Math.min(k,M.song.sections.length-1)].scene;
     focusSection();
-    render();
+    disarm();
   };
 
-  // Read only the saved document. Do not install samples or media while browsing.
-  const saved = $('saved');
-  $('close').onclick = () => saved.close();
-  $('open').onclick = async () => {
-    const list = $('copies');
-    saved.showModal();
-    list.textContent = 'Looking in Files…';
+  const destinations={cut:'CUTOFF',res:'RESONANCE'};
+  const laneFor=key=>pattern().lanes.find(l=>l.dst===destinations[key]);
+  function write(key,value) {
+    const step=cursor();
+    if (!record || step==null) return;
+    const p=current().pats[t], path=['tracks',t,'patterns',p,'lanes'];
+    const lane=laneFor(key), j=lane?pattern().lanes.indexOf(lane):pattern().lanes.length;
+    if (lane?.vals[step]===value) return;
+    const vals=lane?lane.vals.slice():Array(16).fill(-1);
+    vals[step]=value;
+    const op=lane?O.set([...path,j,'vals'],vals):O.insert(path,j,{
+      dst:destinations[key],shape:'GLIDE',intensity:100,on:1,play:'LOOP',vals});
+    Doc.dispatch([op],{merge:'studio.filter',label:'FILTER TAKE'});
+  }
+  function erase() {
+    disarm();
+    const path=['tracks',t,'patterns',current().pats[t],'lanes'];
+    Doc.dispatch(pattern().lanes.flatMap((l,j)=>Object.values(destinations).includes(l.dst)?[O.remove(path,j)]:[]).reverse(),{label:'CLEAR FILTER'});
+  }
+  async function save() {
+    saving=true;
+    try { message=(await window.S88L.saveSongCopy())+' in Files'; }
+    catch { message='Save failed. Try again.'; }
+    finally { saving=false; dirty=true; }
+  }
+  async function browse() {
+    panel='files'; source=null; files=[]; message='Opening Files';
     try {
-      const family = new RegExp('^'+spec.title+'( \\d+)*$');
-      const items = (await window.S88L.api('listSongs')).filter(x=>family.test(x.name));
-      list.textContent = items.length?'':'Save a loop first. Your copies will appear here.';
-      for (const item of items.sort((a,b)=>b.modified-a.modified)) {
-        const b = document.createElement('button');
-        b.textContent = item.name;
-        b.onclick = async () => {
-          b.disabled = true;
-          try {
-            const disk = await window.S88PNG.importSong(window.S88PNG.fromB64(item.png));
-            const song = JSON.parse(disk.json);
-            if (disk.samples.length || song.media?.length || window.S88Schema.validate(song).length ||
-                song.tracks[0].mode!==3 || song.tracks[1].mode!==1 || song.tracks[1].patch.name!==spec.voice ||
-                [0,1].some(t=>new Set(song.sections.map((_,i)=>E.sceneOf(song,i).pats[t])).size!==song.sections.length) ||
-                song.tracks[0].kit[0].name!==spec.firstPad || !song.sections.length ||
-                new Set(song.sections.map(x=>x.scene)).size!==song.sections.length ||
-                !song.sections.every((_,i)=>[0,1].every(t=>song.tracks[t].patterns[E.sceneOf(song,i).pats[t]].len===16)))
-              throw new Error('Open in Files');
-            if (!saved.open || !b.isConnected) return;
-            list.textContent = item.name+' · '+song.bpm+' BPM';
-            const open = document.createElement('button');
-            open.textContent = 'Open as draft';
-            open.onclick = () => {
-              if (!confirm('Replace this draft with '+item.name+'? Saved copies will stay in Files.')) return;
-              saved.close();
-              reset(song);
-            };
-            list.append(open);
-            if (room()) {
-              const tip = document.createElement('p');
-              tip.textContent = 'Or add notes after section '+(index()+1)+' using the current tempo and sound.';
-              list.append(tip);
-              const previews = loopPreviews(song);
-              song.sections.forEach((part,i)=>{
-                const add = document.createElement('button');
-                add.textContent = '+ Section '+(i+1)+' · '+part.bars+' bars';
-                add.append(previews[i]);
-                add.onclick = () => { saved.close(); insertPart(song,i); };
-                list.append(add);
-              });
-            }
-          } catch { b.textContent = 'Try '+item.name+' in the full editor'; }
-        };
-        list.append(b);
-      }
-    } catch { list.textContent = 'Could not read Files. Try again.'; }
-  };
-  const steps = Array.from({length:16}, (_,i) => {
-    const b = document.createElement('button');
-    b.innerHTML = '<small>'+String(i+1).padStart(2,'0')+'</small><b></b><i></i>';
-    b.onclick = () => {
-      if (!bass) C.exec('drum.hit',{s:i,pad});
-      else {
-        const toggle = s===i || !noteAt(i);
-        s = i;
-        if (toggle) C.exec('step.gate',{s});
-      }
-      render();
-    };
-    $('grid').append(b);
-    return b;
-  });
-  const noteAt = i => C.ctx().pat.notes.find(n => n.s===i && (bass || n.n===pad));
-  function drawFilter() {
-    for (const {key} of spec.sliders) {
-      const input = $(key), {min,max} = C.range('patch.value',{key});
-      input.min = min;
-      input.max = max;
-      input.value = C.getValue('patch.value',{key});
-      input.nextElementSibling.value = input.value;
-    }
+      const family=new RegExp('^'+spec.title+'( [0-9]+)*$');
+      files=(await window.S88L.api('listSongs')).filter(x=>family.test(x.name)).sort((a,b)=>b.modified-a.modified);
+      message=files.length?'Choose a saved copy':'Save a copy first';
+    } catch { message='Could not read Files'; }
+    dirty=true;
   }
-  function showPlay() {
-    const loop = !arranging && M.song.sections.length>1;
-    $('play').textContent = A.playing() ? '■ Stop' : loop ? '▶ Loop' : '▶ Play';
-    press($('play'),A.playing());
-  }
-  function showScope() {
-    const count = M.song.sections.length, k = index();
-    $('sectionBar').hidden = count<2;
-    if (count<2) return;
-    const other = sounding>=0 && sounding!==k ? '\nPlaying '+(sounding+1) : '';
-    $('scope').textContent = 'Editing section '+(k+1)+' of '+count+other;
-    $('switchMode').textContent = A.chart().state==='PLAYING' ? 'Loop '+(k+1) : 'Play song';
-  }
-  function render() {
-    $('undo').disabled = !Doc.canUndo();
-    $('redo').disabled = !Doc.canRedo();
-    $('tempo').textContent = M.song.bpm+' BPM';
-    $('filter').hidden = !arranging && !bass;
-    if (!$('filter').hidden) drawFilter();
-    // Keep the playing row and scroll position intact during a filter sweep.
-    if (adjusting) return;
-    rememberPosition();
-    showPlay();
-    press($('song'),arranging);
-    press($('bass'),!arranging && bass);
-    press($('drums'),!arranging && !bass);
-    if (arranging) return drawSong();
-    showScope();
-    $('line').hidden = !bass;
-    $('kit').hidden = bass;
-    const drum = pads.find(b => +b.dataset.pad===pad).textContent;
-    pads.forEach(b => press(b,+b.dataset.pad===pad));
-    steps.forEach((b,i) => {
-      const n = noteAt(i);
-      const name = n ? (bass ? M.noteName(n.n) : drum) : 'Rest';
-      const flags = n && bass ? [n.g && 'Slide',n.a && 'Accent',n.l>1 && 'Tie'].filter(Boolean) : [];
-      b.querySelector('b').textContent = n ? (bass ? name : '●') : '·';
-      b.querySelector('i').textContent = flags.map(f => ({Slide:'↗',Accent:'>',Tie:'–'})[f]).join('');
-      b.setAttribute('aria-label',['Step '+(i+1),name,...flags].join(', '));
-      press(b,n);
-      b.classList.toggle('selected',bass && i===s);
-    });
-    const n = noteAt(s);
-    $('hint').textContent = !bass ? spec.hints.drums : n ? spec.hints.note : spec.hints.bass;
-    if (!bass) return;
-    $('step').textContent = 'Step '+(s+1);
-    $('pitch').textContent = n ? M.noteName(n.n) : 'Rest';
-    $('down').disabled = !n || n.n<=24;
-    $('up').disabled = !n || n.n>=84;
-    const flags={slide:n?.g,accent:n?.a,tie:n?.l>1};
-    for (const {action:id} of spec.switches) {
-      $(id).disabled = !n;
-      press($(id),flags[id]);
-    }
-  }
-  for (const id of ['bass','drums']) $(id).onclick = () => {
-    bass = id==='bass';
-    if (arranging) return view(false);
-    pinGrid();
-    render();
-  };
-  pads.forEach(b => b.onclick = () => { pad = +b.dataset.pad; render(); });
-  for (const {action:id} of spec.switches) $(id).onclick = () => C.exec('step.'+id,{s});
-  for (const {key} of spec.sliders) {
-    $(key).oninput = e => {
-      adjusting = true;
-      try { C.exec('patch.value',{key,value:+e.target.value}); }
-      finally { adjusting = false; }
-    };
-    $(key).onchange = () => Doc.seal();
-  }
-  for (const d of [-1,1]) {
-    $(d<0?'down':'up').onclick = () => C.exec('step.pitch',{s,n:noteAt(s).n+d});
-    $(d<0?'slower':'faster').onclick = () => C.exec('song.bpm',{value:M.song.bpm+d});
-  }
-  for (const id of ['undo','redo']) $(id).onclick = () => {
-    V[id]();
-    focusSection();
-    render();
-  };
-  $('switchMode').onclick = () => {
-    if (!M.started()) M.start();
-    if (!A.playing()) C.exec('section.launch',{k:index()});
-    else if (A.chart().state==='LOOPING SCENE') C.exec('transport.play');
-    else {
-      // Launch the edited scene on its own at the next bar. The selected
-      // pattern can be several sections behind the one currently sounding.
-      A.transport({type:'LAUNCH_SCENE',i:E.sceneIndex(M.song,selected),k:-1});
-    }
-    pinGrid();
-    showScope();
-  };
-  $('play').onclick = () => {
-    if (!M.started()) M.start();
-    if (A.playing()) C.exec('transport.stop');
-    else if (arranging) C.exec('section.launch',{k:index()});
-    else {
-      focusSection();
-      C.exec('transport.loop');
-      pinGrid();
-    }
-  };
-  let playing, cursor, sounding;
-  function clock() {
-    if (!root.isConnected) return;
-    if (playing!==A.playing()) {
-      playing = A.playing();
-      showPlay();
-    }
-    if (arranging) {
-      const position = Math.floor(M.transport.posSteps || 0);
-      const current = playing ? A.sectionOfScene(A.playingScene()) : -1;
-      const rows = $('parts').children;
-      const last = $('parts').querySelector('.playing');
-      if (last!==(rows[current] || null)) {
-        last?.classList.remove('playing');
-        rows[current]?.classList.add('playing');
-        revealPart(current);
-      }
-      if (rows[current]) {
-        const marker = rows[current].querySelector('.cursor');
-        const x = (position%16)*10;
-        if (marker.style.translate!==x+'px') marker.style.translate = x+'px';
-      }
-    }
-    if (!arranging) {
-      const current = playing ? A.sectionOfScene(A.playingScene()) : -1;
-      if (sounding!==current) {
-        sounding = current;
-        showScope();
-      }
-    }
-    const pos = A.playStep(bass?1:0);
-    if (pos!==cursor) {
-      steps[cursor]?.classList.remove('playing');
-      cursor = pos;
-      steps[cursor]?.classList.add('playing');
-    }
-    requestAnimationFrame(clock);
-  }
-  let resetting = false;
-  function changed(why) {
-    if (resetting || why==='engine') return;
-    // An external file dropped on the window belongs in the full editor.
-    if (why==='load') { $('full').click(); return; }
-    if (storage) {
-      try { localStorage.setItem(key,JSON.stringify(M.song)); } catch { storage = false; }
-    }
-    $('status').textContent = storage ? 'Draft on this device' : preview ? 'Preview · Save to keep' : 'Use Save to keep edits';
-    render();
-  }
-  $('save').onclick = async () => {
-    $('save').disabled = true;
+  async function inspect(item) {
+    message='Reading '+item.name;
     try {
-      const name = await window.S88L.saveSongCopy();
-      $('status').textContent = name+' in Files';
-    } catch { $('status').textContent = 'Save failed. Try again.'; }
-    finally { $('save').disabled = false; }
-  };
-  $('fresh').onclick = async () => {
-    if (!confirm('Clear this draft? Copies in Files will stay.')) return;
-    await reset();
-  };
+      const disk=await window.S88PNG.importSong(window.S88PNG.fromB64(item.png));
+      const song=JSON.parse(disk.json);
+      const active=song.tracks[2].mode===1?tracks:[0,1];
+      if (disk.samples.length || song.media?.length || window.S88Schema.validate(song).length ||
+          song.tracks[0].mode!==3 || song.tracks[1].mode!==1 || !song.sections.length ||
+          ![spec.firstPad,'CLUB KICK'].includes(song.tracks[0].kit[0].name) ||
+          new Set(song.sections.map(x=>x.scene)).size!==song.sections.length ||
+          active.some(t=>new Set(song.sections.map((_,i)=>E.sceneOf(song,i).pats[t])).size!==song.sections.length ||
+            t && song.tracks[t].patch.name!==spec.voice ||
+            song.sections.some((_,i)=>song.tracks[t].patterns[E.sceneOf(song,i).pats[t]].len!==16)) ||
+          song.tracks.some((tr,i)=>!active.includes(i)&&tr.patterns.some(p=>p.notes.length)))
+        throw Error('Open in Files');
+      source=song; sourceName=item.name; message=item.name+' / '+song.bpm+' BPM';
+    } catch { message='Try '+item.name+' in the full editor'; }
+    dirty=true;
+  }
   async function reset(song) {
-    root.inert = resetting = true;
+    if (!await surface.ask('Replace draft? Copies stay in Files.')) return;
+    disarm();
+    surface.root.inert=resetting=true;
     try {
       C.exec('transport.stop');
-      if (song) A.setSong(song,spec.title);
-      else await empty();
-      V.selectTrack(1);
-      selected = M.song.sections[0].scene;
-      bass = true;
-      pad = spec.pads[0].pad; s = 0;
-      view(false);
-      Doc.clearHistory();
-    } finally { root.inert = resetting = false; }
+      document.body.append(status);
+      await install(song);
+      selected=M.song.sections[0].scene;
+      t=1; pad=spec.pads[0].pad; s=chord=0; expanded=true;
+      panel='';surface.closePicker(); surface.root.scrollTop=0;
+      focusSection();
+    } finally { status.remove(); surface.root.inert=resetting=false; }
     changed();
   }
-  $('full').onclick = () => {
+  async function full() {
+    const arranging=!expanded; persist();
     const dialog=window.frameElement?.closest('dialog.studio-preview');
     if (dialog) {
-      if (!confirm('Open '+spec.title+' in the full editor? This replaces the song behind the studio. Undo brings it back.')) return;
+      if (!await surface.ask('Replace the editor song? Undo restores it.')) return;
       const {S88App:app,S88V:screen,S88C:commands}=window.parent;
-      const k=index(), t=bass?1:0;
+      const k=index();
       app.setSong(JSON.stringify(M.song));
       screen.U.arrange.at=k;
       if (!arranging) commands.exec('cell.editNotes',{k,t});
@@ -570,25 +245,198 @@
       dialog.close();
       return;
     }
-    Doc.listeners.splice(Doc.listeners.indexOf(changed),1);
-    document.body.classList.remove('studio');
-    root.remove();
-    window.S88BootScreen.input();
-    if (arranging) {
-      C.exec('go.arrange');
-      if (V.U.lo.on) V.lo.go('arrange');
-    } else {
-      C.exec('go.notes');
-      if (V.U.lo.on) V.lo.go('notes');
-    }
+    try {
+      sessionStorage.setItem('stellate.handoff',JSON.stringify({song:M.song,k:index(),t,arranging}));
+      location.assign('?fromStudio');
+    } catch { message='Use Save to keep edits'; }
+
   };
-  window.addEventListener('hashchange', () => { if (root.isConnected) $('full').click(); }, {once:true});
-  root.classList.toggle('arranging',arranging);
+  function transport() {
+    const playing=A.playing(), looping=A.chart().state==='LOOPING SCENE';
+    row([btn('play',playing?'Stop':'Play',()=>{
+      M.start(); disarm();
+      if (playing) C.exec('transport.stop'); else C.exec('section.launch',{k:index()});
+      pin();
+    },playing,false,{icon:playing?'stop':'play',primary:true}),
+    btn('loop',looping?'To song':'Loop',()=>{
+      disarm();
+      if (looping) C.exec('transport.play'); else loop();
+    },looping),bar('tempo','BPM','song.bpm',{}, {width:114})]);
+    row(spec.parts.map(({track,label})=>btn('mute'+track,label,()=>C.exec('track.mute',{t:track}),
+      !!M.song.tracks[track].mute,false,{icon:'mixMute',tip:'Mute '+label,col:'rec'})));
+    row([btn('undo','Undo',()=>{disarm();A.undo();focusSection();},null,!Doc.canUndo()),
+      btn('redo','Redo',()=>{disarm();A.redo();focusSection();},null,!Doc.canRedo()),
+      btn('save',saving?'Saving':'Save',save,null,saving),
+      btn('open','Files',()=>panel==='files'?panel='':browse(),panel==='files')],31);
+  }
+  function harmony() {
+    const song=M.song, prog=A.progOfScene(song,current()), p=song.progs.indexOf(prog);
+    picker('key','Key   '+M.NOTE_NAMES[song.key],M.NOTE_NAMES,song.key,value=>C.exec('song.key',{value}),6);
+    picker('scale','Scale   '+song.scale,M.SCALE_NAMES,M.SCALE_NAMES.indexOf(song.scale),i=>C.exec('song.scale',{value:M.SCALE_NAMES[i]}),2);
+    for (const {track,label} of spec.parts) if (track) {
+      const follow=song.tracks[track].follow;
+      picker('follow'+track,label+'    Follow   '+follow,A.FOLLOWS,A.FOLLOWS.indexOf(follow),value=>C.exec('track.follow',{t:track,value}),2);
+    }
+    const chords=prog.chords;
+    chord=Math.max(0,Math.min(chord,chords.length-1));
+    text('Song chords / choose a root to add a chord');
+    grid(chords.map((c,i)=>btn('chord'+i,(c.root||c.deg)+' '+c.q,()=>{chord=i;surface.closePicker();},i===chord)),4);
+    picker('addChord','Add chord',H.ROOTS,-1,i=>{
+      C.exec('chord.add',{p,i:chords.length-1,chord:{root:H.ROOTS[i],deg:'',q:'MAJ',inv:0,beats:4}});
+      chord=chords.length;
+    },6);
+    const c=chords[chord],i=chord;
+    if (!c) return;
+    picker('root','Root   '+(c.root||c.deg),H.ROOTS,H.rootPc(c,song),value=>C.exec('chord.root',{p,i,value}),6);
+    picker('quality','Quality   '+c.q,H.QUALS,H.QUALS.indexOf(c.q),value=>C.exec('chord.q',{p,i,value}));
+    row([{id:'beats',label:'Beats',min:1,max:64,get:()=>c.beats,set:value=>C.exec('chord.beats',{p,i,value})},btn('deleteChord','Remove chord',()=>C.exec('chord.remove',{p,i}))]);
+  }
+  function filter() {
+    const recorded=pattern().lanes.some(l=>Object.values(destinations).includes(l.dst));
+    text(record?(cursor()==null?'Waiting for this section':'Recording this pattern / move a filter'):recorded?'L = recorded / Record or clear to change':spec.group+' / whole song',record?'amber':'white');
+    row([btn('record',record?'End take':'Record filter',()=>{
+      if (record) return disarm();
+      Doc.seal(); record=true;
+      if (A.chart().state!=='LOOPING SCENE'||sounding()!==index()) loop();
+    },record,false,{col:'rec'}),btn('erase','Clear take',erase,null,!recorded)]);
+    for (const {key,label} of spec.sliders) {
+      const b=bar(key,label,'patch.value',{key});
+      if (destinations[key]) {
+        const lane=laneFor(key), base=b.get;
+        b.lane=!!lane;
+        b.get=()=>{
+          const pos=cursor()??s;
+          if (lane) for (let d=0;d<16;d++) {
+            const v=lane.vals[(pos+16-d)%16];
+            if (v>=0) return v;
+          }
+          return base();
+        };
+        if (record) b.set=v=>{held={key,v};write(key,v);};
+        else if (lane) b.set=()=>{message='Record or clear the take to change this filter';};
+      }
+      row([b],destinations[key]?52:36);
+    }
+  }
+  function editor() {
+    const padLabel=o=>o.pad===7&&M.song.tracks[0].kit[7].name==='CLUB RIDE'?'Ride':o.label;
+    if (!t) grid(spec.pads.map(o=>btn('pad'+o.pad,padLabel(o),()=>pad=o.pad,pad===o.pad)),4);
+    const noteAt=i=>pattern().notes.find(n=>n.s===i&&(t||n.n===pad));
+    const pos=cursor(),note=noteAt(s);
+    text(!t?spec.hints.drums:note?spec.hints.note:spec.hints.bass);
+    surface.steps({noteAt,padLabel:t?'':padLabel(spec.pads.find(o=>o.pad===pad)),
+      selected:t?s:-1,pos,press:i=>{
+        if (!t) return C.exec('drum.hit',{s:i,pad});
+        if (s===i||!noteAt(i)) C.exec('step.gate',{s:i});
+        s=i;
+        if (noteAt(i)) oct=Math.min(6,Math.floor(noteAt(i).n/12));
+      }});
+    if (t) {
+      row(spec.switches.map(({action,label})=>btn(action,label,()=>C.exec('step.'+action,{s}),
+        !!({slide:note?.g,accent:note?.a,tie:note?.l>1}[action]),!note)));
+      text('Step '+(s+1)+' / '+(note?M.noteName(note.n):'Rest')+'     '+A.keyName()+' / blue marks the scale');
+      row([2,3,4,5,6].map(o=>btn('oct'+o,'Oct '+(o-1),()=>oct=o,oct===o)));
+      keyboard(t,oct*12,note?.n,n=>{
+        C.exec('step.pitch',{s,n});
+        if (!A.playing()) {M.start(); A.notesParts.audition(n);}
+      });
+      filter();
+    }
+    text('Mix / whole song');
+    row([bar('level','Level','track.level',{t})]);
+    for (const {slot,label} of spec.sends) row([bar('send'+slot,label,'track.send',{t,k:slot})]);
+  }
+  function transitions(k) {
+    const tr=M.song.sections[k].transition, {modes,lengths}=A.transitionChoices(k);
+    const button=(id,o)=>btn(id,o.label,()=>{C.exec(o.cmd,o.args);surface.closePicker();},o.on,false,{icon:o.icon});
+    text('At the end of section '+(k+1));
+    if (tr) grid(lengths.map((o,i)=>button('length'+i,o)),3);
+    grid(modes.map((o,i)=>button('tx'+i,o)),2);
+  }
+  function mangles() {
+    const D=window.S88D, list=pattern().mangles;
+    list.forEach((m,i)=>{
+      const active=A.U.roll.mangle===i;
+      row([btn('mg'+i,m.type,()=>C.exec('mangle.select',{i}),active,false,{icon:surface.mangleIcon(m.type)}),
+        ...['bypass','left','right','remove'].map((op,j)=>btn(op+i,'',()=>C.exec('mangle.'+op,{i}),
+          j===0&&!!m.on,j===1&&!i||j===2&&i===list.length-1,{width:36,icon:['power','left','right','trash'][j],tip:op+' '+m.type}))]);
+      if (!active) return;
+      for (const [k,label,kind,a,b,def] of D.mangleParams(M.song,m)) {
+        const get=()=>m.p?.[k]??def,set=value=>C.exec('mangle.param',{i,k,value}),id='param'+k;
+        if (kind==='n') row([{id,label,get,set,min:a,max:b}]);
+        else if (kind==='o') {
+          const opts=D.optsOf(a);
+          picker(id,label+'   '+opts[get()],opts,get(),set,2);
+        }
+      }
+    });
+    row([btn('addMangle','Add mangle',()=>surface.togglePicker('add'),surface.picked('add'),list.length>=A.notesParts.mmax({}))]);
+    if (surface.picked('add')) grid(D.manglesFor(M.song.tracks[t].mode).filter(d=>d.kind!=='gen'&&d.p.every(p=>['n','o'].includes(p[2]))).map(d=>
+      btn('add-'+d.type,d.type,()=>{C.exec('mangle.add',{type:d.type});surface.closePicker();},false,false,{icon:surface.mangleIcon(d.type)})),2);
+  }
+  function fileList() {
+    if (!source) grid(files.map((f,i)=>btn('file'+i,f.name,()=>inspect(f))),2);
+    else {
+      row([btn('replace','Open as draft',()=>reset(source)),btn('back','Back',()=>browse())]);
+      text('Insert after section '+(index()+1)+' with current sounds');
+      source.sections.forEach((part,i)=>surface.section('import'+i,'Add '+(i+1)+' / '+part.bars+' bars',()=>{
+        insertPart(source,i);panel='';
+      },false,score(source,i),null,undefined,!room()));
+    }
+  }
+  function score(song,i) {
+    const {pats}=E.sceneOf(song,i);
+    return tracks.map(t=>({track:t,notes:song.tracks[t].patterns[pats[t]].notes}));
+  }
+  function song() {
+    const parts=M.song.sections,k=index();
+    text(message||spec.title+'   /   '+(sounding()<0?'Song':'Playing '+(sounding()+1))+'   /   '+parts.reduce((a,p)=>a+p.bars,0)+' bars','amber');
+    if(panel==='files') fileList();
+    row([btn('harmony',A.keyName()+'   /   Chords',()=>{panel=panel==='harmony'?'':'harmony';surface.closePicker();},panel==='harmony',false,{icon:'piano'})]);
+    if(panel==='harmony') harmony();
+    text(spec.hints.song);
+    let start=1;
+    parts.forEach((part,i)=>{
+      const active=i===k;
+      const range=part.bars===1?'Bar '+start:'Bars '+start+' - '+(start+part.bars-1);
+      surface.section('section'+i,(i+1)+'   '+range,()=>select(i),active,
+        score(M.song,i),sounding()===i?Math.floor(M.transport.posSteps||0)%16:null,part.transition?.mode);
+      start+=part.bars;
+      if (!active) return;
+      row(spec.parts.map(({track,label})=>btn('part'+track,label,()=>{
+        disarm(); expanded=t!==track||!expanded||panel==='tx'; t=track; panel='';surface.closePicker();pin();
+      },expanded&&t===track,false,{icon:track?'piano':'mDRUMS'})));
+      if (expanded) {
+        row([btn('mangles','Mangles   '+pattern().mangles.length,()=>{panel=panel==='mg'?'':'mg';surface.closePicker();},panel==='mg',false,{icon:'pMangle'}),
+          btn('transition','Transition',()=>{panel='tx';expanded=false;disarm();},false,false,{icon:'right'})]);
+        if(panel==='mg') mangles();
+        editor();
+      } else {
+        row([btn('transition','Transition   /   '+(part.transition?.mode||'None'),()=>panel=panel==='tx'?'':'tx',panel==='tx')]);
+        if (panel==='tx') transitions(k);
+      }
+      row([btn('shorter','-1 bar',()=>C.exec('section.bars',{k,bars:part.bars-1}),null,part.bars<=1),
+        btn('longer','+1 bar',()=>C.exec('section.bars',{k,bars:part.bars+1}),null,part.bars>=256),
+        btn('copy','Copy',()=>insertPart(M.song,k),null,!room(),{primary:true})]);
+      row([btn('earlier','Earlier',()=>{C.exec('section.move',{k,to:k-1});focusSection();},null,!k),
+        btn('later','Later',()=>{C.exec('section.move',{k,to:k+1});focusSection();},null,k===parts.length-1),
+        btn('remove','Remove',remove,null,parts.length===1)]);
+    });
+    text(storage?'Draft on this device':preview?'Preview / Save to keep':'Use Save to keep edits');
+    row([btn('fresh','New',()=>reset()),btn('full','Full editor',full)]);
+  }
+  let last;
+  function tick() {
+    const now=[A.playing(),sounding(),cursor(),M.status?.heldNotes?.[t],A.chart().state].join('/');
+    if (last!==now) {
+      last=now; dirty=true;
+      if (held) write(held.key,held.v);
+    }
+    if (dirty) { dirty=false; surface.draw(transport,song); remember(); }
+    requestAnimationFrame(tick);
+  }
+  surface.mount();
   focusSection();
   Doc.listeners.push(changed);
-  root.addEventListener('keydown',e => e.stopPropagation());
-  document.body.append(root);
-  document.body.classList.add('studio');
-  changed();
-  clock();
-})().catch(console.error).finally(() => document.body.classList.remove('studio-loading'));
+  persist(); tick();
+})().finally(() => document.body.classList.remove('studio-loading'));

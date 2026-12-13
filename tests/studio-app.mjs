@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 const browser=await chromium.launch();
 try {
   const page=await browser.newPage({viewport:{width:1200,height:860}});
+  page.setDefaultTimeout(75000); // cold web startup includes the sample and wavetable libraries
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.argv[2] || 'http://localhost:8088/');
@@ -14,15 +15,15 @@ try {
   const before=await song();
   const player=page.frameLocator('.studio-preview iframe');
   const close=async()=>{
-    await page.locator('.studio-preview > button').click();
+    await player.locator('#closeStudio').click();
     await page.waitForSelector('.studio-preview',{state:'detached'});
   };
   const launch=()=>page.evaluate(()=>S88C.exec('spl.open',{name:'studios/acid',preview:true}));
   await launch();
-  await player.locator('#acid #drums').waitFor();
+  await player.locator('#acid #part0').waitFor();
   if (process.env.STUDIO_SHOT) await page.screenshot({path:process.env.STUDIO_SHOT});
-  await player.locator('#acid #drums').click();
-  await player.locator('[data-pad="3"]').click();
+  await player.locator('#acid #part0').click();
+  await player.locator('#pad3').click();
   await close();
   const draft=()=>page.evaluate(()=>localStorage.getItem('stellate.acid.draft'));
   const saved=await draft();
@@ -34,27 +35,27 @@ try {
     assert(!result.ok,result.error);
     assert.equal(await page.locator('.studio-preview').count(),0);
   }
-  const custom=src.replace('"ACID"','"TEST"').replace('tone("cut", "Cutoff")','tone("drive", "Drive")')
-    .replace('padbutton(0, "Kick")','padbutton(1, "Snare")').replace('stepbutton("tie", "Tie")','').replace(', ]',']');
+  const custom=src.replace('"ACID"','"TEST"').replace('tone("cut", "Cutoff")','tone("fenv", "Envelope")')
+    .replace('padbutton(0, "Kick")','padbutton(0, "Bass drum")').replace('stepbutton("tie", "Tie")','').replace(', ]',']');
   const result=await run(custom);
   assert(result.ok,result.error);
-  await player.locator('#preview #drive').waitFor();
-  assert.equal(await player.locator('h1').textContent(),'TEST');
-  assert.equal(await player.locator('#switches button').count(),2);
+  await player.locator('#preview #fenv').waitFor();
+  assert.equal(await player.locator('#preview').getAttribute('aria-label'),'TEST');
+  assert.equal(await player.locator('#tie').count(),0);
   assert.equal(await player.locator('#cut').count(),0);
-  await player.locator('#drums').click();
-  assert.equal(await player.locator('#kit [aria-pressed=true]').textContent(),'Snare');
+  await player.locator('#part0').click();
+  assert.equal(await player.locator('#pad0[aria-pressed=true]').getAttribute('aria-label'),'Bass drum');
   await close();
   assert.equal(await draft(),saved);
   assert.equal(await song(),before);
   await launch();
-  await player.locator('#acid #kit').waitFor();
-  assert.equal(await player.locator('#kit [aria-pressed=true]').textContent(),'Hat');
-  page.once('dialog',d=>d.dismiss());
+  await player.locator('#acid #pad3').waitFor();
+  assert.equal(await player.locator('#pad3[aria-pressed=true]').getAttribute('aria-label'),'Hat');
   await player.locator('#full').click();
+  await player.locator('#cancel').click();
   assert.equal(await song(),before);
-  page.once('dialog',d=>d.accept());
   await player.locator('#full').click();
+  await player.locator('#confirm').click();
   await page.waitForSelector('.studio-preview',{state:'detached'});
   assert.deepEqual(await page.evaluate(()=>[S88.song.name,S88C.ctx().t]),['ACID',0]);
   await page.evaluate(()=>S88C.exec('edit.undo'));

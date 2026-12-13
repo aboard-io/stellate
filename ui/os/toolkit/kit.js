@@ -16,6 +16,30 @@ K.PLAYHEAD = 'play'; // where the song is playing: a line in this colour (every 
 K.STRIPE = 4; // a track's colour as a stripe down the left of what is the track's: this wide
 K.MS_ROW = 18; // MUTE and SOLO in a row of tracks (the track list, PERFORM's rows): this wide (MIX's strips share the strip)
 K.PRIMARY = { face: 'plusDk', ink: 'white' }; // the button that does the thing (OK, LOAD, ADD): white on green
+// The workstation and studio share pitch geometry, highlights and split white-key hits.
+K.keyboard = (x0,y,w,h,{base,nWhite,track,down,guide,keyHit,zones=()=>[],offScale,mark,dot}) => {
+  const kw=w/nWhite;
+  let wi = 0; const blacks = [];
+  for (let n = base; wi < nWhite; ++n) {
+    const pc = n % 12, white = [0, 2, 4, 5, 7, 9, 11].includes(pc);
+    if (!white) { blacks.push([x0 + wi * kw - kw * 0.32, n]); continue; }
+    const x = x0 + wi * kw, on = down(n);
+    const zk = zones(n), kc = G.TRACK[(zk.length ? zk[0].t : track) % 8]; // (a key in a zone: the zone's track's colour, its edge too)
+    G.fill(x, y, kw - 1, h, on ? kc : 'paper');
+    G.fill(x, y + h - 3, kw - 1, 3, on ? kc + 'd' : zk.length ? kc : 'g10');
+    if (offScale(n)) G.fill(x + 2, y + h - 10, kw - 5, 4, 'g11');
+    if (pc === 0) K.label('kb.c' + n, x + 2, y + h - 12, kw - 3, 'C' + (Math.floor(n / 12) - 1), 'g6', 'small');
+    mark?.(n, x, kw - 1);
+    dot?.(n, x, kw - 1, y + 30, 't2');
+    guide(n, x + kw / 2, false);
+    // a white key's hit: under the black keys, full width; between them, as wide as the gap (no two keys overlap)
+    const bl = [2, 4, 7, 9, 11].includes(pc) ? kw * 0.32 : 0, br = [0, 2, 5, 7, 9].includes(pc) && wi < nWhite - 1 ? kw * 0.32 : 0;
+    keyHit('k' + n + '.u', x + bl, y, kw - bl - br - (br ? 0 : 1), h * 0.6, n, y, h, 'k' + n);
+    keyHit('k' + n, x, y + h * 0.6, kw - 1, h * 0.4, n, y, h);
+    wi++;
+  }
+  for (const [x, n] of blacks) { const on = down(n), zk = on ? zones(n) : []; G.fill(x, y, kw * 0.64, h * 0.6, on ? G.TRACK[(zk.length ? zk[0].t : track) % 8] : 'ink'); G.fill(x + 1, y + h * 0.6 - 3, kw * 0.64 - 2, 2, on ? 'white' : 'g4'); mark?.(n, x, kw * 0.64); dot?.(n, x, kw * 0.64, y + 12, 'white'); guide(n, x + kw * 0.32, true); if (x >= x0) keyHit('k' + n, x, y, kw * 0.64, h * 0.6, n); }
+};
 // a thing chosen (a frame, a route, a tab of operators): two pixels of amber round it
 K.selFrame = (x, y, w, h) => G.frame(x - 1, y - 1, w + 2, h + 2, 'amber', 2);
 

@@ -1,0 +1,188 @@
+// Scrollable LO-RES component surface. DOM elements mirror toolkit controls
+// for accessibility and touch scrolling. All visible controls come from K.
+(function(){
+'use strict';
+const K=window.S88K,G=window.S88G,M=window.S88,C=window.S88C;
+K.studioStyles=()=>{
+  const css=document.createElement('link');
+  css.rel='stylesheet';
+  css.href='os/toolkit/studio.css';
+  const ready=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject;});
+  document.head.append(css);
+  return ready;
+};
+K.studio=(slug,title,invalidate,endGesture)=>{
+  const root=document.createElement('main');
+  root.id=slug;
+  root.className='loop-studio';
+  root.setAttribute('aria-label',title);
+  root.innerHTML='<header><canvas aria-hidden="true"></canvas></header><section><canvas aria-hidden="true"></canvas></section>';
+  const [head,body]=[root.querySelector('header'),root.querySelector('section')], canvas=body.querySelector('canvas'), strip=head.querySelector('canvas');
+  // Draw in the same coordinate system as LO-RES. Mirror the transport
+  // into a sticky strip so the tap targets stay put while the song scrolls.
+  const W=320, nodes=new Map();
+  let y,top,topMessage,seen,choice='',headerHeight=1,question;
+  const togglePicker=id=>choice=choice===id?'':id;
+  function ask(prompt) {
+    return new Promise(resolve=>{
+      question={prompt,answer:v=>{question=null;resolve(v);invalidate();}};
+      invalidate();
+    });
+  }
+  function mirror(id,x,w,h,o,yy=y) {
+    const parent=top?body:head;
+    let el=nodes.get(id);
+    if (!el) {
+      el=document.createElement(o.get?'div':'button');
+      el.id=id;
+      if (o.get) { el.setAttribute('role','slider'); el.tabIndex=0; }
+      parent.append(el);
+      nodes.set(id,el);
+    }
+    seen.add(id);
+    el.setAttribute('aria-label',o.tip||o.label);
+    const geometry='left:'+x/W*100+'%;width:'+w/W*100+'%;top:'+yy/(top?G.H:headerHeight)*100+'%;height:'+h/(top?G.H:headerHeight)*100+'%';
+    if (el.geometry!==geometry) { el.style.cssText=geometry; el.geometry=geometry; }
+    if (o.get) {
+      for (const [k,v] of Object.entries({min:o.min,max:o.max,now:o.get()})) el.setAttribute('aria-value'+k,v);
+      el.onkeydown=e=>{
+        if (!/^Arrow/.test(e.key)) return;
+        e.preventDefault();
+        K.hits.find(r=>r.id===id)?.set?.(o.get()+(/Right|Up/.test(e.key)?1:-1));
+        endGesture(); invalidate();
+      };
+    } else {
+      el.disabled=!!o.disabled;
+      if (o.on!=null) el.setAttribute('aria-pressed',!!o.on);
+      el.onclick=()=>{ o.click(); invalidate(); };
+    }
+  }
+  const btn=(id,label,click,on,disabled=false,extra={})=>({id,label,click,on,disabled,...extra});
+  function row(items,h=34) {
+    const cols=K.cols(5,W-10,items.map(o=>o.width||'*'),3);
+    items.forEach((o,i)=>{
+      const [x,w]=cols[i];
+      if (o.get) K.slider(o.id,x,y,w,h,{inside:true,step:1,touch:true,...o});
+      else K.button(o.id,x,y,w,h,{iconSize:12,...o});
+      mirror(o.id,x,w,h,o);
+      if (o.selected) K.selFrame(x,y,w,h);
+    });
+    y+=h+4;
+  }
+  function grid(items,n,h) { for(let i=0;i<items.length;i+=n) row(items.slice(i,i+n),h); }
+  function text(str,col='white') {
+    if (col==='amber' && !topMessage) {root.setAttribute('aria-description',str);topMessage=true;}
+    K.elide('caption'+y,6,y+10,W-12,str,col,'small');
+    y+=21;
+  }
+  function bar(id,label,cmd,args={},extra={}) {
+    return {id,label,...C.range(cmd,args),get:()=>C.getValue(cmd,args),set:value=>C.exec(cmd,{...args,value}),...extra};
+  }
+  function picker(id,label,values,chosen,set,n=4) {
+    row([btn(id,label,()=>choice=choice===id?'':id,choice===id)]);
+    if (choice===id) grid(values.map((v,i)=>btn(id+i,v,()=>{set(i);choice='';},chosen===i)),n);
+  }
+  function steps({noteAt,padLabel,selected,pos,press}) {
+    grid(Array.from({length:16},(_,i)=>{
+      const n=noteAt(i), name=n?(padLabel||M.noteName(n.n)):'Rest';
+      const flags=n&&!padLabel?[n.g&&'Slide',n.a&&'Accent',n.l>1&&'Tie'].filter(Boolean):[];
+      return btn('step'+i,n&&!padLabel?name:String(i+1),()=>press(i),!!n,false,{
+        tip:['Step '+(i+1),name,...flags].join(', '),selected:selected===i,
+        face:pos===i?'amber':i%8<4?'g12':'g10',col:pos===i?'amber':n?.a?'rec':'select',font:'small'
+      });
+    }),8,37);
+  }
+  // The same three-strip miniature opens a section or imports its patterns.
+  function section(id,label,click,active,parts,pos,transition,disabled=false) {
+    const top=y, w=142, tip=label+(transition?' / '+transition:'');
+    K.button(id,5,top,w,40,{label,click,on:active,disabled,align:'left',font:'small',
+      iconSize:12,icon:pos!=null?'play':active?'down':'right',tip});
+    y+=44;
+    const x=w+9;
+    G.well(x,top,160,40,'well');
+    for (let beat=0;beat<4;beat+=2) G.fill(x+beat*40,top+1,40,38,'desk2');
+    parts.forEach(({track,notes},r)=>{
+      for (const note of notes) {
+        const yy=top+2+r*12+(track?9-Math.round(K.clamp((note.n-24)/36,0,1)*9):7-note.n);
+        const left=x+note.s*10+1;
+        G.fill(left,yy,8,note.a?3:2,G.TRACK[track]);
+        if (track&&note.l>1) G.fill(left+8,yy,Math.min(15-note.s,note.l-1)*10,1,G.TRACK[track]);
+        if (track&&note.g) G.fill(left-1,yy-1,2,4,'white');
+      }
+    });
+    if (pos!=null) G.fill(x+pos*10,top+1,2,38,'amber');
+    if (transition) G.icon('right',x+147,top+1,'amber',null,12);
+    mirror(id,5,W-10,40,{label,tip,click,on:active,disabled},top);
+  }
+  function keyboard(t,base,selected,press) {
+      const live=M.status?.heldNotes?.[t]||[];
+      const down=n=>live.some(p=>p>=base&&p<=base+12?p===n:p%12===n%12&&n<base+12);
+      K.keyboard(5,y,W-10,100,{
+        base,nWhite:8,track:t,offScale:n=>!M.inScale(n,{key:M.song.key,scale:M.song.scale}),
+        down,
+        guide(n,cx,black) {
+          if (M.inScale(n,{key:M.song.key,scale:M.song.scale})) G.fill(cx-3,y+(black?46:76),6,4,'select');
+          if (selected===n) G.fill(cx-5,y+9,10,7,'amber');
+        },
+        keyHit(id,x,yy,w,h,n) {
+          const button=btn(id,M.noteName(n),()=>press(n),down(n));
+          K.region(x,yy,w,h,{id,tip:button.label,cmd:'step.pitch',click:button.click});
+          mirror(id,x,w,h,button,yy);
+        }
+      });
+      y+=104;
+  }
+  function draw(transport,song) {
+    seen=new Set(); topMessage=false; y=5; top=0;
+    K.hits=[]; K.lint.clear();
+    G.begin(); G.fill(0,0,W,G.H,'desk');
+    if (question) {
+      text(question.prompt);
+      row([btn('cancel','Cancel',()=>question.answer(false)),btn('confirm','Replace',()=>question.answer(true))]);
+    } else {
+      transport();
+      const dialog=window.frameElement?.closest('dialog.studio-preview');
+      if (dialog && dialog.tagName==='DIALOG') row([btn('closeStudio','Close studio',()=>/** @type {HTMLDialogElement} */ (dialog).close())],30);
+    }
+    top=y;
+    if (!question) song();
+    else y=G.H;
+    if (headerHeight!==top) {headerHeight=top;return draw(transport,song);}
+    if (G.H!==y) { G.setLores(W,1,y); return draw(transport,song); }
+    for (const [id,node] of nodes) if(!seen.has(id)) {node.remove();nodes.delete(id);}
+    const h=Math.round(top*G.S);
+    if (strip.width!==canvas.width||strip.height!==h) {
+      strip.width=canvas.width; strip.height=h;
+      strip.style.aspectRatio=W+'/'+top;
+      root.style.setProperty('--head',root.clientWidth*top/W+'px');
+      body.style.marginTop='calc(-1 * var(--head))';
+    }
+    strip.getContext('2d').drawImage(canvas,0,0,canvas.width,h,0,0,canvas.width,h);
+
+  }
+  /** @returns {[number,number]} */
+  function point(e) {
+    const rect=(head.contains(e.target)?strip:canvas).getBoundingClientRect();
+    return [(e.clientX-rect.left)*W/rect.width,(e.clientY-rect.top)*W/rect.width];
+  }
+  root.onpointerdown=e=>{
+    if (!(e.target instanceof HTMLElement)||e.target.role!=='slider'||!e.isPrimary) return;
+    e.target.setPointerCapture(e.pointerId);
+    K.pointerDown(...point(e),e);
+  };
+  root.onpointermove=e=>{if(K.drag&&e.isPrimary) {K.pointerMove(...point(e),e);invalidate();}};
+  root.onpointerup=e=>{
+    if(!K.drag||!e.isPrimary) return;
+    K.pointerUp(...point(e)); endGesture(); invalidate();
+  };
+  root.onpointercancel=()=>{K.pointerCancel();endGesture();invalidate();};
+  function mount() {
+    document.body.append(root);
+    document.body.classList.add('studio');
+    G.setLores(W,1,640); G.setMode('lores'); G.setup(canvas);
+    window.addEventListener('resize',()=>{G.resize();invalidate();});
+  }
+  return {root,draw,mount,ask,row,btn,grid,text,bar,picker,keyboard,steps,section,mangleIcon:G.mangleIcon,
+    togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
+};
+})();

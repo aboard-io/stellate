@@ -766,7 +766,8 @@ M.ready = (async () => {
   // (the native machine's audio output is its own line, the Snd88's: src/machine/Stellate88.cpp)
   if (juce || native) B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
   if (juce) B.begin('audio', 'AUDIO OUT', { icon: 'bt:audio' });
-  const [settings] = await Promise.all([call('settings'), M.loadLibrary()]);
+  const studio = typeof document!=='undefined' && document.body?.dataset?.studio;
+  const [settings] = await Promise.all([call('settings'), studio ? null : M.loadLibrary()]);
   if (!settings || typeof settings !== 'object') throw new Error('the engine did not answer');
   if (juce || native) B.done('engine', (juce ? 'PLUGIN, ' + String(settings.wrapper || 'HOST').toUpperCase() : 'NATIVE') + ', ATTACHED');
   if (juce) B.done('audio', 'THE HOST' + (settings.sampleRate > 0 ? ', ' + (settings.sampleRate | 0) + ' HZ' : ''), { rate: settings.sampleRate | 0 });
@@ -780,6 +781,7 @@ M.ready = (async () => {
   pdcOn = settings.pdc !== false;
   try { if (!juce && typeof localStorage !== 'undefined' && localStorage.getItem(PDC_KEY) === '0') M.pdc = false; } catch (e) { /* on, as ever */ }
   if ((settings.songVersion | 0) < 4) B.fail('song', 'the engine reads songs of version ' + (settings.songVersion | 0) + ', the screen writes version 4', 'update the plugin');
+  if (studio) return M; // The studio supplies its own initial song and requested sound banks.
   await fetchSong();
   await refreshSamples();
   M.libraryLoaded = true;

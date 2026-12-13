@@ -1,6 +1,6 @@
 # A studio describes its controls. The host owns playback and the draft.
-def tab(view, label)
-  return {view: view, label: label}
+def part(track, label)
+  return {track: track, label: label}
 end
 
 def padbutton(pad, label)
@@ -13,4 +13,8 @@ end
 
 def tone(key, label)
   return {key: key, label: label}
+end
+
+def sendbar(slot, label)
+  return {slot: slot, label: label}
 end

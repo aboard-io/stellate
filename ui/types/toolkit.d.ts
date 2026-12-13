@@ -562,7 +562,36 @@ interface KitFlow { x: number; y: number; gap: number; take(w: number): number }
 interface ClipSys { write?(s: string): void | Promise<unknown>; read?(): string | Promise<unknown> }
 /** the editing commands */
 type EditCmd = 'selectAll' | 'cut' | 'copy' | 'paste' | 'undo' | 'redo' | 'left' | 'right';
+interface StudioSurface {
+  steps(o:{noteAt:(i:number)=>Note|undefined,padLabel:string,selected:number,pos:number|null,press:(i:number)=>void}):void;
+  section(id:string,label:string,click:()=>void,active:boolean,parts:{track:number,notes:Note[]}[],pos:number|null,transition?:string,disabled?:boolean):void;
+  root:HTMLElement;
+  draw(header:()=>void,content:()=>void):void;
+  mount():void;
+  ask(prompt:string):Promise<boolean>;
+  row(items:object[],height?:number):void;
+  grid(items:object[],columns:number,height?:number):void;
+  text(label:string,col?:string):void;
+  btn(id:string,label:string,click:()=>void,on?:boolean,disabled?:boolean,extra?:object):object;
+  bar(id:string,label:string,cmd:string,args?:object,extra?:object):object;
+  picker(id:string,label:string,values:string[],chosen:number,set:(value:number)=>void,n?:number):void;
+  keyboard(track:number,base:number,selected:number|undefined,press:(n:number)=>void):void;
+  mangleIcon(type:string):string;
+  togglePicker(id:string):void;
+  picked(id:string):boolean;
+  closePicker():void;
+}
 interface S88KitApi {
+  studioStyles():Promise<unknown>;
+  studio(slug:string,title:string,invalidate:()=>void,endGesture:()=>void):StudioSurface;
+  keyboard(x:number,y:number,w:number,h:number,options:{
+    base:number,nWhite:number,track:number,down:(n:number)=>boolean,
+    guide:(n:number,cx:number,black:boolean)=>void,
+    keyHit:(id:string,x:number,y:number,w:number,h:number,n:number,vy?:number,vh?:number,key?:string)=>void,
+    zones?:(n:number)=>{t:number}[],offScale:(n:number)=>boolean,
+    mark?:(n:number,x:number,w:number)=>void,
+    dot?:(n:number,x:number,w:number,top:number,ink:Colour)=>void
+  }):void;
   clamp(v: number, a: number, b: number): number;
   /** the standard control height */
   H: number;

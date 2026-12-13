@@ -27,6 +27,7 @@ does not use it.
 - `icons.js`
 - `iconpack.js`
 - `text.js`
-- `kit.js`
+- `kit.js` includes `K.keyboard`, the shared piano geometry, key lights and hit regions.
+- `studio.js` and `studio.css` provide `K.studio`, the scrolling LO-RES surface. It owns the sticky transport, section previews, step controls, piano, pickers, confirmations and accessible mirrors. A studio supplies data, labels and command callbacks. Add new widgets here so other studios can use them.
 
 Uses: engine, host, music, core (the screen's state and the commands its widgets name).

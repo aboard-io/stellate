@@ -14,52 +14,44 @@ the [native app and Audio Unit](#2-the-xcode-way-an-ios-app-and-an-audio-unit).
 
 ### Make a loop in Acid
 
-Tap a square to add a bass note. Each row is one beat. Press **Play** and move
-**Cutoff** while the loop repeats. Choose a lit square to change its pitch
-or add a slide into it. Tap the selected square again to leave a rest.
-Switch to **Drums** to tap in a kick, clap or hat on the same grid.
+Acid opens on the song. Tap a section to see its three parts. Tap **303 A**,
+**303 B** or **808** to unfold the pattern below it. The three speaker buttons
+at the top mute those parts. They stay within reach while you scroll.
 
-Acid keeps one draft in this browser. Reopen it to return to the tab,
-section, bass step and drum pad you last edited. Playback stays stopped.
-**Save** makes a separate copy in Stellate Files each time. **New** clears
-the draft after confirmation.
+**Play a bass line.** Tap a step, then a piano key. Blue marks the scale.
+Amber marks the selected pitch. During playback the keys light up as the
+engine plays them. A pitch outside the octave lights its matching key.
+Tap the selected step again for a rest. **Slide** glides into this note,
+**Accent** emphasizes it and **Tie** holds it longer.
 
-Open **Song** to shape the loop into sections. Each row shows the bars it
-occupies. Read the little score from left to right, one shaded or clear
-block per beat. Higher notes sit higher across all sections. A thick mark
-is an accent, a thin tail holds a note, and a diagonal line shows a slide.
-Below the line, the three rows show hat, clap and kick from top to bottom.
-The same score appears in **Saved loops**.
+**Add drums.** Open **808**, choose a pad and tap steps to place or remove
+hits. The BOOM kit has kick, snare, clap, closed and open hats, tom, rim
+and cowbell. Each pad has its own row of hits across the sixteen steps.
 
-Select a row and press **Play** to hear the song from there. If a loop is
-already playing, tap **Song** to let the arrangement take over on the next
-bar. Tap another row to cue it for the next bar. The green outline follows
-playback. Tap **Bass** or **Drums** to edit the selected section while the
-song continues. The grid stays on your selection as the song moves on.
+**Shape a sound.** Press **Play**. Move **Cutoff** or **Resonance** to change
+that bass across the song. **Record filter** loops the selected section.
+Move either bar, then press **End take**. Those moves repeat with that
+pattern, one value per step. Record again to overwrite steps, or use
+**Clear take** to return to the song settings. **Undo** restores a take.
+**To song** returns to the arrangement. Each part has its own level, delay
+and reverb sends. Each bass has its own drive.
 
-Once you have two sections, **Loop** repeats the section in the grid.
-**Play song** runs the arrangement from there. If you’re editing section 2
-while section 3 plays, tap **Loop 2** to hear your changes on the next bar.
-Tap **Play song** again when you’re ready to hear what follows.
+**Change the harmony.** Open **Chords** to set the key and scale. Choose
+**Add chord**, tap its root, then set its quality and length in beats.
+Each bass can follow the chords independently. Leave **Follow** off
+to keep playing the pitches you entered.
 
-Use **−** and **+** beside the bar count to set how long it lasts. **Earlier** and
-**Later** move it through the song.
+**Build a second section.** Use **Copy** for independent patterns on all
+three parts. Tap a section as the song plays to cue it at the next bar.
+The editor stays on that section as playback moves on. Use **Mangles** to
+change how a pattern plays. Choose **Transition** to change how the section
+ends, then choose the length. **Earlier** and **Later** move a section.
 
-Choose **Copy → Edit loop** to make a variation. The new section has its
-own notes and drum hits. The grid tells you which section you’re editing.
-
-Return to **Song** and press **Play**. Move **Cutoff** while one section
-gives way to the next. The bass keeps the same filter setting across
-sections, even when the notes change. **Resonance** and tempo also affect
-the whole song. The song remembers the final slider positions.
-
-In **Saved loops**, choose a copy. Open it as a draft to resume work, or
-tap one of its sections to bring just those patterns into your current song
-after the selected section. The saved copy stays in Files.
-
-**Full editor** opens Notes from the grid or Arrange from Song. Turn sideways there and
-save further changes in Files. Opening Acid again brings back the draft
-as it was when you left Acid.
+Acid keeps a draft on this device. **Save** makes a separate copy in Files.
+Choose **Files** and tap a copy to reopen it or insert one section with
+the current sounds and tempo. **New** clears the draft after confirmation.
+**Full editor** opens Notes for an unfolded pattern or Arrange for a
+collapsed section. Further edits there are separate from the Acid draft.
 
 The [Acid link](https://3.stellate.app/?studio=acid) works on larger screens
 too. Use [the full editor](https://3.stellate.app/?lores=1) to go straight

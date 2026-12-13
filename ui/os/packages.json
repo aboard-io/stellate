@@ -261,7 +261,8 @@
     "icons.js",
     "iconpack.js",
     "text.js",
-    "kit.js"
+    "kit.js",
+    "studio.js"
    ]
   },
   {

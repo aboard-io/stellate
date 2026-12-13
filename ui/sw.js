@@ -7,14 +7,27 @@
 'use strict';
 const VERSION = 'dev'; /* @VERSION */
 const ASSETS = []; /* @ASSETS */
+const ROM = ''; /* @ROM */
 const CACHE = 's88-' + VERSION;
 const DEV = VERSION === 'dev';
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
+    // The engine has just fetched these by content stamp. Reuse those
+    // responses under the canonical offline keys instead of reloading 37 MB.
+    const studio = new URL(self.location.href).search==='?studio';
+    const roms = ROM && !studio ? ['samples.wav','tables.wav'] : [];
+    await Promise.all(roms.map(async file=>{
+      const response=await fetch(file+'?rom='+ROM,{cache:'force-cache'});
+      if (!response.ok) throw Error('Missing '+file);
+      await c.put(file,response);
+    }));
+    const files=ASSETS.filter(file=>!roms.includes(file) && (!studio ||
+      /^(?:\.\/|index.html|manifest.webmanifest|os\/toolkit\/studio\.css|(?:model|bridge|web-backend|midi-io|s88engine|worklet|clockin|studio)\.js|s88engine\.wasm|presets\/(?:patches|kits)\.json|spl\/libraries\/studio.spl)$/.test(file) ||
+      /^(?:fonts|icons|studios|spl\/studios)\//.test(file)));
     // in pieces, so one slow file does not hold the rest; any file missing fails the install (and the old one stays)
-    for (let i = 0; i < ASSETS.length; i += 8) await c.addAll(ASSETS.slice(i, i + 8).map(a => new Request(a, { cache: 'reload' })));
+    for (let i = 0; i < files.length; i += 8) await c.addAll(files.slice(i, i + 8).map(a => new Request(a, { cache: 'reload' })));
     await self.skipWaiting();
   })());
 });

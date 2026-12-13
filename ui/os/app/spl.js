@@ -377,13 +377,14 @@ A.readStudio = async src => {
   if (!kit?.kit?.[0]) throw Error('Choose a factory drum kit.');
   if (!window.S88L.loadPresets('patches')?.some(p=>p.name===spec.voice && p.patch && !/^(DRUM|PERC)$/i.test(p.cat || ''))) throw Error('Choose a factory voice.');
   for (const [name,key,allowed,max] of /** @type {[string,string,any[],number][]} */ ([
-    ['tabs','view',['bass','drums','song'],3],
+    ['parts','track',[0,1,2],3],
+    ['sends','slot',[0,1,2],3],
     ['switches','action',['slide','accent','tie'],3],
-    ['pads','pad',[0,1,2,3,4,5,6,7],4],
+    ['pads','pad',[0,1,2,3,4,5,6,7],8],
     ['sliders','key',['cut','res','drive','fenv','glide','age','width','level'],4]
   ])) {
     const rows=spec[name], used=new Set();
-    if (!Array.isArray(rows) || !rows.length || rows.length>max || (name==='tabs' && rows.length!==3))
+    if (!Array.isArray(rows) || !rows.length || rows.length>max || (name==='parts' && rows.length!==3))
       throw Error('Check the number of '+name+'.');
     for (const row of rows) {
       if (!allowed.includes(row?.[key]) || used.has(row[key])) throw Error('Use distinct '+name+' from '+allowed.join(', ')+'.');

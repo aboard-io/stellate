@@ -50,11 +50,14 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
   .note{display:none}
 }
 .studio-loading .bezel{visibility:hidden}
-.studio-loading::before{content:'STELLATE 88';position:absolute;color:#ffc268;font:20px Silkscreen,monospace}
-.studio-preview{background:#161720;border:1px solid #565864;border-radius:12px;padding:0;width:min(480px,96vw);height:min(920px,96dvh);overflow:hidden}
+#studio-progress{display:flex;align-items:center;gap:12px;color:#ffc268;font:14px "Departure Mono",monospace}
+#studio-progress::before{content:'';width:18px;height:18px;border:3px solid #435063;border-top-color:#ffc268;border-radius:50%;animation:loading 1s steps(8) infinite}
+@keyframes loading{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#studio-progress::before{animation:none}}
+
+.studio-preview{background:#161720;border:1px solid #565864;padding:0;width:min(480px,96vw);height:min(920px,96dvh);overflow:hidden}
 .studio-preview::backdrop{background:#090913bb}
-.studio-preview button{background:#373947;color:#75edce;font:15px "Departure Mono",monospace;width:100%;height:44px;border:0;cursor:pointer}
-.studio-preview iframe{display:block;width:100%;height:calc(100% - 44px);border:0}
+.studio-preview iframe{display:block;width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
@@ -102,7 +105,15 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
   // Explicit display modes, deep links and embedded hosts keep their own startup.
   const phone = !inPlugin && matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 500;
   const studio = !inPlugin && !location.hash && (location.search.match(/^\?studio=([a-z0-9-]+)$/)?.[1] || (phone && !location.search && 'acid'));
-  if (studio) document.body.classList.add('studio-loading');
+  const progress = document.createElement('div');
+  if (studio) {
+    document.body.dataset.studio=studio;
+    document.body.classList.add('studio-loading');
+    progress.id='studio-progress';
+    progress.setAttribute('role','status');
+    progress.textContent='Starting sound engine';
+    document.body.append(progress);
+  }
   // iOS gestures that would fight the screen: pinch (Safari's gesture events), a double tap's zoom, the page dragged
   // (the canvas's touch-action:none covers it; this covers the rest of the page). Typing is the screen's own keys.
   for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
@@ -110,8 +121,12 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
   document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
   // offline: the service worker (sw.js) keeps every file of the screen, at a site of its own (not in a plugin, and not
   // in a sandboxed frame such as a claude.ai artifact, which refuses it: then the page simply works online)
-  if (!inPlugin && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.info('STELLATE 88: no offline copy here (' + (e && e.message || e) + ')')));
+  // The offline install fetches the whole catalog. Give the engine and
+  // sound libraries the connection first. Studio frames share the worker.
+  function installOffline() {
+    if (!inPlugin && window.top===window && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
+      navigator.serviceWorker.register(studio?'sw.js?studio':'sw.js').catch(e => console.info('STELLATE 88: no offline copy here (' + (e && e.message || e) + ')'));
+  }
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.body.appendChild(s); });
   const optional = src => load(src).then(() => true, () => false);
   const OPTIONAL = new Set(['stellate.js']); // (ui/os/packages.json's optional files, written by tools/os_packages.mjs: a build may go without them)
@@ -132,35 +147,63 @@ canvas,.bezel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
     'os/app/spl-editor.js', 'os/app/spl-panel.js', 'os/app/console.js', 'os/app/console-macros.js', 'os/app/console-compose.js',
     'os/app/console-teach.js', 'os/app/console-inspect.js', 'os/app/course.js', 'os/app/studios.js', 'os/app/gm.js', 'os/app/archive.js',
     'os/video/vse.js', 'os/toolkit/gfx.js', 'os/toolkit/icons.js', 'os/toolkit/iconpack.js', 'os/toolkit/text.js', 'os/toolkit/kit.js',
-    'os/hires/boot.js', 'os/hires/screen.js', 'os/hires/words.js', 'os/hires/budget.js', 'os/hires/pages/v-arrange.js', 'os/hires/pages/v-chords.js',
-    'os/hires/pages/v-notes.js', 'os/hires/pages/v-sound.js', 'os/hires/pages/v-table.js', 'os/hires/pages/v-driver.js', 'os/hires/pages/v-chip.js',
-    'os/hires/pages/v-mod.js', 'os/hires/pages/v-sample.js', 'os/hires/pages/v-audio.js', 'os/hires/pages/v-memory.js', 'os/hires/pages/v-zones.js',
-    'os/hires/pages/v-looper.js', 'os/hires/pages/v-place.js', 'os/hires/pages/v-help.js', 'os/hires/pages/v-icon-editor.js',
-    'os/hires/pages/v-voice.js', 'os/hires/pages/v-fm.js', 'os/hires/pages/v-desk.js', 'os/hires/pages/v-mix.js', 'os/hires/pages/v-perform.js',
-    'os/hires/pages/v-band.js', 'os/hires/pages/v-files.js', 'os/hires/pages/v-faceplate.js', 'os/hires/spl-editor.js', 'os/hires/pages/v-design.js',
-    'os/hires/pages/v-design-genre.js', 'os/hires/vid.js', 'os/hires/channel.js', 'os/hires/pages/v-paint.js', 'os/hires/pages/v-paint-brush.js',
-    'os/hires/pages/v-paint-move.js', 'os/hires/pages/v-paint-palette.js', 'os/hires/pages/v-paint-text.js', 'os/hires/pages/v-paint-photo.js',
-    'os/hires/pages/v-art.js', 'os/hires/pages/v-motion.js', 'os/hires/pages/v-vid.js', 'os/hires/course-card.js', 'os/lores/lo-kit.js',
-    'os/lores/lo-frame.js', 'os/lores/lo-play.js', 'os/lores/lo-notes.js', 'os/lores/lo-arrange.js', 'os/lores/lo-mix.js', 'os/lores/lo-voice.js',
-    'os/lores/lo-sound.js', 'os/lores/lo-table.js', 'os/lores/lo-mod.js', 'os/lores/lo-sample.js', 'os/lores/lo-chords.js', 'os/lores/lo-band.js',
-    'os/lores/lo-files.js', 'os/lores/lo-more.js', 'os/lores/lo-driver.js', 'os/lores/lo-chip.js', 'os/lores/lo-audio.js', 'os/lores/lo-memory.js',
-    'os/lores/lo-help.js', 'os/lores/lo-console.js', 'os/lores/lo-script.js', 'os/lores/lo-studios.js', 'os/lores/lo-genre.js',
-    'os/lores/lo-paint.js', 'os/lores/lo-motion.js', 'os/lores/lo-vid.js', 'os/lores/lo-course.js', 'os/lores/lo-zones.js', 'os/lores/lo-looper.js',
-    'os/lores/lo-place.js', 'os/lores/lo-parity.js', 'os/shell/main.js', 'os/shell/drop.js'];
+    'os/toolkit/studio.js', 'os/hires/boot.js', 'os/hires/screen.js', 'os/hires/words.js', 'os/hires/budget.js', 'os/hires/pages/v-arrange.js',
+    'os/hires/pages/v-chords.js', 'os/hires/pages/v-notes.js', 'os/hires/pages/v-sound.js', 'os/hires/pages/v-table.js',
+    'os/hires/pages/v-driver.js', 'os/hires/pages/v-chip.js', 'os/hires/pages/v-mod.js', 'os/hires/pages/v-sample.js', 'os/hires/pages/v-audio.js',
+    'os/hires/pages/v-memory.js', 'os/hires/pages/v-zones.js', 'os/hires/pages/v-looper.js', 'os/hires/pages/v-place.js', 'os/hires/pages/v-help.js',
+    'os/hires/pages/v-icon-editor.js', 'os/hires/pages/v-voice.js', 'os/hires/pages/v-fm.js', 'os/hires/pages/v-desk.js', 'os/hires/pages/v-mix.js',
+    'os/hires/pages/v-perform.js', 'os/hires/pages/v-band.js', 'os/hires/pages/v-files.js', 'os/hires/pages/v-faceplate.js',
+    'os/hires/spl-editor.js', 'os/hires/pages/v-design.js', 'os/hires/pages/v-design-genre.js', 'os/hires/vid.js', 'os/hires/channel.js',
+    'os/hires/pages/v-paint.js', 'os/hires/pages/v-paint-brush.js', 'os/hires/pages/v-paint-move.js', 'os/hires/pages/v-paint-palette.js',
+    'os/hires/pages/v-paint-text.js', 'os/hires/pages/v-paint-photo.js', 'os/hires/pages/v-art.js', 'os/hires/pages/v-motion.js',
+    'os/hires/pages/v-vid.js', 'os/hires/course-card.js', 'os/lores/lo-kit.js', 'os/lores/lo-frame.js', 'os/lores/lo-play.js',
+    'os/lores/lo-notes.js', 'os/lores/lo-arrange.js', 'os/lores/lo-mix.js', 'os/lores/lo-voice.js', 'os/lores/lo-sound.js', 'os/lores/lo-table.js',
+    'os/lores/lo-mod.js', 'os/lores/lo-sample.js', 'os/lores/lo-chords.js', 'os/lores/lo-band.js', 'os/lores/lo-files.js', 'os/lores/lo-more.js',
+    'os/lores/lo-driver.js', 'os/lores/lo-chip.js', 'os/lores/lo-audio.js', 'os/lores/lo-memory.js', 'os/lores/lo-help.js', 'os/lores/lo-console.js',
+    'os/lores/lo-script.js', 'os/lores/lo-studios.js', 'os/lores/lo-genre.js', 'os/lores/lo-paint.js', 'os/lores/lo-motion.js', 'os/lores/lo-vid.js',
+    'os/lores/lo-course.js', 'os/lores/lo-zones.js', 'os/lores/lo-looper.js', 'os/lores/lo-place.js', 'os/lores/lo-parity.js', 'os/shell/main.js',
+    'os/shell/drop.js'];
+  const STUDIO_FILES = ['os/host/host.js','os/music/theory.js','os/doc/ops.js','os/doc/names.js','os/doc/fold.js','os/doc/schema.js','os/doc/edits.js','os/doc/store.js',
+    'os/core/state.js','os/core/defs.js','os/core/commands.js','os/core/transport.js','os/core/spl.js','os/core/png.js','os/core/lib.js',
+    'os/app/common.js','os/app/song.js','os/app/chords.js','os/app/mod.js','os/app/mix.js','os/app/sound.js','os/app/notes.js','os/app/arrange.js',
+    'os/app/files.js','os/app/spl-catalog.js','os/app/shell.js','os/app/spl.js',
+    'os/toolkit/gfx.js','os/toolkit/icons.js','os/toolkit/iconpack.js','os/toolkit/text.js','os/toolkit/kit.js','os/toolkit/studio.js'];
   (async () => {
     await load('model.js');
     // the engine: the plugin's (JUCE), or in a browser the same engine as WebAssembly (web-backend.js); bridge.js on either
     if (!inPlugin) { await load('midi-io.js'); await load('web-backend.js'); } // (midi-io.js: Web MIDI's MIDI out and clock in, section 60)
     await load('bridge.js');
+    if (studio) {
+      progress.textContent='Loading studio controls';
+      for (const file of STUDIO_FILES) await load(file);
+      await load('studios/loop.js');
+      await window.studioReady;
+      progress.remove();
+      installOffline();
+      return;
+    }
     // DMAOS, file by file (the start-up log: the start-up screen, os/hires/boot.js, shows it from the toolkit on)
     const B = window.S88Boot; B.begin('os', 'DMAOS', { icon: 'bt:os' });
     for (let i = 0; i < OS.length; ++i) { await (OPTIONAL.has(OS[i]) ? optional : load)(OS[i]); B.set('os', { detail: (i + 1) + ' OF ' + OS.length + ' FILES' }); }
     B.done('os', OS.length + ' FILES');
-    if (studio) {
-      document.body.dataset.studio=studio;
-      await load('studios/loop.js');
+    await window.S88V.ready;
+    if (location.search==='?fromStudio') {
+      const place=JSON.parse(sessionStorage.getItem('stellate.handoff'));
+      if (place) {
+        sessionStorage.removeItem('stellate.handoff');
+        window.S88App.setSong(place.song);
+        window.S88BootScreen.input();
+        const V=window.S88V;
+        V.U.arrange.at=place.k;
+        if (place.arranging) window.S88C.exec('go.arrange');
+        else window.S88C.exec('cell.editNotes',{k:place.k,t:place.t});
+        if (V.U.lo.on) V.lo.go(place.arranging?'arrange':'notes');
+      }
     }
+    installOffline();
   })().catch(e => {
+    console.error(e);
+    progress.remove();
     document.body.classList.remove('studio-loading');
     // a file of the screen did not load: the start-up screen says so if it is up, and this note says so either way
     if (window.S88Boot) window.S88Boot.fail('os', 'A file did not load: ' + String(e && e.message || e), 'Reload to try again.');

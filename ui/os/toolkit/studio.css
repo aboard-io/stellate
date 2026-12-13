@@ -1,0 +1,11 @@
+/* The screen and all visible controls use the LO-RES toolkit. The browser
+   supplies vertical scrolling, focus and accessible names for its hits. */
+html:has(body.studio),body.studio,.loop-studio,.loop-studio canvas{touch-action:pan-y}
+.studio .bezel{display:none}
+body.studio{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.loop-studio{width:min(100%,480px);height:100%;overflow:auto;position:relative;overscroll-behavior:contain}
+.loop-studio canvas{width:100%!important;cursor:auto}
+.loop-studio header{position:sticky;top:0;z-index:1}
+.loop-studio section{position:relative}
+.loop-studio :is(button,[role=slider]){position:absolute;background:transparent;color:transparent;user-select:none;-webkit-user-select:none;border:0;padding:0;touch-action:pan-y;cursor:pointer;scroll-margin-top:var(--head)}
+.loop-studio :focus-visible{outline:2px solid white;outline-offset:-3px}

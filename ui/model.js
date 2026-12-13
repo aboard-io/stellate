@@ -893,9 +893,16 @@ M.DEFAULTS = { patch: M.patch({}), op: M.op({}), lfo: lfo(), track: { level: 80,
 M.samples = []; // { name, group, vel, rr, cat, data: Float32Array, rate, root, loop, slices, user, card; cardIn: the card put in that it came from (THE GM CARD) }
 /** @type {Record<string, { bytes: Uint8Array, samples: { offset: number, len: number }[] }>} */
 M.cardBytes = M.cardBytes || {}; // a card's data as the browser fetched it (ui/web-backend.js: THE GM CARD, section 58)
+// Only the deployed web build stamps the ROMs. A second studio can reuse
+// the HTTP cache before the service worker finishes its first installation.
+const romStamp = ''; /* @ROM */
+/** @param {string} base @param {string} file */
+const readRom = (base,file) => !base && romStamp
+  ? fetch(file+'?rom='+romStamp,{cache:'force-cache'})
+  : fetch(base+file);
 // The library's audio, fetched once (the web backend hands the same bytes to the engine): samples.wav
 M.libraryBytes = (base = '') => M._libraryBytes || (M._libraryBytes = (async () => {
-  const buf = await fetch(base + 'samples.wav').then(r => { if (!r.ok) throw new Error('samples.wav: ' + r.status); return r.arrayBuffer(); });
+  const buf = await readRom(base,'samples.wav').then(r => { if (!r.ok) throw new Error('samples.wav: ' + r.status); return r.arrayBuffer(); });
   BOOT.set('samples', { bytes: buf.byteLength });
   return { buf, wav: true };
 })());
@@ -982,7 +989,7 @@ M.TABLE_ROM = ['SAW', 'SQUARE', 'DRAWN'].map((name, k) => ({ name, cat: 'BASIC',
 // the shared browser copy. Native and alternate libraries load independently.
 let tables = /** @type {Promise<ArrayBuffer>|undefined} */ (undefined);
 M.tableBytes = (base = '') => {
-  const read = () => fetch(base + 'tables.wav').then(r => {
+  const read = () => readRom(base,'tables.wav').then(r => {
     if (!r.ok) throw new Error('tables.wav: '+r.status);
     return r.arrayBuffer();
   });

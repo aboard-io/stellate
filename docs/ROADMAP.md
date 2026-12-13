@@ -16,7 +16,7 @@
 
 - [ ] Use the next studio to identify which interactions need new SPL controls. Keep the same source for the standalone app, the Studios menu and the Script preview.
 
-- [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Keep the full editor available separately. Try [Song](IPHONE.md#make-a-loop-in-acid) with two saved loops. Check whether players can hear and explain which edits affect one section and which affect the whole song. Leave desktop feature parity out of the phone workflow.
+- [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Keep the full editor available separately. Try [the inline song](IPHONE.md#make-a-loop-in-acid) with two saved loops. Record a filter sweep, copy a section and try a Mangle and a transition. Check whether players can hear and explain which edits affect one section and which affect the whole song. Leave desktop feature parity out of the phone workflow.
 
 ## Build tools in SPL
 

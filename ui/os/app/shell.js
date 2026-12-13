@@ -320,7 +320,8 @@ M.onEngineSong = (song, label) => Doc.engineSong(song, label);
 M.onSongChanged = () => {};
 // Each step is written to the start-up log (ui/model.js, S88Boot) as it happens: the start-up screen shows it
 const Bt = window.S88Boot;
-const GUARD_MS = 20000;
+// The web engine downloads both sound libraries before it can answer.
+const GUARD_MS = window.S88Web && !window.S88Web.native ? 60000 : 20000;
 // what the page's drawing reads
 A.shellParts = { ROW1, ROW2, chart, sceneName, QW, Z, zTwo, zBusy, second, Bt, GUARD_MS };
 })();

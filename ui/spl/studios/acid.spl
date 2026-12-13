@@ -1,22 +1,24 @@
 # @title Acid
 # @icon mPOLY
-# @about Edit a bass loop, tap in drums and shape the song while it plays.
+# @about Edit two bass lines, tap in drums and record filter moves as you play.
 use "studio"
 
 let studio = {
   kind: "loop",
   title: "ACID",
   voice: "ACID BOX",
-  kit: "CLUB",
-  tabs: [tab("bass", "Bass"), tab("drums", "Drums"), tab("song", "Song")],
-  pads: [padbutton(0, "Kick"), padbutton(2, "Clap"), padbutton(3, "Hat")],
+  kit: "BOOM",
+  parts: [part(1, "303 A"), part(2, "303 B"), part(0, "808")],
+  pads: [padbutton(0, "Kick"), padbutton(1, "Snare"), padbutton(2, "Clap"), padbutton(3, "Hat"),
+         padbutton(4, "Open"), padbutton(5, "Tom"), padbutton(6, "Rim"), padbutton(7, "Cowbell")],
   switches: [stepbutton("slide", "Slide"), stepbutton("accent", "Accent"), stepbutton("tie", "Tie")],
   group: "Bass filter",
-  sliders: [tone("cut", "Cutoff"), tone("res", "Resonance")],
+  sliders: [tone("cut", "Cutoff"), tone("res", "Resonance"), tone("drive", "Drive")],
+  sends: [sendbar(0, "Delay"), sendbar(2, "Reverb")],
   hints: {
-    bass: "Tap a step to add a note. Each row lasts one beat.",
-    note: "Tap the selected step again to rest. Slide glides into this note.",
+    bass: "Tap a step, then play a key.",
+    note: "Tap again for a rest. Slide glides into this note.",
     drums: "Choose a drum. Tap steps to add or remove hits.",
-    song: "Tap a section, then Bass or Drums to edit it. During playback, it comes in on the next bar."
+    song: "Tap a section to edit it or cue it for the next bar."
   }
 }

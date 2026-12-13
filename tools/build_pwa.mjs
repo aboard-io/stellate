@@ -47,10 +47,26 @@ for (const file of JSON.parse(order[1].replaceAll("'", '"'))) {
 flush();
 // Start the downloads together. The existing loader controls execution and error reporting.
 const bundles = [...generated.keys()];
-const preload = bundles.map(f => '<link rel="preload" as="script" href="' + f + '">');
+const studioList = /const STUDIO_FILES = (\[[\s\S]*?\]);/.exec(html);
+if (!studioList) throw Error('Missing studio boot list');
+const studioFiles=JSON.parse(studioList[1].replaceAll("'", '"'));
+const studioCode=studioFiles.map(file=>fs.readFileSync(path.join(UI,file),'utf8')).join('\n;\n');
+new Script(studioCode,{filename:'studio.js'});
+generated.set('studio.js',Buffer.from(studioCode));
+const preload = `for (const file of studio?['studio.js']:${JSON.stringify(bundles)}) {
+    const link=document.createElement('link');
+    link.rel='preload'; link.as='script'; link.href=file; document.head.append(link);
+  }`;
 generated.set('index.html',Buffer.from(html.replace(order[0], 'const OS = ' + JSON.stringify(scripts) + ';')
-  .replace('</head>',preload.join('\n') + '\n</head>')));
-files.push(...bundles);
+  .replace(studioList[0], "const STUDIO_FILES = ['studio.js'];")
+  .replace('  const progress =',preload+'\n  const progress =')));
+files.push(...bundles,'studio.js');
+
+const romHash = crypto.createHash('sha256');
+for (const name of ['samples.wav','tables.wav']) romHash.update(fs.readFileSync(path.join(UI,name)));
+const stamp = romHash.digest('hex').slice(0,16);
+const model = fs.readFileSync(path.join(UI,'model.js'),'utf8');
+generated.set('model.js',Buffer.from(model.replace("const romStamp = ''; /* @ROM */", "const romStamp = '"+stamp+"';")));
 
 const hash = crypto.createHash('sha256');
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -65,9 +81,11 @@ const sw = fs.readFileSync(path.join(UI, 'sw.js'), 'utf8');
 hash.update(sw);
 const version = hash.digest('hex').slice(0, 16);
 const assets = ['./', ...files.filter(f => !f.startsWith('cards/')).filter(f => !bundled.has(f))]; // (a card, THE GM CARD's 9 MB, is fetched when it is put in, then kept: not installed with the rest)
-const out = sw.replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)
+const out = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")
+  .replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)
   .replace(/const ASSETS = \[\]; \/\* @ASSETS \*\//, `const ASSETS = ${JSON.stringify(assets)}; /* @ASSETS */`);
-if (out === sw || !out.includes(version) || !out.includes('"index.html"')) { console.error('build_pwa: the markers in ui/sw.js were not found'); process.exit(1); }
+new Script(out,{filename:'sw.js'});
+if (!out.includes(stamp) || !generated.get('model.js').includes(stamp) || !out.includes(version) || !out.includes('"index.html"')) { console.error('build_pwa: the markers in ui/sw.js were not found'); process.exit(1); }
 fs.writeFileSync(path.join(OUT, 'sw.js'), out);
 fs.writeFileSync(path.join(OUT, '.nojekyll'), ''); // GitHub Pages: serve the files as they are
 console.log(`build_pwa: ${files.length + 1} files, ${(bytes / 1048576).toFixed(1)} MB, version ${version} -> ${path.relative(ROOT, OUT) || OUT}`);

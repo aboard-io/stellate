@@ -7,23 +7,24 @@
 Open **Design → Script → Open → All folders → Studios → Acid**. Find this line.
 
 ```spl
-  sliders: [tone("cut", "Cutoff"), tone("res", "Resonance")],
+  sliders: [tone("cut", "Cutoff"), tone("res", "Resonance"), tone("drive", "Drive")],
 ```
 
-Replace `tone("res", "Resonance")` with `tone("drive", "Drive")`. Press **Run**. The second slider now controls the drive of the bass voice. The preview starts empty and leaves the saved Acid draft alone. Use **Save** to keep a song from a preview. Close the preview to return to your code.
+Replace `tone("res", "Resonance")` with `tone("fenv", "Envelope")`. Press **Run**. The second slider now controls the filter envelope of the bass voice. The preview starts empty and leaves the saved Acid draft alone. Use **Save** to keep a song from a preview. Close the preview to return to your code.
 
 ## What belongs in the file
 
-Import `use "studio"` and build a map named `studio`. The [library](../libraries/studio.spl) supplies the control constructors. Lists set the order on screen. The first supported layout, `kind: "loop"`, has a sixteen-step mono instrument, drum kit and arrangement.
+Import `use "studio"` and build a map named `studio`. The [library](../libraries/studio.spl) supplies the control constructors. Lists set the order on screen. The first supported layout, `kind: "loop"`, places two sixteen-step mono instruments and a drum kit inside each song section.
 
 | Field | What to give it |
 | --- | --- |
 | `title` | A distinct name for your saves, up to seven capitals and digits, starting with a letter. |
 | `voice`, `kit` | Factory names from Sound. |
-| `tabs` | One `tab(view, label)` each for `bass`, `drums` and `song`. |
-| `pads` | One to four `padbutton(number, label)` controls. Drum slots run from 0 to 7. The first button starts selected. |
+| `parts` | One `part(track, label)` for each track. Track 0 is drums. Tracks 1 and 2 are mono voices. |
+| `sends` | Use `sendbar(slot, label)` for up to three effect sends. Slots 0, 1 and 2 start as Echo, Ensemble and Hall. |
+| `pads` | One to eight `padbutton(number, label)` controls. Drum slots run from 0 to 7. The first button starts selected. |
 | `switches` | Choose from `slide`, `accent` and `tie` with `stepbutton(action, label)`. |
-| `group`, `sliders` | A group label and one to four `tone(key, label)` controls. Keys include `cut`, `res`, `drive`, `fenv`, `glide`, `age`, `width` and `level`. These control the voice across the whole song. |
+| `group`, `sliders` | A group label and one to four `tone(key, label)` controls. Keys include `cut`, `res`, `drive`, `fenv`, `glide`, `age`, `width` and `level`. These control the voice across the song. Record cutoff and resonance to override them for one pattern. |
 | `hints` | Instructions for `bass`, a selected `note`, `drums` and `song`. |
 
 Use each control once per list. The player supplies touch handling, playback, section editing, saving and undo. SPL builds the interface in an isolated session with access to the studio library. It cannot issue song commands while building the interface.
