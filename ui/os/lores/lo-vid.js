@@ -278,7 +278,7 @@ function cuesRows() {
   l.forEach((q, k) => { const a = { k }, cut = /^CUT/.test(q.do), words = q.do === 'WORDS';
     if (jumpCue===k) jumpRow=rows.length;
     rows.push({ head: 'CUE ' + (k + 1) + (now[q.ch & 3] === k || said[q.ch & 3] === k ? ' · PLAYING' : '') });
-    rows.push({ row: [num('vid.cueBar', a, 'BAR', { fmt: (/** @type {number} */ v) => String(v + 1) }), pick('vid.cueCh', a, 'LAYER'), Object.assign(pick('vid.cueDo', a, ''), { w: '2fr' })] });
+    rows.push({ row: [num('vid.cueBar', a, 'BAR', VP.barField(k)), pick('vid.cueCh', a, 'LAYER'), Object.assign(pick('vid.cueDo', a, ''), { w: '2fr' })] });
     if (/IN$/.test(q.do)) {
       const chosen=q.generator!=null ? vid.of(M.song).generators?.[q.generator] : null;
       const scene=(q.slot??-1)>=0 ? vid.sceneChoice(M.song,Number(q.slot)) : null;
@@ -358,7 +358,7 @@ function blocksRows() {
   return rows;
 }
 const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
-  ['sequence','SEQUENCE',()=>[],['vid.scrub','vid.place','vid.sel','vid.join','vid.mangle']],
+  ['sequence','SEQUENCE',()=>[],['vid.scrub','vid.place','vid.sel','vid.join','vid.clipLength','vid.mangle']],
   ['pic', 'PICTURE', () => [], ['vid.full', 'vid.fader', 'vid.mute', 'vid.solo', 'vid.sel']],
   ['chan', 'LAYER', channelRows, ['vid.previewLoop','vid.previewMix','vid.capture','vid.layer','vid.sel', 'vid.gen', 'vid.random', 'vid.preset', 'vid.text', 'vid.font', 'vid.look', 'vid.clip', 'vid.loopA', 'vid.loopB', 'vid.ping', 'vid.knob', 'vid.blend', 'vid.seed', 'vid.speed',
     'motion.layer', 'vid.from', 'vid.env', 'vid.level', 'vid.trig', 'vid.a', 'vid.d', 'vid.s', 'vid.r']],
@@ -375,6 +375,7 @@ const VIEWS = /** @type {[string, string, () => any[], string[]][]} */ ([
 ]);
 // (a cue's values want a cue; a box's, BLOCKS' own; the WIPES a cue's edge wants)
 LO.PATHS = LO.PATHS || {};
+LO.PATHS['vid.clipLength']=[['vid.cueAdd',{ch:0,bar:0,do:'CUT IN'}],['vid.scrub',{step:0}]];
 ['vid.cueBar', 'vid.cueCh', 'vid.cueDo', 'vid.wipeSheet', 'vid.cueBeats', 'vid.cuePlay', 'vid.cueDel', 'vid.cueWipe', 'vid.cueSoft', 'vid.cueBorder', 'vid.cueBcol', 'vid.cueRev'].forEach(id => { LO.PATHS[id] = [['vid.cueAdd', {}]]; });
 ['vid.clipDel', 'vid.clipName', 'vid.clipNote', 'vid.clipTitle', 'vid.clipYear', 'vid.clipCat', 'vid.clipLicence'].forEach(id => { LO.PATHS[id] = [['vid.clipTest', { slot: 0 }], ['vid.clipPick', { slot: 0 }]]; });
 // (a channel's WORDS or CLIP values want it drawing that; the pulse's depth a pulse; a box's bars a box timed in bars)
@@ -400,26 +401,16 @@ function sequence(b) {
   const bar=Math.floor(step/16), first=bar-bar%8, k=vid.cueNow(s,step)[ch], q=cues[k];
   const linked=vid.linkedBars(s,ch,k);
   const active=q && /IN$/.test(q.do), here=active && q.bar===bar;
-  const edges=()=>vid.cues(M.song).filter(e=>e.ch===ch && e.bar>q.bar && e.do!=='WORDS');
-  const [end,limit]=active?edges():[];
-  if (!active || q.bar===999) K.label('lo.seq.which',b.x+b.w-74,b.y-15,72,'LAYER '+(ch+1),'ink','small','center');
-  // Moving the next edge trims this clip. Re-find it after every edit
-  // because it can cross another layer or a text change in the sorted list.
-  if (active && q.bar<999) {
-    const length=end?end.bar-q.bar:0;
-    LO.num('lo.seq.length',b.x+b.w-74,b.y-28,72,26,{
-      label:'LEN',pixelsPerStep:8,min:1,max:(limit?limit.bar-1:999)-q.bar,cmd:end?'vid.cueBar':'vid.cueAdd',
-      disabled:!end && !C.can('vid.cueAdd',{}),tip:'Length in bars. Drag the cut shared with the next clip or tap to type.',
-      get:()=>length,fmt:v=>end?String(v):'OPEN',
-      set:v=>{
-        const next=edges()[0], value=q.bar+v;
-        if (next?.bar===value) return;
-        const merge=K.drag?'seq.trim:'+K.drag.t0:null;
-        if (next) C.exec('vid.cueBar',{k:vid.cues(M.song).indexOf(next),value},{merge});
-        else C.exec('vid.cueAdd',{bar:value,ch,do:'CUT OUT'},{merge});
-        if (value<=bar) C.exec('vid.scrub',{step:q.bar*16});
-      }});
-  }
+  const length=vid.clipLength(s,k), end=cues[length?.next??-1];
+  if (!length) K.label('lo.seq.which',b.x+b.w-74,b.y-15,72,'LAYER '+(ch+1),'ink','small','center');
+  else LO.num('lo.seq.length',b.x+b.w-74,b.y-28,72,26,{
+    cmd:'vid.clipLength',args:{k},label:'LEN',pixelsPerStep:8,min:1,max:length.max,
+    disabled:!C.can('vid.clipLength',{k}),tip:'Length in bars. Drag the shared cut or tap to type.',
+    get:()=>length.bars,fmt:v=>v?String(v):'OPEN',
+    set:value=>{
+      C.exec('vid.clipLength',{k,value},{merge:K.drag?'seq.trim:'+K.drag.t0:null});
+      if (q.bar+value<=bar) C.exec('vid.scrub',{step:q.bar*16});
+    }});
   const tall=b.h>=210, pw=tall?b.w:Math.min(b.w-182,Math.floor((b.h-30)*1.6));
   const ph=tall?Math.min(b.h-114,Math.floor(pw*vid.H/vid.W)):b.h-30;
   picture(b.x,b.y,pw,ph);

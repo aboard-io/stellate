@@ -189,8 +189,8 @@
     {
       "name": "TRIM A CLIP",
       "where": "the SEQUENCE view",
-      "text": "Turn on MUSIC to line up a cut with a beat. Drag a dotted end to trim a clip by whole bars. Pull the amber tab to mix the two pictures. Choose ZOOM for a closer view or FIT for the whole sequence. Drag the ruler to inspect the change. Smear and Stutter pause while you scrub. Press Play beside the ruler to hear the bar or X to leave the preview.",
-      "cmds": ["vid.showMusic", "vid.scrub", "vid.timeMenu", "vid.timeZoom"]
+      "text": "Select a clip. BAR shows where it starts. Type 2 in LEN and the next cut moves two bars from the start. OPEN means the picture plays on. Give it a length to add a cut out. A wipe starts at the new cut and keeps its length in beats. Drag a dotted end to trim by eye or drag LEN for one bar at a time. Turn on MUSIC to see how the cut lines up with the notes.",
+      "cmds": ["vid.clipLength", "vid.showMusic", "vid.scrub", "vid.timeMenu", "vid.timeZoom"]
     },
     {
       "name": "CLIP ART",

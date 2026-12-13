@@ -628,6 +628,41 @@ module.exports = (H, assert) => {
       C.exec('vid.scrub',{step:1}); assert(!vid.loopPreview(),'a seek cancels the render');
     } finally { vid.stopPreview();V.setSong(start);H.U.vid=old; Object.assign(paint.ui(),settings);H.frames(2); }
   };
+  T['timeline: type clip length, move a shared wipe across captions and keep the entrance selected'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, doc=window.S88Doc;
+    try {
+      await C.exec('song.init',{},{confirmed:true}); H.page('vid');
+      C.exec('vid.view',{value:11});
+      C.exec('vid.cueAdd',{ch:0,bar:1,do:'CUT IN'});
+      C.exec('vid.cueWords',{ch:0,bar:3,value:'HERE'});
+      C.exec('vid.cueAdd',{ch:1,bar:4,do:'CUT IN'});
+      C.exec('vid.findClip',{ch:0,k:0}); H.frames(2);
+      const before=V.clone(M.song);
+      assert.strictEqual(H.hit('vid.tl.bar').get(),2);
+      assert.strictEqual(H.hit('vid.tl.length').get(),0);
+      H.hit('vid.tl.length').set(5); H.frames(2);
+      assert.strictEqual(vid.ui().cue,0);
+      assert.strictEqual(vid.cues(M.song)[3].bar,6);
+      assert.strictEqual(vid.cues(M.song)[3].do,'CUT OUT');
+      doc.undo(); assert.deepStrictEqual(M.song,before);
+      C.exec('vid.cueAdd',{ch:0,bar:6,do:'WIPE IN',wipe:3});
+      C.exec('vid.join',{k:3,value:2,beats:6});
+      C.exec('vid.cueAdd',{ch:0,bar:9,do:'CUT OUT'});
+      C.exec('vid.findClip',{ch:0,k:0}); H.frames(2);
+      assert.strictEqual(H.hit('vid.tl.length').max,7);
+      assert(!C.can('vid.clipLength',{k:0,value:8}));
+      const original=V.clone(M.song), wipe=vid.cues(M.song)[3];
+      const r=await window.S88Spl.run('vid.clipLength k=0 value=1',window.S88App.splHost);
+      assert(r.ok,r.error);
+      assert.deepStrictEqual(vid.cues(M.song)[1],{...wipe,bar:2});
+      assert.deepStrictEqual(vid.cues(M.song).slice(2,4),original.video.cues.slice(1,3));
+      assert(!C.can('vid.clipLength',{k:2,value:1}));
+      doc.undo(); assert.deepStrictEqual(M.song,original);
+      H.frames(2); H.hit('vid.tl.bar').set(6); H.frames(2);
+      assert.strictEqual(vid.ui().cue,2);
+      assert.strictEqual(H.hit('vid.tl.length').get(),1);
+    } finally { V.setSong(start); H.U.vid=ui; H.frames(2); }
+  };
   T['timeline: trim the visible wipe end, start and an uncut layer with one undo per drag'] = async () => {
     const start=V.clone(M.song), ui={...vid.ui()}, doc=window.S88Doc;
     try {

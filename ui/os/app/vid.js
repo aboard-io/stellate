@@ -345,6 +345,20 @@ const slotName = (/** @type {Song} */ s, /** @type {number} */ k) => { const c =
 const selects = (/** @type {CommandSpec[]} */ ds) => ds.map(d => d.args && d.args.ch && d.run && d.id !== 'vid.sel' ? Object.assign({}, d, { run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { vid.ui().sel = Host.clamp(a.ch | 0, 0, 3); return /** @type {NonNullable<CommandSpec['run']>} */ (d.run)(c, a); } }) : d);
 /** @template {object} [X={}] @param {string} id @param {CommandArgs} args @param {X} [extra] @returns {CommandBinding & X} */
 const bind = (id, args, extra) => Object.assign(C.bind(id, args), R[id] || {}, extra || /** @type {X} */ ({}));
+// The ruler starts at 1. Keep command and file positions zero-based.
+// Crossing another layer or a caption can move this cue in the sorted array.
+function barField(/** @type {number} */ k) {
+  const initial=k;
+  return {min:1,max:1000,pixelsPerStep:8,get:()=>1+(vid.cues(M.song)[k]?.bar??0),
+    set:(/** @type {number} */ n)=>{
+      const q=vid.cues(M.song)[k], value=n-1;
+      if (!q || value===q.bar) return;
+      const g=Host.gesture();
+      C.exec('vid.cueBar',{k,value},g?{merge:g+':vid.cueBar:'+initial}:{});
+      const moved=vid.cues(M.song).findIndex(e=>e.ch===q.ch && e.bar===value && e.do===q.do && e.wipe===q.wipe);
+      if (moved>=0) vid.ui().cue=k=moved;
+    }};
+}
 // ======================================================================= drawing
 const CHCOL = ['t0', 't2', 't4', 't6'];
 // what the page's drawing reads
@@ -428,6 +442,26 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id: 'vid.showMusic', args: {}, label: 'MUSIC', icon: 'pSong', tip: 'Show the instruments above the picture channels. Line up a cue with a musical entrance.',
     on: () => !!vid.ui().showMusic, gen: () => ({}), run: () => { const ui = vid.ui(); ui.showMusic = !ui.showMusic; } },
   { id: 'vid.sel', args: { ch: 'int' }, label: 'SELECT LAYER', noIcon: 'its strip', tip: (c, a) => 'Show the layer settings' + nth(a), on: (c, a) => vid.ui().sel === (a.ch | 0), gen: chGen, run: (c, a) => { vid.ui().sel = Host.clamp(a.ch | 0, 0, 3); } },
+  { id:'vid.clipLength',label:'CLIP LENGTH',noIcon:'a number',args:{k:'int',value:'int'},
+    tip:'Length in bars. Move the next cut or the start of a wipe. Open means the clip plays on.',
+    get:(c,a)=>vid.clipLength(c.s,a.k)?.bars??0,
+    when:(c,a)=>{
+      const len=vid.clipLength(c.s,a.k);
+      return !!len && (len.next>=0 || vid.cues(c.s).length<vid.MAX_CUES) &&
+        (a.value==null || (Number.isInteger(a.value) && a.value>=1 && a.value<=len.max));
+    },
+    whyNot:'Choose an entrance and leave at least one bar before the following cut.',
+    needs:c=>vid.cues(c.s).some(q=>/IN$/.test(q.do) && q.bar<999) ? null : ['vid.cueAdd',{ch:0,bar:0,do:'CUT IN'}],
+    gen:c=>{
+      const k=vid.cues(c.s).findIndex(q=>/IN$/.test(q.do) && q.bar<999);
+      return k<0 ? null : {k,value:1};
+    },
+    run:(c,a)=>{
+      const len=vid.clipLength(c.s,a.k), q=vid.cues(c.s)[a.k];
+      if (!len || len.bars===a.value) return [];
+      const bar=q.bar+a.value;
+      return len.next<0 ? vid.cueAddOps(c.s,{bar,ch:q.ch,do:'CUT OUT'}) : vid.cueSetOps(c.s,len.next,'bar',bar);
+    } },
   { id:'vid.join',label:'SPLICE',icon:'filmMotion',args:{k:'int',value:'int',beats:'int?'},
     tip:'Cut, dissolve or wipe from the previous scene on this layer',
     opts:()=>['CUT','DISSOLVE','WIPE'],gen:cueGen(()=>({value:1})),
@@ -725,5 +759,5 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     gen: (c, r) => { const l = vid.pixDesigns(c.s, 'WIPE'); return l.length ? { ch: rnd(r, 4), value: rnd(r, l.length + 1) } : null; },
     run: (c, a) => { const l = vid.pixDesigns(c.s, 'WIPE'), e = (a.value | 0) > 0 ? l[Math.min(l.length, a.value | 0) - 1] : null; return vid.ops(c.s, a.ch | 0, 'wprog', e ? e[0] : -1); } },
 ])));
-A.vidParts = { vid, rnd, CH, NV, chGen, nth, flip, choice, cueGen, cueChoice, NUMS, SLOTS, clipText, libText, slotName, selects, bind, CHCOL };
+A.vidParts = { vid, barField, rnd, CH, NV, chGen, nth, flip, choice, cueGen, cueChoice, NUMS, SLOTS, clipText, libText, slotName, selects, bind, CHCOL };
 })();

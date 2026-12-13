@@ -10,7 +10,7 @@
 'use strict';
 const Host = window.S88Host;
 const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, C = window.S88C, U = V.U;
-const { vid, rnd, CH, NV, chGen, nth, flip, choice, cueGen, cueChoice, NUMS, SLOTS, clipText, libText, slotName, selects, bind, CHCOL } = window.S88App.vidParts; // (os/app/vid.js)
+const { vid, barField, rnd, CH, NV, chGen, nth, flip, choice, cueGen, cueChoice, NUMS, SLOTS, clipText, libText, slotName, selects, bind, CHCOL } = window.S88App.vidParts; // (os/app/vid.js)
 // Both displays open the installed program with the channel's own settings.
 V.backdropButton=generator=>{
   const name='scenes/'+(generator+1);
@@ -674,7 +674,11 @@ function cueStrip(x, y, w, h, s) {
     return;
   }
   const cs = K.cols(x + 10, w - 20, ['1fr', '1fr', '1fr'], 6); let yy = y + 30;
-  K.field('vid.tl.bar', cs[0][0], yy, cs[0][1], 18, bind('vid.cueBar', { k }, { label: 'BAR', lw: 30, fmt: (/** @type {number} */ v) => String(v + 1) }));
+  const length=vid.clipLength(s,k), barWidth=length?Math.floor(cs[0][1]*0.47):cs[0][1];
+  K.field('vid.tl.bar',cs[0][0],yy,barWidth,18,bind('vid.cueBar',{k},{label:'BAR',lw:30,...barField(k)}));
+  if (length) K.field('vid.tl.length',cs[0][0]+barWidth+6,yy,cs[0][1]-barWidth-6,18,
+    bind('vid.clipLength',{k},{label:'LEN',lw:30,pixelsPerStep:8,min:1,max:length.max,
+      disabled:!C.can('vid.clipLength',{k}),fmt:(/** @type {number} */ v)=>v?String(v):'OPEN'}));
   K.pick('vid.tl.ch', cs[1][0], yy, cs[1][1], 18, bind('vid.cueCh', { k }, { label: 'LAYER', lw: 40, opts: ['1', '2', '3', '4'] }));
   const limit=vid.joinLimit(s,q);
   if (limit && (q.join || q.do==='CUT IN')) K.pick('vid.tl.splice',cs[2][0],yy,cs[2][1],18,
@@ -1078,7 +1082,7 @@ function cues(x, y, w, h, s) {
   l.forEach((cue, k) => {
     const ry = hy + 10 + k * 22, cut = /^CUT/.test(cue.do), words = cue.do === 'WORDS';
     if (now[cue.ch & 3] === k || said[cue.ch & 3] === k) G.fill(x + 6, ry, 3, 18, CHCOL[cue.ch & 3]);
-    K.field('vid.cueBar' + k, cs[0][0], ry, cs[0][1], 18, bind('vid.cueBar', { k }, { label: null, fmt: (/** @type {number} */ v) => String(v + 1) }));
+    K.field('vid.cueBar' + k, cs[0][0], ry, cs[0][1], 18, bind('vid.cueBar', { k }, { label: null, ...barField(k) }));
     K.pick('vid.cueCh' + k, cs[1][0], ry, cs[1][1], 18, bind('vid.cueCh', { k }, { label: null, opts: ['1', '2', '3', '4'] }));
     K.pick('vid.cueDo' + k, cs[2][0], ry, cs[2][1], 18, bind('vid.cueDo', { k }, { label: null, opts: vid.CUE_DO }));
     // (a WORDS cue: its text where a wipe's name and beats are)

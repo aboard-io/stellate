@@ -460,6 +460,7 @@ interface SegOpts {
 interface TabItem { id?: string; cmd?: string; args?: CommandArgs; label?: string; icon?: string | null; on?: boolean; w?: number; tip?: string; click?: () => void }
 interface TabsOpts { style?: 'page' | 'view'; col?: Colour; onCol?: Colour; run?: number; font?: FontName }
 interface FieldOpts extends CmdBound {
+  pixelsPerStep?: number;
   lw?: number; lc?: Colour; dim?: boolean;
   // get, set, min and max: the field needs them (C.bind gives them)
   get?: () => number; set?: (v: number) => void;

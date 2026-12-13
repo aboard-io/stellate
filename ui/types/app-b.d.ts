@@ -58,6 +58,7 @@ interface S88AppApi {
   /** an OSC's waves for a menu, by family */
   waveItems(k: number, op: Operator): MenuItem[]; // (sound.js)
   vidParts: {
+    barField(k:number):{min:number;max:number;pixelsPerStep:number;get:()=>number;set:(v:number)=>void};
     vid: VidApi; rnd(r: () => number, n: number): number; CH: number[]; NV: number; chGen(c: CommandCtx, r: () => number): CommandArgs; nth(a: CommandArgs): string;
     flip(id: string, key: string, label: string, icon: string, tip: string): CommandSpec;
     choice(id: string, key: string, label: string, list: string[], tip: string): CommandSpec;

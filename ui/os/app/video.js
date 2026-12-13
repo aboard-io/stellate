@@ -217,6 +217,19 @@ vid.showOps = (s,ch,previous) => {
   if (c.fader || c.mute || !vid.cues(s).some(q=>q.ch===ch && /IN$|^WORDS$/.test(q.do))) return [];
   return vid.ops(s,ch,'fader',255);
 };
+// Length ends where the next picture change starts. Captions have their own timing.
+vid.clipLength=(s,k)=>{
+  const cues=vid.cues(s), q=cues[k];
+  if (!q || !/IN$/.test(q.do) || q.bar>=999) return null;
+  let next=-1, last=999;
+  for (let i=k+1;i<cues.length;i++) {
+    const e=cues[i];
+    if (e.ch!==q.ch || e.do==='WORDS' || e.bar<=q.bar) continue;
+    if (next>=0) { last=e.bar-1; break; }
+    next=i;
+  }
+  return {next,bars:next<0?0:cues[next].bar-q.bar,max:last-q.bar};
+};
 vid.cueAddOps = (s, cue) => { if (vid.cues(s).length >= vid.MAX_CUES) return []; const q = Object.assign({ bar: 0, ch: 0, do: 'CUT IN', wipe: 0, beats: 4 }, cue); return vid.then(s, vid.setOps(s, ['cues'], vid.cues(s).concat([/** @type {VidCue} */ (q)]).sort(byTime)), t => vid.showOps(t, q.ch,s)); };  // (the schema fills in its edge)
 vid.cueDelOps = (s, k) => k < 0 || k >= vid.cues(s).length ? [] : vid.setOps(s, ['cues'], vid.cues(s).filter((c, j) => j !== k));
 vid.cueSetOps = (s, k, key, value) => {

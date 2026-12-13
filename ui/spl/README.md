@@ -551,6 +551,8 @@ Use `vid.saveVariation k=1` after changing a clip. It copies the artwork and sav
 
 ## Splice two scenes
 
+Try `vid.clipLength k=0 value=2` when the first cue brings a picture in. The clip runs for two bars before the next cut or wipe starts. The command moves that boundary on the same layer, leaving captions in place. If the clip plays on, it adds a cut out. The length must leave at least one bar for the next clip. Cue indices start at zero and can change when a cut moves past another cue.
+
 Place two scenes on the same layer. If their entrances are the first two events, try `vid.join k=1 value=1 beats=4`. The first picture dissolves into the second over one bar. Set `value=2` to use a wipe, then try `vid.cueWipe k=1 value=0` for a left wipe. Set `value=0` on `vid.join` to cut. The duration runs from 1 to 64 beats and stops at the next picture edit. The index `k` counts all events from zero, including titles.
 
 

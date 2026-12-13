@@ -191,6 +191,7 @@ interface VidApi {
   karaOps(s: Song, key: string, value: unknown): Op[];
   then(s: Song, ops: Op[], f: (s: Song) => Op[]): Op[];
   showOps(s: Song, ch: number, previous:Song): Op[];
+  clipLength(s:Song,k:number):{next:number;bars:number;max:number}|null;
   cueAddOps(s: Song, cue: Partial<VidCue>): Op[];
   cueDelOps(s: Song, k: number): Op[];
   cueSetOps(s: Song, k: number, key: string, value: unknown): Op[];

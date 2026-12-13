@@ -31,6 +31,7 @@
 ## Scenes, teaching tools and Loss Studio
 
 - [x] Open touch Video on Sequence. Place Paint, Motion and 3D scenes by layer and bar, preview splices on the ruler and trim by dragging or typing a length. Preserve titles and undo across a shared cut.
+- [x] Type or drag LEN in Sequence on desktop and touch. Use the same `vid.clipLength` command from SPL. Keep captions and wipe settings intact when a cut moves.
 - [x] Open Video on Sequence. Choose a scene on each layer, zoom and drag visible handles to trim a span. Check that wipes and titles survive the edit.
 - [x] Splice scenes on one layer with Scene at Bar. Move the shared cut, keep wipe settings and titles, then reopen and check the sequence.
 - [x] Label pie, bar, line and area charts on the video chip. Compare the preview and WebAssembly frame pixel for pixel.

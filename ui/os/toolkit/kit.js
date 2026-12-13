@@ -416,11 +416,11 @@ K.field = (id, x, y, w, h, /** @type {Bound<FieldOpts, 'get' | 'set' | 'min' | '
       const g = /** @type {KitDrag} */ (K.drag); if (g.v0 === undefined) return;
       if (!g.live) { if (Math.abs(my - g.y0) < K.FIELD_DEAD) return; g.live = true; } // (the dead zone: a click does not move it; past it, from the press)
       if (K.mouse.shift !== g.sh) { g.sh = K.mouse.shift; g.ay = my; g.v0 = o.get(); } // (shift down or up: on from here)
-      const dy = /** @type {number} */ (g.ay) - my, per = Math.max(step, range / 160) * (g.sh ? 0.2 : 1), k = Math.floor(Math.abs(dy) * per / step + 1e-9);
+      const dy = /** @type {number} */ (g.ay) - my, per = (o.pixelsPerStep ? step/o.pixelsPerStep : Math.max(step, range / 160)) * (g.sh ? 0.2 : 1), k = Math.floor(Math.abs(dy) * per / step + 1e-9);
       set(g.v0 + Math.sign(dy) * k * step);
     },
     click: (mx, my, g) => { if (g && (g.moved || g.live)) return; if (mx >= bx) typeIt(); },
-    wheel: (dd, sh) => set(o.get() + dd * step * (sh ? 1 : Math.max(1, Math.round(range / step / 64)))),
+    wheel: (dd, sh) => set(o.get() + dd * step * (sh || o.pixelsPerStep ? 1 : Math.max(1, Math.round(range / step / 64)))),
     dbl: o.def !== undefined ? () => { if (K.edit && K.edit.id === id) K.cancelEdit(); set(/** @type {number} */ (o.def)); } : null, def: o.def, set, min: o.min, max: o.max, step, fmt: o.fmt }); // (the first click opened the editor: the second resets, and closes it)
   if (o.bare) return main;
   // the arrows: a triangle each, up over down; a press steps, held it repeats
