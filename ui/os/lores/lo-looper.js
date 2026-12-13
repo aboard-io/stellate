@@ -62,7 +62,7 @@ LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper',
       { row: [B('loop.monitor', {}, 'MONITOR', '', { col: 'amber', icon: null }), { num: 'loop.trim', label: 'TRIM', o: { min: -100, max: 100, fmt: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v } }] },
       { row: [0, 1, 2, 3].map(i => B('loop.pick', { k: i }, String(i + 1), '', { icon: null, col: 'select' })) },
       { head: 'LOOP ' + (k + 1) + ': ' + A.loopWord(l) + (l.steps ? ' · ' + A.loopLen(l) : '') },
-      { h: 10, draw: (x, y, w) => { G.well(x, y + 1, w, 8, 'well'); if (l.frames > 0) G.fill(x + 1, y + 2, Math.max(1, (w - 2) * Math.max(0, Math.min(1, l.pos))), 6, COL[l.state] || 'select');
+      { h: 10, draw: (x, y, w) => { G.well(x, y + 1, w, 8, 'well'); if (l.frames > 0) G.fill(x + 1, y + 2, Math.max(1, (w - 2) * Math.max(0, Math.min(1, A.loopProgress(k)))), 6, COL[l.state] || 'select');
         K.region(x, y, w, 10, { id: 'lo.lp.pos', tip: l.frames > 0 ? 'Where it plays' : 'Empty' }); } },
       { row: [B('loop.rec', a, 'REC', 'rec', { col: 'rec' }), B('loop.play', a, 'PLAY', 'play'), B('loop.dub', a, 'DUB', 'plus'), B('loop.stop', a, 'STOP', 'stop')] },
       { row: [B('loop.undo', a, 'UNDO', 'undo'), B('loop.redo', a, 'REDO', 'redo'), B('loop.clear', a, 'CLEAR', 'trash')] },

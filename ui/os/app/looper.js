@@ -74,6 +74,15 @@ function route(song,k,patch) {
   return O.set(['loss'],list);
 }
 const ready=(/** @type {number} */ k)=>!['REC','DUB','ARMED'].includes(A.loopOf(k).state);
+// The standalone studio can choose track timing before raising a send.
+// Keep an external input external unless the caller explicitly chooses tracks.
+const trackTiming=(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a)=>
+  a.k>=0 && a.k<N && ready(a.k) && (!!c.s.loss?.[a.k]?.on || a.tracks===1);
+A.loopProgress=k=>{
+  const l=A.loopOf(k);
+  const r=M.song.loss?.[k], steps=r?.on?r.length||16:r?.inputSteps;
+  return l.state==='REC' && steps?Math.min(1,l.frames/(M.stepSamples()*steps)):l.pos;
+};
 // The room chip uses 343 m/s. Dimensions on disk are centimetres.
 A.roomTimes=k=>{
   const r=M.song.loss?.[k];
@@ -158,9 +167,9 @@ C.defs('looper', [
       if (sends[a.k] && !c.s.loss?.[a.k]?.on) ops.push(route(c.s,a.k,{on:1}));
       return ops;
     }},
-  {id:'loss.grid',args:{k:'int'},label:'BEAT',noIcon:'a switch',writes:['loss'],tip:'Start on the next beat or the next bar',
-    when:(c,a)=>!!c.s.loss?.[a.k]?.on && ready(a.k),gen:gk,
-    run:(c,a)=>[route(c.s,a.k,{grid:c.s.loss?.[a.k]?.grid===4?16:4})]},
+  {id:'loss.grid',args:{k:'int',tracks:'int?'},label:'BEAT',noIcon:'a switch',writes:['loss'],tip:'Start on the next beat or the next bar',
+    when:(c,a)=>trackTiming(c,a),gen:gk,
+    run:(c,a)=>[route(c.s,a.k,{on:1,grid:c.s.loss?.[a.k]?.grid===4?16:4})]},
   {id:'loop.length',args:{k:'int',value:'int'},label:'STEPS',noIcon:'a number',writes:['loss'],
     tip:'Record 1 to 64 steps at song tempo. Set 0 for a free recording.',
     when:(c,a)=>a.k>=0 && a.k<N && !c.s.loss?.[a.k]?.on && ready(a.k) && Number.isInteger(a.value) && a.value>=0 && a.value<=64,
@@ -168,13 +177,13 @@ C.defs('looper', [
     get:(c,a)=>c.s.loss?.[a.k]?.inputSteps??0,range:{min:0,max:64,def:0,step:1},
     gen:(c,r)=>({...gk(c,r),value:rnd(r,65)}),
     run:(c,a)=>[route(c.s,a.k,{inputSteps:a.value})]},
-  {id:'loss.length',args:{k:'int',value:'int'},label:'STEPS',noIcon:'a number',writes:['loss'],
+  {id:'loss.length',args:{k:'int',value:'int',tracks:'int?'},label:'STEPS',noIcon:'a number',writes:['loss'],
     tip:'Record 1 to 64 sixteenth notes on the next capture. The start grid stays the same.',
-    when:(c,a)=>!!c.s.loss?.[a.k]?.on && ready(a.k) && Number.isInteger(a.value) && a.value>=1 && a.value<=64,
-    whyNot:(c,a)=>!c.s.loss?.[a.k]?.on?'Choose Tracks for this loop':!ready(a.k)?'Finish recording first':'Choose 1 to 64 steps',
+    when:(c,a)=>trackTiming(c,a) && Number.isInteger(a.value) && a.value>=1 && a.value<=64,
+    whyNot:(c,a)=>!c.s.loss?.[a.k]?.on && a.tracks!==1?'Choose Tracks for this loop':!ready(a.k)?'Finish recording first':'Choose 1 to 64 steps',
     get:(c,a)=>c.s.loss?.[a.k]?.length??16,range:{min:1,max:64,def:16,step:1},
     gen:(c,r)=>({...gk(c,r),value:1+rnd(r,64)}),
-    run:(c,a)=>[route(c.s,a.k,{length:a.value})]},
+    run:(c,a)=>[route(c.s,a.k,{on:1,length:a.value})]},
   {id:'loss.listen',args:{k:'int',key:'str'},label:(c,a)=>a.key.toUpperCase(),noIcon:'a switch',writes:['loss'],
     tip:(c,a)=>a.key==='monitor'?'Hear the incoming blend in place of the loop':a.key==='solo'?'Listen to just the soloed returns':'Mute this return and keep its clock running',
     when:(c,a)=>!!c.s.loss?.[a.k]?.on && ['monitor','solo','bypass'].includes(a.key),

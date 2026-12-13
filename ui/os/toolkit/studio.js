@@ -377,24 +377,39 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     }
     grid(bars.map(o=>({...o,help:o.tip,valueText:o.fmt(o.get())})),2,33);
   }
-  function lossMonitor(loop,route,machine,number,length,motion) {
-    const reel=machine.panel==='tape' && !motion, h=74;
+  function lossMonitor(loop,route,machine,number,length,motion,progress,peaks) {
+    const reel=machine.panel==='tape' && !motion, h=92;
+    const recording=loop.state==='REC', steps=loop.steps||route.length||16;
     G.well(5,y,W-10,h,'well');
     if (motion) K.lossWave(12,y+37,124,24,route,loop);
     else if (reel) K.tapeReels(6,y+31,134,25,loop,route?.speed||750);
     else {
       K.elide('deck.name',12,y+14,123,machine.title,'white','ui');
       K.elide('deck.time',12,y+32,123,length,'amber','small');
-      for (let i=0;i<16;i++) G.fill(12+i*8,y+48,6,12,i<loop.pos*16?'amber':i%4?'g4':'g7');
+      K.elide('deck.source',12,y+48,124,route.monitor?'Hearing input':route.bypass?'Muted':route.solo?'Solo':loop.frames?'Loop volume '+loop.level+'%':'Ready for input','g12','small');
     }
     const x=148;
-    K.elide('deck.state',x,y+13,161,'Loop '+number+' / '+(loop.generation?'Pass '+loop.generation:loop.frames?'Original':loop.state),'amber','ui');
+    K.elide('deck.state',x,y+13,161,'Loop '+number+' / '+(recording?'Recording':loop.generation?'Pass '+loop.generation:loop.frames?'Original':loop.state),'amber','ui');
     for (const [i,label] of ['Input','Copy'].entries()) {
       K.label('deck.meter'+i,x,y+32+i*15,36,label,'white','small');
       K.meter(x+38,y+28+i*15,119,7,(i?loop.copyPeak:loop.inputPeak)||0,{segs:24,unlit:'g4',pad:0});
     }
-    G.fill(x,y+59,157,6,'g4');
-    G.fill(x,y+59,Math.round(157*loop.pos),6,'amber');
+    // Beat marks line up with the original at any capture length.
+    const left=10, width=300, mid=y+74, played=Math.round(progress*width);
+    G.fill(left,mid-12,width,24,'g2');
+    for (let i=0;i<steps;i++) {
+      const px=left+Math.floor(i*width/steps);
+      G.fill(px,mid-12,1,i%4?4:24,i%16?'g5':'g8');
+    }
+    if (peaks) {
+      for (let i=0;i<width;i++) {
+        const hi=Math.round(peaks[i*2+1]*11),lo=Math.round(peaks[i*2]*11);
+        G.fill(left+i,mid-hi,1,1+hi-lo,i<played?'amber':'g12');
+      }
+    } else if (played) G.fill(left,mid-4,played,8,recording?'rec':'amber');
+    else K.elide('deck.ruler',left+6,mid,width-12,loop.state==='ARMED'?'Waiting for '+(route.grid===4?'beat':'bar'):
+      loop.frames?'Original waveform':(steps===1?'1 sixteenth':steps+' sixteenths')+'  /  '+(route.grid===4?'Start on beat':'Start on bar'),'white','small');
+    if (loop.frames) G.fill(left+Math.min(width-1,played),mid-12,1,24,'white');
     y+=h+4;
   }
   function duration(id,label,steps,options,set,disabled=false) {

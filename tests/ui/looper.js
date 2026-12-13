@@ -87,8 +87,15 @@ module.exports = (H, assert) => {
       assert.strictEqual(M.song.loss[0].inputSteps,32);
       H.engAudio(.05,0);
       await run('loop.rec',{k:0});
-      H.engAudio(31*15/bpm,0);
+      const take=H.engAudio(31*15/bpm,0);
       assert.strictEqual(L0().state,'REC');
+      // engAudio normally patches only the loop and leaves the UI clock at 104.
+      H.statusPatch.transport=take.transport;
+      try {
+        H.frames(1);
+        assert.equal(M.transport.bpm,bpm);
+        assert(Math.abs(A.loopProgress(0)-31/32)<.01);
+      } finally {delete H.statusPatch.transport;}
       H.engAudio(2*15/bpm,0);
       assert.strictEqual(L0().state,'PLAY');
       assert.strictEqual(L0().steps,32);
@@ -123,6 +130,10 @@ module.exports = (H, assert) => {
       H.page('looper'); H.frames(2); H.clickId('lp.loss'); H.frames(2);
       assert(U.looper.loss && H.hit('loss.send0.0'));
       lints('Loss Studio');
+      assert(!C.can('loss.length',{k:0,value:16}));
+      assert(!C.can('loss.grid',{k:0}));
+      assert(C.can('loss.length',{k:0,value:16,tracks:1}));
+      assert(C.can('loss.grid',{k:0,tracks:1}));
       for (const [k,t,value] of [[0,0,50],[1,0,25],[2,0,25],[2,1,25],[3,0,100],[3,0,0]]) {
         await run('loss.send',{t,k,value});
       }

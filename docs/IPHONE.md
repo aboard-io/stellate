@@ -85,8 +85,11 @@ bring the song you're editing. Opening the link directly starts in **Files**.
    other sends at zero to hear what happens to one part.
 2. Choose **On beat** or **On bar** for the start. Tap **Record / 1 bar** and
    choose a length from **1/16** to **4 bars**. For an uneven loop, drag
-   **Sixteenths** to an exact count. **Next** sets the next recording. Press **Play** at the top, then **Capture**.
-   The bar under the loop number shows its position.
+   **Sixteenths** to an exact count. **Next** sets the next recording.
+   Tap **Capture** to start playback and record. If the song is already
+   playing, capture waits for the beat or bar you chose. Red shows how
+   much you've recorded. The white line follows playback across the
+   original waveform. Tall ticks mark beats and short ticks mark sixteenths.
 3. Open **Machine** and change **Digital** to **Tape**. Tap **Solo loop**
    to hear just the recording. Under **Copy**, change **Freeze** to
    **Recopy**. Each pass through the deck becomes the input to the next.

@@ -41,7 +41,7 @@ K.tapeReels=(x,cy,display,radius,l,speed)=>{
     G.disc(cx,cy,radius,'g8'); G.disc(cx,cy,radius-2,'g2');
     G.disc(cx,cy,radius-5,'ink'); G.disc(cx,cy,radius-8,'g4');
     const turns=Math.max(1,Math.round(l.frames*speed/36000000));
-    const phase=l.pos*2*Math.PI*turns;
+    const phase=2*Math.PI*(l.state==='REC'?l.frames*speed/36000000:l.pos*turns);
     for(let j=0;j<3;j++){
       const angle=phase+j*2*Math.PI/3;
       const dx=Math.cos(angle), dy=Math.sin(angle);

@@ -437,7 +437,7 @@ interface S88AppApi {
   /** the machine's own scripts by kind (ui/spl/**), a name as its path, one opened into SCRIPT, the OPEN menu's items */
   roomTimes(k:number): {size:number;name:string;hz:string;delay:string}[];
   lossTiming(k:number): {turn:number; seconds:number; fps:number; frames:number};
-  lossMachine(k:number): {panel:string; title:string; button:string; colour:string; hint:string; detail:string};
+  lossMachine(k:number): {panel:string; title:string; button:string; colour:string; hint:string; detail:string; listenFor:string};
   lossOption(k:number,item:S88AppApi['lossPanels'][string][number],connect?:boolean):{
     min:number;max:number;step:number;def:number;get:()=>number;set:(i:number)=>void;fmt:(i:number)=>string;
   };
@@ -623,6 +623,7 @@ interface S88AppApi {
 }
 interface S88AppApi {
   /** THE LOOPER (os/app/looper.js, section 60): loop k as the engine says it */
+  loopProgress(k:number):number;
   loopOf(k: number): LoopState;
   /** a loop's state in a word ('PLAY', 'REC>PLAY': waiting for the bar) */
   loopWord(l: LoopState): string;

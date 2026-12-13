@@ -192,7 +192,7 @@ for (const path of programs) {
           const ids=['digital','tape','room','film','disc'];
           if (typeof machines?.[0]?.panel!=='string' || machines.length!==ids.length || ids.some((id,i)=>values[i]!==i || machines[i].panel!==id ||
               typeof machines[i].button!=='string' || machines[i].button.length>7 || (i>0 && !machines[i].button) ||
-              Object.entries({title:16,colour:24,hint:104,detail:104}).some(([field,max])=>{
+              Object.entries({title:16,colour:24,hint:104,detail:104,listenFor:104}).some(([field,max])=>{
                 const text=machines[i][field];
                 return typeof text!=='string' || !text || text.length>max;
               })))

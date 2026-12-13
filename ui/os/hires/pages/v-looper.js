@@ -52,7 +52,7 @@ function draw(r) {
     const px = cs[2][0], pw = cs[2][1]-98;
     duration('lp.length'+k,px+pw+4,ry,94,RH,k);
     G.well(px, ry + 3, pw, RH - 6, 'well');
-    if (l.frames > 0) G.fill(px + 1, ry + 4, Math.max(1, (pw - 2) * Math.max(0, Math.min(1, l.pos))), RH - 8, COL[l.state] || 'select');
+    if (l.frames > 0) G.fill(px + 1, ry + 4, Math.max(1, (pw - 2) * Math.max(0, Math.min(1, A.loopProgress(k)))), RH - 8, COL[l.state] || 'select');
     K.region(px, ry, pw, RH, { id: 'lp.pos' + k, tip: l.frames > 0 ? 'Where loop ' + (k + 1) + ' plays' : 'Loop ' + (k + 1) + ' is empty' });
     ACTS.forEach((id, i) => K.button('lp.' + id.slice(5) + k, cs[3 + i][0], ry, cs[3 + i][1], RH, { cmd: id, args: a, label: '', col: id === 'loop.reverse' ? 'select' : undefined }));
     const fy = ry + RH + 4;
@@ -126,7 +126,7 @@ function studio(b) {
     });
     K.meter(cx,foot+95,cw,3,on && !route?.bypass ? (route?.monitor?(l.inputPeak||0)*l.level/100:l.peak) : 0,{});
     G.well(cx,foot+126,cw,8,'well');
-    if (l.frames) G.fill(cx+1,foot+127,Math.max(1,(cw-2)*l.pos),6,COL[l.state]||'select');
+    if (l.frames) G.fill(cx+1,foot+127,Math.max(1,(cw-2)*A.loopProgress(k)),6,COL[l.state]||'select');
     K.elide('loss.gen'+k,cx,foot+149,54,l.passFull?'NO ROOM':'PASS '+(l.generation||0),'ink','small');
     K.button('loss.reset'+k,cx+cw-21,foot+139,21,18,{cmd:'loss.reset',args:a,label:''});
     K.meter(cx+56,foot+146,Math.max(1,cw-125),6,l.copyPeak||0,{});
