@@ -12,7 +12,7 @@
 'use strict';
 const Host = window.S88Host;
 const M = window.S88, G = window.S88G, K = window.S88K, L = window.S88L, V = window.S88V, U = V.U, C = window.S88C, Doc = window.S88Doc;
-const { ROLES, AMOUNTS, bandOf, aboutOf, select, amount, LENGTHS, bandMembers, bandLength, lastStep, COLS, yearOf, yearText, era, shownOf, names } = window.S88App.bandParts; // (os/app/band.js)
+const { ROLES, AMOUNTS, aboutOf, select, amount, LENGTHS, bandMembers, bandLength, lastStep, COLS, yearOf, yearText, era, shownOf, names } = window.S88App.bandParts; // (os/app/band.js)
 const { GS, genres, genreRec, famCol } = window.S88App.genreParts; // (os/app/genres.js)
 V.add({ key: 'band', name: 'COMPOSE', icon: 'pBand', tip: 'Make a song from a genre, or mix a genre into this one', draw });
 
@@ -91,10 +91,19 @@ function panel(x, y, w, h) {
     // what helps decide: where it is from, its tempo, key and scale, who plays
     K.elide('bd.fam', r.x, yy + 5, r.w, (g && g.family || '') + (rec.parent ? ' · FROM ' + String(rec.parent).toUpperCase() : '') + (g && yearOf(g) != null ? ' · ' + yearText(g) : '') + (g && g.place ? ' · ' + String(g.place).toUpperCase() : ''), 'g4', 'small');
     K.label('bd.meta', r.x, yy + 19, r.w, aboutOf(rec), 'ink');
-    const who = G.wrap(bandOf(rec).join(' · ') || 'DRUMS, BASS, KEYS, LEAD', r.w, 'small').slice(0, 2);
-    who.forEach((s, i) => K.elide('bd.who' + i, r.x, yy + 33 + i * 10, r.w, s, 'g3', 'small'));
+    const cast = window.S88App.band.lineup(rec), members = bandMembers();
+    yy += 31;
+    K.section(r.x, yy, r.w, 'PLAYERS'); yy += 12;
+    const cw = Math.floor((r.w - 6) / 2);
+    cast.players.forEach(({ name, sound, role }, i) => {
+      const x = r.x + (i % 2) * (cw + 6), y = yy + 7 + Math.floor(i / 2) * 15;
+      const on = members[role], badge = i < 4 ? name : name + ' / ' + ROLES[role];
+      G.fill(x, y - 4, 3, 8, on ? 't' + role : 'g9');
+      K.elide('bd.player' + i, x + 7, y, cw - 7, badge + '   ' + sound, on ? 'ink' : 'g7', 'small');
+    });
+    yy += Math.ceil(cast.players.length / 2) * 15 + 5;
+    if (cast.notice) { K.elide('bd.notice', r.x, yy + 5, r.w, cast.notice, 'g4', 'small'); yy += 13; }
   }
-  yy += 56;
   // NEW SONG: the seed, ANOTHER (the next seed's), the song
   K.section(r.x, yy, r.w, 'A NEW SONG IN THIS GENRE'); yy += 12;
   K.field('bd.seed', r.x, yy, 116, 22, { cmd: 'band.seed', label: 'SEED', get: () => U.band.seed, set: v => C.exec('band.seed', { value: v }), min: 1, max: 9999, def: 1, tip: C.tipOf('band.seed') });

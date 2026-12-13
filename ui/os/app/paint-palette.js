@@ -116,14 +116,15 @@ PT.readyPal = i => ready[i] || (ready[i] = [PT.defPal, PM.greys, () => PM.safePa
 PT.palOf = s => { const c = PT.clip(s, PT.ui().slot); return c ? c.pal : PT.readyPal(0); };
 PT.cyclesOf = s => { const c = PT.clip(s, PT.ui().slot); return (c && c.cycle) || []; };
 PT.CYCLES = 4;
+PT.rampCycle = (a, b) => ({ lo: Math.min(a, b), hi: Math.max(a, b), rate: 8, beat: 1, rev: 0, on: 1 });
 const blank = () => new Uint8Array(PT.FRAME_BYTES);
 const same = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.length === b.length && a.every((v, k) => (v | 0) === (b[k] | 0));
 // the ops that give the slot's picture the palette pal: one entry changed, that entry (['clips', slot, 'pal', k]);
 // more, the palette as one. An empty slot is made a picture first (one frame of colour 0, the palette a new picture
 // has), unless pal is that palette
-PT.palOps = (s, pal) => {
-  const slot = PT.ui().slot, c = PT.clip(s, slot);
-  if (!c) return same(pal, PT.readyPal(0)) || !PT.room(s) ? [] : vid.then(s, PT.putOps(s, slot, 0, blank()), t => PT.palOps(t, pal));
+PT.palOps = (s, pal, slot = PT.ui().slot) => {
+  const c = PT.clip(s, slot);
+  if (!c) return same(pal, PT.readyPal(0)) || !PT.room(s) ? [] : vid.then(s, PT.putOps(s, slot, 0, blank()), t => PT.palOps(t, pal, slot));
   const diff = []; for (let k = 0; k < pal.length; ++k) if ((c.pal[k] | 0) !== (pal[k] | 0)) diff.push(k);
   if (!diff.length) return [];
   return diff.length === 1 ? vid.setOps(s, ['clips', slot, 'pal', diff[0]], pal[diff[0]] | 0) : vid.setOps(s, ['clips', slot, 'pal'], pal.map(v => v | 0));
@@ -174,9 +175,22 @@ C.defs('vid', [
   { id: 'paint.colour', args: { k: 'int', value: 'int' }, label: 'SET A COLOUR', noIcon: 'a number', tip: 'One of the picture\'s 256 colours set to a 12-bit red, green and blue',
     when: can, whyNot: FULL, gen: (c, r) => ({ k: rnd(r, 256), value: rnd(r, 4096) }),
     run: (c, a) => { const pal = PT.palOf(c.s).slice(); pal[clamp(a.k | 0, 0, 255)] = clamp(a.value | 0, 0, 4095); return PT.palOps(c.s, pal); } },
-  { id: 'paint.spread', args: { from: 'int?', to: 'int?' }, label: 'SPREAD', icon: 'stairs', tip: 'A ramp from the drawing colour to the background over the colours between',
-    when: (c, a) => can(c) && Math.abs(byte(a.from, PT.ui().fg) - byte(a.to, PT.ui().bg)) >= 2, whyNot: c => !can(c) ? FULL : 'The drawing colour and the background must be two or more apart',
-    gen: (c, r) => ({ from: rnd(r, 256), to: rnd(r, 256) }), run: (c, a) => PT.palOps(c.s, PM.spread(PT.palOf(c.s), byte(a.from, PT.ui().fg), byte(a.to, PT.ui().bg))) },
+  { id: 'paint.rampPreview', args: { value: 'int' }, label: 'TRY A RAMP', noIcon: 'a choice',
+    tip: (c, a) => ['Show the original colours', 'Preview the gradient between the two colours', 'Preview the gradient moving eight places per beat'][a.value] || 'Preview a gradient',
+    on: (c, a) => (PT.cycleUi().ramp || 0) === a.value,
+    when: (c, a) => !a.value || (Math.abs(PT.ui().fg - PT.ui().bg) >= 2 && (a.value !== 2 || nCyc(c) < PT.CYCLES)),
+    whyNot: () => Math.abs(PT.ui().fg - PT.ui().bg) < 2 ? 'Choose two colours with room between them' : 'The picture already has four cycles',
+    gen: (c, r) => ({ value: rnd(r, 3) }), run: (c, a) => { const o = PT.cycleUi(); o.ramp = clamp(a.value | 0, 0, 2); o.preview = 0; } },
+  { id: 'paint.spread', args: { from: 'int?', to: 'int?', cycle: 'int?' }, label: 'SPREAD', icon: 'stairs', tip: (c, a) => a.cycle ? 'Keep the gradient and add its cycle to the picture' : 'Fill the colours between the drawing colour and background with a gradient',
+    when: (c, a) => can(c) && (!a.cycle || nCyc(c) < PT.CYCLES) && Math.abs(byte(a.from, PT.ui().fg) - byte(a.to, PT.ui().bg)) >= 2, whyNot: (c, a) => !can(c) ? FULL : a.cycle && nCyc(c) >= PT.CYCLES ? 'The picture already has four cycles' : 'The drawing colour and the background must be two or more apart',
+    gen: (c, r) => ({ from: rnd(r, 256), to: rnd(r, 256) }), run: (c, a) => {
+      const u = PT.ui(), from = byte(a.from, u.fg), to = byte(a.to, u.bg), o = PT.cycleUi();
+      const ops = PT.palOps(c.s, PM.spread(PT.palOf(c.s), from, to));
+      o.ramp = 0;
+      if (!a.cycle) return ops;
+      o.sel = nCyc(c);
+      return vid.then(c.s, ops, s => PT.cycleOps(s, PT.cyclesOf(s).concat(PT.rampCycle(from, to))));
+    } },
   { id: 'paint.copyColour', args: { from: 'int?', to: 'int?' }, label: 'COPY', icon: 'dup', tip: 'The drawing colour copied into the background colour\'s place',
     when: (c, a) => can(c) && byte(a.from, PT.ui().fg) !== byte(a.to, PT.ui().bg), whyNot: c => !can(c) ? FULL : 'The drawing colour and the background are the same one',
     gen: (c, r) => ({ from: rnd(r, 256), to: rnd(r, 256) }), run: (c, a) => { const pal = PT.palOf(c.s).slice(); pal[byte(a.to, PT.ui().bg)] = pal[byte(a.from, PT.ui().fg)] | 0; return PT.palOps(c.s, pal); } },

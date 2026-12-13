@@ -37,7 +37,8 @@
 // Patterns, scenes, perform
 //   queuePattern(t, p)                               from the next bar (now when stopped; over SONG: PATTERN from the bar)
 //   launchScene(id or index) -> bool                 song v3: the scene's patterns (its rests silent) from the next bar, then it loops
-//   locate(section index | {bar}) -> bool            the song from there (playing: from the next bar; stopped: from PLAY)
+//   locate(section index | {bar, preview?}) -> bool            the song from there (playing: from the next bar; stopped: from PLAY)
+//                                                    preview: optional SPL transition steps for this arrival only
 //   loopScene(on)                                    on: loop the scene playing (from the bar); off: back to the song, where it is
 //   motion(param, points, 'ONCE'|'LOOP'|'PINGPONG')  a perform gesture played in musical time (until motionStop); a point
 //                                                    is {t (steps), v} or [ms, v] (as captured: ms at the song's tempo)
@@ -125,7 +126,7 @@
 //                     notes, env}} | {error}       cards() -> {NAME: that}     gmProgram(t, p) -> bool (p 128: the drum kit)
 //   (a MIDI program change on a track's channel puts that program on it, the card in: the song comes back changed)
 // The library (plugin: ~/Music/STELLATE 88/; browser: IndexedDB)
-//   listSongs() -> [{name, modified, png}]   saveSong(name, pngBase64) -> bool   loadSong(name) -> pngBase64   deleteSong(name)
+//   listSongs() -> [{name, modified, png}]   saveSong(name, pngBase64) -> bool   createSong(name, pngBase64) -> bool (exclusive)   loadSong(name) -> pngBase64   deleteSong(name)
 //   listPresets(kind) -> [{name, modified, json}]   savePreset(kind, name, json) -> bool   deletePreset(kind, name)
 //   exportFile(name, base64, mime) -> path|name ('' if cancelled)   (a save dialog / a download)
 //   importFile(['png', 'wav', ...]) -> {name, base64} | null           (an open dialog / a file input)
@@ -164,7 +165,8 @@
 //       dB under the signal), latency (samples: the PDC's delay and the limiter's lookahead, as the host is told),
 //       pdc: {on, total (the delay the PDC adds now), tracks: [n], groups: [2] (each one's latency), rate} (samples; section 69),
 //       the MXA-88 desk (section 35): corr (the output's phase correlation, -1..+1), mid, side (dB), masterEq (the
-//       master EQ working), dyn: [n] (each strip's dynamics now, dB of reduction), groups: [{peak, dyn}] (the two
+//       master EQ working), userLevels: [[track, slot, program, input peak, output peak]] for running USER inserts,
+//       dyn: [n] (each strip's dynamics now, dB of reduction), groups: [{peak, dyn}] (the two
 //       GROUPs' meters), pads: [n][8] (each split pad strip's meter, 0 when it is not split) },
 //     remix: (the TRANSITION) { state 'IDLE'|'ARMED'|'RUNNING'|'ENDING', mode (the one sounding; AUTO's pick) | null, target,
 //       progress 0..1, transition (it ends with the scene), startIn (armed: sixteenths until it starts), left (sixteenths until it ends) } }
@@ -245,9 +247,13 @@ if (juce) {
     const done = calls.get(promiseId);
     if (done) { calls.delete(promiseId); done(result); }
   });
-  call = (cmd, ...args) => new Promise(resolve => {
+  call = (cmd, ...args) => new Promise((resolve, reject) => {
     const id = nextId++;
-    calls.set(id, resolve);
+    // Only JUCE wraps the score to avoid repeatedly escaping its JSON in the event.
+    calls.set(id, cmd === 'getSong' ? (/** @type {string} */ encoded) => {
+      try { resolve(new TextDecoder().decode(fromBase64(encoded))); }
+      catch (error) { reject(error); }
+    } : resolve);
     juce.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id });
   });
 } else call = /** @type {S88WebApi} */ (web).call; // (no JUCE: the web's, checked above)
@@ -318,15 +324,23 @@ const patchEdits = (a, b) => {
   };
   return walk(a, b, [], false) && out.length <= 64 ? out : null;
 };
+// A status queued before this edit still has the previous parameter values.
+let sentRevision = 0, receivedRevision = 0;
+/** @param {string} cmd @param {unknown} data */
+async function sendEdit(cmd, data) {
+  const revision = ++sentRevision;
+  try { return await call(cmd, data); }
+  finally { receivedRevision = Math.max(receivedRevision, revision); }
+}
 const sendSong = () => {
   commitTimer = null; lastCommit = performance.now();
   // a whole song in while it plays (COMPOSE's MIX IN, its UNDO): the engine takes it at the next bar, the place kept
   const atBar = M.replaceAtBar; M.replaceAtBar = false;
   const edits = atBar ? null : patchEdits(sent, M.song);
   if (edits && !edits.length) return;
-  if (edits) { Promise.resolve(call('setValues', edits)).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v; } return; }
+  if (edits) { sendEdit('setValues', edits).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v; } return; }
   const text = M.songForEngine();
-  call(atBar ? 'replaceSong' : 'setSong', text);
+  void sendEdit(atBar ? 'replaceSong' : 'setSong', text);
   sent = M.song && (M.song.v || 0) >= 3 ? JSON.parse(JSON.stringify(M.song)) : null;
 };
 // the next song sent goes in at the next bar while playing (replaceSong), not at once (setSong)
@@ -457,7 +471,7 @@ function onStatus(raw) {
   M.stutterOn = !!st.stutter;
   M.rec = st.resample ? { armed: st.resample === 1, on: st.resample === 2 } : null;
   if (st.tape) { M.tape.envelope = Float32Array.from(st.tape); M.tape.secs = st.tapeSecs || 0; M.tape.len = Math.round(M.tape.secs * M.sampleRate()); }
-  applyParams(st.params);
+  if (!commitTimer && sentRevision === receivedRevision) applyParams(st.params);
   if (songVersion >= 0 && st.songVersion !== songVersion) fetchSong('RECORDED').then(() => { M.onRecord && M.onRecord(); });
   songVersion = st.songVersion;
   if (st.cube) Object.assign(M.cubeJob, st.cube);

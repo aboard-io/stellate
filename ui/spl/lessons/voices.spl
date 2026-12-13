@@ -1,0 +1,38 @@
+# @study 40 Follow a violin and a cello as they move together and apart.
+# @listen J. S. Bach, Musical Offering, BWV 1079/6
+# @listen In this canon one player takes up the other’s line with its direction reversed.
+# @listen Listen for the answer in the Netherlands Bach Society performance by Shunske Sato and Marten Root.
+# @listen Our two lines start together. Try delaying the violin by one beat. What changes?
+use "lesson"
+use "music"
+lesson("TWO VOICES")
+
+step("An upward line")
+song.init
+song.name value="TWO VOICES"
+song.bpm value=76
+track.select t=2
+track.rename t=2 value="CELLO"
+preset.load for="patch" name="CELLO" t=2
+note.add notes=pulse([48, 50, 52, 53], 0, 4, 4, 84)
+say "Sing C, D, E, F with the cello. Trace its climb with one hand."
+
+step("Together")
+track.select t=3
+track.rename t=3 value="VIOLIN"
+preset.load for="patch" name="SOLO VIOLIN" t=3
+note.add notes=pulse([60, 62, 64, 65], 0, 4, 4, 78)
+say "The violin plays the same line one octave higher. Can you sing just the lower part?"
+say "The two lines keep the same distance. That is parallel motion."
+
+step("Opposite directions")
+pattern.clear
+note.add notes=pulse([64, 62, 60, 57], 0, 4, 4, 78)
+say "Follow the cello up with one hand and the violin down with the other. When are they closest?"
+say "The players move in opposite directions. Musicians call this contrary motion."
+
+step("One voice waits")
+note.edit i=2 l=8
+note.remove i=3
+say "The violin holds C as the cello rises from E to F. One part waits while the other moves. That is oblique motion."
+say "Choose SHOW. Write a violin line with a leap and a held note. Decide where the two players come closest."

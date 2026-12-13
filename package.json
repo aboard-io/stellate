@@ -4,7 +4,9 @@
   "description": "STELLATE 88's development tools only (the screen itself needs no build): TypeScript's checker for the JS (tsconfig.json, tools/check.sh)",
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/tsc_ui.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check"
+    "spl:index": "node tools/spl_catalog.mjs && node tools/spl_voices.mjs && node tools/spl_transitions.mjs",
+    "spl:check": "node tools/spl_catalog.mjs --check && node tools/spl_voices.mjs --check && node tools/spl_transitions.mjs --check",
+    "typecheck": "node tools/instructions.mjs && tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/tsc_ui.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check"
   },
   "devDependencies": {
     "typescript": "7.0.2"

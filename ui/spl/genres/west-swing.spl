@@ -1,4 +1,3 @@
-spl 2
 # WEST SWING, of the SWING family: 116 BPM, swung 62, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js west-swing
 use "genres"

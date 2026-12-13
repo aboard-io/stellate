@@ -1,0 +1,85 @@
+# THE STUDIOS' own words (ui/spl/studios/*.spl; docs/ROADMAP.md 1b): a studio's tool on a track, a recording played at
+# any speed from the keys and backwards, a knob of a tool moved along the pattern. use "studios"
+
+# a studio's tool NAME (THE STUDIOS, on DESIGN) opened as a design of the song's and played on track T as a USER
+# insert, its four knobs at KNOBS (0 to 100). Gives back the insert's place on the track (0 the first)
+def tool(t, name, knobs)
+  track.select t=t
+  design.studio name=name
+  design.use
+  let slot = len(song.tracks[t].inserts) - 1
+  for v in knobs as k
+    insert.param k=k slot=slot t=t value=v
+  end
+  return slot
+end
+
+# THE TAPE STUDIO's varispeed keyboard: track T plays the library's recording GROUP from the keys, a key a speed
+# (an octave down is half the speed: twice as long, as tape is), the filter open, the note let ring RING ms
+def recording(t, name, group, level, ring)
+  track.select t=t
+  track.mode v=0
+  track.rename t=t value=name
+  track.level t=t value=level
+  op.kind k=0 type="SAMPLE"
+  op.sample group=group k=0
+  op.value k=0 key="keytrack" value=1
+  op.value k=0 key="rrMode" value=0
+  env.value k=0 key="s" where="op" value=100
+  env.value k=0 key="r" where="op" value=ring
+  patch.value key="cut" value=127
+  patch.value key="res" value=0
+end
+
+# a card's keyboard NAME ("VARISPEED", "GRAINS") as track T's sound, playing the library's recording GROUP from the keys
+# (THE STUDIOS menu's KEYS: one pick, one undo step)
+def keyboard(t, name, group)
+  studio.keys name=name t=t group=group
+end
+
+# the recording on track T played backwards (ON 1) or forwards (0)
+def backwards(t, on)
+  track.select t=t
+  op.value k=0 key="rev" value=on
+end
+
+# the shown pattern, STEPS long, playing NOTES: each [step, key, length in steps, velocity]
+def score(name, steps, notes)
+  pattern.name value=name
+  pattern.len value=steps
+  let out = []
+  for n in notes
+    push(out, {s: n[0], n: n[1], l: n[2], v: n[3]})
+  end
+  note.add notes=out
+end
+
+# knob K (0 to 3) of the tool at SLOT on the shown track, moved along the shown pattern from A to B (0 to 100)
+def sweep(slot, k, a, b)
+  lane.add dst="INSERT " + (slot + 1) + " P" + (k + 1)
+  let j = len(song.tracks[here.track].patterns[here.pattern].lanes) - 1
+  let n = song.tracks[here.track].patterns[here.pattern].len
+  for s in range(n)
+    lane.set j=j s=s v=round((a + (b - a) * s / max(1, n - 1)) * 1.27)
+  end
+end
+
+# a lane moving DST (a lane's destination: "TABLE X" is an operator's X, a GRAINS' PLACE) along the shown pattern from
+# A to B (0 to 100)
+def glide(dst, a, b)
+  lane.add dst=dst
+  let j = len(song.tracks[here.track].patterns[here.pattern].lanes) - 1
+  let n = song.tracks[here.track].patterns[here.pattern].len
+  for s in range(n)
+    lane.set j=j s=s v=round((a + (b - a) * s / max(1, n - 1)) * 1.27)
+  end
+end
+
+# the song down to N tracks, one scene BARS long
+def stage(n, bars)
+  while len(song.tracks) > n
+    track.select t=len(song.tracks) - 1
+    track.remove
+  end
+  section.bars k=0 bars=bars
+end

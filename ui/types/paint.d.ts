@@ -52,9 +52,10 @@ interface S88DveApi {
 declare var S88Dve: S88DveApi;
 
 /** PAINT's screen state (U.paint) */
-interface PaintUi { slot: number; frame: number; tool: string; fg: number; bg: number; brush: number; mode: number; opt: Record<string, Record<string, any>>; zoom: number; zx: number; zy: number; guides: number; key: number; panel: string }
+interface PaintUi { focus?: boolean; onion?: boolean; stencil?: number[]; slot: number; frame: number; tool: string; fg: number; bg: number; brush: number; mode: number; opt: Record<string, Record<string, any>>; zoom: number; zx: number; zy: number; guides: number; key: number; panel: string }
 /** what a tool is given */
-interface PaintCtx { fg: number; bg: number; brush: RasterBrush; mode: RasterMode; R: S88RasterApi; DV: S88DveApi; pal: number[]; opt: Record<string, any>; W: number; H: number; frame: number }
+interface PaintTrail { x?: number; y?: number; travel: number; stamps: number }
+interface PaintCtx { trail?: PaintTrail; sequence?: RasterBrush[]; fg: number; bg: number; brush: RasterBrush; mode: RasterMode; R: S88RasterApi; DV: S88DveApi; pal: number[]; opt: Record<string, any>; W: number; H: number; frame: number }
 /** a tool: free (a piece at a time as the pointer moves), shape (again from the frame as it was) or click (on the press) */
 interface PaintTool {
   key: string; name: string; icon: string; tip: string; order?: number; kind: 'free' | 'shape' | 'click'; cursor?: string;
@@ -79,6 +80,7 @@ interface PaintOverlay { key: string; on(): boolean; draw(v: PaintView): void }
 interface PaintApi {
   W: number; H: number; FRAME_BYTES: number;
   ui(): PaintUi;
+  beatLabels: string[];
   defPal(): number[];
   clip(s: Song, slot: number): VidClip | null;
   frameOf(s: Song, slot: number, k: number): Uint8Array | null;
@@ -89,7 +91,8 @@ interface PaintApi {
   BRUSHES: [string, number, number][];
   builtin(i: number): RasterBrush;
   custom: RasterBrush | null;
-  setCustom(br: RasterBrush | null): void;
+  brushFrames: RasterBrush[];
+  setCustom(br: RasterBrush | null, frames?: RasterBrush[]): void;
   brush(): RasterBrush;
   MODES: string[];
   modeName(): string;
@@ -97,8 +100,9 @@ interface PaintApi {
   tool(t: PaintTool): PaintTool;
   toolOf(key: string): PaintTool | null;
   optsOf(key: string): Record<string, number>;
-  palShown(c: VidClip): number[];
+  palShown(c: Pick<VidClip, 'pal' | 'cycle'>): number[];
   ctx(s: Song, a?: CommandArgs): PaintCtx;
+  protect(base: Uint8Array | null, pixels: Uint8Array): void;
   strokeOn(s: Song, a: CommandArgs): Uint8Array | null;
   panels: PaintPanelSpec[];
   panel(p: PaintPanelSpec): PaintPanelSpec;
@@ -118,7 +122,8 @@ interface S88ScreenApi {
 /** the screen's pieces LO-RES's PAINT rows draw too (v-paint-*.js) */
 interface S88ScreenApi {
   /** MOVE's PLAY: the frame shown turned on by the clock while it plays */
-  paintMovePlay?(): void;
+  paintFilmstrip?(x: number, y: number, w: number, h: number): void;
+  paintFrames?(x: number, y: number, w: number, h: number): void;
   /** a run of the palette, entries lo to hi, as a strip of its colours */
   paintStrip?(pal: number[], lo: number, hi: number, x: number, y: number, w: number, h: number): void;
   /** the brush's pixels as a picture in the picture's colours */

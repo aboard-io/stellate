@@ -1,9 +1,9 @@
 {
   "key": "notes",
   "title": "NOTES",
-  "lead": "NOTES is where you write a pattern: its notes, its drum hits or its steps, and the lanes under them.",
+  "lead": "A pattern holds the notes for one track. Change a note here and listen for it each time the pattern returns.",
   "about": [
-    "A pattern is a short loop of steps that belongs to one track. A track holds up to 16 patterns, and NOTES shows the one picked on the track picked. Its patterns sit along the top of the page, so you can move between them while you write.",
+    "Open a pattern with EDIT NOTES in ARRANGE and it stays on screen as the song moves on. Open USES and pick the row marked BACK TO. The other rows show where else it plays. USE IN shares the notes with another section. COPY NOTES FOR gives one section its own version.",
     "The middle of the page changes with the track. A track of notes shows the ROLL: the pattern's notes as bars, higher is higher in pitch, longer is longer. A drum track shows the DRUM GRID, a row a pad. A MONO track can also show STEPS, the acid way: a note, a gate, a tie, a slide and an accent on every step.",
     "Under the notes are the lanes. The first is VELOCITY, how hard each note is struck. Every other lane holds a value per step for any setting of the machine, so a filter can open and close in time with the notes.",
     "Above the notes is the chain of MANGLES: generators that write notes as the pattern plays, and rewriters that change the notes going past. A singing track has WORDS there too, and its syllables sit over its notes."
@@ -12,8 +12,8 @@
     {
       "name": "THE PATTERNS",
       "where": "along the top, beside the page's name",
-      "text": "A button for each pattern of the track, in the track's colour; the one lit is the one you see. Click one to edit it; while the machine plays, it starts from the next bar. The small buttons at the right make a new pattern, duplicate this one, delete it, or clear it. GROOVES loads a groove preset or keeps this pattern as one; its menu also opens THE LIBRARY and keeps the pattern there.",
-      "cmds": ["pattern.launch", "pattern.new", "pattern.dup", "pattern.delete", "pattern.clear", "menu.groove", "groove.save", "library.open", "library.keep"]
+      "text": "The arrow beside USES lists every pattern on this track, up to 64. Pick one to edit. During playback it starts on the next bar. On the small display, open Pattern and tap Uses or Place. The buttons on the right start, duplicate, delete or clear a pattern. Grooves opens the library and saves a groove.",
+      "cmds": ["menu.patterns", "menu.places", "pattern.launch", "pattern.new", "pattern.dup", "pattern.delete", "pattern.clear", "menu.groove", "groove.save", "library.open", "library.keep"]
     },
     {
       "name": "THE TRACK'S FEEL",
@@ -32,6 +32,12 @@
       "where": "the second row, at the left, on a singing track",
       "text": "The WORDS menu opens the LYRIC box, speaks the pattern's words once with SAY IT, sets the LANGUAGE (English, church Latin or Japanese), and lets this track sing another track's words. With a word picked, the row shows how it is sung, how EARLY its consonants start, and SAY IT AS, to change how the word sounds everywhere in the song.",
       "cmds": ["menu.words", "words.open", "words.set", "voice.say", "track.lang", "track.wordsFrom", "words.pick", "note.lead", "menu.pron", "words.pron", "words.unpron"]
+    },
+    {
+      "name": "SPL",
+      "where": "Beside NOTES or in the view menu on the small display",
+      "text": "Select a note with space after it. Open SPL and choose Ripple. The switches keep the original and add echoes. Turn off the first switch. Can you still hear where the beat began? Compare Original and Hear the ripples. Keep the ripples writes the change. Close the panel to leave the notes alone.",
+      "cmds": ["spl.panel", "spl.tool", "spl.control", "spl.action"]
     },
     {
       "name": "THE MANGLES",
@@ -54,31 +60,31 @@
     {
       "name": "THE DRUM GRID",
       "where": "the middle of the page, on a drum track",
-      "text": "A row for each pad, its name at the left with its mute and solo. Click a square to add or remove a hit; shift-click to accent it; drag a hit up or down for its velocity. The ACCENT row underneath accents every hit on a step. Click a pad's name to hear it, double-click to edit its sound on SOUND.",
+      "text": "Click a square to add or remove a hit. Drag it up or down to change its strength. Shift-click to accent one hit, or click the ACCENT row to bring out every pad on that step. On touch, tap HIT and choose ACCENT or ACCENT ALL. Try both on a step where two pads play together. Listen for which sound comes forward. Click a pad name to hear it or double-click to edit its sound.",
       "cmds": ["drum.hit", "drum.accent", "drum.velocity", "drum.accentStep", "drum.pad", "drum.sound"]
     },
     {
       "name": "THE STEPS",
       "where": "the middle of the page, on a MONO track in STEPS view",
-      "text": "The STEPS view. Drag a step's note up or down to set its pitch. The rows underneath are GATE (play or rest), TIE (hold into the next step), SLIDE (glide into the note from the one before) and ACCENT (louder, with a snappier filter): click a step in a row to turn it on or off.",
+      "text": "Drag a note up or down to change pitch. GATE turns a step on or off. Try TIE to hold one note into the next step. Try SLIDE on the next note to hear the pitch glide into it. ACCENT gives the attack more bite. On touch, choose TIE, SLIDE or ACCENT at the top, then tap the row below the notes. Steps remembers this choice separately from the drum grid.",
       "cmds": ["step.pitch", "step.gate", "step.tie", "step.slide", "step.accent"]
     },
     {
       "name": "THE SUB CHAIN",
       "where": "the strip under the notes, when the pattern has a SUB",
-      "text": "A SUB is a box over part of the pattern whose notes change each time the pattern loops. The strip shows a button for each SUB, then the picked SUB's variants in the order they play, each as wide as its REPEATS. Click a variant to see and edit its notes; drag it to move it in the chain. The buttons add, duplicate or delete a variant; PLAIN NOTES turns the SUB back into notes.",
+      "text": "A SUB lets part of a pattern change each time it comes around. Numbers choose the box. Letters choose the variation you edit. A green bar shows which one is playing and fills up as it repeats. On touch, look for EDIT and PLAY. Drag a letter to change the order or use the arrows on touch. KEEP B ONLY leaves B as ordinary notes and removes the other variations.",
       "cmds": ["sub.pick", "sub.show", "sub.moveVar", "sub.rep", "sub.addVar", "sub.dupVar", "sub.delVar", "sub.dissolve"]
     },
     {
       "name": "VELOCITY AND THE LANES",
       "where": "the bottom of the page",
-      "text": "Tabs for VELOCITY, RELEASE VEL (how fast each key comes up) and each lane, then + LANE to add one that moves any setting. Draw the values with DRAW, or a straight line with LINE. A lane can play LOOP, ONCE or PING-PONG, be turned off, and move between its steps in a SHAPE (STEP, GLIDE, CURVE, RISE, FALL) by its INT. RAMP, SMOOTH, INVERT, RANDOMIZE, HUMANIZE and CLEAR reshape it.",
+      "text": "Velocity is how hard you strike a note. Release Vel is how fast you let go. Choose + Lane to move a setting over time. When the tabs fill up, open the numbered list to reach all 32 lanes. Draw values by hand or use Line. Choose Loop, Once or Ping-Pong. Shape sets how the value travels between steps. Intensity sets how much of that shape you hear.",
       "cmds": ["lane.tab", "menu.laneAdd", "lane.add", "menu.laneDst", "lane.dst", "lane.play", "lane.on", "lane.shape", "lane.intensity", "lane.tool", "lane.set", "lane.line", "lane.ramp", "lane.smooth", "lane.invert", "lane.randomize", "lane.humanize", "lane.clear", "lane.remove", "lane.zoom", "sel.velocity"]
     },
     {
       "name": "THE SELECTION",
       "where": "the right end of the lane tabs, while notes are selected",
-      "text": "Small buttons for what you can do to the selected notes: copy, cut, paste, duplicate, delete, flip upside down, play backwards, quantise to the steps, split in two and join. The keys work too: Cmd-A selects all, Esc lets the selection go, the arrows nudge it (with shift, an octave or a bar).",
+      "text": "Scissors cut. The bin deletes. Copy leaves the notes in place. Paste starts at the playhead during playback. When stopped, it starts after the selection, or at step 1 if nothing is selected. Duplicate repeats the phrase. Flip mirrors pitch. Backwards mirrors time. Quantise lines notes up with the grid. Split divides a note. Join connects touching notes of the same pitch.",
       "cmds": ["sel.copy", "sel.cut", "sel.paste", "sel.dup", "sel.delete", "sel.flip", "sel.reverse", "sel.quantize", "sel.split", "sel.join", "sel.all", "sel.none", "sel.nudge"]
     },
     {
@@ -89,6 +95,45 @@
     }
   ],
   "howto": [
+    {
+      "title": "Move the accent without moving the beat",
+      "steps": [
+        "Select some drum hits with a gap between them. In Notes, open SPL and choose Moving accents.",
+        "Compare Original and With accents. Every third attack gets a lift. The white marks show how hard you played each note.",
+        "Switch Count to Steps. A rest now counts too. Which hits lost their accent?",
+        "Move Skip by one. Listen again. Try a negative Strength to soften those hits.",
+        "Keep accents changes the notes. Accent alternate loops saves both versions in a SUB."
+      ]
+    },
+    {
+      "title": "Find the opening drums at the end of RIVER",
+      "steps": [
+        "Open RIVER and stop playback. In NOTES, choose DRUMS and the INTRO pattern.",
+        "Open 2 USES. Section 2 is INTRO B. Where do the same drums come back?",
+        "Choose section 19, OUTRO. Look across the tracks in ARRANGE. What else came back with the drums?",
+        "Return to NOTES. Choose 2 USES, then COPY NOTES FOR and OUTRO.",
+        "The copy now says 1 USE. You can change the ending and leave the opening alone. Undo to share the drums again."
+      ]
+    },
+    {
+      "title": "Bring a part back",
+      "steps": [
+        "In NOTES, choose a pattern you want to hear again. Open USES. A pattern outside the song says PLACE instead.",
+        "For four new bars, choose NEW SCENE. It takes the current pattern from every unmuted track. Undo to try a different entrance.",
+        "To use an existing section, choose USE IN. Look for REST to fill a gap. REPLACE swaps out the pattern in that section. The old pattern stays on the track.",
+        "Play across the entrance. Does the part arrive too soon? Undo and try a later section.",
+        "An edit to the notes follows the pattern everywhere. For a different ending, choose COPY NOTES FOR before editing."
+      ]
+    },
+    {
+      "title": "Keep one variation and change another",
+      "steps": [
+        "Open a SUB made with Drifting rhythm. Let B play three times. Choose A, then SOURCE.",
+        "Run the script and change Step shift. Pick just C in the comparison.",
+        "Listen to both versions. Does B still play three times before C moves?",
+        "Choose UPDATE SUB to keep the new C. Undo brings back the old one."
+      ]
+    },
     {
       "title": "Write a bass line",
       "steps": [
@@ -113,7 +158,7 @@
       "steps": [
         "Press SELECT (or S) and drag a box around the notes.",
         "Press Cmd-D, or the duplicate button, to put a copy right after them.",
-        "Use the arrow keys to nudge the copy; with shift, an octave or a bar."
+        "Nudge the copy with the arrow keys. Hold Shift to move an octave or a bar."
       ]
     },
     {
@@ -128,9 +173,11 @@
     {
       "title": "Vary part of a pattern each time round",
       "steps": [
-        "Press SUB (or B) and drag a box over the notes that should change.",
-        "In the strip under the notes, press + to add a variant, then draw its notes.",
-        "Set each variant's REPEATS: how many loops it plays before the next."
+        "Find a pattern you like. Choose SUB and draw a box around its last few notes. This ending is A.",
+        "Copy A with the two sheets button. On touch, open SUBS and tap Copy. You are now editing B.",
+        "Change one note in B. Loop the pattern. Can you hear the endings take turns?",
+        "Choose A and set Repeats to 3. Now B comes around only once every four loops.",
+        "Choose B and try Keep B Only. Undo brings back both endings."
       ]
     },
     {

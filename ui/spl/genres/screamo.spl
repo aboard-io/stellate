@@ -1,4 +1,3 @@
-spl 2
 # SCREAMO, of the PUNK family: 152 BPM, straight, 4/4, in G PHR.
 # Run from an empty machine: node tools/genres.js screamo
 use "genres"

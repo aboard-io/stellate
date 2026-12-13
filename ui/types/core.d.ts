@@ -69,7 +69,7 @@ interface S88DefsApi {
   trackDac(s: Song | null | undefined, tr: Track | null | undefined): string;
   HARMONY: string[]; VOICE_TYPES: string[]; FILTERS: string[]; FX_TYPES: string[];
   /** the filter library (section 50): [name, group, slots, shape label, tip]; its types as grouped options; a type's SHAPE label ('' for none) */
-  FILTER_LIB: [string, string, number, string, string][]; filterOpts(): MenuItem[]; filterShape(f: number): string;
+  FILTER_LIB: [string, string, number, string, string][]; filterOpts(): { label: string; group: string; tip: string }[]; filterShape(f: number): string;
   /** each effect's four parameters' labels */
   FX_PARAMS: Record<string, string[]>;
   ECHO_SYNC: string[]; SYNCED_FX: string[];
@@ -207,7 +207,8 @@ interface S88LibApi {
   remapMedia<S extends RawSong>(song: S, map: Record<number, number>): S;
   /** the user's own samples, with their indexes */
   userSamples(): [Sample, number][];
-  songPNG(): Promise<Uint8Array>;
+  saveSongCopy(): Promise<string>;
+  songPNG(name?: string): Promise<Uint8Array>;
   /** the song in PNG bytes, its own samples imported first; null when it carries none */
   songFromPNG(bytes: Uint8Array): Promise<RawSong | null>;
   /** a pattern's mangles baked here, when the engine cannot; null for no such pattern */
@@ -253,6 +254,7 @@ interface UiState {
   page: string; track: number; pad: number; op: number; oct: number;
   // NOTES: tool 0 DRAW, 1 SELECT, 2 SUB; sel indexes into the notes; band, lline, sband: boxes and lines dragged out
   roll: {
+    editCell?: { t: number; k: number; p: number; existing?: boolean };
     scroll: number; fscroll: number; fold: number; chord: number; view: number; tool: number; sel: number[]; selKey: string;
     /** the notes copied */
     clip: { notes: Note[]; span: number; drum: boolean } | null;
@@ -269,7 +271,7 @@ interface UiState {
     set: number; frame: number; tool: number; harm: number[]; view: number; rot: { yaw: number; pitch: number }; aim: boolean;
     page: number; fresh: boolean; layer: number; zNow: number;
   };
-  sample: { cat: string | null; sel: string | number | null; q: string; audition: string | null; last: number; chopBy: number };
+  sample: { loops: { start: number, end: number, score: number }[]; loopsOf: number; loopAt: number; cat: string | null; sel: string | number | null; q: string; audition: string | null; last: number; chopBy: number };
   /** AUDIO: the clip, the frames selected, the effect, GAIN, the recorder's in and out bars and count; drag: frames being swept */
   audio: { clip: number; sel: [number, number] | null; fx: number; gain: number; in: number; out: number; count: number; drag?: [number, number] | null; /** the splice's angle, ms (THE TAPE STUDIO) */ angle?: number };
   mix: {
@@ -277,7 +279,7 @@ interface UiState {
     /** SMART MIX's report, open */
     smart: { report: any[]; master: any; notes: any; stub: boolean; n: number } | null;
     /** the desk's (v-desk.js): pads open by track, the strip selected, A/B's two mixes */
-    pads: Record<number, boolean>; sel: { t?: number; pad?: number; g?: number } | null; ab: { cur: number; mixes: any[] } | null;
+    pads: Record<number, boolean>; sel: { t?: number; pad?: number; g?: number } | null; ab: { cur: number; other: DeskMix } | null;
   };
   perform: {
     held: Record<string, number>; targets: Record<string, number>; remix: RemixUi; record: number; play: number; hold: number;
@@ -327,7 +329,7 @@ interface UiState {
     sx: number; sy: number; vy: number; vyt?: number; page: number; scene: number; len: number; explain: number;
     tip: { text: string; id: string; h?: Region } | null; sheet: LoSheet | null; pad: number; oct: number; last: string;
     scr: Record<string, FingerScroll>; numpad: { title: string; s: string; h: LoValueHooks } | null; shift: number; sel: number;
-    alone: number; lane: number; fx: number; dtool?: number; filesTab?: number;
+    alone: number; lane: number; fx: number; dtool?: number; stepTool?: number; filesTab?: number;
   };
   // set by the pages when first used
   /** NOTES: the mangle selected on each operator's chain */
@@ -335,9 +337,9 @@ interface UiState {
   /** SOUND: each operator's card, 'SOUND' or 'MANGLE' */
   opTab?: Record<number, string>;
   /** VOICE: the operator shown wide, and on which track; the throat shown */
-  voiceWide?: number; voiceWideT?: number; voiceThroat?: number; voiceValues?: number;
+  voiceWide?: number; voiceWideT?: number; voiceThroat: number; voiceValues?: number;
   /** FM6 and FM4 (spec 70): the operator edited wide, on which track; the operator shown (1..6); MIDI in listened to */
-  fmWide?: number; fmWideT?: number; fmOp?: number; fmListen?: boolean; fmView?: number; fmCorner?: number; fmBank?: FmBank | null; fmSlot?: number;
+  fmWide?: number; fmWideT?: number; fmOp?: number; fmListen?: boolean; fmView?: number; fmCorner?: number; fmBank?: FmBank | null; fmSlot: number;
   /** the blocks' channel (ui/os/app/blocks.js) and the video page's (ui/os/app/video.js) */
   channel?: Record<string, any>;
   vid?: { sel: number; view: number; fam: number; page: number; cue: number; full: number; box: number; clip: number; lib: number;
@@ -346,7 +348,7 @@ interface UiState {
   /** PAINT (43.18, ui/os/app/paint.js) */
   paint?: PaintUi;
   /** HELP: the chapter, the command looked up, the page it came from; the tutorial under way and its step */
-  help: { ch: string; cmd: string; from: string; tut: string; step: number };
+  help: { ch: string; cmd: string; topic?: string; visit?: number; card?: string; from: string; tut: string; step: number };
 }
 
 /** what has scrolled where (the scroll lint, tests/ui/scroll.js) */
@@ -378,13 +380,13 @@ type TransportEvent =
   | { type: TransportSimpleEvent }
   | { type: 'LAUNCH_SCENE'; i: number; k?: number }
   | { type: 'SECTION'; k: number; i: number }
-  | { type: 'LOCATE'; bar: number }
+  | { type: 'LOCATE'; bar: number; preview?: SplTransition['steps'] }
   | { type: 'LAUNCH_PATTERN'; t: number; p: number };
 /** what the screen does for the chart: engine calls and song ops */
 type TransportEffect =
   | ['rec', boolean] | ['mode', 'SONG' | 'PATTERN'] | ['songFromLoop'] | ['play'] | ['stop'] | ['allOff'] | ['loopHere']
   | ['sceneNow'] | ['sceneNow', number] | ['locate', number] | ['song', number] | ['curScene', number] | ['scene', number]
-  | ['at', number] | ['songBar', number] | ['cur', number, number] | ['queue', number, number];
+  | ['at', number] | ['songBar', number, SplTransition['steps']?] | ['cur', number, number] | ['queue', number, number];
 interface S88TransportApi {
   STATES: TransportStateName[];
   EVENTS: (TransportSimpleEvent | 'LAUNCH_SCENE' | 'SECTION' | 'LOCATE' | 'LAUNCH_PATTERN')[];
@@ -633,19 +635,19 @@ declare var S88Drums: S88DrumsApi;
 
 // ======================================================================= micro.js: window.S88Micro, the DSP-88's microcode (section 49)
 /** a node of DESIGN's graph */
-interface MicroNode { id: string; type: string; x?: number; y?: number; p?: Record<string, number>; /** a FORMULA's (EXPR) formula */ f?: string; /** (49.6) a CONV's impulse: a sample's name */ ir?: string; /** a BLOCK's: the design inside it */ block?: { name: string; graph: MicroGraph } }
+interface MicroNode { slider?: [string,number,number]; id: string; type: string; x?: number; y?: number; p?: Record<string, number>; /** a FORMULA's (EXPR) formula */ f?: string; /** (49.6) a CONV's impulse: a sample's name */ ir?: string; /** a BLOCK's: the design inside it */ block?: { name: string; graph: MicroGraph } }
 /** (THE RACKS) a module's node: the module's name, and its sockets and settings shown on the faceplate, each by its name there */
 interface RackJackT { name: string; dir: 'in' | 'out'; node: string; port: number; kind: string; wired: boolean }
 interface RackModuleT { name: string; nodes: string[]; jacks: RackJackT[]; knobs: { name: string; node: string; param: string; value: number; min: number; max: number; def: number }[] }
 interface MicroNode { mod?: string; jin?: Record<string, string>; jout?: Record<string, string>; knobs?: Record<string, string> }
 /** a cable: from a node's output to another's input (a port's name or its place) */
 interface MicroWire { from: string; out: string | number; to: string; in: string | number }
-interface MicroGraph { name?: string; knobs?: string[]; defaults?: number[]; /** (a picture design) its palette, 0..8 */ pal?: number; nodes: MicroNode[]; wires: MicroWire[] }
+interface MicroGraph { controls?: Record<number, FaceControl>; name?: string; knobs?: string[]; defaults?: number[]; /** (a picture design) its palette, 0..8 */ pal?: number; black?: boolean; nodes: MicroNode[]; wires: MicroWire[] }
 /** a program as the engine reads it (src/stellate88/MicroProg.h), and what DESIGN keeps with it */
 interface MicroProg { mc: number; name: string; about?: string; knobs?: string[]; lines: number[]; init: number[]; code: (string | number)[][]; graph?: MicroGraph; cost?: number; error?: string; tool?: string; /** the SPL block it was written as, comments too (kept until it is edited) */ spl?: string;
   natives?: string[]; /** (spec 69) the delay it declares: ms, or lo..hi ms along knob k (0: P1) */ late?: number | { k: number, lo: number, hi: number }; /** (49.6) its spectra's sizes, its impulses [name, secs] */ frames?: number[]; irs?: [string, number][]; defaults?: number[]; ported?: string; /** (a voice design, 52) the print's gain, for LIVE */ gain?: number;
   /** (43.20) a picture design's program: its kind (GEN, FX, WIPE), palette and steps */
-  pix?: number; kind?: string; pal?: number; px?: number[][];
+  pix?: number; kind?: string; pal?: number; black?: boolean; px?: number[][];
   /** (49) a mangle design's program: its steps (its kind REW or GEN) */
   nm?: number[][];
   /** (49, VOICE DESIGN) a voice design's DSP-88 program, run over a cycle to print its wave (code stays empty) */
@@ -661,6 +663,7 @@ interface S88MicroApi {
   verify(p: Partial<MicroProg>, capacity?: number): { ok: boolean; cost: number; error: string; latency?: number };
   /** (spec 69) a program's declared delay, read as the engine reads it, and counted in samples at a rate */
   lateOf(p: any): { k: number; lo: number; hi: number; bad: boolean }; lateSamples(p: any, knobs: number[] | null, sr: number): number; LATE_MS: number;
+  instructionRows(p: Partial<MicroProg>): { address: string; op: string; args: string[]; nested: boolean; sources: number[] }[];
   listing(p: Partial<MicroProg>): string[];
   compile(g: MicroGraph, name?: string): { ok: boolean; error: string; prog: MicroProg | null; cost: number };
   /** a program loaded at a rate, run as the engine's mc::Machine runs it (p: its four knobs, 0..100) */
@@ -705,12 +708,18 @@ interface S88MicroFrameApi {
 declare var S88MicroFrame: S88MicroFrameApi;
 /** the VSE-88's pixel microcode in the core (ui/os/core/micro-pix.js, docs 43.20) */
 interface S88PixApi {
+  starts(p:MicroProg):Record<number,number>;
+  wipeVariants(src:string):string[];
+  schedule(p:Partial<MicroProg>,detail?:boolean):{cost:number;steps:{scope:string;sources:number[]}[]};
+  patch(args:Record<string,any>):MicroGraph;
+  literalArgs(args:Record<string,any>):Record<string,any>;
   OPS: [string, string][]; INS: string[]; KINDS: string[]; REGS: number; MAX: number; PALETTES: string[]; NODES: Record<string, MicroNodeType>;
   verify(p: Partial<MicroProg>, wipes?: number): { ok: boolean; cost: number; error: string };
   cost(p: Partial<MicroProg>): number; encode(p: Partial<MicroProg>): number[];
   run(p: Partial<MicroProg>, ctx: { t?: number; note?: number; speed?: number; seed?: number; k?: number[]; w?: number; h?: number; src?: (x: number, y: number) => number; wipe?: (id: number, x: number, y: number) => number }, x: number, y: number): number;
   listing(p: Partial<MicroProg>): string[];
   compile(g: MicroGraph, name?: string, kind?: string): { ok: boolean; error: string; prog: (MicroProg & { kind: string; px: number[][] }) | null; cost: number };
+  WIPE_OWN: Record<string, { graph: MicroGraph; about: string }>;
   FX_OWN: Record<string, { graph: MicroGraph; about: string }>; GEN_OWN: Record<string, { graph: MicroGraph; about: string }>;
 }
 declare var S88Pix: S88PixApi;
@@ -731,13 +740,23 @@ interface S88NoteApi {
 }
 declare var S88Note: S88NoteApi;
 /** SPL, the Stellate Programming Language (53): a host gives it the commands and the song */
-interface SplHost { song(): any; has(id: string): boolean; check(id: string, args: any): string[]; exec(id: string, args: any): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number }
+interface SplHost { suggest?(id: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; exec(id: string, args: any): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number }
 interface SplResult { ok: boolean; error?: string; line?: number; out: string[]; cmds: number; steps: number }
+interface SplTransition { mode:string; steps:{op:string; parts:number}[] }
+interface SplMetadata { title?: string; icon?: string; about?: string; author?: string; pad?: string; gallery?: string }
+type SplEditorMode = 'script' | 'design' | 'genre';
+type SplCommandCheck = (id: string, keys: string[]) => string | undefined;
+interface SplScope { block: string; names: string[]; funcs: string[]; words: string[]; knobs: string[]; imports: string[]; local: boolean }
 interface S88SplApi {
-  VERSION: number; MAX_STEPS: number; MAX_STEPS_LIVE: number; MAX_CMDS: number; MAX_LOOP: number; MAX_LEN: number; MAX_DEPTH: number; FUNCS: string[]; KEYWORDS: string[];
-  parse(src: string): { ok: boolean; prog?: any[]; defs?: Record<string, any>; uses?: string[]; error?: string; line?: number; version: number };
+  scope(above: string): SplScope;
+  nextIndent(line: string): string;
+  nearby(name: string, pool: string[]): string;
+  metadata(src: string, fail?: (reason:string)=>void): SplMetadata;
+  transition(p: ReturnType<S88SplApi['parse']>): SplTransition | null;
+  MAX_STEPS: number; MAX_STEPS_LIVE: number; MAX_CMDS: number; MAX_LOOP: number; MAX_LEN: number; MAX_DEPTH: number; FUNCS: string[]; KEYWORDS: string[];
+  parse(src: string, inspect?: SplCommandCheck): { ok: boolean; prog?: any[]; defs?: Record<string, any>; uses?: string[]; error?: string; line?: number };
   /** the IR (53.1): the parse, each node checked and typed (ty, cs, cmd, lets) */
-  ir(src: string): { ok: boolean; prog?: any[]; defs?: Record<string, any>; uses?: string[]; error?: string; line?: number; version: number };
+  ir(src: string): { ok: boolean; prog?: any[]; defs?: Record<string, any>; uses?: string[]; error?: string; line?: number };
   /** an expression of the IR in the numeric subset, the part a microcode back end can take */
   numeric(e: any): boolean;
   show(x: any): string;
@@ -747,7 +766,7 @@ interface S88SplApi {
   /** THE CONSOLE's: lines run one at a time, each keeping what the ones before it made */
   session(host: SplHost): { run(src: string): Promise<SplResult>; names(): string[]; funcs(): string[] };
   /** a block in a notation of its own (MANGLE NAME ... END): its reader, the lines into calls of a library's functions */
-  block(word: string, reader: { nests?: boolean, read(head: any[], lines: { line: number, text: string }[], line: number, text: string): { lib: string, calls: any[][] } }): void;
+  block(word: string, reader: { nests?: boolean, vocabulary?(makes: boolean): Pick<SplScope, "names" | "funcs" | "words">, read(head: any[], lines: { line: number, text: string }[], line: number, text: string): { lib: string, calls: any[][] } }): void;
   /** the names of SPL's functions of numbers */
   NUMS: string[];
 }
@@ -757,7 +776,13 @@ declare var S88Spl: S88SplApi;
 /** a mangle written in SPL (ui/os/core/spl-mangle.js, docs 55): a block of formulas read into MANGLER DESIGN's graph, and a graph written back as its block */
 interface S88MangleApi { READS: Record<string, string>; ENDS: string[]; FNS: Record<string, [string, number, number]>; read(name: string, makes: boolean, lines: { line: number, text: string }[], at: number): { name: string, about: string, makes: boolean, graph: MicroGraph }; calls(r: { name: string, about: string, makes: boolean, graph: MicroGraph }, spl?: string): any[][]; text(graph: MicroGraph, name: string, about?: string, defaults?: number[]): string[] }
 declare var S88Mangle: S88MangleApi;
-interface S88EffectRead { name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
-interface S88EffectApi { FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string): S88EffectRead;
+interface FaceControl {
+  start?: number;
+  group?: string; order?: number;
+  label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'switch'; low: number; high: number;
+}
+interface EffectFace { signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
+interface S88EffectRead { knobLines:number[]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
+interface S88EffectApi { panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string, alone?:boolean): S88EffectRead;
   reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number }): string }
 declare var S88Effect: S88EffectApi;

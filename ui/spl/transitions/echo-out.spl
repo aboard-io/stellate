@@ -1,0 +1,6 @@
+# @icon rx:ECHO OUT
+# @about Follow the last sound as its echoes fade into the next section.
+# @pad 10 t4 rx:ECHO OUT
+section.transition k=here.section mode="ECHO OUT" steps=[
+  {op: "ECHOOUT", parts: 1}
+]

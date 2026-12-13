@@ -1,0 +1,19 @@
+# @title Ribbon wipe
+# @pixel 9
+# @icon eqBands
+# @about Three slanted ribbons sweep together. Change 768 to 512 for two.
+
+design.tool value=4
+design.pixel name="RIBBONS" wipe=true nodes=[
+  ["x", "X", 30, 20],
+  ["y", "Y", 30, 100],
+  ["slant", "SHIFT", 150, 100, {"a": "y", "n": -1}],
+  ["lane", "ADD", 270, 20, {"a": "x", "b": "slant"}],
+  ["span", "MULT", 390, 20, {"a": "lane", "b": 768}],
+  ["w", "WIDTH", 390, 110],
+  ["steps", "DIV", 510, 20, {"a": "span", "b": "w"}],
+  ["edge", "MOD", 630, 20, {"a": "steps", "b": 256}],
+  ["out", "OUT", 750, 20, {"v": "edge"}]
+]
+vid.sel ch=0
+design.use

@@ -1,4 +1,3 @@
-spl 2
 # K-POP, a family of its own: 124 BPM, straight, 4/4, in C# AEO.
 # Run from an empty machine: node tools/genres.js k_pop
 use "genres"

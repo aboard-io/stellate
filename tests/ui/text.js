@@ -22,6 +22,16 @@ module.exports = (H, assert) => {
     assert.strictEqual(TX.clean('abc', {}), 'ABC', 'a field of capitals');
     const L = TX.layout('aaa bbb ccc\ndd', 7 * 5, () => 7, true);
     assert.deepStrictEqual(L.map(l => [l.s, l.e]), [[0, 4], [4, 8], [8, 11], [12, 14]], 'wrapped at the spaces, broken at the line break: ' + JSON.stringify(L));
+    const code = '  left = right + left + right\nend', cw = () => 7;
+    const rows = TX.layout(code, 14 * 7, cw, true, true);
+    assert(rows.length >= 4 && rows[0].indent === 0 && rows.at(-1).indent === 0);
+    for (const row of rows.slice(1, -1)) {
+      assert.strictEqual(row.indent, 28);
+      assert.strictEqual(TX.hitLine(code, row, 8, cw), row.s);
+      assert(TX.xOf(code, row, row.end, cw) <= 98);
+      for (let i = row.s; i <= row.end; ++i)
+        assert.strictEqual(TX.hitLine(code, row, TX.xOf(code, row, i, cw), cw), i);
+    }
   };
 
   T['text: a text area by the mouse and the keys (the LYRIC pop-up): click, drag, shift, option, cmd, clipboard, undo, lines'] = async () => {

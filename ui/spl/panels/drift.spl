@@ -1,0 +1,23 @@
+# Shift only the chosen hits. Hear them walk past the steady beat.
+# @icon mg:GROOVE
+use "panels"
+let title = "Drifting rhythm"
+let stride = slider("stride", "Step shift", -4, 4, 1)
+let count = slider("count", "Variations", 1, 7, 3)
+let hold = slider("hold", "Loops each", 1, 4, 1)
+let passes = []
+repeat count.value as lap
+  let delta = []
+  let distance = (lap + 1) * stride.value
+  for note in here.notes as i
+    let start = note.s + distance % here.length
+    push(delta, {i: i, s: (start + here.length) % here.length})
+  end
+  push(passes, {rep: hold.value, changes: delta})
+end
+let changes = passes[0].changes
+let panel = [caption("Select a few notes to drift."), stride, count, hold]
+push(panel, roll("First shift"))
+push(panel, button("sequence", "Hear the cycle"))
+push(panel, button("stop", "Stop"))
+push(panel, loopbutton("Make a looping SUB", hold.value, passes))

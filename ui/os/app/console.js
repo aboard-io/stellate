@@ -105,9 +105,9 @@ const val = (/** @type {string} */ v) => /^-?\d+(\.\d+)?$/.test(v) ? +v : v.repl
 /** name=value pairs, as a command line gives them @param {string[]} w */
 const pairs = w => { /** @type {Record<string, any>} */ const a = {}; for (const x of w) { const m = /^([a-z]\w*)=(.*)$/i.exec(x); if (m) a[m[1]] = val(m[2]); } return a; };
 /** a command's signature: its id and its arguments, those it may leave out in [brackets] @param {string} id */
-const sig = id => { const c = /** @type {any} */ (C.get(id) || {}), ar = /** @type {Record<string, string>} */ (Object.assign({}, c.args || {}, c.value && !(c.args || {}).value ? { value: 'num' } : {}));
-  return id + Object.keys(ar).filter(k => !/^fn/.test(ar[k])).map(k => ' ' + (ar[k].endsWith('?') ? '[' + k + '=' + ar[k].slice(0, -1) + ']' : k + '=' + ar[k])).join(''); };
-const commands = () => C.all().map(c => c.id).filter(id => host.has(id)).sort();
+const sig = id => id + A.splArgs(id).map(([key, type]) =>
+  ' ' + (type.endsWith('?') ? '[' + key + '=' + type.slice(0, -1) + ']' : key + '=' + type)).join('');
+const commands = A.splCommands;
 
 /** the console's own words, before SPL: each takes the line's words after it @type {Record<string, (w: string[], line: string) => any>} */
 const WORDS = {
@@ -115,7 +115,8 @@ const WORDS = {
     if (!w.length) {
       out('TYPE A COMMAND AND ITS ARGUMENTS: song.bpm value=124. OR SPL: let, repeat, if, def, say (help spl).');
       out('WORDS: help PART, ? COMMAND, where, play, stop, loop, ls SCENE, lx SECTION, in PART, out, undo, redo, alias, history, !N, clear, rack [east|west], open [SCRIPT].');
-      out('LESSONS: lesson LISTS THEM; lesson fugue, lesson acid: A SONG FROM ONE NOTE, A STEP AT A TIME, EACH HEARD.');
+      out('Try route A to follow an operator or trace 1 to inspect the first step. Hear the original with stage 0, then try stage 1.');
+      out('Type lesson to browse. Type lesson one save to save a copy and begin.');
       out('SCRIPTS: open LISTS THE MACHINE\'S OWN (SONGS, STUDIES, RACKS, PICTURES, GENRES); open fugue OPENS ONE, open run RUNS IT.');
       out('COURSES: course LISTS THEM; course counterpoint: A CARD, AN EXAMPLE TO HEAR, A TASK, A CHECK, A PHASE AT A TIME.');
       out('SOUNDS: osc, sound: WHAT THE TRACK COULD SOUND LIKE, AS LINKS; ONE CHOSEN IS HEARD.');
@@ -142,7 +143,7 @@ const WORDS = {
     if (!d.enabled) err('CANNOT RUN NOW' + (d.why ? ': ' + d.why : ''));
   },
   where: () => {
-    const tr = M.song.tracks[U.track], pat = tr ? tr.patterns[tr.cur || 0] : null, st = (A.chart ? A.chart().state : '') || 'STOPPED';
+    const tr = M.song.tracks[U.track], pat = tr ? tr.patterns[A.patternIndex(U.track)] : null, st = (A.chart ? A.chart().state : '') || 'STOPPED';
     out(promptOf().replace(/ [>.]+$/, '')); out('PAGE ' + String(U.page).toUpperCase() + ' · TRACK ' + (U.track + 1) + ' ' + (tr ? tr.name : '') + (pat ? ' · PATTERN ' + pat.name : '') + ' · ' + st);
   },
   // (roadmap 6) `rack`: the patch open on DESIGN read aloud, its modules then a line a cable. `rack east`: the rack of that
@@ -155,7 +156,7 @@ const WORDS = {
     const p = A.designProg(M.song); if (!p || !p.graph) return err('NO PATCH OPEN ON DESIGN: rack east MAKES ONE');
     const l = A.rackSay(p.graph); out(p.name + ': ' + A.rackOf(p.graph).modules.map(m => m.name).join(', ')); l.forEach(s => out(s)); if (!l.length) out('NO CABLES YET');
   },
-  play: () => { if (!C.describe('transport.play').on) C.exec('transport.play', {}); out('PLAYING'); },
+  play: () => { A.hearStop(); if (!C.describe('transport.play').on) C.exec('transport.play', {}); out('PLAYING'); },
   stop: () => { C.exec('transport.stop', {}); out('STOPPED'); },
   loop: () => { if (!looping()) C.exec('transport.loop', {}); out('LOOPING'); },
   ls: w => { const L = LISTS.scene(), i = w.length ? pick(L.list, w.join(' '), 0) : Math.max(0, atOf('scene')); if (i < 0) return err('NO SCENE ' + w.join(' ').toUpperCase()); loopScene(i); out('LOOPING SCENE ' + M.song.scenes[i].name); },
@@ -177,7 +178,7 @@ const WORDS = {
 };
 
 // a block (def, repeat, for, while, if) gathers its lines until its end, and runs whole
-const OPEN = /^(def|repeat|for|while|if|mangle)\b/, END = /^end\b/;
+const OPEN = /^(def|repeat|for|while|if|mangle|effect)(?=\s|$)/, END = /^end$/;
 /** how deep a line leaves the block it is in @param {string} src */
 const depth = src => src.split('\n').reduce((d, l) => { const t = l.replace(/#.*$/, '').trim(); return d + (OPEN.test(t) && !/\bend$/.test(t) ? 1 : 0) - (END.test(t) ? 1 : 0); }, 0);
 
@@ -230,26 +231,30 @@ const COMPLETE = {};
 A.consoleNames = () => ({ words: Object.keys(WORDS), aliases: aliases(), commands: commands(), names: sess.names(), funcs: sess.funcs().concat(P.FUNCS) });
 A.consolePrompt = promptOf;
 /** what the last word of a line could be: the line before it, the word, and what it could be (sorted)
- * @param {string} text @param {boolean} [script] @returns {{ head: string, w: string, hits: string[] }} */
-const matchesOf = (text, script) => {
-  const wide = !script && !!COMPLETE[text.trim().split(/\s+/)[0]] && /\s/.test(text.trim() + text.slice(-1)); // (a word's own: its names may hold - and /)
+ * @param {string} text @returns {{ head: string, w: string, hits: string[] }} */
+const matchesOf = text => {
+  const wide = !!COMPLETE[text.trim().split(/\s+/)[0]] && /\s/.test(text.trim() + text.slice(-1)); // (a word's own: its names may hold - and /)
   const m = (wide ? /([\w.?!/-]*)$/ : /([\w.?!]*)$/).exec(text), w = m ? m[1] : '', head = text.slice(0, text.length - w.length), first = !head.trim();
   if (!w && !/\s$/.test(text)) return { head, w, hits: [] };
-  const n = A.consoleNames(), id = head.trim().split(/\s+/)[0], c = /** @type {any} */ (C.get(id));
+  const n = A.consoleNames(), id = head.trim().split(/\s+/)[0];
   /** @type {string[]} */ let pool;
-  if (first) pool = (script ? P.KEYWORDS : n.words.concat(Object.keys(n.aliases))).concat(n.commands, n.names, n.funcs);
-  else if (c && host.has(id)) pool = Object.keys(Object.assign({}, c.args || {}, c.value ? { value: 1 } : {})).map(k => k + '=').filter(k => !head.includes(' ' + k)).concat(n.names); // (a command's arguments, those not given)
-  else if (!script && COMPLETE[id]) pool = COMPLETE[id](head.trim().split(/\s+/).slice(1)); // (a word's own: lesson, sound, osc, open)
-  else if (!script && /^(in|help|\?)$/.test(id)) pool = id === 'in' ? ['section', 'scene', 'track', 'pattern', 'loop'] : n.commands.concat(id === 'help' ? ['spl'] : []);
+  if (first) pool = n.words.concat(Object.keys(n.aliases)).concat(n.commands, n.names, n.funcs);
+  else if (host.has(id)) pool = A.splRemainingArgs(head, id).concat(n.names);
+  else if (COMPLETE[id]) pool = COMPLETE[id](head.trim().split(/\s+/).slice(1)); // (a word's own: lesson, sound, osc, open)
+  else if (/^(in|help|\?)$/.test(id)) pool = id === 'in' ? ['section', 'scene', 'track', 'pattern', 'loop'] : n.commands.concat(id === 'help' ? ['spl'] : []);
   else pool = n.names.concat(n.funcs, n.commands);
   return { head, w, hits: [...new Set(pool.filter(x => x.startsWith(w)))].sort() };
 };
 /** Tab: the last word completed as far as what it could be agrees; what it could be, when more than one
  * @param {string} text @param {boolean} [script] (a script's: SPL alone, not the console's words) @returns {{ text: string, list: string[] }} */
 A.consoleComplete = (text, script) => {
-  const { head, w, hits } = matchesOf(text, script);
+  if (script) {
+    const { insert, list } = A.splComplete(text, text.length);
+    return { text: text + insert, list };
+  }
+  const { head, w, hits } = matchesOf(text);
   if (!hits.length) return { text, list: [] };
-  let pre = hits[0]; for (const h of hits) while (!h.startsWith(pre)) pre = pre.slice(0, -1);
+  const pre = A.splCommonPrefix(hits);
   const one = hits.length === 1;
   return { text: head + (pre.length > w.length || one ? pre + (one && !pre.endsWith('=') && !pre.endsWith('.') ? ' ' : '') : w), list: one ? [] : hits };
 };
@@ -309,7 +314,7 @@ A.consoleParts = { WORDS, COMPLETE, out, err, trackHere, runSpl, before: [], aft
 A.consoleReset = () => { sess = P.session(host); U.console.at.length = 0; U.console.more = []; for (const f of A.consoleParts.reset) f(); };
 
 C.defs('global', [
-  { id: 'console.open', args: {}, label: 'THE CONSOLE', icon: 'pConsole', on: () => !!U.console.open, keys: ['`'], tip: 'Type to the machine: commands, SPL, help, where, ls 2',
+  { id: 'console.open', args: {}, label: 'THE CONSOLE', icon: 'pConsole', on: () => !!U.console.open, keys: ['`'], tip: 'SPL console (backtick). Try help or ? song.bpm',
     gen: () => ({}), run: () => { if (U.lo && U.lo.on && C.get('lo.card')) { C.exec('lo.card', { card: 'console' }); return; } U.console.open = U.console.open ? 0 : 1; U.console.focus = U.console.open; } }, // (LO-RES: its card of MORE)
   { id: 'console.line', args: { value: 'str' }, label: 'A LINE', noIcon: 'typed', tip: 'Run a line at the console: one undo step',
     gen: () => ({ value: 'where' }), run: (c, a) => A.consoleLine(String(a.value)).then(() => undefined) },

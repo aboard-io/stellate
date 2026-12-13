@@ -1,4 +1,3 @@
-spl 2
 # SOCA, a family of its own: 156 BPM, straight, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js soca
 use "genres"

@@ -1,0 +1,19 @@
+# @title Key shadow
+# @pixel 8
+# @icon shText
+# @about Give a cut-out title a shadow in colour 1. Use a dark first swatch and leave the background at zero.
+
+design.tool value=1
+design.pixel name="KEY SHADOW" palette=0 nodes=[
+  ["x", "X", 30, 20],
+  ["y", "Y", 30, 100],
+  ["title", "READ", 150, 20, {"x": "x", "y": "y"}],
+  ["left", "SUB", 150, 110, {"a": "x", "b": 3}],
+  ["above", "SUB", 150, 180, {"a": "y", "b": 3}],
+  ["offset", "READ", 270, 140, {"x": "left", "y": "above"}],
+  ["shadow", "LESS", 390, 140, {"a": 0, "b": "offset"}],
+  ["ink", "PICK", 510, 60, {"if": "title", "a": "title", "b": "shadow"}],
+  ["out", "OUT", 630, 60, {"v": "ink"}]
+]
+vid.sel ch=0
+design.use

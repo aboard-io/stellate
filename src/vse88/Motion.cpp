@@ -26,6 +26,10 @@ struct SceneShape {
   std::vector<SceneKey> keys;
   std::vector<Pt2> path;
   std::vector<std::vector<Pt2>> polys;
+  // Cartridge lettering travels with the display list. Its coverage mask
+  // uses the same inverse transform as a sprite, without a clip slot.
+  int textW = 0, textH = 0;
+  std::vector<uint8_t> mask, ink;
   SceneMesh mesh;
 };
 struct Scene {
@@ -209,24 +213,35 @@ uint32_t strokeQ(uint8_t *px, const std::vector<Pt2> &pts, uint8_t c) {
     });
   return n;
 }
-uint32_t spriteQ(uint8_t *px, const std::vector<uint8_t> &src, const Place &at) {
+uint32_t spriteQ(uint8_t *px, const std::vector<uint8_t> &src, const Place &at,
+                 int width = SW, int height = SH, const uint8_t *ink = nullptr) {
   int64_t x0 = SW, x1 = -1, y0 = SH, y1 = -1;
-  for (int y = 0; y < SH; ++y)
-    for (int x = 0; x < SW; ++x)
-      if (src[size_t(y * SW + x)]) x0 = std::min<int64_t>(x0, x), x1 = std::max<int64_t>(x1, x), y0 = std::min<int64_t>(y0, y), y1 = std::max<int64_t>(y1, y);
+  for (int y = 0; y < height; ++y)
+    for (int x = 0; x < width; ++x)
+      if (src[size_t(y * width + x)]) x0 = std::min<int64_t>(x0, x), x1 = std::max<int64_t>(x1, x), y0 = std::min<int64_t>(y0, y), y1 = std::max<int64_t>(y1, y);
   if (x1 < 0) return 0;
   const int64_t bx = x0, by = y0, bw = x1 - x0 + 1, bh = y1 - y0 + 1;
   const int64_t k = std::max<int64_t>(256, at.s), c = dveSin(int(at.turn & 1023) + 256), s = dveSin(int(at.turn & 1023)), X = fdiv(at.x, 16), Y = fdiv(at.y, 16);
   const int64_t rad = fdiv((bw + bh) * k, 51200) + 2, cx = fdiv(X, 16), cy = fdiv(Y, 16), D = 65536 * k;
   const int64_t xa = std::max<int64_t>(0, cx - rad), xb = std::min<int64_t>(SW - 1, cx + rad), ya = std::max<int64_t>(0, cy - rad), yb = std::min<int64_t>(SH - 1, cy + rad);
+  auto sample = [&](int64_t dx, int64_t dy) -> int {
+    const int64_t u = fdiv(fdiv((dx * c + dy * s) * 51200, D) + bw, 2), v = fdiv(fdiv((dy * c - dx * s) * 51200, D) + bh, 2);
+    if (u < 0 || v < 0 || u >= bw || v >= bh) return 0;
+    return src[size_t((by + v) * width + bx + u)];
+  };
   uint32_t n = 0;
   for (int64_t y = ya; y <= yb; ++y)
     for (int64_t x = xa; x <= xb; ++x) {
       const int64_t dx = x * 16 + 8 - X, dy = y * 16 + 8 - Y;
-      const int64_t u = fdiv(fdiv((dx * c + dy * s) * 51200, D) + bw, 2), v = fdiv(fdiv((dy * c - dx * s) * 51200, D) + bh, 2);
-      if (u < 0 || v < 0 || u >= bw || v >= bh) continue;
-      const uint8_t q = src[size_t((by + v) * SW + bx + u)];
-      if (q) px[y * SW + x] = q, ++n;
+      // Average coverage at quarter-pixel offsets before choosing the ink.
+      const uint8_t q = uint8_t(ink && k < 25600
+          ? (sample(dx - 4, dy - 4) + sample(dx + 4, dy - 4) + sample(dx - 4, dy + 4) + sample(dx + 4, dy + 4) + 2) / 4
+          : sample(dx, dy));
+      if (q) {
+        uint8_t &dst = px[y * SW + x];
+        dst = ink ? ink[(q - 1) * 256 + dst] : q;
+        ++n;
+      }
     }
   return n;
 }
@@ -339,6 +354,11 @@ SceneDraw solidQ(uint8_t *px, std::vector<int32_t> &zb, const SceneShape &sh, co
 
 SceneDraw flatQ(uint8_t *px, const SceneShape &sh, const Place &at, const std::array<Clip, CLIP_SLOTS> &clips, int self) {
   SceneDraw r;
+  if (!sh.mask.empty()) {
+    r.pixels = spriteQ(px, sh.mask, at, sh.textW, sh.textH, sh.ink.data());
+    r.cost = C_SHAPE + r.pixels * (at.s == 25600 && at.turn == 0 ? C_SPRITE : C_SPRITE_MOVED);
+    return r;
+  }
   if (sh.kind == 5) {  // SPRITE: the clip memory's picture (its first frame), never the scene's own slot's
     const Clip &k = clips[size_t(sh.clip & 7)];
     if (sh.clip == self || k.frames.empty()) { r.cost = C_SHAPE; return r; }
@@ -415,6 +435,20 @@ std::shared_ptr<const Scene> sceneFrom(const int32_t *p, int n) {
         const int64_t a = get(), b = get();
         if (a < 0 || b < 0 || a >= nv || b >= nv) bad = true;
         m.e.push_back({int(a), int(b)});
+      }
+    } else if (kind == 4 && i < n && p[i] == -1) {
+      ++i;
+      sh.textW = count(SW, 1);
+      sh.textH = count(SH, 1);
+      const int area = sh.textW * sh.textH;
+      for (int k = 0; k < area + 1024 && !bad; k += 4) {
+        const uint32_t word = uint32_t(get());
+        for (int j = 0; j < 4 && k + j < area + 1024; ++j) {
+          const uint8_t v = uint8_t(word >> (8 * j));
+          if (k + j < 1024) sh.ink.push_back(v);
+          else if (v <= 4) sh.mask.push_back(v);
+          else bad = true;
+        }
       }
     } else {
       for (int k = count(L_POLYS); k > 0 && !bad; --k) {

@@ -16,7 +16,7 @@ const te = new TextEncoder(), td = new TextDecoder();
 // ======================================================================= deflate, crc
 /** @param {Uint8Array} bytes @param {CompressionStream | DecompressionStream} stream */
 async function pipe(bytes, stream) {
-  const s = new Blob([bytes]).stream().pipeThrough(stream);
+  const s = new Blob([bytes.buffer instanceof ArrayBuffer ? /** @type {Uint8Array<ArrayBuffer>} */ (bytes) : bytes.slice()]).stream().pipeThrough(stream);
   return new Uint8Array(await new Response(s).arrayBuffer());
 }
 P.deflate = b => pipe(b, new CompressionStream('deflate'));

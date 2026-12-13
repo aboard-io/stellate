@@ -1,0 +1,31 @@
+# @title Star
+# @about Five waves around a circle draw five points. Change the multiplier to try another star.
+
+design.tool value=4
+design.pixel name="STAR" wipe=true nodes=[
+  ["x", "X", 20, 20],
+  ["w", "WIDTH", 20, 110],
+  ["halfx", "SHIFT", 144, 110, {"a": "w", "n": -1}],
+  ["dx", "SUB", 268, 110, {"a": "x", "b": "halfx"}],
+  ["y", "Y", 20, 200],
+  ["h", "HEIGHT", 20, 290],
+  ["halfy", "SHIFT", 144, 290, {"a": "h", "n": -1}],
+  ["dy", "SUB", 268, 290, {"a": "y", "b": "halfy"}],
+  ["radius", "DIST", 392, 290, {"dx": "dx", "dy": "dy"}],
+  ["span", "MULT", 516, 290, {"a": "radius", "b": 255}],
+  ["reach", "DIV", 640, 290, {"a": "span", "b": 189}],
+  ["turn", "ANGLE", 392, 380, {"dx": "dx", "dy": "dy"}],
+  ["points", "MULT", 516, 380, {"a": "turn", "b": 5}],
+  ["triple", "MULT", 764, 290, {"a": "reach", "b": 3}],
+  ["part", "DIV", 888, 290, {"a": "triple", "b": 4}],
+  ["base", "ADD", 1012, 290, {"a": "part", "b": 32}],
+  ["wave", "SIN", 640, 380, {"phase": "points"}],
+  ["bend", "DIV", 764, 380, {"a": "wave", "b": 4}],
+  ["edge", "ADD", 1136, 380, {"a": "base", "b": "bend"}],
+  ["out", "OUT", 1260, 380, {"v": "edge"}]
+]
+vid.sel ch=0
+design.use
+
+# @family CLASSIC
+# @tiles STAR

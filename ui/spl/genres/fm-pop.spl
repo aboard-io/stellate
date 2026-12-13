@@ -1,4 +1,3 @@
-spl 2
 # FM POP, of the SYNTHPOP family: 169 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js fm-pop
 use "genres"

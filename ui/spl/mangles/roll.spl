@@ -1,4 +1,3 @@
-spl 2
 # ROLL: the machine's own, written in SPL; the machine plays this. Where the dice fall under CHANCE a note becomes
 # COUNT hits in a step (`copies`, the block run once a hit), each one before the last softer by DECAY / 2 % again;
 # the last as long as what is left of the note.

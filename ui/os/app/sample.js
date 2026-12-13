@@ -41,7 +41,7 @@ L.preview = (i, note) => {
     const ctx = /** @type {AudioContext} */ ((window.S88Web && window.S88Web.context && window.S88Web.context()) || L.previewCtx || (L.previewCtx = new (window.AudioContext || window.webkitAudioContext)()));
     if (ctx.state !== 'running' && ctx.resume) ctx.resume();
     const n = Math.min(s.data.length, (s.rate || 32000) * 4), buf = ctx.createBuffer(1, n, s.rate || 32000);
-    buf.copyToChannel ? buf.copyToChannel(s.data.subarray(0, n), 0) : buf.getChannelData(0).set(s.data.subarray(0, n));
+    buf.getChannelData(0).set(s.data.subarray(0, n));
     const src = ctx.createBufferSource(), amp = ctx.createGain(); src.buffer = buf; src.playbackRate.value = Math.pow(2, (note - (s.root || 60)) / 12) || 1;
     amp.gain.value = 0.8; src.connect(amp); amp.connect(ctx.destination); src.start(); voice = src; return true;
   } catch (e) { return false; }

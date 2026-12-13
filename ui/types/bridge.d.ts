@@ -16,6 +16,7 @@ interface SpeechNow { f1: number; f2: number; k: string; t: number; word: string
 
 /** the engine's status, about 30 times a second (Studio::status) */
 interface EngineStatus {
+  mix?: { userLevels?: [track: number, slot: number, program: number, input: number, output: number][]; [k: string]: any };
   /** VIDEO's destinations moved by the routes and lanes: 4 channels x FADER ZOOM X Y ROT X ROT Y ROT Z SPEED (absent when nothing moves them) */
   vidMod?: number[];
   /** blocks whose mix went NaN or infinite and were zeroed (Process.cpp) */
@@ -27,7 +28,7 @@ interface EngineStatus {
   resample?: number; tape?: number[]; tapeSecs?: number; params?: number[]; songVersion: number; samplesVersion: number;
   cube?: Partial<CubeJob>; audioRec?: AudioRec; slots?: number; slotsMax?: number; stolen?: number[];
   /** the TRANSITION (REMIX in the code): startIn, sixteenths until it starts (armed); left, until it ends */
-  remix?: { state: 'IDLE' | 'ARMED' | 'RUNNING' | 'ENDING'; mode: string | null; target: number; progress: number; transition?: boolean; startIn?: number; left?: number };
+  remix?: { state: 'IDLE' | 'ARMED' | 'RUNNING' | 'ENDING'; mode: string | null; target: number; progress: number; transition?: boolean; preview?: boolean; startIn?: number; left?: number };
   [k: string]: any;
 }
 
@@ -131,7 +132,7 @@ interface S88Model {
   // THE GM CARD (section 58): the cards the engine holds ({in, samples, programs, drums}), the last failure, putting one
   // in or out, whether it is in; a card's data as the browser fetched it (ui/web-backend.js)
   cards: Record<string, any>; cardError: string; card(name: string, on: boolean | number): Promise<any>; cardIn(name?: string): boolean; CARD_BITS: Record<string, string>;
-  onCardsChanged?: () => void;
+  onCardsChanged?: (name: string, result: unknown) => void;
   cardBytes: Record<string, { bytes: Uint8Array; samples: any[] }>;
 
   // the AUDIO track
@@ -196,7 +197,7 @@ interface S88Model {
 
   // scenes and perform
   launchScene(i: string | number): Promise<any> | undefined;
-  locate(x: number | { bar: number }): Promise<any>;
+  locate(x: number | { bar: number; preview?: SplTransition['steps'] }): Promise<any>;
   loopScene(on: boolean): Promise<any>;
   motion(param: number | string, points: any[], play?: string): Promise<any>;
   motionStop(param?: number | string | null): Promise<any>;

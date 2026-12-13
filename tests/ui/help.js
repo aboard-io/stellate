@@ -68,6 +68,33 @@ module.exports = (H, assert) => {
     assert.strictEqual(U.help.ch, 'mix');
     C.exec('help.back'); H.frames(1);
   };
+  T['icons: drawing a personal button, switching sizes and restoring the original leaves the song alone'] = async () => {
+    await ready();
+    const G = window.S88G, E = A.iconEditor, song = JSON.stringify(M.song);
+    for (const name of Object.keys(G.ICONS)) for (const n of G.iconSizes(name)) {
+      const px = G.iconSource(name, n);
+      assert.strictEqual(px.length, n*n, name);
+      assert(px.some(c => c !== '.') && px.every(c => /^(?:ink|accent|\.|#[a-fA-F0-9]{6})$/.test(c)), name + n);
+    }
+    const act = action => C.exec('icon.action', { action });
+    C.exec('help.open', {ch:'icons'}); C.exec('icon.edit', {name:'play',size:12}); lints('edit play');
+    const d = E.current;
+    act('CLEAR'); assert(!C.when('icon.action', {action:'APPLY'}));
+    H.clickId('icon.tool.LINE'); H.frames(1);
+    const g = K.hits.find(h => h.id === 'icon.grid');
+    H.down(g.x+2,g.y+2); H.move(g.x+g.w-2,g.y+g.h-2); H.up(g.x+g.w-2,g.y+g.h-2);
+    assert.strictEqual(d.pixels.filter(c => c === 'ink').length,12);
+    act('UNDO'); assert(d.pixels.every(c => c === '.')); act('REDO');
+    C.exec('icon.tool',{tool:'FILL'}); C.exec('icon.ink',{colour:'#fe0088'});
+    C.exec('icon.stroke',{pts:[[0,1]]}); assert.strictEqual(d.pixels.filter(c => c === '#fe0088').length,66);
+    act('APPLY'); assert.deepStrictEqual(E.saved(d),d.pixels);
+    C.exec('icon.edit',{name:'play',size:24}); assert.strictEqual(E.current.n,24);
+    act('DONE'); C.exec('icon.edit',{name:'play'}); assert.strictEqual(E.current,d);
+    act('ORIGINAL'); act('APPLY'); assert.deepStrictEqual(E.saved(d),G.iconSource('play',12));
+    C.exec('icon.tool',{tool:'DRAW'}); C.exec('icon.ink',{colour:'ink'});
+    C.exec('help.back'); assert.strictEqual(E.current,null); C.exec('help.back');
+    assert.strictEqual(JSON.stringify(M.song),song);
+  };
   T['help: the icon glossary is every icon there is, each what it is a picture of'] = async () => {
     await ready();
     const named = new Set(A.help.icons.flatMap(f => f.icons.map(i => i.name)));
@@ -91,6 +118,15 @@ module.exports = (H, assert) => {
         lints(t.key + ' step ' + (i + 1));
       }
       assert.strictEqual(A.help.step(), null, t.key + ': every step done');
+      if (t.key === 'return') {
+        assert(H.hit('tut.save'), 'the finished piece can be named and saved');
+        const song = M.song, keys = song.tracks[2], parts = song.sections.map((_, k) => window.S88Edits.sceneOf(song, k).pats);
+        assert.deepStrictEqual(song.sections.map(sec => sec.bars), [2, 2, 4]);
+        assert.strictEqual(parts[1][2], -1, 'the high voice rests in the middle');
+        assert.deepStrictEqual(parts.map(p => p[3]), [0, 0, 0], 'the low voice plays throughout');
+        assert.strictEqual(keys.patterns[parts[0][2]].notes.length, 1, 'the opening is unchanged');
+        assert.strictEqual(keys.patterns[parts[2][2]].notes.length, 2, 'the return has an extra note');
+      }
       C.exec('tutorial.stop'); H.frames(1);
     }
   };

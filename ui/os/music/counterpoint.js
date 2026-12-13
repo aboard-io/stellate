@@ -5,8 +5,8 @@
 // repeats and range, the suspensions of the fourth species. A mark is { at (the step), voice ('cp' the line, 'cf' the
 // cantus, 'both'), rule, text, unit (the cantus note it falls on, from 1) }; the text is the house voice, upper case.
 // The species: 1 note against note, 2 two against one, 3 four against one, 4 syncopation (struck halfway, held over:
-// the suspensions), 5 florid (the four mixed). A line is read as a line: one note at a time, each lasting until the
-// next begins (what the ear follows), so only where the notes start matters. Pure: no song, no engine, no drawing.
+// the suspensions), 5 florid (the four mixed). Durations are the written lengths, including the release of a tie.
+// A rest cannot prepare a suspension. Pure: no song, no engine, no drawing.
 // Defines window.S88Counterpoint.
 (function (root) {
 'use strict';
@@ -48,13 +48,12 @@ const LETTERS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'
 /** the scale's pitch classes (S88Phrase's when it is there) @param {number} key @param {string} scale */
 const scaleOf = (key, scale) => { const P = /** @type {any} */ (root).S88Phrase; if (P && P.scaleOf) return /** @type {number[]} */ (P.scaleOf(key, scale)); const st = [0, 2, 4, 5, 7, 9, 11]; return st.map(i => (key + i) % 12); };
 
-/** a voice as a line: in time order, one note a place (two struck together: the first kept), each lasting until the next
- * @param {CNote[]} ns @param {number} end */
-const line = (ns, end) => {
-  const v = (ns || []).filter(x => x && typeof x.n === 'number').map(x => ({ s: x.s, n: x.n, l: x.l || 1 })).sort((a, b) => a.s - b.s || a.n - b.n);
+/** a voice as a line: in time order, one attack per place with its written length
+ * @param {CNote[]} ns */
+const line = (ns) => {
+  const v = (ns || []).filter(x => x && typeof x.n === 'number').map(x => ({ s: x.s, n: x.n, l: x.l ?? 1 })).sort((a, b) => a.s - b.s || a.n - b.n);
   /** @type {CNote[]} */ const out = []; let twice = -1;
   for (const x of v) { const p = out[out.length - 1]; if (p && p.s === x.s) { twice = x.s; continue; } out.push(x); }
-  for (let i = 0; i < out.length; ++i) out[i].l = (i + 1 < out.length ? out[i + 1].s : Math.max(end, out[i].s + out[i].l)) - out[i].s;
   return { notes: out, twice };
 };
 
@@ -65,13 +64,13 @@ const check = o => {
   const set = typeof o.species === 'string' ? RULESETS[o.species] : null;
   if (set) { const r = check(Object.assign({}, o, { species: set.species })), marks = r.marks.filter(m => set.rules.includes(m.rule)); return Object.assign(r, { marks, ok: !marks.length }); }
   const sp = Math.max(1, Math.min(5, Math.round(Number(o.species) || 1))), key = pc(o.key || 0), scale = o.scale || 'MAJOR';
-  const cf = line(o.cf, 0).notes, end = cf.length ? cf[cf.length - 1].s + cf[cf.length - 1].l : 0;
+  const cf = line(o.cf).notes, end = cf.length ? cf[cf.length - 1].s + cf[cf.length - 1].l : 0;
   /** @type {CMark[]} */ const marks = []; /** @type {CVert[]} */ const verts = []; const seen = new Set();
   const unitAt = (/** @type {number} */ t) => cf.findIndex(c => t >= c.s && t < c.s + c.l);
   const mark = (/** @type {number} */ at, /** @type {CMark['voice']} */ voice, /** @type {string} */ rule, /** @type {string} */ text) => { const k = at + ':' + rule; if (seen.has(k)) return; seen.add(k); marks.push({ at, voice, rule, text, unit: unitAt(at) + 1 }); };
   const done = (/** @type {boolean} */ above) => ({ ok: !marks.length, marks: marks.sort((a, b) => a.at - b.at), verts, above, species: sp });
   if (cf.length < 2) { mark(0, 'cf', 'empty', 'NO CANTUS TO WRITE AGAINST'); return done(true); }
-  const lin = line((o.cp || []).filter(x => x.s >= cf[0].s && x.s < end), end), cp = lin.notes;
+  const lin = line((o.cp || []).filter(x => x.s >= cf[0].s && x.s < end)), cp = lin.notes;
   for (const x of o.cp || []) if (x.s < cf[0].s || x.s >= end) mark(x.s, 'cp', 'outside', 'A NOTE PAST THE CANTUS: THE LINE STARTS AND ENDS WITH IT');
   if (lin.twice >= 0) mark(lin.twice, 'cp', 'one', 'TWO NOTES AT ONCE: A LINE SINGS ONE NOTE AT A TIME');
   if (!cp.length) { mark(cf[0].s, 'cp', 'empty', 'NOTHING WRITTEN AGAINST THE CANTUS YET'); return done(true); }
@@ -89,10 +88,21 @@ const check = o => {
     if (u === last) { if (!rel.includes(0)) mark(at, 'cp', 'count', 'THE LAST NOTE COMES WITH THE CANTUS\'S LAST, AND IS HELD'); else if (rel.length > 1) mark(at, 'cp', 'count', 'ONE LONG NOTE AT THE END'); return; }
     if (sp === 5) { if (rel.some(r => Math.abs(r * 8 - Math.round(r * 8)) > 1e-6)) mark(at, 'cp', 'rhythm', 'FLORID LINES MOVE IN HALVES, QUARTERS AND EIGHTHS OF A CANTUS NOTE'); if (!rel.length && !cpAt(at)) mark(at, 'cp', 'count', 'NOTHING AGAINST THIS NOTE OF THE CANTUS'); return; }
     let w = want[sp]; if (u === 0 && sp > 1 && !rel.includes(0)) w = w.filter(r => r > 0); // (a rest first is allowed after the first species)
-    if (u === 0 && sp === 4 && rel.includes(0)) w = [0, 0.5];
     const ok = rel.length === w.length && w.every(r => rel.some(x => Math.abs(x - r) < 1e-6));
     if (!ok) mark(at, 'cp', rel.length === w.length ? 'rhythm' : 'count', (rel.length ? '' : 'NOTHING HERE. ') + SAY[sp]);
   });
+
+  // Check releases separately from attacks. Point at the note whose tail needs moving.
+  cp.forEach((x, i) => {
+    const until = cp[i + 1]?.s ?? end, length = until - x.s;
+    if (x.l === length) return;
+    const overlap = x.l > length;
+    mark(x.s, 'cp', overlap && i + 1 < n ? 'one' : 'rhythm',
+      (overlap ? 'SHORTEN' : 'EXTEND') + ' THIS NOTE TO ' + length + (length === 1 ? ' STEP' : ' STEPS') +
+      (i + 1 === n ? ' TO FINISH WITH THE CANTUS' : sp === 4 && !overlap ? '. HOLD THROUGH THE CHANGE WITHOUT STRIKING AGAIN' : ' TO MEET THE NEXT NOTE'));
+  });
+  if (sp === 5 && new Set(cp.filter(x => x.s < cf[last].s).map(x => x.l)).size < 2)
+    mark(cp[0].s, 'cp', 'rhythm', 'MIX AT LEAST TWO NOTE LENGTHS BEFORE THE FINAL HOLD');
 
   // ---- what each note makes with the cantus where it is struck
   for (let i = 0; i < n; ++i) {
@@ -116,6 +126,7 @@ const check = o => {
   for (let u = 1; u < cf.length; ++u) {
     const t = cf[u].s, h = cpAt(t); if (!h || h.s >= t) continue;
     const iv = ivOf(cf[u].n, h.n), k = kind(iv); verts.push({ at: t, iv, num: num(iv), name: name(iv), kind: k, held: true });
+    if (iv < 0) mark(t, 'cp', 'cross', 'THE CANTUS CROSSES YOUR HELD NOTE. KEEP THE VOICES ON THE SAME SIDES');
     if (iv === 0 && u < last) mark(t, 'both', 'unison', 'A UNISON IN THE MIDDLE: THE TWO LINES BECOME ONE. KEEP IT FOR THE ENDS');
     if (k !== 'dissonant') continue;
     const j = cp.indexOf(h), r = cp[j + 1], down = !!r && h.n - r.n >= 1 && h.n - r.n <= 2 && unitAt(r.s) === u;
@@ -151,7 +162,7 @@ const check = o => {
   if (z.s === cf[last].s && pc(ziv) !== 0) mark(z.s, 'both', 'end', 'END ON THE UNISON OR AN OCTAVE: THE LINES COME HOME TOGETHER');
   if (n >= 2 && z.s === cf[last].s) {
     const y = cp[n - 2], cpen = cf[last - 1].n, cfin = cf[last].n;
-    const ok = (z.n - y.n === 1 && Math.abs(cfin - cpen) >= 1 && Math.abs(cfin - cpen) <= 2) || (cfin - cpen === 1 && y.n - z.n >= 1 && y.n - z.n <= 2);
+    const ok = (z.n - y.n === 1 && cpen - cfin >= 1 && cpen - cfin <= 2) || (cfin - cpen === 1 && y.n - z.n >= 1 && y.n - z.n <= 2);
     if (!ok) mark(y.s, 'cp', 'cadence', 'THE CADENCE: COME HOME BY STEP, ONE VOICE RISING A HALF STEP (THE LEADING TONE) AS THE OTHER FALLS');
   }
 
@@ -184,7 +195,7 @@ const check = o => {
  * name and kind, and how the voices moved into it (for a card, and the figures under the notes)
  * @param {CNote[]} cf @param {CNote[]} cp @returns {(CVert & { motion: string })[]} */
 const verticals = (cf, cp) => {
-  const a = line(cf, 0).notes, end = a.length ? a[a.length - 1].s + a[a.length - 1].l : 0, b = line((cp || []).filter(x => x.s < end), end).notes;
+  const a = line(cf).notes, end = a.length ? a[a.length - 1].s + a[a.length - 1].l : 0, b = line((cp || []).filter(x => x.s < end)).notes;
   if (!a.length || !b.length) return [];
   const at = (/** @type {CNote[]} */ v, /** @type {number} */ t) => v.find(x => t >= x.s && t < x.s + x.l), above = b.reduce((m, x) => m + x.n, 0) / b.length >= a.reduce((m, x) => m + x.n, 0) / a.length;
   /** @type {(CVert & { motion: string })[]} */ const out = []; let p = null;
@@ -212,7 +223,7 @@ const mkey = (/** @type {CMark} */ m) => m.at + ':' + m.rule;
 const mends = o => {
   const base = check(o), have = new Set(base.marks.map(mkey)), cp = o.cp || [];
   const pcs = scaleOf(pc(o.key || 0), o.scale || 'MAJOR'), lead = pc((o.key || 0) + 11), inKey = (/** @type {number} */ n) => pcs.includes(pc(n)) || pc(n) === lead;
-  const cf = line(o.cf, 0).notes, unitOf = (/** @type {number} */ t) => { const k = cf.findIndex(c => t >= c.s && t < c.s + c.l); return k < 0 ? cf.length - 1 : k; };
+  const cf = line(o.cf).notes, unitOf = (/** @type {number} */ t) => { const k = cf.findIndex(c => t >= c.s && t < c.s + c.l); return k < 0 ? cf.length - 1 : k; };
   const unitLen = cf.length ? cf[0].l : 8;
   /** @type {Map<string, { r: ReturnType<typeof check> }>} */ const tried = new Map();
   const run = (/** @type {number} */ i, /** @type {number} */ to) => { const k = i + ':' + to; let t = tried.get(k);
@@ -239,7 +250,7 @@ const mends = o => {
  * tenth, its highest note once. Returns { ok, faults: [sentence] } (the course's tests hold every cantus to it)
  * @param {CNote[]} cf @param {number} [key] @param {string} [scale] */
 const cantus = (cf, key = 0, scale = 'MAJOR') => {
-  const v = line(cf, 0).notes, pcs = scaleOf(pc(key), scale), out = /** @type {string[]} */ ([]);
+  const v = line(cf).notes, pcs = scaleOf(pc(key), scale), out = /** @type {string[]} */ ([]);
   if (v.length < 5) return { ok: false, faults: ['TOO SHORT: A CANTUS HAS FIVE NOTES OR MORE'] };
   const first = v[0].n, last = v[v.length - 1].n, pen = v[v.length - 2].n;
   if (pc(first) !== pc(key) || pc(last) !== pc(key)) out.push('IT BEGINS AND ENDS ON THE KEYNOTE');

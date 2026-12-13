@@ -134,12 +134,12 @@ C.defs('lores', [
     tip: (c, a) => 'PLAY shows ' + (LO.SETS[a.v] || LO.SETS[0])[2].toLowerCase() + '. Tap for the next', gen: (c, r) => ({ v: rnd(r, LO.SETS.length - (V.drum() ? 0 : 1)) }), run: (c, a) => { lo().set = a.v; } },
   { id: 'lo.explain', args: {}, label: 'WHAT IS THIS?', noIcon: 'its label, a question mark', on: () => !!lo().explain, tip: () => lo().explain ? 'Turn info off' : 'Tap a control to see what it does',
     gen: () => ({}), run: () => { const l = lo(); l.explain = l.explain ? 0 : 1; l.tip = l.explain ? { text: 'Tap a control to see what it does', id: 'lo.info' } : null; } },
-  { id: 'lo.tipClose', args: {}, label: 'CLOSE', icon: 'del', when: () => !!lo().tip, tip: 'Close the card', gen: () => ({}), run: () => { lo().tip = null; } },
+  { id: 'lo.tipClose', args: {}, label: 'CLOSE', icon: 'windowClose', when: () => !!lo().tip, tip: 'Close the card', gen: () => ({}), run: () => { lo().tip = null; } },
   { id: 'lo.sheet', args: { args: 'obj?', cmd: 'str?', i: 'int?', k: 'int?', kind: 'str', mode: 'str?', op: 'int?', p: 'int?', page: 'str?', slot: 'int?', t: 'int?', title: 'str?' }, label: (c, a) => (SHEET_NAMES[a.kind] || [])[0] || 'A LIST', icon: (c, a) => (SHEET_NAMES[a.kind] || [])[1] || 'more16',
     when: (c, a) => !!SHEETS[a.kind] && (a.kind !== 'pick' || !!C.get(a.cmd)) && (a.kind !== 'views' || !!(LO.page(a.page) || {}).views), tip: (c, a) => (SHEET_NAMES[a.kind] || [])[2] || 'A list',
     gen: (c, r) => { const ks = Object.keys(SHEETS).filter(k => k !== 'pick' && k !== 'views'), kind = ks[rnd(r, ks.length)]; return Object.assign({ kind }, /^slot/.test(kind) ? { slot: rnd(r, 3), mode: r() < 0.5 ? 'move' : 'copy' } : {}); },
     run: (c, a) => { lo().sheet = Object.assign({}, a, { sc: { y: 0, v: 0 } }); } },
-  { id: 'lo.sheetClose', args: {}, label: 'CLOSE THE LIST', icon: 'del', when: () => !!lo().sheet, tip: 'Close the list', gen: () => ({}), run: () => { lo().sheet = null; } },
+  { id: 'lo.sheetClose', args: {}, label: 'CLOSE THE LIST', icon: 'windowClose', when: () => !!lo().sheet, tip: 'Close the list', gen: () => ({}), run: () => { lo().sheet = null; } },
 ]);
 // next and previous: a track (PLAY, NOTES), a strip (MIX: past the last track, the master)
 LO.step = d => {
@@ -155,10 +155,10 @@ LO.step = d => {
 function transport() {
   G.fill(0, 0, W, TOP - 1, 'face'); G.fill(0, 0, W, 1, 'faceHi'); G.fill(0, TOP - 1, W, 1, 'black');
   const y = 1, h = 26, f = K.flow(2, y, 2), T = M.transport || {}, st = V.chart();
-  LO.btn('lo.t.play', f.take(30), y, 30, h, { cmd: 'transport.play', label: '', col: 'play', ink: 'ink' });
+  LO.btn('lo.t.play', f.take(30), y, 30, h, { cmd: 'transport.play', solidOn: true, label: '', col: 'play', ink: 'ink' });
   LO.btn('lo.t.loop', f.take(30), y, 30, h, { cmd: 'transport.loop', label: '', col: 'select' });
   LO.btn('lo.t.stop', f.take(30), y, 30, h, { cmd: 'transport.stop', label: '' });
-  LO.btn('lo.t.rec', f.take(30), y, 30, h, { cmd: 'transport.rec', label: '', col: 'rec', acc: 'rec', ink: 'white', inkOff: 'recDk' });
+  LO.btn('lo.t.rec', f.take(30), y, 30, h, { cmd: 'transport.rec', solidOn: true, label: '', col: 'rec', acc: 'rec', ink: 'white', inkOff: 'recDk' });
   // where it is, and what plays, on the little LCD
   // (a wider screen: the LCD takes the room, and says the song's name and where it is)
   const lw = 62 + (W - 320), lx = f.take(lw); G.well(lx, y, lw, h, 'lcd');
@@ -201,7 +201,7 @@ function tabBar() {
 LO.header = (r, p, o = {}) => {
   const x = r.x + 2, w = r.w - 4 - (o.right || 0), y = r.y + 1, card = p.tab === 'more';
   let cx = x;
-  if (card) { LO.btn('lo.back', cx, y, 28, 26, { cmd: 'lo.card', args: { card: '' }, label: '' }); cx += 30; }
+  if (card) { LO.btn('lo.back', cx, y, 28, 26, { cmd: 'lo.card', args: { card: '' }, label: '', ...(p.key === 'help' ? { icon: 'more16' } : {}) }); cx += 30; }
   if (p.views && p.views.length > 1) {
     // (a linked view: reached from a button of another, not a tab. The tabs are of one width where that holds every
     // name; where it does not, each is as wide as its name asks: MIX's six at 320)
@@ -216,16 +216,16 @@ LO.header = (r, p, o = {}) => {
 // SHEETS[kind](sheet) -> {title, items: [{label, hint, icon, col, on, cmd, args, act}]}: a row runs its command (or
 // act) and the sheet closes
 /** @type {Record<string, string[]>} */
-const SHEET_NAMES = { voices: ['VOICES', 'star', 'Load a voice: the factory\'s or one you saved'], word: ['THE WORD', 'pVoice', 'The word picked: its sounds, how early, how it is said'], tracks: ['TRACKS', 'hand', 'Choose a track, or add one'], patterns: ['PATTERNS', 'pPattern', "Choose a pattern"], presets: ['PRESETS', 'star', 'Load a preset into the track'],
+const SHEET_NAMES = { paintTools: ['PAINT TOOLS', 'pencil', 'Choose a drawing tool'], voices: ['VOICES', 'star', 'Load a voice: the factory\'s or one you saved'], word: ['THE WORD', 'pVoice', 'The word picked: its sounds, how early, how it is said'], tracks: ['TRACKS', 'hand', 'Choose a track, or add one'], patterns: ['PATTERNS', 'pPattern', "Choose a pattern"], presets: ['PRESETS', 'star', 'Load a preset into the track'],
   songs: ['OPEN A SONG', 'open', 'Open a song'], grooves: ['GROOVES', 'star', 'Load a groove into the pattern'], inserts: ['INSERTS', 'link', "The strip's inserts"],
   slot: ['THIS INSERT', 'link', 'Remove, move or copy this insert'], slotTo: ['MOVE OR COPY TO', 'hand', 'Move or copy the insert to'], smooth: ['SMOOTH', 'stairs', 'How long a move takes'],
   pick: ['CHOOSE', 'caret', 'The choices'], views: ['VIEWS', 'more16', "Choose a view"] };
 /** @type {S88LoApi['SHEETS']} */
 const SHEETS = LO.SHEETS = {
-  tracks: () => ({ title: 'TRACKS', items: /** @type {LoItem[]} */ (M.song.tracks.map((t, i) => ({ label: (i + 1) + ' ' + t.name, hint: D.MODE_NAME(t.mode), cmd: 'track.select', args: { t: i }, on: i === U.track, col: G.TRACK[i % 8] })))
+  tracks: () => ({ title: 'TRACKS', items: /** @type {LoItem[]} */ (M.song.tracks.map((t, i) => ({ label: (i + 1) + ' ' + t.name, hint: window.S88App.trackListen(M.song,t).label || D.MODE_NAME(t.mode), cmd: 'track.select', args: { t: i }, on: i === U.track, col: G.TRACK[i % 8] })))
     .concat([{ head: 'ADD A TRACK' }, { label: '+ POLY', cmd: 'track.add', args: { mode: 0 } }, { label: '+ MONO', cmd: 'track.add', args: { mode: 1 } }, { label: '+ DRUMS', cmd: 'track.add', args: { mode: 3 } }]) // (greyed when the song is full: a tap says why)
     .concat(C.when('track.add', { mode: 0 }) ? V.addTrackItems().filter(it => it.cmd === 'track.addPreset').map(it => ({ label: '+ ' + /** @type {CommandArgs} */ (it.args).name, hint: it.hint, cmd: it.cmd, args: it.args })) : []) }), // (the presets: only when one can be added)
-  patterns: () => { const tr = V.tr(); return { title: tr.name + ': PATTERNS', items: /** @type {LoItem[]} */ (tr.patterns.map((p, i) => ({ label: p.name + ' · ' + p.len + ' STEPS', cmd: 'pattern.queue', args: { t: U.track, value: i }, on: i === tr.cur, col: G.TRACK[U.track % 8] })))
+  patterns: () => { const tr = V.tr(); return { title: tr.name + ': PATTERNS', items: /** @type {LoItem[]} */ ([LO.patternUses()]).concat(tr.patterns.map((p, i) => ({ label: p.name + ' · ' + p.len + ' STEPS', cmd: 'pattern.queue', args: { t: U.track, value: i }, on: i === V.patternIndex(U.track), col: G.TRACK[U.track % 8] })))
     .concat(LO.newNotes(), [{ label: '+ NEW PATTERN', cmd: 'pattern.new' }, { label: 'DUPLICATE ' + V.pattern().name, cmd: 'pattern.dup' }, { label: 'INIT ' + V.pattern().name, cmd: 'pattern.clear' }, { label: 'DELETE ' + V.pattern().name, cmd: 'pattern.delete' }]) }; },
   // the track's inserts (MIX): a slot opens its sheet
   inserts: () => { const tr = V.tr(), l = V.inserts(tr); return { title: tr.name + ': INSERTS', items: l.map((x, i) => ({ label: (i + 1) + ' ' + x.type, hint: x.on === 0 ? 'BYPASSED' : '', cmd: 'lo.sheet', args: { kind: 'slot', slot: i } })) }; },
@@ -249,7 +249,7 @@ const SHEETS = LO.SHEETS = {
   },
   // a choice (LO.pick): every option of a command's value
   pick: s => { const b = C.bind(s.cmd, s.args || {}), opts = LO.optsOf(s.cmd, s.args || {}), cur = LO.getOf(s.cmd, s.args || {});
-    const items = opts.map((op, i) => { const it = typeof op === 'string' ? { label: op } : op; return { label: it.label, hint: it.hint, icon: it.icon, col: it.col, leads: it.leads, on: cur === i, cmd: s.cmd, args: Object.assign({}, s.args, { value: i }), act: () => b.set(i) }; });
+    const items = opts.map((op, i) => { const it = typeof op === 'string' ? { label: op } : op; return { label: it.label, hint: it.hint, icon: it.icon, col: it.col, leads: it.leads, disabled: it.disabled, tip: it.tip, on: cur === i, cmd: s.cmd, args: Object.assign({}, s.args, { value: it.value ?? i }), act: () => b.set(i) }; });
     // options in groups (the filter's types, section 50): listed group by group under a heading each, as HI-RES's menu
     const g = K.groupRows(opts);
     return { title: s.title || C.labelOf(s.cmd, s.args || {}), items: g ? g.rows.map((r, j) => g.map[j] < 0 ? { head: r.label } : items[g.map[j]]) : items }; },
@@ -269,7 +269,7 @@ function sheet() {
   // (it may hold a name: cut, not a lint. One too long to show large is at the size of the other words, whole)
   K.elide('lo.sh.title', 6, y0 + 15, W - 44, def.title, 'white', G.tw(def.title, 'title') <= W - 44 ? 'title' : 'small');
   LO.btn('lo.sh.x', W - 32, y0 + 1, 30, 26, { cmd: 'lo.sheetClose', label: '' });
-  LO.list('lo.sh', { x: 0, y: y0 + 29, w: W, h: h - 29 }, def.items, { state: s.sc = s.sc || { y: 0, v: 0 }, after: () => { lo().sheet = null; } });
+  LO.list('lo.sh', { x: 0, y: y0 + 29, w: W, h: h - 29 }, def.items, { headInk: 'g12', per: def.per ?? (s.cmd==='motion.scene' || s.kind==='places' ? 1 : undefined), state: s.sc = s.sc || { y: 0, v: 0 }, after: () => { lo().sheet = null; } });
   if (!def.items.length) K.label('lo.sh.none', 8, y0 + 44, W - 16, 'NOTHING HERE YET', 'g9', 'small');
 }
 

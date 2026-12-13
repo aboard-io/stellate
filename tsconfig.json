@@ -69,6 +69,7 @@
     "ui/os/music/theory.js",
     "ui/os/music/phrase.js",
     "ui/stellate.js",
+    "ui/os/app/spl-panel.js",
     "ui/os/app/notes.js",
     "ui/os/app/video.js",
     "ui/os/app/mix.js",
@@ -84,6 +85,7 @@
     "ui/os/app/driver.js",
     "ui/os/app/chip.js",
     "ui/os/app/sound.js",
+    "ui/os/app/console-inspect.js",
     "ui/os/app/vid.js",
     "ui/os/app/raster.js",
     "ui/os/app/dve.js",
@@ -172,6 +174,7 @@
     "ui/os/lores/lo-notes.js",
     "ui/os/lores/lo-motion.js",
     "ui/os/lores/lo-console.js",
+    "ui/os/lores/lo-script.js",
     "ui/os/lores/lo-vid.js"
   ]
 }

@@ -1,0 +1,51 @@
+# EFFECTS: an insert effect written in SPL (docs/STELLATE88.md 74), compiled to the DSP-88's microcode and put in the
+# song's designs as if written on DESIGN, for a USER insert to play. A library: functions only (use "effects"). An
+# `effect NAME ... end` block (ui/os/core/spl-effect.js) is compiled to its program and built by effect_build.
+
+# a program (p.code ... as the block compiles it, p.spl the block as written) as a design of the song's, opened
+def effect_build(p)
+  design.program prog=p
+end
+
+# Turn a named control on an SPL effect. Slots and tracks count from zero.
+def turn_on(t, slot, name, amount)
+  let chain = song.tracks[t].inserts
+  if slot < 0 or slot >= len(chain) or slot != floor(slot)
+    fail "Choose an insert on this track."
+  end
+  let device = chain[slot]
+  if device.type != "USER"
+    fail "Choose a programmable effect."
+  end
+  if amount < 0 or amount > 100 or amount != floor(amount)
+    fail "Use a whole number from 0 to 100."
+  end
+  let program = song.micro[device.prog]
+  let key = upper(trim(name))
+  let k = index(program.knobs, key)
+  if k < 0
+    fail program.name + " has no control called " + key
+  end
+  insert.param t=t slot=slot k=k value=amount
+end
+
+# Use the selected track when the control name identifies a single insert.
+def turn(name, amount)
+  let t = here.track
+  let found = -1
+  let key = upper(trim(name))
+  for device in song.tracks[t].inserts as i
+    if device.type == "USER"
+      if index(song.micro[device.prog].knobs, key) >= 0
+        if found >= 0
+          fail "More than one effect has " + key + ". Use turn_on(track, slot, name, amount)."
+        end
+        found = i
+      end
+    end
+  end
+  if found < 0
+    fail "No effect on this track has a control called " + key
+  end
+  turn_on(t, found, key, amount)
+end

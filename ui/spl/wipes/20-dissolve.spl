@@ -1,0 +1,15 @@
+# @title Dissolve
+# @about Every pixel gets its own time. Try HASH for a different scattering.
+
+design.tool value=4
+design.pixel name="DISSOLVE" wipe=true nodes=[
+  ["x", "X", 20, 20],
+  ["y", "Y", 20, 110],
+  ["grain", "HASHLOW", 144, 110, {"a": "x", "b": "y"}],
+  ["out", "OUT", 268, 110, {"v": "grain"}]
+]
+vid.sel ch=0
+design.use
+
+# @family CLASSIC
+# @tiles DISSOLVE

@@ -427,6 +427,23 @@ module.exports = (H, assert) => {
   };
 
   // ------------------------------------------------------------------ NOTES: the selection
+  T['notes: an early triplet can be picked and moved at its audible start'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      V.selectTrack(M.song.tracks.findIndex(x => x.mode === 0));
+      C.exec('pattern.new');
+      Object.assign(U.roll, { fold: 0, zx: 0, zy: 0, scroll: 54 });
+      C.exec('note.add', { notes: [{ s: 3, o: -100/3, n: 60, l: 1 }] });
+      C.exec('roll.select'); H.page('notes');
+      const g = H.hit('roll.grid'), sw = g.w / V.pattern().len, rows = Math.floor(g.h / 9);
+      const x = g.x + 2.8 * sw, y = g.y + (U.roll.scroll + rows - 60.5) * g.h / rows;
+      H.click(x, y); assert.deepStrictEqual(V.notesSel(), [0]);
+      H.drag(x, y, x + sw, y);
+      assert.strictEqual(V.pattern().notes[0].s, 4);
+      assert(Math.abs(V.pattern().notes[0].o + 100/3) < 1e-6);
+      V.undo(); assert.strictEqual(V.pattern().notes[0].s, 3);
+    } finally { C.exec('roll.draw'); window.S88App.setSong(start); H.frames(1); }
+  };
   T['notes: rubber band, shift-click, move the selection, copy and paste, delete, undo'] = async () => {
     const t = M.song.tracks.findIndex(x => x.mode === 0); V.selectTrack(t); C.exec('pattern.new'); U.roll.fold = 0; U.roll.zx = 0; U.roll.zy = 0; U.roll.scroll = 54; H.page('notes');
     C.exec('note.add', { notes: [{ s: 0, n: 60, l: 1 }] }); C.exec('note.add', { notes: [{ s: 2, n: 62, l: 1 }] }); C.exec('note.add', { notes: [{ s: 8, n: 64, l: 1 }] });
@@ -440,10 +457,46 @@ module.exports = (H, assert) => {
     const before = json(M.song);
     H.drag(X0(0), Y0(60), X0(2), Y0(60)); assert.deepStrictEqual([p().notes[0].s, p().notes[2].s], [2, 10], 'the selection moved two steps together');
     V.undo(); assert.strictEqual(json(M.song), before, 'one undo for the drag');
-    C.exec('sel.copy'); C.exec('sel.paste'); assert.strictEqual(p().notes.length, 5, 'pasted after the selection'); assert.deepStrictEqual(V.notesSel(), [3, 4], 'the pasted notes are selected');
+    C.exec('sel.copy'); H.frames(2);
+    const tools=['copy','cut','paste','dup','delete','flip','reverse','quantize','split','join'];
+    const pictures=tools.map(k=>C.iconOf('sel.'+k));
+    assert.strictEqual(new Set(pictures).size,tools.length,'each selection tool has a distinct glyph');
+    for (const icon of pictures) assert([12,24].every(n=>G.iconSizes(icon).includes(n)),icon);
+    const at=Math.max(...V.notesSel().map(i=>p().notes[i].s+p().notes[i].l));
+    assert(C.tipOf('sel.paste').includes('step '+(at+1)));
+    const app=window.S88App, play=app.playStep;
+    try {
+      app.playStep=()=>p().len-0.5; H.frames(1);
+      assert(H.hit('sel.paste').tip.includes('step '+p().len+' · 1/2 fit'));
+    } finally { app.playStep=play; }
+    C.exec('sel.paste'); assert.strictEqual(p().notes[3].s,at);
+    assert.strictEqual(p().notes.length, 5, 'pasted after the selection'); assert.deepStrictEqual(V.notesSel(), [3, 4], 'the pasted notes are selected');
     H.key('Delete'); assert.strictEqual(p().notes.length, 3, 'Delete removes them');
+    C.exec('sel.none'); assert(C.tipOf('sel.paste').includes('step 1 '));
+    C.exec('sel.all'); const ctx=C.ctx();
+    const full={...ctx,pat:{...ctx.pat,len:at}};
+    assert(!C.when('sel.paste',{},full),'no silent paste beyond the pattern');
+    assert.strictEqual(app.pasteStatus(full),'NO ROOM · DESELECT');
     C.exec('sel.all'); H.key('ArrowUp'); assert.deepStrictEqual(p().notes.map(n => n.n), [61, 63, 65].map(n => M.inScale(n, M.song) || !V.tr().snap ? n : n).map((n, i) => p().notes[i].n), 'nudged');
     V.undo(); V.undo(); V.undo(); C.exec('roll.draw');
+  };
+  T['notes: all 32 lanes stay reachable beside the selection tools'] = async () => {
+    const before=V.clone(M.song), t=U.track, lane=U.roll.lane;
+    try {
+      H.page('notes'); V.selectTrack(M.song.tracks.findIndex(tr=>tr.mode===0));
+      const p=V.pattern();
+      for (let k=p.lanes.length;k<32;k++) C.exec('lane.add',{dst:'CUTOFF'});
+      assert.strictEqual(V.pattern().lanes.length,32);
+      C.exec('lane.tab',{j:-1}); C.exec('sel.all'); H.frames(2);
+      assert(H.hit('sel.copy') && H.hit('lane.all'));
+      assert(H.hit('lane.zi').x+H.hit('lane.zi').w < H.hit('sel.copy').x);
+      H.clickId('lane.all'); H.frames(2); assert.strictEqual(K.menu.opts.length,32);
+      assert.strictEqual(new Set(K.hits.filter(h=>h.menuItem!=null).map(h=>h.x)).size,2);
+      H.key('End'); H.key('Enter'); H.frames(2);
+      assert.strictEqual(U.roll.lane,31); assert.strictEqual(H.hit('lane.all').get(),31);
+      H.clickId('lane.all'); H.frames(2); H.key('Home'); H.key('Enter'); H.frames(2);
+      assert.strictEqual(U.roll.lane,0);
+    } finally { K.menu=null; V.setSong(before); V.selectTrack(t); U.roll.lane=lane; H.frames(1); }
   };
   T['notes: lanes: add one, draw it, a line, randomize (seeded) and humanize, velocity too; undo'] = async () => {
     H.page('notes'); const p = () => V.pattern(), n0 = p().lanes.length;
@@ -721,6 +774,29 @@ module.exports = (H, assert) => {
     } finally { U.op = op0; U.voiceWide = -1; V.setSong(start); H.frames(2); }
   };
   // ------------------------------------------------------------------ NOTES: SUBs (section 19)
+  T['notes: the full SUB strip keeps all eight boxes and sixteen letters usable'] = async () => {
+    const initial=V.clone(M.song), track=U.track, sub=U.roll.sub;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(1); H.page('notes');
+      for(let s=0;s<8;s++) C.exec('sub.add',{s,len:1,lo:60,hi:62});
+      for(let i=1;i<16;i++) C.exec('sub.addVar',{k:7});
+      C.exec('sub.rep',{k:7,v:1,value:16});
+      const u=V.pattern().subs[7];
+      assert.deepStrictEqual(E.variantPosition(u,16),{index:1,repeat:16,count:16});
+      assert.deepStrictEqual(E.variantPosition(u,17),{index:2,repeat:1,count:1});
+      assert.deepStrictEqual(E.variantPosition(u,-1),{index:15,repeat:1,count:1});
+      assert.strictEqual(E.variantAt(u,31),0);
+      K.lint.clear(); K.overlaps.clear(); H.frames(2);
+      for(let i=0;i<8;i++) assert(H.hit('sub.k'+i).w>=20);
+      for(let i=0;i<16;i++) assert(H.hit('sub.v'+i).w>=16);
+      assert.deepStrictEqual([...K.lint.keys(),...K.overlapCheck()],[]);
+      assert(!C.can('sub.addVar',{k:7}) && !C.can('sub.dupVar',{k:7}));
+      H.clickId('sub.v2'); H.frames(2);
+      assert.strictEqual(C.labelOf('sub.dissolve',{k:7}),'KEEP C ONLY');
+      const before=json(M.song); H.clickId('sub.plain'); assert.strictEqual(V.pattern().subs.length,7);
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+    } finally { Doc.load(initial); V.selectTrack(track); U.roll.sub=sub; H.frames(1); }
+  };
   T['notes: SUBs: draw one with the SUB tool, add variants, set repeats, edit one, reorder, undo, refuse overlap, dissolve'] = async () => {
     const t = M.song.tracks.findIndex(x => x.mode === 0); V.selectTrack(t); C.exec('pattern.new'); U.roll.fold = 0; U.roll.zx = 0; U.roll.zy = 0; U.roll.scroll = 54; H.page('notes');
     const start = json(M.song), p = () => V.pattern(), u = () => (p().subs || [])[0];
@@ -872,6 +948,232 @@ module.exports = (H, assert) => {
     C.exec('roll.scrollx', { by: 4 }); assert.strictEqual(U.roll.xs, 4); void w0;
     U.roll.zx = 0; U.roll.zy = 0; U.roll.xs = 0;
   };
+  T['arrange: the first section leads to Notes, a loop count and a private variation'] = async () => {
+    const before=V.clone(M.song), saved={...U.arrange}, t=U.track;
+    const show=()=>{ H.move(4,4); H.page('arrange'); H.frames(2); };
+    const press=id=>{ H.click(...H.center(H.hit(id))); H.frames(2); };
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      V.selectTrack(1); Object.assign(U.arrange,{view:0,at:0}); show();
+      assert(H.texts.some(x=>x.s.includes('Draw two notes')));
+      press('song.step');
+      assert.strictEqual(U.page,'notes'); assert.strictEqual(U.track,1);
+      C.exec('note.add',{notes:[{s:0,n:60,l:1}]});
+      const len=C.ctx().tr.patterns[C.ctx().p].len;
+      C.exec('section.bars',{k:0,bars:len/4});
+      V.selectTrack(0); show();
+      assert(H.texts.some(x=>x.s.includes('plays BASS 4 times')));
+      press('song.copy');
+      assert.strictEqual(U.arrange.at,1);
+      assert(H.texts.some(x=>x.s.includes('Copy for section 2 only.')));
+      const copied=json(M.song);
+      press('song.step');
+      assert.strictEqual(U.page,'notes'); assert.strictEqual(U.track,1);
+      assert.deepStrictEqual(window.S88App.cellScope(M.song,1,1).notes,[1]);
+      V.undo(); assert.strictEqual(json(M.song),copied);
+    } finally { V.setSong(before); V.selectTrack(t); Object.assign(U.arrange,saved); H.frames(1); }
+  };
+  T['arrange: Edit Notes follows the clicked cell through playback, SPL and a return to Arrange'] = async () => {
+    const before=V.clone(M.song), saved={...U.arrange}, spl={...U.spl}, track=U.track, app=window.S88App;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      if (!M.song.sections.length) C.exec('section.add');
+      const t=1;
+      V.selectTrack(t); C.exec('pattern.new'); C.exec('pattern.new');
+      C.exec('cell.set',{k:0,t,p:0}); C.exec('section.ghost',{k:0});
+      V.selectTrack(0);
+      Object.assign(U.arrange,{view:0,scroll:0,follow:0,zoom:0}); H.page('arrange'); H.frames(2);
+      const base=json(M.song), n=Doc.history.length;
+      H.click(H.hit('song.grid').x+M.song.sections[0].bars*8+4,H.hit('song.trk1').y+8);
+      const i=K.menu.opts.findIndex(o=>o.cmd==='cell.editNotes');
+      assert.strictEqual(K.menu.opts[i].hint,'2 SECTIONS');
+      H.click(...H.center(K.hits.find(h=>h.menuItem===i))); H.frames(2);
+      assert.strictEqual(U.page,'notes'); assert.strictEqual(U.track,t); assert.strictEqual(U.arrange.at,1);
+      assert.strictEqual(json(M.song),base); assert.strictEqual(Doc.history.length,n);
+      assert.strictEqual(C.ctx().p,0); assert.strictEqual(V.pattern(),M.song.tracks[t].patterns[0]);
+      assert.strictEqual(app.splHost.here().pattern,0);
+      M.onEngineOps([window.S88Ops.set(['tracks',t,'cur'],1)]);
+      assert.strictEqual(M.song.tracks[t].cur,1); assert.strictEqual(C.ctx().p,0);
+      const playing=json(M.song);
+      C.exec('pattern.name',{value:'EDITED'});
+      assert.strictEqual(M.song.tracks[t].patterns[0].name,'EDITED');
+      V.undo(); assert.strictEqual(json(M.song),playing);
+      await app.splOpen('orbit'); await app.splRun(U.spl.src);
+      assert.strictEqual(app.scriptPanel()?.p,0,U.spl.err); app.closePanel();
+      C.exec('section.add'); assert.strictEqual(E.sceneOf(M.song,2).pats[t],0); V.undo();
+      H.frames(2); H.clickId('pat.uses');
+      const back=K.menu.opts.findIndex(o=>o.label?.startsWith('BACK TO 2'));
+      assert(back>=0); H.click(...H.center(K.hits.find(h=>h.menuItem===back))); H.frames(2);
+      assert.strictEqual(U.page,'arrange'); assert.strictEqual(U.arrange.at,1);
+      assert.strictEqual(C.ctx().p,1); assert.strictEqual(json(M.song),playing);
+      C.exec('cell.editNotes',{k:1,t}); H.frames(2);
+      U.arrange.at=0; H.clickId('pat.arrange'); H.frames(2);
+      assert.strictEqual(U.page,'arrange'); assert.strictEqual(U.arrange.at,1);
+      C.exec('cell.editNotes',{k:1,t}); C.exec('pattern.new');
+      assert.strictEqual(C.ctx().p,3); V.undo();
+      C.exec('cell.set',{k:1,t,p:-1}); assert(!C.when('cell.editNotes',{k:1,t}));
+    } finally { K.menu=null; app.closePanel(); Object.assign(U.spl,spl); V.setSong(before); V.selectTrack(track); Object.assign(U.arrange,saved); H.frames(1); }
+  };
+  T['arrange: trace shared notes across copies and pattern choices across repeats'] = async () => {
+    const before=V.clone(M.song), saved={...U.arrange}, t=U.track, app=window.S88App;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      if (!M.song.sections.length) C.exec('section.add');
+      C.exec('cell.set',{k:0,t:0,p:0});
+      C.exec('section.copy',{k:0}); C.exec('section.ghost',{k:1});
+      const scope=(k,alone=false)=>app.cellScope(M.song,k,0,alone);
+      assert.deepStrictEqual(scope(0).choices,[0]);
+      assert.deepStrictEqual(scope(1).notes,[0,1,2]);
+      assert.deepStrictEqual(scope(1).choices,[1,2]);
+      assert.deepStrictEqual(scope(2,true).choices,[2]);
+      Object.assign(U.arrange,{view:0,scroll:0,follow:0,zoom:0}); H.page('arrange'); H.frames(2);
+      const x=H.hit('song.grid').x+M.song.sections[0].bars*8+4, y=H.hit('song.trk0').y+8;
+      H.move(x,y); H.frames(2);
+      assert(H.texts.some(o=>o.s.includes('plays in sections 1, 2, 3')));
+      H.click(x,y); H.move(x+30,y+40); H.frames(2);
+      assert(H.texts.some(o=>o.s.includes('REST changes sections 2, 3')));
+      assert.strictEqual(K.menu.opts[0].hint,'2 SECTIONS');
+      assert.strictEqual(K.menu.opts[1].hint,'THIS SECTION');
+      K.menu=null;
+      C.exec('cell.set',{k:2,t:0,p:-1,alone:true});
+      assert.deepStrictEqual(scope(2).notes,[]);
+      assert.deepStrictEqual(scope(1).notes,[0,1]);
+      V.undo(); assert.deepStrictEqual(scope(2).choices,[1,2]);
+    } finally { K.menu=null; V.setSong(before); V.selectTrack(t); Object.assign(U.arrange,saved); H.frames(1); }
+  };
+  T['notes: Uses maps bar ranges, jumps without playing and copies one return'] = async () => {
+    const before=V.clone(M.song), saved={...U.arrange}, t=U.track, app=window.S88App;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(0);
+      if (!M.song.sections.length) C.exec('section.add');
+      C.exec('cell.set',{k:0,t:0,p:0});
+      C.exec('section.bars',{k:0,bars:4});
+      C.exec('section.copy',{k:0}); C.exec('section.ghost',{k:1});
+      const s=V.clone(M.song); s.sections[0].repeat=2; s.sections[1].bars=32;
+      V.setSong(s); H.page('notes'); H.frames(2);
+      assert.deepStrictEqual(app.patternPlaces(M.song,0,0).map(q=>[q.k,q.first,q.last]),[[0,1,8],[1,9,40],[2,41,44]]);
+      const n=Doc.history.length, base=json(M.song);
+      const choose=i=>{ H.frames(2); const hit=K.hits.find(h=>h.menuItem===i); assert(hit,'menu item '+i); H.click(...H.center(hit)); H.frames(2); };
+      H.clickId('pat.uses');
+      choose(K.menu.opts.findIndex(it=>it.cmd==='section.select' && it.args.k===2));
+      assert.strictEqual(U.page,'arrange'); assert.strictEqual(U.arrange.at,2);
+      assert.strictEqual(U.arrange.view,0); assert(!V.playing());
+      assert.strictEqual(json(M.song),base); assert.strictEqual(Doc.history.length,n);
+      H.page('notes'); H.clickId('pat.uses'); choose(0);
+      assert.strictEqual(K.menu.id,'pat.copyFor'); choose(3);
+      const pi=M.song.tracks[0].cur;
+      assert.strictEqual(pi,1);
+      assert.deepStrictEqual(app.patternPlaces(M.song,0,pi).map(o=>o.k),[2]);
+      assert.deepStrictEqual(app.patternPlaces(M.song,0,0).map(o=>o.k),[0,1]);
+      assert.strictEqual(Doc.history.length,n+1);
+      H.clickId('pat.uses'); choose(1);
+      assert.strictEqual(K.menu.id,'pat.share');
+      assert.strictEqual(K.menu.opts[2].args.k,1);
+      assert.match(K.menu.opts[2].hint,/REPLACE/);
+      const scenes=M.song.scenes.length;
+      choose(2);
+      assert.strictEqual(M.song.scenes.length,scenes,'the only occurrence needs no new scene');
+      assert.deepStrictEqual(app.patternPlaces(M.song,0,pi).map(o=>o.k),[1,2]);
+      V.undo();
+      V.undo(); assert.strictEqual(json(M.song),base);
+      C.exec('cell.set',{k:1,t:0,p:-1});
+      const rests=json(M.song);
+      H.page('notes'); H.clickId('pat.uses'); choose(1);
+      assert.strictEqual(K.menu.opts[2].hint,'REST');
+      choose(2);
+      assert.deepStrictEqual(app.patternPlaces(M.song,0,0).map(o=>o.k),[0,2]);
+      assert.strictEqual(M.song.tracks[0].patterns.length,1);
+      assert.strictEqual(U.page,'notes');
+      V.undo(); assert.strictEqual(json(M.song),rests);
+      C.exec('pattern.new',{});
+      const fresh=json(M.song), p=M.song.tracks[0].cur;
+      H.frames(2); assert(H.texts.some(x=>x.s==='PLACE…')); H.clickId('pat.uses');
+      choose(K.menu.opts.findIndex(it=>it.cmd==='section.add'));
+      assert.strictEqual(M.song.sections.length,4);
+      assert.strictEqual(E.sceneOf(M.song,U.arrange.at).pats[0],p);
+      assert.strictEqual(U.page,'notes');
+      V.undo(); assert.strictEqual(json(M.song),fresh);
+    } finally { K.menu=null; V.setSong(before); V.selectTrack(t); Object.assign(U.arrange,saved); H.frames(1); }
+  };
+  T['notes: every pattern through 64 is named and available from the header'] = async () => {
+    const before=V.clone(M.song), t=U.track;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); V.selectTrack(0); H.page('notes');
+      for (let i=1;i<63;i++) C.exec('pattern.new',{});
+      C.exec('pattern.dup',{});
+      const tr=M.song.tracks[0];
+      assert.strictEqual(tr.patterns.length,64);
+      assert.strictEqual(new Set(tr.patterns.map(p=>p.name)).size,64);
+      assert.strictEqual(tr.patterns[26].name,'AA');
+      assert(!C.when('pattern.new',{}) && !C.when('pattern.dup',{}));
+      assert.deepStrictEqual(S.validate(M.song),[]);
+      H.frames(2); H.clickId('pat.all'); H.frames(2);
+      assert.strictEqual(K.menu.opts.length,64); assert.strictEqual(K.menu.opts[63].args.i,63);
+      K.menu=null; C.exec('pattern.launch',{i:0}); H.frames(2);
+      H.clickId('pat.all'); H.frames(1); H.key('End'); H.key('Enter'); H.frames(2);
+      assert.strictEqual(M.song.tracks[0].cur,63);
+      assert(H.hit('pat.63') && !H.hit('pat.0'), 'the header follows the selected pattern');
+      const png=await L.songPNG('PATTERNS');
+      V.setSong(await L.songFromPNG(png));
+      assert.strictEqual(M.song.tracks[0].patterns.length,64); assert.strictEqual(M.song.tracks[0].cur,63);
+    } finally { K.menu=null; V.setSong(before); V.selectTrack(t); H.frames(1); }
+  };
+  T['arrange: unlink the opening without changing its two returns or copying notes'] = async () => {
+    const original=V.clone(M.song), state={...U.arrange};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('arrange');
+      if (!M.song.sections.length) C.exec('section.add');
+      assert(!C.when('section.unlink',{k:0}));
+      C.exec('cell.set',{k:0,t:0,p:0});
+      C.exec('section.copy',{k:0});
+      const i=E.sceneIndex(M.song,M.song.sections[0].scene);
+      C.exec('section.append',{i}); C.exec('section.append',{i});
+      C.exec('section.select',{k:0}); H.frames(2);
+      assert.deepStrictEqual(E.sceneSections(M.song,0),[0,2,3]);
+      assert(!E.isGhost(M.song,0) && C.when('section.unlink',{k:0}));
+      assert(H.texts.some(t=>t.s.includes('Linked to 3, 4')));
+      const linked=json(M.song), n=Doc.history.length;
+      H.clickId('song.unlink'); H.frames(2);
+      assert.deepStrictEqual(E.sceneSections(M.song,0),[0]);
+      assert.deepStrictEqual(E.sceneSections(M.song,2),[2,3]);
+      assert(!C.when('section.unlink',{k:0}));
+      assert.strictEqual(E.sceneOf(M.song,0).pats[0],E.sceneOf(M.song,2).pats[0]);
+      assert.strictEqual(Doc.history.length,n+1);
+      C.exec('cell.set',{k:0,t:0,p:-1});
+      assert.strictEqual(E.sceneOf(M.song,2).pats[0],0);
+      V.undo(); V.undo(); assert.strictEqual(json(M.song),linked);
+    } finally { V.setSong(original); Object.assign(U.arrange,state); H.frames(1); }
+  };
+  T['arrange: copy a scene, reuse a pattern and give just one repeat its own notes'] = async () => {
+    H.page('arrange');
+    const s = () => M.song, start = json(s()), t = 0, k = 0;
+    C.exec('cell.set', { k, t, p: 0 });
+    const base = json(s());
+    C.exec('section.copy', { k });
+    assert.notStrictEqual(s().sections[0].scene, s().sections[1].scene);
+    assert.strictEqual(json(E.sceneOf(s(), 0).pats), json(E.sceneOf(s(), 1).pats));
+    C.exec('cell.set', { k: 1, t, p: -1 });
+    assert.strictEqual(E.sceneOf(s(), 0).pats[t], 0);
+    assert(!C.when('cell.copyNotes', { k: 1, t }));
+    V.undo(); V.undo(); assert.strictEqual(json(s()), base);
+    C.exec('section.ghost', { k });
+    const linked = json(s()), pi = s().tracks[t].patterns.length;
+    C.exec('cell.copyNotes', { k, t });
+    assert.strictEqual(U.page, 'notes');
+    assert.strictEqual(s().tracks[t].cur, pi);
+    assert.strictEqual(E.sceneOf(s(), 0).pats[t], pi);
+    assert.strictEqual(E.sceneOf(s(), 1).pats[t], 0);
+    M.onEngineOps([O.set(['tracks', t, 'cur'], 0)]);
+    assert.strictEqual(s().tracks[t].cur, pi, 'playback must leave the copy under the pencil');
+    const pats = s().tracks[t].patterns;
+    assert.strictEqual(json(pats[pi].notes), json(pats[0].notes));
+    assert.notStrictEqual(pats[pi].notes, pats[0].notes);
+    assert.deepStrictEqual(S.validate(s()), []);
+    V.undo(); assert.strictEqual(json(s()), linked);
+    V.undo(); assert.strictEqual(json(s()), base);
+    if (base !== start) V.undo();
+    assert.strictEqual(json(s()), start);
+  };
   T['arrange: sections and ghosts: duplicate as a ghost, edit a cell (the ghost follows), alone, unlink; undo'] = async () => {
     H.page('arrange'); const s = () => M.song, start = json(M.song);
     C.exec('section.ghost', { k: 0 }); assert.strictEqual(s().sections[1].scene, s().sections[0].scene, 'a ghost: the same scene'); assert(E.isGhost(s(), 1));
@@ -884,6 +1186,132 @@ module.exports = (H, assert) => {
   };
 
   // ------------------------------------------------------------------ MIX: three inserts, strips that do not stretch
+  T['mix: A/B restores send order, keeps the lit mix through undo, and detaches on a new song'] = async () => {
+    const original = V.clone(M.song);
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      const ab = v => C.exec('mix.ab',{v});
+      const chain = () => [U.mix.ab.cur,M.fxOrderOf(M.song),M.song.fxPin || 0];
+      const start = M.fxOrderOf(M.song);
+      ab(1);
+      const a = [0,start,M.song.fxPin || 0];
+      C.exec('fx.order',{from:0,to:2});
+      const b = [1,[start[1],start[2],start[0]],1];
+      assert.deepStrictEqual(chain(),b);
+      ab(0); assert.deepStrictEqual(chain(),a);
+      Doc.undo(); assert.deepStrictEqual(chain(),b);
+      Doc.redo(); assert.deepStrictEqual(chain(),a);
+      const h = Doc.history.length;
+      Doc.begin();
+      try { ab(1); C.exec('fx.order',{from:1,to:2}); ab(0); } finally { Doc.end(); }
+      Doc.collapse(h,'Compare');
+      assert.deepStrictEqual(chain(),a);
+      Doc.undo(); assert.deepStrictEqual(chain(),a);
+      Doc.redo(); assert.deepStrictEqual(chain(),a);
+      ab(1); assert.deepStrictEqual(chain(),[1,[start[1],start[0],start[2]],1]);
+      C.exec('mix.abForget'); assert(!U.mix.ab);
+      Doc.undo(); assert(!U.mix.ab);
+      ab(0); Doc.load(original,{undoable:true}); assert(!U.mix.ab);
+      ab(1); Doc.undo(); assert(!U.mix.ab);
+      ab(0); Doc.load(original); assert(!U.mix.ab);
+    } finally { Doc.load(original); }
+  };
+
+  T['mix: A/B follows track moves, removals and copies with sidechains intact'] = async () => {
+    const original = V.clone(M.song), A = window.S88App;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      const ab = v => C.exec('mix.ab',{v});
+      const owners = t => [{t,slot:0},{t:t-1,pad:0,slot:0},{g:0,slot:0}];
+      const keys = t => owners(t).map(a => A.insList(M.song,a)[0].key);
+      C.exec('group.add');
+      for (const a of owners(1)) {
+        const {slot,...owner} = a;
+        C.exec('insert.add',{...owner,type:'COMPRESSOR'});
+        C.exec('insert.key',{...a,value:A.keyChoices(M.song,a).findIndex(q => q.key === 2)});
+      }
+      assert.deepStrictEqual(keys(1),[2,2,2]);
+      const level = M.song.tracks[1].level;
+      ab(1);
+      Doc.dispatch([O.set(['tracks',1,'level'],37)]);
+      Doc.dispatch(E.moveTrack(M.song,2,0));
+      ab(0);
+      assert.strictEqual(M.song.tracks[2].level,level);
+      assert.deepStrictEqual(keys(2),[0,0,0]);
+      Doc.dispatch(E.removeTrack(M.song,0));
+      ab(1);
+      assert.strictEqual(M.song.tracks[1].level,37);
+      assert.deepStrictEqual(keys(1),[-1,-1,-1]);
+      Doc.dispatch(E.duplicateTrack(M.song,0));
+      ab(0);
+      assert.strictEqual(M.song.tracks[2].level,level);
+      Doc.undo(); Doc.undo();
+      assert.strictEqual(M.song.tracks[1].level,37);
+      Doc.redo(); Doc.redo();
+      assert.strictEqual(M.song.tracks[2].level,level);
+      Doc.undo(); C.exec('mix.abForget'); ab(1); Doc.undo();
+      assert.strictEqual(U.mix.ab,null);
+    } finally { Doc.load(original); }
+  };
+
+  T['mix: A/B keeps SPL designs on pads, tracks and groups through removal and revision'] = async () => {
+    const original = V.clone(M.song), A = window.S88App, saved = {...U.spl};
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      for (const name of ['echo','tremolo']) {
+        const file = await A.splOpen('effects/'+name);
+        const r = await A.splRun(file.src); assert(r.ok,r.error);
+      }
+      C.exec('group.add');
+      const owners = [{t:1},{t:0,pad:0},{g:0}];
+      for (const a of owners) C.exec('insert.add',{...a,type:'USER'});
+      C.exec('insert.prog',{g:0,slot:0,value:0});
+      const programs = () => owners.map(a => A.insList(M.song,a)[0].prog);
+      const depth = () => A.insList(M.song,owners[0])[0].p[1];
+      assert.deepStrictEqual(programs(),[1,1,0]);
+      C.exec('mix.ab',{v:1}); C.exec('insert.param',{t:1,slot:0,k:1,value:91});
+      C.exec('design.prog',{value:0}); await C.exec('design.remove',{}, {confirmed:true});
+      assert.deepStrictEqual(programs(),[0,0,-1]);
+      C.exec('mix.ab',{v:0}); assert.deepStrictEqual(programs(),[0,0,-1]); assert.strictEqual(depth(),65);
+      Doc.undo(); Doc.undo(); assert.deepStrictEqual(programs(),[1,1,0]); assert.strictEqual(depth(),91);
+      C.exec('mix.ab',{v:0}); assert.deepStrictEqual(programs(),[1,1,0]); assert.strictEqual(depth(),65);
+      C.exec('design.prog',{value:1});
+      const r = await A.designFromText(A.designText(M.song.micro[1]).replace('"Pulse"','"Speed"'));
+      assert(r.ok,r.error); C.exec('mix.ab',{v:1}); assert.strictEqual(depth(),91);
+      assert.strictEqual(V.insertBadge(A.insList(M.song,owners[0])[0]).face.controls[0].label,'Speed');
+      assert.deepStrictEqual(S.validate(M.song),[]);
+    } finally { Object.assign(U.spl,saved); Doc.load(original); }
+  };
+
+  T['mix: track and group solos combine and a group mute leaves the track sends alone'] = async () => {
+    const A=window.S88App, before=V.clone(M.song), t=U.track, mix={...U.mix};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('mix');
+      C.exec('group.add'); C.exec('track.out',{t:0,value:1}); C.exec('track.out',{t:1,value:1});
+      const listen=i=>A.trackListen(M.song,M.song.tracks[i]);
+      assert.strictEqual(listen(0).label,'');
+      C.exec('group.add'); H.frames(2);
+      assert(H.texts.some(t=>t.s==='BUS 1' || t.s==='GROUP 1'));
+      assert(H.texts.some(t=>t.s==='BUS 2' || t.s==='GROUP 2'));
+      C.exec('group.solo',{g:0}); H.frames(2);
+      assert.strictEqual(listen(0).label,'BUS SOLO'); assert.strictEqual(listen(2).silent,true);
+      assert(H.hit('mx.sel2').tip.includes('Another track or group'));
+      assert(C.tipOf('group.solo',{g:0}).includes('Stop soloing'));
+      C.exec('track.solo',{t:2}); H.frames(2);
+      assert.strictEqual(listen(2).label,'SOLO'); assert(!listen(1).silent);
+      C.exec('track.mute',{t:1}); assert.strictEqual(listen(1).label,'MUTED');
+      assert(C.tipOf('track.mute',{t:1}).includes('Unmute'));
+      C.exec('group.mute',{g:0}); H.frames(2);
+      assert.strictEqual(listen(0).label,'BUS MUTED'); assert(!listen(0).silent);
+      assert(listen(1).silent); assert.strictEqual(listen(3).label,'OUT OF SOLO');
+      H.page('notes'); assert(H.hit('trk.0').tip.includes('sends'));
+      C.exec('view.lores',{on:1}); V.selectTrack(0); V.lo.go('mix');
+      C.exec('lo.view',{page:'mix',v:'strip'}); H.frames(2);
+      assert(H.hit('lo.trk').tip.includes('sends'));
+      assert.strictEqual(V.lo.SHEETS.tracks({}).items[3].hint,'OUT OF SOLO');
+      C.exec('view.lores',{on:0}); H.page('mix'); V.undo(); assert.strictEqual(listen(0).label,'BUS SOLO');
+    } finally { C.exec('view.lores',{on:0}); V.setSong(before); V.selectTrack(t); Object.assign(U.mix,mix); H.frames(1); }
+  };
   T['mix: up to three inserts a track: add, reorder, bypass, remove; the strips keep their width'] = async () => {
     const t = 2; V.selectTrack(t); H.page('mix');
     while (V.inserts(V.tr()).length) C.exec('insert.remove', { t, slot: 0 });
@@ -891,7 +1319,10 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(V.inserts(V.tr()).map(x => x.type), ['FILTER', 'DRIVE', 'CHOPPER']);
     assert.strictEqual(C.when('insert.add', { t, type: 'FILTER' }), false, 'three at most');
     C.exec('insert.move', { t, slot: 2, to: 0 }); assert.strictEqual(V.inserts(V.tr())[0].type, 'CHOPPER');
+    assert.strictEqual(C.iconOf('insert.bypass',{t,slot:0}),'mixThrough');
     C.exec('insert.bypass', { t, slot: 0 }); assert.strictEqual(V.inserts(V.tr())[0].on, 0);
+    assert.strictEqual(C.iconOf('insert.bypass',{t,slot:0}),'mixBypass');
+    assert(C.tipOf('insert.bypass',{t,slot:0}).includes('Switch on CHOPPER'));
     C.exec('insert.remove', { t, slot: 1 }); assert.deepStrictEqual(V.inserts(V.tr()).map(x => x.type), ['CHOPPER', 'DRIVE']);
     H.page('mix'); const w8 = H.hit('mx.sel0').w, x1 = H.hit('mx.sel1').x;
     const n = M.song.tracks.length; V.removeTrack(n - 1); V.removeTrack(n - 2); H.page('mix');
@@ -988,6 +1419,46 @@ module.exports = (H, assert) => {
       H.page('design'); U.design.view = 1; H.frames(2); assert(K.hits.some(rackKnob), 'the RACK view: its knobs');
       U.design.view = 0; H.frames(2); assert(!K.hits.some(rackKnob), 'the BOARD view: none');
     } finally { U.design.view = view0; window.S88App.setSong(start); H.frames(1); }
+  };
+  T['icons: transport and editing keep the authored shapes across button states and densities'] = async () => {
+    const { pixmap, PACK, packOn, D } = G;
+    try {
+      const keys = ['noteHit','noteVelocity','noteTie','noteSlide','noteAccent','noteAccentAll','mixMute', 'mixSolo', 'mixPre', 'mixPost', 'mixThrough', 'mixBypass', 'noteSelect', 'noteCopy', 'noteCut', 'notePaste', 'noteRepeat', 'noteFlip', 'noteReverse', 'noteQuantise', 'noteSplit', 'noteJoin', 'play', 'loop', 'stop', 'rec', 'metro', 'undo', 'redo', 'dup', 'plus', 'del', 'trash', 'pSong', 'pVid', 'full', 'quarterTurn', 'eqBands'];
+      keys.push(...Object.keys(G.ICONS).filter(k => /^sh[A-Z]/.test(k)),
+        'pickup', 'dropper', 'magnifier', 'filmFront', 'filmBehind', 'filmSetKey', 'filmDropKey', 'filmSprite');
+      // Simulate a pack update adding every button, even drawings unique to Stellate today.
+      G.PACK = { icons: Object.fromEntries(keys.map(k => [k, { 12: '' }])), accent: {}, pal: [] };
+      G.packOn = true;
+      for (const key of keys) for (const n of G.iconSizes(key)) {
+        const rows = G.ICONS[key][n];
+        for (const ink of ['ink', 'white', 'g8']) for (const dots of n >= 24 ? [1, 2] : [1]) {
+          G.D = dots;
+          let bitmap;
+          G.pixmap = (_, w, h, scale, cell) => {
+            assert.strictEqual(w * scale, n / dots);
+            bitmap = Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => cell(x, y) ? '#' : '.').join(''));
+          };
+          G.icon(key, 0, 0, ink, null, n / dots);
+          assert.deepStrictEqual(bitmap, rows.map(row => row.replace(/[^.]/g, '#')), key + '@' + n + ' in ' + ink);
+        }
+      }
+      G.D = 1;
+      const shades = new Set();
+      G.pixmap = (_, w, h, scale, cell) => {
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (cell(x, y)) shades.add(cell(x, y));
+      };
+      for (const [name, ink] of [['play', 'ink'], ['rec', 'white']]) {
+        shades.clear();
+        G.icon(name, 0, 0, ink, null, 12, true);
+        assert.deepStrictEqual([...shades], [ink]);
+      }
+      G.pixmap = (_, w, h, scale, cell) => {
+        const mid = Math.floor(w / 2), y = Math.floor(h / 3);
+        assert.notStrictEqual(cell(mid, y), cell(Math.floor(w / 4), y), 'the first two bars remain distinct');
+        assert.notStrictEqual(cell(mid, y), cell(Math.floor(3 * w / 4), y), 'the last two bars remain distinct');
+      };
+      for (const n of G.iconSizes('pVid')) G.icon('pVid', 0, 0, 'g8', null, n);
+    } finally { Object.assign(G, { pixmap, PACK, packOn, D }); }
   };
   T['icons: made from their vector sources; every icon the pages named exists, at a size it is drawn at; colour icons outlined in black'] = async () => {
     const run = require('child_process').spawnSync(process.execPath, [path.join(__dirname, '../../tools/make_icons.mjs'), '--check'], { encoding: 'utf8' });

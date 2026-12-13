@@ -1,4 +1,3 @@
-spl 2
 # CARMEN, of the RAGTIME family: 84 BPM, straight, 4/4, in C AEO.
 # Run from an empty machine: node tools/genres.js carmen
 use "genres"

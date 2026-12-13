@@ -1,5 +1,5 @@
 // The factory's presets from their scripts (docs/STELLATE88.md 54, step 6): each kind's presets are SPL,
-// ui/spl/presets/KIND/*.spl, in the words of ui/spl/presets.spl (a preset written as what differs from its kind's
+// ui/spl/presets/KIND/*.spl, in the words of ui/spl/libraries/presets.spl (a preset written as what differs from its kind's
 // default). Here each script is run (the language alone: no screen, no commands) and what it leaves in its list
 // `presets` is written as data, ui/presets/KIND.json, which the screen and the engine's tools load. The loudness trims
 // come from tools/levels.json (build/s88level presets --write measures them) and are put on here.
@@ -27,7 +27,7 @@ const ctx = vm.createContext({ window: {}, console });
 vm.runInContext(fs.readFileSync(path.join(UI, 'os/core/spl.js'), 'utf8'), ctx);
 const Spl = ctx.window.S88Spl;
 const host = { song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => '',
-  lib: n => { const f = path.join(UI, 'spl', n + '.spl'); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null; } };
+  lib: n => { const f = path.join(UI, 'spl', 'libraries', n + '.spl'); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null; } };
 /** a script run; its top-level names @param {string} src @param {string} where */
 async function runSpl(src, where) {
   const sess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
@@ -147,8 +147,8 @@ async function port() {
     fs.mkdirSync(path.join(DIR, kind), { recursive: true });
     for (const f of fs.readdirSync(path.join(DIR, kind))) fs.unlinkSync(path.join(DIR, kind, f));
     for (const [f, blocks] of files) {
-      const head = 'spl 2\n# ' + kind.toUpperCase() + (K.group ? ': ' + f.toUpperCase().replace(/-/g, ' ') : '') + ' (' + blocks.length + '), each written as what differs from ' + K.word + '()\'s default\n'
-        + '# (ui/spl/presets.spl). Made into ui/presets/' + kind + '.json by node tools/presets.js\nuse "presets"\nlet presets = []\n\n';
+      const head = '# ' + kind.toUpperCase() + (K.group ? ': ' + f.toUpperCase().replace(/-/g, ' ') : '') + ' (' + blocks.length + '), each written as what differs from ' + K.word + '()\'s default\n'
+        + '# (ui/spl/libraries/presets.spl). Made into ui/presets/' + kind + '.json by node tools/presets.js\nuse "presets"\nlet presets = []\n\n';
       fs.writeFileSync(path.join(DIR, kind, f + '.spl'), head + blocks.join('\n'));
     }
     index[kind] = [...files.keys()];

@@ -1,13 +1,16 @@
-spl 2
 # EAST: the subtractive voice. Two oscillators (one locked to the key, one a hair sharp so they beat) and a little
 # noise into a mixer, a four-pole low-pass swept by its own envelope and wobbled by an LFO, a VCA on a second envelope.
 # The panel's knobs: SHAPE opens the filter further (the operator's: its lanes and modulation move it), PULSE moves
 # the first oscillator's pulse width. Run from an empty machine: node tools/spl.js ui/spl/racks/east.spl
+# @icon T_OSC
+# @title East bass
 use "racks"
 
 track.select t=1
 let r = rack("EAST")
-let pan = panel(r, ["SHAPE", "PULSE", "K3", "K4"], [0, 50, 50])
+let pan = panel(r, ["SHAPE", "PULSE"], [0])
+design.control k=0 label="Brightness" group="Filter" unit="%" tip="Hold a low note and open the filter. Listen for the buzz above the bass."
+design.control k=1 label="Pulse" group="Oscillator" low=50 high=96 unit="%" tip="Change the width of the first oscillator's pulse."
 let vco1 = vco(r, "VCO 1")
 let vco2 = vco_free(r, "VCO 2", 1.006)
 let nz = noise(r, "NOISE")
@@ -19,8 +22,11 @@ let wob = lfo(r, "LFO", 0.03, 0.2)
 let amp = vca(r, "VCA")
 
 patch(r.keys, vco1.key)
+set(pan.k1.id, "hi", 24)
+patch(pan.k1, filt.bright)
+set(pan.k2.id, "hi", 0.46)
 patch(pan.k2, vco1.pwm)
-patch(vco1.saw, mix.in1)
+patch(vco1.pulse, mix.in1)
 patch(vco2.saw, mix.in2)
 patch(nz.out, mix.in3)
 set("mixer.g2", "amt", 0.35)

@@ -1,4 +1,3 @@
-spl 2
 # BAGGY, of the HOUSE family: 118 BPM, straight, 4/4, in A ION.
 # Run from an empty machine: node tools/genres.js baggy
 use "genres"

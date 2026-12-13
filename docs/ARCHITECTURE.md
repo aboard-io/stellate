@@ -1,0 +1,83 @@
+# Where a musical change belongs
+
+| Responsibility | Source | Check |
+| --- | --- | --- |
+| Devices, file access and playback | `ui/web-backend.js`, `ui/worklet.js`, `src/machine`, native hosts | Compare host output and timing |
+| Rendering, scheduling and memory | `src/stellate88`, `src/vse88` | Native tests and WebAssembly renders |
+| DSP instruction metadata | `src/stellate88/Instructions.inc` | `node tools/instructions.mjs`, then native `s88micro` |
+| DSP compiler and verifier | `ui/os/core/micro.js`, `ui/os/core/spl-effect.js` | `node tests/micro.test.mjs`, `node tests/spl.test.mjs` |
+| Musical values and reusable programs | `ui/spl/libraries/music.spl`, `ui/spl/` | Run the script whole and in a session |
+| Editing, undo and command descriptions | `ui/os/doc`, `ui/os/core`, `ui/os/app` | Command and undo tests |
+| Views and controls | `ui/os/toolkit`, `ui/os/shell`, `ui/os/hires`, `ui/os/lores` | Layout checks and real clicks at both sizes |
+| Historical audio renders | `tests/reference/audio` | Preserved for comparison. Fresh renders belong under `build/` |
+
+Follow the [package boundaries](../ui/os/README.md). The application runs without a bundler in several hosts. Keep the document and musical operations independent of drawing.
+
+## From a phrase to the score
+
+```text
+use "music"
+let subject = pitches(60, [0, 2, 3, 7])
+let answer = transpose(subject, 7)
+track.select t=2
+note.add notes=pulse(answer, 0, 4, 3, 80)
+```
+
+The first two expressions create lists of pitches. The command writes notes to the current pattern. The five arguments to pulse are pitches, first step, distance between attacks, length and velocity. Steps here are sixteenths. Keep alternate phrases as values until the player chooses one.
+
+## From source to the DSP
+
+Follow [Tremolo](../ui/spl/effects/tremolo.spl) from the editor to an insert.
+
+1. **Read the draft.** [The SPL reader](../ui/os/core/spl.js) splits statements into tokens. The editor passes a command check to the parser. [The editor](../ui/os/app/spl-editor.js) compares command and argument names with the registry without evaluating their values. The console, completion and command browser share the argument list. For Tab, the reader can recover names above the caret even before the last `end` exists. The [catalog builder](../tools/spl_catalog.mjs) indexes library definitions and imports.
+2. **Compile the effect.** The reader passes the `effect` block to [the effect compiler](../ui/os/core/spl-effect.js). It reads declarations and maps the signal expressions back to their source lines. In Tremolo, `speed` depends on a knob. Its calculation goes before `SAMPLE`. The oscillator phase changes on each sample, so the gain calculation and phase update run between `SAMPLE` and `END`. Both channels use the same gain. The compiler checks the emitted instructions with [the JavaScript verifier](../ui/os/core/micro.js).
+3. **Install the program.** Running the block calls [effect_build](../ui/spl/libraries/effects.spl). Its `design.program` command stores the program in the song. Use the design on a track to put its index in a USER insert. The faceplate changes knob values by index. Moving a control on screen leaves its parameter address intact.
+4. **Process the track.** [InsertProc::user](../src/stellate88/Insert.cpp) supplies the stereo buffers, controls and clock. [Micro.cpp](../src/stellate88/Micro.cpp) verifies the program on the engine side and runs the instructions in `Machine::run`. The browser builds this same C++ for WebAssembly. [Process.cpp](../src/stellate88/Process.cpp) measures the signal before and after the insert for Design.
+
+The [editor tests](../tests/ui/spl.js) check spelling, imports and undo. [SPL tests](../tests/spl.test.mjs) compare the compiled output with reference calculations. [Insert tests](../tests/insert-levels.test.mjs) check the signals on each side of the insert.
+
+An SPL effect compiles to a verified program. Inspect a standalone effect with `open chip` before building it. The program stores source alongside its instructions. Keep optimized kernels native where a port loses sound quality or exceeds the machine budget. Compare the SPL reference, JavaScript machine and WebAssembly output at several settings, then test one audible property directly.
+
+Edit instruction metadata in the native initializer, in opcode order. Run `node tools/instructions.mjs --write` to update the browser table and check in both changes. The opcode enum, interpreter and independent verifiers still require engineering review. The generator rejects unfamiliar expressions.
+
+## Adding a study
+
+Write `ui/spl/lessons/NAME.spl`. Put library imports before the first step. The console splits at top-level step declarations and preserves the session between them. Use existing commands for edits. Give the lesson a `# @study ORDER DESCRIPTION` line and run `npm run spl:index`. Help, completion and the script picker use the [generated catalog](../ui/spl/README.md). Check the composition, a learner edit, Back, replay and the ending. Check pagination in both display modes. Use `lesson source` to inspect the current step and `lesson return` to undo through the first edit of an active study.
+
+## Timing and inspection
+
+In [Answer](../ui/spl/examples/answer.spl), `beats(1, 3)` represents one third of a beat. `melody` pairs pitches and durations. Use `none` for a rest. Reverse or stretch the phrase before calling `score`, which converts absolute onsets to steps and offsets and rounds lengths to at least one step.
+
+Use `use "fx-tremolo"` and call `fx_tremolo()` to compile the library effect in a study. Inspect operator routing with `route A`. The console command `trace 1` runs successive prefixes of the transformation chain in a private engine. `stage 0` plays the untransformed notes. `stage 1` includes the first slot. The preview uses the selected instrument and observes note offsets. Use `play` for sequencer articulations and automation. See `ui/os/app/console-inspect.js`.
+
+## A string in microcode
+
+[Second String](../ui/spl/effects/string.spl) models a string driven by the sound that reaches it. Each channel has its own delay line. The average of two successive samples damps high frequencies and adds half a sample of delay. Subtract that time from the requested period to keep the resonance in tune. The feedback gain stays below one even at maximum RING.
+
+Run `lesson string` and compare the last two steps. TUNE 50 selects 220 Hz. TUNE 79 brings the resonance near 330 Hz. The original pluck still uses the native voice. Its sympathetic partner is editable SPL compiled for the DSP.
+
+## Working with a running program
+
+On the large display, **Chip** follows the selected track's first programmable SPL effect into Design. The live controls address that insert. Bypass lets the player compare the original and processed track. **Resume** returns to Notes without running the step again. A pending Design draft must be applied or reverted before opening a different program. On the small display, type `lesson chip` to read the program.
+
+The [effects library](../ui/spl/libraries/effects.spl) accepts control names. Run this after the second step of the tremolo study.
+
+```spl
+turn("depth", 31)
+```
+
+In a standalone script import `use "effects"` first. Names ignore case. The value is a whole number from 0 to 100. If two effects on a track both have DEPTH, choose a specific instance with `turn_on(2, 0, "depth", 31)`. This addresses the first insert on the third track. Changes use the same undoable command as the slider. Editing a program's source can change all instances of that design.
+
+## Factory voices
+
+[Voice sources](../ui/spl/voices) build the Voice factory. `npm run spl:index` first indexes the text collection, then runs [the voice builder](../tools/spl_voices.mjs). The builder uses a headless song with only graph construction commands enabled. It verifies each compiled program and emits a [graph table](../ui/os/core/micro-voices.js) loaded immediately after the DSP core. The menu opens a copy of the graph. A song keeps that copy when the factory changes.
+
+## Interfaces in SPL
+
+[Panels](SPL-PANELS.md) use ordinary SPL values. The library in `ui/spl/libraries/panels.spl` builds control descriptions. The application in `ui/os/app/spl-panel.js` evaluates them in an isolated session, validates proposed note changes and translates them into document operations. Design and Notes share one renderer. Keep musical decisions in the script. The interpreter and renderer share the same control vocabulary for every example.
+
+A loop button supplies a list of edits per variation. The host maps selection indices to pattern notes and validates each pass against the same original. `S88Edits.makeCycle` finds the rectangle that includes the old and new positions, keeps A on the grid and encodes other variants in local coordinates. The operation stores the SPL source and control values under `Sub.panel` in the song. Only explicit source recall opens that text. Loading a song and playing a pattern never execute stored SPL. The native engine uses its existing SUB chain. A recalled panel can propose revisions when A is on the grid. The saved and proposed variations share a rectangle that covers both sets of edits. `S88Edits.expandCycle` preserves newly enclosed notes in the saved passes. The player chooses a version of each letter and commits the combined chain as one document operation. A change to the target, script, selection or choices invalidates an outstanding confirmation.
+
+An effect block also accepts `faceplate`, `control`, `switch` and `meter level` declarations before the signal code. See [Tremolo](../ui/spl/effects/tremolo.spl). Design and Mix read those declarations from the saved source without adding instructions to the DSP. Graph designs store [design.control declarations](SPL-PANELS.md#give-a-voice-its-own-controls) in `graph.controls` by knob number. The SPL writer emits those declarations alongside knob names. Design, Sound, Mix and Video share the renderer in `v-faceplate.js`. Each binding keeps the native range of its command. SPL supplies group names and declaration order. The renderer orders rows separately from the knob indices used for automation. The host chooses spacing and how to show headings at each size. The small display uses `LO.faceRow` for full-width touch controls in Sound, Mix and Video. Both displays share the same ordering and value formatting.
+
+Design previews draft control declarations from the parsed source without executing the program. The editor caches the parse while the source and tool stay the same. The draft draws read-only values alongside the current signal and compiled listing. Applying a draft runs the existing design replacement command.

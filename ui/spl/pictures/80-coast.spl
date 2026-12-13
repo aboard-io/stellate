@@ -1,0 +1,50 @@
+# @title Pacific 88
+# @gallery 1980s Loops
+# @icon rx:TAKEOFF
+# @about Follow the stripes toward the horizon. Move the sun down behind the ridge.
+
+use "controls"
+use "neon"
+let sun = slider("sun", "Sun height", 32, 90, 61)
+let road = slider("road", "Road width", 45, 135, 94)
+let panel = [sun, road]
+
+motion.new bars=2 palette=[
+  [1, 2, 1, 4],
+  [2, 7, 2, 3],
+  [3, 12, 2, 8],
+  [4, 15, 6, 4],
+  [5, 15, 14, 7],
+  [6, 1, 1, 2],
+  [7, 4, 3, 12],
+  [8, 3, 14, 15],
+  [9, 15, 3, 10]
+]
+motion.bg value=1
+
+# A striped sunset behind two silhouettes.
+box(160, 91, 320, 68, 2)
+box(160, 103, 320, 34, 3)
+disc(160, sun.value, 110, 110, 4)
+disc(160, sun.value - 10, 88, 84, 5)
+for i in range(3)
+  box(160, sun.value + i * 11, 116, 2 + i, 2)
+end
+paper(160, 100, [[-162,22],[-162,-23],[-141,-17],[-109,-48],[-77,-9],[-62,-19],[-25,15],[23,15],[54,-11],[68,-5],[104,-37],[134,-17],[162,-34],[162,22]], 6)
+box(160, 160, 320, 80, 6)
+box(160, 120, 320, 2, 8)
+let side = road.value
+for d in [-1, 1]
+  paper(160, 120, [[d*8,0],[d*11,0],[d*(side+6),82],[d*side,82]], 9)
+end
+# Four dashes exchange places at the loop seam.
+for i in range(4)
+  box(160, 120, 8, 24, 5)
+  for j in range(5)
+    let u = (i + j / 4) / 4
+    pose(j * 8, 160, 120 + round(97*u*u), 1 + round(100*u*u), 0)
+  end
+end
+
+motion.at value=0
+motion.air ch=0

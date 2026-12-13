@@ -26,17 +26,17 @@ interface LoPage {
 /** a tab of the bar at the bottom */
 interface LoTab { key: string; name: string; icon: string; hi: string | null; tip: string }
 /** a choice of LO.pick, a row of a sheet's list: a string is its label */
-interface LoOpt { label: string; hint?: string; icon?: string | null; col?: Colour; leads?: string[] | null }
+interface LoOpt { value?: number | string; disabled?: boolean; tip?: string; group?: string; label: string; hint?: string; icon?: string | null; col?: Colour; leads?: string[] | null }
 /** a row of LO.list: a caption (head), or a choice that runs its command (or act) */
 interface LoItem {
   head?: string; label?: string; short?: (() => string | null | undefined) | null; hint?: string; icon?: string | null; col?: Colour; on?: boolean;
   disabled?: boolean; cmd?: string; cmds?: string[]; args?: CommandArgs; leads?: string[] | null; tip?: string;
   act?: () => void; dbl?: (() => void) | null;
 }
-interface LoListOpts { per?: number; state?: FingerScroll; after?: (it: LoItem) => void }
+interface LoListOpts { headInk?: Colour; per?: number; state?: FingerScroll; after?: (it: LoItem) => void }
 interface LoScrollOpts { state?: FingerScroll; snap?: number; tip?: string }
 /** what a sheet shows: its title and its rows */
-interface LoSheetDef { title: string; items: LoItem[] }
+interface LoSheetDef { per?: number; title: string; items: LoItem[] }
 /** a value's hooks for the number pad and the long press's card (TYPE, RESET): a region's own */
 interface LoValueHooks {
   get: () => number; set: (v: number) => void; min: number; max: number; def?: number; step?: number;
@@ -49,7 +49,7 @@ interface LoNumOpts {
   disabled?: boolean;
 }
 /** a choice (LO.pick): its command, its name, its choices (else the command's) */
-interface LoPickOpts { cmd: string; args?: CommandArgs; label?: string | null; opts?: (string | LoOpt)[]; fmt?: ((v: number) => string) | null; leads?: string[] | null }
+interface LoPickOpts { cmd: string; showIcon?: boolean; args?: CommandArgs; label?: string | null; opts?: (string | LoOpt)[]; fmt?: ((v: number) => string) | null; leads?: string[] | null }
 /** a cell of a form's row: one of a bar, a number, a choice, a field, a button, a drawing, a label */
 interface LoCell {
   bar?: string; num?: string; pick?: string; field?: string;
@@ -65,6 +65,7 @@ interface LoCell {
 }
 /** a row of a form: a caption, a line of words, cells side by side, or a cell of its own (h: its height; wide: never paired) */
 interface LoRow extends LoCell {
+  indent?: number;
   head?: string; text?: string | number | null; row?: (LoCell | null | undefined | false)[]; h?: number; wide?: boolean;
   /** (the words as last wrapped: the form's own) */
   _l?: string[]; _w?: number; _s?: string | number | null;
@@ -91,8 +92,9 @@ interface S88LoApi {
   short(s: unknown, w: number, f?: FontName): string;
   name2(id: string, x: number, cy: number, w: number, s: unknown, c: Colour, o?: { one?: boolean }): void;
   title(x: number, y: number, w: number, s: string, c?: Colour): void;
-  head(id: string, x: number, y: number, w: number, s: string): void;
+  head(id: string, x: number, y: number, w: number, s: string, ink?: Colour): void;
   num(id: string, x: number, y: number, w: number, h: number, o: LoNumOpts): Region;
+  faceRow(c: FaceControl, cmd: string, args: CommandArgs, max: number, def: number, col: Colour, value?:number): LoRow;
   bar(id: string, x: number, y: number, w: number, h: number, o: Bound<BarOpts, 'get' | 'set'>, label?: string | null, col?: Colour): Region;
   pick(id: string, x: number, y: number, w: number, h: number, o: LoPickOpts): Region;
   /** a command's choices and its value now, where the command itself does not say (copies: they move into the commands) */
@@ -105,7 +107,9 @@ interface S88LoApi {
   scroller(id: string, r: Rect, contentH: number, draw: (y0: number, w: number) => void, o?: LoScrollOpts): FingerScroll;
   scrollBy(id: string, by: number): void;
   textW(r: Rect): number;
-  form(id: string, r: Rect, rows: LoRows, o?: LoScrollOpts & { pair?: boolean }): FingerScroll;
+  form(id: string, r: Rect, rows: LoRows, o?: LoScrollOpts & { pair?: boolean; startRow?: number }): FingerScroll;
+  controlRows(widgets:ScriptWidget[],prefix:string,scene?:boolean):LoRow[];
+  pictureRows(d:PictureDraft,scene?:boolean):LoRow[];
   audRows(): LoRow[]; // (lo-kit.js: LOOP, its phrase, a row of keys)
   numpad(title: unknown, h: LoValueHooks): void;
   drawNumpad(): void;
@@ -145,6 +149,7 @@ interface S88LoApi {
   header(r: Rect, p: LoPage, o?: { right?: number; title?: string }): Rect;
   SHEETS: Record<string, (s: LoSheet) => LoSheetDef>;
   sheetDef(s: LoSheet): LoSheetDef | undefined;
+  patternUses():{cmd:string;args:CommandArgs;label:string;icon:string;tip:string};
   newNotes(): LoItem[];
   tipOf(h: { tip?: string; cmd?: string } | null | undefined): string;
   /** the pointer of the last press ('touch', 'mouse', 'pen') */

@@ -101,6 +101,9 @@ function boot(opts = {}) {
       case 'stop': T.playing = false; return true;
       case 'startResample': if (!T.playing) T.playing = true; return true; // as the engine: a resample plays the song to record it
       case 'listSongs': return [...saved.songs.entries()].map(([name, png]) => ({ name, modified: 1, png }));
+      case 'createSong':
+        if (saved.songs.has(args[0])) return false;
+        saved.songs.set(args[0], args[1]); return true;
       case 'saveSong': saved.songs.set(args[0], args[1]); return true;
       case 'loadSong': return saved.songs.get(args[0]) || null;
       case 'deleteSong': saved.songs.delete(args[0]); return true;
@@ -128,7 +131,8 @@ function boot(opts = {}) {
   global.devicePixelRatio = 1;
   global.__JUCE__ = { backend: { addEventListener: (n, f) => { (listeners[n] = listeners[n] || []).push(f); }, emitEvent: (n, d) => {
     if (n !== '__juce__invoke') return;
-    const result = reply(d.params[0], d.params.slice(1));
+    const value = reply(d.params[0], d.params.slice(1));
+    const result = d.params[0] === 'getSong' ? Buffer.from(value, 'utf8').toString('base64') : value;
     Promise.resolve().then(() => (listeners.__juce__complete || []).forEach(f => f({ promiseId: d.resultId, result })));
   } } };
   global.fetch = async p => { const f = R + String(p).replace(/^\.\//, ''); const ok = fs.existsSync(f); return { ok, json: async () => JSON.parse(fs.readFileSync(f)), text: async () => fs.readFileSync(f, 'utf8'), arrayBuffer: async () => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); } }; };

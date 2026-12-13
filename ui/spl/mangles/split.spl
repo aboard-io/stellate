@@ -1,4 +1,3 @@
-spl 2
 # SPLIT: the machine's own, written in SPL; the machine plays this. A note into pieces (`copies`, the block run once a
 # piece): COUNT of them, or with HOW at 1 one a step; each GATE % of its piece long, their velocities shaped by
 # SHAPE: 0 FLAT, 1 FALLING, 2 RISING, 3 ACCENT FIRST.

@@ -71,8 +71,8 @@ module.exports = (H, assert) => {
   // (Enter keeps the indent, Tab and shift-Tab indent and outdent the lines selected), FIND, undo
   const editor = () => { const U = H.U; H.page('design'); window.S88C.exec('design.tool', { value: 6 }); H.frames(2); return U; };
   T['spl-editor: the colours by kind: keywords, numbers, strings, comments, commands, functions'] = () => {
-    const src = 'spl 1  # hi\nsong.bpm value=124\nlet b = max(1, 2)\nsay "X " + b\nmangle M\nend\n', k = window.S88Spl.paint(src), at = w => k[src.indexOf(w)];
-    assert.deepStrictEqual([at('spl'), at('1  #'), at('# hi'), at('song.bpm'), at('124'), at('let'), at('max'), at('"X '), at('mangle'), at('b\nmangle'), at('value')], [1, 2, 4, 5, 2, 1, 6, 3, 7, 0, 0]);
+    const src = 'say 1  # hi\nsong.bpm value=124\nlet b = max(1, 2)\nsay "X " + b\nmangle M\nend\n', k = window.S88Spl.paint(src), at = w => k[src.indexOf(w)];
+    assert.deepStrictEqual([at('say'), at('1  #'), at('# hi'), at('song.bpm'), at('124'), at('let'), at('max'), at('"X '), at('mangle'), at('b\nmangle'), at('value')], [1, 2, 4, 5, 2, 1, 6, 3, 7, 0, 0]);
     assert.strictEqual(k.length, src.length, 'a kind a character');
     assert.strictEqual(window.S88Spl.paint('say "open').length, 9, 'a broken line coloured as far as it reads');
   };
@@ -88,6 +88,20 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual([col('song.bpm'), col('repeat'), col('"HI"'), col('# a greeting'), col('120')], ['mB', 'mQl', 'mGl', 'g7', 'amberDk'], 'commands, keywords, strings, comments, numbers in their colours');
       assert(seen.some(t => t.s === '5' && t.c === 'white'), 'line 5 (the bracket not closed) marked in the gutter');
     } finally { G.text = t0; U.spl.src = src0; H.frames(1); }
+  };
+  T['spl-editor: page through wrapped source, find a word and change only that word'] = () => {
+    const U = editor(), K = H.K, C = window.S88C, saved = { ...U.spl };
+    try {
+      const src = '# ' + 'listen for the echo '.repeat(600) + 'answer\nsay 1';
+      C.exec('spl.text', { value: src }); H.frames(2); H.clickId('sp.src');
+      H.key('Home', { ctrlKey: true }); H.key('PageDown');
+      assert(K.scrolls['sp.src:text'].y > 0 && K.edit.caret < src.indexOf('answer'));
+      H.key('PageUp'); assert.strictEqual(K.scrolls['sp.src:text'].y, 0);
+      C.exec('spl.find', { value: 'answer' }); H.frames(2);
+      assert.strictEqual(window.S88Text.selected(K.edit), 'answer');
+      H.type('return'); H.key('Enter', { ctrlKey: true });
+      assert.strictEqual(U.spl.src, src.replace('answer', 'return'));
+    } finally { K.cancelEdit(); Object.assign(U.spl, saved); H.frames(1); }
   };
   T['spl-editor: Enter keeps the indent, Tab and shift-Tab indent the lines, brackets matched, FIND selects, undo'] = () => {
     const U = editor(), K = H.K, C = window.S88C, TX = window.S88Text, src0 = U.spl.src;
@@ -108,6 +122,101 @@ module.exports = (H, assert) => {
       const first = TX.range(K.edit)[0]; C.exec('spl.find', { value: 'say' }); H.frames(1); assert(TX.range(K.edit)[0] > first, 'again: the next');
       K.commitEdit(); H.frames(1); assert(H.hit('sp.find') && H.hit('sp.next'), 'FIND and NEXT on the page');
     } finally { K.edit = null; U.spl.src = src0; H.frames(1); }
+  };
+  T['spl-editor: Tab follows local names, chip vocabulary and library imports without running the draft'] = async () => {
+    const U = editor(), K = H.K, TX = window.S88Text, saved = { ...U.spl };
+    const tab = value => A.splComplete(value, value.length).insert;
+    try {
+      await A.consoleLine('let consoleOnly = 1');
+      assert.strictEqual(tab('say consoleO'), '', 'a script cannot see the REPL session');
+      assert.strictEqual(tab('let colour = 2\n# let colourful = 4\nsay colou'), 'r ');
+      assert.strictEqual(tab('say "song.bp'), '');
+      assert.strictEqual(tab('say 1 # song.bp'), '');
+      assert.strictEqual(tab('song.bpm va'), 'lue=');
+      assert.strictEqual(tab('song.bpm value=80 va'), '');
+      assert.strictEqual(tab('let outerName = 2\ndef place(offset)\n  return outerN'), '');
+      assert.strictEqual(tab('def place(offset)\n  return offse'), 't ');
+      assert.strictEqual(tab('def place(offset)\n  return offset\nend\nlet x = plac'), 'e');
+      assert.strictEqual(tab('repeat 2 as turnIndex\n  say turnI'), 'ndex ');
+      assert.strictEqual(tab('repeat 2 as turnIndex\nend\nsay turnI'), '');
+      assert.strictEqual(tab('for target in [] as cursor\n  say targe'), 't ');
+      assert.strictEqual(tab('use "panels"\nlet x = slid'), 'er', 'panels imports controls');
+      assert.strictEqual(tab('use "panels"\nlet x = here.ord'), 'er ');
+      assert.strictEqual(tab('let x = slid'), '');
+      assert.strictEqual(tab('mangle TEST\n  vel = velo'), 'city ');
+      assert.strictEqual(tab('mangle TEST makes\n  vel = velo'), '');
+      assert.strictEqual(tab('effect TEST\n  song.bp'), '');
+      assert.strictEqual(tab('effect TEST\n  knob POWER = 50\n  control POW'), 'ER ');
+      const src = fs.readFileSync(path.join(root, 'spl/effects/tremolo.spl'), 'utf8');
+      const draft = src.replace('phase + speed', 'phase + spe');
+      C.exec('spl.text', { value: draft }); H.frames(2); H.clickId('sp.src');
+      const ed = K.edit;
+      TX.goTo(ed, draft.indexOf('spe *') + 3); H.key('Tab');
+      assert.strictEqual(ed.value, src, 'the right suffix inserted before an operator');
+      H.key('z', { metaKey: true }); assert.strictEqual(ed.value, draft);
+      H.key('z', { metaKey: true, shiftKey: true }); assert.strictEqual(ed.value, src);
+      TX.selectAll(ed); TX.insert(ed, 'effect TEST # open', 'paste'); H.key('Enter');
+      assert.strictEqual(ed.value, 'effect TEST # open\n  ');
+    } finally { K.edit = null; A.consoleReset(); Object.assign(U.spl, saved); H.frames(1); }
+  };
+  T['spl-editor: spelling hints keep the failing line and decline ambiguous guesses'] = async () => {
+    const P = window.S88Spl;
+    const source = fs.readFileSync(path.join(root, 'spl/effects/tremolo.spl'), 'utf8');
+    const parsed = P.parse(source.replace('DEPTH *', 'DETPH *'));
+    assert(!parsed.ok && parsed.line === source.split('\n').findIndex(line=>line.includes('DEPTH *'))+1 && parsed.error.includes('Did you mean DEPTH?'), JSON.stringify(parsed));
+    const run = src => P.run(src, A.splHost);
+    const cmd = await run('song.bpmx value=90');
+    assert(!cmd.ok && !cmd.cmds && cmd.line === 1 && cmd.error.includes('song.bpm?'), JSON.stringify(cmd));
+    const local = await run('let colour = 1\nsay coluor');
+    assert(!local.ok && local.line === 2 && local.error.includes('colour?'), JSON.stringify(local));
+    const tied = await run('let blue = 1\nlet glue = 2\nsay flue');
+    assert(!tied.ok && !tied.error.includes('Did you mean'));
+    const lib = await run('use "panels"\nlet x = slidr()');
+    assert(!lib.ok && lib.error.includes('slider?'), JSON.stringify(lib));
+  };
+  T['spl-editor: a draft checks commands inside functions and loops without changing the song'] = async () => {
+    const U = editor(), K = H.K, TX = window.S88Text, saved = { ...U.spl }, before = JSON.stringify(M.song);
+    try {
+      const src = 'song.name value="UNTOUCHED"\ndef adjust(amount)\n  repeat 2\n    song.bpm vlaue=amount\n  end\nend';
+      const draft = A.splInspect(src);
+      assert(!draft.ok && draft.line === 4 && draft.error.includes('value='), JSON.stringify(draft));
+      C.exec('spl.text', { value: src }); H.frames(2);
+      assert(H.texts.some(t => t.s.includes('Try value=')));
+      H.clickId('sp.src'); TX.selectAll(K.edit); TX.insert(K.edit, src.replace('vlaue', 'value'), 'paste'); H.frames(1);
+      assert(!H.texts.some(t => t.s.includes('Try value=')));
+      const typo = A.splInspect(src.replace('song.bpm vlaue', 'song.bpmx value'));
+      assert(!typo.ok && typo.line === 4 && typo.error.includes('song.bpm?'));
+      assert.strictEqual(JSON.stringify(M.song), before);
+      for (const fail of ['fail "NO NAME COLUOR"', 'repeat 1\n  fail "NO NAME COLUOR"\nend']) {
+        const r = await window.S88Spl.run('let colour = 1\n' + fail, A.splHost);
+        assert.strictEqual(r.error, 'NO NAME COLUOR', 'preserve the script author’s message');
+      }
+    } finally { K.edit = null; Object.assign(U.spl, saved); H.frames(1); }
+  };
+  T['spl-editor: the factory catalog passes editor inspection without executing its programs'] = () => {
+    for (const [folder, entries] of Object.entries(A.splFiles)) for (const file of entries) {
+      const source = fs.readFileSync(path.join(root, 'spl', folder, file + '.spl'), 'utf8');
+      const check = A.splInspect(source);
+      assert(check.ok, folder + '/' + file + ' line ' + check.line + ' ' + check.error);
+    }
+  };
+  T['spl-editor: indent fits in full or leaves the draft, undo and selection untouched'] = () => {
+    const U = editor(), K = H.K, TX = window.S88Text, saved = { ...U.spl };
+    try {
+      U.spl.src = 'say 1\nsay 2'; H.frames(2); H.clickId('sp.src');
+      const ed = K.edit;
+      ed.o.max = ed.value.length + 1;
+      TX.select(ed, ed.value.length - 1, 1);
+      const snapshot = () => [ed.value, ed.anchor, ed.caret, ed.undo.length];
+      const before = snapshot();
+      H.key('Tab'); assert.deepStrictEqual(snapshot(), before);
+      ed.o.max += 3; H.key('Tab');
+      assert.strictEqual(ed.value, '  say 1\n  say 2');
+      assert(ed.anchor > ed.caret);
+      H.key('z', { metaKey: true }); assert.deepStrictEqual(snapshot(), before);
+      TX.selectAll(ed); TX.insert(ed, '  \nsay 1', 'paste'); TX.goTo(ed, 2);
+      H.key('Tab', { shiftKey: true }); assert.strictEqual(ed.value, '\nsay 1');
+    } finally { K.edit = null; Object.assign(U.spl, saved); H.frames(1); }
   };
   return T;
 };

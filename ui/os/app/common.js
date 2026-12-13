@@ -38,12 +38,14 @@ A.pageWhy = key => A.PAGE_NEEDS[key] ? A.PAGE_NEEDS[key]() : '';
 A.pageCmds = () => A.pages.forEach(p => { if (!C.get('go.' + p.key)) C.def({ id: 'go.' + p.key, args: {}, scope: 'global', label: p.name, icon: p.icon, tip: () => A.pageWhy(p.key) || p.tip, gen: () => ({}),
   when: () => !A.pageWhy(p.key), whyNot: () => A.pageWhy(p.key), needs: p.key === 'table' ? () => ['op.kind', { k: A.U.op, type: 'TABLE' }] : undefined,
   run: () => { if (p.key === 'table') { const ops = A.patch().ops; if (!ops[A.U.op] || ops[A.U.op].type !== 'TABLE') A.U.op = Math.max(0, ops.findIndex(o => o && o.type === 'TABLE')); } Host.go(p.key); } }); });
-A.pattern = () => { const t = A.tr(); return t.patterns[t.cur || 0] || t.patterns[0]; };
+A.pattern = () => { const t = A.tr(); return t.patterns[A.patternIndex(U.track)] || t.patterns[0]; };
 A.drum = () => A.tr().mode === 3;
 A.mono = () => { const m = A.tr().mode; return m === 1 || m === 2; };
  // (the core opens a page through the host: HI-RES's tabs, LO-RES's go with them)
 A.playing = () => !!(M.transport && M.transport.playing);
-A.playStep = t => { const tr = M.song.tracks[t]; const ps = M.playSteps ? M.playSteps[t] : tr && /** @type {Track & { playStep?: number }} */ (tr).playStep; return A.playing() && ps != null && ps >= 0 ? ps : null; };
+A.playStep = t => {
+  if (U.roll.editCell?.t === t && (M.status?.cur?.[t] ?? M.song.tracks[t]?.cur) !== U.roll.editCell.p) return null;
+  const tr = M.song.tracks[t]; const ps = M.playSteps ? M.playSteps[t] : tr && /** @type {Track & { playStep?: number }} */ (tr).playStep; return A.playing() && ps != null && ps >= 0 ? ps : null; };
 // ======================================================================= the song: the kernel's store
 A.commit = () => { if (M.commit) M.commit(); };
 A.edited = () => { Doc.sync(); };
@@ -88,9 +90,10 @@ A.playingScene = () => {
 // a section of scene i, for the song to play it from: the chosen one if it is that scene's, else its first; -1: none
 A.sectionOfScene = i => { const s = M.song, id = (s.scenes[i] || {}).id, at = U.arrange.at | 0; if (s.sections[at] && s.sections[at].scene === id) return at; return s.sections.findIndex(x => x.scene === id); };
 A.transport = ev => {
+  if (typeof ev === 'object' && (ev.type === 'LAUNCH_PATTERN' || ev.type === 'LAUNCH_SCENE')) delete U.roll.editCell;
   if (ev && typeof ev === 'object' && ev.type === 'LAUNCH_SCENE' && ev.k == null) ev = Object.assign({}, ev, { k: A.sectionOfScene(ev.i) });
   const r = X.next(A.chart(), ev); U.transport = r.state;
-  const locate = (/** @type {number | { bar: number }} */ x) => { if (M.flush) M.flush(); if (M.call) M.call('locate', x); };
+  const locate = (/** @type {number | { bar: number, preview?: SplTransition['steps'] }} */ x) => { if (M.flush) M.flush(); if (M.call) M.call('locate', x); };
   const curScene = (/** @type {number} */ i) => { if (M.song.curScene !== i && M.song.scenes[i]) Doc.dispatch([O.set(['curScene'], i)], { label: 'SCENE' }); };
   for (const [kind, a, b] of r.effects) {
     switch (kind) {
@@ -98,7 +101,7 @@ A.transport = ev => {
       case 'at': U.arrange.at = a; break;
       // the song from section a (playing: from the next bar; stopped: where PLAY starts)
       case 'song': locate(a); break;
-      case 'songBar': { const k = A.sectionAtBar(a); if (k >= 0) U.arrange.at = k; locate({ bar: a }); break; }
+      case 'songBar': { const k = A.sectionAtBar(a); if (k >= 0) U.arrange.at = k; locate(b ? { bar: a, preview: b } : { bar: a }); break; }
       // SCENE while the song plays: the scene playing loops, from the next bar
       case 'loopHere': curScene(A.playingScene()); if (M.flush) M.flush(); if (M.call) M.call('loopScene', true); break;
       // PLAY while a scene loops: the song from the next bar, from that scene's section (or the chosen one)
@@ -181,7 +184,7 @@ A.presetOps = (cx, rec) => {
   else if (want === 'fx') { const k = cx.slot || 0; ops.push(...A.fxSlotOps(s, k, Object.assign({ type: 'OFF', p: [50, 50, 50, 50], ret: 70, sync: 0, div: 0, feed: ((s.fx || [])[k] || {}).feed || 0 }, A.clone(rec.slot)))); }
   else if (want === 'mangles') { // onto the pattern, or an operator's MANGLE tab (cx.op: as many as it holds)
     if (cx.op != null && A.soundPath) ops.push(O.set(A.soundPath(window.S88C.ctx()).concat('ops', cx.op, 'mangles'), A.clone(rec.mangles || []).slice(0, M.MAX_OP_MANGLES || 2)));
-    else ops.push(O.set(P.concat('patterns', tr.cur || 0, 'mangles'), A.clone(rec.mangles || []))); }
+    else ops.push(O.set(P.concat('patterns', A.patternIndex(t), 'mangles'), A.clone(rec.mangles || []))); }
   else if (want === 'op') { // an OPERATOR SOUND into one operator: its settings, the operator's own MANGLE chain kept
     const sp = A.soundPath ? A.soundPath(window.S88C.ctx()) : P.concat('patch'), k = cx.op != null ? cx.op : A.U.op | 0, cur = /** @type {Operator | undefined} */ (O.get(s, sp.concat('ops', k)));
     if (cur && rec.op) { const o = A.clone(rec.op); if (Array.isArray(cur.mangles) && cur.mangles.length) o.mangles = A.clone(cur.mangles); ops.push(O.set(sp.concat('ops', k), o)); } }
@@ -194,7 +197,7 @@ A.presetOps = (cx, rec) => {
       if (o.len) ops.push(O.set(at.concat('len'), 0));
     } }
   else if (want === 'grooves' || want === 'library') { // (THE LIBRARY's: the pattern alone, its tempo left as the song has it)
-    const p = tr.cur || 0; ops.push(...E.replacePattern(s, t, p, A.clone(/** @type {NonNullable<PickRec['pattern']>} */ (rec.pattern))));
+    const p = A.patternIndex(t); ops.push(...E.replacePattern(s, t, p, A.clone(/** @type {NonNullable<PickRec['pattern']>} */ (rec.pattern))));
     // a groove that has its feel (the factory's): the song takes its swing and what it swings (BLUES's 8ths, HIP HOP's
     // 16ths: the composer's feel, docs/STELLATE88.md 28). Never its tempo: a preset doesn't change the song's speed
     // (Paul, 2026-12-12: "When I add a preset to a track don't speed the tempo")

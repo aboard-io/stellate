@@ -18,9 +18,11 @@ function rows(ch, w) {
   const R = []; let at = -1;
   const para = (/** @type {string} */ s, /** @type {string | undefined} */ col = undefined) => G.wrap(s, w, 'small').forEach(l => R.push({ text: l, col }));
   if (ch === 'icons') {
-    para('Every picture on the machine is a thing you would find in a 1988 studio: what it shows tells you what it does.');
+    para('Tap an icon to draw your own. Scroll beside the drawing for more tools.');
     for (const f of H.icons) { R.push({ head: f.title.toUpperCase() }); for (const i of f.icons) { const s = sizeOf(i.name), ls = G.wrap(i.is, w - 22, 'small');
-      R.push({ h: Math.max(s + 2, ls.length * 12 + 2), draw: (/** @type {number} */ x, /** @type {number} */ y) => { if (s) G.icon(i.name, x + 2, y + 1, 'ink', 'amber', s); ls.forEach((l, j) => K.elide('lo.hp.i.' + i.name + '.' + j, x + 22, y + 7 + j * 12, w - 22, l, 'ink', 'small')); } }); } }
+      R.push({ h: Math.max(26, ls.length * 12 + 2), draw: (/** @type {number} */ x, /** @type {number} */ y) => {
+        K.region(x, y, w, Math.max(26, ls.length * 12 + 2), { id: 'lo.hp.icon.' + i.name, cmd: 'icon.edit', args: { name: i.name }, tip: 'Edit ' + i.name, click: () => C.exec('icon.edit', { name: i.name, size: s ? s*2 : G.iconSizes(i.name)[0] }) });
+        if (s) G.icon(i.name, x + 2, y + 1, 'ink', 'amber', s); ls.forEach((l, j) => K.elide('lo.hp.i.' + i.name + '.' + j, x + 22, y + 7 + j * 12, w - 22, l, 'ink', 'small')); } }); } }
   } else if (ch === 'blocks') {
     para('Every kind of block a design is made of: what it does, its sockets and its settings (lowest to highest, where it starts).');
     for (const f of H.blocks()) { R.push({ head: f.title }); para(f.about, 'g5');
@@ -40,22 +42,33 @@ function rows(ch, w) {
       for (const id of a.cmds || []) { if (id === U.help.cmd) at = R.length; const lit = id === U.help.cmd;
         R.push({ text: labelOf(id), col: lit ? 'select' : 'ink' }); const tp = tipOf(id); if (tp) G.wrap(tp, w - 16, 'small').forEach(l => R.push({ text: '  ' + l, col: lit ? 'select' : 'g5' })); }
     }
-    for (const h of c.howto || []) { R.push({ head: 'HOW TO ' + h.title.toUpperCase() }); h.steps.forEach((s, i) => para((i + 1) + '. ' + s)); }
+    for (const h of c.howto || []) {
+      if (h.key && h.key === U.help.topic) at = R.length;
+      R.push({ head: h.title.toUpperCase() });
+      h.steps.forEach((s, i) => {
+        const prefix = (i + 1) + '. ', indent = Math.ceil(G.tw(prefix, 'small'));
+        G.wrap(s, w - indent, 'small').forEach((line, j) =>
+          R.push(j ? { text: line, indent } : { text: prefix + line }));
+      });
+    }
   }
   return { rows: R, at };
 }
 let litFor = '';
 LO.add({ key: 'help', name: 'HELP', icon: 'mHELP', tab: 'more', hi: 'help', tip: 'The manual: what every page, control and icon is for',
-  views: [{ key: 'read', name: 'HELP', covers: ['help.chapter', 'help.show', 'help.back', 'help.open', 'help.hear'] }],
+  views: [{ key: 'read', name: 'HELP', covers: ['icon.edit', 'icon.tool', 'icon.ink', 'icon.stroke', 'icon.action', 'help.chapter', 'help.show', 'help.back', 'help.open', 'help.hear'] }],
   draw(r, p) {
+    if (U.help.ch === 'icons' && window.S88App.iconEditor.current) return V.iconEditor(r, true);
     H.load();
     const b = LO.header(r, p, { title: 'HELP' }), ch = U.help.ch || 'machine', f = K.flow(b.x, b.y, 2), show = C.when('help.show', { ch });
-    LO.btn('lo.hp.ch', f.take(b.w - (show ? 148 : 64)), b.y, b.w - (show ? 148 : 64), 26, { cmd: 'lo.sheet', args: { kind: 'helpChapters' }, label: titleOf(ch), icon: 'caret', col: 'select', tip: 'The chapters' });
+    LO.btn('lo.hp.ch', f.take(b.w - (show ? 118 : 34)), b.y, b.w - (show ? 118 : 34), 26, { cmd: 'lo.sheet', args: { kind: 'helpChapters' }, label: titleOf(ch), icon: 'caret', col: 'select', tip: 'The chapters' });
     if (show) LO.btn('lo.hp.show', f.take(82), b.y, 82, 26, { cmd: 'help.show', args: { ch }, label: 'SHOW ME', icon: null });
-    LO.btn('lo.hp.back', f.take(60), b.y, 60, 26, { cmd: 'help.back', label: 'BACK', icon: null });
+    LO.btn('lo.hp.back', f.take(30), b.y, 30, 26, { cmd: 'help.back', label: '', icon: 'left' });
     const box = { x: b.x, y: b.y + 28, w: b.w, h: b.h - 28 }, { rows: R, at } = rows(ch, LO.textW(box)), id = 'lo.hp.' + ch;
-    // (opened at a command: scrolled to it, once)
-    const key = ch + ':' + U.help.cmd; if (at >= 0 && litFor !== key) { litFor = key; let y = 0; for (let i = 0; i < at; ++i) y += (R[i].head ? 14 : R[i].text != null ? 12 : R[i].h || LO.ROW) + LO.GAP; U.lo.scr[id] = { y: Math.max(0, y - 20), v: 0, t: 0 }; }
-    LO.form(id, box, R, { pair: false, snap: 0 });
+    // Jump once, after the chapter has loaded. Leave subsequent swipes alone.
+    const key = ch + ':' + U.help.visit;
+    const jump = at >= 0 && litFor !== key;
+    if (jump) litFor = key;
+    LO.form(id, box, R, { pair: false, snap: 0, startRow: jump ? at : undefined });
   } });
 })();

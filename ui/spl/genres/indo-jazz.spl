@@ -1,4 +1,3 @@
-spl 2
 # INDO JAZZ, of the JAZZ family: 116 BPM, straight, 4/4, in F DOR.
 # Run from an empty machine: node tools/genres.js indo-jazz
 use "genres"

@@ -76,7 +76,7 @@ C.defs('arrange', [
     gen: (c, r) => ({ k: MASTER[rnd(r, 4)].k, value: rnd(r, 101), final: true }), run: (c, a) => gesture(/** @type {PerfCtl} */ (ctlMaster(a.k)), a.value, a.final, a.smooth, Object.assign({}, a, { record: 0 })) },
   // TRANSITION (it was REMIX, and STUTTER before): a pad a mode; LATCH arms it for the scene's end (its length, up to
   // there: pressed again, the same pad lets it go, another while it runs does nothing); HOLD runs it while held, at once
-  { id: 'remix.pad', args: { mode: 'str', on: 'bool?' }, label: (c, a) => a.mode || 'TRANSITION', icon: (c, a) => G.remixIcon ? G.remixIcon(a.mode) : (REMIX.find(m => m[0] === a.mode) || [])[1] || 'stutter', when: (c, a) => REMIX.some(m => m[0] === a.mode), on: (c, a) => RX().mode === a.mode,
+  { id: 'remix.pad', args: { mode: 'str', on: 'bool?' }, label: (c, a) => a.mode || 'TRANSITION', icon: (c, a) => (REMIX.find(m => m[0] === a.mode) || [])[1] || 'stutter', when: (c, a) => REMIX.some(m => m[0] === a.mode), on: (c, a) => RX().mode === a.mode,
     tip: (c, a) => (REMIX.find(m => m[0] === a.mode) || [])[3] || '', gen: (c, r) => ({ mode: REMIX[rnd(r, REMIX.length)][0], on: r() < 0.6 }),
     run: (c, a) => { const x = RX(); if (a.on === false || (!x.hold && x.mode === a.mode)) return remixStop(); if (!x.hold && x.mode && rxRunning()) return; remixStart(a.mode); } },
   
@@ -129,7 +129,7 @@ V.perfRow = (ti, x, y, w, h, base) => {
   // (every row's controls one size, whatever the row's height: a taller row, fewer tracks sharing ARRANGE's height, is
   // grey above them, the controls at its foot)
   const s = M.song, t = s.tracks[ti], col = G.TRACK[ti % 8], sel = ti === U.track, hw = V.PERF_HEAD, bh = Math.min(base - 5, V.PERF_BH), by = V.rowFoot(y, base, bh);
-  const silent = t.mute || (s.tracks.some(q => q.solo) && !t.solo);
+  const silent = window.S88App.trackListen(s,t).silent;
   G.fill(x, y, w, h - 1, sel ? 'g13' : 'g11'); G.fill(x, y, K.STRIPE, h - 1, col);
   const f = K.flow(x + 7, by, 2);
   K.region(f.x, y, 46, base - 1, { id: 'pf.tn' + ti, cursor: 'finger', cmd: 'track.select', tip: 'Select ' + t.name, click: () => C.exec('track.select', { t: ti }) });
@@ -194,13 +194,13 @@ V.perfPanel = (x, y, w, h) => {
 // it starts, beside the title), then through its length
 /** @param {number} x @param {number} y @param {number} w @param {number} h */
 function remix(x, y, w, h) {
-  const R = RX(), cols = 3, pw = Math.floor((w - (cols - 1) * 2) / cols), ph = 18;
+  const R = RX(), cols = Math.ceil(REMIX.length / 6), pw = Math.floor((w - (cols - 1) * 2) / cols), ph = 18;
   const was = rxState();
   K.label('pf.rxt', x, y + 5, w, 'TRANSITION', 'ink', 'head');
   if (was.text) K.label('pf.rxst', x, y + 5, w, was.text, was.armed ? 'rec' : 'g5', 'small', 'right');
   REMIX.forEach(([mode, icon, col], k) => {
     const px = x + (k % cols) * (pw + 2), py = y + 12 + Math.floor(k / cols) * (ph + 2);
-    K.button('pf.rx' + k, px, py, pw, ph, { cmd: 'remix.pad', args: { mode }, label: '', icon: G.remixIcon ? G.remixIcon(mode) : icon, iconSize: 16, col, ink: 'ink', acc: col, hold: R.hold ? on => C.exec('remix.pad', { mode, on }) : null, click: R.hold ? null : () => C.exec('remix.pad', { mode }) });
+    K.button('pf.rx' + k, px, py, pw, ph, { cmd: 'remix.pad', args: { mode }, label: '', icon: icon, iconSize: 16, col, ink: 'ink', acc: col, hold: R.hold ? on => C.exec('remix.pad', { mode, on }) : null, click: R.hold ? null : () => C.exec('remix.pad', { mode }) });
   });
   let yy = y + 12 + Math.ceil(REMIX.length / cols) * (ph + 2) + 2;
   // where it is: the bar fills over its length

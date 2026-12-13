@@ -1,0 +1,31 @@
+# @title Rectangle
+# @about The longer distance sets the edge. Try MIN instead of MAX for two crossing bars.
+
+design.tool value=4
+design.pixel name="RECTANGLE" wipe=true nodes=[
+  ["origin", "NUMBER", 10, 20, {"v": 4}],  # @variants 4 0 1 2 3
+  ["x", "X", 10, 114],
+  ["y", "Y", 10, 208],
+  ["middle", "AND", 109, 20, {"a": "origin", "b": 4}],
+  ["xflip", "AND", 109, 114, {"a": "origin", "b": 1}],
+  ["xside", "PICK", 208, 20, {"if": "xflip", "a": 319, "b": 0}],
+  ["xcentre", "PICK", 307, 20, {"if": "middle", "a": 160, "b": "xside"}],
+  ["dx", "SUB", 406, 20, {"a": "x", "b": "xcentre"}],
+  ["yflip", "AND", 109, 208, {"a": "origin", "b": 2}],
+  ["yside", "PICK", 208, 114, {"if": "yflip", "a": 199, "b": 0}],
+  ["ycentre", "PICK", 307, 114, {"if": "middle", "a": 100, "b": "yside"}],
+  ["dy", "SUB", 406, 114, {"a": "y", "b": "ycentre"}],
+  ["u", "ABS", 505, 20, {"a": "dx"}],
+  ["v", "ABS", 505, 114, {"a": "dy"}],
+  ["short8", "MULT", 604, 20, {"a": "v", "b": 8}],
+  ["short", "DIV", 703, 20, {"a": "short8", "b": 5}],
+  ["corner", "MAX", 802, 20, {"a": "u", "b": "short"}],
+  ["fit", "FIT", 901, 20, {"a": "corner"}],
+  ["out", "OUT", 1000, 20, {"v": "fit"}]
+]
+vid.sel ch=0
+design.use
+
+# @family SHAPE
+# @tiles RECT | RECT TL | RECT TR | RECT BL
+# @tiles RECT BR

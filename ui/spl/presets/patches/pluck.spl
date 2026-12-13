@@ -1,6 +1,5 @@
-spl 2
 # PATCHES: PLUCK (37), each written as what differs from patch()'s default
-# (ui/spl/presets.spl). Made into ui/presets/patches.json by node tools/presets.js
+# (ui/spl/libraries/presets.spl). Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
 let presets = []
 

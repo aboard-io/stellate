@@ -1,11 +1,11 @@
 {
   "key": "genre",
   "title": "GENRE DESIGN",
-  "lead": "GENRE DESIGN, the first of DESIGN's tools, is where you make a genre of your own: what COMPOSE writes a song from. Open any of the factory's genres as yours, or start a plain one, change it, hear it, and save it.",
+  "lead": "What makes you recognise a song when the tune drops out? Open a genre in DESIGN. Try keeping the bass and changing the players around it. Save your current piece before you try HEAR IT.",
   "about": [
-    "A genre is drum lanes, three themes (the bass, the keys, the lead), the chords of a verse, a chorus and a bridge, a tempo, a meter, a scale, a form and four sounds. The band writes a new song from it each time you ask, so a genre is a kind of song, not one song.",
-    "A factory genre is never changed: it opens as a copy under a name of your own. Your genres are kept on this machine beside the factory's, for every song, and COMPOSE lists them with the rest. A song already written keeps its notes when its genre is changed or deleted.",
-    "A theme is written in degrees of the scale, not in notes, so it moves with the key, and with the chords as FOLLOW says. 1 is the root, 2 the next degree of the scale up, and so on to 9, past the octave; A, B and C are one, two and three degrees below 1."
+    "Each genre starts with drums, bass, keys and lead. In CODE you can invite up to four more players. RIVER FORM brings in bells and a choir. Choose RETURNS to see what Mozart and Beethoven changed when a tune came back.",
+    "Open a factory genre to work on a copy. SAVE keeps your rules on this machine and adds the genre to COMPOSE. You can change or delete those rules later. Songs you already made keep their notes.",
+    "A theme uses numbers so it can travel from chord to chord. Start on 1, climb to 8 and you have an octave. For the three steps below 1, use A, B and C. FOLLOW controls how the line moves with the chords."
   ],
   "areas": [
     {
@@ -22,7 +22,7 @@
     {
       "name": "HEAR IT AND SAVE",
       "where": "the top of the middle",
-      "text": "The genre's name, CHANGED if it has changes not yet saved, and the genre it came from. HEAR IT writes a new song from the genre as it stands and plays it; COMPOSE's UNDO brings the song before back. SAVE keeps the genre under a name, never a factory genre's. PARTS, THEMES, SONG and ABOUT are the genre's four views.",
+      "text": "HEAR IT makes a song from your draft and starts playback. Use UNDO in COMPOSE to bring the previous song back. SAVE keeps the genre. CHANGED means you have unsaved edits. Switch between PARTS, THEMES, SONG, RULES, CODE and ABOUT to work on the same draft.",
       "cmds": [
         "design.genre.hear",
         "design.genre.save",
@@ -130,7 +130,7 @@
     {
       "name": "CODE",
       "where": "CODE",
-      "text": "Rules as code, run before each song. sections(form) returns the sections in order; variation(part, section, bar, now) the variation a part plays in a bar (now: the usual pick); bar(part, section, bar, steps) a bar's steps changed, or none. A hook left out keeps the usual way. EXAMPLE writes one to start from; HEAR IT plays a song made with it. An error marks its line.",
+      "text": "EXAMPLE and RIVER FORM replace the code in this draft. Save your edits first. Type def sec and press Tab to get def sections(form). Genre rules cannot run song commands. In sections(form), give a player a name for a pattern. Repeat the name to link it. REST silences that player. Use variation(part, section, bar, now) to choose a variation or bar(part, section, bar, steps) to edit the steps.",
       "cmds": [
         "design.genre.code",
         "design.genre.codeExample"
@@ -169,6 +169,44 @@
     }
   ],
   "howto": [
+    {
+      "key": "returns",
+      "title": "When a tune returns",
+      "steps": [
+        "Mozart, Piano Sonata K. 545, first movement. In bars 5-8 the right hand runs up and down. Tap once for each bar. Four taps and the run is over.",
+        "Start at bar 46. Keep tapping. In bars 50-53 the left hand takes the run down low. The right hand now plays short chords. Eight bars this time.",
+        "Beethoven, Piano Sonata Op. 2 No. 1, first movement. The opening climbs out of a quiet pickup. At bar 101 the left hand lands hard on the first beat.",
+        "Count bars 1-8 and 101-108. Both times the music stops on the eighth bar. Which change gave the return more weight, the new attack or the wait before it?",
+        "Try RIVER FORM. Follow the lead at bars 37-44 and 73-80. The call and reply still take eight bars. Who joins the lead the second time?",
+        "To see the parts, open CODE on the large display. Find CALL and ANSWER. Each name belongs to one player. Giving it to another player starts a separate part."
+      ]
+    },
+    {
+      "title": "Let the bells reply",
+      "steps": [
+        "Save your piece. In GENRE, open SYNTHPOP. Choose CODE, RIVER FORM and HEAR IT.",
+        "Play from bar 37. Listen for the bells in the reply at bar 41. At bar 73 the choir joins the returning tune.",
+        "In players(), change FM BELL to HARP. Press HEAR IT again. Which reply leaves more room for the lead?"
+      ]
+    },
+    {
+      "title": "Who gets the pause?",
+      "steps": [
+        "In Beethoven's Fifth, first movement, compare measures 21 and 268. The violins hold a note. On the return, an oboe fills the pause.",
+        "Save your piece. In Genre, open Synthpop. Choose Code, River Form and Hear It.",
+        "Compare bars 41 and 77. Follow the bells through both replies. Which player joins the second time?",
+        "Find both ANSWER lines in Code. The bells keep ECHO. The choir joins with CROWN. Does the reply feel longer even though it still takes four bars?"
+      ]
+    },
+    {
+      "title": "Change the chord under a returning tune",
+      "steps": [
+        "Save your piece. In GENRE, open SYNTHPOP with seed 1. Choose CODE, RIVER FORM and HEAR IT.",
+        "Compare bars 73 and 81. The choir sings B-flat major first, then D minor. Can you hum the F that both chords share?",
+        "In CODE, change for landing in [0, 1] to for landing in [0, 0]. Press HEAR IT again. How does bar 81 feel now?",
+        "Try [0, 4]. The number in roots picks a scale degree from 1 to 7 for that bar. A zero keeps the original chord."
+      ]
+    },
     {
       "title": "Make a genre from one you like",
       "steps": [

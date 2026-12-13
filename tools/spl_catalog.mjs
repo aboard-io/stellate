@@ -1,0 +1,161 @@
+// Build the synchronous menus for the browser, native hosts and headless tests.
+// Parse contributions with the app grammar. Indexing never runs a contributed program.
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join, dirname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadG } from './icons/lib.mjs';
+import { createContext, runInContext } from 'node:vm';
+
+const ui = resolve(dirname(fileURLToPath(import.meta.url)), '../ui');
+const root = join(ui, 'spl'), out = join(ui, 'os/app/spl-catalog.js');
+const read = file => readFileSync(file, 'utf8');
+const ctx = createContext({ window: {} });
+for (const mod of ['micro','micro-pix','micro-note','spl','spl-mangle','spl-effect']) {
+  const filename = join(ui, 'os/core', mod + '.js');
+  runInContext(read(filename), ctx, { filename });
+}
+
+const folders = ['songs','examples','panels','lessons','courses','studios','voices','racks','pictures','mangles','effects','transitions','libraries','wipes'];
+const files = Object.fromEntries(folders.map(kind => [kind, []]));
+const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f)).sort();
+const artwork = loadG(), metadata = {}, libraries = {};
+const wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
+for (const path of programs) {
+  const parts = path.split(sep), kind = parts[0], file = parts.at(-1), name = file.slice(0,-4);
+  const source = read(join(root,path));
+  const fail = message => errors.push('ui/spl/' + path + ': ' + message);
+  const parsed = ctx.window.S88Spl.parse(source);
+  if (!parsed.ok) { fail('line ' + parsed.line + ' — ' + parsed.error); continue; }
+  for (const lib of parsed.uses) imports.push({ lib, fail });
+  // The genre and preset builders own their display order and compiled data.
+  if (kind === 'genres' || kind === 'presets') continue;
+  // Alternate graph implementations live beside the direct mangle formulas.
+  if (kind === 'mangles' && parts.length === 3 && parts[1] === 'patched') continue;
+  if (parts.length !== 2 || !folders.includes(kind)) { fail('Choose a folder in ui/spl/README.md'); continue; }
+  if (!/^[a-z0-9][a-z0-9-]*\.spl$/.test(file)) fail('Use lowercase letters, digits and hyphens');
+  if (source.length > 20000) fail('Script exceeds the editor limit of 20000 characters');
+  if (kind === 'libraries' && (name.length > 32 || parsed.prog.length)) fail('A library needs a name of at most 32 characters and only functions and imports');
+  if (kind === 'libraries') libraries[name] = { funcs: Object.keys(parsed.defs), uses: parsed.uses };
+  files[kind].push(name);
+  const info = ctx.window.S88Spl.metadata(source,fail);
+  const pixel = /^# @pixel (\d+)\s*$/m.exec(source);
+  if (pixel || kind==='wipes') {
+    const X=ctx.window.S88Pix, cmd=parsed.prog[1], order=Number(pixel?.[1]);
+    if ((pixel ? kind!=='pictures' : !info.title) || parsed.prog[0]?.id!=='design.tool' || cmd?.id!=='design.pixel' || !info.about) fail('Supply a pixel design and @about. ROM wipes also need @title.');
+    else try {
+      const args=X.literalArgs(cmd.args), graph=X.patch(args);
+      if (X.literalArgs(parsed.prog[0].args).value!==(args.wipe?4:1)) fail('Use tool 4 for wipes and 1 for pictures');
+      const {ok,prog,error}=X.compile(graph,args.name,args.wipe?'WIPE':undefined);
+      if (!ok) fail(error);
+      else if (kind==='wipes') {
+        const first=Number(/^(\d{2,3})-/.exec(name)?.[1]);
+        const variants=X.wipeVariants(source);
+        const family=/^# @family ([A-Z]+)\s*$/m.exec(source)?.[1];
+        const labels=[...source.matchAll(/^# @tiles (.+)$/gm)].flatMap(m=>m[1].split('|').map(x=>x.trim()));
+        if (!family || labels.length!==variants.length) throw Error('Supply @family and one @tiles name per variant');
+        for (const [offset,src] of variants.entries()) {
+          const id=first+offset;
+          if (!Number.isInteger(id) || id>=372 || wipeCode[id]) throw Error('Invalid or duplicate wipe slot '+id);
+          const design=X.literalArgs(ctx.window.S88Spl.parse(src).prog[1].args);
+          const compiled=X.compile(X.patch(design),design.name,'WIPE');
+          if (!compiled.ok) throw Error(compiled.error);
+          if (design.wipe!==true || compiled.prog.px.some(q=>X.OPS[q[0]][0]==='WIPE'))
+            throw Error('ROM wipes must be self-contained wipe graphs');
+          const label=labels[offset];
+          if (!/^[A-Z0-9+ /]{1,14}$/.test(label) || wipeCode.some(w=>w.label===label))
+            throw Error('Duplicate or invalid wipe name '+label);
+          wipeFiles[id]=name;
+          wipeCode[id]={family,label,px:compiled.prog.px};
+        }
+      } else {
+        if (pixels.some(p=>p.order===order || p.name===args.name)) fail('Duplicate pixel name or order');
+        const controls={};
+        for (const statement of parsed.prog.filter(s=>s.id==='design.control')) {
+          const a=X.literalArgs(statement.args), control=ctx.window.S88Effect.panelControl(a,8,prog);
+          if (!control || prog.kind==='WIPE' || controls[a.k]) throw Error('Check design.control on line '+statement.line);
+          controls[a.k]={...control,order:Object.keys(controls).length};
+        }
+        if (Object.keys(controls).length) graph.controls=controls;
+        pixels.push({order,name:args.name,kind:prog.kind,graph,about:info.about});
+      }
+    } catch (e) { fail(e.message); }
+  }
+  if (info.icon && ![12,24].every(n=>artwork.iconSizes(info.icon).includes(n))) fail('Choose an @icon with 12 and 24 pixel drawings: '+info.icon);
+  if (info.gallery && (kind!=='pictures' || !info.title || !info.icon || !info.about)) fail('A @gallery picture needs @title, @icon and @about in pictures/');
+  if (info.pad && kind!=='transitions') fail('Only transitions use @pad');
+  if (Object.keys(info).length) metadata[kind+'/'+name] = info;
+  if (kind === 'panels') {
+    const label = /^let\s+title\s*=\s*"([^"\n]+)"/m.exec(source)?.[1];
+    const tip = /^# (?!@)(.+)/m.exec(source)?.[1]?.trim();
+    if (!parsed.uses.includes('panels') || !label || !tip) fail('Include use "panels", a literal let title and a short # description');
+    panels.push({ name, label, tip, pitched: /^# @pitched\s*$/m.test(source) });
+  }
+  if (kind === 'lessons') {
+    const title = /^lesson\("([^"\n]+)"\)/m.exec(source)?.[1];
+    const meta = /^# @study (\d+) (.+)/m.exec(source);
+    if (!parsed.uses.includes('lesson') || !title || !meta || !/^step\("/m.test(source)) fail('Include use "lesson", # @study ORDER DESCRIPTION, lesson("TITLE") and a step');
+    else studies.push({ order: Number(meta[1]), entry: [name,title,meta[2].trim()] });
+  }
+}
+for (const { lib, fail } of imports) {
+  if (files.libraries.includes(lib)) continue;
+  if (/^fx-[a-z][a-z0-9]*$/.test(lib) && files.effects.includes(lib.slice(3))) continue;
+  fail('Missing library "' + lib + '"');
+}
+const picks = [];
+for (const line of read(join(root, 'first.txt')).split(/\r?\n/)) {
+  if (!line.trim() || line.startsWith('#')) continue;
+  const [path, title, cue, extra] = line.split('|').map(part => part.trim());
+  const [kind, name] = path.split('/');
+  if (extra !== undefined || !title || !cue || path !== kind + '/' + name || !files[kind]?.includes(name) || picks.some(p => p.path === path))
+    errors.push('ui/spl/first.txt: expected a unique script path, title and listening cue: ' + line);
+  else picks.push({ path, title, cue });
+}
+if (picks.length !== 12) errors.push('ui/spl/first.txt: choose twelve starting points');
+// These slots have no native fallback. Moving them would change saved cues.
+for (let i=0;i<372;i++) if (!wipeCode[i]) errors.push('Missing wipe '+i);
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+for (const names of Object.values(files)) names.sort();
+studies.sort((a,b) => a.order - b.order);
+const rows = list => '[\n' + list.map(v => '  ' + JSON.stringify(v) + ',').join('\n') + '\n]';
+const text = [
+  '// Generated by npm run spl:index from ui/spl. Edit the .spl files.',
+  'window.S88App.splWipes = ' + JSON.stringify(wipeFiles,null,2) + ';',
+  'window.S88App.splFiles = ' + JSON.stringify(files,null,2) + ';',
+  'window.S88App.splLibraries = ' + JSON.stringify(libraries,null,2) + ';',
+  'window.S88App.splMetadata = ' + JSON.stringify(metadata,null,2) + ';',
+  'window.S88App.splPicks = ' + rows(picks) + ';',
+  'window.S88App.studies = ' + rows(studies.map(o => o.entry)) + ';',
+  'window.S88App.panelTools = ' + rows(panels) + ';', ''
+].join('\n');
+const romFile=join(ui,'../src/vse88/WipeRom.inc');
+// Store each graph once. NUMBER nodes compile to constants, so each tile
+// needs only its label and the literal values that change between variants.
+const families=[...new Set(wipeCode.map(w=>w.family))];
+const rom=['// Generated by npm run spl:index from ui/spl/wipes. Slot numbers belong to saved cues.',
+  'static constexpr const char *families[] = {'+families.map(s=>JSON.stringify(s)).join(', ')+'};',
+  'static void load(WipeRom &rom) {'];
+for (let first=0;first<wipeCode.length;) {
+  let end=first+1;
+  while (wipeFiles[end]===wipeFiles[first]) end++;
+  const group=wipeCode.slice(first,end), {px,family}=group[0];
+  const params=px.map((_,i)=>i).filter(i=>group.some(w=>w.px[i][4]!==px[i][4]));
+  if (params.some(i=>ctx.window.S88Pix.OPS[px[i][0]][0]!=='CONST'))
+    throw Error('Only NUMBER nodes can vary in '+wipeFiles[first]);
+  rom.push('  // '+wipeFiles[first], '  rom.add('+families.indexOf(family)+', {'+px.map(q=>'{'+q.join(',')+'}').join(',')+'}, {'+params.join(',')+'}, {');
+  for (const {label,px:code} of group)
+    rom.push('    {"'+label+'", {'+params.map(i=>code[i][4]).join(',')+'}},');
+  rom.push('  });');
+  first=end;
+}
+const romText=[...rom,'}',''].join('\n');
+const pixelFile=join(ui,'os/core/micro-pictures.js');
+const pixelText=['// Generated by npm run spl:index from ui/spl/pictures.',
+  ...pixels.sort((a,b)=>a.order-b.order).map(({kind,name,graph,about})=>
+    'window.S88Pix.'+kind+'_OWN['+JSON.stringify(name)+'] = '+JSON.stringify({about,graph})+';'), ''].join('\n');
+if (process.argv.includes('--check')) {
+  if (romText!==read(romFile)) { console.error('Wipe ROM is stale. Run npm run spl:index.'); process.exit(1); }
+  if (pixelText!==read(pixelFile)) { console.error('Pixel factory is stale. Run npm run spl:index.'); process.exit(1); }
+  if (text !== read(out)) { console.error('SPL catalog is stale. Run npm run spl:index and include ui/os/app/spl-catalog.js.'); process.exit(1); }
+} else { writeFileSync(out,text); writeFileSync(romFile,romText); writeFileSync(pixelFile,pixelText); }
+console.log(programs.length + ' SPL files parsed, ' + panels.length + ' panels, ' + studies.length + ' lessons.');

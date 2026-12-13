@@ -4,7 +4,7 @@
 // whole, by tools/spl.js, it makes the same song). `lesson` lists them, `lesson fugue` starts one. The runner runs a
 // step in the console's session, says what the step said, plays what it made (play("loop"): the scene looping;
 // play("song"): the song from its start; play("once"): the pattern once) and offers the way on as numbered links: NEXT,
-// AGAIN, BACK (the step undone), SHOW (the notes in the line to edit), STOP. A step is one undo step. Between steps the
+// AGAIN, BACK (the step undone), SHOW (the notes in the line to edit), LEAVE. A step is one undo step. Between steps the
 // machine is the learner's: what they change stays, and the next step builds on what is there. No drawing here: the
 // links are the console's (HI-RES's strip types their number, LO-RES's card makes each a button).
 // Here too the words that choose a sound by ear: `sound` (what the track could play: the presets by kind) and `osc`
@@ -17,82 +17,185 @@ const A = window.S88App;
 const U = window.S88State.U;
 const K = A.consoleParts; // (os/app/console.js: its words, its log, its session)
 /** the lessons shipped with the screen: ui/spl/lessons/NAME.spl */
-const LESSONS = ['fugue', 'acid'];
-/** @typedef {{ title: string, src: string, play: string }} Step */
-/** the lesson under way: its steps, the one last run (-1: none yet), and how long the history was before each ran
- * @type {{ name: string, title: string, pre: string, steps: Step[], at: number, marks: number[] } | null} */
+const LESSONS = A.studies.map(s => s[0]);
+/** @typedef {{ title: string, src: string, play: string, words?: string[] }} Step */
+/** the lesson under way: its steps, the one last run (-1: none yet), and the undo entry created by each step
+ * @type {{ name: string, title: string, pre: string, steps: Step[], context: string[], contextAt?: number, at: number, marks: (HistoryEntry | null)[], promptAt: number, original: string } | null} */
 let L = null;
 const links = (/** @type {[string, string][]} */ ls) => { if (K.links) K.links(ls); };
 
 /** a lesson's text cut into what runs before the first step and its steps @param {string} name @param {string} text */
 const parse = (name, text) => {
   let title = name.toUpperCase(); /** @type {string[]} */ const pre = []; /** @type {{ title: string, lines: string[], play: string }[]} */ const steps = [];
+  /** @type {string[]} */ const context = [];
   for (const raw of String(text).replace(/\r/g, '').split('\n')) {
+    const note = /^# @listen (.+)$/.exec(raw);
+    if (note) { context.push(note[1]); continue; }
     let m = /^lesson\("(.*)"\)\s*$/.exec(raw); if (m) { title = m[1]; continue; }
     m = /^step\("(.*)"\)\s*$/.exec(raw); if (m) { steps.push({ title: m[1], lines: [], play: 'loop' }); continue; }
     const st = steps[steps.length - 1];
     m = /^play\("(loop|song|once|none)"\)\s*$/.exec(raw); if (m && st) { st.play = m[1]; continue; }
-    if (/^spl\s+\d+\s*(#.*)?$/.test(raw) && !st) continue; // (the session is SPL as it is now)
     (st ? st.lines : pre).push(raw);
   }
-  return { name, title, pre: pre.join('\n'), steps: steps.map(s => ({ title: s.title, src: s.lines.join('\n'), play: s.play })) };
+  return { name, title, context, pre: pre.join('\n'), steps: steps.map(s => ({ title: s.title, src: s.lines.join('\n'), play: s.play })) };
 };
 const fetchLesson = async (/** @type {string} */ name) => { const t = await window.S88L.fetchText('spl/lessons/' + name + '.spl'); return typeof t === 'string' ? parse(name, t) : null; };
 const looping = () => !!C.describe('transport.loop').on;
 /** hear what a step made, from the top @param {string} how */
 const play = how => {
   if (how === 'none') return;
-  if (how === 'once') { const tr = M.song.tracks[U.track], pat = tr && tr.patterns ? tr.patterns[tr.cur || 0] : null; if (pat && A.hearPattern) A.hearPattern(U.track, { len: pat.len, notes: pat.notes }); return; }
+  if (how === 'once') { const tr = M.song.tracks[U.track], pat = tr && tr.patterns ? tr.patterns[A.patternIndex(U.track)] : null; if (pat && A.hearPattern) A.hearPattern(U.track, { len: pat.len, notes: pat.notes }); return; }
   C.exec('transport.stop', {});
   if (how === 'song') C.exec('section.launch', { k: 0 }); else { C.exec('section.select', { k: 0 }); if (!looping()) C.exec('transport.loop', {}); }
 };
-const WAYS = /** @type {[string, string][]} */ ([['NEXT', 'lesson next'], ['AGAIN', 'lesson again'], ['BACK', 'lesson back'], ['SHOW', 'lesson show'], ['STOP', 'lesson stop']]);
+const WAYS = /** @type {[string, string][]} */ ([['NEXT', 'lesson next'], ['AGAIN', 'lesson again'], ['BACK', 'lesson back'], ['SHOW', 'lesson show'], ['LEAVE', 'lesson leave']]);
 const offer = () => { const l = L; if (!l) return; const last = l.at >= l.steps.length - 1;
   links(WAYS.map((w, i) => i || !last ? w : /** @type {[string, string]} */ (['FINISH', w[1]]))); };
 /** run step i: its text said, what it made heard and shown, one undo step @param {number} i */
 const runStep = async i => {
-  const l = L; if (!l) return; const st = l.steps[i], h0 = Doc.history.length;
+  const l = L; if (!l) return; const st = l.steps[i];
+  Doc.sync();
+  const before = Doc.history[Doc.history.length - 1];
   K.out(l.title + ', ' + (i + 1) + ' OF ' + l.steps.length + ': ' + st.title);
   const r = await K.runSpl((i === 0 && l.pre.trim() ? l.pre + '\n' : '') + st.src, ('LESSON ' + (i + 1) + ': ' + st.title).slice(0, 32));
   for (const s of r.out) K.out(s);
+  const top = Doc.history[Doc.history.length - 1];
+  const entry = top && top !== before ? top : null;
   if (!r.ok) { // (what it did before it stopped is taken back: a step is whole or not at all)
-    while (Doc.history.length > h0 && Doc.canUndo()) A.undo();
+    if (entry) A.undo();
     K.err('THE STEP COULD NOT RUN' + (r.line ? ' (LINE ' + r.line + ')' : '') + ': ' + r.error);
-    links(/** @type {[string, string][]} */ ([['TRY AGAIN', 'lesson next'], ['BACK', 'lesson back'], ['STOP', 'lesson stop']])); return;
+    links(/** @type {[string, string][]} */ ([['TRY AGAIN', 'lesson next'], ['BACK', 'lesson back'], ['LEAVE', 'lesson leave']])); return;
   }
-  l.marks[i] = h0; l.at = i;
+  l.marks[i] = entry; l.at = i; st.words = r.out.slice();
   if (U.console.cur) { U.console.cur.at = 0; U.console.cur.sel = null; } // (the little roll: from the top)
-  play(st.play); offer();
+  play(st.play); offer(); l.promptAt = U.console.n;
 };
 const noLesson = () => { K.err('NO LESSON UNDER WAY. lesson LISTS THEM'); };
+// History is bounded. An index can point at another edit after the oldest entry rolls off.
+const rewind = (/** @type {HistoryEntry | null} */ entry) => {
+  if (!entry) return true;
+  Doc.sync();
+  const pos = Doc.history.indexOf(entry);
+  if (pos < 0) { K.err('This step is no longer in undo history. Your current music is unchanged.'); return false; }
+  while (Doc.history.length > pos && Doc.canUndo()) A.undo();
+  return true;
+};
+// Follow the actual insert so edits to the study's copy stay visible.
+const studyChip = () => {
+  const track = M.song.tracks[U.track];
+  if (!track) return null;
+  for (const insert of A.inserts(track)) {
+    if (insert.type !== 'USER' || insert.prog == null) continue;
+    const program = M.song.micro?.[insert.prog];
+    if (program?.spl && program.tool === 'MUSIC EFFECT') return { index: insert.prog, program };
+  }
+  return null;
+};
+const finishLinks = () => links([['SAVE AS', 'lesson save'], ['PLAY', 'play'], ['STOP', 'stop'], ['MORE STUDIES', 'lesson']]);
 /** @type {Record<string, () => any>} */
 const DO = {
   next: () => { const l = L; if (!l) return noLesson();
-    if (l.at >= l.steps.length - 1) { L = null; K.out(l.title + ': DONE. THE SONG IS YOURS: play HEARS IT, in track NAME WORKS ON A PART, undo STEPS BACK.'); links([['PLAY', 'play'], ['STOP', 'stop'], ['ANOTHER LESSON', 'lesson']]); return; }
+    if (l.at >= l.steps.length - 1) { L = null; K.out(l.title + ': DONE. Save your piece or keep playing.'); finishLinks(); return; }
     return runStep(l.at + 1); },
-  again: () => { const l = L; if (!l || l.at < 0) return noLesson(); const st = l.steps[l.at]; K.out('AGAIN: ' + st.title); play(st.play === 'none' ? 'loop' : st.play); offer(); },
+  again: () => { const l = L; if (!l || l.at < 0) return noLesson(); const st = l.steps[l.at]; K.out('AGAIN: ' + st.title); play(st.play === 'none' ? 'loop' : st.play); offer(); l.promptAt = U.console.n; },
   back: () => { const l = L; if (!l) return noLesson(); if (l.at < 0) { K.out('AT THE START OF ' + l.title); return offer(); }
-    const mark = l.marks[l.at]; let n = 0; while (Doc.history.length > mark && Doc.canUndo() && n++ < 200) A.undo(); // (the step, and what was changed since)
+    if (!rewind(l.marks[l.at])) return offer();
     l.at--; K.out(l.at < 0 ? 'BACK AT THE START: NOTHING OF THE LESSON IS LEFT' : 'BACK TO ' + (l.at + 1) + ' OF ' + l.steps.length + ': ' + l.steps[l.at].title);
-    if (l.at >= 0) play(l.steps[l.at].play); else C.exec('transport.stop', {}); offer(); },
-  show: () => { const l = L; if (!l) return noLesson(); K.WORDS.show(['all'], 'show all'); K.out('CHANGE THE LINE AND RUN IT: THE NEXT STEP GOES ON FROM WHAT IS THERE.'); offer(); },
-  stop: () => { const l = L; if (!l) return noLesson(); L = null; C.exec('transport.stop', {}); K.out('LEFT ' + l.title + ' AT STEP ' + (l.at + 1) + '. WHAT IT MADE STAYS: undo STEPS BACK.'); },
+    if (l.at >= 0) play(l.steps[l.at].play); else C.exec('transport.stop', {}); offer(); l.promptAt = U.console.n; },
+  save: () => {
+    if (!C.get('file.saveAs')) return K.err('Save this song from Files.');
+    if (L) offer(); else finishLinks();
+    C.exec('file.saveAs', { checkName: true });
+  },
+  resume: () => {
+    if (!L) return noLesson();
+    if (!U.lo?.on && C.get('go.notes')) C.exec('go.notes', {});
+    if (!U.console.open) C.exec('console.open', {});
+    offer(); L.promptAt = U.console.n;
+  },
+  chip: () => {
+    if (!L) return noLesson();
+    const chip = studyChip();
+    if (!chip) return K.err('Choose a track with an SPL effect first.');
+    if (U.lo?.on || !C.get('go.design')) return K.out(A.designText(chip.program));
+    if (U.design.text != null && U.design.text !== A.designText(A.designProg(M.song)))
+      return K.err('Apply or revert your draft in Design before opening another program.');
+    C.exec('design.prog', { value: chip.index });
+    C.exec('design.view', { value: 2 });
+    C.exec('go.design', {});
+    if (U.console.open) C.exec('console.open', {});
+  },
+  context: () => {
+    const l = L; if (!l || l.at < 0) return noLesson();
+    if (!l.context.length) { K.out('This study has no listening note.'); return offer(); }
+    l.context.forEach(line => K.out(line));
+    offer(); l.contextAt = U.console.n;
+  },
+  prompt: () => {
+    const l = L; if (!l || l.at < 0) return noLesson();
+    l.steps[l.at].words?.forEach(line => K.out(line));
+    offer(); l.promptAt = U.console.n;
+  },
+  source: () => {
+    const l = L; if (!l || l.at < 0) return noLesson();
+    const st = l.steps[l.at];
+    K.out(st.title + ' · SPL');
+    for (const line of st.src.split('\n')) if (line.trim()) K.out(line);
+    offer();
+  },
+  leave: () => {
+    if (!L) return noLesson();
+    K.out('KEEP leaves this piece open. RETURN brings back your previous song.');
+    links([['KEEP', 'lesson stop'], ['RETURN', 'lesson return'], ['CONTINUE', 'lesson prompt']]);
+  },
+  return: () => {
+    const l = L; if (!l) return noLesson();
+    if (l.at >= 0 && !rewind(l.marks[0])) {
+      K.out('A copy of the song you started with is still here. Restore it or keep working.');
+      links([['RESTORE', 'lesson restore'], ['KEEP', 'lesson stop']]);
+      return;
+    }
+    L = null; C.exec('transport.stop', {}); K.out('Returned to ' + M.song.name + '. Type redo to replay a change.');
+  },
+  restore: () => {
+    const l = L; if (!l) return noLesson();
+    C.exec('transport.stop', {});
+    A.setSong(l.original, null, { label: 'RESTORE BEFORE STUDY' });
+    L = null;
+    K.out('Restored ' + M.song.name + '. Type undo to bring back the study.');
+  },
+  show: () => { const l = L; if (!l) return noLesson(); K.WORDS.show(['all'], 'show all'); K.out('Edit the notes and press Return to hear your version.'); offer(); },
+  stop: () => { const l = L; if (!l) return noLesson(); L = null; C.exec('transport.stop', {}); K.out('LEFT ' + l.title + ' AT STEP ' + (l.at + 1) + '. Your music stays here.'); },
 };
 K.WORDS.lesson = async (/** @type {string[]} */ ws) => {
   const w = (ws[0] || '').toLowerCase();
-  if (!w) {
-    /** @type {[string, string][]} */ const ls = [];
-    for (const n of LESSONS) { const l = await fetchLesson(n); if (l) { K.out('lesson ' + n + ': ' + l.title + ' (' + l.steps.length + ' STEPS)'); ls.push([n.toUpperCase(), 'lesson ' + n]); } }
-    if (!ls.length) return K.err('NO LESSONS HERE');
-    if (L) K.out('UNDER WAY: ' + L.title + ', STEP ' + (L.at + 1) + ' OF ' + L.steps.length + '. lesson next GOES ON');
-    return links(ls);
+  if (!w || /^\/\d+$/.test(w)) {
+    const page = Math.max(1, Math.min(Math.ceil(A.studies.length / perPage()), Number(w.slice(1)) || 1));
+    const first = (page - 1) * perPage();
+    const visible = A.studies.slice(first, first + perPage());
+    K.out('Each study starts a new piece. Type lesson one save to keep a copy of your current song in Files first.');
+    for (const [key, title] of visible) K.out('lesson ' + key + '   ' + title);
+    if (L) K.out('Continue ' + L.title + ' with lesson next.');
+    return offerList(A.studies.map(([key]) => [key.toUpperCase(), 'lesson ' + key]), page, 'lesson');
   }
+  if (!LESSONS.includes(w) && !Object.prototype.hasOwnProperty.call(DO, w)) return K.err('NO LESSON CALLED ' + w.toUpperCase() + '. Type lesson to browse.');
   if (DO[w]) return DO[w]();
+  const song = M.song;
   const l = await fetchLesson(w); if (!l || !l.steps.length) return K.err('NO LESSON CALLED ' + w.toUpperCase() + '. lesson LISTS THEM');
+  let copy;
+  if (ws.length > 1) {
+    if (ws.length !== 2 || ws[1].toLowerCase() !== 'save') return K.err('Try lesson ' + w + ' save to save a copy first.');
+    if (song !== M.song) return K.err('Your song changed. Choose the study again.');
+    try { copy = await window.S88L.saveSongCopy(); }
+    catch { return K.err('Could not confirm the copy. Your music is still open. Check Files or export a PNG.'); }
+    if (song !== M.song) return K.err('Saved ' + copy + '. Your music changed, so the study did not start.');
+  }
   if (A.course && A.course()) await C.exec('course.stop', {}); // (one at a time: a course under way is left, as its STOP leaves it)
-  L = Object.assign(l, { at: -1, marks: /** @type {number[]} */ ([]) }); U.console.at.length = 0; // (the lesson chooses its tracks: out of any part)
-  K.out(l.title + ': ' + l.steps.length + ' STEPS. EACH IS SAID AND HEARD. A NUMBER FOLLOWS A LINK; BETWEEN STEPS THE MACHINE IS YOURS.');
-  return runStep(0);
+  Doc.sync();
+  L = Object.assign(l, { original: JSON.stringify(M.song), at: -1, marks: /** @type {(HistoryEntry | null)[]} */ ([]), promptAt: -1 }); U.console.at.length = 0; // (the lesson chooses its tracks: out of any part)
+  K.out(l.title + ': ' + l.steps.length + ' STEPS. Choose NEXT to continue or SHOW to edit the notes.');
+  await runStep(0);
+  if (copy) window.S88Host.say('Saved ' + copy + ' in Files');
 };
 /** the lesson under way left, as its STOP leaves it (a course opened: one at a time) */
 A.lessonStop = () => { if (L) DO.stop(); };
@@ -115,6 +218,7 @@ const perPage = () => U.lo && U.lo.on ? 4 : 9; // (LO-RES: a button each, five t
 const offerList = (all, page, more) => {
   const PAGE = all.length === perPage() + 1 ? all.length : perPage(), pages = Math.max(1, Math.ceil(all.length / PAGE)), p = Math.max(1, Math.min(pages, page)), ls = all.slice((p - 1) * PAGE, p * PAGE);
   if (p < pages) ls.push(['MORE', more + ' /' + (p + 1)]);
+  else if (more === 'lesson' && p > 1) ls.push(['FIRST', 'lesson /1']);
   links(ls); last = U.console.links ? U.console.links.slice() : null;
 };
 const again = () => { if (last) U.console.links = last.slice(); };
@@ -122,7 +226,7 @@ const again = () => { if (last) U.console.links = last.slice(); };
  * a C; a drum track's chosen pad) @param {number} t @returns {string} what was played */
 const audition = t => {
   const tr = M.song.tracks[t]; if (!tr || !A.hearPattern) return '';
-  const cu = U.console.cur, pat = tr.patterns ? tr.patterns[tr.cur || 0] : null, sel = cu && K.trackHere() === t ? cu.sel : null;
+  const cu = U.console.cur, pat = tr.patterns ? tr.patterns[A.patternIndex(t)] : null, sel = cu && K.trackHere() === t ? cu.sel : null;
   if (sel && pat) { const ns = pat.notes.filter(x => x.s >= sel[0] && x.s < sel[1]).map(x => Object.assign({}, x, { s: x.s - sel[0] })); if (ns.length) { A.hearPattern(t, { len: sel[1] - sel[0], notes: ns }); return 'THE SELECTION'; } }
   const n = tr.mode === 3 ? U.pad | 0 : pat && pat.notes.length ? pat.notes.reduce((m, x) => x.s < m.s ? x : m).n : tr.mode === 1 ? 36 : 60;
   A.hearPattern(t, { len: 4, notes: [{ s: 0, n, l: 3 }] }); return tr.mode === 3 ? 'PAD ' + (n + 1) : 'A NOTE';
@@ -182,28 +286,65 @@ const isLow = (/** @type {string} */ x) => x.toLowerCase();
 K.WORDS.open = async (/** @type {string[]} */ ws) => {
   const S = A.SPL_SHIPPED; let q = ws.join(' ').trim().toLowerCase(), page = 1; const pm = /\s*\/(\d+)$/.exec(q); if (pm) { page = +pm[1]; q = q.slice(0, pm.index).trim(); }
   const kindOf = (/** @type {string} */ w) => S.find(k => k.kind === w || isLow(k.name) === w);
-  if (!q) { K.out('THE MACHINE\'S OWN SCRIPTS, BY KIND (open NAME OPENS ONE: open fugue, open studios/tape-study, open house):');
-    return offerList(S.map(k => /** @type {[string, string]} */ ([k.name, 'open ' + isLow(k.name)])).concat([['GENRES', 'open genres']]), page, 'open'); }
+  if (!q) {
+    K.out('Open a starting point or browse a folder. Opening a script leaves your music alone.');
+    return offerList([['START HERE', 'open picks'], ...S.map(k => /** @type {[string, string]} */ ([k.name, 'open ' + isLow(k.name)])), ['GENRES', 'open genres']], page, 'open');
+  }
+  if (q === 'picks') {
+    K.out('Choose a script to read. Type open run when you want to try it.');
+    return offerList(A.splPicks.map(p => [p.title, 'open ' + p.path]), page, 'open picks');
+  }
   if (q === 'genres') { const ix = await window.S88L.fetchText('spl/genres/index.json'); let gs = /** @type {string[]} */ ([]); try { gs = JSON.parse(String(ix)).genres || []; } catch (e) { gs = []; }
     if (!gs.length) return K.err('NO GENRES HERE'); K.out(gs.length + ' GENRES, A SCRIPT EACH (open house OPENS ONE):');
     return offerList(gs.map(g => /** @type {[string, string]} */ ([g.toUpperCase().replace(/-/g, ' '), 'open genres/' + g])), page, 'open genres'); }
   const k = kindOf(q); if (k) { K.out(k.name + ': ' + k.about.toUpperCase() + '. A NUMBER OPENS ONE:'); return offerList(k.files.map(f => /** @type {[string, string]} */ ([f.toUpperCase().replace(/-/g, ' '), 'open ' + (k.kind ? k.kind + '/' : 'libraries/') + f])), page, 'open ' + isLow(k.name)); }
+  if (q === 'chip') {
+    if (!/^\s*effect\s+/m.test(U.spl.src)) return K.err('Open an SPL effect first. Try open effects/tremolo');
+    try {
+      const { prog, knobs, states } = window.S88Effect.from(U.spl.src);
+      const result = window.S88Micro.verify(prog);
+      if (!result.ok) return K.err(result.error);
+      K.out(prog.name + ' on DSP-88 · ' + result.cost + ' cycles · ' + prog.code.length + ' instructions');
+      if (knobs.length) K.out('Controls   ' + knobs.join('   '));
+      if (states.length) K.out('Memory   ' + states.map(s => s[0]).join('   '));
+      if (prog.lines.length) K.out('Delay memory   ' + prog.lines.join(' s, ') + ' s');
+      const counts = new Map();
+      for (const [op] of prog.code) counts.set(op, (counts.get(op) || 0) + 1);
+      K.out('Instructions   ' + Array.from(counts, ([op, n]) => op + ' x' + n).join('   '));
+      return links([['SOURCE', 'open show'], ['BUILD', 'open run']]);
+    } catch (e) { return K.err(e instanceof Error ? e.message : String(e)); }
+  }
   if (q === 'show') { if (!U.spl.src.trim()) return K.err('NOTHING OPEN. open LISTS THE SCRIPTS'); U.spl.src.replace(/\n$/, '').split('\n').forEach((l, i) => K.out(String(i + 1).padStart(3, ' ') + ' ' + l)); return; }
   if (q === 'run') { if (!U.spl.src.trim()) return K.err('NOTHING OPEN. open LISTS THE SCRIPTS');
     const r = await A.splRun(U.spl.src); r.out.forEach((/** @type {string} */ x) => K.out(x)); if (!r.ok) return K.err('LINE ' + r.line + ': ' + r.error);
+    if (A.scriptPanel()) {
+      if (U.lo?.on) return A.showTouchPanel();
+      if (!C.get('go.design')) return K.out('Panel ready in Notes.');
+      C.exec('go.design', {}); if (U.console.open) C.exec('console.open', {}); return;
+    }
     K.out('RAN ' + (U.spl.name || 'THE SCRIPT').toUpperCase() + ': ' + r.cmds + ' COMMANDS, ONE UNDO STEP'); return links([['PLAY', 'play'], ['UNDO', 'undo'], ['SHOW', 'open show']]); }
   const o = await A.splOpen(q); if (!o.ok) return K.err('NO SCRIPT CALLED ' + q.toUpperCase() + '. open LISTS THEM');
   const lines = o.src.split('\n'), head = lines.filter((l, i) => i < 12).filter(l => /^#/.test(l)).slice(0, 4).map(l => l.replace(/^#\s?/, ''));
-  K.out(o.path.toUpperCase() + ', ' + lines.length + ' LINES, IN SCRIPT ON DESIGN' + (/^(songs|studios|examples|lessons)\//.test(o.path) ? '. IT STARTS FROM AN EMPTY MACHINE (undo BRINGS YOURS BACK)' : '') + ':');
-  head.forEach(l => K.out(l));
+  K.out(o.path + ' · ' + lines.length + ' lines in Design');
+  K.out(A.splOpenHint(o.path, o.src));
+  const pick = A.splPicks.find(p => p.path === o.path);
+  const info = A.splMetadata[o.path];
+  if (info?.author) K.out((info.title || o.path) + ' by ' + info.author);
+  if (pick) K.out(pick.cue);
+  else if (info?.about) K.out(info.about);
+  else head.filter(line => !line.startsWith('@')).forEach(l => K.out(l));
   const kd = o.path.includes('/') ? o.path.split('/')[0] : '', back = kd === 'genres' ? 'open genres' : 'open ' + isLow((S.find(x => x.kind === kd) || { name: 'libraries' }).name);
-  links([['RUN', 'open run'], ['SHOW', 'open show'], ['THE LIST', back]]);
+  /** @type {[string, string][]} */
+  const choices = [['RUN', 'open run'], ['SHOW', 'open show'], ['THE LIST', back]];
+  if (kd === 'lessons') choices.push(['SAVE & START', 'lesson ' + o.path.split('/')[1] + ' save']);
+  if (kd === 'effects') choices.push(['CHIP', 'open chip']);
+  links(choices);
 };
 // ---- Tab, after these words: what each could take next (nothing run, nothing chosen: a list to complete from)
 const lc = (/** @type {any} */ x) => String(x || '').toLowerCase();
-K.COMPLETE.lesson = w => w.length ? [] : LESSONS.concat(WAYS.map(x => x[1].split(' ')[1]));
+K.COMPLETE.lesson = w => w.length ? [] : LESSONS.concat(['stop', 'return', 'restore', 'source', 'context', 'prompt', 'chip', 'resume', 'save'], WAYS.map(x => x[1].split(' ')[1]));
 K.COMPLETE.open = w => { const S = A.SPL_SHIPPED; if (w.length) return [];
-  return ['run', 'show', 'genres'].concat(S.map(k => isLow(k.name)), S.flatMap(k => k.files.map(f => (k.kind ? k.kind + '/' : '') + f)), S.flatMap(k => k.files)); };
+  return ['run', 'show', 'chip', 'genres', 'picks'].concat(S.map(k => isLow(k.name)), S.flatMap(k => k.files.map(f => (k.kind ? k.kind + '/' : '') + f)), S.flatMap(k => k.files)); };
 K.COMPLETE.sound = w => {
   const tr = M.song.tracks[K.trackHere()]; if (!tr || tr.mode === 4) return [];
   let items = /** @type {{ name: string, cat?: string }[]} */ ([]); try { items = A.presetPicker({ for: tr.mode === 3 ? 'kit' : 'patch', t: K.trackHere() }).items; } catch (e) { items = []; }
@@ -222,5 +363,6 @@ K.COMPLETE.osc = w => {
   }
   return D.OPTYPES.map(lc).concat(w.length ? [] : OPN.map(lc), 'wave');
 };
-A.lesson = () => L ? { name: L.name, title: L.title, at: L.at, steps: L.steps.length, step: L.at >= 0 ? L.steps[L.at].title : '' } : null;
+A.lesson = () => L ? { name: L.name, chip: studyChip()?.program.name, title: L.title, at: L.at, steps: L.steps.length, step: L.at >= 0 ? L.steps[L.at].title : '', hasContext: !!L.context.length, inContext: L.contextAt === U.console.n,
+  words: L.contextAt === U.console.n ? L.context : L.at >= 0 && L.promptAt === U.console.n ? L.steps[L.at].words : undefined } : null;
 })();

@@ -40,8 +40,27 @@ C.defs('global', [
   // files
   
   { id: 'file.save', args: {}, label: 'SAVE', icon: 'save', tip: 'Save the song to the disk box', gen: () => ({}), run: () => V.saveSong() },
-  { id: 'file.saveAs', args: {}, label: 'SAVE AS…', icon: 'save', tip: 'Save the song under a new name', prompt: { title: 'SAVE AS', text: 'A name for the song:', value: c => c.s.name || '', max: 20 }, gen: (c, r) => ({ value: 'COPY ' + Math.floor(r() * 9) }),
-    run: (c, a) => { Doc.dispatch([O.set(['name'], a.value)], { label: 'RENAME' }); return V.saveSong(a.value); } },
+  { id: 'file.saveAs', args: { checkName: 'bool?' }, label: 'SAVE AS…', icon: 'save', tip: 'Save the song under a new name', prompt: { title: 'SAVE AS', text: 'A name for the song:', value: c => c.s.name || '', max: 20 }, gen: (c, r) => ({ value: 'COPY ' + Math.floor(r() * 9) }),
+    run: async (c, a) => {
+      const name = String(a.value).trim();
+      if (!name) return;
+      if (a.checkName) {
+        const song = M.song;
+        try {
+          const previous = await L.api('loadSong', name);
+          if (M.song !== song) return;
+          if (previous) {
+            Host.confirm({ title: 'REPLACE SONG', text: 'Replace the saved copy of ' + name + '?', ok: 'REPLACE' },
+              () => { if (M.song === song) V.saveSong(name); });
+            return;
+          }
+        } catch {
+          Host.say('Could not check the disk. Your song is still open.');
+          return;
+        }
+      }
+      return V.saveSong(name);
+    } },
   
   
   { id: 'file.import', args: {}, label: 'IMPORT…', icon: 'import', tip: 'Open a floppy PNG or a song file', gen: () => ({}), run: () => V.importSong() },
@@ -83,12 +102,12 @@ function frontPanel() {
   K.label('logo', 26, 15, 102, 'STELLATE 88', 'white', 'logo');
   K.region(3, 3, 128, 25, { id: 'logo.about', cursor: 'finger', tip: C.tipOf('app.about'), cmd: 'app.about', click: () => C.exec('app.about') });
   const T = /** @type {Partial<Transport>} */ (M.transport || {}), y = 4, h = 22, f = K.flow(140, y, 4);
-  K.button('t.play', f.take(58), y, 58, h, { cmd: 'transport.play', short: 'PLAY', label: 'PLAY', col: 'play', ink: 'ink' });
+  K.button('t.play', f.take(58), y, 58, h, { cmd: 'transport.play', solidOn: true, short: 'PLAY', label: 'PLAY', col: 'play', ink: 'ink' });
   // SCENE, or (looping) the scene that loops; a scene launched, waiting for the bar, blinks
   const lp = X.looping(chart()), wait = lp && M.scenePending >= 0 && (K.now() / 250 | 0) % 2;
   K.button('t.loop', f.take(66), y, 66, h, { cmd: 'transport.loop', label: lp ? G.fit(sceneName(V.playingScene()), 66 - 12 - 14, 'small') : 'SCENE', font: lp ? 'small' : undefined, col: wait ? 'g8' : 'select' });
   K.button('t.stop', f.take(30), y, 30, h, { cmd: 'transport.stop', label: '' });
-  K.button('t.rec', f.take(30), y, 30, h, { cmd: 'transport.rec', label: '', col: 'rec', acc: 'rec', ink: 'white', inkOff: 'recDk' });
+  K.button('t.rec', f.take(30), y, 30, h, { cmd: 'transport.rec', solidOn: true, label: '', col: 'rec', acc: 'rec', ink: 'white', inkOff: 'recDk' });
   // the position and the state, on a little LCD
   const lx = f.take(84); G.well(lx, y, 84, h, 'lcd');
   const pos = T.playing ? Math.max(0, Math.floor(M.heardSteps())) : 0, bar = Math.floor(pos / 16) + 1, beat = Math.floor(pos % 16 / 4) + 1, six = pos % 4 + 1;
@@ -136,7 +155,7 @@ function tabRow() {
 }
 
 V.about = () => K.ask({ title: 'ABOUT THE STELLATE 88', icon: 'star', w: 560, text: [
-  'Groovebox. Eight tracks on the ISD-88, the DSP-88 and the Stellate band.',
+  'Choose LEARN to make a piece. Try One Note for rhythm or A Bell from Two Waves for synthesis.',
   '',
   'Space: play or stop. A to K: notes. Z, X: octave. Cmd-Z, Shift-Cmd-Z: undo, redo.',
   'NOTES: D draw, S select, arrows nudge, Delete removes. Cmd-A, C, X, V, D: select all, copy, cut, paste, duplicate.',
@@ -159,14 +178,13 @@ function sidebar() {
   const x = 0, y0 = 60, w = 168, s = M.song, n = s.tracks.length, maxT = M.MAX_TRACKS || 16;
   G.fill(0, 58, 170, H - 58 - 62, 'g3'); G.fill(169, 58, 1, H - 120, 'black');
   const room = 574 - y0 - 26, ch = Math.min(63, Math.floor(room / n) - 1), compact = ch < 50;
-  const anySolo = s.tracks.some(t => t.solo);
   s.tracks.forEach((t, i) => {
     const y = y0 + i * (ch + 1), sel = U.track === i, hv = K.isHover('trk.' + i), c = V.stealFlash && V.stealFlash(i) ? 'rec' : G.TRACK[i % 8]; // (red a moment: the budget took a note)
     G.bevel(x + 2, y, w - 4, ch, !sel, sel ? 'g13' : hv ? 'g11' : 'face');
     G.fill(x + 2, y, K.STRIPE, ch, c); G.fill(x + 2 + K.STRIPE, y, 1, ch, 'ink');
     if (sel) K.selFrame(x + 2, y, w - 4, ch);
-    const silent = t.mute || (anySolo && !t.solo);
-    K.region(x + 2, y, w - 4, ch, { id: 'trk.' + i, cursor: 'hand', cmds: ['track.select', 'track.move', 'track.rename'], tip: `${t.name}, ${D.MODE_NAME(t.mode)} track on MIDI channel ${t.midiCh || i + 1}`,
+    const {silent,reason}=window.S88App.trackListen(s,t);
+    K.region(x + 2, y, w - 4, ch, { id: 'trk.' + i, cursor: 'hand', cmds: ['track.select', 'track.move', 'track.rename'], tip: reason ? t.name+' · '+reason : `${t.name}, ${D.MODE_NAME(t.mode)} track on MIDI channel ${t.midiCh || i + 1}`,
       down: () => { C.exec('track.select', { t: i }); }, dbl: () => C.exec('track.rename', { t: i }), move: (mx, my) => { const to = Host.clamp(Math.floor((my - y0) / (ch + 1)), 0, n - 1); /** @type {KitDrag} */ (K.drag).to = to; },
       up: (mx, my, d) => { const to = d && d.to; if (to != null && to !== i && d && d.moved) C.exec('track.move', { from: i, to }); } });
     const act = M.activity && M.activity[i], lvl = M.meters && M.meters[i];
@@ -271,7 +289,11 @@ function statusBar() {
   G.fill(0, 622, W, 18, 'g13'); G.fill(0, 622, W, 1, 'black');
   const fresh = K.now() - K.toast.t < 3500;
   const s = fresh ? K.toast.text : (K.hover && K.hover.tip) || (M.libraryLoaded === false ? 'Loading the library…' : 'STELLATE 88');
-  K.elide('status', 8, 631, W - 200, s, fresh ? 'recDk' : 'ink', 'ui');
+  const active = window.S88App.lesson();
+  K.button('status.learn', 3, 623, 88, 16, active
+    ? { cmd: 'console.line', args: { value: 'lesson resume' }, label: 'RESUME', icon: 'studyNotes', tip: 'Return to ' + active.title + ' in Notes' }
+    : { cmd: 'help.open', args: { ch: 'tutorials', cmd: '' }, label: 'LEARN', icon: 'studyNotes', tip: 'Make a piece, explore a sound or practise a musical skill' });
+  K.elide('status', 98, 631, W - 280, s, fresh ? 'recDk' : 'ink', 'ui');
   K.label('status.out', W - 168, 631, 30, 'OUT', 'g4', 'small');
   K.meterLR(W - 137, 625, 134, 12, M.masterLR, { segs: 24, bg: 'g13', unlit: 'g11' });
 }
@@ -283,7 +305,7 @@ function statusBar() {
 const CON_H = 166, conInk = /** @type {Record<string, Colour>} */ ({ in: 'g9', out: 'g13', err: 'rec', say: 'amber' });
 const conOpts = /** @type {Bound<TextOpts, 'get' | 'set'>} */ ({ get: () => U.console.draft || '', set: (/** @type {string} */ v) => { U.console.draft = v; }, upper: false, allowEmpty: true, max: 500, font: 'small', cmd: 'console.line', // (max: a line of SPL, not a name's 24)
   ink: 'ink',
-  tip: 'A command, SPL or help. Return runs it, Tab completes, up and down recall lines', placeholder: 'help · ? song.bpm · ls 0 · in section 1 · song.bpm value=124',
+  tip: 'A command, SPL or help. Return runs it, Tab completes, up and down recall lines', placeholder: 'Enter SPL or a command',
   onKey: (/** @type {KeyboardEvent} */ e, /** @type {KitEdit} */ ed) => {
     const co = U.console, A = window.S88App, set = (/** @type {string} */ v) => { ed.value = v; ed.caret = ed.anchor = v.length; };
     if (e.key === 'Enter' && !(e.metaKey || e.ctrlKey)) { const v = ed.value; set(''); co.draft = ''; co.hi = -1; C.exec('console.line', { value: v }); return true; }
@@ -304,7 +326,7 @@ function consoleTabOff() {
 }
 function consoleStrip() {
   const co = U.console; if (!co.open) return;
-  const A = window.S88App, y0 = 622 - CON_H, lh = 13, fy = 622 - 26;
+  const A = window.S88App, y0 = 622 - CON_H, lh = A.lesson() ? 16 : 13, fy = 622 - 26;
   K.overlayBegin(1); try { conDraw(co, A, y0, lh, fy); } finally { K.overlayBegin(0); }
 }
 /** @param {any} co @param {any} A @param {number} y0 @param {number} lh @param {number} fy */
@@ -315,33 +337,91 @@ function conDraw(co, A, y0, lh, fy) {
   if (co.prefill) { const v = co.prefill; co.prefill = ''; co.draft = v; if (K.edit && K.edit.id === 'console.field') { K.edit.value = v; K.edit.caret = K.edit.anchor = v.length; } } // (show: the notes to edit)
   const typing = K.edit && K.edit.id === 'console.field' ? K.edit.value : co.draft || '';
   const hint = A.consoleHint(typing);
-  const hy = fy - 9, rows = Math.floor((hy - 6 - y0 - 4) / lh);
+  const study = A.lesson();
+  /** @type {{label:string, line:string}[]} */
+  const choices = co.links || [];
+  const comparing = choices.some(link => link.line.startsWith('stage '));
+  const browsing = choices.some(link => link.line.startsWith('lesson /') || link.line === 'lesson restore' || link.line === 'lesson return');
+  const finished = choices.some(link => link.line === 'lesson save');
+  const showChoices = comparing || browsing || finished;
+  const strip = study || showChoices ? 30 : 0, reading = study ? 'ui' : 'small';
+  const hy = fy - 9 - strip, rows = Math.floor((hy - 6 - y0 - 4) / lh);
   // the little roll, at the right: the notes about the cursor, and the line being typed over them
   const pv = A.consolePreview(typing), RW = pv ? 220 : 0;
-  if (pv) V.consoleRoll(W - RW - 8, y0 + 6, RW, hy - y0 - 18, pv);
+  if (pv) V.consoleRoll?.(W - RW - 8, y0 + 6, RW, hy - y0 - 18, pv);
   // what the word could be, from the first Tab until the line is left: filtered as it is typed, the one Tab is on lit
   const flt = A.consoleFilter(typing), LW = flt && flt.list.length ? 200 : 0, lx = W - RW - (RW ? 14 : 8) - LW;
   G.clip(0, y0, W - RW - (RW ? 14 : 0) - (LW ? LW + 10 : 0), CON_H);
   // the log's lines wrapped to the room there is (help's long lines ran under the roll), the newest at the foot
-  const log = co.log, cw = W - RW - (RW ? 14 : 0) - (LW ? LW + 10 : 0) - 16, need = rows + (co.scroll | 0);
+  // Show the current listening prompt until a new command arrives. Scrolling always reveals the full log.
+  const prompt = study && study.words && study.words.length && !co.scroll && !typing && !LW;
+  const log = prompt ? study.words.map((/** @type {string} */ s) => ({ s, k: 'out' })) : co.log, cw = W - RW - (RW ? 14 : 0) - (LW ? LW + 10 : 0) - 16, need = rows + (co.scroll | 0);
+  const firstLine = log.length === 1 && log[0].k === 'in' && />\s*let\s+bars\s*=\s*4\s*$/.test(log[0].s);
+  if ((!log.length || firstLine) && !study && !LW && !co.more.length) {
+    G.text(10, y0+26, 'SPL CONSOLE', 'amber', 'ui');
+    G.text(10, y0+45, firstLine ? 'Now type the second line. The console remembers bars.' : 'Try two lines. Press Enter after each one.', 'g13', 'ui');
+    if (!firstLine) G.text(10, y0+62, 'let bars = 4', 'white', 'ui');
+    G.text(10, y0+79, 'say bars * 2', 'white', 'ui');
+    G.text(10, y0+103, 'Tab completes a name. Up recalls a line. Type help to explore.', 'g9', 'ui');
+  }
   /** @type {{ s: string, k: string, head: boolean }[]} */
   const vis = [];
-  for (let i = log.length - 1; i >= 0 && vis.length < need; --i) { const ws = G.wrap(log[i].s, cw, 'small'), parts = ws.length ? ws : [''];
+  for (let i = log.length - 1; i >= 0 && vis.length < need; --i) { const ws = G.wrap(log[i].s, cw, reading), parts = ws.length ? ws : [''];
     for (let j = parts.length - 1; j >= 0; --j) vis.unshift({ s: (j ? '  ' : '') + parts[j], k: log[i].k, head: j === 0 }); }
   const endR = Math.max(0, vis.length - Math.min(co.scroll | 0, Math.max(0, vis.length - rows))), shown = vis.slice(Math.max(0, endR - rows), endR);
-  shown.forEach((v, r) => G.text(8, y0 + 4 + r * lh + lh / 2, v.s, conInk[v.k] || 'g13', 'small'));
+  shown.forEach((v, r) => G.text(8, y0 + 4 + r * lh + lh / 2, v.s, conInk[v.k] || 'g13', reading));
   if (hint.error || (pv && pv.error && /^\s*(=|write)\s/.test(typing))) G.text(8, hy, '× ' + (hint.error || pv.error), 'rec', 'small');
   else if (hint.sig) G.text(8, hy, hint.sig + (hint.tip ? '   ' + hint.tip : ''), 'amber', 'small');
   G.unclip();
   const pr = A.consolePrompt(), pw = Math.min(W / 3, G.tw(pr, 'small') + 6);
   G.clip(0, fy, pw + 6, 20); G.text(8, fy + 10, pr, 'g13', 'small'); G.unclip();
-  K.textField('console.field', 8 + pw, fy, W - 16 - pw, 20, conOpts);
+  K.textField('console.field', 8 + pw, fy, W - 44 - pw, 20, conOpts);
+  K.button('console.close', W - 32, fy, 24, 20, { cmd: 'console.open', label: '', icon: 'windowClose', on: false, tip: 'Close the console' });
   if (co.focus) { co.focus = 0; if (!K.edit) K.startEdit('console.field', conOpts); }
-  const wheel = (/** @type {number} */ d) => { co.scroll = Math.max(0, Math.min(Math.max(0, log.length - rows), (co.scroll | 0) - Math.sign(d) * 3)); };
-  K.region(0, y0, W, fy - y0 - 2, { id: 'console.log', cmd: 'console.line', tip: 'What was typed and what it said: the wheel scrolls it', wheel });
+  const wheel = (/** @type {number} */ d) => { co.scroll = Math.max(0, Math.min(Math.max(0, co.log.length - rows), (co.scroll | 0) - Math.sign(d) * 3)); };
+  K.region(0, y0, W, fy - y0 - 2 - strip, { id: 'console.log', cmd: 'console.line', tip: 'What was typed and what it said: the wheel scrolls it', wheel });
+  if (showChoices) {
+    const y = fy - strip, left = comparing ? 190 : 8;
+    const cell = Math.floor((W - left - 4) / choices.length);
+    G.fill(0, y, W, strip - 2, 'g2');
+    if (comparing) G.text(8, y + 15, 'Hear the pattern', 'amber', 'ui');
+    choices.forEach(({label, line}, i) => {
+      const title = line === 'lesson next' ? 'CONTINUE' : comparing && label === 'NEXT' ? 'NEXT STAGE' : label;
+      K.button('console.choice.' + i, left + i * cell, y + 5, cell - 4, 20, {
+        cmd: 'console.line', args: { value: line }, font: 'small', label: G.fit(title, cell - 14, 'small'),
+        tip: line === 'lesson save' ? 'Name and save this piece in Files' :
+          line === 'play' ? 'Return to the full mix' : line.startsWith('stage ') ? 'Play ' + line + ' once' : line,
+        on: finished ? line === 'lesson save' : line === 'play', col: 'amber'
+      });
+    });
+  } else if (study) {
+    const y = fy - strip;
+    G.fill(0, y, W, strip - 2, 'g2');
+    G.fill(0, y, Math.floor(W * (study.at + 1) / study.steps), 2, 'amber');
+    const title = (study.at + 1) + '/' + study.steps + '   ' + study.title + '   ' + study.step;
+    const last = study.at === study.steps - 1;
+    const actions = [
+      ['leave', 'LEAVE', 'studyLeave', 'Choose which song to keep open'],
+      ['back', 'BACK', 'studyBack', 'Undo this step and your edits since it began'],
+      ['again', 'AGAIN', 'studyAgain', 'Hear this step again'],
+      ['source', 'SOURCE', 'studyCode', 'Read the SPL behind this step'],
+      ['show', 'SHOW', 'studyNotes', 'Edit the notes in the console'],
+      ['next', last ? 'FINISH' : 'NEXT', 'studyNext', last ? 'Keep your piece and finish' : 'Play the next step'],
+    ];
+    if (study.chip) actions.unshift(['chip', 'CHIP', 'pDesign', 'Edit ' + study.chip + ' in Design. Choose RESUME to return.']);
+    if (study.hasContext) actions.unshift(study.inContext
+      ? ['prompt', 'STEP', 'studyNotes', 'Return to the listening question']
+      : ['context', 'CONTEXT', 'mHELP', 'Read a listening note while the music plays']);
+    const left = W - 8 - actions.length * 86;
+    G.text(8, y + 15, G.fit(title, left - 16, 'ui'), 'g13', 'ui');
+    actions.forEach(([id, label, icon, tip], i) => {
+      K.button('study.' + id, left + i * 86, y + 5, 82, 20, { cmd: 'console.line',
+        args: { value: 'lesson ' + id }, label, icon, tip, font: 'ui', on: id === 'next', col: 'amber' });
+    });
+  }
   // a command the log names at a line's start (help's list): its docs under the pointer
   for (let r = 0; r < shown.length; ++r) { const m = shown[r].head ? /^([a-z]\w*(?:\.\w+)+)/.exec(shown[r].s) : null, id = m && m[1];
-    if (id && C.get(id)) K.region(8, y0 + 4 + r * lh, G.tw(id, 'small'), lh, { id: 'console.cmd.' + r, cmd: 'console.line', tip: A.cmdDoc(id), tipInEdit: true, keepEdit: true, wheel }); }
+    if (id && C.get(id)) K.region(8, y0 + 4 + r * lh, G.tw(id, reading), lh, { id: 'console.cmd.' + r, cmd: 'console.line', tip: A.cmdDoc(id), tipInEdit: true, keepEdit: true, wheel }); }
   if (LW && flt) conMatches(co, A, flt, lx, y0 + 6, LW, hy - y0 - 18, lh); // (over the log's region: its rows take the pointer)
 }
 /** the list of what the word could be (Tab's filter): a row each, its docs under the pointer, a click fills it in; on the
@@ -371,18 +451,22 @@ function conMatches(co, A, flt, x, y, w, h, lh) {
 // THE CONSOLE's little roll (54): the notes around the cursor, the selection shaded, the cursor a line, the line being
 // typed as ghost notes over them (green), or why it will not read; HI-RES's strip and LO-RES's card draw it. No
 // controls: the console is typed (V.consoleRoll draws, it takes no clicks)
-/** @param {number} x @param {number} y @param {number} w @param {number} h @param {any} pv (A.consolePreview) */
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {ReturnType<S88AppApi['consolePreview']>} pv */
 V.consoleRoll = (x, y, w, h, pv) => {
   G.fill(x, y, w, h, 'black'); G.frame(x - 1, y - 1, w + 2, h + 2, 'g4');
   if (!pv) { G.text(x + 4, y + h / 2, 'NO PATTERN', 'g5', 'small'); return; }
   const steps = Math.max(1, pv.to - pv.from), cw = w / steps, all = pv.notes.concat(pv.ghost);
-  let lo = Math.min(...all.map((/** @type {any} */ n) => n.n), 60), hi = Math.max(...all.map((/** @type {any} */ n) => n.n), 60);
+  const anchor = pv.drum ? 0 : all[0]?.n ?? 60;
+  let lo = Math.min(...all.map(n => n.n), anchor), hi = Math.max(...all.map(n => n.n), pv.drum ? 7 : anchor);
   if (hi - lo < 11) { const m = Math.floor((hi + lo) / 2); lo = m - 6; hi = m + 5; }
   const rows = hi - lo + 1, rh = Math.max(1, Math.min(4, Math.floor((h - 2) / rows))), y0 = y + Math.floor((h - rows * rh) / 2);
   const X = (/** @type {number} */ s) => x + Math.round((s - pv.from) * cw), Y = (/** @type {number} */ n) => y0 + (hi - n) * rh;
   if (pv.sel) G.fill(X(Math.max(pv.from, pv.sel[0])), y, Math.max(1, X(Math.min(pv.to, pv.sel[1])) - X(Math.max(pv.from, pv.sel[0]))), h, 'g2');
   for (let s = pv.from; s < pv.to; s += 4) G.fill(X(s), y, 1, h, (s % 16) ? 'g1' : 'g4');
-  for (const n of pv.notes) if (n.n >= lo && n.n <= hi) G.fill(X(n.s), Y(n.n), Math.max(1, Math.round(n.l * cw) - 1), rh, pv.ghost.length ? 'g6' : 'amber');
+  pv.notes.forEach((n,i) => {
+    if (n.n >= lo && n.n <= hi) G.fill(X(n.s), Y(n.n), Math.max(1, Math.round(n.l * cw) - 1), rh,
+      pv.removed?.has(i) ? 'rec' : pv.ghost.length || pv.removed ? 'g6' : 'amber');
+  });
   for (const n of pv.ghost) if (n.n >= lo && n.n <= hi) G.fill(X(n.s), Y(n.n), Math.max(1, Math.round(n.l * cw) - 1), rh, 'play');
   if (pv.cursor >= pv.from && pv.cursor < pv.to) G.fill(X(pv.cursor), y, 1, h, 'white');
 };
@@ -390,9 +474,19 @@ V.consoleRoll = (x, y, w, h, pv) => {
 // ======================================================================= files the transport reaches
 V.saveSong = async (name) => {
   name = name || M.song.name || 'UNTITLED';
-  if (name !== M.song.name) Doc.dispatch([O.set(['name'], name)], { label: 'RENAME' });
-  try { const png = await L.songPNG(); const ok = await L.api('saveSong', name, P.toB64(png)); Host.say(ok === false ? "Couldn't save " + name : 'Saved ' + name); window.S88App.filesDirty = true; return png; }
-  catch (e) { Host.say("Couldn't save: " + /** @type {Error} */ (e).message); return null; }
+  const song = M.song, original = song.name;
+  try {
+    const png = await L.songPNG(name);
+    if (await L.api('saveSong', name, P.toB64(png)) !== true) throw new Error('Disk refused the save');
+    if (M.song === song && song.name === original && name !== original) Doc.dispatch([O.set(['name'], name)], { label: 'RENAME' });
+    window.S88App.filesDirty = true;
+    Host.say('Saved ' + name);
+    return png;
+  } catch (e) {
+    Host.say(/** @type {Error | null} */ (e)?.name === 'QuotaExceededError'
+      ? 'Storage full. Export your song as a PNG.' : 'Save unconfirmed. Check Files before trying again.');
+    return null;
+  }
 };
 
 // ======================================================================= the frame

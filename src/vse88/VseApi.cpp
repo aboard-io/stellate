@@ -30,11 +30,12 @@ enum VseParam {
   P_LEVEL, P_WIPE, P_WIPE_POS, P_CLIP, P_LOOP_A, P_LOOP_B, P_PINGPONG, P_WIPE_SOFT, P_WIPE_BORDER, P_WIPE_BCOL, P_WIPE_REV, P_FONT, P_LOOK,
   P_K0, P_K1, P_K2, P_K3, P_K4, P_K5, P_K6, P_K7,  // the source page's settings (43.15)
   P_ROT_X, P_ROT_Y, P_ROT_Z, P_EYE,                // the DVE (43.19): 1024ths of a turn each; the eye, 64..1024 pixels
+  P_CLIP_BEATS, P_SONG_STEP,
   P_COUNT
 };
 // The master's, by number. TEMPO: the song's, hundredths of a beat a minute (what a beat is to colour cycling, 43.18).
 // AA: the edges smoothed, 0 off, 1 LOW, 2 HIGH (43.36).
-enum VseMaster { M_TRAILS, M_ECHO, M_ECHO_MIX, M_STROBE, M_SCAN, M_PULSE, M_TEMPO, M_AA, M_COUNT };
+enum VseMaster { M_TRAILS, M_ECHO, M_ECHO_MIX, M_STROBE, M_SCAN, M_PULSE, M_TEMPO, M_AA, M_PREVIEW_FRAME, M_COUNT };
 
 namespace {
 char text[256];  // the screen writes a string here (vse_buf), then names what it is for
@@ -108,6 +109,8 @@ VSE_API void vse_set(int ch, int param, int v) {
     case P_ROT_X: c.rotX = ((v % 1024) + 1024) % 1024; break;  // (a turn and back is where it was: kept 0..1023)
     case P_ROT_Y: c.rotY = ((v % 1024) + 1024) % 1024; break;
     case P_ROT_Z: c.rotZ = ((v % 1024) + 1024) % 1024; break;
+    case P_CLIP_BEATS: c.clipBeats = clamp(v, 0, 16); break;
+    case P_SONG_STEP: c.songStep = v; break;
     case P_EYE: c.eye = clamp(v, 64, 1024); break;
     default: break;
   }
@@ -124,6 +127,7 @@ VSE_API void vse_master(int param, int v) {
     case M_SCAN: m.scan = clamp(v, 0, 255); break;
     case M_PULSE: m.pulse = clamp(v, 0, 64); break;
     case M_TEMPO: m.tempo = clamp(v, 1000, 60000); break;
+    case M_PREVIEW_FRAME: m.previewFrame = clamp(v, -1, 1000000); break;
     case M_AA: m.aa = clamp(v, 0, 2); break;
     default: break;
   }

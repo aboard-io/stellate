@@ -1,0 +1,23 @@
+# Bend a straight ramp into a curve. Listen for a softer edge.
+# @icon oPD
+# @voice 70
+
+design.tool value=5
+design.new
+design.removeNode id="s"
+design.rename value="PARABOLIC"
+design.move id="in" x=30 y=150
+design.move id="out" x=560 y=150
+design.add type="GAIN" id="g" x=140 y=150
+design.param id="g" name="amt" value=2
+design.add type="NUMBER" id="one" x=140 y=260
+design.param id="one" name="v" value=-1
+design.add type="ADD" id="a" x=260 y=150
+design.add type="MULT" id="m" x=400 y=150
+
+design.wire from="in" out=0 to="g" in=0
+design.wire from="g" out=0 to="a" in=0
+design.wire from="one" out=0 to="a" in=1
+design.wire from="a" out=0 to="m" in=0
+design.wire from="a" out=0 to="m" in=1
+design.wire from="m" out=0 to="out" in=0

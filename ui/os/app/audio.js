@@ -42,7 +42,7 @@ const fmtSecs = (/** @type {number} */ f) => (f / RATE).toFixed(f < RATE * 10 ? 
 A.fmtTakeLen = fmtSecs;
 // where a new clip goes: after the track's last clip, on the next bar
 const nextAt = (/** @type {CommandCtx} */ c) => { let e = 0; for (const cl of clips(c)) e = Math.max(e, (cl.at || 0) + A.clipSteps(cl, c.s.bpm || 120)); return Math.ceil(e / 16) * 16; };
-const place = (/** @type {CommandCtx} */ c, /** @type {number} */ id, /** @type {number | null | undefined} */ at) => {
+const place = (/** @type {CommandCtx} */ c, /** @type {number} */ id, /** @type {number | null | undefined} */ at = undefined) => {
   const t = takeOf(id), T = ['tracks', c.t, 'clips'];
   if (!t || clips(c).length >= 256) return [];
   const cl = { media: id, at: at != null ? at : nextAt(c), from: 0, len: 0, loops: 1, fadeIn: 0, fadeOut: 0, gain: 0, lock: 1, bpm: t.bpm || c.s.bpm || 120 };

@@ -1,5 +1,5 @@
 // SMART MIX (a fader and a spark over it), NEW NOTES (a page with a note and a plus), OPEN TABLE (the cube,
-// an arrow out of it), SUB (three cards stacked). On the grid, or placed by hand with bits() for each size.
+// an arrow out of it), SUB (variations on a phrase). On the grid, or placed by hand with bits() for each size.
 const art = rows => P => P.bits(0, 0, rows.map(r => r.replace(/\./g, ' ')));
 
 export const icons = {
@@ -12,8 +12,14 @@ export const icons = {
     12: P => art(['............', '......ggggg.', '.......gggg.', '......ggggg.', '.....ggg.gg.', '...ccgg.....', '..ccccN.....', '.bbbbNN.....', '.bbbbNN.....', '.bbbbNN.....', '.bbbbN......', '............'])(P).outline(),
     16: P => P.bits(0, 0, ['', '', '', '', '', '', '', '', '    cccccc', '   ccccccN', '  bbbbbbNN', '  bbbbbbNN', '  bbbbbbNN', '  bbbbbbN'])
       .bits(0, 0, ['', '', '        gggggg', '         ggggg', '        gggggg', '       gggg gg', '      gggg', '     gggg']).outline() },
-  sub: { is: 'three cards stacked: a SUB, a part of a pattern that changes each time round',
-    12: P => P.rect(5, 1, 6, 5, 'w').outline().rect(3, 3, 6, 5, 'b').outline().rect(1, 6, 6, 5, 'g').outline() },
+  sub: { preferred:true, is:'a stack of variations with notes on the front',
+    12:p=>p.rect(4,0,8,1,'#').rect(11,1,1,5,'#').rect(2,2,8,1,'#').rect(9,3,1,5,'#')
+      .rect(0,4,8,8,'#').rect(1,5,6,6,'.').rect(2,8,2,2,'#').rect(4,6,2,2,'#'),
+    24:p=>p.rect(8,1,15,2,'#').rect(21,3,2,11,'#').rect(4,5,15,2,'#').rect(17,7,2,11,'#')
+      .rect(1,9,14,14,'#').rect(3,11,10,10,'.').rect(4,17,4,3,'#').rect(8,12,4,3,'#') },
+  noteKeep: { preferred:true, is:'a check above two notes, keeping only the variation on screen',
+    12:p=>art(['........###.','..##...###..','.####.###...','..######....','...####.....','....##......','............','......######','......######','......######','#####.......','#####.......'])(p),
+    24:p=>p.poly([[4,6],[7,3],[11,7],[18,1],[21,4],[11,13]],'#').rect(1,19,10,4,'#').rect(13,14,10,4,'#') },
 };
 
 // the 24s (LO-RES at two dots a pixel shows its 12s with these): the same things, drawn for 24
@@ -21,4 +27,3 @@ icons.smartmix[24] = P => P.rect(3, 12, 8, 5, 'm').outline().rect(6, 2, 1, 10, '
   .bits(10, 2, ['     yy', '     yy', '    yyyy', '  yyyyyyyy', 'yyyyyyyyyyyy', 'yyyyyyyyyyyy', '  yyyyyyyy', '    yyyy', '     yy', '     yy']).outline().rect(9, 3, 1, 3, 'J').rect(8, 4, 3, 1, 'J');
 icons.opentable[24] = P => { P.rect(3, 12, 9, 9, 'b').poly([[3, 12], [6, 9], [15, 9], [12, 12]], 'c').poly([[12, 12], [15, 9], [15, 18], [12, 21]], 'N').outline();
   for (let y = 6; y <= 13; ++y) P.rect(9 + (13 - y), y, 4, 1, 'g'); return P.poly([[13, 2], [21, 2], [21, 10]], 'g').keyline('g').outline(); };
-icons.sub[24] = P => P.rect(11, 3, 10, 8, 'w').outline().rect(13, 5, 5, 1, 'S').rect(7, 8, 10, 8, 'b').keyline('b').outline().rect(3, 13, 10, 8, 'g').keyline('g').outline();

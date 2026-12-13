@@ -3,23 +3,21 @@
 // arguments, so every guard, refusal and tip holds, and a feature is scriptable the day its command exists. Around
 // the commands, a small language for the machine's algorithms (54): variables, lists and maps, functions, loops,
 // libraries, a random source that is the same each run, and reads of the song. Sandboxed (no JavaScript: commands,
-// reads and the language only); run off the audio thread (the microcode is the real-time layer). Versioned: a script
-// says what it is written in with its first line, `spl 1` or `spl 2`, or is taken as the newest. SPL 1 stays as it was
-// frozen (2 is a superset: a script written in 1 runs the same in 2); `spl 1` refuses what 2 added.
+// reads and the language only); run off the audio thread (the microcode is the real-time layer).
 //
 //   # a comment                          (to the end of the line)
 //   let n = 4                            a variable: a number, a string, true, false, none, a list or a map
-//   n = n + 1                            set again; xs[2] = 5, m.name = "A", m["two words"] = 1 (2)
+//   n = n + 1                            set again; xs[2] = 5, m.name = "A", m["two words"] = 1
 //   song.bpm value=124                   a command: its id, then name=value arguments (an expression each)
 //   repeat 4 as i ... end                a loop (i 0 to 3); `repeat n` without a name
-//   for x in xs as i ... end             each item of a list (a string's letters, a map's names) (2)
-//   while n < 10 ... end                 a loop while it holds; break and continue in any loop (2)
+//   for x in xs as i ... end             each item of a list (a string's letters, a map's names)
+//   while n < 10 ... end                 a loop while it holds; break and continue in any loop
 //   if n > 2 ... else ... end            a choice
-//   def f(a, b) ... return a + b end     a function (2); called as f(1, 2), alone on a line or in an expression
-//   use "euclid"                         a library's functions (2), from the host (ui/spl/euclid.spl)
+//   def f(a, b) ... return a + b end     a function; called as f(1, 2), alone on a line or in an expression
+//   use "euclid"                         a library's functions, from the host (ui/spl/libraries/euclid.spl)
 //   say "BARS " + n                      a line to the output
 //   fail "WHY"                           stop here, with why
-//   let m = {a: 1,                       a bracket left open goes on to the next lines, until it closes (2)
+//   let m = {a: 1,                       a bracket left open goes on to the next lines, until it closes
 //            b: [2, 3]}
 //
 // Expressions: numbers, "strings", true, false, none, names; [lists], {maps: 1, "of names": 2}; x[i], x.name;
@@ -33,11 +31,10 @@
 (function () {
   'use strict';
   // (the work a run may do, in steps: a program's, and a line typed in THE CONSOLE's, a person waiting on it)
-  const VERSION = 2, MAX_STEPS = 50000000, MAX_STEPS_LIVE = 5000000, MAX_CMDS = 5000, MAX_LOOP = 1048576, MAX_LEN = 65536, MAX_DEPTH = 256, MAX_LIBS = 32;
+  const MAX_STEPS = 50000000, MAX_STEPS_LIVE = 5000000, MAX_CMDS = 5000, MAX_LOOP = 1048576, MAX_LEN = 65536, MAX_DEPTH = 256, MAX_LIBS = 32;
   const BAD_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
-  const KW1 = ['let', 'repeat', 'as', 'end', 'if', 'else', 'say', 'fail', 'and', 'or', 'not', 'true', 'false', 'spl', 'song'];
-  const KW2 = ['for', 'in', 'while', 'break', 'continue', 'def', 'return', 'use', 'none', 'here'];
-  const KEYWORDS = new Set(KW1.concat(KW2));
+  const KEYWORDS = new Set(['let', 'repeat', 'as', 'end', 'if', 'else', 'say', 'fail', 'and', 'or', 'not', 'true', 'false', 'song',
+    'for', 'in', 'while', 'break', 'continue', 'def', 'return', 'use', 'none', 'here']);
   // a word SPL keeps for itself, said as such where a name was wanted (break, list, type: not a name of the script's)
   /** @param {any} t @returns {string} */
   const reserved = t => !t || t.t !== 'id' ? '' : KEYWORDS.has(t.v) ? t.v.toUpperCase() + ' IS A RESERVED WORD: PICK ANOTHER NAME'
@@ -46,7 +43,7 @@
   // between kept as written and read by the block's reader into calls of a library's functions: { lib, calls: [[f, ...values]] }
   // (text: the block as written, the comment lines just above it to its END: what a design made by it shows as its SPL)
   // (nests: its body is SPL, so an END closing an IF or a REPEAT inside it is the body's, not the block's)
-  /** @type {Record<string, { nests?: boolean, read: (head: any[], lines: { line: number, text: string }[], line: number, text: string) => { lib: string, calls: any[][] } }>} */
+  /** @type {Record<string, Parameters<S88SplApi['block']>[1]>} */
   const BLOCKS = Object.create(null);
 
   // ---------------------------------------------------------------- the words of a line
@@ -112,7 +109,6 @@
   const NUMS = /** @type {Record<string, (...a: number[]) => number>} */ ({ min: Math.min, max: Math.max, floor: Math.floor, round: Math.round, abs: Math.abs, ceil: Math.ceil,
     sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, atan2: Math.atan2, exp: Math.exp, log: Math.log, pow: Math.pow, sign: Math.sign,
     clamp: (x, lo, hi) => Math.max(lo, Math.min(hi, x)), log2: Math.log2 });
-  const V1_FUNCS = new Set(['min', 'max', 'floor', 'round', 'abs', 'len']);
   /** @type {Record<string, (line: number, ...a: any[]) => any>} */
   const MORE = {
     len: (l, x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? Object.keys(x).length : 0,
@@ -149,7 +145,7 @@
     if (isMap(x)) return '{' + Object.keys(x).map(k => k + ': ' + (typeof x[k] === 'string' ? JSON.stringify(x[k]) : show(x[k]))).join(', ') + '}';
     return String(x);
   }
-  /** a default filled in by what is given (a preset written as what differs from its kind's: ui/spl/presets.spl): maps
+  /** a default filled in by what is given (a preset written as what differs from its kind's: ui/spl/libraries/presets.spl): maps
    * field by field, the default's fields first in its order, then the fields it lacks in the order given; lists place
    * by place, a place not given the default's; anything else what is given @param {number} l @param {any} d @param {any} g @returns {any} */
   function fill(l, d, g, n = 0) {
@@ -173,20 +169,19 @@
 
   // ---------------------------------------------------------------- expressions (a small Pratt parser)
   const PREC = { or: 1, and: 2, '==': 3, '!=': 3, '<': 4, '<=': 4, '>': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
-  /** @param {any[]} tk @param {number} line @param {number} ver */
-  function expr(tk, line, ver) {
+  /** @param {any[]} tk @param {number} line */
+  function expr(tk, line) {
     let p = 0;
     const peek = () => tk[p], next = () => tk[p++];
     const is = (/** @type {string} */ v) => peek() && (peek().t === 'op' || peek().t === 'id') && peek().v === v;
     const want = (/** @type {string} */ v) => { if (!is(v)) throw spErr(line, 'WANTED ' + v); ++p; };
-    const two = (/** @type {string} */ what) => { if (ver < 2) throw spErr(line, what + ' IS SPL 2'); };
     /** the parts after a name or a value: [i] and .name @param {any} base @returns {any} */
     function postfix(base) {
       /** @type {any[]} */ const path = [];
       for (;;) { if (is('[')) { ++p; path.push(bin(0)); want(']'); } else if (peek() && peek().t === 'dot') path.push(next().v); else break; }
       if (!path.length) return base;
       if (base.k === 'read') { base.path = base.path.concat(path); return base; }
-      two('A PART OF A VALUE'); return { k: 'get', a: base, path };
+      return { k: 'get', a: base, path };
     }
     /** @returns {any} */
     function atom() {
@@ -194,9 +189,9 @@
       if (t.t === 'num' || t.t === 'str') return { k: 'lit', v: t.v };
       if (t.t === 'op' && t.v === '(') { const e = bin(0); want(')'); return postfix(e); }
       if (t.t === 'op' && t.v === '-') return { k: 'neg', a: atom() };
-      if (t.t === 'op' && t.v === '[') { two('A LIST'); const items = []; if (!is(']')) { items.push(bin(0)); while (is(',')) { ++p; if (is(']')) break; items.push(bin(0)); } } want(']'); return postfix({ k: 'list', items }); }
+      if (t.t === 'op' && t.v === '[') { const items = []; if (!is(']')) { items.push(bin(0)); while (is(',')) { ++p; if (is(']')) break; items.push(bin(0)); } } want(']'); return postfix({ k: 'list', items }); }
       if (t.t === 'op' && t.v === '{') {
-        two('A MAP'); /** @type {[string, any][]} */ const kv = [];
+        /** @type {[string, any][]} */ const kv = [];
         while (!is('}')) {
           const k = next(); if (!k || (k.t !== 'id' && k.t !== 'str') || (k.t === 'id' && k.v.includes('.'))) throw spErr(line, 'A MAP\'S NAMES ARE WORDS OR "STRINGS"');
           if (BAD_KEYS.has(k.v)) throw spErr(line, 'NO NAME ' + k.v); want(':'); kv.push([k.v, bin(0)]); if (!is('}')) want(',');
@@ -206,20 +201,19 @@
       if (t.t === 'id' && t.v === 'not') return { k: 'not', a: bin(PREC.and) }; // (looser than a comparison: not a == b is not (a == b))
       if (t.t === 'id') {
         if (t.v === 'true' || t.v === 'false') return { k: 'lit', v: t.v === 'true' };
-        if (t.v === 'none') { two('NONE'); return { k: 'lit', v: null }; }
+        if (t.v === 'none') { return { k: 'lit', v: null }; }
         if (is('(')) { // a function: one of FUNCS, or the script's own
           ++p; const args = []; if (!is(')')) { args.push(bin(0)); while (is(',')) { ++p; args.push(bin(0)); } } want(')');
           if (t.v.includes('.') || KEYWORDS.has(t.v)) throw spErr(line, 'NO FUNCTION ' + t.v.toUpperCase());
-          if (FUNCS.has(t.v) && (ver >= 2 || V1_FUNCS.has(t.v))) return postfix({ k: 'fn', f: t.v, args });
-          if (ver < 2) throw spErr(line, 'NO FUNCTION ' + t.v.toUpperCase());
+          if (FUNCS.has(t.v)) return postfix({ k: 'fn', f: t.v, args });
           return postfix({ k: 'call', f: t.v, args });
         }
         // a name, or a read of the song (song.a.b, then [i] and .c)
         const parts = t.v.split('.');
         if (parts[0] === 'song') return postfix({ k: 'read', path: parts.slice(1) });
-        if (parts[0] === 'here') { two('HERE'); return postfix({ k: 'read', path: parts.slice(1), here: true }); }
+        if (parts[0] === 'here') { return postfix({ k: 'read', path: parts.slice(1), here: true }); }
         if (KEYWORDS.has(parts[0])) throw spErr(line, parts[0].toUpperCase() + ' IS A RESERVED WORD, NOT A NAME');
-        if (parts.length > 1) { if (ver < 2) throw spErr(line, 'NO NAME ' + t.v.toUpperCase() + ' (A READ BEGINS WITH SONG)'); return postfix({ k: 'get', a: { k: 'var', n: parts[0] }, path: parts.slice(1) }); }
+        if (parts.length > 1) { return postfix({ k: 'get', a: { k: 'var', n: parts[0] }, path: parts.slice(1) }); }
         return postfix({ k: 'var', n: t.v });
       }
       throw spErr(line, 'WHAT IS ' + String(t.v) + '?');
@@ -239,9 +233,10 @@
   }
 
   // ---------------------------------------------------------------- statements
-  /** @param {string} src @returns {{ ok: boolean, prog?: any[], defs?: Record<string, any>, uses?: string[], error?: string, line?: number, version: number }} */
-  function parse(src) {
-    const lines = String(src || '').split('\n'); let version = VERSION;
+  /** @param {string} src @param {SplCommandCheck} [inspect] Optional editor check, without evaluating arguments.
+   * @returns {{ ok: boolean, prog?: any[], defs?: Record<string, any>, uses?: string[], error?: string, line?: number }} */
+  function parse(src, inspect) {
+    const lines = String(src || '').split('\n');
     /** @type {any[]} */ const root = [];
     /** @type {any[]} */ const stack = [{ body: root, kind: 'root', line: 0 }];
     /** @type {Record<string, any>} */ const defs = Object.create(null);
@@ -264,21 +259,19 @@
           continue;
         }
         const line = n + 1; let tk = tokens(lines[n], line);
-        // (SPL 2: a line with a bracket still open goes on to the lines below it, until it closes: a map over many lines)
-        if (version >= 2) for (let open = brackets(tk); open > 0;) {
+        // An open bracket continues an expression on the next line.
+        for (let open = brackets(tk); open > 0;) {
           if (++n >= lines.length) throw spErr(line, 'A BRACKET NOT CLOSED');
           const more = tokens(lines[n], n + 1); tk = tk.concat(more); open += brackets(more);
         }
         if (!tk.length) continue;
         const top = stack[stack.length - 1], add = (/** @type {any} */ s) => { s.line = line; top.body.push(s); return s; };
         const w = tk[0], kw = (/** @type {string} */ v) => w.t === 'id' && w.v === v;
-        const two = (/** @type {string} */ what) => { if (version < 2) throw spErr(line, what + ' IS SPL 2'); };
         const rest = (/** @type {any[]} */ r) => { if (r.length) throw spErr(line, 'MORE THAN WANTED: ' + r.map(x => x.v).join(' ')); };
-        const ex = (/** @type {any[]} */ t) => expr(t, line, version);
+        const ex = (/** @type {any[]} */ t) => expr(t, line);
         const name = (/** @type {any} */ t, /** @type {string} */ why) => { if (reserved(t)) throw spErr(line, reserved(t)); if (!t || t.t !== 'id' || t.v.includes('.')) throw spErr(line, why); return t.v; };
         const inLoop = () => stack.some(s => s.kind === 'loop'), inDef = () => stack.some(s => s.kind === 'def');
-        if (kw('spl')) { if (n > 0 && root.length) throw spErr(line, 'SPL GOES ON THE FIRST LINE'); version = tk[1] && tk[1].t === 'num' ? tk[1].v : -1; if (version !== 1 && version !== 2) throw spErr(line, 'THIS MACHINE RUNS SPL 1 AND 2'); continue; }
-        if (w.t === 'id' && BLOCKS[w.v] && tk[1] && (tk[1].t === 'id' || tk[1].t === 'str')) { two('A ' + w.v.toUpperCase() + ' BLOCK'); let a = n; while (a > 0 && /^\s*#/.test(lines[a - 1])) --a;
+        if (w.t === 'id' && BLOCKS[w.v] && tk[1] && (tk[1].t === 'id' || tk[1].t === 'str')) { let a = n; while (a > 0 && /^\s*#/.test(lines[a - 1])) --a;
           raw = { word: w.v, head: tk.slice(1), lines: [], line, depth: 0, body: top.body, above: lines.slice(a, n + 1).map(l => l.replace(/\s+$/, '')) }; continue; }
         if (kw('end')) { if (stack.length === 1) throw spErr(line, 'END WITH NOTHING TO END'); rest(tk.slice(1)); stack.pop(); continue; }
         if (kw('else')) { if (top.kind !== 'if' || top.inElse) throw spErr(line, 'ELSE WITHOUT IF'); rest(tk.slice(1)); top.inElse = true; top.body = top.node.no; continue; }
@@ -296,19 +289,19 @@
           const s = add({ k: 'repeat', e, as, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'REPEAT', line }); continue;
         }
         if (kw('for')) {
-          two('FOR'); const v = name(tk[1], 'FOR WANTS A NAME: FOR X IN XS'); if (!tk[2] || tk[2].v !== 'in') throw spErr(line, 'FOR X IN XS');
+          const v = name(tk[1], 'FOR WANTS A NAME: FOR X IN XS'); if (!tk[2] || tk[2].v !== 'in') throw spErr(line, 'FOR X IN XS');
           const { e, rest: r } = ex(tk.slice(3)); let as = null;
           if (r.length) { if (r[0].v !== 'as') throw spErr(line, 'FOR X IN XS, OR FOR X IN XS AS I'); as = name(r[1], 'AS WANTS A NAME'); rest(r.slice(2)); }
           const s = add({ k: 'for', v, e, as, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'FOR', line }); continue;
         }
-        if (kw('while')) { two('WHILE'); const { e, rest: r } = ex(tk.slice(1)); rest(r); const s = add({ k: 'while', e, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'WHILE', line }); continue; }
-        if (kw('break') || kw('continue')) { two(w.v.toUpperCase()); rest(tk.slice(1)); if (!inLoop()) throw spErr(line, w.v.toUpperCase() + ' OUTSIDE A LOOP'); add({ k: w.v }); continue; }
+        if (kw('while')) { const { e, rest: r } = ex(tk.slice(1)); rest(r); const s = add({ k: 'while', e, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'WHILE', line }); continue; }
+        if (kw('break') || kw('continue')) { rest(tk.slice(1)); if (!inLoop()) throw spErr(line, w.v.toUpperCase() + ' OUTSIDE A LOOP'); add({ k: w.v }); continue; }
         if (kw('if')) {
           const { e, rest: r } = ex(tk.slice(1)); rest(r);
           const s = add({ k: 'if', e, yes: [], no: [] }); stack.push({ body: s.yes, kind: 'if', node: s, what: 'IF', line }); continue;
         }
         if (kw('def')) {
-          two('DEF'); if (stack.length > 1) throw spErr(line, 'A FUNCTION IS MADE AT THE TOP, NOT INSIDE ANOTHER BLOCK');
+          if (stack.length > 1) throw spErr(line, 'A FUNCTION IS MADE AT THE TOP, NOT INSIDE ANOTHER BLOCK');
           const f = name(tk[1], 'DEF WANTS A NAME'); if (defs[f]) throw spErr(line, f.toUpperCase() + ' IS MADE TWICE');
           if (!tk[2] || tk[2].v !== '(') throw spErr(line, 'DEF F(A, B)');
           /** @type {string[]} */ const ps = []; let i = 3;
@@ -316,11 +309,11 @@
           if (!tk[i]) throw spErr(line, 'DEF F(A, B)'); rest(tk.slice(i + 1));
           const d = { k: 'def', f, ps, body: [], line }; defs[f] = d; stack.push({ body: d.body, kind: 'def', what: 'DEF', line }); continue;
         }
-        if (kw('return')) { two('RETURN'); if (!inDef()) throw spErr(line, 'RETURN OUTSIDE A FUNCTION'); if (tk.length === 1) { add({ k: 'return', e: null }); continue; } const { e, rest: r } = ex(tk.slice(1)); rest(r); add({ k: 'return', e }); continue; }
-        if (kw('use')) { two('USE'); if (stack.length > 1) throw spErr(line, 'USE GOES AT THE TOP'); if (!tk[1] || tk[1].t !== 'str' || !/^[a-z0-9-]{1,32}$/.test(tk[1].v)) throw spErr(line, 'USE "A-LIBRARY"'); rest(tk.slice(2)); if (!uses.includes(tk[1].v)) uses.push(tk[1].v); continue; }
+        if (kw('return')) { if (!inDef()) throw spErr(line, 'RETURN OUTSIDE A FUNCTION'); if (tk.length === 1) { add({ k: 'return', e: null }); continue; } const { e, rest: r } = ex(tk.slice(1)); rest(r); add({ k: 'return', e }); continue; }
+        if (kw('use')) { if (stack.length > 1) throw spErr(line, 'USE GOES AT THE TOP'); if (!tk[1] || tk[1].t !== 'str' || !/^[a-z0-9-]{1,32}$/.test(tk[1].v)) throw spErr(line, 'USE "A-LIBRARY"'); rest(tk.slice(2)); if (!uses.includes(tk[1].v)) uses.push(tk[1].v); continue; }
         if (kw('say') || kw('fail')) { const { e, rest: r } = ex(tk.slice(1)); rest(r); add({ k: w.v, e }); continue; }
         // a function called on a line of its own: f(1, 2)
-        if (w.t === 'id' && !w.v.includes('.') && !KEYWORDS.has(w.v) && tk[1] && tk[1].v === '(') { two('A CALL'); const { e, rest: r } = ex(tk); rest(r); add({ k: 'expr', e }); continue; }
+        if (w.t === 'id' && !w.v.includes('.') && !KEYWORDS.has(w.v) && tk[1] && tk[1].v === '(') { const { e, rest: r } = ex(tk); rest(r); add({ k: 'expr', e }); continue; }
         if (w.t === 'id' && (w.v.split('.')[0] === 'song' || w.v.split('.')[0] === 'here') && tk[1] && (tk[1].v === '=' || tk[1].v === '[' || tk[1].t === 'dot') && tk.some(t => t.t === 'op' && t.v === '=')) throw spErr(line, 'THE SONG CHANGES BY ITS COMMANDS, NOT BY =');
         // an assignment: x = 1; x[i] = 1; x.a.b = 1; x[i].a = 1 (a name, then its parts, then =)
         if (w.t === 'id' && !KEYWORDS.has(w.v.split('.')[0])) {
@@ -329,7 +322,6 @@
           if (eq === 1 && parts.length === 1) { const { e, rest: r } = ex(tk.slice(2)); rest(r); add({ k: 'set', n: w.v, e }); continue; }
           if (eq > 0 && (parts.length > 1 ? tk[1].v === '=' || tk[1].v === '[' || tk[1].t === 'dot' : tk[1].v === '[' || tk[1].t === 'dot')) {
             if (parts[0] === 'song') throw spErr(line, 'THE SONG CHANGES BY ITS COMMANDS, NOT BY =');
-            two('SETTING A PART');
             const lhs = ex(tk.slice(0, eq)); rest(lhs.rest);
             if (lhs.e.k !== 'get') throw spErr(line, 'WHAT IS SET?');
             const { e, rest: r } = ex(tk.slice(eq + 1)); rest(r); add({ k: 'put', a: lhs.e.a, path: lhs.e.path, e }); continue;
@@ -343,15 +335,17 @@
             const nm = r[0].v; if (BAD_KEYS.has(nm)) throw spErr(line, 'NO ARGUMENT ' + nm);
             const { e, rest: rr } = ex(r.slice(2)); args[nm] = e; r = rr;
           }
+          const problem = inspect?.(w.v, Object.keys(args));
+          if (problem) throw spErr(line, problem);
           add({ k: 'cmd', id: w.v, args }); continue;
         }
         throw spErr(line, 'WHAT IS ' + String(w.v).toUpperCase() + '?');
       }
       if (raw) throw spErr(raw.line, raw.word.toUpperCase() + ' WITHOUT END');
       if (stack.length > 1) { const s = stack[stack.length - 1]; throw spErr(s.line, s.what + ' WITHOUT END'); }
-    } catch (e) { const x = /** @type {any} */ (e); return { ok: false, error: x.message, line: x.line || 0, version }; }
+    } catch (e) { const x = /** @type {any} */ (e); return { ok: false, error: explain(src, x.line, x.message), line: x.line || 0 }; }
     check(root, defs);
-    return { ok: true, prog: root, defs, uses, version };
+    return { ok: true, prog: root, defs, uses };
   }
 
   // ---------------------------------------------------------------- the IR: the parse, checked and typed
@@ -457,6 +451,7 @@
   /** @type {Record<string, any>} */
   const H = {
     U, part, copy, show, cap, NUMS, MORE, err: spErr,
+    fail: (/** @type {number} */ line, /** @type {string} */ message) => Object.assign(spErr(line, message), { explicit: true }),
     nn: (/** @type {number} */ L, /** @type {string} */ n) => { throw spErr(L, 'NO NAME ' + n.toUpperCase()); },
     too: (/** @type {any} */ R, /** @type {number} */ L) => spErr(L, 'MORE THAN ' + R.m + ' STEPS'),
     neg: (/** @type {number} */ L, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, 'MINUS WANTS A NUMBER'); return -a; },
@@ -508,7 +503,13 @@
     // (an error of JavaScript's own, not SPL's, is given the line the run was at)
     wrap: (/** @type {any} */ R, /** @type {any} */ er, /** @type {string} */ lib, /** @type {number} */ L) => { if (er && typeof er === 'object' && !er.line) er.line = R.l; if (er && !er.lib) { er.message = er.message + ' (IN ' + lib.toUpperCase() + ', LINE ' + er.line + ')'; er.lib = 1; er.line = L; } return er; },
     // a command: there, and not past the bound, before its arguments; then checked, run, and what it said
-    cmd0: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ id) => { if (!R.h.has(id)) throw spErr(L, 'NO COMMAND ' + id); if (++R.c > MAX_CMDS) throw spErr(L, 'MORE THAN ' + MAX_CMDS + ' COMMANDS'); },
+    cmd0: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ id) => {
+      if (!R.h.has(id)) {
+        const hint = R.h.suggest?.(id);
+        throw spErr(L, 'NO COMMAND ' + id + (hint ? '. Did you mean ' + hint + '?' : ''));
+      }
+      if (++R.c > MAX_CMDS) throw spErr(L, 'MORE THAN ' + MAX_CMDS + ' COMMANDS');
+    },
     cmd1: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ id, /** @type {Record<string, any>} */ a) => {
       const h = R.h, bad = h.check(id, a); if (bad.length) throw spErr(L, bad[0].toUpperCase());
       const done = (/** @type {any} */ r) => {
@@ -595,7 +596,7 @@
             + (ks.length ? '$o' + id + ' = at(' + L + ', $o' + id + ', $p' + id + '); ' : '') + '$o' + id + '[place(' + L + ', $o' + id + ', $k' + id + ')] = ' + E() + '; }';
         }
         case 'say': return step + ' say(R, ' + E() + ');';
-        case 'fail': return step + ' throw err(' + L + ', show(' + E() + '));';
+        case 'fail': return step + ' throw H.fail(' + L + ', show(' + E() + '));';
         case 'expr': return step + ' ' + E() + ';';
         case 'break': return step + ' break;';
         case 'continue': return step + ' continue;';
@@ -721,7 +722,7 @@
           });
         }
         case 'say': return then(E, (v, x) => { H.say(R, x); });
-        case 'fail': return then(E, (v, x) => { throw spErr(L, show(x)); });
+        case 'fail': return then(E, (v, x) => { throw H.fail(L, show(x)); });
         case 'expr': return then(E, () => undefined);
         case 'if': {
           const Y = closures(s.yes, X), N = closures(s.no, X);
@@ -812,7 +813,9 @@
     } catch (e) {
       const x = /** @type {any} */ (e); if (sess) sess.rng = RNG.s;
       if (x instanceof RangeError) return { ok: false, error: 'CALLS TOO DEEP', line: R.l, out, cmds: R.c, steps: R.s };
-      return { ok: false, error: x.message, line: x.line || R.l, out, cmds: R.c, steps: R.s };
+      const line = x.line || R.l;
+      const error = x.explicit ? x.message : explain(src, line, x.message, Object.keys(defs), sess ? [...sess.vars.keys()] : []);
+      return { ok: false, error, line, out, cmds: R.c, steps: R.s };
     }
     if (sess) sess.rng = RNG.s;
     return { ok: true, out, cmds: R.c, steps: R.s };
@@ -848,5 +851,133 @@
     return k;
   }
 
-  window.S88Spl = { VERSION, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  // Editing an unfinished program must not run it or require a closing END.
+  // Use the reader's own tokens so strings and comments cannot declare names.
+  /** @param {string} above complete lines before the caret */
+  function scope(above) {
+    /** @returns {SplScope} */
+    const root = () => ({ block: '', names: [], funcs: [], imports: [], knobs: [], words: [], local: false });
+    let s = root();
+    /** @type {{kind:string, outer:SplScope}[]} */ const stack = [];
+    for (const line of above.split('\n')) {
+      let t;
+      try { t = tokens(line, 0); } catch { continue; }
+      if (!t.length || t[0].t !== 'id') continue;
+      const w = t[0].v, name = t[1]?.t === 'id' ? t[1].v : '';
+      if (w === 'end' && t.length === 1) { s = stack.pop()?.outer || s; continue; }
+      if (!s.block && BLOCKS[w] && (name || t[1]?.t === 'str')) {
+        stack.push({ kind: w, outer: s });
+        s = root(); s.block = w;
+        const vocab = BLOCKS[w].vocabulary?.(t[2]?.v === 'makes');
+        if (vocab) { s.names.push(...vocab.names); s.funcs.push(...vocab.funcs); s.words.push(...vocab.words); }
+        continue;
+      }
+      if (w === 'use' && !s.block && t[1]?.t === 'str') s.imports.push(t[1].v);
+      if (s.block && w.toLowerCase() === 'knob') {
+        const knob = s.block === 'mangle' ? String(t[1]?.v || '').toUpperCase().slice(0, 10) : name;
+        if (/^[a-z_]\w*$/i.test(knob)) { s.knobs.push(knob); s.names.push(knob); }
+        continue;
+      }
+      if (s.block === 'mangle') {
+        if (t[1]?.v === '=') s.names.push(w);
+        continue;
+      }
+      if (w === 'def' && name) {
+        s.funcs.push(name);
+        stack.push({ kind: w, outer: s });
+        s = { ...s, local: true, knobs: [], names: t.slice(2).filter(x => x.t === 'id').map(x => x.v) };
+      } else if (w === 'if' || w === 'repeat' || w === 'for' || w === 'while') {
+        stack.push({ kind: w, outer: s });
+        s = { ...s, names: s.names.slice() };
+        if (w === 'for' && name) s.names.push(name);
+        if (t[t.length - 2]?.v === 'as' && t[t.length - 1].t === 'id') s.names.push(t[t.length - 1].v);
+      } else if (w === 'else' && stack[stack.length - 1]?.kind === 'if') {
+        s.names = stack[stack.length - 1].outer.names.slice();
+      } else if (name && (w === 'let' || (s.block === 'effect' && /^(state|line)$/i.test(w)))) s.names.push(name);
+    }
+    if (!s.block) {
+      s.funcs.push(...FUNCS);
+      s.words.push(...KEYWORDS, ...Object.keys(BLOCKS));
+    }
+    return s;
+  }
+
+  /** @param {string} line */
+  function nextIndent(line) {
+    const pad = /^\s*/.exec(line)?.[0] || '';
+    const word = /^\s*([a-z]+)\b/.exec(line)?.[1] || '';
+    return pad + (BLOCKS[word] || /^(repeat|if|else|for|while|def)$/.test(word) ? '  ' : '');
+  }
+
+  // Suggest only an unambiguous single insertion, deletion, substitution or
+  // adjacent swap. Preserve the spelling of the declaration in the hint.
+  /** @param {string} name @param {string[]} pool */
+  function nearby(name, pool) {
+    const a = name.toLowerCase();
+    if (a.length < 3) return '';
+    const matches = [];
+    for (const candidate of new Set(pool)) {
+      const b = candidate.toLowerCase();
+      if (a === b) return candidate;
+      if (Math.abs(a.length - b.length) > 1) continue;
+      let i = 0;
+      while (i < a.length && a[i] === b[i]) ++i;
+      const replace = a.slice(i + 1) === b.slice(i + 1);
+      const swap = a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+      const drop = a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+      if (a.length === b.length ? replace || swap : drop) matches.push(candidate);
+    }
+    return matches.length === 1 ? matches[0] : '';
+  }
+
+  /** @param {string} src @param {number} line @param {string} message @param {string[]} [funcs] @param {string[]} [names] */
+  function explain(src, line, message, funcs = [], names = []) {
+    const m = /^NO (NAME|FUNCTION) (?:CALLED )?(\w+)(?::|$)/.exec(message);
+    if (!m || !line) return message;
+    const s = scope(src.split('\n').slice(0, line - 1).join('\n'));
+    const hint = nearby(m[2], m[1] === 'FUNCTION' ? s.funcs.concat(funcs) : s.names.concat(s.local ? [] : names));
+    return hint ? 'NO ' + m[1] + ' ' + m[2] + '. Did you mean ' + hint + '?' : message;
+  }
+
+  // Read a literal transition without running the script. Shared by the live
+  // diagram and factory compiler. General SPL expressions still run normally.
+  /** @param {ReturnType<S88SplApi['parse']>} p */
+  function transition(p) {
+    if (!p.ok || p.prog?.length !== 1 || p.uses?.length || Object.keys(p.defs || {}).length) return null;
+    const cmd = p.prog[0], a = cmd.args;
+    if (cmd.id !== 'section.transition' || !a?.k?.here || a.k.path.join('.') !== 'section' ||
+        a.mode?.k !== 'lit' || typeof a.mode.v !== 'string' || a.steps?.k !== 'list' || Object.keys(a).length !== 3) return null;
+    const steps = [];
+    for (const item of a.steps.items) {
+      if (item.k !== 'map' || item.kv.length !== 2) return null;
+      const fields = Object.fromEntries(item.kv);
+      if (fields.op?.k !== 'lit' || fields.parts?.k !== 'lit') return null;
+      steps.push({ op: fields.op.v, parts: fields.parts.v });
+    }
+    return {mode: a.mode.v, steps};
+  }
+
+  // Only leading comment lines describe the file. A comment on a function
+  // or a pasted example further down never changes the program's identity.
+  /** @type {S88SplApi['metadata']} */
+  function metadata(src, fail) {
+    /** @type {SplMetadata} */
+    const info = {};
+    const limits = { title:40, icon:48, about:180, author:48, pad:80, gallery:24 };
+    for (let start=0; start<src.length;) {
+      const end = src.indexOf('\n',start);
+      const line = src.slice(start,end<0 ? src.length : end).replace(/\r$/,'');
+      start = end<0 ? src.length : end+1;
+      if (!/^\s*(#|$)/.test(line)) break;
+      const match = /^\s*#\s*@(title|icon|about|author|pad|gallery)\b(.*)$/.exec(line);
+      if (!match) continue;
+      const key = /** @type {keyof SplMetadata} */ (match[1]), value = match[2].trim();
+      if (info[key] !== undefined) fail?.('Duplicate @'+key);
+      else if (!value || value.length > limits[key]) fail?.('@'+key+' needs 1 to '+limits[key]+' characters');
+      else info[key] = value;
+    }
+    return info;
+  }
+
+  window.S88Spl = { scope, nextIndent, nearby, metadata, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
 })();

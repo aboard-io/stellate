@@ -108,6 +108,21 @@ int coverage(const TypeFont &f, const TypeGlyph &g, int x, int y) {  // 0..255, 
   unsigned char b = f.bytes[g.off + unsigned(y * ((g.w + 1) / 2) + x / 2)];
   return ((x & 1) ? (b & 15) : (b >> 4)) * 17;
 }
+// At small sizes a stroke can fall entirely between samples. Integrate the
+// glyph over this screen pixel, including clear space outside its bounds.
+// Both grids use sixteenths of a screen pixel times the font's cap height.
+int areaCoverage(const TypeFont &f, const TypeGlyph &g, int x, int y, int size) {
+  const int cell = 16 * size, span = 16 * f.cap;
+  int sum = 0;
+  for (int j = std::max(0, y) / cell; j < g.h && j * cell < y + span; ++j) {
+    const int dy = std::min(y + span, (j + 1) * cell) - std::max(y, j * cell);
+    for (int i = std::max(0, x) / cell; i < g.w && i * cell < x + span; ++i) {
+      const int dx = std::min(x + span, (i + 1) * cell) - std::max(x, i * cell);
+      sum += coverage(f, g, i, j) * dx * dy;
+    }
+  }
+  return (sum + span * span / 2) / (span * span);
+}
 // The text's width in 1/16 px at size (the cap height in px)
 int widthOf(int font, const std::string &s, int size) {
   if (font == 3) return int(s.size()) * 6 * 16 * size / 7;
@@ -117,7 +132,7 @@ int widthOf(int font, const std::string &s, int size) {
   return w;
 }
 // Draws one line of text into m: its baseline at y (px), its left at x16 (1/16 px), cap height `size` px. A pixel's
-// coverage is the glyph's, bilinear between its pixels (scaled up or down to the size). bob: each letter's lift.
+// coverage uses area sampling below half size and bilinear filtering otherwise. bob: each letter's lift.
 void text(Mask &m, int font, const std::string &s, int x16, int y, int size, int bobPhase, int bobAmp) {
   int i = 0;
   for (char ch : s) {
@@ -153,8 +168,10 @@ void text(Mask &m, int font, const std::string &s, int x16, int y, int size, int
         int sx = (xx * 2 + 1) * sc / 2 - 128, sy = (yy * 2 + 1) * sc / 2 - 128;  // 8.8, the source pixel's centre
         int ix = sx >> 8, iy = sy >> 8, fx = sx & 255, fy = sy & 255;
         int v;
-        if (sc > 512) {  // shrunk to under half: the average of the 2x2 about it
-          v = (coverage(f, g, ix, iy) + coverage(f, g, ix + 1, iy) + coverage(f, g, ix, iy + 1) + coverage(f, g, ix + 1, iy + 1)) / 4;
+        if (sc > 512) {
+          const int left = (X * 16 - x16) * f.cap - g.left * size * 16;
+          const int top = (Y - y - bob) * f.cap * 16 - g.top * size * 16;
+          v = areaCoverage(f, g, left, top, size);
         } else {
           int a = coverage(f, g, ix, iy), b = coverage(f, g, ix + 1, iy), cc = coverage(f, g, ix, iy + 1), d = coverage(f, g, ix + 1, iy + 1);
           v = ((a * (256 - fx) + b * fx) * (256 - fy) + (cc * (256 - fx) + d * fx) * fy) >> 16;

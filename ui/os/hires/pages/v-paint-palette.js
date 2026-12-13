@@ -17,11 +17,14 @@ const hex = (/** @type {number} */ v) => (v | 0).toString(16).toUpperCase().padS
 let t0 = -1;
 /** @type {number[] | null} */ let turned = null;
 PT.palShown = c => {
-  if (!PT.cycleUi().preview) { t0 = -1; turned = null; return c.pal; }
+  const u = PT.ui(), o = PT.cycleUi(), ramp = u.panel === 'PALETTE' && Math.abs(u.fg - u.bg) >= 2 ? o.ramp : 0;
+  if (!ramp && !o.preview) { t0 = -1; turned = null; return c.pal; }
   const now = K.now(); if (t0 < 0) t0 = now;
-  if (!c.cycle || !c.cycle.length) return c.pal;
+  const base = ramp ? PT.spread(c.pal, u.fg, u.bg) : c.pal;
+  const cycles = ramp === 2 ? (c.cycle || []).concat(PT.rampCycle(u.fg, u.bg)) : c.cycle;
+  const animate = ramp !== 1 && cycles && cycles.length;
   const fps = vid.of(M.song).fps || 30, t = Math.floor((now - t0) * fps / 1000);
-  const p = PT.cycleAt(c.pal, c.cycle, t, fps, Math.round((M.song.bpm || 120) * 100)), q = turned;
+  const p = animate ? PT.cycleAt(base, cycles, t, fps, Math.round((M.song.bpm || 120) * 100)) : base, q = turned;
   if (q && q.length === p.length && p.every((v, k) => v === q[k])) return q;
   return (turned = p);
 };
@@ -90,12 +93,14 @@ V.paintPanels.PALETTE = (x, y, w, h) => {
   ['RED', 'GREEN', 'BLUE'].forEach((name, k) => bar('paint.pl.g' + k, 'paint.gun', { gun: k }, k === 1 ? rx : x, y + (k === 2 ? 22 : 0), k === 1 ? rw : hw, 18, { label: name, col: GUN[k] }));
   G.frame(rx, y + 22, 18, 18, 'black'); G.fill(rx + 1, y + 23, 16, 16, V.hex12(pal[u.fg] | 0));
   K.label('paint.pl.c', rx + 24, y + 31, rw - 24, 'COLOUR ' + u.fg + '  #' + hex(pal[u.fg]), 'ink', 'small');
-  const fb = { from: u.fg, to: u.bg };
-  K.seg('paint.pl.do', x, y + 48, w, 20, { items: [{ cmd: 'paint.spread', args: fb, label: 'SPREAD' }, { cmd: 'paint.copyColour', args: fb, label: 'COPY' }, { cmd: 'paint.swap', args: { a: u.fg, b: u.bg }, label: 'SWAP' }], font: 'small' });
-  K.label('paint.pl.run', x, y + 83, 112, 'COLOURS ' + Math.min(u.fg, u.bg) + ' TO ' + Math.max(u.fg, u.bg), 'g5', 'small');
-  strip(pal, u.fg, u.bg, x + 116, y + 76, w - 116, 14);
-  K.label('paint.pl.rl', x, y + 109, 64, 'READY-MADE', 'ink', 'small');
-  K.seg('paint.pl.ready', x + 66, y + 100, w - 66, 18, { items: PT.READY.map((name, i) => ({ cmd: 'paint.palette', args: { value: i }, label: name })), col: 'amber', ink: 'black', font: 'small' });
+  const mode = PT.cycleUi().ramp || 0, fb = { from: u.fg, to: u.bg }, c = picture();
+  const shown = PT.palShown(c || { pal });
+  K.seg('paint.pl.try', x, y + 46, w, 18, { items: ['ORIGINAL', 'TRY RAMP', 'TRY CYCLE'].map((label, value) => ({ cmd: 'paint.rampPreview', args: { value }, label })), font: 'small' });
+  K.seg('paint.pl.do', x, y + 92, w, 18, { items: [{ cmd: 'paint.spread', args: { ...fb, cycle: mode === 2 ? 1 : 0 }, label: mode === 2 ? 'KEEP BOTH' : mode ? 'KEEP RAMP' : 'SPREAD' }, { cmd: 'paint.copyColour', args: fb, label: 'COPY' }, { cmd: 'paint.swap', args: { a: u.fg, b: u.bg }, label: 'SWAP' }], font: 'small' });
+  K.label('paint.pl.run', x, y + 78, 112, 'COLOURS ' + Math.min(u.fg, u.bg) + ' TO ' + Math.max(u.fg, u.bg), 'g5', 'small');
+  strip(shown, u.fg, u.bg, x + 116, y + 71, w - 116, 14);
+  K.label('paint.pl.rl', x, y + 126, 64, 'READY-MADE', 'ink', 'small');
+  K.seg('paint.pl.ready', x + 66, y + 117, w - 66, 18, { items: PT.READY.map((name, i) => ({ cmd: 'paint.palette', args: { value: i }, label: name })), col: 'amber', ink: 'black', font: 'small' });
 };
 // ======================================================================= CYCLE
 // The picture's cycles (up to four; the one shown lit), + CYCLE, - CYCLE, PREVIEW; then the one shown: its run of

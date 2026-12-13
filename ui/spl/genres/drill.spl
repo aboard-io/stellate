@@ -1,4 +1,3 @@
-spl 2
 # DRILL, a family of its own: 142 BPM, straight, 4/4, in F# HAR.
 # Run from an empty machine: node tools/genres.js drill
 use "genres"

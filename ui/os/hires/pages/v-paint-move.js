@@ -26,8 +26,7 @@ const cut = (a, b, box) => {
 };
 /** @type {PaintOverlay & { drawn: number }} */
 const preview = { key: 'MOVE', drawn: 0,
-  // (shown while the MOVE panel is open; PLAY stops when it is closed)
-  on: () => { const open = PT.ui().panel === 'MOVE'; if (!open) MV.playing = false; return open; },
+  on: () => PT.ui().panel === 'MOVE' && !MV.playing,
   draw: v => {
     const st = MV.get(), P = MV.poses(MV.moveOf(st), st.to), br = PT.brush(), o = { eye: st.eye }, last = P.length - 1;
     const corners = [[-br.ox, -br.oy], [br.w - br.ox, -br.oy], [br.w - br.ox, br.h - br.oy], [-br.ox, br.h - br.oy]];
@@ -57,19 +56,6 @@ const preview = { key: 'MOVE', drawn: 0,
     preview.drawn = n;
   } };
 V.paintOverlays.push(preview);
-// ======================================================================= PLAY
-// the frame shown is the one PLAY is on: the time since it started at the video's frame rate (30 or 25), round the
-// picture's frames
-/** @type {number | null} */ let t0 = null;
-function play() {
-  const u = PT.ui(), n = PT.frames(M.song, u.slot);
-  if (MV.playing && n < 2) MV.playing = false;
-  if (!MV.playing) { t0 = null; return; }
-  const fps = vid.of(M.song).fps || 30, now = K.now();
-  if (t0 == null) t0 = now - (u.frame | 0) * 1000 / fps;
-  u.frame = Math.floor((now - t0) * fps / 1000) % n;
-}
-V.paintMovePlay = play; // (LO-RES's MOVE rows turn it too)
 // ======================================================================= the panel
 // a number's value as the bar shows it: TRAILS 64 is ALL, a RAMP below 2 is OFF, the STEPS with their time on the TV
 /** @type {Record<string, (v: number) => string>} */
@@ -78,7 +64,6 @@ const EASE = [{ label: 'EVEN', tip: 'The steps evenly spaced' }, { label: 'IN', 
 const WAY = [{ label: 'FROM HERE', tip: 'The move starts at HERE' }, { label: 'TO HERE', tip: 'The move backwards, landing at HERE' }];
 const ROWS = [['x', 'y'], ['dx', 'dy'], ['dz', 'eye'], ['ax', 'ay'], ['az', 'n'], ['trails', 'hold'], ['ramp']];
 V.paintPanels.MOVE = (x, y, w, h) => {
-  play();
   const st = MV.get(), pre = MV.pre(), pitch = Math.max(12, Math.min(17, Math.floor((h + 3) / 11))), rh = pitch - 3;
   const half = K.cols(x, w, ['1fr', '1fr'], 4), four = K.cols(x, w, ['1fr', '1fr', '1fr', '1fr'], 2);
   let yy = y;

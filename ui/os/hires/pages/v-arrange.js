@@ -61,15 +61,15 @@ function draw(r) {
   const c0 = V.header(r, perf ? 'PERFORM' : 'ARRANGE', perf ? 'pPerform' : 'pSong'), c = { x: c0.x, y: c0.y, w: c0.w - SIDE, h: c0.h };
   const hy = r.y + 4, at = U.arrange.at = clamp(U.arrange.at | 0, 0, Math.max(0, s.sections.length - 1)), A = { k: at };
   if (!perf) {
-    K.button('song.add', r.x + 150, hy, 86, 18, { cmd: 'section.add', primary: true });
-    K.button('song.ghost', r.x + 240, hy, 26, 18, { cmd: 'section.ghost', args: A, label: '' });
-    K.button('song.unlink', r.x + 270, hy, 74, 18, { cmd: 'section.unlink', args: A });
-    K.button('song.del', r.x + 348, hy, 26, 18, { cmd: 'section.remove', args: A, label: '' });
+    K.button('song.add', r.x + 150, hy, 96, 18, { cmd: 'section.add', primary: true });
+    K.button('song.ghost', r.x + 250, hy, 74, 18, { cmd: 'section.ghost', args: A });
+    K.button('song.copy', r.x + 328, hy, 100, 18, { cmd: 'section.copy', args: A, label: 'COPY SCENE' });
+    K.button('song.unlink', r.x + 432, hy, 74, 18, { cmd: 'section.unlink', args: A });
+    K.button('song.del', r.x + 510, hy, 26, 18, { cmd: 'section.remove', args: A, label: '' });
     // the chosen section's length, to type (or drag its grip in the SCENES row)
-    if (s.sections[at]) K.field('song.bars', r.x + 378, hy, 70, 18, { cmd: 'section.bars', args: { k: at, bars: (s.sections[at] || {}).bars || 1 }, get: () => (s.sections[at] || {}).bars || 1, set: v => C.exec('section.bars', { k: at, bars: v }), min: 1, max: 256, step: 1, def: 4, fmt: v => v + (v === 1 ? ' BAR' : ' BARS'), tip: 'Length of the chosen section, in bars' });
-    K.label('song.len', r.x + 714, hy + 9, r.w - 126 - 714 - 6, E.songBars(s) + ' BARS', 'g11', 'small');
+    if (s.sections[at]) K.field('song.bars', r.x + 540, hy, 70, 18, { cmd: 'section.bars', args: { k: at, bars: (s.sections[at] || {}).bars || 1 }, get: () => (s.sections[at] || {}).bars || 1, set: v => C.exec('section.bars', { k: at, bars: v }), min: 1, max: 256, step: 1, def: 4, fmt: v => v + (v === 1 ? ' BAR' : ' BARS'), tip: 'Length of the chosen section, in bars' });
   } else V.PERF_SETS.forEach((/** @type {unknown} */ st, /** @type {number} */ v) => K.button('pf.set.' + v, r.x + 150 + v * 56, hy, 54, 18, { cmd: 'perform.set', args: { v }, col: 'amber', ink: 'ink', font: 'small' }));
-  const zx = perf ? 382 : 456;
+  const zx = perf ? 382 : 618;
   K.button('song.zoomout', r.x + zx, hy, 22, 18, { cmd: 'arrange.zoom', args: { d: -1 } });
   K.button('song.zoomin', r.x + zx + 24, hy, 22, 18, { cmd: 'arrange.zoom', args: { d: 1 } });
   K.button('song.follow', r.x + zx + 52, hy, 26, 18, { cmd: 'arrange.follow', label: '' });
@@ -111,6 +111,7 @@ function draw(r) {
   K.menuButton('song.scmenu', c.x + 10, sy + 6, 84, 18, { cmd: 'menu.scenes', font: 'small', label: 'SCENES', iconSize: 12, menuW: 200, items: () => sceneItems('scene.launch') });
   K.menuButton('song.sctosong', c.x + 98, sy + 6, 40, 18, { cmd: 'menu.toSong', font: 'small', icon: null, menuW: 200, items: () => sceneItems('section.append') });
   K.button('song.scadd', c.x + 142, sy + 6, 22, 18, { cmd: 'scene.capture', label: '', primary: true });
+  const uses=E.sceneSections(s,at);
   G.clip(gx, sy, gw, sh);
   s.sections.forEach((x, k) => {
     const sc = /** @type {Partial<Scene>} */ (E.sceneOf(s, k) || {}), xx = bx(starts[k]) + 1, ww = x.bars * (x.repeat || 1) * bw - 2, ghost = E.isGhost(s, k), sel = k === at, col = sc.color && G.C[sc.color] ? sc.color : 'select';
@@ -118,6 +119,7 @@ function draw(r) {
     if (ghost) { G.fill(xx, sy + 2, ww, sh - 4, 'g2'); G.frame(xx, sy + 2, ww, sh - 4, col); G.frame(xx + 1, sy + 3, ww - 2, sh - 6, col); }
     else { G.fill(xx, sy + 2, ww, sh - 4, col); G.fill(xx, sy + 2, ww, 1, 'white'); G.frame(xx, sy + 2, ww, sh - 4, 'black'); }
     if (sel) G.frame(xx - 1, sy + 1, ww + 2, sh - 2, 'white');
+    if (uses.length>1 && x.scene===s.sections[at].scene) G.fill(xx,sy+sh-4,ww,2,'amber');
     // the grip on its right edge: drag it to make the section longer or shorter (raised, three dots, its own colour)
     const gx2 = xx + ww - 5, gc = ghost ? col : col + 'd';
     G.fill(gx2, sy + 5, 4, sh - 10, ghost ? 'g3' : col); G.fill(gx2, sy + 5, 4, 1, ghost ? col : col + 'l'); G.fill(gx2, sy + 5, 1, sh - 10, ghost ? col : col + 'l'); G.fill(gx2 + 3, sy + 5, 1, sh - 10, 'black'); G.fill(gx2, sy + sh - 6, 4, 1, 'black');
@@ -127,11 +129,19 @@ function draw(r) {
       G.fill(lx, sy + 8, lw2, 14, 'ink'); G.frame(lx, sy + 8, lw2, 14, 'white'); K.label('song.bars.live', lx + 4, sy + 15, lw2 - 6, lab, 'white', 'small');
     }
     const vx = Math.max(xx, gx), vw = Math.min(xx + ww, gx + gw) - vx;
-    if (vw > 14) K.elide('song.sn' + k, vx + 4, sy + 15, vw - 10, (ghost ? '◦ ' : '') + sc.name, ghost ? 'white' : 'ink', 'small');
+    if (vw > 14) {
+      const name=sc.name || '', number=String(k+1), ink=ghost?'white':'ink';
+      const room=vw-10, title=number+'  '+name;
+      if (G.tw(title,'small')<=room) K.label('song.sn'+k,vx+4,sy+15,room,title,ink,'small');
+      else {
+        K.elide('song.index'+k,vx+4,sy+9,room,number,ink,'small');
+        K.elide('song.sn'+k,vx+4,sy+20,room,name,ink,'small');
+      }
+    }
   });
   G.unclip();
   const secAt = (/** @type {number} */ mx) => { const b = (mx - gx) / bw + b0; for (let k = 0; k < s.sections.length; ++k) if (b >= starts[k] && b < starts[k] + s.sections[k].bars * (s.sections[k].repeat || 1)) return k; return -1; };
-  const secMenu = (/** @type {number} */ k, /** @type {number} */ mx, /** @type {number} */ my) => { const i = E.sceneIndex(s, s.sections[k].scene), items = [{ cmd: 'section.launch', args: { k } }, { cmd: 'scene.rename', args: { i } }, { cmd: 'scene.color', args: { i } }, { cmd: 'section.ghost', args: { k } }, { cmd: 'section.unlink', args: { k } }, { cmd: 'section.remove', args: { k } }, { cmd: 'scene.delete', args: { i } }];
+  const secMenu = (/** @type {number} */ k, /** @type {number} */ mx, /** @type {number} */ my) => { const i = E.sceneIndex(s, s.sections[k].scene), items = [{ cmd: 'section.launch', args: { k } }, { cmd: 'scene.rename', args: { i } }, { cmd: 'scene.color', args: { i } }, { cmd: 'section.ghost', args: { k } }, { cmd: 'section.copy', args: { k } }, { cmd: 'section.unlink', args: { k } }, { cmd: 'section.remove', args: { k } }, { cmd: 'scene.delete', args: { i } }];
     C.exec('section.select', { k }); C.exec('menu.section', { open: () => K.openMenu('song.secmenu', mx, my + 4, 200, items.map(it => Object.assign(C.itemOpts(it.cmd, it.args), it)), -1, j => C.exec(items[j].cmd, items[j].args), null, 'menu.section') }); };
   const nearEdge = (/** @type {number} */ mx) => { const b = (mx - gx) / bw + b0; return s.sections.some((x, k) => Math.abs(b - (starts[k] + x.bars * (x.repeat || 1))) * bw < 6); };
   const overEdge = K.mouse.y >= sy && K.mouse.y < sy + sh && K.mouse.x >= gx && K.mouse.x < gx + gw && nearEdge(K.mouse.x);
@@ -161,20 +171,32 @@ function draw(r) {
       const len = Math.min(LB[Math.max(0, M.REMIX_LENGTHS.indexOf(tr.length))] || 1, x.bars * (x.repeat || 1)), x0 = bx(end - len) + 1, w0 = xe - x0;
       G.fill(x0, ty + 2, w0, th - 4, 'amber'); G.frame(x0, ty + 2, w0, th - 4, 'black');
       for (let q = 0; q < Math.min(6, Math.floor(w0 / 8)); ++q) G.fill(xe - 4 - q * 6, ty + 5, 1, th - 10, 'amberd'); // (a ramp into the next section)
-      const ic = window.S88App.txIcon(tr.mode); if (w0 >= 18) G.icon(ic, x0 + 3, ty + 2, 'ink', null, 12);
-      if (w0 > 40) K.elide('song.txn' + k, x0 + 18, ty + th / 2, w0 - 22, tr.mode, 'ink', 'small');
+      const ic = (tr.source && window.S88App.splIcon(tr.source)) || window.S88App.txIcon(tr.mode); if (w0 >= 18) G.icon(ic, x0 + 3, ty + 2, 'ink', null, 12);
+      if (w0 > 40) K.elide('song.txn' + k, x0 + 18, ty + th / 2, w0 - 22, tr.title || tr.mode, 'ink', 'small');
     });
     G.unclip();
     const txAt = (/** @type {number} */ mx) => { const b = (mx - gx) / bw + b0; for (let k = 0; k < s.sections.length; ++k) if (b >= starts[k] && b < starts[k] + s.sections[k].bars * (s.sections[k].repeat || 1)) return k; return -1; };
     const txMenu = (/** @type {number} */ k, /** @type {number} */ mx) => {
       const tr = s.sections[k].transition, items = /** @type {MenuItem[]} */ ([{ sep: true, label: 'INTO THE NEXT SECTION' }, { cmd: 'section.transition', args: { k, mode: '' }, label: 'NONE', icon: 'del' }]
         .concat(M.REMIX_MODES.map((/** @type {string} */ m) => ({ cmd: 'section.transition', args: { k, mode: m }, label: m, icon: window.S88App.txIcon(m), on: !!tr && tr.mode === m }))));
+      if (tr) items.splice(1, 0, { cmd: 'spl.open', args: { name: 'transitions/' + (tr.steps ? 'current' : tr.mode.toLowerCase().replace(/ /g, '-')) }, label: 'EDIT SPL', icon: 'pencil' });
       if (tr) items.push({ sep: true, label: 'OVER THE LAST' }, ...M.REMIX_LENGTHS.map((/** @type {string} */ l, /** @type {number} */ i) => ({ cmd: 'section.txLen', args: { k, value: i }, label: l, icon: null, on: tr.length === l })));
-      const full = items.map(it => it.cmd ? Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it) : it);
-      K.openMenu('song.txmenu', mx, ty + th + 2, 180, full, full.findIndex(it => /** @type {any} */ (it).on && /** @type {any} */ (it).cmd === 'section.transition'), i => { const it = full[i]; if (it && it.cmd) C.exec(it.cmd, it.args); }, 2);
+      const full = items.map(it => it.cmd === 'spl.open' ? { ...it, tip: 'Edit ' + (tr?.title || tr?.mode) + ' in Design' } : it.cmd ? Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it) : it);
+      K.openMenu('song.txmenu', mx, ty + th + 2, 180, full, full.findIndex(it => /** @type {any} */ (it).on && /** @type {any} */ (it).cmd === 'section.transition'), i => {
+        const it = full[i]; if (!it?.cmd) return;
+        if (it.cmd !== 'spl.open') { C.exec(it.cmd, it.args); return; }
+        const edit = () => {
+          C.exec('section.select', { k });
+          C.exec('go.design');
+          C.exec('spl.open', it.args);
+        };
+        if (!U.spl.src.trim()) edit();
+        else K.ask({ title: 'EDIT TRANSITION', icon: 'pencil', text: 'Replace the text currently in Script? Your song will stay as it is until you run the new script.',
+          buttons: [{ label: 'CANCEL', act: () => {} }, { label: 'OPEN', act: edit }] });
+      }, 2);
     };
     K.button('song.autotx', c.x + 2, ty, gx - c.x - 6, th, { cmd: 'section.autoTx', label: 'TRANSITIONS', icon: null, font: 'small', flat: true });
-    K.region(gx, ty, gw, th, { id: 'song.tx', cursor: 'finger', cmds: ['section.transition', 'section.txLen'], tip: 'Transitions: click a section to run one over its last bars into the next',
+    K.region(gx, ty, gw, th, { id: 'song.tx', cursor: 'finger', cmds: ['section.transition', 'section.txLen', 'spl.open', 'section.select', 'go.design'], tip: 'Transitions: click a section to run one over its last bars into the next',
       click: mx => { const k = txAt(/** @type {number} */ (mx)); if (k >= 0) txMenu(k, /** @type {number} */ (mx)); } });
     y += th + 2;
   }
@@ -186,13 +208,75 @@ function draw(r) {
   }
   // ---- the tracks: names (or, in PERFORM, a header and the bars) on the left, never under a cell; the cells derived
   // from the sections' scenes. A PERFORM row opened to all its controls is taller
-  const n = s.tracks.length, scH = perf && V.perfSlides() ? K.SB() + 2 : 0, avail = c.y + c.h - y - 4 - scH, extra = perf && U.perform.open >= 0 && U.perform.open < n ? V.perfRowH(U.perform.open, 0) : 0;
+  const guide = !perf && c.y + c.h - y >= s.tracks.length * 16 + 46 ? 42 : 0;
+  const n = s.tracks.length, scH = perf && V.perfSlides() ? K.SB() + 2 : 0, avail = c.y + c.h - y - 4 - guide - scH, extra = perf && U.perform.open >= 0 && U.perform.open < n ? V.perfRowH(U.perform.open, 0) : 0;
   // the rows share the height left (no gap under eight), up to ROW_MAX a row; the pixels a division leaves over go a
   // pixel each to the first rows, so the last row ends on the page's foot
   const ROW_MAX = 96, room = perf ? avail - extra : avail, rowH = Math.max(perf ? 18 : 16, Math.min(ROW_MAX, Math.floor(room / n)));
   const spare = rowH < ROW_MAX ? Math.max(0, room - rowH * n) : 0, bases = s.tracks.map((t, ti) => rowH + (ti < spare ? 1 : 0));
   const rowHs = s.tracks.map((t, ti) => perf ? V.perfRowH(ti, bases[ti]) : bases[ti]), rowYs = /** @type {number[]} */ ([]); { let yy = y; rowHs.forEach(h => { rowYs.push(yy); yy += h; }); }
   const gridH = rowHs.reduce((a, b) => a + b, 0), rowAt = (/** @type {number} */ my) => { for (let ti = 0; ti < n; ++ti) if (my < rowYs[ti] + rowHs[ti]) return ti; return n - 1; };
+  // Keep the explanation on the clicked cell while the pointer moves through its menu.
+  const item = K.menu?.id === 'song.cellmenu' ? K.menu.opts[0] : null;
+  const cell = item && typeof item !== 'string' ? item.args : null;
+  const overGrid = !K.menu && !K.drag && K.over(gx,y,gw,gridH);
+  const focus = cell ? cell.k : overGrid ? secAt(K.mouse.x) : -1;
+  const track = cell ? cell.t : overGrid ? rowAt(K.mouse.y) : -1;
+  const alone = cell ? !!cell.alone : K.mouse.alt;
+  const trace = !perf && focus >= 0 && s.tracks[track] && s.tracks[track].mode !== 4
+    ? window.S88App.cellScope(s,focus,track,alone) : null;
+  const video = window.S88App.vid;
+  if (guide && video.inUse(s) && !window.S88App.help.tut()) {
+    const top = c.y + c.h - guide, end = E.songBars(s), { CHCOL } = window.S88App.vidParts;
+    K.button('song.picture', c.x + 6, top, labW - 9, guide - 5, { cmd: 'arrange.picture', label: 'PICTURE' });
+    G.clip(gx, top, gw, guide - 4);
+    G.fill(gx, top, gw, guide - 4, 'well');
+    const solo = CHCOL.some((_, i) => video.chan(s, i).solo);
+    CHCOL.forEach((col, i) => {
+      const ch = video.chan(s, i), py = top + i * 9 + 1;
+      if (ch.mute || !ch.fader || (solo && !ch.solo)) return;
+      for (const [a, b] of video.spans(s, i, end)) G.fill(bx(a), py, (b - a) * bw, 7, col);
+      for (const q of video.cues(s)) if (q.ch === i) {
+        const xx = bx(q.bar), w = /^WIPE/.test(q.do) ? (q.beats || 4) * bw / 4 : 2;
+        G.fill(xx, py, 1, 7, 'white');
+        if (/^WIPE/.test(q.do)) G.line(xx, py + (/IN$/.test(q.do) ? 6 : 0), xx + w, py + (/IN$/.test(q.do) ? 0 : 6), 'white', 1);
+      }
+    });
+    if (songPlaying) G.fill(bx(pb), top, 2, guide - 4, 'play');
+    G.unclip();
+    K.region(gx, top, gw, guide - 4, { id: 'song.film', cmd: 'arrange.picture', cursor: 'finger', wheel: vwheel, hwheel,
+      click: mx => C.exec('arrange.picture', { step: Math.floor((b0 + (mx - gx) / bw) * 16) }) });
+  } else if (guide) {
+    const top = c.y + c.h - guide, scene = E.sceneOf(s, at);
+    const linked = uses.filter(i=>i!==at).map(i=>i+1);
+    const where = linked.slice(0,3).join(', ')+(linked.length>3?' +'+(linked.length-3):'');
+    G.fill(c.x + 6, top, c.w - 12, guide - 4, 'g2');
+    const bars = E.songBars(s);
+    K.label('song.len', c.x + 14, top + 11, 150, s.sections.length + (s.sections.length===1?' SECTION   ':' SECTIONS   ') + bars + (bars===1?' BAR':' BARS'), 'amber', 'small');
+    if (trace && !window.S88App.help.tut()) {
+      const tr = s.tracks[track], pat = tr.patterns[trace.pattern];
+      const sections = (/** @type {number[]} */ list) => list.length === 1 ? 'section ' + (list[0]+1)
+        : 'sections ' + list.slice(0,4).map(i=>i+1).join(', ') + (list.length>4 ? ' +'+(list.length-4) : '');
+      K.elide('song.focus', c.x+14, top+28, 150, (focus+1)+'  '+tr.name, 'white', 'small');
+      const map = pat ? pat.name+' plays in '+sections(trace.notes)+'.'+(trace.notes.length>1 ? ' COPY NOTES to edit just section '+(focus+1)+'.' : '')
+        : 'This track rests in section '+(focus+1)+'. Choose a pattern or start with NEW NOTES.';
+      const cue = 'Choosing a pattern or REST changes '+sections(trace.choices)+'.'+(trace.choices.length>1 ? ' Option-click for one section.' : '');
+      K.elide('song.map', gx+4, top+11, gw-8, map, 'white', 'ui');
+      K.elide('song.cue', gx+4, top+28, gw-8, cue, 'g13', 'ui');
+    } else {
+      const step = !window.S88App.help.tut() && window.S88App.sceneGuide(s,at);
+      const textW = gw - 8 - (step && step.action ? 114 : 0);
+      if (step && step.action) K.button('song.step',gx+gw-110,top+6,106,26,step.action);
+      K.elide('song.map', gx + 4, top + 11, textW, 'A scene picks a pattern per track. A section sets how many bars.', 'white', 'ui');
+      K.elide('song.focus', c.x + 14, top + 28, 150, scene ? (at + 1) + '  ' + scene.name : 'START HERE', 'white', 'small');
+      const cue = window.S88App.help.tut() ? 'Read down to hear the group. Read across to follow one instrument.'
+        : !scene ? 'Choose NEW SCENE to put the current patterns in the song for four bars.'
+        : step ? step.line+'  '+step.tip
+        : linked.length ? 'Linked to '+where+'. UNLINK for different parts. COPY NOTES for different notes.'
+        : 'Read down a column for the group. Follow a row to see one track change.';
+      K.elide('song.cue', gx + 4, top + 28, textW, cue, 'g13', 'ui');
+    }
+  }
   G.well(gx, y, gw, gridH, 'well');
   G.clip(gx, y, gw, gridH);
   for (let b = first; b <= last; ++b) G.fill(bx(b), y, 1, gridH, b % 4 === 0 ? 'wellLine2' : 'wellLine');
@@ -216,7 +300,10 @@ function draw(r) {
       if (xx + ww < gx || xx > gx + gw || pi == null || pi < 0) return;
       const p = t.patterns[pi]; if (!p) return;
       const ghost = E.isGhost(s, k), drop = t.mode === 3 ? E.scenePads(sc, ti) : 0, dim = drop | E.livePads(t); // (a drum track's pads the scene drops, or silent live: dimmed)
-      G.fill(xx, ty + 2, ww, rowH - 5, ghost ? col + 'd' : col); G.fill(xx, ty + 2, ww, 1, col + 'l'); G.frame(xx, ty + 2, ww, rowH - 5, 'black');
+      const empty = !p.notes.length && !p.mangles?.length && !p.subs?.length && !p.lanes?.length && !drop;
+      G.fill(xx, ty + 2, ww, rowH - 5, empty ? 'g3' : ghost ? col + 'd' : col);
+      G.fill(xx, ty + 2, ww, 1, empty ? 'g6' : col + 'l');
+      G.frame(xx, ty + 2, ww, rowH - 5, 'black');
       if (p.notes.length && rowH >= 22) {
         const lo = Math.min(...p.notes.map(q => q.n)), hi = Math.max(...p.notes.map(q => q.n)), span = Math.max(1, hi - lo), steps = x.bars * 16;
         for (let s0 = 0; s0 < steps; s0 += p.len) for (const q of p.notes) { if (s0 + q.s >= steps) continue; G.fill(xx + (s0 + q.s) / steps * ww, ty + rowH - 6 - (q.n - lo) / span * (rowH - 16), Math.max(1, Math.min(/** @type {number} */ (q.l), steps - s0 - q.s) / steps * ww), 2, (dim >> (q.n & 7)) & 1 ? 'g8' : col + (ghost ? '' : 'd')); }
@@ -229,7 +316,8 @@ function draw(r) {
       const pc = (x.pc || [])[ti] != null ? (x.pc || [])[ti] : -1, pcw = pc >= 0 && vw > 30 ? (pc >= 9 ? 20 : 16) : 0;
       if (pcw) { G.fill(vx + 1, ty + 3, pcw - 2, 10, 'amber'); K.label('song.pc' + ti + '.' + k, vx + 1, ty + 8, pcw - 2, 'S' + (pc + 1), 'ink', 'small', 'center'); }
       if (dropped) G.icon('mute', vx + vw - 15 - (subs ? 16 : 0), ty + 3, ghost ? 'white' : 'ink');
-      if (vw > 16 && rowH >= 16) K.elide('song.cl' + ti + '.' + k, vx + 3 + pcw, ty + 8, vw - 6 - pcw - (subs ? 16 : 0) - (dropped ? 16 : 0), p.name, ghost ? 'white' : 'ink', 'small');
+      if (trace && ti === track && pi === trace.pattern) G.fill(xx, ty + rowH - 3, ww, 2, k === focus ? 'white' : 'amber');
+      if (vw > 16 && rowH >= 16) K.elide('song.cl' + ti + '.' + k, vx + 3 + pcw, ty + 8, vw - 6 - pcw - (subs ? 16 : 0) - (dropped ? 16 : 0), empty && vw > 78 ? p.name + '  EMPTY' : p.name, empty ? 'g11' : ghost ? 'white' : 'ink', 'small');
     });
   });
   if (songPlaying) { const px = bx(pb); if (px >= gx && px <= gx + gw) G.fill(px, y, 2, gridH, 'play'); }
@@ -241,7 +329,7 @@ function draw(r) {
     G.fill(c.x + 6, ty, labW - 8, rowH - 1, sel ? 'g13' : 'g11'); G.fill(c.x + 6, ty, K.STRIPE, rowH - 1, col);
     // the row is the track: name, mute, solo, FOLLOW, each its one size at the row's foot (a taller row is grey above
     // them, as PERFORM's: V.rowFoot)
-    const fw = 36, bh = Math.min(18, rowH - 3), by = V.rowFoot(ty, rowH, bh), silent = t.mute || (s.tracks.some(q => q.solo) && !t.solo);
+    const fw = 36, bh = Math.min(18, rowH - 3), by = V.rowFoot(ty, rowH, bh), silent = window.S88App.trackListen(s,t).silent;
     G.icon(D.MODE_ICON[t.mode] || 'mPOLY', c.x + 13, by + (bh - 12) / 2, silent ? 'g7' : 'ink');
     const cg = V.tableOpOf(ti) >= 0 && rowH >= 17 ? 20 : 0; // a TABLE operator: its little cube, the live point in it
     if (cg) V.cubeGlyph(ti, c.x + labW - 2 - fw - 40 - cg, by + Math.round((bh - 16) / 2), 'song.cube' + ti);
@@ -254,20 +342,23 @@ function draw(r) {
         tip: t.name + (on ? ' follows the chords: ' + fo : ' does not follow the chords'), items: () => V.followItems(ti) }); }
   });
   // a click on a cell: the patterns of that track, to play in that section (option: for this section alone)
-  K.region(gx, y, gw, gridH, { id: 'song.grid', cursor: 'finger', cmds: ['menu.cell', 'cell.set', 'section.pc', 'arrange.scroll', 'go.audio'],
+  K.region(gx, y, gw, gridH, { id: 'song.grid', cursor: 'finger', cmds: ['menu.cell', 'cell.editNotes', 'cell.set', 'section.pc', 'arrange.scroll', 'go.audio'],
     tip: 'Choose the pattern a track plays in a section. Option-click: this section only',
     click: (mx, my) => {
       const ti0 = rowAt(my); if (s.tracks[ti0] && s.tracks[ti0].mode === 4) { V.selectTrack(ti0); C.exec('go.audio'); return; } // (an AUDIO track's clips: on AUDIO)
       const k = secAt(mx), ti = ti0; if (k < 0) return;
       const tr = s.tracks[ti], alone = K.mouse.alt;
       // the patterns; a sound change; on a drum track, then its pads: one dropped here is greyed (a click drops it or plays it again; the menu stays)
-      const items = () => /** @type {MenuItem[]} */ ([{ cmd: 'cell.newNotes', args: { k, t: ti, alone } }, { cmd: 'cell.set', args: { k, t: ti, p: -1, alone }, label: 'REST', icon: 'del' }]).concat(tr.patterns.map((q, p) => ({ cmd: 'cell.set', args: { k, t: ti, p, alone }, label: q.name, icon: 'pPattern' })))
+      const {hint,notes} = window.S88App.cellScope(s,k,ti,alone);
+      const items = () => /** @type {MenuItem[]} */ ([{ cmd: 'cell.newNotes', hint, args: { k, t: ti, alone } }, { cmd: 'cell.copyNotes', label: 'COPY NOTES', args: { k, t: ti }, hint: 'THIS SECTION' },
+        { cmd: 'cell.editNotes', args: { k, t: ti }, hint: notes.length > 1 ? notes.length+' SECTIONS' : 'THIS SECTION' },
+        { cmd: 'cell.set', args: { k, t: ti, p: -1, alone }, label: 'REST', hint, icon: 'del' }]).concat(tr.patterns.map((q, p) => ({ cmd: 'cell.set', args: { k, t: ti, p, alone }, label: q.name, icon: 'pPattern', hint: E.sceneOf(s, k)?.pats[ti] === p ? 'CURRENT' : hint })))
         .concat((tr.sounds || []).length ? /** @type {MenuItem[]} */ ([{ sep: true, label: 'SOUND FOR THIS SECTION' }]).concat([-1].concat(Array.from({ length: /** @type {Sound[]} */ (tr.sounds).length + 1 }, (_, v) => v)).map(v => ({ cmd: 'section.pc', args: { k, t: ti, v }, label: v < 0 ? 'NO CHANGE' : (v + 1) + ' ' + soundName(s, ti, v) }))) : [])
         .concat(tr.mode !== 3 ? [] : /** @type {MenuItem[]} */ ([{ sep: true, label: 'PADS' }]).concat([0, 1, 2, 3, 4, 5, 6, 7].map(pad => { const off = (E.scenePads(E.sceneOf(M.song, k), ti) >> pad) & 1;
           return /** @type {MenuItem} */ ({ cmd: 'cell.pad', args: { k, t: ti, pad, alone }, label: V.padName(tr, pad), icon: off ? 'mute' : 'mDRUMS', col: off ? 'g7' : null, hint: off ? 'DROPPED' : '' }); })))
         .map(it => it.sep ? it : Object.assign(C.itemOpts(/** @type {string} */ (it.cmd), it.args), it));
       C.exec('section.select', { k }); V.selectTrack(ti);
-      const open = () => { const list = items(); K.openMenu('song.cellmenu', mx, my + 4, 140, list, -1, i => { const it = list[i]; if (!it || !it.cmd) return; C.exec(it.cmd, it.args); if (it.cmd === 'cell.pad' && !/** @type {CommandArgs} */ (it.args).alone) open(); }, 1, 'cell.set'); };
+      const open = () => { const list = items(); K.openMenu('song.cellmenu', mx, my + 4, 232, list, -1, i => { const it = list[i]; if (!it || !it.cmd) return; C.exec(it.cmd, it.args); if (it.cmd === 'cell.pad' && !/** @type {CommandArgs} */ (it.args).alone) open(); }, 1, 'cell.set'); };
       C.exec('menu.cell', { open });
     },
     wheel: (d, sh) => { if (K.mouse.meta) return C.exec('arrange.zoom', { d }); vwheel(d, sh); }, hwheel });

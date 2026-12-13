@@ -50,6 +50,19 @@ M.commit();
 await new Promise(r => setTimeout(r, 80)); // the commit
 pump(40);
 { const got = JSON.parse(engineCall('getSong', [])); check(got.name === 'EDITED' && got.bpm === 97 && got.tracks.length === n0, 'the engine has the edited song'); }
+// An old status can arrive during the 50 ms edit timer or while the audio thread is receiving a patch.
+const stale = m.UTF8ToString(m._s88_status(1));
+const cut = M.song.tracks[3].patch.cut === 57 ? 58 : 57;
+M.song.tracks[3].patch.cut = cut;
+M.commit();
+for (const fn of statusFns) fn(stale);
+check(M.song.tracks[3].patch.cut === cut, 'a pending cutoff edit survives an old playback status');
+M.flush();
+for (const fn of statusFns) fn(stale);
+check(M.song.tracks[3].patch.cut === cut, 'an in-flight cutoff edit survives an old playback status');
+await new Promise(r => setTimeout(r, 0));
+pump(4);
+check(M.song.tracks[3].patch.cut === cut, 'the audio engine plays the edited cutoff');
 // scenes, perform
 await M.launchScene(1);
 check(M.scenePending === -1 || M.scenePending === 1, 'launchScene');

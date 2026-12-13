@@ -1,0 +1,138 @@
+# The demo songs' own words (ui/spl/songs/*.spl): a track set up, a chord sequence, a drum pattern from lines, the song
+# in sections. use "songs"
+
+# a track shown and set up: its mode (0 POLY, 1 MONO, 2 DRUMS), name, level and its three sends
+def setup(t, mode, name, level, sends)
+  track.select t=t
+  track.mode v=mode
+  track.rename t=t value=name
+  track.level t=t value=level
+  for v in sends as k
+    track.send t=t k=k value=v
+  end
+end
+
+# the song down to N tracks, the last ones taken away
+def tracks(n)
+  while len(song.tracks) > n
+    track.select t=len(song.tracks) - 1
+    track.remove
+  end
+end
+
+# sequence P as these chords, each [numeral, quality] a bar of 4 beats
+def sequence(p, chords)
+  while len(song.progs[p].chords) < len(chords)
+    chord.add i=len(song.progs[p].chords) - 1 p=p
+  end
+  while len(song.progs[p].chords) > len(chords)
+    chord.remove i=len(song.progs[p].chords) - 1 p=p
+  end
+  for c in chords as i
+    chord.deg i=i p=p value=c[0]
+    chord.q i=i p=p value=c[1]
+    chord.beats i=i p=p value=4
+  end
+end
+
+# the shown drum pattern, named, from lines of x (a hit), X (a loud one) and . (a rest), a line a pad:
+# KICK SNARE CLAP HAT OPEN TOM RIM BELL. A hit at LEVEL, a closed hat at HAT, a loud one at LOUD (accented if ACCENT)
+def beat(name, lines, level, hat, loud, accent)
+  pattern.name value=name
+  pattern.len value=16
+  let notes = []
+  for k in keys(lines)
+    let pad = index("KSCHOTRB", k)
+    let line = lines[k]
+    for s in range(len(line))
+      let c = line[s]
+      if c == "X"
+        let o = {s: s, n: pad, l: 1, v: loud}
+        if accent
+          o.a = 1
+        end
+        push(notes, o)
+      end
+      if c == "x"
+        let v = level
+        if k == "H"
+          v = hat
+        end
+        push(notes, {s: s, n: pad, l: 1, v: v})
+      end
+    end
+  end
+  note.add notes=notes
+end
+
+# section K of the song: a new scene after the one before, named, BARS long, playing pattern PATS[t] on each track
+# (-1: silent)
+def part(k, name, bars, pats)
+  if k > 0
+    section.select k=k - 1
+    section.add
+  end
+  for p in pats as t
+    cell.set k=k t=t p=p
+  end
+  let id = song.sections[k].scene
+  for sc in song.scenes as i
+    if sc.id == id
+      scene.rename i=i value=name
+    end
+  end
+  section.bars k=k bars=bars
+end
+
+# scene I again, as section K, BARS long
+def again(k, i, bars)
+  section.append i=i
+  if k < len(song.sections) - 1
+    section.move k=len(song.sections) - 1 to=k
+  end
+  section.bars k=k bars=bars
+end
+
+# a lane on the shown pattern to DST, a value a step
+def lane(dst, vals)
+  lane.add dst=dst
+  let j = len(song.tracks[here.track].patterns[here.pattern].lanes) - 1
+  for v in vals as s
+    lane.set j=j s=s v=v
+  end
+end
+
+# a SUB on the shown pattern (from step S for STEPS, rows LO to HI): its variant A the notes written there, played REP
+# times, then each further variant a list of notes, steps counted from the SUB's start, played once
+def sub(s, steps, lo, hi, rep, vars)
+  sub.add s=s len=steps lo=lo hi=hi
+  let k = len(song.tracks[here.track].patterns[here.pattern].subs) - 1
+  for notes in vars as v
+    sub.addVar k=k
+    sub.show k=k v=v + 1
+    let at = []
+    for n in notes
+      let o = copy(n)
+      o.s = n.s + s
+      push(at, o)
+    end
+    note.add notes=at
+  end
+  sub.show k=k v=0
+  sub.rep k=k v=0 value=rep
+end
+
+# a lane that plays once through, then holds its last value (a fade in or out)
+def fade(dst, vals)
+  lane(dst, vals)
+  lane.play j=len(song.tracks[here.track].patterns[here.pattern].lanes) - 1 v=1
+end
+
+# N values from A to B, evenly
+def ramp(n, a, b)
+  let out = []
+  for i in range(n)
+    push(out, round(a + (b - a) * i / (n - 1)))
+  end
+  return out
+end

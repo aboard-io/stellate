@@ -1,22 +1,39 @@
 {
   "key": "design",
   "title": "DESIGN",
-  "lead": "DESIGN is where you make things of your own: effects you patch from boxes and cables, which the machine turns into microcode for its DSP-88, and genres for COMPOSE (GENRE DESIGN has its own chapter).",
+  "lead": "Design lets you build a sound, change a pattern or draw a picture. Start with a factory design you like. Open Script to see how a program works and try a change of your own.",
   "about": [
-    "A design is a patch: the track comes in at IN, goes through the boxes you connect, and leaves at OUT. Each box is a node: a filter, a delay, a shaper, an LFO, a knob. Every change is compiled at once, and the price shows in cycles a sample of the DSP-88's 1536.",
-    "A design plays on a track as a USER insert. The insert's four knobs are the design's KNOB nodes, named as you name them. A patch that does not compile shows why in red, and its insert passes the track dry until it does.",
-    "VIDEO EFFECT and WIPE DESIGN make pictures the same way, for the VSE-88: a source, an effect over a channel, or a wipe, worked out a pixel at a time. The box on the right draws it, and the price is in cycles a pixel. USE puts it on VID's channel picked.",
-    "MANGLER DESIGN makes mangles: one that changes each note going past (it ends at OUT: the note, its velocity, a shift, a length), or one that makes a note on each step (it ends at MAKE). There are boxes for the dice, the song's scale and the chord. USE puts it at the end of the pattern's mangles as a USER mangle.",
-    "FACTORY opens EUCLID, ACID, OCTAVE, VELOCITY, THIN, HUMANIZE or SCALE written this way. A mangle's four settings are named as you name them, and the box on the right shows a bar going through it.",
-    "VOICE DESIGN makes a wave. IN is the cycle's phase, 0 to 1, and OUT's L is the wave. KNOB 1 is SHAPE: a design that reads it is printed as 16 frames along it. An LFO at 3 Hz is the third harmonic. USE prints it into a wavetable set and plays it on the operator picked, as a TABLE.",
-    "Each change prints the set again. Its three settings are KNOBs 2 to 4, set where it prints. FACTORY opens SINE, SAW, TRIANGLE, PULSE, HALF SINE, ABS SINE, PARABOLIC or ORGAN. Deleting the design keeps the set, as a drawn one.",
-    "Six tools in all, and all six are ready."
+    "Follow a signal from IN to OUT. A cable carries it between boxes called nodes. Try adding a filter. As you connect it, the DSP-88 compiles the patch. The cycle count shows how much of the chip's budget it needs for each sample.",
+    "Choose Use to put a music effect on the selected track. In Mix, look for the USER insert. Its controls come from the design. If the patch fails to compile, the track plays dry while you fix it.",
+    "Open Munching Squares in Script under Pictures. Preview it, then change XOR to OR and preview again. Watch where the squares meet. Run puts the new pattern on channel 1. Undo restores the channel.",
+    "Open Rings in Video Effect Design. In Microcode, read down the Each column. Width stays the same for the whole frame. X changes with each column and Y with each row. Distance needs both, so the chip works it out for every pixel. Point at a step to trace its inputs.",
+    "A mangle can change a note or make a new one. Open Euclid in Mangler Design. Watch the hits in the preview as you change their number. Choose Use to add the mangle to the pattern.",
+    "Try Drawbar organ in Script under Voices. Tap Preview if you see only the code. Press Hear. Lower the 16-foot drawbar and listen again. Can you still hear the low pitch when its bar disappears?",
+    "In Voice Design, IN travels from 0 to 1 over one cycle. OUT supplies the wave. A voice with a Shape control prints sixteen waves along its range. Use puts the set on the selected operator. Deleting the design leaves its waves in Table."
   ],
   "areas": [
     {
+      "name": "VOICE PREVIEW",
+      "where": "Script, Open, Voices",
+      "text": "Open Drawbar organ. On the small display, tap Preview. The line shows one cycle of sound. Each bar below it measures one harmonic. Turn Upper up and press Hear. Which bars appear? Reset brings back the settings in the script. Run adds the voice to Design. Use puts it on the selected operator.",
+      "cmds": ["spl.voice"]
+    },
+    {
+      "name": "EFFECT PREVIEW",
+      "where": "Script, Open, Effects",
+      "text": "Open Echo. On the small display, tap Preview. Press Dry for a single hit, then Effect for its repeats. The vertical lines mark beats. Move Delay from 4/16 to 3/16. Does the first echo arrive before the beat? Reset restores the script settings. Run saves your settings in Design. Use adds the effect to the selected track.",
+      "cmds": ["spl.effect"]
+    },
+    {
+      "name": "SCRIPT CONTROLS",
+      "where": "the preview in SCRIPT",
+      "text": "Open Pictures in Script and preview Sundown. Switch Reflection off. The sun stays in the sky while the water goes dark. Find the three design.control lines. Each names a control, puts it in a group and connects it to a chip setting by number. Try moving Swell above Reflection. Preview again to see the new order.",
+      "cmds": ["design.control"]
+    },
+    {
       "name": "TOOLS AND DESIGNS",
       "where": "the left",
-      "text": "The six tools, then the song's designs. NEW makes one: empty, or from a factory patch (TAPE DELAY, AUTO-WAH, TREMOLO, RING MOD, DIRT BOX). FACTORY opens one of the machine's own effects as a design of yours: the ECHO in its microcode, the others as a native block, the effect itself, its settings on the four knobs. Rename, delete, and USE puts the design on the track as a USER insert.",
+      "text": "Open Effects in Script and run Tremolo. Run builds the design. Use adds it to the selected track. In Mix, change Depth and try bypass to compare the pulses with the original sound. You can use one design on several tracks, pads and groups. Each copy has its own settings. Deleting the design leaves those slots dry. Undo restores them together.",
       "cmds": [
         "design.tool",
         "design.prog",
@@ -47,7 +64,7 @@
     {
       "name": "THE NODE, THE KNOBS, THE MICROCODE",
       "where": "the right",
-      "text": "The picked box: what it does and its settings. Below, the names of the insert's four knobs; click one to rename it. Then the price, the song's DSP-88 load, and the program the patch compiles to, listed.",
+      "text": "Open an effect with the pencil in Mix. ON shows the insert you picked. Choose another copy to adjust its knobs or bypass it. Apply changes the program for every copy. For a pad or group, play the song and try Solo. Below the controls, follow the instructions the DSP runs and check how much time they take.",
       "cmds": [
         "design.param",
         "design.knob",
@@ -84,7 +101,7 @@
     },
     {
       "name": "AS SPL",
-      "text": "SPL, over the patch, shows the design as the script that makes it. Type in it; APPLY makes the design from what you typed, in its place, as one undo step. A mistake changes nothing and marks its line. REVERT drops the typing. A node setting's number takes a typed value: click it, type, Enter.",
+      "text": "In Mix, open the pencil beside an SPL effect. Change a control label. On touch, OK keeps the draft. Apply updates every copy in one undo step. Revert drops your edits. To rearrange the panel, move the control lines. Moving knob lines changes which sounds the controls affect.",
       "cmds": [
         "design.textDraft",
         "design.text",
@@ -92,14 +109,48 @@
       ]
     },
     {
+      "name": "COMPLETE A WORD",
+      "where": "Script or SPL",
+      "text": "Type song.bp and press TAB to finish song.bpm. On the small display, tap TAB beside SPACE. Try the first few letters of a knob or a function from a library you use. TAB also indents selected lines. Shift-Tab moves them back. Undo removes a completion in one step.",
+      "cmds": []
+    },
+    {
+      "name": "COMMAND BROWSER",
+      "where": "Design, Script, Commands",
+      "text": "Choose Video, then Cues, then vid.cueAdd. Check bar and watch the line below change. Insert writes it without running it. Use the arrow keys to browse and Escape to leave. The down arrow shrinks the browser. The columns beside the X show all sections. Drag the bottom scrollbar to see more. On the small display choose Open, then Insert command.",
+      "cmds": ["spl.insert"]
+    },
+    {
+      "name": "PIXEL SOURCE",
+      "where": "Design, Script, Open, Pictures, Rings",
+      "text": "Preview Rings. Pause the picture and raise Density. Where do the bands turn back? Each row in design.pixel adds an operation. Follow X and Y down to DIST, which measures how far a pixel lies from the centre. The meter shows the cost per frame. Choose a channel before Run replaces its source. To share your setting, edit start on the design.control line.",
+      "cmds": ["design.pixel"]
+    },
+    {
+      "name": "PICTURE PREVIEW",
+      "where": "Design, Script, Open, Pictures",
+      "text": "Preview Four corners. Count one beat per edge. Set Bars to 2 and count again. Drag Step to pause, or drag the picture on the small screen. Run keeps the scene. In Motion, choose Script to bring back the controls. Update keeps your changes. If you moved a shape by hand, choose Copy and then Run to keep both scenes.",
+      "cmds": ["spl.picture"]
+    },
+    {
+      "name": "SCRIPT ICONS",
+      "where": "Script, top right",
+      "text": "Choose the pencil in the Script title bar, then a group and a picture. On a small screen tap OPEN, then Choose script icon. The first lines of the script hold its icon name and optional title, author and listening tip. Open Help and choose Icons to redraw the picture on this device.",
+      "cmds": ["spl.icon"]
+    },
+    {
       "name": "SCRIPT",
       "where": "the tool at the foot of TOOLS",
-      "text": "A script in SPL: the machine's commands by their ids, one a line, with LET, REPEAT, IF, SAY and reads of the song such as song.tracks[0].name. COMMANDS, on the left, adds a line for one. RUN runs it as the page would, each command's checks and all, and what it did is one undo step; a line that fails stops it, and says why. OPEN opens one of the machine's own scripts.",
+      "text": "Select a few hits in Notes and try Drifting rhythm from SPL. Hear the cycle, then make a SUB. The first loop keeps your rhythm. Each variation moves the selected hits. Open the source beside Repeats. On the small display, open MORE then SCRIPT. Tap a line to edit. Use #+= for symbols and LINE for a new line. OK keeps the edit. CANCEL drops it. RUN plays the script.",
       "cmds": [
         "spl.text",
         "spl.run",
+        "spl.listen",
+        "spl.recall",
+        "spl.compare",
+        "spl.update",
+        "spl.tools",
         "spl.example",
-        "spl.insert",
         "spl.openMenu",
         "spl.find",
         "design.source",
@@ -109,11 +160,60 @@
   ],
   "howto": [
     {
+      "title": "Hear the harmonics in one note",
+      "steps": [
+        "Choose a melodic track. In Script, open Voices and choose Drawbar organ. On the small display, tap Preview.",
+        "Press Hear. Read the bars below the wave from left to right. The first is the fundamental. The next two vibrate twice and three times as fast.",
+        "Lower the 8-foot drawbar to zero. Press Hear again. Which bar went quiet? Put the drawbar back, then try the same thing with the 16-foot drawbar.",
+        "Raise Upper and listen again. The new bars show harmonics 4, 6 and 8. Which setting would leave more space for a singer?",
+        "Reset to compare with the starting sound. Run keeps the settings in Design. Use puts the organ on the selected operator."
+      ]
+    },
+    {
+      "title": "Follow one wave through Plasma",
+      "steps": [
+        "In Script, open Pictures and choose Four waves. Press Preview.",
+        "Pause on a bright patch. Raise Slant to 128 to shift the diagonal wave half a turn.",
+        "Reset the picture. Try Bend instead. Which colour bands curve around the others?",
+        "Use the channel button to try another seed. Run replaces the source on the channel shown. Undo restores it."
+      ]
+    },
+    {
+      "title": "Shape the water in Sundown",
+      "steps": [
+        "Open Script, choose Pictures, then Sundown. Press Preview. Pause with the sun reflected in the water.",
+        "Turn Swell down to zero. Do the strips line up with the sun? Raise Swell slowly and watch the edge break up.",
+        "Play the picture. Switch Reflection off and back on. Which parts of the picture move?",
+        "On the small display, tap the code icon. Find the design.control lines and change the group named Water to Sea in both places. Preview again.",
+        "Choose a channel. Run replaces its source. Undo brings the previous one back."
+      ]
+    },
+    {
+      "title": "Separate forward motion from spin",
+      "steps": [
+        "Open Through the tube in Script under Pictures. Press Preview.",
+        "Turn up Twist and follow a single check from the centre to the edge.",
+        "Switch Rings on. What still moves? Try Twist again.",
+        "Turn Rings off and pause. Widen the opening. Where are the checks packed closest together?"
+      ]
+    },
+    {
+      "title": "Find the fold in a moving picture",
+      "steps": [
+        "In Script, open Pictures and choose Mirror. Press Preview.",
+        "Use the channel button to find a picture with movement. Try PLASMA. The button changes the channel in the script.",
+        "Pause. Switch between Source and Effect, or tap FX on the small display. Which half of the picture stayed still?",
+        "Compare the cycle counts. Mirror adds one cycle for each pixel it reflects or keeps.",
+        "Run puts Mirror on that channel. Undo brings the previous effect back."
+      ]
+    },
+    {
       "title": "Make a tremolo",
       "steps": [
-        "Click NEW and choose TREMOLO.",
-        "Click USE to put it on the track.",
-        "Play, and turn its knobs on MIX."
+        "In Script, open Effects and choose Tremolo. Tap Preview on the small display.",
+        "Press Dry. Now raise Depth to 100% and press Effect. Listen for the buzz fading to silence once a beat.",
+        "Turn Pulse to 2x. Press Effect again. What doubled, the pitch or the number of swells?",
+        "Press Run, then Use to put that pulse on the selected track."
       ]
     },
     {

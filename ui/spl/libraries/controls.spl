@@ -1,0 +1,27 @@
+# A control is a map. Read its value in your script and put it anywhere in panel.
+def setting(key, initial)
+  if has(here.values, key)
+    return here.values[key]
+  end
+  return initial
+end
+
+def slider(key, label, low, high, initial)
+  return {kind: "slider", key: key, label: label, low: low, high: high, value: clamp(setting(key, initial), low, high)}
+end
+
+def steps(key, label, initial)
+  return {kind: "steps", key: key, label: label, value: setting(key, initial)}
+end
+
+# The saved value is the index. Read selected for the name next to it.
+def choice(key, label, options, initial)
+  let last = len(options) - 1
+  let index = clamp(setting(key, initial), 0, last)
+  return {kind: "choice", key: key, label: label, low: 0, high: last, value: index, options: options, selected: options[index]}
+end
+
+# One line of editable text. The value is data, never a line of SPL.
+def field(key, label, limit, initial)
+  return {kind: "field", key: key, label: label, limit: limit, value: setting(key, initial)}
+end

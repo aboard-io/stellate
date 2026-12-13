@@ -1,4 +1,3 @@
-spl 2
 # THIN: the machine's own, written out. A note is dropped where the dice fall under CHANCE, but never one on the
 # beat (a beat is four steps, 48 twelfths: START % 48 is 0 there, and MIN keeps it 0).
 mangle THIN

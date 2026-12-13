@@ -195,9 +195,7 @@ function harmonics(set, x, y, w, h) {
   const r = K.panel(x, y, w, h, 'HARMONICS', { col: 'g3', icon: 'pMix', right: 0 });
   const n = 16, bwid = 60, hw = r.w - bwid - 8, bw = hw / n, bh = r.h;
   if (!K.isDrag('tb.harm')) {
-    const f = set.frames[T.frame], mags = /** @type {number[]} */ ([]);
-    for (let k = 1; k <= n; ++k) { let re = 0, im = 0; for (let i = 0; i < 256; ++i) { const a = 2 * Math.PI * k * i / 256; re += f[i] * Math.cos(a); im += f[i] * Math.sin(a); } mags.push(Math.hypot(re, im) / 128); }
-    const top = Math.max(1e-6, ...mags); T.harm = mags.map(m => Math.min(1, m / top));
+    T.harm = harmonicLevels(set.frames[T.frame]);
   }
   const hs = T.harm;
   G.well(r.x, r.y, hw, bh, 'well');
@@ -446,5 +444,11 @@ function automorph(set, d, op, plays, x, y, w, h) {
   });
   K.button('tb.mclr', r.x, r.y + r.h - 18, r.w, 18, { cmd: 'morph.clear', label: 'CLEAR THE PATH' });
 }
-V.tableLo = { sets, curSet, curOp, dimsOf, isCube, livePos, cube, waterfall, grid, axesOf, axisName, playsSet, wave, morphOf, fCoord, build, paint, stagePoint, fromXYZ, editable, LOOPS, SHAPES, TOOLS }; // (LO-RES's TABLE draws the same pictures)
+/** @param {ArrayLike<number>} f */
+function harmonicLevels(f) {
+    const n=16, mags = /** @type {number[]} */ ([]);
+    for (let k = 1; k <= n; ++k) { let re = 0, im = 0; for (let i = 0; i < 256; ++i) { const a = 2 * Math.PI * k * i / 256; re += f[i] * Math.cos(a); im += f[i] * Math.sin(a); } mags.push(Math.hypot(re, im) / 128); }
+    const top = Math.max(1e-6, ...mags); return mags.map(m => Math.min(1, m / top));
+}
+V.tableLo = { harmonics:harmonicLevels, sets, curSet, curOp, dimsOf, isCube, livePos, cube, waterfall, grid, axesOf, axisName, playsSet, wave, morphOf, fCoord, build, paint, stagePoint, fromXYZ, editable, LOOPS, SHAPES, TOOLS }; // (LO-RES's TABLE draws the same pictures)
 })();

@@ -85,7 +85,7 @@ async function boot() {
     ctx.audioWorklet.addModule('s88engine.js')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   await ctx.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
-  await ctx.audioWorklet.addModule('worklet.js?7'); // (?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
+  await ctx.audioWorklet.addModule('worklet.js?8'); // (?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
   wasmBytes = wasm;
   const ready = plug();
   const IO = /** @type {any} */ (window).S88MidiIO, ac0 = ctx;
@@ -202,14 +202,15 @@ const db = () => dbp || (dbp = new Promise((resolve, reject) => {
 const tx = async (/** @type {'songs' | 'presets'} */ store, /** @type {IDBTransactionMode} */ mode, /** @type {(s: IDBObjectStore) => IDBRequest} */ fn) => { const d = await db(); return new Promise((resolve, reject) => {
   const t = d.transaction(store, mode), s = t.objectStore(store), r = fn(s);
   t.oncomplete = () => resolve(r && 'result' in r ? r.result : true);
-  t.onerror = () => reject(t.error);
+  t.onerror = event => reject(/** @type {IDBRequest} */ (event.target).error || t.error);
+  t.onabort = () => reject(t.error || new Error('Storage transaction aborted'));
 }); };
 const safe = (/** @type {unknown} */ s) => String(s || 'UNTITLED').replace(/[\/\\:*?"<>|]/g, '').trim().slice(0, 64) || 'UNTITLED';
 
 // ------------------------------------------------------------------ files: downloads and a file input
 /** @param {string} name @param {Uint8Array} bytes @param {string} [mime] */
 function download(name, bytes, mime) {
-  const url = URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' }));
+  const url = URL.createObjectURL(new Blob([bytes.buffer instanceof ArrayBuffer ? /** @type {Uint8Array<ArrayBuffer>} */ (bytes) : bytes.slice()], { type: mime || 'application/octet-stream' }));
   const a = document.createElement('a');
   a.href = url; a.download = name; a.style.display = 'none';
   document.body.appendChild(a); a.click(); a.remove();
@@ -310,6 +311,7 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       const all = /** @type {SongRec[]} */ (await Promise.race([tx('songs', 'readonly', s => s.getAll()), new Promise(res => setTimeout(() => res([]), 4000))]));
       return all.sort((a, b) => a.name < b.name ? -1 : 1).map(x => ({ name: x.name, modified: x.modified, png: x.png }));
     },
+    createSong: (/** @type {string} */ name, /** @type {string} */ png) => tx('songs', 'readwrite', s => s.add({ name: safe(name), modified: Date.now(), png })).then(() => true),
     saveSong: (/** @type {string} */ name, /** @type {string} */ png) => tx('songs', 'readwrite', s => s.put({ name: safe(name), modified: Date.now(), png })).then(() => true),
     loadSong: async (/** @type {string} */ name) => { const r = /** @type {SongRec | undefined} */ (await tx('songs', 'readonly', s => s.get(safe(name)))); return r ? r.png : null; },
     deleteSong: (/** @type {string} */ name) => tx('songs', 'readwrite', s => s.delete(safe(name))).then(() => true),

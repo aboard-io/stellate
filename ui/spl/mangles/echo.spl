@@ -1,4 +1,3 @@
-spl 2
 # ECHO: the machine's own, written in SPL; the machine plays this. A note and REPEATS echoes of it (`copies`, the
 # block run once each, `copy` 0 the note), TIME apart, each DECAY % softer than the one before and PITCH - 24
 # semitones on (24 none: -24 to 24). TIME: 0 1/16, 1 1/8 T, 2 1/8, 3 1/8 DOT, 4 1/4 T, 5 1/4, 6 1/4 DOT, 7 1/2, 8 A BAR:

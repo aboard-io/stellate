@@ -1,0 +1,25 @@
+# @title Teeth
+# @about A triangle wave delays the edge. Change 40 and 20 together to resize each tooth.
+
+design.tool value=4
+design.pixel name="TEETH" wipe=true nodes=[
+  ["x", "X", 20, 20],
+  ["tooth", "MOD", 144, 20, {"a": "x", "b": 40}],
+  ["offset", "SUB", 268, 20, {"a": "tooth", "b": 20}],
+  ["gap", "ABS", 392, 20, {"a": "offset"}],
+  ["delay", "MULT", 516, 20, {"a": "gap", "b": 3}],
+  ["y", "Y", 20, 110],
+  ["spany", "MULT", 144, 110, {"a": "y", "b": 255}],
+  ["h", "HEIGHT", 20, 200],
+  ["lasty", "SUB", 144, 200, {"a": "h", "b": 1}],
+  ["sweepy", "DIV", 268, 200, {"a": "spany", "b": "lasty"}],
+  ["triple", "MULT", 392, 200, {"a": "sweepy", "b": 3}],
+  ["part", "DIV", 516, 200, {"a": "triple", "b": 4}],
+  ["edge", "ADD", 640, 200, {"a": "part", "b": "delay"}],
+  ["out", "OUT", 764, 200, {"v": "edge"}]
+]
+vid.sel ch=0
+design.use
+
+# @family CLASSIC
+# @tiles TEETH

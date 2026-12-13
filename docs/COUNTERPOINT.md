@@ -1,0 +1,35 @@
+# Two voices after Fux
+
+Open **More → Courses → Counterpoint** or type `course counterpoint` in the console. The cello plays the fixed melody, or *cantus firmus*. You write the oboe part. Start with **Hear**. Try to follow just the cello on a second listen. **Show** puts both voices on the grid and labels the intervals. Count the letters from the lower note to the upper one, including both ends.
+
+The five species come from Johann Joseph Fux’s [Gradus ad Parnassum (1725)](https://imslp.org/wiki/Gradus_ad_Parnassum_%28Fux%2C_Johann_Joseph%29). Stellate uses a two-voice adaptation in C major. The exercises and answers live in [counterpoint.spl](../ui/spl/courses/counterpoint.spl). For a fuller account of consonance, including why a fourth above the bass is treated as a dissonance here, see [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/chapter/species-counterpoint/).
+
+## At the grid
+
+Choose **Write**. Each cello note lasts eight grid steps. Drag the end of an oboe note to meet the next one. A scale step means moving to the next pitch in the scale. A grid step measures time.
+
+| Phase | What to try | What to listen for |
+| --- | --- | --- |
+| 1 · Intervals | Draw one eight-step note per cello note. | Which pairs could stop here? Which want to go on? |
+| 2 · First species | Keep the same rhythm. Start on a perfect consonance and close on a unison or octave. | Sing each line separately. Can you remember both? |
+| 3 · Motion | Check the supplied line. Trace the voices with two fingers. | Do they travel in the same direction into a fifth or octave? |
+| 4 · Parallels | Compare the deliberately doubled example with the line to repair. | Where do two voices seem to turn into one? |
+| 5 · Second species | Divide eight into four plus four. The first four can be silent. | Tap only the strong beats. Listen for repeated fifths or octaves. |
+| 6 · Third species | Divide eight into four groups of two. The first two steps can be silent. | Hear the difference between passing through a clash and turning back. |
+| 7 · Fourth species | Rest four steps, then draw eight-step notes across the cello changes. The last two lengths are four and eight. | Hear the same pitch first settle, then clash, then resolve down by step. |
+| 8 · Fifth species | Mix at least two lengths before the final hold. | Where do faster notes give way to a longer breath? |
+| 9 · A piece of your own | Follow the last two cello notes first. Plan the direction of the close. | Can you keep track of the slower voice during the busiest passage? |
+
+## What Check hears
+
+The first phase checks consonance and timing without asking for a cadence. After that, keep the voices on their own sides. At each new oboe attack, keep them within a twelfth. The cello can move farther away during a hold. End together on one eight-step note, approaching by step in opposite directions with one voice rising a semitone.
+
+In second and third species this course allows a weak dissonance approached and left by step, including a return to the same note. Third and fifth also recognize a descending cambiata. First species checks hidden fifths and octaves. Second checks consecutive strong beats even when another note comes between them.
+
+A [suspension](https://hansenmedia.net/courses/counterpoint/lessons/fourth-species-guidelines-41/) starts as a consonance. Keep that note sounding while the cello changes. If the new interval clashes, resolve down by step to a consonance during that cello note. A held consonance can simply continue. A gap breaks the hold. A second attack on the same pitch starts a new note.
+
+**Check** points to the cello note where a problem occurs. **Try the Mend** changes a pitch when a small repair is available. **Undo** reverses it. Change lengths by hand. After a pass, follow the listening cue with **Hear Mine**. The checker can count intervals. You decide whether the voices sing.
+
+## Keeping your work
+
+Each phase has four melodies. **New Cantus** cycles through them. Check, switch melodies, change phases or choose **Stop** to keep the current Line on this device. **Resume** returns to the furthest phase reached. Return to an earlier melody to recover its draft. A previous pass stays in your history. Check the current line again after edits. **Forget Progress** removes stored drafts. Save the song separately to keep a full copy, especially if browser storage is unavailable.

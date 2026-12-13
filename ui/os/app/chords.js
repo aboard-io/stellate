@@ -14,7 +14,7 @@ const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.flo
 const PS = (/** @type {Song} */ s) => s.progs;
 const progIdx = (/** @type {Song} */ s, /** @type {string | null | undefined} */ id) => Math.max(0, PS(s).findIndex(x => x.id === id));
 A.progOfScene = (s, sc) => PS(s)[progIdx(s, sc && sc.prog)] || PS(s)[0];
-const CP = (/** @type {number} */ p, /** @type {number | null} */ i) => ['progs', p, 'chords'].concat(i == null ? [] : [i]);
+const CP = (/** @type {number} */ p, /** @type {number | null} */ i = null) => ['progs', p, 'chords'].concat(i == null ? [] : [i]);
 // the one-line chord track the engine reads today follows the first sequence
 const sync = (/** @type {Song} */ s0, /** @type {Op[]} */ ops) => { const s = O.applyAll(s0, ops), first = PS(s)[0]; if (!first) return ops; const text = H.toText(first.chords), bars = clamp(Math.round(((first.chords[0] || {}).beats || 8) / 4), 1, 16);
   return s.prog && s.prog.text === text && s.prog.bars === bars ? ops : ops.concat([O.set(['prog'], { text, bars })]); };
@@ -76,7 +76,7 @@ C.defs('global', [
     run: (c, a) => { A.importTuning(a.where); } },
   { id: 'chord.select', args: { i: 'int', p: 'int' }, label: 'A CHORD', icon: 'chord', requires: ['chords.chord'], tip: (c, a) => okChord(c, a) ? 'Edit ' + H.name(PS(c.s)[a.p].chords[a.i], c.s) : '', gen: chordArgs,
     run: (c, a) => { U.chords.p = a.p; U.chords.sel = a.i; hear(PS(c.s)[a.p].chords[a.i], c.s); } },
-  { id: 'chord.close', args: {}, label: 'CLOSE', icon: 'del', when: () => U.chords.sel >= 0, tip: 'Close the chord editor', gen: () => ({}), run: () => { U.chords.sel = -1; } },
+  { id: 'chord.close', args: {}, label: 'CLOSE', icon: 'windowClose', when: () => U.chords.sel >= 0, tip: 'Close the chord editor', gen: () => ({}), run: () => { U.chords.sel = -1; } },
   { id: 'chord.deg', get: (c, a) => { const ch = (PS(c.s)[a.p].chords[a.i] || {}); return ch.root ? 7 : Math.max(0, H.DEGREES.indexOf(String(ch.deg || 'I').replace(/^[b#]/, ''))); }, opts: () => H.DEGREES.concat(['ROOT']), args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'DEGREE', noIcon: 'a choice', requires: ['chords.chord'], tip: 'The chord\'s degree in the song\'s key, or a fixed ROOT', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 8) }) : null; },
     run: (c, a) => a.value >= 7 ? setChord(c, a, { root: H.ROOTS[H.rootPc(PS(c.s)[a.p].chords[a.i], c.s)], deg: '' }) : setChord(c, a, { deg: H.DEGREES[a.value], root: '' }) },
   { id: 'chord.root', get: (c, a) => Math.max(0, H.ROOTS.indexOf(String((PS(c.s)[a.p].chords[a.i] || {}).root || '').toUpperCase())), opts: () => H.ROOTS, args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'ROOT', noIcon: 'a choice', requires: ['chords.chord'], tip: 'A fixed root note (it does not follow the key)', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 12) }) : null; }, run: (c, a) => setChord(c, a, { root: H.ROOTS[a.value], deg: '' }) },

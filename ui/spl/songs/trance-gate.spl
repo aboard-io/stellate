@@ -1,4 +1,3 @@
-spl 2
 # TRANCE GATE: a supersaw pad through the TRANCE GATE insert, four on the floor, an offbeat bass, a lead, a riser and a
 # choir, A minor at 138: i VI III VII. Run from an empty machine: node tools/spl.js ui/spl/songs/trance-gate.spl
 use "songs"

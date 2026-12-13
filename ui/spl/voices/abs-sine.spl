@@ -1,0 +1,15 @@
+# Fold the negative half upward. Compare the pitch with Half Sine.
+# @icon T_VECTOR
+# @voice 60
+
+design.tool value=5
+design.new
+design.removeNode id="s"
+design.rename value="ABS SINE"
+design.move id="in" x=30 y=150
+design.move id="out" x=560 y=150
+design.add type="EXPR" id="f" x=280 y=150
+design.formula id="f" value="ABS(SINE(A * 0.5))"
+
+design.wire from="in" out=0 to="f" in=0
+design.wire from="f" out=0 to="out" in=0

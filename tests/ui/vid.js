@@ -9,6 +9,38 @@ module.exports = (H, assert) => {
   const T = {};
   const UI = path.join(__dirname, '..', '..', 'ui');
 
+  T['vid: picture controls explain hidden layers and restore them without changing faders'] = async () => {
+    const vid=V.vid, saved=V.clone(M.song), ui={...vid.ui()};
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      vid.useFactory(require(path.join(UI,'vse88.js'))); vid.wasmBinary=fs.readFileSync(path.join(UI,'vse88.wasm'));
+      await vid.load();
+      C.exec('vid.view',{value:0}); C.exec('vid.gen',{ch:0,value:vid.GENS.indexOf('PLASMA')}); C.exec('vid.speed',{ch:0,value:0}); H.page('vid');
+      for (const [id,icon] of Object.entries({mute:'vidHide',solo:'vidSolo',cart:'vidType',clipTest:'vidTest',boxSkip:'vidSkip'})) {
+        assert.strictEqual(C.iconOf('vid.'+id,{}),icon);
+        for (const size of [12,24]) assert(H.G.iconSizes(icon).includes(size),icon+' at '+size);
+      }
+      const cost=()=>{vid.step(2);return vid.meter().next;};
+      const both=cost();
+      H.clickId('vid.solo1'); H.frames(2);
+      const solo=cost(); assert(solo<both);
+      assert(H.texts.some(t=>t.s==='HIDDEN BY SOLO'));
+      assert.strictEqual(vid.layerBlock(M.song,0).cmd,'vid.solo');
+      H.clickId('vid.mute0'); H.frames(2);
+      assert(H.texts.some(t=>t.s==='MUTED'));
+      assert.strictEqual(cost(),solo); assert(C.tipOf('vid.mute',{ch:0}).includes('Unmute'));
+      H.clickId('vid.source0'); H.frames(2);
+      assert.strictEqual(H.hit('vid.restore').cmd,'vid.mute');
+      H.clickId('vid.restore'); H.frames(2);
+      assert.strictEqual(H.hit('vid.restore').cmd,'vid.solo');
+      H.clickId('vid.restore'); H.frames(2);
+      assert(!H.hit('vid.restore')); assert.strictEqual(cost(),both);
+      assert(vid.chan(M.song,1).solo && vid.chan(M.song,0).solo);
+      assert.strictEqual(vid.chan(M.song,0).fader,255);
+      V.undo(); H.frames(2); assert.strictEqual(cost(),solo);
+      V.undo(); H.frames(2); assert(vid.chan(M.song,0).mute);
+    } finally { window.S88Doc.load(saved); Object.assign(vid.ui(),ui); H.frames(1); }
+  };
   T['vid: the VSE-88 page: the chip in its own module, the strips and the card, the song\'s video made on the first edit, a track\'s notes playing a channel'] = async () => {
     const start = V.clone(M.song), vid = V.vid;
     assert(V.page('vid') && V.pages.find(p => p.key === 'vid' && !p.parent), 'a VID tab');
@@ -193,6 +225,54 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(S.validate(M.song), [], 'valid at the end');
     V.setSong(JSON.stringify(start), 'BACK'); H.frames(2); H.page('notes');
   };
+  T['vid: Wipes opens editable SPL on the cue channel and tries the installed wipe with its edge'] = async () => {
+    const A=window.S88App, vid=V.vid, saved=V.clone(M.song), ui={...vid.ui()}, spl={...U.spl}, tool=U.design.tool;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      vid.useFactory(require(path.join(UI,'vse88.js'))); vid.wasmBinary=fs.readFileSync(path.join(UI,'vse88.wasm'));
+      await vid.load();
+      C.exec('spl.text',{value:''});
+      C.exec('vid.sel',{ch:3}); C.exec('vid.view',{value:4}); H.page('vid');
+      assert.strictEqual(H.hit('vid.wipeScript').args.ch,3);
+      C.exec('vid.cueAdd',{bar:0,ch:2,do:'WIPE OUT',wipe:27});
+      C.exec('vid.cueBorder',{k:0,value:6}); C.exec('vid.cueBcol',{k:0,value:2});
+      C.exec('vid.cueSoft',{k:0,value:12}); C.exec('vid.cueRev',{k:0});
+      C.exec('vid.sel',{ch:0}); C.exec('vid.wipeSheet',{k:0}); H.frames(2);
+      const before=JSON.stringify(M.song);
+      H.clickId('vid.wipeScript');
+      assert(await H.until(()=>A.pixelDraft()?.frame));
+      H.frames(2); assert(H.hit('sp.run') && H.hit('sp.pixel.frame'));
+      assert.strictEqual(U.spl.name,'wipes/27-pinwheel');
+      assert.strictEqual(A.pixelDraft().ch,2);
+      assert(U.spl.src.includes('vid.sel ch=2'));
+      assert.strictEqual(JSON.stringify(M.song),before);
+      const result=await A.splRun(U.spl.src.replace('"b": 4','"b": 3'));
+      assert(result.ok,result.error);
+      assert.strictEqual(vid.cues(M.song)[0].wipe,27,'Run leaves factory cues alone');
+      C.exec('vid.wipeSheet',{k:0}); H.page('vid'); H.clickId('vid.cueOwn');
+      C.exec('vid.sel',{ch:0}); H.frames(2);
+      assert.strictEqual(vid.trying()?.w,-2);
+      assert.strictEqual(H.hit('vid.wipeScript').args.name,'pictures/channel-3-wipe');
+      const installed=JSON.stringify(M.song);
+      H.clickId('vid.wipeTry');
+      const audition=vid.trying();
+      assert.strictEqual(audition.ch,2); assert.strictEqual(audition.w,-2); assert(audition.out);
+      assert.deepStrictEqual(audition.edge,{soft:12,border:6,bcol:0xFC0,rev:1});
+      assert.strictEqual(JSON.stringify(M.song),installed);
+      C.exec('vid.cueWipe',{k:0,value:200}); H.frames(2);
+      assert.strictEqual(H.hit('vid.wipeScript').args.name,'wipes/200-angled-blinds');
+      C.exec('vid.cueDo',{k:0,value:0}); C.exec('vid.wipeFam',{value:0}); H.frames(2);
+      const cut=JSON.stringify(M.song);
+      H.clickId('vid.wipe1');
+      assert.strictEqual(vid.trying()?.w,1); assert.strictEqual(vid.trying()?.ch,0);
+      assert.strictEqual(JSON.stringify(M.song),cut,'a cut has no wipe to change');
+      vid.restart(); assert.strictEqual(vid.trying(),null,'a render starts without the audition');
+      C.exec('vid.wipeTry',{value:2}); assert(vid.trying());
+      V.setSong(saved); assert.strictEqual(vid.trying(),null,'an audition belongs to one song');
+    } finally {
+      V.setSong(saved); Object.assign(vid.ui(),ui); Object.assign(U.spl,spl); U.design.tool=tool; H.frames(2);
+    }
+  };
   T['vid: the broadcast look (43.10): WORDS in a font and a look, the line art, the wipe sheet with its icons'] = async () => {
     const start = V.clone(M.song), vid = V.vid;
     vid.useFactory(require(path.join(UI, 'vse88.js'))); vid.wasmBinary = fs.readFileSync(path.join(UI, 'vse88.wasm'));
@@ -239,6 +319,8 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(vid.cueEdge(M.song, q0.ch, q0.bar * 16 + 1), { soft: 20, border: 6, bcol: 0xFC0, rev: 1 }, 'the edge while the wipe runs');
     assert.deepStrictEqual(vid.cueEdge(M.song, (q0.ch + 1) % 4, 0), { soft: 0, border: 0, bcol: 0xFFF, rev: 0 }, 'none on a channel without');
     H.page('vid');
+    C.exec('vid.cueBcol', { k: 0, value: 1 });
+    assert.strictEqual(vid.cueEdge(M.song, q0.ch, q0.bar * 16 + 1).bcol, 0, 'black is a colour');
     // ---- the pitch bars: the singer's notes near now, the loop wrapped round; their toggle on MASTER
     assert.deepStrictEqual(vid.pitchBars([{ s: 0, n: 60, l: 2 }, { s: 8, n: 64, l: 1 }], 4, 16).map(b => [b.start, b.len, b.note]),
       [[-64, 32, 60], [64, 16, 64], [192, 32, 60], [320, 16, 64]], 'from half a bar back to a bar and a half on');
@@ -325,7 +407,7 @@ module.exports = (H, assert) => {
         assert(H.K.hits.some(h => h.cmd === 'vid.cueWords') && H.K.hits.some(h => h.cmd === 'vid.cueText'), 'LO-RES: ADD WORDS and a cue\'s text');
       } finally { C.exec('lo.card', { card: '' }); C.exec('view.lores', { on: 0 }); H.frames(2); }
       // a line of SPL makes one, and a second run changes nothing more
-      { const n0 = M.song.video.cues.length, src = 'spl 2\nvid.cueWords bar=8 ch=1 value="THE END"\n';
+      { const n0 = M.song.video.cues.length, src = 'vid.cueWords bar=8 ch=1 value="THE END"\n';
         const r = await window.S88Spl.run(src, window.S88App.splHost); assert(r.ok, 'the SPL ran: ' + JSON.stringify(r.error || r).slice(0, 200));
         await window.S88Spl.run(src, window.S88App.splHost);
         assert(M.song.video.cues.length === n0 + 1 && vid.textOf(M.song, 1, true, 8 * 16) === 'THE END', 'a title from SPL, once'); }
@@ -368,7 +450,11 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(vid.GENS.filter(g => g !== 'USER' && (!vid.KNOBS[g] || !vid.PRESETS[g])), [], 'every source its settings and presets (USER\'s are its design\'s, 43.20)');
       C.exec('vid.text', { ch: 0, value: 'ON THE AIR' }); C.exec('vid.clipTest', { slot: 0 }); C.exec('vid.clip', { ch: 0, value: 0 });
       for (const g of Object.keys(vid.KNOBS)) {
-        C.exec('vid.gen', { ch: 0, value: vid.GENS.indexOf(g) }); C.exec('vid.knob', { ch: 0, j: 0, value: 0 }); vid.step(1); const a = vid.checksum();
+        C.exec('vid.gen', { ch: 0, value: vid.GENS.indexOf(g) });
+        // Don't carry the previous source's random settings into this comparison.
+        // In WORDS a random TYPE rate can leave the entire title off screen.
+        for (let j=0;j<vid.KNOBS[g].length;j++) C.exec('vid.knob',{ch:0,j,value:0});
+        vid.step(1); const a = vid.checksum();
         C.exec('vid.preset', { ch: 0, k: 1 }); vid.step(1); assert.notStrictEqual(vid.checksum(), a, g + ': its preset ' + vid.PRESETS[g][1][0] + ' draws otherwise');
         C.exec('vid.random', { ch: 0 }); H.page('vid');
       }
@@ -660,6 +746,30 @@ module.exports = (H, assert) => {
       assert.strictEqual(vid.checksum(), 7, 'read back from the backend');
     } finally { X.use(real); C.exec('vid.fps', { value: 0 }); vid.step(1); }
     assert(vid.ready() && vid.checksum() !== 7, 'the chip back');
+  };
+  T['vid: WORDS broadcast presets choose cartridge faces and keep the title through undo'] = async () => {
+    const vid=V.vid, before=V.clone(M.song), cart=vid.cartIn();
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      vid.setCart(true);
+      C.exec('vid.gen',{ch:0,value:vid.GENS.indexOf('WORDS')});
+      C.exec('vid.text',{ch:0,value:'Late Show'});
+      C.exec('vid.view',{value:6}); C.exec('vid.sel',{ch:0}); H.page('vid');
+      const start=JSON.stringify(M.song);
+      for (const [j,[font,look]] of [['NEWS','SOLID'],['SPORT','CHROME'],['TECHNO','CHROME'],['SCRIPT','SOLID']].entries()) {
+        H.clickId('vid.preset'+(4+j)); H.frames(1);
+        const c=vid.chan(M.song,0);
+        assert.deepStrictEqual([c.text,c.font,c.look],['Late Show',font,look]);
+        assert.strictEqual(c.k.length,8);
+        assert.deepStrictEqual(S.validate(M.song),[]);
+        V.undo(); H.frames(1);
+        assert.strictEqual(JSON.stringify(M.song),start);
+      }
+      vid.setCart(false);
+      C.exec('vid.preset',{ch:0,k:4});
+      assert(!vid.cartIn());
+      assert(vid.cartMissing(M.song).includes('NEWS'));
+    } finally { vid.setCart(cart); V.setSong(JSON.stringify(before),'WORDS'); }
   };
   T['vid: TYPE CARTRIDGE 1: eight faces more for WORDS, drawn by the chip; out of the slot they are SANS, and the song says so'] = async () => {
     const vid = V.vid, K = window.S88K, say0 = K.say, said = [];

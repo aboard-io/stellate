@@ -1,0 +1,6 @@
+# @icon rx:REVERSE
+# @about Listen for the swell before each drum hit when the bar plays backwards.
+# @pad 5 t6 rx:REVERSE
+section.transition k=here.section mode="REVERSE" steps=[
+  {op: "REVERSE", parts: 1}
+]

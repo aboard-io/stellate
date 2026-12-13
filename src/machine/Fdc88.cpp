@@ -88,10 +88,15 @@ static s88::Json listDir(const std::string& dir, const std::string& ext) {
 bool Fdc88::call(const std::string& cmd, const s88::Json& args, s88::Json& result) {
     auto S = [&](size_t k) { return args.size() > k && args[k].isString() ? args[k].str() : std::string(); };
     if (cmd == "listSongs") { result = listDir(host::userFolder("Songs"), ".png"); return true; }
+    if (cmd == "createSong") { result = s88::createBase64File(host::userFolder("Songs") + "/" + safeName(S(0)) + ".png", S(1)); return true; }
     if (cmd == "saveSong") { result = s88::writeBase64File(host::userFolder("Songs") + "/" + safeName(S(0)) + ".png", S(1)); return true; }
     if (cmd == "loadSong") {
         std::vector<uint8_t> b;
-        result = readFile(host::userFolder("Songs") + "/" + safeName(S(0)) + ".png", b) ? s88::Json(toBase64(b.data(), b.size())) : s88::Json();
+        const auto path = host::userFolder("Songs") + "/" + safeName(S(0)) + ".png";
+        std::error_code error;
+        if (!fs::exists(path, error) && !error) result = s88::Json();
+        else if (fs::is_regular_file(path, error) && readFile(path, b) && !b.empty()) result = s88::Json(toBase64(b.data(), b.size()));
+        else result = s88::Json(false); // unreadable, so the name is not available
         return true;
     }
     if (cmd == "deleteSong") { std::error_code ec; result = fs::remove(host::userFolder("Songs") + "/" + safeName(S(0)) + ".png", ec); return true; }

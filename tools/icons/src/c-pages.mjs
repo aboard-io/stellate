@@ -15,12 +15,18 @@ const card = (P, x, y, w, h, fn, amp) => { P.rect(x, y, w, h, '#').rect(x + 1, y
 const slot = (P, x, y0, y1) => { for (let y = y0; y <= y1; ++y) if (P.get(x, y) === '.') P.px(x, y, 'G'); return P; };
 const grille = (P, x, y, rows) => { rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== ' ') P.px(x + i, y + j, j % 2 ? 'G' : 'S'); })); return P; };
 
+function scenes(P, n) {
+  const pad = n === 12 ? 1 : n === 16 ? 2 : n === 24 ? 3 : 4;
+  const w = n - 2*pad, h = Math.floor((w-2)/3), top = Math.floor((n-3*h-2)/2);
+  const part = Math.floor((w-1)/3);
+  P.rect(pad, top, w, h, 'o').rect(pad, top+h+1, part, h, 'b')
+    .rect(pad+part+1, top+h+1, w-part-1, h, 'b').rect(pad+part+1, top+2*h+2, w-part-1, h, 'g');
+  return P.outline();
+}
+
 export const icons = {
-  pSong: { is: 'clips laid out on their lanes: the arrangement',
-    12: P => P.rect(1, 2, 5, 2, 'o').rect(7, 2, 4, 2, 'o').rect(3, 5, 8, 2, 'b').rect(1, 8, 3, 2, 'g').rect(5, 8, 6, 2, 'g').outline(),
-    16: P => P.rect(2, 2, 6, 3, 'o').rect(9, 2, 5, 3, 'o').rect(4, 6, 10, 3, 'b').rect(2, 10, 4, 3, 'g').rect(7, 10, 7, 3, 'g').outline(),
-    24: P => P.rect(2, 2, 9, 4, 'o').rect(12, 2, 10, 4, 'o').rect(6, 7, 16, 4, 'b').rect(2, 12, 6, 4, 'g').rect(9, 12, 13, 4, 'g')
-      .rect(2, 17, 12, 4, 'v').rect(15, 17, 4, 4, 'v').outline() },
+  pSong: { preferred: true, is: 'three coloured parts aligned in scene columns',
+    12: scenes, 16: scenes, 24: scenes, 32: scenes },
   pPattern: { is: 'two quavers, beamed: the notes',
     12: P => P.rect(5, 1, 6, 2, 'v').bits(1, 6, ['      vvv ', '     vvvvv', ' vvv  vvv ', 'vvvvv', ' vvv ']).outline().rect(5, 3, 1, 6, '#').rect(10, 3, 1, 4, '#'),
     16: P => P.rect(4, 2, 9, 2, 'v').rect(4, 4, 2, 7, 'v').rect(11, 4, 2, 5, 'v')
@@ -125,14 +131,6 @@ export const icons = {
 // ---------------------------------------------------------------- 32: each page drawn again, larger and finer, for a
 // screen of two dots a pixel (LO-RES's tabs and cards) and anything shown big: the same thing, more of its detail
 const staff32 = (P, ys) => { for (const y of ys) for (let x = 2; x <= 29; ++x) if (P.get(x, y) === '.') P.px(x, y, 'G'); return P; };
-// a note's mark in a clip: short dashes along its middle row
-const marks = (P, x0, x1, y, xs) => { for (const x of xs) if (x >= x0 && x <= x1) P.px(x, y, 'K'); return P; };
-Object.assign(icons.pSong, { 32: P => {
-  const lanes = [[3, 'o', [[3, 12], [14, 28]]], [9, 'b', [[7, 22], [24, 28]]], [15, 'g', [[3, 8], [10, 28]]], [21, 'v', [[3, 18], [20, 24]]]];
-  for (const [y, m, cs] of lanes) for (const [a, b] of cs) P.rect(a, y, b - a + 1, 5, m);
-  P.outline();
-  for (const [y, , cs] of lanes) for (const [a, b] of cs) { marks(P, a + 1, b - 1, y + 2, [a + 1, a + 2, a + 5, a + 8, a + 9, a + 12, a + 15, a + 16]); }
-  return P.rect(16, 2, 1, 28, 'E'); } });
 Object.assign(icons.pPattern, { 32: P => {
   const head = ['   vvvvv ', ' vvvvvvvv', 'vvvvvvvvv', 'vvvvvvvvv', 'vvvvvvvv ', ' vvvvv   '];
   P.rect(10, 5, 17, 4, 'v').rect(10, 9, 3, 14, 'v').rect(24, 9, 3, 11, 'v').bits(3, 21, head).bits(17, 18, head).outline();

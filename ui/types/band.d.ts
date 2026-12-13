@@ -72,9 +72,11 @@ interface BandGenre {
 }
 /** what a genre's code chose for a seed (A.genreRules): its sections; per section, part (0 bass .. 3 drums) and bar, the
  * variation played and the steps written; what it said; or an error and its line */
-interface BandRules { secs?: { role: string; bars: number; use?: number[] }[] | null; pick?: number[][][] | null; text?: (string | null)[][][] | null; out?: string[]; error?: string; line?: number }
+type BandPatternNames = Record<string, string>;
+interface BandPlayer { name: string; role: BandMemberRole; theme?: string; sound?: string }
+interface BandRules { players?: BandPlayer[]; secs?: { role: string; bars: number; use?: number[]; roots?: number[]; parts?: BandPatternNames }[] | null; pick?: number[][][] | null; text?: (string | null)[][][] | null; out?: string[]; error?: string; line?: number }
 /** a song's form as the preview shows it (B.formOf) */
-interface BandFormShown { bpm: number; total: number; lift: BandLift | null; secs: { role: string; start: number; bars: number; level: number; vars: number[]; vb: number[][] | null }[] }
+interface BandFormShown { bpm: number; total: number; lift: BandLift | null; secs: { role: string; start: number; bars: number; level: number; roots?: number[]; parts?: BandPatternNames; vars: number[]; vb: number[][] | null }[] }
 /** a theme's variation (B.varText): worked out from the theme (UP SHIFT THIN ORN REV, by n) or written (EDIT, text); w its weight 0..9 */
 interface BandVar { kind: string; n?: number; w?: number; text?: string; name?: string }
 /** a section of a genre's own form: role, bars (0 the genre's), reps, keep (percent), use per theme (-1 any, 0 the theme, k variation k) */
@@ -187,6 +189,7 @@ interface BandGx {
 interface BandSongCtx { meter: BandMeter; BN: number; BT: number; E8: number; key: number }
 /** a section of the form (sectionsOf, shapeForm) */
 interface BandSection {
+  roots?: number[]; parts?: BandPatternNames;
   role: BandSectionRole; bars: number; gx: BandGx; start: number; cyc: number; nth: number; level: number;
   solo?: number; fade?: boolean; bend?: BandBend | null; stop?: BandStop | null; fill?: boolean; label?: string;
   /** a unit's section (unitsOf) */
@@ -204,6 +207,7 @@ interface BandForm { secs: BandSection[]; total: number; peak: number }
 interface BandUnits { secs: BandUnit[]; total: number; peak?: number; BN?: number }
 /** a bar's chords (harmonise): roots as degrees, pitch classes over the key; the next bar's */
 interface BandHarm {
+  home?: { r: number; lean: boolean };
   r: number; r2: number; lean: boolean; split: boolean; pc: number[]; pc2: number[]; mode: number[]; rn: number; pcn: number[];
 }
 /** the last chorus lifted */
@@ -345,6 +349,11 @@ interface BandAddOpts {
 
 /** ui/stellate.js: window.S88.band */
 interface BandApi {
+  KIND_UNI: Record<string, number[]>;
+  BAND_SLOTS: number[];
+  unisonOf(o: Operator): number;
+  opCost(o: Operator): number;
+  moveSlots<T>(song: T, from: number[]): T;
   // music
   MODES: Record<BandModeName, number[]>; SCALE_NAME: Record<BandModeName, string>;
   // the genres and the presets
@@ -485,6 +494,7 @@ interface BandApi {
   syllables(text: string | null | undefined): string[];
   singWords(out: BandSong, t: number, units: BandUnits, bank: { lang: string; text: BandLyricText }, custom: string | null): number;
   rapBar(bar: number, inn: number, BN: number): BandLineNote[];
+  players(list: unknown, steps: number): BandPlayer[];
   membersWanted(ms: BandMembersWanted): number[];
   notesAtPass(pat: BandPattern, pass: number): BandPatternNote[];
   feelOf(name: string | null | undefined): BandFeel;

@@ -6,9 +6,6 @@
 
 namespace s88 {
 
-const char* const REMIX_MODES[RM_COUNT] = { "STUTTER", "SLOWDOWN", "SPEED UP", "HALF TIME", "DOUBLE TIME", "REVERSE", "SHUFFLE",
-                                            "SCRATCH", "GATE", "BUILD", "ECHO OUT", "FILTER DROP", "PICKUP", "AUTO",
-                                            "CHOPPER", "SPLICER" };
 const char* const REMIX_LENGTHS[numRemixLen] = { "1/4 BAR", "1/2 BAR", "1 BAR", "2 BARS", "4 BARS", "8 BARS" };
 const double REMIX_LEN16[numRemixLen] = { 4, 8, 16, 32, 64, 128 };
 const char* const REMIX_QUANTS[numRemixQuant] = { "NOW", "1/16", "BEAT", "BAR", "END" };
@@ -52,6 +49,15 @@ void Remix::prepare(double rate) {
     st = RemixStatus();
 }
 
+void Remix::leaveSection() {
+    if (pendingStart && pendingOpts.quant == RQ_END) pendingStart = false;
+    if (!trans || !state) return; // held performance pads have their own clock
+    state = 0;
+    pendingRelease = pendingStop = restart = false;
+    g = 0;
+    st = RemixStatus();
+}
+
 void Remix::trigger(const RemixOpts& o) {
     pendingOpts = o;
     pendingOpts.mode = std::clamp(o.mode, 0, RM_COUNT - 1);
@@ -91,8 +97,17 @@ void Remix::startChunk(double start16, int k, double s16) {
     const bool hold = opts.hold != 0;
     const double total = hold ? 1e12 : runLen16;
     const double left = total - (start16 - startAt);
-    if (opts.mode != RM_AUTO) {
-        ch.mode = opts.mode;
+    const auto& program = opts.score();
+    const int first = program.steps[0].op;
+    ch.pad = opts.mode;
+    ch.sequence = program.count > 1;
+    if (ch.sequence) {
+        // SPL parts divide the requested musical length. A held pad repeats the phrase.
+        const auto& step = program.steps[k % program.count];
+        ch.mode = step.op;
+        ch.len16 = ch.curve16 = runLen16 * step.parts / program.total;
+    } else if (first != RM_AUTO) {
+        ch.mode = first;
         ch.len16 = left;
         ch.curve16 = hold ? 16 : runLen16;
     } else { // a bar (or a beat, when the whole is under a bar) each; sometimes two halves; a fill to end on
@@ -114,7 +129,7 @@ void Remix::startChunk(double start16, int k, double s16) {
         ch.curve16 = len;
     }
     // the mode's own set-up
-    const uint32_t seed = opts.mode == RM_AUTO ? hash32(opts.seed, uint32_t(k)) : opts.seed;
+    const uint32_t seed = first == RM_AUTO || ch.sequence ? hash32(opts.seed, uint32_t(k)) : opts.seed;
     if (ch.mode == RM_SHUFFLE) {
         const int nS = opts.slice == 2 ? 8 : 16;
         for (int i = 0; i < nS; ++i) perm[i] = i;
@@ -323,7 +338,7 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
         // commands, resolved on the grid
         if (pendingStart) {
             pendingStart = false;
-            const double lead = pendingOpts.mode == RM_SPLICER ? 16 : 0; // SPLICER: the bar it records, then the length
+            const double lead = pendingOpts.score().steps[0].op == RM_SPLICER ? 16 : 0; // SPLICER: the bar it records, then the length
             if (pendingOpts.quant == RQ_END) {
                 // a transition: the length before the scene's end, up to it (less left: from now). Pressed while one
                 // runs, nothing (it is already the way into the next scene); while one is armed, armed afresh.
@@ -387,6 +402,8 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
         float wet[2] = { L[i], R[i] };
         const double x = std::clamp(e16 / ch.curve16, 0.0, 1.0);
         switch (ch.mode) {
+        case RM_DRY: break;
+        case RM_REST: wet[0] = wet[1] = 0; break;
         case RM_GATE: {
             const int step = int(std::floor(e16)) & 15;
             const float tg = (gateBits >> step) & 1 ? 1.f : 0.f;
@@ -448,6 +465,17 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
             break;
         }
         }
+        // Fade wet read heads at internal cuts. Going through the dry signal
+        // here would leak the original beat between two successive rests.
+        if (ch.sequence) {
+            const double edge = std::min(ch.len16 * 0.25, sr * inc * 0.0015);
+            double distance = chunkIdx ? e16 : edge;
+            if (opts.hold || ch.start16 + ch.len16 < endAt - 1e-9)
+                distance = std::min(distance, ch.len16 - e16);
+            const float gain = float(std::clamp(distance / edge, 0.0, 1.0));
+            wet[0] *= gain;
+            wet[1] *= gain;
+        }
         // the crossfade: in over 3 ms from the grid, out over 3 ms from the grid
         g = state == 2 ? std::min(1.0, g + fadeStep) : std::max(0.0, g - fadeStep);
         const float k = float(g) * opts.mix;
@@ -455,7 +483,7 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
         R[i] += (wet[1] - R[i]) * k;
         if (state == 3 && g <= 0) state = restart ? 1 : 0;
         st.state = state;
-        st.mode = ch.mode;
+        st.mode = opts.program.count ? -1 : (ch.sequence || ch.mode < 0 ? ch.pad : ch.mode);
         st.progress = float(opts.hold ? std::fmod(pos - startAt, 16.0) / 16 : std::clamp((pos - startAt) / runLen16, 0.0, 1.0));
     }
     for (auto& c : svf) for (auto& z : c) if (std::fabs(z) < 1e-20f) z = 0;
@@ -467,6 +495,7 @@ void Remix::process(float* L, float* R, int n, const Clock& clk) {
     if (state == 0) st.mode = -1;
     const double now = clk.pos16 + n * std::max(1e-9, clk.inc16);
     st.transition = trans && state != 0;
+    st.preview = st.transition && opts.preview;
     st.startIn = state == 1 ? std::max(0.0, startAt - now) : 0;
     st.left = state != 0 && !opts.hold ? std::max(0.0, endAt - now) : 0;
 }

@@ -1,4 +1,3 @@
-spl 2
 # GOLDEN AGE, of the CITY POP family: 112 BPM, straight, 4/4, in E LYD.
 # Run from an empty machine: node tools/genres.js golden-age
 use "genres"

@@ -1,10 +1,15 @@
-spl 2
-# LOWPASS: a two-pole low-pass, a state-variable filter worked out a sample at a time (its two states kept from one
-# sample to the next), on each side. CUTOFF from 20 Hz to 20 kHz along the knob, RES to a ring.
+# @title Low pass
+# @icon fx:FILTER
+# @about Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle.
 effect LOWPASS
   about "A TWO-POLE LOW-PASS WITH RESONANCE"
   knob CUTOFF = 60
   knob RES = 20
+  faceplate "Low pass"
+  meter level
+  signal buzz
+  control CUTOFF "Cutoff" exp 20 20000 "Hz" "Choose where the treble starts to fade. The filter caps at one sixth of the sample rate."
+  control RES "Resonance" linear 0 100 "%" "Bring out the pitches near the cutoff."
   state lowL = 0
   state bandL = 0
   state lowR = 0

@@ -10,19 +10,34 @@
 'use strict';
 const Host = window.S88Host;
 const M = window.S88, V = window.S88V, O = window.S88Ops, L = window.S88L, U = V.U, St = window.S88State, P64 = window.S88PNG;
-const { vid, playing, posNow, patNow, rendered, pending, follows, follow, wipeNames, famNames, wipeFams, ramps, icons, Bt, monitor, corners } = window.S88App.videoParts; // (os/app/video.js)
+const { vid, playing, posNow, patNow, rendered, pending, follows, follow, wipeNames, famNames, wipeFams, ramps, icons, Bt } = window.S88App.videoParts; // (os/app/video.js)
 
 // the cartridge in the card's slot: the machine's, not the song's (kept on this machine; in, at first)
 let cartIn = (() => { try { return typeof localStorage === 'undefined' || localStorage.getItem('s88.vse.cart') !== '0'; } catch (e) { return true; } })();
 vid.cartIn = () => cartIn;
 vid.setCart = (/** @type {boolean | number} */ on) => { cartIn = !!on; try { if (typeof localStorage !== 'undefined') localStorage.setItem('s88.vse.cart', cartIn ? '1' : '0'); } catch (e) { /* (kept for this run) */ } };
-// the cartridge faces a song's WORDS use while the cartridge is out (drawn as SANS)
-vid.cartMissing = (/** @type {Song} */ s) => { if (cartIn) return []; /** @type {string[]} */ const out = []; for (let i = 0; i < 4; ++i) { const c = vid.chan(s, i); if (c.gen === 'WORDS' && vid.isCartFace(c.font) && out.indexOf(c.font) < 0) out.push(c.font); } return out; };
+// A missing face falls back to Sans in both Words and Motion. Keep the
+// saved choice so inserting the cartridge or disk restores the title.
+/** @param {Song} s @param {(face:string)=>boolean} matches */
+function missingFaces(s,matches) {
+  const names=/** @type {Set<string>} */ (new Set());
+  for (let i=0;i<4;i++) {
+    const c=vid.chan(s,i);
+    if (c.gen==='WORDS' && matches(c.font)) names.add(c.font);
+  }
+  for (const sc of vid.of(s).motion || []) for (const sh of sc?.shapes || []) {
+    if (sh.kind!=='TEXT') continue;
+    const name=vid.FONTS[(sh.face||0)-3];
+    if (name && matches(name)) names.add(name);
+  }
+  return [...names];
+}
+vid.cartMissing = s => cartIn ? [] : missingFaces(s,vid.isCartFace);
 // FACES DISK 1 (43.32) in the card's drive: the machine's too, kept the same way; the faces a song wants while it is out
 let diskIn = (() => { try { return typeof localStorage === 'undefined' || localStorage.getItem('s88.vse.disk') !== '0'; } catch (e) { return true; } })();
 vid.diskIn = () => diskIn;
 vid.setDisk = (/** @type {boolean | number} */ on) => { diskIn = !!on; try { if (typeof localStorage !== 'undefined') localStorage.setItem('s88.vse.disk', diskIn ? '1' : '0'); } catch (e) { /* (kept for this run) */ } };
-vid.diskMissing = (/** @type {Song} */ s) => { if (diskIn) return []; /** @type {string[]} */ const out = []; for (let i = 0; i < 4; ++i) { const c = vid.chan(s, i); if (c.gen === 'WORDS' && vid.isDiskFace(c.font) && out.indexOf(c.font) < 0) out.push(c.font); } return out; };
+vid.diskMissing = s => diskIn ? [] : missingFaces(s,vid.isDiskFace);
  
   // the picture: 320 x 200, or WIDE 384 x 216 (43.16; set from the chip as it starts)
   // a clip's frames: 320 x 200 whatever the picture's size (the chip fills WIDE with them)
@@ -73,7 +88,7 @@ vid.libPut = async (slot, c, grid) => {
 /** @param {VidFile} f @returns {Promise<Uint8ClampedArray[] | null>} */
 vid.decode = f => new Promise((resolve, reject) => {
   const G = window.S88G, bytes = P64.fromB64(f.base64), film = /\.(mp4|webm|mov)$/i.test(f.name);
-  const url = URL.createObjectURL(new Blob([bytes], { type: film ? 'video/' + (/\.mov$/i.test(f.name) ? 'quicktime' : /** @type {string} */ (f.name.split('.').pop()).toLowerCase()) : 'image/' + /** @type {string} */ (f.name.split('.').pop()).toLowerCase().replace('jpg', 'jpeg') }));
+  const url = URL.createObjectURL(new Blob([bytes.buffer instanceof ArrayBuffer ? /** @type {Uint8Array<ArrayBuffer>} */ (bytes) : bytes.slice()], { type: film ? 'video/' + (/\.mov$/i.test(f.name) ? 'quicktime' : /** @type {string} */ (f.name.split('.').pop()).toLowerCase()) : 'image/' + /** @type {string} */ (f.name.split('.').pop()).toLowerCase().replace('jpg', 'jpeg') }));
   /** @param {Uint8ClampedArray[] | null} v @param {Error} [e] */
   const done = (v, e) => { URL.revokeObjectURL(url); if (e) reject(e); else resolve(v); };
   if (!film) { const img = new Image(); img.onload = () => done(/** @type {Uint8ClampedArray[]} */ ([G.rgbaOf(img, vid.CW, vid.CH)].filter(Boolean))); img.onerror = () => done(null, new Error('not a picture')); img.src = url; return; }
@@ -121,6 +136,12 @@ let diskNow = -1, /** @type {Song | null} */ diskWarned = null;
 let pixIn = ['', '', '', '', '', '', '', '', '', '', '', ''];
 // the scenes (MOTION, SOLID, 43.33): a slot's scene list as last sent; sent again when it changes, its time every frame
 /** @type {(Int32Array | null)[]} */ let scenesIn = [];
+/** @param {VseChip} b @param {number} slot @param {VidClip|null} c */
+function sendClip(b,slot,c) {
+  const blank=/** @type {any} */ (c);
+  const frames=blank?.blank ? blank.frames : vid.clipFrames(c);
+  b.clip(slot,c && frames ? {pal:c.pal,frames,cycle:c.cycle} : null);
+}
 const loadClips = (/** @type {Song} */ s) => {
   if (!clipsIn) { clipsIn = []; scenesIn = []; }
   for (let slot = 0; slot < vid.CLIP_SLOTS; ++slot) {
@@ -132,8 +153,7 @@ const loadClips = (/** @type {Song} */ s) => {
     const was = clipsIn[slot]; clipsIn[slot] = c;
     const be = X.backend();
     if (c && was && be && be.cycle && !(/** @type {any} */ (c)).blank && was.data === c.data && was.fd === c.fd && was.n === c.n && was.pal === c.pal) { be.cycle(slot, c.cycle); continue; }
-    const fr = c && (/** @type {any} */ (c)).blank ? (/** @type {any} */ (c)).frames : vid.clipFrames(c);
-    chip().clip(slot, fr ? { pal: /** @type {VidClip} */ (c).pal, frames: fr, cycle: /** @type {VidClip} */ (c).cycle } : null); // (frames: a clip there)
+    sendClip(chip(),slot,c);
   }
 };
 // the song's degrees as the chip's 1024ths of a turn: the nearest, a half up (ui/os/app/dve.js's DV.deg)
@@ -142,59 +162,160 @@ vid.turn = (/** @type {number | undefined} */ d) => Math.floor((2048 * ((d || 0)
 
 
  
-// WIPES' TRY: a channel wiped in once over 1.2 s, no cue made (the picked channel; the others as they are)
-/** @type {{ w: number, ch: number, t0: number } | null} */ let trying = null;
-/** @param {number} w @param {number} ch @param {number} now */
-vid.tryWipe = (w, ch, now) => { trying = { w, ch, t0: now }; };
+// A brief audition overrides the channel's timeline, without editing the cue.
+let trying = /** @type {ReturnType<typeof vid.trying>} */ (null);
+vid.tryWipe = (w, ch, now, cue) => {
+  trying = { w, ch, t0:now };
+  if (cue) {
+    trying.edge = vid.wipeEdge(cue);
+    trying.out = cue.do === 'WIPE OUT';
+  }
+};
 vid.trying = () => trying;
-const tryNow = (/** @type {number} */ ch) => { if (!trying || trying.ch !== ch) return null; const p = (window.S88K.now() - trying.t0) / vid.TRY_MS; if (p >= 1.25 || p < 0) { trying = null; return null; } return { wipe: trying.w, pos: Math.round(Math.min(1, p) * 256) }; };
+const tryNow = (/** @type {number} */ ch) => {
+  if (!trying || trying.ch !== ch) return null;
+  const p = (window.S88K.now() - trying.t0) / vid.TRY_MS;
+  if (p >= 1.25 || p < 0) { trying = null; return null; }
+  const pos = Math.round(Math.min(1,p)*256);
+  return { wipe:trying.w, pos:trying.out ? 256-pos : pos, edge:trying.edge };
+};
+// The same registers drive a solo source in Script and its channel on air.
+/** @param {(p:number,v:number)=>void} set @param {VidChannel} c @param {number} speed */
+function sourceRegisters(set,c,speed) {
+  set(P.GEN, Math.max(0,vid.GENS.indexOf(c.gen)));
+  set(P.CLIP,c.clip); set(P.LOOP_A,c.loopA); set(P.LOOP_B,c.loopB); set(P.PINGPONG,c.ping);
+  set(P.FONT,Math.max(0,vid.FONTS.indexOf(c.font))); set(P.LOOK,Math.max(0,vid.LOOKS.indexOf(c.look)));
+  set(P.SEED,c.seed); set(P.SPEED,speed);
+  set(P.BLEND,Math.max(0,vid.BLENDS.indexOf(c.blend)));
+  for (let j=0;j<8;j++) set(P.K0+j,c.k?.[j]|0);
+}
+/** @type {Promise<VseChip>|null} */
+let previewChip=null;
+vid.pixelFrame=async (s,plan,startFrame=0)=>{
+  await vid.load();
+  if (!previewChip) previewChip=X.independent().catch(e=>{previewChip=null;throw e;});
+  const b=await previewChip, v=vid.of(s), i=plan.ch;
+  const size=b.start(v.fps===25?25:30,v.wide?1:0);
+  const c=vid.chan(s,i);
+  const fx=plan.program.kind==='FX', wipe=plan.program.kind==='WIPE';
+  // The first channel of a new song is an empty title. Use a test card on the private chip only.
+  const testCard=wipe && c.gen==='WORDS' && !vid.textOf(s,i,false,0).trim();
+  if (testCard) c.gen='BARS';
+  if (!fx && !wipe) c.gen='USER';
+  c.k=Object.assign(vid.knobs(s,i),plan.knobs);
+  if (testCard) c.k[4]=1; // BARS mode 1 fills the frame with stationary colour bars.
+  for (let j=0;j<4;j++) b.set(j,P.MUTE,j===i?0:1);
+  sourceRegisters((p,x)=>b.set(i,p,x),c,c.speed);
+  b.set(i,P.FADER,255); b.set(i,P.SOLO,1); b.set(i,P.LEVEL,255);
+  b.master(MS.AA,Math.max(0,vid.AAS.indexOf(vid.master(s).aa)));
+  const code=window.S88Pix.encode(plan.program);
+  const scene=c.gen==='CLIP' ? vid.liveScene?.(s,c.clip) : null;
+  if ((fx || wipe) && c.gen==='USER') {
+    const source=vid.pixOf(s,i)[0];
+    if (!source || !b.prog?.(i,0,source)) throw new Error('Choose a pixel source on channel '+(i+1));
+  } else if (c.gen==='CLIP') {
+    const clip=scene?.clip || vid.clips(s)[c.clip];
+    if (!clip) throw new Error('Choose a clip on channel '+(i+1));
+    sendClip(b,c.clip,clip);
+    if (scene && !b.scene?.(c.clip,scene.list)) throw new Error('The chip refused the scene.');
+    b.master(MS.TEMPO,Math.round((s.bpm||120)*100));
+  } else if (c.gen==='WORDS') {
+    const text=vid.textOf(s,i,false,0);
+    if (!text.trim()) throw new Error('No text. Try another channel.');
+    b.cart(cartIn); b.disk(diskIn); b.text(i,text);
+  }
+  const period=1000/(v.fps===25?25:30);
+  let last=-1, tick=0, shown=startFrame;
+  const draw=()=>{
+    b.master(MS.PREVIEW_FRAME,tick);
+    if (wipe) {
+      // Open halfway so the edge is visible before Play. Travel in both directions.
+      const phase=(tick*period+500)%3000;
+      b.set(i,P.WIPE,-2);
+      b.set(i,P.WIPE_POS,Math.round(256*Math.max(0,Math.min(1,phase/1000,(2500-phase)/1000))));
+    }
+    if (scene) b.sceneTime?.(c.clip,scene.t+Math.floor(tick*period*(s.bpm||120)*256/15000));
+    const drawn=b.tick();
+    if (drawn) shown=tick;
+    tick++;
+    return drawn;
+  };
+  const advance=(/** @type {number} */ now)=>{
+    if (last<0 || now<last) last=now;
+    const due=Math.floor((now-last)/period);
+    if (!due) return null;
+    last=due>3?now:last+due*period;
+    let changed=false;
+    for (let n=0;n<Math.min(due,3);n++) changed=draw()||changed;
+    return changed?b.rgba(false):null;
+  };
+  // Repaint the last visible frame when bypassing. Pay any outstanding
+  // chip cycles without advancing the private picture clock.
+  /** @param {boolean} bypass @returns {PixelFrame} */
+  function render(bypass) {
+    if (!b.prog?.(i,wipe?2:fx?1:0,bypass?null:code)) throw new Error('The chip refused the pixel program.');
+    const {cost,budget}=b.stats();
+    let remaining=Math.ceil(cost/Math.max(1,budget))+1;
+    do {
+      tick=shown;
+      if (draw()) return {...size,testCard,get position(){ return shown; },rgba:b.rgba(true),cost:b.stats().cost,budget:b.stats().budget,advance,compare:fx?render:undefined};
+    } while (--remaining>0);
+    throw new Error('The chip could not draw this frame.');
+  }
+  return render(false);
+};
 const push = (/** @type {Song} */ s0) => {
   const s = vid.override ? Object.assign({}, s0, { video: vid.override }) : s0;
-  const v = vid.of(s), play = playing() || !!vid.override, pos = posNow();
+  const preview = vid.previewStep(), v = vid.of(s), play = playing() || !!vid.override || preview != null, pos = preview ?? posNow();
   for (let i = 0; i < 4; ++i) {
     const c = vid.chan(s, i), e = Object.assign({ on: 0, a: 2, d: 6, s: 200, r: 12 }, c.env), set = (/** @type {number} */ p, /** @type {number} */ x) => chip().set(i, p, x | 0);
     // VIDEO's destinations (spec 15.1): what the tracks' routes and lanes move on this channel, added to its own values
     const mv = M.vidMod, mo = (/** @type {number} */ q) => mv ? mv[i * 8 + q] || 0 : 0, cl = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
-    set(P.GEN, Math.max(0, vid.GENS.indexOf(c.gen))); set(P.SEED, c.seed); set(P.SPEED, cl(c.speed + mo(7), 0, 255)); set(P.FADER, cl(c.fader + mo(0), 0, 255));
-    set(P.BLEND, Math.max(0, vid.BLENDS.indexOf(c.blend))); set(P.MUTE, c.mute); set(P.SOLO, c.solo);
+    sourceRegisters(set,c,cl(c.speed + mo(7), 0, 255)); set(P.FADER, cl(c.fader + mo(0), 0, 255));
+    set(P.MUTE, c.mute); set(P.SOLO, c.solo);
     set(P.ENV_ON, e.on); set(P.A, e.a); set(P.D, e.d); set(P.S, e.s); set(P.R, e.r); set(P.X, cl(c.x + mo(2), -320, 320)); set(P.Y, cl(c.y + mo(3), -200, 200)); set(P.ZOOM, cl(c.zoom + mo(1), 32, 1024));
-    set(P.CLIP, c.clip); set(P.LOOP_A, c.loopA); set(P.LOOP_B, c.loopB); set(P.PINGPONG, c.ping);
-    set(P.FONT, Math.max(0, vid.FONTS.indexOf(c.font))); set(P.LOOK, Math.max(0, vid.LOOKS.indexOf(c.look)));
-    const kn = c.k || []; for (let j = 0; j < 8; ++j) set(P.K0 + j, kn[j] | 0);
+    const beats = c.gen === 'CLIP' ? vid.clips(s)[c.clip]?.beats || 0 : 0;
+    set(P.CLIP_BEATS, beats);
+    set(P.SONG_STEP, beats && play && !vid.override ? Math.floor(pos * 256) : -1);
     // the DVE (43.19): the song's degrees as the chip's 1024ths of a turn (the nearest, a half up: S88Dve.deg's rule)
     set(P.ROT_X, vid.turn((c.rotX || 0) + mo(4))); set(P.ROT_Y, vid.turn((c.rotY || 0) + mo(5))); set(P.ROT_Z, vid.turn((c.rotZ || 0) + mo(6))); set(P.EYE, c.eye == null ? 256 : c.eye);
     // the LEVEL follower: the track's meter (a peak, 0..1) on the opacity, lifted so a quiet track still shows
     const t = vid.fromOf(s, i), m = M.meters && t >= 0 ? M.meters[t] || 0 : 0;
     set(P.LEVEL, c.level && t >= 0 ? Math.round(Math.sqrt(Math.min(1, m * 1.4)) * 255) : 255);
-    // the cues, while the song plays; stopped, every channel in
-    const q = tryNow(i) || (c.cut ? c.cut : play && !vid.override ? vid.cueState(s, i, pos) : { wipe: -1, pos: 256 }); // (BLOCKS: its own wipe between boxes)
+    // Cues follow the song or the ruler. Outside the timeline a stopped channel stays visible.
+    const audition = tryNow(i);
+    const q = audition || (c.cut ? c.cut : play && !vid.override ? vid.cueState(s, i, pos) : { wipe: -1, pos: 256 }); // (BLOCKS: its own wipe between boxes)
     set(P.WIPE, q.wipe); set(P.WIPE_POS, q.pos);
-    const ed = c.edge || (play && !vid.override ? vid.cueEdge(s, i, pos) : { soft: 0, border: 0, bcol: 0xFFF, rev: 0 }); // (BLOCKS' ads: their own cues' edge)
+    const ed = audition?.edge || c.edge || (play && !vid.override ? vid.cueEdge(s, i, pos) : { soft: 0, border: 0, bcol: 0xFFF, rev: 0 }); // (BLOCKS' ads: their own cues' edge)
     set(P.WIPE_SOFT, ed.soft); set(P.WIPE_BORDER, ed.border); set(P.WIPE_BCOL, ed.bcol); set(P.WIPE_REV, ed.rev);
     vid.pixOf(s, i).forEach((ints, slot) => { const key = ints ? ints.join(',') : ''; if (key !== pixIn[i * 3 + slot]) { pixIn[i * 3 + slot] = key; if (X.prog) X.prog(i, slot, ints); } });
-    const tx = vid.textOf(s, i, play);
+    const tx = vid.textOf(s, i, play, pos);
     if (tx !== textNow[i]) { textNow[i] = tx; chip().text(i, tx); }
   }
   const mm = vid.master(s);
+  // One sixteenth lasts 15 / bpm seconds. Keep the chip's real clock
+  // running for live envelopes, even when the ruler holds a generator.
+  const frame = preview == null ? -1 : Math.floor(preview * 15 * (v.fps===25?25:30) / (s.bpm || 120));
+  chip().master(MS.PREVIEW_FRAME,Math.min(frame,1000000));
   chip().master(MS.AA, Math.max(0, vid.AAS.indexOf(mm.aa))); // (ANTIALIAS, 43.36)
   chip().master(MS.TRAILS, mm.trails); chip().master(MS.ECHO, mm.echo); chip().master(MS.ECHO_MIX, mm.echoMix); chip().master(MS.SCAN, mm.scan);
   chip().master(MS.TEMPO, Math.round((s.bpm || 120) * 100)); // (a beat, to colour cycling: hundredths of a beat a minute)
   // PULSE on the beat (never STROBE's flash: the chip is never asked for it)
   chip().master(MS.STROBE, 0);
-  chip().master(MS.PULSE, playing() ? vid.pulseAt(mm, pos, s.bpm) : 0);
-  title(s, play && !vid.override);
+  chip().master(MS.PULSE, playing() || preview != null ? vid.pulseAt(mm, pos, s.bpm) : 0);
+  title(s, playing() && !vid.override);
   // the crawl (43.12): CHANNEL's line along the bottom, when it runs
   const cr = V.channel && V.channel.on() && V.channel.crawl ? V.channel.crawl : null, ck = cr ? cr.text + '|' + cr.speed + '|' + cr.bg + '|' + cr.fg : '';
   if (ck !== crawlNow) { crawlNow = ck; chip().crawl(cr ? cr.text : null, cr ? cr.speed : 0, cr ? cr.bg : 0, cr ? cr.fg : 0); }
   // TYPE CARTRIDGE 1 (43.13): in or out of the slot; a song that wants it while it is out says so, once
   if ((cartIn ? 1 : 0) !== cartNow) { cartNow = cartIn ? 1 : 0; chip().cart(cartNow); }
   const miss = vid.cartMissing(s), mk = miss.length ? miss.join(',') : '';
-  if (mk && cartWarned !== s) { cartWarned = s; window.S88Host.say('This song\'s WORDS want ' + vid.CART.name + ' (' + miss.join(', ') + '). It is out: SANS instead'); }
+  if (mk && cartWarned !== s) { cartWarned = s; window.S88Host.say('This song uses ' + vid.CART.name + ' (' + miss.join(', ') + '). It is out: SANS instead'); }
   if (!mk && cartWarned === s) cartWarned = null;
   // FACES DISK 1 (43.32): the same, for the drive 
   if ((diskIn ? 1 : 0) !== diskNow) { diskNow = diskIn ? 1 : 0; chip().disk(diskNow); }
   const dmiss = vid.diskMissing(s);
-  if (dmiss.length && diskWarned !== s) { diskWarned = s; window.S88Host.say('This song\'s WORDS want ' + vid.DISK.name + ' (' + dmiss.join(', ') + '). It is out: SANS instead'); }
+  if (dmiss.length && diskWarned !== s) { diskWarned = s; window.S88Host.say('This song uses ' + vid.DISK.name + ' (' + dmiss.join(', ') + '). It is out: SANS instead'); }
   if (!dmiss.length && diskWarned === s) diskWarned = null;
   loadClips(s);
   return v.fps === 25 ? 25 : 30;
@@ -237,7 +358,11 @@ const title = (/** @type {Song} */ s, /** @type {boolean} */ play) => {
 // output; cached until the song changes), walked step by step from where the track was last tick to its step now.
 // A track that follows the chords is moved by the chord playing (its root's move from the first chord's, the
 // shorter way round), as the engine moves it; a SYLLABLES channel also starts again on each syllable sung.
-let songVer = 0; if (window.S88Doc) window.S88Doc.listeners.push(() => { songVer++; });
+let songVer = 0;
+if (window.S88Doc) window.S88Doc.listeners.push((why,ops) => {
+  songVer++;
+  if (trying && (why === 'load' || ops.some(op=>!op.path.length))) trying = null;
+});
 /** @param {number} t @param {number} p @returns {Note[] | null} */
 const notesOf = (t, p) => {
   const key = t + ':' + p + ':' + songVer;
@@ -293,11 +418,20 @@ vid.step = (n = 1) => {
   const s = M.song;
   let fps = vid.of(s).fps === 25 ? 25 : 30;
   const wide = vid.of(M.song).wide ? 1 : 0;
+  if (wide !== wideNow) { ramps.length=0; icons.length=0; animKey=''; }
   if (fps !== fpsNow || wide !== wideNow) { { const d = chip().start(fps, wide); vid.W = d.w; vid.H = d.h; } wideNow = wide; cvs = null; fpsNow = fps; follow.length = 0; textNow = ['', '', '', '']; titleNow = ''; crawlNow = null; cartNow = -1; diskNow = -1; clipsIn = null; pixIn = pixIn.map(() => ''); }
   let drew = 0;
   for (let i = 0; i < n; ++i) { push(s); followNotes(s); drew += chip().tick() ? 1 : 0; }
   if (drew) dirty = true;
   return drew;
+};
+// The two displays remember different views. Only preview a box while
+// Blocks is visible. On Air owns the picture until the player stops it.
+vid.syncPreview = () => {
+  if (!V.channel || V.channel.on()) return;
+  const ui=vid.ui();
+  const blocks=U.lo?.on ? V.lo?.viewOf('vid')==='blocks' : vid.VIEWS[ui.view]==='BLOCKS';
+  vid.override=blocks ? V.channel.preview(ui.box|0) : null;
 };
 vid.pump = (/** @type {number} */ now) => {
   if (!on()) return 0;
@@ -325,6 +459,10 @@ const toneSet = (/** @type {boolean} */ on) => {
 // every frame of the screen, whatever page: the chip runs while a song that uses it plays (VID itself pumps it too)
 vid.background = (/** @type {number} */ now) => {
   const s = M.song;
+  if (U.vid && vid.ui().scoreBars && (U.page !== 'vid' || vid.VIEWS[U.vid.view] !== 'TIMELINE')) {
+    delete vid.ui().scoreBars; delete vid.ui().timelineStart;
+  }
+  if (U.vid && vid.ui().scrub != null && (U.page !== 'vid' || vid.VIEWS[U.vid.view] !== 'TIMELINE' || vid.override || window.S88App.chart().state !== 'STOPPED')) delete vid.ui().scrub;
   if (s) toneSet(vid.toneWanted(s));
   if (vid.override && !(V.channel && V.channel.on()) && U.page !== 'vid') vid.override = null; // (BLOCKS' box picked: shown on VID only)
   if (!s || !((vid.inUse(s) && playing()) || vid.override)) return 0;
@@ -352,7 +490,7 @@ vid.canvas = () => {
 // the picture's RGBA bytes now (the tests')
 vid.rgba = () => on() ? chip().rgba(true) : null;
 // RENDER KARAOKE's (os/app/render.js, 43.30): the chip anew at the next step, and a track's notes as they are followed
-vid.restart = () => { fpsNow = 0; t0 = 0; }; vid.notesOf = notesOf;
+vid.restart = () => { fpsNow = 0; t0 = 0; trying = null; }; vid.notesOf = notesOf;
 
  // (tests/ui/vid.js checks it against the chip's)
  
@@ -386,6 +524,4 @@ if (Bt && Bt.begin) {
   });
 }
 
-if (window.S88G && window.S88G.ICONS && !window.S88G.ICONS.full) window.S88G.ICONS.full = { 12: corners(12), 24: corners(24) };
-if (window.S88G && window.S88G.ICONS && !window.S88G.ICONS.pVid) window.S88G.ICONS.pVid = { 12: monitor(12), 16: monitor(16), 24: monitor(24), 32: monitor(32) };
 })();

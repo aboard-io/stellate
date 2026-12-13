@@ -1,0 +1,6 @@
+# @icon rx:BUILD
+# @about Listen for the roll tightening as the bass disappears.
+# @pad 9 t1 rx:BUILD
+section.transition k=here.section mode="BUILD" steps=[
+  {op: "BUILD", parts: 1}
+]

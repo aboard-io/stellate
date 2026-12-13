@@ -175,7 +175,7 @@ const genSlot = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => 
 /** @param {number} t @param {string} kind @param {number[]} fm @param {{ label: string, merge?: string }} o */
 const toTrack = (t, kind, fm, o) => {
   const tr = M.song.tracks[t]; if (!tr || tr.mode === 3 || !tr.patch) return false;
-  const ops = tr.patch.ops; let k = ops.findIndex(q => q && q.type === kind); const same = k >= 0; if (k < 0) k = 0;
+  const ops = tr.patch.ops; let k = ops.findIndex((/** @type {Operator} */ q) => q && q.type === kind); const same = k >= 0; if (k < 0) k = 0;
   const op = Object.assign(O.clone(ops[k]), same ? {} : Object.assign(M.opTypeDefaults(kind), { type: kind, wave: 0, unison: 1 }), { fm: fm.slice() });
   window.S88Doc.dispatch([O.set(['tracks', t, 'patch', 'ops', k], op)], o); return true;
 };

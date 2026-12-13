@@ -52,8 +52,10 @@ async function makeSong(name, seed) {
   const blank = A.INIT.song(); blank.tracks = [blank.tracks[0], blank.tracks[1], blank.tracks[2], blank.tracks[5]].map((t, i) => Object.assign(t, { name: ROLES[i], midiCh: i + 1 }));
   blank.scenes[0].pats = [0, 0, 0, 0];
   const fresh = window.S88Schema.toV2(window.S88Schema.migrate(blank));
-  // (a genre with rules as code, GENRE DESIGN's CODE: what they choose for this seed, worked out first; a failing one is left out)
-  const gr = !band.stub && typeof A.genreRules === 'function' ? await A.genreRules(band.genre(name), seed).catch(() => null) : null, rules = gr && !gr.error ? gr : undefined;
+  // Resolve the form before replacing the song. A broken rule must leave the music intact.
+  const gr = !band.stub && typeof A.genreRules === 'function' ? await A.genreRules(band.genre(name), seed) : null;
+  if (gr?.error) throw new Error((gr.line ? 'Line ' + gr.line + ': ' : '') + gr.error);
+  const rules = gr || undefined;
   /** @type {SongData | null} */
   let out = band.stub ? null : await band.build(fresh, Object.assign({ genre: name, seed, rules }, buildOpts()));
   if (!out) out = stubBuild(name, seed);
@@ -81,7 +83,31 @@ function newSong(name, o = {}) {
 }
 A.bandBuild = (/** @type {string} */ name) => newSong(name, { play: false });
 A.bandMake = (/** @type {string} */ name, /** @type {number} */ seed) => serial(() => makeSong(name, seed));
-A.band = { genres, shownOf, COLS, famCol, genreRec, select, ROLES, AMOUNTS, amount, aboutOf, bandOf, lastStep, LENGTHS, bandMembers, bandLength, yearText: (/** @type {GenreRow} */ g) => yearText(g) };
+// Gallery browsing runs only the players hook. Each result belongs to one
+// immutable genre record and seed, so a late reply cannot replace a newer cast.
+/** @type {WeakMap<GenreRow, {seed: number, cast: BandLineup}>} */
+const lineups = new WeakMap();
+/** @param {GenreRow} rec @returns {BandLineup} */
+function lineup(rec) {
+  const seed = U.band.seed, cached = lineups.get(rec);
+  if (cached && cached.seed === seed) return cached.cast;
+  const sounds = bandOf(rec);
+  /** @type {BandLineup} */
+  const cast = { players: ROLES.map((name, role) => ({ name, role, sound: sounds[role] || '' })), notice: '' };
+  lineups.set(rec, { seed, cast });
+  if (rec.code && !bandApi().stub) {
+    cast.notice = 'Reading the score…';
+    cast.ready = A.genreRules(/** @type {BandGenre} */ (rec), seed, true).then(rules => {
+      cast.notice = rules?.error || '';
+      for (const guest of rules?.players || []) {
+        const role = ROLES.indexOf(guest.role.toUpperCase());
+        cast.players.push({ name: guest.name, role, sound: guest.sound || sounds[role] || '' });
+      }
+    }).catch(e => { cast.notice = String(e.message || e); });
+  }
+  return cast;
+}
+A.band = { lineup, genres, shownOf, COLS, famCol, genreRec, select, ROLES, AMOUNTS, amount, aboutOf, bandOf, lastStep, LENGTHS, bandMembers, bandLength, yearText: (/** @type {GenreRow} */ g) => yearText(g) };
 const known = (/** @type {string | null | undefined} */ n) => !!n && !!genres().find(g => g.name === n);
 C.defs('band', [
   { id: 'band.search', args: { value: 'str' }, label: 'SEARCH A GENRE', noIcon: 'text', tip: 'Type part of a genre, a place, a family or a mode: the list shows only those', gen: (c, r) => ({ value: ['HOUSE', 'DUB', 'GREG', 'X'][rnd(r, 4)] }),

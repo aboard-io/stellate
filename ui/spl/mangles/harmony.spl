@@ -1,4 +1,3 @@
-spl 2
 # HARMONY: the machine's own, written in SPL; the machine plays this. Each note where the dice fall under CHANCE gets a
 # second voice: a second copy, INTERVAL in scale steps away, a little softer. INTERVAL: 0 -OCT, 1 -6TH, 2 -5TH,
 # 3 -4TH, 4 -3RD, 5 +3RD, 6 +4TH, 7 +5TH, 8 +6TH, 9 +OCT (its scale steps, 7 5 4 3 2, digit by digit).

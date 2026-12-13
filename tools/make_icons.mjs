@@ -1,6 +1,7 @@
 // STELLATE 88: build the icon bitmaps from their vector sources.
 //   node tools/make_icons.mjs            render tools/icons/src/*.mjs and write them into ui/os/toolkit/icons.js
 //   node tools/make_icons.mjs --check    fail if ui/os/toolkit/icons.js is not what the sources make (for the tests)
+// Set preferred: true on a drawing to use it on screen even if the imported pack has an icon with that name.
 // Each source module exports `icons` ({name: {is, 12: P => ..., 16: ..., fix: {12: [[x, y, ch], ...]}}}) and maybe
 // `pointers` ({name: {is, w, h, hot: [x, y], draw: P => ...}}). A size may instead name another icon ('name' or
 // 'name@16'). The drawings are vector shapes (tools/icons/pen.mjs) sampled at pixel centres, no antialiasing; then
@@ -70,11 +71,11 @@ export async function build() {
   for (const k of req.icons) if (!out[k]) errs.push('missing icon ' + k);
   for (const k of req.pointers) if (!pout[k]) errs.push('missing pointer ' + k);
   if (errs.length) throw new Error(errs.join('\n'));
-  return { icons: out, pointers: pout, is, src, waive };
+  return { preferred: Object.keys(icons).filter(k => icons[k].preferred), icons: out, pointers: pout, is, src, waive };
 }
 
 const q = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
-export function emit({ icons, pointers, is }) {
+export function emit({ icons, pointers, is, preferred = [] }) {
   const L = [BEGIN, '// The bitmaps, made from tools/icons/src/*.mjs (vector shapes, rasterised at pixel centres, then pixel fixes).',
     '// Edit those and run node tools/make_icons.mjs; never edit these rows by hand.', 'const I = G.ICONS = {'];
   for (const [k, v] of Object.entries(icons)) {
@@ -83,7 +84,7 @@ export function emit({ icons, pointers, is }) {
   }
   L.push('};', 'const PT = G.POINTERS = {');
   for (const [k, v] of Object.entries(pointers)) { L.push(`  // ${is['pointer:' + k] || k}`); L.push(`  ${k}: { h: [${v.h.join(', ')}], p: [${v.p.map(q).join(', ')}] },`); }
-  L.push('};', END);
+  L.push('};', 'const preferred = new Set([' + preferred.map(q).join(', ') + ']);', END);
   return L.join('\n');
 }
 

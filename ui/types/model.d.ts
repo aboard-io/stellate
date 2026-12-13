@@ -211,6 +211,10 @@ interface S88Model {
   insertCost(song: { micro?: MicroProg[] } | null | undefined, x: { type?: string; prog?: number; mode?: number } | null | undefined): number;
   dspLoad(song: { micro?: MicroProg[]; fx?: ({ type?: string } | null)[]; tracks?: { inserts?: ({ on?: number; type?: string; prog?: number } | null)[] }[] }): DspLoad;
   FX_SYNC: Record<string, string>; ECHO_SYNC: string[]; RATE_SYNC: string[];
+  FIR_PRESETS: number[][];
+  FIR_MODES: string[];
+  firTaps(x: { mode?: number, fir?: number[] } | null | undefined): number[];
+  LIB_INSERTS: Record<string, Omit<InsertType, 'name'>>;
   INSERT_TYPES: InsertType[]; DOOMED: Record<string, PackProgram>;
   MAX_INSERTS: number; MAX_GROUPS: number;
   PAD_STRIP_DEFAULTS(): { level: number; pan: number; sends: number[]; sendPre: number[]; insert: null; eq: null };
@@ -224,6 +228,8 @@ interface S88Model {
   MANGLES: MangleDef[]; DEVELOP_WORDS: string[];
   mangle(type: string, o?: { p?: Record<string, any> } | null, drums?: boolean): { type: string; on: number; p: Record<string, any> } | null;
   SMOOTH: string[]; STUTTER_LENS: string[];
+  TX_OPS: string[];
+  TRANSITIONS: {name:string; icon:string; pad:string; colour:string; tip:string}[];
   REMIX_MODES: string[]; REMIX_LENGTHS: string[]; REMIX_QUANTS: string[]; REMIX_SLICES: string[]; REMIX_CURVES: string[]; REMIX_EDITS: string[];
   REMIX_DEFAULTS(): { mode: string; length: string; quant: string; mix: number; target: number; seed: number; slice: string; curve: string };
   ROLES: string[];

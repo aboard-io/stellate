@@ -1,0 +1,33 @@
+# @title Hyperspace
+# @gallery 1980s Loops
+# @icon rx:VAPOUR
+# @about Turn the tunnel inside out. Change the number of sides and see how the spiral changes.
+
+use "controls"
+use "neon"
+let sides = slider("sides", "Sides", 3, 10, 6)
+let twist = slider("twist", "Twist", -90, 90, 36)
+let panel = [sides, twist]
+
+motion.new bars=2 palette=[
+  [1, 1, 0, 2],
+  [2, 5, 1, 11],
+  [3, 15, 2, 9],
+  [4, 3, 13, 15],
+  [5, 15, 15, 9]
+]
+motion.bg value=1
+
+# Three sets of four outlines. Every colour moves on four places.
+for i in range(12)
+  motion.add kind="POLY" x=160 y=100 w=100 h=100 n=sides.value col=(2 + i % 4)
+  outline()
+  for j in range(9)
+    let z = (i + j/2) / 12
+    pose(j*4, 160, 100, round(14*pow(64,z)), round(twist.value*z*4))
+  end
+end
+disc(160, 100, 48, 48, 1)
+
+motion.at value=0
+motion.air ch=0

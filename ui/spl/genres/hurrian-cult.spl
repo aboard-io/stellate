@@ -1,4 +1,3 @@
-spl 2
 # HURRIAN CULT, of the RAGTIME family: 72 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js hurrian-cult
 use "genres"

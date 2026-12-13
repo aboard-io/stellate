@@ -3,7 +3,7 @@
 /** a part of a page, as the manual explains it: the commands that live there */
 interface HelpArea { name: string; where?: string; text: string; cmds: string[] }
 /** one task, step by step */
-interface HelpHowto { title: string; steps: string[] }
+interface HelpHowto { key?: string; title: string; steps: string[] }
 /** a chapter: a page of the machine (or THE MACHINE, what is everywhere) */
 interface HelpChapter { key: string; title: string; lead: string; about: string[]; areas: HelpArea[]; howto: HelpHowto[]; parts?: string }
 /** an icon family in the glossary: each icon, what it is a picture of */
@@ -41,3 +41,20 @@ interface HelpApi {
 interface S88AppApi {
   help: HelpApi;
 }
+
+interface IconDraft {
+  name: string; n: number; base: string[]; pixels: string[]; back: string[][]; forward: string[][];
+}
+interface IconEditor {
+  current: IconDraft | null;
+  ink: string; tool: string;
+  sizes(name: string): number[];
+  source(name: string, n: number): string[];
+  install(name: string, n: number, px: string[] | null): void;
+  load(): void;
+  saved(d: IconDraft): string[];
+  stroke(d: IconDraft, pts: number[][], tool: string, ink: string): string[];
+  open(name: string, size?: number): void;
+}
+interface S88AppApi { iconEditor: IconEditor }
+interface S88ScreenApi { iconEditor(r: Rect, small: boolean): void }

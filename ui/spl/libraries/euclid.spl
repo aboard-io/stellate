@@ -1,0 +1,37 @@
+# EUCLID: hits spread as evenly as a bar of steps allows (the walk that draws a line, the rhythms of the world's drums: 3 in 8
+# the tresillo, 5 in 8 the cinquillo, 7 in 12 the West African bell), turned ROT steps. The same as the EUCLID mangle
+# and the demo song EUCLID. A library: functions only (use "euclid").
+
+# a list of STEPS true or false, N of them true, turned ROT steps to the left
+def euclid(steps, n, rot)
+  let out = []
+  for i in range(steps)
+    let j = (i + rot) % steps
+    push(out, floor(j * n / steps) != floor((j - 1) * n / steps))
+  end
+  return out
+end
+
+# the steps a rhythm hits on: euclid's trues as step numbers
+def onsets(steps, n, rot)
+  let out = []
+  for h in euclid(steps, n, rot) as i
+    if h
+      push(out, i)
+    end
+  end
+  return out
+end
+
+# the rhythm as letters: X a hit, . a rest ("X..X..X." for 3 in 8)
+def picture(steps, n, rot)
+  let s = ""
+  for h in euclid(steps, n, rot)
+    if h
+      s = s + "X"
+    else
+      s = s + "."
+    end
+  end
+  return s
+end

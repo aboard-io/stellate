@@ -37,7 +37,7 @@ const SCOPE = ['ui', 'src/stellate88', 'src/vse88', 'src/machine', 'docs/STELLAT
 const SKIP = /^(ui\/cards\/[^/]*\.bin$|tools\/cmudict\/|tests\/fixtures\/|ui\/CREDITS\.txt$|tools\/\w*_library\.py$|tools\/make_cube\.py$|tools\/clips\.json$|ui\/clips\/index\.json$|tools\/real_names\.js$|tests\/renamed\.test\.mjs$)/;
 
 function scan() {
-  const files = execFileSync('git', ['ls-files', '--', ...SCOPE], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => f && !SKIP.test(f));
+  const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...SCOPE], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(f => f && !SKIP.test(f) && fs.existsSync(path.join(ROOT, f)));
   const bad = [];
   for (const f of files) {
     const buf = fs.readFileSync(path.join(ROOT, f));

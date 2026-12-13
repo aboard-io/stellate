@@ -1,0 +1,32 @@
+# @study 100 Make a second rhythm from the repeats of a delay.
+use "lesson"
+use "effects"
+use "fx-echo"
+lesson("THE SPACE AFTER A NOTE")
+
+step("Leave room")
+song.init
+song.name value="DISTANCE"
+song.bpm value=96
+track.select t=2
+track.rename t=2 value="PIANO"
+preset.load for="patch" name="FELT PIANO" t=2
+phrase.put t=2 bar=1 text="[a4 e5] ~ ~ ~"
+say "Listen to the two attacks. Tap an answer in the three empty beats."
+
+step("One answer")
+fx_echo()
+design.use
+turn_on(2, 0, "FEEDBACK", 0)
+turn_on(2, 0, "MIX", 55)
+say "Each note returns one beat later. The score still has only two notes. Try SHOW to check."
+
+step("Feedback")
+turn_on(2, 0, "FEEDBACK", 64)
+say "Some of the echo goes back into the delay. Count the repeats before the next bar starts."
+say "Choose CHIP. Look for FEEDBACK in the two write lines. Turn it down until you hear just one answer, then choose RESUME."
+
+step("A different rhythm")
+turn_on(2, 0, "TIME", 15)
+say "The echo now waits three sixteenths. Tap four even beats against it."
+say "Choose SHOW. Move the second note until a repeat seems to answer it."

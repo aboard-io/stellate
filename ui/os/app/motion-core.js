@@ -158,6 +158,106 @@ MO.strokeQuad = (q, wt) => {
   return [[ax + nx, ay + ny], [bx + nx, by + ny], [bx - nx, by - ny], [ax - nx, ay - ny]];
 };
 // ======================================================================= the screen's half: a shape's outline
+// Broadcast capitals. Each pair is x,y in hex on a 12-unit cap height.
+// A comma starts a counter. Retracing the bridge cancels it in the even-odd fill.
+const caps = '20 80 a2 aa 8c 2c 0a 02,33 73 79 39';
+/** @type {Record<string,string>} */
+const display = {
+  A: '0c 40 80 cc 9c 8a 4a 3c,47 87 63',
+  B: '00 80 a2 a5 96 a7 aa 8c 0c,32 72 75 35,37 77 7a 3a',
+  C: '20 80 a2 a4 74 73 33 39 79 78 a8 aa 8c 2c 0a 02',
+  D: '00 70 a3 a9 7c 0c,33 63 74 78 69 39',
+  E: '00 a0 a3 33 35 95 97 37 39 a9 ac 0c',
+  F: '00 a0 a3 33 35 95 98 38 3c 0c',
+  G: '20 80 a2 a4 74 73 33 39 79 77 57 55 a5 aa 8c 2c 0a 02',
+  H: '00 30 35 75 70 a0 ac 7c 78 38 3c 0c',
+  I: '00 30 3c 0c',
+  J: '70 a0 aa 8c 2c 0a 07 37 39 79',
+  K: '00 30 35 70 b0 66 bc 7c 48 39 3c 0c',
+  L: '00 30 39 a9 ac 0c',
+  M: '00 40 66 80 c0 cc 9c 96 7b 5b 36 3c 0c',
+  N: '00 30 77 70 a0 ac 7c 35 3c 0c',
+  O: caps,
+  P: '00 80 a2 a6 88 38 3c 0c,33 73 75 35',
+  Q: '20 80 a2 a9 bb 9d 8c 2c 0a 02,33 73 77 66 48 59 39',
+  R: '00 80 a2 a6 87 bc 7c 58 38 3c 0c,33 73 75 35',
+  S: '20 80 a2 a4 74 73 33 34 87 a9 aa 8c 2c 0a 08 38 39 79 78 25 03 02',
+  T: '00 b0 b3 73 7c 4c 43 03',
+  U: '00 30 39 79 70 a0 aa 8c 2c 0a',
+  V: '00 30 68 90 c0 8c 4c',
+  W: '00 30 48 63 83 a8 b0 e0 cc 9c 78 5c 2c',
+  X: '00 40 64 80 c0 86 cc 8c 68 4c 0c 46',
+  Y: '00 40 65 80 c0 88 8c 4c 48',
+  Z: '00 a0 a3 49 a9 ac 0c 09 63 03',
+  0: caps, 1: '02 40 70 79 a9 ac 0c 09 49 44 06',
+  2: '02 20 80 a2 a5 38 39 a9 ac 0c 07 74 73 33 34 04',
+  3: '02 20 80 a2 a5 96 a7 aa 8c 2c 0a 08 38 39 79 77 47 45 75 73 33 34 04',
+  4: '50 90 97 b7 ba 9a 9c 6c 6a 0a 07,37 67 63',
+  5: '00 a0 a3 33 34 84 a6 aa 8c 2c 0a 08 38 39 79 77 07',
+  6: '20 90 93 33 35 85 a7 aa 8c 2c 0a 02,37 77 7a 3a',
+  7: '00 a0 a3 5c 1c 63 03',
+  8: '20 80 a2 a5 96 a7 aa 8c 2c 0a 07 16 05 02,32 72 75 35,37 77 7a 3a',
+  9: '20 80 a2 aa 8c 1c 19 79 77 27 05 02,32 72 75 35',
+  '.': '09 39 3c 0c', ',': '09 39 3c 0e', ':': '03 33 36 06,09 39 3c 0c',
+  '!': '00 30 38 08,09 39 3c 0c', '?': '02 20 80 a2 a5 78 48 45 75 73 33 34 04,49 79 7c 4c',
+  '-': '05 85 88 08', '+': '30 60 64 94 97 67 6b 3b 37 07 04 34', "'": '00 30 34 04', '/': '70 a0 3c 0c',
+  '&': '20 70 92 94 76 98 a6 d6 ba dc 9c 8b 6c 2c 0a 08 26 04 02,32 62 64 45 34,38 47 69 5a 3a',
+  '"': '00 30 34 04,50 80 84 54', '(': '30 60 33 39 6c 3c 09 03', ')': '00 30 63 69 3c 0c 39 33',
+  '=': '03 93 95 05,07 97 99 09', '_': '0a aa ac 0c', ';': '03 33 36 06,09 39 3c 0e',
+  '#': '20 40 43 73 70 90 93 b3 b5 95 97 b7 b9 99 9c 7c 79 49 4c 2c 29 09 07 27 25 05 03 23,45 75 77 47',
+  '%': '90 c0 3c 0c,00 50 55 05,22 32 33 23,77 c7 cc 7c,99 a9 aa 9a',
+};
+/** @param {number[][]} points @param {string} data */
+function addRings(points, data, dx = 0, dy = 0) {
+  for (const ring of data.split(',')) {
+    const path = ring.split(' ').map(pair => [dx + parseInt(pair[0], 16), dy + parseInt(pair[1], 16)]);
+    if (!points.length) points.push(...path);
+    else points.push(...path, path[0], points[points.length - 1]);
+  }
+}
+const glyphs = new Map(Object.entries(display).map(([letter, data]) => {
+  const points = /** @type {number[][]} */ ([]);
+  addRings(points, data);
+  return [letter, { points, width: Math.max(...points.map(p => p[0])) }];
+}));
+// Bridge the accent like a counter so the chip still gets one polygon per letter.
+/** @param {string} letters @param {string} data */
+function accent(letters, data, width = 8, y = -4) {
+  for (const letter of letters) {
+    const base = glyphs.get(letter.normalize('NFD')[0]);
+    if (!base) continue;
+    const points = base.points.slice();
+    addRings(points, data, (base.width - width) / 2, y);
+    glyphs.set(letter, { points, width: base.width });
+  }
+}
+accent('ÁÉÍÓÚÝĆŃŚŹ', '30 70 33 03');
+accent('ÀÈÌÒÙ', '00 40 73 43');
+accent('ÂÊÎÔÛ', '03 30 50 83 53 42 33');
+accent('ÄËÏÖÜŸ', '01 31 33 03,51 81 83 53');
+accent('ÃÑÕ', '02 20 51 60 80 62 53 22 13 03');
+accent('ČĎĚŇŘŠŤŽ', '00 30 41 50 80 53 33');
+accent('ÅŮ', '10 50 53 13,21 41 42 22', 6);
+accent('ÇŞ', '20 50 62 44 04 02 32', 6, 12);
+for (const [variants, key] of [['‘’', "'"], ['“”', '"'], ['–—−', '-']]) {
+  const g = glyphs.get(key);
+  if (g) for (const letter of variants) glyphs.set(letter, g);
+}
+/** @param {MotionShape} shape */
+function displayText(shape) {
+  const letters = Array.from(String(shape.text || '').normalize('NFC').toUpperCase().slice(0, 24),
+    c => c.trim() ? glyphs.get(c) || glyphs.get('?') : undefined);
+  const advance = letters.map(g => g ? g.width + 2 : 6);
+  const unit = shape.h / 12, lean = shape.face === 2 ? 0.22 : 0;
+  let x = 1 - advance.reduce((a,b) => a+b, 0) / 2;
+  const paths = [];
+  for (const [i, g] of letters.entries()) {
+    if (g) paths.push(g.points.map(([u,v]) => [(x + u + (6-v)*lean)*unit, (v-6)*unit]));
+    x += advance[i];
+  }
+  return paths;
+}
+
 // a shape's outlines in its own pixels, its middle at 0, 0, before its pose: each a list of corners (a letter's
 // strokes are each their own; else one outline, filled even-odd). Made by the screen once a shape, as it is edited,
 // and loaded into the chip in sixteenths of a pixel
@@ -171,7 +271,20 @@ MO.local = shape => {
       if (shape.pts && shape.pts.length >= 3) return [shape.pts.map((/** @type {number[]} */ q) => [q[0], q[1]])];
       const n = clamp(shape.n | 0, 3, 12), p = []; for (let i = 0; i < n; ++i) { const a = Math.round(i * 1024 / n) - 256; p.push([w * DV.cos(a) / 4096, h * DV.sin(a) / 4096]); } return [p];
     }
-    case 'TEXT': { const u = shape.h / 6; return MO.strokes(shape.text).map((/** @type {number[]} */ q) => MO.strokeQuad(q.map(v => v * u), Math.max(1, u * 0.9))); }
+    case 'TEXT': {
+      const u = shape.h / 6;
+      const paths = shape.face === 1 || shape.face === 2 ? displayText(shape)
+        : MO.strokes(shape.text).map((/** @type {number[]} */ q) => MO.strokeQuad(q.map(v => v * u), Math.max(1, u * 0.9)));
+      if (shape.fit) {
+        let width = 0;
+        for (const path of paths) for (const [x] of path) width = Math.max(width,2*Math.abs(x));
+        if (width > shape.fit) {
+          const scale = shape.fit / width;
+          for (const path of paths) for (const point of path) { point[0] *= scale; point[1] *= scale; }
+        }
+      }
+      return paths;
+    }
     default: return [];
   }
 };
@@ -207,6 +320,17 @@ MO.encode = (sc, o = {}) => {
     const path = (sh.path || []).slice(0, MO.MAX_PATH); out.push(path.length);
     for (const q of path) out.push(clamp(I(q[0]), -9999, 9999), clamp(I(q[1]), -9999, 9999));
     if (kind >= MO.KINDS.length) { if (MO.solid) MO.solid.encode(out, sh); else out.push(0, 0, 0); continue; }
+    // TEXT with a type mask uses -1 in place of the polygon count,
+    // then dimensions, four palette rows and coverage, four bytes per word.
+    const type = kind === 4 && sh.face >= 3 && o.type?.mask(sh);
+    if (type) {
+      out.push(-1, type.w, type.h);
+      for (let i=0; i<type.bytes.length; i+=4) {
+        const b=type.bytes;
+        out.push(b[i] | b[i+1]<<8 | b[i+2]<<16 | b[i+3]<<24);
+      }
+      continue;
+    }
     const polys = kind === 5 ? [] : MO.local(sh).slice(0, MO.LIMITS.polys).map((/** @type {number[][]} */ p) => p.slice(0, MO.LIMITS.corners)); out.push(polys.length);
     for (const p of polys) { out.push(p.length); for (const q of p) out.push(clamp(Math.round(q[0] * 16), -32767, 32767), clamp(Math.round(q[1] * 16), -32767, 32767)); }
   }
@@ -235,6 +359,17 @@ MO.decode = ints => {
       for (let k = count(Lm.faces); k > 0 && !bad; --k) { const f = []; for (let q = count(Lm.faceN, 3); q > 0 && !bad; --q) { const x = get(); if (x < 0 || x >= nv) bad = true; f.push(x); } m.f.push(f); m.fn.push([clamp(get(), -8192, 8192), clamp(get(), -8192, 8192), clamp(get(), -8192, 8192)]); }
       for (let k = count(Lm.edges); k > 0 && !bad; --k) { const a = get(), b = get(); if (a < 0 || b < 0 || a >= nv || b >= nv) bad = true; m.e.push([a, b]); }
       sh.mesh = m;
+    } else if (kind === 4 && ints[i] === -1) {
+      ++i;
+      const w=count(MO.W,1), h=count(MO.H,1), bytes=new Uint8Array(1024+w*h);
+      for (let k=0;k<bytes.length && !bad;k+=4) {
+        const word=get();
+        for (let j=0;j<4 && k+j<bytes.length;j++) {
+          bytes[k+j]=word >>> (8*j);
+          if (k+j>=1024 && bytes[k+j]>4) bad=true;
+        }
+      }
+      sh.type={w,h,px:bytes.subarray(1024),ink:bytes.subarray(0,1024)};
     } else for (let k = count(Lm.polys); k > 0 && !bad; --k) { const p = []; for (let q = count(Lm.corners); q > 0 && !bad; --q) p.push([clamp(get(), -32767, 32767), clamp(get(), -32767, 32767)]); sh.polys.push(p); }
     L.shapes.push(sh);
   }
@@ -340,18 +475,28 @@ MO.spriteBox = (px, w, h) => {
 };
 // a sprite: the picture's part that is not key, its middle at the place, scaled and turned (each stage pixel's centre
 // traced back to the picture's pixel it falls in); the pixels written
-/** @param {{ w: number, h: number, px: Uint8Array }} bm @param {{ w: number, h: number, px: Uint8Array }} src @param {any} at */
+/** @param {{ w: number, h: number, px: Uint8Array }} bm @param {{ w: number, h: number, px: Uint8Array, ink?: Uint8Array }} src @param {any} at */
 const spriteQ = (bm, src, at) => {
   const box = MO.spriteBox(src.px, src.w, src.h); if (!box) return 0;
   const k = Math.max(256, at.s), c = DV.cos(at.turn), s = DV.sin(at.turn), X = fdiv(at.x, 16), Y = fdiv(at.y, 16);
   const rad = fdiv((box.w + box.h) * k, 51200) + 2, cx = fdiv(X, 16), cy = fdiv(Y, 16), D = 65536 * k;
   const xa = Math.max(0, cx - rad), xb = Math.min(bm.w - 1, cx + rad), ya = Math.max(0, cy - rad), yb = Math.min(bm.h - 1, cy + rad);
+  const sample = (/** @type {number} */ dx, /** @type {number} */ dy) => {
+    const u = fdiv(fdiv((dx * c + dy * s) * 51200, D) + box.w, 2), v = fdiv(fdiv((dy * c - dx * s) * 51200, D) + box.h, 2);
+    if (u < 0 || v < 0 || u >= box.w || v >= box.h) return 0;
+    return src.px[(box.y + v) * src.w + box.x + u];
+  };
   let n = 0;
   for (let y = ya; y <= yb; ++y) for (let x = xa; x <= xb; ++x) {
     const dx = x * 16 + 8 - X, dy = y * 16 + 8 - Y;
-    const u = fdiv(fdiv((dx * c + dy * s) * 51200, D) + box.w, 2), v = fdiv(fdiv((dy * c - dx * s) * 51200, D) + box.h, 2);
-    if (u < 0 || v < 0 || u >= box.w || v >= box.h) continue;
-    const q = src.px[(box.y + v) * src.w + box.x + u]; if (q) { bm.px[y * bm.w + x] = q; n++; }
+    const q = src.ink && k < 25600
+      ? Math.round((sample(dx-4,dy-4)+sample(dx+4,dy-4)+sample(dx-4,dy+4)+sample(dx+4,dy+4))/4)
+      : sample(dx,dy);
+    if (q) {
+      const i=y*bm.w+x;
+      bm.px[i]=src.ink ? src.ink[(q-1)*256+bm.px[i]] : q;
+      n++;
+    }
   }
   return n;
 };
@@ -360,8 +505,8 @@ const spriteQ = (bm, src, at) => {
 const drawQ = (bm, sh, at, ctx) => {
   const P = MO.COST;
   if (sh.kind >= MO.KINDS.length) return MO.solid ? MO.solid.drawQ(bm, sh, at, ctx) : { px: 0, cost: 0, tris: 0 };
-  if (sh.kind === 5) {
-    const src = ctx.sprite(sh.clip); if (!src) return { px: 0, cost: P.shape, tris: 0 };
+  if (sh.kind === 5 || sh.type) {
+    const src = sh.type || ctx.sprite(sh.clip); if (!src) return { px: 0, cost: P.shape, tris: 0 };
     const n = spriteQ(bm, src, at); return { px: n, cost: P.shape + n * (at.s === 25600 && at.turn === 0 ? P.sprite : P.spriteMoved), tris: 0 };
   }
   const polys = posedQ(sh.polys, at); let px = 0, cost = P.shape;
@@ -388,14 +533,14 @@ MO.drawList = (L, T, o = {}) => {
 /** @type {WeakMap<object, { key: string, ints: Int32Array, list: any }>} */
 const made = new WeakMap();
 MO.listOf = (sc, o = {}) => {
-  const key = (o.base ? 'B' : '') + JSON.stringify(sc) + JSON.stringify(o.notes || []), was = made.get(sc);
+  const key = (o.base ? 'B' : '') + JSON.stringify(sc) + JSON.stringify(o.notes || []) + (o.type?.key || ''), was = made.get(sc);
   if (was && was.key === key) return was;
   const ints = MO.encode(sc, o), got = { key, ints, list: MO.decode(ints) }; made.set(sc, got); return got;
 };
 // the scene at t (sixteenths, a fraction allowed): a frame of palette indexes, and what it cost, as the chip draws it.
 // o: notes (MO.unroll's), sprite(slot) -> { w, h, px } | null, base (the slot's picture under it)
 MO.timeIn = (sc, t) => { const n = MO.len(sc); return sc.loop && t !== n ? ((t % n) + n) % n : clamp(t, 0, n); }; // (its very end is its last pose, looped or not: the cursor there shows the last key)
-MO.render = (sc, t, o = {}) => MO.drawList(MO.listOf(sc, { notes: o.notes, base: !!o.base }).list, Math.floor(t * 256), o);
+MO.render = (sc, t, o = {}) => MO.drawList(MO.listOf(sc, { notes: o.notes, base: !!o.base, type:o.type }).list, Math.floor(t * 256), o);
 // ---- a pose in plain numbers, for the screen's handles: its keys as the chip reads them
 /** @param {MotionShape} shape */
 const keysOf = shape => shape.keys.map(k => ({ t: clamp(I(k.t), 0, 1 << 20), ease: Math.max(0, MO.EASES.indexOf(k.ease)), wait: k.wait ? 1 : 0, v: NUMS.map(q => clamp(I(q === 's' && k.s == null ? 100 : k[q]), -32767, 32767) * 256) }));

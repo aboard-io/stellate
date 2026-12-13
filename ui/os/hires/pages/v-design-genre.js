@@ -39,10 +39,10 @@ const val = (/** @type {number} */ k) => k < A.DESIGN_GENRE.ROWS.length ? A.DESI
 /** @param {number} x @param {number} y @param {number} w @param {number} h */
 function list(x, y, w, h) {
   const q = K.panel(x, y, w, h, 'GENRES', { icon: 'pBand' }), sel = U.design.gsel || '';
-  K.button('dg.new', q.x, q.y, 58, 18, { cmd: 'design.genre.blank', label: 'NEW', primary: true });
-  K.button('dg.del', q.x + 62, q.y, 22, 18, { cmd: 'design.genre.remove', args: { name: sel }, label: '' });
-  K.textField('dg.q', q.x + 88, q.y, q.w - 88, 18, { cmd: 'design.genre.search', get: () => U.design.gq || '', set: v => C.exec('design.genre.search', { value: v }), allowEmpty: true, placeholder: 'find…', max: 24, tip: C.tipOf('design.genre.search') });
-  const rows = A.designGenreList(), ly = q.y + 24, vis = Math.max(1, Math.floor((q.h - 26) / 16));
+  K.button('dg.new', q.x, q.y, q.w - 26, 18, { align: 'left', cmd: 'design.genre.blank', label: 'NEW', primary: true });
+  K.button('dg.del', q.x + q.w - 22, q.y, 22, 18, { cmd: 'design.genre.remove', args: { name: sel }, label: '' });
+  K.textField('dg.q', q.x, q.y + 22, q.w, 18, { cmd: 'design.genre.search', get: () => U.design.gq || '', set: v => C.exec('design.genre.search', { value: v }), allowEmpty: true, placeholder: 'find…', max: 24, tip: C.tipOf('design.genre.search') });
+  const rows = A.designGenreList(), ly = q.y + 46, vis = Math.max(1, Math.floor((q.h - 48) / 16));
   if (!rows.length) { G.text(q.x, ly + 8, 'NONE', 'g5', 'small'); return; }
   K.list('dg.list', q.x, ly, q.w, vis * 16, { n: rows.length, rowH: 16, sel: rows.findIndex(r => r.name === sel), cmd: 'design.genre.open',
     tip: i => C.tipOf('design.genre.open', { name: rows[i].name }),
@@ -304,7 +304,7 @@ function songView(g, x, y, w, h) {
   const F = K.panel(x, fy, fw, fh, secs.length ? 'FORM' : 'FORM  ·  ' + g.plan, { icon: 'scene' });
   K.button('dg.sadd', F.x, F.y, 64, 18, { cmd: 'design.genre.sec.add', args: {}, label: 'ADD', icon: 'plus' });
   K.button('dg.sfill', F.x + 68, F.y, 104, 18, { cmd: 'design.genre.sec.fill', label: 'FROM FORM', icon: 'scene' });
-  K.button('dg.sclr', F.x + 176, F.y, 64, 18, { cmd: 'design.genre.sec.clear', label: 'CLEAR', icon: null });
+  K.button('dg.sclr', F.x + 176, F.y, 64, 18, { cmd: 'design.genre.sec.clear', label: 'CLEAR', icon: 'trash' });
   const ly = F.y + 38, vis = Math.max(1, Math.floor((F.h - 38) / SROW)), over = secs.length > vis;
   const cols = K.cols(F.x, F.w - (over ? 12 : 0), [70, 48, 38, 50, '1fr', '1fr', '1fr', '1fr', 18, 18], 3);
   ['ROLE', 'BARS', 'TIMES', 'CHANCE'].concat(S.SEQS).forEach((t, i) => K.label('dg.sh' + i, cols[i][0] + 2, F.y + 30, cols[i][1] - 2, t, 'g5', 'small'));
@@ -329,8 +329,9 @@ function songView(g, x, y, w, h) {
   for (const s of f.secs) {
     if (ty + 6 > P.y + P.h) break;
     G.text(P.x, ty, G.fit(s.role, 52, 'small'), 'ink', 'small'); G.text(P.x + 54, ty, String(s.bars), 'g6', 'small');
-    const said = s.vb ? 'BY BAR' : s.vars.map((k, t) => k ? S.SEQS[t][0] + ' ' + S.seqName(g, t, k) : '').filter(Boolean).join(', ');
-    if (said) G.text(P.x + 72, ty, G.fit(said, P.w - 74, 'small'), 't3', 'small');
+    const said = s.parts ? Object.entries(s.parts).map(([part, name]) => part[0] + ' ' + name).join(', ') : s.vb ? 'BY BAR' : s.vars.map((k, t) => k ? S.SEQS[t][0] + ' ' + S.seqName(g, t, k) : '').filter(Boolean).join(', ');
+    const roots = s.roots?.some(Boolean) ? s.roots.map(d => d || '·').join(' ') + '   ' : '';
+    if (roots || said) G.text(P.x + 72, ty, G.fit(roots + said, P.w - 74, 'small'), 't3', 'small');
     ty += 12;
   }
   if (f.lift && ty + 6 <= P.y + P.h) G.text(P.x, ty, 'KEY UP ' + f.lift.by + ' AT BAR ' + (f.lift.bar + 1), 'amber', 'small');
@@ -365,17 +366,20 @@ function rulesView(g, x, y, w, h) {
 // ======================================================================= CODE: the rules as SPL
 /** @param {BandGenre} g @param {number} x @param {number} y @param {number} w @param {number} h */
 function codeView(g, x, y, w, h) {
-  const st = A.designGenreCodeState(), P = K.panel(x, y, w, h, 'CODE' + (st.busy ? '  ·  RUNNING' : ''), { icon: 'shText' });
+  const form = g.code ? A.designGenreForm() : null;
+  const st = g.code ? A.designGenreCodeState() : { players: [], busy: false, error: '', line: 0, out: [] };
+  const field = V.splField('genre', g.code || '', st);
+  const P = K.panel(x, y, w, h, 'CODE' + (!field.current ? '  ·  EDITED' : st.busy ? '  ·  RUNNING' : form ? '  ·  ' + form.total + ' BARS' : ''), { icon: 'shText' });
   K.button('dg.cex', P.x, P.y, 74, 18, { cmd: 'design.genre.codeExample', label: 'EXAMPLE' });
   K.button('dg.chear', P.x + 78, P.y, 72, 18, { cmd: 'design.genre.hear', label: 'HEAR IT', primary: true });
-  const ed0 = K.edit && K.edit.id === 'dg.code' ? K.edit : null, src = ed0 ? ed0.value : g.code || '', pr = window.S88Spl.parse(src);
-  /** @type {Record<number, Colour>} */ const marks = {};
-  if (!pr.ok && pr.line) marks[pr.line] = 'rec'; else if (st.error && st.line && src === (g.code || '')) marks[st.line] = 'rec';
-  const msg = !pr.ok ? 'LINE ' + pr.line + ': ' + pr.error : st.error ? (st.line ? 'LINE ' + st.line + ': ' : '') + st.error : st.out.length ? st.out[st.out.length - 1] : '';
-  const eh = P.h - 24 - (msg ? 18 : 0), SC = V.splCode;
-  K.textArea('dg.code', P.x, P.y + 24, P.w, eh, Object.assign(C.bind('design.genre.code', {}), { get: () => g.code || '', set: (/** @type {string} */ v) => C.exec('design.genre.code', { value: v }), upper: false, max: 8000, font: /** @type {FontName} */ ('ui'), allowEmpty: true,
-    code: { kinds: window.S88Spl.paint, inks: SC.INKS, marks }, onKey: SC.codeKey }));
-  if (msg) K.elide('dg.cmsg', P.x, P.y + 24 + eh + 9, P.w, msg, !pr.ok || st.error ? 'rec' : 'g5', 'small');
+  K.button('dg.river', P.x + 154, P.y, 106, 18, { cmd: 'design.genre.codeExample', args: { river: true }, label: 'RIVER FORM', icon: 'pSong', tip: 'Open a 96-bar form with a delayed entrance and a returning melody' });
+  K.button('dg.returns', P.x + P.w - 94, P.y, 94, 18, { cmd: 'help.open', args: { ch: 'genre', topic: 'returns' },
+    label: 'RETURNS', icon: 'studyNotes', tip: 'Compare the return of a tune in Mozart, Beethoven and River Form' });
+  if (field.current && st.players.length && P.w > 400) K.elide('dg.players', P.x + 270, P.y + 9, P.w - 372, '+ ' + st.players.map(p => p.name).join('  + '), 'ink', 'small');
+  const msg = field.message || (field.current && st.out.length ? st.out[st.out.length - 1] : '');
+  const eh = P.h - 24 - (msg ? 18 : 0);
+  field.draw(P.x, P.y + 24, P.w, eh);
+  if (msg) K.elide('dg.cmsg', P.x, P.y + 24 + eh + 9, P.w, msg, field.message ? 'rec' : 'g5', 'small');
 }
 
 // ======================================================================= ABOUT: what it is, when and where

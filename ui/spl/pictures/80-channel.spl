@@ -1,0 +1,44 @@
+# @title Channel 8
+# @gallery 1980s Loops
+# @icon pVid
+# @about Two offset shadows split into colour and snap back under the station name.
+
+use "controls"
+use "neon"
+let drift = slider("drift", "Drift", 1, 28, 4)
+let size = slider("size", "Type", 20, 34, 27)
+let panel = [drift, size]
+
+motion.new bars=2 palette=[
+  [1, 1, 2, 4],
+  [2, 2, 4, 7],
+  [3, 3, 5, 11],
+  [4, 1, 6, 13],
+  [5, 3, 14, 15],
+  [6, 15, 4, 5],
+  [7, 15, 13, 6],
+  [8, 15, 15, 15]
+]
+motion.bg value=1
+
+for i in range(5)
+  box(160, 20+i*40, 320, 40, 1+i%3)
+end
+disc(160,100,158,158,1)
+disc(160,100,148,148,7)
+outline()
+for i in range(3)
+  box(160, 124+i*6, 94-i*16, 3, 5+i)
+end
+for d in [-1,1]
+  caption("CHANNEL 8",160,94,size.value,5+(d+1)/2)
+  for j in range(9)
+    let v = round(sin(0.785398*j)*drift.value)
+    glide(j*4,160+v*d,94+d*round(v/3))
+  end
+end
+caption("CHANNEL 8",160,94,size.value,8)
+caption("UHF",160,63,9,7)
+
+motion.at value=0
+motion.air ch=0

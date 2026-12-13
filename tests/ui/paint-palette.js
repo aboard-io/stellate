@@ -24,6 +24,29 @@ module.exports = (H, assert) => {
   // a frame's look: each pixel's colour (FNV over the 12-bit values)
   const look = (s, slot, k) => { const c = PT.clip(s, slot), f = PT.frameOf(s, slot, k); let x = 2166136261 >>> 0; for (let i = 0; i < f.length; ++i) { x ^= c.pal[f[i]]; x = Math.imul(x, 16777619) >>> 0; } return x; };
 
+  T['paint-palette: audition a ramp and beat cycle, then keep both together'] = async () => {
+    open(free());
+    C.exec('paint.stroke', { tool: 'DRAW', fg: 42, pts: [[50, 50]] });
+    C.exec('paint.panel', { key: 'PALETTE' });
+    C.exec('paint.fg', { value: 47 }); C.exec('paint.bg', { value: 40 });
+    C.exec('paint.colour', { k: 47, value: 4095 }); C.exec('paint.colour', { k: 40, value: 0 });
+    const before = pal(), ramp = PT.spread(before, 40, 47), top = Doc.history.at(-1);
+    lints('ramp'); press('paint.pl.try.1'); H.frames(2);
+    assert.deepStrictEqual(PT.palShown(clip()), ramp);
+    press('paint.pl.try.0'); H.frames(2); assert.deepStrictEqual(PT.palShown(clip()), before);
+    press('paint.pl.try.2'); H.frames(2);
+    const originalNow = K.now, start = K.now();
+    try {
+      K.now = () => start + 180;
+      assert.notDeepStrictEqual(PT.palShown(clip()), ramp);
+    } finally { K.now = originalNow; }
+    assert.deepStrictEqual(pal(), before); assert.strictEqual(Doc.history.at(-1), top);
+    oneStep(() => press('paint.pl.do.0'), 'keep ramp and cycle');
+    assert.deepStrictEqual(pal(), ramp);
+    assert.deepStrictEqual(clip().cycle, [{ lo: 40, hi: 47, rate: 8, beat: 1, rev: 0, on: 1 }]);
+    assert.strictEqual(PT.cycleUi().ramp, 0);
+  };
+
   T['paint-palette: PALETTE: red, green and blue, a colour, SPREAD, COPY and the ready-made palettes, each one undo step and exact; an empty slot is made a picture first'] = async () => {
     const slot = free(); open(slot); C.exec('paint.panel', { key: 'PALETTE' }); H.frames(1);
     assert(!PT.clip(M.song, slot), 'the slot is empty'); lints('PALETTE, the slot empty');

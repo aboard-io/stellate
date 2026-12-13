@@ -1,0 +1,18 @@
+# @title Over the shoulder
+# @pixel 6
+# @icon pVid
+# @about Put a half-size picture at the top right. Set this channel to Key over the presenter.
+
+design.tool value=1
+design.pixel name="SHOULDER" palette=0 nodes=[
+  ["x", "X", 30, 20],
+  ["y", "Y", 30, 100],
+  ["left", "SUB", 150, 20, {"a": "x", "b": 136}],
+  ["top", "SUB", 150, 100, {"a": "y", "b": 20}],
+  ["u", "SHIFT", 270, 20, {"a": "left", "n": 1}],
+  ["v", "SHIFT", 270, 100, {"a": "top", "n": 1}],
+  ["shot", "BOX2", 390, 60, {"x": "u", "y": "v"}],
+  ["out", "OUT", 510, 60, {"v": "shot"}]
+]
+vid.sel ch=0
+design.use

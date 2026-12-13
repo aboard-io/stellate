@@ -20,6 +20,12 @@ vm.runInContext(readFileSync(ui('os/core/micro.js'), 'utf8'), ctx);
 vm.runInContext(readFileSync(ui('os/core/micro-frame.js'), 'utf8'), ctx);
 vm.runInContext(readFileSync(ui('os/core/micro-ported.js'), 'utf8'), ctx);
 const MC = ctx.S88Micro;
+{
+  const rows = MC.instructionRows({ code: [
+    ['KSET', 9, 0, 0, 4], ['KMUL', 9, 9, 9], ['KADD', 10, 9, 1], ['KSET', 9, 0, 0, 1], ['KSUB', 11, 10, 9]
+  ] });
+  check(JSON.stringify(rows.map(r => r.sources)) === '[[],[0],[1],[],[2,3]]', 'listing tracks direct register inputs across in-place edits and overwrites');
+}
 
 // a graph from a short form: nodes { id: [type, params] }, wires [[from, out, to, in]]
 const G = (nodes, wires) => ({ nodes: Object.entries(nodes).map(([id, [type, p]]) => ({ id, type, p: p || {} })), wires: wires.map(([from, out, to, inp]) => ({ from, out, to, in: inp })) });

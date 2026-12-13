@@ -156,6 +156,7 @@ K.pointerDown = (x, y, e = {}) => {
 };
 K.pointerMove = (x, y, e = {}) => {
   if (Math.abs(x - K.mouse.x) + Math.abs(y - K.mouse.y) > 0.5) { K.mouse.still = K.now(); K.tipHide = false; }
+  if (K.menu && (x!==K.mouse.x || y!==K.mouse.y)) K.menu.focus=undefined;
   Object.assign(K.mouse, { x, y, shift: !!e.shiftKey, alt: !!e.altKey, inside: true });
   const d = K.drag; if (!d) return;
   if (Math.abs(x - d.x0) + Math.abs(y - d.y0) > 3) d.moved = true;
@@ -313,11 +314,11 @@ K.button = (id, x, y, w, h, o) => {
   if (o.icon && lab) {
     // (where the two do not fit with the usual air about them, they close up: LO-RES's narrow buttons)
     const close = G.tw(lab, f) > w - isz - 13, gap = close ? 3 : 5, pad = close ? 2 : 4;
-    const tw = Math.min(G.tw(lab, f), w - isz - gap - 2 * pad + (close ? 0 : 3)), total = isz + gap + tw, ix = x + Math.max(pad, (w - total) / 2);
-    G.icon(o.icon, ix + off, y + (h - isz) / 2 + off, ink, o.disabled ? null : o.acc, isz);
+    const tw = Math.min(G.tw(lab, f), w - isz - gap - 2 * pad + (close ? 0 : 3)), total = isz + gap + tw, ix = x + (o.align === 'left' ? 5 : Math.max(pad, (w - total) / 2));
+    G.icon(o.icon, ix + off, y + (h - isz) / 2 + off, ink, o.disabled ? null : o.acc, isz, on && !o.disabled && o.solidOn);
     K.label(id, ix + isz + gap + off, y + h / 2 + off, w - (ix - x) - isz - gap - pad, lab, ink, f);
-  } else if (o.icon) G.icon(o.icon, x + (w - isz) / 2 + off, y + (h - isz) / 2 + off, ink, o.disabled ? null : o.acc, isz);
-  else K.label(id, x + 3 + off, y + h / 2 + off, w - 6, lab, ink, f, 'center');
+  } else if (o.icon) G.icon(o.icon, x + (w - isz) / 2 + off, y + (h - isz) / 2 + off, ink, o.disabled ? null : o.acc, isz, on && !o.disabled && o.solidOn);
+  else K.label(id, x + 3 + off, y + h / 2 + off, w - 6, lab, ink, f, o.align || 'center');
   if (o.disabled) return K.ghostRegion(id, x, y, w, h, Object.assign({}, o, { tip: o.tip || lab }), 'button');
   return K.region(x, y, w, h, { id, cursor: 'finger', tip: o.tip || lab, kind: 'button', cmd: o.cmd, cmds: o.cmds, args: o.args, keepEdit: o.keepEdit, leads: o.leads,
     down: o.hold ? () => /** @type {(on: boolean) => void} */ (o.hold)(true) : o.down || null,
@@ -463,7 +464,7 @@ K.pick = (id, x, y, w, h, /** @type {Bound<PickOpts, 'opts' | 'get' | 'set'>} */
   K.destMark(o.dest, x + w - 10, y - 3);
   return K.region(x, y, w, h, { id, cursor: 'finger', tip: destTip(o), dest: o.dest, kind: 'pick', opensMenu: true, get: o.get, nopts: o.opts.length, cmd: o.cmd, args: o.args,
     down: () => { if (open) { K.menu = null; return; } const g = K.groupRows(o.opts); if (!g) { K.openMenu(id, bx, y + h + 1, Math.max(bw, o.menuW || 0), o.opts, o.get(), set, o.cols, o.cmd); return; }
-      K.openMenu(id, bx, y + h + 1, Math.max(bw, o.menuW || 0), g.rows, g.map.indexOf(o.get()), i => { if (g.map[i] >= 0) set(g.map[i]); }, o.cols, o.cmd); },
+      K.openMenu(id, bx, y + h + 1, o.cols && o.cols > 1 && o.menuW ? o.menuW : Math.max(bw, o.menuW || 0), g.rows, g.map.indexOf(o.get()), i => { if (g.map[i] >= 0) set(g.map[i]); }, o.cols, o.cmd); },
     wheel: d => set(clamp(o.get() - d, 0, o.opts.length - 1)),
     dbl: o.def !== undefined ? () => { K.menu = null; set(/** @type {number} */ (o.def)); } : null, set });
 };
@@ -498,40 +499,150 @@ K.menuButton = (id, x, y, w, h, o) => {
   }));
 };
 K.openMenu = (id, x, y, w, opts, cur, set, cols, cmd) => { K.menu = { id, x, y, w, opts, cur, set, cols, scroll: 0, cmd }; };
-K.drawMenu = () => {
-  const m = K.menu; if (!m) return;
+// A column contains indices into the original options. A repeated heading is
+// the same index, so folding the list never changes a value or its callback.
+/** @param {MenuItem[]} items @param {number} limit */
+function menuColumns(items,limit) {
+  const columns = /** @type {number[][]} */ ([[]]);
+  let col=columns[0], heading=-1;
+  for (let i=0;i<items.length;i++) {
+    const it=items[i];
+    if (it.sep) {
+      heading=it.label ? i : -1;
+      let end=i+1;
+      while (end<items.length && !items[end].sep) end++;
+      // Keep short groups whole and never leave a heading at the foot.
+      if (col.length>=limit-1 || (end-i<=limit && col.length+end-i>limit)) columns.push(col=[]);
+      if (!it.label && !col.length) continue;
+    } else if (col.length>=limit) {
+      columns.push(col=[]);
+      if (heading>=0) col.push(heading);
+    }
+    col.push(i);
+  }
+  return columns;
+}
+/** @param {KitMenu} m @param {number} i */
+function selectable(m,i) {
+  const o=m.opts[i];
+  return o!=null && (typeof o==='string' || (!o.sep && !o.disabled));
+}
+/** @param {KitMenu} m @param {number} i */
+function chooseMenu(m,i) {
+  if (m!==K.menu || !selectable(m,i)) return;
+  K.menu=null; m.set(i); K.onEdit();
+}
+/** @param {KitMenu} m @param {string} key */
+function menuKey(m,key) {
+  if (key==='Escape') { K.menu=null; return true; }
+  if (m.browser) return m.browser.key(key);
+  if (!/^(Arrow(Up|Down|Left|Right)|Home|End|PageUp|PageDown|Enter)$/.test(key)) return false;
+  const columns=m.columns;
+  if (!columns) return true;
+  const at=m.focus ?? m.cur;
+  if (key==='Enter') { chooseMenu(m,at); return true; }
+  const enabled=columns.flat().filter(i=>selectable(m,i));
+  if (!enabled.length) return true;
+  const direction=/Up$|Left$/.test(key)?-1:1;
+  const index=enabled.indexOf(at);
+  let next=at;
+  if (key==='Home' || key==='End') next=enabled[key==='Home'?0:enabled.length-1];
+  else if (index<0) {
+    const local=columns.slice(m.scroll,m.scroll+(m.visible||1)).flat().filter(i=>selectable(m,i));
+    next=local[direction>0?0:local.length-1] ?? enabled[0];
+  } else if (key==='ArrowDown'||key==='ArrowUp') next=enabled[clamp(index+direction,0,enabled.length-1)];
+  else {
+    const c=columns.findIndex(col=>col.includes(at)), row=columns[c].indexOf(at);
+    const distance=key.startsWith('Page') ? m.visible||1 : 1;
+    for (let j=clamp(c+direction*distance,0,columns.length-1);j>=0 && j<columns.length;j+=direction) {
+      const col=columns[j], choices=col.filter(i=>selectable(m,i));
+      if (!choices.length) continue;
+      next=choices.reduce((a,b)=>Math.abs(col.indexOf(a)-row)<=Math.abs(col.indexOf(b)-row)?a:b);
+      break;
+    }
+  }
+  m.focus=next;
+  const col=columns.findIndex(items=>items.includes(next));
+  m.scroll=clamp(m.scroll,Math.max(0,col-(m.visible||1)+1),col);
+  return true;
+}
+K.drawMenu = touchTop => {
+  const m=K.menu; if (!m) return;
   K.overlayBegin(1);
-  // (an item may carry a picture of its wave, art: p in 0..1 to -1..1, drawn in a well left of its name; in a menu where
-  // any item has a picture or an icon, every item keeps that room, so the names line up: Paul, 2026-12-12, "Make space
-  // for icons even if you don't have one")
-  const its = m.opts.map(op => typeof op === 'string' ? { label: op } : op), anyArt = its.some(it => !it.sep && !!it.art), anyIcon = its.some(it => !it.sep && !!it.icon);
-  const pad = anyArt ? 46 : anyIcon ? 18 : 0;
-  const n = m.opts.length, rowH = anyArt ? K.H + 6 : K.H;
-  const maxRows = Math.floor((G.H - 40) / rowH);
-  const cols = m.cols || Math.max(1, Math.ceil(n / maxRows)), per = Math.ceil(n / cols);
-  // the width each column needs
-  let need = m.w; for (const it of its) need = Math.max(need, G.tw(it.label || '', 'ui') + 18 + pad + (it.hint ? G.tw(it.hint, 'small') + 12 : 0));
-  const cw = Math.min(Math.ceil(need), Math.floor((G.W - 8) / cols)), w = cw * cols, h = per * rowH + 4;
-  let x = clamp(m.x, 4, G.W - w - 4), y = m.y; if (y + h > G.H - 4) y = Math.max(4, m.y - h - 22); if (y + h > G.H - 4) y = Math.max(4, G.H - 4 - h);
-  m.box = { x, y, w, h };
-  G.fill(x + 4, y + 4, w, h, 'black');
-  G.fill(x, y, w, h, 'paper'); G.frame(x - 1, y - 1, w + 2, h + 2, 'ink');
-  K.region(x - 1, y - 1, w + 2, h + 2, { id: 'menu.bg' }); // first, so the items sit above it
-  m.opts.forEach((op, i) => {
-    const it = typeof op === 'string' ? { label: op } : op;
-    const cx = x + Math.floor(i / per) * cw, cy = y + 2 + (i % per) * rowH, hv = K.over(cx, cy, cw, rowH) && !it.sep && !it.disabled; // (a ghost: no hover)
-    if (it.sep) { G.fill(cx + 4, cy + rowH / 2, cw - 8, 1, 'g8'); if (it.label) { G.fill(cx + 8, cy + 2, G.tw(it.label, 'small') + 8, rowH - 4, 'paper'); K.label('menu:' + it.label, cx + 12, cy + rowH / 2, cw - 16, it.label, 'g5', 'small'); } return; }
-    if (hv || i === m.cur) G.fill(cx + 1, cy, cw - 2, rowH, hv ? 'select' : 'g12');
-    let tx = cx + 8 + pad;
-    if (it.art) { G.well(cx + 5, cy + 2, 38, rowH - 4); G.waveArt(it.art, cx + 7, cy + 4, 34, rowH - 8, hv ? 'white' : 'wellText'); }
-    else if (it.icon) G.icon(it.icon, cx + 6 + (anyArt ? 12 : 0), cy + (rowH - 12) / 2, hv ? 'white' : it.disabled ? K.GHOST.ink : (it.col || 'ink'), it.disabled ? null : it.acc);
-    if (it.swatch) { G.fill(cx + 6, cy + 4, 10, 10, it.swatch); G.frame(cx + 6, cy + 4, 10, 10, 'ink'); tx += 16; }
-    const hintW = it.hint ? G.tw(it.hint, 'small') + 8 : 0;
-    K.label('menu:' + (it.label || ''), tx, cy + rowH / 2, cx + cw - tx - 6 - hintW, it.label || '', hv ? 'white' : it.disabled ? K.GHOST.ink : 'ink');
-    if (it.hint) K.label('menu.h:' + it.hint, cx + cw - hintW, cy + rowH / 2, hintW - 6, it.hint, hv ? 'white' : 'g6', 'small');
-    const choose = () => { const mm = /** @type {KitMenu} */ (K.menu); K.menu = null; if (!it.disabled) mm.set(i); K.onEdit(); };
-    K.region(cx, cy, cw, rowH, { id: 'menu.' + i, menuItem: i, cursor: it.disabled ? 'arrow' : 'finger', tip: it.disabled && it.cmd && C() ? C().ghostTip(it.cmd, it.args, it.tip) : it.tip || it.label, choose, down: choose, cmd: it.cmd || m.cmd || 'menu.choose', args: it.args, disabled: !!it.disabled });
-  });
+  if (m.browser) {
+    try { if (touchTop==null) m.browser.draw(); else K.menu=null; }
+    finally { K.overlayBegin(0); }
+    return;
+  }
+  const touch=touchTop!=null, font=touch?'small':'ui', available=G.W-(touch?0:8);
+  const items=m.opts.map(op=>typeof op==='string'?{label:op}:op);
+  const art=items.some(it=>it.art), pad=art?46:items.some(it=>it.icon)?18:0;
+  const rowH=touch?26:art?K.H+6:K.H, sb=K.SB();
+  const maxRows=Math.max(2,Math.floor((G.H-(touchTop??8)-sb-4)/rowH));
+  const count=Math.max(1,Math.min(items.length,m.cols||1,Math.ceil(items.length/2)));
+  const rows=Math.min(!touch && items.length>maxRows ? 26 : maxRows,maxRows,Math.max(2,Math.ceil(items.length/count)));
+  const columns=menuColumns(items,rows);
+  let need=touch?126:m.w;
+  for (const it of items) need=Math.max(need,G.tw(it.label||'',font)+18+pad+(it.swatch?16:0)+(it.hint?G.tw(it.hint,'small')+12:0));
+  // Show whole columns. Never shrink all of them to force a long list to fit.
+  const capacity=Math.max(1,Math.floor(available/Math.max(1,Math.ceil(need))));
+  const visible=Math.min(columns.length,capacity,!touch && columns.length>capacity ? 3 : capacity);
+  const cw=Math.floor(touch ? available/visible : Math.min(Math.ceil(need),available/visible));
+  const overflow=columns.length>visible, w=cw*visible;
+  const h=touch?G.H-touchTop:Math.max(...columns.map(col=>col.length))*rowH+4+(overflow?sb:0);
+  const x=touch?0:clamp(m.x,4,G.W-w-4), y=touch?touchTop:clamp(m.y+h>G.H-4?m.y-h-22:m.y,4,G.H-4-h);
+  if (!m.columns || m.visible!==visible) {
+    const active=columns.findIndex(col=>col.includes(m.focus??m.cur));
+    if (active>=0) m.scroll=Math.max(0,active-visible+1);
+  }
+  m.columns=columns; m.visible=visible; m.scroll=clamp(m.scroll,0,columns.length-visible);
+  m.box={x,y,w,h};
+  if (!touch) G.fill(x+4,y+4,w,h,'black');
+  G.fill(x,y,w,h,'paper');
+  if (!touch) G.frame(x-1,y-1,w+2,h+2,'ink');
+  const bg=K.region(x,y,w,h,{id:'menu.bg'});
+  if (overflow) {
+    const set=(/** @type {number} */ v)=>{m.scroll=v; m.focus=undefined;};
+    const bar=K.scrollbar('menu.scroll',x,y+h-sb,w,sb,{axis:'x',pos:m.scroll,view:visible,total:columns.length,
+      area:{x,y,w,h:h-sb},set,tip:'Scroll through columns'});
+    bg.wheel=bar.wheel; bg.hwheel=bar.hwheel; bg.axis='x'; bg.tip='Scroll through columns';
+    if (touch) {
+      let start=0, origin=0;
+      bg.down=mx=>{start=mx;origin=m.scroll;};
+      bg.move=mx=>set(clamp(origin+Math.round((start-mx)/Math.min(cw,110)),0,columns.length-visible));
+    }
+  }
+  for (let c=0;c<visible;c++) {
+    const cx=x+c*cw;
+    if (c) G.fill(cx,y+2,1,h-4-(overflow?sb:0),'g9');
+    columns[c+m.scroll].forEach((i,row)=>{
+      const it=items[i], cy=y+2+row*rowH, mid=cy+rowH/2;
+      const hv=(m.focus!=null ? m.focus===i : !touch && K.over(cx,cy,cw,rowH)) && selectable(m,i);
+      if (it.sep) {
+        G.fill(cx+5,mid,cw-10,1,'g8');
+        if (it.label) {
+          G.fill(cx+8,cy+2,Math.min(cw-12,G.tw(it.label,'small')+8),rowH-4,'paper');
+          K.elide('menu.head.'+i,cx+12,mid,cw-16,it.label,'g5','small');
+        }
+        return;
+      }
+      if (hv || i===m.cur) G.fill(cx+1,cy,cw-2,rowH,hv?'select':'g12');
+      let tx=cx+8+pad;
+      if (it.art) { G.well(cx+5,cy+2,38,rowH-4); G.waveArt(it.art,cx+7,cy+4,34,rowH-8,hv?'white':'wellText'); }
+      else if (it.icon) G.icon(it.icon,cx+6+(art?12:0),mid-6,hv?'white':it.disabled?K.GHOST.ink:(it.col||'ink'),it.disabled?null:it.acc);
+      if (it.swatch) { G.fill(tx,mid-5,10,10,it.swatch); G.frame(tx,mid-5,10,10,'ink'); tx+=16; }
+      const room=cx+cw-tx-6, label=it.label||'';
+      const hintW=it.hint?clamp(room-G.tw(label,font)-4,0,G.tw(it.hint,'small')+8):0;
+      K.elide('menu:'+label,tx,mid,room-hintW,label,hv?'white':it.disabled?K.GHOST.ink:'ink',font);
+      if (it.hint && hintW>10) K.elide('menu.h:'+i,cx+cw-hintW,mid,hintW-6,it.hint,hv?'white':'g6','small','right');
+      const choose=()=>chooseMenu(m,i);
+      const hit=K.region(cx,cy,cw,rowH,{id:(touch?'lo.mn.':'menu.')+i,menuItem:i,cursor:it.disabled?'arrow':'finger',
+        tip:it.disabled && it.cmd && C()?C().ghostTip(it.cmd,it.args,it.tip):it.tip||label,choose,
+        down:touch?undefined:choose,click:touch?(mx,my,d)=>{if(!d?.moved) choose();}:undefined,
+        cmd:it.cmd||m.cmd||'menu.choose',args:it.args,disabled:!!it.disabled});
+      if (overflow) hit.pass=bg;
+    });
+  }
   K.overlayBegin(0);
 };
 
@@ -699,7 +810,7 @@ const cwOf = f => ch => G.tw(ch, f); // a character's advance (no kerning: a str
 /** @param {FontName} f */
 const lineHOf = f => f === 'small' || f === 'label' ? 10 : f === 'title' ? 18 : f === 'big' ? 26 : 13;
 /** @param {KitEdit} ed */
-const layoutOf = ed => TX.layout(ed.value, ed.layW || 1e9, ed.cw || cwOf(ed.o.font || 'ui'), ed.multi);
+const layoutOf = ed => TX.layout(ed.value, ed.layW || 1e9, ed.cw || cwOf(ed.o.font || 'ui'), ed.multi, !!ed.o.code);
 K.textField = (id, x, y, w, h, o) => K.textBox(id, x, y, w, h, o, false);
 K.textArea = (id, x, y, w, h, o) => K.textBox(id, x, y, w, h, Object.assign({}, o, { multi: true }), true);
 // the box both draw: o.editOf names the field this box shows (LO-RES's keyboard shows the field being typed in, large)
@@ -712,8 +823,8 @@ K.textBox = (id, x, y, w, h, /** @type {Bound<TextOpts, 'get' | 'set'>} */ o, mu
   // code (o.code: SPL's editor): a gutter of line numbers, wide enough for the last
   const code = multi && o.code ? o.code : null, gw = code ? Math.max(2, String(val.split('\n').length).length) * cw('0') + 8 : 0, padX = 5 + gw;
   // the lines, at the width (narrower by a scroll bar when they overflow)
-  let bw = 0, iw = w - padX - 4, lines = TX.layout(val, iw, cw, multi);
-  if (multi && lines.length > vis) { bw = K.SB(); iw -= bw; lines = TX.layout(val, iw, cw, multi); }
+  let bw = 0, iw = w - padX - 4, lines = TX.layout(val, iw, cw, multi, !!code);
+  if (multi && lines.length > vis && !(lo && o.editOf)) { bw = K.SB(); iw -= bw; lines = TX.layout(val, iw, cw, multi, !!code); }
   const texts = /** @type {Record<string, TextScroll>} */ (/** @type {unknown} */ (K.scrolls)); // (a text box's own, beside the lists')
   const sc = texts[id + ':text'] = texts[id + ':text'] || { x: 0, y: 0 };
   const maxY = Math.max(0, lines.length - vis), wide = multi ? 0 : TX.xOf(val, lines[0], val.length, cw);
@@ -774,7 +885,9 @@ K.textBox = (id, x, y, w, h, /** @type {Bound<TextOpts, 'get' | 'set'>} */ o, mu
     wheel: multi ? (sb ? sb.wheel : () => {}) : null,
     // (LO-RES: a tap on the page's field opens the keyboard, the caret at the end; a long press puts it under the finger,
     // lo-frame.js; in the keyboard's own field a tap puts it there)
-    down: (mx, my, e) => { if (lo && !o.editOf) { if (!K.edit || K.edit.id !== eid) K.startEdit(eid, o); return; } K.textDown(eid, o.editOf && K.edit ? K.edit.o : o, multi, hitAt, mx, my, e); },
+    down: (mx, my, e) => { if (lo && !o.editOf) { if (!K.edit || K.edit.id !== eid) K.startEdit(eid, o);
+      if (multi && K.edit) K.edit.caret = K.edit.anchor = hitAt(mx, my);
+      return; } K.textDown(eid, o.editOf && K.edit ? K.edit.o : o, multi, hitAt, mx, my, e); },
     move: lo && !o.editOf ? null : (mx, my) => K.textDrag(eid, hitAt, mx, my) }); // (LO-RES: a drag on the page's field is the page's scroll; the keyboard's field selects)
 };
 // a code area's lines (o.code): the gutter and its numbers, the caret's line, a marked line (an error), the selection,
@@ -813,7 +926,7 @@ function codeLines(code, val, lines, sy, vis, ed, x, y, w, top, lh, gw, x0, cw, 
       if (xb > xa) G.fill(xa, hy, xb - xa, lh, 'select');
     }
     // the letters, a run of one colour at a time
-    let i = L.s, px = 0;
+    let i = L.s, px = L.indent || 0;
     while (i < L.e) {
       const inSel = i >= a && i < b, kd = kinds[i]; let j = i + 1;
       while (j < L.e && kinds[j] === kd && (j >= a && j < b) === inSel && !lit.includes(j) && !lit.includes(i)) j++;
@@ -930,7 +1043,7 @@ K.editKey = (ed, e) => {
 K.key = e => {
   if (K.dialog && !K.edit && e.key === 'Escape') { K.dialog = null; return true; }
   if (K.dialog && !K.edit && e.key === 'Enter' && K.dialog.enter) { K.dialog.enter(); return true; }
-  if (K.menu && e.key === 'Escape') { K.menu = null; return true; }
+  if (K.menu && menuKey(K.menu,e.key)) return true;
   // A dialog is modal: it keeps every key. A click on the dialog off its field ends the typing (K.pointerDown commits
   // the edit) but the dialog stays open, and the keys used to fall through to the machine: a name typed with a space
   // started the song (the space bar is PLAY OR STOP), its letters played notes, BACKSPACE deleted notes. Now a key
@@ -969,7 +1082,7 @@ K.list = (id, x, y, w, h, o) => {
   };
   for (let r = 0; r < vis + 1; ++r) {
     const i = sc.v + r; if (i >= n) break;
-    const ry = iy + r * rowH, hv = K.over(ix, ry, lw, Math.min(rowH, iy + ih - ry)) && !K.menu && !K.dialog, sel = o.sel === i;
+    const ry = iy + r * rowH, hv = K.over(ix, ry, lw, Math.min(rowH, iy + ih - ry)) && (!K.menu || layer===1) && !K.dialog, sel = o.sel === i;
     if (sel) rowFill(ix, ry, lw, rowH, 'select'); else if (o.plain) { /* a page of text: no stripes, no hover */ } else if (hv) rowFill(ix, ry, lw, rowH, 'g12'); else if (i % 2) rowFill(ix, ry, lw, rowH, 'paper2');
     // what the row draws: across the row, never past the bevel at the sides (below, the clip cuts the last row)
     G.fill = (fx, fy, fw, fh, c) => { if (fx < ix - 0.01 || fx + fw > ix + lw + 0.01) K.rowLint.set(id + '.draw', { id, rect: [fx, fy, fw, fh], well: [ix, iy, lw, ih] }); return fill0(fx, fy, fw, fh, c); };
@@ -1088,7 +1201,7 @@ K.drawDialog = () => {
   if (d.input) { (area ? K.textArea : K.textField)('dlg.input', r.x + 6, by, r.w - 12, ih, { get: () => d.value, set: v => { d.value = v; }, tip: d.input.tip || 'Type a name', max: d.input.max, upper: d.input.upper }); by += ib; }
   if (d.extraDraw) { d.extraDraw(r.x + 6, by, r.w - 12, d.extraH || 0, K.edit && K.edit.id === 'dlg.input' ? K.edit.value : d.value); by += d.extraH || 0; } // (what the typing makes, live: the LYRIC pop-up)
   const bs = d.buttons.length, bw = Math.min(100, Math.floor((r.w - 8 * bs) / bs)), bh = G.mode === 'lores' ? 28 : K.ROW; // (finger-sized in LO-RES)
-  d.buttons.forEach((b, i) => K.button('dlg.b' + i, r.x + r.w - (bs - i) * (bw + 8) + 2, r.y + r.h - 4 - bh, bw, bh, { label: b.label, icon: b.icon, primary: b.col === 'select' || !!b.primary, face: b.col && b.col !== 'select' ? b.col : null, inkOff: b.col ? 'white' : 'ink', tip: b.tip || b.label, cmd: 'dialog.answer',
+  d.buttons.forEach((b, i) => K.button('dlg.b' + i, r.x + r.w - (bs - i) * (bw + 8) + 2, r.y + r.h - 4 - bh, bw, bh, { label: b.label, icon: b.icon, primary: b.col === 'select' || !!b.primary, ...(b.col && b.col !== 'select' ? { face: b.col, inkOff: 'white' } : {}), tip: b.tip || b.label, cmd: 'dialog.answer',
     click: () => { if (d.input) K.commitEdit(); K.dialog = null; b.act(); } }));
   K.overlayBegin(0);
 };

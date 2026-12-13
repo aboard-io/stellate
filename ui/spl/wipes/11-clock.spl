@@ -1,0 +1,21 @@
+# @title Clock
+# @about The sweep starts at twelve. Exchange dx and dy to change its direction.
+
+design.tool value=4
+design.pixel name="CLOCK" wipe=true nodes=[
+  ["x", "X", 20, 20],
+  ["w", "WIDTH", 20, 110],
+  ["halfx", "SHIFT", 144, 110, {"a": "w", "n": -1}],
+  ["dx", "SUB", 268, 110, {"a": "x", "b": "halfx"}],
+  ["y", "Y", 20, 200],
+  ["h", "HEIGHT", 20, 290],
+  ["halfy", "SHIFT", 144, 290, {"a": "h", "n": -1}],
+  ["dy", "SUB", 268, 290, {"a": "y", "b": "halfy"}],
+  ["turn", "ANGLE", 392, 290, {"dx": "dx", "dy": "dy"}],
+  ["out", "OUT", 516, 290, {"v": "turn"}]
+]
+vid.sel ch=0
+design.use
+
+# @family CLASSIC
+# @tiles CLOCK

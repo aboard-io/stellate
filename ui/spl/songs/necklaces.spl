@@ -1,11 +1,11 @@
-spl 2
-# NECKLACES: a piece grown from the euclid library (ui/spl/euclid.spl), E minor at 108. A rhythm here is a necklace:
+# NECKLACES: a piece grown from the euclid library (ui/spl/libraries/euclid.spl), E minor at 108. A rhythm here is a necklace:
 # so many beads spread as evenly as its steps allow, turned to start where it likes. The score is a table of them and a
 # few functions; the tunes are walks over a five-note scale, taken from SPL's random source, which is seeded: the
 # same piece every run, another piece for another seed (change SEED below and run it again).
 # What it shows of SPL: a library's functions (euclid, onsets, picture), lists and maps as the score, functions that
 # return notes, and seed, rand, randint and pick. Each pattern is named by its necklace's picture.
 # Run from an empty machine: node tools/spl.js ui/spl/songs/necklaces.spl ui/songs/necklaces.json
+# @icon mg:EUCLID
 use "euclid"
 use "songs"
 

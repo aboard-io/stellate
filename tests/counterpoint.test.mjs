@@ -59,6 +59,19 @@ r = run(CF, '~/2 g5 f5 d5 c5 b4 a4 b4/2 c5', 4); check(r.ok && r.verts.filter(v 
 r = run(CF2, '~/2 c5 b4 d5 e5 d5 c5 b4/2 c5', 4); check(r.ok, 'fourth species over another cantus, three 7-6 suspensions: ' + rules(r));
 r = run(CF2, '~/2 c5 b4 d5 e5 f5 c5 b4/2 c5', 4); check(/suspension@6/.test(rules(r)), 'a suspension that rises instead of falling: ' + rules(r));
 r = run(CF2, 'c5 b4 d5 e5 d5 c5 b4 c5', 4); check(/count|rhythm/.test(rules(r)), 'no syncopation in fourth species: ' + rules(r));
+{
+  const cf = voice(CF2), cp = voice('~/2 c5 b4 d5 e5 d5 c5 b4/2 c5');
+  cp[0].l = 4;
+  const broken = CP.check({ cf, cp, species: 4 });
+  check(broken.marks.some(m => m.rule === 'rhythm' && m.at === 4 && /8 STEPS/.test(m.text)), 'a released preparation needs a real hold');
+  check([broken.verts, CP.verticals(cf, cp)].every(v => !v.some(x => x.at === 8)), 'a rest draws no phantom interval');
+  cp[0].l = 9;
+  check(CP.check({ cf, cp, species: 4 }).marks.some(m => m.rule === 'one'), 'an overlap is not a tie');
+  cp[0].l = 8; cp.at(-1).l = 1;
+  check(CP.check({ cf, cp, species: 4 }).marks.some(m => /FINISH WITH/.test(m.text)), 'the written close must sustain');
+  check(CP.check({ cf, cp: cf, species: 5 }).marks.some(m => /MIX/.test(m.text)), 'an even pulse is not florid');
+  check(CP.check({ cf: cp.slice(-2), cp: cp.slice(-2) }).marks.some(m => m.rule === 'cadence'), 'two ascending semitones do not make a contrary close');
+}
 // fifth species
 r = run(CF, '~/2 c5/2 b4/4 a4/4 g4/4 f4/4 a4/2 c5 b4/8 a4/8 g4/8 a4/8 b4/4 c5/4 d5 c5 b4/2 c5', 5); check(r.ok, 'fifth species, florid: ' + rules(r));
 r = run(CF, '~/2 c5/2 b4/4 a4/4 g4/4 f4/4 a4/2 c5 b4/8 a4/8 g4/8 b4/8 b4/4 c5/4 d5 c5 b4/2 c5', 5); check(/repeat/.test(rules(r)), 'florid, a note struck twice: ' + rules(r));

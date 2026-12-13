@@ -1,4 +1,3 @@
-spl 2
 # DOO-WOP, a family of its own: 64 BPM, straight, 12/8, in C ION.
 # Run from an empty machine: node tools/genres.js doo_wop
 use "genres"

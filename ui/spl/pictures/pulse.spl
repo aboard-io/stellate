@@ -1,0 +1,27 @@
+# @title Four corners
+# @icon quarterTurn
+# @about Tap once at each corner. Set Bars to 2 and see where the halfway points land.
+
+use "controls"
+let span = slider("bars", "Bars", 1, 4, 1)
+let dot = slider("dot", "Centre", 4, 96, 24)
+let tint = slider("tint", "Green", 0, 15, 8)
+let panel = [span, dot, tint]
+
+# Each row gives the colour number, then red, green and blue from 0 to 15.
+motion.new bars=span.value palette=[
+  [1, 1, 1, 3],
+  [2, 3, 4, 8],
+  [3, 6, 14, 13],
+  [4, 15, tint.value, 4]
+]
+motion.add kind="BOX" x=160 y=100 w=320 h=200 col=1
+
+# A square gives each beat the same distance.
+motion.add kind="BOX" x=160 y=100 w=128 h=128 col=2
+motion.add kind="BOX" x=160 y=100 w=122 h=122 col=1
+motion.add kind="OVAL" x=160 y=100 w=dot.value h=dot.value col=3
+motion.add kind="POLY" n=4 x=97 y=37 w=24 h=24 col=4
+motion.path pts=[[97,37],[223,37],[223,163],[97,163],[97,37]]
+motion.set key="follow" value=1
+motion.air ch=0

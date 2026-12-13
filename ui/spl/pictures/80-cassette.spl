@@ -1,0 +1,43 @@
+# @title Side B
+# @gallery 1980s Loops
+# @icon rx:BACKSPIN
+# @about Watch the reels spin behind the label. Change Turns to wind the tape faster.
+
+use "controls"
+use "neon"
+let turns = slider("turns", "Turns", 1, 4, 2)
+let stripe = slider("stripe", "Stripe", 3, 18, 9)
+let panel = [turns, stripe]
+
+motion.new bars=2 palette=[
+  [1, 14, 11, 9],
+  [2, 2, 2, 2],
+  [3, 4, 4, 4],
+  [4, 15, 6, 3],
+  [5, 15, 12, 11],
+  [6, 6, 11, 12],
+  [7, 15, 15, 14]
+]
+motion.bg value=1
+
+box(160, 100, 262, 166, 2)
+box(160, 92, 238, 122, 7)
+box(160, 70, 238, stripe.value, 4)
+box(160, 131, 238, stripe.value, 6)
+caption("SIDE B", 160, 50, 16, 2)
+box(160, 100, 180, 44, 3)
+box(160, 100, 66, 26, 2)
+for x in [98, 222]
+  disc(x, 100, 38, 38, 7)
+  motion.add kind="POLY" x=x y=100 w=28 h=28 n=6 col=2
+  turn(0, 0)
+  turn(32, turns.value * 360)
+  disc(x, 100, 12, 12, 7)
+end
+paper(160, 183, [[-90,0],[-79,-23],[79,-23],[90,0]], 3)
+for x in [103, 217]
+  disc(x, 173, 12, 12, 2)
+end
+
+motion.at value=0
+motion.air ch=0

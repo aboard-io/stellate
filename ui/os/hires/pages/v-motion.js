@@ -28,19 +28,183 @@ const frameNow = () => {
 /** @param {Uint8Array} px @param {number[]} pal */
 function refresh(px, pal) {
   if (shown.px === px && shown.pal === pal && cvs) return;
+  if (!cvs) cvs = G.rgbaCanvas(MO.W, MO.H);
+  if (cvs) paintFrame(cvs, px, pal);
+  shown = { px, pal };
+}
+/** @param {RgbaCanvas} target @param {Uint8Array} px @param {number[]} pal */
+function paintFrame(target, px, pal) {
   const lut = Uint32Array.from({ length: 256 }, (_, k) => { const c = pal[k] | 0; return (0xFF000000 | (((c & 15) * 17) << 16) | ((((c >> 4) & 15) * 17) << 8) | (((c >> 8) & 15) * 17)) >>> 0; });
   for (let i = 0; i < px.length; ++i) rgba32[i] = px[i] ? lut[px[i]] : ((((i % MO.W) >> 3) + ((i / MO.W | 0) >> 3)) & 1 ? 0xFF181818 : 0xFF000000) >>> 0; // (the key: a faint checker)
-  if (!cvs) cvs = G.rgbaCanvas(MO.W, MO.H);
-  if (cvs) cvs.put(rgba);
-  shown = { px, pal };
+  target.put(rgba);
+}
+// One reusable surface for the script player. A long loop must not retain
+// a full canvas for every position visited.
+let draftImage = /** @type {RgbaCanvas|null} */ (null);
+let draftFrame = /** @type {{draft:PictureDraft,at:number,r:MotionFrame}|null} */ (null);
+V.pictureFrame = (d,x,y,w,h)=>{
+  const sc = MA.scene(d.song,d.k), now = K.now(), len = MO.len(sc);
+  const step = d.song.bpm*4/60/MA.fps(d.song);
+  if (d.playing && d.clock>=0) {
+    d.at += Math.max(0,now-d.clock)*d.song.bpm/15000;
+    if (d.at>=len && !sc.loop) { d.at=len; d.playing=false; }
+    else d.at %= len;
+  }
+  d.clock=now;
+  const at = d.playing ? Math.floor(d.at/step)*step : d.at;
+  if (draftFrame?.draft!==d || draftFrame.at!==at) {
+    const r = MA.render(d.song,d.k,at);
+    draftFrame={draft:d,at,r};
+    if (!draftImage) draftImage=G.rgbaCanvas(MO.W,MO.H);
+    if (draftImage) paintFrame(draftImage,r.px,MA.palOf(d.song,sc));
+  }
+  if (draftImage) G.image(draftImage.canvas,x,y,w,h);
+  return draftFrame.r;
+};
+// The same four poses serve the timeline and the scene strip. Keep a
+// separate cache per slot so switching scenes does not redraw all four.
+const strips = /** @type {Array<{scene:MotionScene,clips:unknown,pattern:unknown,frames:Map<number,RgbaCanvas|null>}|null>} */ ([]);
+V.sceneStill = (s, k, at) => {
+  const scene=MA.scene(s,k);
+  if (!scene) { strips[k]=null; return null; }
+  const clips=vid.of(s).clips, pattern=MA.scenePattern(s,scene);
+  let strip=strips[k];
+  if (!strip || strip.scene!==scene || strip.clips!==clips || strip.pattern!==pattern)
+    strip=strips[k]={scene,clips,pattern,frames:new Map()};
+  if (!strip.frames.has(at)) {
+    const image=G.rgbaCanvas(MO.W,MO.H);
+    if (image) paintFrame(image,MA.render(s,k,at).px,MA.palOf(s,scene));
+    strip.frames.set(at,image);
+  }
+  return strip.frames.get(at) || null;
+};
+V.sceneStrip = (x,y,w,h) => {
+  const s=M.song, cw=Math.floor((w+4)/MO.MAX_SCENES)-4;
+  const tw=Math.min(76,Math.floor((h-10)*1.6)), th=Math.floor(tw/1.6);
+  for (let k=0;k<MO.MAX_SCENES;k++) {
+    const id='motion.scene.'+k, left=x+k*(cw+4), active=MA.ui().scene===k;
+    const sc=MA.scene(s,k), title=sc ? MA.sceneTitle(sc) : 'EMPTY';
+    const still=V.sceneStill(s,k,sc ? MO.len(sc)/4 : 0);
+    const status=sc ? MA.sceneRoute(s,k) : 'NEW SCENE';
+    const tx=left+tw+10, room=cw-tw-14, top=y+Math.floor((h-th)/2);
+    G.fill(left,y,cw,h,active?'select':K.isHover(id)?'g4':'g2');
+    G.frame(left,y,cw,h,active?'white':'g6');
+    G.fill(left+5,top,tw,th,'black');
+    if (still) G.image(still.canvas,left+5,top,tw,th);
+    else if (!sc) G.icon('plus',left+5+Math.floor(tw/2)-6,top+Math.floor(th/2)-6,'g8');
+    K.label(id+'.n',tx,y+10,room,String(k+1),active?'white':'g10','small');
+    const lines=G.wrap(title,room,'small');
+    lines.slice(0,2).forEach((line,i)=>K.elide(id+'.title'+i,tx,y+24+i*11,room,line,'white','small'));
+    K.elide(id+'.route',tx,y+h-10,room,status,status.startsWith('CH ')?'amber':active?'white':'g9','small');
+    K.region(left,y,cw,h,{id,cmd:'motion.scene',args:{value:k},cursor:'finger',
+      tip:sc ? 'Edit '+title+' · '+status+' · '+sc.bars+(sc.bars===1?' bar':' bars') : 'Open empty scene '+(k+1),
+      click:()=>{
+        C.exec('motion.scene',{value:k});
+        if (MA.ui().lib) C.exec('solid.lib',{on:0});
+        if (MA.tabNow(s)==='CHANNEL') C.exec('motion.tab',{key:'SCENE'});
+      }});
+  }
+};
+// The empty stage is a contact sheet. Decode the factory loops one at a
+// time and animate only the tile under the pointer.
+const tiles=/** @type {Map<string,{cv:RgbaCanvas,draw?:(at:number)=>void,at:number}>} */ (new Map());
+const libraries=/** @type {Map<string,string>} */ (new Map());
+let loadingTile=false;
+function tile(/** @type {string} */ name, /** @type {boolean} */ hover) {
+  const key=name+'/'+Number(A.vid.cartIn())+Number(A.vid.diskIn());
+  const existing=tiles.get(key);
+  if (existing) {
+    const at=hover ? Math.floor(K.now()/50)*M.song.bpm/300 : 6;
+    if (existing.draw && existing.at!==at) { existing.at=at; existing.draw(at); }
+    return existing.draw ? existing.cv.canvas : null;
+  }
+  if (loadingTile) return null;
+  const cv=G.rgbaCanvas(MO.W,MO.H);
+  if (!cv) return null;
+  const entry=/** @type {{cv:RgbaCanvas,draw?:(at:number)=>void,at:number}} */ ({cv,at:-1});
+  tiles.set(key,entry);
+  loadingTile=true;
+  A.loopStill(name,libraries).then(draw=>{
+    if (draw) entry.draw=at=>{const f=draw(at);paintFrame(cv,f.px,f.pal);};
+  }).catch(()=>{ /* The title still opens the source when the preview is unavailable. */ })
+    .finally(()=>{loadingTile=false;});
+  return null;
+}
+V.openPictureScript = (name,ch) => {
+  const open=()=>{
+    const index=A.pictureLoops().indexOf(name);
+    if (index>=0) loopIndex=index;
+    if (G.mode==='lores' && V.lo) V.lo.go('script');
+    else C.exec('go.design');
+    C.exec('spl.open',ch==null ? {name,preview:true} : {name,preview:true,ch});
+  };
+  if (!V.U.spl.src.trim()) return open();
+  K.ask({title:'OPEN IN SCRIPT',icon:'pVid',text:'Replace the text in Script? Preview leaves your song untouched.',
+    buttons:[{label:'CANCEL',act:()=>{}},{label:'OPEN',act:open}]});
+};
+let loopIndex=0;
+/** @param {number} x @param {number} y @param {number} w @param {number} h */
+function gallery(x,y,w,h) {
+  G.fill(x,y,w,h,'g1');
+  const loops=A.pictureLoops();
+  if (G.mode==='lores' && V.lo && loops.length) {
+    const name=loops[loopIndex], info=A.splMetadata[name], image=tile(name,true);
+    const height=h-28, width=Math.round(height*1.6);
+    if (image) G.image(image,x+Math.floor((w-width)/2),y,width,height);
+    K.region(x,y,w,height,{id:'motion.stage',cmd:'spl.open',args:{name,preview:true},tip:'Open this loop in Script',click:()=>V.openPictureScript(name)});
+    for (const dir of [-1,1]) V.lo.btn('lo.loop.'+dir,dir<0?x:x+w-30,y+height,30,28,{
+      cmd:'spl.openMenu',label:'',icon:dir<0?'studyBack':'studyNext',tip:dir<0?'Previous loop':'Next loop',
+      click:()=>{loopIndex=(loopIndex+dir+loops.length)%loops.length;}});
+    V.lo.btn('lo.loop.open',x+32,y+height,w-64,28,{cmd:'spl.open',args:{name,preview:true},icon:null,
+      label:G.fit((info?.title||name).toUpperCase(),w-74,'small'),font:'small',tip:'Open this loop in Script',click:()=>V.openPictureScript(name)});
+    return;
+  }
+  K.region(x,y,w,h,{id:'motion.stage',tip:'Choose a loop or start a new scene'});
+  if (!loops.length) return;
+  // Both displays share one cursor. Keep each collection on its own pages.
+  const group = (/** @type {string} */ name) => A.splMetadata[name].gallery?.toUpperCase();
+  const title = group(loops[loopIndex]);
+  const start = loops.findIndex(n=>group(n)===title);
+  const count = loops.filter(n=>group(n)===title).length;
+  const page = Math.floor((loopIndex-start)/12), from = start+page*12;
+  const names = loops.slice(from,Math.min(start+count,from+12));
+  const suffix = count>12 ? '   '+(page+1)+' / '+Math.ceil(count/12) : '';
+  K.elide('motion.gallery',x+10,y+12,w-76,title+suffix,'white','head');
+  if (loops.length>names.length) for (const dir of [-1,1]) {
+    const next = (from+(dir<0?-1:names.length)+loops.length)%loops.length;
+    K.button('motion.gallery.'+dir, x+w+(dir<0?-58:-30), y+2, 26, 19, {
+      cmd:'spl.openMenu',label:'',icon:dir<0?'studyBack':'studyNext',
+      tip:(dir<0?'Previous':'Next')+' pictures: '+group(loops[next]),click:()=>{loopIndex=next;}
+    });
+  }
+  const cols=names.length<=4?2:4, rows=Math.ceil(names.length/cols);
+  const cw=Math.floor((w-12)/cols), rh=Math.floor((h-28)/rows);
+  const width=Math.min(cw-6,Math.floor((rh-22)*1.6)), height=Math.floor(width*5/8);
+  names.forEach((name,i)=>{
+    const id='motion.loop.'+i, left=x+6+i%cols*cw, top=y+24+Math.floor(i/cols)*rh;
+    if (K.isHover(id)) loopIndex=from+i;
+    const hover=loopIndex===from+i, image=tile(name,hover), info=A.splMetadata[name];
+    G.fill(left,top,cw-3,rh-3,hover?'select':'g2');
+    if (image) G.image(image,left+Math.floor((cw-3-width)/2),top+2,width,height);
+    K.elide(id+'.title',left+6,top+height+10,cw-14,(info?.title||name).toUpperCase(),'white','ui');
+    K.region(left,top,cw-3,rh-3,{id,cmd:'spl.open',args:{name,preview:true},cursor:'finger',
+      tip:info?.about||'Preview in Script',click:()=>V.openPictureScript(name)});
+  });
 }
 /** @param {number} x @param {number} y @param {number} w @param {number} h */
 function stage(x, y, w, h) {
   const s = M.song, u = MA.ui(), sc = MA.scene(s), sh = MA.shape(s);
   G.fill(x - 2, y - 2, w + 4, h + 4, 'black');
-  if (MA.tabNow(s) === 'CHANNEL') { layerStage(x, y, w, h); return; }
+  const draft=A.sceneDraft();
+  if (!draft && MA.tabNow(s) === 'CHANNEL') { layerStage(x, y, w, h); return; }
   const k = Math.min(w / MO.W, h / MO.H), sw = Math.round(MO.W * k), shh = Math.round(MO.H * k), sx = x + Math.round((w - sw) / 2), sy = y + Math.round((h - shh) / 2);
-  if (!sc) { G.fill(sx, sy, sw, shh, 'black'); const say = 'NO SCENE YET: CLICK NEW SCENE'; K.label('motion.empty', sx + 8, sy + shh / 2, sw - 16, G.tw(say, 'ui') <= sw - 16 ? say : 'NO SCENE', 'g8', 'ui', 'center'); K.region(sx, sy, sw, shh, { id: 'motion.stage', tip: 'The stage: 320 by 200, as the chip draws it' }); return; }
+  if (draft) {
+    V.pictureFrame(draft,sx,sy,sw,shh);
+    K.region(sx,sy,sw,shh,{id:'motion.stage',cmd:'spl.picture',args:{scene:'play'},cursor:'finger',
+      tip:draft.playing?'Pause this preview':'Play this preview',click:()=>C.exec('spl.picture',{scene:'play'})});
+    return;
+  }
+  if (!sc) return gallery(sx,sy,sw,shh);
   const r = frameNow(); if (r) { refresh(r.px, MA.palOf(s, sc)); if (cvs) G.image(cvs.canvas, sx, sy, sw, shh); }
   const at = (/** @type {number[]} */ p) => [sx + p[0] * k, sy + p[1] * k];
   G.clip(sx, sy, sw, shh);
@@ -78,11 +242,11 @@ function library(x, y, w, h) {
   const u = MA.ui(), items = MA.libItems();
   G.fill(x - 2, y - 2, w + 4, h + 4, 'black'); G.fill(x, y, w, h, 'g12'); G.frame(x, y, w, h, 'g8');
   K.label('solid.lib.title', x + 8, y + 13, 100, 'LIBRARY', 'ink', 'title');
-  const cs = K.cols(x + 112, w - 118, ['1fr', 70, 70], 4);
+  const cs = K.cols(x + 112, w - 118, ['1fr', 24, 24], 4);
   K.textField('solid.find', cs[0][0], y + 4, cs[0][1], 18, { cmd: 'solid.find', get: () => MA.ui().q || '', set: (/** @type {string} */ v) => C.exec('solid.find', { value: v }), upper: true, allowEmpty: true, max: 16,
     placeholder: 'find', tip: C.tipOf('solid.find'), font: 'ui' });
-  K.button('solid.import', cs[1][0], y + 3, cs[1][1], 20, { cmd: 'solid.import', label: 'IMPORT', icon: undefined, font: 'small' });
-  K.button('solid.close', cs[2][0], y + 3, cs[2][1], 20, { cmd: 'solid.lib', args: { on: 0 }, label: 'CLOSE', icon: undefined, font: 'small', tip: 'Close the library: the stage' });
+  K.button('solid.import', cs[1][0], y + 3, cs[1][1], 20, { cmd: 'solid.import', label: '', icon: 'import', font: 'small' });
+  K.button('solid.close', cs[2][0], y + 3, cs[2][1], 20, { cmd: 'solid.lib', args: { on: 0 }, label: '', icon: 'windowClose', tip: 'Close the library and return to the stage' });
   // the folders
   const fw = 132, fy = y + 30, fh = Math.max(14, Math.min(20, Math.floor((h - 36) / LIB.FOLDERS.length)));
   LIB.FOLDERS.forEach((/** @type {string} */ f, /** @type {number} */ k) => K.button('solid.folder.' + k, x + 6, fy + k * fh, fw, fh - 2, { cmd: 'solid.folder', args: { value: k }, label: f, on: !u.q && (u.folder | 0) === k, font: 'small', tip: 'The ' + f.toLowerCase() + ': ' + LIB.inFolder(f).length }));
@@ -155,16 +319,54 @@ function control(cmd, q, x, y, w) {
 function panel(solid, x, y, w, h) {
   const s = M.song, u = MA.ui(), sc = MA.scene(s), sh = MA.shape(s);
   G.fill(x, y, w, h, 'g12'); G.frame(x, y, w, h, 'g8');
-  K.label('motion.title', x + 8, y + 11, 70, solid ? 'SOLID' : 'MOTION', 'ink', 'title');
-  const bw = Math.floor((w - 86) / 4);
-  for (let k = 0; k < 4; ++k) K.button('motion.scene.' + k, x + 80 + k * bw, y + 3, bw - 2, 18, { cmd: 'motion.scene', args: { value: k }, label: 'SCENE ' + (k + 1), on: (u.scene | 0) === k, col: MA.scene(s, k) ? 'amber' : undefined, font: 'small' });
+  const heading=MA.sceneNames(s)[u.scene|0];
+  const draft=A.sceneDraft();
+  if (draft) {
+    K.elide('motion.title',x+8,y+14,w-16,heading,'ink','title');
+    const [play,apply,cancel]=K.cols(x+8,w-16,['1fr','1fr','1fr'],4);
+    K.button('motion.play',play[0],y+32,play[1],24,{cmd:'spl.picture',args:{scene:'play'},label:draft.playing?'PAUSE':'PLAY',icon:draft.playing?'stop':'play',tip:'Pause or play this preview'});
+    K.button('motion.apply',apply[0],y+32,apply[1],24,{cmd:'spl.picture',args:{scene:'apply'},label:'UPDATE',icon:null,primary:true,tip:'Keep these controls in the scene'});
+    K.button('motion.cancel',cancel[0],y+32,cancel[1],24,{cmd:'spl.picture',args:{scene:'cancel'},label:'CANCEL',icon:null,tip:'Leave the scene unchanged'});
+    K.slider('motion.seek',x+10,y+69,w-20,20,{cmd:'spl.picture',args:{scene:'play'},label:'STEP',
+      tip:'Pause at this sixteenth of the scene',lw:124,vw:30,min:0,max:MO.len(MA.scene(draft.song,draft.k)),step:1,
+      get:()=>Math.floor(draft.at),set:at=>C.exec('spl.picture',{scene:'play',at})});
+    const next=V.pictureControls(draft,x+10,y+102,w-20,true);
+    const about=window.S88Spl.metadata(draft.src).about;
+    if (about) G.wrap(about,w-20,'ui').forEach((line,i)=>G.text(x+10,next+18+i*14,line,'ink','ui'));
+    return;
+  }
+  const meter=vid.meter(), end=x+w-6;
+  const load=meter ? Math.round(meter.next/meter.budget*100)+'%  '+Math.round(meter.rate)+' FPS' : '—';
+  K.elide('motion.title',x+6,y+12,w-(sc?.panel?.src?194:120),heading,'ink','title');
+  if (sc?.panel?.src) K.button('motion.script',end-178,y+3,70,18,{cmd:'spl.open',args:{name:'pictures/current',preview:true},
+    label:'SCRIPT',font:'small',icon:'studyCode',tip:'Reopen this picture and its controls',click:()=>V.openPictureScript('pictures/current')});
+  K.elide('vid.load',end-104,y+12,78,load,meter && meter.next>meter.budget?'recDk':'ink','small','center');
+  K.region(end-104,y+3,78,18,{id:'vid.meter',tip:'Chip load and frame rate for all channels'});
+  K.button('vid.full',end-22,y+3,22,18,{cmd:'vid.full',label:'',icon:'full',tip:'Show the channel mix full screen'});
   let yy = y + 26;
   if (MA.tabNow(s) === 'CHANNEL') { tabs(x, yy, w, !!sc); layer(x, yy + 28, w); return; }
+  if (sc?.panel?.src) {
+    K.button('motion.controls',x+6,yy,w-12,20,{cmd:'spl.picture',args:{scene:'open'},icon:'pMix',label:'CONTROLS',
+      tip:'Try the saved settings here. Update keeps them.'});
+    yy+=24;
+  }
   if (!sc) {
     K.button('motion.new', x + 6, yy, 130, 20, { cmd: 'motion.new', primary: true });
-    K.label('motion.none1', x + 8, yy + 36, w - 16, solid ? '3D MODELS, ANIMATED WITH KEYFRAMES' : '2D SHAPES, ANIMATED WITH KEYFRAMES', 'g5', 'small');
-    K.label('motion.none2', x + 8, yy + 50, w - 16, 'TIMED IN BARS. PICK A CHANNEL TO SHOW IT ON', 'g5', 'small');
+    K.label('motion.none1', x + 8, yy + 36, w - 16, 'POINT AT A LOOP TO WATCH IT MOVE.', 'g5', 'small');
+    K.label('motion.none2', x + 8, yy + 50, w - 16, 'CLICK TO TRY IT IN SCRIPT. RUN TO KEEP IT.', 'g5', 'small');
     tabs(x, yy + 66, w, false);
+    const name=A.pictureLoops()[loopIndex], info=A.splMetadata[name];
+    if (!info) return;
+    const top=yy+100, lines=G.wrap(info.about || '',w-24,'ui');
+    const height=Math.min(200,Math.floor((w-16)/1.6),y+h-top-36-lines.length*14);
+    if (height<64) return;
+    const width=Math.floor(height*1.6), left=x+Math.floor((w-width)/2), image=tile(name,true);
+    K.elide('motion.preview.title',x+12,top+9,w-24,(info.title || name).toUpperCase(),'ink','head');
+    G.fill(left-2,top+20,width+4,height+4,'black');
+    if (image) G.image(image,left,top+22,width,height);
+    K.region(left,top+22,width,height,{id:'motion.preview',cmd:'spl.open',args:{name,preview:true},cursor:'finger',
+      tip:'Open this loop in Script',click:()=>V.openPictureScript(name)});
+    lines.forEach((line,i)=>G.text(x+12,top+height+35+i*14,line,'ink','ui'));
     return;
   }
   // the shapes to add: MOTION's kinds; SOLID's LIBRARY (where the stage is) and a model of one's own
@@ -174,7 +376,7 @@ function panel(solid, x, y, w, h) {
     K.button('motion.import', cs[2][0], yy, cs[2][1], 20, { cmd: 'solid.import', label: 'IMPORT', font: 'small' });
     yy += 26; }
   else { const kinds = MO.KINDS, per = kinds.length, aw = Math.floor((w - 12) / per);
-    kinds.forEach((/** @type {string} */ kind, /** @type {number} */ i) => K.button('motion.add.' + kind, x + 6 + (i % per) * aw, yy + Math.floor(i / per) * 22, aw - 2, 20, { cmd: 'motion.add', args: { kind }, label: kind, font: 'small' }));
+    kinds.forEach((/** @type {string} */ kind, /** @type {number} */ i) => K.button('motion.add.' + kind, x + 6 + (i % per) * aw, yy + Math.floor(i / per) * 22, aw - 2, 20, { cmd: 'motion.add', args: { kind }, label: G.tw(kind, 'small') + 21 <= aw ? kind : '', font: 'small' }));
     yy += Math.ceil(kinds.length / per) * 22 + 4; }
   // the scene's shapes, eight a row (both programs' are on the one stage)
   const lw = Math.floor((w - 12) / 8);
@@ -192,8 +394,8 @@ function panel(solid, x, y, w, h) {
     K.button('motion.kprev', cs[0][0], yy, cs[0][1], 20, { cmd: 'motion.keyGo', args: { d: -1 }, label: '' });
     K.label('motion.time', cs[1][0], yy + 10, cs[1][1], MA.timeText(vid.playing() ? MO.timeIn(sc, MA.songTime(s)) : MA.at(s)), 'ink', 'ui', 'center');
     K.button('motion.knext', cs[2][0], yy, cs[2][1], 20, { cmd: 'motion.keyGo', args: { d: 1 }, label: '' });
-    K.button('motion.key', cs[3][0], yy, cs[3][1], 20, { cmd: 'motion.key', label: '+ KEY', icon: undefined, font: 'small' });
-    K.button('motion.keyDel', cs[4][0], yy, cs[4][1], 20, { cmd: 'motion.keyDel', label: '- KEY', icon: undefined, font: 'small' }); }
+    K.button('motion.key', cs[3][0], yy, cs[3][1], 20, { cmd: 'motion.key', label: 'SET KEY', font: 'small' });
+    K.button('motion.keyDel', cs[4][0], yy, cs[4][1], 20, { cmd: 'motion.keyDel', label: 'DROP KEY', font: 'small' }); }
   yy += 24;
   { // a row a shape: its keys; the bars and beats ruled; the cursor. A press or a drag moves the cursor
     // (the camera's keys, 43.34, on a row of their own at the top: SOLID's, or a scene whose camera is keyed)
@@ -218,7 +420,7 @@ function panel(solid, x, y, w, h) {
     props.forEach((/** @type {any} */ q, /** @type {number} */ i) => control('motion.set', q, c2[i % 2][0], yy + Math.floor(i / 2) * 22, c2[i % 2][1]));
     yy += Math.ceil(props.length / 2) * 22;
     if (sh.kind === 'TEXT' || sh.kind === 'LETTER') {
-      K.textField('motion.text', x + 6, yy, w - 12, 18, { cmd: 'motion.text', get: () => { const q = MA.shape(M.song); return q ? q.text || '' : ''; }, set: (/** @type {string} */ v) => C.exec('motion.text', { value: v }), upper: true, allowEmpty: true, max: sh.kind === 'LETTER' ? 8 : 24,
+      K.textField('motion.text', x + 6, yy, w - 12, 18, { cmd: 'motion.text', get: () => { const q = MA.shape(M.song); return q ? q.text || '' : ''; }, set: (/** @type {string} */ v) => C.exec('motion.text', { value: v }), upper: sh.kind==='LETTER', allowEmpty: true, max: sh.kind === 'LETTER' ? 8 : 24,
         placeholder: 'the words', tip: C.tipOf('motion.text'), font: 'ui' });
       yy += 22;
     }
@@ -271,5 +473,5 @@ function panel(solid, x, y, w, h) {
 }
 V.vidViews = V.vidViews || {};
 V.vidViews.MOTION = { canvas: stage, panel: (x, y, w, h) => panel(false, x, y, w, h) };
-V.vidViews.SOLID = { canvas: (x, y, w, h) => { if (MA.ui().lib && MA.scene(M.song) && MA.tabNow(M.song) !== 'CHANNEL') library(x, y, w, h); else stage(x, y, w, h); }, panel: (x, y, w, h) => panel(true, x, y, w, h) };
+V.vidViews.SOLID = { canvas: (x, y, w, h) => { if (!A.sceneDraft() && MA.ui().lib && MA.scene(M.song) && MA.tabNow(M.song) !== 'CHANNEL') library(x, y, w, h); else stage(x, y, w, h); }, panel: (x, y, w, h) => panel(true, x, y, w, h) };
 })();

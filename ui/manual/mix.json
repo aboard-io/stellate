@@ -1,7 +1,7 @@
 {
   "key": "mix",
   "title": "MIX",
-  "lead": "MIX is the mixing desk: a strip for each track, the GROUP buses, the three send effects and the master.",
+  "lead": "Follow a track down its strip. How close should it sound? Set its level, then send a little of it to a room or a hall.",
   "about": [
     "Each track has a strip, and the sound runs down it from top to bottom: in through the converter (DAC), through up to three INSERTS, the EQ, the TRIM, the pan and LEVEL, then out by the SENDS and on to the master or a GROUP.",
     "Every value on a strip is a bar. Drag it, or turn the mouse wheel over it. While RECORD is on, a move of a bar is written into the pattern as a lane, so the mix can change as the song plays. The MOVES panel at the top right sets how a move is recorded and played back.",
@@ -30,7 +30,7 @@
     {
       "name": "EQ, LEVEL AND SENDS",
       "where": "the middle and lower part of each strip",
-      "text": "EQ turns the strip's EQ on or off; LC is the low cut, then LO, MID, MF and HI. TRIM shows the track in five bands, SUB to AIR. Under LEVEL are the pan, W (the stereo width: 0 mono, 100 as it is, 200 wide) and LEV, with the meter. SENDS A, B and C feed the three effects; a lit P takes the send before the fader.",
+      "text": "LC cuts low notes. LO, MID and HI shape the tone. MF sets the middle frequency. TRIM shows five bands from SUB to AIR. W sets stereo width (0 mono, 100 unchanged, 200 wide). LEV sets the level. Sends A, B and C feed effects. An arrow below the bar follows the level (POST). An amber arrow above it keeps sending as you fade (PRE).",
       "cmds": ["track.eqCut", "track.pan", "track.width", "track.level", "track.send", "track.sendPre"]
     },
     {
@@ -48,7 +48,7 @@
     {
       "name": "GROUP STRIPS",
       "where": "after the track strips, before the master",
-      "text": "A GROUP is a bus: send tracks to it with TO on their strips and treat them as one. It has three inserts, an EQ, a DYNAMICS meter, pan, level, sends with P, MUTE and SOLO. Its MUTE silences every track in it. Click its name to edit its inserts, double-click to rename it, and use the small button at its right to remove it; its tracks go back to the master.",
+      "text": "Use TO on the track strips to send several tracks to a GROUP. Solo the group to hear its members alongside any other solos. Mute the group to cut its output. Individual tracks can still send sound to effects. Double-click the group name to rename it. Removing the group sends its tracks back to the master.",
       "cmds": ["group.select", "group.rename", "group.remove", "group.eqOn", "group.eq", "group.pan", "group.level", "group.send", "group.sendPre", "group.mute", "group.solo"]
     },
     {
@@ -60,13 +60,13 @@
     {
       "name": "THE INSERT EDITOR",
       "where": "under the strips, at the left",
-      "text": "The picked track's inserts as tabs (or a GROUP's, or a pad's). For the insert in front: TYPE, presets, BYPASS, move left or right, and remove. Below are its MIX (dry and wet) and its settings. A TRANCE GATE shows its sixteen GATE steps. A COMPRESSOR or NOISE GATE can have a KEY: another part that works it, with a high-pass on the key.",
+      "text": "Choose an insert tab to see its controls. A line through a box means the effect is on. A line over the box means the sound goes around it. Click that button to compare the two. MIX blends the original sound with the effect. Use the arrows to change the order.",
       "cmds": ["insert.type", "menu.insertPreset", "insert.bypass", "insert.remove", "insert.mix", "insert.param", "insert.gate", "insert.key", "insert.keyHp", "insert.mode"]
     },
     {
       "name": "A USER INSERT",
       "where": "the insert editor, with a USER insert in front",
-      "text": "A USER insert plays one of your designs from DESIGN. Its knobs are named by the design. DESIGN, beside MIX, picks which design it plays, and the pencil opens it on DESIGN.",
+      "text": "Run Tremolo from Effects in Script. Add a USER insert in Mix. Pick TREMOLO beside USER, or under DESIGN on touch. Raise Depth and listen for a pulse. Lower MIX to bring back the steady sound. Switching designs resets the knobs and keeps MIX and bypass. Undo restores your settings. DRY passes sound through. The pencil opens the SPL source.",
       "cmds": ["insert.prog"]
     },
     {
@@ -102,13 +102,13 @@
     {
       "name": "CHAIN",
       "where": "the bar over the effects",
-      "text": "The chain runs A, B, C, the reverb in C. REVERB LAST puts the reverbs last after you move them; it is lit while they are. DSP-88 REV C switches to a lusher SHIMMER and ENSEMBLE (older songs stay on rev B). DSP shows how busy the effects chip is.",
+      "text": "Follow the letters from left to right. Drag a title or use the arrows to change the order. A track sent to B still goes to B wherever you put it. REVERB LAST moves reverbs to the end and lights up when they are there. REV C changes the sound of SHIMMER and ENSEMBLE. DSP shows how busy the chip is.",
       "cmds": ["fx.reverbLast", "machine.dsp"]
     },
     {
       "name": "EFFECTS A, B AND C",
       "where": "down the right side",
-      "text": "The three send effects, in the chain's order. Each has its type, presets, INIT (off), RETURN (its level back into the mix), SYNC and a synced time where it has a time, and its settings. FEED, between one effect and the next, sends some of it on into the next. Drag an effect by its title, or use its arrows, to change the order.",
+      "text": "Try ECHO in A and HALL in C. Turn B off and raise the send to A on one track. Listen for separate repeats. Now raise FEED on A. Each repeat rings out in the hall because FEED skips empty slots. RETURN sets how much of each effect you hear in the mix. SYNC locks supported delays to the beat. INIT turns the slot off.",
       "cmds": ["fx.type", "menu.fxPreset", "fx.init", "fx.ret", "fx.sync", "fx.div", "fx.param", "fx.feed", "fx.order"]
     },
     {"name": "KEY ZONES", "where": "the piano button under OCT: the MIDI page's ZONES tab", "text": "Which track a key plays. ADD ZONE gives a track keys LOW to HIGH (typed, or LEARN and press one): zones side by side split the keyboard, over the same keys they layer. CH: its channel; VEL: velocities taken; TR: transpose; PEDAL: sustain reaches it; THRU: a port its keys go out on. A key no zone takes plays the selected track. WEB MIDI listens to a keyboard on the computer.", "cmds": ["go.zones", "zone.add", "zone.remove", "zone.clear", "zone.track", "zone.lo", "zone.hi", "zone.learn", "zone.ch", "zone.tr", "zone.vlo", "zone.vhi", "zone.pedal", "zone.thru", "track.midiCh", "midi.web", "midi.tab"]},
@@ -118,6 +118,15 @@
 
   ],
   "howto": [
+    {
+      "title": "Find out why a track went quiet",
+      "steps": [
+        "Look above the pan control. MUTED means the crossed speaker is on. Press it to unmute.",
+        "OUT OF SOLO or LEFT OUT means headphones are on elsewhere. Press this track's headphones to listen alongside the others.",
+        "BUS SOLO means its group is soloed. BUS MUTED or BUS OFF means its output is off. Follow TO at the foot of the strip to find that group.",
+        "If you hear only an echo, check the group mute. A track can send sound to an effect even while its group is muted."
+      ]
+    },
     {
       "title": "Get a quick mix",
       "steps": [
@@ -133,6 +142,16 @@
         "Find the effect (A, B or C) on the right that is a reverb, or pick one in its type.",
         "On the track's strip, drag that effect's send bar up.",
         "Set the effect's RETURN for how much comes back into the mix."
+      ]
+    },
+    {
+      "title": "Leave just the echo",
+      "steps": [
+        "Play a track with gaps between sounds. Choose ECHO for A and set RETURN halfway up.",
+        "On the track, raise send A until you hear each sound answer itself.",
+        "With the arrow below the bar (POST), turn LEV down to zero. Wait for the last echo to fade.",
+        "Press the arrow beside A. It turns amber (PRE). Can you hear the echoes without the original sound?",
+        "Bring LEV back up slowly. Where does the original sound seem to sit in the room?"
       ]
     },
     {
@@ -154,9 +173,10 @@
     {
       "title": "Compare two mixes",
       "steps": [
-        "Press B. For now A and B are the same.",
-        "Change the mix: the changes are B's.",
-        "Press A to hear the mix as it was, B to hear the new one."
+        "Play a passage with a melody and drums. Press B to start with two identical mixes.",
+        "Lower the drums a little. Can you hear the end of each melody note?",
+        "Switch between A and B. Which mix keeps the beat moving?",
+        "FORGET A AND B keeps the mix you hear. Opening another song ends the comparison."
       ]
     },
     {

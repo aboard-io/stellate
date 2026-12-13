@@ -18,8 +18,13 @@ interface S88ScreenApi {
   // the VOICE operator (v-voice.js)
   /** the throat as it sings (o.label false: no phoneme under it) */
   tractView(id: string, x: number, y: number, w: number, h: number, o?: { label?: boolean }): void;
-  cubeView: { (id: string, x: number, y: number, w: number, h: number): void; at: { p: number[], x: number, y: number, z: number } | null }; // (v-voice.js: THE CUBE, 47.3)
+  SUNG_CUBE: S88AppApi['SUNG_CUBE'];
+  cubeNow: S88AppApi['cubeNow'];
+  squareNow: S88AppApi['squareNow'];
+  wordAt: S88AppApi['wordAt'];
+  cubeView: { (id: string, x: number, y: number, w: number, h: number): void; at?: { p: number[], x: number, y: number, z: number } | null }; // (v-voice.js: THE CUBE, 47.3)
   /** a tutorial's step in the status bar's place (v-help.js): true when it drew */
+  startStudy(key: string): void;
   tutorialStrip?(y: number, w: number): boolean;
   /** a VOICE operator's card, expanded: the choir, the singer, the vowel square */
   voicePanel(op: Operator, k: number, x: number, y: number, w: number, h: number): void;
@@ -104,10 +109,11 @@ type VseStats = { cost: number; next: number; budget: number; drawn: number; fra
 type VseFactory = (o: { wasmBinary?: ArrayBuffer | Uint8Array; print(): void; printErr(): void }) => Promise<unknown> | unknown;
 /** window.S88Vse: the calls, to whichever backend is in, and the loading */
 interface S88VseApi extends VseChip {
+  independent(): Promise<VseChip>;
   /** a channel's parameters by number (src/vse88/VseApi.cpp's VseParam) */
-  P: Record<'GEN' | 'SEED' | 'SPEED' | 'FADER' | 'BLEND' | 'MUTE' | 'SOLO' | 'ENV_ON' | 'A' | 'D' | 'S' | 'R' | 'X' | 'Y' | 'ZOOM' | 'LEVEL' | 'WIPE' | 'WIPE_POS' | 'CLIP' | 'LOOP_A' | 'LOOP_B' | 'PINGPONG' | 'WIPE_SOFT' | 'WIPE_BORDER' | 'WIPE_BCOL' | 'WIPE_REV' | 'FONT' | 'LOOK' | 'K0' | 'ROT_X' | 'ROT_Y' | 'ROT_Z' | 'EYE', number>;
+  P: Record<'GEN' | 'SEED' | 'SPEED' | 'FADER' | 'BLEND' | 'MUTE' | 'SOLO' | 'ENV_ON' | 'A' | 'D' | 'S' | 'R' | 'X' | 'Y' | 'ZOOM' | 'LEVEL' | 'WIPE' | 'WIPE_POS' | 'CLIP' | 'LOOP_A' | 'LOOP_B' | 'PINGPONG' | 'WIPE_SOFT' | 'WIPE_BORDER' | 'WIPE_BCOL' | 'WIPE_REV' | 'FONT' | 'LOOK' | 'K0' | 'ROT_X' | 'ROT_Y' | 'ROT_Z' | 'EYE' | 'CLIP_BEATS' | 'SONG_STEP', number>;
   /** the master's (VseMaster) */
-  MS: Record<'TRAILS' | 'ECHO' | 'ECHO_MIX' | 'STROBE' | 'SCAN' | 'PULSE' | 'TEMPO' | 'AA', number>;
+  MS: Record<'TRAILS' | 'ECHO' | 'ECHO_MIX' | 'STROBE' | 'SCAN' | 'PULSE' | 'TEMPO' | 'AA' | 'PREVIEW_FRAME', number>;
   state: 'OFF' | 'LOADING' | 'ON' | 'NONE';
   /** the reason when NONE */
   why: string;

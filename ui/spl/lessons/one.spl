@@ -1,0 +1,62 @@
+# @study 10 Make a rhythm with one key. Add an echoing voice and choose an ending.
+# @icon pPattern
+# @title One note
+use "lesson"
+use "music"
+lesson("ONE NOTE")
+
+step("Listen")
+song.init
+song.name value="ONE NOTE"
+song.bpm value=88
+track.select t=2
+track.rename t=2 value="PLUCK"
+preset.load for="patch" name="HARPSICHORD" t=2
+phrase.put t=2 bar=1 text="c4 ~ ~ ~"
+say "Tap along with the pluck. Count four beats before it comes back."
+say "To start on G, type = g4 ~ ~ ~ and press Return. Each ~ is a rest."
+
+step("Short and long")
+let home = clamp(firstpitch(notesof(2), 60), 24, 108)
+pattern.clear
+note.add notes=[{s: 0, n: home, l: 1, v: 90}, {s: 4, n: home, l: 8, v: 90}]
+say "The second note lasts longer. Which beat is silent?"
+
+step("Leave a space")
+pattern.clear
+note.add notes=pulse([home, home, home], 0, 4, 2, 88)
+say "Clap on the missing fourth beat. Keep clapping as the pattern repeats."
+
+step("Surprise")
+note.add notes=[{s: 14, n: home, l: 1, v: 64}]
+say "Keep your clap in the same place. A quiet note now slips in just after it."
+
+step("A fifth")
+note.edit i=2 n=home + 7
+say "The third note rises seven semitones. Sing that leap back. It is a perfect fifth."
+
+step("An octave")
+note.edit i=3 n=home + 12
+say "Listen to the last note and the first. They share a name, an octave apart."
+
+step("Tone")
+patch.value key="cut" value=42
+say "The filter takes away high frequencies. Can you still sing the same tune?"
+
+step("Attack")
+patch.value key="cut" value=110
+env.value k=0 where="op" key="a" value=65
+say "Listen to the start of each note. A slower attack softens the pluck."
+
+step("An answer")
+track.select t=3
+track.rename t=3 value="ANSWER"
+preset.load for="patch" name="PERC ORGAN" t=3
+note.add notes=pulse(transpose(pitches(home, [0, 7]), -12), 2, 8, 2, 72)
+say "An organ answers between the plucks. Try following just the lower voice."
+
+step("An ending")
+note.add notes=[{s: 12, n: home - 12, l: 4, v: 80}]
+play("loop")
+say "Choose SHOW. Change the last note and press Return. Which ending feels settled?"
+say "Choose FINISH, then SAVE AS. Give your piece a name you will recognise in Files."

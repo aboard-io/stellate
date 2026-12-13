@@ -1,4 +1,3 @@
-spl 2
 # CANON: a following voice. Copy the leader's pattern to another track and put CANON on the copy: the same line,
 # DELAY steps later (16: a bar; 8: half a bar) and UP scale steps higher or DOWN lower (4: a fifth, 7: an octave,
 # 0 and 0: at the unison), moving in the song's scale as the leader does. Only in SPL: the machine has no such mangle.

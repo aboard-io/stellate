@@ -1,19 +1,29 @@
 {
   "key": "paint",
-  "title": "PAINT: THE VSE-88'S PAINT PROGRAM",
-  "lead": "PAINT draws pictures for the video chip, as the paint programs of 1988 did: a picture of 320 by 200 in 256 colours of 4,096, its frames the pages of an animation. A picture is a slot of the clip memory, so a channel's CLIP source plays it, layered and wiped like any clip.",
+  "title": "Paint a picture that plays",
+  "lead": "Draw a picture at 320 by 200 pixels. Add a frame to make it move. The frames share a palette of 256 colours you can choose from 4,096. Each of the four video channels has its own palette, so the mix can show more than 256 colours at once.",
   "about": [
-    "Open it from VID: PAINT among the views at the top. The picture fills the left; the tools, the brushes and the colours are down the right.",
-    "Each slot of the clip memory is a picture. An empty slot becomes one the moment you draw in it. A film from the library or a file can be painted over too.",
-    "Colour 0 is the key: on a channel whose blend is KEY, what you paint in it lets the channels under it show through. Paint a title on black and it lies over the picture.",
+    "Open VID and choose PAINT. Pick an empty slot to start drawing. To see the picture with your music, choose a channel under VIDEO and play the song.",
+    "Each slot holds one clip. You can also paint over a clip from the library or a file.",
+    "With KEY blending, colour 0 lets the picture underneath show through. Try writing a title over a moving sky. The palette number matters, even if two swatches look identical.",
     "Every stroke is one step of UNDO. A press with the other button draws in the background colour."
   ],
   "areas": [
     {
+      "name": "ANIMATE",
+      "where": "The strip of frames under the picture",
+      "text": "Use + FRAME to copy a pose, then CLEAR to redraw it. ONION shows the previous pose in blue and the next in pink. Pick a thumbnail to edit. PLAY hides the guides and flips through the frames. Set LOOP to 1 BEAT to keep time with your song. Choose a VIDEO channel number to put this picture there. The channel plays the frames in TIME mode.",
+      "cmds": ["paint.onion", "paint.beats", "paint.air"]
+    },
+    {
       "name": "THE PICTURE",
       "where": "The top of the right side",
-      "text": "The slots 1 to 8 (lit: a picture is there), the frame shown with the arrows either side, + FRAME (a copy of this frame after it), - FRAME, and CLEAR, which fills the frame with the background colour.",
+      "text": "Choose a slot. + FRAME copies the pose and - FRAME removes it. CLEAR paints the background colour. Use [ and ] to step through the frames. Press B to pick up a brush. Press X or click the overlapping swatches to swap inks. Press V or click CANVAS to hide the tools. Press V again or choose TOOLS to bring them back.",
       "cmds": [
+        "paint.focus",
+        "paint.exchange",
+        "paint.pickup",
+        "paint.step",
         "paint.slot",
         "paint.frame",
         "paint.addFrame",
@@ -23,8 +33,8 @@
     },
     {
       "name": "THE TOOLS",
-      "where": "Under the picture's buttons",
-      "text": "DRAW draws freehand with the brush; FILL fills the area of one colour you press on. The other tools work the same way: choose one, then press, drag and let go on the picture. Each stroke is stored when you let go.",
+      "where": "On the toolbar or beside PAINT on the touch screen",
+      "text": "On the touch screen, tap the current tool beside PAINT to see the whole toolbox. Try BOX and drag out a frame. Pick FILL and tap inside the frame, then outside. The outline keeps the two areas apart. Undo the last fill and try DITHER to mix the two selected colours.",
       "cmds": [
         "paint.tool",
         "paint.stroke"
@@ -42,8 +52,11 @@
     {
       "name": "THE COLOURS",
       "where": "Under the brushes",
-      "text": "The colour you draw in on the background colour, with their numbers and their red, green and blue. Below them the picture's 256 colours: press one to draw in it, press with the other button to make it the background.",
+      "text": "Pick a colour and press PROTECT. A dot marks its place in the palette. Paint across the picture and that colour stays put, even when you clear the frame or draw a move. Protect more colours to add them to the stencil. INVERT lets you paint only the colours you chose. FREE ALL releases them. Changing slots also releases them. Right-click a colour to set the background.",
       "cmds": [
+        "paint.protect",
+        "paint.invertMask",
+        "paint.freeMask",
         "paint.fg",
         "paint.bg"
       ]
@@ -127,10 +140,11 @@
     {
       "name": "THE PALETTE AND CYCLING",
       "where": "PAINT",
-      "text": "PALETTE: the drawing colour's red, green and blue, 0 to 15. SPREAD ramps the colours between it and the background, COPY puts it in the background's place, SWAP exchanges the two and their pixels, so nothing looks different. READY-MADE: the default, greys, or TV safe. CYCLE turns up to four runs of the palette as the picture plays, by the second or the beat; PREVIEW turns them on the canvas.",
+      "text": "Leave a few swatches between your two colours. TRY RAMP blends the colours in that range. TRY CYCLE moves them eight places per beat. Compare with ORIGINAL, then KEEP RAMP or KEEP BOTH. One undo restores the whole palette. In CYCLE, set the speed and direction of up to four ranges. COPY replaces the background swatch. SWAP exchanges two colours and their pixels so the picture looks the same.",
       "cmds": [
         "paint.gun",
         "paint.colour",
+        "paint.rampPreview",
         "paint.spread",
         "paint.copyColour",
         "paint.swap",
@@ -168,6 +182,36 @@
     }
   ],
   "howto": [
+    {
+      "title": "Make a beat visible",
+      "steps": [
+        "For a playable example, open LEARN and choose MAKE A BEAT VISIBLE. Save your song first. To make your own bounce, follow these steps.",
+        "Choose an empty slot. Draw a small yellow disc near the bottom with SOLID OVAL.",
+        "Choose + FRAME and CLEAR. Turn on ONION. Draw the disc above the blue guide.",
+        "Add two more frames. Move the disc higher, then halfway back down. Use the thumbnails to check the spacing.",
+        "Set LOOP to 1 BEAT, choose VIDEO 1 and play the song. Open CHANNELS to see the bounce.",
+        "Try 2 BEATS. Which landing makes the bass feel heavier?"
+      ]
+    },
+    {
+      "title": "Paint a rhythm with a brush",
+      "steps": [
+        "Open a picture with several frames. Choose its first frame and press B or choose BRUSH.",
+        "On TOOL, set FRAMES to the number of poses to pick up. Drag a box around the movement.",
+        "Choose an empty slot. In DRAW set SPACING wider than your brush. Draw a long line.",
+        "Change FORWARD to BOUNCE. Draw another line below the first and compare their rhythms."
+      ]
+    },
+    {
+      "title": "Paint behind a sun",
+      "steps": [
+        "Open an empty slot. Pick a warm yellow. Choose SOLID OVAL and drag out from the centre of the sun.",
+        "Press PROTECT. Look for the dot on your yellow swatch.",
+        "Choose a deep blue. Draw a SOLID BOX right across the sun. The sky slips behind it.",
+        "Press INVERT. Paint a pink stripe across the horizon. Where did the stripe appear?",
+        "Press FREE ALL to paint anywhere again."
+      ]
+    },
     {
       "title": "A title over the picture",
       "steps": [

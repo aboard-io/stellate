@@ -1,4 +1,3 @@
-spl 2
 # POST-GRUNGE, of the GRUNGE family: 108 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js post_grunge
 use "genres"

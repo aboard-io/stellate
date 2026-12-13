@@ -118,7 +118,15 @@ void Engine::locate(int bar) {
     sceneModeAt = -1; // (a scene launched over the song waiting for the bar: the locate is the later word)
 }
 
+void Engine::enterLocatedBar() {
+    autoTxSec = -1;
+    remixer.leaveSection();
+    arrivingPreview = queuedPreview;
+    queuedPreview = {};
+}
+
 void Engine::songHandover() {
+    enterLocatedBar();
     const double over = std::max(0.0, pos16 - songAt);
     songAt = -1;
     mode = 1;
@@ -191,6 +199,7 @@ void Engine::launchScene(int i, const int8_t* pats, int setMask, int mutesBefore
         return;
     }
     const double at = (std::floor(pos16 / 16 + 1e-9) + 1) * 16;
+    queuedPreview = {};
     songAt = -1; // (a locate waiting for the bar: the scene is the later word)
     for (int t = 0; t < S.nTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
@@ -225,6 +234,8 @@ void Engine::play() {
         for (double& f : rt.lastFollow) f = -1;
         for (auto& r : rt.rr) for (int& x : r) x = 0;
     }
+    if (mode == 1) enterLocatedBar();
+    else queuedPreview = {};
     pos16 = mode == 1 ? double(startBar) * 16 : 0;
     if (mode == 0) sceneOrigin = 0; // the scene looping starts with the transport
     relocate(pos16);
@@ -234,6 +245,9 @@ void Engine::play() {
 }
 
 void Engine::stop() {
+    queuedPreview = arrivingPreview = {};
+    remixer.leaveSection();
+    autoTxSec = -1;
     if (!playing) return;
     playing = false;
     allOffSoft();

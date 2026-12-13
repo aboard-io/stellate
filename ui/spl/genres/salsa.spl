@@ -1,4 +1,3 @@
-spl 2
 # SALSA, a family of its own: 100 BPM, straight, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js salsa
 use "genres"

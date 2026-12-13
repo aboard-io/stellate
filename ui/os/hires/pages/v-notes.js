@@ -202,18 +202,25 @@ function subStrip(c, x0, y0, w) {
   const u = /** @type {Sub} */ (subsOf(c)[k]), sel0 = u.sel || 0, col = G.TRACK[U.track % 8];
   G.fill(x0, y0 - 2, w, 22, 'g11');
   const f = K.flow(x0, y0, 3);
-  subsOf(c).forEach((/** @type {Sub} */ q, /** @type {number} */ j) => K.button('sub.k' + j, f.take(44), y0, 44, 18, { cmd: 'sub.pick', args: { k: j }, font: 'small', col: 'amber', ink: 'ink' }));
-  const rw = 96 + 3 + 22 * 3 + 3 * 3 + 90, cx = f.x + 4, cw = x0 + w - rw - cx - 6, tot = u.vars.reduce((a, v) => a + v.rep, 0);
+  // Leave room for all sixteen letters even with eight boxes on the roll.
+  const compact=subsOf(c).length>4, chip=compact?21:44;
+  subsOf(c).forEach((q,j) => K.button('sub.k' + j, f.take(chip), y0, chip, 18, {
+    cmd:'sub.pick',args:{k:j},label:compact?String(j+1):subName(j),font:'small',col:'amber',ink:'ink'
+  }));
+  const rw = (u.panel ? 25 : 0) + 96 + 3 + 22 * 3 + 3 * 3 + 90, cx = f.x + 4, cw = x0 + w - rw - cx - 6, tot = u.vars.reduce((a, v) => a + v.rep, 0);
   // the cells: as wide as their repeats when that fits, else all alike
   const unit = Math.min(24, (cw - 2 * u.vars.length) / tot), even = unit < 12, eachW = (cw - 2 * u.vars.length) / u.vars.length;
   const widths = u.vars.map(v => Math.floor(even ? eachW : v.rep * unit)), xs = /** @type {number[]} */ ([]);
   let x = cx; widths.forEach(ww => { xs.push(x); x += ww + 2; });
-  const pv = playingVar(c, k), drag = K.drag && K.drag.h && /^sub\.v/.test(K.drag.h.id) ? K.drag : null;
+  const position = window.S88App.subPosition(c,k), pv = position?.index, drag = K.drag && K.drag.h && /^sub\.v/.test(K.drag.h.id) ? K.drag : null;
   const slotAt = (/** @type {number} */ mx) => { let to = u.vars.length - 1; for (let i = 0; i < xs.length; ++i) if (mx < xs[i] + widths[i]) { to = i; break; } return to; };
   u.vars.forEach((v, i) => {
     const vx = xs[i], ww = widths[i], id = 'sub.v' + i, shown = i === sel0;
     K.bevel3(vx, y0, ww, 18, K.isDrag(id), shown ? col + 'l' : pv === i ? 'play' : 'g12');
-    if (pv === i) { G.fill(vx + 1, y0 + 13, ww - 2, 4, 'play'); G.fill(vx + 1, y0 + 12, ww - 2, 1, 'black'); }
+    if (position?.index === i) {
+      G.fill(vx + 1,y0 + 12,ww - 2,5,'black');
+      G.fill(vx + 1,y0 + 13,Math.ceil((ww - 2)*position.repeat/position.count),4,'play');
+    }
     const lab = LETTER(i) + (v.rep > 1 && ww >= 30 ? ' x' + v.rep : '');
     K.label(id + '.l', vx + 2, y0 + 8, ww - 4, lab, 'ink', 'small', 'center');
     K.region(vx, y0, ww, 18, { id, cursor: 'finger', cmds: ['sub.show', 'sub.moveVar'], tip: C.tipOf('sub.show', { k, v: i }), down: () => {},
@@ -221,11 +228,12 @@ function subStrip(c, x0, y0, w) {
   });
   if (drag && drag.moved) { const i = +drag.h.id.slice(5), to = slotAt(K.mouse.x); if (to !== i && xs[to] != null) G.fill(to > i ? xs[to] + widths[to] : xs[to] - 2, y0 - 1, 2, 20, 'white'); }
   const g = K.flow(x0 + w - rw, y0, 3);
+  if (u.panel) K.button('sub.source', g.take(22), y0, 22, 18, { cmd: 'spl.recall', args: { k }, label: '' });
   K.field('sub.rep', g.take(96), y0, 96, 18, Object.assign(C.bind('sub.rep', { k, v: sel0 }), { label: 'REPEATS', min: 1, max: E.REP_MAX, def: 1 }));
   K.button('sub.add', g.take(22), y0, 22, 18, { cmd: 'sub.addVar', args: { k }, label: '' });
   K.button('sub.dup', g.take(22), y0, 22, 18, { cmd: 'sub.dupVar', args: { k }, label: '' });
   K.button('sub.del', g.take(22), y0, 22, 18, { cmd: 'sub.delVar', args: { k, v: sel0 }, label: '' });
-  K.button('sub.plain', g.take(90), y0, 90, 18, { cmd: 'sub.dissolve', args: { k }, font: 'small', label: 'PLAIN NOTES' });
+  K.button('sub.plain', g.take(90), y0, 90, 18, { cmd: 'sub.dissolve', args: { k }, font: 'small', label: C.labelOf('sub.dissolve',{k}) });
 }
 
 /** @param {Rect} r */
@@ -233,15 +241,49 @@ function draw(r) {
   const tr = V.tr(), p = /** @type {HiPattern} */ (V.pattern()), drum = V.drum(), mono = V.mono(), ctx = C.ctx();
   if (U.roll.selKey !== selKey(ctx)) { U.roll.sel = []; U.roll.selKey = selKey(ctx); }
   const c = V.header(r, 'NOTES', 'pPattern', G.tc(U.track, 'd'));
+  const panel = window.S88App.scriptPanel();
+  if (panel) K.button('pat.spl', r.x + 100, r.y + 4, 54, 18, { cmd: 'spl.panel', label: 'SPL', icon: null });
+  else K.menuButton('pat.spl', r.x + 100, r.y + 4, 54, 18, { cmd: 'spl.tools', label: 'SPL', icon: null, menuW: 178, items: window.S88App.panelItems });
   // ---- the patterns of this track, along the header
   let x = r.x + 160;
-  const maxX = r.x + r.w - 196 - 172; // (then HUMAN and LATE, then the pattern's small buttons)
-  tr.patterns.forEach((q, i) => {
-    const w = Math.max(34, Math.ceil(G.tw(q.name)) + 16); if (x + w > maxX) return;
+  const app=window.S88App, t=U.track, pattern=ctx.p, places=app.patternPlaces(M.song,t,pattern);
+  const right=r.x+r.w-368, maxX=right-108;
+  const uses=places.length, title=uses ? uses+' USE'+(uses===1?'':'S') : 'PLACE…';
+  K.menuButton('pat.all',maxX,r.y+4,24,18,{cmd:'menu.patterns',label:'',icon:'caret',menuW:204,
+    items:()=>tr.patterns.map((q,i)=>({cmd:'pattern.launch',args:{i},label:(i+1)+'  '+q.name,hint:q.len+' STEPS',on:pattern===i}))});
+  const chooseSection=(share=false)=>{
+    const rows=share ? app.patternDestinations(M.song,t,pattern) : app.placeItems(places,t,true);
+    const list=rows.map(it=>({...C.itemOpts(it.cmd,it.args),...it}));
+    const items=/** @type {MenuItem[]} */ ([{sep:true,label:share?'SHARE NOTES WITH ONE SECTION':'COPY NOTES FOR ONE SECTION'},...list]);
+    K.openMenu(share?'pat.share':'pat.copyFor',maxX+28,r.y+23,268,items,-1,i=>{
+      const it=items[i]; if (it?.cmd) C.exec(it.cmd,it.args);
+    },undefined,share?'cell.set':'cell.copyNotes');
+  };
+  K.menuButton('pat.uses',maxX+28,r.y+4,76,18,{cmd:'menu.places',label:title,font:'small',menuW:268,
+    col:'amber',ink:'ink',on:uses>1,items:()=>{
+      const items=/** @type {MenuItem[]} */ ([]);
+      if (uses) items.push({label:'COPY NOTES FOR…',icon:'dup',act:()=>chooseSection(),tip:'Make a private pattern for one section'});
+      if (uses<M.song.sections.length) items.push({label:'USE IN…',icon:'pPattern',act:()=>chooseSection(true),tip:'Share these notes with one more section. Later edits play in both.'});
+      items.push({cmd:'section.add',label:'NEW SCENE',hint:'4 BARS · ALL UNMUTED'});
+      if (uses) items.push({sep:true,label:'SHOW IN ARRANGE'},...app.placeItems(places,t,false));
+      else items.push({cmd:'go.arrange',label:'OPEN ARRANGE',hint:'NO USES'});
+      return items;
+    }});
+  // Keep the selected tab visible even when its neighbours have long names.
+  const tabWidth = (/** @type {number} */ i) => Math.max(34, Math.ceil(G.tw(tr.patterns[i].name)) + 16);
+  let first = clamp(pattern, 0, tr.patterns.length - 1);
+  let spare = maxX - x - 2 - tabWidth(first);
+  while (first > 0 && spare >= tabWidth(first - 1) + 3) {
+    first--;
+    spare -= tabWidth(first) + 3;
+  }
+  for (let i = first; i < tr.patterns.length; i++) {
+    const w = tabWidth(i);
+    if (x + w + 2 > maxX) break;
     const queued = M.trackState && M.trackState[U.track] && M.trackState[U.track].queued === i;
-    K.button('pat.' + i, x, r.y + 4, w, 18, { cmd: 'pattern.launch', args: { i }, on: tr.cur === i || (queued && Math.floor(K.now() / 200) % 2), col: G.TRACK[U.track % 8], ink: 'ink' });
+    K.button('pat.' + i, x, r.y + 4, w, 18, { cmd: 'pattern.launch', args: { i }, on: pattern === i || (queued && Math.floor(K.now() / 200) % 2), col: G.TRACK[U.track % 8], ink: 'ink' });
     x += w + 3;
-  });
+  }
   const bx = r.x + r.w - 190;
   // the track's feel: HUMAN and GROOVE (the engine's humanize and groove)
   K.field('pat.human', bx - 170, r.y + 4, 82, 18, C.bind('track.human'));
@@ -270,8 +312,12 @@ function draw(r) {
     K.button('pat.tdn', f.take(22), ty, 22, 20, { cmd: 'notes.transpose', args: { d: -1 }, label: '' });
     K.button('pat.tup', f.take(22), ty, 22, 20, { cmd: 'notes.transpose', args: { d: 1 }, label: '' });
   }
+  if (panel) {
+    const scope = panel.selection ? sel(ctx).length + ' selected' : 'Whole pattern';
+    G.text(c.x + 6, ty + 35, scope + '   ·   ' + 'Press SPL to return to the lanes.', 'ink', 'ui');
+  }
   // the zoom
-  const zf = K.flow(c.x + c.w - 4 * 21, ty + 26, 1), zy = ty + 26;
+  const zf = K.flow(c.x + c.w - (panel ? 236 : 0) - 4 * 21, ty + 26, 1), zy = ty + 26;
   K.button('roll.zxo', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', args: { axis: 'x', d: -1 } });
   K.button('roll.zxi', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', args: { axis: 'x', d: 1 } });
   K.button('roll.zyo', zf.take(20), zy, 20, 18, { cmd: 'roll.zoom', args: { axis: 'y', d: -1 } });
@@ -279,15 +325,27 @@ function draw(r) {
   // the pattern's mangles, then the notes, then velocity and the lanes
   // a singing track: WORDS (a menu), and the word picked (its sounds, where they came from, how early, SAY IT AS) in place
   // of the mangles' chain while it is picked
-  const wbw = W.shows(tr) ? W.bar(c.x, ty + 26, c.w - 214) : 0, picked = wbw >= c.w - 214;
-  const strip = picked ? 0 : mangleStrip(tr, p.mangles, c.x + wbw, ty + 26, c.w - 214 - wbw);
+  const wbw = !panel && W.shows(tr) ? W.bar(c.x, ty + 26, c.w - 214) : 0, picked = wbw >= c.w - 214;
+  const strip = panel || picked ? 0 : mangleStrip(tr, p.mangles, c.x + wbw, ty + 26, c.w - 214 - wbw);
+  // Show the reach of this edit while there is space beside the pattern tools.
+  if (!panel && !wbw && !p.mangles?.length && c.w >= 630) {
+    const status = !uses ? 'Choose PLACE to add this pattern to the song.'
+      : uses===1 ? 'Section '+(places[0].k+1)+'  '+places[0].name+'  ·  bar '+places[0].first
+      : 'Edits reach '+uses+' sections. Choose '+title+' to change one.';
+    const cell = U.roll.editCell;
+    const origin = cell?.t === t && cell.p === pattern && places.find(place => place.k === cell.k);
+    K.button('pat.arrange', c.x + 118, ty + 26, 88, 18, origin
+      ? { cmd: 'section.select', args: { k:origin.k, show:true }, label:'BACK TO '+(origin.k+1), font:'small', icon:'pSong', tip:'Return to '+origin.name+' in Arrange' }
+      : { cmd: 'go.arrange', label: 'ARRANGE', icon: 'pSong', tip: 'See which scenes play this pattern' });
+    K.elide('pat.places', c.x + 214, ty + 35, c.w - 432, status, 'ink', 'small');
+  }
   // FOLLOW, where you see the notes: amber when the chords move them; OFF in red (the menu has FOLLOW, KEEPING THE SOUND)
-  if (!drum) { const fo = tr.follow || 'DEGREE', on = fo !== 'OFF';
+  if (!panel && !drum) { const fo = tr.follow || 'DEGREE', on = fo !== 'OFF';
     K.menuButton('pat.follow', c.x + c.w - 210, ty + 26, 120, 18, { cmd: 'menu.follow', label: 'FOLLOW ' + V.FOLLOW_SHORT[Math.max(0, V.FOLLOWS.indexOf(fo))], icon: 'chord', on, col: 'amber', ink: 'ink', inkOff: 'recDk', font: 'small', menuW: 210,
       tip: tr.name + (on ? ' follows the chords: ' + fo : ' does not follow the chords'), items: () => V.followItems(U.track) }); }
   const vis = Math.max(1, Math.ceil(p.len / ZX[U.roll.zx])); U.roll.xs = clamp(U.roll.xs, 0, Math.max(0, p.len - vis));
-  const subH = subsOf(ctx).length ? 24 : 0;
-  const gx = c.x, gy = ty + 50 + strip, gw = c.w, lowerH = [116, 156, 206][U.roll.lz] || 116, gh = c.h - (gy - c.y) - lowerH - 6 - subH, xs = U.roll.xs;
+  const subH = !panel && subsOf(ctx).length ? 24 : 0;
+  const gx = c.x, gy = ty + 50 + strip, gw = c.w - (panel ? 236 : 0), lowerH = panel ? 0 : [116, 156, 206][U.roll.lz] || 116, gh = c.h - (gy - c.y) - lowerH - 6 - subH, xs = U.roll.xs;
   // the scroll bars (the machine's, K.scrollbar): the piano roll's rows down its right (the lanes keep that width free,
   // so their steps stay under the roll's), the steps along the foot of the grid when they do not all show
   const SB = K.SB(), rows = !drum && !(mono && U.roll.view === 1), rr = rows ? SB + 2 : 0, hb = vis < p.len ? SB + 2 : 0;
@@ -296,7 +354,8 @@ function draw(r) {
     set: v => C.exec('roll.scrollx', { by: v - U.roll.xs }), tip: 'Scroll along the pattern' });
   else stepsBar = null;
   if (subH) subStrip(C.ctx(), gx, gy + gh + 6, gw);
-  lower(tr, p, gx, gy + gh + 6 + subH, gw, lowerH, xs, vis, rr);
+  if (panel) V.scriptPreview(panel, c.x + c.w - 230, ty + 26, 230, c.h - 30);
+  else lower(tr, p, gx, gy + gh + 6 + subH, gw, lowerH, xs, vis, rr);
 }
 // the steps' bar drawn last (a trackpad's left and right, a pixel a pixel; before it is drawn, a step a gesture)
 /** @type {ScrollbarHandle | null} */
@@ -318,6 +377,9 @@ const boxEnd = (d, inside) => { const b = U.roll.band; U.roll.band = null; if (!
 
 
 // ======================================================================= the piano roll
+// Centre a new study step in the part of the roll above the console. Once
+// framed, leave the player free to scroll while exploring that step.
+let framedStudy = '';
 /** @param {Track} tr @param {HiPattern} p @param {number} x0 @param {number} y0 @param {number} w @param {number} h @param {number} xs @param {number} vis @returns {{ x: number, w: number }} */
 function roll(tr, p, x0, y0, w, h, xs, vis) {
   const s = /** @type {HiSong} */ (M.song), labW = 38, gx0 = x0 + labW, gw = w - labW, sw = gw / vis, gx = gx0 - xs * sw, ctx = C.ctx(), selected = new Set(sel(ctx)), words = W.shows(tr);
@@ -331,6 +393,15 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
   const vrows = folded ? Math.max(1, folded.length) : 127;
   const shown = Math.min(vrows, Math.floor(h / ROWH[U.roll.zy]));
   const rh = h / shown;
+  const lesson = U.console.open && !folded ? window.S88App.lesson() : null;
+  const frame = lesson ? [lesson.name, lesson.at, U.track, ctx.p].join('/') : '';
+  if (frame && frame !== framedStudy && p.notes.length) {
+    const visible = clamp(Math.floor(((V.consoleTop?.() ?? G.H) - y0) / rh), 1, shown);
+    let low = 127, high = 0;
+    for (const note of p.notes) { low = Math.min(low, note.n); high = Math.max(high, note.n); }
+    U.roll.scroll = Math.round((low + high + visible - 1) / 2) - shown + 1;
+  }
+  framedStudy = frame;
   if (folded) {
     U.roll.fscroll = clamp(U.roll.fscroll || 0, 0, Math.max(0, folded.length - shown));
     const off = U.roll.fscroll;
@@ -365,17 +436,19 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
   const ps = V.playStep(U.track);
   if (ps != null) { G.alpha(0.35); G.fill(gx + ps * sw, y0, sw, h, 'play'); G.alpha(1); G.fill(gx + ps * sw, y0, 2, h, 'play'); }
   // what the mangles make of it: ghost notes, outlined (the engine's own render when it has one)
-  const gn = p.mangles.some(m => m.on) ? ghostNotes(U.track, tr.cur || 0) : null, hide = (/** @type {Note} */ nt) => (p.subs || []).some(u => (u.sel || 0) !== 0 && E.subInside(u, nt)); // (the preview plays each SUB's first variant)
-  if (gn) for (const nt of gn) { if (hide(nt)) continue; const r = rowOf(nt.n); if (r < 0 || r >= rows || nt.s >= p.len) continue; const x = Math.round(gx + nt.s * sw + 1), y = Math.round(y0 + r * rh + 2), nw = Math.max(3, Math.round(Math.min(nt.l || 1, p.len - nt.s) * sw - 2)); G.frame(x, y, nw, Math.max(2, Math.round(rh - 4)), col + 'l'); }
+  const panel = window.S88App.scriptPanel();
+  const gn = panel ? panel.ghosts : p.mangles.some(m => m.on) ? ghostNotes(U.track, V.patternIndex(U.track)) : null, hide = (/** @type {Note} */ nt) => (p.subs || []).some(u => (u.sel || 0) !== 0 && E.subInside(u, nt)); // (the preview plays each SUB's first variant)
+  if (gn) for (const nt of gn) { if (hide(nt)) continue; const r = rowOf(nt.n); if (r < 0 || r >= rows || nt.s >= p.len) continue; const x = Math.round(gx + E.noteStart(nt) * sw + 1), y = Math.round(y0 + r * rh + 2), nw = Math.max(3, Math.round(Math.min(nt.l || 1, p.len - E.noteStart(nt)) * sw - 2)); G.frame(x, y, nw, Math.max(2, Math.round(rh - 4)), panel ? 'amber' : col + 'l'); }
   // notes (inside the grid: a long note stops at its edge)
   p.notes.forEach((nt, i) => {
     const r = rowOf(nt.n); if (r < 0 || r >= rows) return;
-    const x = gx + nt.s * sw + 1, y = y0 + r * rh + 1, nw = Math.max(3, Math.min(nt.l, p.len - nt.s) * sw - 2), nh = rh - 2, on = selected.has(i);
+    const x = gx + E.noteStart(nt) * sw + 1, y = y0 + r * rh + 1, nw = Math.max(3, Math.min(nt.l, p.len - E.noteStart(nt)) * sw - 2), nh = rh - 2, on = selected.has(i);
     G.fill(x, y, nw, nh, on ? col + 'l' : nt.v > 90 ? col : col + (nt.v > 55 ? '' : 'd'));
     if (!on && nt.v <= 90 && nt.v > 55) G.dither(x, y, nw, nh, col, col + 'd');
     G.fill(x, y, nw, 1, on ? 'white' : col + 'l');
     G.frame(x, y, nw, nh, on ? 'white' : 'black');
     if (on) G.frame(x - 1, y - 1, nw + 2, nh + 2, 'black');
+    if (panel?.removed.has(i)) G.fill(x, y + Math.floor(nh / 2), nw, 2, 'rec');
     if (nt.g) G.fill(x - 3, y + nh / 2 - 1, 4, 2, 'glide');
     if (nt.a) G.fill(x + nw - 4, y + 1, 3, 3, 'accent');
     if (nt.r > 1) for (let k = 1; k < nt.r; ++k) G.fill(x + nw * k / nt.r, y + 1, 1, nh - 2, 'black');
@@ -385,15 +458,15 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
   /** @param {SubRect} u @returns {HiBox | null} */
   const subBox = u => { let r0, r1; if (folded) { const rs = /** @type {number[]} */ ([]); for (let r = 0; r < rows; ++r) { const n = noteOfRow(r); if (n != null && n >= u.lo && n <= u.hi) rs.push(r); } if (!rs.length) return null; r0 = rs[0]; r1 = rs[rs.length - 1]; } else { r0 = Math.max(0, rowOf(u.hi)); r1 = Math.min(rows - 1, rowOf(u.lo)); if (r1 < 0 || r0 >= rows) return null; }
     return [gx + u.s * sw, y0 + r0 * rh, u.len * sw, (r1 - r0 + 1) * rh]; };
-  drawSubs(ctx, subBox, nt => { const r = rowOf(nt.n); return r < 0 || r >= rows ? null : [gx + nt.s * sw + 2, y0 + r * rh + 2, Math.max(3, Math.min(nt.l, p.len - nt.s) * sw - 4), Math.max(2, rh - 4)]; });
+  drawSubs(ctx, subBox, nt => { const r = rowOf(nt.n); return r < 0 || r >= rows ? null : [gx + E.noteStart(nt) * sw + 2, y0 + r * rh + 2, Math.max(3, Math.min(nt.l, p.len - E.noteStart(nt)) * sw - 4), Math.max(2, rh - 4)]; });
   if (U.roll.band && K.drag && K.drag.h.id === 'roll.grid') band(...U.roll.band);
   sband('roll.grid');
   if (V.rollOverlay) V.rollOverlay({ X: st => gx + st * sw, Y: n => { const r = rowOf(n); return r < 0 || r >= rows ? null : y0 + r * rh; }, rh, sw }); // (a course's other voice and marks: os/hires/course-card.js)
   G.unclip();
   const at = (/** @type {number} */ mx, /** @type {number} */ my) => ({ s: clamp(Math.floor((mx - gx) / sw), 0, p.len - 1), r: clamp(Math.floor((my - y0) / rh), 0, rows - 1) });
-  const noteAt = (/** @type {number} */ mx, /** @type {number} */ my) => { const { r } = at(mx, my), n = noteOfRow(r), fs = (mx - gx) / sw; return p.notes.findIndex(nt => nt.n === n && fs >= nt.s && fs < nt.s + nt.l); };
+  const noteAt = (/** @type {number} */ mx, /** @type {number} */ my) => { const { r } = at(mx, my), n = noteOfRow(r), fs = (mx - gx) / sw; return p.notes.findIndex(nt => nt.n === n && fs >= E.noteStart(nt) && fs < E.noteStart(nt) + nt.l); };
   /** @param {number} ax @param {number} ay @param {number} bx2 @param {number} by2 */
-  const inside = (ax, ay, bx2, by2) => p.notes.map((nt, i) => { const r = rowOf(nt.n); if (r < 0 || r >= rows) return -1; const x = gx + nt.s * sw, y = y0 + r * rh, x2 = x + Math.min(nt.l, p.len - nt.s) * sw, y2 = y + rh; return x < bx2 && x2 > ax && y < by2 && y2 > ay ? i : -1; }).filter(i => i >= 0);
+  const inside = (ax, ay, bx2, by2) => p.notes.map((nt, i) => { const r = rowOf(nt.n); if (r < 0 || r >= rows) return -1; const x = gx + E.noteStart(nt) * sw, y = y0 + r * rh, x2 = x + Math.min(nt.l, p.len - E.noteStart(nt)) * sw, y2 = y + rh; return x < bx2 && x2 > ax && y < by2 && y2 > ay ? i : -1; }).filter(i => i >= 0);
   const selecting = () => U.roll.tool === 1 || K.mouse.alt;
   K.region(gx0, y0, gw, h, { id: 'roll.grid', cursor: U.roll.tool ? 'arrow' : 'pencil', cmds: ['note.add', 'note.remove', 'note.edit', 'sel.set', 'sel.toggle', 'sel.move', 'sel.length', 'sub.add', 'sub.pick', 'words.edit'],
     tip: U.roll.tool === 2 ? SUB_TIP : U.roll.tool === 1 ? 'Select notes. Drag a box around them' : 'Draw notes. Click a note to remove it',
@@ -410,9 +483,9 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
         if (i < 0) { boxStart(d, mx, my); return; }
         if (K.mouse.shift) { C.exec('sel.toggle', { i }); d.mode = 'none'; return; }
         if (!sel(cx).includes(i)) C.exec('sel.set', { idxs: [i] });
-        const nt = p.notes[i]; d.mode = mx > gx + (nt.s + nt.l) * sw - Math.min(6, sw / 3) ? 'slen' : 'smove'; d.r0 = at(mx, my).r; d.s0 = at(mx, my).s; d.h.cursorDrag = d.mode === 'slen' ? 'ew' : 'hand'; audition(nt.n, nt.v); return;
+        const nt = p.notes[i]; d.mode = mx > gx + (E.noteStart(nt) + nt.l) * sw - Math.min(6, sw / 3) ? 'slen' : 'smove'; d.r0 = at(mx, my).r; d.s0 = at(mx, my).s; d.h.cursorDrag = d.mode === 'slen' ? 'ew' : 'hand'; audition(nt.n, nt.v); return;
       }
-      if (i >= 0) { const ex = p.notes[i]; d.note = i; d.mode = mx > gx + (ex.s + ex.l) * sw - Math.min(6, sw / 3) ? 'len' : 'move'; d.s0 = ex.s; d.n0 = ex.n; d.h.cursorDrag = d.mode === 'len' ? 'ew' : 'hand'; audition(ex.n, ex.v); return; }
+      if (i >= 0) { const ex = p.notes[i]; d.note = i; d.mode = mx > gx + (E.noteStart(ex) + ex.l) * sw - Math.min(6, sw / 3) ? 'len' : 'move'; d.s0 = ex.s; d.n0 = ex.n; d.h.cursorDrag = d.mode === 'len' ? 'ew' : 'hand'; audition(ex.n, ex.v); return; }
       const { s: st, r } = at(mx, my); let n = noteOfRow(r); if (n == null) return;
       if (tr.snap && !K.mouse.shift) n = M.snapToScale(n, s);
       const notes = M.chordOf ? M.chordOf(n, s, (M.CHORDS || ['NOTE'])[U.roll.chord] || 'NOTE') : [n];
@@ -429,9 +502,9 @@ function roll(tr, p, x0, y0, w, h, xs, vis) {
       if (d.mode === 'sub') { U.roll.sband = [d.x0, d.y0, mx, my]; return; }
       const { s: st, r } = at(mx, my), merge = { merge: 'drag:' + d.t0 };
       if (d.mode === 'paint') { const l = Math.max(1, st - d.s0 + 1); d.made.forEach((/** @type {number} */ i) => C.exec('note.edit', { i, l }, merge)); }
-      else if (d.mode === 'len') C.exec('note.edit', { i: d.note, l: Math.max(1, st - p.notes[d.note].s + 1) }, merge);
-      else if (d.mode === 'move') { const ds = Math.floor((mx - d.x0) / sw), nn = noteOfRow(r); const cur = V.pattern().notes[d.note]; if (nn != null && nn !== cur.n) audition(nn); C.exec('note.edit', { i: d.note, s: clamp(d.s0 + ds, 0, p.len - 1), n: nn != null ? nn : cur.n }, merge); }
-      else if (d.mode === 'smove') { const ds = Math.floor((mx - d.x0) / sw + 0.5 * 0), dr = r - d.r0, n0 = noteOfRow(d.r0), n1 = noteOfRow(r); selDrag(d, ds, folded ? (n1 != null && n0 != null ? n1 - n0 : 0) : -dr); }
+      else if (d.mode === 'len') C.exec('note.edit', { i: d.note, l: Math.max(1, Math.floor((mx - gx) / sw - E.noteStart(p.notes[d.note])) + 1) }, merge);
+      else if (d.mode === 'move') { const ds = Math.round((mx - d.x0) / sw), nn = noteOfRow(r); const cur = V.pattern().notes[d.note]; if (nn != null && nn !== cur.n) audition(nn); C.exec('note.edit', { i: d.note, s: clamp(d.s0 + ds, 0, p.len - 1), n: nn != null ? nn : cur.n }, merge); }
+      else if (d.mode === 'smove') { const ds = Math.round((mx - d.x0) / sw), dr = r - d.r0, n0 = noteOfRow(d.r0), n1 = noteOfRow(r); selDrag(d, ds, folded ? (n1 != null && n0 != null ? n1 - n0 : 0) : -dr); }
       else if (d.mode === 'slen') { const dl = st - d.s0; if (dl !== (d.dl || 0)) { C.exec('sel.length', { dl: dl - (d.dl || 0) }, merge); d.dl = dl; } }
     },
     up: (mx, my, d) => {
@@ -474,19 +547,21 @@ function drumGrid(tr, p, x0, y0, w, h, xs, vis) {
     G.fill(gx0, y + rh - 1, gw, 1, 'wellLine');
   }
   const ay = y0 + 8 * rh;
-  G.fill(x0, ay, labW - 1, rh, 'g10'); G.icon('accent', x0 + 6, ay + rh / 2 - 6, 'ink'); K.label('dg.acc', x0 + 22, ay + rh / 2, labW - 26, 'ACCENT', 'ink');
+  G.fill(x0, ay, labW - 1, rh, 'g10'); G.icon('noteAccentAll', x0 + 6, ay + rh / 2 - 6, 'ink'); K.label('dg.acc', x0 + 22, ay + rh / 2, labW - 26, 'ACCENT', 'ink');
   K.region(x0, ay, labW - 1, rh, { id: 'dg.accl', tip: 'Accent row: an accented step hits every pad harder' });
   G.clip(gx0, y0, gw, h);
   for (let st = 0; st <= p.len; ++st) G.fill(gx + st * sw, y0, 1, h, st % 16 === 0 ? 'wellBar' : st % 4 === 0 ? 'wellLine2' : 'wellLine');
   const ps = V.playStep(U.track);
   if (ps != null) { G.alpha(0.3); G.fill(gx + ps * sw, y0, sw, h, 'play'); G.alpha(1); G.fill(gx + ps * sw, y0, 2, h, 'play'); }
-  const gn = p.mangles.some(m => m.on) ? ghostNotes(U.track, tr.cur || 0) : null;
-  if (gn) for (const nt of gn) { if (nt.n < 0 || nt.n > 7 || nt.s >= p.len || (p.subs || []).some(u => (u.sel || 0) !== 0 && E.subInside(u, nt))) continue; G.frame(Math.round(gx + nt.s * sw + 3), Math.round(y0 + nt.n * rh + 3), Math.max(2, Math.round(sw - 5)), Math.max(2, Math.round(rh - 6)), col + 'l'); }
+  const panel = window.S88App.scriptPanel();
+  const gn = panel ? panel.ghosts : p.mangles.some(m => m.on) ? ghostNotes(U.track, V.patternIndex(U.track)) : null;
+  if (gn) for (const nt of gn) { if (nt.n < 0 || nt.n > 7 || nt.s >= p.len || (p.subs || []).some(u => (u.sel || 0) !== 0 && E.subInside(u, nt))) continue; G.frame(Math.round(gx + nt.s * sw + 3), Math.round(y0 + nt.n * rh + 3), Math.max(2, Math.round(sw - 5)), Math.max(2, Math.round(rh - 6)), panel ? 'amber' : col + 'l'); }
   p.notes.forEach((nt, i) => {
     const r = nt.n; if (r < 0 || r > 7 || nt.s >= p.len) return;
     const x = gx + nt.s * sw + 2, y = y0 + r * rh + 2, cw = sw - 3, ch = rh - 4, vv = nt.v / 127, on = selected.has(i);
     G.fill(x, y, cw, ch, on ? col + 'l' : V.padOff(tr, r) ? 'g7' : nt.a ? 'accent' : col + (vv > 0.6 ? '' : 'd')); // (a pad silent live: grey)
     G.fill(x, y, cw, 1, 'white'); G.frame(x, y, cw, ch, on ? 'white' : 'black'); if (on) G.frame(x - 1, y - 1, cw + 2, ch + 2, 'black');
+    if (panel?.removed.has(i)) G.fill(x, y + Math.floor(ch / 2), cw, 2, 'rec');
     G.fill(x + 2, y + ch - 3, Math.max(1, (cw - 4) * vv), 2, 'black');
     if (nt.r > 1) for (let k = 1; k < nt.r; ++k) G.fill(x + cw * k / nt.r, y + 2, 1, ch - 4, 'black');
   });
@@ -540,16 +615,20 @@ function drumGrid(tr, p, x0, y0, w, h, xs, vis) {
 function stepView(tr, p, x0, y0, w, h, xs, vis) {
   const s = /** @type {HiSong} */ (M.song), labW = 70, gx0 = x0 + labW, gw = w - labW, n = p.len, sw = gw / vis, gx = gx0 - xs * sw, selected = new Set(sel(C.ctx()));
   const rowsH = [h - 4 * 22, 22, 22, 22, 22], names = ['NOTE', 'GATE', 'TIE', 'SLIDE', 'ACCENT'];
-  const icons = ['piano', 'steps', 'link', 'slide', 'accent'], cmds = ['step.pitch', 'step.gate', 'step.tie', 'step.slide', 'step.accent'];
+  const cmds = ['step.pitch', 'step.gate', 'step.tie', 'step.slide', 'step.accent'];
   G.well(x0, y0, w, h, 'well');
   const col = G.TRACK[U.track % 8];
   const at = (/** @type {number} */ st) => p.notes.find(q => q.s === st);
   const lo0 = 24, hi = 84, ph = rowsH[0];
+  // Keep both end notes and the octave labels inside the pitch row.
+  const bottom = y0 + ph - 9, span = Math.max(1, ph - 18);
+  const pitchY = (/** @type {number} */ m) => bottom - (clamp(m,lo0,hi) - lo0) / (hi - lo0) * span;
   let y = y0;
   names.forEach((nm, ri) => {
     const rh = rowsH[ri];
     G.fill(x0, y, labW - 1, rh, ri % 2 ? 'g11' : 'g12'); G.fill(x0, y + rh - 1, w, 1, 'wellLine2');
-    G.icon(icons[ri], x0 + 6, y + rh / 2 - 6, 'ink', 'glide');
+    const icon = C.iconOf(cmds[ri]);
+    if (icon) G.icon(icon, x0 + 6, y + rh / 2 - 6, 'ink', 'glide');
     K.label('st.lab' + ri, x0 + 22, y + rh / 2, labW - 26, nm, 'ink', 'small');
     K.region(x0, y, labW - 1, rh, { id: 'st.l' + ri, tip: C.tipOf(cmds[ri]) });
     y += rh;
@@ -560,16 +639,16 @@ function stepView(tr, p, x0, y0, w, h, xs, vis) {
   if (ps != null) { G.alpha(0.3); G.fill(gx + ps * sw, y0, sw, h, 'play'); G.alpha(1); }
   // the selected steps
   p.notes.forEach((q, i) => { if (selected.has(i) && q.s < n) { G.alpha(0.25); G.fill(gx + q.s * sw, y0, sw, h, 'white'); G.alpha(1); } });
-  for (let m = lo0; m <= hi; m += 12) { const yy = y0 + ph - (m - lo0) / (hi - lo0) * ph; G.fill(gx0, yy, gw, 1, 'wellLine2'); }
+  for (let m = lo0; m <= hi; m += 12) { const yy = pitchY(m); G.fill(gx0, yy, gw, 1, 'wellLine2'); }
   /** @type {number[] | null} */
   let prev = null;
   for (let st = 0; st < n; ++st) {
     const nt = at(st), x = gx + st * sw;
     if (nt) {
-      const yy = y0 + ph - (clamp(nt.n, lo0, hi) - lo0) / (hi - lo0) * ph;
+      const yy = pitchY(nt.n);
       if (prev && nt.g) G.line(prev[0], prev[1], x + sw / 2, yy, 'glide', 2);
       G.fill(x + 2, yy - 4, sw - 3, 8, nt.a ? 'accent' : col); G.frame(x + 2, yy - 4, sw - 3, 8, 'black');
-      if (sw >= 22) K.label('st.nn' + st, x + 1, Math.min(y0 + ph - 8, yy + 12), sw - 2, M.noteName(nt.n), 'wellText', 'small', 'center');
+      if (sw >= 22) K.label('st.nn' + st, x + 1, yy + 20 > y0 + ph ? yy - 12 : yy + 12, sw - 2, M.noteName(nt.n), 'wellText', 'small', 'center');
       prev = [x + sw / 2, yy];
       if (nt.l > 1) G.fill(x + sw - 1, yy - 1, Math.min(nt.l - 1, n - st - 1) * sw, 2, col);
     } else prev = null;
@@ -582,9 +661,9 @@ function stepView(tr, p, x0, y0, w, h, xs, vis) {
   drawSubs(C.ctx(), subBox, null, false);
   sband('st.notes');
   G.unclip();
-  for (let m = lo0; m <= hi; m += 12) K.label('st.oct' + m, x0 + 40, y0 + ph - (m - lo0) / (hi - lo0) * ph, 28, 'C' + (m / 12 - 1), 'g5', 'small');
+  for (let m = lo0; m <= hi; m += 12) K.label('st.oct' + m, x0 + 40, pitchY(m), 28, 'C' + (m / 12 - 1), 'g5', 'small');
   const stepAt = (/** @type {number} */ mx) => clamp(Math.floor((mx - gx) / sw), 0, n - 1);
-  const pitchAt = (/** @type {number} */ my) => { let v = Math.round(lo0 + (y0 + ph - my) / ph * (hi - lo0)); v = clamp(v, lo0, hi); if (tr.snap && !K.mouse.shift) v = M.snapToScale(v, s); return v; };
+  const pitchAt = (/** @type {number} */ my) => { let v = Math.round(lo0 + (bottom - my) / span * (hi - lo0)); v = clamp(v, lo0, hi); if (tr.snap && !K.mouse.shift) v = M.snapToScale(v, s); return v; };
   K.region(gx0, y0, gw, ph, { id: 'st.notes', hwheel: stepsWheel, cursor: U.roll.tool ? 'arrow' : 'ns', cmds: ['step.pitch', 'sel.set', 'sub.add', 'sub.pick'], tip: U.roll.tool === 2 ? 'Drag across steps to make a SUB' : U.roll.tool === 1 ? 'Select steps' : C.tipOf('step.pitch'),
     up: (mx, my, d) => { if (d && d.mode === 'sub') { U.roll.sband = null; subGesture(C.ctx(), d.s0, stepAt(mx), 0, 127, d.moved); } },
     down: (mx, my) => { const d = /** @type {KitDrag} */ (K.drag); if (U.roll.tool === 2) { d.mode = 'sub'; d.s0 = stepAt(mx); U.roll.sband = [mx, y0 + 1, mx, y0 + ph - 2]; return; } if (U.roll.tool === 1 || K.mouse.alt) { d.mode = 'range'; d.s0 = stepAt(mx); C.exec('sel.set', { idxs: p.notes.map((q, i) => q.s === d.s0 ? i : -1).filter(i => i >= 0), add: K.mouse.shift }); return; }
@@ -660,11 +739,31 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
   const ctx = C.ctx(), selIdx = sel(ctx), first = selIdx.length ? p.notes[selIdx[0]] : null;
   U.roll.lane = U.roll.lane >= p.lanes.length || U.roll.lane < -2 ? -1 : U.roll.lane;
   const j = U.roll.lane, sideW = first && !V.drum() && j < 0 ? 300 : 0, lw = w - (sideW ? sideW + 8 : 0);
+  const selecting=selIdx.length>0 && j<0;
+  const toolsX=x0+w-300;
+  const tabsEnd=selecting ? toolsX-6 : x0+lw-(U.roll.clip?.drum===V.drum()?28:0);
   // the tabs: velocity, then each lane, then + LANE
   const f = K.flow(x0, y0, 3);
   K.button('lane.t-1', f.take(70), y0, 70, 18, { cmd: 'lane.tab', args: { j: -1 }, font: 'small' });
   K.button('lane.t-2', f.take(88), y0, 88, 18, { cmd: 'lane.tab', args: { j: -2 }, font: 'small' }); // (how each key came up: spec 57.7)
-  p.lanes.forEach((l, k) => { const nm = laneName(ctx, k), lw2 = Math.min(120, Math.ceil(G.tw(nm, 'small')) + 14); if (f.x + lw2 > x0 + lw - 60) return; K.button('lane.t' + k, f.take(lw2), y0, lw2, 18, { cmd: 'lane.tab', args: { j: k }, label: G.fit(nm, lw2 - 8, 'small'), font: 'small', face: l.on === 0 ? 'g9' : null }); }); // (a long name, INSERT 1 · FILTER · RESONANCE, cut to its 120 px)
+  // Leave room for Add and both zoom buttons. If tabs spill over, list every
+  // lane in one picker so a long name never hides a later lane.
+  const lanes=p.lanes.map((l,k)=>{
+    const name=laneName(ctx,k);
+    return {name,width:Math.min(120,Math.ceil(G.tw(name,'small'))+14),off:l.on===0};
+  });
+  const space=tabsEnd-f.x-105;
+  if (lanes.reduce((n,l)=>n+l.width+3,0)<=space) {
+    lanes.forEach(({name,width,off},k)=>K.button('lane.t'+k,f.take(width),y0,width,18,{
+      cmd:'lane.tab',args:{j:k},label:G.fit(name,width-8,'small'),font:'small',face:off?'g9':null
+    }));
+  } else if (lanes.length) {
+    const width=Math.min(260,space-3);
+    const opts=lanes.map(({name,off},k)=>({label:(k+1)+'  '+name,hint:off?'OFF':''}));
+    K.pick('lane.all',f.take(width),y0,width,18,{cmd:'lane.tab',args:{j},menuW:278,cols:lanes.length>16?2:1,
+      opts,none:lanes.length+' LANES',tip:'Choose a lane',get:()=>j<0?-1:j,
+      short:k=>G.fit(opts[k]?.label || 'LANES',width-20,'small'),set:k=>C.exec('lane.tab',{j:k})});
+  }
   K.menuButton('lane.add', f.take(56), y0, 56, 18, { cmd: 'menu.laneAdd', menuW: 220, items: () => destItems(C.ctx(), 'lane.add', {}) });
   K.button('lane.zo', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', args: { d: -1 } }); K.button('lane.zi', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', args: { d: 1 } });
   // the tools for the tab
@@ -683,10 +782,14 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
   if (V.mono() && !sideW && g.x + 4 <= x0 + lw - 300) { const gf = K.flow(x0 + lw - 300, y1, 4); /* (where the lane's tools leave room) */ K.field('pat.glide', gf.take(104), y1, 104, 18, Object.assign(C.bind('patch.value', { key: 'glide' }), { label: 'GLIDE', min: 0, max: 1000, step: 5, def: 0, fmt: K.ms }));
     K.pick('pat.gmode', gf.take(86), y1, 86, 18, Object.assign(C.bind('patch.value', { key: 'glideMode' }), { label: undefined, opts: D.GLIDE_MODES.map((s2, i) => ({ label: s2, icon: i === 2 ? 'slide' : 'smooth' })), min: 0, max: 2, def: 0, short: (/** @type {number} */ v) => D.GLIDE_MODES[v].slice(0, 4) }));
     K.field('pat.acc', gf.take(98), y1, 98, 18, Object.assign(C.bind('patch.value', { key: 'accent' }), { label: 'ACCENT', min: 0, max: 100, def: 50, fmt: K.pct })); }
-  if (selIdx.length && j < 0) {
-    const sf = K.flow(Math.max(f.x + 6, x0 + lw - 10 * 25), y0, 3);
-    for (const [id, cmd] of [['sel.copy', 'sel.copy'], ['sel.cut', 'sel.cut'], ['sel.paste', 'sel.paste'], ['sel.dup', 'sel.dup'], ['sel.del', 'sel.delete'], ['sel.flip', 'sel.flip'], ['sel.rev', 'sel.reverse'], ['sel.q', 'sel.quantize'], ['sel.split', 'sel.split'], ['sel.join', 'sel.join']])
-      K.button(id, sf.take(22), y0, 22, 18, { cmd, label: '' });
+  if (selecting) {
+    // A fixed position for clipboard, repeat/delete, mirrors/grid and split/join.
+    const sf=K.flow(toolsX,y0,3);
+    for (const [id,cmd] of [['copy','copy'],['cut','cut'],['paste','paste'],['dup','dup'],['del','delete'],
+      ['flip','flip'],['rev','reverse'],['q','quantize'],['split','split'],['join','join']]) {
+      if (id==='dup' || id==='flip' || id==='split') sf.take(1);
+      K.button('sel.'+id,sf.take(26),y0,26,18,{cmd:'sel.'+cmd,label:''});
+    }
   } else if (U.roll.clip && U.roll.clip.drum === V.drum()) K.button('sel.paste', x0 + lw - 24, y0, 22, 18, { cmd: 'sel.paste', label: '' });
   // the values
   const gy = y1 + 22, gh = y0 + h - gy, labW = V.drum() ? 128 : V.mono() && U.roll.view === 1 ? 70 : 38, gx0 = x0 + labW, gw = lw - labW - (sideW ? 0 : rr), sw = gw / vis, gx = gx0 - xs * sw;
@@ -727,7 +830,10 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     const fb = (k, extra) => ({ cmd: 'sel.field', args: { k }, get: () => first[k] == null ? /** @type {Record<string, number>} */ ({ c: 0, r: 1, g: 0, a: 0, rv: 64 })[k] : first[k], set: (/** @type {number} */ v) => C.exec('sel.field', { k, value: v }), tip: C.tipOf('sel.field', { k }), ...extra });
     const sx = x0 + lw + 8;
     G.fill(sx, y1, sideW, y0 + h - y1, 'g12'); G.frame(sx, y1, sideW, y0 + h - y1, 'g6');
-    K.label('sel.t', sx + 6, y1 + 9, sideW - 12, selIdx.length > 1 ? selIdx.length + ' NOTES · THE FIRST ' + M.noteName(first.n) : 'NOTE ' + M.noteName(first.n) + ' · STEP ' + (first.s + 1), 'ink', 'small');
+    const status=window.S88App.pasteStatus(ctx), room=sideW-12;
+    const summary=selIdx.length>1 ? selIdx.length+' NOTES · FIRST '+M.noteName(first.n) : M.noteName(first.n)+' · STEP '+(first.s+1);
+    K.elide('sel.t',sx+6,y1+9,room-G.tw(status,'small')-6,summary,'ink','small');
+    if (status) K.label('sel.pasteAt',sx+6,y1+9,room,status,'ink','small','right');
     const g2 = K.grid(sx + 6, y1 + 20, sideW - 12, y0 + h - y1 - 26, 2, 4, 4);
     let cc = g2(0, 0); K.field('sel.v', cc.x, cc.y, cc.w, cc.h, fb('v', { label: 'VEL', min: 1, max: 127, def: 100 }));
     cc = g2(0, 3); K.field('sel.rv', cc.x, cc.y, cc.w, cc.h, fb('rv', { label: 'REL VEL', min: 0, max: 127, def: 64 })); // (its release velocity, spec 57.7)

@@ -154,7 +154,16 @@ function operator(r, p) {
     const oscMore = noise ? ['pos'].concat(wv === M.W.VELVET || wv === M.W.CRACKLE ? ['dens'] : []) : ([3, 5, 11, 12].includes(wv) ? ['pw'] : M.WAVE_SHAPES[wv] ? ['pos'] : []).concat(['fb', 'sub']);
     const more = { OSC: oscMore, FM: ['fb', 'pos', 'bend'], TABLE: [], PD: ['pos'], PLUCK: ['pos', 'damp'], SAMPLE: ['rrMode', 'start'], VOICE: [], DRUM: ['pos', 'snap'] }[t] || [];
     if (t === 'OSC' && wv === M.W.ADDITIVE) rows.push({ h: 44, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => V.partialsBox(op, k, x, y, w, h, 'opOSC') });
-    if (t === 'TABLE') { // X, Y and Z named for the cube's axes, what moves each in the label (14.8); MORPH: OFF, ENV or AUTO
+    const live = t === 'TABLE' && op.live ? window.S88App.liveDesignOf(k) : null;
+    const controls = live?.graph?.controls;
+    if (controls) {
+      for (const { k: n, heading } of V.faceRows(controls, [0, ...V.voiceKnobs(k)])) {
+        if (heading) rows.push({ head: heading });
+        if (!controls[n]) rows.push(opRow(k, 'pos', live?.knobs?.[0] || 'SHAPE'));
+        else rows.push(n ? LO.faceRow(controls[n], 'op.rackKnob', { k, n }, 100, 50, 'opTABLE')
+          : LO.faceRow(controls[n], 'op.value', { k, key: 'pos' }, 127, 0, 'opTABLE'));
+      }
+    } else if (t === 'TABLE') { // X, Y and Z named for the cube's axes, what moves each in the label (14.8); MORPH: OFF, ENV or AUTO
       const d = V.morph.dims(op), cube = d[1] > 1 || d[2] > 1, drv = V.morph.drivers(pt, k);
       (cube ? [0, 1, 2] : [0]).forEach(a => rows.push(opRow(k, ['pos', 'posY', 'posZ'][a], (cube ? V.morph.axisName(op, a) : 'X') + (drv[a] ? ' · ' + drv[a] : ''))));
       rows.push({ pick: 'op.morphMode', args: { k }, label: 'MORPH' });
@@ -184,7 +193,7 @@ function operator(r, p) {
     rows.push(opRow(k, 'pan')); rows.push(opRow(k, 'vel', 'VELOCITY'));
     rows.push({ head: 'ITS ENVELOPE' });
     envRows('op', k, op.env || {}).forEach(x => rows.push(x));
-    if (t === 'TABLE' && V.morph.mode(op) === 1) { // MORPH as an envelope: its depth and axis, and its own A D S R
+    if (t === 'TABLE' && !controls && V.morph.mode(op) === 1) { // MORPH as an envelope: its depth and axis, and its own A D S R
       rows.push({ head: 'MORPH ENVELOPE' });
       rows.push({ row: [{ bar: 'op.morphDepth', args: { k }, label: 'DEPTH', col: 'opTABLE', o: { min: -100, max: 100, def: 100, fmt: K.signed } }, { pick: 'op.morphAxis', args: { k }, label: 'AXIS' }] });
       envRows('morph', k, V.morph.envOf(op).env).forEach(x => rows.push(x));

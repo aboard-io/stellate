@@ -1,0 +1,24 @@
+# @title Bricks
+# @about Shift alternate rows by half the picture width. Change 20 to alter the brick height.
+
+design.tool value=4
+design.pixel name="BRICKS" wipe=true nodes=[
+  ["y", "Y", 20, 20],
+  ["row", "DIV", 144, 20, {"a": "y", "b": 20}],
+  ["odd", "AND", 268, 20, {"a": "row", "b": 1}],
+  ["x", "X", 20, 110],
+  ["w", "WIDTH", 20, 200],
+  ["halfx", "SHIFT", 144, 200, {"a": "w", "n": -1}],
+  ["offset", "MULT", 392, 200, {"a": "odd", "b": "halfx"}],
+  ["shift", "ADD", 516, 200, {"a": "x", "b": "offset"}],
+  ["u", "MOD", 640, 200, {"a": "shift", "b": "w"}],
+  ["span", "MULT", 764, 200, {"a": "u", "b": 255}],
+  ["last", "SUB", 144, 290, {"a": "w", "b": 1}],
+  ["edge", "DIV", 888, 290, {"a": "span", "b": "last"}],
+  ["out", "OUT", 1012, 290, {"v": "edge"}]
+]
+vid.sel ch=0
+design.use
+
+# @family CLASSIC
+# @tiles BRICKS

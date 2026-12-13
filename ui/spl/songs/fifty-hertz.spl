@@ -1,4 +1,3 @@
-spl 2
 # FIFTY HERTZ: the music driver's demo song (docs/STELLATE88.md 24), a STELLATE 84 tune in A minor at 125 BPM, where six
 # ticks a sixteenth is the PAL 50 Hz. The S84 DRUMS kit, each pad a driver program; the SWEEP BASS through its FILTER
 # table; triads folded onto one voice that arpeggiates them at the tick rate; the S84 VIBRATO LEAD with slides and late

@@ -1,0 +1,15 @@
+# Hold a note and listen to a single steady pitch.
+# @icon oOSC
+# @title Sine wave
+# @voice 10
+
+design.tool value=5
+design.new
+design.removeNode id="s"
+design.rename value="SINE"
+design.move id="in" x=30 y=150
+design.move id="out" x=560 y=150
+design.add type="SINE" id="s" x=300 y=150
+
+design.wire from="in" out=0 to="s" in=0
+design.wire from="s" out=0 to="out" in=0

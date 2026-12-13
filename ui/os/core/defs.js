@@ -163,12 +163,16 @@ D.INSERT_DEFS = (M.INSERT_TYPES && typeof M.INSERT_TYPES[0] === 'object') ? M.IN
 D.INSERTS = D.INSERT_DEFS.map(t => t.name);
 D.insertDef = name => D.INSERT_DEFS.find(t => t.name === name) || D.INSERT_DEFS[0];
 /** an insert's settings as its card shows them: its type's, and a USER insert's knobs 5 to 16 past them where its design
- * has them (spec 72), each 0..100 from 50, named by the design @param {{ type?: string, prog?: number } | null | undefined} x @param {Song} s */
+ * has them (spec 72), each 0..100 with its name and initial value from the design @param {{ type?: string, prog?: number } | null | undefined} x @param {Song} s */
 D.insertParams = (x, s) => {
   const ps = x ? (D.insertDef(String(x.type)).params || []) : [];
   if (!x || x.type !== 'USER') return ps;
   const p = (/** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || []))[x.prog == null ? -1 : x.prog], kn = (p && p.knobs) || [];
-  return kn.length <= ps.length ? ps : ps.concat(kn.slice(ps.length).map((l, i) => ({ id: 'p' + (ps.length + i + 1), label: String(l || 'P' + (ps.length + i + 1)), min: 0, max: 100, def: 50 })));
+  if (!kn.length) return ps;
+  return Array.from({length: Math.max(ps.length, kn.length)}, (_, k) => ({
+    ...(ps[k] || { id: 'p' + (k + 1), min: 0, max: 100 }),
+    label: kn[k] || ps[k]?.label || 'P' + (k + 1), def: p.defaults?.[k] ?? ps[k]?.def ?? 50
+  }));
 };
 D.INSERT_PARAMS = {}; for (const t of D.INSERT_DEFS) D.INSERT_PARAMS[t.name] = (t.params || []).map(q => q.label);
 D.FX_SYNC = M.FX_SYNC || { ECHO: 'ECHO', 'PING-PONG': 'ECHO', 'TAPE ECHO': 'ECHO', ENSEMBLE: 'RATE', FLANGER: 'RATE', PHASER: 'RATE' };

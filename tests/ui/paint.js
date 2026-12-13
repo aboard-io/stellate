@@ -13,6 +13,101 @@ module.exports = (H, assert) => {
   const px = (x, y) => { const f = PT.frameOf(M.song, PT.ui().slot, PT.ui().frame); return f ? f[y * PT.W + x] : -1; };
   const open = slot => { H.page('vid'); C.exec('vid.view', { value: 8 }); C.exec('paint.slot', { value: slot }); C.exec('paint.panel', { key: 'TOOL' }); H.frames(2); }; // (TOOL: no panel's own picture over the canvas)
 
+  T['paint: canvas shortcuts stay inside Paint and leave the keyboard available elsewhere'] = () => {
+    const start = V.clone(M.song), settings = V.clone(PT.ui());
+    try {
+      let slot = 7; while (slot >= 0 && vid.clips(M.song)[slot]) slot--;
+      open(slot); C.exec('paint.fg', { value: 4 }); C.exec('paint.bg', { value: 8 });
+      C.exec('paint.stroke', { tool: 'DRAW', pts: [[2, 2]] }); C.exec('paint.addFrame');
+      assert.deepStrictEqual(C.collisions(), []);
+      const key = key => { assert(C.key({ key }), key); H.frames(2); };
+      key('['); assert.strictEqual(PT.ui().frame, 0); key(']'); assert.strictEqual(PT.ui().frame, 1);
+      key('x'); assert.deepStrictEqual([PT.ui().fg, PT.ui().bg], [8, 4]);
+      key('b'); assert.strictEqual(PT.ui().tool, 'BRUSH');
+      key('v'); assert(H.hit('paint.restore') && !H.hit('paint.pal')); lints('large canvas');
+      H.clickId('paint.restore'); H.frames(2); assert(H.hit('paint.pal'));
+      C.exec('vid.view', { value: 0 }); H.frames(1);
+      assert.strictEqual(C.forKey('x', 'vid').id, 'keys.octUp');
+      assert(!C.forKey('b', 'vid') && !C.forKey('[', 'vid'));
+    } finally { V.setSong(start); H.U.paint = settings; }
+  };
+
+  T['paint: onion silhouettes and thumbnails leave the frames intact, the beat loop drives the chip'] = async () => {
+    const start = V.clone(M.song), old = V.clone(PT.ui());
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary = require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await H.tick(3); assert(vid.ready());
+      let slot = 7; while (slot >= 0 && vid.clips(M.song)[slot]) slot--;
+      open(slot); C.exec('paint.bg', { value: 0 }); C.exec('paint.mode', { value: 0 });
+      for (let i = 0; i < 4; i++) {
+        if (i) { C.exec('paint.addFrame'); C.exec('paint.clear'); }
+        const x = 20 + i * 40;
+        C.exec('paint.stroke', { tool: 'SOLIDBOX', fg: 1, pts: [[x, 20], [x + 20, 40]] });
+      }
+      H.frames(2); const original = JSON.stringify(M.song), h = window.S88Doc.history.length;
+      H.clickId('paint.thumb.1'); H.frames(1); assert.strictEqual(PT.ui().frame, 1);
+      H.clickId('paint.onion'); H.frames(1);
+      const rgb = x => { const p = (30 * PT.W + x) * 4; return Array.from(V.paintShown().slice(p, p + 3)); };
+      assert(rgb(30)[2] > rgb(30)[0] && rgb(110)[0] > rgb(110)[2]);
+      assert.deepStrictEqual(rgb(70), [255, 255, 255]); assert.strictEqual(px(30, 30), 0);
+      H.clickId('paint.thumb.0'); H.frames(1); assert(rgb(150)[2] > rgb(150)[0], 'previous wraps to last');
+      H.clickId('paint.onion'); H.frames(1); assert.deepStrictEqual(rgb(150), [0, 0, 0]);
+      C.exec('paint.zoom', { value: 4 }); H.frames(1);
+      const ov = H.hit('paint.overview'); assert(ov);
+      H.drag(ov.x + ov.w / 2, ov.y + ov.h / 2, ov.x + ov.w - 1, ov.y + ov.h - 1);
+      assert.deepStrictEqual([PT.ui().zx, PT.ui().zy], [240, 150]);
+      lints('frame overview'); C.exec('paint.zoom', { value: 1 });
+      assert.strictEqual(JSON.stringify(M.song), original); assert.strictEqual(window.S88Doc.history.length, h);
+      C.exec('paint.beats', { value: 2 }); H.frames(1); H.clickId('paint.air.0'); H.frames(1);
+      assert.strictEqual(vid.chan(M.song, 0).clip, slot); assert.strictEqual(PT.clip(M.song, slot).beats, 2);
+      assert.deepStrictEqual(window.S88Schema.validate(M.song), []);
+      C.exec('paint.slot', { value: (slot + 1) % 8 });
+      C.exec('vid.view', { value: 0 }); lints('synced channel');
+      assert(H.hit('vid.beats0') && !H.hit('vid.speed0'));
+      C.bind('paint.beats', { slot }).set(0); H.frames(2);
+      assert(H.hit('vid.speed0')); assert.strictEqual(PT.clip(M.song, slot).beats, 0);
+      C.bind('paint.beats', { slot }).set(2);
+      C.exec('vid.view', { value: 6 }); lints('synced source');
+      assert(H.hit('vid.beatss') && !H.hit('vid.speeds'));
+      C.exec('paint.slot', { value: slot });
+      C.exec('vid.solo', { ch: 0 }); C.exec('vid.view', { value: vid.VIEWS.indexOf('TIMELINE') });
+      for (const step of [0, 2, 4, 6, 8, 4, 0]) {
+        C.exec('vid.scrub', { step }); H.frames(2); vid.step(3);
+        const pixels = vid.rgba();
+        for (let i = 0; i < 4; i++) assert.strictEqual(pixels[(30 * vid.W + 30 + i * 40) * 4] > 127, i === step / 2 % 4, 'step ' + step + ' frame ' + i);
+      }
+    } finally { delete vid.ui().scrub; vid.ui().view = 0; V.setSong(start); H.U.paint = old; }
+  };
+
+  T['paint: protect colours during a stroke, clear, invert, undo and switch slots'] = () => {
+    const start = V.clone(M.song), old = V.clone(PT.ui());
+    try {
+      let slot = 7; while (slot >= 0 && vid.clips(M.song)[slot]) slot--;
+      assert(slot >= 0); open(slot);
+      C.exec('paint.tool', { key: 'DRAW' }); C.exec('paint.brush', { value: 0 }); C.exec('paint.mode', { value: 0 });
+      C.exec('paint.fg', { value: 2 }); C.exec('paint.bg', { value: 0 });
+      H.click(...at(32, 40)); H.frames(1);
+      const rgb = () => Array.from(V.paintShown().slice((40 * PT.W + 32) * 4, (40 * PT.W + 33) * 4));
+      const colour = rgb();
+      H.clickId('paint.protect'); H.frames(1);
+      assert.deepStrictEqual(PT.ui().stencil, [2]);
+      C.exec('paint.fg', { value: 6 }); H.down(...at(12, 40)); H.move(...at(56, 40)); H.frames(1);
+      assert.deepStrictEqual(rgb(), colour, 'protected in the preview');
+      H.up(...at(56, 40)); H.frames(1);
+      assert.deepStrictEqual([px(31, 40), px(32, 40), px(33, 40)], [6, 2, 6]);
+      H.clickId('paint.protect'); H.frames(1);
+      assert.deepStrictEqual(PT.ui().stencil, [2, 6]);
+      H.clickId('paint.invert'); H.frames(1);
+      C.exec('paint.fg', { value: 8 }); H.drag(...at(32, 25), ...at(32, 55)); H.frames(1);
+      assert.deepStrictEqual([px(32, 39), px(32, 40)], [0, 8]);
+      V.undo(); assert.strictEqual(px(32, 40), 2);
+      H.clickId('paint.free'); C.exec('paint.fg', { value: 2 }); H.frames(1); H.clickId('paint.protect');
+      C.exec('paint.clear'); assert.deepStrictEqual([px(31, 40), px(32, 40)], [0, 2]);
+      lints('protected colours');
+      C.exec('paint.slot', { value: (slot + 1) % 8 }); assert.deepStrictEqual(PT.ui().stencil, []);
+    } finally { V.setSong(start); U.paint = old; }
+  };
+
   T['paint: PAINT draws, empty and painted; a drag is one stroke and one undo step, a frame of a new picture; the other button draws in the background; FILL fills'] = async () => {
     const s0 = M.song; let free = 7; while (free >= 0 && vid.clips(s0)[free]) free--;
     assert(free >= 0, 'an empty slot'); open(free);

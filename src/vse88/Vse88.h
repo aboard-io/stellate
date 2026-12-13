@@ -79,6 +79,10 @@ Rgb15 blendPixel(Blend b, Rgb15 dst, Rgb15 src, int opacity);
 // (the order is the song's and the API's: new ones go at the end)
 enum class Gen : uint8_t { BARS, PLASMA, CYCLE, TUNNEL, STARS, NOISE, CUBE, WORDS, CLIP, GRID, SWOOP, GLOBE, FLARE, LASER, USER };
 constexpr int GENS = 15;  // (USER, 43.20: the channel's own program in the pixel microcode)
+inline uint32_t xorshift(uint32_t &s) {
+  s ^= s << 13; s ^= s >> 17; s ^= s << 5;
+  return s;
+}
 int sin8(int phase);  // an integer sine: phase 0..255 a turn, -127..127
 // USER's palette (43.20): 0 the seed's own (as PLASMA's), 1..8 the named; turned by the note's pitch class
 void userPalette(int which, uint32_t seed, int note, Frame &f);
@@ -111,6 +115,7 @@ uint8_t glyphRow(char c, int row);
 // ---- the wipe ROM (43.8): 32 greyscale ramps, 0..255 a pixel; a channel with a wipe shows where ramp < position ----
 constexpr int WIPES = 32;
 constexpr int WIPE_USER = -2;  // a channel's wipe: its own, in the pixel microcode (43.20)
+const PixProg *wipeProgram(int id);
 int wipeAt(int wipe, int x, int y);
 // ---- the wipe pattern generator (43.9): the classic 32, then families made by rule (shapes from the middle or a
 // corner, clocks, blinds, checkers, spirals, waves, matrices ...), hundreds in all; each a ramp 0..255 over the screen
@@ -213,6 +218,8 @@ struct Channel {
   int clip = 0;           // CLIP: the clip slot it plays
   int loopA = 0, loopB = 0;  // CLIP: the loop's frames (B 0: to the clip's end)
   bool pingpong = false;  // CLIP: back and forth (the stutter)
+  int clipBeats = 0;      // TIME: beats per loop, 0 follows the local frame clock
+  int songStep = -1;      // 256ths of a sixteenth, negative when free-running
   int clipStart = 0;      // CLIP: the frame period its last note started it
   int notes = 0;          // the notes started on it (CLIP's STEP, NOTES: a flipbook, a page a note)
   // the pixel microcode (43.20): its USER generator, a USER effect on whatever it draws, its USER wipe (wipe WIPE_USER)
@@ -247,6 +254,7 @@ constexpr int DVE_COST = 2;  // cycles a pixel of its box: the address traced (t
 
 // ---- the master (43.8): its effects over the mixed picture, and the title layer --------------------------------------
 struct Master {
+  int previewFrame = -1;  // ruler position for time-based sources, -1 runs the video clock
   int trails = 0;     // TRAILS (its reverb): how much of the last picture stays, 0..255 (0 off)
   int echo = 0;       // FRAME ECHO (its delay): the picture held every `echo` frame periods (0 off) ...
   int echoMix = 128;  // ... and mixed back by this, 0..255
@@ -293,6 +301,22 @@ int genCost(Gen g);      // cycles a pixel
 int blendCost(Blend b);  // cycles a pixel (palettes load in the vertical blank, free)
 
 // ---- the chip -----------------------------------------------------------------------------------------------------
+// Scratch for one scanline, shared by all channels and programs. Each write
+// gets its own slot so a reused register cannot overwrite a cached column.
+class PixRaster {
+  std::vector<int32_t> values;
+  PixInstr ops[PIX_MAX];
+  PixRange fit;
+  int end = 0, output = 0, mask = 0;
+ public:
+  void begin(const PixProg &p, const PixCtx &c);
+  void row(const PixCtx &c, int y);
+  int32_t at(int x) const {
+    int32_t v = values[size_t(output + (x & mask))];
+    return fit.lo > fit.hi ? v : fit.scale(v);
+  }
+};
+
 class Chip {
  public:
   explicit Chip(int fps = 30);
@@ -340,6 +364,7 @@ class Chip {
   Picture prev_;  // TRAILS: the picture before
   Picture held_;  // FRAME ECHO: the picture held
   Picture aaSrc_; // ANTIALIAS: the picture as mixed, read whole by the filter
+  PixRaster raster_;
   Frame fxSrc_;   // a USER effect's source (43.20): the frame as the channel's source drew it
   // each channel's wipe drawn once (the pattern generator computes it live; this is the emulator's copy)
   std::array<std::vector<uint8_t>, CHANNELS> ramp_;

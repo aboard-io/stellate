@@ -2,6 +2,7 @@
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
 #include "Chip.h"
+#include "TxProgram.h"
 #include "Eq.h"
 #include "Json.h"
 #include "Words.h" // (the words side: PhonemeStream.h, the stream to VOICE)
@@ -554,6 +555,7 @@ struct Scene { std::string id, name; int pats[numTracks]; int prog = -1; uint8_t
 // a section's TRANSITION (the transition track, 2026-12-12): the DSP-88 TRANSITION armed as the section starts, run
 // over its last bars into the next (as a pad pressed in it, quant END); tMode -1 none
 struct Section { int scene = 0, bars = 1, repeat = 1; int8_t pc[numTracks];
+    TxProgram transition;
     int tMode = -1, tLen = 2, tSlice = 0, tEdit = 0; float tMix = 100, tAmount = 50; uint32_t tSeed = 1;
     Section() { for (auto& p : pc) p = -1; } };
 struct ChordSeq { std::string id, name; std::vector<Chord> chords; std::vector<double> beats; double total = 0; Chord home; bool hasHome = false; };
@@ -802,6 +804,7 @@ struct Song {
 };
 
 // Reads a song (any version; versions 1 and 2 migrated to 3 first), filling in the defaults.
+TxProgram transitionFromJson(const Json& steps);
 Song songFromJson(const Json& j);
 // an edit to tracks' patches (or kits) alone: those tracks of s read again from the (version 3) document, as songFromJson
 // reads them. False when it cannot (an older song, a track's mode changed): read the whole song then

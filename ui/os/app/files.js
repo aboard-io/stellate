@@ -75,7 +75,7 @@ const INITS = () => {
     ['TABLES', 'pTable', 'No drawn wavetables', () => [O.set(['tables'], [])]],
   ];
 };
-const replace = (/** @type {string} */ label, /** @type {unknown} */ make) => ({ title: 'NEW SONG', text: (/** @type {CommandCtx} */ c) => 'Replace ' + c.s.name + ' with ' + label + '? Save first if you want to keep it.', ok: 'REPLACE' });
+const replace = (/** @type {string} */ label) => ({ title: 'NEW SONG', text: (/** @type {CommandCtx} */ c) => 'Replace ' + c.s.name + ' with ' + label + '? Save first if you want to keep it.', ok: 'REPLACE' });
 C.defs('files', [
   { id: 'song.init', args: {}, label: 'EMPTY SONG', short: 'EMPTY SONG', icon: 'newdoc', tip: 'Start an empty song at 120 BPM', confirm: replace('an empty song'), gen: () => ({}), run: () => { A.setSong(A.INIT.song()); Host.say('New song: ' + M.song.name); } },
   { id: 'disk.open', args: { file: 'str?', kind: 'str', name: 'str' }, label: 'OPEN A DISK', icon: 'open', tip: (c, a) => 'Open ' + a.name, when: (c, a) => !!a.name,
@@ -83,7 +83,7 @@ C.defs('files', [
     gen: (c, r) => { const it = diskItems().filter(d => d.kind !== 'new'); const x = it[rnd(r, it.length)]; return x ? { kind: x.kind, name: x.name, file: x.file } : null; },
     run: async (c, a) => {
       if (a.kind === 'demo') { const j = await L.fetchJSON('songs/' + a.file); if (!j) return Host.say("Couldn't load " + a.name); A.setSong(j); }
-      else { const b = await L.api('loadSong', a.name); if (!b) return Host.say("Couldn't read " + a.name); const s = await L.songFromPNG(P.fromB64(b)); if (!s) return Host.say(a.name + ' has no song in it'); Doc.load(s, { undoable: true, label: 'OPEN' }); }
+      else { const b = await L.api('loadSong', a.name).catch(() => null); if (!b) return Host.say("Couldn't read " + a.name); const s = await L.songFromPNG(P.fromB64(b)); if (!s) return Host.say(a.name + ' has no song in it'); Doc.load(s, { undoable: true, label: 'OPEN' }); }
       Host.say('Opened ' + M.song.name);
     } },
   { id: 'presets.kind', args: { v: 'int' }, label: 'PRESET KIND', short: (c, a) => KINDS[a.v][1], on: (c, a) => U.files.kind === KINDS[a.v][0], icon: (c, a) => KINDS[a.v][2], tip: (c, a) => 'Presets: ' + KINDS[a.v][1].toLowerCase(), gen: (c, r) => ({ v: rnd(r, KINDS.length) }), run: (c, a) => { U.files.kind = KINDS[a.v][0]; U.files.cat = 'ALL'; U.files.q = ''; U.files.feel = 'ALL'; U.files.sel = -1; } },

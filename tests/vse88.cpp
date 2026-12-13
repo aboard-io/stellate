@@ -75,6 +75,24 @@ static Channel plasma(uint32_t seed, Blend b) {
   return c;
 }
 
+static void paletteMix() {
+  // The low byte supplies green and blue. A second indexed channel adds red.
+  Chip c;
+  for (int i = 0; i < 2; ++i) {
+    auto &ch = c.ch[i];
+    ch.gen = Gen::CLIP, ch.clip = i, ch.fader = 255, ch.blend = Blend::ADD;
+    auto &clip = c.clips[i];
+    clip.frames.emplace_back(PIXELS, 0);
+    for (int k = 0; k < 256; ++k) clip.pal[k] = i ? (k & 15) << 8 : k;
+    for (int k = 0; k < 4096; ++k) clip.frames[0][k] = uint8_t(i ? k >> 8 : k & 255);
+  }
+  Picture out;
+  c.render(0, out);
+  int matches = 0;
+  for (int k = 0; k < 4096; ++k) matches += out.px[k] == widen(k);
+  CHECK(matches == 4096, "two indexed channels can show all 4096 source colours together: %d", matches);
+}
+
 static void keyOver() {
   // BARS keyed over a PLASMA: where a bars row is colour 0 the plasma shows through untouched.
   Chip a, b;
@@ -285,11 +303,12 @@ static void determinism() {
   CHECK(api == API_GOLDEN, "the API scenario's checksum: %08x", api);
   uint32_t two = secondRun();
   CHECK(two == secondRun(), "the second pass, the same each time");
-  const uint32_t SECOND_GOLDEN = 0xc87e2f50u;  // also in tests/vse88.test.mjs
+  // Both title scenarios include small letters filtered over the full source pixel footprint.
+  const uint32_t SECOND_GOLDEN = 0xbae1510fu;  // also in tests/vse88.test.mjs
   CHECK(two == SECOND_GOLDEN, "the second pass's golden: %08x", two);
   uint32_t three = broadcastRun();
   CHECK(three == broadcastRun(), "the broadcast look, the same each time");
-  const uint32_t BROADCAST_GOLDEN = 0x1766ef41u;  // also in tests/vse88.test.mjs
+  const uint32_t BROADCAST_GOLDEN = 0xb64c8b37u;  // also in tests/vse88.test.mjs
   CHECK(three == BROADCAST_GOLDEN, "the broadcast look's golden: %08x", three);
   uint32_t paint = paintRun();
   CHECK(paint == paintRun(), "the cycling and the DVE, the same each time");
@@ -342,6 +361,55 @@ static void generators() {
 }
 
 static void wipes() {
+  // FNV-1a of each complete ramp before the classic patterns moved to SPL.
+  constexpr uint32_t golden[2][WIPES] = {
+    {0xe474a9c5u, 0x50f775c5u, 0x930d5385u, 0x47320d85u, 0x98ac99c0u, 0xd3517b40u, 0x693371fau, 0x8a4d363eu,
+     0x9d4f9e95u, 0x7abcda81u, 0x0441bfd2u, 0x7c527b33u, 0x357000cfu, 0xf771dfc5u, 0x81b88485u, 0x0fd39215u,
+     0x03f05445u, 0x9a307a45u, 0x68600305u, 0xa7b79f85u, 0xd3593aa0u, 0x174e79c5u, 0x03d01e3du, 0x44e42b5au,
+     0x2234d3a5u, 0xaf4a7fe3u, 0x0ffd74f1u, 0x1e53170du, 0x2de1e0c5u, 0x3762dae5u, 0xb31d1285u, 0x485511c5u},
+    {0x867c25c5u, 0xc612d9c5u, 0x6ed94645u, 0xbb244245u, 0x3ae88b44u, 0xecd72044u, 0x2e663c9au, 0xf43b9af6u,
+     0x12cf1eecu, 0xf023d01cu, 0x1722defeu, 0x6c5e7edfu, 0xea378733u, 0xd012b4c5u, 0x41580d45u, 0x2d3db1eeu,
+     0x5e0a5345u, 0x47b9e445u, 0xe689c045u, 0x37acdf45u, 0xf9062143u, 0x1c271245u, 0xad031b45u, 0xdbe228bau,
+     0x7f0d8febu, 0xb92eb75bu, 0x12f8f754u, 0x9eb0ca3du, 0x9a39aae5u, 0x43179eb5u, 0xadca0a45u, 0x98906dc5u}
+  };
+  PixRaster raster;
+  PixCtx context;
+  for (int wide : {1, 0}) {
+    setWide(wide);
+    for (int i = 0; i < WIPES; ++i) {
+      const auto &program = *wipeProgram(i);
+      CHECK(!*pixVerify(program), "valid classic wipe %d", i);
+      raster.begin(program, context);
+      uint32_t hash = 2166136261u;
+      for (int y = 0; y < H; ++y) {
+        raster.row(context, y);
+        for (int x = 0; x < W; ++x)
+          hash = (hash ^ uint32_t(std::clamp(raster.at(x), 0, 255))) * 16777619u;
+      }
+      CHECK(hash == golden[wide][i], "classic wipe %d at width %d", i, W);
+    }
+  }
+  // All remaining shapes, hashed in saved cue order from the old renderer.
+  constexpr uint32_t families[] = {0x0e86d436u, 0x0b6a62aeu};
+  CHECK(wipeCount() == 372 && wipeFamilies() == 17, "the complete wipe ROM");
+  for (int wide : {1,0}) {
+    setWide(wide);
+    uint32_t hash = 2166136261u;
+    for (int id = WIPES; id < wipeCount(); ++id) {
+      const auto *program = wipeProgram(id);
+      CHECK(program && !*pixVerify(*program), "valid family wipe %d", id);
+      if (!program || *pixVerify(*program)) continue;
+      raster.begin(*program,context);
+      for (int y = 0; y < H; ++y) {
+        raster.row(context,y);
+        for (int x = 0; x < W; ++x)
+          hash = (hash ^ uint32_t(std::clamp(raster.at(x),0,255))) * 16777619u;
+      }
+    }
+    CHECK(hash == families[wide], "wipe family pixels at width %d", W);
+    // FIT needs a separate measurement for each display size.
+    CHECK(wipeRamp(56,W-1,H-1) >= 250 && wipeRamp(56,W-1,H-1) <= 255, "iris at width %d", W);
+  }
   for (int w = 0; w < WIPES; ++w) {
     int lo = 255, hi = 0;
     for (int y = 0; y < H; y += 3)
@@ -584,6 +652,15 @@ static void clips() {
   auto at = [&](int t) { Picture p; c.render(t, p); return p.px[0]; };
   const Rgb15 R = widen(0xF00), G = widen(0x0F0), B = widen(0x00F), Wt = widen(0xFFF);
   CHECK(at(0) == R && at(1) == G && at(3) == Wt && at(4) == R && at(5) == G, "a clip loops whole, a frame a period");
+  auto beatAt = [&](int pos) { c.ch[0].songStep = pos; return at(17); };
+  c.ch[0].clipBeats = 1;
+  CHECK(beatAt(0) == R && beatAt(255) == R && beatAt(256) == G && beatAt(1023) == Wt && beatAt(1024) == R, "one beat loop");
+  CHECK(beatAt(512) == B && beatAt(128) == R && beatAt(512) == B, "scrub independently of the frame clock");
+  c.ch[0].clipBeats = 4;
+  c.ch[0].loopA = 1, c.ch[0].loopB = 3, c.ch[0].pingpong = true;
+  CHECK(beatAt(0) == G && beatAt(1024) == B && beatAt(2048) == B && beatAt(3072) == G, "loop region and return in four beats");
+  c.ch[0].pingpong = false;
+  c.ch[0].clipBeats = 0, c.ch[0].songStep = -1;
   c.ch[0].loopA = 1, c.ch[0].loopB = 3;
   CHECK(at(2) == B && at(3) == G && at(4) == B && at(5) == G, "through, then its loop 1..3");
   c.ch[0].pingpong = true;
@@ -858,6 +935,44 @@ static int32_t pixOne(std::vector<std::vector<int>> code, int x = 0, int y = 0) 
   return pixRun(*p, c, x, y);
 }
 static void pixel() {
+  {
+    const auto black = pix(0, 16 + 8, {{PX_CONST, 0}});
+    CHECK(black && black->black && black->pal == 8, "source reserves black with Earth palette");
+    CHECK(!pix(0, 16 + 9, {{PX_CONST, 0}}), "reject unknown palette with reserved black");
+    CHECK(!pix(1, 16, {{PX_CONST, 0}}) && !pix(2, 16, {{PX_CONST, 0}}), "effects and wipes cannot change colour zero");
+  }
+  // Verify the scheduled path against independent, scalar register execution.
+  // Reassign X to Y, use a varying SEL condition, and read a frozen frame.
+  {
+    PixRaster raster;
+    Frame src;
+    for (size_t i = 0; i < src.px.size(); ++i) src.px[i] = uint8_t(i * 7 + i / 23);
+    PixCtx ctx; ctx.src = &src;
+    auto checkFrame = [&](const std::shared_ptr<const PixProg> &p) {
+      if (!p) return false;
+      raster.begin(*p, ctx);
+      for (int y = 0; y < H; ++y) {
+        raster.row(ctx, y);
+        for (int x = 0; x < W; ++x) if (raster.at(x) != pixRun(*p, ctx, x, y)) return false;
+      }
+      return true;
+    };
+    for (bool wide : {false, true}) {
+      setWide(wide);
+      ctx.t = wide ? 103 : 17;
+      CHECK(checkFrame(pix(1, 0, {{PX_IN, 1, 0, 0, I_X}, {PX_IN, 2, 0, 0, I_T}, {PX_ADD, 2, 2, 1},
+        {PX_IN, 1, 0, 0, I_Y}, {PX_LT, 3, 1, 2}, {PX_SEL, 3, 2, 1, 3}, {PX_BOX2, 0, 3, 1}})), "raster BOX2 and SEL");
+      CHECK(checkFrame(pix(1, 0, {{PX_IN, 1, 0, 0, I_Y}, {PX_READ, 0, 4, 1}})), "row output and unwritten input");
+      CHECK(checkFrame(pix(0, 0, {{PX_IN, 0, 0, 0, I_X}, {PX_IN, 2, 0, 0, I_Y}, {PX_SIN, 0, 0, 2}})), "column output");
+      CHECK(checkFrame(pix(2, 0, {{PX_WIPE, 0, 0, 0, 2}})), "ROM wipe depends on both axes");
+      CHECK(checkFrame(pix(0, 0, std::vector<std::vector<int>>(64, {PX_IN, 0, 0, 0, I_T}))), "last slot, uniform output");
+    }
+    setWide(false);
+  }
+  CHECK(pixOne({{PX_CONST, 1, 0, 0, 256}, {PX_ROLL, 0, 1, 0, 1}}) == 33, "first seeded draw");
+  CHECK(!pix(2, 0, {{PX_ROLL, 0, 1, 0, 1}}) && !pix(0, 0, {{PX_ROLL, 0, 1, 0, 9}}), "ROLL needs a channel and a valid draw");
+  CHECK(pixOne({{PX_CONST, 1, 0, 0, 2147483647}, {PX_AVG, 0, 1, 1}}) == 2147483647, "AVG does not overflow");
+  CHECK(pixOne({{PX_CONST, 1, 0, 0, -5}, {PX_AVG, 0, 1, 0}}) == -2, "AVG rounds toward zero");
   // arithmetic: wrapping, no trap, floored MOD
   CHECK(pixOne({{PX_CONST, 1, 0, 0, 7}, {PX_CONST, 2, 0, 0, 0}, {PX_DIV, 0, 1, 2}}) == 0, "a division by zero is 0");
   CHECK(pixOne({{PX_CONST, 1, 0, 0, -7}, {PX_CONST, 2, 0, 0, 3}, {PX_MOD, 0, 1, 2}}) == 2, "MOD -7 3 is 2");
@@ -885,7 +1000,38 @@ static void pixel() {
   for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) same &= c.ch[0].frame.px[size_t(y * W + x)] == uint8_t((x ^ y) & 255);
   CHECK(same, "USER draws its program");
   c.ch[0].pixGen = pix(0, 0, std::vector<std::vector<int>>(9, std::vector<int>{PX_CONST, 0}));
-  CHECK(c.frameCost() == plain + uint32_t(PIXELS) * 2, "priced: four instructions a cycle (%u, %u)", c.frameCost(), plain);
+  CHECK(c.frameCost() == plain, "nine frame constants share setup");
+  c.ch[0].pixGen = pix(0, 0, {{PX_IN, 1, 0, 0, I_X}, {PX_IN, 2, 0, 0, I_Y}, {PX_ADD, 0, 1, 2},
+    {PX_ABS, 0, 0}, {PX_SIN, 0, 0}, {PX_ADD, 0, 0, 1}});
+  CHECK(c.frameCost() == plain + uint32_t(PIXELS), "four pixel instructions plus setup take two cycles");
+  // BOX2 is a final read. The four palette indices stay separate until mixing.
+  CHECK(!pix(0, 0, {{PX_BOX2, 0}}) && !pix(2, 0, {{PX_BOX2, 0}}), "BOX2 only in FX");
+  CHECK(!pix(1, 0, {{PX_BOX2, 1}}) && !pix(1, 0, {{PX_BOX2, 0}, {PX_CONST, 0}}), "BOX2 writes the output");
+  {
+    Chip mix;
+    auto &front = mix.ch[0];
+    front.gen = Gen::CLIP; front.clip = 0; front.fader = 255; front.blend = Blend::KEY;
+    front.pixFx = pix(1, 0, {{PX_IN, 1, 0, 0, I_X}, {PX_IN, 2, 0, 0, I_Y}, {PX_BOX2, 0, 1, 2}});
+    CHECK(front.pixFx && pixCost(*front.pixFx) == 2, "four reads and two inputs");
+    auto &clip = mix.clips[0];
+    clip.frames.emplace_back(PIXELS, 0);
+    clip.pal[0] = 0x0f0; clip.pal[247] = 0xf00; clip.pal[15] = 0x00f;
+    clip.frames[0][W + 1] = 247;
+    clip.frames[0][4] = clip.frames[0][5] = 247;
+    clip.frames[0][W + 4] = clip.frames[0][W + 5] = 15;
+    auto &back = mix.ch[1];
+    back.gen = Gen::CLIP; back.clip = 1; back.fader = 255; back.blend = Blend::ADD;
+    mix.clips[1].frames.emplace_back(PIXELS, 1);
+    mix.clips[1].pal[1] = 0x00f;
+    Picture picture;
+    mix.render(0, picture);
+    CHECK(picture.px[0] == blendPixel(Blend::KEY, widen(0x00f), widen(0xf00), 64), "quarter coverage over blue");
+    CHECK(picture.px[2] == widen(0x00f), "empty sample retains the layer beneath");
+    CHECK(picture.px[4] == rgb15(16, 0, 16), "average colours, never indices");
+    back.fader = 0; front.blend = Blend::ADD;
+    mix.render(0, picture);
+    CHECK(picture.px[0] == rgb15(8, 23, 0), "opaque palette zero counts in the average");
+  }
   // a USER effect: the clip's MIRROR (left to right) written in it, pixel for pixel
   auto mirror = pix(1, 0, {{PX_IN, 1, 0, 0, I_X}, {PX_IN, 2, 0, 0, I_W}, {PX_CONST, 3, 0, 0, 1}, {PX_SHR, 4, 2, 0, 1}, {PX_LT, 5, 1, 4}, {PX_SUB, 6, 2, 1},
                         {PX_SUB, 6, 6, 3}, {PX_SEL, 7, 1, 6, 5}, {PX_IN, 8, 0, 0, I_Y}, {PX_READ, 0, 7, 8}});
@@ -988,6 +1134,7 @@ static void order() {
 int main() {
   blends();
   envelope();
+  paletteMix();
   keyOver();
   budget();
   pitch();

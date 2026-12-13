@@ -86,7 +86,7 @@ void Engine::runCommand(const Command& c) {
     }
     case Command::RemixStop: remixStop(c.a != 0); break;
     case Command::ClearLive: clearLive(); break;
-    case Command::Locate: locate(c.a); break;
+    case Command::Locate: queuedPreview = c.preview; locate(c.a); break;
     case Command::LoopScene: if (c.a >= 0) launchScene(c.a); else loopScene(c.b != 0); break;
     case Command::MotionBegin:
         if (c.a >= 0 && c.a < numPerformTargets) { Motion& m = motions[c.a]; m.on = false; m.ready = false; m.n = std::clamp(c.c, 0, 64); m.play = std::clamp(c.b, 0, 2); }
@@ -501,6 +501,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             }
         }
     }
+    const float release = s88m::pow(0.85f, float(n) / 2048);
     // (a VOCODER's modulator is in keyBuf too: Engine::deskMasks counts it, and the desk's keys were taken above)
     for (int t = 0; t < S.nTracks; ++t) {
         const double tq = profNowMs(); // (MEMORY's CPU: the track's pads, inserts and EQ)
@@ -538,6 +539,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             uint64_t best = 0;
             for (int i = 0; i < numVoices; ++i) { const Voice& v = voices[size_t(t * numVoices + i)]; if (v.age > best) { best = v.age; tctx.note = v.note; } }
         }
+        unsigned metered = 0;
         int late = pdc.padLat[t]; // (PDC: how late the insert's input is, for its KEY)
         for (int k = 0; k < tr.nInserts; ++k) // up to three inserts in series; each its own dice (the first's as when there was one)
             if (tr.inserts[size_t(k)].on && dspFits[t][k] && !(insHush[t] && tr.inserts[size_t(k)].type == INS_USER)) {
@@ -547,18 +549,36 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const int kd = pdc.comp ? late : 0;
                 late += insertLatency(own, S, sr);
                 { int kt, kp; tctx.side = (own.type == INS_VOCODER || own.type == INS_USER) && keyTap(own, kt, kp) && kt != t ? keyLate(keyTapBuf(kt, kp), kl, kd, 1) : nullptr; } // (a VOCODER's modulator, a USER program's second input: its tap)
-                if (!tr.genT) { inserts[t][k].process(own, aL[t], aR[t], n, clk, dice, &tctx, keyOf(own, aL[t], aR[t], kl, kd)); continue; }
+                const auto peak = [&]() {
+                    float level = 0;
+                    for (int i = 0; i < n; ++i)
+                        level = std::max(level, std::max(std::abs(aL[t][i]), std::abs(aR[t][i])));
+                    return level;
+                };
+                const auto run = [&](const InsertSlot& slot) {
+                    const bool meter = slot.type == INS_USER && slot.prog >= 0;
+                    const float input = meter ? peak() : 0.f;
+                    inserts[t][k].process(slot, aL[t], aR[t], n, clk, dice, &tctx, keyOf(slot, aL[t], aR[t], kl, kd));
+                    if (!meter) return;
+                    auto& level = st.mix.userLevels[t][k];
+                    const float hold = level.prog == slot.prog ? release : 0.f;
+                    level = {slot.prog, std::max(input, level.input * hold), std::max(peak(), level.output * hold)};
+                    metered |= 1u << k;
+                };
+                if (!tr.genT) { run(own); continue; }
                 InsertSlot is = own; // moved: its four parameters (INSERT n P1..P4), its mix, its key's high-pass
                 for (int q = 0; q < 4; ++q) is.p[q] = tmove(t, dIns + k * 5 + q, is.p[q]);
                 if (own.type == INS_USER) for (int q = 4; q < 16; ++q) is.p[q] = tmove(t, dInsHi + k * 12 + q - 4, is.p[q]);
                 is.mix = tmove(t, dIns + k * 5 + 4, is.mix);
                 is.keyHp = tmove(t, dKeyHp + k, is.keyHp);
-                inserts[t][k].process(is, aL[t], aR[t], n, clk, dice, &tctx, keyOf(is, aL[t], aR[t], kl, kd));
+                run(is);
             }
         {
             float gr = 0;
             for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].on) gr = std::max(gr, inserts[t][k].reduction());
             st.mix.dynGr[t] = gr;
+            for (int k = 0; k < maxInserts; ++k)
+                if (!(metered & (1u << k))) st.mix.userLevels[t][k] = {};
         }
         { // the strip EQ (14.1): a lane writes a value (0..127), a perform move of the track's own shifts it from there
             EqSettings e = tr.eq;
@@ -754,14 +774,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (sec != autoTxSec) {
             autoTxSec = sec;
             const Section* se = sec >= 0 && sec < int(S.sections.size()) ? &S.sections[size_t(sec)] : nullptr;
-            if (se != nullptr && se->tMode >= 0 && remixer.status().state == 0) {
+            const bool preview = arrivingPreview.count != 0;
+            if (se != nullptr && (preview || se->tMode >= 0) && remixer.status().state == 0) {
                 RemixOpts o;
-                o.mode = se->tMode; o.length = se->tLen; o.quant = RQ_END; o.mix = se->tMix / 100; o.slice = se->tSlice; o.edit = se->tEdit;
-                o.amount = se->tAmount / 100; o.seed = se->tSeed; o.endAt16 = sceneEnd16();
+                o.preview = preview;
+                o.program = preview ? arrivingPreview : se->transition; o.mode = std::max(0, se->tMode); o.length = se->tLen; o.quant = RQ_END; o.mix = se->tMix / 100; o.slice = se->tSlice; o.edit = se->tEdit;
+                o.amount = se->tAmount / 100; o.seed = preview && se->tMode < 0 ? uint32_t(sec + 1) : se->tSeed; o.endAt16 = sceneEnd16();
                 remixer.trigger(o);
             }
         }
     } else autoTxSec = -1;
+    arrivingPreview = {};
     if (rsrc < 0 || rsrc >= S.nTracks) remixer.process(mainL, mainR, n, clk); // ---- DSP-88 REMIX hook: on the master
     st.remix = remixer.status();
     st.stutter = remixer.active();
@@ -913,6 +936,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         bpm = std::fabs(bpmGoal - bpm) <= step ? bpmGoal : bpm + (bpmGoal > bpm ? step : -step);
     }
     if (follow_) {
+        queuedPreview = arrivingPreview = {};
         if (!playing) { playing = true; pos16 = host.pos16; relocate(pos16); }
         else if (!hostWasPlaying || std::fabs(host.pos16 - expectedPos) > 0.05) { pos16 = host.pos16; relocate(pos16); } // a loop or a jump
         else pos16 = host.pos16;
@@ -1109,6 +1133,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     for (int t = 0; t < numTracks; ++t) { // (section 35: the pad strips' and the groups' meters)
         for (int p = 0; p < 8; ++p) { st.mix.padPeak[t][p] = (padSplit[t] >> p) & 1 ? std::max(st.mix.padPeak[t][p] * decay, padPeaks[t][p]) : 0.f; padPeaks[t][p] = 0; }
         if (t >= S.nTracks) st.mix.dynGr[t] = 0;
+        if (notesOnly || t >= S.nTracks) for (auto& level : st.mix.userLevels[t]) level = {};
     }
     for (int g = 0; g < numGroups; ++g) { st.mix.groupPeak[g] = g < S.nGroups ? std::max(st.mix.groupPeak[g] * decay, groupPeaks[g]) : 0.f; groupPeaks[g] = 0; }
     for (int t = 0; t < numTracks; ++t) {

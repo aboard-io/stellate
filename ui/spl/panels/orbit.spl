@@ -1,0 +1,36 @@
+# Pass pitches around a circle. Leave the rhythm where it is.
+# @icon loop
+# @pitched
+use "panels"
+let title = "Pitch orbit"
+let gate = steps("gate", "Include these steps", [1, 0, 1, 1, 0, 1, 0, 1])
+let turn = slider("turn", "Rotation", -8, 8, 1)
+let notes = here.notes
+let ring = []
+for i in here.order
+  let note = notes[i]
+  if gate.value[note.s % len(gate.value)] == 1
+    push(ring, i)
+  end
+end
+
+let changes = []
+let size = len(ring)
+for slot in ring as j
+  let from = (j - turn.value % size + size) % size
+  push(changes, {i: slot, n: notes[ring[from]].n})
+end
+
+let other = []
+for bit in gate.value
+  push(other, 1 - bit)
+end
+let panel = [caption("Tap steps to join the circle."), gate]
+push(panel, presetbutton("gate", "Swap inside and outside", other))
+push(panel, turn)
+push(panel, roll("Pitches before and after"))
+push(panel, button("before", "Original"))
+push(panel, button("after", "Hear the rotation"))
+push(panel, button("stop", "Stop"))
+push(panel, button("apply", "Keep the rotation"))
+push(panel, loopbutton("Alternate original and orbit", 1, [{rep: 1, changes: changes}]))

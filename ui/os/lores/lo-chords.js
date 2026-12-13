@@ -52,7 +52,7 @@ function chord(r, p) {
   const A = { p: pi, i }, n = pr.chords.length;
   const rows = /** @type {LoRow[]} */ ([
     { row: [B('chord.select', { p: pi, i: i - 1 }, '', 'left', { w: 30 }), { draw: (x, y, w, h) => { G.fill(x, y, w, h, 'amber'); G.frame(x, y, w, h, 'black'); K.elide('lo.ch.nm', x + 6, y + h / 2, w - 12, (i + 1) + '/' + n + ' ' + H.name(ch, s), 'ink', 'small'); } },
-      B('chord.select', { p: pi, i: i + 1 }, '', 'right', { w: 30 }), B('chord.close', {}, '', 'del', { w: 30 })] },
+      B('chord.select', { p: pi, i: i + 1 }, '', 'right', { w: 30 }), B('chord.close', {}, '', 'windowClose', { w: 30 })] },
     { row: [{ pick: 'chord.deg', args: A, label: 'DEGREE' }, { pick: 'chord.root', args: A, label: 'ROOT' }] },
     { row: [{ pick: 'chord.q', args: A, label: 'QUALITY' }, { pick: 'chord.inv', args: A, label: 'LOWEST' }] },
     { row: [{ pick: 'chord.bass', args: A, label: 'BASS' }, B('chord.bass', Object.assign({ value: -1 }, A), 'NO BASS', null)] },

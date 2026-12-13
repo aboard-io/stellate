@@ -1,4 +1,3 @@
-spl 2
 # PUNJABI POP, of the REGGAETON family: 100 BPM, straight, 4/4, in D MIX.
 # Run from an empty machine: node tools/genres.js punjabi-pop
 use "genres"

@@ -274,6 +274,264 @@ module.exports = (H, assert) => {
       assert(/NO NAME WOBBLE/.test(M.song.micro[k].error || ''), 'a name it does not know: the design does not compile, and says why: ' + M.song.micro[k].error);
     } finally { Doc.load(start); H.frames(1); }
   };
+  T['design: text fields treat edits as data and reject invalid defaults and presets'] = async () => {
+    const saved={...U.spl}, song=M.song;
+    const run=async src=>{ U.spl.src=src; return A.splRun(src); };
+    try {
+      H.page('notes');
+      const src='use "panels"\nlet title="Labels"\nlet tag=field("tag","Label",16,"First")\nlet panel=[tag,caption(tag.value),presetbutton("tag","Reset","First")]';
+      assert((await run(src)).ok); lints('a panel text field');
+      H.clickId('sp.panel.0'); H.key('a',{metaKey:true}); H.type('say "hello"'); H.key('Enter');
+      assert(await H.until(()=>A.scriptPanel()?.widgets[1].label==='say "hello"'));
+      await C.exec('spl.action',{action:'preset',row:2});
+      assert.strictEqual(A.scriptPanel().widgets[1].label,'First');
+      for (const bad of [src.replace('16,','25,'),src.replace('16,','2,'),src.replace('"Reset","First"','"Reset",0')]) {
+        const r=await run(bad); assert(!r.ok && /field limit|preset key/.test(r.error),r.error);
+      }
+      assert.strictEqual(M.song,song);
+    } finally { K.cancelEdit(); A.closePanel(); Object.assign(U.spl,saved); }
+  };
+  T['design: SPL choices provide names, validate labels and follow a preset without editing the pattern'] = async () => {
+    const saved={...U.spl}, song=M.song;
+    try {
+      H.page('notes');
+      const src='use "panels"\nlet title = "Compare"\nlet mode = choice("mode","Display",["First","Second"],0)\nlet panel = [mode,caption(mode.selected),presetbutton("mode","Other",1)]';
+      U.spl.src=src;
+      const r=await A.splRun(src); assert(r.ok,r.error); lints('a named choice');
+      assert.strictEqual(A.scriptPanel().widgets[1].label,'First');
+      await C.exec('spl.action',{action:'preset',row:2});
+      assert.strictEqual(A.scriptPanel().widgets[1].label,'Second');
+      await C.exec('spl.control',{key:'mode',value:0});
+      assert.strictEqual(A.scriptPanel().widgets[1].label,'First');
+      for (const names of ['["A","a"]','["A"," "]','["only"]','["A",3]']) {
+        U.spl.src=src.replace('["First","Second"]',names); const bad=await A.splRun(U.spl.src);
+        assert(!bad.ok && /distinct names/.test(bad.error),bad.error); assert(!A.scriptPanel());
+      }
+      assert.strictEqual(M.song,song);
+    } finally { A.closePanel(); Object.assign(U.spl,saved); }
+  };
+  T['design: SPL panels preview an authored subset and apply one undoable edit'] = async () => {
+    const start = V.clone(M.song), original = { ...U.spl }, oldTrack = U.track, hear = A.hearPattern;
+    try {
+      H.page('design');
+      U.track = M.song.tracks.findIndex(t => t.mode !== 3);
+      const track = M.song.tracks[U.track], p = track.cur || 0;
+      track.patterns[p].notes = [{s:3,n:67,v:88},{s:0,n:60,l:2},{s:1,n:61},{s:2,n:64}];
+      Doc.load(V.clone(M.song));
+      const before = json(track.patterns[p].notes), count = Doc.history.length;
+      await A.splOpen('orbit'); await C.exec('spl.run', {}); lints('orbit');
+      assert(A.scriptPanel(), U.spl.err);
+      assert.deepStrictEqual(A.scriptPanel().preview.map(n => n.n), [64,67,61,60]);
+      assert(H.hit('sp.panel.1.0') && H.hit('sp.panel.3'), 'steps and slider');
+      await C.exec('spl.action', { action: 'preset', row: 2 });
+      assert.deepStrictEqual(A.scriptPanel().widgets[1].value, [0,1,0,0,1,0,1,0]);
+      await C.exec('spl.control', { key: 'gate', value: 3 });
+      await C.exec('spl.control', { key: 'turn', value: -1 });
+      let heard;
+      A.hearPattern = (t, pat) => { heard = pat.notes.map(n => n.n); };
+      await C.exec('spl.action', { action: 'after' });
+      assert.deepStrictEqual(heard, [61,60,67,64]);
+      assert.strictEqual(json(M.song.tracks[U.track].patterns[p].notes), before);
+      assert.strictEqual(Doc.history.length, count, 'preview ' + Doc.history.map(h=>h.label));
+      await C.exec('spl.action', { action: 'apply' });
+      const notes = () => M.song.tracks[U.track].patterns[p].notes;
+      assert.strictEqual(Doc.history.length, count + 1, 'apply ' + Doc.history.map(h=>h.label));
+      assert.deepStrictEqual(notes().map(n => n.n), heard);
+      assert.strictEqual(notes()[0].v, 88);
+      Doc.undo(); assert.strictEqual(json(notes()), before);
+      H.page('notes'); C.exec('sel.set', { idxs: [0,1] });
+      await C.exec('spl.panel', {}); lints('Orbit on Notes');
+      assert(H.hit('pat.spl') && H.hit('sp.panel.1.0'));
+      assert.deepStrictEqual(A.scriptPanel().preview.map(n => n.n), [60,67,61,64]);
+      C.exec('sel.none', {});
+      assert(!A.scriptPanel(), 'changing selection invalidates the panel');
+      H.page('design');
+      await A.splOpen('fold'); await C.exec('spl.run', {}); lints('fold');
+      await C.exec('spl.control', { key: 'axis', value: 96 });
+      assert(!C.when('spl.action', {action:'apply'}), 'SPL hid Apply');
+      const src = U.spl.src;
+      for (const line of ['song.bpm value=42', 'changes = [{i: 0, n: 128}]', 'changes = [{i: 0, s: here.length}]', 'changes = [{i: 0, w: 1}]']) {
+        C.exec('spl.text', { value: src + '\n' + line });
+        const bpm = M.song.bpm;
+        assert(!(await A.splRun(U.spl.src)).ok && !A.scriptPanel() && M.song.bpm === bpm, line);
+      }
+      await A.splOpen('orbit'); await C.exec('spl.run', {});
+      C.exec('note.add', { notes: [{s:4,n:72}] });
+      assert(!A.scriptPanel() && !C.when('spl.action', {action:'apply'}), 'discard stale changes');
+    } finally { A.hearPattern = hear; A.closePanel(); Object.assign(U.spl, original); U.track = oldTrack; Doc.load(start); H.frames(1); }
+  };
+
+  T['design: SPL revisions preserve notes newly enclosed by a wider cycle and respect neighboring SUBs'] = async () => {
+    const E = window.S88Edits;
+    const a = M.note({s:2,n:60}), extra = M.note({s:4,n:63,v:78}), outside = M.note({s:9,n:74});
+    const pat = {len:16, notes:[a,extra,outside], subs:[{s:2,len:2,lo:60,hi:61,sel:0,vars:[
+      {rep:1,notes:[]},{rep:3,notes:[{s:1,n:1,v:66,w:'la'}]},{rep:1,notes:[]}
+    ]}]};
+    const passes = [{rep:1,notes:pat.notes},{rep:1,notes:[{...a,s:5,n:64},extra,outside]}];
+    const before = json(pat), proposed = E.makeCycle(pat,passes,0);
+    assert.deepStrictEqual(E.subRect(proposed),{s:2,len:4,lo:60,hi:64});
+    const saved = E.expandCycle(pat,0,proposed);
+    const play = v => E.variantNotes({...pat,subs:[saved]},0,v).map(n=>[n.s,n.n,n.v,n.w]);
+    assert.deepStrictEqual(play(1),[[3,61,66,'la'],[4,63,78,undefined]]);
+    assert.deepStrictEqual(play(2),[[4,63,78,undefined]]);
+    assert.strictEqual(json(pat),before);
+    const neighbor = {s:5,len:1,lo:63,hi:64,vars:[{rep:1,notes:[]}]};
+    assert.match(E.makeCycle({...pat,subs:pat.subs.concat(neighbor)},passes,0),/overlap/);
+  };
+
+  T['design: SPL cycles keep the original, play each variation, save the source and undo together'] = async () => {
+    const start = V.clone(M.song), original = { ...U.spl }, oldTrack = U.track, hear = A.hearPattern, E = window.S88Edits;
+    try {
+      H.page('notes');
+      const t = U.track = M.song.tracks.findIndex(tr => tr.mode === 3);
+      const tr = M.song.tracks[t], p = tr.cur || 0, pat = () => M.song.tracks[t].patterns[p];
+      pat().len = 16; pat().subs = [];
+      pat().notes = [{s:15,n:2,v:84,l:1,o:5},{s:7,n:2,v:60,l:1},{s:3,n:0,l:1}].map(n => M.note(n));
+      Doc.load(V.clone(M.song)); C.exec('sel.set', { idxs: [0] });
+      C.exec('spl.text', {value:''}); H.frames(2);
+      H.click(...H.center(H.hit('pat.spl')));
+      assert(K.menu && K.menu.opts.some(o => o.args?.name === 'drift'));
+      K.menu = null;
+      await C.exec('spl.tool', { name:'drift' });
+      assert(A.scriptPanel(), U.spl.err); lints('Drift');
+      await C.exec('spl.control', {key:'hold',value:2});
+      await C.exec('spl.control', {key:'stride',value: -1});
+      await C.exec('spl.control', {key:'stride',value:1});
+      const before = json(pat()), count = Doc.history.length;
+      const cycle = A.scriptPanel().cycle;
+      assert.deepStrictEqual([cycle.s,cycle.len,cycle.lo,cycle.hi], [0,16,2,2]);
+      assert.deepStrictEqual(cycle.vars.map(v => v.rep), [2,2,2,2]);
+      let heard;
+      A.hearPattern = (_, q) => { heard = q; };
+      await C.exec('spl.action', {action:'sequence'});
+      assert.strictEqual(heard.len, 128);
+      assert.deepStrictEqual(heard.notes.filter(n => n.v === 84).map(n => n.s), [15,31,32,48,65,81,98,114]);
+      assert.strictEqual(heard.notes.filter(n => n.v === 60).length, 8, 'stationary note within the rectangle');
+      assert.strictEqual(heard.notes.filter(n => n.n === 0).length, 8, 'stationary note outside the rectangle');
+      assert.strictEqual(json(pat()), before);
+      await C.exec('spl.action', {action:'loop'});
+      assert.strictEqual(Doc.history.length, count + 1);
+      assert.deepStrictEqual(S.validate(M.song), []);
+      lints('saved cycle'); assert(H.hit('sub.source'));
+      const saved = json(M.song);
+      Doc.undo(); assert.strictEqual(json(pat()),before);
+      Doc.load(S.migrate(JSON.parse(saved)));
+      const u = pat().subs[0];
+      assert.deepStrictEqual([0,1,2,3,4,5,6,7,8].map(i => E.variantAt(u,i)), [0,0,1,1,2,2,3,3,0]);
+      assert.deepStrictEqual(E.variantNotes(pat(),0,3).map(n => [n.s,n.n,n.v,n.o]), [[2,2,84,5],[7,2,60,0]]);
+      const src = U.spl.src;
+      C.exec('sub.show',{k:0,v:1});
+      await C.exec('spl.recall',{k:0},{confirmed:true}); await C.exec('spl.run',{});
+      assert(/Show A/.test(A.scriptPanel().problem));
+      assert(!C.when('spl.action',{action:'loop'}));
+      C.exec('sub.show',{k:0,v:0});
+      C.exec('sub.rep',{k:0,v:1,value:3});
+      const edited = json(pat());
+      C.exec('spl.text',{ value:'say 42' });
+      await C.exec('spl.recall', {k:0}, {confirmed:true});
+      assert.strictEqual(U.spl.src,src); assert.strictEqual(U.page,'design'); assert(!A.scriptPanel());
+      assert.deepStrictEqual(A.notesSel().map(i => pat().notes[i].v),[84], 'restored selected note after reordering');
+      await C.exec('spl.run',{});
+      assert.strictEqual(A.scriptPanel().widgets[3].value, 2, 'saved control value');
+      assert(!C.when('spl.action',{action:'loop'}), 'never overwrite an overlapping SUB');
+      const review = () => A.scriptPanel().review;
+      assert(review(), A.scriptPanel().problem);
+      assert.deepStrictEqual(review().different,[false,true,false,false]);
+      lints('saved versus edited');
+      await C.exec('spl.control',{key:'stride',value:2});
+      const token = review().token;
+      assert.deepStrictEqual(review().use,[false,false,false,false]);
+      C.exec('spl.compare',{action:'toggle',i:2});
+      assert(!C.when('spl.update',{token}),'stale approval is invalid');
+      assert(C.when('spl.update',{token:review().token}));
+      C.exec('spl.compare',{action:'mix'});
+      assert.strictEqual(heard.len,144);
+      assert.strictEqual(json(pat()),edited);
+      assert.strictEqual(C.exec('spl.update',{token:review().token}),'asked');
+      H.frames(1); H.clickId('dlg.b0');
+      assert.strictEqual(json(pat()),edited,'cancel leaves the old cycle intact');
+      C.exec('spl.update',{token:review().token},{confirmed:true});
+      assert.deepStrictEqual(pat().subs[0].vars.map(v=>v.rep),[2,3,2,2]);
+      assert.strictEqual(E.variantNotes(pat(),0,2).find(n=>n.v===84).s,3,'C takes the proposed shift');
+      assert.strictEqual(E.variantNotes(pat(),0,3)[0].s,2,'D keeps the saved shift');
+      Doc.undo(); assert.strictEqual(json(pat()),edited);
+      await A.splOpen('drift'); await C.exec('spl.run',{});
+      assert(/overlap/.test(A.scriptPanel().problem)); lints('overlapping cycle');
+    } finally { A.hearPattern = hear; A.closePanel(); Object.assign(U.spl, original); U.track = oldTrack; U.roll.sel = []; Doc.load(start); H.frames(1); }
+  };
+
+  T['design: SPL Moving accents counts selected attacks, chords and rests, then saves a SUB'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, t=U.track;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('notes'); V.selectTrack(1);
+      const pat=()=>V.pattern();
+      pat().notes=[[5,60,88],[0,67,120],[2,62,80],[0,60,60],[3,65,70],[1,55,75]].map(([s,n,v])=>M.note({s,n,v,l:1}));
+      Doc.load(V.clone(M.song)); C.exec('sel.set',{idxs:[0,1,2,3,4]});
+      const before=json(pat()), history=Doc.history.length;
+      C.exec('spl.text',{value:''});
+      const item=A.panelItems().find(o=>o.args?.name==='accent');
+      assert.strictEqual(item.icon,'accent'); await C.exec(item.cmd,item.args);
+      const view=()=>A.scriptPanel(), adjust=(key,value)=>C.exec('spl.control',{key,value});
+      assert(view(),U.spl.err); lints('Moving accents');
+      assert.deepStrictEqual(view().levels.map(o=>[o.before,o.after]),[[60,84],[120,127],[80,80],[70,70],[88,112]]);
+      await adjust('count',1);
+      assert.deepStrictEqual(view().levels.map(o=>o.after),[84,127,80,94,88]);
+      await adjust('shift',2); await adjust('amount',-64);
+      assert.deepStrictEqual(view().levels.map(o=>o.after),[60,120,16,70,24]);
+      await adjust('period',2);
+      assert.strictEqual(view().widgets[2].value,1);
+      assert.strictEqual(view().preview[5].v,75);
+      assert.strictEqual(json(pat()),before); assert.strictEqual(Doc.history.length,history);
+      assert(view().cycle,view().problem);
+      await C.exec('spl.action',{action:'loop'});
+      assert.strictEqual(pat().subs[0].vars.length,2);
+      assert.strictEqual(pat().subs[0].panel.controls.length,4);
+      Doc.undo(); assert.strictEqual(json(pat()),before);
+    } finally { A.closePanel(); Object.assign(U.spl,saved); U.track=t; U.roll.sel=[]; Doc.load(start); H.frames(1); }
+  };
+  T['design: SPL Ripple adds and omits notes without disturbing other voices or words'] = async () => {
+    const start = V.clone(M.song), original = { ...U.spl }, oldTrack = U.track;
+    try {
+      H.page('notes');
+      const t = U.track = M.song.tracks.findIndex(tr => tr.mode !== 3);
+      const p = M.song.tracks[t].cur || 0, pat = () => M.song.tracks[t].patterns[p];
+      pat().len = 16; pat().subs = [];
+      pat().notes = [M.note({s:0,n:60,v:99,l:1}), M.note({s:9,n:72,v:66,l:2}), { ...M.note({s:4,n:56,l:2}), w:'la', ph:'LA' }];
+      Doc.load(V.clone(M.song));
+      const before = json(pat()), count = Doc.history.length;
+      C.exec('sel.set',{idxs:[0]});
+      await A.splOpen('ripple'); await C.exec('spl.panel',{});
+      assert(A.scriptPanel(),U.spl.err); lints('Ripple');
+      const tap = value => C.exec('spl.control', {key:'taps',value});
+      await tap(0);
+      const view = A.scriptPanel();
+      assert.strictEqual(view.added,2);
+      assert.deepStrictEqual([...view.removed],[0]);
+      assert.deepStrictEqual(view.preview.map(n=>[n.s,n.n,n.v]),[[9,72,66],[4,56,100],[1,60,74],[3,60,50]]);
+      assert.deepStrictEqual([view.cycle.s,view.cycle.len,view.cycle.lo,view.cycle.hi],[0,4,60,60]);
+      assert.strictEqual(json(pat()), before);
+      C.exec('spl.action',{action:'apply'});
+      assert.strictEqual(Doc.history.length,count+1);
+      assert.strictEqual(json(pat().notes),json(view.preview));
+      assert.strictEqual(pat().notes[1].w,'la');
+      assert.deepStrictEqual(A.notesSel(),[]);
+      Doc.undo(); assert.strictEqual(json(pat()),before);
+      C.exec('sel.set',{idxs:[0]}); await C.exec('spl.panel',{});
+      await tap(0); await tap(1); await tap(3);
+      assert.strictEqual(A.scriptPanel().cycle.vars[1].notes.length,0,'a silent variation');
+      C.exec('spl.action',{action:'loop'});
+      assert.deepStrictEqual(S.validate(M.song),[]);
+      assert.strictEqual(window.S88Edits.variantNotes(pat(),0,1).length,0);
+      Doc.undo();
+      C.exec('sel.set',{idxs:[2]});
+      for (const edit of ['omitnote(0)','omitnote(1)','newnote(16,60,1,100)','newnote(0,200,1,100)']) {
+        C.exec('spl.text',{value:'use "panels"\nlet title = "test"\nlet panel = [button("apply","Keep")]\nlet changes = ['+edit+']'});
+        assert(!(await A.splRun(U.spl.src)).ok,edit);
+      }
+      assert.strictEqual(json(pat()),before);
+    } finally { A.closePanel(); Object.assign(U.spl, original); U.track = oldTrack; U.roll.sel = []; Doc.load(start); H.frames(1); }
+  };
+
   // SCRIPT (53): SPL on DESIGN. A script runs the commands as the page does, its reads of the song, its loops; what it
   // did is one undo step; a refused command stops it at its line, saying why; the page drawn with the lints.
   // the headless scripts' spl and expect lines (src/machine/main.cpp; tests/native, tools): each reads as SPL, each
@@ -421,11 +679,140 @@ module.exports = (H, assert) => {
   };
   // CODE (section 49): the rules as SPL the generator calls, the same for the same seed; the preview and the song with
   // them; a mistake marked on its line
+  T['design: a new chord under the same choir changes the sounding return'] = async () => {
+    const b = L.band(), g = b.genre('SYNTHPOP');
+    const source = await L.fetchText('spl/libraries/river-form.spl');
+    const rules = await A.genreRules({ ...g, code: source }, 1);
+    assert(!rules.error, rules.error);
+    const build = plan => b.build(null, { genre: g.name, seed: 1, rules: plan });
+    const original = await A.genreRules({ ...g, code: source.replace('[0, 1]', '[0, 0]') }, 1);
+    const before = build(original), after = build(rules);
+    const pitches = (song, track, bar) => (b.flatten(song, track)[bar] || []).map(n => n.n);
+    const scene = bar => window.S88Edits.sceneOf(after, after.band.units.findIndex(u => u.start === bar));
+    const choir = after.band.added.find(p => after.tracks[p.track].name === 'CHOIR').track;
+    assert.strictEqual(scene(72).pats[choir], scene(80).pats[choir]);
+    assert.notStrictEqual(scene(72).prog, scene(80).prog);
+    assert.deepStrictEqual(pitches(after, choir, 72), [50, 53, 58]);
+    assert.deepStrictEqual(pitches(before, choir, 80), pitches(after, choir, 72));
+    assert.deepStrictEqual(pitches(after, choir, 80), [53, 57, 62]);
+    assert.deepStrictEqual(pitches(after, choir, 81), pitches(before, choir, 81));
+    assert.deepStrictEqual(b.flatten(after, 0), b.flatten(before, 0));
+    const alternating = await A.genreRules({ ...g, code: source.replace('roots: [landing]', 'roots: [0, 0, 5, 0]') }, 1);
+    assert.deepStrictEqual(build(alternating).band.harm.slice(80, 84).map(h => h[0]), [5, 5, 4, 3]);
+    assert.deepStrictEqual(after.band.harm.slice(80,84).map(h => h[0]), [0,5,3,3]);
+    for (const value of ['[8]', '[2.5]', '["I"]', '[]', '2', '[1,2,3,4,5]']) {
+      const bad = await A.genreRules({ ...g, code: source.replace('roots: [landing]', 'roots: ' + value) }, 1);
+      assert.match(bad.error, /Section 15/);
+    }
+    assert.deepStrictEqual(S.validate(after), []);
+  };
+  T['design: River form keeps named parts across a break and gives the lead a late entrance'] = async () => {
+    const name = 'RIVER TEST', previous = U.band.genre;
+    H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.open', { name: 'SYNTHPOP' });
+    C.exec('design.genre.view', { value: 4 }); H.frames(2);
+    assert(H.hit('dg.river'));
+    await C.exec('design.genre.codeExample', { river: true });
+    const rules = await A.designGenreRules(); assert(rules && !rules.error, rules?.error);
+    assert.strictEqual(A.designGenreForm().total, 96);
+    lints('River form');
+    await A.help.load();
+    const beforeHelp = JSON.stringify(U.design.g);
+    for (let pass = 0; pass < 2; ++pass) {
+      H.clickId('dg.returns'); H.frames(2);
+      assert(H.texts.some(t => t.s === 'WHEN A TUNE RETURNS') && H.texts.some(t => t.s.includes('Mozart')));
+      assert(H.texts.some(t => t.s.includes('Beethoven')));
+      K.scrolls['hp.text'].v = 0; H.frames(1);
+      assert(!H.texts.some(t => t.s === 'WHEN A TUNE RETURNS'), 'the reader can scroll away');
+      H.clickId('hp.back'); H.frames(2);
+      assert(H.hit('dg.code') && JSON.stringify(U.design.g) === beforeHelp);
+    }
+    await C.exec('design.genre.save', { value: name });
+    try {
+      H.page('band'); A.band.genres(); A.band.select(name);
+      const cast = A.band.lineup(A.band.genreRec(name)); await cast.ready;
+      assert.deepStrictEqual(cast.players.map(p => p.name), ['DRUMS', 'BASS', 'KEYS', 'LEAD', 'BELLS', 'CHOIR']);
+      assert.deepStrictEqual(cast.players.slice(4).map(p => p.role), [3, 2]);
+      lints('Compose with two guests');
+      assert.strictEqual(A.band.lineup(A.band.genreRec(name)), cast, 'drawing another frame keeps the resolved cast');
+      const song = await A.bandMake(name, 3);
+      assert.strictEqual(song.band.form.length, 20);
+      const guests = song.band.added.map(a => song.tracks[a.track]);
+      assert.deepStrictEqual(guests.map(t => [t.name, t.sound]), [['BELLS', 'FM BELL'], ['CHOIR', 'CHOIR 1']]);
+      const guestAt = (bar, i) => window.S88Edits.sceneOf(song, song.band.units.findIndex(u => u.start === bar)).pats[song.band.added[i].track];
+      assert.strictEqual(guestAt(36, 0), -1);
+      assert(guestAt(40, 0) >= 0);
+      assert.strictEqual(guestAt(40, 0), guestAt(76, 0));
+      assert.strictEqual(guestAt(40, 1), -1);
+      assert(guestAt(72, 1) >= 0);
+      assert.strictEqual(guestAt(72, 1), guestAt(84, 1));
+      const pattern = (bar, m) => {
+        const i = song.band.units.findIndex(u => u.start === bar), scene = song.scenes.find(x => x.id === song.sections[i].scene);
+        return scene.pats[song.band.members[m]];
+      };
+      assert.strictEqual(pattern(28, 3), -1);
+      assert.strictEqual(pattern(32, 3), -1);
+      assert(pattern(36, 3) >= 0 && pattern(40, 3) >= 0);
+      assert.notStrictEqual(pattern(36, 3), pattern(40, 3));
+      assert.strictEqual(pattern(60, 0), -1); assert.strictEqual(pattern(60, 1), -1);
+      assert.strictEqual(pattern(60, 2), pattern(8, 2));
+      for (const b of [72, 80]) {
+        assert.strictEqual(pattern(b, 3), pattern(36, 3)); assert.strictEqual(pattern(b + 4, 3), pattern(40, 3));
+        assert.strictEqual(pattern(b, 1), pattern(4, 1));
+      }
+      assert.deepStrictEqual(S.validate(song), []);
+      const bad = await A.genreRules({ ...U.design.g, code: 'def sections(form)\n return [{role: "VERSE", parts: {BAAS: "REST"}}]\nend' }, 3);
+      assert(/BAAS/.test(bad.error), 'misspelled players are reported');
+    } finally {
+      await C.exec('design.genre.remove', { name }, { confirmed: true });
+      U.band.genre = previous; U.band.reveal = null;
+    }
+  };
+  T['design: eight musicians play independent parts and the four role switches govern their families'] = async () => {
+    const b = L.band(), g = b.genre('SYNTHPOP');
+    const list = ['{name:"RIM", role:"DRUMS", sound:"CLUB"}', '{name:"LOW", role:"BASS", theme:"1-------5-------"}', '{name:"AIR", role:"KEYS", sound:"HARP"}', '{name:"HIGH", role:"LEAD", sound:"FM BELL"}'];
+    const read = parts => A.genreRules({ ...g, code: 'def players()\n return [' + parts.join(',') + ']\nend' }, 27);
+    const record = { ...g, code: 'def players()\n return [' + list.join(',') + ']\nend' };
+    const preview = A.band.lineup(record), seed = U.band.seed;
+    try {
+      C.exec('band.seed', { value: seed === 27 ? 28 : 27 });
+      const next = A.band.lineup(record);
+      assert.notStrictEqual(preview, next);
+      await Promise.all([preview.ready, next.ready]);
+      assert.strictEqual(A.band.lineup(record), next);
+      assert.deepStrictEqual(next.players.map(p => p.name), ['DRUMS', 'BASS', 'KEYS', 'LEAD', 'RIM', 'LOW', 'AIR', 'HIGH']);
+      assert.deepStrictEqual(next.players.slice(4).map(p => p.role), [0, 1, 2, 3]);
+    } finally { U.band.seed = seed; }
+    const rules = await read(list);
+    assert(!rules.error, rules.error);
+    const build = opts => b.build(null, { genre: g.name, seed: 27, rules, ...opts });
+    const song = build({}), bare = build({ rules: null });
+    assert.strictEqual(song.tracks.length, 8);
+    assert.deepStrictEqual(song.tracks.slice(4).map(t => t.name), ['RIM', 'LOW', 'AIR', 'HIGH']);
+    assert(song.tracks.every(t => t.patterns.some(p => p.notes.length)));
+    assert.deepStrictEqual(song.tracks.slice(0, 4).map(t => t.patterns), bare.tracks.slice(0, 4).map(t => t.patterns));
+    assert.deepStrictEqual(song.tracks.map(t => t.patterns), build({}).tracks.map(t => t.patterns));
+    assert.deepStrictEqual(S.validate(song), []);
+    const pair = build({ members: ['keys'] });
+    assert.deepStrictEqual(pair.band.added.map(a => pair.tracks[a.track].name), ['AIR']);
+    assert.deepStrictEqual(S.validate(pair), []);
+    assert.match((await read([...list, list[0]])).error, /Eight tracks/);
+    assert.match((await read([list[0], list[0]])).error, /Two players/);
+    assert.match((await read(['{name:"AIR",role:"KEYS",sound:"BAD PATCH"}'])).error, /BAD PATCH/);
+  };
   T['design: GENRE CODE: sections, variation and bar hooks in SPL, the preview and the song with them, a mistake shown'] = async () => {
     const band = L.band(), g = () => U.design.g, NAME = 'TEST CODEMAKER';
     for (const p of (L.user.genres || []).slice()) await C.exec('design.genre.remove', { name: p.name }, { confirmed: true });
     H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.blank'); C.exec('design.genre.view', { value: 4 }); H.frames(2);
     assert(H.hit('dg.code') && H.hit('dg.cex'), 'CODE: the editor, EXAMPLE'); lints('GENRE CODE, empty');
+    const TX = window.S88Text;
+    H.clickId('dg.code'); TX.selectAll(K.edit); H.type('def sec'); H.key('Tab');
+    assert.strictEqual(K.edit.value, 'def sections(form)');
+    H.key('Enter'); assert.strictEqual(K.edit.value, 'def sections(form)\n  '); K.cancelEdit();
+    const command = 'song.bpm value=90';
+    assert(A.splInspect(command).ok && !A.splInspect(command, 'genre').ok);
+    assert(!A.splComplete('song.bp', 7, 'genre').insert);
+    const wrong = A.splInspect('def sections()\n  return []\nend', 'genre');
+    assert(!wrong.ok && wrong.line === 1 && wrong.error.includes('sections(form)'));
     C.exec('design.genre.var.add', { t: 2, kind: 'UP', n: 2 }); C.exec('design.genre.seed', { value: 3 });
     C.exec('design.genre.code', { value: ['def sections(form)', '  let out = [{role: "INTRO", bars: 4}]', '  repeat 3', '    push(out, {role: "VERSE", bars: 8})', '    push(out, {role: "CHORUS", bars: 8})', '  end', '  return out', 'end',
       'def variation(part, section, bar, now)', '  if part == "LEAD"', '    return bar % 2', '  end', '  return 0', 'end',
@@ -442,9 +829,19 @@ module.exports = (H, assert) => {
     assert(bass[ch.start] && bass[ch.start].length === 8, 'the chorus\'s bass: the bar the code wrote, eight notes: ' + JSON.stringify(bass[ch.start]));
     // a mistake: its line marked, said
     C.exec('design.genre.code', { value: 'def variation(part, section, bar, now)\n  return nope\nend' });
+    const before = M.song;
+    assert.strictEqual(A.designGenreForm(), null, 'no default form while the rules run');
     const bad = await A.designGenreRules(); H.frames(2);
+    assert.strictEqual(A.designGenreForm(), null, 'no default form on a rule error');
+    await C.exec('design.genre.hear', {}, { confirmed: true });
+    assert.strictEqual(M.song, before, 'a broken rule keeps the current song');
     assert(bad && bad.error && bad.line === 2 && A.designGenreCodeState().line === 2, 'line 2 said: ' + JSON.stringify(bad));
     assert(H.texts.some(x => /^LINE 2: /.test(x.s)), 'shown'); lints('GENRE CODE, a mistake');
+    H.clickId('dg.code'); TX.selectAll(K.edit);
+    TX.insert(K.edit, 'def sections(form)\n  return form\nend', 'paste'); H.frames(2);
+    assert(!H.texts.some(x => /^LINE 2: /.test(x.s)), 'edited text hides the previous error');
+    K.cancelEdit(); H.frames(2);
+    assert(H.texts.some(x => /^LINE 2: /.test(x.s)), 'cancel restores the previous error');
     C.exec('design.genre.codeExample'); assert(g().code.includes('def sections(form)')); const ex = await A.designGenreRules(); assert(ex && !ex.error, 'the example runs');
     await C.exec('design.genre.remove', { name: NAME }, { confirmed: true });
     U.design.g = null; U.design.gdirty = 0; U.design.gview = 0; U.design.gsel = '';
@@ -488,7 +885,16 @@ module.exports = (H, assert) => {
       const dg = findIn('lo.ge', r => r.id === 'lo.ge.grid' && r.h === 8 * 13), dTap = (c, l) => { const [x, y] = [dg.x + (c + 0.5) * dg.w / 16, dg.y + (A.DESIGN_GENRE.LANES.indexOf(l) + 0.5) * dg.h / 8]; H.down(x, y, touch); H.up(x, y, touch); H.frames(1); };
       assert(dg, 'the drums\' grid, whole: ' + JSON.stringify(K.hits.filter(q => q.id === 'lo.ge.grid'))); const hadT = (g().drums.T || '')[2] || '.'; dTap(2, 'T'); assert.strictEqual(g().drums.T[2], hadT === '.' ? 'x' : hadT === 'x' ? 'X' : undefined, 'a tap on the drums'); lo('EDIT, the drums');
       // SONG: a section added by a tap, the rules; ABOUT: what it is
-      view('song', 'lo.gs'); lo('SONG'); tap(findIn('lo.gs', r => r.cmd === 'design.genre.sec.add')); assert.strictEqual(g().sections.length, 1, 'a section added');
+      view('song', 'lo.gs'); lo('SONG');
+      await A.help.load();
+      tap(findIn('lo.gs', r => r.cmd === 'help.open' && r.args?.topic === 'returns'));
+      H.frames(2);
+      assert(H.texts.some(t => t.s === 'WHEN A TUNE RETURNS'), 'the title stands on its own');
+      assert(H.texts.some(t => t.s.includes('Mozart')), 'touch opens the score study at the first example');
+      tap(H.hit('lo.hp.back')); H.frames(2);
+      assert.strictEqual(U.lo.card, 'genre');
+      assert.strictEqual(V.lo.viewOf('genre'), 'song');
+      tap(findIn('lo.gs', r => r.cmd === 'design.genre.sec.add')); assert.strictEqual(g().sections.length, 1, 'a section added');
       tap(findIn('lo.gs', r => r.cmd === 'design.genre.must' && r.args && r.args.role === 'CHORUS')); assert.deepStrictEqual(g().must, ['CHORUS'], 'a must by a tap');
       tap(findIn('lo.gs', r => r.cmd === 'design.genre.norep')); assert.strictEqual(g().norep, 1, 'no repeats'); lo('SONG, a section');
       view('about', 'lo.ga'); lo('ABOUT'); assert(findIn('lo.ga', r => r.cmd === 'design.genre.year') && findIn('lo.ga', r => r.cmd === 'design.genre.notes'), 'YEAR and NOTES');
@@ -496,7 +902,7 @@ module.exports = (H, assert) => {
     } finally { C.exec('view.lores', { on: 0 }); H.frames(2); U.lo.card = ''; U.design.g = null; U.design.gq = ''; U.design.gdirty = 0; }
   };
 
-  // a genre is a program (spec 54, step 6): ui/spl/genres/NAME.spl in the words of ui/spl/genres.spl, over the typed commands
+  // a genre is a program (spec 54, step 6): ui/spl/genres/NAME.spl in the words of ui/spl/libraries/genres.spl, over the typed commands
   T['design: a factory GENRE is its SPL script: run, it makes the genre; the typed commands; SCRIPT opens it, and yours as it stands'] = async () => {
     const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', '..', 'ui'), band = L.band(), g = () => U.design.g;
     const same = (a, b) => { const x = Object.assign({}, a), y = Object.assign({}, b); delete x.order; delete y.order; delete x.own; delete y.own; assert.deepStrictEqual(x, y); };
@@ -560,7 +966,7 @@ module.exports = (H, assert) => {
       assert(H.hit('sp.run') && H.hit('sp.src') && H.hit('sp.cmds.0'), 'SCRIPT: RUN, the script and the commands on the page: ' + json(['sp.run', 'sp.src', 'sp.cmds.0'].map(i => !!H.hit(i))) + ' tool ' + U.design.tool); lints('SCRIPT, empty');
       assert(!C.when('spl.run', {}), 'nothing to run yet');
       const bpm0 = M.song.bpm, n0 = Doc.history.length;
-      C.exec('spl.text', { value: 'spl 1\nlet b = 100\nrepeat 3 as i\n  b = b + i * 5\nend\nsong.bpm value=b\nsay "TEMPO " + song.bpm + ", " + len(song.tracks) + " TRACKS"\nsong.swing value=60' });
+      C.exec('spl.text', { value: 'let b = 100\nrepeat 3 as i\n  b = b + i * 5\nend\nsong.bpm value=b\nsay "TEMPO " + song.bpm + ", " + len(song.tracks) + " TRACKS"\nsong.swing value=60' });
       const r = await C.exec('spl.run', {}); H.frames(1);
       assert(M.song.bpm === 115 && M.song.swing === 60, 'the script set the tempo (100 + 0 + 5 + 10) and the swing: ' + M.song.bpm + ' ' + M.song.swing);
       assert.deepStrictEqual(U.spl.out, ['TEMPO 115, ' + M.song.tracks.length + ' TRACKS'], 'SAY reads the song');
@@ -578,11 +984,953 @@ module.exports = (H, assert) => {
       assert.strictEqual(SPL.parse('nope.cmd').ok, true, '(an unknown command is found when it runs)');
       // COMMANDS: a line added for one, its arguments to fill in
       C.exec('spl.text', { value: '' }); C.exec('spl.insert', { id: 'track.select' }); assert.strictEqual(U.spl.src, 'track.select t=0\n', 'COMMANDS adds a line: ' + JSON.stringify(U.spl.src));
-      C.exec('spl.example', {}); const ex = await C.exec('spl.run', {}); assert(!U.spl.err, 'the example runs: ' + U.spl.err);
-      // SPL 2 in the app: a library from ui/spl through the app's host, its rhythm drawn as hits on a drum track
+      await C.exec('spl.example', {}); assert.strictEqual(U.spl.name, 'examples/first');
+      await C.exec('spl.run', {}); assert(!U.spl.err, 'the example runs: ' + U.spl.err);
+      // SPL in the app: a library from ui/spl through the app's host, its rhythm drawn as hits on a drum track
       const lib = await A.splRun('use "euclid"\nsay picture(8, 3, 0)\nlet t = 0\nfor tr in song.tracks as i\n  if tr.mode == 3\n    t = i\n    break\n  end\nend\ntrack.select t=t\nfor s in onsets(8, 3, 0)\n  drum.hit pad=0 s=s\nend');
       assert(lib.ok && lib.out[0] === 'X..X..X.' && lib.cmds === 4, 'a library in the app: ' + json(lib));
     } finally { Doc.load(start); C.exec('design.tool', { value: 2 }); H.frames(1); }
+  };
+  T['design: Script previews Echo on a private DSP and keeps the settings through Use'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, play=L.playBuffer;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design'); V.selectTrack(1);
+      const before=json(M.song), h=Doc.history.length;
+      await C.exec('spl.open',{name:'effects/echo'});
+      const src=U.spl.src, d=()=>A.effectDraft();
+      assert(!A.effectPlan(src+'\nsong.init') && !A.effectPlan('design.new\n'+src));
+      H.wait(100); H.frames(2); lints('Echo preview');
+      const first=d(); assert(first.hit && first.wet);
+      const dsp=window.S88Micro.machine(first.read.prog,32000);
+      const ref=dsp.run(first.dry,first.dry,first.values,M.song.bpm,0,M.song.bpm/(15*32000));
+      assert.deepStrictEqual(first.wet,[ref.L,ref.R]);
+      const beat=Math.round(first.samplesPerBeat);
+      assert(first.wet[0].slice(beat,beat+500).some(v=>Math.abs(v)>0.01));
+      const heard=[];
+      L.playBuffer=(buf,hz)=>{assert.strictEqual(hz,32000); heard.push(buf); return true;};
+      H.clickId('sp.effect.dry'); H.clickId('sp.effect.wet');
+      assert.strictEqual(heard.length,2);
+      assert(heard[0][0].slice(beat).every(v=>Math.abs(v)<1e-6));
+      assert(heard[1][0].slice(beat).some(v=>Math.abs(v)>0.001));
+      H.clickId('sp.effect.signal'); assert(!d().hit); H.frames(1);
+      H.clickId('sp.effect'); assert(d().hit); H.frames(1);
+      H.clickId('sp.effect.0'); const obsolete=d();
+      assert.notStrictEqual(obsolete.values[0],20);
+      C.exec('spl.effect',{k:0,value:20}); C.exec('spl.effect',{k:1,value:64});
+      H.wait(150); assert(!obsolete.wet && d().wet);
+      assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,h);
+      await C.exec('spl.run',{});
+      assert.strictEqual(U.spl.src,src.replace('knob FEEDBACK = 45','knob FEEDBACK = 64'));
+      assert.strictEqual(A.splBuilt().spl,U.spl.src.trimEnd());
+      C.exec('design.use');
+      assert.deepStrictEqual(A.inserts(M.song.tracks[1])[0].p.slice(0,4),[20,64,60,35]);
+      Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
+    } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
+  T['design: effect preview scrolls to knob sixteen and preserves the source comment'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design'); C.exec('design.tool',{value:6});
+      const src=['effect BANK',...Array.from({length:16},(_,k)=>'  knob K'+k+' # input '+k),
+        '  left = left * K15','  right = right * K0','end'].join('\n');
+      C.exec('spl.text',{value:src}); C.exec('spl.effect',{}); H.frames(2);
+      const d=()=>A.effectDraft(); assert(d());
+      for (let i=0;i<16 && !H.hit('sp.effect.15');i++) { H.clickId('sp.effect.scroll.dn'); H.frames(1); }
+      lints('sixteen knobs');
+      const bar=H.hit('sp.effect.15'); assert(bar);
+      H.click(bar.x+bar.w*0.75,bar.y+bar.h/2); H.frames(1);
+      const last=d().values[15]; assert(last>60 && H.hit('sp.effect.15'));
+      C.exec('song.bpm',{value:90}); H.wait(120); assert.strictEqual(d().bpm,90);
+      assert.strictEqual(d().values[15],last);
+      await C.exec('spl.run'); assert.strictEqual(U.spl.src,src.replace('K15 #','K15 = '+last+' #'));
+      C.exec('spl.effect',{}); const pending=d();
+      C.exec('spl.text',{value:src}); H.wait(100); assert(!d() && !pending.wet);
+    } finally { Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
+  T['design: Script prints a private voice, hears the drawbars and keeps the settings on Use'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, play=L.playBuffer;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      C.exec('track.select',{t:1}); U.op=0;
+      const before=json(M.song), h=Doc.history.length;
+      await C.exec('spl.open',{name:'voices/organ'});
+      const d=()=>A.voiceDraft(), bars=()=>V.tableLo.harmonics(A.voiceCycle(d()));
+      const loud=()=>bars().flatMap((v,i)=>v>0.05?[i+1]:[]);
+      assert(d(),U.spl.err); H.frames(2); lints('private organ');
+      assert.deepStrictEqual(d().program.graph,window.S88Micro.VOICES.ORGAN.graph);
+      assert.deepStrictEqual(V.voiceSettings(d()).map(o=>o.k),[1,3,2,0]);
+      assert.deepStrictEqual(loud(),[1,2,3]);
+      const first=d().frames;
+      H.clickId('sp.voice.0'); H.frames(1);
+      assert.strictEqual(d().frames,first);
+      assert.deepStrictEqual(loud(),[1,2,3,4,6,8]);
+      await C.exec('spl.voice',{k:1,value:0});
+      assert.notStrictEqual(d().frames,first);
+      assert.deepStrictEqual(loud(),[2,3,4,6,8]);
+      let sound;
+      L.playBuffer=([buf],hz)=>{assert.strictEqual(hz,32000); sound=buf; return true;};
+      H.clickId('sp.voice.hear');
+      assert.strictEqual(sound.length,32000); assert(Math.abs(sound[0])+Math.abs(sound.at(-1))===0);
+      const cycle=A.voiceCycle(d());
+      assert(cycle.every((v,i)=>Math.abs(v*0.3-sound[i+256])<1e-6));
+      assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,h);
+      await C.exec('spl.voice',{}); assert.deepStrictEqual(loud(),[1,2,3]);
+      await C.exec('spl.voice',{k:0,value:75}); await C.exec('spl.voice',{k:2,value:28});
+      const wave=d().frames;
+      await C.exec('spl.run',{});
+      const p=A.splBuilt(); assert(p,U.spl.err);
+      assert.deepStrictEqual(p.defaults,[75,100,28,100]);
+      assert.strictEqual(Doc.history.length,h+1); assert(!d());
+      const rebuilt=await A.buildVoice(A.designText(p));
+      assert(rebuilt.program,rebuilt.result.error); assert.deepStrictEqual(rebuilt.program.defaults,p.defaults);
+      assert.deepStrictEqual(A.designVoiceFrames(rebuilt.program),wave);
+      C.exec('design.use'); assert.strictEqual(A.patch().ops[0].pos,95);
+      assert.strictEqual(M.song.tables.at(-1).frames.length,16);
+      Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
+    } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
+  T['design: voice preview refuses unrelated commands and expires with its source'] = async () => {
+    const saved={...U.spl}, design={...U.design}, before=json(M.song), h=Doc.history.length;
+    try {
+      const {src}=await A.splOpen('voices/pulse');
+      const state=json(U.design);
+      for (const extra of ['song.init','design.use','design.new','design.add type="BAD"','design.param id="w" name="bad" value=1','design.wire from="w" to="out" in=12 out=0','design.formula id="w" value="A"']) {
+        const r=await A.buildVoice(src+'\n'+extra);
+        assert(!r.result.ok && !r.program,extra);
+      }
+      const pending=C.exec('spl.voice',{});
+      C.exec('spl.text',{value:src+'\n# next'});
+      await pending; assert(!A.voiceDraft());
+      await C.exec('spl.voice',{}); assert(A.voiceDraft());
+      C.exec('spl.text',{value:src}); assert(!A.voiceDraft());
+      assert.strictEqual(json(M.song),before); assert.strictEqual(json(U.design),state); assert.strictEqual(Doc.history.length,h);
+    } finally { Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
+  T['design: factory voices match editable SPL and the organ survives a source edit'] = async () => {
+    const start = V.clone(M.song), MC = window.S88Micro;
+    try {
+      await C.exec('song.init', {}, { confirmed: true });
+      H.page('design');
+      for (const name of A.splFiles.voices) {
+        const o = await A.splOpen('voices/' + name);
+        assert(o.ok); const result = await A.splRun(o.src); assert(result.ok, result.error);
+        const voice = M.song.micro[U.design.prog];
+        assert.deepStrictEqual(voice.graph, MC.VOICES[voice.name].graph, name + ' matches the menu');
+        assert(MC.verify(voice.wave).ok);
+      }
+      const index = M.song.micro.findIndex(p => p.name === 'ORGAN');
+      C.exec('design.prog', { value: index });
+      const original = M.song.micro[index], text = A.designText(original);
+      const edited = await A.designFromText(text.replace('label="Upper"', 'label="Overtones"'));
+      assert(edited.ok, edited.error); const voice = M.song.micro[index];
+      assert.strictEqual(voice.graph.controls[0].label, 'Overtones');
+      assert.deepStrictEqual(voice.wave, original.wave);
+      assert.strictEqual(voice.cost, original.cost);
+      assert.strictEqual(MC.VOICES.ORGAN.graph.controls[0].label, 'Upper');
+      H.frames(2); lints('edited organ');
+    } finally { Doc.load(start); H.frames(2); }
+  };
+  T['design: SPL controls on the small screen keep the same labels, scales and bindings'] = async () => {
+    const start = V.clone(M.song), oldOp = U.op, scr = U.lo.scr;
+    const show = (page, v) => {
+      C.exec('lo.tab', { tab: page === 'mix' ? 'mix' : 'more' });
+      if (page !== 'mix') C.exec('lo.card', { card: page });
+      C.exec('lo.view', { page, v }); H.frames(2);
+    };
+    const find = (list, cmd, label, matches) => {
+      V.lo.scrollBy(list, -3000);
+      for (let i = 0; i < 50; i++) {
+        H.frames(2);
+        const hit = K.hits.find(h => h.cmd === cmd && matches(h.args || {}) && h.w > 0 && h.h >= 16);
+        if (hit && H.texts.some(t => t.s === label)) return hit;
+        V.lo.scrollBy(list, 20);
+      }
+      assert.fail('No ' + label + ' in ' + list + ' for ' + cmd);
+    };
+    try {
+      await C.exec('song.init', {}, { confirmed: true });
+      for (const path of ['racks/east', 'effects/echo', 'pictures/rings']) {
+        const o = await A.splOpen(path), r = await A.splRun(o.src); assert(r.ok, r.error);
+        if (path === 'effects/echo') C.exec('design.use');
+      }
+      V.selectTrack(1); U.op = 0; U.lo.scr = {};
+      C.exec('view.lores', { on: 1 }); H.frames(2);
+      show('sound', 'op');
+      const pos = find('lo.op', 'op.value', 'Brightness', a => a.key === 'pos');
+      assert.strictEqual(pos.fmt(127), '100%');
+      const pulse = find('lo.op', 'op.rackKnob', 'Pulse', a => a.n === 1);
+      assert.strictEqual(pulse.fmt(100), '96%');
+      H.click(pulse.x + pulse.w * 0.75, pulse.y + pulse.h / 2); H.frames(2);
+      assert(Math.abs(A.liveDesignOf(0).defaults[1] - 75) < 2);
+      show('mix', 'inserts');
+      const time = find('lo.mx.in', 'insert.param', 'Delay', a => a.k === 0);
+      assert.strictEqual(time.fmt(20), '4/16');
+      H.click(time.x + time.w * 0.5, time.y + time.h / 2); H.frames(2);
+      assert(Math.abs(A.inserts(M.song.tracks[1])[0].p[0] - 50) < 2);
+      show('vid', 'chan');
+      const density = find('lo.vd.chan', 'vid.knob', 'Density', a => a.j === 0);
+      assert.strictEqual(density.fmt(255), '100%');
+      H.click(density.x + density.w * 0.5, density.y + density.h / 2); H.frames(2);
+      assert(Math.abs(A.vid.knobs(M.song, 0)[0] - 128) < 2);
+      C.exec('design.control', { k: 0, scale: 'switch', label: 'Rings', group: 'Pattern' });
+      H.frames(2);
+      const toggle = K.hits.find(h => h.cmd === 'vid.knob' && h.args.j === 0 && h.kind === 'button');
+      assert(toggle, 'Rings becomes a button');
+      H.clickId(toggle.id); H.frames(2);
+      assert.strictEqual(A.vid.knobs(M.song, 0)[0], 0);
+      // Channel source and effect read the same register. Keep the source label and both uses in the tip.
+      C.exec('design.open', { value: A.DESIGN_PIC_OWN.findIndex(o => o.name === 'MIRROR') });
+      C.exec('design.add', { type: 'SETTING', id: 'height', x: 20, y: 300 });
+      C.exec('design.wire', { from: 'height', out: 0, to: 'rd', in: 1 });
+      C.exec('design.control', { k: 0, label: 'Height' }); C.exec('design.use'); H.frames(2);
+      const shared = A.vid.knobList(M.song, 0)[0];
+      assert.strictEqual(shared.label, 'Rings'); assert(shared.tip.includes('Height in MIRROR'), shared.tip);
+      const knobs = Array.from({ length: 16 }, (_, k) => '  knob K' + k + ' = 50').join('\n');
+      const many = await A.splRun('effect MANY\n' + knobs + '\n  group "Output controls"\n  control K15 "Output amplitude" linear 0 100 "%"\n  left = left * K15\nend\ndesign.use');
+      assert(many.ok, many.error); show('mix', 'inserts');
+      const last = find('lo.mx.in', 'insert.param', 'Output amplitude', a => a.k === 15);
+      assert.strictEqual(last.fmt(75), '75%');
+      const tail = find('lo.mx.in', 'insert.param', 'K14', a => a.k === 14);
+      H.click(tail.x + tail.w * 0.25, tail.y + tail.h / 2); H.frames(2);
+      assert(Math.abs(A.inserts(M.song.tracks[1]).at(-1).p[14] - 25) < 2);
+    } finally {
+      C.exec('lo.card', { card: '' }); C.exec('view.lores', { on: 0 }); U.lo.scr = scr; U.op = oldOp; Doc.load(start); H.frames(2);
+    }
+  };
+  T['design: SPL draft previews grouped controls without executing the score'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('song.init', {}, { confirmed: true });
+      H.page('design');
+      const o = await A.splOpen('racks/east');
+      const r = await A.splRun(o.src); assert(r.ok, r.error);
+      C.exec('design.view', { value: 2 }); U.design.sel = ''; H.frames(2);
+      const i = U.design.prog, src = A.designText(M.song.micro[i]);
+      const before = json(M.song), steps = Doc.history.length;
+      const swapped = src.replace(/(design\.control k=0.*)\n(design\.control k=1.*)/, '$2\n$1')
+        .replace('label="Pulse"', 'label="Width"').replace('group="Filter"', 'group="Oscillator"');
+      const preview = value => { C.exec('design.textDraft', { value }); H.frames(2); };
+      preview(swapped + '\nsong.bpm value=47');
+      assert(!H.hit('dz.voice.pos') && H.texts.some(t => t.s === 'Width'), 'draft is read-only');
+      lints('grouped preview');
+      preview(swapped.replace('low=50', 'low=120'));
+      assert(H.texts.some(t => t.s.includes('Check the knob')), 'bad range is visible');
+      preview(swapped + '\nrepeat 4');
+      assert(H.texts.some(t => t.s.includes('highlighted')), 'incomplete draft');
+      assert.strictEqual(json(M.song), before); assert.strictEqual(Doc.history.length, steps);
+      C.exec('design.textRevert'); H.frames(2);
+      assert(H.hit('dz.voice.pos').y < H.hit('dz.voice.rk1').y);
+      preview(swapped); await C.exec('design.text', {}); H.frames(2);
+      assert(!U.design.terr, U.design.terr);
+      assert(H.hit('dz.voice.pos').y > H.hit('dz.voice.rk1').y);
+      assert.strictEqual(json(M.song.micro[i].wave), json(JSON.parse(before).micro[i].wave));
+      assert(A.designText(M.song.micro[i]).indexOf('k=1 label=') < A.designText(M.song.micro[i]).indexOf('k=0 label='));
+      H.page('sound'); H.frames(2); lints('reordered Sound');
+      assert(H.hit('op0.pos').y > H.hit('op0.rk1').y);
+      Doc.undo(); H.frames(2); assert(H.hit('op0.pos').y < H.hit('op0.rk1').y);
+    } finally { U.design.view = 0; U.design.text = null; K.edit = null; Doc.load(start); H.frames(1); }
+  };
+  T['design: revise a live SPL effect with all 64 slots occupied, no scratch slot or partial edits'] = async () => {
+    const start = V.clone(M.song), old = {...U.spl};
+    try {
+      await C.exec('song.init', {}, {confirmed:true});
+      const {src} = await A.splOpen('effects/tremolo');
+      const r = await A.splRun(src); assert(r.ok, r.error);
+      const seed = M.song.micro[0];
+      const bank = Array.from({length:64}, (_,i) => ({...V.clone(seed),name:'PULSE '+i}));
+      Doc.load({...V.clone(M.song),micro:bank}); V.selectTrack(1);
+      C.exec('design.prog',{value:63}); C.exec('design.use');
+      C.exec('insert.param',{t:1,slot:0,k:1,value:81});
+      const before = json(M.song), h = Doc.history.length;
+      const revised = src.replace('knob DEPTH = 65','knob DEPTH = 38').replace('"Pulse"', '"Speed"');
+      for (const bad of [revised+'\nsong.bpm value=91', revised+'\n'+src, revised.replace('knob RATE','knob DEPTH')]) {
+        const failed = await A.designFromText(bad);
+        assert(!failed.ok && failed.error);
+        assert.strictEqual(json(M.song),before);
+        assert.strictEqual(Doc.history.length,h);
+      }
+      const done = await A.designFromText(revised); assert(done.ok,done.error);
+      assert.strictEqual(Doc.history.length,h+1);
+      assert.strictEqual(M.song.micro.length,64);
+      const p = M.song.micro[63];
+      assert.strictEqual(p.name,'PULSE 63'); assert.strictEqual(p.defaults[1],38);
+      assert.strictEqual(V.effectFace(p).controls[0].label,'Speed');
+      const it = A.inserts(M.song.tracks[1])[0];
+      assert.strictEqual(it.prog,63); assert.strictEqual(it.p[1],81);
+      assert.deepStrictEqual(S.validate(M.song),[]);
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+      Doc.redo(); assert.strictEqual(M.song.micro[63].defaults[1],38);
+    } finally { Object.assign(U.spl,old); Doc.load(start); }
+  };
+
+  T['design: deleting an effect keeps every track, pad and group pointed at its own program'] = async () => {
+    const start = V.clone(M.song), old = {...U.spl};
+    try {
+      await C.exec('song.init', {}, {confirmed:true});
+      const src = (await A.splOpen('effects/tremolo')).src;
+      const name = 'ABCDEFGHIJKLMNOPQRSTUVWX';
+      const long = src.replace('effect TREMOLO', 'effect ' + name);
+      for (const text of [long, long, src]) {
+        const r = await A.splRun(text); assert(r.ok, r.error);
+      }
+      assert.deepStrictEqual(M.song.micro.map(p => p.name), [name,name.slice(0,22)+' 2','TREMOLO']);
+      C.exec('group.add');
+      const owners = [{t:1},{t:0,pad:0},{t:0,pad:1},{g:0},{g:0}];
+      const addresses = [2,1,2,1,2];
+      owners.forEach((a, k) => {
+        C.exec('design.prog',{value:addresses[k]});
+        C.exec('insert.add',{...a,type:'USER'});
+      });
+      C.exec('insert.param',{g:0,slot:1,k:1,value:83});
+      C.exec('insert.bypass',{t:0,pad:1,slot:0});
+      const slots = () => owners.map((a,k) => A.insList(M.song,a)[k===4 ? 1 : 0]);
+      assert.deepStrictEqual(slots().map(x=>x.prog),addresses);
+      const before = V.clone(slots()), h = Doc.history.length;
+      C.exec('design.prog',{value:1}); await C.exec('design.remove',{}, {confirmed:true});
+      assert.strictEqual(Doc.history.length,h+1);
+      assert.deepStrictEqual(slots(),before.map(x=>({...x,prog:x.prog===1?-1:1})));
+      assert.strictEqual(M.song.micro[slots()[2].prog].name,'TREMOLO');
+      assert.deepStrictEqual(S.validate(M.song),[]);
+      Doc.undo(); assert.deepStrictEqual(slots(),before);
+      assert.strictEqual(M.song.micro.length,3);
+      Doc.redo(); assert.deepStrictEqual(slots().map(x=>x.prog),[1,-1,1,-1,1]);
+    } finally { Object.assign(U.spl, old); Doc.load(start); }
+  };
+
+  T['design: the Mix pencil follows each copy of a shared effect on a track, pad or group'] = async () => {
+    const start=V.clone(M.song), old=V.clone(U.mix.sel || null);
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      const o=await A.splOpen('effects/tremolo'), result=await A.splRun(o.src);
+      assert(result.ok,result.error);
+      const t=M.song.tracks.findIndex(tr=>tr.mode===3);
+      V.selectTrack(t);
+      C.exec('design.use'); C.exec('design.use');
+      C.exec('group.add');
+      const owners=[{t,slot:0},{t,slot:1},{t,pad:2,slot:0},{g:0,slot:0}];
+      for (const {slot,...a} of owners.slice(2)) C.exec('insert.add',{...a,type:'USER'});
+      const copy=i=>A.insList(M.song,owners[i])[owners[i].slot];
+      const values=()=>owners.map((a,i)=>copy(i).p[0]);
+      owners.forEach((a,i)=>C.exec('insert.param',{...a,k:0,value:10+i*20}));
+      assert.deepStrictEqual(values(),[10,30,50,70]);
+      for (const i of [1,2,3]) {
+        H.page('mix'); C.exec('mix.slot',owners[i]); H.frames(2);
+        H.clickId('mx.iedit'); H.frames(2); lints('copy '+i);
+        assert.strictEqual(H.hit('dz.target').get(),i);
+        assert.strictEqual(H.hit('dz.live.0').get(),values()[i]);
+        assert.strictEqual(!!H.hit('dz.preview.0'),i===1);
+        assert.strictEqual(!!H.hit('dz.route.2'),i!==1);
+        H.clickId('dz.live.on'); H.frames(1);
+        assert.deepStrictEqual(owners.map((a,j)=>copy(j).on===0),owners.map((a,j)=>j===i));
+        Doc.undo(); H.frames(1);
+        H.hit('dz.live.0').set(91); H.frames(1);
+        const expected=[10,30,50,70]; expected[i]=91;
+        assert.deepStrictEqual(values(),expected);
+        Doc.undo(); H.frames(1);
+        assert.deepStrictEqual(values(),[10,30,50,70]);
+      }
+      const src=A.designText(M.song.micro[U.design.prog]);
+      C.exec('design.textDraft',{value:src.replace('"Pulse"','"Rate"')}); H.frames(2);
+      assert(H.texts.some(t=>t.s==='1.32x'),'draft shows the group setting');
+      C.exec('design.textRevert'); H.frames(2);
+      H.clickId('dz.target'); H.frames(1);
+      assert.strictEqual(K.menu.opts.length,4);
+      H.click(...H.center(K.hits.find(h=>h.menuItem===1))); H.frames(2);
+      assert.strictEqual(H.hit('dz.live.0').get(),30);
+      assert.strictEqual(U.mix.slot,1);
+      assert(H.hit('dz.preview.0'));
+      H.hit('dz.target').set(3); H.frames(1);
+      C.exec('design.use'); H.frames(1);
+      assert.strictEqual(U.mix.sel,null);
+      assert.strictEqual(H.hit('dz.live.on').args.slot,2);
+    } finally { U.mix.sel=old; K.menu=null; Doc.load(start); H.frames(1); }
+  };
+  T['design: Mix keeps all sixteen SPL controls, key and program above the keyboard'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('song.init', {}, { confirmed:true });
+      H.page('mix');
+      for (const n of [1,5,8,9,12,13,15,16]) {
+        const knobs = Array.from({length:n}, (_,k)=>'  knob K'+k+' = '+k*6).join('\n');
+        const last = n-1;
+        const src = 'effect "Panel '+n+'"\n'+knobs+'\n  control K'+last+' "Output amplitude" linear 0 100 "%"\n  left = left * K'+last+'\nend';
+        const r = await A.splRun(src); assert(r.ok,r.error);
+        if (n===1) C.exec('design.use');
+        else C.exec('insert.prog',{t:U.track,slot:0,value:U.design.prog});
+        H.page('mix'); H.frames(2);
+        lints(n+' knobs');
+        for (const id of ['mx.iprog','mx.iedit','mx.ikey','mx.imix']) assert(H.hit(id),id);
+        for (let k=0;k<n;k++) assert.strictEqual(H.hit('mx.ip'+k).get(),k*6);
+        assert(!H.hit('mx.ip'+n),'only controls declared by the program');
+        if (n>1) assert(H.hit('mx.ip'+last).x < H.hit('mx.ip0').x);
+      }
+      const slot = () => A.inserts(M.song.tracks[U.track])[0];
+      const before = V.clone(slot()), h = H.hit('mx.ip14');
+      H.drag(...H.center(h),h.x + h.w/4,h.y+h.h/2); H.frames(1);
+      assert(Math.abs(slot().p[14]-25)<2);
+      assert.strictEqual(slot().p[15],90);
+      Doc.undo(); H.frames(1); assert.deepStrictEqual(slot(),before);
+      H.wait(500); H.dbl(...H.center(H.hit('mx.ip15')));
+      assert.strictEqual(slot().p[15],90);
+    } finally { Doc.load(start); H.frames(1); }
+  };
+  T['design: SPL insert order follows the draft into Mix without changing addresses'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('song.init', {}, { confirmed: true });
+      H.page('design');
+      const o = await A.splOpen('effects/echo'), r = await A.splRun(o.src);
+      assert(r.ok, r.error); C.exec('design.use'); H.frames(2);
+      const p = M.song.micro[U.design.prog], src = A.designText(p);
+      const swapped = src.replace(/(  control TIME.*)\n(  control FEEDBACK.*)/, '$2\n$1').replace('group "Rhythm"', 'group "Beat"');
+      C.exec('design.textDraft', { value: swapped }); H.frames(2);
+      assert(H.texts.some(t => t.s === 'Beat') && !H.hit('dz.live.0'));
+      lints('Echo draft'); await C.exec('design.text', {}); H.frames(2);
+      assert(H.hit('dz.live.1').y < H.hit('dz.live.0').y);
+      H.page('mix'); H.frames(2); lints('Echo in Mix');
+      assert(H.hit('mx.ip1').x < H.hit('mx.ip0').x);
+      assert.strictEqual(H.hit('mx.ip1').get(), 45);
+      assert.strictEqual(H.hit('mx.ip0').get(), 20);
+    } finally { U.design.text = null; K.edit = null; Doc.load(start); H.frames(1); }
+  };
+  T['design: SPL voice and insert controls play their native ranges and keep live settings'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('song.init', {}, { confirmed: true });
+      H.page('design');
+      const o = await A.splOpen('racks/east');
+      const r = await A.splRun(o.src); assert(r.ok, r.error);
+      C.exec('design.view', { value: 0 }); U.design.sel = ''; H.frames(2);
+      assert(H.hit('dz.voice.pos') && H.hit('dz.voice.rk1') && !H.hit('dz.voice.rk2'));
+      lints('EAST controls');
+      const i = U.design.prog;
+      C.exec('op.rackKnob', { k: 0, n: 1, value: 73 });
+      const src = A.designText(M.song.micro[i]);
+      assert(src.includes('design.setting k=1 value=73'));
+      const edited = await A.designFromText(src.replace('label="Brightness"', 'label="Filter"'));
+      assert(edited.ok, edited.line + ' ' + edited.error);
+      assert.strictEqual(A.liveDesignOf(0).defaults[1], 73);
+      assert.strictEqual(A.liveDesignOf(0).graph.controls[0].label, 'Filter');
+      H.page('sound'); H.frames(2); assert(H.hit('op0.rk1')); lints('Live rack in Sound');
+      H.page('design'); C.exec('design.tool', { value: 2 }); C.exec('design.new');
+      C.exec('design.control', { k: 0, label: 'Cut', scale: 'switch' });
+      C.exec('design.use'); U.design.sel = ''; H.frames(2); lints('Graph insert');
+      const value = () => A.inserts(M.song.tracks[U.track]).at(-1).p[0];
+      H.clickId('dz.live.0'); H.frames(1);
+      const first = value(); H.clickId('dz.live.0'); H.frames(1);
+      assert.strictEqual(Math.abs(first - value()), 100);
+      const slot = U.design.prog, live = value();
+      const effect = await A.designFromText(A.designText(M.song.micro[slot]).replace('label="Cut"', 'label="Gate"'));
+      assert(effect.ok, effect.line + ' ' + effect.error);
+      Doc.load(JSON.parse(json(M.song)));
+      assert.strictEqual(M.song.micro[slot].graph.controls[0].label, 'Gate');
+      assert.strictEqual(value(), live);
+      assert.strictEqual(M.song.micro[i].graph.controls[0].label, 'Filter');
+      assert.strictEqual(M.song.micro[i].defaults[1], 73);
+    } finally { Doc.load(start); H.frames(1); }
+  };
+  T['design: VID opens the selected channel in Script and protects existing text'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, vid=A.vid;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true});
+      for (const file of ['rings','monitor-wall','wipe-chevron']) {
+        const {src}=await A.splOpen('pictures/'+file);
+        const r=await A.splRun(src.replaceAll('ch=0','ch=1')); assert(r.ok,r.error);
+      }
+      const before=json(M.song);
+      C.exec('spl.text',{value:'# Work in progress'});
+      C.exec('vid.view',{value:6}); C.exec('vid.sel',{ch:0}); H.page('vid');
+      assert(!H.hit('vid.fxScript') && !H.hit('vid.wprogScript'));
+      C.exec('vid.sel',{ch:1}); H.frames(2); lints('channel programs');
+      H.clickId('vid.progScript'); H.frames(1); H.clickId('dlg.b0'); H.frames(1);
+      assert.strictEqual(U.spl.src,'# Work in progress');
+      for (const [key,slot] of [['prog','source'],['fx','effect'],['wprog','wipe']]) {
+        H.page('vid'); assert(H.hit('vid.'+key+'E'));
+        H.clickId('vid.'+key+'Script'); H.frames(1); H.clickId('dlg.b1');
+        assert(await H.until(()=>A.pixelDraft()?.frame),slot);
+        H.frames(2); assert(H.hit('sp.run'));
+        assert.strictEqual(U.spl.name,'pictures/channel-2-'+slot);
+        assert.strictEqual(A.pixelEdit().ch,1);
+        assert.strictEqual(json(M.song),before);
+      }
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; }
+  };
+  T['design: reopen installed pixel programs after reload and update even with 64 slots'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, vid=A.vid;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true});
+      for (const file of ['rings','monitor-wall','wipe-chevron']) {
+        const r=await A.splRun((await A.splOpen('pictures/'+file)).src); assert(r.ok,r.error);
+      }
+      C.exec('vid.knob',{ch:0,j:0,value:27});
+      const song=V.clone(M.song);
+      while (song.micro.length<64) song.micro.push({...V.clone(song.micro[0]),name:'COPY '+song.micro.length});
+      Doc.load(song); H.page('design');
+      const items=A.splOpenItems(()=>{},'pictures').filter(o=>o.args?.name.startsWith('pictures/channel-'));
+      assert.deepStrictEqual(items.map(o=>o.hint),['SOURCE','EFFECT','WIPE']);
+      for (const [i,item] of items.entries()) {
+        const before=json(M.song), count=Doc.history.length;
+        await C.exec('spl.open',item.args); H.frames(2);
+        assert(A.pixelDraft()?.frame,U.spl.err);
+        assert(!H.hit('sp.pixel.channel')); lints('installed '+item.hint);
+        const src=U.spl.src;
+        assert.deepStrictEqual(A.pixelEdit(),{ch:0,copy:false});
+        assert((await A.splRun(src)).ok);
+        assert.strictEqual(Doc.history.length,count);
+        if (!i) {
+          assert.strictEqual(A.pixelDraft().knobs[0],27);
+          await C.exec('spl.picture',{j:0,value:71});
+        } else {
+          const value=i===1?src.replace('BOX2','READ'):src.replace('192','176');
+          assert.notStrictEqual(value,src); C.exec('spl.text',{value});
+        }
+        const r=await A.splRun(U.spl.src); assert(r.ok,r.error);
+        assert.strictEqual(M.song.micro.length,64);
+        if (!i) {
+          assert.strictEqual(vid.knobs(M.song,0)[0],71);
+          assert(U.spl.src.includes('j=0 value=71'));
+        } else assert.notStrictEqual(json(M.song.micro[i].px),json(JSON.parse(before).micro[i].px));
+        assert.strictEqual(Doc.history.length,count+1);
+        assert.deepStrictEqual(S.validate(M.song),[]);
+        Doc.undo(); assert.strictEqual(json(M.song),before);
+      }
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; }
+  };
+  T['design: shared pixel updates isolate the graph, preserve other channels and reject stale edits'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, vid=A.vid;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      const r=await A.splRun((await A.splOpen('pictures/rings')).src); assert(r.ok,r.error);
+      C.exec('vid.gen',{ch:1,value:vid.GENS.indexOf('USER')}); C.exec('vid.prog',{ch:1,value:0});
+      const path='pictures/channel-1-source';
+      const {src}=await A.splOpen(path);
+      const edit=async value=>{C.exec('spl.text',{value}); return A.splRun(value);};
+      const other=json(vid.chan(M.song,1)), original=json(M.song.micro[0]);
+      assert((await edit(src.replace('j=0 value=12','j=0 value=35'))).ok);
+      assert.strictEqual(M.song.micro.length,1);
+      const before=json(M.song), h=Doc.history.length;
+      for (const bad of [src+'\nsong.init',src.replaceAll('ch=0','ch=1'),src.replace('"DIST"','"TYPO"')]) {
+        assert(!(await edit(bad)).ok); assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,h);
+      }
+      const change=src.replace('"Density"','"Spacing"');
+      C.exec('spl.text',{value:change});
+      assert(A.pixelEdit().copy);
+      const copy=await A.splRun(change); assert(copy.ok,copy.error);
+      assert.strictEqual(vid.chan(M.song,0).prog,1);
+      assert.strictEqual(vid.knobList(M.song,0)[0].label,'Spacing');
+      assert.strictEqual(json(vid.chan(M.song,1)),other);
+      assert.strictEqual(json(M.song.micro[0]),original);
+      assert(!A.pixelEdit().copy);
+      assert((await A.splRun(U.spl.src)).ok);
+      assert.strictEqual(Doc.history.length,h+1);
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+      assert(!(await A.splRun(U.spl.src)).ok);
+      const full=V.clone(M.song);
+      while (full.micro.length<64) full.micro.push({...V.clone(full.micro[0]),name:'COPY '+full.micro.length});
+      Doc.load(full); await A.splOpen(path);
+      const fullBefore=json(M.song), refused=await edit(change);
+      assert(!refused.ok && refused.error.includes('shared'),refused.error);
+      assert.strictEqual(json(M.song),fullBefore);
+      C.exec('vid.knob',{ch:0,j:0,value:99});
+      assert((await edit(src)).error.includes('changed'));
+      assert.strictEqual(vid.knobs(M.song,0)[0],99);
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; }
+  };
+  T['design: SPL pixel graphs match the factory and reject invalid wiring before installation'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, X=window.S88Pix;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      for (const [file,name,cycles] of [['rings','CYCLE',1],['plasma','PLASMA',2],['tunnel','TUNNEL',4],['munching-squares','MUNCHING SQUARES',1],['mirror','MIRROR',1],['flip','FLIP',1],['kaleidoscope','KALEIDOSCOPE',1],
+        ['shoulder','SHOULDER',2],['monitor-wall','MONITOR WALL',2],['key-shadow','KEY SHADOW',2]]) {
+        const {src}=await A.splOpen('pictures/'+file), before=json(M.song);
+        const factory=A.DESIGN_PIC_OWN.find(o=>o.name===name);
+        const expected=X.compile(factory.own.graph,name);
+        assert.strictEqual(expected.cost,cycles);
+        assert.strictEqual(A.pixelPlan(src).program.kind,expected.prog.kind);
+        const r=await A.splRun(src); assert(r.ok,file+' '+r.error);
+        const p=M.song.micro[U.design.prog];
+        assert.deepStrictEqual(X.encode(p),X.encode(expected.prog));
+        assert.strictEqual(p.cost,cycles);
+        const text=A.designText(p);
+        assert(text.includes('design.pixel name='),file);
+        const edited=await A.designFromText(text);
+        assert(edited.ok,edited.error);
+        assert.deepStrictEqual(X.encode(M.song.micro[U.design.prog]),X.encode(p),file+' retains palette and instructions');
+        Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
+      }
+      const {src}=await A.splOpen('pictures/munching-squares'), before=json(M.song);
+      const changed=src.replace('"XOR"','"OR"');
+      assert.notDeepStrictEqual(A.pixelPlan(changed).program.px,A.pixelPlan(src).program.px);
+      assert(!A.pixelPlan(src.replace('"XOR"','str("XOR")')));
+      const bad=src.replace('"XOR"','"TYPO"');
+      assert(!A.pixelPlan(bad)); assert(!(await A.splRun(bad)).ok);
+      assert.strictEqual(json(M.song),before);
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['design: wipe sliders edit only the draft, reset and survive a channel update'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, vid=A.vid;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      const before=json(M.song);
+      await C.exec('spl.open',{name:A.wipePath(200),preview:true,ch:0});
+      const src=U.spl.src, first=A.pixelDraft().frame;
+      const settings=()=>V.pixelSettings(A.pixelDraft()).map(o=>o.get());
+      H.frames(2); assert(H.hit('sp.pixel.0') && H.hit('sp.pixel.1')); lints('Blinds');
+      assert.deepStrictEqual(settings(),[8,96]);
+      await C.exec('spl.picture',{playing:false});
+      first.advance(1000); first.advance(1100); assert(first.position>0);
+      await C.exec('spl.picture',{j:0,value:33}); assert.strictEqual(U.spl.src,src);
+      await C.exec('spl.picture',{j:0,value:9});
+      assert.strictEqual(U.spl.src,src.replace('{"v":8}','{"v":9}'));
+      assert.strictEqual(A.pixelDraft().frame.position,first.position);
+      assert.notDeepStrictEqual(A.pixelDraft().frame.rgba,first.rgba);
+      await C.exec('spl.picture',{j:1,value:64});
+      assert.deepStrictEqual(settings(),[9,64]);
+      await C.exec('spl.picture',{}); assert.strictEqual(U.spl.src,src);
+      await C.exec('spl.picture',{j:0,value:11});
+      await C.exec('spl.picture',{ch:2});
+      assert(!A.pixelDraft().playing); assert.deepStrictEqual(settings(),[11,96]);
+      assert.strictEqual(json(M.song),before);
+      const r=await A.splRun(U.spl.src); assert(r.ok,r.error);
+      Doc.load(JSON.parse(json(M.song)));
+      await C.exec('spl.open',{name:'pictures/channel-3-wipe'});
+      assert.deepStrictEqual(settings(),[11,96]);
+      await C.exec('spl.picture',{j:1,value:32});
+      const updated=await A.splRun(U.spl.src); assert(updated.ok,updated.error);
+      await C.exec('spl.picture',{}); assert.deepStrictEqual(settings(),[11,32]);
+      await C.exec('spl.open',{name:'pictures/channel-3-wipe'});
+      assert.deepStrictEqual(settings(),[11,32]);
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['design: an edited family tile keeps its name, preview and fitted map on reload'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, vid=A.vid;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true});
+      await C.exec('spl.open',{name:A.wipePath(200),preview:true,ch:0});
+      const draft=A.pixelDraft(), title=vid.wipeName(200), X=window.S88Pix;
+      assert(draft.frame,draft.error); assert.strictEqual(draft.program.name,title);
+      const text=U.spl.src.replace('{"v":8}', '{"v":9}');
+      assert.notStrictEqual(text,U.spl.src);
+      C.exec('spl.text',{value:text}); await C.exec('spl.picture',{});
+      const changed=A.pixelDraft();
+      assert(changed.frame,changed.error);
+      assert.notDeepStrictEqual(changed.frame.rgba,draft.frame.rgba);
+      const r=await A.splRun(text); assert(r.ok,r.error);
+      const code=X.encode(changed.program);
+      Doc.load(JSON.parse(json(M.song)));
+      await C.exec('spl.open',{name:'pictures/channel-1-wipe'});
+      assert.deepStrictEqual(X.encode(A.pixelDraft().program),code);
+      assert.strictEqual(A.pixelDraft().program.name,title);
+      assert.deepStrictEqual(A.pixelDraft().frame.rgba,changed.frame.rgba);
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['design: ROM wipe scripts match the chip icons in saved cue order'] = async () => {
+    const saved={...U.spl}, vid=A.vid;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load();
+      const X=window.S88Pix;
+      const row='  ["turn", "NUMBER", 0, 0, {"v": 0}],  # @variants ';
+      assert.throws(()=>X.wipeVariants(row+'0 1 1'),/distinct/);
+      assert.throws(()=>X.wipeVariants(row+'1 2 3'),/starting/);
+      assert.throws(()=>X.wipeVariants(row.replace('NUMBER','X')+'0 1'),/NUMBER/);
+      assert.deepStrictEqual(window.S88Vse.wipeIcon(35,80,50),window.S88Vse.wipeIcon(35,64,40));
+      assert.strictEqual(A.splFiles.wipes.length,63);
+      assert.strictEqual(Object.keys(A.splWipes).length,372);
+      assert.strictEqual(A.wipePath(372),'');
+      assert.strictEqual(A.splFind('wipes/151-linear'),'');
+      for (const id of Object.keys(A.splWipes).map(Number)) {
+        const file=A.wipePath(id), {src}=await A.splOpen(file);
+        assert(!src.includes('@variants'));
+        const plan=A.pixelPlan(src);
+        assert.strictEqual(plan?.program.kind,'WIPE',file);
+        const icon=window.S88Vse.wipeIcon(id,16,10);
+        for (let y=0;y<10;y++) for (let x=0;x<16;x++) {
+          const v=window.S88Pix.run(plan.program,{},20*x+10,20*y+10);
+          assert.strictEqual(icon[16*y+x],Math.max(0,Math.min(255,v)),file);
+        }
+      }
+    } finally { Object.assign(U.spl,saved); }
+  };
+  T['design: SPL wipes preview privately, install on the selected channel and reopen as editable graphs'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, vid=A.vid, X=window.S88Pix;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load();
+      for (const [file,name] of [['ribbons','RIBBONS'],['chevron','CHEVRON'],['cascade','CASCADE']]) {
+        await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+        if (file!=='ribbons') Doc.dispatch(vid.ops(M.song,0,'gen','BARS'));
+        const {src}=await A.splOpen('pictures/wipe-'+file), plan=A.pixelPlan(src);
+        assert.strictEqual(plan?.program.kind,'WIPE',file);
+        assert(!A.pixelPlan(src.replace('"X"','"TIME"')));
+        const before=json(M.song);
+        vid.restart(); vid.step(1); const live=vid.checksum();
+        await C.exec('spl.picture',{}); H.frames(2);
+        const d=A.pixelDraft(); assert(d.frame,d.error); lints(file+' wipe');
+        assert.strictEqual(d.frame.testCard,file==='ribbons');
+        const initial=d.frame.rgba.slice();
+        d.frame.advance(0);
+        const moving=d.frame.advance(100);
+        assert(moving.some((v,i)=>v!==initial[i]),file);
+        await C.exec('spl.picture',{ch:1});
+        assert.strictEqual(A.pixelDraft().ch,1);
+        assert.strictEqual(vid.checksum(),live); assert.strictEqual(json(M.song),before);
+        const result=await A.splRun(U.spl.src); assert(result.ok,result.error);
+        assert.strictEqual(vid.get(M.song,1,'wprog'),U.design.prog);
+        const installed=M.song.micro[U.design.prog], code=X.encode(installed);
+        assert.strictEqual(installed.kind,'WIPE');
+        const text=A.designText(installed);
+        assert(text.includes('wipe=true'));
+        const edit=await A.designFromText(text); assert(edit.ok,edit.error);
+        assert.deepStrictEqual(X.encode(M.song.micro[U.design.prog]),code);
+        Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
+        C.exec('design.tool',{value:4});
+        C.exec('design.open',{value:A.designWipeFamilies().length+Object.keys(X.WIPE_OWN).indexOf(name)});
+        assert.deepStrictEqual(X.encode(M.song.micro[U.design.prog]),code);
+      }
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['design: broadcast effects preserve the picture inside the inset, tiles and key'] = async () => {
+    const X=window.S88Pix;
+    const run=async file=>{
+      const p=A.pixelPlan((await A.splOpen('pictures/'+file)).src).program;
+      assert.strictEqual(p.kind,'FX');
+      return (x,y,src)=>X.run(p,{src},x,y);
+    };
+    const inset=await run('shoulder'), wall=await run('monitor-wall'), shadow=await run('key-shadow');
+    const shot=(x,y)=>1+(x+3*y)%255;
+    const four=(x,y)=>shot(x,y) | shot(x+1,y)<<8 | shot(x,y+1)<<16 | shot(x+1,y+1)<<24;
+    for (const x of [0,135,136,159,160,295,296,319]) for (const y of [0,19,20,99,100,119,120,199]) {
+      const inside=x>=136 && x<296 && y>=20 && y<120;
+      assert.strictEqual(inset(x,y,shot),inside ? four(2*(x-136),2*(y-20)) : 0);
+      assert.strictEqual(wall(x,y,shot),four(2*x%320,2*y%200));
+    }
+    const title=(x,y)=>x<10 && y<10 ? 241 : 0;
+    assert.strictEqual(shadow(7,8,title),241);
+    assert.strictEqual(shadow(12,12,title),1);
+    assert.strictEqual(shadow(13,12,title),0);
+    assert.strictEqual(shadow(10,0,title),0);
+  };
+  T['design: pixel effects preview a channel privately and bypass on the same frame'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, vid=A.vid;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load();
+      for (const source of ['PLASMA','USER','CLIP','WORDS','MOTION']) {
+        await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+        C.exec('vid.solo',{ch:0});
+        if (source==='MOTION') {
+          C.exec('motion.scene',{value:0});
+          const r=await A.splRun((await A.splOpen('pictures/pulse')).src); assert(r.ok,r.error);
+          assert(vid.liveScene(M.song,vid.chan(M.song,0).clip));
+        } else if (source==='USER') {
+          const r=await A.splRun((await A.splOpen('pictures/munching-squares')).src); assert(r.ok,r.error);
+        } else {
+          if (source==='CLIP') Doc.dispatch(vid.clipOps(M.song,0,vid.testCard()));
+          Doc.dispatch(vid.ops(M.song,0,'gen',source));
+          if (source==='WORDS') Doc.dispatch(vid.ops(M.song,0,'text','RISE'));
+        }
+        const {src}=await A.splOpen('pictures/mirror');
+        vid.restart(); vid.step(1);
+        const live=vid.checksum(), before=json(M.song), count=Doc.history.length;
+        await C.exec('spl.picture',{}); H.frames(2);
+        const d=A.pixelDraft(); assert(d.frame,d.error); lints(source+' mirror');
+        const first=d.frame;
+        await C.exec('spl.picture',{playing:false});
+        H.clickId('sp.pixel.before'); H.frames(1); assert(d.bypass);
+        assert(d.frame.rgba.some((v,i)=>v!==first.rgba[i]),source+' changes');
+        H.clickId('sp.pixel.after'); H.frames(1);
+        assert.strictEqual(d.frame.rgba.findIndex((v,i)=>v!==first.rgba[i]),-1);
+        if (source==='PLASMA') {
+          d.frame.advance(0); const moving=d.frame.advance(100).slice();
+          assert(moving.some((v,i)=>v!==first.rgba[i]));
+          await C.exec('spl.picture',{bypass:true}); await C.exec('spl.picture',{bypass:false});
+          assert.strictEqual(d.frame.rgba.findIndex((v,i)=>v!==moving[i]),-1,'same moving frame');
+        }
+        assert.strictEqual(vid.checksum(),live); assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,count);
+        const r=await A.splRun(src); assert(r.ok,r.error);
+        vid.restart(); vid.step(1);
+        assert.strictEqual(vid.rgba().findIndex((v,i)=>v!==first.rgba[i]),-1,source+' matches on air');
+        assert.strictEqual(vid.meter().cost,first.cost,source+' cost');
+        Doc.undo(); assert.strictEqual(json(M.song),before);
+      }
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['design: Sundown previews the declared groups, ranges and switch before Run and after reload'] = async () => {
+    const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      const before=json(M.song), history=Doc.history.length;
+      await C.exec('spl.open',{name:'pictures/sundown',preview:true});
+      const draft=()=>A.pixelDraft(), rows=()=>V.pixelSettings(draft());
+      H.frames(2); lints('Sundown');
+      assert.deepStrictEqual(rows().map(o=>[o.j,o.heading,o.label]),[[1,'Sun','Radius'],[2,'Water','Reflection'],[0,'','Swell']]);
+      assert(H.hit('sp.pixel.1').y<H.hit('sp.pixel.2').y && H.hit('sp.pixel.2').y<H.hit('sp.pixel.0').y);
+      assert.strictEqual(H.hit('sp.pixel.2').args.value,0);
+      for (let v=0;v<256;v++) assert.strictEqual(V.faceValue(rows()[0].control,v,255),(36+(v>>2))+'px');
+      const first=draft().frame;
+      first.advance(-1); first.advance(0); const lit=first.advance(100).slice();
+      await C.exec('spl.picture',{playing:false});
+      H.clickId('sp.pixel.2'); assert(await H.until(()=>!draft().busy));
+      assert.strictEqual(draft().knobs[2],0); assert.strictEqual(draft().frame.position,first.position);
+      assert.notDeepStrictEqual(draft().frame.rgba,lit);
+      H.clickId('sp.pixel.2'); assert(await H.until(()=>!draft().busy));
+      assert.deepStrictEqual(draft().frame.rgba,lit);
+      H.clickId('sp.pixel.1'); assert(await H.until(()=>!draft().busy));
+      const radius=draft().knobs[1]; assert.notStrictEqual(radius,112);
+      assert.strictEqual(json(M.song),before); assert.strictEqual(history,Doc.history.length);
+      const r=await A.splRun(U.spl.src); assert(r.ok,r.error);
+      assert.deepStrictEqual(vid.knobs(M.song,0).slice(0,3),[132,radius,255]);
+      assert.strictEqual(Doc.history.length,history+1);
+      Doc.undo(); assert.strictEqual(json(M.song),before); Doc.redo();
+      Doc.load(JSON.parse(json(M.song)));
+      await C.exec('spl.open',{name:'pictures/channel-1-source'}); H.frames(2);
+      assert.deepStrictEqual(rows().map(o=>[o.heading,o.control.scale,o.get()]),[['Sun','steps',radius],['Water','switch',255],['','linear',132]]);
+      H.clickId('sp.pixel.2'); assert(await H.until(()=>!draft().busy));
+      assert((await A.splRun(U.spl.src)).ok);
+      assert.strictEqual(vid.knobs(M.song,0)[2],0);
+      Doc.undo(); assert.strictEqual(vid.knobs(M.song,0)[2],255);
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['design: the last of eight grouped pixel controls scrolls into reach and stays there'] = async () => {
+    const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      C.exec('design.tool',{value:6});
+      const nodes=[], controls=[], inputs=[];
+      for(let j=0;j<8;j++) {
+        nodes.push(['k'+j,'SETTING',20,j*80,{k:j}]);
+        if(j) nodes.push(['s'+j,'ADD',150,j*80,{a:j===1?'k0':'s'+(j-1),b:'k'+j}]);
+        controls.push('design.control k='+j+' label="Level" group="Bank '+j+'" unit="%"');
+        inputs.push('vid.knob ch=0 j='+j+' value=32');
+      }
+      nodes.push(['out','OUT',340,560,{v:'s7'}]);
+      C.exec('spl.text',{value:['design.tool value=1','design.pixel name="BANK" nodes='+JSON.stringify(nodes),...controls,'vid.sel ch=0','design.use',...inputs].join('\n')});
+      await C.exec('spl.picture',{}); H.frames(2); lints('Bank top');
+      assert(H.hit('sp.pixel.0') && !H.hit('sp.pixel.7'));
+      for(let i=0;i<16 && !H.hit('sp.pixel.7');i++) {H.clickId('sp.pixel.scroll.dn'); H.frames(1);}
+      H.clickId('sp.pixel.7'); assert(await H.until(()=>!A.pixelDraft().busy));
+      assert.notStrictEqual(A.pixelDraft().knobs[7],32);
+      assert(H.hit('sp.pixel.7') && H.hit('sp.pixel.frame')); lints('Bank bottom');
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['design: Four waves and Monitor wall draw every frame on two channels'] = async () => {
+    const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true});
+      H.page('design');
+      for (const file of ['rings','monitor-wall']) {
+        const result=await A.splRun((await A.splOpen('pictures/'+file)).src);
+        assert(result.ok,result.error);
+      }
+      const before=json(M.song), h=Doc.history.length;
+      const {src}=await A.splOpen('pictures/plasma');
+      await C.exec('spl.picture',{}); H.frames(2); lints('Four waves');
+      assert(H.hit('sp.pixel.channel') && H.hit('sp.pixel.1'));
+      assert.strictEqual(A.pixelDraft().ch,1);
+      const original=A.pixelDraft().frame.rgba.slice();
+      await C.exec('spl.picture',{j:0,value:64});
+      assert(A.pixelDraft().frame.rgba.some((v,i)=>v!==original[i]));
+      await C.exec('spl.picture',{});
+      assert.strictEqual(json(M.song),before);
+      const r=await A.splRun(src); assert(r.ok,r.error);
+      vid.restart(); vid.step(1);
+      const meter=vid.meter(); assert.strictEqual(meter.next,480000);
+      assert.strictEqual(meter.budget,512000); assert.strictEqual(meter.rate,30);
+      assert.strictEqual(Doc.history.length,h+1);
+      Doc.undo(); assert.strictEqual(json(M.song),before);
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['design: factory sources keep SPL controls and apply starts only on first Use'] = async () => {
+    const start=V.clone(M.song), tool=U.design.tool, vid=A.vid, sel=vid.ui().sel, saved={...U.spl};
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      const plan=A.pixelPlan((await A.splOpen('pictures/tunnel')).src);
+      H.page('design'); C.exec('design.tool',{value:1}); vid.ui().sel=1;
+      C.exec('design.open',{value:A.DESIGN_PIC_OWN.findIndex(o=>o.name==='TUNNEL')});
+      const p=M.song.micro[U.design.prog];
+      assert.deepStrictEqual(p.graph.controls,plan.program.graph.controls);
+      assert.strictEqual(p.graph.controls[2].scale,'switch');
+      H.frames(2); assert(C.when('design.use',{}),JSON.stringify([p.error,U.design.tool,C.whyNot('design.use',{}),A.designProg(M.song)?.name])); C.exec('design.use'); assert.deepStrictEqual(vid.knobs(M.song,1).slice(0,3),[0,20,0]);
+      C.exec('vid.knob',{ch:1,j:1,value:37}); C.exec('design.use');
+      assert.strictEqual(vid.knobs(M.song,1)[1],37);
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; vid.ui().sel=sel; H.frames(1); }
+  };
+  T['design: pixel preview matches the solo VSE frame and cost without touching the live chip'] = async () => {
+    const start=V.clone(M.song), vid=A.vid, saved={...U.spl}, tool=U.design.tool;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true});
+      H.page('design'); C.exec('vid.solo',{ch:0});
+      const {src}=await A.splOpen('pictures/rings');
+      assert(!A.pixelPlan(src+'\nsong.init') && !A.pixelPlan(src+'\nvid.knob ch=0 j=1 value=12') && !A.pixelPlan(src.replace('k=0 start=12','k=1 start=12')));
+      assert(A.pixelPlan(src)); H.frames(2); assert(H.hit('sp.picture'));
+      vid.step(1);
+      const live=vid.checksum(), song=json(M.song), count=Doc.history.length;
+      await C.exec('spl.picture',{}); H.frames(2);
+      const first=A.pixelDraft();
+      assert(first.frame,first.error); assert(H.hit('sp.pixel.0')); lints('Rings');
+      assert.strictEqual(first.knobs[0],12);
+      H.clickId('sp.pixel.play'); assert(!first.playing);
+      H.clickId('sp.pixel.frame'); assert(first.playing);
+      first.frame.advance(-1); first.frame.advance(0);
+      assert(first.frame.advance(80).some((b,i)=>first.frame.rgba[i]!==b));
+      await C.exec('spl.picture',{playing:false});
+      await C.exec('spl.picture',{j:0,value:79});
+      const d=A.pixelDraft(), f=d.frame;
+      assert(!d.playing && f.rgba.some((b,i)=>first.frame.rgba[i]!==b));
+      assert.strictEqual(vid.checksum(),live); assert.strictEqual(json(M.song),song);
+      assert.strictEqual(Doc.history.length,count);
+      const r=await A.splRun(src); assert(r.ok,r.error);
+      assert.strictEqual(vid.knobs(M.song,0)[0],79);
+      assert.strictEqual(f.position,first.frame.position);
+      vid.restart(); vid.step(f.position+1);
+      const px=vid.rgba(), meter=vid.meter();
+      assert.deepStrictEqual([f.cost,f.budget,f.rgba.length],[meter.cost,meter.budget,px.length]);
+      assert.strictEqual(px.findIndex((b,i)=>f.rgba[i]!==b),-1,'every channel byte matches');
+      assert.strictEqual(Doc.history.length,count+1);
+      Doc.undo(); assert(json(M.song)===song,'one undo restores the original channel and design slots');
+    } finally { Doc.load(start); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['design: SPL controls survive source edits and song reload on a video channel'] = async () => {
+    const start = V.clone(M.song), vid = A.vid;
+    try {
+      await C.exec('song.init', {}, { confirmed: true });
+      vid.ui().sel = 0; H.page('design');
+      const o = await A.splOpen('pictures/rings');
+      assert(o.ok);
+      const run = await A.splRun(o.src); assert(run.ok, run.line + ' ' + run.error);
+      const i = U.design.prog, desc = () => vid.knobList(M.song, 0)[0];
+      assert.strictEqual(desc().label, 'Density');
+      const src = A.designText(M.song.micro[i]);
+      assert(src.includes('design.control k=0 label="Density"'));
+      assert(!C.when('design.control', { k: 0, scale: 'exp', label: 'Bad', low: 0 }));
+      C.exec('design.view', { value: 2 });
+      C.exec('design.textDraft', { value: src.replace('"Density"', '"Spacing" group="Pattern"') }); H.frames(2);
+      assert(H.texts.some(t => t.s === 'Spacing') && H.texts.some(t => t.s === 'Pattern'));
+      assert.strictEqual(desc().label, 'Density'); lints('video draft');
+      C.exec('design.textRevert'); C.exec('design.view', { value: 0 });
+      const changed = await A.designFromText(src.replace('"Density"', '"Spacing"'));
+      assert(changed.ok, changed.line + ' ' + changed.error);
+      assert.strictEqual(desc().label, 'Spacing');
+      Doc.undo(); assert.strictEqual(desc().label, 'Density'); Doc.redo();
+      C.exec('vid.knob', { ch: 0, j: 0, value: 179 });
+      Doc.load(JSON.parse(json(M.song)));
+      assert.strictEqual(desc().label, 'Spacing');
+      assert.strictEqual(vid.knobs(M.song, 0)[0], 179);
+      C.exec('design.tool', { value: 1 }); C.exec('design.prog', { value: i });
+      C.exec('design.control', { k: 0, scale: 'switch', label: 'Bands' });
+      H.frames(2); lints('Rings switch');
+      H.clickId('dz.pixel.0'); H.frames(1); assert.strictEqual(vid.knobs(M.song, 0)[0], 0);
+      H.clickId('dz.pixel.0'); H.frames(1); assert.strictEqual(vid.knobs(M.song, 0)[0], 255);
+    } finally { Doc.load(start); H.frames(1); }
   };
   // VIDEO EFFECT and WIPE DESIGN (43.20): the machine's own opened as designs of yours, each compiling to the VSE-88's
   // pixel microcode within its price; USE puts each on VID's channel, the chip draws it, a cue takes ITS OWN wipe.
@@ -603,6 +1951,13 @@ module.exports = (H, assert) => {
       vid.ui().sel = 0; const cyc = M.song.micro.findIndex(p => p.name === 'MUNCHING SQUARES');
       C.exec('design.prog', { value: cyc }); assert(C.when('design.use', {}), 'USE: ' + C.whyNot('design.use', {})); C.exec('design.use');
       assert.deepStrictEqual([vid.get(M.song, 0, 'gen'), vid.get(M.song, 0, 'prog')], ['USER', cyc], 'USE: channel 1 a USER source drawing MUNCHING SQUARES');
+      const cycle = M.song.micro.findIndex(p => p.name === 'CYCLE');
+      C.exec('design.prog', { value: cycle }); C.exec('design.use'); H.frames(2);
+      assert(H.hit('dz.pixel.0') && !H.hit('dz.pixel.1'), 'only the rings setting is used');
+      C.exec('vid.knob', { ch: 0, j: 0, value: 37 }); H.frames(2);
+      assert.strictEqual(vid.knobs(M.song, 0)[0], 37);
+      lints('channel controls on Design');
+      C.exec('design.prog', { value: cyc }); C.exec('design.use');
       const sym = () => { const px = vid.rgba(); if (!px) return -1; const h = 200, w = px.length / 4 / h; let same = 0, n = 0;
         for (let y = 0; y < h; y += 7) for (let x = 0; x < w / 2; x += 3) { const a = (y * w + x) * 4, b = (y * w + w - 1 - x) * 4; ++n; if (px[a] === px[b] && px[a + 1] === px[b + 1] && px[a + 2] === px[b + 2]) ++same; }
         return same / n; };
@@ -682,6 +2037,10 @@ module.exports = (H, assert) => {
       assert(tabs.length === n0 + 1 && set && set.name === 'PULSE' && set.frames.length === 16, 'USE: a set of 16 frames, PULSE, marked with its design: ' + JSON.stringify(tabs.map(x => [x.name, x.design, x.frames.length])) + ' ' + pu);
       const op = A.patch().ops[0];
       assert(op.type === 'TABLE' && op.table === 'PULSE', 'operator A a TABLE playing it');
+      H.frames(2); assert(H.hit('dz.voice.live') && H.hit('dz.preview.0'));
+      H.clickId('dz.voice.live'); H.frames(2);
+      assert(H.hit('dz.voice.pos') && !H.hit('dz.voice.rk3'), 'PULSE exposes shape and hides unused knobs');
+      lints('live voice faceplate'); H.clickId('dz.voice.live'); H.frames(1);
       const f0 = D.b64ToFrame(set.frames[0]), f15 = D.b64ToFrame(set.frames[15]), up = (/** @type {Float32Array} */ f) => f.filter(v => v > 0).length;
       assert(Math.abs(up(f0) - 128) < 6 && up(f15) > 230, 'its first frame a square, its last narrow: ' + up(f0) + ', ' + up(f15) + ' of 256 high');
       // USE again: the same set printed again, none added

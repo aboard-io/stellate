@@ -36,7 +36,7 @@ function layout(ch, w) {
   const gap = () => { if (L.length && L[L.length - 1].t !== 'gap') L.push({ t: 'gap' }); };
   L.push({ t: 'title', s: titleOf(ch) });
   if (ch === 'icons') {
-    para('Every picture on the machine is a thing you would find in a 1988 studio: what it shows tells you what it does. Here is each one, family by family.');
+    para('Choose an icon to draw your own. Try it on a button, then choose APPLY to use it on this device.');
     for (const f of H.icons) { gap(); L.push({ t: 'h', s: f.title.toUpperCase() }); for (const i of f.icons) { const ls = G.wrap(i.is, w - 24); ls.forEach((s, j) => L.push({ t: j ? 'p' : 'icon', s, x: 24, icon: j ? undefined : i.name })); } }
   } else if (ch === 'blocks') {
     para('A design is blocks and the cables between them. Here is every kind of block, for the sound, the notes and the pictures: what it does, its sockets in and out, and its settings, from the lowest to the highest (where it starts).');
@@ -52,18 +52,18 @@ function layout(ch, w) {
       }
     }
   } else if (ch === 'tutorials') {
-    para('Three ways to learn the machine. Click a title to start.'); gap();
+    para('Choose a piece to make. You can change the notes as you go.'); gap();
+    L.push({ t: 'h', s: 'LESSONS' }); gap();
+    para('Each study starts a new piece. Save & Start keeps your current song in Files. Choose Leave to switch back or keep playing your new piece.', 'dim'); gap();
+    for (const [key, title, about] of LESSONS) { L.push({ t: 'tut', kind: 'lesson', s: title, key }); para(about, 'dim', 24); gap(); }
     L.push({ t: 'h', s: 'TUTORIALS' }); gap();
-    para('Each tutorial makes a whole first song, one step at a time. The steps show along the bottom of the screen; a step is done when you do it. SKIP a step or STOP at any time: the song stays as it is.', 'dim');
+    para('Follow the strip at the bottom of the screen. It advances as you play. Choose SKIP to move on or STOP to keep the song.', 'dim');
     gap();
     if (!H.tuts.length) para('(The tutorials are still loading.)', 'dim');
     for (const t of H.tuts) { L.push({ t: 'tut', s: t.title + '  (' + t.steps.length + ' STEPS)', key: t.key }); para(t.about, 'dim', 24); gap(); }
     L.push({ t: 'h', s: 'COURSES' }); gap();
-    para('A course teaches one idea at a time: a card explains it, an example plays, you write your own and CHECK marks it. Your place is kept.', 'dim'); gap();
+    para('Listen to an example, write a part and choose CHECK for feedback on your notes. You can resume later.', 'dim'); gap();
     for (const [key, title, about] of COURSES) { L.push({ t: 'tut', kind: 'course', s: title, key }); para(about, 'dim', 24); gap(); }
-    L.push({ t: 'h', s: 'LESSONS' }); gap();
-    para('A lesson builds a song in the console from one note up, a step at a time, each step heard. Type next to go on.', 'dim'); gap();
-    for (const [key, title, about] of LESSONS) { L.push({ t: 'tut', kind: 'lesson', s: title, key }); para(about, 'dim', 24); gap(); }
   } else {
     const c = H.ch[ch];
     if (!c) { para('(This chapter is still loading.)', 'dim'); laid = { key: '', lines: L }; return L; }
@@ -79,7 +79,7 @@ function layout(ch, w) {
     }
     if ((c.howto || []).length) { L.push({ t: 'h', s: 'HOW TO' }); gap(); }
     for (const h of c.howto || []) {
-      L.push({ t: 'sub', s: h.title.toUpperCase() });
+      L.push({ t: 'sub', s: h.title.toUpperCase(), key: h.key });
       h.steps.forEach((s, i) => { const ls = G.wrap(s, w - 24); ls.forEach((l, j) => L.push({ t: 'p', s: (j ? '' : String(i + 1) + '.'), x: 0 }, { t: 'p', s: l, x: 24 })); });
       gap();
     }
@@ -99,14 +99,16 @@ const cmdIcon = id => { const ic = C.iconOf(id, {}); return ic && rowSize(ic) ? 
 /** @param {string} id */
 const tipOf = id => { try { return C.tipOf(id, {}) || ''; } catch (e) { return ''; } };
 // ---- where the looked-up control is: scrolled to and lit, once a time it is asked for
-let shownCmd = '';
+let shownVisit = -1;
 
 /** @param {Rect} r */
 function draw(r) {
+  if (U.help.ch === 'icons' && window.S88App.iconEditor.current) return V.iconEditor(r, false);
   const c = V.header(r, 'HELP', 'mHELP');
-  K.button('hp.back', r.x + r.w - 6 - 80, r.y + 4, 80, 18, { cmd: 'help.back', label: 'BACK' });
+  K.button('hp.icons', r.x + r.w - 222, r.y + 4, 84, 18, { cmd: 'help.chapter', args: { ch: 'icons' }, icon: 'pencil', label: 'ICONS' });
+  K.button('hp.back', r.x + r.w - 6 - 24, r.y + 4, 24, 18, { cmd: 'help.back', label: '' });
   const ch = U.help.ch;
-  if (C.when('help.show', { ch })) K.button('hp.show', r.x + r.w - 6 - 80 - 6 - 96, r.y + 4, 96, 18, { cmd: 'help.show', args: { ch }, label: 'SHOW ME' });
+  if (C.when('help.show', { ch })) K.button('hp.show', r.x + r.w - 6 - 24 - 6 - 96, r.y + 4, 96, 18, { cmd: 'help.show', args: { ch }, label: 'SHOW ME' });
   // the chapters
   // (LEARN second, under THE MACHINE: Paul, 2026-12-12, "I don't know how to do a tutorial or get one to work")
   const keys = H.CHAPTERS.slice(0, 1).concat(['tutorials'], H.CHAPTERS.slice(1), H.EXTRA.filter(k => k !== 'tutorials')), lx = c.x + 8, ly = c.y, lh = c.h - 8;
@@ -117,13 +119,16 @@ function draw(r) {
   // the chapter, on paper
   const tx = lx + LEFT + 10, tw = c.x + c.w - 8 - tx, ww = tw - 2 * PAD - K.SB();
   const lines = layout(ch, ww), sc = K.scrolls['hp.text'] = K.scrolls['hp.text'] || { v: 0 };
-  const lit = U.help.cmd ? lines.findIndex(l => l.t === 'cmd' && l.id === U.help.cmd) : -1;
-  if (U.help.cmd !== shownCmd || (lit >= 0 && laid.key && shownCmd === '')) { sc.v = lit >= 0 ? Math.max(0, lit - 4) : 0; shownCmd = U.help.cmd; }
-  if (!U.help.cmd) shownCmd = '';
+  const lit = U.help.topic ? lines.findIndex(l => l.t === 'sub' && l.key === U.help.topic) :
+    U.help.cmd ? lines.findIndex(l => l.t === 'cmd' && l.id === U.help.cmd) : -1;
+  if (shownVisit !== (U.help.visit ?? 0) && laid.key) {
+    sc.v = Math.max(0, lit - (U.help.topic ? 0 : 4));
+    shownVisit = U.help.visit ?? 0;
+  }
   K.list('hp.text', tx, ly, tw, lh, { n: lines.length, rowH: ROW, plain: true, sel: lit, cmd: 'view.scroll',
-    tip: i => { const l = lines[i]; return l.t === 'cmd' ? tipOf(String(l.id)) || labelOf(String(l.id)) : l.t === 'tut' ? ({ course: 'Start this course', lesson: 'Start this lesson in the console', learn: 'Read LEARN' }[String(l.kind)] || 'Start this tutorial') : l.t === 'hear' ? C.tipOf('help.hear', { type: String(l.key) }) : 'The manual: scroll to read on'; },
-    click: i => { const l = lines[i]; if (l.t === 'tut') learn(l); else if (l.t === 'hear') C.exec('help.hear', { type: String(l.key) }); },
-    cmds: ['view.scroll', 'tutorial.start', 'help.hear', 'course.open', 'console.line', 'help.chapter'],
+    tip: i => { const l = lines[i]; return l.t === 'icon' ? 'Edit ' + l.icon : l.t === 'cmd' ? tipOf(String(l.id)) || labelOf(String(l.id)) : l.t === 'tut' ? ({ course: 'Start this course', lesson: 'Start this lesson in the console', learn: 'Read LEARN' }[String(l.kind)] || 'Start this tutorial') : l.t === 'hear' ? C.tipOf('help.hear', { type: String(l.key) }) : 'The manual: scroll to read on'; },
+    click: i => { const l = lines[i]; if (l.t === 'icon') C.exec('icon.edit', { name: String(l.icon) }); else if (l.t === 'tut') learn(l); else if (l.t === 'hear') C.exec('help.hear', { type: String(l.key) }); },
+    cmds: ['icon.edit', 'view.scroll', 'tutorial.start', 'help.hear', 'course.open', 'console.line', 'help.chapter'],
     draw: (i, x, y, w, h, hv, sel) => row(lines[i], i, x + PAD, y, w - 2 * PAD, h, sel) });
 }
 // LEARN's courses and lessons (ui/spl/courses, ui/spl/lessons), each started from its line
@@ -131,13 +136,26 @@ const COURSES = [['counterpoint', 'COUNTERPOINT  (9 PHASES)', 'Two voices, note 
   ['harmony', 'HARMONY  (9 PHASES)', 'Four voices, as the chorale books taught it: triads, spacing, cadences, the dominant seventh, a tune of your own harmonised.'],
   ['bass', 'BASS LINES  (9 PHASES)', 'Roots, fifths, walking and riffs under a chord sequence.'],
   ['drums', 'DRUM GROOVES  (9 PHASES)', 'Backbeats, fills and feel, one family of grooves at a time.']];
-const LESSONS = [['acid', 'ACID LINE', 'A squelching acid track from a single note: the line, the slides, the drums.'],
-  ['fugue', 'FUGUE FOR THREE', 'A subject, its answer and a third voice: a fugue built up in the console.']];
+const LESSONS = window.S88App.studies;
+V.startStudy = key => {
+  const start = (/** @type {boolean} */ save) => {
+    C.exec('go.notes', {});
+    if (!U.console.open) C.exec('console.open');
+    C.exec('console.line', { value: 'lesson ' + key + (save ? ' save' : '') });
+  };
+  K.ask({ title: 'START A STUDY', icon: 'studyNotes',
+    text: 'This opens a new piece. Save a copy of your song in Files first? Existing copies stay as they are.',
+    buttons: [
+      { label: 'CANCEL', act: () => {} },
+      { label: 'START ONLY', act: () => start(false) },
+      { label: 'SAVE & START', col: 'select', act: () => start(true) }
+    ], enter: () => { K.dialog = null; start(true); } });
+};
 /** a LEARN line clicked: a tutorial, a course or a lesson started, or LEARN read @param {Line} l */
 function learn(l) {
   const key = String(l.key);
   if (l.kind === 'course') C.exec('course.open', { name: key });
-  else if (l.kind === 'lesson') { if (!U.console.open) C.exec('console.open'); C.exec('console.line', { value: 'lesson ' + key }); }
+  else if (l.kind === 'lesson') V.startStudy(key);
   else if (l.kind === 'learn') C.exec('help.chapter', { ch: key });
   else C.exec('tutorial.start', { key });
 }
@@ -168,11 +186,12 @@ V.tutorialStrip = (y, w) => {
   G.fill(0, y, w, 18, 'tip'); G.fill(0, y, w, 1, 'black');
   G.icon('mHELP', 6, y + 3, 'ink', null, 12);
   K.elide('tut.where', 22, y + 9, 150, t.title + ' ' + (s ? at + 1 : n) + '/' + n, 'select', 'small');
-  const bw = 66, bx = w - 4 - bw;
-  K.button('tut.stop', bx, y + 2, bw, 14, { cmd: 'tutorial.stop', label: s ? 'STOP' : 'CLOSE', font: 'small' });
-  if (s) K.button('tut.skip', bx - 4 - bw, y + 2, bw, 14, { cmd: 'tutorial.skip', label: 'SKIP', font: 'small' });
-  const tx = 176, tw = (s ? bx - 4 - bw : bx) - 8 - tx;
-  K.elide('tut.step', tx, y + 9, tw, s ? s.text : 'Done: your song is made. Play it, change it, save it.', 'ink', 'ui');
+  const bw = s ? 24 : 66, bx = w - 28;
+  K.button('tut.stop', bx, y + 2, 24, 14, { cmd: 'tutorial.stop', label: '', icon: 'windowClose', tip: s ? 'End tutorial' : 'Close tutorial' });
+  if (s) K.button('tut.skip', bx - 4 - bw, y + 2, bw, 14, { cmd: 'tutorial.skip', label: '', icon: 'studyNext', tip: 'Skip this step' });
+  else K.button('tut.save', bx - 4 - bw, y + 2, bw, 14, { cmd: 'file.saveAs', args: { checkName: true }, label: 'SAVE AS', icon: null, font: 'small', primary: true });
+  const tx = 176, tw = bx - 4 - bw - 8 - tx;
+  K.elide('tut.step', tx, y + 9, tw, s ? s.text : 'What would you change on a second listen? Save a version to come back to.', 'ink', 'ui');
   return true;
 };
 })();

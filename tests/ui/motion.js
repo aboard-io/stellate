@@ -192,17 +192,560 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual([...new Set(over)], [], 'controls that overlap');
     } finally { LO.grid = null; while (Doc.history.length > h0) V.undo(); closeAll(); C.exec('view.lores', { on: 0 }); C.exec('motion.scene', { value: 0 }); H.frames(2); }
   };
+  T['motion: picture draft leaves an occupied scene, the cursor and undo history untouched'] = async () => {
+    const start = V.clone(M.song), saved = {...U.spl}, tool=U.design.tool, old={...MA.ui()};
+    try {
+      assert(!A.pictureScript('song.init\nmotion.new'));
+      assert(!A.splOpenHint('songs/film','song.init\nmotion.new').includes('Preview'));
+      fresh(1); C.exec('motion.add',{kind:'BOX'}); C.exec('motion.at',{value:3});
+      const k=MA.scene(M.song).slot;
+      const invalid=await MA.draft('motion.new palette=[[1,16,0,0]]',M.song,2);
+      assert(!invalid.result.ok && invalid.result.error.includes('15'));
+      const occupied=await MA.draft('motion.new slot='+k+' palette=[[1,0,0,0]]',M.song,2);
+      assert(!occupied.result.ok && occupied.result.error.includes('UNUSED SLOT'));
+      const before=JSON.stringify(M.song), cursor={...MA.ui()}, n=window.S88Doc.history.length;
+      H.page('design'); await A.splOpen('pictures/title');
+      lints('picture source'); assert(H.hit('sp.picture'));
+      await C.exec('spl.picture',{});
+      const d=A.pictureDraft(); assert(d && !d.error,d?.error);
+      lints('picture preview'); assert(H.hit('sp.picture.time'));
+      await C.exec('spl.picture',{at:12}); assert(!d.playing && d.at===12);
+      H.frames(2); assert.strictEqual(d.at,12);
+      C.exec('spl.text',{value:'motion.new\nsong.bpm value=70'});
+      assert(!A.pictureDraft());
+      await C.exec('spl.picture',{}); assert(A.pictureDraft()?.error);
+      assert.strictEqual(JSON.stringify(M.song),before);
+      assert.deepStrictEqual(MA.ui(),cursor); assert.strictEqual(window.S88Doc.history.length,n);
+    } finally { A.setSong(start); Object.assign(MA.ui(),old); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['motion: type into a picture, cancel, fit the ribbon, reopen the disk and undo an update'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, old={...MA.ui()}, Doc=window.S88Doc;
+    const type=(id,value,finish='Enter')=>{
+      H.wait(500); H.frames(2); H.clickId(id); H.key('a',{metaKey:true}); H.type(value); H.key(finish);
+    };
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design'); C.exec('motion.scene',{value:0});
+      const {src}=await A.splOpen('pictures/tv-lower-third'), base=M.song,n=Doc.history.length;
+      await C.exec('spl.picture',{}); await C.exec('spl.picture',{at:24}); lints('caption panel');
+      const field='sp.picture.control.name', d=A.pictureDraft();
+      type(field,'IGNORE','Escape'); assert.strictEqual(A.pictureDraft(),d);
+      const name='WILLIAM MONTGOMERY';
+      type(field,name); assert(await H.until(()=>A.panelControl('name')?.value===name));
+      const draft=A.pictureDraft(); assert(!draft.playing && draft.at===24);
+      const heading=MA.scene(draft.song,0).shapes.find(sh=>sh.text===name);
+      assert(heading); const points=MO.local(heading).flat();
+      assert(points.length && points.every(([x])=>Math.abs(x)<=heading.fit/2+1e-6));
+      for (const value of ['x'.repeat(25),'a\nb']) {
+        await C.exec('spl.field',{key:'name',value}); assert.strictEqual(A.pictureDraft(),draft);
+      }
+      const place='Studio "A"';
+      type('sp.picture.control.place',place); assert.strictEqual(U.spl.src,src);
+      assert.strictEqual(M.song,base); assert.strictEqual(Doc.history.length,n);
+      const r=await A.splRun(src); assert(r.ok,r.error); assert.strictEqual(Doc.history.length,n+1);
+      assert.strictEqual(MA.scene(M.song).shapes.find(sh=>sh.text===place).fit,124);
+      const disk=await H.L.songPNG('CAPTION');
+      A.setSong(await H.L.songFromPNG(disk)); C.exec('motion.scene',{value:0});
+      const kept=V.clone(M.song); C.exec('spl.text',{value:'# Leave this alone'});
+      H.page('vid'); C.exec('vid.view',{value:vid.VIEWS.indexOf('MOTION')}); C.exec('motion.tab',{key:'SCENE'});
+      await C.exec('spl.picture',{scene:'open'}); lints('reopened caption');
+      assert.strictEqual(A.panelControl('place',true).value,place);
+      type('motion.control.place','East Room');
+      assert(await H.until(()=>A.panelControl('place',true)?.value==='East Room'));
+      assert.deepStrictEqual(M.song,kept); await C.exec('spl.picture',{scene:'apply'});
+      assert(MA.scene(M.song).shapes.some(sh=>sh.text==='East Room')); assert.strictEqual(U.spl.src,'# Leave this alone');
+      V.undo(); assert.deepStrictEqual(M.song,kept);
+    } finally { K.cancelEdit(); A.closeSceneDraft(); V.setSong(start); Object.assign(U.spl,saved); Object.assign(MA.ui(),old); U.design.tool=tool; H.frames(1); }
+  };
+  T['motion: named choices change type in a paused preview, save the index and reopen locally'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, old={...MA.ui()}, Doc=window.S88Doc;
+    const choose=(id,i)=>{
+      H.frames(2); H.clickId(id); H.frames(2);
+      assert.deepStrictEqual(K.menu.opts,['NEWS','TECHNO','ROUND','SPORT']);
+      H.click(...H.center(K.hits.find(h=>h.menuItem===i))); H.frames(2);
+    };
+    const frame=s=>hash(MA.render(s,0,24).px);
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      C.exec('motion.scene',{value:0});
+      const {src}=await A.splOpen('pictures/tv-news'), base=M.song, n=Doc.history.length;
+      await C.exec('spl.picture',{}); await C.exec('spl.picture',{at:24});
+      lints('news controls'); const first=frame(A.pictureDraft().song);
+      choose('sp.picture.control.face',3);
+      assert(await H.until(()=>A.panelControl('face')?.value===3));
+      const draft=A.pictureDraft(); assert(!draft.playing && draft.at===24);
+      const sport=frame(draft.song); assert.notStrictEqual(first,sport);
+      await C.exec('spl.control',{key:'face',value:4});
+      assert.strictEqual(A.pictureDraft(),draft); assert.strictEqual(M.song,base);
+      assert((await A.splRun(src)).ok); assert.strictEqual(frame(M.song),sport);
+      assert.strictEqual(Doc.history.length,n+1);
+      assert.deepStrictEqual(MA.scene(M.song).panel.controls.at(-1),{key:'face',value:3});
+      C.exec('spl.text',{value:'# Keep my draft'}); H.page('vid');
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('MOTION')}); C.exec('motion.tab',{key:'SCENE'});
+      await C.exec('spl.picture',{scene:'open'}); lints('news in Motion');
+      assert.strictEqual(A.panelControl('face',true).value,3);
+      choose('motion.control.face',0);
+      assert(await H.until(()=>A.panelControl('face',true)?.value===0));
+      assert.strictEqual(frame(M.song),sport); assert.strictEqual(frame(A.sceneDraft().song),first);
+      await C.exec('spl.picture',{scene:'apply'});
+      assert.strictEqual(frame(M.song),first); assert.strictEqual(U.spl.src,'# Keep my draft');
+      V.undo(); assert.strictEqual(frame(M.song),sport); V.undo(); assert.deepStrictEqual(M.song,base);
+    } finally { K.menu=null; A.closeSceneDraft(); V.setSong(start); Object.assign(U.spl,saved); Object.assign(MA.ui(),old); U.design.tool=tool; H.frames(1); }
+  };
+  T['motion: live SPL controls update a paused picture and apply its exact settings in one undo'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, old={...MA.ui()}, Doc=window.S88Doc;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      C.exec('motion.scene',{value:0});
+      const {src}=await A.splOpen('pictures/pulse'), base=M.song, n=Doc.history.length;
+      assert(!A.hasPanel());
+      await C.exec('spl.picture',{});
+      await C.exec('spl.picture',{at:4});
+      const initial=A.pictureDraft();
+      assert.deepStrictEqual(initial.widgets.map(w=>w.value),[1,24,8]);
+      lints('picture controls'); assert(H.hit('sp.picture.control.dot'));
+      const adjust=(key,value)=>C.exec('spl.control',{key,value});
+      await Promise.all([adjust('dot',32),adjust('bars',2),adjust('dot',76),adjust('tint',15)]);
+      await adjust('bars',99);
+      const d=A.pictureDraft(), scene=MA.scene(d.song,0);
+      assert(!d.playing && d.at===4 && scene.bars===2);
+      assert.strictEqual(MA.palOf(d.song,scene)[4],0xff4);
+      assert.strictEqual(scene.shapes.find(sh=>sh.kind==='OVAL').w,76);
+      assert.notStrictEqual(hash(MA.render(initial.song,0,4).px),hash(MA.render(d.song,0,4).px));
+      assert.strictEqual(M.song,base); assert.strictEqual(Doc.history.length,n);
+      assert.strictEqual(U.spl.src,src);
+      const result=await A.splRun(src); assert(result.ok,result.error);
+      assert.deepStrictEqual(M.song.video,d.song.video);
+      assert.strictEqual(Doc.history.length,n+1); assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+      const again=await A.splRun(src); assert(!again.ok && /empty scene/.test(again.error));
+      V.undo(); assert.deepStrictEqual(M.song,base);
+      const bad=src.replace('[span, dot, tint]','[span, dot, dot]');
+      C.exec('spl.text',{value:bad});
+      const rejected=await A.splRun(bad);
+      assert(!rejected.ok && /distinct key/.test(rejected.error));
+      assert.deepStrictEqual(M.song,base);
+      C.exec('spl.text',{value:src});
+      const work=C.exec('spl.picture',{});
+      C.exec('spl.text',{value:'motion.new'});
+      await work; assert(!A.pictureDraft());
+    } finally { A.setSong(start); Object.assign(MA.ui(),old); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['motion: the SPL beat switches control only the chosen lifts and survive Run and Undo'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, old={...MA.ui()}, Doc=window.S88Doc;
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      C.exec('motion.scene',{value:0});
+      const {src}=await A.splOpen('pictures/80-levels'), base=M.song, count=Doc.history.length;
+      await C.exec('spl.picture',{});
+      await C.exec('spl.picture',{at:8});
+      const first=A.pictureDraft();
+      assert(first && !first.error, first?.error);
+      lints('beat switches'); assert(H.hit('sp.picture.control.beats.7'));
+      const tap=value=>C.exec('spl.control',{key:'beats',value});
+      await Promise.all([0,2,4,6,3,3,8,-1].map(tap));
+      const d=A.pictureDraft();
+      assert.deepStrictEqual(d.widgets[0].value,[0,1,0,1,0,1,0,1]);
+      assert(!d.playing && d.at===8);
+      const frame=(song,t)=>hash(MA.render(song,0,t).px);
+      for (let t=0;t<32;t+=4) assert.strictEqual(frame(d.song,t)===frame(first.song,t),t%8===4,'pose '+t);
+      assert.strictEqual(frame(d.song,0),frame(d.song,32));
+      assert.strictEqual(M.song,base); assert.strictEqual(Doc.history.length,count);
+      const run=await A.splRun(src); assert(run.ok,run.error);
+      assert.deepStrictEqual(M.song.video,d.song.video);
+      assert.strictEqual(Doc.history.length,count+1);
+      V.undo(); assert.deepStrictEqual(M.song,base);
+      const bad=await MA.draft(src.replace('[1,1,1,1,1,1,1,1]','[2,1,1,1,1,1,1,1]'),base,0);
+      assert(!bad.result.ok && /zeroes or ones/.test(bad.result.error));
+    } finally { A.setSong(start); Object.assign(MA.ui(),old); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['motion: local picture controls leave Design alone, protect hand edits and commit once'] = async () => {
+    const before=V.clone(M.song), old={...MA.ui()}, saved={...U.spl}, Doc=window.S88Doc;
+    const local=scene=>C.exec('spl.picture',{scene});
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); C.exec('motion.scene',{value:0});
+      const {src}=await A.splOpen('pictures/80-levels');
+      assert((await A.splRun(src)).ok);
+      C.exec('spl.text',{value:'# My unfinished program'});
+      const text=V.clone(U.spl), base=V.clone(M.song), n=Doc.history.length;
+      H.page('vid'); C.exec('vid.view',{value:vid.VIEWS.indexOf('MOTION')}); C.exec('motion.tab',{key:'SCENE'});
+      lints('a saved panel'); H.clickId('motion.controls');
+      assert(await H.until(()=>A.sceneDraft()?.widgets.length)); lints('local controls');
+      H.clickId('motion.play'); assert(await H.until(()=>!A.sceneDraft()?.playing));
+      assert(H.hit('motion.seek'));
+      await C.exec('spl.picture',{scene:'play',at:12}); assert.strictEqual(A.sceneDraft().at,12);
+      H.clickId('motion.control.beats.0'); H.clickId('motion.control.beats.2');
+      assert(await H.until(()=>A.sceneDraft()?.widgets[0].value[2]===0));
+      assert.strictEqual(A.sceneDraft().at,12); assert(!A.sceneDraft().playing);
+      assert.deepStrictEqual(A.sceneDraft().widgets[0].value,[0,1,0,1,1,1,1,1]);
+      assert.deepStrictEqual(M.song,base); assert.strictEqual(Doc.history.length,n);
+      H.clickId('motion.cancel'); assert(!A.sceneDraft()); assert.deepStrictEqual(M.song,base);
+      await local('open');
+      const change=C.exec('spl.control',{scene:true,key:'rise',value:36});
+      await local('apply'); await change;
+      assert(!A.sceneDraft()); assert.strictEqual(Doc.history.length,n+1);
+      assert.strictEqual(MA.scene(M.song).panel.controls.find(o=>o.key==='rise').value,36);
+      assert.deepStrictEqual(M.song.video.channels,base.video.channels);
+      V.undo(); assert.deepStrictEqual(M.song,base);
+      const opening=local('open'); C.exec('motion.scene',{value:1}); C.exec('motion.scene',{value:0});
+      await opening; assert(!A.sceneDraft(),'late loads stay closed');
+      C.exec('motion.del',{}); const drawn=V.clone(M.song);
+      await local('open'); assert(!A.sceneDraft(),'a hand edit blocks rebuilding');
+      assert.deepStrictEqual(M.song,drawn); assert.deepStrictEqual(U.spl,text);
+    } finally { A.closeSceneDraft(); V.setSong(before); Object.assign(MA.ui(),old); Object.assign(U.spl,saved); H.frames(1); }
+  };
+  T['motion: reopen saved picture controls, keep Paint and routing, protect hand edits'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, old={...MA.ui()}, Doc=window.S88Doc;
+    const adjust=(key,value)=>C.exec('spl.control',{key,value});
+    const reopen=async()=>{
+      await C.exec('spl.open',{name:'pictures/current',preview:true});
+      const d=A.pictureDraft(); assert(d && d.revision && !d.error,d?.error || 'no revision'); return d;
+    };
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design'); C.exec('motion.scene',{value:0});
+      const {src}=await A.splOpen('pictures/pulse');
+      await C.exec('spl.picture',{}); await adjust('dot',57); await adjust('tint',12);
+      const run=await A.splRun(src); assert(run.ok,run.error);
+      const sc=MA.scene(M.song), slot=sc.slot;
+      assert.strictEqual(sc.panel.src,src);
+      assert.deepStrictEqual(sc.panel.controls.map(o=>o.value),[1,57,12]);
+      const ink=new Uint8Array(64000); ink[0]=7;
+      Doc.dispatch(A.paint.putOps(M.song,slot,0,ink));
+      const pal=MA.palOf(M.song,sc).slice(); pal[2]=0xabc;
+      Doc.dispatch(A.paint.palOps(M.song,pal,slot));
+      C.exec('motion.air',{ch:2});
+      C.exec('spl.text',{value:''});
+      const disk=await H.L.songPNG('FOUR CORNERS');
+      const savedSong=await H.L.songFromPNG(disk);
+      A.setSong(savedSong); C.exec('motion.scene',{value:0});
+      assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+      assert.strictEqual(M.song.name,'FOUR CORNERS');
+      assert(!A.pictureDraft() && !U.spl.src);
+      H.page('vid'); C.exec('vid.view',{value:vid.VIEWS.indexOf('MOTION')}); H.frames(2);
+      lints('reopen from Motion'); assert(H.hit('motion.script'));
+      const base=V.clone(M.song), n=Doc.history.length;
+      H.clickId('motion.script'); assert(await H.until(()=>A.pictureDraft()?.revision));
+      const d=A.pictureDraft();
+      assert(!d.revision.changed); assert.strictEqual(d.src,src);
+      assert.deepStrictEqual(d.widgets.map(w=>w.value),[1,57,12]);
+      lints('picture update'); assert(H.hit('sp.run'));
+      await adjust('tint',5); await adjust('dot',36);
+      assert.deepStrictEqual(M.song,base);
+      const update=await A.splRun(src); assert(update.ok,update.error);
+      assert.strictEqual(Doc.history.length,n+1);
+      assert.strictEqual(MA.scene(M.song).slot,slot);
+      assert.deepStrictEqual(M.song.video.channels,base.video.channels);
+      pal[4]=0xf54;
+      const clips=V.clone(base.video.clips); clips[slot].pal=pal;
+      assert.deepStrictEqual(M.song.video.clips,clips);
+      assert.deepStrictEqual(MA.scene(M.song).panel.controls.map(o=>o.value),[1,36,5]);
+      await adjust('tint',12); assert((await A.splRun(src)).ok);
+      assert.strictEqual(MA.palOf(M.song,sc)[4],0xfc4);
+      V.undo(); V.undo(); assert.deepStrictEqual(M.song,base);
+      C.exec('motion.add',{kind:'BOX'}); const hand=V.clone(M.song);
+      assert((await reopen()).revision.changed);
+      await adjust('dot',22);
+      const refused=await A.splRun(src); assert(!refused.ok && /other edits/.test(refused.error));
+      assert.deepStrictEqual(M.song,hand);
+      H.frames(2); H.clickId('sp.run');
+      assert(await H.until(()=>A.pictureDraft()?.k===1),'copy previews in the first empty scene');
+      const copy=A.pictureDraft();
+      assert(!copy.revision && copy.widgets[1].value===22);
+      assert.deepStrictEqual(M.song,hand);
+      assert((await A.splRun(src)).ok);
+      assert.deepStrictEqual(MA.scene(M.song,0),MA.scene(hand,0));
+      assert.strictEqual(MA.scene(M.song,1).panel.controls[1].value,22);
+      V.undo(); assert.deepStrictEqual(M.song,hand);
+    } finally { A.setSong(start); Object.assign(MA.ui(),old); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['motion: picture strip and timeline share SPL titles, routes and cached poses'] = async () => {
+    const start=V.clone(M.song), saved={...U.spl}, old={...MA.ui()}, tool=U.design.tool;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      const names=['coast','city','radar','tunnel'];
+      for (const [k,name] of names.entries()) {
+        C.exec('motion.scene',{value:k});
+        const {src}=await A.splOpen('pictures/80-'+name);
+        const run=await A.splRun(src); assert(run.ok,run.error);
+      }
+      C.exec('motion.scene',{value:0}); C.exec('motion.air',{ch:0}); C.exec('motion.air',{ch:2});
+      const base=V.clone(M.song), n=window.S88Doc.history.length;
+      H.page('vid'); C.exec('vid.view',{value:vid.VIEWS.indexOf('MOTION')}); H.frames(2);
+      const labels=['PACIFIC 88','LAST TRAIN','NIGHT WATCH','HYPERSPACE'];
+      assert.deepStrictEqual(C.bind('motion.scene',{}).opts, labels.map((title,k)=>(k+1)+'  '+title));
+      lints('picture strip');
+      labels.forEach((name,k)=>assert(H.hit('motion.scene.'+k).tip.includes(name)));
+      assert(H.hit('motion.scene.0').tip.includes('CH 1 3'));
+      assert(H.hit('motion.scene.2').tip.includes('NO CHANNEL'));
+      const first=V.sceneStill(M.song,0,8);
+      C.exec('motion.tab',{key:'CHANNEL'}); H.frames(2); H.clickId('motion.scene.2'); H.frames(2);
+      assert.strictEqual(MA.ui().scene,2); assert.strictEqual(MA.tabNow(M.song),'SCENE');
+      assert.strictEqual(V.sceneStill(M.song,0,8),first);
+      assert.deepStrictEqual(M.song,base); assert.strictEqual(window.S88Doc.history.length,n);
+      H.clickId('motion.air.0'); H.frames(2);
+      assert.strictEqual(MA.sceneRoute(M.song,2),'CH 1');
+      assert.strictEqual(MA.sceneRoute(M.song,0),'CH 3');
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')}); H.frames(2);
+      H.clickId('vid.tl.ch0'); H.frames(2);
+      assert(H.hit('vid.tl.edit0').tip.includes('NIGHT WATCH'));
+      assert(H.texts.some(t=>t.s.includes('NIGHT WATCH')));
+      H.clickId('vid.tl.frame2'); H.frames(2);
+      assert.strictEqual(MA.at(M.song),16);
+      assert.strictEqual(MA.ui().scene,2);
+      V.undo(); assert.deepStrictEqual(M.song,base);
+      C.exec('motion.slot',{value:MA.scene(M.song,0).slot});
+      assert.strictEqual(MA.sceneRoute(M.song,2),'SLOT BUSY');
+      assert.deepStrictEqual(MA.onAir(M.song,MA.scene(M.song,2)),[]);
+      lints('shared clip slot');
+      assert(!C.can('motion.air',{ch:0}));
+      assert(C.whyNot('motion.air',{ch:0}).includes('Plays Into'));
+      V.undo(); H.frames(2); assert(C.can('motion.air',{ch:0}));
+    } finally { A.setSong(start); Object.assign(MA.ui(),old); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+  T['motion: cartridge text follows keys, palette and cartridge changes without consuming a sprite slot'] = async () => {
+    vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+    await vid.load();
+    const chip=await window.S88Vse.independent(), cart=vid.cartIn(), disk=vid.diskIn();
+    chip.start(30,0);
+    try {
+      vid.setCart(true); vid.setDisk(true);
+      const base={...M.song,video:vid.defVideo()};
+      const src='motion.new bars=2 palette=[[1,0,0,2],[2,15,15,15]]\nmotion.bg value=1\n'+
+        'motion.add kind="TEXT" font="SCRIPT" text="Late Show" h=24 col=2\n'+
+        'motion.at value=16\nmotion.key x=90 y=73 r=35 s=56\nmotion.air ch=0';
+      const draft=await MA.draft(src,base,0); assert(draft.result.ok,draft.result.error);
+      const song=draft.song, sc=MA.scene(song,0);
+      assert.strictEqual(sc.shapes[0].text,'Late Show');
+      const narrow={...sc.shapes[0],text:'W'.repeat(24),fit:24};
+      const mask=MA.typeOptions(song,sc).mask(narrow);
+      assert.strictEqual(mask.w,24);
+      assert(mask.bytes.slice(1024).some((v,i)=>v && i%24===23),'the end of a fitted line still has ink');
+      const tight={...sc,shapes:[narrow]}, song2=V.clone(song);
+      Object.assign(MA.scene(song2,0),tight);
+      assert(chip.scene(sc.slot,vid.liveScene(song2,sc.slot).list));
+      assert.deepStrictEqual(chip.sceneDraw(sc.slot,0).px,MA.render(song2,0,0).px);
+      assert.strictEqual(vid.clips(song).filter(Boolean).length,1);
+      const encoded=vid.liveScene(song,sc.slot).list;
+      assert(chip.scene(sc.slot,encoded));
+      for (const t of [0,3.25,8,16]) {
+        const f=MA.render(song,0,t), live=chip.sceneDraw(sc.slot,t*256);
+        assert.strictEqual(hash(live.px),hash(f.px)); assert.strictEqual(live.cost,f.cost);
+        assert(f.px.includes(2) && new Set(f.px).size>2,'antialiased edges');
+      }
+      const full=hash(MA.render(song,0,0).px);
+      vid.setCart(false);
+      assert.deepStrictEqual(vid.cartMissing(song),['SCRIPT']);
+      const fallback=await MA.draft(src.replace('SCRIPT','SANS'),base,0);
+      assert.strictEqual(hash(MA.render(song,0,0).px),hash(MA.render(fallback.song,0,0).px));
+      assert.notStrictEqual(hash(MA.render(song,0,0).px),full);
+      vid.setCart(true);
+      assert.strictEqual(hash(MA.render(song,0,0).px),full);
+      const block=await MA.draft(src.replace('SCRIPT','BLOCK'),base,0);
+      vid.setDisk(false); assert(vid.diskMissing(block.song).includes('BLOCK'));
+      const bad=encoded.slice(); bad[bad.length-1]=255;
+      assert(!MO.decode(bad) && !chip.scene(sc.slot,bad),'invalid coverage refused');
+      assert(!(await MA.draft(src.replace('SCRIPT','NOTAFONT'),base,0)).result.ok);
+    } finally { vid.setCart(cart); vid.setDisk(disk); }
+  };
+  T['motion: broadcast type keeps the counters open and reaches the chip as one polygon per letter'] = async () => {
+    vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+    const chip=await window.S88Vse.independent();
+    chip.start(30,0);
+    for (const face of [1,2]) {
+      const extra = '&"()=_;#%ÁÉÍÓÚÝĆŃŚŹÀÈÌÒÙÂÊÎÔÛÄËÏÖÜŸÃÑÕČĎĚŇŘŠŤŽÅŮÇŞ';
+      const outline = text => MO.local(MO.defShape('TEXT',{text,face,h:24}));
+      assert.deepStrictEqual(outline('“Été” — Zoë'),outline('"E\u0301TÉ" - ZOË'));
+      assert.deepStrictEqual(outline('★'),outline('?'));
+      for (const text of MO.GLYPHS + extra) {
+        const sc=MO.defScene(), sh=MO.defShape('TEXT',{text,face,h:24});
+        sc.shapes.push(sh);
+        assert.strictEqual(MO.local(sh).length,1,text);
+        if (extra.includes(text)) assert.notDeepStrictEqual(outline(text),outline('?'),text);
+        assert(chip.scene(0,MO.encode(sc)));
+        const f=chip.sceneDraw(0,0);
+        assert(f && f.px.some(Boolean),text);
+        assert.strictEqual(hash(f.px),hash(MO.render(sc,0).px),text);
+        if (text==='8') {
+          for (const y of [95,105]) assert.strictEqual(f.px[y*320+160],0);
+          assert(f.px[100*320+160]);
+        }
+      }
+    }
+  };
+  T['motion: cartridge captions and both title lines fold accents before the chip counts letters'] = async () => {
+    vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+    const chip=await window.S88Vse.independent();
+    chip.start(30,0);
+    const mask = s => chip.type(0,18,s).mask;
+    assert.deepStrictEqual(mask('ÉTÉ “Zoë” — São ★'),mask('ETE "Zoe" - Sao ?'));
+    const title = (a,b,n) => {
+      chip.start(30,0);
+      chip.title(a,b,n,128,0);
+      assert(chip.tick());
+      return hash(chip.rgba(true));
+    };
+    const normal=title('ETE','Zoe',2);
+    assert.strictEqual(title('E\u0301TÉ','Zoë',3),normal);
+    assert.notStrictEqual(title('ETE','Zoe',3),normal);
+    assert.notStrictEqual(title('ETE','',2),normal);
+  };
+  T['motion: broadcast lower third keys over a moving picture and leaves the background alone'] = async () => {
+    const before=V.clone(M.song), saved={...U.spl}, tool=U.design.tool, old={...MA.ui()}, Doc=window.S88Doc;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await vid.load(); await C.exec('song.init',{}, {confirmed:true});
+      C.exec('motion.scene',{value:0});
+      Doc.dispatch(vid.ops(M.song,0,'blend','ADD'));
+      Doc.dispatch(vid.ops(M.song,0,'mute',1));
+      const start=JSON.stringify(M.song);
+      const frame=()=>{vid.restart();vid.step(1);return vid.rgba().slice();};
+      const smooth=frame();
+      Doc.dispatch(vid.masterOps(M.song,'aa','OFF'));
+      const bg=frame(), {src}=await A.splOpen('pictures/tv-lower-third');
+      const r=await A.splRun(src); assert(r.ok,r.error);
+      C.exec('motion.at',{value:24});
+      const title=frame(), mask=MA.render(M.song,0,24).px;
+      let visible=0;
+      for (let i=0;i<mask.length;i++) {
+        if (mask[i]) {visible++;continue;}
+        for(let j=0;j<3;j++) assert.strictEqual(title[i*4+j],bg[i*4+j],'transparent pixel '+i);
+      }
+      assert(visible>8500 && visible<14000);
+      assert.notStrictEqual(hash(title),hash(bg));
+      Doc.dispatch(vid.masterOps(M.song,'aa','LOW'));
+      const filtered=frame();
+      for (let i=0;i<mask.length;i++) {
+        if (mask[i] || mask[i-320] || mask[i+320] || mask[i-1] || mask[i+1]) continue;
+        for (let j=0;j<3;j++) assert.strictEqual(filtered[i*4+j],smooth[i*4+j],'outside the antialias filter at '+i);
+      }
+      Doc.undo(); Doc.undo(); Doc.undo(); assert.strictEqual(JSON.stringify(M.song),start);
+    } finally { V.setSong(before); Object.assign(MA.ui(),old); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
+
+  T['motion: gallery pages follow the SPL collection and wrap in both directions'] = async () => {
+    const before=M.song, old={...MA.ui()}, view=U.vid.view;
+    try {
+      await C.exec('song.init',{}, {confirmed:true});
+      H.page('vid'); C.exec('vid.view',{value:vid.VIEWS.indexOf('MOTION')});
+      C.exec('motion.tab',{key:'SCENE'}); H.frames(2);
+      const shown=()=>K.hits.filter(h=>h.id?.startsWith('motion.loop.')).map(h=>h.args.name);
+      const first=shown(), song=JSON.stringify(M.song);
+      const seen=new Set(first);
+      do {
+        H.clickId('motion.gallery.1'); H.frames(2);
+        lints('picture gallery');
+        const names=shown(); assert(names.length && names.length<=12);
+        assert.strictEqual(new Set(names.map(n=>A.splMetadata[n].gallery)).size,1);
+        assert(names.includes(H.hit('motion.preview').args.name),'large preview follows the page');
+        if (names[0]===first[0]) break;
+        for (const n of names) { assert(!seen.has(n)); seen.add(n); }
+      } while(true);
+      assert.deepStrictEqual(seen,new Set(A.pictureLoops()));
+      H.clickId('motion.gallery.-1'); H.frames(2); assert(!shown().includes(first[0]));
+      H.clickId('motion.gallery.1'); H.frames(2); assert.deepStrictEqual(shown(),first);
+      assert.strictEqual(JSON.stringify(M.song),song);
+    } finally { V.setSong(before); Object.assign(MA.ui(),old); C.exec('vid.view',{value:view}); H.frames(1); }
+  };
+  T['motion: gallery loops fit the chip, match their SPL preview and leave the song alone'] = async () => {
+    const before=V.clone(M.song), saved={...U.spl}, tool=U.design.tool;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      const chip=await window.S88Vse.independent();
+      chip.start(30,0);
+      await C.exec('song.init',{}, {confirmed:true});
+      const song=JSON.stringify(M.song), files=A.splFiles.pictures.filter(n=>A.splMetadata['pictures/'+n]?.gallery);
+      assert(files.length>=16 && files.includes('pendulum'));
+      const items=A.splOpenItems(()=>{},'pictures').filter(i=>i.args?.preview);
+      assert.deepStrictEqual(items.map(i=>i.args.name),A.pictureLoops());
+      const failures=[], images=new Set();
+      for (const file of files) {
+        const {src}=await A.splOpen('pictures/'+file);
+        const draft=await MA.draft(src,M.song,0);
+        const {result,song:s}=draft;
+        if (!result.ok) { failures.push(file+' line '+result.line+' '+result.error);continue; }
+        const sc=MA.scene(s,0), frames=Array.from({length:16},(_,i)=>MA.render(s,0,i*MO.len(sc)/16));
+        assert(draft.widgets.length>=2 && sc.loop && sc.shapes.length<=MO.MAX_SHAPES,file);
+        assert.deepStrictEqual(MA.onAir(s,sc),[0]);
+        assert.deepStrictEqual(window.S88Schema.validate(s),[]);
+        assert(frames.every(f=>f.cost<MA.budget(s)),file+' costs '+Math.max(...frames.map(f=>f.cost)));
+        const broadcast=file.startsWith('tv-');
+        const motion=broadcast ? Array.from({length:10},(_,i)=>MA.render(s,0,i)) : frames;
+        assert(new Set(motion.map(f=>hash(f.px))).size>=4,file+' should move');
+        if (broadcast) {
+          assert(sc.shapes.some(sh=>sh.kind==='TEXT' && sh.face===2),file+' has a headline');
+          assert.strictEqual(vid.chan(s,0).blend,'KEY');
+          assert(sc.shapes.some(sh=>sh.kind==='TEXT' && sh.face>=7),file+' uses a cartridge face');
+          if (file==='tv-news') {
+            const top=frames.slice(4,13).map(f=>hash(f.px.subarray(0,70*320)));
+            assert.strictEqual(new Set(top).size,9,'globe keeps rotating');
+            const band=frames.slice(4,13).map(f=>hash(f.px.subarray(95*320,122*320)));
+            assert.strictEqual(new Set(band).size,1,'news headline stays still');
+            const stopped=await MA.draft(src,M.song,0,{spin:0});
+            assert.strictEqual(hash(MA.render(stopped.song,0,16).px),hash(MA.render(stopped.song,0,48).px));
+          } else assert.strictEqual(hash(frames[4].px),hash(frames[12].px),file+' holds for two bars');
+          assert.deepStrictEqual(frames[0].px,MA.render(s,0,64).px);
+        }
+        for (const edge of ['low','high']) {
+          const values=Object.fromEntries(draft.widgets.map(o=>[o.key,
+            o.kind==='field' ? (edge==='low' ? '' : 'W'.repeat(o.limit)) : o.kind==='steps' ? o.value.map(()=>edge==='low'?0:1) : o[edge]]));
+          const extreme=await MA.draft(src,M.song,0,values);
+          assert(extreme.result.ok,file+' '+edge+' '+extreme.result.error);
+          assert.deepStrictEqual(Object.fromEntries(extreme.widgets.map(o=>[o.key,o.value])),values,file+' '+edge);
+          for (const t of [0,8,16,24]) assert(MA.render(extreme.song,0,t).cost<MA.budget(s),file+' '+edge+' exceeds its frame budget');
+        }
+        const live=vid.liveScene(s,sc.slot);
+        assert(chip.scene(sc.slot,live.list));
+        const step=MO.len(sc)/16;
+        for (const j of [0,3,8,13,15]) {
+          const f=chip.sceneDraw(sc.slot,j*step*256);
+          assert(f && hash(f.px)===hash(frames[j].px) && f.cost===frames[j].cost,file+' frame '+j);
+        }
+        const draw=await A.loopStill('pictures/'+file,new Map());
+        for (const j of [3,11,15]) {
+          assert(draw && hash(draw(j*step).px)===hash(frames[j].px),file+' gallery step '+j);
+          assert.strictEqual(hash(draw(j*step+MO.len(sc)).px),hash(frames[j].px),file+' next cycle');
+        }
+        if (file==='80-cassette') {
+          assert.strictEqual(frames[0].px[0],1,'a blank palette frame leaves the background visible');
+          const ink=new Uint8Array(64000); ink[0]=7;
+          const painted=window.S88Ops.applyAll(s,A.paint.putOps(s,sc.slot,0,ink));
+          assert.strictEqual(MA.render(painted,0,0).px[0],7,'a painted first frame is the backdrop');
+          assert.strictEqual(vid.liveScene(painted,sc.slot).list[4],1);
+        }
+        images.add(hash(frames[broadcast?4:0].px));
+      }
+      assert.deepStrictEqual(failures,[]);
+      assert.strictEqual(images.size,files.length);
+      await C.exec('spl.open',items[0].args);
+      assert(A.pictureDraft()?.playing,'a menu selection starts the loop');
+      assert.strictEqual(JSON.stringify(M.song),song);
+    } finally { V.setSong(before); Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
   // the pictures written in SPL (ui/spl/pictures): each run from an empty machine through the app's host, as RUN runs it
-  for (const [file, what, solid] of [['title', 'a moving title', false], ['solid', 'a spinning solid', true], ['chart', 'a business chart that builds up', true]])
+  for (const [file, what, solid] of [['title', 'a moving title', false], ['solid', 'a spinning solid', true], ['chart', 'a business chart that builds up', true], ['pulse','a square path with a custom palette',false]])
     T['motion: ' + what + ' in SPL (ui/spl/pictures/' + file + '.spl), from an empty machine: it runs, a channel plays it, its frames change over time within the frame budget'] = async () => {
       const fs = require('fs'), path = require('path'), start = V.clone(M.song);
       try {
         await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
-        const r = await window.S88Spl.run(fs.readFileSync(path.join(__dirname, '..', '..', 'ui', 'spl', 'pictures', file + '.spl'), 'utf8'), A.splHost);
+        const src = fs.readFileSync(path.join(__dirname, '..', '..', 'ui', 'spl', 'pictures', file + '.spl'), 'utf8');
+        const draft=await MA.draft(src,M.song,MA.ui().scene);
+        assert(draft.result.ok,draft.result.error);
+        const r = await window.S88Spl.run(src,A.splHost);
         assert(r.ok, file + '.spl, line ' + r.line + ': ' + r.error);
         const sc = MA.scenes(M.song).find(Boolean); assert(sc && sc.shapes.length >= 3, 'a scene with its shapes');
         assert.strictEqual(sc.shapes.some(sh => MO.isSolid(sh.kind)), solid); assert.deepStrictEqual(MA.onAir(M.song, sc), [0], 'on channel 1');
-        const k = MA.scenes(M.song).indexOf(sc), fr = [0, 4, 8, 12, 16, 20, 24, 28].map(t => MA.render(M.song, k, t));
+        const k = MA.scenes(M.song).indexOf(sc), fr = Array.from({length:8},(_,i)=>MA.render(M.song,k,i*MO.len(sc)/8));
+        assert.deepStrictEqual(MA.scene(draft.song,k),sc);
+        if (file==='pulse') {
+          const colours = MA.palOf(draft.song,sc);
+          assert.deepStrictEqual(colours.slice(1,5),[0x113,0x348,0x6ed,0xf84]);
+          assert.deepStrictEqual(colours,MA.palOf(M.song,sc));
+          assert.deepStrictEqual(window.S88Schema.validate(M.song),[]);
+        }
+        H.page('vid'); await vid.load(); await H.tick(3); assert(vid.ready());
+        H.frames(3); vid.step(2);
+        for (const t of [0,4,12,19,28]) {
+          const chip=window.S88Vse.sceneDraw(sc.slot,t*256), preview=MA.render(draft.song,k,t);
+          assert(chip && chip.cost===preview.cost && hash(chip.px)===hash(preview.px),file+' step '+t+' chip '+chip?.cost+' preview '+preview.cost);
+        }
         assert.strictEqual(new Set(fr.map(f => hash(f.px))).size, fr.length, 'eight frames over the two bars, each its own');
         for (const f of fr) assert(f.pixels > 0 && f.cost < MA.budget(M.song), 'a frame costs ' + f.cost + ' cycles of ' + MA.budget(M.song));
         if (solid) assert(Math.max(...fr.map(f => f.tris)) > 100, 'polygons drawn: ' + fr.map(f => f.tris));

@@ -1,4 +1,3 @@
-spl 2
 # MAKOSSA, of the AFROBEAT family: 118 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js makossa
 use "genres"

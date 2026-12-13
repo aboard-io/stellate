@@ -2,6 +2,7 @@
 
 /** what a command sees (C.ctx): the song, the track and pattern in front, and the modules */
 interface CommandCtx {
+  voiceGraph?: MicroGraph;
   s: Song; t: number; tr: Track; p: number; pat: Pattern;
   U: any; M: any; Host: S88HostApi; O: S88OpsApi; E: S88EditsApi;
   drum: boolean; mono: boolean;
@@ -118,6 +119,8 @@ interface ControlDesc {
 declare var S88C: S88CApi;
 /** what the core asks of the surface that shows it (ui/os/host/host.js) */
 interface S88HostApi {
+  mic(on: boolean): Promise<boolean>;
+  micRead(): { buf: Float32Array; rate: number } | null;
   say(text: string): void; now(): number;
   confirm(q: { title: string; text: string; ok?: string }, yes: () => void): void;
   prompt(q: { title: string; text: string; value: string; max?: number; upper?: boolean }, answer: (v: string) => void): void;

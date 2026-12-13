@@ -1,0 +1,6 @@
+# @icon rx:SPLICER
+# @about Record a bar and cut it into slices. Use Edit to place them or change the seed.
+# @pad 15 t2 rx:SPLICER
+section.transition k=here.section mode="SPLICER" steps=[
+  {op: "SPLICER", parts: 1}
+]

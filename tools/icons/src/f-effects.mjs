@@ -1,3 +1,4 @@
+import { addTouchSizes } from "../effects24.mjs";
 // The effects, sixteen pixels (the send slots and the inserts' menus: one pixel clear all round) and twelve (the
 // inserts on a mixer strip), each size drawn for itself on whole pixels: a level-crossing barrier (TRANCE GATE), a
 // cleaver (CHOPPER), a funnel (FILTER), a flame (DRIVE), a wave in blocks (CRUSHER), two speakers and the sound
@@ -195,3 +196,5 @@ const LINT = {};
 const steps = (P, x0, w, ys, ch) => { let py = null; ys.forEach((y, i) => { if (i % w === 0) { if (py != null) P.rect(x0 + i, Math.min(py, y), 1, Math.abs(py - y) + 1, ch); py = y; } P.rect(x0 + i, py, 1, 1, ch); }); return P; };
 export const icons = {};
 for (const [k, f] of Object.entries(FX)) icons['fx:' + k] = Object.assign({ is: IS[k] || k, 16: f }, FX12[k] ? { 12: FX12[k] } : {}, FX24[k] ? { 24: FX24[k] } : {}, LINT[k] ? { lint: LINT[k] } : {});
+
+addTouchSizes(icons);

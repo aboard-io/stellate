@@ -1,0 +1,128 @@
+// SPL source tools for Script, Design and Genre Code. Operate on strings
+// so the browser, native host and headless editor use the same rules.
+(function () {
+'use strict';
+const A = window.S88App, C = window.S88C, P = window.S88Spl, host = A.splHost;
+A.splCommands = () => C.all().map(c => c.id).filter(host.has).sort();
+
+// Only inspect spelling. Values, command availability and the song itself
+// can change while running, so they belong to the execution host.
+const inspectCommand = /** @type {SplCommandCheck} */ ((id, keys) => {
+  if (!host.has(id)) {
+    const hint = host.suggest?.(id);
+    return hint ? 'Did you mean ' + hint + '?' : 'No command ' + id;
+  }
+  if (!keys.length || !C.get(id)?.args) return;
+  const allowed = A.splArgs(id).map(([key]) => key);
+  for (const key of keys) if (!allowed.includes(key)) {
+    const hint = P.nearby(key, allowed);
+    return hint ? 'Try ' + hint + '= instead of ' + key + '= on ' + id : id + ' takes no ' + key;
+  }
+});
+// Genre code supplies values to the band. Its host accepts no commands.
+/** @type {SplCommandCheck} */
+const noCommands = id => id + ' cannot run in genre rules. Return a value instead.';
+/** @type {Map<SplEditorMode, {src:string, parsed:ReturnType<S88SplApi['parse']>}>} */
+const lastDraft = new Map();
+A.splInspect = (src, mode = 'script') => {
+  const last = lastDraft.get(mode);
+  if (last?.src === src) return last.parsed;
+  const parsed = P.parse(src, mode === 'genre' ? noCommands : inspectCommand);
+  if (mode === 'genre' && parsed.ok) {
+    for (const [name, def] of Object.entries(parsed.defs || {})) {
+      const params = A.genreHooks[name];
+      if (Array.isArray(params) && def.ps.length !== params.length) {
+        parsed.ok = false;
+        parsed.line = def.line;
+        parsed.error = 'The band calls ' + name + '(' + params.join(', ') + ').';
+        break;
+      }
+    }
+  }
+  lastDraft.set(mode, { src, parsed });
+  return parsed;
+};
+
+/** Both editors offer only arguments the command still takes.
+ * @param {string} head @param {string} id */
+A.splRemainingArgs = (head, id) => {
+  const c = C.get(id);
+  if (!c || !host.has(id)) return [];
+  const used = new Set([...head.matchAll(/\s(\w+)\s*=(?!=)/g)].map(m => m[1]));
+  return A.splArgs(id).map(([k]) => k).filter(k => !used.has(k)).map(k => k + '=');
+};
+/** @param {string[]} hits */
+A.splCommonPrefix = hits => {
+  let pre = hits[0] || '';
+  for (const h of hits) while (!h.startsWith(pre)) pre = pre.slice(0, -1);
+  return pre;
+};
+
+// Work from the draft, independent of the console session. The catalog is
+// made from the parser's definitions, so Tab never executes an import.
+A.splComplete = (src, caret, mode = 'script') => {
+  const start = src.lastIndexOf('\n', caret - 1) + 1, before = src.slice(start, caret);
+  const word = /[a-z_]\w*(?:\.\w*)*$/i.exec(before)?.[0];
+  const none = { insert: '', list: [] };
+  if (!word || /[\w.]/.test(src[caret] || '')) return none;
+  const kind = P.paint(before)[before.length - 1];
+  if (kind === 3 || kind === 4) return none;
+  const head = before.slice(0, -word.length), first = !head.trim();
+  if (mode === 'genre' && /^\s*def\s+$/.test(head)) {
+    const hooks = Object.entries(A.genreHooks).filter(([name]) => name.startsWith(word));
+    if (!hooks.length) return none;
+    const [name, params] = hooks[0];
+    const suffix = src[caret] === '(' ? '' : '(' + params.join(', ') + ')';
+    return { insert: name.slice(word.length) + suffix, list: [] };
+  }
+  const scope = P.scope(src.slice(0, start));
+  const seen = new Set();
+  /** @param {string} name */
+  function include(name) {
+    if (seen.has(name)) return;
+    seen.add(name);
+    const lib = A.splLibraries[name];
+    if (lib?.funcs) { scope.funcs.push(...lib.funcs); lib.uses.forEach(include); }
+    else if (mode !== 'genre' && name.startsWith('fx-') && A.splFiles.effects.includes(name.slice(3))) scope.funcs.push('fx_' + name.slice(3));
+  }
+  scope.imports.forEach(include);
+  let pool = scope.names.concat(scope.funcs);
+  if (first) pool.push(...(mode === 'genre' ? P.KEYWORDS : scope.words));
+  if (scope.block === 'effect' && /^\s*(control|switch)\s+$/i.test(head)) pool = scope.knobs;
+  if (!scope.block && mode !== 'genre') {
+    if (first) pool.push(...A.splCommands());
+    else if (word.startsWith('here.')) {
+      const fields = seen.has('panels') ? ['notes', 'order', 'track', 'pattern', 'length', 'values'] : Object.keys(host.here?.() || {});
+      pool = fields.map(f => 'here.' + f);
+    } else if (/\s$/.test(head)) pool.push(...A.splRemainingArgs(head, head.trim().split(/\s+/)[0]));
+  }
+  const matches = new Set(pool.filter(x => x.startsWith(word)));
+  if (!matches.size && scope.block === 'mangle') {
+    for (const x of pool) if (x.toLowerCase().startsWith(word.toLowerCase())) matches.add(word + x.slice(word.length));
+  }
+  const hits = [...matches].sort();
+  if (!hits.length) return none;
+  const prefix = A.splCommonPrefix(hits);
+  const next = src[caret];
+  const suffix = hits.length !== 1 || next || prefix.endsWith('=') || scope.funcs.includes(prefix) ? '' : ' ';
+  return { insert: prefix.slice(word.length) + suffix, list: hits.length > 1 ? hits : [] };
+};
+
+// Describe one replacement. The text field applies it atomically, preserving
+// the user's original selection for undo, including backward selections.
+A.splChange = (src, a, b, key, shift, mode) => {
+  const line = a ? src.lastIndexOf('\n', a - 1) + 1 : 0;
+  if (key === 'Enter') return { from: a, to: b, text: '\n' + P.nextIndent(src.slice(line, a)) };
+  if (shift || src.slice(a, b).includes('\n')) {
+    const end = src.indexOf('\n', b > a && src[b - 1] === '\n' ? b - 1 : b);
+    const to = end < 0 ? src.length : end;
+    const text = src.slice(line, to).split('\n').map(s => shift ? s.replace(/^ {1,2}/, '') : '  ' + s).join('\n');
+    return { from: line, to, text, select: true };
+  }
+  if (a === b && /\S/.test(src[a - 1] || '')) {
+    const { insert, list } = A.splComplete(src, a, mode);
+    return { from: a, to: a, text: insert, list };
+  }
+  return { from: a, to: b, text: '  ' };
+};
+})();

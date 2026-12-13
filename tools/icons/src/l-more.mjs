@@ -1,3 +1,4 @@
+import { addTouchSizes } from "../effects24.mjs";
 // Icons for the things that came after the set: the STELLATE 84 music driver (a tracker's table on a screen, its playing row
 // lit), a pad muted (a pad struck through), LOW CUT (the high-pass curve on a screen), the chip budget (a strip of
 // slots, most of them taken), and four effects coming with the effects chain: FUZZ (a round fuzz pedal), DOUBLER (a
@@ -50,3 +51,5 @@ export const icons = {
     12: P => P.rect(3, 2, 1, 1, 'g').rect(8, 2, 1, 1, 'g').rect(2, 3, 2, 1, 'g').rect(8, 3, 2, 1, 'g').rect(1, 4, 3, 1, 'g').rect(8, 4, 3, 1, 'g').rect(1, 5, 4, 1, 'g').rect(7, 5, 4, 1, 'g').rect(1, 6, 4, 1, 'g').rect(7, 6, 4, 1, 'g').rect(1, 7, 3, 1, 'g').rect(8, 7, 3, 1, 'g').rect(2, 8, 2, 1, 'g').rect(8, 8, 2, 1, 'g').rect(3, 9, 1, 1, 'g').rect(8, 9, 1, 1, 'g').outline().rect(5, 1, 2, 10, 'K'),
     16: P => P.rect(4, 3, 1, 1, 'g').rect(11, 3, 1, 1, 'g').rect(3, 4, 2, 1, 'g').rect(11, 4, 2, 1, 'g').rect(2, 5, 3, 1, 'g').rect(11, 5, 3, 1, 'g').rect(2, 6, 5, 1, 'g').rect(9, 6, 5, 1, 'g').rect(2, 7, 5, 1, 'g').rect(9, 7, 5, 1, 'g').rect(2, 8, 3, 1, 'g').rect(11, 8, 3, 1, 'g').rect(3, 9, 2, 1, 'g').rect(11, 9, 2, 1, 'g').rect(4, 10, 1, 1, 'g').rect(11, 10, 1, 1, 'g').outline().rect(7, 2, 2, 12, 'K') },
 };
+
+addTouchSizes(icons);

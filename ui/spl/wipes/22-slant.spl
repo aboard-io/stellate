@@ -1,0 +1,18 @@
+# @title Slant
+# @about Add X and Y before cutting the picture into slats. Try SUB for the other diagonal.
+
+design.tool value=4
+design.pixel name="SLANT" wipe=true nodes=[
+  ["x", "X", 20, 20],
+  ["y", "Y", 20, 110],
+  ["slant", "ADD", 144, 110, {"a": "x", "b": "y"}],
+  ["slat", "MOD", 268, 110, {"a": "slant", "b": 32}],
+  ["span", "MULT", 392, 110, {"a": "slat", "b": 255}],
+  ["edge", "DIV", 516, 110, {"a": "span", "b": 31}],
+  ["out", "OUT", 640, 110, {"v": "edge"}]
+]
+vid.sel ch=0
+design.use
+
+# @family CLASSIC
+# @tiles SLANT

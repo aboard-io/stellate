@@ -1,0 +1,6 @@
+# @icon rx:HALF TIME
+# @about Count the beat while the sound moves at half speed.
+# @pad 3 t5 rx:HALF TIME
+section.transition k=here.section mode="HALF TIME" steps=[
+  {op: "HALF", parts: 1}
+]

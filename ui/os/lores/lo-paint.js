@@ -29,19 +29,33 @@ const rowsOf = (/** @type {any[]} */ cells, /** @type {number} */ per) => { cons
 const perRow = (/** @type {number} */ w, /** @type {number} */ min) => Math.max(3, Math.floor((w - K.SB() - LO.GAP + 2) / (min + 2))); // (cells min wide, 2 apart)
 // a row of cells, split when they would be narrower than a finger
 const fit = (/** @type {any[]} */ cells, /** @type {number} */ w) => rowsOf(cells, Math.min(cells.length, perRow(w, 32)));
-const palNow = () => { const c = PT.clip(M.song, PT.ui().slot); return c ? PT.palShown(c) : PT.palOf(M.song); };
+const palNow = () => { const c = PT.clip(M.song, PT.ui().slot); return PT.palShown(c || { pal: PT.palOf(M.song) }); };
 const swatch = (/** @type {number} */ k) => ({ w: 20, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => { G.fill(x, y + 3, w, h - 6, 'black'); G.fill(x + 1, y + 4, w - 2, h - 8, V.hex12(palNow()[k] | 0)); } });
 
 // ======================================================================= the picture, the tools, the colours
+// At 320 x 200 five rows fit between the title and the bottom edge.
+/** @type {Record<string, string>} */
+const shortTool = { AIRBRUSH: 'SPRAY', SOLIDBOX: 'BLOCK', SOLIDOVAL: 'DISC', GRADIENT: 'SHADE' };
+LO.SHEETS.paintTools = () => ({
+  title: 'PAINT TOOLS', per: 4,
+  items: PT.tools.map(t => ({
+    label: t.name, icon: t.icon, on: PT.ui().tool === t.key,
+    short: () => shortTool[t.key] || t.name,
+    cmd: t.key === 'BRUSH' ? 'paint.pickup' : 'paint.tool',
+    args: t.key === 'BRUSH' ? {} : { key: t.key },
+  })),
+});
 function topRows(/** @type {number} */ w) {
   const u = PT.ui(), s = M.song, c = PT.clip(s, u.slot), n = c ? c.n : 0, rows = /** @type {any[]} */ ([]);
-  rows.push(pick('paint.slot', {}, 'PICTURE'), { row: [Object.assign(btn('paint.frame', { value: Math.max(0, u.frame - 1) }, '', 'left'), { w: 28 }),
-    { label: n ? 'FRAME ' + (u.frame + 1) + '/' + n : 'NO FRAMES', col: 'ink', w: '1fr' }, Object.assign(btn('paint.frame', { value: Math.min(Math.max(0, n - 1), u.frame + 1) }, '', 'right'), { w: 28 })] });
-  rows.push(...fit(['paint.addFrame', 'paint.delFrame', 'paint.clear'].map(id => btn(id, {}, short(id), null)), w));
-  // the tools, an icon each (its name in its tip, and on TOOL)
-  const pics = PT.tools.filter(t => two(t.icon)), words = PT.tools.filter(t => !two(t.icon)); // (those without a two-dot drawing: by name)
-  rows.push({ head: 'TOOLS' }, ...rowsOf(pics.map(t => btn('paint.tool', { key: t.key }, '', t.icon, { on: u.tool === t.key })), perRow(w, 32)),
-    ...rowsOf(words.map(t => btn('paint.tool', { key: t.key }, t.name, null, { on: u.tool === t.key })), perRow(w, 68)));
+  rows.push(pick('paint.slot', {}, ''), { row: [Object.assign(btn('paint.step', { d: -1 }, '', 'left'), { w: 28 }),
+    { label: n ? (u.frame + 1) + '/' + n : '-', col: 'ink', w: '1fr' }, Object.assign(btn('paint.step', { d: 1 }, '', 'right'), { w: 28 })] });
+  rows.push(...fit(['paint.addFrame', 'paint.delFrame', 'paint.clear'].map((id, i) => btn(id, {}, w < 210 ? ['+', '-', 'CLR'][i] : short(id), null)), w));
+  if (n) {
+    rows.push({ h: 44, wide: true, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ pw) => V.paintFilmstrip?.(x, y, pw, 44) });
+    rows.push({ row: [btn('paint.onion', {}, 'ONION', null, { on: !!u.onion }), btn('paint.move.play', {}, PT.move.playing ? 'STOP' : 'PLAY', null)] });
+    rows.push(pick('paint.beats', {}, 'LOOP'), { head: 'ON CHANNEL' }, ...fit([0, 1, 2, 3].map(ch => btn('paint.air', { ch }, String(ch + 1), null)), w));
+  }
+  rows.push({ row: [btn('paint.focus', {}, 'CANVAS', null), btn('paint.exchange', {}, 'SWAP', null)] });
   // the brushes, each drawn as it is, and the one picked up; then the draw mode
   const ks = PT.BRUSHES.map((_, i) => i).concat(PT.custom ? [-1] : []);
   rows.push({ head: 'BRUSHES' }, ...rowsOf(ks.map(k => ({ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ bw, /** @type {number} */ bh) => brushCell(k, x, y, bw, bh) })), perRow(w, 32)));
@@ -49,6 +63,7 @@ function topRows(/** @type {number} */ w) {
   // the colours: the drawing colour and the background (the one a tap on the palette sets lit), the palette 16 a row
   rows.push({ head: 'COLOURS' }, { row: [swatch(u.fg), btn('paint.fg', { value: u.fg }, 'FG ' + u.fg, null, { on: !toBg, click: () => { toBg = false; C.exec('paint.fg', { value: u.fg }); } }),
     swatch(u.bg), btn('paint.bg', { value: u.bg }, 'BG ' + u.bg, null, { on: toBg, click: () => { toBg = true; C.exec('paint.bg', { value: u.bg }); } })] });
+  rows.push({ row: [btn('paint.protect', {}, 'PROTECT', null, { on: !!u.stencil?.includes(u.fg) }), btn('paint.invertMask', {}, 'INVERT', null), btn('paint.freeMask', {}, 'FREE ALL', null)] });
   const sw = Math.max(6, Math.min(12, Math.floor((w - K.SB() - LO.GAP) / 16)));
   rows.push({ h: 16 * sw, wide: true, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ pw) => palette(x + Math.floor((pw - 16 * sw) / 2), y, sw) });
   return rows;
@@ -65,6 +80,10 @@ function brushCell(/** @type {number} */ k, /** @type {number} */ x, /** @type {
 function palette(/** @type {number} */ gx, /** @type {number} */ gy, /** @type {number} */ sw) {
   const u = PT.ui(), pal = palNow();
   for (let k = 0; k < 256; ++k) G.fill(gx + (k % 16) * sw, gy + Math.floor(k / 16) * sw, sw, sw, V.hex12(pal[k] | 0));
+  for (const k of u.stencil || []) {
+    const left = gx + (k % 16) * sw + Math.floor(sw / 2) - 2, top = gy + Math.floor(k / 16) * sw + Math.floor(sw / 2) - 2;
+    G.fill(left, top, 4, 4, 'black'); G.fill(left + 1, top + 1, 2, 2, 'white');
+  }
   for (const [k, col] of /** @type {[number, Colour][]} */ ([[u.bg, 'g5'], [u.fg, 'white']])) { G.frame(gx + (k % 16) * sw - 1, gy + Math.floor(k / 16) * sw - 1, sw + 2, sw + 2, 'black'); G.frame(gx + (k % 16) * sw, gy + Math.floor(k / 16) * sw, sw, sw, col); }
   const cmd = toBg ? 'paint.bg' : 'paint.fg';
   return K.region(gx, gy, 16 * sw, 16 * sw, { id: 'lo.pt.pal', cursor: 'finger', cmd, tip: toBg ? 'A tap: the background colour' : 'A tap: the colour you draw in',
@@ -105,7 +124,6 @@ const PANELS = {
     { row: [btn('paint.tool', { key: 'TEXT' }, 'PLACE', null, { on: u.tool === 'TEXT' }), btn('paint.text.brush', {}, 'AS A BRUSH', null)] }];
   },
   MOVE: w => {
-    if (V.paintMovePlay) V.paintMovePlay();
     const MV = PT.move, st = MV.get(), pre = MV.pre(), fps = vid.of(M.song).fps || 30, SET = /** @type {Record<string, any>} */ ({}); for (const q of MV.SETTINGS) SET[q.key] = q;
     /** @type {Record<string, (v: number) => string>} */
     const FMT = { hold: v => v ? v + ' ' + (v / fps).toFixed(2) + 'S' : 'OFF', trails: v => v >= 64 ? 'ALL' : String(v), ramp: v => v < 2 ? 'OFF' : String(v), n: v => st.still ? String(v) : v + ' ' + (v / fps).toFixed(2) + 'S' };
@@ -118,11 +136,12 @@ const PANELS = {
     return rows;
   },
   PALETTE: w => {
-    const u = PT.ui(), pal = PT.palOf(M.song), fb = { from: u.fg, to: u.bg };
+    const u = PT.ui(), pal = palNow(), mode = PT.cycleUi().ramp || 0, fb = { from: u.fg, to: u.bg };
     return [bar('paint.gun', { gun: 0 }, 'RED', { col: 'rec' }), bar('paint.gun', { gun: 1 }, 'GREEN', { col: 'play' }), bar('paint.gun', { gun: 2 }, 'BLUE', { col: 'select' }),
       { h: LO.ROW, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.num('lo.pt.colour', x, y, w, h, Object.assign(C.bind('paint.colour', { k: u.fg }), {
         label: 'COLOUR ' + u.fg, min: 0, max: 4095, get: () => PT.palOf(M.song)[u.fg] | 0, set: (/** @type {number} */ v) => C.exec('paint.colour', { k: u.fg, value: v }), fmt: (/** @type {number} */ v) => '#' + hex(v) })) },
-      ...fit([btn('paint.spread', fb, 'SPREAD', null), btn('paint.copyColour', fb, 'COPY', null), btn('paint.swap', { a: u.fg, b: u.bg }, 'SWAP', null)], w),
+      ...fit(['ORIGINAL', 'TRY RAMP', 'TRY CYCLE'].map((name, value) => btn('paint.rampPreview', { value }, name, null)), w),
+      ...fit([btn('paint.spread', { ...fb, cycle: mode === 2 ? 1 : 0 }, mode === 2 ? 'KEEP BOTH' : mode ? 'KEEP RAMP' : 'SPREAD', null), btn('paint.copyColour', fb, 'COPY', null), btn('paint.swap', { a: u.fg, b: u.bg }, 'SWAP', null)], w),
       { h: 14, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => { if (V.paintStrip) V.paintStrip(pal, u.fg, u.bg, x, y, w, h); } },
       { text: 'COLOURS ' + Math.min(u.fg, u.bg) + ' TO ' + Math.max(u.fg, u.bg), col: 'g5' },
       { head: 'READY-MADE' }, ...fit(PT.READY.map((/** @type {string} */ name, /** @type {number} */ i) => btn('paint.palette', { value: i }, name, null)), w)];
@@ -164,6 +183,12 @@ function panelRows(/** @type {number} */ w) {
 // upright the canvas across the top
 LO.paintView = (/** @type {{x: number, y: number, w: number, h: number}} */ b) => {
   if (!V.paintCanvas) return;
+  if (PT.ui().focus) {
+    const margin = b.h < 260 ? 34 : 0;
+    V.paintCanvas(b.x + margin + 2, b.y + 2, b.w - margin - 4, b.h - (margin ? 4 : 34));
+    LO.btn('paint.restore', b.x + 1, margin ? b.y + 1 : b.y + b.h - 30, 30, 28, { cmd: 'paint.focus', icon: 'left', label: '' });
+    return;
+  }
   const side = b.h < 260, cw = side ? Math.min(Math.round(b.h * PT.W / PT.H), b.w - 132) : b.w, ch = Math.round(cw * PT.H / PT.W);
   V.paintCanvas(b.x + 2, b.y + 2, cw - 4, ch - 4);
   const r = side ? { x: b.x + cw + 2, y: b.y, w: b.w - cw - 2, h: b.h } : { x: b.x, y: b.y + ch + 2, w: b.w, h: b.h - ch - 2 };
@@ -176,6 +201,8 @@ LO.PATHS = LO.PATHS || {};
 const panel = (/** @type {string} */ key) => /** @type {any[]} */ ([['paint.panel', { key }]]);
 const DRAWN = [['paint.tool', { key: 'DRAW' }], ['paint.stroke', {}]];
 ['paint.addFrame', 'paint.clear'].forEach(id => { LO.PATHS[id] = DRAWN; });
+for (const id of ['paint.air', 'paint.beats', 'paint.onion']) LO.PATHS[id] = DRAWN;
+LO.PATHS['paint.step'] = DRAWN.concat([['paint.addFrame', {}]]);
 LO.PATHS['paint.delFrame'] = DRAWN.concat([['paint.addFrame', {}]]);
 LO.PATHS['paint.move.play'] = DRAWN.concat([['paint.addFrame', {}]], panel('MOVE'));
 LO.PATHS['paint.grab'] = DRAWN.concat([['paint.tool', { key: 'BRUSH' }]]);
@@ -192,7 +219,7 @@ LO.PATHS['paint.pan'] = panel('BRUSH').concat([['paint.zoom', { value: 2 }]]);
 PT.move.SETTINGS.forEach((/** @type {any} */ q) => { LO.PATHS['paint.move.' + q.id] = panel('MOVE'); });
 LO.PATHS['paint.move.ramp'] = [['paint.mode', { value: PT.MODES.indexOf('COLOUR') }]].concat(panel('MOVE')); // (a ramp colours the brush: DRAW MODE COLOUR)
 ['paint.move.preset', 'paint.move.draw'].forEach(id => { LO.PATHS[id] = panel('MOVE'); });
-['paint.gun', 'paint.colour', 'paint.spread', 'paint.copyColour', 'paint.swap', 'paint.palette'].forEach(id => { LO.PATHS[id] = panel('PALETTE'); });
+['paint.gun', 'paint.colour', 'paint.rampPreview', 'paint.spread', 'paint.copyColour', 'paint.swap', 'paint.palette'].forEach(id => { LO.PATHS[id] = panel('PALETTE'); });
 ['paint.cycleRange', 'paint.cycleAdd', 'paint.cyclePreview'].forEach(id => { LO.PATHS[id] = panel('CYCLE'); });
 ['paint.cycleDel', 'paint.cycleSet', 'paint.cycleFrom'].forEach(id => { LO.PATHS[id] = panel('CYCLE').concat([['paint.cycleAdd', {}]]); });
 ['paint.guides', 'paint.key', 'paint.twitter', 'paint.makeSafe'].forEach(id => { LO.PATHS[id] = panel('TV'); });

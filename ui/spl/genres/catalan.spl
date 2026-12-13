@@ -1,4 +1,3 @@
-spl 2
 # CATALAN, of the COUNTRY family: 116 BPM, straight, 4/4, in G PHR.
 # Run from an empty machine: node tools/genres.js catalan
 use "genres"

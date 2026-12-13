@@ -1,0 +1,19 @@
+# Keep only the positive half of each cycle. Listen for the added edge.
+# @icon T_SHAPER
+# @voice 50
+
+design.tool value=5
+design.new
+design.removeNode id="s"
+design.rename value="HALF SINE"
+design.move id="in" x=30 y=150
+design.move id="out" x=560 y=150
+design.add type="SINE" id="s" x=140 y=150
+design.add type="RECTIFY" id="r" x=260 y=220
+design.add type="ADD" id="a" x=380 y=150
+
+design.wire from="in" out=0 to="s" in=0
+design.wire from="s" out=0 to="r" in=0
+design.wire from="s" out=0 to="a" in=0
+design.wire from="r" out=0 to="a" in=1
+design.wire from="a" out=0 to="out" in=0

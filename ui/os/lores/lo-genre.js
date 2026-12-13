@@ -98,6 +98,7 @@ function songView(r, p) {
   if (!g) { LO.form('lo.gs', b, [{ text: 'NONE OPEN', col: 'g5' }]); return; }
   const secs = S.secsOf(g), f = A.designGenreForm();
   /** @type {LoRows} */ const rows = [
+    { row: [B('help.open', { ch: 'genre', topic: 'returns' }, 'WHEN A TUNE RETURNS', 'studyNotes')] },
     { head: 'CHANCE' },
     { row: [N('design.genre.vary', {}, 'VARY', 0, 100, 5, v => v + '%'), { pick: 'design.genre.each', label: 'CHANGE' }] },
     { head: 'RULES' },

@@ -1,5 +1,5 @@
 // The factory's genres from their scripts (docs/STELLATE88.md 54, step 6): each genre is an SPL program,
-// ui/spl/genres/NAME.spl, in the words of ui/spl/genres.spl (GENRE DESIGN's commands) and ui/spl/grooves.spl (the drum
+// ui/spl/genres/NAME.spl, in the words of ui/spl/libraries/genres.spl (GENRE DESIGN's commands) and ui/spl/libraries/grooves.spl (the drum
 // patterns, themes and changes many genres share). Here each is run from an empty machine (the screen booted headless,
 // tests/ui/harness.js) and the genre it leaves is written as data: ui/genres.json, which the band reads.
 //   node tools/genres.js                  run every script in ui/spl/genres/index.json's order, write ui/genres.json
@@ -50,7 +50,7 @@ async function build(only) {
 
 // ---------------------------------------------------------------- data to scripts (the port)
 // (the script's text is the screen's own: A.designGenreScript, what SCRIPT shows for a genre on GENRE DESIGN)
-const MADE = /^spl 2\n# [^\n]*: \d+ BPM, (straight|swung \d+), [0-9/]+, in [A-G]#? [A-Z]+\.\n# Run from an empty machine/; // (a script as the port writes it: its heading)
+const MADE = /^# [^\n]*: \d+ BPM, (straight|swung \d+), [0-9/]+, in [A-G]#? [A-Z]+\.\n# Run from an empty machine/; // (a script as the port writes it: its heading)
 async function port(force) {
   const { boot } = require('../tests/ui/harness');
   const H = boot(); await H.ready;
@@ -64,7 +64,7 @@ async function port(force) {
   const cyc = new Map(); for (const g of G) g.cycleNames.forEach((n, i) => { if (n) cyc.set(n, g.cycles[i]); });
   const sharedD = [...D.values()].filter(v => v.n > 1 && Object.keys(v.first.drums).length), sharedT = [...T.values()].filter(v => v.n > 1);
   const who = v => '# ' + v.all.join(', ').replace(/(.{96}[^,]*,) /g, '$1\n# ') + '\n';
-  let lib = 'spl 2\n# The grooves many genres share (THE LIBRARY\'s, spec 50), each named after the first genre that plays it: the changes\n'
+  let lib = '# The grooves many genres share (THE LIBRARY\'s, spec 50), each named after the first genre that plays it: the changes\n'
     + '# players know by name, drum patterns, and sets of three themes (bass, third chair, lead). A genre\'s script says\n'
     + '# drums(drums_house()) or themes(themes_house()) where it plays one of these. use "grooves" (with "genres": a\n'
     + '# pattern here may be said in its words, four(), backbeat(), spread(5, 16, 0))\n\n'
@@ -74,7 +74,7 @@ async function port(force) {
   for (const v of sharedD) lib += who(v) + 'def drums_' + fn(v.first.name) + '()\n  return ' + drumsText(v.first.drums) + '\nend\n\n';
   lib += '# ---- the themes (' + sharedT.length + ' sets: the bass\'s, the third chair\'s, the lead\'s), and who plays each\n';
   for (const v of sharedT) lib += who(v) + 'def themes_' + fn(v.first.name) + '()\n  return [' + v.first.themes.map(t => JSON.stringify(t)).join(', ') + ']\nend\n\n';
-  fs.writeFileSync(path.join(UI, 'spl', 'grooves.spl'), lib.replace(/\n+$/, '\n'));
+  fs.writeFileSync(path.join(UI, 'spl', 'libraries', 'grooves.spl'), lib.replace(/\n+$/, '\n'));
   fs.mkdirSync(DIR, { recursive: true });
   const seen = new Set(); let wrote = 0;
   for (const g of G) {
@@ -85,7 +85,7 @@ async function port(force) {
     fs.writeFileSync(at, say(g, { drums: d.n > 1 && Object.keys(g.drums).length ? 'drums_' + fn(d.first.name) : '', themes: t.n > 1 ? 'themes_' + fn(t.first.name) : '', cycles: true, run: 'Run from an empty machine: node tools/genres.js ' + s })); wrote++;
   }
   fs.writeFileSync(path.join(DIR, 'index.json'), JSON.stringify({ about: J.about, fields: J.fields, genres: G.map(g => slug(g.name)) }, null, 1) + '\n');
-  process.stderr.write('wrote ' + wrote + ' scripts (' + (G.length - wrote) + ' kept), ui/spl/grooves.spl (' + cyc.size + ' changes, ' + sharedD.length + ' drum patterns, ' + sharedT.length + ' theme sets) and the index\n');
+  process.stderr.write('wrote ' + wrote + ' scripts (' + (G.length - wrote) + ' kept), ui/spl/libraries/grooves.spl (' + cyc.size + ' changes, ' + sharedD.length + ' drum patterns, ' + sharedT.length + ' theme sets) and the index\n');
 }
 
 (async () => {

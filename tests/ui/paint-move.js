@@ -20,6 +20,26 @@ module.exports = (H, assert) => {
   // the settings, all through their commands
   const set = o => { for (const [id, v] of Object.entries(o)) assert.notStrictEqual(C.exec('paint.move.' + id, { value: v }), false, 'paint.move.' + id + ' ' + v); };
 
+  T['paint: stencil keeps the foreground in front of a moving brush on new frames'] = () => {
+    const before = V.clone(M.song), settings = V.clone(PT.ui());
+    try {
+      const slot = free(); open(slot);
+      C.exec('paint.mode', { value: 0 }); C.exec('paint.brush', { value: 9 });
+      C.exec('paint.fg', { value: 2 });
+      C.exec('paint.stroke', { tool: 'SOLIDBOX', pts: [[60, 0], [60, 199]] });
+      C.exec('paint.protect'); C.exec('paint.fg', { value: 7 });
+      set({ x: 58, y: 80, dx: 4, dy: 0, dz: 0, turnX: 0, turnY: 0, turnZ: 0, steps: 3, still: 0, trails: 0, ramp: 0 });
+      C.exec('paint.move.draw'); assert.strictEqual(PT.frames(M.song, slot), 3);
+      for (let k = 0; k < 3; k++) {
+        const px = frame(slot, k);
+        assert.strictEqual(px[80 * PT.W + 60], 2);
+        assert.strictEqual(px[80 * PT.W + 59], 7);
+      }
+      V.undo(); assert.strictEqual(PT.frames(M.song, slot), 1);
+      assert.strictEqual(frame(slot, 0)[80 * PT.W + 59], 0);
+    } finally { V.setSong(before); Object.assign(PT.ui(), settings); C.exec('paint.freeMask'); }
+  };
+
   T['paint: MOVE: the settings by their commands; DRAW THE MOVE of 8 steps with trails into an empty slot is 8 frames, each what DV.move makes; one undo takes it all'] = async () => {
     const slot = free(); open(slot);
     C.exec('paint.brush', { value: 9 }); C.exec('paint.mode', { value: 0 }); C.exec('paint.fg', { value: 32 });

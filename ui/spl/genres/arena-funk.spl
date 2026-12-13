@@ -1,4 +1,3 @@
-spl 2
 # ARENA FUNK, of the ROCK family: 113 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js arena-funk
 use "genres"

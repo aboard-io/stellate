@@ -1,0 +1,41 @@
+# @title Vector lab
+# @gallery 1980s Loops
+# @icon cube16
+# @about Tilt the wire cage and watch the smaller cube turn the other way.
+
+use "controls"
+use "neon"
+let lean = slider("lean", "Tilt", 0, 55, 24)
+let turns = slider("turns", "Turns", 1, 3, 1)
+let panel = [lean, turns]
+
+motion.new bars=2 palette=[
+  [1, 1, 1, 2],
+  [2, 2, 3, 8],
+  [3, 2, 5, 11],
+  [4, 4, 15, 15],
+  [5, 14, 4, 10],
+  [6, 15, 15, 15]
+]
+motion.bg value=1
+
+for i in range(5)
+  disc(160,159,218-i*36,46-i*7,2+i%2)
+  outline()
+end
+for d in [-1,1]
+  box(160+d*126,95,2,94,4)
+  for y in [48,142]
+    box(160+d*126,y,14,2,4)
+  end
+end
+solid.cam key="eye" value=640
+solid.add kind="CUBE" x=160 y=89 w=55 col=104
+solid.spin turns=turns.value tip=lean.value
+solid.add kind="CUBE" x=160 y=89 w=107 col=158
+motion.set key="shade" value=2
+solid.spin turns=-turns.value tip=lean.value
+caption("VECTOR",160,186,10,4)
+
+motion.at value=0
+motion.air ch=0

@@ -1,0 +1,37 @@
+# Flat artwork for a 320 by 200 screen. Positions are centres.
+# Each new object starts at time zero. Keys use sixteenths of a bar.
+def box(x, y, w, h, ink)
+  motion.add kind="BOX" x=x y=y w=w h=h col=ink
+end
+
+def disc(x, y, w, h, ink)
+  motion.add kind="OVAL" x=x y=y w=w h=h col=ink
+end
+
+def caption(words, x, y, size, ink)
+  motion.add kind="TEXT" text=words x=x y=y h=size col=ink
+end
+
+def paper(x, y, corners, ink)
+  motion.add kind="POLY" x=x y=y col=ink
+  motion.points pts=corners
+end
+
+def outline()
+  motion.set key="fill" value=0
+end
+
+def pose(t, x, y, scale, angle)
+  motion.at value=t
+  motion.key x=x y=y s=scale r=angle
+end
+
+def glide(t, x, y)
+  motion.at value=t
+  motion.key x=x y=y
+end
+
+def turn(t, angle)
+  motion.at value=t
+  motion.key r=angle
+end

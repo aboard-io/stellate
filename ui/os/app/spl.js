@@ -9,9 +9,6 @@ const A = window.S88App;
 const U = window.S88State.U;
 const P = window.S88Spl;
 
-/** an example to start from: what a script looks like */
-const EXAMPLE = 'spl 1\nsong.bpm value=124\nlet bars = 4\nrepeat 2 as i\n  say "PASS " + (i + 1) + ": " + len(song.tracks) + " TRACKS"\nend\n';
-
 // a choice by its name: VALUE="MIN" for a command that takes the choice's place in its list (chord.q, fx.type ...),
 // as its control would give it (C.act: the place, or the item's own value); a name it has not got, left for the check
 /** @param {string} id @param {Record<string, any>} a */
@@ -28,85 +25,968 @@ const named = (id, a) => {
 /** @type {Parameters<S88SplApi['run']>[1]} */
 const host = {
   song: () => M.song,
+  suggest: id => P.nearby(id, C.all().map(c => c.id).filter(host.has)),
   has: id => !!C.get(id) && !/^(spl\.|menu\.|help\.|console\.)/.test(id), // (not SPL's own, a menu's or the manual's)
   check: (id, args) => C.checkArgs(id, named(id, args)),
   exec: (id, args) => C.exec(id, named(id, args), { confirmed: true }),
   whyNot: (id, args) => C.whyNot(id, args),
   // where the machine is: what a script may ask of the screen (the chosen track, its pattern, the page, the operator)
-  here: () => { const tr = M.song.tracks[U.track] || { cur: 0 }; return { track: U.track, pattern: tr.cur || 0, page: U.page, op: U.op, lores: !!(U.lo && U.lo.on), tab: U.lo ? U.lo.tab : '' }; },
-  lib: name => /** @type {Promise<string | null>} */ (window.S88L.fetchText('spl/' + name + '.spl')), // (SPL's libraries: ui/spl/NAME.spl)
+  here: () => { return { values:{}, section: U.arrange.at | 0, track: U.track, pattern: A.patternIndex(U.track), page: U.page, op: U.op, lores: !!(U.lo && U.lo.on), tab: U.lo ? U.lo.tab : '' }; },
+  lib: async name => {
+    // Import a factory effect as a function, retaining the original block for editing.
+    // Restrict the generated identifier to factory filenames we actually ship.
+    const fx = /^fx-([a-z][a-z0-9]*)$/.exec(name);
+    if (fx && SHIPPED.some(k => k.kind === 'effects' && k.files.includes(fx[1]))) {
+      const text = await window.S88L.fetchText('spl/effects/' + fx[1] + '.spl');
+      if (typeof text !== 'string') return null;
+      return 'def fx_' + fx[1] + '()\n' + text + '\nend\n';
+    }
+    const text = await window.S88L.fetchText('spl/libraries/' + name + '.spl');
+    return typeof text === 'string' ? text : null;
+  },
 };
 A.splHost = host; // (the headless scripts' spl lines: src/machine/main.cpp)
+// A standalone move may compute its parts. Preserve that script with the
+// section, but never attach an entire song generator to one of its moves.
+A.transitionScript = p => {
+  if (!p.ok || !p.prog?.length) return false;
+  const last = p.prog[p.prog.length-1], k = last.args?.k;
+  return last.id === 'section.transition' && !!last.args.steps && k?.here && k.path.join('.') === 'section' &&
+    !p.prog.slice(0,-1).some(s => s.cmd) && !Object.values(p.defs || {}).some(d => d.cmd);
+};
+/** @type {{src:string, section:Section, score:SplTransition}|null} */
+let heard = null;
+A.readTransition = src => {
+  const section = M.song.sections[U.arrange.at];
+  if (heard && heard.src === src && heard.section === section) return heard.score;
+  const tr = section?.transition;
+  return tr?.source === src && tr.steps && tr.title ? {mode:tr.title, steps:tr.steps} : null;
+};
+// Compare both versions from the same bar, including the recording bar for
+// SPLICER. The draft runs against a copy and has no editing commands.
+A.listenTransition = async draft => {
+  const src = U.spl.src, k = U.arrange.at | 0, section = M.song.sections[k];
+  const parsed = P.parse(src);
+  if (!section || !A.transitionScript(parsed)) return;
+  const tr = section.transition, E = window.S88Edits;
+  const found = /** @type {SplTransition[]} */ ([]);
+  const literal = P.transition(parsed);
+  if (draft) {
+    if (literal) found.push(literal);
+    else {
+      const snapshot = JSON.parse(JSON.stringify(M.song));
+      const result = await P.run(src, { ...host, song: () => snapshot, here: () => ({...host.here?.(),section:k}),
+        has: id => id === 'section.transition',
+        exec: (id,a) => {
+          if (id !== 'section.transition' || a.k !== k || found.length || !C.when(id,a)) return false;
+          found.push({mode:a.mode,steps:a.steps.map((/** @type {{op:string,parts:number}} */ s) => ({op:s.op,parts:s.parts}))});
+          return true;
+        } });
+      if (!result.ok || !found.length) { Host.say(result.error || 'No transition to hear'); return; }
+    }
+    if (src !== U.spl.src || k !== U.arrange.at || section !== M.song.sections[k]) return;
+    if (!C.when('section.transition',{...found[0],k})) { Host.say('Check the transition steps and parts.'); return; }
+    heard = {src,section,score:found[0]};
+  }
+  const bars = A.performParts.LEN_BARS[M.REMIX_LENGTHS.indexOf(tr?.length || '1 BAR')] || 1;
+  // Feed the rolling audio buffer before a reverse, shuffle or repeat.
+  const bar = Math.max(E.sectionStart(M.song,k),E.sectionStart(M.song,k+1)-Math.ceil(bars)-1);
+  A.transport({type:'LOCATE',bar,preview:found[0]?.steps});
+  Host.say((draft ? 'Draft' : 'Song') + ' from bar ' + (bar+1));
+};
+
+// Offer USE only for the actual design this source just built. Editing the
+// text, undoing Run or selecting a different program invalidates the link.
+/** @type {{src: string, program: MicroProg} | null} */
+let built = null;
+A.splBuilt = () => built && U.spl.ran && !U.spl.err && built.src === U.spl.src &&
+  A.designProg(M.song) === built.program ? built.program : null;
+
+// A standalone effect can be compiled without running any other SPL.
+// Keep its test signal and delay memory off the song's audio path.
+let effectSrc='', effectPlan=/** @type {S88EffectRead|null} */ (null);
+let effect=/** @type {EffectDraft|null} */ (null);
+A.effectPlan=src=>{
+  if (src===effectSrc) return effectPlan;
+  effectSrc=src; effectPlan=null;
+  if (/^\s*effect\s+\S/m.test(src)) {
+    try { effectPlan=window.S88Effect.from(src,true); }
+    catch { /* The source editor reports syntax errors. */ }
+  }
+  return effectPlan;
+};
+A.effectDraft=()=>effect && effect.src===U.spl.src && effect.base===M.song ? effect : null;
+const testRate=32000;
+Doc.listeners.push((why,ops)=>{
+  if (!effect) return;
+  if (why==='load' || ops.some(op=>!op.path.length)) { effect=null; return; }
+  effect.base=M.song;
+  if (effect.bpm===M.song.bpm) return;
+  const bpm=M.song.bpm || 120;
+  const d=effect={...effect,bpm,samplesPerBeat:60*testRate/bpm,wet:undefined,peak:undefined,error:undefined};
+  setTimeout(()=>renderEffect(d),60);
+});
+/** @param {boolean} hit */
+function testSignal(hit) {
+  const data=new Float32Array(testRate*(hit?2.5:1.5));
+  let seed=88;
+  for (let i=0;i<data.length;i++) {
+    seed=Math.imul(seed,1664525)+1013904223|0;
+    data[i]=hit ? (seed/2147483648)*Math.exp(-i/660) : (i%256/128-1)*Math.min(1,i/200,(data.length-1-i)/600);
+  }
+  return data;
+}
+/** @param {EffectDraft} d */
+function renderEffect(d) {
+  if (A.effectDraft()!==d) return;
+  const dsp=window.S88Micro.machine(d.read.prog,testRate);
+  if (!dsp.ok) { d.error='The DSP could not load this program.'; return; }
+  const bpm=d.bpm, inc=bpm/(15*testRate);
+  const left=new Float32Array(d.dry.length), right=new Float32Array(left.length);
+  let i=0, peak=0;
+  // Yield between blocks. A newer knob movement retires the old render.
+  function block() {
+    if (A.effectDraft()!==d) return;
+    const part=d.dry.subarray(i,i+4096);
+    const {L,R}=dsp.run(part,part,d.values,bpm,inc*i,inc);
+    for (let j=0;j<part.length;j++) peak=Math.max(peak,Math.abs(L[j]),Math.abs(R[j]));
+    if (!Number.isFinite(peak)) { d.error='Check the output level.'; return; }
+    left.set(L,i); right.set(R,i);
+    i+=part.length;
+    if (i<left.length) setTimeout(block,0);
+    else { d.wet=[left,right]; d.peak=peak; }
+  }
+  block();
+}
+/** @param {CommandArgs} a */
+function previewEffect(a) {
+  const prior=A.effectDraft(), read=A.effectPlan(U.spl.src);
+  if (!read) return;
+  if (a.source!=null) { if (prior) prior.source=a.source; return; }
+  if (a.dry!=null) {
+    const signal=prior && (a.dry ? [prior.dry,prior.dry] : prior.wet);
+    if (!signal) return;
+    // Keep a common listening gain. Attenuate only peaks above full scale.
+    const gain=0.28/Math.max(1,a.dry?1:prior?.peak||0);
+    const out=signal.map(ch=>ch.map((v,i)=>v*gain*Math.min(1,i/32,(ch.length-1-i)/256)));
+    if (!window.S88L.playBuffer(out,testRate)) Host.say('Use this effect on a track to hear it here.');
+    return;
+  }
+  const edit=a.k!=null || a.hit!=null;
+  if (edit && !prior) return;
+  const values=(edit && prior ? prior.values : read.prog.defaults || []).slice();
+  if (a.k!=null) {
+    if (!Number.isInteger(a.k) || !read.face.controls[a.k] || !Number.isInteger(a.value) || a.value<0 || a.value>100) return;
+    values[a.k]=a.value;
+  }
+  const hit=a.hit ?? (edit ? prior?.hit : read.face.signal==='hit');
+  const bpm=M.song.bpm || 120;
+  const d=effect={bpm,samplesPerBeat:60*testRate/bpm,src:U.spl.src,base:M.song,read,values,source:prior?.source||false,scroll:prior?.scroll||0,
+    hit,dry:prior && prior.hit===hit ? prior.dry : testSignal(hit)};
+  setTimeout(()=>renderEffect(d),a.k==null?0:60);
+}
+// Only the compiler's knob declaration lines may change. Keep comments,
+// spacing, implicit defaults and the author's signal code intact.
+/** @param {EffectDraft} d */
+function effectText(d) {
+  const lines=d.src.split('\n');
+  d.read.knobLines.forEach((line,k)=>{
+    if (d.values[k]===d.read.prog.defaults?.[k]) return;
+    lines[line-1]=lines[line-1].replace(/^(\s*knob\s+\w+)(?:(\s*=\s*)[-+.\de]+)?/i,
+      (_,name,eq)=>name+(eq || ' = ')+d.values[k]);
+  });
+  return lines.join('\n');
+}
+
+// Only a preview of the current text and song can be installed.
+let voice=/** @type {VoiceDraft|null} */ (null);
+A.voiceScript=src=>/^(?:\s*#.*\n)*\s*design\.tool[ \t]+value\s*=\s*5\b/.test(src);
+A.voiceDraft=()=>voice && voice.base===M.song && voice.src===U.spl.src ? voice : null;
+// Match the 7-bit position used by the printed table on the operator.
+A.voiceCycle=d=>{
+  const pos=Math.round((d.program.defaults?.[0]||0)*127/100)/127*(d.frames.length-1);
+  return A.tableParts.waveAt({name:d.program.name,rom:false,frames:d.frames},[d.frames.length,1,1],pos,0,0);
+};
+async function previewVoice(/** @type {CommandArgs} */ a) {
+  const d=A.voiceDraft();
+  if (a.hear) {
+    if (!d) return;
+    const wave=A.voiceCycle(d);
+    if (!wave.some(v=>Math.abs(v)>1e-6)) return Host.say('This wave is silent. Raise a control.');
+    // One second at 125 Hz, with a short fade at both ends.
+    const sample=new Float32Array(32000);
+    for (let i=0;i<sample.length;i++) sample[i]=wave[i%wave.length]*0.3*Math.min(1,i/256,(sample.length-1-i)/1024);
+    if (!window.S88L.playBuffer([sample],32000)) Host.say('Use the voice on a track to hear it here.');
+    return;
+  }
+  if (a.source!=null) { if (d) d.source=a.source; return; }
+  if (a.k!=null) {
+    if (!d || !Number.isInteger(a.k) || a.k<0 || a.k>3 || !Number.isInteger(a.value) || a.value<0 || a.value>100) return;
+    const p=d.program, graph=p.graph;
+    if (!graph || !p.defaults) return;
+    const defaults=p.defaults.slice();
+    defaults[a.k]=a.value;
+    // Shape scans the printed frames. The other controls change the print.
+    if (!a.k) d.program={...p,defaults,graph:{...graph,defaults}};
+    else {
+      const next=A.designEntry({...graph,defaults},p.name,p.about,'VOICE');
+      if (next.error) return Host.say(next.error);
+      d.program=next; d.frames=A.designVoiceFrames(next);
+    }
+    return;
+  }
+  const src=U.spl.src, base=M.song, at=++revision;
+  voice=null;
+  const {result,program}=await A.buildVoice(src);
+  if (at!==revision || src!==U.spl.src || base!==M.song) return;
+  U.spl.err=result.error || ''; U.spl.line=result.line || 0;
+  if (!program) { Host.say(U.spl.err); return; }
+  voice={src,base,program,frames:A.designVoiceFrames(program),source:false,result};
+}
+
 // a run: what it ran, as one undo step labelled RUN
 /** @param {string} src */
 A.splRun = async src => {
+  built = null;
+  A.closePanel();
+  const draftEffect=A.effectDraft(), fx=draftEffect?.src===src ? draftEffect : null;
+  if (fx) {
+    const text=effectText(fx);
+    if (text.length>20000 || !window.S88Ops.equal(A.effectPlan(text)?.prog.defaults,fx.values)) {
+      U.spl.err='Check the knob values and script length.';
+      return {ok:false,error:U.spl.err,out:[],cmds:0,steps:0};
+    }
+    src=text;
+  }
+  const draftVoice=A.voiceDraft();
+  if (draftVoice && draftVoice.src===src) {
+    const {program,result}=draftVoice;
+    if (!A.keepVoice(program)) {
+      U.spl.err='Free a design slot before saving the voice.';
+      return {...result,ok:false,error:U.spl.err};
+    }
+    voice=null;
+    const saved=A.designProg(M.song);
+    if (saved) built={src,program:saved};
+    Object.assign(U.spl,{ran:result.cmds,err:'',line:0,out:result.out.slice(-200)});
+    return result;
+  }
+  const targetPixel=pixelTarget();
+  if (targetPixel && src===U.spl.src) return updatePixel(targetPixel,src);
+  const parsed = P.parse(src);
+  if (parsed.uses?.includes('panels')) return A.runPanel(src);
+  if (parsed.uses?.includes('controls') && A.pictureScript(src)) return runPicture(src);
   const h0 = Doc.history.length; Doc.seal(); Doc.begin();
-  let r; try { r = await P.run(src, host); } finally { Doc.end(); }
+  const firstNew = M.song.micro?.length || 0;
+  const draft=A.pixelDraft();
+  const overrides=draft && !draft.error && draft.src===src ? {...draft.knobs} : null;
+  const transition = A.transitionScript(parsed);
+  let applied = false;
+  const target = { ...host, exec: (/** @type {string} */ id, /** @type {CommandArgs} */ args) => {
+    if (id === 'design.use') applied = true;
+    if (overrides && id === 'vid.knob') return host.exec(id, {...args, value:overrides[args.j]});
+    if (transition && id === 'section.transition') return host.exec(id, {...args, source:src});
+    return host.exec(id, args);
+  } };
+  let r;
+  try {
+    r = await P.run(src,target);
+    // A source can expose a start without a separate channel assignment.
+    // Apply only settings that changed during the private preview.
+    if (r.ok && applied && draft && overrides) {
+      const ch=draft.ch, live=A.vid.knobs(M.song,ch);
+      for (const [key,value] of Object.entries(overrides)) {
+        const j=Number(key);
+        if (live[j]!==value) host.exec('vid.knob',{ch,j,value});
+      }
+    }
+  } finally { Doc.end(); }
   Doc.collapse(h0, 'RUN');
+  if (r.ok && fx && fx===effect) { U.spl.src=src; effect=null; }
+  const program = M.song.micro?.[firstNew];
+  if (r.ok && !applied && program && !program.error && M.song.micro?.length === firstNew + 1 &&
+      U.design.prog === firstNew && A.designProg(M.song) === program) built = {src, program};
   U.spl.out = r.out.slice(-200); U.spl.err = r.ok ? '' : r.error || ''; U.spl.line = r.ok ? 0 : r.line || 0; U.spl.ran = r.cmds;
   return r;
 };
 
 // ============================================================ the machine's own scripts (ui/spl/**), opened by name
-// Each kind a folder of ui/spl, its scripts by file name (tests/spl.test.mjs holds the lists to the folders); the
-// genres (516) are listed by ui/spl/genres/index.json and opened by name, not shown in the menu; the libraries are
-// ui/spl/NAME.spl. A name is KIND/FILE, or the file alone (the first kind that has it, the genres last).
+// The file lists, study order and panel menus come from ui/spl (npm run spl:index).
 /** @type {{ kind: string, name: string, about: string, files: string[] }[]} */
 const SHIPPED = [
-  { kind: 'songs', name: 'SONGS', about: 'The demo songs, each from an empty machine', files: ['acid-jam', 'acid-line', 'band-river-road', 'channel-88', 'euclid', 'fifty-hertz', 'fugue', 'fugue-stellate', 'karaoke-mall', 'necklaces', 'new-river', 'quarterly-results', 'trance-gate'] },
-  { kind: 'examples', name: 'EXAMPLES', about: 'Short scripts that show one thing', files: ['fugue'] },
-  { kind: 'lessons', name: 'LESSONS', about: 'The console\'s lessons, run whole', files: ['acid', 'fugue'] },
-  { kind: 'courses', name: 'COURSES', about: 'The courses, run whole: their examples and model answers', files: ['bass', 'counterpoint', 'drums', 'harmony'] },
-  { kind: 'studios', name: 'STUDIES', about: 'THE STUDIOS\' pieces, each from an empty machine', files: ['grain-keys', 'grain-study', 'oscillator-study', 'splice-study', 'tape-study'] },
-  { kind: 'racks', name: 'RACKS', about: 'Patches on DESIGN, a module at a time', files: ['east', 'west'] },
-  { kind: 'pictures', name: 'PICTURES', about: 'MOTION and SOLID scenes on the VSE-88', files: ['chart', 'solid', 'title'] },
-  { kind: 'mangles', name: 'MANGLES', about: 'The machine\'s mangles, written in SPL', files: ['acid', 'answer', 'call', 'canon', 'chord', 'drop', 'echo', 'euclid', 'harmony', 'harmony-voice', 'humanize', 'octave', 'roll', 'scale', 'split', 'thin', 'velocity'] },
-  { kind: 'effects', name: 'EFFECTS', about: 'Insert effects written in SPL, a sample at a time', files: ['echo', 'folder', 'lowpass'] },
-  { kind: '', name: 'LIBRARIES', about: 'The words the scripts use (use "NAME")', files: ['course', 'effects', 'euclid', 'fm', 'genres', 'grooves', 'lesson', 'mangles', 'presets', 'racks', 'songs', 'studios', 'writing'] },
+  { kind: 'songs', name: 'SONGS', about: 'The demo songs, each from an empty machine', files: A.splFiles.songs },
+  { kind: 'examples', name: 'EXAMPLES', about: 'Short scripts that show one thing', files: A.splFiles.examples },
+  { kind: 'panels', name: 'PANELS', about: 'Musical tools for selected notes or a whole pattern', files: A.splFiles.panels },
+  { kind: 'lessons', name: 'LESSONS', about: 'The console\'s lessons, run whole', files: A.splFiles.lessons },
+  { kind: 'courses', name: 'COURSES', about: 'The courses, run whole: their examples and model answers', files: A.splFiles.courses },
+  { kind: 'studios', name: 'STUDIES', about: 'THE STUDIOS\' pieces, each from an empty machine', files: A.splFiles.studios },
+  { kind: 'voices', name: 'VOICES', about: 'Build a playable waveform from the chip’s instructions', files: A.splFiles.voices },
+  { kind: 'racks', name: 'RACKS', about: 'Patches on DESIGN, a module at a time', files: A.splFiles.racks },
+  { kind: 'pictures', name: 'PICTURES', about: 'MOTION and SOLID scenes on the VSE-88', files: A.splFiles.pictures },
+  { kind: 'mangles', name: 'MANGLES', about: 'The machine\'s mangles, written in SPL', files: A.splFiles.mangles },
+  { kind: 'effects', name: 'EFFECTS', about: 'Insert effects written in SPL, a sample at a time', files: A.splFiles.effects },
+  { kind: 'transitions', name: 'TRANSITIONS', about: 'Change how the selected section leads into the next', files: A.splFiles.transitions },
+  { kind: 'libraries', name: 'LIBRARIES', about: 'The words the scripts use (use "NAME")', files: A.splFiles.libraries },
+  { kind: 'wipes', name: 'WIPES', about: 'Edit the shapes that reveal a picture', files: A.splFiles.wipes },
 ];
 A.SPL_SHIPPED = SHIPPED;
-const pathOf = (/** @type {string} */ kind, /** @type {string} */ file) => (kind ? kind + '/' : '') + file;
+const pathOf = (/** @type {string} */ kind, /** @type {string} */ file) => kind + '/' + file;
+// One file per family, one address per cue. A variant opens as ordinary,
+// editable SPL so Run and Copy need no family-specific handling.
+A.wipePath = id => {
+  const file=A.splWipes[id];
+  return file ? 'wipes/'+file.replace(/^\d+/,String(id).padStart(2,'0')) : '';
+};
 /** a name as a script's path in ui/spl, or '' (a genre's: genres/NAME, its being there seen when it is fetched)
  * @param {string} name */
 A.splFind = name => {
   const n = String(name || '').trim().toLowerCase().replace(/\.spl$/, ''); if (!/^[a-z0-9_-]+(\/[a-z0-9_-]+)?$/.test(n)) return '';
-  const [a, b] = n.includes('/') ? n.split('/') : ['', n];
+  const [kind, b] = n.includes('/') ? n.split('/') : ['', n], a = kind === 'lib' ? 'libraries' : kind;
+  if (a==='wipes' && A.wipePath(parseInt(b,10))===n) return n;
+  if (installedPixel(n)) return n;
+  if (n === 'pictures/current' && A.motion.scene(M.song)?.panel?.src) return n;
+  if (n === 'transitions/current' && M.song.sections[U.arrange.at]?.transition?.steps) return n;
   if (a === 'genres') return n;
-  if (a === 'libraries' || a === 'lib') return SHIPPED[SHIPPED.length - 1].files.includes(b) ? b : '';
-  for (const k of SHIPPED) if ((!a || k.kind === a) && k.kind && k.files.includes(b)) return pathOf(k.kind, b);
-  if (!a && SHIPPED[SHIPPED.length - 1].files.includes(b)) return b;
+  for (const k of SHIPPED) if ((!a || k.kind === a) && k.files.includes(b)) return pathOf(k.kind, b);
   return a ? '' : 'genres/' + b;
 };
 /** one of the machine's scripts, into SCRIPT (U.spl.src) to read and RUN @param {string} name
  * @returns {Promise<{ ok: boolean, path: string, src: string }>} */
 A.splOpen = name => { const p = A.splFind(name); if (!p) return Promise.resolve({ ok: false, path: '', src: '' });
-  return Promise.resolve(window.S88L.fetchText('spl/' + p + '.spl')).then(src => {
-    if (src == null) return { ok: false, path: p, src: '' };
-    U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; U.spl.name = p; if (U.design) U.design.tool = SCRIPT;
+  // Keep the author’s exact spelling. A move made by a larger script reopens as a list.
+  const tr = p === 'transitions/current' ? M.song.sections[U.arrange.at].transition : null;
+  const scene = p === 'pictures/current' ? A.motion.scene(M.song) : null;
+  const saved = scene?.panel;
+  const id=p.startsWith('wipes/') ? parseInt(p.slice(6),10) : -1;
+  const family=A.splWipes[id];
+  const installed=installedPixel(p);
+  const source = installed ? channelSource(installed) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition k=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
+    tr.steps.map(s => '  {op: ' + JSON.stringify(s.op) + ', parts: ' + Number(s.parts) + '}').join(',\n') + '\n]\n' : window.S88L.fetchText('spl/' + (family ? 'wipes/'+family : p) + '.spl'));
+  return Promise.resolve(source).then(src => {
+    if (family && src!=null) src=window.S88Pix.wipeVariants(src)[id-parseInt(family,10)];
+    if (src == null || (installed && !src)) return { ok: false, path: p, src: '' };
+    A.closePanel(); revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; U.spl.name = p; if (U.design) U.design.tool = SCRIPT;
+    recalledScene=scene; recalledPixel=installed;
     return { ok: true, path: p, src: U.spl.src }; }); };
 const SCRIPT = 6; // (DESIGN's SCRIPT tool: A.DESIGN_TOOLS)
-/** the menu's items: a kind a heading, its scripts under it (the genres not: GENRE DESIGN opens one, `open NAME` too) */
-A.splOpenItems = () => SHIPPED.flatMap(k => /** @type {MenuItem[]} */ ([{ sep: true, label: k.name }]).concat(k.files.map(f => ({ cmd: 'spl.open', args: { name: pathOf(k.kind, f) }, label: f.toUpperCase().replace(/-/g, ' '), hint: k.name }))));
+A.splOpenHint = (path, src) => {
+  const installed=installedPixel(path);
+  if (installed) return 'Preview the '+installed.slot.label+' on channel '+(installed.ch+1)+'. Update keeps your changes.';
+  if (P.parse(src).uses?.includes('panels')) return 'Run to preview the changes before applying them.';
+  if (path.startsWith('lessons/')) return 'Run replaces your piece with the whole study. Save first.';
+  if (/^(songs|studios)\//.test(path) || /^\s*song\.init\b/m.test(src)) return 'Run replaces the current piece. Save first.';
+  if (A.pixelPlan(src)?.program.kind==='WIPE') return 'Preview a wipe on this channel. Run sets its own wipe for cues.';
+  if (A.pixelPlan(src)?.program.kind==='FX') return 'Preview the effect on the channel. Run replaces its pixel effect.';
+  if (A.pixelPlan(src)) return 'Choose a channel. Run replaces its source.';
+  if (A.pictureScript(src)) return 'Preview draws a private scene. Run builds it in the selected empty scene.';
+  if (path.startsWith('voices/')) return 'Preview the wave. Run saves the voice. Use puts it on this track.';
+  if (path.startsWith('transitions/')) return 'Compare Song and Draft. Run keeps the draft on this section.';
+  if (path.startsWith('effects/')) return 'Compare Dry and Effect. Run keeps your settings. Use adds the effect to this track.';
+  return 'Read the script or choose Run to try it.';
+};
 
+// Keep the top level musical. The registry supplies every leaf and the
+// dotted names below a topic, including new commands loaded at startup.
+const topics = [
+  ['Song','pSong','song arrange scene section track cell place group remix'],
+  ['Notes','pPattern','note notes pattern roll sel step sub phrase mangle groove follow'],
+  ['Harmony','chord','chord chords scale keys tuning'],
+  ['Rhythm','mDRUMS','drum pad loop'],
+  ['Sound','pSound','sound patch op fm table env preset presets'],
+  ['Voice','pVoice','voice words'],
+  ['Sample','pSample','sample zone tape audio'],
+  ['Mix','pMix','mix fx insert mod lfo lane morph'],
+  ['Perform','pPerform','perform transport band aud midi'],
+  ['Video','pVid','vid'],
+  ['Motion','cube16','motion solid'],
+  ['Paint','pencil','paint'],
+  ['Design','bt:dsp','design studio prog chip'],
+  ['Files','folder','file files disk library memory'],
+  ['System','gear','']
+];
+const names = /** @type {Record<string,string>} */ ({
+  vid:'Channel', 'vid.art':'Clip art', 'vid.box':'Blocks', 'vid.clip':'Clips', 'vid.cue':'Cues',
+  'vid.kara':'Lyrics', 'vid.lib':'Library', 'vid.photo':'Photos', 'vid.wipe':'Wipes',
+  paint:'Canvas', 'paint.brush':'Brush', 'paint.cycle':'Colour cycle', 'paint.move':'Move',
+  'paint.photo':'Photos','paint.text':'Text', 'design.genre.sec':'Genre sections',
+  'design.genre.var':'Genre variations','design.genre':'Genre','design.block':'Blocks',
+  'voice.own':'Custom voice', sel:'Selection', env:'Envelope', op:'Operator', mod:'Modulation',
+  drv:'Driver', 'drv.row':'Driver rows', lo:'Small display', 'lo.drv':'Small display driver',
+  aud:'Audition', fx:'Effects', sub:'Sub', lfo:'LFO', fm:'FM', midi:'MIDI'
+});
+const commandTopics = /** @type {Map<string,ScriptTopic>} */ (new Map());
+let commandCount=-1;
+A.splTopics=()=>{
+  const commands=C.all();
+  if (commands.length!==commandCount) {
+    commandCount=commands.length;
+    commandTopics.clear();
+    const byRoot=new Map();
+    for (const [label,icon,roots] of topics) {
+      const topic={label,icon,sections:new Map(),count:0};
+      commandTopics.set(label,topic);
+      for (const root of roots.split(' ')) byRoot.set(root,topic);
+    }
+    for (const {id} of commands) {
+      if (!host.has(id)) continue;
+      const root=id.split('.')[0], topic=byRoot.get(root) || byRoot.get('');
+      const prefix=id.slice(0,id.lastIndexOf('.')) || root;
+      const part=/^(vid|paint)\.(art|box|clip|cue|kara|lib|photo|wipe|brush|cycle)[A-Z]/.exec(id);
+      const group=part ? root+'.'+part[2] : prefix;
+      const section=names[group] || group.charAt(0).toUpperCase()+group.slice(1);
+      if (!topic.sections.has(section)) topic.sections.set(section,[]);
+      topic.sections.get(section).push(id);
+      topic.count++;
+    }
+    for (const topic of commandTopics.values()) {
+      topic.sections=new Map([...topic.sections].sort(([a],[b])=>a.localeCompare(b)));
+      for (const ids of topic.sections.values()) ids.sort((a,b)=>a.localeCompare(b));
+    }
+  }
+  return [...commandTopics.values()].filter(t=>t.count);
+};
+
+// A value command can take value= even when its registry entry only
+// declares the arguments used to locate the control.
+A.splArgs=id=>{
+  const spec=C.get(id), args={...spec?.args};
+  if (spec?.value && !args.value) args.value='num';
+  else if (spec?.prompt && !args.value) args.value='str';
+  return Object.entries(args).filter(([,type])=>!type.startsWith('fn'));
+};
+A.splTemplate=(id,include=[])=>id+A.splArgs(id).filter(([key,type])=>!type.endsWith('?') || include.includes(key)).map(([name,type])=>{
+  const first=type.replace(/\?$/,'').split('|')[0];
+  const value=first==='str'?'""':first==='list'?'[]':first==='obj'?'{}':first==='bool'?'false':'0';
+  return ' '+name+'='+value;
+}).join('');
+
+// A menu icon must have a native drawing on each display.
+const fits = (/** @type {string} */ name) => {
+  const sizes = A.iconEditor.sizes(name);
+  return sizes.includes(12) && sizes.includes(24);
+};
+A.splIcon = src => { const icon = P.metadata(src).icon; return icon && fits(icon) ? icon : null; };
+const galleryOf = (/** @type {string} */ name) => A.splMetadata[name]?.gallery?.toUpperCase() || '';
+const byGallery = (/** @type {string} */ a, /** @type {string} */ b) => galleryOf(a).localeCompare(galleryOf(b));
+let loops = /** @type {string[] | undefined} */ (undefined);
+A.pictureLoops = () => loops ??= A.splFiles.pictures.map(n=>'pictures/'+n).filter(galleryOf)
+  .sort((a,b)=>byGallery(a,b) || (A.splMetadata[a].title || a).toUpperCase().localeCompare((A.splMetadata[b].title || b).toUpperCase()));
+A.loopStill=async(name,libraries)=>{
+  if (!A.pictureLoops().includes(name)) return null;
+  const src=await window.S88L.fetchText('spl/'+name+'.spl');
+  if (!src) return null;
+  const base={...M.song,video:A.vid.defVideo()};
+  const built=await A.motion.draft(src,base,0,{},libraries);
+  if (!built.result.ok) return null;
+  const sc=A.motion.scene(built.song,0), pal=A.motion.palOf(built.song,sc);
+  const list=A.motion.core.listOf(sc,{type:A.motion.typeOptions(built.song,sc)}).list;
+  const length=A.motion.core.len(sc);
+  return at=>({px:A.motion.core.drawList(list,Math.round((at%length)*256)).px,pal});
+};
+// Loading a picture can also start its private preview.
+A.splOpenItems = (browse, kind) => {
+  const folder = SHIPPED.find(k => k.kind === kind);
+  if (folder) {
+    const result=/** @type {MenuItem[]} */ ([{label:'All folders',icon:'studyBack',act:()=>browse()}]);
+    if (kind==='pictures') {
+      for (let ch=1;ch<=4;ch++) {
+        let heading=false;
+        for (const slot of pixelSlots) {
+          const name='pictures/channel-'+ch+'-'+slot.label, target=installedPixel(name);
+          if (!target || !channelSource(target)) continue;
+          if (!heading) result.push({sep:true,label:'CHANNEL '+ch});
+          heading=true;
+          result.push({cmd:'spl.open',args:{name},label:target.program.name,icon:'studyCode',
+            hint:slot.label.toUpperCase(),tip:'Edit the '+slot.label+' on channel '+ch});
+        }
+      }
+    }
+    const files=folder.files.map(file => {
+      const name = pathOf(folder.kind,file), info = A.splMetadata[name];
+      return { cmd:'spl.open', args:galleryOf(name)?{name,preview:true}:{name}, label:(info?.title || file.replace(/-/g,' ')).toUpperCase(),
+        icon:info?.icon || 'studyCode', tip:info?.about || 'Open ' + name, hint:info?.author };
+    }).sort((a,b)=>byGallery(a.args.name,b.args.name) || a.label.localeCompare(b.label));
+    let heading='';
+    for (const item of files) {
+      const next=galleryOf(item.args.name) || (files.length>32 ? folder.name+' / '+item.label[0] : folder.name);
+      if (heading!==next) result.push({sep:true,label:heading=next});
+      result.push(item);
+    }
+    return result;
+  }
+  return [
+    { sep: true, label: 'START HERE' },
+    ...A.splPicks.map(p => ({ cmd: 'spl.open', args: { name: p.path }, label: p.title, tip: p.cue,
+      icon: A.splMetadata[p.path]?.icon || (p.path.startsWith('lessons/') ? 'studyNotes' : 'studyCode'), hint: p.path.split('/')[0].toUpperCase() })),
+    { sep: true, label: 'ALL FOLDERS' },
+    ...SHIPPED.map(k => ({ label: k.name, icon: 'open', hint: String(k.files.length), tip: k.about, act: () => browse(k.kind) }))
+  ];
+};
+
+// Reopen the actual program and channel settings, even after a song reload.
+// Only the editor that opened this path can update it. Pasting its source
+// into an ordinary script keeps the usual Run behaviour.
+const pixelSlots=[
+  {key:'prog',kind:'GEN',label:'source'},
+  {key:'fx',kind:'FX',label:'effect'},
+  {key:'wprog',kind:'WIPE',label:'wipe'}
+];
+A.pixelLink=(ch,key)=>{
+  const slot=pixelSlots.find(o=>o.key===key);
+  if (!slot) return null;
+  const name='pictures/channel-'+(ch+1)+'-'+slot.label;
+  return installedPixel(name) ? {name,label:slot.label} : null;
+};
+/** @param {string} path */
+function installedPixel(path) {
+  const match=/^pictures\/channel-([1-4])-(source|effect|wipe)$/.exec(path);
+  if (!match) return null;
+  const ch=Number(match[1])-1, slot=pixelSlots.find(o=>o.label===match[2]);
+  const channel=A.vid.chan(M.song,ch);
+  if (!slot || (slot.key==='prog' && channel.gen!=='USER')) return null;
+  const index=Number(channel[slot.key] ?? -1), program=M.song.micro?.[index];
+  if (!program?.px?.length || program.kind!==slot.kind || !program.graph || program.error) return null;
+  return {path,ch,slot,index,program,settings:A.vid.knobs(M.song,ch)};
+}
+/** @typedef {NonNullable<ReturnType<typeof installedPixel>>} InstalledPixel */
+/** @type {InstalledPixel|null} */
+let recalledPixel=null;
+/** @param {InstalledPixel} target */
+function channelSource(target) {
+  const {program,ch,settings}=target;
+  const graph=A.designText(program).replace(/^design\.rename .*\n/m,'');
+  const used=new Set((program.px||[]).filter(q=>q[0]===1 && q[4]>=8 && q[4]<16).map(q=>q[4]-8));
+  const knobs=[...used].sort((a,b)=>a-b).map(j=>'vid.knob ch='+ch+' j='+j+' value='+settings[j]);
+  const src=graph+'vid.sel ch='+ch+'\ndesign.use\n'+knobs.join('\n')+'\n';
+  return src.length<=20000 && readPixel(src) ? src : '';
+}
+/** @param {InstalledPixel} target */
+function sharedPixel(target) {
+  for (let i=0;i<4;i++) {
+    if (i!==target.ch && A.vid.chan(M.song,i)[target.slot.key]===target.index) return true;
+  }
+  return false;
+}
+function pixelTarget() {
+  return recalledPixel && recalledPixel.path===U.spl.name ? recalledPixel : null;
+}
+/** @param {InstalledPixel} target @param {PixelPlan} candidate */
+function changedGraph(target,candidate) {
+  return A.designText(target.program)!==A.designText(candidate.program);
+}
+A.pixelEdit=()=>{
+  const target=pixelTarget();
+  if (!target) return null;
+  const p=A.pixelPlan(U.spl.src);
+  return {ch:target.ch,copy:!!p && sharedPixel(target) && changedGraph(target,p)};
+};
+/** @param {InstalledPixel} target @param {string} src @returns {SplResult} */
+function updatePixel(target,src) {
+  const fail=(/** @type {string} */ error)=>{
+    U.spl.err=error; U.spl.line=U.spl.ran=0;
+    return {ok:false,error,out:[],cmds:0,steps:0};
+  };
+  const p=A.pixelPlan(src);
+  if (!p) return fail('Keep one pixel patch with literal settings. Check the nodes and connections.');
+  const {ch,slot,index}=target;
+  if (p.ch!==ch || p.program.kind!==slot.kind) return fail('Keep the '+slot.label+' on channel '+(ch+1)+'.');
+  const live=installedPixel(target.path);
+  if (!live || live.index!==index || live.program!==target.program ||
+      Object.keys(p.knobs).some(j=>live.settings[+j]!==target.settings[+j]))
+    return fail('The channel changed. Reopen its '+slot.label+' in Pictures.');
+  const draft=A.pixelDraft();
+  if (draft?.busy || draft?.error) return fail(draft.error || 'Wait for Preview to finish.');
+  const changed=changedGraph(target,p), copy=changed && sharedPixel(target);
+  const list=M.song.micro||[], dest=copy ? list.length : index;
+  if (dest>=64) return fail('This design is shared. Free a design slot to copy it for this channel.');
+  const O=window.S88Ops, ops=[];
+  const values=draft?.knobs || p.knobs;
+  const k=Object.assign(live.settings.slice(),values);
+  // Rewrite only changed literals, leaving hand-written comments and spacing intact.
+  let text=src;
+  if (!O.equal(values,p.knobs)) {
+    text=text.replace(/^[ \t]*vid\.knob\b[^#\r\n]*/gm,line=>{
+      const j=Number(line.match(/\bj\s*=\s*(\d+)/)?.[1]);
+      return values[j]===p.knobs[j] ? line :
+        line.replace(/(\bvalue\s*=\s*)-?\d+(?:\.\d+)?/,(_,prefix)=>prefix+values[j]);
+    });
+    if (!O.equal(readPixel(text)?.knobs,values))
+      return fail('Set the knob value directly on its vid.knob line.');
+  }
+  if (changed) {
+    const program={...p.program};
+    if (target.program.about && !program.about) program.about=target.program.about;
+    if (copy) {
+      if (program.name===target.program.name) {
+        const suffix=' CH '+(ch+1);
+        const name=program.name.slice(0,24-suffix.length)+suffix;
+        const renamed=text.replace(/^(\s*design\.pixel\s+name=)"(?:[^"\\]|\\.)*"/m,
+          (_,prefix)=>prefix+JSON.stringify(name));
+        if (readPixel(renamed)?.program.name===name) { text=renamed; program.name=name; }
+      }
+      ops.push(O.set(['micro'],[...list,program]));
+    } else ops.push(O.set(['micro',index],program));
+  }
+  if (copy || !O.equal(k,live.settings)) {
+    const channel={...A.vid.chan(M.song,ch),[slot.key]:dest,k};
+    ops.push(...A.vid.setOps(M.song,['channels',ch],channel));
+  }
+  Doc.seal();
+  if (ops.length && !Doc.dispatch(ops,{label:copy?'COPY VIDEO DESIGN':'UPDATE VIDEO DESIGN'}))
+    return fail('Check the channel settings.');
+  recalledPixel=installedPixel(target.path);
+  U.spl.src=text;
+  if (draft) { draft.base=M.song; draft.src=U.spl.src; draft.original=undefined; }
+  U.spl.out=[]; U.spl.err=''; U.spl.line=0; U.spl.ran=ops.length;
+  return {ok:true,out:[],cmds:ops.length,steps:0};
+}
+
+// A pixel preview reads a single source or effect with literal settings.
+// Never execute a script to discover what it might do to the current song.
+/** @param {string} src @returns {PixelPlan|null} */
+function readPixel(src) {
+  if (!/^[ \t]*design\.(open|pixel)\b/m.test(src)) return null;
+  const parsed=P.parse(src), list=parsed.prog;
+  if (!parsed.ok || !list || parsed.uses?.length || Object.keys(parsed.defs||{}).length) return null;
+  const ids=list.map(s=>s.id).join(' ');
+  if (!/^design[.]tool design[.](open|pixel) (design[.]rename )?(design[.]control )*vid[.]sel design[.]use( vid[.]knob)*$/.test(ids)) return null;
+  const args=[];
+  for (const s of list) {
+    let a;
+    try { a=window.S88Pix.literalArgs(s.args); } catch { return null; }
+    if (host.check(s.id,a).length) return null;
+    args.push(a);
+  }
+  const wipe=list[1].id==='design.pixel' && args[1].wipe===true;
+  if (args[0].value!==(wipe?4:1) || (args[1].tool??1)!==1) return null;
+  const at=list.findIndex(s=>s.id==='vid.sel'), ch=args[at].ch;
+  if (!Number.isInteger(ch) || ch<0 || ch>3) return null;
+  let graph,name,about;
+  if (list[1].id==='design.pixel') {
+    try { graph=window.S88Pix.patch(args[1]); } catch { return null; }
+    name=args[1].name;
+  } else {
+    const factory=A.DESIGN_PIC_OWN[args[1].value];
+    if (!factory) return null;
+    graph=JSON.parse(JSON.stringify(factory.own.graph));
+    name=factory.name; about=factory.own.about;
+  }
+  if (list[2].id==='design.rename') {
+    name=String(args[2].value).toUpperCase().slice(0,24);
+    if (args[2].about!=null) about=String(args[2].about).toUpperCase().slice(0,160);
+  }
+  const program=A.designEntry(graph,name,about,wipe?'WIPE':'VIDEO EFFECT');
+  if (program.error || !program.px?.length) return null;
+  const face=A.designDraft(program,src,list);
+  if (face.error) return null;
+  graph.controls={...graph.controls,...face.controls};
+  const knobs=/** @type {Record<number,number>} */ ({});
+  for (const a of args.slice(at+2)) {
+    const j=a.j;
+    if (a.ch!==ch || !Number.isInteger(j) || j<0 || j>7 || j in knobs ||
+        !program.px.some(q=>q[0]===1 && q[4]===8+j)) return null;
+    knobs[j]=Host.clamp(Math.round(a.value),0,255);
+  }
+  return {program,ch,knobs:{...window.S88Pix.starts(program),...knobs}};
+}
+let pixelSrc='', plan=/** @type {PixelPlan|null} */ (null);
+let pixel=/** @type {PixelDraft|null} */ (null);
+A.pixelPlan=src=>{
+  if (src!==pixelSrc) { pixelSrc=src; plan=readPixel(src); }
+  return plan;
+};
+A.pixelDraft=()=>pixel && pixel.base===M.song && pixel.src===U.spl.src ? pixel : null;
+async function previewPixel(/** @type {PixelPlan} */ p, /** @type {CommandArgs} */ a) {
+  const prior=A.pixelDraft();
+  if (a.ch!=null) {
+    if (pixelTarget() || !Number.isInteger(a.ch) || a.ch<0 || a.ch>3) return;
+    // Only change channel literals in the already verified, straight-line script.
+    const src=U.spl.src.replace(/^([ \t]*vid\.(?:sel|knob)\b[^#\r\n]*?\bch[ \t]*=[ \t]*)[0-3]\b/gm,
+      (_,prefix)=>prefix+a.ch);
+    const next=readPixel(src);
+    if (!next || next.ch!==a.ch) { Host.say('Set ch on the vid.sel and vid.knob lines in Script.'); return; }
+    C.exec('spl.text',{value:src});
+    p=next;
+  }
+  if (a.bypass!=null) {
+    if (prior?.frame?.compare && !prior.busy) {
+      try { prior.frame=prior.frame.compare(a.bypass); prior.bypass=a.bypass; }
+      catch (e) { prior.error=/** @type {Error} */ (e).message; }
+    }
+    return;
+  }
+  if (prior && a.playing!=null) { prior.playing=a.playing; return; }
+  if (prior && a.source!=null) { prior.source=a.source; return; }
+  const knobs={...p.knobs,...(a.ch!=null ? prior?.knobs : null)};
+  const sliders=p.program.graph?.nodes.filter(n=>n.slider) || [];
+  const original=prior?.original || sliders.map(n=>Number(n.p?.v));
+  if (sliders.length && a.ch==null && prior) {
+    // Constants compile into the wipe. Edit only the named literal and
+    // validate the new graph before replacing any text in the editor.
+    if (a.j!=null && (!sliders[a.j] || !Number.isInteger(a.value))) return;
+    const values=sliders.map((n,j)=>a.j==null ? original[j] : j===a.j ? a.value : n.p?.v);
+    const src=U.spl.src.replace(/^(\s*\[\s*"([A-Za-z]\w*)"\s*,\s*"NUMBER"\s*,\s*-?\d+\s*,\s*-?\d+\s*,\s*\{\s*(?:"v"|v)\s*:\s*)-?\d+\b/gm,
+      (row,prefix,id)=>{
+        const j=sliders.findIndex(n=>n.id===id);
+        return j<0 || values[j]===sliders[j].p?.v ? row : prefix+values[j];
+      });
+    const next=src.length<=20000 && readPixel(src);
+    if (!next || !window.S88Ops.equal(next.program.graph?.nodes.filter(n=>n.slider).map(n=>n.p?.v),values)) {
+      Host.say('Check the NUMBER row and its slider range in Script.'); return;
+    }
+    if (src!==U.spl.src) C.exec('spl.text',{value:src});
+    p=next;
+  } else if (a.j!=null) {
+    if (!prior || !(a.j in knobs) || !Number.isInteger(a.value) || a.value<0 || a.value>255) return;
+    Object.assign(knobs,prior.knobs,{[a.j]:a.value});
+  }
+  const d=/** @type {PixelDraft} */ ({...p,knobs,original,scroll:prior?.scroll,src:U.spl.src,base:M.song,source:prior?.source??false,
+    frame:a.ch!=null ? undefined : prior?.frame,playing:prior?.playing??true,error:'',busy:true});
+  pixel=d;
+  try { d.frame=await A.vid.pixelFrame(d.base,d,a.j!=null ? prior?.frame?.position : 0); }
+  catch(e) { d.error=/** @type {Error} */ (e).message; }
+  finally { d.busy=false; }
+}
+// A song can contain a film as well. Only present a scene player when
+// the first command builds the scene. Leave the song's save warning intact.
+let checkedSource='', isPicture=false;
+A.pictureScript = src=>{
+  if (src!==checkedSource) {
+    checkedSource=src;
+    isPicture=/^\s*motion\.new\b/m.test(src) && P.parse(src).prog?.find(s=>s.k==='cmd')?.id==='motion.new';
+  }
+  return isPicture;
+};
+let recalledScene = /** @type {MotionScene|null} */ (null);
+let picture = /** @type {PictureDraft|null} */ (null);
+A.pictureDraft = () => picture && picture.src===U.spl.src && picture.base===M.song && picture.k===A.motion.ui().scene ? picture : null;
+// Remember the latest request while the SPL libraries load. A late frame
+// cannot replace a newer drag or an edit to a different scene.
+let revision=0;
+let pending=/** @type {Promise<void>|null} */ (null);
+async function buildPicture(/** @type {PictureDraft|null} */ prior, /** @type {number | undefined} */ copyTo=undefined) {
+  const id=++revision, base=M.song, src=U.spl.src, original=A.motion.ui().scene|0;
+  const k=copyTo ?? original;
+  const built=await preparePicture(base,k,src,prior,A.motion.scene(base,k)===recalledScene,copyTo!=null);
+  if (id!==revision || src!==U.spl.src || M.song!==base || original!==A.motion.ui().scene) return;
+  if (copyTo!=null) {
+    if (!built.result.ok) { Host.say(built.result.error || 'Cannot preview the copy'); return; }
+    C.exec('motion.scene',{value:k});
+    Host.say('Preview in scene '+(k+1)+'. Run to keep it.');
+  }
+  picture=built;
+}
+/** @param {Song} base @param {number} k @param {string} src @param {PictureDraft|null} prior
+ * @param {boolean} recall @param {boolean} copy @returns {Promise<PictureDraft>} */
+async function preparePicture(base,k,src,prior,recall,copy) {
+  const sc=A.motion.scene(base,k);
+  const saved=sc && recall && sc.panel?.src===src ? sc.panel : null;
+  const edit=copy ? undefined : prior?.revision ?? (saved && sc ? {slot:sc.slot,palette:new Map(),changed:false} : undefined);
+  const libraries=prior?.libraries ?? new Map();
+  const values={...(prior?.values ?? Object.fromEntries((saved?.controls || []).map(o=>[o.key,o.value])))};
+  const built=await A.motion.draft(src,base,k,values,libraries,edit);
+  savePicturePanel(built,src,k);
+  const {result,song}=built;
+  // Rebuild once with the saved controls. Preserve later hand edits and
+  // scenes made by a different version of a library.
+  if (edit && !prior && result.ok) {
+    edit.palette=built.colours;
+    edit.changed=!window.S88Ops.equal(sc,A.motion.scene(song,k));
+  }
+  const error=result.ok ? '' : (result.line ? 'Line '+result.line+'  ' : '')+result.error;
+  const at=result.ok && prior ? Math.min(prior.at,A.motion.core.len(A.motion.scene(song,k))) : 0;
+  return {...built,revision:edit,source:prior?.source ?? false,src,base,k,at,clock:prior?.clock ?? -1,playing:!error && (prior?.playing ?? true),error,values,libraries};
+}
+// Motion can audition a saved panel without replacing the text or draft in Design.
+// Only an explicit request runs the saved source. Song and scene changes invalidate it.
+let local = /** @type {PictureDraft|null} */ (null);
+let localRequest = /** @type {Promise<void>|null} */ (null);
+let serial=0;
+A.sceneDraft=()=>local && local.base===M.song && local.k===A.motion.ui().scene ? local : null;
+A.closeSceneDraft=()=>{ serial++; local=null; localRequest=null; };
+async function rebuildScene(/** @type {PictureDraft|null} */ prior) {
+  const id=++serial, base=M.song, k=A.motion.ui().scene, src=A.motion.scene(base,k)?.panel?.src;
+  if (!src) return;
+  const next=await preparePicture(base,k,src,prior,true,false);
+  if (id!==serial || base!==M.song || k!==A.motion.ui().scene) return;
+  if (next.error || next.revision?.changed || !next.revision) {
+    Host.say(next.error || 'This scene has other edits. Open Script and choose Copy to keep both.');
+    if (prior) prior.values=Object.fromEntries(prior.widgets.map(o=>[o.key,o.value]));
+    return;
+  }
+  local=next;
+}
+/** @param {PictureDraft} d @param {number=} at */
+function playPicture(d,at) {
+  const length=A.motion.core.len(A.motion.scene(d.song,d.k));
+  d.clock=-1;
+  if (at!=null) {
+    d.playing=false;
+    d.at=Host.clamp(at,0,length);
+  } else {
+    if (!d.playing && d.at>=length) d.at=0;
+    d.playing=!d.playing;
+  }
+}
+async function sceneControl(/** @type {string} */ action, /** @type {number=} */ at) {
+  if (action==='cancel') return A.closeSceneDraft();
+  if (action==='open') {
+    A.closeSceneDraft();
+    return localRequest=rebuildScene(null);
+  }
+  const id=serial;
+  await localRequest;
+  const d=A.sceneDraft();
+  if (!d || id!==serial) return;
+  if (action==='play') return playPicture(d,at);
+  if (action!=='apply') return;
+  const ops=window.S88Ops.diff(d.base,d.song);
+  Doc.seal();
+  if (ops.length && !Doc.dispatch(ops,{label:'UPDATE PICTURE'})) {
+    Host.say('Check the picture settings'); return;
+  }
+  if (!d.playing) A.motion.ui().at=Math.round(d.at);
+  A.closeSceneDraft();
+}
+A.refreshPicture=async d=>{
+  if (d===A.sceneDraft()) return localRequest=rebuildScene(d);
+  if (d!==A.pictureDraft()) return;
+  pending=buildPicture(d);
+  await pending;
+};
+// The chip plays the baked shapes. Source is only read on an explicit reopen.
+/** @param {PictureBuild} built @param {string} src @param {number} k */
+function savePicturePanel(built,src,k) {
+  if (!built.result.ok || !built.widgets.length) return;
+  const sc=A.motion.scene(built.song,k);
+  if (!sc) return;
+  const controls=built.widgets.map(({key,value})=>({key,value}));
+  built.song=window.S88Ops.applyAll(built.song,A.motion.sceneOps(built.song,k,{...sc,panel:{src,controls}}));
+}
+// Commit only the resulting changes, skipping intermediate poses. No part of a failed
+// script reaches the document, and a scene occupied before Preview is safe.
+async function runPicture(/** @type {string} */ src) {
+  const base=M.song, k=A.motion.ui().scene|0, editor=U.spl.src;
+  const id=revision;
+  if (pending) await pending;
+  const d=A.pictureDraft();
+  const built=d?.src===src ? d : await A.motion.draft(src,base,k);
+  if (built!==d) savePicturePanel(built,src,k);
+  const edit=built===d ? d?.revision : undefined;
+  const r={...built.result};
+  if (id!==revision || editor!==U.spl.src || M.song!==base || k!==A.motion.ui().scene)
+    return {...r,ok:false,error:'Scene or script changed. Run again.'};
+  if (r.ok && edit?.changed) {
+    r.ok=false; r.error='The scene has other edits. Choose an empty scene to keep both.';
+  } else if (r.ok && !edit && A.motion.scene(base,k)) {
+    r.ok=false; r.error='Choose an empty scene in Motion first';
+  }
+  if (r.ok) {
+    Doc.seal();
+    const ops=window.S88Ops.diff(base,built.song);
+    if (!ops.length || Doc.dispatch(ops,{label:edit?'UPDATE PICTURE':'RUN'})) {
+      A.motion.ui().sel=built.selection.sel;
+      A.motion.ui().at=built.selection.at;
+      if (edit && d) {
+        recalledScene=A.motion.scene(M.song,k);
+        d.base=M.song;
+        d.song=M.song;
+        edit.palette=d.colours;
+      }
+    } else { r.ok=false; r.error='Check the picture settings'; }
+  }
+  U.spl.out=r.out.slice(-200); U.spl.err=r.error||''; U.spl.line=r.line||0; U.spl.ran=r.ok?r.cmds:0;
+  return r;
+}
 C.defs('global', [
+  { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',dry:'bool?'},label:'PREVIEW',icon:'pMix',
+    tip:'Compare a test sound before and after this effect.',when:()=>!!A.effectPlan(U.spl.src),
+    whyNot:'Open a single effect block',gen:()=>({}),run:(c,a)=>previewEffect(a) },
+  { id:'spl.voice',args:{k:'int?',value:'int?',source:'bool?',hear:'bool?'},label:'PREVIEW',icon:'pSound',
+    tip:'Print a cycle on the DSP-88 without changing the song.',when:()=>A.voiceScript(U.spl.src),
+    whyNot:'Open a voice script first',gen:()=>({}),run:(c,a)=>previewVoice(a) },
+  { id:'spl.picture',args:{ch:'int?',bypass:'bool?',scene:'str?',copy:'bool?',at:'int?',source:'bool?',playing:'bool?',j:'int?',value:'int?'},label:'PREVIEW',icon:'pVid',
+    tip:'Preview a scene, source, effect or wipe without changing the song.',
+    when:(c,a)=>a?.scene ? !!A.motion.scene(M.song)?.panel?.src : A.pictureScript(U.spl.src)||!!A.pixelPlan(U.spl.src),whyNot:'Open a scene, source, effect or wipe',
+    gen:()=>({}),run:async(c,a)=>{
+      if (a.scene) return sceneControl(a.scene,a.at);
+      const p=A.pixelPlan(U.spl.src);
+      if (a.copy) {
+        if (pending) await pending;
+        const d=A.pictureDraft();
+        if (!d?.revision || d.error) return;
+        const k=Array.from({length:A.motion.core.MAX_SCENES},(_,i)=>i).find(i=>!A.motion.scene(M.song,i));
+        if (k==null) { Host.say('Copy needs an empty scene in Motion'); return; }
+        pending=buildPicture(d,k);
+        return pending;
+      }
+      if (p) return previewPixel(p,a);
+      const d = A.pictureDraft();
+      if (d && !d.error) {
+        if (a.source!=null) { d.source=a.source; return; }
+        return playPicture(d,a.at);
+      }
+      pending=buildPicture(null);
+      await pending;
+    } },
   { id: 'spl.text', args: { value: 'str' }, label: 'SCRIPT', noIcon: 'typed', tip: 'The script',
-    gen: () => ({ value: EXAMPLE }), run: (c, a) => { U.spl.src = String(a.value).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; } },
+    gen: () => ({ value: U.spl.src }), run: (c, a) => { A.closePanel(); recalledScene=null; if (!String(a.value).trim()) recalledPixel=null; revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(a.value).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; } },
+  { id: 'spl.icon', args: { name: 'str' }, label: 'SCRIPT ICON', icon: 'pencil',
+    tip: 'Choose a picture for the script. Its name stays in the source.',
+    when: (c,a) => a.name === '' || fits(a.name), gen: () => ({name:'pencil'}),
+    run: (c,a) => {
+      const source = U.spl.src;
+      const lines = source.split('\n'), at = lines.findIndex(l => !/^\s*(?:#|$)/.test(l));
+      const i = lines.findIndex((l,j) => (at<0 || j<at) && /^\s*#\s*@icon\b/.test(l));
+      if (i>=0) lines.splice(i,1);
+      if (a.name) lines.splice(Math.max(0,i),0,['#','@icon',a.name].join(' '));
+      const value = lines.join('\n');
+      if (value.length>20000) return Host.say('Make room for an icon line in the script.');
+      if (value!==source) C.exec('spl.text',{value});
+    } },
+  { id: 'spl.listen', args: { draft: 'bool' }, label: (c,a) => a.draft ? 'DRAFT' : 'SONG', icon: 'play',
+    tip: (c,a) => a.draft ? 'Hear the edited move once without changing the song' : 'Hear the transition currently in this section',
+    on: (c,a) => !!M.status?.remix?.transition && !!M.status.remix.preview === a.draft && A.sectionAtBar(M.heardSteps()/16) === U.arrange.at,
+    when: () => !!M.song.sections[U.arrange.at] && U.spl.src.includes('section.transition'),
+    whyNot: 'Open a transition script and choose a section in Arrange',
+    gen: () => ({draft:true}), run: (c,a) => A.listenTransition(a.draft) },
   { id: 'spl.run', args: {}, label: 'RUN', icon: 'play', when: () => !!U.spl.src.trim(), whyNot: () => 'Write a script first', tip: 'Run the script',
-    gen: () => ({}), run: () => A.splRun(U.spl.src).then(r => { Host.say(r.ok ? 'RAN ' + r.cmds + ' COMMANDS' : 'LINE ' + r.line + ': ' + r.error); }) },
-  { id: 'spl.open', args: { name: 'str' }, label: (c, a) => a.name ? String(a.name).toUpperCase() : 'OPEN SCRIPT', icon: 'open', when: (c, a) => !!A.splFind(String(a.name || '')),
+    gen: () => ({}), run: () => A.splRun(U.spl.src).then(r => {
+      if (!r.ok) return Host.say(r.line ? 'LINE ' + r.line + ': ' + r.error : r.error);
+      const edit=A.pixelEdit();
+      if (edit) return Host.say('Updated channel '+(edit.ch+1));
+      const program = A.splBuilt();
+      if (A.scriptPanel() && U.lo?.on && U.lo.tab === 'more' && U.lo.card === 'script') return A.showTouchPanel();
+      // Touch already shows the design and target below the source.
+      if (program && U.lo?.on && U.lo.card === 'script') return;
+      if (program) return Host.say(program.name + '   ' + (C.can('design.use', {}) ? C.tipOf('design.use', {}) : C.whyNot('design.use', {})));
+      Host.say(A.scriptPanel() ? 'PREVIEW' : 'RAN ' + r.cmds + (r.cmds === 1 ? ' COMMAND' : ' COMMANDS'));
+    }) },
+  { id: 'spl.open', args: { name: 'str', preview:'bool?', ch:'int?' }, label: (c, a) => a.name ? String(a.name).toUpperCase() : 'OPEN SCRIPT', icon: 'open', when: (c, a) => !!A.splFind(String(a.name || '')),
     whyNot: 'Name one of the machine\'s scripts: songs/fugue, studios/tape-study, east, house',
     tip: (c, a) => a.name ? 'Open ' + A.splFind(String(a.name)) : 'Open a script',
     gen: (c, r) => { const k = SHIPPED[Math.floor(r() * SHIPPED.length)]; return { name: pathOf(k.kind, k.files[Math.floor(r() * k.files.length)]) }; },
-    run: (c, a) => A.splOpen(String(a.name)).then(o => { Host.say(o.ok ? o.path.toUpperCase() + ': RUN MAKES IT' + (/^(songs|studios|examples|lessons)\//.test(o.path) ? ', FROM AN EMPTY MACHINE' : '') : 'No script called ' + a.name); return null; }) },
+    run: (c, a) => A.splOpen(String(a.name)).then(async o => {
+      if (o.ok && (a.preview || (!U.lo?.on && o.path.startsWith('effects/'))) && A.effectPlan(o.src)) { C.exec('spl.effect',{}); return null; }
+      if (o.ok && A.voiceScript(o.src) && (a.preview || (!U.lo?.on && o.path.startsWith('voices/')))) { await C.exec('spl.voice',{}); return null; }
+      if (o.ok && (pixelTarget() || (a.preview && (A.pictureScript(o.src) || A.pixelPlan(o.src))))) {
+        await C.exec('spl.picture',a.ch!=null && !pixelTarget() ? {ch:a.ch} : {});
+        return null;
+      }
+      Host.say(o.ok ? A.splOpenHint(o.path, o.src) : 'No script called ' + a.name);
+      return null;
+    }) },
   { id: 'spl.openMenu', args: { open: 'fn?' }, label: 'OPEN', icon: 'open', tip: 'Factory scripts',
     gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'spl.example', args: {}, label: 'EXAMPLE', icon: 'shText', tip: 'Example script', gen: () => ({}),
-    run: () => { U.spl.src = EXAMPLE; U.spl.err = ''; U.spl.line = 0; U.spl.name = ''; } },
-  { id: 'spl.insert', args: { id: 'str' }, label: (c, a) => a.id ? String(a.id) : 'INSERT', icon: 'plus', when: (c, a) => host.has(String(a.id)),
+  { id: 'spl.example', args: {}, label: 'EXAMPLE', icon: 'studyCode', tip: 'Example script', gen: () => ({}),
+    run: () => A.splOpen('examples/first').then(o => { if (!o.ok) Host.say('Could not load examples/first'); return null; }) },
+  { id: 'spl.insert', args: { id: 'str', include:'list?' }, label: (c, a) => a.id ? String(a.id) : 'INSERT', icon: 'plus', when: (c, a) => host.has(String(a.id)),
     tip: (c, a) => 'Insert ' + (a.id || 'a command'), gen: () => ({ id: 'song.bpm' }),
-    run: (c, a) => { const ar = /** @type {Record<string, string>} */ ((C.get(String(a.id)) || {}).args || {}), req = Object.keys(ar).filter(k => !String(ar[k]).endsWith('?') && ar[k] !== 'fn' && ar[k] !== 'fn?');
-      const line = a.id + req.map(k => ' ' + k + '=' + (/int|num/.test(String(ar[k])) ? '0' : '""')).join('');
-      U.spl.src = (U.spl.src && !U.spl.src.endsWith('\n') ? U.spl.src + '\n' : U.spl.src) + line + '\n'; } },
+    run: (c, a) => {
+      const line=A.splTemplate(a.id,a.include);
+      const value = (U.spl.src && !U.spl.src.endsWith('\n') ? U.spl.src + '\n' : U.spl.src) + line + '\n';
+      if (value.length>20000) return Host.say('Make room for another command in the script.');
+      C.exec('spl.text',{value}); } },
   // FIND: what to look for; each run asks the editor for the next match (the page meets it: U.spl.seek)
   { id: 'spl.find', args: { value: 'str' }, label: 'FIND', noIcon: 'a field', tip: 'Find in the script', when: (c, a) => !!String(a.value || '').length, whyNot: () => 'Type what to find',
     gen: () => ({ value: 'song' }), run: (c, a) => { U.spl.find = String(a.value).slice(0, 60); U.spl.seek = (U.spl.seek | 0) + 1; } },

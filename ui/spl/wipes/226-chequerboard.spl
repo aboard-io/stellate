@@ -1,0 +1,43 @@
+# @title Chequerboard
+# @about One set of squares opens before the other. Change slant from 0 to 1 to stand them on their corners.
+
+design.tool value=4
+design.pixel name="CHEQUERBOARD" wipe=true nodes=[
+  ["size", "NUMBER", 20, 20, {"v": 10}],  # @variants 10 16 20 32 40 64
+  ["slant", "NUMBER", 20, 114, {"v": 0}],  # @variants 0 1
+  ["x", "X", 20, 208],
+  ["y", "Y", 20, 302],
+  ["uaxis", "ADD", 144, 20, {"a": "x", "b": "y"}],
+  ["uproj", "MULT", 268, 20, {"a": "uaxis", "b": 181}],
+  ["urot", "DIV", 392, 20, {"a": "uproj", "b": 256}],
+  ["uoffset", "ADD", 516, 20, {"a": "urot", "b": 400}],
+  ["u", "PICK", 640, 20, {"if": "slant", "a": "uoffset", "b": "x"}],
+  ["ucell", "DIV", 764, 20, {"a": "u", "b": "size"}],
+  ["ulocal", "MOD", 764, 114, {"a": "u", "b": "size"}],
+  ["vaxis", "SUB", 144, 114, {"a": "x", "b": "y"}],
+  ["vproj", "MULT", 268, 114, {"a": "vaxis", "b": 181}],
+  ["vrot", "DIV", 392, 114, {"a": "vproj", "b": 256}],
+  ["voffset", "ADD", 516, 114, {"a": "vrot", "b": 400}],
+  ["v", "PICK", 640, 114, {"if": "slant", "a": "voffset", "b": "y"}],
+  ["vcell", "DIV", 764, 208, {"a": "v", "b": "size"}],
+  ["vlocal", "MOD", 764, 302, {"a": "v", "b": "size"}],
+  ["cell", "ADD", 888, 20, {"a": "ucell", "b": "vcell"}],
+  ["black", "AND", 1012, 20, {"a": "cell", "b": 1}],
+  ["diagonal", "ADD", 888, 114, {"a": "ulocal", "b": "vlocal"}],
+  ["twice", "MULT", 144, 208, {"a": "size", "b": 2}],
+  ["span", "SUB", 268, 208, {"a": "twice", "b": 2}],
+  ["width", "MAX", 392, 208, {"a": "span", "b": 1}],
+  ["scale", "MULT", 1012, 114, {"a": "diagonal", "b": 127}],
+  ["inner", "DIV", 1136, 20, {"a": "scale", "b": "width"}],
+  ["delay", "MULT", 1136, 114, {"a": "black", "b": 128}],
+  ["edge", "ADD", 1260, 20, {"a": "delay", "b": "inner"}],
+  ["fit", "FIT", 1384, 20, {"a": "edge"}],
+  ["out", "OUT", 1508, 20, {"v": "fit"}]
+]
+vid.sel ch=0
+design.use
+
+# @family CHECKER
+# @tiles CHECK 10 | CHECK 10 SLANT | CHECK 16 | CHECK 16 SLANT
+# @tiles CHECK 20 | CHECK 20 SLANT | CHECK 32 | CHECK 32 SLANT
+# @tiles CHECK 40 | CHECK 40 SLANT | CHECK 64 | CHECK 64 SLANT

@@ -1,4 +1,3 @@
-spl 2
 # NOIR-HOP, of the TRIP HOP family: 76 BPM, swung 38, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js noir_hop
 use "genres"

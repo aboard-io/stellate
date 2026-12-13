@@ -1326,6 +1326,17 @@ std::string Studio::statusJson(bool withTape) const {
         o += ",\"masterEq\":"; o += m.masterEq ? "true" : "false";
         o += ",\"dyn\":[";
         for (int t = 0; t < nt; ++t) { if (t) o += ','; num(std::round(m.dynGr[t] * 10) / 10); }
+        o += "],\"userLevels\":[";
+        bool firstLevel = true;
+        for (int t = 0; t < nt; ++t) for (int k = 0; k < maxInserts; ++k) {
+            const auto& level = m.userLevels[t][k];
+            if (level.prog < 0) continue;
+            if (!firstLevel) o += ',';
+            firstLevel = false;
+            o += '['; num(t); o += ','; num(k); o += ','; num(level.prog);
+            o += ','; num(std::round(level.input * 10000) / 10000);
+            o += ','; num(std::round(level.output * 10000) / 10000); o += ']';
+        }
         o += "],\"groups\":[";
         for (int g = 0; g < numGroups; ++g) { if (g) o += ','; o += "{\"peak\":"; num(std::round(m.groupPeak[g] * 1000) / 1000); o += ",\"dyn\":"; num(std::round(m.groupGr[g] * 10) / 10); o += '}'; }
         o += "],\"pads\":[";
@@ -1343,6 +1354,7 @@ std::string Studio::statusJson(bool withTape) const {
         if (s.remix.mode >= 0 && s.remix.mode < RM_COUNT) { o += '"'; o += REMIX_MODES[s.remix.mode]; o += '"'; } else o += "null";
         o += ",\"target\":"; num(s.remix.target);
         o += ",\"progress\":"; num(std::round(s.remix.progress * 1000) / 1000);
+        o += ",\"preview\":"; o += s.remix.preview ? "true" : "false";
         o += ",\"transition\":"; o += s.remix.transition ? "true" : "false";
         o += ",\"startIn\":"; num(std::round(s.remix.startIn * 100) / 100); // (sixteenths: armed, until it starts)
         o += ",\"left\":"; num(std::round(s.remix.left * 100) / 100);       // (running, until it ends)

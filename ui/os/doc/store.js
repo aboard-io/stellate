@@ -17,8 +17,13 @@ Doc.history = history; Doc.future = future;
 Doc.errors = []; // ops refused, for the tests and the status line
 Doc.listeners = [];
 Doc.log = null; // set by the tests: every dispatch {label, ops, source}
-/** @param {string} why */
-const changed = (why) => { if (M.commit) M.commit(); for (const f of Doc.listeners) f(why); };
+// A listener can associate transient screen state with a recorded operation.
+// The forward operations keep their identity through grouping, undo and redo.
+/** @param {string} why @param {Op[]} ops @param {Op[]} recorded */
+const changed = (why, ops = [], recorded = ops) => {
+  if (M.commit) M.commit();
+  for (const f of Doc.listeners) f(why, ops, recorded);
+};
 
 // a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
@@ -45,14 +50,15 @@ Doc.dispatch = (ops, o = {}) => {
   if (after.length) return refuse(o, ops[0], after);
   const inv = O.invertAll(M.song, ops);
   M.song = d; shadow = O.applyAll(/** @type {Song} */ (shadow), O.clone(ops));
-  if (o.history !== false) {
+  const recorded = o.history !== false ? O.clone(ops) : [];
+  if (recorded.length) {
     const top = history[history.length - 1];
-    if (o.merge && top && top.merge === o.merge) { top.ops = top.ops.concat(O.clone(ops)); top.inv = O.clone(inv).concat(top.inv); }
-    else { history.push({ label: o.label || 'EDIT', ops: O.clone(ops), inv: O.clone(inv), merge: o.merge || null }); trim(); }
+    if (o.merge && top && top.merge === o.merge) { top.ops = top.ops.concat(recorded); top.inv = O.clone(inv).concat(top.inv); }
+    else { history.push({ label: o.label || 'EDIT', ops: recorded, inv: O.clone(inv), merge: o.merge || null }); trim(); }
     future.length = 0;
   }
   if (Doc.log) Doc.log.push({ label: o.label, ops, source: o.source || 'user' });
-  changed(o.source || 'user');
+  changed(o.source || 'user', ops, recorded);
   return true;
 };
 /** @param {DispatchOpts} o @param {Op} op @param {string[]} errs @returns {false} */
@@ -92,14 +98,14 @@ Doc.sync = (label) => {
   history.push({ label: label || 'EDIT', ops, inv, inPlace: true }); trim();
   future.length = 0;
   if (Doc.log) Doc.log.push({ label: label || 'EDIT', ops, source: 'inplace' });
-  changed('inplace');
+  changed('inplace', ops);
   return true;
 };
 
 /** @param {Op[]} ops */
 const replay = (ops) => { M.song = O.applyAll(M.song, O.clone(ops)); shadow = O.applyAll(/** @type {Song} */ (shadow), O.clone(ops)); };
-Doc.undo = () => { Doc.sync(); const e = history.pop(); if (!e) return null; replay(e.inv); future.push(e); changed('undo'); return e.label; };
-Doc.redo = () => { Doc.sync(); const e = future.pop(); if (!e) return null; replay(e.ops); history.push(e); changed('redo'); return e.label; };
+Doc.undo = () => { Doc.sync(); const e = history.pop(); if (!e) return null; replay(e.inv); future.push(e); changed('undo', e.inv, e.ops); return e.label; };
+Doc.redo = () => { Doc.sync(); const e = future.pop(); if (!e) return null; replay(e.ops); history.push(e); changed('redo', e.ops); return e.label; };
 Doc.canUndo = () => history.length > 0;
 Doc.canRedo = () => future.length > 0;
 Doc.clearHistory = () => { Doc.sync(); history.length = 0; future.length = 0; };

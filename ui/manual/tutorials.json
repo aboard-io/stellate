@@ -1,5 +1,139 @@
 [
  {
+  "key": "return",
+  "title": "THE RETURN",
+  "page": "files",
+  "about": "Make three sections from two notes. Let one voice fall silent, then bring it back with a different ending.",
+  "steps": [
+   {
+    "text": "Save any music you want to keep. In FILES, open EMPTY SONG. It starts with one scene called LOOP.",
+    "cmd": "song.init",
+    "page": "files"
+   },
+   {
+    "text": "In NOTES, select KEYS. Give the piece a high voice.",
+    "cmd": "track.select",
+    "page": "notes",
+    "args": {
+     "t": 2
+    }
+   },
+   {
+    "text": "Draw a short note near the start of the grid. This is your first pattern.",
+    "cmd": "note.add",
+    "page": "notes",
+    "try": {
+     "notes": [
+      {
+       "s": 0,
+       "n": 67,
+       "l": 3,
+       "v": 100
+      }
+     ]
+    }
+   },
+   {
+    "text": "Select PAD. Give the first voice someone to answer it.",
+    "cmd": "track.select",
+    "page": "notes",
+    "args": {
+     "t": 3
+    }
+   },
+   {
+    "text": "Draw a lower note halfway across the grid. Leave a little silence after it.",
+    "cmd": "note.add",
+    "page": "notes",
+    "try": {
+     "notes": [
+      {
+       "s": 8,
+       "n": 60,
+       "l": 4,
+       "v": 100
+      }
+     ]
+    }
+   },
+   {
+    "text": "In ARRANGE, read down the LOOP column. Those patterns play together as a scene. Set BARS to 2.",
+    "cmd": "section.bars",
+    "page": "arrange",
+    "args": {
+     "k": 0,
+     "bars": 2
+    }
+   },
+   {
+    "text": "Choose COPY SCENE. The second column starts with the same patterns. Give it a different job.",
+    "cmd": "section.copy",
+    "page": "arrange",
+    "args": {
+     "k": 0
+    }
+   },
+   {
+    "text": "Click the KEYS cell in the second column. Choose REST. The low voice gets the middle to itself.",
+    "cmd": "cell.set",
+    "page": "arrange",
+    "args": {
+     "k": 1,
+     "t": 2,
+     "p": -1
+    }
+   },
+   {
+    "text": "Click ADD beside SCENES. Pick LOOP to bring both voices back for four bars.",
+    "cmd": "section.append",
+    "page": "arrange",
+    "args": {
+     "i": 0
+    }
+   },
+   {
+    "text": "Click the first LOOP heading. Listen for the high voice to disappear and come back.",
+    "cmd": "section.launch",
+    "page": "arrange",
+    "args": {
+     "k": 0
+    }
+   },
+   {
+    "text": "Click KEYS in the last column. Choose COPY NOTES to give just the return its own ending.",
+    "cmd": "cell.copyNotes",
+    "page": "arrange",
+    "args": {
+     "k": 2,
+     "t": 2
+    }
+   },
+   {
+    "text": "In NOTES, draw one extra note near the end. Try a pitch close to the low voice.",
+    "cmd": "note.add",
+    "page": "notes",
+    "try": {
+     "notes": [
+      {
+       "s": 14,
+       "n": 62,
+       "l": 2,
+       "v": 90
+      }
+     ]
+    }
+   },
+   {
+    "text": "In ARRANGE, click the first LOOP again. Does your new note make the return feel final?",
+    "cmd": "section.launch",
+    "page": "arrange",
+    "args": {
+     "k": 0
+    }
+   }
+  ]
+ },
+ {
   "key": "acid",
   "title": "ACID HOUSE",
   "page": "files",
@@ -128,7 +262,7 @@
     "page": "mix"
    },
    {
-    "text": "On ARRANGE, add the scene to the song once more: the loop now plays for longer.",
+    "text": "In ARRANGE, choose ADD beside SCENES. Pick the opening scene to hear your loop for four more bars.",
     "cmd": "section.append",
     "page": "arrange",
     "try": {
@@ -284,12 +418,12 @@
     "cmd": "transport.play"
    },
    {
-    "text": "On ARRANGE, press ADD A SECTION: a second section after the first, for the chorus.",
+    "text": "In ARRANGE, choose NEW SCENE. The patterns on your tracks now play together for another four bars.",
     "cmd": "section.add",
     "page": "arrange"
    },
    {
-    "text": "Duplicate the first section as a GHOST: it repeats, and changes when the first one does.",
+    "text": "Choose the first section and press REPEAT. Both sections use the same scene. Change a pattern choice in one and both will follow.",
     "cmd": "section.ghost",
     "page": "arrange",
     "try": {
@@ -467,7 +601,7 @@
     "cmd": "transport.play"
    },
    {
-    "text": "On ARRANGE, add the scene to the song once more, so the dance plays twice.",
+    "text": "In ARRANGE, choose ADD beside SCENES and pick the opening scene. Hear the dance begin again.",
     "cmd": "section.append",
     "page": "arrange",
     "try": {

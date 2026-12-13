@@ -1,4 +1,3 @@
-spl 2
 # CHANSON, of the FADO family: 84 BPM, straight, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js chanson
 use "genres"

@@ -1,4 +1,3 @@
-spl 2
 # GAMELAN, a family of its own: 100 BPM, straight, 4/4, in C PMAJ.
 # Run from an empty machine: node tools/genres.js gamelan
 use "genres"

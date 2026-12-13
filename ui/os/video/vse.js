@@ -51,14 +51,23 @@ const X = window.S88Vse = /** @type {S88VseApi} */ ({});
 X.P = { GEN: 0, SEED: 1, SPEED: 2, FADER: 3, BLEND: 4, MUTE: 5, SOLO: 6, ENV_ON: 7, A: 8, D: 9, S: 10, R: 11, X: 12, Y: 13, ZOOM: 14,
   LEVEL: 15, WIPE: 16, WIPE_POS: 17, CLIP: 18, LOOP_A: 19, LOOP_B: 20, PINGPONG: 21,
   WIPE_SOFT: 22, WIPE_BORDER: 23, WIPE_BCOL: 24, WIPE_REV: 25, FONT: 26, LOOK: 27, K0: 28,
-  ROT_X: 36, ROT_Y: 37, ROT_Z: 38, EYE: 39 }; // (the DVE, 43.19: 1024ths of a turn; the eye 64..1024 pixels)
-X.MS = { TRAILS: 0, ECHO: 1, ECHO_MIX: 2, STROBE: 3, SCAN: 4, PULSE: 5, TEMPO: 6, AA: 7 }; // (TEMPO: hundredths of a beat a minute; AA: ANTIALIAS 0..2, 43.36)
+  ROT_X: 36, ROT_Y: 37, ROT_Z: 38, EYE: 39, CLIP_BEATS: 40, SONG_STEP: 41 }; // (the DVE, 43.19: 1024ths of a turn; the eye 64..1024 pixels)
+X.MS = { TRAILS: 0, ECHO: 1, ECHO_MIX: 2, STROBE: 3, SCAN: 4, PULSE: 5, TEMPO: 6, AA: 7, PREVIEW_FRAME: 8 }; // (TEMPO: hundredths of a beat a minute; AA: ANTIALIAS 0..2, 43.36)
 
 // ======================================================================= the WebAssembly backend (the module's own calls)
+// The type ROM is ASCII. Fold common accents and printer's punctuation before
+// counting bytes, otherwise É reads as I and the second title can start mid-line.
+/** @param {string} s */
+function romText(s) {
+  if (!/[^\x00-\x7f]/.test(s)) return s;
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—−]/g, '-')
+    .replace(/\u00a0/g, ' ').replace(/[^\x00-\x7f]/gu, '?');
+}
 /** @returns {VseChip} */
 const wasm = (/** @type {VseModule} */ m) => {
   let w = 320, h = 200;
-  const put = (/** @type {unknown} */ str) => { const p = m._vse_buf(), b = String(str == null ? '' : str).slice(0, 255); for (let i = 0; i < b.length; ++i) m.HEAPU8[p + i] = b.charCodeAt(i) & 127; return b.length; };
+  const put = (/** @type {unknown} */ str) => { const p = m._vse_buf(), b = romText(String(str ?? '')).slice(0, 255); for (let i = 0; i < b.length; ++i) m.HEAPU8[p + i] = b.charCodeAt(i); return b.length; };
   const read = (/** @type {number} */ n) => { const p = m._vse_buf(); let r = ''; for (let i = 0; i < n; ++i) r += String.fromCharCode(m.HEAPU8[p + i]); return r; };
   // a slot's colour cycling: cleared, then each range in order (at most four; on unless it says 0)
   const cycle = (/** @type {number} */ slot, /** @type {VidCycle[] | undefined} */ l) => {
@@ -71,7 +80,12 @@ const wasm = (/** @type {VseModule} */ m) => {
     set: (ch, p, v) => m._vse_set(ch, p, v | 0),
     master: (p, v) => m._vse_master(p, v | 0),
     text: (ch, s) => m._vse_text(ch, put(s)),
-    title(l1, l2, sung, frac, dots) { const a = String(l1).slice(0, 120), n = put(a + String(l2).slice(0, 120)); m._vse_title(a.length, n - a.length, sung | 0, frac | 0, dots | 0); },
+    title(l1, l2, sung, frac, dots) {
+      const a = romText(l1).slice(0, 120), b = romText(l2).slice(0, 120);
+      const count = romText(l1.slice(0, Math.max(0, sung))).length;
+      put(a + b);
+      m._vse_title(a.length, b.length, count, frac | 0, dots | 0);
+    },
     crawl: (s, speed, bg, fg) => m._vse_crawl(s == null ? 0 : put(s), speed | 0, bg | 0, fg | 0),
     cart: on => { if (m._vse_cart) m._vse_cart(on ? 1 : 0); },
     disk: on => { if (m._vse_disk) m._vse_disk(on ? 1 : 0); },
@@ -106,7 +120,12 @@ const wasm = (/** @type {VseModule} */ m) => {
     wipeFamily: i => m._vse_wipe_family(i),
     wipeName: i => read(m._vse_wipe_name(i)),
     familyName: f => read(m._vse_wipe_family_name(f)),
-    wipeIcon(i, iw, ih) { const p = m._vse_wipe_icon(i, iw, ih); return m.HEAPU8.slice(p, p + iw * ih); },
+    wipeIcon(i, iw, ih) {
+      // Match the dimensions the chip actually writes into its icon buffer.
+      iw=Math.max(1,Math.min(64,iw|0)); ih=Math.max(1,Math.min(40,ih|0));
+      const p = m._vse_wipe_icon(i, iw, ih);
+      return m.HEAPU8.slice(p, p + iw * ih);
+    },
     prog(ch, slot, ints) { if (!m._vse_prog || !m._vse_ibuf || !m.HEAP32) return false; if (!ints || !ints.length) { m._vse_prog(ch, slot, 0); return true; } m.HEAP32.set(ints.slice(0, 3 + 64 * 5), m._vse_ibuf() >> 2); return m._vse_prog(ch, slot, Math.min(ints.length, 3 + 64 * 5)) === 1; },
     type(font, size, str) { if (!m._vse_type) return null; const p = m._vse_type(font | 0, size | 0, put(str)); return { w, h, mask: m.HEAPU8.slice(p, p + w * h), width: m._vse_type_w() }; },
   };
@@ -125,22 +144,29 @@ X.useFactory = f => { X.factory = f; if (!be) { loading = null; X.state = 'OFF';
 X.use = b => { be = b; loading = null; X.state = b ? 'ON' : 'OFF'; X.why = ''; };
 X.ready = () => !!be;
 X.backend = () => be;
+// Previews use their own memory, frame counter and program slots.
+const factory = /** @returns {VseFactory | null} */ () => X.factory || (typeof window !== 'undefined' && window.VSE88) || null;
+X.independent = async () => {
+  const f = factory();
+  if (!f) throw new Error('The VSE-88 is unavailable for preview.');
+  const m = await f(X.wasmBinary ? { wasmBinary: X.wasmBinary, print() {}, printErr() {} } : { print() {}, printErr() {} });
+  return wasm(/** @type {VseModule} */ (m));
+};
 X.load = () => {
   if (be || loading) return loading;
   X.state = 'LOADING';
-  const got = /** @returns {VseFactory | null} */ () => X.factory || (typeof window !== 'undefined' && window.VSE88) || null;
   // (the native machine's host loads no scripts by element: there the module is not in the build. A script that never
   // answers is given up after SCRIPT_MS, so the start-up line can never wait for ever)
   const native = !!(window.S88Web && window.S88Web.native);
   const script = () => /** @type {Promise<void>} */ (new Promise((res, rej) => {
-    if (got() || native || typeof document === 'undefined' || !document.createElement || !document.body) return res();
+    if (factory() || native || typeof document === 'undefined' || !document.createElement || !document.body) return res();
     const s = document.createElement('script'), t = setTimeout(() => rej(new Error('vse88.js did not answer')), X.SCRIPT_MS);
     s.src = 'vse88.js'; s.onload = () => { clearTimeout(t); res(); }; s.onerror = () => { clearTimeout(t); rej(new Error('vse88.js did not load')); }; document.body.appendChild(s);
   }));
   loading = script().then(() => {
-    const f = got(); if (!f) throw new Error('the VSE-88 is not in this build');
-    return f(X.wasmBinary ? { wasmBinary: X.wasmBinary, print() {}, printErr() {} } : { print() {}, printErr() {} });
-  }).then(m => { be = wasm(/** @type {VseModule} */ (m)); X.state = 'ON'; }, e => { X.state = 'NONE'; X.why = String(e && e.message || e); loading = null; });
+    if (!factory()) throw new Error('the VSE-88 is not in this build');
+    return X.independent();
+  }).then(b => { be = b; X.state = 'ON'; }, e => { X.state = 'NONE'; X.why = String(e && e.message || e); loading = null; });
   return loading;
 };
 

@@ -39,7 +39,7 @@ const CHOICES = [
   { f: 'kit', label: 'KIT', list: ['10', 'TIGHT', 'DEEP', '80', 'STD', 'PERC'], tip: 'Drum kit' },
   { f: 'amp', label: 'AMP', list: ['NONE', 'CLEAN', 'WAH', 'JAZZ', 'DRIVE', 'CRUNCH', 'FUZZ', 'NYLON', 'WASH'], tip: 'Lead amp' },
 ];
-// the rest of a genre, set by typed commands (a genre's script: ui/spl/genres.spl): the band's rules and habits, a
+// the rest of a genre, set by typed commands (a genre's script: ui/spl/libraries/genres.spl): the band's rules and habits, a
 // member's colour, when and where the genre began
 const RULES = { hold: { label: 'HOLD', min: 0, max: 1, tip: '1: chords that change every bar are each held two bars' }, anchor: { label: 'ANCHOR', min: 0, max: 1, tip: '1: a long note off the chord is moved onto it' },
   walk: { label: 'WALK', min: 0, max: 1, tip: '1: the bass walks in solos' }, glue: { label: 'GLUE', min: 0, max: 9, tip: 'How hard the band is pressed together, 0 to 9' } };
@@ -189,12 +189,12 @@ const RUL = { key: '', rules: /** @type {BandRules | null} */ (null), busy: /** 
 A.designGenreRules = () => { const g = draft(); if (!g || !g.code) return Promise.resolve(null); const key = JSON.stringify(g) + '/' + D().gseed;
   if (RUL.key === key && !RUL.busy) return Promise.resolve(RUL.rules);
   if (RUL.busy && RUL.key === key) return RUL.busy;
-  RUL.key = key; const p = A.genreRules(clone(g), D().gseed).catch(e => ({ error: String(e && e.message || e), line: 0 }));
+  RUL.key = key; RUL.rules = null; const p = A.genreRules(clone(g), D().gseed).catch(e => ({ error: String(e && e.message || e), line: 0 }));
   RUL.busy = p.then(r => { if (RUL.key === key) { RUL.rules = r; RUL.busy = null; } return r; }); return RUL.busy; };
 /** what the code said last: its error and line, or none; busy while it runs */
-A.designGenreCodeState = () => ({ error: RUL.rules && RUL.rules.error ? RUL.rules.error : '', line: RUL.rules && RUL.rules.line ? RUL.rules.line : 0, busy: !!RUL.busy, out: RUL.rules && RUL.rules.out ? RUL.rules.out : [] });
+A.designGenreCodeState = () => ({ players: RUL.rules?.players || [], error: RUL.rules && RUL.rules.error ? RUL.rules.error : '', line: RUL.rules && RUL.rules.line ? RUL.rules.line : 0, busy: !!RUL.busy, out: RUL.rules && RUL.rules.out ? RUL.rules.out : [] });
 A.designGenreForm = () => { const g = draft(), b = /** @type {any} */ (band()); if (!g || !b.formOf) return null; const key = JSON.stringify(g) + '/' + D().gseed;
-  let rules = null; if (g.code) { A.designGenreRules(); rules = RUL.key === key && !RUL.busy && RUL.rules && !RUL.rules.error ? RUL.rules : null; }
+  let rules = null; if (g.code) { A.designGenreRules(); if (RUL.busy || RUL.rules?.error) return null; rules = RUL.rules; }
   const mk = key + (rules ? '/r' : '');
   if (FORM_MEMO.key !== mk) { let f = null; try { f = b.formOf(clone(g), D().gseed, rules); } catch (e) { f = null; } FORM_MEMO = { key: mk, form: f }; } return FORM_MEMO.form; };
 A.designGenreSeq = { VIEWS, SEQS, VAR_KINDS, DRUM_KINDS, kindsOf, VAR_N, ROLES, SEC_BARS, SEC_REPS, SEC_KEEP, EACH, EACH_NAMES, CURVES, LIFTS, varsOf, seqText, seqName, secsOf };
@@ -204,15 +204,44 @@ A.designGenreSeq = { VIEWS, SEQS, VAR_KINDS, DRUM_KINDS, kindsOf, VAR_N, ROLES, 
 // bar, now) what a part plays in a bar (0 the theme, k a variation; none: what the dice chose, now); bar(part, section,
 // bar, steps) the bar's steps changed. part BASS, KEYS, LEAD or DRUMS; section {i, role, bars, level, start}. Each a
 // def of the genre's code; worked out before the song is built, the same for the same seed (rand() is seeded by it).
-const HOOKS = ['sections', 'variation', 'bar'];
+// The editor and the rule runner agree on which callbacks the band calls.
+A.genreHooks = { players: [], sections: ['form'], variation: ['part', 'section', 'bar', 'now'], bar: ['part', 'section', 'bar', 'steps'] };
+const HOOKS = Object.keys(A.genreHooks);
 const CODE_EXAMPLE = [
   'def sections(form)', '  let out = []', '  for s in form', '    push(out, s)', '    if s.role == "CHORUS" and rand() < 0.5', '      push(out, {role: "BREAK", bars: 4})', '    end', '  end', '  return out', 'end', '',
   'def variation(part, section, bar, now)', '  if part == "LEAD" and bar % 4 == 3', '    return 1', '  end', '  return now', 'end', '',
   'def bar(part, section, bar, steps)', '  if part == "BASS" and section.role == "OUTRO" and bar == section.bars - 1', '    return "1---------------"', '  end', '  return none', 'end', ''].join('\n');
-/** a genre's rules for a seed: what its code chose (null: no code; error and line: it failed) @param {BandGenre | null} g @param {number} seed @returns {Promise<BandRules | null>} */
-A.genreRules = async (g, seed) => {
+/** @param {unknown} parts @param {number} section @param {BandPlayer[]} [players] @returns {BandPatternNames | undefined} */
+function partNames(parts, section, players = []) {
+  if (parts == null) return;
+  if (typeof parts !== 'object' || Array.isArray(parts)) throw Error('Section ' + section + ' needs a map of parts');
+  const result = /** @type {BandPatternNames} */ ({});
+  for (const [key, value] of Object.entries(parts)) {
+    const part = key.toUpperCase();
+    if (!SEQS.includes(part) && !players.some(p => p.name === part))
+      throw Error('Section ' + section + ' has no ' + key + ' part. Choose ' + SEQS.concat(players.map(p => p.name)).join(', ') + '.');
+    if (typeof value !== 'string' || !value.trim() || value.trim().length > 16)
+      throw Error('Section ' + section + ' needs a pattern name of 1 to 16 characters for ' + part);
+    result[part] = value.trim().toUpperCase();
+  }
+  return result;
+}
+/** One scale degree per bar. Zero leaves the genre's chord and any half-bar changes intact.
+ * @param {unknown} roots @param {number} section @param {number} bars */
+function sectionRoots(roots, section, bars) {
+  if (roots == null) return;
+  if (!Array.isArray(roots) || !roots.length || roots.length > (bars || 64))
+    throw Error('Section ' + section + ' needs a list of up to ' + (bars || 64) + ' chord roots, one per bar.');
+  return roots.map((degree, i) => {
+    if (!Number.isInteger(degree) || degree < 0 || degree > 7)
+      throw Error('Section ' + section + ', bar ' + (i + 1) + ' needs a scale degree from 1 to 7, or 0 to keep the original chord.');
+    return degree;
+  });
+}
+/** a genre's rules for a seed: what its code chose (null: no code; error and line: it failed) @param {BandGenre | null} g @param {number} seed @param {boolean} [playersOnly] @returns {Promise<BandRules | null>} */
+A.genreRules = async (g, seed, playersOnly = false) => {
   const S = window.S88Spl, b = /** @type {any} */ (band()); if (!S || !g || !g.code || !String(g.code).trim() || !b.formOf) return null;
-  /** @type {SplHost} */ const host = { song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => 'No commands in rules', lib: name => L.fetchText('spl/' + name + '.spl') };
+  /** @type {SplHost} */ const host = { song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => 'No commands in rules', lib: name => L.fetchText('spl/libraries/' + name + '.spl') };
   /** @type {SplSession} */ const sess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: (seed | 0) || 1 };
   let r = await S.run(String(g.code), host, sess); if (!r.ok) return { error: String(r.error), line: r.line | 0 };
   const out = r.out.slice(-20), has = (/** @type {string} */ n) => !!sess.defs[n];
@@ -222,11 +251,20 @@ A.genreRules = async (g, seed) => {
   if (!HOOKS.some(has)) return rules;
   const N = stepsOf(g), base = b.formOf(clone(g), seed, null); if (!base) return rules;
   try {
+    if (has('players')) rules.players = b.players(await call('let __r = players()'), N);
+    if (playersOnly) return rules;
     if (has('sections')) {
       sess.vars.set('__a', base.secs.map((/** @type {any} */ x) => ({ role: x.role, bars: x.bars })));
       const l = await call('let __r = sections(__a)');
-      if (Array.isArray(l)) rules.secs = l.slice(0, 64).map(x => typeof x === 'string' ? { role: x.toUpperCase(), bars: 0 } : x && typeof x === 'object' ? { role: String(x.role || 'VERSE').toUpperCase(), bars: clamp(Number(x.bars) | 0, 0, 64), use: Array.isArray(x.use) ? x.use.slice(0, 4).map((/** @type {any} */ u) => Number(u) | 0) : undefined } : null)
-        .filter(x => !!x && ROLES.includes(x.role)).map(x => /** @type {any} */ (x));
+      if (Array.isArray(l)) rules.secs = l.slice(0, 64).flatMap((item, i) => {
+        const x = typeof item === 'string' ? { role: item } : item;
+        if (!x || typeof x !== 'object') return [];
+        const role = String(x.role || 'VERSE').toUpperCase(), bars = clamp(Number(x.bars) | 0, 0, 64);
+        const roots = sectionRoots(x.roots, i + 1, bars);
+        const parts = partNames(x.parts, i + 1, rules.players);
+        const use = Array.isArray(x.use) ? x.use.slice(0, 4).map((/** @type {any} */ u) => Number(u) | 0) : undefined;
+        return ROLES.includes(role) ? [{ role, bars, roots, parts, use }] : [];
+      });
       if (rules.secs && !rules.secs.length) rules.secs = null;
     }
     const form = rules.secs ? b.formOf(clone(g), seed, rules) : base;
@@ -257,7 +295,7 @@ A.genreRules = async (g, seed) => {
 };
 
 // ======================================================================= a genre as its script (spec 54, step 6)
-// The genre said in SPL, in the words of ui/spl/genres.spl: what tools/genres.js --port wrote the factory's scripts
+// The genre said in SPL, in the words of ui/spl/libraries/genres.spl: what tools/genres.js --port wrote the factory's scripts
 // with (ui/spl/genres/NAME.spl), and what SCRIPT shows for a genre of yours. Run, it makes the genre again.
 const Q = (/** @type {any} */ s) => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 /** a genre's script file: its name in small letters, a space a hyphen, anything else an underscore @param {string} name */
@@ -275,7 +313,7 @@ const scriptOf = (g, o = {}) => {
   const own = !g.family || g.family === g.name || g.family === 'YOURS', c = g.colour || [], meter = (choiceOf('meter') || { names: [] }).names || [], m = meter[['44', '34', '128'].indexOf(g.meter)] || '4/4';
   const ch = (/** @type {number} */ i) => { const nm = (g.cycleNames || [])[i], nu = numerals(g.cycles[i] || [0]); return nm ? (o.cycles ? 'cycle(' + Q(nm) + ')' : 'named(' + Q(nm) + ', ' + nu + ')') : nu; };
   const n4 = (/** @type {number[] | undefined} */ l, /** @type {number} */ i) => (l || [])[i] | 0;
-  return ['spl 2',
+  return [
     '# ' + g.name + (own ? ', a family of its own' : ', of the ' + g.family + ' family') + ': ' + g.bpm + ' BPM, ' + (g.swing ? 'swung ' + g.swing : 'straight') + ', ' + m + ', in ' + KEYS[g.key | 0] + ' ' + g.mode + '.',
     '# ' + (o.run || 'A genre as a program: RUN makes it again, to HEAR and SAVE on GENRE DESIGN.'),
     'use "genres"', 'use "grooves"', '',
@@ -377,7 +415,7 @@ C.defs('design', [
     opts: (c, a) => soundsOf(a.m | 0).map(s => ({ label: s, tip: 'The ' + s.split(':')[0] + ' engine\'s ' + (s.split(':')[1] || '') })),
     gen: (c, r) => has() ? { m: rnd(r, 4), value: rnd(r, Math.max(1, soundsOf(0).length)) } : null,
     run: (c, a) => edit(g => { const l = soundsOf(a.m | 0); const v = l[clamp(a.value | 0, 0, l.length - 1)]; if (v) { g.sounds = g.sounds.slice(); g.sounds[a.m | 0] = v; } }) },
-  // ---- the whole of a genre by plain arguments (roadmap 5, spec 54 step 6): what a genre's script says (ui/spl/genres.spl,
+  // ---- the whole of a genre by plain arguments (roadmap 5, spec 54 step 6): what a genre's script says (ui/spl/libraries/genres.spl,
   // ui/spl/genres/*.spl; tools/genres.js writes ui/genres.json from them). A script and the screen share these.
   { id: 'design.genre.name', args: { value: 'str', family: 'str?' }, label: 'THE GENRE\'S NAME', noIcon: 'typed', when: (c, a) => has() && !!String(a.value || '').trim(), whyNot: () => 'Open a genre first',
     tip: 'The genre\'s name and its family (none, and it is a family of its own)', gen: (c, r) => has() ? { value: 'MINE ' + rnd(r, 99) } : null,
@@ -552,8 +590,15 @@ C.defs('design', [
   { id: 'design.genre.code', args: { value: 'str' }, label: 'CODE', noIcon: 'typed', when: has, whyNot: () => 'Open a genre first', tip: 'Rules as SPL',
     get: () => (draft() || { code: '' }).code || '', gen: (c, r) => has() ? { value: ['', CODE_EXAMPLE][rnd(r, 2)] } : null,
     run: (c, a) => edit(g => { const v = String(a.value || '').slice(0, 8000); if (v.trim()) g.code = v; else delete g.code; }) },
-  { id: 'design.genre.codeExample', args: {}, label: 'EXAMPLE', icon: 'shText', when: has, whyNot: () => 'Open a genre first', tip: 'Example rules',
-    gen: () => has() ? {} : null, run: () => edit(g => { g.code = CODE_EXAMPLE; }) },
+  { id: 'design.genre.codeExample', args: { river: 'bool?' }, label: 'EXAMPLE', icon: 'shText', when: has, whyNot: () => 'Open a genre first', tip: 'Example rules',
+    gen: () => has() ? {} : null, run: (c, a) => {
+      if (!a.river) return edit(g => { g.code = CODE_EXAMPLE; });
+      const current = draft(), before = current?.code;
+      return L.fetchText('spl/libraries/river-form.spl').then(src => {
+        if (!src) { Host.say('Could not open the River form'); return; }
+        if (current === draft() && current?.code === before) edit(g => { g.code = src; });
+      });
+    } },
   // (LO-RES's grid shows seven degrees at a time and HOLD: which seven)
   { id: 'design.genre.rows', args: { by: 'int' }, label: (c, a) => (a.by | 0) < 0 ? 'HIGHER' : 'LOWER', icon: (c, a) => (a.by | 0) < 0 ? 'up' : 'down', when: (c, a) => has() && (a.by === -1 ? D().grow > 0 : a.by === 1 && D().grow < ROWS.length - 7),
     tip: (c, a) => (a.by | 0) < 0 ? 'Higher degrees' : 'Lower degrees', gen: (c, r) => has() ? { by: rnd(r, 2) ? 1 : -1 } : null, run: (c, a) => { D().grow = clamp((D().grow | 0) + (a.by | 0), 0, ROWS.length - 7); } },

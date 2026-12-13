@@ -1,0 +1,19 @@
+# @title Line dissolve
+# @about Switch vertical between 0 and 1. Each scanline arrives all at once.
+
+design.tool value=4
+design.pixel name="LINE DISSOLVE" wipe=true nodes=[
+  ["vertical", "NUMBER", 20, 20, {"v": 0}],  # @variants 0 1
+  ["x", "X", 20, 114],
+  ["y", "Y", 20, 208],
+  ["column", "PICK", 144, 20, {"if": "vertical", "a": "x", "b": 7}],
+  ["row", "PICK", 144, 114, {"if": "vertical", "a": 9, "b": "y"}],
+  ["grain", "HASHLOW", 268, 20, {"a": "column", "b": "row"}],
+  ["fit", "FIT", 392, 20, {"a": "grain"}],
+  ["out", "OUT", 516, 20, {"v": "fit"}]
+]
+vid.sel ch=0
+design.use
+
+# @family DISSOLVE
+# @tiles LINES ACROSS | LINES DOWN

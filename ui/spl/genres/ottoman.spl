@@ -1,4 +1,3 @@
-spl 2
 # OTTOMAN, of the CHORALE family: 72 BPM, straight, 4/4, in G PHR.
 # Run from an empty machine: node tools/genres.js ottoman
 use "genres"

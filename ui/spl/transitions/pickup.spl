@@ -1,0 +1,6 @@
+# @icon rx:PICKUP
+# @about Echoes the last 1/16 of the bar, then plays on.
+# @pad 12 t6 rx:PICKUP
+section.transition k=here.section mode="PICKUP" steps=[
+  {op: "PICKUP", parts: 1}
+]

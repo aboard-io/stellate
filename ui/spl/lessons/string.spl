@@ -1,0 +1,47 @@
+# @study 70 Listen to the life of a plucked note after the attack.
+use "lesson"
+use "effects"
+use "fx-string"
+lesson("THE SINGING STRING")
+
+step("A pluck")
+song.init
+song.name value="STRING"
+song.bpm value=78
+track.select t=2
+track.rename t=2 value="STRING"
+preset.load for="patch" name="KS PLUCK" t=2
+note.add notes=[{s: 0, n: 52, l: 16, v: 94}]
+say "Listen past the attack. Does the string lose its brightness before it falls silent?"
+
+step("Damping")
+op.value k=0 key="damp" value=96
+say "The model loses energy as the vibration travels around a loop. Damping changes how much survives."
+say "Try BACK and compare the tail of the same E."
+
+step("Let it ring")
+op.value k=0 key="damp" value=15
+say "Compare the sound after two beats with the first instant of the pluck."
+say "Try op.value k=0 key=\"damp\" value=50 to put the damping between the two examples."
+
+step("Overlapping strings")
+note.add notes=[{s: 4, n: 59, l: 12, v: 72}, {s: 8, n: 66, l: 8, v: 68}]
+say "Three strings now ring together. Which of the earlier notes can you still hear under the last?"
+say "Try a different final pitch in Notes, or shorten the low E to make space."
+
+step("Two plucks")
+pattern.clear
+note.add notes=[{s: 0, n: 57, l: 4, v: 94}, {s: 8, n: 64, l: 4, v: 94}]
+say "Sing the lower note, A, through the higher E. Both plucks have the same strength."
+
+step("A string that listens")
+fx_string()
+design.use
+turn_on(2, 0, "MIX", 85)
+say "A second string now rings with the first. It is tuned to A. Which pluck sets it ringing more strongly?"
+say "The program feeds each vibration back through a short delay. The time around the loop sets the pitch."
+
+step("Retune the string")
+turn_on(2, 0, "TUNE", 79)
+say "The loop is shorter now, tuned close to E. Does the emphasis shift to the second pluck?"
+say "Type turn(\"tune\", 50) to return to A. Write a melody that makes the string sing on just one beat."

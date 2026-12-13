@@ -1,398 +1,146 @@
-# STELLATE 88: the plan (sorted 2026-12-11)
+# Stellate 88
 
-What is still to do, in the order it will be done. Each item is one step: finished, checked and pushed before the next.
-Nothing is live, so a step may break songs, presets, file formats or APIs: a breaking change goes in the spec, and the
-demo songs are regenerated. Everything already made, and the history behind each item (Paul's words, the decisions,
-what was tried), is in **docs/ROADMAP-DONE.md**. Its section numbers are the ones the code and the other docs cite,
-and they are given here in brackets.
+## Current release · Make a piece
 
-## Standing orders (Paul)
+- [x] Teach the [five species after Fux](COUNTERPOINT.md) in nine phases. Check all 36 tasks through the course interface. Keep separate drafts, check real note lengths and point back to a moment in the learner’s line.
+- [x] Share SPL picture control labels and initial settings between preview and Design. Preserve edited settings when applying the same source again.
 
-- **Focus (2026-12-08):** "Just work on the core product and the video product. Do anything that improves stability
-  of the chip and the system." Stability work comes first wherever it turns up.
-- **Parked (2026-12-09):** "Leave the alternate front ends alone and get everything else done": the many frontends,
-  languages and right to left; LO-RES's own polish, accessibility and modern skins. LO-RES still gets the controls a
-  new HI-RES feature adds, so parity holds (the LO-RES parity test and the touch walk).
-- **Deferred (2026-12-09):** "Defer open source and plugins." No code signing until Paul asks (2026-12-08).
-- **Last (2026-12-07):** the visual pass and the icons. After them, plugins people share as PNGs.
-- **The architecture (2026-12-11):** "low level things expressed in microcode, high level things expressed in SPL, a
-  rich development environment, and a rich, extensible component library. Then if we want a new frontend (i.e. to
-  eject from the retro fiction) we simply make it. If we want to refactor out plugins, we can do that too. If we want
-  to teach people how to compose a fugue or an acid track, we have an engine for making tutorials for building up
-  songs from one note to a whole song." So: what runs per sample is microcode (and the engine's block instructions
-  under it); what builds (songs, genres, designs, racks, voices, the composer, the demos, the tests' set-ups) is SPL
-  over the commands; the screens are views of both and hold no logic of their own; the library is SPL functions and
-  microcode blocks. A tutorial is an SPL program run a step at a time, each step said, heard and undoable.
-  "Genres should also be written in SPL as should Mangles, etc, etc. Pretty much everything that can be should." A
-  genre is a script the JSON is generated from; a mangle is SPL compiled to the note microcode, never run on the audio
-  thread.
-- **The aim now (2026-12-11):** "get the roadmap cleared and demo a stable system, then we can tweak." Breadth first:
-  each item working and merged; polish after the demo.
-- **Kept (2026-12-08):** the ROM cards' CUBE patches keep the sound the long-frame fix gave them (88211c4).
+- [x] Put twelve editable studies in Help and the console. Start with one pitch and keep the resulting piece.
+- [x] Share the DSP instruction table and show the compiled cost of an SPL effect.
+- [x] Keep an in-memory song copy for the active study and restore it when undo history expires.
+- [x] Open a running SPL effect from a study, change its controls by name and return to the same step.
+- [x] Save a finished piece from the study, check before replacing a saved name and reopen after a browser reload.
+- [x] Test browser storage failures, retry and reload. Protect edits from stale playback updates.
+- [x] Check study playback, undo, return and disk reopening in the [native app](../tests/native/study.s88). Check file writes and processor state restoration in a JUCE test host.
+- [x] Check undo, return and playback through both AU and VST3 editors. Interrupt the test host after saving project state and restore the edited music in a new process.
+- [x] Add Save & Start. Recover the earlier piece in Files after a Chromium renderer crash and after terminating the native app. [Recovery checks](ISSUES.md#study-recovery)
+- [x] Review Notes, Sound and the lesson controls at playing size. Show operator roles in full. Separate leaving a study from stopping playback.
+- [x] Draw triplets at their actual onsets in both piano rolls and the console preview. Test selection, touch, movement and undo.
+- [x] Keep timing and expression when SHOW changes a pitch at a single onset of the same length. Test the triplet preview, edit and undo.
+- [x] Respond to [composer feedback](FIRST-PLAY.md) with The Return, scene and pattern copying, and a view of where a pattern plays. Check live playback and undo.
+- [x] Number the sections and highlight the selected scene’s other appearances on both displays. Allow Unlink at the opening and each return. Check that notes stay shared and Undo restores the links.
+- [x] Show where a pattern returns in Notes, jump to its bars in Arrange and copy it for one section on either display. Make all 64 patterns reachable. [Desktop tests](../tests/ui/kernel.js) · [Touch tests](../tests/ui/lores.js)
+- [x] Place a pattern directly from [Notes](../ui/manual/notes.json) on both displays. Show rests and replacements in USE IN, keep other repeats intact and offer PLACE for unused patterns. Check Undo on both paths.
+- [x] Guide the first two sections in Arrange on both displays. Open an empty pattern, count its passes and offer a private copy for a variation. Verify selection and Undo.
+- [ ] Record the result of a first-time player completing a piece without coaching. Revise the steps where they hesitate.
 
-## Built on 2026-12-11, for the demo: where each item below stands
+## Next release · Hear how it works
 
-All of this is merged on the working branch with its own tests passing. None of it has been heard or judged by Paul,
-and the walks have not been run over the new commands.
+- [x] Add exact durations and reusable phrase transformations. Keep editing separate from pure musical calculations.
+- [x] Inspect a transformed note with `trace 1` and an operator with `route A`.
+- [x] Let players audition each stage and return to the mix with one gesture.
+- [x] Define two playable note tools entirely in SPL. Share the panel across Design and Notes, audition a selection in context and apply in one undo step.
+- [x] Compile SPL variations into a repeating SUB. Save the source and controls with the notes. Verify browser reload, source recall, undo and native SUB playback.
+- [x] Add and remove notes from a panel. Protect sung notes and voices outside the selection. Show proposed additions and removals on the grid.
+- [x] Compare a regenerated cycle with hand-edited variations before replacing it.
+- [x] Bind SPL controls to voice, insert and video parameters. Check source edits, live controls and song reloads in the browser UI tests.
+- [x] Preview a draft panel before Apply. Let SPL group and order controls while keeping the same knob numbers.
+- [x] Narrow the Design sidebar and share SPL playing controls with Sound, Mix and Video on the small display. Check EAST, Echo and Rings with touch controls.
+- [x] Check 16-character labels, sixteen-control inserts and shared source and effect settings on the small display.
+- [x] Define the 24 transition pads in [SPL](../ui/spl/transitions), including eight multi-step moves. Edit a section, hear the change, undo it and reopen the saved steps.
+- [x] Compare Song and Draft before applying a transition. Reopen a standalone move with its original comments, calculations and icon.
+- [x] Read optional titles, icons, listening notes and credits from SPL headers. Choose icons on either display and show them in the script library. All 24 transition files include a listening note and pad art.
+- [x] Move all eight factory voices, including the drawbar organ, into [SPL voices](../ui/spl/voices). Verify DSP cost, waveform samples and source editing.
+- [x] Pair three original studies of rhythm, voice leading and synthesis with [listening notes](LISTENING.md), sources and open composing tasks.
+- [ ] Publish the studies with the approved release.
+- [x] Select [twelve starting points](../ui/spl/first.txt) by listening across instruments, effects, transformations, pieces and studies. Keep the wider library browsable.
 
-- **1.2 Mangles in SPL** (spec 55): `mangle NAME ... end` blocks, the machine's mangles as scripts. Left: nothing known.
-- **1.3 / genres in SPL**: 516 genre scripts in ui/spl/genres with genres.spl and grooves.spl; tools/genres.js makes
-  ui/genres.json from them, byte for byte. Left: THE LIBRARY reading from grooves.spl.
-- **1.5 The console**: phrases, the roll, links, lessons, `sound`, `osc`, `fugue`, `rack`. Left: an `spl.open` for the
-  shipped scripts; Tab completion for lesson, sound and osc.
-- **1.6 THE RACKS**: ui/spl/racks.spl with east.spl and west.spl; the RACK, BOARD and AS A SCRIPT views. The block
-  instructions are built (spec 49: VCO, LADDER, FOLD, LPG, FUNC, SH, SLEW, QUANT, AND, OR, GREATER, DRIFT; the core and
-  the engine to the bit). Left: the rack modules' insides switched to these nodes; a gate and velocity into a LIVE
-  design; the blocks as FORMULA functions; the microcode VERSION bumped.
-- **1b THE STUDIOS** (spec 56): the tape, oscillator and granular cards as designs, the razor blade on AUDIO, four SPL
-  studies, a manual chapter. Left: THE GM CARD (needs the instrument set, about 140 MB, downloaded); granular per voice
-  with density and a random spray; band-limited squares; the menu on LO-RES.
-- **1c Synthesis** (spec 57): items 2 to 10 as eight operator kinds, PHYS, ADD, SPECTRA, VECTOR, LA, SHAPER, FORMANT and
-  CHAOS, with 29 presets. Left: item 11 (chorus by ratio, release velocity and pressure, FRAMES); resynthesis stored and
-  editable; LPC for WORDS; JET's low register; measured slot prices; the kinds' own icons; unison for a kind.
-- **Demo songs in SPL** (ui/spl/songs): CHANNEL 88 SIGN-OFF, KARAOKE AT THE MALL, NECKLACES, FUGUE FOR THREE, ACID LINE.
-  Left: tools/doomed_songs.js is dead and still there; a MONO track's slid note at a section's end can sound on through
-  the next (seen with the ACID mangle, seed 404); `track.follow` refuses a drum track the empty machine sets to DEGREE.
-- **2.1 PAINT's photos**: done. **2.2 MOTION and 2.3 SOLID**: scenes in `song.video.motion`, drawn by the screen a frame
-  at a time into a clip slot, two SPL scripts in ui/spl/pictures. Left: the spec's sections (the code cites 43.21 and
-  43.22, and 43.21 is taken), the drawing moved into the chip with its cost in CHIP LOAD, camera keys, Newell's patches.
-- **3 The singer**: THE CUBE tab, THE THROAT fitted. Left: a second recorded cube (needs a recording).
-- **4 VSE-88 leftovers**: SING ALONG (tested with made tones only, never a voice), text on a cue, ad clips, BLOCKS'
-  pager. RENDER KARAOKE (spec 43.30): a WebM film of the song from VID's SETUP, tried in Chromium only; the off-line
-  engine has the ROMs only, so user samples and takes are not in it. FACES DISK 1 (43.32): eight original pixel faces,
-  `vid.disk`; not yet in BLOCKS. NEW RIVER (43.31): the tour of the machine as an SPL song beside the old RIVER, mixed by
-  meter, not heard; whether the old one retires is Paul's.
-- **6 Native input**: written, tested with a fake device (ctest s88capture). Left: built with SDL3, a real device.
-- **7 Code quality**: 14 of 23 LO-RES files strict, the loose baseline 169 to 108; fx, tables, mix and Morph.from
-  typed; AUDIO's commands declare writes. Left: lo-voice, lo-arrange, lo-sound, lo-mix, lo-table, lo-notes, lo-vid,
-  lo-paint, lo-console, lo-motion; a loaded and an unloaded Song, so fx, mix and progs can be required; the strict
-  check's 57 optional-parameter errors under the installed checker.
-- **8 The manual**: the karaoke effects and the studios chapters, MOTION and SOLID in VID's. Left: a picture of each
-  page (static plates from a shots run, at release).
-- **Tests**: several UI tests lean on what a test before left (a SOLO, a running transport, a 12-step pattern, a full
-  history). Each found was fixed in the test; a reset between tests in the harness would end the class.
+## Compose a whole piece
 
-Then, the same day, a second round, merged:
-- **1.6 THE RACKS** finished (spec 49.1): the modules made of the rack blocks; GATE and VELOCITY in a LIVE voice, so a
-  rack releases on key-up; the blocks as FORMULA functions; microcode version 2. Left: a knob that drives two settings.
-- **1c item 11** (spec 57.1 to 57.5): CHORUS as a frequency ratio; RELEASE VEL and PRESSURE as mod sources; FRAMES is
-  MORPH ENV plus RESAMPLE TO CUBE; unison for SHAPER, LA, FOF, VOSIM and two VECTOR models; the kinds' own icons; JET in
-  tune from C2. Left: a note editor for release velocity, keeping it in MIDI recording, slot prices measured.
-- **2.2 / 2.3** (spec 43.33, 43.34): MOTION and SOLID drawn by the VSE-88 in fixed point, the JS a bit-exact reference,
-  the cost in CHIP LOAD; camera, ambient and lights keyed. Left: GOURAUD's value renamed in the fiction, with a migration.
-- **The songs' engine bugs**: a MONO slide onto a released note no longer hangs; a drum track follows nothing;
-  `note.add words=`; `track.wordsFrom` counts from 1; SPL names its reserved words; tools/doomed_songs.js gone.
-- **1.5 gaps**: `open` and OPEN for the shipped scripts, Tab completion, THE STUDIOS on LO-RES, FACES DISK 1 in BLOCKS
-  and TEXT, a four-voice fugue example.
-- **7** done: every LO-RES file strict, the loose baseline empty, a Song as it comes in (SongData) and loaded (Song).
-- **Tests**: the harness resets every UI test to one known state (tests/ui/harness.js `H.reset`); `MODS=`, `ORDER=`.
+- [x] Map RIVER. Its 96 bars use 20 sections. The pad has one pattern, the drums have eight. The first chorus grows in four stages and the peak alternates two scenes twice.
+- [x] Compare generated forms with RIVER. Give SPL genre authors control over entrances, rests, variations and returning material across sections.
+- [x] Listen across seeds. Check that a returning idea stays recognizable, a contrasting middle opens space and a later peak earns its density. Verify editable scenes and saved playback. [The late entrance](RIVER.md)
+- [x] Give genres up to eight players. Share role switches while giving each player a sound, theme, entrances and linked returns. Test all eight and audition the six-player [River Form](RIVER.md) with its bell reply and choir against the quartet.
+- [x] Let a player change the harmony on a [return](RIVER.md#the-same-voices-a-different-chord). Compare a new chord with the choir doubling the original chord. Show all the players in Compose before making a song.
+- [x] Compare [the pause in Beethoven’s Fifth](RIVER.md#who-gets-the-pause) with the two replies in River Form. Distinguish a change of players from a suspension of the shared pulse.
+- [x] Compare [Mozart and Beethoven with River Form](RIVER.md#when-a-tune-returns) at specific bars in public-domain scores. Trace register, length and texture. Open the study and return to the same genre draft on both displays.
 
-And a third round, merged:
-- **COURSES** (spec 54.7 to 54.23): the runner (progress kept, RESUME, a choice of cantus, the nearest mend, HEAR, LO-RES
-  fit); HARMONY, BASS LINES and DRUM GROOVES, nine phases each, checked by S88Harmony, S88Bass and S88Drums. Left: HEAR
-  on a drum track through the pads; courses in other keys; a fugue course; a lesson and a course at once.
-- **1b THE STUDIOS** finished: GRAINS (a granular SPECTRA model), band-limited squares, varispeed keys, splice by drag.
-  **THE GM CARD** (spec 58): 128 programs and a kit as an optional 8.9 MB card, `sound.gm`, MIDI program changes, the
-  song GENERAL MIDI. Left: loudness-matched programs, hi-hat choke, the kit on a DRUMS track, the card in the plugin and
-  iOS builds (not compiled here).
-- **1.6 / 1c leftovers** (spec 49.2, 57.6 to 57.8): ENV's own RELEASE knob; RELEASE VEL drawn on NOTES and kept by MIDI
-  recording; the band prices a kind's unison as the engine does; RESYNTH's analysis kept and edited as bars. Left:
-  ratios editable, loop points, the analysis off the worklet thread.
-- **Names**: the fiction's own names for the real ones (tools/real_names.js, run by check_copy). Paul's calls, done:
-  EUCLID and PYTHAGOREAN kept (mathematics); the kind SPLICE (was LA), the chorus SPACE (was DIMENSION), the glottis
-  PULSE (was LF); no 303/808/909 in a name the screen shows (ACID BOX and the ACID basses, the BOOM and CLUB kits and
-  pads, BOOM SUB, the samples; checked by real_names' SHOWN), prose keeping them only as a genre's shorthand; the
-  samples and set CLAV, WARM GRAND, ELEC GRAND CUBE; the GM card's source named only in ui/CREDITS.txt. Older songs
-  load under the new names (S.RENAMED).
-- **Demo** (docs/DEMO.md): a ten-minute path, and twelve fixes found walking it (the PRESET menu by category, 32
-  tooltips, icons, the console's 24-character cap). Since fixed: CHIP LOAD (counted and mixed by what the chip draws,
-  spec 43.35, all three video songs at 30 fps); `next` and `back` step a lesson or course; one at a time; COURSES' own
-  icon; drum HEAR on its pads; THE GM CARD an extra. THE RACKS' round knobs: spec 14.2's one exception (the RACK view, a
-  picture of the hardware), tested as such.
+## The picture, the score and the controls
 
-## Next, in order
+- [x] Draw each channel’s actual material on the video timeline. Show which clip, Motion drawing or Solid scene is on screen, how it repeats and when a wipe changes it. Give Blocks its own clock and a route back to the song.
+- [x] Show compact instrument rows in VID → Timeline → Music with a shared playhead. Keep both the live picture and the source frames visible. [Timeline tests](../tests/ui/timeline.js)
+- [x] Make a short film from RIVER. Wipe to Solid at the lead entrance and bring Motion back at the break. Test moving cues and undo. After reload verify four cues, two animation scenes, twenty sections and playback at bar 37.
+- [x] Drag the ruler across a wipe in both directions. Verify matching chip pixels with a static source. Keep one Picture row in Arrange for songs with video. Open the same bars in Timeline with Music on and restore the score on return.
+- [x] Seek moving generators on the VSE-88 at 25 and 30 fps. Hold feedback history while the ruler is active. Verify that live note envelopes keep moving. [Timeline tests](../tests/ui/timeline.js)
+- [x] [Switch pictures](../ui/spl/README.md#switch-pictures) using a strip of scene thumbnails and a named touch picker. Carry SPL titles into Timeline. Show channel assignments separately from the scene being edited.
+- [x] Lead the gallery with [1980s Broadcast](../ui/spl/README.md#1980s-broadcast). Share a station mark across an ident, news opener, schedule and keyed lower third. Check title holds, chip output, transparency and Undo.
+- [x] Draw bold and italic headlines as editable Motion text. Share the [lettering and station bands](../ui/spl/libraries/broadcast.spl) across all four cards. Check the full alphabet against the video chip.
+- [x] Add [over-the-shoulder video, a monitor wall and a keyed shadow](../ui/spl/README.md#put-a-shot-over-a-presenters-shoulder) as editable SPL pixel effects.
+- [x] Preserve thin strokes and partial transparency in half-size pictures. Use the VSE-88 BOX2 instruction in Monitor wall and Over the shoulder.
+- [x] [Draw broadcast wipes in SPL](../ui/spl/README.md#take-the-next-shot-with-a-wipe). Preview Ribbon, Chevron and Cascade on a private channel, edit their graphs in Wipe Design and use them in cues.
+- [x] Give Words four broadcast presets using Type Cartridge 1. Average the full glyph area below half size in Words and Paint. Check all eight cartridge faces at 7 and 14 pixels.
+- [x] Use cartridge and disk faces in Motion with palette-aware edges. Spin the [Evening news globe](../ui/spl/pictures/tv-news.spl) behind the stationary headline with adjustable speed, direction and camera tilt.
+- [x] Add twelve [1980s picture loops](../ui/spl/README.md#play-a-picture-loop) with SPL controls, hover previews and a shared drawing library. Check solo scene pixels and cycles against the VSE-88.
+- [x] Let SPL group loops with `@gallery`. Browse collections and preview each at song tempo. Add four [Optical Toys](../ui/spl/README.md#optical-toys) and a phase exercise. Verify both halves of a four-bar cycle and its return against the chip.
+- [x] Play, pause and adjust saved SPL panels directly in Motion and Solid on both displays. Keep Design text, channel routes and hand edits safe. Check Cancel, Update and Undo.
+- [x] Preview Motion and Solid scripts beside the source on either display. Scrub paths and poses, define a palette and check scene pixels and cycle counts against the VSE-88. [Four corners](../ui/spl/pictures/pulse.spl) · [Tests](../tests/ui/motion.js)
+- [x] Share SPL sliders between note tools and picture scripts. Preview lighting, timing, colour and size, then apply the current picture in one undoable edit.
+- [x] Preview factory pixel sources such as [Rings](../ui/spl/pictures/rings.spl) on a private VSE-88. [Compare every byte and the cycle count](../tests/ui/design.js) with the solo channel’s first frame. Apply the preview settings with one undo.
+- [x] Draw the first five symbols for Repeat, Copy Scene, Unlink, Motion and Solid. Regenerate the button art and glossary.
+- [x] Redraw the transport, Arrange and Video page symbols, full screen, undo, redo, copy, add, remove and delete. Use one source for the drawings and Help. Check the button states at each size and review playback on both displays.
+- [x] Edit individual icon sizes in Help with drawing tools, undo, button previews, local storage and factory restore.
+- [x] Open the SPL console from Design and try a two-line example. Shrink and expand the command browser without losing selections.
+- [x] Browse SPL by topic, section, command and argument. Preview the line before insertion. Group long menus in columns with horizontal scrolling and touch navigation.
+- [x] Share icons for showing all sections and closing views. Use compact controls in Script, Help, the model library and the mix report.
+- [x] Draw the [selection tools](../tools/icons/src/w-selection.mjs) at 12 and 24 pixels. Show where Paste lands and how many notes fit. Keep the buttons in place as lanes grow and make all 32 lanes reachable.
+- [x] Show [mute, solo and bypass](../tools/icons/src/x-mix.mjs) on both displays. Share the engine’s track and group solo rule across Mix, Arrange, Perform and the track lists. Explain how group mute affects the sends in Help.
+- [x] Group inserts and sends by sound on both displays. Give every active type desktop and touch artwork and teach FEED with an echo into a hall.
+- [x] Keep all 17 Paint tools within one tap of the canvas, including enlarged canvas mode. Share shape artwork with Motion and distinguish keyframes from layer order. [Touch coverage](../tests/ui/lores.js)
+- [x] Review [video channel and clip controls](../tools/icons/src/s-video.mjs) on both displays. Show when mute or solo hides a layer and let the player restore it from Source. Keep the Blocks preview in its own view when changing displays.
+- [x] Give [drum and step tools](../tools/icons/src/zb-steps.mjs) distinct 12 and 24 pixel symbols. Keep each touch tool selected across track changes. Show ties, slides and accents together and keep the outer octave labels inside the pitch grid.
+- [x] Show where each send leaves the strip on tracks, pads and groups. Label PRE and POST on touch, keep effect names beneath their icons and teach the difference in [Leave just the echo](../ui/manual/mix.json). [Touch tests](../tests/ui/lores.js)
+- [x] Show which SUB variation is playing, which one is being edited and which one Keep will retain. Review eight boxes and sixteen variations during playback on both displays, including repeat progress and disabled controls. [Touch](../tests/ui/lores.js) · [Desktop](../tests/ui/kernel.js)
+- [ ] Continue the icon review across the remaining families, including the note tools, mixer, effects and video tools. Check every size on its actual button, selected, disabled and playing. Keep the glossary and artwork in sync.
+- [ ] Review each screen at playing size. Make the score and picture easy to read, keep controls consistent and remove ambiguous labels. Check both displays, keyboard, pointer and touch.
+- [x] Show voice envelopes and separate insert input, insert output and track levels in Design. Check [pass-through, zero gain, bypass and silence](../tests/insert-levels.test.mjs) and [stale readings](../tests/ui/audition.js).
 
-### 0. COURSES: learning by phases [Paul, 2026-12-11: "How could we teach people? Start simple: Counterpoint. Modals pop
-up and then I review an example, and then I do something, and go to the next phase."]
+## Paint a picture that plays
 
-A course is an SPL script in phases: a CARD (one idea, a modal over the page), an EXAMPLE (built, heard, shown), a TASK
-(the learner writes), a CHECK (rules run on what they wrote, marked on the notes), then NEXT. The checker is a library
-of its own (S88Counterpoint first: the species of the old teaching books), so later courses (harmony, the fugue, an acid
-line) reuse it. Built (spec 54.2 to 54.6): COUNTERPOINT, nine phases from the intervals heard to a two-voice piece of
-one's own, on HI-RES, LO-RES and the console (`course counterpoint`), checked by S88Counterpoint, species 1 to 5.
-Next: more courses (harmony, bass lines, drum grooves); a check that suggests the nearest mend; a choice of cantus;
-progress kept between visits; LO-RES SHOW zoomed to fit; HEAR through the transport.
+- [x] Add colour stencils to both displays. Check drawing over protected colours, inverting the selection, clearing, animation frames and undo. Try **Paint behind a sun** in Help.
+- [x] Review the canvas at 1×, 2× and 4×. Show the actual brush under the pointer, its handle and the pixels it will change. Keep a magnified detail beside the full composition.
+- [x] Pick up an animated brush from a range of frames. Paint with its sequence, reverse it and set the spacing. Test an outline, a cutout, a stencil and a palette cycle together.
+- [x] Add onion skinning and a strip of frame previews. Time a short loop to a beat, watch it on a channel and reopen it with the same palette and timing.
+- [x] Give the artist quick keys for switching colours, picking up brushes, changing frames and hiding the tools. Check touch equivalents.
+- [x] Turn **Make a beat visible** in Paint Help into a [playable lesson](../ui/spl/lessons/bounce.spl). Let the composer compare the same bounce over one beat and two, then change the landing.
+- [x] Preview a colour ramp and its cycling range on the picture before committing. Show which palette entries will change.
 
-### 1. DESIGN, built out [ROADMAP-DONE 14's "Voices you design ...", item 6; spec 49]
+## Authoring and the machine
 
-Paul (2026-12-10): "Build out the design section! Nothing is done and I can't load existing things!" Each tool first
-opens what the machine already has. Made so far: the microcode, the compiler, MUSIC EFFECT DESIGN's board and GENRE
-DESIGN.
+- [x] Share script editing and navigation across both displays. Verify long lines, page movement, search, touch editing and cancel.
+- [x] Share step switches between note tools and picture scripts. [Peak hold](SPL-PANELS.md#let-the-picture-keep-time) shows a backbeat on both displays. Check rapid taps, preview, Run and undo.
+- [x] [Reopen a saved picture](../ui/spl/README.md#reopen-a-loop) with its source and controls on either display. Update the same scene, preserve Paint and channel routing, and offer a copy after manual edits. [Scene tests](../tests/ui/motion.js) · [Touch tests](../tests/ui/lores.js)
+- [x] [Switch SPL effects in Mix](../ui/spl/README.md#switch-effects-in-mix) on both displays. Keep program addresses stable when pictures share the bank. Show the program’s icon and controls, preserve bypass and mix, and undo the switch in one step.
+- [x] [Edit a shared SPL effect](../ui/spl/README.md#edit-a-shared-effect) from Mix. Follow the selected track, group or drum pad. Keep separate drafts, warn about knob order and update every copy in one step. [Touch](../tests/ui/lores.js) · [Desktop](../tests/ui/design.js)
+- [x] Fit all sixteen SPL effect controls in the Mix panel with the program picker, balance and sidechain key above the piano. Check [control order, dragging, undo and reset](../tests/ui/design.js).
+- [x] [Apply a revised effect](../tests/ui/design.js) with all 64 slots full. Keep track, group and pad addresses correct through deletion, undo and redo. Offer Use for the design just built in [touch Script](../tests/ui/lores.js).
+- [x] Keep [mixer A/B](../tests/ui/kernel.js) in step with Undo, send order, track moves, sidechains and SPL effect deletion. Teach comparison by listening to the drums under a melody.
+- [x] Open [SPL note tools by touch](SPL-PANELS.md#open-a-panel-by-touch). Share the preview and action definitions across displays. Show additions in green and removals in red. Check selection, cancellation, Apply and Undo with [Ripple](../tests/ui/lores.js).
+- [x] [Revise one saved SUB variation by touch](SPL-PANELS.md#revise-a-cycle-without-losing-your-edits). Open the panel from Script or the console. Compare the saved cycle with the chosen changes and keep unselected repeats through Update and Undo.
+- [x] Share [named menus](SPL-PANELS.md#choose-a-font-by-name) between Notes, Script and Motion. Choose a cartridge face on all four broadcast cards, keep the selection in the scene and reopen it on either display.
+- [x] Edit station letters and captions through [SPL fields](SPL-PANELS.md#let-the-player-write-the-caption). Fit the letters to their ribbon, save the text with the picture and reopen it in Motion on both displays. [Disk and keyboard tests](../tests/ui/motion.js) · [Touch tests](../tests/ui/lores.js)
+- [x] Define sliders in [SPL wipe graphs](../ui/spl/README.md#make-a-nine-slat-wipe). Edit the edge on a paused frame, reset, change channels and reopen the saved controls on either display.
+- [x] Preview video controls with their SPL groups, order, switches and units on both displays. [Sundown](../ui/spl/README.md#give-a-picture-its-controls) demonstrates a stepped radius and a moving reflection. Hold the paused frame while adjusting settings and scroll long panels independently.
+- [x] [Preview an SPL voice](../ui/spl/README.md#hear-a-voice-before-you-use-it) before Run. Share the factory graph builder and Table's harmonic view. Try the controls on both displays, hear one cycle repeated at a fixed pitch and keep the settings through Use and Undo.
+- [x] [Preview SPL effects](../ui/spl/README.md#preview-an-effect) on both displays. Compare a hit or buzz through a private DSP against the dry signal, follow beat lines and keep edited settings through Run and Use.
+- [x] Compare velocity edits with the SPL `levels` display on both screens. [Moving accents](SPL-PANELS.md#move-the-accent) can count attacks or grid steps and save alternating dynamics as a SUB.
+- [ ] Extend SPL-defined panels across notes, voices, effects and video. Keep selection, audition, apply and undo consistent. Make a new transformation possible with a text file and documented examples.
+- [x] Move [five VSE factory patches](../ui/spl/README.md#draw-with-the-pixel-chip) into editable SPL. Match the previous instructions and costs, verify clip reflections against the native chip and keep palettes through a Design text edit.
+- [x] [Edit an installed source, effect or wipe](../ui/spl/README.md#edit-a-channels-program) directly from VID or Script on either display. Keep knob changes local, copy shared designs only when the program changes and undo the whole edit in one step.
+- [x] [Compare a pixel effect](../ui/spl/README.md#compare-a-pixel-effect) on the same paused frame. Choose the channel in Script on either display. Match solo bytes and costs for a generator, text, clip, Motion and a pixel program. Verify Run and Undo.
+- [x] Schedule VSE microcode by frame, column, row and pixel. Show how often each step runs and trace its inputs in Design. Check both picture sizes against the scalar interpreter and compare the live chip budget with SPL.
+- [x] Rebuild the default Plasma source as [Four waves](../ui/spl/README.md#follow-four-waves). Compare both picture sizes, pitch, seeds and speeds with the native source. Try a different channel on either display without losing draft settings.
+- [x] Move the [32 classic wipes](../ui/spl/wipes) to editable SPL. Keep cue numbers and check every pixel at both sizes. [Change the blades on Pinwheel](../ui/spl/README.md#change-the-blades-on-pinwheel) to try it.
+- [x] Open a classic wipe or a channel’s own design from Wipes on both displays. Keep the selected shape visible across page sizes. Try the cue with its channel, direction, colour and edge.
+- [x] Define the 40 Linear, Bar and Clock variations in [three SPL files](../ui/spl/README.md#turn-an-edge-or-a-clock). Compare both video sizes with the original shapes and use the same ramp in Design and Wipes.
+- [x] Move the remaining 300 wipe shapes into [SPL](../ui/spl/README.md#make-a-nine-slat-wipe). Compare all 372 maps with the original renderer at both sizes, keep the cue names and check an edited variant after reload. Dispatch pixel operations once per scanline.
+- [x] Port the round [Tunnel](../ui/spl/README.md#fly-through-a-tube) to 58 editable VSE instructions. [Compare](../tests/vse88.test.mjs) all RGBA bytes across 64 frames at both sizes, including rotated palettes, rings and checks. Keep native for the other textures and shapes and its lower cost (3 vs 4 cycles per pixel). Local Node/Wasm median tick times at 320 and 384 pixels were 1.05 and 1.36 ms native, 2.12 and 2.74 ms SPL, over 100 measured frames after 20 warmups with one channel, seed 2 and speed 64.
+- [ ] Review the [chip and language plan](archive/2026-12-12/PLAN-MICROCODE-SPL.md) against the running engine. Move remaining suitable native effects and picture operations onto the chips. Compare cost, timing and output for each.
+- [x] Share command arguments across the browser, console and editors. Check spelling while typing. Complete local, chip and imported names with [Tab on both displays](../ui/spl/README.md#complete-a-word). Trace [Tremolo from SPL to the DSP](ARCHITECTURE.md#from-source-to-the-dsp).
+- [x] Share [editing rules](../ui/os/app/spl-editor.js) and [the source field](../ui/os/hires/spl-editor.js) across Script, Design and Genre Code. Check hook signatures, hide stale previews and preserve selections when an edit exceeds the size limit.
+- [ ] Rewrite the remaining tutorials and screen text around listening and composing. Connect techniques to music history and give the player a choice they can hear.
 
-1. **MUSIC EFFECT DESIGN opens the machine's own effects.** Done (2026-12-11): OPEN THE MACHINE'S opens all 46
-   inserts; the ECHO as its microcode, the rest as a native block (NATIVE, the insert in its C++, held sample for
-   sample to the insert by s88micro) with the insert's settings on four knobs (spec 49). Still to do, one at a time:
-   each factory effect ported to microcode and held bit for bit to its C++ by a test, as the ECHO is, its native block
-   then retired. The C++ stays where the microcode can't match it (the spectral effects and the big reverbs keep
-   their native blocks). *(2026-12-12, spec 49.3: the fourteen simple inserts ported, TRANCE GATE .. LO-FI and CHOPPER,
-   with the instructions they needed; held to sound as their C++, most of them to its rounding. The native inserts
-   still play songs: each port costs two to four times its insert's price, so retiring them would raise every song's
-   DSP load. Left: the rest, a node for each new instruction on the board, and whether to retire the C++.)*
-   *(2026-12-12, spec 49.4: a USER insert's KEY is its program's second input (BSIDE), the song's clock (BCLOCK) and a
-   band bank on vector registers (VBANK and five more); the factory's own CHAOS VOCODER and BAND SHUFFLE on them.
-   Natives stay in songs; the microcode is for what no insert does. Left: board nodes for these, more of the factory's
-   own.)*
-2. **MANGLER, WIPE, VOICE and VIDEO EFFECT DESIGN** made real, each opening the machine's own first: the mangles, the
-   wipe ROM's families, the voices, and the VSE-88's effects. WIPE and VIDEO EFFECT DESIGN run on the microcode's pixel
-   primitives, which gives a VSE-88 USER generator, a USER effect and a USER wipe.
-   *Built (43.20): the pixel microcode in the chip and the core, VIDEO EFFECT DESIGN (CYCLE, MUNCHING SQUARES, MIRROR,
-   FLIP, KALEIDOSCOPE) and WIPE DESIGN (every ROM family), USER sources, effects and wipes on VID. MANGLER DESIGN
-   (spec 49): a note microcode in the engine and the core, USER mangles, EUCLID, ACID, OCTAVE, VELOCITY, THIN, HUMANIZE
-   and SCALE opened as designs. VOICE DESIGN (spec 49): a DSP-88 patch run over a cycle and printed into a wavetable
-   set a TABLE operator plays; the OSC's waves opened as designs. Done; the per-voice USER oscillator is item 4's.*
-3. **THE LIBRARY of themes and drum patterns**: the factory's themes (three a genre) and its 404 drum patterns,
-   browsed by genre, kind and feel, auditioned, and picked into a genre or a track's pattern. Your own patterns are
-   saved into it too. GENRE DESIGN draws on it. A theme grows past one bar. A genre's colour, trim and tone are shown.
-   *(2026-12-11, spec 50: the first part. The 307 different drum patterns (not 404: that many genres share them) and
-   the 1548 themes, a kind of preset; LOAD puts one in the track's pattern, a theme in the song's key and scale; a
-   search by genre, by feel and tempo, HEAR IT, yours kept into it, a pick's colour, trim and tone shown, and GENRE
-   DESIGN's FROM THE LIBRARY; a theme of two bars, played in turn by the band. Done.)*
-4. **THE BLOCKS**: every node kind with its page in the manual and a sound to hear it by. Blocks you make (a group of
-   nodes saved as one, with its own inputs, outputs and knobs) can be used in any design. Then VOICE DESIGN and the
-   **USER oscillator** (per voice, the harder one) are built from them.
-   *(2026-12-11, spec 51: the first part. THE BLOCKS, a chapter of the manual read from the three microcodes' tables,
-   a page a node kind; a sound block's HEAR, its own small patch round a test sound made on the screen.)*
-   *(2026-12-11, spec 51: the second part. Your blocks: a sound design kept as one node, BLOCK, four knobs standing for
-   the insert knobs inside; opened in place before compiling, sounding exactly as the design. Next: VOICE DESIGN and the
-   USER oscillator from them.)*
-   *(2026-12-11, spec 52: the USER oscillator. LIVE, a TABLE operator playing its set's voice design per voice as the
-   note sounds: a filter's state and NOISE carried cycle to cycle, SHAPE moving smoothly. Item 4 done.)*
-5. **SPL, the Stellate Programming Language, v1** (Paul, 2026-12-11: "a little scripting language that gives total
-   access to the engine, video, etc. ... It should define not just outputs but the entire application state. There'd
-   be an editor in utils"). A line language over the core's commands, not over the song's data: each statement a
-   command by its id with its arguments (so every guard, refusal and tip holds, and each new feature is scriptable the
-   day its command exists), with variables, arithmetic, bounded loops and reads of the song (`song.tracks[2].name`).
-   A script RUN from an empty machine ends in a state: a song or a genre written as a program. A run is one undo
-   step. Its editor on DESIGN (UTILS) with RUN, the line that failed and why, and the commands to insert by name.
-   Sandboxed: no JavaScript, only commands and reads. Off the audio thread: the microcode stays the real-time layer.
-   Versioned and frozen at a release, as the microcode is. Later (not v1): handlers (`on beat`, `on note`, `on bar
-   17`) run at frame rate, and scripts kept with a song and shared.
-   Designs written in it too (Paul, 2026-12-11: "maybe we could embed that language in SPL"): an `effect`,
-   `source`, `effect` on the picture or `wipe` block of formulas (`out = in * (1 + sine(RATE) * DEPTH)`, `out = (x xor
-   y) + t`) compiled to DESIGN's graph, then to the microcode as a patch is; the graph shown on the board as if
-   patched. This is also the EXPR node Pd has and DESIGN lacks.
-   *(2026-12-11, spec 53: SPL v1, SCRIPT on DESIGN: commands, LET, REPEAT, IF, SAY, reads of the song, one undo step. Then
-   the FORMULA node (EXPR): A, B and K1..K4 with + - * / and the nodes as functions, LOWPASS(A, HZ) and the rest, compiled
-   to the nodes it spells (S88Micro.flatten), bit for bit as patched by hand. Next: a whole design as a block of
-   formulas, and the picture's.)*
-   *(2026-12-11, spec 54, Paul: "port as much of the system to it as possible ... porting gets easier and
-   accessibility gets easier". SPL 2: lists, maps, functions, FOR, WHILE, libraries (ui/spl/, euclid first), a seeded
-   random source. The order of the port: the headless scripts and three voices done; the demo songs next (EUCLID), then
-   the designs and genres, the tests' set-ups, THE CONSOLE for every surface, then the composer.)*
-   *(THE CONSOLE built, 2026-12-11: HI-RES's strip on the backtick, LO-RES's card, `tools/spl.js --repl`; spec 54 step 5.)*
-   *(THE CONSOLE as composition, 2026-12-11: a phrase as a line (os/music/phrase.js: the pattern languages' way,
-   intervals, a tracker's rows); a cursor heard where it lands, sel, hear, show, `=`, the moves (up, step, inv, rev,
-   harm ...), what next as numbered links, the little roll with the line typed as ghosts; `fugue [2-4] [develop]` from a
-   figure. Next: `osc` and `sound` as links heard as you land on them, phrases as values (`x = sel`), a line re-run
-   live while the part loops, `fugue` callable from SPL; then the demo songs in SPL.)*
+## Release review
 
-6. **THE RACKS: modular synths, EAST, WEST and the big 70s system** (Paul, 2026-12-11: "Could we build modular synths
-   of the west coast, east coast, and emu styles?" "It'd be nice if they were visual with wires"). Built on the USER
-   oscillator (a design run once a voice, its inputs the voice's pitch, gate and velocity). New block instructions
-   where a chunk of 64 cannot do it from the ones there (each a loop over the samples inside, priced): band-limited
-   saw, pulse and triangle (PolyBLEP) with hard sync and through-zero FM from an audio-rate input; the ladder filter
-   (four one-poles, tanh in the feedback, per sample); the wavefolder (Fold.cpp's, oversampled); the low-pass gate
-   (a vactrol's fast attack and slow, level-dependent fall on a filter and a VCA together); function generators that
-   cycle or fire; sample and hold, slew, a quantiser to a scale, logic; drift (a slow random detune a voice). EAST: VCOs,
-   the ladder, ADSRs, a step sequencer. WEST: the complex oscillator, the folder, the low-pass gate, function
-   generators, the random source. The 70s system: the big rack's sample and hold, quantiser, sequencers and noise.
-   Seen as a rack: each module a faceplate with its jacks and knobs, the cables drooping between jacks in colours,
-   the jacks' lights showing the signal; the same graph as DESIGN's board, two views of one patch. Before them, from
-   what Pd has and DESIGN lacks: notes and gates into a design, tables (wavetables, samples), per-sample logic and an
-   EXPR node, buses between designs.
-   *(2026-12-11, Paul: a rack is an SPL program. The order: the block instructions in the engine; each module an SPL
-   function in a library (ui/spl/racks/east.spl, west.spl, big70s.spl) that adds its nodes, wires them, names its
-   knobs and returns its jacks; `patch(a.out, b.in)` a cable (design.wire); a rack a script ending in a playable patch,
-   one undo step; the rack view and DESIGN's board two drawings of the graph it built, a hand re-patch writable back as
-   a script; the console reading the cables aloud. First: `patch`, and one EAST voice from the nodes there today.)*
+Test fewer primary destinations against composition tasks. Maintain the picture engine and existing hosts. Defer new hosts, plugin distribution, large synthesis additions and library expansion until the existing instrument is coherent. Review licensing, accessibility, reliability and the [issue register](ISSUES.md) before publishing.
 
-### 1b. THE STUDIOS: the research cards [Paul, 2026-12-11]
-
-Paul (2026-12-11): the STELLATE 88, in its fiction, taken up in 1990 by music research studios to simulate the
-classic tape and electronic studios ("granular oscillators and tape simulators and so forth"; "you could make whole
-studios that way! Plan on that"). Each studio is a card of tools, most of them built in DESIGN's microcode (so each is
-also a design anyone can open), with a manual chapter on the techniques and their history. The real studios and people
-are the inspiration and the manual's history, never named as having adopted the machine, and no piece is recreated.
-
-1. **THE TAPE STUDIO** (after the Paris school of musique concrete): a varispeed keyboard that plays a recording
-   transposed by speed (as the phonogene); a tape loop with several playback heads (as the morphophone); reverse; the
-   splice on the AUDIO track (cuts and joins, the splice's angle a crossfade); generation loss, wow and flutter
-   (from VINYL's and TAPE DELAY's code).
-2. **THE OSCILLATOR STUDIO** (after the radio workshops of London and Milan): a bank of nine sine, square and noise
-   oscillators tuned by hand; the wobbulator (a swept oscillator); ring modulators; an octave filter bank; the echo
-   chamber and the plate.
-3. **THE GRANULAR OSCILLATOR**: grains from a recording or a cube (size, density, position, spray, pitch), the first
-   USER oscillator or a native one (granular synthesis ran in real time by 1986).
-
-4. **THE GM CARD** (Paul, 2026-12-11: "include all the fluid synth instruments"): the FluidR3 General MIDI set (MIT
-   licence, its notice kept with the card) as a ROM card of cubes, the 128 programs and the drum kit, each made a
-   wave cube across key and velocity by the SoundFont import and RESAMPLE TO CUBE (not single cycles: the attacks are
-   kept). In the fiction a 1991 card, the year General MIDI came. About 140 MB whole: resampled to the machine's rates,
-   compressed, and fetched an instrument at a time when a song uses it. Each sample's source checked first.
-
-### 1c. SYNTHESIS: the kinds still missing [Paul, 2026-12-11: "Yes all of those. Anything from the synclavier"]
-
-The machine has subtractive (the band-limited library, SUPERSAW), FM (operators with feedback, the FM cube),
-wavetable (TABLE, the cubes), phase distortion (PD), Karplus-Strong (PLUCK), samples, drums, the singer's tract and
-a fixed ADDITIVE wave. Still to come, most as microcode designs once DESIGN 1.4 brings tables, notes into a design
-and the USER oscillator; physical models, resynthesis and spectral need a native block first:
-
-1. **Granular** (with the studios, 1b.3).
-2. **Physical models past the pluck**: waveguide wind and bowed strings; a modal bank of resonators for bells, bars
-   and mallets.
-3. **Additive in full, and resynthesis**: partials each with its own envelope; a sample analysed into partials,
-   resynthesised and morphed.
-4. **Spectral**: a phase vocoder (freeze, stretch, blur), on an FFT stage of its own block size.
-5. **Vector synthesis and wave sequencing**: four sources mixed by a joystick; a chain of waves in time.
-6. **Linear arithmetic**: a sampled attack joined to a synthesised sustain (1987, in the fiction's years).
-7. **Waveshaping**: Chebyshev polynomials and drawn transfer curves, past FOLD.
-8. **FOF and VOSIM**: the research studios' formant methods, a second singer engine beside the tract.
-9. **LPC**: speech by linear prediction, for WORDS.
-10. **Scanned synthesis and chaotic oscillators**: a slowly moving string read as a wave; Lorenz and logistic maps.
-11. **After the late-1970s and 1980s additive-FM workstations** (described by technique, never by name or look; Paul,
-    2026-12-11: "even though most of our stuff is weird it's pretty simple"), kept small:
-    - *Chorus by ratio*: one setting on OSC and FM: the voice doubled at a ratio (1.005 thickens; 2.01 or 3.17 rings
-      like a bell).
-    - *Release velocity and pressure*: two more modulation sources.
-    - *FRAMES*: timbre frames as a cube's motion, not an engine: the cube's position driven by an envelope through its
-      frames. Resynthesis into frames is RESAMPLE TO CUBE with a harmonic analysis.
-    - Not made: partial timbres (four layers a voice with their own envelopes are what the operators already are).
-      Sampling to disk and recording direct to disk the machine has (SAMPLE, the AUDIO track).
-    - *Parked: NOTATION*, made only if a score will be read or taught from. If it is, a 1988 printout, not an
-      engraver: read-only, one pattern; a staff a track, drums on a percussion staff; bars of one width, the notes on
-      the pattern's 1/16 grid; quarters, eighths and sixteenths (beamed by the beat), ties for the rest, no tuplets;
-      the key from the genre's chords; noteheads and flags in the ROM font's pixels; PRINT saves a PNG.
-
-### 2. VSE-88: the picture programs [ROADMAP-DONE "three picture programs"; spec 43.18, 43.19]
-
-Each program makes a source for a channel, layered and blended in the mixer like any other, and read by the channel's
-notes. What it makes is counted against the VSE-88's memory.
-
-1. **PAINT's photos**: an image imported and quantised to the palette with a dither, then retouched (brightness and
-   contrast, posterise, the palette remapped, crop and scale). This is the last part of PAINT.
-2. **MOTION, a vector animation program**: shapes (lines, polygons, ellipses, text, a PAINT picture as a sprite) on a
-   stage; keyframes on a timeline in bars and beats; tweens (linear, the eases, the lanes' shapes); a shape moved along
-   a drawn path, turning to follow it if asked. Notes can drive it: a key waits for a note, a velocity scales a move,
-   a pitch picks a position.
-3. **SOLID, a low-poly 3D program**: the primitives, a lathe, an extruded letter and Newell's teapot; flat and Gouraud
-   shading in the palette, wireframe, a light or two and a camera; keys and tweens as MOTION has them. The mid-1980s TV
-   look only, with no existing character or show reproduced.
-
-The three share one stage and timeline (MOTION's), one way of reading notes, and the chip's budget (pixels and
-polygons priced against the frame). Each is a page of VID on HI-RES, with LO-RES rows for parity.
-
-### 3. The singer [ROADMAP-DONE 14's "Voices you design ...", items 4 and 5]
-
-1. **THE CUBE as a tab beside THE THROAT** (THROAT | CUBE | SQUARE): the vowel cube drawn in the retro style with its
-   three axes named, and where the singer is in it, moving as it sings.
-2. **THE THROAT fits its panel**: today it runs off the top and leaves the rest of the box mostly empty. Scale and
-   centre the tract to fill the box, with its labels inside.
-3. **Another singer's cube**: a second recorded cube, so a voice can choose its recorded vowels (needs a recording;
-   VocalSet has more singers).
-
-### 4. VSE-88 leftovers [ROADMAP-DONE "After that: the VSE-88", the cable channel, font cartridges, text]
-
-1. **Karaoke's live line and score**: the microphone and a pitch tracker against the singer's notes.
-2. **RENDER KARAOKE**: a video file out, through WebCodecs.
-3. **Text on a cue**: a cue sets a WORDS channel's text, so titles change bar by bar without a track of words (a cue
-   can only CUT or WIPE today).
-4. **Ad clips** for BLOCKS and the cable channel (the ads are stills today).
-5. **A disk of faces** beside TYPE CARTRIDGE 1.
-6. **BLOCKS' pager**: with exactly 6, 12 or 18 boxes, the last page holds only the tile that adds a box, and the pager
-   can't show it.
-7. **The new RIVER**, rewritten to tour the whole machine, with its karaoke video (Paul to judge; see ROADMAP-DONE).
-
-### 5. Sounds [ROADMAP-DONE 2b.5]
-
-- **Real dynamics for the other cubes** and more velocity-layered instruments. These need more recordings (VCSL's
-  percussion was skipped for now).
-
-### 6. The engine and the native app
-
-- **Native input**: STELLATE88_Native has no audio input (SDL's playback alone), so the AUDIO track can't record there.
-
-### 7. Code quality [ROADMAP-DONE 6]
-
-1. **Needs and effects as data, continued**: name the next shared needs as they turn up, declare `writes` for the
-   commands that return ops, and draw the command graph (tests/ui/commands.dot) from the declarations.
-2. **LO-RES under the strict checker**, as the rest of the screen is (its loose baseline goes).
-3. **The honest `any`s** tightened where the schema could fill them (Song's progs, fx, tables, mix; Morph.from as a
-   point).
-
-### 8. The manual [ROADMAP-DONE 11]
-
-- A picture of each page beside its chapter.
-- A page for the doomed effects (PING-PONG II, MAIL ECHO, WIDER, SPONSOR DUCK, LAUGH TRACK, VHS, AUTO-TALENT, SHOEBOX).
-
-## Waiting on Paul
-
-To look at, hear or decide. The work around each one goes ahead meanwhile.
-
-- **To look at**: the broadcast workstation look (the type ROM, the looks, GRID, SWOOP, GLOBE, FLARE, LASER, the 372
-  wipes) [ROADMAP-DONE "VSE-88: the 1988 broadcast workstation look"]; the manual's chapters (drafted from the code).
-- **To hear**: the new voices (SCREAMER to AUTOTUNE), and any voice's CUBE REG; the choirs' drift on held notes.
-- **To decide**:
-  - The SSE4.1 floor for x86-64 builds (S88_SSE41, on: a 2008 Intel or 2011 AMD at the least).
-  - HUBBARD LEAD's name (a real composer's).
-  - The accessible surface's open questions: sound on focus by default, and a musician to show it to.
-  - The new RIVER and its karaoke video.
-
-## At release
-
-- `tools/check.sh full` run before the first proper release (tagged v0.x).
-- **The microcode locked**: the instruction set frozen and versioned, so a song plays the same forever.
-- The licence checked again (GPLv3 for our code; the plugins, built with JUCE, carry AGPLv3's terms too).
-
-## Parked: other front ends [ROADMAP-DONE 8, and the very end's 3 and 9]
-
-- **Layers and surfaces** (spec 48): LO-RES's 54 copied choices moved into their commands, the palette into the core,
-  the file pickers into the host, then each page's layout as data.
-- **Languages** (Mozilla's Fluent) and **right to left**.
-- **LO-RES**: pages that use the extra height when upright (PLAY's TONE leaves it empty); LO-RES's own DESIGN.
-- **An accessible STELLATE 88**: its own surface, browser first, as planned in docs/ACCESSIBLE.md.
-- **Modern skins**: flat, light and dark, chosen in SETUP, on section 8's layers.
-
-## STELLATE, the home of all of it [Paul, 2026-12-11]
-
-"I also added a new repo. That's the future. It runs at stellate.app." The repository is aboard-io/stellate.
-
-- **Its releases**: STELLATE 1.0, the star map (branch `legacy` at 63edebaf, the archive at /old/, reached as an
-  easter egg), and STELLATE 2.0, the music box (`main` at 19bb23a, service worker v342), each a tagged release. Tags
-  and releases cannot be made from a cloud session: they wait on Paul, or a session that may.
-- **This branch is the new STELLATE**: pushed to aboard-io/stellate as `daw` (from the working branch, 2026-12-11), to
-  become its `main` when Paul says.
-- **EmuVST's `main`** (the C64 plugin this repository began as) is aboard-io/stellate's branch `emuvst`: a plugin to be
-  released through stellate in time.
-- **stellate.app, in time**: the DAW in the browser; the desktop and mobile apps to download, signed; a plugin
-  installer that installs several plugins at once, and each plugin on its own; the documentation and guidance (the
-  manual, the courses); a link to the Discord.
-
-## Deferred [ROADMAP-DONE 12, 13]
-
-- **Open source and stellate.app**: STELLATE 88 as a branch of the Stellate project with tagged releases, the C64
-  plugin (EmuVST) in a repository of its own, README, LICENSE, CONTRIBUTING, the site on Cloudflare. Approved for when
-  its turn comes.
-- **A family of plugins and a downloader**: STELLATE 88, ISD-88, DSP-88, MXA-88, VOICE and the SEQUENCER as separate
-  targets from one tree; Stellate Update, unsigned; macOS and Windows first, then Linux, then iOS and Android as LO-RES.
-
-## Last [ROADMAP-DONE "Last", 10 and 10b]
-
-1. **A visual pass**: every effect gets a playful picture that moves with its intensity (VINYL spinning, TAPE's reels,
-   DELAY's repeats bouncing away); amounts become sliders or knobs, and choices become pictures.
-2. **Icons, by hand**: a study of small-icon principles (docs/ICONS.md), an icon editor whose hand-drawn overrides win
-   over the code-drawn icons, and the app's own icons in every platform's format.
-
-## After that: plugins people make and share [ROADMAP-DONE "After Last"]
-
-A plugin travels as a PNG and is data or our own verified microcode, never arbitrary code: a fixed cycle budget, a
-verifier at load, the engine owning the output, the file treated as hostile until checked, and shown before it runs.
+[Principles](VISION.md) · [Engineering map](ARCHITECTURE.md) · [Previous plans](archive/2026-12-12/) · [Earlier work](ROADMAP-DONE.md)

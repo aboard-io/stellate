@@ -1,0 +1,84 @@
+# MANGLES: a mangle built as a MANGLER design (docs/STELLATE88.md 49 and 55), by the design commands, as if patched by
+# hand on DESIGN. The design is compiled to the note microcode the engine runs: nothing here plays a note.
+# A library: functions only (use "mangles"). A script builds one with mangle_new, then mangle_knob, mangle_node,
+# mangle_set and mangle_wire; `design.use` puts the design in front on the pattern in front. A `mangle NAME ... end`
+# block of formulas is built by mangle_build.
+
+# a new design, bare: only its end, called "out" (OUT, or MAKE for one that makes notes), with what it is in a line
+def mangle_new(name, makes, about)
+  design.tool value=3
+  if makes
+    design.new factory=1
+  else
+    design.new factory=0
+  end
+  for n in song.micro[len(song.micro) - 1].graph.nodes
+    if n.type != "OUT" and n.type != "MAKE"
+      design.removeNode id=n.id
+    end
+  end
+  design.rename value=name about=about
+end
+
+# knob K (1 to 4): its name, and where it starts (0 to 127)
+def mangle_knob(k, name, start)
+  design.knob k=k - 1 value=name start=start
+end
+
+# a node of a kind (ADD, PICK, DICE ...: THE BLOCKS, NOTES) by its own name, at its place on the board
+def mangle_node(id, kind, x, y)
+  if kind == "OUT" or kind == "MAKE"
+    design.move id="out" x=x y=y
+  else
+    design.add type=kind id=id x=x y=y
+  end
+end
+
+# a node's setting: what an input is where no cable goes in ("a", "b", "if"), a NUMBER's "v", a SETTING's "k" (0 to 3)
+def mangle_set(id, name, value)
+  design.param id=id name=name value=value
+end
+
+# the place of an input by its name on a node of a kind
+def mangle_socket(kind, input)
+  if kind == "OUT" or kind == "MAKE"
+    return index(["note", "vel", "shift", "len", "copies"], input)
+  end
+  if kind == "PICK"
+    return index(["if", "a", "b"], input)
+  end
+  return index(["a", "b"], input)
+end
+
+# a cable from a node into an input of another: "a", "b", "if"; into "out": "note", "vel", "shift", "len", "copies"
+def mangle_wire(from, to, input)
+  let kind = ""
+  for n in song.micro[len(song.micro) - 1].graph.nodes
+    if n.id == to
+      kind = n.type
+    end
+  end
+  design.wire from=from out=0 to=to in=mangle_socket(kind, input)
+end
+
+# a whole design at once: g.makes, g.about, g.knobs and g.starts (four each), g.nodes ([id, type, x, y, {settings}])
+# and g.wires ([from, to, input]); g.spl, the block as written, what the design shows as its SPL. What a `mangle` block is
+# compiled to (ui/os/core/spl-mangle.js)
+def mangle_build(name, g)
+  mangle_new(name, g.makes, g.about)
+  for k in g.knobs as i
+    mangle_knob(i + 1, k, g.starts[i])
+  end
+  for n in g.nodes
+    mangle_node(n[0], n[1], n[2], n[3])
+    for k in keys(n[4])
+      mangle_set(n[0], k, n[4][k])
+    end
+  end
+  for w in g.wires
+    mangle_wire(w[0], w[1], w[2])
+  end
+  if has(g, "spl")
+    design.source value=g.spl
+  end
+end

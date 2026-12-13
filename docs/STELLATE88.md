@@ -5220,8 +5220,10 @@ track's move, LEVEL, and the chip running on NOTES while the song plays.
 
 ### 43.9 The wipe pattern generator (2026-12-08, as built)
 
-The 32 ramps of 43.8 became the first family of a pattern generator, as a 1988 switcher's was: patterns made by rule
-(counters and comparators, not a ROM), so there can be hundreds. `src/vse88/Wipes.cpp` gives 372 in 17 families:
+The 32 ramps of 43.8 became the first family of a pattern generator. The [SPL source files](../ui/spl/wipes)
+define every shape, its variations and the names in the chooser. The catalog compiler stores each graph once
+in `src/vse88/WipeRom.inc`, with one set of constants per tile. `Wipes.cpp` loads those graphs in saved cue
+order. The VSE-88 draws 372 shapes in 17 families.
 CLASSIC (the 32), LINEAR (16 angles), BAR (a bar out from a line, 8 angles), SHAPE (18 shapes: CIRCLE, ELLIPSE,
 SQUARE, RECT, DIAMOND, PLUS, X, HEART, four stars, TRIANGLE, PENTAGON, HEXAGON, OCTAGON, CLOVER, CLOUD; each from the
 middle or a corner), CLOCK (1 to 8 hands, both ways), BLINDS (8 counts by 8 angles), CHECKER (6 sizes, square or on
@@ -5600,6 +5602,20 @@ of it after it, - FRAME, CLEAR in the background colour), the tools, the brushes
 BG with their numbers and 12-bit values, then all 256, 32 a row: a press picks the colour, the other button the
 background), then a panel at a time (the panels other files add). A press with the other button on the picture draws in
 the background colour. HELP has a chapter of its own (`ui/manual/paint.json`), opened from the view.
+
+**Palette and playback.** Each channel has 256 entries of 12-bit RGB. The mixer widens colours to 15-bit RGB
+before blending. Two ADD channels can display all 4,096 source colours together (see `paletteMix` in the chip tests).
+A clip shares one palette across its frames. LOOP stores 0 (FREE) or 1–16 beats per cycle on the clip. In TIME mode
+the chip uses the song position in 1/256 of a sixteenth note to select a frame within the loop. A ping-pong cycle
+includes both directions. Seeking selects the same frame in either direction. FREE follows the video clock.
+NOTES and PITCH retain their own frame selection.
+
+**Drawing and animation.** Click a thumbnail to edit a frame. ONION shows the preceding frame in blue and the
+following one in pink. Drag in the overview to pan at 2× or 4×. In Paint, V toggles the tools, X exchanges the
+drawing and background colours, and [ and ] step through frames. B picks up a brush. Set FRAMES before dragging
+to capture several poses starting at the current frame. DRAW stamps them forward, in reverse or bouncing, with
+spacing in picture pixels. A cut across frames undoes in one step. The brush lives in the session. The song stores
+the painted frames, palette and loop timing.
 
 **A tool is a pure function.** `A.paint.tool({ key, name, icon, tip, order, kind, apply(bm, pts, o) })`: `bm` the
 frame's pixels (a copy), `pts` the pointer's points in picture pixels, `o` the colour (bg with the other button), the
@@ -6138,6 +6154,22 @@ sign). The instructions, in the chip's order (`src/vse88/Pix.h`, held to `ui/os/
   HASH: a's and b's mixed, 0..255. LT: 1 if a < b. SEL: a if R[imm], else b.
 - READ: the colour index at (a, b) of the frame the channel's source drew (0 off the picture). An effect's alone.
 - WIPE: the ramp of ROM wipe imm at this pixel, 0..255.
+- BOX2 reads a 2 × 2 square starting at (a, b). It packs the four indices in reading order from the low byte up.
+  Offscreen reads return index 0. Only the last instruction of an effect may use BOX2 and it must write R0.
+- ROLL takes draw 1 through 8 in imm. Start from the channel seed (1 if zero), apply xorshift32 with
+  shifts 13, 17 and 5 that many times, then reduce the unsigned result modulo a. For a ≤ 0 return zero.
+  Repeating a draw leaves the seed alone. Wipes cannot read the channel seed.
+- AVG returns (a + b) / 2 rounded toward zero. The intermediate sum uses 64 bits.
+- HASHLOW returns the low byte of the same hash used by HASH.
+- FIT ends a wipe in R0. It maps the full signed range of the input over the screen to 0 through 255.
+  A flat map returns zero. The chip measures bounds once per program and picture size.
+- HASHMOD reduces the unsigned hash modulo imm, a limit from 1 through 1,000,000.
+- RAMP returns zero up to the start, then interpolates to a signed rise over a span and holds.
+  The low byte of imm holds the start, the next byte the span minus one and the high 16 bits the rise.
+  The interpolation rounds towards zero.
+
+The pixel compiler writes the last producer directly into R0. Earlier instructions can use the initial
+zero in R0 for a literal zero. A bare OUT still emits a single constant.
 
 **The inputs** (IN's imm): X, Y, T (frame periods since the chip started), NOTE (the channel's last, -1 none), SPEED (64
 is 1x), W, H, SEED, and K1..K8, the channel's eight settings (0..255). A **wipe** reads X, Y, W and H alone: its ramp is
@@ -6147,16 +6179,30 @@ drawn once and cached under the program's hash (`id | 0x40000000`), never again 
 
 - **GEN** draws the channel's frame: the result & 255 is a colour index, its palette named (`pal` 0 the seed's own, as
   PLASMA's; 1..8 FIRE, ICE, ACID, MONO, SUNSET, RAINBOW, MIAMI, EARTH), turned by the note's hue as the other sources'.
+  On a source, `design.pixel black=true` sets entry zero to black after hue rotation. The graph and compiled program
+  store `black` separately from the palette number. Bit 4 of the integer palette word carries it to the chip.
+  FX and WIPE reject this bit. Keying still uses the pixel index.
 - **FX** runs after any source, over a copy of its frame (so READ sees the source's, not its own half-written pixels):
-  the result & 255 is the new index. MIRROR, FLIP and KALEIDOSCOPE, written as effects, are the CLIP source's MIRROR 1, 2
+  the result & 255 is the new index except for BOX2. For BOX2 the mixer averages expanded RGB colours.
+  With keying, index zero contributes no colour and the number of visible samples scales opacity in quarters.
+  MIRROR, FLIP and KALEIDOSCOPE, written as effects, are the CLIP source's MIRROR 1, 2
   and 3 pixel for pixel.
-- **WIPE** gives each pixel its place in the wipe, kept to 0..255; a cue's wipe -2, **ITS OWN**, runs it as the ROM's
-  wipes run theirs (edge, softness, border, reverse as the cue says). The ROM's wipes are themselves a WIPE instruction:
-  a wipe design opened from a ROM family is the ROM's wipe, pixel for pixel.
+- **WIPE** gives each pixel its place in a transition, clamped to 0 through 255. Cue number -2
+  (**ITS OWN**) uses the channel’s installed program. Edge, softness, border and reverse apply to both
+  built-in and installed programs. The WIPE node in a user graph reads the ramp of a built-in tile.
+  The catalog rejects WIPE references inside ROM graphs so a tile can never call itself.
 
-**The price:** ceil(n / 4) cycles a pixel, n the instructions (four a cycle; at least one), on top of the channel's own:
-a USER source itself costs nothing more. A 64-instruction source is 16 cycles a pixel, about a million a frame, which
-the frame's budget counts as it counts the others.
+**Scanline execution.** The chip selects the operation once per scanline. Each register write gets its own temporary slot. The chip follows X and Y through
+the inputs of each instruction, including the condition of SEL. It evaluates a constant once per frame,
+an X-only result once per column, a Y-only result once per row and a result that uses both once per pixel.
+A ROM wipe uses both coordinates. READ and BOX2 see a frozen image, so their coordinates alone determine
+how often they run. Each chip reuses one host scratch buffer of up to 65 × 384 signed words across all
+channels. This storage belongs to the interpreter and takes no space from clip memory.
+
+**Cycle budget.** Count four instructions per cycle and round up to a minimum of one cycle per covered pixel.
+Count each pixel instruction once, or four times for BOX2. All setup work combined reserves one instruction
+per pixel if any step runs per frame, column or row. Even 64 column operations fit in that allowance at 200
+rows. A USER source adds no generator charge. Mixing, master filters and other live channels still count.
 
 **What the chip refuses** (`pixVerify`, and the core's `S88Pix.verify` in the same words): no instructions or more than
 64; a register past 15; a shift past 31; an input past K8; a wipe reading anything but X, Y, W and H; READ outside an
@@ -6179,7 +6225,9 @@ listing; OPEN THE MACHINE'S opens CYCLE and MUNCHING SQUARES (sources), MIRROR, 
 of the wipe ROM's families (a wipe design whose wipe number picks one of the family's). USE puts the design on VID's
 picked channel. VID's SOURCE view picks THE DESIGN IT DRAWS, ITS EFFECT and ITS OWN WIPE, and a USER source's settings
 come up named as its design names them, the unused left out; the WIPES sheet has ITS OWN for a cue whose channel has a
-wipe design. LO-RES picks the three on its source page; the designs are made on HI-RES's DESIGN for now.
+wipe design. On both displays, SCRIPT in Wipes opens the graph for the chosen tile with its variant
+values filled in. A private preview shows the map on the cue’s channel. RUN installs the new design
+without changing which wipe a cue selects.
 
 **The tests.** `tests/vse88.cpp`: the arithmetic, the refusals, a USER source drawing X ^ Y, the price, MIRROR held to
 the CLIP source's, a ROM wipe through a USER wipe. `tests/vse88.test.mjs`: the op table against Pix.h; 300 random
@@ -6510,6 +6558,12 @@ the cartridge out), `tests/ui/disk.js` (the real chip in node: the faces, the dr
 BLOCKS and PAINT's TEXT list their faces by the cartridge's rule and are as they were, but PAINT's TEXT, which takes
 every face while the cartridge is in, now lists the disk's too.
 
+#### Timeline ruler and video time
+
+The VSE-88 master register PREVIEW_FRAME (8) supplies a source time during a stopped timeline seek. A negative value restores the live clock. The driver converts sixteenths to whole frame periods with `floor(step * 15 * fps / bpm)`. This is a tempo-based look at a generator, independent of how long it ran before the song started. A beat-synced clip still uses SONG_STEP. Motion and Solid use their scene times.
+
+The chip continues to tick and process note envelopes. The ruler sends no synthetic notes. A time-based clip counts from the start of the song. Words appear with their entrance completed. Smear and Stutter cannot reconstruct previous pictures from a single time, so the preview bypasses their reads, writes and cycle costs. Leaving the ruler restores their live histories. Play the passage to evaluate feedback, reactive levels and note triggers together.
+
 ### 43.33 MOTION: scenes drawn by the chip (2026-12-11, as built; roadmap 2.2)
 
 A scene is shapes on a stage of 320 x 200 (`ui/os/app/motion-core.js`): LINE, BOX, OVAL, POLY, TEXT and SPRITE, and
@@ -6520,8 +6574,12 @@ RISE and FALL. A key can wait for a note. A shape can follow a velocity (its siz
 its PATH) from the notes the scene is given. A scene holds 4 per song, 16 shapes, 32 keys a shape, 64 corners a
 POLY and 128 points a path.
 
-**The split.** The screen builds each shape once, as it is edited: a flat shape's outlines (the letters of TEXT
-included, from the machine's stroke font) in sixteenths of a pixel, a solid's mesh in Q12. It loads the scene into
+**The split.** The screen builds each shape when it changes. It uses sixteenths of a pixel for flat outlines
+and Q12 for solid meshes. TEXT faces 0 through 2 use strokes or polygons. The remaining faces follow the WORDS
+font table. The screen requests a coverage mask from the chip, fits it to the stage and maps four levels of
+coverage against each background index in the current palette. A missing cartridge or disk face falls back
+to Sans. The mask shares the sprite transform and needs no clip slot. Below 100% scale, the chip samples four
+points per pixel before choosing a palette index. Index zero keeps a hard edge for keying. It loads the scene into
 the chip as a list of integers. The chip does the rest every frame, at the song's place: it finds the keys either
 side, eases between them, applies waits, velocity and pitch, walks the path, places each shape and fills,
 strokes and shades it into the slot's frame. All of this is integer arithmetic. Time is in 256ths of a sixteenth,
@@ -6541,6 +6599,7 @@ nothing overflows in C++ and no product in JavaScript passes 2^53.
 | a shape's keys | a count; each t, tween, wait, x, y, z, size, turn, tip, spin, along |
 | a shape's path | a count; each x, y |
 | a flat shape | outlines: a count, each a count of corners, each x, y in sixteenths |
+| masked TEXT | −1 in place of the outline count, width, height, then 1024 ink bytes and width × height coverage bytes (0–4), packed low byte first, four per word |
 | a solid | its mesh (43.34) |
 
 Limits: 1024 notes, 512 outlines, 128 corners an outline, 2048 corners and 4096 faces a mesh, 8 corners a face,
@@ -7495,11 +7554,15 @@ genre; LO-RES GENRES by touch), the lints on every view.
   byte for byte.
 - **CODE** (`g.code`, `design.genre.code`, `design.genre.codeExample`): SPL in the SPL editor's colours. Before a song
   is built, `A.genreRules(g, seed)` runs it in a session of its own, seeded by the seed, with no commands, and calls
-  the hooks it defines: `sections(form)` (the sections in order: roles, or `{role, bars, use}`), `variation(part,
-  section, bar, now)` (the variation a part plays in a bar; `now` the usual pick) and `bar(part, section, bar, steps)`
-  (a bar's steps changed, or `none`). The result (`BandRules`: `secs`, `pick`, `text`) goes to `band.build(song, {rules})`
-  and to `band.formOf`, so the preview and COMPOSE match. An error shows on its line and the song is built without the
-  rules. Script word `rulescode(text)`.
+  the hooks it defines. `players()` names extra musicians and their roles, themes and sounds. Compose previews
+  this list at the selected seed. `sections(form)` returns roles or records with `role`, `bars`, `use`, `parts` and
+  `roots`. Repeated part names link to the first sounding pattern for that musician. REST leaves a musician out.
+  A nonzero entry in `roots` replaces one bar with a chord on that scale degree (1–7). Zero or an omitted entry
+  keeps the genre’s choice. The progression retains the original home chord so linked patterns with chord following
+  respond even when the first chord changes. See [River Form](RIVER.md).
+  `variation(part, section, bar, now)` picks a variation. `bar(part, section, bar, steps)` rewrites the steps or
+  returns `none`. Both the form preview and the build take the resulting rules. A rule error stops the new song
+  before the current piece is replaced. The script word is `rulescode(text)`.
 - **The preview is the song**: `band.formOf` now deepens an own genre as the build does, so SONG's tempo and bars match
   the built song for genres whose FORM is a plan of the style's. `deepen` used to overwrite an own genre's themes and
   settings from the factory's depth; it now adds only the form and the feel to one.
@@ -7526,7 +7589,7 @@ chapter, DELETE asking first; the lints at every stage), and the walk.
 **49.1 THE RACKS, finished: the modules made of the blocks, the key in a voice, microcode version 2** (2026-12-11,
 roadmap 1.6).
 
-- **The modules** (`ui/spl/racks.spl`) are built from THE RACKS' blocks; each keeps its jacks and its knobs by name, so
+- **The modules** (`ui/spl/libraries/racks.spl`) are built from THE RACKS' blocks; each keeps its jacks and its knobs by name, so
   `east.spl`, `west.spl` and the RACK view read as before. VCO: a VCO at HZ 1 (the note), hard-synced by a SINE of the
   key's phase, so the operator's phase modulation and feedback still move it (its SINE jack that sine). VCO, FREE: a VCO at
   TUNE, its pitch on a DRIFT of a few cents, its PULSE the triangle driven square (EDGE). VCF: a LADDER, RES its
@@ -7569,7 +7632,7 @@ roadmap 1.6).
 A rack's knob is one node's setting (`knobs` on the node, `A.rackOf`); one value into several settings is already
 said by the design itself, a NUMBER cabled to each (through a Cx where each wants its own scale), which is how DECAY
 used to set both the decay and the release. So the design model is unchanged and old designs load and play as they
-did; what changed is the module. ENV (`ui/spl/racks.spl`) has a fourth knob, RELEASE (node `r`, in ms, through a Cx
+did; what changed is the module. ENV (`ui/spl/libraries/racks.spl`) has a fourth knob, RELEASE (node `r`, in ms, through a Cx
 of 0.001 into the held FUNC's fall), set at first to the DECAY it is made with, so EAST plays the same values as
 before until RELEASE is turned; DECAY moves the fall to SUSTAIN alone. The signature `env(r, name, attack, decay,
 sustain)` is the same, so scripts that call it run unchanged. Tests: tests/ui/racks.js (ENV 1's knobs ATTACK, DECAY,
@@ -7945,7 +8008,7 @@ tests/voice.test.mjs (the engine, through the wasm: LIVE at rest as its print, c
 within a quarter; NOISE inside new every cycle where the print repeats; a design with a line plays its print),
 tests/ui/design.js (LIVE offered for ORGAN's set, on, valid, drawn on SOUND with the lints, off; none for a ROM set).
 
-## 53. SPL, the Stellate Programming Language, v1 (2026-12-11, roadmap 5)
+## 53. SPL, the Stellate Programming Language (2026-12-11, roadmap 5)
 
 A line language over the core's commands (`ui/os/core/spl.js`, `S88Spl`): each statement a command by its id with
 name=value arguments, run as the page runs it (its guard, its refusal in plain words, its arguments checked against
@@ -7954,10 +8017,8 @@ assignment, `repeat N [as i] ... end`, `if ... else ... end`, `say`, `fail`; exp
 false, + - * / % (+ joins strings), comparisons, and, or, not, min, max, floor, round, abs, len; and reads of the song
 (`song.bpm`, `song.tracks[2].name`, `len(song.tracks)`; a read gives a copy, never the song itself, and no part named
 `__proto__`, `prototype` or `constructor`). Sandboxed: no JavaScript is reached, only the commands and the reads the
-host gives (`run(src, { song, has, check, exec, whyNot })`). Bounded: 10000 steps, 2000 commands, a REPEAT 4096 at
-most. A command that asks (a confirmation) is run confirmed, as the walk runs it: the script is the answer; one that
-prompts takes VALUE= or stops there. A run stops at the first line that fails, with its line and why. Versioned: a
-script's first line may say `spl 1`; another number is refused. SPL 1 is frozen at a release, as the microcode is.
+host gives (`run(src, { song, has, check, exec, whyNot })`). The execution limits are listed in section 54. A command that asks (a confirmation) is run confirmed, as the walk runs it: the script is the answer; one that
+prompts takes VALUE= or stops there. A run stops at the first line that fails, with its line and why. A script begins directly with its first comment or statement.
 
 The editor: SCRIPT, the seventh tool on DESIGN (HI-RES; LO-RES with DESIGN, later). The script (`U.spl.src`, typed
 as written, not in capitals: `spl.text`), RUN (`spl.run`: `A.splRun`, the run made one undo step labelled RUN by
@@ -8047,7 +8108,7 @@ each time. Measured on a one-off run (a rack, a preset, a genre, each in a fresh
 25% of the run and is now 7 to 15%; parsing as a whole, the engine's first pass over cold code, is the rest of the
 first run's cost (all 605 shipped scripts parsed in one process: the words 57 ms to 33 ms of 164 to 139 ms).
 
-## 54. SPL 2: the machine written in its own language (2026-12-11, roadmap 5)
+## 54. SPL: the machine written in its own language (2026-12-11, roadmap 5)
 
 Paul (2026-12-11): "let's definitely adjust spl as needed and port as much of the system to it as possible. The goal
 is that once we have components and algorithms and everything else working then porting gets easier and accessibility
@@ -8058,13 +8119,12 @@ band's composer). Each is then a script anyone can open, read and change; it run
 to every check the page is; a new surface (a port, the accessible one) gets all of it by running SPL, not by porting
 JavaScript.
 
-**The language, SPL 2** (`ui/os/core/spl.js`; a superset of 1: a script in 1 runs the same, and `spl 1` refuses
-what 2 adds). Values: numbers, strings, true, false, `none`, lists `[1, 2]` and maps `{name: "A", "two words": 2}`.
+**SPL** (`ui/os/core/spl.js`). Values: numbers, strings, true, false, `none`, lists `[1, 2]` and maps `{name: "A", "two words": 2}`.
 Parts: `x[i]` (from the end with -1), `x.name`, `x["name"]`, on any value; set with `xs[2] = 5`, `m.name = "A"` (the
-song is never set this way: by its commands only). `+` joins strings and lists. Statements added: `for x in xs [as i]
+song is never set this way: by its commands only). `+` joins strings and lists. Statements: `for x in xs [as i]
 ... end` (a list's items, a string's letters, a map's names), `while COND ... end`, `break`, `continue`, `def f(a, b)
 ... return x ... end` (at the top; its own names only: no globals; recursion 256 deep), a call alone on a line, and
-`use "name"`: a library's functions, `ui/spl/NAME.spl`, which holds `def` and `use` only. A line with a bracket
+`use "name"`: a library's functions, `ui/spl/libraries/NAME.spl`, which holds `def` and `use` only. A line with a bracket
 still open goes on to the lines below until it closes (a map or a call over many lines; an error is said at the
 line it began on). `fill(default, given)`: a default filled in by what is given, a map field by field (the default's
 fields in its order, then those it lacks in the order given), a list place by place (a place not given is the
@@ -8075,7 +8135,7 @@ reverse sum copy fill; seed rand randint pick (a random source the same on every
 `seed(n)`: a script makes the same song every time). A read of the song is a copy all the way down. Bounds (53.1): 50000000
 steps (5000000 a typed line), 5000 commands, a list or string of 65536, REPEAT 1048576, calls 256 deep, 32 libraries.
 
-**The libraries** (`ui/spl/*.spl`, shipped with the screen; fetched by the host's `lib`): `euclid` (the even rhythms:
+**The libraries** (`ui/spl/libraries/*.spl`, shipped with the screen; fetched by the host's `lib`): `euclid` (the even rhythms:
 `euclid`, `onsets`, `picture`; step for step the demo song's generator). Next: `theory` (scales, chords, voicings, as
 ui/model.js has them), `drums` (the grooves), `designs` (graphs as formulas).
 
@@ -8100,7 +8160,7 @@ taken out):
    commands are already a typed, refusing, undoable vocabulary (`tools/spl.js --commands` lists it), so a person, a
    screen reader and a model all drive the machine the same way.
    - **A session**: each line runs as it is typed, one undo step named by the line; names, functions and libraries
-     kept from line to line (no `spl 2` needed); a block (`def`, `for`, `if`) gathers until its `end`.
+     kept from line to line; a block (`def`, `for`, `if`) gathers until its `end`.
    - **Its words**, before SPL: `help [part]` (the commands that match, their arguments and tips), `? command args`
      (its value in words, whether it can run, and why not), `where`, `undo`, `redo`.
    - **Playing** (Paul, 2026-12-11: "they should also allow for playing things"): `play`, `stop`, `hear` (the shown
@@ -8167,10 +8227,9 @@ taken out):
 
 ### 54.1 The machine's own scripts opened by name; Tab after a word (2026-12-11, roadmap 1.5)
 
-Every script the machine ships (`ui/spl/**`) can be opened to read, change and RUN. `A.SPL_SHIPPED` (os/app/spl.js)
-lists them by kind, a folder each: SONGS, EXAMPLES, LESSONS, STUDIES, RACKS, PICTURES, MANGLES and the LIBRARIES
-(`ui/spl/NAME.spl`); the 516 genres by `ui/spl/genres/index.json`. `tests/ui/console.js` holds the lists to the
-folders. A name is KIND/FILE or the file alone (the first kind that has it, a genre last): `spl.open name="fugue"`
+The [SPL collection](../ui/spl/README.md) is plain text. Run `npm run spl:index` to rebuild the picker, Notes tools and lesson lists from the source files. The generated catalog loads before the script editor. Genres and presets have their own indexes and builders.
+
+A name is KIND/FILE or the file alone (the first kind that has it, a genre last): `spl.open name="fugue"`
 puts `songs/fugue.spl` in SCRIPT (`U.spl.src`, its path in `U.spl.name`, shown beside the buttons). On DESIGN's SCRIPT,
 OPEN (`spl.openMenu`) is the list, a kind a heading (the genres not: GENRE DESIGN's SCRIPT and `open` reach them).
 
@@ -8209,7 +8268,7 @@ the learner's.
 
 ### 54.3 A course is an SPL script
 
-`ui/spl/courses/NAME.spl`, using the library `course` (`ui/spl/course.spl`). Its marker lines: `course("TITLE")`,
+`ui/spl/courses/NAME.spl`, using the library `course` (`ui/spl/libraries/course.spl`). Its marker lines: `course("TITLE")`,
 `voices(cantus, line, excantus, exline)` (the four tracks), then per phase `phase("TITLE")`, `card("...")` (one or
 more), `example(SPECIES)` or `mistake(SPECIES)` and the lines writing it, `task("...")` and the lines setting it up,
 `answer()` and the lines of a model answer, `check(SPECIES)` (1 to 5, or a named rule set: `consonance`). Notes are
@@ -8233,8 +8292,8 @@ to read, its buttons a finger wide in two rows. HELP: THE MACHINE, COURSES, and 
 
 `ui/os/music/counterpoint.js`, pure: `check({ cf, cp, species, key, scale })` returns `{ ok, marks, verts, above }`,
 each mark `{ at, voice, rule, text, unit }` (the step, which voice, the rule's name, a sentence, the cantus note it
-falls on). Each line is read legato (a note lasts until the next). The rules, as the species of the old teaching
-books give them: every vertical on a strong beat consonant; on weak beats a dissonance only as a passing or neighbour
+falls on). The checker reads written durations. Gaps after entry, overlaps and short final notes are marked.
+See [Two voices after Fux](COUNTERPOINT.md) for the course rules. In brief, every vertical on a strong beat consonant; on weak beats a dissonance only as a passing or neighbour
 note (in third species also the cambiata), in fourth species only as a suspension resolving down by step; no
 parallel fifths, octaves or unisons (in second species not on beat after beat either); no hidden fifth or octave,
 reached by similar motion (first species); no unison but at the ends; begin on a perfect consonance, end on the
@@ -8263,7 +8322,7 @@ console's aliases, the boot): the browser's storage, or the run's own where ther
 goes (a phase run, a check that holds, SKIP, NEW CANTUS, STOP, FINISH). `course.open` still begins at the first phase;
 when there is further to go back to, the card offers **RESUME AT N** (`course.resume name=`): the first phase taken
 back and phase N run with what comes before the first phase, one undo step; BACK from there runs the phase before
-afresh. A course finished and begun again is a new go. `course.forget name=` (FORGET PROGRESS, asked first) starts it
+afresh. Starting a finished course again resets progress. Counterpoint keeps the written Line per phase and cantus until FORGET. `course.forget name=` (FORGET PROGRESS, asked first) starts it
 over. The console's `course` lists each course with where it was left and how many passed and skipped, RESUME as a
 link (`course resume`, `course forget`); LO-RES's COURSES card the same, with RESUME AT and FORGET PROGRESS. NEXT is
 still held back until this visit's check holds: what was passed before is shown on the card (`(PASSED)`), not taken
@@ -8323,7 +8382,7 @@ slides, the track's mode, the song's swing: more than the runner's notes carry) 
 S88Counterpoint does; its marks say where (`CHORD 3:`, `BAR 2:`) in their own words, and may name their note (`n`), so
 that where two notes sound at once on a track the frame goes round the right one. SHOW figures what the checker
 gives: a chord's name over each chord (`I6`, `V65`), a bass note's place in its chord (1, 3, 5, 7; `>` a note leading
-in). The courses write their parts with the library `writing` (`ui/spl/writing.spl`): `chorale(lo, hi, "c3,e4,g4,c5
+in). The courses write their parts with the library `writing` (`ui/spl/libraries/writing.spl`): `chorale(lo, hi, "c3,e4,g4,c5
 ...", unit)` (four voices on two tracks), `changes(t, "dm7 g7 cmaj7")` (a chord a bar on a track, and the song's first
 chord sequence), `bassline(t, "c2 c3^ c2!", unit)` (`!` an accent, `^` a slide), `groove(t, {K: "x...", S: "....X..g"})`
 (a line a pad: X loud, x a hit, s soft, g a ghost, l soft and late, r a roll). `course` at THE CONSOLE and COURSES on
@@ -8390,7 +8449,7 @@ MANGLER design's graph (49) and that to the note microcode the engine already ru
 **Two ways to write one**, both ending in the same thing, a design in `song.micro` that `design.use` plays on the
 pattern as a USER mangle:
 
-- **Patched**, with the `mangles` library (`ui/spl/mangles.spl`): `mangle_new(name, makes, about)` (a bare design:
+- **Patched**, with the `mangles` library (`ui/spl/libraries/mangles.spl`): `mangle_new(name, makes, about)` (a bare design:
   only its end, `out`), `mangle_knob(k, name, start)`, `mangle_node(id, kind, x, y)`, `mangle_set(id, name, value)`,
   `mangle_wire(from, to, input)`. Each is one or two design commands, so the board shows what a hand would have
   patched. For them `design.add` takes a node's own name (`id`), `design.rename` what the design is (`about`), and
@@ -8483,7 +8542,7 @@ A studio is a card of tools; a tool is an ordinary MUSIC EFFECT design (49), so 
 change it. The cards are a table, `A.STUDIOS` in `ui/os/app/studios.js`: THE TAPE STUDIO (TAPE LOOP, WOW AND FLUTTER,
 GENERATION LOSS), THE OSCILLATOR STUDIO (OSCILLATOR BANK, WOBBULATOR, RING MODULATOR, OCTAVE FILTERS, ECHO CHAMBER,
 PLATE) and THE GRANULAR OSCILLATOR (GRAIN CLOUD). Each card also lists pieces: SPL scripts in `ui/spl/studios/` that
-build a short study from `song.init`, on the library `ui/spl/studios.spl` (`tool`, `recording`, `backwards`, `score`,
+build a short study from `song.init`, on the library `ui/spl/libraries/studios.spl` (`tool`, `recording`, `backwards`, `score`,
 `sweep`, `stage`).
 
 - **Two node kinds** carry the tape tools, both compiled to instructions the DSP-88 already had, so the engine's
@@ -8553,7 +8612,7 @@ the SAMPLE page's choice): an AUDIO or drum track is made POLY first; operator A
 held, its release long), B to D are switched off, the filter opened. THE TAPE STUDIO's VARISPEED is a SAMPLE operator
 following the keys (an octave down is half the speed and twice as long: what the library's `recording()` did, now a
 pick); THE GRANULAR OSCILLATOR's GRAINS is 56.2's model. They are on THE STUDIOS menu on DESIGN (hint KEYS), as a
-button each on LO-RES's STUDIOS card, and in a script as `keyboard(t, name, group)` (ui/spl/studios.spl, beside
+button each on LO-RES's STUDIOS card, and in a script as `keyboard(t, name, group)` (ui/spl/libraries/studios.spl, beside
 `glide(dst, a, b)`, a lane from A to B). Tests: tests/ui/studios.js, tests/studios.test.mjs.
 
 ### 56.4 The OSCILLATOR BANK's squares, band-limited (2026-12-11, roadmap 1b.2)
@@ -9241,7 +9300,7 @@ WAVE through the other, with the old console's curves (95.88 / (8128 / x + 100) 
 then a high-pass at 20 Hz. Loud chords squeeze; the triangle ducks under the noise.
 
 **SPL.** `chip.set {mac, v, loop, rel, mode}` writes a table from a script (a builtin like every command). The
-preset words (ui/spl/presets.spl) are `macro(values, loop, rel)` and `chip_of({...})`, which fills a chip's defaults.
+preset words (ui/spl/libraries/presets.spl) are `macro(values, loop, rel)` and `chip_of({...})`, which fills a chip's defaults.
 The factory has 15 CHIP patches (ui/spl/presets/patches/chip.spl) and CHIP VOICE KIT (kits/chip.spl).
 
 **The screens.** SOUND's CHIP opens the CHIP page (HI-RES): the five tables as bars drawn by dragging, a table's
@@ -9565,7 +9624,7 @@ A file's bank, its performances and what was kept go to the bank page (70.3); `S
 ### 70.4 Presets
 
 32 FM6 and 16 FM4 voices, all written here (`ui/spl/presets/patches/six-op.spl`, `four-op.spl`, the library
-`ui/spl/fm.spl`); none from a factory bank.
+`ui/spl/libraries/fm.spl`); none from a factory bank.
 
 ### 70.5 How close
 
@@ -9653,7 +9712,7 @@ ASYM's even harmonics; each finite under every setting, dry until made, the NATI
 
 ## 72. Microcode version 4: SAMPLE regions, sixteen knobs, larger programs (2026-12-12)
 
-Plan steps 1k and 1m (docs/PLAN-MICROCODE-SPL.md). The DSP-88 runs its programs a chunk (64 samples) at a time, so
+Plan steps 1k and 1m (docs/archive/2026-12-12/PLAN-MICROCODE-SPL.md). The DSP-88 runs its programs a chunk (64 samples) at a time, so
 before this section a loop in a program was always at least a chunk late, and a filter or string could only be a
 NATIVE block. A region runs a stretch of program one sample at a time, so its loops are one sample long.
 
@@ -9714,7 +9773,7 @@ NATIVE on a loop refused; KNOB 16), tests/ui/design.js (the OWN list).
 
 ## 73. Microcode: knobs 5 to 16 moved, nodes for the newer instructions, the library a sample at a time (2026-12-12)
 
-Plan steps 1o (in part) and the gaps spec 72 left (docs/GAPS.md, Microcode and Library ports).
+Plan steps 1o (in part) and the gaps spec 72 left (docs/archive/2026-12-12/GAPS.md, Microcode and Library ports).
 
 **Routes and lanes reach knobs 5 to 16.** Each insert slot gains twelve destinations, INSERT n P5 .. INSERT n P16
 (group INSERTS, need `USER`), appended after TRACK DISTANCE in the engine (Dests.cpp) and in M.DESTS (model.js), so
@@ -9824,7 +9883,7 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   KFLOOR), a tap and a write through a block register (BK, DTAP, DWRITE), the states written back at the end through a
   copy where one takes another's old value, the outputs into B2 and B3 (BK) and after the region into B0 and B1. A knob
   past four is P5..P16 (K128 on). Checked by the verifier; one too big says so (`IT DOES NOT FIT THE DSP-88`).
-- **In the song**: SPL runs the block as a call of the `effects` library (ui/spl/effects.spl: `effect_build`), which
+- **In the song**: SPL runs the block as a call of the `effects` library (ui/spl/libraries/effects.spl: `effect_build`), which
   calls `design.program` (internal: a program given whole, checked as the engine checks it, added to the song's designs
   as a MUSIC EFFECT, hand-written: no patch). USE puts it on the track as a USER insert. DESIGN shows it as its block,
   as written (`spl`, the comments just above it included), to edit and APPLY (made again in its place).
@@ -9855,7 +9914,7 @@ scripts with their comments).
 
 ## 75. Microcode rates, the library's filters and sound field, look-ahead dynamics, the library inserts' presets (2026-12-12, plan 1q, 1o)
 
-Plan steps 1q and the rest of 1o, and the library inserts' presets (docs/GAPS.md, Library ports).
+Plan steps 1q and the rest of 1o, and the library inserts' presets (docs/archive/2026-12-12/GAPS.md, Library ports).
 
 **Any rate per region (1q).** BUP and BDOWN take an immediate, the rate code: 0 x2 (as before), 1 x4, 2 x8, 3 /2,
 4 /4. The DOWN names the same code as its UP, else "A DOWN AT ANOTHER RATE THAN ITS UP". A code above 0 needs

@@ -13,7 +13,7 @@
 // operator and function the node it spells, and that graph to the note microcode the engine runs (S88Note.compile).
 // The formulas are read by the FORMULA node's parser (S88Micro.formula, given the note's words), and opened into
 // plain nodes as S88Micro.flatten opens a FORMULA. SPL runs the block (S88Spl.block) as calls of the `mangles`
-// library (ui/spl/mangles.spl), which builds the design by the design commands, as if patched by hand.
+// library (ui/spl/libraries/mangles.spl), which builds the design by the design commands, as if patched by hand.
 // text(graph) is the other way: any MANGLER design, patched or written, as the block that makes it.
 'use strict';
 (function () {
@@ -206,6 +206,10 @@
   window.S88Mangle = { READS, ENDS, FNS, read, calls, text };
   // SPL's block: mangle NAME [makes] ... end
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('mangle', {
+    vocabulary: makes => ({
+      names: Object.keys(READS).filter(n => !makes || !['NOTE', 'VELOCITY', 'LENGTH', 'ACCENT'].includes(READS[n])).concat('K1','K2','K3','K4'),
+      funcs: Object.keys(FNS), words: ENDS.concat('about', 'knob', 'end')
+    }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       const makes = !!head[1] && head[1].t === 'id' && head[1].v === 'makes';
       if (head.length > (makes ? 2 : 1) || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'MANGLE NAME, OR MANGLE NAME MAKES');

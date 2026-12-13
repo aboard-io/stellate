@@ -1,0 +1,28 @@
+# @study 60 Change a single bass note to lead a chord somewhere unexpected.
+use "lesson"
+lesson("HOME AND AWAY")
+
+step("Home")
+song.init
+song.name value="HOME"
+song.bpm value=72
+track.select t=2
+track.rename t=2 value="PIANO"
+preset.load for="patch" name="GRAND PIANO" t=2
+note.add notes=[{s: 0, n: 48, l: 7, v: 82}, {s: 0, n: 64, l: 7, v: 75}, {s: 0, n: 67, l: 7, v: 76}]
+say "Hum C over this C major chord. Keep humming through the silence."
+
+step("Away")
+note.add notes=[{s: 8, n: 43, l: 7, v: 80}, {s: 8, n: 62, l: 7, v: 75}, {s: 8, n: 59, l: 7, v: 76}]
+say "The second chord is G major. Sing its B up to C as the bar repeats. Can you hear where home is?"
+
+step("A stronger pull")
+note.add notes=[{s: 8, n: 65, l: 7, v: 74}]
+say "F turns the G chord into G7. Follow that F down to E at the start of the next bar."
+say "Play it again. This time follow B up to C. Two half steps lead home."
+
+step("A different arrival")
+note.edit i=0 n=45
+note.add notes=[{s: 0, n: 60, l: 7, v: 76}]
+say "The first bass note is now A. Listen to G7 arriving on A minor seventh instead of C major."
+say "Choose BACK to compare these cadences. Which would you put at the end of a verse?"

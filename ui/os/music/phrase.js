@@ -173,7 +173,8 @@ const write = (notes, o = {}) => {
     /** @typedef {{ k: 'n', j: number, m: number } | { k: 'r', m: number } | { k: 'g', items: Tok[] }} Tok */
     /** [a, a + len) shared by k places, or null where that cannot say it @param {number} a @param {number} len @param {number} k @returns {Tok[] | null} */
     const places = (a, len, k) => {
-      if (len % k) return null; const u = len / k; /** @type {Tok[]} */ const ts = [];
+      if (len % k) return null; const u = len / k;
+      /** @type {Tok[]} */ const ts = [];
       for (let p = 0; p < k;) {
         const s0 = a + p * u, j = starts.indexOf(s0), inside = starts.some(x => x > s0 && x < s0 + u);
         if (j >= 0 && !inside && lens[j] % u === 0 && s0 + lens[j] <= a + len) { const m = lens[j] / u; ts.push({ k: 'n', j, m }); p += m; continue; }

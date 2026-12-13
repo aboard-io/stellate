@@ -28,5 +28,6 @@ interface PaintMoveApi {
   render(s: Song): Record<number, Uint8Array> | null;
   preset(i: number): void;
   playing: boolean;
+  playPanel?: string;
 }
 interface PaintApi { move: PaintMoveApi }

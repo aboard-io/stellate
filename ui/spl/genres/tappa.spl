@@ -1,4 +1,3 @@
-spl 2
 # TAPPA, of the COUNTRY family: 116 BPM, straight, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js tappa
 use "genres"

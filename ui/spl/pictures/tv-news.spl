@@ -1,0 +1,62 @@
+# @title Evening news
+# @gallery 1980s Broadcast
+# @icon quarterTurn
+# @about A wire globe turns behind the headline. Hold the title long enough to read it aloud twice.
+
+use "controls"
+use "broadcast"
+let speed = slider("speed", "Entrance", 3, 9, 5)
+let style = slider("tilt", "Tilt", -35, 35, -12)
+let spin = slider("spin", "Spin", -3, 3, 1)
+let typeface = choice("face", "Typeface", ["NEWS", "TECHNO", "ROUND", "SPORT"], 0)
+let label = field("headline", "Headline", 12, "NEWS 8")
+let report = field("report", "Report", 24, "EVENING REPORT")
+let panel = [label, report, speed, style, spin, typeface]
+
+motion.new bars=4 palette=[
+  [1,0,1,4], [2,1,3,8], [3,2,5,11], [4,5,10,15],
+  [5,13,3,3], [6,15,7,1], [7,15,13,5], [8,15,15,14],
+  [16,0,1,4], [17,0,1,5], [18,0,2,6], [19,0,2,6],
+  [20,1,2,7], [21,1,3,7], [22,1,3,8], [23,1,3,8],
+  [24,1,4,9], [25,1,4,9], [26,1,4,10], [27,2,4,10],
+  [28,2,5,11], [29,2,5,11], [30,2,6,12], [31,3,6,12]]
+motion.bg value=1
+
+# A shaded sphere hides the grid on the far side. Turn both about
+# their common axis. Tilt the camera to see over the pole.
+solid.cam key="eye" value=1200
+solid.cam key="pitch" value=style.value
+for layer in range(2)
+  solid.add kind="BALL" x=218 y=86 w=161+3*layer n=16 col=4
+  motion.set key="shade" value=1+layer
+  motion.at value=0
+  motion.key x=428 ry=0 rx=0
+  motion.ease value=2
+  motion.at value=speed.value
+  motion.key x=218 ry=spin.value*10
+  motion.ease value=0
+  motion.at value=64-speed.value
+  motion.key x=218 ry=spin.value*110
+  motion.ease value=1
+  motion.at value=64
+  motion.key x=428 ry=spin.value*120
+end
+strap(142,112,286,57,1)
+settle(142,112,-330,0,speed.value)
+strap(142,109,286,54,3)
+settle(142,109,-330,0,speed.value)
+ribbons(60,109,53,speed.value)
+fittedheadline(label.value,184,113,30,188,1)
+settle(184,113,-310,1,speed.value)
+fittedheadline(label.value,182,110,30,188,8)
+settle(182,110,-310,1,speed.value)
+box(183,137,202,3,7)
+settle(183,137,-300,1,speed.value)
+strap(166,153,228,32,2)
+settle(166,153,302,2,speed.value)
+# Keep the wide faces inside the slanted ends of the ribbon.
+let heights = [15, 12, 13, 14]
+fittedline(report.value,typeface.selected,182,154,heights[typeface.value],182,8)
+settle(182,154,302,2,speed.value)
+motion.at value=0
+motion.air ch=0 key=true

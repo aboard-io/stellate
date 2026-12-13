@@ -1,11 +1,11 @@
 {
  "key": "machine",
  "title": "THE MACHINE",
- "lead": "The parts of the STELLATE 88 that stay on the screen whatever page you are on: the front panel, the song, the page tabs, the tracks and the keyboard.",
+ "lead": "Play a few notes, choose a sound and build a piece one part at a time.",
  "about": [
-  "The STELLATE 88 is a groovebox: up to eight tracks, each with its own sound and its own patterns, played together as a song. The pages (NOTES, SOUND, MIX and the rest) change in the middle of the screen. Around them, the machine itself stays put.",
-  "Across the top is the front panel: the transport, the tempo, the key and undo. Under it, the song's name and the page tabs. Down the left, the tracks. Along the bottom, a keyboard, and under it the status line.",
-  "Whatever you point at, the status line at the foot of the screen says what it is. Double-click a value to put it back to where it started. Right-click a value to modulate it or automate it."
+  "Choose a track on the left. Play the keyboard along the bottom to hear its instrument. Open NOTES to write a melody or beat, then SOUND to change its tone.",
+  "Press PLAY to hear the parts together. The top row sets the tempo and key. Use Undo to try another idea.",
+  "Point to a control for a short explanation. Double-click a value to reset it or right-click to make it change over time."
  ],
  "areas": [
   {
@@ -171,6 +171,12 @@
    ]
   },
   {
+   "name": "DRAW AN ICON",
+   "where": "Help, The Icons",
+   "text": "Choose a picture and a size. Draw on the grid or pick a colour from the picture. Ink follows the button lettering. Erase leaves the button showing through. Apply saves this size on this device. To put the factory drawing back, choose Original and Apply. Done keeps your drafts until you close Stellate.",
+   "cmds": ["icon.edit", "icon.tool", "icon.ink", "icon.stroke", "icon.action"]
+  },
+  {
    "name": "THE BLOCKS",
    "where": "a chapter of the manual",
    "text": "Every kind of block a design is made of, for the sound, the notes and the pictures, has a page in THE BLOCKS: what it does, its sockets in and out, and its settings. A sound block's page has HEAR: four plucked notes through a small patch round the block, made on the screen. No track is touched.",
@@ -180,8 +186,8 @@
   },
   {
    "name": "THE CONSOLE",
-   "where": "the ` key, on any page",
-   "text": "Type to the machine: a command and its arguments (song.bpm value=124), SPL, or a word. help PART lists commands, ? COMMAND says what one is now, where says where you are. ls 2 loops scene 2, lx 3 section 3. in section 2 (track BASS, pattern B) works inside a part, its commands taking their track from it; out leaves. alias p = play makes a short form; !4 reruns a line. Each line is one undo step.",
+   "where": "Design, SPL Console or the backtick key. On small screens choose More, Console.",
+   "text": "Try let bars = 4 and press Enter. Type say bars * 2 to see 8. Type lesson one save to keep a copy and begin. SHOW opens the notes. SOURCE reveals the program. Choose LEAVE to keep your music or return to your previous song. If undo history runs out, choose RESTORE. Try trace 1 to hear a pattern before and after each transformation. Press Tab to complete a name.",
    "cmds": [
     "console.open",
     "console.line",
@@ -194,7 +200,7 @@
   {
    "name": "THE CONSOLE'S SCRIPTS",
    "where": "the ` key: open",
-   "text": "open lists the machine's own scripts by kind: the songs, studies, racks, pictures, lessons and genres. open fugue puts one in SCRIPT and says how it begins; open run runs it, one undo step; open show reads it out a line at a time. Tab completes a word, a command's arguments, and what lesson, sound, osc and open take next.",
+   "text": "Type open to browse scripts. Try open effects/tremolo, then open show to read the source. Type open chip to see the controls, memory and cost of the first effect in the script. To use it, select a track, enter open run to build the design, then design.use to hear it.",
    "cmds": [
     "spl.open"
    ]
@@ -202,7 +208,7 @@
   {
    "name": "COURSES",
    "where": "the course word in the console, or COURSES in LO-RES's MORE",
-   "text": "A course teaches a craft a phase at a time: a card with one idea, an EXAMPLE to HEAR and SHOW on NOTES, and a TASK. Write your line on LINE and CHECK: each mark is on the notes, with a mend to TRY where one is near. NEW CANTUS gives another tune. NEXT opens once the check passes; SKIP always works, BACK undoes a phase, TUCK frees NOTES. What you have done is kept: RESUME goes back to it.",
+   "text": "In COUNTERPOINT, follow the cello and write the oboe part through five species after Fux. HEAR plays the example. SHOW reveals the intervals. WRITE opens your line. CHECK marks notes to revisit. TRY THE MEND edits one note. UNDO takes it back. NEW CANTUS cycles through four melodies and keeps a separate line for each on this device. STOP and RESUME keep your place. Save the song to keep a separate copy.",
    "cmds": [
     "course.open",
     "course.next",

@@ -1,4 +1,4 @@
-// SPL, the Stellate Programming Language, v1 (docs/STELLATE88.md 53): the language alone (ui/os/core/spl.js), run with
+// SPL, the Stellate Programming Language (docs/STELLATE88.md 53): the language alone (ui/os/core/spl.js), run with
 // a host of its own (the app's, with the real commands, is tests/ui/design.js's). Statements, expressions, reads of
 // the song, the bounds, the sandbox, and each mistake said at its line.
 import { readFileSync, readdirSync } from 'node:fs';
@@ -19,7 +19,7 @@ const host = { song: () => song, has: id => /^(song|track)\./.test(id), check: (
 const run = src => P.run(src, host);
 
 {
-  const r = await run('spl 1\n# a comment\nlet n = 2\nrepeat 3 as i\n  n = n + i * 2\n  if i == 1\n    say "ONE " + song.tracks[i].name\n  else\n    say "I " + i\n  end\nend\nsong.bpm value=n * 10 + len(song.tracks)\nsay song.bpm');
+  const r = await run('# a comment\nlet n = 2\nrepeat 3 as i\n  n = n + i * 2\n  if i == 1\n    say "ONE " + song.tracks[i].name\n  else\n    say "I " + i\n  end\nend\nsong.bpm value=n * 10 + len(song.tracks)\nsay song.bpm');
   check(r.ok && song.bpm === 82 && JSON.stringify(r.out) === '["I 0","ONE B","I 2","82"]' && r.cmds === 1, 'LET, REPEAT AS, IF ELSE, SAY, a read of the song, a command: ' + JSON.stringify(r));
 }
 {
@@ -30,7 +30,7 @@ const fails = [
   ['repeat 3', 1, 'WITHOUT END'], ['let 3 = 4', 1, 'LET WANTS A NAME'], ['x = 1', 1, 'NO NAME X'], ['let a = 1\nlet a = 2', 2, 'ALREADY'],
   ['say (1 + ', 1, 'NOT CLOSED'], ['say 1 + ', 1, 'TOO SOON'], ['say song.__proto__', 1, 'NO SUCH PART'], ['say song.tracks[0].constructor', 1, 'NO SUCH PART'],
   ['repeat 9999999\nend', 1, 'AT MOST'], ['say 1/0', 1, 'DIVIDED BY 0'], ['nope.cmd', 1, 'NO COMMAND'], ['else', 1, 'ELSE WITHOUT IF'],
-  ['spl 3', 1, 'RUNS SPL 1 AND 2'], ['\n\ntrack.refuse', 3, 'REFUSED: NOT NOW'], ['song.ask', 1, 'ASKS FOR A VALUE'], ['track.select t="x"', 1, 'NOT INT'],
+  ['spl 3', 1, 'WHAT IS SPL?'], ['\n\ntrack.refuse', 3, 'REFUSED: NOT NOW'], ['song.ask', 1, 'ASKS FOR A VALUE'], ['track.select t="x"', 1, 'NOT INT'],
   ['fail "STOP " + 3', 1, 'STOP 3'], ['say "open', 1, 'NOT CLOSED'], ['say 1 $ 2', 1, 'WHAT IS $'], ['song.bpm 4', 1, 'NAME=VALUE'],
   ['let i = 0\nrepeat 1000000\n  repeat 1000000\n    i = i + 1\n  end\nend', 4, 'STEPS'],
   // a reserved word as a name says so (break, continue: SPL's words; list, type: its functions)
@@ -43,16 +43,15 @@ for (const [src, line, want] of fails) {
   check(!r.ok && r.line === line && r.error.includes(want), JSON.stringify(src).slice(0, 40) + ': line ' + line + ', ' + want + ' (' + r.line + ': ' + r.error + ')');
 }
 { const c = song.tracks; await run('say song.tracks'); check(song.tracks === c && song.tracks.length === 2, 'a read is a copy: the song is never handed out'); }
-check(P.VERSION === 2 && P.parse('spl 1\nsong.x a=1').ok && P.parse('spl 2\nsong.x a=1').ok, 'SPL 1 and 2');
+check(!('VERSION' in P) && !('version' in P.parse('say 1')), 'one SPL grammar without a version field');
 
-// ---- SPL 2 (docs/STELLATE88.md 54): lists, maps, functions, FOR, WHILE, BREAK, CONTINUE, setting parts, libraries
+// ---- SPL (docs/STELLATE88.md 54): lists, maps, functions, FOR, WHILE, BREAK, CONTINUE, setting parts, libraries
 const libs = { euclid: 'def hits(steps, n, rot)\n  let out = []\n  for i in range(steps)\n    push(out, floor(((i + rot) % steps) * n / steps) != floor((((i + rot) % steps) - 1) * n / steps))\n  end\n  return out\nend',
   twice: 'use "euclid"\ndef twice(x)\n  return x * 2\nend', bad: 'say 1', loop: 'use "loop"\ndef f()\n  return 1\nend' };
 const host2 = Object.assign({}, host, { lib: n => libs[n] ?? null });
 const run2 = src => P.run(src, host2);
 {
-  const r = await run2(`spl 2
-use "twice"
+  const r = await run2(`use "twice"
 def fib(n)
   if n < 2
     return n
@@ -96,14 +95,14 @@ say a == rand() and a >= 0 and a < 1
 say range(2, 10, 3)
 say has(m, "name") and not has(m, "x") and has([1, 2], 2)`);
   const want = ['[9, 1, 2, 4]', '{name: "AB", two words: 2, three: 4}', '610', '' + (9 * 0 + 2 * 2 + 4 * 3), '5', 'true,false,false,true,false,false,true,false', '42', '[1, 2, 3, 2, 1]', 'STEL EIGHTY none', 'B list map', 'true', '[2, 5, 8]', 'true'];
-  check(r.ok && JSON.stringify(r.out) === JSON.stringify(want), 'SPL 2: lists, maps, recursion, FOR AS, CONTINUE, WHILE, BREAK, a library using another, the functions: ' + JSON.stringify(r.ok ? r.out : r));
+  check(r.ok && JSON.stringify(r.out) === JSON.stringify(want), 'SPL: lists, maps, recursion, FOR AS, CONTINUE, WHILE, BREAK, a library using another, the functions: ' + JSON.stringify(r.ok ? r.out : r));
 }
 {
   const r = await run2('let t = song.tracks[0]\nt.name = "CHANGED"\nsay song.tracks[0].name');
   check(r.ok && r.out[0] === 'A' && song.tracks[0].name === 'A', 'a read is a copy all the way down: setting a part of it leaves the song as it was');
 }
 const fails2 = [
-  ['spl 1\nlet x = [1]', 2, 'A LIST IS SPL 2'], ['spl 1\nfor x in 1\nend', 2, 'FOR IS SPL 2'], ['def f(a)\n  return a\nend\nsay f()', 4, 'F TAKES 1'],
+  ['def f(a)\n  return a\nend\nsay f()', 4, 'F TAKES 1'],
   ['def f(n)\n  return f(n + 1)\nend\nsay f(0)', 2, 'DEEP AT MOST'], ['say g(1)', 1, 'NO FUNCTION G'], ['break', 1, 'OUTSIDE A LOOP'], ['return 1', 1, 'OUTSIDE A FUNCTION'],
   ['use "nope"', 1, 'NO LIBRARY NOPE'], ['use "bad"', 1, 'DOES MORE THAN DEF'], ['song.bpm = 3', 1, 'BY ITS COMMANDS'], ['let x = [1]\nx[3] = 1', 2, 'NO PLACE 3'],
   ['let m = {}\nm.__proto__ = 1', 2, 'NO SUCH PART'], ['let x = {__proto__: 1}', 1, 'NO NAME'], ['while true\nend', 1, 'STEPS'], ['say list(70000, 0)', 1, 'A LIST OF 0 TO'],
@@ -114,11 +113,41 @@ for (const [src, line, want] of fails2) {
   check(!r.ok && r.line === line && r.error.includes(want), JSON.stringify(src).slice(0, 44) + ': line ' + line + ', ' + want + ' (' + r.line + ': ' + r.error + ')');
 }
 { const r = await run2('use "loop"\nsay f()'); check(r.ok && r.out[0] === '1', 'a library that uses itself is loaded once'); }
-// ---- the machine's libraries (ui/spl/*.spl): each one functions only, read without a fault; EUCLID's rhythms as the
+// ---- the machine's libraries (ui/spl/libraries/*.spl): each one functions only, read without a fault; EUCLID's rhythms as the
 // demo song's generator (tools/make_songs.js bj) makes them
 {
-  const dir = join(root, 'ui/spl'), files = readdirSync(dir).filter(f => f.endsWith('.spl'));
+  const dir = join(root, 'ui/spl/libraries'), files = readdirSync(dir).filter(f => f.endsWith('.spl'));
   const hostL = Object.assign({}, host, { lib: n => { try { return readFileSync(join(dir, n + '.spl'), 'utf8'); } catch (e) { return null; } } });
+  const music = src => P.run('use "music"\n' + src, hostL);
+  for (const v of [0, 128, 2.5]) {
+    const bad = await music('say score(melody([60], [beats(1, 1)]), beats(0, 1), ' + v + ')');
+    if (bad.ok || !/velocity/i.test(bad.error)) throw Error('score accepted velocity ' + v);
+  }
+  const timed = await music(`
+let triplet = beats(1, 3)
+let tune = melody([60, none, 67], list(3, triplet))
+let slower = stretch(tune, 2, 1)
+let original = score(tune, beats(0, 1), 80)
+let twice = score(slower, beats(0, 1), 80)
+say [len(original), original[1].s, original[1].o]
+say [len(twice), twice[1].s, twice[1].o]
+let total = beats(0, 1)
+repeat 300
+  total = plusbeats(total, triplet)
+end
+say [total.count, total.parts]
+say firstpitch([{s: 4, n: 72}, {s: 2, n: 60}], 0)
+say firstpitch([], 55)
+say transpose(pitches(60, [0, 4, 7]), -12)`);
+  if (!timed.ok) throw Error(timed.error);
+  const [a, b, total, first, empty, chord] = timed.out.map(x => JSON.parse(x));
+  const time = n => n[1] + n[2] / 100;
+  check(a[0] === 2 && b[0] === 2 && Math.abs(time(a) - 8/3) < 1e-10 && Math.abs(time(b) - 16/3) < 1e-10 &&
+    total[0] === 100 && total[1] === 1 && first === 60 && empty === 55 && String(chord) === '48,52,55' && !timed.cmds,
+    'music: rests take time, stretching preserves the original, 300 thirds make exactly 100 beats, no edits');
+  for (const bad of ['beats(1, 0)', 'beats(-1, 2)', 'melody([60], [])', 'stretch([], 0, 1)', 'beats(1, 67108864)']) {
+    check(!(await music('say ' + bad)).ok, 'music: rejects ' + bad);
+  }
   for (const f of files) { const r = await P.run('use "' + f.replace(/\.spl$/, '') + '"', hostL); check(r.ok, 'the library ' + f + ' loads (' + (r.error || 'functions only') + ')'); }
   const bj = (steps, hits, rot) => { const out = []; for (let i = 0; i < steps; ++i) out.push(Math.floor((i * hits) / steps) !== Math.floor(((i - 1) * hits) / steps) ? 1 : 0); return out.map((_, i) => out[(i + rot + steps) % steps]); };
   const cases = [[8, 3, 0], [16, 5, 0], [12, 7, 2], [16, 9, 1], [7, 3, 0], [9, 4, 1], [8, 5, 3], [16, 16, 0], [5, 0, 0]];
@@ -165,8 +194,8 @@ for (const [src, line, want] of fails2) {
   check(pad.ok && pad.out[0] === '{l: [7, 2, 3]}' && pad.out[1] === 's', 'a list given short keeps the default\'s places after it; anything else is what is given: ' + JSON.stringify(pad));
   const open = await run('say 1\nlet m = {a: 1,\nsay 2');
   check(!open.ok && open.line === 2 && /NOT CLOSED/.test(open.error), 'a bracket never closed fails at the line it opened: ' + JSON.stringify(open));
-  const v1 = await run('spl 1\nlet n = (1 +\n2)');
-  check(!v1.ok, 'SPL 1 reads a line at a time');
+  const multiline = await run('let n = (1 +\n2)\nsay n');
+  check(multiline.ok && multiline.out[0] === '3', 'multiline expressions work from the first line');
   const r2 = await run('let a = [1, 2]\nlet b = fill(a, [])\nb[0] = 9\nsay a[0]');
   check(r2.ok && r2.out[0] === '1', 'fill copies: the default is left as it was');
 }
@@ -194,7 +223,7 @@ for (const [src, line, want] of fails2) {
   const sr = 8000, N = 2400;
   const inL = Array.from({ length: N }, (_, i) => Math.fround(0.6 * Math.sin(i * 0.05) + (i < 300 ? 0.3 * (rnd() * 2 - 1) : 0)));
   const inR = Array.from({ length: N }, (_, i) => Math.fround(i % 397 === 0 ? 0.9 : 0.2 * (rnd() * 2 - 1)));
-  for (const f of ['lowpass', 'folder', 'echo']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -208,9 +237,39 @@ for (const [src, line, want] of fails2) {
     check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE') && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
   }
+  const tremoloSource = readFileSync(join(root, 'ui/spl/effects/tremolo.spl'), 'utf8');
+  const face = E.from(tremoloSource).face;
+  check(face.signal==='buzz' && JSON.stringify(E.from(tremoloSource.replace('signal buzz','signal hit')).prog.code)===
+    JSON.stringify(E.from(tremoloSource).prog.code), 'the preview signal leaves DSP code unchanged');
+  check(face.title === 'Tremolo' && face.meter && face.controls[0].scale === 'exp' && face.controls[1].unit === '%', 'effect panel reads the scale, unit and meter');
+  const grouped = E.from(tremoloSource.replace(/  (control RATE.*)\n  (control DEPTH.*)/, '  group "Level"\n  $2\n  group "Time"\n  $1'));
+  check(grouped.face.controls[1].group === 'Level' && grouped.face.controls[0].order === 1 &&
+    JSON.stringify(grouped.prog.code) === JSON.stringify(E.from(tremoloSource).prog.code), 'effect groups reorder the panel without moving the signal inputs');
+  const toggle = tremoloSource.replace(/control DEPTH.*/, 'switch DEPTH "Deep" "Full depth"');
+  check(E.from(toggle).face.controls[1].scale === 'switch' && JSON.stringify(E.from(toggle).prog.code) === JSON.stringify(E.from(tremoloSource).prog.code), 'switch leaves the DSP untouched');
+  for (const invalid of [tremoloSource.replace('signal buzz','signal noise'), tremoloSource.replace('signal buzz','signal buzz\n  signal hit'),
+    tremoloSource.replace('exp 0.5', 'exp 0'), tremoloSource.replace('control RATE', 'control UNKNOWN')]) {
+    let refused = false;
+    try { E.from(invalid); } catch { refused = true; }
+    check(refused, 'reject invalid faceplate controls');
+  }
   const prog = f => E.from(readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8')).prog;
   const SR = 48000, sine = hz => Float32Array.from({ length: 9600 }, (_, i) => 0.5 * Math.sin(2 * Math.PI * hz * i / SR));
   const rms = (y, from = 4800) => { let a = 0; for (let i = from; i < y.length; ++i) a += y[i] * y[i]; return Math.sqrt(a / (y.length - from)); };
+  const steady = new Float32Array(SR).fill(1), tremolo = prog('tremolo');
+  const pulse = MC.machine(tremolo, SR).run(steady, steady, [50, 100], 120);
+  const dry = MC.machine(tremolo, SR).run(steady, steady, [100, 0], 120);
+  check(pulse.L[0] > 0.99 && pulse.L[12000] < 0.01 && pulse.L[24000] > 0.99 &&
+    pulse.L.every((x,i) => x === pulse.R[i]) && dry.L.every(x => x === 1),
+    'TREMOLO: one cycle per beat, stereo linked, zero depth leaves the signal alone');
+  const string = prog('string');
+  const resonance = (hz, tune) => {
+    const signal = sine(hz);
+    const out = MC.machine(string, SR).run(signal, new Float32Array(signal.length), [tune, 85, 100]);
+    return out.R.every(x => x === 0) ? rms(out.L) : NaN;
+  };
+  check(resonance(220, 50) > 8 * resonance(330, 50) && resonance(440, 100) > 8 * resonance(220, 100),
+    'SECOND STRING: follows the selected fundamental and keeps the opposite channel silent');
   const lp = prog('lowpass'), at = (hz, k) => rms(MC.machine(lp, SR).run(sine(hz), sine(hz), k).L) / rms(sine(hz));
   check(at(100, [40, 0]) > 0.9 && at(5000, [40, 0]) < 0.1 && at(317, [40, 100]) > at(317, [40, 0]) * 3, 'LOWPASS: 100 Hz through, 5 kHz stopped (at ' + at(5000, [40, 0]).toFixed(3) + '), RES rings at its corner');
   const fo = MC.machine(prog('folder'), SR).run(sine(220).map(x => 2 * x), sine(220), [100, 50, 100]);
@@ -223,7 +282,7 @@ for (const [src, line, want] of fails2) {
   const mo = MC.machine(many, SR).run(new Float32Array(64), new Float32Array(64), many.defaults);
   check(many.knobs.length === 16 && mo.L[10] === Math.fround(0.9) && mo.R[10] === Math.fround(0.24), 'sixteen knobs: K16 and K5 read as the insert sets them');
   // through SPL itself: an effect block among the script's lines, its own IFs and REPEATs ending inside it
-  const pr = S.parse('spl 2\n# a gain, written out\neffect GAIN\n  knob G = 50\n  repeat 2 as i\n    if i == 1\n      left = left * G\n    end\n  end\nend\nsay 1');
+  const pr = S.parse('# a gain, written out\neffect GAIN\n  knob G = 50\n  repeat 2 as i\n    if i == 1\n      left = left * G\n    end\n  end\nend\nsay 1');
   const call1 = pr.ok && pr.prog[0].e;
   check(pr.ok && pr.uses.includes('effects') && call1.f === 'effect_build' && call1.args[0].args[0].v.spl.startsWith('# a gain, written out\neffect GAIN') && pr.prog[1].k === 'say',
     'an effect block in a script: its own ENDs inside it, built by the effects library, its comments kept');

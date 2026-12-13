@@ -1,6 +1,9 @@
 #include "Files.h"
 #include <cstdio>
 #include <cstdlib>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace s88 {
 bool decodeBase64(const std::string& in, std::vector<uint8_t>& out) {
@@ -31,8 +34,22 @@ bool writeBase64File(const std::string& path, const std::string& base64) {
     if (!f) return false;
     const bool ok = std::fwrite(bytes.data(), 1, bytes.size(), f) == bytes.size();
     if (std::fclose(f) != 0 || !ok) { std::remove(tmp.c_str()); return false; }
-    std::remove(path.c_str());
-    if (std::rename(tmp.c_str(), path.c_str()) != 0) { std::remove(tmp.c_str()); return false; }
+#ifdef _WIN32
+    const bool replaced = MoveFileExA(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
+#else
+    const bool replaced = std::rename(tmp.c_str(), path.c_str()) == 0;
+#endif
+    if (!replaced) { std::remove(tmp.c_str()); return false; }
+    return true;
+}
+
+bool createBase64File(const std::string& path, const std::string& base64) {
+    std::vector<uint8_t> bytes;
+    if (path.empty() || !decodeBase64(base64, bytes) || bytes.empty()) return false;
+    std::FILE* f = std::fopen(path.c_str(), "wbx");
+    if (!f) return false;
+    const bool ok = std::fwrite(bytes.data(), 1, bytes.size(), f) == bytes.size();
+    if (std::fclose(f) != 0 || !ok) { std::remove(path.c_str()); return false; }
     return true;
 }
 

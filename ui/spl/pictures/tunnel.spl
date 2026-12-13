@@ -1,0 +1,63 @@
+# @title Through the tube
+# @pixel 13
+# @icon quarterTurn
+# @about Watch the checks stretch as they approach. Switch to rings. Which motion disappears?
+
+design.tool value=1
+design.pixel name="TUNNEL" palette=0 black=true knobs=["TWIST","OPENING","RINGS"] nodes=[
+  ["x","X",20,20],
+  ["w","WIDTH",20,80],
+  ["cx","SHIFT",140,80,{"a":"w","n":-1}],
+  ["dx","SUB",260,20,{"a":"x","b":"cx"}],
+  ["y","Y",20,160],
+  ["h","HEIGHT",20,220],
+  ["cy","SHIFT",140,220,{"a":"h","n":-1}],
+  ["dy","SUB",260,160,{"a":"y","b":"cy"}],
+  ["radius","DIST",380,20,{"dx":"dx","dy":"dy"}],
+  ["angle","ANGLE",380,160,{"dx":"dx","dy":"dy"}],
+  ["opening","SETTING",500,20,{"k":1}],
+  ["size","SHIFT",620,20,{"a":"opening","n":-2}],
+  ["hole","ADD",740,20,{"a":"size","b":1}],
+  ["inside","LESS",860,20,{"a":"radius","b":"hole"}],
+
+  ["note","NOTE",20,320],
+  ["oct","DIV",140,320,{"a":"note","b":12}],
+  ["pitch","ADD",260,320,{"a":"oct","b":3}],
+  ["idle","LESS",140,400,{"a":"note","b":0}],
+  ["scale","PICK",380,320,{"if":"idle","a":8,"b":"pitch"}],
+  ["roll","ROLL",20,480,{"limit":2048,"draw":1}],
+  ["base","ADD",140,480,{"a":"roll","b":2048}],
+  ["span","MULT",500,320,{"a":"scale","b":"base"}],
+  ["length","SHIFT",620,320,{"a":"span","n":-3}],
+  ["depth","DIV",740,320,{"a":"length","b":"radius"}],
+
+  ["twist","SETTING",20,580,{"k":0}],
+  ["steps","SHIFT",140,580,{"a":"twist","n":-5}],
+  ["seed","ROLL",140,660,{"draw":2,"limit":3}],
+  ["turns","ADD",260,580,{"a":"steps","b":"seed"}],
+  ["spin","MULT",860,320,{"a":"depth","b":"turns"}],
+  ["clock","TIME",20,760],
+  ["speed","SPEED",20,830],
+  ["ticks","MULT",140,760,{"a":"clock","b":"speed"}],
+  ["time","DIV",260,760,{"a":"ticks","b":16}],
+  ["rotation","DIV",380,760,{"a":"time","b":4}],
+  ["shift","ADD",500,760,{"a":"angle","b":"rotation"}],
+  ["around","ADD",980,320,{"a":"shift","b":"spin"}],
+  ["mask","NUMBER",740,450,{"v":255}],
+  ["half","SHIFT",1220,320,{"a":"around","n":-1}],
+  ["advance","ADD",860,540,{"a":"depth","b":"time"}],
+  ["bands","AND",980,540,{"a":"advance","b":"mask"}],
+  ["rings","SETTING",1100,450,{"k":2}],
+  ["bits","PICK",1220,450,{"if":"rings","a":0,"b":127}],
+  ["texture","AND",1340,320,{"a":"half","b":"bits"}],
+  ["checks","XOR",1460,400,{"a":"bands","b":"texture"}],
+  ["wrap","MOD",1580,400,{"a":"checks","b":"mask"}],
+  ["colour","ADD",1700,400,{"a":"wrap","b":1}],
+  ["wall","PICK",1820,160,{"if":"inside","a":0,"b":"colour"}],
+  ["out","OUT",1940,160,{"v":"wall"}]
+]
+design.control k=0 start=0 label="Twist" scale="steps" low=0 high=7 tip="Wind extra turns into the checks. Zero uses the seed alone."
+design.control k=1 start=20 label="Opening" scale="steps" low=1 high=64 unit="px" tip="Widen the black centre. Try six pixels for the standard view."
+design.control k=2 start=0 label="Rings" scale="switch" tip="Hide the twist to see the bands coming towards you."
+vid.sel ch=1
+design.use

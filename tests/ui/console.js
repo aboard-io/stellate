@@ -99,7 +99,7 @@ module.exports = (H, assert) => {
       const pat = t => { const tr = M.song.tracks[t]; return tr.patterns[tr.cur || 0]; }, t = mel[0], sn = p => p.notes.map(x => [x.s, x.n, Math.round(x.l)]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       const t0 = U.track, h = Doc.history.length, before = JSON.stringify(pat(t));
       // a script, as SCRIPT's RUN runs it (no console): a line at a bar, the pattern grown to hold it, a span moved
-      const r = await A.splRun('spl 2\ntrack.select t=' + t + '\nwhile len(song.tracks[' + t + '].patterns[here.pattern].notes) > 0\n  note.remove i=0\nend\ntrack.select t=' + t0 + '\n'
+      const r = await A.splRun('track.select t=' + t + '\nwhile len(song.tracks[' + t + '].patterns[here.pattern].notes) > 0\n  note.remove i=0\nend\ntrack.select t=' + t0 + '\n'
         + 'phrase.put t=' + t + ' bar=1 text="c4 [d e] f [e d]"\nphrase.put t=' + t + ' bar=3 text="c5 g"\nphrase.move t=' + t + ' how="oct" by=-1 bar=3 bars=1\n');
       assert(r.ok, 'the script ran: ' + r.line + ' ' + r.error);
       assert(pat(t).len === 48, 'the pattern grew to the third bar: ' + pat(t).len);
@@ -127,16 +127,264 @@ module.exports = (H, assert) => {
   const key = k => { K.key({ key: k }); H.frames(1); };
   const settle = async () => { for (let i = 0; i < 50; ++i) await Promise.resolve(); H.frames(1); };
   const type = s => { for (const ch of s) K.key({ key: ch }); H.frames(1); };
+  T['console: a study opens its live chip and returns to the same step without discarding a draft'] = async () => {
+    const start = V.clone(M.song); A.consoleReset();
+    try {
+      H.page('notes'); H.frames(2);
+      assert(H.hit('status.learn'));
+      if (!U.console.open) C.exec('console.open');
+      await run('lesson tremolo'); await run('lesson next');
+      assert(H.hit('study.chip') && A.lesson().chip === 'TREMOLO');
+      const before = Doc.history.length;
+      await run('lesson chip'); H.frames(2);
+      assert(U.page === 'design' && !U.console.open && H.hit('dz.text'));
+      assert(H.hit('dz.live.on') && H.hit('dz.live.1') && !H.hit('dz.live.2'));
+      assert.strictEqual(Doc.history.length, before);
+      await run('turn("depth", 32)');
+      assert.strictEqual(A.inserts(M.song.tracks[U.track])[0].p[1], 32);
+      const changed = Doc.history.length;
+      await run('turn("DEPTH", 101)');
+      assert(said().some(s => /whole number/i.test(s)));
+      await run('turn("PITCH", 60)');
+      assert(said().some(s => /PITCH/.test(s)));
+      assert.strictEqual(Doc.history.length, changed);
+      const draft = A.designText(A.designProg(M.song)) + '\n# keep this draft';
+      C.exec('design.textDraft', { value: draft });
+      await run('lesson resume');
+      assert(U.page === 'notes' && U.console.open && A.lesson().at === 1);
+      assert.strictEqual(A.inserts(M.song.tracks[U.track])[0].p[1], 32);
+      await run('lesson chip');
+      assert(U.page === 'notes' && U.design.text === draft && said().some(s => /draft/.test(s)));
+    } finally {
+      C.exec('design.textRevert'); C.exec('transport.stop'); A.consoleReset();
+      if (U.console.open) C.exec('console.open');
+      A.setSong(start); H.frames(1);
+    }
+  };
+  T['console: Save & Start protects the previous song and refuses an unconfirmed write'] = async () => {
+    const start = V.clone(M.song), call = M.call, disk = H.saved.songs;
+    A.consoleReset();
+    try {
+      C.exec('song.name', { value: 'MY SONG' });
+      C.exec('song.bpm', { value: 137 });
+      const before = JSON.stringify(M.song), h = Doc.history.length;
+      disk.set('MY SONG', 'original');
+      M.call = async (cmd, ...args) => cmd === 'createSong' ? false : call(cmd, ...args);
+      await run('lesson three save');
+      assert(!A.lesson() && JSON.stringify(M.song) === before && Doc.history.length === h);
+      assert(said().some(s => /still open/.test(s)));
+      M.call = call;
+      await run('lesson three save');
+      assert(A.lesson()?.name === 'three' && disk.has('MY SONG 2'));
+      assert.strictEqual(disk.get('MY SONG'), 'original');
+      await run('lesson return');
+      assert.strictEqual(JSON.stringify(M.song), before);
+      A.consoleReset();
+      await C.exec('song.init', {}, { confirmed: true });
+      await C.exec('disk.open', { kind: 'user', name: 'MY SONG 2' }, { confirmed: true });
+      assert.strictEqual(M.song.bpm, 137);
+      assert.strictEqual(M.song.name, 'MY SONG 2');
+    } finally {
+      M.call = call; disk.delete('MY SONG'); disk.delete('MY SONG 2');
+      C.exec('transport.stop'); A.consoleReset(); A.setSong(start); H.frames(1);
+    }
+  };
+  T['console: finish saves the edited study, asks before replacing it and reopens the running program'] = async () => {
+    const start = V.clone(M.song), name = 'MY PULSE'; A.consoleReset();
+    try {
+      await run('lesson tremolo');
+      for (let i = 1; i < 4; ++i) await run('lesson next');
+      await run('turn("depth", 76)');
+      await run('lesson next');
+      assert(!A.lesson() && U.console.links[0].line === 'lesson save');
+      await run('1');
+      assert(K.dialog && K.dialog.title === 'SAVE AS');
+      H.frames(1); H.clickId('dlg.b0');
+      await C.exec('file.saveAs', { value: name, checkName: true });
+      const original = H.saved.songs.get(name);
+      assert(original && M.song.name === name);
+      C.exec('song.bpm', { value: 154 });
+      await C.exec('file.saveAs', { value: name, checkName: true });
+      assert(K.dialog && K.dialog.title === 'REPLACE SONG');
+      H.frames(1); H.clickId('dlg.b0');
+      assert.strictEqual(H.saved.songs.get(name), original);
+      await C.exec('song.init', {}, { confirmed: true });
+      await C.exec('disk.open', { kind: 'user', name }, { confirmed: true });
+      assert.strictEqual(M.song.bpm, 90);
+      assert.strictEqual(A.inserts(M.song.tracks[2])[0].p[1], 76);
+      assert(M.song.micro[0].spl.includes('effect TREMOLO'));
+    } finally {
+      H.saved.songs.delete(name);
+      C.exec('transport.stop'); A.consoleReset(); A.setSong(start); H.frames(1);
+    }
+  };
+  T['console: lesson return restores the previous composition even with full undo history'] = async () => {
+    const start = V.clone(M.song); A.consoleReset();
+    try {
+      for (let i = 0; i < 205; ++i) { Doc.seal(); C.exec('song.bpm', { value: 90 + i % 2 }); }
+      const before = V.clone(M.song);
+      await run('lesson one'); await run('lesson next');
+      assert(A.lesson().words[0].includes('second note'));
+      await run('lesson back'); assert(A.lesson().at === 0 && A.lesson().words[0].includes('pluck'));
+      await run('lesson return');
+      assert(!A.lesson() && M.song.bpm === before.bpm && M.song.name === before.name);
+      assert.deepStrictEqual(M.song.tracks, before.tracks);
+      await run('lesson ground'); Doc.clearHistory();
+      await run('lesson return'); assert(A.lesson() && M.song.name === 'GROUND' && said().some(s => /undo history/.test(s)));
+      assert.strictEqual(U.console.links[0].line, 'lesson restore');
+      await run('1');
+      assert(!A.lesson() && M.song.name === before.name);
+      assert.deepStrictEqual(M.song.tracks, before.tracks);
+      A.undo(); assert.strictEqual(M.song.name, 'GROUND');
+    } finally { C.exec('transport.stop', {}); A.consoleReset(); A.setSong(start); H.frames(1); }
+  };
+  T['console: Leave offers both songs without changing either until chosen'] = async () => {
+    const start = V.clone(M.song); A.consoleReset();
+    try {
+      if (!U.console.open) C.exec('console.open');
+      await run('lesson three');
+      const piece = JSON.stringify(M.song);
+      await run(H.hit('study.leave').args.value);
+      assert.strictEqual(JSON.stringify(M.song), piece);
+      assert.strictEqual(U.console.links.map(l => l.label).join(' '), 'KEEP RETURN CONTINUE');
+      await run(H.hit('console.choice.2').args.value);
+      assert(A.lesson().at === 0 && H.hit('study.next'));
+      await run('lesson leave');
+      await run(H.hit('console.choice.1').args.value);
+      assert(!A.lesson() && M.song.name === start.name);
+      await run('lesson three'); await run('lesson leave');
+      await run(H.hit('console.choice.0').args.value);
+      assert(!A.lesson() && M.song.name === 'THREE AGAINST TWO');
+    } finally {
+      C.exec('transport.stop'); A.consoleReset(); A.setSong(start); H.frames(1);
+    }
+  };
+  T['console: SHOW keeps the triplet timing and touch when a pitch changes'] = async () => {
+    const start = V.clone(M.song); A.consoleReset();
+    try {
+      await run('lesson three'); await run('lesson next'); await run('lesson show');
+      const notes = () => M.song.tracks[3].patterns[0].notes;
+      const original = V.clone(notes());
+      const line = (U.console.prefill || U.console.draft).replace(/g/g, 'a');
+      const pv = A.consolePreview(line);
+      assert.deepStrictEqual(pv.ghost.map(n => n.s), pv.notes.map(n => n.s));
+      await run(line);
+      assert.deepStrictEqual(notes(), original.map(n => ({ ...n, n: 69 })));
+      V.undo(); assert.deepStrictEqual(notes(), original);
+    } finally { C.exec('transport.stop'); A.consoleReset(); A.setSong(start); H.frames(1); }
+  };
+  T['console: listening notes leave the player on the same step with the same music'] = async () => {
+    const start = V.clone(M.song); A.consoleReset();
+    try {
+      if (!U.console.open) C.exec('console.open');
+      for (const [name, composer] of [['three','Debussy'], ['voices','Bach'], ['bell','Chowning']]) {
+        await run('lesson ' + name); await run('lesson next');
+        const before = JSON.stringify(M.song), mark = Doc.history.length, words = A.lesson().words;
+        assert(H.hit('study.context') && !H.hit('study.prompt'));
+        const action = H.hit('study.context').args.value;
+        await run(action);
+        assert(A.lesson().inContext && A.lesson().words[0].includes(composer));
+        assert(H.texts.some(t => t.s.includes(composer)) && H.hit('study.prompt'));
+        await run(H.hit('study.prompt').args.value);
+        assert.deepStrictEqual(A.lesson().words, words);
+        assert.strictEqual(A.lesson().at, 1); assert.strictEqual(Doc.history.length, mark);
+        assert.strictEqual(JSON.stringify(M.song), before);
+        if (name === 'three') {
+          const notes = M.song.tracks[3].patterns[0].notes;
+          assert.strictEqual(notes.length, 12);
+          const preview = A.consolePreview('');
+          assert.strictEqual(preview.notes.length, 12);
+          preview.notes.forEach((n,i) => assert(Math.abs(n.s - i * 4/3) < 1e-6, 'the roll shows even triplets'));
+          notes.forEach((n,i) => assert(Math.abs(n.s + n.o / 100 - i * 4/3) < 1e-6));
+          await run('lesson next'); assert(!M.song.tracks[2].mute);
+        } else if (name === 'voices') {
+          await run('lesson next'); await run('lesson next');
+          assert.deepStrictEqual(M.song.tracks[3].patterns[0].notes.map(n => [n.n,n.l]), [[64,4],[62,4],[60,8]]);
+        } else {
+          const ratio = () => M.song.tracks[2].patch.ops.map(o => window.S88D.RATIOS[o.ratio]);
+          assert.deepStrictEqual(ratio().slice(0,2), [2,1]);
+          await run('lesson next'); assert.deepStrictEqual(ratio().slice(0,2), [3.5,1]);
+        }
+        await run('lesson stop');
+      }
+      await run('lesson one'); assert(!H.hit('study.context'));
+    } finally {
+      C.exec('transport.stop'); K.edit = null; U.console.open = 0; A.consoleReset(); A.setSong(start); H.frames(1);
+    }
+  };
+  T['console: studies follow a changed pitch, undo a step and keep the final score'] = async () => {
+    const start = V.clone(M.song); A.consoleReset();
+    const pitches = t => M.song.tracks[t].patterns[0].notes.slice().sort((a,b) => a.s-b.s).map(n => n.n);
+    try {
+      C.exec('console.open'); H.frames(2);
+      for (const [name, count] of [['one', 10], ['ground', 4], ['bell', 5]]) {
+        await run('lesson ' + name);
+        assert(A.lesson().at === 0 && H.hit('study.next'), said().join('|'));
+        if (name === 'one') {
+          const mark = Doc.history.length;
+          await run('lesson source');
+          assert(said().some(s => s.startsWith('phrase.put')) && Doc.history.length === mark && A.lesson().at === 0);
+          await run('= g4 ~ ~ ~');
+        }
+        for (let i = 1; i < count; i++) {
+          await run('lesson next');
+          assert(A.lesson().at === i, name + ' ' + i + ' ' + said().join('|'));
+          if (i === 2) {
+            await run('lesson back'); assert(A.lesson().at === 1);
+            await run('lesson next'); assert(A.lesson().at === i);
+          }
+        }
+        await run('lesson next'); assert(!A.lesson() && !H.hit('study.next'));
+        if (name === 'one') {
+          assert.deepStrictEqual(pitches(2), [67,67,74,79]);
+          assert.deepStrictEqual(pitches(3), [55,62,55]);
+        } else if (name === 'ground') assert.deepStrictEqual(pitches(2), [50,48,46,45]);
+        else assert.deepStrictEqual(pitches(2), [62,69,65]);
+      }
+    } finally { C.exec('transport.stop', {}); K.edit = null; U.console.open = 0; A.consoleReset(); A.setSong(start); H.frames(1); }
+  };
+  T['console: bounce study plays eight drawings against four kicks, then changes only the landing'] = async () => {
+    const start = V.clone(M.song), clip = () => A.paint.clip(M.song, 0);
+    A.consoleReset();
+    try {
+      await run('lesson bounce');
+      assert(A.lesson()?.at === 0, said().join('|'));
+      assert.strictEqual(U.page, 'vid');
+      assert.strictEqual(clip().n, 8);
+      assert(H.hit('vid.beats0') && !H.hit('vid.speed0'));
+      C.exec('paint.slot', { value: 4 });
+      assert.strictEqual(C.bind('paint.beats', { slot: 0 }).get(), 1);
+      assert.strictEqual(clip().beats, 1);
+      assert.strictEqual(A.vid.chan(M.song, 1).fader, 0);
+      assert.deepStrictEqual(M.song.tracks[0].patterns[0].notes.map(n => n.s), [0, 4, 8, 12]);
+      assert.strictEqual(A.vid.chan(M.song, 0).gen, 'CLIP');
+      assert(C.describe('transport.loop').on);
+      const frames = clip().fd.slice(), music = JSON.stringify(M.song.tracks);
+      assert.strictEqual(new Set(frames).size, 5);
+      await run('lesson next'); assert.strictEqual(clip().beats, 2);
+      assert.deepStrictEqual(clip().fd, frames);
+      await run('lesson back'); assert.strictEqual(clip().beats, 1);
+      await run('lesson next'); await run('lesson next');
+      assert.notStrictEqual(clip().fd[0], frames[0]);
+      assert.deepStrictEqual(clip().fd.slice(1), frames.slice(1));
+      assert.strictEqual(JSON.stringify(M.song.tracks), music);
+      await run('lesson restore');
+      assert.deepStrictEqual(M.song, start);
+    } finally { C.exec('transport.stop', {}); A.consoleReset(); A.setSong(start); H.frames(1); }
+  };
   T['console: lesson: a lesson runs a step at a time, each said, looping and one undo step; NEXT, AGAIN, BACK, SHOW, STOP; it goes on from the learner\'s notes'] = async () => {
     const start = V.clone(M.song); A.consoleReset();
     const pat = t => { const tr = M.song.tracks[t]; return tr.patterns[tr.cur || 0]; }, errs = () => U.console.log.filter(e => e.k === 'err').map(e => e.s);
     try {
-      await run('lesson'); assert(said().some(s => /^lesson fugue: A FUGUE.*8 STEPS/.test(s)) && said().some(s => /^lesson acid: .*7 STEPS/.test(s)) && U.console.links.length === 2, 'the lessons listed, a link each: ' + said().join('|'));
-      const h = Doc.history.length; await run('1');
+      await run('lesson');
+      assert(U.console.links[0].line === 'lesson one' && U.console.links.at(-1).label === 'MORE');
+      await run(String(U.console.links.length));
+      assert(said().some(s => /^lesson fugue/.test(s)) && said().some(s => /^lesson acid/.test(s)));
+      const h = Doc.history.length; await run(String(U.console.links.findIndex(l => l.line === 'lesson fugue') + 1));
       assert(A.lesson() && A.lesson().name === 'fugue' && A.lesson().at === 0 && A.lesson().steps === 8, 'the link starts the lesson at its first step');
       assert(M.song.name === 'FUGUE LESSON' && pat(2).notes.length === 1 && pat(2).notes[0].n === 60 && Doc.history.length === h + 1 && /^LESSON 1: ONE NOTE/.test(Doc.history[h].label), 'step 1: an empty song, one note, one undo step: ' + Doc.history[h].label);
-      assert(said().some(s => /1 OF 8: ONE NOTE/.test(s)) && said().some(s => /^AN EMPTY SONG IN C MINOR/.test(s)), 'the step said');
-      assert(U.console.links.map(l => l.label).join(' ') === 'NEXT AGAIN BACK SHOW STOP' && !!C.describe('transport.loop').on && U.track === 2, 'the way on as links; the scene looping; the lesson\'s track in front');
+      assert(said().some(s => /1 OF 8: ONE NOTE/.test(s)) && said().some(s => /^Listen to the harpsichord/.test(s)), 'the step said');
+      assert(U.console.links.map(l => l.label).join(' ') === 'NEXT AGAIN BACK SHOW LEAVE' && !!C.describe('transport.loop').on && U.track === 2, 'the way on as links; the scene looping; the lesson\'s track in front');
       assert(A.consolePreview('').notes.length === 1, 'the little roll shows the note');
       // the learner's own note, then on: the figure starts from it
       await run('= g4 ~ ~ ~'); assert(U.console.links.some(l => l.line === 'lesson next'), 'a line of the learner\'s keeps the way on in reach');
@@ -243,23 +491,59 @@ module.exports = (H, assert) => {
       for (const k of A.SPL_SHIPPED) assert.deepStrictEqual(k.files, fs.readdirSync(path.join(dir, k.kind)).filter(f => f.endsWith('.spl')).map(f => f.replace(/\.spl$/, '')).sort(), 'the ' + k.name + ' listed are ui/spl/' + k.kind + '\'s');
       await run('open'); assert(U.console.links.some(l => l.line === 'open songs') && U.console.links.some(l => l.line === 'open studies'), 'open: the kinds as links: ' + U.console.links.map(l => l.line).join('|'));
       await run('open studies'); assert(U.console.links.some(l => l.line === 'open studios/tape-study'), 'a kind: its scripts as links');
-      await run('open genres'); assert(said().some(s => /^516 GENRES/.test(s)) && U.console.links.some(l => l.line === 'open genres/house'), 'the genres, from their index: ' + said().join('|'));
+      const genres = JSON.parse(fs.readFileSync(path.join(dir, 'genres/index.json'), 'utf8')).genres;
+      await run('open genres'); assert(said().some(s => s.startsWith(genres.length + ' GENRES')) && U.console.links.some(l => l.line === 'open genres/house'), 'the genres, from their index: ' + said().join('|'));
       await run('open examples/fugue');
-      assert(U.spl.name === 'examples/fugue' && /^spl 2/.test(U.spl.src) && said().some(s => /A FUGUE FROM A SUBJECT/.test(s)) && U.console.links.map(l => l.label).join(' ') === 'RUN SHOW THE LIST', 'opened into SCRIPT, its first lines said, the way on: ' + said().join('|'));
-      await run('open show'); assert(said().some(s => /^ {2}1 spl 2$/.test(s)) && said().length > 20, 'SHOW: every line, numbered');
+      assert(U.spl.name === 'examples/fugue' && /^# A FUGUE FROM A SUBJECT/.test(U.spl.src) && said().some(s => /A FUGUE FROM A SUBJECT/.test(s)) && U.console.links.map(l => l.label).join(' ') === 'RUN SHOW THE LIST', 'opened into SCRIPT, its first lines said, the way on: ' + said().join('|'));
+      await run('open show'); assert(said().some(s => /^ {2}1 # A FUGUE FROM A SUBJECT/.test(s)) && said().length > 20, 'SHOW: every line, numbered');
       const h = Doc.history.length; await run('open run');
       assert(errs().length === 0 && M.song.name === 'A FUGUE FROM A SUBJECT' && M.song.sections.length === 4 && Doc.history.length === h + 1, 'RUN: the fugue phrase.fugue writes, one undo step: ' + errs().join('|'));
       await run('undo'); assert(M.song.name === start.name, 'undo brings the song back');
       await run('open house'); assert(U.spl.name === 'genres/house' && /genre\(/.test(U.spl.src), 'a genre by its name alone');
       await run('open tape-study'); assert(U.spl.name === 'studios/tape-study', 'a study by its name alone');
+      await run('open libraries/music'); assert.strictEqual(U.spl.name, 'libraries/music');
+      await run('open panels/orbit'); assert.strictEqual(U.spl.name, 'panels/orbit');
+      await run('open examples/first'); assert(!said().some(s => s.includes('replaces your piece') || s.includes('replaces the current piece')), 'the chord example leaves the song alone');
+      await run('open effects/tremolo');
+      const before = Doc.history.length;
+      await run('open chip');
+      assert(said().some(s => /TREMOLO on DSP-88/.test(s)) && said().some(s => /RATE.*DEPTH/.test(s)) &&
+        said().some(s => /phase/.test(s)) && Doc.history.length === before, 'inspect without changing the song: ' + said().join('|'));
       await run('open nosuch'); assert(errs().some(s => /NO SCRIPT CALLED NOSUCH/.test(s)), 'a script there is not');
-      await C.exec('spl.open', { name: 'east' }); assert(U.spl.name === 'racks/east' && /^spl 2/.test(U.spl.src), 'spl.open, by a rack\'s name');
+      await C.exec('spl.open', { name: 'east' }); assert(U.spl.name === 'racks/east' && /^# EAST/.test(U.spl.src), 'spl.open, by a rack\'s name');
       assert(!C.when('spl.open', { name: '../x' }), 'a name, not a path');
       // the menu beside AN EXAMPLE
       H.page('design'); U.design.tool = 6; H.frames(2); assert(H.hit('sp.open'), 'OPEN on SCRIPT');
       K.lint.clear(); K.cmdless.clear(); K.tipless.clear(); H.frames(1); K.overlaps.clear(); K.bounds.clear(); H.frames(1);
       assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on SCRIPT with OPEN');
-      const items = A.splOpenItems(); assert(items.some(i => i.cmd === 'spl.open' && i.args.name === 'songs/fifty-hertz') && items.some(i => i.sep && i.label === 'STUDIES'), 'the menu: a kind a heading, its scripts');
+      H.clickId('sp.open'); H.frames(1);
+      const items = K.menu.opts;
+      assert.strictEqual(items[0].label, 'START HERE');
+      assert.strictEqual(items[13].label, 'ALL FOLDERS');
+      assert.strictEqual(new Set(items.slice(1,13).map(it => it.args.name)).size, 12);
+      assert(items.some(i => i.label === 'STUDIES'));
+      H.clickId('menu.14'); H.frames(1);
+      assert(K.menu.opts.some(i => i.cmd === 'spl.open' && i.args.name === 'songs/fifty-hertz'));
+      H.clickId('menu.0'); H.frames(1);
+      assert.strictEqual(K.menu.opts[0].label, 'START HERE');
+      const song = JSON.stringify(M.song);
+      H.clickId('menu.1'); await settle(); H.frames(2);
+      assert.strictEqual(U.spl.name, 'lessons/one');
+      assert(H.texts.some(t => t.s === 'LISTEN'));
+      H.clickId('sp.study'); H.frames(1);
+      assert(K.dialog?.title === 'START A STUDY' && K.dialog.buttons[2].label === 'SAVE & START');
+      H.clickId('dlg.b0'); H.frames(1);
+      await run('open picks');
+      assert.strictEqual(U.console.links[0].line, 'open lessons/one');
+      await run('open picks /2');
+      assert(U.console.links.some(l => l.line === 'open songs/new-river'));
+      for (const pick of A.splPicks) {
+        await run('open ' + pick.path);
+        assert.strictEqual(U.spl.name, pick.path);
+        assert(said().includes(pick.cue));
+        if (pick.path.startsWith('lessons/')) assert(U.console.links.some(l => l.line === 'lesson ' + pick.path.split('/')[1] + ' save'));
+      }
+      assert.strictEqual(JSON.stringify(M.song), song, 'browsing never executes the script');
     } finally { A.consoleReset(); U.console.links = null; U.spl.src = src0; U.spl.name = name0; A.setSong(start); H.page('notes'); H.frames(1); }
   };
   T['console: Tab completes what lesson, sound, osc and open take next'] = async () => {
@@ -279,6 +563,19 @@ module.exports = (H, assert) => {
       assert.strictEqual(tab('open tape-s').text, 'open tape-study ', 'open: a script by its name');
       assert.strictEqual(tab('ope').text, 'open ', 'the word itself');
     } finally { A.consoleReset(); A.setSong(start); H.frames(1); }
+  };
+  T['console: Design opens a live SPL prompt and the window button closes it'] = async () => {
+    A.consoleReset();
+    try {
+      H.page('design'); H.clickId('dz.console'); H.frames(2);
+      assert.strictEqual(K.edit.id, 'console.field');
+      for (const line of ['let bars = 4', 'say bars * 2']) {
+        type(line); key('Enter'); await settle(); H.frames(1);
+      }
+      assert.strictEqual(said().at(-1), '8');
+      H.clickId('console.close'); H.frames(2);
+      assert(!U.console.open && !K.edit);
+    } finally { K.edit = null; U.console.open = 0; A.consoleReset(); H.frames(1); }
   };
   T['console: HI-RES, ` opens the strip typing; Return runs, Tab completes, up brings a line back, Escape closes; the lints hold'] = async () => {
     const start = V.clone(M.song); A.consoleReset();
@@ -310,6 +607,11 @@ module.exports = (H, assert) => {
       U.console.draft = 'whe'; tapId('lo.con.tab'); assert(U.console.draft === 'where ', 'TAB: ' + U.console.draft);
       tapId('lo.con.run'); await settle(); H.frames(1); assert(said().some(s => /^PAGE /.test(s)), 'RUN');
       tapId('lo.con.clear'); assert(!U.console.log.length, 'CLEAR');
+      await A.consoleLine('lesson');
+      for (const first of ['ground', 'tremolo', 'one']) {
+        tapId('lo.con.link4'); await settle();
+        assert.strictEqual(U.console.links[0].line, 'lesson ' + first);
+      }
       // composing by touch: the roll at the top, what to do next a button each, show filling the line
       const t = M.song.tracks.findIndex(x => x.mode !== 3 && x.mode !== 4 && x.patterns && x.patterns.length);
       await A.consoleLine('in track ' + (t + 1)); await A.consoleLine('= c4 e g b'); H.frames(1);
@@ -321,6 +623,13 @@ module.exports = (H, assert) => {
       assert(H.hit('lo.con.link0') && H.hit('lo.con.link4') && A.lesson().at === 0, 'the lesson\'s links, a button each');
       tapId('lo.con.link0'); await settle(); await settle(); H.frames(1); assert(A.lesson() && A.lesson().at === 1, 'NEXT by touch: ' + JSON.stringify(A.lesson()));
       lints('the CONSOLE card in a lesson');
+      await A.consoleLine('lesson return'); await A.consoleLine('lesson three');
+      tapId('lo.con.context'); await settle(); H.frames(2);
+      assert(A.lesson().inContext && U.lo.scr['lo.study'].y === 0, 'read from the start of the listening note');
+      lints('the listening note');
+      tapId('lo.con.context'); await settle(); H.frames(2);
+      assert(!A.lesson().inContext && A.lesson().at === 0, 'STEP returns to the same prompt');
+      await A.consoleLine('lesson return');
       // a list to choose from: four to a page and MORE, a button each
       await A.consoleLine('lesson stop'); await A.consoleLine('in track ' + (t + 1)); await A.consoleLine('osc'); H.frames(2);
       assert(U.console.links.map(l => l.label).join(' ') === 'OFF OSC FM TABLE MORE' && H.hit('lo.con.link4'), 'osc: the kinds four to a page: ' + U.console.links.map(l => l.label).join(' '));

@@ -92,7 +92,7 @@ X.next = (st, ev) => {
       if (!playing(st)) { s.state = 'PLAYING'; s.last = 'PLAY'; fx.push(['rec', false], ['mode', 'SONG'], ['play']); }
       break;
     case 'LOCATE': // a bar of the song: e.bar
-      fx.push(['songBar', e.bar]);
+      fx.push(e.preview ? ['songBar', e.bar, e.preview] : ['songBar', e.bar]);
       if (st.state === 'PLAYING') break;
       s.state = 'PLAYING'; s.last = 'PLAY'; fx.push(['rec', false]);
       if (!playing(st)) fx.push(['mode', 'SONG'], ['play']);

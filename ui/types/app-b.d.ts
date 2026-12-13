@@ -128,6 +128,13 @@ interface S88AppApi {
   /** the tract's centre line, glottis to lips, and its normals */
   tractLine(): { x: number; y: number; nx: number; ny: number }[]; // (voice.js)
   /** the tract the engine sings now (at rest: TRACT_REST) */
+  tractQ(area: number[]): [number, number];
+  squareNow(): { x: number; y: number } | null;
+  wordAt(line: string, track: number): number;
+  SUNG_CUBE: { axes: string[]; notes: number[]; vowels: string[]; efforts: string[] };
+  cubeVowel(q1: number, q2: number): number;
+  cubeRegister(m: number): number;
+  cubeNow(): { x: number; y: number; z: number; note: number | null; live: boolean };
   tractNow(): number[]; // (voice.js)
   voiceParts: {
     sp(key: string, extra?: Partial<NonNullable<CommandSpec['value']>>): { path(c: CommandCtx): Path } & Partial<NonNullable<CommandSpec['value']>>;
@@ -204,6 +211,7 @@ interface BudgetNow { slots: number; pool: number; expanded: boolean; rom: numbe
 type BandOrStub = Partial<BandApi> & Pick<BandApi, 'genres' | 'genre' | 'build' | 'parseTheme' | 'themeText'> & { stub?: boolean };
 /** a genre as COMPOSE lists it: the composer's row over ui/genres.json's (genres.js) */
 interface GenreRow {
+  code?: string;
   name: string; family: string; place?: string; year?: number | number[]; bpm?: number; mode?: string; swing?: number; key?: number;
   parent?: unknown; plan?: string; tag?: string; sounds?: string[]; band?: Record<string, unknown>;
 }
@@ -244,7 +252,13 @@ interface BandParts {
   pickArgs(c: CommandCtx, r: () => number): { name: string } | null;
 }
 /** what COMPOSE's page reads (A.band, genres.js) */
+interface BandLineup {
+  players: { name: string; sound: string; role: number }[];
+  notice: string;
+  ready?: Promise<void>;
+}
 interface BandList {
+  lineup(rec: GenreRow): BandLineup;
   genres(): GenreRow[]; shownOf(list: GenreRow[]): GenreRow[]; COLS: GenreCol[]; famCol(f: string): string;
   genreRec(name: string): GenreRow | null; select(name: string): void; ROLES: string[]; AMOUNTS: number[]; amount(): number;
   aboutOf(rec: GenreRow | null | undefined): string; bandOf(rec: GenreRow | null | undefined): string[]; lastStep(): string | null;
@@ -370,12 +384,64 @@ interface S88AppApi {
   /** your blocks (roadmap 4): sound designs saved as one */
   designBlocks(): { name: string; about?: string; graph: MicroGraph; defaults?: number[] }[];
   /** (SPL, 53) the script run: one undo step, its output and its failing line kept in U.spl */
+  panelItems(): MenuItem[];
+  hasPanel(): boolean;
+  panelControl(key:string,scene?:boolean): ScriptWidget | undefined;
+  checkControls(widgets:ScriptWidget[],picture:boolean):number;
+  refreshPicture(draft:PictureDraft):Promise<void>;
+  showTouchPanel():void;
+  panelAction(view:ScriptPanel,i:number):ButtonOpts;
+  panelRoll(view:ScriptPanel):ReturnType<S88AppApi['consolePreview']>;
+  scriptPanel(): ScriptPanel | null;
+  closePanel(): void;
+  runPanel(src: string): Promise<SplResult>;
+  transitionScript(p: ReturnType<S88SplApi['parse']>): boolean;
+  readTransition(src: string): SplTransition | null;
+  listenTransition(draft: boolean): Promise<void>;
+  effectPlan(src:string):S88EffectRead|null;
+  effectDraft():EffectDraft|null;
+  voiceScript(src:string):boolean;
+  voiceDraft():VoiceDraft|null;
+  voiceCycle(d:VoiceDraft):Float32Array;
+  buildVoice(src:string):Promise<{program?:MicroProg;result:SplResult}>;
+  keepVoice(p:MicroProg):boolean;
+  splBuilt(): MicroProg | null;
   splRun(src: string): Promise<SplResult>;
+  genreHooks: Record<string, string[]>;
+  splCommands(): string[];
+  splRemainingArgs(head: string, id: string): string[];
+  splCommonPrefix(hits: string[]): string;
+  splChange(src: string, a: number, b: number, key: 'Enter' | 'Tab', shift: boolean, mode: SplEditorMode): { from: number; to: number; text: string; select?: boolean; list?: string[] };
+  splInspect(src: string, mode?: SplEditorMode): ReturnType<S88SplApi['parse']>;
   /** the machine's own scripts by kind (ui/spl/**), a name as its path, one opened into SCRIPT, the OPEN menu's items */
+  splFiles: Record<string, string[]>;
+  wipePath(id:number):string;
+  splWipes: Record<number,string>;
+  splLibraries: Record<string, { funcs: string[]; uses: string[] }>;
+  splComplete(src: string, caret: number, mode?: SplEditorMode): { insert: string; list: string[] };
+  pictureLoops():string[];
+  loopStill(name:string,libraries:Map<string,string>):Promise<null|((at:number)=>{px:Uint8Array;pal:number[]})>;
+  panelTools: {name: string; label: string; tip: string; pitched: boolean}[];
   SPL_SHIPPED: { kind: string, name: string, about: string, files: string[] }[];
+  studies: [string, string, string][];
   splFind(name: string): string;
+  splOpenHint(path: string, src: string): string;
   splOpen(name: string): Promise<{ ok: boolean, path: string, src: string }>;
-  splOpenItems(): MenuItem[];
+  pixelPlan(src:string):PixelPlan|null;
+  pixelLink(ch:number,key:string):{name:string;label:string}|null;
+  pixelEdit():{ch:number;copy:boolean}|null;
+  pixelDraft():PixelDraft|null;
+  pictureScript(src:string):boolean;
+  pictureDraft():PictureDraft|null;
+  sceneDraft():PictureDraft|null;
+  closeSceneDraft():void;
+  splTopics():ScriptTopic[];
+  splArgs(id:string):[string,string][];
+  splTemplate(id:string,include?:string[]):string;
+  splIcon(src:string): string | null;
+  splMetadata: Record<string, SplMetadata>;
+  splPicks: { path: string; title: string; cue: string }[];
+  splOpenItems(browse: (kind?: string) => void, kind?: string): MenuItem[];
   splHost: SplHost;
   consoleLine(text: string): Promise<{ ok: boolean, error?: string }>;
   consoleNames(): { words: string[], aliases: Record<string, string>, commands: string[], names: string[], funcs: string[] };
@@ -393,7 +459,7 @@ interface S88AppApi {
   consoleReset(): void;
   consoleParts: { WORDS: Record<string, (w: string[], line: string) => any>, COMPLETE: Record<string, (w: string[]) => string[]>, out(s: string): void, err(s: string): void, trackHere(): number, runSpl(src: string, label: string): Promise<{ ok: boolean, out: string[], error?: string, line?: number }>, before: ((line: string) => boolean | Promise<boolean>)[], names(): string[], after: ((line: string) => void)[], reset: (() => void)[], links?: (ls: [string, string][]) => void };
   /** the lesson under way at the console (os/app/console-lesson.js), or null */
-  lesson(): { name: string, title: string, at: number, steps: number, step: string } | null;
+  lesson(): { name: string, hasContext: boolean, inContext: boolean, chip?: string, title: string, at: number, steps: number, step: string, words?: string[] } | null;
   /** the lesson under way left, as its STOP leaves it (a course opened: one at a time) */
   lessonStop(): void;
   /** (COURSES, os/app/course.js) the courses shipped, the one under way as its card shows it, the roll's overlay, the card in words */
@@ -404,7 +470,7 @@ interface S88AppApi {
   courseOverlay(): { other: number, notes: { s: number, n: number, l: number }[], verts: ((CPVert & { motion: string }) | { at: number, num: number | string, kind: string, motion?: string })[], marks: { at: number, voice: string, rule: string, text: string, unit: number, n?: number }[], cf: number, cp: number } | null;
   courseText(): string[];
   courseParse(name: string, text: string): any;
-  consolePreview(typing?: string): { from: number, to: number, notes: { s: number, n: number, l: number }[], ghost: { s: number, n: number, l: number }[], error: string, cursor: number, sel: number[] | null, span: number[], drum: boolean, unit: string } | null;
+  consolePreview(typing?: string): { removed?: Set<number>, from: number, to: number, notes: { s: number, n: number, l: number }[], ghost: { s: number, n: number, l: number }[], error: string, cursor: number, sel: number[] | null, span: number[], drum: boolean, unit: string } | null;
   /** the node kinds and listing of the tool open (S88Micro for MUSIC EFFECT, S88Pix for VIDEO EFFECT and WIPE) */
   designKit(): { NODES: Record<string, MicroNodeType>; listing(p: Partial<MicroProg>): string[] };
   /** what the tool open makes: MUSIC EFFECT, VIDEO EFFECT or WIPE */
@@ -428,8 +494,11 @@ interface S88AppApi {
   /** (spec 72) how many knobs a design shows: 4 to 16, past the highest KNOB it reads */
   designKnobs(g: MicroGraph): number;
   /** the design's program, listed a step a line */
+  designCost(p:MicroProg):number;
   designListing(s: Song): string[];
   /** (THE RACKS) the patch read as a rack, said a cable a line, and written back as SPL */ rackOf(g: MicroGraph | null | undefined, tool?: string): { modules: RackModuleT[]; cables: { from: RackJackT; to: RackJackT; a: string; b: string; kind: string }[] }; rackSay(g: MicroGraph | null | undefined, tool?: string): string[]; rackScript(p: MicroProg | null | undefined): string;
+  designDraft(p: MicroProg, source: string, statements: any[]): { controls: Record<number, FaceControl>; title?: string; warning?: string; error?: string; line?: number };
+  designBuffer(p: MicroProg | null): { text:string|null; terr:string; tline:number };
   /** a design as the SPL that makes it, and made again from such a text in its place */ designText(p: MicroProg | null | undefined): string; designFromText(src: string): Promise<{ ok: boolean; error: string; line: number }>;
 }
 interface S88AppApi {
@@ -455,10 +524,10 @@ interface S88AppApi {
   /** the song HEAR IT makes at GENRE DESIGN's seed: its sections, bars, tempo, and each theme's variation (0 the theme) */
   designGenreForm(): BandFormShown | null;
   /** a genre's rules for a seed, as its code (SPL) chooses them: null with no code */
-  genreRules(g: BandGenre | null, seed: number): Promise<BandRules | null>;
+  genreRules(g: BandGenre | null, seed: number, playersOnly?: boolean): Promise<BandRules | null>;
   /** the rules of the genre being designed at its seed (worked out again when either changed); what its code said last */
   designGenreRules(): Promise<BandRules | null>;
-  designGenreCodeState(): { error: string; line: number; busy: boolean; out: string[] };
+  designGenreCodeState(): { players: BandPlayer[]; error: string; line: number; busy: boolean; out: string[] };
   /** THE GM CARD (os/app/gm.js, section 58): the card as the engine has it, or null when out */
   gmCard(): any;
   /** the GM program a sound plays (0..127, 128 the kit), -1 when none */
@@ -543,4 +612,21 @@ interface S88ScreenApi {
   fmDiagram(kind: string, alg: number, x: number, y: number, w: number, h: number, sel?: number): void;
   /** the bank page in the FM editor's operators' place (v-fm.js) */
   fmBankPanel(x: number, y: number, w: number, h: number): void;
+}
+
+interface ScriptTopic { label:string; icon:string; count:number; sections:Map<string,string[]> }
+interface ScriptWidget {
+  options?: string[];
+  limit?: number;
+  kind: 'caption' | 'field' | 'slider' | 'choice' | 'steps' | 'roll' | 'levels' | 'before' | 'after' | 'apply' | 'stop' | 'preset' | 'loop' | 'sequence';
+  label: string; key: string; low: number; high: number; value: PanelValue;
+}
+interface CycleReview {
+  k: number; saved: Sub; proposed: Sub; use: boolean[]; different: boolean[]; token: number;
+}
+interface ScriptPanel {
+  levels: {before:number; after:number}[];
+  revising: boolean; review?: CycleReview;
+  ghosts: Note[]; removed: Set<number>; added: number;
+  cycle?: Sub; problem: string; title: string; selection: string; widgets: ScriptWidget[]; t: number; p: number; pat: Pattern; preview: Note[]; edits: Op[];
 }

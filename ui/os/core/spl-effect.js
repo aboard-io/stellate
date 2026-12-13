@@ -19,7 +19,7 @@
 // sixteenths) read. tap(LINE, SECONDS) is the line that far back (between samples, the two either side), write(LINE,
 // X) puts this sample's into it, once a sample. Anything else (strings, lists, reads of the song, commands) is not in an
 // effect. What depends only on the knobs, sr and bpm is worked out once a chunk, before the region; the rest in it.
-// SPL runs the block (S88Spl.block) as a call of the `effects` library (ui/spl/effects.spl): design.program puts the
+// SPL runs the block (S88Spl.block) as a call of the `effects` library (ui/spl/libraries/effects.spl): design.program puts the
 // program in the song's designs, the block as written kept on it (its SPL view). reference() writes the same block as a
 // plain SPL script over a list of samples: what the program is held to (tests/spl.test.mjs).
 'use strict';
@@ -27,6 +27,26 @@
   const MC = window.S88Micro;
   /** @param {number} line @param {string} m */
   const bad = (line, m) => { const e = /** @type {Error & { line: number }} */ (new Error(m)); e.line = line; return e; };
+  /** @param {FaceControl} c */
+  const validControl = ({ label, tip, scale, low, high, unit }) =>
+    typeof label === 'string' && !!label.trim() && label.length <= 16 &&
+    typeof tip === 'string' && tip.length <= 140 && typeof unit === 'string' && unit.length <= 5 &&
+    !/[\r\n]/.test(label + tip + unit) && ['linear','exp','steps','switch'].includes(scale) &&
+    Number.isFinite(low) && Number.isFinite(high) && Number.isFinite(high - low) && high > low &&
+    (scale !== 'exp' || (low > 0 && Number.isFinite(high / low))) &&
+    (scale !== 'steps' || (Number.isInteger(low) && Number.isInteger(high)));
+  // Shared by Script, Design and the offline SPL catalogue.
+  /** @param {CommandArgs} a @param {number} count @param {{kind?:string,px?:number[][]}|null|undefined} program */
+  function panelControl(a,count,program) {
+    if (!Number.isInteger(a.k) || a.k<0 || a.k>=count) return null;
+    if (a.group!==undefined && (typeof a.group!=='string' || a.group.length>16 || /[\r\n]/.test(a.group))) return null;
+    if (a.scale==='switch' && (a.low!=null || a.high!=null || a.unit)) return null;
+    if (a.start!=null && (program?.kind!=='GEN' || !program.px?.some(q=>q[0]===1 && q[4]===8+a.k) ||
+      !Number.isInteger(a.start) || a.start<0 || a.start>255)) return null;
+    const c={group:(a.group??'').trim(),label:a.label,scale:a.scale??'linear',low:a.low??0,
+      high:a.high??100,unit:a.unit??'',tip:a.tip??'',...(a.start==null?{}:{start:a.start})};
+    return validControl(c) ? c : null;
+  }
   const MAX_KNOBS = 16, MAX_LINES = 8, MAX_UNROLL = 64, MAX_INLINE = 8;
   // what a body reads: the chunk's (K4 SR, K5 BPM, K7 POS) and the sample's
   const READS = /** @type {Record<string, number>} */ ({ sr: 4, bpm: 5, pos: 7 });
@@ -46,9 +66,13 @@
    */
   function read(name, lines, at, text) {
     const SP = window.S88Spl;
-    /** @type {string[]} */ const knobs = []; /** @type {number[]} */ const defaults = [];
+    /** @type {string[]} */ const knobs = []; /** @type {number[]} */ const defaults = [], knobLines = [];
     /** @type {[string, number][]} */ const lns = []; /** @type {[string, number][]} */ const states = [];
     let about = '', started = false;
+    /** @type {EffectFace} */
+    const face = { title: '', meter: false, controls: [] };
+    const assigned = new Set();
+    let group = '';
     const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || states.some(s => s[0] === n);
     const word = (/** @type {string} */ n, /** @type {number} */ line) => {
       if (!NAME.test(n)) throw bad(line, 'A NAME IS A WORD');
@@ -61,6 +85,33 @@
       const t = l.text.replace(/#.*$/, '').trim();
       let m = /^about\s+"([^"]*)"$/i.exec(l.text.trim());
       if (m && !started) { about = m[1].toUpperCase().slice(0, 160); body.push(''); continue; }
+      // Interface declarations are part of the source. They consume no DSP
+      // instructions and leave the knob order and automation addresses intact.
+      if (/^(faceplate|meter|control|switch|group|signal)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
+        if (started) throw bad(l.line, 'Put the faceplate before the signal code.');
+        const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
+        const signal = /^signal\s+(hit|buzz)$/i.exec(t);
+        const section = /^group\s+"([^"]{0,16})"$/i.exec(t);
+        const spec = /^(control|switch)\s+(\w+)\s+"([^"]{1,16})"(?:\s+(linear|exp|steps)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+"([^"]{0,5})")?(?:\s+"([^"]{1,140})")?$/i.exec(t);
+        if (title && !face.title) face.title = title[1];
+        else if (/^meter level$/i.test(t) && !face.meter) face.meter = true;
+        else if (signal && !face.signal) face.signal=signal[1].toLowerCase()==='hit'?'hit':'buzz';
+        else if (section) group = section[1].trim();
+        else if (spec) {
+          const k = knobs.indexOf(spec[2]);
+          if (k < 0) throw bad(l.line, 'Declare knob ' + spec[2] + ' first.');
+          if (assigned.has(k)) throw bad(l.line, 'Two controls for ' + spec[2]);
+          assigned.add(k);
+          const toggle = spec[1].toLowerCase() === 'switch';
+          if (toggle && spec[4]) throw bad(l.line, 'A switch has no scale.');
+          const scale = toggle ? 'switch' : (spec[4] || 'linear').toLowerCase();
+          const low = Number(spec[5] ?? 0), high = Number(spec[6] ?? 100);
+          face.controls[k] = { group, order: assigned.size - 1, label: spec[3], scale: /** @type {FaceControl['scale']} */ (scale),
+            low, high, unit: spec[7] || '', tip: spec[8] || '' };
+          if (!validControl(face.controls[k])) throw bad(l.line, 'Check the control range. Exponential scales start above zero.');
+        } else throw bad(l.line, 'Check the title, meter, signal or control. Use signal hit or signal buzz.');
+        body.push(''); continue;
+      }
       m = /^(knob|line|state)\s+(\S+)\s*(?:=\s*(-?[0-9.]+(?:e[+-]?\d+)?))?$/i.exec(t);
       if (m) {
         if (started) throw bad(l.line, 'THE KNOBS, LINES AND STATES COME FIRST');
@@ -68,7 +119,8 @@
         if (kind === 'knob') {
           if (knobs.length >= MAX_KNOBS) throw bad(l.line, MAX_KNOBS + ' KNOBS AT MOST');
           const d = m[3] == null ? 50 : v; if (!(d >= 0 && d <= 100)) throw bad(l.line, 'A KNOB STARTS AT 0 TO 100');
-          knobs.push(n); defaults.push(Math.round(d));
+          knobs.push(n); defaults.push(Math.round(d)); knobLines.push(l.line);
+          face.controls.push({ label: n, scale: 'linear', low: 0, high: 100, unit: '', tip: '' });
         } else if (kind === 'line') {
           if (lns.length >= MAX_LINES) throw bad(l.line, MAX_LINES + ' LINES AT MOST');
           if (!(v > 0)) throw bad(l.line, 'LINE NAME = SECONDS');
@@ -100,7 +152,7 @@
       (inDef ? defs : main).push(s);
       if (opens) ++depth; else if (ends && --depth === 0 && inDef) inDef = false;
     }
-    return { name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
+    return { face, knobLines, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
   }
 
   /**
@@ -328,7 +380,7 @@
    */
   function reference(r, inL, inR, o = {}) {
     const sr = o.sr || 48000, num = (/** @type {number} */ x) => String(x), f32 = Math.fround;
-    const out = ['spl 2'].concat(r.defs, [
+    const out = r.defs.concat([
       'def tap(ln, secs)', '  let n = len(ln.b)', '  let d = clamp(secs * ln.sr, 1, n - 2)', '  let i = floor(d)', '  let a = ln.b[(ln.w - i) % n]',
       '  return a + (ln.b[(ln.w - i - 1) % n] - a) * (d - i)', 'end',
       'def write(ln, x)', '  ln.b[ln.w] = x', '  ln.w = (ln.w + 1) % len(ln.b)', 'end',
@@ -343,8 +395,8 @@
     return out.join('\n') + '\n';
   }
 
-  /** a script's first effect block read (its lines found as SPL finds them), or an Error at its line @param {string} src */
-  function from(src) {
+  /** a script's first effect block read (its lines found as SPL finds them), or an Error at its line @param {string} src @param {boolean} [alone] */
+  function from(src,alone=false) {
     const ls = String(src).split('\n'), i = ls.findIndex(l => /^\s*effect\s+\S/.test(l));
     if (i < 0) throw bad(0, 'NO EFFECT');
     const m = /^\s*effect\s+(?:"([^"]*)"|([A-Za-z_][A-Za-z0-9_]*))\s*(#.*)?$/.exec(ls[i]); if (!m) throw bad(i + 1, 'EFFECT NAME');
@@ -356,14 +408,17 @@
       lines.push({ line: n + 1, text: ls[n] });
     }
     if (n >= ls.length) throw bad(i + 1, 'EFFECT WITHOUT END');
+    if (alone && ls.some((s,k)=>(k<i || k>n) && !/^\s*(?:#|$)/.test(s))) throw bad(i+1,'Preview one effect on its own.');
     let a = i; while (a > 0 && /^\s*#/.test(ls[a - 1])) --a; // (the comments just above it, as SPL keeps them)
     return read(m[1] != null ? m[1] : m[2], lines, i + 1, ls.slice(a, n + 1).map(l => l.replace(/\s+$/, '')).join('\n'));
   }
 
-  window.S88Effect = { FNS, READS, read, from, reference };
+  window.S88Effect = { validControl, panelControl, FNS, READS, read, from, reference };
   // SPL's block: effect NAME ... end, its body SPL
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
+    vocabulary: () => ({ names: IO.concat(Object.keys(READS)), funcs: Object.keys(FNS).concat('tap', 'write'),
+      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'control', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'def', 'return', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text).prog]] };

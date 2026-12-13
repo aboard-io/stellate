@@ -1,0 +1,46 @@
+# @title Bar
+# @about Two edges part from a line. Set phase to 32 for a diagonal seam.
+
+design.tool value=4
+design.pixel name="BAR" wipe=true nodes=[
+  ["phase", "NUMBER", 20, 20, {"v": 0}, ["PHASE", 0, 255]],  # @variants 0 16 32 48 64 80 96 112
+  ["offset", "ADD", 144, 20, {"a": "phase", "b": 64}],
+  ["x", "X", 20, 114],
+  ["xsize", "WIDTH", 20, 208],
+  ["xgain", "SIN", 268, 208, {"phase": "offset"}],
+  ["xhalf", "SHIFT", 144, 208, {"a": "xsize", "n": -1}],
+  ["xpos", "SUB", 268, 114, {"a": "x", "b": "xhalf"}],
+  ["xstart", "MULT", 392, 208, {"a": "xhalf", "b": "xgain"}],
+  ["xend", "SUB", 516, 208, {"a": "xstart", "b": "xgain"}],
+  ["xnegend", "SUB", 640, 208, {"a": 0, "b": "xend"}],
+  ["xlo", "MAX", 764, 208, {"a": "xstart", "b": "xnegend"}],
+  ["xnegstart", "SUB", 516, 302, {"a": 0, "b": "xstart"}],
+  ["xhi", "MAX", 640, 302, {"a": "xend", "b": "xnegstart"}],
+  ["xpart", "MULT", 392, 114, {"a": "xpos", "b": "xgain"}],
+  ["y", "Y", 20, 584],
+  ["ysize", "HEIGHT", 20, 396],
+  ["ygain", "SIN", 268, 396, {"phase": "phase"}],
+  ["yhalf", "SHIFT", 144, 396, {"a": "ysize", "n": -1}],
+  ["ypos", "SUB", 268, 584, {"a": "y", "b": "yhalf"}],
+  ["ystart", "MULT", 392, 396, {"a": "yhalf", "b": "ygain"}],
+  ["yend", "SUB", 516, 396, {"a": "ystart", "b": "ygain"}],
+  ["ynegend", "SUB", 640, 396, {"a": 0, "b": "yend"}],
+  ["ylo", "MAX", 764, 396, {"a": "ystart", "b": "ynegend"}],
+  ["ynegstart", "SUB", 516, 490, {"a": 0, "b": "ystart"}],
+  ["yhi", "MAX", 640, 490, {"a": "yend", "b": "ynegstart"}],
+  ["ypart", "MULT", 392, 584, {"a": "ypos", "b": "ygain"}],
+  ["distance", "ADD", 764, 114, {"a": "xpart", "b": "ypart"}],
+  ["travel", "ABS", 888, 114, {"a": "distance"}],
+  ["near", "ADD", 888, 208, {"a": "xlo", "b": "ylo"}],
+  ["far", "ADD", 888, 302, {"a": "xhi", "b": "yhi"}],
+  ["span", "MAX", 1012, 302, {"a": "near", "b": "far"}],
+  ["scaled", "MULT", 1136, 114, {"a": "travel", "b": 255}],
+  ["edge", "DIV", 1260, 114, {"a": "scaled", "b": "span"}],
+  ["out", "OUT", 1384, 114, {"v": "edge"}]
+]
+vid.sel ch=0
+design.use
+
+# @family BAR
+# @tiles BAR 0 | BAR 22 | BAR 45 | BAR 67
+# @tiles BAR 90 | BAR 112 | BAR 135 | BAR 157

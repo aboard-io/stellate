@@ -23,31 +23,54 @@ const page = (P, x0, y0, x1, y1, c) => {
 // a green plus, arms t thick and s long, its top-left at (x, y)
 const plus = (P, x, y, s, t) => { const o = (s - t) >> 1; return P.rect(x + o, y, t, s, 'g').rect(x, y + o, s, t, 'g').keyline('g').outline(); };
 
+// One round arrow for playback. The pair of straight arrows belongs to Repeat in Arrange.
+function loop(P, n) {
+  if (n === 12) return art([
+    '.......#....',
+    '...#####....',
+    '..#######...',
+    '.###...###..',
+    '.##....##...',
+    '.##....#..##',
+    '.##.......##',
+    '.##.......##',
+    '.###.....###',
+    '..###...###.',
+    '...#######..',
+    '....#####...',
+  ])(P);
+  const [r, t, tip, neck, mid, wing] = n === 16 ? [6, 3, 14, 9, 5, 4] :
+    n === 24 ? [9, 4, 22, 14, 6, 5] : [12, 5, 30, 19, 9, 7];
+  const x = n / 2, y = mid + r - Math.ceil(t / 2);
+  return P.ring(x, y, r, t, '#', 0, 4.86)
+    .rect(x, y - r, neck - x, t, '#')
+    .poly([[neck, mid - wing], [tip, mid], [neck, mid + wing]], '#');
+}
+
 export const icons = {
   // ---------------------------------------------------------------- transport
-  play: { is: 'a green triangle: go',
-    12: P => art(['............', '...gg.......', '...ggg......', '...gggg.....', '...ggggg....', '...gggggg...', '...gggggg...', '...ggggg....', '...gggg.....', '...ggg......', '...gg.......', '............'])(P).outline() },
-  stop: { is: 'a square block: stop', 12: P => P.rect(2, 2, 8, 8, 'd').outline() },
-  // the glint is a pixel decision, not a shape: fix sets single pixels after the drawing
-  rec: { is: 'a red lamp: record', 12: P => P.disc(6, 6, 4, 'r').outline(), fix: { 12: [[4, 4, 'W']] } },
-  loop: { is: 'an arrow going round: go round again',
-    12: P => art(['............', '......b.....', '..bbbbbb....', '.bbbbbbbb...', '.bb...bb....', '.bb...b..bb.', '.bb......bb.', '.bb......bb.', '.bbbbbbbbbb.', '..bbbbbbbb..', '............', '............'])(P).outline(),
-    16: P => P.ring(8, 8, 5, 2, 'b', 0, 4.85).poly([[9, 1], [12, 4], [9, 7]], 'b').outline(),
-    32: P => P.ring(16, 17, 11, 4, 'b', 0, 4.85).poly([[17, 3], [26, 9], [17, 15]], 'b').outline() },
-  metro: { is: 'a wooden metronome, its arm swinging',
-    12: P => art(['............', '.....nn.....', '....nnnn....', '....nnnn....', '...nnnnnn...', '...nnnnnn...', '..nnnnnnnn..', '..nnnnnnnn..', '.nnnnnnnnnn.', '.nnnnnnnnnn.', '............', '............'])(P).outline()
-      .rect(5, 3, 2, 5, 'K').rect(4, 5, 4, 3, 'K').line(5, 8, 7, 3, 'W').rect(6, 4, 2, 1, 'J') },
-  plus: { is: 'a green cross: add one', 12: P => P.rect(5, 1, 2, 10, 'g').rect(1, 5, 10, 2, 'g').outline(),
-    24: P => P.rect(9, 3, 6, 18, 'g').rect(3, 9, 18, 6, 'g').outline() },
-  del: { is: 'a red X: remove this one',
-    12: P => art(['............', '.rrr....rrr.', '.rrrr..rrrr.', '..rrrrrrrr..', '...rrrrrr...', '....rrrr....', '....rrrr....', '...rrrrrr...', '..rrrrrrrr..', '.rrrr..rrrr.', '.rrr....rrr.', '............'])(P).outline() },
-  trash: { is: 'a metal dustbin with its lid: delete',
-    12: P => P.rect(1, 3, 10, 2, 'm').rect(2, 6, 8, 5, 'm').outline().rect(4, 0, 4, 1, '#').px(4, 1, '#').px(7, 1, '#').rect(4, 7, 1, 3, '#').rect(7, 7, 1, 3, '#') },
-  dup: { is: 'two sheets of paper, one copied from the other',
-    12: P => P.rect(1, 1, 6, 7, 'w').outline().rect(4, 4, 8, 8, '#').rect(5, 5, 6, 6, 'w').rect(6, 7, 4, 1, 'S') },
-  undo: { is: 'an arrow turning back to the left',
-    12: P => art(['............', '...b........', '..bbbbbbb...', '.bbbbbbbbb..', '..bb....bbb.', '...b.....bb.', '.........bb.', '.........bb.', '...bbbbbbbb.', '...bbbbbbb..', '............', '............'])(P).outline() },
-  redo: { is: 'an arrow turning back to the right', 12: 'undo' },
+  play: { preferred: true, is: 'a green triangle to play the song',
+    12: P => art(['............','..gg........','..gggg......','..gggggg....','..gggggggg..','..ggggggggg.','..ggggggggg.','..gggggggg..','..gggggg....','..gggg......','..gg........','............'])(P).outline() },
+  stop: { preferred: true, is: 'a solid square to stop playback', 12: P => P.rect(2, 2, 8, 8, 'd').outline().rect(3, 3, 6, 1, 'S') },
+  rec: { preferred: true, is: 'a red disc to record a performance', 12: P => P.disc(6, 6, 5, 'r').outline().rect(3, 3, 2, 1, 'W').px(3, 4, 'W') },
+  loop: { preferred: true, is: 'a circular arrow to loop the current scene',
+    12: loop, 16: loop, 24: loop, 32: loop },
+  metro: { preferred: true, is: 'a metronome with a swinging brass weight',
+    12: P => P.poly([[5,1],[7,1],[10,9],[2,9]], 'n').rect(1,9,10,2,'n').outline()
+      .rect(5,3,2,6,'K').line(5,8,8,2,'W').rect(6,4,2,2,'J') },
+  plus: { preferred: true, is: 'a green plus to add an item',
+    12: P => P.rect(4, 1, 4, 10, 'g').rect(1, 4, 10, 4, 'g').outline(),
+    24: P => P.rect(9, 2, 6, 20, 'g').rect(2, 9, 20, 6, 'g').outline() },
+  del: { preferred: true, is: 'a red cross to remove an item',
+    12: P => art(['............', '.rr......rr.', '.rrr....rrr.', '..rrr..rrr..', '...rrrrrr...', '....rrrr....', '....rrrr....', '...rrrrrr...', '..rrr..rrr..', '.rrr....rrr.', '.rr......rr.', '............'])(P).outline() },
+  trash: { preferred: true, is: 'a lidded bin to delete the selection',
+    12: P => P.rect(1, 3, 10, 2, 'm').rect(2, 6, 8, 5, 'm').outline().rect(4, 1, 4, 1, 'N')
+      .rect(4, 6, 1, 4, 'N').rect(7, 6, 1, 4, 'N') },
+  dup: { preferred: true, is: 'two sheets with matching lines to make a copy',
+    12: P => P.rect(1, 1, 6, 7, 'w').outline().rect(4, 4, 8, 8, '#').rect(5, 5, 6, 6, 'W').rect(6, 6, 4, 1, 'N').rect(6, 8, 3, 1, 'N') },
+  undo: { preferred: true, is: 'a left arrow to undo the last change',
+    12: P => art(['............','....#.......','...##.......','..########..','###########.','.###########','..###....###','...##....###','....#...####','......#####.','......####..','............'])(P) },
+  redo: { preferred: true, is: 'a right arrow to restore an undone change', 12: 'undo' },
   init: { is: 'a broom, standing on its bristles: sweep it back to plain',
     12: P => P.rect(5, 1, 2, 5, 'n').bits(0, 6, ['   yyyyyy', '  yyyyyyyy', ' yyyyyyyyyy', ' yyyyyyyyyy', ' yyyyyyyyyy']).outline().rect(3, 9, 1, 2, 'Y').rect(5, 9, 1, 2, 'Y').rect(7, 9, 1, 2, 'Y').rect(9, 9, 1, 2, 'Y') },
   rename: { is: 'a name field and the text cursor: type a new name',
@@ -120,18 +143,18 @@ const UP24 = runs(rowsOf(24), Array.from({ length: 10 }, (_, i) => [11 - i, 2 + 
 // a stroke at 45 degrees, rows of w pixels: from (x, y), one pixel along each row, n rows (dx -1 or +1)
 const diag45 = (P, x, y, n, dx, w, ch) => { for (let i = 0; i < n; ++i) P.rect(x + dx * i, y + i, w, 1, ch); return P; };
 const BIG = {
-  play: P => { for (let i = 0; i < 20; ++i) P.rect(6, 2 + i, i < 10 ? i + 2 : 21 - i, 1, 'g'); return P.outline().rect(8, 7, 1, 3, 'W'); },
-  stop: P => P.rect(4, 4, 16, 16, 'd').outline().rect(6, 6, 4, 1, 'W').rect(6, 7, 1, 3, 'W'),
-  rec: P => P.disc(12, 12, 8, 'r').outline().rect(8, 7, 2, 2, 'W').px(10, 7, 'W').px(8, 9, 'W'),
-  loop: P => P.ring(12, 13, 8, 3, 'b', 0, 4.85).poly([[13, 3], [19, 6.5], [13, 10]], 'b').outline(),
+  play: P => P.poly([[5, 2], [21, 12], [5, 22]], 'g').outline().rect(7, 6, 1, 9, 'W'),
+  stop: P => P.rect(3, 3, 18, 18, 'd').outline().rect(5, 5, 14, 1, 'S'),
+  rec: P => P.disc(12, 12, 10, 'r').outline().rect(6, 6, 4, 2, 'W').rect(6, 8, 2, 2, 'W'),
   metro: P => P.poly([[9, 3], [15, 3], [20, 19], [4, 19]], 'n').rect(3, 19, 18, 2, 'n').outline()
     .poly([[10, 6], [14, 6], [16, 16], [8, 16]], 'K').line(12, 16, 14, 8, 'W').rect(13, 10, 2, 2, 'J').px(12, 16, 'S').rect(5, 20, 14, 1, 'Y'),
-  del: P => { for (let i = 0; i < 15; ++i) P.rect(3 + i, 4 + i, 5, 1, 'r').rect(16 - i, 4 + i, 5, 1, 'r'); return P.outline(); },
+  del: P => { for (let i = 0; i < 15; ++i) P.rect(3 + i, 4 + i, 4, 1, 'r').rect(17 - i, 4 + i, 4, 1, 'r'); return P.outline(); },
   trash: P => P.rect(3, 5, 18, 3, 'm').poly([[5, 9], [19, 9], [18, 21], [6, 21]], 'm').outline().rect(9, 2, 6, 1, '#').rect(9, 3, 1, 2, '#').rect(14, 3, 1, 2, '#')
-    .rect(9, 11, 1, 8, '#').rect(12, 11, 1, 8, '#').rect(15, 11, 1, 8, '#').rect(4, 6, 6, 1, 'W'),
+    .rect(9, 11, 2, 8, 'N').rect(13, 11, 2, 8, 'N').rect(4, 6, 6, 1, 'W'),
   dup: P => P.rect(3, 2, 11, 14, 'w').outline().rect(5, 5, 7, 1, 'S').rect(5, 8, 3, 1, 'S').rect(8, 7, 14, 16, '#').rect(9, 8, 12, 14, 'w')
-    .rect(11, 11, 8, 1, 'S').rect(11, 14, 8, 1, 'S').rect(11, 17, 5, 1, 'S'),
-  undo: P => P.ring(14, 14, 7, 3, 'b', 4.71, 7).ring(14, 14, 7, 3, 'b', 0, 1.58).rect(8, 7, 7, 3, 'b').rect(6, 18, 9, 3, 'b').poly([[3, 8.5], [9, 4], [9, 13]], 'b').outline(),
+    .rect(11, 11, 8, 1, 'N').rect(11, 14, 8, 1, 'N').rect(11, 17, 5, 1, 'N'),
+  undo: P => P.poly([[2, 9], [10, 2], [10, 16]], '#').rect(9, 7, 9, 4, '#')
+    .rect(17, 8, 3, 4, '#').rect(18, 10, 4, 8, '#').rect(16, 16, 5, 4, '#').rect(11, 18, 8, 4, '#'),
   init: P => P.rect(11, 2, 2, 9, 'n').rect(9, 11, 6, 2, 'm').rect(8, 13, 8, 2, 'y').rect(6, 15, 12, 2, 'y').rect(5, 17, 14, 4, 'y').outline()
     .rect(7, 17, 1, 4, 'Y').rect(10, 17, 1, 4, 'Y').rect(13, 17, 1, 4, 'Y').rect(16, 17, 1, 4, 'Y'),
   rename: P => P.rect(3, 7, 17, 10, 'w').outline().rect(5, 10, 3, 4, 'K').rect(9, 10, 3, 4, 'K').rect(16, 3, 1, 18, '#').rect(14, 2, 5, 1, '#').rect(14, 21, 5, 1, '#'),

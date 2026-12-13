@@ -1,0 +1,34 @@
+# Turn one note into a little rhythm. The first switch keeps the original.
+# @icon mg:ECHO
+use "panels"
+let title = "Ripple"
+let taps = steps("taps", "Original and three echoes", [1, 1, 0, 1])
+let space = slider("gap", "Spacing", 1, 8, 1)
+let level = slider("level", "Echo level", 1, 127, 74)
+let changes = []
+let claimed = {}
+for note in here.notes as i
+  if taps.value[0] == 0 and not has(note, "w") and not has(note, "ph")
+    push(changes, omitnote(i))
+  else
+    claimed[note.s * 128 + note.n] = 1
+  end
+end
+for i in here.order
+  let note = here.notes[i]
+  repeat 3 as j
+    let at = note.s + (j + 1) * space.value
+    let key = at * 128 + note.n
+    if taps.value[j + 1] == 1 and at < here.length and not has(claimed, key)
+      let velocity = max(1, level.value - 12 * j)
+      push(changes, newnote(at, note.n, 1, velocity))
+      claimed[key] = 1
+    end
+  end
+end
+let panel = [taps, space, level, roll("New notes in green")]
+push(panel, button("before", "Original"))
+push(panel, button("after", "Hear the ripples"))
+push(panel, button("stop", "Stop"))
+push(panel, button("apply", "Keep the ripples"))
+push(panel, loopbutton("Ripple every other loop", 1, [{rep: 1, changes: changes}]))

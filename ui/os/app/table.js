@@ -177,7 +177,7 @@ function aimAt(f) {
     m = asAuto(m, Object.assign(newMorph(), { loop: m ? m.loop || 0 : 0, from })); T.fresh = false; }
   if (!m) return; // (never: the block above made it)
   const last = m.stages[m.stages.length - 1];
-  const same = (/** @type {MorphStage | undefined} */ st) => st && (st.x != null ? fIndex(d, ...stagePoint(st, d).map(Math.round)) === f : st.to === f);
+  const same = (/** @type {MorphStage | undefined} */ st) => st && (st.x != null ? fIndex(d, .../** @type {[number, number, number]} */ (stagePoint(st, d).map(Math.round))) === f : st.to === f);
   if (same(last)) { m.stages.pop(); setMorph(m); Host.say('Took back the last leg'); return; }
   if (m.stages.length >= 8) { Host.say('The path is full: eight legs at most'); return; }
   const t = last ? last.time || 400 : 400;

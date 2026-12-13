@@ -72,8 +72,11 @@ PT.brushOps = {
 let held = { br: null, at: 0 };
 PT.hold = () => (PT.custom && held.br === PT.custom ? held.at : 0);
 // the brush picked up, changed: held where it was, and the brush drawn with
-/** @param {RasterBrush} br @param {number} [at] */
-const keep = (br, at = PT.hold()) => { const b = PT.holdAt(br, at); held = { br: b, at }; PT.setCustom(b); };
+/** @param {(br: RasterBrush) => RasterBrush} transform @param {number} [at] */
+const keep = (transform, at = PT.hold()) => {
+  const frames = PT.brushFrames.map(br => PT.holdAt(transform(br), at));
+  held = { br: frames[0], at }; PT.setCustom(frames[0], frames);
+};
 // ======================================================================= picking up, the colour, the view
 // the box from corner to corner, cut to the picture: [x0, y0, x1, y1], or null when none of it is on the picture
 /** @param {unknown} pts @returns {number[] | null} */
@@ -100,7 +103,8 @@ PT.zoomTo = (z, cx, cy) => {
 const mid = () => { const u = PT.ui(), z = PT.zoomOf(); return [(u.zx | 0) + W / z / 2, (u.zy | 0) + H / z / 2]; };
 // ======================================================================= the tools
 PT.tool({ key: 'BRUSH', name: 'BRUSH', icon: 'pickup', order: 80, kind: 'shape', band: 'box', cmd: 'paint.grab', cursor: 'cross', tip: 'Drag a box over the picture to pick that part up as your brush',
-  opts: [{ key: 'cut', label: 'CUT OUT', tip: 'The box you pick up is left filled with the background colour', def: 0, max: 1, list: ['OFF', 'ON'] }] });
+  opts: [{ key: 'frames', label: 'FRAMES', tip: 'Take this many frames starting here, up to the last frame', min: 1, def: 1, max: 64 },
+    { key: 'cut', label: 'CUT OUT', tip: 'The box you pick up is left filled with the background colour', def: 0, max: 1, list: ['OFF', 'ON'] }] });
 PT.tool({ key: 'PICK', name: 'PICK', icon: 'dropper', order: 82, kind: 'click', cmd: 'paint.pick', cursor: 'cross', tip: 'Press on the picture to draw in the colour there' });
 PT.tool({ key: 'MAGNIFY', name: 'MAGNIFY', icon: 'magnifier', order: 84, kind: 'click', cmd: 'paint.magnify', cursor: 'cross', tip: 'Press to magnify twice as much about that point, and at 4X to see it all' });
 // ======================================================================= the panel (its drawing: V.paintPanels.BRUSH)
@@ -114,19 +118,19 @@ const grabNeed = (/** @type {CommandCtx} */ c) => PT.custom ? null : frameNow(c)
 const fits = (/** @type {number} */ grow, /** @type {number} */ k = 1) => !!PT.custom && Math.max(PT.custom.w, PT.custom.h) * k + grow <= PT.BRUSH_MAX;
 const notKey = () => !!PT.custom && (PT.ui().fg & 255) !== PT.custom.key;
 const CHANGES = /** @type {CommandSpec[]} */ ([
-  { id: 'paint.brushFlipX', label: 'FLIP ACROSS', short: 'FLIP X', tip: 'Flip your brush left to right', run: () => keep(PT.brushOps.flipX(/** @type {RasterBrush} */ (PT.custom))) },
-  { id: 'paint.brushFlipY', label: 'FLIP UP-DOWN', short: 'FLIP Y', tip: 'Flip your brush upside down', run: () => keep(PT.brushOps.flipY(/** @type {RasterBrush} */ (PT.custom))) },
-  { id: 'paint.brushTurn', label: 'TURN A QUARTER', short: 'TURN', tip: 'Turn your brush a quarter turn clockwise', run: () => keep(PT.brushOps.turn(/** @type {RasterBrush} */ (PT.custom))) },
+  { id: 'paint.brushFlipX', label: 'FLIP ACROSS', short: 'FLIP X', tip: 'Flip your brush left to right', run: () => keep(br => PT.brushOps.flipX(br)) },
+  { id: 'paint.brushFlipY', label: 'FLIP UP-DOWN', short: 'FLIP Y', tip: 'Flip your brush upside down', run: () => keep(br => PT.brushOps.flipY(br)) },
+  { id: 'paint.brushTurn', label: 'TURN A QUARTER', short: 'TURN', tip: 'Turn your brush a quarter turn clockwise', run: () => keep(br => PT.brushOps.turn(br)) },
   { id: 'paint.brushDouble', label: 'DOUBLE', short: 'DOUBLE', tip: 'Your brush twice as wide and twice as tall', when: () => fits(0, 2), whyNot: () => mine() ? 'A brush is ' + PT.BRUSH_MAX + ' pixels a side at most' : NO_BRUSH,
-    run: () => keep(PT.brushOps.double(/** @type {RasterBrush} */ (PT.custom))) },
+    run: () => keep(br => PT.brushOps.double(br)) },
   { id: 'paint.brushHalve', label: 'HALVE', short: 'HALVE', tip: 'Your brush half as wide and half as tall', when: () => { const b = PT.custom; return !!b && (b.w > 1 || b.h > 1); }, whyNot: () => mine() ? 'The brush is one pixel' : NO_BRUSH,
-    run: () => keep(PT.brushOps.halve(/** @type {RasterBrush} */ (PT.custom))) },
+    run: () => keep(br => PT.brushOps.halve(br)) },
   { id: 'paint.brushColour', label: 'ALL IN THE COLOUR', short: 'COLOUR', tip: 'Every pixel of your brush but its background in the colour you draw in', when: notKey,
-    whyNot: () => mine() ? 'The colour is the brush\'s background, so the brush would vanish' : NO_BRUSH, run: () => keep(PT.brushOps.colour(/** @type {RasterBrush} */ (PT.custom), PT.ui().fg)) },
+    whyNot: () => mine() ? 'The colour is the brush\'s background, so the brush would vanish' : NO_BRUSH, run: () => keep(br => PT.brushOps.colour(br, PT.ui().fg)) },
   { id: 'paint.brushOutline', label: 'OUTLINE', short: 'OUTLINE', tip: 'A line one pixel wide round your brush, in the colour you draw in', when: () => notKey() && fits(2),
     whyNot: () => !mine() ? NO_BRUSH : !notKey() ? 'The colour is the brush\'s background, so the outline would not show' : 'A brush is ' + PT.BRUSH_MAX + ' pixels a side at most',
-    run: () => keep(PT.brushOps.outline(/** @type {RasterBrush} */ (PT.custom), PT.ui().fg)) },
-  { id: 'paint.brushHandle', label: 'HANDLE', short: 'HANDLE', tip: 'Where you hold your brush: the middle, then each corner in turn', run: () => keep(/** @type {RasterBrush} */ (PT.custom), (PT.hold() + 1) % PT.HOLDS.length) },
+    run: () => keep(br => PT.brushOps.outline(br, PT.ui().fg)) },
+  { id: 'paint.brushHandle', label: 'HANDLE', short: 'HANDLE', tip: 'Where you hold your brush: the middle, then each corner in turn', run: () => keep(br => br, (PT.hold() + 1) % PT.HOLDS.length) },
 ]).map(d => /** @type {CommandSpec} */ (Object.assign({ args: {}, noIcon: 'a word on the BRUSH panel', when: mine, whyNot: NO_BRUSH, gen: () => (PT.custom ? {} : null), needs: grabNeed }, d)));
 C.defs('vid', CHANGES.concat([
   { id: 'paint.grab', args: { pts: 'list' }, label: 'PICK UP A BRUSH', noIcon: 'a box dragged over the picture', tip: 'The box from corner to corner picked up as your brush',
@@ -136,13 +140,21 @@ C.defs('vid', CHANGES.concat([
     run: (c, a) => {
       const u = PT.ui(), cur = frameNow(c), b = boxOf(a.pts); if (!cur) return;
       if (!b) { Host.say('The box is off the picture'); return; }
-      const bm = { w: W, h: H, px: cur }, br = R.grab(bm, b[0], b[1], b[2], b[3], u.bg & 255);
-      held = { br, at: 0 }; PT.setCustom(br);
-      // drawn with at once: in its own colours, with DRAW (when it was picked up with BRUSH)
+      const opt = PT.optsOf('BRUSH'), end = Math.min(PT.frames(c.s, u.slot), u.frame + opt.frames);
+      const frames = [], cuts = /** @type {Record<number, Uint8Array>} */ ({});
+      for (let k = u.frame; k < end; k++) {
+        const src = PT.frameOf(c.s, u.slot, k); if (!src) return;
+        frames.push(R.grab({ w: W, h: H, px: src }, b[0], b[1], b[2], b[3], u.bg & 255));
+        if (opt.cut) {
+          const px = cuts[k] = src.slice();
+          R.box({ w: W, h: H, px }, b[0], b[1], b[2], b[3], u.bg & 255, true);
+          PT.protect(src, px);
+        }
+      }
+      if (!frames.length) return;
+      held = { br: frames[0], at: 0 }; PT.setCustom(frames[0], frames);
       u.mode = 1; if (u.tool === 'BRUSH') u.tool = 'DRAW';
-      if (!PT.optsOf('BRUSH').cut) return;
-      const px = cur.slice(); R.box({ w: W, h: H, px }, b[0], b[1], b[2], b[3], u.bg & 255, true);
-      return PT.putOps(c.s, u.slot, u.frame, px);
+      if (opt.cut) return frames.length === 1 ? PT.putOps(c.s, u.slot, u.frame, cuts[u.frame]) : PT.putManyOps(c.s, u.slot, cuts);
     } },
   { id: 'paint.pick', args: { pts: 'list' }, label: 'PICK A COLOUR', noIcon: 'a press on the picture', tip: 'The colour under the pointer becomes the one you draw in',
     when: c => !!frameNow(c), whyNot: 'The slot is empty, so there is no colour to pick',

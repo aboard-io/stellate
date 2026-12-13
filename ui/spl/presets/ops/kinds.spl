@@ -1,4 +1,3 @@
-spl 2
 # OPERATOR SOUNDS: one operator's settings, loaded into the operator alone (SOUND, the star on an operator's card), the
 # rest of the patch kept (Paul, 2026-12-12: "Every voice should have presets for just that instrument"). The factory
 # patches' own operators are offered beside these (os/app/common.js A.opPresets); these are the newer kinds', each

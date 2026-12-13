@@ -1,4 +1,3 @@
-spl 2
 # GYPSY JAZZ, of the BLUEGRASS family: 160 BPM, swung 75, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js gypsy-jazz
 use "genres"

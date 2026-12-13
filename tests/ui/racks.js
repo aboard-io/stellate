@@ -24,7 +24,7 @@ module.exports = (H, assert) => {
   // [the script, its track, a note to hear it by, its modules, cables it must have (from > to, by faceplate), knobs named]
   const RACKS = /** @type {[string, number, number, string[], string[], string[]][]} */ ([
     ['east', 1, 33, ['PANEL', 'VCO 1', 'VCO 2', 'NOISE', 'MIXER', 'VCF', 'ENV 1', 'ENV 2', 'LFO', 'VCA'],
-      ['KEYS PHASE > VCO 1 KEY', 'VCO 1 SAW > MIXER IN 1', 'VCO 2 SAW > MIXER IN 2', 'MIXER OUT > VCF IN', 'ENV 2 OUT > VCF CV', 'LFO OUT > VCF MOD', 'VCF OUT > VCA IN', 'ENV 1 OUT > VCA CV', 'VCA OUT > OUT L'], ['SHAPE', 'PULSE']],
+      ['KEYS PHASE > VCO 1 KEY', 'VCO 1 PULSE > MIXER IN 1', 'VCO 2 SAW > MIXER IN 2', 'MIXER OUT > VCF IN', 'ENV 2 OUT > VCF CV', 'LFO OUT > VCF MOD', 'VCF OUT > VCA IN', 'ENV 1 OUT > VCA CV', 'VCA OUT > OUT L'], ['SHAPE', 'PULSE']],
     ['west', 2, 45, ['PANEL', 'COMPLEX', 'FOLDER', 'LPG', 'FUNC 1', 'FUNC 2', 'RANDOM', 'CV MIX'],
       ['KEYS PHASE > COMPLEX KEY', 'COMPLEX OUT > FOLDER IN', 'FUNC 2 OUT > FOLDER CV', 'FOLDER OUT > LPG IN', 'FUNC 1 OUT > LPG CV', 'LPG OUT > OUT L', 'CV MIX OUT > COMPLEX FM'], ['SHAPE']],
   ]);
@@ -66,6 +66,13 @@ module.exports = (H, assert) => {
         const types = new Set(g.nodes.map((/** @type {MicroNode} */ n) => n.type));
         assert((name === 'east' ? ['VCO', 'LADDER', 'FUNC', 'GATE', 'DRIFT'] : ['VCO', 'FOLD', 'LPG', 'LADDER', 'FUNC', 'GATE', 'VELOCITY', 'SH']).every(x => types.has(x)) && d.wave.mc === 2, 'made of the rack blocks, a version 2 program: ' + [...types].join(' ') + ' ' + d.wave.mc);
         if (name === 'east') {
+          for (const key of ['Brightness', 'Pulse']) {
+            const changed = V.clone(M.song);
+            if (key === 'Brightness') changed.tracks[t].patch.ops[0].pos = 127;
+            else changed.micro[changed.micro.length - 1].defaults[1] = 80;
+            const other = await hear(changed, t, note);
+            assert(rms(other.map((v, i) => v - out[i]), 480, 5280) > 0.001, key + ' changes the sound');
+          }
           const s2 = V.clone(M.song); s2.tracks[t].patch.ops[0].env.r = 5000;
           const held = await hear(V.clone(s2), t, note, -1, 240), gone = await hear(V.clone(s2), t, note, 40, 240);
           const h = rms(held, 40 * 128 + 19200, 40 * 128 + 24000), l = rms(gone, 40 * 128 + 19200, 40 * 128 + 24000);
@@ -116,10 +123,10 @@ module.exports = (H, assert) => {
       H.clickId('rk.m.LFO'); H.frames(1); assert.strictEqual(U.design.sel, 'lfo.osc', 'the LFO picked'); lints('the rack, a module picked');
       // the console reads the rack
       await A.consoleLine('rack'); H.frames(1);
-      assert(U.console.log.some((/** @type {{ s: string }} */ e) => e.s === 'VCO 1 SAW INTO MIXER IN 1'), 'the console says each cable: ' + U.console.log.slice(-4).map((/** @type {{ s: string }} */ e) => e.s).join(' / '));
+      assert(U.console.log.some((/** @type {{ s: string }} */ e) => e.s === 'VCO 1 PULSE INTO MIXER IN 1'), 'the console says each cable: ' + U.console.log.slice(-4).map((/** @type {{ s: string }} */ e) => e.s).join(' / '));
       // the patch as a script: run on an empty machine it makes the same graph (a hand re-patch kept)
       const want = JSON.stringify(g()), name = M.song.micro[M.song.micro.length - 1].name;
-      H.clickId('dz.view2'); H.frames(1); H.clickId('dz.script'); H.frames(2); assert(/^spl 2\n/.test(U.spl.src) && /design\.wire from="env1\.out" out=0 to="vcf\.cv" in=0 +# ENV 1 OUT INTO VCF CV/.test(U.spl.src), 'AS A SCRIPT: the patch written in SPL, in SCRIPT: ' + U.spl.src.slice(0, 200));
+      H.clickId('dz.view2'); H.frames(1); H.clickId('dz.script'); H.frames(2); assert(/^# /.test(U.spl.src) && /design\.wire from="env1\.out" out=0 to="vcf\.cv" in=0 +# ENV 1 OUT INTO VCF CV/.test(U.spl.src), 'AS A SCRIPT: the patch written in SPL, in SCRIPT: ' + U.spl.src.slice(0, 200));
       assert.strictEqual(A.DESIGN_TOOLS[U.design.tool].name, 'SCRIPT', 'SCRIPT shown'); lints('SCRIPT with the rack written in it');
       const src = U.spl.src; await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
       const r2 = await A.splRun(src); assert(r2.ok, 'the script runs, line ' + r2.line + ': ' + r2.error);

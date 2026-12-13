@@ -1,4 +1,3 @@
-spl 2
 # GRAND OPERA, of the TANGO family: 130 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js grand-opera
 use "genres"

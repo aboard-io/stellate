@@ -1,0 +1,42 @@
+# @title Prism club
+# @gallery 1980s Loops
+# @icon rx:TRIPWIRE
+# @about The light fans travel in opposite directions. Pull the beams closer for a tighter crossing.
+
+use "controls"
+use "neon"
+let spread = slider("spread", "Spread", 5, 19, 11)
+let swing = slider("swing", "Sweep", 5, 26, 18)
+let panel = [spread, swing]
+
+motion.new bars=2 palette=[
+  [1, 1, 0, 2],
+  [2, 7, 2, 10],
+  [3, 14, 2, 10],
+  [4, 0, 13, 14],
+  [5, 4, 15, 12],
+  [6, 15, 15, 12]
+]
+motion.bg value=1
+
+# A long triangle pivots at its narrow end.
+for side in [-1,1]
+  for i in range(6)
+    let x = 160 + side*102
+    let a = side*(12-i*spread.value)
+    paper(x,178,[[0,0],[-3,-300],[3,-300]],2+i%4)
+    turn(0,a-swing.value)
+    motion.ease value=3
+    turn(16,a+swing.value)
+    motion.ease value=3
+    turn(32,a-swing.value)
+  end
+end
+box(160,188,320,24,1)
+for x in [58,262]
+  disc(x,176,14,14,6)
+end
+caption("PRISM",160,187,12,6)
+
+motion.at value=0
+motion.air ch=0

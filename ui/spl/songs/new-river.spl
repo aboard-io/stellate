@@ -1,4 +1,3 @@
-spl 2
 # NEW RIVER: the demo song, written to tour the whole machine (docs/ROADMAP.md 4.7). D dorian at 104: an intro, two
 # verses and choruses sung with words, a drop into the STELLATE 84's 50 Hz world and the climb back out, a last chorus
 # and an outro, on the machine's eight tracks. Every kind of track but AUDIO (a take is recorded, not written): a drum
@@ -8,6 +7,7 @@ spl 2
 # Two chord sequences the pitched tracks follow; lanes for fades, the filter and the EQ; inserts, three sends, pans.
 # On the VSE-88: the karaoke lines and pitch bars over a plasma, stars the arpeggio plays, a flare on the drums, the
 # title wiped out and back by cues. Run from an empty machine: node tools/spl.js ui/spl/songs/new-river.spl
+# @icon pSong
 use "songs"
 
 # a note: step, pitch, length, level

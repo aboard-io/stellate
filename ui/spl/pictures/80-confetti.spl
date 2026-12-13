@@ -1,0 +1,51 @@
+# @title Memphis shuffle
+# @gallery 1980s Loops
+# @icon rx:SHUFFLE
+# @about Push the dots apart. The zigzags keep their place while the triangles dance.
+
+use "controls"
+use "neon"
+let radius = slider("radius", "Bounce", 3, 23, 16)
+let size = slider("size", "Triangles", 24, 68, 48)
+let panel = [radius, size]
+
+motion.new bars=2 palette=[
+  [1, 15, 11, 12],
+  [2, 2, 2, 2],
+  [3, 1, 5, 12],
+  [4, 15, 5, 2],
+  [5, 2, 12, 12],
+  [6, 15, 15, 5],
+  [7, 15, 15, 15]
+]
+motion.bg value=1
+
+disc(70,105,146,146,5)
+disc(254,95,124,124,3)
+for i in range(2)
+  let x = 85 + i*142
+  let y = 80 + i*40
+  motion.add kind="POLY" n=3 x=x y=y w=size.value h=size.value col=(4+i*2)
+  turn(0,0)
+  turn(32,360-i*720)
+end
+for j in range(2)
+  let zig = []
+  for i in range(9)
+    push(zig,[i*13-52,i%2*14])
+  end
+  for i in range(9)
+    push(zig,[52-i*13,5+i%2*14])
+  end
+  paper(90+140*j,142-94*j,zig,2)
+end
+for i in range(9)
+  let x = 32+i*32
+  disc(x,100,11,11,2)
+  for j in range(9)
+    glide(j*4,x,100+round(radius.value*sin(0.785398*j+i)))
+  end
+end
+
+motion.at value=0
+motion.air ch=0

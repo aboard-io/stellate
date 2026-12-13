@@ -1,4 +1,4 @@
-// THE STUDIOS (docs/ROADMAP.md 1b; ui/os/app/studios.js, ui/spl/studios.spl, ui/spl/studios/*.spl): each tool does
+// THE STUDIOS (docs/ROADMAP.md 1b; ui/os/app/studios.js, ui/spl/libraries/studios.spl, ui/spl/studios/*.spl): each tool does
 // what it claims, and each card's piece, run as SPL from an empty machine, is heard. The tools that are all microcode
 // are run by the core's interpreter (S88Micro.machine, held to the engine's by tests/voice.test.mjs and s88micro) on a
 // sound made here; the ones that call a native block, the varispeed keyboard, the splice and the pieces are played by
@@ -141,7 +141,7 @@ const run = async src => { await C.exec('song.init', {}, { confirmed: true }); H
 
 // ---- the varispeed keyboard: an octave down is half the speed (half the pitch, twice as long); backwards is backwards
 {
-  const one = key => 'spl 2\nuse "studios"\nsong.bpm value=120\nstage(1, 2)\nrecording(0, "BELL", "HAND BELL", 100, 300)\nscore("ONE", 32, [[0, ' + key + ', 30, 110]])\n';
+  const one = key => 'use "studios"\nsong.bpm value=120\nstage(1, 2)\nrecording(0, "BELL", "HAND BELL", 100, 300)\nscore("ONE", 32, [[0, ' + key + ', 30, 110]])\n';
   await run(one(60)); const asIs = await render(await held(), 3);
   await run(one(48)); const half = await render(await held(), 3);
   const f1 = loudest(asIs, 2400, 8192), f2 = loudest(half, 4800, 16384);
@@ -154,7 +154,7 @@ const run = async src => { await C.exec('song.init', {}, { confirmed: true }); H
 }
 // ---- the cards' keyboards (studio.keys, spec 56.3): VARISPEED as the script's recording() was; GRAINS at the keys' pitch
 {
-  const one = (name, group, key) => 'spl 2\nuse "studios"\nsong.bpm value=120\nstage(1, 2)\nkeyboard(0, "' + name + '", "' + group + '")\nscore("ONE", 32, [[0, ' + key + ', 30, 110]])\n';
+  const one = (name, group, key) => 'use "studios"\nsong.bpm value=120\nstage(1, 2)\nkeyboard(0, "' + name + '", "' + group + '")\nscore("ONE", 32, [[0, ' + key + ', 30, 110]])\n';
   await run(one('VARISPEED', 'HAND BELL', 60)); const v1 = await render(await held(), 3);
   await run(one('VARISPEED', 'HAND BELL', 48)); const v2 = await render(await held(), 3);
   const f1 = loudest(v1, 2400, 8192), f2 = loudest(v2, 4800, 16384);
@@ -172,7 +172,7 @@ const run = async src => { await C.exec('song.init', {}, { confirmed: true }); H
 }
 // ---- the machine's own blocks inside the tools: a copy of a copy of a copy is duller; the chamber rings after the sound
 {
-  const base = 'spl 2\nuse "studios"\nsong.bpm value=120\nstage(1, 2)\nrecording(0, "NOISE", "APPLAUSE", 100, 50)\nscore("ONE", 32, [[0, 60, 8, 110]])\n';
+  const base = 'use "studios"\nsong.bpm value=120\nstage(1, 2)\nrecording(0, "NOISE", "APPLAUSE", 100, 50)\nscore("ONE", 32, [[0, 60, 8, 110]])\n';
   await run(base); const plain = await render(await held(), 2);
   await run(base + 'tool(0, "GENERATION LOSS", [40, 20, 0, 0])\n'); const lost = await render(await held(), 2);
   check(rms(lost, 0, sr / 2) > 0.003 && bright(lost.subarray(0, sr / 2)) < bright(plain.subarray(0, sr / 2)) * 0.7, 'GENERATION LOSS: three copies down, the applause is duller (' + bright(lost.subarray(0, sr / 2)).toFixed(2) + ' against ' + bright(plain.subarray(0, sr / 2)).toFixed(2) + ')');
@@ -183,7 +183,7 @@ const run = async src => { await C.exec('song.init', {}, { confirmed: true }); H
 }
 // ---- the razor blade: a cut is not heard; a splice butts the next clip on, overlapped by its angle
 {
-  const top = 'spl 2\nuse "studios"\nsong.bpm value=120\nstage(1, 2)\ntrack.select t=0\ntrack.mode v=3\ntrack.level t=0 value=100\naudio.sample group="GONG"\n';
+  const top = 'use "studios"\nsong.bpm value=120\nstage(1, 2)\ntrack.select t=0\ntrack.mode v=3\ntrack.level t=0 value=100\naudio.sample group="GONG"\n';
   await run(top); const whole = await render(await held(), 2.5);
   await run(top + 'audio.select from=30000 to=40000\naudio.split\n'); const cut = await render(await held(), 2.5), cl = M.song.tracks[0].clips;
   let d = 0; for (let i = 0; i < whole.length; ++i) d = Math.max(d, Math.abs(whole[i] - cut[i]));
@@ -198,7 +198,7 @@ const run = async src => { await C.exec('song.init', {}, { confirmed: true }); H
 // ---- STOP quiets a tool that sounds with no note (the WOBBULATOR, a test oscillator): the transport stopped, STOP's
 // AllOff silences the track's designs until it plays a note again
 {
-  await run('spl 2\nuse "studios"\nsong.bpm value=120\nstage(1, 2)\ntool(0, "WOBBULATOR", [45, 60, 45, 80])\n');
+  await run('use "studios"\nsong.bpm value=120\nstage(1, 2)\ntool(0, "WOBBULATOR", [45, 60, 45, 80])\n');
   const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } };

@@ -1,4 +1,3 @@
-spl 2
 # OLD-TIME, of the FADO family: 126 BPM, swung 30, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js old_time
 use "genres"

@@ -1,0 +1,31 @@
+# Shift the emphasis without moving a note. Count chords as one attack.
+# @icon accent
+use "panels"
+let title = "Moving accents"
+let count = choice("count", "Count", ["Attacks", "Steps"], 0)
+let period = slider("period", "Every", 2, 12, 3)
+let shift = slider("shift", "Skip", 0, period.value - 1, 0)
+let amount = slider("amount", "Strength", -64, 64, 24)
+let panel = [count, period, shift, amount, levels("White marks the original")]
+let changes = []
+let last = -1
+let attack = -1
+for i in here.order
+  let note = here.notes[i]
+  if note.s != last
+    let attack = attack + 1
+    let last = note.s
+  end
+  let position = attack
+  if count.value == 1
+    let position = note.s
+  end
+  if position % period.value == shift.value
+    push(changes, {i: i, v: clamp(note.v + amount.value, 1, 127)})
+  end
+end
+push(panel, button("before", "Original"))
+push(panel, button("after", "With accents"))
+push(panel, button("stop", "Stop"))
+push(panel, button("apply", "Keep accents"))
+push(panel, loopbutton("Accent alternate loops", 1, [{rep: 1, changes: changes}]))

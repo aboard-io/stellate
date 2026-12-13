@@ -1,4 +1,3 @@
-spl 2
 # DRUM+BASS, a family of its own: 172 BPM, straight, 4/4, in F AEO.
 # Run from an empty machine: node tools/genres.js drum_bass
 use "genres"

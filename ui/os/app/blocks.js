@@ -195,7 +195,7 @@ B.stop = () => {
   st.kept = null; st.keptSong = null; st.playing = '';
 };
 // ======================================================================= the commands (on VID's BLOCKS)
-const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n), boxGen = (/** @type {((c: CommandCtx, r: () => number) => CommandArgs) | undefined} */ f) => (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const n = B.boxes().length; return n ? Object.assign({ n: rnd(r, n) }, f ? f(c, r) : {}) : null; };
+const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n), boxGen = (/** @type {((c: CommandCtx, r: () => number) => CommandArgs) | undefined} */ f = undefined) => (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const n = B.boxes().length; return n ? Object.assign({ n: rnd(r, n) }, f ? f(c, r) : {}) : null; };
 /** @type {(id: string, key: BoxTextKey, label: string, list: () => string[], tip: string) => CommandSpec} */
 const pick = (id, key, label, list, tip) => ({ id, args: { n: 'int', value: 'int' }, label, noIcon: 'a choice', tip, get: (c, a) => Math.max(0, list().indexOf((B.boxes()[a.n | 0] || {})[key])), opts: () => list(),
   gen: boxGen((c, r) => ({ value: rnd(r, list().length) })), run: (c, a) => { const l = list(); edit(a.n | 0, b => { b[key] = l[Host.clamp(a.value | 0, 0, l.length - 1)]; }); } });
@@ -224,7 +224,7 @@ const BOX_DEFS = [
   { id: 'vid.boxMove', args: { n: 'int', d: 'int' }, label: 'MOVE BOX', noIcon: 'an arrow', tip: (c, a) => (a.d | 0) < 0 ? 'Move the box earlier' : 'Move the box later', gen: boxGen((c, r) => ({ d: r() < 0.5 ? -1 : 1 })),
     when: (c, a) => { const to = (a.n | 0) + ((a.d | 0) < 0 ? -1 : 1); return to >= 0 && to < B.boxes().length; },
     run: (c, a) => { const l = B.boxes(), n = a.n | 0, to = n + ((a.d | 0) < 0 ? -1 : 1); if (!l[n] || to < 0 || to >= l.length) return; [l[n], l[to]] = [l[to], l[n]]; [thumbs[n], thumbs[to]] = [thumbs[to], thumbs[n]]; save(); vid.ui().box = to; vid.ui().boxPg = -1; } },
-  { id: 'vid.boxSkip', args: { n: 'int' }, label: 'SKIP', icon: 'mute', tip: 'Leave the box out of the loop, kept in the row', on: (c, a) => !!(B.boxes()[a.n | 0] || {}).skip, gen: boxGen(),
+  { id: 'vid.boxSkip', args: { n: 'int' }, label: 'SKIP', icon: 'vidSkip', tip: (c,a) => B.boxes()[a.n|0]?.skip ? 'Include this box in the loop again' : 'Skip this box without deleting it', on: (c, a) => !!(B.boxes()[a.n | 0] || {}).skip, gen: boxGen(),
     run: (c, a) => { edit(a.n | 0, b => { b.skip = b.skip ? 0 : 1; }); } },
   pick('vid.boxBg', 'bg', 'PICTURE', () => B.BACKS, 'What the box shows behind its words'),
   { id: 'vid.boxPre', args: { n: 'int', value: 'int' }, label: 'PICTURE PRESET', noIcon: 'its name', tip: 'One of the picture\'s presets', get: () => -1, gen: boxGen((c, r) => ({ value: rnd(r, 4) })),

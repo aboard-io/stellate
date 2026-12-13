@@ -1,4 +1,3 @@
-spl 2
 # ORGANUM, of the CHORALE family: 76 BPM, straight, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js organum
 use "genres"

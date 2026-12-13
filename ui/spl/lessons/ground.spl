@@ -1,0 +1,35 @@
+# @study 50 Repeat four bass notes. Hear how one held note changes above them.
+use "lesson"
+use "music"
+lesson("THE GROUND BASS")
+
+step("Four steps down")
+song.init
+song.name value="GROUND"
+song.bpm value=66
+song.key value=2
+song.scale value="MINOR"
+track.select t=2
+preset.load for="patch" name="HARPSICHORD" t=2
+track.rename t=2 value="GROUND"
+note.add notes=pulse(pitches(50, [0, -2, -4, -5]), 0, 4, 4, 84)
+say "Sing D, C, B flat, A. Listen for the jump back to D."
+say "A repeating bass like this is called a ground. Keep singing it as the next part enters."
+
+step("Hold still")
+track.select t=3
+preset.load for="patch" name="PERC ORGAN" t=3
+track.rename t=3 value="MELODY"
+note.add notes=[{s: 0, n: 65, l: 16, v: 80}]
+say "In Purcell's Dido's Lament the bass descends in half steps. Our version leaves wider gaps."
+say "The organ holds F. Which bass note makes that F feel most at rest?"
+
+step("Lean into the last beat")
+note.edit i=0 l=12
+note.add notes=[{s: 12, n: 64, l: 4, v: 76}]
+say "F falls to E over the A. Try BACK and then NEXT to compare the two endings."
+
+step("Your melody")
+phrase.put t=3 bar=1 bars=1 text="f4 a4 g4 e4"
+say "Choose SHOW. Keep the first F and invent a different way back to it."
+say "Try leaving a beat empty with ~ so the bass comes through."

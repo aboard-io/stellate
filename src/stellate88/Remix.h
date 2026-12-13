@@ -28,14 +28,15 @@
 // Memory is allocated in prepare(); process() does not allocate.
 #pragma once
 #include "Insert.h"
+#include "TxProgram.h"
 #include <cstdint>
 #include <vector>
 
 namespace s88 {
 
 enum RemixMode { RM_STUTTER, RM_SLOWDOWN, RM_SPEEDUP, RM_HALF, RM_DOUBLE, RM_REVERSE, RM_SHUFFLE, RM_SCRATCH, RM_GATE, RM_BUILD,
-                 RM_ECHOOUT, RM_FILTERDROP, RM_PICKUP, RM_AUTO, RM_CHOPPER, RM_SPLICER, RM_COUNT };
-extern const char* const REMIX_MODES[RM_COUNT];
+                 RM_ECHOOUT, RM_FILTERDROP, RM_PICKUP, RM_AUTO, RM_CHOPPER, RM_SPLICER, RM_DRY = -2, RM_REST = -3 };
+#include "Transitions.inc"
 constexpr int numRemixLen = 6, numRemixQuant = 5, numRemixSlice = 5, numRemixCurve = 2, numRemixEdit = 6;
 extern const char* const REMIX_LENGTHS[numRemixLen]; // 1/4 BAR, 1/2 BAR, 1 BAR, 2 BARS, 4 BARS, 8 BARS
 extern const double REMIX_LEN16[numRemixLen];       // the same in sixteenths
@@ -52,6 +53,9 @@ int remixIndex(const char* const* names, int n, const std::string& s, int fallba
 int remixModeIndex(const std::string& s, int fallback); // (an older song's AUTO REMIX is AUTO)
 
 struct RemixOpts {
+    TxProgram program;
+    bool preview = false;
+    const TxProgram& score() const { return program.count ? program : TX_PROGRAMS[mode]; }
     int mode = RM_STUTTER, length = 2, quant = 2, target = -1, slice = 0, curve = 1, hold = 0, edit = 0;
     float mix = 1, amount = 0.5f; // amount: CHOPPER's, 0..1
     uint32_t seed = 1;
@@ -59,6 +63,7 @@ struct RemixOpts {
 };
 
 struct RemixStatus {
+    bool preview = false;
     int state = 0;        // 0 idle, 1 armed (waiting for the grid), 2 running, 3 handing back
     int mode = -1;        // the mode sounding (AUTO: the one it picked now)
     int target = -1;      // -1 the master, else the track
@@ -70,6 +75,7 @@ struct RemixStatus {
 class Remix {
 public:
     void prepare(double sr);
+    void leaveSection(); // discard a scheduled transition when the playhead jumps
     void trigger(const RemixOpts& o); // quant END: a transition to endAt16; else starts at the next grid point (or now, NOW)
     void release();                   // a held remix ends at the next grid point
     void stop();                      // ends now (with the crossfade)
@@ -83,7 +89,7 @@ public:
     bool active() const { return state != 0 || pendingStart; }
 
 private:
-    struct Chunk { double start16 = 0, len16 = 16, curve16 = 16; int mode = 0; double anchor = 0, read = 0; };
+    struct Chunk { bool sequence = false; int pad = 0; double start16 = 0, len16 = 16, curve16 = 16; int mode = 0; double anchor = 0, read = 0; };
     void startChunk(double start16, int k, double s16);
     double where(double e16, double s16, float& seam) const; // the read position of the reading modes
     float ring(int c, double pos) const; // absolute sample position, Hermite

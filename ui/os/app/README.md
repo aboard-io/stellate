@@ -7,6 +7,7 @@ pages share is on `S88App` (A). HI-RES's `V` reads through to it, so the drawing
 
 ## Pages here
 
+- `spl-editor.js` checks drafts, completes names and calculates text changes for Script, Design and Genre Code.
 - `song.js`: the song's own values (TEMPO, SWING, KEY, SCALE, NAME) and its history (`edit.undo`, `edit.redo`;
   `A.undo`, `A.redo`), and the song's own edits: `A.INIT` (every part's init), `A.fxSlotOps` (a send slot set, the
   chain's order kept), `A.insertOps` (a track's inserts written).

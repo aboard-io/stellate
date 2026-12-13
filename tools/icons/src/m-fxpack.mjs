@@ -1,3 +1,4 @@
+import { addTouchSizes } from "../effects24.mjs";
 // The effects of the DSP-88's second pack, each a thing a 1988 studio had, each size drawn for itself on whole pixels:
 // a note and its copy a third higher (HARMONIZER), a string synth's keyboard with its gooseneck microphone (VOCODER),
 // the coil of a reverb tank's spring (SPRING), a rotary speaker's horn spinning over its cabinet (ROTARY), a wah pedal
@@ -60,3 +61,5 @@ export const icons = {
     12: P => P.ring(3, 9, 6, 2, 'r', 1.5 * PI, 2 * PI).rect(1, 1, 4, 3, 'r').rect(8, 7, 3, 4, 'r').outline(),
     16: P => P.ring(4, 12, 8, 3, 'r', 1.5 * PI, 2 * PI).rect(2, 2, 5, 3, 'r').rect(11, 9, 3, 5, 'r').outline() },
 };
+
+addTouchSizes(icons);

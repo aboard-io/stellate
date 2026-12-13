@@ -78,6 +78,7 @@ function wave(r, p) {
       move: (mx, my) => { const dd = /** @type {KitDrag} */ (K.drag); if (!dd.buf) return; const i = toI(mx), v = toV(my); TL().paint(dd.buf, dd.last[0], dd.last[1], i, v); dd.last = [i, v]; C.exec('table.draw', { f: T.frame, data: D.frameToB64(dd.buf) }, { merge: 'drag:' + dd.t0 }); } });
   };
   const harm = (/** @type {number} */ gx, /** @type {number} */ gy, /** @type {number} */ dw, /** @type {number} */ dh) => {
+    if (!K.isDrag('lo.tb.harm')) T.harm=TL().harmonics(frame);
     const hs = T.harm || Array(16).fill(0), bw = dw / 16;
     G.well(gx, gy, dw, dh, 'well');
     hs.forEach((a, k) => { const hh = Math.round(clamp(a, 0, 1) * (dh - 4)); G.fill(Math.round(gx + k * bw) + 1, gy + dh - 2 - hh, Math.max(1, Math.round(bw) - 2), hh, 'opTABLE'); });
@@ -92,7 +93,6 @@ function wave(r, p) {
     { row: ['NORM', 'INV', 'REV'].map(kind => B('table.frameOp', { kind }, kind)) },
     { h: 50, draw: harm },
   ].map(wide));
-  void frame;
 }
 LO.SHEETS.tableShapes = () => ({ title: 'A PLAIN WAVE FOR THE FRAME', items: Object.keys(TL().SHAPES).map(name => ({ label: name, cmd: 'table.shape', args: { name } })) });
 

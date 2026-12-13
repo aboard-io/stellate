@@ -1,0 +1,27 @@
+# @study 20 Take away a kick, then bring it back half a beat early.
+use "lesson"
+use "songs"
+lesson("THE MISSING BEAT")
+
+step("Find the floor")
+song.init
+song.name value="SPACE"
+song.bpm value=104
+track.select t=0
+preset.load for="kit" name="BOOM" t=0
+beat("PULSE", {K: "x...x...x...x..."}, 98, 66, 115, 1)
+say "Tap with the kick. Count one, two, three, four."
+
+step("Keep counting")
+note.remove i=2
+say "Keep tapping. Which tap lands in a gap? Choose BACK to check."
+
+step("Arrive early")
+note.add notes=[{s: 6, n: 0, l: 1, v: 102}]
+say "The missing kick now lands halfway between two and three. Keep your foot steady."
+say "An accent away from the expected beat can create syncopation."
+
+step("An anchor")
+note.add notes=[{s: 4, n: 2, l: 1, v: 90}, {s: 12, n: 2, l: 1, v: 90}]
+say "Clap on two and four. Is the offbeat kick easier to place now?"
+say "Move one kick in Notes. Leave the claps where they are. What happens to the pulse?"

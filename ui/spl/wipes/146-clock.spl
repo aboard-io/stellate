@@ -1,0 +1,36 @@
+# @title Clock hands
+# @about Set hands to 3 for three clockwise blades. Change it to -3 to reverse them.
+
+design.tool value=4
+design.pixel name="CLOCK HANDS" wipe=true nodes=[
+  ["hands", "NUMBER", 392, 302, {"v": 1}],  # @variants 1 -1 2 -2 3 -3 4 -4 5 -5 6 -6 7 -7 8 -8
+  ["x", "X", 20, 20],
+  ["xsize", "WIDTH", 20, 114],
+  ["xhalf", "SHIFT", 144, 114, {"a": "xsize", "n": -1}],
+  ["dx", "SUB", 268, 20, {"a": "x", "b": "xhalf"}],
+  ["y", "Y", 20, 208],
+  ["ysize", "HEIGHT", 20, 302],
+  ["yhalf", "SHIFT", 144, 302, {"a": "ysize", "n": -1}],
+  ["dy", "SUB", 268, 208, {"a": "y", "b": "yhalf"}],
+  ["turn", "ANGLE", 392, 20, {"dx": "dx", "dy": "dy"}],
+  ["count", "ABS", 516, 208, {"a": "hands"}],
+  ["sweep", "MULT", 640, 20, {"a": "turn", "b": "count"}],
+  ["wrap", "AND", 764, 20, {"a": "sweep", "b": 255}],
+  ["negative", "SUB", 640, 208, {"a": 0, "b": "count"}],
+  ["step", "AND", 764, 208, {"a": "count", "b": "negative"}],
+  ["span", "SUB", 888, 208, {"a": 256, "b": "step"}],
+  ["reverse", "LESS", 1012, 302, {"a": "hands", "b": 0}],
+  ["back", "SUB", 1012, 114, {"a": "span", "b": "wrap"}],
+  ["result", "PICK", 1136, 20, {"if": "reverse", "a": "back", "b": "wrap"}],
+  ["scaled", "MULT", 1260, 20, {"a": "result", "b": 255}],
+  ["edge", "DIV", 1384, 20, {"a": "scaled", "b": "span"}],
+  ["out", "OUT", 1508, 20, {"v": "edge"}]
+]
+vid.sel ch=0
+design.use
+
+# @family CLOCK
+# @tiles CLOCK 1 | CLOCK 1 ACW | CLOCK 2 | CLOCK 2 ACW
+# @tiles CLOCK 3 | CLOCK 3 ACW | CLOCK 4 | CLOCK 4 ACW
+# @tiles CLOCK 5 | CLOCK 5 ACW | CLOCK 6 | CLOCK 6 ACW
+# @tiles CLOCK 7 | CLOCK 7 ACW | CLOCK 8 | CLOCK 8 ACW

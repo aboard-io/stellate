@@ -19,7 +19,7 @@ const cur = () => { const co = U.console; if (!co.cur) co.cur = { at: 0, unit: '
 
 // ============================================================ the pattern being worked on
 /** @param {number} t */
-const whereOf = t => { const tr = M.song.tracks[t]; if (!tr || !tr.patterns) return null; const p = tr.cur || 0, pat = tr.patterns[p]; return pat ? { t, tr, p, pat, drum: tr.mode === 3 } : null; };
+const whereOf = t => { const tr = M.song.tracks[t]; if (!tr || !tr.patterns) return null; const p = A.patternIndex(t), pat = tr.patterns[p]; return pat ? { t, tr, p, pat, drum: tr.mode === 3 } : null; };
 const where = () => whereOf(K.trackHere());
 const keyOf = () => ({ key: M.song.key | 0, scale: (M.SCALES && M.SCALES[String(M.song.scale)]) || String(M.song.scale || 'MAJOR') });
 const lenOf = (/** @type {any} */ w) => Math.max(1, w.pat.len | 0 || BAR);
@@ -57,14 +57,33 @@ const NEXT = /** @type {[string, string][]} */ ([['HEAR', 'hear'], ['SHOW', 'sho
 
 /** one undo step named by the line, whatever ran @param {string} label @param {() => void} f */
 const step = (label, f) => { const h0 = Doc.history.length; Doc.seal(); Doc.begin(); try { f(); } finally { Doc.end(); Doc.collapse(h0, label.slice(0, 32)); } };
+// A pitch change at a single onset keeps the player's timing and expression.
+// Never guess which voice of a chord to change.
+/** @param {{ x: Note, i: number }[]} old @param {{ s: number, n: number, l: number }[]} notes */
+function pitchTargets(old, notes) {
+  const unique = new Map(), seen = new Set();
+  for (const o of old) unique.set(o.x.s, unique.has(o.x.s) ? null : o);
+  for (const n of notes) {
+    if (seen.has(n.s) || unique.get(n.s)?.x.l !== n.l) unique.delete(n.s);
+    seen.add(n.s);
+  }
+  return unique;
+}
 /** write notes into [a, b) in place of those there (a note there before, at its place and pitch and as long: kept as it
  * was, its level and the rest) @param {any} w @param {number[]} sp @param {{ s: number, n: number, l: number }[]} ns @param {string} label */
 const put = (w, sp, ns, label) => {
   if (U.track !== w.t) C.exec('track.select', { t: w.t });
-  const old = notesIn(w, sp), keep = new Set(), add = [];
-  for (const x of ns) { const o = old.find((/** @type {any} */ q) => !keep.has(q.i) && Math.abs(q.x.s - x.s) < 0.01 && q.x.n === x.n && Math.max(1, Math.round(q.x.l)) === x.l); if (o) keep.add(o.i); else add.push(x); }
+  const old = notesIn(w, sp), keep = new Set(), add = [], targets = pitchTargets(old, ns);
+  const edits = [];
+  for (const x of ns) {
+    const target = targets.get(x.s);
+    if (!target) continue;
+    keep.add(target.i);
+    if (target.x.n !== x.n) edits.push({ i: target.i, n: x.n });
+  }
+  for (const x of ns) { if (targets.has(x.s)) continue; const o = old.find((/** @type {any} */ q) => !keep.has(q.i) && Math.abs(q.x.s - x.s) < 0.01 && q.x.n === x.n && Math.max(1, Math.round(q.x.l)) === x.l); if (o) keep.add(o.i); else add.push(x); }
   const gone = old.filter((/** @type {any} */ o) => !keep.has(o.i)).map((/** @type {any} */ o) => o.i).sort((a, b) => b - a);
-  step(label, () => { for (const i of gone) C.exec('note.remove', { i }); if (add.length) C.exec('note.add', { notes: add.map(x => ({ s: x.s, n: x.n, l: x.l, v: 100 })) }); });
+  step(label, () => { for (const edit of edits) C.exec('note.edit', edit); for (const i of gone) C.exec('note.remove', { i }); if (add.length) C.exec('note.add', { notes: add.map(x => ({ s: x.s, n: x.n, l: x.l, v: 100 })) }); });
 };
 const need = () => { const w = where(); if (!w) { K.err('NO PATTERN HERE: in track NAME FIRST'); return null; } return w; };
 
@@ -307,12 +326,14 @@ K.before.push(async line => {
 A.consolePreview = typing => {
   const w = where(); if (!w) return null;
   const c = cur(), L = lenOf(w), sp = span(w), from = Math.max(0, Math.min(Math.floor(sp[0] / BAR) * BAR, L - 1)), to = Math.min(L, Math.max(from + 2 * BAR, Math.ceil(sp[1] / BAR) * BAR));
-  const notes = notesIn(w, [from, to]).map((/** @type {any} */ o) => ({ s: o.x.s, n: o.x.n, l: o.x.l }));
+  const notes = notesIn(w, [from, to]).map((/** @type {any} */ o) => ({ s: window.S88Edits.noteStart(o.x), n: o.x.n, l: o.x.l }));
   /** @type {{ s: number, n: number, l: number }[]} */ let ghost = []; let error = '';
   const m = /^\s*(=|write)\s+(.*)$/.exec(typing || '');
   if (m && !w.drum) { const k = keyOf(), sel = c.sel;
     const r = c.style === 'tracker' ? PH.readTracker(m[2]) : PH.read(m[2], { key: k.key, scale: /** @type {any} */ (k.scale), mode: c.style === 'intervals' ? 'interval' : undefined, bars: sel ? Math.ceil((sel[1] - sel[0]) / BAR) : undefined });
-    if (r.ok) { const at = sel ? sel[0] : c.at; ghost = r.notes.map(x => ({ s: x.s + at, n: x.n, l: x.l })).filter(x => x.s < to); } else error = r.error || ''; }
+    if (r.ok) { const at = sel ? sel[0] : c.at; const proposed = r.notes.map(x => ({ s: x.s + at, n: x.n, l: x.l })).filter(x => x.s < to);
+      const targets = pitchTargets(notesIn(w, [from, to]), proposed);
+      ghost = proposed.map(x => ({ ...x, s: window.S88Edits.noteStart(targets.get(x.s)?.x || x) })); } else error = r.error || ''; }
   return { from, to, notes, ghost, error, cursor: c.at, sel: c.sel, span: sp, drum: w.drum, unit: c.unit };
 };
 })();

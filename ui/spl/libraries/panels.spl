@@ -1,0 +1,37 @@
+use "controls"
+
+def caption(label)
+  return {kind: "caption", label: label}
+end
+
+def roll(label)
+  return {kind: "roll", label: label}
+end
+
+def button(action, label)
+  return {kind: action, label: label}
+end
+
+# Compute a new control value from the current one. The click runs the panel again.
+def presetbutton(key, label, value)
+  return {kind: "preset", key: key, label: label, value: value}
+end
+
+# Keep the original for first loops. Each following pass has rep and changes.
+def loopbutton(label, first, passes)
+  return {kind: "loop", label: label, first: first, passes: passes}
+end
+
+# New notes have no words. Removing a note uses its position in here.notes.
+def newnote(start, pitch, duration, velocity)
+  return {add: 1, s: start, n: pitch, l: duration, v: velocity}
+end
+
+def omitnote(i)
+  return {i: i, remove: 1}
+end
+
+# One bar per input note. A white mark shows its original velocity.
+def levels(label)
+  return {kind: "levels", label: label}
+end

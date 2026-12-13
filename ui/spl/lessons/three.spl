@@ -1,0 +1,43 @@
+# @study 30 Play triplets over a steady pair of notes.
+# @icon mg:EUCLID
+# @title Three against two
+# @listen Claude Debussy, Arabesque No. 1, bars 6 to 9
+# @listen Follow the low hand in pairs. The high hand fits three notes to the same beat.
+# @listen Our piano repeats C so you can hear the spacing. Debussy moves both hands across the keys.
+# @listen Try giving the low hand two different pitches. Can you still feel the beat?
+# @listen Score guide: Playable Notes, Two Arabesques, L. 66.
+use "lesson"
+use "music"
+lesson("THREE AGAINST TWO")
+
+step("Two")
+song.init
+song.name value="THREE AGAINST TWO"
+song.bpm value=68
+track.select t=2
+track.rename t=2 value="TWO"
+preset.load for="patch" name="UPRIGHT PIANO" t=2
+note.add notes=pulse(list(8, 48), 0, 2, 1, 82)
+say "Tap twice with your left hand for each beat. Count ONE and TWO and THREE and FOUR and."
+
+step("Three")
+track.select t=3
+track.rename t=3 value="THREE"
+preset.load for="patch" name="HARPSICHORD" t=3
+let thirds = list(12, beats(1, 3))
+note.add notes=score(melody(list(12, 67), thirds), beats(0, 1), 76)
+track.mute t=2
+say "Keep the beat. Now tap three times with your right hand where you tapped twice."
+say "Say ONE two three, ONE two three. Each group is a triplet."
+
+step("Together")
+track.mute t=2
+say "Tap both hands together, then right, left, right. Repeat slowly."
+say "Where do the hands meet again?"
+
+step("Melody")
+pattern.clear
+let tune = melody([67, 69, 72, 71, 69, 67, 64, 67, 69, 67, none, 64], thirds)
+note.add notes=score(tune, beats(0, 1), 78)
+say "Keep tapping the threes. Can you carry the high part through its silence?"
+say "Write a new ending. Drag the last two high notes up or down in Notes to keep the triplet timing."

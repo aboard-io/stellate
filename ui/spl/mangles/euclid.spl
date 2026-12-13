@@ -1,4 +1,3 @@
-spl 2
 # EUCLID: the machine's own, written out. HITS spread as evenly as they go over LENGTH steps (3 in 8 the tresillo,
 # 5 in 8 the cinquillo), turned TURN steps, on the pad or note NOTE. It makes notes: run once a step of the bar.
 # `design.use` after it puts it on the pattern in front.

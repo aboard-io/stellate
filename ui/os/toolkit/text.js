@@ -83,6 +83,19 @@ T.insert = (ed, text, kind = 'type') => {
   ed.caret = ed.anchor = a + text.length;
   return true;
 };
+// Apply a whole source edit or none of it. Unlike typing or clipboard paste,
+// truncating an indent or a completion would destroy part of the program.
+T.replaceRange = (ed, from, to, text, select) => {
+  if (ed.value.length - (to - from) + text.length > T.max(ed)) return false;
+  if (ed.value.slice(from, to) === text) return true;
+  const backwards = ed.anchor > ed.caret;
+  mark(ed, 'replace', true);
+  ed.value = ed.value.slice(0, from) + text + ed.value.slice(to);
+  const end = from + text.length;
+  ed.anchor = select && !backwards ? from : end;
+  ed.caret = select && backwards ? from : end;
+  return true;
+};
 T.erase = (ed, from, to, kind = 'del') => {
   if (from > to) [from, to] = [to, from];
   if (from === to) return false;
@@ -116,26 +129,34 @@ T.redo = ed => { if (!ed.redo.length) return false; ed.undo.push(snap(ed)); Obje
 // lines: [{s, e, end}] (s: the line's first character; e: past its last, a space it wrapped at included; end: the last
 // place a caret takes on it). One line in a field; a text area breaks at its line breaks and wraps at the width, at a
 // space when it can (a word longer than the line is cut). cw(ch): a character's advance.
-T.layout = (v, width, cw, multi) => {
+T.layout = (v, width, cw, multi, code = false) => {
   if (!multi) return [{ s: 0, e: v.length, end: v.length }];
   /** @type {TextLine[]} */
   const lines = [];
   let ps = 0;
   for (;;) {
     let pe = v.indexOf('\n', ps); const hard = pe >= 0; if (!hard) pe = v.length;
+    // A continuation starts two spaces beyond its source indentation.
+    // Keep the offset in pixels only, never in the editable string.
+    let indent = 0;
+    if (code) {
+      indent = 2 * cw(' ');
+      for (let j = ps; j < pe && space(v[j]); ++j) indent += cw(v[j]);
+      indent = Math.min(indent, Math.floor(width / 3));
+    }
     let ls = ps, x = 0, brk = -1, i = ps;
     while (i < pe) {
       const n = T.next(v, i), ch = v.slice(i, n), w = cw(ch);
       if (space(ch)) { x += w; i = n; brk = i; continue; } // (spaces hang past the edge: a line wraps after them)
       if (x + w > width && i > ls) {
         const cut = brk > ls ? brk : i;
-        lines.push({ s: ls, e: cut, end: brk > ls ? T.prev(v, cut) : cut });
-        ls = cut; brk = -1; x = 0; for (let j = ls; j < i; j = T.next(v, j)) x += cw(v.slice(j, T.next(v, j)));
+        lines.push({ indent: ls === ps ? 0 : indent, s: ls, e: cut, end: brk > ls ? T.prev(v, cut) : cut });
+        ls = i = cut; brk = -1; x = indent;
         continue;
       }
       x += w; i = n;
     }
-    lines.push({ s: ls, e: pe, end: pe });
+    lines.push({ indent: ls === ps ? 0 : indent, s: ls, e: pe, end: pe });
     if (!hard) break;
     ps = pe + 1;
   }
@@ -144,10 +165,10 @@ T.layout = (v, width, cw, multi) => {
 // the line a caret at i is on
 T.lineOf = (lines, i) => { let lo = 0, hi = lines.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (lines[m].s <= i) lo = m; else hi = m - 1; } return lo; };
 // the x of a caret at i on its line, from the line's left
-T.xOf = (v, L, i, cw) => { let x = 0; for (let j = L.s; j < Math.min(i, L.e); j = T.next(v, j)) x += cw(v.slice(j, T.next(v, j))); return x; };
+T.xOf = (v, L, i, cw) => { let x = L.indent || 0; for (let j = L.s; j < Math.min(i, L.e); j = T.next(v, j)) x += cw(v.slice(j, T.next(v, j))); return x; };
 // the place on line L nearest x (a click: the nearer side of the character under it)
 T.hitLine = (v, L, x, cw) => {
-  let acc = 0;
+  let acc = L.indent || 0;
   for (let j = L.s; j < L.end; j = T.next(v, j)) { const w = cw(v.slice(j, T.next(v, j))); if (x < acc + w / 2) return j; acc += w; }
   return L.end;
 };

@@ -1,0 +1,56 @@
+# @study 120 Watch a ball land on a kick drum. Change which beats feel strong.
+use "lesson"
+use "songs"
+lesson("MAKE A BEAT VISIBLE")
+
+step("Every kick")
+song.init
+song.name value="BOUNCE"
+song.bpm value=96
+track.select t=0
+preset.load for="kit" name="BOOM" t=0
+beat("PULSE", {K: "x...x...x...x..."}, 98, 66, 115, 1)
+paint.slot value=0
+paint.freeMask
+vid.fader ch=1 value=0
+paint.zoom value=1
+paint.tool key="DRAW"
+paint.mode value=0
+paint.fg value=1
+paint.bg value=0
+paint.brush value=0
+# Deep blue sky, violet floor, a moving shadow.
+paint.colour k=2 value=293
+paint.colour k=3 value=602
+paint.colour k=4 value=276
+for y in [132, 90, 60, 42, 36, 42, 60, 90] as i
+  if i > 0
+    paint.addFrame
+  end
+  paint.stroke tool="SOLIDBOX" fg=2 pts=[[0,0],[319,151]]
+  paint.stroke tool="SOLIDBOX" fg=3 pts=[[0,152],[319,199]]
+  paint.stroke tool="SOLIDOVAL" fg=4 pts=[[160,154],[170+floor(y/7),158]]
+  paint.stroke tool="SOLIDOVAL" fg=91 pts=[[160,y],[179,y+19]]
+  paint.stroke tool="SOLIDOVAL" fg=1 pts=[[154,y-7],[158,y-3]]
+end
+paint.beats value=1
+paint.air ch=0
+go.vid
+vid.view value=0
+say "Count four kicks. Tap the table each time the ball lands."
+say "Choose NEXT. Keep tapping at the same speed."
+
+step("Every other kick")
+paint.slot value=0
+paint.beats value=2
+say "Which kicks get a landing now? Count ONE two THREE four."
+say "Choose BACK to compare. The drummer never changes speed."
+
+step("A different landing")
+paint.slot value=0
+paint.frame value=0
+paint.stroke tool="SOLIDBOX" fg=2 pts=[[141,113],[179,151]]
+paint.stroke tool="SOLIDOVAL" fg=60 pts=[[160,140],[190,151]]
+paint.stroke tool="SOLIDOVAL" fg=1 pts=[[150,136],[156,138]]
+say "One frame changed. Does the same kick sound heavier?"
+say "In VID, open PAINT. Draw a splash on frame 1. Return to CHANNELS to watch."

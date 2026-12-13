@@ -1,0 +1,119 @@
+# Musical values. These functions leave the score and their arguments untouched.
+# At a shared onset, keep the first voice in the supplied list.
+def firstpitch(notes, fallback)
+  let start = none
+  let pitch = fallback
+  for note in notes
+    if start == none or note.s < start
+      start = note.s
+      pitch = note.n
+    end
+  end
+  return pitch
+end
+
+# A list of semitone offsets measured from a single starting pitch.
+def pitches(root, offsets)
+  let result = []
+  for distance in offsets
+    push(result, root + distance)
+  end
+  return result
+end
+
+def transpose(line, semitones)
+  let result = []
+  for pitch in line
+    push(result, pitch + semitones)
+  end
+  return result
+end
+
+# Turn a list of pitches into notes for note.add. A step is a sixteenth here.
+def pulse(line, start, spacing, duration, velocity)
+  let result = []
+  for pitch in line as i
+    push(result, {s: start + i * spacing, n: pitch, l: duration, v: velocity})
+  end
+  return result
+end
+
+# A duration in quarter-note beats. Reduce each fraction before using it again.
+# The bound keeps both cross-products and their sum inside the exact integer range.
+def beats(count, parts)
+  if count < 0 or count != floor(count) or parts < 1 or parts != floor(parts)
+    fail "Use whole numbers of beat parts and a positive denominator."
+  end
+  if count > 9007199254740991 or parts > 9007199254740991
+    fail "This beat fraction exceeds the exact integer range."
+  end
+  let x = count
+  let y = parts
+  while y > 0
+    let rem = x % y
+    x = y
+    y = rem
+  end
+  if count / x > 67108863 or parts / x > 67108863
+    fail "Simplify this rhythm before combining more subdivisions."
+  end
+  return {count: count / x, parts: parts / x}
+end
+
+def plusbeats(a, b)
+  let x = beats(a.count, a.parts)
+  let y = beats(b.count, b.parts)
+  return beats(x.count * y.parts + y.count * x.parts, x.parts * y.parts)
+end
+
+# Each pitch has one duration. none holds a space without playing a note.
+def melody(line, lengths)
+  if len(line) != len(lengths)
+    fail "Give each note or rest one duration."
+  end
+  let out = []
+  for pitch in line as i
+    let d = beats(lengths[i].count, lengths[i].parts)
+    if d.count == 0
+      fail "A note or rest needs a positive duration."
+    end
+    push(out, {pitch: pitch, duration: d})
+  end
+  return out
+end
+
+def stretch(phrase, count, parts)
+  let factor = beats(count, parts)
+  if factor.count == 0
+    fail "Use a positive time scale."
+  end
+  let out = copy(phrase)
+  for item in out
+    let d = beats(item.duration.count, item.duration.parts)
+    item.duration = beats(d.count * factor.count, d.parts * factor.parts)
+  end
+  return out
+end
+
+# Project exact onsets onto the machine's step grid only when placing a phrase.
+# o is the signed offset from the nearest step in hundredths of a step.
+def score(phrase, start, velocity)
+  if velocity < 1 or velocity > 127 or velocity != floor(velocity)
+    fail "Use a velocity from 1 to 127."
+  end
+  let cursor = beats(start.count, start.parts)
+  let notes = []
+  for item in phrase
+    let d = item.duration
+    if item.pitch != none
+      let pos = 4 * cursor.count / cursor.parts
+      let step = round(pos)
+      if step > 255 or item.pitch < 0 or item.pitch > 127 or item.pitch != floor(item.pitch)
+        fail "Use a pitch from 0 to 127 and a start within the pattern grid."
+      end
+      push(notes, {n: item.pitch, s: step, o: (pos - step) * 100, l: max(1, round(4 * d.count / d.parts)), v: velocity})
+    end
+    cursor = plusbeats(cursor, d)
+  end
+  return notes
+end

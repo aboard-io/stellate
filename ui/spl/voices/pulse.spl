@@ -1,0 +1,26 @@
+# Move Shape from a hollow square to a narrow, nasal pulse.
+# @icon T_DRUM
+# @voice 40
+
+design.tool value=5
+design.new
+design.removeNode id="s"
+design.rename value="PULSE"
+design.control k=0 label="Shape" unit="%" tip="Start square, then narrow the pulse."
+design.move id="in" x=30 y=150
+design.move id="out" x=560 y=150
+design.add type="KNOB" id="w" x=30 y=40
+design.param id="w" name="knob" value=0
+design.param id="w" name="lo" value=0.5
+design.param id="w" name="hi" value=0.06
+design.add type="Cx" id="neg" x=160 y=40
+design.param id="neg" name="b" value=-1
+design.add type="ADD" id="a" x=280 y=150
+design.add type="DRIVE" id="d" x=410 y=150
+design.param id="d" name="drive" value=100
+
+design.wire from="w" out=0 to="neg" in=0
+design.wire from="in" out=0 to="a" in=0
+design.wire from="neg" out=0 to="a" in=1
+design.wire from="a" out=0 to="d" in=0
+design.wire from="d" out=0 to="out" in=0

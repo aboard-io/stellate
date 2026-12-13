@@ -168,6 +168,11 @@ module.exports = (H, assert) => {
     H.click(sl.x + (at + 0.5) * s2, sl.y + sl.h / 2); assert.strictEqual(V.pattern().notes.find(n => n.s === at).g, q.notes[0].g ? 0 : 1, 'slide toggled');
     const ac = H.hit('st.accent'); H.click(ac.x + (at + 0.5) * s2, ac.y + ac.h / 2); assert.strictEqual(V.pattern().notes.find(n => n.s === at).a, q.notes[0].a ? 0 : 1, 'accent toggled');
     const gt = H.hit('st.gate'); const len0 = V.pattern().notes.length; H.click(gt.x + (at + 0.5) * s2, gt.y + gt.h / 2); assert.strictEqual(V.pattern().notes.length, len0 - 1, 'gate off rests the step');
+    const pitch = H.hit('st.notes'), x = pitch.x + s2 / 2;
+    for (const [offset,note] of [[9,84],[pitch.h-9,24]]) {
+      H.wait(500); H.down(x,pitch.y+offset,{shiftKey:true}); H.up(x,pitch.y+offset);
+      assert.strictEqual(V.pattern().notes.find(n=>n.s===0).n,note,'octave guide and pitch agree');
+    }
     U.roll.view = 0;
   };
 
@@ -256,6 +261,45 @@ module.exports = (H, assert) => {
     C.exec('pattern.new'); H.frames(1); assert.strictEqual(V.pattern().mangles.length, 0, 'a new pattern, no mangles');
     C.exec('preset.load', { for: 'mangles', name: 'MY SET' }); assert.deepStrictEqual(V.pattern().mangles.map(m => m.type), chain.map(m => m.type), 'loaded onto it');
     V.undo(); V.undo(); V.undo(); V.undo();
+  };
+  T['plugin: the editor receives song text and SPL source byte for byte'] = async () => {
+    const previous = H.replyOverride;
+    const text = JSON.stringify({ name: 'Étude № 2 🎵', spl: 'say "A’s answer"\n'.repeat(5000), onset: 4/3 });
+    try {
+      H.replyOverride = cmd => cmd === 'getSong' ? text : undefined;
+      assert.strictEqual(await M.call('getSong'), text);
+    } finally { H.replyOverride = previous; }
+  };
+  T['disk errors leave the song, name and undo history intact'] = async () => {
+    const call = M.call, before = json(), history = window.S88Doc.history.slice(), name = 'DISK FULL';
+    const say = window.S88Host.say, messages = [];
+    try {
+      window.S88Host.say = message => messages.push(message);
+      for (const failure of [false, undefined, { error: 'write failed' }, Object.assign(new Error(), { name: 'QuotaExceededError' })]) {
+        M.call = async (cmd, ...args) => {
+          if (cmd !== 'saveSong') return call(cmd, ...args);
+          if (failure instanceof Error) throw failure;
+          return failure;
+        };
+        assert.strictEqual(await V.saveSong(name), null);
+        assert.strictEqual(json(), before);
+        assert.deepStrictEqual(window.S88Doc.history, history);
+        assert(!L.local.loadSong(name), 'no invisible second copy');
+      }
+      assert(messages.some(m => m.includes('Storage full')));
+      let writes = 0;
+      for (const failure of [false, new Error('read failed')]) {
+        M.call = async cmd => {
+          if (cmd === 'saveSong') ++writes;
+          if (cmd !== 'loadSong') return;
+          if (failure instanceof Error) throw failure;
+          return failure;
+        };
+        await C.exec('file.saveAs', { value: name, checkName: true });
+      }
+      assert.strictEqual(writes, 0);
+      assert(!messages.some(m => /^Saved /.test(m)));
+    } finally { M.call = call; window.S88Host.say = say; }
   };
   T['save to the disk box and open it again'] = async () => {
     const before = json();

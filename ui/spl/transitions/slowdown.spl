@@ -1,0 +1,6 @@
+# @icon rx:SLOWDOWN
+# @about Listen for the pitch dropping as the tape slows to a stop.
+# @pad 1 t4 rx:SLOWDOWN
+section.transition k=here.section mode="SLOWDOWN" steps=[
+  {op: "SLOWDOWN", parts: 1}
+]

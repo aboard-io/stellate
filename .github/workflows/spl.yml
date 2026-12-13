@@ -1,0 +1,27 @@
+name: SPL contributions
+on:
+  pull_request:
+    paths:
+      - 'ui/spl/**'
+      - 'ui/os/app/spl-catalog.js'
+      - 'ui/os/core/spl*.js'
+      - 'tools/spl_catalog.mjs'
+      - 'tools/spl_voices.mjs'
+      - 'ui/os/core/micro-voices.js'
+      - 'ui/os/core/micro.js'
+      - 'ui/os/app/design.js'
+      - '.github/workflows/spl.yml'
+permissions:
+  contents: read
+jobs:
+  collection:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run spl:check
+      - run: node tests/spl.test.mjs
+      - run: node tests/genres.test.mjs
+      - run: node tests/presets.test.mjs

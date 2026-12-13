@@ -43,7 +43,7 @@ R.line = () => {
 R.progress = () => R.job ? R.job.k / Math.max(1, R.job.n) : 0;
 
 // the engine off line: the machine's own (M.offline: a port's, the tests'), else the web backend's
-const offline = () => { const f = /** @type {any} */ (M).offline || (window.S88Web && /** @type {any} */ (window.S88Web).offline); return f ? f(R.RATE) : null; };
+const offline = () => { const f = M.offline || window.S88Web?.offline; return f ? f(R.RATE) : null; };
 // the engine's status put where the chip's driver reads it (M.status, the meters, the syllable sung), for one step
 const as = (/** @type {any} */ st, /** @type {() => void} */ f) => {
   const keep = { status: M.status, meters: M.meters.slice(), speech: Object.assign({}, M.speechNow), vidMod: M.vidMod }, n = st.tracks || 8;

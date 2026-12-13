@@ -436,8 +436,13 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             if (k >= 0 && k + 1 < int(s.sectionStart.size())) bar = s.sectionStart[size_t(k)];
         }
         if (bar < 0) return false;
+        C request { C::Locate, bar };
+        if (a[0].has("preview")) {
+            request.preview = transitionFromJson(a[0]["preview"]);
+            if (!request.preview.count) return false;
+        }
         mode = 1;
-        command({ C::Locate, bar });
+        command(request);
         return true;
     }
     if (cmd == "loopScene") { mode = B(0) ? 0 : 1; command({ C::LoopScene, -1, int(B(0)) }); return true; }

@@ -266,7 +266,7 @@ I.load = async plan => {
   const m = M();
   let got = 0, first = -1;
   for (const p of plan.parts) {
-    const w = p.wav, i = await m.importSample(w.buffer.slice(w.byteOffset, w.byteOffset + w.byteLength), p.name, true);
+    const w = p.wav, i = await m.importSample(w.slice().buffer, p.name, true);
     if (typeof i !== 'number' || i < 0) break;
     await m.sampleZone(i, { group: plan.name, root: p.root, lo: p.lo, hi: p.hi, vel: p.vel, rr: p.rr || 1, tune: p.tune || 0, loop: p.loop || null, peak: p.peak == null ? undefined : p.peak }, true);
     if (first < 0) first = i;

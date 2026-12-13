@@ -11,7 +11,7 @@ const Host = window.S88Host;
 const M = window.S88, G = window.S88G, K = window.S88K, V = window.S88V, U = V.U, C = window.S88C, E = window.S88Edits, LO = /** @type {S88LoRes} */ (V.lo);
 const clamp = Host.clamp;
 C.defs('lores', [
-  { id: 'lo.alone', args: {}, label: 'ALONE', noIcon: 'its label', on: () => !!U.lo.alone, tip: () => U.lo.alone ? 'Changes make a new scene for this section only' : 'Changes apply to the scene and its ghosts',
+  { id: 'lo.alone', args: {}, label: 'ALONE', noIcon: 'its label', on: () => !!U.lo.alone, tip: () => U.lo.alone ? 'Changes make a new scene for this section only' : 'Changes apply to the scene and its repeats',
     gen: () => ({}), run: () => { U.lo.alone = U.lo.alone ? 0 : 1; } },
 ]);
 const sceneName = (/** @type {number} */ k) => (E.sceneOf(M.song, k) || {}).name || '?';
@@ -28,13 +28,26 @@ function playingSection() {
 function song(r, p) {
   const s = M.song, b = LO.header(r, p), at = U.arrange.at = clamp(U.arrange.at | 0, 0, Math.max(0, s.sections.length - 1)), A = { k: at }, x = b.x + 2, w = b.w - 4;
   const f = K.cols(x, w, ['1.3fr', '1.2fr', 30, '1.2fr', 30], 2);
-  LO.btn('lo.ar.add', f[0][0], b.y, f[0][1], 26, { cmd: 'section.add', label: 'SECTION', icon: 'plus', primary: true });
-  LO.btn('lo.ar.app', f[1][0], b.y, f[1][1], 26, { cmd: 'lo.sheet', args: { kind: 'append' }, label: 'A SCENE', icon: 'plus', tip: 'Add a four-bar section at the end' });
+  LO.btn('lo.ar.add', f[0][0], b.y, f[0][1], 26, { cmd: 'section.add', label: 'NEW SCENE', icon: 'plus', primary: true });
+  LO.btn('lo.ar.app', f[1][0], b.y, f[1][1], 26, { cmd: 'lo.sheet', args: { kind: 'append' }, label: 'REUSE', icon: 'plus', tip: 'Add a four-bar section at the end' });
   LO.btn('lo.ar.ghost', f[2][0], b.y, f[2][1], 26, { cmd: 'section.ghost', args: A, label: '' });
-  LO.btn('lo.ar.unlink', f[3][0], b.y, f[3][1], 26, { cmd: 'section.unlink', args: A });
+  LO.btn('lo.ar.copy', f[3][0], b.y, f[3][1], 26, { cmd: 'section.copy', args: A, label: 'COPY' });
   LO.btn('lo.ar.del', f[4][0], b.y, f[4][1], 26, { cmd: 'section.remove', args: A, label: '' });
   const lr = { x: b.x, y: b.y + 28, w: b.w, h: b.h - 28 }, RH = 28, now = playingSection(), d = K.drag, moving = d && /^lo\.ar\.h\d+$/.test(d.h.id) && d.moved ? d : null;
   if (!s.sections.length) { K.label('lo.ar.none', x + 4, lr.y + 14, w - 8, 'NO SECTIONS', 'g5', 'small'); return; }
+  const step = !window.S88App.help.tut() && window.S88App.sceneGuide(s,at);
+  const free = lr.h - s.sections.length * RH - 2;
+  if (step && free >= 28) {
+    const h = free >= 48 ? 46 : 28, top = lr.y + lr.h - h;
+    lr.h -= h;
+    G.fill(x,top,w,h,'g2');
+    if (h>28) K.elide('lo.ar.map',x+5,top+9,w-10,'A scene picks a pattern per track.', 'amber','small');
+    const y = top+h-28, tw = w - (step.action ? 112 : 10);
+    K.elide('lo.ar.part',x+5,y+8,tw,step.line,'white','small');
+    K.elide('lo.ar.tip',x+5,y+20,tw,step.tip,'g13','small');
+    if (step.action) LO.btn('lo.ar.step',x+w-102,y+1,100,26,step.action);
+  }
+  const linked=E.sceneSections(s,at);
   const maxBars = Math.max(8, ...s.sections.map(q => q.bars * (q.repeat || 1)));
   LO.scroller('lo.ar.list', lr, s.sections.length * RH + 2, (y0, iw) => {
     s.sections.forEach((sec, k) => {
@@ -50,10 +63,11 @@ function song(r, p) {
       const nid = 'lo.ar.s' + k, pr = K.isDrag(nid) && !/** @type {KitDrag} */ (K.drag).moved;
       if (ghost) { K.bevel3(cx, y, cw, 26, pr, 'g3'); G.frame(cx + 1, y + 1, cw - 2, 24, col); } else K.bevel3(cx, y, cw, 26, pr, col);
       if (sel) K.selFrame(cx, y, cw, 26);
+      if (linked.length>1 && sec.scene===s.sections[at].scene) G.fill(cx+2,y+22,cw-4,2,'amber');
       if (k === now) G.icon('play', cx + 3, y + 7, ghost ? 'white' : 'ink');
-      K.elide(nid + '.n', cx + (k === now ? 17 : 5), y + 13, cw - (k === now ? 21 : 9), (ghost ? '◦ ' : '') + (k + 1) + ' ' + sceneName(k), ghost ? 'white' : 'ink', 'small');
+      K.elide(nid + '.n', cx + (k === now ? 17 : 5), y + 13, cw - (k === now ? 21 : 9), (k + 1) + '  ' + sceneName(k), ghost ? 'white' : 'ink', 'small');
       // (as HI-RES's click on a section: the song from its start, or its scene looped while one loops; it is chosen)
-      K.region(cx, y, cw, 26, { id: nid, cursor: 'finger', cmd: sel ? 'lo.view' : 'section.launch', args: sel ? { page: 'arrange', v: 'section' } : { k }, cmds: ['section.launch', 'section.select', 'lo.view'], tip: sceneName(k) + (ghost ? ', a ghost: the same scene again' : '') + (sel ? '. Tap to open it' : '. Tap to play from it'),
+      K.region(cx, y, cw, 26, { id: nid, cursor: 'finger', cmd: sel ? 'lo.view' : 'section.launch', args: sel ? { page: 'arrange', v: 'section' } : { k }, cmds: ['section.launch', 'section.select', 'lo.view'], tip: sceneName(k) + (ghost ? ', a linked repeat' : '') + (sel ? '. Tap to open it' : '. Tap to play from it'),
         click: (mx, my, dd) => { if (dd && dd.moved) return; if (sel) C.exec('lo.view', { page: 'arrange', v: 'section' }); else { C.exec('section.select', { k }); C.exec('section.launch', { k }); } } });
       // the length: a bar to the length, a grip at its end; drag left or right; a tap types it
       const gid = 'lo.ar.g' + k, bars = sec.bars, fw = Math.max(18, Math.round((gw - 2) * Math.min(1, bars * (sec.repeat || 1) / maxBars)));
@@ -82,16 +96,17 @@ function section(r, p) {
   const k = U.arrange.at = clamp(U.arrange.at | 0, 0, s.sections.length - 1), A = { k }, i = E.sceneIndex(s, s.sections[k].scene), alone = !!U.lo.alone, sc = s.scenes[i] || { pats: [] };
   /** @type {LoBtnCell} */
   const B = (cmd, args, label, icon, o) => ({ btn: Object.assign({ cmd, args, label, icon: icon || null }, o || {}) });
+  const other=E.sceneSections(s,k).filter(i=>i!==k).map(i=>i+1);
   const rows = /** @type {LoRow[]} */ ([
-    { row: [B('section.select', { k: k - 1 }, '', 'left', { w: 30 }), { draw: (xx, y, ww, h) => { G.fill(xx, y, ww, h, secCol(k)); G.frame(xx, y, ww, h, 'black'); K.elide('lo.ar.sn', xx + 5, y + h / 2, ww - 10, (k + 1) + '/' + s.sections.length + ' ' + sceneName(k) + (E.isGhost(s, k) ? ', A GHOST' : ''), 'ink', 'small'); } }, B('section.select', { k: k + 1 }, '', 'right', { w: 30 })] },
-    { row: [B('section.launch', A, 'PLAY FROM HERE', 'play'), B('scene.rename', { i }, 'RENAME', 'rename'), B('scene.color', { i }, 'COLOUR', 'fill')] },
-    { row: [B('section.ghost', A, 'GHOST', 'dup'), B('section.unlink', A, 'UNLINK', 'link'), B('section.remove', A, 'TAKE OUT', 'del'), B('scene.delete', { i }, '', 'trash', { w: 30 })] },
+    { row: [B('section.select', { k: k - 1 }, '', 'left', { w: 30 }), { draw: (xx, y, ww, h) => { G.fill(xx, y, ww, h, secCol(k)); G.frame(xx, y, ww, h, 'black'); K.elide('lo.ar.sn', xx + 5, y + h / 2, ww - 10, (k + 1) + '/' + s.sections.length + ' ' + sceneName(k) + (other.length ? '  LINKED TO '+other.slice(0,3).join(', ')+(other.length>3?' +'+(other.length-3):'') : ''), 'ink', 'small'); } }, B('section.select', { k: k + 1 }, '', 'right', { w: 30 })] },
+    { row: [B('section.launch', A, 'PLAY HERE', 'play'), B('scene.rename', { i }, 'RENAME', 'rename'), B('scene.color', { i }, 'COLOUR', 'fill')] },
+    { row: [B('section.ghost', A, 'REPEAT', 'scoreRepeat'), B('section.unlink', A, 'UNLINK', 'scoreUnlink'), B('section.remove', A, 'TAKE OUT', 'del'), B('scene.delete', { i }, '', 'trash', { w: 30 })] },
     { row: [{ draw: (xx, y, ww, h) => LO.num('lo.ar.bars', xx, y, ww, h, { cmd: 'section.bars', get: () => (s.sections[k] || {}).bars || 1, set: v => C.exec('section.bars', { k, bars: v }), min: 1, max: 256, step: 1, def: 4, fmt: v => v + (v === 1 ? ' BAR' : ' BARS'), tip: 'How long it plays, in bars', label: 'LENGTH' }) },
       s.progs.length ? B('lo.sheet', { kind: 'sceneProg', k: i }, 'CHORDS: ' + ((s.progs[LO.gets['scene.prog']({ k: i })] || {}).name || 'NONE'), 'chord') : { label: 'NO CHORDS' }], h: 30 },
     { row: [{ label: 'WHAT EACH TRACK PLAYS', col: 'g4', w: '2fr' }, B('lo.alone', {}, 'ALONE', null, { on: alone, col: 'amber', ink: 'ink' })] },
     ...s.tracks.flatMap((t, ti) => { const pi = sc.pats[ti], pat = pi >= 0 ? t.patterns[pi] : null;
       const row = { row: [{ draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => { G.fill(xx, y, ww, h, 'g12'); G.fill(xx, y, K.STRIPE, h, G.TRACK[ti % 8]); K.elide('lo.ar.tn' + ti, xx + 9, y + h / 2, ww - 12, t.name, 'ink', 'small'); } },
-        B('lo.sheet', { kind: 'cell', k, t: ti }, pat ? pat.name : 'REST', pat ? 'pPattern' : 'del', { w: '1.3fr', tip: t.name + ' in ' + sceneName(k) + ': choose its pattern', leads: ['cell.set', 'cell.newNotes', 'section.pc'] })] };
+        B('lo.sheet', { kind: 'cell', k, t: ti }, pat ? pat.name : 'REST', pat ? 'pPattern' : 'del', { w: '1.3fr', tip: t.name + ' in ' + sceneName(k) + ': choose its pattern', leads: ['cell.set', 'cell.editNotes', 'cell.copyNotes', 'cell.newNotes', 'section.pc'] })] };
       if (t.mode !== 3) return [row];
       // a drum track: its pads here, a tap drops one from the scene (or plays it again); one dropped is dimmed
       const drop = E.scenePads(sc, ti);
@@ -104,8 +119,11 @@ function section(r, p) {
 }
 LO.SHEETS.sceneProg = sh => ({ title: 'THE CHORDS OF ' + ((M.song.scenes[sh.k] || {}).name || ''), items: M.song.progs.map((q, pi) => ({ label: q.name, hint: (q.chords || []).length + ' CHORDS', cmd: 'scene.prog', args: { k: sh.k, p: pi }, on: LO.gets['scene.prog']({ k: sh.k }) === pi })) });
 LO.SHEETS.cell = sh => { const s = M.song, t = s.tracks[sh.t]; if (!t || !s.sections[sh.k]) return { title: 'NOTHING HERE', items: [] }; const alone = !!U.lo.alone, sc = E.sceneOf(s, sh.k) || { pats: [] };
-  return { title: t.name + ' IN ' + sceneName(sh.k) + (alone ? ', ALONE' : ''), items: /** @type {LoItem[]} */ ([{ label: '+ NEW NOTES', cmd: 'cell.newNotes', args: { k: sh.k, t: sh.t, alone } }, { label: 'REST', icon: 'del', cmd: 'cell.set', args: { k: sh.k, t: sh.t, p: -1, alone }, on: !(sc.pats[sh.t] >= 0) }])
-    .concat(t.patterns.map((q, pi) => ({ label: q.name, hint: q.len + ' STEPS', col: G.TRACK[sh.t % 8], cmd: 'cell.set', args: { k: sh.k, t: sh.t, p: pi, alone }, on: sc.pats[sh.t] === pi })))
+  const {hint,notes} = window.S88App.cellScope(s,sh.k,sh.t,alone);
+  return { per: 1, title: t.name + ' IN ' + sceneName(sh.k) + (alone ? ', ALONE' : ''), items: /** @type {LoItem[]} */ ([
+    { label: 'EDIT NOTES', hint: notes.length > 1 ? notes.length+' SECTIONS' : 'THIS SECTION', cmd:'cell.editNotes', args:{ k:sh.k, t:sh.t } },
+    { label: 'COPY NOTES', hint: 'THIS SECTION', cmd: 'cell.copyNotes', args: { k: sh.k, t: sh.t } }, { label: '+ NEW NOTES', hint, cmd: 'cell.newNotes', args: { k: sh.k, t: sh.t, alone } }, { label: 'REST', hint, icon: 'del', cmd: 'cell.set', args: { k: sh.k, t: sh.t, p: -1, alone }, on: !(sc.pats[sh.t] >= 0) }])
+    .concat(t.patterns.map((q, pi) => ({ label: q.name, hint: sc.pats[sh.t] === pi ? q.len + ' STEPS' + (notes.length > 1 ? ' · ' + notes.length + ' USES' : '') : hint, col: G.TRACK[sh.t % 8], cmd: 'cell.set', args: { k: sh.k, t: sh.t, p: pi, alone }, on: sc.pats[sh.t] === pi })))
     // the sound for this section (section 22, a sound change): the track's sounds, by number
     .concat((t.sounds || []).length ? /** @type {LoItem[]} */ ([{ head: 'SOUND FOR THIS SECTION' }]).concat([-1].concat(Array.from({ length: /** @type {Sound[]} */ (t.sounds).length + 1 }, (_, v) => v)).map(v => ({ label: v < 0 ? 'NO CHANGE' : 'SOUND ' + (v + 1) + ' · ' + (v ? /** @type {Sound[]} */ (t.sounds)[v - 1].name : (t.patch && t.patch.name) || t.name), icon: 'pSound', cmd: 'section.pc', args: { k: sh.k, t: sh.t, v },
       on: ((s.sections[sh.k].pc || [])[sh.t] != null ? /** @type {number[]} */ (s.sections[sh.k].pc)[sh.t] : -1) === v }))) : []) }; };
@@ -136,8 +154,8 @@ LO.SHEETS.scene = sh => { const sc = M.song.scenes[sh.i]; if (!sc) return { titl
     { label: 'ANOTHER COLOUR', icon: 'fill', cmd: 'scene.color', args: { i } }, { label: 'DELETE', icon: 'trash', cmd: 'scene.delete', args: { i } }] }; };
 
 LO.add({ key: 'arrange', name: 'ARRANGE', icon: 'pSong', tab: 'arrange', hi: 'arrange',
-  views: [{ key: 'song', name: 'SONG', covers: ['section.add', 'section.append', 'section.ghost', 'section.unlink', 'section.remove', 'section.move', 'section.bars', 'section.select', 'section.launch'] },
-    { key: 'section', name: 'SECTION', covers: ['section.*', 'cell.set', 'cell.pad', 'cell.newNotes', 'scene.rename', 'scene.color', 'scene.delete', 'scene.prog', 'lo.alone'] },
+  views: [{ key: 'song', name: 'SONG', covers: ['section.add', 'section.append', 'section.copy', 'section.ghost', 'section.unlink', 'section.remove', 'section.move', 'section.bars', 'section.select', 'section.launch'] },
+    { key: 'section', name: 'SECTION', covers: ['section.*', 'cell.set', 'cell.pad', 'cell.editNotes', 'cell.copyNotes', 'cell.newNotes', 'scene.rename', 'scene.color', 'scene.delete', 'scene.prog', 'lo.alone'] },
     { key: 'scenes', name: 'SCENES', covers: ['scene.launch', 'scene.capture', 'scene.rename', 'scene.color', 'scene.delete', 'section.append'] }],
   draw(r, p) { const v = LO.viewOf('arrange'); if (v === 'section') section(r, p); else if (v === 'scenes') scenes(r, p); else song(r, p); } });
 })();

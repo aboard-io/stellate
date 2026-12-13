@@ -193,16 +193,16 @@ M.KINDS = {
   FM6: { tip: 'Six-operator FM: 32 algorithms, its banks read', cost: 4, models: ['CLEAN', 'VINTAGE'], uni: 0, fields: [['fm', 'VOICE', 'The six operators: algorithm, envelopes, ratios, levels', 0], ['pos', 'BRIGHT', 'The modulators louder or softer: brighter or darker', 0], ['posY', 'TIME', 'Every envelope slower or faster', 0]] },
   FM4: { tip: 'Four-operator FM: eight waves, its banks read', cost: 3, models: ['CLEAN', 'VINTAGE'], uni: 0, fields: [['fm', 'VOICE', 'The four operators: waves, envelopes, ratios, levels', 0], ['pos', 'BRIGHT', 'The modulators louder or softer: brighter or darker', 0], ['posY', 'TIME', 'Every envelope slower or faster', 0]] },
 };
-M.kindFields = op => { const kd = M.KINDS[(op || {}).type]; return kd ? kd.fields.filter(f => !f[3] || ((f[3] >> Math.min(op.wave | 0, kd.models.length - 1)) & 1)) : []; };
+M.kindFields = op => { const kd = M.KINDS[op?.type || '']; return kd ? kd.fields.filter(f => !f[3] || ((f[3] >> Math.min((op?.wave || 0) | 0, kd.models.length - 1)) & 1)) : []; };
 for (const k of Object.keys(M.KINDS)) M.WAVE_NAMES[k] = M.KINDS[k].models;
 // the model an operator of a kind is on takes unison (spec 57.2)
-M.kindUnison = op => { const kd = M.KINDS[(op || {}).type]; return !!kd && !!((kd.uni >> Math.min(op.wave | 0, kd.models.length - 1)) & 1); };
+M.kindUnison = op => { const kd = M.KINDS[op?.type || '']; return !!kd && !!((kd.uni >> Math.min((op?.wave || 0) | 0, kd.models.length - 1)) & 1); };
 // the voices an operator sounds (Model.cpp unisonOf): its unison, doubled by CHORUS (spec 57.1); 1 for those that have none
 M.unisonOf = o => {
-  if (!o || o.type === 'VOICE' || o.type === 'PLUCK' || o.type === 'DRUM' || (o.type === 'OSC' && o.wave >= M.W.NOISE0 && o.wave <= M.W.NOISE1)) return 1;
-  if (M.KINDS[o.type] && !M.kindUnison(o)) return 1;
+  if (!o || o.type === 'VOICE' || o.type === 'PLUCK' || o.type === 'DRUM' || (o.type === 'OSC' && o.wave != null && o.wave >= M.W.NOISE0 && o.wave <= M.W.NOISE1)) return 1;
+  if (o.type && M.KINDS[o.type] && !M.kindUnison(o)) return 1;
   const n = Math.min(8, Math.max(1, o.unison || 1));
-  return o.chorus > 0 && n < 2 ? 2 : n;
+  return (o.chorus || 0) > 0 && n < 2 ? 2 : n;
 };
 M.MAX_OP_MANGLES = 2; // an operator's MANGLE chain (Model.h maxOpMangles)
 // the layers of a patch (Model.cpp readLayers; docs/STELLATE88.md 30): an operator that sounds and has a MANGLE chain of
@@ -702,8 +702,35 @@ M.STUTTER_LENS = ['1/4', '1/8', '1/16', '1/32', 'SHRINK'];
 // pad pressed arms it for the end of the scene playing: it runs its length up to there (quant END), then the next scene
 // plays clean. song.remix is what it (and the STUTTER parameter, held, at once) does; the bridge's remix(mode, opts) can
 // override any of it. The JSON stores names (an index loads too; an older song's AUTO REMIX loads as AUTO).
-M.REMIX_MODES = ['STUTTER', 'SLOWDOWN', 'SPEED UP', 'HALF TIME', 'DOUBLE TIME', 'REVERSE', 'SHUFFLE', 'SCRATCH', 'GATE', 'BUILD',
-  'ECHO OUT', 'FILTER DROP', 'PICKUP', 'AUTO', 'CHOPPER', 'SPLICER'];
+// Generated from ui/spl/transitions by tools/spl_transitions.mjs
+M.TX_OPS = ["STUTTER","SLOWDOWN","SPEEDUP","HALF","DOUBLE","REVERSE","SHUFFLE","SCRATCH","GATE","BUILD","ECHOOUT","FILTERDROP","PICKUP","AUTO","CHOPPER","SPLICER","DRY","REST"];
+M.TRANSITIONS = [
+  {"name":"STUTTER","icon":"rx:STUTTER","pad":"rx:STUTTER","colour":"t0","tip":"Repeat a slice faster and faster as the next bar approaches."},
+  {"name":"SLOWDOWN","icon":"rx:SLOWDOWN","pad":"rx:SLOWDOWN","colour":"t4","tip":"Listen for the pitch dropping as the tape slows to a stop."},
+  {"name":"SPEED UP","icon":"rx:SPEED UP","pad":"rx:SPEED UP","colour":"t1","tip":"Hear the pitch climb as the tape comes up to speed."},
+  {"name":"HALF TIME","icon":"rx:HALF TIME","pad":"rx:HALF TIME","colour":"t5","tip":"Count the beat while the sound moves at half speed."},
+  {"name":"DOUBLE TIME","icon":"rx:DOUBLE TIME","pad":"rx:DOUBLE TIME","colour":"t2","tip":"Keep tapping the original pulse as the sound doubles in speed."},
+  {"name":"REVERSE","icon":"rx:REVERSE","pad":"rx:REVERSE","colour":"t6","tip":"Listen for the swell before each drum hit when the bar plays backwards."},
+  {"name":"SHUFFLE","icon":"rx:SHUFFLE","pad":"rx:SHUFFLE","colour":"t3","tip":"Pick out a drum hit. Where does it land when the slices change places?"},
+  {"name":"SCRATCH","icon":"rx:SCRATCH","pad":"rx:SCRATCH","colour":"t7","tip":"Listen for the same sound moving forwards and backwards."},
+  {"name":"GATE","icon":"rx:GATE","pad":"rx:GATE","colour":"t3","tip":"Listen for the downbeat through a shifting pattern of gaps."},
+  {"name":"BUILD","icon":"rx:BUILD","pad":"rx:BUILD","colour":"t1","tip":"Listen for the roll tightening as the bass disappears."},
+  {"name":"ECHO OUT","icon":"rx:ECHO OUT","pad":"rx:ECHO OUT","colour":"t4","tip":"Follow the last sound as its echoes fade into the next section."},
+  {"name":"FILTER DROP","icon":"rx:FILTER DROP","pad":"rx:FILTER DROP","colour":"t5","tip":"Follow the high notes as they fade. They come back on beat one."},
+  {"name":"PICKUP","icon":"rx:PICKUP","pad":"rx:PICKUP","colour":"t6","tip":"Echoes the last 1/16 of the bar, then plays on."},
+  {"name":"AUTO","icon":"rx:AUTO REMIX","pad":"rx:AUTO REMIX","colour":"plus","tip":"Try another seed to hear a different sequence of moves, one per bar."},
+  {"name":"CHOPPER","icon":"rx:CHOPPER","pad":"rx:CHOPPER","colour":"t0","tip":"Listen for short repeats, gaps and changes of pitch on the beat."},
+  {"name":"SPLICER","icon":"rx:SPLICER","pad":"rx:SPLICER","colour":"t2","tip":"Record a bar and cut it into slices. Use Edit to place them or change the seed."},
+  {"name":"BRAKE","icon":"rx:BRAKE","pad":"rx:BRAKE","colour":"t4","tip":"Slow the tape for three parts, then leave the last part silent."},
+  {"name":"BOUNCE","icon":"rx:BOUNCE","pad":"rx:BOUNCE","colour":"t2","tip":"Answer half speed with double speed, twice."},
+  {"name":"BACKSPIN","icon":"rx:BACKSPIN","pad":"rx:BACKSPIN","colour":"t6","tip":"Scratch the first beat, then spin the rest backwards."},
+  {"name":"VAPOUR","icon":"rx:VAPOUR","pad":"rx:VAPOUR","colour":"t5","tip":"Close the filter and let a dotted echo hang in the air."},
+  {"name":"TRIPWIRE","icon":"rx:TRIPWIRE","pad":"rx:TRIPWIRE","colour":"t0","tip":"Gate the first half, chop the third beat and cut the fourth."},
+  {"name":"RATCHET","icon":"rx:RATCHET","pad":"rx:RATCHET","colour":"t1","tip":"Go from half speed to a tightening drum roll."},
+  {"name":"TAKEOFF","icon":"rx:TAKEOFF","pad":"rx:TAKEOFF","colour":"t3","tip":"Start the tape, double the speed and throw the last beat into echo."},
+  {"name":"BREATH","icon":"rx:BREATH","pad":"rx:BREATH","colour":"t7","tip":"Leave a gap on beat three. Listen for the pickup into the next bar."},
+];
+M.REMIX_MODES = M.TRANSITIONS.map(t => t.name);
 M.REMIX_LENGTHS = ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS', '8 BARS'];
 M.REMIX_QUANTS = ['NOW', '1/16', 'BEAT', 'BAR', 'END'];   // when it starts (and, held, when it ends); END: up to the scene's end
 M.REMIX_SLICES = ['SHRINK', '1/4', '1/8', '1/16', '1/32']; // STUTTER's slice (SHRINK: 1/4 -> 1/32 over the length); SHUFFLE: 1/8 or 1/16
@@ -1213,7 +1240,7 @@ function demo() {
   put(4, 0, 16, 2); put(7, 0, 4, 2); put(0, 2, 6, 1); put(0, 8, 7, 1); put(0, 15, 1, 1, 1); put(1, 4, 12, 2); put(3, 4, 12, 4); put(2, 8, 8, 4); put(6, 8, 8, 4); put(5, 12, 4, 2);
   const scenes = [{ name: 'INTRO', pats: [2, 0, 0, 0, 0, 0, 0, 0], on: [1, 0, 0, 1, 1, 0, 0, 1] }, { name: 'GROOVE', pats: [0, 0, 0, 0, 0, 0, 0, 0], on: [1, 1, 0, 1, 1, 0, 0, 1] },
     { name: 'SONG', pats: [0, 0, 0, 0, 0, 0, 0, 0], on: [1, 1, 1, 1, 1, 0, 1, 0] }, { name: 'PEAK', pats: [0, 0, 0, 0, 1, 0, 0, 0], on: [1, 1, 1, 1, 1, 1, 1, 1] }];
-  T.forEach(t => { t.sends = [t.sends[1], t.sends[2], t.sends[0]]; }); // (written hall first above: the hall in C, the chain A B C, 3.1)
+  T.forEach(t => { if (t.sends) t.sends = [t.sends[1], t.sends[2], t.sends[0]]; }); // (written hall first above: the hall in C, the chain A B C, 3.1)
   return { name: 'RIVER', bpm: 104, swing: 56, swingDiv: 16, key: 2, scale: 'DORIAN', tracks: T, clips, loop: [0, 16], scenes, fx: [
     { type: 'PING-PONG', p: [45, 45, 50, 70], ret: 70, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0 }, { type: 'HALL', p: [70, 25, 50, 80], ret: 80, sync: 0 }], master: 85,
     ...M.SONG_DEFAULTS(), id: M.newId(), prog: { text: 'i VII VI v', bars: 4 } };

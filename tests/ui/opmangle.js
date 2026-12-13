@@ -25,7 +25,8 @@ module.exports = (H, assert) => {
     assert.strictEqual(ops()[0].mangles.length, 1); assert.strictEqual(ops()[0].mangles[0].type, 'ARP');
     assert.strictEqual(ops()[0].type, 'OSC', 'the operator keeps its kind');
     assert.deepStrictEqual(M.opLayers(V.patch(), V.tr().mode), [{ op: 0 }], 'A is a layer');
-    assert(H.texts.some(x => /A LAYER/.test(x.s)), 'its card says it is a layer');
+    assert(H.texts.some(x => x.s === 'LAYER'), 'the card names its role in full');
+    assert(H.texts.some(x => x.s === 'A OSC'), 'the card keeps the operator name');
     assert(H.texts.some(x => /A LIFTED OUT/.test(x.s)), 'the algorithm says A is lifted out');
     assert(H.texts.some(x => x.s === 'MANGLE 1'), 'the tab counts the chain');
     assert(H.hit('op0.mg.chip0') && H.hit('op0.mg.p.rate'), 'its chip and its settings, a row each');

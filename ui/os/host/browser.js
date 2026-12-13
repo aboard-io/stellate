@@ -33,7 +33,7 @@ window.S88Host.use({
   // a download the page starts: an <a download> on a blob (not a data: address, which some browsers refuse past a size)
   download: (/** @type {string} */ name, /** @type {Uint8Array} */ bytes, /** @type {string} */ mime) => {
     try {
-      const url = URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' }));
+      const url = URL.createObjectURL(new Blob([bytes.buffer instanceof ArrayBuffer ? /** @type {Uint8Array<ArrayBuffer>} */ (bytes) : bytes.slice()], { type: mime || 'application/octet-stream' }));
       const a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return true;
     } catch (e) { return false; }

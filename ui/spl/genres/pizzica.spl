@@ -1,4 +1,3 @@
-spl 2
 # PIZZICA, of the POLKA family: 138 BPM, swung 75, 4/4, in A# AEO.
 # Run from an empty machine: node tools/genres.js pizzica
 use "genres"

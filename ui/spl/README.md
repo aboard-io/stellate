@@ -1,0 +1,350 @@
+# Music in plain text
+
+Every `.spl` file here is editable in a text editor. Open a file on GitHub to read it, or try it in Stellate under **Design → Script → Open**. From the console, try `open panels/orbit` and then `open run` on a melodic track. Save your work before running songs and lessons that start a new piece.
+
+**Start Here** offers twelve things to hear. **All Folders** includes the full collection. In the console, type `open picks`. To change the selection, edit [first.txt](first.txt). Each line gives the path without its extension, the title and a short invitation to listen. Run `npm run spl:index` and `npm run spl:check` from the repository root.
+
+| I want to… | Start here |
+| --- | --- |
+| Build a tool for selected notes | [Panels](panels) · [Fold a melody](panels/fold.spl) · [Move a rhythm](panels/drift.spl) |
+| Write a short musical example | [Examples](examples) · [Build a chord](examples/first.spl) · [Call and response](examples/answer.spl) |
+| Teach something by ear | [Lessons](lessons) · [One note](lessons/one.spl) · [Courses](courses) |
+| Bring a melody back over a different chord | [River Form](libraries/river-form.spl) · [Try it in Design → Genre → Code](../../docs/RIVER.md) |
+| Compose a piece | [Songs](songs) · [Studio pieces](studios) |
+| Build a factory voice | [Voices](voices) · [Sine](voices/sine.spl) · [Drawbar organ](voices/organ.spl) |
+| Design a rack or effect | [Give a voice its own controls](../../docs/SPL-PANELS.md#give-a-voice-its-own-controls) · [Racks](racks) · [Effects](effects) · [Tremolo](effects/tremolo.spl) |
+| Lead into the next section | [Transitions](transitions) · [Breath](transitions/breath.spl) |
+| Transform a phrase | [Mangles](mangles) · [Echo](mangles/echo.spl) |
+| Make visuals | [Pictures](pictures) · [Rings](pictures/rings.spl) |
+| Share functions | [Libraries](libraries) · [Music](libraries/music.spl) · [Panel controls](libraries/panels.spl) |
+| Explore the sound and style collections | [Presets](presets) · [Genres](genres) |
+
+## Complete a word
+
+Type `song.bp` and press **Tab**. Add `va` and press **Tab** again to get `song.bpm value=`. You can undo each completion separately. On the small display, **Tab** is beside **Space**.
+
+In **Genre → Code**, type `def sec` and press **Tab**. You get `def sections(form)`. Press **Enter** to start the first indented line. Try `def var` to see the inputs to `variation`. Genre rules return values to the players. Song commands belong in Script.
+
+In [Tremolo](effects/tremolo.spl), shorten `speed` to `spe` in the last calculation. Press **Tab** just after the e. Try misspelling `DEPTH` as `DETPH` and look at the highlighted line. The editor suggests a spelling when the match is clear. You decide whether to change it.
+
+Tab looks for names declared above the cursor, including loop variables, function inputs and knobs. A script with `use "panels"` also knows `slider` because panels imports controls. To make your own library functions available, run `npm run spl:index` after editing the file and reload Stellate.
+
+The spelling check leaves the song untouched. Run can still encounter bad values or a missing selection after earlier commands have taken effect. See [how the source reaches the chip](../../docs/ARCHITECTURE.md#from-source-to-the-dsp).
+
+## Find a command
+
+In **Design → Script**, choose a topic under **Commands**. Try **Video → Cues → vid.cueAdd**. Check **bar** to include it in the line below the columns. **Insert** writes the line at the cursor. You can edit it before you run it.
+
+Use left and right to move between lists, then type the start of a name. Enter inserts the command and Escape closes the browser. The three columns beside the X show the whole topic. On the small display, start with **Open → Insert command** and swipe across long menus.
+
+## Give a program a face
+
+Put any of these comments above the first line of code. The library uses the title, picture, listening tip and credit. The filename remains the path you type in the console.
+
+```spl
+# @title Breath
+# @icon rx:BREATH
+# @about Keep counting through the gap on beat three.
+# @author Your name
+```
+
+Choose the pencil in the Script title bar or **Open → Choose script icon** on the small display. Pick a group such as **Transitions**, then a drawing. **No icon** removes the line. The file carries the drawing’s name. Personal edits to its pixels stay on your machine. Choose art with both 12 and 24 pixel drawings so it reads on both displays. The catalogue checks the names and flags duplicate fields.
+
+## Hear a voice before you use it
+
+Choose **Script → Open → Voices → Drawbar organ**. On the small display, tap **Preview**. Press **Hear** to try the displayed cycle at 125 Hz. Lower the 8-foot drawbar and listen again. Watch the second bar under the wave. Raise **Upper** and look for bars 4, 6 and 8.
+
+The [organ](voices/organ.spl) builds six oscillators in a loop. Try replacing 6 with 7 in the harmonics list, preview again and raise **Upper**. Compare the spacing of the bars and the colour of the sound. Each bar shows one of the first sixteen harmonics relative to the strongest of those sixteen.
+
+The preview accepts one self-contained voice starting with `design.tool value=5` and `design.new`. It runs only graph construction commands. **Reset** reads the script again. **Run** keeps the preview in Design. **Use** prints the wave on the selected operator. The track's envelope, tuning and effects can change what you hear there. Hosts without browser audio buffers can play the voice on the track.
+
+To share your starting settings in the file, add lines like these after the graph.
+
+```spl
+design.setting k=0 value=75
+design.setting k=2 value=28
+```
+
+Setting 0 chooses a position along the printed waves. Stellate maps 0–100 to the operator's 0–127 range. Settings 1–3 change the waves themselves. The [controls](../../docs/SPL-PANELS.md#give-a-voice-its-own-controls) keep their knob numbers when you rearrange the panel.
+
+## Preview an effect
+
+Open [Echo](effects/echo.spl) in Script. On the small display tap Preview.
+Play Dry, then Effect. The upper trace shows the hit. Below it, the first
+repeat lines up with the first vertical beat line. Move Delay from 4/16 to
+3/16 and watch the repeats cross the beat. Where do they meet it again?
+
+Use a single `effect` block with optional comments around it. Between the
+knobs and signal calculations, add `signal hit` for a short noise burst or
+`signal buzz` for a steady test tone (the default). The player can switch
+between them. This choice costs no DSP instructions. The preview runs a
+private copy of the program at 32 kHz and follows the song tempo.
+
+Reset restores the file settings. Run copies the chosen values into the
+knob declarations and adds the program to Design. Use inserts it on the
+selected track. Undo once to remove the insert, twice to remove the program
+too. On hosts without preview audio, use the traces to compare levels and
+listen on the track after Use.
+
+## Switch effects in Mix
+
+Run [Echo](effects/echo.spl) and [Tremolo](effects/tremolo.spl) in Script. Open **Mix → Inserts** and add **USER**. Choose a program under **Design**. The icon comes from its `@icon` line and the knobs from its faceplate. Switching programs loads their starting settings and keeps the slot’s mix and bypass. Undo restores the previous program and knob values. Choose **Dry** to disconnect a program, or bypass it to keep the settings.
+
+## Edit a shared effect
+
+Open the pencil beside Tremolo in Mix. On the large display, **ON** lists the tracks, drum pads and groups that use this program. Choose one and turn **Depth** down. The volume on that copy steadies while the others keep pulsing.
+
+To change the panel for every copy, replace `"Pulse"` with `"Speed"` on the `control RATE` line. On touch, tap **OK** to close the keyboard. **Apply** updates the running design in place, even with all 64 slots full. The arrow takes you back to the same insert. **Undo** restores the previous program. **Revert** discards a draft before applying it.
+
+Knob values and automation stay at their numbered addresses. Move the `control` lines to rearrange the panel. Moving the `knob` lines changes the signal connections. The editor names the first one that changes.
+
+Drafts stay with each open program during this session. Apply edits before saving or reopening the song. Use Script for a file that builds multiple designs or runs other commands.
+
+## Follow a sound through an effect
+
+Open the Tremolo study, choose the chip and click **Note** to start the loop. Turn **Depth** up. **IN** shows the sound entering Tremolo. **OUT** shows what leaves it, including any dry signal mixed in. **TRACK** shows the level after the rest of the strip. Bypass Tremolo and the first two meters go dark. The track still plays.
+
+Add `meter level` to an effect faceplate to put the output meter beside its power button in Design. When a program runs twice on a track, the meters follow the selected slot. For a group or drum pad, play the song and use **Solo** to listen in context. In a voice preview, the eight bars beside the notes show the track’s voice envelopes. Turn the fader down to see how those voices keep working even when the output is silent.
+
+## Play a picture loop
+
+Choose an empty scene in **VID → Motion** or **Solid**. Hover over a picture to see it move. Click to open its source and controls. On either display, **Script → Open → Pictures → 1980s Loops** lists the collection. Run applies the loop to channel 1. You can undo that edit.
+
+- [Pacific 88](pictures/80-coast.spl), [Last train](pictures/80-city.spl) and [Match point](pictures/80-rally.spl) use perspective, parallax and rebounds.
+- [Prism club](pictures/80-prism.spl), [Night watch](pictures/80-radar.spl) and [Hyperspace](pictures/80-tunnel.spl) turn triangles and outlines into light.
+- [Channel 8](pictures/80-channel.spl), [Side B](pictures/80-cassette.spl) and [Peak hold](pictures/80-levels.spl) use split type, spinning reels and a clocked meter. The meter follows the bar clock, independent of sound level.
+- [Vector lab](pictures/80-vector.spl), [Memphis shuffle](pictures/80-confetti.spl) and [Satellites](pictures/80-orbit.spl) combine wireframes, moving shapes and tilted orbits.
+
+### 1980s Broadcast
+
+In **Script → Open → Pictures**, choose **1980s Broadcast**. The four pieces use the same three-colour station mark. [Station ident](pictures/tv-ident.spl) introduces it, [Evening news](pictures/tv-news.spl) brings up a headline and [Tonight](pictures/tv-tonight.spl) shows the schedule. Change the times and titles at the top of Tonight. Try reading them aloud before the bars slide away.
+
+For [Lower third](pictures/tv-lower-third.spl), put a moving picture on channel 2. Change `name` and `place` in Script, then press **Run**. Channel 1 sits in front. The command `motion.air ch=0 key=true` sets its blend to KEY, so colour zero lets the picture behind it show through. The private preview shows the title alone. Drag **Height** to keep the lettering clear of the subject.
+
+Try `headline("ON AIR",160,100,24,8)` after `use "broadcast"` and `motion.new`. Select that line in Motion and change **Face**. In SPL, put `motion.set key="face" value=1` just after the headline for upright bold. Use 2 for italic or 0 for the thin strokes used by `caption`. Each bold or italic letter uses one polygon, including both holes in an 8.
+
+For mixed case, try `motion.add kind="TEXT" font="SCRIPT" text="Late Show" h=24 col=8`. Choose **Face** on the Shape tab to try the same line in News or Round. With the type cartridge or faces disk out, Motion shows its missing faces in Sans. Put the cartridge or disk back to restore them. The mask uses the colours already in the scene, so include shades between your text and background colours for smoother edges.
+
+Open [Evening news](pictures/tv-news.spl) and turn **Spin** down to zero. Watch a meridian as you turn it back up. A negative value reverses it. The two balls share a rotation. The shaded one hides the far side of the wireframe. **Tilt** moves the camera so you can look over a pole while the headline stays put.
+
+Pause a card and open **Typeface**. Compare the narrow letters of News with the wide strokes of Techno. Watch the smaller line under the headline or the programme names in Tonight. [Define your own menu](../../docs/SPL-PANELS.md#choose-a-font-by-name) with `choice`. The picture gets both the name and its position in the list.
+
+Type your own call letters in **Station ident**. The three layers of the sign change together. In **Lower third**, edit **Name**, **Place** and **Station**. In **Evening news**, edit **Headline** and **Report**. Each time in **Tonight** labels a field for a programme title. To change the times, edit those labels in the script.
+
+**Run** saves the card. Choose **Controls** in Motion to change the wording later. **Update** keeps the new version and **Undo** restores the old one. To make a card that other people can fill in, [add a text field](../../docs/SPL-PANELS.md#let-the-player-write-the-caption).
+
+All four pieces run for four bars. Shorten **Entrance**, then watch how much longer you have to read the card. The [broadcast library](libraries/broadcast.spl) sets the easing, hold and exit for each layer. The entrance slows to a stop. The exit accelerates.
+
+### Optical Toys
+
+Use the gallery arrows to find [Paper iris](pictures/iris.spl), [Pendulum wave](pictures/pendulum.spl), [Spiro bloom](pictures/bloom.spl) and [Venetian blinds](pictures/shutters.spl). Try Phase at zero in Pendulum wave, then at 24. Watch one dot as the wave passes.
+
+### Switch pictures
+
+In **Motion** or **Solid**, choose a thumbnail below the stage. On the small display, tap the scene name to see all four choices. **CH 1** marks the picture feeding channel 1. Select another picture to edit it while the first keeps playing. To show the new picture, press **1** under **On Channel** in the Scene tab. Undo switches back.
+
+**No channel** means the scene is ready to assign. **Slot busy** means another scene is already drawing into that slot. Choose a different slot under **Plays Into**. Click a frame in **Timeline** to return to that pose.
+
+### Reopen a loop
+
+Save the song and open it again. In **VID → Motion** or **Solid**, select the scene and choose **Controls**. Try the switches and sliders without opening the editor. Tap the picture to pause, then drag **Step** to compare poses. **Cancel** discards the preview. Choose **Script** to edit the source. **Update** changes the scene in place. Paint stays in its slot and the channels stay connected. **Undo** restores the previous setting.
+
+If you changed the shapes by hand, **Copy** previews the script in the first empty scene. **Run** keeps the new version and sends it to the channel named in the script. The first scene keeps its hand edits. Copy needs a free scene and enough room for the new palette. Editing the source starts a new picture and uses the defaults in the text.
+
+The [neon library](libraries/neon.spl) draws the shapes. Copy a loop into a new file in `pictures/`, change its title, and set the controls with `slider`. Add `# @gallery Optical Toys` or name your own collection in the opening comments. Include `@title`, `@icon` and a short `@about` tip. Run `npm run spl:index`. The gallery and Script menu sort by collection and title. Use the arrows to turn pages of up to twelve pictures. On touch, step through one loop at a time. Each scene has room for sixteen shapes. A blank palette frame lets the background colour show through. Painting that frame gives the scene a backdrop.
+
+## Draw with the pixel chip
+
+Open [Rings](pictures/rings.spl) in **Pictures** and choose **Preview**. Pause the picture and raise Density. Notice where the bands meet. Play it again to see them travel. Tap the channel number to try a different seed and speed. Your knob settings follow you. **Run** replaces the source on the selected channel. To share a setting, edit `start` on its `design.control` line.
+
+Try [Munching Squares](pictures/munching-squares.spl). Change `"XOR"` to `"OR"` and preview again. Look for the corners that stopped blinking. Change `palette=6` to `palette=7` to see the same motion in Miami colours.
+
+Each row of `design.pixel` gives a node name, its operation, two coordinates in the patch editor and an optional map of settings. In `["xo", "XOR", 150, 50, {"a": "x", "b": "y"}]`, the strings connect two earlier nodes to the inputs of XOR. A number sets a parameter. In [Mirror](pictures/mirror.spl), `"n": -1` shifts the width right by one bit to find the middle. READ and BOX2 sample the existing channel. Without either one, a picture patch draws its own source. Connect the result to OUT.
+
+To add a factory patch, keep `design.tool value=1` and `design.pixel` first, use literal arguments, give the file an unused `# @pixel` number and add a tip with `# @about`. Run `npm run spl:index` and include [the generated table](../os/core/micro-pictures.js). A file without the number stays in Pictures only.
+
+For a private preview, select the video tool, declare one pixel source, optionally rename it and declare controls, then select a channel and use the design. Give each adjustable source input a `start` byte from 0 to 255 on its `design.control` line. This supplies the factory starting point and the reset value. An explicit `vid.knob` after Use overrides it for a particular channel. Preview reads these declarations without executing the script. It shows the source alone at full opacity, before transforms, channel effects, feedback or other layers. Its meter counts a solo frame at the song’s resolution, antialiasing and frame rate.
+
+### Give a picture its controls
+
+Open [Sundown](pictures/sundown.spl) and choose **Preview**. Pause. Turn **Reflection** off, then on again. The strips of light return at the same point in their motion. Try **Swell** at zero and at full strength. Press Play. Which part of the image moves?
+
+The Sun and Water groups come from three lines after the graph. Here is the switch.
+
+```spl
+design.control k=2 start=255 group="Water" label="Reflection" scale="switch" tip="Show the sun again below the horizon."
+```
+
+Move the Swell declaration above Reflection and preview again. The slider moves up in Water. The chip connections stay put. The switch still sends 0 or 255 to setting 2. The `mirror` node reads that byte and `off` tests whether it is below 128. The setting `start=255` starts the reflection on.
+
+**Radius** shows how to display a measurement. Its `steps` scale runs from 36 to 99 pixels. The graph shifts setting 1 right by two bits and adds 36. The display range describes the calculation. Changing the label or unit alone leaves the image untouched. For a raw byte like Slant in Four Waves, set `high=255`.
+
+**Run** keeps your current settings on the channel. To change them later, open the channel’s source script. **Update** keeps the new settings and **Undo** restores the previous ones.
+
+### Follow four waves
+
+Open [Four waves](pictures/plasma.spl) and choose **Preview**. The picture starts on channel 2. Pause on a bright patch. Move **Slant** from 0 to 128. One diagonal wave has moved half a turn. Now try **Bend**. Which parts of the picture stay put?
+
+At zero on both controls this patch draws the chip’s standard Plasma. The first two waves run across the screen and down it. The third crosses them diagonally. The fourth bends around a smaller wave. **ROLL** reads the same draw from the channel seed each time, so the wavelengths stay steady as the picture moves. **AVG** mixes the two pairs of waves.
+
+To see all four waves behind a wall of monitors, start with a fresh picture and run **Rings** and **Monitor wall** on channel 1. Run **Four waves** on channel 2. In **VID → Channels**, bring channel 1’s fader down to 50%. Follow one band of colour as it crosses the seam between two monitors. At 320 × 200 with smoothing on Low, the two channels use 480,000 of 512,000 cycles per frame. Watch **Chip load** while trying a wipe. The extra work lasts as long as the wipe.
+
+### Fly through a tube
+
+Preview [Through the tube](pictures/tunnel.spl). Turn **Twist** up, then switch **Rings** on. Follow a band towards the edge. How can the picture still move forward when it has stopped turning?
+
+Find the node named `depth`. Dividing by the distance from the centre packs the bands close together around the opening. Adding time moves them. The `angle` branch wraps checks around the walls. Rings masks out that branch. Try `palette=7` for Miami colours. With `black=true`, index zero stays black even when a note rotates the palette. Key still lets the next channel show through at zero.
+
+With Twist at zero, Opening at six pixels and Rings off, this draws the standard round Tunnel. Use the native source for other shapes, stripes, bricks or dots. It also saves one cycle per pixel.
+
+### Put a shot over a presenter’s shoulder
+
+Run **Station ident** on channel 1 with another picture on channel 2. Open [Over the shoulder](pictures/shoulder.spl) and press **Preview**. The station shrinks into the upper right. Press **Run** to see the scene behind it. The ident already uses Key. For other sources choose Key so the empty part of the frame shows the next channel.
+
+Move the inset to the left by changing 136 to 24. The two shifts double the distance between samples, so a 320 × 200 picture fits into 160 × 100 pixels. [Monitor wall](pictures/monitor-wall.spl) uses the same trick, then wraps the coordinates to repeat the shot.
+
+Pause on the globe in **Evening news** with **Monitor wall** in Preview. Change `BOX2` to `READ` and preview it again. Look at the thin lines on the globe. READ keeps one pixel in four. BOX2 blends all four colours and preserves the amount of transparent background. Connect BOX2 directly to OUT. It works even when smoothing is off.
+
+Try [Key shadow](pictures/key-shadow.spl) on **Lower third**. The chip looks three pixels up and left. If it finds part of the title there and the current pixel is clear, it paints colour 1. Choose a dark colour for that swatch.
+
+Each of these effects adds two cycles per pixel. To see where the time goes, open the pencil beside **Monitor wall** in **VID → Source**. Read the **Each** column in **Microcode**. The chip computes a column position once and reuses it all the way down the screen. Only the final blend needs four fresh samples at every pixel.
+
+### Change the blades on Pinwheel
+
+From a wipe cue in **Vid**, choose **Classic → Pinwheel** and press **Script**. The preview opens on that cue’s channel. To explore without changing a cue, open **Script → Open → Wipes → [Pinwheel](wipes/27-pinwheel.spl)**. Choose **Preview** and pause halfway. An empty **Words** channel shows test bars here so you can see the shape before you add a title. Count the four wedges. In the line named `hands`, change `"b": 4` to `"b": 3` and preview again. Three wider wedges now sweep across the same picture in the same time. Try one blade. Where does it start?
+
+**Run** gives the channel your version. Choose **Its own** on a wipe cue to use it. Cues that call the original Pinwheel still have four blades. Press **Try** to see the cue’s direction and border. With **Its own** selected, **Script** reopens the version installed on that channel.
+
+### Turn an edge or a clock
+
+In **Vid → Wipes**, try **Linear 90**. Choose **Script**. The first NUMBER sets the phase to 64, a quarter of the way around a dial with 256 marks. Change it to 32 and preview again. The picture now enters on a diagonal. The [Bar](wipes/48-bar.spl) family opens two edges from a seam. In [Clock hands](wipes/146-clock.spl), try 4 and then -4. Watch which way the hands travel.
+
+The [wipe folder](wipes) holds 372 tiles in 17 families. The 63 scripts include 32 individual classics. Each graph has a title and an editing tip. ROM graphs must be self-contained. To build a family, put a list after one NUMBER node, as in [Linear](wipes/32-linear.spl).
+
+```spl
+  ["phase", "NUMBER", 20, 20, {"v": 0}],  # @variants 0 16 32 48
+```
+
+The file number gives the first slot. The values fill consecutive slots, starting with the value on the node. Keep the order for saved cues. Script opens the chosen value as an ordinary number. Run `npm run spl:index` to regenerate [the chip table](../../src/vse88/WipeRom.inc), then `sh wasm/build_vse88.sh` to rebuild the browser chip. Add new shapes in Pictures as described below.
+
+### Make a nine-slat wipe
+
+Open **Vid → Wipes → Blinds**. Choose **Blinds 8/135** and press **Script**. Pause when half the picture shows. Set **Slats** to 9. Move **Phase** from 96 to 64 to turn the edges from diagonal to horizontal. Press Play to watch all nine edges move together. Reset restores both numbers. Press **Run** to give this channel your variation. To use it in the song, choose **Its own** on a wipe cue for that channel.
+
+To make a slider, give a NUMBER row a label and its lowest and highest values. Put the row on its own line. A wipe can show three sliders in row order.
+
+```spl
+  ["slats", "NUMBER", 20, 20, {"v": 9}, ["SLATS", 1, 32]],
+```
+
+Moving the slider edits `v` in the script and recompiles the preview. On the small display, tap the code icon to see the change. The song keeps its previous wipe until you run the script.
+
+In [Angled blinds](wipes/162-angled-blinds.spl), two `@variants` lists make 64 tiles. For each slat count, the compiler goes through every angle before moving to the next count. The final list always changes fastest. The `@family` line puts the tiles on the right page. Each `@tiles` line adds names in cue order, separated by vertical bars. Keep each name unique and at most 14 characters long.
+
+Three nodes are useful when drawing a new shape.
+
+- **FIT** measures the lowest and highest values across the picture. Connect it directly to OUT. The lowest value appears first, the highest last. A constant map switches all at once. [Circle](wipes/56-circle.spl) uses it to reach the far corner from any starting point.
+- **RAMP** starts at zero, rises by an amount over a span and holds that value. A negative rise makes it fall. [Heart](wipes/91-heart.spl) adds sixteen ramps to trace the outline.
+- **HASHMOD** gives each pair of coordinates a repeatable number from zero to one below the limit. [Rain strips](wipes/339-rain-strips.spl) uses it to stagger the leading edge.
+
+### Take the next shot with a wipe
+
+Open **Script → Pictures → Chevron wipe**. Choose **Preview**. Press the channel name to try the wipe over the next picture. Pause halfway through to see how the point leads the picture in. **Run** assigns this wipe to the channel. It leaves existing cues in place.
+
+In **Cues**, pick a **Wipe in** on that channel. Choose **Its own** in **Wipes** (**Its own wipe** on the small screen). Set **Edge** to 4 and choose **Gold** beside it. Try the same cue with [Ribbon wipe](pictures/wipe-ribbons.spl) or [Cascade wipe](pictures/wipe-cascade.spl). All cues set to **Its own** follow the channel’s current choice.
+
+In [Chevron wipe](pictures/wipe-chevron.spl), change 192 to 224 and 128 to 64. Preview again. The bend gets shallower because more of the delay now comes from travelling across the screen. The chip draws a map once. A pixel worth 0 appears first and one worth 255 appears last. The cue sets the pace.
+
+Write a wipe with `design.tool value=4` and `design.pixel name="..." wipe=true nodes=[...]`. Use coordinates, dimensions, numbers, maths and ROM wipes. The map cannot read the changing picture, time, notes or channel knobs. Add an unused `# @pixel` number and run `npm run spl:index` to include it in **Wipe Design → Factory**.
+
+### Edit a channel’s program
+
+Run [Rings](pictures/rings.spl). In **VID → Source** (**Channel** on the small display), press **‹ ›** beside **Rings**. The preview starts with the settings on that channel. You can also open **Script → Open → Pictures → Channel 1** and choose **Rings**. Move **Density** and watch the space between rings. **Update** applies the setting to this channel. **Undo** puts it back.
+
+The same menu lists installed pixel effects and wipes. Two channels can share a design and still have different knob settings. Edit the wiring or a control label on a shared design and **Update** changes to **Copy**. The other channel keeps the original. A copy needs a free design slot. You can still adjust knobs and edit unshared designs with all 64 slots in use.
+
+### Compare a pixel effect
+
+Open [Mirror](pictures/mirror.spl) and press **Preview**. If the first channel has no words, press the channel button to move to **2 PLASMA**. This changes the channel number in the open script. Pause on a frame with a bright spot near the edge. Switch between **Source** and **Effect**, or tap **FX** on the small display. Which side of the picture did the chip keep?
+
+Read the cycle meter twice. Mirror adds one cycle per pixel. On a 320 × 200 picture the difference is 64,000 cycles. The preview isolates the source and the proposed effect. The live mixer can spend more on other channels, transforms and feedback. **Run** replaces the channel’s pixel effect even when FX is off in the comparison. **Undo** restores it.
+
+## Draw a beat
+
+Open [Four corners](pictures/pulse.spl) under **Script → Open → Pictures**. Choose **Preview** and count the corners. Move **Bars** from 1 to 2. Each edge now takes two beats. Drag **Step** to stop the picture on a sixteenth. On the small display, drag across the picture.
+
+To design the controls, import [controls](libraries/controls.spl), put sliders, choices, fields and step switches in `panel` in the order you want, then use their values anywhere in the scene. A slider takes a unique key, label, minimum, maximum and starting value. A picture has six rows for controls. Each slider, choice or text field takes one row. A bank of switches takes two.
+
+In [Peak hold](pictures/80-levels.spl), switch off 1, 3, 5 and 7. The meters rise on beats 2 and 4 of each bar. To start with that backbeat, use `steps("beats", "Lift on beats", [0,1,0,1,0,1,0,1])`. Read `beats.value[0]` for the first switch. Your program decides how much time a switch covers.
+
+```spl
+use "controls"
+let size = slider("size", "Diameter", 8, 160, 80)
+let panel = [size]
+motion.new bars=1
+motion.add kind="OVAL" x=160 y=100 w=size.value h=size.value col=6
+motion.air ch=0
+```
+
+On the small display, **Source** and **Controls** switch the left half of the screen. **Run** keeps the picture you previewed in the song. Changing the script resets the controls to their starting values. Edit the starting values to share your settings in the file.
+
+Start with `motion.new` as the first command. Each optional palette row is `[index, red, green, blue]`. The index runs from 0 to 255. Each component runs from 0 to 15. For example, `[4, 15, 8, 4]` makes colour 4 orange. A custom palette takes one blank frame in an unused clip slot. Draw a full-size box first if you want an opaque background.
+
+Preview works on a private scene at the song tempo. It accepts scene and shape commands from Motion and Solid, up to 512 commands. The meter shows the cost of drawing the scene before channel effects and mixing. **Run** builds it in the selected empty Motion scene. The last line of Four corners sends it to video channel 1. Undo removes the changes together.
+
+Try [Moving title](pictures/title.spl) for keys and a path, [Spinning solid](pictures/solid.spl) for lighting, and [Growing chart](pictures/chart.spl) for timing. [Rings](pictures/rings.spl) uses a pixel program. Run it to open the video design and adjust Density.
+
+## Leave a little space
+
+In Arrange, click the Transitions row under a section and choose **Breath**. Click the same cell again and choose **Edit SPL**. The diagram shows the last bar before the next section.
+
+```spl
+section.transition k=here.section mode="BREATH" steps=[
+  {op: "DRY", parts: 2},
+  {op: "REST", parts: 1},
+  {op: "PICKUP", parts: 1}
+]
+```
+
+Listen to the last bar. The first two beats play unchanged. The third falls silent. The fourth repeats a short slice. Change `PICKUP` to `REVERSE`. Compare **Song** with **Draft**. Draft plays the edit once. Choose **Run** to keep it on this section. Try stretching the move over two bars in Arrange. Each part now lasts two beats. Undo restores the previous move.
+
+Use 1 to 16 steps with 1 to 16 parts each. Their proportions divide the time available. The [chip operations](../model.js) are listed under `M.TX_OPS`. AUTO chooses its own sequence and SPLICER needs a recording bar, so each takes a whole move. A script can calculate its steps. For a standalone move ending in `section.transition k=here.section`, Run saves the source along with the steps. Edit SPL brings back your comments and calculations. Moves generated inside a larger song script reopen as a list of steps.
+
+To contribute a pad, copy a file in [transitions](transitions). Write a listening tip in `# @about`. In `# @pad 23 t7 rx:BREATH`, 23 is the slot (counting from zero), t7 is the colour and rx:BREATH is the 16/32 pixel pad drawing. Choose the next free slot. Use the uppercase move name as the filename in lowercase with hyphens. Keep existing slot numbers stable for automation. Run `npm run spl:index` and `npm run spl:check`, then rebuild the browser engine with `sh wasm/build.sh`. The factory compiler reads literal steps without executing scripts. Edits to a move in your own song work immediately.
+
+## Your first pull request
+
+Try changing one musical idea. For example, copy [Fold](panels/fold.spl) to `panels/low-mirror.spl`. Change the comparison so only low notes move, clamp the new pitches to 0–127 and update the title and listening instructions. Give the file a short lowercase name with hyphens.
+
+1. Save the file as UTF-8 plain text. Start with a comment or statement. Use a folder-qualified path such as `panels/low-mirror` if two files share a name.
+2. From the repository root, run the commands below with Node 22 or newer. These commands need no npm packages.
+
+   ```sh
+   npm run spl:index
+   npm run spl:check
+   python3 -m http.server 8088 --bind 127.0.0.1 --directory ui
+   ```
+
+3. Open [Stellate](http://127.0.0.1:8088/). Select a few notes and choose your tool under **Notes → SPL**. Listen to the original and the result. Check what happens on an empty pattern, then apply the edit and undo it.
+4. Include your source and any changes to the [catalog](../os/app/spl-catalog.js) or [factory voices](../os/core/micro-voices.js) in the PR. Both are generated. If either conflicts with another contribution, rerun `npm run spl:index` after combining the sources.
+5. Say where to find the change, what to listen for and how you tested it. A short written example is enough. Leave recordings, builds and unrelated formatting changes out of the PR.
+
+## How files appear in Stellate
+
+**Voices** appear under **Design → Voice → Factory**. Copy [Sine](voices/sine.spl), give the voice a new filename and change `design.rename` to a unique name. The first comment is a listening tip. A line such as `# @voice 15` puts it between Sine and Saw in the menu. Each file builds one voice using the graph commands in [the voice builder](../os/app/design.js). Keep performance instructions and notes in a separate example.
+
+Try [Organ](voices/organ.spl) on a melodic track. Choose **Use**, then **Live**. Hold a low C, turn down the three lower drawbars and raise **Upper**. Change 6 to 7 in the harmonics list in the file, rebuild and reload. Open a fresh copy from Factory and compare the interval. For a quick experiment you can also open `voices/organ` in Script, edit and run it directly.
+
+**Panels** use `use "panels"`. The first ordinary `# ` comment supplies the menu tip. Give the panel a literal title such as `let title = "Low mirror"`. Put `# @pitched` on a line by itself for tools that require a melody. See [Writing a panel](../../docs/SPL-PANELS.md) for note edits, previews and repeating variations.
+
+**Lessons** use `use "lesson"`, a title such as `lesson("ONE NOTE")` and a `step("Listen")` for each section. Add one line such as `# @study 15 Hear a melody against a held note.` The number sets the order in Learn. Choose a number between two existing lessons. Test the lesson with `lesson NAME` in the console.
+
+For an optional listening note, add a short paragraph per `# @listen` line under the study description. Name the work or experiment, tell the player what to listen for, and explain how your piece differs. Link to the source in [Listening beside the score](../../docs/LISTENING.md). Check **Context** and **Step** while the example loops.
+
+**Libraries** contain functions and imports. A file named `libraries/intervals.spl` is imported with `use "intervals"`. Keep library names to 32 characters or fewer.
+
+**Other scripts** appear in Design and the console by filename. Adding a script to the picker does not create new engine instructions or register a new course checker. The alternate graphs in [mangles/patched](mangles/patched) accompany their formulas.
+
+**Genres and presets** have their own ordered indexes. Update the relevant [genre](genres/index.json) or [preset](presets/index.json) index when adding files. Run `node tools/genres.js` or `node tools/presets.js` from the repository root and include the generated data. Append `--check` to verify it.
+
+The catalog check parses the source, checks imports and verifies that menu entries are current. The catalogue and Script preview share a private graph builder that compiles and verifies each voice on the DSP-88. Play the change as well. A program can parse correctly and still put the accent on the wrong beat.

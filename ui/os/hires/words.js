@@ -183,7 +183,7 @@ W.bar = (x, y, w) => {
   K.field('wd.cl', f.take(104), y, 104, 18, { cmd: 'note.lead', args: { i }, label: 'EARLY', lw: 42, min: 0, max: 400, step: 5, fmt: K.ms, tip: C.tipOf('note.lead', { i }),
     get: () => { const m = C.ctx().pat.notes[i]; return m && m.cl != null ? m.cl : Math.round(Math.min(x0.stress === 1 ? 200 : 150, x0.onset || 0)); }, set: v => C.exec('note.lead', { i, value: v }) });
   if (word) K.menuButton('wd.say', f.take(84), y, 84, 18, { cmd: 'menu.pron', label: 'SAY IT AS', font: 'small', icon: null, menuW: 240, items: () => W.pronItems(C.ctx(), word, x0) });
-  K.button('wd.x', f.take(20), y, 20, 18, { cmd: 'words.pick', args: { i: -1 }, label: '', icon: 'del' });
+  K.button('wd.x', f.take(20), y, 20, 18, { cmd: 'words.pick', args: { i: -1 }, label: '', icon: 'windowClose', tip: 'Close the word editor' });
   return w;
 };
 

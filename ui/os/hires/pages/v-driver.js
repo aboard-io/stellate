@@ -203,7 +203,7 @@ function tablePanel(c0, pt, drv, k, x, y, w, h) {
 // a row's fields: its ticks, then by the table (LOOP and END rows: what they do)
 /** @param {CommandCtx} c0 @param {number} k @param {number} i @param {DriverRow} rw @param {number} x @param {number} y @param {number} w @param {number} h */
 function rowFields(c0, k, i, rw, x, y, w, h) {
-  const id = 'drv.t' + k + '.r' + i, bind = (/** @type {string} */ key, /** @type {Partial<FieldOpts> | undefined} */ extra) => /** @type {FieldOpts} */ (Object.assign(C.bind('drv.row.value', { tab: k, i, key }), { bare: true }, extra || {}));
+  const id = 'drv.t' + k + '.r' + i, bind = (/** @type {string} */ key, /** @type {Partial<FieldOpts> | undefined} */ extra = undefined) => /** @type {FieldOpts} */ (Object.assign(C.bind('drv.row.value', { tab: k, i, key }), { bare: true }, extra || {}));
   if (rw.c === 1) {
     K.label(id + '.lp', x + 2, y + h / 2, 70, 'LOOP TO', 'ink', 'small');
     K.field(id + '.to', x + 74, y, 40, h, bind('v', { fmt: hex }));

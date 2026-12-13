@@ -1,0 +1,49 @@
+# @title Organic iris
+# @about Four waves pull the edge of a circle. Change the seed to shift all four at once.
+
+design.tool value=4
+design.pixel name="ORGANIC IRIS" wipe=true nodes=[
+  ["seed", "NUMBER", 20, 20, {"v": 1}, ["SEED", 1, 255]],  # @variants 1 2 3 4 5 6 7 8
+  ["x", "X", 20, 114],
+  ["y", "Y", 20, 208],
+  ["w", "WIDTH", 20, 302],
+  ["h", "HEIGHT", 20, 396],
+  ["halfx", "SHIFT", 144, 20, {"a": "w", "n": -1}],
+  ["dx", "SUB", 268, 20, {"a": "x", "b": "halfx"}],
+  ["halfy", "SHIFT", 144, 114, {"a": "h", "n": -1}],
+  ["dy", "SUB", 268, 114, {"a": "y", "b": "halfy"}],
+  ["radius", "DIST", 392, 20, {"dx": "dx", "dy": "dy"}],
+  ["start", "MULT", 144, 208, {"a": "seed", "b": 37}],
+  ["horizontal", "MULT", 144, 302, {"a": "x", "b": 3}],
+  ["east", "ADD", 268, 208, {"a": "horizontal", "b": "start"}],
+  ["a", "SIN", 392, 114, {"phase": "east"}],
+  ["vertical", "MULT", 144, 396, {"a": "y", "b": 4}],
+  ["bshift", "MULT", 268, 302, {"a": "start", "b": 3}],
+  ["south", "ADD", 392, 208, {"a": "vertical", "b": "bshift"}],
+  ["b", "SIN", 516, 20, {"phase": "south"}],
+  ["sum", "ADD", 144, 490, {"a": "x", "b": "y"}],
+  ["diagonal", "MULT", 268, 396, {"a": "sum", "b": 2}],
+  ["cshift", "MULT", 268, 490, {"a": "start", "b": 7}],
+  ["slant", "ADD", 392, 302, {"a": "diagonal", "b": "cshift"}],
+  ["c", "SIN", 516, 114, {"phase": "slant"}],
+  ["wide", "MULT", 144, 584, {"a": "x", "b": 5}],
+  ["tall", "MULT", 144, 678, {"a": "y", "b": 3}],
+  ["slope", "SUB", 268, 584, {"a": "wide", "b": "tall"}],
+  ["dshift", "MULT", 268, 678, {"a": "start", "b": 11}],
+  ["cross", "ADD", 392, 396, {"a": "slope", "b": "dshift"}],
+  ["d", "SIN", 516, 208, {"phase": "cross"}],
+  ["axes", "ADD", 640, 20, {"a": "a", "b": "b"}],
+  ["diagonals", "ADD", 640, 114, {"a": "c", "b": "d"}],
+  ["ripples", "ADD", 764, 20, {"a": "axes", "b": "diagonals"}],
+  ["round", "MULT", 516, 302, {"a": "radius", "b": 16}],
+  ["pull", "MULT", 888, 20, {"a": "ripples", "b": 5}],
+  ["edge", "ADD", 1012, 20, {"a": "round", "b": "pull"}],
+  ["fit", "FIT", 1136, 20, {"a": "edge"}],
+  ["out", "OUT", 1260, 20, {"v": "fit"}]
+]
+vid.sel ch=0
+design.use
+
+# @family ORGANIC
+# @tiles BLOB 1 | BLOB 2 | BLOB 3 | BLOB 4
+# @tiles BLOB 5 | BLOB 6 | BLOB 7 | BLOB 8

@@ -26,16 +26,16 @@ LO.trackHeader = (x, y, w, h, o = {}) => {
   const id = 'lo.trk', pr = K.isDrag(id) && !/** @type {KitDrag} */ (K.drag).moved;
   K.bevel3(cx, y, cw, h, pr, o.title ? 'g12' : 'g13');
   G.fill(cx + 2, y + 2, K.STRIPE, h - 4, col);
-  const silent = !o.title && (tr.mute || (s.tracks.some(q => q.solo) && !tr.solo));
+  const listen=o.title?null:window.S88App.trackListen(s,tr), silent=listen?.silent;
   if (!o.title) G.icon(D.MODE_ICON[tr.mode] || 'mPOLY', cx + 10, y + 3, silent ? 'g7' : 'ink');
   // (the name large where the card is tall enough to hold it over the line: the upright screen's)
   const tall = h >= 38;
   K.elide('lo.trk.n', cx + (o.title ? 11 : 25), y + (tall ? 11 : 8), cw - (o.title ? 15 : 29), o.title || tr.name, silent ? 'g6' : 'ink', tall ? 'title' : 'small');
   const pat = tr.patterns[/** @type {number} */ (tr.cur)], ps = V.playStep(t), sc = s.scenes[/** @type {number} */ (s.curScene)];
-  const line = o.line || ((t + 1) + '/' + s.tracks.length + ' · ' + (pat ? pat.name : '—') + (ps != null && pat ? ' ' + (ps % pat.len + 1) + '/' + pat.len : '') + (sc ? ' · ' + sc.name : ''));
+  const line = o.line || listen?.label || ((t + 1) + '/' + s.tracks.length + ' · ' + (pat ? pat.name : '—') + (ps != null && pat ? ' ' + (ps % pat.len + 1) + '/' + pat.len : '') + (sc ? ' · ' + sc.name : ''));
   K.elide('lo.trk.l', cx + 10, y + h - (tall ? 10 : h >= 30 ? 9 : 8), cw - 14, line, 'g5', 'small');
   K.meter(cx + 10, y + h - 3, cw - 14, 1, M.meters && M.meters[o.title ? M.meters.length - 1 : t], { bg: o.title ? 'g12' : 'g13', pad: 0 });
-  K.region(cx, y, cw, h, { id, cursor: 'finger', cmds: ['lo.sheet', 'lo.track'], args: { kind: 'tracks' }, tip: (o.title || tr.name) + '',
+  K.region(cx, y, cw, h, { id, cursor: 'finger', cmds: ['lo.sheet', 'lo.track'], args: { kind: 'tracks' }, tip: listen?.reason ? tr.name+' · '+listen.reason : (o.title || tr.name) + '',
     click: (mx, my, d) => { if (d && Math.abs(mx - d.x0) > 24) { C.exec('lo.track', { d: mx < d.x0 ? 1 : -1 }); return; } if (d && d.moved) return; C.exec('lo.sheet', { kind: 'tracks' }); },
     up: (mx, my, d) => { if (d && Math.abs(mx - d.x0) > 24 && !(mx >= cx && mx < cx + cw && my >= y && my < y + h)) C.exec('lo.track', { d: mx < d.x0 ? 1 : -1 }); } });
 };
@@ -107,7 +107,7 @@ function pads(/** @type {number} */ x, /** @type {number} */ y, /** @type {numbe
 }
 
 // ======================================================================= TRANSITION (REMIX in the code)
-const REMIX_N = 16;
+
 LO.opts['remix.len'] = () => ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS', '8 BARS'];
 LO.opts['remix.target'] = () => ['MASTER'].concat(M.song.tracks.map(t => t.name));
 LO.opts['remix.slice'] = () => ['SHRINK', '1/4', '1/8', '1/16', '1/32'];
@@ -117,7 +117,7 @@ function remix(r, p) {
   const b = LO.header(r, p), R = U.perform.remix, modes = remixModes();
   // (three pads a row where each holds its picture and DOUBLE TIME beside it; two on a narrow screen)
   const per = r.w >= LO.PAIR_W ? 3 : 2;
-  const pads = /** @type {LoRow[]} */ ([]); for (let i = 0; i < modes.length; i += per) pads.push({ row: /** @type {LoCell[]} */ (modes.slice(i, i + per).map(m => ({ btn: { cmd: 'remix.pad', args: { mode: m }, label: m, icon: G.remixIcon ? G.remixIcon(m) : 'stutter', iconSize: 16, on: R.mode === m, col: 'amber', ink: 'ink',
+  const pads = /** @type {LoRow[]} */ ([]); for (let i = 0; i < modes.length; i += per) pads.push({ row: /** @type {LoCell[]} */ (modes.slice(i, i + per).map(m => ({ btn: { cmd: 'remix.pad', args: { mode: m }, label: m, icon: C.iconOf('remix.pad', {mode:m}), iconSize: 16, on: R.mode === m, col: 'amber', ink: 'ink',
     hold: R.hold ? (/** @type {boolean} */ on) => C.exec('remix.pad', { mode: m, on }) : null, click: R.hold ? null : () => C.exec('remix.pad', { mode: m }) } }))).concat(Array(per - Math.min(per, modes.length - i)).fill(null).map(() => ({ draw() {} }))) });
   const now = A.performParts.rxState(); // (armed: when it starts; running: how much is left)
   LO.form('lo.rx', b, pads.concat([
@@ -131,7 +131,7 @@ function remix(r, p) {
   ]));
 }
 // the TRANSITION's modes, as the command knows them
-const remixModes = () => { const out = /** @type {string[]} */ ([]); const c = /** @type {CommandSpec} */ (C.get('remix.pad')), ctx = C.ctx(); M.REMIX_MODES.forEach(m => { if (!c.when || c.when(ctx, { mode: m })) out.push(m); }); return out.slice(0, REMIX_N); };
+const remixModes = () => { const out = /** @type {string[]} */ ([]); const c = /** @type {CommandSpec} */ (C.get('remix.pad')), ctx = C.ctx(); M.REMIX_MODES.forEach(m => { if (!c.when || c.when(ctx, { mode: m })) out.push(m); }); return out; };
 
 // ======================================================================= MOVES
 /** @param {Rect} r @param {LoPage} p */

@@ -20,7 +20,7 @@ BS.MEMTEST_MS = 900; // the memory test counts the map in this long (inside MIN_
 BS.STUCK_MS = 20000; // a part still loading this long after the rest is in: said to have failed (as the engine's guard)
 BS.MODES = ['full', 'short', 'off'];
 BS.NAMES = { full: 'FULL', short: 'SHORT', off: 'OFF' };
-/** @type {(v: unknown) => v is BootMode} */
+/** @param {unknown} v @returns {v is BootMode} */
 const isMode = v => BS.MODES.includes(/** @type {BootMode} */ (v));
 const store = () => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } };
 // the mode: the host's (a headless run says off), then ?boot=, then the setting, then FULL (the plugin: SHORT)

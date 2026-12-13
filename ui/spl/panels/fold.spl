@@ -1,0 +1,25 @@
+# Reflect high notes across a movable pitch. Let the low notes hold steady.
+# @icon flip
+# @pitched
+use "panels"
+let title = "Fold the melody"
+let axis = slider("axis", "Mirror pitch", 24, 96, 60)
+let panel = [axis, caption("Only notes above it move.")]
+let changes = []
+for note in here.notes as i
+  if note.n > axis.value
+    push(changes, {i: i, n: max(0, 2 * axis.value - note.n)})
+  end
+end
+push(panel, roll("Listen for the bass"))
+if len(changes) > 0
+  push(panel, button("before", "Original"))
+  push(panel, button("after", "Folded"))
+  push(panel, button("stop", "Stop"))
+  push(panel, button("apply", "Keep the fold"))
+else
+  push(panel, caption("Try a lower mirror pitch."))
+end
+if len(changes) > 0
+  push(panel, loopbutton("Fold every fourth loop", 3, [{rep: 1, changes: changes}]))
+end

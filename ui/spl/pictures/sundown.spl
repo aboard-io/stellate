@@ -1,0 +1,55 @@
+# @title Sundown
+# @pixel 14
+# @icon quarterTurn
+# @about Set the sun behind a title. Switch on the reflection and raise the swell to break up its edge.
+
+design.tool value=1
+design.pixel name="SUNDOWN" palette=5 knobs=["SWELL","RADIUS","REFLECTION"] nodes=[
+  ["x", "X", 20, 20],
+  ["width", "WIDTH", 20, 110],
+  ["centre", "SHIFT", 145, 110, {"a":"width","n":-1}],
+  ["dx", "SUB", 270, 20, {"a":"x","b":"centre"}],
+  ["y", "Y", 20, 210],
+  ["height", "HEIGHT", 20, 300],
+  ["line", "SCALE", 145, 300, {"a":"height","b":152}],
+  ["depth", "SUB", 270, 210, {"a":"y","b":"line"}],
+  ["sky", "LESS", 400, 210, {"a":"depth","b":0}],
+
+  # The sky follows a smooth gradient. Each line of water moves sideways.
+  ["dusk", "SCALE", 145, 405, {"a":"y","b":108}],
+  ["wave", "MULT", 400, 305, {"a":"depth","b":21}],
+  ["time", "TIME", 145, 500],
+  ["drift", "MULT", 270, 500, {"a":"time","b":3}],
+  ["phase", "ADD", 525, 305, {"a":"wave","b":"drift"}],
+  ["ripple", "SIN", 650, 305, {"phase":"phase"}],
+  ["swell", "SETTING", 400, 500, {"k":0}],
+  ["reach", "SHIFT", 525, 500, {"a":"swell","n":-3}],
+  ["shift", "SCALE", 775, 305, {"a":"ripple","b":"reach"}],
+  ["offset", "PICK", 900, 305, {"if":"sky","a":0,"b":"shift"}],
+  ["u", "ADD", 1025, 20, {"a":"dx","b":"offset"}],
+
+  # The same disc appears above and below the horizon.
+  ["dist", "DIST", 1150, 20, {"dx":"u","dy":"depth"}],
+  ["size", "SETTING", 650, 500, {"k":1}],
+  ["steps", "SHIFT", 775, 500, {"a":"size","n":-2}],
+  ["radius", "ADD", 900, 500, {"a":"steps","b":36}],
+  ["disc", "LESS", 1275, 20, {"a":"dist","b":"radius"}],
+  ["light", "SUB", 1025, 410, {"a":122,"b":"dusk"}],
+  ["sun", "PICK", 1400, 20, {"if":"disc","a":"light","b":"dusk"}],
+
+  # Leave gaps of dark water between the reflected strips.
+  ["mirror", "SETTING", 1025, 510, {"k":2}],
+  ["off", "LESS", 1150, 510, {"a":"mirror","b":128}],
+  ["stripe", "MOD", 1025, 610, {"a":"depth","b":5}],
+  ["gap", "LESS", 1150, 610, {"a":"stripe","b":2}],
+  ["dark", "OR", 1275, 510, {"a":"gap","b":"off"}],
+  ["glint", "PICK", 1400, 310, {"if":"disc","a":83,"b":14}],
+  ["sea", "PICK", 1525, 310, {"if":"dark","a":4,"b":"glint"}],
+  ["shore", "PICK", 1650, 20, {"if":"sky","a":"sun","b":"sea"}],
+  ["out", "OUT", 1775, 20, {"v":"shore"}]
+]
+design.control k=1 start=112 group="Sun" label="Radius" scale="steps" low=36 high=99 unit="px" tip="Leave room for the title above the sun."
+design.control k=2 start=255 group="Water" label="Reflection" scale="switch" tip="Show the sun again below the horizon."
+design.control k=0 start=132 group="Water" label="Swell" unit="%" tip="Move the reflected strips from side to side."
+vid.sel ch=0
+design.use

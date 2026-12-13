@@ -1,0 +1,45 @@
+# @title Matrix stars
+# @about Each tile opens from its own centre. Change columns to 8 for five rows of eight stars.
+
+design.tool value=4
+design.pixel name="MATRIX STARS" wipe=true nodes=[
+  ["columns", "NUMBER", 10, 20, {"v": 4}],  # @variants 4 8 16
+  ["x", "X", 10, 114],
+  ["y", "Y", 10, 208],
+  ["w", "WIDTH", 10, 302],
+  ["h", "HEIGHT", 10, 396],
+  ["ratio", "MULT", 109, 20, {"a": "columns", "b": 5}],
+  ["rounded", "ADD", 208, 20, {"a": "ratio", "b": 7}],
+  ["rows", "DIV", 307, 20, {"a": "rounded", "b": 8}],
+  ["width", "DIV", 109, 114, {"a": "w", "b": "columns"}],
+  ["height", "DIV", 406, 20, {"a": "h", "b": "rows"}],
+  ["xtile", "MOD", 208, 114, {"a": "x", "b": "width"}],
+  ["xhalf", "DIV", 208, 208, {"a": "width", "b": 2}],
+  ["xlocal", "SUB", 307, 114, {"a": "xtile", "b": "xhalf"}],
+  ["xscale", "MULT", 406, 114, {"a": "xlocal", "b": 64}],
+  ["dx", "DIV", 505, 20, {"a": "xscale", "b": "width"}],
+  ["ytile", "MOD", 505, 114, {"a": "y", "b": "height"}],
+  ["yhalf", "DIV", 505, 208, {"a": "height", "b": 2}],
+  ["ylocal", "SUB", 604, 20, {"a": "ytile", "b": "yhalf"}],
+  ["yscale", "MULT", 703, 20, {"a": "ylocal", "b": 64}],
+  ["dy", "DIV", 802, 20, {"a": "yscale", "b": "width"}],
+  ["turn", "ANGLE", 901, 20, {"dx": "dx", "dy": "dy"}],
+  ["spokes", "MULT", 1000, 20, {"a": "turn", "b": 5}],
+  ["phase", "AND", 1099, 20, {"a": "spokes", "b": 255}],
+  ["middleAngle", "SUB", 1198, 20, {"a": "phase", "b": 128}],
+  ["slope", "ABS", 1297, 20, {"a": "middleAngle"}],
+  ["depth", "MULT", 1396, 20, {"a": "slope", "b": 146}],
+  ["pointHeight", "DIV", 1495, 20, {"a": "depth", "b": 128}],
+  ["point", "ADD", 1594, 20, {"a": 110, "b": "pointHeight"}],
+  ["radius", "DIST", 901, 114, {"dx": "dx", "dy": "dy"}],
+  ["fixed", "MULT", 1000, 114, {"a": "radius", "b": 65536}],
+  ["safeWidth", "MAX", 1693, 20, {"a": "point", "b": 16}],
+  ["edge", "DIV", 1792, 20, {"a": "fixed", "b": "safeWidth"}],
+  ["fit", "FIT", 1891, 20, {"a": "edge"}],
+  ["out", "OUT", 1990, 20, {"v": "fit"}]
+]
+vid.sel ch=0
+design.use
+
+# @family MATRIX
+# @tiles STARS 4X3 | STARS 8X5 | STARS 16X10

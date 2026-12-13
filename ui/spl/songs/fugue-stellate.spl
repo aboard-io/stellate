@@ -1,4 +1,3 @@
-spl 2
 # FUGUE ON A SUBJECT OF STELLATE'S, D minor at 72, for four voices, with its film. Written on 2026-12-12 to answer
 # "Can you compose a fugue?": the subject is written here by hand (two bars: up a third and a fifth, a sigh down to the
 # leading note, home); the machine writes the rest from it (phrase.fugue: the answer a fifth up, the countersubject,
@@ -12,6 +11,15 @@ song.key value=2
 song.scale value="MINOR"
 preset.load for="fx" slot=0 name="SMALL HALL"
 preset.load for="fx" slot=2 name="LONG HALL"
+# Keep the answering echo on bus B between the two halls.
+fx.type k=1 value=5
+fx.sync k=1
+fx.div k=1 value=3
+fx.ret k=1 value=60
+fx.param k=1 j=0 value=50
+fx.param k=1 j=1 value=40
+fx.param k=1 j=2 value=50
+fx.param k=1 j=3 value=20
 let voices = [[2, "FM6 HARPSI", "HARPSICHORD"], [5, "CUBE VIOLIN", "VIOLIN"], [3, "CHURCH ORGAN", "ORGAN"], [1, "CUBE CELLO", "CELLO"]]
 let order = []
 for v in voices

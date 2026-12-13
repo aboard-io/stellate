@@ -20,6 +20,7 @@ not moved to `app/` yet define them here too (the root README says how they move
 
 ## Files
 
+- `spl-editor.js` connects the active SPL draft and its diagnostics to the text field on both displays.
 - `boot.js`
 - `screen.js`
 - `words.js`

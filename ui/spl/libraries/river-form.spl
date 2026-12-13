@@ -1,0 +1,44 @@
+# The River form. Use the genre’s harmony, then change one chord on the return.
+# Name a part once to remember its first sounding pattern.
+# Use the same name to bring it back. REST leaves that player out.
+# Leave a player unnamed to let the band improvise.
+
+# Two guests. Name their phrases only where they enter.
+def players()
+  return [
+    {name: "BELLS", role: "LEAD", sound: "FM BELL", theme: "....3-..5-..2---"},
+    {name: "CHOIR", role: "KEYS", sound: "CHOIR 1", theme: "1---------------"}
+  ]
+end
+
+def sections(form)
+  let plan = []
+  push(plan, {role: "INTRO", bars: 4, parts: {BASS: "REST", LEAD: "REST"}})
+  push(plan, {role: "VERSE", bars: 4, parts: {BASS: "TIDE", LEAD: "REST"}})
+  push(plan, {role: "VERSE", bars: 8, parts: {BASS: "TIDE", KEYS: "LIGHT"}})
+  push(plan, {role: "VERSE", bars: 8, parts: {BASS: "TIDE", KEYS: "LIGHT"}})
+  push(plan, {role: "BUILD", bars: 4, parts: {LEAD: "REST"}})
+
+  # The rhythm stays put for sixteen bars. The tune arrives halfway through.
+  repeat 2
+    push(plan, {role: "CHORUS", bars: 4, parts: {DRUMS: "PULSE", BASS: "TIDE", KEYS: "GLOW", LEAD: "REST"}})
+  end
+  push(plan, {role: "CHORUS", bars: 4, parts: {DRUMS: "PULSE", BASS: "TIDE", KEYS: "GLOW", LEAD: "CALL"}})
+  push(plan, {role: "CHORUS", bars: 4, parts: {DRUMS: "PULSE", BASS: "TIDE", KEYS: "GLOW", LEAD: "ANSWER", BELLS: "ECHO"}})
+
+  push(plan, {role: "VERSE", bars: 8, parts: {BASS: "TIDE", KEYS: "LIGHT", LEAD: "REST"}})
+  push(plan, {role: "VERSE", bars: 8, parts: {BASS: "TIDE", KEYS: "LIGHT"}})
+  push(plan, {role: "BREAK", bars: 4, parts: {DRUMS: "REST", BASS: "REST", KEYS: "LIGHT"}})
+  push(plan, {role: "BREAK", bars: 4, parts: {KEYS: "LIGHT"}})
+  push(plan, {role: "BUILD", bars: 4})
+
+  # First the choir doubles the keys. Then the same singers land on the tonic.
+  # Change 1 to 0 to hear the original chord both times.
+  for landing in [0, 1]
+    push(plan, {role: "CHORUS", bars: 4, roots: [landing], parts: {DRUMS: "CREST", BASS: "TIDE", KEYS: "HIGH", CHOIR: "CROWN", LEAD: "CALL"}})
+    push(plan, {role: "CHORUS", bars: 4, parts: {DRUMS: "CREST", BASS: "TIDE", KEYS: "HIGH", CHOIR: "CROWN", LEAD: "ANSWER", BELLS: "ECHO"}})
+  end
+  push(plan, {role: "OUTRO", bars: 4, parts: {KEYS: "LIGHT", LEAD: "REST"}})
+  push(plan, {role: "OUTRO", bars: 4, parts: {KEYS: "LIGHT", LEAD: "REST", BASS: "REST"}})
+  return plan
+end

@@ -1,4 +1,3 @@
-spl 2
 # CALL: call and response from one pattern. BARS bars play as written (the call), then BARS bars answer: thinned
 # by the dice (THIN, % of notes dropped: never the bar's first), softer (SOFT, % of the call's velocity) and LIFT
 # scale steps higher; then the call again. Only in SPL: the machine has no such mangle.

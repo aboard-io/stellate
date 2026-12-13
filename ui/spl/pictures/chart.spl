@@ -1,8 +1,10 @@
-spl 2
-# A BUSINESS CHART (SOLID), as the 1980s drew them: a thick pie of the year's money, its biggest slice pulled out,
-# builds up a slice at a time and turns once round; beside it the four quarters rise as bevelled bars on a ruled
-# floor, a piece at a time, and the chart sways to show their sides. A title over them. Two bars, looped, on video
-# channel 1. From an empty machine:   node tools/spl.js ui/spl/pictures/chart.spl
+# @title Growing chart
+# @icon eqBands
+# @about Watch the bars rise in sequence. Move Rise from four beats to eight and compare the timing.
+
+use "controls"
+let rise = slider("rise", "Rise", 1, 8, 4)
+let panel = [rise]
 
 motion.new slot=2 bars=2
 motion.bg value=17
@@ -21,7 +23,7 @@ motion.add kind="TEXT" text="1986 RESULTS" x=160 y=20 h=12 col=1
 # the pie: once round over the two bars (flat: the camera looks down on it), the slices popping in over the first bar
 solid.add kind="CHART" chart="PIE" data="SALES 42, RENT 18, ADS 12, TAX 9" x=86 y=112 w=150 col=40
 solid.spin turns=1 tip=0
-solid.grow beats=4
+solid.grow beats=rise.value
 
 # the bars: a three-quarter view that sways, the quarters rising one after another
 solid.add kind="CHART" chart="BARS" data="Q1 5, Q2 7, Q3 6, Q4 9" x=234 y=150 w=150 col=160
@@ -31,7 +33,7 @@ motion.at value=16
 motion.key rx=0 ry=-10
 motion.at value=32
 motion.key rx=0 ry=-30
-solid.grow beats=4
+solid.grow beats=rise.value
 
 motion.at value=0
 motion.air ch=0

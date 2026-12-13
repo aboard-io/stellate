@@ -25,9 +25,29 @@ const A = window.S88App;
 // ---- what is in front (the screen's state, the song): every surface's, and the commands'
 A.clone = (/** @type {any} */ o) => JSON.parse(JSON.stringify(o));
 A.tr = () => M.song.tracks[Math.min(U.track, M.song.tracks.length - 1)];
+// An existing arrangement pattern can be edited without launching it or changing the song.
+A.patternIndex = t => {
+  const cell = U.roll.editCell;
+  if (cell?.existing && U.page === 'notes' && U.track === t && cell.t === t) return cell.p;
+  return M.song.tracks[t]?.cur || 0;
+};
+Doc.listeners.push((why,ops) => {
+  const cell = U.roll.editCell;
+  if (!cell?.existing) return;
+  const {k,t,p} = cell;
+  const changedTarget = ops.some(({path}) => {
+    if (!path.length) return true;
+    if (path[0] !== 'tracks') return false;
+    if (path.length === 1) return true;
+    if (+path[1] !== t) return false;
+    return path.length === 2 || (path[2] === 'cur' && why !== 'engine');
+  });
+  if (why === 'load' || changedTarget || !M.song.tracks[t]?.patterns[p] || E.sceneOf(M.song,k)?.pats[t] !== p)
+    delete U.roll.editCell;
+});
 /** the sound in front: the track's patch, or on DRUMS the pad's */
 A.patch = () => { const t = A.tr(); return t.mode === 3 && t.kit ? t.kit[U.pad] || t.kit[0] : t.patch; };
-A.selectTrack = (/** @type {number} */ t) => { U.track = Math.max(0, Math.min(t, M.song.tracks.length - 1)); U.pad = 0; U.roll.sel = []; if (M.select) M.select(U.track); };
+A.selectTrack = (/** @type {number} */ t) => { if (U.track !== t) delete U.roll.editCell; U.track = Math.max(0, Math.min(t, M.song.tracks.length - 1)); U.pad = 0; U.roll.sel = []; if (M.select) M.select(U.track); };
 /** a track's inserts (an older song's one insert read as a list) */
 A.inserts = (/** @type {any} */ tr) => Array.isArray(tr.inserts) ? tr.inserts : tr.insert && tr.insert.type !== 'OFF' ? [Object.assign({ on: 1 }, tr.insert)] : [];
 A.padName = (/** @type {any} */ tr, /** @type {number} */ k) => ((tr && tr.kit) || [])[k] && tr.kit[k].name ? tr.kit[k].name : 'PAD ' + (k + 1);
@@ -58,7 +78,7 @@ C.def = spec => {
 C.defs = (scope, list) => list.forEach(s => C.def(Object.assign({ scope }, s)));
 // what a command sees
 C.ctx = () => {
-  const s = M.song, t = Math.min(U.track, s.tracks.length - 1), tr = s.tracks[t], p = Math.min(tr.cur || 0, tr.patterns.length - 1);
+  const s = M.song, t = Math.min(U.track, s.tracks.length - 1), tr = s.tracks[t], p = Math.min(A.patternIndex(t), tr.patterns.length - 1);
   return { s, t, tr, p, pat: tr.patterns[p], U, M, Host, O, E, drum: tr.mode === 3, mono: tr.mode === 1 || tr.mode === 2 };
 };
 /** @type {(f: any, ctx: CommandCtx, args: CommandArgs | undefined, d?: any) => any} */

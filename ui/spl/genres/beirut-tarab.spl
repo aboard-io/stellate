@@ -1,4 +1,3 @@
-spl 2
 # BEIRUT TARAB, of the GAMELAN family: 92 BPM, straight, 4/4, in C PHR.
 # Run from an empty machine: node tools/genres.js beirut-tarab
 use "genres"

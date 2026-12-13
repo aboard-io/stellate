@@ -24,6 +24,46 @@ module.exports = (H, assert) => {
       audio(l, r) { let p = 0; for (let i = 0; i < l.length; ++i) p = Math.max(p, Math.abs(l[i]), Math.abs(r[i])); seen.peak.push(p); seen.samples += l.length; },
       ready: () => gate ? gate() : Promise.resolve(), end: async ms => ({ bytes: Uint8Array.of(1, 2, 3, seen.frames.length & 255), mime: 'video/webm', ext: 'webm', frames: seen.frames.length, packets: seen.peak.length }), close() { seen.closed++; } }; };
 
+  T['render: trace follows a transformation in a private engine and route explains the FM carrier'] = async () => {
+    const start = V.clone(M.song), prior = M.offline, U = window.S88State.U, Doc = window.S88Doc;
+    A.consoleReset();
+    const run = async text => { U.console.log.length = 0; await A.consoleLine(text); return U.console.log.map(x => x.s).join('\n'); };
+    try {
+      M.offline = offline;
+      await run('lesson bell'); await run('lesson next');
+      const route = await run('route A');
+      assert(route.includes('feeds B') && route.includes('release on B'), route);
+      await run('lesson stop');
+      await run('mangle.add type="OCTAVE"');
+      await run('mangle.param i=0 k="chance" value=100');
+      await run('mangle.param i=0 k="range" value=1');
+      const before = JSON.stringify(M.song), mark = Doc.history.length;
+      const text = await run('trace 1');
+      assert(/Written +D4/.test(text) && /OCTAVE +D5/.test(text), text);
+      assert.strictEqual(JSON.stringify(M.song), before);
+      assert.strictEqual(Doc.history.length, mark);
+      assert((await run('trace 0')).includes('Choose a step'));
+      assert((await run('stage 2')).includes('Choose a stage'));
+      const on = M.noteOn, off = M.noteOff, events = [];
+      try {
+        M.noteOn = (t, n) => events.push('on ' + n);
+        M.noteOff = (t, n) => events.push('off ' + n);
+        assert((await run('stage 0')).includes('Before transformations'));
+        H.frames(2);
+        assert(U.console.links.some(l => l.line === 'stage 1'));
+        assert((await run('stage 1')).includes('OCTAVE'));
+        H.frames(2);
+        assert(U.console.links.some(l => l.label === 'MIX' && l.line === 'play'));
+        await run('play');
+        assert.deepStrictEqual(events, ['on 62', 'off 62', 'on 74', 'off 74']);
+        assert.strictEqual(JSON.stringify(M.song), before);
+        assert.strictEqual(Doc.history.length, mark);
+      } finally { A.hearStop(); M.noteOn = on; M.noteOff = off; }
+    } finally {
+      if (prior) M.offline = prior; else delete M.offline;
+      C.exec('transport.stop', {}); A.consoleReset(); A.setSong(start); H.frames(1);
+    }
+  };
   T['render: RENDER KARAOKE on SETUP of both screens; with no encoder it is refused and says why; two bars rendered: the chip\'s frames in time with the engine\'s sound, the same twice, the file handed over; STOP'] = async () => {
     const vid = V.vid, start = V.clone(M.song), said = [], was = Host.use({ say: s => { said.push(String(s)); } }); let st0 = M.status;
     const settle = async () => { for (let i = 0; i < 20; ++i) await Promise.resolve(); };

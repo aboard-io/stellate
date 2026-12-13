@@ -1,0 +1,45 @@
+# @study 80 Shape the strike and ring of a bell with two oscillators.
+# @icon oFM
+# @title A bell from two waves
+# @listen John Chowning, Stanford, 1967
+# @listen Chowning was experimenting with vibrato when a very fast wobble changed the colour of the sound.
+# @listen Our bell uses frequency modulation (FM). Listen for the moment the bright edge gives way to a steady pitch.
+# @listen Further reading: Stanford Report, Digital synthesizer.
+use "lesson"
+lesson("A BELL FROM TWO WAVES")
+
+step("One wave")
+song.init
+song.name value="BELL"
+song.bpm value=80
+track.select t=2
+track.rename t=2 value="BELL"
+preset.load for="patch" name="FM BELL" t=2
+op.value k=3 key="level" value=0
+op.value k=2 key="level" value=0
+op.value k=0 key="level" value=0
+phrase.put t=2 bar=1 text="d4 ~ ~ ~"
+say "Hum the note after the strike. Oscillator B carries this pitch to your ears. It is the carrier."
+
+step("A second wave")
+op.value k=0 key="ratio" value=5
+op.value k=0 key="level" value=52
+say "Listen for new tones around the pitch you hummed. Can you still find it?"
+say "A changes the pitch of B very quickly. A is the modulator. It cycles twice for each cycle of B."
+say "Type route A to follow the signal."
+
+step("A metallic edge")
+op.value k=0 key="ratio" value=8
+say "Compare the attack with BACK and NEXT. Which sounds more metallic?"
+say "The carrier stays on D. The modulator now makes seven cycles while the carrier makes two."
+
+step("Let it ring")
+env.value k=0 where="op" key="d" value=280
+env.value k=0 where="op" key="r" value=140
+say "How long does the bright edge last? The modulator fades while the carrier keeps ringing."
+say "Try env.value k=0 where=\"op\" key=\"d\" value=900 to stretch the strike."
+
+step("A call")
+phrase.put t=2 bar=1 bars=1 text="d4 ~ [a4 f4] ~"
+say "Listen for the tail of D under the answering notes."
+say "Choose SHOW. Write a call with a long silence and a quick reply. How much space does your bell need?"

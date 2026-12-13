@@ -1,0 +1,49 @@
+# @title Angled blinds
+# @about Turn phase by 16 to tilt the slats. Double slats for a finer set of edges.
+
+design.tool value=4
+design.pixel name="ANGLED BLINDS" wipe=true nodes=[
+  ["slats", "NUMBER", 20, 20, {"v": 2}, ["SLATS", 1, 32]],  # @variants 2 3 4 6 8 12 16 24
+  ["phase", "NUMBER", 20, 114, {"v": 0}, ["PHASE", 0, 255]],  # @variants 0 16 32 48 64 80 96 112
+  ["x", "X", 20, 208],
+  ["y", "Y", 20, 302],
+  ["w", "WIDTH", 20, 396],
+  ["h", "HEIGHT", 20, 490],
+  ["halfx", "SHIFT", 144, 20, {"a": "w", "n": -1}],
+  ["dx", "SUB", 268, 20, {"a": "x", "b": "halfx"}],
+  ["halfy", "SHIFT", 144, 114, {"a": "h", "n": -1}],
+  ["dy", "SUB", 268, 114, {"a": "y", "b": "halfy"}],
+  ["quarter", "ADD", 144, 208, {"a": "phase", "b": 64}],
+  ["cos", "SIN", 268, 208, {"phase": "quarter"}],
+  ["sin", "SIN", 144, 302, {"phase": "phase"}],
+  ["horizontal", "MULT", 392, 20, {"a": "dx", "b": "cos"}],
+  ["vertical", "MULT", 392, 114, {"a": "dy", "b": "sin"}],
+  ["position", "ADD", 516, 20, {"a": "horizontal", "b": "vertical"}],
+  ["positive", "ADD", 640, 20, {"a": "position", "b": 50800}],
+  ["period", "DIV", 144, 396, {"a": 101600, "b": "slats"}],
+  ["start", "MOD", 764, 20, {"a": "positive", "b": "period"}],
+  ["scale", "MULT", 888, 20, {"a": "start", "b": 255}],
+  ["edge", "DIV", 1012, 20, {"a": "scale", "b": "period"}],
+  ["fit", "FIT", 1136, 20, {"a": "edge"}],
+  ["out", "OUT", 1260, 20, {"v": "fit"}]
+]
+vid.sel ch=0
+design.use
+
+# @family BLINDS
+# @tiles BLINDS 2/0 | BLINDS 2/22 | BLINDS 2/45 | BLINDS 2/67
+# @tiles BLINDS 2/90 | BLINDS 2/112 | BLINDS 2/135 | BLINDS 2/157
+# @tiles BLINDS 3/0 | BLINDS 3/22 | BLINDS 3/45 | BLINDS 3/67
+# @tiles BLINDS 3/90 | BLINDS 3/112 | BLINDS 3/135 | BLINDS 3/157
+# @tiles BLINDS 4/0 | BLINDS 4/22 | BLINDS 4/45 | BLINDS 4/67
+# @tiles BLINDS 4/90 | BLINDS 4/112 | BLINDS 4/135 | BLINDS 4/157
+# @tiles BLINDS 6/0 | BLINDS 6/22 | BLINDS 6/45 | BLINDS 6/67
+# @tiles BLINDS 6/90 | BLINDS 6/112 | BLINDS 6/135 | BLINDS 6/157
+# @tiles BLINDS 8/0 | BLINDS 8/22 | BLINDS 8/45 | BLINDS 8/67
+# @tiles BLINDS 8/90 | BLINDS 8/112 | BLINDS 8/135 | BLINDS 8/157
+# @tiles BLINDS 12/0 | BLINDS 12/22 | BLINDS 12/45 | BLINDS 12/67
+# @tiles BLINDS 12/90 | BLINDS 12/112 | BLINDS 12/135 | BLINDS 12/157
+# @tiles BLINDS 16/0 | BLINDS 16/22 | BLINDS 16/45 | BLINDS 16/67
+# @tiles BLINDS 16/90 | BLINDS 16/112 | BLINDS 16/135 | BLINDS 16/157
+# @tiles BLINDS 24/0 | BLINDS 24/22 | BLINDS 24/45 | BLINDS 24/67
+# @tiles BLINDS 24/90 | BLINDS 24/112 | BLINDS 24/135 | BLINDS 24/157

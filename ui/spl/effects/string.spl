@@ -1,0 +1,33 @@
+# @title Second string
+# @icon oPLUCK
+# @about Turn up Ring. How long can you hear the string after the hit has faded?
+effect "SECOND STRING"
+  about "Tune the string from A2 to A4. Turn RING up to sustain it."
+  knob TUNE = 50
+  knob RING = 85
+  knob MIX = 50
+  faceplate "Second string"
+  meter level
+  signal hit
+  control TUNE "Pitch" exp 110 440 "Hz" "Tune the string to a note in your melody and listen for it ringing."
+  control RING "Ring" linear 0 100 "%" "Raise this to let the vibration last longer."
+  control MIX "String" linear 0 100 "%" "Blend the second string with the original pluck."
+  line stringL = 0.02
+  line stringR = 0.02
+  state lastL = 0
+  state lastR = 0
+  let pitch = 110 * pow(2, 2 * TUNE)
+  # The two-point average contributes half a sample of delay.
+  let period = 1 / pitch - 0.5 / sr
+  let waveL = tap(stringL, period)
+  let waveR = tap(stringR, period)
+  let sustain = 0.7 + 0.295 * RING
+  let bodyL = (waveL + lastL) * 0.5
+  let bodyR = (waveR + lastR) * 0.5
+  lastL = waveL
+  lastR = waveR
+  write(stringL, (1 - sustain) * left + sustain * bodyL)
+  write(stringR, (1 - sustain) * right + sustain * bodyR)
+  left = left + MIX * (bodyL - left)
+  right = right + MIX * (bodyR - right)
+end

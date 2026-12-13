@@ -1,4 +1,3 @@
-spl 2
 # GRUNGE, a family of its own: 120 BPM, straight, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js grunge
 use "genres"

@@ -1,0 +1,38 @@
+# @title Lower third
+# @gallery 1980s Broadcast
+# @icon shText
+# @about Channel 1 lays a name and location over the other pictures. Type a name and place, then try another face for the location.
+
+use "controls"
+use "broadcast"
+let speed = slider("speed", "Entrance", 3, 9, 5)
+let style = slider("height", "Height", 122, 151, 145)
+let name = field("name", "Name", 24, "MARA ELLIS")
+let place = field("place", "Place", 20, "STUDIO A")
+let station = field("station", "Station", 6, "WSTV")
+let y = style.value
+let typeface = choice("face", "Typeface", ["NEWS", "TECHNO", "ROUND", "SPORT"], 2)
+let panel = [name, place, station, speed, style, typeface]
+
+motion.new bars=4 palette=[
+  [1,0,1,4], [2,1,3,8], [3,2,5,11], [4,5,10,15],
+  [5,13,3,3], [6,15,7,1], [7,15,13,5], [8,15,15,14]]
+motion.bg value=0
+
+strap(145,y+9,274,42,1)
+settle(145,y+9,-310,0,speed.value)
+strap(143,y+5,274,42,2)
+settle(143,y+5,-310,0,speed.value)
+strap(145,y-3,273,24,3)
+settle(145,y-3,-310,0,speed.value)
+box(188,y+10,184,2,7)
+settle(188,y+10,-310,1,speed.value)
+ribbons(70,y+5,35,speed.value)
+fittedheadline(name.value,174,y-3,14,156,8)
+settle(174,y-3,-310,1,speed.value)
+fittedline(place.value,typeface.selected,139,y+18,9,124,8)
+settle(139,y+18,-310,2,speed.value)
+fittedline(station.value,"SPORT",253,y+18,10,48,7)
+settle(253,y+18,-310,2,speed.value)
+motion.at value=0
+motion.air ch=0 key=true

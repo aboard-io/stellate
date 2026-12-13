@@ -24,13 +24,13 @@
     {
       "name": "THE GENRE",
       "where": "the top of the panel on the right",
-      "text": "The genre picked: its family, where it came from, its year and place, then its tempo, key and scale, and the instruments its band plays.",
+      "text": "Pick a genre to see its tempo, key and players. Match the colour beside a guest to the role that brings them in. In River Form, KEYS brings in the choir and LEAD brings in the bells. Switch a role off to hear who leaves space for the others.",
       "cmds": []
     },
     {
       "name": "A NEW SONG IN THIS GENRE",
       "where": "the panel on the right, under the genre",
-      "text": "The SEED and ANOTHER, which makes the song of the next seed at once. DRUMS, BASS, KEYS and LEAD choose who plays (one at least). LOOP, SHORT and FULL choose how long: the peak alone, 32 bars at most, or the whole form. The lyric box holds what the singer sings; left empty, the style's own words. The big button makes the song and plays it from the top.",
+      "text": "Choose a SEED to repeat a piece or ANOTHER to try the next one. DRUMS, BASS, KEYS and LEAD switch whole roles. A genre can have several players per role, up to eight tracks in all. LOOP plays the peak, SHORT gives you up to 32 bars and FULL plays the whole form. Type lyrics or let the style choose. Save your work before starting a new song.",
       "cmds": ["band.seed", "band.another", "band.member", "band.length", "band.lyric", "band.newSong"]
     },
     {

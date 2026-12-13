@@ -1,0 +1,71 @@
+# @title Four waves
+# @pixel 12
+# @icon quarterTurn
+# @about Watch four waves cross. Move Slant to slide just the diagonal wave. Change the seed for a new set of colours and wavelengths.
+
+design.tool value=1
+design.pixel name="PLASMA" palette=0 knobs=["SLANT","BEND"] nodes=[
+  ["note", "NOTE", 20, 20],
+  ["oct", "DIV", 140, 20, {"a":"note","b":12}],
+  ["offset", "SUB", 260, 20, {"a":"oct","b":5}],
+  ["idle", "LESS", 140, 90, {"a":"note","b":0}],
+  ["pitch", "PICK", 380, 20, {"if":"idle","a":0,"b":"offset"}],
+  ["one", "NUMBER", 260, 100, {"v":1}],
+  ["two", "NUMBER", 380, 100, {"v":2}],
+  ["base", "ADD", 500, 20, {"a":"pitch","b":"two"}],
+  ["clock", "TIME", 20, 170],
+  ["rate", "SPEED", 20, 230],
+  ["ticks", "MULT", 140, 170, {"a":"clock","b":"rate"}],
+  ["t", "DIV", 260, 170, {"a":"ticks","b":16}],
+  ["half", "DIV", 380, 170, {"a":"t","b":"two"}],
+
+  ["turnsize", "NUMBER", 20, 730, {"v":256}],
+  ["x", "X", 20, 310],
+  ["first", "ROLL", 20, 380, {"draw":1,"limit":4}],
+  ["kx", "ADD", 140, 380, {"a":"first","b":"base"}],
+  ["wide", "MAX", 260, 380, {"a":"kx","b":"one"}],
+  ["across", "MULT", 380, 310, {"a":"x","b":"wide"}],
+  ["p1", "ROLL", 380, 390, {"draw":4,"limit":"turnsize"}],
+  ["px", "ADD", 500, 310, {"a":"across","b":"p1"}],
+  ["east", "ADD", 620, 310, {"a":"px","b":"t"}],
+  ["a", "SIN", 740, 310, {"phase":"east"}],
+
+  ["y", "Y", 20, 480],
+  ["second", "ROLL", 20, 550, {"draw":2,"limit":4}],
+  ["ky", "ADD", 140, 550, {"a":"second","b":"base"}],
+  ["tall", "MAX", 260, 550, {"a":"ky","b":"one"}],
+  ["down", "MULT", 380, 480, {"a":"y","b":"tall"}],
+  ["p2", "ROLL", 380, 560, {"draw":5,"limit":"turnsize"}],
+  ["py", "ADD", 500, 480, {"a":"down","b":"p2"}],
+  ["north", "SUB", 620, 480, {"a":"py","b":"t"}],
+  ["b", "SIN", 740, 480, {"phase":"north"}],
+  ["cross", "ADD", 860, 380, {"a":"a","b":"b"}],
+
+  ["third", "ROLL", 20, 660, {"draw":3,"limit":3}],
+  ["stride", "ADD", 140, 660, {"a":"third","b":"one"}],
+  ["u", "MULT", 260, 660, {"a":"x","b":"stride"}],
+  ["v", "MULT", 260, 730, {"a":"y","b":"stride"}],
+  ["p3", "ROLL", 20, 810, {"draw":6,"limit":"turnsize"}],
+  ["slant", "SETTING", 20, 880, {"k":0}],
+  ["phase", "ADD", 140, 810, {"a":"p3","b":"slant"}],
+  ["turn", "ADD", 260, 810, {"a":"phase","b":"half"}],
+  ["side", "ADD", 380, 660, {"a":"u","b":"turn"}],
+  ["diagonal", "ADD", 620, 660, {"a":"side","b":"v"}],
+  ["c", "SIN", 740, 660, {"phase":"diagonal"}],
+
+  ["bend", "SETTING", 20, 970, {"k":1}],
+  ["drift", "ADD", 140, 970, {"a":"t","b":"bend"}],
+  ["sweep", "ADD", 260, 970, {"a":"x","b":"drift"}],
+  ["curve", "SIN", 380, 970, {"phase":"sweep"}],
+  ["warp", "DIV", 500, 970, {"a":"curve","b":"two"}],
+  ["rise", "MULT", 500, 880, {"a":"y","b":"wide"}],
+  ["bent", "ADD", 620, 880, {"a":"warp","b":"rise"}],
+  ["d", "SIN", 740, 880, {"phase":"bent"}],
+  ["fold", "ADD", 860, 730, {"a":"c","b":"d"}],
+  ["mix", "AVG", 980, 550, {"a":"cross","b":"fold"}],
+  ["out", "OUT", 1100, 550, {"v":"mix"}]
+]
+design.control k=0 start=0 label="Slant" high=255 tip="Slide the diagonal wave through one turn."
+design.control k=1 start=0 label="Bend" high=255 tip="Move the crest of the curved wave."
+vid.sel ch=1
+design.use

@@ -1,0 +1,21 @@
+# @title Cascade wipe
+# @pixel 11
+# @icon pVid
+# @about Eight strips slide in one after another. For four broad steps, change 8 to 4 and 16 to 37.
+
+design.tool value=4
+design.pixel name="CASCADE" wipe=true nodes=[
+  ["x", "X", 30, 20],
+  ["w", "WIDTH", 150, 100],
+  ["across", "MULT", 150, 20, {"a": "x", "b": 144}],
+  ["sweep", "DIV", 270, 20, {"a": "across", "b": "w"}],
+  ["y", "Y", 30, 180],
+  ["h", "HEIGHT", 150, 260],
+  ["rows", "MULT", 150, 180, {"a": "y", "b": 8}],
+  ["row", "DIV", 270, 180, {"a": "rows", "b": "h"}],
+  ["delay", "MULT", 390, 180, {"a": "row", "b": 16}],
+  ["edge", "ADD", 510, 20, {"a": "sweep", "b": "delay"}],
+  ["out", "OUT", 630, 20, {"v": "edge"}]
+]
+vid.sel ch=0
+design.use

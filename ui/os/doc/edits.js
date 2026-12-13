@@ -139,8 +139,16 @@ E.removeSound = (s, t, p) => {
 // ======================================================================= patterns
 E.pattern3 = q => { const p = Object.assign({ mangles: [], lanes: [] }, q); delete p.lane; return p; };
 E.newPattern = (name, len) => ({ name, len, notes: [], mangles: [], lanes: [] });
+E.PATTERNS_MAX = 64;
+E.nextPatternName = tr => {
+  const names=new Set(tr.patterns.map(q=>q.name.toUpperCase()));
+  for (let i=0;;i++) {
+    const name=(i<26?'':String.fromCharCode(64+Math.floor(i/26)))+String.fromCharCode(65+i%26);
+    if (!names.has(name)) return name;
+  }
+};
 E.addPattern = (s, t, name, len) => {
-  const tr = s.tracks[t]; if (tr.patterns.length >= 16) return [];
+  const tr = s.tracks[t]; if (tr.patterns.length >= E.PATTERNS_MAX) return [];
   return [O.insert(T(t, 'patterns'), tr.patterns.length, E.newPattern(name, len)), O.set(T(t, 'cur'), tr.patterns.length)];
 };
 // the scenes that name track t's pattern indexes: map(old) -> new or -1 (a removed pattern: the track rests)
@@ -151,8 +159,10 @@ const remapPatterns = (s, t, map) => {
   return ops;
 };
 E.duplicatePattern = (s, t, p) => {
-  const tr = s.tracks[t]; if (tr.patterns.length >= 16) return [];
-  const q = clone(tr.patterns[p]); q.name = q.name.slice(0, 7) + '+';
+  const tr = s.tracks[t]; if (tr.patterns.length >= E.PATTERNS_MAX) return [];
+  const q = clone(tr.patterns[p]), root=q.name.slice(0,7)+'+';
+  q.name=root;
+  for (let n=2;tr.patterns.some(p=>p.name===q.name);n++) q.name=root+n;
   return remapPatterns(s, t, k => k > p ? k + 1 : k).concat([O.insert(T(t, 'patterns'), p + 1, q), O.set(T(t, 'cur'), p + 1)]);
 };
 E.deletePattern = (s, t, p) => {
@@ -213,12 +223,19 @@ E.joinNotes = (s, t, p, idxs) => {
 E.sceneOf = (s, k) => s.scenes.find(x => x.id === (s.sections[k] || {}).scene);
 E.sceneIndex = (s, id) => s.scenes.findIndex(x => x.id === id);
 // a section that is not the first of its scene is a ghost
+// The outline marks a later appearance. Editing any appearance, including
+// the first, changes the same scene until that section is unlinked.
+E.sceneSections = (s,k) => {
+  const uses=/** @type {number[]} */ ([]), section=s.sections[k];
+  if (section) s.sections.forEach((q,i)=>{ if (q.scene===section.scene) uses.push(i); });
+  return uses;
+};
 E.isGhost = (s, k) => s.sections.findIndex(x => x.scene === s.sections[k].scene) < k;
 // the tracks' patterns now (a muted track resting) as a new scene, named for what it does (names.js): o.at, the section
 // it will be placed as (o.bars long), or none: by its music alone
 E.captureScene = (s, o = {}) => {
   if (!E.sceneRoom(s)) return [];
-  const n = s.scenes.length, pats = s.tracks.map(t => t.mute ? -1 : t.cur || 0);
+  const n = s.scenes.length, pats = s.tracks.map((t,i) => t.mute ? -1 : o.editing?.t === i ? o.editing.p : t.cur || 0);
   const name = NM().nameFor(s, pats, o.at == null ? -1 : o.at, o.bars || 4);
   /** @type {Scene} */ const sc = { id: newId(s), name, color: o.color || 't' + (n % 8), pats };
   const pads = s.tracks.map(E.livePads); if (pads.some(x => x)) sc.padMute = pads; // (the pads muted live, dropped in the scene)
@@ -245,11 +262,31 @@ E.addSection = (s, at, scene, bars) => [O.insert(['sections'], at, { scene, bars
 E.removeSection = (s, k) => [O.remove(['sections'], k)];
 E.moveSection = (s, k, to) => to === k || to < 0 || to >= s.sections.length ? [] : [O.move(['sections'], k, 1, to)];
 E.sectionBars = (s, k, bars) => s.sections[k].bars === bars ? [] : [O.set(['sections', k, 'bars'], bars)];
-E.ghostSection = (s, k) => [O.insert(['sections'], k + 1, { scene: s.sections[k].scene, bars: s.sections[k].bars })];
-// a ghost made its own: the scene copied, the section pointing at the copy
+E.ghostSection = (s, k) => [O.insert(['sections'], k + 1, clone(s.sections[k]))];
+E.copySection = (s, k) => {
+  const sc = E.sceneOf(s, k);
+  if (!sc || !E.sceneRoom(s) || s.sections.length >= 512) return [];
+  const copy = Object.assign(clone(sc), { id: newId(s), name: NM().copyName(s, sc.name), color: 't' + (s.scenes.length % 8) });
+  return [O.insert(['scenes'], s.scenes.length, copy), O.insert(['sections'], k + 1, Object.assign(clone(s.sections[k]), { scene: copy.id }))];
+};
+// A private pattern for this occurrence, even when the first occurrence has repeats.
+E.copyCell = (s, k, t) => {
+  const sc = E.sceneOf(s, k), tr = s.tracks[t], source = sc && tr && tr.patterns[sc.pats[t]];
+  if (!source || tr.patterns.length >= E.PATTERNS_MAX) return [];
+  const shared = E.sceneSections(s,k).length>1;
+  const pi = tr.patterns.length, assign = E.setCell(s, k, t, pi, shared);
+  if (!assign.length) return [];
+  const copy = clone(source), names = new Set(tr.patterns.map(p => p.name));
+  for (let n = 2; ; ++n) {
+    const name = source.name.slice(0, 16 - String(n).length - 1) + ' ' + n;
+    if (!names.has(name)) { copy.name = name; break; }
+  }
+  return [O.insert(T(t, 'patterns'), pi, copy), ...assign, O.set(T(t, 'cur'), pi)];
+};
+// One appearance gets its own scene, retaining the same pattern references.
 E.SCENES_MAX = 64; // (the schema's: a scene made for one section waits for room)
 E.unlinkSection = (s, k) => {
-  const sc = E.sceneOf(s, k); if (!sc || !E.sceneRoom(s)) return [];
+  const sc = E.sceneOf(s, k); if (!sc || !E.sceneRoom(s) || E.sceneSections(s,k).length<2) return [];
   const copy = Object.assign(clone(sc), { id: newId(s), name: NM().copyName(s, sc.name) }); // (VERSE: VERSE 2)
   return [O.insert(['scenes'], s.scenes.length, copy), O.set(['sections', k, 'scene'], copy.id)];
 };
@@ -304,6 +341,8 @@ E.setLaneVals = (s, t, p, j, vals) => O.equal(s.tracks[t].patterns[p].lanes[j].v
 const SP = (t, p) => T(t, 'patterns', p, 'subs');
 E.SUB_MAX = 8; E.VAR_MAX = 16; E.REP_MAX = 16;
 E.subsOverlap = (a, b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
+// The step is the editing anchor. The offset, in hundredths of a step, places the onset.
+E.noteStart = n => Math.max(0, n.s + (n.o || 0) / 100);
 E.subInside = (u, n) => n.s >= u.s && n.s < u.s + u.len && n.n >= u.lo && n.n <= u.hi;
 // where a rectangle can go in pattern q (skip: a SUB of its own to leave out): inside the pattern, over no other SUB
 E.subFits = (q, r, skip = -1) => r.len >= 1 && r.s >= 0 && r.s + r.len <= q.len && r.lo >= 0 && r.hi <= 127 && r.lo <= r.hi && !(q.subs || []).some((u, k) => k !== skip && E.subsOverlap(u, r));
@@ -312,9 +351,59 @@ const toVar = (u, n) => Object.assign({}, n, { s: n.s - u.s, n: n.n - u.lo });
 /** @param {SubRect} u @param {Note} n @returns {Note} */
 const fromVar = (u, n) => M().note(Object.assign({}, n, { s: n.s + u.s, n: n.n + u.lo }));
 // the variant playing on a pass of the pattern (the engine's Sub::variantAt)
-E.variantAt = (u, pass) => { const tot = u.vars.reduce((a, v) => a + (v.rep || 1), 0); if (u.vars.length <= 1 || tot <= 0) return 0; let k = ((pass % tot) + tot) % tot; for (let i = 0; i < u.vars.length; ++i) { if (k < (u.vars[i].rep || 1)) return i; k -= u.vars[i].rep || 1; } return 0; };
+E.variantPosition = (u, pass) => {
+  const total = u.vars.reduce((a,v) => a + (v.rep || 1), 0);
+  let offset = total ? ((pass % total) + total) % total : 0;
+  for (let i=0;i<u.vars.length;i++) {
+    const count = u.vars[i].rep || 1;
+    if (offset < count) return { index:i, repeat:offset+1, count };
+    offset -= count;
+  }
+  return { index:0, repeat:1, count:1 };
+};
+E.variantAt = (u, pass) => E.variantPosition(u,pass).index;
 // a variant's notes where they play in the pattern (the shown one: the pattern's own inside the rectangle)
 E.variantNotes = (q, k, v) => { const u = (q.subs || [])[k]; return v === (u.sel || 0) ? q.notes.filter(n => E.subInside(u, n)) : u.vars[v].notes.map(n => fromVar(u, n)); };
+// A cycle keeps A on the grid. Bound the rectangle by both ends of every edit.
+// Unchanged notes caught inside the rectangle must also play on every pass.
+E.makeCycle = (q, passes, target = -1) => {
+  const prior = q.subs?.[target];
+  if (prior?.sel) return 'Show A in Notes to revise this SUB';
+  if (!prior && (q.subs || []).length >= E.SUB_MAX) return 'All eight SUBs are in use';
+  let s = q.len, last = -1, lo = 127, hi = 0;
+  // Unchanged notes keep their object identity even when an insertion or removal
+  // moves them in the list. Compare membership, never the new array positions.
+  const original = new Set(q.notes);
+  /** @param {Note} n */
+  const include = n => {
+    s = Math.min(s, n.s); last = Math.max(last, n.s);
+    lo = Math.min(lo, n.n); hi = Math.max(hi, n.n);
+  };
+  for (const pass of passes.slice(1)) {
+    const variant = new Set(pass.notes);
+    for (const n of q.notes) if (!variant.has(n)) include(n);
+    for (const n of pass.notes) if (!original.has(n)) include(n);
+  }
+  if (prior) {
+    s = Math.min(s, prior.s); last = Math.max(last, prior.s + prior.len - 1);
+    lo = Math.min(lo, prior.lo); hi = Math.max(hi, prior.hi);
+  }
+  if (last < 0) return 'No notes would change';
+  const rect = { s, len: last - s + 1, lo, hi };
+  if (!E.subFits(q, rect, target)) return 'The cycle overlaps another SUB';
+  const vars = passes.map(({ rep, notes }, i) => ({ rep, notes: i ? notes.filter(n => E.subInside(rect, n)).map(n => toVar(rect, n)) : [] }));
+  if (q.notes.filter(n => E.subInside(rect, n)).length > 1024 || vars.some(v => v.notes.length > 1024)) return 'Choose a smaller phrase';
+  return { ...rect, vars, sel: 0 };
+};
+// Lift the old variations into the same rectangle as a new proposal. Notes
+// newly enclosed by the rectangle must still sound in every saved variation.
+E.expandCycle = (q, k, rect) => {
+  const u = /** @type {Sub} */ (q.subs?.[k]);
+  const extra = q.notes.filter(n => E.subInside(rect, n) && !E.subInside(u, n));
+  const vars = u.vars.map(({rep, notes}, i) => ({ rep, notes: i ?
+    notes.map(n => toVar(rect, { ...n, s: n.s + u.s, n: n.n + u.lo })).concat(extra.map(n => toVar(rect,n))) : [] }));
+  return { ...E.subRect(rect), vars, sel: 0 };
+};
 // a new SUB: variant A is the notes already inside the rectangle
 E.addSub = (s, t, p, r) => {
   const q = s.tracks[t].patterns[p];

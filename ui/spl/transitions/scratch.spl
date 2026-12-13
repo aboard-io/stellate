@@ -1,0 +1,6 @@
+# @icon rx:SCRATCH
+# @about Listen for the same sound moving forwards and backwards.
+# @pad 7 t7 rx:SCRATCH
+section.transition k=here.section mode="SCRATCH" steps=[
+  {op: "SCRATCH", parts: 1}
+]

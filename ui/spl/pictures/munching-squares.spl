@@ -1,0 +1,15 @@
+# @title MUNCHING SQUARES
+# @pixel 2
+# @about Follow the corners as the squares trade colours.
+
+design.tool value=1
+design.pixel name="MUNCHING SQUARES" palette=6 nodes=[
+  ["x", "X", 30, 20],
+  ["y", "Y", 30, 80],
+  ["xo", "XOR", 150, 50, {"a": "x", "b": "y"}],
+  ["t", "TIME", 30, 150],
+  ["ad", "ADD", 270, 90, {"a": "xo", "b": "t"}],
+  ["out", "OUT", 390, 90, {"v": "ad"}]
+]
+vid.sel ch=0
+design.use

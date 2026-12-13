@@ -1,0 +1,113 @@
+# A course's own words (ui/spl/courses/*.spl): a course is a script in phases, run a phase at a time by COURSES
+# (course.open name=NAME: each phase a card, an example to hear and see, a task and a check) or whole, as any script,
+# when it makes the finished examples and the model answers. The lines that mark a phase's parts (phase, card,
+# example, mistake, task, cantus, answer, check) are read by the course's runner (ui/os/app/course.js); here they
+# only say what they are, so a run of the whole script reads as the course does. use "course"
+
+# the course's name
+def course(title)
+  say title
+end
+
+# the tracks the course writes on: the cantus and the line the learner writes, and the example's two
+def voices(cantus, line, excantus, exline)
+  return [cantus, line, excantus, exline]
+end
+
+# a phase begins: what it is about. The lines after it, up to the next phase, are the phase
+def phase(title)
+  say "-- " + title
+end
+
+# a line of the phase's card: the one idea of the phase, in a few short lines
+def card(text)
+  say text
+end
+
+# the worked example begins: the lines after it write it on the example's tracks; it keeps the rules of SPECIES
+# (0: no check, only the intervals shown)
+def example(species)
+  return species
+end
+
+# an example that breaks the rules of SPECIES on purpose: its marks are the lesson
+def mistake(species)
+  return species
+end
+
+# what the learner does: the lines after it set the task up (the cantus given, the line cleared or begun)
+def task(text)
+  say "TASK: " + text
+end
+
+# another cantus the task offers (NEW CANTUS on the card): the cantus, a model answer over it, and the line given to
+# mend over it ("" when the line starts empty). Run whole, the phase's own cantus is the one written; the course's
+# tests hold each model answer to the phase's check
+def cantus(given, model, mend)
+  return given
+end
+
+# a model answer: the lines after it write one. The course's runner leaves them out; run whole, they are the song
+def answer()
+  return none
+end
+
+# the rules the learner's line is checked by: a species (1 note against note ... 5 florid)
+def check(species)
+  return species
+end
+
+# a note's number from its name: c4 is 60, f#3 54, bb4 70
+def pitch(word)
+  let w = lower(word)
+  let n = index("c d ef g a b", slice(w, 0, 1))
+  let i = 1
+  if slice(w, 1, 2) == "#"
+    n = n + 1
+    i = 2
+  end
+  if slice(w, 1, 2) == "b" and len(w) > 2
+    n = n - 1
+    i = 2
+  end
+  return n + 12 * (num(slice(w, i)) + 1)
+end
+
+# track T's shown pattern made 4 bars and written as a line, a word a note: c5 a unit long (UNIT steps), c5/2 half a
+# unit, c5/4 a quarter, c5*2 two units, ~ a rest (~/2 half a unit). Its notes before are taken away
+def voice(t, text, unit)
+  track.select t=t
+  pattern.clear
+  pattern.len value=64
+  let at = 0
+  let notes = []
+  for w in split(trim(text), " ")
+    if len(w) == 0
+      continue
+    end
+    let l = unit
+    let parts = split(w, "/")
+    if len(parts) > 1
+      l = unit / num(parts[1])
+    end
+    let times = split(parts[0], "*")
+    if len(times) > 1
+      l = unit * num(times[1])
+    end
+    let nm = times[0]
+    if nm != "~"
+      push(notes, {s: at, n: pitch(nm), l: l, v: 96})
+    end
+    at = at + l
+  end
+  if len(notes) > 0
+    note.add notes=notes
+  end
+end
+
+# track T's shown pattern emptied
+def silence(t)
+  track.select t=t
+  pattern.clear
+  pattern.len value=64
+end

@@ -61,7 +61,7 @@ for (const [k, o] of Object.entries(NT.OWN)) {
     ['mangle X\n  note = note\n  note = 3\nend', 3, 'SET TWICE'], ['mangle X\n  x = 1\n  x = 2\n note = x\nend', 3, 'SET TWICE'], ['mangle X\n  note = note * 0.5\nend', 2, 'WHOLE NUMBERS'],
     ['say 1\nmangle X\n  x = note\nend', 2, 'SETS WHAT THE NOTE BECOMES'], ['mangle X\n  note = 60', 1, 'MANGLE WITHOUT END'], ['mangle X makes\n  note = note + 1\nend', 2, 'NO NOTE GOING PAST'],
     ['mangle X\n  dice = 3\n  note = dice\nend', 2, 'ANOTHER NAME'], ['mangle X\n  note 60\nend', 2, 'NAME = FORMULA'], ['mangle X\n  note = pick(1, 2)\nend', 2, 'PICK TAKES 3'], ['mangle X\n  note = shift(note, vel)\nend', 2, 'SHIFT BY A NUMBER'],
-    ['spl 1\nmangle X\n  note = note\nend', 2, 'IS SPL 2'], ['mangle X maybe\n  note = note\nend', 1, 'MANGLE NAME'],
+    ['mangle X maybe\n  note = note\nend', 1, 'MANGLE NAME'],
     ['mangle X\n' + Array.from({ length: 12 }, (_, i) => '  v' + i + ' = dice(index, ' + i + ') * dice(bar, ' + i + ')').join('\n') + '\n  note = ' + Array.from({ length: 12 }, (_, i) => 'v' + i).join(' + ') + '\nend', 1, 'MORE THAN 48 STEPS'],
   ];
   const got = fails.map(([src]) => P.parse(src));

@@ -1,4 +1,3 @@
-spl 2
 # SYNTHDUO, of the SYNTHPOP family: 122 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js synthduo
 use "genres"

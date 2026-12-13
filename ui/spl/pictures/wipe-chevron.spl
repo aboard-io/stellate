@@ -1,0 +1,23 @@
+# @title Chevron wipe
+# @pixel 10
+# @icon quarterTurn
+# @about A point leads the shot in from the left. Change 192 and 128 to 224 and 64 for a flatter bend.
+
+design.tool value=4
+design.pixel name="CHEVRON" wipe=true nodes=[
+  ["x", "X", 30, 20],
+  ["w", "WIDTH", 150, 100],
+  ["across", "MULT", 150, 20, {"a": "x", "b": 192}],
+  ["sweep", "DIV", 270, 20, {"a": "across", "b": "w"}],
+  ["y", "Y", 30, 180],
+  ["h", "HEIGHT", 30, 260],
+  ["middle", "SHIFT", 150, 260, {"a": "h", "n": -1}],
+  ["offset", "SUB", 270, 180, {"a": "y", "b": "middle"}],
+  ["distance", "ABS", 390, 180, {"a": "offset"}],
+  ["bend", "MULT", 510, 180, {"a": "distance", "b": 128}],
+  ["delay", "DIV", 630, 180, {"a": "bend", "b": "h"}],
+  ["edge", "ADD", 750, 20, {"a": "sweep", "b": "delay"}],
+  ["out", "OUT", 870, 20, {"v": "edge"}]
+]
+vid.sel ch=0
+design.use

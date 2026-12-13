@@ -153,6 +153,47 @@ module.exports = (H, assert) => {
     } finally { if (A.course()) C.exec('course.stop', {}); U.console.cur = null; U.console.links = null; A.consoleReset(); A.setSong(start); H.page('arrange'); H.frames(1); }
   };
 
+  T['course: counterpoint checks all 36 lines and gives a listening cue on each pass'] = async () => {
+    const start = V.clone(M.song); setUp();
+    try {
+      const co = await course();
+      await C.exec('course.open', { name: 'counterpoint' });
+      for (const [i, phase] of co.phases.entries()) {
+        assert.strictEqual(A.course().at, i);
+        for (let k = 0; k < 4; ++k) {
+          if (k) await C.exec('course.cantus', {});
+          await write(k ? 'voice(2, "' + phase.choices[k-1].answer + '", 8)' : phase.answer);
+          await C.exec('course.check', {});
+          assert(A.course().passed && U.course.lines[1], phase.title + '/' + k + ' ' + U.course.lines.join(' '));
+          if (i === 6 && !k) assert(/SUSPENSION RESOLVE/.test(U.course.lines[1]), U.course.lines[1]);
+          if (!k) lints(phase.title + ' after Check');
+        }
+        await C.exec('course.next', {});
+      }
+      assert(A.courseProgress('counterpoint').finished);
+    } finally { setUp(); Doc.load(start); }
+  };
+  T['course: counterpoint keeps separate drafts and rechecks written durations'] = async () => {
+    const start = V.clone(M.song); setUp();
+    try {
+      const co = await course();
+      await C.exec('course.open', { name: 'counterpoint' }); await to(6);
+      await write(co.phases[6].answer); await C.exec('course.check', {});
+      assert(A.course().passed && C.when('course.next', {}));
+      C.exec('track.select', { t: A.course().voices[1] });
+      C.exec('note.edit', { i: 0, l: 2 });
+      assert(!C.when('course.next', {}) && !A.course().passed && !U.course.checked);
+      const draft = V.clone(lineOf());
+      await C.exec('course.cantus', {}); assert(!lineOf().length);
+      for (let i = 0; i < 3; ++i) await C.exec('course.cantus', {});
+      assert.deepStrictEqual(lineOf(), draft);
+      await C.exec('course.stop', {}); await C.exec('course.resume', { name: 'counterpoint' });
+      assert.deepStrictEqual(lineOf(), draft);
+      await C.exec('course.check', {}); assert(U.course.marks.some(m => m.rule === 'rhythm'));
+      await C.exec('course.skip', {}); await C.exec('course.back', {});
+      assert.deepStrictEqual(lineOf(), draft); assert(!C.when('course.next', {}));
+    } finally { setUp(); Doc.load(start); }
+  };
   T['course: NEW CANTUS: the next cantus of the task, one undo step, the line cleared (or given to mend); its model answer holds; the choice kept'] = async () => {
     const start = V.clone(M.song); setUp();
     try {
@@ -233,6 +274,24 @@ module.exports = (H, assert) => {
     let sum = 0, n = 0;
     for (let k = 0; k < secs * 48000 / 128; ++k) { m._s88_process(128); for (const o of [m._s88_out_left() >> 2, m._s88_out_right() >> 2]) for (let i = 0; i < 128; ++i) { const x = m.HEAPF32[o + i]; sum += x * x; ++n; } }
     return Math.sqrt(sum / n);
+  };
+
+  T['course: every study plays through the audio engine and keeps making sound after a song round trip'] = async () => {
+    const start = V.clone(M.song); setUp(); A.consoleReset();
+    try {
+      for (const [name] of A.studies) {
+        await A.consoleLine('lesson ' + name);
+        const count = A.lesson().steps;
+        for (let i = 0; i < count; ++i) {
+          if (i) await A.consoleLine('lesson next');
+          assert(A.lesson().at === i, name + ' step ' + (i + 1) + ' ' + U.console.log.slice(-3).map(x => x.s).join(' '));
+          const song = JSON.parse(JSON.stringify(M.song));
+          const rms = await engineHears(song, song.scenes[0].id, 1.5);
+          assert(Number.isFinite(rms) && rms > 0.0001, name + ' step ' + (i + 1) + ' RMS ' + rms);
+        }
+        await A.consoleLine('lesson stop');
+      }
+    } finally { C.exec('transport.stop', {}); A.consoleReset(); A.setSong(start); H.frames(1); }
   };
 
   T['course: HEAR is heard, through the engine (WebAssembly): every course\'s example, the transport started; on DRUM GROOVES the drums alone, through their pads'] = async () => {

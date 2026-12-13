@@ -49,9 +49,19 @@ const undoRow = () => { const st = Bd().lastStep(); return { row: [B('band.undo'
 function newSong(r, p) {
   const b = LO.header(r, p), name = genre(), rec = name ? Bd().genreRec(name) : null;
   if (!rec) { K.label('lo.bd.none', b.x + 6, b.y + 14, b.w - 12, 'PICK A GENRE FIRST', 'g5', 'small'); return; }
+  const cast = Bd().lineup(rec), members = Bd().bandMembers();
   LO.form('lo.bd.n', b, wfix([
     { text: name + ' · ' + Bd().aboutOf(rec), col: 'ink' },
-    { text: Bd().bandOf(rec).join(' · '), col: 'g5' },
+    { h: 11 * Math.ceil(cast.players.length / 2), draw: (x, y, w) => {
+      const cw = Math.floor(w / 2);
+      cast.players.forEach(({ name, role, sound }, i) => {
+        const left = x + (i % 2) * cw, top = y + Math.floor(i / 2) * 11;
+        G.fill(left + 2, top + 2, 2, 7, members[role] ? 't' + role : 'g8');
+        const text = name + '  ' + (members[role] ? sound : 'OFF');
+        K.elide('lo.bd.player' + i, left + 7, top + 5, cw - 9, text, members[role] ? 'ink' : 'g7', 'small');
+      });
+    } },
+    ...(cast.notice ? [{ text: cast.notice, col: 'g5' }] : []),
     { h: 30, row: [{ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.num('lo.bd.seed', x, y, w, h, { cmd: 'band.seed', get: () => U.band.seed, set: v => C.exec('band.seed', { value: v }), min: 1, max: 9999, step: 1, def: 1, tip: C.tipOf('band.seed'), label: 'SEED' }) }, B('band.another', {}, 'ANOTHER', 'dice')] },
     { h: 30, row: [B('band.newSong', { genre: name }, 'NEW ' + name + ' SONG', 'play', { primary: true })] },
     undoRow(),

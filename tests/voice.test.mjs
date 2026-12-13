@@ -16,7 +16,7 @@ const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (
 const ctx = { console, Math, Number, Object, Array, Map, Set, String, Error, JSON, Float32Array, Float64Array, Uint8Array };
 ctx.window = ctx;
 vm.createContext(ctx);
-vm.runInContext(readFileSync(ui('os/core/micro.js'), 'utf8'), ctx);
+for (const file of ['micro', 'micro-voices']) vm.runInContext(readFileSync(ui('os/core/' + file + '.js'), 'utf8'), ctx);
 const MC = ctx.S88Micro;
 
 // the engine (its JSON writes a float to ten figures: enough to read the same float back)

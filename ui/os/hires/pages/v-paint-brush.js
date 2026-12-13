@@ -48,7 +48,7 @@ V.paintPanels.BRUSH = (x, y, w, h) => {
   } else K.label('paint.br.none', x + 2, y + P / 2, P - 4, 'NONE', 'g8', 'small', 'center');
   // the changes, two rows of four, then its size and where it is held
   const rx = x + P + 6, rw = w - P - 6, bw = Math.floor((rw + 2) / 4);
-  [ROW1, ROW2].forEach((row, r) => row.forEach((id, i) => K.button('paint.br.' + id.slice(11), rx + i * bw, y + r * 24, bw - 2, 20, { cmd: id, args: {}, font: 'small' })));
+  [ROW1, ROW2].forEach((row, r) => row.forEach((id, i) => K.button('paint.br.' + id.slice(11), rx + i * bw, y + r * 24, bw - 2, 20, { cmd: id, args: {}, font: 'small', icon: bw >= 64 ? ({ 'paint.brushTurn': 'quarterTurn', 'paint.brushFlipX': 'flip', 'paint.brushColour': 'dropper' }[id] || null) : null })));
   // (CLIP ART: the clip art disk on LIBRARY, whose STAMP IN PAINT makes an icon the brush, 43.37)
   K.button('paint.br.art', rx + rw - 72, y + 49, 70, 18, { cmd: 'vid.libOpen', args: { value: 1 }, label: 'CLIP ART', font: 'small' });
   K.label('paint.br.size', rx, y + 58, rw - 76, br ? br.w + ' X ' + br.h + ', HELD BY ' + PT.HOLDS[PT.hold()] : 'PICK ONE UP WITH BRUSH', br ? 'ink' : 'g5', 'small');
@@ -61,15 +61,37 @@ V.paintPanels.BRUSH = (x, y, w, h) => {
   K.label('paint.br.at', ax + 92, my + 10, x + w - ax - 92, z > 1 ? 'AT ' + u.zx + ',' + u.zy : 'ALL OF IT', 'g5', 'small');
 };
 // ======================================================================= the brush under the pointer
-// (a tool that draws with the brush: one that draws, and not on a press alone as FILL does)
-const drawsWithBrush = () => { const t = PT.toolOf(PT.ui().tool); return !!t && !!t.apply && t.kind !== 'click'; };
-V.paintOverlays.push({ key: 'BRUSH', on: () => PT.ui().brush < 0 && !!PT.custom && drawsWithBrush() && K.mouse.inside,
+// Use the same stamp and stencil as DRAW. Keep the overlay separate from the frame and the colour picker.
+/** @type {RgbaCanvas | null} */ let stamp = null;
+const pixels = new Uint8ClampedArray(PT.FRAME_BYTES * 4);
+const paper = new Uint8Array(PT.FRAME_BYTES);
+/** @type {unknown[]} */ let last = [];
+V.paintOverlays.push({ key: 'BRUSH', on: () => PT.ui().tool === 'DRAW' && !PT.move.playing && K.mouse.inside && !K.menu,
   draw: v => {
-    const br = PT.custom, mx = K.mouse.x, my = K.mouse.y; if (!br || mx < v.x || my < v.y || mx >= v.x + v.w || my >= v.y + v.h) return;
-    const p = [v.zx + Math.floor((mx - v.x) / v.scale) - br.ox, v.zy + Math.floor((my - v.y) / v.scale) - br.oy], at = V.paintAt(v, p), bw = br.w * v.scale, bh = br.h * v.scale;
+    const u = PT.ui(), br = PT.brush(), mx = K.mouse.x, my = K.mouse.y;
+    if (mx < v.x || my < v.y || mx >= v.x + v.w || my >= v.y + v.h) return;
+    const x = v.zx + Math.floor((mx - v.x) / v.scale), y = v.zy + Math.floor((my - v.y) / v.scale);
+    const base = PT.frameOf(M.song, u.slot, u.frame) || paper, pal = palNow();
+    const key = [x, y, br, u.fg, u.mode, u.opt.DRAW, u.stencil, base, pal];
+    if (!stamp) stamp = G.rgbaCanvas(PT.W, PT.H);
+    if (stamp && key.some((q, i) => last[i] !== q)) {
+      const after = PT.strokeOn(M.song, { tool: 'DRAW', pts: [[x, y]] });
+      pixels.fill(0);
+      if (after) for (let j = Math.max(0, y - br.oy); j < Math.min(PT.H, y - br.oy + br.h); j++) {
+        for (let i = Math.max(0, x - br.ox); i < Math.min(PT.W, x - br.ox + br.w); i++) {
+          const p = j * PT.W + i;
+          if (base[p] === after[p]) continue;
+          const c = pal[after[p]];
+          pixels[p * 4] = ((c >> 8) & 15) * 17; pixels[p * 4 + 1] = ((c >> 4) & 15) * 17;
+          pixels[p * 4 + 2] = (c & 15) * 17; pixels[p * 4 + 3] = 255;
+        }
+      }
+      stamp.put(pixels); last = key;
+    }
+    if (stamp) G.imageCrop(stamp.canvas, v.zx, v.zy, v.vw, v.vh, v.x, v.y, v.w, v.h);
+    const [hx, hy] = V.paintAt(v, [x, y]), size = Math.max(1, Math.round(v.scale));
     G.clip(v.x, v.y, v.w, v.h);
-    if (PT.modeName() === 'MATTE') { const cvs = picture(br); if (cvs) G.image(cvs.canvas, at[0], at[1], bw, bh); }
-    G.frame(at[0] - 1, at[1] - 1, bw + 2, bh + 2, 'black'); G.frame(at[0], at[1], bw, bh, 'white');
+    G.frame(hx - 2, hy - 2, size + 4, size + 4, 'black'); G.frame(hx - 1, hy - 1, size + 2, size + 2, 'white');
     G.unclip();
   } });
 })();

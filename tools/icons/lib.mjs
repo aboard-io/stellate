@@ -41,10 +41,13 @@ export function pointerCells(G, name) {
 // ---------------------------------------------------------------- who uses an icon
 // A static read of ui/os: every `icon:` on a line with a command id (or cmd:, or a page key), every G.icon('...')
 // call, and the few tables that map things to icons. Returns name -> [uses].
-const INSERTS = ['OFF', 'TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'TRANSIENT'];
 export function usage(G) {
   const names = new Set(Object.keys(G.ICONS)), use = new Map();
   const add = (n, who) => { if (!names.has(n)) return; if (!use.has(n)) use.set(n, new Set()); use.get(n).add(who); };
+  const model = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(UI, 'model.js'), 'utf8'), model);
+  for (const {name} of model.window.S88.INSERT_TYPES) if (name !== 'OFF') add('fx:' + name, 'insert.type');
+  for (const name of model.window.S88.FX_TYPES) if (name !== 'OFF') add('fx:' + name, 'fx.type');
   const files = [];
   const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (f.endsWith('.js') && f !== 'icons.js' && f !== 'icons-src.js') files.push(p); } };
   walk(path.join(UI, 'os'));
@@ -65,6 +68,10 @@ export function usage(G) {
   for (const f of files) {
     const base = path.basename(f, '.js'), lines = fs.readFileSync(f, 'utf8').split('\n');
     lines.forEach((line, li) => {
+      if (line.startsWith('const shapeIcons =')) for (const name of lits(line)) add(name, 'motion.add');
+      const flip = /\bflip\('(vid\.\w+)', '[^']+', '[^']+', '(\w+)'/.exec(line);
+      if (flip) add(flip[2],flip[1]);
+      if (base === 'notes') for (const [,key,icon] of line.matchAll(/\['(gate|tie|slide|accent)', '[A-Z]+', '(\w+)'/g)) add(icon,'step.'+key);
       if (!/icon|ICON/.test(line)) return;
       const who = at => {
         const before = line.slice(0, at);
@@ -76,10 +83,9 @@ export function usage(G) {
       for (const m of line.matchAll(/\bicon:\s*/g)) {
         const at = m.index + m[0].length, e = expr(line, at), w = who(m.index);
         for (const s of lits(e)) add(s, w);
-        if (/remixIcon/.test(e)) for (const n of names) if (n.startsWith('rx:')) add(n, w);
+        if (/remix\.pad/.test(line)) for (const n of names) if (n.startsWith('rx:')) add(n, w);
         if (/'T_' \+/.test(e)) for (const n of names) if (n.startsWith('T_')) add(n, w);
         if (/mangleIcon/.test(e)) for (const n of names) if (n.startsWith('mg:')) add(n, w);
-        if (/fxIcon/.test(e)) for (const n of names) if (n.startsWith('fx:') && (/FX_TYPES/.test(line) ? !INSERTS.includes(n.slice(3)) : INSERTS.includes(n.slice(3)))) add(n, w);
       }
       for (const m of line.matchAll(/G\.icon\(/g)) {
         const e = expr(line, m.index + m[0].length), first = e.split(/,\s*(?=[\w.]+\s*[+,)])/)[0], w = who(m.index);
@@ -99,10 +105,16 @@ export function usage(G) {
 
 // ---------------------------------------------------------------- families
 export const FAMILIES = [
+  ['paint', 'Paint', n => /^sh[A-Z]/.test(n) || ['pickup', 'dropper', 'magnifier'].includes(n)],
+  ['video', 'Video', n => n === 'pVid' || n === 'full' || /^vid[A-Z]/.test(n)],
+  ['score', 'Arranging and film', n => /^(score|film)[A-Z]/.test(n)],
+  ['study', 'Study controls', n => /^study[A-Z]/.test(n)],
   ['transport', 'Transport', n => ['play', 'stop', 'rec', 'loop', 'metro'].includes(n)],
-  ['edit', 'Edit', n => ['plus', 'del', 'trash', 'dup', 'undo', 'redo', 'init', 'rename', 'check', 'power', 'gear', 'link', 'random', 'dice', 'bake', 'fill', 'more16', 'smartmix'].includes(n)],
+  ['edit', 'Edit', n => ['plus', 'del', 'trash', 'dup', 'undo', 'redo', 'init', 'rename', 'check', 'power', 'gear', 'link', 'random', 'dice', 'bake', 'fill', 'more16', 'smartmix', 'eqBands', 'quarterTurn'].includes(n)],
   ['arrows', 'Arrows', n => ['up', 'down', 'left', 'right', 'caret'].includes(n)],
   ['files', 'Files', n => ['save', 'open', 'export', 'import', 'newdoc', 'folder', 'star', 'newnotes'].includes(n)],
+  ['mixer', 'Mixer', n => /^mix[A-Z]/.test(n)],
+  ['selection', 'Editing notes', n => n==='sub' || /^note[A-Z]/.test(n)],
   ['notes', 'Notes tools', n => ['pencil', 'eraser', 'hand', 'piano', 'steps', 'chord', 'scale', 'fold', 'accent', 'slide', 'stutter', 'smooth', 'jump', 'stairs', 'scene', 'mute', 'speaker', 'solo', 'ruler', 'flip', 'follow'].includes(n)],
   ['pages', 'Pages and track kinds', n => /^p[A-Z]/.test(n) || /^m[A-Z]+$/.test(n)],
   ['operators', 'Operators', n => /^o[A-Z]/.test(n) || n.startsWith('T_')],

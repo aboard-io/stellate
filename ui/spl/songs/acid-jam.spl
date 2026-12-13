@@ -1,4 +1,3 @@
-spl 2
 # ACID JAM: a BOOM kit with CLUB hats and ride, a squelching acid bass and its screaming twin, a BOOM sub and a rave stab, C minor at
 # 128. The acid lines slide into legato notes and accent the push; its CUTOFF rides a lane. The twin plays a seed through
 # the ACID BOX mangles. Run from an empty machine: node tools/spl.js ui/spl/songs/acid-jam.spl

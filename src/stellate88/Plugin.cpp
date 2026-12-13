@@ -104,6 +104,21 @@ juce::String safeName(const juce::String& s) {
     return n.isEmpty() ? juce::String("UNTITLED") : n.substring(0, 64);
 }
 
+bool saveSongFile(const juce::File& folder, const juce::String& name, const juce::String& b64) {
+    juce::MemoryOutputStream bytes;
+    if (!juce::Base64::convertFromBase64(bytes, b64) || !bytes.getDataSize()) return false;
+    return folder.getChildFile(safeName(name) + ".png").replaceWithData(bytes.getData(), bytes.getDataSize());
+}
+
+// null means an unused name. A failed read must not bypass the replacement prompt.
+juce::var loadSongFile(const juce::File& folder, const juce::String& name) {
+    const auto file = folder.getChildFile(safeName(name) + ".png");
+    if (!file.exists()) return {};
+    juce::MemoryBlock bytes;
+    if (!file.loadFileAsData(bytes) || !bytes.getSize()) return false;
+    return juce::Base64::toBase64(bytes.getData(), bytes.getSize());
+}
+
 s88::Json toJson(const juce::var& v) {
     bool ok = false;
     return s88::Json::parse(juce::JSON::toString(v, true).toStdString(), &ok);
@@ -532,12 +547,6 @@ private:
         return out;
     }
 
-    static bool writeBase64(const juce::File& f, const juce::String& b64) {
-        juce::MemoryOutputStream bytes;
-        if (!juce::Base64::convertFromBase64(bytes, b64)) return false;
-        return f.replaceWithData(bytes.getData(), bytes.getDataSize());
-    }
-
     int importAudio(const juce::String& b64, const juce::String& name) { // decode any audio file the host can read
         juce::MemoryOutputStream bytes;
         if (!juce::Base64::convertFromBase64(bytes, b64)) return -1;
@@ -704,12 +713,9 @@ private:
         if (cmd == "importSample") return importAudio(S(1), S(2));
         if (cmd == "audioImport") return importTake(S(1), S(2));
         if (cmd == "listSongs") return fileList(userFolder("Songs"), "*.png", true);
-        if (cmd == "saveSong") return writeBase64(userFolder("Songs").getChildFile(safeName(S(1)) + ".png"), S(2));
-        if (cmd == "loadSong") {
-            juce::MemoryBlock b;
-            const auto f = userFolder("Songs").getChildFile(safeName(S(1)) + ".png");
-            return f.loadFileAsData(b) ? juce::var(juce::Base64::toBase64(b.getData(), b.getSize())) : juce::var();
-        }
+        if (cmd == "createSong") return s88::createBase64File(userFolder("Songs").getChildFile(safeName(S(1)) + ".png").getFullPathName().toStdString(), S(2).toStdString());
+        if (cmd == "saveSong") return saveSongFile(userFolder("Songs"), S(1), S(2));
+        if (cmd == "loadSong") return loadSongFile(userFolder("Songs"), S(1));
         if (cmd == "deleteSong") return userFolder("Songs").getChildFile(safeName(S(1)) + ".png").deleteFile();
         if (cmd == "listPresets") return fileList(userFolder("Presets").getChildFile(safeName(S(1))), "*.json", true);
         if (cmd == "savePreset") {
@@ -733,7 +739,13 @@ private:
             }
             return v;
         }
-        if (r.isString()) return juce::String(r.str()); // songs and status stay JSON text
+        // JUCE escapes every quote in nested JSON by repeatedly copying the entire message.
+        // A single UTF-8 base64 payload keeps the transfer linear, including large SPL sources.
+        if (cmd == "getSong" && r.isString()) {
+            const auto& json = r.str();
+            return juce::Base64::toBase64(json.data(), json.size());
+        }
+        if (r.isString()) return juce::String(r.str());
         return toVar(r);
     }
 

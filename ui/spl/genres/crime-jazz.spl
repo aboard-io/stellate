@@ -1,4 +1,3 @@
-spl 2
 # CRIME JAZZ, of the SWING family: 112 BPM, swung 50, 4/4, in F AEO.
 # Run from an empty machine: node tools/genres.js crime-jazz
 use "genres"

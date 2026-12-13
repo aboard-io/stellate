@@ -1,4 +1,3 @@
-spl 2
 # NEW JACK, a family of its own: 106 BPM, swung 60, 4/4, in C AEO.
 # Run from an empty machine: node tools/genres.js new-jack
 use "genres"

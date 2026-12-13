@@ -77,7 +77,7 @@ const numDef = (/** @type {typeof NUMS[number]} */ [id, key, label, short, tip, 
 // the vowel square's path: the operator's morph, as the cube's automorph keeps it (points 0..127 a side)
 const morphPath = (/** @type {CommandCtx} */ c) => opPath(c).concat('morph');
 // (a path is points: an operator's old morph of frames, from when it was a TABLE, is not one)
-/** @type {(m: { stages?: { x?: number, y?: number }[] } | null | undefined) => m is VoicePath} */
+/** @param {{ stages?: { x?: number, y?: number }[] } | null | undefined} m @returns {m is VoicePath} */
 const isPath = m => !!(m && m.stages && m.stages.every(st => st.x != null || st.y != null));
 // the path, where the command's when says there is one
 const pathOf = (/** @type {CommandCtx} */ c) => /** @type {VoicePath} */ (morphOf(c));
@@ -296,7 +296,7 @@ A.cubeRegister = m => { const N = A.SUNG_CUBE.notes; if (m <= N[0]) return 0; fo
 const CUBE_AT = { x: 3.5, z: 2 }; // (the register and the effort hold between notes, as the singer's do)
 A.cubeNow = () => {
   const sn = M.speechNow || {}, t = sn.t != null && sn.t >= 0 && M.song.tracks[sn.t] ? sn.t : U.track, tr = M.song.tracks[t];
-  const op = /** @type {Partial<Operator>} */ ((tr && tr.patch && (tr.patch.ops || []).find(o => o && o.type === 'VOICE')) || {});
+  const op = /** @type {Partial<Operator>} */ ((tr && tr.patch && (tr.patch.ops || []).find((/** @type {Operator} */ o) => o && o.type === 'VOICE')) || {});
   const ps = A.playStep(t), pat = tr && tr.patterns ? tr.patterns[tr.cur || 0] : null;
   /** @type {Note | null} */
   let n = null;

@@ -38,6 +38,12 @@ L.local = local;
 L.api = async (cmd, ...args) => {
   L.calls.push([cmd, ...args]);
   if (M.call) {
+    // A failed name check must never authorize a replacement. Keep reads and writes on the same disk.
+    if (cmd === 'loadSong' || cmd === 'saveSong' || cmd === 'createSong') {
+      const result = await Promise.race([M.call(cmd, ...args), later(5000)]);
+      if (cmd === 'loadSong' ? result === null || typeof result === 'string' : typeof result === 'boolean') return result;
+      throw new Error('Disk did not confirm ' + (cmd === 'loadSong' ? 'the read' : 'the save'));
+    }
     try {
       // a dialog waits for the person (no time limit: a save dialog left open is not a failure to fall back from)
       const r = DIALOGS.has(cmd) ? await M.call(cmd, ...args) : await Promise.race([M.call(cmd, ...args), later(5000)]);
@@ -62,7 +68,7 @@ L.downloadsCapability = () => {
 L.exportFile = async (name, bytes, mime, cap) => {
   const d = cap ? await cap : null;
   if (d && typeof d.save === 'function') {
-    try { const r = await d.save({ filename: name, data: new Blob([bytes], { type: mime }) }); if (r !== false) return { ok: true, where: name, via: 'claude' }; return { ok: false, cancelled: true, via: 'claude' }; }
+    try { const r = await d.save({ filename: name, data: new Blob([bytes.buffer instanceof ArrayBuffer ? /** @type {Uint8Array<ArrayBuffer>} */ (bytes) : bytes.slice()], { type: mime }) }); if (r !== false) return { ok: true, where: name, via: 'claude' }; return { ok: false, cancelled: true, via: 'claude' }; }
     catch (e) { /* fall through to a download */ }
   }
   const r = await L.api('exportFile', name, P.toB64(bytes), mime);
@@ -76,8 +82,10 @@ const cache = {};
 L.fetchJSON = url => cache[url] || (cache[url] = (async () => {
   try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
 })());
-/** a text file, fetched once (SPL's libraries, ui/spl/*.spl): its text, or null */
-L.fetchText = url => cache['text:' + url] || (cache['text:' + url] = (async () => {
+/** a text file, fetched once (SPL's libraries, ui/spl/libraries/*.spl): its text, or null */
+/** @type {Record<string, Promise<string | null>>} */
+const texts = {};
+L.fetchText = url => texts[url] || (texts[url] = (async () => {
   try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return await r.text(); } catch (e) { return null; }
 })());
 /** a file's bytes, fetched once (the photo disk's pictures, ui/photos/*.png): its bytes, or null */
@@ -143,10 +151,27 @@ L.remapMedia = (song, map) => { for (const t of song.tracks || []) for (const c 
   for (const cb of song.cubes || []) if (cb && map[cb.media]) cb.media = map[cb.media];
   for (const lp of song.loops || []) if (lp && map[lp.media]) lp.media = map[lp.media]; return song; };
 L.userSamples = () => (M.samples || []).map((s, i) => /** @type {[Sample, number]} */ ([s, i])).filter(([s]) => s && s.user && s.data);
-L.songPNG = async () => {
+// Save a separate, self-contained disk without renaming the open song or adding an undo step.
+L.saveSongCopy = async () => {
+  const song = M.song;
+  const base = (song.name || '').replace(/[\/\\:*?"<>|]/g, '').trim() || 'UNTITLED';
+  for (let i = 1; i <= 999; ++i) {
+    const suffix = i === 1 ? '' : ' ' + i;
+    const name = Array.from(base).slice(0, 20 - suffix.length).join('').trimEnd() + suffix;
+    if (await L.api('loadSong', name) !== null) continue;
+    if (M.song !== song) throw new Error('Song changed');
+    const png = await L.songPNG(name);
+    if (await L.api('createSong', name, P.toB64(png)) !== true) throw new Error('Save not confirmed');
+    window.S88App.filesDirty = true;
+    return name;
+  }
+  throw new Error('Choose another song name');
+};
+L.songPNG = async (name) => {
   const song = M.song, us = L.userSamples();
   const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data, v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
   let json = M.songJSON ? M.songJSON() : JSON.stringify(song);
+  if (name && name !== song.name) json = JSON.stringify({ ...JSON.parse(json), name });
   // an instrument's zone (ui/os/core/instrument.js) keeps its group, keys, layer, tuning and loop (zone: absent for a lone sample)
   /** @param {Sample} s */
   const zoneOf = s => s.group && !/^U[0-9]+$/.test(s.group) ? { group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : undefined;
@@ -166,7 +191,7 @@ L.songFromPNG = async bytes => {
     const o = JSON.parse(json);
     for (let k = 0; k < r.samples.length; ++k) {
       const s = r.samples[k], wav = P.wav(s.pcm, s.rate);
-      const ni = await M.importSample(wav.buffer, s.name);
+      const ni = await M.importSample(wav.slice().buffer, s.name);
       const old = (o.userSamples || [])[k]; if (old && ni >= 0) map[old.index] = ni;
       if (old && old.zone && ni >= 0 && M.sampleZone) { let pk = 0; for (const v of s.pcm) pk = Math.max(pk, Math.abs(v)); await M.sampleZone(ni, Object.assign({}, old.zone, { peak: pk / 32767 })); } // (its level as saved)
     }

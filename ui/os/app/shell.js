@@ -78,8 +78,14 @@ C.defs('global', [
   { id: 'file.rename', args: {}, label: 'RENAME…', icon: 'rename', tip: 'Rename the song', prompt: { title: 'RENAME SONG', text: "The song's name:", value: c => c.s.name || '', max: 20 }, gen: (c, r) => ({ value: 'NAME ' + Math.floor(r() * 9) }), run: (c, a) => [O.set(['name'], a.value)] },
   { id: 'file.export', args: {}, label: 'EXPORT PNG', icon: 'export', tip: 'Export the song as a floppy PNG', gen: () => ({}), run: () => A.exportSong() },
   { id: 'track.select', args: { t: 'int' }, label: 'SELECT TRACK', icon: 'hand', tip: (c, a) => 'Edit ' + (c.s.tracks[a.t] || c.tr).name, gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), requires: ['track.at'], run: (c, a) => { A.selectTrack(a.t); } },
-  { id: 'track.mute', args: { t: 'int' }, label: 'MUTE', icon: 'mute', on: (c, a) => !!(c.s.tracks[a.t] || {}).mute, tip: (c, a) => 'Mute ' + (c.s.tracks[a.t] || c.tr).name, requires: ['track.at'], gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'mute'], c.s.tracks[a.t].mute ? 0 : 1)] },
-  { id: 'track.solo', args: { t: 'int' }, label: 'SOLO', icon: 'solo', on: (c, a) => !!(c.s.tracks[a.t] || {}).solo, tip: (c, a) => 'Solo ' + (c.s.tracks[a.t] || c.tr).name, requires: ['track.at'], gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'solo'], c.s.tracks[a.t].solo ? 0 : 1)] },
+  { id: 'track.mute', args: { t: 'int' }, label: 'MUTE', icon: 'mixMute', on: (c, a) => !!(c.s.tracks[a.t] || {}).mute, tip: (c, a) => {
+      const tr=c.s.tracks[a.t] || c.tr, state=A.trackListen(c.s,tr);
+      return (tr.mute?'Unmute ':'Mute ')+tr.name+(state.reason?' · '+state.reason:'');
+    }, requires: ['track.at'], gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'mute'], c.s.tracks[a.t].mute ? 0 : 1)] },
+  { id: 'track.solo', args: { t: 'int' }, label: 'SOLO', icon: 'mixSolo', on: (c, a) => !!(c.s.tracks[a.t] || {}).solo, tip: (c, a) => {
+      const tr=c.s.tracks[a.t] || c.tr, state=A.trackListen(c.s,tr);
+      return (tr.solo?'Stop soloing ':'Solo ')+tr.name+(state.reason?' · '+state.reason:'');
+    }, requires: ['track.at'], gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'solo'], c.s.tracks[a.t].solo ? 0 : 1)] },
   { id: 'pad.mute', args: { pad: 'int', t: 'int' }, label: 'MUTE A PAD', icon: 'padmute', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padMute', a.pad), requires: ['pad'], writes: ['tracks.*.padMute'], needs: padNeeds, gen: padGen, run: (c, a) => padFlip(c, a, 'padMute'),
     tip: (c, a) => (A.padBit(c.s.tracks[a.t], 'padMute', a.pad) ? 'Play ' : 'Mute ') + A.padName(c.s.tracks[a.t], a.pad) + ' of ' + (c.s.tracks[a.t] || c.tr).name + ' now' },
   { id: 'pad.solo', args: { pad: 'int', t: 'int' }, label: 'SOLO A PAD', icon: 'solo', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padSolo', a.pad), requires: ['pad'], writes: ['tracks.*.padSolo'], needs: padNeeds, gen: padGen, run: (c, a) => padFlip(c, a, 'padSolo'),
@@ -151,21 +157,38 @@ C.defs('global', [
 function hearable(a) { const it = A.presetPicker(/** @type {PresetContext} */ (a)).items.find(i => i.name === a.name), p = it && it.rec.pattern; return p && Array.isArray(p.notes) && p.notes.length ? p : null; }
 /** @type {ReturnType<typeof setTimeout>[]} */
 let hearing = [];
+/** @type {Set<{t:number, n:number}>} */
+const sounding = new Set();
 // a pattern played once by the clock of the page (no song edited): on a drum track a note's n is its pad, and the
 // engine's noteOn takes the pad (0 to 7) there, as the sequencer plays it, at the note's own level (a ghost soft, an
 // accent loud)
 A.hearPattern = (t, p) => {
-  hearing.forEach(clearTimeout); hearing = [];
+  A.hearStop();
   const tr = M.song.tracks[t]; if (!tr) return;
   const step = 15000 / (M.song.bpm || 120), drum = tr.mode === 3;
   if (M.start) M.start();
   for (const x of p.notes) {
     const n = drum ? ((x.n % 8) + 8) % 8 : x.n, v = x.v || 100;
-    hearing.push(setTimeout(() => { try { M.noteOn(t, n, v); } catch (e) { /* no engine */ } }, x.s * step));
-    hearing.push(setTimeout(() => { try { M.noteOff(t, n); } catch (e) { /* no engine */ } }, (x.s + Math.max(0.5, (x.l || 1) - 0.1)) * step));
+    const onset = Math.max(0, x.s + (x.o || 0) / 100);
+    const voice = { t, n };
+    hearing.push(setTimeout(() => {
+      try { M.noteOn(t, n, v); sounding.add(voice); } catch (e) { /* no engine */ }
+    }, onset * step));
+    hearing.push(setTimeout(() => {
+      if (sounding.delete(voice)) release(voice);
+    }, (onset + Math.max(0.01, (x.l || 1) * 0.95)) * step));
+  }
+  if (p.notes.length) {
+    const end = p.notes.reduce((last, x) => Math.max(last, Math.max(0, x.s + (x.o || 0) / 100) + (x.l || 1)), 0);
+    hearing.push(setTimeout(() => { hearing = []; }, end * step + 1));
   }
 };
-A.hearStop = () => { hearing.forEach(clearTimeout); hearing = []; };
+/** @param {{t:number, n:number}} voice */
+function release({ t, n }) { try { M.noteOff(t, n); } catch (e) { /* no engine */ } }
+A.hearStop = () => {
+  hearing.forEach(clearTimeout); hearing = [];
+  sounding.forEach(release); sounding.clear();
+};
 // ======================================================================= AUDITION: the sound heard while it is edited
 // LOOP plays a short phrase on the shown track over and over, by the page's clock (the song not touched, the transport
 // not started), so a knob turned is heard at once: a NOTE held most of a bar (its attack and its release each time), an
@@ -173,23 +196,25 @@ A.hearStop = () => { hearing.forEach(clearTimeout); hearing = []; };
 // an effect being edited is heard on it. STOP, Escape, LOOP again, or leaving the page stops it, and every note it held.
 const AUD_KINDS = ['NOTE', 'ARP', 'PATTERN'];
 A.AUD_KINDS = AUD_KINDS;
-const AUD = { on: false, kind: 0, where: '', gen: 0, /** @type {ReturnType<typeof setTimeout>[]} */ timers: [], /** @type {[number, number][]} */ held: [] };
+const AUD = { on: false, kind: 0, where: '', gen: 0, timers: /** @type {ReturnType<typeof setTimeout>[]} */ ([]), held: /** @type {[number, number, number][]} */ ([]) };
 A.aud = AUD;
 /** the phrase a pass plays on track t: notes in steps (a drum track's n its pad), its length */
-const audPhrase = (/** @type {number} */ t) => {
+A.audPhrase = (t, kind = AUD.kind) => {
   const tr = M.song.tracks[t], drum = !!tr && tr.mode === 3, n0 = drum ? (U.pad | 0) : Math.max(24, Math.min(96, 60 + (U.oct | 0) * 12));
-  if (AUD.kind === 2 && tr && tr.patterns) { const p = tr.patterns[tr.cur || 0]; if (p && p.notes && p.notes.length) return { len: Math.max(1, p.len || 16), notes: p.notes.map(x => ({ s: x.s, n: drum ? ((x.n % 8) + 8) % 8 : x.n, l: x.l || 1, v: x.v || 100 })) }; }
-  if (AUD.kind === 1 || AUD.kind === 2) return { len: 16, notes: (drum ? [0, 2, 1, 2, 0, 2, 1, 3, 0, 2, 1, 2, 0, 4, 1, 5] : [0, 4, 7, 12, 16, 12, 7, 4, 0, 4, 7, 12, 16, 12, 7, 4]).map((d, s) => ({ s, n: drum ? d : n0 + d, l: 1, v: s % 4 ? 90 : 110 })) };
+  if (kind === 2 && tr && tr.patterns) { const p = tr.patterns[tr.cur || 0]; if (p && p.notes && p.notes.length) return { len: Math.max(1, p.len || 16), notes: p.notes.map(x => ({ s: Math.max(0, x.s + (x.o || 0) / 100), n: drum ? ((x.n % 8) + 8) % 8 : x.n, l: x.l || 1, v: x.v || 100 })) }; }
+  if (kind === 1 || kind === 2) return { len: 16, notes: (drum ? [0, 2, 1, 2, 0, 2, 1, 3, 0, 2, 1, 2, 0, 4, 1, 5] : [0, 4, 7, 12, 16, 12, 7, 4, 0, 4, 7, 12, 16, 12, 7, 4]).map((d, s) => ({ s, n: drum ? d : n0 + d, l: 1, v: s % 4 ? 90 : 110 })) };
   return { len: 16, notes: drum ? [0, 4, 8, 12].map(s => ({ s, n: n0, l: 1, v: 110 })) : [{ s: 0, n: n0, l: 12, v: 100 }] };
 };
 const audOff = () => { for (const [t, n] of AUD.held) try { M.noteOff(t, n); } catch (e) { /* no engine */ } AUD.held = []; };
 const audPass = (/** @type {number} */ gen) => {
   if (!AUD.on || gen !== AUD.gen || !M.song) return;
-  AUD.timers = []; const t = U.track, ph = audPhrase(t), step = 15000 / (M.song.bpm || 120);
+  audOff();
+  AUD.timers = []; const t = U.track, ph = A.audPhrase(t), step = 15000 / (M.song.bpm || 120);
   if (M.start) M.start();
   for (const x of ph.notes) {
-    AUD.timers.push(setTimeout(() => { if (gen !== AUD.gen) return; try { M.noteOn(t, x.n, x.v); AUD.held.push([t, x.n]); } catch (e) { /* no engine */ } }, x.s * step));
-    AUD.timers.push(setTimeout(() => { if (gen !== AUD.gen) return; try { M.noteOff(t, x.n); } catch (e) { /* no engine */ } const i = AUD.held.findIndex(h => h[0] === t && h[1] === x.n); if (i >= 0) AUD.held.splice(i, 1); }, (x.s + Math.max(0.5, x.l - 0.1)) * step));
+    if (x.s >= ph.len) continue;
+    AUD.timers.push(setTimeout(() => { if (gen !== AUD.gen) return; try { M.noteOn(t, x.n, x.v); AUD.held.push([t, x.n, x.s]); } catch (e) { /* no engine */ } }, x.s * step));
+    AUD.timers.push(setTimeout(() => { if (gen !== AUD.gen) return; try { M.noteOff(t, x.n); } catch (e) { /* no engine */ } const i = AUD.held.findIndex(h => h[0] === t && h[1] === x.n && h[2] === x.s); if (i >= 0) AUD.held.splice(i, 1); }, Math.min(ph.len, x.s + Math.max(0.01, x.l * 0.95)) * step));
   }
   AUD.timers.push(setTimeout(() => audPass(gen), ph.len * step));
 };
@@ -220,9 +245,15 @@ A.auditionWatch = () => {
   if (AUD.on || studio) A.auditionStop(studio);
 };
 C.defs('global', [
-  { id: 'aud.loop', args: { on: 'bool?' }, label: 'LOOP', icon: 'loop', on: () => AUD.on, gen: () => ({}),
+  { id: 'aud.loop', args: { on: 'bool?', kind: 'int?' }, label: 'LOOP', icon: 'loop', on: () => AUD.on, gen: () => ({}),
     tip: () => AUD.on ? 'Stop the loop' : 'Play ' + (['a held note', 'an arpeggio', 'the pattern'][AUD.kind]) + ' over and over while you edit',
-    run: (c, a) => { A.auditionLoop(a.on != null ? !!a.on : !AUD.on); Host.say(AUD.on ? 'LOOP: ' + AUD_KINDS[AUD.kind] + ' ON ' + c.tr.name : 'LOOP OFF'); } },
+    run: (c, a) => {
+      if (a.kind != null) {
+        if (playingNow()) C.exec('transport.stop', {});
+        AUD.kind = Math.max(0, Math.min(2, a.kind | 0));
+      }
+      A.auditionLoop(a.on != null ? !!a.on : !AUD.on);
+      Host.say(AUD.on ? 'LOOP: ' + AUD_KINDS[AUD.kind] + ' ON ' + c.tr.name : 'LOOP OFF'); } },
   { id: 'aud.kind', args: { value: 'int?' }, label: () => AUD_KINDS[AUD.kind], icon: 'steps', gen: (c, r) => ({ value: Math.floor(r() * 3) }),
     tip: 'What the loop plays: a held note, an arpeggio, or the pattern',
     run: (c, a) => { AUD.kind = a.value != null ? Math.max(0, Math.min(2, a.value | 0)) : (AUD.kind + 1) % 3; if (AUD.on) A.auditionLoop(true); } },
@@ -275,7 +306,16 @@ const zBusy = (/** @type {PointerEvent} */ e) => Z.lock && e.pointerType === 'to
 const second = (/** @type {PointerEvent} */ e) => e.isPrimary === false && e.pointerType !== 'mouse';
 // the engine's edits come in as ops: host automation, the pattern playing, recorded notes, slices to a kit
 /** @param {EngineOp[]} ops @param {string} [label] */
-M.onEngineOps = (ops, label) => Doc.fromEngine(/** @type {Op[]} */ (ops), label); // (the engine writes the kernel's ops)
+M.onEngineOps = (ops, label) => {
+  // Keep a pattern opened from Arrange under the pencil as the song moves past it.
+  const cell = U.roll.editCell;
+  if (cell && !cell.existing && !label) {
+    const { k, t, p } = cell;
+    if (U.page !== 'notes' || U.track !== t || M.song.tracks[t]?.cur !== p || E.sceneOf(M.song, k)?.pats[t] !== p) delete U.roll.editCell;
+    else ops = ops.filter(({ path }) => !(path.length === 3 && path[0] === 'tracks' && +path[1] === t && path[2] === 'cur'));
+  }
+  return ops.length > 0 && Doc.fromEngine(/** @type {Op[]} */ (ops), label);
+};
 M.onEngineSong = (song, label) => Doc.engineSong(song, label);
 M.onSongChanged = () => {};
 // Each step is written to the start-up log (ui/model.js, S88Boot) as it happens: the start-up screen shows it

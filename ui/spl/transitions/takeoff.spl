@@ -1,0 +1,8 @@
+# @icon rx:TAKEOFF
+# @about Start the tape, double the speed and throw the last beat into echo.
+# @pad 22 t3 rx:TAKEOFF
+section.transition k=here.section mode="TAKEOFF" steps=[
+  {op: "SPEEDUP", parts: 2},
+  {op: "DOUBLE", parts: 1},
+  {op: "ECHOOUT", parts: 1}
+]

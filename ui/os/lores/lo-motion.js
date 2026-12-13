@@ -10,9 +10,11 @@ const M = window.S88, K = window.S88K, V = window.S88V, C = window.S88C, LO = /*
 const A = window.S88App, MA = A.motion, MO = window.S88Motion, LIB = window.S88SolidLib;
 // ---- rows
 const blank = { label: '' };
-// (LO-RES draws an icon only from its own two-dot drawing, 24 px)
-const two = (/** @type {string} */ ic) => (window.S88G.iconSizes(ic).includes(24) ? ic : null);
-const btn = (/** @type {string} */ cmd, /** @type {any} */ args, /** @type {string} */ label, /** @type {any} */ o = null) => ({ btn: Object.assign({ cmd, args, label, icon: null }, o || {}) });
+const btn = (/** @type {string} */ cmd, /** @type {any} */ args, /** @type {string} */ label, /** @type {any} */ o = null) => {
+  const art = C.iconOf(cmd, args);
+  const icon = art && window.S88G.iconSizes(art).includes(24) ? art : null;
+  return { btn: Object.assign({ cmd, args, label, icon }, o || {}) };
+};
 const bar = (/** @type {string} */ cmd, /** @type {any} */ args, /** @type {string} */ label, /** @type {number} */ min, /** @type {number} */ max) => ({ h: LO.ROW, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
   const b = C.bind(cmd, args), set = (/** @type {number} */ v) => { if (v !== b.get()) C.exec(cmd, Object.assign({}, args, { value: v }), { merge: K.drag ? 'drag:' + K.drag.t0 : null }); };
   return LO.bar('lo.mo.' + cmd.replace('.', '-') + Object.values(args).map(v => '.' + v).join(''), x, y, w, h, /** @type {any} */ (Object.assign(b, { min, max, set })), label, 'amber'); } });
@@ -46,7 +48,7 @@ function layerRows(/** @type {number} */ w) {
 let madeAt = 0, made = 0;
 function libRows(/** @type {number} */ w) {
   const u = MA.ui(), items = /** @type {{ id: string, name: string, folder: string }[]} */ (MA.libItems()), per = Math.max(2, Math.floor((w - K.SB() - LO.GAP) / 92)), out = /** @type {any[]} */ ([]);
-  out.push({ row: [btn('solid.lib', { on: 0 }, 'CLOSE'), btn('solid.import', {}, 'IMPORT')] }, pick('solid.folder', {}, 'FOLDER'), { field: 'solid.find', args: {}, max: 16, upper: true },
+  out.push({ row: [btn('solid.import', {}, 'IMPORT', { icon: 'import' }), btn('solid.lib', { on: 0 }, '', { icon: 'windowClose', w: 30, tip: 'Close the library' })] }, pick('solid.folder', {}, 'FOLDER'), { field: 'solid.find', args: {}, max: 16, upper: true },
     { text: (u.q ? 'FOUND ' : '') + items.length + (items.length === 1 ? ' SOLID' : ' SOLIDS') + (u.q ? '' : ' IN ' + LIB.FOLDERS[u.folder | 0]), col: 'g5' });
   for (let k = 0; k < items.length; k += per) {
     const some = items.slice(k, k + per);
@@ -67,11 +69,35 @@ function libRows(/** @type {number} */ w) {
   }
   return out;
 }
+LO.opts['motion.scene'] = () => MA.sceneNames(M.song).map((label,k)=>{
+  const sc=MA.scene(M.song,k);
+  const icon=sc ? (sc.shapes.some((/** @type {MotionShape} */ sh)=>MO.isSolid(sh.kind))?'filmSolid':'filmMotion') : 'plus';
+  return {label,icon,hint:MA.sceneRoute(M.song,k)};
+});
 function rows(/** @type {boolean} */ solid, /** @type {number} */ w) {
-  const s = M.song, sc = MA.scene(s), sh = MA.shape(s), out = /** @type {any[]} */ ([{ row: (sc ? ['SCENE', 'SHAPE', 'CHANNEL'] : ['SCENE', 'CHANNEL']).map(key => btn('motion.tab', { key }, key)) }]);
+  const s = M.song, sc = MA.scene(s), sh = MA.shape(s);
+  const draft=A.sceneDraft();
+  if (draft) return [
+    {head:MA.sceneTitle(sc)},
+    {row:[btn('spl.picture',{scene:'apply'},'UPDATE',{tip:'Keep these settings'}),
+      btn('spl.picture',{scene:'cancel'},'CANCEL',{tip:'Leave the scene unchanged'})]},
+    ...LO.pictureRows(draft,true),
+    {draw:(/** @type {number} */ x,/** @type {number} */ y,/** @type {number} */ w,/** @type {number} */ h)=>
+      LO.bar('lo.mo.seek',x,y,w,h,{cmd:'spl.picture',args:{scene:'play'},min:0,max:MO.len(MA.scene(draft.song,draft.k)),step:1,
+        get:()=>Math.floor(draft.at),set:at=>C.exec('spl.picture',{scene:'play',at})},'STEP','select')}
+  ];
+  const tabs=sc ? ['SCENE','SHAPE','CHANNEL'] : ['SCENE','CHANNEL'];
+  const compact=w<tabs.length*54+20;
+  const out=/** @type {any[]} */ ([{row:tabs.map(key=>{
+    const icon=key==='SCENE'?'scene':key==='SHAPE'?'shShape':'pVid';
+    return btn('motion.tab',{key},compact?'':key,{icon:compact?icon:null});
+  })}]);
   if (MA.tabNow(s) === 'CHANNEL') return out.concat(layerRows(w));
-  out.push(pick('motion.scene', {}, 'SCENE'));
-  if (!sc) return out.concat([btn('motion.new', {}, 'NEW SCENE'), { text: solid ? 'SOLIDS ON A STAGE, TURNED BY KEYS' : 'SHAPES ON A STAGE, MOVED BY KEYS', col: 'g5' }]);
+  out.push(pick('motion.scene', {}, ''));
+  if (!sc) return out.concat([btn('motion.new', {}, 'NEW SCENE'), { text: 'TAP A LOOP TO TRY IT IN SCRIPT.', col: 'g5' }]);
+  if (sc.panel?.src) out.push(btn('spl.picture',{scene:'open'},'CONTROLS',
+    {icon:'pMix',tip:'Try the saved controls on the stage'}),btn('spl.open',{name:'pictures/current',preview:true},'SCRIPT',
+    {icon:'studyCode',tip:'Reopen this picture and its controls',click:()=>V.openPictureScript('pictures/current')}));
   if (solid && MA.ui().lib) return out.concat(libRows(w));
   if (solid) out.push({ head: 'ADD A SOLID' }, { row: [btn('solid.lib', { on: 1 }, 'LIBRARY'), btn('solid.import', {}, 'IMPORT')] }, btn('solid.add', { kind: 'CHART' }, 'A CHART'));
   else out.push({ head: 'ADD A SHAPE' }, ...rowsOf(MO.KINDS.map((/** @type {string} */ kind) => btn('motion.add', { kind }, kind)), Math.min(4, perRow(w, 60))));
@@ -79,11 +105,11 @@ function rows(/** @type {boolean} */ solid, /** @type {number} */ w) {
   out.push({ head: 'A DRAG ON THE STAGE' }, { row: MA.TOOLS.map((/** @type {string[]} */ t) => btn('motion.tool', { key: t[0] }, t[1])) });
   out.push({ head: 'THE TIMELINE: ' + MA.timeText(MA.at(s)) }, keysRow(sc, sh), bar('motion.at', {}, 'CURSOR', 0, MO.len(sc)));
   if (sh) {
-    out.push({ row: [btn('motion.keyGo', { d: -1 }, 'KEY', { icon: two('left') }), btn('motion.keyGo', { d: 1 }, 'KEY', { icon: two('right') })] }, { row: [btn('motion.key', {}, '+ KEY'), btn('motion.keyDel', {}, '- KEY')] });
+    out.push({ row: [btn('motion.keyGo', { d: -1 }, 'KEY'), btn('motion.keyGo', { d: 1 }, 'KEY')] }, { row: [btn('motion.key', {}, 'SET KEY'), btn('motion.keyDel', {}, 'DROP KEY')] });
     out.push(pick('motion.ease', {}, 'TWEEN'), btn('motion.wait', {}, 'WAIT FOR A NOTE'));
     if (solid && MO.isSolid(sh.kind)) out.push(btn('solid.spin', {}, 'SPIN OVER THE TIMELINE'));
     out.push({ head: MA.nameOf(sh) }, ...MA.propsOf(sh).map((/** @type {any} */ q) => control('motion.set', q)));
-    if (sh.kind === 'TEXT' || sh.kind === 'LETTER') out.push({ field: 'motion.text', args: {}, max: sh.kind === 'LETTER' ? 8 : 24, upper: true });
+    if (sh.kind === 'TEXT' || sh.kind === 'LETTER') out.push({ field: 'motion.text', args: {}, max: sh.kind === 'LETTER' ? 8 : 24, upper: sh.kind==='LETTER' });
     if (sh.kind === 'CHART') out.push({ field: 'solid.data', args: {}, max: 64, upper: true }, btn('solid.grow', {}, 'GROW, A PIECE AT A TIME'));
     out.push({ head: 'ITS POSE AT THE CURSOR' }, ...MA.poseOf(sh).map((/** @type {any} */ q) => control('motion.pose', q)));
   }
@@ -101,10 +127,12 @@ function rows(/** @type {boolean} */ solid, /** @type {number} */ w) {
 // b: the room under VID's title. On its side the stage on the left; held upright, across the top
 LO.motionView = (/** @type {{x: number, y: number, w: number, h: number}} */ b, /** @type {boolean} */ solid) => {
   const view = V.vidViews && V.vidViews.MOTION; if (!view) return;
-  const side = b.h < 260, cw = side ? Math.min(Math.round(b.h * MO.W / MO.H), b.w - 132) : b.w, ch = Math.round(cw * MO.H / MO.W);
+  // Four switches, three gaps and the scroll bar must fit beside the stage.
+  const minPanel = A.sceneDraft() ? 4*26+4*LO.GAP+K.SB()+2 : 132;
+  const side = b.h < 260, cw = side ? Math.min(Math.round(b.h * MO.W / MO.H), b.w - minPanel) : b.w, ch = Math.round(cw * MO.H / MO.W);
   view.canvas(b.x + 2, b.y + 2, cw - 4, ch - 4);
   const r = side ? { x: b.x + cw + 2, y: b.y, w: b.w - cw - 2, h: b.h } : { x: b.x, y: b.y + ch + 2, w: b.w, h: b.h - ch - 2 };
-  LO.form(solid ? 'lo.so' : 'lo.mo', r, rows(solid, r.w), { pair: false });
+  LO.form(A.sceneDraft() ? 'lo.mo.controls' : solid ? 'lo.so' : 'lo.mo', r, rows(solid, r.w), { pair: false });
 };
 // the commands each view covers, and what a finger does first for some: a scene, a shape, a solid
 LO.MOTION_COVERS = ['motion.*', 'vid.x', 'vid.y', 'vid.zoom', 'vid.eye', 'vid.rotX', 'vid.rotY', 'vid.rotZ'];

@@ -1291,6 +1291,27 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
     return true;
 }
 
+// Both the saved score and one-shot comparisons cross this boundary. Reject
+// incomplete moves before any part reaches the audio thread.
+TxProgram transitionFromJson(const Json& steps) {
+    if (!steps.isArray() || !steps.size() || steps.size() > 16) return {};
+    TxProgram program;
+    for (size_t i = 0; i < steps.size(); ++i) {
+        const auto& step = steps[i];
+        const auto op = step["op"].str("");
+        const int parts = step["parts"].integer(0);
+        if (parts < 1 || parts > 16 || step["parts"].num() != parts) return {};
+        if (steps.size() > 1 && (op == "SPLICER" || op == "AUTO")) return {};
+        for (const auto& entry : TX_OPS) if (op == entry.name) {
+            program.steps[program.count++] = {entry.code, uint8_t(parts)};
+            program.total += parts;
+            break;
+        }
+        if (program.count != int(i + 1)) return {};
+    }
+    return program;
+}
+
 Song songFromJson(const Json& j0) {
     Song s;
     // version 2 as 3; more than 8 tracks folded (section 22). A current song needs neither, and is read where it is:
@@ -1465,6 +1486,10 @@ Song songFromJson(const Json& j0) {
         }
         if (const Json& tj = se["transition"]; tj.isObject()) { // (the transition track: into the next section)
             x.tMode = tj["mode"].isNumber() ? std::clamp(tj["mode"].integer(0), 0, RM_COUNT - 1) : remixModeIndex(tj["mode"].str(""), -1);
+            if (tj["mode"].str("") == "SPL") {
+                x.transition = transitionFromJson(tj["steps"]);
+                if (x.transition.count) x.tMode = 0; // armed, with the section's own score
+            }
             x.tLen = tj["length"].isNumber() ? std::clamp(tj["length"].integer(2), 0, numRemixLen - 1) : remixIndex(REMIX_LENGTHS, numRemixLen, tj["length"].str(""), 2);
             x.tSlice = remixIndex(REMIX_SLICES, numRemixSlice, tj["slice"].str(""), 0);
             x.tEdit = tj["edit"].isNumber() ? std::clamp(tj["edit"].integer(0), 0, numRemixEdit - 1) : remixIndex(REMIX_EDITS, numRemixEdit, tj["edit"].str(""), 0);

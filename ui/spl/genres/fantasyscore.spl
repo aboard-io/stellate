@@ -1,4 +1,3 @@
-spl 2
 # FANTASYSCORE, of the CITY POP family: 92 BPM, straight, 4/4, in E DOR.
 # Run from an empty machine: node tools/genres.js fantasyscore
 use "genres"

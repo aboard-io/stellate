@@ -1,11 +1,12 @@
-spl 2
+# @study 110 Give a bass line a voice with slides, accents and a moving filter.
 # AN ACID TRACK, FROM ONE NOTE: a lesson (lesson acid at THE CONSOLE; docs/STELLATE88.md 54). One note on an acid bass, a
 # line from it, the ACID mangle playing round it, slides and accents, the filter opening on a lane, drums under it, and
 # three sections of a song. Each step works on what is there: the line is built from the learner's own first note, a
 # mangle, a lane or a beat already made is kept. Run whole: node tools/spl.js ui/spl/lessons/acid.spl
 use "lesson"
+use "music"
 use "songs"
-lesson("AN ACID TRACK, FROM ONE NOTE")
+lesson("THE TALKING BASS")
 
 # where a mangle of this kind is on track T's shown pattern, or -1
 def mangleat(t, kind)
@@ -29,21 +30,14 @@ track.select t=1
 track.rename t=1 value="ACID"
 preset.load for="patch" name="ACID BOX" t=1
 phrase.put t=1 bar=1 text="c2 ~ ~ ~"
-say "AN EMPTY SONG AT 126, AND ONE LOW C ON AN ACID BASS: ONE OSCILLATOR, ONE FILTER, ONE NOTE AT A TIME."
-say "ACID IS THIS SOUND MOVING. = d2 ~ ~ ~ STARTS FROM ANOTHER NOTE. THEN NEXT."
+say "Listen to the low C. Leave a little space after it and count four beats."
+say "Try = d2 ~ ~ ~ to start on D. Choose NEXT to build a line from your note."
 
 step("A LINE")
-let first = 36
-let low = 999
-for n in notesof(1)
-  if n.s < low
-    low = n.s
-    first = n.n
-  end
-end
+let first = firstpitch(notesof(1), 36)
 phrase.put t=1 bar=1 bars=1 style="intervals" text=notename(first) + " = +12 -12 +3 -3 +12 -5 -7 = +10 +2 -12 +3 +2 +2"
-say "SIXTEEN SHORT NOTES TO THE BAR, MOSTLY THE HOME NOTE, JUMPING AN OCTAVE AND TOUCHING THE SCALE. IT LOOPS."
-say "SHOW PUTS THE LINE IN THE FIELD: CHANGE A NOTE, OR PUT ~ FOR A REST, AND RUN IT."
+say "Listen for the jumps of an octave. Tap the pulse under the faster notes."
+say "Choose SHOW. Replace one note with ~ and listen for the gap."
 
 step("THE ACID MANGLE")
 track.select t=1
@@ -52,8 +46,8 @@ if mangleat(1, "ACID") < 0
 end
 mangle.param i=mangleat(1, "ACID") k="seed" value=7
 mangle.param i=mangleat(1, "ACID") k="density" value=40
-say "A MANGLE PLAYS WITH THE PATTERN AS IT GOES BY. ACID ADDS NOTES OF ITS OWN ROUND YOURS, IN THE SONG'S SCALE."
-say "ANOTHER SEED IS ANOTHER LINE: mangle.param i=0 k=\"seed\" value=12. YOUR NOTES ARE NOT CHANGED."
+say "Acid adds notes as you play. Type trace 1. Listen to ORIGINAL, then NEXT STAGE. Which gaps fill in?"
+say "Try mangle.param i=0 k=\"seed\" value=12. Which version would you keep?"
 
 step("SLIDE AND ACCENT")
 track.select t=1
@@ -62,8 +56,8 @@ if mangleat(1, "SLIDE") < 0
 end
 mangle.param i=mangleat(1, "SLIDE") k="slide" value=40
 mangle.param i=mangleat(1, "SLIDE") k="accent" value=35
-say "TWO THINGS MAKE AN ACID BASS TALK. A SLIDE GLIDES INTO A NOTE FROM THE ONE BEFORE; AN ACCENT HITS IT HARDER AND BRIGHTER."
-say "THE SLIDE MANGLE GIVES THEM TO SOME NOTES. BY HAND: step.slide s=2, step.accent s=0 (STEPS FROM 0)."
+say "A slide joins two pitches. An accent gives a note a brighter attack. Can you pick out each one?"
+say "Try step.slide s=2 on the third step or step.accent s=0 on the first."
 
 step("THE FILTER MOVING")
 track.select t=1
@@ -76,8 +70,9 @@ end
 if not moving
   lane("CUTOFF", ramp(song.tracks[1].patterns[here.pattern].len, 18, 112))
 end
-say "THE SOUND OF ACID IS THE FILTER OPENING. A LANE MOVES A CONTROL STEP BY STEP: HERE THE CUTOFF, CLOSED TO OPEN, EACH BAR."
-say "DRAW IT YOURSELF: lane.set j=0 s=4 v=120 (THE LANE, THE STEP, THE VALUE TO 127)."
+say "In Chicago, Phuture took an early tape of Acid Tracks to DJ Ron Hardy at the Music Box."
+say "The filter opens over one bar. Listen for high frequencies returning as the line repeats."
+say "Try lane.set j=0 s=4 v=120 to open it early on beat two."
 
 step("DRUMS UNDER IT")
 track.select t=0
@@ -85,8 +80,8 @@ if len(notesof(0)) == 0
   preset.load for="kit" name="BOOM" t=0
   beat("FOUR", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x.", O: "..............x."}, 104, 78, 122, 1)
 end
-say "A KICK ON EVERY BEAT, A CLAP ON TWO AND FOUR, A HAT BETWEEN THE KICKS. THE ACID SITS ON TOP."
-say "in track ACID GOES BACK TO THE LINE. YOU ARE ON THE DRUMS NOW."
+say "Clap on two and four. Can you keep that pulse while you follow the bass?"
+say "Type in track ACID to edit the bass again."
 
 step("A SONG")
 part(0, "ACID ALONE", 4, [-1, song.tracks[1].cur, -1, -1, -1, -1, -1, -1])
@@ -94,5 +89,5 @@ part(1, "ACID", 8, [song.tracks[0].cur, song.tracks[1].cur, -1, -1, -1, -1, -1, 
 again(2, 0, 2)
 track.select t=1
 play("song")
-say "THREE SECTIONS: THE ACID ALONE FOR FOUR BARS, EIGHT WITH THE DRUMS, TWO ALONE TO END. ONE NOTE HAS BECOME A SONG."
-say "lx 2 LOOPS A SECTION WHILE YOU WORK ON IT. section.bars k=1 bars=16 MAKES THE MIDDLE LONGER."
+say "Four bars of bass, eight with drums, then two more on its own. Listen for the drums dropping out."
+say "Try section.bars k=1 bars=16. When do you want the drums to stop?"

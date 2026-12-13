@@ -1,0 +1,516 @@
+# The grooves many genres share (THE LIBRARY's, spec 50), each named after the first genre that plays it: the changes
+# players know by name, drum patterns, and sets of three themes (bass, third chair, lead). A genre's script says
+# drums(drums_house()) or themes(themes_house()) where it plays one of these. use "grooves" (with "genres": a
+# pattern here may be said in its words, four(), backbeat(), spread(5, 16, 0))
+
+# ---- the changes: a bar a chord, numerals of the mode
+def cycle(name)
+  let all = {}
+  all["HOUSE"] = "II V I VI"
+  all["FOUR"] = "I V VI IV"
+  all["MINVAMP"] = "I I VI V"
+  all["ONE"] = "I I I I"
+  all["DISCO"] = "I IV III V"
+  all["TWOFIVE"] = "II V I I"
+  all["BOOM"] = "I I IV IV"
+  all["UP45"] = "IV IV V V"
+  all["FIFTIES"] = "I VI IV V"
+  all["ROCK"] = "I I VII VII IV IV I I"
+  all["PUNK"] = "I IV V V"
+  all["TWELVE"] = "I I I I IV IV I I V IV I V"
+  all["JAZZ"] = "I VI II V III VI II V"
+  all["BOSSA"] = "I II V I VI II V I"
+  all["REGGAE"] = "I I IV V"
+  all["AMBI"] = "I I IV IV VI VI V V"
+  all["RELMIN"] = "VI IV I V"
+  all["DESC"] = "I VII VI V"
+  all["SYNTH"] = "I VI III VII"
+  all["GOSPEL"] = "I IV I V"
+  all["PHRYG"] = "I I II I"
+  all["JIG"] = "I VII I V"
+  all["IV"] = "I I V V"
+  all["TANGO"] = "I V V I"
+  all["CLASSIC"] = "I IV V I I II V I"
+  if not has(all, name)
+    fail "NO CHANGES CALLED " + name
+  end
+  return {name: name, chords: all[name]}
+end
+
+# ---- the drum patterns (40), and who plays each
+# BIGROOM, EURODANCE
+def drums_bigroom()
+  return {K: four(), C: backbeat(), O: offbeats()}
+end
+
+# NU JAZZ, EURODISCO, HI-NRG
+def drums_nu_jazz()
+  return {K: four(), S: backbeat(), H: offbeats()}
+end
+
+# ELECTRO BODY, INDUS ROCK, INDUS METAL
+def drums_electro_body()
+  return {K: four(), S: backbeat(), H: sixteenths()}
+end
+
+# BLEEP TECHNO, HORROR SYNTH
+def drums_bleep_techno()
+  return {K: four(), H: offbeats()}
+end
+
+# GIRL GROUP, ART PUNK, EMO, DEADPAN GLAM, SOFT FOLK, TROT, ELECTROPOP, SCHLAGER, PSYCH POP, GOTHSYNTH,
+# NEW POP, MARABI, ENKA, ROCKABILLY, STADIUM PROG, SITCOM THEME, HONKY-TONK
+def drums_girl_group()
+  return {K: "x.......x.......", S: backbeat(), H: eighths()}
+end
+
+# PSYCH FUNK, SOPHISTI-POP
+def drums_psych_funk()
+  return {K: "x.....x.x.....x.", S: backbeat(), H: "x.xxx.xxx.xxx.xx"}
+end
+
+# BOOM BAP, HEAVY PROG, ART ROCK
+def drums_boom_bap()
+  return {K: "x.....x...x.....", S: backbeat(), H: eighths()}
+end
+
+# ROCK, BOOGIE ROCK
+def drums_rock()
+  return {K: "x.......x..x....", S: backbeat(), H: eighths()}
+end
+
+# COASTROCK, GOTHIC ROC 2
+def drums_coastrock()
+  return {K: "x.....x.x.......", S: backbeat(), H: eighths(), O: "..............x."}
+end
+
+# JANGLE POP, KHMERROCK, POWER POP, JAM BAND, BLUES ROCK, CAPE JAZZ, CCM, SHOEGAZE, TSABA-TSABA, BEAT GROUP,
+# SOFT ROCK, GARAGE, MUSIC-HALL, G-FUNK
+def drums_jangle_pop()
+  return {K: "x.....x.x.......", S: backbeat(), H: eighths()}
+end
+
+# PUNK, PROG METAL, COLD WAVE, GARAGE ROCK, LEEDS GOTH, SURF, SYNTHPOP, TECHNO-POP
+def drums_punk()
+  return {K: four(), S: backbeat(), H: eighths()}
+end
+
+# DEATH METAL, HARDCORE
+def drums_death_metal()
+  return {K: eighths(), S: offbeats(), H: sixteenths()}
+end
+
+# SPEED METAL, SKATE PUNK
+def drums_speed_metal()
+  return {K: four(), S: offbeats(), H: eighths()}
+end
+
+# POP-PUNK, HEARTLAND, STHN ROCK, ACID ROCK, SYMPH METAL, INDUS DANCE, CHASE THEME
+def drums_pop__punk()
+  return {K: "x.....x.x.....x.", S: backbeat(), H: eighths()}
+end
+
+# SKA PUNK, NORTENO
+def drums_ska_punk()
+  return {K: "x.......x.......", S: backbeat(), H: eighths(), R: offbeats()}
+end
+
+# BLUES, GOSPEL, CRIME JAZZ, SPY SCORE
+def drums_blues()
+  return {K: "x.....x.x.......", S: backbeat(), H: "x..xx..xx..xx..x"}
+end
+
+# SLUDGE METAL, POST-ROCK
+def drums_sludge_metal()
+  return {K: "x.........x.....", S: "........x.......", H: four()}
+end
+
+# FOLK ROCK, OUTLAW CTRY, LUK THUNG
+def drums_folk_rock()
+  return {K: "x.....x.x.......", S: backbeat(), H: eighths(), R: offbeats()}
+end
+
+# DOOM METAL, BLEAK PROG
+def drums_doom_metal()
+  return {K: "x.........x.....", S: backbeat(), H: four()}
+end
+
+# RAP ROCK, SYNTH PROG
+def drums_rap_rock()
+  return {K: "x.......x.....x.", S: backbeat(), H: four()}
+end
+
+# J JAZZ, COUNTRY
+def drums_j_jazz()
+  return {K: "x.......x.......", S: backbeat(), H: "x.xxx.xxx.xxx.xx"}
+end
+
+# REGGAE, DUB
+def drums_reggae()
+  return {K: "........x.......", R: "........x.......", H: offbeats()}
+end
+
+# VAPORWAVE, SPACE ROCK
+def drums_vaporwave()
+  return {K: "x.........x.....", S: "........x.......", H: backbeat()}
+end
+
+# DRAMASCORE, NUEVACANCION
+def drums_dramascore()
+  return {R: "x..x..x..x..x..."}
+end
+
+# CHIP, KRAUT, DREAM POP, LO-FI, CITY POP, TRIP HOP, GRUNGE, PROG ROCK, STUDIO PROG, NEWWAVE PROG, PSYCH
+def drums_chip()
+  return {K: "x.......x.x.....", S: backbeat(), H: eighths()}
+end
+
+# BOLERO, NHAC VANG
+def drums_bolero()
+  return {H: eighths(), R: "x.xx.x..x.xx.x.."}
+end
+
+# FILMI, AFGHAN POP
+def drums_filmi()
+  return {K: "x.....x.x.....x.", H: "..x..xx...x..xx.", R: "x.x.x..xx.x.x..x"}
+end
+
+# MTN CTRY, SPAGHETTI
+def drums_mtn_ctry()
+  return {K: "x.......x.......", S: backbeat(), H: four()}
+end
+
+# SYNTH SOUL, ANALOGUE
+def drums_synth_soul()
+  return {K: "x.......x.......", S: backbeat(), H: offbeats()}
+end
+
+# TANGO, GRAND OPERA
+def drums_tango()
+  return {K: four(), R: "x.......x.....x."}
+end
+
+# NEW WAVE, KWELA
+def drums_new_wave()
+  return {K: "x.......x.......", S: backbeat(), H: sixteenths()}
+end
+
+# SHIDAIQU, TRAD JAZZ
+def drums_shidaiqu()
+  return {K: "x.......x.......", S: backbeat(), H: "x..xx..xx..xx..x"}
+end
+
+# WEST SWING, OUTRUN, TERRITORY
+def drums_west_swing()
+  return {K: four(), S: backbeat(), H: "x.xxx.xxx.xxx.xx"}
+end
+
+# MANDOPOP, JAZZ FUSION
+def drums_mandopop()
+  return {K: "x.....x...x.....", S: backbeat(), H: "x.xxx.xxx.xxx.xx"}
+end
+
+# FANTASYSCORE, HORRORSCORE
+def drums_fantasyscore()
+  return {T: "x.......x......."}
+end
+
+# BALLAD, BULGARIAN
+def drums_ballad()
+  return {K: "x.......x.......", R: backbeat()}
+end
+
+# BREAKBEAT, BIG BEAT
+def drums_breakbeat()
+  return {K: "x.......xx......", S: "....x.......x..x", H: eighths()}
+end
+
+# KLEZMER, BALLET
+def drums_klezmer()
+  return {K: "x.......x.......", R: four()}
+end
+
+# FIRQA, TARAB
+def drums_firqa()
+  return {K: "x.....x.x.......", H: backbeat(), R: "x.xxx.xxx.xxx.xx"}
+end
+
+# KUNQU, SIZHU
+def drums_kunqu()
+  return {H: backbeat(), R: "x.......x......."}
+end
+
+# ---- the themes (49 sets: the bass's, the third chair's, the lead's), and who plays each
+# HOUSE, BIGROOM, MELODIC, MADCHESTER, ALT DANCE, KWAITO, COUPE-DECALE, FOOTWORK, GQOM, BAGGY, NU JAZZ,
+# TROMSO
+def themes_house()
+  return ["..1-..1-..1-..1-", "..5...5...5..5..", "..1-..2-..1-..5-"]
+end
+
+# TECHNO, ELECTRO BODY, BLEEP TECHNO, INDUS, HARDCORERAVE
+def themes_techno()
+  return ["1.16.11.1.14.1.6", "1.3.4.6.4.3.1.3.", "....5-------4---"]
+end
+
+# DISCO, NTHN SOUL, DANCE-POP, DANCE-ROCK, AL JEEL, ITALO DISCO, GIRL GROUP, BOOGIE
+def themes_disco()
+  return ["1.8.1.8.1.8.1.8.", "....5-......5-..", ".......5-4--3---"]
+end
+
+# FUNK, PSYCH SOUL 2, CONSCIOUS, ALT HIP-HOP, JAZZ RAP, PROG SOUL, RETROFUNKPOP, BLUE-EYED, SONGWRITER,
+# EURODISCO, AMENBREAK, BLOCKPARTY, PSYCH FUNK, NEW ORLEANS, DEEP FUNK, JAZZ-FUNK, GO-GO, ACID JAZZ,
+# FUNK ROCK
+def themes_funk()
+  return ["1.17..8.1.15.8..", "..5...5...5...5.", "1-.3.1..5-4-3..."]
+end
+
+# BOOM BAP, CRUNK, INSTR HIP, STHN HIP-HOP
+def themes_boom_bap()
+  return ["1-----1---1-..5.", "3---------5-----", "..1-.3--..2-1---"]
+end
+
+# ROCK, SOPHISTI-POP, COASTROCK, INDUS ROCK, GOTHIC ROC 2, JANGLE POP, DANGDUT, KHMERROCK, ANADOLUROCK,
+# ARENA FUNK, WORLDBEAT, POWER POP
+def themes_rock()
+  return ["1.1.1.1.1.1.4.1.", "1--.1--.1-.1-.1.", "1..1.2--4--3-2--"]
+end
+
+# PUNK, DEATH METAL, ART PUNK, EMO, SCREAMO, INDUS METAL, GREBO, POST-PUNK, NWOBHM, THRASH METAL, SPEED METAL,
+# PROG METAL, POWER METAL, METALCORE, HARDCORE, DEATHROCK, COLD WAVE, POP-PUNK, NU METAL, BLACK METAL,
+# SKA PUNK, SKATE PUNK
+def themes_punk()
+  return ["1.1.1.1.1.1.1.1.", "1-1-1-1-1-1-1-1-", "3-3-3-2-1---1-2-"]
+end
+
+# BLUES, SLUDGE METAL, HAMBONE, ROCK & ROLL, JAM BAND, PROG FOLK, FOLK ROCK, COUNTRY ROCK, HEARTLAND,
+# STHN ROCK, ROOTS ROCK, HEAVY PROG, ROCK ESPANOL, ZYDECO, BLUES ROCK, BOOGIE ROCK, ACID ROCK, GLAM ROCK,
+# GOTHIC ROCK, GARAGE ROCK, PSYCH ROCK, ENGLISHPSYCH, PROTO-PUNK, DEADPAN GLAM, HEAVY METAL, OUTLAW CTRY,
+# SLOWCORE, ART POP, DOOM METAL, BATCAVE GOTH, LEEDS GOTH, GOTHIC METAL, SYMPH METAL, BRITPOP, POST-BRITPOP,
+# GLAM METAL, COLLEGE ROCK, RAP ROCK, WORSHIP
+def themes_blues()
+  return ["1..1.5..6..6.5..", "...5-.....5-....", "5-----------4321"]
+end
+
+# JAZZ, ETHIO-JAZZ, BALKAN BRASS, MODAL JAZZ, LATIN JAZZ, CAPE JAZZ, INDO JAZZ, J JAZZ
+def themes_jazz()
+  return ["1---3---5---7---", "3-----5-........", "5..43---4..32---"]
+end
+
+# AMBIENT, VAPORWAVE, NEOCLASSICAL, DRONE, POST-ROCK, MINIMAL, SPACE ROCK, YAYUE, GAGAKU, ZODIAK, ART ROCK,
+# DUNGEONSYNTH, NORDIC SCORE, DRAMASCORE, TAPEMUSIC
+def themes_ambient()
+  return ["1---------------", "1---------------", "3-------2---5---"]
+end
+
+# CHIP, NEWS FANFARE, NEWS THEME
+def themes_chip()
+  return ["1.8.1.8.1.8.1.8.", "1.3.5.8.5.3.1.3.", "1-3-5-8---7-5---"]
+end
+
+# COUNTRY, SKIFFLE, FOLKDUO, WORLD FOLK, ALT COUNTRY, SOFT FOLK, SON CUBANO, BOLERO, MAMBO, CHORO, MENTO,
+# NUEVACANCION, PALM-WINE, TROT, LUK THUNG, NHAC VANG, FILMI, QAWWALI, AFGHAN POP, CATALAN, TAPPA, THUMRI,
+# KRITI, VARNAM, CARNATIC, LUNDU, HABANERA, DANZON, MAXIXE, NASHVILLE, MTN CTRY, DESCARGA, CUBAN RUMBA,
+# NEOTRAD CTRY, INDIE FOLK
+def themes_country()
+  return ["1---5---1---5---", "....5-......5-..", "1-2-3---3-2-1---"]
+end
+
+# SYNTHPOP, SYNTH SOUL, GOSPEL POP, COUNTRY POP, FM SOUL, INDUS DANCE, SYNTHDUO, FM POP, RAI, MINNEAPOLIS,
+# ELECTRO-INDU, ELECTROPOP, HI-NRG, COPSHOWSYNTH, CHASE THEME, TEEN POP, CCM, INDIETRONICA
+def themes_synthpop()
+  return ["1.1.8.1.1.1.8.1.", "3-------5-------", "5-4-3-----2-1---"]
+end
+
+# GOSPEL, PSYCH SOUL, NEW JACK 2, HIP-HOP SOUL, DETROIT SOUL, R&B, POWER BALLAD, BOY BAND, ALT R&B,
+# YACHT SOUL, PIANO, PHILLYSOUL, QUIET STORM, R&B 2, RETRO-SOUL
+def themes_gospel()
+  return ["1--3--5-6--5--3-", "5---.3--5---.3--", "1-----2-3-----2-"]
+end
+
+# TRAP, MAHRAGANAT
+def themes_trap()
+  return ["1---------1--a--", "5.3.1.3.5.3.1.3.", "....5-4-3---1---"]
+end
+
+# AFROBEAT, AVANT-FUNK, AFROBEATS, CONGORUMBA, MANDE GUITAR, SOUKOUS, BENGA, MAKOSSA
+def themes_afrobeat()
+  return ["1..1..5.7..5.1..", "..3.3...3.3...3.", "1-1-..5-4-3-1---"]
+end
+
+# DUB, VIENNA, DOWNTEMPO
+def themes_dub()
+  return ["1-----3-5---4-3-", "..3...3...3...3.", "5-------4---3---"]
+end
+
+# KRAUT, MOTORIK
+def themes_kraut()
+  return ["1.1.1.1.1.1.1.1.", "1.1.1.1.1.1.1.1.", "5-------6-------"]
+end
+
+# DREAM POP, SHOEGAZE, AMBIENT POP, BALEARIC
+def themes_dream_pop()
+  return ["1-------5---1---", "1---------------", "3-------2---1---"]
+end
+
+# WALTZ, BAL-MUSETTE
+def themes_waltz()
+  return ["1---........", "....5---5---", "5-----4-3---"]
+end
+
+# SKA, ROCKSTEADY
+def themes_ska()
+  return ["1.3.5.6.8.6.5.3.", "..5...5...5...5.", "5-5-6-5---3-1---"]
+end
+
+# CUMBIA, VALLENATO
+def themes_cumbia()
+  return ["1...5.1.1...5.1.", "..3...3...3...3.", "3-21-3-5---4-3--"]
+end
+
+# TANGO, PAVANE, GRAND OPERA, CONTRADANZA, ISKELMA
+def themes_tango()
+  return ["1...1...1...5.4.", "3...3...3...3.3.", "5---6-5-4---3---"]
+end
+
+# POLKA, CORRIDOS, NORTENO, BANDA, PIZZICA, SCHLAGER
+def themes_polka()
+  return ["1...5...1...5...", "....5-......5-..", "1-3-5-8-7-5-3---"]
+end
+
+# HIGHLIFE, HIPLIFE
+def themes_highlife()
+  return ["1..1..5.1..1..5.", "1.3.5.3.8.5.3.5.", "3-5-6-5-3---1---"]
+end
+
+# SWING, KWELA, SHIDAIQU, HOT SWING, SWEET BAND, JUMP BLUES, WEST SWING, TSABA-TSABA, CRIME JAZZ
+def themes_swing()
+  return ["1---3---5---6---", "3--..3....3--...", "5-6-5-3-1---2-3-"]
+end
+
+# SAMBA, KIZOMBA
+def themes_samba()
+  return ["1-..5-..1-..5-..", "..3..3.3..3..3.3", "5-3-5-6-5---3---"]
+end
+
+# REGGAETON, PUNJABI POP, SOUNDSYSTEM
+def themes_reggaeton()
+  return ["1-..1-..6-..4-..", "..3..3....3..3..", "5-5-4-3---1-3---"]
+end
+
+# CITY POP, BEAT GROUP, DUSSELDORF, MERSEYBEAT, PSYCH POP, ROBOT POP, ORCHPSYCH, CHAMBER POP, ANALOGUE,
+# GOTHSYNTH, TROPICALIA, CANTOPOP, MANDOPOP, MANILA SOUND, BAROQUE POP, TECHNO-POP, OUTRUN, RETRO HORROR,
+# SOFT ROCK, NEW POP, J-POP, VERSAILLES, GOLDEN AGE, SUSPENSE, SPAGHETTI, SPY SCORE, HORROR SYNTH, SPACEOPERA,
+# EPICHYBRID, TRAILER, FANTASYSCORE, WEST FILM
+def themes_city_pop()
+  return ["1.8..1.8.1.6.5..", "..5-..5-..5-..5-", "3-5-6-5-3-2-1---"]
+end
+
+# BALLAD, BULGARIAN, SEA SHANTY, APPALACHIAN, NORDIC FOLK, NURSERY
+def themes_ballad()
+  return ["1-------5-------", "1.3.5.8.5.3.1.3.", "3---2-1-2---5---"]
+end
+
+# GARAGE, DUBSTEP
+def themes_garage()
+  return ["1.1.1.1.4.4.5.5.", "1--.1--.4-.4-5-.", "5-5-4-3-1---3---"]
+end
+
+# CHORALE, FUGUE, GREGORIAN, COUNTERPOINT, ORGANUM, TROUBADOUR, ORATORIO, REQUIEM, ZEMA, TAQSIM, GUQIN,
+# DHRUPAD, BADA KHYAL, OTTOMAN, STICHERON, SEQUENCE, WINCHESTER, ANTIPHON, SACRED CONC, FIELD HOLLER,
+# OXYRHYNCHUS, CONTENANCE, GEORGIAN, SEANNOS, DASTGAH, KHYAL, DOINA, CHAZZANUT
+def themes_chorale()
+  return ["1---5---6---4---", "3---3---3---3---", "5---4---3---2---"]
+end
+
+# BLUEGRASS, GYPSY JAZZ
+def themes_bluegrass()
+  return ["1...5...1...5...", "..3...3...3...3.", "1.3.5.3.8.5.3.1."]
+end
+
+# MARIACHI, NATIONALISM
+def themes_mariachi()
+  return ["1-----5-----", "....3-..3-..", "5-5-6-5-3-1-"]
+end
+
+# TRIP HOP, NOIR-HOP, WHISPER RAP, CHILL-OUT, TORCH BREAKS, BRISTOLSOUND
+def themes_trip_hop()
+  return ["1-------6---4---", "3---------------", "5---4-3-----2---"]
+end
+
+# SALSA, LATIN POP
+def themes_salsa()
+  return ["...1..5....1..5.", "1.3.5.3.1.3.5.3.", "5-.5-.3-5-6-5---"]
+end
+
+# RAGTIME, CROONER, CHRISTMAS, PARLOUR, MARABI, ENKA, TIN PAN, SERIAL, PIPA, OPERA SERIA, MODINHA, NEWORLEANS,
+# BOOGIEWOOGIE, BERLINSCHOOL, MUSIC HALL, TERRITORY, COLOGNE, HOHLEFELS, JIAHU, URLYRE, HURRIAN CULT,
+# DELPHIC, CARMEN, TRAD JAZZ
+def themes_ragtime()
+  return ["1...5...1...5...", "..5...5...5...5.", "5.6.5.3-.5.3.1.."]
+end
+
+# BIG BEAT, ELECTRO, FUNK CARIOCA, MIAMI BASS
+def themes_big_beat()
+  return ["1..1..1.1..1..4.", "1--.1--.1-.1-...", "5---------3-----"]
+end
+
+# MERENGUE, FORRO, MBAQANGA, BHANGRA
+def themes_merengue()
+  return ["1...5...1...5...", "1.3.5.3.1.3.5.3.", "5-6-5-3-1-2-3---"]
+end
+
+# BACHATA, CALYPSO
+def themes_bachata()
+  return ["1-..5-..1-..5-..", "1.3.5.3.8.5.3.5.", "5-4-3---2-1-----"]
+end
+
+# GRUNGE, MUSIC-HALL, POST-GRUNGE
+def themes_grunge()
+  return ["1.1.1.1.6.6.4.4.", "1--.1--.6-.6-4-.", "5---4---3---1---"]
+end
+
+# PROG ROCK, STUDIO PROG, BLEAK PROG, ROCK OPERA, SUITE PROG, NEWWAVE PROG, SYNTH PROG, MODERN PROG
+def themes_prog_rock()
+  return ["1.5.8.5.1.5.8.5.", "3-------4-------", "5---6-5-3---2-1-"]
+end
+
+# YACHT ROCK, AOR, JAZZ FUSION, STADIUM PROG, IRANIAN POP, SITCOM THEME, SITCOM STING, HORRORSCORE,
+# SMOOTH JAZZ
+def themes_yacht_rock()
+  return ["1.8..1.8.1.6.5..", "3---5---3---4---", "3-5-6-5-3-2-1---"]
+end
+
+# NEW JACK, NEWJACKBAND
+def themes_new_jack()
+  return ["1..1..6.1..4.5..", ".3..3.3..3.3....", "5-.5-.4-3---1---"]
+end
+
+# G-FUNK, CHOPPED, WITCH HOUSE
+def themes_g__funk()
+  return ["1-..1-.5.8-..6..", "3---------5-----", "8-------7---5---"]
+end
+
+# KLEZMER, BALLET, HUAYNO, CAJUN
+def themes_klezmer()
+  return ["1...5...1...5...", "....3-......3-..", "5-4-3-2-1-7-1---"]
+end
+
+# FADO, CONTINUO, CONCERTO, CLASSICAL, SYMPHONY, STRING QT, PIANO SONATA, NOCTURNE, ETUDE, CHARACTER,
+# CONCERT, ROMANTIC, VARIATIONS, SYMPH POEM, MUSIKDRAMA, VERISMO, IMPRESSIONIS, BARCAROLLE, KRONCONG,
+# REBETIKO, BEL CANTO, ANDALUSI, LIED, DELTA BLUES, ABBASID, OPERETTA, FURNITURE, SHOW TUNE, HONKY-TONK,
+# OLD-TIME, CHANSON, PHOTOPLAY, ZAJAL, QIYAN COURT, HARDINGFELE, TASNIF, SCOTSFIDDLE
+def themes_fado()
+  return ["1---5---1---5---", "1.3.5.3.1.3.5.3.", "5---4-3-2---1---"]
+end
+
+# GAMELAN, ESTAMPIE, SHAABI, ARABESQUE, IRISH TRAD, FIRQA, NUBA, KUNQU, HUI OPERA, QINQIANG, SIZHU,
+# BEIRUT TARAB, NORDIC JAZZ, LAUTARI 2, TARAB, PEKING OPERA, MUWASHSHAH, LAUTARI
+def themes_gamelan()
+  return ["1-------5-------", "1.2.3.5.6.5.3.2.", "5.3.2.1.2.3.5.6."]
+end
+
+# BARBERSHOP, POLYCHORAL, HYMN, ARS NOVA, MBUBE, SACRED HARP, ISORHYTHM, SPIRITUALS, FRANCO-FLEMI, SECONDA PRAT,
+# SKOLION, PYGMY, JUBILEE QT
+def themes_barbershop()
+  return ["1---5---1---5---", "3-------3-------", "5-5-6-5-3---1---"]
+end

@@ -1,0 +1,36 @@
+# @title Matrix squares
+# @about Each tile opens from its own centre. Change columns to 8 for five rows of eight squares.
+
+design.tool value=4
+design.pixel name="MATRIX SQUARES" wipe=true nodes=[
+  ["columns", "NUMBER", 10, 20, {"v": 4}],  # @variants 4 8 16
+  ["x", "X", 10, 114],
+  ["y", "Y", 10, 208],
+  ["w", "WIDTH", 10, 302],
+  ["h", "HEIGHT", 10, 396],
+  ["ratio", "MULT", 109, 20, {"a": "columns", "b": 5}],
+  ["rounded", "ADD", 208, 20, {"a": "ratio", "b": 7}],
+  ["rows", "DIV", 307, 20, {"a": "rounded", "b": 8}],
+  ["width", "DIV", 109, 114, {"a": "w", "b": "columns"}],
+  ["height", "DIV", 406, 20, {"a": "h", "b": "rows"}],
+  ["xtile", "MOD", 208, 114, {"a": "x", "b": "width"}],
+  ["xhalf", "DIV", 208, 208, {"a": "width", "b": 2}],
+  ["xlocal", "SUB", 307, 114, {"a": "xtile", "b": "xhalf"}],
+  ["xscale", "MULT", 406, 114, {"a": "xlocal", "b": 64}],
+  ["dx", "DIV", 505, 20, {"a": "xscale", "b": "width"}],
+  ["ytile", "MOD", 505, 114, {"a": "y", "b": "height"}],
+  ["yhalf", "DIV", 505, 208, {"a": "height", "b": 2}],
+  ["ylocal", "SUB", 604, 20, {"a": "ytile", "b": "yhalf"}],
+  ["yscale", "MULT", 703, 20, {"a": "ylocal", "b": 64}],
+  ["dy", "DIV", 802, 20, {"a": "yscale", "b": "width"}],
+  ["u", "ABS", 604, 114, {"a": "dx"}],
+  ["v", "ABS", 901, 20, {"a": "dy"}],
+  ["edge", "MAX", 1000, 20, {"a": "u", "b": "v"}],
+  ["fit", "FIT", 1099, 20, {"a": "edge"}],
+  ["out", "OUT", 1198, 20, {"v": "fit"}]
+]
+vid.sel ch=0
+design.use
+
+# @family MATRIX
+# @tiles SQUARES 4X3 | SQUARES 8X5 | SQUARES 16X10

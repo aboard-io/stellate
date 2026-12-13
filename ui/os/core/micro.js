@@ -10,38 +10,101 @@
   // use it). In the engine's order (src/stellate88/Micro.cpp OPS). The last block, FFT to CONV (version 3, 49.6): the frame
   // instructions (micro-frame.js), kind F a spectrum F0..F7, priced there by its size (CONV by its impulse's length).
   const OPS = /*OPS*/[
-    ["NOP", "-", "-", "-", 0, 1, 0],
-    ["KSET", "W", "-", "-", 1, 1, 1], ["KMOV", "W", "K", "-", 1, 1, 0], ["KADD", "W", "K", "K", 1, 1, 0], ["KSUB", "W", "K", "K", 1, 1, 0],
-    ["KMUL", "W", "K", "K", 1, 1, 0], ["KDIV", "W", "K", "K", 1, 1, 0], ["KMIN", "W", "K", "K", 1, 1, 0], ["KMAX", "W", "K", "K", 1, 1, 0],
-    ["KADDI", "W", "K", "-", 1, 1, 1], ["KMULI", "W", "K", "-", 1, 1, 1], ["KPOW", "W", "K", "K", 1, 1, 0], ["KSIN", "W", "K", "-", 1, 1, 0],
-    ["KFLOOR", "W", "K", "-", 1, 1, 0], ["KIFNEG", "W", "K", "-", 1, 1, 0], ["KLEN", "W", "L", "-", 1, 1, 0], ["KLAST", "W", "B", "-", 1, 1, 0],
-    ["QLP", "Q", "K", "-", 1, 1, 1], ["QHP", "Q", "K", "-", 1, 1, 1], ["QAP", "Q", "K", "-", 1, 1, 1],
-    ["BSET", "B", "-", "-", 2, 0, 1], ["BK", "B", "K", "-", 2, 0, 0], ["BMOV", "B", "B", "-", 2, 0, 0], ["BADD", "B", "B", "B", 2, 0, 0],
-    ["BSUB", "B", "B", "B", 2, 0, 0], ["BMUL", "B", "B", "B", 2, 0, 0], ["BADDK", "B", "B", "K", 2, 0, 0], ["BMULK", "B", "B", "K", 2, 0, 0],
-    ["BADDI", "B", "B", "-", 2, 0, 1], ["BMULI", "B", "B", "-", 2, 0, 1], ["BMIN", "B", "B", "B", 2, 0, 0], ["BMAX", "B", "B", "B", 2, 0, 0],
-    ["BCLIP", "B", "B", "-", 2, 0, 1], ["BABS", "B", "B", "-", 2, 0, 0], ["BTANH", "B", "B", "-", 8, 0, 0], ["BSAT", "B", "B", "-", 6, 0, 0],
-    ["BSIN", "B", "B", "-", 12, 0, 0], ["BPHASE", "B", "W", "K", 4, 0, 0], ["BGLIDE", "B", "W", "K", 4, 0, 1], ["BNOISE", "B", "W", "-", 4, 0, 0],
-    ["BLAG", "B", "B", "W", 4, 0, 1], ["BQ", "B", "B", "Q", 10, 0, 1], ["DTAP", "B", "B", "L", 10, 0, 0], ["DWRITE", "L", "B", "-", 2, 0, 0],
-    ["NATIVE", "B", "B", "K", 0, 0, 1],
-    ["BVCO", "B", "B", "W", 20, 0, 1, 5, 65535], ["BLADDER", "B", "B", "W", 96, 0, 1, 6, 255], ["BFOLD", "B", "B", "W", 12, 0, 1, 2, 15],
-    ["BLPG", "B", "B", "W", 36, 0, 1, 7, 47], ["BFUNC", "B", "B", "W", 8, 0, 1, 6, 2], ["BSH", "B", "B", "W", 6, 0, 1, 2, 15],
-    ["BSLEW", "B", "B", "W", 6, 0, 0, 3, 0], ["BQUANT", "B", "B", "-", 8, 0, 1, 0, 49151], ["BAND", "B", "B", "B", 2, 0, 0, 0, 0],
-    ["BOR", "B", "B", "B", 2, 0, 0, 0, 0], ["BGT", "B", "B", "B", 2, 0, 0, 0, 0], ["BDRIFT", "B", "-", "W", 8, 0, 0, 6, 0],
-    ["KNOTE", "W", "-", "-", 1, 1, 1, 0, 2, 2],
-    ["DLOOP", "B", "B", "W", 12, 0, 1, 3, 511, 2], ["BCOMB", "B", "B", "W", 18, 0, 1, 3, 767, 2], ["BSVF", "B", "B", "W", 20, 0, 1, 3, 3327, 2],
-    ["BDIODE", "B", "B", "W", 64, 0, 1, 7, 255, 2], ["BUP", "B", "B", "W", 12, 0, 1, 12, 4, 2], ["BDOWN", "B", "B", "W", 12, 0, 1, 13, 4, 2],
-    ["TREAD", "B", "B", "B", 14, 0, 1, 0, 35, 2],
-    ["BDIV", "B", "B", "B", 4, 0, 0, 0, 0, 2], ["BFLOOR", "B", "B", "-", 2, 0, 0, 0, 0, 2], ["BROUND", "B", "B", "-", 2, 0, 0, 0, 0, 2], ["BSEL", "B", "B", "B", 2, 0, 1, 0, 15, 2],
-    ["BFN", "B", "B", "-", 12, 0, 1, 0, 7, 2], ["KFN", "W", "K", "-", 1, 1, 1, 0, 7, 2], ["BENV", "B", "B", "W", 4, 0, 1, 3, 1, 2],
-    ["QBP", "Q", "K", "-", 1, 1, 1, 0, 0, 2],
-    ["BSIDE", "B", "-", "-", 2, 0, 1, 0, 1, 2], ["BCLOCK", "B", "-", "W", 4, 0, 1, 4, 1, 2],
-    ["VBANK", "V", "B", "K", 10, 0, 1, 3, 127, 2], ["VENV", "V", "V", "K", 3, 0, 0, 2, 0, 2], ["VMUL", "V", "V", "V", 2, 0, 0, 0, 0, 2], ["VROT", "V", "V", "K", 1, 0, 0, 0, 0, 2],
-    ["VMIX", "B", "V", "K", 1, 0, 1, 0, 1, 2], ["VLANE", "B", "V", "-", 2, 0, 1, 0, 31, 2],
-    ["FFT", "F", "B", "-", 0, 0, 0, 0, 0, 3], ["IFFT", "B", "F", "-", 0, 0, 0, 0, 0, 3], ["FBAND", "F", "F", "K", 0, 0, 0, 4, 0, 3],
-    ["FCURVE", "F", "F", "B", 0, 0, 0, 0, 0, 3], ["FFREEZE", "F", "F", "K", 0, 0, 0, 0, 0, 3], ["FBLUR", "F", "F", "K", 0, 0, 0, 0, 0, 3],
-    ["FSHIFT", "F", "F", "K", 0, 0, 0, 0, 0, 3], ["FMORPH", "F", "F", "K", 0, 0, 1, 2, 7, 3], ["FKEEP", "F", "F", "K", 0, 0, 0, 0, 0, 3],
-    ["FROBOT", "F", "F", "-", 0, 0, 1, 0, 1, 3], ["FVOCODE", "F", "F", "K", 0, 0, 1, 0, 7, 3], ["CONV", "B", "B", "-", 0, 0, 1, 0, 1, 3],
-    ["SAMPLE", "-", "-", "-", 4, 0, 0, 0, 0, 4], ["END", "-", "-", "-", 0, 0, 0, 0, 0, 4]
+    ["NOP","-","-","-",0,1,0],
+    ["KSET","W","-","-",1,1,1],
+    ["KMOV","W","K","-",1,1,0],
+    ["KADD","W","K","K",1,1,0],
+    ["KSUB","W","K","K",1,1,0],
+    ["KMUL","W","K","K",1,1,0],
+    ["KDIV","W","K","K",1,1,0],
+    ["KMIN","W","K","K",1,1,0],
+    ["KMAX","W","K","K",1,1,0],
+    ["KADDI","W","K","-",1,1,1],
+    ["KMULI","W","K","-",1,1,1],
+    ["KPOW","W","K","K",1,1,0],
+    ["KSIN","W","K","-",1,1,0],
+    ["KFLOOR","W","K","-",1,1,0],
+    ["KIFNEG","W","K","-",1,1,0],
+    ["KLEN","W","L","-",1,1,0],
+    ["KLAST","W","B","-",1,1,0],
+    ["QLP","Q","K","-",1,1,1],
+    ["QHP","Q","K","-",1,1,1],
+    ["QAP","Q","K","-",1,1,1],
+    ["BSET","B","-","-",2,0,1],
+    ["BK","B","K","-",2,0,0],
+    ["BMOV","B","B","-",2,0,0],
+    ["BADD","B","B","B",2,0,0],
+    ["BSUB","B","B","B",2,0,0],
+    ["BMUL","B","B","B",2,0,0],
+    ["BADDK","B","B","K",2,0,0],
+    ["BMULK","B","B","K",2,0,0],
+    ["BADDI","B","B","-",2,0,1],
+    ["BMULI","B","B","-",2,0,1],
+    ["BMIN","B","B","B",2,0,0],
+    ["BMAX","B","B","B",2,0,0],
+    ["BCLIP","B","B","-",2,0,1],
+    ["BABS","B","B","-",2,0,0],
+    ["BTANH","B","B","-",8,0,0],
+    ["BSAT","B","B","-",6,0,0],
+    ["BSIN","B","B","-",12,0,0],
+    ["BPHASE","B","W","K",4,0,0],
+    ["BGLIDE","B","W","K",4,0,1],
+    ["BNOISE","B","W","-",4,0,0],
+    ["BLAG","B","B","W",4,0,1],
+    ["BQ","B","B","Q",10,0,1],
+    ["DTAP","B","B","L",10,0,0],
+    ["DWRITE","L","B","-",2,0,0],
+    ["NATIVE","B","B","K",0,0,1],
+    ["BVCO","B","B","W",20,0,1,5,65535],
+    ["BLADDER","B","B","W",96,0,1,6,255],
+    ["BFOLD","B","B","W",12,0,1,2,15],
+    ["BLPG","B","B","W",36,0,1,7,47],
+    ["BFUNC","B","B","W",8,0,1,6,2],
+    ["BSH","B","B","W",6,0,1,2,15],
+    ["BSLEW","B","B","W",6,0,0,3,0],
+    ["BQUANT","B","B","-",8,0,1,0,49151],
+    ["BAND","B","B","B",2,0,0],
+    ["BOR","B","B","B",2,0,0],
+    ["BGT","B","B","B",2,0,0],
+    ["BDRIFT","B","-","W",8,0,0,6,0],
+    ["KNOTE","W","-","-",1,1,1,0,2,2],
+    ["DLOOP","B","B","W",12,0,1,3,511,2],
+    ["BCOMB","B","B","W",18,0,1,3,767,2],
+    ["BSVF","B","B","W",20,0,1,3,3327,2],
+    ["BDIODE","B","B","W",64,0,1,7,255,2],
+    ["BUP","B","B","W",12,0,1,12,4,2],
+    ["BDOWN","B","B","W",12,0,1,13,4,2],
+    ["TREAD","B","B","B",14,0,1,0,35,2],
+    ["BDIV","B","B","B",4,0,0,0,0,2],
+    ["BFLOOR","B","B","-",2,0,0,0,0,2],
+    ["BROUND","B","B","-",2,0,0,0,0,2],
+    ["BSEL","B","B","B",2,0,1,0,15,2],
+    ["BFN","B","B","-",12,0,1,0,7,2],
+    ["KFN","W","K","-",1,1,1,0,7,2],
+    ["BENV","B","B","W",4,0,1,3,1,2],
+    ["QBP","Q","K","-",1,1,1,0,0,2],
+    ["BSIDE","B","-","-",2,0,1,0,1,2],
+    ["BCLOCK","B","-","W",4,0,1,4,1,2],
+    ["VBANK","V","B","K",10,0,1,3,127,2],
+    ["VENV","V","V","K",3,0,0,2,0,2],
+    ["VMUL","V","V","V",2,0,0,0,0,2],
+    ["VROT","V","V","K",1,0,0,0,0,2],
+    ["VMIX","B","V","K",1,0,1,0,1,2],
+    ["VLANE","B","V","-",2,0,1,0,31,2],
+    ["FFT","F","B","-",0,0,0,0,0,3],
+    ["IFFT","B","F","-",0,0,0,0,0,3],
+    ["FBAND","F","F","K",0,0,0,4,0,3],
+    ["FCURVE","F","F","B",0,0,0,0,0,3],
+    ["FFREEZE","F","F","K",0,0,0,0,0,3],
+    ["FBLUR","F","F","K",0,0,0,0,0,3],
+    ["FSHIFT","F","F","K",0,0,0,0,0,3],
+    ["FMORPH","F","F","K",0,0,1,2,7,3],
+    ["FKEEP","F","F","K",0,0,0,0,0,3],
+    ["FROBOT","F","F","-",0,0,1,0,1,3],
+    ["FVOCODE","F","F","K",0,0,1,0,7,3],
+    ["CONV","B","B","-",0,0,1,0,1,3],
+    ["SAMPLE","-","-","-",4,0,0,0,0,4],
+    ["END","-","-","-",0,0,0,0,0,4]
   ]/*END*/;
   // the native blocks a program may call (NATIVE): the machine's own inserts, each at its price, in the engine's order
   // (USER and MULTIMODE left out; Model.cpp INSERT_NAMES and INS_COST, held to them by tests/s88micro.cpp). A name may end in ":m", the slot's mode.
@@ -273,20 +336,32 @@
     return { ok: true, cost, error: '', latency: FR ? FR.frameLatency(p, named) : 0 };
   }
 
-  /** a program as a listing, one instruction a line, in the 1988 manner */
-  function listing(p) {
+  // Direct register edges within a single pass. A write replaces the previous
+  // definition after its inputs are read, including in-place arithmetic.
+
+  function instructionRows(p) {
     const reg = (k, x) => k === 'B' ? 'B' + x : k === 'K' || k === 'W' ? kName(x) : k === 'Q' ? 'Q' + x : k === 'L' ? 'L' + x : k === 'V' ? 'V' + x : '';
-    let ind = '';
+    let inSample = false;
+    const writers = new Map();
     return (p.code || []).map((c, i) => {
-      const nm0 = (OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]] || OPS[0])[0];
-      if (nm0 === 'END') ind = ''; // (a SAMPLE region's instructions indented)
-      const pre = ind; if (nm0 === 'SAMPLE') ind = '  ';
       const o = OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]] || OPS[0];
-      const args = [1, 2, 3].map(q => reg(o[q], c[q] || 0)).filter(Boolean);
+      if (o[0] === 'END') inSample = false;
+      const nested = inSample;
+      if (o[0] === 'SAMPLE') inSample = true;
+      const fields = [1, 2, 3].map(q => reg(o[q], c[q] || 0));
+      const args = fields.filter(Boolean);
+      const inputs = fields.filter((name, j) => name && (o[j + 1] === 'K' || (j > 0 && o[j + 1] === 'B')));
+      if (o[0] === 'KIFNEG') inputs.push(fields[0]);
+      const sources = [...new Set(inputs.map(name => writers.get(name)).filter(k => k != null))];
+      if (o[1] === 'W' || (o[1] === 'B' && !o[5])) writers.set(fields[0], i);
       if (o[0] === 'NATIVE') args.push(String((p.natives || [])[c[4] || 0] || 'N' + (c[4] || 0)));
       else if (o[6]) args.push(String(+(c[4] || 0).toPrecision(6)));
-      return String(i + 1).padStart(3, '0') + '  ' + pre + (o[0] + (c[5] ? '.F' : '')).padEnd(8) + args.join(', ');
+      return { address: String(i + 1).padStart(3, '0'), op: o[0] + (c[5] ? '.F' : ''), args, nested, sources };
     });
+  }
+
+  function listing(p) {
+    return instructionRows(p).map(row => row.address + '  ' + (row.nested ? '  ' : '') + row.op.padEnd(8) + row.args.join(', '));
   }
 
   // ---------------------------------------------------------------- the nodes a graph is made of
@@ -1973,34 +2048,9 @@
     if (peak > 0.9) for (const ch of [r.L, r.R]) for (let i = 0; i < ch.length; ++i) ch[i] *= 0.9 / peak;
     return { L: Float32Array.from(r.L), R: Float32Array.from(r.R) };
   }
-  // the machine's own waves, opened as voice designs (the OSC's, as patches: a SINE here is Bhaskara's, within 0.2%)
-  // [id, type, x, y, params] and [from, out, to, in]
-  const V = (about, knobs, defaults, nodes, wires) => ({ about, graph: { knobs, defaults,
-    nodes: [['in', 'IN', 30, 150], ['out', 'OUT', 560, 150]].concat(nodes).map(([id, type, x, y, p, f]) => /** @type {MicroNode} */ (Object.assign({ id: String(id), type: String(type), x: +x, y: +y, p: Object.assign({}, p || {}) }, f ? { f: String(f) } : {}))),
-    wires: wires.map(([from, out, to, inp]) => ({ from, out, to, in: inp })) } });
-  const K4 = ['SHAPE', 'K2', 'K3', 'K4'];
-  const VOICES = {
-    SINE: V('THE PURE TONE', K4, [0, 50, 50, 50], [['s', 'SINE', 300, 150]], [['in', 'L', 's', 'in'], ['s', 0, 'out', 'L']]),
-    // (the voices that are arithmetic: a FORMULA box each, compiling to the nodes once patched, bit for bit)
-    SAW: V('EVERY HARMONIC, EACH 1/N: THE BRASS AND THE STRINGS', K4, [0, 50, 50, 50], [['f', 'EXPR', 280, 150, {}, 'A * -2 + 1']], [['in', 'L', 'f', 'a'], ['f', 0, 'out', 'L']]),
-    TRIANGLE: V('THE ODD HARMONICS, FALLING FAST: A SOFT FLUTE', K4, [0, 50, 50, 50], [['f', 'EXPR', 280, 150, {}, '-ABS(A * 4 - 2) + 1']], [['in', 'L', 'f', 'a'], ['f', 0, 'out', 'L']]),
-    PULSE: V('A SQUARE, NARROWED ALONG SHAPE: HOLLOW TO NASAL', K4, [0, 50, 50, 50],
-      [['w', 'KNOB', 30, 40, { knob: 0, lo: 0.5, hi: 0.06 }], ['neg', 'Cx', 160, 40, { b: -1 }], ['a', 'ADD', 280, 150], ['d', 'DRIVE', 410, 150, { drive: 100 }]],
-      [['w', 0, 'neg', 'a'], ['in', 'L', 'a', 'a'], ['neg', 0, 'a', 'b'], ['a', 0, 'd', 'in'], ['d', 0, 'out', 'L']]),
-    'HALF SINE': V('A SINE WITH ITS LOWER HALF CUT AWAY', K4, [0, 50, 50, 50],
-      [['s', 'SINE', 140, 150], ['r', 'RECTIFY', 260, 220], ['a', 'ADD', 380, 150]],
-      [['in', 'L', 's', 'in'], ['s', 0, 'r', 'in'], ['s', 0, 'a', 'a'], ['r', 0, 'a', 'b'], ['a', 0, 'out', 'L']]),
-    'ABS SINE': V('HALF A SINE, TWICE: AN OCTAVE UP, BRIGHT', K4, [0, 50, 50, 50], [['f', 'EXPR', 280, 150, {}, 'ABS(SINE(A * 0.5))']], [['in', 'L', 'f', 'a'], ['f', 0, 'out', 'L']]),
-    PARABOLIC: V('A CURVE, NEAR A SINE AN OCTAVE UP', K4, [0, 50, 50, 50],
-      [['g', 'GAIN', 140, 150, { amt: 2 }], ['one', 'NUMBER', 140, 260, { v: -1 }], ['a', 'ADD', 260, 150], ['m', 'MULT', 400, 150]],
-      [['in', 'L', 'g', 'in'], ['g', 0, 'a', 'a'], ['one', 0, 'a', 'b'], ['a', 0, 'm', 'a'], ['a', 0, 'm', 'b'], ['m', 0, 'out', 'L']]),
-    ORGAN: V('DRAWBARS: 16\', 5 1/3\' AND 8\' ON THE KNOBS, THE UPPER ONES DRAWN ALONG SHAPE', ['SHAPE', "16'", "5 1/3'", "8'"], [0, 100, 100, 100],
-      [['k1', 'KNOB', 30, 30, { knob: 1, lo: 0, hi: 1 }], ['k2', 'KNOB', 30, 90, { knob: 2, lo: 0, hi: 1 }], ['k3', 'KNOB', 30, 150, { knob: 3, lo: 0, hi: 1 }], ['up', 'KNOB', 30, 220, { knob: 0, lo: 0, hi: 0.7 }],
-        ['h1', 'LFO', 150, 20, { hz: 1 }], ['h3', 'LFO', 150, 80, { hz: 3 }], ['h2', 'LFO', 150, 140, { hz: 2 }], ['h4', 'LFO', 150, 200, { hz: 4 }], ['h6', 'LFO', 150, 260, { hz: 6 }], ['h8', 'LFO', 150, 320, { hz: 8 }],
-        ['a1', 'ADD', 280, 50], ['a2', 'ADD', 280, 170], ['a3', 'ADD', 280, 290], ['a4', 'ADD', 400, 110], ['a5', 'ADD', 480, 200]],
-      [['k1', 0, 'h1', 'depth'], ['k2', 0, 'h3', 'depth'], ['k3', 0, 'h2', 'depth'], ['up', 0, 'h4', 'depth'], ['up', 0, 'h6', 'depth'], ['up', 0, 'h8', 'depth'],
-        ['h1', 0, 'a1', 'a'], ['h3', 0, 'a1', 'b'], ['h2', 0, 'a2', 'a'], ['h4', 0, 'a2', 'b'], ['h6', 0, 'a3', 'a'], ['h8', 0, 'a3', 'b'], ['a1', 0, 'a4', 'a'], ['a2', 0, 'a4', 'b'], ['a4', 0, 'a5', 'a'], ['a3', 0, 'a5', 'b'], ['a5', 0, 'out', 'L']]),
-  };
+  // Filled by micro-voices.js from the editable designs in ui/spl/voices.
+  /** @type {Record<string, { about: string; graph: MicroGraph }>} */
+  const VOICES = {};
 
-  window.S88Micro = { butterOf, ellipticOf, RATES, ratePrice, VERSION, CHUNK, NBUF, NK, NK1, NK3, nkOf, KIN, KP5, NKNOB, isInput, kName, linePrice, blockAccess, MAXLIVE, REGION_STEP, NBQ, NLINE, LINE_SECS, LINE_FREE, NTAB, TAB_POINTS, MAXCODE, CAPACITY, NNAT, NVEC, NLANE, OPS, NATIVES, INPUTS, NODES, nativeCost, verify, lateOf, lateSamples, LATE_MS, listing, compile, machine, formula, FORMULA_FNS, VOICES, VOICE_PTS, flatten, demo, demoSound, DEMO_SECS, VOICE_FRAMES, voiceFrames, voiceGain, readsShape };
+  window.S88Micro = { butterOf, ellipticOf, RATES, ratePrice, VERSION, CHUNK, NBUF, NK, NK1, NK3, nkOf, KIN, KP5, NKNOB, isInput, kName, linePrice, blockAccess, MAXLIVE, REGION_STEP, NBQ, NLINE, LINE_SECS, LINE_FREE, NTAB, TAB_POINTS, MAXCODE, CAPACITY, NNAT, NVEC, NLANE, OPS, NATIVES, INPUTS, NODES, nativeCost, verify, lateOf, lateSamples, LATE_MS, instructionRows, listing, compile, machine, formula, FORMULA_FNS, VOICES, VOICE_PTS, flatten, demo, demoSound, DEMO_SECS, VOICE_FRAMES, voiceFrames, voiceGain, readsShape };
 })();

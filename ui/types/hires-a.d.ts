@@ -67,6 +67,7 @@ interface HiTableGridOpts { id?: string; noTimes?: boolean; zH?: number; left?: 
 type HiTableParts = S88AppApi['tableParts'];
 /** TABLE's pictures and helpers, for LO-RES's TABLE (V.tableLo) */
 interface HiTableLo {
+  harmonics(f:ArrayLike<number>):number[];
   sets: HiTableParts['sets']; curSet: HiTableParts['curSet']; curOp: HiTableParts['curOp']; dimsOf: HiTableParts['dimsOf'];
   isCube: HiTableParts['isCube']; axesOf: HiTableParts['axesOf']; axisName: HiTableParts['axisName']; playsSet: HiTableParts['playsSet'];
   morphOf: HiTableParts['morphOf']; fCoord: HiTableParts['fCoord']; build: HiTableParts['build']; paint: HiTableParts['paint'];
@@ -84,13 +85,37 @@ interface HiTableLo {
 interface S88AppApi {
 }
 interface S88ScreenApi {
+  pixelView(d:PixelDraft,frame:PixelFrame,x:number,y:number,w:number,h:number):void;
+  pixelChannel(plan:PixelPlan):ButtonOpts;
+  draftControl(id:string,r:Rect,c:FaceControl,j:number,value:number,def:number,cmd?:'spl.voice'|'spl.picture'|'spl.effect'):void;
+  effectScope(d:EffectDraft,x:number,y:number,w:number,h:number):void;
+  effectSettings(d:EffectDraft):{k:number;heading:string;control:FaceControl;value:number;def:number}[];
+  effectButton(d:EffectDraft,dry:boolean):ButtonOpts;
+  signalButton(d:EffectDraft):ButtonOpts;
+  voiceScope(d:VoiceDraft,x:number,y:number,w:number,h:number):void;
+  voiceSettings(d:VoiceDraft):{k:number;heading:string;control:FaceControl;value:number}[];
+  pixelSettings(d:PixelDraft):{j:number;control?:FaceControl;heading?:string;min:number;max:number;label:string;tip:string;get:()=>number;set:(v:number)=>void}[];
   /** (os/hires/course-card.js) a course's card over any page; the roll's overlay while it shows its voices */
   courseCard(): void;
   rollOverlay(g: { X: (s: number) => number, Y: (n: number) => number | null, rh: number, sw: number }): void;
   /** DESIGN's GENRE DESIGN, drawn (hires/pages/v-design-genre.js): the genres to open, and the genre being designed */
+  faceRows(controls: Record<number, FaceControl>, keys: number[]): { k: number; heading: string }[];
+  faceValue(c: FaceControl, value: number, max: number): string;
+  insertBadge(it: Insert): {name:string; icon:string; program:MicroProg | null; face:EffectFace | null};
+  effectFace(p?: MicroProg | null): EffectFace | null;
+  effectControl(id: string, r: Rect, c: FaceControl, where: CommandArgs, def: number, col: Colour): void;
+  scriptLevels(view: ScriptPanel, x:number, y:number, w:number, h:number): void;
+  scriptPreview(view: ScriptPanel, x: number, y: number, w: number, h: number): void;
+  voiceKnobs(k: number): number[];
+  voiceFace(id: string, k: number, x: number, y: number, w: number, col: Colour, link: boolean): number;
+  pixelControl(id: string, r: Rect, ch: number, j: number, label: string): void;
   designGenre: { list(x: number, y: number, w: number, h: number): void; draw(x: number, y: number, w: number, h: number): void };
   /** SPL's code editor's colours by kind and its keys (v-design.js), for GENRE DESIGN's CODE too */
-  splCode: { INKS: Colour[]; codeKey(e: KeyboardEvent, ed: KitEdit): boolean };
+  splCode: { commandMenu(topic:ScriptTopic,x:number,y:number):void; icons(browse:(group:string)=>void, group:string): MenuItem[] };
+  splFindOpts: TextOpts;
+  designField(p: MicroProg, saved: string): {field: SplField; face: ReturnType<S88AppApi['designDraft']> | null};
+  splField(mode: SplEditorMode, saved: string, previous?: SplIssue, preview?: (src: string, parsed: ReturnType<S88SplApi['parse']>) => SplIssue | null): SplField;
+  scriptField(): SplField;
   // (v-notes.js)
   /** a mangle chain and the selected mangle's settings; returns the height it took past its first row */
   mangleStrip(tr: Track, list: Mangle[], x0: number, y0: number, w: number, at?: HiMangleAt, opts?: HiMangleStripOpts): number;
@@ -130,4 +155,10 @@ interface S88ScreenApi {
   /** RECORD, the play mode, SMOOTH, LATCH or HOLD; returns the height used */
   movesBlock(ix: number, yy: number, iw: number, compact?: boolean): number;
   perfPanel(x: number, y: number, w: number, h: number): void;
+}
+
+interface SplIssue { error?: string; line?: number }
+interface SplField {
+  src: string; parsed: ReturnType<S88SplApi['parse']>; current: boolean; message: string;
+  draw(x: number, y: number, w: number, h: number): void;
 }

@@ -99,7 +99,8 @@ PT.builtin = i => made[i] || (made[i] = (PT.BRUSHES[i][2] ? R.square : R.round)(
 // the picked-up brush (the BRUSH tool's), kept for the session: a picture of its own, never in the song
 /** @type {RasterBrush | null} */
 PT.custom = null;
-PT.setCustom = br => { PT.custom = br; PT.ui().brush = br ? -1 : 1; };
+PT.brushFrames = [];
+PT.setCustom = (br, frames) => { PT.brushFrames = frames || (br ? [br] : []); PT.custom = br; PT.ui().brush = br ? -1 : 1; };
 PT.brush = () => { const u = PT.ui(); return u.brush < 0 && PT.custom ? PT.custom : PT.builtin(clamp(u.brush | 0, 0, PT.BRUSHES.length - 1)); };
 // the draw modes (raster.js R.stamp): COLOUR (the brush's shape in the colour), MATTE (its own colours, its key out),
 // REPLACE (all of it, the key too)
@@ -124,11 +125,22 @@ PT.palShown = c => c.pal;
 // own settings
 PT.ctx = (s, a = {}) => {
   const u = PT.ui(), c = PT.clip(s, u.slot), key = String(a.tool || u.tool);
-  return { fg: a.fg == null ? u.fg : clamp(a.fg | 0, 0, 255), bg: u.bg, brush: PT.brush(), mode: PT.modeName(), R, DV, pal: c ? c.pal : PT.defPal(), opt: PT.optsOf(key), W: PT.W, H: PT.H, frame: u.frame };
+  const sequence = key === 'DRAW' && u.brush < 0 && PT.brushFrames.length > 1 ? PT.brushFrames : undefined;
+  return { sequence, fg: a.fg == null ? u.fg : clamp(a.fg | 0, 0, 255), bg: u.bg, brush: PT.brush(), mode: PT.modeName(), R, DV, pal: c ? c.pal : PT.defPal(), opt: PT.optsOf(key), W: PT.W, H: PT.H, frame: u.frame };
 };
 // (a tool that draws nothing, the BRUSH's pick-up or MAGNIFY, names its own command: t.cmd, run on release with the
 // points, { pts }; t.band: what the view draws while it is dragged, 'box' or 'line')
-// the stroke replayed on frame k: the new pixels, or null if the frame is not there or nothing changed
+// A stencil follows palette indices across frames. Always consult the untouched frame,
+// even when a single brush pass paints a pixel more than once.
+PT.protect = (base, pixels) => {
+  const stencil = PT.ui().stencil;
+  if (!stencil?.length) return;
+  const mask = new Uint8Array(256);
+  for (const k of stencil) mask[k] = 1;
+  if (!base) { if (mask[0]) pixels.fill(0); return; }
+  for (let i = 0; i < pixels.length; i++) if (mask[base[i]]) pixels[i] = base[i];
+};
+// Replay a stroke on a copy. A fully protected stroke makes no undo entry.
 PT.strokeOn = (s, a) => {
   const u = PT.ui(), t = PT.toolOf(String(a.tool || u.tool)), k = a.frame == null ? u.frame : a.frame | 0;
   if (!t) return null;
@@ -136,6 +148,7 @@ PT.strokeOn = (s, a) => {
   const bm = { w: PT.W, h: PT.H, px: cur.slice() };
   if (!t.apply) return null;
   t.apply(bm, ptsOf(a.pts), PT.ctx(s, a));
+  PT.protect(cur, bm.px);
   for (let i = 0; i < bm.px.length; ++i) if (bm.px[i] !== cur[i]) return bm.px;
   return null;
 };
@@ -144,7 +157,28 @@ PT.strokeOn = (s, a) => {
 const ptsOf = p => (Array.isArray(p) ? p : []).filter(q => Array.isArray(q) && q.length >= 2).slice(0, 4096).map(q => { const xy = [clamp(Math.round(+q[0] || 0), -1024, 1024), clamp(Math.round(+q[1] || 0), -1024, 1024)], k = clamp(Math.round(+q[2] || 0), 0, 255); return k ? xy.concat([k]) : xy; });
 // the two tools every paint program starts with (the rest: their own files, 43.18)
 PT.tool({ key: 'DRAW', name: 'DRAW', icon: 'pencil', order: 10, kind: 'free', tip: 'Freehand: the brush drawn along the pointer',
-  apply: (bm, pts, o) => { if (pts.length === 1) R.stamp(bm, o.brush, pts[0][0], pts[0][1], o.mode, o.fg); for (let i = 1; i < pts.length; ++i) R.brushLine(bm, o.brush, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], o.mode, o.fg); } });
+  opts: [{ key: 'spacing', label: 'SPACING', tip: 'Distance in pixels between stamps', min: 1, max: 128, def: 1 },
+    { key: 'back', label: 'BRUSH FRAMES', tip: 'Order of the poses in an animated brush', list: ['FORWARD', 'REVERSE', 'BOUNCE'], max: 2, def: 0 }],
+  apply: (bm, pts, o) => {
+    if (!pts.length) return;
+    const brushes = o.sequence || [o.brush], n = brushes.length, spacing = Math.max(1, o.opt.spacing | 0);
+    // Carry distance across pointer events. A joint shared by two segments counts only once.
+    const trail = /** @type {PaintTrail} */ (o.trail || { travel: 0, stamps: 0 });
+    const place = (/** @type {number} */ x, /** @type {number} */ y) => {
+      if (trail.x != null && trail.y != null) {
+        if (trail.x === x && trail.y === y) return;
+        trail.travel += x === trail.x || y === trail.y ? 1 : Math.SQRT2;
+        trail.x = x; trail.y = y;
+        if (trail.travel < spacing) return;
+        trail.travel %= spacing;
+      } else { trail.x = x; trail.y = y; }
+      const i = trail.stamps++;
+      const k = o.opt.back === 1 ? n - 1 - i % n : o.opt.back === 2 && n > 1 ? n - 1 - Math.abs(n - 1 - i % (2 * n - 2)) : i % n;
+      R.stamp(bm, brushes[k], x, y, o.mode, o.fg);
+    };
+    place(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; ++i) R.walk(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], place);
+  } });
 PT.tool({ key: 'FILL', name: 'FILL', icon: 'fill', order: 90, kind: 'click', tip: 'Fill the area of one colour you press on',
   apply: (bm, pts, o) => { const p = pts[pts.length - 1]; if (p) R.flood(bm, p[0], p[1], o.fg); } });
 // ======================================================================= the panels
@@ -156,17 +190,52 @@ PT.panel = p => { const at = PT.panels.findIndex(q => q.key === p.key); if (at >
 PT.panel({ key: 'TOOL', name: 'TOOL', tip: 'The tool\'s own settings', order: 0 });
 // ======================================================================= the commands
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
+const beatSlot = (/** @type {CommandArgs} */ a) => a.slot == null ? PT.ui().slot : a.slot | 0;
 const has = (/** @type {CommandCtx} */ c) => !!PT.clip(c.s, PT.ui().slot);
 const nFrames = (/** @type {CommandCtx} */ c) => PT.frames(c.s, PT.ui().slot);
 const optSpec = (/** @type {unknown} */ k) => { const t = PT.toolOf(PT.ui().tool); return ((t && t.opts) || []).find(q => q.key === k) || null; };
 const frameRoom = (/** @type {CommandCtx} */ c) => nFrames(c) < vid.CLIP_FRAMES && PT.room(c.s);
+const painting = () => !vid.ui().full && (U.lo?.on ? U.lo.view?.vid === 'paint' : vid.VIEWS[vid.ui().view] === 'PAINT');
+PT.beatLabels = ['FREE', '1 BEAT', ...Array.from({ length: 15 }, (_, k) => (k + 2) + ' BEATS')];
 C.defs('vid', [
+  { id: 'paint.focus', args: {}, keys: ['v'], label: 'CANVAS', icon: 'full', tip: 'Hide the tools or bring them back', when: painting, gen: () => null,
+    on: () => !!PT.ui().focus, run: () => { const u = PT.ui(); u.focus = !u.focus; } },
+  { id: 'paint.exchange', args: {}, keys: ['x'], shadows: ['keys.octUp'], label: 'SWAP INKS', noIcon: 'two swatches',
+    tip: 'Exchange the drawing and background colours', when: painting, gen: () => ({}),
+    run: () => { const u = PT.ui(); [u.fg, u.bg] = [u.bg, u.fg]; } },
+  { id: 'paint.pickup', args: {}, keys: ['b'], label: 'PICK UP', icon: 'pickup', tip: 'Drag over a shape to use it as a brush',
+    when: painting, gen: () => ({}), run: () => { const u = PT.ui(); u.tool = 'BRUSH'; u.panel = 'TOOL'; } },
+  { id: 'paint.step', args: { d: 'int' }, keys: ['[', ']'], keyArgs: (c, key) => ({ d: key === '[' ? -1 : 1 }),
+    label: (c, a) => a.d < 0 ? 'PREVIOUS FRAME' : 'NEXT FRAME', icon: (c, a) => a.d < 0 ? 'left' : 'right',
+    tip: (c, a) => a.d < 0 ? 'Go back one frame' : 'Go forward one frame', when: c => painting() && nFrames(c) > 1,
+    whyNot: 'Add another frame first', needs: c => nFrames(c) > 1 ? null : ['paint.addFrame', {}],
+    gen: (c, r) => nFrames(c) > 1 ? { d: r() < 0.5 ? 1 : -1 } : null,
+    run: (c, a) => C.exec('paint.frame', { value: (PT.ui().frame + nFrames(c) + Math.sign(a.d)) % nFrames(c) }) },
+  { id: 'paint.onion', args: {}, label: 'ONION', noIcon: 'a switch', tip: 'See changes from the previous frame in blue and the next in pink. The first and last frames join.',
+    gen: () => ({}), on: () => !!PT.ui().onion, run: () => { const u = PT.ui(); u.onion = !u.onion; } },
+  { id: 'paint.beats', args: { value: 'int', slot: 'int?' }, label: 'LOOP', noIcon: 'a choice', tip: 'How many beats the picture lasts. FREE follows the video clock.',
+    when: (c, a) => !!PT.clip(c.s, beatSlot(a)), whyNot: 'Draw a picture first', needs: c => has(c) ? null : ['paint.stroke', { pts: [[12, 12]] }],
+    get: (c, a) => PT.clip(c.s, beatSlot(a))?.beats || 0, opts: () => PT.beatLabels, gen: (c, r) => has(c) ? { value: rnd(r, 17) } : null,
+    run: (c, a) => vid.setOps(c.s, ['clips', beatSlot(a), 'beats'], clamp(a.value | 0, 0, 16)) },
+  { id: 'paint.air', args: { ch: 'int' }, label: (c, a) => 'ON CHANNEL ' + (a.ch + 1), short: (c, a) => String(a.ch + 1), noIcon: 'channel number',
+    tip: (c, a) => 'Show this picture on channel ' + (a.ch + 1) + ' with the full loop',
+    when: (c, a) => has(c) && a.ch >= 0 && a.ch < 4 && A.motion.slotScene(c.s, PT.ui().slot) < 0,
+    whyNot: c => has(c) ? 'A Motion scene plays in this slot. Choose a different slot for the animation.' : 'Draw a picture first',
+    needs: c => has(c) ? null : ['paint.stroke', { pts: [[12, 12]] }],
+    on: (c, a) => { const ch = vid.chan(c.s, a.ch); return ch.gen === 'CLIP' && ch.clip === PT.ui().slot && !!ch.fader && !ch.mute; },
+    gen: (c, r) => has(c) ? { ch: rnd(r, 4) } : null,
+    run: (c, a) => {
+      const k = vid.knobs(c.s, a.ch).slice(); k[5] = k[6] = k[7] = 0;
+      const ch = { ...vid.chan(c.s, a.ch), gen: 'CLIP', clip: PT.ui().slot, mute: 0, fader: 255, speed: 64, loopA: 0, loopB: 0, ping: 0, k };
+      vid.ui().sel = a.ch;
+      return vid.setOps(c.s, ['channels', a.ch], ch);
+    } },
   { id: 'paint.slot', args: { value: 'int' }, label: 'PICTURE', noIcon: 'a choice', tip: 'Which slot of the clip memory PAINT paints in', on: (c, a) => PT.ui().slot === (a.value | 0),
     get: () => PT.ui().slot | 0, opts: () => [0, 1, 2, 3, 4, 5, 6, 7].map(k => 'SLOT ' + (k + 1)), gen: (c, r) => ({ value: rnd(r, vid.CLIP_SLOTS) }),
-    run: (c, a) => { const u = PT.ui(); u.slot = clamp(a.value | 0, 0, vid.CLIP_SLOTS - 1); u.frame = 0; } },
+    run: (c, a) => { const u = PT.ui(); PT.move.playing = false; const slot = clamp(a.value | 0, 0, vid.CLIP_SLOTS - 1); if (slot !== u.slot) { u.stencil = []; PT.cycleUi().ramp = 0; } u.slot = slot; u.frame = 0; } },
   { id: 'paint.frame', needs: c => nFrames(c) > 1 ? null : ['paint.addFrame', {}], args: { value: 'int' }, label: 'FRAME', noIcon: 'a number', tip: 'The frame of the picture shown and painted on',
     get: () => PT.ui().frame | 0, range: { min: 0, max: vid.CLIP_FRAMES - 1 }, when: c => nFrames(c) > 1, whyNot: 'The picture has one frame. + FRAME makes another',
-    gen: (c, r) => nFrames(c) > 1 ? { value: rnd(r, nFrames(c)) } : null, run: (c, a) => { PT.ui().frame = clamp(a.value | 0, 0, Math.max(0, nFrames(c) - 1)); } },
+    gen: (c, r) => nFrames(c) > 1 ? { value: rnd(r, nFrames(c)) } : null, run: (c, a) => { PT.move.playing = false; PT.ui().frame = clamp(a.value | 0, 0, Math.max(0, nFrames(c) - 1)); } },
   { id: 'paint.addFrame', args: {}, label: 'ADD A FRAME', short: '+ FRAME', icon: 'plus', tip: 'A copy of this frame after it: the next page of the animation',
     when: c => has(c) && frameRoom(c), whyNot: c => !has(c) ? 'Paint something first' : nFrames(c) >= vid.CLIP_FRAMES ? 'A picture has 64 frames at most' : 'The clip memory is full',
     gen: c => has(c) && frameRoom(c) ? {} : null,
@@ -180,11 +249,18 @@ C.defs('vid', [
       return vid.clipOps(c.s, u.slot, Object.assign({}, cl, { data: '', fd, n: fd.length })); } },
   { id: 'paint.clear', args: {}, label: 'CLEAR THE FRAME', short: 'CLEAR', icon: 'del', tip: 'The frame filled with the background colour',
     when: c => has(c) || PT.room(c.s), whyNot: 'The clip memory is full', gen: () => ({}),
-    run: c => { const u = PT.ui(), px = new Uint8Array(PT.FRAME_BYTES).fill(u.bg & 255); return PT.putOps(c.s, u.slot, has(c) ? u.frame : 0, px); } },
+    run: c => { const u = PT.ui(), px = new Uint8Array(PT.FRAME_BYTES).fill(u.bg & 255); PT.protect(PT.frameOf(c.s, u.slot, u.frame), px); return PT.putOps(c.s, u.slot, has(c) ? u.frame : 0, px); } },
   { id: 'paint.tool', args: { key: 'str' }, label: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.name : 'A TOOL'; }, icon: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.icon : 'pencil'; },
     tip: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.tip : 'Choose a tool'; }, on: (c, a) => PT.ui().tool === a.key,
     when: (c, a) => !!PT.toolOf(String(a.key)), gen: (c, r) => PT.tools.length ? { key: PT.tools[rnd(r, PT.tools.length)].key } : null,
     run: (c, a) => { PT.ui().tool = String(a.key); } },
+  { id: 'paint.protect', args: {}, label: 'PROTECT', noIcon: 'a palette switch', tip: 'Keep pixels of the selected colour when you paint. Press again to release that colour.',
+    on: () => !!PT.ui().stencil?.includes(PT.ui().fg), gen: () => ({}),
+    run: () => { const u = PT.ui(), list = u.stencil || []; u.stencil = list.includes(u.fg) ? list.filter(k => k !== u.fg) : list.concat(u.fg); } },
+  { id: 'paint.invertMask', args: {}, label: 'INVERT', noIcon: 'a palette switch', tip: 'Swap protected and paintable colours',
+    gen: () => ({}), run: () => { const u = PT.ui(), old = new Set(u.stencil); u.stencil = Array.from({ length: 256 }, (_, k) => k).filter(k => !old.has(k)); } },
+  { id: 'paint.freeMask', args: {}, label: 'FREE ALL', noIcon: 'a palette switch', tip: 'Release all protected colours',
+    gen: () => ({}), run: () => { PT.ui().stencil = []; } },
   { id: 'paint.fg', args: { value: 'int' }, label: 'COLOUR', noIcon: 'a swatch', tip: 'The colour you draw in', get: () => PT.ui().fg | 0, range: { min: 0, max: 255 },
     gen: (c, r) => ({ value: rnd(r, 256) }), run: (c, a) => { PT.ui().fg = clamp(a.value | 0, 0, 255); } },
   { id: 'paint.bg', args: { value: 'int' }, label: 'BACKGROUND', noIcon: 'a swatch', tip: 'The colour the other button draws in, and CLEAR fills with', get: () => PT.ui().bg | 0, range: { min: 0, max: 255 },
@@ -197,7 +273,7 @@ C.defs('vid', [
     get: () => PT.ui().mode | 0, opts: () => PT.MODES.slice(), gen: (c, r) => ({ value: rnd(r, PT.MODES.length) }), run: (c, a) => { PT.ui().mode = clamp(a.value | 0, 0, PT.MODES.length - 1); } },
   { id: 'paint.panel', args: { key: 'str' }, label: (c, a) => { const p = PT.panels.find(q => q.key === a.key); return p ? p.name : 'A PANEL'; }, noIcon: 'its name',
     tip: (c, a) => { const p = PT.panels.find(q => q.key === a.key); return p ? p.tip : 'What the panel under the colours shows'; }, on: (c, a) => PT.ui().panel === a.key,
-    when: (c, a) => PT.panels.some(q => q.key === a.key), gen: (c, r) => PT.panels.length ? { key: PT.panels[rnd(r, PT.panels.length)].key } : null, run: (c, a) => { PT.ui().panel = String(a.key); } },
+    when: (c, a) => PT.panels.some(q => q.key === a.key), gen: (c, r) => PT.panels.length ? { key: PT.panels[rnd(r, PT.panels.length)].key } : null, run: (c, a) => { PT.ui().panel = String(a.key); PT.cycleUi().ramp = 0; } },
   { id: 'paint.opt', needs: () => { const t = PT.toolOf(PT.ui().tool), w = PT.tools.find(q => (q.opts || []).length); return (t && (t.opts || []).length) || !w ? null : ['paint.tool', { key: w.key }]; }, args: { key: 'str', value: 'int' }, label: (c, a) => { const q = optSpec(a.key); return q ? q.label : 'A SETTING'; }, noIcon: 'a number or a choice',
     tip: (c, a) => { const q = optSpec(a.key); return q ? q.tip : 'A setting of the tool'; }, when: (c, a) => !!optSpec(a.key),
     get: (c, a) => PT.optsOf(PT.ui().tool)[String(a.key)] | 0, opts: (c, a) => { const q = optSpec(a.key); return q && q.list ? q.list.slice() : []; },

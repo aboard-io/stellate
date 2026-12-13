@@ -1,0 +1,19 @@
+# @title MIRROR
+# @pixel 3
+# @about Fold the left half of the picture over the right.
+
+design.tool value=1
+design.pixel name="MIRROR" palette=0 nodes=[
+  ["x", "X", 30, 20],
+  ["xw", "WIDTH", 30, 70],
+  ["xh", "SHIFT", 150, 70, {"n": -1, "a": "xw"}],
+  ["xlt", "LESS", 270, 20, {"a": "x", "b": "xh"}],
+  ["xr", "SUB", 150, 130, {"a": "xw", "b": "x"}],
+  ["xr1", "SUB", 270, 130, {"b": 1, "a": "xr"}],
+  ["xp", "PICK", 390, 60, {"if": "xlt", "a": "x", "b": "xr1"}],
+  ["y", "Y", 390, 160],
+  ["rd", "READ", 510, 80, {"x": "xp", "y": "y"}],
+  ["out", "OUT", 630, 80, {"v": "rd"}]
+]
+vid.sel ch=0
+design.use

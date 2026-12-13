@@ -61,7 +61,7 @@ for (let t = 0; t < 30; ++t) drawn += m._vse_tick();
 check(drawn === 10 && m._vse_cost() === 64000 * 19 && m._vse_budget() === 512000, 'over budget: 10 fps (' + drawn + ')');
 check(m._vse_vram() <= 524288, 'video RAM ' + m._vse_vram());
 
-// ---- the second pass (tests/vse88.cpp secondRun, 0xc87e2f50): WORDS, a wipe, the master, the title, through the API
+// ---- the second pass (tests/vse88.cpp secondRun, 0xbae1510f): WORDS, a wipe, the master, the title, through the API
 const write = str => { const p = m._vse_buf(); for (let i = 0; i < str.length; ++i) m.HEAPU8[p + i] = str.charCodeAt(i); return str.length; };
 m._vse_init(30);
 set(0, P.GEN, GEN.TUNNEL); set(0, P.SEED, 3); set(0, P.FADER, 255);
@@ -77,9 +77,9 @@ for (let t = 0; t < 60; ++t) {
   m._vse_tick();
   h = (Math.imul(h, 31) + m._vse_checksum()) >>> 0;
 }
-check(h === 0xc87e2f50, 'the second pass through the API, bit for bit: ' + h.toString(16));
+check(h === 0xbae1510f, 'the second pass through the API, bit for bit: ' + h.toString(16));
 
-// ---- the broadcast look (tests/vse88.cpp broadcastRun, 0x1766ef41): fonts, looks and line art through the API
+// ---- the broadcast look (tests/vse88.cpp broadcastRun, 0xb64c8b37): fonts, looks and line art through the API
 m._vse_init(30);
 set(0, P.GEN, GEN.GRID); set(0, P.SEED, 1); set(0, P.FADER, 255);
 set(1, P.GEN, GEN.WORDS); m._vse_text(1, write('Stellate/88')); set(1, P.FONT, 1); set(1, P.LOOK, 1); set(1, P.FADER, 255); set(1, P.BLEND, BLEND.KEY);
@@ -92,7 +92,7 @@ for (let t = 0; t < 30; ++t) {
   m._vse_tick();
   h = (Math.imul(h, 31) + m._vse_checksum()) >>> 0;
 }
-check(h === 0x1766ef41, 'the broadcast look through the API, bit for bit: ' + h.toString(16));
+check(h === 0xb64c8b37, 'the broadcast look through the API, bit for bit: ' + h.toString(16));
 
 // ---- a clip through the API: four frames of one colour each, looped
 m._vse_init(30);
@@ -204,6 +204,13 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
   check(x0 >= 8 && x0 <= 12 && y1 <= base + 2 && y1 >= base - 2 && base - y0 >= 38 && base - y0 <= 42 && a.width >= x1 && a.width <= x1 + 12,
     'TEXT: HELLO in SANS at 40: from ' + x0 + ',' + y0 + ' to ' + x1 + ',' + y1 + ', its caps on the baseline at ' + base + ', ' + a.width + ' px wide');
   check(Buffer.compare(Buffer.from(type(0, 40, 'HELLO').mask), Buffer.from(a.mask)) === 0, 'TEXT: the same mask again');
+  // The same glyph at two small sizes should preserve ink per unit area,
+  // including the fractional coverage along a thin crossbar.
+  for (let face=4; face<12; ++face) {
+    const ink=size=>type(face,size,'E').mask.reduce((total,v)=>total+v,0)/(size*size);
+    const ratio=ink(7)/ink(14);
+    check(Math.abs(1-ratio)<0.02,'cartridge '+face+' keeps its ink at half size: '+ratio);
+  }
   const p = type(3, 21, 'A'); let cells = true; for (let i = 0; i < 64000; ++i) if (p.mask[i] !== 0 && p.mask[i] !== 255) cells = false;
   const [px0, py0, px1, py1] = box(p.mask);
   check(cells && px1 - px0 + 1 === 15 && py1 - py0 + 1 === 21, 'TEXT: PIXEL at 21 is the 5x7 letters three to a dot: ' + (px1 - px0 + 1) + ' x ' + (py1 - py0 + 1));
@@ -215,18 +222,37 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
 {
   globalThis.window = globalThis.window || {};
   new Function(readFileSync(join(root, 'ui', 'os', 'core', 'micro-pix.js'), 'utf8'))();
+  new Function(readFileSync(join(root, 'ui', 'os', 'core', 'micro-pictures.js'), 'utf8'))();
   const X = globalThis.window.S88Pix;
   const ops = /enum PixOp : uint8_t \{([^}]*)\}/.exec(readFileSync(join(root, 'src', 'vse88', 'Pix.h'), 'utf8'))[1].split(',').map(t => t.trim().replace(/^PX_/, '')).filter(t => t && t !== 'PIX_OPS');
   check(JSON.stringify(ops) === JSON.stringify(X.OPS.map(o => o[0])), 'the instructions are the chip\'s, in its order: ' + ops.join(' '));
   const ib = () => m._vse_ibuf() >> 2;
   const put = p => { const w = X.encode(p); m.HEAP32.set(w, ib()); return w.length; };
+  const fit=ops.indexOf('FIT'), ramp=ops.indexOf('RAMP'), noise=ops.indexOf('HASHMOD');
+  const xInput=[ops.indexOf('IN'),1,0,0,0];
+  for (const invalid of [
+    {kind:'GEN',px:[xInput,[fit,0,1,0]]},
+    {kind:'WIPE',px:[[fit,1,0,0]]},
+    {kind:'WIPE',px:[[fit,0,1,0],[0,0,0,0,1]]},
+    {kind:'WIPE',px:[[noise,0,1,2,0]]},
+    {kind:'WIPE',px:[[noise,0,1,2,1000001]]}
+  ]) check(!X.verify(invalid).ok && m._vse_pix_eval(put(invalid),0,0,0)===-999999,'refuse invalid FIT and HASHMOD');
+  for (const [px,expected] of [
+    [[[0,1,0,0,2147483647],[fit,0,1,0]],[0,0,0,0]],
+    [[xInput,[ramp,2,1,0,(-128<<16)|(15<<8)|16],[fit,0,2,0]],[255,255,127,0]],
+    [[xInput,[0,2,0,0,2147483647],[ops.indexOf('ADD'),3,1,2],[fit,0,3,0]],[255,0,0,0]]
+  ]) {
+    const program={kind:'WIPE',px}, count=put(program);
+    check(X.verify(program).ok && [0,16,24,32].every((x,i)=>X.run(program,{},x,0)===expected[i] &&
+      m._vse_pix_eval(count,x,0,0)===expected[i]),'FIT handles flat, descending and full signed ranges');
+  }
   // random programs: every pixel the core gets, the chip gets (arithmetic, shifts, wrapping, the shapes)
   let seed = 7; const rnd = n => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
   let same = 0, all = 0;
-  const pure = X.OPS.map((o, i) => i).filter(i => !['READ', 'WIPE', 'IN'].includes(X.OPS[i][0]));
+  const pure = X.OPS.map((o, i) => i).filter(i => !['READ', 'BOX2', 'WIPE', 'IN', 'FIT'].includes(X.OPS[i][0]));
   for (let k = 0; k < 300; ++k) {
     const px = [[1, 1, 0, 0, 0], [1, 2, 0, 0, 1], [1, 3, 0, 0, 2], [0, 4, 0, 0, rnd(2) ? rnd(70000) - 35000 : (rnd(65536) << 16) | rnd(65536)]];
-    for (let j = 0; j < 12; ++j) { const op = pure[rnd(pure.length)], o = X.OPS[op][1]; px.push([op, rnd(8), rnd(8), rnd(8), o === 's' ? rnd(32) : o === 'r' ? rnd(8) : o === 'n' ? rnd(1 << 30) - (1 << 29) : 0]); }
+    for (let j = 0; j < 12; ++j) { const op = pure[rnd(pure.length)], o = X.OPS[op][1]; px.push([op, rnd(8), rnd(8), rnd(8), o === 'limit' ? 1+rnd(1000) : o === 'ramp' ? rnd(65536) << 16 | rnd(65536) : o === 'draw' ? 1 + rnd(8) : o === 's' ? rnd(32) : o === 'r' ? rnd(8) : o === 'n' ? rnd(1 << 30) - (1 << 29) : 0]); }
     const p = { kind: 'GEN', pal: 0, px };
     if (!X.verify(p).ok) continue;
     const n = put(p);
@@ -238,8 +264,44 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
   const own = (name, kind) => { const r = X.compile((kind === 'GEN' ? X.GEN_OWN : X.FX_OWN)[name].graph, name); return r; };
   for (const nm of Object.keys(X.FX_OWN)) { const r = own(nm, 'FX'); check(r.ok && r.prog.kind === 'FX', nm + ' compiles to an effect: ' + (r.error || r.cost + ' cycles a pixel, ' + r.prog.px.length + ' steps')); }
   for (const nm of Object.keys(X.GEN_OWN)) { const r = own(nm, 'GEN'); check(r.ok && r.prog.kind === 'GEN', nm + ' compiles to a source: ' + (r.error || r.cost + ' cycles a pixel')); }
+  // Watch register reuse in the listing. An implicit input 0 is X.
+  const schedule = X.schedule({px:[[1,1,0,0],[1,2,0,0,1],[0,3,0,0,8],[2,1,1,3],[22,1,3,1,2],[16,0,1,1]]},true);
+  check(schedule.steps.map(s=>s.scope).join(' ')==='COL ROW FRAME COL PIXEL PIXEL' &&
+    schedule.steps[4].sources.join(',')==='1,2,3' && schedule.steps[5].sources.join(',')==='4',
+    'the listing follows the last writer of each register, including SEL');
+  for (const name of Object.keys(X.FX_OWN)) {
+    const gen=own('CYCLE','GEN'), fx=own(name,'FX');
+    m._vse_init(30); set(0,P.GEN,14); set(0,P.FADER,255); set(0,P.K0,12);
+    m._vse_prog(0,0,put(gen.prog)); m._vse_prog(0,1,put(fx.prog));
+    const price=(gen.cost+fx.cost+1)*64000;
+    check(m._vse_next_cost()===price && price<=m._vse_budget() && Array.from({length:8},()=>m._vse_tick()).every(Boolean),
+      'Rings and '+name+' agree on the price and draw every tick');
+  }
   // the machine's own, through the chip, to the same picture as its C++: the clip's MIRROR, FLIP, KALEIDOSCOPE
   const frame = new Uint8Array(64000); for (let i = 0; i < 64000; ++i) frame[i] = (Math.imul(i, 2654435761) >>> 24) & 63;
+  const box2=X.OPS.findIndex(o=>o[0]==='BOX2');
+  for (const invalid of [
+    {kind:'GEN',px:[[box2,0,0,0,0]]}, {kind:'WIPE',px:[[box2,0,0,0,0]]},
+    {kind:'FX',px:[[box2,1,0,0,0]]}, {kind:'FX',px:[[box2,0,0,0,0],[0,0,0,0,7]]}
+  ]) check(!X.verify(invalid).ok && m._vse_pix_eval(put(invalid),0,0,0)===-999999,'BOX2 only at the output of an effect');
+  // The lone bright pixel is in the bottom right of a 2x2 block.
+  // Nearest sampling would miss it, averaging indices would choose black.
+  for (const name of ['SHOULDER','MONITOR WALL']) {
+    const prog=own(name,'FX').prog;
+    m._vse_init(30); m._vse_clip_alloc(0,1);
+    const ptr=m._vse_clip_frame(0,0);
+    m.HEAPU8.fill(0,ptr,ptr+64000); m.HEAPU8[ptr+321]=251;
+    const palette=m._vse_clip_pal(0)>>1;
+    m.HEAPU16[palette]=0x0f0; m.HEAPU16[palette+251]=0xf00;
+    set(0,P.GEN,GEN.CLIP); set(0,P.FADER,255); set(0,P.BLEND,4);
+    check(m._vse_prog(0,1,put(prog))===1 && m._vse_tick(),name+' runs');
+    const rgba=m._vse_rgba();
+    const offsets=name==='SHOULDER' ? [20*320+136] : [0,160,32000,32160];
+    check(offsets.every(k=>{
+      const start=rgba+4*k;
+      return m.HEAPU8[start]>=55 && m.HEAPU8[start]<=65 && !m.HEAPU8[start+1] && !m.HEAPU8[start+4];
+    }),name+' preserves a quarter red over transparent green');
+  }
   const runClip = (look, prog) => {
     m._vse_init(30); m._vse_clip_alloc(0, 1);
     const pal = m._vse_clip_pal(0) >> 1; for (let k = 0; k < 256; ++k) m.HEAPU16[pal + k] = (k * 73) & 0xFFF;
@@ -249,6 +311,79 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
     m._vse_tick(); return m._vse_checksum();
   };
   [['MIRROR', 1], ['FLIP', 2], ['KALEIDOSCOPE', 3]].forEach(([nm, look]) => check(runClip(look, null) === runClip(0, own(nm, 'FX').prog), nm + ' in microcode is the clip\'s MIRROR ' + look + ', pixel for pixel'));
+  // Same round tube, with its source editable in SPL. Compare every RGBA byte,
+  // including the black centre after pitch rotates the rest of the palette.
+  const tube=own('TUNNEL','GEN');
+  check(tube.cost===4 && tube.prog.black && tube.prog.px.length<=64,'Tunnel fits the chip and reserves colour zero');
+  const wrong={...tube.prog,kind:'FX'};
+  check(!X.verify(wrong).ok && !m._vse_prog(0,1,put(wrong)),'only a source can reserve black');
+  const tubeFrames=(user,wide,seed,speed,note,rings,hole,pal,extra)=>{
+    m._vse_size(wide); m._vse_init(30);
+    set(0,P.GEN,user ? 14 : GEN.TUNNEL); set(0,P.SEED,seed); set(0,P.SPEED,speed); set(0,P.FADER,255);
+    if (user) {
+      if (!m._vse_prog(0,0,put({...tube.prog,pal}))) throw Error('Tunnel refused');
+      set(0,P.K0,extra*32); set(0,P.K0+1,((hole||6)-1)*4); set(0,P.K0+2,rings?255:0);
+    } else {
+      if (extra) {
+        const twist=X.run({px:[[0,1,0,0,3],[ops.indexOf('ROLL'),0,1,0,2]]},{seed},0,0);
+        set(0,P.K0,twist+extra+1);
+      }
+      set(0,P.K0+1,rings); set(0,P.K0+2,hole); set(0,P.K0+4,pal);
+    }
+    if (note>=0) m._vse_note_on(0,note,100);
+    const bytes=m._vse_w()*m._vse_h()*4, cost=m._vse_next_cost(), frames=[];
+    if (cost!==(user?5:4)*bytes/4) throw Error('Tunnel cost '+cost);
+    for (let i=0;i<8;i++) {
+      if (!m._vse_tick()) throw Error('Tunnel dropped a frame');
+      const ptr=m._vse_rgba();
+      frames.push(Buffer.from(m.HEAPU8.subarray(ptr,ptr+bytes)));
+    }
+    return frames;
+  };
+  for (const wide of [0,1]) for (const args of [[2,64,-1,0,6,0,0],[0,17,12,0,0,7,2],[7321,133,63,1,22,0,0],[2147483647,255,127,0,1,8,4]]) {
+    const native=tubeFrames(false,wide,...args), patch=tubeFrames(true,wide,...args);
+    check(native.every((frame,i)=>frame.equals(patch[i])) && !native[0].equals(native.at(-1)),
+      'Tunnel matches native at '+m._vse_w()+' pixels, seed/speed/note/rings/hole/palette/twist '+args);
+  }
+  m._vse_size(0);
+  // Compare complete images, including the palette and pitch response.
+  const waves = own('PLASMA','GEN');
+  const plasmaFrames = (user,seed,speed,note,wide) => {
+    m._vse_size(wide); m._vse_init(30);
+    set(0,P.GEN,user ? 14 : GEN.PLASMA); set(0,P.SEED,seed); set(0,P.SPEED,speed); set(0,P.FADER,255);
+    if (user && !m._vse_prog(0,0,put(waves.prog))) throw Error('Four waves refused');
+    if (note>=0) m._vse_note_on(0,note,100);
+    const frames=[];
+    for (let i=0;i<10;i++) { m._vse_tick(); frames.push(m._vse_checksum()); }
+    return frames;
+  };
+  for (const wide of [0,1]) for (const args of [[2,64,-1],[0,17,12],[7321,133,63],[2147483647,255,127]]) {
+    const reference=plasmaFrames(false,...args,wide);
+    check(JSON.stringify(reference)===JSON.stringify(plasmaFrames(true,...args,wide)) && new Set(reference).size>1,
+      'Four waves matches native Plasma at '+m._vse_w()+' pixels, seed/speed/note '+args);
+  }
+  m._vse_size(0);
+  // Two layers with a keyed foreground and low antialiasing, as on a fresh video page.
+  m._vse_init(30); m._vse_master(7,1);
+  for (let ch=0;ch<2;ch++) {
+    set(ch,P.GEN,14); set(ch,P.FADER,255); set(ch,P.SEED,ch+1);
+    m._vse_prog(ch,0,put(ch ? waves.prog : own('CYCLE','GEN').prog));
+  }
+  set(0,P.BLEND,BLEND.KEY); set(0,P.K0,12);
+  m._vse_prog(0,1,put(own('MONITOR WALL','FX').prog));
+  check(m._vse_next_cost()===480000 && Array.from({length:30},()=>m._vse_tick()).every(Boolean),
+    'Rings, Monitor wall and Four waves draw all 30 frames with low antialiasing');
+  set(0,P.WIPE,0); set(0,P.WIPE_POS,128);
+  check(m._vse_next_cost()===544000,'an active wipe adds one cycle per pixel');
+  set(0,P.WIPE_POS,256);
+  check(m._vse_next_cost()===480000,'the completed wipe releases that cycle');
+  const roll=X.OPS.findIndex(o=>o[0]==='ROLL');
+  for (const [kind,k] of [['GEN',0],['FX',9],['WIPE',1]]) {
+    const bad={kind,px:[[roll,0,1,0,k]]};
+    check(!X.verify(bad).ok && m._vse_pix_eval(put(bad),0,0,0)===-999999,'reject invalid draw '+kind+' '+k);
+  }
+  const zero=X.compile({nodes:[{id:'out',type:'OUT'}],wires:[]},'BLACK');
+  check(zero.ok && zero.prog.px.length===1 && X.run(zero.prog,{},1,1)===0,'a bare OUT still writes black');
   // CYCLE's rings, through the chip: the same pictures as CYCLE with its RINGS set, frame after frame
   const runGen = (user) => {
     m._vse_init(30);

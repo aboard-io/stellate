@@ -105,7 +105,7 @@ function build(M) {
   // an insert slot (a track's, a GROUP's, a pad strip's). key, keyPad, keyHp (section 35): what a COMPRESSOR or NOISE
   // GATE listens to: -1 the track itself, or another track (by index; keyPad -1 the whole track, 0..7 one pad of a kit);
   // the key's high-pass, 0 off, else the LOW CUT's scale (M.eqCutHz)
-  const insert = obj({ type: oneOf(M.INSERT_TYPES.map((/** @type {any} */ t) => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, 8), steps: int(0, 0xFFFF, 0xFFFF), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
+  const insert = obj({ type: oneOf(M.INSERT_TYPES.map((/** @type {any} */ t) => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, 16), steps: int(0, 0xFFFF, 0xFFFF), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
     key: int(-1, (M.MAX_TRACKS || 8) - 1, -1), keyPad: int(-1, 7, -1), keyHp: num(0, 127, 0),
     prog: int(-1, 63, -1), // (section 49: a USER insert's program, song.micro[prog]; -1 none)
     fir: arr(int(-128, 127, 0), 0, 8) }); // (section 62: FIR ECHO's OWN taps)
@@ -144,7 +144,10 @@ function build(M) {
   // a chain of variants, each played rep loops in turn. The shown variant (sel) is the pattern's own notes inside the
   // rectangle (its stored notes are empty); the others keep theirs, steps from s and rows from lo
   S.subVar = obj({ rep: int(1, 16, 1), notes: arr(S.note, 0, 1024) }, { req: ['rep', 'notes'] });
-  S.sub = obj({ s: int(0, 63, 0), len: int(1, 64, 1), lo: int(0, 127, 0), hi: int(0, 127, 127), sel: int(0, 15, 0), vars: arr(S.subVar, 1, 16) }, { req: ['s', 'len', 'lo', 'hi', 'vars'] });
+  const panelInt = int(Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 0);
+  const panelControl = obj({ key: str(64, ''), value: either(panelInt, arr(bit(0), 1, 12), str(24, '')) });
+  const subPanel = obj({ src: str(20000, ''), controls: arr(panelControl, 0, 16), input: arr(int(0, 33554431, 0), 0, 4096) }, { req: ['src', 'controls'] });
+  S.sub = obj({ panel: subPanel, s: int(0, 63, 0), len: int(1, 64, 1), lo: int(0, 127, 0), hi: int(0, 127, 127), sel: int(0, 15, 0), vars: arr(S.subVar, 1, 16) }, { req: ['s', 'len', 'lo', 'hi', 'vars'] });
   S.pattern = obj({ name: str(16, 'A'), len: int(1, 64, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8) }, { req: ['name', 'len', 'notes'] });
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
@@ -188,7 +191,9 @@ function build(M) {
   S.scene = obj({ id: str(16, 's1'), name: str(16, 'SCENE'), pats: arr(int(-1, 63, 0), 0, 16), padMute: arr(int(0, 255, 0), 0, 16), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, '') }, { req: ['id', 'pats'] });
   // pc: a sound change per track at the section's start (-1 none; 0 the track's own sound; k its sound k)
   // a section's TRANSITION (the transition track): the DSP-88 TRANSITION run over its last bars into the next
-  S.transition = obj({ mode: oneOf(M.REMIX_MODES || ['STUTTER'], 'STUTTER'), length: oneOf(M.REMIX_LENGTHS || ['1 BAR'], '1 BAR'), mix: num(0, 100, 100), seed: int(0, 0xFFFFFF, 1),
+  S.transition = obj({ mode: oneOf(M.REMIX_MODES.concat('SPL'), 'STUTTER'),
+    title: str(15, 'SPL'), source: str(20000, ''), steps: arr(obj({ op: oneOf(M.TX_OPS, 'DRY'), parts: int(1, 16, 1) }, { req: ['op','parts'] }), 1, 16),
+    length: oneOf(M.REMIX_LENGTHS || ['1 BAR'], '1 BAR'), mix: num(0, 100, 100), seed: int(0, 0xFFFFFF, 1),
     slice: oneOf(M.REMIX_SLICES || ['SHRINK'], 'SHRINK'), edit: oneOf(M.REMIX_EDITS || ['RANDOM'], 'RANDOM'), amount: num(0, 100, 50) }, { req: ['mode'] });
   S.section = obj({ scene: str(16, 's1'), bars: int(1, 256, 4), repeat: int(1, 64, 1), pc: arr(int(-1, 15, -1), 0, M.MAX_TRACKS || 8), transition: nul(S.transition) }, { req: ['scene', 'bars'] });
   const fx = obj({ type: oneOf(M.FX_TYPES, 'OFF'), p: arr(num(0, 100, 50), 4, 4), ret: num(0, 100, 70), sync: bit(0), div: int(0, 12, 0), feed: num(0, 100, 0) }); // feed: into the next slot of the chain (3.1)
@@ -222,21 +227,23 @@ function build(M) {
     title: str(60, ''), year: str(12, ''), cat: str(24, ''), licence: str(40, ''),
     // (43.18) PAINT's: a string a frame (each the frame's pairs, as data), in place of data; and colour cycling, ranges of
     // the palette turned round as it plays (rate: steps a second, or with beat steps a beat; rev: the other way)
-    fd: arr(str(180000, ''), 0, 64), cycle: arr(obj({ lo: int(0, 255, 1), hi: int(0, 255, 1), rate: int(0, 255, 0), beat: bit(0), rev: bit(0), on: bit(1) }), 0, 4) });
+    beats: int(0, 16, 0), fd: arr(str(180000, ''), 0, 64), cycle: arr(obj({ lo: int(0, 255, 1), hi: int(0, 255, 1), rate: int(0, 255, 0), beat: bit(0), rev: bit(0), on: bit(1) }), 0, 4) });
   // MOTION and SOLID (43.33, 43.34): a scene of shapes on the stage, each with keys on a timeline in sixteenths (a key
   // is a whole pose and the tween that leaves it), drawn each frame into a clip slot a channel's CLIP source plays
   const motPt = arr(int(-999, 999, 0), 2, 2);
   S.motKey = obj({ t: int(0, 256, 0), x: int(-999, 999, 160), y: int(-999, 999, 100), z: int(-999, 999, 0), s: int(1, 1600, 100), r: int(-3600, 3600, 0), rx: int(-3600, 3600, 0), ry: int(-3600, 3600, 0), p: int(0, 1000, 0), g: int(0, 1000, 1000),
     ease: oneOf(['LINEAR', 'EASE IN', 'EASE OUT', 'BOTH', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'], 'LINEAR'), wait: bit(0) }, { req: ['t'] });
   S.motShape = obj({ kind: oneOf(['LINE', 'BOX', 'OVAL', 'POLY', 'TEXT', 'SPRITE', 'CUBE', 'BALL', 'TUBE', 'CONE', 'RING', 'LATHE', 'LETTER', 'TEAPOT', 'MODEL', 'CHART'], 'BOX'), col: int(0, 255, 1), fill: bit(1), w: int(1, 640, 80), h: int(1, 400, 60), n: int(3, 24, 5),
-    pts: arr(motPt, 0, 64), text: str(24, ''), clip: int(0, 7, 0), path: arr(motPt, 0, 128), follow: bit(0), vel: int(0, 100, 0), pitch: oneOf(['OFF', 'X', 'Y', 'PATH'], 'OFF'),
+    pts: arr(motPt, 0, 64), text: str(24, ''), fit: int(0, 320, 0), clip: int(0, 7, 0), path: arr(motPt, 0, 128), follow: bit(0), vel: int(0, 100, 0), pitch: oneOf(['OFF', 'X', 'Y', 'PATH'], 'OFF'),
     shade: oneOf(['FLAT', 'SMOOTH', 'WIRE'], 'FLAT'), dither: bit(1), keys: arr(S.motKey, 1, 32),
     // a MODEL's: the LIBRARY's item by its name (FOLDER/NAME), or a model brought in (item IMPORT), its mesh packed (solid-lib.js's LIB.pack)
     item: str(64, ''), mesh: str(16384, ''),
     // a CHART's (solid-core.js): its numbers in words, drawn as a pie, bars, a line or an area, the pie's slice pulled out
     // (0: none); a key's g is how much of it is built (GROW)
     data: str(64, ''), chart: oneOf(['PIE', 'BARS', 'LINE', 'AREA'], 'PIE'), pull: int(0, 8, 1) }, { req: ['kind', 'keys'] });
-  S.motScene = obj({ name: str(16, 'SCENE'), slot: int(0, 7, 7), bars: int(1, 16, 2), loop: bit(1), bg: int(0, 255, 0), track: int(-1, 15, -1), shapes: arr(S.motShape, 0, 16),
+  S.motScene = obj({
+    panel: obj({ src: str(20000, ''), controls: arr(panelControl, 0, 6) }, { req: ['src', 'controls'] }),
+    name: str(16, 'SCENE'), slot: int(0, 7, 7), bars: int(1, 16, 2), loop: bit(1), bg: int(0, 255, 0), track: int(-1, 15, -1), shapes: arr(S.motShape, 0, 16),
     cam: obj({ yaw: int(-360, 360, 0), pitch: int(-90, 90, 0), eye: int(64, 4000, 400) }), lights: arr(obj({ az: int(-360, 360, 0), el: int(-90, 90, 0), level: int(0, 100, 0) }), 2, 2), amb: int(0, 100, 20),
     // (43.34) the camera, the room and the lights keyed on the timeline: none, the scene's own above throughout
     camKeys: arr(obj({ t: int(0, 256, 0), ease: oneOf(['LINEAR', 'EASE IN', 'EASE OUT', 'BOTH', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'], 'LINEAR'), yaw: int(-360, 360, 0), pitch: int(-90, 90, 0), eye: int(64, 4000, 400),

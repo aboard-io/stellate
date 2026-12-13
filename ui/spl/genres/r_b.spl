@@ -1,4 +1,3 @@
-spl 2
 # R&B, of the GOSPEL family: 72 BPM, straight, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js r_b
 use "genres"

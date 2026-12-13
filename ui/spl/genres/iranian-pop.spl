@@ -1,4 +1,3 @@
-spl 2
 # IRANIAN POP, of the YACHT ROCK family: 100 BPM, straight, 4/4, in D HAR.
 # Run from an empty machine: node tools/genres.js iranian-pop
 use "genres"

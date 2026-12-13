@@ -1,0 +1,61 @@
+# Four bars. A quick entrance, a long read and an accelerating exit.
+use "neon"
+
+def lettering(words, face, x, y, size, ink)
+  motion.add kind="TEXT" text=words font=face x=x y=y h=size col=ink
+end
+
+def headline(words, x, y, size, ink)
+  caption(words, x, y, size, ink)
+  motion.set key="face" value=2
+end
+
+def settle(x, y, travel, delay, length)
+  glide(0, x + travel, y)
+  if delay > 0
+    glide(delay, x + travel, y)
+  end
+  motion.ease value=2
+  glide(delay + length, x, y)
+  glide(64 - length - delay, x, y)
+  motion.ease value=1
+  glide(64 - delay, x + travel, y)
+  if delay > 0
+    glide(64, x + travel, y)
+  end
+end
+
+# Three parallel strokes form the station mark.
+def bands(x, y, size, speed, first)
+  for i in range(3)
+    let cx = x + round((i - 1) * 34 * size / 100)
+    paper(cx,y,[[-43,32],[-10,-32],[18,-32],[-15,32]],first+i)
+    pose(0,cx-280-i*50,y,size,0)
+    motion.ease value=2
+    pose(speed+i,cx,y,size,0)
+    pose(62-speed+i,cx,y,size,0)
+    motion.ease value=1
+    pose(64,cx-280-i*50,y,size,0)
+  end
+end
+
+def ribbons(x, y, size, speed)
+  bands(x, y, size, speed, 5)
+end
+
+def strap(x, y, width, height, colour)
+  let a = round(width / 2)
+  let b = round(height / 2)
+  paper(x,y,[[-a+b,b],[-a+2*b,-b],[a+b,-b],[a,b]],colour)
+end
+
+
+# Keep the type inside its ribbon as the editor changes the words.
+def fittedline(words, face, x, y, size, width, ink)
+  motion.add kind="TEXT" text=words font=face x=x y=y h=size fit=width col=ink
+end
+
+def fittedheadline(words, x, y, size, width, ink)
+  motion.add kind="TEXT" text=words x=x y=y h=size fit=width col=ink
+  motion.set key="face" value=2
+end

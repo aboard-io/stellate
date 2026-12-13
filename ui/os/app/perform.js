@@ -49,11 +49,7 @@ A.PERF_SETS = SETS;
 const MASTER = [{ k: 'MASTER', name: 'OUT', col: 'g3' }, { k: 'RETURNA', name: 'RET A', col: 't3' }, { k: 'RETURNB', name: 'RET B', col: 't5' }, { k: 'RETURNC', name: 'RET C', col: 't6' }];
 // the TRANSITION's modes: [name, icon, colour, what it does]; lengths in bars
 /** @type {[string, string, string, string][]} */
-const REMIX = [['STUTTER', 'stutter', 't0', 'Repeats a slice, faster and faster'], ['SLOWDOWN', 'smooth', 't4', 'Tape stop'], ['SPEED UP', 'jump', 't1', 'Tape start'],
-  ['HALF TIME', 'down', 't5', 'Half speed, in time'], ['DOUBLE TIME', 'up', 't2', 'Double speed, in time'], ['REVERSE', 'left', 't6', 'Plays backwards'], ['SHUFFLE', 'random', 't3', 'Reorders the slices of the bar'],
-  ['SCRATCH', 'slide', 't7', 'Scratches back and forth'], ['GATE', 'steps', 't3', 'A rhythmic gate'], ['BUILD', 'stairs', 't1', 'Rolls that tighten towards the drop'], ['ECHO OUT', 'loop', 't4', 'Echoes out'],
-  ['FILTER DROP', 'fold', 't5', 'Closes the filter, opens it on the one'], ['PICKUP', 'loop', 't6', 'Echoes the last 1/16 of the bar, then plays on'], ['AUTO', 'dice', 'plus', 'A different transition each bar, from the seed'],
-  ['CHOPPER', 'steps', 't0', 'Chops the mix on the grid: gaps, repeats, reversed and pitched pieces'], ['SPLICER', 'random', 't2', 'Records a bar, then plays it back spliced: an EDIT, or by the seed']];
+const REMIX = M.TRANSITIONS.map(t => [t.name, t.pad, t.colour, t.tip]);
 const SLICES = ['SHRINK', '1/4', '1/8', '1/16', '1/32'];
 const LENS = ['1/4', '1/2', '1', '2', '4', '8'], LEN_BARS = [0.25, 0.5, 1, 2, 4, 8];
 const RX = () => U.perform.remix;
@@ -149,7 +145,7 @@ const stopMotion = (/** @type {number | string} */ key) => { if (M.motionStop &&
 const withLane = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const all = /** @type {{ t: number, k: string }[]} */ ([]); c.s.tracks.forEach((t, i) => PERF.forEach(P => { if (laneIdx(c, i, P.k) >= 0) all.push({ t: i, k: P.k }); })); return all.length ? all[rnd(r, all.length)] : null; };
 const eqOf = (/** @type {number} */ t) => Object.assign({}, EQ_DEF, (M.song.tracks[t] || {}).eq || {});
 const setOf = () => SETS[clamp(U.perform.set | 0, 0, SETS.length - 1)];
-C.def({ id: 'track.eqOn', args: { t: 'int' }, label: 'EQ ON', short: 'EQ', icon: 'power', when: (c, a) => okTrack(c, a), on: (c, a) => okTrack(c, a) && eqOf(a.t).on !== 0,
+C.def({ id: 'track.eqOn', args: { t: 'int' }, label: 'EQ ON', short: 'EQ', icon: 'eqBands', when: (c, a) => okTrack(c, a), on: (c, a) => okTrack(c, a) && eqOf(a.t).on !== 0,
   tip: (c, a) => (c.s.tracks[a.t] || c.tr).name + "'s EQ on or off", gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }),
   run: (c, a) => { const eq = c.s.tracks[a.t].eq; return eq ? [O.set(['tracks', a.t, 'eq', 'on'], eq.on === 0 ? 1 : 0)] : [O.set(['tracks', a.t, 'eq'], Object.assign({}, EQ_DEF, { on: 0 }))]; } });
 C.defs('arrange', [

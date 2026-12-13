@@ -266,7 +266,8 @@ const MAXPI4 = [8, 1, 127, 16, 127, 127, 14, 48, 99, 3, 3, 1];
 F.PERF = { LEN: 110, INST: 8, ILEN: 12, NAME: 100, KEYS: PI4, MAX: /** @type {number[]} */ ([]).concat(...Array(8).fill(MAXPI4), [12, 1, 3, 11], NAME) };
 const HEAD4P = 'LM  8976PE'.split('').map(c => c.charCodeAt(0));
 /** an instrument's numbers by name @param {ArrayLike<number>} d @param {number} i 0..7 @returns {Record<string, number>} */
-F.inst = (d, i) => { /** @type {Record<string, number>} */ const o = {}; PI4.forEach((k, j) => { o[k] = d[i * 12 + j] | 0; }); return o; };
+F.inst = (d, i) => {
+  /** @type {Record<string, number>} */ const o = {}; PI4.forEach((k, j) => { o[k] = d[i * 12 + j] | 0; }); return o; };
 /** @param {ArrayLike<number>} d */
 F.perfName = d => { let s = ''; for (let i = 0; i < 10; i++) { const c = d[100 + i] | 0; s += c >= 32 && c < 127 ? String.fromCharCode(c) : ' '; } return s.trim(); };
 /** a performance as its message @param {number[]} d @param {number} [ch] */

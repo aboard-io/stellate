@@ -1,17 +1,17 @@
 {
   "key": "vid",
   "title": "VID",
-  "lead": "VID is the page of the VSE-88, the video chip: four channels of picture, played by the tracks' notes as the sound chips are.",
+  "lead": "Give a song a moving picture. Start with a loop, draw a frame or let a track play the lights.",
   "about": [
-    "The VSE-88 draws a picture of 320 by 200 from four channels. Each channel has a SOURCE (a pattern, WORDS, or a CLIP of film) and a BLEND that sets how it goes over the channels before it. A track's notes can play a channel: a note can set its colour and scale, and its envelope can make it show only while the note sounds.",
-    "The picture stands at the left, twice its size. Down the right is one of nine views, picked with the buttons in the header: CHANNELS, SETUP, CLIPS, CUES, WIPES, BLOCKS, SOURCE, LIBRARY and PAINT, where the picture becomes a canvas (PAINT has a chapter of its own).",
-    "There are no knobs on this page: values are bars and numbers."
+    "Open MOTION and pick an empty scene. Point at a loop to see it move. The arrows above the pictures change collections. On a small screen, use the arrows below the picture to try one loop at a time.",
+    "Choose a loop to try its controls in SCRIPT. RUN puts the picture on channel 1. If you want the previous picture back, choose UNDO.",
+    "A scene holds the drawing and the moves. A channel puts it on screen. You can work on one scene while another plays. The VSE-88 mixes four channels into a picture 320 pixels wide and 200 tall."
   ],
   "areas": [
     {
       "name": "THE VIEWS",
       "where": "the buttons at the top right",
-      "text": "Pick what the right side of the page shows: CHANNELS, SETUP, CLIPS, CUES, WIPES, BLOCKS, SOURCE, LIBRARY or PAINT.",
+      "text": "Build a picture in PAINT, MOTION or SOLID. Mix it in CHANNELS. Use TIMELINE to see where the picture changes across the song. CUES and WIPES let you place those changes on a particular bar.",
       "cmds": ["vid.view"]
     },
     {
@@ -23,13 +23,13 @@
     {
       "name": "CHANNELS",
       "where": "the right side, the CHANNELS view: four strips",
-      "text": "A strip for each channel. Click a strip to show its card below. SOURCE picks what it draws and BLEND how it goes over the others. MUTE leaves it out; SOLO shows only the soloed channels. FADER sets how much of it is in the picture. NOTES picks the track whose notes play it, and SHOWS gives the note now and how much shows.",
+      "text": "Use the crossed eye to mute a picture without moving its fader. Select the open eye to solo a channel. Select a second eye to see the two together. Mute takes priority. If a picture disappears, open Source and choose Unmute or Join Solo. The fader controls opacity, Blend sets how the layers combine and Notes links a track to the picture.",
       "cmds": ["vid.sel", "vid.gen", "vid.blend", "vid.mute", "vid.solo", "vid.fader", "vid.from"]
     },
     {
       "name": "THE CHANNEL'S CARD",
       "where": "the CHANNELS view, under the strips",
-      "text": "The picked channel's settings. SEED sets its colours and shapes, SPEED how fast it moves (64 is its own speed). MOVE opens MOTION's CHANNEL on it: where it is, its size and its turn. ENVELOPE makes it show only while its notes play, shaped by ATTACK, DECAY, SUSTAIN and RELEASE in frames. STARTS ON picks NOTES or SYLLABLES too; LEVEL lets the track's loudness set how much shows.",
+      "text": "Choose Source to see presets and controls for this picture. Change Seed for a different shape or colour. Speed 64 plays at normal speed. Move changes position, size and angle. To bring the picture in with each note, choose a track under Notes and turn on Envelope. Try Level to follow the loudness of the track.",
       "cmds": ["vid.source", "vid.seed", "vid.speed", "vid.env", "vid.a", "vid.d", "vid.s", "vid.r", "vid.trig", "vid.level"]
     },
     {
@@ -53,7 +53,7 @@
     {
       "name": "DESIGNS",
       "where": "the SOURCE view, under the settings, once the song has picture designs",
-      "text": "Designs made on DESIGN's VIDEO EFFECT and WIPE pages run on the VSE-88 itself. THE DESIGN IT DRAWS picks a USER source's design; its settings then come up named as the design names them. ITS EFFECT runs an effect design over whatever the channel draws. ITS OWN WIPE gives the channel a wipe of its own, which a cue picks as ITS OWN on the WIPES sheet. The pencil opens the design.",
+      "text": "Choose USER and pick THE DESIGN IT DRAWS to make a picture. ITS EFFECT changes that picture. ITS OWN WIPE sets the transition a cue uses when you choose ITS OWN on the WIPES sheet. The pencil opens the wiring. The angle brackets open the program in SCRIPT. Try a change in the preview. UPDATE applies your changes. COPY gives this channel a separate design when another channel shares the original.",
       "cmds": ["vid.prog", "vid.fx", "vid.wprog"]
     },
     {
@@ -65,7 +65,7 @@
     {
       "name": "CARTRIDGE",
       "where": "the SETUP view, under SETUP",
-      "text": "The TYPE CARTRIDGE slot. Put the cartridge in for eight more faces for WORDS; take it out and those words are drawn in SANS. The slot turns red when the song wants a face the cartridge holds and it is out.",
+      "text": "Set the source to Words and type Late Show. Try News, Sports, Ident and Late Show. Watch the same words change from narrow print to handwriting. These four presets choose a face, finish and entrance. Eject Type Cartridge 1 to see Sans in their place. Insert it again to restore the lettering.",
       "cmds": ["vid.cart"]
     },
     {
@@ -83,7 +83,7 @@
     {
       "name": "CLIPS",
       "where": "the right side, the CLIPS view",
-      "text": "The eight slots of clip memory, with how much is used. Click a slot to pick it. FILE brings in a picture or a film; the star puts in a TEST CARD; the last button empties the slot. Under the slots, the picked clip's NAME, NOTE, TITLE, YEAR, CAT. NO. and LICENCE, all yours to edit. An empty slot offers the LIBRARY.",
+      "text": "Choose an empty slot. Use the arrow to import a picture or film, or press the colour bars for a moving test card. In an occupied slot the bars replace the clip. Undo brings it back. Select the slot to edit its title, year, source and licence. The last button clears the slot.",
       "cmds": ["vid.clipPick", "vid.clipImport", "vid.clipTest", "vid.clipDel", "vid.clipName", "vid.clipNote", "vid.clipTitle", "vid.clipYear", "vid.clipCat", "vid.clipLicence"]
     },
     {
@@ -93,10 +93,22 @@
       "cmds": ["vid.libPick", "vid.libName", "vid.libNote", "vid.libTitle", "vid.libYear", "vid.libCat", "vid.libLicence", "vid.libSlot", "vid.libLen", "vid.libPut"]
     },
     {
+      "name": "1980s BROADCAST",
+      "where": "Script, Open, Pictures",
+      "text": "Try Station ident, Evening news and Tonight. Count four bars. The first brings the lettering on. The middle two give you time to read. The last takes it away. Shorten Entrance and watch where the extra time goes. In Evening news, set Spin to zero. Move it below zero to reverse the globe. Type your own Report and try Round under Typeface. Can you read it twice before it leaves?",
+      "cmds": ["spl.field"]
+    },
+    {
+      "name": "1980s PICTURE LOOPS",
+      "where": "VID, Motion or Solid, an empty scene",
+      "text": "Point at a picture or use the arrows on a small screen. Open Peak hold. Count four twice. Turn off 1, 3, 5 and 7. The meters lift on beats 2 and 4 of each bar, a backbeat you can see. Try the opposite. Which feels stronger? Run puts the loop on channel 1. Choose Controls in Motion to reopen the switches. Script opens the program itself.",
+      "cmds": []
+    },
+    {
       "name": "TIMELINE",
       "where": "the TIMELINE view",
-      "text": "The film across the song's bars: the sections over the top, then a row for each channel showing when it is in the picture. A wipe is drawn over its beats with its icon, a cut is a line, WORDS show their text. Click a row to cut or wipe that channel in (where it is out) or out (where it is in); drag a cue to move it. The picked cue's wipe, beats and edge are beside the picture.",
-      "cmds": []
+      "text": "Turn on Music. Find a lead entrance and click a channel below it to change the picture there. Drag a cue to move it. Drag the ruler to inspect the wipe. Smear and Stutter pause while you scrub. Note envelopes stay live. Press Play at the left to hear the bar or X to leave the preview. Click a Motion or Solid frame to edit it.",
+      "cmds": ["vid.showMusic", "vid.scrub"]
     },
     {
       "name": "CLIP ART",
@@ -125,19 +137,19 @@
     {
       "name": "WIPES",
       "where": "the right side, the WIPES view",
-      "text": "The wipe sheet: each wipe drawn as a picture of its shape, by family and page. Click one to give it to the cue; with no cue, it is picked to TRY, which runs it once on the picture. For a cue, SOFT sets how soft the edge is, EDGE adds a band of colour along it, the colour beside it picks that colour, and REVERSE runs the wipe the other way.",
+      "text": "Choose a wipe cue, then a shape. Set Edge to 4 and choose Gold. Try shows the stripe moving across the cue's channel. Soft blurs the edge. Reverse changes direction. Without a cue, Try uses the selected channel. Pick Blinds 8/135 and press Script. Pause halfway. Set Slats to 9 and turn Phase to tilt the edges. Run saves the wipe on this channel. Choose Its own on the cue to use your version.",
       "cmds": ["vid.wipeFam", "vid.wipePage", "vid.wipeTry", "vid.cueWipe", "vid.cueSoft", "vid.cueBorder", "vid.cueBcol", "vid.cueRev"]
     },
     {
       "name": "BLOCKS",
       "where": "the right side, the BLOCKS view: the row of boxes",
-      "text": "A row of boxes, each a picture, words and music; ON AIR plays them in order, in a loop, and OFF AIR brings your song back. Click a box to open it below; + adds one. Past six tiles the row has pages, and the numbers under it turn them. The box picked shows on the picture while BLOCKS is up. The boxes belong to the machine, not the song, and their edits are not undo steps.",
+      "text": "Each box holds a picture, words and music. Click a box to edit it or + to add one. The numbers below turn the page. ON AIR plays the boxes in a loop. Open TIMELINE to see the clock and what plays next. RETURN TO SONG or OFF AIR brings your music back. Boxes stay on this machine. Undo cannot recover a box edit.",
       "cmds": ["vid.blocksAir", "vid.boxPick", "vid.boxAdd", "vid.boxPage"]
     },
     {
       "name": "THE BOX",
       "where": "the BLOCKS view, under the boxes",
-      "text": "The box picked: move it left or right, DUPLICATE, SKIP (kept but left out of the loop) and DELETE. PICTURE, a preset and RANDOM set what it shows. WORDS picks your words, the time, the temperature or none, with a font and a look. CRAWL runs a line along the bottom. MUSIC, its length in SECONDS, BARS or the song's, EVERY, and IN BY (how it comes in) finish it.",
+      "text": "Use the arrows to move a box earlier or later. The arrow against a bar skips this box on each pass. Press it again to bring the box back. Choose Duplicate to try a second version. Set the picture, words and crawl, then choose a duration and an entrance wipe. Every sets how often this box appears in the loop.",
       "cmds": ["vid.boxMove", "vid.boxDup", "vid.boxSkip", "vid.boxDel", "vid.boxBg", "vid.boxPre", "vid.boxRandom", "vid.boxKind", "vid.boxFont", "vid.boxLook", "vid.boxText", "vid.boxCrawl", "vid.boxMusic", "vid.boxLen", "vid.boxSecs", "vid.boxBars", "vid.boxEvery", "vid.boxWipe"]
     },
     {
@@ -146,12 +158,33 @@
       "text": "With WORDS set to AD the box plays an ad: a ten-second clip for a made-up business, built from the chip's own parts. Two pictures with a wipe between them, its lines as text on cues, each line zoomed, slid or turned in. THE AD picks which. The box's CRAWL, MUSIC and length are still yours; it cuts in.",
       "cmds": ["vid.boxAd"]
     },
-    {"name": "MOTION", "where": "the MOTION view: the stage, the timeline under it", "text": "A scene is shapes moving on the VSE-88's stage: LINE, BOX, OVAL, POLY, TEXT and SPRITE, up to 16 a scene, four scenes a song. NEW SCENE makes one; a kind's button adds a shape; a drag moves it. THE SCENE tab holds its length in bars, its backdrop, LOOP, and ON CHANNEL, which plays it into a clip slot a channel shows.", "cmds": ["motion.scene", "motion.new", "motion.remove", "motion.bars", "motion.slot", "motion.bg", "motion.loop", "motion.air", "motion.add", "motion.del", "motion.pick", "motion.raise", "motion.text", "motion.points", "motion.set", "motion.tab", "motion.tool"]},
-    {"name": "KEYS AND PATHS", "where": "the MOTION view: the timeline, THE SHAPE tab", "text": "Move the timeline's cursor, pose the shape, and that is a key: a whole pose at a time, in sixteenths. Between keys the shape eases as the key says: LINEAR, EASE IN, EASE OUT, STEP, GLIDE and more. A drawn path carries a shape along it, turned to follow. WAIT holds a key for a note; NOTES picks the track whose notes drive it.", "cmds": ["motion.at", "motion.key", "motion.keyDel", "motion.keyGo", "motion.ease", "motion.pose", "motion.path", "motion.wait", "motion.track"]},
+    {"name": "MOTION", "where": "the MOTION view: the stage, the timeline under it", "text": "Choose one of the four pictures below the stage. On the small screen tap the scene name. CH 1 means channel 1 uses this picture. Choose another picture to edit it. The audience still sees the first one. To switch, open Scene and press 1 under On Channel. Undo takes you back. To draw a new picture, pick Empty, then New Scene. Add a shape and drag it on the stage.", "cmds": ["motion.scene", "motion.new", "motion.remove", "motion.bars", "motion.slot", "motion.bg", "motion.loop", "motion.air", "motion.add", "motion.del", "motion.pick", "motion.raise", "motion.text", "motion.points", "motion.set", "motion.tab", "motion.tool"]},
+    {"name": "KEYS AND PATHS", "where": "the MOTION view: the timeline, THE SHAPE tab", "text": "Add a box and choose MOVE. Drag it left at the start, advance one beat and drag it right. Each drag saves a pose. Move the cursor between them. On the first key, try LINEAR and STEP under TWEEN. LINEAR moves steadily. STEP waits, then jumps. SET KEY saves a pose. DROP KEY removes it. WAIT holds the pose until the chosen track plays a note.", "cmds": ["motion.at", "motion.key", "motion.keyDel", "motion.keyGo", "motion.ease", "motion.pose", "motion.path", "motion.wait", "motion.track"]},
     {"name": "SOLID", "where": "the SOLID view: the same stage and timeline", "text": "Solids on the stage and timeline. LIBRARY: hundreds in twelve folders, found by name; a tap adds one. IMPORT: an OBJ or STL file, thinned to fit. Drawn FLAT, SMOOTH or WIRE in the colour's palette row. SPIN keys a turn. The camera goes round, up and back; two lights and the room's shade it. + CAM keys them, as a shape is keyed. Priced against the chip's cycles.", "cmds": ["solid.add", "solid.lib", "solid.folder", "solid.find", "solid.import", "solid.spin", "solid.cam", "solid.light", "solid.amb", "solid.camKey", "solid.camKeyDel", "solid.camEase"]},
     {"name": "CHARTS", "where": "the SOLID view: CHART beside LIBRARY", "text": "CHART adds business graphics in 3D, the way 1980s presentation software drew them: a PIE (one slice can be pulled out), BARS on a floor, a LINE ribbon or a filled AREA. Type the numbers, with names if you like (SALES 42, RENT 18, ADS 12), up to eight; each slice or bar gets its own colour. GROW builds the chart in over the first bar, one piece after another. Camera, lights and SPIN work on it too.", "cmds": ["solid.data", "solid.grow"]}
   ],
   "howto": [
+    {
+      "title": "Put a name over a moving picture",
+      "steps": [
+        "Put a moving picture on channel 2. Leave channel 1 free for the title.",
+        "Choose an empty Motion scene. Open Lower third in 1980s Broadcast.",
+        "In Preview, type a name and place. Try a longer name and watch the letters shrink to fit. Run puts the title on channel 1.",
+        "Watch the two channels together. Colour zero on the title lets the moving picture show through.",
+        "Open Controls in Motion. Change the name and adjust Height to leave the subject visible. Choose Update. Undo restores both."
+      ]
+    },
+    {
+      "title": "See phase in a row of dots",
+      "steps": [
+        "Choose MOTION and an empty scene. Find OPTICAL TOYS with the arrows and open PENDULUM WAVE.",
+        "Set PHASE to zero. The dots rise together. Follow one dot as you turn PHASE up.",
+        "The wave travels sideways even though each dot moves straight up and down. Phase tells you how far through a cycle each dot has travelled.",
+        "Try SWING. It changes how far the dots travel. Can you make a shallow wave with a steep slope?",
+        "Choose RUN to keep the wave. Back in MOTION, select the scene and choose CONTROLS.",
+        "Tap the picture to pause. Drag STEP to inspect a pose. UPDATE keeps your changes and CANCEL leaves the scene alone."
+      ]
+    },
     {
       "title": "Make a channel follow the bass",
       "steps": [

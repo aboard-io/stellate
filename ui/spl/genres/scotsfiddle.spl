@@ -1,4 +1,3 @@
-spl 2
 # SCOTSFIDDLE, of the FADO family: 116 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js scotsfiddle
 use "genres"

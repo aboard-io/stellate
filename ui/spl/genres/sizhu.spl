@@ -1,4 +1,3 @@
-spl 2
 # SIZHU, of the GAMELAN family: 78 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js sizhu
 use "genres"

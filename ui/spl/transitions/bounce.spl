@@ -1,0 +1,9 @@
+# @icon rx:BOUNCE
+# @about Answer half speed with double speed, twice.
+# @pad 17 t2 rx:BOUNCE
+section.transition k=here.section mode="BOUNCE" steps=[
+  {op: "HALF", parts: 1},
+  {op: "DOUBLE", parts: 1},
+  {op: "HALF", parts: 1},
+  {op: "DOUBLE", parts: 1}
+]

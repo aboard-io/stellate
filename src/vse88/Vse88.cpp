@@ -42,10 +42,6 @@ int sin8(int phase) {
 }
 
 namespace {
-uint32_t xorshift(uint32_t &s) {
-  s ^= s << 13; s ^= s >> 17; s ^= s << 5;
-  return s;
-}
 Rgb12 rgb12(int r, int g, int b) { return Rgb12((r << 8) | (g << 4) | b); }
 int isqrt(int v) {  // floor(sqrt(v)), bit by bit
   int r = 0;
@@ -488,46 +484,6 @@ uint8_t glyphRow(char c, int row) {
 
 // (WORDS is drawn in Type.cpp: the type ROM and its looks, 43.10)
 
-// ---- the wipe ROM ------------------------------------------------------------------------------------------------
-int wipeAt(int wipe, int x, int y) {
-  int dx = x - W / 2, dy = y - H / 2, adx = iabs(dx), ady = iabs(dy);
-  auto c = [](int v) { return v < 0 ? 0 : v > 255 ? 255 : v; };
-  switch (wipe & 31) {
-    case 0: return x * 255 / (W - 1);                               // left to right
-    case 1: return 255 - x * 255 / (W - 1);                         // right to left
-    case 2: return y * 255 / (H - 1);                               // top to bottom
-    case 3: return 255 - y * 255 / (H - 1);                         // bottom to top
-    case 4: return (x * 255 / (W - 1) + y * 255 / (H - 1)) / 2;     // a diagonal from the top left
-    case 5: return (255 - x * 255 / (W - 1) + y * 255 / (H - 1)) / 2;  // from the top right
-    case 6: return c((adx * 255 / (W / 2)) > (ady * 255 / (H / 2)) ? adx * 255 / (W / 2) : ady * 255 / (H / 2));  // a box out
-    case 7: return 255 - wipeAt(6, x, y);                           // a box in
-    case 8: return c(isqrt(dx * dx + dy * dy) * 255 / 189);         // an iris out
-    case 9: return 255 - wipeAt(8, x, y);                           // an iris in
-    case 10: return c((adx * 255 / (W / 2) + ady * 255 / (H / 2)) / 2);  // a diamond out
-    case 11: return angle256(dx, dy);                               // a clock
-    case 12: return 255 - angle256(dx, dy);                         // a clock backwards
-    case 13: return (y % 25) * 255 / 24;                            // blinds across
-    case 14: return (x % 32) * 255 / 31;                            // blinds down
-    case 15: return c(((x / 40 + y / 40) & 1) * 128 + ((x % 40) + (y % 40)) * 127 / 78);  // a checkerboard
-    case 16: return c(adx * 255 / (W / 2));                         // barn doors opening
-    case 17: return 255 - wipeAt(16, x, y);                         // barn doors closing
-    case 18: return c(ady * 255 / (H / 2));                         // a split opening
-    case 19: return 255 - wipeAt(18, x, y);                         // a split closing
-    case 20: return int(hash2(uint32_t(x), uint32_t(y)) & 255);     // a dissolve
-    case 21: return int(hash2(uint32_t(x / 8), uint32_t(y / 8)) & 255);  // a dissolve in blocks
-    case 22: return ((x + y) % 32) * 255 / 31;                      // blinds on the slant
-    case 23: return c((adx * 255 / (W / 2)) < (ady * 255 / (H / 2)) ? adx * 255 / (W / 2) : ady * 255 / (H / 2));  // a cross
-    case 24: return c(x * 255 / (W - 1) * 3 / 4 + 32 + sin8(y * 4) / 4);   // a wave across
-    case 25: return (angle256(dx, dy) + isqrt(dx * dx + dy * dy) * 2) & 255;  // a spiral
-    case 26: return c(isqrt(dx * dx + dy * dy) * 255 / 189 * 3 / 4 + 32 + sin8(angle256(dx, dy) * 5) / 4);  // a star
-    case 27: return (angle256(dx, dy) * 4) & 255;                   // a pinwheel
-    case 28: return c(y * 255 / (H - 1) * 3 / 4 + iabs((x % 40) - 20) * 3);  // teeth
-    case 29: return c(y * 255 / (H - 1) / 2 + int(hash2(uint32_t(x / 8), 7) & 127));  // rain
-    case 30: return c((ady / 10) * 255 / 9);                        // bands out from the middle
-    default: return ((x + ((y / 20) & 1) * (W / 2)) % W) * 255 / (W - 1);  // bricks
-  }
-}
-
 // ---- the envelope -------------------------------------------------------------------------------------------------
 void Envelope::noteOn(int vel) {
   if (vel < 1) vel = 1;
@@ -776,8 +732,8 @@ uint32_t Chip::frameCost() const {
   for (int k = 0; k < CLIP_SLOTS; ++k)
     if (sceneOnAir(k)) cost += sceneLast_[size_t(k)].cost;
   // the master: a cycle a pixel for each of TRAILS and FRAME ECHO, half for the scanlines, the title's band of lines
-  if (master.trails > 0) cost += PIXELS;
-  if (master.echo > 0 && !isWide()) cost += PIXELS;  // (WIDE: no STUTTER, its buffer the picture's)
+  if (master.previewFrame < 0 && master.trails > 0) cost += PIXELS;
+  if (master.previewFrame < 0 && master.echo > 0 && !isWide()) cost += PIXELS;  // (WIDE: no STUTTER, its buffer the picture's)
   if (master.scan > 0) cost += PIXELS / 2;
   cost += uint32_t(PIXELS) * aaCost(master.aa) / 2;  // ANTIALIAS (43.36)
   if (title.on()) cost += 2 * 20 * W;
@@ -828,10 +784,15 @@ void Chip::render(int t, Picture &pic) {
 
 void Chip::drawChannel(int i, int t, Picture &pic) {
   Channel &c = ch[size_t(i)];
-  if (c.gen == Gen::WORDS && c.text != c.textWas) c.textWas = c.text, c.textAt = t;  // (ENTRANCE: the frames since the words changed, in the eighth setting)
+  // Seek procedural sources independently of the running note envelopes.
+  // A held frame must neither retrigger nor age a live entrance.
+  const bool preview = master.previewFrame >= 0;
+  if (preview) t = master.previewFrame;
+  const int clipAge = preview ? t : t - c.clipStart;
+  if (!preview && c.gen == Gen::WORDS && c.text != c.textWas) c.textWas = c.text, c.textAt = t;  // (ENTRANCE: the frames since the words changed, in the eighth setting)
   if (hidden(c)) return;  // wiped all the way out: neither drawn nor mixed (43.35)
   if (c.gen == Gen::WORDS) {
-    Knobs k = c.knob; k[7] = std::min(255, std::max(0, t - c.textAt));
+    Knobs k = c.knob; k[7] = preview ? 255 : std::min(255, std::max(0, t - c.textAt));
     words(c.text, c.seed, c.speed, t, c.frame, c.note, c.font >= DISK_FIRST ? (disk ? c.font : 0) : c.font >= CART_FIRST && !cart ? 0 : c.font, c.look, &k);
   }
   else if (c.gen == Gen::CLIP) {
@@ -853,10 +814,16 @@ void Chip::drawChannel(int i, int t, Picture &pic) {
       // note, a flipbook (through to B, then the loop, as time does); PITCH picks the frame by the note (C3 the first,
       // round the clip's frames)
       const int step = c.knob[7];
-      int len = b - a, p = step == 1 ? c.notes : (t - c.clipStart) * c.speed / 64;
+      int len = b - a, p = step == 1 ? c.notes : clipAge * c.speed / 64;
       if (p < 0) p = 0;
       int idx;
       if (step == 2) idx = c.note < 0 ? 0 : ((c.note - 48) % n + n) % n;
+      else if (step == 0 && c.clipBeats > 0 && c.songStep >= 0) {
+        // One complete traversal per musical cycle. Seek directly, even across a dropped frame or a tempo change.
+        const int period = c.clipBeats * 4 * 256;
+        const int page = (c.songStep % period) * (c.pingpong ? len * 2 : len) / period;
+        idx = page < len ? a + page : b - 1 - (page - len);
+      }
       else if (p < b) idx = p;
       else {
         int q = (p - b) % (c.pingpong ? 2 * len : len);
@@ -866,7 +833,7 @@ void Chip::drawChannel(int i, int t, Picture &pic) {
       // back and forth, as a hand on a turntable, for half a second)
       if (c.knob[5] == 1) idx = (n - 1) - idx;
       if (c.knob[6]) {
-        int age = t - c.clipStart;
+        int age = clipAge;
         if (age >= 0 && age < 16) idx = ((idx + sin8(age * 24) * c.knob[6] / (127 * 24)) % n + n) % n;
       }
       const auto &src = k.frames[size_t(idx)];
@@ -877,23 +844,21 @@ void Chip::drawChannel(int i, int t, Picture &pic) {
       clipLook(c.frame, t, &c.knob);
     }
   } else if (c.gen == Gen::STARS && c.knob[5]) {  // (JUMP: the frames since its last note, in the eighth setting)
-    Knobs k = c.knob; k[7] = std::min(255, std::max(0, t - c.clipStart));
+    Knobs k = c.knob; k[7] = std::min(255, std::max(0, clipAge));
     generate(c.gen, c.seed, c.speed, t, c.frame, c.note, &k);
   } else if (c.gen == Gen::USER) {  // (43.20: its program, a pixel at a time, from the palette it names)
     if (!c.pixGen) { c.frame.px.fill(0); c.frame.pal.fill(0); }
     else {
       userPalette(c.pixGen->pal, c.seed, c.note, c.frame);
+      if (c.pixGen->black) c.frame.pal[0] = 0;
       PixCtx x; x.t = t; x.note = c.note; x.speed = c.speed; x.seed = c.seed; x.knob = c.knob.data();
-      for (int y = 0; y < H; ++y)
-        for (int xx = 0; xx < W; ++xx) c.frame.px[size_t(y * W + xx)] = uint8_t(pixRun(*c.pixGen, x, xx, y) & 255);
+      raster_.begin(*c.pixGen, x);
+      for (int y = 0; y < H; ++y) {
+        raster_.row(x, y);
+        for (int xx = 0; xx < W; ++xx) c.frame.px[size_t(y * W + xx)] = uint8_t(raster_.at(xx) & 255);
+      }
     }
   } else generate(c.gen, c.seed, c.speed, t, c.frame, c.note, &c.knob);
-  if (c.pixFx) {  // its USER effect (43.20): the frame remapped, READ reading the frame as the source drew it
-    fxSrc_ = c.frame;
-    PixCtx x; x.t = t; x.note = c.note; x.speed = c.speed; x.seed = c.seed; x.knob = c.knob.data(); x.src = &fxSrc_;
-    for (int y = 0; y < H; ++y)
-      for (int xx = 0; xx < W; ++xx) c.frame.px[size_t(y * W + xx)] = uint8_t(pixRun(*c.pixFx, x, xx, y) & 255);
-  }
   std::array<Rgb15, 256> lut;
   for (int k = 0; k < 256; ++k) lut[size_t(k)] = widen(c.frame.pal[size_t(k)]);
   int op = c.opacity();
@@ -902,6 +867,31 @@ void Chip::drawChannel(int i, int t, Picture &pic) {
   // (KEY-OVER keys colour 0 out; the generators drawn on black leave their black out whatever the blend)
   bool keyed = c.blend == Blend::KEY || c.gen == Gen::STARS || c.gen == Gen::CUBE || c.gen == Gen::WORDS ||
                c.gen == Gen::SWOOP || c.gen == Gen::GLOBE || c.gen == Gen::LASER;
+  const bool box = c.pixFx && pixBox2(*c.pixFx);
+  if (c.pixFx) {
+    fxSrc_ = c.frame;
+    PixCtx x; x.t = t; x.note = c.note; x.speed = c.speed; x.seed = c.seed; x.knob = c.knob.data(); x.src = &fxSrc_;
+    raster_.begin(*c.pixFx, x);
+    for (int y = 0; y < H; ++y) {
+      raster_.row(x, y);
+      for (int xx = 0; xx < W; ++xx) {
+        const size_t at = size_t(y * W + xx);
+        const uint32_t v = uint32_t(raster_.at(xx));
+        if (!box) { c.frame.px[at] = uint8_t(v); continue; }
+        // The master filter only needs its scratch picture after mixing.
+        // Borrow it for the colour and keep coverage in the channel byte.
+        int r = 0, g = 0, b = 0, n = 0;
+        for (int shift = 0; shift < 32; shift += 8) {
+          const uint8_t index = uint8_t(v >> shift);
+          if (keyed && !index) continue;
+          const Rgb15 colour = lut[index];
+          r += r15(colour); g += g15(colour); b += b15(colour); ++n;
+        }
+        c.frame.px[at] = uint8_t(n);
+        aaSrc_.px[at] = n ? rgb15((r + n / 2) / n, (g + n / 2) / n, (b + n / 2) / n) : 0;
+      }
+    }
+  }
   // its cells (43.35), as the frame was drawn: a cell is set where one of its 8 pixels changes the picture. A pixel
   // that does not: colour 0 keyed out, or black added, screened or differenced (the picture under it as it was)
   {
@@ -911,8 +901,11 @@ void Chip::drawChannel(int i, int t, Picture &pic) {
     const int cw = W / CELL;
     c.cells.assign(size_t(cw * H), 0);
     for (int y = 0; y < H; ++y)
-      for (int x = 0; x < W; ++x)
-        if (shows[c.frame.px[size_t(y * W + x)]]) c.cells[size_t(y * cw + x / CELL)] = 1;
+      for (int x = 0; x < W; ++x) {
+        const size_t at = size_t(y * W + x);
+        const bool visible = box ? c.frame.px[at] && (!blackClear || aaSrc_.px[at]) : shows[c.frame.px[at]];
+        if (visible) c.cells[size_t(y * cw + x / CELL)] = 1;
+      }
   }
   const bool cells = byCells(c);
   // the wipe: its ramp (drawn once a pattern), the edge's position scaled so 256 is all of it even with a soft edge
@@ -920,24 +913,20 @@ void Chip::drawChannel(int i, int t, Picture &pic) {
   int soft = c.wipeSoft < 0 ? 0 : c.wipeSoft > 64 ? 64 : c.wipeSoft, border = c.wipeBorder < 0 ? 0 : c.wipeBorder > 32 ? 32 : c.wipeBorder;
   int edge = c.wipePos * (256 + soft) / 256;
   Rgb15 bcol = widen(c.wipeBorderCol);
-  if (c.wipe == WIPE_USER && c.pixWipe) {  // its own (43.20): drawn once a program
+  const PixProg *program = c.wipe == WIPE_USER ? c.pixWipe.get() :
+                           wipeProgram(c.wipe);
+  if (program) {
     auto &rp = ramp_[size_t(i)];
-    const int key = int(c.pixWipe->id & 0x3FFFFFFF) | 0x40000000;
+    const int key = c.wipe == WIPE_USER ? (int(program->id & 0x3FFFFFFF) | 0x40000000) : c.wipe;
     if (rampId_[size_t(i)] != key || rp.size() != size_t(PIXELS)) {
       rp.resize(size_t(PIXELS));
       PixCtx x; x.seed = c.seed; x.knob = c.knob.data();
-      for (int y = 0; y < H; ++y)
-        for (int xx = 0; xx < W; ++xx) { int r = pixRun(*c.pixWipe, x, xx, y); rp[size_t(y * W + xx)] = uint8_t(r < 0 ? 0 : r > 255 ? 255 : r); }
+      raster_.begin(*program, x);
+      for (int y = 0; y < H; ++y) {
+        raster_.row(x, y);
+        for (int xx = 0; xx < W; ++xx) { int r = raster_.at(xx); rp[size_t(y * W + xx)] = uint8_t(r < 0 ? 0 : r > 255 ? 255 : r); }
+      }
       rampId_[size_t(i)] = key;
-    }
-    ramp = rp.data();
-  } else if (c.wipe >= 0 && c.wipe < wipeCount()) {
-    auto &rp = ramp_[size_t(i)];
-    if (rampId_[size_t(i)] != c.wipe || rp.size() != size_t(PIXELS)) {
-      rp.resize(size_t(PIXELS));
-      for (int y = 0; y < H; ++y)
-        for (int x = 0; x < W; ++x) rp[size_t(y * W + x)] = uint8_t(wipeRamp(c.wipe, x, y));
-      rampId_[size_t(i)] = c.wipe;
     }
     ramp = rp.data();
   }
@@ -957,7 +946,8 @@ void Chip::drawChannel(int i, int t, Picture &pic) {
     if (bordered) { d = bcol; return; }
     uint8_t idx = c.frame.at(fx, fy);
     if (keyed && idx == 0) return;
-    d = blendPixel(c.blend, d, lut[idx], pop);
+    if (box) d = blendPixel(c.blend, d, aaSrc_.px[size_t(fy * W + fx)], (pop * idx + 2) / 4);
+    else d = blendPixel(c.blend, d, lut[idx], pop);
   };
   // turned (43.19): the DVE's box, each pixel traced back to the frame; flat: the rows and columns zoom gives
   const Dve dv = dveOf(c);
@@ -1007,15 +997,16 @@ void antialias(int level, const Picture &src, Picture &out) {
 
 void Chip::drawMaster(int t, Picture &pic) {
   const Master &m = master;
-  if (m.trails > 0) {  // what was there stays, fading: the brighter of the new and the old's remains, gun by gun
+  if (m.previewFrame < 0 && m.trails > 0) {  // what was there stays, fading: the brighter of the new and the old's remains, gun by gun
     for (int i = 0; i < PIXELS; ++i) {
       Rgb15 n = pic.px[size_t(i)], o = prev_.px[size_t(i)];
       auto g = [&](int a, int b) { b = b * m.trails / 256; return a > b ? a : b; };
       pic.px[size_t(i)] = rgb15(g(r15(n), r15(o)), g(g15(n), g15(o)), g(b15(n), b15(o)));
     }
   }
-  prev_ = pic;
-  if (m.echo > 0 && !isWide()) {  // a frame held every `echo` periods, added back (WIDE: its buffer is the picture's)
+  // Random access has no preceding frame. Leave both live history buffers intact.
+  if (m.previewFrame < 0) prev_ = pic;
+  if (m.previewFrame < 0 && m.echo > 0 && !isWide()) {  // a frame held every `echo` periods, added back (WIDE: its buffer is the picture's)
     if (t % m.echo == 0) held_ = pic;
     for (int i = 0; i < PIXELS; ++i) {
       Rgb15 n = pic.px[size_t(i)], o = held_.px[size_t(i)];

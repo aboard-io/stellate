@@ -1,0 +1,19 @@
+# @title FLIP
+# @pixel 4
+# @about Reflect the top half of the picture in a horizontal line.
+
+design.tool value=1
+design.pixel name="FLIP" palette=0 nodes=[
+  ["y", "Y", 30, 20],
+  ["yw", "HEIGHT", 30, 70],
+  ["yh", "SHIFT", 150, 70, {"n": -1, "a": "yw"}],
+  ["ylt", "LESS", 270, 20, {"a": "y", "b": "yh"}],
+  ["yr", "SUB", 150, 130, {"a": "yw", "b": "y"}],
+  ["yr1", "SUB", 270, 130, {"b": 1, "a": "yr"}],
+  ["yp", "PICK", 390, 60, {"if": "ylt", "a": "y", "b": "yr1"}],
+  ["x", "X", 390, 160],
+  ["rd", "READ", 510, 80, {"x": "x", "y": "yp"}],
+  ["out", "OUT", 630, 80, {"v": "rd"}]
+]
+vid.sel ch=0
+design.use

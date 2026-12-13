@@ -1,4 +1,3 @@
-spl 2
 # DRUM GROOVES: a course (COURSES on MORE, or course drums at THE CONSOLE; docs/STELLATE88.md 54.23). A groove a family,
 # each on one of the machine's kits: four on the floor, the backbeat, the hats' shape, ghost notes, swing, half time,
 # the clave, the broken beat, and a fill to end four bars. The groove goes on DRUMS, a bass under it on BASS; the
@@ -31,73 +30,73 @@ bassline(1, vamp + vamp + vamp + vamp, 1)
 bassline(5, vamp + vamp + vamp + vamp, 1)
 
 phase("FOUR ON THE FLOOR")
-card("THE DANCE FLOOR'S GROOVE: THE KICK ON EVERY BEAT, ONE, TWO, THREE, FOUR. A CLAP ON 2 AND 4.")
-card("BETWEEN THE KICKS, ON THE OFFBEATS, AN OPEN HAT ANSWERS EACH ONE. AN ELECTRONIC KIT, 124 BEATS A MINUTE.")
-card("ON NOTES A DRUM TRACK IS A ROW A PAD, SIXTEEN STEPS A BAR, FOUR BARS: TAP A STEP FOR A HIT, TAP AGAIN TO TAKE IT AWAY.")
+card("Count to four with the kick. Clap on two and four. Keep both going for a bar.")
+card("Listen for an open hi-hat halfway between each pair of kicks. Try singing only the hats.")
+card("In Notes, each row plays one drum. Tap to add or remove a hit. Four steps make one beat here.")
 song.bpm value=124
 preset.load for="kit" name="ELECTRONIC" t=0
 preset.load for="kit" name="ELECTRONIC" t=4
 example("drums:floor")
 groove(4, {K: "x...x...x...x...", C: "....x.......x...", O: "..x...x...x...x.", H: "xx.xxx.xxx.xxx.x"})
-task("ON DRUMS: THE KICK ON EVERY BEAT, THE CLAP ON 2 AND 4, A HAT ON EVERY OFFBEAT.")
+task("Across four bars, put a kick on each beat, a clap on two and four, and a hat on every offbeat.")
 silence(0)
 answer()
 groove(0, {K: "x...x...x...x...", C: "....x.......x...", O: "..x...x...x...x."})
 check("drums:floor")
 
 phase("THE BACKBEAT")
-card("THE BAND'S GROOVE: THE KICK ON 1 AND 3, THE SNARE ON 2 AND 4. THAT SNARE IS THE BACKBEAT, THE BEAT THAT CLAPS.")
-card("THE HATS KEEP TIME IN EIGHTHS, TWO TO THE BEAT. A KICK HALF A BEAT AFTER 3 PUSHES IT ALONG. A FULL ACOUSTIC KIT.")
+card("Tap your foot on one and three. Clap on two and four. The snare plays those claps, the backbeat.")
+card("Count two hats per beat. In the example, listen for an extra kick just after three. Does it pull you forward?")
 song.bpm value=110
 preset.load for="kit" name="STANDARD" t=0
 preset.load for="kit" name="STANDARD" t=4
 example("drums:backbeat")
 groove(4, {K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."})
-task("ON DRUMS: KICK ON 1 AND 3, SNARE ON 2 AND 4, HATS ON EVERY EIGHTH.")
+task("Put the kick on one and three, the snare on two and four, and the hats on every eighth note.")
 silence(0)
 answer()
 groove(0, {K: "x.......x.......", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."})
 check("drums:backbeat")
 
 phase("THE HATS' SHAPE")
-card("SIXTEEN HATS A BAR, ALL ONE LOUDNESS, SOUND LIKE A MACHINE. A DRUMMER LEANS ON THE BEAT AND LIGHTENS BETWEEN.")
-card("LOUDNESS IS VELOCITY, SET ON THE VELOCITY LANE UNDER THE HITS. THE EXAMPLE: LOUD, SOFT, MIDDLE, SOFT, EACH BEAT.")
+card("Listen to sixteen hi-hat hits. Can you group them into four beats by ear?")
+card("Velocity controls how hard each hit lands. In the lane below the hats, try strong, soft, medium, soft.")
 song.bpm value=118
 preset.load for="kit" name="ROOM" t=0
 preset.load for="kit" name="ROOM" t=4
 example("drums:contour")
 groove(4, {K: "x...x...x...x...", S: "....X.......X...", H: "XsxsXsxsXsxsXsxs"})
-task("ON DRUMS: HATS ON ALL SIXTEEN STEPS, LOUDER ON THE BEAT THAN BETWEEN; A KICK ON 1, THE SNARE ON 2 AND 4.")
+task("Fill all sixteen hat steps. Emphasize each beat. Add a kick on one and snares on two and four.")
 silence(0)
 answer()
 groove(0, {K: "x.....x.x.......", S: "....X.......X...", H: "XssxXssxXssxXssx"})
 check("drums:contour")
 
 phase("GHOST NOTES")
-card("FUNK HIDES QUIET SNARES BETWEEN THE LOUD ONES: GHOST NOTES, FELT MORE THAN HEARD. THE BACKBEAT STAYS LOUD.")
-card("A GHOST IS SOFT: VELOCITY 50 OR LESS. TWO OR MORE A BAR, NEVER ON 2 OR 4.")
+card("Listen between the loud snare hits. The quiet taps are ghost notes. Try taking them out for a bar.")
+card("For this exercise, give each ghost a velocity of 50 or less. Keep beats two and four strong.")
 song.bpm value=96
 preset.load for="kit" name="STANDARD" t=0
 preset.load for="kit" name="STANDARD" t=4
 example("drums:ghost")
 groove(4, {K: "x.x.......x..x..", S: "....X..g.g..X..g", H: "x.x.x.x.x.x.x.x."})
-task("ON DRUMS: A FUNK GROOVE, THE BACKBEAT LOUD, TWO OR MORE GHOST NOTES A BAR ON THE SNARE, HATS IN EIGHTHS.")
+task("Play hats in eighths and a loud backbeat. Add at least two quiet snare hits per bar away from two and four.")
 silence(0)
 answer()
 groove(0, {K: "x.....x...x.....", S: "..g.X..g..g.X.g.", H: "x.x.x.x.x.x.x.x."})
 check("drums:ghost")
 
 phase("SWING")
-card("SWING PLAYS THE NOTES BETWEEN THE BEATS LATE, LONG-SHORT, LONG-SHORT. 50% IS STRAIGHT; 66% A TRIPLET SHUFFLE.")
-card("THE SONG'S SWING MOVES EVERY SIXTEENTH BETWEEN; THE EXAMPLE NUDGES ITS HATS LATE BY HAND INSTEAD, EACH HIT'S TIMING MOVED.")
-card("A DUSTY KIT, 88 BEATS A MINUTE. THE SONG IS STRAIGHT NOW: SWING IT. song.swing value=62, OR SWING ON THE TRANSPORT.")
+card("Clap along with the hats. Swing makes each pair long then short. At 50% the two are even. Near 66% they feel like a shuffle.")
+card("The example delays individual hats. The Swing control moves alternate sixteenths across the song.")
+card("Try song.swing value=62 or drag Swing beside the tempo. Listen to the spaces between hits.")
 song.bpm value=88
 song.swing value=50
 preset.load for="kit" name="LO-FI" t=0
 preset.load for="kit" name="LO-FI" t=4
 example("drums:swing")
 groove(4, {K: "x.........x.....", S: "....x.......x...", H: "xlxlxlxlxlxlxlxl"})
-task("ON DRUMS: KICK ON 1, SNARE ON 2 AND 4, HATS ON THE SIXTEENTHS; THEN SWING THE SONG BETWEEN 56% AND 72%.")
+task("Place the kick on one, snare on two and four, and hats on all sixteenths. Set Swing between 56% and 72%.")
 silence(0)
 answer()
 song.swing value=62
@@ -105,57 +104,57 @@ groove(0, {K: "x.........x..x..", S: "....x.......x...", H: "xsxsxsxsxsxsxsxs"})
 check("drums:swing")
 
 phase("HALF TIME")
-card("HALF TIME MOVES THE BACKBEAT TO BEAT 3: ONE SNARE A BAR. THE TEMPO IS FAST BUT THE GROOVE FEELS HALF AS FAST.")
-card("THE HATS STAY QUICK, AND NOW AND THEN ROLL: A HIT REPEATED IN ITS STEP (ITS REPEAT SET TO 2 OR MORE).")
+card("Move the snare to beat three. The tempo stays put. Does the music feel half as fast?")
+card("Keep the hats moving quickly. Set Repeat to two or more on a single hit to hear a roll.")
 song.bpm value=140
 song.swing value=50
 preset.load for="kit" name="ELECTRO" t=0
 preset.load for="kit" name="ELECTRO" t=4
 example("drums:halftime")
 groove(4, {K: "x.....x.x.......", S: "........X.......", H: "x.x.x.r.x.x.x.r."})
-task("ON DRUMS: A KICK ON 1, THE SNARE ON 3 ALONE, HATS IN EIGHTHS, ONE ROLLED SOMEWHERE.")
+task("Place a kick on one and a single snare on three. Play hats in eighths and roll at least one hit.")
 silence(0)
 answer()
 groove(0, {K: "x......x..x.....", S: "........X.......", H: "x.x.x.x.x.x.r.r."})
 check("drums:halftime")
 
 phase("THE CLAVE")
-card("MUCH LATIN MUSIC TURNS ON A FIVE-STROKE PATTERN OVER TWO BARS: THE CLAVE. THREE STROKES (1, THE AND OF 2, 4), THEN TWO (2 AND 3).")
-card("THREE-TWO OR TURNED ROUND, TWO-THREE. THE RIM PLAYS IT HERE, THE TOMS ROUND IT AS CONGAS WOULD. A PERCUSSION KIT.")
+card("Clap this two-bar son clave. Count one, the and of two, four. In the next bar clap on two and three.")
+card("That order is called 3-2. Swap the bars for 2-3. Listen for the rim against the toms in this kit.")
 song.bpm value=100
 preset.load for="kit" name="PERC" t=0
 preset.load for="kit" name="PERC" t=4
 example("drums:clave")
 groove(4, {R: "x.....x.....x.......x...x.......", T: "..x...x.x.x...x.", K: "x..x....x..x...."})
-task("ON DRUMS: THE CLAVE TWO-THREE ON THE RIM (2 AND 3, THEN 1, THE AND OF 2, 4), AND THE TOMS TWO OR MORE A BAR.")
+task("Play 2-3 on the rim. Hit two and three first, then one, the and of two, and four. Add two or more tom hits per bar.")
 silence(0)
 answer()
 groove(0, {R: "....x...x.......x.....x.....x...", T: "..x...x...x.x.x."})
 check("drums:clave")
 
 phase("THE BROKEN BEAT")
-card("A BROKEN BEAT KEEPS THE BACKBEAT ON 2 AND 4 BUT SCATTERS THE KICK: SOME BEATS EMPTY, SOME KICKS BETWEEN THEM.")
-card("THE KICK STILL OPENS THE BAR. A ROOMY KIT, 120.")
+card("Keep clapping on two and four while the kick skips beats and lands between them.")
+card("The first kick still marks the start of each bar. Try moving just the second kick.")
 song.bpm value=120
 preset.load for="kit" name="ROOM" t=0
 preset.load for="kit" name="ROOM" t=4
 example("drums:broken")
 groove(4, {K: "x......x..x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."})
-task("ON DRUMS: KICK ON 1 AND ONE OR MORE KICKS A BAR OFF THE BEAT, NOT ON ALL FOUR; THE SNARE ON 2 AND 4.")
+task("Start each bar with a kick. Add at least one offbeat kick and leave one beat without a kick. Snare on two and four.")
 silence(0)
 answer()
 groove(0, {K: "x.....x...x..x..", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."})
 check("drums:broken")
 
 phase("THE FILL")
-card("A FILL ENDS A PHRASE: THE GROOVE STOPS FOR A BEAT OR TWO AND THE DRUMS RUN, SNARE AND TOMS, INTO THE NEXT BAR'S ONE.")
-card("HOLD THE GROOVE THE SAME FOR THREE BARS, SO THE FILL IN THE FOURTH STANDS OUT. A BIG KIT.")
+card("Listen for the run across the snare and toms. A fill can tell the other players when a new phrase starts.")
+card("Repeat the groove for three bars. What do you expect to happen at the end of bar four?")
 song.bpm value=110
 preset.load for="kit" name="POWER" t=0
 preset.load for="kit" name="POWER" t=4
 example("drums:fill")
 groove(4, {K: "x.......x.x.....|x.......x.x.....|x.......x.x.....|x.......x.......", S: "....x.......x...|....x.......x...|....x.......x...|....x...x.xx....", T: "................|................|................|............xxxx", H: "x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x........."})
-task("ON DRUMS: THREE BARS OF A BACKBEAT GROOVE, THE SAME EACH TIME; IN THE FOURTH, A RUN OF FOUR OR MORE ON SNARE AND TOMS OVER BEATS 3 AND 4.")
+task("Repeat a backbeat for three bars. In bar four, play at least four hits across snare and toms on beats three and four.")
 silence(0)
 answer()
 groove(0, {K: "x.......x.......|x.......x.......|x.......x.......|x...............", S: "....x.......x...|....x.......x...|....x.......x...|....x...x.x.x...", T: "................|................|................|.........x.x.xxx", H: "x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x........."})

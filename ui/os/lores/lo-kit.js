@@ -38,7 +38,7 @@ LO.name2 = (id, x, cy, w, s0, c, o = {}) => {
 // a heading in a page: the name large
 LO.title = (x, y, w, s, c = 'ink') => K.elide('lo.h:' + s, x, y, w, s, c, 'title');
 // a caption over a group of rows, ruled
-LO.head = (id, x, y, w, s) => { K.elide(id, x + 2, y + 6, w - 4, s, 'g4', 'small'); const tw = Math.min(w - 4, Math.ceil(G.tw(s, 'small'))); G.fill(x + tw + 8, y + 6, Math.max(0, w - tw - 10), 1, 'faceLo'); };
+LO.head = (id, x, y, w, s, ink = 'g4') => { K.elide(id, x + 2, y + 6, w - 4, s, ink, 'small'); const tw = Math.min(w - 4, Math.ceil(G.tw(s, 'small'))); G.fill(x + tw + 8, y + 6, Math.max(0, w - tw - 10), 1, 'faceLo'); };
 
 // what a value control carries for the long press (TYPE, RESET) and the number pad: o is C.bind's
 const valueHooks = (/** @type {LoNumOpts} */ o) => ({ get: o.get, set: (/** @type {number} */ v) => { v = clamp(Math.round(v / (o.step || 1)) * (o.step || 1), o.min, o.max); if (v !== o.get()) o.set(v); }, min: o.min, max: o.max, def: o.def, step: o.step || 1, fmt: o.fmt, dest: o.dest });
@@ -64,6 +64,18 @@ LO.num = (id, x, y, w, h, o) => {
 // a value as a bar the width of the row (the machine's bar, K.bar, at a finger's size): drag along it or tap where it
 // should be; up and down scroll the list it is in. o is C.bind's
 LO.bar = (id, x, y, w, h, o, label, col) => K.bar(id, x, y, w, h, Object.assign({}, o, { label: label || '', col: col || o.col, touch: true, set: K.onChange(o), tip: o.tip || label || 'A value' }));
+// Keep the playing surface's native command and range on a touch screen.
+LO.faceRow = (c, cmd, args, max, def, col, value) => {
+  const tip = c.tip || 'Adjust ' + c.label;
+  if (c.scale === 'switch') {
+    const on = (value ?? C.bind(cmd, args).get()) >= max / 2;
+    return { wide: true, btn: { cmd, args: { ...args, value: on ? 0 : max }, on, col, tip, icon: null,
+      label: c.label + (on ? ' ON' : ' OFF') } };
+  }
+  return { wide: true, bar: cmd, args, col, label: c.label, o: {
+    min: 0, max, def, step: 1, tip, fmt: (/** @type {number} */ v) => V.faceValue(c, v, max)
+  } };
+};
 // a choice: its name and what it is now; a tap lists the choices (a sheet). o: {cmd, args, label, opts (else the
 // command's), fmt}
 LO.pick = (id, x, y, w, h, o) => {
@@ -75,7 +87,11 @@ LO.pick = (id, x, y, w, h, o) => {
   const c = C.get(o.cmd), off = c && (c.value || c.get) ? !!b.disabled : !C.readsValue(o.cmd) && !C.can(o.cmd, o.args || {});
   if (off) K.ghostBox(x, y, w, h); else K.bevel3(x, y, w, h, pr, 'g12'); // (a choice that cannot be made now: a ghost, K.GHOST)
   if (o.label) K.elide(id + '.l', x + 4, y + h / 2, lw - 6, o.label, off ? K.GHOST.ink : 'g5', 'small');
-  K.elide(id + '.v', x + lw + 2, y + h / 2, w - lw - 16, shown, off ? K.GHOST.ink : 'ink', 'small');
+  const option = opts[v], ink = off ? K.GHOST.ink : 'ink';
+  const icon = o.showIcon && typeof option === 'object' && option?.icon;
+  const inset = icon && G.tw(shown,'small') <= w-lw-32 ? 16 : 0;
+  if (icon && inset) G.icon(icon, x+lw+3, y+(h-12)/2, ink);
+  K.elide(id + '.v', x + lw + 2 + inset, y + h / 2, w - lw - 16 - inset, shown, ink, 'small');
   if (off) { G.icon('caret', x + w - 13, y + (h - 12) / 2, K.GHOST.ink); return K.ghostRegion(id, x, y, w, h, { cmd: o.cmd, args: o.args || {}, tip: b.tip }, 'pick'); }
   G.icon('caret', x + w - 13, y + (h - 12) / 2, 'g3');
   return K.region(x, y, w, h, { id, cursor: 'finger', kind: 'pick', cmd: o.cmd, args: o.args || {}, cmds: [o.cmd, 'lo.sheet'], leads: o.leads || /** @type {string[]} */ ([]).concat(...opts.map(op => (typeof op === 'object' && op && op.leads) || [])), tip: b.tip || 'Tap for the choices',
@@ -140,7 +156,7 @@ const TEXT_LH = 12;
 // wrapped twice)
 LO.textW = r => r.w - K.SB() - LO.GAP - 6;
 const textLines = (/** @type {LoRow} */ rw, /** @type {number} */ w) => { if (!rw._l || rw._w !== w || rw._s !== rw.text) { rw._w = w; rw._s = rw.text; rw._l = G.wrap(String(rw.text), w - 6, 'small').slice(0, 3); } return rw._l; };
-const rowH = (/** @type {LoRow} */ rw, /** @type {number} */ w) => rw.head ? 14 : rw.text != null ? TEXT_LH * Math.max(1, textLines(rw, w).length) : rw.h || LO.ROW;
+const rowH = (/** @type {LoRow} */ rw, /** @type {number} */ w) => rw.head ? 14 : rw.text != null ? TEXT_LH * Math.max(1, textLines(rw, w - (rw.indent || 0)).length) : rw.h || LO.ROW;
 // a value command bound for a bar or a number: its range is there (its label is the cell's)
 const bound = (/** @type {string} */ cmd, /** @type {CommandArgs | undefined} */ args) => /** @type {Omit<CommandBinding, 'label' | 'min' | 'max' | 'disabled'> & { min: number, max: number, disabled?: boolean }} */ (C.bind(cmd, args || {}));
 /** @param {string} id @param {LoRow} c @param {number} x @param {number} y @param {number} w @param {number} h */
@@ -173,6 +189,14 @@ LO.form = (id, r, rows0, o = {}) => {
   const pair = o.pair !== false && r.w >= LO.PAIR_W, lines = /** @type {[number, LoRow][][]} */ ([]);
   rows.forEach((rw, i) => { const last = lines[lines.length - 1]; if (pair && one(rw) && last && last.length === 1 && one(last[0][1])) last.push([i, rw]); else lines.push([[i, rw]]); });
   const tw = r.w - K.SB() - LO.GAP, lineH = (/** @type {[number, LoRow][]} */ ln) => rowH(ln[0][1], tw), total = lines.reduce((a, ln) => a + lineH(ln) + LO.GAP, 0);
+  if (o.startRow != null) {
+    let y = 0;
+    for (const ln of lines) {
+      if (ln.some(([i]) => i === o.startRow)) break;
+      y += lineH(ln) + LO.GAP;
+    }
+    U.lo.scr[id] = { y, v: 0, t: 0 };
+  }
   return LO.scroller(id, r, total, y0 => {
     let y = y0;
     const x = r.x, w = LO.innerW(r, total);
@@ -182,7 +206,10 @@ LO.form = (id, r, rows0, o = {}) => {
         if (ln.length > 1) { const cs = K.cols(x, w, ln.map(() => '1fr'), LO.GAP); ln.forEach(([i, rw], j) => cell(id + '.' + i, rw, cs[j][0], y, cs[j][1], h)); }
         else { const [i, rw] = ln[0], rid = id + '.' + i;
           if (rw.head) LO.head(rid, x, y, w, rw.head);
-          else if (rw.text != null) textLines(rw, tw).forEach((ln2, k) => K.elide(k ? rid + '.' + k : rid, x + 3, y + TEXT_LH / 2 + k * TEXT_LH, w - 6, ln2, rw.col || 'ink', 'small'));
+          else if (rw.text != null) {
+            const dx = rw.indent || 0;
+            textLines(rw, tw - dx).forEach((ln2, k) => K.elide(k ? rid + '.' + k : rid, x + 3 + dx, y + TEXT_LH / 2 + k * TEXT_LH, w - 6 - dx, ln2, rw.col || 'ink', 'small'));
+          }
           else if (rw.row) { const cs = K.cols(x, w, rw.row.map(c => (c && c.w) || '1fr'), LO.GAP); rw.row.forEach((c, j) => c && cell(rid + '.' + j, c, cs[j][0], y, cs[j][1], h)); }
           else cell(rid, rw, x, y, w, h); }
       }
@@ -229,18 +256,26 @@ LO.drawNumpad = () => {
 // keyboard types into it too. It is the toolkit's field (K.edit): each key is the key event it stands for (K.key), so a
 // rename is the same code either way.
 const KEYS = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL\'', 'ZXCVBNM-.,'];
+const symbols = new WeakSet();
 LO.drawKeyboard = () => {
   const ed = K.edit; if (!ed) return;
   K.overlayBegin(2);
   const W = G.W, H = G.H, d = K.dialog, lower = ed.o && ed.o.upper === false && !U.lo.shift, P = 27, KH = 26, Y0 = 38; // (rows 27 apart: a finger's 26, and a line between; the title and the field over them)
   G.fill(0, 0, W, H, 'g2');
   K.region(0, 0, W, H, { id: 'lo.kb.bg', keepEdit: true, cmd: 'text.type', tip: 'Letters' });
-  const title = d ? d.title : (ed.o && ed.o.title) || 'TYPE';
-  K.elide('lo.kb.t', 6, 5, W - 12, title || '', 'white', 'small');
-  K.textBox('lo.kb.field', 4, 11, W - 8, KH, Object.assign({}, ed.o, { font: 'title', editOf: ed.id, placeholder: null, elide: false, tip: 'Tap to put the caret there' }), !!ed.multi);
+  // The full-screen keyboard can outlive the frame that opened the field.
+  // Read the current draft so fixing a word clears its error immediately.
+  const source = ed.o.code, check = source?.inspect?.(ed.value);
+  const problem = check && !check.ok && check.line ? check : null;
+  const title = problem ? 'Line ' + problem.line + '  ' + problem.error : d ? d.title : ed.o.title;
+  const style = check ? { ...source, marks: problem?.line ? { [problem.line]: /** @type {Colour} */ ('rec') } : {} } : source;
+  K.elide('lo.kb.t', 6, 5, W - 12, title || 'TYPE', problem ? 'amber' : 'white', 'small');
+  K.textBox('lo.kb.field', 4, 11, W - 8, KH, Object.assign({}, ed.o, { code: style, font: source ? 'ui' : 'title', editOf: ed.id, placeholder: null, elide: false, tip: 'Tap to put the caret there' }), !!ed.multi);
   const type = (/** @type {string} */ key) => K.key({ key, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, preventDefault() {} });
   const cs = K.cols(2, W - 4, Array(10).fill('1fr'), 2);
-  KEYS.forEach((row, j) => [...row].forEach((ch, i) => {
+  const code = !!ed.o.code;
+  const keys = code && symbols.has(ed) ? ['=+*/%<>!&|', '()[]{}:;_"', '#@?$^~\\.,-', '1234567890'] : KEYS;
+  keys.forEach((row, j) => [...row].forEach((ch, i) => {
     const c = lower ? ch.toLowerCase() : ch;
     LO.btn('lo.kb.' + j + '.' + i, cs[i][0], Y0 + j * P, cs[i][1], KH, { label: c, keepEdit: true, cmd: 'text.type', tip: 'Type ' + c, click: () => type(c) });
   }));
@@ -249,35 +284,41 @@ LO.drawKeyboard = () => {
   const edit = (/** @type {string} */ k, /** @type {number} */ i, /** @type {ButtonOpts} */ o) => LO.btn('lo.kb.' + k, es[i][0], ey, es[i][1], KH, Object.assign({ keepEdit: true, cmd: 'text.type' }, o));
   edit('left', 0, { icon: 'left', tip: 'The caret left', click: () => K.editCmd('left') });
   edit('right', 1, { icon: 'right', tip: 'The caret right', click: () => K.editCmd('right') });
-  edit('all', 2, { label: 'SELECT ALL', tip: 'Select all the text', click: () => K.editCmd('selectAll') });
+  if (code) {
+    const [x, w] = es[2], half = (w - 2) / 2;
+    LO.btn('lo.kb.symbols', x, ey, half, KH, { label: symbols.has(ed) ? 'ABC' : '#+=', keepEdit: true, cmd: 'text.type', tip: 'Switch letters and symbols', click: () => { if (symbols.has(ed)) symbols.delete(ed); else symbols.add(ed); } });
+    LO.btn('lo.kb.newline', x + half + 2, ey, half, KH, { label: 'LINE', keepEdit: true, cmd: 'text.type', tip: 'Start a new line', click: () => type('Enter') });
+  } else edit('all', 2, { label: 'SELECT ALL', tip: 'Select all the text', click: () => K.editCmd('selectAll') });
   edit('cut', 3, { label: 'CUT', tip: 'Cut the selection to the clipboard', disabled: !has, click: () => K.editCmd('cut') });
   edit('copy', 4, { label: 'COPY', tip: 'Copy the selection to the clipboard', disabled: !has, click: () => K.editCmd('copy') });
   edit('paste', 5, { label: 'PASTE', tip: 'Paste from the clipboard', click: () => K.editCmd('paste') });
-  const y = ey + P, bs = K.cols(2, W - 4, ed.o && ed.o.upper === false ? [40, '3fr', 40, '2fr', '2fr'] : ['3fr', 40, '2fr', '2fr'], 2);
+  const tab = code && ed.o.onKey;
+  const bs = K.cols(2, W - 4, [...(ed.o.upper === false ? [40] : []), ...(tab ? [38] : []), '3fr', 40, '2fr', '2fr'], 2);
+  const y = ey + P;
   let i = 0;
   if (ed.o && ed.o.upper === false) { const b = bs[i++]; LO.btn('lo.kb.shift', b[0], y, b[1], KH, { label: lower ? 'ABC' : 'abc', keepEdit: true, cmd: 'text.type', on: !lower, tip: lower ? 'Capitals' : 'Small letters', click: () => { U.lo.shift = U.lo.shift ? 0 : 1; } }); }
+  if (tab) { const b = bs[i++]; LO.btn('lo.kb.tab', b[0], y, b[1], KH, { label: 'TAB', keepEdit: true, cmd: 'text.type', tip: 'Complete the word or indent the line', click: () => type('Tab') }); }
   { const b = bs[i++]; LO.btn('lo.kb.space', b[0], y, b[1], KH, { label: 'SPACE', keepEdit: true, cmd: 'text.type', tip: 'Space', click: () => type(' ') }); }
   { const b = bs[i++]; LO.btn('lo.kb.del', b[0], y, b[1], KH, { label: 'DEL', keepEdit: true, cmd: 'text.type', tip: 'Delete', click: () => type('Backspace') }); }
   { const b = bs[i++]; LO.btn('lo.kb.cancel', b[0], y, b[1], KH, { label: 'CANCEL', keepEdit: true, cmd: 'text.type', tip: 'Cancel', click: () => { type('Escape'); if (K.dialog) K.dialog = null; } }); }
-  { const b = bs[i++]; LO.btn('lo.kb.ok', b[0], y, b[1], KH, { label: 'OK', keepEdit: true, cmd: 'text.type', primary: true, tip: 'Done', click: () => { K.key({ key: 'Enter', metaKey: !!ed.multi, ctrlKey: false, altKey: false, shiftKey: false, preventDefault() {} }); K.dialog = null; } }); }
+  { const b = bs[i++]; LO.btn('lo.kb.ok', b[0], y, b[1], KH, { label: 'OK', keepEdit: true, cmd: 'text.type', primary: true, tip: 'Done', click: () => { if (ed.multi && ed.o.code) K.commitEdit(); else K.key({ key: 'Enter', metaKey: !!ed.multi, ctrlKey: false, altKey: false, shiftKey: false, preventDefault() {} }); K.dialog = null; } }); }
   K.overlayBegin(0);
 };
 
 // ======================================================================= a menu (HI-RES's pop-ups) as a full-screen list
-// The same items (a command each, or a choice), rows a finger can hit, two columns, scrolled by a drag; the title row
-// closes it. A separator with words is a caption across both columns.
+// The shared columns start below a touch-sized title and close button.
 LO.drawMenu = () => {
   const m = K.menu; if (!m) return;
   K.overlayBegin(1);
   const W = G.W, H = G.H, top = 29;
   G.fill(0, 0, W, H, 'g2');
-  K.region(0, 0, W, H, { id: 'menu.bg' });
+  K.region(0, 0, W, top, { id: 'lo.mn.header' });
   const title = (m.title || (m.cmd && C.get(m.cmd) ? C.labelOf(m.cmd, {}) : '') || 'CHOOSE');
-  K.elide('lo.mn.t', 6, 15, W - 44, title, 'white', G.tw(title, 'title') <= W - 44 ? 'title' : 'small'); // (a long one: whole, at the size of the other words)
-  LO.btn('lo.mn.x', W - 32, 1, 30, 26, { label: '', icon: 'del', cmd: 'menu.choose', tip: 'Close the list', click: () => { K.menu = null; } });
-  const items = m.opts.map((op, i) => Object.assign({ i }, typeof op === 'string' ? { label: op } : op));
-  LO.list('lo.mn', { x: 0, y: top, w: W, h: H - top }, /** @type {LoItem[]} */ (items.map(it => it.sep ? (it.label ? { head: it.label } : null) : { label: it.label || '', short: it.cmd && C.get(it.cmd) ? () => C.buttonOpts(/** @type {string} */ (it.cmd), it.args).label : null, hint: it.hint, icon: it.icon, on: it.i === m.cur, disabled: it.disabled, cmd: it.cmd || m.cmd || 'menu.choose',
-    act: () => { const mm = K.menu; K.menu = null; if (!it.disabled && mm) mm.set(it.i); K.onEdit(); } }).filter(Boolean)), { state: m.sc = m.sc || { y: 0, v: 0 } });
+  const titleWidth = W - (m.action ? 76 : 44);
+  if (m.action) LO.btn('lo.mn.all', W - 64, 1, 30, 26, { label: '', icon: m.action.icon, cmd: 'menu.choose', tip: m.action.tip, click: m.action.act });
+  K.elide('lo.mn.t', 6, 15, titleWidth, title, 'white', G.tw(title, 'title') <= titleWidth ? 'title' : 'small'); // (a long one: whole, at the size of the other words)
+  LO.btn('lo.mn.x', W - 32, 1, 30, 26, { label: '', icon: 'windowClose', cmd: 'menu.choose', tip: 'Close the list', click: () => { K.menu = null; } });
+  K.drawMenu(top);
   K.overlayBegin(0);
 };
 
@@ -299,7 +340,7 @@ LO.list = (id, r, items, o = {}) => {
     at.forEach((a, k) => {
       const x = r.x + 2 + a.x, yy = y0 + 2 + a.y, it = a.it, rid = id + '.' + k;
       if (yy + a.h < r.y - 2 || yy > r.y + r.h + 2) return;
-      if (it.head) { LO.head(rid, x, yy, a.w, it.head); return; }
+      if (it.head) { LO.head(rid, x, yy, a.w, it.head, o.headInk); return; }
       const ok = !it.disabled && (!it.cmd || it.act || C.when(it.cmd, it.args || {})), pr = K.isDrag(rid) && !/** @type {KitDrag} */ (K.drag).moved, on = !!it.on;
       K.bevel3(x, yy, a.w - 1, RH, pr, on ? 'select' : pr ? 'g11' : 'g12');
       let tx = x + 5;

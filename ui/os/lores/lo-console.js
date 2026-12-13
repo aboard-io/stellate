@@ -12,7 +12,10 @@ const draft = () => K.edit && K.edit.id === 'lo.con.field' ? K.edit.value : U.co
 LO.add({ key: 'console', name: 'CONSOLE', icon: 'pConsole', tab: 'more', hi: null, tip: 'Type to the machine: commands, SPL and words like help, where, ls 0',
   views: [{ key: 'type', name: 'CONSOLE', covers: ['console.line', 'console.clear', 'phrase.put', 'phrase.move', 'phrase.fugue'] }],
   draw(r, p) {
-    const b = LO.header(r, p, { title: 'CONSOLE' }), co = U.console, rowY = b.y + b.h - LO.ROW, f = K.flow(b.x, rowY, 2);
+    const study = A.lesson(), words = study?.words;
+    const b = LO.header(r, p, { title: 'CONSOLE', right: study?.hasContext ? 72 : 0 }), co = U.console, rowY = b.y + b.h - LO.ROW, f = K.flow(b.x, rowY, 2);
+    if (study?.hasContext) LO.btn('lo.con.context', r.x + r.w - 72, r.y + 1, 70, 26, { cmd: 'console.line',
+      args: { value: study.inContext ? 'lesson prompt' : 'lesson context' }, label: study.inContext ? 'STEP' : 'CONTEXT', icon: null });
     if (co.prefill) { const v = co.prefill; co.prefill = ''; co.draft = v; if (K.edit && K.edit.id === 'lo.con.field') { K.edit.value = v; K.edit.caret = K.edit.anchor = v.length; } } // (show: the notes to edit)
     // the little roll at the top (os/shell/main.js V.consoleRoll), and what to do next as buttons (a link a tap)
     const room = b.h - 2 * (LO.ROW + LO.GAP) - 2 * LO.ROW; // (the words keep two rows: the links take the foot's, then the roll gives way)
@@ -30,10 +33,10 @@ LO.add({ key: 'console', name: 'CONSOLE', icon: 'pConsole', tab: 'more', hi: nul
           tip: C.get(it) ? A.cmdDoc(it) : 'Fill in ' + it, click: () => { co.draft = v; if (K.edit && K.edit.id === 'lo.con.field') { K.edit.value = v; K.edit.caret = K.edit.anchor = v.length; } } }); }); };
     if (!links.length && fl.length && own) matches(b.x, rowY - 2 * (LO.ROW + LO.GAP), b.w, 4);
     // the words, the latest at the foot
-    const hint = A.consoleHint(draft()), lines = co.log.slice(-60).map(e => ({ text: e.s, col: INK[e.k] || 'ink' }));
+    const hint = A.consoleHint(draft()), lines = words?.length ? words.map(text => ({ text, col: 'ink' })) : co.log.slice(-60).map(e => ({ text: e.s, col: INK[e.k] || 'ink' }));
     if (hint.error) lines.push({ text: '× ' + hint.error, col: 'rec' }); else if (hint.sig) lines.push({ text: hint.sig, col: 'amberDk' });
-    const box = { x: b.x, y: b.y + RH, w: b.w, h: b.h - 2 * (LO.ROW + LO.GAP) - RH - LH }, id = 'lo.con';
-    const s = U.lo.scr[id]; if (s && s.n !== co.log.length) { s.n = co.log.length; s.y = 1e9; } // (a new line: to the foot)
+    const box = { x: b.x, y: b.y + RH, w: b.w, h: b.h - 2 * (LO.ROW + LO.GAP) - RH - LH }, id = words?.length ? 'lo.study' : 'lo.con';
+    const s = U.lo.scr[id]; if (s && s.n !== co.n) { s.n = co.n; s.v = 0; s.y = words?.length ? 0 : 1e9; }
     LO.form(id, box, lines.length ? lines : [{ text: 'TYPE A LINE BELOW. TRY help, where OR ls 0', col: 'g5' }]);
     // the line and RUN
     const fy = rowY - LO.ROW - LO.GAP;

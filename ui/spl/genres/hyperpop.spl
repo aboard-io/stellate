@@ -1,4 +1,3 @@
-spl 2
 # HYPERPOP, a family of its own: 160 BPM, straight, 4/4, in B ION.
 # Run from an empty machine: node tools/genres.js hyperpop
 use "genres"

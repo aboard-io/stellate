@@ -1,12 +1,21 @@
-spl 2
-# ECHO: a delay in time with the song, its repeats fed back through a gentle low-pass, so each is darker than the one
-# before. TIME in steps of a sixteenth (1 to 16), FEEDBACK, TONE and MIX.
+# @title Echo
+# @icon mg:ECHO
+# @about Each line marks a beat. Try Delay at 4/16, then 3/16. Where does the first repeat land?
 effect "SPL ECHO"
   about "AN ECHO IN TIME WITH THE SONG, EACH REPEAT DARKER"
   knob TIME = 20
   knob FEEDBACK = 45
   knob TONE = 60
   knob MIX = 35
+  faceplate "Echo"
+  meter level
+  signal hit
+  group "Rhythm"
+  control TIME "Delay" steps 1 16 "/16" "Count the delay in sixteenths. Four makes one beat."
+  control FEEDBACK "Repeats" linear 0 100 "%" "Feed a little of each echo back to hear another."
+  group "Colour"
+  control TONE "Tone" linear 200 8200 "Hz" "Lower the cutoff to darken each repeat."
+  control MIX "Echo" linear 0 100 "%" "Balance the direct sound and its echoes."
   line echoL = 2
   line echoR = 2
   state darkL = 0

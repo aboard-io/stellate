@@ -5,9 +5,9 @@
 /** a key: the whole pose at a time in sixteenths */
 interface MotionKey { t: number; x: number; y: number; z: number; s: number; r: number; rx: number; ry: number; p: number; ease: string; wait: number; [k: string]: any }
 /** a shape (flat) or a solid on the stage */
-interface MotionShape { kind: string; col: number; fill: number; w: number; h: number; n: number; pts: number[][]; text: string; clip: number; path: number[][]; follow: number; vel: number; pitch: string; shade: string; dither: number; keys: MotionKey[]; [k: string]: any }
+interface MotionShape { kind: string; col: number; fill: number; w: number; h: number; n: number; pts: number[][]; text: string; face?: number; fit?: number; clip: number; path: number[][]; follow: number; vel: number; pitch: string; shade: string; dither: number; keys: MotionKey[]; [k: string]: any }
 /** a scene: the stage, its length in bars, the camera and the lights */
-interface MotionScene { name: string; slot: number; bars: number; loop: number; bg: number; track: number; shapes: MotionShape[]; cam: { yaw: number; pitch: number; eye: number }; lights: { az: number; el: number; level: number }[]; amb: number; camKeys?: MotionCamKey[]; [k: string]: any }
+interface MotionScene { panel?: Pick<SubPanel, 'src' | 'controls'>; name: string; slot: number; bars: number; loop: number; bg: number; track: number; shapes: MotionShape[]; cam: { yaw: number; pitch: number; eye: number }; lights: { az: number; el: number; level: number }[]; amb: number; camKeys?: MotionCamKey[]; [k: string]: any }
 /** a camera key (43.34): the camera, the room and the two lights at a time */
 interface MotionCamKey { t: number; ease: string; yaw: number; pitch: number; eye: number; amb: number; az0: number; el0: number; level0: number; az1: number; el1: number; level1: number; [k: string]: any }
 /** a frame drawn: 320 by 200 palette indexes, what it cost in the chip's cycles */
@@ -17,12 +17,37 @@ interface S88MotionApi { [k: string]: any; render(sc: MotionScene, t: number, o?
 /** window.S88Solid (pure) */
 interface S88SolidApi { [k: string]: any }
 /** window.S88App.motion */
-interface MotionApp { [k: string]: any }
+interface PictureRevision {
+  slot: number; palette: Map<number, number>; changed: boolean;
+}
+interface PictureBuild {
+  colours: Map<number,number>; result:SplResult; song:Song; widgets:ScriptWidget[]; selection:{sel:number;at:number};
+}
+interface PictureDraft extends PictureBuild {
+  revision?: PictureRevision; source:boolean; values:Record<string,PanelValue>; libraries:Map<string,string>;
+  src:string; base:Song; k:number; at:number; playing:boolean; clock:number; error:string;
+}
+interface MotionApp {
+  sceneNames(s:Song):string[];
+  sceneRoute(s:Song,k:number):string;
+  sceneTitle(sc: MotionScene): string;
+  scenePattern(s:Song,sc:MotionScene): Pattern | null;
+  draft(src:string,base:Song,k:number,values?:Record<string,PanelValue>,libraries?:Map<string,string>, revision?: PictureRevision):Promise<PictureBuild>;
+  slotScene(s: Song, slot: number): number; [k: string]: any }
 /** window.S88SolidLib (pure): SOLID's LIBRARY, its folders and items, a model brought in */
 interface S88SolidLibApi { [k: string]: any }
 interface Window { S88Motion: S88MotionApi; S88Solid: S88SolidApi; S88SolidLib: S88SolidLibApi }
 interface S88AppApi { motion: MotionApp }
 interface S88ScreenApi {
+  openPictureScript(name:string,ch?:number):void;
+  wipeChoice(k:number|null,id:number):{cmd:string,args:CommandArgs,tip:string,click:()=>void};
+  wipeScriptButton(id:number,ch:number):ButtonOpts|null;
+  pixelScriptButton(ch:number,key:string):ButtonOpts|null;
+  pictureAction(current:boolean): ButtonOpts;
+  pictureControls(d:PictureDraft,x:number,y:number,w:number,scene?:boolean):number;
+  pictureFrame(draft:PictureDraft,x:number,y:number,w:number,h:number): MotionFrame;
+  sceneStrip(x:number,y:number,w:number,h:number):void;
+  sceneStill(s: Song, k: number, at: number): RgbaCanvas | null;
   /** the views of VID a program brings: its canvas and its panel, by the view's name */
   vidViews: Record<string, { canvas(x: number, y: number, w: number, h: number): void; panel(x: number, y: number, w: number, h: number): void }>;
 }

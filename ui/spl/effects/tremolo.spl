@@ -1,0 +1,19 @@
+# @title Tremolo
+# @icon pMod
+# @about Set Depth to full. Double the pulse and count the swells between beat lines.
+effect TREMOLO
+  about "Turn DEPTH up to hear the beat. RATE doubles the pulse at 100."
+  knob RATE = 50
+  knob DEPTH = 65
+  faceplate "Tremolo"
+  meter level
+  signal buzz
+  control RATE "Pulse" exp 0.5 2 "x" "Cycles per beat. At 1x the volume swells once per beat."
+  control DEPTH "Depth" linear 0 100 "%" "At zero the volume stays steady. At full depth it falls to silence."
+  state phase = 0
+  let speed = pow(2, 2 * RATE - 1)
+  let gain = 1 - DEPTH * (0.5 - 0.5 * cos(6.2831853 * phase))
+  left = left * gain
+  right = right * gain
+  phase = (phase + speed * bpm / (60 * sr)) % 1
+end

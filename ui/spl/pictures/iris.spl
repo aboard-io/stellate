@@ -1,0 +1,34 @@
+# @title Paper iris
+# @gallery Optical Toys
+# @icon rx:VAPOUR
+# @about Turn the square frames together, then spread their turns apart. Which way does the centre seem to spin?
+
+use "controls"
+use "neon"
+let twist = slider("twist", "Twist", 0, 72, 38)
+let spread = slider("spread", "Spread", 0, 18, 11)
+let panel = [twist, spread]
+
+motion.new bars=2 palette=[
+  [1, 1, 0, 2],
+  [2, 1, 0, 10],
+  [3, 4, 3, 14],
+  [4, 5, 8, 15],
+  [5, 3, 13, 15],
+  [6, 15, 15, 13],
+  [7, 15, 9, 6],
+  [8, 15, 4, 6],
+  [9, 12, 1, 9]]
+motion.bg value=1
+
+for i in range(14)
+  let size = 208-i*15
+  box(160,100,size,size,2+i%8)
+  for j in range(17)
+    let a = j*0.392699 + i*spread.value*0.05
+    turn(j*2,round(twist.value*sin(a)))
+  end
+end
+
+motion.at value=0
+motion.air ch=0

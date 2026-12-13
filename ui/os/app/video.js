@@ -29,7 +29,7 @@ vid.BLENDS = ['ADD', 'MULTIPLY', 'SCREEN', 'DIFFERENCE', 'KEY'];
 vid.FPS = [30, 25];
 vid.TRIGS = ['NOTES', 'SYLLABLES'];
 vid.CUE_DO = ['CUT IN', 'CUT OUT', 'WIPE IN', 'WIPE OUT', 'WORDS'];
-// the wipe ROM's 32 ramps (src/vse88/Vse88.cpp wipeAt), by name
+// the wipe ROM's 32 ramps (ui/spl/wipes), by name
 vid.WIPES = ['LEFT', 'RIGHT', 'DOWN', 'UP', 'DIAG L', 'DIAG R', 'BOX OUT', 'BOX IN', 'IRIS OUT', 'IRIS IN', 'DIAMOND', 'CLOCK',
   'ANTICLOCK', 'BLINDS', 'BLINDS V', 'CHECKER', 'DOORS OUT', 'DOORS IN', 'SPLIT OUT', 'SPLIT IN', 'DISSOLVE', 'BLOCKS', 'SLANT',
   'CROSS', 'WAVE', 'SPIRAL', 'STAR', 'PINWHEEL', 'TEETH', 'RAIN', 'BANDS', 'BRICKS'];
@@ -74,6 +74,15 @@ vid.pixOf = (s, i) => {
 };
 const DEF = vid.defVideo();
 vid.chan = (s, i) => Object.assign({}, vid.defChannel(i), (vid.of(s).channels || [])[i] || {});
+// The chip applies mute before solo. The fader and envelope retain
+// their levels even while a channel is excluded from the mix.
+vid.layerBlock = (s,i) => {
+  const channels=vid.of(s).channels, c=channels?.[i];
+  if (c?.mute) return {label:'MUTED', short:'MUTED', cmd:'vid.mute', action:'UNMUTE', tip:'Unmute this channel with the crossed eye'};
+  if (!c?.solo && channels?.some(other=>other?.solo))
+    return {label:'HIDDEN BY SOLO', short:'HIDDEN', cmd:'vid.solo', action:'JOIN SOLO', tip:'Add this channel to the soloed picture'};
+  return null;
+};
 vid.get = (s, i, key) => { const c = vid.chan(s, i); return key.startsWith('env.') ? Object.assign(/** @type {Record<string, number>} */ ({ on: 0, a: 2, d: 6, s: 200, r: 12 }), c.env)[key.slice(4)] : c[key]; };
 vid.master = s => {
   const m = Object.assign(vid.defMaster(), vid.of(s).master || {});
@@ -251,7 +260,11 @@ vid.PRESETS = {
   NOISE: [['OWN', [0, 0, 0, 0, 0], 64], ['NO SIGNAL', [0, 0, 0, 0, 255], 64], ['WORN TAPE', [2, 0, 40, 140, 0], 64], ['NIGHT SCOPE', [1, 2, 0, 0, 0], 90]],
   CUBE: [['OWN', [0, 0, 0, 0, 0], 64], ['PYRAMID', [1, 150, 128, 160, 3], 64], ['DIAMOND', [2, 100, 170, 120, 2], 50], ['SPINNER', [3, 250, 140, 200, 4], 100]],
   CYCLE: [['OWN', [0, 0, 0, 0, 0], 64], ['HYPNO SPIRAL', [6, 1, 3, 0, 0], 90], ['DISCO FLOOR', [3, 3, 6, 0, 6], 60], ['OIL', [2, 4, 7, 160, 0], 30]],
-  WORDS: [['POP', [1, 0, 0, 0, 0, 1], 64], ['CREDITS', [2, 70, 0, 0, 0], 40], ['TELETYPE', [1, 80, 60, 9, 0], 64], ['LOWER THIRD', [1, 70, 0, 0, 2], 64]],
+  WORDS: [['POP', [1, 0, 0, 0, 0, 1], 64], ['CREDITS', [2, 70, 0, 0, 0], 40], ['TELETYPE', [1, 80, 60, 9, 0], 64], ['LOWER THIRD', [1, 70, 0, 0, 2], 64],
+    ['NEWS', [1, 92, 0, 6, 0, 2], 64, {font:'NEWS',look:'SOLID'}],
+    ['SPORTS', [1, 106, 0, 12, 0, 1], 64, {font:'SPORT',look:'CHROME'}],
+    ['IDENT', [1, 100, 0, 5, 0, 4], 48, {font:'TECHNO',look:'CHROME'}],
+    ['LATE SHOW', [1, 82, 0, 2, 0, 0], 32, {font:'SCRIPT',look:'SOLID'}]],
   CLIP: [['OWN', [0, 0, 0, 0, 0], 64], ['OLD REEL', [0, 1, 0, 140, 90], 64], ['KALEIDOSCOPE', [3, 0, 0, 0, 0], 64], ['SCRATCHER', [0, 0, 0, 40, 0, 0, 255], 64]],
   GRID: [['OWN', [0, 0, 0, 0, 0], 64], ['SUNSET DRIVE', [10, 14, 1, 110, 1], 80], ['NIGHT FLOOR', [16, 24, 2, 70, 4], 60], ['CYBER', [6, 8, 2, 140, 7], 120]],
   SWOOP: [['OWN', [0, 0, 0, 0, 0], 64], ['RIBBON', [1, 200, 2, 24, 12], 50], ['WAVES', [3, 60, 4, 8, 6], 90], ['CALM', [2, 40, 1, 14, 7], 24]],
@@ -260,18 +273,44 @@ vid.PRESETS = {
   LASER: [['OWN', [0, 0, 0, 0, 0], 64], ['STADIUM', [16, 200, 1, 255, 6], 90], ['TRIO', [3, 60, 2, 200, 1], 50], ['NIGHTCLUB', [8, 255, 1, 180, 3], 130]],
 };
 // the source page's settings of a channel: its generator's; a USER source's eight, named as its design names them (43.20)
+// A generator and its pixel effect read the same eight physical settings.
+// Preserve native ranges and choices when a pixel effect shares their knobs.
 vid.knobList = (s, i) => {
-  const c = vid.chan(s, i);
-  if (c.gen !== 'USER') return vid.KNOBS[c.gen] || [];
-  const p = c.prog != null && c.prog >= 0 ? (/** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || []))[c.prog] : null;
-  if (!p || !p.px || !p.px.some(q => q[0] === 1 && (q[4] || 0) >= 8)) return []; // (only a design that reads a setting shows them)
-  const used = new Set(p.px.filter(q => q[0] === 1 && (q[4] || 0) >= 8).map(q => (q[4] || 0) - 8));
-  return [0, 1, 2, 3, 4, 5, 6, 7].map(j => used.has(j) ? { label: String((p.knobs || [])[j] || 'K' + (j + 1)), max: 255, tip: 'A setting ' + p.name + ' reads, 0 to 255' } : { label: '', max: 255, tip: '', unused: 1 });
+  const c = vid.chan(s, i), base = c.gen === 'USER' ? [] : vid.KNOBS[c.gen] || [];
+  if (c.gen !== 'USER' && !(c.fx != null && c.fx >= 0)) return base;
+  /** @type {(VidKnob & { unused?: number })[]} */
+  const list = base.slice();
+  for (const index of [c.gen === 'USER' ? c.prog : -1, c.fx]) {
+    if (index == null || index < 0) continue;
+    const p = s?.micro?.[index];
+    if (!p?.px || p.error) continue;
+    for (const q of p.px) {
+      const j = (q[4] || 0) - 8;
+      if (q[0] !== 1 || j < 0 || j >= 8) continue;
+      const control = p.graph?.controls?.[j];
+      const label = control?.label || p.knobs?.[j] || 'K' + (j + 1);
+      const prior = list[j];
+      if (prior && !prior.unused) {
+        if (!prior.tip.includes(p.name)) list[j] = { ...prior, tip: prior.tip + ' Also controls ' + label + ' in ' + p.name + '.' };
+      } else list[j] = { label, control, max: 255, tip: control?.tip || label + ' in ' + p.name + ', 0 to 255' };
+    }
+  }
+  if (list.length === base.length && list.every((v,j) => v === base[j])) return base;
+  return Array.from({ length: 8 }, (_, j) => list[j] || { label: '', max: 255, tip: '', unused: 1 });
 };
 vid.knobs = (s, i) => { const k = (vid.chan(s, i).k || []).slice(0, 8); while (k.length < 8) k.push(0); return k.map(v => v | 0); };
 vid.knobOps = (s, i, j, v) => { const k = vid.knobs(s, i); k[j] = Math.max(0, Math.min(255, v | 0)); return vid.ops(s, i, 'k', k); };
 // a preset: its settings and its speed, in one step
-vid.presetOps = (s, i, n) => { const p = (vid.PRESETS[vid.chan(s, i).gen] || [])[n]; if (!p) return []; const k = p[1].concat([0, 0, 0, 0, 0, 0, 0, 0]).slice(0, 8); return vid.then(s, vid.ops(s, i, 'k', k), t => vid.ops(t, i, 'speed', p[2])); };
+vid.presetOps = (s, i, n) => {
+  const channel=vid.chan(s,i), preset=vid.PRESETS[channel.gen]?.[n];
+  if (!preset) return [];
+  const [,values,speed,letters]=preset;
+  const k=Array.from({length:8},(_,j)=>values[j] || 0);
+  const ops=vid.then(s,vid.ops(s,i,'k',k),t=>vid.ops(t,i,'speed',speed));
+  if (!letters) return ops;
+  const face=vid.then(s,ops,t=>vid.ops(t,i,'font',letters.font));
+  return vid.then(s,face,t=>vid.ops(t,i,'look',letters.look));
+};
 // RANDOM, in taste: each setting its own about a third of the time, else within its lo..hi; a new seed. A setting
 // marked keep (CLIP's STEP: what moves the film, not how it looks) stays as it is
 vid.randomOps = (s, i, r) => {
@@ -475,6 +514,15 @@ const clipKey = (/** @type {Song} */ s) => vid.clips(s).map(c => c ? c.name + ':
 const cueAt = (/** @type {Song} */ s, /** @type {number} */ ch, /** @type {number} */ pos) => {
   /** @type {VidCue | null} */
   let cur = null; for (const c of vid.cues(s)) if (c.ch === ch && c.do !== 'WORDS' && c.bar * 16 <= pos) cur = c; return cur; };
+/** where a channel is in the picture along the song: [from bar, to bar, wipe in beats or 0] spans; no cue, in all along @param {Song} s @param {number} ch @param {number} end */
+vid.spans = (s, ch, end) => {
+  const mine = vid.cues(s).filter(q => q.ch === ch && q.do !== 'WORDS'), out = /** @type {[number, number][]} */ ([]);
+  if (!mine.length) return [[0, end]];
+  let on = !/IN$/.test(mine[0].do), from = 0;
+  for (const q of mine) { const isIn = /IN$/.test(q.do); if (isIn && !on) { on = true; from = q.bar; } else if (!isIn && on) { const w = /^WIPE/.test(q.do) ? (q.beats || 4) / 4 : 0; out.push([from, q.bar + w]); on = false; } }
+  if (on) out.push([from, end]);
+  return out;
+};
 vid.cueState = (s, ch, pos) => {
   const mine = vid.cues(s).filter(c => c.ch === ch && c.do !== 'WORDS');
   if (!mine.length) return { wipe: -1, pos: 256 };
@@ -489,9 +537,22 @@ vid.cueState = (s, ch, pos) => {
 // A wipe's edge (43.10 on the screen): the cue's SOFT, BORDER (in one of eight colours) and REVERSE, while it runs
 vid.BCOLS = ['WHITE', 'BLACK', 'GOLD', 'RED', 'CYAN', 'MAGENTA', 'GREEN', 'BLUE'];
 vid.BCOL12 = [0xFFF, 0x000, 0xFC0, 0xF22, 0x0EF, 0xF0E, 0x2F4, 0x24F];
+// The two displays fit different numbers of tiles. Keep the chosen shape in view
+// when changing displays, and respect explicit page changes on either one.
+vid.wipeSlice = (list,picked,per) => {
+  const ui = vid.ui();
+  if (ui.page < 0 || (ui.wipePer && ui.wipePer !== per)) {
+    const index = list.indexOf(picked);
+    ui.page = Math.floor((index < 0 ? Math.max(0,ui.page)*(ui.wipePer || per) : index)/per);
+  }
+  ui.wipePer = per;
+  ui.page = Math.max(0,Math.min(ui.page|0,Math.ceil(list.length/per)-1));
+  return list.slice(ui.page*per,(ui.page+1)*per);
+};
+vid.wipeEdge = c => ({soft:c.soft|0, border:c.border|0, bcol:vid.BCOL12[c.bcol|0] ?? 0xFFF, rev:c.rev|0});
 vid.cueEdge = (s, ch, pos) => {
   const c = cueAt(s, ch, pos);
-  return c && /^WIPE/.test(c.do) ? { soft: (c.soft || 0) | 0, border: (c.border || 0) | 0, bcol: vid.BCOL12[(c.bcol || 0) | 0] || 0xFFF, rev: (c.rev || 0) | 0 } : { soft: 0, border: 0, bcol: 0xFFF, rev: 0 };
+  return c && /^WIPE/.test(c.do) ? vid.wipeEdge(c) : { soft: 0, border: 0, bcol: 0xFFF, rev: 0 };
 };
 // ======================================================================= each tick: the song's values into the chip
 const playing = () => !!(M.status && M.status.transport && M.status.transport.playing) || !!(M.transport && M.transport.playing);
@@ -499,6 +560,12 @@ const playing = () => !!(M.status && M.status.transport && M.status.transport.pl
 const posNow = () => { const p = (M.status && M.status.transport && M.status.transport.posSteps) || (M.transport && M.transport.posSteps) || 0, l = M.lateSteps ? M.lateSteps() : 0; return l > 0 && p > 0 ? Math.max(0, p - l) : p; };
 vid.playing = playing;
 vid.pos = posNow;
+// The ruler inspects the song clock without moving the audio transport or Blocks.
+vid.previewStep = () => {
+  const ui = U.vid;
+  if (!ui || U.page !== 'vid' || vid.VIEWS[ui.view] !== 'TIMELINE' || vid.override || playing()) return;
+  return vid.ui().scrub;
+};
 // PULSE now (0..64): a swell on each pulse, up in a fifth of it and down over the rest, eased; the pulses spread to
 // keep under PULSE_HZ (at 200 BPM a beat's pulse is every two beats). sec: the song's seconds a beat
 vid.pulseAt = (m, pos, bpm) => {
@@ -581,7 +648,7 @@ vid.wordsHint = (s, i) => { const tr = s.tracks[stoppedTrack(s, i)]; return tr ?
 vid.firstLine = (s, i) => {
   const tr = s.tracks, t = stoppedTrack(s, i);
   if (t < 0) return '';
-  const pats = tr[t].patterns || [], cur = pats[tr[t].cur | 0], p = cur && (cur.notes || []).some(sung) ? cur : pats.find(q => (q.notes || []).some(sung));
+  const pats = tr[t].patterns || [], cur = pats[(tr[t].cur || 0) | 0], p = cur && (cur.notes || []).some(sung) ? cur : pats.find(q => (q.notes || []).some(sung));
   const l = p ? vid.lines(p.notes || []) : [];
   return l.length ? l[0].text : '';
 };
@@ -650,24 +717,6 @@ const icons = [];
 // The VSE-88 among the systems: its module loaded at start (so VID is ready when it opens), its channels and its
 // video RAM (the memory map's, which the chip's own count must fit); a build without the module says so, and goes on
 const Bt = window.S88Boot;
-// ======================================================================= the page's icon (a monitor showing colour bars)
-// Drawn, not typed: a bezel ('m' material), its screen outlined, three bars (FLAT red, green, blue), a neck and a foot.
-const monitor = (/** @type {number} */ n) => {
-  const rows = Array.from({ length: n }, () => Array(n).fill('.')), b = n >= 24 ? 2 : 1, top = Math.round(n / 12), bot = Math.round(n * 0.7);
-  for (let y = top; y <= bot; ++y) for (let x = 0; x < n; ++x) {
-    const edge = y === top || y === bot || x === 0 || x === n - 1, sx0 = b + 1, sx1 = n - b - 2, sy0 = top + b + 1, sy1 = bot - b - 1;
-    const inS = x >= sx0 && x <= sx1 && y >= sy0 && y <= sy1, sEdge = inS && (x === sx0 || x === sx1 || y === sy0 || y === sy1);
-    rows[y][x] = edge || sEdge ? '#' : inS ? 'EDU'[Math.min(2, Math.floor((x - sx0 - 1) * 3 / Math.max(1, sx1 - sx0 - 1)))] : 'm';
-  }
-  const nw = 2 * Math.max(1, Math.round(n / 12)), nx = (n - nw) / 2, fw = n - 2 * Math.round(n * 0.2), fx = (n - fw) / 2;
-  for (let y = bot + 1; y < n - 1 - Math.floor(n / 16); ++y) for (let x = nx; x < nx + nw; ++x) rows[y][x] = '#';
-  for (let x = fx; x < fx + fw; ++x) rows[n - 1 - Math.floor(n / 16)][x] = '#';
-  return rows.map(r => r.join(''));
-};
-// FULL SCREEN's icon: four corners, pointing out
-const corners = (/** @type {number} */ n) => { const rows = Array.from({ length: n }, () => Array(n).fill('.')), L = Math.round(n / 3), b = n >= 24 ? 2 : 1;
-  for (let k = 0; k < L; ++k) for (let t = 0; t < b; ++t) for (const [x, y] of [[k, t], [t, k], [n - 1 - k, t], [n - 1 - t, k], [k, n - 1 - t], [t, n - 1 - k], [n - 1 - k, n - 1 - t], [n - 1 - t, n - 1 - k]]) rows[y][x] = '#';
-  return rows.map(r => r.join('')); };
 // what the page's drawing reads
-A.videoParts = { vid, clipKey, playing, posNow, patNow, rendered, pending, follows, follow, wipeNames, famNames, wipeFams, ramps, icons, Bt, monitor, corners };
+A.videoParts = { vid, clipKey, playing, posNow, patNow, rendered, pending, follows, follow, wipeNames, famNames, wipeFams, ramps, icons, Bt };
 })();

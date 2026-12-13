@@ -6,6 +6,62 @@
 module.exports = (H, assert) => {
   const { M, K, V, U, G } = H, C = window.S88C, LO = V.lo;
   const T = {};
+  T['menus: columns keep every option addressable, repeat headings and follow the current value'] = () => {
+    H.page('design');
+    const items=[{sep:true,label:'COLOURS'},...Array.from({length:197},(_,i)=>({label:'Colour '+i,hint:'Row '+i,disabled:i===195})),
+      {sep:true,label:'OUTPUT'},{label:'Last option'},{label:'Unavailable',disabled:true}];
+    let chosen=-1;
+    const open=cur=>{K.openMenu('menuTest',980,604,235,items,cur,i=>{chosen=i;},1);H.frames(2);};
+    try {
+      open(196);
+      const m=K.menu;
+      assert(m.visible<m.columns.length && m.scroll>0);
+      assert(m.columns.every(c=>items[c[0]].sep && !items[c[c.length-1]].sep));
+      assert.deepStrictEqual(m.columns.flat().filter(i=>!items[i].sep),items.flatMap((o,i)=>o.sep?[]:[i]));
+      assert(m.box.x+m.box.w<=G.W && m.box.y+m.box.h<=G.H);
+      assert(H.hit('menu.196')); H.clickId('menu.196'); assert.strictEqual(chosen,-1);
+      H.key('Home');assert.strictEqual(m.focus,1);assert.strictEqual(m.scroll,0);
+      H.key('ArrowRight');assert.strictEqual(m.focus,m.columns[1][1]);
+      H.key('PageDown'); assert(m.scroll>0);
+      H.key('End');assert.strictEqual(m.focus,199);assert(H.hit('menu.199'));
+      H.key('ArrowUp');assert.strictEqual(m.focus,197);H.key('ArrowUp');assert.strictEqual(m.focus,195);
+      H.key('End');H.key('Enter');assert.strictEqual(chosen,199);assert(!K.menu);
+      open(-1); H.clickId('menu.scroll.rt');assert.strictEqual(K.menu.scroll,1);
+      const hit=K.hits.find(h=>h.menuItem!=null);
+      K.wheel(...H.center(hit),0,32); H.frames(1); assert.strictEqual(K.menu.scroll,2);
+      const thumb=K.hits.find(h=>h.sbar==='menu.scroll' && h.axis==='x');
+      const [x,y]=H.center(thumb);H.drag(x,y,G.W-5,y);H.frames(1);
+      assert(H.hit('menu.199')); H.clickId('menu.199'); assert(!K.menu);
+    } finally { K.menu=null; H.frames(1); }
+  };
+  T['menus: SPL browser covers the registry and inserts only after inspecting arguments'] = async () => {
+    const A=window.S88App, saved={...U.spl}, tool=U.design.tool;
+    try {
+      const groups=A.splTopics(), ids=groups.flatMap(g=>[...g.sections.values()].flat());
+      assert.deepStrictEqual(ids.sort(),C.all().map(c=>c.id).filter(id=>C.when('spl.insert',{id})).sort());
+      H.page('design'); await A.splOpen('pictures/title'); C.exec('spl.text',{value:''});
+      const video=groups.findIndex(t=>t.label==='Video');
+      H.clickId('sp.cmds.'+video);
+      H.clickId('sp.browse.1.'+[...groups[video].sections.keys()].indexOf('Cues'));
+      H.clickId('sp.browse.2.0'); H.clickId('sp.browse.3.0');
+      const full=K.menu.box;
+      H.clickId('sp.browse.size'); H.frames(1);
+      assert(K.menu.box.w<full.w && K.menu.box.h<full.h);
+      assert(H.hit('sp.browse.0.'+video));
+      H.clickId('sp.browse.size'); H.frames(1); assert.deepStrictEqual(K.menu.box,full);
+      assert.strictEqual(U.spl.src,''); H.clickId('sp.browse.insert');
+      assert.strictEqual(U.spl.src,'vid.cueAdd bar=0\n');
+      H.clickId('sp.cmds.'+video); H.type('wip'); H.key('ArrowRight'); H.key('End'); H.key('Enter');
+      assert(U.spl.src.includes('vid.wipeTry value=0'));
+      H.clickId('sp.cmds.'+video); const browser=K.menu;
+      H.clickId('sp.browse.all');assert(H.hit('menu.scroll.rt'));
+      H.key('Home'); H.key('Enter'); assert.strictEqual(K.menu,browser);
+      H.clickId('sp.browse.close');assert(!K.menu);
+      H.clickId('sp.cmds.'+video);
+      H.key('Escape');assert(!K.menu);
+      assert.strictEqual(A.splTemplate('motion.new',['palette']),'motion.new palette=[]');
+    } finally { K.menu=null; Object.assign(U.spl,saved); U.design.tool=tool; H.frames(1); }
+  };
   // the spinner tried: MIX's MONO BELOW (40 to 300 Hz, by 1), its value read and set less B, so the numbers below are
   // the distances from 100 Hz
   const B = 100, SPIN = 'mx.monoHz';
@@ -165,6 +221,13 @@ module.exports = (H, assert) => {
     assert(!/now[^;\n]*'rec'/.test(src), 'LO-RES NOTES draws its playhead in K.PLAYHEAD');
     H.page('mix'); K.button('test.primary', 10, 10, 60, 18, { label: 'OK', primary: true, tip: 'OK', click: () => {} });
     assert.deepStrictEqual(K.PRIMARY, { face: 'plusDk', ink: 'white' });
+    const bevel = K.bevel3, faces = [];
+    try {
+      K.bevel3 = (...args) => { faces.push(args[5]); return bevel(...args); };
+      K.ask({ title: 'START A STUDY', buttons: [{ label: 'CANCEL' }, { label: 'SAVE & START', col: 'select' }] });
+      K.drawDialog();
+      assert.strictEqual(faces.at(-1), K.PRIMARY.face, 'the primary action keeps its dark background');
+    } finally { K.bevel3 = bevel; K.dialog = null; }
   };
   return T;
 };

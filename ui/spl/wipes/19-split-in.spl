@@ -1,0 +1,20 @@
+# @title Split In
+# @about The top and bottom edges meet at the horizon.
+
+design.tool value=4
+design.pixel name="SPLIT IN" wipe=true nodes=[
+  ["y", "Y", 20, 20],
+  ["h", "HEIGHT", 20, 110],
+  ["halfy", "SHIFT", 144, 110, {"a": "h", "n": -1}],
+  ["dy", "SUB", 268, 110, {"a": "y", "b": "halfy"}],
+  ["gapy", "ABS", 392, 110, {"a": "dy"}],
+  ["spany", "MULT", 516, 110, {"a": "gapy", "b": 255}],
+  ["edgey", "DIV", 640, 110, {"a": "spany", "b": "halfy"}],
+  ["reverse", "SUB", 764, 110, {"a": 255, "b": "edgey"}],
+  ["out", "OUT", 888, 110, {"v": "reverse"}]
+]
+vid.sel ch=0
+design.use
+
+# @family CLASSIC
+# @tiles SPLIT IN

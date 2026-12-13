@@ -8,7 +8,7 @@
   const OPS = /** @type {[string, string][]} */ ([
     ['CONST', 'n'], ['IN', 'in'], ['ADD', '-'], ['SUB', '-'], ['MUL', '-'], ['MULS', '-'], ['DIV', '-'], ['MOD', '-'], ['AND', '-'], ['OR', '-'],
     ['XOR', '-'], ['SHL', 's'], ['SHR', 's'], ['SHRU', 's'], ['MIN', '-'], ['MAX', '-'], ['ABS', '-'], ['SIN', '-'], ['DIST', '-'], ['ANGLE', '-'],
-    ['HASH', '-'], ['LT', '-'], ['SEL', 'r'], ['READ', '-'], ['WIPE', 'w']]);
+    ['HASH', '-'], ['LT', '-'], ['SEL', 'r'], ['READ', '-'], ['WIPE', 'w'], ['BOX2', '-'], ['ROLL', 'draw'], ['AVG', '-'], ['HASHLOW', '-'], ['FIT', '-'], ['HASHMOD', 'limit'], ['RAMP', 'ramp']]);
   const IDX = Object.fromEntries(OPS.map((o, i) => [o[0], i]));
   const INS = ['X', 'Y', 'T', 'NOTE', 'SPEED', 'W', 'H', 'SEED', 'K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8'];
   const KINDS = ['GEN', 'FX', 'WIPE'];
@@ -27,7 +27,7 @@
   const hash = (/** @type {number} */ x, /** @type {number} */ y) => {
     let h = (Math.imul(x, 0x9E3779B1) ^ Math.imul((y + 0x7F4A7C15) | 0, 0x85EBCA77)) >>> 0;
     h = (h ^ (h >>> 15)) >>> 0; h = Math.imul(h, 0x2C1B3C6D) >>> 0; h = (h ^ (h >>> 12)) >>> 0;
-    return h >>> 24;
+    return h;
   };
   const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => v < lo ? lo : v > hi ? hi : v;
 
@@ -36,6 +36,7 @@
     const fail = (/** @type {string} */ e) => ({ ok: false, cost: 0, error: e });
     if (!p || !Array.isArray(p.px)) return fail('NOT A PICTURE PROGRAM');
     const kind = KINDS.indexOf(p.kind), code = p.px;
+    if (p.black != null && (typeof p.black !== 'boolean' || (p.black && kind !== 0))) return fail('ONLY A SOURCE CAN RESERVE BLACK');
     if (kind < 0) return fail('NO SUCH KIND');
     if (!code.length) return fail('NO INSTRUCTIONS');
     if (code.length > MAX) return fail('MORE THAN 64 INSTRUCTIONS');
@@ -46,27 +47,76 @@
       if (![d, a, b].every(r => Number.isInteger(r) && r >= 0 && r < REGS)) return fail(at + 'NO SUCH REGISTER');
       if (!Number.isInteger(imm) || imm !== (imm | 0)) return fail(at + 'A NUMBER OUT OF RANGE');
       const k = OPS[op][1];
+      if (op === IDX.FIT && (kind !== 2 || d !== 0 || i !== code.length-1)) return fail(at+'FIT MUST END A WIPE');
+      if (k === 'limit' && (imm < 1 || imm > 1000000)) return fail(at+'HASHMOD NEEDS A LIMIT OF 1 TO 1000000');
+      if (k === 'draw' && (imm < 1 || imm > 8 || kind === 2)) return fail(at + 'ROLL NEEDS DRAW 1 TO 8 ON A SOURCE OR EFFECT');
       if (k === 'in') {
         if (imm < 0 || imm >= INS.length) return fail(at + 'NO SUCH INPUT');
         if (kind === 2 && !['X', 'Y', 'W', 'H'].includes(INS[imm])) return fail(at + 'A WIPE READS THE PIXEL AND THE PICTURE\'S SIZE ALONE');
       }
       if (k === 's' && (imm < 0 || imm > 31)) return fail(at + 'A SHIFT OF 0 TO 31');
       if (k === 'r' && (imm < 0 || imm >= REGS)) return fail(at + 'NO SUCH REGISTER');
-      if (OPS[op][0] === 'READ' && kind !== 1) return fail(at + 'ONLY AN EFFECT READS THE PICTURE');
+      if (OPS[op][0] === 'BOX2' && (d !== 0 || i !== code.length-1)) return fail(at + 'CONNECT BOX2 DIRECTLY TO OUT');
+      if ((OPS[op][0] === 'READ' || OPS[op][0] === 'BOX2') && kind !== 1) return fail(at + 'ONLY AN EFFECT READS THE PICTURE');
       if (k === 'w' && (imm < 0 || imm >= wipes)) return fail(at + 'NO SUCH WIPE');
     }
     return { ok: true, cost: cost(p), error: '' };
   }
   /** cycles a pixel: four instructions a cycle, rounded up */
-  const cost = (/** @type {any} */ p) => Math.max(1, Math.ceil(((p && p.px) || []).length / 4));
-  /** the chip's integers: [kind, pal, n, n x (op, d, a, b, imm)] (S88Vse.prog) */
-  const encode = (/** @type {any} */ p) => [KINDS.indexOf(p.kind), p.pal || 0, p.px.length].concat(...p.px.map((/** @type {number[]} */ q) => [q[0], q[1], q[2], q[3], q[4] || 0]));
+  // Match Pix.cpp. Track X and Y dependencies through register reuse.
+  // Frame, row and column work together reserve one instruction per pixel.
+  const schedule = (/** @type {any} */ p, detail = false) => {
+    const steps = /** @type {{scope:string,sources:number[]}[]} */ ([]);
+    const last = detail ? new Int16Array(REGS).fill(-1) : null;
+    const reg = new Uint8Array(REGS);
+    let hot = 0, setup = 0;
+    for (const [op,d,a,b,k=0] of p?.px || []) {
+      let dep = reg[a] | reg[b], count = 2;
+      switch (op) {
+        case IDX.CONST: count = 0; dep = 0; break;
+        case IDX.IN: count = 0; dep = k === 0 ? 1 : k === 1 ? 2 : 0; break;
+        case IDX.WIPE: count = 0; dep = 3; break;
+        case IDX.SHL: case IDX.SHR: case IDX.SHRU: case IDX.ABS: case IDX.SIN: case IDX.FIT: case IDX.RAMP: case IDX.ROLL: count = 1; dep = reg[a]; break;
+        case IDX.SEL: count = 3; dep |= reg[k]; break;
+      }
+      if (last) {
+        const inputs = count === 3 ? [k,a,b] : [a,b].slice(0,count);
+        const sources = [...new Set(inputs.map(r=>last[r]).filter(i=>i>=0))];
+        last[d] = steps.length;
+        steps.push({scope:['FRAME','COL','ROW','PIXEL'][dep],sources});
+      }
+      reg[d] = dep;
+      if (dep === 3) hot += op === IDX.BOX2 ? 4 : 1;
+      else setup = 1;
+    }
+    return {steps, cost:Math.max(1, Math.ceil((hot + setup) / 4))};
+  };
+  const cost = (/** @type {any} */ p) => schedule(p).cost;
+  /** the chip's integers: [kind, pal (bit 4 reserves black), n, n x (op, d, a, b, imm)] (S88Vse.prog) */
+  const encode = (/** @type {any} */ p) => [KINDS.indexOf(p.kind), (p.pal || 0) | (p.black ? 16 : 0), p.px.length].concat(...p.px.map((/** @type {number[]} */ q) => [q[0], q[1], q[2], q[3], q[4] || 0]));
 
   /**
    * One pixel, as the chip's pixRun. ctx: { t, note, speed, seed, k (8 settings), w, h, src(x, y) (READ: the picture's
    * index there, in range), wipe(id, x, y) (WIPE: the ROM's ramp) }
    */
   function run(/** @type {any} */ p, /** @type {any} */ c, /** @type {number} */ x, /** @type {number} */ y) {
+    const value=raw(p,c,x,y);
+    if (p.px[p.px.length-1]?.[0]!==IDX.FIT) return value;
+    const w=c.w||320, h=c.h||200;
+    let range=ranges.get(p.px);
+    if (!range || range.w!==w || range.h!==h || range.wipe!==c.wipe) {
+      let lo=Infinity, hi=-Infinity;
+      for (let j=0;j<h;j++) for (let i=0;i<w;i++) {
+        const n=raw(p,c,i,j);
+        lo=Math.min(lo,n); hi=Math.max(hi,n);
+      }
+      range={lo,hi,w,h,wipe:c.wipe};
+      ranges.set(p.px,range);
+    }
+    return range.lo===range.hi ? 0 : Math.trunc((value-range.lo)*255/(range.hi-range.lo));
+  }
+  const ranges = new WeakMap();
+  function raw(/** @type {any} */ p, /** @type {any} */ c, /** @type {number} */ x, /** @type {number} */ y) {
     const R = new Int32Array(REGS), W = c.w || 320, H = c.h || 200;
     for (const q of p.px) {
       const op = q[0], a = R[q[2]], b = R[q[3]], imm = q[4] || 0;
@@ -74,6 +124,13 @@
       switch (OPS[op][0]) {
         case 'CONST': v = imm; break;
         case 'IN': v = [x, y, c.t | 0, c.note == null ? -1 : c.note, c.speed == null ? 64 : c.speed, W, H, (c.seed == null ? 1 : c.seed) & 0x7FFFFFFF][imm]; if (imm >= 8) v = c.k ? c.k[imm - 8] | 0 : 0; break;
+        case 'ROLL': {
+          let state = (c.seed >>> 0) || 1;
+          for (let i = 0; i < imm; i++) { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; }
+          v = a > 0 ? (state >>> 0) % a : 0;
+          break;
+        }
+        case 'AVG': v = Math.trunc((a + b) / 2) | 0; break;
         case 'ADD': v = (a + b) | 0; break;
         case 'SUB': v = (a - b) | 0; break;
         case 'MUL': v = Math.imul(a, b); break;
@@ -92,10 +149,23 @@
         case 'SIN': v = sin8(a & 255); break;
         case 'DIST': { const dx = clamp(a, -23170, 23170), dy = clamp(b, -23170, 23170); v = isqrt(dx * dx + dy * dy); break; }
         case 'ANGLE': v = angle(clamp(a, -65535, 65535), clamp(b, -65535, 65535)); break;
-        case 'HASH': v = hash(a, b); break;
+        case 'HASH': v = hash(a, b) >>> 24; break;
+        case 'FIT': return a;
+        case 'RAMP': {
+          const start=imm&255, length=((imm>>>8)&255)+1, rise=imm>>16;
+          v=Math.trunc(clamp(a-start,0,length)*rise/length)|0; break;
+        }
+        case 'HASHMOD': v = hash(a,b) % imm; break;
+        case 'HASHLOW': v = hash(a, b) & 255; break;
         case 'LT': v = a < b ? 1 : 0; break;
         case 'SEL': v = R[imm] ? a : b; break;
         case 'READ': v = c.src && a >= 0 && a < W && b >= 0 && b < H ? c.src(a, b) : 0; break;
+        case 'BOX2':
+          for (let j=0; j<4; j++) {
+            const sx=a+(j&1), sy=b+(j>>1);
+            if (c.src && sx>=0 && sx<W && sy>=0 && sy<H) v |= (c.src(sx,sy)&255) << (8*j);
+          }
+          break;
         case 'WIPE': v = c.wipe ? c.wipe(imm, x, y) | 0 : 0; break;
       }
       R[q[1]] = v;
@@ -117,7 +187,10 @@
       else if (nm === 'MULS') e = r(a) + ' x ' + r(b) + ' / 256';
       else if (nm === 'SHL' || nm === 'SHR' || nm === 'SHRU') e = r(a) + (nm === 'SHL' ? ' << ' : nm === 'SHR' ? ' >> ' : ' >>> ') + imm;
       else if (nm === 'SEL') e = 'R' + imm + ' ? ' + r(a) + ' : ' + r(b);
-      else if (nm === 'ABS' || nm === 'SIN') e = nm + ' ' + r(a);
+      else if (nm === 'ABS' || nm === 'SIN' || nm === 'FIT') e = nm + ' ' + r(a);
+      else if (nm === 'RAMP') e = 'RAMP '+r(a)+' FROM '+(imm&255)+' FOR '+(((imm>>>8)&255)+1)+' BY '+(imm>>16);
+      else if (nm === 'HASHMOD') e = 'HASH ' + r(a) + ', ' + r(b) + ' MOD ' + imm;
+      else if (nm === 'ROLL') e = 'ROLL ' + imm + ', ' + r(a);
       else if (nm === 'WIPE') e = 'WIPE ' + imm;
       else e = nm + ' ' + r(a) + ', ' + r(b);
       return String(i + 1).padStart(2, ' ') + '  ' + r(d) + ' = ' + e;
@@ -140,6 +213,8 @@
     SPEED: N('CHANNEL', [], 'THE CHANNEL\'S SPEED (64 IS 1X)'),
     SEED: N('CHANNEL', [], 'THE CHANNEL\'S SEED'),
     SETTING: N('CHANNEL', [], 'ONE OF THE CHANNEL\'S EIGHT SETTINGS ON ITS SOURCE PAGE, 0 TO 255', [['k', 0, 0, 7]]),
+    ROLL: N('CHANNEL', ['limit'], 'DRAW 1 TO 8 FROM THE CHANNEL SEED. THE RESULT STAYS BELOW LIMIT', [['limit', 256, 1, BIG], ['draw', 1, 1, 8]]),
+    AVG: N('MATHS', ['a', 'b'], 'HALFWAY BETWEEN A AND B, ROUNDED TOWARD ZERO', two),
     NUMBER: N('PIXEL', [], 'A NUMBER', [['v', 1, -BIG, BIG]]),
     ADD: N('MATHS', ['a', 'b'], 'A + B', two), SUB: N('MATHS', ['a', 'b'], 'A - B', two), MULT: N('MATHS', ['a', 'b'], 'A x B', two),
     SCALE: N('MATHS', ['a', 'b'], 'A x B / 256: A SCALED BY B (256 IS 1)', [['a', 0, -BIG, BIG], ['b', 256, -BIG, BIG]]),
@@ -154,12 +229,18 @@
     SIN: N('SHAPE', ['phase'], 'A SINE, -127 TO 127: 256 A TURN'),
     DIST: N('SHAPE', ['dx', 'dy'], 'HOW FAR: THE SQUARE ROOT OF DX SQUARED AND DY SQUARED'),
     ANGLE: N('SHAPE', ['dx', 'dy'], 'WHICH WAY: 0 TO 255 ROUND, CLOCKWISE FROM UP'),
+    RAMP: N('SHAPE', ['a'], 'RISE FROM ZERO BY THE GIVEN AMOUNT OVER A SPAN. HOLD THE END VALUE.',
+      [['start',0,0,255],['span',16,1,256],['rise',64,-32768,32767]]),
+    FIT: N('SHAPE', ['a'], 'SPREAD A WIPE FROM 0 TO 255 ACROSS THE PICTURE. CONNECT DIRECTLY TO OUT'),
+    HASHMOD: N('SHAPE', ['a', 'b'], 'REPEATABLE NOISE BELOW LIMIT', [...two, ['limit', 256, 1, BIG]]),
+    HASHLOW: N('SHAPE', ['a', 'b'], 'THE LOW BYTE OF THE SAME NOISE USED BY HASH', two),
     HASH: N('SHAPE', ['a', 'b'], 'A RANDOM 0 TO 255, THE SAME FOR THE SAME A AND B: NOISE'),
+    BOX2: N('PICTURE', ['x', 'y'], 'BLEND FOUR PIXELS STARTING AT X, Y FOR HALF SIZE. CONNECT DIRECTLY TO OUT'),
     READ: N('PICTURE', ['x', 'y'], 'THE CHANNEL\'S PICTURE AT X, Y (0 OFF THE EDGE): A DESIGN THAT READS IT IS AN EFFECT'),
     WIPE: N('PICTURE', [], 'ONE OF THE WIPE ROM\'S PATTERNS: WHEN THE WIPE REACHES THIS PIXEL', [['wipe', 0, 0, 9999]]),
   });
   const SOURCE_IN = /** @type {Record<string, number>} */ ({ X: 0, Y: 1, TIME: 2, NOTE: 3, SPEED: 4, WIDTH: 5, HEIGHT: 6, SEED: 7 });
-  const BIN = /** @type {Record<string, string>} */ ({ ADD: 'ADD', SUB: 'SUB', MULT: 'MUL', SCALE: 'MULS', DIV: 'DIV', MOD: 'MOD', MIN: 'MIN', MAX: 'MAX', LESS: 'LT', AND: 'AND', OR: 'OR', XOR: 'XOR', DIST: 'DIST', ANGLE: 'ANGLE', HASH: 'HASH', READ: 'READ' });
+  const BIN = /** @type {Record<string, string>} */ ({ AVG: 'AVG', ADD: 'ADD', SUB: 'SUB', MULT: 'MUL', SCALE: 'MULS', DIV: 'DIV', MOD: 'MOD', MIN: 'MIN', MAX: 'MAX', LESS: 'LT', AND: 'AND', OR: 'OR', XOR: 'XOR', DIST: 'DIST', ANGLE: 'ANGLE', HASH: 'HASH', HASHLOW: 'HASHLOW', READ: 'READ' });
 
   /**
    * A graph compiled: { ok, prog, error, cost }. kind: 'WIPE' for WIPE DESIGN; otherwise an effect (FX) if it READs the
@@ -196,10 +277,12 @@
       state.set(n.id, 2); order.push(n);
     };
     try { visit(outs[0]); } catch (e) { return err(/** @type {Error} */ (e).message); }
-    const reads = order.some(n => n.type === 'READ');
+    if (order.some(n=>n.type==='FIT' && (want!=='WIPE' || feeds.get(outs[0].id+':0')!==n))) return err('CONNECT FIT DIRECTLY TO A WIPE OUTPUT');
+    const reads = order.some(n => n.type === 'READ' || n.type === 'BOX2');
+    if (order.some(n => n.type === 'BOX2' && feeds.get(outs[0].id + ':0') !== n)) return err('CONNECT BOX2 DIRECTLY TO OUT');
     const kind = want === 'WIPE' ? 'WIPE' : reads ? 'FX' : 'GEN';
     if (kind === 'WIPE') {
-      const bad = order.find(n => ['TIME', 'NOTE', 'SPEED', 'SEED', 'SETTING', 'READ'].includes(n.type));
+      const bad = order.find(n => ['TIME', 'NOTE', 'SPEED', 'SEED', 'SETTING', 'ROLL', 'READ', 'BOX2'].includes(n.type));
       if (bad) return err('A WIPE IS DRAWN ONCE: IT READS NO ' + bad.type);
     }
     // registers: one a node's value, given back once the last node to read it has; R0 the last
@@ -218,7 +301,10 @@
         const input = (/** @type {number} */ i) => {
           const f = feeds.get(n.id + ':' + i);
           if (f) return regOf.get(f.id);
-          const r = take(); temps.push(r); emit('CONST', r, 0, 0, P(n, NODES[T].ins[i][0])); return r;
+          const literal = P(n, NODES[T].ins[i][0]);
+          // R0 starts at zero and is only written by the final instruction.
+          if (literal === 0 && T !== 'OUT') return 0;
+          const r = take(); temps.push(r); emit('CONST', r, 0, 0, literal); return r;
         };
         const ins = NODES[T].ins.map((_, i) => input(i));
         // what this node read is given back when nothing else will read it
@@ -226,7 +312,10 @@
           temps.forEach(r => free.push(r));
           NODES[T].ins.forEach((_, i) => { const f = feeds.get(n.id + ':' + i); if (!f) return; const u = uses.get(f.id) - 1; uses.set(f.id, u); if (!u) free.push(regOf.get(f.id)); });
         };
-        if (T === 'OUT') { emit('MAX', 0, ins[0], ins[0]); release(); break; }
+        if (T === 'BOX2') { emit('BOX2', 0, ins[0], ins[1]); break; }
+        // The last producer feeds OUT and has no later readers. Write R0
+        // directly instead of spending another instruction copying the value.
+        if (T === 'OUT') { px[px.length - 1][1] = 0; break; }
         let d;
         if (SOURCE_IN[T] != null) { d = take(); emit('IN', d, 0, 0, SOURCE_IN[T]); }
         else if (T === 'SETTING') { d = take(); emit('IN', d, 0, 0, 8 + P(n, 'k')); }
@@ -235,7 +324,10 @@
         else {
           release(); d = take(); // (an input's register may be the answer's: each step reads before it writes)
           if (BIN[T]) emit(BIN[T], d, ins[0], ins[1]);
-          else if (T === 'ABS' || T === 'SIN') emit(T, d, ins[0]);
+          else if (T === 'RAMP') emit('RAMP',d,ins[0],0,P(n,'start') | ((P(n,'span')-1)<<8) | (P(n,'rise')<<16));
+          else if (T === 'HASHMOD') emit('HASHMOD', d, ins[0], ins[1], P(n,'limit'));
+          else if (T === 'ROLL') emit('ROLL', d, ins[0], 0, P(n, 'draw'));
+          else if (T === 'ABS' || T === 'SIN' || T === 'FIT') emit(T, d, ins[0]);
           else if (T === 'PICK') emit('SEL', d, ins[1], ins[2], ins[0]);
           else if (T === 'SHIFT') { const k = P(n, 'n'); emit(k >= 0 ? 'SHL' : 'SHR', d, ins[0], 0, Math.abs(k)); }
           regOf.set(n.id, d);
@@ -246,43 +338,119 @@
         if (!uses.get(n.id)) free.push(d);
       }
     } catch (e) { return err(/** @type {Error} */ (e).message); }
-    const prog = { pix: 1, name: String(name || 'PICTURE').toUpperCase().slice(0, 24), kind, pal: clamp(Math.round(+(graph.pal || 0)), 0, 8), px };
+    const prog = { pix: 1, name: String(name || 'PICTURE').toUpperCase().slice(0, 24), kind, ...(graph.black ? {black:true} : {}), pal: clamp(Math.round(+(graph.pal || 0)), 0, 8), px };
     const v = verify(prog);
     if (!v.ok) return { ok: false, error: v.error, prog, cost: 0 };
     return { ok: true, error: '', prog, cost: v.cost };
   }
 
-  // ---- the machine's own, as patches: the clip's MIRROR, FLIP and KALEIDOSCOPE and the CYCLE source's rings, each
-  // held pixel for pixel to the chip's C++ by tests/vse88.test.mjs
-  /** @type {(knobs: string[], about: string, nodes: [string, string, number, number, Record<string, number>?][], wires: [string, string, string, string][], pal?: number) => { graph: MicroGraph, about: string }} */
-  const G = (knobs, about, nodes, wires, pal) => ({ about, graph: /** @type {MicroGraph} */ ({ knobs, pal: pal || 0, nodes: nodes.map(([id, type, x, y, p]) => ({ id, type, x, y, p: Object.assign({}, p || {}) })), wires: wires.map(([from, out, to, inp]) => ({ from, out, to, in: inp })) }) });
-  const half = (/** @type {string} */ axis, /** @type {number} */ y0) => /** @type {[string, string, number, number, Record<string, number>?][]} */ ([
-    [axis, axis === 'x' ? 'X' : 'Y', 30, y0], [axis + 'w', axis === 'x' ? 'WIDTH' : 'HEIGHT', 30, y0 + 50], [axis + 'h', 'SHIFT', 150, y0 + 50, { n: -1 }],
-    [axis + 'lt', 'LESS', 270, y0], [axis + 'r', 'SUB', 150, y0 + 110], [axis + 'r1', 'SUB', 270, y0 + 110, { b: 1 }], [axis + 'p', 'PICK', 390, y0 + 40]]);
-  const halfW = (/** @type {string} */ a) => /** @type {[string, string, string, string][]} */ ([
-    [a + 'w', 'v', a + 'h', 'a'], [a, 'v', a + 'lt', 'a'], [a + 'h', 'v', a + 'lt', 'b'], [a + 'w', 'v', a + 'r', 'a'], [a, 'v', a + 'r', 'b'],
-    [a + 'r', 'v', a + 'r1', 'a'], [a + 'lt', 'v', a + 'p', 'if'], [a, 'v', a + 'p', 'a'], [a + 'r1', 'v', a + 'p', 'b']]);
-  const FX_OWN = /** @type {Record<string, { graph: MicroGraph, about: string }>} */ ({
-    MIRROR: G(['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8'], 'THE CLIP\'S MIRROR: THE LEFT HALF, AND IT TURNED OVER ON THE RIGHT',
-      half('x', 20).concat([['y', 'Y', 390, 160], ['rd', 'READ', 510, 80], ['out', 'OUT', 630, 80]]), halfW('x').concat([['xp', 'v', 'rd', 'x'], ['y', 'v', 'rd', 'y'], ['rd', 'v', 'out', 'v']])),
-    FLIP: G(['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8'], 'THE CLIP\'S MIRROR DOWN: THE TOP HALF, AND IT TURNED OVER BELOW',
-      half('y', 20).concat([['x', 'X', 390, 160], ['rd', 'READ', 510, 80], ['out', 'OUT', 630, 80]]), halfW('y').concat([['x', 'v', 'rd', 'x'], ['yp', 'v', 'rd', 'y'], ['rd', 'v', 'out', 'v']])),
-    KALEIDOSCOPE: G(['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8'], 'THE CLIP\'S MIRROR BOTH WAYS: THE TOP LEFT QUARTER, FOUR TIMES',
-      half('x', 20).concat(half('y', 200), [['rd', 'READ', 510, 160], ['out', 'OUT', 630, 160]]), halfW('x').concat(halfW('y'), [['xp', 'v', 'rd', 'x'], ['yp', 'v', 'rd', 'y'], ['rd', 'v', 'out', 'v']])),
-  });
-  const GEN_OWN = /** @type {Record<string, { graph: MicroGraph, about: string }>} */ ({
-    // CYCLE with RINGS set (its first setting) and its shape, drift and bands its own: the distance from the middle
-    // times the rings, turned by the time at the channel's speed (the palette's turn, as CYCLE turns it)
-    CYCLE: G(['RINGS', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8'], 'THE CYCLE SOURCE\'S RINGS: THE DISTANCE FROM THE MIDDLE, TURNING',
-      [['x', 'X', 30, 20], ['w', 'WIDTH', 30, 70], ['wh', 'SHIFT', 150, 70, { n: -1 }], ['dx', 'SUB', 270, 20], ['y', 'Y', 30, 130], ['h', 'HEIGHT', 30, 180], ['hh', 'SHIFT', 150, 180, { n: -1 }],
-        ['dy', 'SUB', 270, 130], ['d', 'DIST', 390, 70], ['rings', 'SETTING', 390, 180, { k: 0 }], ['r', 'MULT', 510, 110], ['t', 'TIME', 30, 250], ['sp', 'SPEED', 150, 250],
-        ['tt', 'MULT', 270, 250], ['tq', 'DIV', 390, 250, { b: 16 }], ['sum', 'ADD', 630, 180], ['out', 'OUT', 750, 180]],
-      [['x', 'v', 'dx', 'a'], ['w', 'v', 'wh', 'a'], ['wh', 'v', 'dx', 'b'], ['y', 'v', 'dy', 'a'], ['h', 'v', 'hh', 'a'], ['hh', 'v', 'dy', 'b'], ['dx', 'v', 'd', 'dx'], ['dy', 'v', 'd', 'dy'],
-        ['d', 'v', 'r', 'a'], ['rings', 'v', 'r', 'b'], ['t', 'v', 'tt', 'a'], ['sp', 'v', 'tt', 'b'], ['tt', 'v', 'tq', 'a'], ['r', 'v', 'sum', 'a'], ['tq', 'v', 'sum', 'b'], ['sum', 'v', 'out', 'v']]),
-    'MUNCHING SQUARES': G(['K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'K7', 'K8'], 'X XOR Y, CLIMBING WITH TIME: THE OLDEST PICTURE A COMPUTER MADE BY ITSELF',
-      [['x', 'X', 30, 20], ['y', 'Y', 30, 80], ['xo', 'XOR', 150, 50], ['t', 'TIME', 30, 150], ['ad', 'ADD', 270, 90], ['out', 'OUT', 390, 90]],
-      [['x', 'v', 'xo', 'a'], ['y', 'v', 'xo', 'b'], ['xo', 'v', 'ad', 'a'], ['t', 'v', 'ad', 'b'], ['ad', 'v', 'out', 'v']], 6),
-  });
+  // A pixel row names one node. Numbers set parameters, names connect sockets.
+  /** @param {Record<string,any>} a @returns {MicroGraph} */
+  function patch(a) {
+    const {name,nodes,knobs=[],palette=0}=a;
+    if (typeof name!=='string' || !name.trim() || name.length>24 || name==='__proto__') throw Error('Give the picture a name up to 24 characters');
+    if (!Array.isArray(nodes) || !nodes.length || nodes.length>MAX) throw Error('Give the picture 1 to 64 nodes');
+    if (!Array.isArray(knobs) || knobs.length>8 || knobs.some(k=>typeof k!=='string' || !k.trim() || k.length>16)) throw Error('Use up to eight short knob names');
+    if (a.black != null && typeof a.black !== 'boolean') throw Error('Use black=true to reserve colour zero');
+    if (!Number.isInteger(palette) || !PALETTES[palette]) throw Error('Choose a palette from 0 to 8');
+    /** @type {MicroGraph} */
+    const graph={pal:palette,...(a.black ? {black:true} : {}),knobs:Array.from({length:8},(_,i)=>knobs[i] || 'K'+(i+1)),nodes:[],wires:[]};
+    let sliders=0;
+    for (const row of nodes) {
+      if (!Array.isArray(row) || row.length<4 || row.length>6) throw Error('Expected [name, type, x, y, settings, slider]');
+      const [id,type,x,y,settings={}]=row;
+      if (typeof id!=='string' || !/^[a-zA-Z][a-zA-Z0-9_]{0,23}$/.test(id)) throw Error('Use a short node name starting with a letter');
+      if (typeof type!=='string' || !Object.hasOwn(NODES,type)) throw Error('Unknown pixel node at '+id);
+      if (![x,y].every(v=>Number.isInteger(v) && v>=0 && v<=2000)) throw Error('Check the position of '+id);
+      if (!settings || typeof settings!=='object' || Array.isArray(settings)) throw Error('Expected settings for '+id);
+      const def=NODES[type], p=/** @type {Record<string,number>} */ ({});
+      for (const [key,v] of Object.entries(settings)) {
+        if (typeof v==='string' && def.ins.some(s=>s[0]===key)) {
+          graph.wires.push({from:v,out:'v',to:id,in:key});
+        } else {
+          const param=def.params.find(s=>s[0]===key);
+          if (!param || !Number.isInteger(v) || v<param[2] || v>param[3]) throw Error('Check '+id+'.'+key);
+          p[key]=v;
+        }
+      }
+      const slider=row[5];
+      if (row.length===6) {
+        if (!a.wipe || type!=='NUMBER' || ++sliders>3 || !Array.isArray(slider) || slider.length!==3)
+          throw Error('Give up to three wipe NUMBER nodes a slider [label, low, high]');
+        const [label,lo,hi]=slider;
+        if (typeof label!=='string' || !label.trim() || label.length>12 ||
+            !Number.isInteger(lo) || !Number.isInteger(hi) || lo < -BIG || hi > BIG ||
+            lo>=hi || !('v' in p) || p.v<lo || p.v>hi) throw Error('Check the slider for '+id);
+      }
+      graph.nodes.push({id,type,x,y,p,...(slider ? {slider} : {})});
+    }
+    const result=compile(graph,name,a.wipe?'WIPE':undefined);
+    if (!result.ok) throw Error(result.error);
+    return graph;
+  }
 
-  window.S88Pix = { OPS, INS, KINDS, REGS, MAX, PALETTES, NODES, verify, cost, encode, run, listing, compile, FX_OWN, GEN_OWN };
+  // Preview and indexing never evaluate script expressions.
+  /** @param {any} e @returns {any} */
+  function literal(e) {
+    if (e.k==='lit') return e.v;
+    if (e.k==='neg' && e.a.k==='lit' && typeof e.a.v==='number') return -e.a.v;
+    if (e.k==='list') return e.items.map(literal);
+    if (e.k==='map') return Object.fromEntries(e.kv.map((/** @type {any[]} */ pair)=>[pair[0],literal(pair[1])]));
+    throw Error('Use literal values in a pixel preview');
+  }
+  /** @param {Record<string,any>} args */
+  const literalArgs=args=>Object.fromEntries(Object.entries(args).map(([k,v])=>[k,literal(v)]));
+
+  /** @param {MicroProg} p @returns {Record<number,number>} */
+  function starts(p) {
+    const values=/** @type {Record<number,number>} */ ({});
+    if (p.kind==='GEN') for (const q of p.px || []) {
+      const k=q[4]-8, start=p.graph?.controls?.[k]?.start;
+      if (q[0]===IDX.IN && k>=0 && k<8 && start!=null && Number.isInteger(start) && start>=0 && start<=255) values[k]=start;
+    }
+    return values;
+  }
+
+  // Filled by micro-pictures.js from the editable graphs in ui/spl/pictures.
+  /** @type {S88PixApi['GEN_OWN']} */
+  const GEN_OWN={};
+  /** @type {S88PixApi['FX_OWN']} */
+  const FX_OWN={};
+  /** @type {S88PixApi['WIPE_OWN']} */
+  const WIPE_OWN={};
+
+  // NUMBER lists form a product in cue order. The last list changes fastest.
+  // The catalog and Script expand the same text before parsing the graph.
+  function wipeVariants(/** @type {string} */ src) {
+    const lines=src.split('\n').filter(s=>!/^# @(family|tiles)\b/.test(s));
+    let variants=[lines];
+    for (const [index,line] of lines.entries()) {
+      const [row,list]=line.split(/#\s*@variants\b/);
+      if (list==null) continue;
+      const node=JSON.parse(row.trim().replace(/,$/,''));
+      if (node[1]!=='NUMBER') throw Error('Put @variants after a NUMBER node');
+      const values=list.trim().split(/\s+/).map(Number);
+      if (!list.trim() || new Set(values).size!==values.length || values[0]!==node[4]?.v ||
+          values.some(v=>!Number.isInteger(v) || Math.abs(v)>BIG))
+        throw Error('List distinct integer variants starting with the NUMBER value');
+      if (variants.length*values.length>128) throw Error('A family holds at most 128 variants');
+      const indent=row.slice(0,row.indexOf('[')), comma=row.trimEnd().endsWith(',') ? ',' : '';
+      variants=variants.flatMap(base=>values.map(v=>{
+        const copy=base.slice();
+        node[4].v=v;
+        copy[index]=indent+JSON.stringify(node)+comma;
+        return copy;
+      }));
+    }
+    const labels=[...src.matchAll(/^# @tiles (.+)$/gm)].flatMap(m=>m[1].split('|').map(x=>x.trim()));
+    return variants.map((lines,i)=>{
+      const text=lines.join('\n');
+      // A saved design should identify the chosen tile even when several
+      // designs were opened from the same family.
+      if (variants.length===1 || !labels[i]) return text;
+      return text.replace(/^(# @title ).+$/m,(_,prefix)=>prefix+labels[i])
+        .replace(/^design\.pixel name="[^"]+"/m,()=> 'design.pixel name='+JSON.stringify(labels[i]));
+    });
+  }
+  window.S88Pix = { starts, wipeVariants, OPS, INS, KINDS, REGS, MAX, PALETTES, NODES, verify, cost, schedule, encode, run, listing, compile, patch, literalArgs, WIPE_OWN, FX_OWN, GEN_OWN };
 })();

@@ -1,6 +1,5 @@
-spl 2
 # PATCHES: FM4 (16), original four-operator voices (docs/STELLATE88.md 70), each an FM4 operator alone, written in the
-# words of ui/spl/fm.spl: an operator's envelope (ar, d1r, d2r 0..31, d1l and rr 0..15), level, ratio, wave 1..8.
+# words of ui/spl/libraries/fm.spl: an operator's envelope (ar, d1r, d2r 0..31, d1l and rr 0..15), level, ratio, wave 1..8.
 # Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
 use "fm"

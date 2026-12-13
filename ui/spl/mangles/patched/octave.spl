@@ -1,4 +1,3 @@
-spl 2
 # OCTAVE, patched: the machine's own OCTAVE (OPEN THE MACHINE'S on MANGLER DESIGN) built node by node and cable
 # by cable, as a hand would on the board. The same mangle written as formulas: ui/spl/mangles/octave.spl
 use "mangles"

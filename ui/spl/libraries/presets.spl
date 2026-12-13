@@ -1,0 +1,184 @@
+# THE PRESETS: the factory's sounds, kits, spaces, inserts, chains, mangle chains and grooves, written as SPL
+# (ui/spl/presets/KIND/*.spl; node tools/presets.js runs them and writes ui/presets/KIND.json, which the screen loads).
+# A preset is written as what differs from its kind's default, the words below: fill(default, given) keeps every
+# field not given, a map field by field, a list place by place. A preset script keeps its presets in a list:
+#
+#   use "presets"
+#   let presets = []
+#   push(presets, patch({name: "WARM BASS", cat: "BASS", patch: {
+#     algo: 3, cut: 80,
+#     ops: [{type: "OSC", wave: 2}, {}, {type: "FM", ratio: 7}],
+#   }}))
+#
+# The loudness trims (a patch's gain and level, every pad's on a kit) are not here: build/s88level measures them into
+# tools/levels.json, and tools/presets.js puts them on as it writes.
+
+# ---- a voice (spec 1, 3 and 4): INIT, four operators, two LFOs, six routes
+def operator()
+  return {type: "OFF", wave: 0, pos: 0, ratio: 3, fine: 0, fixed: 0, hz: 440, level: 100, fb: 0, unison: 1, detune: 12,
+    pan: 0, pw: 50, bend: 0, sample: "", rrMode: 1, slice: -1, start: 0, rev: 0, keytrack: 1, vel: 50,
+    env: {a: 2, d: 400, s: 80, r: 300}, table: "", morph: {on: 0, from: 0, stages: [], loop: 0}, damp: 50, snap: 0,
+    choir: 1, harmony: 0, voiceType: 1, vowel: 0, cons: 100, breath: 0}
+end
+
+def lfo(shape, rate)
+  return {shape: shape, rate: rate, sync: 0, delay: 0, retrig: 1, uni: 0}
+end
+
+def route()
+  return {src: 0, dst: "OFF", amt: 0}
+end
+
+def voice(name)
+  return {name: name, algo: 11, filter: 1, cut: 110, res: 10, drive: 0, grit: 0, keytrack: 30, fenv: 0,
+    menv: {a: 5, d: 300, s: 0, r: 300}, glide: 0, glideMode: 0, accent: 50, panMode: 0, width: 30, bits: 16, rate: 0,
+    crush: 0, age: 0, level: 90, note: 60, choke: 0, speech: {rate: 100, size: 100, vib: 30, glide: 35},
+    ops: [operator(), operator(), operator(), operator()], lfo: [lfo(0, 50), lfo(7, 30)],
+    mod: [route(), route(), route(), route(), route(), route()]}
+end
+
+# ---- a patch: {name, cat, patch: the voice (its name the patch's), and anything more: lyric, note, card, flat}
+def patch(p)
+  return fill({name: p.name, cat: "", patch: voice(p.name)}, p)
+end
+
+# ---- an operator alone (an OPERATOR SOUND): its kind's settings, loaded into one operator of a patch
+def op(p)
+  return fill({name: p.name, cat: "", op: operator()}, p)
+end
+
+# ---- a kit: eight pads in the band's lane order (kick, snare, clap, hat, open hat, tom, rim, bell), each a voice
+# that plays its General MIDI note with no filter, the two hats choking each other
+def pad(i)
+  let v = voice(["KICK", "SNARE", "CLAP", "HAT", "OPEN HAT", "TOM", "RIM", "BELL"][i])
+  v.note = [36, 38, 39, 42, 46, 45, 37, 56][i]
+  v.filter = 0
+  v.choke = hat_choke(i)
+  return v
+end
+
+def hat_choke(i)
+  if i == 3 or i == 4
+    return 1
+  end
+  return 0
+end
+
+def kit(k)
+  return fill({name: k.name, cat: "", pads: ["KICK", "SNARE", "CLAP", "HAT", "OPEN HAT", "TOM", "RIM", "BELL"],
+    kit: [pad(0), pad(1), pad(2), pad(3), pad(4), pad(5), pad(6), pad(7)]}, k)
+end
+
+# ---- a send slot's space (DSP-88): its kind, four knobs, the return, and (synced) the division
+def fx(f)
+  return fill({name: f.name, fx: {type: "HALL", p: [50, 50, 50, 50], ret: 70, sync: 0}}, f)
+end
+
+# ---- a track's insert: its kind, four knobs, the sixteen steps it plays on (steps("x.x.")), the mix
+def insert(i)
+  return fill({name: i.name, insert: {type: "OFF", p: [50, 50, 50, 50], steps: 65535, mix: 100}}, i)
+end
+
+# sixteen steps as a number, the first step the lowest bit: x plays, anything else rests
+def steps(s)
+  let b = 0
+  for c in s as i
+    if c == "x"
+      b = b + pow(2, i)
+    end
+  end
+  return b
+end
+
+# ---- a big sound's chain (spec 3.1): a sound, its inserts, its sends and spaces, a phrase to hear it by
+def chain(c)
+  return fill({name: c.name, role: "", about: "", sound: {}, inserts: [], width: 100, sends: [0, 0, 0],
+    fx: [none, none, none], fxOrder: [0, 1, 2], feeds: [0, 0, 0], bpm: 120, len: 64, notes: []}, c)
+end
+
+# ---- a mangle chain: the tracks it is for (MONO, POLY, DRUMS, ALL) and its mangles, each on unless it says not
+def mangles(m)
+  let t = {name: m.name, tracks: "ALL", mangles: []}
+  for x in m.mangles
+    push(t.mangles, {type: "", on: 1, p: {}})
+  end
+  return fill(t, m)
+end
+
+# ---- a groove: a feel, a tempo and swing, a bar of drums on the band's lanes and a bass in C
+def groove(g)
+  return fill({name: g.name, feel: "", bpm: 120, swing: 50, drums: {name: g.name, len: 16, notes: []},
+    bass: {name: g.name, len: 16, notes: []}}, g)
+end
+
+# the drums as lanes, a letter each (K S C H O T R B: the pads), a step a character: x a hit (the hats softer), X an
+# accent, anything else a rest. The notes step by step, a step's lanes in pad order
+def lanes(m)
+  let notes = []
+  let n = 0
+  for k in m
+    n = max(n, len(m[k]))
+  end
+  repeat min(n, 16) as i
+    for c in "KSCHOTRB" as j
+      if has(m, c)
+        let ch = m[c][i]
+        if ch != none and ch != "."
+          let v = 100
+          if ch == "X"
+            v = 120
+          else
+            if c == "H"
+              v = 80
+            end
+          end
+          let note = {s: i, n: j, l: 1, v: v, p: 100, c: 0, r: 1, o: 0}
+          if ch == "X"
+            note.a = 1
+          end
+          push(notes, note)
+        end
+      end
+    end
+  end
+  return notes
+end
+
+# the bass as [step, semitones above C2, steps long (1 if left out), glide, accent], in a bar of 16
+def bass_line(spec)
+  let notes = []
+  for x in spec
+    if x[0] < 16
+      let v = 100
+      if x[4]
+        v = 120
+      end
+      let l = 1
+      if x[2]
+        l = x[2]
+      end
+      let note = {s: x[0], n: 36 + x[1], l: l, v: v, p: 100, c: 0, r: 1, o: 0}
+      if x[3]
+        note.g = 1
+      end
+      if x[4]
+        note.a = 1
+      end
+      push(notes, note)
+    end
+  end
+  return notes
+end
+
+# ---- a sound's chip (spec 63): the tick rate, the four chip voices, the period register, the console mix, the
+# buzzer, the wave RAM (a 4-bit sine to start) and five tables. A table: macro(values, loop, release), -1 for none
+def macro(v, loop, rel)
+  return {v: v, loop: loop, rel: rel, mode: 0}
+end
+
+def chip_of(c)
+  let none_ = macro([], -1, -1)
+  return fill({rate: 0, sync: 6, voice: [0, 0, 0, 0], clock: 0, mix: 0, buzz: 0, ratio: 1, sq: 0, semi: 0,
+    wram: [[8, 10, 11, 12, 13, 14, 15, 15, 15, 15, 14, 13, 12, 11, 10, 8, 7, 5, 4, 3, 2, 1, 0, 0, 0, 0, 1, 2, 3, 4, 5, 7]],
+    arp: none_, pitch: none_, vol: none_, duty: none_, noise: none_}, c)
+end

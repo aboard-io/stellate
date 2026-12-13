@@ -1,7 +1,6 @@
-spl 2
 # PATCHES: CHIP (15), the chip voices of spec 63: macros ticking at 50 or 60 a second, 4-bit levels, the four duties,
 # the stepped triangle, wave RAM, the two noises, the buzzer, the period register. Each written as what differs from
-# patch()'s default, its chip by chip_of() and macro() (ui/spl/presets.spl). Made into ui/presets/patches.json by
+# patch()'s default, its chip by chip_of() and macro() (ui/spl/libraries/presets.spl). Made into ui/presets/patches.json by
 # node tools/presets.js
 use "presets"
 let presets = []

@@ -53,6 +53,8 @@ interface InitParts {
 }
 
 // ======================================================================= arrange.js
+interface PatternPlaceItem { label:string; hint:string; cmd:string; args:CommandArgs; icon:string }
+interface PatternPlace { k:number; name:string; first:number; last:number }
 /** ARRANGE's parts the drawing reads (A.arrangeParts) */
 interface ArrangeParts {
   /** the views: name, icon, tip */
@@ -99,7 +101,7 @@ interface VidClip {
   name: string; n: number; pal: number[]; data: string;
   note?: string; url?: string; title?: string; year?: string; cat?: string; licence?: string;
   /** (43.18) PAINT's: a string a frame, in place of data; colour cycling's ranges */
-  fd?: string[]; cycle?: VidCycle[];
+  fd?: string[]; cycle?: VidCycle[]; beats?: number;
 }
 /** a range of a clip's palette turned round as it plays (43.18) */
 interface VidCycle { lo: number; hi: number; rate: number; beat: number; rev: number; on: number }
@@ -108,9 +110,9 @@ interface VidKara { on: number; t: number; bars: number }
 /** the song's video (song.video) */
 interface VidVideo { v?: number; fps: number; channels: VidChannel[]; master: VidMaster; cues: VidCue[]; clips: (VidClip | null)[]; kara: VidKara; wide?: number }
 /** a source's setting: a number up to max (fmt: how it reads) or a choice of opts; lo..hi where RANDOM picks (keep: RANDOM leaves it) */
-interface VidKnob { label: string; max?: number; lo?: number; hi?: number; opts?: string[]; keep?: number; tip: string; fmt?: (v: number) => string }
+interface VidKnob { control?: FaceControl; label: string; max?: number; lo?: number; hi?: number; opts?: string[]; keep?: number; tip: string; fmt?: (v: number) => string }
 /** a source's preset: its name, its settings, its speed */
-type VidPreset = [string, number[], number];
+type VidPreset = [string, number[], number, { font: string; look: string }?];
 /** a film of the clip library (ui/clips/index.json), with the notes kept on this machine */
 interface LibClip {
   id: string; name: string; file: string; frames?: number; fps?: number; title?: string; year?: number | string; licence?: string;
@@ -118,7 +120,7 @@ interface LibClip {
 }
 /** VID's state (U.vid): the channel whose card shows, the view, WIPES' family, page and cue, FULL, BLOCKS' box, the clip slot,
  *  the library's film and its FRAMES */
-type VidUi = NonNullable<UiState['vid']> & { libN?: number; boxPg?: number };
+type VidUi = NonNullable<UiState['vid']> & { libN?: number; boxPg?: number; tryW?: number; wipePer?:number; showMusic?: boolean; scrub?: number; scoreBars?: number; timelineStart?: number };
 /** a word sung: its text and its syllables' notes, where each sits in it */
 interface VidWord { text: string; parts: { n: Note; from: number; len: number }[] }
 /** a karaoke line: its text and its syllables (step, length, where in the text) */
@@ -134,7 +136,23 @@ interface VidFile { name: string; base64: string }
 /** the chip's frame cost, and the frame rate it makes (vid.meter) */
 interface VidMeter { fps: number; rate: number; next: number; budget: number; [k: string]: unknown }
 /** the VSE-88 (A.vid): the song's video and the chip's driver (os/app/video.js; the chip's part os/hires/vid.js) */
+interface PixelFrame { readonly position:number; testCard?:boolean; compare?(bypass:boolean):PixelFrame; advance(now:number):Uint8Array|null; w:number; h:number; rgba:Uint8Array; cost:number; budget:number }
+interface PixelPlan { program:MicroProg; ch:number; knobs:Record<number,number> }
+interface EffectDraft {
+  bpm:number; samplesPerBeat:number;
+  src:string; base:Song; read:S88EffectRead; values:number[]; source:boolean; scroll:number;
+  dry:Float32Array; wet?:Float32Array[]; error?:string; hit:boolean; peak?:number;
+}
+interface VoiceDraft {
+  src:string; base:Song; program:MicroProg; frames:Float32Array[]; source:boolean; result:SplResult;
+}
+interface PixelDraft extends PixelPlan {
+  original?:number[]; scroll?:number;
+  bypass?:boolean;
+  src:string; base:Song; source:boolean; playing:boolean; frame?:PixelFrame; error:string; busy:boolean;
+}
 interface VidApi {
+  pixelFrame(s:Song, plan:PixelPlan, startFrame?:number): Promise<PixelFrame>;
   GENS: string[]; FONTS: string[]; CART: { name: string; first: number };
   isCartFace(f: string): boolean;
   facesIn(): string[];
@@ -214,18 +232,22 @@ interface VidApi {
   wordAt(notes: Note[] | null | undefined, pos: number): string;
   lines(notes: Note[] | null | undefined): VidLine[];
   title(lines: VidLine[], pos: number): VidTitle;
+  spans(s: Song, ch: number, end: number): [number, number][];
   cueState(s: Song, ch: number, pos: number): VidCut;
   BCOLS: string[]; BCOL12: number[];
+  wipeSlice(list:number[],picked:number,per:number):number[];
+  wipeEdge(c:VidCue):VidEdge;
   cueEdge(s: Song, ch: number, pos: number): VidEdge;
   playing(): boolean;
   pos(): number;
+  previewStep(): number | undefined;
   pulseAt(m: VidMaster, pos: number, bpm: number | undefined): number;
   TRY_MS: number;
   /** BLOCKS' video on the chip while it is on the air (or a box picked), else null */
   override: VidVideo | null;
   titleNow: VidTitle | null;
   pitchBars(notes: Note[] | null | undefined, pos: number, cyc: number): VidPitchBar[];
-  textOf(s: Song, i: number, play: boolean): string;
+  textOf(s: Song, i: number, play: boolean, pos?: number): string;
   chordShift(s: Song, pos: number): number;
   notesSent: number; syllables: number;
   WIPE_COUNT: number; ICON_W: number; ICON_H: number;
@@ -246,14 +268,16 @@ interface VidApi {
   useFactory(f: unknown): unknown;
   load(): unknown;
   ready(): boolean;
-  tryWipe(w: number, ch: number, now: number): void;
-  trying(): { w: number; ch: number; t0: number } | null;
+  tryWipe(w: number, ch: number, now: number, cue?:VidCue): void;
+  trying(): { w: number; ch: number; t0: number; edge?:VidEdge; out?:boolean } | null;
   step(n?: number): number;
   pump(now: number): number;
   toneWanted(s: Song): boolean;
   toneOn(): boolean;
   background(now: number): number;
   meter(): VidMeter | null;
+  syncPreview():void;
+  layerBlock(s:Song,i:number):{label:string;short:string;cmd:string;action:string;tip:string}|null;
   opacity(i: number): number;
   note(i: number): number;
   noteOn(ch: number, n: number, v: number): void;
@@ -288,8 +312,6 @@ interface VideoParts {
   follow: (VidFollow | null)[];
   wipeNames: string[]; famNames: string[]; wipeFams: number[]; ramps: Uint8Array[]; icons: RgbaCanvas[];
   Bt: BootLog | undefined;
-  monitor(n: number): string[];
-  corners(n: number): string[];
 }
 
 // ======================================================================= blocks.js: BLOCKS, the VSE-88's channel
@@ -381,7 +403,7 @@ interface DeskMixTrack {
   eq: EqSettings | null; inserts: Insert[]; strips: (PadStrip | null)[];
 }
 /** a mix, as A/B keeps it: every strip, the GROUPs, the effects, the master section and level */
-interface DeskMix { tracks: DeskMixTrack[]; groups: Group[]; fx: SongFx[] | undefined; mix: Record<string, unknown>; master: number | undefined }
+interface DeskMix { fxOrder: number[]; fxPin: number; tracks: DeskMixTrack[]; groups: Group[]; fx: SongFx[] | undefined; mix: Record<string, unknown>; master: number | undefined }
 /** a command with a get of its own (C.get of one) */
 type GettableCommand = CommandSpec & { get(ctx: CommandCtx, args: CommandArgs): unknown };
 /** a get/run command bound for a bar (A.bindRun) */
@@ -563,8 +585,14 @@ interface S88AppApi {
   mangleChain(c?: CommandCtx | null, at?: MangleAt | null): Mangle[];
   mangleSetItems(at?: MangleAt): MenuItem[];
   notesParts: NotesParts;
+  sceneGuide(s:Song,k:number):{line:string,tip:string,action:ButtonOpts|null}|null;
+  cellScope(s:Song,k:number,t:number,alone:boolean):{pattern:number,notes:number[],choices:number[],hint:string};
+  patternPlaces(s:Song,t:number,p:number):PatternPlace[];
+  patternDestinations(s:Song,t:number,p:number):PatternPlaceItem[];
+  placeItems(places:PatternPlace[],t:number,copy:boolean):PatternPlaceItem[];
   notesSel(c?: CommandCtx): number[];
-  subPlaying(c: CommandCtx, k: number): number | null;
+  pasteStatus(c?:CommandCtx):string;
+  subPosition(c: CommandCtx, k: number): {index:number;repeat:number;count:number} | null;
   /** the VSE-88 (video.js) */
   vid: VidApi;
   /** karaoke's pitch tracker, score and live line (karaoke.js, 43.21) */
@@ -606,6 +634,7 @@ interface S88AppApi {
   /** the strip MIX's insert panel edits: the track selected, or a GROUP or a pad picked on its strip */
   deskSel(): InsWhere;
   groups(): Group[];
+  trackListen(s: Song, tr: Track): {silent:boolean; label:string; reason:string};
   /** an insert the KEY is for: a COMPRESSOR or NOISE GATE's (keyed), or a VOCODER's */
   hasKey(it: { type: string } | null | undefined): boolean;
   insList(s: Song, a: InsWhere): Insert[];
@@ -613,7 +642,10 @@ interface S88AppApi {
   insName(s: Song, a: InsWhere): string;
   insOps(s: Song, a: InsWhere, fn: (list: Insert[]) => Insert[]): Op[];
   /** an insert type's modes as a pop-up's options (MULTIMODE's: the filter library's types, grouped) */
-  insModes(type: string | undefined): MenuItem[];
+  effectOptions(types: string[], pad?: boolean): { label: string; group?: string; icon: string; tip: string; disabled: boolean }[];
+  effectIcon(program?: MicroProg | null): string;
+  userInsert(song: Song, prog: number): Insert;
+  insModes(type: string | undefined): { label: string; group?: string; tip?: string }[];
   insOwner(c: CommandCtx, a: InsWhere): boolean;
   keyChoices(s: Song, a: InsWhere): KeyChoice[];
   keyIndex(s: Song, a: InsWhere, it: Insert | null | undefined): number;
@@ -623,6 +655,7 @@ interface S88AppApi {
   padSplit(tr: Track | null | undefined, p: number): boolean;
   padStrip(tr: Track | null | undefined, p: number): FullPadStrip;
   /** a key's remap when tracks are removed, moved or copied */
+  remapInserts(s: Song, change: (x: Insert) => Insert): Op[];
   remapKeys(s: Song, map: (t: number) => number): Op[];
   /** BLOCKS (blocks.js) */
   blocksParts: BlocksParts;
@@ -675,6 +708,7 @@ interface S88AppApi {
   pageRect(): Rect;
   pageWhy(key: string): string;
   pages: ScreenPage[];
+  patternIndex(t:number): number;
   pattern(): Pattern;
   playStep(t: number): number | null;
   playing(): boolean;
@@ -683,11 +717,12 @@ interface S88AppApi {
   /** THE LIBRARY: the factory's drum patterns and its genres' themes, the themes in the song's key and scale */
   patternLibrary(): PickRec[];
   /** a pattern played once on a track's sound at the song's tempo (preset.hear), the one before stopped */
-  hearPattern(t: number, p: { len: number; notes: { s: number; n: number; l?: number; v?: number }[] }): void;
+  hearPattern(t: number, p: { len: number; notes: { s: number; o?: number; n: number; l?: number; v?: number }[] }): void;
   hearStop(): void;
   // AUDITION (shell.js): the loop on the shown track, and everything heard stopped
   AUD_KINDS: string[];
-  aud: { on: boolean; kind: number; where: string; gen: number; timers: ReturnType<typeof setTimeout>[]; held: [number, number][] };
+  aud: { on: boolean; kind: number; where: string; gen: number; timers: ReturnType<typeof setTimeout>[]; held: [number, number, number][] };
+  audPhrase(t: number, kind?: number): { len: number; notes: { s: number; n: number; v: number; l: number }[] };
   auditionLoop(on: boolean): void;
   auditionStop(hush?: boolean): boolean;
   auditioning(): boolean;
@@ -719,4 +754,17 @@ interface S88AppApi {
   undo(): string | null;
 }
 interface S88ScreenApi {
+}
+
+interface S88AppApi {
+  txIcon(mode: string): string;
+  loopsWanted(): SongLoop[];
+  sampleOp(): { base: Path; k: number; op: Operator; patch: Patch } | null;
+  loopFind(data: ArrayLike<number>, start?: number, end?: number, count?: number): { start: number; end: number; score: number }[];
+  snapZero(data: ArrayLike<number>, index: number): number;
+  VINTAGE: {
+    INTERPS: { id: string; tip: string }[];
+    CODECS: { id: string; tip: string }[];
+    ERAS: { id: string; tip: string; interp: number; codec: number; bits: number; rate: number; law: number }[];
+  };
 }

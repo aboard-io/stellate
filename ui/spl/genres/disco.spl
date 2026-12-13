@@ -1,4 +1,3 @@
-spl 2
 # DISCO, a family of its own: 118 BPM, straight, 4/4, in D DOR.
 # Run from an empty machine: node tools/genres.js disco
 use "genres"

@@ -1,4 +1,3 @@
-spl 2
 # MUSIC HALL, of the RAGTIME family: 112 BPM, swung 30, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js music-hall
 use "genres"

@@ -86,7 +86,7 @@ V.openFiles = async (/** @type {(InstFile | null | undefined)[] | null | undefin
   if (audio.length) {
     if (!M.importSample) return done(false, 'sample', "Samples can't be dropped here yet" + ignored(files.length - audio.length));
     let got = 0, last = -1;
-    for (const f of audio) { const i = await M.importSample(f.bytes.buffer.slice(f.bytes.byteOffset, f.bytes.byteOffset + f.bytes.byteLength), f.name); if (typeof i === 'number' && i >= 0) { got++; last = i; } }
+    for (const f of audio) { const i = await M.importSample(f.bytes.slice().buffer, f.name); if (typeof i === 'number' && i >= 0) { got++; last = i; } }
     if (!got) return done(false, 'sample', "Couldn't read " + (audio.length === 1 ? audio[0].name : 'those samples') + ignored(files.length - audio.length));
     U.sample.cat = 'USER'; U.sample.sel = (M.samples && M.samples[last] || {}).name; V.go('sample');
     return done(true, 'sample', 'Imported ' + (got === 1 ? audio[0].name : plural(got, 'sample')) + ignored(files.length - audio.length));

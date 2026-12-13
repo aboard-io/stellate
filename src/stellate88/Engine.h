@@ -99,6 +99,7 @@ struct Command {
     size_t cap = 0;
     int16_t* pcm = nullptr; // (AudioRec: its buffer, cap frames of stereo 16-bit)
     int8_t pats[numTracks] = {};
+    TxProgram preview; // Locate only, consumed on arrival at the bar
 };
 
 // Notes recorded on the audio thread, for the message thread to write into the song.
@@ -624,6 +625,8 @@ private:
     // a locate while playing waits for the bar: at songAt (the clock now) the song goes on from songBar
     double songAt = -1;
     int songBar = 0;
+    TxProgram queuedPreview, arrivingPreview;
+    void enterLocatedBar();
     void songHandover(); // at the block's start: the bar has come, the song from songBar
 
     // perform ramps on the host parameters (and the mutes)

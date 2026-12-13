@@ -1,4 +1,3 @@
-spl 2
 # ANADOLUROCK, of the ROCK family: 106 BPM, straight, 4/4, in E PHR.
 # Run from an empty machine: node tools/genres.js anadolurock
 use "genres"

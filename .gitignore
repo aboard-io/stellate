@@ -6,3 +6,7 @@ node_modules/
 tests/ui/commands-covered.json
 tests/ui/commands-covered-lores.json
 tests/ui/commands.dot
+
+# Local engine renders and object files
+/s88_*.wav
+/*.o

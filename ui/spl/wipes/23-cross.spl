@@ -1,0 +1,27 @@
+# @title Cross
+# @about Whichever edge arrives first wins. Try MAX to make a box.
+
+design.tool value=4
+design.pixel name="CROSS" wipe=true nodes=[
+  ["x", "X", 20, 20],
+  ["w", "WIDTH", 20, 110],
+  ["halfx", "SHIFT", 144, 110, {"a": "w", "n": -1}],
+  ["dx", "SUB", 268, 110, {"a": "x", "b": "halfx"}],
+  ["gapx", "ABS", 392, 110, {"a": "dx"}],
+  ["spanx", "MULT", 516, 110, {"a": "gapx", "b": 255}],
+  ["edgex", "DIV", 640, 110, {"a": "spanx", "b": "halfx"}],
+  ["y", "Y", 20, 200],
+  ["h", "HEIGHT", 20, 290],
+  ["halfy", "SHIFT", 144, 290, {"a": "h", "n": -1}],
+  ["dy", "SUB", 268, 290, {"a": "y", "b": "halfy"}],
+  ["gapy", "ABS", 392, 290, {"a": "dy"}],
+  ["spany", "MULT", 516, 290, {"a": "gapy", "b": 255}],
+  ["edgey", "DIV", 640, 290, {"a": "spany", "b": "halfy"}],
+  ["edge", "MIN", 764, 290, {"a": "edgex", "b": "edgey"}],
+  ["out", "OUT", 888, 290, {"v": "edge"}]
+]
+vid.sel ch=0
+design.use
+
+# @family CLASSIC
+# @tiles CROSS

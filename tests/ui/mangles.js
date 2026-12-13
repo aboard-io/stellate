@@ -93,12 +93,26 @@ module.exports = (H, assert) => {
         assert(p.tool === 'MUSIC EFFECT' && r.ok && p.cost === r.cost && p.code.some(c => c[0] === 'SAMPLE') && /^effect /m.test(p.spl || '') && !p.graph, f + ': a program, checked, the block kept: ' + JSON.stringify([p.tool, r, (p.spl || '').slice(0, 40)]));
         H.page('design'); C.exec('design.tool', { value: 2 }); U.design.prog = 0; H.frames(2); lints(f + ' open on DESIGN');
         assert(H.hit('dz.text') && H.hit('dz.apply'), f + ': shown as its SPL, to edit');
-        const src = A.designText(M.song.micro[0]); assert(src.startsWith('spl 2\n') && src.includes('# ') && src.includes('end'), f + ': its text the block with its comments');
+        const src = A.designText(M.song.micro[0]); assert(src.startsWith('# ') && src.includes('end'), f + ': its text the block with its comments');
         const again = await A.designFromText(src.replace(/knob (\w+) = \d+/, 'knob $1 = 7')); assert(again.ok && M.song.micro.length === 1 && M.song.micro[0].defaults[0] === 7, f + ': APPLY makes it again from the text, in its place: ' + again.error);
         const t = U.track; C.exec('design.use', {}); H.frames(1);
         const ins = A.inserts(M.song.tracks[t]).find(x => x.type === 'USER');
         assert(ins && ins.prog === 0, f + ': USE puts it on the track as a USER insert'); assert.deepStrictEqual(S.validate(M.song), [], 'the song valid');
       }
+      await C.exec('song.init', {}, { confirmed: true });
+      const defaults = Array.from({ length: 16 }, (_, k) => k * 6);
+      const knobs = defaults.map((v, k) => '  knob K' + (k + 1) + ' = ' + v).join('\n');
+      const many = await A.splRun('effect MANY\n' + knobs + '\n  left = left * K16\n  right = right * K5\nend\ndesign.use\n');
+      assert(many.ok, many.error);
+      const track = U.track;
+      H.page('design'); H.frames(2); lints('sixteen live controls');
+      assert(H.hit('dz.live.15'), 'last knob reachable from the program');
+      assert.deepStrictEqual(Array.from(A.inserts(M.song.tracks[track])[0].p), defaults);
+      C.exec('insert.param', { slot: 0, t: track, k: 15, value: 37 });
+      defaults[15] = 37;
+      assert.deepStrictEqual(S.validate(M.song), []);
+      const saved = S.migrate(JSON.parse(JSON.stringify(M.song)));
+      assert.deepStrictEqual(Array.from(A.inserts(saved.tracks[track])[0].p), defaults);
       // the walk's way in: a program given whole, refused when the engine would refuse it
       await C.exec('song.init', {}, { confirmed: true });
       assert(!C.can('design.program', { prog: { mc: 4, name: 'X', lines: [], init: [], code: [['SAMPLE', 0, 0, 0]] } }), 'a program the engine refuses is refused');

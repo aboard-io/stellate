@@ -14,6 +14,62 @@ module.exports = (H, assert) => {
     o.done = () => { M.noteOn = n0; M.noteOff = n1; M.allOff = a0; M.liveNoteOn = l0; if (k0) M.keyIn = k0; }; return o; };
   const bar = () => 16 * 15000 / (M.song.bpm || 120);
 
+  T['audition: preview meters ignore stale programs and bypass while the track stays audible'] = async () => {
+    const start = V.clone(M.song), patch = H.statusPatch, meter = K.meter;
+    const readings = [];
+    try {
+      A.consoleReset(); H.page('notes');
+      for (const cmd of ['lesson tremolo', 'lesson next', 'lesson chip']) await A.consoleLine(cmd);
+      H.frames(2);
+      const t = U.track, prog = U.design.prog;
+      const mix = { ...M.status.mix, userLevels: [[t, 0, prog + 1, 0.71, 0.72], [t, 0, prog, 0.41, 0.17]] };
+      H.statusPatch = { ...patch, mix };
+      K.meter = (x, y, w, h, raw, opts) => {
+        readings.push(raw);
+        return meter(x, y, w, h, raw, opts);
+      };
+      const draw = () => { readings.length = 0; H.frames(1); };
+      draw();
+      assert(readings.includes(0.41) && readings.filter(x => x === 0.17).length === 2);
+      assert(!readings.includes(0.72));
+      H.clickId('dz.live.on'); draw();
+      assert(!readings.includes(0.41) && !readings.includes(0.17) && readings.includes(M.meters[t]));
+      H.clickId('dz.live.on'); mix.userLevels.pop(); draw();
+      assert(!readings.includes(0.71) && !readings.includes(0.72));
+    } finally {
+      K.meter = meter; H.statusPatch = patch; A.consoleReset(); A.setSong(start); H.frames(1);
+    }
+  };
+
+  T['audition: the chip preview plays the selected instrument, changes phrase and releases notes without editing'] = async () => {
+    const start = V.clone(M.song), kind = A.aud.kind, s = spy();
+    try {
+      A.consoleReset(); H.page('notes');
+      for (const cmd of ['lesson tremolo', 'lesson next', 'lesson chip']) await A.consoleLine(cmd);
+      H.frames(2); lints('the running program');
+      const before = JSON.stringify(M.song), edits = Doc.history.length;
+      for (const k of [0, 1, 2]) {
+        H.clickId('dz.preview.' + k); H.wait(50); H.frames(1);
+        assert(A.aud.on && A.aud.kind === k && A.aud.held.every(([t]) => t === 2));
+        assert(A.aud.held.length === (k === 2 ? 2 : 1));
+      }
+      assert.deepStrictEqual(A.aud.held.map(x => x[1]), [60, 67]);
+      H.clickId('dz.preview.stop'); H.frames(1);
+      const n = s.on.length;
+      H.wait(bar() + 50);
+      assert(!A.aud.on && !A.aud.held.length && s.on.length === n);
+      assert.strictEqual(JSON.stringify(M.song), before);
+      assert.strictEqual(Doc.history.length, edits);
+      H.clickId('dz.preview.1'); H.wait(50);
+      await A.consoleLine('lesson resume'); H.frames(2);
+      assert(!A.aud.on && !A.aud.held.length && A.lesson().at === 1);
+    } finally {
+      A.auditionStop(); A.aud.kind = kind; s.done(); A.consoleReset();
+      if (U.console.open) C.exec('console.open');
+      C.exec('transport.stop'); A.setSong(start); H.frames(1);
+    }
+  };
+
   T['audition: LOOP on HI-RES\'s keyboard strip repeats a note, an arpeggio or the pattern on the track; LOOP again, Escape, STOP and leaving the page stop it'] = () => {
     const t = M.song.tracks.findIndex(x => x.mode === 0), s = spy(), kind0 = A.aud.kind;
     try {

@@ -115,7 +115,10 @@ MV.render = s => {
   for (let k = 0; k < p.need; ++k) { const f = p.from + k < n0 ? PT.frameOf(s, p.slot, p.from + k) : last; frames.push({ w: PT.W, h: PT.H, px: f ? f.slice() : new Uint8Array(PT.FRAME_BYTES) }); }
   MV.draw(frames, PT.brush(), MV.moveOf(v), MV.optsOf(v), v.to, v.hold);
   /** @type {Record<number, Uint8Array>} */
-  const out = {}; frames.forEach((f, k) => { out[p.from + k] = f.px; });
+  const out = {}; frames.forEach((f, k) => {
+    if (PT.ui().stencil?.length) PT.protect(p.from + k < n0 ? PT.frameOf(s, p.slot, p.from + k) : last, f.px);
+    out[p.from + k] = f.px;
+  });
   return out;
 };
 // ======================================================================= the ready-made moves
@@ -170,8 +173,8 @@ C.defs('vid', MV.SETTINGS.map(setting).concat([
   { id: 'paint.move.draw', args: {}, label: 'DRAW THE FLY', icon: 'scene', tip: 'The brush drawn at every step of the fly, a frame a step from this one', writes: ['video'],
     when: c => !MV.plan(c.s).why, whyNot: c => MV.plan(c.s).why, gen: c => MV.plan(c.s).why ? null : {},
     run: c => { const px = MV.render(c.s); return px ? PT.putManyOps(c.s, PT.ui().slot, px) : []; } },
-  { id: 'paint.move.play', needs: c => MV.playing || slotFrames(c) > 1 ? null : ['paint.addFrame', {}], args: {}, label: 'PLAY THE FRAMES', short: 'PLAY', icon: () => MV.playing ? 'stop' : 'play', tip: 'The picture\'s frames flipped through at the video\'s frame rate', writes: [],
+  { id: 'paint.move.play', needs: c => MV.playing || slotFrames(c) > 1 ? null : ['paint.addFrame', {}], args: {}, label: 'PLAY THE FRAMES', short: 'PLAY', icon: () => MV.playing ? 'stop' : 'play', tip: 'The picture\'s frames flipped through at the chosen beat length or the video frame rate', writes: [],
     on: () => MV.playing, when: c => MV.playing || slotFrames(c) > 1, whyNot: 'The picture has one frame. DRAW THE MOVE makes more',
-    gen: c => MV.playing || slotFrames(c) > 1 ? {} : null, run: () => { MV.playing = !MV.playing; } },
+    gen: c => MV.playing || slotFrames(c) > 1 ? {} : null, run: () => { MV.playing = !MV.playing; MV.playPanel = PT.ui().panel; } },
 ]));
 })();

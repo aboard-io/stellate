@@ -1,0 +1,29 @@
+# @title Rings
+# @pixel 1
+# @icon quarterTurn
+# @about Raise Density until the bands seem to turn back on themselves.
+
+design.tool value=1
+design.pixel name="CYCLE" palette=0 knobs=["RINGS"] nodes=[
+  ["x", "X", 30, 20],
+  ["w", "WIDTH", 30, 70],
+  ["wh", "SHIFT", 150, 70, {"n": -1, "a": "w"}],
+  ["dx", "SUB", 270, 20, {"a": "x", "b": "wh"}],
+  ["y", "Y", 30, 130],
+  ["h", "HEIGHT", 30, 180],
+  ["hh", "SHIFT", 150, 180, {"n": -1, "a": "h"}],
+  ["dy", "SUB", 270, 130, {"a": "y", "b": "hh"}],
+  ["d", "DIST", 390, 70, {"dx": "dx", "dy": "dy"}],
+  ["rings", "SETTING", 390, 180, {"k": 0}],
+  ["r", "MULT", 510, 110, {"a": "d", "b": "rings"}],
+  ["t", "TIME", 30, 250],
+  ["sp", "SPEED", 150, 250],
+  ["tt", "MULT", 270, 250, {"a": "t", "b": "sp"}],
+  ["tq", "DIV", 390, 250, {"b": 16, "a": "tt"}],
+  ["sum", "ADD", 630, 180, {"a": "r", "b": "tq"}],
+  ["out", "OUT", 750, 180, {"v": "sum"}]
+]
+design.rename value="RINGS"
+design.control k=0 start=12 label="Density" unit="%" tip="Raise the density to pack more rings into the same space."
+vid.sel ch=0
+design.use

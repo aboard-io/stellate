@@ -1,0 +1,40 @@
+# @title Satellites
+# @gallery 1980s Loops
+# @icon rx:SHUFFLE
+# @about Three satellites trace the same tilted rings that hold the centre in place.
+
+use "controls"
+use "neon"
+let tilt = slider("tilt", "Tilt", 0, 90, 57)
+let core = slider("core", "Core", 14, 62, 34)
+let panel = [tilt, core]
+
+motion.new bars=2 palette=[
+  [1, 1, 1, 2],
+  [2, 7, 3, 6],
+  [3, 8, 4, 14],
+  [4, 15, 5, 8],
+  [5, 15, 13, 11],
+  [6, 7, 14, 15]
+]
+motion.bg value=1
+
+for i in [-1,0,1]
+  let rot = i*tilt.value
+  let a = rot*0.01745329
+  disc(160,100,182,62,3+i)
+  outline()
+  turn(0,rot)
+  disc(160,100,13,13,5+i)
+  for j in range(17)
+    let t = j*0.392699 + i*2.0944
+    let dx = 91*cos(t)
+    let dy = 31*sin(t)
+    glide(j*2,160+round(dx*cos(a)-dy*sin(a)),100+round(dx*sin(a)+dy*cos(a)))
+  end
+end
+disc(160,100,core.value,core.value,4)
+disc(156,96,round(core.value*0.6),round(core.value*0.6),5)
+
+motion.at value=0
+motion.air ch=0

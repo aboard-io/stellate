@@ -26,13 +26,27 @@ C.defs('lores', [
     run: (c, a) => { U.lo.len = a.v != null ? clamp(a.v, 0, LENS.length - 1) : ((U.lo.len | 0) + 1) % LENS.length; } },
   { id: 'lo.page', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'STEPS BEFORE' : 'STEPS AFTER', icon: (c, a) => a.d < 0 ? 'left' : 'right', when: (c, a) => { const n = Math.ceil(c.pat.len / perPage()); return U.lo.page + a.d >= 0 && U.lo.page + a.d < n; },
     tip: (c, a) => (a.d < 0 ? 'The steps before' : 'The next steps') + '. ' + c.pat.len + ' in all', gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }), run: (c, a) => { U.lo.page = Math.max(0, U.lo.page + a.d); } },
-  { id: 'lo.tool', args: { value: 'int' }, label: 'WHAT A TAP DOES', noIcon: 'a choice', get: () => /** @type {number} */ (U.lo.dtool) | 0, tip: () => V.drum() ? 'What a tap on a step or a pad does' : 'What a tap on a step sets', gen: (c, r) => ({ value: rnd(r, 4) }),
-    run: (c, a) => { U.lo.dtool = clamp(a.value | 0, 0, DTOOLS.length - 1); } },
+  { id: 'lo.tool', args: { value: 'int' }, label: 'WHAT A TAP DOES', noIcon: 'each choice has its own icon',
+    get: c => activeTool(c.drum),
+    tip: c => c.drum ? 'Choose what to do with a hit or a pad' : 'Choose the row under the notes',
+    gen: (c,r) => ({ value:rnd(r,c.drum ? DTOOLS.length : FLAGS.length) }),
+    run: (c,a) => {
+      if (c.drum) U.lo.dtool = clamp(a.value|0,0,DTOOLS.length-1);
+      else U.lo.stepTool = clamp(a.value|0,0,FLAGS.length-1);
+    } },
 ]);
-// (each choice says what a tap then does: the walk follows it, spec 13.7)
-/** @type {Record<string, string[]>} */
-const TOOL_LEADS = { HIT: ['drum.hit'], ACCENT: ['drum.accent'], 'ACCENT ALL': ['drum.accentStep'], LOUDNESS: ['drum.velocity'], SUB: ['sub.add', 'sub.pick'], MUTE: ['pad.mute'], SOLO: ['pad.solo'], TIE: ['step.tie'], SLIDE: ['step.slide'] };
-LO.opts['lo.tool'] = () => (V.drum() ? DTOOLS : FLAGS).map(label => ({ label, leads: TOOL_LEADS[label] || (label === 'ACCENT' && !V.drum() ? ['step.accent'] : null) }));
+// Remember the two rows independently. A drum pad action has no meaning on a mono step.
+const activeTool = (/** @type {boolean} */ drum) => drum
+  ? clamp(U.lo.dtool ?? 0,0,DTOOLS.length-1) : clamp(U.lo.stepTool ?? 0,0,FLAGS.length-1);
+const drumActions = ['drum.hit','drum.accent','drum.accentStep','drum.velocity','roll.sub','pad.mute','pad.solo'];
+LO.opts['lo.tool'] = () => {
+  const drum = V.drum();
+  return (drum ? DTOOLS : FLAGS).map((label,i) => {
+    const cmd = drum ? drumActions[i] : 'step.'+label.toLowerCase();
+    return { label, icon:C.iconOf(cmd), leads:cmd==='roll.sub' ? ['sub.add','sub.pick'] : [cmd] };
+  });
+};
+
 
 // the pattern button: its name; a tap lists the patterns (and NEW)
 /** @param {number} x @param {number} y @param {number} w @param {number} h */
@@ -47,7 +61,7 @@ const BEAT = ['t0', 't1', 'accent', 'paper']; // the four beats, as the classic 
 function drums(r) {
   const t = U.track, tr = V.tr(), pat = V.pattern(), x = r.x + 2, w = r.w - 4, col = G.TRACK[t % 8];
   const pages = Math.max(1, Math.ceil(pat.len / 16)); U.lo.page = clamp(U.lo.page | 0, 0, pages - 1);
-  const pg = U.lo.page, s0 = pg * 16, ps = V.playStep(t), now = ps != null ? ps % pat.len : -1, tool = clamp(/** @type {number} */ (U.lo.dtool) | 0, 0, DTOOLS.length - 1), padTool = tool >= 5 ? DTOOLS[tool] : '';
+  const pg = U.lo.page, s0 = pg * 16, ps = V.playStep(t), now = ps != null ? ps % pat.len : -1, tool = activeTool(true), padTool = tool >= 5 ? DTOOLS[tool] : '';
   // the top row: the views, the steps page, what a tap does
   const y1 = r.y + 1, f = K.flow(x, y1, 2);
   LO.viewBtn('lo.n.view', f.take(72), y1, 72, 'notes');
@@ -55,7 +69,7 @@ function drums(r) {
   LO.btn('lo.n.pgL', f.take(28), y1, 28, 26, { cmd: 'lo.page', args: { d: -1 }, label: '' });
   const lw = 44, lx = f.take(lw); K.label('lo.n.pgl', lx, y1 + 13, lw, (s0 + 1) + '-' + Math.min(pat.len, s0 + 16), 'ink', 'small', 'center');
   LO.btn('lo.n.pgR', f.take(28), y1, 28, 26, { cmd: 'lo.page', args: { d: 1 }, label: '' });
-  LO.pick('lo.n.tool', f.x, y1, x + w - f.x, 26, { cmd: 'lo.tool', label: '', leads: ['drum.accent', 'drum.accentStep', 'drum.velocity', 'sub.add', 'sub.pick'] });
+  LO.pick('lo.n.tool', f.x, y1, x + w - f.x, 26, { cmd:'lo.tool', showIcon:true, fmt:i=>i===2 ? 'ALL' : i===3 ? 'LEVEL' : DTOOLS[i] });
   // the eight pads: a tap plays one and chooses it (MUTE or SOLO chosen above: a tap mutes or solos it). A pad silent
   // now is dimmed, a muted one marked, a soloed one lit amber at its foot
   const y2 = y1 + 28, cs = K.cols(x, w, Array(8).fill('1fr'), 2);
@@ -78,7 +92,7 @@ function drums(r) {
     const hi = pat.notes.findIndex(n => n.n === U.pad && n.s === s), hit = pat.notes[hi], pr = K.isDrag(id);
     K.bevel3(c[0], y, c[1], sh, pr, hit ? col : 'g12');
     G.fill(c[0] + 3, y + sh - 7, c[1] - 6, 3, BEAT[(s >> 2) & 3]);
-    if (hit && hit.a) G.icon('accent', c[0] + c[1] - 15, y + 3, 'ink');
+    if (hit && hit.a) G.icon('noteAccent', c[0] + c[1] - 15, y + 3, 'ink');
     if (hit) G.fill(c[0] + 3, y + sh - 10, Math.round((c[1] - 6) * (hit.v || 100) / 127), 2, 'ink'); // (its loudness)
     K.label(id + '.n', c[0] + 4, y + 9, c[1] - 8, String(s + 1), hit ? 'ink' : 'g6', 'small');
     if (s === now) G.frame(c[0] + 1, y + 1, c[1] - 2, sh - 2, K.PLAYHEAD, 2);
@@ -138,7 +152,7 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
     LO.btn('lo.n.word', f.x, y1, x + w - f.x, 26, { cmd: 'lo.sheet', args: { kind: 'word' }, label: lab, icon: 'caret', col: 'select', leads: ['words.pron', 'words.unpron', 'note.lead', 'track.lang', 'track.wordsFrom', 'voice.say', 'words.pick'], tip: 'The word picked: its sounds, how early, how it is said' });
   } else {
   LO.btn('lo.n.len', f.take(50), y1, 50, 26, { cmd: 'lo.len', label: 'LEN ' + LENS[U.lo.len | 0] });
-  LO.btn('lo.n.sel', f.x, y1, x + w - f.x, 26, { cmd: 'lo.sheet', args: { kind: 'rollTool' }, label: wordT ? 'WORDS' : ['DRAW', 'SELECT', 'SUB'][U.roll.tool | 0] || 'DRAW', icon: 'caret', leads: ['sel.toggle', 'sel.set', 'sel.move', 'sub.add', 'sub.pick'], col: 'select', tip: 'Tool: DRAW, SELECT or SUB' });
+  LO.btn('lo.n.sel', f.x, y1, x + w - f.x, 26, { cmd: 'lo.sheet', args: { kind: 'rollTool' }, label: ['DRAW', 'SELECT', 'SUB'][U.roll.tool | 0] || 'DRAW', icon: C.iconOf(['roll.draw','roll.select','roll.sub'][U.roll.tool | 0]), leads: ['sel.toggle', 'sel.set', 'sel.move', 'sub.add', 'sub.pick'], col: 'select', tip: 'Tool: DRAW, SELECT or SUB' });
   }
   // the grid: the keys down the left (drag them up and down), then the cells
   const gy = y1 + 28, gh = r.y + r.h - gy - 1, kx = x, kw = 28, gx = x + kw + 1, gw = w - kw - 1, rows = rowsOf(pat);
@@ -168,9 +182,10 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   }
   for (let s = s0; s <= Math.min(pat.len, s0 + vs); ++s) if (s % 4 === 0) G.fill(gx + (s - s0) * cw, gy, 1, gh, s % 16 === 0 ? 'wellLine2' : 'wellLine');
   if (pat.len - s0 < vs) G.dither(gx + (pat.len - s0) * cw, gy, gw - (pat.len - s0) * cw, gh, 'g2', 'well'); // past the end
+  const { noteStart } = window.S88Edits;
   /** @type {(Note & { l: number })[]} */ (pat.notes).forEach((nt, k) => {
-    const i = rows.indexOf(nt.n); if (i < r0 - 1 || i >= r0 + vr + 2 || nt.s + nt.l <= s0 || nt.s >= s0 + vs + 1) return;
-    const nx = gx + (nt.s - s0) * cw, ny = rowY(i);
+    const i = rows.indexOf(nt.n); if (i < r0 - 1 || i >= r0 + vr + 2 || noteStart(nt) + nt.l <= s0 || noteStart(nt) >= s0 + vs + 1) return;
+    const nx = gx + (noteStart(nt) - s0) * cw, ny = rowY(i);
     G.fill(nx + 1, ny + 1, Math.max(2, nt.l * cw - 2), rh - 2, U.roll.sel.includes(k) ? 'white' : col); G.frame(nx + 1, ny + 1, Math.max(2, nt.l * cw - 2), rh - 2, 'black');
     const sy = words ? W.label(ctx, k) : ''; if (sy && nt.l * cw >= 12 && rh >= 9) G.text(nx + 3, ny + rh / 2, G.fit(sy, nt.l * cw - 5, 'small'), U.roll.sel.includes(k) ? 'ink' : 'white', 'small'); // (its syllable)
   });
@@ -196,11 +211,11 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
   // the grid: DRAW: a tap draws or takes away; a drag from empty draws a longer note; a drag of a note moves it.
   // SELECT: a tap chooses a note (again: not); a drag of a chosen one moves them all; a drag from empty boxes them
   const cell = (/** @type {number} */ mx, /** @type {number} */ my) => ({ s: clamp(s0 + Math.floor((mx - gx) / cw), 0, pat.len - 1), i: rowAt(my) });
-  const noteAt = (/** @type {number} */ s, /** @type {number} */ n) => /** @type {(Note & { l: number })[]} */ (pat.notes).findIndex(q => q.n === n && s >= q.s && s < q.s + q.l);
-  K.region(gx, gy, gw, gh, { id: 'lo.n.grid', cursor: 'pencil', spots: () => pat.notes.map(nt => [gx + (nt.s - s0 + 0.5) * cw, rowY(rows.indexOf(nt.n)) + rh / 2]), // (where the notes are: for a finger that is told, as the touch walk)
+  const noteAt = (/** @type {number} */ s, /** @type {number} */ n) => /** @type {(Note & { l: number })[]} */ (pat.notes).findIndex(q => q.n === n && s >= noteStart(q) && s < noteStart(q) + q.l);
+  K.region(gx, gy, gw, gh, { id: 'lo.n.grid', cursor: 'pencil', spots: () => pat.notes.map(nt => [gx + (noteStart(nt) - s0 + 0.5) * cw, rowY(rows.indexOf(nt.n)) + rh / 2]), // (where the notes are: for a finger that is told, as the touch walk)
     cmds: wordT ? ['words.edit'] : subT ? ['sub.add', 'sub.pick'] : sel ? ['sel.toggle', 'sel.set', 'sel.move'] : ['note.add', 'note.remove', 'note.edit'],
     tip: wordT ? 'Tap a note to type its syllable' : subT ? 'Box notes to make a SUB' : sel ? 'Select notes' : 'Draw or remove notes',
-    down: (mx, my) => { const c = cell(mx, my); /** @type {KitDrag} */ (K.drag).cell = c; /** @type {KitDrag} */ (K.drag).on = noteAt(c.s, rows[c.i]); /** @type {KitDrag} */ (K.drag).box = (sel && /** @type {KitDrag} */ (K.drag).on < 0) || subT; },
+    down: (mx, my) => { const c = cell(mx, my); /** @type {KitDrag} */ (K.drag).cell = c; /** @type {KitDrag} */ (K.drag).on = noteAt(s0 + (mx - gx) / cw, rows[c.i]); /** @type {KitDrag} */ (K.drag).box = (sel && /** @type {KitDrag} */ (K.drag).on < 0) || subT; },
     wheel: d => C.exec('lo.scroll', { axis: 'y', to: clamp(Math.round(U.lo.sy) + d, 0, maxR) }), hwheel: px => C.exec('lo.scroll', { axis: 'x', d: px > 0 ? 1 : -1 }),
     up: (mx, my, d) => {
       if (!d || !d.cell) return;
@@ -216,7 +231,7 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
         if (d.on >= 0 && !d.moved) { C.exec('sel.toggle', { i: d.on }); return; }
         if (d.on >= 0) { if (!U.roll.sel.includes(d.on)) C.exec('sel.set', { idxs: [d.on] }); C.exec('sel.move', { ds: b.s - a.s, dn: rows[b.i] - rows[a.i] }); return; }
         if (d.moved) { const sA = Math.min(a.s, b.s), sB = Math.max(a.s, b.s), iA = Math.min(a.i, b.i), iB = Math.max(a.i, b.i);
-          C.exec('sel.set', { idxs: pat.notes.map((q, k) => { const qi = rows.indexOf(q.n); return q.s >= sA && q.s <= sB && qi >= iA && qi <= iB ? k : -1; }).filter(k => k >= 0) }); }
+          C.exec('sel.set', { idxs: pat.notes.map((q, k) => { const qi = rows.indexOf(q.n); return noteStart(q) >= sA && noteStart(q) < sB + 1 && qi >= iA && qi <= iB ? k : -1; }).filter(k => k >= 0) }); }
         else C.exec('sel.set', { idxs: [] });
         return;
       }
@@ -233,7 +248,7 @@ function roll(r, wordT = false) { // (wordT: the WORDS view, spec 21.x: the note
 // ======================================================================= STEPS: a mono track's steps, eight at a time
 /** @param {Rect} r */
 function steps(r) {
-  const t = U.track, pat = V.pattern(), x = r.x + 2, w = r.w - 4, col = G.TRACK[t % 8], tool = clamp(/** @type {number} */ (U.lo.dtool) | 0, 0, FLAGS.length - 1);
+  const t = U.track, pat = V.pattern(), x = r.x + 2, w = r.w - 4, col = G.TRACK[t % 8], tool = activeTool(false);
   const pages = Math.max(1, Math.ceil(pat.len / 8)); U.lo.page = clamp(U.lo.page | 0, 0, pages - 1);
   const s0 = U.lo.page * 8, ps = V.playStep(t), now = ps != null ? ps % pat.len : -1;
   const y1 = r.y + 1, f = K.flow(x, y1, 2);
@@ -242,7 +257,7 @@ function steps(r) {
   LO.btn('lo.n.pgL', f.take(28), y1, 28, 26, { cmd: 'lo.page', args: { d: -1 }, label: '' });
   const lx = f.take(40); K.label('lo.n.pgl', lx, y1 + 13, 40, (s0 + 1) + '-' + Math.min(pat.len, s0 + 8), 'ink', 'small', 'center');
   LO.btn('lo.n.pgR', f.take(28), y1, 28, 26, { cmd: 'lo.page', args: { d: 1 }, label: '' });
-  LO.pick('lo.n.tool', f.x, y1, x + w - f.x, 26, { cmd: 'lo.tool', label: '', leads: ['step.tie', 'step.slide', 'step.accent'] });
+  LO.pick('lo.n.tool', f.x, y1, x + w - f.x, 26, { cmd:'lo.tool', showIcon:true });
   const cs = K.cols(x, w, Array(8).fill('1fr'), 2), y2 = y1 + 28, nh = 56, y3 = y2 + nh + 2, key = FLAGS[tool].toLowerCase();
   const sc = rowsOf({ notes: [] });
   for (let j = 0; j < 8; ++j) {
@@ -251,7 +266,11 @@ function steps(r) {
     K.bevel3(c[0], y2, c[1], nh, K.isDrag(id), nt ? col : 'g12');
     K.label(id + '.s', c[0] + 3, y2 + 7, c[1] - 6, String(s + 1), 'g5', 'small');
     if (nt) K.elide(id + '.n', c[0] + 3, y2 + nh / 2 + 4, c[1] - 6, M.noteName(nt.n), 'ink', 'small', 'center');
-    if (nt) { if (nt.l > 1) G.fill(c[0] + c[1] - 6, y2 + nh - 8, 6, 3, 'ink'); if (nt.g) G.icon('slide', c[0] + 2, y2 + nh - 14, 'ink'); if (nt.a) G.icon('accent', c[0] + c[1] - 14, y2 + nh - 14, 'ink'); }
+    if (nt) {
+      if (nt.l > 1) G.icon('noteTie', c[0] + c[1] - 15, y2 + 3, 'ink');
+      if (nt.g) G.icon('noteSlide', c[0] + 3, y2 + nh - 15, 'ink');
+      if (nt.a) G.icon('noteAccent', c[0] + c[1] - 15, y2 + nh - 15, 'ink');
+    }
     if (s === now) G.frame(c[0] + 1, y2 + 1, c[1] - 2, nh - 2, K.PLAYHEAD, 2);
     // the note: drag up or down through the scale; a tap plays or rests the step
     K.region(c[0], y2, c[1], nh, { id, cursor: 'ns', cmds: ['step.pitch', 'step.gate'], args: { s }, tip: 'Step ' + (s + 1),
@@ -259,30 +278,68 @@ function steps(r) {
       move: (mx, my) => { const d = /** @type {KitDrag} */ (K.drag), i0 = sc.findIndex(n => n >= d.n0), i = clamp(i0 + Math.round((d.y0 - my) / 8), 0, sc.length - 1); if (Math.abs(my - d.y0) > 4) C.exec('step.pitch', { s, n: sc[i] }, { merge: 'drag:' + d.t0 }); },
       click: (mx, my, d) => { if (d && d.moved) return; C.exec('step.gate', { s }); } });
     const on = nt && (key === 'tie' ? nt.l > 1 : key === 'slide' ? !!nt.g : !!nt.a);
-    LO.btn('lo.n.fl' + j, c[0], y3, c[1], 26, { cmd: 'step.' + key, args: { s }, label: '', icon: { tie: 'link', slide: 'slide', accent: 'accent' }[key], on, col: 'amber', ink: 'ink' });
+    LO.btn('lo.n.fl' + j, c[0], y3, c[1], 26, { cmd: 'step.' + key, args: { s }, label: '', on, col: 'amber', ink: 'ink' });
   }
 }
 
 // ======================================================================= SUBS: the pattern's SUBs and their variants (spec 19)
-LO.SHEETS.rollTool = () => ({ title: 'A FINGER ON THE NOTES', items: [{ label: 'DRAW', icon: 'pencil', cmd: 'roll.draw', on: (U.roll.tool | 0) === 0, leads: ['note.add', 'note.remove', 'note.edit'] }, { label: 'SELECT', icon: 'hand', cmd: 'roll.select', on: U.roll.tool === 1, leads: ['sel.toggle', 'sel.set', 'sel.move'] }, { label: 'SUB', icon: 'sub', cmd: 'roll.sub', on: U.roll.tool === 2, leads: ['sub.add', 'sub.pick'] }] });
+LO.patternUses=()=>{
+  const t=U.track,p=V.patternIndex(U.track);
+  const n=window.S88App.patternPlaces(M.song,t,p).length;
+  return {cmd:'lo.sheet',args:{kind:'places',t,p},label:n ? n+' USE'+(n===1?'':'S') : 'PLACE…',icon:'pSong',tip:'Place this pattern, find it in the song or copy it for one section'};
+};
+LO.SHEETS.places=sh=>{
+  const app=window.S88App,t=sh.t ?? U.track,p=sh.p ?? (V.patternIndex(U.track)),copy=sh.mode==='copy', share=sh.mode==='share';
+  const places=app.patternPlaces(M.song,t,p);
+  const rows=share ? app.patternDestinations(M.song,t,p) : app.placeItems(places,t,copy);
+  const items=/** @type {LoItem[]} */ (rows.map(it=>({
+    ...it,disabled:!C.when(it.cmd,it.args),
+    act:()=>{
+      if (C.exec(it.cmd,it.args)===false) return;
+      if (share) return;
+      if (!copy) {
+        LO.go('arrange'); C.exec('lo.view',{page:'arrange',v:'section'});
+        U.lo.scr['lo.ar.sec']={y:0,v:0};
+      } else C.exec('lo.view',{page:'notes',v:'grid'});
+    }
+  })));
+  if (share) return {title:'SHARE NOTES WITH ONE SECTION',items};
+  if (!copy) items.unshift({label:'NEW SCENE',hint:'4 BARS · ALL UNMUTED',icon:'plus',cmd:'section.add',args:{}});
+  if (!copy && places.length<M.song.sections.length) items.unshift({label:'USE IN…',icon:'pPattern',cmd:'lo.sheet',args:{kind:'places',mode:'share',t,p}});
+  if (!places.length) items.push({label:'OPEN ARRANGE',hint:'NO USES',cmd:'go.arrange',act:()=>LO.go('arrange')});
+  else if (!copy) items.unshift({label:'COPY NOTES FOR…',icon:'dup',cmd:'lo.sheet',args:{kind:'places',mode:'copy',t,p}});
+  return {title:copy?'COPY NOTES FOR':places.length?'PATTERN USES':'PLACE PATTERN',items};
+};
+LO.SHEETS.rollTool = () => ({ title: 'A FINGER ON THE NOTES', items: [{ label: 'DRAW', icon: 'pencil', cmd: 'roll.draw', on: (U.roll.tool | 0) === 0, leads: ['note.add', 'note.remove', 'note.edit'] }, { label: 'SELECT', icon: C.iconOf('roll.select'), cmd: 'roll.select', on: U.roll.tool === 1, leads: ['sel.toggle', 'sel.set', 'sel.move'] }, { label: 'SUB', icon: 'sub', cmd: 'roll.sub', on: U.roll.tool === 2, leads: ['sub.add', 'sub.pick'] },LO.patternUses()] });
 /** @param {Rect} r */
 function subs(r) {
   const x = r.x + 2, w = r.w - 4, y1 = r.y + 1, pat = V.pattern(), list = pat.subs || [], drum = V.drum();
   LO.viewBtn('lo.n.view', x, y1, 72, 'notes');
   if (U.roll.sub >= list.length) U.roll.sub = Math.max(0, list.length - 1);
   const k = U.roll.sub | 0, u = list[k], B = /** @type {LoBtnCell} */ ((cmd, args, label, icon, o) => ({ btn: Object.assign({ cmd, args, label, icon: icon || null }, o || {}) }));
-  LO.btn('lo.n.subdraw', x + 74, y1, w - 74, 26, { cmd: drum ? 'lo.tool' : 'roll.sub', args: drum ? { value: 4 } : {}, label: 'DRAW A SUB', icon: 'sub', primary: true, leads: ['sub.add'], tip: drum ? 'Drag across steps to make a SUB' : 'Box notes to make a SUB',
+  if (u?.panel) LO.btn('lo.n.subsource',x+w-82,y1,82,26,u.sel
+    ? {cmd:'sub.show',args:{k,v:0},label:'SHOW A',icon:'left',tip:'Show A to revise this SUB from its source'}
+    : {cmd:'spl.recall',args:{k},label:'SOURCE',icon:'shText',tip:'Open the SPL that made this SUB'});
+  const space=w-(u?.panel?158:74), drawW=u?30:space;
+  if (u) {
+    const pos=V.subPosition(C.ctx(),k), letter=window.S88App.notesParts.LETTER;
+    const steps=(u.len===1?'STEP '+(u.s+1):'STEPS '+(u.s+1)+'-'+(u.s+u.len));
+    K.elide('lo.n.subedit',x+108,y1+7,space-drawW-6,'EDIT '+letter(u.sel||0)+'   '+steps,'ink','small');
+    const status=pos?'PLAY '+letter(pos.index)+'   '+pos.repeat+'/'+pos.count:u.vars.length===1?'ONE VARIATION':u.vars.length+' VARIATIONS';
+    K.elide('lo.n.subplay',x+108,y1+20,space-drawW-6,status,'ink','small');
+  }
+  LO.btn('lo.n.subdraw', x + 74, y1, drawW, 26, { cmd: drum ? 'lo.tool' : 'roll.sub', args: drum ? { value: 4 } : {}, label: u?'':'DRAW A SUB', icon: 'sub', primary: true, leads: ['sub.add'], tip: drum ? 'Drag across steps to make a SUB' : 'Box notes to make a SUB',
     click: () => { if (drum) C.exec('lo.tool', { value: 4 }); else C.exec('roll.sub'); C.exec('lo.view', { page: 'notes', v: 'grid' }); } });
   const rows = /** @type {LoRow[]} */ ([]);
-  if (!list.length) rows.push({ text: 'NO SUBS', col: 'g5' });
+  if (!list.length) rows.push({ text: 'Draw a box around the notes you want to vary. Copy A, then edit B. The two take turns as the pattern loops.' });
   else {
-    rows.push({ row: list.map((q, j) => B('sub.pick', { k: j }, 'SUB ' + (j + 1), null, { on: j === k, col: 'amber', ink: 'ink' })).concat(Array(Math.max(0, 4 - list.length)).fill({ draw() {} })).slice(0, Math.max(4, list.length)) });
-    const sel = u.sel || 0, pv = V.subPlaying ? V.subPlaying(C.ctx(), k) : null, A = { k, v: sel };
-    rows.push({ head: 'SUB ' + (k + 1) + ', STEPS ' + (u.s + 1) + ' TO ' + (u.s + u.len) });
-    for (let i = 0; i < u.vars.length; i += 4) rows.push({ row: u.vars.slice(i, i + 4).map((v, j) => B('sub.show', { k, v: i + j }, String.fromCharCode(65 + i + j) + ' ' + v.rep + 'X' + (pv === i + j ? ' ON' : ''), null, { on: sel === i + j, col: 'select' })).concat(Array(Math.max(0, 4 - (u.vars.length - i))).fill({ draw() {} })) });
-    rows.push({ row: [B('sub.addVar', { k }, 'NEW', 'plus'), B('sub.dupVar', { k }, 'DUPLICATE', 'dup'), B('sub.delVar', A, '', 'trash'), B('sub.moveVar', { k, v: sel, to: sel - 1 }, '', 'left'), B('sub.moveVar', { k, v: sel, to: sel + 1 }, '', 'right')] });
+    rows.push({ row: list.map((q, j) => B('sub.pick', { k: j }, (list.length>4?'':'SUB ') + (j + 1), null, { on: j === k, col: 'amber', ink: 'ink' })).concat(Array(Math.max(0, 4 - list.length)).fill({ draw() {} })).slice(0, Math.max(4, list.length)) });
+    const sel = u.sel || 0, A = { k, v: sel };
+    const letter=window.S88App.notesParts.LETTER;
+    for (let i = 0; i < u.vars.length; i += 4) rows.push({ row: u.vars.slice(i, i + 4).map((v, j) => B('sub.show', { k, v: i + j }, letter(i+j) + ' x' + v.rep, null, { on: sel === i + j, col: 'select' })).concat(Array(Math.max(0, 4 - (u.vars.length - i))).fill({ draw() {} })) });
+    rows.push({ row: [B('sub.addVar', { k }, 'NEW', 'plus'), B('sub.dupVar', { k }, 'COPY', 'dup'), B('sub.delVar', A, '', 'trash'), B('sub.moveVar', { k, v: sel, to: sel - 1 }, '', 'left'), B('sub.moveVar', { k, v: sel, to: sel + 1 }, '', 'right')] });
     rows.push({ h: 30, row: [{ draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => LO.num('lo.n.rep', xx, y, ww, h, { cmd: 'sub.rep', get: () => ((list[k] || {}).vars || [])[sel] ? list[k].vars[sel].rep : 1, set: v => C.exec('sub.rep', Object.assign({ value: v }, A)), min: 1, max: 16, step: 1, def: 1, fmt: v => v + (v > 1 ? ' TIMES' : ' TIME'), tip: 'How many times ' + String.fromCharCode(65 + sel) + ' plays before the next', label: 'REPEATS' }) },
-      B('sub.dissolve', { k }, 'PLAIN NOTES', 'init')] });
+      B('sub.dissolve', { k }, C.labelOf('sub.dissolve',{k}), C.iconOf('sub.dissolve'))] });
     // its box: each edge a step or a row at a time, or the whole box (a button that would overlap or leave the pattern is off)
     const R = { k, s: u.s, len: u.len, lo: u.lo, hi: u.hi }, X = (/** @type {Partial<SubRect>} */ o) => Object.assign({}, R, o), sc = rowsOf(pat);
     const row = (/** @type {number} */ n, /** @type {number} */ d) => { if (drum) return n + d; const m = d > 0 ? sc.find(x => x > n) : sc.filter(x => x < n).pop(); return m != null ? m : n + d; }; // (the next of the scale's rows)
@@ -297,7 +354,7 @@ function subs(r) {
 }
 
 // ======================================================================= EDIT: what to do with the notes chosen
-const selN = () => U.roll.sel.map(i => V.pattern().notes[i]).filter(Boolean);
+const selN = () => window.S88App.notesSel().map(i => V.pattern().notes[i]).filter(Boolean);
 const selAvg = (/** @type {string} */ k) => { const ns = selN(); return ns.length ? Math.round(ns.reduce((a, n) => a + (/** @type {Record<string, number>} */ (/** @type {unknown} */ (n))[k] == null ? /** @type {Record<string, number>} */ ({ v: 100, p: 100, c: 0, r: 1, g: 0, a: 0, rv: 64 })[k] : /** @type {Record<string, number>} */ (/** @type {unknown} */ (n))[k]), 0) / ns.length) : 0; };
 const fieldBind = (/** @type {string} */ k, /** @type {string} */ label, /** @type {number} */ min, /** @type {number} */ max) => ({ cmd: 'sel.field', get: () => selAvg(k), set: (/** @type {number} */ v) => C.exec('sel.field', { k, value: v }), min, max, step: 1, def: /** @type {Record<string, number>} */ ({ v: 100, p: 100, c: 0, r: 1, rv: 64 })[k], tip: C.tipOf('sel.field', { k }), label });
 // the word picked (WORDS): its sounds and where they came from, how early its consonants come, how it is said, the
@@ -322,17 +379,24 @@ LO.SHEETS.word = () => {
 };
 /** @param {Rect} r */
 function edit(r) {
-  const x = r.x + 2, w = r.w - 4, n = U.roll.sel.length, y1 = r.y + 1;
+  const x = r.x + 2, w = r.w - 4, n = window.S88App.notesSel().length, y1 = r.y + 1;
   LO.viewBtn('lo.n.view', x, y1, 72, 'notes');
-  K.elide('lo.n.selc', x + 78, y1 + 13, w - 78, n ? n + ' NOTE' + (n === 1 ? '' : 'S') + ' CHOSEN' : 'NOTHING SELECTED', 'ink', 'small');
+  const status=window.S88App.pasteStatus();
+  const count=n ? n+' NOTE'+(n===1?'':'S') : 'NONE SELECTED';
+  K.elide('lo.n.selc',x+78,y1+13,w-78,status?count+'   '+status:count,'ink','small');
   /** @type {LoBtnCell} */
   const B = (cmd, args, label, icon) => ({ btn: { cmd, args, label, icon: icon || null } });
+  // Keep the same glyphs as the selection strip. Drop the word only when it won't fit.
+  const tool = (/** @type {string} */ cmd, /** @type {string} */ word, count=5, short='') => {
+    const width=Math.floor((w-K.SB()-count*LO.GAP)/count);
+    return B(cmd,{},G.tw(word,'small')+19<=width ? word : short,C.iconOf(cmd));
+  };
   LO.form('lo.n.ed', { x: r.x + 2, y: r.y + 29, w: r.w - 4, h: r.h - 30 }, [
-    { row: [B('roll.draw', {}, 'DRAW', 'pencil'), B('roll.select', {}, 'SELECT', 'hand'), B('sel.all', {}, 'ALL'), B('sel.none', {}, 'NONE')] },
+    { row: [B('roll.draw', {}, 'DRAW', 'pencil'), B('roll.select', {}, 'SELECT', C.iconOf('roll.select')), B('sel.all', {}, 'ALL'), B('sel.none', {}, 'NONE')] },
     { row: [B('sel.nudge', { ds: -1 }, '', 'left'), B('sel.nudge', { ds: 1 }, '', 'right'), B('sel.nudge', { dn: -1 }, '', 'down'), B('sel.nudge', { dn: 1 }, '', 'up'), B('sel.nudge', { dn: -12 }, 'OCT-'), B('sel.nudge', { dn: 12 }, 'OCT+')] },
-    { row: [B('sel.length', { dl: -1 }, 'SHORTER'), B('sel.length', { dl: 1 }, 'LONGER'), B('sel.move', { ds: 4, dn: 0 }, 'A BEAT LATER'), B('sel.quantize', {}, 'QUANTISE')] },
-    { row: [B('sel.copy', {}, 'COPY'), B('sel.cut', {}, 'CUT'), B('sel.paste', {}, 'PASTE'), B('sel.dup', {}, 'DUP')] },
-    { row: [B('sel.delete', {}, 'DELETE', 'trash'), B('sel.flip', {}, 'FLIP'), B('sel.reverse', {}, 'BACKWARDS'), B('sel.split', {}, 'SPLIT'), B('sel.join', {}, 'JOIN')] },
+    { row: [B('sel.length', { dl: -1 }, 'SHORTER'), B('sel.length', { dl: 1 }, 'LONGER'), B('sel.move', { ds: 4, dn: 0 }, '+1 BEAT'), tool('sel.quantize', 'SNAP', 4)] },
+    { row: [tool('sel.copy', 'COPY', 4), tool('sel.cut', 'CUT', 4), tool('sel.paste', 'PASTE', 4), tool('sel.dup', 'DUP', 4)] },
+    { row: [tool('sel.delete', 'DELETE',5,'DEL'), tool('sel.flip', 'FLIP'), tool('sel.reverse', 'REVERSE',5,'REV'), tool('sel.split', 'SPLIT'), tool('sel.join', 'JOIN')] },
     { row: [B('notes.transpose', { d: -1 }, 'TRANSPOSE', 'down'), B('notes.transpose', { d: 1 }, 'TRANSPOSE', 'up'), B('words.open', {}, 'LYRIC', 'pVoice')] },
     { head: 'THE NOTES CHOSEN' },
     { draw: (/** @type {number} */ xx, /** @type {number} */ y, /** @type {number} */ ww, /** @type {number} */ h) => LO.bar('lo.n.vel', xx, y, ww, h, { cmd: 'sel.velocity', args: {}, get: () => selAvg('v'), set: v => C.exec('sel.velocity', { v }), min: 1, max: 127, step: 1, def: 100, tip: C.tipOf('sel.velocity') }, 'VELOCITY', 'select') },
@@ -426,10 +490,11 @@ LO.opts['roll.chord'] = () => (M.CHORDS || ['NOTE']).slice();
 function pattern(r) {
   const x = r.x + 2, w = r.w - 4, y1 = r.y + 1, tr = V.tr(), drum = V.drum();
   LO.viewBtn('lo.n.view', x, y1, 72, 'notes');
-  K.textField('lo.n.pname', x + 74, y1, w - 74, 26, Object.assign(C.bind('pattern.name'), { max: 10, font: 'small', elide: true, title: 'PATTERN NAME' }));
+  LO.btn('lo.n.uses',x+w-82,y1,82,26,LO.patternUses());
+  K.textField('lo.n.pname', x + 74, y1, w - 158, 26, Object.assign(C.bind('pattern.name'), { max: 10, font: 'small', elide: true, title: 'PATTERN NAME' }));
   /** @type {LoBtnCell} */
   const B = (cmd, args, label, icon, o) => ({ btn: Object.assign({ cmd, args, label, icon: icon || null }, o || {}) });
-  const pats = []; for (let i = 0; i < tr.patterns.length; i += 4) pats.push({ row: tr.patterns.slice(i, i + 4).map((p, k) => B('pattern.launch', { i: i + k }, p.name, null, { on: tr.cur === i + k, col: G.TRACK[U.track % 8], ink: 'ink' })).concat(Array(Math.max(0, 4 - (tr.patterns.length - i))).fill({ draw() {} })) });
+  const pats = []; for (let i = 0; i < tr.patterns.length; i += 4) pats.push({ row: tr.patterns.slice(i, i + 4).map((p, k) => B('pattern.launch', { i: i + k }, p.name, null, { on: V.patternIndex(U.track) === i + k, col: G.TRACK[U.track % 8], ink: 'ink' })).concat(Array(Math.max(0, 4 - (tr.patterns.length - i))).fill({ draw() {} })) });
   LO.form('lo.n.pt', { x: r.x + 2, y: r.y + 29, w: r.w - 4, h: r.h - 30 }, [
     { h: 34, row: [{ num: 'pattern.len', label: 'STEPS' }, { pick: 'track.div', label: 'A STEP IS' }] },
     { h: 34, row: [{ num: 'track.human', label: 'HUMAN' }, { num: 'track.groove', label: 'LATE' }] },
@@ -461,15 +526,84 @@ function track(r) {
   ]);
 }
 
+// The script decides which controls appear and in what order. Keep the
+// selection and the exit visible even while the form scrolls.
+/** @param {Rect} r */
+function notePanel(r) {
+  const app=window.S88App, view=app.scriptPanel();
+  const x=r.x+2, y=r.y+1, w=r.w-4;
+  LO.viewBtn('lo.n.view',x,y,72,'notes');
+  const body={x,y:y+28,w,h:r.h-30};
+  const rows=/** @type {LoRow[]} */ ([]);
+  if (!view) {
+    LO.btn('lo.n.source',x+74,y,w-74,26,{cmd:'lo.card',args:{card:'script'},label:'OPEN SCRIPT',icon:'shText'});
+    rows.push({text:U.spl.err || 'Choose a tool. Try it before keeping the changes.'});
+    for (const item of app.panelItems()) {
+      if (!item.cmd || item.cmd==='go.design') continue;
+      rows.push({btn:{cmd:item.cmd,args:item.args,label:item.label,icon:item.icon,tip:item.tip,align:'left'}});
+    }
+    LO.form('lo.n.tools',body,rows,{pair:false});
+    return;
+  }
+  const scope=view.selection ? app.notesSel().length+' SELECTED' : 'ALL NOTES';
+  K.elide('lo.n.title',x+78,y+7,w-142,view.title,'ink','small');
+  K.elide('lo.n.scope',x+78,y+20,w-142,scope,'ink','small');
+  LO.btn('lo.n.source',x+w-58,y,28,26,{cmd:'lo.card',args:{card:'script'},label:'',icon:'shText',tip:'Edit this tool in Script'});
+  LO.btn('lo.n.close',x+w-28,y,28,26,{cmd:'spl.panel',label:'',icon:'windowClose',tip:'Close without changing the notes'});
+  // Keep a velocity chart visible while the player drags the controls.
+  // A narrow display or a review needs the whole width for its buttons.
+  const charts=view.widgets.filter(o=>o.kind==='levels');
+  const width=Math.min(160,Math.floor(w*0.36)), left=x+w-width;
+  const lines=charts.length===1 ? G.wrap(charts[0].label,width,'small') : [];
+  const pinned=!view.review && lines.length && lines.length<=2 && w>=300 ? charts[0] : null;
+  if (pinned) {
+    body.w-=width+3;
+    const top=body.y+lines.length*12+2;
+    lines.forEach((line,i)=>G.text(left,body.y+6+i*12,line,'ink','small'));
+    V.scriptLevels(view,left,top,width,body.y+body.h-top);
+  }
+  view.widgets.forEach((o,i)=>{
+    if (o===pinned) return;
+    if (view.revising && (o.kind==='apply' || o.kind==='loop')) return;
+    if (o.kind==='steps' || o.kind==='slider' || o.kind==='choice' || o.kind==='field') rows.push(...LO.controlRows([o],'lo.n.control.'));
+    else if (o.kind==='caption') rows.push({text:o.label});
+    else if (o.kind==='roll' || o.kind==='levels') {
+      rows.push({head:o.label},{h:60,draw:(xx,yy,ww,hh)=>{
+        G.clip(xx,yy,ww,hh);
+        if (o.kind==='levels') V.scriptLevels(view,xx,yy,ww,hh);
+        else V.consoleRoll?.(xx+1,yy+1,ww-2,hh-2,app.panelRoll(view));
+        G.unclip();
+      }});
+    } else rows.push({btn:app.panelAction(view,i)});
+  });
+  if (view.review) {
+    const review=view.review;
+    rows.push({text:review.different.some(Boolean) ? 'Choose which letters to change. The others stay as saved.' : 'No differences yet. Try moving a slider.'});
+    review.different.forEach((changed,i)=>{
+      if (changed) rows.push({btn:{cmd:'spl.compare',args:{action:'toggle',i},label:(i>=review.proposed.vars.length?'REMOVE ':i>=review.saved.vars.length?'ADD ':'REPLACE ')+String.fromCharCode(65+i),on:review.use[i],icon:review.use[i]?'check':null}});
+    });
+    if (review.different.some(Boolean)) rows.push({btn:{cmd:'spl.compare',args:{action:'all'},label:review.use.some(Boolean)?'CLEAR CHOICES':'CHOOSE ALL'}});
+    rows.push({row:[{btn:{cmd:'spl.compare',args:{action:'saved'},label:'SAVED',icon:'speaker'}},
+      {btn:{cmd:'spl.compare',args:{action:'mix'},label:'DRAFT',icon:'speaker'}},{btn:{cmd:'spl.compare',args:{action:'stop'},label:'STOP',icon:'stop'}}]},
+      {btn:{cmd:'spl.update',args:{token:review.token},label:'UPDATE SUB',primary:true}});
+    const picks=review.use.flatMap((use,i)=>use ? [String.fromCharCode(65+i)] : []);
+    rows.push({text:picks.length ? 'Changing '+picks.join(' ') : 'Keeping all saved variations'});
+  } else rows.push({text:view.problem || (!view.pat.notes.length && !view.preview.length ? 'Draw notes first, then run again.'
+    : view.added || view.removed.size ? view.added+' added, '+view.removed.size+' removed'
+    : view.edits.length ? view.edits.length+(view.edits.length===1?' edit':' edits') : 'No changes')});
+  LO.form('lo.n.panel.'+view.title,body,rows,{pair:false});
+}
+
 LO.add({ key: 'notes', name: 'NOTES', icon: 'pPattern', tab: 'notes', hi: 'notes', covers: ['lo.sheet', 'pattern.new', 'pattern.dup', 'pattern.clear', 'pattern.delete', 'pattern.queue', 'cell.newNotes', 'preset.load'],
   views: [{ key: 'grid', name: 'NOTES', covers: ['lo.zoom', 'lo.scroll', 'lo.len', 'lo.page', 'lo.tool', 'sub.add', 'sub.pick', 'roll.sub', 'note.add', 'note.remove', 'note.edit', 'drum.hit', 'drum.accent', 'drum.accentStep', 'drum.velocity', 'drum.pad', 'pad.mute', 'pad.solo', 'keys.play', 'roll.draw', 'roll.select', 'sel.toggle', 'sel.set', 'sel.move'] },
+    { key: 'panel', name: 'SPL', tip: 'Try a tool on the selected notes or the whole pattern', covers: ['spl.panel','spl.tool','spl.control','spl.field','spl.action','spl.compare','spl.update'] },
     { key: 'steps', name: 'STEPS', track: 'mono', covers: ['step.*', 'lo.page', 'lo.tool'] },
     { key: 'words', name: 'WORDS', track: 'pitched', covers: ['words.edit', 'note.word', 'words.open', 'words.set', 'voice.say', 'track.lang', 'track.wordsFrom', 'words.pick', 'note.lead', 'words.pron', 'words.unpron', 'lo.zoom', 'lo.scroll'] },
     { key: 'edit', name: 'EDIT', track: 'pitched', covers: ['sel.*', 'roll.draw', 'roll.select', 'notes.transpose', 'words.open'] },
-    { key: 'subs', name: 'SUBS', covers: ['sub.*', 'roll.sub', 'lo.tool'] },
+    { key: 'subs', name: 'SUBS', covers: ['spl.recall','sub.*', 'roll.sub', 'lo.tool'] },
     { key: 'lanes', name: 'LANES', covers: ['lane.*'] },
     { key: 'mangles', name: 'MANGLES', covers: ['mangle.*'] },
     { key: 'pattern', name: 'PATTERN', covers: ['pattern.*', 'track.div', 'track.human', 'track.groove', 'groove.save', 'library.open', 'library.keep', 'notes.transpose', 'track.snap', 'roll.fold', 'roll.chord'] },
     { key: 'track', name: 'TRACK', covers: ['track.rename', 'track.dup', 'track.remove', 'track.move', 'track.select', 'track.add', 'track.addPreset', 'track.follow', 'follow.adopt', 'drum.sound', 'lo.track'] }],
-  draw(r) { const v = LO.viewOf('notes'); if (v === 'steps') steps(r); else if (v === 'subs') subs(r); else if (v === 'edit') edit(r); else if (v === 'words') roll(r, true); else if (v === 'lanes') lanes(r); else if (v === 'mangles') mangles(r); else if (v === 'pattern') pattern(r); else if (v === 'track') track(r); else if (V.drum()) drums(r); else roll(r); } });
+  draw(r) { const v = LO.viewOf('notes'); if (v === 'panel') notePanel(r); else if (v === 'steps') steps(r); else if (v === 'subs') subs(r); else if (v === 'edit') edit(r); else if (v === 'words') roll(r, true); else if (v === 'lanes') lanes(r); else if (v === 'mangles') mangles(r); else if (v === 'pattern') pattern(r); else if (v === 'track') track(r); else if (V.drum()) drums(r); else roll(r); } });
 })();

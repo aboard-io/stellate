@@ -32,6 +32,52 @@ module.exports = (H, assert) => {
   // back as it was: the song (every step since h0 undone), the brush, the tool, the view
   const tidy = h0 => { while (Doc.history.length > h0) V.undo(); PT.setCustom(null); C.exec('paint.tool', { key: 'DRAW' }); C.exec('paint.mode', { value: 0 }); C.exec('paint.zoom', { value: 1 }); const o = PT.ui().opt; delete o.BRUSH; C.exec('paint.fg', { value: 1 }); C.exec('paint.bg', { value: 0 }); C.exec('paint.panel', { key: 'TOOL' }); H.frames(1); };
 
+  T['paint-brush: animated cutout keeps its spacing across pointer samples, stencil and palette cycle'] = () => {
+    const saved = V.clone(M.song), ui = V.clone(PT.ui()), original = PT.custom, sequence = PT.brushFrames;
+    const opt = (key, value) => C.exec('paint.opt', { key, value });
+    try {
+      const slot = open();
+      C.exec('paint.brush', { value: 0 }); C.exec('paint.tool', { key: 'DRAW' });
+      for (const fg of [32, 33, 34]) {
+        if (fg > 32) C.exec('paint.addFrame');
+        C.exec('paint.stroke', { fg, pts: [[5, 5]] });
+      }
+      C.exec('paint.frame', { value: 0 }); C.exec('paint.tool', { key: 'BRUSH' });
+      opt('frames', 3); opt('cut', 1);
+      const h = Doc.history.length;
+      C.exec('paint.grab', { pts: [[4, 4], [6, 6]] });
+      assert.strictEqual(Doc.history.length, h + 1);
+      const src = () => [0, 1, 2].map(k => PT.frameOf(M.song, slot, k)[5 * PT.W + 5]);
+      assert.deepStrictEqual(src(), [0, 0, 0]); V.undo(); assert.deepStrictEqual(src(), [32, 33, 34]);
+      assert.strictEqual(PT.brushFrames.length, 3);
+      C.exec('paint.fg', { value: 1 }); C.exec('paint.brushOutline'); C.exec('paint.brushFlipX');
+      assert(PT.brushFrames.every(br => br.w === 5 && br.px.includes(1)));
+      opt('spacing', 10);
+      const samples = pts => {
+        const frame = PT.strokeOn(M.song, { tool: 'DRAW', pts });
+        return [0, 1, 2, 3, 4].map(i => frame[PT.W * 40 + 20 + i * 10]);
+      };
+      const path = [[20, 40], [60, 40]];
+      assert.deepStrictEqual(samples(path), [32, 33, 34, 32, 33]);
+      opt('back', 1); assert.deepStrictEqual(samples(path), [34, 33, 32, 34, 33]);
+      opt('back', 2); assert.deepStrictEqual(samples(path), [32, 33, 34, 33, 32]);
+      assert.deepStrictEqual(samples([[20, 40], [23, 40], [39, 40], [40, 40], [60, 40]]), samples(path));
+      C.exec('paint.stroke', { tool: 'SOLIDBOX', fg: 6, pts: [[40, 30], [40, 50]] });
+      C.exec('paint.fg', { value: 6 }); C.exec('paint.protect');
+      C.exec('paint.bg', { value: 32 }); C.exec('paint.fg', { value: 34 }); C.exec('paint.cycleAdd');
+      const cycle = V.clone(PT.clip(M.song, slot).cycle);
+      assert.strictEqual(cycle.length, 1);
+      H.frames(2); H.down(...at(20, 40));
+      for (const x of [23, 39, 40, 60]) { H.move(...at(x, 40)); H.frames(1); }
+      const preview = V.paintShown().slice();
+      H.up(...at(60, 40)); H.frames(1);
+      assert.deepStrictEqual([20, 30, 40, 50, 60].map(x => px(x, 40)), [32, 33, 6, 33, 32]);
+      assert(Buffer.from(preview).equals(Buffer.from(V.paintShown())), 'preview matches the committed pixels');
+      assert.deepStrictEqual(PT.clip(M.song, slot).cycle, cycle);
+      lints('animated brush');
+    } finally { V.setSong(saved); PT.setCustom(original, sequence); H.U.paint = ui; }
+  };
+
   T['paint-brush: BRUSH picks a dragged box up, pixel for pixel, with no undo step; DRAW in MATTE puts the same pixels down elsewhere, its key left out'] = async () => {
     const h0 = Doc.history.length, slot = open(); picture(slot);
     C.exec('paint.tool', { key: 'BRUSH' }); H.frames(1); lints('PAINT with BRUSH chosen');

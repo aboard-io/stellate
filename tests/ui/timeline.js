@@ -3,6 +3,108 @@
 'use strict';
 module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, C = window.S88C, vid = window.S88App.vid;
+  T['timeline: the ruler seeks generators, bypasses feedback and keeps the live envelope'] = async () => {
+    const before=V.clone(M.song), ui={...vid.ui()}, X=window.S88Vse;
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true});
+      H.page('vid'); await vid.load(); await H.tick(2);
+      C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+      C.exec('vid.gen',{ch:0,value:vid.GENS.indexOf('PLASMA')});
+      C.exec('vid.solo',{ch:0});
+      C.exec('song.bpm',{value:120});
+      for (const fps of [30,25]) {
+        C.exec('vid.fps',{value:fps===25?1:0});
+        vid.restart(); vid.step(fps+1);
+        const second=vid.checksum(), cost=vid.meter().cost;
+        const seek=step=>{ C.exec('vid.scrub',{step}); vid.step(4); return vid.checksum(); };
+        assert.strictEqual(seek(8),second,'one second at '+fps+' fps');
+        assert.notStrictEqual(seek(17),second);
+        C.exec('vid.trails',{value:242}); C.exec('vid.echo',{value:8});
+        assert.strictEqual(seek(8),second,'backwards through feedback');
+        assert.strictEqual(vid.meter().cost,cost);
+        vid.step(6); assert.strictEqual(vid.checksum(),second,'ruler holds');
+        H.frames(2); H.clickId('vid.tl.resume'); vid.step(3);
+        assert.strictEqual(vid.previewStep(),undefined);
+        assert(vid.meter().cost>cost,'feedback restored');
+        C.exec('vid.trails',{value:0}); C.exec('vid.echo',{value:0});
+      }
+      C.exec('vid.env',{ch:0}); C.exec('vid.a',{ch:0,value:4}); C.exec('vid.r',{ch:0,value:4});
+      C.exec('vid.scrub',{step:8}); vid.step(3);
+      assert.strictEqual(vid.opacity(0),0,'scrubbing cannot invent a note');
+      vid.noteOn(0,60,120); vid.step(1); const attack=vid.opacity(0); vid.step(3);
+      assert(attack>0 && vid.opacity(0)>attack,'attack continues while the picture is paused');
+      X.noteOff(0,60); vid.step(6); assert.strictEqual(vid.opacity(0),0);
+    } finally { delete vid.ui().scrub; Object.assign(vid.ui(),ui); V.setSong(before); vid.restart(); }
+  };
+  T['timeline: dragging the ruler across a wipe in both directions restores the same chip pixels'] = async () => {
+    const before = V.clone(M.song);
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary = require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      H.page('vid'); await vid.load(); await H.tick(3); assert(vid.ready());
+      C.exec('vid.view', { value: vid.VIEWS.indexOf('TIMELINE') });
+      C.exec('vid.gen', { ch: 0, value: vid.GENS.indexOf('BARS') });
+      C.exec('vid.preset', { ch: 0, k: 1 }); // A static test card isolates the wipe from free-running animation.
+      C.exec('vid.fader', { ch: 0, value: 255 }); C.exec('vid.solo', { ch: 0 });
+      C.exec('vid.cueAdd', { ch: 0, bar: 1, do: 'WIPE IN', wipe: 0 });
+      H.frames(2);
+      const r = H.hit('vid.tl.ruler'), bars = Math.max(8, window.S88Edits.songBars(M.song)), y = r.y + 5;
+      const x = b => r.x + b * r.w / bars, song = JSON.stringify(M.song);
+      const sample = bar => {
+        H.move(x(bar), y); H.frames(2); vid.step(3);
+        assert.strictEqual(vid.previewStep(), bar * 16);
+        assert(H.hit('vid.tl.from'));
+        return vid.checksum();
+      };
+      H.down(x(0.5), y);
+      const early = sample(0.75), middle = sample(1.5), late = sample(2.25);
+      assert.strictEqual(new Set([early, middle, late]).size, 3);
+      assert.strictEqual(sample(1.5), middle);
+      assert.strictEqual(sample(0.75), early); H.up(x(0.75), y);
+      assert.strictEqual(JSON.stringify(M.song), song);
+      C.exec('vid.view', { value: 0 }); H.frames(2); assert.strictEqual(vid.previewStep(), undefined);
+      C.exec('vid.view', { value: 11 }); H.frames(2); assert.strictEqual(vid.previewStep(), undefined);
+    } finally { delete vid.ui().scrub; vid.ui().view = 0; V.setSong(before); }
+  };
+  T['timeline: Arrange opens the picture on the same bars and returns to the score'] = () => {
+    const start = V.clone(M.song), arr = H.U.arrange, saved = { ...arr }, opts = { ...vid.ui() };
+    try {
+      H.page('arrange'); arr.view = 0; arr.zoom = 2; arr.follow = 0;
+      C.exec('section.bars', { k: 0, bars: 64 });
+      C.exec('vid.cueAdd', { ch: 0, bar: 12, do: 'WIPE OUT', wipe: 0 });
+      arr.scroll = 6; H.frames(2);
+      const film = H.hit('song.film'), ruler = H.hit('song.ruler');
+      assert(film && film.x === ruler.x && film.w === ruler.w);
+      const song = JSON.stringify(M.song);
+      H.click(film.x + 6 * 32, film.y + 4); H.frames(2);
+      assert.strictEqual(H.U.page, 'vid');
+      assert.strictEqual(vid.ui().scoreBars, film.w / 32);
+      assert.strictEqual(vid.ui().timelineStart, 6);
+      assert.strictEqual(vid.previewStep(), 12 * 16);
+      assert(H.hit('vid.tl.music') && H.hit('vid.tl.row0'));
+      assert.deepStrictEqual([...H.K.boundsCheck()], []);
+      H.clickId('vid.tl.score'); H.frames(2);
+      assert.strictEqual(H.U.page, 'arrange');
+      assert.deepStrictEqual([arr.scroll, arr.zoom], [6, 2]);
+      assert.strictEqual(JSON.stringify(M.song), song);
+    } finally { V.setSong(start); Object.assign(arr, saved); H.U.vid = opts; }
+  };
+  T['timeline: MUSIC keeps the same bars, channel and cue while showing the score'] = () => {
+    H.page('vid'); C.exec('vid.view', { value: vid.VIEWS.indexOf('TIMELINE') }); H.frames(2);
+    const ui = vid.ui(), before = [ui.sel, ui.cue], song = JSON.stringify(M.song);
+    const rect = () => { const { x, w, y } = H.hit('vid.tl.row0'); return [x, w, y]; };
+    const old = rect();
+    try {
+      H.clickId('vid.tl.music'); H.frames(2);
+      assert(ui.showMusic && rect()[2] > old[2]);
+      assert.deepStrictEqual(rect().slice(0, 2), old.slice(0, 2));
+      assert(H.texts.some(t => t.s === M.song.tracks[0].name));
+      assert.deepStrictEqual([ui.sel, ui.cue], before);
+      H.clickId('vid.tl.music'); H.frames(2);
+      assert.deepStrictEqual(rect(), old);
+      assert.strictEqual(JSON.stringify(M.song), song);
+    } finally { ui.showMusic = false; ui.view = 0; }
+  };
   T['timeline: VID\'s TIMELINE draws the song\'s sections and a row a channel; a click makes a cue, a drag moves it, one undo each; the strip edits it'] = async () => {
     const start = V.clone(M.song);
     try {
@@ -20,6 +122,45 @@ module.exports = (H, assert) => {
       V.undo(); assert.strictEqual(vid.cues(M.song)[vid.ui().cue | 0].bar, b0, 'undo: back where it was made');
       assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'the song valid');
     } finally { V.setSong(start); vid.ui().view = 0; H.frames(1); }
+  };
+  T['timeline: animated slots show their own frames, open at the chosen beat and leave cues alone'] = async () => {
+    const start = V.clone(M.song), ma = window.S88App.motion;
+    try {
+      C.exec('song.init', {}, { confirmed: true });
+      H.page('vid');
+      for (const ch of [0, 1]) {
+        C.exec('motion.scene', { value: ch });
+        C.exec('motion.new', { slot: 3 - ch, bars: 2 });
+        assert.strictEqual(ma.slotScene(M.song, 3 - ch), -1, 'empty scenes leave the clip alone');
+        if (ch) C.exec('solid.add', { kind: 'CUBE' });
+        else C.exec('motion.add', { kind: 'BOX' });
+        C.exec('motion.air', { ch });
+        assert.strictEqual(ma.slotScene(M.song, 3 - ch), ch);
+      }
+      for (const ch of [0, 1]) {
+        C.exec('vid.view', { value: vid.VIEWS.indexOf('TIMELINE') }); H.frames(2);
+        H.clickId('vid.tl.ch' + ch); H.frames(1);
+        assert(H.hit('vid.tl.edit' + ch) && H.hit('vid.tl.frame3'));
+        H.clickId('vid.tl.frame3'); H.frames(1);
+        assert.strictEqual(vid.VIEWS[vid.ui().view], ch ? 'SOLID' : 'MOTION');
+        assert.strictEqual(ma.ui().scene, ch);
+        assert.strictEqual(ma.at(M.song), 24);
+        assert.strictEqual(vid.cues(M.song).length, 0);
+      }
+    } finally { V.setSong(start); vid.ui().view = 0; vid.ui().sel = 0; H.frames(1); }
+  };
+  T['timeline: Blocks follows the actual schedule and returns to the song'] = async () => {
+    const B = V.channel, saved = V.clone(B.boxes()), name = M.song.name;
+    try {
+      B.set([{ bg: 'STARS', secs: 60 }, { bg: 'BARS', skip: 1 }, { bg: 'GRID', every: 2 }]);
+      H.page('vid'); C.exec('vid.view', { value: vid.VIEWS.indexOf('TIMELINE') });
+      await B.start(window.S88K.now()); H.frames(2);
+      assert.deepStrictEqual([0, 1, 2, 3, 4].map(n => H.hit('vid.tl.block' + n).args.n), [0, 2, 0, 0, 2]);
+      assert(!H.hit('vid.tl.row0'));
+      H.clickId('vid.tl.return'); H.frames(2);
+      assert(!B.on() && H.hit('vid.tl.row0'));
+      assert.strictEqual(M.song.name, name);
+    } finally { if (B.on()) B.stop(); B.set(saved); vid.ui().view = 0; H.frames(1); }
   };
   return T;
 };

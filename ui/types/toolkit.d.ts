@@ -37,7 +37,7 @@ interface TextEd {
   goal: number | null;
 }
 /** a line as laid out: s its first character, e past its last (a space it wrapped at included), end the last caret place on it */
-interface TextLine { s: number; e: number; end: number }
+interface TextLine { indent?: number; s: number; e: number; end: number }
 /** a character's advance in pixels */
 type CharWidth = (ch: string) => number;
 /** what T.del deletes from the caret */
@@ -64,6 +64,7 @@ interface S88TextApi {
   selected(ed: TextEd): string;
   /** the selection replaced by text; false when nothing changed */
   insert(ed: TextEd, text: string, kind?: string): boolean;
+  replaceRange(ed: TextEd, from: number, to: number, text: string, select?: boolean): boolean;
   erase(ed: TextEd, from: number, to: number, kind?: string): boolean;
   /** delete (back) or forward delete; lines: the layout, for a unit of 'line' */
   del(ed: TextEd, back: boolean, unit?: TextUnit, lines?: TextLine[]): boolean;
@@ -72,7 +73,7 @@ interface S88TextApi {
   selectAll(ed: TextEd): void;
   undo(ed: TextEd): boolean;
   redo(ed: TextEd): boolean;
-  layout(v: string, width: number, cw: CharWidth, multi: boolean): TextLine[];
+  layout(v: string, width: number, cw: CharWidth, multi: boolean, code?: boolean): TextLine[];
   lineOf(lines: TextLine[], i: number): number;
   xOf(v: string, L: TextLine, i: number, cw: CharWidth): number;
   hitLine(v: string, L: TextLine, x: number, cw: CharWidth): number;
@@ -203,12 +204,14 @@ interface S88GfxApi {
   packOn?: boolean;
   /** an effect's icon name */
   fxIcon(name: string): string;
-  remixIcon(name: string): string;
   mangleIcon(type: string): string;
   /** an icon in a size x size box (12, 16, 24, 32), never scaled */
-  icon(name: string, x: number, y: number, ink?: Colour, acc?: Colour | null, size?: number): void;
+  icon(name: string, x: number, y: number, ink?: Colour, acc?: Colour | null, size?: number, solid?: boolean): void;
   hasIcon(n: string): boolean;
   iconSizes(n: string): number[];
+  iconSource(name: string, n: number): string[];
+  setIcon(name: string, n: number, pixels: string[] | null): void;
+  iconColour(c: string, ink: Colour, acc: Colour | null, solid?: boolean): Colour | null;
   /** the pointer with its hotspot at (x, y) */
   pointer(name: string, x: number, y: number, dragging?: boolean): void;
   /** the oscillator waves, a phase 0..1 to -1..1 */
@@ -344,12 +347,15 @@ interface MenuItem {
 type MenuOpt = string | MenuItem;
 /** the menu open (K.menu) */
 interface KitMenu {
+  action?: { icon: string; tip: string; act(): void };
   id: string; x: number; y: number; w: number;
   opts: MenuOpt[];
   /** the item that is the value now (-1: none) */
   cur: number;
   set: (i: number) => void;
   cols?: number | null; scroll: number; cmd?: string | null;
+  browser?: { draw():void; key(key:string):boolean };
+  columns?: number[][]; visible?: number; focus?: number;
   /** where it was drawn */
   box?: Rect;
   /** LO-RES's list's scroll and its title */
@@ -391,7 +397,7 @@ interface TextOpts extends TextRules {
   /** keys it takes first; true when it took it */
   onKey?: (e: KeyInfo, ed: KitEdit) => boolean;
   /** a text area as code: line numbers, colours by kind, the caret's line, brackets, marked lines */
-  code?: { kinds?: (v: string) => Uint8Array; inks?: Colour[]; marks?: Record<number, Colour> };
+  code?: { inspect?: (v: string) => { ok: boolean; line?: number; error?: string }; kinds?: (v: string) => Uint8Array; inks?: Colour[]; marks?: Record<number, Colour> };
 }
 /** the field being typed in (K.edit): the editor, its field's id, and the pointer's selection */
 interface KitEdit extends TextEd {
@@ -417,6 +423,7 @@ interface TextScroll { x: number; y: number; t?: number; c?: number; a?: number;
 /** what a value control binds: its command, its tooltip, a ghost */
 interface CmdBound { cmd?: string; cmds?: string[]; args?: CommandArgs; tip?: string; label?: string | null; kind?: string; disabled?: boolean }
 interface ButtonOpts extends CmdBound {
+  align?: 'left' | 'center';
   icon?: string | null; on?: boolean | number; col?: Colour; colHi?: Colour; ink?: Colour; inkOff?: Colour;
   click?: (() => void) | null;
   /** pressed and let go (a key held) */
@@ -424,7 +431,7 @@ interface ButtonOpts extends CmdBound {
   down?: ((x: number, y: number, e?: PointerInfo) => void) | null;
   dbl?: ((x?: number, y?: number) => void) | null;
   wheel?: ((d: number, shift?: boolean) => void) | null;
-  font?: FontName; acc?: Colour | null; iconSize?: number;
+  font?: FontName; acc?: Colour | null; iconSize?: number; solidOn?: boolean;
   /** no bevel */
   flat?: boolean;
   face?: Colour | null;
@@ -663,7 +670,7 @@ interface S88KitApi {
   menuButton(id: string, x: number, y: number, w: number, h: number, o: MenuButtonOpts): Region;
   openMenu(id: string, x: number, y: number, w: number, opts: MenuOpt[], cur: number, set: (i: number) => void, cols?: number | null, cmd?: string | null): void;
   groupRows(opts: MenuOpt[]): { rows: MenuItem[]; map: number[] } | null;
-  drawMenu(): void;
+  drawMenu(touchTop?: number): void;
   /** the badges' colours: [face, ink] by letter */
   BADGE: Record<string, [Colour, Colour]>;
   BADGE_W: number;

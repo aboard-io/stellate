@@ -1,0 +1,38 @@
+# @title Tonight
+# @gallery 1980s Broadcast
+# @icon eqBands
+# @about A programme card for the break between shows. Type the three titles in Preview. Set the times in Script.
+
+use "controls"
+use "broadcast"
+let speed = slider("speed", "Entrance", 3, 9, 5)
+let style = slider("gap", "Row spacing", 25, 34, 30)
+let first = field("first", "7:00", 20, "CITY DESK")
+let second = field("second", "7:30", 20, "THE RECITAL")
+let third = field("third", "9:00", 20, "NIGHT TRAIN")
+let titles = [first, second, third]
+let typeface = choice("face", "Typeface", ["NEWS", "TECHNO", "ROUND", "SPORT"], 2)
+let panel = [first, second, third, speed, style, typeface]
+
+motion.new bars=4 palette=[
+  [1,0,1,4], [2,1,3,8], [3,2,5,11], [4,5,10,15],
+  [5,13,3,3], [6,15,7,1], [7,15,13,5], [8,15,15,14]]
+motion.bg value=1
+
+box(160,36,320,45,2)
+ribbons(62,36,45,speed.value)
+headline("TONIGHT",172,36,21,8)
+settle(172,36,-300,0,speed.value)
+box(160,60,320,3,7)
+for i in range(3)
+  let y = 88+i*style.value
+  box(160,y,262,23,2)
+  settle(160,y,-310,i,speed.value)
+  lettering(titles[i].label,"NEWS",64,y,14,7)
+  settle(64,y,-310,i,speed.value)
+  fittedline(titles[i].value,typeface.selected,190,y,12,174,8)
+  settle(190,y,-310,i,speed.value)
+end
+lettering("WSTV   8","SPORT",160,181,9,4)
+motion.at value=0
+motion.air ch=0 key=true

@@ -15,7 +15,7 @@ const voc = () => A.designTool() === 'VOICE'; // (VOICE DESIGN: a wave, section 
 const mang = () => A.designTool() === 'MANGLER'; // (MANGLER DESIGN: notes, section 49)
 V.add({ key: 'design', name: 'DESIGN', icon: 'pencil', tip: 'Effects, mangles, voices, scripts', draw });
 
-const LEFT = 196, RIGHT = 236, NW = 96, TH = 14, ROW = 12; // the columns; a node's width, its title, a socket's row
+const LEFT = 138, RIGHT = 236, NW = 96, TH = 14, ROW = 12; // the columns; a node's width, its title, a socket's row
 const AUDIO = 'amber', CTRL = 't4', SPEC = 't5', BANDS = 't2'; // (49.6: a spectrum's cable; spec 73: a bank's)
 const kindCol = (/** @type {string} */ k) => k === 'a' ? AUDIO : k === 's' ? SPEC : k === 'v' ? BANDS : CTRL;
 const pan = { prog: -1, x: 0, y: 0 }; // (the board's view: where it is panned to, for the design shown)
@@ -25,18 +25,180 @@ const nodeH = n => { const T = KIT().NODES[n.type]; return TH + 4 + Math.max(1, 
 /** @param {MicroNode} n @param {number} i @param {boolean} out @param {number} ox @param {number} oy */
 const sock = (n, i, out, ox, oy) => ({ x: ox + (n.x || 0) + (out ? NW : 0), y: oy + (n.y || 0) + TH + 4 + i * ROW + ROW / 2 });
 
+/** @typedef {{where: InsWhere & {slot:number}, item: Insert, label: string}} EffectTarget */
+// A program is shared. Its knobs, bypass and meters belong to one insert.
+function effectTargets() {
+  const song = M.song, sel = A.deskSel();
+  /** @type {EffectTarget[]} */
+  const list = [];
+  /** @param {InsWhere} owner @param {Insert[]} chain @param {string} name */
+  function add(owner, chain, name) {
+    chain.forEach((item, slot) => {
+      if (item.type === 'USER' && item.prog === U.design.prog)
+        list.push({where:{...owner,slot}, item, label: name + (owner.pad == null ? ' · SLOT ' + (slot+1) : '')});
+    });
+  }
+  song.tracks.forEach((tr,t) => {
+    const name = (t+1) + ' ' + G.fit(tr.name,76,'small');
+    add({t}, A.inserts(tr), name);
+    if (tr.mode === 3) tr.kit?.forEach((pd,pad) => {
+      const item = pd?.strip?.insert;
+      if (item) add({t,pad}, [item], (t+1) + ' PAD ' + (pad+1) + ' ' + A.padName(tr,pad));
+    });
+  });
+  song.groups?.forEach((group,g) => add({g}, group.inserts || [], group.name === 'GROUP ' + (g+1) ? group.name : 'BUS ' + (g+1) + ' ' + group.name));
+  const picked = list.find(q => q.where.t === sel.t && q.where.pad === sel.pad &&
+    q.where.g === sel.g && q.where.slot === U.mix.slot);
+  const active = picked || list.find(q => q.where.t === U.track && q.where.pad == null);
+  return {list, active};
+}
+
+/** @param {EffectTarget[]} list @param {EffectTarget | undefined} active @param {number} x @param {number} y @param {number} w */
+function targetPicker(list, active, x, y, w) {
+  K.panels.push({ stop:true, at:K.hits.length });
+  K.pick('dz.target', x, y, w, 18, {
+    cmd:'mix.slot', args:active?.where, label:'ON', lw:28, menuW:260,
+    tip:'Choose the insert to adjust. Each copy keeps its own settings. Editing the program changes every copy.',
+    opts:list.map(q=>({label:q.label, icon:q.where.g != null ? 'pMix' : q.where.pad != null ? 'mDRUMS' : 'link'})),
+    get:()=>active ? list.indexOf(active) : -1, none:'PICK INSERT',
+    short:i=>G.fit(list[i]?.label || 'PICK INSERT', w-64, 'small'),
+    set:i=>{
+      if (!list[i] || list[i] === active) return;
+      if (A.aud.on) C.exec('aud.stop');
+      C.exec('mix.slot',list[i].where);
+    }
+  });
+}
+
+/** @param {EffectTarget} target @param {number} x @param {number} y @param {number} w */
+function routedPreview(target,x,y,w) {
+  const a = target.where, group = a.g != null, pad = a.pad != null;
+  const owner = group ? 'group' : pad ? 'pad' : 'track';
+  const r = K.panel(x,y,w,94,'IN THE MIX   ' + G.fit(target.label,w-160,'ui'),{icon:'pMix'});
+  const inputs = group ? M.song.tracks.filter(t=>t.out === Number(a.g)+1).map(t=>t.name) : [];
+  const line = group ? (inputs.length ? 'FROM   ' + inputs.join('  +  ') : 'No tracks yet. Set OUT on a track in Mix to this group.')
+    : pad ? 'Play the song to hear this pad in the kit.' : 'Play the song to hear the recording through this insert.';
+  K.elide('dz.route.from',r.x,r.y+9,r.w,line,'ink','ui');
+  const cells = K.grid(r.x,r.y+28,r.w,24,4,1);
+  ['transport.play',owner+'.mute',owner+'.solo','go.mix'].forEach((cmd,i)=>{
+    const cell=cells(i,0);
+    K.button('dz.route.'+i,cell.x,cell.y,cell.w,cell.h,{cmd,args:i===1 || i===2 ? a : {},
+      label:['PLAY','MUTE','SOLO','MIX'][i],col:['play','rec','amber','select'][i],ink:'ink'});
+  });
+}
+
 /** @param {Rect} r */
 function draw(r) {
   const c = V.header(r, 'DESIGN', 'pencil');
-  tools(c.x + 6, c.y, LEFT - 10, c.h - 6);
+  K.button('dz.console',r.x+r.w-122,r.y+3,116,20,{cmd:'console.open',label:'SPL CONSOLE',col:'select'});
+  // Leave the rack its full height so the bottom row of jacks stays reachable.
+  const p = A.designProg(M.song);
+  const voice = p && voc() ? [U.op, 0, 1, 2, 3].find(k => A.liveDesignOf(k) === p) : undefined;
+  const besideRack = voice != null && U.design.view === 1;
+  tools(c.x + 6, c.y, LEFT - 10, c.h - 6 - (besideRack ? 123 : 0));
   const tool = A.DESIGN_TOOLS[U.design.tool] || A.DESIGN_TOOLS[2];
   const mx = c.x + LEFT, mw = c.w - LEFT - RIGHT - 6;
   if (!tool.ready) { soon(tool, mx, c.y, mw + RIGHT, c.h - 6); return; }
   if (U.design.tool === 0) { V.designGenre.draw(mx, c.y, mw + RIGHT, c.h - 6); return; } // GENRE DESIGN: v-design-genre.js
-  if (U.design.tool === SCRIPT) { script(mx, c.y, mw, c.h - 6); scriptSide(mx + mw + 6, c.y, RIGHT - 6, c.h - 6); return; } // SCRIPT (53)
-  const p = A.designProg(M.song);
-  patch(p, mx, c.y, mw, c.h - 6);
-  side(p, mx + mw + 6, c.y, RIGHT - 6, c.h - 6);
+  if (U.design.tool === SCRIPT) { const field = script(mx, c.y, mw, c.h - 6); scriptSide(mx + mw + 6, c.y, RIGHT - 6, c.h - 6, field); return; } // SCRIPT (53)
+  const effect = p && A.designTool() === 'MUSIC EFFECT';
+  const targets = effect ? effectTargets() : null, active = targets?.active;
+  const routed = active && (active.where.g != null || active.where.pad != null || M.song.tracks[U.track]?.mode === 4);
+  const preview = (voice != null && !besideRack) || effect && (p.spl || U.design.view === 2) && (routed || M.song.tracks[U.track]?.mode !== 4);
+  const height = c.h - 6;
+  draft = null;
+  patch(p, mx, c.y, mw, height - (preview ? 100 : 0));
+  if (besideRack) instrumentPreview(c.x + 6, c.y + height - 117, LEFT - 10, voice);
+  else if (preview && routed) routedPreview(active,mx,c.y+height-94,mw);
+  else if (preview) instrumentPreview(mx, c.y + height - 94, mw, voice, active);
+  const sx = mx + mw + 6, sw = RIGHT - 6, dy = targets?.list.length ? 24 : 0;
+  if (targets && dy) targetPicker(targets.list,active,sx,c.y,sw);
+  if (p && draft) draftSide(p, draft, sx, c.y + dy, sw, height - dy, active);
+  else side(p, sx, c.y + dy, sw, height - dy, active);
+}
+
+/** A bypassed slot can still have a reading in the last status packet.
+ * @param {number} t @param {number} slot */
+function insertLevel(t, slot) {
+  const item = A.inserts(M.song.tracks[t])[slot];
+  if (!item || item.type !== 'USER' || item.on === 0) return null;
+  return M.status?.mix?.userLevels?.find(([track, index, prog]) =>
+    track === t && index === slot && prog === item.prog);
+}
+
+/** Hear the selected track through its live inserts. The preview and the
+ * audition clock use the same notes. No preview notes enter the score.
+ * @param {number} x @param {number} y @param {number} w @param {number | undefined} voice @param {EffectTarget} [active] */
+function instrumentPreview(x, y, w, voice, active) {
+  const t = U.track, tr = M.song.tracks[t], aud = A.aud;
+  const name = voice != null ? A.liveDesignOf(voice)?.name || tr.name : tr.mode === 3 ? tr.name : tr.patch?.name || tr.name;
+  const narrow = w < 250;
+  const box = K.panel(x, y, w, narrow ? 117 : 94, narrow ? 'PLAY' : 'PREVIEW   ' + G.fit(name, w - 132, 'ui'), { icon: 'speaker' });
+  if (voice != null) {
+    const live = !!A.patch().ops[voice].live;
+    const width = narrow ? 62 : 96;
+    K.button('dz.voice.live', x + w - width - 4, y + 2, width, 16, { ...(narrow ? { icon: null } : {}), cmd: 'op.live', args: { k: voice }, label: live ? 'LIVE' : 'PRINTED',
+      on: live, col: 'play', tip: live ? 'Play the saved wavetable' : 'Run this voice on the chip and show its playing controls' });
+  }
+  const slot = active?.where.slot ?? -1;
+  const level = slot >= 0 ? insertLevel(t, slot) : null;
+  const hasNotes = !!tr.patterns[tr.cur || 0]?.notes.length;
+  const kind = aud.on ? aud.kind : hasNotes ? 2 : 0;
+  const phrase = A.audPhrase(t, kind);
+  const bx = box.x, by = box.y, bw = box.w;
+  const columns = narrow ? 2 : 4, width = Math.floor((bw + 4) / columns) - 4;
+  ['NOTE', 'ARP', 'PHRASE'].forEach((label, i) => {
+    const active = aud.on && aud.kind === i;
+    K.button('dz.preview.' + i, bx + i % columns * (width + 4), by + Math.floor(i / columns) * 23, width, 19, {
+      cmd: 'aud.loop', args: { kind: i, on: !active }, label, icon: null, on: active, col: 'play',
+      tip: active ? 'Stop preview' : 'Pause the song and loop ' + (i === 0 ? 'a held note' : i === 1 || !hasNotes ? 'an arpeggio' : 'the written phrase') + ' on ' + tr.name
+    });
+  });
+  K.button('dz.preview.stop', bx + 3 % columns * (width + 4), by + (narrow ? 23 : 0), width, 19, { cmd: 'aud.stop', label: 'STOP', icon: 'stop', tip: 'Release the preview notes' });
+  const gy = by + (narrow ? 46 : 23), gh = 28;
+  G.fill(bx, gy, bw, gh, 'black');
+  const roll = voice == null ? bw : bw - 44;
+  if (voice != null) {
+    // The eight envelopes belong to the track. Its output can still be silent.
+    for (let i = 0; i < 8; ++i)
+      K.meter(bx + roll + 4 + 5 * i, gy, 5, gh, M.activity?.[t]?.[i] || 0, { up: true });
+  }
+  const step = roll / phrase.len;
+  for (let s = 0; s < phrase.len; s += 4) G.fill(bx + Math.floor(step * s), gy, 1, gh, 'g4');
+  let low = 127, high = 0;
+  for (const note of phrase.notes) { low = Math.min(low, note.n); high = Math.max(high, note.n); }
+  const scale = Math.min(4, (gh - 6) / Math.max(1, high - low));
+  for (const note of phrase.notes) {
+    const left = Math.floor(note.s * step), right = Math.min(roll, Math.ceil((note.s + note.l) * step));
+    if (left >= roll) continue;
+    const top = Math.round(gy + (gh - 3) / 2 + ((high + low) / 2 - note.n) * scale);
+    const held = aud.held.some(([track, pitch, start]) => track === t && pitch === note.n && start === note.s);
+    G.fill(bx + left, top, Math.max(1, right - left - 1), 3, held ? 'play' : 'amber');
+  }
+  const pitches = aud.held.filter(([track]) => track === t)
+    .map(([, pitch]) => tr.mode === 3 ? 'PAD ' + (pitch + 1) : M.noteName(pitch)).join('  ');
+  const status = voice == null && slot < 0 ? 'USE TO ADD EFFECT' :
+    active?.item.on === 0 ? 'BYPASSED' :
+    aud.on ? pitches || 'REST' : 'PLAY A KEY OR CHOOSE A LOOP';
+  const cy = gy + 37;
+  let right = bx + bw;
+  /** @param {string} label @param {number} value */
+  function meter(label, value) {
+    const width = narrow ? bw : 108;
+    right -= width;
+    K.label('dz.preview.' + label, right, cy, 34, label, 'ink', 'small');
+    K.meter(right + 35, cy - 3, width - 35, 6, value, { segs: 14 });
+    right -= 10;
+  }
+  // Segmented meters light the first LED for any positive number, even
+  // when only the inaudible remainder of the peak hold is left.
+  const trackPeak = M.meters?.[t] || 0;
+  meter('TRACK', trackPeak >= 0.0001 ? trackPeak : 0);
+  if (slot >= 0) {
+    meter('OUT', level?.[4] || 0);
+    meter('IN', level?.[3] || 0);
+  }
+  if (!narrow) K.elide('dz.preview.status', bx, cy, right - bx, status, 'ink', 'small');
 }
 
 // ======================================================================= the tools and the designs
@@ -45,7 +207,7 @@ function tools(x, y, w, h) {
   const NTOOLS = A.DESIGN_TOOLS.length, r = K.panel(x, y, w, NTOOLS * 20 + 24, 'TOOLS', { icon: 'pencil' });
   A.DESIGN_TOOLS.forEach((t, i) => {
     const yy = r.y + i * 20, on = U.design.tool === i;
-    K.button('dz.tool' + i, r.x, yy, r.w, 18, { cmd: 'design.tool', args: { value: i }, label: t.name.replace(/ DESIGN$/, ''), icon: t.icon, on, col: 'select', tip: C.tipOf('design.tool', { value: i }) });
+    K.button('dz.tool' + i, r.x, yy, r.w, 18, { cmd: 'design.tool', args: { value: i }, label: t.name.replace(/ DESIGN$/, ''), icon: t.icon, align: 'left', on, col: 'select', tip: C.tipOf('design.tool', { value: i }) });
     if (!t.ready) K.label('dz.soon' + i, r.x + r.w - 34, yy + 9, 30, 'SOON', on ? 'ink' : 'g6', 'small', 'right');
   });
   const tool = A.DESIGN_TOOLS[U.design.tool];
@@ -54,117 +216,762 @@ function tools(x, y, w, h) {
   if (U.design.tool === SCRIPT) { scriptList(x, y + NTOOLS * 20 + 34, w, h - (NTOOLS * 20 + 34)); return; } // (the commands to insert)
   const y2 = y + NTOOLS * 20 + 34, here = A.designsHere(M.song), list = here.map(([, p]) => p), at = here.findIndex(([i]) => i === U.design.prog);
   const q = K.panel(x, y2, w, h - (y2 - y), 'DESIGNS', { icon: 'link' });
-  if (pic() || voc()) K.button('dz.new', q.x, q.y, 70, 18, { cmd: 'design.new', args: {}, label: 'NEW', primary: true });
-  else if (mang()) K.menuButton('dz.new', q.x, q.y, 70, 18, { cmd: 'design.newMenu', label: 'NEW', primary: true, menuW: 220, items: () => [{ cmd: 'design.new', args: { factory: 0 }, label: 'CHANGER' }, { cmd: 'design.new', args: { factory: 1 }, label: 'MAKER' }] });
-  else K.menuButton('dz.new', q.x, q.y, 70, 18, { cmd: 'design.newMenu', label: 'NEW', primary: true, menuW: 220, items: () => [{ cmd: 'design.new', args: {}, label: 'EMPTY' }].concat(A.DESIGN_FACTORY.map((f, i) => ({ cmd: 'design.new', args: { factory: i }, label: f.name }))) });
-  K.button('dz.ren', q.x + 74, q.y, 22, 18, { cmd: 'design.rename', label: '' });
-  K.button('dz.del', q.x + 100, q.y, 22, 18, { cmd: 'design.remove', label: '' });
-  K.button('dz.use', q.x + 126, q.y, q.w - 126, 18, { cmd: 'design.use', label: 'USE', icon: null });
+  if (pic() || voc()) K.button('dz.new', q.x, q.y, 38, 18, { icon: null, cmd: 'design.new', args: {}, label: 'NEW', primary: true });
+  else if (mang()) K.menuButton('dz.new', q.x, q.y, 38, 18, { icon: null, cmd: 'design.newMenu', label: 'NEW', primary: true, menuW: 220, items: () => [{ cmd: 'design.new', args: { factory: 0 }, label: 'CHANGER' }, { cmd: 'design.new', args: { factory: 1 }, label: 'MAKER' }] });
+  else K.menuButton('dz.new', q.x, q.y, 38, 18, { icon: null, cmd: 'design.newMenu', label: 'NEW', primary: true, menuW: 220, items: () => [{ cmd: 'design.new', args: {}, label: 'EMPTY' }].concat(A.DESIGN_FACTORY.map((f, i) => ({ cmd: 'design.new', args: { factory: i }, label: f.name }))) });
+  K.button('dz.ren', q.x + 41, q.y, 18, 18, { cmd: 'design.rename', label: '' });
+  K.button('dz.del', q.x + 62, q.y, 18, 18, { cmd: 'design.remove', label: '' });
+  K.button('dz.use', q.x + 83, q.y, q.w - 83, 18, { cmd: 'design.use', label: 'USE', icon: null });
   // the machine's own, opened as designs of yours: its effects (in microcode where ported, a native block where not
   // yet); its sources and the clip's effects (VIDEO EFFECT); the wipe ROM's families (WIPE)
-  K.menuButton('dz.open', q.x, q.y + 22, q.w, 18, { cmd: 'design.openMenu', label: 'FACTORY', icon: 'folder', menuW: 220,
+  K.menuButton('dz.open', q.x, q.y + 22, q.w, 18, { cmd: 'design.openMenu', label: 'FACTORY', icon: 'folder', align: 'left', menuW: 220,
     items: () => A.designOpenOpts().map((o, i) => ({ cmd: 'design.open', args: { value: i }, label: o.label, hint: o.hint, tip: o.tip })) });
   // THE STUDIOS (roadmap 1b), with the music effects: each card's tools (designs), its keyboards (the track's sound: the
   // recording chosen on SAMPLE from the keys) and its pieces (scripts, opened in SCRIPT)
   const st = U.design.tool === 2 ? 22 : 0;
-  if (st) K.menuButton('dz.studio', q.x, q.y + 44, q.w, 18, { cmd: 'design.studioMenu', label: 'STUDIOS', icon: 'folder', menuW: 230,
+  if (st) K.menuButton('dz.studio', q.x, q.y + 44, q.w, 18, { cmd: 'design.studioMenu', label: 'STUDIOS', icon: 'folder', align: 'left', menuW: 230,
     items: () => A.STUDIOS.flatMap((cd, card) => /** @type {any[]} */ ([{ sep: true, label: cd.name }]).concat(cd.tools.map((f, tool) => ({ cmd: 'design.studio', args: { card, tool }, label: f.name, hint: 'TOOL' })), cd.keys.map((f, k) => ({ cmd: 'studio.keys', args: { card, k }, label: f.name, hint: 'KEYS' })), cd.pieces.map((pc, k) => ({ cmd: 'design.studioPiece', args: { card, k }, label: pc.name, hint: 'SCRIPT' })))) });
   const ly = q.y + 44 + st, rows = Math.max(1, Math.floor((q.h - 48 - st) / 18));
   if (!list.length) { G.text(q.x, ly + 8, 'EMPTY', 'g5', 'small'); return; }
   const unit = mang() ? ' steps' : ' cycles';
   K.list('dz.list', q.x, ly, q.w, rows * 18, { n: list.length, rowH: 18, sel: at, cmd: 'design.prog',
-    tip: i => list[i].error ? list[i].name + ': error' : list[i].name + ', ' + (mang() ? (list[i].nm || []).length : list[i].cost || 0) + unit,
+    tip: i => list[i].error ? list[i].name + ': error' : list[i].name + ', ' + (mang() ? (list[i].nm || []).length : A.designCost(list[i])) + unit,
     click: i => C.exec('design.prog', { value: here[i][0] }),
-    draw: (i, rx, ry, rw, rh, hv, sel) => { const pr = list[i]; G.text(rx + 4, ry + rh / 2, G.fit(pr.name, rw - 50, 'ui'), sel ? 'white' : 'ink', 'ui'); G.rtext(rx + rw - 4, ry + rh / 2, pr.error ? '!' : String(mang() ? (pr.nm || []).length : pr.cost || 0), pr.error ? 'rec' : sel ? 'white' : 'g5', 'small'); } });
+    draw: (i, rx, ry, rw, rh, hv, sel) => {
+      const pr = list[i], cost = pr.error ? '!' : String(mang() ? (pr.nm || []).length : A.designCost(pr));
+      const width = rw - 12 - G.tw(cost, 'small');
+      const font = G.tw(pr.name, 'ui') <= width ? 'ui' : 'small';
+      G.text(rx + 4, ry + rh / 2, G.fit(pr.name, width, font), sel ? 'white' : 'ink', font);
+      G.rtext(rx + rw - 4, ry + rh / 2, cost, pr.error ? 'rec' : sel ? 'white' : 'g5', 'small');
+    } });
 }
 
 // ======================================================================= SCRIPT (53): SPL's editor
 const SCRIPT = 6;
-const TX = window.S88Text;
-// the editor's colours by kind (S88Spl.paint): the rest, keyword, number, string, comment, command, function, block
-const INKS = /** @type {Colour[]} */ (['ink', 'mQl', 'amberDk', 'mGl', 'g7', 'mB', 'mBl', 'mRl']);
-const OPENS = /^\s*(repeat|if|else|for|while|def|mangle)\b/;
-const find = { seek: 0, at: 0 }; // (spl.find's requests, met here: the editor opened on the next match)
-/** the lines a range touches, from the first one's start to the last one's end @param {string} v @param {number} a @param {number} b */
-const linesOf = (v, a, b) => { const s0 = v.lastIndexOf('\n', a - 1) + 1, e = v.indexOf('\n', b > a && v[b - 1] === '\n' ? b - 1 : b); return [s0, e < 0 ? v.length : e]; };
-/** Tab and shift-Tab over the lines selected: two spaces in, or out @param {KitEdit} ed @param {boolean} out */
-function indent(ed, out) {
-  const v = ed.value, [a, b] = TX.range(ed), [s0, e0] = linesOf(v, a, b);
-  const t = v.slice(s0, e0).split('\n').map(l => out ? l.replace(/^ {1,2}/, '') : '  ' + l).join('\n');
-  TX.select(ed, s0, e0); TX.insert(ed, t, 'paste'); TX.select(ed, s0, s0 + t.length);
-}
-/** the keys a code editor wants: Enter keeps the indent (and adds one after a block's start), Tab completes or indents,
- * shift-Tab outdents, cmd-F finds, cmd-G finds the next @param {KeyboardEvent} e @param {KitEdit} ed */
-function codeKey(e, ed) {
-  const cmd = e.metaKey || e.ctrlKey, k = String(e.key || '');
-  if (cmd && k.toLowerCase() === 'f' && ed.id === 'sp.src') { K.commitEdit(); K.startEdit('sp.find', findOpts); TX.selectAll(/** @type {KitEdit} */ (K.edit)); return true; }
-  if (cmd && k.toLowerCase() === 'g' && ed.id === 'sp.src') { K.commitEdit(); C.exec('spl.find', { value: U.spl.find }); return true; }
-  const v = ed.value, [a, b] = TX.range(ed);
-  if (k === 'Enter' && !cmd) {
-    const ls = v.lastIndexOf('\n', a - 1) + 1, line = v.slice(ls, a), pad = (/^\s*/.exec(line) || [''])[0];
-    TX.insert(ed, '\n' + pad + (OPENS.test(line) && !/\bend\s*$/.test(line) ? '  ' : ''), 'type'); return true;
+// Keep the picker small enough to leave the source in view. The same
+// categories drive touch sheets. New drawings always have a place.
+/** @type {[string,string,RegExp][]} */
+const iconGroups = [
+  ['Transitions','rx:BREATH',/^rx:/],
+  ['Note tools','mg:ARP',/^mg:|^(piano|chord|scale|fold|accent|slide|smooth|jump|sub)$/],
+  ['Voices','T_OSC',/^T_/],
+  ['Operators','oFM',/^o[A-Z]/],
+  ['Studio','pSong',/^[pm][A-Z]|^singer$/],
+  ['Playback','play',/^(play|stop|rec|loop|metro|mute|solo|speaker|scene|follow|power|eqBands|lowcut|smartmix|fx:.*)$/],
+  ['Files and study','folder',/^study|^(save|open|export|import|newdoc|folder|shText|opentable)$/],
+  ['Chips','bt:dsp',/^bt:|^driver$/],
+  ['Editing','pencil',/.*/]
+];
+/** @param {(group:string)=>void} browse @param {string} group @returns {MenuItem[]} */
+function icons(browse,group) {
+  const current = A.splIcon(U.spl.src);
+  const groups = iconGroups.map(([title,icon,pattern])=>({title,icon,pattern,ids:/** @type {string[]} */ ([])}));
+  for (const name of Object.keys(G.ICONS)) {
+    if (C.when('spl.icon',{name})) groups.find(g=>g.pattern.test(name))?.ids.push(name);
   }
-  if (k !== 'Tab') return false;
-  if (e.shiftKey || v.slice(a, b).includes('\n')) { indent(ed, !!e.shiftKey); return true; }
-  const ls = v.lastIndexOf('\n', ed.caret - 1) + 1, before = v.slice(ls, ed.caret);
-  if (a === b && /\S$/.test(before)) { // the word before the caret completed
-    const c = window.S88App.consoleComplete(before, true);
-    if (c.text !== before) { ed.value = v.slice(0, ls) + c.text + v.slice(ed.caret); ed.caret = ed.anchor = ls + c.text.length; }
-    if (c.list.length) Host.say(c.list.slice(0, 12).join('  ') + (c.list.length > 12 ? '  ...' : ''));
-    if (c.text !== before || c.list.length) return true;
-  }
-  TX.insert(ed, '  ', 'type'); return true;
+  const selected = groups.find(g=>g.title===group);
+  if (!selected) return [
+    ...groups.map(g=>({label:g.title,icon:g.icon,hint:String(g.ids.length),act:()=>browse(g.title)})),
+    {label:'No icon',icon:'del',cmd:'spl.icon',args:{name:''}}
+  ];
+  const labels = /** @type {Record<string,string>} */ ({
+    newdoc:'New file',shText:'Type',studyCode:'Script',opentable:'Open table',smartmix:'Smart mix',lowcut:'Low cut',
+    del:'Delete',dup:'Duplicate',rec:'Record',pVid:'Video',cube16:'Cube', 'rx:AUTO REMIX':'Auto'
+  });
+  const label = (/** @type {string} */ id) => (labels[id] || id.replace(/^(T_|[mop](?=[A-Z])|mg:|rx:|fx:|bt:|study)/,'')
+    .replace(/([a-z])([A-Z])/g,'$1 $2')).toUpperCase();
+  return [
+    {label:'All icons',icon:'studyBack',act:()=>browse('')},
+    {sep:true,label:selected.title.toUpperCase()},
+    ...selected.ids.map(name=>({label:label(name),icon:name,cmd:'spl.icon',args:{name},tip:'Attach '+name,hint:name===current?'SET':''}))
+      .sort((a,b)=>a.label.localeCompare(b.label))
+  ];
 }
-V.splCode = { INKS, codeKey }; // (GENRE DESIGN's CODE edits with the same keys and colours)
-/** @type {TextOpts & { get: () => unknown, set: (v: string) => void }} */
-const findOpts = { get: () => U.spl.find, set: v => { C.exec('spl.find', { value: v }); }, upper: false, max: 60, font: 'ui', cmd: 'spl.find', tip: 'Find', allowEmpty: true, placeholder: 'FIND' };
+V.splCode = { commandMenu, icons };
+V.pictureAction = current => {
+  const target=A.pixelEdit();
+  if (target) return {cmd:'spl.run',label:target.copy?'COPY':'UPDATE',icon:null,primary:true,
+    tip:target.copy?'Give channel '+(target.ch+1)+' its own copy. Other channels keep the original.':'Update the design on channel '+(target.ch+1)};
+  const edit=current && A.pictureDraft()?.revision;
+  if (edit && edit.changed) return {cmd:'spl.picture',args:{copy:true},label:'COPY',icon:null,primary:true,
+    tip:'Preview these controls in an empty scene. Run keeps the copy.'};
+  return {cmd:'spl.run',label:edit?'UPDATE':'RUN',icon:edit?null:'play',primary:true,
+    tip:edit?'Apply these controls to the open scene':'Run the script'};
+};
 /** the script, RUN, and the line that failed @param {number} x @param {number} y @param {number} w @param {number} h */
 function script(x, y, w, h) {
-  const r = K.panel(x, y, w, h, 'SPL ' + window.S88Spl.VERSION + (U.spl.name ? '  ·  ' + U.spl.name.toUpperCase() : ''), { icon: 'shText' });
-  K.button('sp.run', r.x, r.y, 60, 18, { cmd: 'spl.run', label: 'RUN', primary: true });
+  const field = V.scriptField(), srcNow = field.src;
+  const meta = window.S88Spl.metadata(srcNow), title = meta.title || U.spl.name;
+  const r = K.panel(x, y, w, h, G.fit('SPL' + (title ? '  ·  ' + title.toUpperCase() : ''),w-64,'head'), { icon: A.splIcon(srcNow) || 'studyCode', right:28 });
+  const pick = (/** @type {string} */ group) => {
+    const items = icons(pick,group);
+    K.openMenu('sp.icon',x+w-190,y+20,190,items,-1,i=>{
+      const item = items[i];
+      if (item.cmd) C.exec(item.cmd,item.args); else item.act?.();
+    },1,'spl.openMenu');
+  };
+  K.menuButton('sp.icon',x+w-25,y+1,24,18,{cmd:'spl.openMenu',label:'',icon:'pencil',font:'small',items:()=>icons(pick,''),menuW:190,tip:'Attach an icon to this script'});
+  K.button('sp.run', r.x, r.y, 60, 18, V.pictureAction(field.current));
   K.button('sp.example', r.x + 64, r.y, 74, 18, { cmd: 'spl.example', label: 'EXAMPLE' });
-  // OPEN: the machine's own scripts by kind (the songs, the studies, the racks ...)
-  K.menuButton('sp.open', r.x + 142, r.y, 64, 18, { cmd: 'spl.openMenu', label: 'OPEN', icon: 'open', menuW: 220, items: () => window.S88App.splOpenItems() });
-  const fx = r.x + 212, fw = Math.max(40, r.w - 212 - 46);
-  K.textField('sp.find', fx, r.y, fw, 18, findOpts);
-  K.button('sp.next', fx + fw + 4, r.y, 42, 18, { cmd: 'spl.find', args: { value: U.spl.find }, label: 'NEXT', icon: null });
-  const ey = r.y + 24, eh = r.h - 24 - (U.spl.err ? 30 : 0) - 14;
-  const ed0 = K.edit && K.edit.id === 'sp.src' ? K.edit : null, src0 = ed0 ? ed0.value : U.spl.src;
-  const pr = /** @type {any} */ (window.S88Spl.parse(src0));
-  /** @type {Record<number, Colour>} */ const marks = {};
-  if (!pr.ok && pr.line) marks[pr.line] = 'rec'; else if (U.spl.err && U.spl.line && src0 === U.spl.src) marks[U.spl.line] = 'rec';
-  const opts = { get: () => U.spl.src, set: (/** @type {string} */ v) => C.exec('spl.text', { value: v }), upper: false, max: 20000, font: /** @type {FontName} */ ('ui'), cmd: 'spl.text', tip: C.tipOf('spl.text', {}), allowEmpty: true,
-    code: { kinds: window.S88Spl.paint, inks: INKS, marks }, onKey: codeKey };
-  // a find asked for (spl.find): the editor opened on the next match after the caret
-  if (U.spl.seek !== find.seek) { find.seek = U.spl.seek; const q = U.spl.find; if (q) {
-    if (!K.edit || K.edit.id !== 'sp.src') { K.commitEdit(); K.startEdit('sp.src', opts); const e2 = /** @type {KitEdit} */ (K.edit); e2.caret = e2.anchor = find.at || 0; }
-    const ed = /** @type {KitEdit} */ (K.edit), v = ed.value.toLowerCase(), want = q.toLowerCase(), from = TX.range(ed)[1];
-    let i = v.indexOf(want, from); if (i < 0) i = v.indexOf(want);
-    if (i >= 0) { TX.select(ed, i, i + q.length); find.at = i + q.length; } else Host.say('Not found'); } }
-  K.textArea('sp.src', r.x, ey, r.w, eh, opts);
+  const browse = (/** @type {string=} */ kind) => {
+    const items = A.splOpenItems(browse, kind);
+    K.openMenu('sp.open', r.x + 142, r.y + 19, 220, items, -1, i => {
+      const item = items[i];
+      if (item.cmd) C.exec(item.cmd, item.args); else item.act?.();
+    }, kind ? null : 2, 'spl.openMenu');
+  };
+  K.menuButton('sp.open', r.x + 142, r.y, 64, 18, { cmd: 'spl.openMenu', label: 'OPEN', icon: 'open', menuW: 220, cols: 2, items: () => A.splOpenItems(browse) });
+  const fx = r.x + 212, fw = Math.max(40, r.w - 212 - 28);
+  K.textField('sp.find', fx, r.y, fw, 18, V.splFindOpts);
+  K.button('sp.next', fx + fw + 4, r.y, 24, 18, { cmd: 'spl.find', args: { value: U.spl.find }, label: '', icon: 'studyNext', tip: 'Find next match' });
+  const pr = field.parsed, runError = pr.ok && field.message;
+  const ey = r.y + 24, eh = r.h - 24 - (runError ? 30 : 0) - 14;
+  field.draw(r.x, ey, r.w, eh);
   // as it is typed: where the script fails to parse, else the command on the caret's line (its arguments and tip)
-  const ed = K.edit && K.edit.id === 'sp.src' ? K.edit : null, src = ed ? ed.value : U.spl.src, hy = ey + eh + 7;
-  if (!pr.ok) G.text(r.x, hy, G.fit('× LINE ' + pr.line + ': ' + pr.error, r.w, 'small'), 'rec', 'small');
+  const ed = K.edit && K.edit.id === 'sp.src' ? K.edit : null, src = field.src, hy = ey + eh + 7;
+  if (!pr.ok) G.text(r.x, hy, G.fit('× ' + field.message, r.w, 'small'), 'rec', 'small');
+  else if (meta.icon && !A.splIcon(srcNow)) G.text(r.x,hy,G.fit('Choose a 12 and 24 pixel drawing with ICON.',r.w,'small'),'rec','small');
   else if (ed) { const at = src.lastIndexOf('\n', ed.caret - 1) + 1, nl = src.indexOf('\n', ed.caret), hh = window.S88App.consoleHint(src.slice(at, nl < 0 ? src.length : nl));
     if (hh.sig) G.text(r.x, hy, G.fit(hh.sig + (hh.tip ? '   ' + hh.tip : ''), r.w, 'small'), 'g5', 'small'); }
-  if (U.spl.err) G.wrap('LINE ' + U.spl.line + ': ' + U.spl.err, r.w, 'small').slice(0, 2).forEach((q, i) => G.text(r.x, ey + eh + 14 + 8 + i * 11, q, 'rec', 'small'));
+  if (runError) G.wrap(field.message, r.w, 'small').slice(0, 2).forEach((q, i) => G.text(r.x, ey + eh + 14 + 8 + i * 11, q, 'rec', 'small'));
+  return field;
 }
-/** what the last run said @param {number} x @param {number} y @param {number} w @param {number} h */
-function scriptSide(x, y, w, h) {
+/** @param {string} id @param {ScriptWidget} o @param {number} x @param {number} y @param {number} w */
+function stepRow(id, o, x, y, w, scene=false) {
+  if (!Array.isArray(o.value)) return;
+  G.text(x, y + 6, G.fit(o.label, w, 'small'), 'g6', 'small');
+  const width = w / o.value.length;
+  o.value.forEach((on, j) => K.button(id + '.' + j, x + Math.floor(j * width), y + 15, Math.floor(width) - 2, 20,
+    { cmd: 'spl.control', args: { key:o.key, value:j, scene }, label: String(j + 1), on: !!on, col: 'amber', ink:'ink', tip: o.label + ' · ' + (j + 1), font: 'small' }));
+}
+// Keep text as panel data. Only the explicit Run or Update writes to the scene.
+/** @param {string} id @param {ScriptWidget} o @param {number} x @param {number} y @param {number} w @param {number} lw */
+function fieldRow(id,o,x,y,w,lw,scene=false) {
+  K.elide(id+'.label',x,y+9,lw-4,o.label,'ink','ui');
+  K.textField(id,x+lw,y,w-lw,19,{cmd:'spl.field',max:o.limit,upper:false,allowEmpty:true,
+    tip:o.label+' · up to '+o.limit+' characters',title:o.label,elide:true,
+    get:()=>o.value,set:value=>C.exec('spl.field',{key:o.key,value,scene})});
+}
+// Use the same menu for notes, a picture in Script and a saved scene in Motion.
+/** @param {string} id @param {ScriptWidget} o @param {number} x @param {number} y @param {number} w @param {number} lw */
+function choiceRow(id,o,x,y,w,lw,scene=false) {
+  const key=o.key, opts=o.options || [];
+  K.pick(id,x,y,w,19,{cmd:'spl.control',args:{key,scene},label:G.fit(o.label,lw-4,'ui'),lw,
+    tip:o.label+' · '+opts[Number(o.value)], opts, menuW:280,
+    short:i=>G.fit(opts[i],w-lw-21,'small'), get:()=>Number(o.value),
+    set:value=>C.exec('spl.control',{key,value,scene})});
+}
+V.pictureControls=(d,left,top,width,scene=false)=>{
+  const prefix=scene?'motion.control.':'sp.picture.control.', lw=scene?124:78;
+  for (const o of d.widgets) {
+    const key=o.key;
+    if (o.kind === 'steps') {
+      stepRow(prefix+key,o,left,top,width,scene);
+      top+=46;
+      continue;
+    }
+    if (o.kind === 'field') fieldRow(prefix+key,o,left,top,width,lw,scene);
+    else if (o.kind === 'choice') choiceRow(prefix+key,o,left,top,width,lw,scene);
+    else K.slider(prefix+key,left,top,width,19,{cmd:'spl.control',args:{key,scene},tip:o.label,
+      label:G.fit(o.label,lw-4,'ui'),lw,vw:30,min:o.low,max:o.high,step:1,
+      get:()=>Number(o.value),set:value=>C.exec('spl.control',{key,value,scene})});
+    top+=23;
+  }
+  return top;
+};
+/** @param {ScriptPanel} view @param {number} x @param {number} y @param {number} w @param {number} h */
+V.scriptLevels = ({levels}, x, y, w, h) => {
+  G.fill(x,y,w,h,'well');
+  if (!levels.length) { G.ctext(x,y+h/2,w,'Draw notes first','wellText','small'); return; }
+  const bottom=y+h-2, height=h-4, width=w-4;
+  for (let i=1;i<4;i++) G.fill(x+2,bottom-Math.round(height*i/4),width,1,'wellLine');
+  // In a dense selection each pixel represents the loudest note in its group.
+  const count=Math.min(width,levels.length);
+  for (let j=0;j<count;j++) {
+    const start=Math.floor(j*levels.length/count), end=Math.floor((j+1)*levels.length/count);
+    let before=0, after=0;
+    for (let i=start;i<end;i++) {
+      before=Math.max(before,levels[i].before);
+      after=Math.max(after,levels[i].after);
+    }
+    const left=Math.floor(j*width/count), right=Math.floor((j+1)*width/count);
+    const bar=Math.max(1,Math.min(18,right-left-2)), bx=x+2+left+Math.floor((right-left-bar)/2);
+    const size=Math.max(1,Math.round(after*height/127));
+    if (after) G.fill(bx,bottom-size,bar,size,after===before?'g4':after>before?'opTABLE':'amber');
+    G.fill(bx,bottom-Math.max(1,Math.round(before*height/127)),bar,1,'white');
+  }
+};
+V.scriptPreview = (view, x, y, w, h) => {
+  const r = K.panel(x, y, w, h, G.fit(view.title, w - 35, 'ui'), { icon: A.splIcon(U.spl.src) || 'pencil' });
+  const { pat, preview, edits } = view;
+  let yy = r.y;
+  view.widgets.forEach((o, i) => {
+    if (view.revising && (o.kind === 'loop' || o.kind === 'apply')) return;
+    if (view.review && U.page === 'design' && o.kind === 'stop') return;
+    const id = 'sp.panel.' + i, label = o.label, key = o.key;
+    if (o.kind === 'field') fieldRow(id,o,r.x,yy,r.w,96);
+    else if (o.kind === 'choice') choiceRow(id,o,r.x,yy,r.w,96);
+    else if (o.kind === 'slider') {
+      K.slider(id, r.x, yy, r.w, 19, { cmd: 'spl.control', args: { key }, label: G.fit(label, 90, 'ui'), lw: 96, vw: 28, min: o.low, max: o.high, step: 1,
+        tip: label, get: () => Number(o.value), set: value => C.exec('spl.control', { key, value }) });
+    } else if (o.kind === 'steps' && Array.isArray(o.value)) {
+      stepRow(id, o, r.x, yy, r.w);
+      yy += 18;
+    } else if (o.kind === 'roll' || o.kind === 'levels') {
+      G.text(r.x, yy + 6, G.fit(label, r.w, 'small'), 'g6', 'small');
+      G.clip(r.x, yy + 15, r.w, 72);
+      if (o.kind === 'levels') V.scriptLevels(view,r.x,yy+15,r.w,72);
+      else V.consoleRoll?.(r.x + 1, yy + 16, r.w - 2, 70, A.panelRoll(view));
+      G.unclip();
+      yy += 70;
+    } else if (o.kind === 'caption') G.text(r.x, yy + 9, G.fit(label, r.w, 'ui'), 'ink', 'ui');
+    else K.button(id, r.x, yy, r.w, 20, { ...A.panelAction(view,i), label:G.fit(label,r.w-30,'ui') });
+    yy += 26;
+  });
+  const summary = view.added || view.removed.size ? view.added + ' added, ' + view.removed.size + ' removed' : edits.length ? edits.length + (edits.length === 1 ? ' edit' : ' edits') : 'No changes';
+  const picks = view.review?.use.map((on,i) => on ? String.fromCharCode(65+i) : '').filter(Boolean).join(' ');
+  const status = view.review ? (U.page !== 'design' ? 'Choose variations in Design.' : picks ? 'Using SPL for ' + picks : 'Keeping all saved variations') : !pat.notes.length && !preview.length ? 'Draw notes first, then run again.' : view.problem || (view.selection ? 'Selection' : 'Pattern') + ' · ' + summary;
+  G.text(r.x, yy + 8, G.fit(status, r.w, 'small'), 'ink', 'small');
+};
+/** @param {SplTransition} score @param {Rect} r @param {SplMetadata} info */
+function transitionSide(score, r, info) {
+  const k = U.arrange.at | 0, section = M.song.sections[k], E = window.S88Edits;
+  const x = r.x+4, w = r.w-8, y = r.y+4;
+  if (!section || !C.when('section.transition', {k,...score})) {
+    const message = !section ? 'Choose a section in Arrange.' : C.whyNot('section.transition',{k,...score});
+    G.wrap(message,w,'ui').forEach((line,i) => G.text(x,y+8+i*14,line,'rec','ui'));
+    return;
+  }
+  const tr = section.transition, steps = score.steps, length = tr?.length || '1 BAR';
+  const total = steps.reduce((n,s)=>n+s.parts,0), bars = A.performParts.LEN_BARS[M.REMIX_LENGTHS.indexOf(length)] || 1;
+  const end = E.sectionStart(M.song,k+1);
+  const applied = (!tr?.source || tr.source === (K.edit?.id === 'sp.src' ? K.edit.value : U.spl.src)) && tr?.title === score.mode && steps.length === tr.steps?.length &&
+    steps.every((s,i)=>s.op===tr.steps?.[i].op && s.parts===tr.steps?.[i].parts);
+  K.elide('sp.tx.name',x,y+7,w,info.title || score.mode,'ink','head');
+  K.elide('sp.tx.section',x,y+26,w,(k+1)+'  '+(E.sceneOf(M.song,k)?.name || 'SECTION')+'   /   '+length,'ink','ui');
+  const colour = (/** @type {number} */ i) => steps[i].op==='REST' ? 'g10' : 't'+i%8;
+  let at = 0;
+  G.fill(x,y+42,w,32,'ink');
+  for (const [i,step] of steps.entries()) {
+    const a = Math.round(w*at/total); at += step.parts;
+    const b = Math.round(w*at/total);
+    if (b-a>1) G.fill(x+a+1,y+43,b-a-1,30,colour(i));
+  }
+  // Count the actual beats into the next section. SPLICER also records a bar.
+  const span = Math.min(end - E.sectionStart(M.song,k),bars + (steps[0].op==='SPLICER'?1:0));
+  const beats = span*4;
+  for (let beat=0;beat<=beats;beat++) {
+    const tick = x+Math.round((w-1)*beat/beats);
+    G.fill(tick,y+74,1,beat%4===0 ? 6 : 3,'ink');
+  }
+  const f = (M.heardSteps()/16 - end + span)/span;
+  if ((applied || (M.status?.remix?.preview && A.readTransition(U.spl.src) === score)) && V.playing() && M.transport.mode==='SONG' && f>=0 && f<1) {
+    const px = x+Math.floor(f*(w-2));
+    G.fill(px,y+40,2,36,'ink'); G.fill(px,y+41,1,34,'white');
+  }
+  G.text(x,y+91,'MOVE','g5','small');
+  G.text(x+w-104,y+91,'BEATS','g5','small');
+  G.text(x+w-46,y+91,'PARTS','g5','small');
+  const row = Math.min(22,Math.floor((r.h-185)/steps.length));
+  steps.forEach((step,i)=>{
+    const cy = y+103+i*row+Math.floor(row/2);
+    G.fill(x,cy-5,10,10,colour(i)); G.frame(x,cy-5,10,10,'ink');
+    G.text(x+18,cy,step.op,'ink','ui');
+    const count = step.parts*beats/total;
+    G.text(x+w-104,cy,String(Number(count.toFixed(2))),'ink','ui');
+    G.text(x+w-38,cy,String(step.parts),'ink','ui');
+  });
+  const by = y+114+steps.length*row;
+  const status = applied ? 'IN THE SONG' : tr?.mode===score.mode ? 'RUN TO KEEP EDITS' : 'RUN TO APPLY';
+  G.text(x,by,status,applied?'ink':'select','ui');
+  listenButtons(x,by+14,w);
+  K.button('sp.tx.back',x,by+42,w,22,{cmd:'go.arrange',label:'ARRANGE',icon:'pSong'});
+  const note = [info.about,info.author && 'By '+info.author].filter(Boolean).join('  ');
+  if (note) {
+    const lines = G.wrap(note,w,'ui');
+    if (by+78+lines.length*14 <= r.y+r.h)
+      lines.forEach((line,i)=>G.text(x,by+84+i*14,line,'ink','ui'));
+  }
+}
+/** @param {number} x @param {number} y @param {number} w */
+function listenButtons(x,y,w) {
+  const half = Math.floor((w-4)/2);
+  K.button('sp.tx.song',x,y,half,24,{cmd:'spl.listen',args:{draft:false},label:'SONG'});
+  K.button('sp.tx.hear',x+half+4,y,half,24,{cmd:'spl.listen',args:{draft:true},label:'DRAFT',primary:true});
+}
+let still=/** @type {{frame:PixelFrame;cv:RgbaCanvas}|null} */ (null);
+V.pixelView=(d,frame,x,y,w,h)=>{
+  K.region(x,y,w,h,{id:'sp.pixel.frame',cmd:'spl.picture',args:{playing:!d.playing},cursor:'finger',
+    tip:d.playing?'Pause the picture':'Play the picture',click:()=>C.exec('spl.picture',{playing:!d.playing})});
+  if (still?.frame!==frame) {
+    const cv=still && still.frame.w===frame.w && still.frame.h===frame.h ? still.cv : G.rgbaCanvas(frame.w,frame.h);
+    if (!cv) return;
+    cv.put(frame.rgba);
+    still={frame,cv};
+  }
+  const next=frame.advance(d.playing && !d.busy ? K.now() : -1);
+  if (next) still.cv.put(next);
+  G.image(still.cv.canvas,x,y,w,h);
+
+};
+// Use one scale for both traces so changes in gain and delay stay visible.
+const envelopes=new WeakMap();
+V.effectScope=(d,x,y,w,h)=>{
+  const left=w<150?0:42, width=w-left-4, height=Math.floor((h-6)/2);
+  G.fill(x,y,w,h,'well');
+  const beat=width*d.samplesPerBeat/d.dry.length;
+  for (let pos=beat;beat>=1 && pos<width;pos+=beat)
+    G.fill(x+left+2+Math.round(pos),y+1,1,h-2,'wellLine');
+  const full=Math.max(1,d.peak||0);
+  for (let row=0;row<2;row++) {
+    const channels=row ? d.wet : [d.dry], mid=y+2+Math.floor(height/2)+row*(height+2);
+    if (left) G.text(x+4,mid,row?'FX':'DRY','wellText','small');
+    G.fill(x+left+2,mid,width,1,'wellLine');
+    if (!channels) {
+      G.text(x+left+5,mid,d.error?'CHECK LEVEL':'RENDERING','wellText','small');
+      continue;
+    }
+    let trace=envelopes.get(channels[0]);
+    if (trace?.length!==width) {
+      trace=new Float32Array(width);
+      for (let i=0;i<channels[0].length;i++) {
+        const col=Math.floor(i*width/channels[0].length);
+        trace[col]=Math.max(trace[col],Math.abs(channels[0][i]),Math.abs(channels[1]?.[i] || 0));
+      }
+      envelopes.set(channels[0],trace);
+    }
+    for (let i=0;i<width;i++) {
+      const dy=Math.round((height/2-1)*trace[i]/full);
+      if (dy) G.fill(x+left+2+i,mid-dy,1,2*dy,row?'amber':'opTABLE');
+    }
+  }
+};
+V.effectSettings=d=>{
+  const controls=d.read.face.controls;
+  return V.faceRows(controls,controls.map((_,k)=>k)).map(({k,heading})=>({
+    k,heading,control:controls[k],value:d.values[k],def:d.read.prog.defaults?.[k]??50
+  }));
+};
+V.effectButton=(d,dry)=>({cmd:'spl.effect',args:{dry},label:dry?'DRY':'EFFECT',icon:'speaker',
+  disabled:!dry && !d.wet,tip:dry?'Hear the test sound alone':'Hear the same sound through this effect'});
+V.signalButton=d=>({cmd:'spl.effect',args:{hit:!d.hit},label:d.hit?'HIT':'BUZZ',icon:'right',
+  tip:d.hit?'Try a steady buzz to hear changes in tone or level':'Try a short hit to hear echoes and resonance'});
+/** @template T
+ * @param {string} id @param {{scroll?:number}} d @param {Rect} r @param {T[]} rows
+ * @param {(row:T,y:number,w:number)=>void} draw */
+function scrollControls(id,d,r,rows,draw) {
+  const visible=Math.max(1,Math.floor(r.h/22)), more=rows.length>visible;
+  const width=more?r.w-K.SB()-3:r.w;
+  d.scroll=clamp(d.scroll||0,0,Math.max(0,rows.length-visible));
+  if (more) K.scrollbar(id+'.scroll',r.x+r.w-K.SB(),r.y,K.SB(),visible*22,{
+    pos:d.scroll,view:visible,total:rows.length,area:{x:r.x,y:r.y,w:width,h:visible*22},
+    set:value=>{d.scroll=value;},tip:'Scroll controls'
+  });
+  let y=r.y;
+  for (const row of rows.slice(d.scroll,d.scroll+visible)) { draw(row,y,width); y+=22; }
+  return y;
+}
+/** @param {Rect} r @param {EffectDraft|null} d */
+function effectPanel(r,d) {
+  const x=r.x+4,w=r.w-8, bottom=r.y+r.h;
+  let y=r.y+4;
+  K.button('sp.effect',d?x+w-26:x,y,d?26:w,22,{cmd:'spl.effect',icon:d?'studyAgain':'pMix',
+    label:d?'':'PREVIEW',primary:!d,tip:d?'Restore the script settings':'Preview the controls on a private DSP-88'});
+  if (!d) return;
+  K.button('sp.effect.signal',x,y,84,22,V.signalButton(d));
+  K.label('sp.effect.bpm',x+88,y+11,w-118,d.bpm+' BPM','ink','small');
+  y+=28;
+  V.effectScope(d,x,y,w,92); y+=97;
+  const half=Math.floor((w-4)/2);
+  K.button('sp.effect.dry',x,y,half,22,V.effectButton(d,true));
+  K.button('sp.effect.wet',x+half+4,y,half,22,V.effectButton(d,false));
+  y+=34;
+  K.label('sp.effect.cost',x,y,w,d.read.prog.cost+' / '+MC.CAPACITY+' CYCLES','g4','small');
+  y+=14;
+  const rows=V.effectSettings(d).flatMap(o=>o.heading ? [o.heading,o] : [o]);
+  y=scrollControls('sp.effect',d,{x,y,w,h:bottom-y-22},rows,(o,yy,width)=>{
+    if (typeof o==='string') G.text(x,yy+10,o,'g4','small');
+    else V.draftControl('sp.effect.'+o.k,{x,y:yy,w:width,h:20},o.control,o.k,o.value,o.def,'spl.effect');
+  });
+  const text=d.error || U.spl.err || window.S88Spl.metadata(d.src).about || d.read.about;
+  for (const line of G.wrap(text,w,'ui')) {
+    if (y+36>bottom) break;
+    G.text(x,y+10,line,d.error || U.spl.err?'rec':'ink','ui'); y+=15;
+  }
+  K.label('sp.effect.keep',x,bottom-10,w,'RUN KEEPS THESE SETTINGS','g4','small');
+}
+// Share Table's analysis with the two Script displays. A control change
+// makes a new program, so an idle preview never recalculates its spectrum.
+const scopes=new WeakMap();
+V.voiceScope=(d,x,y,w,h)=>{
+  let data=scopes.get(d.program);
+  if (!data) {
+    const wave=A.voiceCycle(d);
+    data={wave,bars:V.tableLo.harmonics(wave)};
+    scopes.set(d.program,data);
+  }
+  const small=w<150, wh=Math.floor(h*0.55), bw=(w-4)/16;
+  G.fill(x,y,w,h,'well');
+  for (let i=1;i<4;i++) G.fill(x+Math.round(w*i/4),y,1,wh,'wellLine');
+  G.fill(x,y+Math.floor(wh/2),w,1,'wellLine');
+  V.tableLo.wave(data.wave,x+2,y+3,w-5,wh-6,'amber',small?1:2);
+  G.fill(x,y+wh,w,1,'wellLine');
+  data.bars.forEach((/** @type {number} */ v,/** @type {number} */ k)=>{
+    const height=Math.round((h-wh-(small?5:16))*v);
+    const left=x+2+Math.round(k*bw);
+    if (height) G.fill(left,y+h-(small?2:13)-height,Math.round((k+1)*bw)-Math.round(k*bw)-1,height,k%2?'opTABLE':'plus');
+    if (!small && (k<8 || k===11 || k===15)) G.text(left,y+h-6,String(k+1),'wellText','small');
+  });
+};
+V.voiceSettings=d=>{
+  const p=d.program, controls=p.graph?.controls || {};
+  const keys=[0,1,2,3].filter(k=>controls[k] || p.graph?.nodes.some(n=>n.type==='KNOB' && Math.round(n.p?.knob||0)===k));
+  return V.faceRows(controls,keys).map(({k,heading})=>({
+    k, heading, value:p.defaults?.[k]??0, control:controls[k] ||
+      {label:p.knobs?.[k]||'K'+(k+1),tip:'',low:0,high:100,scale:'linear',unit:'%'}
+  }));
+};
+/** @param {Rect} r @param {VoiceDraft|null} d */
+function voicePanel(r,d) {
+  const x=r.x+4,w=r.w-8;
+  let y=r.y+4;
+  if (d) {
+    K.elide('sp.voice.title',x,y+11,w-106,d.program.name,'ink','ui');
+    K.button('sp.voice.hear',x+w-102,y,72,22,{cmd:'spl.voice',args:{hear:true},icon:'speaker',label:'HEAR',tip:'Hear this cycle at 125 Hz'});
+    V.voiceScope(d,x,y+28,w,142);
+  }
+  K.button('sp.voice',d?x+w-26:x,y,d?26:w,22,{cmd:'spl.voice',label:d?'':'PREVIEW',
+    icon:d?'studyAgain':'pSound',primary:!d,tip:d?'Restore the settings in the script':'See the wave and its first sixteen harmonics'});
+  y+=28;
+  if (d) {
+    y+=156;
+    K.label('sp.voice.bars',x,y,w/2,'HARMONICS','g4','small');
+    K.label('sp.voice.cost',x+w/2,y,w/2,d.program.cost+' CYCLES','g4','small','right');
+    y+=14;
+    for (const {k,heading,control,value} of V.voiceSettings(d)) {
+      if (heading) { K.label('sp.voice.group'+k,x,y+7,w,heading,'g4','small'); y+=15; }
+      V.draftControl('sp.voice.'+k,{x,y,w,h:20},control,k,value,k?50:0,'spl.voice');
+      y+=23;
+    }
+  }
+  const meta=window.S88Spl.metadata(U.spl.src);
+  const tip=U.spl.err || meta.about || U.spl.src.match(/^# (?!@)(.+)/m)?.[1] || 'Preview the wave. Run saves the voice in Design.';
+  for (const line of G.wrap(tip,w,'ui')) {
+    if (y+34>r.y+r.h) break;
+    G.text(x,y+10,line,U.spl.err?'rec':'ink','ui'); y+=15;
+  }
+  K.label('sp.voice.run',x,r.y+r.h-10,w,'RUN SAVES THE VOICE','g4','small');
+}
+V.pixelChannel=plan=>({cmd:'spl.picture',args:{ch:(plan.ch+1)%4},icon:'right',
+  label:(plan.ch+1)+'  '+A.vid.chan(M.song,plan.ch).gen,tip:'Change the channel in the script and preview it there'});
+V.pixelSettings=d=>{
+  const sliders=d.program.graph?.nodes.filter(n=>n.slider) || [];
+  if (sliders.length) return sliders.map((n,j)=>{
+    const [label,min,max]=/** @type {[string,number,number]} */ (n.slider);
+    return {j,label,min,max,tip:'Change '+n.id+' in the script and preview the wipe',get:()=>Number(n.p?.v),
+      set:(/** @type {number} */ value)=>C.exec('spl.picture',{j,value})};
+  });
+  const controls=d.program.graph?.controls || {};
+  return V.faceRows(controls,Object.keys(d.knobs).map(Number)).map(({k:j,heading})=>{
+    const c=controls[j], label=c?.label||d.program.knobs?.[j]||'K'+(j+1);
+    return {j,label,heading,control:c,min:0,max:255,tip:c?.tip||label,get:()=>d.knobs[j],
+      set:(/** @type {number} */ value)=>C.exec('spl.picture',{j,value})};
+  });
+};
+/** @param {PixelPlan} plan @param {Rect} r */
+function pixelPanel(plan,r) {
+  const d=A.pixelDraft(), frame=d?.frame, x=r.x+4, w=r.w-8;
+  let y=r.y+4;
+  const edit=A.pixelEdit();
+  if (!edit) {
+    K.button('sp.pixel.channel',x,y,w,23,V.pixelChannel(plan));
+    y+=27;
+  }
+  if (frame && d) K.button('sp.pixel.play',x,y,w-31,23,{cmd:'spl.picture',args:{playing:!d.playing},
+    label:d.playing?'PAUSE':'PLAY',icon:d.playing?'stop':'play',tip:d.playing?'Pause the picture':'Play the picture'});
+  K.button('sp.picture',frame?x+w-27:x,y,frame?27:w,23,{cmd:'spl.picture',label:frame?'':d?.busy?'DRAWING':'PREVIEW',
+    icon:frame?'studyAgain':'pVid',primary:!frame,disabled:!!d?.busy,tip:frame?'Restore the settings in the script':'Draw the first frame on a separate VSE-88'});
+  y+=34;
+  if (frame && d && !d.error) {
+    const h=Math.round(w*frame.h/frame.w);
+    V.pixelView(d,frame,x,y,w,h); y+=h+15;
+    if (frame.compare) {
+      const half=Math.floor((w-4)/2);
+      K.button('sp.pixel.before',x,y-4,half,22,{cmd:'spl.picture',args:{bypass:true},label:'SOURCE',icon:null,on:!!d.bypass,tip:'See the channel without a pixel effect'});
+      K.button('sp.pixel.after',x+half+4,y-4,half,22,{cmd:'spl.picture',args:{bypass:false},label:'EFFECT',icon:null,on:!d.bypass,tip:'See the effect from this script'});
+      y+=30;
+    }
+    const ink=frame.cost>frame.budget?'rec':'select';
+    K.label('sp.pixel.cost',x,y,w,(frame.testCard?'TEST BARS  ':'SOLO  ')+frame.cost+' / '+frame.budget+' CYCLES','ink','small');
+    G.fill(x,y+9,w,4,'g9'); G.fill(x,y+9,Math.min(w,Math.round(w*frame.cost/frame.budget)),4,ink);
+    y+=24;
+    // Scroll the controls independently so the live picture stays in sight.
+    const rows=V.pixelSettings(d).flatMap(o=>o.heading ? [o.heading,o] : [o]);
+    y=scrollControls('sp.pixel',d,{x,y,w,h:r.y+r.h-y-22},rows,(o,y,width)=>{
+      if (typeof o==='string') G.text(x,y+10,o,'g4','small');
+      else if (o.control) V.draftControl('sp.pixel.'+o.j,{x,y,w:width,h:20},o.control,o.j,o.get(),plan.knobs[o.j]);
+      else K.slider('sp.pixel.'+o.j,x,y,width,20,{...o,cmd:'spl.picture',args:{j:o.j},label:G.fit(o.label,85,'ui'),lw:88,vw:30,step:1});
+    });
+  }
+  const text=d?.error || U.spl.err || (edit?.copy?'Another channel uses this design. Copy keeps its version unchanged.':'') || window.S88Spl.metadata(U.spl.src).about || plan.program.about || '';
+  for (const line of G.wrap(text,w,'ui')) {
+    if (y+24>=r.y+r.h) break;
+    G.text(x,y+8,line,d?.error||U.spl.err?'rec':'ink','ui'); y+=15;
+  }
+  K.label('sp.pixel.run',x,r.y+r.h-11,w,(edit ? edit.copy?'COPY':'UPDATE' : 'RUN')+'  >  VIDEO CHANNEL '+((edit?.ch??plan.ch)+1),'g4','small');
+}
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {SplField} field */
+function scriptSide(x, y, w, h, field) {
+  const { parsed, src, current } = field;
+  const view = current && A.scriptPanel(); if (view) return V.scriptPreview(view, x, y, w, h);
+  if (A.transitionScript(parsed) && h >= 410) {
+    const score = A.readTransition(src) || window.S88Spl.transition(parsed);
+    const panel = K.panel(x,y,w,h,'TRANSITION',{icon:A.splIcon(src) || 'studyCode'});
+    if (score) return transitionSide(score,panel,window.S88Spl.metadata(src));
+    const text = 'Choose Draft to calculate the steps and hear them once. Run keeps the change in the song.';
+    const lines = G.wrap(text,panel.w-8,'ui');
+    lines.forEach((line,i) => G.text(panel.x+4,panel.y+10+i*14,line,'ink','ui'));
+    listenButtons(panel.x+4,panel.y+12+lines.length*14,panel.w-8);
+    return;
+  }
+  const effect=A.effectPlan(U.spl.src);
+  if (effect) return effectPanel(K.panel(x,y,w,h,effect.face.title||effect.name,{icon:A.splIcon(U.spl.src)||'pMix'}),current?A.effectDraft():null);
+  if (A.voiceScript(U.spl.src)) return voicePanel(K.panel(x,y,w,h,'VOICE',{icon:A.splIcon(U.spl.src)||'pSound'}),current?A.voiceDraft():null);
+  const pixel=A.pixelPlan(U.spl.src);
+  if (!current && (pixel || A.pictureScript(U.spl.src))) {
+    const r = K.panel(x,y,w,h,'PICTURE',{icon:'pVid'});
+    K.button('sp.picture',r.x+3,r.y+4,r.w-6,24,{cmd:'spl.picture',label:'PREVIEW',icon:'play',primary:true});
+    return;
+  }
+  if (pixel) return pixelPanel(pixel,K.panel(x,y,w,h,pixel.program.kind==='GEN'?'PIXEL SOURCE':(pixel.program.kind==='WIPE'?'WIPE':'PIXEL FX')+' · CH '+(pixel.ch+1),{icon:A.splIcon(U.spl.src)||'pVid'}));
+  if (A.pictureScript(U.spl.src) && h>=300) {
+    const d=A.pictureDraft(), MA=A.motion, info=window.S88Spl.metadata(U.spl.src);
+    const r=K.panel(x,y,w,h,'PICTURE',{icon:A.splIcon(U.spl.src)||'pVid'});
+    const left=r.x+3, width=r.w-6, height=Math.floor(width*5/8);
+    let top=r.y+4;
+    const label = d && !d.error ? d.playing ? 'PAUSE' : 'PLAY' : 'PREVIEW';
+    K.button('sp.picture',left,top,width,24,{cmd:'spl.picture',label,icon:d?.playing?'stop':'play',primary:true});
+    top+=32;
+    if (d && !d.error) {
+      const frame=V.pictureFrame(d,left,top,width,height), budget=MA.budget(d.song);
+      const len=MA.core.len(MA.scene(d.song,d.k));
+      top+=height+6;
+      K.slider('sp.picture.time',left,top,width,20,{cmd:'spl.picture',label:'STEP',tip:'Pause at this sixteenth of the scene',lw:40,vw:28,
+        min:0,max:len,step:1,get:()=>Math.floor(d.at),set:at=>C.exec('spl.picture',{at})});
+      top+=26;
+      top=V.pictureControls(d,left,top,width);
+      top+=8;
+      K.label('sp.picture.cost',left,top,width,'VSE-88  '+frame.cost+' / '+budget,frame.cost>budget?'rec':'ink','small');
+      top+=18;
+      G.fill(left,top,width,4,'g9');
+      G.fill(left,top,Math.min(width,Math.round(width*frame.cost/budget)),4,frame.cost>budget?'rec':'select');
+      top+=20;
+    }
+    const note=d?.error || U.spl.err || (d?.revision?.changed ? 'This scene has other edits. Copy previews the script in an empty scene. Run keeps both.' : '') || info.about || 'Watch the scene at song tempo. Drag Step to inspect a pose.';
+    const lines=G.wrap(note,width,'ui');
+    lines.slice(0,Math.floor((r.y+r.h-top)/14)).forEach((line,i)=>G.text(left,top+i*14+7,line,d?.error?'rec':'ink','ui'));
+    return;
+  }
+  const name = U.spl.name || '';
+  const lesson = A.studies.find(([key]) => name === 'lessons/' + key);
+  const cue = window.S88Spl.metadata(U.spl.src).about || A.splPicks.find(p => p.path === name)?.cue || lesson?.[2];
+  if (cue && !U.spl.ran && !U.spl.err && !U.spl.out.length) {
+    const box = K.panel(x, y, w, h, 'LISTEN', { icon: 'studyNotes' });
+    const lines = G.wrap(cue, box.w - 8, 'ui');
+    lines.slice(0, Math.floor(box.h / 14)).forEach((line, i) => G.text(box.x + 4, box.y + 8 + i * 14, line, 'ink', 'ui'));
+    const by = box.y + lines.length * 14 + 12;
+    if (lesson && by + 22 <= box.y + box.h) {
+      K.button('sp.study', box.x + 4, by, box.w - 8, 22, { label: 'STEP BY STEP', icon: 'studyNotes',
+        cmd: 'console.line', args: { value: 'lesson ' + lesson[0] }, click: () => V.startStudy(lesson[0]),
+        tip: 'Play the original study in Notes. Your script stays here.' });
+    }
+    return;
+  }
   const r = K.panel(x, y, w, h, 'OUTPUT', { icon: 'mMEMORY' });
   const lines = U.spl.out.length ? U.spl.out : U.spl.err ? ['ERROR'] : [];
   const rows = Math.floor((r.h - 16) / 11), shown = lines.slice(-rows);
   shown.forEach((s, i) => G.text(r.x, r.y + 6 + i * 11, G.fit(s, r.w, 'small'), U.spl.out.length ? 'ink' : 'g5', 'small'));
   if (U.spl.ran) G.text(r.x, r.y + r.h - 6, G.fit(U.spl.ran + ' COMMANDS', r.w, 'small'), 'g5', 'small');
 }
-/** the commands to insert, by name @param {number} x @param {number} y @param {number} w @param {number} h */
+/** @param {CycleReview} review @param {number} x @param {number} y @param {number} w @param {number} h */
+function compareCycles(review,x,y,w,h) {
+  const r = K.panel(x,y,w,h,'SUB ' + (review.k + 1) + ' COMPARE', { icon: 'sub' });
+  const { saved, proposed, use, different, token } = review;
+  const chosen = use.some(Boolean), changed = different.some(Boolean);
+  G.text(r.x,r.y + 6,changed ? 'Click to switch' : 'All match', 'ink','small');
+  const listH = Math.floor((r.h - 117) / 19) * 19 + 1;
+  K.list('sp.variants',r.x,r.y + 19,r.w,listH,{ n: use.length, rowH: 19, sel: -1, cmd: 'spl.compare',
+    tip: i => different[i] ? 'Choose the saved or scripted version of ' + String.fromCharCode(65 + i) : 'The notes and repeat count match',
+    click: i => { if (different[i]) C.exec('spl.compare',{ action: 'toggle', i }); },
+    draw: (i,rx,ry,rw,rh,hv) => {
+      const v = (use[i] ? proposed : saved).vars[i], ink = 'ink';
+      if (use[i]) G.fill(rx,ry,rw,rh,'amber');
+      if (hv) G.frame(rx,ry,rw,rh,'ink');
+      G.text(rx + 5,ry + 9,String.fromCharCode(65+i),ink,'ui');
+      G.text(rx + 17,ry + 9,!different[i] ? 'SAME' : !v ? (use[i] ? 'REMOVE' : 'OMIT') : use[i] ? 'SPL' : 'SAVED',ink,'small');
+      if (v) G.rtext(rx + rw - 4,ry + 9,(i ? v.notes.length + 'n ' : '') + 'x' + v.rep,ink,'small');
+    } });
+  const by = r.y + 25 + listH, half = Math.floor((r.w - 4) / 2);
+  K.button('sp.all',r.x,by,r.w,18,{cmd:'spl.compare',args:{action:'all'},label:chosen ? 'RESET CHOICES' : 'USE ALL SPL',disabled:!changed,icon:null});
+  K.button('sp.saved',r.x,by + 23,half,18,{cmd:'spl.compare',args:{action:'saved'},label:'SAVED',icon:null,tip:'Hear the saved cycle'});
+  K.button('sp.mix',r.x + half + 4,by + 23,half,18,{cmd:'spl.compare',args:{action:'mix'},label:'CHOICE',icon:null,tip:'Hear your choices together'});
+  K.button('sp.stop',r.x,by + 46,r.w,18,{cmd:'spl.compare',args:{action:'stop'},label:'STOP',icon:'stop'});
+  K.button('sp.update',r.x,by + 69,r.w,19,{cmd:'spl.update',args:{token},label:'UPDATE SUB',primary:true});
+}
+// Keep neighbouring choices visible while inspecting a command. The
+// lists own their scrolling, and only Insert or a double click writes SPL.
+let compactBrowser=false;
+/** @param {ScriptTopic[]} groups @param {number} start @param {number} x @param {number} y @param {number} h */
+function commandBrowser(groups,start,x,y,h) {
+  const left=x, bottom=y+h, available=G.W-left-14, fullRows=Math.floor((h-94)/18);
+  let w=available, rows=fullRows;
+  function layout() {
+    rows=compactBrowser?Math.min(5,fullRows):fullRows;
+    w=compactBrowser?Math.min(680,available):available;
+    h=94+rows*18;
+    x=left+available-w; y=bottom-h;
+    pos.forEach((row,col)=>{scroll[col].v=clamp(scroll[col].v,Math.max(0,row-rows+1),row);});
+    if (K.menu) K.menu.box={x,y,w,h};
+  }
+  const pos=[start,0,0], scroll=[{v:0},{v:0},{v:0},{v:0}];
+  const include=/** @type {Set<string>} */ (new Set());
+  let active=1, prefix='', stamp=0;
+  const topic=()=>groups[pos[0]];
+  const sections=()=>[...topic().sections.keys()];
+  const ids=()=>topic().sections.get(sections()[pos[1]])||[];
+  const names=()=>[groups.map(t=>t.label),sections(),ids()];
+  const current=()=>ids()[pos[2]];
+  const pick=(/** @type {number} */ col,/** @type {number} */ row)=>{
+    if (col===3) {
+      const [name,type]=A.splArgs(current())[row];
+      if (type.endsWith('?')) { if (include.has(name)) include.delete(name); else include.add(name); }
+      return;
+    }
+    if (col!==2 || pos[col]!==row) include.clear();
+    active=col;
+    pos[col]=row;
+    scroll[col].v=clamp(scroll[col].v,Math.max(0,row-rows+1),row);
+    for (let j=col+1;j<4;j++) { if(j<3) pos[j]=0; scroll[j].v=0; }
+  };
+  pick(0,start); active=1;
+  const insert=()=>{const id=current();K.menu=null;C.exec('spl.insert',{id,include:[...include]});};
+  const key=(/** @type {string} */ k)=>{
+    const options=names()[active], at=pos[active];
+    if (k==='Enter') {
+      if (active===2) insert(); else active++;
+    } else if (k==='ArrowLeft'||k==='ArrowRight'||k==='Tab') active=(active+(k==='ArrowLeft'?2:1))%3;
+    else if (k==='Home'||k==='End') pick(active,k==='Home'?0:options.length-1);
+    else if (/^(Arrow|Page)(Up|Down)$/.test(k)) {
+      const step=k.startsWith('Page')?rows:1;
+      pick(active,clamp(at+(k.endsWith('Up')?-step:step),0,options.length-1));
+    } else if (/^[\w.]$/.test(k)) {
+      const now=K.now();
+      prefix=(now-stamp<800?prefix:'')+k.toLowerCase(); stamp=now;
+      const found=options.findIndex(s=>s.toLowerCase().startsWith(prefix) ||
+        (active===2 && s.slice(s.lastIndexOf('.')+1).toLowerCase().startsWith(prefix)));
+      if (found>=0) pick(active,found);
+      return true;
+    } else return false;
+    prefix='';return true;
+  };
+  const draw=()=>{
+    const height=rows*18+1;
+    const id=current(), args=A.splArgs(id), template=A.splTemplate(id,[...include]);
+    K.region(x,y,w,h,{id:'menu.bg'});
+    const r=K.panel(x,y,w,h,'SPL   /   COMMAND BROWSER',{icon:'studyCode',right:80});
+    K.button('sp.browse.size',x+w-74,y+1,23,18,{cmd:'spl.openMenu',label:'',icon:compactBrowser?'full':'down',
+      tip:compactBrowser?'Expand the command browser':'Shrink the command browser',
+      click:()=>{compactBrowser=!compactBrowser;layout();}});
+    K.button('sp.browse.all',x+w-49,y+1,23,18,{cmd:'spl.openMenu',label:'',
+      tip:'All '+topic().label+' commands in columns',icon:'allColumns',click:()=>commandMenu(topic(),x+10,y,'')});
+    K.button('sp.browse.close',x+w-24,y+1,23,18,{cmd:'menu.choose',label:'',icon:'windowClose',
+      tip:'Close without inserting',click:()=>{K.menu=null;}});
+    const cols=K.cols(r.x,r.w,compactBrowser?[115,128,212,'1fr']:[127,148,249,'1fr'],6);
+    const fields=names().concat([args.map(a=>a[0])]);
+    const headers=['TOPIC','SECTION','COMMAND','ARGUMENTS'];
+    fields.forEach((list,col)=>{
+      const [left,width]=cols[col], top=r.y+19;
+      G.fill(left,r.y,width,17,col===active?'select':'g5');
+      G.text(left+5,r.y+8,headers[col],'white','small');
+      K.label('sp.browse.total'+col,left+width-34,r.y+8,28,String(list.length),'white','small','right');
+      K.list('sp.browse.'+col,left,top,width,height,{n:list.length,rowH:18,scroll:scroll[col],
+        sel:col<3?pos[col]:-1,cmd:'spl.openMenu',
+        tip:i=>col===2 ? A.consoleSig(list[i]) : col===3 ? (args[i][1].endsWith('?')?'Toggle optional argument ':'Required argument ')+list[i] : list[i],
+        click:i=>pick(col,i),
+        dbl:col===2?i=>{pick(col,i);insert();}:undefined,
+        draw:(i,rx,ry,rw,rh,hv,sel)=>{
+          const mid=ry+rh/2, ink=sel?'white':'ink', label=list[i];
+          const icon=col===0?groups[i].icon:col===2?C.get(label)?.icon:null;
+          if (typeof icon==='string' && G.iconSizes(icon).includes(12)) G.icon(icon,rx+4,mid-6,ink);
+          if (col===3) {
+            const optional=args[i][1].endsWith('?');
+            if (optional) G.frame(rx+5,mid-5,10,10,'g5');
+            if (!optional || include.has(label)) G.fill(rx+7,mid-3,6,6,optional?'select':'ink');
+          }
+          const pad=col===1?5:21;
+          const hint=col===1?String(topic().sections.get(label)?.length):col===3?args[i][1]:'';
+          const right=hint?G.tw(hint,'small')+12:4;
+          K.elide('sp.browse.name'+col+'.'+i,rx+pad,mid,rw-pad-right,col<2?label.toUpperCase():label,ink,'ui');
+          if (hint) G.text(rx+rw-right+6,mid,hint,sel?'white':'g5','small');
+        }});
+      if (col===3 && !list.length) G.text(left+6,top+10,'No arguments','g5','ui');
+    });
+    const by=r.y+height+27, tip=C.get(id)?.tip;
+    K.elide('sp.browse.template',r.x+2,by+7,r.w-118,template,'ink','ui');
+    K.elide('sp.browse.tip',r.x+2,by+23,r.w-118,typeof tip==='string'?tip:'Click an empty box to include an optional argument.','g4','small');
+    K.button('sp.browse.insert',r.x+r.w-104,by,104,26,{cmd:'spl.insert',args:{id,include:[...include]},label:'INSERT',primary:true,click:insert});
+  };
+  K.openMenu('sp.browser',x,y,w,[],-1,()=>{},null,'spl.openMenu');
+  if (K.menu) { layout(); K.menu.browser={draw,key}; }
+}
+
+/** @param {ScriptTopic} topic @param {number} x @param {number} y @param {string=} section */
+function commandMenu(topic,x,y,section) {
+  const items=/** @type {MenuItem[]} */ ([]);
+  const branch=topic.sections.size>1 && topic.count>(G.mode==='lores'?8:44);
+  const previous=K.menu?.browser ? K.menu : null;
+  const title=topic.label.toUpperCase();
+  if (branch && section==null) {
+    for (const [part,ids] of topic.sections) items.push({
+      label:part.toUpperCase(),icon:'folder',hint:String(ids.length),act:()=>commandMenu(topic,x,y,part)
+    });
+  } else {
+    if (previous) items.push({label:'COMMAND BROWSER',icon:'studyBack',act:()=>{K.menu=previous;}});
+    else if (branch) items.push({label:title+' SECTIONS',icon:'studyBack',act:()=>commandMenu(topic,x,y)});
+    for (const [part,ids] of topic.sections) {
+      if (section && part!==section) continue;
+      items.push({sep:true,label:part.toUpperCase()});
+      for (const id of ids) {
+        const spec=C.get(id), icon=typeof spec?.icon==='string' ? spec.icon : '';
+        const signature=Object.keys(spec?.args||{}).join(', ');
+        items.push({cmd:'spl.insert',args:{id},label:id,icon:icon && G.iconSizes(icon).includes(12) && G.iconSizes(icon).includes(24) ? icon : null,
+          tip:'Insert '+id+(signature?' ('+signature+')':'')});
+      }
+    }
+  }
+  K.openMenu('sp.commands',x,y,branch && section==null?170:208,items,-1,i=>{
+    const item=items[i];
+    if (item.act) item.act(); else if (item.cmd) C.exec(item.cmd,item.args);
+  },null,'spl.openMenu');
+  if (K.menu) {
+    K.menu.title='COMMANDS / '+title;
+    if (branch && section==null) K.menu.action={icon:'allColumns',tip:'All '+topic.label+' commands',act:()=>commandMenu(topic,x,y,'')};
+  }
+}
+/** @param {number} x @param {number} y @param {number} w @param {number} h */
 function scriptList(x, y, w, h) {
-  const q = K.panel(x, y, w, h, 'COMMANDS', { icon: 'plus' }), ids = C.all().map(c => c.id).filter(id => C.when('spl.insert', { id })).sort();
-  const rows = Math.max(1, Math.floor(q.h / 18));
-  K.list('sp.cmds', q.x, q.y, q.w, rows * 18, { n: ids.length, rowH: 18, sel: -1, cmd: 'spl.insert',
-    tip: i => 'Insert ' + ids[i],
-    click: i => C.exec('spl.insert', { id: ids[i] }),
-    draw: (i, rx, ry, rw, rh, hv) => { G.text(rx + 4, ry + rh / 2, G.fit(ids[i], rw - 8, 'small'), hv ? 'white' : 'ink', 'small'); } });
+  const review = A.scriptPanel()?.review; if (review) return compareCycles(review,x,y,w,h);
+  const q=K.panel(x,y,w,h,'COMMANDS',{icon:'plus'}), groups=A.splTopics();
+  const rowH=Math.max(16,Math.min(20,Math.floor((q.h-1)/groups.length)));
+  K.list('sp.cmds',q.x,q.y,q.w,q.h,{n:groups.length,rowH,sel:-1,cmd:'spl.openMenu',
+    tip:i=>groups[i].label+' · '+groups[i].count+' commands',
+    click:i=>commandBrowser(groups,i,x,y,h),
+    draw:(i,rx,ry,rw,rh,hv)=>{
+      const t=groups[i], mid=ry+rh/2;
+      G.icon(t.icon,rx+4,mid-6,'ink');
+      K.elide('sp.topic.'+i,rx+21,mid,rw-34,t.label.toUpperCase(),'ink','ui');
+      G.text(rx+rw-11,mid,'>',hv?'select':'g5','small');
+    }});
 }
 
 /** a tool still to come: what it will make
@@ -185,7 +992,7 @@ function blockItems() {
 // ======================================================================= the patch
 /** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h */
 function patch(p, x, y, w, h) {
-  const r = K.panel(x, y, w, h, p ? p.name + (p.error ? '  ·  ERROR' : mang() ? '' : '  ·  ' + (p.cost || 0) + ' CYCLES') : 'NO DESIGN', { icon: 'link', col: p && p.error ? 'rec' : 'g3' });
+  const r = K.panel(x, y, w, h, p ? p.name + (p.error ? '  ·  ERROR' : mang() ? '' : '  ·  ' + A.designCost(p) + ' CYCLES') : 'NO DESIGN', { icon: 'link', col: p && p.error ? 'rec' : 'g3' });
   const g = p && p.graph;
   if (!g) { if (p && p.spl) asSpl(p, r.x, r.y, r.w, r.h); else if (p && p.ported) { G.text(r.x + 10, r.y + 20, 'HAND-WRITTEN MICROCODE', 'g5', 'ui'); listing(r, r.y + 40); } return; } // (written in SPL, spec 74: its block, to edit)
   // the add-a-node menu, by group
@@ -231,24 +1038,69 @@ function patch(p, x, y, w, h) {
 // SPL's editor; APPLY makes the design from what is typed, in its place (A.designFromText), the failing line marked
 /** @type {{ key: string, src: string }} */
 const shownText = { key: '', src: '' };
+/** @typedef {ReturnType<S88AppApi['designDraft']>} DraftFace */
+/** @type {DraftFace | null} */ let draft = null;
+
+
+// A visual proof of the declarations, using the current values. It has no command bindings.
+/** @param {MicroProg} p @param {DraftFace} face @param {number} x @param {number} y @param {number} w @param {number} h @param {EffectTarget | undefined} active */
+function draftSide(p, face, x, y, w, h, active) {
+  const rows = V.faceRows(face.controls, Object.keys(face.controls).map(Number));
+  const groups = rows.filter(r => r.heading).length;
+  let channel;
+  if (voc()) {
+    const current = K.panel(x, y, w, 100, 'CURRENT WAVE', { icon: 'pSound' });
+    wave(p, current.x, current.y, current.w, current.h - 4);
+    y += 110; h -= 110;
+  } else if (p.pix) {
+    const picture = picturePanel(p, x, y, w);
+    if (picture.linked) channel = A.vid.knobs(M.song, picture.ch);
+    y += picture.ph + 10; h -= picture.ph + 10;
+  }
+  const showNames = 20 * rows.length + 14 * groups <= h - 60;
+  const height = 54 + (face.error || !rows.length ? 28 : rows.length * 20 + (showNames ? 14 * groups : 0));
+  const panel = K.panel(x, y, w, height, G.fit('DRAFT   ' + (face.title || p.name), w - 54, 'ui'), { icon: 'pencil' });
+  let top = panel.y;
+  const op = voc() ? [U.op, 0, 1, 2, 3].find(k => A.liveDesignOf(k) === p) : undefined;
+  const insert = active?.item;
+  if (face.error || !rows.length) {
+    K.elide('dz.draft.note', panel.x, top + 8, panel.w, face.error || 'No controls declared', 'g4', 'small');
+    top += 28;
+  } else for (const { k, heading } of rows) {
+    const c = face.controls[k];
+    if (heading && showNames) {
+      K.label('dz.draft.group' + k, panel.x, top + 6, panel.w, heading, 'g4', 'small'); top += 14;
+    }
+    const max = p.pix ? 255 : voc() && !k ? 127 : 100;
+    const value = op != null && !k ? A.patch()?.ops[op]?.pos ?? 0 : channel?.[k] ?? insert?.p?.[k] ?? p.defaults?.[k] ?? 0;
+    const toggle = c.scale === 'switch', on = value >= max / 2;
+    const text = toggle ? (on ? 'ON' : 'OFF') : V.faceValue(c, value, max);
+    const bw = panel.w - 146;
+    K.elide('dz.draft.label' + k, panel.x, top + 8, 86, c.label, 'ink', 'ui');
+    G.fill(panel.x + 88, top + 3, bw, 10, 'g3');
+    G.fill(panel.x + 88, top + 3, Math.round(bw * (toggle ? Number(on) : clamp(value / max, 0, 1))), 10, 'amber');
+    K.label('dz.draft.value' + k, panel.x + panel.w - 56, top + 8, 56, G.fit(text, 54, 'ui'), 'ink', 'ui', 'right');
+    top += 20;
+  }
+  K.label('dz.draft.status', panel.x, top + 10, panel.w, 'PREVIEW ONLY  ·  APPLY TO PLAY', 'g4', 'small');
+  if (h - height >= 80) readPanel('dz.code', 'CURRENT MICROCODE', 'mMEMORY', p, x, y + height + 10, w, h - height - 10, 'ink');
+}
 /** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h */
 function asSpl(p, x, y, w, h) {
   if (!p) return;
-  const key = U.design.prog + ':' + JSON.stringify(p.graph) + p.name + (p.spl || '');
+  const key = JSON.stringify([U.design.prog, p.tool, p.graph, p.name, p.about, p.defaults, p.spl]);
   if (shownText.key !== key) { shownText.key = key; shownText.src = A.designText(p); }
-  const src = U.design.text != null ? U.design.text : shownText.src, edited = U.design.text != null && U.design.text !== shownText.src;
-  K.button('dz.apply', x, y, 70, 18, { cmd: 'design.text', args: { value: src }, label: 'APPLY', primary: true, icon: null });
-  K.button('dz.revert', x + 74, y, 70, 18, { cmd: 'design.textRevert', label: 'REVERT', icon: null });
+  const { field, face } = V.designField(p,shownText.src);
+  draft = face;
+  const cur = field.src, edited = cur !== shownText.src;
+  K.button('dz.apply', x, y, 70, 18, { cmd: 'design.text', args: { value: cur }, label: 'APPLY', primary: true, icon: null });
+  K.button('dz.revert', x + 74, y, 70, 18, { cmd: 'design.textRevert', label: 'REVERT', icon: null, disabled: !edited && U.design.text == null });
   K.button('dz.script', x + w - 90, y, 90, 18, { cmd: 'design.script', label: 'TO SCRIPT', icon: null });
   if (edited) K.label('dz.edited', x + 150, y + 9, w - 246, 'EDITED', 'amber', 'small');
-  const ed0 = K.edit && K.edit.id === 'dz.text' ? K.edit : null, cur = ed0 ? ed0.value : src, pr = /** @type {any} */ (window.S88Spl.parse(cur));
-  /** @type {Record<number, Colour>} */ const marks = {};
-  if (!pr.ok && pr.line) marks[pr.line] = 'rec'; else if (U.design.terr && U.design.tline) marks[U.design.tline] = 'rec';
   const eh = h - 22 - 16;
-  K.textArea('dz.text', x, y + 22, w, eh, { get: () => U.design.text != null ? U.design.text : shownText.src, set: (/** @type {string} */ v) => C.exec('design.textDraft', { value: v }), upper: false, max: 20000, font: 'ui', cmd: 'design.textDraft', tip: 'The design as SPL', allowEmpty: true,
-    code: { kinds: window.S88Spl.paint, inks: INKS, marks }, onKey: (/** @type {KeyboardEvent} */ e, /** @type {KitEdit} */ ed) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { K.commitEdit(); C.exec('design.text', {}); return true; } return codeKey(e, ed); } });
-  const msg = !pr.ok ? '× LINE ' + pr.line + ': ' + pr.error : U.design.terr ? '× ' + (U.design.tline ? 'LINE ' + U.design.tline + ': ' : '') + U.design.terr : '';
-  if (msg) G.text(x, y + 22 + eh + 8, G.fit(msg, w, 'small'), 'rec', 'small');
+  field.draw(x, y + 22, w, eh);
+  if (field.message) G.text(x, y + 22 + eh + 8, G.fit('× ' + field.message, w, 'small'), 'rec', 'small');
+  else if (face?.warning) K.elide('dz.warning',x,y+22+eh+8,w,face.warning,'amberDk','small');
 }
 // ======================================================================= the rack (roadmap 6): the patch as modules
 // The graph read as A.rackOf reads it: a faceplate a module, its name, its knobs (a node's settings, as the module names
@@ -363,9 +1215,8 @@ function rack(g, x, y, w, h) {
 /** a hand-written program's whole listing, in columns across the board
  * @param {{ x: number, y: number, w: number, h: number }} r @param {number} y0 */
 function listing(r, y0) {
-  const body = A.designListing(M.song), CW = 200, rows = Math.max(1, Math.floor((r.y + r.h - y0 - 4) / 10)), cols = Math.max(1, Math.floor((r.w - 20) / CW));
-  body.slice(0, rows * cols).forEach((s, i) => G.text(r.x + 10 + Math.floor(i / rows) * CW, y0 + (i % rows) * 10, G.fit(s, CW - 8, 'small'), 'ink', 'small'));
-  if (body.length > rows * cols) G.text(r.x + 10, r.y + r.h - 8, '… ' + (body.length - rows * cols) + ' MORE', 'g5', 'small');
+  const p = A.designProg(M.song);
+  if (p) instructionTable('dz.boardCode', p, r.x + 10, y0, r.w - 20, r.y + r.h - y0 - 6);
 }
 /** a cable that sags a little between two sockets
  * @param {number} x0 @param {number} y0 @param {number} x1 @param {number} y1 @param {Colour} c */
@@ -394,14 +1245,14 @@ function node(n, ox, oy, px, py, pw, ph) {
     const s = sock(n, i, false, ox, oy), wired = /** @type {MicroGraph} */ ((A.designProg(M.song) || {}).graph).wires.some(w => w.to === n.id && (w.in === i || w.in === q[0]));
     G.fill(s.x - 3, s.y - 3, 6, 6, 'black'); G.fill(s.x - 2, s.y - 2, 4, 4, kindCol(q[1]));
     G.text(s.x + 6, s.y, q[0].toUpperCase(), 'ink', 'small');
-    if (shown(s.x - 4, s.y - 5, 30, 10)) K.region(s.x - 4, s.y - 5, 30, 10, { id: 'dz.i.' + n.id + '.' + i, float: true, cursor: 'finger', cmds: ['design.wire', 'design.unwire'], tip: q[0].toUpperCase() + (wired ? ' in: unplug' : U.design.wire ? ' in: plug' : ' in'),
+    if (shown(s.x - 4, s.y - 5, 44, 10)) K.region(s.x - 4, s.y - 5, 44, 10, { id: 'dz.i.' + n.id + '.' + i, float: true, cursor: 'finger', cmds: ['design.wire', 'design.unwire'], tip: q[0].toUpperCase() + (wired ? ' in: unplug' : U.design.wire ? ' in: plug' : ' in'),
       click: () => { const w = U.design.wire; if (w) C.exec('design.wire', { from: w.from, out: w.out, to: n.id, in: i }); else if (wired) C.exec('design.unwire', { to: n.id, in: i }); } });
   });
   T.outs.forEach((q, i) => {
     const s = sock(n, i, true, ox, oy), lit = U.design.wire && U.design.wire.from === n.id && U.design.wire.out === i;
     G.fill(s.x - 3, s.y - 3, 6, 6, lit ? 'white' : 'black'); G.fill(s.x - 2, s.y - 2, 4, 4, kindCol(q[1]));
     G.rtext(s.x - 6, s.y, q[0].toUpperCase(), 'ink', 'small');
-    if (shown(s.x - 26, s.y - 5, 30, 10)) K.region(s.x - 26, s.y - 5, 30, 10, { id: 'dz.o.' + n.id + '.' + i, float: true, cursor: 'finger', cmd: 'design.wire', tip: q[0].toUpperCase() + ' out', click: () => { U.design.wire = lit ? null : { from: n.id, out: i }; } });
+    if (shown(s.x - 40, s.y - 5, 44, 10)) K.region(s.x - 40, s.y - 5, 44, 10, { id: 'dz.o.' + n.id + '.' + i, float: true, cursor: 'finger', cmd: 'design.wire', tip: q[0].toUpperCase() + ' out', click: () => { U.design.wire = lit ? null : { from: n.id, out: i }; } });
   });
 }
 
@@ -423,15 +1274,90 @@ function nativeName(n) {
 }
 
 // ======================================================================= the node, the knobs, the price, the listing
+/** @param {string} op @param {string[]} args @param {MicroProg} p */
+function explainStep(op, args, p) {
+  const [out, a, b] = args.map(name => /^P\d+$/.test(name) ? p.knobs?.[Number(name.slice(1)) - 1] || name : name);
+  switch (op) {
+    case 'SAMPLE': return 'Repeat the following steps for each audio sample.';
+    case 'END': return 'End of the sample loop.';
+    case 'BSET': case 'KSET': case 'KMOV': case 'BMOV': case 'BK': return out + ' = ' + a;
+    case 'KADD': case 'KADDI': case 'BADD': return out + ' = ' + a + ' + ' + b;
+    case 'KSUB': case 'BSUB': return out + ' = ' + a + ' - ' + b;
+    case 'KMUL': case 'KMULI': case 'BMUL': return out + ' = ' + a + ' × ' + b;
+    case 'KDIV': return out + ' = ' + a + ' / ' + b + ' (zero if the divisor is zero)';
+    case 'KPOW': return out + ' = ' + a + ' raised to the power ' + b;
+    case 'KFLOOR': return 'Round ' + a + ' down into ' + out;
+    case 'KFN': {
+      const forms = ['log2(x)', '2 ^ x', 'log10(x)', '10 ^ x', 'sin(2 pi * x)', 'cos(2 pi * x)', 'sqrt(x)', 'tan(pi * x)'];
+      return out + ' = ' + (forms[Number(b)] || 'fn(x)').replace('x', a);
+    }
+    default: return op + '  ' + args.join(', ');
+  }
+}
+/** Fixed columns keep the instruction addresses and operands aligned even
+ * inside a SAMPLE loop. Only the operand cell continues onto another row.
+ * @param {string} id @param {MicroProg} p @param {number} x @param {number} y @param {number} w @param {number} h */
+function instructionTable(id, p, x, y, w, h) {
+  const formula = !!(p.nm || p.px);
+  const steps = p.px ? window.S88Pix.schedule(p,true).steps : null;
+  const data = formula ? A.designListing(M.song).map((line, i) => {
+    const [op, ...args] = line.trim().replace(/^\d+\s+/, '').split(/ = |: /);
+    return { address: String(i + 1).padStart(3, '0'), op, args, nested: false, sources: steps?.[i]?.sources || [] };
+  }) : MC.instructionRows(p.wave || p);
+  const opX = 33, argX = steps ? 66 : formula ? 80 : 94, head = 16, rowH = 15;
+  const scopeX = w - K.SB() - 36;
+  const room = (steps ? scopeX : w - K.SB()) - argX - 6;
+  if (h < head + rowH + 2 || room < 24) return;
+  const rows = data.flatMap((item, index) => {
+    const operands = item.args.join(formula ? ' ' : ', ');
+    const lines = operands ? G.wrap(operands, room, 'ui') : [''];
+    const scope = steps?.[index]?.scope;
+    const tip = (scope ? 'Once per ' + (scope==='COL'?'column':scope.toLowerCase()) + '   ' : '') + item.address + '   ' + (formula ? item.op + ' = ' + operands : explainStep(item.op, item.args, p));
+    return lines.map((text, part) => ({ item, index, text, part, tip }));
+  });
+  const hovered = K.hover?.id || '';
+  const focus = hovered.startsWith(id + '.') ? rows[Number(hovered.slice(id.length + 1))] : undefined;
+  G.fill(x, y, w, head - 1, 'g3');
+  G.text(x + 4, y + 7, 'STEP', 'g13', 'small');
+  G.text(x + opX, y + 7, formula ? 'OUT' : 'OPCODE', 'white', 'small');
+  if (steps) G.text(x + scopeX, y + 7, 'EACH', 'white', 'small');
+  G.text(x + argX, y + 7, formula ? 'EXPRESSION' : 'OPERANDS', 'white', 'small');
+  K.list(id, x, y + head, w, h - head, { n: rows.length, rowH, plain: true, sel: -1,
+    cmd: 'view.scroll', tip: i => {
+      const row = rows[i], from = row.item.sources.map(k => data[k].address);
+      return row.tip + (from.length ? '   From ' + from.join(', ') : '');
+    },
+    draw: (i, rx, ry, rw, rh, hover) => {
+      const { item, index, text, part } = rows[i], cy = ry + rh / 2;
+      const boundary = item.op === 'SAMPLE' || item.op === 'END';
+      const source = focus?.item.sources.includes(index);
+      const consumer = focus && item.sources.includes(focus.index);
+      G.fill(rx, ry, rw, rh, hover || focus?.index === index ? 'g11' : boundary ? 'g12' : index % 2 ? 'paper2' : 'paper');
+      G.fill(rx + opX - 6, ry, item.nested || boundary ? 2 : 1, rh, item.nested || boundary ? 'select' : 'g10');
+      if (source || consumer) G.fill(rx, ry, opX - 8, rh, source ? 'amber' : 'play');
+      if (!part) {
+        const scope = steps?.[index]?.scope;
+        if (scope) G.text(rx + scopeX, cy, scope, scope==='PIXEL'?'ink':'g5', 'small');
+        G.rtext(rx + opX - 10, cy, item.address, source || consumer ? 'ink' : 'g5', 'ui');
+        G.text(rx + opX, cy, item.op, boundary ? 'ink' : 'select', G.tw(item.op, 'ui') <= argX - opX - 4 ? 'ui' : 'small');
+      }
+      G.text(rx + argX, cy, text, 'ink', 'ui');
+    } });
+}
 /** lines to read in a panel, scrolled when they are more than it shows (wrapped to its width, never cut): a program's
  * listing, a design as written. head: drawn over them, its height
- * @param {string} id @param {string} title @param {string} icon @param {string[]} lines @param {number} x @param {number} y @param {number} w @param {number} h
+ * @param {string} id @param {string} title @param {string} icon @param {string[] | MicroProg | null} content @param {number} x @param {number} y @param {number} w @param {number} h
  * @param {Colour} ink @param {number} [headH] @param {(r: Rect) => void} [head] @returns {Rect} */
-function readPanel(id, title, icon, lines, x, y, w, h, ink, headH = 0, head) {
+function readPanel(id, title, icon, content, x, y, w, h, ink, headH = 0, head) {
   const r = K.panel(x, y, w, h, title, { icon });
   if (head) head(r);
   const ly = r.y + headH, lh = r.y + r.h - ly;
   if (lh < 30) return r;
+  if (content && !Array.isArray(content) && !content.error) {
+    instructionTable(id, content, r.x, ly, r.w, lh);
+    return r;
+  }
+  const lines = Array.isArray(content) ? content : content?.error ? [content.error] : [];
   const rows = lines.flatMap(l => { const pad = (/^\s*/.exec(l) || [''])[0]; return G.wrap(l.trim(), r.w - K.SB() - 8 - G.tw(pad, 'small'), 'small').map(t => pad + t); });
   K.list(id, r.x, ly, r.w, lh, { n: rows.length, rowH: 10, plain: true, sel: -1, cmd: 'view.scroll', tip: () => 'Scroll',
     draw: (i, rx, ry, rw, rh) => G.text(rx + 3, ry + rh / 2, rows[i], ink, 'small') });
@@ -443,11 +1369,47 @@ function knobsPanel(p, x, y, w, n, d) {
   for (let k = 0; k < n; ++k) K.button('dz.k' + k, kp.x + (k % 2) * (kp.w / 2), kp.y + Math.floor(k / 2) * 20, kp.w / 2 - 2, 18, { cmd: 'design.knob', args: { k }, label: (k + 1) + ' ' + (knobs[k] || d + (k + 1)), icon: null });
   return (n / 2) * 20 + 28;
 }
-/** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h */
-function side(p, x, y, w, h) {
+/** @param {MicroProg} p @param {number} x @param {number} y @param {number} w @param {EffectTarget | undefined} active */
+function liveEffect(p, x, y, w, active) {
+  const face = V.effectFace(p);
+  if (!active || !face) return 0;
+  const {where, item} = active;
+  const meter = face.meter && where.t != null && where.pad == null;
+  const rows = V.faceRows(face.controls, face.controls.map((_, k) => k));
+  const groups = rows.filter(r => r.heading).length;
+  const headings = rows.length * 20 + groups * 14 <= 320;
+  const height = 52 + rows.length * 20 + (headings ? groups * 14 : 0);
+  const title = face.title || p.name;
+  const panel = K.panel(x, y, w, height, G.fit(title, w - 56, 'ui'), { icon: 'pMix' });
+  const on = item.on !== 0;
+  if (meter) K.meter(panel.x + panel.w - 72, panel.y + 5, 72, 8, insertLevel(U.track, where.slot)?.[4] || 0, { segs: 12 });
+  K.button('dz.live.on', panel.x, panel.y, panel.w - (meter ? 80 : 0), 18, { cmd: 'insert.bypass', args: where,
+    label: on ? 'EFFECT ON' : 'BYPASSED', on, col: 'play', tip: on ? 'Hear the track without this effect' : 'Hear the effect again' });
+  let top = panel.y + 22;
+  for (const { k, heading } of rows) {
+    if (heading && headings) {
+      K.label('dz.live.group' + k, panel.x, top + 6, panel.w, heading, 'g4', 'small'); top += 14;
+    }
+    const control = face.controls[k];
+    const def = p.defaults?.[k] ?? 50;
+    V.effectControl('dz.live.' + k, { x: panel.x, y: top, w: panel.w, h: 16 },
+      control, { ...where, k }, def, where.g != null ? V.GROUP_COL[where.g % 2] : G.TRACK[U.track % 8]);
+    top += 20;
+  }
+  return height;
+}
+/** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h @param {EffectTarget | undefined} active */
+function side(p, x, y, w, h, active) {
   const g = p && p.graph, n = g ? g.nodes.find(q => q.id === U.design.sel) : null, T = n ? KIT().NODES[n.type] : null;
   const rows = T ? Math.min(6, T.params.length) : 0, extra = n && n.type === 'EXPR' ? 54 : n && n.type === 'BLOCK' ? 20 : 0;
   const TOPH = !n ? 44 : 30 + Math.max(14, rows * 19) + extra;
+  const live = p?.tool === 'MUSIC EFFECT' && ((!p.graph && p.spl) || (!n && p.graph?.controls)) ? liveEffect(p, x, y, w, active) : 0;
+  if (live) {
+    if (h - live >= 80) microcodePanel(p, x, y + live + 10, w, h - live - 10);
+    return;
+  }
+  if (!n && pic()) return side2(p, x, y, w, h);
+  if (!n && voc()) return side4(p, x, y, w, h);
   const top = K.panel(x, y, w, TOPH, n ? n.type : 'NODE', { icon: 'hand' });
   if (!n || !T) G.text(top.x, top.y + 6, 'NONE', 'g5', 'small');
   else {
@@ -456,15 +1418,15 @@ function side(p, x, y, w, h) {
       const yy = top.y + i * 19, log = q[2] > 0 && q[3] / q[2] >= 100, fx = n.type === 'NATIVE' && q[0] === 'fx';
       // (a native block's effect shows its name: room for the longest, SPONSOR DUCK)
       const vw = fx ? Math.ceil(Math.max(...MC.NATIVES.map((/** @type {[string, number]} */ e) => G.tw(e[0], 'ui')))) + 2 : 52;
-      K.slider('dz.q' + i, top.x, yy, top.w, 16, C.bind('design.param', { id: n.id, name: q[0] }, { label: q[0].toUpperCase(), lw: 54, vw, min: q[2], max: q[3], def: q[1], typed: true,
-        step: Number.isInteger(q[1]) && q[3] - q[2] <= 16 || (n.type === 'NATIVE' && q[0] === 'fx') ? 1 : undefined,
+      K.slider('dz.q' + i, top.x, yy, top.w, 16, C.bind('design.param', { id: n.id, name: q[0] }, { label: n.slider?.[0] || q[0].toUpperCase(), lw: n.slider ? 86 : 54, vw, min: n.slider?.[1] ?? q[2], max: n.slider?.[2] ?? q[3], def: q[1], typed: true,
+        step: n.slider || Number.isInteger(q[1]) && q[3] - q[2] <= 16 || (n.type === 'NATIVE' && q[0] === 'fx') ? 1 : undefined,
         fmt: (/** @type {number} */ v) => n.type === 'NATIVE' && q[0] === 'fx' ? (MC.NATIVES[Math.round(v)] || ['?'])[0] : Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'K' : String(+(+v).toPrecision(3)), curve: log ? 'log' : undefined }));
     });
     // a formula: its text, and FORMULA to write it (roadmap 5)
     if (n.type === 'EXPR') {
       const fy = top.y + rows * 19, f = String(/** @type {any} */ (n).f || '');
       G.wrap(f.toUpperCase(), top.w, 'small').slice(0, 3).forEach((q, i) => G.text(top.x, fy + 4 + i * 10, q, 'ink', 'small'));
-      K.button('dz.formula', top.x, fy + 34, 100, 16, { cmd: 'design.formula', args: { id: n.id }, label: 'FORMULA', icon: 'shText' });
+      K.button('dz.formula', top.x, fy + 34, 100, 16, { cmd: 'design.formula', args: { id: n.id }, label: 'FORMULA', icon: 'studyCode' });
     }
     // a block of yours: delete it from your blocks (this design keeps its copy)
     if (n.type === 'BLOCK' && n.block && A.designBlocks().some(b => b.name === n.block.name))
@@ -475,8 +1437,12 @@ function side(p, x, y, w, h) {
   if (mang()) { side3(p, x, ky, w, y + h - ky); return; }
   if (voc()) { side4(p, x, ky, w, y + h - ky); return; }
   const ly = ky + knobsPanel(p, x, ky, w, 2 * Math.ceil(A.designKnobs(p && p.graph) / 2), 'P') + 10; // (spec 72: four to sixteen)
+  microcodePanel(p, x, ly, w, y + h - ly);
+}
+/** @param {MicroProg | null} p @param {number} x @param {number} ly @param {number} w @param {number} height */
+function microcodePanel(p, x, ly, w, height) {
   const cost = p ? p.cost || 0 : 0, load = p && M.dspLoad ? M.dspLoad(M.song).load : 0;
-  readPanel('dz.code', 'MICROCODE', 'mMEMORY', !p ? [] : p.error ? [p.error] : A.designListing(M.song), x, ly, w, y + h - ly, p && p.error ? 'rec' : 'ink', p ? 34 : 0, p ? lp => {
+  readPanel('dz.code', 'MICROCODE', 'mMEMORY', p, x, ly, w, height, p && p.error ? 'rec' : 'ink', p ? 34 : 0, p ? lp => {
     K.label('dz.cost', lp.x, lp.y + 6, lp.w, p.error ? 'ERROR' : cost + ' CYCLES  ·  ' + (p.code || []).length + ' STEPS', p.error ? 'rec' : 'ink', 'small');
     K.meter(lp.x, lp.y + 14, lp.w, 4, Math.min(1, cost / MC.CAPACITY), { bg: 'g8', pad: 0 });
     K.label('dz.load', lp.x, lp.y + 26, lp.w, 'DSP ' + Math.round(100 * load / (M.DSP_CAPACITY || 1536)) + '%', 'g5', 'small'); } : undefined);
@@ -489,7 +1455,7 @@ const pv = { key: '', cv: null, at: -1 };
 // a colour round a wheel for an index (the preview's: VID draws it in the palette the design names)
 const hue = (/** @type {number} */ i) => { const h = (i & 255) / 256 * 6, f = h - Math.floor(h), q = 1 - f, k = Math.floor(h) % 6;
   return /** @type {[number, number, number]} */ ([[1, f, 0], [q, 1, 0], [0, 1, f], [0, q, 1], [f, 0, 1], [1, 0, q]][k].map(v => Math.round(40 + v * 215))); };
-/** what it draws, at a quarter of the chip's size (each preview pixel the chip's at four times its place), by the core's
+/** what it draws, sampled across the active display by the core's
  * interpreter: a source in a wheel of colours, an effect over a test card, a wipe as its ramp in greys
  * @param {MicroProg} p @param {number} x @param {number} y @param {number} w @param {number} h */
 function preview(p, x, y, w, h) {
@@ -497,35 +1463,80 @@ function preview(p, x, y, w, h) {
   if (!pv.cv) pv.cv = G.rgbaCanvas(PV.w, PV.h);
   if (!pv.cv || !p.px || !p.px.length || p.error) { G.fill(x, y, w, h, 'black'); return; }
   const moves = p.px.some(q => PX.OPS[q[0]][0] === 'IN' && [2, 3].includes(q[4] || 0)), t = moves ? Math.floor(Date.now() / 100) : 0;
-  const key = JSON.stringify(p.px) + p.kind + t;
+  const vid = A.vid, ch = vid.ui().sel, channel = vid.chan(M.song, ch), knobs = vid.knobs(M.song, ch);
+  Object.assign(knobs,PX.starts(p));
+  const readsWipe = p.px.some(q=>PX.OPS[q[0]][0]==='WIPE');
+  if (readsWipe && !vid.ready() && vid.state!=='NONE') vid.load();
+  const key = JSON.stringify([p.px, p.kind, p.black, t, knobs, channel.speed, channel.seed, vid.W, vid.H, readsWipe && vid.ready()]);
   if (key !== pv.key) {
     pv.key = key;
-    const b = new Uint8Array(PV.w * PV.h * 4), card = (/** @type {number} */ sx, /** @type {number} */ sy) => ((sx >> 5) + (sy >> 5)) & 1 ? (sx * 255 / 320) | 0 : 128 + ((sy * 127 / 200) | 0);
-    const ctx = { t: t * 3, k: [0, 0, 0, 0, 0, 0, 0, 0], w: 320, h: 200, src: card, wipe: (/** @type {number} */ id, /** @type {number} */ sx, /** @type {number} */ sy) => ramp(id, sx, sy) };
+    const box = PX.OPS[p.px[p.px.length-1][0]][0] === 'BOX2';
+    const b = new Uint8Array(PV.w * PV.h * 4), card = (/** @type {number} */ sx, /** @type {number} */ sy) => ((sx >> 5) + (sy >> 5)) & 1 ? (sx * 255 / vid.W) | 0 : 128 + ((sy * 127 / vid.H) | 0);
+    const ctx = { t: t * 3, k: knobs, speed: channel.speed, seed: channel.seed, w: vid.W, h: vid.H, src: card, wipe:ramp };
     for (let j = 0; j < PV.h; ++j) for (let i = 0; i < PV.w; ++i) {
-      const v = PX.run(p, ctx, i * 4, j * 4), o = (j * PV.w + i) * 4;
-      if (p.kind === 'WIPE') { const g = Math.max(0, Math.min(255, v)); b[o] = b[o + 1] = b[o + 2] = g; } else { const c = hue(v); b[o] = c[0]; b[o + 1] = c[1]; b[o + 2] = c[2]; }
+      const v = PX.run(p, ctx, Math.floor(i*vid.W/PV.w), Math.floor(j*vid.H/PV.h)), o = (j * PV.w + i) * 4;
+      if (p.kind === 'WIPE') { const g = Math.max(0, Math.min(255, v)); b[o] = b[o + 1] = b[o + 2] = g; }
+      else if (box) {
+        const colours = [hue(v), hue(v >>> 8), hue(v >>> 16), hue(v >>> 24)];
+        for (let k=0; k<3; ++k) b[o+k] = Math.round(colours.reduce((sum,c)=>sum+c[k],0)/4);
+      } else { const c = p.black && !(v & 255) ? [0,0,0] : hue(v); b[o] = c[0]; b[o + 1] = c[1]; b[o + 2] = c[2]; }
       b[o + 3] = 255;
     }
     pv.cv.put(b);
   }
   G.image(pv.cv.canvas, x, y, w, h);
 }
-// a ROM wipe's ramp for the preview: the chip's icon of it (64 x 40), read at the pixel
-/** @type {Map<number, Uint8Array | null>} */ const ramps = new Map();
+// Map screen coordinates to the same cached 64 x 40 ramp used by the chooser.
 function ramp(/** @type {number} */ id, /** @type {number} */ sx, /** @type {number} */ sy) {
-  if (!ramps.has(id)) { const X = window.S88Vse; ramps.set(id, X && X.ready() ? X.wipeIcon(id, 80, 50) : null); }
-  const r = ramps.get(id); return r ? r[Math.min(49, (sy / 4) | 0) * 80 + Math.min(79, (sx / 4) | 0)] : 0;
+  const vid=A.vid, r=vid.ramp(id);
+  if (!r) return 0;
+  const x=Math.floor(sx*vid.ICON_W/vid.W), y=Math.floor(sy*vid.ICON_H/vid.H);
+  return r[y*vid.ICON_W+x];
+}
+/** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w */
+function picturePanel(p, x, y, w) {
+  const wipe = A.designTool() === 'WIPE', ph = Math.round((w - 8) * 5 / 8) + 30;
+  const vid = A.vid, ch = vid.ui().sel, c = vid.chan(M.song, ch);
+  const linked = p && !p.error && !wipe && (p.kind === 'GEN' ? c.gen === 'USER' && c.prog === U.design.prog : c.fx === U.design.prog);
+  if (linked) {
+    if (!vid.ready() && vid.state !== 'NONE') vid.load();
+    if (vid.ready()) vid.pump(K.now());
+  }
+  const frame = linked && vid.canvas();
+  const title = wipe ? 'WIPE MAP' : frame ? 'OUTPUT   CH ' + (ch + 1) : p?.kind === 'FX' ? 'TEST CARD' : 'PREVIEW';
+  const pp = K.panel(x, y, w, ph, title, { icon: 'pMix' });
+  if (frame) G.image(frame, pp.x, pp.y, pp.w, pp.h - 4);
+  else if (p) preview(p, pp.x, pp.y, pp.w, pp.h - 4);
+  else G.fill(pp.x, pp.y, pp.w, pp.h - 4, 'black');
+  return { linked, ch, wipe, ph };
 }
 /** @param {MicroProg | null} p @param {number} x @param {number} y @param {number} w @param {number} h */
 function side2(p, x, y, w, h) {
-  const wipe = A.designTool() === 'WIPE', ph = Math.round((w - 8) * 5 / 8) + 30;
-  const pp = K.panel(x, y, w, ph, 'PREVIEW', { icon: 'pMix' });
-  if (p) preview(p, pp.x, pp.y, pp.w, pp.h - 4); else G.fill(pp.x, pp.y, pp.w, pp.h - 4, 'black');
+  const { linked, ch, wipe, ph } = picturePanel(p, x, y, w);
   let yy = y + ph + 10;
-  if (!wipe) yy += knobsPanel(p, x, yy, w, 8, 'K') + 10; // (the eight settings a channel playing it reads)
-  const cost = p ? p.cost || 0 : 0;
-  readPanel('dz.code', 'MICROCODE', 'mMEMORY', !p ? [] : p.error ? [p.error] : A.designListing(M.song), x, yy, w, y + h - yy, p && p.error ? 'rec' : 'ink', p ? 22 : 0, p ? lp => {
+  const used = new Set((p?.px || []).filter(q => q[0] === 1 && q[4] >= 8 && q[4] < 16).map(q => q[4] - 8));
+  if (linked && used.size) {
+    const list = A.vid.knobList(M.song, ch);
+    const rows = V.faceRows(p?.graph?.controls || {}, [...used]);
+    const groups = rows.filter(r => r.heading).length;
+    const headings = yy + 26 + used.size * 19 + groups * 14 <= y + h;
+    const hh = 26 + used.size * 19 + (headings ? groups * 14 : 0);
+    const panel = K.panel(x, yy, w, hh, 'CHANNEL ' + (ch + 1), { icon: 'pMix' });
+    let top = panel.y;
+    for (const { k: j, heading } of rows) {
+      if (heading && headings) { K.label('dz.pixel.group' + j, panel.x, top + 6, panel.w, heading, 'g4', 'small'); top += 14; }
+      const d = list[j], label = p.knobs?.[j] || 'K' + (j + 1);
+      K.button('dz.k' + j, panel.x, top, 22, 16, { cmd: 'design.knob', args: { k: j }, label: '', tip: 'Rename ' + label });
+      const r = { x: panel.x + 26, y: top, w: panel.w - 26, h: 16 };
+      if (d?.opts) K.pick('dz.pixel.' + j, r.x, r.y, r.w, r.h, C.bind('vid.knob', { ch, j }, { label, lw: 78, opts: d.opts }));
+      else V.pixelControl('dz.pixel.' + j, r, ch, j, label);
+      top += 19;
+    }
+    yy += hh + 10;
+  } else if (!wipe && !linked) yy += knobsPanel(p, x, yy, w, 8, 'K') + 10;
+  if (y + h - yy < 64) return;
+  const cost = p ? A.designCost(p) : 0;
+  readPanel('dz.code', 'MICROCODE', 'mMEMORY', p, x, yy, w, y + h - yy, p && p.error ? 'rec' : 'ink', p ? 22 : 0, p ? lp => {
     K.label('dz.cost', lp.x, lp.y + 6, lp.w, p.error ? 'ERROR' : cost + ' / 8 CYCLES  ·  ' + (p.px || []).length + ' STEPS', p.error ? 'rec' : 'ink', 'small');
     K.meter(lp.x, lp.y + 14, lp.w, 4, Math.min(1, cost / 8), { bg: 'g8', pad: 0 }); } : undefined);
 }
@@ -571,9 +1582,9 @@ function side3(p, x, y, w, h) {
   yy += knobsPanel(p, x, yy, w, 4, 'K') + 10;
   // the patch as it is written in SPL (spec 55: a `mangle` block of formulas, S88Mangle.text), scrolled; EDIT opens it
   const script = p && p.graph ? asWritten(p, w - 16) : [], n = p ? (p.nm || []).length : 0, rest = y + h - yy;
-  const sh = script.length ? Math.min(Math.round(rest * 0.62), 56 + script.length * 10) : 0;
-  if (sh) { readPanel('dz.spl', 'SPL', 'shText', script, x, yy, w, sh, 'ink', 22, r => K.button('dz.edit', r.x, r.y, 60, 18, { cmd: 'design.view', args: { value: 2 }, label: 'EDIT', icon: null })); yy += sh + 10; }
-  readPanel('dz.code', 'MICROCODE', 'mMEMORY', !p ? [] : p.error ? [p.error] : A.designListing(M.song), x, yy, w, y + h - yy, p && p.error ? 'rec' : 'ink', p ? 22 : 0, p ? lp => {
+  const sh = script.length ? Math.max(0, Math.min(rest - 124, Math.round(rest * 0.62), 56 + script.length * 10)) : 0;
+  if (sh) { readPanel('dz.spl', 'SPL', 'studyCode', script, x, yy, w, sh, 'ink', 22, r => K.button('dz.edit', r.x, r.y, 60, 18, { cmd: 'design.view', args: { value: 2 }, label: 'EDIT', icon: null })); yy += sh + 10; }
+  readPanel('dz.code', 'MICROCODE', 'mMEMORY', p, x, yy, w, y + h - yy, p && p.error ? 'rec' : 'ink', p ? 22 : 0, p ? lp => {
     K.label('dz.cost', lp.x, lp.y + 6, lp.w, p.error ? 'ERROR' : n + ' / ' + window.S88Note.MAX + ' STEPS', p.error ? 'rec' : 'ink', 'small');
     K.meter(lp.x, lp.y + 14, lp.w, 4, Math.min(1, n / window.S88Note.MAX), { bg: 'g8', pad: 0 }); } : undefined);
 }
@@ -602,13 +1613,21 @@ function side4(p, x, y, w, h) {
   const ph = 100, pp = K.panel(x, y, w, ph, 'WAVE', { icon: 'pSound' });
   if (p) wave(p, pp.x, pp.y, pp.w, pp.h - 4); else G.fill(pp.x, pp.y, pp.w, pp.h - 4, 'black');
   let yy = y + ph + 10;
-  const kp = K.panel(x, yy, w, 5 * 20 + 24, 'KNOBS', { icon: 'pSound' });
-  const knobs = (p && p.knobs) || ['SHAPE', 'K2', 'K3', 'K4'];
-  for (let k = 0; k < 4; ++k) K.button('dz.k' + k, kp.x + (k % 2) * (kp.w / 2), kp.y + Math.floor(k / 2) * 20, kp.w / 2 - 2, 18, { cmd: 'design.knob', args: { k }, label: (k + 1) + ' ' + (knobs[k] || 'K' + (k + 1)), icon: null });
-  for (let k = 1; k < 4; ++k) K.slider('dz.s' + k, kp.x, kp.y + 40 + (k - 1) * 20, kp.w, 16, C.bind('design.setting', { k }, { label: knobs[k] || 'K' + (k + 1), lw: 54, vw: 30, min: 0, max: 100, step: 1, typed: true }));
-  yy += 5 * 20 + 34;
+  const kLive = p ? [U.op, 0, 1, 2, 3].find(k => A.liveDesignOf(k) === p && A.patch()?.ops[k]?.live) : undefined;
+  const rows = kLive == null ? [] : V.faceRows(p?.graph?.controls || {}, [0, ...V.voiceKnobs(kLive)]);
+  const controlsH = kLive == null ? 124 : 32 + 22 * rows.length + 14 * rows.filter(r => r.heading).length;
+  if (kLive != null) {
+    const panel = K.panel(x, yy, w, controlsH, 'LIVE   OPERATOR ' + 'ABCD'[kLive], { icon: 'pSound' });
+    V.voiceFace('dz.voice', kLive, panel.x, panel.y, panel.w, G.TRACK[U.track % 8], false);
+  } else {
+    const kp = K.panel(x, yy, w, 5 * 20 + 24, 'KNOBS', { icon: 'pSound' });
+    const knobs = (p && p.knobs) || ['SHAPE', 'K2', 'K3', 'K4'];
+    for (let k = 0; k < 4; ++k) K.button('dz.k' + k, kp.x + (k % 2) * (kp.w / 2), kp.y + Math.floor(k / 2) * 20, kp.w / 2 - 2, 18, { cmd: 'design.knob', args: { k }, label: (k + 1) + ' ' + (knobs[k] || 'K' + (k + 1)), icon: null });
+    for (let k = 1; k < 4; ++k) K.slider('dz.s' + k, kp.x, kp.y + 40 + (k - 1) * 20, kp.w, 16, C.bind('design.setting', { k }, { label: knobs[k] || 'K' + (k + 1), lw: 54, vw: 30, min: 0, max: 100, step: 1, typed: true }));
+  }
+  yy += controlsH + 10;
   const n = p && p.wave ? p.wave.code.length : 0;
-  readPanel('dz.code', 'MICROCODE', 'mMEMORY', !p ? [] : p.error ? [p.error] : A.designListing(M.song), x, yy, w, y + h - yy, p && p.error ? 'rec' : 'ink', p ? 14 : 0, p ? lp => {
+  readPanel('dz.code', 'MICROCODE', 'mMEMORY', p, x, yy, w, y + h - yy, p && p.error ? 'rec' : 'ink', p ? 14 : 0, p ? lp => {
     K.label('dz.cost', lp.x, lp.y + 6, lp.w, p.error ? 'ERROR' : n + ' STEPS  ·  ' + (p.graph && MC.readsShape(p.graph) ? '16 FRAMES' : '1 FRAME'), p.error ? 'rec' : 'ink', 'small'); } : undefined);
 }
 })();

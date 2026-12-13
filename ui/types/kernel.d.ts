@@ -18,7 +18,9 @@ interface Note {
 interface Mangle { type: string; on?: number; p?: Record<string, any>; prog?: number }
 interface Lane { dst: string; vals: number[]; play?: string; on?: number; shape?: string; intensity?: number }
 interface SubVar { rep: number; notes: Note[] }
-interface Sub { s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
+type PanelValue = number | number[] | string;
+interface SubPanel { input?: number[]; src: string; controls: { key: string; value: PanelValue }[] }
+interface Sub { panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
 interface Pattern { name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[] }
 interface Sound { name: string; patch?: any; kit?: any[] | null }
 interface Track {
@@ -29,7 +31,7 @@ interface Track {
   lang?: string; wordsFrom?: number; eq?: any; out?: number; sendPre?: number[]; phase?: number; vid?: number; clips?: any[];
 }
 interface Scene { id: string; name?: string; pats: number[]; padMute?: number[]; color?: string; lanes?: Lane[]; prog?: string }
-interface Section { scene: string; bars: number; repeat?: number; pc?: number[] }
+interface Section { transition?: { mode: string; title?: string; source?: string; steps?: {op:string; parts:number}[]; seed: number; length: string; mix: number } | null; scene: string; bars: number; repeat?: number; pc?: number[] }
 interface Chord { deg?: string; root?: string; q: string; inv?: number; bass?: string; beats: number; tr?: number }
 interface Prog { id: string; name?: string; chords: Chord[]; home?: Chord | null }
 interface Group { name?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; [k: string]: any }
@@ -101,7 +103,7 @@ interface DispatchOpts { label?: string; history?: boolean; source?: 'user' | 'e
 /** ui/os/doc/store.js: window.S88Doc */
 interface S88DocApi {
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
-  listeners: ((why: string) => void)[];
+  listeners: ((why: string, applied: Op[], recorded: Op[]) => void)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
   load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean }): boolean;
   ensure(): void;
@@ -149,6 +151,8 @@ interface S88EditsApi {
   // patterns
   pattern3(q: any): Pattern;
   newPattern(name: string, len: number): Pattern;
+  PATTERNS_MAX: number;
+  nextPatternName(tr:Track): string;
   addPattern(s: Song, t: number, name: string, len: number): Op[];
   duplicatePattern(s: Song, t: number, p: number): Op[];
   deletePattern(s: Song, t: number, p: number): Op[];
@@ -165,14 +169,17 @@ interface S88EditsApi {
   // scenes and sections
   sceneOf(s: Song, k: number): Scene | undefined;
   sceneIndex(s: Song, id: string): number;
+  sceneSections(s:Song,k:number):number[];
   isGhost(s: Song, k: number): boolean;
-  captureScene(s: Song, o?: { at?: number; bars?: number; color?: string }): Op[];
+  captureScene(s: Song, o?: { editing?: { t:number; p:number }; at?: number; bars?: number; color?: string }): Op[];
   deleteScene(s: Song, k: number): Op[];
   sceneNow(s: Song, k: number): Op[];
   addSection(s: Song, at: number, scene: string, bars: number): Op[];
   removeSection(s: Song, k: number): Op[];
   moveSection(s: Song, k: number, to: number): Op[];
   sectionBars(s: Song, k: number, bars: number): Op[];
+  copySection(s: Song, k: number): Op[];
+  copyCell(s: Song, k: number, t: number): Op[];
   ghostSection(s: Song, k: number): Op[];
   unlinkSection(s: Song, k: number): Op[];
   setCell(s: Song, k: number, t: number, p: number, alone?: boolean): Op[];
@@ -189,9 +196,13 @@ interface S88EditsApi {
   // SUBs (k a SUB, v a variant)
   SUB_MAX: number; VAR_MAX: number; REP_MAX: number;
   subsOverlap(a: SubRect, b: SubRect): boolean;
+  noteStart(n: { s: number, o?: number }): number;
   subInside(u: SubRect, n: Note): boolean;
   subFits(q: Pattern, r: SubRect, skip?: number): boolean;
+  variantPosition(u: Sub, pass: number): {index:number;repeat:number;count:number};
   variantAt(u: Sub, pass: number): number;
+  makeCycle(q: Pattern, passes: { rep: number; notes: Note[] }[], target?: number): Sub | string;
+  expandCycle(q: Pattern, k: number, rect: SubRect): Sub;
   variantNotes(q: Pattern, k: number, v: number): Note[];
   addSub(s: Song, t: number, p: number, r: SubRect): Op[];
   showVariant(s: Song, t: number, p: number, k: number, v: number): Op[];

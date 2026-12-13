@@ -1,7 +1,6 @@
-spl 2
-# A MOVING TITLE (MOTION): a bar wipes on, the words slide in over it and settle, a marker rides a drawn path round
-# them, turning to follow. Two bars, looped, on video channel 1. From an empty machine:
-#   node tools/spl.js ui/spl/pictures/title.spl
+# @title Moving title
+# @icon pVid
+# @about Watch the marker turn at each corner. Move a point in motion.path and preview the new route.
 
 # the picked shape keyed at T (in sixteenths) with tween E (0 LINEAR, 2 EASE OUT, 3 BOTH) into the next key
 def key(t, x, y, s, r, e)

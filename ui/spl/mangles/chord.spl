@@ -1,4 +1,3 @@
-spl 2
 # CHORD: the machine's own, written in SPL; the machine plays this. A note becomes a chord built on it in the song's
 # scale: `copies` tones, the block run once for each (`copy` 0 the note itself, then up). A kind's tones are rows of
 # digits, one digit a kind: digit(row, KIND) is the kind's. KIND: 0 TRIAD, 1 SEVENTH, 2 SUS, 3 OPEN, 4 OCTAVE,

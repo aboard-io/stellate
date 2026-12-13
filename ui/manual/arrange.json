@@ -1,19 +1,26 @@
 {
   "key": "arrange",
   "title": "ARRANGE",
-  "lead": "Arrange the song as a chain of scenes, or play it live in the PERFORM view.",
+  "lead": "Turn one loop into a piece. Let a part disappear for four bars, then bring it back.",
   "about": [
-    "A scene is a snapshot of what every track plays: one pattern a track (or a rest), and which drum pads sit out. The song is a row of sections, each a scene played for some bars.",
-    "A scene can come back later in the song. Its first section is drawn solid; the later ones are ghosts, drawn as outlines. A ghost is the same scene: change one and every ghost changes with it. UNLINK makes a ghost a scene of its own.",
+    "Write a pattern in NOTES. It holds one track's notes. In ARRANGE, read down a column to see a scene. Each track plays one pattern or rests. Read across a row to follow one instrument through the song.",
+    "Try one change. In a new song, choose EDIT NOTES below the first section. Draw two notes and press Play. Go back to ARRANGE and choose COPY SCENE (COPY on the small display). Both sections use the same notes. Choose COPY NOTES for section 2 and move the last note. Listen for the change as the second section begins.",
+    "A section puts a scene in the song for a number of bars. A short pattern loops to fill those bars. The same scene can return anywhere. An outline means you have heard this scene before.",
     "ARRANGE has two views, chosen at the top right. ARRANGE shows the song along the bars. PERFORM shows each track as a row of bars you move by hand while the song plays, and records those moves if you ask it to.",
     "In both views the panel on the right holds RECORD, how a move plays and how smooth it is, the master's levels and the TRANSITION pads. It stays there whichever view you choose."
   ],
   "areas": [
     {
+      "name": "PICTURE",
+      "where": "Under the instruments in a song with video",
+      "text": "Each stripe follows a picture channel. A sloping line marks a wipe. Click the stripe where you want to see the picture. Timeline opens on the same bars with the instruments above the channels. Click ARRANGE at the left of the scene names to return.",
+      "cmds": ["arrange.picture"]
+    },
+    {
       "name": "THE HEADER",
       "where": "the top of the page",
-      "text": "+ SECTION adds a new scene of what the tracks play now, after the chosen section. Beside it: duplicate as a ghost, UNLINK, remove, and the chosen section's length in bars, to type. Then zoom out and in, FOLLOW (the page scrolls with the playhead) and the track buttons. In PERFORM: TONE, MIX, EQ or ALL picks the bars each row shows.",
-      "cmds": ["arrange.view", "section.add", "section.ghost", "section.unlink", "section.remove", "arrange.zoom", "arrange.follow", "perform.set"]
+      "text": "NEW SCENE puts the current patterns after the selected section for four bars. Muted tracks rest. REPEAT uses the same scene again. COPY SCENE makes a new scene with the same patterns. Amber lines mark sections that share a scene. UNLINK gives any one of them its own pattern choices. Notes stay shared until you choose COPY NOTES. Set the length in bars or drag the right edge.",
+      "cmds": ["arrange.view", "section.add", "section.ghost", "section.copy", "section.unlink", "section.remove", "arrange.zoom", "arrange.follow", "perform.set"]
     },
     {
       "name": "BAR",
@@ -30,7 +37,7 @@
     {
       "name": "TRANSITIONS",
       "where": "the row under the scenes, over the chords (ARRANGE view)",
-      "text": "The transition track. Click a section's place in the row to pick how the song goes into the next: STUTTER, SLOWDOWN, BUILD, FILTER DROP and the rest, and how many of its last bars it takes; it then runs by itself as the song plays. NONE takes it away. The TRANSITIONS button suggests one into every chorus, bridge, solo and the end",
+      "text": "Click the row under a section and choose BREATH. Open that cell again and choose EDIT SPL. Change PICKUP to REST, then alternate SONG and DRAFT. Hear how the extra beat of silence changes the next entrance. RUN keeps the edit. Undo puts the pickup back. NONE removes a move. The TRANSITIONS button suggests moves for sections that have none.",
       "cmds": ["section.transition", "section.txLen", "section.autoTx"]
     },
     {
@@ -42,8 +49,8 @@
     {
       "name": "THE TRACKS",
       "where": "the rows filling the page",
-      "text": "One row a track: on the left its name, MUTE, SOLO and FOLLOW; along the bars, the pattern it plays in each section. Click a cell to choose that pattern, a rest, NEW NOTES, the sound the track switches to there, or (on a drum track) a pad to drop. Option-click changes that section alone. Cmd and the wheel zoom.",
-      "cmds": ["menu.cell", "cell.set", "cell.newNotes", "cell.pad", "section.pc"]
+      "text": "Point at a cell. Amber lines show where the same notes return. Choose EDIT NOTES to change them everywhere or COPY NOTES to give this section its own version. NEW NOTES starts empty. REST leaves a space. Check the count beside each choice. To switch patterns in one section of a repeated scene, Option-click the cell or turn on ALONE on the small display.",
+      "cmds": ["menu.cell", "cell.set", "cell.newNotes", "cell.editNotes", "cell.copyNotes", "cell.pad", "section.pc"]
     },
     {
       "name": "THE PERFORM ROWS",
@@ -60,22 +67,26 @@
     {
       "name": "TRANSITION",
       "where": "the panel on the right, below the moves",
-      "text": "Sixteen pads that turn a scene's last bars into a transition. Press one: it waits, then plays over the scene's last LEN bars, and the next scene starts clean. Less than LEN left: it starts at once. HOLD plays a pad now, while held. ON is the master or one track, MIX how much. Point at a pad for what it does.",
+      "text": "Set LEN to one bar and press BREATH. Listen for two beats of music, a gap, then a pickup into the next scene. Try BRAKE for a tape stop and a beat of silence. LATCH waits for the last bars. HOLD repeats the move while you press. ON picks the whole mix or one track. MIX blends it with the original.",
       "cmds": ["remix.pad", "remix.len", "remix.hold", "remix.target", "remix.mix", "remix.slice", "remix.edit", "remix.amount", "remix.seed", "remix.dice"]
     }
   ],
   "howto": [
     {
-      "title": "Build a song from scenes",
-      "steps": ["Get the tracks playing the patterns you want.", "Click + SECTION: a new scene of what plays now, four bars long.", "Drag its right edge to the length you want.", "Repeat for the next part of the song."]
+      "title": "Make a middle and bring the opening back",
+      "steps": ["Start with two tracks you like together. Choose NEW SCENE in ARRANGE.", "Choose COPY SCENE. In the copy, click a filled cell and choose REST. Leave the other track playing.", "Click ADD beside SCENES and pick the opening scene by name. This puts it at the end.", "Play from the opening. When the missing part returns, does it feel early or late? Drag the middle section's right edge and listen again."]
     },
     {
-      "title": "Repeat a chorus",
-      "steps": ["Click the chorus section to choose it.", "Click the duplicate button in the header: a ghost follows it.", "Drag the ghost to where the chorus comes back.", "To make it differ, choose it and click UNLINK."]
+      "title": "Save a part for the return",
+      "steps": ["Select a section with two tracks playing. Choose REPEAT.", "Select the first of the pair. The amber lines show where the scene plays.", "Choose UNLINK. Set one track to REST in the first section. Play from there and listen for its entrance in the second.", "Undo twice. The sections share their pattern choices again."]
     },
     {
-      "title": "Change what a track plays in one section",
-      "steps": ["Click the cell under the section, in the track's row.", "Choose a pattern, REST or NEW NOTES.", "Option-click instead to change this section alone, not its ghosts."]
+      "title": "Give the return a different ending",
+      "steps": ["Click a melody in the last section. Choose COPY NOTES.", "In NOTES, move just the last note. The opening keeps its original ending.", "Go back to ARRANGE and play from the opening. Which ending feels more settled?"]
+    },
+    {
+      "title": "Borrow a melody from another scene",
+      "steps": ["Read the pattern name in the melody's row.", "Click the destination cell in the same row. Choose that name to share the melody.", "For a variation, click the cell again and choose COPY NOTES. Edit the new pattern in NOTES."]
     },
     {
       "title": "Drop the kick for a breakdown",

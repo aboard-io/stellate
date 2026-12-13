@@ -1,4 +1,3 @@
-spl 2
 # WEST: the other school. No filter to carve a bright wave down: a plain sine made complex (a second sine pushing its
 # phase), folded for its harmonics, and struck through a low-pass gate, which opens and closes tone and level together.
 # Two function generators fire with the note: a short one strikes the gate, a longer one lets the fold fall away. A
@@ -8,7 +7,8 @@ use "racks"
 
 track.select t=2
 let r = rack("WEST")
-let pan = panel(r, ["SHAPE", "K2", "K3", "K4"], [50, 50, 50])
+let pan = panel(r, ["SHAPE"], [])
+design.control k=0 label="FM depth" unit="%" tip="Hold a note and turn up the modulation. Listen for new pitches around it."
 let osc = complex(r, "COMPLEX")
 let fold = folder(r, "FOLDER")
 let gate = lpg(r, "LPG")

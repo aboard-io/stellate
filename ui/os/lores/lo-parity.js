@@ -16,14 +16,16 @@ LO.FRAME = ['transport.play', 'transport.loop', 'transport.stop', 'transport.rec
 const LATER_PAGES = { design: "DESIGN, the patch editor: HI-RES's for now (LO-RES's own is with LO-RES, at the roadmap's end)" };
 LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own: LO.EXCLUDE[id] = 'why')
   'console.open': "HI-RES's ` key; LO-RES opens THE CONSOLE as a card of MORE (lo.card)",
-  'spl.*': "SCRIPT on DESIGN, SPL's editor: HI-RES's for now, as DESIGN is",
+  'spl.example': 'Open examples/first from the EXAMPLES folder in SCRIPT',
+  ...Object.fromEntries(['panel', 'action', 'control', 'compare', 'recall', 'tool', 'tools', 'update'].map(k => ['spl.' + k, 'Note tool previews and selection controls use the large piano roll'])),
   'track.eq': "a script's (SPL): an EQ band to a tenth, the corners and the mid's width that no knob has; the strip's knobs are PERFORM's EQ LOW ... on both",
   'design.*': "DESIGN, the patch editor: HI-RES's for now (with LO-RES, at the roadmap's end)",
   'go.design': "DESIGN: HI-RES's for now (with LO-RES, at the roadmap's end)",
+  'vid.scrub': "The bar ruler belongs to the large timeline. The small display plays individual cues.",
+  'vid.showMusic': "The small display edits cues as a list. MUSIC overlays track rows on the large timeline.",
   'vid.prog': "a USER source's design: LO-RES picks it on the source page once the song has one, made on HI-RES's DESIGN (with DESIGN on LO-RES, at the roadmap's end)",
   'vid.fx': "a channel's effect design: LO-RES picks it on the source page once the song has one, made on HI-RES's DESIGN",
   'vid.wprog': "a channel's own wipe design: LO-RES picks it on the source page once the song has one, made on HI-RES's DESIGN",
-  'insert.prog': "a USER insert's design: HI-RES's for now (with DESIGN on LO-RES, at the roadmap's end)",
   'tutorial.start': "the tutorials run in HI-RES: their steps are its controls (LO-RES's HELP says so)",
   'tutorial.stop': "the tutorials run in HI-RES: their steps are its controls (LO-RES's HELP says so)",
   'tutorial.skip': "the tutorials run in HI-RES: their steps are its controls (LO-RES's HELP says so)",
@@ -37,6 +39,7 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'go.*': "HI-RES's page tabs: LO-RES's tabs and MORE's cards open the same pages (lo.tab, lo.card)",
   'pop.open': "SOUND's HI-RES pop-overs: LO-RES shows the choices as lists",
   'pop.close': "SOUND's HI-RES pop-overs: LO-RES shows the choices as lists",
+  'arrange.picture': 'The small display opens the video cues from VID. The combined timeline needs the large display.',
   'arrange.view': 'PLAY and ARRANGE are the two views, as two tabs',
   'arrange.zoom': "the HI-RES timeline's zoom: LO-RES lists the sections a row each",
   'arrange.scroll': "the HI-RES timeline's scroll: LO-RES's list scrolls under a finger",
@@ -123,6 +126,7 @@ LO.PATHS = Object.assign(LO.PATHS || {}, {
   'mod.src': [['mod.add', {}]], 'mod.dst': [['mod.add', {}]], 'mod.group': [['mod.add', {}]], 'mod.amt': [['mod.add', {}]], 'mod.remove': [['mod.add', {}]],
   'mix.slot': [['insert.add', {}]], 'insert.bypass': [['insert.add', {}]], 'insert.copy': [['insert.add', {}]], 'insert.move': [['insert.add', {}], ['insert.add', {}]], 'insert.type': [['insert.add', {}]],
   'fx.div': [['lo.fx', { k: 0 }], ['fx.type', { k: 0, value: 5 }], ['fx.sync', { k: 0 }]], 'table.moveFrame': [['op.kind', { type: 'TABLE' }], ['table.new', {}], ['table.addFrame', {}], ['table.frame', { f: 0 }]],
+  'insert.prog': [['studio.put', { card: 0, tool: 0 }]],
   'insert.mix': [['insert.add', {}]], 'insert.mode': [['insert.remove', {}], ['insert.add', { type: 'MULTIMODE' }]],
   // the vintage sample path (section 62): a SAMPLE operator first; FIR ECHO's taps
   'insert.fir': [['insert.remove', {}], ['insert.add', { type: 'FIR ECHO' }]], 'sample.era': [['op.kind', { type: 'SAMPLE' }]], 'sample.interp': [['op.kind', { type: 'SAMPLE' }]],
@@ -144,7 +148,7 @@ LO.PATHS = Object.assign(LO.PATHS || {}, {
   'op.chorus': [['op.kind', { type: 'FM' }, PITCHED]], 'sound.gm': [['lo.view', { page: 'sound', v: 'main' }, PITCHED]],
   // (57.8) ADD on RESYNTH with a sample (which it analyses as it is given), then its partials kept
   // (all on operator A, so the operator shown is the one made ADD on RESYNTH; a sung sample, which it analyses as given)
-  'op.resynth': RESYNTH, 'op.rsPartial': RESYNTH.concat([['op.sample', { k: 0, group: 'CHOIR AAH' }, PITCHED]]),
+  'op.resynth': RESYNTH, 'op.rsPartial': [...RESYNTH, ['op.sample', { k: 0, group: 'CHOIR AAH' }, PITCHED]],
   'lane.dst': [['lane.add', {}]], 'lane.on': [['lane.add', {}]], 'lane.play': [['lane.add', {}]], 'lane.remove': [['lane.add', {}]],
   'words.pron': [['words.edit', {}]], 'words.unpron': [['words.edit', {}], ['words.pron', {}]], 'note.lead': [['words.edit', {}]], 'note.word': [['words.edit', {}]], 'words.pick': [['words.edit', {}]], // (VOICE WORDS: a note picked, then its word)
 });
