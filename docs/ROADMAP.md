@@ -145,6 +145,7 @@
 - [x] Show Paint, Motion and 3D thumbnails when choosing a scene to preview or place. Check scrolling through 91 pictures, edits and undo.
 - [x] Group Paint, Motion and 3D under Scenes and distinguish creating a scene from returning to an editor. Use layer names in Motion on both displays.
 - [x] Compare a scene alone and in the sequence before placement on desktop and touch. Verify the proposed title, wipe replacement and backdrop against 18 frames after placement at 25 and 30 fps.
+- [x] Start a picture from the empty Sequence inspector or try a saved scene at the ruler. Keep all scenes reachable and use the same layer and view names in tips and menus.
 - [ ] Review each screen at playing size. Make the score and picture easy to read, keep controls consistent and remove ambiguous labels. Check both displays, keyboard, pointer and touch.
 - [x] Show voice envelopes and separate insert input, insert output and track levels in Design. Check [pass-through, zero gain, bypass and silence](../tests/insert-levels.test.mjs) and [stale readings](../tests/ui/audition.js).
 

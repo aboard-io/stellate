@@ -3,9 +3,9 @@
   "title": "VID",
   "lead": "Play a picture like a pattern. A scene holds the picture. Each time it appears in the sequence, you get a clip. Put clips side by side to cut between them, or on different layers to see them together.",
   "about": [
-    "In Sequence, choose layer 1 and click the first bar. Open Scene at Bar 1 and choose New Paint. Draw a mark on the left of the canvas. Choose Try in Sequence. Watch it alone, then choose In Mix. Place Scene starts the clip.",
+    "In Sequence, choose layer 1 and click the first bar. Choose New Paint. If you already have scenes, open Scene at Bar 1 to find New Paint. Draw a mark on the left of the canvas. Choose Try in Sequence. Watch it alone, then choose In Mix. Place Scene starts the clip.",
     "To keep working, open SCENES and look under RESUME EDITING. PAINT, MOTION and 3D take you back to the editor. Stop playback and look under PREVIEW A SCENE. A painting shows its first frame. Motion and 3D show a pose a quarter of the way through. Pick a picture to watch it move.",
-    "Place it again at bar 3. Select that clip and choose MANGLE, then MIRROR and APPLY. Drag across bar 3 on the ruler. Does the jump feel like an answer to the first picture? Change CUT to DISSOLVE and watch the two overlap.",
+    "Click bar 3 on the ruler. Pick the painting beneath Try a Scene, then choose Place Scene. If you have more than six pictures, All Scenes shows the rest. Select that clip and choose MANGLE, then MIRROR and APPLY. Drag across bar 3 on the ruler. Does the jump feel like an answer to the first picture? Change CUT to DISSOLVE and watch the two overlap.",
     "On touch, choose a layer and tap a bar. Tap + for Paint, Motion or 3D. Draw a mark or add a shape, then tap Try Clip. Place Scene starts a clip there. Tap LEN to type its length in bars, or drag to move the cut. OPEN means it plays on. Use the three dots for clip details."
   ],
   "areas": [

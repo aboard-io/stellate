@@ -229,6 +229,7 @@ interface VidApi {
   randomOps(s: Song, i: number, r: () => number): Op[];
   inUse(s: Song | null | undefined): boolean;
   VIEWS: string[];
+  viewLabel(key:string):string;
   ui(): VidUi;
   clipFromRGBA(name: string, frames: ArrayLike<number>[]): VidClip;
   clipFrames(clip: VidClip | null | undefined): Uint8Array[] | null;
@@ -327,7 +328,7 @@ interface VidApi {
   placement(s:Song,ch:number,bar:number):{edge?:VidCue;until?:number;opening:boolean;room:boolean;blocked:boolean;label:string};
   previewPlacement(s:Song,scene:VidPreviewScene):Song|null;
   startPreview(scene?:VidPreviewScene,trial?:VidTrial,mix?:boolean):void;
-  previewScenes(s:Song):{cmd:string;args:CommandArgs;label:string;hint?:string;icon:string}[];
+  previewScenes(s:Song,limit?:number):{cmd:string;args:CommandArgs;label:string;hint?:string;icon:string}[];
   stopPreview():void;
   syncPreview():void;
   layerBlock(s:Song,i:number):{label:string;short:string;cmd:string;action:string;tip:string}|null;

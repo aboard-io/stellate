@@ -127,6 +127,41 @@ module.exports = (H, assert) => {
       Object.assign(A.paint.ui(),paint); Object.assign(ma.ui(),motion); H.frames(1);
     }
   };
+  T['timeline: start a scene on the ruler and try saved pictures beyond the first six'] = async () => {
+    const start=V.clone(M.song), ui={...vid.ui()}, A=window.S88App, paint={...A.paint.ui()};
+    try {
+      vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
+      await C.exec('song.init',{}, {confirmed:true}); H.page('vid'); await vid.load(); await H.tick(2);
+      const sequence=()=>{
+        C.exec('vid.view',{value:vid.VIEWS.indexOf('TIMELINE')});
+        C.exec('vid.sel',{ch:1}); C.exec('vid.scrub',{step:48}); vid.ui().cue=-1; H.frames(2);
+      };
+      sequence();
+      for(const [key,label] of Object.entries({TIMELINE:'SEQUENCE',CHANNELS:'MIX',SOLID:'3D',SOURCE:'GENERATOR SETTINGS',BLOCKS:'BROADCAST PLAYLIST'}))
+        assert.strictEqual(C.tipOf('vid.view',{value:vid.VIEWS.indexOf(key)}),'Show '+label);
+      H.clickId('vid.tl.new0'); H.frames(2);
+      assert.strictEqual(vid.VIEWS[vid.ui().view],'PAINT');
+      C.exec('paint.stroke',{tool:'SOLIDBOX',fg:2,pts:[[10,10],[42,80]]});
+      const slot=A.paint.ui().slot;
+      for(let i=0;i<7;i++) C.exec('vid.capture',{ch:1,name:'STILL '+i});
+      sequence();
+      const before=V.clone(M.song), n=window.S88Doc.history.length;
+      assert.deepStrictEqual(vid.previewScenes(M.song,7),vid.previewScenes(M.song).slice(0,7));
+      H.clickId('vid.tl.try0'); H.frames(2);
+      assert.deepStrictEqual(vid.loopPreview().scene,{slot,target:{ch:1,bar:3}});
+      H.clickId('vid.try.close'); H.frames(2);
+      H.clickId('vid.tl.all'); H.frames(1);
+      const menu=H.K.menu, last=menu.opts.findIndex(o=>o.args?.generator===6);
+      assert(last>=6); H.K.menu=null; menu.set(last); H.frames(2);
+      assert.deepStrictEqual(vid.loopPreview().scene,{generator:6,target:{ch:1,bar:3}});
+      assert.deepStrictEqual(M.song,before); assert.strictEqual(window.S88Doc.history.length,n);
+      H.clickId('vid.try.place'); H.frames(2);
+      assert(vid.cues(M.song).some(q=>q.ch===1 && q.bar===3 && q.generator===6));
+      V.undo(); H.frames(2); assert.deepStrictEqual(M.song,before);
+    } finally {
+      vid.stopPreview(); V.setSong(start); H.U.vid=ui; Object.assign(A.paint.ui(),paint); H.frames(1);
+    }
+  };
   T['timeline: try the current artwork at the proposed cut before placing it'] = async () => {
     const start=V.clone(M.song), ui={...vid.ui()}, A=window.S88App, paint={...A.paint.ui()}, motion={...A.motion.ui()};
     try {

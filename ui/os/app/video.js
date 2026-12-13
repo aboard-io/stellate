@@ -83,9 +83,9 @@ vid.chan = (s, i) => Object.assign({}, vid.defChannel(i), (vid.of(s).channels ||
 // their levels even while a channel is excluded from the mix.
 vid.layerBlock = (s,i) => {
   const channels=vid.of(s).channels, c=channels?.[i];
-  if (c?.mute) return {label:'MUTED', short:'MUTED', cmd:'vid.mute', action:'UNMUTE', tip:'Unmute this channel with the crossed eye'};
+  if (c?.mute) return {label:'MUTED', short:'MUTED', cmd:'vid.mute', action:'UNMUTE', tip:'Click the crossed eye to show this layer'};
   if (!c?.solo && channels?.some(other=>other?.solo))
-    return {label:'HIDDEN BY SOLO', short:'HIDDEN', cmd:'vid.solo', action:'JOIN SOLO', tip:'Add this channel to the soloed picture'};
+    return {label:'HIDDEN BY SOLO', short:'HIDDEN', cmd:'vid.solo', action:'JOIN SOLO', tip:'Include this layer in the solo'};
   return null;
 };
 vid.get = (s, i, key) => { const c = vid.chan(s, i); return key.startsWith('env.') ? Object.assign(/** @type {Record<string, number>} */ ({ on: 0, a: 2, d: 6, s: 200, r: 12 }), c.env)[key.slice(4)] : c[key]; };
@@ -442,6 +442,10 @@ vid.inUse = s => !!(s && (s.video || s.tracks.some(t => ((t.vid || 0) | 0) > 0))
 const VID_SHAPE = { sel: 0, view: 11, fam: 0, page: 0, cue: 0, full: 0, box: 0, boxPg: -1, clip: 0, lib: 0, libN: 0, libKind: 0, artCat: 0, art: 0, artSize: 1, photoCat: 0, photo: 0 }; // (libKind on: os/app/art.js, 43.37)
 St.SHAPE.vid = VID_SHAPE;
 // (by number, as the songs and the tests keep them: SETUP was MASTER, BLOCKS was CABLE; SOURCE is the channel's page)
+const viewLabels=/** @type {Record<string,string>} */ ({
+  CHANNELS:'MIX',TIMELINE:'SEQUENCE',SOLID:'3D',BLOCKS:'BROADCAST PLAYLIST',SOURCE:'GENERATOR SETTINGS'
+});
+vid.viewLabel=key=>viewLabels[key] || key;
 vid.VIEWS = ['CHANNELS', 'SETUP', 'CLIPS', 'CUES', 'WIPES', 'BLOCKS', 'SOURCE', 'LIBRARY', 'PAINT', 'MOTION', 'SOLID', 'TIMELINE']; // (TIMELINE, 2026-12-12: the cues drawn across the song's bars) // (PAINT: 43.18, os/app/paint.js)
 vid.ui = () => U.vid || (U.vid = Object.assign({}, VID_SHAPE)); // (the shape the store declares, every field)
 // ======================================================================= clips (43.8): quantised, run-length coded
