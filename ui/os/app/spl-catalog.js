@@ -474,6 +474,7 @@ window.S88App.splFiles = {
     "shutters",
     "solid",
     "sundown",
+    "surf",
     "title",
     "tunnel",
     "tv-ident",
@@ -1412,6 +1413,11 @@ window.S88App.splMetadata = {
     "title": "Sundown",
     "icon": "quarterTurn",
     "about": "Set the sun behind a title. Switch on the reflection and raise the swell to break up its edge."
+  },
+  "pictures/surf": {
+    "title": "Surf",
+    "icon": "eqBands",
+    "about": "Hold the colours. Let the waves slide under a title. Stop the waves and let the colours roll."
   },
   "pictures/title": {
     "title": "Moving title",

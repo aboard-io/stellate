@@ -663,7 +663,8 @@ function voicePanel(r,d) {
   K.label('sp.voice.run',x,r.y+r.h-10,w,'RUN SAVES THE VOICE','g4','small');
 }
 V.pixelChannel=plan=>({cmd:'spl.picture',args:{ch:(plan.ch+1)%4},icon:'right',
-  label:(plan.ch+1)+'  '+A.vid.chan(M.song,plan.ch).gen,tip:'Change the channel in the script and preview it there'});
+  label:plan.program.kind==='GEN'?'TO LAYER '+(plan.ch+1):'ON '+(plan.ch+1)+'  '+A.vid.chan(M.song,plan.ch).gen,
+  tip:'Preview on the next layer. Run applies the script to the selected layer.'});
 V.pixelSettings=d=>{
   const sliders=d.program.graph?.nodes.filter(n=>n.slider) || [];
   if (sliders.length) return sliders.map((n,j)=>{
@@ -718,7 +719,9 @@ function pixelPanel(plan,r) {
     if (y+24>=r.y+r.h) break;
     G.text(x,y+8,line,d?.error||U.spl.err?'rec':'ink','ui'); y+=15;
   }
-  K.label('sp.pixel.run',x,r.y+r.h-11,w,(edit ? edit.copy?'COPY':'UPDATE' : 'RUN')+'  >  VIDEO CHANNEL '+((edit?.ch??plan.ch)+1),'g4','small');
+  const action=edit ? edit.copy?'COPY':'UPDATE' : 'RUN';
+  const target=!edit && plan.program.kind==='GEN' ? ' REPLACES '+A.vid.chan(M.song,plan.ch).gen : '  >  LAYER '+((edit?.ch??plan.ch)+1);
+  K.label('sp.pixel.run',x,r.y+r.h-11,w,action+target,'g4','small');
 }
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {SplField} field */
 function scriptSide(x, y, w, h, field) {
@@ -743,7 +746,7 @@ function scriptSide(x, y, w, h, field) {
     K.button('sp.picture',r.x+3,r.y+4,r.w-6,24,{cmd:'spl.picture',label:'PREVIEW',icon:'play',primary:true});
     return;
   }
-  if (pixel) return pixelPanel(pixel,K.panel(x,y,w,h,pixel.program.kind==='GEN'?'PIXEL SOURCE':(pixel.program.kind==='WIPE'?'WIPE':'PIXEL FX')+' · CH '+(pixel.ch+1),{icon:A.splIcon(U.spl.src)||'pVid'}));
+  if (pixel) return pixelPanel(pixel,K.panel(x,y,w,h,pixel.program.kind==='GEN'?'PIXEL SOURCE':(pixel.program.kind==='WIPE'?'WIPE':'PIXEL FX')+' · LAYER '+(pixel.ch+1),{icon:A.splIcon(U.spl.src)||'pVid'}));
   if (A.pictureScript(U.spl.src) && h>=300) {
     const d=A.pictureDraft(), MA=A.motion, info=window.S88Spl.metadata(U.spl.src);
     const r=K.panel(x,y,w,h,'PICTURE',{icon:A.splIcon(U.spl.src)||'pVid'});

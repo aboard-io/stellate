@@ -315,28 +315,48 @@ check(h === 0xd51fdac4, 'the cycling and the DVE through the API, bit for bit: '
   // instead. Check the resulting colours after the same pitch and frame offset.
   const diamonds=own('DIAMONDS','GEN');
   check(diamonds.cost===3 && diamonds.prog.px.length<=64,'Diamonds fits three cycles per pixel');
-  const diamondFrames=(user,wide,seed,speed,note,palette,density,square,drift,bands)=>{
+  const surf=own('SURF','GEN');
+  check(surf.cost===3 && surf.prog.px.length<=64,'Surf fits three cycles per pixel');
+  const cycleFrames=(patch,wide,seed,speed,note,palette,density,shape,drift,bands,switchValue=0)=>{
+    const user=!!patch;
     m._vse_size(wide); m._vse_init(30);
     set(0,P.GEN,user ? 14 : GEN.CYCLE); set(0,P.SEED,seed); set(0,P.SPEED,speed); set(0,P.FADER,255);
-    const controls=user ? [density,square,drift,bands]
-      : [1+(density>>4),square>=128?3:2,palette,drift,bands<8?0:1+(bands>>3)];
+    const controls=user ? (patch===surf ? [density,drift,switchValue,bands] : [density,switchValue,drift,bands])
+      : [1+(density>>4),shape,palette,drift,bands<8?0:1+(bands>>3)];
     controls.forEach((v,k)=>set(0,P.K0+k,v));
-    if (user && !m._vse_prog(0,0,put({...diamonds.prog,pal:palette}))) throw Error('Diamonds refused');
+    if (user && !m._vse_prog(0,0,put({...patch.prog,pal:palette}))) throw Error('Cycle refused');
     if (note>=0) m._vse_note_on(0,note,100);
     const bytes=m._vse_w()*m._vse_h()*4, frames=[];
-    if (m._vse_next_cost()!==(user?4:1)*bytes/4) throw Error('Diamonds cost');
+    if (m._vse_next_cost()!==(user?4:1)*bytes/4) throw Error('Cycle cost');
     for (let i=0;i<12;i++) {
-      if (!m._vse_tick()) throw Error('Diamonds dropped a frame');
+      if (!m._vse_tick()) throw Error('Cycle dropped a frame');
       const ptr=m._vse_rgba();
       frames.push(Buffer.from(m.HEAPU8.subarray(ptr,ptr+bytes)));
     }
     return frames;
   };
-  for (const wide of [0,1]) for (const args of [[2,64,-1,7,48,0,80,56],[0,17,12,0,0,128,0,0],
-      [7321,133,63,5,47,127,141,8],[2147483647,255,127,8,255,255,255,255]]) {
-    const native=diamondFrames(false,wide,...args), patch=diamondFrames(true,wide,...args);
+  for (const wide of [0,1]) for (const args of [[2,64,-1,7,48,2,80,56],[0,17,12,0,0,3,0,0,128],
+      [7321,133,63,5,47,2,141,8,127],[2147483647,255,127,8,255,3,255,255,255]]) {
+    const native=cycleFrames(null,wide,...args), patch=cycleFrames(diamonds,wide,...args);
     check(native.every((frame,i)=>frame.equals(patch[i])) && !native[0].equals(native.at(-1)),
-      'Diamonds matches Cycle at '+m._vse_w()+' pixels, seed/speed/note/palette/density/square/drift/bands '+args);
+      'Diamonds matches Cycle at '+m._vse_w()+' pixels, seed/speed/note/palette/density/shape/drift/bands '+args);
+  }
+  for (const wide of [0,1]) {
+    for (const args of [[2,64,-1,2,16,4,0,56],[0,17,12,0,0,4,0,0],
+        [7321,133,63,5,47,4,0,8],[2147483647,255,127,8,255,4,0,255]]) {
+      const native=cycleFrames(null,wide,...args), patch=cycleFrames(surf,wide,...args);
+      check(native.every((frame,i)=>frame.equals(patch[i])) && !native[0].equals(native.at(-1)),
+        'Surf matches Cycle Waves at '+m._vse_w()+' pixels, seed/speed/note/palette/density/shape/drift/bands '+args);
+    }
+    const held=cycleFrames(surf,wide,2,64,-1,2,16,4,0,56,255);
+    const slide=cycleFrames(surf,wide,2,64,-1,2,16,4,128,56,255);
+    const stride=m._vse_w()*4;
+    check(held.every(frame=>frame.equals(held[0])) && !slide[0].equals(slide[1]) &&
+      slide.every((frame,i)=>{
+        for(let y=0;y<frame.length;y+=stride)
+          if(!frame.subarray(y,y+stride-4*i).equals(held[0].subarray(y+4*i,y+stride))) return false;
+        return true;
+      }), 'Surf holds colour while the crests move one pixel per frame at '+m._vse_w());
   }
   // Same round tube, with its source editable in SPL. Compare every RGBA byte,
   // including the black centre after pitch rotates the rest of the palette.

@@ -208,6 +208,14 @@ Set **Bands** to one for a smooth gradient. Play the picture and raise **Drift**
 
 The **Solo** meter shows the share of the video chip’s frame budget used by this preview alone. **Run** puts the patch on the selected channel. Check the full mix in Video. If you need more room, native Cycle with Shape set to Diamond or Square saves three cycles per pixel. To match the opening picture, use four rings, Miami, Drift 80 and eight bands.
 
+### Move the water or the colour
+
+Open [Surf](pictures/surf.spl) in Script and press **Preview**. Pick a crest. The blue turns to white and back. Does the crest move sideways?
+
+Switch **Hold colour** on. The frame stands still. Bring **Drift** halfway up. The crest travels left by a pixel each frame. Release **Hold colour** and watch the two motions together. Try **Bands** at one for a soft wash or eight for stripes.
+
+For a title, keep the lettering on layer 1 and choose **To layer 2** before pressing **Run**. Run replaces that layer’s picture. For the opening look at a lower chip cost, use Cycle with Waves, two rings, Ice and eight bands. Cycle saves three cycles per pixel when you only need the colours to move.
+
 ### Put a shot over a presenter’s shoulder
 
 Run **Station ident** on channel 1 with another picture on channel 2. Open [Over the shoulder](pictures/shoulder.spl) and press **Preview**. The station shrinks into the upper right. Press **Run** to see the scene behind it. The ident already uses Key. For other sources choose Key so the empty part of the frame shows the next channel.
@@ -276,7 +284,7 @@ The same menu lists installed pixel effects and wipes. Two channels can share a 
 
 ### Compare a pixel effect
 
-Open [Mirror](pictures/mirror.spl) and press **Preview**. If the first channel has no words, press the channel button to move to **2 PLASMA**. This changes the channel number in the open script. Pause on a frame with a bright spot near the edge. Switch between **Source** and **Effect**, or tap **FX** on the small display. Which side of the picture did the chip keep?
+Open [Mirror](pictures/mirror.spl) and press **Preview**. If the first channel has no words, press the layer button until it reads **ON 2 PLASMA**. This changes the channel number in the open script. Pause on a frame with a bright spot near the edge. Switch between **Source** and **Effect**, or tap **FX** on the small display. Which side of the picture did the chip keep?
 
 Read the cycle meter twice. Mirror adds one cycle per pixel. On a 320 × 200 picture the difference is 64,000 cycles. The preview isolates the source and the proposed effect. The live mixer can spend more on other channels, transforms and feedback. **Run** replaces the channel’s pixel effect even when FX is off in the comparison. **Undo** restores it.
 

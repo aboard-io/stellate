@@ -1,0 +1,57 @@
+# @title Surf
+# @pixel 16
+# @icon eqBands
+# @about Hold the colours. Let the waves slide under a title. Stop the waves and let the colours roll.
+
+design.tool value=1
+design.pixel name="SURF" palette=2 knobs=["DENSITY","DRIFT","HOLD","BANDS"] nodes=[
+  # Slide the whole coastline by up to two pixels a frame.
+  ["clock", "TIME", 20, 20],
+  ["drift", "SETTING", 20, 110, {"k":1}],
+  ["travel", "MULT", 150, 20, {"a":"clock","b":"drift"}],
+  ["offset", "DIV", 280, 20, {"a":"travel","b":128}],
+  ["x", "X", 280, 110],
+  ["shore", "ADD", 410, 20, {"a":"x","b":"offset"}],
+
+  # Two swells of different widths meet along the horizon.
+  ["double", "SHIFT", 540, 20, {"a":"shore","n":1}],
+  ["wave", "SIN", 670, 20, {"phase":"double"}],
+  ["swell", "DIV", 800, 20, {"a":"wave","b":6}],
+  ["five", "MULT", 540, 210, {"a":"shore","b":5}],
+  ["half", "SHIFT", 670, 210, {"a":"five","n":-1}],
+  ["lead", "ADD", 800, 210, {"a":"half","b":80}],
+  ["ripple", "SIN", 930, 210, {"phase":"lead"}],
+  ["foam", "DIV", 1060, 210, {"a":"ripple","b":10}],
+  ["crest", "ADD", 1060, 20, {"a":"swell","b":"foam"}],
+  ["y", "Y", 1060, 110],
+  ["row", "ADD", 1190, 20, {"a":"y","b":"crest"}],
+  ["density", "SETTING", 930, 330, {"k":0}],
+  ["steps", "SHIFT", 1060, 330, {"a":"density","n":-4}],
+  ["rings", "ADD", 1190, 330, {"a":"steps","b":1}],
+  ["field", "MULT", 1320, 20, {"a":"row","b":"rings"}],
+  ["index", "AND", 1450, 20, {"a":"field","b":255}],
+
+  # Cut the gradient into bands before cycling the colours.
+  ["bands", "SETTING", 1320, 430, {"k":3}],
+  ["level", "SHIFT", 1450, 430, {"a":"bands","n":-3}],
+  ["count", "ADD", 1580, 430, {"a":"level","b":1}],
+  ["scaled", "MULT", 1580, 20, {"a":"index","b":"count"}],
+  ["band", "SHIFT", 1710, 20, {"a":"scaled","n":-8}],
+  ["back", "SHIFT", 1840, 20, {"a":"band","n":8}],
+  ["edge", "DIV", 1840, 230, {"a":"back","b":"count"}],
+  ["ink", "PICK", 1840, 430, {"if":"level","a":"edge","b":"index"}],
+  ["speed", "SPEED", 1060, 560],
+  ["ticks", "MULT", 1190, 560, {"a":"clock","b":"speed"}],
+  ["rotation", "DIV", 1320, 560, {"a":"ticks","b":16}],
+  ["hold", "SETTING", 1320, 660, {"k":2}],
+  ["still", "SHIFT", 1450, 660, {"a":"hold","n":-7}],
+  ["spin", "PICK", 1580, 560, {"if":"still","a":0,"b":"rotation"}],
+  ["colour", "ADD", 1840, 560, {"a":"ink","b":"spin"}],
+  ["out", "OUT", 1840, 690, {"v":"colour"}]
+]
+design.control k=0 start=16 label="Density" scale="steps" low=1 high=16 tip="Raise this to fit more waves behind a title."
+design.control k=1 start=0 label="Drift" unit="%" tip="Move the crests to the left. At zero they stay in place."
+design.control k=2 start=0 label="Hold colour" scale="switch" tip="Stop the colours cycling so you can follow a single crest."
+design.control k=3 start=56 label="Bands" scale="steps" low=1 high=32 tip="Choose one for a smooth wash. Choose eight for hard edges."
+vid.sel ch=1
+design.use
