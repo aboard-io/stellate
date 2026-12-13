@@ -235,14 +235,14 @@ push(presets, patch({
 push(presets, patch({
   name: "GRAIN DUST", cat: "TEXTURE",
   patch: {
-    filter: 0, width: 90,
+    filter: 1, cut: 100, res: 0, keytrack: 30, width: 90,
     ops: [
       {
         type: "SPECTRA", wave: 3, pos: 20, detune: 60, pw: 85, sample: "HAND BELL",
         env: {a: 5, d: 3000, s: 100, r: 2500}, posY: 40, posZ: 90, dens: 65,
       },
     ],
-    mod: [{src: 7, dst: "TABLE X", amt: 60}],
+    mod: [{src: 7, dst: "TABLE X", amt: 60}, {src: 5, dst: "CUTOFF", amt: 20}],
   },
   note: "short struck grains of a bell, thrown far and out of tune",
 }))

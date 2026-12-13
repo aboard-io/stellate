@@ -457,7 +457,7 @@ push(presets, patch({
 push(presets, patch({
   name: "CUBE TENOR SAX", cat: "LEAD",
   patch: {
-    filter: 0,
+    filter: 0, menv: {a: 0, d: 180, s: 0, r: 100},
     ops: [
       {
         type: "TABLE", pos: 66, detune: 8, vel: 60, env: {a: 25, s: 92, r: 120}, table: "TENOR SAX CUBE", posY: 0,
@@ -470,6 +470,7 @@ push(presets, patch({
       {src: 6, dst: "TABLE X", amt: 96},
       {src: 5, dst: "TABLE Y", amt: 100},
       {src: 7, dst: "TABLE Z", amt: 87},
+      {src: 1, dst: "TABLE Z", amt: 20},
       {src: 2, dst: "PITCH", amt: 0.58},
     ],
   },
@@ -479,7 +480,7 @@ push(presets, patch({
 push(presets, patch({
   name: "CUBE ALTO SAX", cat: "LEAD",
   patch: {
-    filter: 0,
+    filter: 0, menv: {a: 0, d: 180, s: 0, r: 100},
     ops: [
       {
         type: "TABLE", pos: 39, detune: 8, vel: 60, env: {a: 20, s: 92, r: 110}, table: "ALTO SAX CUBE", posY: 0,
@@ -492,6 +493,7 @@ push(presets, patch({
       {src: 6, dst: "TABLE X", amt: 92},
       {src: 5, dst: "TABLE Y", amt: 100},
       {src: 7, dst: "TABLE Z", amt: 87},
+      {src: 1, dst: "TABLE Z", amt: 20},
       {src: 2, dst: "PITCH", amt: 0.58},
     ],
   },
@@ -501,7 +503,7 @@ push(presets, patch({
 push(presets, patch({
   name: "CUBE FLUTE", cat: "LEAD",
   patch: {
-    filter: 0,
+    filter: 0, menv: {a: 0, d: 120, s: 0, r: 100},
     ops: [
       {
         type: "TABLE", pos: -13, detune: 8, vel: 60, env: {a: 45, s: 92, r: 150}, table: "FLUTE CUBE", posY: 0,
@@ -514,6 +516,7 @@ push(presets, patch({
       {src: 6, dst: "TABLE X", amt: 80},
       {src: 5, dst: "TABLE Y", amt: 100},
       {src: 7, dst: "TABLE Z", amt: 97},
+      {src: 1, dst: "TABLE Z", amt: 25},
       {src: 2, dst: "PITCH", amt: 0.42},
     ],
   },
@@ -523,7 +526,7 @@ push(presets, patch({
 push(presets, patch({
   name: "CUBE CLARINET", cat: "LEAD",
   patch: {
-    filter: 0,
+    filter: 0, menv: {a: 0, d: 160, s: 0, r: 100},
     ops: [
       {
         type: "TABLE", pos: 25, detune: 8, vel: 60, env: {a: 35, s: 92, r: 120}, table: "CLARINET CUBE", posY: 0,
@@ -536,6 +539,7 @@ push(presets, patch({
       {src: 6, dst: "TABLE X", amt: 69},
       {src: 5, dst: "TABLE Y", amt: 100},
       {src: 7, dst: "TABLE Z", amt: 87},
+      {src: 1, dst: "TABLE Z", amt: 18},
       {src: 2, dst: "PITCH", amt: 0.17},
     ],
   },
@@ -545,7 +549,7 @@ push(presets, patch({
 push(presets, patch({
   name: "CUBE OBOE", cat: "LEAD",
   patch: {
-    filter: 0,
+    filter: 0, menv: {a: 0, d: 160, s: 0, r: 100},
     ops: [
       {type: "TABLE", pos: -5, detune: 8, vel: 60, env: {a: 30, s: 92, r: 110}, table: "OBOE CUBE", posY: 0, posZ: 40},
       {type: "SAMPLE", level: 30, sample: "OBOE", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
@@ -555,6 +559,7 @@ push(presets, patch({
       {src: 6, dst: "TABLE X", amt: 89},
       {src: 5, dst: "TABLE Y", amt: 100},
       {src: 7, dst: "TABLE Z", amt: 87},
+      {src: 1, dst: "TABLE Z", amt: 20},
       {src: 2, dst: "PITCH", amt: 0.42},
     ],
   },
@@ -564,7 +569,7 @@ push(presets, patch({
 push(presets, patch({
   name: "SOARING LEAD", cat: "LEAD",
   patch: {
-    filter: 2, cut: 102, res: 18, drive: 30, glide: 70, glideMode: 1, width: 60,
+    filter: 2, cut: 94, res: 18, fenv: 25, menv: {a: 5, d: 900, s: 35, r: 600}, drive: 30, glide: 70, glideMode: 1, width: 60,
     ops: [
       {
         type: "TABLE", pos: 30, unison: 2, detune: 10, env: {a: 5, d: 2000, s: 90, r: 600}, table: "SYNC SWEEP",
@@ -573,8 +578,8 @@ push(presets, patch({
       {type: "OSC", wave: 2, level: 60, unison: 3, detune: 16, env: {a: 5, d: 2000, s: 90, r: 600}},
       {type: "OSC", wave: 2, ratio: 5, level: 25, env: {a: 5, d: 2000, s: 85, r: 600}},
     ],
-    lfo: [{rate: 85, delay: 450}],
-    mod: [{src: 2, dst: "PITCH", amt: 0.58}],
+    lfo: [{rate: 85, delay: 450, depth: 50}],
+    mod: [{src: 2, dst: "PITCH", amt: 0.58}, {src: 5, dst: "CUTOFF", amt: 15}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}],
   },
 }))
 

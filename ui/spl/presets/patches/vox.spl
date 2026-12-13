@@ -329,8 +329,13 @@ push(presets, patch({
         dens: 50,
       },
     ],
-    lfo: [{rate: 85, delay: 300}],
-    mod: [{src: 2, dst: "PITCH", amt: 0.5}, {src: 15, dst: "TABLE X", amt: 30}],
+    lfo: [{rate: 85, delay: 300, depth: 50}],
+    mod: [
+      {src: 2, dst: "PITCH", amt: 0.5},
+      {src: 15, dst: "TABLE X", amt: 30},
+      {src: 5, dst: "TABLE X", amt: 20},
+      {src: 7, dst: "LFO 1 AMOUNT", amt: 50},
+    ],
   },
   note: "three FOF singers a few cents apart, each its own grains",
 }))

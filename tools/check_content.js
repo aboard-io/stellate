@@ -111,7 +111,8 @@ function programming(e) {
   const vel = routes.some(r => srcIs(r, 'VELOCITY')) || mods.some(x => x.o.vel > 0) || fmVel;
   const wheel = routes.some(r => srcIs(r, 'MOD WHEEL'));
   const timbre = d => !['PITCH', 'BEND', 'VOICE PAN', 'VOICE VOLUME', 'PATCH LEVEL'].includes(dstName(d));
-  const env = (p.filter > 0 && p.fenv) || routes.some(r => srcIs(r, 'MOD ENV') && timbre(r.dst)) || mods.some(x => x.o.env.s < 100 || x.o.env.a >= 10) || fmv.length > 0;
+  const env = (p.filter > 0 && p.fenv) || routes.some(r => srcIs(r, 'MOD ENV') && timbre(r.dst)) || mods.some(x => x.o.env.s < 100 || x.o.env.a >= 10) || fmv.length > 0
+    || ops.some(x => x.o.morph && x.o.morph.on && x.o.morph.mode === 'ENV' && x.o.morph.depth); // (a cube's morph on its own envelope: the brightness moving through the note)
   if (!vel && !flat.vel) err(w, 'no velocity response (a VELOCITY route or a modulator with vel; or flat.vel and why)');
   if (['LEAD', 'PAD', 'STRINGS', 'BRASS', 'VOX'].includes(e.cat) && !wheel && !flat.wheel) err(w, 'a ' + e.cat + ' with no MOD WHEEL route (or flat.wheel and why)');
   if (['LEAD', 'BRASS', 'PLUCK'].includes(e.cat) && !env && !flat.env) err(w, 'a ' + e.cat + ' with no filter or brightness envelope (or flat.env and why)');

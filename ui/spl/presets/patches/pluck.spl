@@ -268,26 +268,26 @@ push(presets, patch({
 push(presets, patch({
   name: "GAZE GUITAR", cat: "PLUCK",
   patch: {
-    cut: 104, width: 70,
+    cut: 96, fenv: 15, menv: {a: 0, d: 1200, s: 40, r: 1400}, width: 70,
     ops: [
       {type: "SAMPLE", sample: "CLEAN GUITAR", env: {a: 0, d: 6000, s: 70, r: 1400}},
       {type: "PLUCK", wave: 2, pos: 30, level: 40, env: {a: 0, d: 5000, s: 60, r: 1200}, damp: 25},
     ],
     lfo: [{shape: 7, rate: 52}],
-    mod: [{src: 2, dst: "PITCH", amt: 0.5}],
+    mod: [{src: 2, dst: "PITCH", amt: 0.5}, {src: 5, dst: "CUTOFF", amt: 12}],
   },
 }))
 
 push(presets, patch({
   name: "SWELL GUITAR", cat: "PLUCK",
   patch: {
-    cut: 100, width: 60,
+    cut: 92, fenv: 15, menv: {a: 700, d: 3000, s: 70, r: 2000}, width: 60,
     ops: [
       {type: "SAMPLE", sample: "STEEL GUITAR", env: {a: 650, d: 6000, s: 85, r: 2200}},
       {type: "PLUCK", wave: 1, pos: 50, level: 30, env: {a: 800, d: 5000, r: 2000}, damp: 30},
     ],
     lfo: [{rate: 84, delay: 900}],
-    mod: [{src: 2, dst: "PITCH", amt: 0.33}],
+    mod: [{src: 2, dst: "PITCH", amt: 0.33}, {src: 5, dst: "CUTOFF", amt: 10}],
   },
 }))
 

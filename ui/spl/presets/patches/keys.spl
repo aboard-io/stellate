@@ -15,7 +15,11 @@ push(presets, patch({
 
 push(presets, patch({
   name: "WARM GRAND", cat: "KEYS",
-  patch: {filter: 0, ops: [{type: "SAMPLE", sample: "WARM GRAND", vel: 30, env: {a: 0, d: 8000, s: 0, r: 450}}]},
+  patch: {
+    filter: 1, cut: 104, res: 0, keytrack: 40,
+    ops: [{type: "SAMPLE", sample: "WARM GRAND", vel: 30, env: {a: 0, d: 8000, s: 0, r: 450}}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 18}],
+  },
   card: "PIANO",
 }))
 

@@ -2217,7 +2217,7 @@ function layerSong(out, g) {
   if (!src || !src.patch || !(src.patterns || []).some(p => (p.notes || []).length)) return;
   const peak0 = B.budget(out).peak;
   const dbl = clone(src), n = out.tracks.length;
-  dbl.name = (src.name.slice(0, 10) + ' 2').slice(0, 12);
+  dbl.name = (src.name.slice(0, 10) + ' 2').slice(0, 12); dbl.midiCh = n + 1; // (its own channel, as every track)
   dbl.color = 'TEAL';
   dbl.human = Math.max(dbl.human || 0, 14);                    // (played again: a little late here and there)
   (/** @type {Patch} */ (dbl.patch).ops || []).forEach(o => { if (o && o.type !== 'OFF') o.fine = clamp((o.fine || 0) + 7, -100, 100); }); // (7 cents sharp)

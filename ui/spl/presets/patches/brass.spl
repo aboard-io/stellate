@@ -7,7 +7,7 @@ let presets = []
 push(presets, patch({
   name: "CUBE TRUMPET", cat: "BRASS",
   patch: {
-    filter: 0,
+    filter: 0, menv: {a: 0, d: 250, s: 0, r: 100},
     ops: [
       {
         type: "TABLE", pos: 17, detune: 8, vel: 60, env: {a: 25, s: 92, r: 120}, table: "TRUMPET CUBE", posY: 0,
@@ -20,6 +20,7 @@ push(presets, patch({
       {src: 6, dst: "TABLE X", amt: 100},
       {src: 5, dst: "TABLE Y", amt: 100},
       {src: 7, dst: "TABLE Z", amt: 87},
+      {src: 1, dst: "TABLE Z", amt: 30},
       {src: 2, dst: "PITCH", amt: 0.33},
     ],
   },
@@ -29,7 +30,7 @@ push(presets, patch({
 push(presets, patch({
   name: "CUBE TROMBONE", cat: "BRASS",
   patch: {
-    filter: 0, glide: 35, glideMode: 1,
+    filter: 0, menv: {a: 0, d: 300, s: 0, r: 100}, glide: 35, glideMode: 1,
     ops: [
       {
         type: "TABLE", pos: 83, detune: 8, vel: 60, env: {a: 35, s: 92, r: 150}, table: "TROMBONE CUBE", posY: 0,
@@ -42,6 +43,7 @@ push(presets, patch({
       {src: 6, dst: "TABLE X", amt: 92},
       {src: 5, dst: "TABLE Y", amt: 100},
       {src: 7, dst: "TABLE Z", amt: 87},
+      {src: 1, dst: "TABLE Z", amt: 30},
       {src: 2, dst: "PITCH", amt: 0.25},
     ],
   },
@@ -51,7 +53,7 @@ push(presets, patch({
 push(presets, patch({
   name: "CUBE HORN", cat: "BRASS",
   patch: {
-    filter: 0,
+    filter: 0, menv: {a: 0, d: 350, s: 0, r: 100},
     ops: [
       {type: "TABLE", pos: 79, detune: 8, vel: 60, env: {a: 60, s: 92, r: 220}, table: "HORN CUBE", posY: 0, posZ: 30},
       {type: "SAMPLE", level: 30, sample: "FRENCH HORN", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
@@ -61,6 +63,7 @@ push(presets, patch({
       {src: 6, dst: "TABLE X", amt: 65},
       {src: 5, dst: "TABLE Y", amt: 100},
       {src: 7, dst: "TABLE Z", amt: 97},
+      {src: 1, dst: "TABLE Z", amt: 25},
       {src: 2, dst: "PITCH", amt: 0.21},
     ],
   },
@@ -70,7 +73,7 @@ push(presets, patch({
 push(presets, patch({
   name: "CUBE MUTED TPT", cat: "BRASS",
   patch: {
-    filter: 0,
+    filter: 0, menv: {a: 0, d: 200, s: 0, r: 100},
     ops: [
       {
         type: "TABLE", pos: 17, detune: 8, vel: 60, env: {a: 20, s: 92, r: 100}, table: "MUTED TPT CUBE", posY: 0,
@@ -83,6 +86,7 @@ push(presets, patch({
       {src: 6, dst: "TABLE X", amt: 100},
       {src: 5, dst: "TABLE Y", amt: 100},
       {src: 7, dst: "TABLE Z", amt: 87},
+      {src: 1, dst: "TABLE Z", amt: 25},
       {src: 2, dst: "PITCH", amt: 0.33},
     ],
   },
@@ -92,7 +96,7 @@ push(presets, patch({
 push(presets, patch({
   name: "CUBE BRASS SECTION", cat: "BRASS",
   patch: {
-    filter: 0,
+    filter: 0, menv: {a: 0, d: 300, s: 0, r: 100},
     ops: [
       {
         type: "TABLE", pos: 64, unison: 2, detune: 6, vel: 60, env: {a: 40, s: 92, r: 200}, table: "BRASS SEC CUBE",
@@ -105,6 +109,7 @@ push(presets, patch({
       {src: 6, dst: "TABLE X", amt: 57},
       {src: 5, dst: "TABLE Y", amt: 100},
       {src: 7, dst: "TABLE Z", amt: 87},
+      {src: 1, dst: "TABLE Z", amt: 30},
       {src: 2, dst: "PITCH", amt: 0.21},
     ],
   },
@@ -294,14 +299,19 @@ push(presets, patch({
 push(presets, patch({
   name: "SHAPED SECTION", cat: "BRASS",
   patch: {
-    filter: 0, width: 70,
+    filter: 0, menv: {a: 80, d: 300, s: 40, r: 250}, width: 70,
     ops: [
       {
         type: "SHAPER", pos: 40, unison: 4, env: {a: 60, s: 85, r: 250}, posY: 110, posZ: 0, dens: 50,
         partials: [100, 70, 60, 45, 35, 25, 18, 12, 0, 0, 0, 0, 0, 0, 0, 0],
       },
     ],
-    mod: [{src: 5, dst: "TABLE X", amt: 30}, {src: 15, dst: "TABLE X", amt: 40}],
+    mod: [
+      {src: 5, dst: "TABLE X", amt: 30},
+      {src: 15, dst: "TABLE X", amt: 40},
+      {src: 1, dst: "TABLE X", amt: 20},
+      {src: 7, dst: "TABLE X", amt: 30},
+    ],
   },
-  note: "four shaped sines, a horn section: pressure pushes them brighter",
+  note: "four shaped sines, a horn section: pressure or the wheel pushes them brighter",
 }))

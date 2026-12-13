@@ -80,6 +80,7 @@ push(presets, patch({
     ],
     mod: [{src: 6, dst: "TABLE X", amt: 39}, {src: 5, dst: "TABLE Y", amt: 100}],
   },
+  flat: {wheel: "plucked: the note is gone before a wheel could move it"},
   card: "STRINGS",
 }))
 

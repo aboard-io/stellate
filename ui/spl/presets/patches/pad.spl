@@ -324,6 +324,7 @@ push(presets, patch({
       },
       {type: "OSC", wave: 2, ratio: 1, level: 35, unison: 2, detune: 10, env: {a: 1500, d: 3000, s: 85, r: 3500}},
     ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 10}, {src: 7, dst: "CUTOFF", amt: 20}],
   },
 }))
 
@@ -463,7 +464,14 @@ push(presets, patch({
   patch: {
     cut: 100, width: 80,
     ops: [{type: "OSC", wave: 2, unison: 3, env: {a: 450, d: 2000, s: 85, r: 1500}, chorus: 1.006}],
-    mod: [{src: 15, dst: "CUTOFF", amt: 25}, {src: 14, dst: "CUTOFF", amt: -20}],
+    lfo: [{rate: 84, delay: 400, depth: 0}],
+    mod: [
+      {src: 15, dst: "CUTOFF", amt: 25},
+      {src: 14, dst: "CUTOFF", amt: -20},
+      {src: 5, dst: "CUTOFF", amt: 10},
+      {src: 2, dst: "PITCH", amt: 0.5},
+      {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
+    ],
   },
-  note: "three saws a ratio apart, not cents: the beating slows down the keys as an ensemble's does. Pressure opens it; a quick release darkens the tail",
+  note: "three saws a ratio apart, not cents: the beating slows down the keys as an ensemble's does. Pressure opens it; a quick release darkens the tail; the wheel brings in the vibrato",
 }))
