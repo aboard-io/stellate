@@ -574,6 +574,7 @@ window.S88App.splFiles = {
     "duck",
     "echo",
     "folder",
+    "line-enhancer",
     "lowpass",
     "smoother",
     "string",
@@ -940,6 +941,12 @@ window.S88App.splMetadata = {
     "icon": "fx:DRIVE",
     "about": "Raise Drive slowly. Listen for new harmonics each time the wave folds back."
   },
+  "effects/line-enhancer": {
+    "title": "Line enhancer",
+    "factory": "13",
+    "icon": "fx:FILTER",
+    "about": "Turn Mode from tones to noise. What can the filter predict?"
+  },
   "effects/lowpass": {
     "title": "Low pass",
     "icon": "fx:FILTER",
@@ -947,6 +954,7 @@ window.S88App.splMetadata = {
   },
   "effects/smoother": {
     "title": "Smoother",
+    "factory": "12",
     "icon": "fx:FILTER",
     "about": "Lower Base, then raise Sense. Listen for the attack returning as the tail stays soft."
   },

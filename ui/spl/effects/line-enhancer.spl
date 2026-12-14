@@ -1,0 +1,52 @@
+# @title Line enhancer
+# @factory 13
+# @icon fx:FILTER
+# @about Turn Mode from tones to noise. What can the filter predict?
+effect "LINE ENHANCER"
+  about "Listen to the part of a sound that repeats, then to what catches the filter by surprise."
+  knob SPEED = 50
+  knob MODE = 0
+  knob MIX = 100
+  knob LEVEL = 70
+  faceplate "Line enhancer"
+  meter level
+  signal buzz
+  control SPEED "Speed" exp 0.002 0.5 "" "Raise Speed to learn a changing sound faster."
+  control MODE "Mode" linear 0 100 "%" "At zero hear the prediction. At 100 hear what it missed."
+  control MIX "Mix" linear 0 100 "%" "Blend the filtered sound into the mono input."
+  control LEVEL "Level" linear 0 1.4 "x" "Match the level before comparing with bypass."
+
+  # Remember four samples and how much each helped last time.
+  state x1 = 0
+  state x2 = 0
+  state x3 = 0
+  state x4 = 0
+  state w1 = 0
+  state w2 = 0
+  state w3 = 0
+  state w4 = 0
+  state power = 0
+
+  let speed = 0.002 * pow(2, log2(250) * SPEED)
+  let mono = (left + right) * 0.5
+  let guess = w1*x1 + w2*x2 + w3*x3 + w4*x4
+  let missed = mono - guess
+
+  # A sharp attack can outrun the average. Limit the correction
+  # using the energy of the four samples that made the prediction.
+  power = power + (mono*mono - power) * 0.002
+  let energy = x1*x1 + x2*x2 + x3*x3 + x4*x4
+  let change = missed * speed / max(4*power + 0.0001, speed*energy)
+  w1 = w1 + change*x1
+  w2 = w2 + change*x2
+  w3 = w3 + change*x3
+  w4 = w4 + change*x4
+  x4 = x3
+  x3 = x2
+  x2 = x1
+  x1 = mono
+
+  let wet = guess + (missed - guess) * MODE
+  left = (mono + (wet - mono) * MIX) * (LEVEL * 1.4)
+  right = left
+end

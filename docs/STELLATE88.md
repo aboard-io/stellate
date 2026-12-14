@@ -9928,9 +9928,11 @@ defaults):
   diverge, so a slow change is smoothed and a jump followed. BASE, SENSE, MIX, LEVEL.
   DSP-88 dispatches consecutive KSUB, KMUL and KADD inside SAMPLE together when none requests float rounding.
   The three instructions retain their individual writes, costs and SPL source locations.
-- LINE ENHANCER (139): an adaptive filter (normalised LMS): four taps predict each sample from the four before and
-  learn from the error a sample at a time; MODE from the prediction (the tones) to the error (the noise). SPEED,
-  MODE, MIX, LEVEL.
+- [LINE ENHANCER](../ui/spl/effects/line-enhancer.spl) (154) predicts the next mono sample from four previous
+  samples. MODE fades from the prediction to the error. The energy of those four samples bounds the update when
+  the input rises faster than the running power estimate. SPEED, MODE, MIX, LEVEL.
+  Inside SAMPLE, DSP-88 can dispatch KMUL and KADD together under the same rounding rules as SMOOTHER.
+  A shared mono output goes through the final gain once before the chip copies it to the other channel.
 
 Tests: tests/s88micro.cpp (an LFO routed to INSERT 1 P5 swings a USER program's level; a CONV's sample found by
 resolveImpulses and heard), tests/s88dests.cpp (P5..P16 moved by a route and a lane, through a program reading

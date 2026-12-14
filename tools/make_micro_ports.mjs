@@ -3,7 +3,7 @@
 // for each, and ui/os/core/micro-ported.js (S88Micro.PORTED, which DESIGN opens) from them and ui/micro/echo.json.
 //   node tools/make_micro_ports.mjs
 // A program is assembled here: registers by name (K8 up, B2..B15 given back when done with), an instruction a call.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -739,37 +739,9 @@ OWN.push(prog('STIFF STRING', 'A string whose partials go sharp as it stiffens, 
     return [0.06];
   }, 4));
 
-// Use the player's compiler. Keep the source in the factory design so
-// opening it in DESIGN exposes the same controls and editable listing.
-const chip=createContext({window:{}});
-for (const name of ['micro','spl','spl-effect']) {
-  const filename=join(UI,'os/core',name+'.js');
-  runInContext(readFileSync(filename,'utf8'),chip,{filename});
-}
-const effect=name=>chip.window.S88Effect.from(readFileSync(join(UI,'spl/effects',name+'.spl'),'utf8'),true).prog;
-OWN.push(effect('smoother'));
-
-// LINE ENHANCER: an adaptive filter (normalised LMS): four taps predict each sample from the four before it and learn from
-// their error a sample at a time. What can be predicted (tones) is the prediction; what cannot (noise) is the error. MODE
-// from the one to the other
-OWN.push(prog('LINE ENHANCER', 'An adaptive filter that learns to predict the track a sample at a time: the tones it can predict, or the noise it cannot. P1 SPEED, P2 MODE (TONES TO NOISE), P3 MIX, P4 LEVEL.',
-  ['SPEED', 'MODE', 'MIX', 'LEVEL'], [50, 0, 100, 70], A => {
-    const mu = kexpRange(A, P1, 0.002, 0.5), lvl = kline(A, P4, 0, 1.4);
-    A.op('BADD', 0, 0, 1); A.op('BMULI', 0, 0, 0, 0.5); // (the two sides as one)
-    const xs = [A.b(), A.b(), A.b(), A.b()], ws = [A.b(), A.b(), A.b(), A.b()], p = A.b(), y = A.b(), e = A.b(), t = A.b(), u = A.b();
-    A.op('SAMPLE');
-    A.op('BMUL', y, ws[0], xs[0]); for (let i = 1; i < 4; ++i) { A.op('BMUL', t, ws[i], xs[i]); A.op('BADD', y, y, t); }
-    A.op('BSUB', e, 0, y);
-    A.op('BMUL', t, 0, 0); A.op('BSUB', t, t, p); A.op('BMULI', t, t, 0, 0.002); A.op('BADD', p, p, t); // (the power, smoothed)
-    A.op('BMULI', t, p, 0, 4); A.op('BADDI', t, t, 0, 1e-4); A.op('BMULK', u, e, mu); A.op('BDIV', t, u, t);
-    for (let i = 0; i < 4; ++i) { A.op('BMUL', u, t, xs[i]); A.op('BADD', ws[i], ws[i], u); }
-    A.op('BMOV', xs[3], xs[2]); A.op('BMOV', xs[2], xs[1]); A.op('BMOV', xs[1], xs[0]); A.op('BMOV', xs[0], 0);
-    A.op('END');
-    A.op('BSUB', e, e, y); A.op('BMULK', e, e, P2); A.op('BADD', y, y, e); // (tones to noise)
-    A.op('BSUB', y, y, 0); A.op('BMULK', y, y, P3); A.op('BADD', 0, 0, y); A.op('BMULK', 0, 0, lvl); A.op('BMOV', 1, 0);
-  }, 4));
-
 // ---------------------------------------------------------------- the library's rest (spec 74)
+// Factory slots 12 and 13 are supplied by SPL. Keep LOOK COMP at 14.
+OWN.push(null, null);
 // LOOK COMP: a look-ahead compressor. The level is read LOOK ahead of what is heard: the louder side's peak (up at once,
 // down over RELEASE), its excess over THRESHOLD in octaves of level, times 1 - 1 / RATIO, the gain that asks; its
 // reduction eased in over a third of LOOK (and out over RELEASE), so the gain is down before the peak arrives; the track
@@ -797,6 +769,35 @@ OWN.push(Object.assign(prog('LOOK COMP', 'A compressor that hears ahead: the gai
 // ---------------------------------------------------------------- written out
 const fileOf = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const fmt = p => '{' + Object.keys(p).filter(k => k !== 'code').map(k => JSON.stringify(k) + ': ' + JSON.stringify(p[k]).replace(/,/g, ', ')).join(', ') + ', "code": [\n' + p.code.map(c => '  ' + JSON.stringify(c).replace(/,/g, ', ')).join(',\n') + ']}\n';
+// Build editable effects with the same compiler as Script. Numbered slots
+// keep design.open commands stable when a file is added or renamed.
+const chip=createContext({window:{}});
+for (const name of ['micro','spl','spl-effect']) {
+  const filename=join(UI,'os/core',name+'.js');
+  runInContext(readFileSync(filename,'utf8'),chip,{filename});
+}
+const effects=join(UI,'spl/effects'), slots=new Map();
+const taken=new Set(['echo',...chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name)),...PORTS.concat(OWN).filter(Boolean).map(p=>fileOf(p.name))]);
+for (const file of readdirSync(effects).filter(f=>f.endsWith('.spl')).sort()) {
+  const src=readFileSync(join(effects,file),'utf8');
+  const fail=msg=>{ throw Error('effects/'+file+': '+msg); };
+  const {factory}=chip.window.S88Spl.metadata(src,fail);
+  if (!factory) continue;
+  const slot=Number(factory);
+  if (!/^[1-9]\d*$/.test(factory) || slots.has(slot)) fail('Choose a unique positive @factory number');
+  let p;
+  try { p=chip.window.S88Effect.from(src,true).prog; }
+  catch (e) { fail('line '+e.line+' — '+e.message); }
+  const id=fileOf(p.name);
+  if (!/^[A-Z][A-Z0-9 ]*$/.test(p.name) || taken.has(id)) fail('Choose a unique effect name using letters, numbers and spaces');
+  taken.add(id);
+  slots.set(slot,p);
+}
+for (const [slot,p] of [...slots].sort(([a],[b])=>a-b)) {
+  if (OWN[slot-1] || slot>OWN.length+1) throw Error(p.name+': next available @factory number is '+(OWN.length+1));
+  OWN[slot-1]=p;
+}
+if (OWN.includes(null)) throw Error('Missing SPL effect for @factory '+(OWN.indexOf(null)+1));
 function output(file,text) {
   if (process.argv.includes('--check')) {
     if (readFileSync(file,'utf8')!==text) throw Error(file+' is stale. Run npm run spl:index');

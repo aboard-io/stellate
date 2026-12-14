@@ -170,6 +170,14 @@ To hear how it works, turn **Sense** to zero and lower **Base**. Then raise **Se
 
 Now select the last assignment to `left`. Look below `END`. The chip still has the original sound in B0 and the filtered sound in B2. It subtracts the original, scales the difference by **Mix**, adds the original back and sets the output level. These four steps work on a whole block at a time. The filters above them need the previous sample, so they stay inside the loop.
 
+## Add a factory effect
+
+Copy [Line Enhancer](effects/line-enhancer.spl) into a new file in `ui/spl/effects/`. Give the file a lowercase name with hyphens and the effect a unique name starting with a letter. Keep the title, icon and listening tip directly above the effect. Use the next free `# @factory` number (15 after Look Comp). Existing numbers keep saved commands pointing at the same design. Leave out that line to publish a Script example alone.
+
+Run `npm run spl:index` and `npm run spl:check`. Open your effect under **Design → Music Effect → Factory**, change a value and press **Apply**. Open a fresh copy to check its starting settings. Include the generated catalogue, microcode table and JSON program with your SPL file.
+
+For a listening exercise, open **Line Enhancer**, set Mix to 100 and start with Mode at zero. The filter guesses each sample from the previous four. Raise Mode to 100 to hear the part it missed. Try a steady buzz and then a short hit. Which was easier to predict?
+
 ## Switch effects in Mix
 
 Run [Echo](effects/echo.spl) and [Tremolo](effects/tremolo.spl) in Script. Open **Mix → Inserts** and add **USER**. Choose a program under **Design**. The icon comes from its `@icon` line and the knobs from its faceplate. Switching programs loads their starting settings and keeps the slot’s mix and bypass. Undo restores the previous program and knob values. Choose **Dry** to disconnect a program, or bypass it to keep the settings.

@@ -164,6 +164,8 @@ for (const path of programs) {
   if (info.icon && ![12,24].every(n=>artwork.iconSizes(info.icon).includes(n))) fail('Choose an @icon with 12 and 24 pixel drawings: '+info.icon);
   if (info.gallery && (kind!=='pictures' || !info.title || !info.icon || !info.about)) fail('A @gallery picture needs @title, @icon and @about in pictures/');
   if (info.section && kind!=='clip-mangles') fail('Only clip mangles use @section');
+  if (info.factory && (kind!=='effects' || !/^[1-9]\d*$/.test(info.factory) || !info.title || !info.icon || !info.about))
+    fail('A factory effect needs a positive @factory number, @title, @icon and @about in effects/');
   if (info.pad && kind!=='transitions') fail('Only transitions use @pad');
   if (Object.keys(info).length) metadata[kind+'/'+name] = info;
   if (kind==='loss') {

@@ -150,12 +150,15 @@ module.exports = (H, assert) => {
       H.page('design'); C.exec('design.tool', { value: 2 }); H.frames(2);
       assert(H.hit('dz.open'), 'OPEN THE MACHINE\'S on the page'); lints('MUSIC EFFECT DESIGN with no designs');
       const OWN = ['CHAOS VOCODER', 'BAND SHUFFLE', 'ZDF FILTER', 'PLUCKED STRING', 'OTA FILTER', 'FUZZ 2X', 'FOLDER', 'ZDF LADDER', 'DIODE WDF', 'DIFFUSER', 'STIFF STRING', 'SMOOTHER', 'LINE ENHANCER', 'LOOK COMP'];
+      const editable=Object.keys(MC.OWN).filter(name=>MC.OWN[name].spl);
+      assert.deepStrictEqual(editable.slice(0,2),['SMOOTHER','LINE ENHANCER']);
+      OWN.push(...editable.slice(2));
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);
       assert.deepStrictEqual(D.filter(m => m.ported).map(m => m.name).sort(), PORTS.slice().sort(), 'the ECHO and the simple inserts are ported to microcode, the others open as native blocks');
-      assert(K.menu == null && A.designOpenOpts().filter(o => o.hint === 'MICROCODE').length === PORTS.length-1, 'the menu identifies hand-written programs');
-      assert.deepStrictEqual(A.designOpenOpts().filter(o=>o.hint==='SPL').map(o=>o.label),['SMOOTHER']);
+      assert(K.menu == null && A.designOpenOpts().filter(o => o.hint === 'MICROCODE').length === PORTS.length-editable.length, 'the menu identifies hand-written programs');
+      assert.deepStrictEqual(A.designOpenOpts().filter(o=>o.hint==='SPL').map(o=>o.label),editable);
       // (the screen's prices for the DSP-88's budget are the engine's: S88Micro.NATIVES is held to Model.cpp by s88micro)
       assert.deepStrictEqual(MC.NATIVES.filter(([n, c]) => M.INS_COST[n] !== c), [], 'M.INS_COST prices every insert as the engine does');
       // the menu: every one of them, by a click
@@ -174,11 +177,11 @@ module.exports = (H, assert) => {
         assert(!p.error && (p.code || []).length > 0, m.name + ' compiles: ' + (p.error || ''));
         if (m.ported) {
           const src = MC.PORTED[m.name] || MC.OWN[m.name], own = MC.verify(src);
-          if (m.name==='SMOOTHER') {
+          if (editable.includes(m.name)) {
             H.frames(2);
             assert(p.spl && A.designText(p).trimEnd()===src.spl && p.about===src.about && H.hit('dz.text') && H.hit('dz.apply'),
-              'factory Smoother opens its editable SPL with its description and Apply');
-            lints('factory Smoother');
+              m.name+' opens its editable SPL with its description and Apply');
+            lints('factory '+m.name);
           }
           assert(!p.graph && p.ported === m.name && own.ok && p.cost === own.cost && json(p.code) === json(src.code) && (m.name !== 'ECHO' || p.cost === 139), m.name + ': its own program, at its price (' + p.cost + ')');
           continue;

@@ -88,6 +88,8 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [Smoother](../ui/spl/effects/smoother.spl) now supplies the factory program, panel and editable source. DSP-88 groups subtract, multiply and add in the sample loop. In a native timing check at 48 kHz with 128-sample buffers, SPL took 67 ns per stereo sample and the retired hand-written program took 81 ns. Changing four controls across 101 settings at three sample rates produced identical samples. [Regression tests](../tests/spl.test.mjs) check the factory output against independent filter equations at 44.1, 48 and 96 kHz.
 
+[Line Enhancer](../ui/spl/effects/line-enhancer.spl) uses the [factory effect workflow](../ui/spl/README.md#add-a-factory-effect). Its input energy check prevents overflow on the full-Speed attack test. It costs 154 cycles, up from 139, and took 97 ns per stereo sample against 96 ns in the same native test. The tone separation test still measures a ratio of 11.49 from a 6.02 input. The compiler copies shared mono outputs after gain and schedules sample history shifts directly.
+
 The compiler moves final mix and gain calculations to block instructions, bringing Smoother from 120 to 108 DSP cycles. Reusing state registers after their last read saves 12 cycles in Lowpass, six in Echo and three in Tremolo.
 
 ## Video library decisions

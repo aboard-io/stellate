@@ -45,7 +45,20 @@
     /** @type {(string|number)[][]} */ const post=[];
     /** @type {number[]} */ const postLines=[];
     const removed=new Set();
+    // When both channels return one value, export it once. Copy the
+    // finished block after any gain or mix, preserving the right source line.
+    const left=body.find(c=>c[0]==='BK' && c[1]===2);
+    const right=body.findIndex(c=>c[0]==='BK' && c[1]===3);
+    if (left && right>=0 && left[2]===body[right][2]) {
+      removed.add(right);
+      const r=+left[2];
+      reads.set(r,(reads.get(r)||0)-1);
+    }
     for (const [channel,input] of inputs.entries()) {
+      if (channel===1 && removed.has(right)) {
+        post.push(['BMOV',1,0,0]); postLines.push(lines[right]);
+        continue;
+      }
       const wet=2+channel, out=body.find(c=>c[0]==='BK' && c[1]===wet);
       if (!out) throw Error('Missing DSP output');
       const start=post.length;
@@ -488,18 +501,29 @@
       if (v.b) throw bad(line, n.toUpperCase() + ' IS A NUMBER, NOT A COMPARISON');
       emit(false, 'BK', 2 + i, reg(v).r);
     }
-    // the states set for the next sample: each its new value, through a copy where it is another state's old one
+    // Shift history from oldest to newest, before replacing the head.
+    // A cycle (e.g. a swap) needs one temporary to break it.
     const olds = new Set(sreg.values());
-    // Read every old state before overwriting any. Keep the assignment line
-    // through both passes, including stores of folded constants.
     const moved = states.flatMap(([n]) => {
       const r = /** @type {number} */ (sreg.get(n));
       const {v,assigned} = /** @type {Ent} */ (env.get(n));
-      if (!isC(v) && v.r === r) return [];
-      line = assigned ?? at;
-      const value = !isC(v) && olds.has(v.r) ? opI('KMULI', v, 1) : v;
-      return [{r,value,assigned}];
+      return !isC(v) && v.r===r ? [] : [{r,value:v,assigned}];
     });
+    const copies=moved.filter(({value:v})=>!isC(v) && olds.has(v.r));
+    while (copies.length) {
+      const needed=new Set(copies.map(({value:v})=>isC(v)?-1:v.r));
+      const i=copies.findIndex(({r})=>!needed.has(r));
+      if (i<0) {
+        const c=copies[0];
+        line=c.assigned??at;
+        c.value={r:emit(false,'KMOV',alloc(),reg(c.value).r),ch:false};
+        continue;
+      }
+      const [c]=copies.splice(i,1);
+      line=c.assigned??at;
+      emit(false,'KMOV',c.r,reg(c.value).r);
+      moved.splice(moved.indexOf(c),1);
+    }
     const kept=new Set(moved.flatMap(({value})=>isC(value)?[]:[value.r]));
     const {post,postLines}=blockOutputs(pre,body,bodyLines,[inL,inR],kept);
     // Give a temporary its final state register when the old value is

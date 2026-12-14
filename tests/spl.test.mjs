@@ -291,6 +291,8 @@ end`);
     ['feedback mix','state a = 0.5\na = a * 0.5\nleft = left + a\nright = right - a'],
     ['shared wet','let w = left * right\nleft = w + 0.25\nright = w * 0.5'],
     ['delay','state a = 0\nright = a\na = left'],
+    ['history','state a = 0\nstate b = 0\nstate c = 0\nright = c\nc = b\nb = a\na = left'],
+    ['cycle with fanout','state a = 1\nstate b = 2\nstate c = 3\nstate d = 4\nlet temp = a\na = b\nb = c\nc = temp\nleft = d\nd = temp\nright = a'],
     ['swap','state a = 1\nstate b = 2\nlet old = a\na = b\nb = old\nleft = old\nright = a'],
     ['alias','state a = 1\nlet old = a\na = a + left\nright = old\nleft = a'],
     ['shared','state a = 1\nstate b = 2\nlet v = a + b\na = v\nb = v\nleft = a\nright = b']
@@ -303,7 +305,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -353,6 +355,16 @@ end`);
   let limit;
   try { E.from('effect HUGE\nrepeat 64\nrepeat 64\nleft = left * 0.99\nend\nend\nend'); } catch(e) { limit=e; }
   check(limit?.line===4 && limit.message.includes('1024 instructions'),'stop unrolling at the chip instruction limit on the source line');
+  const enhancer=E.from(readFileSync(join(root,'ui/spl/effects/line-enhancer.spl'),'utf8'));
+  const mono=enhancer.prog.code;
+  check(mono.filter(c=>c[0]==='BK').length===1 && mono.at(-1).join()==='BMOV,1,0,0' &&
+    enhancer.prog.spl.split('\n')[enhancer.sourceLines.at(-1)-1].trim()==='right = left' &&
+    MC.verify(enhancer.prog).cost<=154,'mono output copies the final gain once and points to the right channel assignment');
+  for (const mode of [0,100]) {
+    const [out,other]=call('microRun',enhancer.prog,inL,inR,[100,mode,100,100],sr);
+    check(out.every((v,i)=>Math.abs(v)<2 && v===other[i]) && out.some(v=>Math.abs(v)>0.1),
+      'a sharp attack at full Speed stays finite on both channels in mode '+mode);
+  }
   const smooth=E.from(readFileSync(join(root,'ui/spl/effects/smoother.spl'),'utf8'));
   const factory=JSON.parse(readFileSync(join(root,'ui/micro/smoother.json'),'utf8'));
   check(factory.spl===smooth.prog.spl && JSON.stringify(factory.code)===JSON.stringify(smooth.prog.code),

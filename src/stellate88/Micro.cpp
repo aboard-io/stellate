@@ -18,9 +18,9 @@ const OpInfo OPS[OP_COUNT] = {
 #include "Instructions.inc"
 };
 
-// Internal dispatch only. The three instructions retain their own operands,
+// Internal dispatch only. The instructions retain their own operands,
 // register writes, cycle prices and source locations in the program.
-constexpr uint8_t SUB_MUL_ADD = OP_COUNT;
+constexpr uint8_t SUB_MUL_ADD = OP_COUNT, MUL_ADD = OP_COUNT + 1;
 
 float sat3(float y) {
     const float v = y < -1.5f ? -1.5f : y > 1.5f ? 1.5f : y;
@@ -738,16 +738,18 @@ void Machine::decode() {
             ++ncold;
         }
     }
-    // SPL filters often update state with y + (x - y) * gain. Dispatch
-    // the arithmetic together inside SAMPLE, keeping explicit float
-    // rounding and independently triggered cold instructions separate.
-    for (size_t j = size_t(ncold); j + 2 < dec.size(); ++j) {
-        Dec& sub = dec[j];
-        const Dec& mul = dec[j + 1];
-        const Dec& add = dec[j + 2];
-        if (sub.op == KSUB && mul.op == KMUL && add.op == KADD &&
-            inReg[sub.in - pr.code.data()] && !sub.f && !mul.f && !add.f)
-            sub.op = SUB_MUL_ADD;
+    // Filters use sums of products and y + (x - y) * gain. Dispatch
+    // each group together inside SAMPLE. Keep explicit float rounding
+    // and independently triggered cold instructions separate.
+    for (size_t j = size_t(ncold); j + 1 < dec.size(); ++j) {
+        Dec& first = dec[j];
+        if (first.f || !inReg[first.in - pr.code.data()]) continue;
+        const bool sub = first.op == KSUB;
+        const size_t k = j + (sub ? 1 : 0);
+        if (k + 1 >= dec.size() || dec[k].op != KMUL || dec[k + 1].op != KADD ||
+            dec[k].f || dec[k + 1].f) continue;
+        first.op = sub ? SUB_MUL_ADD : MUL_ADD;
+        j = k + 1;
     }
     fresh = true;
 }
@@ -774,9 +776,12 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         case KMOV: kd = ka; break;
         case KADD: kd = ka + kb; break;
         case KSUB: kd = ka - kb; break;
-        case SUB_MUL_ADD: {
+        case SUB_MUL_ADD:
             kd = ka - kb;
-            const Dec& mul = *++it;
+            ++it;
+            [[fallthrough]];
+        case MUL_ADD: {
+            const Dec& mul = *it;
             *mul.kd = *mul.ka * *mul.kb;
             const Dec& add = *++it;
             *add.kd = *add.ka + *add.kb;
