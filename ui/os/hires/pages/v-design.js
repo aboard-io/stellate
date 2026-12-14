@@ -1662,6 +1662,7 @@ function explainStep(op, args, p) {
       const packed=Number(args[3]), mode=['low-pass','band-pass','high-pass','notch','morph'][(packed>>8)&7];
       return 'Sweep '+a+' through a '+mode+' filter into '+out+'. Cutoff B'+(packed&15)+', resonance B'+((packed>>4)&15)+'.';
     }
+    case 'BQGATE': return 'Filter '+a+' through '+b+' while B'+(Number(args[3])&15)+' is positive. Otherwise pass through and hold the filter state.';
     case 'BQ': return 'Filter ' + a + ' through ' + b + ' into ' + out + '.';
     case 'SAMPLE': return 'Repeat the following steps for each audio sample.';
     case 'END': return 'End of the sample loop.';
@@ -1683,6 +1684,7 @@ function explainStep(op, args, p) {
     case 'DLOOP': return out+' = '+((Number(args[3])&256)?'delay tap':'feedback mix')+' on line '+(Number(args[3])&3)+', time in B'+((Number(args[3])>>4)&15);
     case 'BENV': return out+' = '+(Number(args[3])?'peak of ':'envelope of ')+a+' using '+b;
     case 'BABS': return out+' = magnitude of '+a;
+    case 'DCUBIC': return out+' = four-point read '+a+' samples back on delay '+b;
     case 'DTAP': return out + ' = ' + a + ' samples back on delay ' + b;
     case 'DWRITE': return 'Write ' + a + ' to delay ' + out;
     case 'KLAST': return out + ' = latest sample from ' + a;

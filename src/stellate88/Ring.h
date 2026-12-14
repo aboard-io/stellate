@@ -15,6 +15,15 @@
 
 namespace s88 {
 
+// Four neighboring samples in a circular buffer, interpolated from i toward i+1.
+template<typename T>
+inline float cubicAt(const std::vector<T>& r, size_t n, size_t i, float f) {
+    const size_t h = i == 0 ? n - 1 : i - 1, j = i + 1 >= n ? i + 1 - n : i + 1, k = i + 2 >= n ? i + 2 - n : i + 2;
+    const float y0 = r[h], y1 = r[i], y2 = r[j], y3 = r[k];
+    const float c1 = 0.5f * (y2 - y0), c2 = y0 - 2.5f * y1 + 2 * y2 - 0.5f * y3, c3 = 0.5f * (y3 - y0) + 1.5f * (y1 - y2);
+    return (((c3 * f + c2) * f + c1) * f + y1);
+}
+
 struct RingAt {
     size_t n, i; // the ring's length; the sample at or before the place
     float f;     // how far past it, 0..1
@@ -32,10 +41,7 @@ struct RingAt {
     }
     // by four points (a Hermite cubic): flat to 12 kHz between samples, where the line loses 3 dB (VINYL's)
     float cubic(const std::vector<int16_t>& r) const {
-        const size_t h = i == 0 ? n - 1 : i - 1, j = i + 1 >= n ? i + 1 - n : i + 1, k = i + 2 >= n ? i + 2 - n : i + 2;
-        const float y0 = r[h], y1 = r[i], y2 = r[j], y3 = r[k];
-        const float c1 = 0.5f * (y2 - y0), c2 = y0 - 2.5f * y1 + 2 * y2 - 0.5f * y3, c3 = 0.5f * (y3 - y0) + 1.5f * (y1 - y2);
-        return (((c3 * f + c2) * f + c1) * f + y1) * (1.f / 16384);
+        return cubicAt(r, n, i, f) * (1.f / 16384);
     }
 };
 inline float ringAt(const std::vector<int16_t>& r, double p) { return RingAt(r.size(), p).line(r); }

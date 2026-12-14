@@ -140,6 +140,8 @@ enum Op : uint8_t {
     BSLIDE,  // ramp from K a to K b across a whole render call, saving the target in K a
     KCMP, BCMP, // d = a compared to b, imm 0 <, 1 <=, 2 ==, 3 !=
     KSEL,       // d = a if b > 0.5, otherwise keep d
+    DCUBIC,     // four-point fractional delay, three samples back or more
+    BQGATE,     // process only while the gate is positive, otherwise bypass and freeze history
     OP_COUNT
 };
 

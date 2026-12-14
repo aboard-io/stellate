@@ -1,0 +1,189 @@
+# @title Vinyl
+# @insert VINYL
+# @icon fx:VINYL
+# @about Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns.
+effect VINYL
+  about "Cut a stereo groove, follow it with a moving stylus and listen to the surface."
+  knob SPEED = 0
+  knob WEAR = 30
+  knob WARP = 20
+  knob STOP = 0
+  faceplate "Vinyl"
+  meter level
+  automation step
+  signal buzz
+  scope wave 48 ms
+  control SPEED "Speed" choice 0 2 "" "Set the rotation rate. At 78 the groove is mono and the top end rolls off earlier."
+  mark SPEED 0 "33"
+  mark SPEED 50 "45"
+  mark SPEED 100 "78"
+  control WEAR "Wear" linear 0 100 "%" "Lose high frequencies, add crackle and hear a scratch once per turn above halfway."
+  control WARP "Warp" linear 0 100 "%" "Bend the pitch once per revolution."
+  switch STOP "Power off" "Let the platter coast to a stop. Switch back to catch up with the track."
+  line grooveL = 2
+  line grooveR = 2
+  state speed = 1
+  state behind = 0
+  state braking = 0
+  state turns = 0
+  state target = 0
+  state countdown = 0
+  state bits = 1779033703
+  state rumble = 0
+  state hissL = 0
+  state hissR = 0
+  state clickL = 0
+  state clickR = 0
+  state popL = 0
+  state popR = 0
+
+  let setting = scaled(SPEED)
+  let wear = float32(WEAR)
+  let rps = 100 / 180
+  let top = 20000 * pow(0.35, wear)
+  let bottom = 18
+  let popHz = 1600
+  let surface = 1
+  let ticks = 0.5
+  if setting == 1
+    rps = 0.75
+  end
+  if setting == 2
+    rps = 1.3
+    top = 6000 - 2500 * wear
+    bottom = 90
+    popHz = 900
+    surface = 3.2
+    ticks = 8
+  end
+
+  # Cut the bass in mono. A shellac disc carries one channel throughout.
+  let mid = float32((left + right) * 0.5)
+  let side = highpassWhen(setting != 2, float32((left - right) * 0.5), 150, 0.54)
+  let width = highpassWhen(setting != 2, float32(side), 150, 1.31)
+  let stereoWidth = float32(float32(width) * float32(0.9))
+  if setting == 2
+    stereoWidth = 0
+  end
+  left = float32(mid + stereoWidth)
+  right = float32(mid - stereoWidth)
+  let cutoff = min(0.42 * sr, top)
+  for x in stereo
+    let bassCut = highpass(x, bottom, 0.707)
+    let rolled = lowpass(float32(bassCut), cutoff, 0.707)
+    let groove = lowpass(float32(rolled), min(0.45 * sr, cutoff * 1.3), 0.54)
+    let treble = highpass(float32(groove), 4000, 0.707)
+    let crushed = softLimit(float32(treble * 3)) / 3
+    let y = float32(float32(groove) + 0.6 * wear * (crushed - treble))
+    x = roundAway(clamp(y, -1.99, 1.99) * 16384) / 16384
+  end
+
+  # The motor coasts for two beats and spins back up in 400 ms.
+  if STOP >= 0.5
+    braking = 1
+    speed = max(0, float32(speed - float32(1 / (clamp(120 / bpm, 0.5, 3) * sr))))
+  else
+    if speed <= 0
+      behind = 0.003 * sr - 1
+    end
+    speed = min(1, float32(speed + float32(2.5 / sr)))
+  end
+  let previous = turns
+  turns = (turns + rps * speed / sr) % 1
+  countdown = countdown - 1
+  if countdown <= 0
+    countdown = sr * 0.5
+    bits = nextSeed(bits)
+    target = float32(seedNoise(bits))
+  end
+  let drift = lag(target, 0.00001)
+  let warp = slideKnob(WARP)
+  let wobble = 1.25 + sinTurns(turns) + 0.25 * sinTurns(turns * 2 + 0.7 / 6.283185307179586)
+  let live = sr * (0.003 + warp * 0.008 * wobble / (6.283185307179586 * rps) + 0.0002 * (1 + drift))
+  let distance = live
+  if braking > 0
+    distance = behind + 1 - speed
+  end
+  behind = distance
+  if speed >= 1
+    let gap = distance - live
+    behind = distance - gap * min(1, 1 / max(0.00000004 * sr, min(0.04 * sr, gap)))
+    if gap <= max(1, 0.00004 * sr)
+      braking = 0
+      behind = live
+    end
+  end
+  let l = cubicTap(grooveL, distance)
+  let r = cubicTap(grooveR, distance)
+  write(grooveL, left)
+  write(grooveR, right)
+  left = l * speed
+  right = r * speed
+
+  # Sharp ticks land anywhere across the groove. Pops hit both channels.
+  if speed > 0
+    bits = nextSeed(bits)
+    if chance(bits) < (ticks + 90 * wear * wear) * speed / sr
+      bits = nextSeed(bits)
+      let tick = fromDb(-44 + 24 * wear + 10 * seedNoise(bits)) * surface
+      bits = nextSeed(bits)
+      let pan = chance(bits)
+      bits = nextSeed(bits)
+      if seedNoise(bits) < 0
+        tick = -tick
+      end
+      clickL = tick * sqrt(1 - pan)
+      clickR = tick * sqrt(pan)
+      if setting == 2
+        clickL = tick * 0.7
+        clickR = clickL
+      end
+    end
+    bits = nextSeed(bits)
+    if chance(bits) < (0.05 + 1.5 * wear * wear) * speed / sr
+      bits = nextSeed(bits)
+      let thump = fromDb(-36 + 18 * wear + 6 * seedNoise(bits)) * surface
+      bits = nextSeed(bits)
+      if seedNoise(bits) < 0
+        thump = -thump
+      end
+      popL = thump
+      popR = thump
+    end
+    if wear > 0.5 and previous < 0.37 and turns >= 0.37
+      let scratch = fromDb(-40 + 28 * (wear - 0.5)) * surface
+      popL = popL + scratch
+      popR = popR + scratch
+    end
+    bits = nextSeed(bits)
+    rumble = rumble + (seedNoise(bits) - rumble) * (125.66370614359172 / sr)
+  end
+  let dullL = lowpassWhen(speed > 0, popL, popHz, 0.707)
+  let dullR = lowpassWhen(speed > 0 and setting != 2, popR, popHz, 0.707)
+  if speed > 0
+    let bass = rumble * fromDb(-60 + 18 * wear) * 20 * speed
+    let hiss = fromDb(-74 + 22 * wear) * surface * speed
+    bits = nextSeed(bits)
+    let a = seedNoise(bits)
+    hissL = hissL + (a - hissL) * 0.35
+    let noiseL = (a - hissL) * hiss + clickL + dullL * 3
+    left = left + noiseL + bass
+    let fast = exp(-1 / (0.00012 * sr))
+    let slow = exp(-1 / (0.0015 * sr))
+    clickL = clickL * fast
+    popL = popL * slow
+    if setting == 2
+      right = right + noiseL + bass
+    else
+      bits = nextSeed(bits)
+      let b = seedNoise(bits)
+      hissR = hissR + (b - hissR) * 0.35
+      right = right + (b - hissR) * hiss + clickR + dullR * 3 - 0.6 * bass
+      clickR = clickR * fast
+      popR = popR * slow
+    end
+  end
+  def chance(s)
+    return float32(float32(seedNoise(s)) * 0.5 + 0.5)
+  end
+end

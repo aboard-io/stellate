@@ -641,6 +641,7 @@ window.S88App.splFiles = {
     "transient",
     "tremolo",
     "vhs",
+    "vinyl",
     "wah",
     "wider",
     "zdf-filter",
@@ -1328,6 +1329,12 @@ window.S88App.splMetadata = {
     "insert": "VHS",
     "icon": "fx:VHS",
     "about": "Hold a key and raise Tracking. Listen for the pitch to drift. Turn Tracking down and raise Ticks to hear the rotating heads switch."
+  },
+  "effects/vinyl": {
+    "title": "Vinyl",
+    "insert": "VINYL",
+    "icon": "fx:VINYL",
+    "about": "Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns."
   },
   "effects/wah": {
     "title": "Wah",
