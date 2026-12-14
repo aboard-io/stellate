@@ -9986,6 +9986,11 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   its state register if the last read of the old value happens by the first write. Otherwise the old value stays
   available through the output instructions. This lets a one-sample delay return the previous input correctly. A knob
   past four is P5..P16 (K128 on).
+- **Clock.** `beatPhase(beats)` uses BCLOCK with a period fixed for each processing chunk. While stopped
+  the clock runs on at the song tempo. Playback follows the transport position. Each of up to eight clocks
+  uses one block register (B8..B15) and four consecutive writable scalar registers. The compiler shares
+  identical constant periods or the same control register. Literal periods below 1/16 beat are rejected.
+  BCLOCK clamps a moving control to that minimum. Script previews four beats at the song tempo.
 - **Registers.** The compiler assigns the 172 writable scalar registers after scheduling the instructions.
   Each state keeps its register. A result computed once per chunk and used in SAMPLE stays available for
   the entire loop. Other temporaries release their registers after the last read, even when both operands

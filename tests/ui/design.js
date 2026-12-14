@@ -1285,6 +1285,26 @@ module.exports = (H, assert) => {
       Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
   };
+  T['design: Tremolo follows tempo edits across preview blocks'] = async () => {
+    const original=V.clone(M.song), saved={...U.spl}, design={...U.design};
+    try {
+      await C.exec('song.init',{}, {confirmed:true}); H.page('design');
+      C.exec('song.bpm',{value:120});
+      await C.exec('spl.open',{name:'effects/tremolo'});
+      C.exec('spl.effect',{k:1,value:100}); H.wait(200); H.frames(2);
+      // The test buzz crosses zero at sample 16000. Measure just after it.
+      const gain=i=>A.effectDraft().wet[0][i+1]/A.effectDraft().dry[i+1];
+      assert(gain(8000)<0.001 && gain(16000)>0.999);
+      C.exec('song.bpm',{value:60}); H.wait(200); H.frames(2);
+      assert.strictEqual(A.effectDraft().samplesPerBeat,32000);
+      assert.strictEqual(A.effectDraft().dry.length,128000);
+      assert(gain(16000)<0.001 && gain(32000)>0.999);
+      Doc.undo(); H.wait(200); H.frames(2);
+      assert(gain(8000)<0.001 && gain(16000)>0.999);
+      assert.strictEqual(A.effectDraft().dry.length,64000);
+      lints('Tremolo preview');
+    } finally { Doc.load(original); Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
+  };
   T['design: Key swell simulates a release and velocity without installing test data'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design}, mix={...U.mix};
     try {

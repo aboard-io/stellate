@@ -86,6 +86,8 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [DSP register allocation](../ui/spl/README.md#follow-an-effect-into-the-dsp) keeps state and per-chunk controls available across samples. The [compiler checks](../tests/spl.test.mjs) compare a 64-pass calculation with both engines, check the reserved addresses for knobs 5 through 16 and check source locations for register and instruction limits.
 
+[Tremolo](../ui/spl/effects/tremolo.spl) uses [beatPhase](../ui/spl/README.md#follow-the-beat) to follow song position with BCLOCK. Both displays preview one bar. The program costs 51 cycles, down from 60. Tests cover transport jumps, tempo edits, Undo, clock sharing and the source line of the period calculation.
+
 [Key Swell](../ui/spl/effects/key-swell.spl) uses `trackGate` and `trackVelocity` to shape the volume. [Engine tests](../tests/s88micro.cpp) cover overlapping notes, release and first-block inputs. Both Script displays simulate the release and strike strength without saving them in the song.
 
 [Second String](../ui/spl/effects/string.spl) reads the latest MIDI note with `trackNote` (KNOTE 2). Both Script displays offer a temporary Test note. [The example](../ui/spl/README.md#let-the-track-tune-an-effect) uses a fixed pitch before the first note arrives.

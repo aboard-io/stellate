@@ -60,7 +60,7 @@ Open [Spinning solid](pictures/solid.spl) and find `solid.cam key="pitch" value=
 
 In **Genre → Code**, type `def sec` and press **Tab**. You get `def sections(form)`. Press **Enter** to start the first indented line. Try `def var` to see the inputs to `variation`. Genre rules return values to the players. Song commands belong in Script.
 
-In [Tremolo](effects/tremolo.spl), shorten `speed` to `spe` in the last calculation. Press **Tab** just after the e. Try misspelling `DEPTH` as `DETPH` and look at the highlighted line. The editor suggests a spelling when the match is clear. You decide whether to change it.
+In [Tremolo](effects/tremolo.spl), shorten `speed` to `spe` on the `beatPhase` line. Press **Tab** just after the e. Try misspelling `DEPTH` as `DETPH` and look at the highlighted line. The editor suggests a spelling when the match is clear. You decide whether to change it.
 
 Tab looks for names declared above the cursor, including loop variables, function inputs and knobs. A script with `use "panels"` also knows `slider` because panels imports controls. To make your own library functions available, run `npm run spl:index` after editing the file and reload Stellate.
 
@@ -155,6 +155,21 @@ To keep an effect for later, choose **Run**. It writes the settings into
 the knob declarations and saves the program in Design. Choose **Use** to
 insert it separately. This two-step route also works on the small display.
 Each step has its own Undo.
+
+## Follow the beat
+
+Open [Tremolo](effects/tremolo.spl) in Script and choose **Preview** on the small display. Raise **Depth** to 100%. The graph shows one bar. At **Pulse** 1×, each beat begins loud and goes quiet halfway through. Turn Pulse to 2× and listen for the extra swell between beats.
+
+`beatPhase(beats)` tells you how far the song has travelled through a repeating cycle. It starts at zero, rises towards one, then returns to zero. Try replacing the phase line with `let phase = beatPhase(3)`. The next swell lands on beat four. Apply the effect to hear how a three-beat pulse moves through four-beat bars.
+
+| Expression | One cycle lasts |
+| --- | --- |
+| `beatPhase(0.25)` | A sixteenth note |
+| `beatPhase(0.5)` | An eighth note |
+| `beatPhase(1)` | A quarter note |
+| `beatPhase(4)` | One bar |
+
+Use a number, a knob or a calculation that stays constant through a processing block. The shortest period is 1/16 of a beat. Save the result in a `let` to share one clock across several calculations. Seeking follows the new song position. While stopped, the effect keeps moving at the current tempo.
 
 ## Let the track tune an effect
 

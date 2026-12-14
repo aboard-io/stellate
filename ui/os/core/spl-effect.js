@@ -186,7 +186,7 @@
     const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || states.some(s => s[0] === n);
     const word = (/** @type {string} */ n, /** @type {number} */ line) => {
       if (!NAME.test(n)) throw bad(line, 'A NAME IS A WORD');
-      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || SIDE.includes(n) || TRACK.includes(n) || n === 'tap' || n === 'write') throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
+      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || SIDE.includes(n) || TRACK.includes(n) || n === 'beatPhase' || n === 'tap' || n === 'write') throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
       if (taken(n)) throw bad(line, n.toUpperCase() + ' TWICE');
       return n;
     };
@@ -252,6 +252,7 @@
     const r = SP.parse(body.join('\n'));
     const lineOf = (/** @type {number} */ k) => (lines[k - 1] || { line: at }).line;
     if (!r.ok) throw bad(lineOf(r.line || 1), r.error || 'ERROR');
+    if (r.defs?.beatPhase) throw bad(lineOf(r.defs.beatPhase.line),'beatPhase is the song clock. Choose another function name.');
     if (r.uses && r.uses.length) throw bad(at, 'AN EFFECT USES NO LIBRARY');
     const {prog,sourceLines,registers} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], r.defs || {}, lineOf, at);
     if (text) prog.spl = text.slice(0, 20000);
@@ -278,6 +279,8 @@
     /** @typedef {{ kind: string, v: Val, at?: number, assigned?: number }} Ent */
     /** @type {(string | number)[][]} */ const pre = [], body = [];
     /** @type {number[]} */ const init = [0, 0, 0, 0, 0, 0, 0, 0];
+    // B0..B7 belong to stereo I/O, delay lines and Input B.
+    /** @type {Map<number,Val>} */ const clocks = new Map();
     // Track source alongside each scheduling queue. Zero denotes chip housekeeping.
     /** @type {number[]} */ const preLines = [], bodyLines = [];
     // State occupies fixed registers across samples. Temporary IDs live
@@ -410,6 +413,27 @@
           throw bad(line, 'NO ' + e.f.toUpperCase() + ' IN AN EFFECT');
         }
         case 'call': {
+          if (e.f === 'beatPhase') {
+            if (e.args.length!==1) throw bad(line,'Use beatPhase(1) for one cycle per beat.');
+            const beats=want(ex(e.args[0],env),'beatPhase');
+            if (!chOf(beats)) throw bad(line,'Give beatPhase a number or a control. Audio and state change within a beat.');
+            if (isC(beats) && !(beats.c>=1/16 && Number.isFinite(beats.c)))
+              throw bad(line,'The shortest clock period is 1/16 of a beat. Try beatPhase(0.25) for sixteenth notes.');
+            const period=reg(beats).r, prior=clocks.get(period);
+            if (prior) return prior;
+            const buf=8+clocks.size;
+            if (buf>=MC.NBUF) throw bad(line,'DSP-88 has eight effect clocks. Share a phase with let.');
+            // BCLOCK reads the period and retains three counters. Reserve a
+            // contiguous run, skipping the extended knob input addresses.
+            const start=free.findIndex((r,i)=>free[i+3]===r-3);
+            if (start<0) throw bad(line,'beatPhase needs four consecutive DSP registers. Use fewer states.');
+            const k=free.splice(start,4)[3];
+            emit(true,'KMOV',k,period);
+            emit(true,'BCLOCK',buf,0,k,0);
+            const phase={r:emit(false,'KLAST',alloc(),buf),ch:false};
+            clocks.set(period,phase);
+            return phase;
+          }
           if (e.f === 'tap') {
             if (e.args.length !== 2) throw bad(line, 'TAP(LINE, SECONDS)');
             const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, 'TAP(LINE, SECONDS): A LINE OF THE EFFECT\'S');
@@ -571,17 +595,25 @@
 
   /**
    * The block as a plain SPL script over a list of samples: what the program is held to. A run says the left
-   * samples, then the right, each a list. knobs 0 to 100 (as an insert's), sr, bpm; pos is 0.
-   * @param {ReturnType<typeof read>} r @param {number[]} inL @param {number[]} inR @param {{ knobs?: number[], sr?: number, bpm?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }} [o]
+   * samples, then the right, each a list. knobs 0 to 100 (as an insert's), sr, bpm, pos in sixteenths.
+   * @param {ReturnType<typeof read>} r @param {number[]} inL @param {number[]} inR @param {{ knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }} [o]
    */
   function reference(r, inL, inR, o = {}) {
     const sr = o.sr || 48000, num = (/** @type {number} */ x) => String(x), f32 = Math.fround;
-    const out = r.defs.concat([
+    // Plain SPL functions have local scope. Thread the sample position
+    // through helpers in the reference script when it uses the song clock.
+    const clock=r.prog.code?.some(c=>c[0]==='BCLOCK');
+    const helpers=new Set(r.defs.flatMap(s=>s.match(/^\s*def\s+(\w+)/)?.slice(1) || []));
+    const timed=(/** @type {string} */ s)=>!clock?s:s.replace(/\b(\w+)\s*\(\s*(\)?)/g,
+      (match,name,close)=>name==='beatPhase'||helpers.has(name)?name+'(clock_'+(close?')':', '):match);
+    const out = r.defs.map(timed).concat([
       'def tap(ln, secs)', '  let n = len(ln.b)', '  let d = clamp(secs * ln.sr, 1, n - 2)', '  let i = floor(d)', '  let a = ln.b[(ln.w - i) % n]',
       '  return a + (ln.b[(ln.w - i - 1) % n] - a) * (d - i)', 'end',
       'def write(ln, x)', '  ln.b[ln.w] = x', '  ln.w = (ln.w + 1) % len(ln.b)', 'end',
-      'let sr = ' + num(sr), 'let bpm = ' + num(o.bpm || 120), 'let pos = 0', 'let trackNote = ' + num(o.note ?? -1),
+      'let sr = ' + num(sr), 'let bpm = ' + num(o.bpm || 120), 'let pos = ' + num(o.pos ?? 0), 'let trackNote = ' + num(o.note ?? -1),
       'let trackGate = ' + num(o.gate ?? 0), 'let trackVelocity = ' + num(o.vel ?? 0)]);
+    if (clock) out.push('def beatPhase(clock_, beats)', '  let cycles_ = clock_ / (4 * max(beats, 0.0625))',
+      '  return cycles_ - floor(cycles_)', 'end');
     r.knobs.forEach((k, i) => out.push('let ' + k + ' = ' + num(f32(f32(Math.min(100, Math.max(0, o.knobs && o.knobs[i] != null ? o.knobs[i] : r.prog.defaults ? /** @type {number[]} */ (r.prog.defaults)[i] : 50))) / 100))));
     for (const [n, s] of r.lines) out.push('let ' + n + ' = {b: list(' + (Math.max(Math.floor(s * sr), MC.CHUNK) + 4) + ', 0), w: 0, sr: sr}');
     for (const [n, v] of r.states) out.push('let ' + n + ' = ' + num(v));
@@ -591,7 +623,8 @@
     out.push('let in_l_ = [' + Array.from(inL, x => num(f32(x))).join(', ') + ']', 'let in_r_ = [' + Array.from(inR, x => num(f32(x))).join(', ') + ']',
       'let out_l_ = []', 'let out_r_ = []', 'for left in in_l_ as n_', '  let right = in_r_[n_]');
     if (side) out.push('  let inputB = in_b_[n_]');
-    for (const l of r.main) out.push('  ' + l);
+    if (clock) out.push('  let clock_ = pos + n_ * (bpm / (15 * sr))');
+    for (const l of r.main) out.push('  ' + timed(l));
     out.push('  push(out_l_, left)', '  push(out_r_, right)', 'end', 'say out_l_', 'say out_r_');
     return out.join('\n') + '\n';
   }
@@ -618,7 +651,7 @@
   // SPL's block: effect NAME ... end, its body SPL
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
-    vocabulary: () => ({ names: IO.concat(SIDE, TRACK, Object.keys(READS)), funcs: Object.keys(FNS).concat('tap', 'write'),
+    vocabulary: () => ({ names: IO.concat(SIDE, TRACK, Object.keys(READS)), funcs: Object.keys(FNS).concat('beatPhase', 'tap', 'write'),
       words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'control', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'def', 'return', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');

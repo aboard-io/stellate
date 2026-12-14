@@ -154,11 +154,12 @@ Doc.listeners.push((why,ops)=>{
   effect.base=M.song;
   if (effect.bpm===M.song.bpm) return;
   const bpm=M.song.bpm || 120;
-  const d=effect={...effect,bpm,samplesPerBeat:60*testRate/bpm,wet:undefined,peak:undefined,error:undefined};
+  const d=effect={...effect,...testBuffers(effect.read,bpm,effect.hit,!!effect.side,effect),
+    wet:undefined,peak:undefined,error:undefined};
   setTimeout(()=>renderEffect(d),60);
 });
 /** @param {boolean} hit */
-function testSignal(hit, length=testRate*(hit?2.5:1.5), offset=0) {
+function testSignal(hit, length, offset=0) {
   const data=new Float32Array(length);
   let seed=88;
   for (let i=0;i<data.length-offset;i++) {
@@ -166,6 +167,18 @@ function testSignal(hit, length=testRate*(hit?2.5:1.5), offset=0) {
     data[i+offset]=hit ? (seed/2147483648)*Math.exp(-i/660) : (i%256/128-1)*Math.min(1,i/200,(data.length-1-i)/600);
   }
   return data;
+}
+// Keep a full bar in view for clocked effects, even after a tempo edit.
+/** @param {S88EffectRead} read @param {number} bpm @param {boolean} hit
+ * @param {boolean} connected @param {EffectDraft|null} prior */
+function testBuffers(read,bpm,hit,connected,prior) {
+  const samplesPerBeat=60*testRate/bpm;
+  const clock=read.prog.code?.some(c=>c[0]==='BCLOCK');
+  const length=clock ? Math.round(4*samplesPerBeat) : testRate*(hit?2.5:1.5);
+  const dry=prior && prior.hit===hit && prior.dry.length===length ? prior.dry : testSignal(hit,length);
+  const side=!window.S88Micro.readsSide(read.prog) ? undefined : !connected ? null :
+    prior?.side?.length===length ? prior.side : testSignal(true,length,testRate/2);
+  return {bpm,samplesPerBeat,hit,dry,side};
 }
 /** @param {EffectDraft} d */
 function renderEffect(d) {
@@ -227,14 +240,9 @@ function previewEffect(a) {
   }
   const hit=a.hit ?? (edit ? prior?.hit : read.face.signal==='hit');
   const bpm=M.song.bpm || 120;
-  const dry=prior && prior.hit===hit ? prior.dry : testSignal(hit);
-  // Undefined for single-input programs, null for a disconnected socket.
-  // A single delayed hit makes the response visible against a steady buzz.
   const connected=a.side ?? (!edit || !!prior?.side);
-  const side=!dual ? undefined : !connected ? null : prior?.side?.length===dry.length ?
-    prior.side : testSignal(true,dry.length,testRate/2);
-  const d=effect={bpm,samplesPerBeat:60*testRate/bpm,src:U.spl.src,base:M.song,read,values,source:prior?.source||false,scroll:prior?.scroll||0,
-    hit,dry,side,note,hold,velocity};
+  const d=effect={...testBuffers(read,bpm,!!hit,connected,prior),src:U.spl.src,base:M.song,read,values,
+    source:prior?.source||false,scroll:prior?.scroll||0,note,hold,velocity};
   setTimeout(()=>renderEffect(d),a.k==null?0:60);
 }
 // Only the compiler's knob declaration lines may change. Keep comments,

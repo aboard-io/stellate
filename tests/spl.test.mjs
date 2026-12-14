@@ -342,9 +342,9 @@ end`);
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
       const ref = await S.run(E.reference(r, inL, inR, { knobs, sr }), quiet);
       if (!ref.ok) { refOk = false; console.log(ref.line, ref.error); break; }
-      const L = JSON.parse(ref.out[0]), R = JSON.parse(ref.out[1]), o = MC.machine(p, sr).run(Float32Array.from(inL), Float32Array.from(inR), knobs, 120);
+      const L = JSON.parse(ref.out[0]), R = JSON.parse(ref.out[1]), o = MC.machine(p, sr).run(Float32Array.from(inL), Float32Array.from(inR), knobs, 120, 0, 8/sr);
       for (let i = 0; i < N; ++i) worst = Math.max(worst, Math.abs(o.L[i] - L[i]), Math.abs(o.R[i] - R[i]));
-      const e = call('microRun', p, inL, inR, knobs, sr);
+      const e = call('microRun', p, inL, inR, knobs, sr, null,null,null,null,null,null,null,null,[120,0,8/sr]);
       if (!(e && o.L.every((x, i) => x === Math.fround(e[0][i])) && o.R.every((x, i) => x === Math.fround(e[1][i])))) eng1 = false;
     }
     check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE') && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
@@ -421,6 +421,37 @@ end`);
     }
     check(worst===0,'factory SMOOTHER against independent filter equations at '+rate+' Hz, worst sample difference '+worst);
   }
+  const sync=E.from('effect SYNC\nknob SPAN = 50\nleft = cycle(SPAN)\nright = beatPhase(SPAN)\ndef cycle(period)\n  return beatPhase(period)\nend\nend');
+  const clockCode=sync.prog.code, clockIndex=clockCode.findIndex(c=>c[0]==='BCLOCK');
+  check(clockCode.filter(c=>c[0]==='BCLOCK').length===1 && clockIndex<clockCode.findIndex(c=>c[0]==='SAMPLE') &&
+    sync.sourceLines[clockIndex]===6 && MC.verify(sync.prog).ok,'two channels share a clock, mapped to the helper that requested it');
+  const timingRows=MC.instructionRows(sync.prog);
+  check(timingRows[clockIndex].sources.includes(clockIndex-1) &&
+    timingRows.some(row=>row.op==='KLAST' && row.sources.includes(clockIndex)),
+    'the listing traces a sample back through BCLOCK to the period control');
+  const timer=MC.machine(sync.prog,sr);
+  for (const [pos,bpm,k] of [[7.94,120,50],[43.3,97,25],[1.9,150,0],[-0.05,143,75]]) {
+    const inc=bpm/(15*sr), knobs=[k];
+    const ref=await S.run(E.reference(sync,l,rr,{knobs,sr,bpm,pos}),quiet);
+    const js=timer.run(l,rr,knobs,bpm,pos,inc);
+    const wasm=call('microRun',sync.prog,l,rr,knobs,sr,null,null,null,null,null,null,null,1,[bpm,pos,inc]);
+    const values=ref.ok?JSON.parse(ref.out[0]):[];
+    check(ref.ok && js.L.every((v,i)=>{
+      const cycles=(pos+i*inc)/(4*Math.max(1/16,k/100));
+      return Math.abs(v-(cycles-Math.floor(cycles)))<1e-6 && v===js.R[i] &&
+        Math.abs(values[i]-v)<1e-6 && v===Math.fround(wasm[0][i]) && v===Math.fround(wasm[1][i]);
+    }),'beatPhase follows a seek to '+pos+' at '+bpm+' BPM across partial chunks '+(ref.error||''));
+  }
+  const periods=Array.from({length:9},(_,i)=>'left = left + beatPhase('+(i+1)+')');
+  const multi=E.from(['effect MANY',...Array.from({length:119},(_,i)=>'state s'+i+' = 0'),...periods.slice(0,8),'end'].join('\n'));
+  const reservedClocks=multi.prog.code.filter(c=>c[0]==='BCLOCK').flatMap(c=>[0,1,2,3].map(i=>c[3]+i));
+  check(new Set(reservedClocks).size===32 && reservedClocks.every(r=>!MC.isInput(r) && r>=127) &&
+    MC.verify(multi.prog).ok,'eight clocks avoid state and extended knob registers');
+  for (const [body,msg] of [['beatPhase()',/one cycle/],['beatPhase(left)',/control/],['beatPhase(0)',/shortest/],[periods.join('\n'),/eight effect clocks/]]) {
+    let err;
+    try { E.from('effect BAD\n'+body+'\nend'); } catch(e) { err=e; }
+    check(err?.line===body.split('\n').length+1 && msg.test(err.message),'clock mistake explained on the correct line: '+msg);
+  }
   const tremoloSource = readFileSync(join(root, 'ui/spl/effects/tremolo.spl'), 'utf8');
   const face = E.from(tremoloSource).face;
   check(face.signal==='buzz' && JSON.stringify(E.from(tremoloSource.replace('signal buzz','signal hit')).prog.code)===
@@ -449,8 +480,8 @@ end`);
   const SR = 48000, sine = hz => Float32Array.from({ length: 9600 }, (_, i) => 0.5 * Math.sin(2 * Math.PI * hz * i / SR));
   const rms = (y, from = 4800) => { let a = 0; for (let i = from; i < y.length; ++i) a += y[i] * y[i]; return Math.sqrt(a / (y.length - from)); };
   const steady = new Float32Array(SR).fill(1), tremolo = prog('tremolo');
-  const pulse = MC.machine(tremolo, SR).run(steady, steady, [50, 100], 120);
-  const dry = MC.machine(tremolo, SR).run(steady, steady, [100, 0], 120);
+  const pulse = MC.machine(tremolo, SR).run(steady, steady, [50, 100], 120, 0, 8/SR);
+  const dry = MC.machine(tremolo, SR).run(steady, steady, [100, 0], 120, 0, 8/SR);
   check(pulse.L[0] > 0.99 && pulse.L[12000] < 0.01 && pulse.L[24000] > 0.99 &&
     pulse.L.every((x,i) => x === pulse.R[i]) && dry.L.every(x => x === 1),
     'TREMOLO: one cycle per beat, stereo linked, zero depth leaves the signal alone');

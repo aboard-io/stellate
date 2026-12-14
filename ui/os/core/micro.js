@@ -357,6 +357,8 @@
       const args = fields.filter(Boolean);
       const inputs = fields.filter((name, j) => name && (o[j + 1] === 'K' || (j > 0 && o[j + 1] === 'B')));
       if (o[0] === 'KIFNEG') inputs.push(fields[0]);
+      // BCLOCK reads the first register of its writable timing bank.
+      if (o[0] === 'BCLOCK') inputs.push(fields[2]);
       const sources = [...new Set(inputs.map(name => writers.get(name)).filter(k => k != null))];
       if (o[1] === 'W' || (o[1] === 'B' && !o[5])) writers.set(fields[0], i);
       if (o[0] === 'NATIVE') args.push(String((p.natives || [])[c[4] || 0] || 'N' + (c[4] || 0)));

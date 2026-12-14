@@ -543,8 +543,6 @@ V.effectScope=(d,x,y,w,h)=>{
   const rows=d.side ? 3 : 2, left=w<150?26:42, width=w-left-4, height=Math.floor((h-2)/rows)-2;
   G.fill(x,y,w,h,'well');
   const beat=width*d.samplesPerBeat/d.dry.length;
-  for (let pos=beat;beat>=1 && pos<width;pos+=beat)
-    G.fill(x+left+2+Math.round(pos),y+1,1,h-2,'wellLine');
   const full=Math.max(1,d.peak||0);
   for (let row=0;row<rows;row++) {
     const out=row===rows-1, channels=out ? d.wet : [row && d.side || d.dry];
@@ -569,6 +567,9 @@ V.effectScope=(d,x,y,w,h)=>{
       if (dy) G.fill(x+left+2+i,mid-dy,1,2*dy,out?'amber':row?'play':'opTABLE');
     }
   }
+  // Draw on top so the dry trace cannot hide the beat divisions.
+  if (d.wet) for (let pos=beat;beat>=1 && pos<width-0.5;pos+=beat)
+    G.fill(x+left+2+Math.round(pos),y+1,1,h-2,'wellLine');
 };
 V.effectSettings=d=>{
   const controls=d.read.face.controls;
@@ -1439,6 +1440,7 @@ function explainStep(op, args, p) {
     case 'KSUB': case 'BSUB': return out + ' = ' + a + ' - ' + b;
     case 'KMUL': case 'KMULI': case 'BMUL': case 'BMULK': case 'BMULI': return out + ' = ' + a + ' × ' + b;
     case 'KDIV': return out + ' = ' + a + ' / ' + b + ' (zero if the divisor is zero)';
+    case 'BCLOCK': return out + ' = phase over ' + a + ' beats, aligned with the song';
     case 'KNOTE': return out + ' = ' + (a==='2'?'latest track note (−1 before the first note)':a==='1'?'latest strike velocity (0 to 1)':'gate (1 while a key is held)');
     case 'KPOW': return out + ' = ' + a + ' raised to the power ' + b;
     case 'KFLOOR': return 'Round ' + a + ' down into ' + out;

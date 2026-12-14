@@ -148,12 +148,13 @@ module.exports = (H, assert) => {
       assert.strictEqual(tab('mangle TEST makes\n  vel = velo'), '');
       assert.strictEqual(tab('effect TEST\n  song.bp'), '');
       assert.strictEqual(tab('effect TEST\n  let pitch = trackN'), 'ote ');
+      assert.strictEqual(tab('effect TEST\n  let phase = beatP'), 'hase');
       assert.strictEqual(tab('effect TEST\n  knob POWER = 50\n  control POW'), 'ER ');
       const src = fs.readFileSync(path.join(root, 'spl/effects/tremolo.spl'), 'utf8');
-      const draft = src.replace('phase + speed', 'phase + spe');
+      const draft = src.replace('1 / speed', '1 / spe');
       C.exec('spl.text', { value: draft }); H.frames(2); H.clickId('sp.src');
       const ed = K.edit;
-      TX.goTo(ed, draft.indexOf('spe *') + 3); H.key('Tab');
+      TX.goTo(ed, draft.indexOf('spe)') + 3); H.key('Tab');
       assert.strictEqual(ed.value, src, 'the right suffix inserted before an operator');
       H.key('z', { metaKey: true }); assert.strictEqual(ed.value, draft);
       H.key('z', { metaKey: true, shiftKey: true }); assert.strictEqual(ed.value, src);
