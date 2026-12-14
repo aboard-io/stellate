@@ -109,6 +109,9 @@ passed its null tests on the factory songs.
   generated sets, then the wave sets. Two bars: SHAPE and WIDTH (or DCW). TABLE and PD are no longer kinds; NOISE is one.
   A sound's plain OSC and PD operators become cube shapes when it loads (`M.cubeOps`), except those a chip voice or a
   driver's WAVE or PULSE table drives.
+- **The cube on the card.** On SOUND each oscillator draws its cube beside its envelope, in its own colour
+  (A blue, B green, C orange, D purple): the lattice ticked along the edges, the point where it reads now with a
+  trail, and through the point the wave it plays there, running. The engine reports every operator's place.
 - **The LFO cube.** LFO shape CUBE reads a set's frames; LFO SHAPES holds the nine periodic shapes. `LFO 1..4 SHAPE`
   are destinations, so one LFO can turn another's shape. MOD shows the set, SHAPE and the picture.
 
@@ -393,13 +396,217 @@ which keeps the work in scripts and data, not in new screen code.
 What it costs: MIX between unlike generators or effects runs both; CHANCE and STEP are nearly free; a cascade
 is a handful of multiplies a tick. The slow cubes are cheap. Only the wave cube runs at audio rate.
 
+## Kernel cubes
+
+A kernel is the shape an effect is made of. A kernel cube stores that shape at each corner as a curve, the same
+256 points a wave frame has, and reads it with MIX. It is the closest relative of the wave cube, and the idea
+that carries furthest into effects.
+
+| Effect | Its kernel, as a curve | Corners might be |
+|---|---|---|
+| Shaper, drive | output against input | soft, hard, fold, crush |
+| Filter, EQ | gain against frequency (log) | low-pass, band, comb, vowel |
+| Echo | tap level against time (log) | single, dotted, swarm, reverse |
+| Reverb | energy against time, and tone against time | room, plate, hall, shimmer |
+| Vocoder | four curves against frequency: see below | by voice |
+
+**The vocoder, worked.** Run sixteen bands always. Its character is four curves across the spectrum, each stored
+as a frame and sampled at the band centres:
+
+- *layout*: where each band sits and how wide;
+- *mapping*: which band of the voice drives which band of the carrier (a shift of it is the formant shift);
+- *emphasis*: each band's gain;
+- *response*: each band's attack and release.
+
+Eight bands is sixteen with each neighbouring pair tied to its shared level. So the number of bands is a
+continuous axis: each band's level is a mix of its own and its pair's, and between 8 and 16 the pairs come
+apart with no click and no rebuild. A fifth curve, *motion*, gives each band a phase and a depth on one shared
+LFO: flat is tremolo, a ramp is a wave climbing the spectrum, a zigzag sets odd bands against even. One LFO and
+one curve stand in for sixteen routes. A cube for it: X the bands (8 to 16), Y the mapping (formant down to up),
+Z the motion (still to alternating). And the sixteen levels are a source too: the voice's spectrum as a vector,
+which a small projection turns into a point that can move any other cube.
+
+**Each setting says how it is read.** An effects cube is mostly MIX, with exceptions, and the setting declares
+which:
+
+| Setting | Mixed naively | Declared as |
+|---|---|---|
+| delay time | the pitch slides, as tape does | STEP, or two taps crossfaded |
+| a synced division | lands off the grid | STEP |
+| feedback | 0.90 to 0.99 is a leap | decay time, in log time |
+| reverb size | zipper, pitch artefacts | two reverbs crossfaded, or STEP |
+| cutoff, a band's centre | bunches at the top | octaves |
+| drive, wet level | fine | decibels; wet against dry at equal power |
+| a compressor's ratio | fine | its slope |
+
+Effects are slow cubes. In a song they sit beside the mix cube and take their points from the form path: a
+build is one leg that opens a filter, lengthens a reverb and raises an echo's feedback together.
+
+## Cubes in SPL
+
+SPL has what this needs already (maps, lists, functions, `use`, bars written as strings), so cubes are a
+library, `use "cube"`, and no new syntax. Five ideas carry it.
+
+1. **A cube is a map** made by one call. Its kind says what the corners hold and how they are read.
+2. **Corners come from a function of the axes**, so nobody writes out 64.
+3. **Places have names**, so a path reads as an arrangement.
+4. **A path is a list**, and a motif's transformations are functions on it.
+5. **Wiring is one verb:** something drives a cube's point.
+
+```spl
+use "cube"
+
+# a wave cube: X from sine to saw, Y folds it, Z adds noise
+def growl_corner(x, y, z)
+  return noise(z * 0.3) + fold(blend(sine, saw, x), y * 4)
+end
+let growl = cube("wave", [4, 4, 2], growl_corner)
+
+# a rhythm cube: corners are bars, written as grooves already are
+let hats = cube("rhythm", [2, 2, 1], {
+  "0 0": "x...x...x...x...",  "1 0": "x.x.x.x.x.x.x.x.",
+  "0 1": "..x...x...x...x.",  "1 1": "x.xxx.x.x.xxx.x."
+})
+
+# a harmony cube has no corners to write: theory gives the lattice
+let keys = cube("harmony", {root: "D", mode: "dorian"})
+
+# names, then an arrangement: a place, and the bars taken to reach the next
+mark(form, "intro", [10, 20, 30])
+mark(form, "verse", [60, 50, 40])
+mark(form, "chorus", [120, 110, 90])
+drive(form, path(["intro", 4, "verse", 8, "chorus", 8]))
+
+# a motif is a short path; development is geometry
+let hook = path([[0, 3, 0], 1, [2, 3, 0], 1, [4, 3, 10], 2])
+play(lead, [hook, slide(mirror(hook), 2), hook, stretch(reverse(hook), 2)])
+
+# movers and wiring
+drive(growl, orbit({shape: "circle", bars: 2}))
+drive(hats, walk({speed: 0.2, seed: 7}))
+drive(growl.x, chip.cube)
+cascade(form, {hats: "same", growl: "same"})
+
+# asking
+say read(hats, [64, 0, 0])
+say near(form)
+```
+
+| Word | Does |
+|---|---|
+| `cube(kind, dims, corners)` | makes one; corners from a function, a map of places, or nothing where the kind gives them |
+| `mark(c, name, place)` | names a place |
+| `path(list)` | places (or names) and the bars between; `loop`, `release` as options |
+| `slide`, `mirror`, `reverse`, `stretch` | a path moved: transpose, invert, retrograde, augment |
+| `orbit`, `walk` | movers that give a point: three locked LFOs; smooth random in three |
+| `drive(target, mover)` | a cube, or one axis of one, follows a mover |
+| `cascade(parent, children)` | the parent's read sets the children's points |
+| `read(c, place)`, `near(c)` | what a place yields; the named place nearest the point |
+| `curve(fn)`, `curve("0 .2 .8 1")` | a kernel's frame from a function or from breakpoints |
+
+The library guarantees three things: the same song gives the same result (CHANCE is seeded from song, part, bar
+and step); one statement is one undo; an error names the corner ("corner 1 0 1: a rhythm needs 16 steps").
+
+Buildable on the engine as it stands: `cube("wave", ...)` writing a song's own set, `mark`, a `path` as
+AUTOMORPH's legs, and `drive(x, chip.cube)`. The other kinds, `cascade`, `orbit` and `walk` wait for the engine
+work below. (SPL functions are written with `def`; whether one can be passed by name was not checked.)
+
+## RIVER in cubes and paths
+
+The demo song, read from its definition (ui/model.js, `demo()`): D dorian, 104 BPM, swing 56 %, sixteen bars,
+eight parts. Nothing here is built; it is the proof of step 7 on paper.
+
+**What RIVER is.** It builds once and never falls back.
+
+| Bars | Sounding | Parts |
+|---|---|---|
+| 1 to 2 | PERC, TEXTURE | 2 |
+| 3 to 4 | + DRUMS | 3 |
+| 5 to 8 | + BASS, PAD (TEXTURE stops) | 4 |
+| 9 to 12 | + KEYS, SINGER | 6 |
+| 13 to 16 | + LEAD; a drum fill in bar 16 | 7 |
+
+**The form cube and its path.** X is density (parts sounding), Y brightness (how high and open), Z depth (how
+much hall and echo). Five places: DRIP, PULSE, GROOVE, SONG, PEAK. The path is the one above: five places, legs
+of 2, 2, 4, 4 and 4 bars, always toward more. It starts deep and thin (a kalimba in echo) and ends full and
+forward. One path, five places: that is the arrangement.
+
+**The harmony cube and its path.** KEYS plays Dm7, B flat maj7, Cmaj7, Am7, then A7 for the last beat. On the
+lattice of fifths and thirds:
+
+| Move | On the lattice | Notes that stay |
+|---|---|---|
+| Dm to B flat | one flip of the triangle | D, F |
+| B flat to C | a slide of two fifths | none: the one real step |
+| C to Am | one flip | C, E |
+| Am to A7 | one flip (C rises to C sharp), a seventh added | A, E |
+| A7 to Dm, round again | one fifth down | A |
+
+So the progression is a loop of five places, four bars round, three of its moves the smallest there are. The
+A7 is the only note outside dorian in the song, and on the lattice it is plainly what it sounds like: a lean
+toward home. STEP reads it; PAD reads the same path at half speed (two chords for the four).
+
+**The rhythm cubes.** DRUMS has three bars already: SPARSE, BEAT, FILL. They are three places along density and
+syncopation, and the form path picks among them: SPARSE in the intro scene, BEAT through the body, FILL in bar
+16. As a CHANCE cube the bars between them come free: a half-fill in bar 8, a thinner beat under the singer.
+PERC is a second cube, and its SEVEN pattern (seven steps against sixteen) is a corner whose circle is a
+different length: the cube and circle picture covers polymetre without a special case.
+
+**The pitch cube and the motifs.** Degrees of D dorian across, octaves up, alteration back. Five short paths:
+
+| Part | The path | Places |
+|---|---|---|
+| LEAD, HOOK | falls D C A G, rests on A; then rises D E F and comes back E D | 10 |
+| SINGER | climbs D D F A, steps down G F E, then D C D, and drops to A C | 12 |
+| BASS, RIFF | the root low, leaping an octave and back, walking C, A, F, G beneath | 14 |
+| TEXTURE, DRIP | wide leaps high up: D A F C, A E D | 7 |
+| PAD, SWELL | two held places | 2 |
+
+The hook's second half is close to its first half mirrored: down a fourth then settling, up a third then
+settling. As SPL it is one short path and `mirror`, not ten notes. The bass is the harmony path's root with one
+rule (leap the octave on the off-beat) and a few passing places.
+
+**The sound cubes.** PAD is already one: a wave cube with two LFOs on its X, which is a slow orbit. BASS, KEYS
+and LEAD are oscillator cubes standing still, with a filter each. TEXTURE is a sample with a wave under it.
+SINGER is the voice cube the VOICE page already draws. As setting cubes, each would have two or three places
+the form path moves between (the bass's filter opens from GROOVE to PEAK: it already has a lane doing so).
+
+**The mix cube.** Left and right: KEYS a little left, LEAD a little right, the rest centred. Depth: PAD,
+SINGER and KEYS in the hall; TEXTURE and LEAD in the ping-pong echo; DRUMS and BASS dry and forward. Each part
+is one fixed place. The form path could move them (the lead stepping forward at bar 13) but RIVER does not.
+
+**Count.**
+
+| | How many | Size |
+|---|---|---|
+| Form cube and path | 1 | 5 places |
+| Harmony cube and path | 1 | 5 places |
+| Rhythm cubes | 2 | 3 and 2 corners |
+| Pitch cube, motif paths | 1 and 5 | 45 places in all |
+| Sound cubes | 6 | one moving |
+| Mix cube | 1 | 8 fixed places |
+| Effects, as settings | 3 | fixed |
+
+About a dozen cubes and seven paths holding some sixty places.
+
+**The remainder, as predicted.** The words ("listen to the rhythm of the river in the night"); the samples
+(the drum hits, the kalimba, the gong); and the motifs' exact places, which are the tune and live in the paths.
+
+**What the exercise shows.** Three things fell out that were not put in: the chord loop is nearly all smallest
+moves; the hook is a path and its mirror; the arrangement is one line. And one honest limit: RIVER is sixteen
+bars that only rise. A song with a verse it returns to, a key change, or a part that drops out and comes back
+changed would test the form cube harder, and is the better second proof.
+
 ## Order of work for part two
 
+0. **The `cube` library in SPL**, its first slice: wave cubes, marks, paths as AUTOMORPH's legs, the chip's
+   register. It runs on the engine as it stands, and every later step adds a kind to it, not a screen.
 1. **The path**, with PATH X, Y, Z as sources. Every cube needs it; AUTOMORPH becomes one.
 2. **Y and Z registers and the rule register** in the chip, so a path can drive any slot.
 3. **The harmony cube** on CHORDS (STEP). First cube outside sound; the lattice is given by theory.
 4. **The rhythm cube** on NOTES (CHANCE, seeded), then the pitch cube and motif paths.
 5. **The setting cube**, for sounds, effects and mangles at once.
+   Then **kernel cubes**: the shaper first (SHAPER reads a curve already), then the vocoder's five curves.
 6. **The form cube and cascade**, then the genre cube from the catalog.
 7. **A proof:** the demo song rebuilt as cubes and paths, played beside the original.
 8. **The mix cube**, after output buses.

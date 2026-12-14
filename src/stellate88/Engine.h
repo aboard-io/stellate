@@ -159,6 +159,8 @@ struct Status {
     // each track's first TABLE operator on its most recent voice: where it reads in the set (0..127 per axis, as pos)
     bool tableOn[numTracks] = {};
     float tablePos[numTracks][3] = {};
+    float cubePos[numTracks][4][3] = {}; // (docs/CUBE.md) each operator's place in its cube, 0..127 an axis, as its newest voice reads it
+    bool cubeOn[numTracks][4] = {};     //   (set for a TABLE operator a voice is playing)
     // where the sounding voices read (the screen's cursor over a waveform or a cube): up to four voices, the most recent
     // first, each SAMPLE or TABLE operator. SAMPLE: pos 0..1 through its zone or slice, the loop in the same, rev.
     // TABLE: pos 0..1 along X, frame the fractional frame of a row (a cube: tablePos)

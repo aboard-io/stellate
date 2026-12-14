@@ -983,6 +983,10 @@ void Engine::voiceStatus(int t, float decay) {
         }
         st.nPlayPos[t] = m;
     }
+    for (int k = 0; k < numOps && k < 4; ++k) { // (every cube operator's place, for SOUND's cards)
+        st.cubeOn[t][k] = vi >= 0 && P.ops[size_t(k)].type == OP_TABLE;
+        if (st.cubeOn[t][k]) for (int a = 0; a < 3; ++a) st.cubePos[t][k][a] = voices[size_t(t * numVoices + vi)].ops[k].tpos[a];
+    }
     for (int k = 0; k < numOps; ++k) {
         const Op& o = P.ops[size_t(k)];
         if (o.type != OP_TABLE) continue;

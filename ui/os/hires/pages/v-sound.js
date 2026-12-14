@@ -253,6 +253,50 @@ const kindName = op => isNoise(op) ? 'NOISE' : op.type === 'TABLE' ? 'OSC' : op.
 const genFn = op => { const n = M.GEN[op.table].length, fx = Math.max(0, Math.min(1, (op.pos || 0) / 127)) * (n - 1), x0 = Math.min(n - 1, Math.floor(fx)), a = Math.abs(fx - Math.round(fx)) <= 0.03 ? 0 : fx - x0, xa = a ? x0 : Math.round(fx), y = op.posY == null ? 64 : op.posY;
   const z = op.posZ || 0;
   return (/** @type {number} */ q) => M.genWave(op.table, xa, y, q, z) * (1 - a) + (a ? M.genWave(op.table, Math.min(n - 1, xa + 1), y, q, z) * a : 0); };
+// (docs/CUBE.md, HIG 9) an oscillator's cube, moving: a wire cube in the operator's own colour, the lattice of its set
+// ticked along the edges, the point where it reads now (the engine's, M.cubePos; at rest, where it is set) with its
+// trail and a line down to the floor, and through the point the wave it plays there, running
+const CUBE_COL = /** @type {Colour[]} */ (['opOSC', 'opTABLE', 'opFM', 'opPD']);
+/** @type {{ at: number[], trail: number[][], key: string }[]} */
+const CUBES = [0, 1, 2, 3].map(() => ({ at: [0, 0, 0], trail: [], key: '' }));
+/** @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h */
+function cubePic(op, k, x, y, w, h) {
+  const col = CUBE_COL[k & 3], st = CUBES[k & 3], gen = !!M.GEN[op.table], set = D.tableSets(M.song).find(q => q.name === op.table);
+  const dims = gen ? (op.table === 'NOISE' ? [2, 4, 4] : [M.GEN[op.table].length, 2, 1]) : ((/** @type {any} */ (set || {})).user || {}).dims || (M.TABLE_ROM.find(q => q.name === op.table) || {}).dims || [set ? set.frames.length : 1, 1, 1];
+  const live = (M.cubePos && M.cubePos[U.track] || [])[k], want = live ? [live[0], live[1], live[2] || 0] : [op.pos || 0, op.posY || 0, op.posZ || 0];
+  const key = U.track + ':' + op.table; if (st.key !== key) { st.key = key; st.at = want.slice(); st.trail = []; }
+  for (let a = 0; a < 3; ++a) { st.at[a] += (want[a] - st.at[a]) * 0.4; if (Math.abs(want[a] - st.at[a]) < 0.3) st.at[a] = want[a]; }
+  G.well(x, y, w, h, 'well');
+  const DZ = 0.42, e = Math.floor(Math.max(8, Math.min((w - 10) / (1 + DZ), (h - 10) / (1 + DZ)))), dz = Math.round(e * DZ);
+  const fx = Math.round(x + (w - e - dz) / 2), fy = Math.round(y + (h - e - dz) / 2) + dz;
+  /** @param {number} i @param {number} j @param {number} q @returns {[number, number]} all 0..1 */
+  const P = (i, j, q) => [fx + i * e + q * dz, fy + e - j * e - q * dz];
+  const ln = (/** @type {number[]} */ a, /** @type {number[]} */ b, /** @type {Colour} */ c) => G.line(a[0], a[1], b[0], b[1], c, 1);
+  G.poly([P(0, 0, 1), P(1, 0, 1), P(1, 1, 1), P(0, 1, 1)], 'wellBar', 1, true);
+  ln(P(0, 0, 0), P(0, 0, 1), 'wellBar'); ln(P(0, 1, 0), P(0, 1, 1), 'wellDim'); ln(P(1, 1, 0), P(1, 1, 1), 'wellDim'); ln(P(1, 0, 0), P(1, 0, 1), 'wellDim');
+  // the lattice: a tick a frame along X under the front, along Y up its left, along Z going back
+  for (let i = 0; i < dims[0]; ++i) { const q = P(dims[0] > 1 ? i / (dims[0] - 1) : 0, 0, 0); G.fill(Math.round(q[0]), q[1] + 1, 1, 2, col); }
+  for (let j = 0; j < dims[1]; ++j) { const q = P(0, dims[1] > 1 ? j / (dims[1] - 1) : 0, 0); G.fill(q[0] - 2, Math.round(q[1]), 2, 1, col); }
+  for (let z = 0; z < dims[2]; ++z) { const q = P(1, 0, dims[2] > 1 ? z / (dims[2] - 1) : 0); G.fill(Math.round(q[0]) + 1, Math.round(q[1]), 2, 1, col); }
+  const c = [st.at[0] / 127, st.at[1] / 127, st.at[2] / 127], t = K.now() / 1000;
+  // the wave it plays there, on the plane of its depth, running
+  const o2 = /** @type {Operator} */ (Object.assign({}, op, { pos: st.at[0], posY: st.at[1], posZ: st.at[2] }));
+  const fn = gen ? genFn(o2) : (/** @type {number} */ q) => M.cubeAt(op.table, st.at[0], st.at[1], q);
+  const N = Math.max(12, Math.min(48, e)), amp = 0.16, mid = Math.max(amp, Math.min(1 - amp, c[1])), pts = /** @type {[number, number][]} */ ([]);
+  for (let i = 0; i <= N; ++i) { const u = i / N, v = Math.max(-1, Math.min(1, fn((u * 2 + t * 0.6) % 1) || 0)); pts.push(P(u, mid + v * amp, c[2])); }
+  G.alpha(0.35); ln(P(0, mid, c[2]), P(1, mid, c[2]), col); G.alpha(1);
+  G.poly(pts, col, 1);
+  G.poly([P(0, 0, 0), P(1, 0, 0), P(1, 1, 0), P(0, 1, 0)], col, 1, true);
+  // the point: its trail, the line down to the floor, itself
+  const T = st.trail, last = T[T.length - 1];
+  if (!last || Math.abs(last[0] - c[0]) + Math.abs(last[1] - c[1]) + Math.abs(last[2] - c[2]) > 0.004) { T.push(c.slice()); if (T.length > 24) T.shift(); }
+  T.forEach((q, i) => { const sp = P(q[0], q[1], q[2]); G.alpha((i + 1) / (T.length + 1) * 0.8); G.fill(Math.round(sp[0]), Math.round(sp[1]), 1, 1, 'white'); }); G.alpha(1);
+  const pp = P(c[0], c[1], c[2]), fl = P(c[0], 0, c[2]);
+  G.dots([pp, fl], live ? 'amber' : 'wellDim', 1, 2, 1);
+  G.ring(pp[0], pp[1], 4, live ? 'amber' : col, 1); G.disc(pp[0], pp[1], 2, 'white');
+  const names = gen ? ['SHAPE', M.GEN_Y[op.table], (M.GEN_Z || {})[op.table] || ''] : ['X', 'Y', 'Z'];
+  K.region(x, y, w, h, { id: 'op' + k + '.cube', tip: 'Its cube, and where it reads now: ' + names.map((n, a) => n ? n + ' ' + Math.round(st.at[a]) : '').filter(Boolean).join(', ') + (live ? ' (moving)' : '') });
+}
 const chipVoice = (pt, k) => { const ch = /** @type {any} */ (pt).chip, op = pt.ops[k] || {}; return ch && op.type === 'OSC' && Array.isArray(ch.voice) ? ch.voice[k] | 0 : 0; };
 function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
   const op = pt.ops[k], t = op.type || 'OFF', heard = A.out.includes(k), sel = U.op === k;
@@ -394,6 +438,10 @@ function front(tr, op, k, x, y, w, h, heard, tc, al) {
     const hw = Math.floor((w - 6) / 2), eh = y + h - ry - 2;
     envBox(op.env, 'op' + k + '.env', x, ry + 2, hw, eh, tc, 'op', k);
     envBox(morphEnvOf(op).env, 'op' + k + '.menv', x + hw + 6, ry + 2, w - hw - 6, eh, 'amber', 'morph', k, true, eh);
+  } else if (op.type === 'TABLE' && !chipVoice(V.patch(), k) && !K.isMore('ops') && y + h - ry - 2 >= 60 && w >= 150) { // (its cube, moving, beside its envelope)
+    const eh = Math.min(120, y + h - ry - 2), cw = Math.min(Math.floor(w * 0.45), Math.round(eh * 1.1));
+    cubePic(op, k, x, ry + 2, cw, eh);
+    envBox(op.env, 'op' + k + '.env', x + cw + 6, ry + 2, w - cw - 6, y + h - ry - 2, tc, 'op', k);
   } else { envBox(op.env, 'op' + k + '.env', x, ry + 2, w, y + h - ry - 2, tc, 'op', k); if (!heard && al && op.type !== 'OFF' && y + h - ry - 2 >= 60) modNote(k, al, x, ry + 2, w); }
 }
 // a modulator's envelope shapes the tone of the operators it modulates; their own envelopes end the note (Paul,
