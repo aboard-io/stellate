@@ -423,6 +423,82 @@ function mixCols(s) {
   return cols;
 }
 A.mixCols = () => mixCols(M.song);
+
+// ======================================================================= the stage: a track's PLACE as a cube, its motion a path
+// (docs/HIG.md 13; PLACE, section 67) X AZIMUTH (round the head, wrapped), Y DISTANCE (in log: the ear hears 1 m to 2 m as
+// 10 m to 20 m), Z HEIGHT; each 0..127. A track's motion is a path: the pattern in front's three lanes, TRACK AZIMUTH,
+// TRACK DISTANCE and TRACK ELEVATION (the engine plays them as any lane), one round a pattern. Made by a gesture (REC,
+// RETRACE: place.path) or WANDER (place.orbit: once round the head); STILL (place.still) takes it away.
+const NEAR = 0.5, FAR_M = 50, LANES = ['TRACK AZIMUTH', 'TRACK DISTANCE', 'TRACK ELEVATION'];
+const placeAxes = {
+  /** metres to the DISTANCE axis @param {number} m */ y: m => clamp(Math.round(127 * Math.log(clamp(m, NEAR, FAR_M) / NEAR) / Math.log(FAR_M / NEAR)), 0, 127),
+  /** the DISTANCE axis to metres, to a tenth @param {number} y */ m: y => Math.round(NEAR * Math.pow(FAR_M / NEAR, clamp(y, 0, 127) / 127) * 10) / 10,
+  /** degrees to the AZIMUTH axis (wrapped) @param {number} az */ x: az => ((Math.round((az + 180) / 360 * 128) % 128) + 128) % 128,
+  /** the AZIMUTH axis to degrees @param {number} x */ az: x => Math.round(((x % 128) + 128) % 128 / 128 * 360 - 180),
+  /** degrees to the HEIGHT axis @param {number} el */ z: el => clamp(Math.round((el + 90) / 180 * 127), 0, 127),
+  /** the HEIGHT axis to degrees @param {number} z */ el: z => Math.round(clamp(z, 0, 127) / 127 * 180 - 90),
+  LANES };
+A.placeAxes = placeAxes;
+// a lane's 0..127 to the axis's, and back: AZIMUTH and HEIGHT are the lanes' own scale; DISTANCE's lane is in metres, linear
+/** @param {number} a @param {number} v */
+const laneToAxis = (a, v) => a === 1 ? placeAxes.y(NEAR + (FAR_M - NEAR) * v / 127) : a === 0 ? placeAxes.x(v / 127 * 360 - 180) : clamp(Math.round(v), 0, 127);
+/** @param {number} a @param {number} v */
+const axisToLane = (a, v) => a === 1 ? clamp(Math.round((placeAxes.m(v) - NEAR) / (FAR_M - NEAR) * 127), 0, 127) : a === 0 ? clamp(Math.round((placeAxes.az(v) + 180) / 360 * 127), 0, 127) : clamp(Math.round(v), 0, 127);
+/** the pattern's place lanes' indices (-1: none) @param {Pattern | undefined} pat */
+const placeLanes = pat => LANES.map(d => pat ? pat.lanes.findIndex(l => l.dst === d) : -1);
+/** a track's motion: the pattern's place lanes as a path through the stage (a place a step where any lane is set), or null
+ * @param {Song} s @param {number} t @returns {{ places: CubePlace[], steps: number } | null} */
+A.placePath = (s, t) => {
+  const tr = s.tracks[t], pat = tr && tr.patterns[tr.cur || 0], js = placeLanes(pat); if (!pat || js.every(j => j < 0)) return null;
+  const pl = A.placeOf(tr), own = [placeAxes.x(pl.az), placeAxes.y(pl.dist), placeAxes.z(pl.el)], len = Math.max(1, pat.len | 0), ms = 15000 / ((s.bpm | 0) || 120);
+  /** @type {CubePlace[]} */ const out = []; let last = -1;
+  for (let i = 0; i < len; ++i) { const v = js.map((j, a) => { const q = j >= 0 ? pat.lanes[j].vals[i] : -1; return q != null && q >= 0 ? laneToAxis(a, q) : -1; });
+    if (v.every(q => q < 0)) continue; const at = v.map((q, a) => q >= 0 ? q : out.length ? [out[out.length - 1].x, out[out.length - 1].y, out[out.length - 1].z][a] : own[a]);
+    out.push({ x: at[0], y: at[1], z: at[2], time: last < 0 ? 0 : (i - last) * ms, smooth: 1 }); last = i; }
+  return out.length ? { places: out, steps: len } : null;
+};
+/** where a track is at a step of its pattern (fractional: the song playing), as the lanes put it: each lane's last value
+ * set at or before the step (round the pattern), else the track's own place; null when it does not move
+ * @param {Song} s @param {number} t @param {number} step @returns {number[] | null} */
+A.placeAt = (s, t, step) => {
+  const tr = s.tracks[t], pat = tr && tr.patterns[tr.cur || 0], js = placeLanes(pat); if (!pat || js.every(j => j < 0)) return null;
+  const pl = A.placeOf(tr), own = [placeAxes.x(pl.az), placeAxes.y(pl.dist), placeAxes.z(pl.el)], len = Math.max(1, pat.len | 0), i0 = ((Math.floor(step) % len) + len) % len;
+  return js.map((j, a) => { if (j < 0) return own[a]; const v = pat.lanes[j].vals;
+    for (let k = 0; k < len; ++k) { const q = v[(i0 - k + len) % len]; if (q != null && q >= 0) return laneToAxis(a, q); } return own[a]; });
+};
+/** ops: the pattern's three place lanes set to vals (each len long), made where missing; PLACE turned on (PHONES) if off
+ * @param {CommandCtx} c @param {number[][]} vals */
+const writeLanes = (c, vals) => {
+  const js = placeLanes(c.pat), LP = ['tracks', c.t, 'patterns', c.p, 'lanes'], ops = /** @type {Op[]} */ ([]); let n = c.pat.lanes.length;
+  if (!c.tr.place) ops.push(O.set(['tracks', c.t, 'place'], { render: 'PHONES' }));
+  else if (A.placeOf(c.tr).render === 'OFF') ops.push(O.set(['tracks', c.t, 'place', 'render'], 'PHONES'));
+  js.forEach((j, a) => { if (j >= 0) ops.push(O.set(LP.concat(j, 'vals'), vals[a])); else ops.push(O.insert(LP, n++, { dst: LANES[a], vals: vals[a], play: 'LOOP', on: 1 })); });
+  return ops;
+};
+C.defs('global', [
+  { id: 'place.path', args: { places: 'list' }, label: 'MOVE IT ROUND', short: 'RETRACE', icon: 'rec', requires: ['track'],
+    when: (c, a) => Array.isArray(a.places) && a.places.length >= 2 && c.pat.lanes.length + placeLanes(c.pat).filter(j => j < 0).length <= 32,
+    whyNot: () => 'Move the point first: what it did is the path', tip: 'The gesture becomes the track\'s motion: one round a pattern, as lanes',
+    gen: (c, r) => ({ places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: 64, z: 64, t: 1400 }] }),
+    run: (c, a) => {
+      let tt = 0; const g = /** @type {any[]} */ (a.places).filter(q => q && typeof q === 'object').map((q, i) => { tt = q.t != null ? +q.t : tt + (i ? +q.time || 0 : 0); return { p: [+q.x || 0, +q.y || 0, +q.z || 0], t: tt }; });
+      if (g.length < 2) return [];
+      const len = Math.max(1, c.pat.len | 0), t0 = g[0].t, span = Math.max(1, g[g.length - 1].t - t0), vals = [0, 1, 2].map(() => /** @type {number[]} */ ([]));
+      for (let i = 0; i < len; ++i) { const at = t0 + span * i / len; let k = 0; while (k < g.length - 2 && g[k + 1].t < at) ++k;
+        const A0 = g[k], A1 = g[k + 1], f = clamp((at - A0.t) / Math.max(1, A1.t - A0.t), 0, 1);
+        for (let ax = 0; ax < 3; ++ax) { let d = A1.p[ax] - A0.p[ax]; if (ax === 0 && Math.abs(d) > 64) d -= Math.sign(d) * 128; // (round the head the short way)
+          vals[ax].push(axisToLane(ax, ax === 0 ? ((A0.p[0] + d * f) % 128 + 128) % 128 : A0.p[ax] + d * f)); } }
+      Host.say(c.tr.name + ' moves round you: one round a pattern, ' + len + ' steps');
+      return writeLanes(c, vals); } },
+  { id: 'place.orbit', args: {}, label: 'ROUND THE HEAD', short: 'WANDER', icon: 'loop', requires: ['track'], when: c => c.pat.lanes.length + placeLanes(c.pat).filter(j => j < 0).length <= 32,
+    whyNot: () => 'All 32 lanes are in use', tip: 'The track goes once round your head a pattern, where it stands now', gen: () => ({}),
+    run: c => { const pl = A.placeOf(c.tr), len = Math.max(1, c.pat.len | 0), x0 = placeAxes.x(pl.az), y = placeAxes.y(pl.dist), z = placeAxes.z(pl.el);
+      Host.say(c.tr.name + ' goes round your head once a pattern');
+      return writeLanes(c, [Array.from({ length: len }, (_, i) => axisToLane(0, (x0 + Math.round(128 * i / len)) % 128)), Array(len).fill(axisToLane(1, y)), Array(len).fill(axisToLane(2, z))]); } },
+  { id: 'place.still', args: {}, label: 'KEEP IT STILL', short: 'STILL', icon: 'trash', requires: ['track'], when: c => placeLanes(c.pat).some(j => j >= 0),
+    whyNot: () => 'It does not move: nothing to take away', tip: 'Take the track\'s motion away: it stays where its point is', gen: () => ({}),
+    run: c => placeLanes(c.pat).filter(j => j >= 0).sort((x, y) => y - x).map(j => O.remove(['tracks', c.t, 'patterns', c.p, 'lanes'], j)) },
+]);
 // what a surface reads to draw the page
 A.mixLo = { fxMove, fxRoute, mixCols, COL, SHORT, tg, S, ROLES, ROLE_SHORT, mixOf, mixStat, dbf, ib, full, latMs, latOf, latGroup, latTotal };
 })();

@@ -21,7 +21,7 @@ function draw(r) {
   for (let k = 0; k < n; ++k) lfo(pt, k, cs[k][0], c.y, cs[k][1], ph);
   const er = K.panel(cs[n][0], c.y, cs[n][1], ph, 'MOD ENVELOPE', { icon: 'pMod', own: 't3' });
   V.envBox(pt.menv, 'md.env', er.x, er.y, er.w, er.h - 4, 't3', 'menv');
-  const prh = 70; // (the PATHS: a row of chips, and the chosen one's name, clock and tools)
+  const prh = App.pathLib().length ? 72 : 48; // (the PATHS: a row of chips and the chosen one's name, clock and tools; none yet, one line)
   paths(pt, c.x + 6, c.y + ph + 6, c.w - 12, prh);
   matrix(pt, c.x + 6, c.y + ph + prh + 12, c.w - 12, c.h - ph - prh - 16);
 }

@@ -2137,6 +2137,17 @@ module.exports = (H, assert) => {
     let undos = 0; while (JSON.stringify(P()) !== before && undos < 12) { V.undo(); ++undos; }
     assert.strictEqual(JSON.stringify(P()), before, 'undone (' + undos + ' steps), the sound is as it was');
   };
+  T['mod: PATHS is one line while the library is empty, and with a path shows the chosen one\'s tools (name, clock, MAKE, DUP, DEL)'] = async () => {
+    const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); H.page('mod');
+    const lib = () => window.S88App.pathLib(), keep = JSON.stringify(M.song.paths || []);
+    M.song.paths = []; window.S88Doc.sync(); H.frames(1);
+    const h0 = H.hit('md.addroute').y; assert(!H.hit('md.paths.name'), 'no tools for no path');
+    C.exec('paths.new'); H.frames(2); assert.strictEqual(lib().length, 1, 'a path');
+    for (const id of ['md.paths.p0', 'md.paths.name', 'md.paths.free', 'md.paths.make', 'md.paths.dup', 'md.paths.del']) assert(H.hit(id), 'MOD PATHS: ' + id);
+    assert(H.hit('md.addroute').y > h0, 'the routes move down to make room');
+    K.lint.clear(); K.overlaps.clear(); H.frames(1); assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()]], [[], []], 'the lints hold');
+    M.song.paths = JSON.parse(keep); window.S88Doc.sync(); H.frames(1);
+  };
   T['mod: a CUBE LFO reads its shape from a set: the set and SHAPE appear, SHAPE dragged is one undo step, a route can move it'] = async () => {
     const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); H.page('mod');
     const lfoNow = () => M.song.tracks[t].patch.lfo[0], before = JSON.stringify(lfoNow());

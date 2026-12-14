@@ -55,5 +55,34 @@ module.exports = (H, assert) => {
     lints('LO-RES PLACE');
     C.exec('view.lores', { on: 0 }); H.frames(1);
   };
+  T['vintage: PLACE is a cube, the stage: the point dragged in one undo (OFF goes to PHONES), the others named places, its motion a path of lanes'] = async () => {
+    await H.ready;
+    const Doc = window.S88Doc, steps = () => Doc.history.length, t = M.song.tracks.findIndex(x => x.mode === 0), P = A.placeAxes;
+    V.selectTrack(t); const tr = () => M.song.tracks[t], pat = () => tr().patterns[tr().cur || 0], lanes = () => pat().lanes.filter(l => P.LANES.includes(l.dst));
+    delete tr().place; pat().lanes = pat().lanes.filter(l => !P.LANES.includes(l.dst)); Doc.sync(); Doc.seal();
+    const o = M.song.tracks.findIndex((x, i) => i !== t); M.song.tracks[o].place = { render: 'SPEAKERS', az: -90, dist: 8 }; Doc.sync(); Doc.seal();
+    U.cubeView = { 'pl.cube': { v: 'slices' } }; H.page('place'); H.frames(2);
+    assert.strictEqual(K.cube.state('pl.cube').view, 'slices', 'the stage drawn, SLICES');
+    // the point: AZIMUTH and DISTANCE on the X-Y face; a drag is one undo step, and puts an OFF track on PHONES
+    const pad = H.hit('pl.cube.xy'); assert(pad, 'the X-Y face'); const n0 = steps(), [cx, cy] = H.center(pad);
+    H.drag(cx, cy, pad.x + pad.w * 0.8, pad.y + pad.h * 0.3); H.up(pad.x + pad.w * 0.8, pad.y + pad.h * 0.3);
+    const pl = A.placeOf(tr()); assert(pl.az > 60 && pl.dist > 5, 'dragged right and away: ' + pl.az + ', ' + pl.dist); assert.strictEqual(pl.render, 'PHONES', 'heard where it is moved to');
+    assert.strictEqual(steps(), n0 + 1, 'one undo step for the drag'); V.undo(); assert(!tr().place, 'undone, all of it');
+    assert(Math.abs(P.m(P.y(5)) - 5) < 0.3 && Math.abs((P.y(5) - P.y(0.5)) - (P.y(50) - P.y(5))) <= 1, 'DISTANCE in log metres: 0.5 to 5 as far as 5 to 50'); assert.strictEqual(P.az(P.x(-90)), -90, 'AZIMUTH there and back');
+    // its motion: WANDER goes once round the head (three lanes, one step), the path drawn; a gesture (RETRACE, REC) is one too; STILL takes it away
+    U.cubeView = { 'pl.cube': { v: 'wire' } }; H.frames(1); assert(H.hit('pl.cube.wire'), 'WIRE');
+    const n1 = steps(); H.clickId('pl.cube.wander'); await H.tick(2);
+    assert.strictEqual(lanes().length, 3, 'three lanes'); assert.strictEqual(steps(), n1 + 1, 'one undo step');
+    const mv = A.placePath(M.song, t); assert(mv && mv.places.length === pat().len, 'a place a step');
+    assert(mv && new Set(mv.places.map(q => q.x)).size > pat().len / 2, 'round the head');
+    lints('PLACE, moving');
+    await run('place.path', { places: [{ x: 10, y: 20, z: 64, t: 0 }, { x: 120, y: 90, z: 100, t: 800 }] });
+    assert.strictEqual(lanes().length, 3, 'a gesture writes the same three'); const az = lanes().find(l => l.dst === 'TRACK AZIMUTH');
+    assert(az && az.vals[0] !== az.vals[az.vals.length - 1], 'it moves');
+    H.frames(1); assert(H.hit('pl.still'), 'STILL in the header'); H.clickId('pl.still'); await H.tick(2); assert.strictEqual(lanes().length, 0, 'still');
+    // the numbers under MORE
+    U.more.place = 1; H.frames(1); for (const k of ['az', 'dist', 'el']) assert(H.hit('pl.form.' + k), 'MORE: ' + k); lints('PLACE, MORE'); delete U.more.place;
+    delete M.song.tracks[o].place; Doc.sync(); Doc.seal(); U.cubeView = {};
+  };
   return T;
 };
