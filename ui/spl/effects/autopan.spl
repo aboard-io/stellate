@@ -1,0 +1,28 @@
+# @title Autopan
+# @insert AUTOPAN
+# @icon fx:AUTOPAN
+# @about Use headphones. Raise Depth and listen to the sound cross the centre. Turn Shape up to make it jump between sides.
+effect AUTOPAN
+  about "Move the sound between the speakers in time with the song."
+  knob RATE = 57
+  knob DEPTH = 70
+  knob SHAPE = 0
+  knob PHASE = 0
+  faceplate "Autopan"
+  meter level
+  signal buzz
+  scope stereo
+  control RATE "Cycle" powers 16 0.125 "beat" "Choose how long a complete trip takes."
+  control DEPTH "Depth" linear 0 100 "%" "At full depth the sound reaches each edge."
+  control SHAPE "Shape" linear 0 100 "%" "Spend more time at each side and less in the middle."
+  control PHASE "Phase" linear 0 360 "deg" "Move the start of the trip. At 180 degrees the sides trade places."
+
+  let phase = beatPhase(scaled(RATE)) + PHASE
+  let wave = sinTurns(phase)
+  let square = clamp(wave * 6, -1, 1)
+  let pan = (wave + (square - wave) * SHAPE) * DEPTH
+  # A quarter circle keeps the combined power steady.
+  let angle = (pan + 1) * 0.125
+  left = left * (cosTurns(angle) * sqrt(2))
+  right = right * (sinTurns(angle) * sqrt(2))
+end

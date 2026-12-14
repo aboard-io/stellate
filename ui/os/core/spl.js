@@ -122,7 +122,8 @@
   /** @param {FaceControl} c @param {number} t */
   function controlNumber(c,t) {
     return c.scale==='exp'?c.low*Math.pow(c.high/c.low,t):
-      c.scale==='powers'?c.low*2**Math.round(t*Math.log2(c.high/c.low)):
+      c.scale==='powers'?c.low*2**((c.high>c.low?1:-1)*Math.round(t*Math.abs(Math.log2(c.high/c.low)))):
+      c.scale==='choice'?c.low+Math.round(t*(c.high-c.low)):
       c.scale==='steps'?c.low+Math.floor(t*(c.high-c.low+0.99)):c.low+t*(c.high-c.low);
   }
   /** @param {string} unit */

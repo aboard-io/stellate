@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser', 'autopan', 'filter', 'wah']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -347,7 +347,7 @@ end`);
       const e = call('microRun', p, inL, inR, knobs, sr, null,null,null,null,null,null,null,null,[120,0,8/sr]);
       if (!(e && o.L.every((x, i) => x === Math.fround(e[0][i])) && o.R.every((x, i) => x === Math.fround(e[1][i])))) eng1 = false;
     }
-    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['look-comp','fuzz-2x','folder-2x','drive','exciter','compressor','noise-gate','de-esser'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
+    check(v.ok && p.mc === 4 && p.code.some(c => c[0] === 'SAMPLE')===(!['tremolo','look-comp','fuzz-2x','folder-2x','drive','exciter','compressor','noise-gate','de-esser','autopan','filter','wah'].includes(f)) && refOk && worst < 1e-6 && eng1 && /^effect/m.test(p.spl) && p.spl.includes('#'),
       f.toUpperCase() + ': compiles (' + p.code.length + ' steps, ' + v.cost + ' cycles), the program matches the block run as SPL at four settings (worst ' + worst.toExponential(1) + '), the engine plays it to the bit, the block kept with its comments');
   }
   // More temporary results than physical registers. The coefficient must
@@ -723,6 +723,28 @@ end`);
     let failure;
     try { E.from([...nestedDelay,stmt,'end'].join('\n')); } catch(e) { failure=e; }
     check(failure?.line===at && msg.test(failure.message),'delay write diagnostic on caller line '+at+' for '+stmt.split('\n')[0]);
+  }
+  for (const mode of ['svfLow','svfBand','svfHigh','svfNotch']) {
+    for (const feedback of [false,true]) {
+      const r=E.from(['effect SWEEP',...(feedback?['state last = 0']:[]),
+        'let hz = 1500 + right * 500','let res = abs(right)',
+        'let wet = '+mode+'(left'+(feedback?' + last * 0.1':'')+', hz, res)',
+        ...(feedback?['last = wet']:[]),'left = wet','end'].join('\n'));
+      const x=inL.slice(0,151), y=inR.slice(0,151);
+      const ref=await S.run(E.reference(r,x,y,{sr}),quiet);
+      const expected=ref.ok?JSON.parse(ref.out[0]):[];
+      const js=MC.machine(r.prog,sr).run(x,y,[]), engine=call('microRun',r.prog,x,y,[],sr);
+      const rows=MC.instructionRows(r.prog), stage=rows.find(row=>row.op==='BSVF');
+      check(ref.ok && rows.some(row=>row.op==='SAMPLE')===feedback && stage?.sources.length>=2 &&
+        js.L.every((v,i)=>Math.abs(v-expected[i])<1e-6 && v===Math.fround(engine[0][i]) && js.R[i]===y[i]),
+        mode+' follows two audio inputs in '+(feedback?'feedback':'blocks')+' and traces both controls '+(ref.error||''));
+    }
+  }
+  for (const [body,line] of [['let wet = svfLow(left, 100)',2],['left = svfBand(left, 900, 0.3)',2],
+      ['if left > 0\nlet x = svfNotch(right, 500, 0.5)\nend',3]]) {
+    let failure;
+    try { E.from('effect BAD\n'+body+'\nend'); } catch(e) { failure=e; }
+    check(failure?.line===line && /resonance/.test(failure.message),'sweep diagnostic on line '+line);
   }
   const sync=E.from('effect SYNC\nknob SPAN = 50\nleft = cycle(SPAN)\nright = beatPhase(SPAN)\ndef cycle(period)\n  return beatPhase(period)\nend\nend');
   const clockCode=sync.prog.code, clockIndex=clockCode.findIndex(c=>c[0]==='BCLOCK');

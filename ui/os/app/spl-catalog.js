@@ -571,6 +571,7 @@ window.S88App.splFiles = {
     "velocity"
   ],
   "effects": [
+    "autopan",
     "band-shuffle",
     "chaos-vocoder",
     "compressor",
@@ -581,6 +582,7 @@ window.S88App.splFiles = {
     "duck",
     "echo",
     "exciter",
+    "filter",
     "folder",
     "folder-2x",
     "fuzz-2x",
@@ -595,6 +597,7 @@ window.S88App.splFiles = {
     "stiff-string",
     "string",
     "tremolo",
+    "wah",
     "zdf-filter",
     "zdf-ladder"
   ],
@@ -944,6 +947,12 @@ window.S88App.splMetadata = {
     "icon": "vidAdjust",
     "about": "Start with this clip's settings. Try a change, then compare with Before."
   },
+  "effects/autopan": {
+    "title": "Autopan",
+    "insert": "AUTOPAN",
+    "icon": "fx:AUTOPAN",
+    "about": "Use headphones. Raise Depth and listen to the sound cross the centre. Turn Shape up to make it jump between sides."
+  },
   "effects/band-shuffle": {
     "title": "Band shuffle",
     "factory": "2",
@@ -1001,6 +1010,12 @@ window.S88App.splMetadata = {
     "insert": "EXCITER",
     "icon": "fx:EXCITER",
     "about": "Start with Amount at zero. Bring it up slowly and sweep Frequency to hear which part of the sound brightens."
+  },
+  "effects/filter": {
+    "title": "Sweeping filter",
+    "insert": "FILTER",
+    "icon": "fx:FILTER",
+    "about": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge."
   },
   "effects/folder-2x": {
     "title": "Folder 2X",
@@ -1080,6 +1095,12 @@ window.S88App.splMetadata = {
     "title": "Tremolo",
     "icon": "pMod",
     "about": "Set Depth to full. Double the pulse and count the swells between beat lines."
+  },
+  "effects/wah": {
+    "title": "Wah",
+    "insert": "WAH",
+    "icon": "fx:WAH",
+    "about": "Start in Manual and sweep Position. Switch to Up and listen to the filter open with each hit."
   },
   "effects/zdf-filter": {
     "title": "ZDF filter",

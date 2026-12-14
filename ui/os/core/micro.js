@@ -362,6 +362,7 @@
       if (o[1]==='V') lanes.set(c[1],o[0]==='VBANK' ? c[4]&63 : lanes.get(c[2]));
       const span=o[0]==='VBANK'?3:o[0]==='VENV'?2:o[0]==='VMIX' && c[4]?lanes.get(c[2]):0;
       for (let k=1;k<span;k++) inputs.push(kName(c[3]+k));
+      if (o[0]==='BSVF' || o[0]==='BLADDER' || o[0]==='BDIODE') inputs.push('B'+(c[4]&15),'B'+((c[4]>>4)&15));
       if (o[0]==='BSEL') inputs.push('B'+(c[4]||0));
       if (o[0]==='BVCO') inputs.push(kName(c[3]+3));
       if (o[0] === 'BFOLD') inputs.push('B'+(c[4]||0),kName(c[3]+1));

@@ -1,0 +1,27 @@
+# @title Sweeping filter
+# @insert FILTER
+# @icon fx:FILTER
+# @about Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge.
+effect FILTER
+  about "Sweep a low-pass filter above and below the cutoff in time with the song."
+  knob CUTOFF = 55
+  knob RESONANCE = 50
+  knob SWEEP = 40
+  knob RATE = 29
+  faceplate "Sweeping filter"
+  meter level
+  signal buzz
+  scope 1000 ms
+  control CUTOFF "Cutoff" exp 40 15520.937641066474 "Hz" "Choose the centre of the sweep."
+  control RESONANCE "Resonance" linear 0 100 "%" "Emphasise frequencies near the cutoff."
+  control SWEEP "Sweep" linear 0 4 "oct" "One octave takes the cutoff up to double and down to half."
+  control RATE "Cycle" powers 16 0.125 "beat" "Set the time for one rise and fall."
+
+  let phase = beatPhase(scaled(RATE))
+  let octaves = sinTurns(phase) * scaled(SWEEP)
+  let hz = exp2(octaves) * scaled(CUTOFF)
+  let lowL = svfLow(left, hz, RESONANCE)
+  let lowR = svfLow(right, hz, RESONANCE)
+  left = lowL
+  right = lowR
+end

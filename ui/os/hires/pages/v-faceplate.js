@@ -23,10 +23,12 @@ V.effectFace = p => {
 // Scripts keep numeric units for copying. A played pitch reads like the
 // test key, with the offset in cents for in-between knob positions.
 V.faceValue = (c,value,max) => {
-  const mark=c.marks?.[value*100/max];
+  const position=c.scale==='choice'?Math.round(100*Math.round(value/max*(c.high-c.low))/(c.high-c.low)):value*100/max;
+  const mark=c.marks?.[position];
   if (mark) return mark;
   if (c.unit==='beat') {
     const beats=window.S88Spl.controlNumber(c,value/max);
+    if (beats>0 && beats<1 && Number.isInteger(1/beats)) return '1/'+(1/beats)+' beat';
     return beats+(beats===1?' beat':' beats');
   }
   if (c.unit==='MIDI') {

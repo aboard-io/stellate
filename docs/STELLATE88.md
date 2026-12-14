@@ -7715,8 +7715,8 @@ AUTOPAN, COMPRESSOR, NOISE GATE, WAH, TREMOLO, EXCITER, DE-ESSER, RING MOD and L
 screens' copies in `S88Micro.PORTED`); the rest still open as native blocks. Opening a program copies it into the song.
 USE puts it on a track as a USER insert with its initial knob settings.
 
-Drive, Exciter, Compressor, Noise Gate and De-esser open as editable SPL with a faceplate, source and microcode listing. Their
-`@insert` declarations bind them to existing machine names. The other ten open as microcode.
+Drive, Exciter, Compressor, Noise Gate, De-esser, Autopan, Filter and Wah open as editable SPL with a faceplate, source and microcode listing. Their
+`@insert` declarations bind them to existing machine names. The other seven open as microcode.
 `tools/make_micro_ports.mjs` builds the library from the SPL compiler, the assembler and Echo's JSON.
 A knob that is a list's place in
 the insert (a RATE, a MODE) takes the whole turn over the list. What each leaves out: the TRANCE GATE's pattern is its
@@ -7746,13 +7746,13 @@ these (and 49.4's) to the engine, to the bit where no maths function is called, 
 |---|---|---|---|
 | TRANCE GATE | 100 | 20 | its rounding |
 | CHOPPER | 127 | 40 | its level (its own slices) |
-| FILTER | 67 | 24 | its rounding |
+| FILTER | 80 | 24 | its rounding |
 | DRIVE | 85 | 24 | its rounding |
 | CRUSHER | 103 | 32 | its rounding |
-| AUTOPAN | 66 | 40 | its rounding |
+| AUTOPAN | 78 | 40 | its rounding |
 | COMPRESSOR | 111 | 44 | 2 to 4% (its peak follower falls as a peak, not as the C++'s mix) |
 | NOISE GATE | 70 | 32 | its rounding (its hold a falling peak, its threshold one) |
-| WAH | 141 | 40 | 1% (its level read every sample, not every 16) |
+| WAH | 168 | 40 | 1% (its level read every sample, not every 16) |
 | TREMOLO | 119 | 40 | its rounding (its split's one-pole set at 48 kHz) |
 | EXCITER | 126 | 40 | its rounding |
 | DE-ESSER | 116 | 40 | 10 to 14% (the band taken off, not a shelf moved) |

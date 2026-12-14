@@ -27,6 +27,7 @@
 (function () {
   const MC = window.S88Micro;
   const filters = new Map([['lowpass','QLP'],['highpass','QHP'],['allpass','QAP'],['bandpass','QBP']]);
+  const sweeps=['svfLow','svfBand','svfHigh','svfNotch'];
   const shapers = ['softClip','waveFold'];
   const bandCalls={
     bands:['count','lowHz','highHz','Q','stages'], keyBands:['bank','fallback'],
@@ -38,8 +39,10 @@
   const bandOps=Object.keys(bandCalls);
   const signatures={...bandCalls,beatCycle:['beats'],beatPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
     saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
+    sinTurns:['turns'],cosTurns:['turns'],exp2:['exponent'],
     toDb:['amplitude'],fromDb:['decibels'],peakHold:['signal','releaseMs'],follow:['signal','attackMs','releaseMs'],mono:[],
     tap:['line','seconds'],tapSamples:['line','samples'],write:['line','signal'],
+    ...Object.fromEntries(sweeps.map(name=>[name,['signal','cutoffHz','resonance']])),
     ...Object.fromEntries([...filters.keys()].map(name=>[name,['frequency','Q']]))};
   const chipOps = Object.keys(signatures);
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
@@ -118,7 +121,7 @@
   // keep the original SAMPLE program unchanged.
   /** @param {(string|number)[][]} pre @param {(string|number)[][]} body @param {number[]} lines @param {Map<number,number>} consts */
   function feedForwardBlocks(pre,body,lines,consts) {
-    if (!body.some(c=>c[0]==='BENV' || c[0]==='BTANH' || c[0]==='BQ')) return;
+    if (!body.some(c=>c[0]==='BENV' || c[0]==='BTANH' || c[0]==='BQ' || c[0]==='BSVF' || (c[0]==='KFN' && pre.some(ins=>ins[0]==='BCLOCK')))) return;
     const fixed=new Set(pre.filter(c=>operands.get(c[0])?.[1]==='W').map(c=>+c[1]));
     const scalar=(/** @type {number} */ r)=>MC.isInput(r)||fixed.has(r);
     /** @type {Map<number,number>} */ const last=new Map(), slots=new Map();
@@ -147,6 +150,26 @@
       };
       const x=read(a);
       if (x<0) return;
+      // Fold the three scalar-to-buffer transfers into the packed SVF
+      // operands. Read all three before returning any buffers to the pool.
+      const svf=body[i+3];
+      if (op==='BK' && d===4 && svf?.[0]==='BSVF') {
+        const hz=body[i+1], res=body[i+2], result=body[i+4];
+        if (hz[0]!=='BK' || hz[1]!==5 || res[0]!=='BK' || res[1]!==7 ||
+            result?.[0]!=='KLAST' || result[2]!==4) return;
+        const h=read(+hz[2]), r=read(+res[2]);
+        if (h<0 || r<0) return;
+        for (const id of new Set([a,+hz[2],+res[2]])) {
+          const slot=slots.get(id);
+          if (slot!=null && !inputs.has(slot) && (last.get(id)??Infinity)<=i+2) pool.push(slot);
+        }
+        const dest=pool.pop();
+        if (dest==null) return;
+        push(['BSVF',dest,x,svf[3],(+svf[4]&~255)+h+16*r]);
+        slots.set(+result[1],dest);
+        i+=4;
+        continue;
+      }
       // abs(x) is max(x, -x) in scalar code. Its negation is private.
       const next=body[i+1];
       if (op==='KMULI' && c[4]===-1 && next?.[0]==='KMAX' && next[2]===a && next[3]===d && last.get(d)===i+1) {
@@ -239,11 +262,11 @@
   const validControl = ({ label, tip, scale, low, high, unit }) =>
     typeof label === 'string' && !!label.trim() && label.length <= 16 &&
     typeof tip === 'string' && tip.length <= 140 && typeof unit === 'string' && unit.length <= 5 &&
-    !/[\r\n]/.test(label + tip + unit) && ['linear','exp','steps','powers','switch'].includes(scale) &&
-    Number.isFinite(low) && Number.isFinite(high) && Number.isFinite(high - low) && high > low &&
+    !/[\r\n]/.test(label + tip + unit) && ['linear','exp','steps','choice','powers','switch'].includes(scale) &&
+    Number.isFinite(low) && Number.isFinite(high) && Number.isFinite(high - low) && (scale==='powers'?high!==low:high>low) &&
     (scale !== 'exp' || (low > 0 && Number.isFinite(high / low))) &&
-    (scale !== 'powers' || (low>0 && Number.isInteger(Math.log2(high/low)) && high/low<=2**100)) &&
-    (scale !== 'steps' || (Number.isInteger(low) && Number.isInteger(high)));
+    (scale !== 'powers' || (low>0 && high>0 && Number.isInteger(Math.log2(high/low)) && Math.abs(Math.log2(high/low))<=100)) &&
+    (!['steps','choice'].includes(scale) || (Number.isInteger(low) && Number.isInteger(high)));
   // Shared by Script, Design and the offline SPL catalogue.
   /** @param {CommandArgs} a @param {number} count @param {{kind?:string,px?:number[][]}|null|undefined} program */
   function panelControl(a,count,program) {
@@ -361,7 +384,7 @@
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
         const signal = /^signal\s+(hit|buzz)$/i.exec(t);
         const section = /^group\s+"([^"]{0,16})"$/i.exec(t);
-        const spec = /^(control|switch)\s+(\w+)\s+"([^"]{1,16})"(?:\s+(linear|exp|steps|powers)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+"([^"]{0,5})")?(?:\s+"([^"]{1,140})")?$/i.exec(t);
+        const spec = /^(control|switch)\s+(\w+)\s+"([^"]{1,16})"(?:\s+(linear|exp|steps|choice|powers)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+"([^"]{0,5})")?(?:\s+"([^"]{1,140})")?$/i.exec(t);
         if (title && !face.title) face.title = title[1];
         else if (/^meter level$/i.test(t) && !face.meter) face.meter = true;
         else if (signal && !face.signal) face.signal=signal[1].toLowerCase()==='hit'?'hit':'buzz';
@@ -375,14 +398,15 @@
           marks[+mark[2]]=mark[3].trim();
         }
         else if (/^scope\b/i.test(t)) {
-          if (face.scopeMs!=null || face.bands || partials) throw bad(l.line,'Choose one scope view.');
+          if (face.scopeMs!=null || face.bands || face.stereo || partials) throw bad(l.line,'Choose one scope view.');
           const pitch=/^scope\s+partials\s+(\w+)$/i.exec(t);
           if (/^scope\s+bands$/i.test(t)) face.bands=true;
+          else if (/^scope\s+stereo$/i.test(t)) face.stereo=true;
           else if (pitch) partials={name:pitch[1],line:l.line};
           else {
             const time=/^scope\s+(?:(wave)\s+)?(\d+)\s+ms$/i.exec(t);
             const ms=Number(time?.[2]);
-            if (!(ms>=1 && ms<=1500)) throw bad(l.line,'Use scope 160 ms, scope wave 16 ms (1 to 1500 ms), scope bands or scope partials PITCH.');
+            if (!(ms>=1 && ms<=1500)) throw bad(l.line,'Use scope 160 ms, scope wave 16 ms (1 to 1500 ms), scope stereo, scope bands or scope partials PITCH.');
             face.scopeMs=ms;
             if (time?.[1]) face.wave=true;
           }
@@ -562,7 +586,8 @@
       // can affect a resonant stage after many trips around its loop.
       const value=scale==='exp'?mul({c:low},high/low<=2**1000?
         fn(knob,1,Math.log2(high/low)):op2('KPOW',{c:high/low},knob)):
-        scale==='powers'?mul({c:low},fn(floor(add(mul(knob,{c:Math.log2(high/low)}),{c:0.5})),1,1)):
+        scale==='powers'?mul({c:low},fn(floor(add(mul(knob,{c:Math.abs(Math.log2(high/low))}),{c:0.5})),1,high>low?1:-1)):
+        scale==='choice'?add({c:low},floor(add(mul(knob,{c:high-low}),{c:0.5}))):
         scale==='steps'?add({c:low},floor(mul(knob,{c:high-low+0.99}))):
         scale==='switch'?floor(add(knob,{c:0.5})):add(mul(knob,{c:high-low}),{c:low});
       scaled.set(k,value);
@@ -700,6 +725,10 @@
             clocks.set(period,phase);
             return phase;
           }
+          if (e.f==='sinTurns' || e.f==='cosTurns' || e.f==='exp2') {
+            if (e.args.length!==1) throw bad(line,'Use '+e.f+(e.f==='exp2'?'(exponent).':'(turns).'));
+            return fn(want(ex(e.args[0],env),e.f),e.f==='exp2'?1:e.f==='sinTurns'?4:5,1);
+          }
           if (e.f==='toDb' || e.f==='fromDb') {
             if (e.args.length!==1) throw bad(line,'Use '+(e.f==='toDb'?'toDb(amplitude).':'fromDb(decibels).'));
             const x=want(ex(e.args[0],env),e.f);
@@ -729,6 +758,7 @@
           if (e.f==='peakHold' || e.f==='follow') throw bad(line,'Use let level = '+e.f+'(signal, '+(e.f==='follow'?'attackMs, ':'')+'releaseMs) outside a branch or function.');
           if (e.f==='mono') throw bad(line,'Put mono() on its own line before the first filter or calculation.');
           if (shapers.includes(e.f)) throw bad(line,'Put '+e.f+'(gain, bias, rate) on its own line before the first calculation.');
+          if (sweeps.includes(e.f)) throw bad(line,'Use let wet = '+e.f+'(signal, cutoffHz, resonance) outside a branch or function.');
           if (filters.has(e.f)) throw bad(line,'Use let wet = '+e.f+'(signal, frequency, Q) outside a branch or function. For stereo input put '+e.f+'(frequency, Q) on its own line first.');
           if (e.f === 'tap' || e.f === 'tapSamples') {
             const usage=e.f==='tap'?'TAP(LINE, SECONDS)':'tapSamples(line, samples)';
@@ -892,6 +922,15 @@
                 throw bad(line,'Build the band bank before editing individual samples.');
               vectors.define(s.n,s.e,arg=>reg(control(arg,env)).r,arg=>literal(arg,env));
               env.set(s.n,{kind:'bands',v:{c:0}});
+            } else if (list===prog && s.e.k==='call' && sweeps.includes(s.e.f)) {
+              const {f,args}=s.e;
+              if (args.length!==3) throw bad(line,'Use '+f+'(signal, cutoffHz, resonance).');
+              // Evaluate nested operations first. B7's side-chain flag was
+              // captured in a scalar before SAMPLE, leaving it free here.
+              const values=args.map((/** @type {any} */ arg)=>reg(want(ex(arg,env),f)).r);
+              [4,5,7].forEach((buf,i)=>emit(false,'BK',buf,values[i]));
+              emit(false,'BSVF',4,4,bank(3,f),2048+256*sweeps.indexOf(f)+16*7+5);
+              env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
             } else if (list===prog && s.e.k==='call' && filters.has(s.e.f)) {
               const {index,channel}=configureFilter(s.e,env,true);
               const x=reg(want(ex(s.e.args[0],env),s.e.f));
@@ -1193,6 +1232,9 @@
       });
     };
     const out = r.defs.map(timed).concat([
+      'def sinTurns(x)', '  return sin(6.283185307179586 * x)', 'end',
+      'def cosTurns(x)', '  return cos(6.283185307179586 * x)', 'end',
+      'def exp2(x)', '  return pow(2, clamp(x, -1000, 1000))', 'end',
       'def toDb(x)', '  return 20 * log(max(abs(x), pow(10, -30))) / log(10)', 'end',
       'def fromDb(x)', '  return pow(2, clamp(x * 0.05 * log2(10), -1000, 1000))', 'end',
       'def prewarp(hz)', '  return tan(3.141592653589793 * clamp(hz / '+num(sr)+', 0, 0.45))', 'end',
@@ -1257,6 +1299,30 @@ def shape_(s, i, coeff, kind, x, gain, bias, rate)
 end`);
     // Reference filters run as plain SPL, with separate histories for
     // every stage and channel. The chip rounds each stage to float.
+    const sweepCount=r.prog.code?.filter(c=>c[0]==='BSVF').length || 0;
+    if (sweepCount) out.push('let svf_ = list('+2*sweepCount+', 0)',`
+def sweep_(z, i, sr, mode, x, hz, resonance)
+  let w = clamp(hz, sr * 0.0001, sr * 0.45) * (3.141592653589793 / sr)
+  let g = w * (15 - w * w) / (15 - 6 * w * w)
+  let k = 2 - 1.9 * clamp(resonance, 0, 1)
+  let a = 1 / (1 + g * (g + k))
+  let b = g * a
+  let band = a * z[i] + b * (x - z[i + 1])
+  let low = z[i + 1] + b * z[i] + g * b * (x - z[i + 1])
+  z[i] = 2 * band - z[i]
+  z[i + 1] = 2 * low - z[i + 1]
+  let high = x - k * band - low
+  if mode == 0
+    return low
+  end
+  if mode == 1
+    return band
+  end
+  if mode == 2
+    return high
+  end
+  return low + high
+end`);
     const stages=r.prog.code?.filter(c=>c[0]==='BQ').length || 0;
     if (stages) out.push(
       'let history_ = list('+2*stages+', 0)',
@@ -1305,7 +1371,7 @@ end`);
     if (clock) out.push('  let clock_ = pos + n_ * (bpm / (15 * sr))');
     if (blockTiming) out.push('  let block_ = floor(n_ / '+MC.CHUNK+')',
       '  let end_ = pos + (min(len(in_l_), (block_ + 1) * '+MC.CHUNK+') - 1) * (bpm / (15 * sr))');
-    let history=0, path=0, mono=false, delayed=false, envelope=0;
+    let history=0, sweep=0, path=0, mono=false, delayed=false, envelope=0;
     for (const l of r.main) {
       const call=timed(l), m=call.match(/^\s*(\w+)\s*\((.*)$/);
       if (m?.[1]==='mono') {
@@ -1331,6 +1397,10 @@ end`);
         }
         out.push('  '+call.replace(/^(\s*let\s+\w+\s*=\s*)(\w+)\s*\(/, (full,prefix,name)=>{
           if (name==='peakHold' || name==='follow') return prefix+name+'_(env_, '+(envelope++)+', sr, ';
+          if (sweeps.includes(name)) {
+            sweep+=2;
+            return prefix+'sweep_(svf_, '+(sweep-2)+', sr, '+sweeps.indexOf(name)+', ';
+          }
           if (!filters.has(name)) return full;
           history+=2;
           return prefix+'filter_(history_, '+(history-2)+', sr, "'+name+'", ';

@@ -600,7 +600,8 @@ V.effectScope=(d,x,y,w,h)=>{
     }
     return;
   }
-  const rows=d.side ? 3 : 2, left=w<150?26:42, width=w-left-4;
+  const stereo=d.read.face.stereo;
+  const rows=!stereo && d.side ? 3 : 2, left=stereo?16:w<150?26:42, width=w-left-4;
   const count=d.scopeSamples, ms=d.scopeMs;
   const axis=ms!=null;
   const plot=h-(axis?11:0), height=Math.floor((plot-2)/rows)-2;
@@ -614,9 +615,9 @@ V.effectScope=(d,x,y,w,h)=>{
   }
   const full=Math.max(1,d.peak||0);
   for (let row=0;row<rows;row++) {
-    const out=row===rows-1, channels=out ? d.wet : [row && d.side || d.dry];
+    const out=row===rows-1, channels=stereo ? (d.wet && [d.wet[row]]) : out ? d.wet : [row && d.side || d.dry];
     const mid=y+2+Math.floor(height/2)+row*(height+2);
-    if (left) G.text(x+4,mid,out?'FX':row?'B':'DRY','wellText','small');
+    G.text(x+4,mid,stereo?(row?'R':'L'):out?'FX':row?'B':'DRY','wellText','small');
     G.fill(x+left+2,mid,width,1,'wellLine');
     if (!channels) {
       G.text(x+left+5,mid,d.error?'CHECK LEVEL':'RENDERING','wellText','small');
@@ -633,13 +634,13 @@ V.effectScope=(d,x,y,w,h)=>{
     }
     const cached=envelopes.get(channels[0]);
     let trace=cached?.trace;
-    if (trace?.length!==width || cached.count!==count) {
+    if (trace?.length!==width || cached.count!==count || cached.stereo!==stereo) {
       trace=new Float32Array(width);
       for (let i=0;i<count;i++) {
         const col=Math.floor(i*width/count);
         trace[col]=Math.max(trace[col],Math.abs(channels[0][i]),Math.abs(channels[1]?.[i] || 0));
       }
-      envelopes.set(channels[0],{count,trace});
+      envelopes.set(channels[0],{count,trace,stereo});
     }
     for (let i=0;i<width;i++) {
       const dy=Math.round((height/2-1)*trace[i]/full);
@@ -1518,6 +1519,10 @@ function explainStep(op, args, p) {
     case 'BDOWN': return 'Return ' + a + ' to the song rate in ' + out + '.';
     case 'BFOLD': return 'Fold ' + a + ' with gain B' + args[3] + ' into ' + out + '.';
     case 'BTANH': return 'Soft clip ' + a + ' into ' + out + '.';
+    case 'BSVF': {
+      const packed=Number(args[3]), mode=['low-pass','band-pass','high-pass','notch','morph'][(packed>>8)&7];
+      return 'Sweep '+a+' through a '+mode+' filter into '+out+'. Cutoff B'+(packed&15)+', resonance B'+((packed>>4)&15)+'.';
+    }
     case 'BQ': return 'Filter ' + a + ' through ' + b + ' into ' + out + '.';
     case 'SAMPLE': return 'Repeat the following steps for each audio sample.';
     case 'END': return 'End of the sample loop.';

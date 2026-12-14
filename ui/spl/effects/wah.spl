@@ -1,0 +1,41 @@
+# @title Wah
+# @insert WAH
+# @icon fx:WAH
+# @about Start in Manual and sweep Position. Switch to Up and listen to the filter open with each hit.
+effect WAH
+  about "Move the filter by hand or let the loudness of each hit move it for you."
+  knob MODE = 50
+  knob POSITION = 20
+  knob RANGE = 70
+  knob Q = 50
+  faceplate "Wah"
+  meter level
+  signal hit
+  scope 150 ms
+  control MODE "Motion" choice 0 2 "" "Up opens the filter on a loud hit. Down closes it."
+  mark MODE 0 "Manual"
+  mark MODE 50 "Up"
+  mark MODE 100 "Down"
+  control POSITION "Position" exp 250 3000 "Hz" "Set the starting frequency. Start high for Down."
+  control RANGE "Range" linear 0 100 "%" "Let a loud hit move the filter farther."
+  control Q "Focus" linear 1.5 10.5 "" "Raise Q to narrow the band."
+
+  let direction = scaled(MODE)
+  if direction == 2
+    direction = -1
+  end
+  let level = follow(max(abs(left), abs(right)), 4, 90)
+  let force = clamp((toDb(level + 0.000001) + 45) * 0.025, 0, 1)
+  let pedal = clamp(force * (direction * RANGE) + POSITION, 0, 1)
+  let hz = 250 * exp2(pedal * log2(12))
+  let damping = 1 / scaled(Q)
+  let resonance = (2 - damping) / 1.9
+
+  # Keep a little bass under the narrow moving band.
+  let bandL = svfBand(left, hz, resonance)
+  let bandR = svfBand(right, hz, resonance)
+  let lowL = svfLow(left, hz, resonance)
+  let lowR = svfLow(right, hz, resonance)
+  left = bandL * (2.2 * damping) + lowL * 0.25
+  right = bandR * (2.2 * damping) + lowR * 0.25
+end

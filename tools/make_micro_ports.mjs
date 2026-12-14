@@ -135,53 +135,6 @@ PORTS.push(prog('CRUSHER', 'The CRUSHER in microcode: a soft clip, the level rou
     }
   }));
 
-// AUTOPAN: the track moved between the sides in time with the song, a sine squared up by SHAPE, PHASE its place in the bar
-PORTS.push(prog('AUTOPAN', 'The AUTOPAN in microcode: an equal-power pan on a synced sine, SHAPE squaring it. P1 RATE (4 BARS .. 1/32), P2 DEPTH, P3 SHAPE, P4 PHASE.',
-  ['RATE', 'DEPTH', 'SHAPE', 'PHASE'], [57, 70, 0, 0], A => {
-    const idx = A.place(P1, 8), len = A.k();
-    A.op('KMULI', len, idx, 0, -1); A.op('KADDI', len, len, 0, 6); A.op('KFN', len, len, 0, 1); // (16 x 2^-idx beats: 4 sixteenths each)
-    const ph = A.synced(len, P4), s = A.b(), q = A.b();
-    A.op('BFN', s, ph, 0, 4); A.op('BMULI', q, s, 0, 6); A.op('BCLIP', q, q, 0, 1); A.op('BSUB', q, q, s); A.op('BMULK', q, q, P3); A.op('BADD', s, s, q);
-    A.op('BMULK', s, s, P2); A.op('BADDI', s, s, 0, 1); A.op('BMULI', s, s, 0, 0.125); // ((pan + 1) pi / 4, in turns)
-    A.op('BFN', q, s, 0, 5); A.op('BFN', s, s, 0, 4); A.op('BMULI', q, q, 0, Math.SQRT2); A.op('BMULI', s, s, 0, Math.SQRT2);
-    A.op('BMUL', 0, 0, q); A.op('BMUL', 1, 1, s); A.free(ph, s, q);
-  }));
-
-// FILTER: a resonant state-variable low-pass, its cutoff swept up and down by SWEEP octaves on a synced sine
-PORTS.push(prog('FILTER', 'The FILTER in microcode: a resonant state-variable low-pass, swept by a synced sine. P1 CUTOFF, P2 RESONANCE, P3 SWEEP, P4 RATE (4 BARS .. 1/32).',
-  ['CUTOFF', 'RESONANCE', 'SWEEP', 'RATE'], [55, 50, 40, 29], A => {
-    const sl = A.run(3), sr = A.run(3), base = A.k(), oct = A.k(), idx = A.place(P4, 8), len = A.k(); // (BSVF's states and morph)
-    A.kexp(base, P1, 2 ** 8.6); A.op('KMULI', base, base, 0, 40); A.op('KMULI', oct, P3, 0, 4);
-    A.op('KMULI', len, idx, 0, -1); A.op('KADDI', len, len, 0, 6); A.op('KFN', len, len, 0, 1);
-    const ph = A.synced(len);
-    A.op('BFN', ph, ph, 0, 4); A.op('BMULK', ph, ph, oct); A.op('BFN', ph, ph, 0, 1); A.op('BMULK', ph, ph, base);
-    const res = A.bk(P2); // (BSVF's resonance 0..1: its damping 2 - 1.9 RESONANCE, as the C++'s; clean, + 2048, as its filter)
-    A.op('BSVF', 0, 0, sl, ph + 16 * res + 2048); A.op('BSVF', 1, 1, sr, ph + 16 * res + 2048); A.free(ph, res);
-  }));
-
-// WAH: a resonant band-pass (with a little of the low) swept 250 Hz .. 3 kHz by POSITION; ENV UP and ENV DOWN move it by
-// the track's level (4 ms up, 90 ms down, over 40 dB) as far as RANGE
-PORTS.push(prog('WAH', 'The WAH in microcode: a state-variable band-pass swept by POSITION, or by the track\'s level (ENV UP, ENV DOWN) as far as RANGE. P1 MODE, P2 POSITION, P3 RANGE, P4 Q.',
-  ['MODE', 'POSITION', 'RANGE', 'Q'], [50, 20, 70, 50], A => {
-    const env = A.run(3), fl = A.run(3), fb = A.run(3), fr = A.run(3), fbr = A.run(3);
-    const mode = A.place(P1, 3), sgn = A.pick3(mode, 0, 1, -1), amt = A.k(), q = A.k(), kq = A.k();
-    A.op('KMUL', amt, sgn, P3);
-    A.op('KMOV', env + 1, A.coefMs(A.kc(4))); A.op('KMOV', env + 2, A.coefMs(A.kc(90)));
-    A.op('KMULI', q, P4, 0, 9); A.op('KADDI', q, q, 0, 1.5); A.op('KDIV', kq, A.kc(1), q);
-    const rk = A.k(); A.op('KMULI', rk, kq, 0, -1 / 1.9); A.op('KADDI', rk, rk, 0, 2 / 1.9); // (BSVF's resonance: its damping 1 / Q is 2 - 1.9 r)
-    A.op('KMULI', kq, kq, 0, 2.2);
-    const x = A.b(), y = A.b(), z = A.b(), rb = A.bk(rk);
-    A.op('BABS', x, 0); A.op('BABS', y, 1); A.op('BMAX', x, x, y); A.op('BENV', x, x, env, 0); A.op('BADDI', x, x, 0, 1e-6);
-    A.op('BFN', x, x, 0, 2); A.op('BMULI', x, x, 0, 0.5); A.op('BADDI', x, x, 0, 45 / 40); // ((20 log10 e + 45) / 40)
-    A.op('BSET', z, 0, 0, 0); A.op('BMAX', x, x, z); A.op('BSET', y, 0, 0, 1); A.op('BMIN', x, x, y);
-    A.op('BMULK', x, x, amt); A.op('BADDK', x, x, P2); A.op('BMAX', x, x, z); A.op('BMIN', x, x, y);
-    A.op('BMULI', x, x, 0, Math.log2(12)); A.op('BFN', x, x, 0, 1); A.op('BMULI', x, x, 0, 250); // (250 x 12^pos Hz)
-    for (const [c, lo, bp] of [[0, fl, fb], [1, fr, fbr]]) {
-      A.op('BSVF', y, c, bp, x + 16 * rb + 256 + 2048); A.op('BMULK', y, y, kq); A.op('BSVF', z, c, lo, x + 16 * rb + 2048); A.op('BMULI', z, z, 0, 0.25); A.op('BADD', c, y, z);
-    }
-    A.free(x, y, z, rb);
-  }));
-
 // TREMOLO: the amp's (a slightly squared sine taking the level down to 1 - DEPTH); HARMONIC, the lows and highs (split at
 // 700 Hz) moved against each other; VIBRATO, the pitch (a line swept up to 40 cents). RATE 0.5 .. 12 Hz, or SYNC
 PORTS.push(prog('TREMOLO', 'The TREMOLO in microcode: the level on a rounded sine, or the lows against the highs (HARMONIC), or the pitch (VIBRATO); free or synced. P1 MODE, P2 RATE, P3 DEPTH, P4 SYNC (FREE, 4 BARS .. 1/32).',

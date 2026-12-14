@@ -333,6 +333,26 @@ Try replacing `highpass(40, 0.7)` with `lowpass(1200, 0.7)` in the same file. Li
 
 The first argument can follow a knob. Try `lowpass(200 + 4000 * TONE, 0.7)`. The second argument, Q, is a constant from 0.1 to 40. Higher Q concentrates the effect near the chosen frequency. The chip has 16 stereo filter slots. Select a BQ row in the microcode listing to trace it to its filter settings.
 
+## Watch a sound move
+
+Open [Autopan](effects/autopan.spl) and choose a one-beat cycle. The `scope stereo` display puts the left channel above the right. Follow the green and amber shapes across the four beats. At zero Depth they match. At full Depth each side falls silent in turn. Raise Shape to shorten the trip between the speakers.
+
+`beatPhase(1)` measures one beat in turns from 0 to 1. `sinTurns(phase)` starts at zero and reaches its peak a quarter turn later. `cosTurns(phase)` starts at its peak. A `powers 16 0.125 "beat"` control halves the duration at each step, from sixteen beats to an eighth of a beat.
+
+## Sweep a filter
+
+Open [Sweeping filter](effects/filter.spl). Set Sweep to one octave. The cutoff moves from its centre up to twice that frequency, back through the centre and down to half. `exp2(octaves)` converts the distance in octaves to a frequency multiplier.
+
+Replace both `svfLow` calls with `svfHigh` to hear the other side of the cutoff. Try `svfBand` to isolate the moving band or `svfNotch` to remove it.
+
+```spl
+let wet = svfLow(left, hz, resonance)
+```
+
+Each call needs its own top-level `let` and keeps its own filter history. Cutoff in Hz and resonance from 0 to 1 can change on every sample. Select the BSVF instruction in the listing to trace both controls.
+
+[Wah](effects/wah.spl) uses the strength of a hit to move the cutoff. Its `choice 0 2` control selects the nearest of three positions. The `mark` lines label them Manual, Up and Down.
+
 ## Follow the beat
 
 Open [Tremolo](effects/tremolo.spl) in Script and choose **Preview** on the small display. Raise **Depth** to 100%. The graph shows one bar. At **Pulse** 1×, each beat begins loud and goes quiet halfway through. Turn Pulse to 2× and listen for the extra swell between beats.

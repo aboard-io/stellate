@@ -158,8 +158,15 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(editable.slice(0,OWN.length),OWN);
       OWN.push(...editable.slice(OWN.length));
       const inserts=MC.NATIVES.map(([name])=>name).filter(name=>MC.PORTED[name]?.spl);
-      for (const name of ['DRIVE','EXCITER','COMPRESSOR','NOISE GATE','DE-ESSER']) assert(inserts.includes(name),name+' has editable source');
+      for (const name of ['DRIVE','EXCITER','COMPRESSOR','NOISE GATE','DE-ESSER','AUTOPAN','FILTER','WAH']) assert(inserts.includes(name),name+' has editable source');
       editable.unshift(...inserts);
+      const motion=V.effectFace(MC.PORTED.WAH).controls[0];
+      const cycle=V.effectFace(MC.PORTED.FILTER).controls[3];
+      for (let n=0;n<=100;n++) {
+        assert.strictEqual(V.faceValue(motion,n,100),n<25?'Manual':n<75?'Up':'Down');
+        const period=16/2**Math.round(n/100*7);
+        assert.strictEqual(V.faceValue(cycle,n,100),period<1?'1/'+(1/period)+' beat':period===1?'1 beat':period+' beats');
+      }
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);
@@ -1291,6 +1298,20 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(A.inserts(M.song.tracks[1])[0].p.slice(0,4),[20,64,60,35]);
       Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
+  T['design: Stereo scope follows the two sides of Autopan'] = async () => {
+    const saved={...U.spl}, design={...U.design};
+    try {
+      H.page('design');
+      await C.exec('spl.open',{name:'effects/autopan'});
+      C.exec('spl.effect',{k:0,value:57}); H.wait(600);
+      const d=A.effectDraft();
+      assert(d.read.face.stereo && d.scopeSamples===Math.round(4*d.samplesPerBeat));
+      const energy=(k,q)=>d.wet[k].slice(Math.round(d.samplesPerBeat*q/4),Math.round(d.samplesPerBeat*(q+1)/4))
+        .reduce((sum,v)=>sum+v*v,0);
+      assert(energy(1,0)>energy(0,0) && energy(0,2)>energy(1,2));
+      lints('Autopan stereo');
+    } finally { Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
   };
   T['design: Band meters follow the SPL bank count and second input'] = async () => {
     const saved={...U.spl}, design={...U.design};
