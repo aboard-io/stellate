@@ -572,6 +572,7 @@ type EditCmd = 'selectAll' | 'cut' | 'copy' | 'paste' | 'undo' | 'redo' | 'left'
 interface StudioSurface {
   sketch(b:object,opts:{steps:number,points:number[],put:(values:number[])=>void,position:number|null,math:object,scope:string,name:string,parent:string,reset:()=>void,resize:(value:number)=>void}):void;
   envelope(id:string,where:string,e:Env):void;
+  lessonRhythm(id:string,name:string,change:Note,pat:Pattern,length:number,tick:number|null):void;
   lessonFooter(feedback:string,complete:boolean,last:boolean,advance:()=>void):void;
   lessonProgress(title:string,step:number,count:number,complete:boolean,feedback:string):void;
   reveal(id:string):void;

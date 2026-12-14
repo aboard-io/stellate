@@ -28,14 +28,17 @@ in the selected section of your current draft. Save a copy first if you
 want to keep the draft exactly as it is.
 
 1. Pick a drum and tap a step. If you already have a rhythm, tap **Next**.
+   A long pattern can outlast the section. If a hit falls too late to
+   play, the guide shows you the last step the section reaches.
 2. Tap **Copy section**. The new section gets its own patterns. Changing
    a drum hit here leaves the original alone. Try **Repeat** to share patterns
    instead, then **Unlink** to make the second section independent.
 3. Add or remove a hit in the copy. If the patterns match again, the
    guide tells you immediately.
 4. Tap **Original**, wait for **Played**, then tap **Copy**. Listen for
-   the drum and step named in the lesson. Each marker waits until playback
-   reaches that step.
+   the drum and step named in the lesson. The white frames show the
+   same step in both rhythms. Blue means a hit, dark means a rest.
+   Watch the amber line reach the frame in each version.
    **Finish** returns to Sections. Try **Earlier** to hear the variation first.
 
 **Skip** leaves the lesson and keeps your edits. **Undo** reverses each

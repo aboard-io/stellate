@@ -5,7 +5,7 @@
 - [ ] Record the result of a first-time player completing a piece without coaching. Revise the steps where they hesitate.
 - [ ] Rewrite the remaining tutorials and screen text around listening and composing. Connect techniques to music history and give the player a choice they can hear.
 
-[Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse lets players try linked repeats and independent copies on their draft, then points out the first changed hit and waits for playback to reach it in both sections. The [phone walkthrough](../tests/studio-guide.mjs) checks retry feedback, compares both sections in song and loop playback and reverses the edits. A first-time player still needs to try it.
+[Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse lets players try linked repeats and independent copies on their draft, then points out the first changed hit and waits for playback to reach it in both sections. The [phone walkthrough](../tests/studio-guide.mjs) checks feedback through step 256, follows both playheads to the changed hit, compares both sections in song and loop playback and reverses the edits. A first-time player still needs to try it.
 
 [Listening steps](../ui/spl/tutorials/README.md#follow-a-return-by-ear) in The Return, Minuet and Rock follow the song through section changes. The [browser clock check](../tests/tutorial-listen.mjs) verifies that the spotlight follows a silent three-section song through a shared scene and waits for the ending before offering Next.
 

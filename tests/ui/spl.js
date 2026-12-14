@@ -628,7 +628,7 @@ module.exports = (H, assert) => {
     const top='use "studio"\nlet studio = {\n';
     const complete=s=>A.splComplete(s,s.length);
     try {
-      for (const key of ['linked','late']) {
+      for (const key of ['linked','late','added','removed']) {
         const guide='{title:"Try", steps:[{goal:"copy", ask:"Try", done:"OK", '+key+':7}]}';
         assert.match(A.splInspect(src.replace('variation()',guide)).error,new RegExp(key));
       }

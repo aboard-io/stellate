@@ -49,10 +49,16 @@ own patterns. **vary** compares the drum hits in those two sections.
 the first changed step in each one. You can start at **copy** or finish after any step.
 
 Add a `linked` message to **copy** to offer **Repeat** and explain why
-the player needs to unlink the patterns before editing. In **vary**, use
-`late` when the section ends before the change. In the success message for
-**vary** and the text for **compare**, `{drum}` and `{step}` name the
-first difference using the pad label and step number shown to the player.
+the player needs to unlink the patterns before editing. Use `{original}`
+and `{copy}` for the section numbers. Before the copy exists, `{copy}`
+gives the position where it will go.
+
+In **hit** and **vary**, use `late` when the section ends before the hit.
+`{end}` gives the last step the section reaches. In **vary**, optional
+`added` and `removed` messages replace `done` according to the first
+audible difference. Try `removed: "Listen for the gap on step {step}."`
+In the success messages and **compare**, `{drum}` and `{step}` match the
+pad and numbered step highlighted in both rows.
 
 Each step needs `ask` and `done`. Use `miss` to help someone who removes
 the last hit or makes the two patterns identical again. Each message can

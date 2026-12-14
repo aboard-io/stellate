@@ -16,8 +16,10 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   root.id=slug;
   root.className='loop-studio';
   root.setAttribute('aria-label',title);
-  root.innerHTML='<header><canvas aria-hidden="true"></canvas></header><section><canvas aria-hidden="true"></canvas></section>';
+  root.innerHTML='<header><canvas aria-hidden="true"></canvas></header><section><canvas aria-hidden="true"></canvas></section><footer hidden><canvas aria-hidden="true"></canvas></footer>';
   const [head,body]=[root.querySelector('header'),root.querySelector('section')], canvas=body.querySelector('canvas'), strip=head.querySelector('canvas');
+  const foot=root.querySelector('footer'), feedbackCanvas=foot.querySelector('canvas');
+  let footer,paintingFooter=false;
   // Draw in the same coordinate system as LO-RES. Mirror the transport
   // into a sticky strip so the tap targets stay put while the song scrolls.
   const W=320, nodes=new Map();
@@ -64,7 +66,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     K.elide('drag.value',x+5,at+25,width-10,value,'amber','title','center');
   }
   function mirror(id,x,w,h,o,yy=y) {
-    const parent=top?body:head;
+    const parent=paintingFooter?foot:top?body:head;
     let el=nodes.get(id);
     if (!el) {
       el=document.createElement(o.get?'div':'button');
@@ -359,8 +361,12 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     y+=16;
   }
   function lessonFooter(feedback,complete,last,advance) {
+    const lines=G.wrap(feedback,W-20,'ui');
+    footer={lines,complete,last,advance,height:60+17*lines.length};
+  }
+  function paintFeedback({lines,complete,last,advance}) {
     y+=6;
-    for (const line of G.wrap(feedback,W-20,'ui')) {
+    for (const line of lines) {
       K.elide('lesson.line'+y,10,y+9,W-20,line,'white','ui');
       y+=17;
     }
@@ -554,6 +560,23 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       row(items,37,y+37>=offset && y<=offset+G.H);
     }
   }
+  // Zoom both sections to the same eight steps around the changed hit.
+  // This row is a readout. Its section button above launches playback.
+  function lessonRhythm(id,name,change,pat,length,tick) {
+    const start=change.s-change.s%8;
+    const hits=new Set(pat.notes.filter(n=>n.n===change.n && n.s<length).map(n=>n.s));
+    const summary=name+' / Step '+(change.s+1)+' / '+(hits.has(change.s)?'Hit':'Rest');
+    nodes.get(id).setAttribute('aria-description',summary);
+    text(summary);
+    for (let i=start;i<Math.min(length,start+8);i++) {
+      const x=6+(i-start)*39, hit=hits.has(i);
+      G.fill(x,y,35,31,hit?'select':'well');
+      K.label(id+'.beat'+i,x,y+14,35,String(i+1),hit?'white':'g10','ui','center');
+      if (i===change.s) G.frame(x,y,35,31,'white',2);
+      if (tick!=null && tick%length===i) G.fill(x+3,y+24,29,4,'amber');
+    }
+    y+=42;
+  }
   // The same pattern miniature opens a section or imports its patterns.
   function section(id,label,click,active,parts,pos,transition,disabled=false,detail='',compact=false) {
     const top=y, w=compact?100:142, plot=compact?77:160, tip=label+(detail?', '+detail:'')+(transition?' / '+transition:'');
@@ -682,7 +705,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     const height=Math.max(200,Math.ceil(root.clientHeight/scale));
     G.setLores(W,1,height);
     offset=root.scrollTop/scale;
-    seen=new Set(); topMessage=false; readout=null; y=5; top=0;
+    footer=null; seen=new Set(); topMessage=false; readout=null; y=5; top=0;
     K.hits=[]; K.lint.clear();
     G.begin(); G.fill(0,0,W,G.H,'desk');
     if (question) {
@@ -694,18 +717,36 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       if (dialog && dialog.tagName==='DIALOG') row([btn('closeStudio','Close studio',()=>/** @type {HTMLDialogElement} */ (dialog).close())],30);
     }
     top=y;
-    const h=Math.round(top*G.S);
-    if (strip.width!==canvas.width||strip.height!==h) {
-      strip.width=canvas.width; strip.height=h;
-      strip.style.aspectRatio=W+'/'+top;
-    }
+    const copyStrip=(target,height)=>{
+      const h=Math.round(height*G.S);
+      if (target.width!==canvas.width||target.height!==h) {
+        target.width=canvas.width; target.height=h;
+        target.style.aspectRatio=W+'/'+height;
+      }
+      target.getContext('2d').drawImage(canvas,0,0,canvas.width,h,0,0,canvas.width,h);
+    };
     root.style.setProperty('--head',top*scale+'px');
-    strip.getContext('2d').drawImage(canvas,0,0,canvas.width,h,0,0,canvas.width,h);
+    copyStrip(strip,top);
+    // Keep the instruction beside the visible steps. Short windows still
+    // need room for two rows of targets, so let the instruction scroll there.
+    const pinned=footer && root.clientHeight/scale>=top+footer.height+90;
+    foot.hidden=!pinned;
+    root.style.setProperty('--foot',pinned?footer.height*scale+'px':'0px');
+    if (pinned) {
+      G.fill(0,0,W,footer.height,'desk');
+      paintingFooter=true;y=0;
+      paintFeedback(footer);
+      copyStrip(feedbackCanvas,y);
+      paintingFooter=false;y=top;
+    }
     G.fill(0,0,W,G.H,'desk');
     G.begin(offset);
     if (!question) {
       song();
-      body.style.height=Math.max(root.clientHeight,y*scale)+'px';
+      if (footer && !pinned) paintFeedback(footer);
+      // The sticky drawing canvas must fit inside its section all the
+      // way down, otherwise the last steps drift above their tap targets.
+      body.style.height=Math.max(root.clientHeight,(y+(pinned?footer.height:0))*scale)+'px';
     }
     for (const [pointer,key] of held) if (!seen.has(key.id)) release(pointer);
     if (sliderPointer!==null && K.drag && !seen.has(K.drag.h.id)) cancelSlider();
@@ -715,7 +756,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     let previous=strip;
     for (const id of seen) {
       const node=nodes.get(id);
-      if (node.parentNode!==previous.parentNode) previous=canvas;
+      if (node.parentNode!==previous.parentNode) previous=node.parentNode.firstElementChild;
       if (previous.nextSibling!==node) previous.after(node);
       previous=node;
     }
@@ -777,7 +818,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     root.addEventListener('scroll',()=>{lastTap=null;invalidate();},{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
-  return {root,draw,mount,ask,sketch,envelope,lessonProgress,lessonFooter,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,duration,loopCount,optionBank,lossMonitor,picker,pickers,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
+  return {root,draw,mount,ask,sketch,envelope,lessonProgress,lessonFooter,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,duration,loopCount,optionBank,lossMonitor,picker,pickers,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,lessonRhythm,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
 };
 })();

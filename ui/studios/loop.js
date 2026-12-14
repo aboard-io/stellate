@@ -586,17 +586,26 @@ window.studioReady=(async () => {
   }
   const lessonLinked=()=>lesson.copy!==null &&
     M.song.sections[lesson.original].scene===M.song.sections[lesson.copy].scene;
+  const patternAt=i=>M.song.tracks[0].patterns[E.sceneOf(M.song,i).pats[0]];
+  // A.playStep filters out patterns other than the edited copy. The
+  // comparison and its progress check both need the sounding pattern.
+  const lessonClock=i=>sounding()===i && M.playSteps?.[0]>=0 &&
+    M.status?.cur?.[0]===E.sceneOf(M.song,i).pats[0]?elapsed(0,patternAt(i),M.playSteps[0]):null;
   function lessonHeader() {
     const {original,copy,heard,waiting,step}=lesson;
     const {goal:action,ask,done,miss,linked,late}=goal();
     const track=M.song.tracks[0];
-    const patternAt=i=>track.patterns[E.sceneOf(M.song,i).pats[0]];
     const hits=i=>{
       const p=patternAt(i);
       return new Map(p.notes.filter(n=>n.s<E.padLength(p,n.n) && !A.padOff(track,n.n)).map(n=>[n.n+'/'+n.s,n]));
     };
     let hint=lesson.touched && miss?miss:ask;
-    if (action==='hit') lesson.ready=hits(original).size>0;
+    const span=i=>A.loopSpan(M.song.sections[i],track.div,patternAt(i).len).steps;
+    if (action==='hit') {
+      const notes=hits(original), end=span(original);
+      lesson.ready=[...notes.values()].some(n=>n.s<end);
+      if (notes.size && !lesson.ready) hint=late||ask;
+    }
     if (action==='copy') {
       lesson.ready=copy!==null && !lessonLinked();
       if (lessonLinked()) hint=linked||ask;
@@ -605,25 +614,25 @@ window.studioReady=(async () => {
       const a=hits(original),b=hits(copy);
       const delta=[...a,...b].filter(([key])=>a.has(key)!==b.has(key)).map(([,n])=>n);
       const first=delta.sort((x,y)=>x.s-y.s)[0];
-      const span=i=>A.loopSpan(M.song.sections[i],track.div,patternAt(i).len).steps;
       lesson.ready=!!first && first.s<Math.min(span(original),span(copy));
       lesson.change=lesson.ready?first:null;
+      lesson.added=first && b.has(first.n+'/'+first.s);
       if (first && !lesson.ready) hint=late||ask;
     }
     if (action==='compare') {
-      // Use the sounding pattern clock, even when the editor is on another section.
-      if (waiting!==null && sounding()===waiting && M.playSteps?.[0]>=0 &&
-          M.status?.cur?.[0]===E.sceneOf(M.song,waiting).pats[0] &&
-          elapsed(0,patternAt(waiting),M.playSteps[0])>=lesson.change.s) {
+      if (waiting!==null && (lessonClock(waiting)??-1)>=lesson.change.s) {
         heard.add(waiting); lesson.waiting=null;
       }
       lesson.ready=heard.size===2;
     }
-    lesson.feedback=lesson.ready?done:hint;
+    const success=action==='vary'?(lesson.added?goal().added:goal().removed)??done:done;
+    lesson.feedback=(lesson.ready?success:hint).replaceAll('{original}',String(original+1))
+      .replaceAll('{copy}',String((copy??original+1)+1)).replaceAll('{end}',String(span(original)));
     if (lesson.change) {
       const drum=spec.pads.find(o=>o.pad===lesson.change.n);
+      lesson.drum=drum?padLabel(drum):'Drum';
       lesson.feedback=lesson.feedback.replaceAll('{step}',String(lesson.change.s+1))
-        .replaceAll('{drum}',()=>drum?padLabel(drum):'Drum');
+        .replaceAll('{drum}',()=>lesson.drum);
     }
     surface.lessonProgress(spec.guide.title,step,spec.guide.steps.length,lesson.ready,lesson.feedback);
     row([btn('lessonExit','Sections',endLesson,null,false,{icon:'left'}),
@@ -631,9 +640,15 @@ window.studioReady=(async () => {
         if (A.playing()) {lesson.waiting=null; C.exec('transport.stop');}
         else hearSection(index());
       },A.playing(),false,{icon:A.playing()?'stop':'play'})]);
+    const last=step+1===spec.guide.steps.length;
+    surface.lessonFooter(lesson.feedback,lesson.ready,last,()=>{
+      if (!lesson.ready||last) return endLesson();
+      lesson.step++;lesson.touched=false;lesson.waiting=null;
+      surface.root.scrollTop=0;
+    });
   }
   function lessonBody() {
-    const {original,copy,ready,heard,step}=lesson;
+    const {original,copy,heard}=lesson;
     const action=goal().goal;
     if (action==='hit'||action==='vary') {
       text('Section '+(index()+1)+' / '+partLabel());
@@ -653,6 +668,10 @@ window.studioReady=(async () => {
           lesson.waiting=i; hearSection(i);
         },active,score(M.song,i,active),active?M.playSteps:null,null,!listen,
           listen?state||'Tap to play':M.song.sections[i].bars+(M.song.sections[i].bars===1?' bar':' bars'));
+        if (listen) {
+          const pat=patternAt(i);
+          surface.lessonRhythm('hear'+i,lesson.drum,lesson.change,pat,E.padLength(pat,lesson.change.n),lessonClock(i));
+        }
       }
       if (!listen && copy===null) {
         const add=repeat=>{
@@ -668,12 +687,6 @@ window.studioReady=(async () => {
         row([btn('unlinkPatterns','Unlink',()=>insertPart(M.song,copy,true),null,false,{icon:'dup'})],44);
       }
     }
-    const last=step+1===spec.guide.steps.length;
-    surface.lessonFooter(lesson.feedback,ready,last,()=>{
-      if (!ready||last) return endLesson();
-      lesson.step++;lesson.touched=false;lesson.waiting=null;
-      surface.root.scrollTop=0;
-    });
   }
   function transport() {
     if (lesson) return lessonHeader();
