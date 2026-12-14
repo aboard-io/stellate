@@ -55,13 +55,12 @@ C.defs('arrange', [
 
 // Use the Video page's clock even before a song has saved video settings.
 // pump only advances frames that are due, including during playback.
-/** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} at @param {number[]} starts */
-function monitorPanel(x,y,w,h,at,starts) {
-  const s=M.song, section=s.sections[at], vid=V.vid;
+/** @param {number} x @param {number} y @param {number} w @param {number} h */
+function monitorPanel(x,y,w,h) {
+  const vid=V.vid;
   G.bevel(x,y,w,h,true,'g12');
   x+=5; w-=10; y+=5; h-=10;
-  const cycle=window.S88App.sectionCycle(s,at);
-  const bottom=y+h-155-(cycle?23:0);
+  const bottom=y+h-Math.max(168,92+M.song.tracks.length*11);
   K.label('mon.title',x,y+7,w,'VIDEO','ink','head');
   const vh=Math.round(w*vid.H/vid.W);
   G.well(x,y+18,w,vh,'well');
@@ -104,37 +103,43 @@ function monitorPanel(x,y,w,h,at,starts) {
   row(2,'LIMITER',mix?.limiter,'Limiter gain reduction in dB');
   row(3,'PHASE',mix && (mix.mid>-100 || mix.side>-100)?mix.corr:undefined,'Stereo correlation. Negative values warn of cancellation in mono.');
   row(4,'LUFS I',mix?.lufsI,'Integrated loudness since the meter reset');
-  if (!section) return;
-  const i=E.sceneIndex(s,section.scene), uses=E.sceneSections(s,at).length;
-  let controlY=bottom;
-  K.elide('order.current',x,controlY+6,w,(at+1)+'  '+(s.scenes[i]?.name || 'SCENE'),'ink','ui');
-  controlY+=19;
-  K.button('order.play',x,controlY,w,21,{cmd:'section.launch',args:{k:at},label:'PLAY FROM HERE',iconSize:12,primary:true,font:'small'});
-  controlY+=25;
-  const half=(w-2)/2;
-  for (const d of [-1,1]) {
-    const to=at+d;
-    K.button(d<0?'order.earlier':'order.later',x+(d<0?0:half+2),controlY,half,19,
-      {cmd:'section.move',args:{k:at,to},label:d<0?'EARLIER':'LATER',font:'small',icon:null,
-        click:()=>{ C.exec('section.move',{k:at,to}); C.exec('section.select',{k:to,show:true}); }});
-  }
-  controlY+=23;
-  K.label('order.length',x,controlY+9,35,'BARS','ink','small');
-  const size=Math.floor((w-35)/4);
-  [1,2,4,8].forEach((bars,j)=>K.button('order.len'+bars,x+35+j*size,controlY,size-2,18,
-    {cmd:'section.bars',args:{k:at,bars},label:String(bars),icon:null,on:section.bars===bars,tip:'Set this section to '+bars+(bars===1?' bar':' bars')}));
-  controlY+=23;
-  if (cycle) {
-    if (cycle.aligned || cycle.bars>256)
-      K.elide('order.cycle',x,controlY+9,w,cycle.aligned?'LOOPS FIT':'OVER 256 BARS','g4','small');
-    else K.button('order.fit',x,controlY,w,19,{cmd:'section.bars',args:{k:at,bars:cycle.bars},
-      label:cycle.label,icon:null,font:'small',tip:cycle.tip});
-    controlY+=23;
-  }
-  K.button('order.rename',x,controlY,half,19,{cmd:'scene.rename',args:{i},label:'RENAME',font:'small',icon:null});
-  K.button('order.colour',x+half+2,controlY,half,19,{cmd:'scene.color',args:{i},label:'COLOR',font:'small',icon:null});
-  const end=starts[at]+section.bars*(section.repeat||1);
-  K.elide('order.shared',x,controlY+30,w,(uses>1?'LINKED  ':'')+(end===starts[at]+1?'BAR '+end:'BARS '+(starts[at]+1)+'–'+end),'g4','small');
+  songSummary(x,bottom,w,y+h-bottom);
+}
+
+// The song at a glance: its length, tempo and key, then every track's level and what it plays through. Section
+// commands live on the section itself (click it, or right-click for the menu).
+/** @param {number} x @param {number} y @param {number} w @param {number} h */
+function songSummary(x,y,w,h) {
+  const s=M.song, bars=E.songBars(s), secs=Math.round(bars*4*60/Math.max(1,s.bpm||120));
+  K.region(x,y,w,h,{id:'mon.song',tip:'The song at a glance. Click a track to open it in Mix.'});
+  K.label('mon.songHead',x,y+7,w,'SONG','ink','head');
+  /** @param {number} i @param {string} label @param {string} value */
+  const fact=(i,label,value)=>{
+    const yy=y+16+i*13;
+    K.label('mon.fact'+i,x,yy+6,48,label,'g4','small');
+    K.elide('mon.factv'+i,x+48,yy+6,w-48,value,'ink','small','right');
+  };
+  fact(0,'LENGTH',bars+(bars===1?' BAR':' BARS')+' · '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0'));
+  fact(1,'TEMPO',((s.bpm||0)|0)+' BPM'+((s.swing||50)>50?' · SWING '+Math.round(s.swing)+'%':''));
+  fact(2,'KEY',window.S88App.keyName());
+  fact(3,'FORM',s.sections.length+' SECTIONS · '+s.scenes.length+' SCENES');
+  const top=y+16+4*13+4, n=s.tracks.length, any=s.tracks.some(t=>t.solo);
+  K.label('mon.mixHead',x,top+7,w,'MIX','ink','head');
+  const rowH=Math.max(8,Math.min(13,Math.floor((y+h-top-16)/Math.max(1,n))));
+  s.tracks.forEach((t,i)=>{
+    const yy=top+16+i*rowH; if (yy+rowH>y+h) return;
+    const silent=!!t.mute || (any && !t.solo), lev=Math.max(0,Math.min(100,t.level==null?80:t.level));
+    G.fill(x,yy+1,3,rowH-2,G.TRACK[i%8]);
+    const nw=Math.min(54,Math.floor(w*0.38));
+    K.elide('mon.trk'+i,x+5,yy+rowH/2,nw-5,t.name,silent?'g6':'ink','small');
+    const bx=x+nw, bw=w-nw-(t.inserts?.length?14:0);
+    G.fill(bx,yy+2,bw,rowH-4,'well');
+    G.fill(bx,yy+2,Math.round(bw*lev/100),2,silent?'g6':'g4');
+    K.meter(bx,yy+4,bw,rowH-6,silent?0:M.meters && M.meters[i],{dim:silent,pad:0});
+    if (t.inserts?.length) K.label('mon.fx'+i,x+w-12,yy+rowH/2,12,String(t.inserts.length),'g4','small','right');
+    K.region(x,yy,w,rowH,{id:'mon.row.t'+i,cursor:'hand',tip:t.name+(silent?', silent':'')+', level '+C.fmt.db(lev)+(t.inserts?.length?', '+t.inserts.length+' inserts':''),
+      click:()=>{ V.selectTrack(i); C.exec('go.mix'); }});
+  });
 }
 
 /** @param {Rect} r */
@@ -168,7 +173,7 @@ function draw(r) {
   let pb = M.heardSteps() / 16; // (as heard: the PDC's delay behind the transport)
   if (songPlaying && T.mode !== 'SONG') { const sc = s.scenes[M.status && M.status.scene >= 0 ? M.status.scene : s.curScene] || {}, k = s.sections.findIndex(x => x.scene === sc.id);
     pb = k < 0 ? -1 : starts0[k] + pb % Math.max(1, s.sections[k].bars * (s.sections[k].repeat || 1)); }
-  if (!perf) monitorPanel(c0.x+c0.w-SIDE+2,c.y,SIDE-8,c.h-6,at,starts0);
+  if (!perf) monitorPanel(c0.x+c0.w-SIDE+2,c.y,SIDE-8,c.h-6);
   if (songPlaying && U.arrange.follow && K.now() - (U.arrange.manualAt || -1e9) > 2000 && (pb < U.arrange.scroll || pb > U.arrange.scroll + visBars - 1)) scrollTo(Math.floor(pb) - 1);
   U.arrange.scroll = clamp(U.arrange.scroll, 0, Math.max(0, total - visBars));
   const b0 = U.arrange.scroll, bx = (/** @type {number} */ b) => gx + (b - b0) * bw, first = Math.floor(b0), last = Math.ceil(b0 + visBars);
@@ -237,7 +242,7 @@ function draw(r) {
   });
   G.unclip();
   const secAt = (/** @type {number} */ mx) => { const b = (mx - gx) / bw + b0; for (let k = 0; k < s.sections.length; ++k) if (b >= starts[k] && b < starts[k] + s.sections[k].bars * (s.sections[k].repeat || 1)) return k; return -1; };
-  const secMenu = (/** @type {number} */ k, /** @type {number} */ mx, /** @type {number} */ my) => { const i = E.sceneIndex(s, s.sections[k].scene), items = [{ cmd: 'section.launch', args: { k } }, { cmd: 'scene.rename', args: { i } }, { cmd: 'scene.color', args: { i } }, { cmd: 'section.ghost', args: { k } }, { cmd: 'section.copy', args: { k } }, { cmd: 'section.unlink', args: { k } }, { cmd: 'section.remove', args: { k } }, { cmd: 'scene.delete', args: { i } }];
+  const secMenu = (/** @type {number} */ k, /** @type {number} */ mx, /** @type {number} */ my) => { const i = E.sceneIndex(s, s.sections[k].scene), cycle = window.S88App.sectionCycle(s, k), items = [{ cmd: 'section.launch', args: { k } }, ...(cycle && !cycle.aligned && cycle.bars <= 256 ? [{ cmd: 'section.bars', args: { k, bars: cycle.bars }, label: cycle.label, tip: cycle.tip }] : []), { cmd: 'scene.rename', args: { i } }, { cmd: 'scene.color', args: { i } }, { cmd: 'section.ghost', args: { k } }, { cmd: 'section.copy', args: { k } }, { cmd: 'section.unlink', args: { k } }, { cmd: 'section.remove', args: { k } }, { cmd: 'scene.delete', args: { i } }];
     C.exec('section.select', { k }); C.exec('menu.section', { open: () => K.openMenu('song.secmenu', mx, my + 4, 200, items.map(it => Object.assign(C.itemOpts(it.cmd, it.args), it)), -1, j => C.exec(items[j].cmd, items[j].args), null, 'menu.section') }); };
   const txMenu = (/** @type {number} */ k, /** @type {number} */ mx) => {
     const tr=s.sections[k].transition, choices=window.S88App.transitionChoices(k);
