@@ -1,6 +1,6 @@
 // The porter: the machine's simple inserts written in the DSP-88's microcode (docs/STELLATE88.md 49.3), each to sound
 // as its C++ does (held to it by tests/s88micro.cpp: its level, and how far its samples stray). Writes ui/micro/<name>.json
-// for each, and ui/os/core/micro-ported.js (S88Micro.PORTED, which DESIGN opens) from them and ui/micro/echo.json.
+// for each, and ui/os/core/micro-ported.js (S88Micro.PORTED, which DESIGN opens) from the same SPL sources.
 //   node tools/make_micro_ports.mjs
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
@@ -21,7 +21,7 @@ for (const name of ['micro','spl','spl-bands','spl-effect']) {
   runInContext(readFileSync(filename,'utf8'),chip,{filename});
 }
 const effects=join(UI,'spl/effects'), slots=new Map();
-const taken=new Set(['echo',...chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name))]);
+const taken=new Set(chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name)));
 for (const file of readdirSync(effects).filter(f=>f.endsWith('.spl')).sort()) {
   const src=readFileSync(join(effects,file),'utf8');
   const fail=msg=>{ throw Error('effects/'+file+': '+msg); };
@@ -35,7 +35,7 @@ for (const file of readdirSync(effects).filter(f=>f.endsWith('.spl')).sort()) {
   if (insert) {
     if (factory || p.name!==insert || !chip.window.S88Micro.NATIVES.some(([name])=>name===insert))
       fail('Use the exact insert name in @insert and effect, without @factory');
-    if (insert==='ECHO' || PORTS.some(other=>other.name===insert)) fail('Duplicate insert '+insert);
+    if (PORTS.some(other=>other.name===insert)) fail('Duplicate insert '+insert);
     PORTS.push(p);
     continue;
   }
@@ -55,13 +55,11 @@ function output(file,text) {
 }
 const read = p => {
   while (p.init.length > 8 && p.init[p.init.length - 1] === 0) p.init.pop();
-  // The assembler formatter adds spaces after commas, including inside
-  // strings. Preserve SPL exactly, including its comments and whitespace.
   const text=JSON.stringify(p)+'\n';
   output(join(UI,'micro',fileOf(p.name)+'.json'),text);
   return JSON.parse(text);
 };
-const all = [JSON.parse(readFileSync(join(UI, 'micro', 'echo.json'), 'utf8'))].concat(PORTS.map(read)), own = OWN.map(read);
+const all = PORTS.map(read), own = OWN.map(read);
 const js = `// S88Micro.PORTED: the machine's own effects ported to its microcode (docs/STELLATE88.md section 49), by name. The ECHO is
 // held bit for bit to its C++, the inserts (49.3, written by tools/make_micro_ports.mjs) to sound as theirs, by
 // tests/s88micro.cpp, which reads each file (ui/micro/<name>.json); this is the same program for the screens, held to the

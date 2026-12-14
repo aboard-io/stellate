@@ -7319,11 +7319,12 @@ patches and 400 random programs; a rack voice LIVE), tests/s88micro.cpp (the tab
 - the engine owns the output: the USER insert takes a NaN or an infinity as silence and holds the level to +-4
   (+12 dBFS), whatever the program does; a register or a biquad gone to NaN starts over at 0.
 
-**The first factory effect in it: ECHO** (`ui/micro/echo.json`). Its 53 instructions are the send's ECHO (Reverb.cpp
-`Echo`) step for step: the time from TIME, the glide to it, the wow and the two flutters, the tap, the tape's
-low-pass and the cubic in the loop, the feedback. It costs 139 cycles a sample against the C++'s 56: interpreted it
-takes 51 ns a stereo sample against 20 (x2.5). Each effect next is decided as this one was: ported and held to its C++,
-or kept in C++ where the microcode cannot match it. The screens' copy of each ported program is `S88Micro.PORTED`
+**ECHO** compiles from [Machine Echo](../ui/spl/effects/machine-echo.spl) into `ui/micro/echo.json`.
+The chip glides to the delay time, adds slow wow and two faster flutter waves, then reads both tape lines.
+A low-pass filter and cubic saturation shape the repeats. The feedback calculation rounds to single precision
+at each multiply and add. The 57 instructions cost 140 cycles per sample. The native send costs 56.
+`tests/s88micro.cpp` compares every output sample with the native Echo in `Reverb.cpp`.
+The screens' copy of each ported program is `S88Micro.PORTED`
 (`ui/os/core/micro-ported.js`), held to its file by `tests/micro.test.mjs`.
 
 **Native blocks** (2026-12-11, roadmap DESIGN step 1.1). A program may call the machine's own inserts: `natives` names
@@ -7383,9 +7384,8 @@ GENRE DESIGN the second (below; it makes no microcode); VIDEO EFFECT, WIPE, MANG
 below). MUSIC EFFECT DESIGN: down the left, the song's designs (NEW: empty,
 the track in to out, or from one of five factory patches: TAPE DELAY, AUTO-WAH, TREMOLO, RING MOD, DIRT BOX), RENAME,
 DELETE and USE (a USER insert playing it on the track). **FACTORY** (`design.open`) opens any of the
-machine's own inserts, all 46, as a design of yours: one ported to the microcode as its program (the ECHO: hand-written,
-so no patch to edit, `design.add` and `design.knob` refused; its whole listing on the board), the rest as a native
-block (the node NATIVE, titled with the insert's name and mode) with four KNOBs wired to its settings, each over the
+machine's own inserts as a design of yours. Ported inserts open with their SPL source and compiled listing.
+The others open as a native block (the node NATIVE, titled with the insert's name and mode) with four KNOBs wired to its settings, each over the
 setting's range, named as the insert names it, and set where the insert starts (`defaults`: USE puts the USER insert's
 knobs there). Its price is the insert's and the KNOBs' few steps. In the middle the patch: nodes as bevelled boxes on a board,
 dragged by their titles; inputs down a box's left, outputs down its right; a click on an output then an input plugs a
@@ -7715,9 +7715,9 @@ AUTOPAN, COMPRESSOR, NOISE GATE, WAH, TREMOLO, EXCITER, DE-ESSER, RING MOD and L
 screens' copies in `S88Micro.PORTED`); the rest still open as native blocks. Opening a program copies it into the song.
 USE puts it on a track as a USER insert with its initial knob settings.
 
-Fourteen inserts open as editable SPL with a faceplate, source and microcode listing. Their
-`@insert` declarations bind them to existing machine names. Echo opens as microcode.
-`tools/make_micro_ports.mjs` builds the library from the SPL compiler and Echo's JSON.
+All 15 ported inserts open as editable SPL with a faceplate, source and microcode listing.
+Their `@insert` declarations bind them to existing machine names.
+`tools/make_micro_ports.mjs` builds the library with the same SPL compiler as Script.
 A knob that is a list's place in
 the insert (a RATE, a MODE) takes the whole turn over the list. What each leaves out: TRANCE GATE reads its own
 `stepMask` in SPL (sixteen open steps by default); the FILTER is its low-pass (the slot's mode is not a knob; a native

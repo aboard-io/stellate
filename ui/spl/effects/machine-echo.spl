@@ -1,0 +1,42 @@
+# @title Machine Echo
+# @insert ECHO
+# @icon fx:ECHO
+# @about Raise Feedback to hear several repeats. Lower Tone and listen to the high frequencies fade with each trip around the loop.
+effect ECHO
+  about "A stereo delay with a gently wandering tape speed."
+  knob TIME = 50
+  knob FEEDBACK = 50
+  knob TONE = 50
+  knob WOW = 50
+  faceplate "Echo"
+  meter level
+  signal hit
+  control TIME "Time" linear 60 960 "ms" "Choose the spacing between echoes."
+  control FEEDBACK "Feedback" linear 0 85 "%" "Send part of each repeat back into the delay."
+  control TONE "Tone" linear 1500 15500 "Hz" "Cut the highs on every pass."
+  control WOW "Wow" linear 0 100 "%" "Let the tape speed drift and flutter."
+  line tapeL = 3.1
+  line tapeR = 3.1
+
+  # Move smoothly to a new delay time. The first tap starts on target.
+  let target = (TIME * 0.9 + 0.06) * sr
+  let delay = glide(target, 0.0005)
+  let slow = phaseStep(0.4 / sr)
+  let fast = phaseStep(6.3 / sr)
+  let faster = phaseStep(9.7 / sr)
+  let wow = (fastSinTurns(slow) + 1) * (WOW * 0.004 * sr)
+  let flutter = fastSinTurns(fast) + fastSinTurns(faster) * 0.4
+  let distance = delay + wow + (flutter + 1) * ((WOW * 0.00012 + 0.00003) * sr)
+
+  # Darken and soften each repeat before it travels around again.
+  let cutoff = float32(float32(TONE * 14000) + 1500)
+  let amount = float32(FEEDBACK * float32(0.85))
+  let darkL = lowpass(blockTap(tapeL, distance), cutoff, 0.75)
+  let darkR = lowpass(blockTap(tapeR, distance), cutoff, 0.75)
+  let wetL = cubicSat(darkL)
+  let wetR = cubicSat(darkR)
+  write(tapeL, float32(left + float32(wetL * amount)))
+  write(tapeR, float32(right + float32(wetR * amount)))
+  left = wetL
+  right = wetR
+end

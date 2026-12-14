@@ -594,6 +594,7 @@ window.S88App.splFiles = {
     "lo-fi",
     "look-comp",
     "lowpass",
+    "machine-echo",
     "noise-gate",
     "ota-filter",
     "plucked-string",
@@ -1085,6 +1086,12 @@ window.S88App.splMetadata = {
     "title": "Low pass",
     "icon": "fx:FILTER",
     "about": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle."
+  },
+  "effects/machine-echo": {
+    "title": "Machine Echo",
+    "insert": "ECHO",
+    "icon": "fx:ECHO",
+    "about": "Raise Feedback to hear several repeats. Lower Tone and listen to the high frequencies fade with each trip around the loop."
   },
   "effects/noise-gate": {
     "title": "Noise Gate",

@@ -143,7 +143,7 @@ module.exports = (H, assert) => {
   // where the insert starts; the rest as a native block, the insert's four settings on the four knobs and set where the
   // insert starts, at the insert's price. Each plays as a USER insert; a FILTER's mode reaches a native block's name;
   // the lints hold on the page throughout.
-  T['design: MUSIC EFFECT DESIGN opens the machine\'s own effects: the ported in microcode, the rest as native blocks'] = async () => {
+  T['design: MUSIC EFFECT DESIGN opens the machine\'s own effects: the ported in SPL, the rest as native blocks'] = async () => {
     const start = V.clone(M.song), MC = window.S88Micro, D = A.DESIGN_MACHINE, at = n => D.findIndex(m => m.name === n);
     try {
       M.song.micro = []; U.design.prog = 0; U.design.sel = '';
@@ -154,12 +154,6 @@ module.exports = (H, assert) => {
       assert.strictEqual(V.faceValue(pitch,40,100),'E3');
       assert.strictEqual(V.faceValue(pitch,41,100),'F3-40c');
       assert.strictEqual(A.faceValue(pitch,41,100),'52.6MIDI');
-      const editable=Object.keys(MC.OWN).filter(name=>MC.OWN[name].spl);
-      assert.deepStrictEqual(editable.slice(0,OWN.length),OWN);
-      OWN.push(...editable.slice(OWN.length));
-      const inserts=MC.NATIVES.map(([name])=>name).filter(name=>MC.PORTED[name]?.spl);
-      for (const name of ['DRIVE','EXCITER','COMPRESSOR','NOISE GATE','DE-ESSER','AUTOPAN','FILTER','WAH','CRUSHER','RING MOD','LO-FI','TRANCE GATE','CHOPPER','TREMOLO']) assert(inserts.includes(name),name+' has editable source');
-      editable.unshift(...inserts);
       const motion=V.effectFace(MC.PORTED.WAH).controls[0];
       const cycle=V.effectFace(MC.PORTED.FILTER).controls[3];
       for (let n=0;n<=100;n++) {
@@ -171,8 +165,7 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);
       assert.deepStrictEqual(D.filter(m => m.ported).map(m => m.name).sort(), PORTS.slice().sort(), 'the ECHO and the simple inserts are ported to microcode, the others open as native blocks');
-      assert(K.menu == null && A.designOpenOpts().filter(o => o.hint === 'MICROCODE').length === PORTS.length-editable.length, 'the menu identifies hand-written programs');
-      assert.deepStrictEqual(A.designOpenOpts().filter(o=>o.hint==='SPL').map(o=>o.label),editable);
+      assert.deepStrictEqual(A.designOpenOpts().map(o=>o.hint),D.map(m=>m.ported?'SPL':'NATIVE'));
       // (the screen's prices for the DSP-88's budget are the engine's: S88Micro.NATIVES is held to Model.cpp by s88micro)
       assert.deepStrictEqual(MC.NATIVES.filter(([n, c]) => M.INS_COST[n] !== c), [], 'M.INS_COST prices every insert as the engine does');
       // the menu: every one of them, by a click
@@ -191,20 +184,18 @@ module.exports = (H, assert) => {
         assert(!p.error && (p.code || []).length > 0, m.name + ' compiles: ' + (p.error || ''));
         if (m.ported) {
           const src = MC.PORTED[m.name] || MC.OWN[m.name], own = MC.verify(src);
-          if (editable.includes(m.name)) {
-            H.frames(2);
-            assert(p.spl && A.designText(p).trimEnd()===src.spl && p.about===src.about && H.hit('dz.text') && H.hit('dz.apply'),
-              m.name+' opens its editable SPL with its description and Apply');
-            lints('factory '+m.name);
-          }
-          assert(!p.graph && p.ported === m.name && own.ok && p.cost === own.cost && json(p.code) === json(src.code) && (m.name !== 'ECHO' || p.cost === 139), m.name + ': its own program, at its price (' + p.cost + ')');
+          H.frames(2);
+          assert(p.spl && A.designText(p).trimEnd()===src.spl && p.about===src.about && H.hit('dz.text') && H.hit('dz.apply'),
+            m.name+' opens its editable SPL with its description and Apply');
+          lints('factory '+m.name);
+          assert(!p.graph && p.ported === m.name && own.ok && p.cost === own.cost && json(p.code) === json(src.code), m.name + ': its own program, at its price (' + p.cost + ')');
           continue;
         }
         const t = M.INSERT_TYPES.find(x => x.name === m.name), own = M.insertCost(M.song, M.insert({ type: m.name })); // (a CONVOLVER: its first impulse's length)
         assert(p.natives && p.natives[0] === m.name && p.cost >= own && p.cost <= own + 24, m.name + ': a native block at the insert\'s price (' + p.cost + ' for ' + own + ')');
         assert.deepStrictEqual(p.knobs, [0, 1, 2, 3].map(k => t.params[k] ? t.params[k].label.slice(0, 10) : 'P' + (k + 1)), m.name + '\'s knobs are its settings');
       }
-      // the ECHO: a hand-written program, no patch to edit
+      // the ECHO: editable SPL with no graph patch
       C.exec('design.prog', { value: M.song.micro.findIndex(p => p.name === 'ECHO') }); H.frames(1);
       assert(!C.when('design.add', { type: 'GAIN' }) && /no patch/i.test(C.whyNot('design.add', { type: 'GAIN' })), 'no node can be added to the ECHO: ' + C.whyNot('design.add', { type: 'GAIN' }));
       lints('the ECHO open: its listing');

@@ -109,20 +109,23 @@ refused(G({ i: ['IN'], o: ['OUT'], g: ['GAIN'] }, [['i', 'L', 'g', 'gain'], ['g'
   const v = MC.verify(fb.prog);
   check(v.ok && v.cost === fb.cost && v.cost > 0, 'the core prices it as the engine would: ' + v.cost + ' cycles');
   const echo = JSON.parse(readFileSync(ui('micro/echo.json'), 'utf8'));
-  check(MC.verify(echo).ok && MC.verify(echo).cost === 139, 'the factory ECHO, verified in the core at the engine\'s price (139)');
+  check(MC.verify(echo).ok && MC.verify(echo).cost === 140, 'the factory ECHO, verified in the core at the engine\'s price (140)');
   check(JSON.stringify(MC.PORTED.ECHO) === JSON.stringify(echo), 'the screens\' ECHO (S88Micro.PORTED, which DESIGN opens) is ui/micro/echo.json, the one held to the C++');
   // (49.3) the inserts written in microcode: each the file tests/s88micro.cpp holds to its C++, verified, its knobs the
   // insert's four, where it starts each 0..100, and the core's machine playing it heard and finite
-  const files = Object.keys(MC.PORTED).filter(n => n !== 'ECHO').map(n => [n, JSON.parse(readFileSync(ui('micro/' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json'), 'utf8'))]);
+  const files = Object.keys(MC.PORTED).map(n => [n, JSON.parse(readFileSync(ui('micro/' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json'), 'utf8'))]);
   const sig = Float32Array.from({ length: 9600 }, (_, i) => 0.4 * Math.sin(i * 0.05) + (i % 2400 < 200 ? 0.3 * Math.sin(i * 1.7) : 0));
-  const wrong = files.filter(([n, f]) => { const v = MC.verify(f); if (JSON.stringify(MC.PORTED[n]) !== JSON.stringify(f) || !v.ok || f.knobs.length !== 4 || f.defaults.length !== 4 || f.defaults.some(d => !(d >= 0 && d <= 100))) return true;
-    const r = MC.machine(f, 48000).run(sig, sig, f.defaults, 120, 0, 120 / 15 / 48000); let e = 0; for (let i = 0; i < r.L.length; ++i) { if (!Number.isFinite(r.L[i]) || !Number.isFinite(r.R[i])) return true; e += r.L[i] * r.L[i]; } return e < 1; });
-  check(files.length === 14 && !wrong.length, 'the ' + files.length + ' inserts in microcode (S88Micro.PORTED): each its file, verified, four knobs and where they start, heard in the core' + (wrong.length ? ': not ' + wrong.map(w => w[0]).join(', ') : '') + ' (' + files.map(([n, f]) => n + ' ' + MC.verify(f).cost).join(', ') + ')');
+  const wrong = files.filter(([n, f]) => { const v = MC.verify(f); if (JSON.stringify(MC.PORTED[n]) !== JSON.stringify(f) || !v.ok || !f.spl || f.knobs.length !== 4 || f.defaults.length !== 4 || f.defaults.some(d => !(d >= 0 && d <= 100))) return true;
+    // A delay can outlast the test input. Feed silence through its tail.
+    const input = f.lines.length ? new Float32Array(48000) : sig;
+    if (input!==sig) input.set(sig);
+    const r = MC.machine(f, 48000).run(input, input, f.defaults, 120, 0, 120 / 15 / 48000); let e = 0; for (let i = 0; i < r.L.length; ++i) { if (!Number.isFinite(r.L[i]) || !Number.isFinite(r.R[i])) return true; e += r.L[i] * r.L[i]; } return e < 1; });
+  check(files.length === 15 && !wrong.length, 'the ' + files.length + ' inserts in microcode (S88Micro.PORTED): each its file, verified, four knobs and where they start, heard in the core' + (wrong.length ? ': not ' + wrong.map(w => w[0]).join(', ') : '') + ' (' + files.map(([n, f]) => n + ' ' + MC.verify(f).cost).join(', ') + ')');
   // (49.4) the factory's own (S88Micro.OWN): each its file, verified within the cap with room, heard with a KEY and
   // without; the core's BCLOCK, BSIDE and band bank as the engine's (tests/s88micro.cpp holds the engine's)
   const own = Object.keys(MC.OWN).map(n => [n, JSON.parse(readFileSync(ui('micro/' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json'), 'utf8'))]);
   const key = Float32Array.from({ length: 9600 }, (_, i) => 0.3 * (((i * 110 / 48000) % 1) * 2 - 1));
-  const deaf = own.filter(([n, f]) => { const v = MC.verify(f); if (JSON.stringify(MC.OWN[n]) !== JSON.stringify(f) || !v.ok || v.cost > 1000 || f.knobs.length < 4 || f.knobs.length > (f.spl ? 16 : 4) || f.defaults.length !== f.knobs.length) return true;
+  const deaf = own.filter(([n, f]) => { const v = MC.verify(f); if (JSON.stringify(MC.OWN[n]) !== JSON.stringify(f) || !v.ok || !f.spl || v.cost > 1000 || f.knobs.length < 4 || f.knobs.length > 16 || f.defaults.length !== f.knobs.length) return true;
     return [key, null].some(k => { const m = MC.machine(f, 48000); m.setSide(k); m.setTrack(57, true); const r = m.run(sig, sig, f.defaults, 120, 0, 120 / 15 / 48000); let e = 0; for (let i = 0; i < r.L.length; ++i) { if (!Number.isFinite(r.L[i] + r.R[i])) return true; e += r.L[i] * r.L[i]; } return e < 1; }); });
   check(own.length >= 14 && !deaf.length, 'the factory\'s own (S88Micro.OWN): ' + own.map(([n, f]) => n + ' ' + MC.verify(f).cost).join(', ') + ', each verified under 1000 cycles, heard on a KEY and without' + (deaf.length ? ': not ' + deaf.map(w => w[0]).join(', ') : ''));
   {

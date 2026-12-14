@@ -38,7 +38,7 @@
   };
   const bandOps=Object.keys(bandCalls);
   const phaseCalls={syncPhase:['beats','freeHz'],phaseHz:['rateHz'],phaseStep:['turnsPerSample'],blockPhaseHz:['rateHz']};
-  const signatures={...bandCalls,...phaseCalls,stepMask:['pattern','step'],noiseBlock:['seed'],noise:['seed'],lag:['signal','amount'],sampleHold:['signal','trigger'],roundAway:['signal'],softLimit:['signal'],
+  const signatures={glide:['target','amount'],fastSinTurns:['turns'],cubicSat:['signal'],...bandCalls,...phaseCalls,stepMask:['pattern','step'],noiseBlock:['seed'],noise:['seed'],lag:['signal','amount'],sampleHold:['signal','trigger'],roundAway:['signal'],softLimit:['signal'],
     beatCycle:['beats'],beatPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
     saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
     sinTurns:['turns'],cosTurns:['turns'],exp2:['exponent'],
@@ -117,7 +117,7 @@
     return {post,postLines};
   }
 
-  const blockOps=new Set(['BENV','BTANH','BQ','BSVF','BSH','BROUND','BCLIP','BNOISE','BLAG']);
+  const blockOps=new Set(['BSIN','BSAT','BENV','BTANH','BQ','BSVF','BSH','BROUND','BCLIP','BNOISE','BLAG']);
   // Feed-forward chains run one instruction per block. Translate
   // single-assignment arithmetic, envelopes and saturation.
   // If the graph needs feedback, an unsupported op or too many buffers,
@@ -200,7 +200,7 @@
         continue;
       }
       const byKnob=(op==='KMUL'||op==='KADD') && scalar(b);
-      const unary=byKnob||op==='BK'||op==='KFN'||op==='KFLOOR'||op==='KMULI'||op==='KADDI';
+      const unary=byKnob||op==='KMOV'||op==='BK'||op==='KFN'||op==='KFLOOR'||op==='KMULI'||op==='KADDI';
       const y=unary?0:read(b);
       if (y<0) return;
       for (const id of new Set(unary?[a]:[a,b])) {
@@ -237,9 +237,9 @@
         slots.set(+result[1],dest);
         i+=2;
       } else {
-        if (!['KADD','KSUB','KMUL','KDIV','KMAX','KMIN','KFN','KFLOOR','KMULI','KADDI'].includes(String(op))) return;
+        if (!['KMOV','KADD','KSUB','KMUL','KDIV','KMAX','KMIN','KFN','KFLOOR','KMULI','KADDI'].includes(String(op))) return;
         const ins=['B'+String(op).slice(1)+(byKnob?'K':''),dest,x,byKnob?b:y];
-        if (c.length>4) ins.push(c[4]);
+        ins.push(...c.slice(4));
         push(ins);
         slots.set(d,dest);
       }
@@ -778,7 +778,7 @@
             const shifted=floor(mul({c:bits},fn(bit,1,-1)));
             return mod(shifted,{c:2});
           }
-          if (Object.hasOwn(phaseCalls,e.f) || ['sampleHold','lag','noise','noiseBlock'].includes(e.f))
+          if (Object.hasOwn(phaseCalls,e.f) || ['sampleHold','lag','noise','noiseBlock','glide'].includes(e.f))
             throw bad(line,'Use let value = '+e.f+'(...) outside a branch or function.');
           if (e.f==='softLimit') {
             if (e.args.length!==1) throw bad(line,'Use softLimit(signal).');
@@ -789,13 +789,13 @@
             const square=mul(x,x);
             return div(mul(add(square,{c:27}),x),add(mul(square,{c:9}),{c:27}));
           }
-          if (e.f==='saturate' || e.f==='roundAway') {
+          if (['saturate','roundAway','fastSinTurns','cubicSat'].includes(e.f)) {
             if (e.args.length!==1) throw bad(line,'Use '+e.f+'(signal).');
             const v=reg(want(ex(e.args[0],env),e.f));
             // B4 is scratch. A delay or envelope only needs it during
             // its own transfer. Read the result before evaluating more SPL.
             emit(v.ch,'BK',4,v.r);
-            emit(v.ch,e.f==='saturate'?'BTANH':'BROUND',4,4);
+            emit(v.ch,({saturate:'BTANH',roundAway:'BROUND',fastSinTurns:'BSIN',cubicSat:'BSAT'})[/** @type {string} */ (e.f)],4,4);
             return {r:emit(v.ch,'KLAST',alloc(),4),ch:v.ch};
           }
           if (e.f==='prewarp') {
@@ -981,6 +981,18 @@
                 throw bad(line,'Build the band bank before editing individual samples.');
               vectors.define(s.n,s.e,arg=>reg(control(arg,env)).r,arg=>literal(arg,env));
               env.set(s.n,{kind:'bands',v:{c:0}});
+            } else if (list===prog && s.e.k==='call' && s.e.f==='glide') {
+              const args=s.e.args;
+              if (args.length!==2) throw bad(line,'Use glide(target, amount).');
+              const target=control(args[0],env), amount=literal(args[1],env);
+              if (!(amount>0 && amount<=1)) throw bad(line,'Use a glide amount above zero and at most one.');
+              // Nonnegative targets leave -1 available for first use.
+              const state=bank(1,'glide'), buf=clockBuffer();
+              init[state]=-1;
+              const goal=reg(op2('KMAX',target,{c:0})).r;
+              emit(true,'KIFNEG',state,goal);
+              emit(true,'BGLIDE',buf,state,goal,amount);
+              env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),buf),ch:false}});
             } else if (list===prog && s.e.k==='call' && s.e.f==='syncPhase') {
               // Re-align the chip ramp at each block. With zero beats keep
               // the last phase and continue at the free rate instead.
@@ -1312,6 +1324,19 @@
       if (c[0]==='BMOV' && c[1]===c[2]) { code.splice(i,1); sourceLines.splice(i,1); }
     }
     const registers=assignRegisters(code,sourceLines,blocks?code.length:pre.length,free,at);
+    // The allocator only reuses a temporary after its last read. When
+    // float32 rounds an arithmetic result in place, let that instruction
+    // do the rounding. Keep separate source lines independently traceable.
+    for (let i=code.length-1;i>0;i--) {
+      const move=code[i], op=code[i-1];
+      if (!move[5] || move[1]!==move[2] || op[1]!==move[1] || sourceLines[i]!==sourceLines[i-1]) continue;
+      if (!(move[0]==='KMOV' && /^K(ADD|MUL|SUB|DIV)I?$/.test(String(op[0]))) &&
+          !(move[0]==='BMOV' && /^B(ADD|MUL|SUB|DIV)[IK]?$/.test(String(op[0])))) continue;
+      op[4]??=0;
+      op[5]=1;
+      code.splice(i,1);
+      sourceLines.splice(i,1);
+    }
     const names = knobs.map(k => k.toUpperCase().slice(0, 10)); while (names.length < 4) names.push('P' + (names.length + 1));
     const dflt = defaults.slice(); while (dflt.length < names.length) dflt.push(50);
     /** @type {MicroProg} */
@@ -1379,6 +1404,13 @@
       'def write(ln, x)', '  ln.old[ln.count % '+MC.CHUNK+'] = ln.b[ln.w]', '  ln.count = ln.count + 1', '  ln.b[ln.w] = x', '  ln.w = (ln.w + 1) % len(ln.b)', 'end',
       'let sr = ' + num(sr), 'let bpm = ' + num(o.bpm || 120), 'let pos = ' + num(o.pos ?? 0), 'let trackNote = ' + num(o.note ?? -1),
       'let trackGate = ' + num(o.gate ?? 0), 'let trackVelocity = ' + num(o.vel ?? 0)]);
+    if (r.prog.code?.some(c=>c[0]==='BSIN')) out.push(
+      'def fastSinTurns(turns)', '  let x = turns - floor(turns)', '  let direction = 1',
+      '  if x >= 0.5', '    x = x - 0.5', '    direction = -1', '  end',
+      '  let y = x * 2', '  let t = y * (1 - y)', '  return direction * 16 * t / (5 - 4 * t)', 'end');
+    if (r.prog.code?.some(c=>c[0]==='BSAT')) out.push(
+      'def cubicSat(value)', '  let x = clamp(float32(value), -1.5, 1.5)',
+      '  return float32(x - float32(float32(float32(x * x) * x) * float32(4 / 27)))', 'end');
     // Feedback can magnify one rounding difference. Model BTANH's
     // single-precision polynomial independently of the preview machine.
     if (r.prog.code?.some(c=>c[0]==='BTANH')) out.push(`
@@ -1515,6 +1547,11 @@ end`);
     if (noises) out.push('let seeds_ = list('+noises+', 0)',
       'def noise_(s, i, n, initial)', '  if n == 0', '    s[i] = initial', '  end',
       '  s[i] = (s[i] * 1664525 + 1013904223) % 4294967296', '  return floor(s[i] / 256) / 8388608 - 1', 'end');
+    const glides=r.prog.code?.filter(c=>c[0]==='BGLIDE').length || 0;
+    if (glides) out.push('let glides_ = list('+glides+', -1)',
+      'def glide_(g, i, target, amount)', '  let goal = max(target, 0)',
+      '  if g[i] < 0', '    g[i] = goal', '  end',
+      '  g[i] = g[i] + (goal - g[i]) * amount', '  return g[i]', 'end');
     const lags=r.prog.code?.filter(c=>c[0]==='BLAG').length || 0;
     if (lags) out.push('let lags_ = list('+lags+', 0)',
       'def lag_(s, i, x, amount)', '  s[i] = s[i] + (x - s[i]) * amount', '  return s[i]', 'end');
@@ -1540,7 +1577,7 @@ end`);
     if (clock) out.push('  let offset_ = n_ % '+MC.CHUNK, '  let clock_ = pos + (n_ - offset_) * (bpm / (15 * sr)) + offset_ * (bpm / (15 * sr))');
     if (blockTiming) out.push('  let block_ = floor(n_ / '+MC.CHUNK+')',
       '  let end_ = pos + (min(len(in_l_), (block_ + 1) * '+MC.CHUNK+') - 1) * (bpm / (15 * sr))');
-    let history=0, noiseIndex=0, lagIndex=0, phaseIndex=0, holdIndex=0, sweep=0, path=0, mono=false, delayed=false, envelope=0;
+    let history=0, glideIndex=0, noiseIndex=0, lagIndex=0, phaseIndex=0, holdIndex=0, sweep=0, path=0, mono=false, delayed=false, envelope=0;
     for (const l of r.main) {
       const call=timed(l), m=call.match(/^\s*(\w+)\s*\((.*)$/);
       if (m?.[1]==='mono') {
@@ -1574,6 +1611,7 @@ end`);
             return prefix+'draw_(blockSeeds_, draws_, '+streams.indexOf(streams[lane])+', '+lane+', n_, len(in_l_), ';
           }
           if (name==='noise') return prefix+'noise_(seeds_, '+(noiseIndex++)+', n_, ';
+          if (name==='glide') return prefix+'glide_(glides_, '+(glideIndex++)+', ';
           if (name==='lag') return prefix+'lag_(lags_, '+(lagIndex++)+', ';
           if (name==='sampleHold') return prefix+'hold_(held_, '+(2*holdIndex++)+', ';
           if (sweeps.includes(name)) {

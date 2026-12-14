@@ -437,6 +437,19 @@ To hear how it works, turn **Sense** to zero and lower **Base**. Then raise **Se
 
 Now select the last assignment to `left`. Look below `END`. The chip still has the original sound in B0 and the filtered sound in B2. It subtracts the original, scales the difference by **Mix**, adds the original back and sets the output level. These four steps work on a whole block at a time. The filters above them need the previous sample, so they stay inside the loop.
 
+## Follow an echo around the loop
+
+Open [Machine Echo](effects/machine-echo.spl) in Script. Set **Time** near 250 ms and raise **Feedback**. Each orange peak in the preview is another trip through the delay. Turn **Tone** down. The first repeat still sounds bright compared with the last because every trip passes through the filter again.
+
+Choose **Source**. Find `let wetL = cubicSat(darkL)` and the matching line for the right channel. Try replacing the two calls with `darkL` and `darkR`. This removes the soft bend that rounds off loud peaks. Use **Revert** to restore the original.
+
+- `glide(target, amount)` starts at the first target, then moves a fraction of the remaining distance each sample. Targets below zero become zero. The fraction must be a constant above zero and at most one.
+- `fastSinTurns(phase)` uses the chip's approximate sine for slow modulation. One turn is one cycle.
+- `cubicSat(signal)` rounds peaks with a cubic curve and limits the output to ±1.
+- `float32(value)` rounds a result to single precision. In the feedback loop even small rounding differences can accumulate.
+
+The separate [Echo](effects/echo.spl) example measures delay in sixteenths and includes a dry/wet mix.
+
 ## Edit a gate or a repeating slice
 
 Open [Trance Gate](effects/trance-gate.spl) and choose **Source**. Find `stepMask`. Each `x` opens the gate. Replace one with a dot and preview the gap. The first step is zero. The mask repeats after its last mark and accepts 1 to 32 marks. The example resets the index after 16 steps. To change that cycle, change both 16s on the `position` line to the length you want.
