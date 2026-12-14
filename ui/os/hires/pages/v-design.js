@@ -1365,8 +1365,16 @@ function patch(p, x, y, w, h) {
   if (sound) K.button('dz.view1', r.x + r.w - 146, r.y, 50, 18, { cmd: 'design.view', args: { value: 1 }, label: 'RACK', icon: null, on: asRack, col: 'select' });
   K.button('dz.view0', r.x + r.w - 92, r.y, 50, 18, { cmd: 'design.view', args: { value: 0 }, label: 'BOARD', icon: null, on: !asRack && !asText, col: 'select' });
   K.button('dz.view2', r.x + r.w - 38, r.y, 38, 18, { cmd: 'design.view', args: { value: 2 }, label: 'SPL', icon: null, on: asText, col: 'select' });
-  if (U.design.wire && !asText) K.label('dz.wiring', r.x + 142, r.y + 9, r.w - 146 - vw, G.fit('PICK AN INPUT', r.w - 146 - vw, 'small'), 'amber', 'small');
-  else if (asRack) K.label('dz.howto', r.x + 142, r.y + 9, r.w - 146 - vw, G.fit('DRAG TO PATCH', r.w - 146 - vw, 'small'), 'g5', 'small');
+  // HEAR: the design as it stands, with no track; HEAR AS I TURN plays it again after each knob or cable (A.designHeard)
+  const hint = asRack ? G.tw('DRAG TO PATCH', 'small') + 6 : 0, space = r.w - 146 - vw; // (the hint first: HEAR narrows, then goes, before it)
+  const hearable = sound && !asText && C.can('design.hear', {}) && space - hint >= 78, wide = space - hint >= 172, hw = !hearable ? 0 : wide ? 172 : 78, bw = wide ? 56 : 36;
+  if (hearable) {
+    K.button('dz.hear', r.x + r.w - vw - hw, r.y, bw, 18, { cmd: 'design.hear', label: 'HEAR', icon: wide ? 'speaker' : null, primary: true, font: 'small' });
+    K.button('dz.hearOn', r.x + r.w - vw - hw + bw + 4, r.y, hw - bw - 8, 18, { cmd: 'design.hearOn', label: wide ? 'AS I TURN' : 'TURN', icon: null, on: !!U.design.hear, col: 'select', font: 'small' });
+  }
+  const room = r.w - 146 - vw - hw; // (the hint between ADD and the switches, where it fits)
+  if (U.design.wire && !asText && room >= 40) K.label('dz.wiring', r.x + 142, r.y + 9, room, G.fit('PICK AN INPUT', room, 'small'), 'amber', 'small');
+  else if (asRack && room >= G.tw('DRAG TO PATCH', 'small')) K.label('dz.howto', r.x + 142, r.y + 9, r.w - 146 - vw - hw, G.fit('DRAG TO PATCH', r.w - 146 - vw - hw, 'small'), 'g5', 'small');
   if (asText) { asSpl(p, r.x, r.y + 22, r.w, r.h - 22); return; }
   if (asRack) { rack(g, r.x, r.y + 22, r.w, r.h - 22); return; }
   // the board, and when the patch is bigger than it, a bar under it and beside it to pan

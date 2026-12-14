@@ -160,6 +160,28 @@ module.exports = (H, assert) => {
       C.exec('design.view', { value: 0 }); H.frames(1); assert.strictEqual(U.design.view, 0, 'BOARD when asked');
     } finally { U.design.view = 1; Doc.load(start); H.frames(1); }
   };
+  T['design: HEAR plays the design open on DESIGN with no track: a rack voice as a note, an effect over the buzz, silence said; AS I TURN plays it again after a knob'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('room.open', { name: 'acid-line' }); const k = U.room.prog; C.exec('room.leave');
+      // the room's rack, a design of the song now: open it on DESIGN with no track playing it
+      await C.exec('room.open', { name: 'acid-line' }); C.exec('room.edit'); H.page('design'); C.exec('design.tool', { value: 5 }); U.design.prog = k; C.exec('design.view', { value: 1 }); H.frames(2);
+      assert(H.hit('dz.hear') && H.hit('dz.hearOn') && H.texts.some(x => x.s === 'DRAG TO PATCH'), 'HEAR and AS I TURN on the rack, beside its hint'); lints('DESIGN with HEAR');
+      C.exec('design.hear'); const v = A.designHeard(); assert(v && v.peak > 0.05 && v.length > 32000, 'a note of the acid box: ' + JSON.stringify(v));
+      C.exec('design.hear', { note: 36 }); assert.strictEqual(U.design.hearNote, 36, 'at the note asked');
+      // AS I TURN: a knob turned, the design heard again
+      C.exec('design.hearOn'); assert(U.design.hear, 'on'); const before = A.designHeard();
+      const g = M.song.micro[k].graph, knob = A.rackOf(g, 'VOICE').modules.flatMap(m => m.knobs)[0];
+      C.exec('design.param', { id: knob.node, name: knob.param, value: (knob.min + knob.max) / 2 }); H.wait(400); await H.tick(1);
+      assert.notStrictEqual(A.designHeard(), before, 'heard again after the knob'); C.exec('design.hearOn'); assert(!U.design.hear, 'off');
+      // an effect over the buzz
+      C.exec('design.open', { tool: 2, value: A.DESIGN_MACHINE.findIndex(m => m.name === 'FORMANT') }); H.frames(1);
+      if (C.can('design.hear', {})) { C.exec('design.hear'); assert(A.designHeard().peak > 0.01, 'the buzz through the effect'); }
+      // a rack with nothing patched to its output: silent, and said so
+      await C.exec('room.open', { name: 'east-coast' }); const e = U.room.prog; C.exec('room.edit'); U.design.tool = 5; U.design.prog = e; H.page('design'); H.frames(1);
+      C.exec('design.hear'); assert(A.designHeard().peak < 1e-4, 'the East Coast box starts unpatched: silence');
+    } finally { if (U.room.id) C.exec('room.leave'); U.design.hear = 0; for (const id of ['acid-line', 'east-coast']) A.roomDropTakes(id); Doc.load(start); H.frames(1); }
+  };
   T['design: MUSIC EFFECT DESIGN opens the machine\'s own effects: the ported in SPL, the rest as native blocks'] = async () => {
     const start = V.clone(M.song), MC = window.S88Micro, D = A.DESIGN_MACHINE, at = n => D.findIndex(m => m.name === n);
     try {

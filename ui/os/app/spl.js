@@ -343,6 +343,54 @@ Doc.listeners.push((why,ops)=>{
   setTimeout(()=>renderEffect(d),60);
 });
 /** @param {boolean} hit */
+// ---- HEAR on DESIGN: a patched design heard as it stands, with no track (the cables' way: change a range, hear it).
+// A VOICE runs LIVE as the engine runs it (section 52): its program a sample at a time, the note's phase in, the
+// machine's rate the samples a cycle, the key held a second and let go. A MUSIC EFFECT runs over the test buzz. The
+// render is offline and quick (a rack voice's 1.6 s in some 20 ms), then played; HEAR AS I TURN plays it again after
+// each knob turned or cable moved.
+/** @type {{ peak: number, length: number, prog: string } | null} */
+let designHeard=null;
+A.designHeard=()=>designHeard;
+/** @param {MicroProg} p @param {number} n */
+function renderDesign(p,n) {
+  const rate=testRate, length=Math.round(rate*1.6), kn=(p.defaults||[0,50,50,50]).slice();
+  if (p.tool==='VOICE') {
+    if (!p.wave) return null;
+    const hz=440*Math.pow(2,(n-69)/12), spc=rate/hz, rel=Math.round(rate*1.0), CH=64;
+    const m=window.S88Micro.machine(p.wave,spc,{gate:1,vel:0.8,voice:1}), out=new Float32Array(length), ph=new Float64Array(CH);
+    let at=0;
+    for (let i=0;i<length;i+=CH) {
+      if (i===rel) m.note(0,0.8);
+      for (let j=0;j<CH;j++) { ph[j]=at; at+=1/spc; if (at>=1) at-=1; }
+      const r=m.run(ph,ph,kn,M.song.bpm||120,0,0); for (let j=0;j<CH && i+j<length;j++) out[i+j]=r.L[j];
+    }
+    return [out,out];
+  }
+  if (!p.code?.length) return null;
+  const dry=testSignal(false,length), m=window.S88Micro.machine(p,rate,{note:n,gate:1,vel:0.8});
+  if (!m.ok) return null;
+  const bpm=M.song.bpm||120, inc=bpm/(15*rate), L=new Float32Array(length), R=new Float32Array(length);
+  for (let i=0;i<length;i+=1024) { const part=dry.subarray(i,Math.min(length,i+1024)), r=m.run(part,part,kn,bpm,inc*i,inc); L.set(r.L.subarray?r.L.subarray(0,part.length):r.L.slice(0,part.length),i); R.set(r.R.subarray?r.R.subarray(0,part.length):r.R.slice(0,part.length),i); }
+  return [L,R];
+}
+/** HEAR: the design open on DESIGN, rendered and played @param {number} [note] */
+function hearDesign(note) {
+  const p=M.song.micro?.[U.design.prog]; if (!p) return;
+  const n=Number.isInteger(note) ? Math.max(24,Math.min(96,/** @type {number} */ (note))) : U.design.hearNote|0 || 48;
+  U.design.hearNote=n;
+  const out=renderDesign(p,n);
+  if (!out) { designHeard=null; Host.say(p.error ? 'CHECK THE DESIGN: '+p.error : 'NOTHING TO HEAR IN '+p.name); return; }
+  let peak=0; for (const ch of out) for (const v of ch) peak=Math.max(peak,Math.abs(v));
+  designHeard={peak,length:out[0].length,prog:p.name};
+  if (!(peak>1e-4) || !Number.isFinite(peak)) { Host.say(Number.isFinite(peak) ? 'SILENT: IS ANYTHING PATCHED INTO THE OUTPUT?' : 'CHECK THE OUTPUT LEVEL'); return; }
+  const g=Math.min(1,0.3/peak), faded=out.map(ch=>ch.map((v,i)=>v*g*Math.min(1,i/64,(ch.length-1-i)/512)));
+  window.S88L.playBuffer(faded,testRate);
+}
+let hearAgain=0;
+C.watchers.push((/** @type {string} */ id)=>{
+  if (!U.design.hear || !/^design\.(param|wire|unwire|knob|value)$/.test(id)) return;
+  clearTimeout(hearAgain); hearAgain=setTimeout(()=>hearDesign(),180); // (a drag's last value heard, not every step of it)
+});
 function testSignal(hit, length, offset=0) {
   const data=new Float32Array(length);
   let seed=88;
@@ -1943,6 +1991,13 @@ C.defs('global', [
   { id:'design.code',args:{},label:'MICROCODE',noIcon:'a view',
     tip:'Show or hide the instructions compiled from SPL.',gen:()=>({}),
     run:()=>{U.design.foldCode=!U.design.foldCode;} },
+  { id:'design.hear',args:{note:'int?'},label:'HEAR',icon:'speaker',
+    tip:c=>{const p=c.s.micro?.[U.design.prog];return p?.tool==='VOICE'?'Play this design as a note, as a track would, with no track':'Play the test buzz through this design';},
+    when:c=>{const p=c.s.micro?.[U.design.prog];return !!p && (p.tool==='VOICE' ? !!p.wave : !!p.code?.length);},
+    whyNot:'Open a voice or an effect design on DESIGN',gen:(c,r)=>({note:36+Math.floor(r()*36)}),run:(c,a)=>{hearDesign(a.note);} },
+  { id:'design.hearOn',args:{},label:'HEAR AS I TURN',icon:'speaker',on:()=>!!U.design.hear,
+    tip:'Play the design again each time a knob turns or a cable moves',when:()=>true,whyNot:'',gen:()=>({}),
+    run:()=>{U.design.hear=U.design.hear?0:1; if (U.design.hear && C.can('design.hear',{})) hearDesign();} },
   { id:'design.preview',args:{k:'int?',value:'int?',hit:'bool?',side:'bool?',note:'int?',hold:'int?',velocity:'int?',dry:'bool?',band:'int?'},
     label:'TEST EFFECT',icon:'speaker',tip:'Try this effect before applying it. Knobs edit the SPL draft.',
     when:c=>!!bench && A.designProg(c.s)===bench.design,whyNot:'Open an SPL effect in Design',gen:()=>({}),
