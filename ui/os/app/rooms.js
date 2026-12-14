@@ -129,6 +129,7 @@ C.watchers.push((/** @type {string} */ id, /** @type {CommandArgs} */ a) => {
 /** the step done: on to its recap, with what it took */
 A.roomTick = () => {
   if (!spec || !U.room.id || !U.room.lesson || U.room.phase !== 'do' || U.room.busy) return;
+  if (!U.room.touches && !U.room.keys) return; // (met before you did anything, as a step tried during GOAL leaves it, is not yet done: your turn needs a move)
   if (!A.roomMet()) return;
   const secs = Math.round((Date.now() - U.room.t0) / 1000);
   U.room.stats[U.room.step] = { touches: U.room.touches, secs };
@@ -206,7 +207,9 @@ C.defs('studios', [
   { id: 'room.leave', args: {}, label: 'LEAVE', icon: 'left', tip: 'Leave the studio and put back the song you had', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
     run: () => { leave(false); } },
   { id: 'room.edit', args: {}, label: 'OPEN IN EDITOR', icon: 'pencil', tip: 'Keep this song and open it in the full machine', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
-    run: () => { const rack = spec && spec.surface === 'rack'; leave(true); if (rack) { selectRack(); C.exec('go.design'); } else C.exec('go.notes'); } },
+    run: () => { const rack = spec && spec.surface === 'rack' && !spec.steps, ns = (A.roomPattern()?.notes || []).map((/** @type {Note} */ q) => q.n);
+      leave(true); if (rack) { selectRack(); C.exec('go.design'); return; }
+      C.exec('go.notes'); if (ns.length) U.roll.scroll = Math.max(0, Math.min(...ns) - 3); } }, // (a room with a sequencer made a line: on to its notes, in view)
   { id: 'room.lesson', args: {}, label: 'LESSON', icon: 'mCOURSE', on: () => !!U.room.lesson, tip: 'Show or hide the lesson. The studio stays as it is.', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
     run: () => { U.room.lesson = U.room.lesson ? 0 : 1; } },
   { id: 'room.show', args: {}, label: 'SHOW ME', icon: 'play', tip: 'Watch and listen while the studio does this step once', when: () => !!A.roomStep() && !U.room.busy, whyNot: () => 'Nothing to show', gen: () => ({}),

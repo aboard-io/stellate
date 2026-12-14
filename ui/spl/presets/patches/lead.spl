@@ -632,7 +632,7 @@ push(presets, patch({
     slop: 10,
     menv: {a: 90, d: 10, s: 100, r: 260},
     ops: [{type: "SAMPLE", sample: "TENOR SAX", vel: 45, level: 100, fine: -60, env: {a: 25, d: 2500, s: 85, r: 240}}, {type: "OSC", wave: 6, vel: 0, level: 14, env: {a: 10, d: 180, s: 30, r: 120}}, {type: "OFF"}, {type: "OFF"}],
-    lfo: [{rate: 82, delay: 420, depth: 45}, {}, {}, {}],
+    lfo: [{rate: 82, delay: 420, depth: 45}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 1, dst: "PITCH", amt: 2.5}, {src: 2, dst: "PITCH", amt: 1}, {src: 5, dst: "CUTOFF", amt: 45}, {src: 5, dst: "DRIVE", amt: 30}, {src: 5, dst: "OP B LEVEL", amt: -40}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}],
   },
 }))
@@ -650,7 +650,7 @@ push(presets, patch({
     slop: 10,
     menv: {a: 90, d: 10, s: 100, r: 260},
     ops: [{type: "SAMPLE", sample: "ALTO SAX", vel: 45, level: 100, fine: -60, env: {a: 25, d: 2500, s: 85, r: 240}}, {type: "OSC", wave: 6, vel: 0, level: 14, env: {a: 10, d: 180, s: 30, r: 120}}, {type: "OFF"}, {type: "OFF"}],
-    lfo: [{rate: 84, delay: 420, depth: 45}, {}, {}, {}],
+    lfo: [{rate: 84, delay: 420, depth: 45}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 1, dst: "PITCH", amt: 2.5}, {src: 2, dst: "PITCH", amt: 1}, {src: 5, dst: "CUTOFF", amt: 45}, {src: 5, dst: "DRIVE", amt: 30}, {src: 5, dst: "OP B LEVEL", amt: -40}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}],
   },
 }))

@@ -30,6 +30,25 @@ All five SPL tutorials now run on both displays. [Rock](../ui/spl/tutorials/rock
 
 ## Compose in studios
 
+- [ ] Play through each room's lesson with someone who has not seen it. Measure where they hesitate (the recap keeps
+  touches and seconds per step) and rewrite those steps.
+- [ ] Give the East Coast and West Coast rooms a sequencer like ACID LINE's, so a patch can become a part of a song
+  without leaving the room.
+- [ ] Hear a patched (graph) design on DESIGN without putting it on a track, as an SPL effect is heard over BUZZ.
+
+[STUDIOS](../ui/os/hires/pages/v-studios.js) is a page of its own: big tiles, each a room written in SPL
+([room words](../ui/spl/libraries/room.spl)) that chooses its instruments and its surface. A room's lesson is a loop:
+GOAL, SHOW ME (the machine does it once and undoes it), MY TURN (every touch and key counted, a step met before you
+move not counted as done) and RECAP. Progress is kept between visits; LESSON hides it to just play. OPEN IN EDITOR
+keeps the room's song in the full machine (a line made in ACID LINE opens on NOTES, in view); LEAVE puts back the song
+you had. [Room checks](../tests/ui/rooms.js) cover each.
+
+[East Coast](../ui/spl/studios/east-coast.spl) and [West Coast](../ui/spl/studios/west-coast.spl) teach patching on
+racks built in SPL from the [modules](../ui/spl/libraries/modular) (a big black cabinet and a cream one).
+[ACID LINE](../ui/spl/studios/acid-line.spl) teaches slides, accents, sweeps and a line of your own on a sixteen-step
+sequencer; [Fux](../ui/spl/studios/fux.spl) teaches species counterpoint on the Notes page. MODULAR puts any rack on an
+operator, and ADD MODULE on DESIGN adds a module from the libraries.
+
 The [SPL icon picker](../ui/spl/studios/README.md) groups the six studio drawings together. Script headers and individual controls preview matching artwork as you type. [Editor checks](../tests/ui/spl.js) cover the picker, completion and corrections.
 
 [Acid](../ui/spl/studios/acid.spl) runs from one SPL file on the phone and in the desktop web player. [Studio authoring](../ui/spl/studios/README.md) covers the first layout.
@@ -73,6 +92,22 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 - [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Keep the full editor available separately. Try [the inline song](IPHONE.md#make-a-loop-in-acid) with two saved loops. Record a filter sweep, copy a section and try a Mangle and a transition. Check whether players can hear and explain which edits affect one section and which affect the whole song. Leave desktop feature parity out of the phone workflow.
 
 ## Build tools in SPL
+
+- [ ] Ask a translator for a first language from [the words](../ui/spl/strings.json) and deploy it with
+  `S88_LANG=xx S88_STRINGS=... node tools/build_pwa.mjs`. Then do the same for the screen's own words in ui/os.
+
+SPL scripts are [filed one folder down](../ui/spl/README.md#where-the-files-go) by family (effects/filter,
+effects/delay ...) with names unchanged. [The words](../ui/spl/README.md#words-and-their-translations) a script shows
+are kept in one list with an id, placeholders and the room each has on screen; a pseudo-translation, a third longer,
+passes every catalog check and runs the East Coast lesson ([checks](../tests/spl-strings.test.mjs)).
+
+DESIGN opens a patch on its rack, the cables, and with nothing open offers the machine's own as tiles to open.
+New presets were measured against the old in renders through the engine: CONCERT GRAND (twice the velocity range,
+string beating, hammer layers), TENOR and ALTO SAX PLAYED (a scoop into each note and a fall off it, dark and breathy
+soft, rasping loud) and NYLON GUITAR PLAYED (a recorded attack into a modelled string).
+
+The web machine starts before the sample and table ROMs arrive, and the bundle loses its comments and indentation (a
+sixth of its size); `FULL=1` keeps them.
 
 [Effect auditions](../ui/spl/README.md#follow-a-decision) keep the input and sweep running while you edit SPL in Script or Design. Knob and comment edits preserve chip memory. Changes to the circuit crossfade into a fresh chip over four milliseconds. Incomplete lines keep the last working sound.
 

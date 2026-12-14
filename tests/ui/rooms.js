@@ -52,14 +52,29 @@ module.exports = (H, assert) => {
       }
     } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); }
   };
+  T['rooms: OPEN IN EDITOR from ACID LINE keeps the line and opens it on NOTES, in view; LEAVE puts back the song you had'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('room.open', { name: 'acid-line' }); const t = U.room.track, ns = A.roomPattern().notes.map(q => q.n);
+      C.exec('room.edit'); H.frames(1);
+      assert.strictEqual(U.page, 'notes', 'a line made: on to its notes'); assert.strictEqual(U.room.id, '', 'out of the studio');
+      assert(M.song.tracks[t].patterns.some(p => p.notes.length === ns.length), 'the line kept in the song');
+      assert(Math.min(...ns) >= U.roll.scroll, 'the lowest note in view');
+      await C.exec('room.open', { name: 'east-coast' }); C.exec('room.leave'); H.frames(1);
+      assert.strictEqual(U.room.id, '', 'left'); assert(M.song.tracks[t].patterns.some(p => p.notes.length === ns.length), 'LEAVE puts back the song you had: the line still there');
+    } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); H.frames(1); }
+  };
   T['rooms: ACID LINE plays its own pattern; the sequencer slides, accents (struck harder) and changes steps'] = async () => {
     const start = V.clone(M.song);
     try {
       await C.exec('room.open', { name: 'acid-line' });
       assert(A.room().steps && A.roomPattern(), 'a sequencer'); H.frames(1); assert(H.hit('room.seq.g6') && H.hit('room.seq.a0') && H.hit('room.playSeq'));
-      await C.exec('room.step', { k: 4 }); C.exec('room.try');
-      H.clickId('room.seq.g6'); H.clickId('room.seq.g11'); A.roomTick();
-      assert.strictEqual(U.room.phase, 'recap', 'two slides'); assert.strictEqual(U.room.stats[4].touches, 2);
+      await C.exec('room.step', { k: 4 });
+      // slides set while reading the GOAL: MY TURN does not finish the step until you make a move of your own
+      H.clickId('room.seq.g6'); H.clickId('room.seq.g11'); C.exec('room.try'); A.roomTick();
+      assert.strictEqual(U.room.phase, 'do', 'met before your turn is not done in no touches');
+      H.clickId('room.seq.g11'); H.clickId('room.seq.g11'); A.roomTick();
+      assert.strictEqual(U.room.phase, 'recap', 'two slides, and a move'); assert.strictEqual(U.room.stats[4].touches, 2);
       await C.exec('room.step', { k: 5 }); C.exec('room.try');
       H.clickId('room.seq.a0'); assert.strictEqual(A.roomPattern().notes.find(q => q.s === 0).v, 127, 'an accent is struck harder');
       H.clickId('room.seq.a2'); A.roomTick(); assert.strictEqual(U.room.phase, 'recap'); assert.strictEqual(U.room.stats[5].touches, 2, 'one touch an accent');
