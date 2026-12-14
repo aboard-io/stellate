@@ -253,7 +253,15 @@ interface BandDiceScore {
   table: number[][]; bars: BandScoreBar[]; endings: Record<number, BandScoreBar>;
 }
 interface BandScoreRun { id: string; source: string; seeds: number[]; picks: number[][] }
+interface BandStudy {
+  name: string; family: string; title: string; author: string; edition: string; url: string;
+  year: number; place: string; key: number; mode: BandModeName; meter: BandMeter; bpm: number;
+  instrument: string; accents: number[]; listen: string; returnCue: string; order: string[];
+  encoding?: string; source?: string;
+  parts: Record<string, { bars: number; notes: [number, number, number, number, number?][]; dynamics?: number[] }>;
+}
 interface BandRecord extends Partial<BandKept> {
+  study?: Pick<BandStudy, 'title' | 'author' | 'edition' | 'url' | 'source' | 'encoding'>;
   score?: BandScoreRun;
   text?: BandChantText; cast?: { voice: string; sing: Record<string, number> };
   units?: { start: number; bars: number; si: number }[]; style?: string;
@@ -377,9 +385,11 @@ interface BandApi {
   opCost(o: Operator): number;
   moveSlots<T>(song: T, from: number[]): T;
   // music
-  MODES: Record<BandModeName, number[]>; SCALE_NAME: Record<BandModeName, string>;
+  MODES: Record<BandModeName, number[]>; SCALE_NAME: BandTable<BandModeName, string>;
   // the genres and the presets
-  setGenres(doc: { genres?: BandGenre[] } | BandGenre[] | null | undefined): number;
+  studies: BandStudy[];
+  playStudy(study: BandStudy, seed: number): BandSong;
+  setGenres(doc: { genres?: BandGenre[]; studies?: BandStudy[] } | BandGenre[] | null | undefined): number;
   /** your own genres (GENRE DESIGN's) after the factory's; one with a factory genre's name is left out */
   setOwnGenres(list: BandGenre[] | null | undefined): number;
   isFactoryGenre(name: string): boolean;

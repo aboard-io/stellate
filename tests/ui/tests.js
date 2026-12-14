@@ -858,6 +858,22 @@ module.exports = (H, assert) => {
     C.exec('band.undo'); assert.strictEqual(M.song.band.seed, 7); assert.strictEqual(U.band.seed, 7);
     C.exec('band.undo'); C.exec('transport.stop');
   };
+  T['COMPOSE: repertoire searches, loads and repeats the same editable score'] = async () => {
+    H.page('band'); C.exec('band.search', { value: 'tchaikovsky' }); U.band.seed = 1; H.frames(2);
+    assert.strictEqual(U.band.genre, 'MAZURKA');
+    assert(H.hit('bd.new') && !H.hit('bd.mem0') && !H.hit('bd.mix'));
+    assert(!C.when('band.mixIn', { genre: 'MAZURKA' }));
+    H.clickId('bd.new'); await H.tick(8); H.frames(1);
+    assert.strictEqual(M.song.band?.study?.title, 'Mazurka in D minor', U.band.said);
+    assert.strictEqual(M.song.tracks.length, 1);
+    assert.strictEqual(M.song.tracks[0].patch.board, 32);
+    assert.strictEqual(M.song.tracks[0].patch.sympathy, 38);
+    assert.deepStrictEqual(M.song.sections.map(s => s.bars), [6, 6, 9, 9, 9]);
+    const first = json();
+    await C.exec('band.another'); assert.strictEqual(M.song.band.seed, 2);
+    C.exec('band.undo'); assert.strictEqual(json(), first);
+    C.exec('band.undo'); C.exec('transport.stop'); C.exec('band.search', { value: '' });
+  };
   T['COMPOSE: Waltz dice score can keep either part, switch back to the band and undo'] = async () => {
     H.page('band'); C.exec('band.search', { value: 'mozart' }); U.band.seed = 7; H.frames(2);
     assert.strictEqual(U.band.genre, 'WALTZ');

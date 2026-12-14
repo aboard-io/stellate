@@ -33,7 +33,7 @@ function aboutOf(rec) {
   if (!rec) return '';
   const band = bandApi(); let scale = '';
   try { scale = band.scaleOfGenre && !band.stub ? band.scaleOfGenre(rec.name) || '' : ''; } catch (e) { scale = ''; }
-  return (rec.bpm || '?') + ' BPM · ' + (M.NOTE_NAMES[rec.key || 0] || '') + ' ' + (scale || rec.mode || '') + (rec.swing ? ' · SWUNG' : '');
+  return (rec.bpm || '?') + ' BPM · ' + (M.NOTE_NAMES[rec.key || 0] || '') + ' ' + (scale || rec.scale || rec.mode || '') + (rec.swing ? ' · SWUNG' : '');
 }
 function select(/** @type {string} */ name) {
   if (name !== U.band.genre) { delete U.band.dice; delete U.band.hold; }

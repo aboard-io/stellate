@@ -52,9 +52,10 @@ function newSong(r, p) {
   const cast = Bd().lineup(rec), members = Bd().bandMembers(), game = rec.score && U.band.dice;
   LO.form('lo.bd.n', b, wfix([
     ...(rec.score ? [{ row: [B('band.dice', {}, '1793 DICE GAME', 'dice', { on: !!game })] }] : []),
-    ...(game ? [] : [
+    ...(rec.study ? [{ text: rec.title + ' · ' + rec.author, col: 'ink' },
+      { text: window.S88L.band().pulse(rec.meter).name + ' · ' + Bd().aboutOf(rec) + ' · ' + rec.instrument }] : game ? [] : [
     { text: name + ' · ' + Bd().aboutOf(rec), col: 'ink' },
-    { h: 11 * Math.ceil(cast.players.length / 2), draw: (x, y, w) => {
+    { h: 11 * Math.ceil(cast.players.length / 2), draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w) => {
       const cw = Math.floor(w / 2);
       cast.players.forEach(({ name, role, sound }, i) => {
         const left = x + (i % 2) * cw, top = y + Math.floor(i / 2) * 11;
@@ -64,11 +65,11 @@ function newSong(r, p) {
       });
     } },
     ...(cast.notice ? [{ text: cast.notice, col: 'g5' }] : [])]),
-    { h: 30, row: [{ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.num('lo.bd.seed', x, y, w, h, { cmd: 'band.seed', get: () => U.band.seed, set: v => C.exec('band.seed', { value: v }), min: 1, max: 9999, step: 1, def: 1, tip: C.tipOf('band.seed'), label: 'SEED' }) }, B('band.another', {}, 'ANOTHER', 'dice')] },
-    { h: game ? 26 : 30, row: [B('band.newSong', { genre: name }, game ? 'ROLL THE DICE' : 'NEW ' + name + ' SONG', 'play', { primary: true })] },
+    { h: 30, row: [{ draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.num('lo.bd.seed', x, y, w, h, { cmd: 'band.seed', get: () => U.band.seed, set: v => C.exec('band.seed', { value: v }), min: 1, max: 9999, step: 1, def: 1, tip: C.tipOf('band.seed'), label: 'SEED' }) }, B('band.another', {}, rec.study ? 'ANOTHER TAKE' : 'ANOTHER', 'dice')] },
+    { h: game ? 26 : 30, row: [B('band.newSong', { genre: name }, rec.study ? 'PLAY ' + name : game ? 'ROLL THE DICE' : 'NEW ' + name + ' SONG', 'play', { primary: true })] },
     ...(game ? [{ row: [0, 1].map(part => B('band.hold', { part }, part ? 'KEEP B' : 'KEEP A', 'link', { on: U.band.hold?.part === part })) }] : []),
     undoRow(),
-    ...(game ? [{ text: 'WALTZ · 3/8 · CONCERT GRAND' }, { text: 'Attributed to Mozart · Simrock 1793' }] : [{ head: 'WHO PLAYS, HOW LONG, THE LYRIC' },
+    ...(rec.study ? G.wrap(rec.listen || '', b.w - 12, 'small').map(text => ({ text })) : game ? [{ text: 'WALTZ · 3/8 · CONCERT GRAND' }, { text: 'Attributed to Mozart · Simrock 1793' }] : [{ head: 'WHO PLAYS, HOW LONG, THE LYRIC' },
     { row: Bd().ROLES.map((role, m) => B('band.member', { m }, role, null, { col: 'select', on: !!Bd().bandMembers()[m] })) },
     { row: Bd().LENGTHS.map(L => B('band.length', { value: L }, L, null, { col: 'select', on: Bd().bandLength() === L })) },
     { row: [{ label: 'LYRIC', w: 44 }, { draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => K.textField('lo.bd.lyric', x, y, w, h, { cmd: 'band.lyric', get: () => U.band.lyric || '', set: v => C.exec('band.lyric', { value: v }), upper: false, allowEmpty: true, max: 240, font: 'small', elide: true, placeholder: 'THE STYLE\'S WORDS', title: 'THE LYRIC', tip: C.tipOf('band.lyric') }) }] }]),
@@ -81,6 +82,9 @@ function newSong(r, p) {
 function mixIn(r, p) {
   const b = LO.header(r, p), name = genre();
   if (!name) { K.label('lo.bd.none', b.x + 6, b.y + 14, b.w - 12, 'PICK A GENRE FIRST', 'g5', 'small'); return; }
+  if (Bd().genreRec(name)?.study) {
+    K.label('lo.bd.score', b.x + 6, b.y + 14, b.w - 12, 'PLAY THIS SCORE FROM NEW SONG', 'g5', 'small'); return;
+  }
   LO.form('lo.bd.m', b, wfix([
     { text: 'MIX ' + name + ' INTO THIS SONG, HOW MUCH:', col: 'ink' },
     { row: Bd().AMOUNTS.map(v => B('band.mixAmount', { value: v }, v + '%', null, { col: 'select', on: Bd().amount() === v })) },

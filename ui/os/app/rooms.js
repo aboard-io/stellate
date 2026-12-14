@@ -155,7 +155,7 @@ async function act(x) {
     if (U.room.phase === 'show') U.room.said = (x.do === 'bpm' ? 'Tempo to ' + x.value + '.' : 'Swing to ' + x.value + '%.') + ' Listen.';
     C.exec(x.do === 'bpm' ? 'song.bpm' : 'song.swing', { value: +(x.value || 0) }); return;
   }
-  if (x.do === 'another') { if (U.room.phase === 'show') U.room.said = 'A new song from the same rules. Listen.'; U.band.seed = U.band.seed % 9999 + 1; await bandSong('ANOTHER'); return; }
+  if (x.do === 'another') { if (U.room.phase === 'show') U.room.said = M.song.band?.study ? 'The same score with a different touch. Listen.' : 'A new song from the same rules. Listen.'; U.band.seed = U.band.seed % 9999 + 1; await bandSong('ANOTHER'); return; }
   if (x.do === 'tune') { // (a tuning by name: the song's, as TUNING on CHORDS sets it; its name said while shown)
     const k = tuningIndex(x.text); if (k < 0) return;
     if (U.room.phase === 'show') U.room.said = 'Tuning the song to ' + window.S88D.TUNINGS[k].name + '. Listen.';

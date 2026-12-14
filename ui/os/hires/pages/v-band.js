@@ -88,7 +88,18 @@ function panel(x, y, w, h) {
   let yy = r.y;
   const game = rec?.score && U.band.dice;
   if (!rec) K.label('bd.none', r.x, yy + 10, r.w, 'Pick a genre in the list.', 'g4');
-  else if (game) {
+  else if (rec.study) {
+    K.elide('bd.title', r.x, yy + 6, r.w, rec.title || name || '', 'ink');
+    K.elide('bd.author', r.x, yy + 21, r.w, rec.author + ' · ' + rec.year + ' edition', 'g4', 'small');
+    K.elide('bd.meta', r.x, yy + 36, r.w, L.band().pulse(rec.meter).name + ' · ' + aboutOf(rec) + ' · ' + rec.instrument, 'ink', 'small');
+    yy += 54;
+    for (const text of [rec.listen, rec.returnCue]) {
+      for (const line of G.wrap(text || '', r.w, 'small')) {
+        K.label('bd.cue' + yy, r.x, yy + 5, r.w, line, 'g4', 'small'); yy += 11;
+      }
+      yy += 6;
+    }
+  } else if (game) {
     K.label('bd.source', r.x, yy + 6, r.w, '1793 · WALTZ · 3/8 · CONCERT GRAND', 'ink', 'small');
     K.label('bd.attr', r.x, yy + 22, r.w, 'Attributed to Mozart · Simrock edition', 'g4', 'small');
     K.label('bd.order', r.x, yy + 40, r.w, 'A returns with a new ending, then B.', 'g4', 'small');
@@ -115,9 +126,9 @@ function panel(x, y, w, h) {
     yy += 26;
   }
   // NEW SONG: the seed, ANOTHER (the next seed's), the song
-  K.section(r.x, yy, r.w, 'A NEW SONG IN THIS GENRE'); yy += 12;
+  K.section(r.x, yy, r.w, rec?.study ? 'PLAY THIS SCORE' : 'A NEW SONG IN THIS GENRE'); yy += 12;
   K.field('bd.seed', r.x, yy, 116, 22, { cmd: 'band.seed', label: 'SEED', get: () => U.band.seed, set: v => C.exec('band.seed', { value: v }), min: 1, max: 9999, def: 1, tip: C.tipOf('band.seed') });
-  K.button('bd.another', r.x + 122, yy, r.w - 122, 22, { cmd: 'band.another', icon: 'dice', label: 'ANOTHER' });
+  K.button('bd.another', r.x + 122, yy, r.w - 122, 22, { cmd: 'band.another', icon: 'dice', label: rec?.study ? 'ANOTHER TAKE' : 'ANOTHER' });
   yy += 28;
   // who plays, how long, what the singer sings
   if (game) {
@@ -127,7 +138,7 @@ function panel(x, y, w, h) {
         label: 'KEEP ' + (part ? 'B' : 'A') + (held ? ' ' + U.band.hold?.seed : ''), icon: 'link' });
     }
     yy += 28;
-  } else {
+  } else if (!rec?.study) {
     const mw = Math.floor((r.w - 4) * 0.56 / 4), lx = r.x + mw * 4 + 4, lw = (r.x + r.w - lx) / 3;
     ROLES.forEach((role, m) => K.button('bd.mem' + m, r.x + m * mw, yy, mw - 2, 18, { cmd: 'band.member', args: { m }, label: role, font: 'small', col: 'select', on: !!bandMembers()[m] }));
     LENGTHS.forEach((L, i) => K.button('bd.len' + i, lx + i * lw, yy, lw - (i < 2 ? 2 : 0), 18, { cmd: 'band.length', args: { value: L }, label: L, font: 'small', col: 'select', on: bandLength() === L }));
@@ -135,15 +146,17 @@ function panel(x, y, w, h) {
     K.textField('bd.lyric', r.x, yy, r.w, 18, { cmd: 'band.lyric', get: () => U.band.lyric || '', set: v => C.exec('band.lyric', { value: v }), upper: false, allowEmpty: true, max: 240, elide: true, placeholder: 'lyric (empty: the style\'s words)', tip: C.tipOf('band.lyric'), font: 'ui' });
     yy += 24;
   }
-  K.button('bd.new', r.x, yy, r.w, 30, { cmd: 'band.newSong', args: { genre: name }, icon: 'play', label: game ? 'ROLL THE DICE' : name ? 'NEW ' + name + ' SONG' : 'NEW SONG', primary: true, font: 'head', iconSize: 12 });
+  K.button('bd.new', r.x, yy, r.w, 30, { cmd: 'band.newSong', args: { genre: name }, icon: 'play', label: rec?.study ? 'PLAY ' + name : game ? 'ROLL THE DICE' : name ? 'NEW ' + name + ' SONG' : 'NEW SONG', primary: true, font: 'head', iconSize: 12 });
   yy += 40;
   // MIX IN: how far, then this song pushed toward the genre
-  K.section(r.x, yy, r.w, 'MIX IT INTO THIS SONG'); yy += 12;
-  const cs = K.cols(r.x, r.w, AMOUNTS.map(() => '1fr'), 4);
-  AMOUNTS.forEach((v, i) => K.button('bd.amt' + i, cs[i][0], yy, cs[i][1], 22, { cmd: 'band.mixAmount', args: { value: v }, label: v + '%', col: 'select', on: amount() === v }));
-  yy += 28;
-  K.button('bd.mix', r.x, yy, r.w, 30, { cmd: 'band.mixIn', args: { genre: name }, icon: 'star', label: name ? 'MIX IN ' + name + ' ' + amount() + '%' : 'MIX IN', primary: true, font: 'head', iconSize: 12 });
-  yy += 40;
+  if (!rec?.study) {
+    K.section(r.x, yy, r.w, 'MIX IT INTO THIS SONG'); yy += 12;
+    const cs = K.cols(r.x, r.w, AMOUNTS.map(() => '1fr'), 4);
+    AMOUNTS.forEach((v, i) => K.button('bd.amt' + i, cs[i][0], yy, cs[i][1], 22, { cmd: 'band.mixAmount', args: { value: v }, label: v + '%', col: 'select', on: amount() === v }));
+    yy += 28;
+    K.button('bd.mix', r.x, yy, r.w, 30, { cmd: 'band.mixIn', args: { genre: name }, icon: 'star', label: name ? 'MIX IN ' + name + ' ' + amount() + '%' : 'MIX IN', primary: true, font: 'head', iconSize: 12 });
+    yy += 40;
+  }
   // UNDO, big; ARRANGE
   const st = lastStep();
   K.button('bd.undo', r.x, yy, r.w, 30, { cmd: 'band.undo', icon: 'undo', label: st ? 'UNDO ' + st : 'UNDO', font: 'head', iconSize: 12 });
@@ -153,7 +166,7 @@ function panel(x, y, w, h) {
   // what changed, in a line or three
   const bh = Math.max(24, Math.min(46, r.y + r.h - yy));
   G.well(r.x, yy, r.w, bh, 'well');
-  const said = U.band.said || 'Pick a genre, then NEW SONG or MIX IN.', lines = G.wrap(said, r.w - 12, 'small').slice(0, Math.max(1, Math.floor((bh - 6) / 10)));
+  const said = U.band.said || (rec?.study ? 'Choose another take to change the performance.' : 'Pick a genre, then NEW SONG or MIX IN.'), lines = G.wrap(said, r.w - 12, 'small').slice(0, Math.max(1, Math.floor((bh - 6) / 10)));
   lines.forEach((s, i) => K.elide('bd.said' + i, r.x + 6, yy + 8 + i * 10, r.w - 12, s, U.band.said ? 'lcdText' : 'g6', 'small'));
 }
 

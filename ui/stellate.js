@@ -90,7 +90,12 @@ let FACTORY = /** @type {BandGenre[]} */ ([]), OWN = /** @type {BandGenre[]} */ 
 const genreRows = () => GENRES.map(g => ({ name: g.name, family: g.family, tradition: g.tradition, tags: g.tags, practice: g.practice, meter: g.meter, tuning: g.tuning, mode: g.mode, subj: g.subj, tag: B.tagOf(g), bpm: g.bpm, x: g.x, y: g.y, year: g.year, place: g.place }));
 let listedGenres = /** @type {ReturnType<typeof genreRows> | null} */ (null);
 const mergeGenres = () => { listedGenres = null; DEPTH = null; const names = new Set(FACTORY.map(g => g.name)); GENRES = FACTORY.concat(OWN.filter(g => g && g.name && !names.has(g.name))); BY = new Map(GENRES.map(g => [g.name, g])); return GENRES.length; };
-B.setGenres = doc => { FACTORY = (doc && /** @type {{ genres?: BandGenre[] }} */ (doc).genres) || /** @type {BandGenre[] | null | undefined} */ (doc) || []; return mergeGenres(); };
+B.studies = [];
+B.setGenres = doc => {
+  FACTORY = Array.isArray(doc) ? doc : doc?.genres || [];
+  B.studies = Array.isArray(doc) ? [] : doc?.studies || [];
+  return mergeGenres();
+};
 B.setOwnGenres = list => { OWN = (list || []).map(g => Object.assign({}, g, { own: 1 })); mergeGenres(); return OWN.length; };
 B.isFactoryGenre = name => FACTORY.some(g => g.name === name);
 B.genres = () => listedGenres || (listedGenres = genreRows());
@@ -1102,8 +1107,8 @@ function composer(K, form, H, seed) {
   const inScale = (gx, n, m) => subjOf(gx, m).includes(pcOf(n));
   /** @param {number} n @param {number[]} pc */
   const anchor = (n, pc) => { for (let d = 1; d <= 2; ++d) { if (inChord(n - d, pc)) return n - d; if (inChord(n + d, pc)) return n + d; } return n; };
-  /** @param {number} at */
   const accents = B.pulse(K.meter).starts;
+  /** @param {number} at */
   const stress = at => at === 0 ? 16 : BT === 2 ? (accents.includes(at) ? 10 : at % 2 ? -8 : 0) : at === BN / 2 && (BN / BT) % 2 === 0 ? 10 : at % BT === 0 ? 5 : BT === 4 && at % 2 ? -8 : BT === 3 ? -4 : 0;
   /** @param {BandGx} gx @param {BandSection} s */
   const trade = (gx, s) => (s.role !== 'SOLO' || /** @type {number} */ (s.solo) < 1 || s.bars < 8) ? 0 : gx.plan === 'HEAD' ? 2 : gx.walk ? 1 : 0;
@@ -2961,6 +2966,47 @@ B.rollScore = (g, score, seed, hold) => {
   song.sections = song.scenes.map(scene => ({ scene: scene.id, bars: N * L / 16 }));
   finishV3(song);
   B.moveSlots(song, B.BAND_SLOTS);
+  B.chainFx(song);
+  return song;
+};
+// One instrument, even when two hands play. Repeated sections reference
+// the same editable scene. A seed changes the reading of a printed score.
+B.playStudy = (study, seed) => {
+  const sound = study.instrument, patch = PRESETS.patches.find(p => p.name === sound);
+  if (!patch) throw Error('Missing ' + sound);
+  const song = B.initSong(0), pulse = B.pulse(study.meter), names = Object.keys(study.parts);
+  const take = rng(hash(seed, study.year)), touch = rng(hash(seed, study.key));
+  song.name = study.name;
+  song.key = study.key;
+  song.scale = SCALE_NAME[study.mode];
+  song.bpm = study.bpm + (seed === 1 ? 0 : Math.round(take() * 12 - 6));
+  const room = seed === 1 ? 24 : Math.round(12 + take() * 22);
+  const contrast = 0.85 + take() * 0.35;
+  const patterns = names.map(name => {
+    const part = study.parts[name];
+    const notes = part.notes.map(([at, n, l, hand, accent]) => {
+      const s = Math.round(at), o = Math.round((at - s) * 10000) / 100;
+      const beat = pulse.starts.indexOf(s % pulse.steps);
+      const weight = accent ? 10 : beat < 0 ? -5 : study.accents[beat];
+      const marking = part.dynamics?.[Math.floor(s / pulse.steps)] ?? 83;
+      const v = Math.round(80 + (marking - 80 + weight) * contrast - hand * 8 + touch() * 6 - 3);
+      return { s, n, l, v: Math.max(1, Math.min(127, v)), p: 100, c: 0, r: 1, o };
+    });
+    return { name, len: part.bars * pulse.steps, notes, mangles: [], lanes: [] };
+  });
+  newTrack(song, { name: sound, mode: 0, sound, patch: clone(patch.patch), level: 74, sends: [0, 0, room], follow: 'OFF', patterns });
+  song.scenes = names.map((name, i) => ({ name, id: 's' + (i + 1), color: i % 2 ? 'SKY' : 'ORANGE', pats: [i] }));
+  let bars = 0;
+  const units = study.order.map(name => {
+    const unit = { start: bars, bars: study.parts[name].bars, si: names.indexOf(name) };
+    bars += unit.bars;
+    return unit;
+  });
+  song.sections = units.map(u => ({ scene: song.scenes[u.si].id, bars: u.bars * pulse.transport / 16 }));
+  const { title, author, edition, url, encoding, source } = study;
+  song.band = { genre: study.name, seed, meter: study.meter, members: [-1, -1, -1, 0], bars, units, study: { title, author, edition, url, encoding, source } };
+  song.fx = [{ type: 'OFF', p: [0, 0, 0, 0] }, { type: 'OFF', p: [0, 0, 0, 0] }, { type: 'HALL', p: [34, 8, 50, 75], ret: 62, sync: 0 }];
+  finishV3(song);
   B.chainFx(song);
   return song;
 };

@@ -14,7 +14,9 @@
 - [ ] Support independent cycles and unmetered phrases. Let the player choose groupings within a meter.
 - [ ] Distinguish instrumental tuning, melodic intonation and ornament. Review substitutes and historical labels with practitioners.
 - [ ] Add technique-specific form checks. Start with the gap between the Piano Sonata label and the form it actually uses.
-- [ ] Research the [missing repertoire](GENRES.md#missing-repertoire) before adding entries. Start with mazurka, candombe and Azerbaijani mugham.
+- [x] Add [four dance scores](GENRES.md#dance-scores), a MIDI and MusicXML import tool, and separate soundboard, string and room controls.
+- [ ] Compare the solo keyboard studies with more examples of each dance. Review cross-track piano resonance and repeated strikes.
+- [ ] Research [candombe and Azerbaijani mugham](GENRES.md#missing-repertoire) before adding entries.
 
 ## Learn by making a piece
 

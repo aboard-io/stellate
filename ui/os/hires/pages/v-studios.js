@@ -128,6 +128,41 @@ function sequencer(x, y, w, h) {
   }
 }
 
+// Show the actual two bars under the playhead. A study can have several
+// independent voices on one sound, so a single theme row would hide notes.
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {BandPulse} pulse */
+function studyBars(x, y, w, h, pulse) {
+  const tr = M.song.tracks[0], pattern = tr?.patterns[M.status?.cur?.[0] ?? tr.cur ?? 0] || tr?.patterns[0];
+  if (!pattern?.notes.length || h < 55) return;
+  const play = A.playStep(0), span = 2 * pulse.steps, first = Math.floor((play || 0) / span) * span;
+  const pitches = pattern.notes.map(n => n.n);
+  const lo = Math.min(...pitches), hi = Math.max(...pitches);
+  const dx = (w - 52) / span, dy = (h - 28) / (hi - lo + 1);
+  const left = x + 41, top = y + 21;
+  G.fill(left, top, w - 52, h - 28, 'black');
+  for (let k = lo; k <= hi; k++) {
+    if (k % 12) continue;
+    const cy = top + (hi - k + 0.5) * dy;
+    G.text(x + 9, cy, M.noteName(k), 'g10', 'small');
+    G.fill(left, cy, w - 52, 1, 'g3');
+  }
+  for (let bar = 0; bar < 2; ++bar) {
+    for (const step of pulse.starts) {
+      const bx = left + (bar * pulse.steps + step) * dx;
+      G.fill(bx, top, 1, h - 28, step ? 'g3' : 'g8');
+      if (!step) G.text(bx, y + 10, pattern.name + ' · BAR ' + (first / pulse.steps + bar + 1), 'paper', 'small');
+    }
+  }
+  for (const note of pattern.notes) {
+    const start = note.s + (note.o || 0) / 100, end = start + (note.l || 1);
+    const a = Math.max(start - first, 0), b = Math.min(end - first, span);
+    if (b <= a) continue;
+    const on = play != null && play >= start && play < end;
+    G.fill(left + a * dx, top + (hi - note.n) * dy, Math.max(1, (b - a) * dx - 1), Math.max(2, dy - 1), on ? 'amber' : 'mG');
+  }
+  if (play != null) G.fill(left + (play - first) * dx, top, 1, h - 28, 'amber');
+}
+
 const MODE_NAMES = /** @type {Record<string, string>} */ ({ ION: 'MAJOR', DOR: 'DORIAN', PHR: 'PHRYGIAN', LYD: 'LYDIAN', MIX: 'MIXOLYDIAN', AEO: 'MINOR', HAR: 'HARMONIC MINOR', PMAJ: 'PENTA MAJOR', PENT: 'PENTA MINOR' });
 const LANE_NAMES = /** @type {Record<string, string>} */ ({ K: 'KICK', S: 'SNARE', C: 'CLAP', H: 'HAT', O: 'OPEN HAT', T: 'TOM', R: 'RIM', B: 'BELL' });
 /** the band's surface: the genre's card, then its four members, each a mute and its part as the genre writes it
@@ -139,11 +174,12 @@ function band(x, y, w, h) {
   const fam = A.band.famCol(g.family);
   G.fill(x, y, 6, 58, fam);
   K.label('room.band.name', x + 16, y + 18, w - 260, g.name, 'white', 'title');
-  const facts = [M.song.bpm + ' BPM', g.pulse.name, (M.NOTE_NAMES[M.song.key] || '') + ' ' + (MODE_NAMES[g.mode] || g.mode), g.keys === 'LINE' || g.chant ? 'LINES' : g.chord + ' CHORDS', (g.form || g.plan) + ' FORM'].join(' · ');
+  const facts = g.study ? [g.pulse.name, M.song.bpm + ' BPM', g.title, g.instrument].join(' · ') : [M.song.bpm + ' BPM', g.pulse.name, (M.NOTE_NAMES[M.song.key] || '') + ' ' + (MODE_NAMES[g.mode] || g.mode), g.keys === 'LINE' || g.chant ? 'LINES' : g.chord + ' CHORDS', (g.form || g.plan) + ' FORM'].join(' · ');
   K.label('room.band.facts', x + 16, y + 36, w - 260, facts, 'amber', 'small');
-  K.label('room.band.from', x + 16, y + 50, w - 260, g.family + (g.place ? ' · ' + String(g.place).toUpperCase() : '') + (g.year ? ', ' + g.year : ''), 'g10', 'small');
+  K.label('room.band.from', x + 16, y + 50, w - 260, g.study ? g.author + ' · ' + g.year + ' edition' : g.family + (g.place ? ' · ' + String(g.place).toUpperCase() : '') + (g.year ? ', ' + g.year : ''), 'g10', 'small');
   K.button('room.band.play', x + w - 236, y + 12, 110, 36, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'ui' });
   K.button('room.band.another', x + w - 120, y + 12, 110, 36, { cmd: 'room.another', label: 'ANOTHER', icon: 'dice', font: 'ui' });
+  if (g.study) return studyBars(x, y + 60, w, h - 60, g.pulse);
   const steps = g.pulse.steps;
   const lanes = Object.keys(g.drums || {}), rows = [Math.max(2, lanes.length), 1, 1, 1], unit = Math.max(12, Math.min(22, Math.floor((h - 72) / (rows.reduce((a, b) => a + b, 0) + 4))));
   const who = /** @type {string[]} */ (g.who || []), lx = x + 216, cw = Math.floor((w - 226) / steps);

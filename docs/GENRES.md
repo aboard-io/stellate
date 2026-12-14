@@ -16,19 +16,46 @@ The comparison with 3ff63185 found 176 changes of pitched instrumentation and 64
 - **Gamelan** uses the machine's five-note pelog approximation. It has no ensemble-specific tuning. [The Met's slendro saron](https://www.metmuseum.org/art/collection/search/501374) provides a useful counterexample to treating one tuning as universal.
 - **Hiplife** now names the Finger Bass the player actually hears. Try isolating the guitar and programmed drums, then listen to the vocal rhythm. For context see [research on Ghanaian hiplife](https://jlupub.ub.uni-giessen.de/server/api/core/bitstreams/d2bf0234-9ffb-4df2-8092-8e2cb62a06ba/content#page=2).
 
+## Dance scores
+
+Search **repertoire** in Compose. **Play** opens the score as editable scenes. Change a note in a repeated scene to hear the edit on every return. **Another take** changes the tempo, touch and room. The written pitches and entrances stay fixed. Each score also has a listening lesson in the Genres studio. Dates and cities on these entries identify print editions.
+
+| Dance | What to listen for | Edition and encoding |
+|---|---|---|
+| Mazurka · D minor · 3/4 | In Tchaikovsky's opening, hear the left hand leave beat two empty and land on three. Follow the bass as it climbs. | [Children's Album, Op. 39 No. 10, Jurgenson, 1878, pp. 15–16](https://s9.imslp.org/files/imglnks/usimg/5/5a/IMSLP1052567-PMLP19418-ChildrensAlbum_F.pdf#page=21) · [PDMX 181597, CC0 MusicXML via Piano Soloist](https://pianosoloist.app/songs/tchaikovsky-childrens-album-no10-mazurka) |
+| Polonaise · G minor · 3/4 | The dotted entrance pulls toward beat two. The second strain is three times as long as the first. | [Notebook for Anna Magdalena Bach, BWV Anh. 119, 1894, p. 30](https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=25) · [Mutopia 1016, public-domain MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1016) |
+| Musette · D major · 2/4 | Listen to the change of drone under the top line. Try muting operator B to remove the higher register. | [Same notebook, BWV Anh. 126, p. 35](https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=30) · [Mutopia 79, public-domain MIDI](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=79) |
+| Slip Jig · C major · 9/8 | Tap three groups of three. Compare the dotted first group with the even notes that follow. | A. Gunn, Teetotal, [Ryan's Mammoth Collection, 1883, p. 136](https://s9.imslp.org/files/imglnks/usimg/a/a6/IMSLP893209-PMLP1405808-ryans-mammoth-collection.pdf#page=136). Transcribed from print with AABB repeats for playback. |
+
+### Import a score
+
+Use a machine-readable edition with clear reuse terms. Prefer MusicXML for written articulation and staff assignments. Verify the key, opening, repeat order and measure count against the edition. For example, the Mazurka file has a stale “Morning Prayer” title inside, but contains the 52 bars of the Mazurka. SPL supplies the displayed title, dynamics, instrument, sections, repeat order and listening cues.
+
+From the project root, run the following with a local source. The optional importer uses music21 through uv. The app and normal catalogue build need neither.
+
+```sh
+uv run tools/import_study.py mazurka.mxl --update ui/spl/repertoire/mazurka.spl
+node tools/genres.js
+node tests/repertoire.test.mjs
+```
+
+Without `--update` the importer prints the bars. Each row is one measure, with events in the order `[start, MIDI pitch, length, staff, optional accent]`. Time is in sixteenths. Ties are joined, staccato shortens gates and fractional onsets use the note offset. Gates round to whole steps. The importer expects a single meter and complete measures. Check pickup bars, ornaments and repeats by ear. A repeat written out in the input should only play once in SPL. The score adaptations use an editorial performance and omit some details of the print.
+
 ## Concert Grand
 
 The test measures isolated strikes through the shipped WASM engine at 48 kHz with sends off. It measures the first 200 ms of the left channel and a second window from 1.0 to 1.2 seconds. The four velocities are 32, 64, 96 and 127.
 
 | Key | Old grand attack span | Concert Grand attack span | Concert Grand decay at velocity 127 |
 |---|---:|---:|---:|
-| A0 | 6.3 dB | 11.3 dB | 6.1 dB |
-| C2 | 6.6 dB | 11.6 dB | 9.7 dB |
-| C4 | 6.3 dB | 11.3 dB | 16.2 dB |
-| C6 | 6.3 dB | 11.0 dB | 42.1 dB |
-| C8 | 6.3 dB | 11.4 dB | 51.8 dB |
+| A0 | 6.3 dB | 11.3 dB | 6.0 dB |
+| C2 | 6.6 dB | 11.7 dB | 9.8 dB |
+| C4 | 6.3 dB | 11.3 dB | 14.7 dB |
+| C6 | 6.3 dB | 11.1 dB | 41.8 dB |
+| C8 | 6.3 dB | 11.3 dB | 50.2 dB |
 
-Keep the patch intact. It gives a useful dynamic range and the bass rings longer. At C4 the hardest attack is also about 4 dB louder than the old one. Level-match before judging by ear. Listen next for transitions between sample zones, rapid repeated notes, sustain pedal behavior and treble decay. These measurements do not cover those listening judgments.
+In **Sound**, **Board** controls four short coupled delay paths. **Strings** controls 88 tuned resonators. Held keys and the undamped treble respond to the sum of the voices. MIDI sustain opens all dampers. The body feeds the desk, where send C adds the room on the dance scores. Compare the opening of Mazurka with both controls at zero, then Board at 32 and Strings at 38, then add send C at 24.
+
+The model shares a body within one track. Separate tracks each have their own body. Each key has one resonant mode. This approximates sympathetic vibration and leaves string partials, multiple strings per key and a measured soundboard response for future work. For background on physical piano models see [Balázs Bank's thesis](https://home.mit.bme.hu/~bank/thesis/thesabs.html).
 
 ## Hear the mix change
 
@@ -93,11 +120,11 @@ The editor offers twelve form plans. A personal genre keeps the form its author 
 
 ## Missing repertoire
 
-These are gaps in the 516 named entries. They are research priorities. The historical game is an option within Waltz. The catalogue still has 516 entries.
+Compose has 516 band genres and four score studies. The historical game is an option within Waltz. These research priorities concern the band genres.
 
 | Candidate | What to check before adding it |
 |---|---|
-| [Mazurka](https://tile.loc.gov/storage-services/public/music/musihas-100003699/musihas-100003699.pdf#page=2), polonaise | Compare accent placement and phrasing with the current Waltz and Minuet. Use dated editions and identify the particular dance or concert example. |
+| [Mazurka](https://tile.loc.gov/storage-services/public/music/musihas-100003699/musihas-100003699.pdf#page=2), polonaise | Compare more examples before generalizing from either of the two keyboard studies. |
 | [Candombe](https://ich.unesco.org/en/RL/candombe-and-its-socio-cultural-space-a-community-practice-00182) | Make space for separate drum roles. Identify the community and performance context in Montevideo. |
 | [Azerbaijani mugham](https://ich.unesco.org/en/RL/azerbaijani-mugham-00039?RL=00039) | Document the particular mode, performers, instrumental roles and progression through sections. Test flexible time before presenting it as a lesson. |
 | Bebop and hard bop | Compare material, harmonic rhythm and the roles of players across the head and solos with the generic Jazz entry. |
