@@ -329,8 +329,8 @@ end
 # ---- cubes: one cube drawn big, in the view a step is about (the "cube" surface)
 
 # SHOW: the room moves the cube once while you watch: "glide" (the point corner to corner), "wander" (a path drawn),
-# "wrap" (X a circle), "step" (the nearest wave alone), "walk" (chords a move apart), "sweep" (hits added), "ticks"
-# (the chip sets the point)
+# "wrap" (X a circle), "step" (the nearest wave alone), "lfo" (an LFO's shape swept), "walk" (chords a move apart),
+# "sweep" (hits added), "ticks" (the chip sets the point)
 def cubeshow(what)
   return {do: "cube", what: what}
 end
@@ -350,6 +350,10 @@ end
 def read_stepped()
   return {cube: "rule"}
 end
+# done when the keys' LFO 1 has moved N along its cube of shapes (0..127)
+def lfo_bent(n)
+  return {cube: "lfo", n: n}
+end
 # done when the song's last N chords are each one move from the one before
 def chords_walked(n)
   return {cube: "walk", n: n}
@@ -362,7 +366,7 @@ end
 def chip_ticked(n)
   return {cube: "chip", n: n}
 end
-# a cube step: its CUBE ("wave", "harmony", "rhythm", "chip") drawn in VIEW ("slices", "wire", "frames", "ribbon",
+# a cube step: its CUBE ("wave", "lfo", "harmony", "rhythm", "chip") drawn in VIEW ("slices", "wire", "frames", "ribbon",
 # "torus"), what you are asked, what the room shows (SHOW, as cubeshow), when it is done (CHECK) and the idea to keep
 def cubestep(goal, cube, view, ask, show, check, recap)
   return {goal: goal, show: [cubeshow(show)], ask: ask, check: check, recap: recap, cube: cube, view: view}

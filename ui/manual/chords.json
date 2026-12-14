@@ -59,8 +59,8 @@
     {
       "name": "THE SEQUENCE AS A PATH",
       "where": "the harmony cube's strip, and PATHS under START FROM",
-      "text": "The sequence is a path, and the song keeps paths in its PATHS library. WANDER, over the cube, writes four chords walked from home, each a P, L, R or fifth from the last; again, another walk. KEEP puts the sequence in the library, a chord a place, to lay on any cube. Drag a path of the library onto the harmony cube and it becomes the sequence: each place the nearest chord, its time the beats.",
-      "cmds": ["prog.wander", "prog.keep", "prog.lay"]
+      "text": "The sequence is a path through the harmony cube. WANDER writes four chords walked from home, each a P, L, R or fifth from the last. REC, then drag the point: the triads it passes are the chords, each held as long as it stayed. KEEP puts the sequence in the PATHS library, to lay on any cube. A library path dropped on the cube becomes the sequence: each place the nearest chord.",
+      "cmds": ["prog.wander", "prog.record", "prog.keep", "prog.lay"]
     },
     {
       "name": "MOVE THE SONG",

@@ -152,6 +152,10 @@
 //     cubePos: [n][4] (each cube operator's place on the newest voice, [x, y, z] 0..127, or null),
 //     pathPos: [n][4] (each path of the sound on the newest voice: [x, y, z (0..127), the place it left, the place it heads
 //       for, 0..1 along the leg], or null: docs/CUBE.md part two),
+//     lfoPos: [n][4] (each LFO's place in its cube on the newest voice, [x, y] 0..127 with its SHAPE routes added: a CUBE
+//       LFO's, a closed-form shape's in LFO SHAPES; null for a generator: docs/CUBE.md, the LFO cube),
+//     filtPos: [n] (where the newest voice's filter is: [cut, res, env] in the patch's units, CUT and RES with their routes
+//       and lanes; null with no voice or no filter),
 //     eq: [n] (each strip EQ as heard, a lane applied: [low, mid, midF, high] 0..127; null when flat or off),
 //     playPos: [n] (where the sounding voices read, for a cursor over a waveform or a cube: up to four voices, the most
 //       recent first, each SAMPLE or TABLE operator: {op, voice, kind: 'SAMPLE', sample (its name), pos 0..1 through the
@@ -394,6 +398,8 @@ M.stutterOn = false;
 M.tablePos = Array.from({ length: MAXT }, () => null);
 M.cubePos = Array.from({ length: MAXT }, () => null); // (docs/CUBE.md) [t][k]: [x, y, z] 0..127, where operator k of track t reads its cube now, or null
 M.pathPos = Array.from({ length: MAXT }, () => null); // (docs/CUBE.md part two) [t][n]: [x, y, z, from, to, f] where path n of track t's newest voice is, or null
+M.lfoPos = Array.from({ length: MAXT }, () => null); // (docs/CUBE.md, the LFO cube) [t][k]: [x, y] where LFO k of track t reads its set now, or null
+M.filtPos = Array.from({ length: MAXT }, () => null); // (the filter cube) [t]: [cut, res, env] where track t's newest voice's filter is, or null
 M.eqNow = Array.from({ length: MAXT }, () => null);
 M.playPos = Array.from({ length: MAXT }, () => null);
 M.drvRow = Array.from({ length: MAXT }, () => null); // the music driver (sections 24, 38): [arp, wave, pulse, filter row, pad, ticks, wave, width] its newest voice plays, or null
@@ -474,6 +480,8 @@ function onStatus(raw) {
   for (let t = 0; t < MAXT; ++t) M.tablePos[t] = st.tablePos && t < n ? st.tablePos[t] : null;
   for (let t = 0; t < MAXT; ++t) M.cubePos[t] = st.cubePos && t < n ? st.cubePos[t] : null;
   for (let t = 0; t < MAXT; ++t) M.pathPos[t] = st.pathPos && t < n ? st.pathPos[t] : null;
+  for (let t = 0; t < MAXT; ++t) M.lfoPos[t] = st.lfoPos && t < n ? st.lfoPos[t] : null;
+  for (let t = 0; t < MAXT; ++t) M.filtPos[t] = st.filtPos && t < n ? st.filtPos[t] : null;
   for (let t = 0; t < MAXT; ++t) M.eqNow[t] = st.eq && t < n ? st.eq[t] : null;
   for (let t = 0; t < MAXT; ++t) M.playPos[t] = st.playPos && t < n ? st.playPos[t] : null;
   for (let t = 0; t < MAXT; ++t) M.drvRow[t] = st.drvRow && t < n ? st.drvRow[t] : null;

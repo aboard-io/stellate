@@ -1009,6 +1009,17 @@ void Engine::voiceStatus(int t, float decay) {
         float* o = st.pathPos[t][q];
         o[0] = r.at[0]; o[1] = r.at[1]; o[2] = r.at[2]; o[3] = float(r.from); o[4] = float(r.seg); o[5] = r.hold ? 0.f : r.f;
     }
+    st.filtOn[t] = vi >= 0 && voices[size_t(t * numVoices + vi)].filtOn; // (the filter's place, for SOUND's filter cube)
+    if (st.filtOn[t]) for (int a = 0; a < 3; ++a) st.filtPos[t][a] = voices[size_t(t * numVoices + vi)].filtAt[a];
+    for (int k = 0; k < 4; ++k) { // (every LFO's place in its cube, for MOD's cubes: where its SHAPE routes have it now)
+        const Lfo& L = P.lfo[size_t(k)];
+        const int place = lfoPlace(L.shape);
+        st.lfoOn[t][k] = vi >= 0 && (L.shape == LFO_CUBE || place >= 0);
+        if (!st.lfoOn[t][k]) continue;
+        const float add = voices[size_t(t * numVoices + vi)].lfoPosAdd[k];
+        st.lfoPos[t][k][0] = clampf((L.shape == LFO_CUBE ? L.pos : float(place) * 127.f / 8.f) + add, 0, 127);
+        st.lfoPos[t][k][1] = L.shape == LFO_CUBE ? L.posY : 0.f;
+    }
     for (int k = 0; k < numOps && k < 4; ++k) { // (every cube operator's place, for SOUND's cards)
         st.cubeOn[t][k] = vi >= 0 && P.ops[size_t(k)].type == OP_TABLE;
         if (st.cubeOn[t][k]) for (int a = 0; a < 3; ++a) st.cubePos[t][k][a] = voices[size_t(t * numVoices + vi)].ops[k].tpos[a];

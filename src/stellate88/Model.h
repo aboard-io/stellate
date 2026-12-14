@@ -344,6 +344,10 @@ constexpr int numLfoDivs = 21;
 extern const double LFO_DIV_BEATS[numLfoDivs]; // FREE, 1/32, 1/16 T, 1/16, 1/16 DOT ... 1/2 DOT, 1 BAR, 2, 3, 4, 8, 16, 32 BARS
 int lfoDivOfSync(int sync);                    // an older song's LFO sync (SYNC_BEATS) as its division
 enum { LFO_SH = 6, LFO_SMOOTH = 7, LFO_DRAWN = 11, LFO_GLIDESH = 12, LFO_CUBE = 13, numLfoShapes = 14 };
+// (docs/CUBE.md, the LFO cube) a closed-form shape's place in LFO SHAPES, the set every LFO's cube is: SINE 0, TRIANGLE 1,
+// SAW UP 2, SAW DOWN 3, SQUARE 4, PULSE 5, STEPS 6, BOUNCE 7, EXPO RISE 8 (X at place * 127 / 8); -1 a generator (S&H,
+// SMOOTH RANDOM, DRAWN, GLIDE S&H) or CUBE. A route to LFO n SHAPE bends a closed-form shape along the set from its place
+inline int lfoPlace(int shape) { return shape >= 0 && shape <= 5 ? shape : shape >= 8 && shape <= 10 ? shape - 2 : -1; }
 // dst: an index into dests() (Dests.h; 0 OFF), read from its name or an old number. code: the voice's own
 // code for it (Dests.h), 0 for a general destination; slot: a general voice destination's place in its track's list (Track::genV)
 // via: a second source (M.MOD_SRCS, 0 none) the amount is scaled by, the classic MOD WHEEL x LFO 1 to PITCH (section 31)

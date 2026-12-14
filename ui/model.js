@@ -115,6 +115,12 @@ M.LFO_SHAPES = ['SINE', 'TRIANGLE', 'SAW UP', 'SAW DOWN', 'SQUARE', 'PULSE', 'SA
 M.LFO_SHAPE_TIPS = ['A smooth swing up and down', 'Straight up, straight down', 'Rises, then drops back', 'Drops, then jumps back up', 'Up half the cycle, down half',
   'A short blip up each cycle', 'A new random level each cycle, held', 'Random levels, glided smoothly from one to the next', 'A fixed pattern of eight levels',
   'Bounces like a ball', 'Slow, then fast, then drops back', 'The steps you draw', 'Random steps that glide for GLIDE of each step, then hold', 'A wave set\'s frames as the shape. SHAPE moves between them'];
+// (docs/CUBE.md, the LFO cube) every LFO is a point in a cube: the closed-form shapes are the places of LFO SHAPES, in
+// its frames' order (Model.h lfoPlace); the rest (S&H, SMOOTH RANDOM, DRAWN, GLIDE S&H) are generators, no place.
+// M.lfoPlace(shape): its place 0..8, else -1; M.lfoPlacePos(i): that place's X, 0..127; M.LFO_PLACE_SHAPES[i]: its shape
+M.LFO_PLACE_SHAPES = [0, 1, 2, 3, 4, 5, 8, 9, 10];
+M.lfoPlace = shape => M.LFO_PLACE_SHAPES.indexOf(shape | 0);
+M.lfoPlacePos = i => i * 127 / 8;
 M.SYNCS = ['FREE', '4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32', '1/4 T', '1/8 T', '1/16 T', '1/8 DOT']; // (a morph stage's sync)
 const SYNC_BEATS = [0, 16, 8, 4, 2, 1, 0.5, 0.25, 0.125, 2 / 3, 1 / 3, 1 / 6, 0.75];
 // an LFO's divisions (section 31; patch.lfo[].div): short to long, then whole bars. An older song's lfo.sync (M.SYNCS) is
@@ -934,6 +940,7 @@ function lfo(o) {
   if (o && o.div == null && o.sync != null) l.div = M.lfoDivOfSync(o.sync);
   delete l.sync;
   l.steps = Array.isArray(l.steps) ? l.steps.slice(0, 32) : [];
+  const pl = M.lfoPlace(l.shape); if (pl >= 0) Object.assign(l, { table: 'LFO SHAPES', pos: M.lfoPlacePos(pl), posY: 0 }); // (a closed form stands at its place in LFO SHAPES)
   return l;
 }
 /** @param {Init} [o] @returns {Route} */

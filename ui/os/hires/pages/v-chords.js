@@ -220,12 +220,17 @@ V.harmonyDesc = (id, p) => {
   U.cubeSel[id] = sel; // (the chord chosen is the page's: the cube's selected place)
   const here = sel >= 0 ? path[sel] : null, WORDS = /** @type {Record<string, string>} */ ({ P: 'P', L: 'L', R: 'R', UP: '5TH UP', DOWN: '5TH DN' });
   const homeAt = abs([0, 0, minor ? 1 : 0]);
+  // its point: a finger on the lattice, no value of the song's (U.chords.walk): dragged, it reads the triad under it; with
+  // REC, the walk it makes is the sequence (prog.record), each triad held as long as it stayed there
+  const wk = U.chords.walk && U.chords.walk.p === p ? U.chords.walk.at : (here ? abs(here.at) : homeAt);
+  const wb = (/** @type {number} */ a) => { const put = (/** @type {number} */ v) => { const at = wk.slice(); at[a] = v; U.chords.walk = { p, at }; };
+    return { get: () => wk[a], set: put, put, min: 0, max: 127, step: 1, cmd: 'prog.record', args: { p } }; };
   return Object.assign(V.harmonyLook(s, rel), { title: M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR'),
     marks: [{ name: 'HOME', at: homeAt, drop: { cmd: 'song.modulate', tip: 'Home is ' + M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR') + '. Drag it to another triad to move the song\'s key',
       to: pt => { const a = H.pointPlace(pt), key = H.latticePc(a[0], a[1]), z = a[2], to = z === (minor ? 1 : 0) ? s.scale || 'MAJOR' : H.frameMove({ key, scale: s.scale || 'MAJOR' }, 'PARALLEL').scale; C.exec('song.modulate', { key, scale: to }); } } }],
     moves: here ? H.MOVES.map(mv => ({ label: WORDS[mv], to: abs(H.move(here, mv).at), cmd: 'chord.walk', args: { p, i: sel, move: mv } })) : [],
-    paths: [{ places, loop: 0 }], edit: 0, pathEdit: pe,
-    wander: { cmd: 'prog.wander', args: { p } }, keep: { cmd: 'prog.keep', args: { p } }, lay: { k: -1 } }); // (lay: a path of the library dropped here is the sequence, prog.lay)
+    paths: [{ places, loop: 0 }], edit: 0, pathEdit: pe, point: [wb(0), wb(1), wb(2)],
+    wander: { cmd: 'prog.wander', args: { p } }, record: { cmd: 'prog.record', args: { p } }, keep: { cmd: 'prog.keep', args: { p } }, lay: { k: -1 } }); // (lay: a path of the library dropped here is the sequence, prog.lay)
 };
 /** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {number} p */
 V.harmonyCube = (id, x, y, w, h, p) => K.cube(id, x, y, w, h, V.harmonyDesc(id, p));

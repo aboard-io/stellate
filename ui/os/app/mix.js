@@ -558,7 +558,17 @@ C.defs('global', [
       const js = stageLanes(c.pat, pl), dst = pl ? [LANES[0], LANES[1], 'SEND A'] : STAGE_LANES, LP = ['tracks', c.t, 'patterns', c.p, 'lanes'], ops = /** @type {Op[]} */ ([]); let n = c.pat.lanes.length;
       js.forEach((j, ax) => { if (j >= 0) ops.push(O.set(LP.concat(j, 'vals'), vals[ax])); else ops.push(O.insert(LP, n++, { dst: dst[ax], vals: vals[ax], play: 'LOOP', on: 1 })); });
       return ops; } },
+  { id: 'mix.wander', args: { seed: 'int?' }, label: 'WANDER', short: 'WANDER', icon: 'random', requires: ['track'],
+    when: c => c.pat.lanes.length + stageLanes(c.pat, placed(c.tr)).filter(j => j < 0).length <= 32, whyNot: () => 'The pattern holds 32 lanes',
+    tip: 'The track drifts around where it stands on the stage: its automation, one round a pattern. Again: another drift',
+    gen: (c, r) => ({ seed: rnd(r, 9999) }),
+    run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++stageWanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
+      const home = A.stageOwn(c.tr), reach = [28, 22, 24], pl = [{ x: home[0], y: home[1], z: home[2], t: 0 }];
+      for (let i = 1; i < 6; ++i) pl.push({ x: clamp(Math.round(home[0] + (r() * 2 - 1) * reach[0]), 0, 127), y: clamp(Math.round(home[1] + (r() * 2 - 1) * reach[1]), 0, 127), z: clamp(Math.round(home[2] + r() * reach[2]), 0, 127), t: i * 1000 });
+      pl.push({ x: home[0], y: home[1], z: home[2], t: 6000 }); // (and home again, so the round loops without a jump)
+      return /** @type {RunnableCommand} */ (C.get('mix.path')).run(c, { places: pl }); } },
 ]);
+let stageWanders = 0; // (mix.wander with no seed: another drift each time)
 // what a surface reads to draw the page
 A.mixLo = { fxMove, fxRoute, mixCols, COL, SHORT, tg, S, ROLES, ROLE_SHORT, mixOf, mixStat, dbf, ib, full, latMs, latOf, latGroup, latTotal };
 })();

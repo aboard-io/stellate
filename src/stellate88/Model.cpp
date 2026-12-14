@@ -1191,8 +1191,8 @@ void resolveTables(Song& s, const TableRom* rom) {
     };
     for (auto& tr : s.tracks)
         for (int g = 0; g <= int(tr.sounds.size()); ++g) {
-            for (auto& l : tr.sound(g).lfo) if (l.shape == LFO_CUBE) l.tab = find(l.table); // (a CUBE LFO's set)
-            for (auto& p : tr.kitOf(g)) for (auto& l : p.lfo) if (l.shape == LFO_CUBE) l.tab = find(l.table);
+            for (auto& l : tr.sound(g).lfo) l.tab = l.shape == LFO_CUBE ? find(l.table) : lfoPlace(l.shape) >= 0 ? find("LFO SHAPES") : nullptr; // (a CUBE LFO's set; a closed form's, LFO SHAPES, for its SHAPE routes)
+            for (auto& p : tr.kitOf(g)) for (auto& l : p.lfo) l.tab = l.shape == LFO_CUBE ? find(l.table) : lfoPlace(l.shape) >= 0 ? find("LFO SHAPES") : nullptr;
             for (auto& o : tr.sound(g).ops) if (o.type == OP_TABLE || (o.type == OP_VOICE && o.glottis == 1)) { o.tab = find(o.table); live(o); lower(o, tr.sound(g), tr); }
             for (auto& p : tr.kitOf(g)) for (auto& o : p.ops) if (o.type == OP_TABLE || (o.type == OP_VOICE && o.glottis == 1)) { o.tab = find(o.table); live(o); lower(o, p, tr); }
             for (auto& o : tr.sound(g).ops) if (o.type == OP_VECTOR) o.tab = find(o.table); // (section 57: VECTOR's sources are a set's frames)

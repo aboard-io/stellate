@@ -21,8 +21,17 @@ const dstId = (/** @type {Partial<Route>} */ m) => M.destId ? M.destId(m.dst) : 
 const assigned = (/** @type {Route | null | undefined} */ m) => !!m && (dstId(m) !== 'OFF' || m.src > 0 || m.amt !== 0); // a route in use (an empty one is a free slot)
 const SRC_SHORT = ['OFF', 'MENV', 'LFO1', 'LFO2', 'GLFO', 'VEL', 'KEY', 'WHEEL', 'RAND', 'AENV', 'LANE', 'SING', 'LFO3', 'LFO4', 'RVEL', 'PRES'];
 const lfoOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (patchOf(c).lfo || [])[a.k] || /** @type {Partial<Lfo>} */ ({});
-// a CUBE LFO (shape 13, docs/CUBE.md): the sets it can read, the one it reads, and that one's size along X, Y and Z
+// a CUBE LFO (shape 13, docs/CUBE.md): the sets it can read, the one it reads, and that one's size along X, Y and Z.
+// Every LFO but a generator is a point in a cube (docs/CUBE.md, the LFO cube): a closed-form shape stands at its place in
+// LFO SHAPES (M.lfoPlace), and a move of the point, or another set, makes it CUBE there
 const CUBE = 13, isCube = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => hasLfo(c, a) && (lfoOf(c, a).shape | 0) === CUBE;
+const placed = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => hasLfo(c, a) && ((lfoOf(c, a).shape | 0) === CUBE || M.lfoPlace(lfoOf(c, a).shape | 0) >= 0);
+// the point moved to X: on a place of LFO SHAPES (within half a step: a finger's jump rounds), that place's own shape,
+// exact, as a preset keeps it; else CUBE
+/** @param {CommandCtx} c @param {CommandArgs} a @param {number} v @param {string} [table] */
+const toPlace = (c, a, v, table) => { const L = lfoOf(c, a), q = M.LFO_PLACE_SHAPES.findIndex((_, i) => Math.abs(M.lfoPlacePos(i) - v) < 0.5), P = PP(c).concat('lfo', a.k);
+  const on = q >= 0 && (table || L.table || 'LFO SHAPES') === 'LFO SHAPES' && !(L.posY | 0), to = on ? M.LFO_PLACE_SHAPES[q] : CUBE;
+  return ((L.shape | 0) === to ? [] : [O.set(P.concat('shape'), to)]).concat(on && v !== M.lfoPlacePos(q) ? [O.set(P.concat('pos'), M.lfoPlacePos(q))] : []); };
 const sets = () => D.tableSets(M.song);
 const setAt = (/** @type {unknown} */ name) => Math.max(0, sets().findIndex(s => s.name === (name || 'LFO SHAPES')));
 const dimsOfSet = (/** @type {TableSetView | undefined} */ s) => s ? (A.tableDims ? A.tableDims(s) : [s.frames.length, 1, 1]) : [1, 1, 1];
@@ -66,16 +75,18 @@ C.defs('mod', [
   { id: 'mod.init', args: {}, label: 'INIT MODULATION', short: 'INIT', icon: 'init', tip: 'Reset the LFOs, mod envelope and routes', gen: () => ({}),
     run: c => { const f = D.initPatch(), P = PP(c); return [O.set(P.concat('lfo'), M.patch({}).lfo), O.set(P.concat('mod'), f.mod), O.set(P.concat('menv'), f.menv)]; } },
   { id: 'lfo.shape', args: { k: 'int' }, label: 'LFO SHAPE', short: 'SHAPE', noIcon: 'a choice', requires: ['mod.lfo'], tip: (c, a) => (M.LFO_SHAPE_TIPS || [])[lfoOf(c, a).shape | 0] || 'LFO shape',
-    value: lfoV('shape', { choices: (c, a) => M.LFO_SHAPES.map((n, i) => ({ label: n, tip: (M.LFO_SHAPE_TIPS || [])[i] || n, art: D.lfoArt(i, lfoOf(c, a)) })) }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, M.LFO_SHAPES.length) }) },
+    value: lfoV('shape', { choices: (c, a) => M.LFO_SHAPES.map((n, i) => ({ label: n, tip: (M.LFO_SHAPE_TIPS || [])[i] || n, art: D.lfoArt(i, lfoOf(c, a)) })),
+      also: (c, a, v) => { const pl = M.lfoPlace(v | 0); return pl < 0 ? [] : ['table', 'pos', 'posY'].map((key, q) => O.set(PP(c).concat('lfo', a.k, key), [/** @type {any} */ ('LFO SHAPES'), M.lfoPlacePos(pl), 0][q])); } }), // (a closed form: the point at its place)
+    gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, M.LFO_SHAPES.length) }) },
   // CUBE (docs/CUBE.md): the set the LFO reads its shape from (kept by name), and where it stands along the set's X and Y
-  { id: 'lfo.table', args: { k: 'int' }, label: "THE LFO'S SET", short: 'SET', noIcon: 'a choice', when: isCube, needs: (c) => ['lfo.shape', { k: 0, value: CUBE }],
-    tip: 'The set of waves a CUBE LFO reads its shape from. SHAPE moves between its frames',
+  { id: 'lfo.table', args: { k: 'int' }, label: "THE LFO'S SET", short: 'SET', noIcon: 'a choice', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }],
+    tip: 'The cube the LFO stands in: LFO SHAPES, or any set of waves. Its point moves between their frames',
     value: lfoV('table', { choices: () => sets().map(s => ({ label: s.name, art: frameArt(s.frames[0]) })), show: setAt, unshow: (/** @type {number} */ i) => (sets()[i | 0] || { name: 'LFO SHAPES' }).name,
-      map: (/** @type {unknown} */ v) => typeof v === 'number' ? (sets()[v | 0] || { name: 'LFO SHAPES' }).name : String(v) }),
+      map: (/** @type {unknown} */ v) => typeof v === 'number' ? (sets()[v | 0] || { name: 'LFO SHAPES' }).name : String(v), also: (c, a, v) => toPlace(c, a, +(lfoOf(c, a).pos || 0), String(v)) }),
     gen: (c, r) => ({ k: 0, value: rnd(r, sets().length) }) },
-  { id: 'lfo.pos', args: { k: 'int' }, label: 'LFO SHAPE POSITION', short: 'SHAPE', noIcon: 'a slider', when: isCube, needs: (c) => ['lfo.shape', { k: 0, value: CUBE }], art: cubeArt,
-    tip: (c, a) => 'SHAPE moves between the frames of the set. A route to LFO ' + ((a.k | 0) + 1) + ' SHAPE moves it as the LFO runs',
-    value: lfoV('pos', { min: 0, max: 127, def: 0 }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
+  { id: 'lfo.pos', args: { k: 'int' }, label: 'LFO SHAPE POSITION', short: 'SHAPE', noIcon: 'a slider', when: placed, needs: (c) => ['lfo.shape', { k: 0, value: 0 }], art: cubeArt,
+    tip: (c, a) => 'Where LFO ' + ((a.k | 0) + 1) + ' stands in its cube: on a named shape, or between two, a blend. A route to LFO ' + ((a.k | 0) + 1) + ' SHAPE moves it as the LFO runs',
+    value: lfoV('pos', { min: 0, max: 127, def: 0, also: toPlace }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
   { id: 'lfo.posY', args: { k: 'int' }, label: 'LFO SHAPE Y', short: 'Y', noIcon: 'a slider', when: (c, a) => isCube(c, a) && hasY(c, a), art: cubeArt,
     needs: (c) => ['lfo.table', { k: 0, value: Math.max(0, sets().findIndex(s => dimsOfSet(s)[1] > 1)) }],
     tip: "Where the LFO stands along its set's second side, for a set that has one",

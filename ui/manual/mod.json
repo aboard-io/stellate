@@ -17,7 +17,7 @@
     {
       "name": "LFO 1 TO LFO 4",
       "where": "the four panels across the top",
-      "text": "Each LFO shows two cycles of its shape, and its title counts the routes that use it. SHAPE chooses the wave. SYNC is FREE, or a note length or bars at the tempo; when FREE, RATE sets the speed. DELAY fades it in after the note starts. DEPTH is how much the routes get. KEY restarts it on each note; UNI makes it swing from 0 to 1 instead of -1 to 1.",
+      "text": "Each LFO's face is its shape: a cube for most, a picture for S&H, SMOOTH RANDOM and GLIDE S&H, steps for DRAWN. Its title counts the routes that use it. SHAPE lists the shapes. SYNC is FREE, or a note length or bars at the tempo; when FREE, RATE sets the speed. DELAY fades it in after the note starts. DEPTH is how much the routes get. KEY restarts it on each note; UNI swings it from 0 to 1.",
       "cmds": ["lfo.shape", "lfo.sync", "lfo.rate", "lfo.delay", "lfo.depth", "lfo.retrig", "lfo.uni"]
     },
     {
@@ -27,10 +27,10 @@
       "cmds": ["lfo.step", "lfo.steps", "lfo.glide"]
     },
     {
-      "name": "CUBE",
-      "where": "an LFO panel whose SHAPE is CUBE",
-      "text": "CUBE reads the LFO's shape from a set of waves. SET chooses the set; LFO SHAPES holds nine plain ones, sine to expo rise. Under it the set as a cube: click or drag to where the LFO reads, SHAPE (and Y, on a set with a second side). A route to LFO 1 SHAPE moves it as the LFO runs, so one LFO can bend another.",
-      "cmds": ["lfo.table", "lfo.pos", "lfo.posY"]
+      "name": "THE LFO'S CUBE",
+      "where": "the top of each LFO panel, and REC and WANDER on the strip under the panels",
+      "text": "Every shape but the random ones and DRAWN is a place in the LFO SHAPES cube: sine, triangle, saws, square, pulse, steps, bounce, expo. Click one to go there; drag between two to blend them. The cycle at the point is drawn over the row. SET puts the LFO in another set of waves. WANDER, REC or RETRACE makes a path its shape walks while the song plays, a route to LFO 1 SHAPE.",
+      "cmds": ["lfo.table", "lfo.pos", "lfo.posY", "lfo.wander", "lfo.record"]
     },
     {
       "name": "MOD ENVELOPE",
@@ -71,6 +71,15 @@
         "Choose PITCH as its destination.",
         "Raise the amount a little: a few cents is enough.",
         "On LFO 1, set RATE, and DELAY so the vibrato comes in after the note starts."
+      ]
+    },
+    {
+      "title": "Blend two LFO shapes, and let the blend move",
+      "steps": [
+        "In an LFO panel, click SAW UP in the row of shapes under the cycle. The point goes there.",
+        "Drag the point toward SQUARE. Between two shapes the LFO is a blend of them: the cycle over the row shows it.",
+        "Press WANDER on the strip under the panels. The shape now wanders along the row as the song plays.",
+        "Or press REC and drag the point: the gesture is the path, and it loops."
       ]
     },
     {

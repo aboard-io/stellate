@@ -688,8 +688,11 @@ function rhythmCube() {
     C.exec('rhythm.make', Object.assign({ x: want[0], y: want[1], z: want[2] }, pad), mg ? { merge: mg } : {}); RS.key = keyOf(app.rhythmRow(C.ctx())); RS.at = want.slice(); };
   const pb = (/** @type {number} */ a) => ({ get: () => RS.at[a], set: (/** @type {number} */ v) => put(a)(v, undefined), min: 0, max: 127, cmd: 'rhythm.make', args: pad, put: put(a) });
   const places = app.rhythmItems(c).filter(it => 'cmd' in it && it.cmd === 'rhythm.make').map(it => { const a = /** @type {any} */ (it).args; return { name: /** @type {any} */ (it).label, at: [a.x, a.y | 0, a.z | 0] }; });
+  // (its path, HI-RES's: the row bar by bar, made by REC and a drag or WANDER, a density sweep; playing, the bar now)
+  const rp = app.rhythmPath(c), ps = rp && V.playing() ? app.playStep(U.track) : null, lv = rp && ps != null ? rp.places[Math.floor(ps / rp.bar) % rp.bars] : null;
   return { dims: [5, 3, 4], wrap: [false, false, true], axes: ['DENSITY', 'SYNCOPATION', 'TURN'], col: G.TRACK[U.track % 8], views: ['slices'], point: [pb(0), pb(1), pb(2)],
     marks: places.map(q => ({ name: q.name, at: q.at })), title: rw.hits.length + ' IN ' + rw.n,
+    paths: rp ? [{ places: rp.places, loop: 0, name: 'BAR BY BAR', live: lv ? [lv.x, lv.y, lv.z] : null }] : [], record: { cmd: 'rhythm.path', args: pad }, wander: { cmd: 'rhythm.path', args: Object.assign({ sweep: true }, pad) },
     read: (px, py, pz) => { const b = app.rhythmBar(c, [px, py, pz]), set = new Set(b.hits), n = Math.max(1, b.n);
       return { label: b.hits.length + ' IN ' + n, wave: q => set.has(Math.min(n - 1, Math.floor(q * n))) && (q * n) % 1 < 0.55 ? 0.9 : -0.9 }; } };
 }

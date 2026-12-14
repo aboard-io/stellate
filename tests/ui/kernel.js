@@ -2148,37 +2148,53 @@ module.exports = (H, assert) => {
     K.lint.clear(); K.overlaps.clear(); H.frames(1); assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()]], [[], []], 'the lints hold');
     M.song.paths = JSON.parse(keep); window.S88Doc.sync(); H.frames(1);
   };
-  T['mod: a CUBE LFO reads its shape from a set: the set and SHAPE appear, SHAPE dragged is one undo step, a route can move it'] = async () => {
+  T['mod: every LFO but a generator is a point in its cube: the shapes are its places (a click goes there exactly, a drag between blends, one undo step), SET another cube, a route moves it'] = async () => {
     const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); H.page('mod');
-    const lfoNow = () => M.song.tracks[t].patch.lfo[0], before = JSON.stringify(lfoNow());
-    assert(!H.hit('md.l0.table') && !H.hit('md.l0.cube.c0') && !C.can('lfo.pos', { k: 0 }), 'no set and no cube on an LFO of another shape');
-    C.exec('lfo.shape', { k: 0, value: M.LFO_SHAPES.indexOf('CUBE') }); H.frames(1);
-    assert.strictEqual(lfoNow().shape, 13, 'CUBE is picked');
-    const nf = V.cubeOfSet.dims('LFO SHAPES')[0];
-    assert(H.hit('md.l0.table') && H.hit('md.l0.cube.c0') && H.hit('md.l0.cube.c' + (nf - 1)) && !C.can('lfo.posY', { k: 0 }), 'its set and its cube (K.cube, FRAMES: a frame a place) are drawn; LFO SHAPES has no second side, so no Y');
-    assert(!H.hit('md.l1.cube.c0'), 'only on the LFO that is CUBE');
-    const sy = H.hit('md.l0.sync'), last = H.hit('md.l0.retrig'), add = H.hit('md.addroute');
-    assert(sy.y > H.hit('md.l0.cube.c0').y && last.y + last.h <= add.y, 'the rows below move down and the panel grows to hold them: ' + JSON.stringify([last.y + last.h, add.y]));
-    assert(H.hit('md.lfo0.g'), 'the picture is drawn');
-    // the picture is the set's, at SHAPE: frame 0 a sine, the last EXPO RISE
-    const pic = () => JSON.stringify(M.lfoPicture(lfoNow(), 1, 16).map(v => Math.round(v * 100)));
-    const p0 = pic(); assert.strictEqual(Math.round(M.lfoPicture(lfoNow(), 1, 16)[4] * 100), 100, 'at 0 the set\'s first frame, a sine: ' + p0);
-    H.clickId('md.l0.cube.c' + (nf - 1)); H.frames(1);
-    assert(lfoNow().pos > 64, 'its last frame clicked in the cube moves lfo.pos: ' + lfoNow().pos); assert.notStrictEqual(pic(), p0, 'and the picture');
-    V.undo(); assert.strictEqual(lfoNow().pos, 0, 'one undo step takes the drag back'); assert.strictEqual(lfoNow().shape, 13, 'and only the drag');
+    const lfoNow = () => M.song.tracks[t].patch.lfo[0], before = JSON.stringify(lfoNow()), steps = () => window.S88Doc.history.length;
+    C.exec('lfo.shape', { k: 0, value: 0 }); H.frames(1);
+    // a closed form is its place in LFO SHAPES: the cube is its face, the shapes its places, each a frame drawn in the row
+    const nf = V.cubeOfSet.dims('LFO SHAPES')[0]; assert.strictEqual(nf, M.LFO_PLACE_SHAPES.length, 'LFO SHAPES has a frame for every closed-form shape');
+    assert(C.can('lfo.pos', { k: 0 }) && H.hit('md.l0.table') && H.hit('md.l0.cube.xy') && H.hit('md.l0.cube.xy.f0') && H.hit('md.l0.cube.xy.f' + (nf - 1)) && !C.can('lfo.posY', { k: 0 }), 'SINE: its set and its cube, a handle a shape; LFO SHAPES has no second side, so no Y');
+    assert(!H.hit('md.lfo0.g'), 'no picture beside the cube: the cube is the picture');
+    const pointAt = () => C.bind('lfo.pos', { k: 0 }).get(); assert.strictEqual(pointAt(), 0, 'SINE stands at the first place');
+    for (const [shape, i] of M.LFO_PLACE_SHAPES.map((sh, q) => [sh, q])) { const ps = Array.from({ length: 32 }, (_, q) => (q + 0.5) / 32); // (between the edges of a square or a step, where both are flat)
+      assert(ps.every(p => Math.abs(M.lfoShapeAt(shape, p, {}) - M.cubeAt('LFO SHAPES', M.lfoPlacePos(i), 0, p)) < 0.03), M.LFO_SHAPES[shape] + ' is the frame at its place: nothing is lost'); }
+    // a click on a shape goes there, exactly: that shape, one undo step
+    let h = steps(); H.clickId('md.l0.cube.xy.f2'); H.frames(1);
+    assert.deepStrictEqual([lfoNow().shape, lfoNow().pos], [2, M.lfoPlacePos(2)], 'SAW UP clicked: SAW UP itself'); assert.strictEqual(steps(), h + 1, 'one undo step');
+    assert.strictEqual(pointAt(), M.lfoPlacePos(2), 'the point there');
+    // a drag between two blends them: CUBE, between, one undo step
+    const a = H.hit('md.l0.cube.xy.f4'), b = H.hit('md.l0.cube.xy.f5'); h = steps();
+    H.drag(a.x + a.w / 2, a.y + 6, a.x + a.w / 2 + (b.x - a.x) * 0.5, a.y + 6, 6);
+    assert.strictEqual(lfoNow().shape, 13, 'between two shapes: a blend (CUBE)'); assert(lfoNow().pos > M.lfoPlacePos(4) + 1 && lfoNow().pos < M.lfoPlacePos(5) - 1, 'between SQUARE and PULSE: ' + lfoNow().pos);
+    assert.strictEqual(steps(), h + 1, 'a drag: one undo step');
+    V.undo(); assert.deepStrictEqual([lfoNow().shape, lfoNow().pos], [2, M.lfoPlacePos(2)], 'undo: SAW UP again');
+    // the SHAPE pick goes to a place too; a generator is no place: its picture, no cube
+    C.exec('lfo.shape', { k: 0, value: 9 }); H.frames(1); assert.strictEqual(lfoNow().pos, M.lfoPlacePos(M.lfoPlace(9)), 'BOUNCE picked: the point at its place');
+    C.exec('lfo.shape', { k: 0, value: 6 }); H.frames(1); assert(!C.can('lfo.pos', { k: 0 }) && !H.hit('md.l0.cube.xy') && !H.hit('md.l0.table') && H.hit('md.lfo0.g'), 'S&H: a generator, its picture and no cube');
+    C.exec('lfo.shape', { k: 0, value: 0 }); H.frames(1);
     // the set, by name; a set with a second side adds Y
     const sets = D.tableSets(M.song), d = C.describe('lfo.table', { k: 0 });
     assert(d.kind === 'choice' && d.text === 'LFO SHAPES' && d.opts.length === sets.length, 'the set is a choice among the sets: ' + d.text);
     assert(C.bind('lfo.table', { k: 0 }).opts.every(o => typeof o.art === 'function'), 'each with its first frame');
     const yi = sets.findIndex(s => window.S88App.tableDims(s)[1] > 1);
-    if (yi >= 0) { C.act('lfo.table', { k: 0 }, yi); H.frames(1); assert.strictEqual(lfoNow().table, sets[yi].name, 'kept by name'); assert(C.can('lfo.posY', { k: 0 }), 'a set with a second side: Y'); V.undo(); H.frames(1); }
+    if (yi >= 0) { C.act('lfo.table', { k: 0 }, yi); H.frames(1); assert.strictEqual(lfoNow().table, sets[yi].name, 'kept by name'); assert.strictEqual(lfoNow().shape, 13, 'another cube: CUBE'); assert(C.can('lfo.posY', { k: 0 }), 'a set with a second side: Y'); V.undo(); H.frames(1); }
     assert.strictEqual(lfoNow().table, 'LFO SHAPES');
-    // SHAPE is a destination: the bar says so, and the route menu's LFOS group offers it
-    assert.deepStrictEqual(C.bind('lfo.pos', { k: 0 }).dest, { id: 'LFO 1 SHAPE', t }, 'the bar can be modulated and automated');
+    // SHAPE is a destination: the point can be modulated and automated, the route menu's LFOS group offers it
+    assert.deepStrictEqual(C.bind('lfo.pos', { k: 0 }).dest, { id: 'LFO 1 SHAPE', t }, 'the point can be modulated and automated');
     const g = M.MOD_GROUPS.find(x => x.id === 'LFOS'); assert([1, 2, 3, 4].every(n => g.dsts.includes('LFO ' + n + ' SHAPE')), 'LFO 1 to 4 SHAPE are in the LFOS group');
+    // WANDER and REC (the strip's): a library path its SHAPE walks, routed PATH n X to LFO 1 SHAPE, one undo step each
+    const lib0 = (M.song.paths || []).length; h = steps(); H.clickId('md.k.wander'); H.frames(1);
+    const n = window.S88App.lfoPath(0); assert(n >= 0 && (M.song.paths || []).length === lib0 + 1 && steps() === h + 1, 'WANDER: a path in the library, laid on the sound, in one undo step');
+    assert(M.song.tracks[t].patch.mod.some(m => m.src === M.PATH_SRC(n, 0) && m.dst === 'LFO 1 SHAPE' && m.amt === 100), 'PATH ' + (n + 1) + ' X moves LFO 1 SHAPE');
+    assert(K.hits.some(q => /^md\.l0\.cube\.xy/.test(q.id)) && K.cube.state('md.l0.cube').m, 'the cube draws its path');
+    V.undo(); assert.strictEqual(window.S88App.lfoPath(0), -1, 'undo: no path');
+    C.exec('lfo.record', { k: 0, places: [{ x: 20, y: 0, z: 0, t: 0 }, { x: 90, y: 0, z: 0, t: 600 }, { x: 50, y: 0, z: 0, t: 1200 }] });
+    assert.strictEqual(lfoNow().pos, 20, 'REC: its SHAPE set where the gesture is lowest'); assert.strictEqual(lfoNow().shape, 13, 'between shapes: CUBE');
+    const pp = M.song.tracks[t].patch.paths[window.S88App.lfoPath(0)]; assert.deepStrictEqual(pp.places.map(q => q.x), [0, 70, 30], 'the path the rise over it');
+    K.lint.clear(); K.overlaps.clear(); H.frames(1); assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()]], [[], []], 'the lints hold');
     while (JSON.stringify(lfoNow()) !== before && V.undo()) {}
     assert.strictEqual(JSON.stringify(lfoNow()), before, 'undo takes it all back'); H.frames(1);
-    assert(!H.hit('md.l0.table'), 'and the rows go');
   };
   T['mix: every strip value a bar, the EQ too; a move with RECORD on is a lane in the playing pattern, seen on NOTES'] = async () => {
     U.perform.hold = 0; const t = M.song.tracks.findIndex(x => x.mode === 0); V.selectTrack(t); H.page('mix');

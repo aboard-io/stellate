@@ -967,13 +967,13 @@ interface CubeState { at: number[]; trail: { at: number[], t: number }[]; key: s
   /** editing a path: a click's place (WIRE's empty space, a mark), waiting out a double-click (which squares the cube on, or takes a place off) */
   pend?: { p: number[], t: number, mg: string, at: number, view: CubeViewName } | null;
   /** of several points, the chosen; drawn as a flat set's sheet (WIRE), and how many of its frames stood on it */
-  psel?: number; flat?: boolean; ridges?: number;
+  psel?: number; flat?: boolean; ridges?: number; fan?: string | null; fanAt?: number[]; fanOff?: number[];
   /** where it was drawn (its box), the step of the ladder, and what the frame drew (docs/HIG.md 13, "Pixel rules") */
   box?: Rect; step?: CubeStep; m?: CubeMetrics }
 /** the size ladder's step a cube drew at (docs/HIG.md 13): glyph, the point on one face, two pads, the full view */
 type CubeStep = 'glyph' | 'face' | 'two' | 'full';
 /** what a cube's frame drew, in px (0: none drawn): read back by the tests of the pixel rules */
-interface CubeMetrics { step: CubeStep; point: number; near: number; far: number; pathSel: number; path: number; read: number; place: number; grab: number; ticks: number; corners: number; lattice: number; names: number }
+interface CubeMetrics { step: CubeStep; point: number; near: number; far: number; pathSel: number; path: number; read: number; place: number; grab: number; ticks: number; corners: number; lattice: number; names: number; fanned?: number }
 interface CubeKit {
   (id: string, x: number, y: number, w: number, h: number, o: CubeDesc): void;
   VIEWS: CubeViewName[];

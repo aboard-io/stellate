@@ -251,6 +251,15 @@ C.defs('global', [
       while (path.length < 4) { const ok = H.MOVES.filter(mv => mv !== last && !(last === 'UP' && mv === 'DOWN') && !(last === 'DOWN' && mv === 'UP')), mv = ok[Math.floor(r() * ok.length)];
         const to = H.move(path[path.length - 1], mv); if (path.some(e => e.at.join() === to.at.join())) { last = mv; continue; } path.push(Object.assign(to, { beats: 4 })); last = mv; }
       U.chords.sel = 0; return sync(c.s, [O.set(CP(a.p), H.chordsOf(path, c.s))]); } },
+  { id: 'prog.record', args: { p: 'int', places: 'list' }, writes: ['progs', 'prog'], label: 'A SEQUENCE FROM A GESTURE', short: 'RETRACE', icon: 'rec', when: (c, a) => !!PS(c.s)[a.p] && Array.isArray(a.places) && a.places.length >= 2,
+    whyNot: (c, a) => PS(c.s)[a.p] ? 'Move the point first: the triads it passed are the chords' : 'No such sequence',
+    tip: 'The triads the point passed, in order, the sequence: each held as long as the point stayed there, in beats',
+    gen: (c, r) => ({ p: rnd(r, PS(c.s).length), places: Array.from({ length: 2 + rnd(r, 5) }, (_, i) => ({ x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: i * 500 })) }),
+    run: (c, a) => { const beatMs = 60000 / Math.max(20, c.s.bpm || 120), pl = /** @type {{ x: number, y: number, z: number, t: number }[]} */ (a.places);
+      /** @type {{ at: number[], t: number }[]} */ const runs = [];
+      for (const q of pl) { const at = H.pointPlace([+q.x || 0, +q.y || 0, +q.z || 0]), last = runs[runs.length - 1]; if (!last || last.at.join() !== at.join()) runs.push({ at, t: +q.t || 0 }); }
+      /** @type {HarmonyPlace[]} */ const path = runs.slice(0, 64).map((e, i, l) => ({ at: e.at, beats: i < l.length - 1 ? clamp(Math.round((l[i + 1].t - e.t) / beatMs), 1, 16) : 4 }));
+      U.chords.sel = 0; return sync(c.s, [O.set(CP(a.p), H.chordsOf(path, c.s))]); } },
   { id: 'prog.keep', args: { p: 'int' }, label: 'KEEP AS A PATH', short: 'KEEP', icon: 'save', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length > 0 && (c.s.paths || []).length < M.LIB_PATHS,
     whyNot: (c, a) => !PS(c.s)[a.p] || !PS(c.s)[a.p].chords.length ? 'A sequence with chords' : 'The library holds ' + M.LIB_PATHS + ' paths',
     tip: 'The sequence as a path in the library, to lay on any cube: each chord a place, its beats the time',

@@ -151,7 +151,7 @@ function theStage(x, y, w, h) {
   K.owner(null); // (the song's stage: grey; each point its track's colour)
   K.cube('mx.stage', x, y, w, ch, { dims: [3, 5, 3], axes: ['LEFT-RIGHT', 'NEAR-FAR', 'DRY-WET'], title: (s.tracks[t0] || {}).name, view: 'wire', views: ['wire', 'slices', 'ribbon'],
     points, chosen: t0, choose: j => { if (j !== U.track) V.selectTrack(j); },
-    paths: mv ? [{ places: mv.places, loop: 0, col: pc, name: 'ITS AUTOMATION', live: points[t0] && points[t0].live }] : [], record: { cmd: 'mix.path' }, audition: { cmd: 'sound.audition' } });
+    paths: mv ? [{ places: mv.places, loop: 0, col: pc, name: 'ITS AUTOMATION', live: points[t0] && points[t0].live }] : [], record: { cmd: 'mix.path' }, wander: { cmd: 'mix.wander' }, audition: { cmd: 'sound.audition' } });
   // the faders: a column a track, LEVEL, PAN and SEND A, in its colour
   const cw = Math.min(STRIP_MAX, Math.floor(w / Math.max(1, n))), fy = y + ch + 6;
   s.tracks.forEach((tr, t) => { const fx = x + t * cw, fw = cw - 4; K.owner(G.TRACK[t % 8]);

@@ -331,7 +331,7 @@ interface UiState {
   tapeSel: [number, number] | null;
   /** the pop-over open, by id */
   pop: string | null;
-  chords: { p: number; sel: number; circle?: boolean; lattice?: boolean; fifth?: number };
+  chords: { p: number; sel: number; circle?: boolean; lattice?: boolean; fifth?: number; walk?: { p: number, at: number[] } | null };
   /** DRIVER: the table in focus, each table's row and scroll, LO-RES's table, the note AUDITION holds */
   drv: { tab: number; row: number[]; scroll: number[]; lo: number; held: { t: number; n: number } | null };
   chip: { mac: number; wave: number; lo: number }; // CHIP (section 63)

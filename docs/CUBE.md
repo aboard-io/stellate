@@ -117,8 +117,8 @@ passed its null tests on the factory songs.
 
 Not built: VECTOR on the lattice; chip waves through the cube; the chip and driver table engines as one; NOISE as its
 own type in the engine (it is an OSC on a noise wave); the library waves and OSC ADDITIVE still play in kept sounds
-but are in no menu; the closed-form LFO shapes are still there beside CUBE; a song's own set as an LFO's set draws as
-the first ROM set; the native build and ctest were not run (wasm only).
+but are in no menu; a song's own set as an LFO's set draws as the first ROM set (the closed-form LFO shapes are
+now places of LFO SHAPES: see "the LFO cube", below); the native build and ctest were not run (wasm only).
 
 ## Meta cubes
 
@@ -1255,16 +1255,12 @@ PALETTE and LO-RES), and the kit took the changes they asked for, each page's wo
 - MOD's LFO as a looping path, its envelope as a one-shot path and MSEG as a drawn path, one family in `K.paths`.
 - VOICE's vowel cube: no point to set (REGISTER is the note sung) and no phrase path.
 - CHIP's other macros as one-axis paths over ticks.
-- FORM's own strip has no WANDER or REC (PERFORM's map takes the take). MIX's STAGE has no WANDER. CHORDS has WANDER
-  but no REC, and no point of its own. MOD's LFO cube has no REC or WANDER, and its point stands still while playing.
-- The filter's point is the bound CUT, RES and ENV: it stands still while the song plays; the path walked moves its own
-  small ring beside it.
+- (Done since: FORM's WANDER and REC, MIX STAGE's WANDER, CHORDS' REC and point, the LFO cube's REC, WANDER and live
+  point, the filter's live point, LO-RES NOTES' rhythm REC and WANDER: see "the LFO cube, and the path gaps", below.)
 - LO-RES draws its cubes as SLICES or FRAMES (LO.cube), no WIRE; its CUBE card's view is the waterfall, no point.
-  LO-RES NOTES' rhythm has no REC or WANDER.
 - FORM's WIRE: the path's lines cross the scene names; on the RIBBON a section too short for its name has none. On stop
   the point goes back (eased) to the chosen section, and play starts from section 1.
-- Small spaces are crowded: MOD's LFO panel (about 130 by 70) as a flat set in WIRE, and the filter in the voice
-  panel, whose time names a line can cross and whose places can overlap one another (never the point).
+- Small spaces are crowded: the filter in the voice panel, whose time names a line can cross and whose places can overlap one another (never the point).
 - LO-RES CHORDS edits its path only by WALK: by touch the FRAMES place handles (26 px) cross the triads' names.
 - PAINT's GRADIENT tool fills over its RANGE from the drawing colour, not to the background: not yet the run edited.
 - One-axis paths in FRAMES (their places still stand at raw x, y, z there).
@@ -1295,3 +1291,41 @@ click outside closes it. `cube.wide`, `filter.wide`, `A.cubeWideOp`, `A.filterWi
 
 Left: on LO-RES MIX's STAGE a typed place for a track not yet placed is two undo steps (PLACE's own render, then the
 place), as a drag of it already was. GENRE's and DJ's cubes set values the song's history does not keep.
+
+## What is built: the LFO cube, and the path gaps (2026-12-14)
+
+**Every LFO a point in its cube.** The nine closed-form shapes are the nine frames of LFO SHAPES, in order
+(`M.LFO_PLACE_SHAPES` = SINE, TRIANGLE, SAW UP, SAW DOWN, SQUARE, PULSE, STEPS, BOUNCE, EXPO RISE; place i at
+X = i × 127 / 8, `M.lfoPlacePos`; Model.h `lfoPlace`), so no frame was added. A closed-form LFO is that shape exactly
+(the engine still runs its closed form, sample for sample) and stands at its place (`M.lfo` sets `table`, `pos` and
+`posY` from the shape); a SHAPE route bends it along the set from there, as it would a CUBE LFO standing on that
+place (Synth.cpp `lfoValue`: a bent place reads the set; Model.cpp resolves LFO SHAPES for every place). Between two
+places, or in another set (SET, `lfo.table`), it is CUBE. A point set within half a step of a place of LFO SHAPES is
+that place's shape again (mod.js `toPlace`). The generators (S&H, SMOOTH RANDOM, GLIDE S&H, DRAWN) are no place: they
+keep their picture. Tested in tests/cube.test.mjs (SINE bent equals CUBE on the SINE place; SAW UP is its frame).
+
+**Its face.** MOD draws every placed LFO as its cube (`V.lfoCube`, SLICES as one row: each shape's picture over the line
+the point rides, the cycle at the point a band over it; K.cube `row`): a click on a picture is that shape, one undo
+step; a drag between two blends them. The SHAPE menu stays (it holds the generators), SET under it when placed. The
+strip `md.k` speaks for them with REC, RETRACE and WANDER: `lfo.record {k, places}` and `lfo.wander {k}` (path.js) put
+a sound path in a slot routed PATH n X → LFO n SHAPE at 100, the LFO's own place the gesture's lowest (the filter's
+rule), drawn along X with its moving point. While it plays the amber ring is the engine's place (Status `lfoPos`,
+Studio.cpp, `M.lfoPos`). EXPAND's rows: SHAPE, SET, SYNC, RATE, DEPTH. SOUND's LFO chips show the same cube as a
+glyph. LO-RES MOD: `LO.cube`, its nine shapes three by three a finger each (`o.cols`). The CUBES studio has a step,
+"Bend an LFO" (`lfo_bent(n)`, the keys' LFO 1 routed to their cutoff by the room).
+
+**The path gaps.**
+- CHORDS: the harmony cube has a point of its own, a finger on the lattice (`U.chords.walk`, not the song's); REC and a
+  drag of it (in FRAMES, frame to frame: the kit's frames take the point's drag while REC is armed) make the walk the
+  sequence, `prog.record` (each triad held as many beats as the point stayed, 1 to 16).
+- FORM: WANDER (`form.wander`: eight sections walked over the map, each a scene near the last) and REC, PERFORM's
+  take: while it records a click on a scene goes there and is the take's next place.
+- MIX STAGE: WANDER (`mix.wander`, a drift about where the track stands, home again, as `mix.path`'s lanes). Points
+  that stand on one another fan out under the pointer (the kit's, any cube of several points; `K.cube.state(id).m.fanned`).
+- LO-RES NOTES: the rhythm cube's REC and WANDER (`rhythm.path`) and its path bar by bar.
+- The filter's live point: the engine's Status `filtPos` (CUT and RES with their routes and lanes, ENV, from the newest
+  voice; Synth.cpp `filtAt`), drawn as the amber ring when it is a step or more from the point.
+
+**Not built.** An LFO's DRAWN steps as a path; a generator as a corner of a meta cube; the fan-out needs a hover, so
+LO-RES (touch) has none (its MIX stage shows one track's point, so nothing there overlaps). The test `arrange: FORM ... a click on a scene adds a section` fails, at the commit before this work too
+(a click on a free scene's mark adds another scene's section): not looked into.

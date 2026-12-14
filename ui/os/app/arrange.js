@@ -324,6 +324,14 @@ C.defs('arrange', [
     run: (c, a) => { if (TAKE.on) TAKE.list.push({ i: a.i, bar: A.playing() ? Math.ceil(M.heardSteps() / 16) : null }); A.transport({ type: 'LAUNCH_SCENE', i: a.i }); Host.say('Scene ' + c.s.scenes[a.i].name); } },
   { id: 'form.take', args: {}, writes: ['sections'], label: 'TAKE', short: 'TAKE', icon: 'rec', on: () => TAKE.on, tip: () => TAKE.on ? 'Stop: the scenes gone to, in order, become the song\'s sections' : 'Record a take: the scenes you go to on the map, in order, become the song\'s form',
     gen: () => ({}), run: c => { if (!TAKE.on) { TAKE.on = true; TAKE.list = []; return; } TAKE.on = false; return A.formTake(c.s, TAKE.list); } },
+  { id: 'form.wander', args: { seed: 'int?' }, writes: ['sections'], label: 'WANDER', short: 'WANDER', icon: 'random', when: c => c.s.scenes.length > 1, whyNot: () => 'Two scenes or more: a walk goes between them',
+    tip: 'A new form walked over the map: eight sections from the first, each a scene near the last, none twice running. Again: another walk',
+    gen: (c, r) => ({ seed: rnd(r, 9999) }),
+    run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++formWanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
+      const at = A.formOf(c.s).at, first = Math.max(0, E.sceneIndex(c.s, (c.s.sections[0] || {}).scene)), go = [first];
+      while (go.length < 8) { const from = at[go[go.length - 1]], near = at.map((q, i) => ({ i, d: Math.hypot(q[0] - from[0], q[1] - from[1], q[2] - from[2]) })).filter(q => q.i !== go[go.length - 1]).sort((p, q) => p.d - q.d);
+        go.push(near[Math.min(near.length - 1, Math.floor(r() * Math.min(3, near.length)))].i); }
+      U.arrange.at = 0; return A.formTake(c.s, go.map(i => ({ i, bar: null }))); } },
   { id: 'arrange.zoom', args: { d: 'int' }, whyNot: (c, a) => a.d > 0 ? 'Zoomed in all the way' : 'Zoomed out all the way', label: 'ZOOM', noIcon: 'its label is the zoom', short: (c, a) => a.d < 0 ? '−' : '+', tip: (c, a) => a.d < 0 ? 'Zoom out: more of the song' : 'Zoom in: wider bars', when: (c, a) => U.arrange.zoom + a.d >= 0 && U.arrange.zoom + a.d < BW.length,
     gen: (c, r) => ({ d: r() < 0.5 ? -1 : 1 }), run: (c, a) => { U.arrange.zoom = clamp(U.arrange.zoom + a.d, 0, BW.length - 1); scrollTo(U.arrange.scroll); } },
   { id: 'arrange.follow', args: {}, label: 'FOLLOW', icon: 'right', on: () => !!U.arrange.follow, tip: 'Follow the playhead', gen: () => ({}), run: () => { U.arrange.follow = U.arrange.follow ? 0 : 1; } },
@@ -478,6 +486,7 @@ A.formOf = s => {
 // the take (PERFORM's map): the scenes gone to and the bar each began, while TAKE records
 /** @type {{ on: boolean, list: { i: number, bar: number | null }[] }} */
 const TAKE = { on: false, list: [] };
+let formWanders = 0; // (form.wander with no seed: another walk each time)
 A.formTakeNow = () => TAKE;
 /** a take as the song's sections: each scene for the bars until the next one went (stopped: as long as it is elsewhere in the song, else four) @param {Song} s @param {{ i: number, bar: number | null }[]} list @returns {Op[]} */
 A.formTake = (s, list) => {

@@ -207,7 +207,7 @@ function form(r, p) {
   const s = M.song, b = LO.header(r, p), A = window.S88App, f = A.formOf(s), at = U.arrange.at = clamp(U.arrange.at | 0, 0, Math.max(0, s.sections.length - 1)), now = playingSection(), here = f.places[now >= 0 ? now : at];
   /** @type {CubeDesc} */
   const desc = { dims: [2, 2, 2], axes: ['PARTS PLAYING', 'NOTES A BAR', 'PITCH'], fmt: f.fmt, title: 'FORM', lattice: 'marks', marks: s.scenes.map((sc, i) => ({ name: sc.name, at: f.at[i] })),
-    paths: [{ places: f.places, loop: -1, rel: -1, name: 'THE FORM' }], live: here ? [here.x, here.y, here.z] : null };
+    paths: [{ places: f.places, loop: -1, rel: -1, name: 'THE FORM' }], live: here ? [here.x, here.y, here.z] : null, wander: { cmd: 'form.wander' } }; // (WANDER: HI-RES's, a new form walked over the map)
   const scs = s.scenes.map((sc, i) => B('section.scene', { k: s.sections.length ? at + 1 : 0, i, add: true }, sc.name, null, { col: sc.color && G.C[sc.color] ? sc.color : G.TRACK[i % 8], tip: 'A section of ' + sc.name + ' after section ' + (at + 1) }));
   const secs = s.sections.map((x, k) => B('section.select', { k }, (k + 1) + ' ' + sceneName(x.scene), null, { on: k === at, col: secCol(x.scene) }));
   /** @type {LoRows} */ const rows = [...LO.cube('lo.ar.fm', desc, { h: Math.min(84, b.h - 2 * LO.ROW - 3 * LO.GAP), places: [] }), { head: 'SCENES' }];
@@ -225,6 +225,6 @@ LO.add({ key: 'arrange', name: 'ARRANGE', icon: 'pSong', tab: 'arrange', hi: 'ar
   views: [{ key: 'song', name: 'SONG', covers: ['section.add', 'section.append', 'section.copy', 'section.ghost', 'section.unlink', 'section.remove', 'section.move', 'section.bars', 'section.select', 'section.launch', 'arrange.locate', 'section.transition', 'section.txLen'] },
     { key: 'section', name: 'SECTION', covers: ['section.*', 'cell.set', 'cell.pad', 'cell.editNotes', 'cell.copyNotes', 'cell.newNotes', 'scene.rename', 'scene.color', 'scene.delete', 'scene.prog', 'lo.alone'] },
     { key: 'scenes', name: 'SCENES', covers: ['scene.launch', 'scene.capture', 'scene.rename', 'scene.color', 'scene.delete', 'section.append'] },
-    { key: 'form', name: 'FORM', covers: ['section.scene', 'section.select', 'section.move', 'section.remove'] }],
+    { key: 'form', name: 'FORM', covers: ['section.scene', 'section.select', 'section.move', 'section.remove', 'form.wander', 'cube.focus'] }],
   draw(r, p) { const v = LO.viewOf('arrange'); if (v === 'section') section(r, p); else if (v === 'scenes') scenes(r, p); else if (v === 'form') form(r, p); else song(r, p); } });
 })();

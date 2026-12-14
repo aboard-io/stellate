@@ -439,7 +439,7 @@ LO.look = f => { const h0 = K.hits.length, p0 = K.panels.length; try { f(); } fi
 // (K.cube, bare: no small strip) at the left, SLICES unless the page says (each pad two axes under the finger, the third
 // the next pad's), and at its right the named places as big buttons (a tap goes there; a hold adds the place to the
 // path, o.mark), then REC (the next drag of the point is recorded: a path that loops), WANDER, EXPAND (the cube on the
-// whole screen, K.cube.overlay), and on the page that shows the cube every way (o.views) its view. o.h: the cube's height; o.places: [{name, at, cmd?, args?, tip?}], each button its name (a tap runs cmd, if it has one, else goes to at)
+// whole screen, K.cube.overlay), and on the page that shows the cube every way (o.views) its view. o.h: the cube's height; o.cols: the places' columns (else one or two); o.places: [{name, at, cmd?, args?, tip?}], each button its name (a tap runs cmd, if it has one, else goes to at)
 // (else the cube's marks, else the corners of its X-Y face where the point stands, each what is read there); o.after:
 // rows under it (LO.pathRow: the sound's paths)
 /** a place on axis a (0..127) as the point's bound value there @param {any} b @param {number} at */
@@ -471,7 +471,7 @@ function placeButton(id, x, y, w, h, desc, pl, mark, col, named) {
   K.region(x, y, w, h, { id, cursor: 'finger', cmd: own ? own.cmd : b0 ? b0.cmd : 'cube.view', args: own ? own.args : b0 ? b0.args : { id }, tip: pl.tip || pl.name + ': tap to go there' + (mark ? ', hold to add it to the path' : ''),
     click: (/** @type {number} */ mx, /** @type {number} */ my, /** @type {KitDrag | undefined} */ dd) => { if (dd && dd.moved) return; if (own) C.exec(own.cmd, own.args); else LO.cubeJump(desc, pl.at); } });
 }
-/** @param {string} id @param {CubeDesc} desc @param {{ edit?: boolean, h?: number, places?: LoCubePlace[], mark?: (at: number[]) => void, views?: boolean, after?: LoRow[] }} [o] @returns {LoRow[]} */
+/** @param {string} id @param {CubeDesc} desc @param {{ edit?: boolean, h?: number, cols?: number, places?: LoCubePlace[], mark?: (at: number[]) => void, views?: boolean, after?: LoRow[] }} [o] @returns {LoRow[]} */
 LO.cube = (id, desc, o = {}) => {
   const recKey = desc.recKey || id, col = /** @type {Colour} */ (desc.col || 'select');
   // (SLICES unless the page shows the cube every way, o.views: a HI-RES description's other views are HI-RES's)
@@ -483,16 +483,19 @@ LO.cube = (id, desc, o = {}) => {
     if (desc.expand !== false && !o.views) tools.push({ cmd: 'cube.focus', args: { id }, label: 'EXPAND', icon: 'full', tip: 'The cube on the whole screen, its values a finger\'s size' }); // (HI-RES's corner square)
     const all = K.cube.viewsOf(desc), now = K.cube.viewOf(id, desc, 999, 999);
     if (o.views && all.length > 1) { const next = all[(all.indexOf(now) + 1) % all.length]; tools.push({ cmd: 'cube.view', args: { id, v: next }, label: K.cube.NAMES[now], icon: 'cube16', tip: 'Seen as ' + K.cube.NAMES[now] + '. Tap for ' + K.cube.NAMES[next] }); }
-    const side = pls.length ? clamp(Math.round(w * 0.36), 84, 150) : tools.length ? 76 : 0, cw = side ? w - side - LO.GAP : w; // (no places: a narrow column of its tools)
+    // (too low for the tools a row under the places: a column of squares beside them, and the side wide enough that the
+    // places beside those are a finger's width still, as far as the cube keeps two pads of its height)
+    const low = pls.length > 0 && tools.length > 0 && h - LO.ROW - LO.GAP < LO.MIN, tc = low ? tools.length * (LO.MIN + LO.GAP) : 0;
+    const side0 = pls.length ? clamp(Math.round(w * 0.36), 84, 150) : tools.length ? 76 : 0;
+    const side = low ? Math.max(side0, Math.min(tc + Math.min(2, pls.length) * (LO.MIN + LO.GAP), w - 2 * h - 2 * LO.GAP)) : side0, cw = side ? w - side - LO.GAP : w; // (no places: a narrow column of its tools)
     // (a path is made by a gesture, a hold, WANDER: its places are not a finger's to drag one by one, unless o.edit;
     // by touch, the kit's handles are a finger's size and a wheel on an axis's name no target)
     K.cube(id, x, y, cw, h, Object.assign({}, desc, { bare: true, recKey, touch: LO.MIN }, o.edit ? {} : { edit: null, pathEdit: null }));
     if (!side) return;
     if (!pls.length) { tools.forEach((t, i) => LO.btn(id + '.t' + i, x + cw + LO.GAP, y + i * (LO.ROW + LO.GAP), side, LO.ROW, t)); return; } // (from the top, one under another)
     // (the tools a row under the places; too low for both, a column of squares beside them)
-    const low = tools.length > 0 && h - LO.ROW - LO.GAP < LO.MIN, tc = low ? tools.length * (LO.MIN + LO.GAP) : 0;
     if (low) tools.forEach((t, i) => LO.btn(id + '.t' + i, x + w - (tools.length - i) * (LO.MIN + LO.GAP) + LO.GAP, y, LO.MIN, h, Object.assign({}, t, { label: '' })));
-    const sx = x + cw + LO.GAP, th = tools.length && !low ? LO.ROW : 0, ph = h - (th ? th + LO.GAP : 0), pc = pls.length > 2 || side - tc >= 120 ? 2 : 1;
+    const sx = x + cw + LO.GAP, th = tools.length && !low ? LO.ROW : 0, ph = h - (th ? th + LO.GAP : 0), pc = Math.max(1, Math.min(o.cols || (pls.length > 2 || side - tc >= 120 ? 2 : 1), Math.floor((side - tc + LO.GAP) / (LO.MIN + LO.GAP))));
     const rows = Math.max(1, Math.min(Math.ceil(pls.length / pc), Math.floor((ph + LO.GAP) / (LO.MIN + LO.GAP)))), cellH = Math.floor((ph - (rows - 1) * LO.GAP) / rows), cs = K.cols(sx, side - tc, Array(pc).fill('1fr'), LO.GAP);
     pls.slice(0, rows * pc).forEach((pl, i) => placeButton(id + '.at' + i, cs[i % pc][0], y + Math.floor(i / pc) * (cellH + LO.GAP), cs[i % pc][1], cellH, desc, pl, o.mark, col, !!o.places));
     if (th) { const ts = K.cols(sx, side, tools.map(() => '1fr'), LO.GAP); tools.forEach((t, i) => { const lbl = String(t.label || ''), tw = G.tw(lbl, 'small'), bw = ts[i][1]; // (its words and picture; else its words; else its picture alone, the tip saying)

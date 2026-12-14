@@ -161,6 +161,14 @@ struct Status {
     float tablePos[numTracks][3] = {};
     float cubePos[numTracks][4][3] = {}; // (docs/CUBE.md) each operator's place in its cube, 0..127 an axis, as its newest voice reads it
     bool cubeOn[numTracks][4] = {};     //   (set for a TABLE operator a voice is playing)
+    // (docs/CUBE.md, the LFO cube) each LFO's place in its set on the newest voice, X and Y 0..127, its SHAPE routes
+    // added: a CUBE LFO's, or a closed-form shape's in LFO SHAPES; lfoOn false for a generator (S&H, DRAWN ...)
+    float lfoPos[numTracks][4][2] = {};
+    // (the filter cube) where the newest voice's filter is: CUT and RES with their routes and lanes, ENV, in the patch's
+    // units; filtOn false with no voice or no filter
+    float filtPos[numTracks][3] = {};
+    bool filtOn[numTracks] = {};
+    bool lfoOn[numTracks][4] = {};
     // (docs/CUBE.md part two) each of a track's paths on its newest voice: x, y, z (0..127), the place it left, the place
     // it heads for, how far along (0..1); pathOn: the sound has that path and a voice has played it
     float pathPos[numTracks][numPaths][6] = {};

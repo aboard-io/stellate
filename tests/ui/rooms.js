@@ -377,7 +377,7 @@ module.exports = (H, assert) => {
     const kinds = M.song.sections.map(x => String((M.song.scenes.find(sc => sc.id === x.scene) || { name: '' }).name).replace(/\s*\d*\/\d+$/, ''));
     assert.deepStrictEqual(kinds.filter((k, i) => k !== kinds[i - 1]), ['INTRO', 'VERSE', 'CHORUS', 'VERSE', 'CHORUS', 'BRIDGE', 'CHORUS', 'OUTRO'], 'the song, in your order');
   });
-  T['rooms: CUBES teaches the cube a step at a time, each in its view: the point, a path, wrap, step, the chord walk, the density swept, the chip'] = () => inRoom('cubes', async () => {
+  T['rooms: CUBES teaches the cube a step at a time, each in its view: the point, a path, wrap, step, an LFO bent, the chord walk, the density swept, the chip'] = () => inRoom('cubes', async () => {
     const K = window.S88K, q = () => A.roomCube();
     const lints = (/** @type {string} */ what) => { K.lint.clear(); K.cmdless.clear(); K.tipless.clear(); H.frames(1); K.overlaps.clear(); K.bounds.clear(); H.frames(1);
       assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what); };
@@ -400,23 +400,30 @@ module.exports = (H, assert) => {
     await go(2); assert(H.hit('room.s.wrapX') && !H.hit('room.s.view.torus'), 'WRAP X; no torus yet');
     H.clickId('room.s.wrapX'); assert(done(), 'X a circle'); H.frames(1); assert(H.hit('room.s.view.torus'), 'wrapped: TORUS among the views'); lints('CUBES, wrapped');
     await go(3); H.clickId('room.s.rule1'); assert(done(), 'read a frame at a time');
+    // an LFO bent: the keys' LFO 1 a point in its cube of shapes, routed to their filter by the room
+    await go(4); assert.strictEqual(q().kind, 'lfo'); assert.strictEqual(U.track, 2, 'the keys');
+    const kl = () => M.song.tracks[2].patch.lfo[0];
+    assert(C.can('lfo.pos', { k: 0 }) && M.song.tracks[2].patch.mod.some(m => m.src === 2 && m.dst === 'CUTOFF' && m.amt), 'LFO 1 is a place, and moves the keys\' cutoff');
+    assert(H.hit('rm.lfo.xy') && H.hit('rm.lfo.xy.f0') && H.hit('room.s.lfoWander') && H.hit('room.s.view.slices'), 'its cube, its shapes, WANDER, the views as tabs'); lints('CUBES, the LFO');
+    H.clickId('rm.lfo.xy.f2'); assert.strictEqual(kl().shape, 2, 'a shape clicked: SAW UP'); assert(!done(), 'bent 32: not yet');
+    C.exec('lfo.pos', { k: 0, value: 70 }); assert.strictEqual(kl().shape, 13, 'between two shapes: a blend'); assert(done(), 'bent 70');
     // the chords: a walk from home
-    await go(4); assert.strictEqual(q().kind, 'harmony'); assert.strictEqual(M.song.progs[0].chords.length, 1, 'the walk starts at home'); lints('CUBES, the harmony cube');
+    await go(5); assert.strictEqual(q().kind, 'harmony'); assert.strictEqual(M.song.progs[0].chords.length, 1, 'the walk starts at home'); lints('CUBES, the harmony cube');
     for (const mv of ['R', 'L']) C.exec('chord.walk', { p: 0, i: M.song.progs[0].chords.length - 1, move: mv });
     assert(!done(), 'a walk of three'); C.exec('chord.walk', { p: 0, i: 2, move: 'UP' }); assert(done(), 'a walk of four: ' + q().walk);
     // the density swept on the drums' hi-hat
-    await go(5); assert.strictEqual(U.track, 0, 'the drums'); assert(H.hit('pat.rc.c0') && H.hit('room.s.more'), 'the rhythm cube, MORE and FEWER'); lints('CUBES, the rhythm cube');
+    await go(6); assert.strictEqual(U.track, 0, 'the drums'); assert(H.hit('pat.rc.c0') && H.hit('room.s.more'), 'the rhythm cube, MORE and FEWER'); lints('CUBES, the rhythm cube');
     for (let i = 0; i < 3; ++i) C.exec('rhythm.density', { d: 1 }); assert(!done(), 'three more');
     C.exec('rhythm.density', { d: 1 }); assert(done(), 'swept by four');
     // the chip: added, then three ticks clicked in, one undo each
-    await go(6); assert.strictEqual(U.track, 2); assert(H.hit('room.s.chip'), 'ADD A CHIP'); H.clickId('room.s.chip'); H.frames(1); lints('CUBES, the chip');
+    await go(7); assert.strictEqual(U.track, 2); assert(H.hit('room.s.chip'), 'ADD A CHIP'); H.clickId('room.s.chip'); H.frames(1); lints('CUBES, the chip');
     const h0 = window.S88Doc.history.length, ed = A.roomChipEdit(); ed.add(1, [127, 0, 0]); assert.strictEqual(window.S88Doc.history.length, h0 + 1, 'a tick: one command (chip.place) for the three registers, one undo step');
     ed.add(2, [60, 127, 0]); assert(done(), 'three ticks: ' + JSON.stringify(q().chip));
     assert.deepStrictEqual(M.song.tracks[2].patch.chip.cube.v, [0, 127, 60]);
   });
-  T['rooms: CUBES shows each step once and puts the song back: the point glides, a path wanders, X wraps, STEP, a walk, a sweep, the chip\'s ticks'] = () => inRoom('cubes', async () => {
+  T['rooms: CUBES shows each step once and puts the song back: the point glides, a path wanders, X wraps, STEP, an LFO swept, a walk, a sweep, the chip\'s ticks'] = () => inRoom('cubes', async () => {
     const Doc = window.S88Doc;
-    for (let k = 0; k < 7; ++k) {
+    for (let k = 0; k < 8; ++k) {
       await C.exec('room.step', { k }); const was = JSON.stringify(M.song.tracks.map(t => [t.patch, t.patterns])) + JSON.stringify(M.song.progs), h = Doc.history.length;
       const p = C.exec('room.show'); for (let i = 0; i < 200 && U.room.busy; ++i) { H.wait(250); await H.tick(1); } await p;
       assert.strictEqual(U.room.phase, 'do', 'step ' + (k + 1) + ': SHOW ME, then your turn'); assert.strictEqual(Doc.history.length, h, 'step ' + (k + 1) + ': the history as it was');

@@ -212,11 +212,21 @@ nothing; a double-click squares it on. A click on empty space with a path select
 a click on a mark adds it after the selected place). A path whose places are fixed in number (an envelope's stages)
 adds and takes off none: its places drag, and empty space stays the point's. A modulator dropped on empty space moves
 the cube's first axis, a path edited or not. Hover shows what is there; hold plays it. Arrow keys move the chosen point.
+Points that stand on one another fan out round where they stand while the pointer is over them, a 1 px line back to
+the place, so each can be pressed and dragged (the drag moves it as far as the pointer, from where it stands). With
+REC armed, FRAMES is where the point is dragged, frame to frame, even on a cube whose frames add a place on a click.
+
+**A set in a row.** A set one frame deep (dims `[n, 1, 1]`, as an LFO's shapes) in SLICES is one row, not pads: each
+frame's picture over the line the point rides (lit for the two it is between), the cycle at the point a band over the
+row (on a tall box the band takes what the row does not need). A click on a frame's picture goes to that frame
+exactly; a drag from it blends into its neighbours. By touch the pictures are narrower than a finger, so the page's
+named places are the buttons. Its frames are the names: none is written along the line.
 
 **Colour.** A cube takes its owner's colour (rule 4): an operator's, the track's (PLACE, the filter, the chip, the
 rhythm, the singer), none on a page about the song (grey). Its paths are that colour lighter, the selected path full.
 The point is white in the cube's colour; the live point, where the engine is now, is white ringed amber, and the chosen
-place is amber. No other colour on a cube.
+place is amber. The live point is drawn wherever the engine knows it: an operator's place, a path's, an LFO's
+(`lfoPos`, its SHAPE routes in it), the filter's (`filtPos`: CUT and RES with their routes and lanes, ENV). No other colour on a cube.
 
 **Pixel rules.** A cube is drawn on few pixels, so each thing has one size, in logical px (`K.cube.PIX`), and no
 alpha: near edges (those in front of the middle) 2 px in the cube's light colour, far edges 1 px; no dotted lattice, but

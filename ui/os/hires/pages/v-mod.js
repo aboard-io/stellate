@@ -15,16 +15,16 @@ function draw(r) {
   const pt = V.patch();
   const c = /** @type {any} */ (V.header(r, 'MOD', 'pMod', { col: G.tc(U.track, 'd'), actions: [{ id: 'md.init', cmd: 'mod.init', w: 90 }] }));
   K.elide('md.p', c.hx, r.y + 13, Math.min(300, c.hw), pt.name + (V.drum() ? ' · PAD ' + (U.pad + 1) : ''), 'white');
-  // a CUBE LFO has five rows more (its set, and its cube: where it stands in it): the panels grow by the most
-  const more = Math.max(0, ...(pt.lfo || []).slice(0, NL()).map((_, k) => C.can('lfo.pos', { k }) ? 5 : 0));
-  const n = NL(), cs = K.cols(c.x + 6, c.w - 12, Array(n).fill('1fr').concat(['1.15fr']), 6), ph = 190 + more * 20;
+  // an LFO that is a place has its cube for a face (CUBE_H, over the picture's 30) and its set: the panels grow by the most
+  const more = Math.max(0, ...(pt.lfo || []).slice(0, NL()).map((_, k) => C.can('lfo.pos', { k }) ? CUBE_H - 30 + 20 : 0));
+  const n = NL(), cs = K.cols(c.x + 6, c.w - 12, Array(n).fill('1fr').concat(['1.15fr']), 6), ph = 190 + more;
   for (let k = 0; k < n; ++k) lfo(pt, k, cs[k][0], c.y, cs[k][1], ph);
   const er = K.panel(cs[n][0], c.y, cs[n][1], ph, 'MOD ENVELOPE', { icon: 'pMod', own: 't3' });
   V.envBox(pt.menv, 'md.env', er.x, er.y, er.w, er.h - 4, 't3', 'menv');
-  // one strip for the page's cubes (docs/HIG.md 13): it speaks for the CUBE LFO under the pointer, else the first
+  // one strip for the page's cubes (docs/HIG.md 13): it speaks for the LFO cube under the pointer, else the first
   const ks = Array.from({ length: n }, (_, k) => k).filter(k => C.can('lfo.pos', { k })), sh = ks.length ? 18 : 0;
   if (ks.length) { K.owner(null); K.panels.push({ stop: true, at: K.hits.length }); /* (the strip is no panel's) */ const hov = ks.find(k => (K.cube.state('md.l' + k + '.cube') || /** @type {any} */ ({})).seen), k0 = hov != null ? hov : ks[0];
-    K.cubeBar('md.k', c.x + 6, c.y + ph + 4, c.w - 12, Object.assign(V.lfoCube((pt.lfo || [])[k0] || M.lfo(), k0, true), { of: 'md.l' + k0 + '.cube', title: 'LFO ' + (k0 + 1) })); }
+    K.cubeBar('md.k', c.x + 6, c.y + ph + 4, c.w - 12, Object.assign(V.lfoCube((pt.lfo || [])[k0] || M.lfo(), k0, true), { of: 'md.l' + k0 + '.cube', title: 'LFO ' + (k0 + 1), recKey: 'md.k' })); }
   const prh = App.pathLib().length ? 72 : 48; // (the PATHS: a row of chips and the chosen one's name, clock and tools; none yet, one line)
   paths(pt, c.x + 6, c.y + ph + 6 + sh, c.w - 12, prh);
   matrix(pt, c.x + 6, c.y + ph + prh + 12 + sh, c.w - 12, c.h - ph - prh - 16 - sh);
@@ -42,19 +42,21 @@ function paths(pt, x, y, w, h) {
 }
 // who reads LFO k (a dot on its title when a route does)
 const readers = (/** @type {Patch} */ pt, /** @type {number} */ k) => (pt.mod || []).filter(m => m.amt && dstId(m) !== 'OFF' && m.src === M.MOD_SRCS.indexOf('LFO ' + (k + 1))).length;
+const CUBE_H = 88; // (an LFO's cube on MOD: tall enough at a panel's width for the full view, docs/HIG.md 13 "Pixel rules")
 /** @param {Patch} pt @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h */
 function lfo(pt, k, x, y, w, h) {
   const L = (pt.lfo || [])[k] || M.lfo(), used = readers(pt, k);
   const r = K.panel(x, y, w, h, 'LFO ' + (k + 1) + (used ? ' · ' + used + (used > 1 ? ' ROUTES' : ' ROUTE') : ''), { col: used ? 't3' : 'g3', icon: 'pMod', own: 't3' });
-  const gh = 30, A = { k }, drawn = (L.shape | 0) === 11;
-  if (drawn) V.lfoStepsBox('md.lfo' + k + '.draw', L, k, r.x, r.y, r.w, gh, used ? 't3' : 'g6');
-  else V.lfoPic(L, r.x, r.y, r.w, gh, used ? 't3' : 'g6', 'md.lfo' + k + '.g', 'Two cycles of LFO ' + (k + 1));
-  const rh = 20; let yy = r.y + gh + 5;
+  const A = { k }, drawn = (L.shape | 0) === 11, placed = C.can('lfo.pos', A), rh = 20;
+  let yy = r.y;
+  // the face (docs/CUBE.md, the LFO cube): an LFO that is a place is its cube, the shapes named places in it, the cycle
+  // read at the point; a generator (S&H, SMOOTH RANDOM, GLIDE S&H) its picture, DRAWN its steps to draw
+  if (placed) { K.cube('md.l' + k + '.cube', r.x, yy, r.w, CUBE_H, Object.assign(V.lfoCube(L, k, true), { bar: false, recKey: 'md.k', extra: lfoExtra(k) })); yy += CUBE_H + 4; } // (the page's one strip, md.k, speaks for it)
+  else if (drawn) { V.lfoStepsBox('md.lfo' + k + '.draw', L, k, r.x, yy, r.w, 30, used ? 't3' : 'g6'); yy += 35; }
+  else { V.lfoPic(L, r.x, yy, r.w, 30, used ? 't3' : 'g6', 'md.lfo' + k + '.g', 'Two cycles of LFO ' + (k + 1)); yy += 35; }
+  // SHAPE: the cube's named places, then the generators; SET, the cube it stands in
   K.pick('md.l' + k + '.shape', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.shape', A, { lw: 42 }), { cols: 2, short: (/** @type {number} */ v) => (M.LFO_SHAPES[v] || '').replace('SMOOTH RANDOM', 'SMOOTH RND') }))); yy += rh;
-  if ((L.shape | 0) === 13) { // CUBE: the set it reads, and where it stands in it (a bar with its picture, moving: docs/HIG.md 9)
-    K.pick('md.l' + k + '.table', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.table', A, { lw: 42 }), { cols: 3, menuW: 420 }))); yy += rh;
-    K.cube('md.l' + k + '.cube', r.x, yy, r.w, 4 * rh - 2, Object.assign(V.lfoCube(L, k, true), { bar: false })); yy += 4 * rh; // (its set as a cube, the point where it stands: drag it; the page's one strip, md.k, speaks for it)
-  }
+  if (placed) { K.pick('md.l' + k + '.table', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.table', A, { lw: 42 }), { cols: 3, menuW: 420 }))); yy += rh; }
   K.pick('md.l' + k + '.sync', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.sync', A, { lw: 42 }), { cols: 3, menuW: 210 }))); yy += rh;
   if (!divOf(L)) K.slider('md.l' + k + '.rate', r.x, yy, r.w, 18, /** @type {SliderOpts} */ (C.bind('lfo.rate', A, { lw: 42, vw: 28 })));
   else K.label('md.l' + k + '.rl', r.x + 4, yy + 9, r.w - 8, 'RATE: ' + D.LFO_DIVS[divOf(L)], 'g4', 'small');
@@ -75,6 +77,14 @@ function lfo(pt, k, x, y, w, h) {
     K.button('md.l' + k + '.uni', r.x + r.w / 2 + 2, yy, r.w / 2 - 2, 18, { cmd: 'lfo.uni', args: A });
   }
 }
+// (EXPAND, docs/HIG.md 13) an LFO's own rows beside its cube laid over the page: its shape, its set, its speed and depth
+/** @param {number} k @returns {(x: number, y: number, w: number) => number} */
+const lfoExtra = k => (lx, y0, lw) => {
+  let yy = y0;
+  K.label('md.l' + k + '.fh', lx, yy + 6, lw, 'LFO ' + (k + 1), 'g4', 'small'); yy += 12;
+  for (const cmd of ['lfo.shape', 'lfo.table', 'lfo.sync', 'lfo.rate', 'lfo.depth']) { if (!C.can(cmd, { k })) continue; K.control('md.l' + k + '.fx.' + cmd, lx, yy, lw, K.H, cmd, { k }, { lw: 50 }); yy += K.ROW; }
+  return yy - y0;
+};
 // an LFO's picture: two cycles, the random shapes as their stepped random line from a fixed seed (section 31)
 /** @param {LfoShape} L @param {number} x @param {number} y @param {number} w @param {number} h @param {Colour} col @param {string} [id] @param {string} [tip] */
 V.lfoPic = (L, x, y, w, h, col, id, tip) => {

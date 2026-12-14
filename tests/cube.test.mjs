@@ -129,6 +129,23 @@ for (const [name, osc, cube] of [
   check(fine(cube8) && diff(cube8, cube0).max > 0.02, 'on the last frame (EXPO RISE): another shape');
   const moved = await render(lfoSong({ shape: 13, table: 'LFO SHAPES', pos: 0 }, [{ src: 3, dst: 'LFO 1 SHAPE', amt: 100, via: 0 }]));
   check(fine(moved) && diff(moved, cube0).max > 0.02, 'LFO 2 on LFO 1 SHAPE: the shape turns as it runs');
+  // every LFO a point in its cube: a closed-form shape is its place in LFO SHAPES, and a route to its SHAPE bends it
+  // along the set from there, as it would a CUBE LFO standing on that place
+  const bend = [{ src: 3, dst: 'LFO 1 SHAPE', amt: 100, via: 0 }], sineBent = await render(lfoSong({ shape: 0 }, bend));
+  const db = diff(sineBent, moved);
+  check(fine(sineBent) && diff(sineBent, sine).max > 0.02 && db.max < 0.05, `SINE with a route to its SHAPE bends as a CUBE LFO on the SINE place does (apart ${db.max.toExponential(1)})`);
+  const saw = await render(lfoSong({ shape: 2 })), sawPlace = await render(lfoSong({ shape: 13, table: 'LFO SHAPES', pos: 2 * 127 / 8 })), ds = diff(saw, sawPlace);
+  check(fine(saw) && ds.level > 0.003 && ds.max < 0.05, `SAW UP is the frame at its place, 2 of 8 (apart ${ds.max.toExponential(1)})`);
+  // the status says where each LFO stands now, its SHAPE routes added: lfoPos[t][k] = [x, y] (null for a generator)
+  let seen = null, moving = new Set(); const withGen = lfoSong({ shape: 0 }, bend); withGen.tracks[1].patch.lfo[2] = Object.assign({}, withGen.tracks[1].patch.lfo[2], { shape: 6 });
+  await render(withGen, 1, st => { const q = st.lfoPos && st.lfoPos[1]; if (q) { seen = q; if (q[0]) moving.add(Math.round(q[0][0])); } });
+  check(!!seen && Array.isArray(seen[0]) && Math.abs(seen[1][0] - 127 / 8) < 0.01 && seen[2] === null, 'lfoPos: LFO 1 (SINE) a place, LFO 2 (TRIANGLE) at its place, LFO 3 (S&H, a generator) none: ' + JSON.stringify(seen));
+  check(moving.size > 3, 'and LFO 1\'s point moves while LFO 2 bends it: ' + [...moving].slice(0, 8).join(' '));
+  // the filter's place: filtPos[t] = [cut, res, env] on the newest voice, its routes in it (LFO 1 on CUTOFF moves CUT
+  // about the patch's 50; RES stays the patch's 40)
+  const cuts = new Set(); let fp = null;
+  await render(lfoSong({ shape: 0 }), 1, st => { const q = st.filtPos && st.filtPos[1]; if (q) { fp = q; cuts.add(Math.round(q[0])); } });
+  check(!!fp && fp.length === 3 && Math.abs(fp[1] - 40) < 3 && Math.min(...cuts) < 45 && Math.max(...cuts) > 55 && cuts.size > 8, 'filtPos: the filter\'s CUT moves with LFO 1 either side of 50 (' + Math.min(...cuts) + ' to ' + Math.max(...cuts) + '), RES 40: ' + JSON.stringify(fp));
 }
 // ==================================================================== part two (docs/CUBE.md): paths, drive, rules, wrap, origin
 const PATH1 = 16; // (M.MOD_SRCS: PATH 1 X, then Y, Z, then PATH 2 X ...)

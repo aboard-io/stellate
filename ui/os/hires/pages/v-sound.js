@@ -345,11 +345,28 @@ V.opCubeDesc = opCubeDesc; // (LO-RES SOUND draws the same cube, LO.cube)
 V.filterCube = pt => filterCube(pt); // (LO-RES SOUND's THE FILTER: the same cube, LO.cube)
 // a set's cube, for any page: its lattice and the wave at a place (an LFO's set, the gallery's)
 V.cubeOfSet = { dims: (/** @type {string} */ name) => cubeDims(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name }))), read: (/** @type {string} */ name, /** @type {number[]} */ d, /** @type {Operator | undefined} */ op) => cubeRead(/** @type {Operator} */ (/** @type {unknown} */ (Object.assign({}, op || {}, { table: name }))), d) };
-// an LFO's cube, as a glyph on its chip or a cube on MOD: its set, where it stands (SHAPE, and Y when the set has it)
-/** @param {Lfo} L @param {number} k @param {boolean} [hands] the point dragged (MOD) */
-V.lfoCube = (L, k, hands) => { const name = L.table || 'LFO SHAPES', d = cubeDims(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name })));
-  return /** @type {CubeDesc} */ ({ dims: d, axes: ['SHAPE', 'Y', 'Z'], col: 't3', title: name, read: cubeRead(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name })), d),
-    point: hands ? [C.bind('lfo.pos', { k }), d[1] > 1 && C.can('lfo.posY', { k }) ? C.bind('lfo.posY', { k }) : null, null] : null, live: hands ? null : [L.pos || 0, L.posY || 0, 0], view: 'frames', views: d[1] > 1 || d[2] > 1 ? ['slices', 'frames', 'wire'] : ['frames', 'wire'] }); }; // (a row: its frames, the point lighting the two it is between)
+// an LFO's cube (docs/CUBE.md, the LFO cube), as a glyph on its chip or the face of its panel on MOD: its set (LFO SHAPES
+// unless SET chose another), where it stands (SHAPE, and Y when the set has it: a closed-form shape at its place), the
+// set's shapes as named places (a click goes there, a drag between blends), the cycle read at the point; where its SHAPE
+// routes have it now (the engine's lfoPos), and the sound path routed to its SHAPE, along X, with its moving point
+/** @param {Lfo} L @param {number} k @param {boolean} [hands] the point dragged, REC and WANDER (MOD) */
+V.lfoCube = (L, k, hands) => { const name = L.table || 'LFO SHAPES', d = cubeDims(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name }))), pl = M.lfoPlace(L.shape | 0);
+  const at = (L.shape | 0) === 13 ? [L.pos || 0, L.posY || 0, 0] : [pl >= 0 ? M.lfoPlacePos(pl) : 0, 0, 0];
+  const marks = name === 'LFO SHAPES' ? M.LFO_PLACE_SHAPES.map((sh, i) => ({ name: M.LFO_SHAPES[sh], at: [M.lfoPlacePos(i), 0, 0] }))
+    : M.GEN[name] ? M.GEN[name].map((n, i) => ({ name: n, at: [M.genPos(name, i), 0, 0] })) : [];
+  const lv = /** @type {number[] | null} */ (((/** @type {any} */ (M).lfoPos || [])[U.track] || [])[k] || null), moved = !!lv && Math.abs(lv[0] - at[0]) + Math.abs(lv[1] - at[1]) > 0.5;
+  const pt = V.patch(), n = window.S88App.lfoPath ? window.S88App.lfoPath(k) : -1, sp = n >= 0 ? (/** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []))[n] : null, plive = ((M.pathPos && M.pathPos[U.track]) || [])[n];
+  const up = (/** @type {number} */ x) => Math.max(0, Math.min(127, x + at[0])); // (the path is the rise over where the LFO stands)
+  // a place said by its shapes: on one, its name; between two, both (SAW UP/SAW DOWN)
+  const nameAt = (/** @type {number} */ x) => { if (!marks.length) return null; const f = x / 127 * (marks.length - 1), i = Math.floor(f + 1e-6), a = marks[Math.min(i, marks.length - 1)], b = marks[Math.min(i + 1, marks.length - 1)];
+    return Math.abs(f - Math.round(f)) < 0.02 ? marks[Math.round(f)].name : a.name + '/' + b.name; };
+  const rd = cubeRead(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name })), d), read = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const q = rd(x, y, z), nm = nameAt(x); return q && nm ? Object.assign({}, q, { label: nm }) : q; };
+  const paths = sp && hands ? [{ places: (sp.places || []).map(q => Object.assign({}, q, { x: up(q.x), y: at[1], z: 0 })), loop: sp.loop, rel: sp.rel, axis: /** @type {'x'} */ ('x'),
+    live: plive ? [up(plive[0]), at[1], 0, plive[3], plive[4], plive[5]] : null, name: sp.lib || 'PATH ' + (n + 1) }] : [];
+  return /** @type {CubeDesc} */ ({ dims: d, axes: ['SHAPE', 'Y', 'Z'], col: 't3', title: name, read, marks, paths, fmt: [(/** @type {number} */ v) => nameAt(v) || String(Math.round(v)), null, null],
+    point: hands ? [C.bind('lfo.pos', { k }), d[1] > 1 && C.can('lfo.posY', { k }) ? C.bind('lfo.posY', { k }) : null, null] : null, live: hands ? (moved ? [lv[0], lv[1], 0] : null) : (moved ? [lv[0], lv[1], 0] : at),
+    wander: hands ? { cmd: 'lfo.wander', args: { k } } : null, record: hands ? { cmd: 'lfo.record', args: { k } } : null,
+    view: 'slices', views: ['slices', 'frames', 'wire'] }); }; // (a row: SLICES its pad alone, the cycle at the point beside it)
 const chipVoice = (pt, k) => { const ch = /** @type {any} */ (pt).chip, op = pt.ops[k] || {}; return ch && op.type === 'OSC' && Array.isArray(ch.voice) ? ch.voice[k] | 0 : 0; };
 function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
   const op = pt.ops[k], t = op.type || 'OFF', heard = A.out.includes(k), sel = U.op === k;
@@ -823,13 +840,16 @@ function filterCube(pt) {
   const at = b.map((/** @type {any} */ q) => K.cube.norm(q)), envOf = (/** @type {number} */ z) => z / 127 * 254 - 127, type = pt.filter == null ? 1 : pt.filter, sh = pt.fshape == null ? 64 : pt.fshape;
   const me = pt.menv || { a: 5, d: 300, s: 0, r: 300 }, env = envOf(at[2]), peak = clamp(at[0] + env, 0, 127), held = clamp(at[0] + env * (me.s || 0) / 100, 0, 127);
   const place = (/** @type {number} */ x, /** @type {number} */ t) => ({ x, y: at[1], z: at[2], time: t, smooth: 1 });
+  // where the filter is now (the engine's filtPos, its routes, lanes and paths in it): the amber ring, when it is elsewhere
+  const fl = /** @type {number[] | null} */ ((M.filtPos || [])[U.track] || null), now = fl ? b.map((/** @type {any} */ q, /** @type {number} */ a) => clamp((fl[a] - q.min) * 127 / ((q.max - q.min) || 1), 0, 127)) : null;
+  const live = now && now.some((v, a) => Math.abs(v - at[a]) >= 1) ? now : null;
   // the path the filter walks: its places are the motion above the filter's own CUT, RES and ENV, in their units
   const fn = window.S88App.filterPath(), sp = fn >= 0 ? (/** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []))[fn] : null, plive = (M.pathPos && M.pathPos[U.track]) || [];
   const up = (/** @type {number[]} */ v) => v.map((q, a) => clamp(at[a] + q * 127 / ((b[a].max - b[a].min) || 1), 0, 127));
   /** @type {CubePath[]} */
   const walked = sp && (sp.places || []).length ? [{ places: sp.places.map(q => { const u = up([q.x, q.y, q.z]); return { x: u[0], y: u[1], z: u[2], time: q.time, sync: q.sync, smooth: q.smooth }; }),
     loop: sp.loop, rel: sp.rel, live: plive[fn] ? up(plive[fn].slice(0, 3)) : null, name: sp.lib || 'PATH ' + (fn + 1) }] : [];
-  return Object.assign(desc, {
+  return Object.assign(desc, { live,
     read: (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pz) => { const e = envOf(pz), to = Math.round(clamp(px + e, 0, 127)); return { wave: D.filterArt(type, to, py, sh), label: to !== Math.round(px) ? 'OPENS TO ' + to : '' }; },
     paths: /** @type {CubePath[]} */ ([{ places: [place(at[0], 0), place(peak, me.a || 0), place(held, me.d || 0), place(at[0], me.r || 0)], rel: 2, loop: -1, axis: 'x', name: 'ENVELOPE' }]).concat(walked),
     edit: 0, pathEdit: filterEnvEdit(b, at), record: { cmd: 'filter.record' }, wander: { cmd: 'filter.wander' }, lay: { k: -1 }, // (lay: a library path dropped on it, filter.lay)
@@ -863,7 +883,7 @@ function voice(tr, pt, x, y, w, h, drum) {
   K.more('voice', x + w - 60, y + 2, 54, { tip: 'The converter, the tuning, the wear and PARA' });
   // what can move a value, as chips: drag one onto any control of this page and it moves it (docs/HIG.md 10)
   { const t = U.track, srcs = [2, 3, 12, 13, 1], used = new Set((pt.mod || []).filter(m => m.amt && m.dst && m.dst !== 'OFF').map(m => m.src)), cw = 44;
-    srcs.forEach((src, i) => { const lk = [2, 3, 12, 13].indexOf(src), L = (pt.lfo || [])[lk], cube = !!L && (L.shape | 0) === 13; // (a CUBE LFO: its cube, at its smallest)
+    srcs.forEach((src, i) => { const lk = [2, 3, 12, 13].indexOf(src), L = (pt.lfo || [])[lk], cube = !!L && ((L.shape | 0) === 13 || M.lfoPlace(L.shape | 0) >= 0); // (an LFO that is a place: its cube, at its smallest)
       K.source('v.src' + src, x + w - 70 - (srcs.length + 2 - i) * (cw + 3), y + 3, cw, 13, { label: M.MOD_SRCS[src].replace('MOD ', '').replace('LFO ', 'L'), art: src === 1 ? D.envFn(pt.menv || {}) : D.lfoArt((L || {}).shape | 0, L),
       pic: cube ? (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pw, /** @type {number} */ ph) => K.cube('v.src' + src + '.cube', px, py, pw, ph, V.lfoCube(/** @type {Lfo} */ (L), lk)) : undefined, on: used.has(src), cmds: ['mod.modulate', 'go.mod'],
       tip: 'Drag onto a control: ' + M.MOD_SRCS[src] + ' moves it. Click for MOD', click: () => C.exec('go.mod'), drop: dest => C.exec('mod.modulate', { dst: dest.id, t: dest.t != null ? dest.t : t, src, stay: true }) }); });

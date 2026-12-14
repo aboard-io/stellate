@@ -389,6 +389,54 @@ C.defs('path', [
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
     run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)), out = layFilter(c, lp, null); if (!out) return []; Host.say('The filter walks ' + lp.name); return out; } },
 ]);
+// ======================================================================= an LFO's shape, walked (docs/CUBE.md, the LFO cube)
+// An LFO is a point in its cube; what moves it is a sound path whose X MOD routes to LFO n SHAPE (amount 100: the path's
+// 0..127 is 127 of the set's X). As the filter's, the LFO's own SHAPE is set to where the gesture is lowest and the path,
+// kept in the library, is the rise above it. Only X: no route moves an LFO's Y
+const LDST = (/** @type {number} */ k) => 'LFO ' + (k + 1) + ' SHAPE';
+/** the sound path LFO k walks: the one whose X is routed to LFO k SHAPE, else -1 @param {CommandCtx} c @param {number} k */
+const lfoPath = (c, k) => { const ml = A.modLo, mod = /** @type {Route[]} */ (patchOf(c).mod || []);
+  for (let n = 0; n < pathsOf(c).length; ++n) if (mod.some(m => ml.assigned(m) && m.src === M.PATH_SRC(n, 0) && ml.dstId(m) === LDST(k))) return n; return -1; };
+A.lfoPath = (/** @type {number} */ k) => lfoPath(C.ctx(), k);
+const lfoAt = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => /** @type {Lfo | undefined} */ ((patchOf(c).lfo || [])[k]);
+const lfoOk = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const L = lfoAt(c, a.k | 0); return !!c.tr && c.tr.mode !== 4 && !!L && ((L.shape | 0) === 13 || M.lfoPlace(L.shape | 0) >= 0); };
+const lfoFull = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => libOf(c.s).length >= M.LIB_PATHS || lfoPath(c, a.k | 0) < 0 && pathsOf(c).length >= M.NUM_PATHS;
+const LWHY = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !lfoOk(c, a) ? 'An LFO with a shape that is a place (not S&H, SMOOTH RANDOM, DRAWN or GLIDE S&H)' : 'Four paths or a full library: remove one first';
+/** a library path laid on LFO k: in the slot it walks, else a new one; its route at 100; its SHAPE set to BASE (a place of
+ * LFO SHAPES its own shape, else CUBE there) @param {CommandCtx} c @param {number} k @param {LibPath} lp @param {number | null} base @returns {Op[] | null} */
+const layLfo = (c, k, lp, base) => {
+  const ml = A.modLo, all = pathsOf(c).slice(), was = lfoPath(c, k), had = all.findIndex(q => q && q.lib === lp.name), n = was >= 0 ? was : had >= 0 ? had : all.length; if (n >= M.NUM_PATHS) return null;
+  all[n] = toCopy(lp, bpmOf(c.s)); const out = [O.set(PPATH(c), all)];
+  const mod = /** @type {Route[]} */ ((patchOf(c).mod || []).slice()), src = M.PATH_SRC(n, 0), have = mod.findIndex(m => ml.assigned(m) && m.src === src && ml.dstId(m) === LDST(k)), free = mod.findIndex(m => !ml.assigned(m));
+  const r = have >= 0 ? have : free >= 0 ? free : mod.length; if (r >= ml.NR()) return null;
+  mod[r] = { via: 0, src, dst: LDST(k), amt: 100 }; out.push(O.set(PP(c).concat('mod'), mod));
+  if (base != null) { const L = /** @type {Lfo} */ (lfoAt(c, k)), q = M.LFO_PLACE_SHAPES.findIndex((_, i) => Math.abs(M.lfoPlacePos(i) - base) < 1e-6);
+    const shape = q >= 0 && (L.table || 'LFO SHAPES') === 'LFO SHAPES' && !(L.posY | 0) ? M.LFO_PLACE_SHAPES[q] : 13;
+    out.push(O.set(PP(c).concat('lfo', k, 'pos'), base), O.set(PP(c).concat('lfo', k, 'shape'), shape)); }
+  return out; };
+/** a new library path from places on LFO k's cube (X 0..127), laid on it @param {CommandCtx} c @param {number} k @param {PathPlace[]} pl @param {string} name */
+const makeLfo = (c, k, pl, name) => { const all = libOf(c.s); if (all.length >= M.LIB_PATHS) return null;
+  const lo = Math.min(...pl.map(q => q.x)), np = M.libPath({ name: freeName(c.s, name), col: all.length % 8, places: pl.map(q => M.place(Object.assign({}, q, { x: clamp(Math.round(q.x - lo), 0, 127), y: 0, z: 0 }))), loop: 0, rel: -1 });
+  const lay = layLfo(c, k, np, lo); if (!lay) return null;
+  window.S88State.U.pathSel = all.length; return { name: np.name, out: [O.set(['paths'], all.concat([np]))].concat(lay) }; };
+C.defs('path', [
+  { id: 'lfo.record', args: { k: 'int', places: 'list', name: 'str?' }, label: 'RECORD THE LFO\'S SHAPE', short: 'RETRACE', icon: 'rec', when: (c, a) => lfoOk(c, a) && !lfoFull(c, a) && Array.isArray(a.places) && a.places.length >= 2, whyNot: LWHY,
+    tip: (c, a) => 'A path of where LFO ' + ((a.k | 0) + 1) + '\'s point went, its times kept: its shape walks it, round and round',
+    gen: (c, r) => ({ k: rnd(r, 4), places: [{ x: rnd(r, 128), y: 0, z: 0, t: 0 }, { x: rnd(r, 128), y: 0, z: 0, t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: 0, z: 0, t: 1400 }] }),
+    run: (c, a) => { const pl = takePlaces(Array.isArray(a.places) ? /** @type {any[]} */ (a.places) : []); if (pl.length < 2) return [];
+      const put = makeLfo(c, a.k | 0, pl, a.name ? String(a.name) : 'LFO ' + ((a.k | 0) + 1)); if (!put) return [];
+      Host.say(put.name + ': LFO ' + ((a.k | 0) + 1) + '\'s shape walks it, PATH to LFO ' + ((a.k | 0) + 1) + ' SHAPE on MOD'); return put.out; } },
+  { id: 'lfo.wander', args: { k: 'int', seed: 'int?' }, label: 'WANDER THE LFO\'S SHAPE', short: 'WANDER', icon: 'random', when: (c, a) => lfoOk(c, a) && !lfoFull(c, a), whyNot: LWHY,
+    tip: (c, a) => 'A looping path that wanders LFO ' + ((a.k | 0) + 1) + '\'s shape round where it stands. Again for another',
+    gen: (c, r) => ({ k: rnd(r, 4), seed: 1 + rnd(r, 9999) }),
+    run: (c, a) => { const k = a.k | 0, home = clamp(Math.round(+(/** @type {Lfo} */ (lfoAt(c, k)).pos || 0)), 0, 127);
+      let r = (a.seed == null ? Math.floor(Host.now()) : a.seed | 0) >>> 0 || 1; const rand = () => { r ^= r << 13; r >>>= 0; r ^= r >>> 17; r ^= r << 5; r >>>= 0; return r / 4294967296; };
+      let at = home; const bounce = (/** @type {number} */ v) => clamp(Math.round(v < 0 ? -v : v > 127 ? 254 - v : v), 0, 127), places = [M.place({ x: home, y: 0, z: 0, time: 0, smooth: 1 })];
+      for (let i = 1; i < 6; ++i) { at = bounce(at + (rand() - 0.5) * 48 + (home - at) * 0.25); places.push(M.place({ x: at, y: 0, z: 0, time: 1600 + Math.round(rand() * 2400), smooth: 1 })); }
+      places.push(M.place({ x: home, y: 0, z: 0, time: 2400, smooth: 1 }));
+      const put = makeLfo(c, k, places, 'WANDER'); if (!put) return [];
+      Host.say('LFO ' + (k + 1) + '\'s shape wanders: ' + put.name + ', round and round'); return put.out; } },
+]);
 /** an operator's AUTOMORPH as places of a path (0..127 an axis, each leg's time), or null @param {CommandCtx} c @param {CommandArgs} a @returns {PathPlace[] | null} */
 const morphPath = (c, a) => { const op = cubeOp(c, a), TP = A.tableParts; if (!op || !TP || !TP.isAuto(op.morph)) return null;
   const set = TP.sets().find(q => q.name === op.table); if (!set) return null; const d = TP.dimsOf(set), p = TP.pathOf(op, d); if (!p || p.pts.length < 2) return null;

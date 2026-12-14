@@ -237,5 +237,56 @@ module.exports = (H, assert) => {
     } finally { V.setSong(start); U.chords.sel = -1; H.frames(1); }
   };
 
+    T['the path gaps: CHORDS\' point walked with REC is the sequence; FORM WANDERs and takes a form by REC; MIX STAGE WANDERs, and its points that overlap fan out under the pointer; the filter\'s point moves with the engine; one undo each'] = async () => {
+    const start = V.clone(M.song), t0 = U.track;
+    try {
+      // CHORDS: a point of its own on the lattice; REC, then a drag of it: the triads it passed, each held as long as it stayed
+      U.chords.p = 0; U.chords.sel = -1; U.chords.walk = null; U.cubeView = {}; C.exec('chords.view', { v: 0 }); H.page('chords'); H.frames(2);
+      assert(H.hit('ch.cube.rec') && H.hit('ch.cube.wander'), 'the harmony cube\'s strip: REC and WANDER'); lints('CHORDS, the point');
+      // (FRAMES, its first view: the point is the frame lit; REC armed, a drag across the frames walks it)
+      const cell = k => /** @type {any} */ (H.hit('ch.cube.c' + k)); assert(cell(0) && cell(5) && cell(13), 'the triads, a frame each');
+      const was = M.song.progs[0].chords.map(c => c.deg + c.q).join(); let n = steps();
+      H.clickId('ch.cube.rec'); assert(U.cubeRec['ch.cube'], 'REC armed');
+      { const way = [0, 5, 13].map(k => H.center(cell(k))); H.frames(1); H.down(...way[0]); H.wait(1100);
+        for (let w = 1; w < way.length; ++w) { const [x0, y0] = way[w - 1], [x, y] = way[w]; for (let i = 1; i <= 4; ++i) { H.move(x0 + (x - x0) * i / 4, y0 + (y - y0) * i / 4); H.frames(1); } H.wait(1100); H.frames(1); }
+        H.up(...way[2]); H.frames(2); }
+      const now = M.song.progs[0].chords; assert(now.length >= 2 && now.map(c => c.deg + c.q).join() !== was, 'the walk is the sequence: ' + now.map(c => c.deg + c.q).join(' '));
+      assert(now.slice(0, -1).some(c => c.beats > 1), 'a triad held is held: ' + now.map(c => c.beats).join(' '));
+      assert.strictEqual(steps(), n + 1, 'one undo step: ' + Doc.history.slice(n).map(e => e.label).join(', ')); assert(!U.cubeRec['ch.cube'], 'REC let go'); V.undo(); assert.strictEqual(M.song.progs[0].chords.map(c => c.deg + c.q).join(), was, 'undone');
+      // FORM: WANDER a new form over the map; REC a take of the scenes clicked, the take the form
+      C.exec('section.select', { k: 0 }); H.page('arrange'); C.exec('arrange.view', { v: 2 }); H.frames(2);
+      assert(H.hit('song.form.wander') && H.hit('song.form.rec'), 'FORM\'s strip: WANDER and REC'); lints('ARRANGE, FORM\'s strip');
+      n = steps(); H.clickId('song.form.wander'); assert.strictEqual(M.song.sections.length, 8, 'WANDER: eight sections');
+      assert(M.song.sections.every((q, k) => !k || q.scene !== M.song.sections[k - 1].scene), 'none twice running'); assert.strictEqual(steps(), n + 1, 'one undo step: ' + Doc.history.slice(n).map(e => e.label).join(', ')); V.undo(); H.frames(1);
+      n = steps(); H.clickId('song.form.rec'); assert(A.formTakeNow().on, 'REC: the take records');
+      for (const k of [2, 0]) { const mk = K.hits.find(h => h.id === 'song.form.wire.wire.k' + k) || K.hits.find(h => new RegExp('^song\\.form\\.slices\\.\\w+\\.k' + k + '$').test(h.id)); assert(mk, 'scene ' + k + ' a place to click');
+        H.click(...H.center(mk)); H.wait(600); H.frames(2); }
+      assert.deepStrictEqual(A.formTakeNow().list.map(q => q.i), [2, 0], 'a click on a scene goes there: the take'); lints('ARRANGE, FORM taking');
+      n = steps(); H.clickId('song.form.rec'); H.frames(1); assert.deepStrictEqual(M.song.sections.map(q => q.scene), [M.song.scenes[2].id, M.song.scenes[0].id], 'REC again: the take is the form');
+      assert.strictEqual(steps(), n + 1, 'one undo step: ' + Doc.history.slice(n).map(e => e.label).join(', ')); V.undo(); H.frames(1);
+      // MIX STAGE: WANDER a drift; three tracks on one place fan out under the pointer, each picked and dragged alone
+      U.cubeView = { 'mx.stage': { v: 'wire' } }; U.cubeSel = {}; V.selectTrack(0); H.page('mix'); C.exec('mix.view', { v: 1 }); H.frames(2);
+      assert(H.hit('mx.stage.wander'), 'the stage\'s strip: WANDER');
+      n = steps(); H.clickId('mx.stage.wander'); const pat = M.song.tracks[0].patterns[M.song.tracks[0].cur || 0];
+      assert(['PAN', 'LEVEL', 'SEND A'].every(d => pat.lanes.some(l => l.dst === d)), 'a drift: PAN, LEVEL and SEND A lanes'); assert.strictEqual(steps(), n + 1, 'one undo step: ' + Doc.history.slice(n).map(e => e.label).join(', ')); V.undo();
+      for (const t of [1, 2, 3]) { C.exec('track.pan', { t, value: -40 }); C.exec('track.level', { t, value: 60 }); C.exec('track.send', { t, k: 0, value: 0 }); } H.frames(2);
+      const q = j => K.hits.find(h => h.id === 'mx.stage.wire.q' + j), key = h => h.x + ',' + h.y;
+      assert.strictEqual(new Set([1, 2, 3].map(j => key(q(j)))).size, 1, 'three tracks on one place: one spot');
+      H.move(...H.center(q(1))); H.frames(2);
+      assert.strictEqual(new Set([1, 2, 3].map(j => key(q(j)))).size, 3, 'under the pointer they fan out, a spot each'); assert.strictEqual(K.cube.state('mx.stage').m.fanned, 3);
+      lints('MIX, the stage fanned');
+      const lv = [1, 2].map(t => M.song.tracks[t].pan); n = steps(); { const [x, y] = H.center(q(3)); H.drag(x, y, x + 40, y, 6); }
+      assert.strictEqual(U.track, 3, 'the fanned spot picks its track'); assert(M.song.tracks[3].pan > -40, 'and drags it right: ' + M.song.tracks[3].pan);
+      assert.deepStrictEqual([1, 2].map(t => M.song.tracks[t].pan), lv, 'the others stay'); assert.strictEqual(steps(), n + 1, 'one undo step: ' + Doc.history.slice(n).map(e => e.label).join(', '));
+      H.move(0, 0); H.frames(2); assert(!K.cube.state('mx.stage').m.fanned, 'away: back where they stand');
+      // the filter's point while playing: the engine's filtPos, the amber ring where the filter is (its routes in it)
+      const ft = M.song.tracks.findIndex(x => x.mode === 0 && (x.patch.filter == null ? 1 : x.patch.filter) > 0); V.selectTrack(ft);
+      const pt0 = V.patch(), fpos = M.filtPos; M.filtPos = M.filtPos.slice();
+      M.filtPos[ft] = [pt0.cut, pt0.res, pt0.fenv]; assert.strictEqual(V.filterCube(pt0).live, null, 'where the patch has it: no ring');
+      M.filtPos[ft] = [Math.min(127, pt0.cut + 30), pt0.res, pt0.fenv]; const lr = V.filterCube(pt0).live; assert(lr && lr[0] > V.filterCube(pt0).point.map(b => K.cube.norm(b))[0] + 10, 'moved by its routes: the ring further along CUT: ' + JSON.stringify(lr));
+      H.page('sound'); H.frames(2); lints('SOUND, the filter\'s ring'); M.filtPos = fpos;
+    } finally { V.setSong(start); U.mix.view = 0; U.chords.walk = null; V.selectTrack(t0); H.frames(1); }
+  };
+
   return T;
 };

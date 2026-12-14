@@ -2480,7 +2480,7 @@ module.exports = (H, assert) => {
       } finally { LO.grid = g0; H.frames(1); while (window.S88Doc.canUndo() && json() !== before) V.undo(); }
     });
   };
-  T['lo-res: NOTES PATTERN: the rhythm cube (LO.cube): the point drags the row\'s bar in one undo; a named place a tap; THE FEEL; lints empty'] = async () => {
+  T['lo-res: NOTES PATTERN: the rhythm cube (LO.cube): the point drags the row\'s bar in one undo; a named place a tap; THE FEEL; REC and WANDER make its path bar by bar; lints empty'] = async () => {
     await lores(async () => {
       const before = json(), p = trackOfMode(0); V.selectTrack(p); LO.go('notes'); view('notes', 'pattern'); H.frames(2);
       assert.deepStrictEqual(cubeLint(/lo\.n\.rc/), [], 'no lint');
@@ -2489,16 +2489,28 @@ module.exports = (H, assert) => {
       const at = H.hit('lo.n.rc.at0'); assert(at && at.h >= LO.MIN, 'a named place (Euclid\'s)'); const n0 = notes(); tap(...H.center(at)); assert.notStrictEqual(notes(), n0, 'a place tapped: the row\'s bar is it');
       assert(!K.hits.some(h => h.cmd === 'rhythm.density'), 'FEWER and MORE are the cube\'s');
       tapId(K.hits.find(h => h.cmd === 'lo.sheet' && (h.args || {}).kind === 'rhythmCube').id); assert(LO.sheetDef(U.lo.sheet).items.every(it => it.cmd === 'rhythm.feel'), 'THE FEEL: the feels');
-      U.lo.sheet = null; while (window.S88Doc.canUndo() && json() !== before) V.undo();
+      U.lo.sheet = null; H.frames(1);
+      // its path, HI-RES's: the row bar by bar. WANDER sweeps the density; REC, then a drag of the point, lays the drag over the bars
+      const A = window.S88App, path = () => A.rhythmPath(C.ctx()), steps = () => window.S88Doc.history.length;
+      const wd = K.hits.find(h => /^lo\.n\.rc\.t\d+$/.test(h.id) && h.cmd === 'rhythm.path'), rec = K.hits.find(h => /^lo\.n\.rc\.t\d+$/.test(h.id) && h.cmd === 'cube.rec');
+      assert(wd && rec && wd.h >= LO.MIN && rec.h >= LO.MIN, 'WANDER and REC, a finger each');
+      const p0 = JSON.stringify(path()); let n = steps(); tapId(wd.id); assert(path() && path().bars > 1 && JSON.stringify(path()) !== p0, 'WANDER: the row a path, bar by bar'); assert.strictEqual(steps(), n + 1, 'one undo'); V.undo(); assert.strictEqual(JSON.stringify(path()), p0, 'undone');
+      tapId(rec.id); n = steps(); const pad = H.hit('lo.n.rc.xy'); H.drag(pad.x + pad.w * 0.15, pad.y + pad.h * 0.8, pad.x + pad.w * 0.85, pad.y + pad.h * 0.2, 6, touch);
+      assert(path() && path().bars > 1 && JSON.stringify(path()) !== p0, 'REC and a drag: the drag laid over the bars'); assert.strictEqual(steps(), n + 1, 'the drag and its path: one undo');
+      assert.deepStrictEqual(cubeLint(/lo\.n\.rc/), [], 'no lint with its path');
+      while (window.S88Doc.canUndo() && json() !== before) V.undo();
     });
   };
-  T['lo-res: MOD: a CUBE LFO\'s set as a cube (LO.cube): the point drags in one undo; CHIP\'s CUBE registers drawn as a path; lints empty'] = async () => {
+  T['lo-res: MOD: an LFO\'s cube (LO.cube): its shapes the places, a tap goes there in one undo; a generator its picture; CHIP\'s CUBE registers drawn as a path; lints empty'] = async () => {
     await lores(async () => {
-      const before = json(), p = trackOfMode(0); V.selectTrack(p); C.exec('lfo.shape', { k: 0, value: 13 }); C.exec('lo.lfo', { k: 0 });
+      const before = json(), p = trackOfMode(0); V.selectTrack(p); C.exec('lfo.shape', { k: 0, value: 0 }); C.exec('lo.lfo', { k: 0 });
       C.exec('lo.card', { card: 'mod' }); view('mod', 'lfo'); H.frames(2);
       assert.deepStrictEqual(cubeLint(/lo\.md/), [], 'no lint');
-      const frames = K.hits.filter(h => /^lo\.md\.k\.c\d+$/.test(h.id)); assert(frames.length > 1 && frames.every(h => h.h >= LO.MIN), 'its frames, finger-sized');
-      const p0 = V.patch().lfo[0].pos | 0; tap(...H.center(frames[frames.length - 1])); assert.notStrictEqual(V.patch().lfo[0].pos | 0, p0, 'a frame tapped: the LFO there');
+      U.lo.scr['lo.md.lfo'] = { y: 16, v: 0 }; H.frames(1); // (scrolled to see the whole cube: three rows of shapes)
+      const places = K.hits.filter(h => /^lo\.md\.k\.at\d+$/.test(h.id)); assert(places.length === M.LFO_PLACE_SHAPES.length && places.every(h => h.h >= LO.MIN && h.w >= LO.MIN), 'SINE: its nine shapes, finger-sized buttons: ' + JSON.stringify(places.map(h => [h.w, h.h])));
+      assert(!K.hits.some(h => /^lo\.md\.k\.xy\.f\d+$/.test(h.id)), 'no frame handle narrower than a finger on the cube');
+      const h0 = window.S88Doc.history.length; tap(...H.center(places[places.length - 1])); assert.deepStrictEqual([V.patch().lfo[0].shape, V.patch().lfo[0].pos], [10, 127], 'the last tapped: EXPO RISE itself'); assert.strictEqual(window.S88Doc.history.length, h0 + 1, 'one undo');
+      C.exec('lfo.shape', { k: 0, value: 7 }); H.frames(1); assert(!K.hits.some(h => /^lo\.md\.k/.test(h.id)), 'SMOOTH RANDOM: a generator, no cube'); assert.deepStrictEqual(cubeLint(/lo\.md/), [], 'no lint on its picture');
       C.exec('chip.add', {}); C.exec('chip.mac', { mac: 5 }); C.exec('chip.tick', { mac: 5, d: 1 }); C.exec('chip.tick', { mac: 5, d: 1 }); C.exec('lo.card', { card: 'chip' }); view('chip', 'macros'); H.frames(1);
       let k = null; for (let i = 0; i < 20 && !k; ++i) { U.lo.scr['lo.chip.m'] = { y: i * 20, v: 0 }; H.frames(1); k = K.hits.find(h => /^lo\.chip\.k\./.test(h.id)); }
       assert(k, 'CHIP: the CUBE registers\' cube'); assert.deepStrictEqual(cubeLint(/lo\.chip/), [], 'no lint on CHIP');

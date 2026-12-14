@@ -136,7 +136,7 @@ function cube(spec, x, y, w, h) {
     { id: 'room.s.play', cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play' }, { id: 'room.showAgain', cmd: 'room.show', label: 'SHOW ME' }]);
   const rw = 230, cx = x + 20, cw = w - 60 - rw, rx = cx + cw + 20, cy = ty + 8, ch = by - cy - 16;
   // the views, as tabs over the cube: the one this step is about marked ●, the one shown pressed
-  const all = q.kind === 'harmony' ? ['frames', 'torus', 'wire'] : q.kind === 'wave' ? K.cube.VIEWS.filter(v => v !== 'torus' || (q.op && (q.op.wrapX || q.op.wrapY || q.op.wrapZ))) : ['frames', 'wire', 'slices'];
+  const all = q.kind === 'harmony' ? ['frames', 'torus', 'wire'] : q.kind === 'lfo' ? ['slices', 'frames', 'wire'] : q.kind === 'wave' ? K.cube.VIEWS.filter(v => v !== 'torus' || (q.op && (q.op.wrapX || q.op.wrapY || q.op.wrapZ))) : ['frames', 'wire', 'slices'];
   const now = (K.cube.state(q.id) || { view: q.view }).view;
   K.tabs('room.s.views', cx, cy, Math.min(cw, all.length * 84), 18, all.map(v => ({ id: 'room.s.view.' + v, cmd: 'cube.view', args: { id: q.id, v }, label: (v === q.view ? '● ' : '') + (VIEW_NAMES[v] || v.toUpperCase()), icon: null, on: now === v,
     tip: v === q.view ? 'This step is about the cube seen as ' + (VIEW_NAMES[v] || v) : 'See the cube as ' + (VIEW_NAMES[v] || v) })), { font: 'ui', col: 'amber' });
@@ -157,6 +157,10 @@ function cube(spec, x, y, w, h) {
       big('room.s.' + key, 'op.value', { k: 0, key, value: on ? 0 : 1 }, 'WRAP ' + 'XYZ'[a], { on, tip: on ? 'XYZ'[a] + ' is a circle. Click to give it two ends' : 'Make ' + 'XYZ'[a] + ' a circle: past the last wave, the first' }); });
     if (st.check.cube === 'rule') ['MIX', 'STEP'].forEach((lab, v) => big('room.s.rule' + v, 'op.value', { k: 0, key: 'rule', value: v }, lab, { on: (op.rule | 0) === v,
       tip: v ? 'Play the nearest wave alone, a step at a time' : 'Blend the waves round the point' }));
+  } else if (q.kind === 'lfo' && q.lfo) {
+    const pl = M.lfoPlace(q.lfo.shape | 0), now = (q.lfo.shape | 0) === 13 ? 'A BLEND' : pl >= 0 ? M.LFO_SHAPES[q.lfo.shape | 0] : M.LFO_SHAPES[q.lfo.shape | 0] || '';
+    say('LFO 1: ' + now, 'white'); say('BENT ' + Math.min(q.bent, need) + ' OF ' + need, q.bent >= need ? 'plus' : 'amber');
+    big('room.s.lfoWander', 'lfo.wander', { k: 0 }, 'WANDER');
   } else if (q.kind === 'harmony') {
     const pr = M.song.progs[0], names = pr ? pr.chords.map(c => window.S88Chords.name(c, M.song)) : [];
     say(names.slice(-6).join(' '), 'white'); say('A WALK OF ' + Math.min(q.walk, need) + ' OF ' + need, q.walk >= need ? 'plus' : 'amber');
@@ -170,6 +174,7 @@ function cube(spec, x, y, w, h) {
   }
   const qy = cy + 26, qh = ch - 26;
   if (q.kind === 'wave' && q.op) V.opCube(q.op, 0, cx, qy, cw, qh, true);
+  else if (q.kind === 'lfo' && q.lfo) { const d = Object.assign(V.lfoCube(q.lfo, 0, true), { title: 'LFO 1 · ' + (q.lfo.table || 'LFO SHAPES') }); d.views = [K.cube.viewOf(q.id, d, cw, qh)]; K.cube(q.id, cx, qy, cw, qh, d); } // (its views are the tabs over it)
   else if (q.kind === 'harmony') V.harmonyCube('rm.harm', cx, qy, cw, qh, 0);
   else if (q.kind === 'rhythm') V.rhythmPanel(cx, qy, cw, qh);
   else if (q.kind === 'chip' && q.op) {

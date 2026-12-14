@@ -25,7 +25,10 @@ float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, doub
     ph[k] = p;
     if (p < prev) { hold[k + 2] = hold[k]; hold[k] = float(r >> 8) / float(1 << 23) - 1; }
     float y = 0;
-    switch (L.shape) {
+    // a closed-form shape a route to LFO n SHAPE moves is read from LFO SHAPES, from its place (docs/CUBE.md)
+    const int place = lfoPlace(L.shape);
+    const bool bent = place >= 0 && posAdd != 0.f && L.tab != nullptr;
+    switch (bent ? int(LFO_CUBE) : L.shape) {
     case 0: y = fsin(p); break;
     case 1: y = float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p); break;
     case 2: y = float(2 * p - 1); break;
@@ -49,7 +52,8 @@ float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, doub
     case LFO_CUBE: // a wave set's frames as the shape, read where it stands (docs/CUBE.md): as stored, no band-limiting at this rate
         if (L.tab != nullptr && L.tab->raw != nullptr && L.tab->frames > 0) {
             const WaveSet& ws = *L.tab;
-            const float pt[3] = { clampf((L.pos + posAdd) / 127, 0, 1) * float(std::max(1, ws.dims[0]) - 1), clampf(L.posY / 127, 0, 1) * float(std::max(1, ws.dims[1]) - 1), 0 };
+            const float x0 = bent ? float(place) * 127.f / 8.f : L.pos, y0 = bent ? 0.f : L.posY;
+            const float pt[3] = { clampf((x0 + posAdd) / 127, 0, 1) * float(std::max(1, ws.dims[0]) - 1), clampf(y0 / 127, 0, 1) * float(std::max(1, ws.dims[1]) - 1), 0 };
             Corners c;
             cornersOf(ws, pt, c);
             const double x = p * 256;
@@ -878,7 +882,9 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         b.rr = rr;
         b.shape = clampd(P.fshape, 0, 127) / 127;
         b.ramp = v.fresh ? 0 : n;
+        v.filtAt[0] = clampf(cutBase + cut, 0, 127); v.filtAt[1] = clampf(resBase + res, 0, 127); v.filtAt[2] = fenvBase - lagEnv;
     }
+    v.filtOn = filt != 0;
     if (para) { // the newest key's voice sets the shared filter; none runs in a voice
         auto& pa = rt.para;
         if (v.age == pa.newest) { pa.filt = filt; if (filt) { pa.fc = float(b.fc); pa.rr = float(b.rr); pa.shape = float(b.shape); } }

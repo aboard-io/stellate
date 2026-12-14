@@ -4,7 +4,8 @@
 use "room"
 
 # one cube at a time, drawn big in the view the step is about; a house band plays under it. The keys play a cube of
-# bell-like waves (GLASS), the drums a row the rhythm cube rewrites, the chords a path through the harmony cube
+# bell-like waves (GLASS), an LFO bends their filter, the drums a row the rhythm cube rewrites, the chords a path through
+# the harmony cube
 let room = {
   title: "CUBES",
   surface: "cube",
@@ -26,6 +27,10 @@ let room = {
       "Press STEP, then drag the point. Listen for the jumps.",
       "step", read_stepped(),
       "MIX blends the waves round the point. STEP plays the nearest one alone, like an old chip changing waves."),
+    cubestep("Bend an LFO", "lfo", "slices",
+      "Press PLAY. LFO 1 wobbles the keys' filter. Click another shape in its row, then drag the point between two.",
+      "lfo", lfo_bent(48),
+      "An LFO's shape is a place too. Between two shapes it plays a blend of them, so one wobble can turn into another."),
     cubestep("Walk the chords", "harmony", "frames",
       "The song starts at home. Click the arrows P, L, R or a fifth to add a chord one move away. Make four.",
       "walk", chords_walked(4),

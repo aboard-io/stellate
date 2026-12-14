@@ -152,17 +152,21 @@ const playForm = async () => {
 
 // ---- CUBES: one cube at a time (docs/CUBE.md), drawn big in the view that shows best what the step is about. A band's
 // song plays; the keys (track 2) play a cube oscillator on GLASS (a script of the cube library makes it), the drums
-// (track 0) a row the rhythm cube rewrites, the song's chords a path through the harmony cube. A step names its cube
-// ("wave", "harmony", "rhythm", "chip") and its view; everything it asks is done with the cube's own commands
+// (track 0) a row the rhythm cube rewrites, the song's chords a path through the harmony cube, the keys' LFO 1 a point in
+// its cube of shapes, bending their filter. A step names its cube ("wave", "lfo", "harmony", "rhythm", "chip") and its
+// view; everything it asks is done with the cube's own commands
 const KEYS = 2, DRUMS = 0, HAT = 2;
 const CH = window.S88Chords;
 /** what a step's cube is on, and how far a check has come */
-const cb = { base: [0, 0, 0], lo: 0, hi: 0 };
+const cb = { base: [0, 0, 0], lo: 0, hi: 0, lfo: 0 };
 const cubeOf = (/** @type {any} */ st) => String((st && st.cube) || 'wave');
 /** the keys' first operator: the cube oscillator the wave steps move @returns {Operator | null} */
 const keysOp = () => { const tr = M.song.tracks[KEYS], pt = tr && /** @type {Patch | undefined} */ (tr.patch); return pt && pt.ops && pt.ops[0] && pt.ops[0].type === 'TABLE' ? pt.ops[0] : null; };
 const keysPatch = () => { const tr = M.song.tracks[KEYS]; return tr ? /** @type {Patch} */ (tr.patch) : null; };
 const ptOf = () => { const o = keysOp(); return o ? [o.pos | 0, o.posY | 0, o.posZ | 0] : [0, 0, 0]; };
+/** the keys' LFO 1, the LFO step's: where it stands in its cube of shapes (0..127) */
+const lfoOf = () => { const pt = keysPatch(), L = pt && pt.lfo ? pt.lfo[0] : null; return L || null; };
+const lfoAt = () => { const L = lfoOf(); if (!L) return 0; const pl = M.lfoPlace(L.shape | 0); return (L.shape | 0) === 13 ? +L.pos || 0 : pl >= 0 ? M.lfoPlacePos(pl) : 0; };
 /** the drum row the rhythm step sweeps: its hits, now */
 const rowNow = () => (U.track === DRUMS ? A.rhythmRow(C.ctx()).hits.length : 0);
 /** the song's first progression as a walk: each chord one move (P L R, a fifth) from the one before */
@@ -179,16 +183,21 @@ const chipTicks = () => { const pt = keysPatch(), ch = pt && /** @type {any} */ 
 /** the step's track, selected: the drums for the rhythm cube, else the keys */
 const cubeTrack = () => { const k = cubeOf(step()), t = k === 'rhythm' ? DRUMS : KEYS; U.room.track = t; if (U.track !== t && A.selectTrack) A.selectTrack(t); if (k === 'rhythm') U.pad = HAT; U.op = 0; };
 /** the step's view, set on its cube (not a command: the step chose it, you did not) */
-A.roomCubeId = () => ({ wave: 'op0.cube', harmony: 'rm.harm', rhythm: 'pat.rc', chip: 'rm.chip' })[cubeOf(step())] || 'op0.cube';
+A.roomCubeId = () => ({ wave: 'op0.cube', lfo: 'rm.lfo', harmony: 'rm.harm', rhythm: 'pat.rc', chip: 'rm.chip' })[cubeOf(step())] || 'op0.cube';
 const cubeView = () => { const st = step(); if (st && st.view) U.cubeView[A.roomCubeId()] = Object.assign({}, U.cubeView[A.roomCubeId()], { v: String(st.view) }); };
-const cubeBegin = () => { cubeTrack(); cb.base = ptOf(); cb.lo = cb.hi = rowNow(); };
+const cubeBegin = () => { cubeTrack(); cb.base = ptOf(); cb.lo = cb.hi = rowNow(); cb.lfo = lfoAt(); };
 /** what the cube step is about, for the drawing and LO-RES */
 A.roomCube = () => {
   const st = step(); if (!st || st.cube == null) return null;
   const op = keysOp(), c = chipTicks();
   return { kind: cubeOf(st), view: String(st.view || ''), id: A.roomCubeId(), op, chip: c, hits: rowNow(), moved: Math.round(ptOf().reduce((s, v, i) => s + Math.abs(v - cb.base[i]), 0)),
-    walk: walkLen(), swept: cb.hi - cb.lo };
+    walk: walkLen(), swept: cb.hi - cb.lo, lfo: lfoOf(), bent: Math.round(Math.abs(lfoAt() - cb.lfo)) };
 };
+/** the keys' LFO 1 made to be heard: a shape that is a place, a slow quarter-note sync, a route to the filter's cutoff */
+const lfoReady = () => { const L = lfoOf(); if (!L) return;
+  if (!C.can('lfo.pos', { k: 0 })) C.exec('lfo.shape', { k: 0, value: 0 });
+  if (C.can('lfo.sync', { k: 0, value: 9 }) && (L.div | 0) === 0) C.exec('lfo.sync', { k: 0, value: 9 });
+  if (C.can('mod.wire', { src: 'LFO 1', dst: 'CUTOFF', amt: 45 })) C.exec('mod.wire', { src: 'LFO 1', dst: 'CUTOFF', amt: 45 }); };
 const glide = async (/** @type {string} */ key, /** @type {number} */ to, ms = 1600) => {
   const op = keysOp(); if (!op) return; const from = +(/** @type {any} */ (op))[key] || 0;
   for (let i = 1; i <= 16; ++i) { C.exec('op.value', { k: 0, key, value: Math.round(from + (to - from) * i / 16) }, { merge: 'room.glide.' + key }); await wait(ms / 16); }
@@ -202,7 +211,8 @@ A.roomKinds.cube = {
     for (const [key, value] of /** @type {[string, number][]} */ ([['pos', 64], ['posY', 64], ['posZ', 32], ['drive', 0], ['rule', 0], ['wrapX', 0]])) if (C.can('op.value', { k: 0, key, value })) C.exec('op.value', { k: 0, key, value });
     U.room.track = KEYS; U.chords.p = 0; U.chords.sel = 0;
   },
-  step() { cubeTrack(); cubeView(); cb.base = ptOf(); cb.lo = cb.hi = rowNow();
+  step() { cubeTrack(); cubeView(); cb.base = ptOf(); cb.lo = cb.hi = rowNow(); cb.lfo = lfoAt();
+    if (cubeOf(step()) === 'lfo') { U.room.busy++; try { lfoReady(); } finally { U.room.busy--; } cb.lfo = lfoAt(); } // (LFO 1 on the keys' filter, slow enough to hear: the room's doing)
     if (cubeOf(step()) === 'harmony' && ((M.song.progs || [])[0] || { chords: [] }).chords.length !== 1) { U.room.busy++; try { C.exec('prog.path', { p: 0, path: [{ at: [0, 0, 0], beats: 4 }] }); } finally { U.room.busy--; } } }, // (the walk starts at home, one chord: the room's doing, not a move of yours)
   begin() { cubeBegin(); },
   met(c) {
@@ -214,6 +224,7 @@ A.roomKinds.cube = {
     if (c.cube === 'rule') return !!op && (op.rule | 0) === 1;
     if (c.cube === 'walk') return walkLen() >= +(c.n || 4);
     if (c.cube === 'sweep') { const h = rowNow(); cb.lo = Math.min(cb.lo, h); cb.hi = Math.max(cb.hi, h); return cb.hi - cb.lo >= +(c.n || 4); }
+    if (c.cube === 'lfo') return Math.abs(lfoAt() - cb.lfo) >= +(c.n || 48);
     if (c.cube === 'chip') { const t = chipTicks(); return !!t && t.n >= +(c.n || 3) && new Set(t.ms[0]).size >= 2; }
     return false;
   },
@@ -225,6 +236,8 @@ A.roomKinds.cube = {
     else if (w === 'wander') { U.room.said = 'WANDER draws a path round the point: it walks it with every note.'; C.exec('cube.wander', { k: 0 }); await wait(4000); }
     else if (w === 'wrap') { U.room.said = 'X becomes a circle: past the last wave it comes round to the first.'; C.exec('op.value', { k: 0, key: 'wrapX', value: 1 }); await glide('pos', 127, 2400); }
     else if (w === 'step') { U.room.said = 'STEP: the nearest wave alone. The sweep comes in steps, not a blend.'; C.exec('op.value', { k: 0, key: 'rule', value: 1 }); await glide('pos', 127, 2400); }
+    else if (w === 'lfo') { U.room.said = 'LFO 1 goes from sine through every shape: listen to the wobble change.'; lfoReady();
+      for (let i = 1; i <= 16; ++i) { C.exec('lfo.pos', { k: 0, value: Math.round(127 * i / 16) }, { merge: 'room.glide.lfo' }); await wait(240); } }
     else if (w === 'walk') { U.room.said = 'R, then L, then a fifth up: each chord keeps notes of the one before.';
       for (const mv of ['R', 'L', 'UP']) { const pr = M.song.progs[0]; C.exec('chord.walk', { p: 0, i: pr.chords.length - 1, move: mv }); U.chords.sel = M.song.progs[0].chords.length - 1; await wait(1200); } }
     else if (w === 'sweep') { U.room.said = 'The density goes up a hit at a time: the hits it had stay.';

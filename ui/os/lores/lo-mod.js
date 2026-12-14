@@ -21,14 +21,15 @@ C.defs('lores', [
 /** @param {Rect} r @param {LoPage} p */
 function lfo(r, p) {
   const b = LO.header(r, p), pt = V.patch(), k = clamp(lfoK, 0, ML().NL() - 1), L = (pt.lfo || [])[k] || M.lfo(), A = { k };
-  const drawn = (L.shape | 0) === 11, glides = [11, 12].includes(L.shape | 0), n32 = ML().stepsOf(L).length === 32; // (section 31)
+  const drawn = (L.shape | 0) === 11, glides = [11, 12].includes(L.shape | 0), n32 = ML().stepsOf(L).length === 32, placed = C.can('lfo.pos', A); // (section 31; docs/CUBE.md, the LFO cube)
   const pic = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => drawn ? V.lfoStepsBox('lo.md.draw', L, k, x, y, w, h, 't3') : V.lfoPic(L, x, y, w, h, 't3');
   const rows = [
     { row: Array.from({ length: ML().NL() }, (_, j) => B('lo.lfo', { k: j }, 'LFO ' + (j + 1), null, { on: k === j, col: 't3', ink: 'ink' })) },
-    ...((L.shape | 0) === 13 ? [] : [{ h: drawn ? 44 : 30, draw: pic }]), // (a CUBE LFO's picture is its cube)
+    // (docs/HIG.md 13) an LFO that is a place is its cube: its shapes the named places, a point a finger drags between
+    // them, REC and WANDER; a generator its picture (DRAWN its steps to draw)
+    ...(placed ? LO.cube('lo.md.k', V.lfoCube(L, k, true), { h: 120, cols: 3 }) : [{ h: drawn ? 44 : 30, draw: pic }]), // (its nine shapes three by three)
     { row: [{ pick: 'lfo.shape', args: A, label: 'SHAPE' }, { pick: 'lfo.sync', args: A, label: 'SYNC' }] },
-    // CUBE (docs/HIG.md 13): the set it reads its shape from, and where it stands in it, a point a finger drags
-    ...((L.shape | 0) === 13 ? [{ pick: 'lfo.table', args: A, label: 'SET' }, ...LO.cube('lo.md.k', V.lfoCube(L, k, true), { h: 64 })] : []),
+    ...(placed ? [{ pick: 'lfo.table', args: A, label: 'SET' }] : []),
     ML().divOf(L) ? { text: 'IT FOLLOWS THE TEMPO: ' + (window.S88D.LFO_DIVS[ML().divOf(L)] || ''), col: 'g5' } : { bar: 'lfo.rate', args: A, label: 'RATE', col: 't3' },
     { bar: 'lfo.delay', args: A, label: 'DELAY', col: 't3' },
     { bar: 'lfo.depth', args: A, label: 'DEPTH', col: 't3' },

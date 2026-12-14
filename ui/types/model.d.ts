@@ -171,6 +171,8 @@ interface S88Model {
   MAX_TABLE_FRAMES: number; MAX_CARD_FRAMES: number; RATIOS: number[];
   ALGOS: { name: string; mods: number[][]; out: number[]; ring?: number[] }[]; ALGO_LAYER: number;
   LFO_SHAPES: string[]; LFO_SHAPE_TIPS: string[]; SYNCS: string[]; LFO_DIVS: string[];
+  /** (docs/CUBE.md, the LFO cube) the closed-form shapes, in their order as the places of LFO SHAPES; a shape's place (-1: a generator); a place's X */
+  LFO_PLACE_SHAPES: number[]; lfoPlace(shape: number): number; lfoPlacePos(i: number): number;
   lfoDivOfSync(sync: number): number;
   FILTERS: string[]; TMODES: string[]; MAX_TRACKS: number;
   /** the filter library (section 50): [name, group, slots, shape label, tip] for each type */

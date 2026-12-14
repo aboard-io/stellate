@@ -754,7 +754,7 @@ interface S88AppApi {
   roomChords(): { slots: number[], at: number, busy: boolean, nums: string[], names: string[] };
   /** the CUBES studio's step (os/app/room-surfaces.js): its cube (wave, harmony, rhythm, chip), the view it is about, the
    * keys' cube oscillator, the chip's ticks, and how far each check has come */
-  roomCube(): { kind: string, view: string, id: string, op: Operator | null, chip: { ms: number[][], n: number, loop: number } | null, hits: number, moved: number, walk: number, swept: number } | null;
+  roomCube(): { kind: string, view: string, id: string, op: Operator | null, chip: { ms: number[][], n: number, loop: number } | null, hits: number, moved: number, walk: number, swept: number, lfo: Lfo | null, bent: number } | null;
   /** the region id of the cube the CUBES step shows */
   roomCubeId(): string;
   /** the chip's cube registers edited as a path through the keys' cube: a place a tick on all three */

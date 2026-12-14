@@ -513,12 +513,18 @@ function formView(x, y, w, h, at, pb, starts) {
     time: (i, ms, mg) => { const q = s.sections[i - 1]; if (q) C.exec('section.bars', { k: i - 1, bars: clamp(Math.round(ms / f.barMs / (q.repeat || 1)), 1, 256) }, mg ? { merge: mg } : {}); },
     select: i => { if (i >= 0 && i < s.sections.length && i !== U.arrange.at) C.exec('section.select', { k: i }); } };
   FORM_IDS.forEach(id => { U.cubeSel[id] = at; });
-  const path = { places: f.places, loop: -1, rel: -1, name: 'THE FORM' };
+  const path = { places: f.places, loop: -1, rel: -1, name: 'THE FORM' }, take = A.formTakeNow();
+  // (REC: the take, PERFORM's: while it records, a click on a scene goes there and is the take's next place, the form faint beside it)
+  const tk = take.list.filter(q => f.at[q.i]).map((q, k, l) => { const p = f.at[q.i], prev = l[k - 1]; return { x: p[0], y: p[1], z: p[2], time: !prev ? 0 : prev.bar != null && q.bar != null && q.bar > prev.bar ? (q.bar - prev.bar) * f.barMs : 4 * f.barMs }; });
+  /** @type {CubePathEdit} */
+  const tpe = { cmds: ['form.go', 'form.go', 'form.go'], add: (i, p) => { const n = sceneAt(p); if (n.i >= 0) C.exec('form.go', { i: n.i }); },
+    move: (i, p) => { const n = sceneAt(p); if (n.i >= 0 && take.list[i]) take.list[i].i = n.i; }, del: i => { take.list.splice(i, 1); } };
   // where the song is: walked along the form by the bar playing (one scene looping: its section's bar), else the chosen section
   const here = f.places[at], live = pb >= 0 ? K.cube.songAt('song.form', path, { ms: pb * 4 * 60000 / Math.max(20, s.bpm || 120) }) : here ? [here.x, here.y, here.z] : null;
   const desc = (/** @type {CubeViewName} */ v) => /** @type {CubeDesc} */ ({ dims: [2, 2, 2], axes: ['PARTS PLAYING', 'NOTES A BAR', 'PITCH'], fmt: f.fmt, title: 'FORM', views: [v], bar: false, view: v, lattice: 'marks',
-    marks: s.scenes.map((sc, i) => ({ name: sc.name, at: f.at[i] })), live, read, paths: [path], edit: 0, pathEdit: pe });
-  K.cubeBar('song.form', x, y, w, Object.assign(desc('wire'), { of: FORM_IDS, viewButton: false }));
+    marks: s.scenes.map((sc, i) => ({ name: sc.name, at: f.at[i] })), live, read, paths: take.on ? [{ places: tk, loop: -1, rel: -1, name: 'THE TAKE' }, path] : [path], edit: 0, pathEdit: take.on ? tpe : pe });
+  K.cubeBar('song.form', x, y, w, Object.assign(desc('wire'), { of: FORM_IDS, viewButton: false, wander: { cmd: 'form.wander' },
+    take: { cmd: 'form.take', on: take.on, tip: take.on ? 'Stop: the scenes gone to become the song\'s sections' : 'Record a take: click the scenes in turn, and the bars between them; again, the take is the form' } }));
   // WIRE the main one, SLICES beside it, the RIBBON (the form in time, its places dragged earlier or later) under both
   const cy = y + 18, ch = h - 18, rh = clamp(Math.round(ch * 0.28), 80, 120), th = ch - rh - 6, rw = Math.min(th + 40, Math.floor(w * 0.4)), cw = w - rw - 8;
   K.cube(FORM_IDS[0], x, cy, cw, th, desc('wire'));

@@ -28,7 +28,7 @@ function sequence(r, p) {
     // path is not edited here: the CHORD view's WALK and NEXT add a step), WANDER and KEEP under it. On its side (200
     // high) a triad would be 35 by 11 to 22 px: the tiles above stay alone
     if (b.h >= LATTICE_H) { const d = V.harmonyDesc('lo.ch.k', pi); // (HI-RES's, V.harmonyDesc: drawn bare, the whole width, WANDER and KEEP big under it)
-      rows.push({ h: Math.min(230, b.h - 6 * LO.ROW), row: [{ draw: (x, y, w, h) => K.cube('lo.ch.k', x, y, w, h, Object.assign({}, d, { bare: true, touch: LO.MIN, edit: null, pathEdit: null })) }] });
+      rows.push({ h: Math.min(230, b.h - 6 * LO.ROW), row: [{ draw: (x, y, w, h) => K.cube('lo.ch.k', x, y, w, h, Object.assign({}, d, { bare: true, touch: LO.MIN, edit: null, pathEdit: null, point: null })) }] });
       const wd = d.wander, kp = d.keep; if (wd && kp) rows.push({ row: [B(wd.cmd, wd.args || {}, 'WANDER', 'random'), B(kp.cmd, kp.args || {}, 'KEEP', 'star')] }); }
     const users = s.scenes.filter(sc => V.progOfScene(s, sc) === pr).map(sc => sc.name);
     rows.push({ row: [B('lo.sheet', { kind: 'progScenes', p: pi }, users.length ? 'PLAYED IN ' + users.length + ' SCENE' + (users.length === 1 ? '' : 'S') : 'NO SCENE PLAYS IT', 'scene', { tip: 'Which scenes play this sequence' })] });

@@ -20,8 +20,8 @@
     {
       "name": "THE STAGE",
       "where": "STAGE, the second view",
-      "text": "STAGE, beside STRIPS, puts every track on one stage: LEFT-RIGHT its pan, NEAR-FAR its level (up is nearer), DRY-WET its send A. Press a track's point to choose it; drag it. A track PLACE puts is the same point there: its azimuth in front, its distance. REC, then a drag, makes its automation, one round a pattern, drawn as its path. The faders under it set each exactly.",
-      "cmds": ["mix.view", "mix.path"]
+      "text": "STAGE puts every track on one stage: LEFT-RIGHT its pan, NEAR-FAR its level (up is nearer), DRY-WET its send A. Press a track's point to choose it; drag it. Points that overlap fan out under the pointer. A track PLACE puts is the same point there. REC, then a drag, makes its automation, one round a pattern; WANDER makes a drift around it. The faders under it set each exactly.",
+      "cmds": ["mix.view", "mix.path", "mix.wander"]
     },
     {
       "name": "THE STRIPS",
