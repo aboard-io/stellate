@@ -803,6 +803,7 @@ declare var S88Spl: S88SplApi;
 interface S88MangleApi { READS: Record<string, string>; ENDS: string[]; FNS: Record<string, [string, number, number]>; read(name: string, makes: boolean, lines: { line: number, text: string }[], at: number): { name: string, about: string, makes: boolean, graph: MicroGraph }; calls(r: { name: string, about: string, makes: boolean, graph: MicroGraph }, spl?: string): any[][]; text(graph: MicroGraph, name: string, about?: string, defaults?: number[]): string[] }
 declare var S88Mangle: S88MangleApi;
 interface FaceControl {
+  marks?: Record<number,string>;
   start?: number;
   group?: string; order?: number;
   label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'switch'; low: number; high: number;

@@ -1,0 +1,48 @@
+# @title ZDF filter
+# @factory 3
+# @icon fx:FILTER
+# @about Raise Resonance and sweep Mode. At 50% the narrow band around Cutoff comes through on its own.
+effect "ZDF FILTER"
+  about "Two linked stages split the sound into lows, a band around the cutoff and highs."
+  knob CUTOFF = 60
+  knob RES = 30
+  knob MODE = 0
+  knob DRIVE = 0
+  faceplate "ZDF filter"
+  meter level
+  signal buzz
+  scope wave 16 ms
+  control CUTOFF "Cutoff" exp 20 20000 "Hz" "Move the boundary between low and high frequencies."
+  control RES "Resonance" linear 0 100 "%" "Bring out the frequencies near the cutoff."
+  control MODE "Mode" linear 0 100 "%" "Low-pass at 0%, band-pass at 50%, high-pass at 100%. Blend anywhere between."
+  mark MODE 0 "Low"
+  mark MODE 50 "Band"
+  mark MODE 100 "High"
+  control DRIVE "Drive" linear 1 8 "x" "Round the peaks before splitting the sound into bands."
+
+  softClip(scaled(DRIVE), 0, 1)
+  let g = prewarp(scaled(CUTOFF))
+  let damping = 2 - 1.95 * RES
+  let loss = g + damping
+  let solve = 1 / (1 + g * loss)
+  let level = 1 / sqrt(scaled(DRIVE))
+
+  # Keep the band peak level as the resonance changes.
+  let position = 2 * MODE
+  let lows = max(0, 1 - position)
+  let highs = max(0, position - 1)
+  let mids = (1 - (lows + highs)) * damping
+
+  for x in stereo
+    state s1 = 0
+    state s2 = 0
+    let high = (x - s1 * loss - s2) * solve
+    let first = high * g
+    let band = first + s1
+    s1 = band + first
+    let second = band * g
+    let low = second + s2
+    s2 = low + second
+    x = (low * lows + band * mids + high * highs) * level
+  end
+end

@@ -1,0 +1,57 @@
+# @title ZDF ladder
+# @factory 8
+# @icon fx:FILTER
+# @about Set Cutoff near 500 Hz. Sweep Poles from 2 to 4 and listen for the top of the buzz to soften.
+effect "ZDF LADDER"
+  about "Four low-pass stages feed back into the first. Blend the second and fourth outputs to change the slope."
+  knob CUTOFF = 55
+  knob RES = 40
+  knob DRIVE = 0
+  knob POLES = 100
+  faceplate "ZDF ladder"
+  meter level
+  signal buzz
+  scope wave 16 ms
+  control CUTOFF "Cutoff" exp 20 20000 "Hz" "Move the boundary between low and high frequencies."
+  control RES "Resonance" linear 0 100 "%" "Bring out the frequencies near the cutoff."
+  control DRIVE "Drive" exp 1 8 "x" "Round the peaks before the first stage."
+  control POLES "Poles" linear 2 4 "" "Blend a gentle two-pole rolloff with a steeper four-pole rolloff."
+
+  softClip(scaled(DRIVE), 0, 1)
+  let g = prewarp(scaled(CUTOFF))
+  let keep = 1 / (1 + g)
+  let step = g * keep
+  let square = step * step
+  let feedback = 3.98 * RES
+  let solve = 1 / (1 + square * square * feedback)
+  let level = (1 + 0.6 * feedback) / sqrt(scaled(DRIVE))
+
+  # How much of each stage's history reaches the last output?
+  let twoPole = 1 - POLES
+  let from3 = step * keep
+  let from2 = square * keep
+  let from1 = from2 * step
+
+  for x in stereo
+    state s1 = 0
+    state s2 = 0
+    state s3 = 0
+    state s4 = 0
+    # Solve the feedback for this sample before advancing the four stages.
+    let past = s1 * from1 + s2 * from2 + s3 * from3 + s4 * keep
+    let v0 = (x - past * feedback) * solve
+    let d1 = (v0 - s1) * step
+    let v1 = d1 + s1
+    s1 = v1 + d1
+    let d2 = (v1 - s2) * step
+    let v2 = d2 + s2
+    s2 = v2 + d2
+    let d3 = (v2 - s3) * step
+    let v3 = d3 + s3
+    s3 = v3 + d3
+    let d4 = (v3 - s4) * step
+    let v4 = d4 + s4
+    s4 = v4 + d4
+    x = (v2 * twoPole + v4 * POLES) * level
+  end
+end

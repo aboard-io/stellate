@@ -155,8 +155,8 @@ module.exports = (H, assert) => {
       assert.strictEqual(V.faceValue(pitch,41,100),'F3-40c');
       assert.strictEqual(A.faceValue(pitch,41,100),'52.6MIDI');
       const editable=Object.keys(MC.OWN).filter(name=>MC.OWN[name].spl);
-      assert.deepStrictEqual(editable.slice(0,8),['PLUCKED STRING','FUZZ 2X','FOLDER','DIFFUSER','STIFF STRING','SMOOTHER','LINE ENHANCER','LOOK COMP']);
-      OWN.push(...editable.slice(8));
+      assert.deepStrictEqual(editable.slice(0,10),['ZDF FILTER','PLUCKED STRING','FUZZ 2X','FOLDER','ZDF LADDER','DIFFUSER','STIFF STRING','SMOOTHER','LINE ENHANCER','LOOK COMP']);
+      OWN.push(...editable.slice(10));
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);
@@ -1288,6 +1288,19 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(A.inserts(M.song.tracks[1])[0].p.slice(0,4),[20,64,60,35]);
       Doc.undo(); Doc.undo(); assert.strictEqual(json(M.song),before);
     } finally { L.playBuffer=play; Doc.load(original); Object.assign(U.design,design); Object.assign(U.spl,saved); H.frames(1); }
+  };
+  T['design: SPL labels exact positions on a continuous filter control'] = async () => {
+    const saved={...U.spl}, design={...U.design};
+    try {
+      H.page('design');
+      await C.exec('spl.open',{name:'effects/zdf-filter'});
+      C.exec('spl.effect',{k:2,value:50}); H.wait(300);
+      const d=A.effectDraft(), mode=d.read.face.controls[2];
+      assert.deepStrictEqual([0,49,50,51,100].map(n=>V.faceValue(mode,n,100)),['Low','49%','Band','51%','High']);
+      assert.strictEqual(A.faceValue(mode,50,100),'50%');
+      assert.strictEqual(V.faceValue(mode,1,2),'Band');
+      assert.ok(d.wet); lints('ZDF filter');
+    } finally { Object.assign(U.spl,saved); Object.assign(U.design,design); H.frames(1); }
   };
   T['design: Signed waves follow the rate in Script'] = async () => {
     const original=V.clone(M.song), saved={...U.spl}, design={...U.design};

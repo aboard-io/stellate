@@ -881,6 +881,25 @@ int main() {
             check(p.ok && left == (roundAt ? 0 : -tiny) && right == 1,
                   "SAMPLE filter arithmetic preserves register writes and rounding at step " + std::to_string(roundAt));
         }
+        // Keep a sub-float increment alive through each integrator group.
+        // An explicit rounding flag anywhere in the group must erase it.
+        for (bool residual : {false, true}) for (int roundAt = 0; roundAt <= (residual ? 4 : 3); ++roundAt) {
+            auto flag = [roundAt](int i) { return roundAt == i ? ",0,1]" : "]"; };
+            std::string code = "[\"KSET\",8,0,0,1],[\"KSET\",12,0,0,0],[\"SAMPLE\"],[\"KLAST\",9,0],"
+                               "[\"KADD\",9,8,9],[\"KMUL\",9,9,8";
+            code += flag(1);
+            if (residual) code += std::string(",[\"KSUB\",10,9,12") + flag(2) + ",[\"KSUB\",11,10,12" + flag(3)
+                                + ",[\"KMUL\",11,11,8" + flag(4);
+            else code += std::string(",[\"KADD\",10,9,12") + flag(2) + ",[\"KADD\",11,10,12" + flag(3);
+            const auto p = p4(code + ",[\"KSUB\",11,11,8],[\"KSUB\",10,10,8],[\"BK\",2,11],[\"BK\",3,10],"
+                                     "[\"END\"],[\"BMOV\",0,2],[\"BMOV\",1,3]");
+            mc::Machine m; m.load(p, SR);
+            const float k[mc::NKNOB] = {}, tiny = 0x1p-26f;
+            float left = 0, right = 0;
+            m.run(&tiny, &tiny, &left, &right, 1, k, 120, 0, 0);
+            check(p.ok && left == (roundAt ? 0 : tiny) && right == (roundAt && roundAt <= 2 ? 0 : tiny),
+                  std::string(residual ? "residual" : "integrator") + " rounding at step " + std::to_string(roundAt));
+        }
         // Delay pairs preserve both buffers and the scalar result across
         // chunks. The neighbouring copy can also refer to a different buffer.
         for (bool paired : {false, true}) {

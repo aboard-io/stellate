@@ -585,7 +585,9 @@ window.S88App.splFiles = {
     "smoother",
     "stiff-string",
     "string",
-    "tremolo"
+    "tremolo",
+    "zdf-filter",
+    "zdf-ladder"
   ],
   "transitions": [
     "auto",
@@ -1015,6 +1017,18 @@ window.S88App.splMetadata = {
     "title": "Tremolo",
     "icon": "pMod",
     "about": "Set Depth to full. Double the pulse and count the swells between beat lines."
+  },
+  "effects/zdf-filter": {
+    "title": "ZDF filter",
+    "factory": "3",
+    "icon": "fx:FILTER",
+    "about": "Raise Resonance and sweep Mode. At 50% the narrow band around Cutoff comes through on its own."
+  },
+  "effects/zdf-ladder": {
+    "title": "ZDF ladder",
+    "factory": "8",
+    "icon": "fx:FILTER",
+    "about": "Set Cutoff near 500 Hz. Sweep Poles from 2 to 4 and listen for the top of the buzz to soften."
   },
   "lessons/bell": {
     "icon": "oFM",

@@ -500,43 +500,7 @@ OWN.push(prog('BAND SHUFFLE', 'Sixteen bands: every EVERY beats each band\'s env
   }));
 
 
-// ---------------------------------------------------------------- the factory's own, a sample at a time (spec 72)
-// Written in SAMPLE ... END (microcode version 4): inside, a block register read before the region writes it is the
-// region's own value a sample ago, so a loop with no delay but one sample (a zero-delay filter, a plucked string) is
-// written out by hand, an instruction a step.
-
-// ZDF FILTER: the state-variable filter of the trapezoidal integrators, solved a sample at a time (the two integrators'
-// states s1, s2 read before they are written: last sample's); low to band to high by MODE, DRIVE into a soft clip first
-OWN.push(prog('ZDF FILTER', 'A state-variable filter written a sample at a time, its two integrators solved without delay: it sweeps and rings cleanly. P1 CUTOFF (20 HZ .. 20 KHZ), P2 RESONANCE, P3 MODE (LOW, BAND, HIGH), P4 DRIVE.',
-  ['CUTOFF', 'RES', 'MODE', 'DRIVE'], [60, 30, 0, 0], A => {
-    const t0 = A.k(), fc = A.k(), w = A.k(), g = A.k(), kd = A.k(), gk = A.k(), h = A.k(), one = A.kc(1);
-    A.op('KMULI', t0, P1, 0, Math.log2(1000)); A.op('KFN', t0, t0, 0, 1); A.op('KMULI', fc, t0, 0, 20);
-    A.op('KDIV', w, fc, SR); A.op('KMIN', w, w, A.kc(0.45)); A.op('KFN', g, w, 0, 7); // (g = tan(pi fc / SR))
-    A.op('KMULI', kd, P2, 0, -1.95); A.op('KADDI', kd, kd, 0, 2); // (the damping: 2 none .. 0.05 ringing)
-    A.op('KADD', gk, g, kd); A.op('KMUL', h, g, gk); A.op('KADDI', h, h, 0, 1); A.op('KDIV', h, one, h);
-    // DRIVE: 1 .. 8 into the soft clip, its level given back
-    const dr = A.k(), comp = A.k();
-    A.op('KMULI', dr, P4, 0, 7); A.op('KADDI', dr, dr, 0, 1); A.op('KFN', comp, dr, 0, 6); A.op('KDIV', comp, one, comp);
-    for (const c of [0, 1]) { A.op('BMULK', c, c, dr); A.op('BTANH', c, c); }
-    // the mode's three gains (the band's times the damping, so its peak is 0 dB)
-    const gl = A.k(), gb = A.k(), gh = A.k(), x2 = A.k();
-    A.op('KMULI', x2, P3, 0, 2); A.op('KMULI', gl, x2, 0, -1); A.op('KADDI', gl, gl, 0, 1); A.op('KMAX', gl, gl, A.kc(0));
-    A.op('KADDI', gh, x2, 0, -1); A.op('KMAX', gh, gh, A.kc(0));
-    A.op('KADD', gb, gl, gh); A.op('KMULI', gb, gb, 0, -1); A.op('KADDI', gb, gb, 0, 1); A.op('KMUL', gb, gb, kd);
-    const s1 = [A.b(), A.b()], s2 = [A.b(), A.b()], hp = [A.b(), A.b()], bp = [A.b(), A.b()], lp = [A.b(), A.b()], t = A.b();
-    A.op('SAMPLE');
-    for (const c of [0, 1]) {
-      A.op('BMULK', t, s1[c], gk); A.op('BSUB', t, c, t); A.op('BSUB', t, t, s2[c]); A.op('BMULK', hp[c], t, h); // hp = (x - (g + k) s1 - s2) h
-      A.op('BMULK', t, hp[c], g); A.op('BADD', bp[c], t, s1[c]); A.op('BADD', s1[c], bp[c], t);                   // bp = g hp + s1; s1 = bp + g hp
-      A.op('BMULK', t, bp[c], g); A.op('BADD', lp[c], t, s2[c]); A.op('BADD', s2[c], lp[c], t);                   // lp = g bp + s2; s2 = lp + g bp
-    }
-    A.op('END');
-    for (const c of [0, 1]) {
-      A.op('BMULK', c, lp[c], gl); A.op('BMULK', t, bp[c], gb); A.op('BADD', c, c, t); A.op('BMULK', t, hp[c], gh); A.op('BADD', c, c, t); A.op('BMULK', c, c, comp);
-    }
-  }, 4));
-
-OWN.push(null); // Slot 4 comes from SPL.
+OWN.push(null, null); // Slots 3 and 4 come from SPL.
 
 // ---------------------------------------------------------------- the library's, a sample at a time (spec 73)
 // cutoff: 20 Hz .. 20 kHz on a knob, g = tan(pi fc / SR) (capped at 0.45 SR)
@@ -568,31 +532,7 @@ OWN.push(prog('OTA FILTER', 'Four saturating stages, 24 dB an octave, the last f
 
 OWN.push(null, null); // Slots 6 and 7 come from SPL.
 
-// ZDF LADDER: four trapezoidal one-poles with the feedback solved without delay: y4 = G^4 u + S, u = (x - k S) / (1 + k G^4),
-// S the stages' states carried down (each a one-pole's G x + s / (1 + g)); POLES from the second stage (12 dB) to the fourth (24)
-OWN.push(prog('ZDF LADDER', 'A four-pole ladder written a sample at a time, its feedback solved without delay: it tracks and rings true. P1 CUTOFF, P2 RESONANCE, P3 DRIVE, P4 POLES (12 TO 24 DB).',
-  ['CUTOFF', 'RES', 'DRIVE', 'POLES'], [55, 40, 0, 100], A => {
-    const g = gOf(A, P1), G = A.k(), bt = A.k(), G2 = A.k(), G3b = A.k(), G2b = A.k(), Gb = A.k(), den = A.k(), one = A.kc(1);
-    A.op('KADDI', bt, g, 0, 1); A.op('KDIV', bt, one, bt); A.op('KMUL', G, g, bt);
-    A.op('KMUL', G2, G, G); A.op('KMUL', Gb, G, bt); A.op('KMUL', G2b, G2, bt); A.op('KMUL', G3b, G2b, G);
-    const kr = kline(A, P2, 0, 3.98), dr = kexpRange(A, P3, 1, 8), og = A.k(), t2 = A.k(), m4 = A.k(), m2 = A.k();
-    A.op('KMUL', den, G2, G2); A.op('KMUL', den, den, kr); A.op('KADDI', den, den, 0, 1); A.op('KDIV', den, one, den);
-    A.op('KMULI', og, kr, 0, 0.6); A.op('KADDI', og, og, 0, 1); A.op('KFN', t2, dr, 0, 6); A.op('KDIV', og, og, t2);
-    A.op('KMOV', m4, P4); A.op('KMULI', m2, P4, 0, -1); A.op('KADDI', m2, m2, 0, 1);
-    const s = [[A.b(), A.b(), A.b(), A.b()], [A.b(), A.b(), A.b(), A.b()]], o = [A.b(), A.b()], t = A.b(), S = A.b(), v = A.b();
-    A.op('SAMPLE');
-    for (const c of [0, 1]) {
-      A.op('BMULK', S, s[c][0], G3b); A.op('BMULK', t, s[c][1], G2b); A.op('BADD', S, S, t); A.op('BMULK', t, s[c][2], Gb); A.op('BADD', S, S, t); A.op('BMULK', t, s[c][3], bt); A.op('BADD', S, S, t);
-      A.op('BMULK', v, c, dr); A.op('BTANH', v, v); A.op('BMULK', t, S, kr); A.op('BSUB', v, v, t); A.op('BMULK', v, v, den); // (u, solved)
-      for (let i = 0; i < 4; ++i) {
-        A.op('BSUB', t, v, s[c][i]); A.op('BMULK', t, t, G); A.op('BADD', v, t, s[c][i]); A.op('BADD', s[c][i], v, t); // (v = (x - s) G + s; s = v + (x - s) G)
-        if (i === 1) A.op('BMULK', o[c], v, m2);
-      }
-      A.op('BMULK', t, v, m4); A.op('BADD', o[c], o[c], t);
-    }
-    A.op('END');
-    for (const c of [0, 1]) A.op('BMULK', c, o[c], og);
-  }, 4));
+OWN.push(null); // Slot 8 comes from SPL.
 
 // DIODE WDF: a diode clipper as a wave-digital circuit: the input through a resistor into a capacitor and two diodes back to
 // back. The source and the capacitor meet in a parallel adaptor; the diode pair at its root is solved explicitly, its

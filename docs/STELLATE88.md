@@ -10013,6 +10013,14 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   Times must be constant or chunk-rate values. The compiler lowers feed-forward arithmetic around
   BENV to block instructions when the graph fits. Explicit states, user delay lines, unsupported operations
   and buffer pressure keep the sample loop.
+- **Stereo iteration.** A top-level `for x in stereo` iterates left then right. Assigning `x` writes
+  that channel on exit. Declare numeric `state` at the start of the loop for independent histories.
+  Shared state lives above the loop. Both copies retain their original source lines. The compiler
+  unrolls both scopes. `prewarp(hz)` computes tan(π × clamp(hz / sr, 0, 0.45)) via KFN 7.
+  DSP-88 groups unflagged KMUL/KSUB/KSUB/KMUL and KMUL/KADD/KADD inside SAMPLE while
+  preserving intermediate register writes, prices and explicit float rounding.
+- **Control marks.** After a control, `mark MODE 50 "Band"` labels one integer position from 0 to
+  100 with up to eight characters. Only the faceplate readout changes. Script values stay numeric.
 - **Input shaping.** `softClip(gain, bias, rate)` computes tanh(gain × input + bias) − tanh(bias) with
   BTANH. `waveFold(gain, bias, rate)` uses BFOLD with independent input history per channel. These
   stages can alternate with filters after optional `mono()`. A fixed rate of 1 runs directly. Rates

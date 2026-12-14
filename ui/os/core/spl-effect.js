@@ -28,7 +28,7 @@
   const MC = window.S88Micro;
   const filters = new Map([['lowpass','QLP'],['highpass','QHP'],['allpass','QAP'],['bandpass','QBP']]);
   const shapers = ['softClip','waveFold'];
-  const chipOps = [...shapers,'scaled','peakHold','follow','mono','tap','tapSamples','write', ...filters.keys()];
+  const chipOps = [...shapers,'prewarp','scaled','peakHold','follow','mono','tap','tapSamples','write', ...filters.keys()];
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
   const writable=Array.from({length:MC.NK},(_,i)=>i).filter(i=>!MC.isInput(i));
 
@@ -247,12 +247,61 @@
   const CF = /** @type {Record<string, (...a: number[]) => number>} */ ({ min: Math.min, max: Math.max, floor: Math.floor, round: Math.round, ceil: Math.ceil, abs: Math.abs, sign: Math.sign,
     sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, log: Math.log, log2: Math.log2, pow: Math.pow, clamp: (x, lo, hi) => Math.max(lo, Math.min(hi, x)) });
 
+  // Lower a stereo loop to two local scopes before parsing. The normal
+  // state allocator, source map and plain SPL reference all see the same
+  // circuit. No channel switch or loop instruction runs on the chip.
+  /** @param {{line:number,text:string}[]} lines */
+  function stereoLoops(lines) {
+    if (!lines.some(l=>/^\s*for\s+\w+\s+in\s+stereo\b/.test(l.text))) return lines;
+    const declarations=[], body=[], source=lines.map(l=>l.text).join('\n');
+    let prefix='channel_';
+    for (let suffix=1;source.includes(prefix);suffix++) prefix='channel_'+suffix+'_';
+    let depth=0;
+    for (let i=0;i<lines.length;i++) {
+      const head=lines[i], match=/^\s*for\s+(\w+)\s+in\s+stereo\s*(?:#.*)?$/.exec(head.text);
+      if (!match) {
+        if (/^\s*(if|repeat|for|while|def)\b/.test(head.text)) depth++;
+        if (/^\s*end\s*(?:#.*)?$/.test(head.text)) depth--;
+        body.push(head);
+        continue;
+      }
+      if (depth) throw bad(head.line,'Put the stereo loop at the top level of the effect.');
+      const sample=match[1], local=[], code=[];
+      for (++i;i<lines.length;i++) {
+        const row=lines[i], text=row.text.replace(/#.*/,'').trim();
+        if (text==='end' && !depth) break;
+        if (/^for\s+\w+\s+in\s+stereo\b/.test(text)) throw bad(row.line,'A stereo loop already covers both channels.');
+        if (/^(if|repeat|for|while|def)\b/.test(text)) depth++;
+        if (text==='end') depth--;
+        const state=/^state\s+(\w+)\s*=\s*(.+)$/i.exec(text);
+        if (state) {
+          if (code.length) throw bad(row.line,'Declare channel state at the start of the stereo loop.');
+          local.push({line:row.line,name:state[1],value:state[2]});
+        } else if (text) code.push(row);
+      }
+      if (!lines[i]) throw bad(head.line,'Close the stereo loop with end.');
+      for (const channel of IO) {
+        const key=prefix+i+'_'+channel+'_';
+        body.push({line:head.line,text:'repeat 1'},{line:head.line,text:'let '+sample+' = '+channel});
+        for (const {line,name,value} of local) {
+          declarations.push({line,text:'state '+key+name+' = '+value});
+          body.push({line,text:'let '+name+' = '+key+name});
+        }
+        for (const row of code) body.push(row);
+        for (const {line,name} of local) body.push({line,text:key+name+' = '+name});
+        body.push({line:lines[i].line,text:channel+' = '+sample},{line:lines[i].line,text:'end'});
+      }
+    }
+    return declarations.concat(body);
+  }
+
   /**
    * A block read and compiled: { name, about, prog, knobs (as the code names them), lines ([name, secs]), states
    * ([name, start]), main (the body's lines, its DEFs apart), defs (theirs) }, or an Error thrown at its line.
    * @param {string} name @param {{ line: number, text: string }[]} lines @param {number} at the block's line @param {string} [text] the block as written
    */
   function read(name, lines, at, text) {
+    lines=stereoLoops(lines);
     const SP = window.S88Spl;
     /** @type {string[]} */ const knobs = []; /** @type {number[]} */ const defaults = [], knobLines = [];
     /** @type {[string, number][]} */ const lns = []; /** @type {[string, number][]} */ const states = [];
@@ -283,7 +332,7 @@
       }
       // Interface declarations are part of the source. They consume no DSP
       // instructions and leave the knob order and automation addresses intact.
-      if (/^(faceplate|meter|control|switch|group|signal|scope)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
+      if (/^(faceplate|meter|control|switch|group|signal|scope|mark)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
         if (started) throw bad(l.line, 'Put the faceplate before the signal code.');
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
         const signal = /^signal\s+(hit|buzz)$/i.exec(t);
@@ -292,6 +341,15 @@
         if (title && !face.title) face.title = title[1];
         else if (/^meter level$/i.test(t) && !face.meter) face.meter = true;
         else if (signal && !face.signal) face.signal=signal[1].toLowerCase()==='hit'?'hit':'buzz';
+        else if (/^mark\b/i.test(t)) {
+          const mark=/^mark\s+(\w+)\s+(\d+)\s+"([^"]{1,8})"$/i.exec(t);
+          if (!mark || +mark[2]>100 || !mark[3].trim()) throw bad(l.line,'Use mark MODE 50 "Band" with a position from 0 to 100 and up to eight letters.');
+          const k=knobs.indexOf(mark[1]), control=face.controls[k];
+          if (!assigned.has(k) || control.scale==='switch') throw bad(l.line,'Declare a control for '+mark[1]+' before marking it.');
+          const marks=control.marks??={};
+          if (marks[+mark[2]]) throw bad(l.line,'That position already has a label.');
+          marks[+mark[2]]=mark[3].trim();
+        }
         else if (/^scope\b/i.test(t)) {
           if (face.scopeMs!=null || partials) throw bad(l.line,'Choose one scope view.');
           const pitch=/^scope\s+partials\s+(\w+)$/i.exec(t);
@@ -576,6 +634,12 @@
             clocks.set(period,phase);
             return phase;
           }
+          if (e.f==='prewarp') {
+            if (e.args.length!==1) throw bad(line,'Use prewarp(cutoffHz).');
+            const hz=want(ex(e.args[0],env),e.f);
+            const ratio=div(hz,{r:READS.sr,ch:true});
+            return fn(op2('KMIN',op2('KMAX',ratio,{c:0}),{c:0.45}),7,1);
+          }
           if (e.f==='scaled') {
             const arg=e.args[0], entry=arg?.k==='var'?env.get(arg.n):null;
             if (e.args.length!==1 || entry?.kind!=='knob') throw bad(line,'Use scaled(NAME) with a knob from this panel.');
@@ -629,7 +693,8 @@
       if (!chOf(gain,bias)) throw bad(line,'Use numbers or controls for gain and bias.');
       if (!isC(rate) || ![1,2,4,8].includes(rate.c)) throw bad(line,'Choose a fixed rate of 1, 2, 4 or 8.');
       const up=rate.c>1, mode=Math.log2(rate.c)-1;
-      const g=reg(gain).r, b=reg(bias).r;
+      const symmetric=e.f==='softClip' && isC(bias) && bias.c===0;
+      const g=reg(gain).r, b=symmetric?0:reg(bias).r;
       for (const ch of mono?[0]:[0,1]) {
         const buf=up?2:ch;
         const fold=e.f==='waveFold'?bank(2,e.f):-1;
@@ -640,12 +705,14 @@
           emit(true,'BFOLD',buf,buf,fold,3);
         } else {
           emit(true,'BMULK',buf,buf,g);
-          emit(true,'BADDK',buf,buf,b);
+          if (!symmetric) emit(true,'BADDK',buf,buf,b);
           emit(true,'BTANH',buf,buf);
           // Remove the offset at zero input, even with asymmetric drive.
-          emit(true,'BK',3,b);
-          emit(true,'BTANH',3,3);
-          emit(true,'BSUB',buf,buf,3);
+          if (!symmetric) {
+            emit(true,'BK',3,b);
+            emit(true,'BTANH',3,3);
+            emit(true,'BSUB',buf,buf,3);
+          }
         }
         if (up) emit(true,'BDOWN',ch,buf,bank(13,e.f),mode);
       }
@@ -931,6 +998,7 @@
       (match,name,close)=>name==='beatPhase'||helpers.has(name)?name+'(clock_'+(close?')':', '):match);
     };
     const out = r.defs.map(timed).concat([
+      'def prewarp(hz)', '  return tan(3.141592653589793 * clamp(hz / '+num(sr)+', 0, 0.45))', 'end',
       'def tap(ln, secs)', '  return tapSamples(ln, secs * ln.sr)', 'end',
       'def tapSamples(ln, samples)', '  let n = len(ln.b)', '  let d = clamp(samples, 1, n - 2)', '  let i = floor(d)', '  let a = ln.b[(ln.w - i) % n]',
       '  return a + (ln.b[(ln.w - i - 1) % n] - a) * (d - i)', 'end',
@@ -1082,7 +1150,7 @@ end`);
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
     vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat('beatPhase', ...chipOps),
-      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'lookahead', 'control', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'def', 'return', 'end'] }),
+      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'lookahead', 'control', 'mark', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text).prog]] };

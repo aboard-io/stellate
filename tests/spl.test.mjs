@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -501,6 +501,43 @@ end`);
   let unused;
   try { E.from(header+'left = left * 0.5\nend'); } catch(e) { unused=e; }
   check(unused?.line===4 && /delayedLeft/.test(unused.message),'flag an unused mixer delay at its declaration');
+  const marked='effect LABEL\nknob MODE\ncontrol MODE "Sweep"\n';
+  for (const mark of ['mark OTHER 0 "Low"','mark MODE 101 "High"','mark MODE 0 "Too many letters"',
+    'mark MODE 1 "One"\nmark MODE 01 "Again"']) {
+    let error;
+    try { E.from(marked+mark+'\nleft = left * MODE\nend'); } catch(e) { error=e; }
+    check(error?.line===3+mark.split('\n').length,'invalid control mark '+mark.split('\n').at(-1));
+  }
+  const stereoSource=['effect MEMORY','let channel_ = 0.5','for x in stereo','  state prev = 0.25',
+    '  let old = prev','  prev = x + old * channel_','  x = old','end','end'].join('\n');
+  const stereo=E.from(stereoSource);
+  check(stereo.states.length===2 && stereo.sourceLines.filter(line=>line===6).length===4 &&
+    S.parse(stereoSource).ok && S.scope(stereoSource.split('\n').slice(0,5).join('\n')).names.includes('prev') &&
+    !S.scope(stereoSource.split('\n').slice(0,8).join('\n')).names.includes('prev'),
+    'stereo loop maps both copies to one source and keeps local names inside the loop');
+  const pairInputs=[l,rr], stereoJS=MC.machine(stereo.prog,sr).run(l,rr,[]);
+  const stereoEngine=call('microRun',stereo.prog,l,rr,[],sr);
+  check([stereoJS.L,stereoJS.R].every((out,k)=>{
+    let prev=0.25;
+    return out.every((v,i)=>{
+      const expected=Math.fround(prev);
+      prev=pairInputs[k][i]+prev*0.5;
+      return v===expected && v===Math.fround(stereoEngine[k][i]);
+    });
+  }),'independent stereo memories survive block boundaries');
+  for (const [body,at] of [['for x in stereo\nx = typo\nend',3],
+    ['for x in stereo\nx = 1\nstate a = 0\nend',4],
+    ['for x in stereo\nfor y in stereo\nend\nend',3],
+    ['for x in stereo\nstate a = 0\nend\nleft = a',5],['left = prewarp(1, 2)',2]]) {
+    let error;
+    try { E.from('effect BAD\n'+body+'\nend'); } catch(e) { error=e; }
+    check(error?.line===at,'stereo and prewarp errors keep source line '+at+' '+body.split('\n').at(-1));
+  }
+  const warp=E.from('effect WARP\nknob HZ\nleft = prewarp(HZ * sr)\nright = prewarp(-1)\nend');
+  for (const k of [0,25,45,100]) {
+    const a=MC.machine(warp.prog,sr).run(l,rr,[k]);
+    check(Math.abs(a.L[0]-Math.tan(Math.PI*Math.min(k/100,0.45)))<0.00001 && a.R[0]===0,'prewarp at '+k+'% of sample rate');
+  }
   for (const shape of ['softClip','waveFold']) {
     let cost=0;
     for (const rate of [1,2,4,8]) {

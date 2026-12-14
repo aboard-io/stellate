@@ -23,6 +23,8 @@ V.effectFace = p => {
 // Scripts keep numeric units for copying. A played pitch reads like the
 // test key, with the offset in cents for in-between knob positions.
 V.faceValue = (c,value,max) => {
+  const mark=c.marks?.[value*100/max];
+  if (mark) return mark;
   if (c.unit==='MIDI') {
     const pitch=window.S88Spl.controlNumber(c,value/max);
     const note=Math.round(pitch), cents=Math.round((pitch-note)*100);

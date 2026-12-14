@@ -156,6 +156,38 @@ the knob declarations and saves the program in Design. Choose **Use** to
 insert it separately. This two-step route also works on the small display.
 Each step has its own Undo.
 
+## Build a stereo filter
+
+Open [ZDF filter](effects/zdf-filter.spl). Raise Resonance, then sweep Mode. At **Low** the buzz loses its edge. Stop at **Band** to hear a narrow region around Cutoff. At **High** the bottom drops away. Move Cutoff with each setting and listen for what stays.
+
+Choose Source. The three `mark` lines give names to positions on a continuous control. For example, `mark MODE 50 "Band"` changes the readout at the midpoint. The positions on either side still read 49% and 51%.
+
+To see how a filter remembers a signal, try this small effect in Script.
+
+```spl
+effect SMOOTH
+  knob CUTOFF = 50
+  signal buzz
+  scope wave 16 ms
+  control CUTOFF "Cutoff" exp 20 20000 "Hz"
+
+  let g = prewarp(scaled(CUTOFF))
+  let amount = g / (1 + g)
+  for x in stereo
+    state memory = 0
+    let change = (x - memory) * amount
+    x = memory + change
+    memory = x + change
+  end
+end
+```
+
+Turn Cutoff down and watch the sharp drop in the green wave become a curve in amber. A smaller `amount` makes the output follow the input more slowly. `prewarp` converts the cutoff in Hz to a coefficient for the current sample rate.
+
+Write the calculation once. SPL runs it for the left sample and the right sample. Each has its own `memory`. Assigning to `x` sets the output for that channel. A state declared above the loop is shared.
+
+The [ZDF ladder](effects/zdf-ladder.spl) connects four of these stages. Set Poles to 2 to listen halfway along the chain, then turn it to 4 to hear all four stages.
+
 ## Watch a wave fold
 
 Open [Folder 2X](effects/folder-2x.spl) in Script. Turn **Fold** all the way down. Follow the green ramp from left to right. Now raise **Fold** slowly. Each time the amber line turns back on itself, listen for a change in brightness. Move **Bias** to shift where the turns happen.

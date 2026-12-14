@@ -22,6 +22,7 @@ const OpInfo OPS[OP_COUNT] = {
 // register writes, cycle prices and source locations in the program.
 constexpr uint8_t SUB_MUL_ADD = OP_COUNT, MUL_ADD = OP_COUNT + 1;
 constexpr uint8_t TAP_LAST = OP_COUNT + 2, FILL_WRITE = OP_COUNT + 3;
+constexpr uint8_t MUL_SUB_SUB_MUL = OP_COUNT + 4, MUL_ADD_ADD = OP_COUNT + 5;
 
 float sat3(float y) {
     const float v = y < -1.5f ? -1.5f : y > 1.5f ? 1.5f : y;
@@ -759,6 +760,21 @@ void Machine::decode() {
             ++j;
             continue;
         }
+        // Solve the high-pass residual, then advance an integrator.
+        // These are adjacent instructions, with arbitrary register aliases.
+        if (first.op == KMUL && !next.f && j + 2 < dec.size() && !dec[j + 2].f) {
+            if (next.op == KADD && dec[j + 2].op == KADD) {
+                first.op = MUL_ADD_ADD;
+                j += 2;
+                continue;
+            }
+            if (next.op == KSUB && dec[j + 2].op == KSUB && j + 3 < dec.size() &&
+                !dec[j + 3].f && dec[j + 3].op == KMUL) {
+                first.op = MUL_SUB_SUB_MUL;
+                j += 3;
+                continue;
+            }
+        }
         const bool sub = first.op == KSUB;
         const size_t k = j + (sub ? 1 : 0);
         if (k + 1 >= dec.size() || dec[k].op != KMUL || dec[k + 1].op != KADD ||
@@ -791,6 +807,24 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
         case KMOV: kd = ka; break;
         case KADD: kd = ka + kb; break;
         case KSUB: kd = ka - kb; break;
+        case MUL_SUB_SUB_MUL: {
+            kd = ka * kb;
+            const Dec& first = *++it;
+            *first.kd = *first.ka - *first.kb;
+            const Dec& second = *++it;
+            *second.kd = *second.ka - *second.kb;
+            const Dec& last = *++it;
+            *last.kd = *last.ka * *last.kb;
+            break;
+        }
+        case MUL_ADD_ADD: {
+            kd = ka * kb;
+            const Dec& first = *++it;
+            *first.kd = *first.ka + *first.kb;
+            const Dec& last = *++it;
+            *last.kd = *last.ka + *last.kb;
+            break;
+        }
         case SUB_MUL_ADD:
             kd = ka - kb;
             ++it;
