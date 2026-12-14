@@ -150,6 +150,8 @@ window.studioReady=(async()=>{
     const wave=original(k,l);
     text(input+'  >  '+machine.title+'  /  '+length+(wave?.data?'  /  Original waveform':''),'g12');
     surface.lossMonitor(l,r,machine,k+1,length,tab==='motion',A.loopProgress(k),wave?.data);
+    const cycle=A.playing() && A.loopCycle();
+    if (cycle) surface.loopCount(cycle);
     if (l.passFull) text('No space for more copies.');
     {
       const stopped=l.state==='STOP';

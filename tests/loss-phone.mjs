@@ -101,6 +101,9 @@ try {
   await tap('deck1');await tap('capture');
   await wait(()=>S88App.loopOf(1).state==='PLAY');
   assert.equal(await p.evaluate(()=>S88App.loopOf(1).steps),5);
+  await wait(()=>S88App.loopCycle()?.left===0);
+  assert.equal(await p.evaluate(()=>S88App.loopCycle().period),20);
+  await shot('meeting');
   assert.equal(await p.evaluate(()=>S88App.loopOf(0).state),'PLAY');
   await tap('deck0');
   await tap('play');

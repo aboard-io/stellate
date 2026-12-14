@@ -29,6 +29,11 @@ function draw(r) {
   K.button('lp.cycle', r.x + r.w - 110, r.y + 4, 104, 18, { cmd: 'loop.cycle', primary: true, label: 'FOOTSWITCH', font: 'small' });
   K.button('lp.learn', r.x + r.w - 180, r.y + 4, 66, 18, { cmd: 'loop.learn', font: 'small', col: 'amber', icon: null });
   K.field('lp.cc', r.x + r.w - 250, r.y + 4, 66, 18, Object.assign(C.bind('loop.cc'), { label: 'CC', fmt: (/** @type {number} */ v) => (v < 0 ? 'OFF' : String(v)) }));
+  const cycle=A.playing() && A.loopCycle();
+  if (cycle) {
+    const left=U.looper.loss?402:290;
+    K.loopCount(r.x+left,r.y+13,r.w-left-256,cycle);
+  }
   if (U.looper.loss) {
     K.button('loss.stopAll',r.x+290,r.y+4,106,18,{cmd:'loss.stopAll',label:'STOP ALL',col:'rec'});
     return studio(b);

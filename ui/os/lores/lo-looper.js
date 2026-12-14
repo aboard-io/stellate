@@ -15,6 +15,12 @@ LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper',
     const b = LO.header(r, p,window.S88State.U.looper.loss?{title:'LOSS STUDIO'}:{}), k = M.looper.sel | 0, l = A.loopOf(k), a = { k };
     const route=M.song.loss?.[k], loss=!!window.S88State.U.looper.loss;
     const tab=B('loss.view',{},loss?'LOOPER':'LOSS STUDIO','',{icon:null,col:'select'});
+    const cycle=A.playing() && A.loopCycle();
+    /** @type {LoRow|false|null} */
+    const timing=cycle && {h:16,draw:(x,y,w)=>{
+      G.fill(x,y,w,16,'well');
+      K.loopCount(x+4,y+8,w-8,cycle);
+    }};
     if (loss) {
       const setting=(/** @type {S88AppApi['lossPanels'][string][number]} */ item)=>{
         const args={k,key:item.key}, label=item.label.toUpperCase();
@@ -24,6 +30,7 @@ LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper',
       const studio=[
         {row:[tab,B('loss.stopAll',{},'STOP ALL','stop',{col:'rec'}),B('loss.source',a,route?.on?'TRACKS':'EXTERNAL','',{icon:null,col:'amber'})]},
         {row:[0,1,2,3].map(i=>B('loop.pick',{k:i},String(i+1),'',{icon:null,col:'select'}))},
+        timing,
         {head:'LOOP '+(k+1)+'   '+A.loopWord(l)+'   '+A.loopLen(l)},
         {row:[B('loop.rec',a,'REC','rec'),B('loop.play',a,'PLAY','play'),B('loop.dub',a,'DUB','plus'),B('loop.stop',a,'STOP','stop')]},
         {row:[B('loss.grid',a,route?.grid===4?'BEAT':'BAR','',{icon:null}),{num:route?.on?'loss.length':'loop.length',args:a,label:'LENGTH',o:{fmt:A.durationName}}]},
@@ -61,6 +68,7 @@ LO.add({ key: 'looper', name: 'LOOPER', icon: 'loop', tab: 'more', hi: 'looper',
       { row: [B('loop.cycle', {}, 'FOOTSWITCH', '', { primary: true, icon: null }),tab] },
       { row: [B('loop.monitor', {}, 'MONITOR', '', { col: 'amber', icon: null }), { num: 'loop.trim', label: 'TRIM', o: { min: -100, max: 100, fmt: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v } }] },
       { row: [0, 1, 2, 3].map(i => B('loop.pick', { k: i }, String(i + 1), '', { icon: null, col: 'select' })) },
+      timing,
       { head: 'LOOP ' + (k + 1) + ': ' + A.loopWord(l) + (l.steps ? ' · ' + A.loopLen(l) : '') },
       { h: 10, draw: (x, y, w) => { G.well(x, y + 1, w, 8, 'well'); if (l.frames > 0) G.fill(x + 1, y + 2, Math.max(1, (w - 2) * Math.max(0, Math.min(1, A.loopProgress(k)))), 6, COL[l.state] || 'select');
         K.region(x, y, w, 10, { id: 'lo.lp.pos', tip: l.frames > 0 ? 'Where it plays' : 'Empty' }); } },

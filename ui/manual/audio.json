@@ -77,7 +77,7 @@
     {
       "name": "TWO CLOCKS",
       "where": "Loss Studio, above the sends",
-      "text": "Set both starts to Bar. Set Steps to 15 on one machine and 16 on the other. Arm both before the next downbeat. Listen for the shorter recording to return one step earlier each time. They meet again after 15 bars. Each machine can capture 1 to 64 steps.",
+      "text": "Choose Bar on both loops. Record three beats on one and a bar on the other. Arm both before the next downbeat. Count the returns of the shorter loop. On its fourth return, both beginnings land together. Watch for Together after three bars. Try 15 steps against 16. How long does it take this time?",
       "cmds": [
         "loss.grid",
         "loss.length"

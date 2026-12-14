@@ -10,6 +10,25 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what); };
   const run = async (id, args) => { await C.exec(id, args || {}); await H.tick(3); };
   const L0 = () => A.loopOf(0);
+  T['looper: shared downbeats follow position, reverse, staggered starts and odd lengths'] = () => {
+    const cycle=(...loops)=>A.loopCycle(loops);
+    const loop=(steps,elapsed,rev=false)=>({steps,state:'PLAY',pos:Math.fround(rev?1-elapsed/steps:elapsed/steps),rev});
+    assert.equal(cycle(loop(12,0)),null);
+    assert.equal(cycle(loop(12,0),{...loop(16,0),state:'STOP'}),null);
+    assert.equal(cycle(loop(12,0),loop(16,0)).label,'Together / Every 3 bars');
+    assert.equal(cycle(loop(12,4),loop(16,0)).left,32);
+    assert.equal(cycle(loop(12,4),loop(16,2)).left,null);
+    assert.equal(cycle(loop(12,4),loop(16,4.25)).left,null);
+    assert.equal(cycle(loop(5,2),loop(4,1),loop(3,0)).left,3);
+    for (let a=1;a<=64;a++) for(let b=1;b<=64;b++) {
+      let period=a;
+      while(period%b) period+=a;
+      const now=period-.4;
+      const c=cycle(loop(a,now%a,true),loop(b,now%b));
+      assert.equal(c.period,period);
+      assert.equal(c.left,period===1?0:1);
+    }
+  };
 
   T['looper: LOOPER opens the page; the footswitch records a free loop, plays it, overdubs it; undo, half, double; LO-RES'] = async () => {
     await H.ready;
@@ -152,10 +171,17 @@ module.exports = (H, assert) => {
       H.engAudio(.04,.7);
       assert(A.loopOf(0).state==='REC',JSON.stringify(M.looper.loops));
       assert(!C.can('loss.source',{k:0}));
-      H.engAudio(.84,.7); H.frames(2);
+      // The test bridge forwards the loop state alone. Supply its matching transport.
+      const snapshot=H.engAudio(.84,.7), transport=M.transport;
+      try {
+        M.transport=snapshot.transport; H.frames(2);
+        assert(H.texts.some(t=>t.s.includes('Every 3 beats')),JSON.stringify(A.loopCycle()));
+        lints('shared downbeat');
+      } finally {M.transport=transport;}
       const [a,b,c,d]=M.looper.loops;
       assert([a,b,c,d].every(l=>l.state==='PLAY'),JSON.stringify(M.looper.loops));
       assert(a.steps===4 && b.steps===4 && d.steps===3 && a.frames===b.frames && Math.abs(3*a.frames-4*d.frames)<=4,JSON.stringify(M.looper.loops));
+      assert.equal(A.loopCycle().period,12);
       assert(a.at===b.at && a.pos===b.pos && a.pos===c.pos,'simultaneous capture');
       assert(d.peak===0 && d.inputPeak===0,'no external input or return leaking into the silent bus');
       assert(a.peak>0 && Math.abs(a.peak-2*b.peak)<.0001,JSON.stringify(M.looper.loops));

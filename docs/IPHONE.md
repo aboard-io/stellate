@@ -90,6 +90,11 @@ bring the song you're editing. Opening the link directly starts in **Files**.
    playing, capture waits for the beat or bar you chose. Red shows how
    much you've recorded. The white line follows playback across the
    original waveform. Tall ticks mark beats and short ticks mark sixteenths.
+   With two or more loops playing, watch the count under the waveform.
+   Four lights count down the last beat. **Together** marks a shared start.
+   Try three beats against one bar. The pattern repeats every three bars.
+   **Starts stay apart** means the loops repeat without a shared start.
+   The count includes soloed and muted loops while their clocks run.
 3. Open **Machine** and change **Digital** to **Tape**. Tap **Solo loop**
    to hear just the recording. Under **Copy**, change **Freeze** to
    **Recopy**. Each pass through the deck becomes the input to the next.

@@ -412,6 +412,10 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     if (loop.frames) G.fill(left+Math.min(width-1,played),mid-12,1,24,'white');
     y+=h+4;
   }
+  function loopCount(cycle) {
+    K.loopCount(6,y+9,W-12,cycle);
+    y+=21;
+  }
   function duration(id,label,steps,options,set,disabled=false) {
     const display=label+' / '+options.name(steps);
     const toggle=btn(id,display,()=>{
@@ -732,7 +736,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     root.addEventListener('scroll',()=>{lastTap=null;invalidate();},{passive:true});
     new ResizeObserver(()=>{G.resize();invalidate();}).observe(root);
   }
-  return {root,draw,mount,ask,sketch,envelope,lessonProgress,lessonFooter,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,duration,optionBank,lossMonitor,picker,pickers,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
+  return {root,draw,mount,ask,sketch,envelope,lessonProgress,lessonFooter,reveal:id=>{revealId=id;},row,btn,grid,text,bar,sectionBar,sectionLength,duration,loopCount,optionBank,lossMonitor,picker,pickers,keyboard,chordKeyboard,stepChoices,loopLength,loopRows,drumPads,steps,section,mangleIcon:G.mangleIcon,
     togglePicker,picked:id=>choice===id,closePicker:()=>choice=''};
 };
 })();

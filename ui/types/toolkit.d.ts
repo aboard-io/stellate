@@ -606,6 +606,7 @@ interface S88KitApi {
   laneCursor(x:number,y:number,stepWidth:number,h:number,step:number|null):void;
   loopRuler(id:string,x:number,y:number,w:number,ruler:LoopRuler):void;
   tapeReels(x:number,cy:number,display:number,radius:number,l:LoopState,speed:number):void;
+  loopCount(x:number,cy:number,w:number,cycle:NonNullable<ReturnType<S88AppApi['loopCycle']>>):void;
   lossWave(left:number,mid:number,span:number,amp:number,route:LossRoute|undefined,l:LoopState):void;
   laneCurve(math:Pick<NotesParts,'heldVals'|'shapedAt'>,l:Lane,x:number,y:number,stepWidth:number,height:number):void;
   studioStyles():Promise<unknown>;

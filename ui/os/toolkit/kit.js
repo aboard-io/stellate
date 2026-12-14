@@ -58,6 +58,18 @@ K.tapeReels=(x,cy,display,radius,l,speed)=>{
   }
   G.fill(x+display/2-12,cy+radius+1,24,8,'g10');
 };
+// Four sixteenths lead into the shared start. Keep the count in the same
+// place as the numbers change, including when a cycle is shorter than a beat.
+K.loopCount=(x,cy,w,cycle)=>{
+  const {left,label}=cycle;
+  const compact=w<240 ? label.replace('Meet in ','In ').replace('Starts stay apart / Cycle ','Offset / Cycle ') : label;
+  const lights=left!==null && G.tw(compact,'small')+32<=w;
+  if (lights) for (let i=0;i<4;i++) {
+    const colour=left===0?'amber':left<=4 && i>=4-left?'white':'g5';
+    G.fill(x+w-26+i*7,cy-3,5,7,colour);
+  }
+  K.elide('lp.meet',x,cy,w-(lights?32:0),compact,left===0?'amber':'white','small');
+};
 K.lossWave=(left,mid,span,amp,route,l)=>{
   const shape=route?.shape||0, cursor=left+span*(l.lfoPhase||0);
   G.line(left,mid,left+span,mid,'g5');

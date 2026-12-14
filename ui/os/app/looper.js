@@ -83,6 +83,40 @@ A.loopProgress=k=>{
   const r=M.song.loss?.[k], steps=r?.on?r.length||16:r?.inputSteps;
   return l.state==='REC' && steps?Math.min(1,l.frames/(M.stepSamples()*steps)):l.pos;
 };
+// Combine wrap times from the same engine snapshot. A loop may have started
+// late or backwards. Lengths alone give the period but not the next meeting.
+A.loopCycle=(loops=M.looper.loops)=>{
+  const active=loops.filter(l=>l.state==='PLAY' || l.state==='DUB');
+  if (active.length<2) return null;
+  let period=1, next=0, offset=false;
+  for (const [i,l] of active.entries()) {
+    const n=l.steps;
+    if (!Number.isInteger(n) || n<1 || n>1024 || !Number.isFinite(l.pos)) return null;
+    const wait=(l.rev?l.pos:1-l.pos)*n;
+    if (!i) { period=n; next=wait%n; continue; }
+    let a=period,b=n;
+    while (b) [a,b]=[b,a%b];
+    const turns=n/a;
+    // Only search one new loop's distinct phases, even for long cycles.
+    if (!offset) {
+      const delta=wait-next, target=Math.round(delta);
+      // Position is a float in the bridge. Allow for rounding at a wrap.
+      if (Math.abs(delta-target)>.0002 || target%a) offset=true;
+      else for (let j=0;j<turns;j++) {
+        if ((j*period-target)%n===0) { next+=j*period; break; }
+      }
+    }
+    period*=turns;
+  }
+  const left=offset?null:Math.ceil(next-.0002)%period;
+  const span=period===1?'1 step':period%4===0 ? A.durationName(period) : period+' steps';
+  // Hold the shared start for one sixteenth, then count down to the next.
+  if (left===null) return {period,left,label:'Starts stay apart / Cycle '+span};
+  const due=!left?'Together':
+    left<4?'Meet in '+left+(left===1?' step':' steps'):
+    'Meet in '+left/4+(left===4?' beat':' beats');
+  return {period,left,label:due+' / Every '+span};
+};
 // The room chip uses 343 m/s. Dimensions on disk are centimetres.
 A.roomTimes=k=>{
   const r=M.song.loss?.[k];
