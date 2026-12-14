@@ -523,3 +523,22 @@ push(presets, patch({
     mod: [{src: 5, dst: "TABLE Y", amt: 20}, {src: 1, dst: "TABLE Y", amt: 25}],
   },
 }))
+
+# The nylon string's attack, recorded, fading into a modelled string that rings on without a loop: in tune up the
+# neck, and a hard pluck is brighter than a soft one.
+push(presets, patch({
+  name: "NYLON GUITAR PLAYED", cat: "PLUCK",
+  patch: {
+    filter: 1,
+    cut: 84,
+    res: 5,
+    keytrack: 45,
+    fenv: 15,
+    menv: {a: 0, d: 700, s: 0, r: 200},
+    slop: 5,
+    panMode: 3,
+    width: 30,
+    ops: [{type: "SAMPLE", sample: "NYLON GUITAR", vel: 60, level: 100, env: {a: 0, d: 500, s: 0, r: 90}}, {type: "PLUCK", wave: 2, pos: 45, damp: 8, vel: 60, level: 60, env: {a: 0, d: 6000, s: 0, r: 260}}, {type: "OFF"}, {type: "OFF"}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 5, dst: "OP B DAMP", amt: -15}, {src: 6, dst: "OP B ENV D", amt: -20}],
+  },
+}))

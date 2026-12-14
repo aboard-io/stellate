@@ -618,3 +618,39 @@ push(presets, patch({
   },
   note: "a square that the wheel breaks into noise",
 }))
+
+# A tenor that scoops up into each note and falls off it when let go. Soft notes are dark and breathy, hard ones rasp; vibrato arrives late, more with the mod wheel.
+push(presets, patch({
+  name: "TENOR SAX PLAYED", cat: "LEAD",
+  patch: {
+    filter: 1,
+    cut: 70,
+    res: 8,
+    keytrack: 40,
+    fenv: 10,
+    drive: 5,
+    slop: 10,
+    menv: {a: 90, d: 10, s: 100, r: 260},
+    ops: [{type: "SAMPLE", sample: "TENOR SAX", vel: 45, level: 100, fine: -60, env: {a: 25, d: 2500, s: 85, r: 240}}, {type: "OSC", wave: 6, vel: 0, level: 14, env: {a: 10, d: 180, s: 30, r: 120}}, {type: "OFF"}, {type: "OFF"}],
+    lfo: [{rate: 82, delay: 420, depth: 45}, {}, {}, {}],
+    mod: [{src: 1, dst: "PITCH", amt: 2.5}, {src: 2, dst: "PITCH", amt: 1}, {src: 5, dst: "CUTOFF", amt: 45}, {src: 5, dst: "DRIVE", amt: 30}, {src: 5, dst: "OP B LEVEL", amt: -40}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}],
+  },
+}))
+
+# An alto that scoops up into each note and falls off it when let go. Soft notes are dark and breathy, hard ones rasp; vibrato arrives late, more with the mod wheel.
+push(presets, patch({
+  name: "ALTO SAX PLAYED", cat: "LEAD",
+  patch: {
+    filter: 1,
+    cut: 72,
+    res: 8,
+    keytrack: 40,
+    fenv: 10,
+    drive: 5,
+    slop: 10,
+    menv: {a: 90, d: 10, s: 100, r: 260},
+    ops: [{type: "SAMPLE", sample: "ALTO SAX", vel: 45, level: 100, fine: -60, env: {a: 25, d: 2500, s: 85, r: 240}}, {type: "OSC", wave: 6, vel: 0, level: 14, env: {a: 10, d: 180, s: 30, r: 120}}, {type: "OFF"}, {type: "OFF"}],
+    lfo: [{rate: 84, delay: 420, depth: 45}, {}, {}, {}],
+    mod: [{src: 1, dst: "PITCH", amt: 2.5}, {src: 2, dst: "PITCH", amt: 1}, {src: 5, dst: "CUTOFF", amt: 45}, {src: 5, dst: "DRIVE", amt: 30}, {src: 5, dst: "OP B LEVEL", amt: -40}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}],
+  },
+}))

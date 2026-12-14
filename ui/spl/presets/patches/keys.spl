@@ -377,3 +377,22 @@ push(presets, patch({
   },
   note: "a sampled breath, then a plain saw: the ear hears one instrument",
 }))
+
+# Two bodies of the grand, one dying fast and a hair sharp (the strings beating), over the hammer's four velocity layers. Velocity opens the filter; higher keys ring shorter.
+push(presets, patch({
+  name: "CONCERT GRAND", cat: "KEYS",
+  patch: {
+    filter: 1,
+    cut: 68,
+    res: 5,
+    keytrack: 60,
+    fenv: 20,
+    menv: {a: 0, d: 900, s: 0, r: 300},
+    panMode: 3,
+    width: 45,
+    slop: 0,
+    ops: [{type: "SAMPLE", sample: "GRAND PIANO", vel: 100, level: 100, env: {a: 0, d: 14000, s: 0, r: 380}}, {type: "SAMPLE", sample: "GRAND PIANO", vel: 100, level: 80, fine: 2, env: {a: 0, d: 1600, s: 0, r: 300}}, {type: "SAMPLE", sample: "GRAND STRIKE", vel: 100, level: 70, env: {a: 0, d: 140, s: 0, r: 60}}, {type: "OFF"}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 70}, {src: 6, dst: "OP A ENV D", amt: -20}, {src: 6, dst: "OP B ENV D", amt: -20}],
+  },
+  card: "PIANO",
+}))
