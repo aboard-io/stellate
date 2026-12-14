@@ -1,0 +1,49 @@
+# @title Plucked string
+# @factory 4
+# @icon oPLUCK
+# @about Raise Decay to hear the two strings ring together. Turn on Follow and move Test note.
+effect "PLUCKED STRING"
+  about "Each hit sets two strings vibrating. The right string is four cents sharp."
+  knob PITCH = 40
+  knob DECAY = 70
+  knob TONE = 60
+  knob FOLLOW = 0
+  faceplate "Plucked string"
+  meter level
+  signal hit
+  control PITCH "Pitch" linear 28 88 "MIDI" "Tune both strings when Follow is off or before the first note."
+  control DECAY "Decay" linear 0 100 "%" "Raise this to let the strings ring longer."
+  control TONE "Tone" linear 0 100 "%" "Turn down to soften the sound with each vibration."
+  switch FOLLOW "Follow" "Tune to the latest note on this track."
+
+  line stringL = 0.05
+  line stringR = 0.05
+  state previousL = 0
+  state previousR = 0
+
+  highpass(40, 0.7)
+  let pitch = 28 + 60 * PITCH
+  if FOLLOW >= 0.5 and trackNote >= 0
+    pitch = trackNote
+  end
+  let hz = 440 * pow(2, (pitch - 69) * (1 / 12))
+  let sustain = 1 - 0.05 * pow(2, log2(0.01) * DECAY)
+  let gain = 6 * sqrt(1 - sustain)
+
+  # Blending in the previous sample delays the result by its share.
+  # Shorten each string by that fraction to keep it in tune.
+  let older = 0.5 - 0.45 * TONE
+  let newer = 1 - older
+  let tailL = previousL * older
+  let tailR = previousR * older
+  let tapL = tapSamples(stringL, max(1, sr / hz - older))
+  let tapR = tapSamples(stringR, max(1, sr / (hz * pow(2, 4 / 1200)) - older))
+  let ringL = left + (tapL * newer + tailL) * sustain
+  let ringR = right + (tapR * newer + tailR) * sustain
+  previousL = tapL
+  previousR = tapR
+  write(stringL, ringL)
+  write(stringR, ringR)
+  left = ringL * gain
+  right = ringR * gain
+end

@@ -536,38 +536,7 @@ OWN.push(prog('ZDF FILTER', 'A state-variable filter written a sample at a time,
     }
   }, 4));
 
-// PLUCKED STRING: the track excites two strings (the right a few cents sharp), each a line read a period back, the two
-// last taps averaged (TONE: how much of the older; the averaging's one-sample delay is a register read before it is
-// written) and fed back by DECAY. PITCH, or with FOLLOW over half the track's newest note
-OWN.push(prog('PLUCKED STRING', 'The track plucks two strings tuned to PITCH (or, with FOLLOW, to the notes it plays): a line a period long, its last two samples averaged and fed back, a sample at a time. P1 PITCH, P2 DECAY, P3 TONE, P4 FOLLOW.',
-  ['PITCH', 'DECAY', 'TONE', 'FOLLOW'], [40, 70, 60, 0], A => {
-    const base = A.k(), nt = A.k(), has = A.k(), fol = A.k(), pit = A.k(), hz = A.k(), aK = A.k(), bK = A.k(), R = A.k(), og = A.k(), D = [A.k(), A.k()];
-    A.op('KMULI', base, P1, 0, 60); A.op('KADDI', base, base, 0, 28); // (MIDI 28 .. 88)
-    A.op('KNOTE', nt, 0, 0, 2);
-    A.op('KADDI', has, nt, 0, 1); A.op('KMAX', has, has, A.kc(0)); A.op('KMIN', has, has, A.kc(1)); // (1 once the track plays a note)
-    A.op('KADDI', fol, P4, 0, 0.5); A.op('KFLOOR', fol, fol); A.op('KMUL', fol, fol, has);
-    A.op('KSUB', pit, nt, base); A.op('KMUL', pit, pit, fol); A.op('KADD', pit, pit, base);
-    A.op('KADDI', hz, pit, 0, -69); A.op('KMULI', hz, hz, 0, 1 / 12); A.op('KFN', hz, hz, 0, 1); A.op('KMULI', hz, hz, 0, 440);
-    // TONE: a, the older tap's share (0.5: the plain average, darkest; 0.05 bright); DECAY: the loop's gain
-    A.op('KMULI', aK, P3, 0, -0.45); A.op('KADDI', aK, aK, 0, 0.5); A.op('KMULI', bK, aK, 0, -1); A.op('KADDI', bK, bK, 0, 1);
-    A.op('KMULI', R, P2, 0, Math.log2(0.0005 / 0.05)); A.op('KFN', R, R, 0, 1); A.op('KMULI', R, R, 0, -0.05); A.op('KADDI', R, R, 0, 1); // (0.95 .. 0.9995)
-    A.op('KMULI', og, R, 0, -1); A.op('KADDI', og, og, 0, 1); A.op('KFN', og, og, 0, 6); A.op('KMULI', og, og, 0, 6); // (out: 6 sqrt(1 - R))
-    for (const c of [0, 1]) { // (the period less the averaging's delay; the right 4 cents sharp)
-      A.op('KMULI', D[c], hz, 0, c ? Math.pow(2, 4 / 1200) : 1); A.op('KDIV', D[c], SR, D[c]); A.op('KSUB', D[c], D[c], aK); A.op('KMAX', D[c], D[c], A.kc(1));
-    }
-    // the excitation: the track, its lows (under 40 Hz) left out, each side into its string
-    A.op('QHP', 0, A.kc(40), 0, 0.7); A.op('BQ', 0, 0, 0, 0); A.op('BQ', 1, 1, 0, 1);
-    const dl = [A.b(), A.b()], tp = [A.b(), A.b()], y = [A.b(), A.b()], t = A.b(), u = A.b();
-    for (const c of [0, 1]) A.op('BK', dl[c], D[c]);
-    A.op('SAMPLE');
-    for (const c of [0, 1]) {
-      A.op('DTAP', t, dl[c], c); A.op('BMULK', u, tp[c], aK); A.op('BMOV', tp[c], t); // (tp: read before written, last sample's tap)
-      A.op('BMULK', t, t, bK); A.op('BADD', t, t, u); A.op('BMULK', t, t, R); A.op('BADD', y[c], c, t); A.op('DWRITE', c, y[c]);
-    }
-    A.op('END');
-    for (const c of [0, 1]) A.op('BMULK', c, y[c], og);
-    return [0.05, 0.05];
-  }, 4));
+OWN.push(null); // Slot 4 comes from SPL.
 
 // ---------------------------------------------------------------- the library's, a sample at a time (spec 73)
 // cutoff: 20 Hz .. 20 kHz on a knob, g = tan(pi fc / SR) (capped at 0.45 SR)

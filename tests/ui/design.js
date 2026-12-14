@@ -150,9 +150,13 @@ module.exports = (H, assert) => {
       H.page('design'); C.exec('design.tool', { value: 2 }); H.frames(2);
       assert(H.hit('dz.open'), 'OPEN THE MACHINE\'S on the page'); lints('MUSIC EFFECT DESIGN with no designs');
       const OWN = ['CHAOS VOCODER', 'BAND SHUFFLE', 'ZDF FILTER', 'PLUCKED STRING', 'OTA FILTER', 'FUZZ 2X', 'FOLDER', 'ZDF LADDER', 'DIODE WDF', 'DIFFUSER', 'STIFF STRING', 'SMOOTHER', 'LINE ENHANCER', 'LOOK COMP'];
+      const pitch=V.effectFace(MC.OWN['PLUCKED STRING']).controls[0];
+      assert.strictEqual(V.faceValue(pitch,40,100),'E3');
+      assert.strictEqual(V.faceValue(pitch,41,100),'F3-40c');
+      assert.strictEqual(A.faceValue(pitch,41,100),'52.6MIDI');
       const editable=Object.keys(MC.OWN).filter(name=>MC.OWN[name].spl);
-      assert.deepStrictEqual(editable.slice(0,2),['SMOOTHER','LINE ENHANCER']);
-      OWN.push(...editable.slice(2));
+      assert.deepStrictEqual(editable.slice(0,3),['PLUCKED STRING','SMOOTHER','LINE ENHANCER']);
+      OWN.push(...editable.slice(3));
       assert.strictEqual(D.length, MC.NATIVES.length + OWN.length, 'every insert of the machine is there to open, and the factory\'s own after them: ' + D.length);
       assert.deepStrictEqual(D.slice(MC.NATIVES.length).map(m => m.name), OWN, 'the factory\'s own (49.4) last');
       const PORTS = ['TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'NOISE GATE', 'WAH', 'TREMOLO', 'EXCITER', 'DE-ESSER', 'RING MOD', 'LO-FI', 'ECHO'].concat(OWN);

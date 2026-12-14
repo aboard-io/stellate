@@ -20,7 +20,17 @@ V.effectFace = p => {
   cache.set(p, { source: p.spl, face });
   return face;
 };
-const display=V.faceValue=A.faceValue;
+// Scripts keep numeric units for copying. A played pitch reads like the
+// test key, with the offset in cents for in-between knob positions.
+V.faceValue = (c,value,max) => {
+  if (c.unit==='MIDI') {
+    const pitch=window.S88Spl.controlNumber(c,value/max);
+    const note=Math.round(pitch), cents=Math.round((pitch-note)*100);
+    if (note>=0 && note<=127) return A.noteName(note)+(cents?(cents>0?'+':'')+cents+'c':'');
+  }
+  return A.faceValue(c,value,max);
+};
+const display=V.faceValue;
 // Rearrange the view only. Knob numbers still address the original signal and automation.
 V.faceRows = (controls, keys) => {
   /** @type {Map<string, number[]>} */ const groups = new Map();

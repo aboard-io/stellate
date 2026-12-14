@@ -577,6 +577,7 @@ window.S88App.splFiles = {
     "key-swell",
     "line-enhancer",
     "lowpass",
+    "plucked-string",
     "smoother",
     "string",
     "tremolo"
@@ -957,6 +958,12 @@ window.S88App.splMetadata = {
     "title": "Low pass",
     "icon": "fx:FILTER",
     "about": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle."
+  },
+  "effects/plucked-string": {
+    "title": "Plucked string",
+    "factory": "4",
+    "icon": "oPLUCK",
+    "about": "Raise Decay to hear the two strings ring together. Turn on Follow and move Test note."
   },
   "effects/smoother": {
     "title": "Smoother",

@@ -1433,6 +1433,9 @@ function nativeName(n) {
 function explainStep(op, args, p) {
   const [out, a, b] = args.map(name => /^P\d+$/.test(name) ? p.knobs?.[Number(name.slice(1)) - 1] || name : name);
   switch (op) {
+    case 'QLP': case 'QHP': case 'QBP': case 'QAP':
+      return out + ' = ' + ({QLP:'low-pass',QHP:'high-pass',QBP:'band-pass',QAP:'all-pass'})[op] + ' at ' + a + ' Hz, Q ' + b;
+    case 'BQ': return 'Filter ' + a + ' through ' + b + ' into ' + out + '.';
     case 'SAMPLE': return 'Repeat the following steps for each audio sample.';
     case 'END': return 'End of the sample loop.';
     case 'BSET': case 'KSET': case 'KMOV': case 'BMOV': case 'BK': return out + ' = ' + a;
@@ -1442,6 +1445,12 @@ function explainStep(op, args, p) {
     case 'KDIV': return out + ' = ' + a + ' / ' + b + ' (zero if the divisor is zero)';
     case 'BCLOCK': return out + ' = phase over ' + a + ' beats, aligned with the song';
     case 'KNOTE': return out + ' = ' + (a==='2'?'latest track note (−1 before the first note)':a==='1'?'latest strike velocity (0 to 1)':'gate (1 while a key is held)');
+    case 'DTAP': return out + ' = ' + a + ' samples back on delay ' + b;
+    case 'DWRITE': return 'Write ' + a + ' to delay ' + out;
+    case 'KLAST': return out + ' = latest sample from ' + a;
+    case 'KMIN': return out + ' = smaller of ' + a + ' and ' + b;
+    case 'KMAX': return out + ' = larger of ' + a + ' and ' + b;
+    case 'KIFNEG': return 'If ' + out + ' is negative, replace it with ' + a;
     case 'KPOW': return out + ' = ' + a + ' raised to the power ' + b;
     case 'KFLOOR': return 'Round ' + a + ' down into ' + out;
     case 'KFN': {

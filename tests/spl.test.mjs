@@ -336,7 +336,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string']) {
     const src = readFileSync(join(root, 'ui/spl/effects', f + '.spl'), 'utf8'), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -420,6 +420,36 @@ end`);
       }
     }
     check(worst===0,'factory SMOOTHER against independent filter equations at '+rate+' Hz, worst sample difference '+worst);
+  }
+  for (const [kind,op] of [['highpass','QHP'],['lowpass','QLP'],['bandpass','QBP'],['allpass','QAP']]) {
+    const stage=E.from('effect FILTERS\nknob F = 50\n'+kind+'(2000 * F, 0.7)\nlowpass(8000, 1)\nend');
+    const rows=MC.instructionRows(stage.prog), index=rows.findIndex(row=>row.op===op);
+    check(index>=0 && stage.sourceLines[index]===3 && rows.filter(row=>row.op==='BQ' && row.sources.includes(index)).length===2,
+      kind+' shares coefficients and traces both channels to the filter line');
+    const x=Array(137).fill(0), y=x.slice(); x[0]=1;
+    const ref=await S.run(E.reference(stage,x,y,{sr}),quiet);
+    const js=MC.machine(stage.prog,sr).run(x,y,[50]), engine=call('microRun',stage.prog,x,y,[50],sr);
+    const expected=ref.ok?JSON.parse(ref.out[0]):[];
+    check(ref.ok && js.L.some(v=>v!==0) && js.L.every((v,i)=>Math.abs(v-expected[i])<1e-6 &&
+      js.R[i]===0 && engine[1][i]===0 && v===Math.fround(engine[0][i])),kind+' stereo isolation and reference '+(ref.error||''));
+  }
+  for (const [body,msg] of [['highpass(left,1)',/frequency/],['lowpass(20,0)',/constant Q/],
+    ['let x = left\nallpass(50,1)',/first calculation/],['left = bandpass(200,1)',/own line/],
+    ['highpass(20,1)\n'.repeat(17),/16 stereo/]]) {
+    let failure;
+    try { E.from('effect BAD\n'+body+'\nend'); } catch(e) { failure=e; }
+    check(msg.test(failure?.message),'filter diagnostic '+msg);
+  }
+  for (const [name,period,extra,hoist] of [
+    ['fixed','2.5','',true],['moving','2.5 + left','',false],
+    ['full','2.5',Array.from({length:8},(_,i)=>'let p'+i+' = beatPhase('+(i+1)+')\n').join(''),false]]) {
+    const delay=E.from('effect DELAY\nline d = 0.01\n'+extra+'let x = tapSamples(d, '+period+')\nwrite(d, left)\nright = x\nend');
+    const code=delay.prog.code, tap=code.findIndex(c=>c[0]==='DTAP'), write=code.find(c=>c[0]==='DWRITE');
+    const ref=await S.run(E.reference(delay,l,rr,{sr}),quiet);
+    const expected=ref.ok?JSON.parse(ref.out[1]):[];
+    const js=MC.machine(delay.prog,sr).run(l,rr,[]), engine=call('microRun',delay.prog,l,rr,[],sr);
+    check((code[tap][2]>=8)===hoist && write[2]===2 && js.R.every((v,i)=>Math.abs(v-expected[i])<1e-6 &&
+      v===Math.fround(engine[1][i]) && js.L[i]===Math.fround(l[i])),name+' delay shares output safely and respects clock buffers '+(ref.error||''));
   }
   const sync=E.from('effect SYNC\nknob SPAN = 50\nleft = cycle(SPAN)\nright = beatPhase(SPAN)\ndef cycle(period)\n  return beatPhase(period)\nend\nend');
   const clockCode=sync.prog.code, clockIndex=clockCode.findIndex(c=>c[0]==='BCLOCK');

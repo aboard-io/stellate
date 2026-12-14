@@ -9974,7 +9974,10 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   names, its last line RETURN). Numbers, `+ - * / %` (`%` floored), the comparisons, AND OR NOT, and SPL's functions of
   numbers but ATAN2: MIN and MAX of any number, FLOOR ROUND CEIL ABS SIGN SQRT SIN COS TAN EXP LOG LOG2 POW CLAMP. A
   comparison is not a number (as SPL says it: `+ WANTS NUMBERS`), only a condition. `tap(LINE, SECONDS)` is the line
-  that far back, between samples the two either side; `write(LINE, X)` puts this sample's in, once a sample, not inside
+  that far back. `tapSamples(LINE, SAMPLES)` uses sample units with the same fractional interpolation.
+  A fixed period uses a spare block buffer after the clocks. Modulated periods and full buffer banks
+  use B4 inside SAMPLE. A delay write can share B2 or B3 with an identical output value.
+  `write(LINE, X)` puts this sample's in, once a sample, not inside
   an IF or a function. Strings, lists, maps, reads of the song, commands, FOR and WHILE are not in an effect, each said
   at its line.
 - **The program** (version 4): what depends only on the knobs, `sr` and `bpm` (and constants, set by KSET once a chunk)
@@ -9986,6 +9989,10 @@ language (53.1's `numeric`) is the audio back end's. `ui/os/core/spl-effect.js` 
   its state register if the last read of the old value happens by the first write. Otherwise the old value stays
   available through the output instructions. This lets a one-sample delay return the previous input correctly. A knob
   past four is P5..P16 (K128 on).
+- **Input filters.** Up to 16 stereo stages precede the first calculation. `lowpass`, `highpass`,
+  `bandpass` and `allpass` take a chunk-rate frequency in Hz and a constant Q (0.1 through 40).
+  QLP, QHP, QBP or QAP sets the coefficients. Two BQ instructions process B0 and B1 in place
+  with independent left and right histories. Frequency is limited to 10 Hz through 0.45 times the sample rate.
 - **Clock.** `beatPhase(beats)` uses BCLOCK with a period fixed for each processing chunk. While stopped
   the clock runs on at the song tempo. Playback follows the transport position. Each of up to eight clocks
   uses one block register (B8..B15) and four consecutive writable scalar registers. The compiler shares

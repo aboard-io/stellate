@@ -156,6 +156,27 @@ the knob declarations and saves the program in Design. Choose **Use** to
 insert it separately. This two-step route also works on the small display.
 Each step has its own Undo.
 
+## Tune a delay by ear
+
+Open [Plucked string](effects/plucked-string.spl). Leave **Follow** off and raise **Decay**. Move **Pitch** one step from E3. The display reads **F3-40c**, forty cents below F3. A hundred cents make a semitone. Turn **Follow** on and move **Test note** to hear how a track will tune the effect.
+
+Find `4 / 1200` in the right string. Change the 4 to 0, then try 8. Listen for the slow rise and fall as the strings drift in and out of phase.
+
+`tapSamples(stringL, 2.5)` reads halfway between the samples two and three places back. Use `tap(stringL, 0.02)` for a delay in seconds. `write(stringL, ringL)` feeds the result back into the string.
+
+## Filter the input
+
+Try replacing `highpass(40, 0.7)` with `lowpass(1200, 0.7)` in the same file. Listen to the beginning of the hit. Stack filters by putting one on each line after the declarations and before the first calculation.
+
+| SPL | What happens to the input |
+| --- | --- |
+| `lowpass(1200, 0.7)` | Softens frequencies above 1200 Hz |
+| `highpass(40, 0.7)` | Removes low rumble |
+| `bandpass(800, 3)` | Emphasizes a band around 800 Hz |
+| `allpass(800, 1)` | Shifts phase while keeping frequency levels even |
+
+The first argument can follow a knob. Try `lowpass(200 + 4000 * TONE, 0.7)`. The second argument, Q, is a constant from 0.1 to 40. Higher Q concentrates the effect near the chosen frequency. The chip has 16 stereo filter slots. Select a BQ row in the microcode listing to trace it to its filter settings.
+
 ## Follow the beat
 
 Open [Tremolo](effects/tremolo.spl) in Script and choose **Preview** on the small display. Raise **Depth** to 100%. The graph shows one bar. At **Pulse** 1×, each beat begins loud and goes quiet halfway through. Turn Pulse to 2× and listen for the extra swell between beats.
