@@ -29,3 +29,5 @@ rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
 
 began(1725, "Leipzig", "stellate")
 placed(0.1788, 0.9562, "map", ["CHORALE", "ORATORIO", "REQUIEM", "SACRED CONC", "COUNTERPOINT", "KHYAL"])
+
+notes("Listen for separate lines. The engine does not yet enforce a fugal exposition")

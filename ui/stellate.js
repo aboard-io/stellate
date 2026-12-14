@@ -87,7 +87,7 @@ let GENRES = /** @type {BandGenre[]} */ ([]), BY = /** @type {Map<string, BandGe
 // taken by one of yours
 let FACTORY = /** @type {BandGenre[]} */ ([]), OWN = /** @type {BandGenre[]} */ ([]);
 // Compose uses the list identity to invalidate its genre and player previews.
-const genreRows = () => GENRES.map(g => ({ name: g.name, family: g.family, tradition: g.tradition, mode: g.mode, subj: g.subj, tag: B.tagOf(g), bpm: g.bpm, x: g.x, y: g.y, year: g.year, place: g.place }));
+const genreRows = () => GENRES.map(g => ({ name: g.name, family: g.family, tradition: g.tradition, tags: g.tags, practice: g.practice, meter: g.meter, tuning: g.tuning, mode: g.mode, subj: g.subj, tag: B.tagOf(g), bpm: g.bpm, x: g.x, y: g.y, year: g.year, place: g.place }));
 let listedGenres = /** @type {ReturnType<typeof genreRows> | null} */ (null);
 const mergeGenres = () => { listedGenres = null; DEPTH = null; const names = new Set(FACTORY.map(g => g.name)); GENRES = FACTORY.concat(OWN.filter(g => g && g.name && !names.has(g.name))); BY = new Map(GENRES.map(g => [g.name, g])); return GENRES.length; };
 B.setGenres = doc => { FACTORY = (doc && /** @type {{ genres?: BandGenre[] }} */ (doc).genres) || /** @type {BandGenre[] | null | undefined} */ (doc) || []; return mergeGenres(); };
@@ -109,6 +109,23 @@ B.LANES = LANES;
 // it, 12 or 24 cells are bars of 12, anything else bars of 16)
 const THEME_BARS = 2;
 B.THEME_BARS = THEME_BARS;
+// Steps are local to a track. The 12/8 grid is triplets, the others sixteenths.
+// block is the smallest whole count of musical bars on the transport grid.
+/** @param {BandMeter} id @param {number} beat @param {number[]} groups @returns {BandPulse} */
+function pulse(id, beat, groups) {
+  let steps = 0;
+  const starts = groups.map(n => { const at = steps; steps += n; return at; });
+  const transport = id === '128' ? 16 : steps;
+  let block = 1;
+  while ((block * transport) % 16) ++block;
+  return { id, name: id.slice(0, -1) + '/' + id.slice(-1), steps, beat, starts, block, transport };
+}
+B.meters = [
+  pulse('44', 4, [4,4,4,4]), pulse('34', 4, [4,4,4]), pulse('128', 3, [3,3,3,3]),
+  pulse('24', 4, [4,4]), pulse('68', 6, [6,6]), pulse('54', 4, [4,4,4,4,4]),
+  pulse('58', 2, [4,6]), pulse('78', 2, [4,4,6]), pulse('98', 6, [6,6,6])
+];
+B.pulse = meter => B.meters.find(p => p.id === meter) || B.meters[0];
 B.parseTheme = (text, bar) => {
   const t = String(text || '').replace(/\s+/g, '');
   if (t && LANES.includes(t[0])) {                       // drums: a lane letter, then its steps
@@ -120,9 +137,9 @@ B.parseTheme = (text, bar) => {
       if (c !== '.') lanes[cur].push({ s, acc: c === 'X' ? 1 : 0 });
       len = Math.max(len, s + 1);
     }
-    return { len: len > 0 && len <= 12 ? 12 : 16, drums: true, lanes };
+    return { len: bar || (len > 0 && len <= 12 ? 12 : 16), drums: true, lanes };
   }
-  const all = t, n = bar === 12 || bar === 16 ? bar : all.length === 12 || all.length === 24 ? 12 : 16;
+  const all = t, n = bar || (all.length === 12 || all.length === 24 ? 12 : 16);
   const cells = all.slice(0, n * THEME_BARS), notes = /** @type {BandLineTheme['notes']} */ ([]);
   for (let i = 0; i < cells.length; ++i) {
     const c = cells[i];
@@ -227,22 +244,22 @@ const drumMasks = (t, N) => {
 const LIB_ROLE = ['BASS', 'KEYS', 'LEAD'];
 /** @param {number} s @param {number} n @param {number} l @param {number} v */
 const libNote = (s, n, l, v) => ({ s, n, l, v, p: 100, c: 0, r: 1, o: 0 });
-B.drumPattern = (lanes, name) => {
-  const th = /** @type {BandDrumTheme} */ (B.parseTheme(lanesText(lanes))), notes = /** @type {ReturnType<typeof libNote>[]} */ ([]);
+B.drumPattern = (lanes, name, bar) => {
+  const th = /** @type {BandDrumTheme} */ (B.parseTheme(lanesText(lanes), bar)), notes = /** @type {ReturnType<typeof libNote>[]} */ ([]);
   LANES.split('').forEach((k, pad) => (th.lanes[k] || []).forEach(h => notes.push(libNote(h.s, pad, 1, h.acc ? 120 : 96))));
   notes.sort((a, b) => a.s - b.s || a.n - b.n);
   return { name: name || '', len: th.len, notes };
 };
-B.themePattern = (text, role, key, scale, name) => {
-  const th = /** @type {BandLineTheme} */ (B.parseTheme(text)), sc = scale && scale.length ? scale : MODES.AEO, low = ST_LOW[clamp(role, 1, 3)];
+B.themePattern = (text, role, key, scale, name, bar) => {
+  const th = /** @type {BandLineTheme} */ (B.parseTheme(text, bar)), sc = scale && scale.length ? scale : MODES.AEO, low = ST_LOW[clamp(role, 1, 3)];
   const tonic = low + mod((key | 0) - low, 12), len = sc.length, bars = /** @type {{ bars?: number }} */ (th).bars || 1;
   const notes = (th.notes || []).map(x => { const o = Math.floor(x.d / len); return libNote(x.s, clamp(tonic + 12 * o + sc[x.d - len * o], 0, 127), x.l, role === 1 ? 104 : 96); });
   return { name: name || '', len: th.len * bars, notes };
 };
-// (its feel, to browse by: IN 3 a genre in 3/4 or 12/8, SWUNG one that swings, STRAIGHT the rest; and its tempo: SLOW
+// (its feel, to browse by: IN 3 a genre in 3/4, 6/8, 9/8 or 12/8, SWUNG one that swings, STRAIGHT the rest; and its tempo: SLOW
 // below 95 BPM, FAST above 125, MID between; its member's colour, trim and tone as the genre sets them)
 /** @param {BandGenre} g */
-const libFeel = g => ({ feel: g.meter === '34' || g.meter === '128' ? 'IN 3' : g.swing > 0 ? 'SWUNG' : 'STRAIGHT', tempo: g.bpm < 95 ? 'SLOW' : g.bpm > 125 ? 'FAST' : 'MID' });
+const libFeel = g => ({ feel: ['34', '68', '98', '128'].includes(g.meter) ? 'IN 3' : g.swing > 0 ? 'SWUNG' : 'STRAIGHT', tempo: g.bpm < 95 ? 'SLOW' : g.bpm > 125 ? 'FAST' : 'MID' });
 /** @param {BandGenre} g @param {number} m */
 const libLook = (g, m) => { const c = (g.colour || [])[m]; return { colour: Array.isArray(c) && typeof c[0] === 'string' ? c[0] : '', trim: (g.trim || [])[m] || 0, tone: (g.tone || [])[m] || 0 }; };
 B.LIB_FEELS = ['STRAIGHT', 'SWUNG', 'IN 3', 'SLOW', 'MID', 'FAST'];
@@ -254,12 +271,12 @@ B.library = (key, scale) => {
   GENRES.forEach(g => {
     const txt = lanesText(g.drums);
     if (txt) {
-      const had = drums.get(txt);
+      const signature = g.meter + ':' + txt, had = drums.get(signature);
       if (had) /** @type {string[]} */ (had.genres).push(g.name);
-      else { const r = /** @type {BandLibRec} */ (Object.assign({ name: g.name + ' DRUMS', cat: 'DRUMS', kind: 'DRUMS', family: g.tradition || g.family, genre: g.name, genres: [g.name], text: txt, mode: 3, bpm: g.bpm, meter: g.meter, own: g.own ? 1 : 0 }, libFeel(g), libLook(g, 0), { pattern: B.drumPattern(g.drums, g.name + ' DRUMS') })); drums.set(txt, r); list.push(r); }
+      else { const r = /** @type {BandLibRec} */ (Object.assign({ name: g.name + ' DRUMS', cat: 'DRUMS', kind: 'DRUMS', family: g.tradition || g.family, genre: g.name, genres: [g.name], text: txt, mode: 3, bpm: g.bpm, meter: g.meter, own: g.own ? 1 : 0 }, libFeel(g), libLook(g, 0), { pattern: B.drumPattern(g.drums, g.name + ' DRUMS', B.pulse(g.meter).steps) })); drums.set(signature, r); list.push(r); }
     }
     (g.themes || []).forEach((t, i) => { if (!t || i > 2 || !/[1-9a-i]/.test(t)) return; const name = g.name + ' ' + LIB_ROLE[i];
-      list.push(Object.assign({ name, cat: LIB_ROLE[i], kind: LIB_ROLE[i], family: g.tradition || g.family, genre: g.name, genres: [g.name], text: t, mode: i ? 0 : 1, bpm: g.bpm, meter: g.meter, own: g.own ? 1 : 0 }, libFeel(g), libLook(g, i + 1), { pattern: B.themePattern(t, i + 1, key, scale, name) })); });
+      list.push(Object.assign({ name, cat: LIB_ROLE[i], kind: LIB_ROLE[i], family: g.tradition || g.family, genre: g.name, genres: [g.name], text: t, mode: i ? 0 : 1, bpm: g.bpm, meter: g.meter, own: g.own ? 1 : 0 }, libFeel(g), libLook(g, i + 1), { pattern: B.themePattern(t, i + 1, key, scale, name, B.pulse(g.meter).steps) })); });
   });
   LIB = { at, list };
   return list;
@@ -767,7 +784,10 @@ function shapeForm(secs, seed, square) {
   const cnt = /** @type {Record<string, number>} */ ({}); let solos = 0;
   secs.forEach((s, i) => {
     const c = CHG[s.role] || 0, len = cycLen(s.gx, c) * holdOf(s.gx, c);
+    const block = B.pulse(s.gx.g.meter).block;
     if (s.bars >= 8 && len > 1 && s.bars % len) s.bars = Math.ceil(s.bars / len) * len;
+    // Round once here, never independently in each scene.
+    s.bars = Math.ceil(s.bars / block) * block;
     s.cyc = c; s.nth = cnt[s.role] = (cnt[s.role] || 0) + 1; s.nth--;
     if (s.role === 'SOLO') s.solo = solos++;
     s.level = Math.min(97, LEVEL[/** @type {BandRole} */ (s.role)] + idiv(10 * i, Math.max(1, secs.length - 1)) + 7 * Math.min(s.nth, 2));
@@ -846,7 +866,7 @@ function varOf(s, si, m, seed, ch) {
 // K: the song being written: its bar (BN steps, BT a beat, E8 an eighth), key, the form, the chords
 /** @param {BandMeter} meter @param {number} key @returns {BandSongCtx} */
 function songCtx(meter, key) {
-  const BN = meter === '44' ? 16 : 12, BT = meter === '128' ? 3 : 4;
+  const { steps: BN, beat: BT } = B.pulse(meter);
   return { meter, BN, BT, E8: meter === '128' ? 3 : 2, key: key | 0 };
 }
 // A fixed tonal centre. An explicit score change or key change still wins.
@@ -1083,7 +1103,8 @@ function composer(K, form, H, seed) {
   /** @param {number} n @param {number[]} pc */
   const anchor = (n, pc) => { for (let d = 1; d <= 2; ++d) { if (inChord(n - d, pc)) return n - d; if (inChord(n + d, pc)) return n + d; } return n; };
   /** @param {number} at */
-  const stress = at => at === 0 ? 16 : at === BN / 2 && (BN / BT) % 2 === 0 ? 10 : at % BT === 0 ? 5 : BT === 4 && at % 2 ? -8 : BT === 3 ? -4 : 0;
+  const accents = B.pulse(K.meter).starts;
+  const stress = at => at === 0 ? 16 : BT === 2 ? (accents.includes(at) ? 10 : at % 2 ? -8 : 0) : at === BN / 2 && (BN / BT) % 2 === 0 ? 10 : at % BT === 0 ? 5 : BT === 4 && at % 2 ? -8 : BT === 3 ? -4 : 0;
   /** @param {BandGx} gx @param {BandSection} s */
   const trade = (gx, s) => (s.role !== 'SOLO' || /** @type {number} */ (s.solo) < 1 || s.bars < 8) ? 0 : gx.plan === 'HEAD' ? 2 : gx.walk ? 1 : 0;
   /** @param {BandGx} gx @param {BandSection} s @param {number} inn */
@@ -1131,7 +1152,7 @@ function composer(K, form, H, seed) {
         if (!inScale(gx, nn[3], 1) && !gx.mode.includes(pcOf(nn[3]))) nn[3] = nr - 2;      // (a step under, when a semitone would leave the key)
         while (nn[3] < nn[2] - 6) nn[3] += 12; while (nn[3] > nn[2] + 6) nn[3] -= 12;
         const notes = /** @type {BandNote[]} */ ([]);
-        for (let i = 0; i < BN / BT; ++i) { let y = BN / BT === 3 && i === 2 ? nn[3] : nn[i]; y = y < 28 ? y + 12 : y > 62 ? y - 12 : y; notes.push({ s: BT * i, n: y, l: BT, v: clamp(Math.round((i ? 80 : 100) * (0.75 + s.level / 400)), 1, 126) }); }
+        for (let i = 0; i < BN / BT; ++i) { let y = BN / BT === 3 && i === 2 ? nn[3] : nn[i % nn.length]; y = y < 28 ? y + 12 : y > 62 ? y - 12 : y; notes.push({ s: BT * i, n: y, l: BT, v: clamp(Math.round((i ? 80 : 100) * (0.75 + s.level / 400)), 1, 126) }); }
         return { notes, w: 'WALKS' };
       }
     } else if (m === 2 && !c.soloing) {                // the third chair: the guitarist's jobs, or the keys' chords
@@ -1349,7 +1370,7 @@ function composer(K, form, H, seed) {
     const notes = /** @type {BandNote[]} */ ([]), vel = D.vel || [104, 88, 72];
     for (let i = 0; i < BN; ++i) {
       if (!hit[i]) continue;
-      const base = i % BT === 0 ? vel[0] : BT === 4 && i % 2 === 0 ? vel[1] : vel[2];
+      const base = (BT === 2 ? accents.includes(i) : i % BT === 0) ? vel[0] : BT === 4 && i % 2 === 0 ? vel[1] : vel[2];
       const v = idiv(base * (60 + idiv(s.level * 2, 5)), 100) + hash(i, 7) % 9;   // (the same each bar: a bar's variation is its fill, its answer and the SUB that carries them)
       for (let k = 0; k < 8; ++k) if (hit[i] & (1 << k)) {
         const ln = LANES[k], back = (ln === 'S' || ln === 'C') && BT === 4 && (i === BT || i === 3 * BT) ? D.back || 0 : 0;
@@ -1407,6 +1428,23 @@ function composer(K, form, H, seed) {
         else {
           const sounding = m === 3 ? /** @param {number} at */ at => { const set = /** @type {Set<number>} */ (new Set()); [1, 2].forEach(k => (parts[k].notes || []).forEach(x => { if (x.s <= at && x.s + x.l > at) set.add(mod(x.n, 12)); })); return set; } : null;
           p = pitched(m, bar, sounding);
+        }
+        // Explicit player roles operate on the chosen events, before range
+        // folding and pattern sharing. A silent part always stays silent.
+        const practice = gx.g.practice;
+        if (m === 1 && practice === 'DRONE' && p.notes.length) {
+          p.notes = [{ ...p.notes[0], s: 0, n: tonic(1), l: BN }];
+          p.w = 'PEDAL';
+        }
+        if (m >= 2 && practice === 'RESPONSE' && bar % 2 !== (m === 3 ? 0 : 1)) p.notes = [];
+        if (m >= 2 && practice === 'INTERLOCK') {
+          const slot = m === 2 ? 0 : 1, eighth = K.meter === '128' ? 1 : 2;
+          p.notes = p.notes.filter(x => Math.floor(x.s / eighth) % 2 === slot);
+          p.notes.forEach(x => { x.l = Math.min(x.l, eighth - x.s % eighth); });
+        }
+        if (m && practice === 'FLEXIBLE') {
+          // A shared displacement at each onset keeps simultaneous voices together.
+          p.notes.forEach(x => { if (x.s) x.o = clamp((x.o || 0) + hash(seed, bar, x.s) % 25 - 12, -48, 48); });
         }
         if (m) foldBar(p.notes, B.castRange(gx.g, m));
         parts[m] = stop(bar, m, p);
@@ -1475,7 +1513,7 @@ function writeMember(song, K, form, t, bars, which, namePre, opt = {}) {
       if (chunk.slice(0, q).some((b, k) => b.some(x => k * BN + x.s + x.l > q * BN))) continue; // (a note ringing over the end)
       per = q; break;
     }
-    per = Math.max(1, Math.min(per, Math.floor(64 / BN)));
+    // unitsOf already bounds the stretch. Eight 7/8 bars need 112 steps.
     if (opt.sub && !whole && per > 1) { const q = subOf(chunk, BN, !!opt.drum); if (q) { sub = q.sub; per = 1; } }
     const len = per * BN, notes = /** @type {BandPatternNote[]} */ ([]);
     for (let k = 0; k < per; ++k) chunk[k].forEach(x => {
@@ -1536,13 +1574,12 @@ function chordRoot(c, key, scale) {
   const d = ROMAN.indexOf(/** @type {string} */ (c.deg).toUpperCase().replace(/[^IV]/g, '')), tr = /** @type {number} */ (c.tr) | 0;
   return { root: mod(key + sc[d] + tr, 12), lift: tr };
 }
-// member m's bars rewritten against each section's home chord (the first of its sequence), so the engine moves them as the
-// chords change; null when a note cannot be (the track then plays as written, follow OFF)
-// The song's sections: each form section, or (longer than a pattern can be: 64 steps) cut into stretches of four bars (the
-// same stretch again is the same scene). They carry what the form's sections do (role, nth, label, the genre).
+// Aim for 64 steps per scene, extending when the smallest aligned group
+// of whole bars is longer. Keep the form section's role, label and genre.
 /** @param {BandSongCtx} K @param {BandForm} form @returns {BandUnits} */
 function unitsOf(K, form) {
-  const per = Math.max(1, Math.floor(64 / K.BN)), secs = /** @type {BandUnit[]} */ ([]);
+  const block = B.pulse(K.meter).block;
+  const per = block * Math.max(1, Math.floor(64 / (K.BN * block))), secs = /** @type {BandUnit[]} */ ([]);
   form.secs.forEach((s, si) => {
     if (s.bars <= per) { secs.push(Object.assign({}, s, { si })); return; }
     for (let c = 0, k = 0; c < s.bars; c += per, ++k)
@@ -1597,7 +1634,7 @@ function chordOf(mode, chord, d, dom, beats, majorI) {
 // the chord sequences: one per kind of section (its own harmony), the lifted ones transposed; returns {progs, ofSec}
 /** @param {BandSongCtx} K @param {BandUnits} form @param {BandHarm[]} H @param {BandLift | null} lift @returns {{ progs: BandProg[], ofSec: string[] }} */
 function progsOf(K, form, H, lift) {
-  const beatsPerBar = K.BN * (K.meter === '128' ? 4 / 3 : 1) / 4, progs = /** @type {BandProg[]} */ ([]), byKey = /** @type {Map<string, string>} */ (new Map()), ofSec = /** @type {string[]} */ ([]);
+  const beatsPerBar = B.pulse(K.meter).transport / 4, progs = /** @type {BandProg[]} */ ([]), byKey = /** @type {Map<string, string>} */ (new Map()), ofSec = /** @type {string[]} */ ([]);
   form.secs.forEach((s, si) => {
     const chords = /** @type {Chord[]} */ ([]);
     /** @param {Chord} c */
@@ -1639,7 +1676,7 @@ function scenesAndSections(song, K, form, perTrack, ofSec) {
   /** @type {Partial<Record<BandSectionRole, string>>} */
   const COL = { INTRO: 'SKY', VERSE: 'GREEN', CHORUS: 'ORANGE', BRIDGE: 'PURPLE', BUILD: 'YELLOW', DROP: 'RED', BREAK: 'TEAL', HEAD: 'GREEN', SOLO: 'PINK', TAG: 'SKY', OUTRO: 'SKY' };
   const n = song.tracks.length, scenes = /** @type {Scene[]} */ ([]), sections = /** @type {Section[]} */ ([]), byKey = /** @type {Map<string, string>} */ (new Map());
-  const stepsPerBar = K.BN * (K.meter === '128' ? 4 / 3 : 1);
+  const stepsPerBar = B.pulse(K.meter).transport;
   form.secs.forEach((s, si) => {
     const pats = Array.from({ length: n }, (_, t) => perTrack.has(t) ? /** @type {number[]} */ (perTrack.get(t))[si] : -1);
     const key = JSON.stringify(pats) + '|' + ofSec[si];
@@ -2595,7 +2632,7 @@ function liftOf(gx, form, seed) {
   const r = rng(hash(seed, 4, 31)), pk = form.secs[form.peak], up = gx.g ? Number(gx.g.lift) | 0 : 0;
   if (up < 0) return null;                              // (the genre's KEY CHANGE: NONE; UP 1, 2 or 3 at the peak, always)
   if (up > 0) return pk && form.peak > 0 ? { bar: pk.start, by: clamp(up, 1, 3) } : null;
-  if (stationary(gx) || gx.plan !== 'SONG' || gx.flags.has('SQUARE') || !pk || pk.role !== 'CHORUS' || !coin(r, 40)) return null;
+  if (gx.g.practice === 'DRONE' || stationary(gx) || gx.plan !== 'SONG' || gx.flags.has('SQUARE') || !pk || pk.role !== 'CHORUS' || !coin(r, 40)) return null;
   return { bar: pk.start, by: coin(r, 70) ? 2 : 1 };
 }
 /** @param {BandNote[][][]} bars @param {BandLift} lift @param {number[]} members @param {(m: number) => number[]} rangeOf */
@@ -2803,6 +2840,7 @@ B.build = (song, o) => {
   if (!ch) castPlaying(res.bars, form, H, K);
   const out = B.initSong(0);
   out.tables = [];
+  if (g.tuning) out.tuning = clone(g.tuning);
   const scale = g.scale || B.scaleOfGenre(g.name) || SCALE_NAME[gx.modeName] || 'MINOR'; // (the genre's mode on the machine: B.scaleOfGenre)
   const units = unitsOf(K, form); units.BN = K.BN;
   const { progs, ofSec } = progsOf(K, units, H, lift);
@@ -2818,7 +2856,7 @@ B.build = (song, o) => {
     members[m] = t;
     const tr = out.tracks[t]; tr.patterns = []; tr.cur = 0; tr.div = g.meter === '128' ? 3 : 1;
     // (the blues, section 28: the bass and the chords follow by semitone, the lead on the blues scale as it sounds)
-    const how = gx.blue ? (m === 1 || m === 2 ? 'SEMITONE' : null) : sameScale ? 'DEGREE' : null;
+    const how = m === 1 && g.practice === 'DRONE' ? null : gx.blue ? (m === 1 || m === 2 ? 'SEMITONE' : null) : sameScale ? 'DEGREE' : null;
     const written = m > 0 && how && !o.literal ? againstHome(K, units, H, progs, ofSec, res.bars[m], K.key, scale, how, part) : null;
     tr.follow = written ? /** @type {string} */ (how) : 'OFF';   // (written: a how)
     perTrack.set(t, writeMember(out, K, units, t, written || res.bars[m], null, null, { sub: !ch && m < 3, whole: lanesAt, drum: m === 0, part }));
@@ -2842,7 +2880,7 @@ B.build = (song, o) => {
     const cued = units.secs.some(s => s.parts?.[player.name] != null);
     const t = newTrack(out, { name: player.name }), tr = out.tracks[t];
     tr.patterns = []; tr.div = g.meter === '128' ? 3 : 1;
-    const how = sameScale && !gx.blue && m && !o.literal ? 'DEGREE' : null;
+    const how = sameScale && !gx.blue && m && !(m === 1 && g.practice === 'DRONE') && !o.literal ? 'DEGREE' : null;
     const written = how && againstHome(K, units, H, progs, ofSec, music.bars[m], K.key, scale, how, player.name, cued);
     const line = writeMember(out, K, units, t, written || music.bars[m], cued ? i => !!units.secs[i].parts?.[player.name] : null, null, { part: player.name, drum: !m });
     if (!tr.patterns.length) { out.tracks.pop(); continue; }
@@ -2911,7 +2949,7 @@ function barsOfTrack(song, K, t) {
   const tr = song.tracks[t], form = unitsOfBand(song);
   const follows = (tr.follow === 'DEGREE' || tr.follow === 'SEMITONE') && tr.mode !== 3, ops0 = follows ? scaleOps(song.key, song.scale) : null;
   const ops = tr.follow === 'SEMITONE' ? { follow: /** @param {number} n @param {BandChordRoot} ch @param {BandChordRoot} home */ (n, ch, home) => n + (ch.lift - home.lift) + near6s(mod(ch.root - ch.lift, 12) - mod(home.root - home.lift, 12)) } : ops0;
-  const beatsPerBar = BN * (K.meter === '128' ? 4 / 3 : 1) / 4;
+  const beatsPerBar = B.pulse(K.meter).transport / 4;
   (song.sections || []).forEach((sec, si) => {
     const sc = (song.scenes || []).find(x => x.id === sec.scene), f = form[si];
     if (!sc || !f) return;
@@ -2964,7 +3002,7 @@ B.addMember = (song, o) => {
       const others = /** @type {Set<number>} */ (new Set()); beats.forEach(st => listen.forEach(L => ((L && L[bar]) || []).forEach(y => { if (y.s <= st && y.s + y.l > st) others.add(mod(y.n, 12)); })));
       /** @param {number} p */
       const bad = p => !ok(p) || others.has(mod(p + 1, 12)) || others.has(mod(p + 11, 12));
-      if (!bad(x.n)) return x;
+      if ((m === 1 && g.practice === 'DRONE') || !bad(x.n)) return x;
       for (let d = 1; d <= 3; ++d) for (const c of [x.n - d, x.n + d]) if (!bad(c) && pc.includes(mod(c - K.key, 12))) return Object.assign({}, x, { n: c });
       for (let d = 1; d <= 3; ++d) for (const c of [x.n - d, x.n + d]) if (!bad(c)) return Object.assign({}, x, { n: c });
       return x;
@@ -2998,14 +3036,14 @@ B.addMember = (song, o) => {
 };
 // ======================================================================= reading a song back
 B.chordInfo = song => {
-  const b = song.band, BN = b.meter === '44' ? 16 : 12;
+  const b = song.band, BN = B.pulse(b.meter).steps;
   return (bar, step) => { const c = (b.chords[bar] || b.chords[0]).split('|'); return (step >= BN / 2 && c[1] ? c[1] : c[0]).split('.').map(Number); };
 };
 B.describe = (song, bars, from) => {
   const b = song.band, K = songCtx(b.meter, b.key), BN = K.BN, b0 = from || 0, nb = Math.min(b0 + (bars || 8), b.bars);
   /** @param {number} n */
   const nm = n => NOTE[mod(n, 12)] + (Math.floor(n / 12) - 1);
-  const lines = ['# ' + b.genre + '  (' + song.bpm + ' BPM, ' + NOTE[song.key] + ' ' + song.scale + ', ' + (b.meter === '44' ? '4/4' : b.meter === '34' ? '3/4' : '12/8') + ', swing ' + song.swing + ', seed ' + b.seed + ')',
+  const lines = ['# ' + b.genre + '  (' + song.bpm + ' BPM, ' + NOTE[song.key] + ' ' + song.scale + ', ' + (B.pulse(b.meter).name) + ', swing ' + song.swing + ', seed ' + b.seed + ')',
     'form: ' + b.form.map(f => f.role + ' ' + f.bars + (f.stop ? ' (' + f.stop + ')' : '') + (f.genre && f.genre !== b.genre ? ' [' + f.genre + ']' : '')).join(', ') + '  = ' + b.bars + ' bars',
     b.text ? 'text: ' + b.text.ant.join(' / ') + ' // ' + b.text.ps.map(p => p.replace(' |', ' *')).join(' / ') : 'themes: ' + (b.themes || []).join('  |  '), 'progs: ' + (song.progs || []).map(p => p.name + ' ' + p.chords.map(c => c.deg + (c.q && !['MAJ', 'MIN'].includes(c.q) ? c.q.toLowerCase() : '') + (c.beats !== 4 ? '(' + c.beats + ')' : '')).join(' ')).join(' | '),
     'sounds: ' + [0, 1, 2, 3].map(m => b.members[m] >= 0 ? song.tracks[b.members[m]].name + '=' + song.tracks[b.members[m]].sound : '-').join(', ')];
@@ -3577,7 +3615,7 @@ Object.assign(FORMS, {
   EDM: [['INTRO', 'F', 0], ['BUILD', 'H', 0], ['DROP', 'F', 0], ['BREAK', 'F', 0], ['BUILD', 'F', 0], ['DROP', 'F', 0], ['DROP', 'F', 40], ['OUTRO', 'H', 0]],
 });
 /** @type {Record<string, string>} */
-const STYLE_FORM = { 'hip-hop': 'RAP', trap: 'RAP', folk: 'STROPHIC', punk: 'PUNK', classical: 'RONDO', trance: 'EDM' };
+const STYLE_FORM = { 'hip-hop': 'RAP', trap: 'RAP', folk: 'STROPHIC', punk: 'PUNK', trance: 'EDM' };
 const DANCE_STYLES = new Set(['house', 'techno', 'trance', 'breakbeat']);
 const RAP_STYLES = new Set(['hip-hop', 'trap']);
 
@@ -3596,7 +3634,7 @@ function depthAll() {
 /** @param {BandGenre} g @param {BandGenre} P @param {Set<string>} used @returns {BandDepth} */
 function deriveOne(g, P, used) {
   const st = styleOfG(g), pst = styleOfG(P), h = strHash(g.name), why = /** @type {string[]} */ ([]), d = /** @type {BandDepth} */ ({ style: st });
-  const len = g.meter === '44' ? 16 : 12, variant = g.family !== g.name;
+  const len = B.pulse(g.meter).steps, variant = g.family !== g.name;
   // themes: a variant's own (its template's where the style is the same; the style's where it is not), turned by its name,
   // its tempo and its lead
   if (variant) {
@@ -3614,9 +3652,14 @@ function deriveOne(g, P, used) {
     if (g.bpm >= 150) { th[2] = TOPS.thin(th[2]); why.push('fast: lead thinner'); }
     else if (g.bpm <= 76 || wind) { th[2] = TOPS.join(th[2]); why.push(g.bpm <= 76 ? 'slow: lead joined' : 'a ' + lead.toLowerCase() + ': lead joined'); }
     if (len === 12) th = th.map(TOPS.to12);
+    else if (len !== 16) th = th.map(t => t.slice(0, len).padEnd(len, '.'));
     for (let tries = 1; used.has(JSON.stringify(th)) && tries < 12; ++tries) { th[2] = TOPS.rot(th[2], 1); if (tries > 6) th[0] = TOPS.rot(th[0], 1); why.push('turned again (a clash)'); }
-    used.add(JSON.stringify(th));
-    d.themes = th;
+    // A distinct score in the SPL takes priority over the style bank.
+    // Padding the template to a new bar length still counts as inheritance.
+    const authored = g.themes.some((t, i) => t !== (P.themes[i] || '').padEnd(t.length, '.'));
+    if (authored) { why.length = 0; why.push('written themes'); }
+    else d.themes = th;
+    used.add(JSON.stringify(d.themes || g.themes));
     // colour: the template's, toward the style's sends, its inserts where the style has its own, each member a little
     // its own (the pan, the reverb)
     const S = STYLE_COL[st] || {};
@@ -3662,8 +3705,8 @@ function deriveOne(g, P, used) {
 }
 B.depthOf = name => { const d = depthAll().get(name); return d ? clone(d) : null; };
 // (a genre of yours keeps what GENRE DESIGN shows: its themes, chords, form, mode and colour as you made them; it takes
-// only the style's song form and feel, as the factory's do. One being designed, not yet heard, is derived on its own)
-const OWN_DEPTH = new Set(['form', 'feel']);
+// only the style's feel, as the factory's do. One being designed, not yet heard, is derived on its own)
+const OWN_DEPTH = new Set(['feel']);
 /** @param {BandGenre} g @returns {BandGenre} */
 const deepen = g => {
   const d = depthAll().get(g.name) || (g.own ? deriveOne(g, GENRES.find(x => x.name === g.family && x.family === x.name) || g, new Set()) : null);
@@ -3793,7 +3836,7 @@ function arrangeSong(out, g, gx, units, lanesAt) {
         const t = members[m]; if (t < 0) return;
         const tr = out.tracks[t], sc = out.scenes.find(x => x.id === out.sections[i].scene), p = sc ? sc.pats[t] : -1, pat = p >= 0 ? tr.patterns[p] : null;
         if (!pat || (pat.lanes || []).some(l => l.dst === 'SEND B')) return;
-        const base = clamp(Math.round(((tr.sends || [])[1] || 0) * 1.27), 0, 127), L = pat.len, beat = gx.dr && out.band.meter === '128' ? 3 : 4;
+        const base = clamp(Math.round(((tr.sends || [])[1] || 0) * 1.27), 0, 127), L = pat.len, beat = B.pulse(out.band.meter).beat;
         const vals = new Array(L).fill(base); for (let s = Math.max(0, L - beat); s < L; ++s) vals[s] = st === 'dub' ? 120 : 100;
         setLane(pat, 'SEND B', vals); done.throws++;
       });
@@ -4109,7 +4152,7 @@ const inSong = (list, steps, bpb) => {
 // names) and its style's idioms. [{name, text, chords, bars}]
 B.genreSequences = (name, song) => {
   const g = BY.get(name); if (!g) return [];
-  const steps = degreesOf((song && song.scale) || 'MINOR'), bpb = g.meter === '34' ? 3 : 4, out = /** @type {BandSequence[]} */ ([]), seen = new Set();
+  const steps = degreesOf((song && song.scale) || 'MINOR'), bpb = B.pulse(g.meter).transport / 4, out = /** @type {BandSequence[]} */ ([]), seen = new Set();
   const mode = MODES[MODES[g.mode]?.length === 5 ? 'ION' : g.mode] || MODES.AEO, minorG = mod(mode[2] - mode[0], 12) === 3;
   /** @param {string} nm @param {{ pc: number, q: string, acc?: string, bars: number }[]} list */
   const push = (nm, list) => { const chords = inSong(list, steps, bpb), key = JSON.stringify(chords.map(c => [c.deg, c.q, c.beats])); if (!chords.length || seen.has(key)) return; seen.add(key);
@@ -4166,7 +4209,7 @@ const TWELVE = [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4], QUICK = [0, 3, 0, 0, 3, 3, 
 function bluesOf(g, st) {
   if (!(st === 'blues' || BLUESY.test(g.name)) || /HAMBONE|FIELD HOLLER|ZYDECO|RHYTHM/.test(g.name)) return null;
   const quick = g.meter !== '44' || /SLOW|CHICAGO|QUICK/.test(g.name) || (strHash(g.name) % 3 === 0 && g.family !== g.name);
-  const cy = quick ? QUICK : TWELVE, len = g.meter === '44' ? 16 : 12;
+  const cy = quick ? QUICK : TWELVE, len = B.pulse(g.meter).steps;
   const boogie = len === 16 ? '1.3.5.6.8.6.5.3.' : '1.35.68.65.3';
   const set = /** @type {Partial<BandGenre>} */ ({ mode: 'MIX', subj: 'BLUES', chord: 'DOM7', follow: 'SEMI', cycles: [cy, cy, cy], cycleNames: [quick ? 'QUICK CHANGE' : 'TWELVE', quick ? 'QUICK CHANGE' : 'TWELVE', quick ? 'QUICK CHANGE' : 'TWELVE'],
     plan: g.plan === 'HEAD' ? 'HEAD' : 'BLUES', secbars: 12, walk: 1, blues: 1, scale: 'BLUES' });

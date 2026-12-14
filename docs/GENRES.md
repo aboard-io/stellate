@@ -35,10 +35,35 @@ Edit its file under `ui/spl/genres`. The second argument of `genre` selects a te
 
 Rebuild with `node tools/genres.js`, then refresh the table with `node tools/genre-review.js > docs/GENRES.tsv`. The focused checks are `node tests/genres.test.mjs`, `node tests/genre-review.test.mjs` and `node tests/grand.test.mjs`.
 
-## Priorities for the next pass
+## What to try in Compose
 
-1. **Time**. Of 516 entries, 506 use 4/4, six use 3/4 and four use 12/8. Separate the length of a cycle from beat grouping and accent. Support compound duple time, additive meters and unmetered phrases across the engine, editor and lesson counter.
-2. **Pitch practice**. Connect the existing tuning controls to a genre's examples. Distinguish an instrument's tuning, the available pitches, and how a player approaches or leaves a pitch. Allow multiple examples within each tradition.
-3. **Ensembles**. Model solo, drone, response and interlocking roles explicitly. A tanpura sample playing a generic bass part still behaves like a bassist. Prioritize mridangam, pakhawaj, guqin and pipa. The current substitutes are identified in the table.
-4. **Form**. The six starting plans still dominate. A piano sound cannot turn a repeated song section into a sonata. Evaluate thematic returns, key relationships and independent voices. Serial, Fugue and Isorhythm need technique-specific validation.
-5. **History**. Separate dates of works, recordings, regional scenes and editorial reference points. Preserve stable IDs while giving truncated names, numbered duplicates and broad community labels distinct sourced display names. Have practitioners review the examples before presenting them as representative.
+Search for **7/8** and open **Bulgarian**. Count two short groups and a longer one. Compare **Jig** in 6/8 with **Waltz** in 3/4. Both span twelve sixteenths. The Jig grid groups them as six and six. Waltz groups them as four, four and four. Other examples changed to 6/8 for [Barcarolle](https://web.library.yale.edu/printpdf/book/export/html/3248#page=1) and 2/4 for [Polka](https://www.libraryofdance.org/dances/the-polka/). The Bulgarian example uses one possible grouping. [Kirilov on Bulgarian meter](https://journal.iftawm.org/wp-content/uploads/2022/02/Kirilov_AAWM_Vol_9_1.pdf#page=3) gives context for why a single setting cannot describe a whole repertoire.
+
+Try **Khyal** with just the low part and the lead. Listen for the low pitch staying put. Try **Sea Shanty** or **Mbube** with just keys and lead. Each takes alternate bars. **Gamelan** divides existing attacks between alternating eighth-note positions. These are simple exercises in how two parts share time. The machine still uses a generic four-chair ensemble.
+
+In **Genre Design → Rules**, change Tuning or Ensemble. The SPL equivalents are `temperament` and `practice`. Four examples carry tuning presets. Dastgah uses Shur, Tasnif uses Homayun, Organum uses Pythagorean and Pavane uses meantone. They apply to the whole song. They represent editorial choices for these examples. Seventeen entries use explicit ensemble or timing rules. FLEXIBLE shifts onsets slightly around a fixed pulse. It cannot convey a truly unmetered performance.
+
+The editor offers twelve form plans. A personal genre keeps the form its author chose. Classical entries no longer inherit a rondo merely from their production tag. The SPL compiler preserves custom sections, variation rules, notes and tags. Compose finds meter, practice, tuning and aliases such as “string quartet” while keeping the old IDs for saved projects.
+
+## Remaining limits
+
+- **Time.** 503 entries use 4/4, six use 3/4, three use 12/8, two use 6/8, one uses 2/4 and one uses 7/8. Also available in the editor are 5/4, 5/8 and 9/8. Arrange still counts 16-step blocks. The engine rounds a section up to complete groups of bars that fit those blocks. Eight bars of 7/8 occupy seven blocks. A request for four bars of 7/8 therefore becomes eight. Independent cycle lengths, other groupings and unmetered phrases remain open.
+- **Pitch and players.** Distinguish the tuning of each instrument from the way a player approaches or leaves a pitch. The existing ORN variation adds neighbors. Approach, emphasis and phrase direction need repertoire-specific review. Prioritize mridangam, pakhawaj, guqin and pipa. Check the instrument proxies in the table.
+- **Form.** The resolved plans still include 234 SONG and 129 ARC entries. The form column reports the plan before any script changes. For Piano Sonata, compare the material and key at each return. For Fugue, track subject entries and voice independence. Serial and Isorhythm need separate tests of order and recurrence.
+- **History.** The year and source columns report the map's reference points. They cannot establish when a tradition began. Distinguish works, recordings, regional scenes and editorial estimates. Review numbered duplicates, truncated names and broad community labels with practitioners.
+
+## Missing repertoire
+
+These are gaps in the 516 named entries. They are research priorities. No new songs or entries were added in this pass.
+
+| Candidate | What to check before adding it |
+|---|---|
+| [Mazurka](https://tile.loc.gov/storage-services/public/music/musihas-100003699/musihas-100003699.pdf#page=2), polonaise | Compare accent placement and phrasing with the current Waltz and Minuet. Use dated editions and identify the particular dance or concert example. |
+| [Candombe](https://ich.unesco.org/en/RL/candombe-and-its-socio-cultural-space-a-community-practice-00182) | Make space for separate drum roles. Identify the community and performance context in Montevideo. |
+| [Azerbaijani mugham](https://ich.unesco.org/en/RL/azerbaijani-mugham-00039?RL=00039) | Document the particular mode, performers, instrumental roles and progression through sections. Test flexible time before presenting it as a lesson. |
+| Bebop and hard bop | Compare material, harmonic rhythm and the roles of players across the head and solos with the generic Jazz entry. |
+| Jungle and dub techno | Compare break editing and changes in the sound over successive repeats with Drum+Bass, Dub and Techno. |
+| Chaconne and passacaglia | Trace what repeats and what varies in a particular score. Treat them as forms that can cut across instrument groups. |
+| Gnawa and son jarocho | Identify a specific repertoire, ensemble and setting before choosing a template. |
+
+Keep instruments and practices searchable in their own right. For example, [UNESCO's account of mbira/sansi](https://ich.unesco.org/en/RL/art-of-crafting-and-playing-mbirasanza-01541) covers crafting and playing across communities. A patch name alone would be a poor catalogue category.

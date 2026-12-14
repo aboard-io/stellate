@@ -29,3 +29,5 @@ rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT", "LEADGTR"])
 
 began(1956, "Beijing", "stellate")
 placed(0.4227, 0.5922, "near CHORALE", ["CHORALE", "SEQUENCE", "TROUBADOUR", "DHRUPAD", "OXYRHYNCHUS", "ORGANUM"])
+
+notes("The koto patch stands in for the guqin here")

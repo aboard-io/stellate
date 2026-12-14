@@ -7537,7 +7537,9 @@ step a degree of the scale `1`..`9`, `a`..`c` one to three degrees below 1, `.` 
 the chord cycles of the verse, the chorus and the bridge (2, 4 or 8 bars, each a degree of the mode), a tempo and a
 swing, twelve choices (METER, KEY, MODE, SCALE, FOLLOW, CHORDS, FORM, SECTION, KEYS, LEAD, KIT, AMP: the values
 genres.json's `fields` name) and the four members' sounds (ENGINE:PRESET; the choices are every sound a factory genre
-gives that member). A bar is 16 steps, or 12 in 3/4 and 12/8; changing the meter cuts or pads every lane and theme.
+gives that member). The nine meters share the [genre pulse table](../ui/stellate.js). Each step is a sixteenth except in
+12/8, which uses twelve triplet steps. Changing meter fits each bar separately. Arrange groups complete bars into
+whole transport blocks. RULES selects a song tuning and how the ensemble shares the pulse. See [Genres](GENRES.md).
 
 - **The genres** (under the tools): yours first, each with a star, then the factory's in the band's order; a box
   finds them by a part of the name. A click opens one. A factory genre is never changed: it opens as a copy named
@@ -7986,7 +7988,7 @@ track's is among the drum patterns and any other's among the themes; a factory p
 listed as USER after the factory's, and deleted as any preset of yours. `library.open` goes to FILES with THE LIBRARY
 shown.
 
-Each record carries what to browse it by: its `feel` (IN 3 a genre in 3/4 or 12/8, SWUNG one that swings, STRAIGHT the
+Each record carries what to browse it by: its `feel` (IN 3 a genre in 3/4, 6/8, 9/8 or 12/8, SWUNG one that swings, STRAIGHT the
 rest) and its `tempo` (SLOW below 95 BPM, FAST above 125, MID between); FILES's FEEL (`presets.feel`, `U.files.feel`,
 `band.LIB_FEELS`) shows those alone. And its member's look as the genre sets it, shown with the pick: the colour's
 effect (`colour[m][0]`: SOFT, CHOR, PHASR ...), the level `trim` and the `tone` (the band applies them, section 28).

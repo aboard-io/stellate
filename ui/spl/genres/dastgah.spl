@@ -7,6 +7,7 @@ genre("DASTGAH", "CHORALE")
 tradition("PERSIAN")
 tempo(76, 0)
 meter("4/4")
+temperament("SHUR")
 key("G", "SHUR", "SHUR")
 harmony("PLAIN", "NONE")
 form("ARC", 8)
@@ -29,3 +30,5 @@ rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT"])
 
 began(1925, "Tehran", "stellate")
 placed(0.4252, 0.5396, "parents", ["CHORALE", "TAQSIM", "OTTOMAN", "DOINA", "ZEMA", "GREGORIAN"])
+
+notes("Listen for the lowered second in the Shur tuning preset")

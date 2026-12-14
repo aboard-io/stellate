@@ -910,6 +910,11 @@ module.exports = (H, assert) => {
     // NEW SEED: the next seed, heard
     await C.exec('design.genre.reseed'); for (let i = 0; i < 3; ++i) { H.frames(1); await H.tick(2); }
     assert.deepStrictEqual([U.design.gseed, M.song.band.seed, M.song.band.genre], [43, 43, NAME], 'heard at seed 43');
+    C.exec('design.genre.view', { value: 3 }); H.frames(2);
+    assert(H.hit('dg.practice') && H.hit('dg.tuning')); lints('GENRE RULES');
+    C.exec('design.genre.tuning', { value: window.S88D.TUNINGS.findIndex(t => t.name === 'MEANTONE') });
+    C.exec('design.genre.practice', { value: 1 });
+    C.exec('design.genre.pick', { f: 'plan', value: Object.keys(L.band().FORMS).indexOf('RONDO') });
     // ABOUT: year, place, tempo range, tags, notes
     C.exec('design.genre.view', { value: 5 }); H.frames(2);
     assert(['dg.year', 'dg.place', 'dg.lo', 'dg.hi', 'dg.tags', 'dg.notes'].every(id => H.hit(id)), 'ABOUT\'s fields'); lints('GENRE ABOUT');
@@ -918,7 +923,8 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual([g().year, g().place, g().tags, g().notes, g().bpmLo, g().bpmHi], [1987, 'A WAREHOUSE BY THE RIVER', ['LATE', 'FOUR ON THE FLOOR'], 'Kick on every beat.', 118, 126]);
     await C.exec('design.genre.save', { value: NAME }); C.exec('design.genre.blank'); C.exec('design.genre.open', { name: NAME });
     assert.deepStrictEqual([g().year, g().place, g().tags, g().notes, g().bpmLo, g().bpmHi, g().sections.length, g().vars[0][0].kind], [1987, 'A WAREHOUSE BY THE RIVER', ['LATE', 'FOUR ON THE FLOOR'], 'Kick on every beat.', 118, 126, 3, 'UP'], 'loaded back as saved');
-    const t1 = await A.bandMake(NAME, 5); assert(t1.bpm >= 118 && t1.bpm <= 126, 'the tempo in its range: ' + t1.bpm);
+    assert.deepStrictEqual([g().tuning.name, g().practice, g().plan], ['MEANTONE', 'DRONE', 'RONDO']);
+    const t1 = await A.bandMake(NAME, 5); assert.deepStrictEqual(t1.tuning, g().tuning); assert(t1.bpm >= 118 && t1.bpm <= 126, 'the tempo in its range: ' + t1.bpm);
     // as a script: the same genre again
     const mine = V.clone(g()); await C.exec('design.genre.script'); assert(U.spl.src.includes('section("VERSE", 8, 2, 100, -1, -1, -1)') && U.spl.src.includes('variation(0, "UP", 2, 1)') && U.spl.src.includes('tempos(118, 126)'), 'its script: ' + U.spl.src);
     U.design.g = null; const r = await A.splRun(U.spl.src); assert(r.ok, 'it runs: line ' + r.line + ' ' + r.error);
@@ -1207,7 +1213,7 @@ module.exports = (H, assert) => {
   T['design: a factory GENRE is its SPL script: run, it makes the genre; the typed commands; SCRIPT opens it, and yours as it stands'] = async () => {
     const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', '..', 'ui'), band = L.band(), g = () => U.design.g;
     const same = (a, b) => { const x = Object.assign({}, a), y = Object.assign({}, b); delete x.order; delete y.order; delete x.own; delete y.own; assert.deepStrictEqual(x, y); };
-    for (const name of ['HOUSE', 'WALTZ', 'MUSIC-HALL']) { // (a family, a genre in 3, a name with a hyphen)
+    for (const name of ['BULGARIAN', 'KHYAL', 'TASNIF', 'POLKA', 'STRING QT', 'HOUSE', 'WALTZ', 'MUSIC-HALL']) { // (a family, a genre in 3, a name with a hyphen)
       const file = A.designGenreFile(name); U.design.g = null;
       const r = await window.S88Spl.run(fs.readFileSync(path.join(root, 'spl', 'genres', file + '.spl'), 'utf8'), A.splHost);
       assert(r.ok, file + '.spl, line ' + r.line + ': ' + r.error); same(g(), band.stellateGenre(name));

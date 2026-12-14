@@ -7,6 +7,7 @@ genre("VARNAM", "COUNTRY")
 tradition("CARNATIC")
 tempo(92, 0)
 meter("4/4")
+practice("DRONE")
 key("G", "PMAJ", "PMAJ")
 harmony("PLAIN", "NONE")
 form("ARC", 8)
@@ -29,3 +30,5 @@ rules(1, 0, 4, ["HUMAN"])
 
 began(1830, "Thanjavur", "stellate")
 placed(0.4651, 0.5173, "near COUNTRY", ["COUNTRY", "THUMRI", "MENTO", "SKIFFLE", "MTN CTRY", "ALT COUNTRY"])
+
+notes("This five-note example takes its pitch collection from Mohanam")

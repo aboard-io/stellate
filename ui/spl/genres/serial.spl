@@ -29,3 +29,5 @@ rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
 
 began(1923, "Vienna", "stellate")
 placed(0.1788, 0.9562, "parents", ["RAGTIME", "OPERA SERIA", "MODINHA", "HURRIAN CULT", "CROONER", "ENKA"])
+
+notes("This tonal sketch does not enforce a twelve-tone row")

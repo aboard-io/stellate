@@ -7,6 +7,7 @@ genre("TASNIF", "FADO")
 tradition("PERSIAN")
 tempo(78, 0)
 meter("4/4")
+temperament("HOMAYUN")
 key("E", "HOMAYUN", "HOMAYUN")
 harmony("PLAIN", "NONE")
 form("SONG", 8)
@@ -29,3 +30,5 @@ rules(0, 1, 3, ["HUMAN", "NOKIT"])
 
 began(1924, "Tehran", "stellate")
 placed(0.4252, 0.5396, "parents", ["FADO", "REBETIKO", "ANDALUSI", "ABBASID", "DELTA BLUES", "OLD-TIME"])
+
+notes("The Homayun preset places the second between two piano keys")

@@ -49,6 +49,8 @@ const genreOf = name => {
   const g = JSON.parse(JSON.stringify(A.band.genreRec(rec.name) || rec));
   const b = L.band();
   g.family = rec.family;
+  g.pulse = b.pulse(g.meter);
+  g.plan = g.form || g.plan;
   g.who = A.band.bandOf(g).slice(1);
   g.chant = b.chantKind?.(g.name) || '';
   g.swingPercent = g.feel?.swing || 50 + Math.round(g.swing / 4);

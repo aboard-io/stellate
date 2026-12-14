@@ -27,7 +27,17 @@ def tempo(bpm, swing)
   design.genre.num f="swing" value=swing
 end
 
-# "4/4" on 16 steps a bar; "3/4" or "12/8" on 12. Say it before the drums and the themes
+# A named tuning from Chords, resolved when compiling the genre.
+def temperament(name)
+  design.genre.tuning value=name
+end
+
+# How the players share space. AUTO keeps the style defaults.
+def practice(name)
+  design.genre.practice value=name
+end
+
+# Set the meter before writing the parts. 12/8 uses triplet steps, the rest sixteenths.
 def meter(m)
   design.genre.pick f="meter" value=m
 end

@@ -11,7 +11,8 @@ type BandMemberRole = 'drums' | 'bass' | 'keys' | 'lead';
 /** a track's role in the mix (B.roleOfMember; SMART MIX's) */
 type BandMixRole = 'drums' | 'bass' | 'keys' | 'pad' | 'lead' | 'voice';
 /** 4/4, 3/4, 12/8 */
-type BandMeter = '44' | '34' | '128';
+type BandMeter = '44' | '34' | '128' | '24' | '68' | '54' | '58' | '78' | '98';
+interface BandPulse { id: BandMeter; name: string; steps: number; beat: number; starts: number[]; block: number; transport: number }
 /** Stellate's modes (B.MODES) */
 type BandModeName = 'ION' | 'DOR' | 'PHR' | 'LYD' | 'MIX' | 'AEO' | 'HAR' | 'PENT' | 'BLUES' | 'PMAJ' | 'HIJAZ' | 'PELOG' | 'SHUR' | 'HOMAYUN' | 'CHAHARGAH';
 /** a band section's role (the form's) */
@@ -42,7 +43,7 @@ type BandColour = [string, number, number, number, number, number, string, numbe
 interface BandFeel { swing: number; div: number }
 /** a genre (ui/genres.json), with what the arranger lays over it (B.genre, section 28) */
 interface BandGenre {
-  tradition?: string;
+  tradition?: string; tuning?: Tuning; practice?: string;
   name: string; family: string; bpm: number; swing: number; key: number; meter: BandMeter; mode: string; subj: string;
   follow: string; chord: string; plan: string; secbars: number; hold: number; anchor: number; keys: string; walk: number;
   sent: string; kit: string;
@@ -350,6 +351,8 @@ interface BandAddOpts {
 
 /** ui/stellate.js: window.S88.band */
 interface BandApi {
+  meters: BandPulse[];
+  pulse(meter?: string): BandPulse;
   KIND_UNI: Record<string, number[]>;
   BAND_SLOTS: number[];
   unisonOf(o: Operator): number;
@@ -362,7 +365,7 @@ interface BandApi {
   /** your own genres (GENRE DESIGN's) after the factory's; one with a factory genre's name is left out */
   setOwnGenres(list: BandGenre[] | null | undefined): number;
   isFactoryGenre(name: string): boolean;
-  genres(): { name: string; family: string; tradition?: string; mode: string; subj: string; tag: string; bpm: number; x: number; y: number; year: number; place?: string }[];
+  genres(): { name: string; family: string; tradition?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning; mode: string; subj: string; tag: string; bpm: number; x: number; y: number; year: number; place?: string }[];
   genre(name: string | null | undefined): BandGenre | null;
   stellateGenre(name: string): BandGenre | null;
   usePresets(p: Partial<BandPresets> | null | undefined): void;
@@ -381,8 +384,8 @@ interface BandApi {
   formOf(g: BandGenre | string, seed: number, rules?: BandRules | null): BandFormShown | null;
   themeText(th: BandTheme | null | undefined): string;
   drumText(lanes: Record<string, string> | null | undefined): string;
-  drumPattern(lanes: Record<string, string> | null | undefined, name?: string): BandLibPattern;
-  themePattern(text: string, role: number, key: number, scale: number[] | null | undefined, name?: string): BandLibPattern;
+  drumPattern(lanes: Record<string, string> | null | undefined, name?: string, bar?: number): BandLibPattern;
+  themePattern(text: string, role: number, key: number, scale: number[] | null | undefined, name?: string, bar?: number): BandLibPattern;
   library(key: number, scale: number[] | null | undefined): BandLibRec[];
   LIB_FEELS: string[];
   // sounds

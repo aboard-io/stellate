@@ -129,7 +129,6 @@ function sequencer(x, y, w, h) {
 }
 
 const MODE_NAMES = /** @type {Record<string, string>} */ ({ ION: 'MAJOR', DOR: 'DORIAN', PHR: 'PHRYGIAN', LYD: 'LYDIAN', MIX: 'MIXOLYDIAN', AEO: 'MINOR', HAR: 'HARMONIC MINOR', PMAJ: 'PENTA MAJOR', PENT: 'PENTA MINOR' });
-const METERS = /** @type {Record<string, string>} */ ({ 44: '4/4', 34: '3/4', 128: '12/8' });
 const LANE_NAMES = /** @type {Record<string, string>} */ ({ K: 'KICK', S: 'SNARE', C: 'CLAP', H: 'HAT', O: 'OPEN HAT', T: 'TOM', R: 'RIM', B: 'BELL' });
 /** the band's surface: the genre's card, then its four members, each a mute and its part as the genre writes it
  * (the drummer's lanes, the themes by scale degree), with the step now playing lit
@@ -140,12 +139,12 @@ function band(x, y, w, h) {
   const fam = A.band.famCol(g.family);
   G.fill(x, y, 6, 58, fam);
   K.label('room.band.name', x + 16, y + 18, w - 260, g.name, 'white', 'title');
-  const facts = [M.song.bpm + ' BPM', METERS[g.meter] || '4/4', (M.NOTE_NAMES[M.song.key] || '') + ' ' + (MODE_NAMES[g.mode] || g.mode), g.keys === 'LINE' || g.chant ? 'LINES' : g.chord + ' CHORDS', g.plan + ' FORM'].join(' · ');
+  const facts = [M.song.bpm + ' BPM', g.pulse.name, (M.NOTE_NAMES[M.song.key] || '') + ' ' + (MODE_NAMES[g.mode] || g.mode), g.keys === 'LINE' || g.chant ? 'LINES' : g.chord + ' CHORDS', (g.form || g.plan) + ' FORM'].join(' · ');
   K.label('room.band.facts', x + 16, y + 36, w - 260, facts, 'amber', 'small');
   K.label('room.band.from', x + 16, y + 50, w - 260, g.family + (g.place ? ' · ' + String(g.place).toUpperCase() : '') + (g.year ? ', ' + g.year : ''), 'g10', 'small');
   K.button('room.band.play', x + w - 236, y + 12, 110, 36, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'ui' });
   K.button('room.band.another', x + w - 120, y + 12, 110, 36, { cmd: 'room.another', label: 'ANOTHER', icon: 'dice', font: 'ui' });
-  const steps = g.meter === '34' || g.meter === '128' ? 12 : 16, beat = g.meter === '128' ? 3 : 4;
+  const steps = g.pulse.steps;
   const lanes = Object.keys(g.drums || {}), rows = [Math.max(2, lanes.length), 1, 1, 1], unit = Math.max(12, Math.min(22, Math.floor((h - 72) / (rows.reduce((a, b) => a + b, 0) + 4))));
   const who = /** @type {string[]} */ (g.who || []), lx = x + 216, cw = Math.floor((w - 226) / steps);
   let yy = y + 66;
@@ -160,7 +159,7 @@ function band(x, y, w, h) {
     const cells = (pat, ry, col) => {
       for (let s = 0; s < steps; ++s) {
         const c = pat[s] || '.', cx = lx + s * cw, hit = c !== '.' && c !== '-';
-        G.fill(cx + 1, ry, cw - 2, unit - 2, s === at && on ? 'amber' : hit ? (on ? col : 'g6') : c === '-' ? 'g4' : s % beat === 0 ? 'g3' : 'g1');
+        G.fill(cx + 1, ry, cw - 2, unit - 2, s === at && on ? 'amber' : hit ? (on ? col : 'g6') : c === '-' ? 'g4' : g.pulse.starts.includes(s) ? 'g3' : 'g1');
         if (hit && m > 0 && cw > 14) G.ctext(cx, ry + unit / 2 - 1, cw, /[a-i]/.test(c) ? '-' + (c.charCodeAt(0) - 96) : c, 'black', 'small');
       }
     };

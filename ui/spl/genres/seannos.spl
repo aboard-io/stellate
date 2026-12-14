@@ -7,6 +7,7 @@ genre("SEANNOS", "CHORALE")
 tradition("IRISH")
 tempo(70, 0)
 meter("4/4")
+practice("FLEXIBLE")
 key("G", "MIX", "MIX")
 harmony("PLAIN", "NONE")
 form("SONG", 8)
@@ -29,3 +30,5 @@ rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
 
 began(1957, "Carna", "stellate")
 placed(0.4459, 0.6011, "parents", ["CHORALE", "ORGANUM", "CONTENANCE", "BADA KHYAL", "STICHERON", "OXYRHYNCHUS"])
+
+tags(["SEAN-NÓS", "SEAN NOS"])

@@ -7,6 +7,7 @@ genre("GAMELAN", "")
 tradition("INDONESIAN")
 tempo(100, 0)
 meter("4/4")
+practice("INTERLOCK")
 key("C", "PELOG", "PELOG")
 harmony("PLAIN", "NONE")
 form("ARC", 8)
@@ -29,3 +30,5 @@ rules(1, 0, 2, [])
 
 began(1956, "Surakarta", "stellate")
 placed(0.1709, 0.9681, "near GAMELAN", ["ESTAMPIE", "SHAABI", "ARABESQUE", "IRISH TRAD", "FIRQA", "NUBA", "KUNQU", "HUI OPERA", "QINQIANG", "SIZHU", "BEIRUT TARAB", "NORDIC JAZZ", "LAUTARI 2", "TARAB", "PEKING OPERA", "MUWASHSHAH", "LAUTARI"])
+
+notes("Listen for the two upper parts sharing the pulse. This is a five-note keyboard approximation")

@@ -4,9 +4,12 @@
 
 [Review and listening notes](GENRES.md) · [516 genre records](GENRES.tsv)
 
-- [ ] Extend meter and cycle grouping beyond 4/4, 3/4 and 12/8.
-- [ ] Link tuning and ornament to individual examples. Give drones and responses independent roles.
-- [ ] Check technique-specific forms, instrument substitutes and historical labels with practitioners.
+- [x] Share nine meters and their accent groups across Genre Design, Compose and the genre lessons.
+- [x] Expose tuning and ensemble practice in SPL and Genre Design. Check the drone, response and interlock parts after playback expansion.
+- [ ] Support independent cycles and unmetered phrases. Let the player choose groupings within a meter.
+- [ ] Distinguish instrumental tuning, melodic intonation and ornament. Review substitutes and historical labels with practitioners.
+- [ ] Add technique-specific form checks. Start with the gap between the Piano Sonata label and the form it actually uses.
+- [ ] Research the [missing repertoire](GENRES.md#missing-repertoire) before adding entries. Start with mazurka, candombe and Azerbaijani mugham.
 
 ## Learn by making a piece
 

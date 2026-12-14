@@ -1,4 +1,4 @@
-# JIG, CELTIC DANCE · 116 BPM, straight, 12/8, in D MIX.
+# JIG, CELTIC DANCE · 116 BPM, straight, 6/8, in D MIX.
 # Run from an empty machine: node tools/genres.js jig
 use "genres"
 use "grooves"
@@ -6,7 +6,7 @@ use "grooves"
 genre("JIG", "")
 tradition("CELTIC DANCE")
 tempo(116, 0)
-meter("12/8")
+meter("6/8")
 key("D", "MIX", "MIX")
 harmony("PLAIN", "DEG")
 form("SONG", 8)

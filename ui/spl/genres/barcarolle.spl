@@ -1,12 +1,12 @@
-# BARCAROLLE, OPERA · 76 BPM, swung 82, 4/4, in E ION.
+# BARCAROLLE, OPERA · 76 BPM, straight, 6/8, in E ION.
 # Run from an empty machine: node tools/genres.js barcarolle
 use "genres"
 use "grooves"
 
 genre("BARCAROLLE", "FADO")
 tradition("OPERA")
-tempo(76, 82)
-meter("4/4")
+tempo(76, 0)
+meter("6/8")
 key("E", "ION", "ION")
 harmony("PLAIN", "DEG")
 form("SONG", 8)
@@ -29,3 +29,5 @@ rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
 
 began(1881, "Paris", "stellate")
 placed(0.1788, 0.9562, "parents", ["FADO", "CLASSICAL", "BEL CANTO", "CHANSON", "OPERETTA", "SCOTSFIDDLE"])
+
+notes("Rock gently between the two main beats in each bar")

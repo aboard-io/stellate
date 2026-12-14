@@ -9,24 +9,36 @@ use "room"
 
 # steps in a bar, and steps in a beat: 4/4 counts sixteenths, 3/4 twelve sixteenths, 12/8 twelve triplet eighths
 def bar_steps(g)
-  if g.meter == "34" or g.meter == "128"
-    return 12
-  end
-  return 16
+  return g.pulse.steps
 end
 
 def beat_steps(g)
-  if g.meter == "128"
-    return 3
-  end
-  return 4
+  return g.pulse.beat
 end
 
 def beats(g)
-  return bar_steps(g) / beat_steps(g)
+  return len(g.pulse.starts)
 end
 
 def meter_words(g)
+  if g.meter == "68"
+    return "two beats, each divided into three"
+  end
+  if g.meter == "98"
+    return "three beats, each divided into three"
+  end
+  if g.meter == "78"
+    return "seven eighths grouped 2 + 2 + 3"
+  end
+  if g.meter == "58"
+    return "five eighths grouped 2 + 3"
+  end
+  if g.meter == "24"
+    return "two beats a bar"
+  end
+  if g.meter == "54"
+    return "five beats a bar"
+  end
   if g.meter == "34"
     return "three beats a bar"
   end
@@ -56,6 +68,12 @@ def counted(g, i)
   if sub == 0
     return at
   end
+  if b == 6
+    return at + ["", " and", " trip", " trip and", " let", " let and"][sub]
+  end
+  if b == 2
+    return at + ["", " and"][sub]
+  end
   if b == 3
     return at + [" ", " trip", " let"][sub]
   end
@@ -83,7 +101,7 @@ def on_beats(g, steps)
     return false
   end
   for i in steps
-    if i - floor(i / beat_steps(g)) * beat_steps(g) != 0
+    if index(g.pulse.starts, i) < 0
       return false
     end
   end
@@ -94,6 +112,9 @@ def kick_words(g)
   let k = lane(g, "K")
   if len(k) == 0
     return "There is no kick: the pulse lives in the hands and the other drums."
+  end
+  if on_beats(g, k) and g.meter != "44"
+    return "The kick marks each group in " + g.pulse.name + "."
   end
   if on_beats(g, k)
     return "The kick lands on every beat: four on the floor, the pulse you dance to."
@@ -266,11 +287,17 @@ end
 def plan_names()
   return {SONG: "verses and choruses, with a bridge", DANCE: "long sections that add and take away parts, to build and drop",
     HEAD: "a tune, solos over its changes, the tune again", BLUES: "twelve-bar choruses, one after another",
-    DUB: "a mix that is itself the music: parts drop out and echo away", ARC: "one long rise and fall"}
+    DUB: "a mix that is itself the music: parts drop out and echo away", ARC: "one long rise and fall",
+    AABA: "two statements, a contrasting bridge and a return", STROPHIC: "successive verses set to the same music",
+    RAP: "verses and hooks", PUNK: "short verses and choruses", RONDO: "a refrain returning between episodes",
+    EDM: "builds and drops"}
 end
 
 # A map date is a reference point, not a claim about the birth of a tradition.
 def origin(g)
+  if has(g, "notes") and g.notes
+    return g.notes
+  end
   if has(g, "place") and g.place
     return g.family + " · " + g.place
   end
@@ -278,6 +305,9 @@ def origin(g)
 end
 
 def pitch_words(g)
+  if has(g, "tuning") and g.tuning
+    return lower(g.subj) + " with the " + lower(g.tuning.name) + " tuning preset"
+  end
   let colors = {PMAJ: "major pentatonic", PENT: "minor pentatonic", PELOG: "a five-note approximation of pelog",
     HIJAZ: "a twelve-tone outline of Hijaz", HOMAYUN: "a twelve-tone outline of Homayun",
     SHUR: "a twelve-tone outline of Shur", CHAHARGAH: "a twelve-tone outline of Chahargah", BLUES: "the blues scale"}
@@ -317,7 +347,7 @@ def genre_room(g)
   if drums
     push(lesson, step("Find the pulse",
       [hear([0]), listen(4000)],
-      "Mute everything but the DRUMS. Count along out loud: " + counts(g, range(0, bar_steps(g), beat_steps(g))) + ".",
+      "Mute everything but the DRUMS. Count along out loud: " + counts(g, g.pulse.starts) + ".",
       hearing([0]),
       kick_words(g) + back_words(g) + hat_words(g)))
   else
@@ -340,18 +370,34 @@ def genre_room(g)
       faster(g.bpm + 20),
       format("{n} lives near {b}. Push it far enough and it turns into something else: a genre is partly a speed.", {n: name, b: g.bpm})))
   end
-  if drums and len(lane(g, "K")) > 0
-    push(lesson, step("Hear the bass against the kick",
-      [hear([0, 1]), listen(4000)],
-      "Leave DRUMS and BASS on. Listen for the notes that land with the kick.",
-      hearing([0, 1]),
-      bass_words(g)))
+  if has(g, "practice") and g.practice == "DRONE"
+    push(lesson, step("Find the drone", [hear([1, 3]), listen(4000)],
+      "Leave only BASS and LEAD on. Hum the steady note while the voice above it moves.",
+      hearing([1, 3]), "The low part keeps returning to the tonic. Compare its pitch with the last note of each phrase."))
   else
-    push(lesson, step("Listen to the middle part",
-      [hear([2]), listen(4000)],
-      "Leave only KEYS on. Listen to the " + plays(g, 1, "middle part") + ". Where does it pause?",
-      hearing([2]),
-      "A pause leaves space for another part. Listen for what fills it when the players come back."))
+    if has(g, "practice") and (g.practice == "RESPONSE" or g.practice == "INTERLOCK")
+      let ask_parts = "Listen for one bar from LEAD, then a bar from KEYS."
+      if g.practice == "INTERLOCK"
+        ask_parts = "Listen for the way the two parts fit between each other's attacks."
+      end
+      push(lesson, step("Trade places", [hear([2, 3]), listen(6000)],
+        "Leave only KEYS and LEAD on. " + ask_parts,
+        hearing([2, 3]), "Try tapping along with just one part, then switch to the other."))
+    else
+      if drums and len(lane(g, "K")) > 0
+        push(lesson, step("Hear the bass against the kick",
+          [hear([0, 1]), listen(4000)],
+          "Leave DRUMS and BASS on. Listen for the notes that land with the kick.",
+          hearing([0, 1]),
+          bass_words(g)))
+      else
+        push(lesson, step("Listen to the middle part",
+          [hear([2]), listen(4000)],
+          "Leave only KEYS on. Listen to the " + plays(g, 1, "middle part") + ". Where does it pause?",
+          hearing([2]),
+          "A pause leaves space for another part. Listen for what fills it when the players come back."))
+      end
+    end
   end
   let goal = "Hear the chords"
   let ask = "Mute only LEAD. Listen to the " + plays(g, 1, "middle part") + " and hum the lowest note of each chord."

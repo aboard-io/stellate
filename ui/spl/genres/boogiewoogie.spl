@@ -29,3 +29,5 @@ rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
 
 began(1928, "Chicago", "stellate")
 placed(0.2351, 0.6904, "parents", ["RAGTIME", "DELPHIC", "TIN PAN", "JIAHU", "PIPA", "CHRISTMAS"])
+
+tags(["BOOGIE WOOGIE"])

@@ -60,7 +60,7 @@ const era = (/** @type {number | null} */ y) => y == null ? 'NO YEAR' : y < 0 ? 
 /** @param {GenreRow[]} list */
 function shownOf(list) {
   const q = String(U.band.q || '').toUpperCase().trim();
-  return q ? list.filter(g => [g.name, g.place, g.family, g.mode, g.subj, g.scale, g.melody, g.tag, ...(g.sounds || [])].some(v => v != null && String(v).toUpperCase().includes(q))) : list;
+  return q ? list.filter(g => [g.name, g.place, g.family, g.mode, g.subj, g.scale, g.melody, g.tag, g.practice, g.tuning?.name, g.meter && bandApi().pulse?.(g.meter).name, ...(g.tags || []), ...(g.sounds || [])].some(v => v != null && String(v).toUpperCase().includes(q))) : list;
 }
 // ======================================================================= what a change did, in plain words
 const names = (/** @type {string[]} */ a) => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];

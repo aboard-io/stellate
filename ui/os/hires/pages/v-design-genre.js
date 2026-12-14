@@ -27,10 +27,10 @@ const cellAt = (gx, gy, cw, ch, cols, rows, mx = K.mouse.x, my = K.mouse.y) => {
   return c >= 0 && c < cols && r >= 0 && r < rows ? { c, r } : null;
 };
 /** a grid's ground: the steps as columns, a beat's first a shade lighter
- * @param {number} gx @param {number} gy @param {number} cw @param {number} ch @param {number} cols @param {number} rows @param {number} beat @param {number} [c0] the first column's step */
+ * @param {number} gx @param {number} gy @param {number} cw @param {number} ch @param {number} cols @param {number} rows @param {BandPulse} beat @param {number} [c0] the first column's step */
 const ground = (gx, gy, cw, ch, cols, rows, beat, c0 = 0) => {
   G.fill(gx - 1, gy - 1, cols * cw + 1, rows * ch + 1, 'ink');
-  for (let r = 0; r < rows; ++r) for (let c = 0; c < cols; ++c) G.fill(gx + c * cw, gy + r * ch, cw - 1, ch - 1, (c + c0) % beat === 0 ? 'g5' : 'g3');
+  for (let r = 0; r < rows; ++r) for (let c = 0; c < cols; ++c) G.fill(gx + c * cw, gy + r * ch, cw - 1, ch - 1, beat.starts.includes((c + c0) % beat.steps) ? 'g5' : 'g3');
 };
 const SQ = () => A.designGenreSeq;
 const val = (/** @type {number} */ k) => k < A.DESIGN_GENRE.ROWS.length ? A.DESIGN_GENRE.ROWS[k] : '-';
@@ -99,7 +99,7 @@ function parts(g, x, y, w, h) {
  * @param {BandGenre} g @param {number} n @param {number} x @param {number} y @param {number} w @param {number} h */
 function drums(g, n, x, y, w, h) {
   const D = A.DESIGN_GENRE, r = K.panel(x, y, w, h, 'DRUMS', { icon: 'mDRUMS' });
-  const LW = 62, cw = Math.max(8, Math.min(28, Math.floor((r.w - LW) / n))), ch = 13, gx = r.x + LW, gy = r.y, rows = D.LANES.length, beat = n === 12 ? 3 : 4;
+  const LW = 62, cw = Math.max(8, Math.min(28, Math.floor((r.w - LW) / n))), ch = 13, gx = r.x + LW, gy = r.y, rows = D.LANES.length, beat = window.S88L.band().pulse(g.meter);
   ground(gx, gy, cw, ch, n, rows, beat);
   for (let l = 0; l < rows; ++l) {
     const s = String((g.drums || {})[D.LANES[l]] || '');
@@ -121,7 +121,7 @@ function drums(g, n, x, y, w, h) {
  * @param {BandGenre} g @param {number} n @param {number} x @param {number} y @param {number} w @param {number} h @param {number} ch */
 function themes(g, n, x, y, w, h, ch) {
   const D = A.DESIGN_GENRE, r = K.panel(x, y, w, h, 'THEMES', { icon: 'piano' });
-  const each = Math.floor((r.w - 12) / 3), LW = 14, rows = D.ROWS.length + 1, beat = n === 12 ? 3 : 4;
+  const each = Math.floor((r.w - 12) / 3), LW = 14, rows = D.ROWS.length + 1, beat = window.S88L.band().pulse(g.meter);
   for (let t = 0; t < 3; ++t) {
     const tx = r.x + t * (each + 6), gx = tx + LW, gy = r.y + 20, s = String((g.themes || [])[t] || '');
     // (a theme of two bars: twice the columns, narrower, the bar line between them brighter)
@@ -231,7 +231,7 @@ function themesView(g, x, y, w, h) {
   K.button('dg.zi', P.x + P.w - 22, P.y, 22, 18, { cmd: 'design.genre.zoom', args: { value: 1 }, label: '+', icon: null });
   if (gt === 3) { drumBig(g, gv, isVar && !!q && q.kind !== 'EDIT', P); return; }
   // the grid: a row a degree, HOLD at the bottom; the theme's notes faint under a variation's
-  const s = S.seqText(g, gt, gv), n = D.stepsOf(g), beat = n === 12 ? 3 : 4, rows = D.ROWS.length + 1, z = U.design.gz | 0;
+  const s = S.seqText(g, gt, gv), n = D.stepsOf(g), beat = window.S88L.band().pulse(g.meter), rows = D.ROWS.length + 1, z = U.design.gz | 0;
   const LW = 18, gx = P.x + LW, gy = P.y + 26, availW = P.w - LW - 2, availH = P.h - 26 - 12 - 14;
   const cw = CW[z], ch = Math.max(CH[0], Math.min(CH[z], Math.floor(availH / rows))), all = s.length, cols = Math.min(all, Math.floor(availW / cw));
   big.c0 = Math.max(0, Math.min(big.c0, all - cols));
@@ -241,7 +241,7 @@ function themesView(g, x, y, w, h) {
   for (let k = 0; k < rows; ++k) G.text(P.x, gy + k * ch + ch / 2, k < D.ROWS.length ? D.ROWS[k].toUpperCase() : '-', k === 8 ? 'ink' : 'g6', ch >= 16 ? 'ui' : 'small');
   if (isVar) notes(S.seqText(g, gt, 0), gx, gy, cw, ch, c0, cols, rows, 'g8', true);
   notes(s, gx, gy, cw, ch, c0, cols, rows, isVar && q && q.kind !== 'EDIT' ? 't3' : 'amber');
-  for (let c = 0; c < cols; c += beat) G.text(gx + c * cw + 1, gy + rows * ch + 6, String(Math.floor((c + c0) / n) + 1) + '.' + String(((c + c0) % n) / beat + 1), 'g6', 'small');
+  for (let c = 0; c < cols; ++c) if (beat.starts.includes((c + c0) % n)) G.text(gx + c * cw + 1, gy + rows * ch + 6, String(Math.floor((c + c0) / n) + 1) + '.' + String(beat.starts.indexOf((c + c0) % n) + 1), 'g6', 'small');
   const at = K.over(gx, gy, cols * cw, rows * ch) ? cellAt(gx, gy, cw, ch, cols, rows) : null;
   if (at) G.frame(gx + at.c * cw - 1, gy + at.r * ch - 1, cw + 1, ch + 1, 'white');
   // a click: a note (or a rest, where it is already); a drag on to the right holds it, or rests them all
@@ -262,7 +262,7 @@ function themesView(g, x, y, w, h) {
 /** the drums (or a variation of them) large: a row a drum, a click a hit, again an accent, again nothing; a drag paints
  * the same @param {BandGenre} g @param {number} gv @param {boolean} derived @param {Rect} P */
 function drumBig(g, gv, derived, P) {
-  const S = SQ(), D = A.DESIGN_GENRE, n = D.stepsOf(g), beat = n === 12 ? 3 : 4, rows = D.LANES.length, z = U.design.gz | 0;
+  const S = SQ(), D = A.DESIGN_GENRE, n = D.stepsOf(g), beat = window.S88L.band().pulse(g.meter), rows = D.LANES.length, z = U.design.gz | 0;
   const lanes = (/** @type {string} */ t) => { /** @type {Record<string, string>} */ const o = {}; for (const m of t.matchAll(/([KSCHOTRB])([.xX]+)/g)) o[m[1]] = m[2]; return o; };
   const cur = () => lanes(S.seqText(/** @type {BandGenre} */ (draft()), 3, gv)), L0 = gv ? lanes(S.seqText(g, 3, 0)) : null, Lx = cur();
   const LW = 58, gx = P.x + LW, gy = P.y + 26, cw = Math.min(CW[z] + 6, Math.floor((P.w - LW - 2) / n)), ch = Math.max(CH[0], Math.min(CH[z], Math.floor((P.h - 26 - 18) / rows)));
@@ -276,7 +276,7 @@ function drumBig(g, gv, derived, P) {
       else if (s[c] === 'X') G.fill(gx + c * cw + 1, gy + l * ch + 1, cw - 3, ch - 3, derived ? 't3' : 'white');
     }
   }
-  for (let c = 0; c < n; c += beat) G.text(gx + c * cw + 1, gy + rows * ch + 6, String(c / beat + 1), 'g6', 'small');
+  for (let c = 0; c < n; ++c) if (beat.starts.includes(c)) G.text(gx + c * cw + 1, gy + rows * ch + 6, String(beat.starts.indexOf(c) + 1), 'g6', 'small');
   const at = K.over(gx, gy, n * cw, rows * ch) ? cellAt(gx, gy, cw, ch, n, rows) : null;
   if (at) G.frame(gx + at.c * cw - 1, gy + at.r * ch - 1, cw + 1, ch + 1, 'white');
   const put = (/** @type {number} */ r, /** @type {number} */ c, /** @type {string} */ v) => C.exec('design.genre.hit', { v: gv, lane: D.LANES[r], step: c, value: v });
@@ -340,7 +340,7 @@ function songView(g, x, y, w, h) {
 // ======================================================================= RULES: what every song keeps to
 /** @param {BandGenre} g @param {number} x @param {number} y @param {number} w @param {number} h */
 function rulesView(g, x, y, w, h) {
-  const S = SQ(), R = K.panel(x, y, w, 120, 'RULES', { icon: 'scene' }), cw = Math.floor((R.w - 12) / 3);
+  const S = SQ(), R = K.panel(x, y, w, 144, 'RULES', { icon: 'scene' }), cw = Math.floor((R.w - 12) / 3);
   K.pick('dg.each', R.x, R.y, cw, 18, C.bind('design.genre.each', {}, { label: 'CHANGE', lw: 54 }));
   K.pick('dg.curve', R.x + cw + 6, R.y, cw, 18, C.bind('design.genre.curve', {}, { label: 'ENERGY', lw: 54 }));
   K.pick('dg.lift', R.x + 2 * (cw + 6), R.y, cw, 18, C.bind('design.genre.lift', {}, { label: 'KEY', lw: 34 }));
@@ -351,8 +351,11 @@ function rulesView(g, x, y, w, h) {
   K.label('dg.mustl', R.x, R.y + 57, 60, 'ALWAYS', 'g5', 'small');
   const mw = Math.floor((R.w - 64) / 6);
   S.ROLES.forEach((role, i) => K.button('dg.must' + i, R.x + 64 + (i % 6) * mw, R.y + 48 + Math.floor(i / 6) * 22, mw - 3, 18, { cmd: 'design.genre.must', args: { role }, label: role, icon: null, font: 'small', on: (g.must || []).includes(role) }));
+  const half = Math.floor((R.w - 6) / 2);
+  K.pick('dg.tuning', R.x, R.y + 92, half, 18, C.bind('design.genre.tuning', {}, { label: 'TUNING', lw: 54 }));
+  K.pick('dg.practice', R.x + half + 6, R.y + 92, half, 18, C.bind('design.genre.practice', {}, { label: 'ENSEMBLE', lw: 66 }));
   // the song the seed makes: each section's energy, its length
-  const f = A.designGenreForm(), E = K.panel(x, y + 126, w, h - 126, f ? 'ENERGY  ·  ' + f.total + ' BARS' : 'ENERGY', { icon: 'pSong' });
+  const f = A.designGenreForm(), E = K.panel(x, y + 150, w, h - 150, f ? 'ENERGY  ·  ' + f.total + ' BARS' : 'ENERGY', { icon: 'pSong' });
   if (!f || !f.total) return;
   const bw = E.w / f.total, bh = E.h - 16;
   for (const s of f.secs) {

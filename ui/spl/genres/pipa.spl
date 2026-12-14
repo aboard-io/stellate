@@ -29,3 +29,5 @@ rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT", "LEADGTR"])
 
 began(1819, "Wuxi", "stellate")
 placed(0.253, 0.6878, "near RAGTIME", ["RAGTIME", "DELPHIC", "HOHLEFELS", "BOOGIEWOOGIE", "JIAHU", "COLOGNE"])
+
+notes("This example uses a lute preset as a stand-in for the pipa")

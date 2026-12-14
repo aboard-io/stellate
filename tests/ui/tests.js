@@ -875,7 +875,7 @@ module.exports = (H, assert) => {
     const all = K.hits.filter(h => /^bd\.list\.\d+$/.test(h.id)).length;
     C.exec('band.search', { value: 'dub' }); H.frames(1);
     const shown = V.band.shownOf(V.band.genres());
-    for (const [value, genre] of [['concert grand', 'PIANO SONATA'], ['hijaz', 'TAQSIM'], ['carnatic', 'VARNAM'], ['harmonic min', 'TANGO']]) {
+    for (const [value, genre] of [['concert grand', 'PIANO SONATA'], ['hijaz', 'TAQSIM'], ['carnatic', 'VARNAM'], ['harmonic min', 'TANGO'], ['string quartet', 'STRING QT'], ['7/8', 'BULGARIAN'], ['drone', 'KHYAL'], ['meantone', 'PAVANE']]) {
       C.exec('band.search', { value });
       assert(V.band.shownOf(V.band.genres()).some(r => r.name === genre), value + ' finds ' + genre);
     }
@@ -1412,7 +1412,7 @@ module.exports = (H, assert) => {
     closeAll(); const A = window.S88App, Doc = window.S88Doc, O = window.S88Ops, band = L.band(), saved = json();
     const lints = what => { K.lint.clear(); K.overlaps.clear(); K.bounds.clear(); H.frames(1); assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], []], 'the lints hold on ' + what); };
     const lib = A.patternLibrary(), n = band.genres().length, by = k => lib.filter(r => r.cat === k);
-    assert(by('DRUMS').length >= 300 && new Set(by('DRUMS').map(r => r.text)).size === by('DRUMS').length, 'each drum pattern once: ' + by('DRUMS').length);
+    assert(by('DRUMS').length >= 300 && new Set(by('DRUMS').map(r => r.meter + ':' + r.text)).size === by('DRUMS').length, 'each drum pattern once: ' + by('DRUMS').length);
     for (const k of ['BASS', 'KEYS', 'LEAD']) assert.strictEqual(by(k).length, n, 'a ' + k + ' theme a genre');
     assert.strictEqual(new Set(lib.map(r => r.name)).size, lib.length, 'every name its own');
     assert(lib.find(r => r.name === 'HOUSE DRUMS'), 'named by the first genre that plays it');
