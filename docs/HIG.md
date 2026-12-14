@@ -26,13 +26,18 @@ point, a cube, a note grid): every handle on it is a bar's value drawn another w
 
 **The cube** (`K.cube`) is the one shape for anything that is a place in three axes: an oscillator's wave set, an LFO's,
 the sung vowels, the harmony lattice, the rhythm cube. A page describes it (its lattice, wrapped axes, the point as
-three bound values, what is read at a place, named places, paths) and never draws one of its own. One small button on it
-turns its view, remembered per cube: WIRE (turned by a drag), SLICES (three pads; the default when small), FRAMES (each
-corner's picture, the point lighting the corners it mixes), RIBBON (a path in time), TORUS (a wrapped plane tiled).
-Paths are drawn and edited in every view of space. Its strip (`K.cubeBar`, one a page: `K.cube(..., {bar: false})` under
-it) says what is under the pointer and holds WANDER, RETRACE and REC (armed, or Cmd held, a drag of the point is
-recorded as a looping path). A drag of empty WIRE turns it, coasting to a stop when let go (still under `K.still`); a
-press held still on a place plays it. The song's paths are `K.paths`, ribbons to drag onto a cube. It works from 60 px
+three bound values or several named points (`points`, a stage: each its handle, one chosen), what is read at a place,
+named places, paths) and never draws one of its own. One small button on it turns its view, remembered per cube: WIRE
+(turned by a drag; a set one layer deep a sheet with its frames standing on it), SLICES (three pads; the default when
+small), FRAMES (each corner's picture, the point lighting the corners it mixes), RIBBON (a path in time), TORUS (a
+wrapped plane tiled). Paths are drawn and edited in every view of space, each with its own moving point; a path along
+one axis (an envelope) stands on the line through the point with its times; with `lattice: 'marks'` the marks are the
+only places a path stands on (a scene list). Its strip (`K.cubeBar`, one a page: `K.cube(..., {bar: false})` under it)
+says what is under the pointer in the field's units, never cut short, the edited path's name, and holds WANDER, RETRACE
+and REC (armed, or Cmd held, a drag of the point is recorded as a looping path); NEW, a path's name and clock, MAKE, DUP
+and DEL are `K.paths` alone. A drag of empty WIRE turns it, coasting briefly to a stop when let go (still under
+`K.still`); the point and a path's places each drag by their own handle; a press held still on a place plays it. The
+song's paths are `K.paths`, ribbons to drag onto a cube; `K.cube.songAt` walks one by the song's time. It works from 60 px
 to the whole page; under 40 px it is a glyph (ARRANGE's rows), a click its `o.click`. A page that shows a cube bigger
 gives it the page: EXPAND lays it over SOUND, CUBE shows four views at once. No page keeps a cube picture of its own.
 
@@ -194,11 +199,14 @@ played (hold and move: the gesture is recorded and loops) or made (WANDER, a rec
 
 **Sizes.** Under 40 px a glyph. To 110 px SLICES. Above, WIRE. Given the page, four views at once. One view
 strip and one set of path tools a page, not one a cube (`K.cubeBar`): it speaks for the cube under the pointer, says
-each axis in the field's own units (BPM, metres, 0 to 15), and holds WANDER, RETRACE, REC, KEEP and the view.
+each axis in the field's own units (BPM, metres, 0 to 15), never cut short (what fits least is dropped), names the
+path being edited, and holds WANDER, RETRACE, REC, KEEP and the view. NEW, a path's name and clock, MAKE, DUP and DEL
+are the PATHS panel's (`K.paths`) and nowhere else.
 
-**Hands.** A drag on the point moves it (one undo a drag). A drag on empty space turns a WIRE cube and edits
-nothing; a double-click squares it on. A click on empty space with a path selected adds a place. Hover shows
-what is there; hold plays it. Arrow keys move the point.
+**Hands.** A drag on the point moves it (one undo a drag); with several points each has its handle, a press
+chooses it. A path's places drag by theirs, beside the point. A drag on empty space turns a WIRE cube and edits
+nothing; a double-click squares it on. A click on empty space with a path selected adds a place (on fixed places,
+a click on a mark). Hover shows what is there; hold plays it. Arrow keys move the chosen point.
 
 **Colour.** A cube takes its owner's colour (rule 4): an operator's, the track's (PLACE, the filter, the chip, the
 rhythm, the singer), none on a page about the song (grey). Its paths are that colour lighter, the selected path full.

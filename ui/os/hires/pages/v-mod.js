@@ -21,9 +21,13 @@ function draw(r) {
   for (let k = 0; k < n; ++k) lfo(pt, k, cs[k][0], c.y, cs[k][1], ph);
   const er = K.panel(cs[n][0], c.y, cs[n][1], ph, 'MOD ENVELOPE', { icon: 'pMod', own: 't3' });
   V.envBox(pt.menv, 'md.env', er.x, er.y, er.w, er.h - 4, 't3', 'menv');
+  // one strip for the page's cubes (docs/HIG.md 13): it speaks for the CUBE LFO under the pointer, else the first
+  const ks = Array.from({ length: n }, (_, k) => k).filter(k => C.can('lfo.pos', { k })), sh = ks.length ? 18 : 0;
+  if (ks.length) { K.owner(null); K.panels.push({ stop: true, at: K.hits.length }); /* (the strip is no panel's) */ const hov = ks.find(k => (K.cube.state('md.l' + k + '.cube') || /** @type {any} */ ({})).seen), k0 = hov != null ? hov : ks[0];
+    K.cubeBar('md.k', c.x + 6, c.y + ph + 4, c.w - 12, Object.assign(V.lfoCube((pt.lfo || [])[k0] || M.lfo(), k0, true), { of: 'md.l' + k0 + '.cube', title: 'LFO ' + (k0 + 1) })); }
   const prh = App.pathLib().length ? 72 : 48; // (the PATHS: a row of chips and the chosen one's name, clock and tools; none yet, one line)
-  paths(pt, c.x + 6, c.y + ph + 6, c.w - 12, prh);
-  matrix(pt, c.x + 6, c.y + ph + prh + 12, c.w - 12, c.h - ph - prh - 16);
+  paths(pt, c.x + 6, c.y + ph + 6 + sh, c.w - 12, prh);
+  matrix(pt, c.x + 6, c.y + ph + prh + 12 + sh, c.w - 12, c.h - ph - prh - 16 - sh);
 }
 // the PATHS: the song's library (K.paths), then the sound's own paths not in it. Drag one onto a cube oscillator's cube
 // and its point walks it; onto any other control and PATH n X moves it (a library path laid on the sound first: the
@@ -49,7 +53,7 @@ function lfo(pt, k, x, y, w, h) {
   K.pick('md.l' + k + '.shape', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.shape', A, { lw: 42 }), { cols: 2, short: (/** @type {number} */ v) => (M.LFO_SHAPES[v] || '').replace('SMOOTH RANDOM', 'SMOOTH RND') }))); yy += rh;
   if ((L.shape | 0) === 13) { // CUBE: the set it reads, and where it stands in it (a bar with its picture, moving: docs/HIG.md 9)
     K.pick('md.l' + k + '.table', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.table', A, { lw: 42 }), { cols: 3, menuW: 420 }))); yy += rh;
-    K.cube('md.l' + k + '.cube', r.x, yy, r.w, 4 * rh - 2, V.lfoCube(L, k, true)); yy += 4 * rh; // (its set as a cube, the point where it stands: drag it)
+    K.cube('md.l' + k + '.cube', r.x, yy, r.w, 4 * rh - 2, Object.assign(V.lfoCube(L, k, true), { bar: false })); yy += 4 * rh; // (its set as a cube, the point where it stands: drag it; the page's one strip, md.k, speaks for it)
   }
   K.pick('md.l' + k + '.sync', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.sync', A, { lw: 42 }), { cols: 3, menuW: 210 }))); yy += rh;
   if (!divOf(L)) K.slider('md.l' + k + '.rate', r.x, yy, r.w, 18, /** @type {SliderOpts} */ (C.bind('lfo.rate', A, { lw: 42, vw: 28 })));

@@ -1171,17 +1171,47 @@ operator, MAKE, DUP, DELETE, the clock, KEEP).
 
 **Not built.** Paths and cubes still apart in places:
 
-- A cube with several draggable points (MIX as a stage of every track): only the point drags; PLACE's other tracks
-  are marks.
-- The filter envelope on the filter cube is drawn, not edited: with a path edited the cube's background no longer
-  drags the point (an edit on a modifier, or an edit tab on the strip, would let CUT, RES and ENV and the envelope's
-  places both be dragged).
+- PLACE's other tracks are still marks: the kit now holds several points (below), the page has not taken them up; MIX's
+  stage likewise.
+- The filter envelope on the filter cube is drawn, not edited: the kit has paths along one axis that edit beside the
+  point (below); the page has not bound the envelope's stages to one yet.
 - A recorded gesture that needs no operator: `paths.record` lays on an operator, so DJ's BLEND and FORM have no REC,
   and GENRE's and PALETTE's paths are read-only (no library path lays on a page's own cube without an operator).
-- MOD draws a strip per CUBE LFO (one strip a page is not met there); the LFO as a loop path and the envelope as a
-  one-shot path are not built.
-- FORM: two scenes at one place are reached through the first; a library path dropped on it does nothing.
+- The LFO as a loop path and the envelope as a one-shot path are not built.
+- FORM: two scenes at one place are reached through the first; a library path dropped on it does nothing. The kit has
+  fixed places (`lattice: 'marks'`) and RIBBON reordering for it (below); FORM has not moved to them.
 - VOICE's sung vowel cube is a picture (no point to set); the panel opens on the vowel SQUARE, the X-Y it is edited by.
 - LO-RES CHORDS (cells under a finger's size at 320 by 200) and MIX have no cube; SLICES has no option to draw the
   X-Y pad alone, larger.
 
+## What is built for part two: the kit the pages wait on (2026-12-14)
+
+All in `K.cube`, `K.cubeBar` and `K.paths` (ui/os/toolkit/cube.js), tested in tests/ui/cube-kit.js.
+
+- **Several points.** `o.points: [{ id, name, col, point, live }]`: every one a point of three bound values, drawn in its
+  colour with its name beside it (never over another name, a handle or a point), each a handle in every view; a press
+  chooses it (`U.cubeSel[id + '.pt']`, or the page's `o.chosen` and `o.choose(j)`), a drag moves it in one undo step. The
+  chosen one is the cube's point: its handle, the arrow keys, the strip. `o.point` stays the one-point form.
+- **Fixed places, an edited path.** `o.lattice: 'marks'`: the marks are the only places a path stands on, drawn as
+  stones. A click on a mark adds it after the selected place (once a double-click's time has passed: a double-click on a
+  place takes it off); a place dragged goes from mark to mark; a click on a place adds its mark again after it; no leg
+  handles; FRAMES' mark tags do not drag; on the RIBBON a place dragged along goes earlier or later
+  (`pathEdit.order(i, to)`). No point is needed: none is drawn.
+- **Edit beside drag.** With a path edited, the point keeps its own handle in every view and the places theirs; empty
+  space turns WIRE, or adds a place (WIRE after the double-click's wait). A path along one axis (`paths[i].axis`, an
+  envelope) stands on the line through the point along that axis, its places spread across the line by their times
+  (written beside them); a place dragged moves only that axis; the RIBBON drags its times.
+- **Units.** The strip says each axis through `o.fmt`, else the point's bound value: its `fmt`, its choices, its number
+  to its step. It never elides: the title, then Z, Y, what is read and X are dropped, in that order, until it fits.
+- **Flat sets.** A set one layer deep (dims `[n, 1, 1]` or `[n, m, 1]`) is a sheet on the floor in WIRE (a ribbon when Y
+  is one place and not bound), its frames standing on it as ridges back to front, the one at the point running in the
+  cube's colour; it turns as a cube does and squares on looking down at it (`flat: false` keeps the box).
+- **One set of path tools.** The strip holds REC, WANDER, RETRACE, KEEP and the edited path's name (`paths[i].name`);
+  NEW, a path's name and clock, MAKE, DUP and DEL are `K.paths` alone. SOUND's EXPAND lost NEW (`cube.path`) and REMOVE
+  (`path.remove`) from ITS PATH, its PATHS panel drawn always (one line with NEW when empty); both commands stay on
+  LO-RES and in the CUBES studio. MOD draws one strip (`md.k`) for its CUBE LFOs.
+- **Every path moving.** Each path's live place is its own point in its colour (ringed, the centre amber).
+- **Live without the engine.** `K.cube.songAt(key, path, o)` walks a path by the transport's time (`posSteps` at the
+  song's tempo) as M.pathStep does, kept by key and stepped on, begun again on a seek back; null while stopped. A path
+  marked `song: true` is walked so by the kit.
+- **Coast.** A turn let go eases out within 400 ms, its speed capped, however fast the drag.

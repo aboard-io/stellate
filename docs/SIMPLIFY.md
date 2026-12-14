@@ -132,7 +132,7 @@ tip, and is reachable in at most three presses from its page. Fix what the walk 
 | MOD | the CUBE LFO's SHAPE and Y bars become its cube; PATHS one row of sources |
 | CHIP, VOICE, ARRANGE, PERFORM | their own cube drawings (the tick bars alone, V.cubeView's wire, V.cubeGlyph) are K.cube |
 | PLACE (HIG 13) | the stage is a cube, `pl.cube` in the track's colour: AZIMUTH (wrapped), DISTANCE (log metres), HEIGHT; the other placed tracks named places; what is read there a wave quieter and duller further off. It replaces the hand-drawn room and the three fields (now under MORE). Its path is the track's motion: the pattern's three place lanes, one round a pattern (`place.orbit` WANDER, `place.path` REC and RETRACE, `place.still` STILL in the header); while the song plays the point is where the lanes have it (`A.placeAt`, the live point). The strip says where in degrees and metres. A drag on an OFF track puts it on PHONES. The same cube is LO-RES PLACE's (`V.placeCube`) |
-| MOD (HIG 13) | no cube of its own: an LFO's RATE, DELAY and DEPTH are not one place (no corners to show), so bars; a CUBE LFO keeps its small cube. PATHS is one line when the library is empty and tall enough for the chosen path's tools when not |
+| MOD (HIG 13) | no cube of its own: an LFO's RATE, DELAY and DEPTH are not one place (no corners to show), so bars; a CUBE LFO keeps its small cube, with no strip of its own: one strip for the page (`md.k`) speaks for the CUBE LFO under the pointer, else the first. PATHS is one line when the library is empty and tall enough for the chosen path's tools when not |
 | MIX (HIG 13) | no cube: a strip's level, pan and send would pass as a place, but eight strips of cubes are a wall; the one stage with every track a point needs K.cube to drag a named place (only the point drags now), so its home is PLACE, opened from the header. The send effects stay bars: a delay's TIME and a reverb's SIZE slide the pitch when swept (docs/CUBE.md, Kernel cubes), so a small move is not a small change until corners are crossfaded |
 | MIX's desk (v-desk.js) | no cube: the master EQ's LOW, MID and HIGH are three gains of one curve, and the curve is the picture to drag (HIG 9); MONO, A/B and the phase meter are switches and a meter |
 | AUDIO | no cube: clips on bars and a take's waveform are times, not places |
@@ -162,7 +162,7 @@ tip, and is reachable in at most three presses from its page. Fix what the walk 
 | COMPOSE (HIG 13) | no cube: the 523 genres are a catalogue in families, not three axes with corners; MIX IT IN is one amount. A genre as a place is DESIGN's GENRE cube (FEEL) |
 | STUDIOS and their rooms (HIG 13) | no cube on STUDIOS: tiles to open rooms (each tile's words now end in an ellipsis when cut short). The rooms keep what they teach: the CUBES studio draws K.cube, the others teach bars and buttons |
 | SOUND (HIG 13) | a cube oscillator's card shows its cube in WIRE with no strip and no SHAPE, Z or WIDTH bars (the point is them; the bars under MORE with the rest). One strip a page, `snd.k`, in the algorithm's row: it speaks for the cube under the pointer, else the chosen operator's. VOICE's filter is a cube (`v.cube`, ui/spl/faces/voice.spl `cube:`): CUT, RES, ENV in the track's colour, the response read at each place, the filter envelope a path along CUT (rest, its height, its sustain, rest); the radar keeps KEY, DRIVE, WIDTH, ACCENT, GLIDE |
-| SOUND's EXPAND (HIG 13) | the three WHERE IT STANDS bars are gone (the point is where it stands); PATH, NEW and REMOVE one row; one NARROW (the panel's); the song's PATHS under the left column, drawn only when there is a path to show |
+| SOUND's EXPAND (HIG 13) | the three WHERE IT STANDS bars are gone (the point is where it stands); ITS PATH is the path walked alone (NEW and REMOVE were the PATHS panel's NEW and DEL twice); one NARROW (the panel's); the song's PATHS under the left column, one line with NEW while empty |
 | FM (HIG 13) | no cube: a ratio is a step (0.5, 1, 2, 3...), not a small move, there are six of them, and FEEDBACK is the voice's, not an operator's; the algorithm stays a picture, the operators a row of envelopes and numbers |
 | VOICE (HIG 13) | the sung vowel cube is the main picture, first of its tabs (CUBE, SQUARE, THROAT), in the track's colour; it shows where the singer is (no point to set). The vowel square stays the X-Y point (VOWEL is two values), the vibrato its own X-Y; THE CHOIR's and THE SINGER's radars stay (many values, no corners) |
 | CHIP (HIG 13) | CUBE, CUBE Y and CUBE Z are one path through a cube, the face of one CUBE tab: a place is a tick of all three (`chip.place`, `chip.unplace`, one undo), one loop and release. Their bars are under MORE. The other macros (ARP, PITCH, VOL, DUTY, NOISE) stay bars: each is one value over ticks, already drawn in time, not a place |
@@ -179,9 +179,10 @@ tip, and is reachable in at most three presses from its page. Fix what the walk 
 - Drag an LFO onto a control (SOUND): `mod.modulate` with `src` and `stay`.
 
 ### Left for a later pass
-- HIG 13, not built (docs/CUBE.md, "cubes and paths on the pages"): a cube with several draggable points (MIX as a
-  stage); the filter envelope edited on the filter cube; a recorded path with no operator (DJ's BLEND, FORM, GENRE and
-  PALETTE take no gesture or library path); one strip on MOD (a strip per CUBE LFO); LO-RES CHORDS and MIX. These are
+- HIG 13, not built (docs/CUBE.md, "cubes and paths on the pages"): MIX as a stage and PLACE's other tracks as points
+  (the kit has several points now: the pages have not taken them up); the filter envelope edited on the filter cube (the
+  kit has paths along one axis: the page has not bound its stages); a recorded path with no operator (DJ's BLEND, FORM,
+  GENRE and PALETTE take no gesture or library path); LO-RES CHORDS and MIX. These are
   breaches of HIG 13, not passes: DJ's BLEND, GENRE FEEL, PAINT's PALETTE and FORM have no WANDER or REC; GENRE,
   PALETTE and the filter draw a path but make none (the filter has no engine path of its own, so REC on SOUND's strip
   records the oscillators' cubes only); VOICE's vowel cube has no point and no path; LO-RES CHIP's cube has no named
@@ -189,8 +190,8 @@ tip, and is reachable in at most three presses from its page. Fix what the walk 
 - HIG 13, forced cubes to decide: FORM's DENSITY, ENERGY and BRIGHTNESS are read from what scenes play, not set, so a
   small drag of a section changes nothing and then a whole scene; GENRE FEEL's DENSITY swaps in the nearest factory
   genre's drums. Each fails "a small move makes a small change"; to become bars (or go) unless their axes become values.
-- HIG 13, one set of path tools: SOUND's EXPAND has ITS PATH (the path walked, NEW from the point, REMOVE), the PATHS
-  library (NEW, MAKE, DUP, DEL) and the strip (WANDER, RETRACE, REC); the CUBE page has PATHS and AUTOMORPH's AIM.
+- HIG 13, one set of path tools: the CUBE page has PATHS and AUTOMORPH's AIM. (SOUND's EXPAND keeps ITS PATH as the
+  path walked alone; NEW and REMOVE are the PATHS panel's NEW and DEL.)
 - The walks were not run: folded controls may need their fold opened there.
 - Families that could fold into one command with an argument: the 43 `menu.*` openers, the room players, the
   hear-once commands. Each is named in key bindings, scripts and the manual, so it is its own change.

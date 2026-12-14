@@ -848,8 +848,13 @@ type CubeViewName = 'wire' | 'slices' | 'frames' | 'ribbon' | 'torus';
 interface CubeRead { wave?: ((p: number) => number) | null; label?: string; col?: Colour }
 /** a place of a path, 0..127 on each axis; time in ms to reach it from the one before (or sync, a note length) */
 interface CubePlace { x: number; y: number; z: number; time?: number; sync?: number; smooth?: number }
-/** a path drawn through a cube. live: where it is now ([x, y, z, from, to, f], the engine's pathPos) */
-interface CubePath { places: CubePlace[]; loop?: number; rel?: number; col?: Colour; live?: number[] | null }
+/** a path drawn through a cube. live: where it is now ([x, y, z, from, to, f], the engine's pathPos), its own moving point
+ * in its colour; song: no engine walks it, so the kit walks it by the song's time (K.cube.songAt) while the song plays.
+ * axis: a path along one axis (an envelope): its places are values on that axis (the other two where the point is),
+ * drawn on the line through the point, spread across it by their times. name: said on the strip while it is edited */
+interface CubePath { places: CubePlace[]; loop?: number; rel?: number; col?: Colour; live?: number[] | null; song?: boolean; axis?: 'x' | 'y' | 'z'; name?: string }
+/** one of several points on a cube (o.points: every track on one stage): three bound values, its name and colour, where the engine has it */
+interface CubePoint { id: string; name?: string; col?: Colour; point: any[]; live?: number[] | null }
 /** how a path is changed: each through its command (the region names it), a drag's many one undo step (merge) */
 interface CubePathEdit {
   cmds: string[];
@@ -865,6 +870,8 @@ interface CubePathEdit {
   select?(i: number): void;
   /** the place's time in ms, its note length read at the tempo */
   ms?(p: CubePlace): number;
+  /** places fixed (lattice 'marks'): place i moved to be place to (RIBBON, dragged along), one undo step */
+  order?(i: number, to: number, merge?: string): void;
 }
 /** a cube, described (K.cube): what it holds and how it moves, never how it is drawn */
 interface CubeDesc {
@@ -874,6 +881,16 @@ interface CubeDesc {
   origin?: number[] | null;
   /** the point: three bound values (C.bind's), each dragged through its command; null: it is not set by hand */
   point?: any[] | null;
+  /** several points instead of one, each dragged by its handle in one undo step; one chosen (its arrow keys, its strip):
+   * chosen the page's (else the kit keeps it), choose(j) told when a press chooses another */
+  points?: CubePoint[] | null;
+  chosen?: number;
+  choose?(j: number): void;
+  /** 'marks': the marks are the only places a path stands on (scenes, the song its path): fixed, a click on one adds it
+   * after the selected place, a place dragged goes from mark to mark, and along the RIBBON to play earlier or later */
+  lattice?: 'marks' | null;
+  /** false: a set one layer deep is still drawn as a box in WIRE (else a sheet with its frames standing on it) */
+  flat?: boolean;
   /** where the engine has it now, 0..127 */
   live?: number[] | null;
   read?: ((x: number, y: number, z: number) => CubeRead | null) | null;
@@ -928,9 +945,11 @@ interface CubeDesc {
 interface CubeState { at: number[]; trail: { at: number[], t: number }[]; key: string; view: CubeViewName; phase: number; sel: number; hover: number[] | null; drawn?: number[] | null;
   /** the place under the pointer last frame; a press on the point (held: playing); a drag being recorded; a turn's last move and its coast; the fields read */
   seen?: number[] | null; press?: { t0: number, on: boolean } | null; rec?: { t0: number, g: { x: number, y: number, z: number, t: number }[] } | null;
-  spin?: { v: number[], t: number }; coast?: { v: number[], t: number } | null;
-  /** WIRE, editing a path: a click's place, waiting out a double-click (which squares the cube on instead) */
-  pend?: { p: number[], t: number, mg: string, at: number } | null; fields?: Record<string, { t: number, v: { v: number, col: Colour | null }[] }> }
+  spin?: { v: number[], t: number }; coast?: { v: number[], t: number, t0: number, done: number } | null;
+  /** editing a path: a click's place (WIRE's empty space, a mark), waiting out a double-click (which squares the cube on, or takes a place off) */
+  pend?: { p: number[], t: number, mg: string, at: number, view: CubeViewName } | null;
+  /** of several points, the chosen; drawn as a flat set's sheet (WIRE), and how many of its frames stood on it */
+  psel?: number; flat?: boolean; ridges?: number; fields?: Record<string, { t: number, v: { v: number, col: Colour | null }[] }> }
 interface CubeKit {
   (id: string, x: number, y: number, w: number, h: number, o: CubeDesc): void;
   VIEWS: CubeViewName[];
@@ -949,6 +968,10 @@ interface CubeKit {
   retrace(id: string): CubePlace[];
   /** a bound value (C.bind's) as the cube's own 0..127 */
   norm(b: any): number;
+  /** where a path is at the song's time while it plays (null when stopped), walked as the engine walks one: for a path no engine walks */
+  songAt(key: string, path: CubePath, o?: { ms?: number, from?: number, bpm?: number }): number[] | null;
+  /** a place along an axis said in the field's own units (o.fmt, else the point's bound value) */
+  said(o: CubeDesc, a: number, v: number, pb?: any[] | null): string;
 }
 
 /** K.paths: where a path dropped goes (o.drop(i, dest) for a control; a cube oscillator's region: its PATH), the paths

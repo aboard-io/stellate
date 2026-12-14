@@ -305,8 +305,8 @@ const cardCube = (pt, k, w) => { const op = pt.ops[k]; if (!op || op.type !== 'T
   return !((U.tableFace[k] | 0) && !gen) && !(gen && morphMode(op) === 1) && !K.isMore('ops') && V.cubeWideOp(pt) !== k && w >= 150; };
 // (docs/CUBE.md, HIG 6) an oscillator's cube expanded: over the operators and the voice, a focused state of SOUND (not a
 // page): the cube large in any of its views, its paths drawn through it; down the left the wave set, the path it walks
-// (or a new one drawn from the point; WANDER, RETRACE and REC are the cube's own strip), how it is read: MIX or STEP,
-// which axes are circles, where the whole cube is moved to (ORIGIN); then the song's PATHS. NARROW goes back to the cards
+// (WANDER, RETRACE and REC are the cube's own strip), how it is read: MIX or STEP, which axes are circles, where the
+// whole cube is moved to (ORIGIN); then the song's PATHS (NEW, MAKE, DUP, DEL: the one set of path tools). NARROW goes back
 /** @param {Patch} pt @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h */
 function cubeFocus(pt, k, x, y, w, h) {
   const op = pt.ops[k], col = CUBE_COL[k & 3], paths = /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []), drive = op.drive | 0;
@@ -318,12 +318,10 @@ function cubeFocus(pt, k, x, y, w, h) {
   head('set', 'THE WAVE SET');
   mainControl(V.tr(), op, k, lx, yy, lw); yy += K.ROW;
   K.slider('op' + k + '.flevel', lx, yy, lw, 18, opBind(k, 'level', { lw: 44, vw: 28, col })); yy += K.ROW + 4;
+  // (the path it walks, chosen; making, naming, copying and deleting paths is the PATHS panel's alone, under: docs/HIG.md 7)
   head('path', 'ITS PATH');
-  const pc = K.cols(lx, lw, drive ? ['1fr', 46, 60] : ['1fr', 46], 4);
   const pname = (/** @type {number} */ v) => v ? (paths[v - 1] && paths[v - 1].lib) || 'PATH ' + v : 'NONE'; // (a library path by its name)
-  K.pick('op' + k + '.drive', pc[0][0], yy, pc[0][1], 18, opBind(k, 'drive', { label: 'PATH', lw: 36, opts: ['NONE'].concat(paths.map((_, n) => pname(n + 1))), short: pname }));
-  K.button('op' + k + '.newpath', pc[1][0], yy, pc[1][1], 18, { cmd: 'cube.path', args: { k }, label: 'NEW', icon: null, font: 'small' });
-  if (drive) K.button('op' + k + '.rmpath', pc[2][0], yy, pc[2][1], 18, { cmd: 'path.remove', args: { n: drive - 1 }, label: 'REMOVE', icon: null, font: 'small' });
+  K.pick('op' + k + '.drive', lx, yy, lw, 18, opBind(k, 'drive', { label: 'PATH', lw: 36, opts: ['NONE'].concat(paths.map((_, n) => pname(n + 1))), short: pname }));
   yy += K.ROW;
   yy += 4; head('read', 'HOW IT IS READ');
   const rc = K.cols(lx, lw, ['1fr', '1fr'], 4);
@@ -341,10 +339,10 @@ function cubeFocus(pt, k, x, y, w, h) {
   const cx = r.x + lw + 12, cwid = r.x + r.w - cx, cid = 'op' + k + '.cube', views = K.cube.VIEWS.filter(v => v !== 'torus' || op.wrapX || op.wrapY || op.wrapZ), now = (K.cube.state(cid) || {}).view;
   K.tabs('op' + k + '.views', cx, r.y, Math.min(cwid, views.length * 70), 14, views.map(v => ({ id: 'op' + k + '.view.' + v, cmd: 'cube.view', args: { id: cid, v }, label: v.toUpperCase(), icon: null, on: now === v })), { font: 'small', col });
   opCube(op, k, cx, r.y + 22, cwid, r.y + r.h - (r.y + 22), true, true); // (tabbed: NARROW is the panel's)
-  // (where it stands is the cube's point: no bars for it, docs/HIG.md 9. The song's paths under, to drag onto the cube; drawn last, a panel of its own)
-  // (none yet: no panel, docs/HIG.md 8; NEW, WANDER and REC make the first. As tall as its chips and the chosen one's tools)
-  const A = window.S88App, np = (A.pathLib ? A.pathLib().length : 0) + paths.filter(p => p && !p.lib).length, ph = Math.min(r.y + r.h - yy - 4, 18 + 12 + Math.ceil(np / Math.max(1, Math.floor((lw - 8) / 132))) * 24 + K.ROW);
-  if (np && ph >= 60) K.paths('op' + k + '.paths', lx, yy + 4, lw, ph, { sound: true, col });
+  // (where it stands is the cube's point: no bars for it, docs/HIG.md 9. The song's paths under, to drag onto the cube;
+  // drawn last, a panel of its own: one line with NEW while there are none, else as tall as its chips and the chosen one's tools)
+  const A = window.S88App, np = (A.pathLib ? A.pathLib().length : 0) + paths.filter(p => p && !p.lib).length, ph = Math.min(r.y + r.h - yy - 4, np ? 18 + 12 + Math.ceil(np / Math.max(1, Math.floor((lw - 8) / 132))) * 24 + K.ROW : 40);
+  if (ph >= 36) K.paths('op' + k + '.paths', lx, yy + 4, lw, ph, { sound: true, col });
 }
 V.opCube = opCube; // (the CUBES studio draws the keys' cube big)
 V.opCubeDesc = opCubeDesc; // (LO-RES SOUND draws the same cube, LO.cube)

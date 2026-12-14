@@ -289,5 +289,156 @@ module.exports = (H, assert) => {
     assert(H.hit('tb.paths.new'), 'the PATHS beside the cube');
     lints('CUBE, one strip');
   };
+
+  // ======================================================================= the kit for the pages to come (docs/CUBE.md, "Paths are first-class")
+  // a path kept in the test, changed through a CubePathEdit of its own (each change counted as one step)
+  const local = (places, o = {}) => { const P = { places: places.map(q => Object.assign({}, q)), loop: -1, rel: -1, axis: o.axis, name: o.name, steps: 0, orders: [] };
+    P.pe = { cmds: ['path.addPlace', 'path.place', 'path.delPlace'],
+      add: (i, p) => { P.places.splice(i, 0, { x: p[0], y: p[1], z: p[2], time: 300 }); ++P.steps; },
+      move: (i, p) => { Object.assign(P.places[i], { x: p[0], y: p[1], z: p[2] }); ++P.steps; },
+      del: i => { P.places.splice(i, 1); ++P.steps; },
+      time: (i, ms) => { P.places[i].time = ms; },
+      order: (i, to) => { const [q] = P.places.splice(i, 1); P.places.splice(to, 0, q); P.orders.push([i, to]); ++P.steps; } };
+    P.path = () => ({ places: P.places, loop: -1, rel: -1, axis: P.axis, name: P.name }); return P; };
+
+  T['cube kit: several points on one cube (a stage): each its handle and name, a drag of any one is one undo step and chooses it; the chosen one takes the keys; names never overlap'] = async () => {
+    setup(); [1, 2].forEach(k => Object.assign(V.patch().ops[k], { type: 'TABLE', table: 'BASICS', pos: 40 * k, posY: 30 * k, posZ: 0 })); Doc.sync(); Doc.seal(); U.cubeSel = {};
+    const pt = k => ({ id: 'op' + k, name: ['ALPHA', 'BETA', 'GAMMA'][k], col: ['t4', 't2', 't0'][k], point: ['pos', 'posY', 'posZ'].map(key => C.bind('op.value', { k, key })) });
+    make = () => desc({ point: null, points: [0, 1, 2].map(pt), record: null, audition: null });
+    await withCube(async () => {
+      U.cubeView = { kt: { v: 'wire' } }; H.frames(1);
+      assert(H.hit('kt.wire.pt') && H.hit('kt.wire.q1') && H.hit('kt.wire.q2'), 'the chosen point and the others, each a handle');
+      for (const nm of ['ALPHA', 'BETA', 'GAMMA']) assert(H.texts.some(t => t.s === nm), nm + ' named beside its point');
+      lints('a stage of three points, WIRE');
+      U.cubeView = { kt: { v: 'slices' } }; H.frames(1); lints('a stage of three points, SLICES');
+      const q1 = H.hit('kt.xy.q1'); assert(q1, 'another point\'s handle on a pad'); const [x1, y1] = H.center(q1), n = steps(), a0 = op0().pos;
+      H.drag(x1, y1, x1 + 30, y1 - 20); H.up(x1 + 30, y1 - 20); H.frames(1);
+      assert(V.patch().ops[1].pos > 40 && V.patch().ops[1].posY > 30, 'B moved: ' + V.patch().ops[1].pos + ', ' + V.patch().ops[1].posY); assert.strictEqual(op0().pos, a0, 'A stays');
+      assert.strictEqual(steps(), n + 1, 'one undo step for the drag'); assert.strictEqual(U.cubeSel['kt.pt'], 1, 'B is chosen');
+      assert(H.hit('kt.xy.q0') && !H.hit('kt.xy.q1'), 'now A is one of the others');
+      const b = V.patch().ops[1].pos; H.clickId('kt.zy'); H.key('ArrowRight'); assert(V.patch().ops[1].pos > b && op0().pos === a0, 'the keys move the chosen one');
+      V.undo(); V.undo(); V.undo(); assert.deepStrictEqual([V.patch().ops[1].pos, V.patch().ops[1].posY], [40, 30], 'undone: the key, the press on the pad, the drag');
+      // the names are never written over each other: two points at one place, the second's name goes aside or not at all
+      Object.assign(V.patch().ops[2], { pos: 40, posY: 30 }); Doc.sync(); U.cubeView = { kt: { v: 'wire' } }; H.frames(2); lints('two points at one place');
+      const nm = H.texts.filter(t => /^(ALPHA|BETA|GAMMA)$/.test(t.s)).map(t => ({ x: t.x, y: t.y, w: G.tw(t.s, 'small') }));
+      for (let i = 0; i < nm.length; ++i) for (let j = i + 1; j < nm.length; ++j) assert(!(Math.abs(nm[i].y - nm[j].y) < 9 && nm[i].x < nm[j].x + nm[j].w && nm[j].x < nm[i].x + nm[i].w), 'names apart: ' + JSON.stringify(nm));
+    });
+  };
+
+  T['cube kit: places that are fixed (lattice: marks): a click on a mark adds it to the path, a place drags from mark to mark, the marks do not move, the RIBBON reorders; no point needed'] = async () => {
+    setup(); const at = [[0, 0, 0], [127, 0, 0], [127, 127, 0], [0, 127, 0]], L = local([0, 1].map(i => ({ x: at[i][0], y: at[i][1], z: 0, time: 500 })));
+    make = () => ({ dims: [2, 2, 1], axes: ['DENSITY', 'ENERGY', 'BRIGHT'], col: 'g9', lattice: 'marks', marks: at.map((p, i) => ({ name: 'SCENE ' + (i + 1), at: p, drop: { cmd: 'cube.view', to() {} } })),
+      paths: [L.path()], edit: 0, pathEdit: L.pe, flat: false });
+    await withCube(async () => {
+      U.cubeView = { kt: { v: 'slices' } }; H.frames(1);
+      assert.strictEqual(K.cube.state('kt').drawn, null, 'no point: the path is all'); lints('a path on fixed places, SLICES');
+      const pad = H.hit('kt.xy'); H.click(pad.x + pad.w * 0.4, pad.y + pad.h * 0.45); H.frames(12); assert.strictEqual(L.places.length, 2, 'a click between the places adds nothing');
+      H.clickId('kt.xy.k2'); assert.strictEqual(L.places.length, 2, 'a click on a mark waits out a double-click'); H.frames(12);
+      assert.deepStrictEqual([L.places.length, L.places[2].x, L.places[2].y], [3, 127, 127], 'then the mark is added, after the selected place'); assert.strictEqual(L.steps, 1);
+      // a place dragged goes from mark to mark, never between
+      H.frames(1); const p1 = H.hit('kt.xy.p1'), [x1, y1] = H.center(p1), k3 = H.center(H.hit('kt.xy.k3'));
+      H.drag(x1, y1, (x1 + k3[0]) / 2, (y1 + k3[1]) / 2); assert.deepStrictEqual([L.places[1].x, L.places[1].y], [127, 0], 'halfway: still on its mark');
+      H.drag(x1, y1, k3[0] + 3, k3[1] - 2); H.up(k3[0] + 3, k3[1] - 2); assert.deepStrictEqual([L.places[1].x, L.places[1].y], [0, 127], 'near another mark: on it');
+      // a double-click on a place takes it off, and adds nothing
+      H.frames(1); const n0 = L.places.length; H.dbl(...H.center(H.hit('kt.xy.p2'))); H.frames(12); assert.strictEqual(L.places.length, n0 - 1, 'a double-click: a place off, none added');
+      // FRAMES: the marks are not dragged here
+      U.cubeView = { kt: { v: 'frames' } }; H.frames(1); assert(!K.hits.some(h => /^kt\.mk\d+$/.test(h.id)), 'no mark is a tag to drag'); lints('a path on fixed places, FRAMES');
+      // RIBBON: the first place dragged past the last
+      L.places.push({ x: 127, y: 127, z: 0, time: 500 }); U.cubeView = { kt: { v: 'ribbon' } }; H.frames(1);
+      const r0 = H.hit('kt.ro0'), rl = H.hit('kt.ro' + (L.places.length - 1)); assert(r0 && rl, 'each place a handle on the ribbon');
+      const first = JSON.stringify(L.places[0]); H.drag(...H.center(r0), rl.x + rl.w + 6, rl.y + 4); H.up(rl.x + rl.w + 6, rl.y + 4);
+      assert.deepStrictEqual(L.orders[L.orders.length - 1], [0, L.places.length - 1], 'reordered: first to last'); assert.strictEqual(JSON.stringify(L.places[L.places.length - 1]), first);
+      lints('a path on fixed places, RIBBON');
+      U.cubeView = { kt: { v: 'wire' } }; H.frames(1); lints('a path on fixed places, WIRE'); assert(H.hit('kt.wire.k0') && !H.hit('kt.wire.l1'), 'marks to click in WIRE, no leg to pull a place out between them');
+    });
+  };
+
+  T['cube kit: edit beside drag: with a path edited the point drags by its handle, the places by theirs, empty space adds; a path along one axis (an envelope) moves only that axis, its times beside it'] = async () => {
+    setup(); C.exec('op.value', { k: 0, key: 'pos', value: 64 }); C.exec('op.value', { k: 0, key: 'posY', value: 40 }); Doc.seal();
+    const L = local([{ x: 64, y: 0, z: 0, time: 0 }, { x: 110, y: 0, z: 0, time: 20 }, { x: 90, y: 0, z: 0, time: 300 }, { x: 64, y: 0, z: 0, time: 400 }], { axis: 'x' });
+    make = () => desc({ paths: [L.path()], edit: 0, pathEdit: L.pe });
+    await withCube(async () => {
+      U.cubeView = { kt: { v: 'slices' } }; H.frames(1);
+      const pt = H.hit('kt.xy.pt'); assert(pt && H.hit('kt.xy.p1'), 'the point and the places, each a handle'); lints('an envelope on the cube, SLICES');
+      const n = steps(), [px, py] = H.center(pt); H.drag(px, py, px - 25, py - 25); H.up(px - 25, py - 25);
+      assert(op0().pos < 64 && op0().posY > 40, 'the point dragged: ' + op0().pos + ', ' + op0().posY); assert.strictEqual(steps(), n + 1, 'one undo step'); assert.strictEqual(L.steps, 0, 'no place moved');
+      V.undo(); H.frames(2);
+      const p1 = H.hit('kt.xy.p1'), [x1, y1] = H.center(p1); H.drag(x1, y1, x1 - 20, y1 - 30); H.up(x1 - 20, y1 - 30);
+      assert(L.places[1].x < 110, 'the place moved along its axis: ' + L.places[1].x); assert.deepStrictEqual([L.places[1].y, L.places[1].z], [40, 0], 'its other two where the point is, not where the hand went');
+      const pad = H.hit('kt.xy'); H.click(pad.x + pad.w * 0.9, pad.y + pad.h * 0.9); assert.strictEqual(L.places.length, 5, 'empty space: a place added');
+      assert.deepStrictEqual([L.places[2].x > 100, L.places[2].y, L.places[2].z], [true, 40, 0], 'after the selected place, on the axis: ' + JSON.stringify(L.places[2]));
+      U.cubeView = { kt: { v: 'wire' } }; H.frames(2); lints('an envelope on the cube, WIRE');
+      assert(H.texts.some(t => /^\d+ MS$/.test(t.s)), 'its times beside its places: ' + H.texts.filter(t => /MS/.test(t.s)).map(t => t.s));
+      assert(H.hit('kt.wire.pt') && H.hit('kt.wire.p1'), 'WIRE: the point and the places to drag'); const wr = H.hit('kt.wire'), y0 = U.cubeView.kt.yaw;
+      H.drag(wr.x + 6, wr.y + 6, wr.x + 60, wr.y + 10); H.up(wr.x + 60, wr.y + 10); assert(U.cubeView.kt.yaw !== y0, 'empty space turns');
+      U.cubeView = { kt: { v: 'ribbon' } }; H.frames(1); lints('an envelope on the cube, RIBBON');
+    });
+  };
+
+  T['cube kit: the strip says each axis in the field\'s units (its fmt, its choices), and never elides: what fits least is dropped'] = async () => {
+    setup();
+    const hz = { get: () => 500, set() {}, min: 0, max: 1000, fmt: v => v + ' HZ', cmd: 'op.value', args: { k: 0, key: 'pos' } }, ch = { get: () => 1, set() {}, min: 0, max: 2, opts: ['LOW', 'MID', { label: 'HIGH' }], cmd: 'op.value', args: { k: 0, key: 'posY' } };
+    const o = { dims: [4, 3, 1], point: [hz, ch, null] };
+    assert.strictEqual(K.cube.said(o, 0, 127), '1000 HZ', 'its fmt'); assert.strictEqual(K.cube.said(o, 1, 127), 'HIGH', 'its choices'); assert.strictEqual(K.cube.said(o, 1, 64), 'MID');
+    assert.strictEqual(K.cube.said({ dims: [4, 1, 1], fmt: [v => 'AT ' + v] }, 0, 3), 'AT 3', 'o.fmt first');
+    for (const w of [120, 170, 260, 420]) { box = { w, h: 130 }; make = () => desc({ title: 'A LONG TITLE FOR A CUBE', point: [hz, ch, C.bind('op.value', { k: 0, key: 'posZ' })] });
+      await withCube(async () => { U.cubeView = { kt: { v: 'slices' } }; H.frames(2); lints('the strip at ' + w);
+        const said = H.texts.filter(t => t.y < H.hit('kt.xy').y && /HZ|WIDTH|SHAPE|TITLE/.test(t.s)).map(t => t.s);
+        assert(!H.texts.some(t => /…/.test(t.s)), 'nothing elided at ' + w + ': ' + said);
+        if (w >= 260) assert(said.some(s => /SHAPE 500 HZ/.test(s)), 'X in hertz at ' + w + ': ' + said); }); }
+  };
+
+  T['cube kit: a set one layer deep is a sheet in WIRE, its frames a ridge each standing on it; it still turns, and squares on to a view that reads at once'] = async () => {
+    setup();
+    await withCube(async () => {
+      U.cubeView = { kt: { v: 'wire' } };
+      make = () => desc({ dims: [8, 1, 1] }); H.frames(1); assert(K.cube.state('kt').flat, 'flat'); assert.strictEqual(K.cube.state('kt').ridges, 8, 'a ridge a frame'); lints('a row of 8, WIRE');
+      make = () => desc({ dims: [4, 3, 1] }); H.frames(1); assert.strictEqual(K.cube.state('kt').ridges, 12, 'a sheet of 4 by 3'); lints('a sheet of 4 by 3, WIRE');
+      make = () => desc({ dims: [4, 2, 2] }); H.frames(1); assert(!K.cube.state('kt').flat && !K.cube.state('kt').ridges, 'a cube is a box');
+      make = () => desc({ dims: [4, 3, 1] }); H.frames(1);
+      const wr = H.hit('kt.wire'); H.drag(wr.x + 6, wr.y + 6, wr.x + 66, wr.y + 36); H.up(wr.x + 66, wr.y + 36); assert(U.cubeView.kt.yaw != null && Math.abs(U.cubeView.kt.yaw + 0.28) > 0.3, 'it turns');
+      H.frames(20); H.dbl(wr.x + 6, wr.y + 6); assert(Math.abs(U.cubeView.kt.yaw + 0.28) < 1e-9 && Math.abs(U.cubeView.kt.pitch + 0.62) < 1e-9, 'squared on: looked down on, a little turned: ' + JSON.stringify(U.cubeView.kt));
+      assert(H.hit('kt.wire.pt'), 'the point still has its handle');
+    });
+  };
+
+  T['cube kit: one set of path tools: the strip has REC and WANDER and the edited path\'s name, no NEW, DUP or DEL; MOD draws one strip for its CUBE LFOs'] = async () => {
+    setup(); const L = local([{ x: 0, y: 0, z: 0 }, { x: 90, y: 90, z: 0, time: 300 }], { name: 'HOOK' });
+    make = () => desc({ paths: [Object.assign(L.path(), { col: 't2l' })], edit: 0, pathEdit: L.pe });
+    await withCube(async () => { H.frames(1);
+      assert(H.hit('kt.rec') && H.hit('kt.wander') && H.texts.some(t => t.s === 'HOOK' && Math.abs(t.y - H.hit('kt.rec').y - 7) <= 4), 'REC, WANDER and the path\'s name on the strip');
+      assert(!K.hits.some(h => /^kt\.(new|dup|del|make|name|bars|ratio|free)$/.test(h.id)), 'the PATHS panel\'s tools are not the strip\'s'); lints('the strip with a path\'s name'); });
+    const start = V.clone(M.song);
+    try { H.page('mod'); [0, 1].forEach(k => C.exec('lfo.shape', { k, value: 13 })); H.frames(2);
+      assert(H.hit('md.l0.cube.c0') || H.hit('md.l0.cube.xy'), 'the CUBE LFOs\' cubes'); assert(H.hit('md.k.view') && !K.hits.some(h => /^md\.l\d\.cube\.(view|wander|rec)$/.test(h.id)), 'one strip on MOD, none a cube');
+      lints('MOD, two CUBE LFOs');
+    } finally { V.setSong(start); H.frames(1); }
+  };
+
+  T['cube kit: every path through a cube has its own moving point in its colour; a path no engine walks is walked by the song\'s time (K.cube.songAt)'] = async () => {
+    setup(); const rings = []; const r0 = G.ring;
+    make = () => desc({ paths: [{ places: [{ x: 0, y: 0, z: 0 }, { x: 127, y: 0, z: 0, time: 400 }], col: 't2l', live: [60, 0, 0] }, { places: [{ x: 0, y: 127, z: 0 }, { x: 127, y: 127, z: 0, time: 400 }], col: 't6l', live: [30, 127, 0] }] });
+    await withCube(async () => { U.cubeView = { kt: { v: 'wire' } };
+      G.ring = (x, y, r, c, w) => { rings.push(c); return r0(x, y, r, c, w); }; try { H.frames(1); } finally { G.ring = r0; }
+      assert(rings.includes('t2l') && rings.includes('t6l'), 'each path\'s point in its colour: ' + rings); lints('two paths, each moving'); });
+    const path = { places: [{ x: 0, y: 0, z: 0, time: 1000 }, { x: 127, y: 64, z: 0, time: 1000 }, { x: 0, y: 127, z: 0, time: 1000 }], loop: 0 };
+    const a = K.cube.songAt('t1', path, { ms: 500 }); assert(Math.abs(a[0] - 63.5) < 1 && Math.abs(a[1] - 32) < 1, 'halfway along the first leg: ' + a);
+    const b = K.cube.songAt('t1', path, { ms: 1500 }); assert(Math.abs(b[0] - 63.5) < 1 && Math.abs(b[1] - 95.5) < 1, 'stepped on from there: ' + b);
+    const c = K.cube.songAt('t1', path, { ms: 250 }); assert(Math.abs(c[0] - 31.75) < 1, 'a seek back walks it again: ' + c);
+    const d = K.cube.songAt('t1', path, { ms: 3500 }); assert(Math.abs(d[0] - 63.5) < 1 && Math.abs(d[1] - 32) < 1, 'round from its loop: ' + d);
+    const was = M.transport; try { M.transport = Object.assign({}, was || {}, { playing: false }); assert.strictEqual(K.cube.songAt('t2', path), null, 'stopped: nowhere');
+      M.transport = Object.assign({}, was || {}, { playing: true, posSteps: 4, bpm: 120 }); const e = K.cube.songAt('t2', path); assert(Math.abs(e[0] - 63.5) < 1, 'playing, a beat in (500 ms at 120): ' + e);
+    } finally { M.transport = was; }
+  };
+
+  T['cube kit: a turn let go coasts gently: eased out within about 400 ms, its speed capped however fast the drag'] = async () => {
+    setup(); const was = K.still; K.still = false;
+    try { await withCube(async () => { U.cubeView = { kt: { v: 'wire' } }; H.frames(1);
+      const wr = H.hit('kt.wire'), yaw = () => U.cubeView.kt.yaw;
+      H.frames(1); H.down(wr.x + 6, wr.y + 6); for (let i = 1; i <= 4; ++i) H.move(wr.x + 6 + 90 * i, wr.y + 6); H.up(wr.x + 366, wr.y + 6);
+      const y0 = yaw(); assert(K.cube.state('kt').coast, 'coasting'); let f = 0; while (K.cube.state('kt').coast && f < 40) { H.frames(1); ++f; }
+      assert(f * 40 <= 440, 'stopped within about 400 ms: ' + f * 40 + ' ms'); const da = Math.abs(Math.atan2(Math.sin(yaw() - y0), Math.cos(yaw() - y0)));
+      assert(da > 0.02 && da < 0.42, 'a short, gentle coast however fast the drag: ' + da.toFixed(3) + ' rad'); }); } finally { K.still = was; }
+  };
   return T;
 };

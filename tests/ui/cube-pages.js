@@ -16,18 +16,19 @@ module.exports = (H, assert) => {
     Object.assign(op0(), { type: 'TABLE', table: 'BASICS', pos: 0, posY: 0, posZ: 0, drive: 0, rule: 0, wrapX: 0 }); delete V.patch().paths; Doc.sync(); Doc.seal(); U.cubeView = {}; U.cubeSel = {}; U.cubeWide = -1; return t; };
   const steps = () => Doc.history.length;
 
-  T['cube pages: SOUND, a cube expanded over the page: every view, its set, a new PATH, MIX or STEP, WRAP, the PATHS; one undo each'] = async () => {
+  T['cube pages: SOUND, a cube expanded over the page: every view, its set, its PATH, MIX or STEP, WRAP, the PATHS (NEW, DEL: the one set of path tools); one undo each'] = async () => {
     const start = V.clone(M.song);
     try {
       setup(); H.page('sound'); H.frames(1); C.exec('cube.wide', { k: 0 }); H.frames(2);
-      for (const id of ['op0.narrow', 'op0.view.wire', 'op0.view.frames', 'op0.drive', 'op0.newpath', 'op0.rule0', 'op0.rule1', 'op0.wrapX', 'op0.originX', 'op0.flevel']) assert(H.hit(id), 'the focused cube has ' + id);
-      assert(!H.hit('op0.fpos') && !H.hit('op0.cube.expand') && !H.hit('op0.paths.new'), 'where it stands is the point (no bars), one NARROW, no PATHS panel over nothing');
+      for (const id of ['op0.narrow', 'op0.view.wire', 'op0.view.frames', 'op0.drive', 'op0.paths.new', 'op0.rule0', 'op0.rule1', 'op0.wrapX', 'op0.originX', 'op0.flevel']) assert(H.hit(id), 'the focused cube has ' + id);
+      assert(!H.hit('op0.fpos') && !H.hit('op0.cube.expand') && !H.hit('op0.newpath'), 'where it stands is the point (no bars), one NARROW, NEW the PATHS panel\'s alone (docs/HIG.md 7)');
       assert(!H.hit('op1.cube.view') && !H.hit('op1.face0'), 'over the page: the other cards are not drawn');
       lints('SOUND, a cube expanded');
-      let h = steps(); H.clickId('op0.newpath'); assert(V.patch().paths && V.patch().paths.length === 1 && op0().drive === 1, 'NEW: a path, the operator on it'); assert.strictEqual(steps(), h + 1, 'one undo step');
-      assert.deepStrictEqual([op0().pos | 0, op0().posY | 0], [V.patch().paths[0].places[0].x, V.patch().paths[0].places[0].y], 'it starts where the point stands');
-      H.frames(1); assert(H.hit('op0.cube.wander') && H.hit('op0.rmpath') && !H.hit('op0.wander'), 'with a path: REMOVE; WANDER on the cube\'s strip alone');
-      assert(H.hit('op0.paths.new') && H.hit('op0.paths.p0'), 'the song\'s PATHS under the left column, the new one a chip'); lints('SOUND, a cube expanded with its PATHS');
+      delete M.song.paths; Doc.sync(); Doc.seal(); H.frames(1);
+      let h = steps(); H.clickId('op0.paths.new'); assert.strictEqual((M.song.paths || []).length, 1, 'NEW: a path in the library'); assert.strictEqual(steps(), h + 1, 'one undo step');
+      C.exec('paths.lay', { i: 0, k: 0 }); assert(V.patch().paths && V.patch().paths.length === 1 && op0().drive === 1, 'laid on the operator: it walks it');
+      H.frames(1); assert(H.hit('op0.cube.wander') && !H.hit('op0.rmpath') && !H.hit('op0.wander'), 'with a path: no REMOVE of its own (DEL is the PATHS panel\'s); WANDER on the cube\'s strip alone');
+      assert(H.hit('op0.paths.new') && H.hit('op0.paths.p0') && H.hit('op0.paths.del'), 'the song\'s PATHS under the left column, the new one a chip, its tools'); lints('SOUND, a cube expanded with its PATHS');
       h = steps(); H.clickId('op0.rule1'); assert.strictEqual(op0().rule, 1, 'STEP'); H.clickId('op0.wrapX'); assert(op0().wrapX, 'WRAP X'); assert.strictEqual(steps(), h + 2, 'one undo each');
       H.frames(1); C.exec('cube.view', { id: 'op0.cube', v: 'torus' }); H.frames(1); assert(H.hit('op0.view.torus'), 'wrapped: TORUS among the views'); lints('SOUND, the focused cube wrapped, as a TORUS');
       H.clickId('op0.narrow'); assert.strictEqual(V.cubeWideOp(V.patch()), -1, 'NARROW: back to the cards');
