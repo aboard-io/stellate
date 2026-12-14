@@ -21,7 +21,8 @@ function draw(r) {
   G.fill(c.x, c.y - 6, c.w, c.h + 6, 'desk');
   const intro = 'A studio is a small room: a few instruments chosen for you, a surface to play them and a lesson. Switch the lesson off to just play.';
   G.wrap(intro, c.w - 28, 'ui').slice(0, 2).forEach((l, i) => G.text(c.x + 14, c.y + 8 + i * 13, l, 'g12', 'ui'));
-  const tiles = A.roomTiles(), cols = 4, gap = 12, tw = Math.floor((c.w - 28 - gap * (cols - 1)) / cols), rows = Math.max(1, Math.ceil(tiles.length / cols));
+  const tiles = A.roomTiles(), cols = tiles.length > 16 ? 5 : 4, gap = 12, // (more than four rows of four: five across)
+   tw = Math.floor((c.w - 28 - gap * (cols - 1)) / cols), rows = Math.max(1, Math.ceil(tiles.length / cols));
   const th = Math.max(96, Math.min(168, Math.floor((c.h - 40 - gap * (rows - 1)) / rows))); // (your own studios make a third row: the tiles shrink to fit)
   tiles.forEach((t, i) => {
     const x = c.x + 14 + (i % cols) * (tw + gap), y = c.y + 34 + Math.floor(i / cols) * (th + gap);
