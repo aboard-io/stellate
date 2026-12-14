@@ -239,6 +239,69 @@ def mixstep(goal, t, control, to, ask, check, recap)
   return {goal: goal, show: [slowly(to), listen(2500)], ask: ask, check: check, recap: recap, track: t, control: control}
 end
 
+# ---- the DJ decks: two records, A playing and B coming in (the "dj" surface)
+# how a step finds the decks. Deck 0 is A, deck 1 is B
+def spin(k)
+  return {do: "deck", deck: k, playing: true}
+end
+# stopped, at the record's first beat
+def cued(k)
+  return {do: "deck", deck: k, playing: false, at: 0}
+end
+# the record's speed, in per cent (the pitch fader: -8 to 8)
+def pitched(k, pct)
+  return {do: "deck", deck: k, pitch: pct}
+end
+# the record's tempo set to the other deck's
+def tempomatched(k)
+  return {do: "deck", deck: k, match: true}
+end
+# the record put BEATS from the other deck's beat (0 on it; -0.25 a quarter of a beat behind)
+def offbeat(k, beats)
+  return {do: "deck", deck: k, with: beats}
+end
+# the record's LOW, in dB (0 full; -26 gone)
+def lowcut(k, db)
+  return {do: "deck", deck: k, eq: {low: db}}
+end
+# the crossfader: 0 all A, 100 all B
+def crossfader(x)
+  return {do: "xf", value: x}
+end
+# SHOW: the room does it once. WHAT: "play", "drop", "nudge", "tempo", "match", "bass", "cross", "mix"
+def djshow(what)
+  return {do: "djshow", what: what}
+end
+# done when deck K is playing
+def spinning(k)
+  return ["playing", k]
+end
+# done when B came in on the one: its bar within TOL beats of A's
+def ontheone(tol)
+  return ["one", tol]
+end
+# done when the two beats are within TOL of a beat of each other
+def locked(tol)
+  return ["beat", tol]
+end
+# done when the two tempos are within TOL BPM
+def sametempo(tol)
+  return ["tempo", tol]
+end
+# done when deck K's LOW is between LO and HI dB
+def lowat(k, lo, hi)
+  return ["low", k, lo, hi]
+end
+# done when the crossfader has gone from A to B, taking BEATS or more
+def crossed(beats)
+  return ["xf", beats]
+end
+# a DJ step: the CONTROLS it shows ("play0" "play1" "nudge1" "pitch1" "low0" "low1" "xf"), how the decks stand
+# (SET), what the room shows, and what done is (every one of CHECKS)
+def djstep(goal, controls, set, show, ask, checks, recap)
+  return {goal: goal, show: [djshow(show)], ask: ask, check: {dj: checks}, recap: recap, controls: controls, set: set}
+end
+
 # ---- chords: four places, a chord each, from numerals (the "chords" surface)
 
 # SHOW: these four chords put in and played

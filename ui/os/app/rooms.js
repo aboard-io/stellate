@@ -246,7 +246,7 @@ A.roomTap = (n, s) => {
 };
 
 // ---- the studios, as tiles: rooms first, then the loop studios and the editor studios
-/** @typedef {{ id: string, kind: 'room' | 'loop' | 'editor', title: string, about: string, icon: string, tag: string }} RoomTile */
+/** @typedef {{ id: string, kind: 'room' | 'loop' | 'editor' | 'page', page?: string, title: string, about: string, icon: string, tag: string }} RoomTile */
 /** @returns {RoomTile[]} */
 A.roomTiles = () => {
   const meta = (/** @type {string} */ id) => A.splMetadata['studios/' + id] || {};
@@ -258,6 +258,7 @@ A.roomTiles = () => {
   }
   for (const id of A.splStudios || []) { const m = meta(id); out.push({ id, kind: 'loop', title: String(m.title || id).toUpperCase(), about: String(m.about || ''), icon: String(m.icon || 'studioAcid'), tag: 'LOOPS' }); }
   for (const c of A.editorStudios || []) out.push({ id: c.id, kind: 'editor', title: String(c.title).toUpperCase(), about: String(c.about || ''), icon: String(c.icon), tag: 'TOOLS' });
+  for (const c of A.pageStudios || []) out.push({ id: c.id, kind: 'page', page: c.page, title: c.title, about: c.about, icon: c.icon, tag: 'TOOLS' }); // (a page of its own: the DJ decks)
   return out;
 };
 A.room = () => spec && U.room.id ? spec : null;
@@ -475,7 +476,7 @@ async function goStep(k) {
   }
   save();
 }
-function beginDo() { Object.assign(U.room, { phase: 'do', ran: [], t0: Date.now(), touches: 0, undos: 0, keys: 0, said: '', hDo: Doc.history.length, found: 0 }); base = stepsOf(); if (spec && spec.surface === 'counterpoint') { C.exec('course.show', { which: 'task' }); U.course.open = 0; } }
+function beginDo() { Object.assign(U.room, { phase: 'do', ran: [], t0: Date.now(), touches: 0, undos: 0, keys: 0, said: '', hDo: Doc.history.length, found: 0 }); { const kind = spec && A.roomKinds[spec.surface]; if (kind && kind.begin) kind.begin(); } base = stepsOf(); if (spec && spec.surface === 'counterpoint') { C.exec('course.show', { which: 'task' }); U.course.open = 0; } }
 
 // ---- opening and leaving
 /** @param {string} id */
@@ -484,6 +485,7 @@ async function open(id, fresh = false) {
   const tile = A.roomTiles().find(t => t.id === id); if (!tile) return;
   if (tile.kind === 'loop') { const src = await L.fetchText('spl/studios/' + id + '.spl'); if (src && Host.openStudio) { const s = await A.readStudio(src); Host.openStudio(s.title, src); } return; }
   if (tile.kind === 'editor') { A.openEditorStudio?.(id); return; }
+  if (tile.kind === 'page') { C.exec('go.' + tile.page); return; }
   const src = await roomSource(id); if (!src) { Host.say('NO STUDIO ' + id.toUpperCase()); return; }
   const genre = (genreOf(pickedGenre()) || { name: '' }).name;
   let room = await A.readRoom(src, genre);
@@ -534,6 +536,7 @@ function leave(keep = false) {
   const kept1 = keepTake(), prev = U.room.prev, surface = spec && spec.surface;
   if (kept1 && !keep) Host.say('YOUR TAKE IS KEPT: ' + U.room.title + ' OPENS ON IT NEXT TIME');
   if (surface === 'counterpoint' && A.course && A.course()) C.exec('course.stop');
+  { const kind = surface && A.roomKinds[surface]; if (kind && kind.close) kind.close(); }
   spec = null; Object.assign(U.room, { id: '', title: '', genre: '', prev: null, phase: 'goal', busy: 0 });
   if (!keep && prev) A.setSong(prev);
 }

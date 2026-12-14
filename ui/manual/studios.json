@@ -46,6 +46,67 @@
         "audio.join",
         "audio.angle"
       ]
+    },
+    {
+      "name": "THE ROOMS",
+      "where": "STUDIOS, the tiles marked LESSON",
+      "cmds": [
+        "room.open",
+        "room.leave",
+        "room.edit",
+        "room.fresh",
+        "room.hear",
+        "room.counts",
+        "room.copy",
+        "room.lesson",
+        "room.show",
+        "room.try",
+        "room.next",
+        "room.back",
+        "room.step",
+        "room.play",
+        "room.genre",
+        "room.example",
+        "room.another",
+        "room.check",
+        "go.studios"
+      ],
+      "text": "A room is a small studio with a lesson: a few instruments, one surface and a list of steps. Each step shows one thing. SHOW ME does it once while you watch, START makes it your turn, and the step closes when what it asked is so. NEXT and BACK move between steps. LESSON hides the lesson and leaves the room to play in. LEAVE puts your song back, and what you made in the room is kept."
+    },
+    {
+      "name": "ONE THING AT A TIME",
+      "where": "STUDIOS, in EAR TRAINING, MIX, CHORDS and FORM",
+      "cmds": [
+        "room.ear.play",
+        "room.ear.pick",
+        "room.mix.set",
+        "room.mix.start",
+        "room.chord",
+        "room.chord.clear",
+        "room.chords.play",
+        "room.block",
+        "room.block.take",
+        "room.form.play"
+      ],
+      "text": "Some rooms draw one big control and dim the rest. EAR TRAINING plays a sound and asks which it was. MIX gives you one fader, pan or reverb send while the band plays. CHORDS puts a numeral in the next of four places and plays them. FORM adds a section to the end of your song and plays it in your order. A tap on a chord or a block you placed takes it out again."
+    },
+    {
+      "name": "THE DJ DECKS",
+      "where": "STUDIOS, the DJ DECKS tile, and the DJ lesson",
+      "cmds": [
+        "go.dj",
+        "dj.load",
+        "dj.play",
+        "dj.cue",
+        "dj.seek",
+        "dj.pitch",
+        "dj.nudge",
+        "dj.sync",
+        "dj.eq",
+        "dj.fader",
+        "dj.xfade"
+      ],
+      "text": "Two decks and a mixer. LOAD puts a song on a deck: any dance genre, or the song you are writing. PLAY starts it. CUE marks a place, or goes back to it. PITCH is the speed of the record, 8 percent either way, and SYNC sets it to the other deck. BACK and AHEAD nudge the beat. HI, MID and LOW go all the way down to gone. The CROSSFADER runs from deck A to deck B."
     }
   ],
   "howto": [
@@ -81,6 +142,25 @@
         "On DESIGN, click THE STUDIOS and pick a piece, such as TAPE STUDY.",
         "Read the script: each line is a command.",
         "Click RUN. A new song is built. Play it."
+      ]
+    },
+    {
+      "title": "Mix from one record to the next",
+      "steps": [
+        "On STUDIOS, click the DJ DECKS tile.",
+        "LOAD a song on deck A and another on deck B, then PLAY deck A.",
+        "Click SYNC on deck B, and PLAY it as a bright line on A reaches the middle.",
+        "Nudge B BACK or AHEAD until the beat lines of the two decks meet.",
+        "Take the LOW of A down, bring the LOW of B up, and slide the CROSSFADER to B."
+      ]
+    },
+    {
+      "title": "Learn to beatmatch",
+      "steps": [
+        "On STUDIOS, click the DJ tile.",
+        "Read the step, then click SHOW ME to watch it done once.",
+        "Do it yourself: the line under the beats says what is still off.",
+        "Click NEXT. There are eight steps, the last a whole mix."
       ]
     }
   ]

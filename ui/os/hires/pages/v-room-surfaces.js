@@ -20,13 +20,13 @@ function top(spec, x, y, w) {
 
 /** the buttons for now, bottom right: SHOW ME and START; the step's own while it is your turn; NEXT after
  * @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h @param {string} start
- * @param {{ id: string, cmd: string, label: string, icon?: string }[]} mine */
+ * @param {{ id: string, cmd: string, label: string, icon?: string, args?: any }[]} mine */
 function buttons(spec, x, y, w, h, start, mine) {
   const steps = /** @type {any[]} */ (spec.lesson), k = U.room.step, phase = U.room.phase, bw = 180, bh = 48, by = y + h - bh - 16;
   let bx = x + w - 20 - bw;
   const put = (/** @type {string} */ id, /** @type {any} */ o) => { K.button(id, bx, by, bw, bh, Object.assign({ font: 'ui' }, o)); bx -= bw + 12; };
   if (phase === 'goal') { put('room.showBtn', { cmd: 'room.show', label: 'SHOW ME', primary: true }); put('room.s.start', { cmd: start, label: 'START', icon: 'play' }); }
-  else if (phase === 'do') mine.forEach((b, i) => put(b.id, { cmd: b.cmd, label: b.label, icon: b.icon, primary: i === 0 }));
+  else if (phase === 'do') mine.forEach((b, i) => put(b.id, { cmd: b.cmd, args: b.args, label: b.label, icon: b.icon, primary: i === 0 }));
   else if (phase === 'recap') { // (and the step's own PLAY: hear what you made)
     put('room.nextBtn', { cmd: 'room.next', primary: true, label: k >= steps.length - 1 ? 'FINISH' : 'NEXT' }); put('room.redo', { cmd: 'room.step', args: { k }, label: 'AGAIN' });
     if (mine[0]) put(mine[0].id, { cmd: mine[0].cmd, label: mine[0].label, icon: mine[0].icon });
@@ -126,4 +126,5 @@ function form(spec, x, y, w, h) {
 }
 
 V.roomViews = { mix, chords, form };
+V.roomTop = top; V.roomButtons = buttons; // (for a room drawn elsewhere: the DJ training, v-dj.js)
 })();

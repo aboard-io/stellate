@@ -245,6 +245,56 @@ module.exports = (H, assert) => {
     C.exec('room.chord.clear', { i: 3 }); C.exec('room.chord', { d: 4 }); assert.strictEqual(U.room.phase, 'recap', 'ending on V');
     assert.strictEqual(A.roomChords().names.length, 7);
   });
+  T['rooms: DJ teaches two decks one control at a time: play, the drop on the one, the nudge, the tempo, the bass swap and a slow crossfade'] = () => inRoom('dj', async () => {
+    let t = 100; A.dj.useClock(() => t); // (the decks on a clock of the test's own)
+    try {
+      for (let i = 0; i < 400 && !A.dj.ready(); ++i) await H.tick(1);
+      assert(A.dj.ready(), 'both records loaded'); H.frames(1);
+      assert(H.hit('room.showBtn') && V.spot, 'SHOW ME, the rest dimmed');
+      /** @param {number} k */
+      const go = k => { C.exec('room.step', { k }); A.roomDj(); C.exec('room.try'); H.frames(1); };
+      const done = () => { A.roomTick(); return U.room.phase === 'recap'; };
+      go(0); assert(!A.dj.deck(0).playing && H.hit('room.s.play0') && !H.hit('room.s.play1'), 'only deck A\'s PLAY');
+      C.exec('dj.play', { deck: 0 }); assert(done(), 'the record started');
+      // the drop: mid-bar is not on the one (and says so); back to the start, then with A's bar
+      go(1); assert.strictEqual(A.dj.deck(1).tempo.toFixed(2), A.dj.deck(0).tempo.toFixed(2), 'B set to A\'s tempo for this step');
+      const bar = 240 / A.dj.deck(0).tempo, toBar = () => bar - (A.dj.deck(0).pos % bar);
+      t += toBar() + bar / 2; C.exec('dj.play', { deck: 1 }); assert(!done(), 'mid-bar: not yet'); assert(/BACK TO THE START/.test(A.roomDj().hint), A.roomDj().hint);
+      C.exec('dj.cue', { deck: 1 }); assert(!A.dj.deck(1).playing && A.dj.deck(1).pos === 0, 'back to its first beat');
+      t += toBar() + 0.02; C.exec('dj.play', { deck: 1 }); assert(done(), 'on the one');
+      // the nudge: B a little late, pushed ahead until the beats meet
+      go(2); assert(A.dj.apart().beat < -0.2 && /NUDGE IT AHEAD/.test(A.roomDj().hint), 'B behind: ' + A.roomDj().hint);
+      C.exec('dj.nudge', { deck: 1, dir: 1 }); assert(!done(), 'one push is not enough');
+      for (let i = 0; i < 4; ++i) C.exec('dj.nudge', { deck: 1, dir: 1 });
+      assert(done(), 'the beats together: ' + A.dj.apart().beat);
+      // the tempo: B the faster record, until the two read the same
+      go(3); assert(A.dj.apart().tempo > 1 && /PITCH DOWN/.test(A.roomDj().hint), A.roomDj().hint);
+      C.exec('dj.pitch', { deck: 1, value: -1 }); assert(!done(), 'still faster');
+      C.exec('dj.pitch', { deck: 1, value: -1.6 }); assert(done(), 'the same tempo: ' + A.dj.apart().tempo);
+      // the bass: A's out, B's in
+      go(5); assert.strictEqual(A.dj.deck(1).eq.low, A.dj.EQ_MIN, 'B starts with no bass');
+      C.exec('dj.eq', { deck: 0, band: 'low', value: A.dj.EQ_MIN }); assert(!done() && /B'S LOW/.test(A.roomDj().hint), 'then B\'s');
+      C.exec('dj.eq', { deck: 1, band: 'low', value: 0 }); assert(done(), 'swapped');
+      // the crossfade: at once is too fast; over ten beats it is a mix
+      go(6); C.exec('dj.xfade', { value: 100 }); assert(!done() && /TOO FAST/.test(A.roomDj().hint), A.roomDj().hint);
+      C.exec('dj.xfade', { value: 0 }); C.exec('dj.xfade', { value: 20 }); t += 600 / A.dj.deck(0).tempo; C.exec('dj.xfade', { value: 100 });
+      assert(done(), 'crossed in ' + A.dj.xfBeats() + ' beats');
+      C.exec('room.leave'); assert(!A.dj.deck(0).playing && !A.dj.deck(1).playing, 'the decks stop when you leave');
+    } finally { A.dj.useClock(null); A.dj.stopAll(); }
+  });
+  T['rooms: DJ DECKS is a studio tile that opens the DJ page: two decks, a mixer, and the decks stop when you go elsewhere'] = async () => {
+    try {
+      assert(A.roomTiles().some(x => x.id === 'dj-decks' && x.tag === 'TOOLS'), 'the tile');
+      await C.exec('room.open', { name: 'dj-decks' }); assert.strictEqual(U.page, 'dj'); H.frames(1);
+      assert(H.hit('dj.load0') && H.hit('dj.xf') && H.hit('dj.pitch1'), 'decks and mixer drawn');
+      assert(!C.when('dj.play', { deck: 0 }) || A.dj.deck(0).state === 'READY', 'an empty deck cannot play');
+      await A.dj.load(0, 'HOUSE'); await A.dj.load(1, 'TECHNO'); H.frames(1);
+      C.exec('dj.play', { deck: 0 }); assert(A.dj.deck(0).playing);
+      C.exec('dj.sync', { deck: 1 }); assert(Math.abs(A.dj.apart().tempo) < 0.01, 'SYNC: one tempo');
+      C.exec('dj.eq', { deck: 0, band: 'low', value: -99 }); assert.strictEqual(A.dj.deck(0).eq.low, A.dj.EQ_MIN, 'an EQ stops at gone');
+      C.exec('go.mix'); assert(!A.dj.deck(0).playing, 'silent on another page');
+    } finally { A.dj.stopAll(); A.dj.set(0, { pitch: 0, eq: { low: 0 } }); A.dj.set(1, { pitch: 0 }); C.exec('go.arrange'); H.frames(1); }
+  };
   T['rooms: FORM builds a song from the band\'s sections, a step at a time, naming the rule still missing; PLAY plays it in your order'] = () => inRoom('form', async () => {
     assert.deepStrictEqual(A.roomBlocks().blocks, ['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'SOLO', 'OUTRO'], 'the band\'s sections');
     const put = (/** @type {string[]} */ ks) => { for (const name of ks) C.exec('room.block', { name }); };

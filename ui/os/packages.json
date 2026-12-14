@@ -232,6 +232,8 @@
     "course.js",
     "studios.js",
     "rooms.js",
+    "room-surfaces.js",
+    "dj.js",
     "modular.js",
     "gm.js",
     "archive.js"
@@ -326,6 +328,8 @@
     "spl-editor.js",
     "pages/v-design.js",
     "pages/v-studios.js",
+    "pages/v-room-surfaces.js",
+    "pages/v-dj.js",
     "pages/v-design-genre.js",
     "vid.js",
     "channel.js",

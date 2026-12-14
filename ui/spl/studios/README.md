@@ -69,6 +69,28 @@ Three more surfaces, each one thing at a time, kept in their own files (logic `o
   `formstep(goal, ask, example, rules, recap)`, the rules `starts`, `opens`, `twice`, `before`, `ends`, `blocks`; the
   first one missing is named under the blocks. PLAY THE SONG plays the band's song in your order.
 
+### The DJ decks
+
+[DJ](dj.spl) (`dj`) is a lesson on two decks and a mixer (logic `os/app/dj.js`, drawing `os/hires/pages/v-dj.js`).
+The same decks are a page of their own, the **DJ DECKS** tile on Studios, where any two songs load.
+
+A deck holds one of the machine's songs: a genre's band, or the song you are writing. An engine of its own renders
+it to sound off line (as Render Karaoke does), and the browser plays it, so the two decks keep their own tempos beside
+the machine's transport. A deck goes round, so a record never runs out while you practise. Each has PLAY, CUE, SYNC,
+a nudge each way, a PITCH of ±8% (tempo and key move together, as on a turntable), HI, MID and LOW that go all the
+way to gone, and a fader; the crossfader runs between them. Along the top both decks scroll past on one time scale:
+when tempo and beat match, their beat lines stand one over the other.
+
+`room.records` names the two genres. A step is `djstep(goal, controls, set, show, ask, checks, recap)`.
+
+- CONTROLS are the only ones drawn: `"play0"`, `"play1"`, `"nudge1"`, `"pitch1"`, `"low0"`, `"low1"`, `"xf"`
+  (0 is deck A, the record playing; 1 is deck B, the one coming in).
+- SET is how the decks stand when the step starts: `spin(k)`, `cued(k)`, `pitched(k, pct)`, `tempomatched(k)`,
+  `offbeat(k, beats)`, `lowcut(k, db)`, `crossfader(x)`.
+- SHOW is what the room does once: `"play"`, `"drop"`, `"nudge"`, `"tempo"`, `"match"`, `"bass"`, `"cross"`, `"mix"`.
+- CHECKS must all hold: `spinning(k)`, `ontheone(tol)`, `locked(tol)`, `sametempo(tol)`, `lowat(k, lo, hi)`,
+  `crossed(beats)`. The first one that does not hold is said under the beats ("B IS BEHIND: NUDGE IT AHEAD").
+
 ## Wire a studio tool
 
 Open [Tape Loop](tool-tape-loop.spl) in Script. Find the three `Cx` nodes. Their values put the first three playback heads a quarter, a half and three quarters of the way around the tape. Try moving the first head to `0.125`. **Run** creates a separate patch in Music Effect Design. The original tool stays in the studio.

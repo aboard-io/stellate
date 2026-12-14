@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2089,
+ "count": 2115,
  "strings": [
   {
    "id": "004f15d109",
@@ -275,6 +275,13 @@
    "text": " WHEELS",
    "at": [
     "songs/euclid:156 say"
+   ]
+  },
+  {
+   "id": "0480497c88",
+   "text": "B is a little late: its lines trail A's. Nudge it AHEAD, a push at a time, until the lines meet.",
+   "at": [
+    "studios/dj:24 djstep(ask)"
    ]
   },
   {
@@ -1262,6 +1269,13 @@
    ]
   },
   {
+   "id": "14ebba6867",
+   "text": "B is the faster record, so it runs away from A. Slow it with the PITCH until the two tempos read the same.",
+   "at": [
+    "studios/dj:29 djstep(ask)"
+   ]
+  },
+  {
    "id": "14ec197d17",
    "text": "VELOCITY",
    "at": [
@@ -1686,6 +1700,13 @@
    ]
   },
   {
+   "id": "1b7698ad8c",
+   "text": "That was a mix: tempo, the one, the beat, the bass, the fade. Open DJ DECKS and try any two songs.",
+   "at": [
+    "studios/dj:51 djstep(recap)"
+   ]
+  },
+  {
    "id": "1b81f28b5a",
    "text": "Attack",
    "at": [
@@ -1880,6 +1901,13 @@
    "text": "Click the gold part of the ruler at bar 1. This sets the first entrance.",
    "at": [
     "tutorials/mirror:57 watch(text)"
+   ]
+  },
+  {
+   "id": "1ee4605f8c",
+   "text": "Slow enough and nobody hears the join. Now B is the record playing, and A is free for the next one.",
+   "at": [
+    "studios/dj:46 djstep(recap)"
    ]
   },
   {
@@ -2958,6 +2986,14 @@
    ]
   },
   {
+   "id": "31844e7607",
+   "text": "Two records and a mixer. Start one, drop the next on the one, match its tempo, nudge it in, swap the bass, cross over.",
+   "at": [
+    "studios/dj:3 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "31c3b5bb2f",
    "text": "Choose how many strong frequencies to keep. Raise Climb and listen for them to move upwards.",
    "at": [
@@ -3858,6 +3894,13 @@
    ]
   },
   {
+   "id": "3e1b440107",
+   "text": "Cross over",
+   "at": [
+    "studios/dj:42 djstep(goal)"
+   ]
+  },
+  {
    "id": "3e78f609db",
    "text": "A loudspeaker and a microphone in a bare room",
    "at": [
@@ -4327,6 +4370,13 @@
     "pictures/shutters:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "480e27d91c",
+   "text": "Deck A has a record on it. Press PLAY.",
+   "at": [
+    "studios/dj:14 djstep(ask)"
+   ]
   },
   {
    "id": "481e6a9d1f",
@@ -4867,6 +4917,13 @@
    ]
   },
   {
+   "id": "5109decf79",
+   "text": "Beatmatch",
+   "at": [
+    "studios/dj:32 djstep(goal)"
+   ]
+  },
+  {
    "id": "5113e16541",
    "text": "Patch BLOOM OUT into COMPLEX OSC TIMBRE. Each note now opens folded and bright, then softens.",
    "at": [
@@ -5249,6 +5306,13 @@
     "pictures/title-card:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5758cce8fd",
+   "text": "The lines moving past are its beats. A bright line starts each bar: one, two, three, four.",
+   "at": [
+    "studios/dj:16 djstep(recap)"
+   ]
   },
   {
    "id": "577d18c067",
@@ -7072,6 +7136,13 @@
    ]
   },
   {
+   "id": "7476f39f1a",
+   "text": "Swap the bass",
+   "at": [
+    "studios/dj:37 djstep(goal)"
+   ]
+  },
+  {
    "id": "74adc5789c",
    "text": "Mirror",
    "at": [
@@ -7284,6 +7355,13 @@
    "text": "Press PLAY. Count one, TWO, three, FOUR with the snare. Keep the beat running as you add the guitar.",
    "at": [
     "tutorials/rock:60 watch(text)"
+   ]
+  },
+  {
+   "id": "78239d40a3",
+   "text": "Tempo first, then the beat. Two records, one pulse: that is beatmatching.",
+   "at": [
+    "studios/dj:36 djstep(recap)"
    ]
   },
   {
@@ -7939,6 +8017,13 @@
    "max": 30
   },
   {
+   "id": "84510d971a",
+   "text": "Both records play, but only A has its bass. Take A's LOW all the way down, and bring B's up.",
+   "at": [
+    "studios/dj:39 djstep(ask)"
+   ]
+  },
+  {
    "id": "846b559f0c",
    "text": "Three bands lock into the station mark. Let the last colour land before the call letters appear.",
    "at": [
@@ -7958,6 +8043,13 @@
    "text": "Only notes above it move.",
    "at": [
     "panels/fold:7 caption(label)"
+   ]
+  },
+  {
+   "id": "847f4dd89a",
+   "text": "Record B waits at its first beat. Press PLAY just as one of A's bright lines reaches the middle.",
+   "at": [
+    "studios/dj:19 djstep(ask)"
    ]
   },
   {
@@ -8259,6 +8351,13 @@
    "text": "Hear both voices",
    "at": [
     "courses/counterpoint:103 @focus"
+   ]
+  },
+  {
+   "id": "8a1b9da502",
+   "text": "Nudge it in",
+   "at": [
+    "studios/dj:22 djstep(goal)"
    ]
   },
   {
@@ -9351,6 +9450,13 @@
    "max": 180
   },
   {
+   "id": "9a2fdc657e",
+   "text": "A nudge is a finger on the record: a moment faster or slower. Small pushes, then listen.",
+   "at": [
+    "studios/dj:26 djstep(recap)"
+   ]
+  },
+  {
    "id": "9a31125bdd",
    "text": "F turns the G chord into G7. Follow that F down to E at the start of the next bar.",
    "at": [
@@ -9627,6 +9733,15 @@
    "max": 180
   },
   {
+   "id": "9f46ca3ef6",
+   "text": "DJ",
+   "at": [
+    "studios/dj:1 @title",
+    "studios/dj:8 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9f473e1014",
    "text": "Try following the first voice all the way through as the others come in.",
    "at": [
@@ -9892,6 +10007,13 @@
    "text": "Hold one string note under all three beats. Listen for the keys moving above it.",
    "at": [
     "tutorials/minuet:76 watch(text)"
+   ]
+  },
+  {
+   "id": "a46fdfdadb",
+   "text": "Match the tempo",
+   "at": [
+    "studios/dj:27 djstep(goal)"
    ]
   },
   {
@@ -10623,6 +10745,13 @@
     "pictures/marquee:72 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "af6ec3e0e1",
+   "text": "Now both. First the tempo, with the PITCH. Then the beat, with a nudge.",
+   "at": [
+    "studios/dj:34 djstep(ask)"
+   ]
   },
   {
    "id": "af74f7c536",
@@ -11764,6 +11893,13 @@
    "max": 80
   },
   {
+   "id": "c2345a3410",
+   "text": "All of it, from A to B. Follow the line under the beats: it says what comes next.",
+   "at": [
+    "studios/dj:49 djstep(ask)"
+   ]
+  },
+  {
    "id": "c254972311",
    "text": "Surprise",
    "at": [
@@ -12369,6 +12505,13 @@
     "studios/east-coast:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "ccba18b086",
+   "text": "The whole mix",
+   "at": [
+    "studios/dj:47 djstep(goal)"
+   ]
   },
   {
    "id": "cccc92b105",
@@ -13448,6 +13591,13 @@
    ]
   },
   {
+   "id": "dc637954cf",
+   "text": "The room hears only A. Slide the crossfader to B, slowly: take eight beats or more.",
+   "at": [
+    "studios/dj:44 djstep(ask)"
+   ]
+  },
+  {
    "id": "dc6a31a287",
    "text": "The fifties",
    "at": [
@@ -14202,6 +14352,13 @@
    ]
   },
   {
+   "id": "e98c71b038",
+   "text": "Drop it on the one",
+   "at": [
+    "studios/dj:17 djstep(goal)"
+   ]
+  },
+  {
    "id": "e99b1dcee0",
    "text": "HOME AND AWAY",
    "at": [
@@ -14362,6 +14519,13 @@
    "text": "Fold the negative half upward. Compare the pitch with Half Sine.",
    "at": [
     "voices/abs-sine:1 header"
+   ]
+  },
+  {
+   "id": "eb97a2ef50",
+   "text": "No two records are the same speed. The pitch fader makes them one.",
+   "at": [
+    "studios/dj:31 djstep(recap)"
    ]
   },
   {
@@ -15400,6 +15564,13 @@
    ]
   },
   {
+   "id": "fc53e2c2ff",
+   "text": "On the one: both bars start together. Every mix begins here.",
+   "at": [
+    "studios/dj:21 djstep(recap)"
+   ]
+  },
+  {
    "id": "fcc4515673",
    "text": "Near",
    "at": [
@@ -15414,6 +15585,13 @@
     "effects/formant:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "fcd802a806",
+   "text": "Two basslines at once is mud. One record owns the bottom; the swap is the moment the floor feels.",
+   "at": [
+    "studios/dj:41 djstep(recap)"
+   ]
   },
   {
    "id": "fd1a41f547",
@@ -15506,6 +15684,13 @@
     "pictures/pendulum:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "fde7efdbf7",
+   "text": "Start the record",
+   "at": [
+    "studios/dj:12 djstep(goal)"
+   ]
   },
   {
    "id": "fdf2550a7f",

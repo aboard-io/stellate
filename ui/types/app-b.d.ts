@@ -708,12 +708,19 @@ interface ScriptPanel {
 }
 
 // STUDIOS as rooms (os/app/rooms.js) and MODULAR (os/app/modular.js)
-interface RoomTile { id: string; kind: 'room' | 'loop' | 'editor'; title: string; about: string; icon: string; tag: string }
+interface RoomTile { id: string; kind: 'room' | 'loop' | 'editor' | 'page'; page?: string; title: string; about: string; icon: string; tag: string }
+interface DjDeckView { state: string; name: string; genre: string; progress: number; playing: boolean; pos: number; secs: number; beat: number; bpm: number; tempo: number; pitch: number; cue: number; eq: { hi: number, mid: number, low: number }; vol: number; peaks: Float32Array; fine: Float32Array; fineRate: number }
 interface RoomKnob { name: string; node: string; param: string; value: number; min: number; max: number; def: number }
 interface S88AppApi {
   splRooms: string[]; splPaths: Record<string, string>;
   splModules: { lib: string; fn: string; title: string; args: number[]; about: string }[];
-  readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[]): Promise<any>; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomForm(): { name: string, lead: boolean, k: number, pats: number[] }[]; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void }>;
+  readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[]): Promise<any>; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomForm(): { name: string, lead: boolean, k: number, pats: number[] }[]; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, close?: () => void }>;
+  /** pages that are studios: a tile on STUDIOS that opens the page */
+  pageStudios: { id: string, page: string, title: string, about: string, icon: string }[];
+  /** the DJ decks (os/app/dj.js) */
+  dj: { deck(k: number): DjDeckView; xf(): number; apart(): { tempo: number, beat: number, bar: number, ms: number }; xfBeats(): number; set(k: number, o: any): void; setXf(x: number): void;
+    load(k: number, genre: string, seed?: number): Promise<void>; stopAll(): void; ready(): boolean; useClock(f: (() => number) | null): void; genres(): string[]; EQ_MIN: number; EQ_MAX: number };
+  roomDj(): { ready: boolean, progress: number[], controls: string[], ok: boolean, hint: string };
   roomMixControl(): { t: number, what: string, get: () => number, set: (v: number) => unknown, min: number, max: number, levels: number[], pans: number[], names: string[] } | null;
   roomChords(): { slots: number[], at: number, busy: boolean, nums: string[], names: string[] };
   roomBlocks(): { blocks: string[], order: string[], at: number, missing: string }; roomEar(): { right: number, wrong: number, c: number, picked: number, was: number, ok: boolean, busy: boolean, mine: boolean, need: number, choices: { label: string, alts?: number[][], together?: boolean, pad?: number }[] } | null; roomTiles(): RoomTile[]; room(): any; roomStep(): any;
