@@ -34,6 +34,24 @@ module.exports = (H, assert) => {
       C.exec('room.leave'); assert.strictEqual(U.room.id, ''); assert.strictEqual(M.song.name, name, 'the song put back');
     } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
   };
+  T['rooms: every rack room names only jacks and knobs its rack has, and turns knobs within their range'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      for (const id of A.splRooms) {
+        await C.exec('room.open', { name: id }); const spec = A.room(); if (!spec || spec.surface !== 'rack') { C.exec('room.leave'); continue; }
+        const R = A.rackOf(A.roomRack(), 'VOICE'), jacks = new Set(), knobs = new Map();
+        for (const m of R.modules) { for (const j of m.jacks) jacks.add(m.name + ' ' + j.name); for (const k of m.knobs) knobs.set(m.name + ' ' + k.name, k); }
+        const jack = (/** @type {string} */ x) => assert(jacks.has(x), id + ': no jack ' + x);
+        const knob = (/** @type {string} */ mod, /** @type {string} */ k, /** @type {number} */ v) => { const q = knobs.get(mod + ' ' + k); assert(q, id + ': no knob ' + mod + ' ' + k); if (v != null) assert(v >= q.min && v <= q.max, id + ': ' + mod + ' ' + k + ' ' + v + ' outside ' + q.min + '..' + q.max); };
+        const check = (/** @type {any} */ c) => { if (!c) return; (c.all || []).forEach(check); (c.cable || []).forEach(jack); if (c.free) jack(c.free); if (c.knob) knob(c.knob[0], c.knob[1], c.value); };
+        for (const x of spec.start || []) if (x.to) jack(x.to);
+        for (const b of spec.knobs || []) knob(b.module, b.knob);
+        spec.lesson.forEach((s, i) => { check(s.check); assert(!A.roomMet() || i > 0, id + ': the first step is not done before it starts');
+          for (const x of s.show || []) { if (x.from) jack(x.from); if (x.to) jack(x.to); if (x.knob) knob(String(x.module), x.knob, x.value); } });
+        C.exec('room.leave');
+      }
+    } finally { if (U.room.id) C.exec('room.leave'); A.setSong(JSON.stringify(start)); }
+  };
   T['rooms: MODULAR puts a rack on the operator LIVE, and ADD MODULE adds one from the libraries'] = async () => {
     const start = V.clone(M.song), design = { ...U.design };
     try {

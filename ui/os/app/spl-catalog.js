@@ -449,7 +449,8 @@ window.S88App.splFiles = {
     "tool-ring-modulator",
     "tool-tape-loop",
     "tool-wobbulator",
-    "tool-wow-and-flutter"
+    "tool-wow-and-flutter",
+    "west-coast"
   ],
   "voices": [
     "abs-sine",
@@ -464,7 +465,8 @@ window.S88App.splFiles = {
   "racks": [
     "east",
     "east-coast",
-    "west"
+    "west",
+    "west-coast"
   ],
   "pictures": [
     "80-cassette",
@@ -769,7 +771,7 @@ window.S88App.splFiles = {
     "96-pointed-star"
   ]
 };
-window.S88App.splRooms = ["east-coast","fux"];
+window.S88App.splRooms = ["east-coast","fux","west-coast"];
 window.S88App.splModules = [
   {
     "lib": "east",
@@ -1848,6 +1850,11 @@ window.S88App.splMetadata = {
     "title": "East bass",
     "about": "Two oscillators and noise through a swept four-pole filter: a classic bass."
   },
+  "racks/west-coast": {
+    "icon": "studioWest",
+    "title": "West Coast cabinet",
+    "about": "A complex oscillator, two function generators, uncertainty and a low pass gate."
+  },
   "racks/west": {
     "icon": "studioWest",
     "title": "West pluck",
@@ -1928,6 +1935,11 @@ window.S88App.splMetadata = {
     "title": "Wow and Flutter",
     "icon": "studioTape",
     "about": "A transport never quite steady, so the pitch wanders and shakes"
+  },
+  "studios/west-coast": {
+    "title": "West Coast",
+    "icon": "studioWest",
+    "about": "A cream cabinet modular. Make timbre by bending sines, then strike it through a low pass gate."
   },
   "transitions/auto": {
     "icon": "rx:AUTO REMIX",

@@ -1,0 +1,49 @@
+# @title West Coast
+# @icon studioWest
+# @about A cream cabinet modular. Make timbre by bending sines, then strike it through a low pass gate.
+use "room"
+
+let room = {
+  title: "WEST COAST",
+  surface: "rack",
+  setup: "racks/west-coast",
+  track: 2,
+  tempo: 84,
+  # Leave out the cables the lesson asks for: the oscillator runs, but nothing strikes the gate.
+  start: [uncable("GATE IN"), uncable("GATE CV"), uncable("COMPLEX OSC INDEX"), uncable("COMPLEX OSC TIMBRE")],
+  knobs: [bigknob("COMPLEX OSC", "MOD RATIO", "Ratio"), bigknob("COMPLEX OSC", "INDEX", "Index"),
+          bigknob("COMPLEX OSC", "TIMBRE", "Timbre"), bigknob("STRIKE", "FALL", "Strike fall"),
+          bigknob("GATE", "LAG", "Gate lag"), bigknob("BLOOM", "FALL", "Bloom fall")],
+  lesson: [
+    step("Strike the gate",
+      [cable("COMPLEX OSC FINAL", "GATE IN"), cable("STRIKE OUT", "GATE CV"), hold(57, 900)],
+      "Patch COMPLEX OSC FINAL into GATE IN, and STRIKE OUT into GATE CV. Play a key: it should ring like a struck bar.",
+      both(both(patched("COMPLEX OSC FINAL", "GATE IN"), patched("STRIKE OUT", "GATE CV")), played(1)),
+      "A low pass gate opens tone and level together and closes slowly. A short pulse in and the sound is plucked, not held."),
+    step("Bend one sine with another",
+      [turn("COMPLEX OSC", "INDEX", 1.5), hold(57, 1200)],
+      "Turn INDEX on the COMPLEX OSC up. Hold a key and listen for the sine growing metal and bells.",
+      turned("COMPLEX OSC", "INDEX", "above", 1),
+      "Frequency modulation: one oscillator pushing another's pitch faster than you can hear it wobble. The deeper, the brighter."),
+    step("Change the ratio",
+      [turn("COMPLEX OSC", "MOD RATIO", 3.5), hold(57, 1200)],
+      "Turn MOD RATIO away from 2. Whole numbers ring in tune; in between, it clangs like a gong.",
+      turned("COMPLEX OSC", "MOD RATIO", "above", 2.4),
+      "The ratio between the two sines decides which overtones appear. Whole numbers are harmonic; the rest are bells."),
+    step("Fold it",
+      [cable("BLOOM OUT", "COMPLEX OSC TIMBRE"), hold(57, 1400)],
+      "Patch BLOOM OUT into COMPLEX OSC TIMBRE. Each note now opens folded and bright, then softens.",
+      patched("BLOOM OUT", "COMPLEX OSC TIMBRE"),
+      "A wavefolder bends the wave back on itself when it gets too tall. A slow function into TIMBRE makes each note bloom."),
+    step("Let chance in",
+      [cable("UNCERTAINTY SMOOTH", "COMPLEX OSC INDEX"), hold(57, 700), hold(64, 700), hold(57, 700)],
+      "Patch UNCERTAINTY SMOOTH into COMPLEX OSC INDEX, then play the same key a few times.",
+      both(patched("UNCERTAINTY SMOOTH", "COMPLEX OSC INDEX"), played(3)),
+      "A slow random voltage keeps each note a little different, the way a real player never strikes twice the same."),
+    step("Ring longer",
+      [turn("STRIKE", "FALL", 900), hold(57, 1600)],
+      "Turn FALL on STRIKE up past 600 so each note rings out before the gate closes.",
+      turned("STRIKE", "FALL", "above", 600),
+      "The function's fall is how long the gate stays open. Short is a pluck, long is a bell. You have built the West Coast voice.")
+  ]
+}

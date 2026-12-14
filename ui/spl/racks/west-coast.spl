@@ -1,0 +1,33 @@
+# WEST COAST: the cream cabinet. No filter carves this one: a complex oscillator makes its timbre by one sine pushing
+# another (INDEX) and by folding (TIMBRE), and a low pass gate strikes it the way a mallet strikes a wooden bar. A
+# function generator fires with the key and opens the gate; a second, slower one lets the fold fall away. Uncertainty
+# nudges the index so no two notes are quite alike. The studio of the same name opens this with cables left out.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/west-coast.spl
+# @icon studioWest
+# @title West Coast cabinet
+# @about A complex oscillator, two function generators, uncertainty and a low pass gate.
+use "west"
+
+track.select t=2
+let r = rack("WEST COAST")
+style(r, "west")
+let pan = panel(r, ["TIMBRE"], [])
+design.control k=0 label="Timbre" group="Oscillator" unit="%" tip="Fold the wave further. Listen for the bright, hollow ring."
+let osc = complexosc(r, "COMPLEX OSC")
+let strike = function(r, "STRIKE", 2, 260)
+let bloom = function(r, "BLOOM", 30, 900)
+let dice = uncertainty(r, "UNCERTAINTY", 3)
+let lpg1 = gate(r, "GATE")
+
+patch(osc.out, lpg1.input)
+patch(strike.out, lpg1.cv)
+patch(bloom.out, osc.timbre)
+patch(pan.k1, osc.timbre)
+set(pan.k1.id, "hi", 2)
+patch(dice.smooth, osc.index)
+patch(lpg1.out, r.out)
+
+play(r, 500)
+pattern.len value=16
+note.add notes=[{s: 0, n: 57, l: 2, v: 110}, {s: 3, n: 64, l: 2, v: 96}, {s: 6, n: 69, l: 2, v: 100}, {s: 8, n: 60, l: 2, v: 110}, {s: 11, n: 67, l: 2, v: 96}, {s: 14, n: 72, l: 2, v: 104}]
+say "WEST COAST: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[2].name
