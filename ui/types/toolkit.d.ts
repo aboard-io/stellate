@@ -530,6 +530,8 @@ interface SliderOpts extends BarOpts {
   typed?: boolean;
 }
 interface ListOpts {
+  /** rows that are no control (a picture spanning several rows, HELP's): no region of their own */
+  bare?: (i: number) => boolean;
   n: number; rowH?: number; sel?: number; /** a page of text: no stripes, no hover */ plain?: boolean;
   draw: (i: number, x: number, y: number, w: number, h: number, hover: boolean, selected: boolean) => void;
   click?: (i: number) => void; dbl?: (i: number) => void; tip?: (i: number) => string;

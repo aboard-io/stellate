@@ -990,3 +990,49 @@ selected place), and in FRAMES a path's places drawn and dragged cell to cell. U
 
 Not done: LO-RES has no K.cube of its own pages (its vowel cube is bare); the rhythm cube's frames are small at 32
 steps; hearing a place before clicking it is still not built.
+
+## What is built for part two: cubes you can learn (2026-12-14)
+
+**The CUBES studio** (ui/spl/studios/cubes.spl, surface `cube` in ui/os/app/room-surfaces.js, drawn by
+v-room-surfaces.js, LO-RES in lo-studios.js). Seven lessons on the HOUSE band with the GLASS cube (spl/examples/cube-glass)
+on the keys, each lit in the view it uses (a dot on its view tab; the other views a click away, and a hint names the step's
+view when you leave it):
+
+| Step | Cube, view | Met when | SHOW ME |
+|---|---|---|---|
+| Move the point | the keys' operator, SLICES | the point moved 48 steps in all | glides X, Y, Z |
+| Draw a path | WIRE | a path of 3 places (`cube.path` and clicks, or `cube.wander`) | wanders |
+| Wrap an axis | FRAMES (TORUS once wrapped) | X, Y or Z wraps | WRAP X, a glide past the edge |
+| Step, not mix | FRAMES | the read rule is STEP | STEP |
+| Walk the chords | the harmony cube, FRAMES | 4 chords, each a P, L, R or fifth from the last | R, L, UP |
+| Sweep the density | the rhythm cube (hat), FRAMES | DENSITY moved 4 times | MORE x4 |
+| Drive it from the chip | the chip's cube registers on the keys' set | 3 ticks in CUBE, CUBE Y, CUBE Z | three ticks |
+
+A click in the cube in the last step adds a tick to the three registers (`A.roomChipEdit`, three `chip.set`s). The
+studio's checks are room.spl's `point_moved`, `path_drawn`, `axis_wrapped`, `read_stepped`, `chords_walked`,
+`density_swept`, `chip_ticked`; each SHOW ME is undone after. Tests: `rooms: CUBES ...` (2) and `lo-res: STUDIOS: CUBES`.
+
+**HELP: the CUBES chapter** (ui/manual/cubes.json, after CUBE): a cube, the point, a path, mix or step, wrap, the origin,
+the views, the harmony cube, the rhythm cube, the chip. An area may now carry `pic`: a moving picture drawn under its
+words (v-help.js `PICS`, a bare `K.cube` with a made-up wave cube, the 24 triads, or a 16-step rhythm cube; the point
+moves by itself, still under `K.still`). A picture is ten rows of the list, drawn only when all of it is in view (a list
+row is clipped, and a half-drawn cube put its regions off the page); `K.list` took `bare(i)` for rows with no region.
+
+**Tips**: every cube control's tip states its effect in under 80 characters (K.cube's corners, places, legs, flags, axes;
+the path, rhythm and chord commands; the STUDIOS tiles). The tooltip copy check went from 175 faults to 135, none of them
+a cube's.
+
+**Left over from before, fixed**: a place's time is clamped to 600000 ms everywhere (path.place, path.set, path.make,
+the ribbon's drag, cube-paths.spl's `cube_leg`), as the schema and the engine already allowed. In K.cube, the LOOP and
+REL flags move off a handle rather than cover it.
+
+Looked at in a browser at 1280x800 and 1024x640 with RIVER playing: SOUND (cards, expanded, with a path), CUBE and
+GALLERY, MOD, CHIP, CHORDS, NOTES' rhythm cube, VOICE's cube, HELP's CUBES chapter and the seven CUBES steps; the kit's
+lints (overlap, fit, bounds, text over controls) find nothing on any of them. There is one theme, so no dark pass.
+
+Not built, still: hearing a place before clicking it (a hover audition); LO-RES draws no `K.cube` (its CUBES card works by
+bars and buttons). Contradictions found: the test `table: the cube turns by dragging...` still drives the old single
+cube (`tb.cube`, view 2), which the CUBE view replaced; its `cube()` in v-table.js is no longer called. The rhythm panel
+in NOTES opens its own `K.panel` and captures controls drawn after it, so a page drawing beside it must draw first or
+stop the panel (`K.panels.push({stop:true})`). The SLICES view draws no waves, so a wave cube's first sight there is
+three empty squares and a point.

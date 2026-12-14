@@ -136,6 +136,12 @@ interface S88ScreenApi {
   cubeOfSet: { dims(name: string): number[]; read(name: string, d: number[], op?: Operator): (x: number, y: number, z: number) => CubeRead };
   /** an LFO's cube (a CUBE LFO): its set and where it stands; hands: the point dragged (MOD) */
   lfoCube(L: Lfo, k: number, hands?: boolean): CubeDesc;
+  /** an oscillator's cube (K.cube) of the selected track's sound, operator k; wide: EXPAND's */
+  opCube(op: Operator, k: number, x: number, y: number, w: number, h: number, wide?: boolean): void;
+  /** (v-chords.js) the harmony cube of progression p: the 24 triads, the sequence a path, HOME a mark, the moves as arrows */
+  harmonyCube(id: string, x: number, y: number, w: number, h: number, p: number): void;
+  /** (v-notes.js) the rhythm cube's panel for the selected track's row: the cube and the feel under it */
+  rhythmPanel(x: number, y: number, w: number, h: number): void;
   /** the pop-over open (U.pop) */
   pop: string | null;
   /** a pop-over (shared with TABLE), when it is the one open: body draws in it; returns its inside, or null */

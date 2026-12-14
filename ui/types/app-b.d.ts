@@ -733,6 +733,13 @@ interface S88AppApi {
   roomDj(): { ready: boolean, progress: number[], controls: string[], ok: boolean, hint: string };
   roomMixControl(): { t: number, what: string, get: () => number, set: (v: number) => unknown, min: number, max: number, levels: number[], pans: number[], names: string[] } | null;
   roomChords(): { slots: number[], at: number, busy: boolean, nums: string[], names: string[] };
+  /** the CUBES studio's step (os/app/room-surfaces.js): its cube (wave, harmony, rhythm, chip), the view it is about, the
+   * keys' cube oscillator, the chip's ticks, and how far each check has come */
+  roomCube(): { kind: string, view: string, id: string, op: Operator | null, chip: { ms: number[][], n: number, loop: number } | null, hits: number, moved: number, walk: number, swept: number } | null;
+  /** the region id of the cube the CUBES step shows */
+  roomCubeId(): string;
+  /** the chip's cube registers edited as a path through the keys' cube: a place a tick on all three */
+  roomChipEdit(): CubePathEdit;
   roomBlocks(): { blocks: string[], order: string[], at: number, missing: string }; roomEar(): { right: number, wrong: number, c: number, picked: number, was: number, ok: boolean, busy: boolean, mine: boolean, need: number, choices: { label: string, alts?: number[][], together?: boolean, pad?: number }[] } | null; roomTiles(): RoomTile[]; room(): any; roomStep(): any;
   roomRack(): MicroGraph | null; roomKnob(module: string, knob: string): RoomKnob | null; roomPattern(): Pattern | null;
   roomMet(): boolean; roomTick(): void; roomProgress(id: string): number; roomTakes(id: string): number; roomDropTakes(id: string): void; designHeard(): { peak: number, length: number, prog: string } | null; roomRun(src: string): Promise<string>; roomDropMine(id: string): void; splEdit(src: string, name: string): void; openEditorStudio(id: string): void;

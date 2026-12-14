@@ -124,13 +124,9 @@
     {
       "name": "THE CUBE",
       "where": "an OSC card, beside its envelope; EXPAND for the whole page",
-      "text": "Where the oscillator reads its set, in X, Y and Z. Drag the point; the arrow keys move it. The button at its top right turns the view. EXPAND opens it over the page: every view, the set, its PATH (NEW starts one at the point), MIX or STEP, WRAP and ORIGIN. WANDER makes a slow path; RETRACE one of where the point has been.",
+      "text": "Where the oscillator reads its set, in X, Y and Z. Drag the point; the arrow keys move it. The button at its top right turns the view. EXPAND opens it over the page: every view, the set, its PATH (NEW starts one at the point), MIX or STEP, WRAP and ORIGIN. The CUBES chapter says what a point, a path, wrap and the views are.",
       "cmds": [
-        "cube.view",
-        "cube.wide",
-        "cube.wander",
-        "cube.retrace",
-        "cube.path"
+        "cube.wide"
       ]
     },
     {

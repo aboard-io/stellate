@@ -133,8 +133,8 @@ end
 # (a leg as path.set takes it: a tempo division's number, else 0 and ms at the song's tempo)
 def cube_leg(t, where)
   if has(t, "ms")
-    if t.ms > 60000
-      fail where + ": a leg of " + t.ms + " ms; a minute at most"
+    if t.ms > 600000
+      fail where + ": a leg of " + t.ms + " ms; ten minutes at most"
     end
     return {time: round(t.ms), sync: 0}
   end
@@ -143,11 +143,11 @@ def cube_leg(t, where)
   let ms = t.bars * 4 * 60000 / song.bpm
   for nm in names as s
     if s > 0 and abs(divs[nm] - t.bars) < 0.000001
-      return {time: round(min(ms, 60000)), sync: s}
+      return {time: round(min(ms, 600000)), sync: s}
     end
   end
-  if ms > 60000
-    fail where + ": a leg of " + round(ms) + " ms at " + song.bpm + " BPM; a minute at most"
+  if ms > 600000
+    fail where + ": a leg of " + round(ms) + " ms at " + song.bpm + " BPM; ten minutes at most"
   end
   return {time: round(ms), sync: 0}
 end

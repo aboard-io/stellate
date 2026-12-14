@@ -12,7 +12,7 @@ const Host = window.S88Host;
 const M = window.S88, G = window.S88G, K = window.S88K, D = window.S88D, V = window.S88V, U = V.U, C = window.S88C, O = window.S88Ops, Doc = window.S88Doc;
 const { clamp, TOOLS, SHAPES, VIEWS, LOOPS, T, sets, curOp, isTableOp, dimsOf, isCube, axesOf, axisName, fIndex, fCoord, editable, corners, waveAt, basePos, stagePoint, fromXYZ, pathOf, isAuto, curSet, playsSet, morphOf, paint, build, pickInCube, trail: tableTrail } = window.S88App.tableParts; // (os/app/table.js)
 // (no tab: TABLE opens from a TABLE operator on SOUND, or a track's cube on ARRANGE; SOUND is its parent, back is Esc)
-V.add({ key: 'table', name: 'CUBE', icon: 'pTable', parent: 'sound', tip: 'Build wave cubes, see them every way at once, draw paths through them, and try ready ones', draw });
+V.add({ key: 'table', name: 'CUBE', icon: 'pTable', parent: 'sound', tip: 'Build wave cubes, see them every way at once and draw paths through them', draw });
  // the store's (ui/os/core/state.js): set, frame, view, tool, rotation, aiming
 
 

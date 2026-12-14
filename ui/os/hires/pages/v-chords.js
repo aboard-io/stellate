@@ -214,7 +214,7 @@ V.harmonyCube = (id, x, y, w, h, p) => {
   K.cube(id, x, y, w, h, { dims: H.LATTICE, wrap: [true, true, false], axes: ['MAJOR 3RDS', 'MINOR 3RDS', 'MAJOR, MINOR'], depthNames: ['MAJOR TRIADS', 'MINOR TRIADS'], col: 'amber', view: 'frames', views: ['frames', 'torus', 'wire'],
     title: M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR'),
     read: (px, py, pz) => ({ label: H.name(H.chordAt({ at: rel([px, py, pz]), beats: 4 }, s), s) }),
-    marks: [{ name: 'HOME', at: homeAt, drop: { cmd: 'song.modulate', tip: 'The key\'s home, ' + M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR') + ': drag it to another triad and the song moves there, every chord and note with it',
+    marks: [{ name: 'HOME', at: homeAt, drop: { cmd: 'song.modulate', tip: 'Home is ' + M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR') + '. Drag it to another triad to move the song\'s key',
       to: pt => { const a = H.pointPlace(pt), key = H.latticePc(a[0], a[1]), z = a[2], to = z === (minor ? 1 : 0) ? s.scale || 'MAJOR' : H.frameMove({ key, scale: s.scale || 'MAJOR' }, 'PARALLEL').scale; C.exec('song.modulate', { key, scale: to }); } } }],
     moves: here ? H.MOVES.map(mv => ({ label: WORDS[mv], to: abs(H.move(here, mv).at), cmd: 'chord.walk', args: { p, i: sel, move: mv } })) : [],
     paths: [{ places, loop: 0, col: 'amber' }], edit: 0, pathEdit: pe });

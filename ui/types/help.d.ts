@@ -1,7 +1,9 @@
 // HELP, the manual and its tutorials (ui/os/app/help.js, ui/os/hires/pages/v-help.js; the data in ui/manual)
 
 /** a part of a page, as the manual explains it: the commands that live there */
-interface HelpArea { name: string; where?: string; text: string; cmds: string[] }
+/** pic: a moving picture of a cube drawn under its words (v-help.js's PICS: frames, point, path, step, wrap, origin, ribbon,
+ * harmony, rhythm) */
+interface HelpArea { name: string; where?: string; text: string; cmds: string[]; pic?: string }
 /** one task, step by step */
 interface HelpHowto { key?: string; title: string; steps: string[] }
 /** a chapter: a page of the machine (or THE MACHINE, what is everywhere) */

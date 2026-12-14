@@ -15,7 +15,7 @@ const clamp = Host.clamp, rnd = (/** @type {() => number} */ r, /** @type {numbe
 const MACS = ['arp', 'pitch', 'vol', 'duty', 'noise', 'cube', 'cubeY', 'cubeZ']; // (cube, cubeY, cubeZ: the cube registers, docs/CUBE.md)
 const MNAME = ['ARP', 'PITCH', 'VOL', 'DUTY', 'NOISE', 'CUBE', 'CUBE Y', 'CUBE Z'];
 const MTIP = ['Semitones over the note a tick, or a fixed note: fast arps fake chords', 'Cents a tick: added up, or set',
-  'The level a tick, 0 to 15, 3 dB a step', 'The duty a tick: a pulse, a wave RAM wave or a buzzer shape', 'Tone or noise a tick: chip drums', 'The cube register: where the sound\'s cube oscillators stand on SHAPE, set a tick. Steps through waves, or noise and a wave',
+  'The level a tick, 0 to 15, 3 dB a step', 'The duty a tick: a pulse, a wave RAM wave or a buzzer shape', 'Tone or noise a tick: chip drums', 'Where the sound\'s cube oscillators stand on X, set a tick at a time',
   'The Y register: where the sound\'s cube oscillators stand on Y, set a tick', 'The Z register: where the sound\'s cube oscillators stand on Z, set a tick'];
 const MAXLEN = 64;
 // the bars' ranges on the screen, by macro and mode (the song's may be wider)

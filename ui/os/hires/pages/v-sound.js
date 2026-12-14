@@ -313,7 +313,7 @@ function cubeFocus(pt, k, x, y, w, h) {
   yy += 4; head('read', 'HOW IT IS READ');
   const rc = K.cols(lx, lw, ['1fr', '1fr'], 4);
   ['MIX', 'STEP'].forEach((lab, v) => K.button('op' + k + '.rule' + v, rc[v][0], yy, rc[v][1], 18, { cmd: 'op.value', args: { k, key: 'rule', value: v }, label: lab, icon: null, on: (op.rule | 0) === v, font: 'small',
-    tip: v ? 'STEP: the nearest frame alone, a step at a time' : 'MIX: the frames around the point blended' })); yy += K.ROW;
+    tip: v ? 'Play the nearest frame alone, a step at a time' : 'Blend the frames round the point' })); yy += K.ROW;
   const wc = K.cols(lx, lw, [44, '1fr', '1fr', '1fr'], 4), names = [0, 1, 2].map(a => G.fit(axisNameOf(op, a), wc[1][1] - 8, 'small'));
   K.label('op' + k + '.wrapl', wc[0][0], yy + 9, wc[0][1], 'WRAP', 'ink', 'small');
   ['wrapX', 'wrapY', 'wrapZ'].forEach((key, a) => { const on = !!(/** @type {any} */ (op))[key];
@@ -329,6 +329,7 @@ function cubeFocus(pt, k, x, y, w, h) {
   K.tabs('op' + k + '.views', cx, r.y, Math.min(cwid, views.length * 70), 14, views.map(v => ({ id: 'op' + k + '.view.' + v, cmd: 'cube.view', args: { id: cid, v }, label: v.toUpperCase(), icon: null, on: now === v })), { font: 'small', col });
   opCube(op, k, cx, r.y + 22, cwid, r.y + r.h - (r.y + 22), true);
 }
+V.opCube = opCube; // (the CUBES studio draws the keys' cube big)
 // a set's cube, for any page: its lattice and the wave at a place (an LFO's set, the gallery's)
 V.cubeOfSet = { dims: (/** @type {string} */ name) => cubeDims(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name }))), read: (/** @type {string} */ name, /** @type {number[]} */ d, /** @type {Operator | undefined} */ op) => cubeRead(/** @type {Operator} */ (/** @type {unknown} */ (Object.assign({}, op || {}, { table: name }))), d) };
 // an LFO's cube, as a glyph on its chip or a cube on MOD: its set, where it stands (SHAPE, and Y when the set has it)

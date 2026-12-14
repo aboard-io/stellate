@@ -12,11 +12,12 @@ const C = window.S88C, L = window.S88L;
 const A = window.S88App;
 const U = window.S88State.U;
 /** the chapters in order: THE MACHINE, then the pages as their tabs run */
-const CHAPTERS = ['machine', 'arrange', 'chords', 'notes', 'sound', 'table', 'driver', 'chip', 'mod', 'sample', 'audio', 'memory', 'mix', 'doomed', 'library', 'vid', 'paint', 'band', 'files', 'design', 'genre', 'studios'];
+const CHAPTERS = ['machine', 'arrange', 'chords', 'notes', 'sound', 'table', 'cubes', 'driver', 'chip', 'mod', 'sample', 'audio', 'memory', 'mix', 'doomed', 'library', 'vid', 'paint', 'band', 'files', 'design', 'genre', 'studios'];
 // a chapter about a part of a page (the others are a page's each): its page, the command that shows the part, its icon
 /** @type {Record<string, { page: string, cmd?: string, args?: CommandArgs, icon: string, at: () => boolean }>} */
 const PARTS = { genre: { page: 'design', cmd: 'design.tool', args: { value: 0 }, icon: 'pBand', at: () => U.design.tool === 0 },
   studios: { page: 'design', cmd: 'design.tool', args: { value: 2 }, icon: 'folder', at: () => false },
+  cubes: { page: 'table', icon: 'cube16', at: () => false }, // (THE CUBES: the ideas every page's cube shares, CUBE's)
   doomed: { page: 'mix', icon: 'star', at: () => false }, // (the karaoke inserts of 37.1: MIX's, with no part of the page to show)
   paint: { page: 'vid', cmd: 'vid.view', args: { value: 8 }, icon: 'pVid', at: () => !!U.vid && U.vid.view === 8 } }; // (PAINT: VID's view 8, 43.18)
 // the chapters after the pages': the glossaries (THE ICONS, THE BLOCKS) and the tutorials

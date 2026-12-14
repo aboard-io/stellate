@@ -323,6 +323,7 @@ function feelCurve(c, rw, x, y, w, h, RH) {
   const fw = (w - 4 * (RH.FEELS.length - 1)) / RH.FEELS.length;
   RH.FEELS.forEach((/** @type {string} */ f, /** @type {number} */ i) => K.button('pat.rf' + i, Math.round(x + i * (fw + 4)), y + gh + 4, Math.round(fw), bh, { cmd: 'rhythm.feel', args: { a: f }, label: G.tw(f, 'small') + 8 <= fw ? f : ({ STRAIGHT: 'EVEN', SWING: 'SWING', PUSH: 'PUSH', 'LAID BACK': 'LAID', ACCENT: 'ACC' })[f] || f, icon: null, font: 'small', flat: true, face: 'faceLo', inkOff: 'white' }));
 }
+V.rhythmPanel = rhythmPanel; // (the CUBES studio draws it big)
 // the steps' bar drawn last (a trackpad's left and right, a pixel a pixel; before it is drawn, a step a gesture)
 /** @type {ScrollbarHandle | null} */
 let stepsBar = null;

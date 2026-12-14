@@ -150,6 +150,105 @@ const playForm = async () => {
   C.exec('section.launch', { k: 0 });
 };
 
+// ---- CUBES: one cube at a time (docs/CUBE.md), drawn big in the view that shows best what the step is about. A band's
+// song plays; the keys (track 2) play a cube oscillator on GLASS (a script of the cube library makes it), the drums
+// (track 0) a row the rhythm cube rewrites, the song's chords a path through the harmony cube. A step names its cube
+// ("wave", "harmony", "rhythm", "chip") and its view; everything it asks is done with the cube's own commands
+const KEYS = 2, DRUMS = 0, HAT = 2;
+const CH = window.S88Chords;
+/** what a step's cube is on, and how far a check has come */
+const cb = { base: [0, 0, 0], lo: 0, hi: 0 };
+const cubeOf = (/** @type {any} */ st) => String((st && st.cube) || 'wave');
+/** the keys' first operator: the cube oscillator the wave steps move @returns {Operator | null} */
+const keysOp = () => { const tr = M.song.tracks[KEYS], pt = tr && /** @type {Patch | undefined} */ (tr.patch); return pt && pt.ops && pt.ops[0] && pt.ops[0].type === 'TABLE' ? pt.ops[0] : null; };
+const keysPatch = () => { const tr = M.song.tracks[KEYS]; return tr ? /** @type {Patch} */ (tr.patch) : null; };
+const ptOf = () => { const o = keysOp(); return o ? [o.pos | 0, o.posY | 0, o.posZ | 0] : [0, 0, 0]; };
+/** the drum row the rhythm step sweeps: its hits, now */
+const rowNow = () => (U.track === DRUMS ? A.rhythmRow(C.ctx()).hits.length : 0);
+/** the song's first progression as a walk: each chord one move (P L R, a fifth) from the one before */
+const walkLen = () => {
+  const pr = (M.song.progs || [])[0]; if (!pr || !pr.chords.length) return 0;
+  const path = CH.pathOf(pr.chords, M.song), same = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.every((v, i) => v === b[i]);
+  let n = 1; for (let i = 1; i < path.length; ++i) if (CH.MOVES.some(mv => same(CH.move(path[i - 1], mv).at, path[i].at))) n++; else n = 1; // (the walk at the end: the chords since the last that was not a move)
+  return n;
+};
+/** the chip's cube registers as ticks: the macro of each axis, its values (a shorter one holds its last) */
+const chipTicks = () => { const pt = keysPatch(), ch = pt && /** @type {any} */ (pt).chip; if (!ch) return null;
+  const ms = ['cube', 'cubeY', 'cubeZ'].map(k => (ch[k] && Array.isArray(ch[k].v) ? ch[k].v : []));
+  return { ms, n: Math.max(0, ...ms.map(v => v.length)), loop: ch.cube ? ch.cube.loop : -1 }; };
+/** the step's track, selected: the drums for the rhythm cube, else the keys */
+const cubeTrack = () => { const k = cubeOf(step()), t = k === 'rhythm' ? DRUMS : KEYS; U.room.track = t; if (U.track !== t && A.selectTrack) A.selectTrack(t); if (k === 'rhythm') U.pad = HAT; U.op = 0; };
+/** the step's view, set on its cube (not a command: the step chose it, you did not) */
+A.roomCubeId = () => ({ wave: 'op0.cube', harmony: 'rm.harm', rhythm: 'pat.rc', chip: 'rm.chip' })[cubeOf(step())] || 'op0.cube';
+const cubeView = () => { const st = step(); if (st && st.view) U.cubeView[A.roomCubeId()] = Object.assign({}, U.cubeView[A.roomCubeId()], { v: String(st.view) }); };
+const cubeBegin = () => { cubeTrack(); cb.base = ptOf(); cb.lo = cb.hi = rowNow(); };
+/** what the cube step is about, for the drawing and LO-RES */
+A.roomCube = () => {
+  const st = step(); if (!st || st.cube == null) return null;
+  const op = keysOp(), c = chipTicks();
+  return { kind: cubeOf(st), view: String(st.view || ''), id: A.roomCubeId(), op, chip: c, hits: rowNow(), moved: Math.round(ptOf().reduce((s, v, i) => s + Math.abs(v - cb.base[i]), 0)),
+    walk: walkLen(), swept: cb.hi - cb.lo };
+};
+const glide = async (/** @type {string} */ key, /** @type {number} */ to, ms = 1600) => {
+  const op = keysOp(); if (!op) return; const from = +(/** @type {any} */ (op))[key] || 0;
+  for (let i = 1; i <= 16; ++i) { C.exec('op.value', { k: 0, key, value: Math.round(from + (to - from) * i / 16) }, { merge: 'room.glide.' + key }); await wait(ms / 16); }
+};
+A.roomKinds.cube = {
+  async open(room) {
+    A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'HOUSE'), 1)), null, { label: 'THE CUBES' });
+    const src = await window.S88L.fetchText('spl/examples/cube-glass.spl'); if (src) await A.splRun(src); // (GLASS: bell-like waves, X the upper partials, Y odd over even, Z a fold)
+    if (A.selectTrack) A.selectTrack(KEYS); U.op = 0;
+    if (C.can('op.shape', { k: 0, table: 'GLASS' })) C.exec('op.shape', { k: 0, table: 'GLASS' });
+    for (const [key, value] of /** @type {[string, number][]} */ ([['pos', 0], ['posY', 0], ['posZ', 0], ['drive', 0], ['rule', 0], ['wrapX', 0]])) if (C.can('op.value', { k: 0, key, value })) C.exec('op.value', { k: 0, key, value });
+    U.room.track = KEYS; U.chords.p = 0; U.chords.sel = 0;
+  },
+  step() { cubeTrack(); cubeView(); cb.base = ptOf(); cb.lo = cb.hi = rowNow();
+    if (cubeOf(step()) === 'harmony' && ((M.song.progs || [])[0] || { chords: [] }).chords.length !== 1) { U.room.busy++; try { C.exec('prog.path', { p: 0, path: [{ at: [0, 0, 0], beats: 4 }] }); } finally { U.room.busy--; } } }, // (the walk starts at home, one chord: the room's doing, not a move of yours)
+  begin() { cubeBegin(); },
+  met(c) {
+    if (!c.cube) return undefined;
+    const op = keysOp(), pt = keysPatch();
+    if (c.cube === 'moved') return ptOf().reduce((s, v, i) => s + Math.abs(v - cb.base[i]), 0) >= +(c.n || 32);
+    if (c.cube === 'path') { const n = op ? (op.drive | 0) - 1 : -1, p = n >= 0 && pt ? (/** @type {any} */ (pt).paths || [])[n] : null; return !!p && (p.places || []).length >= +(c.n || 3); }
+    if (c.cube === 'wrap') return !!op && !!(op.wrapX || op.wrapY || op.wrapZ);
+    if (c.cube === 'rule') return !!op && (op.rule | 0) === 1;
+    if (c.cube === 'walk') return walkLen() >= +(c.n || 4);
+    if (c.cube === 'sweep') { const h = rowNow(); cb.lo = Math.min(cb.lo, h); cb.hi = Math.max(cb.hi, h); return cb.hi - cb.lo >= +(c.n || 4); }
+    if (c.cube === 'chip') { const t = chipTicks(); return !!t && t.n >= +(c.n || 3) && new Set(t.ms[0]).size >= 2; }
+    return false;
+  },
+  async act(x) {
+    if (x.do !== 'cube') return false;
+    if (!A.playing()) C.exec('room.play');
+    const w = String(x.what);
+    if (w === 'glide') { U.room.said = 'The point goes from corner to corner: listen to the wave change.'; await glide('pos', 127); await glide('posY', 127); await glide('pos', 0); }
+    else if (w === 'wander') { U.room.said = 'WANDER draws a path round the point: it walks it with every note.'; C.exec('cube.wander', { k: 0 }); await wait(4000); }
+    else if (w === 'wrap') { U.room.said = 'X becomes a circle: past the last wave it comes round to the first.'; C.exec('op.value', { k: 0, key: 'wrapX', value: 1 }); await glide('pos', 127, 2400); }
+    else if (w === 'step') { U.room.said = 'STEP: the nearest wave alone. The sweep comes in steps, not a blend.'; C.exec('op.value', { k: 0, key: 'rule', value: 1 }); await glide('pos', 127, 2400); }
+    else if (w === 'walk') { U.room.said = 'R, then L, then a fifth up: each chord keeps notes of the one before.';
+      for (const mv of ['R', 'L', 'UP']) { const pr = M.song.progs[0]; C.exec('chord.walk', { p: 0, i: pr.chords.length - 1, move: mv }); U.chords.sel = M.song.progs[0].chords.length - 1; await wait(1200); } }
+    else if (w === 'sweep') { U.room.said = 'The density goes up a hit at a time: the hits it had stay.';
+      for (let i = 0; i < 5; ++i) { if (C.can('rhythm.density', { d: 1 })) C.exec('rhythm.density', { d: 1 }); await wait(700); } }
+    else if (w === 'ticks') { U.room.said = 'The chip sets the point a tick at a time: a jump, no glide.';
+      if (C.can('chip.add', {})) C.exec('chip.add');
+      C.exec('chip.set', { mac: 5, v: [0, 127, 42, 85], loop: 0 }); C.exec('chip.set', { mac: 6, v: [0, 0, 127, 127], loop: 0 }); await wait(4000); }
+    return true;
+  },
+};
+/** the chip's ticks edited as a path through the keys' cube: a place added is a tick added on all three registers */
+A.roomChipEdit = () => {
+  /** @param {(ms: number[][]) => void} f @param {string | undefined} [m] */
+  const put = (f, m) => { const t = chipTicks(); if (!t) return; const ms = t.ms.map(v => v.slice()), n = Math.max(1, t.n);
+    ms.forEach(v => { while (v.length < n) v.push(v.length ? v[v.length - 1] : 0); }); // (a register shorter than the others holds its last value: written out)
+    f(ms); ms.forEach((v, a) => C.exec('chip.set', { mac: 5 + a, v, loop: t.loop >= 0 && t.loop < v.length ? t.loop : 0 }, m ? { merge: m + ':' + a } : {}));
+    if (U.room.phase === 'goal') C.exec('room.try'); };
+  const r = (/** @type {number} */ v) => Math.round(Math.max(0, Math.min(127, v)));
+  return /** @type {CubePathEdit} */ ({ cmds: ['chip.set', 'chip.set', 'chip.set'],
+    add: (at, p) => put(ms => ms.forEach((v, a) => v.splice(Math.max(0, Math.min(v.length, at)), 0, r(p[a])))),
+    move: (i, p, m) => put(ms => ms.forEach((v, a) => { if (i < v.length) v[i] = r(p[a]); }), m),
+    del: i => put(ms => { if (ms[0].length > 1) ms.forEach(v => v.splice(i, 1)); }) });
+};
+
 C.defs('studios', [
   { id: 'room.mix.set', args: { value: 'num' }, label: 'THE FADER', noIcon: 'a bar', tip: 'Set the control this step is about', when: () => !!A.roomMixControl(), whyNot: () => 'No fader in this step', gen: () => ({ value: 50 }),
     run: (c, a) => { const k = A.roomMixControl(); if (k) { if (U.room.phase === 'goal') C.exec('room.try'); k.set(+a.value); } } },

@@ -114,6 +114,31 @@ function surface(spec, st) {
       else if (c === 'xf') rows.push(BARS.xf('lo.rm.xf', o)); }
     return { rows, mine: [again], start: 'room.try', hint: ph === 'recap' || ph === 'show' ? '' : r.hint, hintCol: r.ok ? 'plusDk' : 'recDk' };
   }
+  if (spec.surface === 'cube') { // (the cube itself is HI-RES's: here its point as three bars, the step's buttons, how far along)
+    const q = A.roomCube(); if (!q) return { rows, mine: [again], start: 'room.try' };
+    const need = +((st.check && st.check.n) || 0), op = q.op, kind = st.check ? st.check.cube : '';
+    const axis = (/** @type {string} */ key, /** @type {string} */ label) => ({ h: 34, wide: true, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => LO.bar('lo.rm.' + key, x, y, w, h,
+      { cmd: 'op.value', args: { k: 0, key }, get: () => +(/** @type {any} */ (A.roomCube() || {}).op || {})[key] || 0, set: (/** @type {number} */ v) => C.exec('op.value', { k: 0, key, value: Math.round(v) }), min: 0, max: 127, def: 0, step: 1, tip: C.tipOf('op.value', { k: 0, key }), disabled: ph === 'show' }, label, 'opTABLE') });
+    if (q.kind === 'wave' && op) {
+      rows.push(axis('pos', 'X'), axis('posY', 'Y'), axis('posZ', 'Z'));
+      if (kind === 'moved') rows.push({ text: 'MOVED ' + Math.min(q.moved, need) + ' OF ' + need, col: q.moved >= need ? 'plusDk' : 'ink' });
+      if (kind === 'path') rows.push({ row: [B('cube.path', { k: 0 }, 'NEW PATH', 'plus'), B('cube.wander', { k: 0 }, 'WANDER', null)] });
+      if (kind === 'wrap') rows.push({ row: ['wrapX', 'wrapY', 'wrapZ'].map((key, a) => B('op.value', { k: 0, key, value: (/** @type {any} */ (op))[key] ? 0 : 1 }, 'WRAP ' + 'XYZ'[a], null, { on: !!(/** @type {any} */ (op))[key] })) });
+      if (kind === 'rule') rows.push({ row: ['MIX', 'STEP'].map((lab, v) => B('op.value', { k: 0, key: 'rule', value: v }, lab, null, { on: (op.rule | 0) === v })) });
+    } else if (q.kind === 'harmony') {
+      const pr = M.song.progs[0], last = pr ? pr.chords.length - 1 : 0;
+      rows.push({ text: pr ? pr.chords.slice(-6).map(c => window.S88Chords.name(c, M.song)).join(' ') : '', col: 'ink' });
+      rows.push({ h: 34, row: ['P', 'L', 'R'].map(mv => B('chord.walk', { p: 0, i: last, move: mv }, mv, null)) }, { h: 34, row: [B('chord.walk', { p: 0, i: last, move: 'UP' }, '5TH UP', null), B('chord.walk', { p: 0, i: last, move: 'DOWN' }, '5TH DOWN', null)] });
+      rows.push({ text: 'A WALK OF ' + Math.min(q.walk, need) + ' OF ' + need, col: q.walk >= need ? 'plusDk' : 'ink' });
+    } else if (q.kind === 'rhythm') {
+      rows.push({ h: 34, row: [B('rhythm.density', { d: -1 }, 'FEWER HITS', 'down'), B('rhythm.density', { d: 1 }, 'MORE HITS', 'up')] }, { text: q.hits + ' HITS · SWEPT ' + Math.min(q.swept, need) + ' OF ' + need, col: q.swept >= need ? 'plusDk' : 'ink' });
+    } else if (q.kind === 'chip') {
+      if (!q.chip) rows.push(B('chip.add', {}, 'ADD A CHIP', 'plus', { primary: true }));
+      else rows.push({ h: 34, row: [B('chip.set', { mac: 5, v: [0, 42, 85, 127], loop: 0 }, 'UP', null), B('chip.set', { mac: 5, v: [127, 85, 42, 0], loop: 0 }, 'DOWN', null), B('chip.set', { mac: 5, v: [0, 127, 32, 96], loop: 0 }, 'JUMPS', null)] },
+        { text: q.chip.n + ' TICKS · THE CUBE ITSELF IS ON THE LARGE DISPLAY', col: 'ink' });
+    }
+    return { rows, mine: [play('room.play', A.playing()), again], start: 'room.try' };
+  }
   if (spec.surface === 'band') {
     const g = A.roomGenre(); if (!g) return { rows: [{ text: 'THE GENRES ARE STILL LOADING', col: 'g5' }], mine: [], start: 'room.try' };
     if (st.section && st.part != null) { // writing a part

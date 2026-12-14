@@ -203,7 +203,7 @@ C.defs('global', [
   // notes and how the voices move), FIFTHS (the circle of fifths)
   { id:'chords.view',args:{v:'int'},label:(c,a)=>['THE CUBE','VOICES','FIFTHS'][a.v]||'A VIEW',short:(c,a)=>['CUBE','VOICES','FIFTHS'][a.v]||'VIEW',noIcon:'its label',
     when:(c,a)=>a.v>=0 && a.v<3,
-    tip:(c,a)=>['The harmony cube: the sequence as a path over the 24 triads, the key\'s home marked. Click a triad to add it','Each chord\'s notes, and how the voices move','Explore major and relative minor keys beside your chords'][a.v]||'',
+    tip:(c,a)=>['The 24 triads, your chords a path through them. Click a triad to add it','Each chord\'s notes, and how the voices move','Explore major and relative minor keys beside your chords'][a.v]||'',
     on:(c,a)=>(U.chords.lattice?0:U.chords.circle?2:1)===a.v,gen:(c,r)=>({v:rnd(r,3)}),
     run:(c,a)=>{ U.chords.lattice=a.v===0; U.chords.circle=a.v===2; U.chords.fifth=0; } },
   { id:'chords.inspect',args:{step:'int'},label:'INSPECT KEY',noIcon:'on the circle of fifths',
@@ -236,7 +236,7 @@ C.defs('global', [
     gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { move: H.MOVES[rnd(r, H.MOVES.length)] }) : null; },
     run: (c, a) => /** @type {RunnableCommand} */ (C.get('chord.add')).run(c, { p: a.p, i: a.i, chord: H.walk(PS(c.s)[a.p].chords[a.i], c.s, a.move) }) },
   { id: 'prog.path', args: { p: 'int', path: 'list' }, writes: ['progs', 'prog'], label: 'A SEQUENCE FROM A PATH', icon: 'chord', when: (c, a) => !!PS(c.s)[a.p] && !pathProblem(a.path), whyNot: (c, a) => PS(c.s)[a.p] ? pathProblem(a.path) : 'No such sequence',
-    tip: 'The sequence\'s chords from a path through the harmony cube: places from home, a chord each',
+    tip: 'Set the chords from a path through the harmony cube, a chord a place',
     gen: (c, r) => ({ p: rnd(r, PS(c.s).length), path: Array.from({ length: 1 + rnd(r, 6) }, () => ({ at: [rnd(r, 3), rnd(r, 4), rnd(r, 2)], beats: 4 })) }),
     run: (c, a) => { const chords = H.chordsOf(a.path.map(placeOf), c.s); U.chords.sel = Math.min(U.chords.sel, chords.length - 1); return sync(c.s, [O.set(CP(a.p), chords)]); } },
   { id: 'song.modulate', args: { key: 'int?', move: 'str?', scale: 'str?' }, label: (c, a) => a.move ? KEY_MOVES[a.move] || 'CHANGE KEY' : 'CHANGE KEY', icon: (c, a) => a.move === 'DOWN' ? 'down' : a.move === 'UP' ? 'up' : 'chord',

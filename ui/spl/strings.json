@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2279,
+ "count": 2302,
  "strings": [
   {
    "id": "0047937377",
@@ -194,6 +194,13 @@
    "text": "The bass and the kick share the bottom. The bass a little lower, and the two lock together.",
    "at": [
     "studios/mix:20 mixstep(recap)"
+   ]
+  },
+  {
+   "id": "0348d8a27d",
+   "text": "Each place is a bar. More density adds hits and keeps the ones there were, so the groove grows without falling apart.",
+   "at": [
+    "studios/cubes:36 cubestep(recap)"
    ]
   },
   {
@@ -576,13 +583,6 @@
    "max": 180
   },
   {
-   "id": "08c92926d2",
-   "text": " BPM; a minute at most",
-   "at": [
-    "libraries/cube-paths:150 fail"
-   ]
-  },
-  {
    "id": "08f7ef405d",
    "text": ": point ",
    "at": [
@@ -951,7 +951,8 @@
    "id": "0eef0b0b4a",
    "text": "Draw a path",
    "at": [
-    "lessons/cube:38 step(title)"
+    "lessons/cube:38 step(title)",
+    "studios/cubes:17 cubestep(goal)"
    ]
   },
   {
@@ -2928,6 +2929,13 @@
    "max": 16
   },
   {
+   "id": "2bc40372a2",
+   "text": "Press NEW PATH, then click in the cube three times. The point walks your path with every note.",
+   "at": [
+    "studios/cubes:18 cubestep(ask)"
+   ]
+  },
+  {
    "id": "2bccf55314",
    "text": "Record through a soft clipper, then move the playback head to bend the pitch.",
    "at": [
@@ -2947,6 +2955,13 @@
    "text": "HARMONY'S SECOND VOICE ALONE, IN SCALE STEPS UP OR DOWN: FOR A COPY OF THE PATTERN ON ANOTHER TRACK",
    "at": [
     "mangles/harmony-voice:6 about"
+   ]
+  },
+  {
+   "id": "2c8cebc8d6",
+   "text": "Step, not mix",
+   "at": [
+    "studios/cubes:25 cubestep(goal)"
    ]
   },
   {
@@ -2994,6 +3009,14 @@
     "loss/disc:8 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "2d41f60676",
+   "text": "Cubes",
+   "at": [
+    "studios/cubes:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2d4e1c92ea",
@@ -3045,6 +3068,13 @@
    "text": "A degree is a numeral from I to VII, as V, ii or bVII: not ",
    "at": [
     "libraries/cube-harmony:78 fail"
+   ]
+  },
+  {
+   "id": "2e41621c5c",
+   "text": "The song starts at home. Click the arrows P, L, R or a fifth to add a chord one move away. Make four.",
+   "at": [
+    "studios/cubes:30 cubestep(ask)"
    ]
   },
   {
@@ -3236,6 +3266,13 @@
     "studios/dj:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "31bc426b0d",
+   "text": "Add a chip, then click three places in the cube. Each place is a tick of the chip's cube registers.",
+   "at": [
+    "studios/cubes:38 cubestep(ask)"
+   ]
   },
   {
    "id": "31c3b5bb2f",
@@ -4130,6 +4167,13 @@
    ]
   },
   {
+   "id": "3cf183bd0e",
+   "text": "Press PLAY. Drag the point in any of the three squares and listen to the keys change.",
+   "at": [
+    "studios/cubes:14 cubestep(ask)"
+   ]
+  },
+  {
    "id": "3cf1aba261",
    "text": "The violin plays the same line one octave higher. Can you sing just the lower part?",
    "at": [
@@ -4342,6 +4386,13 @@
    "at": [
     "libraries/cube-paths:378 fail",
     "libraries/cube-paths:384 fail"
+   ]
+  },
+  {
+   "id": "40f992442a",
+   "text": "A wrapped axis is a circle: after the last wave comes the first again, with no edge. TORUS shows it tiled.",
+   "at": [
+    "studios/cubes:24 cubestep(recap)"
    ]
   },
   {
@@ -4803,6 +4854,13 @@
    "max": 40
   },
   {
+   "id": "4938cb0fd8",
+   "text": " BPM; ten minutes at most",
+   "at": [
+    "libraries/cube-paths:150 fail"
+   ]
+  },
+  {
    "id": "49456521ad",
    "text": "The same, as the cable station hears it. Where did it go",
    "at": [
@@ -5139,6 +5197,13 @@
    "max": 104
   },
   {
+   "id": "4ec36a9a03",
+   "text": "Press STEP, then drag the point. Listen for the jumps.",
+   "at": [
+    "studios/cubes:26 cubestep(ask)"
+   ]
+  },
+  {
    "id": "4ed66c304a",
    "text": "Digital memory",
    "at": [
@@ -5331,6 +5396,13 @@
    "text": "Paint one mark. Let its reflection answer from across the screen. How long should it wait?",
    "at": [
     "tutorials/mirror:5 map:about"
+   ]
+  },
+  {
+   "id": "5154c77e7d",
+   "text": "CUBES",
+   "at": [
+    "studios/cubes:9 map:title"
    ]
   },
   {
@@ -5568,6 +5640,13 @@
    "text": "Swap inside and outside",
    "at": [
     "panels/orbit:29 presetbutton(label)"
+   ]
+  },
+  {
+   "id": "5540f1892c",
+   "text": "A path is places and the time between them. The sound moves through it by itself, note after note.",
+   "at": [
+    "studios/cubes:20 cubestep(recap)"
    ]
   },
   {
@@ -5907,6 +5986,13 @@
    "text": "axis: \"x\", \"y\" or \"z\", not ",
    "at": [
     "libraries/cube:470 fail"
+   ]
+  },
+  {
+   "id": "5ab46e379b",
+   "text": "Every triad has a place. P, L and R keep two notes and move one, so each chord leads smoothly to the next.",
+   "at": [
+    "studios/cubes:32 cubestep(recap)"
    ]
   },
   {
@@ -7291,6 +7377,13 @@
    "max": 16
   },
   {
+   "id": "6eb06aa5af",
+   "text": "MIX blends the waves round the point. STEP plays the nearest one alone, like an old chip changing waves.",
+   "at": [
+    "studios/cubes:28 cubestep(recap)"
+   ]
+  },
+  {
    "id": "6ee37ca88f",
    "text": "Write a melody that makes the string sing on just one beat.",
    "at": [
@@ -7767,6 +7860,13 @@
     "pictures/tunnel:61 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "75cb53c072",
+   "text": "Sweep the density",
+   "at": [
+    "studios/cubes:33 cubestep(goal)"
+   ]
   },
   {
    "id": "75cc7df967",
@@ -8558,6 +8658,13 @@
     "b",
     "t",
     "m"
+   ]
+  },
+  {
+   "id": "823d20f1e5",
+   "text": "Wrap an axis",
+   "at": [
+    "studios/cubes:21 cubestep(goal)"
    ]
   },
   {
@@ -9453,10 +9560,24 @@
    ]
   },
   {
+   "id": "90680a7815",
+   "text": "Drive it from the chip",
+   "at": [
+    "studios/cubes:37 cubestep(goal)"
+   ]
+  },
+  {
    "id": "906fe50688",
    "text": "Rotation",
    "at": [
     "panels/orbit:7 slider(label)"
+   ]
+  },
+  {
+   "id": "90795f36b7",
+   "text": "Each corner of the cube is a wave. Between corners you hear a blend of the nearest ones.",
+   "at": [
+    "studios/cubes:16 cubestep(recap)"
    ]
   },
   {
@@ -10698,6 +10819,13 @@
    "max": 16
   },
   {
+   "id": "a2b1fe5284",
+   "text": "Press PLAY. Drag the point across the hi-hat's cube, to more hits and back to fewer.",
+   "at": [
+    "studios/cubes:34 cubestep(ask)"
+   ]
+  },
+  {
    "id": "a2bb9d34b8",
    "text": "End",
    "at": [
@@ -11725,6 +11853,13 @@
    "text": "Your echoes, delivered. Not necessarily in the order sent",
    "at": [
     "presets/inserts:225 map:about"
+   ]
+  },
+  {
+   "id": "b26d4ff4c5",
+   "text": "Move the point",
+   "at": [
+    "studios/cubes:13 cubestep(goal)"
    ]
   },
   {
@@ -13649,6 +13784,13 @@
    ]
   },
   {
+   "id": "cfe3e3b8ef",
+   "text": "Press WRAP X. Then drag the point right, past the last wave.",
+   "at": [
+    "studios/cubes:22 cubestep(ask)"
+   ]
+  },
+  {
    "id": "d03b28114e",
    "text": "Let an envelope open it",
    "at": [
@@ -13740,6 +13882,13 @@
     "wipes/364-staircase:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d1e35d5cf9",
+   "text": " ms; ten minutes at most",
+   "at": [
+    "libraries/cube-paths:137 fail"
+   ]
   },
   {
    "id": "d1f015d62f",
@@ -14546,6 +14695,13 @@
    "text": "Retune the string",
    "at": [
     "lessons/string:44 step(title)"
+   ]
+  },
+  {
+   "id": "dbc32b82d3",
+   "text": "Walk the chords",
+   "at": [
+    "studios/cubes:29 cubestep(goal)"
    ]
   },
   {
@@ -15874,13 +16030,6 @@
    ]
   },
   {
-   "id": "efc5937055",
-   "text": " ms; a minute at most",
-   "at": [
-    "libraries/cube-paths:137 fail"
-   ]
-  },
-  {
    "id": "efc74dfd90",
    "text": "Two notes. An octave, a fifth, or a third?",
    "at": [
@@ -15894,6 +16043,13 @@
     "clip-mangles/14-backspin:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "f017542e0a",
+   "text": "The chip moves the point a tick at a time, with no glide. Old sound chips changed their waves this way.",
+   "at": [
+    "studios/cubes:40 cubestep(recap)"
+   ]
   },
   {
    "id": "f08bcf27a0",
@@ -16876,6 +17032,14 @@
    "at": [
     "lessons/bell:29 say"
    ]
+  },
+  {
+   "id": "fe18f189ab",
+   "text": "A cube is a place in three directions. Move the point and hear the wave change, draw a path, then walk the chords and sweep a drum bar.",
+   "at": [
+    "studios/cubes:3 @about"
+   ],
+   "max": 180
   },
   {
    "id": "fe27cbd9e7",

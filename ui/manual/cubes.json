@@ -1,0 +1,92 @@
+{
+  "key": "cubes",
+  "title": "CUBES",
+  "lead": "A cube is a place in three directions, X, Y and Z, each from 0 to 127. At each corner of the cube sits a thing: a wave, a chord, a bar of drums. Wherever you stand in it, you get what is there, or a blend of the corners round you.",
+  "about": [
+    "The machine has several cubes. A cube oscillator on SOUND holds waves. The harmony cube on CHORDS holds the 24 major and minor triads. The rhythm cube on NOTES holds drum bars. The sung vowels of VOICE are a cube too. Each is drawn the same way, and each works the same way.",
+    "To learn them, open STUDIOS and choose CUBES. Seven short steps take you from moving the point to driving a cube from the chip."
+  ],
+  "parts": "THE IDEAS",
+  "areas": [
+    {
+      "name": "A CUBE",
+      "where": "SOUND, CUBE, CHORDS, NOTES, VOICE",
+      "text": "The dots of a cube are its corners. Each corner holds one thing. A wave cube might have four waves along X, four along Y and two along Z: thirty-two waves in all. FRAMES lays the corners out flat, so you can see each one.",
+      "pic": "frames"
+    },
+    {
+      "name": "THE POINT",
+      "where": "the bright dot in the cube",
+      "text": "The point is where the cube is read now. Drag it and the sound changes. Between corners you hear a blend of the nearest ones, more of the corner you are closer to. Its three values are like any setting: a route, a lane or an envelope can move them.",
+      "pic": "point"
+    },
+    {
+      "name": "A PATH",
+      "where": "a line through the cube",
+      "text": "A path is a list of places and the time between them. The point walks it by itself with every note. A path has a loop point, where it goes round from, and a release point, where a held note waits. Click in the cube to add a place, drag one to move it, double-click to take it off.",
+      "cmds": ["cube.path", "cube.wander", "cube.retrace"],
+      "pic": "path"
+    },
+    {
+      "name": "MIX OR STEP",
+      "where": "how a cube is read",
+      "text": "MIX blends the corners round the point. STEP plays only the nearest corner, so a sweep comes in jumps. Waves sound best mixed. Chords are always stepped: there is no chord halfway between two chords.",
+      "pic": "step"
+    },
+    {
+      "name": "WRAP",
+      "where": "an axis that is a circle",
+      "text": "An axis can wrap. Then it has no ends: past the last corner comes the first again. The harmony cube wraps two of its axes, because thirds come round to where they started. TORUS shows a wrapped cube tiled, so you can see the edges join.",
+      "pic": "wrap"
+    },
+    {
+      "name": "THE ORIGIN",
+      "where": "where the cube is moved to",
+      "text": "The origin moves the whole cube under the point. The point stays where it is and reads somewhere else. On the harmony cube the origin is the key: move HOME and every chord moves with it, which is a key change.",
+      "pic": "origin"
+    },
+    {
+      "name": "THE VIEWS",
+      "where": "the small button at the top right of a cube",
+      "text": "Five ways to look at the same cube. WIRE turns in space: drag empty space to turn it. SLICES shows three flat squares to drag the point in. FRAMES lays out every corner. RIBBON shows a path in time. TORUS appears when an axis wraps. Each cube remembers its view.",
+      "cmds": ["cube.view"],
+      "pic": "ribbon"
+    },
+    {
+      "name": "THE HARMONY CUBE",
+      "where": "CHORDS, its CUBE view",
+      "text": "Major thirds go across, minor thirds go up, and major or minor is the depth. Every triad has one place. P, L and R keep two notes and move one. A fifth up or down keeps one. Your chords are a path through the cube, so a progression is a walk.",
+      "pic": "harmony"
+    },
+    {
+      "name": "THE RHYTHM CUBE",
+      "where": "NOTES, RHYTHM",
+      "text": "Each place is a bar of one drum row. DENSITY is how many hits, SYNCOPATION how far they lean off the beat, TURN where the bar starts. Adding density keeps the hits already there, so a groove grows without falling apart.",
+      "pic": "rhythm"
+    },
+    {
+      "name": "THE CHIP",
+      "where": "CHIP, the CUBE registers",
+      "text": "A chip can set the point a tick at a time, with three registers: CUBE for X, CUBE Y and CUBE Z. A register jumps and never glides. Set the chip to STEPPED and every cube is read a frame at a time, like an old sound chip changing waves."
+    }
+  ],
+  "howto": [
+    {
+      "title": "Draw a path through a wave cube",
+      "steps": [
+        "On SOUND, press EXPAND on an oscillator that plays a cube.",
+        "Press NEW under ITS PATH. A path starts where the point stands.",
+        "Click in the cube to add places. Drag a place to move it.",
+        "Play a note. The point walks your path."
+      ]
+    },
+    {
+      "title": "Learn the cubes step by step",
+      "steps": [
+        "Open STUDIOS and choose CUBES.",
+        "Press SHOW ME to watch a step, or START to try it yourself.",
+        "Each step draws its cube in the view it is about. The dot on a tab marks it."
+      ]
+    }
+  ]
+}

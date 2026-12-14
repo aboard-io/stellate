@@ -3,7 +3,7 @@
 // The MIX, CHORDS and FORM rooms drawn (their logic: os/app/room-surfaces.js). Each shows one thing at a time, big:
 // the step and how far along, one sentence, the one control or the few buttons this step is about, and the buttons
 // for now. The STUDIOS page (v-studios.js) dims the rest of the window and hands the room's rect here.
-const G = window.S88G, K = window.S88K, V = window.S88V, A = window.S88App, C = window.S88C, U = window.S88State.U;
+const G = window.S88G, K = window.S88K, V = window.S88V, A = window.S88App, C = window.S88C, U = window.S88State.U, M = window.S88;
 
 /** the top of a room: its step and progress, BACK, and the one sentence for now. Returns where the sentence ends
  * @param {any} spec @param {number} x @param {number} y @param {number} w */
@@ -125,6 +125,65 @@ function form(spec, x, y, w, h) {
   if (U.room.phase === 'do' && f.missing) G.text(x + 20, by + 24, f.missing, 'amber', 'big');
 }
 
-V.roomViews = { mix, chords, form };
+// ---- CUBES: the step's cube big at the left, in the view the step is about (its tab lit amber); at the right the few
+// buttons the step needs and how far along it is
+const VIEW_NAMES = /** @type {Record<string, string>} */ ({ wire: 'WIRE', slices: 'SLICES', frames: 'FRAMES', ribbon: 'RIBBON', torus: 'TORUS' });
+/** @param {any} spec @param {number} x @param {number} y @param {number} w @param {number} h */
+function cube(spec, x, y, w, h) {
+  G.fill(x, y - 6, w, h + 6, 'ink');
+  const q = A.roomCube(); if (!q) return;
+  const ty = top(spec, x, y, w), by = buttons(spec, x, y, w, h, 'room.try', [
+    { id: 'room.s.play', cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play' }, { id: 'room.showAgain', cmd: 'room.show', label: 'SHOW ME' }]);
+  const rw = 230, cx = x + 20, cw = w - 60 - rw, rx = cx + cw + 20, cy = ty + 8, ch = by - cy - 16;
+  // the views, as tabs over the cube: the one this step is about marked ●, the one shown pressed
+  const all = q.kind === 'harmony' ? ['frames', 'torus', 'wire'] : q.kind === 'wave' ? K.cube.VIEWS.filter(v => v !== 'torus' || (q.op && (q.op.wrapX || q.op.wrapY || q.op.wrapZ))) : ['frames', 'wire', 'slices'];
+  const now = (K.cube.state(q.id) || { view: q.view }).view;
+  K.tabs('room.s.views', cx, cy, Math.min(cw, all.length * 84), 18, all.map(v => ({ id: 'room.s.view.' + v, cmd: 'cube.view', args: { id: q.id, v }, label: (v === q.view ? '● ' : '') + (VIEW_NAMES[v] || v.toUpperCase()), icon: null, on: now === v,
+    tip: v === q.view ? 'This step is about the cube seen as ' + (VIEW_NAMES[v] || v) : 'See the cube as ' + (VIEW_NAMES[v] || v) })), { font: 'ui', col: 'amber' });
+  if (now !== q.view && q.view) K.label('room.s.viewHint', cx + Math.min(cw, all.length * 84) + 12, cy + 9, cw - Math.min(cw, all.length * 84) - 12, 'THIS STEP: ' + (VIEW_NAMES[q.view] || q.view), 'amber', 'small');
+  // the step's own: a big button or two, and how far along
+  const bh = 40;
+  let yy = cy + 26;
+  const big = (/** @type {string} */ id, /** @type {string} */ cmd, /** @type {any} */ args, /** @type {string} */ label, /** @type {any} */ o = {}) => { K.button(id, rx, yy, rw, bh, Object.assign({ cmd, args, label, icon: null, font: 'title' }, o)); yy += bh + 10; };
+  let said = 0; const say = (/** @type {string} */ s, /** @type {Colour} */ col = 'g10') => { G.wrap(s, rw, 'title').slice(0, 3).forEach(l => { K.label('room.s.say' + said++, rx, yy + 10, rw, l, col, 'title'); yy += 20; }); yy += 6; };
+  const op = q.op, st = /** @type {any} */ (A.roomStep()), need = +((st && st.check && st.check.n) || 0);
+  if (q.kind === 'wave' && op) {
+    say(['X', 'Y', 'Z'].map((a, i) => a + ' ' + Math.round(/** @type {any} */ (op)[['pos', 'posY', 'posZ'][i]] || 0)).join('  '), 'white');
+    if (st.check.cube === 'moved') say('MOVED ' + Math.min(q.moved, need) + ' OF ' + need, q.moved >= need ? 'plus' : 'amber');
+    if (st.check.cube === 'path') { big('room.s.newpath', 'cube.path', { k: 0 }, 'NEW PATH', { primary: !(op.drive | 0) }); big('room.s.wander', 'cube.wander', { k: 0 }, 'WANDER');
+      const pl = (op.drive | 0) ? (((/** @type {any} */ (keysPatchOf()) || {}).paths || [])[(op.drive | 0) - 1] || { places: [] }).places.length : 0;
+      say(pl ? pl + ' PLACES ON ITS PATH' : 'NO PATH YET', pl >= need ? 'plus' : 'amber'); }
+    if (st.check.cube === 'wrap') ['wrapX', 'wrapY', 'wrapZ'].forEach((key, a) => { const on = !!(/** @type {any} */ (op))[key];
+      big('room.s.' + key, 'op.value', { k: 0, key, value: on ? 0 : 1 }, 'WRAP ' + 'XYZ'[a], { on, tip: on ? 'XYZ'[a] + ' is a circle. Click to give it two ends' : 'Make ' + 'XYZ'[a] + ' a circle: past the last wave, the first' }); });
+    if (st.check.cube === 'rule') ['MIX', 'STEP'].forEach((lab, v) => big('room.s.rule' + v, 'op.value', { k: 0, key: 'rule', value: v }, lab, { on: (op.rule | 0) === v,
+      tip: v ? 'Play the nearest wave alone, a step at a time' : 'Blend the waves round the point' }));
+  } else if (q.kind === 'harmony') {
+    const pr = M.song.progs[0], names = pr ? pr.chords.map(c => window.S88Chords.name(c, M.song)) : [];
+    say(names.slice(-6).join(' '), 'white'); say('A WALK OF ' + Math.min(q.walk, need) + ' OF ' + need, q.walk >= need ? 'plus' : 'amber');
+    if (pr && pr.chords.length > 1) big('room.s.undoChord', 'chord.remove', { p: 0, i: pr.chords.length - 1 }, 'TAKE THE LAST OUT');
+  } else if (q.kind === 'rhythm') {
+    big('room.s.more', 'rhythm.density', { d: 1 }, 'MORE HITS', { icon: 'up' }); big('room.s.fewer', 'rhythm.density', { d: -1 }, 'FEWER HITS', { icon: 'down' });
+    say(q.hits + ' HITS IN THE BAR', 'white'); say('SWEPT ' + Math.min(q.swept, need) + ' OF ' + need, q.swept >= need ? 'plus' : 'amber');
+  } else if (q.kind === 'chip') {
+    if (!q.chip) big('room.s.chip', 'chip.add', {}, 'ADD A CHIP', { primary: true });
+    else { say(q.chip.n + ' TICKS', 'white'); say(q.chip.n >= need ? 'IT STEPS THROUGH THE CUBE' : 'CLICK IN THE CUBE FOR A TICK', q.chip.n >= need ? 'plus' : 'amber'); }
+  }
+  const qy = cy + 26, qh = ch - 26;
+  if (q.kind === 'wave' && q.op) V.opCube(q.op, 0, cx, qy, cw, qh);
+  else if (q.kind === 'harmony') V.harmonyCube('rm.harm', cx, qy, cw, qh, 0);
+  else if (q.kind === 'rhythm') V.rhythmPanel(cx, qy, cw, qh);
+  else if (q.kind === 'chip' && q.op) {
+    const name = q.op.table || 'SAW', d = V.cubeOfSet.dims(name), c = q.chip, cp = /** @type {any} */ (M).cubePos, live = ((cp && cp[U.track]) || [])[0];
+    const at = (/** @type {number[]} */ v, /** @type {number} */ i) => v.length ? v[Math.min(i, v.length - 1)] | 0 : 0;
+    const places = c ? Array.from({ length: Math.min(16, c.n) }, (_, i) => ({ x: at(c.ms[0], i), y: at(c.ms[1], i), z: at(c.ms[2], i), time: i ? 120 : 0 })) : [];
+    K.cube(q.id, cx, qy, cw, qh, { dims: d, axes: ['CUBE', 'CUBE Y', 'CUBE Z'], col: 'opTABLE', title: name + ' · THE CHIP', read: V.cubeOfSet.read(name, d, q.op),
+      live: live ? [live[0], live[1], live[2] || 0] : null, view: 'frames', views: ['frames', 'wire', 'slices'],
+      paths: c ? [{ places: places.length ? places : [{ x: 0, y: 0, z: 0, time: 0 }], loop: c.loop, col: 'opTABLE' }] : [], edit: c ? 0 : null, pathEdit: c ? A.roomChipEdit() : null });
+  }
+  K.owner(null); K.panels.push({ stop: true, at: K.hits.length }); // (the room's buttons are no panel's)
+}
+const keysPatchOf = () => { const tr = M.song.tracks[2]; return tr ? tr.patch : null; };
+
+V.roomViews = { mix, chords, form, cube };
 V.roomTop = top; V.roomButtons = buttons; // (for a room drawn elsewhere: the DJ training, v-dj.js)
 })();

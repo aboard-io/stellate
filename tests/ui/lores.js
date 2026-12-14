@@ -3324,6 +3324,16 @@ module.exports = (H, assert) => {
       });
     } finally { if (U.room.id) C.exec('room.leave'); C.exec('transport.stop'); A.setSong(JSON.stringify(start)); U.room.lesson = 1; U.room.counts = 0; H.frames(1); }
   };
+  T['lo-res: STUDIOS: CUBES by a finger: the point as bars, WRAP, the chord walk, the density, a chip\'s ticks'] = async () => {
+    const { A, tapCmd, find, inRoom } = roomTools(() => 'lo.rm');
+    await inRoom('cubes', async () => {
+      await tapCmd('room.try'); assert(find(h => h.id === 'lo.rm.pos') && find(h => h.id === 'lo.rm.posZ'), 'the point: X, Y and Z as bars');
+      C.exec('room.step', { k: 2 }); await tapCmd('room.try'); await tapCmd('op.value', a => a.key === 'wrapX'); assert.strictEqual(U.room.phase, 'recap', 'X wrapped');
+      C.exec('room.step', { k: 4 }); await tapCmd('room.try'); for (const mv of ['R', 'L', 'UP']) await tapCmd('chord.walk', a => a.move === mv); assert.strictEqual(U.room.phase, 'recap', 'a walk of four');
+      C.exec('room.step', { k: 5 }); await tapCmd('room.try'); for (let i = 0; i < 4; ++i) await tapCmd('rhythm.density', a => a.d === 1); assert.strictEqual(U.room.phase, 'recap', 'swept');
+      C.exec('room.step', { k: 6 }); await tapCmd('room.try'); await tapCmd('chip.add'); await tapCmd('chip.set', a => a.v[1] === 42); assert.strictEqual(U.room.phase, 'recap', 'the chip steps the point');
+    });
+  };
   T['lo-res: STUDIOS: MIX\'s one fader, FORM\'s blocks, EAR\'s choices, a part of GENRES on its grid, FUX\'s CHECK and a rack\'s knobs, each by a finger'] = async () => {
     const { A, find, tapCmd, sheetRow, pass, inRoom } = roomTools(() => 'lo.rm');
     await inRoom('mix', async () => {

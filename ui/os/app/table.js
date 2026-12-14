@@ -18,7 +18,7 @@ const SHAPES = { SINE: i => Math.sin(i / 256 * 2 * Math.PI), SAW: i => 1 - i / 1
 /** @type {TableView[]} */
 const VIEWS = [{ label: 'DRAW', icon: 'pencil16', tip: 'Draw a frame, or build it from harmonics' }, { label: '3D', icon: 'waterfall16', tip: 'All frames as a waterfall' }, { label: 'CUBE', icon: 'cube16', tip: 'The set as a cube, every way to see it at once, and the paths through it' },
   { label: 'GRID', icon: 'grid16', tip: 'The frames flat, a layer at a time: click to move, aim to add a point' },
-  { label: 'GALLERY', icon: 'star', tip: 'Ready cubes to try: the machine\'s sets, the LFO shapes, the harmony lattice and cubes made by scripts. Click one to hear it' }];
+  { label: 'GALLERY', icon: 'star', tip: 'Ready cubes to try. Click one to hear it' }];
 const LOOPS = ['ONCE', 'LOOP', 'BACK AND FORTH'];
 const SYNC_BEATS = [0, 16, 8, 4, 2, 1, 0.5, 0.25, 0.125, 2 / 3, 1 / 3, 1 / 6, 0.75];
 const T = U.table;

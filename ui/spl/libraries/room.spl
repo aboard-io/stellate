@@ -326,6 +326,48 @@ def chordstep(goal, ask, want, ends, recap)
   return {goal: goal, show: [progression(shown)], ask: ask, check: {chords: want, ends: ends}, recap: recap}
 end
 
+# ---- cubes: one cube drawn big, in the view a step is about (the "cube" surface)
+
+# SHOW: the room moves the cube once while you watch: "glide" (the point corner to corner), "wander" (a path drawn),
+# "wrap" (X a circle), "step" (the nearest wave alone), "walk" (chords a move apart), "sweep" (hits added), "ticks"
+# (the chip sets the point)
+def cubeshow(what)
+  return {do: "cube", what: what}
+end
+# done when the point has moved N (X, Y and Z added up, 0..127 each)
+def point_moved(n)
+  return {cube: "moved", n: n}
+end
+# done when the sound's point walks a path of N places or more
+def path_drawn(n)
+  return {cube: "path", n: n}
+end
+# done when an axis is a circle
+def axis_wrapped()
+  return {cube: "wrap"}
+end
+# done when the cube is read a frame at a time
+def read_stepped()
+  return {cube: "rule"}
+end
+# done when the song's last N chords are each one move from the one before
+def chords_walked(n)
+  return {cube: "walk", n: n}
+end
+# done when the drum row's hits have gone up or down by N
+def density_swept(n)
+  return {cube: "sweep", n: n}
+end
+# done when the chip sets the point on N ticks or more, not all the same
+def chip_ticked(n)
+  return {cube: "chip", n: n}
+end
+# a cube step: its CUBE ("wave", "harmony", "rhythm", "chip") drawn in VIEW ("slices", "wire", "frames", "ribbon",
+# "torus"), what you are asked, what the room shows (SHOW, as cubeshow), when it is done (CHECK) and the idea to keep
+def cubestep(goal, cube, view, ask, show, check, recap)
+  return {goal: goal, show: [cubeshow(show)], ask: ask, check: check, recap: recap, cube: cube, view: view}
+end
+
 # ---- form: the band's sections as blocks, your song an order of them (the "form" surface)
 
 # SHOW: an order shown for a moment, then yours back

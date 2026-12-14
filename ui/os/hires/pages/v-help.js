@@ -15,7 +15,7 @@ H.hovered = () => { const h = K.hover; return h ? String(h.cmd || (h.cmds && h.c
 V.add({ key: 'help', name: 'HELP', icon: 'mHELP', parent: 'help', tip: 'The manual: every page, control and icon explained', draw });
 const ROW = 16, PAD = 10, LEFT = 196;
 /** a line of the laid-out chapter
- * @typedef {{ t: 'title' | 'h' | 'sub' | 'p' | 'dim' | 'gap' | 'cmd' | 'icon' | 'tut' | 'hear', s?: string, x?: number, id?: string, icon?: string, key?: string, kind?: string }} Line */
+ * @typedef {{ t: 'title' | 'h' | 'sub' | 'p' | 'dim' | 'gap' | 'cmd' | 'icon' | 'tut' | 'hear' | 'pic', s?: string, x?: number, id?: string, icon?: string, key?: string, kind?: string, j?: number }} Line */
 /** @param {string} key @returns {string} the chapter's title */
 const titleOf = key => H.titleOf(key);
 /** @param {string} key @returns {string} its icon */
@@ -23,6 +23,39 @@ const iconOf = key => key === 'machine' ? 'mHELP' : key === 'icons' ? 'pencil' :
 /** the icon size drawn in a row: 12, else 16; none past that
  * @param {string} name */
 const rowSize = name => { const s = G.iconSizes(name); return s.includes(12) ? 12 : s.includes(16) ? 16 : 0; };
+// ---- the manual's moving pictures of a cube (ui/manual/cubes.json, an area's "pic"): K.cube, bare and with no point,
+// so a picture only (its corners' tips, nothing to drag); the point moves by itself (still for a person who asks)
+const PIC_ROWS = 10;
+const tNow = () => K.still ? 0 : K.now() / 1000;
+const swing = (/** @type {number} */ f, /** @type {number} */ ph = 0) => Math.round(63.5 + 60 * Math.sin(tNow() * f + ph));
+/** a wave at a place of a made-up cube: X sine to saw, Y a narrowing pulse mixed in, Z folded @param {number} x @param {number} y @param {number} z @returns {CubeRead} */
+const waveAt = (x, y, z) => ({ wave: q => { const a = x / 127, b = y / 127, c = z / 127, s = Math.sin(2 * Math.PI * q), saw = 2 * q - 1, pul = q < 0.5 - 0.4 * b ? 1 : -1;
+  const v = (s * (1 - a) + saw * a) * (1 - b * 0.6) + pul * b * 0.6; return Math.sin(v * (1 + 2.5 * c)) / Math.sin(1 + 2.5 * c) * 0.95; } });
+const stepAt = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => waveAt(Math.round(x / 127 * 3) * 127 / 3, Math.round(y / 127 * 3) * 127 / 3, Math.round(z / 127) * 127);
+const PATH = [{ x: 0, y: 0, z: 0, time: 0 }, { x: 127, y: 20, z: 0, time: 700 }, { x: 100, y: 127, z: 127, time: 900 }, { x: 20, y: 90, z: 60, time: 600 }];
+/** where a point walking PATH (looping) is now */
+const walkAt = () => { const total = PATH.slice(1).reduce((s, p) => s + p.time, 0) + 600, t = (tNow() * 1000) % total; let acc = 0;
+  for (let i = 1; i <= PATH.length; ++i) { const a = PATH[i - 1], b = PATH[i % PATH.length], d = i < PATH.length ? b.time : 600; if (t <= acc + d) { const f = (t - acc) / d; return [a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, a.z + (b.z - a.z) * f]; } acc += d; }
+  return [0, 0, 0]; };
+const WAVE_AXES = ['SINE TO SAW', 'PULSE', 'FOLD'];
+/** @type {Record<string, (id: string, x: number, y: number, w: number, h: number) => void>} */
+const PICS = {
+  frames: (id, x, y, w, h) => K.cube(id, x, y, w, h, { dims: [4, 4, 2], axes: WAVE_AXES, read: waveAt, live: [swing(0.6), swing(0.4, 1), swing(0.25, 2)], bare: true, view: 'frames', col: 'opTABLE' }),
+  point: (id, x, y, w, h) => K.cube(id, x, y, w, h, { dims: [4, 4, 2], axes: WAVE_AXES, read: waveAt, live: [swing(0.9), swing(0.6, 1), swing(0.35, 2)], bare: true, view: 'slices', col: 'opOSC' }),
+  path: (id, x, y, w, h) => K.cube(id, x, y, w, h, { dims: [4, 4, 2], axes: WAVE_AXES, read: waveAt, live: walkAt(), bare: true, view: 'slices', col: 'opFM', paths: [{ places: PATH, loop: 0 }] }),
+  step: (id, x, y, w, h) => K.cube(id, x, y, w, h, { dims: [4, 4, 2], axes: WAVE_AXES, read: stepAt, live: [swing(0.5), 40, 0], bare: true, view: 'frames', col: 'opPD' }),
+  wrap: (id, x, y, w, h) => K.cube(id, x, y, w, h, { dims: [4, 4, 2], wrap: [true, false, false], axes: WAVE_AXES, read: waveAt, live: [Math.round(tNow() * 30) % 128, swing(0.3), 0], bare: true, view: 'torus', col: 'opTABLE' }),
+  origin: (id, x, y, w, h) => { const o = swing(0.4) - 64; K.cube(id, x, y, w, h, { dims: [4, 4, 2], axes: WAVE_AXES, read: waveAt, origin: [o, 0, 0], live: [K.clamp(64 + o, 0, 127), 64, 0], bare: true, view: 'slices', col: 'opOSC',
+    marks: [{ name: 'ORIGIN', at: [K.clamp(64 + o, 0, 127), 0, 0] }] }); },
+  ribbon: (id, x, y, w, h) => { const at = walkAt(); K.cube(id, x, y, w, h, { dims: [4, 4, 2], axes: WAVE_AXES, read: waveAt, live: at, bare: true, view: 'ribbon', col: 'opFM', paths: [{ places: PATH, loop: 0, live: [at[0], at[1], at[2], 0, 1, 0] }] }); },
+  harmony: (id, x, y, w, h) => { const HC = window.S88Chords, s = { key: 0, scale: 'MAJOR' }, prog = [[0, 0, 0], [0, 3, 1], [2, 0, 0], [1, 0, 0]].map(at => ({ at, beats: 4 }));
+    const places = prog.map(e => { const p = HC.placePoint(e.at); return { x: p[0], y: p[1], z: p[2], time: 600 }; }), k = Math.floor(tNow() / 1.2) % places.length;
+    K.cube(id, x, y, w, h, { dims: HC.LATTICE, wrap: [true, true, false], axes: ['MAJOR 3RDS', 'MINOR 3RDS', 'MAJOR, MINOR'], depthNames: ['MAJOR TRIADS', 'MINOR TRIADS'], col: 'amber', bare: true, view: 'frames',
+      read: (px, py, pz) => ({ label: HC.name(HC.chordAt({ at: HC.pointPlace([px, py, pz]), beats: 4 }, /** @type {any} */ (s)), /** @type {any} */ (s)) }), live: [places[k].x, places[k].y, places[k].z], paths: [{ places, loop: 0, col: 'amber' }] }); },
+  rhythm: (id, x, y, w, h) => { const RH = window.S88Rhythm, cube = { n: 16, a: 'METRIC', b: 'SYNC' };
+    K.cube(id, x, y, w, h, { dims: [5, 3, 4], wrap: [false, false, true], axes: ['DENSITY', 'SYNCOPATION', 'TURN'], col: 'amber', bare: true, view: 'frames', live: [swing(0.5), 30, 0],
+      read: (px, py, pz) => { const hits = new Set(RH.read(/** @type {any} */ (cube), [px, py, pz])); return { label: hits.size + ' IN 16', wave: q => hits.has(Math.min(15, Math.floor(q * 16))) && (q * 16) % 1 < 0.55 ? 0.9 : -0.9 }; } }); },
+};
 // ---- a chapter laid out to a width (kept until the width or the chapter changes)
 /** @type {{ key: string, lines: Line[] }} */
 let laid = { key: '', lines: [] };
@@ -78,6 +111,7 @@ function layout(ch, w) {
     for (const a of c.areas || []) {
       L.push({ t: 'sub', s: a.name + (a.where ? '  (' + a.where.toUpperCase() + ')' : '') });
       para(a.text);
+      if (a.pic && PICS[a.pic]) { gap(); for (let j = 0; j < PIC_ROWS; ++j) L.push({ t: 'pic', key: a.pic, j }); } // (a moving picture: rows it spans, drawn once)
       for (const id of a.cmds || []) L.push({ t: 'cmd', id, x: 12 });
       gap();
     }
@@ -135,7 +169,8 @@ function draw(r) {
     tip: i => { const l = lines[i]; return l.t === 'icon' ? 'Edit ' + l.icon : l.t === 'cmd' ? tipOf(String(l.id)) || labelOf(String(l.id)) : l.t === 'tut' ? ({ course: 'Start this course', lesson: 'Start this guided study', learn: 'Read LEARN' }[String(l.kind)] || 'Start this tutorial') : l.t === 'hear' ? C.tipOf('help.hear', { type: String(l.key) }) : 'The manual: scroll to read on'; },
     click: i => { const l = lines[i]; if (l.t === 'icon') C.exec('icon.edit', { name: String(l.icon) }); else if (l.t === 'tut') learn(l); else if (l.t === 'hear') C.exec('help.hear', { type: String(l.key) }); },
     cmds: ['icon.edit', 'view.scroll', 'tutorial.start', 'help.hear', 'course.open', 'console.line', 'help.chapter'],
-    draw: (i, x, y, w, h, hv, sel) => row(lines[i], i, x + PAD, y, w - 2 * PAD, h, sel) });
+    bare: i => lines[i].t === 'pic', // (a picture's rows: its own, no row to click)
+    draw: (i, x, y, w, h, hv, sel) => { const l = lines[i], top = i - (l.j || 0); row(l, i, x + PAD, y, w - 2 * PAD, h, sel, l.t === 'pic' && top >= sc.v && top + PIC_ROWS <= sc.v + Math.floor((lh - 1) / ROW)); } });
 }
 // LEARN's courses and lessons (ui/spl/courses, ui/spl/lessons), each started from its line
 const COURSES = [['counterpoint', 'COUNTERPOINT  (9 PHASES)', 'Follow the cello and write the oboe part. Learn the five species after Fux, from one note at a time to a piece of your own.'],
@@ -163,9 +198,10 @@ function learn(l) {
   else if (l.kind === 'learn') C.exec('help.chapter', { ch: key });
   else C.exec('tutorial.start', { key });
 }
-/** @param {Line} l @param {number} i @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} sel */
-function row(l, i, x, y, w, h, sel) {
+/** @param {Line} l @param {number} i @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} sel @param {boolean} [first] a picture: all of it in view */
+function row(l, i, x, y, w, h, sel, first) {
   const cy = y + h / 2, ink = sel ? 'white' : 'ink';
+  if (l.t === 'pic') { if (!l.j && first) PICS[String(l.key)]('hp.pic.' + l.key, x + 12, y, Math.min(w - 24, 420), PIC_ROWS * h - 6); return; } // (drawn whole, when all of it is in view)
   if (l.t === 'title') { G.fill(x - PAD + 1, y + 1, w + 2 * PAD - 2, h - 2, 'g3'); K.elide('hp.t', x, cy, w, String(l.s), 'white', 'ui'); return; }
   if (l.t === 'h') { K.elide('hp.h.' + i, x, cy, w, String(l.s), 'select', 'ui'); G.fill(x, y + h - 2, Math.min(w, G.tw(String(l.s), 'ui')), 1, 'select'); return; }
   if (l.t === 'sub') { K.elide('hp.s.' + i, x, cy, w, String(l.s), sel ? 'white' : 'g3', 'ui'); return; }

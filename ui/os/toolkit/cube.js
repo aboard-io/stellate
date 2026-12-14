@@ -24,6 +24,8 @@
 const G = window.S88G, K = window.S88K;
 const C = () => window.S88C, U = () => window.S88State.U, M = () => window.S88;
 const clamp = K.clamp;
+/** a tooltip kept to one short phrase (the copy rules: 80 characters): the long one when it fits, else the short @param {string} long @param {string} brief */
+const short = (long, brief) => long.length <= 80 ? long : brief;
 /** @type {CubeViewName[]} */
 const VIEWS = ['wire', 'slices', 'frames', 'ribbon', 'torus'];
 /** @type {Record<string, string>} */
@@ -177,7 +179,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     K.region(r.x, r.y, r.w, r.h, { id: bid, focus: id, cursor: so.turn ? 'rotate' : ed ? 'cross' : 'hand', kind: ed ? undefined : 'slider',
       cmds: ed ? [pe ? pe.cmds[0] : 'path.addPlace'].concat(so.turn ? ['cube.view'] : []) : (o.point || []).filter(Boolean).map(b => b.cmd).concat(so.turn ? ['cube.view'] : []).slice(0, 4),
       cmd: ed || !b0 ? undefined : b0.cmd, args: ed || !b0 ? undefined : b0.args, dest: ed || so.turn || !b0 ? null : b0.dest,
-      tip: (ed ? 'Click to add a place after the selected one' : so.turn ? 'Drag to turn the cube; click to put the point there' : 'Drag the point: ' + sp.pair.map(a => axes[a]).join(' across, ') + ' up') + (so.turn ? '' : '. Arrow keys move it'),
+      tip: (ed ? 'Click to add a place after the selected one' : so.turn ? 'Drag to turn the cube, click to put the point there' : 'Drag the point: ' + sp.pair.map(a => axes[a]).join(' across, ') + ' up') + (so.turn ? '' : '. Arrow keys move it'),
       down: (mx, my, e) => { if (e && e.button === 2) return; if (!ed && !so.turn && o.point) setPoint(snap(sp, sp.solve(mx, my, at, sp.pair), sp.pair), merge()); },
       move: (mx, my, dx, dy) => { const d = K.drag; if (!d || !d.moved) return;
         if (so.turn) { const v = U().cubeView[id] || {}; C().exec('cube.view', { id, yaw: (v.yaw == null ? -0.6 : v.yaw) + dx * 0.012, pitch: (v.pitch == null ? 0.42 : v.pitch) + dy * 0.012 }); return; }
@@ -194,7 +196,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     const s = sp.proj(at), hid = id + '.' + sp.key + '.pt', b0 = /** @type {any[]} */ (o.point)[0];
     taken.push([Math.round(s[0]) - 6, Math.round(s[1]) - 6, 13, 13]);
     K.region(Math.round(s[0]) - 6, Math.round(s[1]) - 6, 13, 13, { id: hid, focus: id, float: true, cursor: 'hand', kind: 'slider', cmd: b0 && b0.cmd, args: b0 && b0.args, dest: b0 && b0.dest,
-      tip: 'The point: drag it (Shift: along ' + axes[2] + '). Arrow keys move it',
+      tip: short('Drag the point. Hold Shift to move it along ' + axes[2], 'Drag the point. Hold Shift to move it in depth'),
       move: (mx, my) => { const pr = pairNow(); setPoint(snap(sp, sp.solve(mx, my, at, pr), pr), merge()); } });
   }
   /** @param {Space} sp @param {() => number[]} pairNow */
@@ -206,7 +208,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
       const lid = id + '.' + sp.key + '.l' + i, lh = K.isHover(lid) || K.isDrag(lid);
       G.fill(lx - 2, ly - 2, 5, 5, 'black'); G.frame(lx - 2, ly - 2, 5, 5, lh ? 'white' : pcol);
       taken.push([lx - 4, ly - 4, 9, 9]);
-      K.region(lx - 4, ly - 4, 9, 9, { id: lid, focus: id, float: true, cursor: 'hand', cmd: P.cmds[0], cmds: P.cmds, tip: 'Leg ' + i + (pl[i].smooth ? ', eased' : ', straight') + ': drag to pull out a place; double-click to ' + (pl[i].smooth ? 'straighten it' : 'ease it'),
+      K.region(lx - 4, ly - 4, 9, 9, { id: lid, focus: id, float: true, cursor: 'hand', cmd: P.cmds[0], cmds: P.cmds, tip: 'Leg ' + i + ': drag to pull out a place, double-click to ' + (pl[i].smooth ? 'straighten it' : 'ease it'),
         move: (mx, my) => { const d = K.drag; if (!d || !d.moved) return; const p = snap(sp, sp.solve(mx, my, base(i), pairNow()), pairNow());
           if (!d.pulled) { d.pulled = true; P.add(i, p, merge()); select(i); } else P.move(i, p, merge()); },
         dbl: () => { if (P.smooth) P.smooth(i, !pl[i].smooth); } });
@@ -215,7 +217,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
       const pid = id + '.' + sp.key + '.p' + i, q = pl[i];
       taken.push([Math.round(px) - 5, Math.round(py) - 5, 11, 11]);
       K.region(Math.round(px) - 5, Math.round(py) - 5, 11, 11, { id: pid, focus: id, float: true, cursor: 'hand', cmd: P.cmds[1], cmds: P.cmds,
-        tip: 'Place ' + (i + 1) + ': ' + XYZ.map((n, a) => axes[a] + ' ' + Math.round([q.x, q.y, q.z][a])).join(' ') + '. Drag to move it, double-click to take it off',
+        tip: 'Place ' + (i + 1) + '. Drag to move it, double-click to take it off',
         down: () => select(i), move: (mx, my) => { const pr = pairNow(); P.move(i, snap(sp, sp.solve(mx, my, base(i), pr), pr), merge()); }, dbl: () => { if (pl.length > 1) { P.del(i); select(Math.max(0, i - 1)); } } });
     });
     if (!sp.main || !pl.length || !P.point) return;
@@ -225,10 +227,12 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     [['loop', 'LOOP', ed0.loop], ['rel', 'REL', ed0.rel]].forEach(([key, label, v], f) => {
       const on = typeof v === 'number' && v >= 0 && v < pl.length, fid = id + '.' + sp.key + '.' + key, dr = K.isDrag(fid), tw = tws[f];
       const fx = clamp(Math.round(dr ? K.mouse.x - tw / 2 : on ? pts[/** @type {number} */ (v)][0] - tw / 2 : sp.r.x + sp.r.w - 2 - (f ? tw : tws[0] + tws[1] + 3)), sp.r.x + 1, sp.r.x + sp.r.w - tw - 1);
-      const fy = clamp(Math.round(dr ? K.mouse.y - 5 : on ? pts[/** @type {number} */ (v)][1] - 18 - f * 11 : sp.r.y + 2), sp.r.y + 1, sp.r.y + sp.r.h - 11);
+      const fy0 = clamp(Math.round(dr ? K.mouse.y - 5 : on ? pts[/** @type {number} */ (v)][1] - 18 - f * 11 : sp.r.y + 2), sp.r.y + 1, sp.r.y + sp.r.h - 11);
+      const hits = (/** @type {number} */ yy) => taken.some(([tx, ty, ttw, tth]) => tx < fx + tw && tx + ttw > fx && ty < yy + 10 && ty + tth > yy);
+      const fy = dr ? fy0 : [0, -12, 12, -24, 24].map(d => clamp(fy0 + d, sp.r.y + 1, sp.r.y + sp.r.h - 11)).find(yy => !hits(yy)) ?? fy0; // (a flag is not put over a handle: moved off it)
       taken.push([fx, fy, tw, 10]);
       G.alpha(on || dr ? 1 : 0.55); G.fill(fx, fy, tw, 10, on ? 'amber' : 'g8'); K.elide(fid + '.t', fx + 2, fy + 5, tw - 2, String(label), 'ink', 'small'); G.alpha(1);
-      K.region(fx, fy, tw, 10, { id: fid, focus: id, float: true, cursor: 'hand', cmd: P.cmds[3], tip: (key === 'loop' ? 'The loop point: where the path goes round from' : 'The release point: where a held note waits') + '. Drag it onto a place, or off to none',
+      K.region(fx, fy, tw, 10, { id: fid, focus: id, float: true, cursor: 'hand', cmd: P.cmds[3], tip: (key === 'loop' ? 'Where the path goes round from' : 'Where a held note waits') + '. Drag it onto a place, or off for none',
         up: (mx, my, d) => { if (!d || !d.moved || !P.point) return; let best = -1, bd = 12; pts.forEach(([px, py], i) => { const dd = Math.hypot(px - mx, py - my); if (dd < bd) { bd = dd; best = i; } }); P.point(/** @type {'loop' | 'rel'} */ (key), best, 'cube:' + id + ':' + d.t0); } });
     });
   }
@@ -271,7 +275,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     K.elide(aid, lx, ly, lw, s, 'wellDim', 'small');
     const b = o.point && o.point[a]; if (!b || b.disabled) return;
     if (b.dest) K.destMark(b.dest, lx + lw, ly - 9);
-    K.region(lx, ly - 5, lw, 10, { id: aid, focus: id, cursor: 'arrow', kind: 'slider', cmd: b.cmd, args: b.args, dest: b.dest, tip: K.movedBy(s + ': ' + (b.tip || 'where the point is along it'), b.dest && K.destHook ? K.destHook.routes(b.dest) : []),
+    K.region(lx, ly - 5, lw, 10, { id: aid, focus: id, cursor: 'arrow', kind: 'slider', cmd: b.cmd, args: b.args, dest: b.dest, tip: K.movedBy(b.tip || 'Where the point is along ' + s, b.dest && K.destHook ? K.destHook.routes(b.dest) : []),
       get: b.get, set: b.set, min: b.min, max: b.max, def: b.def, step: b.step, fmt: b.fmt, wheel: dd => nudge(a, dd > 0 ? 1 : -1, false) });
   }
 
@@ -392,10 +396,10 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
         G.alpha(1);
         if (wt > 0.01) { G.alpha(Math.max(0.3, wt)); G.frame(c.x - 1, c.y - 1, c.w + 2, c.h + 2, 'amber'); G.alpha(1); G.fill(c.x, c.y + c.h - 2, Math.max(1, Math.round(c.w * wt)), 2, 'amber'); }
         if (ghost) continue; // (the wrapped axis: its first place again, after the last)
-        const ctip = (rd && rd.label ? rd.label + ': ' : '') + XYZ.map((n, a) => dims[a] > 1 ? axes[a] + ' ' + (a ? a === 1 ? lj : k : li) : '').filter(Boolean).join(' ');
+        const where = XYZ.map((n, a) => dims[a] > 1 ? axes[a] + ' ' + (a ? a === 1 ? lj : k : li) : '').filter(Boolean).join(' '), ctip = short((rd && rd.label ? rd.label + ' at ' : 'At ') + where, rd && rd.label ? String(rd.label) : 'A corner of the cube');
         if (!ed && !o.point) { K.region(c.x, c.y, c.w, c.h, { id: cid, tip: ctip }); continue; } // (nothing moves by hand here: a picture)
         K.region(c.x, c.y, c.w, c.h, { id: cid, focus: id, cursor: 'finger', cmd: ed && pe ? pe.cmds[0] : o.point && o.point[0] ? o.point[0].cmd : 'cube.view', cmds: ed && pe ? [pe.cmds[0]] : (o.point || []).filter(Boolean).map(b => b.cmd),
-          tip: (rd && rd.label ? rd.label + ': ' : '') + XYZ.map((n, a) => dims[a] > 1 ? axes[a] + ' ' + (a ? a === 1 ? lj : k : li) : '').filter(Boolean).join(' ') + (ed ? '. Click to add a place here' : '. Click to go there'),
+          tip: short((ed ? 'Click to add a place here' : 'Click to go there') + ', ' + (rd && rd.label ? rd.label + ' at ' : '') + where, (ed ? 'Click to add ' : 'Click to go to ') + (rd && rd.label ? rd.label : 'this corner')),
           down: (mx, my, e) => { if (e && e.button === 2) return; if (ed && pe) { pe.add(sel + 1, p, merge()); select(sel + 1); } else setPoint(p, merge()); } });
       }
       // the seam where a wrapped axis comes round: a line in the colour of where a move is going
@@ -427,7 +431,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
       const P = pe;
       pts.forEach((q, i) => { if (!q) return; const pid = id + '.fp' + i;
         K.region(q[0] - 5, q[1] - 5, 11, 11, { id: pid, focus: id, float: true, cursor: 'hand', cmd: P.cmds[1], cmds: P.cmds,
-          tip: 'Place ' + (i + 1) + (o.read ? ': ' + (((o.read(pl[i].x, pl[i].y, pl[i].z) || {}).label) || '') : '') + '. Drag it to another place; double-click to take it off',
+          tip: 'Place ' + (i + 1) + (o.read && (o.read(pl[i].x, pl[i].y, pl[i].z) || {}).label ? ', ' + (/** @type {CubeRead} */ (o.read(pl[i].x, pl[i].y, pl[i].z))).label : '') + '. Drag it, or double-click to take it off',
           down: () => select(i), move: (mx, my) => { const d = K.drag; if (!d || !d.moved) return; const p = under(mx, my), now = pl[i]; if (p && idxOf(p).join() !== idxOf([now.x, now.y, now.z]).join()) P.move(i, p, merge()); },
           dbl: () => { if (pl.length > 1) { P.del(i); select(Math.max(0, i - 1)); } } });
       });
@@ -438,7 +442,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
         if (c.w < bw2 + 40 || c.h < 30) return; // (top left: a mark's tag is top right)
         G.dots([from, [bx + bw2 / 2, by2 + 11]], 'amber', 1, 2, 1);
         const bid = id + '.mv' + q, hv = K.isHover(bid); G.fill(bx, by2, bw2, 11, hv ? 'white' : 'amber'); K.label(bid + '.t', bx + 3, by2 + 6, bw2 - 4, mv.label, 'ink', 'small');
-        K.region(bx, by2, bw2, 11, { id: bid, float: true, cursor: 'finger', kind: 'button', cmd: mv.cmd, args: mv.args, tip: mv.tip || mv.label, click: () => C().exec(mv.cmd, mv.args || {}) }); });
+        K.region(bx, by2, bw2, 11, { id: bid, float: true, cursor: 'finger', kind: 'button', cmd: mv.cmd, args: mv.args, tip: mv.tip || C().tipOf(mv.cmd, mv.args || {}) || mv.label, click: () => C().exec(mv.cmd, mv.args || {}) }); });
     });
     // a mark that moves (the key's home): a tag in its cell, dragged to another
     (o.marks || []).forEach((m, q) => { const dr = m.drop; if (!dr) return; const ix = idxOf(m.at), bi = zs.indexOf(ix[2]); if (bi < 0) return;
@@ -487,8 +491,8 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
       G.fill(px - 2, ly0 + lane - 7, 5, 5, mine && i === sel ? 'amber' : i ? pcol : 'white');
       if (!mine || !pe || !pe.time || !i) return;
       const hid = id + '.rt' + i, P = pe, PT = pe.time;
-      K.region(px - 4, ly0 + lane - 9, 9, 9, { id: hid, focus: id, float: true, cursor: 'ew', cmd: P.cmds[1], tip: 'Place ' + (i + 1) + ', reached ' + Math.round(msOf(q)) + ' ms after the one before: drag to change when',
-        down: () => select(i), move: (mx) => { const ms = clamp((mx - r.x - 4) / (r.w - 9) * total, cum[i - 1], cum[i - 1] + 60000); PT(i, ms - cum[i - 1], merge()); } });
+      K.region(px - 4, ly0 + lane - 9, 9, 9, { id: hid, focus: id, float: true, cursor: 'ew', cmd: P.cmds[1], tip: 'Place ' + (i + 1) + ', ' + Math.round(msOf(q)) + ' ms after the one before. Drag to change when',
+        down: () => select(i), move: (mx) => { const ms = clamp((mx - r.x - 4) / (r.w - 9) * total, cum[i - 1], cum[i - 1] + 600000); PT(i, ms - cum[i - 1], merge()); } });
     });
     // where it is now (the engine's path phase), a line in the playing colour
     const lv = src && src.live; if (lv && lv.length >= 6) { const from = lv[3] | 0, to = lv[4] | 0, f = +lv[5] || 0, ms = to === from + 1 ? cum[from] + f * (cum[to] - cum[from]) : cum[clamp(from, 0, cum.length - 1)];

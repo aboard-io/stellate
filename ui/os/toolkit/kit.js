@@ -1330,7 +1330,7 @@ K.list = (id, x, y, w, h, o) => {
     // what the row draws: across the row, never past the bevel at the sides (below, the clip cuts the last row)
     G.fill = (fx, fy, fw, fh, c) => { if (fx < ix - 0.01 || fx + fw > ix + lw + 0.01) K.rowLint.set(id + '.draw', { id, rect: [fx, fy, fw, fh], well: [ix, iy, lw, ih] }); return fill0(fx, fy, fw, fh, c); };
     try { o.draw(i, ix, ry, lw, rowH, hv, sel); } finally { G.fill = fill0; }
-    if (ry + rowH <= iy + ih) K.region(ix, ry, lw, rowH, { id: id + '.' + i, cursor: 'finger', tip: o.tip ? o.tip(i) : 'Choose', click: () => o.click && o.click(i), dbl: o.dbl ? () => /** @type {(i: number) => void} */ (o.dbl)(i) : null,
+    if (ry + rowH <= iy + ih && !(o.bare && o.bare(i))) K.region(ix, ry, lw, rowH, { id: id + '.' + i, cursor: 'finger', tip: o.tip ? o.tip(i) : 'Choose', click: () => o.click && o.click(i), dbl: o.dbl ? () => /** @type {(i: number) => void} */ (o.dbl)(i) : null,
       wheel: scroll, down: o.down ? (mx, my) => /** @type {(i: number, mx: number, my: number) => void} */ (o.down)(i, mx, my) : null, cmd: o.cmd || 'list.choose', cmds: o.cmds });
   }
   G.unclip();
