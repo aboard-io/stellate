@@ -109,7 +109,9 @@
     ["BSLIDE","B","W","K",4,0,0,0,0,4],
     ["KCMP","W","K","K",1,1,1,0,3,4],
     ["BCMP","B","B","B",2,0,1,0,3,4],
-    ["KSEL","W","K","K",1,1,0,0,0,4]
+    ["KSEL","W","K","K",1,1,0,0,0,4],
+    ["DCUBIC","B","B","L",18,0,0,0,0,4],
+    ["BQGATE","B","B","Q",11,0,1,0,31,4]
   ]/*END*/;
   // the native blocks a program may call (NATIVE): the machine's own inserts, each at its price, in the engine's order
   // (USER and MULTIMODE left out; Model.cpp INSERT_NAMES and INS_COST, held to them by tests/s88micro.cpp). A name may end in ":m", the slot's mode.
@@ -170,7 +172,7 @@
     switch (o[0]) {
       case 'BVCO': rd.push((q >> 4) & 15, (q >> 8) & 15, (q >> 12) & 15); break;
       case 'BLADDER': case 'BSVF': case 'BDIODE': rd.push(q & 15, (q >> 4) & 15); break;
-      case 'BFOLD': case 'BSH': case 'BLPG': case 'BSEL': rd.push(q & 15); break;
+      case 'BFOLD': case 'BSH': case 'BLPG': case 'BSEL': case 'BQGATE': rd.push(q & 15); break;
       case 'DLOOP': case 'BCOMB': rd.push((q >> 4) & 15); break;
     }
     if (o[1] === 'B' && !o[5]) wr.push(c[1]);
@@ -297,7 +299,7 @@
         if (o[1] === 'F' || o[2] === 'F' || o[0] === 'CONV') return fail(at + 'A SPECTRUM IN A SAMPLE REGION');
       }
       { // (a line used inside a region is that region's alone)
-        const ln = o[0] === 'DTAP' ? c[3] || 0 : o[0] === 'DWRITE' ? c[1] || 0 : o[0] === 'DLOOP' || o[0] === 'BCOMB' ? (imm | 0) & 3 : -1;
+        const ln = (o[0] === 'DTAP' || o[0] === 'DCUBIC') ? c[3] || 0 : o[0] === 'DWRITE' ? c[1] || 0 : o[0] === 'DLOOP' || o[0] === 'BCOMB' ? (imm | 0) & 3 : -1;
         if (ln >= 0 && ln < NLINE) { if (lineAt[ln] !== -2 && lineAt[ln] !== region) return fail(at + 'A LINE IN AND OUT OF A SAMPLE REGION'); lineAt[ln] = region; }
       }
       if (o[0] === 'NATIVE') {
@@ -323,7 +325,7 @@
         if (iq !== rate) return fail(at + 'A DOWN AT ANOTHER RATE THAN ITS UP');
         rate = -1; block += ratePrice(iq); continue;
       }
-      if (inside && (nm === 'DTAP' || nm === 'DWRITE' || nm === 'DLOOP' || nm === 'BCOMB')) return fail(at + 'A LINE BETWEEN UP AND DOWN');
+      if (inside && (nm === 'DTAP' || nm === 'DCUBIC' || nm === 'DWRITE' || nm === 'DLOOP' || nm === 'BCOMB')) return fail(at + 'A LINE BETWEEN UP AND DOWN');
       if (inside && nm === 'BSLIDE') return fail(at + 'A CONTROL RAMP BETWEEN UP AND DOWN');
       if (inside && (nm === 'BSIDE' || nm === 'BCLOCK')) return fail(at + 'THE KEY OR THE CLOCK BETWEEN UP AND DOWN');
       if (inside && (o[1] === 'V' || o[2] === 'V')) return fail(at + 'A VECTOR BETWEEN UP AND DOWN');
@@ -373,6 +375,7 @@
       const span=o[0]==='VBANK'?3:o[0]==='VENV'?2:o[0]==='VMIX' && c[4]?lanes.get(c[2]):0;
       for (let k=1;k<span;k++) inputs.push(kName(c[3]+k));
       if (o[0]==='BSVF' || o[0]==='BLADDER' || o[0]==='BDIODE') inputs.push('B'+(c[4]&15),'B'+((c[4]>>4)&15));
+      if (o[0]==='BQGATE') inputs.push('B'+(c[4]&15));
       if (o[0]==='BSEL' || o[0]==='BSH') inputs.push('B'+(c[4]||0));
       if (o[0]==='BVCO') inputs.push(kName(c[3]+3));
       if (o[0] === 'BFOLD') inputs.push('B'+(c[4]||0),kName(c[3]+1));
@@ -1465,6 +1468,15 @@
     const L = (ok ? prog.lines || [] : []).map(s => ({ buf: new Float32Array(Math.max(Math.floor(s * srate), CHUNK) + 4), w: 0 })); // (a chunk long at least, as the engine's)
     const FR = window.S88MicroFrame, fm = ok && FR ? FR.makeFrames(prog, code.map(c => [OPS[c[0]][0], c[1], c[2], c[3], c[4], c[5]]), srate, opt && opt.impulse) : null; // (49.6)
     const latency = ok && FR ? FR.frameLatency(prog, code.map(c => [OPS[c[0]][0], c[1], c[2], c[3], c[4], c[5]])) : 0;
+    const cubicTap = (l,d,off) => {
+      const r=l.buf,n=r.length;
+      const delay=!(d>=3)?3:Math.min(d,n-2),back=Math.ceil(delay),f=f32(back-delay);
+      const i=(l.w+off+n-back)%n;
+      const a=r[i?i-1:n-1],b=r[i],c=r[(i+1)%n],e=r[(i+2)%n];
+      const c1=f32(.5*f32(c-a)), c2=f32(f32(f32(a-f32(2.5*b))+2*c)-.5*e);
+      const c3=f32(.5*f32(e-a)+f32(1.5*f32(b-c)));
+      return f32(f32(f32(f32(f32(f32(c3*f)+c2)*f)+c1)*f)+b);
+    };
     const tap = (l, d, off) => {
       const n = l.buf.length; d = !(d >= 1) ? 1 : d > n - 2 ? n - 2 : d;
       const i = Math.floor(d), fr = f32(d - i); let wo = l.w + off; if (wo >= n) wo -= n;
@@ -1517,7 +1529,16 @@
           case 'BGLIDE': { let g = K[ai]; for (let i = 0; i < m; ++i) { g += (kb - g) * im; d[i] = g; } K[ai] = g; break; }
           case 'BNOISE': { const v = K[ai]; let sd = v >= 0 && v < 4294967296 ? v >>> 0 : 0; for (let i = 0; i < m; ++i) { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; d[i] = (sd >>> 8) / (1 << 23) - 1; } K[ai] = sd; break; }
           case 'BLAG': { let g = K[bi]; for (let i = 0; i < m; ++i) { g += (a[i] - g) * im; d[i] = g; } K[bi] = g; break; }
-          case 'BQ': { const q = Q[bi], c = im !== 0 ? 1 : 0; for (let i = 0; i < m; ++i) { const x = f32(a[i]), y = q.b0 * x + q.z1[c]; q.z1[c] = q.b1 * x - q.a1 * y + q.z2[c]; q.z2[c] = q.b2 * x - q.a2 * y; d[i] = f32(y); } break; }
+          case 'BQGATE': case 'BQ': {
+            const gate=name==='BQGATE'?B[im&15]:null, q=Q[bi], c=gate?im>>4:im;
+            for (let i=0;i<m;++i) {
+              if (gate && !(gate[i]>0)) { d[i]=a[i]; continue; }
+              const x=f32(a[i]), y=q.b0*x+q.z1[c];
+              q.z1[c]=q.b1*x-q.a1*y+q.z2[c]; q.z2[c]=q.b2*x-q.a2*y; d[i]=f32(y);
+            }
+            break;
+          }
+          case 'DCUBIC': { const l=L[bi]; for (let i=0;i<m;++i) d[i]=cubicTap(l,a[i],i); break; }
           case 'DTAP': { const l = L[bi]; for (let i = 0; i < m; ++i) d[i] = tap(l, a[i], i); break; }
           case 'DWRITE': { const l = L[di], N = l.buf.length; for (let i = 0; i < m; ++i) { let x = f32(a[i]); if (!(Math.abs(x) <= 1e30)) x = 0; l.buf[l.w] = x; if (++l.w === N) l.w = 0; } break; }
           case 'BDIV': for (let i = 0; i < m; ++i) d[i] = b[i] === 0 ? 0 : a[i] / b[i]; break;

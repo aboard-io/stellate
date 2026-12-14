@@ -37,14 +37,16 @@
     bandState:['initial']
   };
   const bandOps=Object.keys(bandCalls);
+  const gatedFilters=new Map([...filters.keys()].map(name=>[name+'When',name]));
   const phaseCalls={syncPhase:['beats','freeHz'],phaseHz:['rateHz'],phaseFrom:['rateHz','initialTurns'],phaseStep:['turnsPerSample'],blockPhaseHz:['rateHz']};
   const signatures={slideKnob:['knob'],glide:['target','amount'],fastSinTurns:['turns'],cubicSat:['signal'],...bandCalls,...phaseCalls,stepMask:['pattern','step'],noiseBlock:['seed'],noise:['seed'],noiseHz:['seed','rateHz'],lag:['signal','amount'],sampleHold:['signal','trigger'],roundAway:['signal'],softLimit:['signal'],
     beatCycle:['beats'],beatPhase:['beats'],songPhase:['beats'],blockPhase:['beats'],tickHz:['rate'],
     saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
     sinTurns:['turns'],cosTurns:['turns'],exp2:['exponent'],nextSeed:['seed'],seedNoise:['seed'],
     toDb:['amplitude'],fromDb:['decibels'],peakHold:['signal','releaseMs'],follow:['signal','attackMs','releaseMs'],mono:[],
-    tap:['line','seconds'],delaySamples:['line','signal','samples'],feedbackDelay:['line','signal','samples','feedback','damping'],tapSamples:['line','samples'],blockTap:['line','samples'],write:['line','signal'],
+    tap:['line','seconds'],delaySamples:['line','signal','samples'],feedbackDelay:['line','signal','samples','feedback','damping'],tapSamples:['line','samples'],cubicTap:['line','samples'],blockTap:['line','samples'],write:['line','signal'],
     ...Object.fromEntries(sweeps.map(name=>[name,['signal','cutoffHz','resonance']])),
+    ...Object.fromEntries([...gatedFilters.keys()].map(name=>[name,['gate','signal','frequency','Q']])),
     ...Object.fromEntries([...filters.keys()].map(name=>[name,['frequency','Q']]))};
   const chipOps = Object.keys(signatures);
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
@@ -897,8 +899,9 @@
           if (e.f==='mono') throw bad(line,'Put mono() on its own line before the first filter or calculation.');
           if (shapers.includes(e.f)) throw bad(line,'Put '+e.f+'(gain, bias, rate) on its own line before the first calculation.');
           if (sweeps.includes(e.f)) throw bad(line,'Use let wet = '+e.f+'(signal, cutoffHz, resonance) outside a branch or function.');
+          if (gatedFilters.has(e.f)) throw bad(line,'Use let wet = '+e.f+'(gate, signal, frequency, Q) outside a branch or function.');
           if (filters.has(e.f)) throw bad(line,'Use let wet = '+e.f+'(signal, frequency, Q) outside a branch or function. For stereo input put '+e.f+'(frequency, Q) on its own line first.');
-          if (e.f === 'tap' || e.f === 'tapSamples' || e.f==='blockTap') {
+          if (e.f === 'tap' || e.f === 'tapSamples' || e.f==='cubicTap' || e.f==='blockTap') {
             const usage=e.f==='tap'?'TAP(LINE, SECONDS)':e.f+'(line, samples)';
             if (e.args.length !== 2) throw bad(line, usage);
             const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, usage+': A LINE OF THE EFFECT\'S');
@@ -910,7 +913,7 @@
             if (blockRead && sampleRead) throw bad(line,'Use blockTap for every delay or keep every tap in the sample loop.');
             const delay = want(ex(e.args[1], env), e.f);
             const d = reg(e.f==='tap' ? mul(delay, { r: READS.sr, ch: true }) : delay), r = alloc();
-            emit(false, 'BK', 4, d.r); emit(false, 'DTAP', 5, 4, /** @type {number} */ (ln.at)); emit(false, 'KLAST', r, 5); return { r, ch: false };
+            emit(false, 'BK', 4, d.r); emit(false, e.f==='cubicTap'?'DCUBIC':'DTAP', 5, 4, /** @type {number} */ (ln.at)); emit(false, 'KLAST', r, 5); return { r, ch: false };
           }
           if (e.f === 'write') throw bad(line, 'WRITE(LINE, X) ON A LINE OF ITS OWN');
           return inline(e, env);
@@ -1206,11 +1209,18 @@
               [4,5,7].forEach((buf,i)=>emit(false,'BK',buf,values[i]));
               emit(false,'BSVF',4,4,bank(3,f),2048+256*sweeps.indexOf(f)+16*7+5);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
-            } else if (single && s.e.k==='call' && filters.has(s.e.f)) {
-              const {index,channel}=configureFilter(s.e,env,true);
-              const x=reg(want(ex(s.e.args[0],env),s.e.f));
+            } else if (single && s.e.k==='call' && (filters.has(s.e.f) || gatedFilters.has(s.e.f))) {
+              const kind=gatedFilters.get(s.e.f);
+              if (kind && s.e.args.length!==4) throw bad(line,'Use '+s.e.f+'(gate, signal, frequency, Q).');
+              const filter=kind?{f:kind,args:s.e.args.slice(1)}:s.e;
+              const {index,channel}=configureFilter(filter,env,true);
+              const x=reg(want(ex(filter.args[0],env),s.e.f));
+              const gate=kind?reg(bool(ex(s.e.args[0],env))):null;
               emit(false,'BK',4,x.r);
-              emit(false,'BQ',4,4,index,channel);
+              if (gate) {
+                emit(false,'BK',5,gate.r);
+                emit(false,'BQGATE',4,4,index,5+16*channel);
+              } else emit(false,'BQ',4,4,index,channel);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
             } else if (list===prog && s.e.k==='call' && (s.e.f==='peakHold'||s.e.f==='follow')) {
               const {f,args}=s.e, peak=f==='peakHold';
@@ -1392,7 +1402,7 @@
     for (let i=body.length-2;!blockRead && i>=0;i--) {
       const [op,d,r]=body[i], next=body[i+1];
       if (op!=='BK' || d!==4) continue;
-      if (next[0]==='DTAP' && buffer<bufferLimit && (MC.isInput(+r)||fixed.has(+r))) {
+      if ((next[0]==='DTAP' || next[0]==='DCUBIC') && buffer<bufferLimit && (MC.isInput(+r)||fixed.has(+r))) {
         next[2]=buffer;
         pre.push(['BK',buffer++,r,0]); preLines.push(bodyLines[i]);
       } else if (next[0]==='DWRITE') {
@@ -1555,6 +1565,12 @@
       '  let delayed = float32(a + float32(float32(b - a) * float32(d - i)))',
       '  ln.z = ln.z + (delayed - ln.z) * (1 - clamp(damping, 0, 1))',
       '  write(ln, float32(signal + clamp(feedback, -1, 1) * ln.z))', '  return delayed', 'end',
+      'def cubicTap(ln, samples)', '  let n = len(ln.b)', '  let d = clamp(samples, 3, n - 2)',
+      '  let back = ceil(d)', '  let f = float32(back - d)', '  let i = ln.w - back',
+      '  let a = ln.b[(i-1) % n]', '  let b = ln.b[i % n]', '  let c = ln.b[(i+1) % n]', '  let e = ln.b[(i+2) % n]',
+      '  let c1 = 0.5 * float32(c-a)', '  let c2 = float32(float32(float32(a-float32(2.5*b))+2*c)-0.5*e)',
+      '  let c3 = float32(0.5*float32(e-a)+float32(1.5*float32(b-c)))',
+      '  return float32(float32(float32(float32(float32(float32(c3*f)+c2)*f)+c1)*f)+b)', 'end',
       'def blockTap(ln, samples)', '  let length = len(ln.b)', '  let d = clamp(samples, 1, length - 2)',
       '  let i = floor(d)', '  let offset = ln.count % '+interval,
       '  let a = ln.b[(ln.w - i) % length]', '  let b = ln.b[(ln.w - i - 1) % length]',
@@ -1650,9 +1666,12 @@ def sweep_(z, i, sr, mode, x, hz, resonance)
   end
   return low + high
 end`);
-    const stages=r.prog.code?.filter(c=>c[0]==='BQ').length || 0;
+    const stages=r.prog.code?.filter(c=>c[0]==='BQ' || c[0]==='BQGATE').length || 0;
     if (stages) out.push(
       'let history_ = list('+2*stages+', 0)',
+      'def gated_(z, i, sr, kind, gate, x, hz, q)',
+      '  if not gate', '    return x', '  end',
+      '  return filter_(z, i, sr, kind, x, hz, q)', 'end',
       'def filter_(z, i, sr, kind, x, hz, q)',
       '  let w = 6.283185307179586 * clamp(hz, 10, sr * 0.45) / sr',
       '  let c = cos(w)',
@@ -1793,6 +1812,10 @@ end`);
           if (sweeps.includes(name)) {
             sweep+=2;
             return prefix+'sweep_(svf_, '+(sweep-2)+', sr, '+sweeps.indexOf(name)+', ';
+          }
+          if (gatedFilters.has(name)) {
+            history+=2;
+            return prefix+'gated_(history_, '+(history-2)+', sr, "'+gatedFilters.get(name)+'", ';
           }
           if (!filters.has(name)) return full;
           history+=2;

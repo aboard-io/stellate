@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2356,
+ "count": 2359,
  "strings": [
   {
    "id": "0047937377",
@@ -7024,6 +7024,14 @@
    ]
   },
   {
+   "id": "666bd59a99",
+   "text": "Vinyl",
+   "at": [
+    "effects/vinyl:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "66845c5fef",
    "text": "Add the kicks. The last pair comes closer together.",
    "at": [
@@ -7584,6 +7592,14 @@
    "at": [
     "studios/cubes:28 cubestep(recap)"
    ]
+  },
+  {
+   "id": "6ec830eb1d",
+   "text": "Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns.",
+   "at": [
+    "effects/vinyl:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6ee37ca88f",
@@ -13020,6 +13036,13 @@
    "at": [
     "libraries/cube-paths:137 fail",
     "libraries/cube-paths:150 fail"
+   ]
+  },
+  {
+   "id": "bf29b4b279",
+   "text": "Cut a stereo groove, follow it with a moving stylus and listen to the surface.",
+   "at": [
+    "effects/vinyl:6 about"
    ]
   },
   {

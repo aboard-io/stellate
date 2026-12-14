@@ -664,6 +664,7 @@ window.S88App.splFiles = {
     "transient",
     "tremolo",
     "vhs",
+    "vinyl",
     "wah",
     "wider",
     "zdf-filter",
@@ -1655,6 +1656,12 @@ window.S88App.splMetadata = {
     "title": "Second string",
     "icon": "oPLUCK",
     "about": "Move Test note to hear the string retune. Turn Follow off to use the fixed pitch."
+  },
+  "effects/vinyl": {
+    "title": "Vinyl",
+    "insert": "VINYL",
+    "icon": "fx:VINYL",
+    "about": "Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns."
   },
   "lessons/bell": {
     "icon": "oFM",

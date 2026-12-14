@@ -108,3 +108,5 @@
     { "KCMP", K_KW, K_K, K_K, 1, true, true, 0, 3, 4 },
     { "BCMP", K_B, K_B, K_B, 2, false, true, 0, 3, 4 },
     { "KSEL", K_KW, K_K, K_K, 1, true, false, 0, 0, 4 },
+    { "DCUBIC", K_B, K_B, K_L, 18, false, false, 0, 0, 4 },
+    { "BQGATE", K_B, K_B, K_Q, 11, false, true, 0, 31, 4 }, // low four bits: gate buffer, bit 4: channel

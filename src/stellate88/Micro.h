@@ -1,8 +1,10 @@
 // The microcode's machine: a program loaded and running (its instructions and the verifier: MicroProg.h).
 #pragma once
 #include "MicroProg.h"
+#include "Ring.h"
 #include "MicroFrame.h"
 #include "Fx.h"
+#include <cmath>
 #include <cstring>
 #include <memory>
 #include <vector>
@@ -14,6 +16,17 @@ namespace mc {
 struct Line {
     std::vector<float> buf;
     size_t w = 0;
+    float cubic(double d, size_t off) const {
+        const size_t n = buf.size();
+        // Reserve the neighbors on both sides. A nonfinite delay must
+        // never reach the integer conversion.
+        d = !(d >= 3) ? 3 : std::min(d, double(n - 2));
+        const size_t back = size_t(std::ceil(d));
+        size_t i = w + off + n - back;
+        if (i >= n) i -= n;
+        if (i >= n) i -= n;
+        return cubicAt(buf, n, i, float(double(back) - d));
+    }
     float tap(double d, size_t off) const {
         const size_t n = buf.size();
         d = !(d >= 1) ? 1 : d > double(n - 2) ? double(n - 2) : d; // (a NaN read 1 back, never cast to a place)

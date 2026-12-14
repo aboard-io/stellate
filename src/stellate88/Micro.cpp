@@ -122,7 +122,7 @@ void blockAccess(const Ins& in, int* rd, int& nr, int* wr, int& nw) {
     switch (in.op) {
     case BVCO: rd[nr++] = (q >> 4) & 15; rd[nr++] = (q >> 8) & 15; rd[nr++] = (q >> 12) & 15; break;
     case BLADDER: case BSVF: case BDIODE: rd[nr++] = q & 15; rd[nr++] = (q >> 4) & 15; break;
-    case BFOLD: case BSH: case BLPG: case BSEL: rd[nr++] = q & 15; break;
+    case BFOLD: case BSH: case BLPG: case BSEL: case BQGATE: rd[nr++] = q & 15; break;
     case DLOOP: case BCOMB: rd[nr++] = (q >> 4) & 15; break;
     default: break;
     }
@@ -260,7 +260,7 @@ bool verify(Prog& p, int capacity) {
             if (isFrameOp(in.op)) return fail(at + "A SPECTRUM IN A SAMPLE REGION");
         }
         { // (a line used inside a region is that region's alone)
-            const int ln = in.op == DTAP ? in.b : in.op == DWRITE ? in.d : (in.op == DLOOP || in.op == BCOMB) ? (int(in.imm) & 3) : -1;
+            const int ln = (in.op == DTAP || in.op == DCUBIC) ? in.b : in.op == DWRITE ? in.d : (in.op == DLOOP || in.op == BCOMB) ? (int(in.imm) & 3) : -1;
             if (ln >= 0 && ln < NLINE) {
                 if (lineAt[ln] != -2 && lineAt[ln] != region) return fail(at + "A LINE IN AND OUT OF A SAMPLE REGION");
                 lineAt[ln] = region;
@@ -289,7 +289,7 @@ bool verify(Prog& p, int capacity) {
             if (iq != rate) return fail(at + "A DOWN AT ANOTHER RATE THAN ITS UP");
             rate = -1; block += ratePrice(iq); continue;
         }
-        if (inside && (in.op == DTAP || in.op == DWRITE || in.op == DLOOP || in.op == BCOMB)) return fail(at + "A LINE BETWEEN UP AND DOWN");
+        if (inside && (in.op == DTAP || in.op == DCUBIC || in.op == DWRITE || in.op == DLOOP || in.op == BCOMB)) return fail(at + "A LINE BETWEEN UP AND DOWN");
         // (the KEY and the clock run at the song's rate, a sample of theirs a sample; a vector's lanes are priced once)
         if (inside && in.op == BSLIDE) return fail(at + "A CONTROL RAMP BETWEEN UP AND DOWN");
         if (inside && (in.op == BSIDE || in.op == BCLOCK)) return fail(at + "THE KEY OR THE CLOCK BETWEEN UP AND DOWN");
@@ -607,7 +607,8 @@ void Machine::decode() {
         case BLAG: x.k = &K[in.b]; break;
         case QLP: case QHP: case QAP: case QBP: case QVAR: x.p = &Q[in.d]; break;
         case BQ: x.p = &Q[in.b]; break;
-        case DTAP: x.p = &L[in.b]; break;
+        case BQGATE: x.p = &Q[in.b]; x.x[0] = R[q & 15]; break;
+        case DCUBIC: case DTAP: x.p = &L[in.b]; break;
         case DWRITE: x.p = &L[in.d]; break;
         case NATIVE: x.p = N[int(in.imm)].get(); x.x[0] = R[in.a + 1]; x.x[1] = R[in.d + 1]; x.k = &K[in.b]; break;
         case BVCO: x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
@@ -691,7 +692,7 @@ void Machine::decode() {
             int c = 0;
             if (x.a) out[c++] = &x.a;
             if (x.b) out[c++] = &x.b;
-            const int nx = x.op == BVCO ? 3 : x.op == BLADDER || x.op == BSVF || x.op == BDIODE ? 2 : x.op == BFOLD || x.op == BSH || x.op == BLPG || x.op == NATIVE || x.op == DLOOP || x.op == BCOMB || x.op == BSEL ? 1 : 0;
+            const int nx = x.op == BVCO ? 3 : x.op == BLADDER || x.op == BSVF || x.op == BDIODE ? 2 : x.op == BFOLD || x.op == BSH || x.op == BLPG || x.op == NATIVE || x.op == DLOOP || x.op == BCOMB || x.op == BSEL || x.op == BQGATE ? 1 : 0;
             for (int q = 0; q < nx; ++q) out[c++] = const_cast<const double**>(&x.x[q]);
             return c;
         };
@@ -969,6 +970,12 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             for (int i = 0; i < m; ++i) { g += (a[i] - g) * im; d[i] = g; }
             break;
         }
+        case BQGATE: {
+            Biquad& filter = Q[in.b];
+            const int channel = int(im) >> 4;
+            for (int i = 0; i < m; ++i) d[i] = xi.x[0][i] > 0 ? filter.run(float(a[i]), channel) : a[i];
+            break;
+        }
         case BQ: { Biquad& q = Q[in.b]; const int c = im != 0 ? 1 : 0; for (int i = 0; i < m; ++i) d[i] = q.run(float(a[i]), c); break; }
         case TAP_LAST:
             *d = L[in.b].tap(*a, 0);
@@ -978,6 +985,7 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             *d = ka;
             lineWrite(L[(++it)->in->d], ka);
             break;
+        case DCUBIC: { const Line& l = L[in.b]; for (int i = 0; i < m; ++i) d[i] = l.cubic(a[i], size_t(i)); break; }
         case DTAP: { const Line& l = L[in.b]; for (int i = 0; i < m; ++i) d[i] = l.tap(a[i], size_t(i)); break; }
         case DWRITE: {
             Line& l = L[in.d];

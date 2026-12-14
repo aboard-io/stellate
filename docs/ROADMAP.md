@@ -1,5 +1,16 @@
 # Stellate 88 roadmap
 
+## Pause checkpoint · December 13, 2026
+
+The last published build is `f89f34b0`. It includes the Arrange video monitor, draggable transitions and [VHS](../ui/spl/effects/vhs.spl). 25 of 56 inserts open as editable SPL.
+
+1. **Fix live audition gaps before shipping Vinyl.** [Vinyl](../ui/spl/effects/vinyl.spl), the generated files, chip changes and tests are local and uncommitted. A Chromium loop test while changing Wear showed 41 scheduling gaps totaling 293 ms. Recheck in isolation with `node build/review/tapegap.mjs 'http://localhost:8088/?boot=off#design/effects/vinyl' build/review/vinylqa` on the original workstation. Profile live rendering alongside the offline comparison. Consider using the existing WebAssembly DSP for expensive previews. Preserve responsive knobs, continuity during edits and the last valid sound.
+2. **Finish the chip review.** Vinyl uses 1,203 cycles per sample versus 60 native. Keep native playback available. Fixed-speed native comparisons passed. Holding inactive filter state corrected a discrepancy switching between mono and stereo. Add regression tests for speed changes, stops, restarts, four-point delay reads (`DCUBIC`) and conditional filters (`BQGATE`) across the SPL reference, JavaScript and WebAssembly. Check both displays, document the operations and update the insert count only after verification.
+3. **Continue SPL and chip work.** Prioritize reusable operations, editable panels and short examples. Compare remaining native effects and picture operations for fidelity, cost and timing. Give compiler errors a useful source line and a way to try the correction.
+4. **Return to the playing experience.** Review icon families and screen layouts at actual size, keep the video monitor and timing controls consistent across displays, and test one-handed Acid composition on a real phone. Continue the listening-led tutorial revisions and observe an uncoached player making, saving and reopening a piece.
+
+The sections below retain the full roadmap and evidence for completed work.
+
 ## Genre catalogue
 
 [Review and listening notes](GENRES.md) · [516 genre records](GENRES.tsv)
