@@ -65,13 +65,14 @@
     {
       "name": "LOSS STUDIO",
       "where": "Looper, beside the loop controls",
-      "text": "Send a track to two loops. Each send takes the sound after the track fader. Choose TRACKS for a mix or EXTERNAL for the input. Use INPUT and SOLO to check a blend before recording. BYPASS silences a return while its clock runs. STOP ALL stops the track loops, cancels unfinished captures and keeps finished takes.",
+      "text": "Send a track to two loops. Each send takes the sound after the track fader. Choose TRACKS for a mix or EXTERNAL for the input. Use INPUT and SOLO to check a blend before recording. BYPASS silences a return while its clock runs. STOP ALL stops the track loops, cancels unfinished captures and keeps finished takes. SONG sets how loud the song plays under the loops.",
       "cmds": [
         "loss.view",
         "loss.source",
         "loss.send",
         "loss.listen",
-        "loss.stopAll"
+        "loss.stopAll",
+        "loss.dry"
       ]
     },
     {
@@ -93,6 +94,12 @@
         "loss.set",
         "loss.reset"
       ]
+    },
+    {
+      "name": "AGE TAPE",
+      "where": "Loss Studio, DECK, at the lower right",
+      "text": "Record a loop and open its DECK. AGE TAPE shows when the take is finished and has room for copies. Press it. The loop plays alone and each pass is copied through tape. You hear the latest copy. Listen for the top end going soft. Raise SONG to bring the song back under it.",
+      "cmds": ["loss.age"]
     },
     {
       "name": "A THREE-BEAT WAVE",

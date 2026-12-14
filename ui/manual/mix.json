@@ -78,6 +78,12 @@
       "cmds": ["insert.prog"]
     },
     {
+      "name": "TAPE LOOP",
+      "where": "the insert editor, with a tape loop insert",
+      "text": "LOOP sets the length of one turn of the tape, from 1/16 to 1 BAR. The loop takes up to one bar, less at a slow tempo. Choose FREE MS to set the time by hand with the knob beside it. Try a short loop, then a long one, and listen to how soon the sound comes round again.",
+      "cmds": ["insert.duration"]
+    },
+    {
       "name": "FIR ECHO",
       "where": "the insert editor, with a FIR ECHO insert",
       "text": "An early-90s console chip's echo. DELAY in 16 ms steps to 240 ms, FEEDBACK, LEVEL, and INVERT for a wide right side. The echo returns through eight taps of filter, heard and fed back. MODE picks the taps: CLEAR, DARK, WARM, THIN, HOLLOW, or OWN. TAPS sets each, -128 to 127; moving one makes them OWN.",

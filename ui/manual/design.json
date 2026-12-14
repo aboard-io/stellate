@@ -50,7 +50,7 @@
     {
       "name": "THE PATCH",
       "where": "the middle",
-      "text": "The boxes and their cables. Drag a box by its title. Click an output, then an input, to plug a cable; click a plugged input to pull its cable. Amber cables carry signal, blue ones carry control. ADD adds a box; the bin removes the one picked.",
+      "text": "The boxes and their cables. Drag a box by its title. Click an output, then an input, to plug a cable; click a plugged input to pull its cable. Amber cables carry signal, blue ones carry control. ADD adds a box; the bin removes the one picked. In SPL, design.dsp builds a patch like this from lists of nodes and wires.",
       "cmds": [
         "design.addMenu",
         "design.add",
@@ -58,18 +58,20 @@
         "design.move",
         "design.removeNode",
         "design.wire",
-        "design.unwire"
+        "design.unwire",
+        "design.dsp"
       ]
     },
     {
       "name": "THE NODE, THE KNOBS, THE MICROCODE",
       "where": "the right",
-      "text": "Open an effect with the pencil in Mix. ON shows the insert you picked. Choose another copy to adjust its knobs or bypass it. For shared SPL effects, choose This insert or All. For a pad or group, play the song and try Solo. Below the controls, follow the instructions the DSP runs and check how much time they take.",
+      "text": "Open an effect with the pencil in Mix. ON shows the insert you picked. Choose another copy to adjust its knobs or bypass it. For shared SPL effects, choose This insert or All. For a pad or group, play the song and try Solo. Below the controls, follow the instructions the DSP runs and check how much time they take. HIDE folds them away. MICROCODE brings them back.",
       "cmds": [
         "design.param",
         "design.knob",
         "design.setting",
-        "design.edit"
+        "design.edit",
+        "design.code"
       ]
     },
     {
@@ -100,6 +102,18 @@
       ]
     },
     {
+      "name": "HEAR A DESIGN",
+      "where": "over the patch, beside RACK and BOARD",
+      "text": "HEAR plays a sound design as it stands, with no track. A voice design plays a note, as a track would. An effect design gets the test buzz. Turn on AS I TURN and the design plays again each time you turn a knob or move a cable. Both buttons show on BOARD and RACK, not on SPL.",
+      "cmds": ["design.hear", "design.hearOn"]
+    },
+    {
+      "name": "MODULAR",
+      "where": "SOUND, an operator; then RACK, ADD MODULE",
+      "text": "On SOUND, click an operator's kind and choose MODULAR, then a rack. The rack is built as a voice design and the operator plays it LIVE, so you hear each knob and cable as it moves. On DESIGN, in RACK view, ADD MODULE lists oscillators, filters and envelopes. Pick one and it lands at the right of the rack, unpatched. Cable it in to hear it.",
+      "cmds": ["op.modular", "design.module"]
+    },
+    {
       "name": "AS SPL",
       "text": "In Mix, open the pencil beside an SPL effect. Change a control label. On touch, OK keeps the draft. For shared effects, This insert (This one on touch) saves a separate program. All updates every copy. Each takes one undo step. Revert drops your edits. To rearrange the panel, move the control lines. Moving knob lines changes which sounds the controls affect.",
       "cmds": [
@@ -107,6 +121,12 @@
         "design.text",
         "design.textRevert"
       ]
+    },
+    {
+      "name": "TEST AN SPL EFFECT",
+      "where": "DESIGN, with an SPL effect open",
+      "text": "Open an SPL effect with the pencil in MIX. TEST swaps the live insert for a separate test signal. LIVE swaps back. The knobs under the preview change the draft before you apply it. On the keyboard strip, LOOP repeats the test sound. SWEEP runs a sine from 40 Hz to 10 kHz and back. Play a key to hold one pitch. With a voice open, HOLD sustains a note while you adjust it.",
+      "cmds": ["design.listen", "design.preview", "design.signal"]
     },
     {
       "name": "COMPLETE A WORD",

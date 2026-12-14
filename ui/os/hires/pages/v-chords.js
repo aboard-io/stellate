@@ -18,11 +18,18 @@ V.add({ key: 'chords', name: 'CHORDS', icon: 'chord', tip: 'Edit the song\'s cho
 // the sequence alone. The insert position belongs to the clicked button.
 /** @param {string} id @param {number} x @param {number} y @param {number} p @param {number} i @param {boolean} end */
 function addButton(id,x,y,p,i,end) {
-  K.menuButton(id,x,y,end?80:22,end?16:18,{
-    label:end?'CHORD':'',icon:'plus',primary:end,font:'small',menuW:200,
+  // (K.menuButton's part, done here so the region names the command its menu runs)
+  const w=end?80:22,h=end?16:18;
+  const open=()=>{
+    const items=/** @type {MenuItem[]} */ (window.S88App.chordAddItems(M.song,p,i).map(it=>
+      'head' in it?{sep:true,label:it.head}:Object.assign(C.itemOpts(it.cmd,it.args),it,{icon:null})));
+    K.openMenu(id,x,y+h+1,200,items,-1,k=>{const it=items[k]; if (it && it.cmd) C.exec(it.cmd,it.args);});
+  };
+  K.button(id,x,y,w,h,{
+    label:end?'CHORD':'',icon:'plus',primary:end,font:'small',cmds:['chord.add'],args:{p,i},
+    on:!!K.menu && K.menu.id===id,click:null,
     disabled:!C.can('chord.add',{p,i}),tip:end?'Add a chord at the end':'Add a chord after this one',
-    items:()=>window.S88App.chordAddItems(M.song,p,i).map(it=>
-      'head' in it?{sep:true,label:it.head}:{...it,icon:null})
+    down:()=>{ if (K.menu && K.menu.id===id) { K.menu=null; return; } open(); }
   });
 }
 // ======================================================================= the editor of one chord: a strip

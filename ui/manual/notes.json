@@ -70,8 +70,8 @@
     {
       "name": "THE STEPS",
       "where": "the middle of the page, on a MONO track in STEPS view",
-      "text": "Drag a note up or down to change pitch. GATE turns a step on or off. Try TIE to hold one note into the next step. Try SLIDE on the next note to hear the pitch glide into it. ACCENT gives the attack more bite. On touch, choose TIE, SLIDE or ACCENT at the top, then tap the row below the notes. Steps remembers this choice separately from the drum grid.",
-      "cmds": ["step.pitch", "step.gate", "step.tie", "step.slide", "step.accent"]
+      "text": "Drag a note up or down to change pitch. GATE turns a step on or off. Try TIE to hold one note into the next step. Try SLIDE on the next note to hear the pitch glide into it. ACCENT gives the attack more bite. On touch, choose TIE, SLIDE or ACCENT at the top, then tap the row below the notes. Steps remembers this choice separately from the drum grid. A room's AC also sets how hard the note hits.",
+      "cmds": ["step.pitch", "step.gate", "step.tie", "step.slide", "step.accent", "step.velocity"]
     },
     {
       "name": "THE SUB CHAIN",
