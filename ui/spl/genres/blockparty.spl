@@ -1,9 +1,10 @@
-# BLOCKPARTY, of the FUNK family: 112 BPM, swung 25, 4/4, in E AEO.
+# BLOCKPARTY, HIP-HOP · 112 BPM, swung 25, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js blockparty
 use "genres"
 use "grooves"
 
 genre("BLOCKPARTY", "FUNK")
+tradition("HIP-HOP")
 tempo(112, 25)
 meter("4/4")
 key("E", "AEO", "BLUES")

@@ -1,0 +1,60 @@
+# @title Acid Line
+# @icon studioAcid
+# @about One saw, one squelchy filter and sixteen steps. Learn the slides, accents and sweeps that make a bass talk.
+use "room"
+
+let room = {
+  title: "ACID LINE",
+  surface: "rack",
+  setup: "racks/acid-box",
+  track: 1,
+  tempo: 126,
+  steps: true,
+  # The box starts dull: the filter open, no ring, a long decay, no slides and no accents.
+  start: [turn("DIODE", "CUTOFF", 6), turn("DIODE", "REGEN", 0.2), turn("FILTER ENV", "DECAY", 600)],
+  knobs: [bigknob("DIODE", "CUTOFF", "Cutoff"), bigknob("DIODE", "REGEN", "Resonance"),
+          bigknob("DIODE", "ENV MOD", "Env mod"), bigknob("FILTER ENV", "DECAY", "Decay"),
+          bigknob("DIODE", "ACCENT", "Accent"), bigknob("OSC", "TUNE", "Tune")],
+  lesson: [
+    step("Hear the line",
+      [listen(4000)],
+      "Press PLAY and listen. Sixteen steps, one bar, round and round: every note the same length and strength.",
+      played(1),
+      "A bass box plays a pattern of sixteen steps. Each holds a note or a rest. Plain like this, it sounds like a machine."),
+    step("Close the filter",
+      [listen(500), turn("DIODE", "CUTOFF", 1.2), listen(3000)],
+      "While it plays, turn CUTOFF down until the buzz goes and only a round thump is left.",
+      turned("DIODE", "CUTOFF", "below", 2),
+      "The filter decides how bright the saw is. Closed, the line is dark; everything that follows opens it again, note by note."),
+    step("Make it squelch",
+      [turn("DIODE", "REGEN", 0.85), listen(3000)],
+      "Turn RESONANCE up past three quarters. Listen for the wet, vocal edge on every note.",
+      turned("DIODE", "REGEN", "above", 0.7),
+      "Resonance rings at the cutoff. On a diode filter it squelches: this is the sound people mean by acid."),
+    step("Snap the envelope",
+      [turn("FILTER ENV", "DECAY", 120), listen(3000)],
+      "Turn DECAY down below 150. Each note should open with a blip and snap shut.",
+      turned("FILTER ENV", "DECAY", "below", 150),
+      "The envelope opens the filter at the start of every note. A short decay makes each one talk: a quick yow, not a long sweep."),
+    step("Slide between notes",
+      [slideon(3), listen(4000)],
+      "Turn on SL under step 7 and step 12. The pitch now glides into those notes from the one before.",
+      slides(2),
+      "A slide joins two notes: the pitch bends from one to the next and the filter does not start again. Slides make a line sing."),
+    step("Accent a few steps",
+      [accenton(0), listen(4000)],
+      "Turn on AC under two or three steps. Accented notes hit harder and open the filter further.",
+      accents(2),
+      "Accents give the line a pulse of its own, against the drums. Two or three are enough: accent everything and nothing stands out."),
+    step("Make the line your own",
+      [setstep(9, 39), setstep(12, 0), listen(4000)],
+      "Change three steps. Drag a note up or down, or click it to make a rest.",
+      changed(3),
+      "The notes matter less than where they fall. A rest in the right place does more than a new pitch."),
+    step("Ride the cutoff",
+      [turn("DIODE", "CUTOFF", 5), listen(2500), turn("DIODE", "CUTOFF", 1.5), listen(2500)],
+      "With it playing, sweep CUTOFF slowly up past 4. This is how a whole track is played: one hand on the filter.",
+      both(played(1), turned("DIODE", "CUTOFF", "above", 4)),
+      "Close, squelch, snap, slide, accent, sweep: that is the acid line. Open it in the editor to make a song around it.")
+  ]
+}

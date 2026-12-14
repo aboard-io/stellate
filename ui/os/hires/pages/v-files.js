@@ -21,8 +21,7 @@ function imageOf(b64) {
 
 /** @param {Rect} r */
 function draw(r) {
-  const c = V.header(r, 'FILES', 'pFiles'), tab = tabOf();
-  K.tabs('fl.tab', r.x + 120, r.y + 4, 3 * 118 - 2, 18, [1, 2, 3].map(v => ({ id: 'fl.tab.' + v, cmd: 'files.tab', args: { v } })));
+  const tab = tabOf(), c = V.header(r, 'FILES', 'pFiles', { views: [1, 2, 3].map(v => ({ id: 'fl.tab.' + v, cmd: 'files.tab', args: { v }, label: /** @type {FilesTab} */ (TABS[v]).label, icon: /** @type {FilesTab} */ (TABS[v]).icon })) });
   if (tab === 1) { if (!U.files.songs || A.filesDirty) refresh(); diskBox(c); }
   else if (tab === 2) presets(c);
   else inits(c);
@@ -78,7 +77,7 @@ function diskBox(c) {
       const n = i0 + k, x = x0 + k * (fw + gap), look = P.diskLook(factsOf(it));
       G.fill(x + 6, ly + 6, fw - 12, 18, 'paper'); G.fill(x + 6, ly + 6, 3, 18, 't' + clamp(look.band - 8, 0, 7));
       K.elide('fl.dn' + n, x + 12, ly + 15, fw - 20, it.name, 'ink', 'small');
-      if (it.kind === 'saved' && K.isHover('fl.disk' + n)) K.button('fl.ddel' + n, x + fw - 22, ry - 4, 18, 16, { cmd: 'disk.delete', args: { name: it.name }, label: '', flat: true });
+      if (it.kind === 'saved' && K.isHover('fl.disk' + n)) K.button('fl.ddel' + n, x + fw - 22, ry - 4, 18, 14, { cmd: 'disk.delete', args: { name: it.name }, label: '', flat: true });
     });
     i += row.length;
   }
@@ -87,9 +86,9 @@ function diskBox(c) {
 /** @param {Rect} c */
 function presets(c) {
   const kind = U.files.kind;
-  KINDS.forEach((k, v) => { const w = (c.w - 12 - (KINDS.length - 1) * 2) / KINDS.length; K.button('fl.kind.' + v, c.x + 6 + v * (w + 2), c.y, w, 20, { cmd: 'presets.kind', args: { v } }); });
+  { const cs = K.cols(c.x + 6, c.w - 12, KINDS.map(() => '1fr'), 2); KINDS.forEach((k, v) => K.button('fl.kind.' + v, cs[v][0], c.y, cs[v][1], K.H, { cmd: 'presets.kind', args: { v } })); }
   const all = allOf(kind), cats = ['ALL'].concat([...new Set(all.map(catOf))]);
-  const y = c.y + 28, h = c.h - 34;
+  const y = c.y + K.ROW + 4, h = c.h - K.ROW - 10;
   K.list('fl.cats', c.x + 6, y, 150, h, { n: cats.length, rowH: 20, sel: Math.max(0, cats.indexOf(U.files.cat)), cmd: 'presets.cat',
     draw: (i, x, yy, w, hh, hv, sel) => { G.icon('folder', x + 4, yy + 4, sel ? 'white' : 'g4'); K.label('fl.cat' + i, x + 20, yy + hh / 2, w - 24, cats[i], sel ? 'white' : 'ink'); }, click: i => C.exec('presets.cat', { cat: cats[i] }), tip: i => 'Show ' + cats[i] });
   const shown = shownPresets();
@@ -115,10 +114,11 @@ function presets(c) {
     if (q.feel) K.label('fl.lfe', r.x, r.y + 112, r.w, q.feel + ' · ' + q.tempo + ' · ' + q.bpm + ' BPM · COLOUR ' + (q.colour || 'NONE') + ' · TRIM ' + sg(q.trim) + ' · TONE ' + sg(q.tone), 'g5', 'small');
     if (!fit) K.label('fl.lf', r.x, r.y + 128, r.w, q.mode === 3 ? 'A drum pattern: choose a drum track.' : 'A theme: choose a track that is not drums.', 'g4', 'small');
   }
-  if (kind === 'fx') ['A', 'B', 'C'].forEach((s, k) => K.button('fl.fx' + k, r.x + k * 70, r.y + 40, 64, 24, { cmd: 'preset.load', args: { for: 'fx', slot: k, name: p.name }, label: 'SLOT ' + s, icon: null, tip: 'Load into effect slot ' + s }));
-  else K.button('fl.load', r.x, r.y + 40, 160, 28, { cmd: 'preset.load', args: loadArgs(kind, p), label: 'LOAD', icon: 'import', primary: true, tip: 'Load it into ' + where });
-  if (kind === 'library' || kind === 'grooves') K.button('fl.hear', r.x + 168, r.y + 40, 110, 28, { cmd: 'preset.hear', args: { for: kind, name: p.name }, label: 'HEAR IT', icon: 'speaker' });
-  if (p.src === 'USER') K.button('fl.pdel', r.x + r.w - 100, r.y + 40, 100, 28, { cmd: 'preset.delete', args: { kind, name: p.name }, label: 'DELETE' });
+  const f = K.flow(r.x, r.y + 40, 6);
+  if (kind === 'fx') ['A', 'B', 'C'].forEach((s, k) => K.button('fl.fx' + k, f.take(64), f.y, 64, K.H, { cmd: 'preset.load', args: { for: 'fx', slot: k, name: p.name }, label: 'SLOT ' + s, icon: null, tip: 'Load into effect slot ' + s }));
+  else K.button('fl.load', f.take(160), f.y, 160, 24, { cmd: 'preset.load', args: loadArgs(kind, p), label: 'LOAD', icon: 'import', primary: true, tip: 'Load it into ' + where });
+  if (kind === 'library' || kind === 'grooves') K.button('fl.hear', f.take(110), f.y + 3, 110, K.H, { cmd: 'preset.hear', args: { for: kind, name: p.name }, label: 'HEAR IT', icon: 'speaker' });
+  if (p.src === 'USER') K.button('fl.pdel', r.x + r.w - 100, f.y + (kind === 'fx' ? 0 : 3), 100, K.H, { cmd: 'preset.delete', args: { kind, name: p.name }, label: 'DELETE' });
 }
 V.files = { KINDS, allOf, catOf, shownPresets, diskItems, INITS, refresh, loadArgs: (/** @type {string} */ k, /** @type {{ name: string }} */ p) => loadArgs(k, p) }; // (LO-RES's FILES lists them too)
 
@@ -127,7 +127,7 @@ V.files = { KINDS, allOf, catOf, shownPresets, diskItems, INITS, refresh, loadAr
 function inits(c) {
   // a plain grid from the top left: buttons of one size, each icon at its own drawn size (16 where it has one, else 12:
   // never scaled), the words beside it
-  const bw = 196, bh = 24, gap = 6, cols = Math.max(1, Math.floor((c.w - 12 + gap) / (bw + gap)));
+  const bw = 196, bh = K.H, gap = 6, cols = Math.max(1, Math.floor((c.w - 12 + gap) / (bw + gap)));
   INITS().forEach(([label, icon], i) => {
     const x = c.x + 6 + (i % cols) * (bw + gap), y = c.y + Math.floor(i / cols) * (bh + gap), isz = G.iconSizes(icon).includes(16) ? 16 : 12;
     K.button('fl.i' + i, x, y, bw, bh, { cmd: 'init.part', args: { i }, label: '', icon: null });

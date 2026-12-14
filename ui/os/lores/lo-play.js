@@ -154,7 +154,6 @@ function moves(r, p) {
     { row: sm.slice(0, 4) }, { row: sm.slice(4, 8) },
     { row: [{ btn: { cmd: 'perform.hold', args: { v: 0 }, col: 'select' } }, { btn: { cmd: 'perform.hold', args: { v: 1 }, col: 'select' } }] },
     { head: tr.name + ' · ' + pat.name + ': LANES RECORDED' },
-    lanes.length ? null : { text: 'NONE', col: 'g5' },
     ...lanes.map(P => ({ row: [{ label: P.name }, { w: 90, btn: { cmd: 'perform.clearLane', args: { t, k: P.k }, label: 'CLEAR', icon: 'del' } }] })),
     lanes.length ? { btn: { cmd: 'perform.clearTrack', args: { t }, icon: 'trash' } } : null,
     { head: 'THE MASTER' },

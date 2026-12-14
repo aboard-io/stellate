@@ -1,5 +1,0 @@
-# @preset 2
-# @icon vidWaves
-# @about Mirror a second clip and watch the ribbons change direction.
-
-vid.backdrop name="WAVES" gen="SWOOP" speed=90 knobs=[3, 60, 4, 8, 6]

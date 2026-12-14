@@ -1,12 +1,13 @@
-# WHISPER RAP, of the TRIP HOP family: 78 BPM, swung 75, 4/4, in D PHR.
+# WHISPER RAP, BEAT MUSIC · 78 BPM, swung 75, 4/4, in D PHR.
 # Run from an empty machine: node tools/genres.js whisper-rap
 use "genres"
 use "grooves"
 
 genre("WHISPER RAP", "TRIP HOP")
+tradition("BEAT MUSIC")
 tempo(78, 75)
 meter("4/4")
-key("D", "PHR", "AEO")
+key("D", "PHR", "PHR")
 harmony("SEVENS", "NONE")
 form("SONG", 8)
 verse(cycle("ONE"))

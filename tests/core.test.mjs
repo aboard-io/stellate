@@ -109,15 +109,15 @@ const ip = C.describe('insert.param', Object.assign({ k: 0 }, ia)); C.act('inser
 check(ip.kind === 'number' && A.inserts(M.song.tracks[tm])[0].p[0] === 33, 'an insert setting: a number, set');
 check(C.describe('insert.key', ia).kind === 'choice' && C.describe('insert.key', ia).opts[0] === 'ITSELF', 'a COMPRESSOR\'s KEY: ITSELF first');
 C.act('group.add'); const out = C.describe('track.out', { t: tm });
-check(out.kind === 'choice' && out.opts.length === 2 && out.opts[0] === 'MASTER', 'OUTPUT: the master and the group (' + out.opts.join(', ') + ')');
+check(out.kind === 'choice' && out.opts.length === 3 && out.opts[0] === 'MASTER' && out.opts[2] === 'A NEW GROUP', 'OUTPUT: the master, the group and a new one (' + out.opts.join(', ') + ')');
 C.act('track.out', { t: tm }, 1); check(M.song.tracks[tm].out === 1, 'a track sent to the group');
 const ft = C.describe('fx.type', { k: 1 }); C.act('fx.type', { k: 1 }, ft.opts.indexOf('ECHO'));
 check(M.song.fx[1].type === 'ECHO' && C.describe('fx.type', { k: 1 }).text === 'ECHO', 'EFFECT TYPE: ECHO by its place');
 if (!M.song.fx[1].sync) C.act('fx.sync', { k: 1 });
 const dv = C.describe('fx.div', { k: 1 }); check(dv.kind === 'choice' && dv.opts.length > 3, 'SYNCED TIME: a choice of ' + dv.opts.length);
 C.act('track.level', { t: tm }, 64); check(M.song.tracks[tm].level === 64 && C.describe('track.level', { t: tm }).kind === 'number', 'LEVEL: a number, set');
-const lv = M.song.tracks.map(tr => tr.level); C.act('mix.flat');
-check(JSON.stringify(M.song.tracks.map(tr => tr.level)) === JSON.stringify(lv), 'FLAT MIX asks first: headless, nothing done');
+C.act('mix.flat'); check(M.song.tracks.every(tr => tr.level === 80), 'FLAT MIX does not ask: undo puts the mix back');
+const sn = M.song.name; M.song.name = 'KEPT'; C.act('song.init'); check(M.song.name === 'KEPT', 'EMPTY SONG asks first: headless, nothing done'); M.song.name = sn;
 
 console.log(failures ? failures + ' FAILED' : 'the core: ok');
 process.exit(failures ? 1 : 0);

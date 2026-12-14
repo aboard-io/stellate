@@ -1,0 +1,85 @@
+# LISTS, part of SPL's standard library: the small things done to lists and words that SPL's own functions leave out.
+#   use "lists"
+#   say unique([3, 1, 3, 2])                 # [3, 1, 2]
+#   say wrap_at([60, 64, 67], 4)             # 64
+#   say pad_left(7, 3, "0")                  # 007
+
+# the list with each value once, in the order first met
+def unique(xs)
+  let out = []
+  for x in xs
+    if not has(out, x)
+      push(out, x)
+    end
+  end
+  return out
+end
+
+# how many times V is in the list
+def tally(xs, v)
+  let n = 0
+  for x in xs
+    if x == v
+      n = n + 1
+    end
+  end
+  return n
+end
+
+# the place I of the list, going round: -1 the last, len(xs) the first again
+def wrap_at(xs, i)
+  if len(xs) == 0
+    fail "Give wrap_at a list with something in it."
+  end
+  return xs[i % len(xs)]
+end
+
+# the list turned K places to the left: rotate_list([1, 2, 3], 1) is [2, 3, 1]
+def rotate_list(xs, k)
+  let out = []
+  for i in range(len(xs))
+    push(out, xs[(i + k) % len(xs)])
+  end
+  return out
+end
+
+# lists inside the list laid end to end, one level deep
+def flatten(xs)
+  let out = []
+  for x in xs
+    if type(x) == "list"
+      out = out + x
+    else
+      push(out, x)
+    end
+  end
+  return out
+end
+
+# the value T of the way from A to B: 0 is A, 1 is B, 0.5 halfway
+def lerp(a, b, t)
+  return a + (b - a) * t
+end
+
+# a value as words, filled out to N letters with CH before it (or after it, pad_right)
+def pad_left(x, n, ch)
+  if len(str(ch)) == 0
+    fail "Pad with a letter, such as \"0\" or \" \"."
+  end
+  let s = str(x)
+  while len(s) < n
+    s = ch + s
+  end
+  return s
+end
+
+def pad_right(x, n, ch)
+  if len(str(ch)) == 0
+    fail "Pad with a letter, such as \"0\" or \" \"."
+  end
+  let s = str(x)
+  while len(s) < n
+    s = s + ch
+  end
+  return s
+end

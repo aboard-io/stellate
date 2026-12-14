@@ -1,7 +1,0 @@
-# @icon rx:VAPOUR
-# @about Close the filter and let a dotted echo hang in the air.
-# @pad 19 t5 rx:VAPOUR
-section.transition k=here.section mode="VAPOUR" steps=[
-  {op: "FILTERDROP", parts: 1},
-  {op: "ECHOOUT", parts: 1}
-]

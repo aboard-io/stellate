@@ -24,15 +24,22 @@ const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const DEGREES = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const SECTIONS = ['VERSE', 'CHORUS', 'BRIDGE'];
 // the choices, as genres.json describes them (its "fields")
+const PRACTICES = [
+  { label: 'AUTO', tip: 'Use the usual parts for this style' },
+  { label: 'DRONE', tip: 'The lowest part holds the home note' },
+  { label: 'RESPONSE', tip: 'Lead and keys take turns a bar at a time' },
+  { label: 'INTERLOCK', tip: 'Lead and keys divide the eighth notes between them' },
+  { label: 'FLEXIBLE', tip: 'Players lean ahead or behind the beat together' }
+];
 /** @type {{ f: string, label: string, list: string[], names?: string[], tip: string }[]} */
 const CHOICES = [
-  { f: 'meter', label: 'METER', list: ['44', '34', '128'], names: ['4/4', '3/4', '12/8'], tip: 'Meter' },
+  { f: 'meter', label: 'METER', get list() { return band().meters.map((/** @type {BandPulse} */ p) => p.id); }, get names() { return band().meters.map((/** @type {BandPulse} */ p) => p.name); }, tip: 'Meter' },
   { f: 'key', label: 'KEY', list: KEYS, tip: 'Key' },
-  { f: 'mode', label: 'MODE', list: ['ION', 'DOR', 'PHR', 'LYD', 'MIX', 'AEO', 'HAR', 'PMAJ'], tip: 'Chords\' mode' },
-  { f: 'subj', label: 'SCALE', list: ['ION', 'DOR', 'PHR', 'LYD', 'MIX', 'AEO', 'HAR', 'PMAJ', 'PENT', 'BLUES'], tip: 'Themes\' scale' },
+  { f: 'mode', label: 'MODE', list: ['ION', 'DOR', 'PHR', 'LYD', 'MIX', 'AEO', 'HAR', 'PMAJ', 'HIJAZ', 'SHUR', 'HOMAYUN', 'CHAHARGAH', 'PELOG'], tip: 'Chords\' mode' },
+  { f: 'subj', label: 'SCALE', list: ['ION', 'DOR', 'PHR', 'LYD', 'MIX', 'AEO', 'HAR', 'PMAJ', 'HIJAZ', 'SHUR', 'HOMAYUN', 'CHAHARGAH', 'PELOG', 'PENT', 'BLUES'], tip: 'Themes\' scale' },
   { f: 'follow', label: 'FOLLOW', list: ['DEG', 'SEMI', 'NONE'], tip: 'Themes follow chords: by degree, semitone, or not' },
   { f: 'chord', label: 'CHORDS', list: ['PLAIN', 'SEVENS', 'NINE', 'DOM7', 'JAZZ'], tip: 'Chord richness' },
-  { f: 'plan', label: 'FORM', list: ['SONG', 'DANCE', 'HEAD', 'BLUES', 'DUB', 'ARC'], tip: 'Song form' },
+  { f: 'plan', label: 'FORM', get list() { return Object.keys(band().FORMS); }, tip: 'Song form' },
   { f: 'secbars', label: 'SECTION', list: ['8', '12', '16'], names: ['8 BARS', '12 BARS', '16 BARS'], tip: 'Bars a section' },
   { f: 'keys', label: 'KEYS', list: ['STAB', 'LINE'], tip: 'Keys: chords or a line' },
   { f: 'sent', label: 'LEAD', list: ['VARY', 'LONG', 'HOLD', 'AABB'], tip: 'Lead phrasing' },
@@ -52,14 +59,14 @@ const degreesOf = text => { const out = []; for (const w of String(text).trim().
 const choiceOf = (/** @type {string} */ f) => CHOICES.find(q => q.f === f) || null;
 const NUMS = { bpm: { label: 'TEMPO', min: 40, max: 240, tip: 'BPM' }, swing: { label: 'SWING', min: 0, max: 90, tip: 'Swing' } };
 
-/** steps a bar: 12 for 3/4 and 12/8, else 16 @param {Partial<BandGenre> | null | undefined} g */
-const stepsOf = g => g && (g.meter === '34' || g.meter === '128') ? 12 : 16;
+/** track steps per musical bar @param {Partial<BandGenre> | null | undefined} g */
+const stepsOf = g => band().pulse(g?.meter).steps;
 /** a lane or theme fitted to n steps @param {string} s @param {number} n */
 const fit = (s, n) => (String(s || '') + '.'.repeat(n)).slice(0, n);
-// a theme's bars: two once it runs past 16 cells (24 at 12 steps a bar, 32 at 16; THE LIBRARY's and the factory's are one)
-const barsOf = (/** @type {string | undefined} */ s) => String(s || '').length > 16 ? 2 : 1;
+// Count against the original meter before resizing a theme.
+const barsOf = (/** @type {string | undefined} */ s, n = stepsOf(draft())) => String(s || '').length > n ? 2 : 1;
 /** a theme fitted to its bars at the genre's steps @param {BandGenre} g @param {string | undefined} s */
-const fitT = (g, s) => fit(s || '', stepsOf(g) * barsOf(s));
+const fitT = (g, s) => fit(s || '', stepsOf(g) * barsOf(s, stepsOf(g)));
 /** the steps of chair t's theme @param {number} t */
 const themeSteps = t => { const g = draft(); return g ? stepsOf(g) * barsOf(g.themes[t]) : 16; };
 // the sounds each member has had in the factory's genres: the choices for each
@@ -104,7 +111,7 @@ const BLANK = () => /** @type {BandGenre} */ ({ name: 'MY GENRE', family: 'YOURS
   drums: { K: 'x...x...x...x...', S: '....x.......x...', H: 'x.x.x.x.x.x.x.x.' }, themes: ['1-..1-..5-..1-..', '..3-..3-..3-..3-', '5-3-1---5-6-5---'],
   glue: 4, trim: [0, 0, 0, 0], tone: [0, 0, 0, 0], colour: [], x: 0.5, y: 0.5, placed: 'map', order: 0, parent: null, kin: [], year: new Date().getFullYear(), place: '', yearSource: 'common' });
 /** @param {BandGenre} g */
-const open = g => { const d = /** @type {BandGenre} */ (clone(g)); const n = stepsOf(d); d.themes = [0, 1, 2].map(i => fit((d.themes || [])[i], n * barsOf((d.themes || [])[i]))); d.drums = Object.assign({}, d.drums || {}); d.cycles = (d.cycles || [[0, 0, 0, 0]]).slice(0, 3).map(c => c.slice()); while (d.cycles.length < 3) d.cycles.push(d.cycles[0].slice());
+const open = g => { const d = /** @type {BandGenre} */ (clone(g)); const n = stepsOf(d); d.themes = [0, 1, 2].map(i => fit((d.themes || [])[i], n * barsOf((d.themes || [])[i], n))); d.drums = Object.assign({}, d.drums || {}); d.cycles = (d.cycles || [[0, 0, 0, 0]]).slice(0, 3).map(c => c.slice()); while (d.cycles.length < 3) d.cycles.push(d.cycles[0].slice());
   D().g = d; D().gdirty = 0; D().gv = 0; if (!(D().gt >= 0 && D().gt < 3)) D().gt = 0; D().gsec = 0; };
 /** change the genre being designed @param {(g: BandGenre) => void} f */
 const edit = f => { const g = draft(); if (!g) return; f(g); D().gdirty = 1; };
@@ -126,8 +133,8 @@ const libRec = (t, name) => libFor(t).find(r => r.name === name) || null;
 /** @param {BandGenre} g @param {number} t */
 const libSuggest = (g, t) => {
   const all = libFor(t), b = /** @type {any} */ (band()), lf = b.LIB_FEELS ? { feel: g.meter === '34' || g.meter === '128' ? 'IN 3' : g.swing > 0 ? 'SWUNG' : 'STRAIGHT', tempo: g.bpm < 95 ? 'SLOW' : g.bpm > 125 ? 'FAST' : 'MID' } : null;
-  const fam = all.filter(r => r.family === g.family && r.genre !== g.name && (t === 0 || r.kind === ['', 'BASS', 'KEYS', 'LEAD'][t]));
-  const near = lf ? all.filter(r => r.feel === lf.feel && r.tempo === lf.tempo && r.family !== g.family && (t === 0 || r.kind === ['', 'BASS', 'KEYS', 'LEAD'][t])) : [];
+  const fam = all.filter(r => r.family === (g.tradition || g.family) && r.genre !== g.name && (t === 0 || r.kind === ['', 'BASS', 'KEYS', 'LEAD'][t]));
+  const near = lf ? all.filter(r => r.feel === lf.feel && r.tempo === lf.tempo && r.family !== (g.tradition || g.family) && (t === 0 || r.kind === ['', 'BASS', 'KEYS', 'LEAD'][t])) : [];
   return fam.concat(near).slice(0, 8);
 };
 /** a drum pattern's text (lane letters, then its steps) as lanes @param {string} text */
@@ -310,16 +317,21 @@ const drumsWord = d => '{' + Object.keys(d).map(k => k + ': ' + laneWord(d[k])).
 const numerals = c => Q(c.map(d => DEGREES[d] || 'I').join(' '));
 /** @param {BandGenre} g @param {{ drums?: string, themes?: string, cycles?: boolean, run?: string }} [o] drums, themes: a grooves function that says them; cycles: named changes are the grooves library's; run: how to run it */
 const scriptOf = (g, o = {}) => {
-  const own = !g.family || g.family === g.name || g.family === 'YOURS', c = g.colour || [], meter = (choiceOf('meter') || { names: [] }).names || [], m = meter[['44', '34', '128'].indexOf(g.meter)] || '4/4';
+  const own = !g.family || g.family === g.name || g.family === 'YOURS', c = g.colour || [], m = band().pulse(g.meter).name;
   const ch = (/** @type {number} */ i) => { const nm = (g.cycleNames || [])[i], nu = numerals(g.cycles[i] || [0]); return nm ? (o.cycles ? 'cycle(' + Q(nm) + ')' : 'named(' + Q(nm) + ', ' + nu + ')') : nu; };
   const n4 = (/** @type {number[] | undefined} */ l, /** @type {number} */ i) => (l || [])[i] | 0;
   return [
-    '# ' + g.name + (own ? ', a family of its own' : ', of the ' + g.family + ' family') + ': ' + g.bpm + ' BPM, ' + (g.swing ? 'swung ' + g.swing : 'straight') + ', ' + m + ', in ' + KEYS[g.key | 0] + ' ' + g.mode + '.',
+    '# ' + g.name + (g.tradition ? (g.name === g.tradition ? '' : ', ' + g.tradition) : own ? ', a family of its own' : ', of the ' + g.family + ' family') + ' · ' + g.bpm + ' BPM, ' + (g.swing ? 'swung ' + g.swing : 'straight') + ', ' + m + ', in ' + KEYS[g.key | 0] + ' ' + g.mode + '.',
     '# ' + (o.run || 'A genre as a program: RUN makes it again, to HEAR and SAVE on GENRE DESIGN.'),
     'use "genres"', 'use "grooves"', '',
     'genre(' + Q(g.name) + ', ' + Q(own ? '' : g.family) + ')',
+    ...(g.tradition ? ['tradition(' + Q(g.tradition) + ')'] : []),
     'tempo(' + g.bpm + ', ' + g.swing + ')',
     'meter(' + Q(m) + ')',
+    ...(g.motion || []).map(x => 'motion_insert(' + [x.m, Q(x.type), x.low, x.high].join(', ') + ')'),
+    ...(g.score ? ['dice_score(' + Q(g.score) + ')'] : []),
+    ...(g.tuning ? ['temperament(' + Q(g.tuning.name) + ')'] : []),
+    ...(g.practice ? ['practice(' + Q(g.practice) + ')'] : []),
     'key(' + Q(KEYS[g.key | 0]) + ', ' + Q(g.mode) + ', ' + Q(g.subj) + ')',
     'harmony(' + Q(g.chord) + ', ' + Q(g.follow) + ')',
     'form(' + Q(g.plan) + ', ' + g.secbars + ')',
@@ -379,7 +391,7 @@ C.defs('design', [
       Host.say('Took ' + r.name); } },
   { id: 'design.genre.type', args: { t: 'int', value: 'str' }, label: (c, a) => a.t === undefined ? 'TYPE A THEME' : 'TYPE THE ' + (THEMES[a.t | 0] || 'THEME'), icon: 'rename', when: (c, a) => has() && a.t >= 0 && a.t < 3,
     tip: 'Theme as text: 1-9, a-c, . rest, - hold',
-    prompt: { title: 'TYPE A THEME', text: 'A step a character: 1-9, a-c, . or -', value: (c, a) => (draft() || { themes: [] }).themes[a.t | 0] || '', max: 32 },
+    prompt: { title: 'TYPE A THEME', text: 'A step a character: 1-9, a-c, . or -', value: (c, a) => (draft() || { themes: [] }).themes[a.t | 0] || '', max: 40 },
     gen: (c, r) => ({ t: rnd(r, 3), value: '1-..5-..3-..1---' }),
     run: (c, a) => edit(g => { const v = [...String(a.value || '')].filter(ch => NOTE_CHARS.has(ch)).join(''), n = stepsOf(g); g.themes[a.t | 0] = fit(v, n * clamp(Math.ceil(v.length / n), 1, 2)); refitVars(g, a.t | 0); }) },
   // a theme of one bar or two: two repeats the first, one keeps the first
@@ -402,8 +414,9 @@ C.defs('design', [
     opts: (c, a) => { const q = choiceOf(String(a.f)); return q ? q.list.map((v, i) => ({ label: q.names ? q.names[i] : v, tip: q.tip })) : []; },
     gen: (c, r) => { const q = CHOICES[rnd(r, CHOICES.length)]; return has() ? { f: q.f, value: rnd(r, q.list.length) } : null; },
     run: (c, a) => edit(g => { const q = /** @type {NonNullable<ReturnType<typeof choiceOf>>} */ (choiceOf(String(a.f))), v = q.list[clamp(a.value | 0, 0, q.list.length - 1)], G = /** @type {Record<string, any>} */ (g);
+      const old = stepsOf(g);
       if (q.f === 'key') g.key = KEYS.indexOf(v); else if (q.f === 'secbars') g.secbars = +v; else G[q.f] = v;
-      if (q.f === 'meter') { const n = stepsOf(g); g.themes = g.themes.map(t => fit(t, n * barsOf(t))); for (const l of Object.keys(g.drums)) g.drums[l] = fit(g.drums[l], n); [0, 1, 2].forEach(t => refitVars(g, t)); } }) },
+      if (q.f === 'meter') { const n = stepsOf(g); g.themes = g.themes.map(t => Array.from({ length: barsOf(t, old) }, (_, i) => fit(t.slice(i * old, (i + 1) * old), n)).join('')); for (const l of Object.keys(g.drums)) g.drums[l] = fit(g.drums[l], n); [0, 1, 2].forEach(t => refitVars(g, t)); } }) },
   { id: 'design.genre.num', args: { f: 'str', value: 'num' }, label: (c, a) => (/** @type {Record<string, { label: string }>} */ (NUMS)[String(a.f)] || { label: 'TEMPO AND SWING' }).label, noIcon: 'a number',
     when: (c, a) => has() && String(a.f) in NUMS, tip: (c, a) => (/** @type {Record<string, { tip: string }>} */ (NUMS)[String(a.f)] || { tip: 'Tempo, swing' }).tip,
     get: (c, a) => { const g = /** @type {Record<string, any> | null} */ (draft()); return g ? +g[String(a.f)] || 0 : 0; },
@@ -412,11 +425,28 @@ C.defs('design', [
   { id: 'design.genre.sound', args: { m: 'int', value: 'int' }, label: (c, a) => a.m === undefined ? 'A MEMBER\'S SOUND' : MEMBERS[a.m | 0] || 'A SOUND', noIcon: 'a choice', when: (c, a) => has() && a.m >= 0 && a.m < 4 && soundsOf(a.m | 0).length > 0,
     tip: (c, a) => (a.m === undefined ? 'A member\'s' : ['The drums\'', 'The bass\'s', 'The keys\'', 'The lead\'s'][a.m | 0] || 'A member\'s') + ' sound: the engine, then its preset',
     get: (c, a) => { const g = draft(); return g ? Math.max(0, soundsOf(a.m | 0).indexOf(g.sounds[a.m | 0])) : 0; },
-    opts: (c, a) => soundsOf(a.m | 0).map(s => ({ label: s, tip: 'The ' + s.split(':')[0] + ' engine\'s ' + (s.split(':')[1] || '') })),
+    opts: (c, a) => soundsOf(a.m | 0).map(s => ({ label: s, tip: s.startsWith('PATCH:') ? 'Use the ' + s.slice(6) + ' preset' : 'The ' + s.split(':')[0] + ' engine\'s ' + (s.split(':')[1] || '') })),
     gen: (c, r) => has() ? { m: rnd(r, 4), value: rnd(r, Math.max(1, soundsOf(0).length)) } : null,
     run: (c, a) => edit(g => { const l = soundsOf(a.m | 0); const v = l[clamp(a.value | 0, 0, l.length - 1)]; if (v) { g.sounds = g.sounds.slice(); g.sounds[a.m | 0] = v; } }) },
   // ---- the whole of a genre by plain arguments (roadmap 5, spec 54 step 6): what a genre's script says (ui/spl/libraries/genres.spl,
   // ui/spl/genres/*.spl; tools/genres.js writes ui/genres.json from them). A script and the screen share these.
+  { id: 'design.genre.score', args: { value: 'str' }, label: 'HISTORICAL SCORE', noIcon: 'typed', tip: 'Play a printed historical score in place of the genre\'s own writing',
+    when: (c, a) => has() && ['', 'waltz-1793'].includes(String(a.value)), whyNot: () => 'Choose a score from the scores folder',
+    gen: () => ({ value: 'waltz-1793' }), run: (c, a) => edit(g => { if (a.value) g.score = String(a.value); else delete g.score; }) },
+  { id: 'design.genre.tuning', args: { value: 'int' }, label: 'GENRE TUNING', noIcon: 'a choice', when: has, whyNot: () => 'Open a genre first',
+    tip: 'Tune the whole song using a preset from Chords',
+    get: () => Math.max(0, window.S88D.tuningIndex(draft()?.tuning || null)),
+    opts: () => window.S88D.TUNINGS.map(t => ({ label: t.name, tip: t.tip })),
+    gen: (c, r) => has() ? { value: rnd(r, window.S88D.TUNINGS.length) } : null,
+    run: (c, a) => edit(g => { const t = window.S88D.TUNINGS[a.value | 0]?.t; if (t) g.tuning = clone(t); else delete g.tuning; }) },
+  { id: 'design.genre.practice', args: { value: 'int' }, label: 'ENSEMBLE', noIcon: 'a choice', when: has, whyNot: () => 'Open a genre first',
+    tip: 'How the players share space',
+    get: () => Math.max(0, PRACTICES.findIndex(p => p.label === draft()?.practice)), opts: () => PRACTICES,
+    gen: (c, r) => has() ? { value: rnd(r, PRACTICES.length) } : null,
+    run: (c, a) => edit(g => { const v = PRACTICES[a.value | 0]?.label; if (!v || v === 'AUTO') delete g.practice; else g.practice = v; }) },
+  { id: 'design.genre.tradition', args: { value: 'str' }, label: 'MUSICAL TRADITION', noIcon: 'typed', when: has, whyNot: () => 'Open a genre first',
+    tip: 'Group related music in the catalogue', gen: () => ({ value: 'JAZZ' }),
+    run: (c, a) => edit(g => { const v = String(a.value).trim().toUpperCase(); if (v) g.tradition = v; else delete g.tradition; }) },
   { id: 'design.genre.name', args: { value: 'str', family: 'str?' }, label: 'THE GENRE\'S NAME', noIcon: 'typed', when: (c, a) => has() && !!String(a.value || '').trim(), whyNot: () => 'Open a genre first',
     tip: 'The genre\'s name and its family (none, and it is a family of its own)', gen: (c, r) => has() ? { value: 'MINE ' + rnd(r, 99) } : null,
     run: (c, a) => edit(g => { g.name = String(a.value).toUpperCase().trim().slice(0, 24); const f = String(a.family || '').toUpperCase().trim().slice(0, 24); g.family = f || g.name; g.parent = f || null; }) },
@@ -434,7 +464,12 @@ C.defs('design', [
     gen: (c, r) => has() ? { c: rnd(r, 3), value: ['I VI IV V', 'II V I I', 'I I IV IV I I V V'][rnd(r, 3)] } : null,
     run: (c, a) => edit(g => { g.cycles[a.c | 0] = /** @type {number[]} */ (degreesOf(String(a.value))); g.cycleNames = [0, 1, 2].map(i => i === (a.c | 0) ? (a.name ? String(a.name).toUpperCase() : null) : (g.cycleNames || [])[i] || null); }) },
   { id: 'design.genre.member', args: { m: 'int', sound: 'str?', who: 'str?', look: 'str?', trim: 'int?', tone: 'int?' }, label: (c, a) => a.m === undefined ? 'A MEMBER' : ['THE DRUMMER', 'THE BASS', 'THE KEYS', 'THE LEAD'][a.m | 0] || 'A MEMBER', noIcon: 'typed',
-    when: (c, a) => has() && a.m >= 0 && a.m < 4 && (a.sound === undefined || /^[A-Z0-9]+:\S/.test(String(a.sound))) && (a.who === undefined || a.m >= 1) && (a.look === undefined || a.m >= 2),
+    when: (c, a) => {
+      const sound = String(a.sound || '');
+      if (!has() || a.m < 0 || a.m >= 4 || (a.who !== undefined && a.m < 1) || (a.look !== undefined && a.m < 2)) return false;
+      if (sound.startsWith('PATCH:')) return a.m > 0 && band().presets().patches.some((/** @type {{name:string}} */ p) => p.name === sound.slice(6));
+      return a.sound === undefined || /^[A-Z0-9]+:\S/.test(sound);
+    },
     tip: 'A band member: its sound, its chair, its look, its level trim and its tone',
     gen: (c, r) => has() ? { m: rnd(r, 4), trim: rnd(r, 12) - 6, tone: rnd(r, 3) } : null,
     run: (c, a) => edit(g => { const m = a.m | 0, four = (/** @type {number[] | undefined} */ l) => [0, 1, 2, 3].map(i => (l || [])[i] | 0);
@@ -443,6 +478,17 @@ C.defs('design', [
       if (a.look !== undefined) { g.look = (g.look || []).slice(); g.look[m - 2] = String(a.look).toUpperCase(); }
       if (a.trim !== undefined) { g.trim = four(g.trim); g.trim[m] = clamp(a.trim | 0, -60, 60); }
       if (a.tone !== undefined) { g.tone = four(g.tone); g.tone[m] = clamp(a.tone | 0, 0, 3); } }) },
+  { id: 'design.genre.motion', args: { m: 'int', type: 'str', low: 'int', high: 'int' }, label: 'INSERT MOTION', noIcon: 'typed',
+    when: (c, a) => has() && a.m >= 0 && a.m < 4 && a.low >= 0 && a.low <= 100 && a.high >= 0 && a.high <= 100 &&
+      a.type !== 'USER' && band().hasInsert(String(a.type)),
+    whyNot: () => 'Choose a member from 0 to 3, a built-in insert and two mix amounts from 0 to 100',
+    tip: 'The insert mix follows this part\'s filter sweep or level. OFF removes it',
+    gen: () => ({ m: 2, type: 'BBD', low: 8, high: 24 }),
+    run: (c, a) => edit(g => {
+      const motion = (g.motion || []).filter(x => x.m !== a.m);
+      if (a.type !== 'OFF') motion.push({ m: a.m, type: String(a.type), low: a.low, high: a.high });
+      if (motion.length) g.motion = motion; else delete g.motion;
+    }) },
   { id: 'design.genre.colour', args: { m: 'int', insert: 'str', amount: 'int', mix: 'int', chorus: 'int', delay: 'int', reverb: 'int', lfo: 'str', depth: 'int', sync: 'str', pan: 'int' },
     label: (c, a) => (a.m === undefined ? 'A MEMBER\'S' : ['THE DRUMS\'', 'THE BASS\'S', 'THE KEYS\'', 'THE LEAD\'S'][a.m | 0] || 'A MEMBER\'S') + ' COLOUR', noIcon: 'typed',
     when: (c, a) => has() && a.m >= 0 && a.m < 4 && COL_INSERTS.includes(String(a.insert)) && COL_LFOS.includes(String(a.lfo)) && COL_SYNCS.includes(String(a.sync)),
@@ -607,7 +653,7 @@ C.defs('design', [
     tip: (c, a) => { const g = draft(); return g && hasSeq(a.t | 0, a.v | 0) ? 'Hear ' + seqName(g, a.t | 0, a.v | 0) : 'Hear it alone'; },
     gen: (c, r) => { const g = draft(); if (!g) return null; const t = rnd(r, 4); return { t, v: rnd(r, varsOf(g, t).length + 1) }; },
     run: (c, a) => { const g = /** @type {BandGenre} */ (draft()), t = a.t | 0, b = /** @type {any} */ (band()), text = seqText(g, t, a.v | 0), M = window.S88;
-      const p = t === 3 ? b.drumPattern(lanesOf(text), 'DRUMS') : b.themePattern(text, t + 1, g.key | 0, (b.MODES || {})[g.subj] || (b.MODES || {})[g.mode] || null, SEQS[t]);
+      const p = t === 3 ? b.drumPattern(lanesOf(text), 'DRUMS', stepsOf(g)) : b.themePattern(text, t + 1, g.key | 0, (b.MODES || {})[g.subj] || (b.MODES || {})[g.mode] || null, SEQS[t], stepsOf(g));
       const tracks = M.song.tracks, mem = ((M.song.band || {}).members || [])[t === 3 ? 0 : t + 1];
       let tr = mem != null && mem >= 0 && tracks[mem] ? mem : tracks.findIndex(x => t === 3 ? x.mode === 3 : x.name === SEQS[t] && x.mode !== 3);
       if (tr < 0) tr = U.track; A.hearPattern(tr, { len: p.len, notes: p.notes }); } },
@@ -635,7 +681,7 @@ C.defs('design', [
     tip: () => 'A song at seed ' + D().gseed + ', played', gen: () => ({}),
     run: () => { const g = /** @type {BandGenre} */ (draft()); if (isFactory(g.name)) g.name = mine(g.name); sync(clone(g)); U.band.seed = D().gseed; return C.exec('band.newSong', { genre: g.name }); } },
   { id: 'design.genre.save', args: {}, label: 'SAVE THE GENRE…', icon: 'save', when: has, whyNot: () => 'Open a genre first', tip: 'Save as yours',
-    prompt: { title: 'SAVE A GENRE', text: 'Its name:', value: () => (draft() || { name: '' }).name, max: 24 }, gen: (c, r) => ({ value: 'MINE ' + rnd(r, 99) }),
+    prompt: { title: 'SAVE A GENRE', text: 'Its name:', value: () => { const n = (draft() || { name: '' }).name || 'GENRE'; return (isFactory(n) ? mine(n) : n).slice(0, 24); }, max: 24 }, gen: (c, r) => ({ value: 'MINE ' + rnd(r, 99) }),
     run: (c, a) => { const g = /** @type {BandGenre} */ (draft()), name = String(a.value || '').toUpperCase().trim().slice(0, 24);
       if (!name) return; if (isFactory(name)) { Host.say(name + ' is taken'); return; }
       g.name = name; g.own = 1; D().gsel = name; D().gdirty = 0;

@@ -1,0 +1,11 @@
+{
+  "name": "AUTO",
+  "icon": "rx:AUTO REMIX",
+  "about": "Listen for a different move each bar. Which one changes the pulse?",
+  "slot": 13,
+  "colour": "plus",
+  "pad": "rx:AUTO REMIX",
+  "steps": [
+    {"op": "AUTO", "parts": 1}
+  ]
+}

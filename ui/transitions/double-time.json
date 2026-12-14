@@ -1,0 +1,11 @@
+{
+  "name": "DOUBLE TIME",
+  "icon": "rx:DOUBLE TIME",
+  "about": "Keep tapping the original pulse as the sound doubles in speed.",
+  "slot": 4,
+  "colour": "t2",
+  "pad": "rx:DOUBLE TIME",
+  "steps": [
+    {"op": "DOUBLE", "parts": 1}
+  ]
+}

@@ -85,16 +85,18 @@ C.defs('sound', [
 /** @param {Rect} r */
 function draw(r) {
   const tr = V.tr(), drum = tr.mode === 3, pt = V.patch();
-  const c = V.header(r, 'SOUND', 'pSound', G.tc(U.track, 'd'));
-  const hx = r.x + 140, hy = r.y + 4;
-  K.textField('snd.name', hx, hy, 140, 18, Object.assign(C.bind('sound.name'), { max: 14, elide: true }));
-  K.menuButton('snd.preset', hx + 146, hy, 84, 18, { cmd: 'menu.soundPreset', icon: drum ? 'mDRUMS' : 'star', label: drum ? 'KITS' : 'PRESET', menuW: 220, items: () => presetItems(drum ? { for: 'kit' } : { for: 'patch' }, null, { id: 'snd.preset', x: hx + 146, y: hy + 19, w: 220 }) });
-  K.button('snd.init', hx + 236, hy, 60, 18, { cmd: 'sound.init' });
-  K.button('snd.save', hx + 302, hy, 60, 18, { cmd: 'sound.keep' });
-  K.menuButton('snd.sounds', hx + 368, hy, 96, 18, { cmd: 'menu.sounds', label: (tr.sounds || []).length ? 'SOUNDS ' + ((tr.sounds || []).length + 1) : 'TRACK SOUNDS', font: 'small', menuW: 230,
-    items: () => /** @type {MenuItem[]} */ ([{ cmd: 'sound.add' }]).concat((tr.sounds || []).length ? [{ sep: true, label: 'TRACK SOUNDS' }] : [], ...(tr.sounds || []).map((g, i) => [{ cmd: 'sound.edit', args: { p: i + 1 } }, { cmd: 'sound.remove', args: { p: i + 1 } }])) });
-
-  [0, 1, 2, 3].forEach(v => K.button('snd.mode.' + v, r.x + r.w - 236 + v * 59, hy, 57, 18, { cmd: 'track.mode', args: { v }, col: 'amber', ink: 'ink', font: 'small' }));
+  // (docs/HIG.md 5) the header: the sound's name, then its actions from the right; the track's kind, set once, under MORE
+  const anchor = () => { const h = K.hits.find(q => q.id === 'snd.preset') || { x: r.x + 300, y: r.y + 4 }; return { id: 'snd.preset', x: h.x, y: h.y + 19, w: 220 }; };
+  const c = /** @type {any} */ (V.header(r, 'SOUND', 'pSound', { col: G.tc(U.track, 'd'), actions: [
+    { id: 'snd.preset', menu: () => presetItems(drum ? { for: 'kit' } : { for: 'patch' }, null, anchor()), cmd: 'menu.soundPreset', icon: drum ? 'mDRUMS' : 'star', label: drum ? 'KITS' : 'PRESET', menuW: 220, w: 84 },
+    { id: 'snd.init', cmd: 'sound.init', w: 60 }, { id: 'snd.save', cmd: 'sound.keep', w: 60 },
+    { id: 'snd.sounds', cmd: 'menu.sounds', label: (tr.sounds || []).length ? 'SOUNDS ' + ((tr.sounds || []).length + 1) : 'TRACK SOUNDS', font: 'small', menuW: 230, w: 96,
+      menu: () => /** @type {MenuItem[]} */ ([{ cmd: 'sound.add' }]).concat((tr.sounds || []).length ? [{ sep: true, label: 'TRACK SOUNDS' }] : [], ...(tr.sounds || []).map((g, i) => [{ cmd: 'sound.edit', args: { p: i + 1 } }, { cmd: 'sound.remove', args: { p: i + 1 } }])) },
+    null, // (four drawn; the rest under MORE)
+  ].filter(Boolean).concat(/** @type {any[]} */ ([{ label: 'KIND', menu: [0, 1, 2, 3].map(v => ({ cmd: 'track.mode', args: { v }, label: 'TRACK KIND: ' + ['POLY', 'MONO', 'DRUMS', 'AUDIO'][v] })), cmd: 'menu.trackKind', w: 56, icon: null }])) }));
+  // how the sound looks, beside its name (docs/HIG.md 9)
+  if (c.hw >= 190) { G.well(c.hx + 144, r.y + 4, 44, 18); G.waveArt(D.soundArt(pt), c.hx + 146, r.y + 6, 40, 14, 'wellText'); K.region(c.hx + 144, r.y + 4, 44, 18, { id: 'snd.look', tip: 'How this sound looks: its wave inside its envelope' }); }
+  K.textField('snd.name', c.hx, r.y + 4, Math.min(140, c.hw), 18, Object.assign(C.bind('sound.name'), { max: 14, elide: true }));
   let y = c.y;
   if (tr.mode === 4) { K.label('snd.audio', c.x + 10, y + 14, c.w - 20, 'An AUDIO track plays its clips: its sound here is kept, silent. AUDIO edits the clips.', 'g4'); K.button('snd.goaudio', c.x + 10, y + 30, 120, 22, { cmd: 'go.audio', label: 'AUDIO', icon: 'mAUDIO', primary: true }); return; }
   if (drum) { // the pads, and the selected pad's sound (drum sounds only)
@@ -126,31 +128,65 @@ function draw(r) {
   const lift = new Set(layers.map(l => l.op)), opCost = (/** @type {Operator} */ o) => M.patchCost({ ops: [o] });
   const cost = layers.length ? pt.ops.reduce((a, o, k) => a + (lift.has(k) ? 0 : opCost(o)), 0) : V.patchCost ? V.patchCost(pt) : 0;
   const hd = cost + (cost === 1 ? ' SLOT' : ' SLOTS') + ' A NOTE' + layers.map(l => ' · ' + OPN[l.op] + ' ' + opCost(pt.ops[l.op]) + ' A NOTE').join(''), hw = Math.ceil(G.tw(hd, 'small')) + 4;
-  K.label('snd.algn', sx0, y + 7, sw0 - hw - 154, (pt.algo + 1) + ' · ' + A0.name + (layers.length ? ' · ' + layers.map(l => OPN[l.op]).join(' ') + ' LIFTED OUT' : ''), 'ink', 'head');
-  K.button('snd.driver', sx0 + sw0 - hw - 84, y, 78, 14, { cmd: 'sound.toDriver', on: !!pt.drv, col: 'amber', ink: 'ink', font: 'small', iconSize: 12 }); // (section 24: lit when the sound has one)
-  K.button('snd.chip', sx0 + sw0 - hw - 146, y, 58, 14, { cmd: 'sound.toChip', on: !!pt.chip, col: 'amber', ink: 'ink', font: 'small', icon: null }); // (section 63: lit when the sound has one)
+  K.label('snd.algn', sx0, y + 7, sw0 - hw - 70, (pt.algo + 1) + ' · ' + A0.name + (layers.length ? ' · ' + layers.map(l => OPN[l.op]).join(' ') + ' LIFTED OUT' : ''), 'ink', 'head');
+  K.more('ops', sx0 + sw0 - hw - 60, y, 54, { tip: 'Each operator\'s unison, sub, pitch mod, pan and velocity, and its envelope as numbers' }); // (docs/HIG.md 4: set once a sound)
   K.label('snd.algo.h', sx0 + sw0 - hw, y + 7, hw, hd, 'g5', 'small', 'right');
   const ah = 0; y += 16 + ah;
   const voiceH = 112, oh = c.y + c.h - voiceH - 8 - y;
-  const oc = K.cols(c.x + 6, c.w - 12, ['1fr', '1fr', '1fr', '1fr'], 8);
+  const offs = pt.ops.map(o => (o.type || 'OFF') === 'OFF'), oc = K.cols(c.x + 6, c.w - 12, offs.every(Boolean) ? ['1fr', '1fr', '1fr', '1fr'] : offs.map(f => f ? 46 : '1fr'), 8); // (an empty slot: its tile alone)
   const fmw = V.fmWideOp ? V.fmWideOp() : -1; // (an FM6 or FM4 operator's editor, all four wide: v-fm.js)
-  const wide = fmw >= 0 ? fmw : V.voiceWideOp ? V.voiceWideOp(pt) : -1; // (a VOICE operator expanded: the choir director, all four wide)
+  const wide = fmw >= 0 ? fmw : V.voiceWideOp && V.voiceWideOp(pt) >= 0 ? V.voiceWideOp(pt) : -1; // (a VOICE operator expanded: the choir director, all four wide)
+  const focus = wide < 0 ? V.cubeWideOp(pt) : -1; // (a cube expanded: over the operators and the voice, the cube's own view of the page)
+  if (focus >= 0) { cubeFocus(pt, focus, c.x + 6, y, c.w - 12, c.y + c.h - 4 - y); return; }
   if (wide >= 0) opCard(tr, pt, wide, c.x + 6, y, c.w - 12, oh, A, layers);
   else oc.forEach(([x, w], k) => opCard(tr, pt, k, x, y, w, oh, A, layers));
   voice(tr, pt, c.x + 6, c.y + c.h - voiceH, c.w - 12, voiceH, drum);
   // ---- the pop-overs, over everything
   for (let k = 0; k < 4; ++k) {
     const [x] = oc[k], op = pt.ops[k];
-    const rows = Math.ceil(D.OPTYPES.length / 3);
+    const racks = window.S88App.modularRacks ? window.S88App.modularRacks() : [], shown = D.OPTYPES.filter((/** @type {string} */ ty) => ty !== 'TABLE' && ty !== 'PD'), rows = Math.ceil((shown.length + (racks.length ? 3 : 2)) / 3); // (docs/CUBE.md: TABLE and PD are shapes of OSC)
     V.popover('kind' + k, x, y + 44, 3 * 72 + 16, rows * 62 + 34, 'OPERATOR ' + OPN[k] + ' IS…', p => {
-      D.OPTYPES.forEach((ty, i) => {
-        const tx = p.x + (i % 3) * 72, tyy = p.y + Math.floor(i / 3) * 62, on = (op.type || 'OFF') === ty, h2 = K.isHover('op' + k + '.type' + i);
+      // MODULAR, after the kinds: a rack built and played on this operator LIVE (os/app/modular.js), chosen next
+      if (racks.length) {
+        const i = shown.length + 2, tx = p.x + (i % 3) * 72, tyy = p.y + Math.floor(i / 3) * 62, h2 = K.isHover('op' + k + '.modular');
+        K.bevel3(tx, tyy, 68, 58, false, h2 ? 'white' : 'g12');
+        G.icon('studioEast', tx + 18, tyy + 5, 'ink', 'amber', 32);
+        K.label('op' + k + '.modularl', tx + 2, tyy + 48, 64, 'MODULAR', 'ink', 'small', 'center');
+        K.region(tx, tyy, 68, 58, { id: 'op' + k + '.modular', cursor: 'finger', tip: 'A modular synth: oscillators, filters and envelopes as modules, patched with cables', click: () => { U.pop = 'modular' + k; } });
+      }
+      { // CHIP, a kind too: the operator as a channel of an old sound chip (os/app/chip.js)
+        const i = shown.length + 1, tx = p.x + (i % 3) * 72, tyy = p.y + Math.floor(i / 3) * 62, on = !!chipVoice(pt, k), h2 = K.isHover('op' + k + '.chipkind');
+        K.bevel3(tx, tyy, 68, 58, false, on ? 'g13' : h2 ? 'white' : 'g12'); if (on) K.selFrame(tx, tyy, 68, 58);
+        G.well(tx + 14, tyy + 8, 40, 28); G.waveArt(q => (q < 0.25 ? 1 : -1) * 0.8, tx + 16, tyy + 10, 36, 24, 'wellText');
+        K.label('op' + k + '.chipkindl', tx + 2, tyy + 48, 64, 'CHIP', 'ink', 'small', 'center');
+        K.region(tx, tyy, 68, 58, { id: 'op' + k + '.chipkind', cursor: 'finger', cmd: 'chip.op', tip: C.tipOf('chip.op', { k }), click: () => { C.exec('pop.close'); C.exec('chip.op', { k }); } });
+      }
+      { // NOISE, a kind: the OSC that plays a noise
+        const i = shown.length, tx = p.x + (i % 3) * 72, tyy = p.y + Math.floor(i / 3) * 62, on = isNoise(op), h2 = K.isHover('op' + k + '.noisekind');
+        K.bevel3(tx, tyy, 68, 58, false, on ? 'g13' : h2 ? 'white' : 'g12'); if (on) K.selFrame(tx, tyy, 68, 58);
+        G.well(tx + 14, tyy + 8, 40, 28); G.waveArt(q => { const x = Math.sin((Math.floor(q * 41) + 1) * 12.9898) * 43758.5453; return ((x - Math.floor(x)) * 2 - 1) * 0.9; }, tx + 16, tyy + 10, 36, 24, 'wellText');
+        K.label('op' + k + '.noisekindl', tx + 2, tyy + 48, 64, 'NOISE', 'ink', 'small', 'center');
+        K.region(tx, tyy, 68, 58, { id: 'op' + k + '.noisekind', cursor: 'finger', cmd: 'op.kind', tip: C.tipOf('op.kind', { k, type: 'NOISE' }), click: () => C.exec('op.kind', { k, type: 'NOISE' }) });
+      }
+      shown.forEach((/** @type {string} */ ty, /** @type {number} */ j) => {
+        const i = D.OPTYPES.indexOf(ty), tx = p.x + (j % 3) * 72, tyy = p.y + Math.floor(j / 3) * 62, on = (ty === 'OSC' ? isOsc(op) : (op.type || 'OFF') === ty) && !chipVoice(pt, k), h2 = K.isHover('op' + k + '.type' + i);
         K.bevel3(tx, tyy, 68, 58, false, on ? 'g13' : h2 ? 'white' : 'g12'); if (on) K.selFrame(tx, tyy, 68, 58);
         G.icon('T_' + ty, tx + 18, tyy + 5, 'ink', null, 32);
         K.label('op' + k + '.tyl' + i, tx + 2, tyy + 48, 64, ty, 'ink', 'small', 'center');
         const cost = (M.OP_COST || {})[ty] || 0; // (what it takes from the pool: section 22)
         if (cost) K.label('op' + k + '.tyc' + i, tx + 44, tyy + 9, 20, String(cost), 'g4', 'small', 'right');
         K.region(tx, tyy, 68, 58, { id: 'op' + k + '.type' + i, cursor: 'finger', cmd: 'op.kind', tip: C.tipOf('op.kind', { k, type: ty }), click: () => C.exec('op.kind', { k, type: ty }) });
+      });
+    });
+    V.popover('modular' + k, x, y + 44, 300, racks.length * 52 + 34, 'OPERATOR ' + OPN[k] + ' IS A MODULAR', p => {
+      racks.forEach((rk, i) => {
+        const ry = p.y + i * 52, h2 = K.isHover('op' + k + '.rack' + i);
+        K.bevel3(p.x, ry, p.w, 48, false, h2 ? 'white' : 'g12');
+        G.icon(rk.icon, p.x + 8, ry + 8, 'ink', 'amber', 32);
+        K.label('op' + k + '.rackt' + i, p.x + 48, ry + 12, p.w - 54, rk.title, 'ink', 'ui');
+        G.wrap(rk.about, p.w - 54, 'small').slice(0, 2).forEach((l, j) => G.text(p.x + 48, ry + 26 + j * 9, l, 'g5', 'small'));
+        K.region(p.x, ry, p.w, 48, { id: 'op' + k + '.rack' + i, cursor: 'finger', cmd: 'op.modular', args: { k, name: rk.id }, tip: C.tipOf('op.modular', { k, name: rk.id }),
+          click: () => { C.exec('pop.close'); C.exec('op.modular', { k, name: rk.id }); } });
       });
     });
   }
@@ -169,13 +205,13 @@ function presetItems(cx, card, at, only) {
   if (card) items.push({ sep: true, label: card + ' CARD' });
   const head = items.length;
   let cat = null;
-  for (const it of own) { if (it.cat !== cat) { items.push({ sep: true, label: it.cat }); cat = it.cat; } items.push(Object.assign({ cmd: 'preset.load', args: Object.assign({ name: it.name }, cx), hint: it.src === 'USER' ? 'USER' : '' }, pk.for === 'pad' ? { label: (it.rec.patch && it.rec.patch.name) || it.name, icon: 'oDRUM' } : pk.for === 'patch' ? { icon: null } : {})); } // (a sound's list: no star on each, so seven columns hold the names)
+  for (const it of own) { if (it.cat !== cat) { items.push({ sep: true, label: it.cat }); cat = it.cat; } items.push(Object.assign({ cmd: 'preset.load', args: Object.assign({ name: it.name }, cx), hint: it.src === 'USER' ? 'USER' : '', art: it.rec && it.rec.patch ? D.soundArt(it.rec.patch) : undefined }, pk.for === 'pad' ? { label: (it.rec.patch && it.rec.patch.name) || it.name, icon: 'oDRUM' } : pk.for === 'patch' ? { icon: null } : {})); } // (a sound's list: no star on each, so seven columns hold the names)
   if (cards.length) items.push({ sep: true, label: 'ROM CARDS' });
   for (const c of cards) items.push({ label: c + ' CARD', hint: String(pk.items.filter(it => cardOf(it) === c).length), act: sub(c) });
   if (!pk.items.length) items.push({ label: 'NONE LOADED', disabled: true });
   // too many for the screen at the names' width (K.drawMenu would squeeze the columns and cut the names): by category
   if (at && !card && !only) {
-    const need = Math.max(...items.map(it => G.tw(it.label || '', 'ui') + (it.icon ? 34 : 18) + (it.hint ? G.tw(it.hint, 'small') + 12 : 0)));
+    const need = Math.max(...items.map(it => G.tw(it.label || '', 'ui') + (it.art ? 48 : it.icon ? 34 : 18) + (it.hint ? G.tw(it.hint, 'small') + 12 : 0)));
     if (items.length > Math.max(1, Math.floor((G.W - 8) / need)) * Math.floor((G.H - 40) / K.H)) {
       // (the INIT category holds INIT alone, the menu's first line already: not a second INIT under CATEGORIES)
       const cats = [...new Set(own.map(it => it.cat))].filter(k => !(pk.for === 'patch' && k === 'INIT' && own.filter(it => it.cat === k).every(it => it.name === 'INIT')));
@@ -205,23 +241,126 @@ function gmItems(items, at) {
 
 // ======================================================================= an operator, as a card
 /** @param {Track} tr @param {Patch} pt @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {AlgoDef} A @param {{ op: number }[]} [layers] */
+// the chip voice an operator plays as (0: none): an OSC the sound's chip has taken for a channel
+/** @param {Patch} pt @param {number} k */
+// (docs/CUBE.md) the one oscillator: a TABLE, or an OSC not yet a cube (a library wave, a chip's or a driver's); NOISE: the OSC on a noise
+/** @param {Operator} op */
+const isNoise = op => (op.type === 'OSC' && M.isNoiseWave(op.wave | 0)) || (op.type === 'TABLE' && op.table === 'NOISE');
+/** @param {Operator} op */
+const isOsc = op => (op.type === 'TABLE' || op.type === 'OSC') && !isNoise(op);
+/** @param {Operator} op */
+const kindName = op => isNoise(op) ? 'NOISE' : op.type === 'TABLE' ? 'OSC' : op.type || 'OFF';
+// a generated set's wave where the operator stands: the two shapes around X mixed, at Y
+/** @param {Operator} op */
+const genFn = op => { const n = M.GEN[op.table].length, fx = Math.max(0, Math.min(1, (op.pos || 0) / 127)) * (n - 1), x0 = Math.min(n - 1, Math.floor(fx)), a = Math.abs(fx - Math.round(fx)) <= 0.03 ? 0 : fx - x0, xa = a ? x0 : Math.round(fx), y = op.posY == null ? 64 : op.posY;
+  const z = op.posZ || 0;
+  return (/** @type {number} */ q) => M.genWave(op.table, xa, y, q, z) * (1 - a) + (a ? M.genWave(op.table, Math.min(n - 1, xa + 1), y, q, z) * a : 0); };
+// (docs/CUBE.md, HIG 9) an oscillator's cube: the kit's (K.cube), described. Its lattice (the set's dims), its wrapped
+// axes, the point (X, Y and Z, each its op.value), where the engine reads it now (M.cubePos), the wave at any place
+// (read), the set's named shapes (marks), the sound's paths (the one its PATH setting names is edited: the point is
+// then the path's), in the operator's own colour; WANDER, RETRACE, and EXPAND to the whole width
+const CUBE_COL = /** @type {Colour[]} */ (['opOSC', 'opTABLE', 'opFM', 'opPD']);
+/** @param {Operator} op @returns {number[]} */
+const cubeDims = op => { const gen = !!M.GEN[op.table], set = D.tableSets(M.song).find(q => q.name === op.table);
+  return gen ? (op.table === 'NOISE' ? [2, 4, 4] : [M.GEN[op.table].length, 2, 1]) : ((/** @type {any} */ (set || {})).user || {}).dims || (M.TABLE_ROM.find(q => q.name === op.table) || {}).dims || [set ? set.frames.length : 1, 1, 1]; };
+// the wave at a place of the operator's set (X, Y, Z 0..127), as the engine mixes the corners
+/** @param {Operator} op @param {number[]} d @returns {(x: number, y: number, z: number) => CubeRead} */
+const cubeRead = (op, d) => {
+  if (M.GEN[op.table]) return (px, py, pz) => ({ wave: genFn(/** @type {Operator} */ (Object.assign({}, op, { pos: px, posY: py, posZ: pz }))) });
+  const set = D.tableSets(M.song).find(q => q.name === op.table), fr = set ? set.frames : [];
+  const ax = (/** @type {number} */ v, /** @type {number} */ n, /** @type {boolean} */ w) => { if (n <= 1) return [0, 0, 0]; const f = w ? v / 128 * n : v / 127 * (n - 1), i = Math.floor(f); return [w ? i % n : Math.min(n - 1, i), w ? (i + 1) % n : Math.min(n - 1, i + 1), f - i]; };
+  return (px, py, pz) => { const X = ax(px, d[0], !!op.wrapX), Y = ax(py, d[1], !!op.wrapY), Z = ax(pz, d[2], !!op.wrapZ);
+    const at = (/** @type {number} */ i, /** @type {number} */ j, /** @type {number} */ k, /** @type {number} */ q) => { const f = fr[i + d[0] * (j + d[1] * k)]; return f ? f[Math.min(255, Math.floor(q * 256))] : 0; };
+    return { wave: q => { let v = 0; for (const [i, wi] of [[X[0], 1 - X[2]], [X[1], X[2]]]) for (const [j, wj] of [[Y[0], 1 - Y[2]], [Y[1], Y[2]]]) for (const [k, wk] of [[Z[0], 1 - Z[2]], [Z[1], Z[2]]]) { const wt = wi * wj * wk; if (wt > 1e-4) v += at(i, j, k, q) * wt; } return v; } }; };
+};
+// tabbed: its views are tabs over it (EXPAND's, the CUBES studio's), so it shows the one chosen and has no view button
+// of its own; the studio has no EXPAND either (SOUND is another page)
+/** @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} [wide] @param {boolean} [tabbed] */
+function opCube(op, k, x, y, w, h, wide, tabbed) {
+  const pt = V.patch(), d = cubeDims(op), gen = !!M.GEN[op.table], paths = /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []), drive = (op.drive | 0) - 1;
+  const live = (M.cubePos && M.cubePos[U.track] || [])[k], plive = (M.pathPos && M.pathPos[U.track]) || [];
+  const names = gen ? ['SHAPE', M.GEN_Y[op.table], (M.GEN_Z || {})[op.table] || 'Z'] : [0, 1, 2].map(a => G.fit(axisNameOf(op, a), 54, 'small'));
+  const marks = gen ? M.GEN[op.table].map((n, i, all) => ({ name: n, at: [all.length > 1 ? 127 * i / (all.length - 1) : 0, 0, 0] })) : [];
+  /** @type {CubeDesc} */
+  const desc = { dims: d, wrap: [!!op.wrapX, !!op.wrapY, !!op.wrapZ], axes: names, origin: [op.originX | 0, op.originY | 0, op.originZ | 0],
+    point: ['pos', 'posY', 'posZ'].map(key => opBind(k, key)), live: live ? [live[0], live[1], live[2] || 0] : null, read: cubeRead(op, d), marks,
+    paths: paths.map((p, n) => ({ places: p.places || [], loop: p.loop, rel: p.rel, live: plive[n] || null, col: n === drive ? undefined : 'wellDim' })),
+    edit: drive >= 0 && drive < paths.length ? drive : null, pathEdit: drive >= 0 && drive < paths.length ? V.cubePathEdit(drive) : null,
+    col: CUBE_COL[k & 3], view: wide ? 'wire' : undefined,
+    wander: { cmd: 'cube.wander', args: { k } }, retrace: { cmd: 'cube.retrace', args: { k } }, expand: tabbed ? null : { cmd: 'cube.wide', args: { k }, label: wide ? 'NARROW' : 'EXPAND' } };
+  if (tabbed || wide) desc.views = [K.cube.viewOf('op' + k + '.cube', desc, w, h)];
+  K.cube('op' + k + '.cube', x, y, w, h, desc);
+}
+// (docs/CUBE.md, HIG 6) an oscillator's cube expanded: over the operators and the voice, a focused state of SOUND (not a
+// page): the cube large in any of its views, its paths drawn through it; down the left the wave set, the path it walks
+// (or a new one drawn from the point, WANDER, RETRACE), and how it is read: MIX or STEP, which axes are circles, where
+// the whole cube is moved to (ORIGIN). NARROW goes back to the four cards
+/** @param {Patch} pt @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h */
+function cubeFocus(pt, k, x, y, w, h) {
+  const op = pt.ops[k], col = CUBE_COL[k & 3], paths = /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []), drive = op.drive | 0;
+  const r = K.panel(x, y, w, h, 'OPERATOR ' + OPN[k] + ' · THE CUBE · ' + (op.table || 'SAW'), { own: col, icon: 'cube16', right: 84 });
+  K.button('op' + k + '.narrow', x + w - 80, y + 2, 76, 14, { cmd: 'cube.wide', args: { k }, label: 'NARROW', icon: null, font: 'small', flat: true, face: 'faceLo', inkOff: 'white' });
+  const lw = Math.min(250, Math.floor(r.w * 0.3)), lx = r.x;
+  let yy = r.y;
+  const head = (/** @type {string} */ id, /** @type {string} */ s) => { K.label('op' + k + '.fh.' + id, lx, yy + 6, lw, s, 'g4', 'small'); yy += 12; };
+  head('set', 'THE WAVE SET');
+  mainControl(V.tr(), op, k, lx, yy, lw); yy += K.ROW;
+  K.slider('op' + k + '.flevel', lx, yy, lw, 18, opBind(k, 'level', { lw: 44, vw: 28, col })); yy += K.ROW + 4;
+  head('path', 'ITS PATH');
+  const pc = K.cols(lx, lw, ['1fr', 70], 4);
+  K.pick('op' + k + '.drive', pc[0][0], yy, pc[0][1], 18, opBind(k, 'drive', { label: 'PATH', lw: 36, opts: ['NONE'].concat(paths.map((_, n) => 'PATH ' + (n + 1))), short: (/** @type {number} */ v) => v ? 'PATH ' + v : 'NONE' }));
+  K.button('op' + k + '.newpath', pc[1][0], yy, pc[1][1], 18, { cmd: 'cube.path', args: { k }, label: 'NEW', icon: 'plus', font: 'small' }); yy += K.ROW;
+  if (drive) { const pg = K.cols(lx, lw, ['1fr', '1fr'], 4), n = drive - 1;
+    K.button('op' + k + '.wander', pg[0][0], yy, pg[0][1], 18, { cmd: 'cube.wander', args: { k }, label: 'WANDER', icon: null, font: 'small' });
+    K.button('op' + k + '.rmpath', pg[1][0], yy, pg[1][1], 18, { cmd: 'path.remove', args: { n }, label: 'REMOVE', icon: null, font: 'small' }); yy += K.ROW;
+    K.elide('op' + k + '.phelp', lx, yy + 6, lw, 'CLICK IN THE CUBE TO ADD A PLACE', 'g5', 'small'); yy += 14; }
+  else { K.button('op' + k + '.wander', lx, yy, lw, 18, { cmd: 'cube.wander', args: { k }, label: 'WANDER', icon: null, font: 'small' }); yy += K.ROW; }
+  yy += 4; head('read', 'HOW IT IS READ');
+  const rc = K.cols(lx, lw, ['1fr', '1fr'], 4);
+  ['MIX', 'STEP'].forEach((lab, v) => K.button('op' + k + '.rule' + v, rc[v][0], yy, rc[v][1], 18, { cmd: 'op.value', args: { k, key: 'rule', value: v }, label: lab, icon: null, on: (op.rule | 0) === v, font: 'small',
+    tip: v ? 'Play the nearest frame alone, a step at a time' : 'Blend the frames round the point' })); yy += K.ROW;
+  const wc = K.cols(lx, lw, [44, '1fr', '1fr', '1fr'], 4), names = [0, 1, 2].map(a => G.fit(axisNameOf(op, a), wc[1][1] - 8, 'small'));
+  K.label('op' + k + '.wrapl', wc[0][0], yy + 9, wc[0][1], 'WRAP', 'ink', 'small');
+  ['wrapX', 'wrapY', 'wrapZ'].forEach((key, a) => { const on = !!(/** @type {any} */ (op))[key];
+    K.button('op' + k + '.' + key, wc[a + 1][0], yy, wc[a + 1][1], 18, { cmd: 'op.value', args: { k, key, value: on ? 0 : 1 }, label: 'XYZ'[a], icon: null, on, font: 'small', tip: names[a] + (on ? ' is a circle: click for two ends' : ' has two ends: click to make it a circle') }); });
+  yy += K.ROW;
+  K.label('op' + k + '.origl', wc[0][0], yy + 9, wc[0][1], 'ORIGIN', 'ink', 'small');
+  ['originX', 'originY', 'originZ'].forEach((key, a) => K.field('op' + k + '.' + key, wc[a + 1][0], yy, wc[a + 1][1], 18, opBind(k, key, { label: undefined, bare: true })));
+  yy += K.ROW + 4;
+  head('point', 'WHERE IT STANDS');
+  ['pos', 'posY', 'posZ'].forEach((key, a) => { K.slider('op' + k + '.f' + key, lx, yy, lw, 18, opBind(k, key, { label: G.fit(axisNameOf(op, a), 54, 'ui'), lw: 58, vw: 26, col })); yy += K.ROW; });
+  // the views, all of them a click away; the cube the rest of the panel
+  const cx = r.x + lw + 12, cwid = r.x + r.w - cx, cid = 'op' + k + '.cube', views = K.cube.VIEWS.filter(v => v !== 'torus' || op.wrapX || op.wrapY || op.wrapZ), now = (K.cube.state(cid) || {}).view;
+  K.tabs('op' + k + '.views', cx, r.y, Math.min(cwid, views.length * 70), 14, views.map(v => ({ id: 'op' + k + '.view.' + v, cmd: 'cube.view', args: { id: cid, v }, label: v.toUpperCase(), icon: null, on: now === v })), { font: 'small', col });
+  opCube(op, k, cx, r.y + 22, cwid, r.y + r.h - (r.y + 22), true);
+}
+V.opCube = opCube; // (the CUBES studio draws the keys' cube big)
+// a set's cube, for any page: its lattice and the wave at a place (an LFO's set, the gallery's)
+V.cubeOfSet = { dims: (/** @type {string} */ name) => cubeDims(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name }))), read: (/** @type {string} */ name, /** @type {number[]} */ d, /** @type {Operator | undefined} */ op) => cubeRead(/** @type {Operator} */ (/** @type {unknown} */ (Object.assign({}, op || {}, { table: name }))), d) };
+// an LFO's cube, as a glyph on its chip or a cube on MOD: its set, where it stands (SHAPE, and Y when the set has it)
+/** @param {Lfo} L @param {number} k @param {boolean} [hands] the point dragged (MOD) */
+V.lfoCube = (L, k, hands) => { const name = L.table || 'LFO SHAPES', d = cubeDims(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name })));
+  return /** @type {CubeDesc} */ ({ dims: d, axes: ['SHAPE', 'Y', 'Z'], col: 't3', title: name, read: cubeRead(/** @type {Operator} */ (/** @type {unknown} */ ({ table: name })), d),
+    point: hands ? [C.bind('lfo.pos', { k }), d[1] > 1 && C.can('lfo.posY', { k }) ? C.bind('lfo.posY', { k }) : null, null] : null, live: hands ? null : [L.pos || 0, L.posY || 0, 0], view: 'frames', views: d[1] > 1 || d[2] > 1 ? ['slices', 'frames', 'wire'] : ['frames', 'wire'] }); }; // (a row: its frames, the point lighting the two it is between)
+const chipVoice = (pt, k) => { const ch = /** @type {any} */ (pt).chip, op = pt.ops[k] || {}; return ch && op.type === 'OSC' && Array.isArray(ch.voice) ? ch.voice[k] | 0 : 0; };
 function opCard(tr, pt, k, x, y, w, h, A, layers = []) {
   const op = pt.ops[k], t = op.type || 'OFF', heard = A.out.includes(k), sel = U.op === k;
   const lifted = layers.find(l => l.op === k), c = C.ctx(), tab = tabOf(c, k);
-  const tc = 'op' + t;
+  const tc = /** @type {Colour} */ (t === 'TABLE' ? 'opOSC' : 'op' + t); // (one oscillator, one colour)
   G.fill(x + 3, y + 3, w, h, 'black');
   G.bevel(x, y, w, h, true, sel ? 'g13' : 'face'); G.frame(x - 1, y - 1, w + 2, h + 2, sel ? 'ink' : 'g5');
   G.fill(x + 1, y + 1, w - 2, 42, t === 'OFF' ? 'g9' : tc); G.fill(x + 1, y + 43, w - 2, 1, 'ink');
   const kh = K.isHover('op' + k + '.kind') || U.pop === 'kind' + k;
   K.bevel3(x + 4, y + 4, 36, 36, U.pop === 'kind' + k, kh ? 'white' : 'g12');
-  G.icon('T_' + t, x + 6, y + 6, 'ink', null, 32);
+  G.icon('T_' + (t === 'TABLE' ? 'OSC' : t), x + 6, y + 6, 'ink', null, 32);
   K.region(x + 3, y + 3, 38, 38, { id: 'op' + k + '.kind', cursor: 'finger', cmd: 'pop.open', tip: 'Choose the kind of operator ' + OPN[k], click: () => { U.op = k; C.exec('pop.open', { id: 'kind' + k }); } });
+  if (t === 'OFF' && w < 60) { K.elide('op.t' + k, x + 4, y + 52, w - 8, OPN[k] + ' OFF', 'g4', 'small'); return; } // (an empty slot: the tile that chooses its kind, and its letter)
   const wideHere = (t === 'VOICE' && V.voiceWideOp && V.voiceWideOp(pt) === k) || (V.fmIs(op) && V.fmWideOp() === k); // (its NARROW button beside the name)
   const starHere = t !== 'OFF' && t !== 'VOICE' && !V.fmIs(op); // (OPERATOR SOUNDS' star, left of INIT and COPY)
   // Keep the role readable even on a four-card row with preset, reset and copy controls.
   const role = lifted ? 'LAYER' : !heard && t !== 'OFF' ? 'MODULATOR' : '';
   const nw = w - (starHere ? 118 : 96);
-  K.elide('op.t' + k, x + 48, y + (role ? 8 : 14), nw, OPN[k] + ' ' + t, 'ink', 'head');
+  K.elide('op.t' + k, x + 48, y + (role ? 8 : 14), nw, OPN[k] + ' ' + (chipVoice(pt, k) ? 'CHIP' : kindName(op)), 'ink', 'head');
   if (role) K.elide('op.role' + k, x + 48, y + 20, nw, role, 'ink', 'small');
   K.region(x + 44, y + 1, wideHere ? w - 200 : w - (starHere ? 114 : 92), chainOk(c, k) ? 25 : 42, { id: 'op.sel' + k, /* (above the tabs, when it has them) */ cmd: 'op.select', tip: 'Select operator ' + OPN[k] + (lifted ? ', playing its own notes' : role ? ', a modulator' : ''), click: () => C.exec('op.select', { k }) });
   // OPERATOR SOUNDS: this kind's own presets, into this operator alone
@@ -280,6 +419,10 @@ function mainControl(tr, op, k, x, y, w) {
   const thumb = (/** @type {((p: number) => number) | null} */ fn) => { G.well(x + w - 38, y, 38, 18); if (fn) G.waveArt(fn, x + w - 36, y + 2, 34, 14, 'wellText'); };
   switch (t) {
     case 'OSC': // the wave, by family (section 31), and its picture at its SHAPE
+      if (chipVoice(V.patch(), k)) { // a chip channel: which one (OFF: an oscillator again), and MACROS, the ticks that play it
+        K.pick(id + 'chipv', x, y, w - 44 - 62, 18, Object.assign(C.bind('chip.voice', { k }), { label: undefined, opts: window.S88App.chipParts.VOICES }));
+        K.button(id + 'macros', x + w - 44 - 60, y, 58, 18, { cmd: 'sound.toChip', label: 'MACROS', icon: null, font: 'small' });
+        thumb(D.waveFn(op.wave | 0, (op.pw != null ? op.pw : 50) / 100, op.partials)); break; }
       K.menuButton(id + 'wave', x, y, w - 44, 18, { cmd: 'menu.opWave', label: D.waveName(op.wave | 0), icon: null, menuW: 600, cols: 3, items: () => V.waveItems(k, op) });
       { const dv = drivenNow(k); // (driven and sounding: the wave and width its tables set this tick, in amber)
         if (dv) { G.well(x + w - 38, y, 38, 18); G.waveArt(V.drv.waveFn('OSC', dv.wave, dv.pw), x + w - 36, y + 2, 34, 14, 'amber'); K.region(x + w - 38, y, 38, 18, { id: id + 'drvwave', tip: 'The wave the driver sets now, tick by tick' }); }
@@ -290,14 +433,18 @@ function mainControl(tr, op, k, x, y, w) {
       else K.pick(id + 'ratio', x, y, w - 50, 18, opBind(k, 'ratio', { opts: D.RATIOS.map(v => 'x ' + v), cols: 2 }));
       K.button(id + 'fixed', x + w - 46, y, 46, 18, { cmd: 'op.value', args: { k, key: 'fixed', value: op.fixed ? 0 : 1 }, label: 'FIXED', on: !!op.fixed, col: 'select', tip: op.fixed ? 'Back to a ratio of the note' : 'A fixed pitch in hertz' });
       break; }
-    case 'TABLE': {
-      const sets = D.tableSets(M.song), names = sets.map(s => s.name), ti = Math.max(0, names.indexOf(op.table || 'SAW')), set = sets[ti];
+    case 'TABLE': { // the one oscillator: its shape (a generated set's, or a wave set), and its picture where it stands
+      const gen = !!M.GEN[op.table], sets = D.tableSets(M.song), set = sets.find(q => q.name === (op.table || 'SAW')) || sets[0];
       const lv = C.when('op.live', { k }) ? 42 : 0; // (52: LIVE beside the set printed from a voice design)
-      K.pick(id + 'table', x, y, w - 44 - lv, 18, { cmd: 'op.table', opts: sets.map(s => ({ label: s.name, icon: s.rom ? 'oTABLE' : 'pencil' })), get: () => ti, set: v => C.exec('op.table', { k, value: v }), def: 0, tip: C.tipOf('op.table', { k }) });
+      const zw = op.table === 'NOISE' ? M.GEN.BASICS[Math.round((op.posZ || 0) / 127 * 3)] : '';
+      const name = zw ? ((op.pos || 0) < 2 ? 'NOISE' : (op.pos || 0) > 125 ? zw : 'NOISE + ' + zw) : gen ? (Math.abs((op.pos || 0) / 127 * (M.GEN[op.table].length - 1) - M.genFrame(op.table, op.pos)) <= 0.03 ? M.GEN[op.table][M.genFrame(op.table, op.pos)] : op.table + ' BETWEEN') : op.table || 'SAW';
+      K.menuButton(id + 'table', x, y, w - 44 - lv, 18, { cmd: 'menu.opWave', label: G.fit(name, w - 44 - lv - 22, 'ui'), icon: null, menuW: 600, cols: 3, items: () => window.S88App.shapeItems(k, op) });
       if (lv) K.button(id + 'live', x + w - 44 - lv + 2, y, lv - 4, 18, { cmd: 'op.live', args: { k }, label: 'LIVE', icon: null, on: !!op.live, col: 'select' });
-      const fr = set && set.frames.length ? set.frames[Math.min(set.frames.length - 1, Math.round((op.pos || 0) / 127 * (set.frames.length - 1)))] : null;
-      thumb(fr ? p => fr[Math.floor(p * 255.99)] : null);
-      K.region(x + w - 38, y, 38, 18, { id: id + 'totable', cursor: 'finger', cmd: 'op.toTable', tip: 'Open the wavetable on the TABLE page', click: () => C.exec('op.toTable', { k }) });
+      const fr = !gen && set && set.frames.length ? set.frames[Math.min(set.frames.length - 1, Math.round((op.pos || 0) / 127 * (set.frames.length - 1)))] : null;
+      const cram = op.table === 'CHIP RAM' ? ((/** @type {any} */ (V.patch()).chip || {}).wram || []) : null, cw = cram && cram.length ? cram[Math.min(cram.length - 1, Math.round((op.pos || 0) / 127 * (cram.length - 1)))] : null;
+      thumb(cw ? p => ((cw[Math.min(31, Math.floor(p * 32))] || 0) - 7.5) / 7.5 : gen ? genFn(op) : fr ? p => fr[Math.floor(p * 255.99)] : null);
+      if (!gen) K.region(x + w - 38, y, 38, 18, { id: id + 'totable', cursor: 'finger', cmd: 'op.toTable', tip: 'Open the wavetable on the TABLE page', click: () => C.exec('op.toTable', { k }) });
+      else K.region(x + w - 38, y, 38, 18, { id: id + 'look', tip: 'The wave where SHAPE and ' + M.GEN_Y[op.table] + ' stand' });
       break; }
     case 'PD': { K.pick(id + 'wave', x, y, w - 44, 18, opBind(k, 'wave', { label: undefined, opts: D.PD_SHAPES, get: () => Math.min(op.wave || 0, D.PD_SHAPES.length - 1), tip: 'Phase-distortion shape' }));
       const dv = drivenNow(k);
@@ -324,7 +471,7 @@ function front(tr, op, k, x, y, w, h, heard, tc, al) {
   if (op.type === 'DRUM') {
     K.field('op' + k + '.dec', x, ry, w, 18, envBind('op', k, 'd', { label: 'DECAY', lw: undefined, min: 10, max: 3000, step: 10, tip: 'Decay time' }));
     drumPic(op, x, ry + 24, w, y + h - ry - 24, tc);
-  } else if (op.type === 'TABLE' && (U.tableFace[k] | 0)) { // the MORPH face (14.8): its envelope, or what the automorph does
+  } else if (op.type === 'TABLE' && (U.tableFace[k] | 0) && !M.GEN[op.table]) { // the MORPH face (14.8): its envelope, or what the automorph does
     const mm = morphMode(op);
     if (mm === 1) envBox(morphEnvOf(op).env, 'op' + k + '.menv', x, ry + 2, w, y + h - ry - 2, 'opTABLE', 'morph', k);
     else G.wrap(mm === 2 ? 'The automorph runs its path of ' + ((op.morph.stages || []).length) + ' legs. Set it on TABLE.' : 'MORPH ENV moves the table with an envelope.', w, 'small')
@@ -332,6 +479,14 @@ function front(tr, op, k, x, y, w, h, heard, tc, al) {
   } else if (V.fmIs(op)) { // (70: its own envelopes, per operator: the algorithm here, EDIT for the rest)
     const fm = V.fmVoice(op), alg = fm[V.fmG(op.type, 'ALG')], dh = y + h - ry - 2;
     if (dh >= 30) { V.fmDiagram(op.type, alg, x, ry + 2, w, dh); K.region(x, ry + 2, w, dh, { id: 'op' + k + '.fmalg', cursor: 'finger', cmd: 'fm.wide', args: { k }, tip: 'Algorithm ' + (alg + 1) + '. Click to edit the voice', click: () => C.exec('fm.wide', { k }) }); }
+  } else if (op.type === 'TABLE' && M.GEN[op.table] && morphMode(op) === 1 && !K.isMore('ops') && y + h - ry - 2 >= 40) { // (the note's envelope, and the shape's beside it)
+    const hw = Math.floor((w - 6) / 2), eh = y + h - ry - 2;
+    envBox(op.env, 'op' + k + '.env', x, ry + 2, hw, eh, tc, 'op', k);
+    envBox(morphEnvOf(op).env, 'op' + k + '.menv', x + hw + 6, ry + 2, w - hw - 6, eh, 'amber', 'morph', k, true, eh);
+  } else if (op.type === 'TABLE' && !chipVoice(V.patch(), k) && !K.isMore('ops') && V.cubeWideOp(V.patch()) !== k && y + h - ry - 2 >= 60 && w >= 150) { // (its cube, moving, beside its envelope)
+    const eh = Math.min(120, y + h - ry - 2), cw = Math.min(Math.floor(w * 0.56), Math.round(eh * 1.15));
+    opCube(op, k, x, ry + 2, cw, eh);
+    envBox(op.env, 'op' + k + '.env', x + cw + 6, ry + 2, w - cw - 6, y + h - ry - 2, tc, 'op', k);
   } else { envBox(op.env, 'op' + k + '.env', x, ry + 2, w, y + h - ry - 2, tc, 'op', k); if (!heard && al && op.type !== 'OFF' && y + h - ry - 2 >= 60) modNote(k, al, x, ry + 2, w); }
 }
 // a modulator's envelope shapes the tone of the operators it modulates; their own envelopes end the note (Paul,
@@ -362,7 +517,7 @@ function back(op, k, x, y, w, heard, tc) {
   const Pk = (id, cell, key, extra) => K.pick('op' + k + '.' + id, cell.x, cell.y, cell.w, cell.h, opBind(k, key, extra));
   /** @param {string} id @param {{ x: number, y: number, w: number }} cell @param {string} key @param {string} [label] */
   const T = (id, cell, key, label) => K.button('op' + k + '.' + id, cell.x, cell.y, cell.w, 18, { cmd: 'op.value', args: { k, key, value: op[key] ? 0 : 1 }, label: label || f(OPF, key)[0], on: !!op[key], col: 'select', tip: f(OPF, key)[5] });
-  let row = 0;
+  let row = 0; const more = K.isMore('ops');
   // RATIO, or HZ when FIXED, the switch beside it (both ways: FIXED lit is HZ, off is RATIO), then FINE
   const ratio = () => {
     const c0 = g(row, 0), tw = 34, cell = Object.assign({}, c0, { w: c0.w - tw - 2 });
@@ -372,11 +527,11 @@ function back(op, k, x, y, w, heard, tc) {
       tip: op.fixed ? 'Back to a ratio of the note' : 'A fixed pitch in hertz' });
     F('fine', g(row, 1), 'fine'); row++;
   };
-  const pmod = (/** @type {((c: Rect) => void) | undefined} */ other = undefined) => { F('pmod', g(row, 0), 'pmod', { label: 'P MOD' }); if (other) other(g(row, 1)); row++; };
+  const pmod = (/** @type {((c: Rect) => void) | undefined} */ other = undefined) => { if (!more) return; F('pmod', g(row, 0), 'pmod', { label: 'P MOD' }); if (other) other(g(row, 1)); row++; };
   // UNISON and SPRD; then CHORUS (spec 57.1: the unison by a ratio) beside what the card puts with it, or alone
   const chorus = (/** @type {Rect} */ c) => K.field('op' + k + '.chorus', c.x, c.y, c.w, c.h, C.bind('op.chorus', { k }, { label: c.w < 130 ? 'CHOR' : 'CHORUS' })); // (x1.005 wants the room: CHORUS only on a wide card)
-  const uni = (/** @type {boolean} */ withChorus) => { F('uni', g(row, 0), 'unison'); F('det', g(row, 1), 'detune'); row++; if (withChorus) { chorus(g(row, 0)); row++; } };
-  const panVel = () => { F('pan', g(row, 0), 'pan'); F('vel', g(row, 1), 'vel'); row++; };
+  const uni = (/** @type {boolean} */ withChorus) => { if (!more) return; F('uni', g(row, 0), 'unison'); F('det', g(row, 1), 'detune'); row++; if (withChorus) { chorus(g(row, 0)); row++; } };
+  const panVel = () => { if (!more) return; F('pan', g(row, 0), 'pan'); F('vel', g(row, 1), 'vel'); row++; };
   switch (t) {
     case 'OSC': { // section 31: a noise's TONE and DENSITY; a library wave's SHAPE; ADDITIVE's partials; SUB and PITCH MOD
       const wv = op.wave | 0, noise = M.isNoiseWave(wv), clocked = [6, 7, 36, 37, 38].includes(wv);
@@ -392,7 +547,7 @@ function back(op, k, x, y, w, heard, tc) {
         else if (M.WAVE_SHAPES[wv]) F('shape', g(row, 0), 'pos', { label: 'SHAPE', tip: wv === M.W.SUPERSAW ? 'How far the seven saws spread' : 'Moves through the wave\'s shapes' });
         F('fb', g(row, 1), 'fb'); row++;
         ratio();
-        F('sub', g(row, 0), 'sub'); F('pmod', g(row, 1), 'pmod', { label: 'P MOD' }); row++;
+        if (more) { F('sub', g(row, 0), 'sub'); F('pmod', g(row, 1), 'pmod', { label: 'P MOD' }); row++; }
         uni(true);
       }
       panVel(); break; }
@@ -401,14 +556,41 @@ function back(op, k, x, y, w, heard, tc) {
     case 'TABLE': { // two faces (14.8): TONE (pitch, unison, pan) and MORPH (X, Y and Z named for the cube's axes, what moves
       // each beside it; MORPH's mode, and an envelope's depth and axis); the box under them is the face's envelope
       const face = U.tableFace[k] | 0;
+      const mpickG = (/** @type {Rect} */ c) => K.pick('op' + k + '.morph', c.x, c.y, c.w, 18, Object.assign(C.bind('op.morphMode', { k }), { label: 'MORPH', lw: 40, opts: MORPH_MODES, def: 0, short: (/** @type {number} */ v) => MORPH_MODES[v] }));
       if (op.live && C.can('op.rack', { k })) { // (a rack or a voice design played LIVE: an instrument, its own knobs here and the rack a click away)
         row += V.voiceFace('op' + k, k, x, g(row).y, w, tc, true);
         ratio(); panVel(); break;
       }
+      if (M.GEN[op.table]) { // a generated set: SHAPE between its shapes, and the setting of them (a pulse's width, the DCW)
+        const drv = axisDrivers(V.patch(), k), yn = M.GEN_Y[op.table];
+        const sfmt = (/** @type {number} */ v) => { const n = M.GEN[op.table].length, f = v / 127 * (n - 1); return Math.abs(f - Math.round(f)) <= 0.03 ? String(Math.round(f) + 1) : f.toFixed(1); };
+        const named = (/** @type {string[]} */ ns) => (/** @type {number} */ v) => { const f = v / 127 * (ns.length - 1); return Math.abs(f - Math.round(f)) <= 0.05 ? ns[Math.round(f)] : f.toFixed(1); };
+        const zn = (M.GEN_Z || {})[op.table];
+        const wfmt = yn === 'COLOUR' ? named(M.NOISE_COLOURS) : yn === 'DCW' ? undefined : (/** @type {number} */ v) => Math.round(M.genWidth(v) * 100) + '%';
+        const stip = 'From ' + M.GEN[op.table].join(' to ').toLowerCase() + ': between two, both at once' + (drv[0] ? '. Moved by ' + drv[0] : '');
+        const wtip = (yn === 'COLOUR' ? 'The noise\'s colour: brown, pink, white, violet, and between' : yn === 'DCW' ? 'How far the phase is bent: brighter as it rises' : 'The pulse\'s width: 50% is the square') + (drv[1] ? '. Moved by ' + drv[1] : '');
+        if (more) { F('pos', g(row, 0), 'pos', { label: 'SHAPE', fmt: sfmt, tip: stip }); F('posY', g(row, 1), 'posY', { label: yn, def: yn === 'COLOUR' ? 85 : yn === 'DCW' ? 80 : 64, fmt: wfmt, tip: wtip }); row++; } // (as numbers, a row: the fold open holds six)
+        else {
+          const vw = zn ? 38 : 26; // (a meta cube's values are names)
+          K.slider('op' + k + '.pos', x, g(row).y, w, 18, opBind(k, 'pos', { label: zn ? 'MIX' : 'SHAPE', lw: zn ? 52 : 44, vw, col: tc, fmt: zn ? (/** @type {number} */ v) => Math.round(v / 1.27) + '%' : sfmt, tip: zn ? 'Noise at the left, the wave at the right; between, both' : stip })); row++;
+          if (zn) { K.slider('op' + k + '.posZ', x, g(row).y, w, 18, opBind(k, 'posZ', { label: zn, lw: 52, vw, col: tc, def: 0, fmt: named(M.GEN.BASICS), tip: 'The wave at the far end: sine, triangle, saw, pulse, and between' + (drv[2] ? '. Moved by ' + drv[2] : '') })); row++; }
+          K.slider('op' + k + '.posY', x, g(row).y, w, 18, opBind(k, 'posY', { label: yn, lw: zn ? 52 : 44, vw: zn ? 38 : 26, col: tc, def: yn === 'COLOUR' ? 85 : yn === 'DCW' ? 80 : 64, fmt: wfmt, tip: wtip })); row++;
+        }
+        ratio();
+        if (more) { if (zn) F('posZ', g(row, 0), 'posZ', { label: zn, def: 0, fmt: named(M.GEN.BASICS) }); else F('fb', g(row, 0), 'fb'); F('sub', g(row, 1), 'sub'); row++; F('pmod', g(row, 0), 'pmod', { label: 'P MOD' }); F('pan', g(row, 1), 'pan'); row++; uni(false); break; } // (five rows: the envelope keeps its numbers and MSEG)
+        // what moves the shape by itself: MORPH's mode; as an envelope, how far and along which (X the shape, Y the width)
+        if (morphMode(op) === 1) { const c0 = g(row, 0), c1 = g(row, 1), hw = Math.floor(c1.w / 2) - 2;
+          mpickG(c0);
+          K.field('op' + k + '.mdepth', c1.x, c1.y, hw, 18, Object.assign(C.bind('op.morphDepth', { k }), { label: undefined, min: -100, max: 100, def: 100, fmt: K.signed }));
+          K.pick('op' + k + '.maxis', c1.x + hw + 4, c1.y, c1.w - hw - 4, 18, /** @type {PickOpts} */ (Object.assign(C.bind('op.morphAxis', { k }), { label: undefined, opts: zn ? ['MIX', yn, zn] : ['SHAPE', yn], def: 0, short: (/** @type {number} */ v) => [zn ? 'MIX' : 'SHAPE', yn, zn || 'SHAPE'][v] })));
+        } else mpickG(g(row));
+        row++;
+        break;
+      }
       K.seg('op' + k + '.face', x, g(row).y, w - 24, 16, { items: [0, 1].map(v => ({ cmd: 'op.face', args: { k, v } })), idOf: v => 'op' + k + '.face' + v, col: 'select', font: 'small' });
       K.button('op' + k + '.edit', x + w - 22, g(row).y, 22, 16, { cmd: 'op.toTable', args: { k }, icon: 'opentable', iconSize: 12, label: '' }); row++;
       const mpick = (/** @type {Rect} */ c) => K.pick('op' + k + '.morph', c.x, c.y, c.w, 18, Object.assign(C.bind('op.morphMode', { k }), { label: 'MORPH', lw: 40, opts: MORPH_MODES, def: 0, short: (/** @type {number} */ v) => MORPH_MODES[v] }));
-      if (!face) { ratio(); pmod(mpick); uni(true); panVel(); break; }
+      if (!face) { ratio(); if (more) pmod(mpick); else { mpick(g(row)); row++; } uni(true); panVel(); break; } // (MORPH's mode: always there)
       const d = dimsOfOp(op), cube = d[1] > 1 || d[2] > 1, drv = axisDrivers(V.patch(), k), dw = 40;
       (cube ? [0, 1, 2] : [0]).forEach(a => {
         const key = ['pos', 'posY', 'posZ'][a], name = cube ? axisNameOf(op, a) : 'X', cy = g(row).y;
@@ -503,19 +685,20 @@ function sampleCats(k, op) {
 const archiveItems = () => (window.S88.cardIn && window.S88.cardIn('ARCHIVE') ? [] : [{ cmd: 'machine.archive', label: 'THE ARCHIVE CARD: PUT IN', icon: null }]);
  // what each handle (pts 1..4) moves: across, then up and down
 /** @param {Env} e @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {Colour} col @param {HiEnvWhere} [where] @param {number} [k] */
-function envBox(e, id, x, y, w, h, col, where = 'op', k = 0, picOnly = false) {
+function envBox(e, id, x, y, w, h, col, where = 'op', k = 0, picOnly = false, picH = 40) {
   // (an operator's: short, a strip of a picture; a card with six rows of settings, on a drum track, has no room for it:
   // the fields alone, A D S R, the corners dragged nowhere)
   // (a short box, a card full of a kind's settings (SPLICE's): the picture still, over one row of A D S R, so every
   // operator shows its envelope the same way; Paul, 2026-12-12: "why doesn't it have a visual envelope?")
-  const compact = h < 60 && h >= 40 && where === 'op' && w >= 182 && !window.S88App.msegPts(e).length;
+  const folded = where === 'op' && !picOnly && !K.isMore('ops') && h >= 24 && !window.S88App.msegPts(e).length; // (the picture alone, as tall as the card allows)
+  const compact = !folded && h < 60 && h >= 40 && where === 'op' && w >= 182 && !window.S88App.msegPts(e).length;
   if (compact) { // (the picture on the left, A D S R two by two on the right)
     const pw = Math.round(w * 0.24), fx = x + pw + 5, cs2 = K.cols(fx, w - pw - 5, ['1fr', '1fr'], 4);
     envBox(e, id, x, y, pw, 70, col, where, k, true);
     ['a', 'd', 's', 'r'].forEach((key, i) => K.field(id + '.' + key, cs2[i & 1][0], y + (i >> 1) * 22, cs2[i & 1][1], 18, envBind(where, k, key)));
     return;
   }
-  const gh = picOnly ? 40 : h < 60 ? 0 : Math.max(14, Math.min(where === 'op' ? 30 : 60, h - 46));
+  const gh = folded ? Math.min(h, 120) : picOnly ? Math.min(picH, 120) : h < 60 ? 0 : Math.max(14, Math.min(where === 'op' ? 30 : 60, h - 46));
   if (!gh) { const cs = K.cols(x, w, ['1fr', '1fr'], 6); ['a', 'd', 's', 'r'].forEach((key, i) => K.field(id + '.' + key, cs[i & 1][0], y + (i >> 1) * 22, cs[i & 1][1], 18, envBind(where, k, key))); return; }
   const canSeg = where === 'op' || where === 'menv', A2 = window.S88App;
   if (canSeg && A2.msegPts(e).length) return msegBox(e, id, x, y, w, gh, col, /** @type {'op' | 'menv'} */ (where), k);
@@ -530,7 +713,7 @@ function envBox(e, id, x, y, w, h, col, where = 'op', k = 0, picOnly = false) {
   const live = dragging ? dragging.i : K.over(x, y, w, gh) ? near(K.mouse.x, K.mouse.y) : 0;
   for (let i = 1; i < 5; ++i) { const p = pts[i], s = i === live ? 5 : 3; if (i < 4 || i === live) G.fill(p[0] - (s >> 1), p[1] - (s >> 1), s, s, i === live ? 'ink' : 'wellHi'); }
   const set = (/** @type {string} */ key, /** @type {number} */ v) => { const [, lo, hi] = ENVF[key]; C.exec('env.value', { where, k, key, value: clamp(Math.round(v), lo, hi) }); }; // (no change, no op)
-  K.region(x, y, w, gh, { id: gid, cmd: 'env.value', cursor: 'hand', tip: 'Drag the corners to set attack, decay, sustain and release',
+  K.region(x, y, w, gh, { id: gid, cmd: 'env.value', cursor: 'hand', tip: folded ? 'A ' + e.a + 'ms · D ' + e.d + 'ms · S ' + e.s + '% · R ' + e.r + 'ms. Drag the corners' : 'Drag the corners to set attack, decay, sustain and release',
     down: (mx, my) => { const d = /** @type {KitDrag} */ (K.drag); d.env = { i: near(mx, my), tot, a: e.a, d: e.d, s: e.s, r: e.r }; },
     move: (mx, my) => {
       const d = /** @type {KitDrag} */ (K.drag), v = d.env; if (!v) return; // (the kit moves only a drag)
@@ -538,7 +721,7 @@ function envBox(e, id, x, y, w, h, col, where = 'op', k = 0, picOnly = false) {
       for (const key of ENV_HANDLES[v.i - 1]) set(key, key === 's' ? v.s + pct : v[key] + ms);
     } });
   // (MSEG, section 64: the envelope as points; a TABLE's MORPH envelope stays A D S R)
-  if (picOnly) return;
+  if (picOnly || folded) return;
   const below = canSeg && w < 200 && gh + 70 <= h; // (a narrow box, MOD's: MSEG on a row of its own, the fields their width)
   const cs = K.cols(x, w, canSeg && !below ? ['1fr', '1fr', 40] : ['1fr', '1fr'], 6);
   K.field(id + '.a', cs[0][0], y + gh + 4, cs[0][1], 18, envBind(where, k, 'a'));
@@ -597,43 +780,36 @@ function msegBox(e, id, x, y, w, gh, col, where, k) {
 V.envBox = envBox;
 
 // ======================================================================= the voice
+// (docs/HIG.md 6, 9, 12) The panel is a face: ui/spl/faces/voice.spl says what is on it. The filter's cutoff and
+// resonance are one point, six amounts one radar, the choices rows; what is set once a song (the converter, the
+// tuning, the wear, PARA) is the face's `more`, under MORE. The toolkit draws each command as the control it is.
 /** @param {Track} tr @param {Patch} pt @param {number} x @param {number} y @param {number} w @param {number} h @param {boolean} drum */
 function voice(tr, pt, x, y, w, h, drum) {
-  const r = K.panel(x, y, w, h, 'VOICE · GLIDE · FILTER · DAC', { col: 'g3', icon: 'pSound', right: drum ? 190 : 394 });
-  if (!drum) { // the track's tuning (2b.4), in the panel's title bar: SONG, a built-in, or a Scala file
-    const tt = tr.tuning, song = (M.song.tuning || {}).name || (M.mts ? 'MTS-ESP' : 'EQUAL');
-    const topts = V.tuningOpts(tt, { label: 'SONG: ' + song, tip: 'The song\'s tuning (on CHORDS)' });
-    K.pick('v.tuning', x + w - 190, y + 2, 150, 15, Object.assign(C.bind('track.tuning', {}, { label: 'TUNING', lw: 48 }), { opts: topts, menuW: 160, short: (/** @type {number} */ v) => v === 0 ? 'SONG' : topts[v].label })); // (a long one: its name, small)
-    K.button('v.scl', x + w - 36, y + 2, 30, 15, { cmd: 'tuning.import', args: { where: 'track' }, label: 'SCL', icon: null, font: 'small' });
-    // PARAPHONIC (section 65): every key through one filter and one amp; its trigger
-    K.pick('v.para', x + w - 392, y + 2, 104, 15, /** @type {PickOpts} */ (Object.assign(C.bind('track.para', {}, { label: 'PARA', lw: 34 }), { opts: [{ label: 'OFF', tip: 'A voice a key, each its own filter' }, { label: 'PARA', tip: 'Every key through one filter and amp' }, { label: 'DIVIDE', tip: 'An organ: one top octave, divided down' }] })));
-    K.pick('v.paraTrig', x + w - 284, y + 2, 92, 15, /** @type {PickOpts} */ (Object.assign(C.bind('track.paraTrig', {}, { label: 'TRIG', lw: 32 }), { opts: [{ label: 'ANY', tip: 'Each new key starts the envelopes' }, { label: 'FIRST', tip: 'Only the first key starts them' }] })));
+  const face = window.S88App.face('voice') || { title: 'VOICE', rows: [], more: [] }, more = K.isMore('voice');
+  const r = K.panel(x, y, w, h, face.title + (more ? ' · ONCE A SONG' : ''), { icon: 'pSound', own: G.TRACK[U.track % 8], right: 64 + 7 * 47 });
+  K.more('voice', x + w - 60, y + 2, 54, { tip: 'The converter, the tuning, the wear and PARA' });
+  // what can move a value, as chips: drag one onto any control of this page and it moves it (docs/HIG.md 10)
+  { const t = U.track, srcs = [2, 3, 12, 13, 1], used = new Set((pt.mod || []).filter(m => m.amt && m.dst && m.dst !== 'OFF').map(m => m.src)), cw = 44;
+    srcs.forEach((src, i) => { const lk = [2, 3, 12, 13].indexOf(src), L = (pt.lfo || [])[lk], cube = !!L && (L.shape | 0) === 13; // (a CUBE LFO: its cube, at its smallest)
+      K.source('v.src' + src, x + w - 70 - (srcs.length + 2 - i) * (cw + 3), y + 3, cw, 13, { label: M.MOD_SRCS[src].replace('MOD ', '').replace('LFO ', 'L'), art: src === 1 ? D.envFn(pt.menv || {}) : D.lfoArt((L || {}).shape | 0, L),
+      pic: cube ? (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pw, /** @type {number} */ ph) => K.cube('v.src' + src + '.cube', px, py, pw, ph, V.lfoCube(/** @type {Lfo} */ (L), lk)) : undefined, on: used.has(src), cmds: ['mod.modulate', 'go.mod'],
+      tip: 'Drag onto a control: ' + M.MOD_SRCS[src] + ' moves it. Click for MOD', click: () => C.exec('go.mod'), drop: dest => C.exec('mod.modulate', { dst: dest.id, t: dest.t != null ? dest.t : t, src, stay: true }) }); });
+    // the tick tables, which move the pitch, the wave, the pulse and the filter a tick at a time: beside what else moves a value; a click draws them
+    const steps = (/** @type {number[]} */ v) => (/** @type {number} */ q) => v[Math.min(v.length - 1, Math.floor(q * v.length))];
+    [['snd.chip', 'CHIP', 'sound.toChip', !!(/** @type {any} */ (pt)).chip, [0, 0.5, 1, 0, 0.5, 1, 0, 0.5]], ['snd.driver', 'DRV', 'sound.toDriver', !!pt.drv, [1, 1, 0.3, 0.3, -0.4, -0.4, -1, -1]]].forEach(([id, label, cmd, on, v], i) =>
+      K.source(String(id), x + w - 70 - (2 - i) * (cw + 3), y + 3, cw, 13, { label: String(label), art: steps(/** @type {number[]} */ (v)), on: !!on, cmds: [String(cmd)], tip: C.tipOf(String(cmd)), click: () => C.exec(String(cmd)) })); }
+  const bound = (/** @type {any} */ c) => Object.assign(C.bind(c.cmd, c.args || {}), c.label ? { label: c.label } : {}, { id: 'v.' + K.cellId(c) });
+  let gx = r.x;
+  if (face.point) { // two settings, one point: the first across, the second up
+    const xw = Math.min(170, Math.floor(r.w * 0.22)), a = bound(face.point[0]), b = bound(face.point[1]);
+    const filt = a.id === 'v.cut' && b.id === 'v.res'; // (the filter: its response drawn under the point, docs/HIG.md 9)
+    K.xy('v.point', gx, r.y, xw, r.h, a, b, { ids: [a.id, b.id], curve: filt ? D.filterCurve(pt.filter == null ? 1 : pt.filter, pt.cut == null ? 127 : pt.cut, pt.res || 0, pt.fshape == null ? 64 : pt.fshape) : undefined }); gx += xw + 12;
   }
-  const g = K.grid(r.x, r.y, r.w, r.h, 7, 3, 10);
-  /** @param {string} id @param {Rect} cc @param {string} key @param {object} [extra] */
-  const Fd = (id, cc, key, extra) => K.field('v.' + id, cc.x, cc.y, cc.w, 18, pBind(key, Object.assign({ lw: 50 }, extra)));
-  /** @param {string} id @param {Rect} cc @param {string} key @param {object} [extra] */
-  const Pk = (id, cc, key, extra) => K.pick('v.' + id, cc.x, cc.y, cc.w, 18, pBind(key, Object.assign({ lw: 50 }, extra)));
-  /** @param {string} id @param {Rect} cc @param {string} key @param {object} [extra] */
-  const S = (id, cc, key, extra) => K.slider('v.' + id, cc.x, cc.y, cc.w, 18, pBind(key, extra));
-  Fd('glide', g(0, 0), 'glide', { step: 5 });
-  Pk('gmode', g(0, 1), 'glideMode', { opts: D.GLIDE_MODES.map((s, i) => ({ label: s, icon: i === 2 ? 'slide' : 'smooth' })), short: (/** @type {number} */ v) => D.GLIDE_MODES[v].slice(0, 4) }); // (seven columns: short, as PAN and LAW are)
-  Fd('accent', g(0, 2), 'accent');
-  // the filter (section 50): its types by group; SHAPE named for what it does in the type picked, a ghost where it does nothing
-  Pk('filter', g(1, 0), 'filter', { opts: D.filterOpts(), menuW: 110, short: (/** @type {number} */ v) => D.FILTERS[v].replace(/ /g, '') });
-  S('cut', g(1, 1), 'cut', { lw: 34, vw: 28, col: 'amber' });
-  S('res', g(1, 2), 'res', { lw: 34, vw: 28, col: 'amber' });
-  const shp = D.filterShape(pt.filter);
-  Fd('fshape', g(2, 0), 'fshape', { label: shp || 'SHAPE', dim: !shp });
-  Fd('fenv', g(2, 1), 'fenv'); Fd('key', g(2, 2), 'keytrack');
-  Fd('drive', g(3, 0), 'drive'); S('level', g(3, 1), 'level', { lw: 42, vw: 28 }); Fd('width', g(3, 2), 'width');
-  Pk('panmode', g(4, 0), 'panMode', { opts: M.PANMODES || ['CENTRE'], short: (/** @type {number} */ v) => (M.PANMODES || ['CENTRE'])[v].slice(0, 4) });
-  if (drum) Fd('choke', g(4, 1), 'choke'); else Fd('age', g(4, 1), 'age');
-  Fd('slop', g(4, 2), 'slop');
-  Fd('bits', g(5, 0), 'bits'); Pk('rate', g(5, 1), 'rate', { opts: D.DAC_RATES });
-  Pk('law', g(5, 2), 'law', { opts: D.DAC_LAWS.map(n => ({ label: n, tip: n === 'LINEAR' ? 'Even steps' : 'Fine steps near silence, coarse ones when loud' })), short: (/** @type {number} */ v) => D.DAC_LAWS[v].slice(0, 4), dim: (pt.bits || 16) >= 16 });
-  { const song = ((M.song.machine || {}).dac) || 'CLEAN';
-    K.pick('v.dac', g(6, 0).x, g(6, 0).y, g(6, 0).w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('track.dac'), { lw: 50, opts: [{ label: 'SONG: ' + song, tip: 'The song\'s converter (on MIX, the master\'s CHIPS)' }].concat(D.DAC_MODES.map(n => ({ label: n, tip: D.DAC_TIP[n] }))), short: (/** @type {number} */ v) => v === 0 ? 'SONG' : D.DAC_MODES[v - 1] }))); } // (its label: its short, DAC)
+  if (!more && face.radar) { // several amounts, one shape: each point drags along its spoke (the wheel for a fine step)
+    const rw = Math.min(230, Math.floor((r.x + r.w - gx) * 0.4));
+    K.radar('v.radar', gx, r.y, rw, r.h, face.radar.map(bound)); gx += rw + 12;
+  }
+  K.form('v', { x: gx, y: r.y, w: r.x + r.w - gx, h: r.h }, more ? face.more : face.rows, { lw: 50, gap: 10, tags: { drum } });
 }
  // (LO-RES's SOUND lists the same fields)
 })();

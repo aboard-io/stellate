@@ -178,7 +178,7 @@ module.exports = (H, assert) => {
     oneStep(() => press('paint.tv.make'), 'MAKE SAFE');
     const p1 = pal(); assert.deepStrictEqual(PT.illegal(p1), [], 'no illegal colour left');
     p0.forEach((v, k) => assert.strictEqual(p1[k] !== v, bad.includes(k), 'colour ' + k + (bad.includes(k) ? ' pulled in' : ' kept')));
-    H.frames(1); assert(H.hit('paint.tv.make').disabled, 'nothing more to make safe'); assert(H.texts.some(t => t.s === 'EVERY COLOUR IS LEGAL FOR TV'));
+    H.frames(1); assert(!H.hit('paint.tv.make'), 'nothing more to make safe: no button'); assert(H.texts.some(t => t.s === 'EVERY COLOUR IS LEGAL FOR TV'));
     // a press on the TV's colours picks one, the other button the background
     { const h = H.hit('paint.tv.pal'), sw = h.w / 32, sh = h.h / 8; H.click(h.x + 3 * sw + 2, h.y + 1 * sh + 2); assert.strictEqual(PT.ui().fg, 35); H.click(h.x + 4 * sw + 2, h.y + 2, { button: 2 }); assert.strictEqual(PT.ui().bg, 4); }
   };

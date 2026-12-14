@@ -119,7 +119,7 @@ module.exports = (H, assert) => {
     C.exec('design.genre.open', { name: 'DEEP HOUSE' }); H.frames(2); assert(H.hit('dg.lib'), 'the menu beside SAVE');
     const items = A.designGenreLibItems(), takes = items.filter(i => i.cmd === 'design.genre.take');
     for (let t = 0; t < 4; ++t) assert(takes.some(i => i.args.t === t), 'something for chair ' + t);
-    const lib = A.patternLibrary(), fam = g().family, first = takes.find(i => i.args.t === 1), rec = lib.find(r => r.name === first.args.name);
+    const lib = A.patternLibrary(), fam = g().tradition || g().family, first = takes.find(i => i.args.t === 1), rec = lib.find(r => r.name === first.args.name);
     assert.strictEqual(rec.family, fam, 'the family first: ' + rec.name);
     C.exec('design.genre.take', first.args); assert.strictEqual(g().themes[0], rec.text.slice(0, 16), 'the bass theme taken');
     const lead = lib.find(r => r.name === 'WALTZ LEAD'); if (lead) { C.exec('design.genre.take', { t: 3, name: 'WALTZ LEAD' }); assert.strictEqual(g().themes[2].length, 16, 'fitted to 16 steps'); }
@@ -143,6 +143,45 @@ module.exports = (H, assert) => {
   // where the insert starts; the rest as a native block, the insert's four settings on the four knobs and set where the
   // insert starts, at the insert's price. Each plays as a USER insert; a FILTER's mode reaches a native block's name;
   // the lints hold on the page throughout.
+  T['design: with nothing open, DESIGN offers EMPTY and the machine\'s own as tiles; one opens on its rack, patch cables first'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('song.init', {}, { confirmed: true }); H.page('design'); C.exec('design.tool', { value: 2 }); H.frames(2);
+      assert.strictEqual(A.designProg(M.song), null, 'nothing open');
+      assert(H.hit('dz.start0') && H.hit('dz.start1'), 'EMPTY and the first of the machine\'s own, to open'); lints('DESIGN with nothing open');
+      const shown = A.designOpenOpts().filter((_, k) => H.hit('dz.start' + (k + 1))); assert(shown.length >= 8, 'a screenful of them');
+      const h = H.hit('dz.start1'); H.click(h.x + h.w / 2, h.y + h.h / 2); H.frames(2);
+      const p = A.designProg(M.song); assert(p, 'a tile opens a design');
+      if (p.graph) { assert.strictEqual(U.design.view, 1, 'on its rack'); assert(H.hit('dz.view1') && !H.hit('dz.start0'), 'RACK lit, the tiles gone'); }
+      lints('the design opened from a tile');
+      await C.exec('song.init', {}, { confirmed: true }); H.page('design'); C.exec('design.tool', { value: 2 }); H.frames(2);
+      const e = H.hit('dz.start0'); H.click(e.x + e.w / 2, e.y + e.h / 2); H.frames(2);
+      assert(A.designProg(M.song)?.graph && U.design.view === 1 && H.hit('dz.view1') && H.hit('dz.add'), 'EMPTY: a patch, on the rack, ADD MODULE to begin');
+      C.exec('design.view', { value: 0 }); H.frames(1); assert.strictEqual(U.design.view, 0, 'BOARD when asked');
+    } finally { U.design.view = 1; Doc.load(start); H.frames(1); }
+  };
+  T['design: HEAR plays the design open on DESIGN with no track: a rack voice as a note, an effect over the buzz, silence said; AS I TURN plays it again after a knob'] = async () => {
+    const start = V.clone(M.song);
+    try {
+      await C.exec('room.open', { name: 'acid-line' }); const k = U.room.prog; C.exec('room.leave');
+      // the room's rack, a design of the song now: open it on DESIGN with no track playing it
+      await C.exec('room.open', { name: 'acid-line' }); C.exec('room.edit'); H.page('design'); C.exec('design.tool', { value: 5 }); U.design.prog = k; C.exec('design.view', { value: 1 }); H.frames(2);
+      assert(H.hit('dz.hear') && H.hit('dz.hearOn') && H.texts.some(x => x.s === 'DRAG TO PATCH'), 'HEAR and AS I TURN on the rack, beside its hint'); lints('DESIGN with HEAR');
+      C.exec('design.hear'); const v = A.designHeard(); assert(v && v.peak > 0.05 && v.length > 32000, 'a note of the acid box: ' + JSON.stringify(v));
+      C.exec('design.hear', { note: 36 }); assert.strictEqual(U.design.hearNote, 36, 'at the note asked');
+      // AS I TURN: a knob turned, the design heard again
+      C.exec('design.hearOn'); assert(U.design.hear, 'on'); const before = A.designHeard();
+      const g = M.song.micro[k].graph, knob = A.rackOf(g, 'VOICE').modules.flatMap(m => m.knobs)[0];
+      C.exec('design.param', { id: knob.node, name: knob.param, value: (knob.min + knob.max) / 2 }); H.wait(400); await H.tick(1);
+      assert.notStrictEqual(A.designHeard(), before, 'heard again after the knob'); C.exec('design.hearOn'); assert(!U.design.hear, 'off');
+      // an effect over the buzz
+      C.exec('design.open', { tool: 2, value: A.DESIGN_MACHINE.findIndex(m => m.name === 'FORMANT') }); H.frames(1);
+      if (C.can('design.hear', {})) { C.exec('design.hear'); assert(A.designHeard().peak > 0.01, 'the buzz through the effect'); }
+      // a rack with nothing patched to its output: silent, and said so
+      await C.exec('room.open', { name: 'east-coast' }); const e = U.room.prog; C.exec('room.edit'); U.design.tool = 5; U.design.prog = e; H.page('design'); H.frames(1);
+      C.exec('design.hear'); assert(A.designHeard().peak < 1e-4, 'the East Coast box starts unpatched: silence');
+    } finally { if (U.room.id) C.exec('room.leave'); U.design.hear = 0; for (const id of ['acid-line', 'east-coast']) A.roomDropTakes(id); Doc.load(start); H.frames(1); }
+  };
   T['design: MUSIC EFFECT DESIGN opens the machine\'s own effects: the ported in SPL, the rest as native blocks'] = async () => {
     const start = V.clone(M.song), MC = window.S88Micro, D = A.DESIGN_MACHINE, at = n => D.findIndex(m => m.name === n);
     try {
@@ -250,7 +289,7 @@ module.exports = (H, assert) => {
     try {
       for (const b of (L.user.blocks || []).slice()) await C.exec('design.block.remove', { name: b.name }, { confirmed: true });
       M.song.micro = []; U.design.prog = 0; U.design.sel = '';
-      H.page('design'); C.exec('design.tool', { value: 2 }); H.frames(2);
+      H.page('design'); C.exec('design.tool', { value: 2 }); C.exec('design.view', { value: 0 }); H.frames(2); // (the board's ADD A NODE)
       assert(!C.when('design.block.add', { name: NAME }), 'no block yet');
       C.exec('design.new', { factory: A.DESIGN_FACTORY.findIndex(f => f.name === 'TREMOLO') }); H.frames(1);
       const trem = M.song.micro[U.design.prog]; assert(!trem.error, 'the TREMOLO compiles');
@@ -617,10 +656,7 @@ module.exports = (H, assert) => {
       C.exec('spl.compare',{action:'mix'});
       assert.strictEqual(heard.len,144);
       assert.strictEqual(json(pat()),edited);
-      assert.strictEqual(C.exec('spl.update',{token:review().token}),'asked');
-      H.frames(1); H.clickId('dlg.b0');
-      assert.strictEqual(json(pat()),edited,'cancel leaves the old cycle intact');
-      C.exec('spl.update',{token:review().token},{confirmed:true});
+      assert.strictEqual(C.exec('spl.update',{token:review().token}),true,'no question: undo restores the previous SUB (HIG 11)');
       assert.deepStrictEqual(pat().subs[0].vars.map(v=>v.rep),[2,3,2,2]);
       assert.strictEqual(E.variantNotes(pat(),0,2).find(n=>n.v===84).s,3,'C takes the proposed shift');
       assert.strictEqual(E.variantNotes(pat(),0,3)[0].s,2,'D keeps the saved shift');
@@ -871,6 +907,11 @@ module.exports = (H, assert) => {
     // NEW SEED: the next seed, heard
     await C.exec('design.genre.reseed'); for (let i = 0; i < 3; ++i) { H.frames(1); await H.tick(2); }
     assert.deepStrictEqual([U.design.gseed, M.song.band.seed, M.song.band.genre], [43, 43, NAME], 'heard at seed 43');
+    C.exec('design.genre.view', { value: 3 }); H.frames(2);
+    assert(H.hit('dg.practice') && H.hit('dg.tuning')); lints('GENRE RULES');
+    C.exec('design.genre.tuning', { value: window.S88D.TUNINGS.findIndex(t => t.name === 'MEANTONE') });
+    C.exec('design.genre.practice', { value: 1 });
+    C.exec('design.genre.pick', { f: 'plan', value: Object.keys(L.band().FORMS).indexOf('RONDO') });
     // ABOUT: year, place, tempo range, tags, notes
     C.exec('design.genre.view', { value: 5 }); H.frames(2);
     assert(['dg.year', 'dg.place', 'dg.lo', 'dg.hi', 'dg.tags', 'dg.notes'].every(id => H.hit(id)), 'ABOUT\'s fields'); lints('GENRE ABOUT');
@@ -879,7 +920,8 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual([g().year, g().place, g().tags, g().notes, g().bpmLo, g().bpmHi], [1987, 'A WAREHOUSE BY THE RIVER', ['LATE', 'FOUR ON THE FLOOR'], 'Kick on every beat.', 118, 126]);
     await C.exec('design.genre.save', { value: NAME }); C.exec('design.genre.blank'); C.exec('design.genre.open', { name: NAME });
     assert.deepStrictEqual([g().year, g().place, g().tags, g().notes, g().bpmLo, g().bpmHi, g().sections.length, g().vars[0][0].kind], [1987, 'A WAREHOUSE BY THE RIVER', ['LATE', 'FOUR ON THE FLOOR'], 'Kick on every beat.', 118, 126, 3, 'UP'], 'loaded back as saved');
-    const t1 = await A.bandMake(NAME, 5); assert(t1.bpm >= 118 && t1.bpm <= 126, 'the tempo in its range: ' + t1.bpm);
+    assert.deepStrictEqual([g().tuning.name, g().practice, g().plan], ['MEANTONE', 'DRONE', 'RONDO']);
+    const t1 = await A.bandMake(NAME, 5); assert.deepStrictEqual(t1.tuning, g().tuning); assert(t1.bpm >= 118 && t1.bpm <= 126, 'the tempo in its range: ' + t1.bpm);
     // as a script: the same genre again
     const mine = V.clone(g()); await C.exec('design.genre.script'); assert(U.spl.src.includes('section("VERSE", 8, 2, 100, -1, -1, -1)') && U.spl.src.includes('variation(0, "UP", 2, 1)') && U.spl.src.includes('tempos(118, 126)'), 'its script: ' + U.spl.src);
     U.design.g = null; const r = await A.splRun(U.spl.src); assert(r.ok, 'it runs: line ' + r.line + ' ' + r.error);
@@ -1118,7 +1160,7 @@ module.exports = (H, assert) => {
     U.design.g = null; U.design.gq = '';
     try {
       C.exec('view.lores', { on: 1 }); H.frames(2); C.exec('lo.tab', { tab: 'more' }); C.exec('lo.card', { card: 'genre' }); H.frames(2);
-      assert(U.lo.card === 'genre' && H.texts.some(x => x.s === 'NONE OPEN'), 'the card, nothing open'); lo('nothing open');
+      assert(U.lo.card === 'genre' && !H.texts.some(x => x.s === 'NONE OPEN') && H.hit('lo.gn.q'), 'the card, nothing open: the search, and no caption saying so'); lo('nothing open');
       C.exec('design.genre.search', { value: 'DEEP HOUSE' }); H.frames(2);
       const b = find(r => r.cmd === 'design.genre.open' && r.args && r.args.name === 'DEEP HOUSE'); assert(b, 'DEEP HOUSE found'); tap(b);
       assert(g() && g().parent === 'DEEP HOUSE', 'opened as yours');
@@ -1168,7 +1210,7 @@ module.exports = (H, assert) => {
   T['design: a factory GENRE is its SPL script: run, it makes the genre; the typed commands; SCRIPT opens it, and yours as it stands'] = async () => {
     const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', '..', 'ui'), band = L.band(), g = () => U.design.g;
     const same = (a, b) => { const x = Object.assign({}, a), y = Object.assign({}, b); delete x.order; delete y.order; delete x.own; delete y.own; assert.deepStrictEqual(x, y); };
-    for (const name of ['HOUSE', 'WALTZ', 'MUSIC-HALL']) { // (a family, a genre in 3, a name with a hyphen)
+    for (const name of ['BULGARIAN', 'KHYAL', 'TASNIF', 'POLKA', 'STRING QT', 'HOUSE', 'WALTZ', 'AMBIENT', 'MUSIC-HALL']) { // (a family, a genre in 3, a name with a hyphen)
       const file = A.designGenreFile(name); U.design.g = null;
       const r = await window.S88Spl.run(fs.readFileSync(path.join(root, 'spl', 'genres', file + '.spl'), 'utf8'), A.splHost);
       assert(r.ok, file + '.spl, line ' + r.line + ': ' + r.error); same(g(), band.stellateGenre(name));
@@ -1187,6 +1229,12 @@ module.exports = (H, assert) => {
     assert.strictEqual(C.exec('design.genre.member', { m: 0, who: 'NOBODY' }), false, 'the drummer has no chair to name');
     C.exec('design.genre.colour', { m: 3, insert: 'CHOR', amount: 60, mix: 100, chorus: 0, delay: 45, reverb: 35, lfo: 'NONE', depth: 0, sync: 'FREE', pan: 12 });
     assert.deepStrictEqual([g().colour.length, g().colour[3], g().colour[0][0]], [4, ['CHOR', 60, 100, 0, 45, 35, 'NONE', 0, 'FREE', 12], 'OFF'], 'a colour, the others plain');
+    const motion = { m: 2, type: 'BBD', low: 25, high: 10 };
+    assert.strictEqual(C.exec('design.genre.motion', { ...motion, type: 'UNKNOWN' }), false);
+    C.exec('design.genre.motion', motion);
+    assert.deepStrictEqual(g().motion, [motion]);
+    C.exec('design.genre.motion', { ...motion, type: 'OFF' }); assert(!g().motion);
+    C.exec('design.genre.motion', motion);
     C.exec('design.genre.rule', { f: 'glue', value: 6 }); C.exec('design.genre.rule', { f: 'walk', value: 5 }); assert.deepStrictEqual([g().glue, g().walk], [6, 1]);
     C.exec('design.genre.flag', { name: 'ACID', on: true }); C.exec('design.genre.flag', { name: 'ACID', on: true }); C.exec('design.genre.flag', { name: 'ROLLS' }); assert.deepStrictEqual(g().flags, ['ACID', 'ROLLS']);
     C.exec('design.genre.flag', { name: 'ACID' }); assert.deepStrictEqual(g().flags, ['ROLLS'], 'a habit off again');
@@ -1277,9 +1325,10 @@ module.exports = (H, assert) => {
       assert(heard[1][0].slice(beat).some(v=>Math.abs(v)>0.001));
       H.clickId('sp.effect.signal'); assert(!d().hit); H.frames(1);
       H.clickId('sp.effect'); assert(d().hit); H.frames(1);
-      H.clickId('sp.effect.0'); const obsolete=d();
-      assert.notStrictEqual(obsolete.values[0],20);
-      C.exec('spl.effect',{k:0,value:20}); C.exec('spl.effect',{k:1,value:64});
+      H.clickId('sp.effect.0'); assert.notStrictEqual(d().values[0],20);
+      // A click moves the clock, so the slider's own draft may finish. The one
+      // the next knob replaces before any timer runs must not.
+      C.exec('spl.effect',{k:0,value:20}); const obsolete=d(); C.exec('spl.effect',{k:1,value:64});
       H.wait(150); assert(!obsolete.wet && d().wet);
       assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,h);
       await C.exec('spl.run',{});
@@ -2625,7 +2674,7 @@ end`);
       first.advance(1000); first.advance(1100); assert(first.position>0);
       await C.exec('spl.picture',{j:0,value:33}); assert.strictEqual(U.spl.src,src);
       await C.exec('spl.picture',{j:0,value:9});
-      assert.strictEqual(U.spl.src,src.replace('{"v":8}','{"v":9}'));
+      assert.strictEqual(U.spl.src,src.replace('{"v": 8}','{"v": 9}'));
       assert.strictEqual(A.pixelDraft().frame.position,first.position);
       assert.notDeepStrictEqual(A.pixelDraft().frame.rgba,first.rgba);
       await C.exec('spl.picture',{j:1,value:64});
@@ -2675,10 +2724,12 @@ end`);
       vid.useFactory(require('../../ui/vse88.js')); vid.wasmBinary=require('fs').readFileSync(require.resolve('../../ui/vse88.wasm'));
       await vid.load();
       const X=window.S88Pix;
-      const row='  ["turn", "NUMBER", 0, 0, {"v": 0}],  # @variants ';
-      assert.throws(()=>X.wipeVariants(row+'0 1 1'),/distinct/);
-      assert.throws(()=>X.wipeVariants(row+'1 2 3'),/starting/);
-      assert.throws(()=>X.wipeVariants(row.replace('NUMBER','X')+'0 1'),/NUMBER/);
+      // a wipe is data: its family's variants, checked as they expand
+      const w=(type,values)=>({title:'T',about:'A',name:'T',nodes:[['turn',type,0,0,{v:0}]],variants:{turn:values}});
+      assert.throws(()=>X.wipeScripts(w('NUMBER',[0,1,1])),/distinct/);
+      assert.throws(()=>X.wipeScripts(w('NUMBER',[1,2,3])),/starting/);
+      assert.throws(()=>X.wipeScripts(w('X',[0,1])),/NUMBER/);
+      assert.strictEqual(X.wipeScripts(w('NUMBER',[0,1,2])).length,3,'a family, a script each');
       assert.deepStrictEqual(window.S88Vse.wipeIcon(35,80,50),window.S88Vse.wipeIcon(35,64,40));
       assert.strictEqual(A.splFiles.wipes.length,63);
       assert.strictEqual(Object.keys(A.splWipes).length,372);
@@ -3410,7 +3461,10 @@ end`);
       const p = M.song.micro[U.design.prog], lines = window.S88Mangle.text(p.graph, p.name, p.about, p.defaults);
       const sb = K.bars.find(b => b.id === 'dz.spl.sb'), shown = H.hit('dz.spl.bgw');
       assert(shown && (sb ? sb.total : Math.floor(shown.h / 10)) >= lines.length, 'every line of the SPL there, scrolled: ' + (sb && sb.total) + ' rows for ' + lines.length + ' lines');
-      assert(H.hit('dz.code.bgw'), 'the microcode, its own scroll');
+      assert(!H.hit('dz.code.bgw'), 'the microcode: under MORE');
+      window.S88State.U.more.design = 1; H.frames(1); lints('ACID, MORE open');
+      assert(H.hit('dz.code.bgw') && H.hit('dz.k0'), 'MORE: the knobs\' names and the microcode, its own scroll');
+      delete window.S88State.U.more.design; H.frames(1);
       assert(!H.texts.some(t => t.s.includes('…')), 'nothing cut with an ellipsis');
       H.clickId('dz.edit'); H.frames(1); assert.strictEqual(U.design.view, 2, 'EDIT: the SPL view'); assert(H.hit('dz.text') && H.hit('dz.apply'), 'the text and APPLY'); lints('ACID as SPL');
     } finally { U.design.view = 0; K.edit = null; Doc.load(start); H.frames(1); }

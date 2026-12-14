@@ -1,9 +1,10 @@
-# SCREAMO, of the PUNK family: 152 BPM, straight, 4/4, in G PHR.
+# SCREAMO, HARDCORE PUNK · 152 BPM, straight, 4/4, in G PHR.
 # Run from an empty machine: node tools/genres.js screamo
 use "genres"
 use "grooves"
 
 genre("SCREAMO", "PUNK")
+tradition("HARDCORE PUNK")
 tempo(152, 0)
 meter("4/4")
 key("G", "PHR", "PHR")

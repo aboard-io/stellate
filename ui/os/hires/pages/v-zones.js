@@ -40,26 +40,24 @@ function strip(x, y, w, lane) {
 /** @param {{ x: number, y: number, w: number, h: number }} r */
 function draw(r) {
   A.zonesPoll();
-  const b = V.header(r, 'MIDI', 'piano', 'g2'), tab = U.midi.tab | 0;
-  K.tabs('zn.tab', r.x + 90, r.y + 4, 3 * 72 - 2, 18, [0, 1, 2].map(v => ({ id: 'zn.tab.' + v, cmd: 'midi.tab', args: { v } })), { font: 'small' });
-  K.button('zn.midi', r.x + r.w - 284, r.y + 4, 88, 18, { cmd: 'midi.web', font: 'small', col: 'select', icon: null });
+  const tab = U.midi.tab | 0;
+  const b = V.header(r, 'MIDI', 'piano', {
+    views: [0, 1, 2].map(v => ({ id: 'zn.tab.' + v, cmd: 'midi.tab', args: { v }, label: A.MIDI_TABS[v] })),
+    actions: [{ id: 'zn.midi', cmd: 'midi.web', icon: null, w: 88 }, !tab && { id: 'zn.clear', cmd: 'zone.clear', w: 88 }, !tab && { id: 'zn.add', cmd: 'zone.add', primary: true, label: 'ADD ZONE', w: 90 }] });
   if (tab === 1) out(b);
   else if (tab === 2) clock(b);
-  else zones(r, b);
+  else zones(b);
 }
 
-/** @param {{ x: number, y: number, w: number, h: number }} r @param {{ x: number, y: number, w: number, h: number }} b */
-function zones(r, b) {
+/** @param {{ x: number, y: number, w: number, h: number }} b */
+function zones(b) {
   const zs = A.zones();
-  K.button('zn.add', r.x + r.w - 96, r.y + 4, 90, 18, { cmd: 'zone.add', primary: true, label: 'ADD ZONE', font: 'small' });
-  K.button('zn.clear', r.x + r.w - 190, r.y + 4, 88, 18, { cmd: 'zone.clear', font: 'small' });
   const x0 = b.x + 8, w0 = b.w - 16;
   let y = strip(x0, b.y + 4, w0, 14) + 6;
   // ---- the zones, a row each
   const cs = K.cols(x0, w0, [14, '3fr', '2fr', 30, '2fr', 30, '1.4fr', '1.4fr', '1.2fr', '1.2fr', '1.5fr', '1.2fr', 22], 4), RH = 18;
-  ['', 'TRACK', 'LOW', '', 'HIGH', '', 'CHANNEL', 'TRANSPOSE', 'VEL LOW', 'VEL HIGH', '', 'THRU', ''].forEach((h, k) => { if (h) K.label('zn.h' + k, cs[k][0], y + 5, cs[k][1], h, 'g5', 'small'); });
-  y += 12;
-  if (!zs.length) { K.label('zn.none', x0, y + 10, w0, 'NO ZONES: THE KEYS PLAY THE SELECTED TRACK', 'g5', 'small'); y += 24; }
+  // (no zones: no heads over nothing; ADD ZONE, in the header, makes the first)
+  if (zs.length) { ['', 'TRACK', 'LOW', '', 'HIGH', '', 'CHANNEL', 'TRANSPOSE', 'VEL LOW', 'VEL HIGH', '', 'THRU', ''].forEach((h, k) => { if (h) K.label('zn.h' + k, cs[k][0], y + 5, cs[k][1], h, 'g5', 'small'); }); y += 12; }
   zs.forEach((z, i) => {
     const a = { z: i }, ry = y + i * (RH + 4), col = G.TRACK[z.t % 8];
     G.fill(cs[0][0], ry + 2, 10, RH - 4, col);
@@ -72,7 +70,7 @@ function zones(r, b) {
     K.field('zn.tr' + i, cs[7][0], ry, cs[7][1], RH, Object.assign(C.bind('zone.tr', a), { label: undefined }));
     K.field('zn.vlo' + i, cs[8][0], ry, cs[8][1], RH, Object.assign(C.bind('zone.vlo', a), { label: undefined }));
     K.field('zn.vhi' + i, cs[9][0], ry, cs[9][1], RH, Object.assign(C.bind('zone.vhi', a), { label: undefined }));
-    K.button('zn.ped' + i, cs[10][0], ry, cs[10][1], RH, { cmd: 'zone.pedal', args: a, label: 'PEDAL', font: 'small', col: 'select' });
+    K.button('zn.ped' + i, cs[10][0], ry, cs[10][1], RH, { cmd: 'zone.pedal', args: a, label: 'PEDAL', font: 'small' });
     K.pick('zn.thru' + i, cs[11][0], ry, cs[11][1], RH, Object.assign(C.bind('zone.thru', a), { label: undefined }));
     K.button('zn.rm' + i, cs[12][0], ry, cs[12][1], RH, { cmd: 'zone.remove', args: a, label: '' });
   });
@@ -103,7 +101,7 @@ function out(b) {
     K.label('zo.p' + p, cs[0][0] + 4, ry + RH / 2, cs[0][1] - 4, n, 'ink', 'ui');
     K.pick('zo.dev' + p, cs[1][0], ry, cs[1][1], RH, Object.assign(C.bind('midi.port', a), { label: undefined, menuW: 200 }));
     K.field('zo.off' + p, cs[2][0], ry, cs[2][1], RH, Object.assign(C.bind('midi.offset', a), { label: undefined }));
-    K.button('zo.clk' + p, cs[3][0], ry, cs[3][1], RH, { cmd: 'midi.clock', args: a, font: 'small', col: 'select' });
+    K.button('zo.clk' + p, cs[3][0], ry, cs[3][1], RH, { cmd: 'midi.clock', args: a, font: 'small' });
   });
   y += 4 * (RH + 4) + 10;
   K.section(x0, y, w0, 'TRACKS OUT');
@@ -115,7 +113,7 @@ function out(b) {
     K.elide('zo.tn' + i, tc[i][0], y + 11, tc[i][1], t.name, 'ink', 'small');
     K.pick('zo.port' + i, tc[i][0], y + 18, tc[i][1], RH, Object.assign(C.bind('track.midiPort', a), { label: undefined }));
     K.field('zo.ch' + i, tc[i][0], y + 18 + RH + 4, tc[i][1], RH, Object.assign(C.bind('track.midiOutCh', a), { label: undefined }));
-    K.button('zo.loc' + i, tc[i][0], y + 18 + 2 * (RH + 4), tc[i][1], RH, { cmd: 'track.midiLocal', args: a, font: 'small', col: 'select' });
+    K.button('zo.loc' + i, tc[i][0], y + 18 + 2 * (RH + 4), tc[i][1], RH, { cmd: 'track.midiLocal', args: a, font: 'small' });
   });
 }
 
@@ -141,6 +139,6 @@ function clock(b) {
   K.section(x0, y, w0, 'CLOCK OUT');
   y += 16;
   const cs = K.cols(x0, Math.min(w0, 300), A.MIDI_PORT.map(() => '1fr'), 6);
-  A.MIDI_PORT.forEach((n, p) => K.button('zc.out' + p, cs[p][0], y, cs[p][1], RH, { cmd: 'midi.clock', args: { p }, label: n, font: 'small', col: 'select' }));
+  A.MIDI_PORT.forEach((n, p) => K.button('zc.out' + p, cs[p][0], y, cs[p][1], RH, { cmd: 'midi.clock', args: { p }, label: n, font: 'small' }));
 }
 })();

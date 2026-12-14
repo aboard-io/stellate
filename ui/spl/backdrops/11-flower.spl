@@ -1,5 +1,0 @@
-# @preset 3
-# @icon vidFlower
-# @about Freeze the tunnel as it opens into petals.
-
-vid.backdrop name="FLOWER" gen="TUNNEL" speed=60 knobs=[2, 1, 12, 3, 7]

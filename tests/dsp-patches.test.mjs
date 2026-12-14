@@ -1,6 +1,7 @@
 // Read each graph through Script and independently through its menu entry.
 // The two routes must leave the same editable board and verified chip code.
 import { strict as assert } from 'node:assert';
+import { splNames, splRead } from '../tools/spl_files.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { boot } from './ui/harness.js';
 
@@ -10,9 +11,8 @@ const {S88App:A,S88Micro:MC,S88C:C}=window;
 await C.exec('song.init',{}, {confirmed:true});
 const scripts=new Map();
 for (const [dir,prefix] of [['effects','patch-'],['studios','tool-']]) {
-  const folder=new URL('../ui/spl/'+dir+'/',import.meta.url);
-  for (const file of readdirSync(folder).filter(x=>x.startsWith(prefix)&&x.endsWith('.spl'))) {
-    const src=readFileSync(new URL(file,folder),'utf8');
+  for (const file of splNames(dir).filter(x=>x.startsWith(prefix)).map(x=>x+'.spl')) {
+    const src=splRead(dir,file.slice(0,-4));
     const parsed=A.splInspect(src);
     assert(parsed.ok,file+' '+parsed.error);
     H.U.spl.src=src;

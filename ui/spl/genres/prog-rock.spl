@@ -1,9 +1,10 @@
-# PROG ROCK, a family of its own: 110 BPM, straight, 4/4, in A DOR.
+# PROG ROCK · 110 BPM, straight, 4/4, in A DOR.
 # Run from an empty machine: node tools/genres.js prog-rock
 use "genres"
 use "grooves"
 
 genre("PROG ROCK", "")
+tradition("PROG ROCK")
 tempo(110, 0)
 meter("4/4")
 key("A", "DOR", "DOR")

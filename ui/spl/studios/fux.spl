@@ -1,0 +1,30 @@
+# @title Fux
+# @icon studioFux
+# @about Two-voice counterpoint the way Fux taught it in 1725: a cantus, your line against it, one species at a time.
+use "room"
+
+let room = {
+  title: "FUX",
+  surface: "counterpoint",
+  course: "counterpoint",
+  lesson: [
+    phasestep(1, "Hear the intervals",
+      "Thirds, sixths and octaves are at rest. Seconds, fourths and sevenths pull. You counted letter names to find them."),
+    phasestep(2, "Write note against note",
+      "First species: one note against each cantus note, every pair a consonance. Start and end on a perfect interval."),
+    phasestep(3, "Move against the cantus",
+      "Contrary motion keeps two voices apart and easy to follow. Similar motion into a fifth or octave hides one of them."),
+    phasestep(4, "Avoid parallel perfects",
+      "Two fifths or octaves in a row fuse the voices into one. Change one pitch and the second voice comes back."),
+    phasestep(5, "Write two against one",
+      "Second species: the downbeat must agree; the passing note between may be dissonant if it moves by step."),
+    phasestep(6, "Write four against one",
+      "Third species: quick notes fill the space between consonances. Steps carry dissonance; leaps land on agreement."),
+    phasestep(7, "Hold and resolve",
+      "Fourth species: a note held over the cantus change becomes a suspension. It resolves down by step: tension, then release."),
+    phasestep(8, "Mix the rhythms",
+      "Fifth species combines every rhythm you have learned. Variety in the line, agreement on the strong beats."),
+    phasestep(9, "Write your own piece",
+      "You wrote a two-voice piece by the same rules students have followed for three hundred years.")
+  ]
+}

@@ -1,9 +1,10 @@
-# WORLDBEAT, of the ROCK family: 102 BPM, straight, 4/4, in E MIX.
+# WORLDBEAT, GLOBAL POP · 102 BPM, straight, 4/4, in E MIX.
 # Run from an empty machine: node tools/genres.js worldbeat
 use "genres"
 use "grooves"
 
 genre("WORLDBEAT", "ROCK")
+tradition("GLOBAL POP")
 tempo(102, 0)
 meter("4/4")
 key("E", "MIX", "MIX")

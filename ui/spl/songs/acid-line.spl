@@ -21,47 +21,9 @@ def acid(s, up, l, slide, accent)
   end
   return o
 end
-# a line moved LATER by so many steps
-def later(notes, steps)
-  let out = []
-  for x in notes
-    let o = copy(x)
-    o.s = x.s + steps
-    push(out, o)
-  end
-  return out
-end
-# a bar of drums from lines of x, X and . (a line a pad: KICK SNARE CLAP HAT OPEN TOM RIM BELL), at bar BAR
+# a bar of drums from lines of x, X (accented) and . (a line a pad: KICK SNARE CLAP HAT OPEN TOM RIM BELL), at bar BAR
 def kit(bar, lines)
-  let out = []
-  for k in keys(lines)
-    let pad = index("KSCHOTRB", k)
-    let row = lines[k]
-    for s in range(len(row))
-      if row[s] == "X"
-        push(out, {s: bar * 16 + s, n: pad, l: 1, v: 122, a: 1})
-      end
-      if row[s] == "x"
-        let v = 104
-        if k == "H"
-          v = 76
-        end
-        push(out, {s: bar * 16 + s, n: pad, l: 1, v: v})
-      end
-    end
-  end
-  return out
-end
-# the pattern shown, named and sized, its notes
-def pattern(name, steps, notes)
-  pattern.name value=name
-  pattern.len value=steps
-  note.add notes=notes
-end
-# a drum track (its FOLLOW is OFF: a drum track follows nothing)
-def drums(t, name, kit, level, sends)
-  setup(t, 2, name, level, sends)
-  preset.load for="kit" name=kit t=t
+  return drum_grid(lines, {X: {v: 122, a: 1}, x: 104, hat: 76}, bar * 16)
 end
 # a pitched track: its mode (0 POLY, 1 MONO), sound, level and sends; its notes written as they sound
 def voice(t, mode, name, sound, level, sends)
@@ -113,7 +75,7 @@ voice(1, 1, "ACID", "ACID BOX", 14, [28, 0, 8])
 preset.load for="insert" name="TAPE DRIVE" t=1
 let asks = [acid(0, 0, 1, 0, 1), acid(1, 0, 1, 0, 0), acid(3, 10, 1, 0, 0), acid(4, 12, 2, 1, 1), acid(7, 7, 1, 0, 0), acid(8, 0, 1, 0, 1), acid(10, 3, 1, 0, 0), acid(11, 5, 2, 1, 0), acid(13, 7, 1, 0, 1), acid(14, 10, 1, 0, 0), acid(15, 12, 1, 1, 0)]
 let answers = [acid(0, 0, 1, 0, 1), acid(2, 0, 1, 0, 0), acid(3, 15, 2, 1, 1), acid(6, 12, 1, 0, 0), acid(7, 10, 1, 1, 0), acid(8, 8, 2, 0, 1), acid(10, 7, 1, 0, 0), acid(12, 0, 1, 0, 1), acid(13, 12, 1, 1, 0), acid(14, 7, 1, 0, 0), acid(15, 6, 1, 1, 0)]
-let line = asks + later(answers, 16)
+let line = asks + shift_notes(answers, 16)
 # (the same notes four times; what changes is the filter: shut, opening and closing as a hand would turn it, wide
 # open for the break, closing for the end)
 pattern("LINE SHUT", 32, line)

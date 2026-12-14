@@ -209,6 +209,8 @@ K.lint = new Map(); // id -> {text, need, have}
 K.tipless = new Set();
 K.cmdless = new Set(); // regions a person can click that name no command (the registry lint)
 K.transient = null; // a transient panel (this frame's): {x, y, w, h, close}; a press outside it closes it, and goes on to what is under it
+K.focus = null; // the id of what was pressed last that takes keys (a region's focus); K.keyFor[id] = { fn(e), hits } its keys, set as it draws
+K.keyFor = {};
 K.tapHook = null; // LO-RES's (ui/os/lores/lo-frame.js): (region, x, y, event) -> true when it took the press
 K.onEdit = () => {}; // main sets this: called after any gesture (the kernel looks for edits made in place)
 K.now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -337,6 +339,7 @@ K.pointerDown = (x, y, e = {}) => {
   Object.assign(K.mouse, { x, y, shift: !!e.shiftKey, alt: !!e.altKey, meta: !!(e.metaKey || e.ctrlKey), inside: true });
   K.tipHide = true;
   const h = K.find(x, y);
+  K.focus = h && h.focus ? h.focus : null; // (the keys go to what was pressed last, when it takes them: K.keyFor)
   if (K.edit && (!h || (h.id !== K.edit.id && !h.keepEdit))) K.commitEdit(); // (LO-RES's keyboard types into the field: it keeps it)
   if (K.menu && (!h || h.layer < 1)) {
     const repeat=K.menu.onDoubleClickOutside;
@@ -437,15 +440,21 @@ K.grid = (x, y, w, h, cols, rows, gap = 4) => {
 K.flow = (x, y, gap = 4) => { const f = { x, y, gap, take: /** @param {number} w */ w => { const at = f.x; f.x += w + gap; return at; } }; return f; };
 
 // ======================================================================= chrome pieces
+// A panel's owner colour (docs/HIG.md 4): what the panel's things belong to (a track, an operator, a send). The bars,
+// lit buttons, segments and shapes drawn after it take that colour unless told another; the next panel, or the next
+// frame, ends it. K.owner(col) says it where there is no panel (a strip of a mixer).
+K.own = null;
+K.owner = col => { K.own = col || null; };
 K.panels = []; // this frame's panels, in order, with where their regions start (K.boundsCheck)
 K.panel = (x, y, w, h, title, o = {}) => {
-  K.panels.push({ x, y, w, h, title: String(title || ''), at: K.hits.length, layer });
+  K.panels.push({ x, y, w, h, title: String(title || ''), at: K.hits.length, layer }); K.own = o.own || null;
   G.fill(x + 3, y + 3, w, h, 'black'); G.alpha(1);
   G.bevel(x, y, w, h, true, o.face || 'face');
   G.frame(x - 1, y - 1, w + 2, h + 2, 'ink');
   if (title != null) {
     const th = 18, hc = o.col || 'g3';
     G.fill(x + 1, y + 1, w - 2, th, hc);
+    if (o.own && !o.col) G.fill(x + 1, y + 1, K.STRIPE, th, o.own); // (whose it is: a stripe of the owner's colour)
     G.fill(x + 1, y + th + 1, w - 2, 1, 'ink');
     let tx = x + 6;
     if (o.icon) { G.icon(o.icon, x + 5, y + 4, o.ink || 'white', o.acc); tx += 16; }
@@ -507,7 +516,7 @@ K.button = (id, x, y, w, h, o) => {
   if (o.cmd && C()) o = Object.assign(C().buttonOpts(o.cmd, o.args), o);
   if (o.primary) o = Object.assign({ face: K.PRIMARY.face, inkOff: K.PRIMARY.ink }, o);
   const hv = K.isHover(id) && !o.disabled, pressed = K.isDrag(id) && K.over(x, y, w, h) && !o.disabled, on = !!o.on;
-  const face = on ? (o.col || 'select') : o.face ? o.face : pressed ? 'g11' : hv ? 'g13' : 'g12';
+  const face = on ? (o.col || K.own || 'select') : o.face ? o.face : pressed ? 'g11' : hv ? 'g13' : 'g12';
   if (o.disabled) { if (o.flat) G.fill(x, y, w, h, o.face || 'g12'); else K.ghostBox(x, y, w, h, on ? 'g10' : K.GHOST.face); }
   else if (o.flat) { G.fill(x, y, w, h, hv || pressed ? 'g13' : face); if (hv) G.frame(x, y, w, h, 'ink'); }
   else K.bevel3(x, y, w, h, pressed, face, on ? (o.colHi || 'white') : 'white', on ? 'g4' : 'g6');
@@ -557,7 +566,7 @@ K.seg = (id, x, y, w, h, o) => {
 // 'view' (a page's views: K.seg's segments, the one on lit o.col). A tab whose command cannot run now is a ghost, and
 // says why. Returns the x after the last.
 K.tabs = (id, x, y, w, h, items, o = {}) => {
-  if (o.style !== 'page') { K.seg(id, x, y, w, h, Object.assign({ items, col: o.col || 'select', font: o.font }, o, { idOf: /** @param {number} i */ i => items[i].id || id + '.' + i, widths: items.map(it => it.w || '1fr') })); return x + w; }
+  if (o.style !== 'page') { K.seg(id, x, y, w, h, Object.assign({ items, col: o.col, font: o.font }, o, { idOf: /** @param {number} i */ i => items[i].id || id + '.' + i, widths: items.map(it => it.w || '1fr') })); return x + w; }
   let tx = x;
   items.forEach((it, i) => {
     const tid = it.id || id + '.' + i, tw = /** @type {number} */ (it.w), on = !!it.on, off = !on && it.cmd && C() && !C().can(it.cmd, it.args), hv = K.isHover(tid) && !off, ty = y;
@@ -592,8 +601,20 @@ K.parseNum = (t, fmt) => {
   const m = /[-+]?(\d+\.?\d*|\.\d+)/.exec(t); if (!m) return NaN;
   const n = parseFloat(m[0]); return fmt === K.ms && /\dS$/.test(t) && !/MS$/.test(t) ? n * 1000 : n;
 };
+// (docs/HIG.md 2, tabular) a named control's name is as wide as the widest name among the named controls that start at
+// the same left edge, so the fields, bars and choices of a column line up whatever they are called. The widths are the
+// frame before's (an immediate-mode kit cannot know the rows still to come); a column settles in one frame.
+/** @type {{ of: any, was: Map<number, number>, now: Map<number, number> }} */
+const LW = { of: null, was: new Map(), now: new Map() };
+K.labelW = (/** @type {number} */ x, /** @type {number} */ w, /** @type {string} */ label, /** @type {number | undefined} */ lw) => {
+  if (LW.of !== K.hits) { LW.of = K.hits; LW.was = LW.now; LW.now = new Map(); }
+  const own = lw != null ? lw : Math.ceil(G.tw(label, 'ui')) + 6, key = Math.round(x);
+  if (own > (LW.now.get(key) || 0)) LW.now.set(key, own);
+  if (lw != null) return lw; // (a width the page gave: a column it already lined up; it still counts toward its neighbours')
+  return Math.max(own, Math.min(LW.was.get(key) || 0, Math.max(own, Math.floor(w * 0.45)))); // (never so wide the control itself has no room: under half of it)
+};
 K.field = (id, x, y, w, h, /** @type {Bound<FieldOpts, 'get' | 'set' | 'min' | 'max'>} */ o) => {
-  const lw = o.label ? (o.lw != null ? o.lw : Math.ceil(G.tw(o.label, 'ui')) + 6) : 0, off = ghosted(o);
+  const lw = o.label ? K.labelW(x, w, o.label, o.lw) : 0, off = ghosted(o);
   if (o.label) K.label(id + '.l', x, y + h / 2, lw - 4, o.label, off ? K.GHOST.ink : o.lc || (o.dim ? 'g6' : 'ink'));
   const bx = x + lw, bw = w - lw, v = o.get(), step = o.step || 1, dec = decimals(step), range = o.max - o.min;
   /** @param {number} nv */
@@ -652,7 +673,7 @@ K.field = (id, x, y, w, h, /** @type {Bound<FieldOpts, 'get' | 'set' | 'min' | '
 // ======================================================================= pop-up menu
 // o: {label, lw, opts: [string | {label, icon, tip, col}], get, set, def, tip, menuW, cols, ink}
 K.pick = (id, x, y, w, h, /** @type {Bound<PickOpts, 'opts' | 'get' | 'set'>} */ o) => {
-  const lw = o.label ? (o.lw != null ? o.lw : Math.ceil(G.tw(o.label, 'ui')) + 6) : 0, off = ghosted(o);
+  const lw = o.label ? K.labelW(x, w, o.label, o.lw) : 0, off = ghosted(o);
   if (o.label) K.label(id + '.l', x, y + h / 2, lw - 4, o.label, off ? K.GHOST.ink : o.lc || 'ink');
   const bx = x + lw, bw = w - lw, v = o.get(), hv = K.isHover(id), open = K.menu && K.menu.id === id;
   const it = o.opts[v]; let lab = /** @type {string} */ (it == null ? (o.none || '—') : typeof it === 'string' ? it : it.label);
@@ -895,7 +916,7 @@ const routed = dest => !!(dest && K.destHook && K.destHook.routes(dest).length);
 //     disabled, hit: [x, y, w, h] (the region, when it is not the bar's rect), kind, extra}
 K.bar = (id, x, y, w, h, /** @type {Bound<BarOpts, 'get' | 'set' | 'min' | 'max'>} */ o) => {
   const v = o.get(), span = (o.max - o.min) || 1, step = o.step || 1, frac = /** @param {number} val */ val => clamp((val - o.min) / span, 0, 1), off = ghosted(o);
-  const hv = !off && (K.isHover(id) || K.isDrag(id)), col = off ? K.GHOST.bar : o.col || 'select';
+  const hv = !off && (K.isHover(id) || K.isDrag(id)), col = off ? K.GHOST.bar : o.col || K.own || 'select';
   G.fill(x, y, w, h, 'well'); G.frame(x, y, w, h, hv ? 'white' : 'wellLine2');
   const ix = x + 1, iw = w - 2, e = ix + iw * frac(v), zero = o.min < 0 && o.max > 0 ? 0 : o.mid ? (o.def != null ? o.def : (o.min + o.max) / 2) : o.min;
   if (zero > o.min) { const z = Math.round(ix + (iw - 1) * frac(zero)); G.fill(Math.min(z, e), y + 1, Math.max(1, Math.abs(e - z)), h - 2, col); G.fill(z, y + 1, 1, h - 2, 'wellText'); }
@@ -951,7 +972,7 @@ K.onChange = /** @type {S88KitApi['onChange']} */ (onChange); // (its control ha
 K.slider = (id, x, y, w, h, /** @type {Bound<SliderOpts, 'get' | 'set' | 'min' | 'max'>} */ o) => {
   const bo = Object.assign({}, o, { set: onChange(o), kind: 'slider' });
   if (o.inside) return K.bar(id, x, y, w, h, bo);
-  const lw = o.label ? (o.lw != null ? o.lw : Math.ceil(G.tw(o.label, 'ui')) + 6) : 0, vw = o.vw === 0 ? 0 : (o.vw || 40), off = ghosted(o), v = o.get();
+  const lw = o.label ? K.labelW(x, w, o.label, o.lw) : 0, vw = o.vw === 0 ? 0 : (o.vw || 40), off = ghosted(o), v = o.get();
   if (o.label) K.label(id + '.l', x, y + h / 2, lw - 4, o.label, off ? K.GHOST.ink : 'ink');
   const sx = x + lw, sw = w - lw - (vw ? vw + 4 : 0), bh = Math.min(12, h - 2), ty = y + Math.round((h - bh) / 2);
   if (vw && o.typed && !off) typedValue(id + '.t', x + w - vw, y, vw, h, o, v);
@@ -1274,7 +1295,8 @@ K.key = e => {
     if (!d.input || !(e.key && (printable(e.key) || e.key === 'Backspace' || e.key === 'Delete' || /^Arrow|^Home$|^End$/.test(e.key))) || e.metaKey || e.ctrlKey) return true;
     dialogEdit(/** @type {InputDialog} */ (d));
   }
-  const ed = K.edit; if (!ed) return false;
+  const ed = K.edit;
+  if (!ed) { const f = K.focus && !K.menu && !K.dialog ? K.keyFor[K.focus] : null; return !!(f && f.hits === K.hits && f.fn(e)); } // (a control that takes keys, pressed last and drawn this frame: K.cube's arrows)
   if (ed.o && ed.o.onKey && ed.o.onKey(e, ed)) return true; // (a field that takes some keys first: the words typed above the notes)
   return K.editKey(ed, e);
 };
@@ -1308,7 +1330,7 @@ K.list = (id, x, y, w, h, o) => {
     // what the row draws: across the row, never past the bevel at the sides (below, the clip cuts the last row)
     G.fill = (fx, fy, fw, fh, c) => { if (fx < ix - 0.01 || fx + fw > ix + lw + 0.01) K.rowLint.set(id + '.draw', { id, rect: [fx, fy, fw, fh], well: [ix, iy, lw, ih] }); return fill0(fx, fy, fw, fh, c); };
     try { o.draw(i, ix, ry, lw, rowH, hv, sel); } finally { G.fill = fill0; }
-    if (ry + rowH <= iy + ih) K.region(ix, ry, lw, rowH, { id: id + '.' + i, cursor: 'finger', tip: o.tip ? o.tip(i) : 'Choose', click: () => o.click && o.click(i), dbl: o.dbl ? () => /** @type {(i: number) => void} */ (o.dbl)(i) : null,
+    if (ry + rowH <= iy + ih && !(o.bare && o.bare(i))) K.region(ix, ry, lw, rowH, { id: id + '.' + i, cursor: 'finger', tip: o.tip ? o.tip(i) : 'Choose', click: () => o.click && o.click(i), dbl: o.dbl ? () => /** @type {(i: number) => void} */ (o.dbl)(i) : null,
       wheel: scroll, down: o.down ? (mx, my) => /** @type {(i: number, mx: number, my: number) => void} */ (o.down)(i, mx, my) : null, cmd: o.cmd || 'list.choose', cmds: o.cmds });
   }
   G.unclip();

@@ -1,0 +1,9 @@
+{
+  "name": "SUNRISE",
+  "icon": "vidSunrise",
+  "about": "Fade the light in under a title. Try a dissolve that lasts two beats.",
+  "preset": 1,
+  "gen": "FLARE",
+  "speed": 30,
+  "knobs": [8, 120, 1, 60, 12]
+}

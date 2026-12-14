@@ -171,6 +171,129 @@ H.LIBRARY = (M.CHORD_LIBRARY && M.CHORD_LIBRARY.length ? M.CHORD_LIBRARY : null)
   L('POP: I V VI IV', 'I V vi IV'), L('JAZZ: II V I', 'ii7 V7 Imaj7 Imaj7'), L('DOO-WOP: I VI IV V', 'I vi IV V'), L('12-BAR BLUES', 'I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7'),
   L('ANDALUSIAN', 'i VII VI V'), L('AEOLIAN: I VI III VII', 'i VI III VII'), L('CANON', 'I V vi iii IV I IV V'), L('MINOR LAMENT', 'i VII VI V'),
   L('DORIAN VAMP', 'i IV', 2), L('ROYAL ROAD', 'IV V iii vi'), L('MODAL DRONE', 'i', 4), L('TRANCE: I VI III VII', 'i VI III VII', 2)];
+// ======================================================================= the harmony cube (docs/CUBE.md, part two, step 3)
+// The lattice is [3, 4, 2]: X major thirds (a circle of 3), Y minor thirds (a circle of 4), Z the quality (major, minor).
+// Root = home + 4X + 3Y (mod 12), each of the twelve once, so the 24 triads each once. A key is a frame: its home (the
+// song's key) and its mode (the song's scale); a place is written from home. A seventh or another colour is a setting
+// on the place (add), not more lattice. Off the lattice (DIM, M7B5, AUG, SUS2, SUS4, 5): the place of the root, the
+// nearest quality, and the chord's own quality kept (q), so nothing is lost; a move turns it into the triad.
+H.LATTICE = [3, 4, 2];
+const mod = (/** @type {number} */ a, /** @type {number} */ n) => ((a % n) + n) % n;
+/** @type {Record<string, [number, string]>} */
+const ON_LATTICE = { MAJ: [0, ''], MIN: [1, ''], 7: [0, '7'], MAJ7: [0, 'MAJ7'], M7: [1, '7'], 6: [0, '6'], M6: [1, '6'], 9: [0, '9'], MIN9: [1, '9'], ADD9: [0, 'ADD9'], 11: [0, '11'], 13: [0, '13'] };
+/** @type {Record<string, number>} */
+const OFF_LATTICE = { DIM: 1, M7B5: 1, AUG: 0, SUS2: 0, SUS4: 0, 5: 0 };
+H.OFF_LATTICE = Object.keys(OFF_LATTICE);
+/** @type {Record<string, string>[]} */
+const QUALITY_AT = [{ '': 'MAJ', 7: '7', MAJ7: 'MAJ7', 6: '6', 9: '9', ADD9: 'ADD9', 11: '11', 13: '13' }, { '': 'MIN', 7: 'M7', 6: 'M6', 9: 'MIN9' }];
+/** @type {Record<string, string>} */
+const MINOR_NEAR = { MAJ7: '7', ADD9: '9', 11: '9', 13: '9' }; // (a minor place has no major seventh, add9, 11 or 13: the nearest it has)
+// the place of a root that far (semitones) above home: [x, y] with 4x + 3y = rel (mod 12)
+H.latticeOf = rel => [mod(rel, 3), mod(-rel, 4)];
+H.latticePc = (x, y) => mod(4 * x + 3 * y, 12);
+H.latticeQuality = (z, add) => QUALITY_AT[z ? 1 : 0][add || ''] || (z ? QUALITY_AT[1][MINOR_NEAR[add || ''] || ''] : 'MAJ');
+// the chord's own quality, as the song plays it (a degree's case when it has none)
+/** @param {ChordLike} ch */
+const qualityOf = ch => ch.q || (ch.deg && /^[b#]*[iv]/.test(ch.deg) ? 'MIN' : 'MAJ');
+// the degree a pitch class (semitones above home) is on: the scale's numeral (upper case, as fromText writes them: the
+// quality says major or minor), flat or sharp when it is not in the scale
+/** @param {number} rel @param {KeyScale} s */
+const degreeOf = (rel, s) => {
+  const sc = SCALE(s), r = mod(rel, 12); let d = sc.indexOf(r), acc = '';
+  if (d < 0) { d = sc.indexOf(mod(r + 1, 12)); acc = 'b'; }
+  if (d < 0) { d = sc.indexOf(mod(r - 1, 12)); acc = '#'; }
+  return acc + H.DEGREES[Math.max(0, d)];
+};
+H.place = (ch, s) => {
+  const q = qualityOf(ch), on = ON_LATTICE[q], z = on ? on[0] : OFF_LATTICE[q] != null ? OFF_LATTICE[q] : 0;
+  const [x, y] = H.latticeOf(H.rootPc(ch, s) - (s.key || 0));
+  /** @type {HarmonyPlace} */
+  const e = { at: [x, y, z], beats: ch.beats != null ? ch.beats : 4 };
+  if (on && on[1]) e.add = on[1];
+  if (!on) e.q = q;
+  if (ch.root) e.root = ch.root;
+  if (ch.inv) e.inv = ch.inv;
+  if (ch.bass) e.bass = ch.bass;
+  if (ch.tr) e.tr = ch.tr;
+  return e;
+};
+H.chordAt = (e, s) => {
+  const at = Array.isArray(e && e.at) ? e.at : [0, 0, 0], x = mod(Math.round(+at[0] || 0), 3), y = mod(Math.round(+at[1] || 0), 4), z = +at[2] ? 1 : 0;
+  const pc = mod((s.key || 0) + H.latticePc(x, y), 12), q = e.q && OFF_LATTICE[e.q] != null ? e.q : H.latticeQuality(z, e.add);
+  /** @type {Chord} */
+  const ch = e.root ? { root: H.rootPc({ root: e.root }, s) === pc ? e.root : H.rootNames(s)[pc], q, inv: 0, beats: 4 }
+    : { deg: degreeOf(pc - (s.key || 0), s), q, inv: 0, beats: 4 };
+  ch.inv = Math.max(0, Math.min(5, (e.inv || 0) | 0)); ch.beats = e.beats > 0 ? +e.beats : 4;
+  if (e.bass) ch.bass = e.bass;
+  if (e.tr) ch.tr = e.tr | 0;
+  return ch;
+};
+H.pathOf = (chords, s) => chords.map(ch => H.place(ch, s));
+H.chordsOf = (path, s) => path.map(e => H.chordAt(e, s));
+// the three smallest moves from a triad (the neo-Riemannian flips: each keeps two notes) and the slide by a fifth (one):
+// P the parallel (C to C minor), L the leading-tone (C to E minor), R the relative (C to A minor); UP and DOWN a fifth
+H.MOVES = ['P', 'L', 'R', 'UP', 'DOWN'];
+H.move = (e, mv) => {
+  let [x, y, z] = e.at;
+  if (mv === 'P') z = 1 - z;
+  else if (mv === 'R') { y += z ? 1 : -1; z = 1 - z; }
+  else if (mv === 'L') { x += z ? -1 : 1; z = 1 - z; }
+  else if (mv === 'UP') { x += 1; y += 1; }
+  else if (mv === 'DOWN') { x -= 1; y -= 1; }
+  /** @type {HarmonyPlace} */
+  const out = Object.assign({}, e, { at: [mod(x, 3), mod(y, 4), z] });
+  delete out.q; delete out.bass; // (off the lattice, a move lands on the triad; a slash bass stays with the chord it was under)
+  return out;
+};
+H.walk = (ch, s, mv) => H.chordAt(H.move(H.place(ch, s), mv), s);
+// a place as a point of the cube (0..127 an axis; a wrapped axis's frame k of n at 128k/n) and back (the nearest place)
+H.placePoint = at => [Math.round(128 * mod(at[0], 3) / 3), 32 * mod(at[1], 4), at[2] ? 127 : 0];
+H.pointPlace = pt => [mod(Math.round(pt[0] * 3 / 128), 3), mod(Math.round(pt[1] / 32), 4), pt[2] >= 64 ? 1 : 0];
+// ---- moving the frame: a key change. Everything written in the key moves by its scale degree: a note keeps its degree
+// (home moved the nearest way, by at most a tritone, then the step the new mode puts that degree on), a chord written
+// as a degree keeps it (and its quality, when that was the old mode's own, becomes the new mode's), a fixed root and a
+// fixed bass move with home. To the fifth above: home moves; to the relative: the same seven notes, a new home; to the
+// parallel: the same home, the other mode.
+/** @param {number} from @param {number} to */
+H.frameShift = (from, to) => { const d = mod(to - from, 12); return d > 6 ? d - 12 : d; };
+H.modulateNote = (n, a, b) => {
+  const sa = M.SCALES && M.SCALES[a.scale], sb = M.SCALES && M.SCALES[b.scale], dk = H.frameShift(a.key || 0, b.key || 0);
+  if (!sa || !sb || sa.length !== sb.length) return n + dk;
+  const r = mod(n - (a.key || 0), 12); let d = sa.indexOf(r);
+  if (d < 0) d = sa.indexOf(mod(r - 1, 12)); // (a note between two of the scale's: the degree below it, the semitone kept)
+  if (d < 0) return n + dk;
+  return n + dk + (sb[d] - sa[d]);
+};
+// a chord's own quality from the old mode to the new: a triad or a seventh that was the old mode's on its degree becomes
+// the new mode's; anything chromatic stays as written
+/** @param {string} deg @param {KeyScale} s */
+const seventhOn = (deg, s) => { const sc = SCALE(s), d = Math.max(0, H.DEGREES.indexOf(deg.replace(/^[b#]+/, '').toUpperCase())), iv = [2, 4, 6].map(k => mod(sc[(d + k) % 7] - sc[d], 12)).join(',');
+  return /** @type {Record<string, string>} */ ({ '4,7,11': 'MAJ7', '4,7,10': '7', '3,7,10': 'M7', '3,6,10': 'M7B5', '3,6,9': 'M7B5', '4,8,11': 'MAJ7' })[iv] || ''; };
+H.modulateChord = (ch, a, b) => {
+  const out = Object.assign({}, ch), dk = H.frameShift(a.key || 0, b.key || 0), names = H.rootNames(b);
+  if (ch.root) out.root = names[mod(H.rootPc(ch, a) + dk, 12)];
+  if (ch.bass) out.bass = names[mod(H.rootPc({ root: ch.bass }, a) + dk, 12)];
+  if (ch.deg && !/^[b#]/.test(ch.deg)) {
+    const q = qualityOf(ch), dA = H.diatonic(ch.deg, a), dB = H.diatonic(ch.deg, b), sA = seventhOn(ch.deg, a), sB = seventhOn(ch.deg, b);
+    if (q === dA && dB !== dA) out.q = dB; else if (sA && q === sA && sB && sB !== sA) out.q = sB;
+    else if (!ch.q) out.q = q; // (a quality said by the numeral's case is written out, so the case cannot mislead)
+  }
+  return out;
+};
+// the frame a named move goes to: UP and DOWN a fifth, RELATIVE (the same notes, the place an R flip from home, in the
+// mode those notes make from there), PARALLEL (the same home, major for a minor mode, minor for a major one)
+H.frameMove = (s, mv) => {
+  const key = s.key || 0, scale = s.scale || 'MAJOR', sc = (M.SCALES && M.SCALES[scale]) || [0, 2, 4, 5, 7, 9, 11], minor = sc.includes(3) && !sc.includes(4);
+  if (mv === 'UP') return { key: mod(key + 7, 12), scale };
+  if (mv === 'DOWN') return { key: mod(key + 5, 12), scale };
+  if (mv === 'PARALLEL') return { key, scale: minor ? 'MAJOR' : 'MINOR' };
+  if (mv === 'RELATIVE') {
+    const home = mod(key + (minor ? 3 : 9), 12), pcs = sc.map(v => mod(v + key - home, 12)).sort((p, q) => p - q);
+    const same = Object.keys(M.SCALES || {}).find(n => { const t = /** @type {Record<string, number[]>} */ (M.SCALES)[n]; return t.length === pcs.length && t.every((v, i) => v === pcs[i]); });
+    return { key: home, scale: same || (minor ? 'MAJOR' : 'MINOR') };
+  }
+  return { key, scale };
+};
 root.S88Chords = H;
 if (typeof module !== 'undefined' && module.exports) module.exports = H;
 })(typeof window !== 'undefined' ? window : globalThis);

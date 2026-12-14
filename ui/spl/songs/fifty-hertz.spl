@@ -5,23 +5,8 @@
 # uses it: SUBs vary the hats and the lead's last bar, inserts, the sends, fades, EQ and parameter lanes.
 # Run from an empty machine: node tools/spl.js ui/spl/songs/fifty-hertz.spl
 use "songs"
+# (n, slide, pattern and lane_levels are the songs library's)
 
-# a note: step, pitch, length, level
-def n(s, p, l, v)
-  return {s: s, n: p, l: l, v: v}
-end
-# the same, sliding into it
-def slide(s, p, l, v)
-  return {s: s, n: p, l: l, v: v, g: 1}
-end
-# a LEVEL lane's values: a fraction of the track's level (0..100), as 0..127
-def levels(vals, level)
-  let out = []
-  for v in vals
-    push(out, round(min(127, level * v / 100 * 127 / 100)))
-  end
-  return out
-end
 # the hats from step A to B every STEP, louder on the beat
 def hats(a, b, step, v)
   let out = []
@@ -52,12 +37,6 @@ def hatsub()
   end
   sub(8, 8, 3, 4, 3, [run, [n(0, 3, 1, 84), n(2, 4, 1, 96), n(4, 3, 1, 84), n(6, 4, 1, 104)]])
 end
-# the pattern shown, named and sized, its notes
-def pattern(name, steps, notes)
-  pattern.name value=name
-  pattern.len value=steps
-  note.add notes=notes
-end
 
 # ---- the song
 song.name value="FIFTY HERTZ"
@@ -79,7 +58,7 @@ setup(0, 2, "DRUMS", 87.9, [0, 0, 14])
 preset.load for="kit" name="S84 DRUMS" t=0
 preset.load for="insert" name="GLUE" t=0
 pattern("INTRO", 16, [n(0, 0, 1, 110), n(8, 0, 1, 100)] + hats(0, 16, 2, 70))
-fade("LEVEL", levels(ramp(16, 60, 100), 87.9))
+fade("LEVEL", lane_levels(ramp(16, 60, 100), 87.9))
 pattern.new
 pattern("BEAT", 16, beat())
 hatsub()
@@ -97,7 +76,7 @@ for b in range(4)
   end
 end
 pattern("OUTRO", 64, outro + [n(60, 7, 4, 100)])
-fade("LEVEL", levels(ramp(64, 100, 20), 87.9))
+fade("LEVEL", lane_levels(ramp(64, 100, 20), 87.9))
 
 # ---- the bass: octaves in eighths, each note through the FILTER table; the B section opens the cutoff
 setup(1, 1, "BASS", 100, [0, 0, 6])
@@ -155,7 +134,7 @@ lane("DRIVER SPEED", ramp(64, 64, 98))
 lane("EQ HIGH", ramp(64, 90, 64))
 pattern.new
 pattern("FOLD OUT", 64, struck)
-fade("LEVEL", levels(ramp(64, 100, 10), 45.9))
+fade("LEVEL", lane_levels(ramp(64, 100, 10), 45.9))
 
 # ---- the lead: four bars, slides marked; its last bar varies (a SUB); the vibrato deepens in A AGAIN
 setup(3, 1, "LEAD", 49.9, [34, 0, 16])
@@ -172,7 +151,7 @@ leadsub()
 lane("VIB DEPTH", ramp(64, 4, 9))
 pattern.new
 pattern("MELODY OUT", 64, melody)
-fade("LEVEL", levels(ramp(64, 100, 10), 49.9))
+fade("LEVEL", lane_levels(ramp(64, 100, 10), 49.9))
 
 # ---- the bells: chords held a bar, an octave up, through the ARP mangle (up, sixteenths, two octaves)
 setup(4, 0, "BELLS", 20.5, [30, 0, 24])

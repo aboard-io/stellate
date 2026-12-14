@@ -1,9 +1,10 @@
-# ITALO DISCO, of the DISCO family: 118 BPM, straight, 4/4, in D AEO.
+# ITALO DISCO, DISCO · 118 BPM, straight, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js italo-disco
 use "genres"
 use "grooves"
 
 genre("ITALO DISCO", "DISCO")
+tradition("DISCO")
 tempo(118, 0)
 meter("4/4")
 key("D", "AEO", "AEO")

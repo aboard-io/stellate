@@ -1,9 +1,10 @@
-# DANCE-POP, of the DISCO family: 116 BPM, swung 70, 4/4, in D ION.
+# DANCE-POP, CLUB POP · 116 BPM, swung 70, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js dance_pop
 use "genres"
 use "grooves"
 
 genre("DANCE-POP", "DISCO")
+tradition("CLUB POP")
 tempo(116, 70)
 meter("4/4")
 key("D", "ION", "ION")

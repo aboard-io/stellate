@@ -1,0 +1,14 @@
+{
+  "title": "Blinds",
+  "about": "Open eight horizontal slats. For a finer comb change 25 and 24 to 10 and 9.",
+  "family": "CLASSIC",
+  "name": "BLINDS",
+  "tiles": ["BLINDS"],
+  "nodes": [
+    ["y", "Y", 20, 20],
+    ["slat", "MOD", 144, 20, {"a": "y", "b": 25}],
+    ["span", "MULT", 268, 20, {"a": "slat", "b": 255}],
+    ["edge", "DIV", 392, 20, {"a": "span", "b": 24}],
+    ["out", "OUT", 516, 20, {"v": "edge"}]
+  ]
+}

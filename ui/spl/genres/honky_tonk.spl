@@ -1,9 +1,10 @@
-# HONKY-TONK, of the FADO family: 96 BPM, straight, 4/4, in E ION.
+# HONKY-TONK, COUNTRY · 96 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js honky_tonk
 use "genres"
 use "grooves"
 
 genre("HONKY-TONK", "FADO")
+tradition("COUNTRY")
 tempo(96, 0)
 meter("4/4")
 key("E", "ION", "ION")

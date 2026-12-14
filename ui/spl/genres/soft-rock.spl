@@ -1,9 +1,10 @@
-# SOFT ROCK, of the CITY POP family: 116 BPM, straight, 4/4, in E ION.
+# SOFT ROCK · 116 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js soft-rock
 use "genres"
 use "grooves"
 
 genre("SOFT ROCK", "CITY POP")
+tradition("SOFT ROCK")
 tempo(116, 0)
 meter("4/4")
 key("E", "ION", "ION")

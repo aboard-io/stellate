@@ -1,9 +1,10 @@
-# LEEDS GOTH, of the BLUES family: 120 BPM, straight, 4/4, in G AEO.
+# LEEDS GOTH, GOTH · 120 BPM, straight, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js leeds-goth
 use "genres"
 use "grooves"
 
 genre("LEEDS GOTH", "BLUES")
+tradition("GOTH")
 tempo(120, 0)
 meter("4/4")
 key("G", "AEO", "AEO")

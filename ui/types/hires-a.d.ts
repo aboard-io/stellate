@@ -19,7 +19,7 @@ interface HiSubGeo { box: HiBoxOf; clip: HiBox; gx: number; sw: number; rows: Hi
 /** where a mangle chain is: the pattern's ({}), or an operator's ({ op: k }, SOUND's MANGLE tab) */
 interface HiMangleAt { op?: number }
 /** the strip's settings a row each (a narrow panel), down to bottom */
-interface HiMangleStripOpts { rows?: boolean; bottom?: number }
+interface HiMangleStripOpts { rows?: boolean; bottom?: number; wide?: number }
 
 // ---- v-perform.js
 /** a PERFORM bar (V.perfBarOpts): its look, its command (args with value, final and smooth) and its right-click */
@@ -75,7 +75,8 @@ interface HiTableLo {
   LOOPS: HiTableParts['LOOPS']; SHAPES: HiTableParts['SHAPES']; TOOLS: HiTableParts['TOOLS'];
   /** where the operator reads now: the engine's, else the morph played here */
   livePos(op: Operator, d: number[]): number[];
-  cube: HiTableView;
+  /** the set as a cube (K.cube): its description for a view, the same on HI-RES CUBE and LO-RES CUBE */
+  cubeDesc(set: TableSetView, d: number[], op: Operator, plays: boolean): (view: CubeViewName) => CubeDesc;
   waterfall: HiTableView;
   grid(set: TableSetView, d: number[], op: Operator, plays: boolean, live: number[], x: number, y: number, w: number, h: number, o?: HiTableGridOpts): void;
   /** a wave, a point a logical pixel */
@@ -132,6 +133,18 @@ interface S88ScreenApi {
   cubeGlyph(t: number, x: number, y: number, id: string): void;
   tableLo: HiTableLo;
   // (v-sound.js)
+  /** a set's cube for any page: its lattice, the wave at a place */
+  cubeOfSet: { dims(name: string): number[]; read(name: string, d: number[], op?: Operator): (x: number, y: number, z: number) => CubeRead };
+  /** an LFO's cube (a CUBE LFO): its set and where it stands; hands: the point dragged (MOD) */
+  lfoCube(L: Lfo, k: number, hands?: boolean): CubeDesc;
+  /** an oscillator's cube (K.cube) of the selected track's sound, operator k; wide: EXPAND's */
+  opCube(op: Operator, k: number, x: number, y: number, w: number, h: number, wide?: boolean, tabbed?: boolean): void;
+  /** (v-chords.js) the harmony cube of progression p: the 24 triads, the sequence a path, HOME a mark, the moves as arrows */
+  harmonyCube(id: string, x: number, y: number, w: number, h: number, p: number): void;
+  /** (v-chords.js) the harmony cube's description for K.cube in song s: the lattice, its axes, each place read as its chord */
+  harmonyLook(s: { key?: number, scale?: string }, rel: (pt: number[]) => number[]): CubeDesc;
+  /** (v-notes.js) the rhythm cube's panel for the selected track's row: the cube and the feel under it */
+  rhythmPanel(x: number, y: number, w: number, h: number): void;
   /** the pop-over open (U.pop) */
   pop: string | null;
   /** a pop-over (shared with TABLE), when it is the one open: body draws in it; returns its inside, or null */

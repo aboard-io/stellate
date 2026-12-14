@@ -1,9 +1,10 @@
-# GOTHSYNTH, of the CITY POP family: 122 BPM, straight, 4/4, in E AEO.
+# GOTHSYNTH, SYNTHPOP · 122 BPM, straight, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js gothsynth
 use "genres"
 use "grooves"
 
 genre("GOTHSYNTH", "CITY POP")
+tradition("SYNTHPOP")
 tempo(122, 0)
 meter("4/4")
 key("E", "AEO", "AEO")

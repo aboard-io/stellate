@@ -1,12 +1,13 @@
-# SECONDA PRAT, of the BARBERSHOP family: 84 BPM, straight, 4/4, in A# DOR.
+# SECONDA PRAT, BAROQUE · 84 BPM, straight, 4/4, in A# DOR.
 # Run from an empty machine: node tools/genres.js seconda-prat
 use "genres"
 use "grooves"
 
 genre("SECONDA PRAT", "BARBERSHOP")
+tradition("BAROQUE")
 tempo(84, 0)
 meter("4/4")
-key("A#", "DOR", "AEO")
+key("A#", "DOR", "DOR")
 harmony("PLAIN", "DEG")
 form("ARC", 8)
 verse("I I IV V I IV V I")
@@ -17,7 +18,7 @@ drums({})
 themes(themes_barbershop())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 11, 0)
+bass("PATCH:CELLO", "CELLO", 0, 11, 0)
 chair3("FM6:PLUCK", "HARPSI", "KEYS", "STAB", 6, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -17, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

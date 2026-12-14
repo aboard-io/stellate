@@ -1,12 +1,13 @@
-# KHMERROCK, of the ROCK family: 124 BPM, straight, 4/4, in E AEO.
+# KHMERROCK, SOUTHEAST ASIAN · 124 BPM, straight, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js khmerrock
 use "genres"
 use "grooves"
 
 genre("KHMERROCK", "ROCK")
+tradition("SOUTHEAST ASIAN")
 tempo(124, 0)
 meter("4/4")
-key("E", "AEO", "PMAJ")
+key("E", "AEO", "PENT")
 harmony("PLAIN", "SEMI")
 form("SONG", 8)
 verse("I IV V I")

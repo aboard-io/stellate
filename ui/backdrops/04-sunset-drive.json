@@ -1,0 +1,9 @@
+{
+  "name": "SUNSET DRIVE",
+  "icon": "vidRoad",
+  "about": "Watch where the road meets the sky. Place your lettering above the horizon.",
+  "preset": 1,
+  "gen": "GRID",
+  "speed": 80,
+  "knobs": [10, 14, 1, 110, 1]
+}

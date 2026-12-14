@@ -23,7 +23,7 @@ module.exports = (H, assert) => {
     // the chain: the same commands as NOTES's, with { op: 0 }
     C.exec('mangle.add', { op: 0, type: 'ARP' }); H.page('sound');
     assert.strictEqual(ops()[0].mangles.length, 1); assert.strictEqual(ops()[0].mangles[0].type, 'ARP');
-    assert.strictEqual(ops()[0].type, 'OSC', 'the operator keeps its kind');
+    assert.strictEqual(ops()[0].type, 'TABLE', 'the operator keeps its kind (the one oscillator: a TABLE on BASICS, docs/CUBE.md)');
     assert.deepStrictEqual(M.opLayers(V.patch(), V.tr().mode), [{ op: 0 }], 'A is a layer');
     assert(H.texts.some(x => x.s === 'LAYER'), 'the card names its role in full');
     assert(H.texts.some(x => x.s === 'A OSC'), 'the card keeps the operator name');

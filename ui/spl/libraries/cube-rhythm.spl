@@ -1,0 +1,311 @@
+# CUBE RHYTHM: the rhythm cube (docs/CUBE.md, part two, step 4). A library: functions only (use "cube", which uses
+# this, or use "cube-rhythm").
+#
+# A bar of N steps is read by RANK, not chance: each step has a rank, and density d plays the d lowest. So each density
+# holds the one below, and a place gives the same bar every time. A place is [DENSITY, SYNCOPATION, TURN], 0 to 127
+# each: DENSITY the number of hits (127 every step), SYNCOPATION the mix from corner A (the strong beats first) to
+# corner B (the 3-3-2 first, then the weak steps), TURN the bar turned round (a circle). A corner is "METRIC", "SYNC",
+# "EUCLID k" or "EUCLID k t" (Euclid's k hits, turned t), or a list of steps (a bar's own hits: a groove).
+#
+#   say rhythm_read(16, [40, 0, 0], "METRIC", "SYNC")      [0, 4, 8, 12]: five hits would add one, never move one
+#   say rhythm_read(16, [40, 0, 0], "EUCLID 5", "SYNC")    Euclid's five, exactly
+#   say rhythm_place([0, 3, 6, 10, 12], 16, "METRIC", "SYNC")
+#   say bar_place(here.track, here.pattern, 0)              the nearest place of pad 0's hits
+#   rhythm_make(0, [64, 90, 0])                             pad 0's hits from a place (one undo)
+#   sweep_density(0, 1)                                     a hit more, from the bar's nearest place
+#   feel_mix("STRAIGHT", "SWING", 60)                       the notes' timing and level from two feels mixed
+#   part_clock("FREE")                                      at a section the track's patterns carry on counting
+#
+# The engine's rhythm.make, rhythm.density and rhythm.feel do the same in the app (os/music/rhythm.js).
+use "euclid"
+
+# (a whole number's place on a circle of N)
+def rank_mod(a, n)
+  return ((a % n) + n) % n
+end
+
+# (the order of the bar's metric weight: a step's place in the bar's divisions read backwards; 16 steps: 0 8 4 12 ...)
+def rank_digits(n)
+  let fs = []
+  let m = n
+  let p = 2
+  while p * p <= m
+    while m % p == 0
+      push(fs, p)
+      m = m / p
+    end
+    p = p + 1
+  end
+  if m > 1
+    push(fs, m)
+  end
+  let out = []
+  for i in range(n)
+    let rest = i
+    let stride = n
+    let r = 0
+    let place = 1
+    for f in fs
+      stride = stride / f
+      let d = floor(rest / stride)
+      rest = rest - d * stride
+      r = r + d * place
+      place = place * f
+    end
+    push(out, r)
+  end
+  return out
+end
+
+# (step I taken as the next rank; the distances round the circle to what is taken kept)
+def rank_take(rank, dist, i, k)
+  let n = len(rank)
+  rank[i] = k
+  for j in range(n)
+    let d = min(rank_mod(j - i, n), rank_mod(i - j, n))
+    if d < dist[j]
+      dist[j] = d
+    end
+  end
+end
+
+# (the farthest step next, ties to PREFER's lowest; the SEED first)
+def rank_far(n, first, prefer)
+  let rank = list(n, -1)
+  let dist = list(n, 1000000)
+  let k = 0
+  for s in first
+    if rank[rank_mod(s, n)] < 0
+      rank_take(rank, dist, rank_mod(s, n), k)
+      k = k + 1
+    end
+  end
+  if k == 0
+    rank_take(rank, dist, 0, 0)
+    k = 1
+  end
+  while k < n
+    let best = -1
+    for i in range(n)
+      if rank[i] < 0
+        if best < 0 or dist[i] > dist[best] or (dist[i] == dist[best] and prefer[i] < prefer[best])
+          best = i
+        end
+      end
+    end
+    rank_take(rank, dist, best, k)
+    k = k + 1
+  end
+  return rank
+end
+
+# the strong beats first: the farthest step from those taken, then the next (16 steps: 0 8 4 12 2 10 6 14 1 ...)
+def rank_metric(n)
+  return rank_far(n, [0], rank_digits(n))
+end
+
+# the 3-3-2 first (Euclid's 3 in half the bar, twice), then the gaps, the weakest steps first
+def rank_sync(n)
+  let m = rank_metric(n)
+  let weak = []
+  for r in m
+    push(weak, n - r)
+  end
+  let start = [0]
+  if n >= 3
+    start = []
+    if n % 2 == 0
+      for s in onsets(n / 2, 3, 0)
+        push(start, 2 * s)
+      end
+    else
+      start = onsets(n, 3, 0)
+    end
+  end
+  return rank_far(n, start, weak)
+end
+
+# a ranking whose lowest ranks are these steps (metric order among them), then the rest
+def rank_hits(hits, n)
+  let m = rank_metric(n)
+  let on = list(n, false)
+  for h in hits
+    on[rank_mod(round(h), n)] = true
+  end
+  let rank = []
+  for i in range(n)
+    let r = 0
+    for j in range(n)
+      if (on[j] and not on[i]) or (on[j] == on[i] and m[j] < m[i])
+        r = r + 1
+      end
+    end
+    push(rank, r)
+  end
+  return rank
+end
+
+# Euclid's K hits in N steps, turned T, first
+def rank_euclid(n, k, t)
+  return rank_hits(onsets(n, k, t), n)
+end
+
+# a corner by name or a list of steps
+def rhythm_corner(spec, n)
+  if type(spec) == "list"
+    return rank_hits(spec, n)
+  end
+  let w = split(upper(trim(str(spec))), " ")
+  if w[0] == "METRIC"
+    return rank_metric(n)
+  end
+  if w[0] == "SYNC"
+    return rank_sync(n)
+  end
+  if w[0] == "EUCLID" and len(w) >= 2
+    let t = 0
+    if len(w) >= 3
+      t = num(w[2])
+    end
+    return rank_euclid(n, min(n, max(0, num(w[1]))), t)
+  end
+  fail "A corner is METRIC, SYNC, \"EUCLID k\", \"EUCLID k t\" or a list of steps: not " + str(spec)
+end
+
+# two rankings mixed, F from 0 (all A) to 1 (all B); ties go A's way
+def rank_mix(a, b, f)
+  let n = len(a)
+  let sc = []
+  for r in a as i
+    push(sc, (1 - f) * r + f * b[i])
+  end
+  let rank = []
+  for i in range(n)
+    let r = 0
+    for j in range(n)
+      if sc[j] < sc[i] or (sc[j] == sc[i] and a[j] < a[i])
+        r = r + 1
+      end
+    end
+    push(rank, r)
+  end
+  return rank
+end
+
+# the bar turned T steps later
+def rank_turn(rank, t)
+  let n = len(rank)
+  let out = list(n, 0)
+  for r in rank as i
+    out[rank_mod(i + t, n)] = r
+  end
+  return out
+end
+
+# (the steps whose rank is under D)
+def rank_play(rank, d)
+  let out = []
+  for r in rank as i
+    if r < d
+      push(out, i)
+    end
+  end
+  return out
+end
+
+# the steps a place plays in a bar of N, between corners A and B
+def rhythm_read(n, place, a, b)
+  let rank = rank_turn(rank_mix(rhythm_corner(a, n), rhythm_corner(b, n), place[1] / 127), rank_mod(round(place[2] * n / 128), n))
+  return rank_play(rank, max(0, min(n, round(place[0] * n / 127))))
+end
+
+# the place nearest a bar's hits: its density exact, then the syncopation and turn that miss the fewest steps
+def rhythm_place(hits, n, a, b)
+  let on = list(n, false)
+  let d = 0
+  for h in hits
+    if not on[rank_mod(round(h), n)]
+      on[rank_mod(round(h), n)] = true
+      d = d + 1
+    end
+  end
+  let x = round(d * 127 / n)
+  let ra = rhythm_corner(a, n)
+  let rb = rhythm_corner(b, n)
+  let mixes = []
+  for y in range(0, 129, 4)
+    push(mixes, rank_mix(ra, rb, min(127, y) / 127))
+  end
+  let best = {at: [x, 0, 0], miss: n + 1}
+  for t in range(n)
+    for mixed in mixes as k
+      let miss = 0
+      for s in rank_play(rank_turn(mixed, t), d)
+        if not on[s]
+          miss = miss + 1
+        end
+      end
+      if miss < best.miss
+        best = {at: [x, min(127, 4 * k), round(128 * t / n) % 128], miss: miss}
+      end
+    end
+    if best.miss == 0
+      return best
+    end
+  end
+  return best
+end
+
+# the nearest place of pad (or pitch) ROW's hits in pattern K of track T (from 0), between METRIC and SYNC
+def bar_place(t, k, row)
+  let pat = song.tracks[t].patterns[k]
+  let n = pat.len
+  if song.tracks[t].mode == 3 and has(pat, "padSteps") and row < len(pat.padSteps) and pat.padSteps[row] > 0
+    n = pat.padSteps[row]
+  end
+  let hits = []
+  for nt in pat.notes
+    if nt.n == row and nt.s < n
+      push(hits, nt.s)
+    end
+  end
+  return rhythm_place(hits, n, "METRIC", "SYNC")
+end
+
+# pad ROW of the chosen pattern (a pitch on a pitched track) written from a place, between METRIC and SYNC: one undo
+def rhythm_make(row, place)
+  rhythm_make_from(row, place, "METRIC", "SYNC")
+end
+
+# the same between corners A and B (names: METRIC, SYNC, "EUCLID k t", "PATTERN name")
+def rhythm_make_from(row, place, a, b)
+  if here.track >= 0 and song.tracks[here.track].mode == 3
+    rhythm.make pad=row x=place[0] y=place[1] z=place[2] a=a b=b
+  else
+    rhythm.make n=row x=place[0] y=place[1] z=place[2] a=a b=b
+  end
+end
+
+# one hit more (D 1) or fewer (D -1), from the bar's nearest place
+def sweep_density(row, d)
+  if here.track >= 0 and song.tracks[here.track].mode == 3
+    rhythm.density pad=row d=d
+  else
+    rhythm.density n=row d=d
+  end
+end
+
+# the chosen pattern's notes timed and weighted by feel A, F per cent of the way to feel B (STRAIGHT, SWING, PUSH,
+# "LAID BACK", ACCENT)
+def feel_mix(a, b, f)
+  rhythm.feel a=a b=b f=f
+end
+
+# the chosen track's patterns at a section: "RESET" start again, "FREE" carry on counting from the song's start
+def part_clock(mode)
+  if upper(str(mode)) == "FREE"
+    track.clock value="FREE"
+  else
+    track.clock value="RESET"
+  end
+end

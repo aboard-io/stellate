@@ -66,7 +66,7 @@ const host = {
     get tools() {
       return Object.fromEntries(A.STUDIOS.flatMap(c=>c.tools.map(f=>[f.name,{knobs:f.knobs,defaults:f.defaults,controls:A.studioControlsOf(f)}])));
     },
-    get clip(){ return A.vid.clipValues(M.song); }, section: U.arrange.at | 0, track: U.track, pattern: A.patternIndex(U.track), page: U.page, op: U.op, lores: !!(U.lo && U.lo.on), tab: U.lo ? U.lo.tab : '' }; },
+    get clip(){ return A.vid.clipValues(M.song); }, section: U.arrange.at | 0, track: U.track, pattern: A.patternIndex(U.track), pad: U.pad | 0, page: U.page, op: U.op, lores: !!(U.lo && U.lo.on), tab: U.lo ? U.lo.tab : '' }; },
   lib: async name => {
     // Import a factory effect as a function, retaining the original block for editing.
     // Restrict the generated identifier to factory filenames we actually ship.
@@ -343,6 +343,54 @@ Doc.listeners.push((why,ops)=>{
   setTimeout(()=>renderEffect(d),60);
 });
 /** @param {boolean} hit */
+// ---- HEAR on DESIGN: a patched design heard as it stands, with no track (the cables' way: change a range, hear it).
+// A VOICE runs LIVE as the engine runs it (section 52): its program a sample at a time, the note's phase in, the
+// machine's rate the samples a cycle, the key held a second and let go. A MUSIC EFFECT runs over the test buzz. The
+// render is offline and quick (a rack voice's 1.6 s in some 20 ms), then played; HEAR AS I TURN plays it again after
+// each knob turned or cable moved.
+/** @type {{ peak: number, length: number, prog: string } | null} */
+let designHeard=null;
+A.designHeard=()=>designHeard;
+/** @param {MicroProg} p @param {number} n */
+function renderDesign(p,n) {
+  const rate=testRate, length=Math.round(rate*1.6), kn=(p.defaults||[0,50,50,50]).slice();
+  if (p.tool==='VOICE') {
+    if (!p.wave) return null;
+    const hz=440*Math.pow(2,(n-69)/12), spc=rate/hz, rel=Math.round(rate*1.0), CH=64;
+    const m=window.S88Micro.machine(p.wave,spc,{gate:1,vel:0.8,voice:1}), out=new Float32Array(length), ph=new Float64Array(CH);
+    let at=0;
+    for (let i=0;i<length;i+=CH) {
+      if (i===rel) m.note(0,0.8);
+      for (let j=0;j<CH;j++) { ph[j]=at; at+=1/spc; if (at>=1) at-=1; }
+      const r=m.run(ph,ph,kn,M.song.bpm||120,0,0); for (let j=0;j<CH && i+j<length;j++) out[i+j]=r.L[j];
+    }
+    return [out,out];
+  }
+  if (!p.code?.length) return null;
+  const dry=testSignal(false,length), m=window.S88Micro.machine(p,rate,{note:n,gate:1,vel:0.8});
+  if (!m.ok) return null;
+  const bpm=M.song.bpm||120, inc=bpm/(15*rate), L=new Float32Array(length), R=new Float32Array(length);
+  for (let i=0;i<length;i+=1024) { const part=dry.subarray(i,Math.min(length,i+1024)), r=m.run(part,part,kn,bpm,inc*i,inc); L.set(r.L.subarray?r.L.subarray(0,part.length):r.L.slice(0,part.length),i); R.set(r.R.subarray?r.R.subarray(0,part.length):r.R.slice(0,part.length),i); }
+  return [L,R];
+}
+/** HEAR: the design open on DESIGN, rendered and played @param {number} [note] */
+function hearDesign(note) {
+  const p=M.song.micro?.[U.design.prog]; if (!p) return;
+  const n=Number.isInteger(note) ? Math.max(24,Math.min(96,/** @type {number} */ (note))) : U.design.hearNote|0 || 48;
+  U.design.hearNote=n;
+  const out=renderDesign(p,n);
+  if (!out) { designHeard=null; Host.say(p.error ? 'CHECK THE DESIGN: '+p.error : 'NOTHING TO HEAR IN '+p.name); return; }
+  let peak=0; for (const ch of out) for (const v of ch) peak=Math.max(peak,Math.abs(v));
+  designHeard={peak,length:out[0].length,prog:p.name};
+  if (!(peak>1e-4) || !Number.isFinite(peak)) { Host.say(Number.isFinite(peak) ? 'SILENT: IS ANYTHING PATCHED INTO THE OUTPUT?' : 'CHECK THE OUTPUT LEVEL'); return; }
+  const g=Math.min(1,0.3/peak), faded=out.map(ch=>ch.map((v,i)=>v*g*Math.min(1,i/64,(ch.length-1-i)/512)));
+  window.S88L.playBuffer(faded,testRate);
+}
+let hearAgain=0;
+C.watchers.push((/** @type {string} */ id)=>{
+  if (!U.design.hear || !/^design\.(param|wire|unwire|knob|value)$/.test(id)) return;
+  clearTimeout(hearAgain); hearAgain=setTimeout(()=>hearDesign(),180); // (a drag's last value heard, not every step of it)
+});
 function testSignal(hit, length, offset=0) {
   const data=new Float32Array(length);
   let seed=88;
@@ -1266,6 +1314,12 @@ A.openScriptAddress=async(path,wanted)=>{
   if (path.startsWith('effects/') && A.effectPlan(o.src)) C.exec('spl.effect',{});
 };
 A.factoryPanelOpen = () => !!factoryPanel && U.spl.src===factoryPanel && U.spl.name.startsWith('panels/');
+/** the machine's transitions, backdrops, Loss Studio panels and tutorials: data (ui/transitions, ui/backdrops, ui/loss,
+ * ui/tutorials), not scripts; Script shows each as the script that does it (the song's own transition is a script) */
+const dataKind = (/** @type {string} */ p) => (p.startsWith('transitions/') && p !== 'transitions/current') || /^(backdrops|loss|tutorials)\//.test(p);
+/** @param {string} p @param {any} d */
+const dataScript = (p,d) => p.startsWith('transitions/') ? P.transitionScript(d) : p.startsWith('backdrops/') ? window.S88Pix.backdropScript(d) :
+  p.startsWith('loss/') ? P.lossScript(d) : P.tutorialScript(d);
 /** one of the machine's scripts, into SCRIPT (U.spl.src) to read and RUN @param {string} name
  * @param {()=>boolean} [stillWanted]
  * @returns {Promise<{ ok: boolean, path: string, src: string }>} */
@@ -1278,9 +1332,10 @@ A.splOpen = (name,stillWanted) => { const p = A.splFind(name); if (!p) return Pr
   const family=A.splWipes[id];
   const installed=installedPixel(p), backdrop=savedBackdrop(p), patch=installed || backdrop?.picture;
   const source = p.startsWith('macros/') ? A.macroSource(p.slice(7)) : patch ? channelSource(patch) : backdrop ? backdropSource(backdrop.scene) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition k=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
-    tr.steps.map(s => '  {op: ' + JSON.stringify(s.op) + ', parts: ' + Number(s.parts) + '}').join(',\n') + '\n]\n' : window.S88L.fetchText('spl/' + (family ? 'wipes/'+family : p) + '.spl'));
+    tr.steps.map(s => '  {op: ' + JSON.stringify(s.op) + ', parts: ' + Number(s.parts) + '}').join(',\n') + '\n]\n' : family ? window.S88L.fetchText('wipes/'+family+'.json') : dataKind(p) ? window.S88L.fetchText(p + '.json') : window.S88L.fetchText('spl/' + p + '.spl')); // (a ROM wipe, a transition, a backdrop is data, ui/wipes and the rest: Script shows it as the script that does it)
   return Promise.resolve(source).then(src => {
-    if (family && src!=null) src=window.S88Pix.wipeVariants(src)[id-parseInt(family,10)];
+    if (family && src!=null) src=window.S88Pix.wipeScripts(JSON.parse(src))[id-parseInt(family,10)];
+    else if (src!=null && dataKind(p)) src=dataScript(p,JSON.parse(src));
     if ((stillWanted && !stillWanted()) || src == null || (patch && !src)) return { ok: false, path: p, src: '' };
     A.closePanel(); revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; U.spl.name = p; if (U.design) U.design.tool = SCRIPT;
     if (test.voice || test.draft) test.stop();
@@ -1290,6 +1345,15 @@ A.splOpen = (name,stillWanted) => { const p = A.splFind(name); if (!p) return Pr
     recalledScene=scene; recalledPixel=installed; recalledBackdrop=backdrop;
     return { ok: true, path: p, src: U.spl.src }; }); };
 const SCRIPT = 6; // (DESIGN's SCRIPT tool: A.DESIGN_TOOLS)
+/** a script of the player's own into the editor, on DESIGN's SCRIPT tool (a studio's copy: MAKE YOUR OWN) @param {string} src @param {string} name */
+A.splEdit = (src, name) => {
+  A.closePanel(); revision++; picture=null; pixel=null; voice=null; effect=null; pending=null;
+  Object.assign(U.spl, { out: [], ran: 0, src: String(src).slice(0, 20000), err: '', line: 0, name });
+  openedSource=U.spl.src; factoryPanel=''; savedVideo=null; destination=null; recalledScene=null; recalledPixel=null; recalledBackdrop=null;
+  if (U.design) U.design.tool = SCRIPT; C.exec('go.design');
+};
+/** a studio's script (use "room", let room = ...): RUN opens it as a studio */
+const roomScript = (/** @type {string} */ src) => /^\s*use\s+"room"/m.test(src) && /^\s*let\s+room\b/m.test(src);
 A.splOpenHint = (path, src) => {
   if (P.parse(src).uses?.includes('studio')) return 'Run to open this studio in a separate preview. Your song stays here.';
   if (path.startsWith('tutorials/')) return 'Run to try the tutorial. Each step waits for you to use the control.';
@@ -1934,6 +1998,13 @@ C.defs('global', [
   { id:'design.code',args:{},label:'MICROCODE',noIcon:'a view',
     tip:'Show or hide the instructions compiled from SPL.',gen:()=>({}),
     run:()=>{U.design.foldCode=!U.design.foldCode;} },
+  { id:'design.hear',args:{note:'int?'},label:'HEAR',icon:'speaker',
+    tip:c=>{const p=c.s.micro?.[U.design.prog];return p?.tool==='VOICE'?'Play this design as a note, as a track would, with no track':'Play the test buzz through this design';},
+    when:c=>{const p=c.s.micro?.[U.design.prog];return !!p && (p.tool==='VOICE' ? !!p.wave : !!p.code?.length);},
+    whyNot:'Open a voice or an effect design on DESIGN',gen:(c,r)=>({note:36+Math.floor(r()*36)}),run:(c,a)=>{hearDesign(a.note);} },
+  { id:'design.hearOn',args:{},label:'HEAR AS I TURN',icon:'speaker',on:()=>!!U.design.hear,
+    tip:'Play the design again each time a knob turns or a cable moves',when:()=>true,whyNot:'',gen:()=>({}),
+    run:()=>{U.design.hear=U.design.hear?0:1; if (U.design.hear && C.can('design.hear',{})) hearDesign();} },
   { id:'design.preview',args:{k:'int?',value:'int?',hit:'bool?',side:'bool?',note:'int?',hold:'int?',velocity:'int?',dry:'bool?',band:'int?'},
     label:'TEST EFFECT',icon:'speaker',tip:'Try this effect before applying it. Knobs edit the SPL draft.',
     when:c=>!!bench && A.designProg(c.s)===bench.design,whyNot:'Open an SPL effect in Design',gen:()=>({}),
@@ -2017,7 +2088,10 @@ C.defs('global', [
     whyNot: 'Open a transition script and choose a section in Arrange',
     gen: () => ({draft:true}), run: (c,a) => A.listenTransition(a.draft) },
   { id: 'spl.run', args: {}, label: 'RUN', icon: 'play', when: () => !!U.spl.src.trim(), whyNot: () => 'Write a script first', tip: 'Run the script',
-    gen: () => ({}), run: () => A.splRun(U.spl.src).then(r => {
+    gen: () => ({}), run: () => A.faceScript && A.faceScript(U.spl.src) ? A.faceRun(U.spl.src).then((/** @type {string} */ id) => { Object.assign(U.spl, { err: '', line: 0 }); Host.say('YOUR ' + id.toUpperCase() + ' FACE IS KEPT, AND SHOWN'); },
+      (/** @type {any} */ e) => { Object.assign(U.spl, { err: String(e.message || e), line: e.line | 0 }); Host.say(e.line ? 'LINE ' + e.line + ': ' + e.message : String(e.message || e)); })
+      : roomScript(U.spl.src) && A.roomRun ? A.roomRun(U.spl.src).then(id => { Object.assign(U.spl, { err: '', line: 0 }); Host.say('YOUR STUDIO ' + id.toUpperCase() + ' IS OPEN, AND KEPT WITH THE OTHERS'); },
+      (/** @type {any} */ e) => { Object.assign(U.spl, { err: String(e.message || e), line: e.line | 0 }); Host.say(e.line ? 'LINE ' + e.line + ': ' + e.message : String(e.message || e)); }) : A.splRun(U.spl.src).then(r => {
       if (!r.ok) return Host.say(r.line ? 'LINE ' + r.line + ': ' + r.error : r.error);
       if (r.tutorial || r.studio) return;
       const updated=A.backdropEdit();

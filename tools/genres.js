@@ -14,19 +14,59 @@ const ROOT = path.join(__dirname, '..'), UI = path.join(ROOT, 'ui'), DIR = path.
 // ---------------------------------------------------------------- the file, as it has always been written
 // (a genre a line; x and y as decimals even when whole; letters past ASCII escaped; `place` before `yearSource` when
 // the date is Stellate's own, after it otherwise, and left out when nobody agrees where)
-const KEYS = ['name', 'family', 'bpm', 'swing', 'key', 'meter', 'mode', 'subj', 'follow', 'chord', 'plan', 'secbars', 'hold', 'anchor', 'keys', 'walk', 'sent', 'kit', 'cycles', 'cycleNames',
-  'sounds', 'who', 'look', 'amp', 'flags', 'drums', 'themes', 'glue', 'trim', 'tone', 'colour', 'x', 'y', 'placed', 'order', 'parent', 'kin', 'year'];
+const KEYS = ['name', 'family', 'tradition', 'score', 'motion', 'tuning', 'practice', 'bpm', 'swing', 'key', 'meter', 'mode', 'subj', 'follow', 'chord', 'plan', 'secbars', 'hold', 'anchor', 'keys', 'walk', 'sent', 'kit', 'cycles', 'cycleNames',
+  'sounds', 'who', 'look', 'amp', 'flags', 'drums', 'themes', 'glue', 'trim', 'tone', 'colour', 'notes', 'tags', 'bpmLo', 'bpmHi', 'sections', 'vars', 'vary', 'each', 'barsLo', 'barsHi', 'must', 'norep', 'curve', 'lift', 'code', 'x', 'y', 'placed', 'order', 'parent', 'kin', 'year'];
 const dec = n => Number.isInteger(n) ? n + '.0' : String(n);
 const ascii = s => s.replace(/[\u0080-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 const line = g => {
   const tail = g.yearSource === 'stellate' ? ['place', 'yearSource'] : ['yearSource', 'place'];
   return '{' + KEYS.concat(tail).filter(k => g[k] !== undefined).map(k => JSON.stringify(k) + ':' + (k === 'x' || k === 'y' ? dec(g[k]) : JSON.stringify(g[k]))).join(',') + '}';
 };
-const file = (head, genres) => ascii('{\n"about": ' + JSON.stringify(head.about) + ',\n"fields": ' + JSON.stringify(head.fields) + ',\n"genres": [\n' + genres.map(line).join(',\n') + '\n]}\n');
+const file = (head, genres) => ascii('{\n"about": ' + JSON.stringify(head.about) + ',\n"fields": ' + JSON.stringify(head.fields) + ',\n"genres": [\n' + genres.map(line).join(',\n') + '\n],\n"studies": [\n' + head.studies.map(s => JSON.stringify(s)).join(',\n') + '\n]}\n');
 // a genre's file: its name in small letters, a space a hyphen, anything else an underscore (MUSIC HALL music-hall, MUSIC-HALL music_hall)
 const slug = name => String(name).trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-');
 
 // ---------------------------------------------------------------- scripts to data
+// The score's bars use local sixteenths, including fractional onsets.
+// Only whole transport blocks can become scenes.
+function compileStudy(study, band) {
+  const { steps, block, id, transport, starts } = band.pulse(study.meter);
+  if (study.accents?.length !== starts.length || id !== study.meter || transport !== steps ||
+      !band.SCALE_NAME[study.mode] || !band.presets().patches.some(p => p.name === study.instrument))
+    throw Error('Check meter, accents, mode and patch for ' + study.name);
+  if (!Number.isInteger(study.pickup ?? 0) || study.pickup < 0 || study.pickup >= steps ||
+      (study.related && !band.stellateGenre(study.related))) throw Error('Check pickup or related genre for ' + study.name);
+  const { bars, sections, dynamics, ...entry } = study;
+  entry.parts = {};
+  let first = 0;
+  for (const [name, length] of Object.entries(sections)) {
+    const where = study.name + ' ' + name;
+    if (!Number.isInteger(length) || length <= 0 || length % block || length * steps > 256 ||
+        (dynamics && dynamics[name]?.length !== length)) throw Error('Check length and dynamics in ' + where);
+    const notes = [];
+    for (let i = 0; i < length; ++i) {
+      for (const [at, key, len, staff, accent = 0] of bars[first + i]) {
+        if (!Number.isFinite(at) || at < 0 || at > steps - 0.5 ||
+            ![key, staff].every(Number.isInteger) || !Number.isFinite(len) || key < 0 || key > 127 || staff < 0 ||
+            len < 0.01 || at + len > (length - i) * steps + 0.0001 || ![0, 1].includes(accent))
+          throw Error('Check event in ' + where + ', bar ' + (i + 1));
+        const note = [i * steps + at, key, len, staff];
+        if (accent) note.push(accent);
+        notes.push(note);
+      }
+    }
+    if (study.melody && !notes.some(n => n[3] === study.melody[name])) throw Error('Missing melody staff in ' + where);
+    entry.parts[name] = { bars: length, notes, dynamics: dynamics?.[name] };
+    first += length;
+  }
+  if (first !== bars.length || !entry.order.length || entry.order.some(k => !Object.hasOwn(entry.parts, k)))
+    throw Error('Check sections and repeats in ' + study.name);
+  const measures = entry.order.reduce((n, k) => n + sections[k], 0);
+  if (!Number.isInteger(entry.cue) || entry.cue < 1 || entry.cue > measures)
+    throw Error('Check listening cue in ' + study.name);
+  return entry;
+}
+
 async function build(only) {
   const { boot } = require('../tests/ui/harness');
   const H = boot(); await H.ready;
@@ -45,12 +85,24 @@ async function build(only) {
     out.push(JSON.parse(JSON.stringify(g)));
   }
   U.design.g = null;
+  // Each repertoire entry owns its score, edition and listening cues.
+  const dir = path.join(UI, 'spl', 'repertoire');
+  index.studies = [];
+  for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.spl')).sort()) {
+    if (only && only + '.spl' !== file) continue;
+    const session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
+    const result = await Spl.run(fs.readFileSync(path.join(dir, file), 'utf8'), { ...A.splHost, has: () => false }, session);
+    if (!result.ok) throw Error(file + ':' + result.line + ': ' + result.error);
+    const study = session.vars.get('study');
+    if (!study || slug(study.name) + '.spl' !== file || index.genres.includes(slug(study.name))) throw Error('Check study name in ' + file);
+    index.studies.push(compileStudy(study, require('../ui/stellate.js')));
+  }
   return { index, genres: out };
 }
 
 // ---------------------------------------------------------------- data to scripts (the port)
 // (the script's text is the screen's own: A.designGenreScript, what SCRIPT shows for a genre on GENRE DESIGN)
-const MADE = /^# [^\n]*: \d+ BPM, (straight|swung \d+), [0-9/]+, in [A-G]#? [A-Z]+\.\n# Run from an empty machine/; // (a script as the port writes it: its heading)
+const MADE = /^# [^\n]*(?::| ·) \d+ BPM, (straight|swung \d+), [0-9/]+, in [A-G]#? [A-Z]+\.\n# Run from an empty machine/; // (a script as the port writes it: its heading)
 async function port(force) {
   const { boot } = require('../tests/ui/harness');
   const H = boot(); await H.ready;
@@ -93,13 +145,13 @@ async function port(force) {
   if (argv.includes('--port')) { await port(argv.includes('--force')); process.exit(0); }
   const t0 = Date.now(), one = rest[0] ? (fs.existsSync(path.join(DIR, rest[0] + '.spl')) ? rest[0] : slug(rest[0])) : '';
   const { index, genres } = await build(one);
-  if (one) { if (!genres.length) throw new Error('no genre ' + rest[0]); process.stdout.write(JSON.stringify(genres[0], null, 1) + '\n'); process.exit(0); }
+  if (one) { if (index.studies.length) genres.push(index.studies[0]); if (!genres.length) throw new Error('no genre ' + rest[0]); process.stdout.write(JSON.stringify(genres[0], null, 1) + '\n'); process.exit(0); }
   const text = file(index, genres), had = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
   if (argv.includes('--check')) {
     if (text !== had) { const a = text.split('\n'), b = had.split('\n'), i = a.findIndex((l, k) => l !== b[k]); let j = 0; while (a[i] && b[i] && a[i][j] === b[i][j]) ++j;
       process.stderr.write('ui/genres.json is not what the scripts make: line ' + (i + 1) + (genres[i - 4] ? ' (' + genres[i - 4].name + ')' : '') + '\n  scripts: ' + String(a[i]).slice(Math.max(0, j - 40), j + 60) + '\n  file:    ' + String(b[i]).slice(Math.max(0, j - 40), j + 60) + '\n'); process.exit(1); }
-    process.stderr.write(genres.length + ' genres from their scripts equal ui/genres.json (' + (Date.now() - t0) + ' ms)\n'); process.exit(0);
+    process.stderr.write(genres.length + ' genres and ' + index.studies.length + ' studies from their scripts equal ui/genres.json (' + (Date.now() - t0) + ' ms)\n'); process.exit(0);
   }
   if (text !== had) fs.writeFileSync(OUT, text);
-  process.stderr.write((text === had ? 'ui/genres.json is as the scripts make it: ' : 'wrote ui/genres.json: ') + genres.length + ' genres (' + (Date.now() - t0) + ' ms)\n'); process.exit(0);
+  process.stderr.write((text === had ? 'ui/genres.json is as the scripts make it: ' : 'wrote ui/genres.json: ') + genres.length + ' genres and ' + index.studies.length + ' studies (' + (Date.now() - t0) + ' ms)\n'); process.exit(0);
 })().catch(e => { process.stderr.write(String(e && e.message || e) + '\n'); process.exit(2); });

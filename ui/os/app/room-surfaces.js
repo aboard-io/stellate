@@ -1,0 +1,270 @@
+(() => {
+'use strict';
+// Three room surfaces, each a lesson that shows one thing at a time (rooms.js runs the lesson; the drawing is
+// os/hires/pages/v-room-surfaces.js; the words are ui/spl/libraries/room.spl):
+//   mix     a band's song playing, one fader (or pan, or reverb send) at a time: drums first, the bass under them,
+//           the lead on top, the keys behind and to one side, space on the lead
+//   chords  four chords in a key, from big numeral buttons (I ii iii IV V vi vii°): a tap puts the next chord in,
+//           PLAY loops them. Each step a progression to find, the last one yours
+//   form    the band's sections as big blocks (INTRO VERSE CHORUS BRIDGE SOLO OUTRO): a tap puts one at the end of
+//           the song, PLAY plays the song in that order. The song grows a step at a time until it is whole
+const A = window.S88App, C = window.S88C, U = window.S88State.U, M = window.S88;
+const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+const noteOn = (/** @type {number} */ t, /** @type {number} */ n, v = 100) => { try { if (M.start) M.start(); M.noteOn(t, n, v); } catch (e) { /* no engine */ } };
+const noteOff = (/** @type {number} */ t, /** @type {number} */ n) => { try { M.noteOff(t, n); } catch (e) { /* no engine */ } };
+const step = () => /** @type {any} */ (A.roomStep());
+
+// ---- MIX
+/** the send that is a reverb (a plate, a hall, a room, a spring), else the last */
+const spaceSend = () => { const fx = /** @type {{ type: string }[]} */ (M.song.fx || []); const i = fx.findIndex(f => /PLATE|HALL|ROOM|SPRING|VERB/.test(String(f.type))); return i >= 0 ? i : Math.max(0, fx.length - 1); };
+const lv = (/** @type {number} */ t) => +((M.song.tracks[t] || {}).level || 0);
+const pan = (/** @type {number} */ t) => +((M.song.tracks[t] || {}).pan || 0);
+const send = (/** @type {number} */ t) => +(((M.song.tracks[t] || {}).sends || [])[spaceSend()] || 0);
+/** the control a mix step names, read and set: level 0..100, pan -100..100, the reverb send 0..100 */
+A.roomMixControl = () => {
+  const st = step(); if (!st || st.track == null) return null;
+  const t = st.track | 0, what = String(st.control || 'level');
+  const get = () => what === 'pan' ? pan(t) : what === 'send' ? send(t) : lv(t);
+  const set = (/** @type {number} */ v) => what === 'pan' ? C.exec('track.pan', { t, value: Math.round(Math.max(-100, Math.min(100, v))) })
+    : what === 'send' ? C.exec('track.send', { t, k: spaceSend(), value: Math.round(Math.max(0, Math.min(100, v))) })
+    : C.exec('track.level', { t, value: Math.round(Math.max(0, Math.min(100, v))) });
+  return { t, what, get, set, min: what === 'pan' ? -100 : 0, max: 100, levels: [0, 1, 2, 3].map(lv), pans: [0, 1, 2, 3].map(pan), names: [0, 1, 2, 3].map(i => String(A.band.ROLES[i])) }; // (by role: the lesson says drums, bass, keys, lead)
+};
+A.roomKinds.mix = {
+  async open(room) { A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'HOUSE'), 1)), null, { label: 'THE MIX' }); U.room.track = 0; },
+  met(c) {
+    if (c.level) { const [t, lo, hi] = c.level; return lv(t) >= lo && lv(t) <= hi; }
+    if (c.under) { const [t, ref, lo, hi] = c.under, d = lv(ref) - lv(t); return lv(t) > 0 && d >= lo && d <= hi; }
+    if (c.panned) { const [t, amount] = c.panned; return Math.abs(pan(t)) >= amount; }
+    if (c.spaced) { const [t, lo, hi] = c.spaced; return send(t) >= lo && send(t) <= hi; }
+    return undefined;
+  },
+  async act(x) {
+    if (x.do === 'level') { C.exec('track.level', { t: x.t | 0, value: +x.value || 0 }); return true; }
+    if (x.do === 'pan') { C.exec('track.pan', { t: x.t | 0, value: +x.value || 0 }); return true; }
+    if (x.do === 'space') { C.exec('track.send', { t: x.t | 0, k: spaceSend(), value: +x.value || 0 }); return true; }
+    if (x.do === 'glide') { // (the control moved slowly to a value, heard as it goes)
+      const st = step(), k = A.roomMixControl(); if (!k) return true;
+      if (!A.playing()) C.exec('room.play');
+      const from = k.get(), to = +x.value || 0;
+      for (let i = 1; i <= 12; ++i) { k.set(from + (to - from) * i / 12); await wait(160); }
+      U.room.said = st && st.said ? String(st.said) : U.room.said; return true;
+    }
+    return false;
+  },
+};
+
+// ---- CHORDS: four slots, a numeral each (or none); a key's chords built from its major scale
+const MAJOR = [0, 2, 4, 5, 7, 9, 11], NUMS = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'], SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const ch = { slots: [-1, -1, -1, -1], at: -1, busy: false, k: -1 };
+const triad = (/** @type {number} */ d) => [0, 2, 4].map(j => MAJOR[(d + j) % 7] + (d + j >= 7 ? 12 : 0) + MAJOR[0]);
+const keyRoot = () => 48 + ((M.song.key | 0) % 12);
+const chordName = (/** @type {number} */ d) => { const key = (M.song.key | 0) % 12, r = (key + MAJOR[d]) % 12; return ([5, 10, 3, 8, 1].includes(key) ? FLATS : SHARPS)[r] + // (a flat key spells in flats)
+    (d === 6 ? '°' : [1, 2, 5].includes(d) ? 'm' : ''); };
+/** a chord sounded: its triad on the keys, its root low on the bass @param {number} d @param {number} ms */
+const sound = async (d, ms) => {
+  const r = keyRoot(), tones = triad(d).map(x => r + 12 + x), bass = r - 12 + MAJOR[d];
+  for (const n of tones) noteOn(2, n, 96); noteOn(1, bass, 100);
+  await wait(ms);
+  for (const n of tones) noteOff(2, n); noteOff(1, bass);
+};
+const playChords = async (/** @type {number[]} */ slots, times = 2) => {
+  if (ch.busy) return; ch.busy = true;
+  try { for (let r = 0; r < times; ++r) for (let i = 0; i < slots.length; ++i) { ch.at = i; if (slots[i] >= 0) await sound(slots[i], 900); else await wait(900); if (!ch.busy) return; } }
+  finally { ch.busy = false; ch.at = -1; }
+};
+const freshChords = () => { if (ch.k !== U.room.step) Object.assign(ch, { slots: [-1, -1, -1, -1], k: U.room.step }); };
+/** the chords on the table: the slots, the numerals to tap and their names in this key */
+A.roomChords = () => { freshChords(); return { slots: ch.slots.slice(), at: ch.at, busy: ch.busy, nums: NUMS, names: NUMS.map((_, d) => chordName(d)) }; };
+const numIndex = (/** @type {string} */ n) => NUMS.indexOf(n);
+A.roomKinds.chords = {
+  async open(room) { A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'SONGWRITER'), 1)), null, { label: 'CHORDS' }); U.room.track = 2; },
+  step() { Object.assign(ch, { slots: [-1, -1, -1, -1], k: U.room.step, busy: false }); },
+  met(c) {
+    if (!c.chords) return undefined;
+    freshChords();
+    const want = /** @type {string[]} */ (c.chords);
+    if (!want.every((w, i) => w ? ch.slots[i] === numIndex(w) : ch.slots[i] >= 0)) return false;
+    return !c.ends || !c.ends.length || /** @type {string[]} */ (c.ends).includes(NUMS[ch.slots[3]]); // (no endings named: any)
+  },
+  async act(x) {
+    if (x.do !== 'progression') return false;
+    const want = /** @type {string[]} */ (x.chords || []).map(numIndex); ch.slots = want.slice(); ch.k = U.room.step;
+    U.room.said = (x.chords || []).join(' · ') + ': listen.';
+    await playChords(want, 1); return true;
+  },
+};
+/** a numeral tapped: into the first empty slot, heard @param {number} d */
+const putChord = async d => {
+  freshChords(); if (U.room.phase === 'goal') C.exec('room.try');
+  let i = ch.slots.indexOf(-1); if (i < 0) { ch.slots = [...ch.slots.slice(1), -1]; i = 3; } // (full: the oldest out, the rest along)
+  ch.slots[i] = d; U.room.touches++; A.roomTick();
+  if (!ch.busy) await sound(d, 600);
+};
+
+// ---- FORM: the band's sections as blocks; your song an order of them
+let base = /** @type {any} */ (null), order = /** @type {string[]} */ ([]), playingAt = -1;
+const groupOf = (/** @type {unknown} */ n) => String(n || '').replace(/\/\d+$/, '').trim();
+const kindOf = (/** @type {unknown} */ n) => groupOf(n).replace(/\s+\d+$/, '') || 'SECTION';
+/** the blocks: each kind of section the band's song has, in its first order */
+const blocks = () => { const out = /** @type {string[]} */ ([]); for (const sc of (base ? base.scenes : [])) { const k = kindOf(sc.name); if (!out.includes(k)) out.push(k); } return out; };
+/** the band's song in your order: each block the scenes of its kind's first group, with their bars */
+const songOf = (/** @type {string[]} */ ks) => {
+  const s = JSON.parse(JSON.stringify(base)), first = /** @type {Record<string, string>} */ ({});
+  for (const sc of s.scenes) { const k = kindOf(sc.name); if (!(k in first)) first[k] = groupOf(sc.name); }
+  const bars = (/** @type {string} */ id) => ((s.sections.find((/** @type {any} */ x) => x.scene === id) || { bars: 4 }).bars);
+  s.sections = []; for (const k of ks) for (const sc of s.scenes.filter((/** @type {any} */ x) => groupOf(x.name) === first[k])) s.sections.push({ scene: sc.id, bars: bars(sc.id) });
+  return s;
+};
+/** the first rule your song does not keep yet, in words */
+const ruleWords = (/** @type {any} */ r) => r.first ? 'START WITH THE ' + r.first : r.prefix ? 'BEGIN ' + r.prefix.join(' · ') : r.twice ? 'THE ' + r.twice + ' TWICE'
+  : r.before ? 'A ' + r.before[0] + ', THEN A ' + r.before[1] : r.last ? 'END WITH THE ' + r.last : r.min ? r.min + ' SECTIONS OR MORE' : '';
+A.roomBlocks = () => {
+  const st = step(), rules = /** @type {any[]} */ ((st && st.check && st.check.form) || []), miss = rules.find(r => !ruleMet(r, order));
+  return { blocks: blocks(), order: order.slice(), at: playingAt, missing: miss ? ruleWords(miss) : '' };
+};
+const ruleMet = (/** @type {any} */ r, /** @type {string[]} */ o) => {
+  if (r.first && o[0] !== r.first) return false;
+  if (r.prefix && !r.prefix.every((/** @type {string} */ k, /** @type {number} */ i) => o[i] === k)) return false;
+  if (r.twice && o.filter(k => k === r.twice).length < 2) return false;
+  if (r.before) { const [a, b] = r.before, i = o.indexOf(a); if (i < 0 || o.indexOf(b, i + 1) < 0) return false; }
+  if (r.last && o[o.length - 1] !== r.last) return false;
+  if (r.min && o.length < r.min) return false;
+  return true;
+};
+A.roomKinds.form = {
+  async open(room) { base = await A.bandMake(String(room.sound || 'GIRL GROUP'), 1); order = []; A.setSong(JSON.stringify(base), null, { label: 'THE FORM' }); },
+  met(c) { return c.form ? /** @type {any[]} */ (c.form).every(r => ruleMet(r, order)) : undefined; },
+  async act(x) {
+    if (x.do !== 'arrange') return false;
+    const mine = order; order = /** @type {string[]} */ (x.order || []).slice(); U.room.said = order.join(' · ');
+    await wait(+(x.ms || 3500)); order = mine; return true;
+  },
+};
+/** a block tapped: onto the end of your song; a placed block tapped: out @param {string} k */
+const putBlock = k => { if (U.room.phase === 'goal') C.exec('room.try'); if (order.length < 12) order.push(k); U.room.touches++; A.roomTick(); };
+const takeBlock = (/** @type {number} */ i) => { order.splice(i, 1); U.room.touches++; A.roomTick(); };
+const playForm = async () => {
+  if (!order.length) return;
+  A.setSong(JSON.stringify(songOf(order)), null, { label: 'YOUR FORM' });
+  C.exec('section.launch', { k: 0 });
+};
+
+// ---- CUBES: one cube at a time (docs/CUBE.md), drawn big in the view that shows best what the step is about. A band's
+// song plays; the keys (track 2) play a cube oscillator on GLASS (a script of the cube library makes it), the drums
+// (track 0) a row the rhythm cube rewrites, the song's chords a path through the harmony cube. A step names its cube
+// ("wave", "harmony", "rhythm", "chip") and its view; everything it asks is done with the cube's own commands
+const KEYS = 2, DRUMS = 0, HAT = 2;
+const CH = window.S88Chords;
+/** what a step's cube is on, and how far a check has come */
+const cb = { base: [0, 0, 0], lo: 0, hi: 0 };
+const cubeOf = (/** @type {any} */ st) => String((st && st.cube) || 'wave');
+/** the keys' first operator: the cube oscillator the wave steps move @returns {Operator | null} */
+const keysOp = () => { const tr = M.song.tracks[KEYS], pt = tr && /** @type {Patch | undefined} */ (tr.patch); return pt && pt.ops && pt.ops[0] && pt.ops[0].type === 'TABLE' ? pt.ops[0] : null; };
+const keysPatch = () => { const tr = M.song.tracks[KEYS]; return tr ? /** @type {Patch} */ (tr.patch) : null; };
+const ptOf = () => { const o = keysOp(); return o ? [o.pos | 0, o.posY | 0, o.posZ | 0] : [0, 0, 0]; };
+/** the drum row the rhythm step sweeps: its hits, now */
+const rowNow = () => (U.track === DRUMS ? A.rhythmRow(C.ctx()).hits.length : 0);
+/** the song's first progression as a walk: each chord one move (P L R, a fifth) from the one before */
+const walkLen = () => {
+  const pr = (M.song.progs || [])[0]; if (!pr || !pr.chords.length) return 0;
+  const path = CH.pathOf(pr.chords, M.song), same = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.every((v, i) => v === b[i]);
+  let n = 1; for (let i = 1; i < path.length; ++i) if (CH.MOVES.some(mv => same(CH.move(path[i - 1], mv).at, path[i].at))) n++; else n = 1; // (the walk at the end: the chords since the last that was not a move)
+  return n;
+};
+/** the chip's cube registers as ticks: the macro of each axis, its values (a shorter one holds its last) */
+const chipTicks = () => { const pt = keysPatch(), ch = pt && /** @type {any} */ (pt).chip; if (!ch) return null;
+  const ms = ['cube', 'cubeY', 'cubeZ'].map(k => (ch[k] && Array.isArray(ch[k].v) ? ch[k].v : []));
+  return { ms, n: Math.max(0, ...ms.map(v => v.length)), loop: ch.cube ? ch.cube.loop : -1 }; };
+/** the step's track, selected: the drums for the rhythm cube, else the keys */
+const cubeTrack = () => { const k = cubeOf(step()), t = k === 'rhythm' ? DRUMS : KEYS; U.room.track = t; if (U.track !== t && A.selectTrack) A.selectTrack(t); if (k === 'rhythm') U.pad = HAT; U.op = 0; };
+/** the step's view, set on its cube (not a command: the step chose it, you did not) */
+A.roomCubeId = () => ({ wave: 'op0.cube', harmony: 'rm.harm', rhythm: 'pat.rc', chip: 'rm.chip' })[cubeOf(step())] || 'op0.cube';
+const cubeView = () => { const st = step(); if (st && st.view) U.cubeView[A.roomCubeId()] = Object.assign({}, U.cubeView[A.roomCubeId()], { v: String(st.view) }); };
+const cubeBegin = () => { cubeTrack(); cb.base = ptOf(); cb.lo = cb.hi = rowNow(); };
+/** what the cube step is about, for the drawing and LO-RES */
+A.roomCube = () => {
+  const st = step(); if (!st || st.cube == null) return null;
+  const op = keysOp(), c = chipTicks();
+  return { kind: cubeOf(st), view: String(st.view || ''), id: A.roomCubeId(), op, chip: c, hits: rowNow(), moved: Math.round(ptOf().reduce((s, v, i) => s + Math.abs(v - cb.base[i]), 0)),
+    walk: walkLen(), swept: cb.hi - cb.lo };
+};
+const glide = async (/** @type {string} */ key, /** @type {number} */ to, ms = 1600) => {
+  const op = keysOp(); if (!op) return; const from = +(/** @type {any} */ (op))[key] || 0;
+  for (let i = 1; i <= 16; ++i) { C.exec('op.value', { k: 0, key, value: Math.round(from + (to - from) * i / 16) }, { merge: 'room.glide.' + key }); await wait(ms / 16); }
+};
+A.roomKinds.cube = {
+  async open(room) {
+    A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'HOUSE'), 1)), null, { label: 'THE CUBES' });
+    const src = await window.S88L.fetchText('spl/examples/cube-glass.spl'); if (src) await A.splRun(src); // (GLASS: bell-like waves, X the upper partials, Y odd over even, Z a fold)
+    if (A.selectTrack) A.selectTrack(KEYS); U.op = 0;
+    if (C.can('op.shape', { k: 0, table: 'GLASS' })) C.exec('op.shape', { k: 0, table: 'GLASS' });
+    for (const [key, value] of /** @type {[string, number][]} */ ([['pos', 64], ['posY', 64], ['posZ', 32], ['drive', 0], ['rule', 0], ['wrapX', 0]])) if (C.can('op.value', { k: 0, key, value })) C.exec('op.value', { k: 0, key, value });
+    U.room.track = KEYS; U.chords.p = 0; U.chords.sel = 0;
+  },
+  step() { cubeTrack(); cubeView(); cb.base = ptOf(); cb.lo = cb.hi = rowNow();
+    if (cubeOf(step()) === 'harmony' && ((M.song.progs || [])[0] || { chords: [] }).chords.length !== 1) { U.room.busy++; try { C.exec('prog.path', { p: 0, path: [{ at: [0, 0, 0], beats: 4 }] }); } finally { U.room.busy--; } } }, // (the walk starts at home, one chord: the room's doing, not a move of yours)
+  begin() { cubeBegin(); },
+  met(c) {
+    if (!c.cube) return undefined;
+    const op = keysOp(), pt = keysPatch();
+    if (c.cube === 'moved') return ptOf().reduce((s, v, i) => s + Math.abs(v - cb.base[i]), 0) >= +(c.n || 32);
+    if (c.cube === 'path') { const n = op ? (op.drive | 0) - 1 : -1, p = n >= 0 && pt ? (/** @type {any} */ (pt).paths || [])[n] : null; return !!p && (p.places || []).length >= +(c.n || 3); }
+    if (c.cube === 'wrap') return !!op && !!(op.wrapX || op.wrapY || op.wrapZ);
+    if (c.cube === 'rule') return !!op && (op.rule | 0) === 1;
+    if (c.cube === 'walk') return walkLen() >= +(c.n || 4);
+    if (c.cube === 'sweep') { const h = rowNow(); cb.lo = Math.min(cb.lo, h); cb.hi = Math.max(cb.hi, h); return cb.hi - cb.lo >= +(c.n || 4); }
+    if (c.cube === 'chip') { const t = chipTicks(); return !!t && t.n >= +(c.n || 3) && new Set(t.ms[0]).size >= 2; }
+    return false;
+  },
+  async act(x) {
+    if (x.do !== 'cube') return false;
+    if (!A.playing()) C.exec('room.play');
+    const w = String(x.what);
+    if (w === 'glide') { U.room.said = 'The point goes from corner to corner: listen to the wave change.'; await glide('pos', 127); await glide('posY', 127); await glide('pos', 0); }
+    else if (w === 'wander') { U.room.said = 'WANDER draws a path round the point: it walks it with every note.'; C.exec('cube.wander', { k: 0 }); await wait(4000); }
+    else if (w === 'wrap') { U.room.said = 'X becomes a circle: past the last wave it comes round to the first.'; C.exec('op.value', { k: 0, key: 'wrapX', value: 1 }); await glide('pos', 127, 2400); }
+    else if (w === 'step') { U.room.said = 'STEP: the nearest wave alone. The sweep comes in steps, not a blend.'; C.exec('op.value', { k: 0, key: 'rule', value: 1 }); await glide('pos', 127, 2400); }
+    else if (w === 'walk') { U.room.said = 'R, then L, then a fifth up: each chord keeps notes of the one before.';
+      for (const mv of ['R', 'L', 'UP']) { const pr = M.song.progs[0]; C.exec('chord.walk', { p: 0, i: pr.chords.length - 1, move: mv }); U.chords.sel = M.song.progs[0].chords.length - 1; await wait(1200); } }
+    else if (w === 'sweep') { U.room.said = 'The density goes up a hit at a time: the hits it had stay.';
+      for (let i = 0; i < 5; ++i) { if (C.can('rhythm.density', { d: 1 })) C.exec('rhythm.density', { d: 1 }); await wait(700); } }
+    else if (w === 'ticks') { U.room.said = 'The chip sets the point a tick at a time: a jump, no glide.';
+      if (C.can('chip.add', {})) C.exec('chip.add');
+      C.exec('chip.set', { mac: 5, v: [0, 127, 42, 85], loop: 0 }); C.exec('chip.set', { mac: 6, v: [0, 0, 127, 127], loop: 0 }); await wait(4000); }
+    return true;
+  },
+};
+/** the chip's ticks edited as a path through the keys' cube: a place added is a tick added on all three registers */
+A.roomChipEdit = () => {
+  /** @param {(ms: number[][]) => void} f @param {string | undefined} [m] */
+  const put = (f, m) => { const t = chipTicks(); if (!t) return; const ms = t.ms.map(v => v.slice()), n = Math.max(1, t.n);
+    ms.forEach(v => { while (v.length < n) v.push(v.length ? v[v.length - 1] : 0); }); // (a register shorter than the others holds its last value: written out)
+    f(ms); ms.forEach((v, a) => C.exec('chip.set', { mac: 5 + a, v, loop: t.loop >= 0 && t.loop < v.length ? t.loop : 0 }, m ? { merge: m + ':' + a } : {}));
+    if (U.room.phase === 'goal') C.exec('room.try'); };
+  const r = (/** @type {number} */ v) => Math.round(Math.max(0, Math.min(127, v)));
+  return /** @type {CubePathEdit} */ ({ cmds: ['chip.set', 'chip.set', 'chip.set'],
+    add: (at, p) => put(ms => ms.forEach((v, a) => v.splice(Math.max(0, Math.min(v.length, at)), 0, r(p[a])))),
+    move: (i, p, m) => put(ms => ms.forEach((v, a) => { if (i < v.length) v[i] = r(p[a]); }), m),
+    del: i => put(ms => { if (ms[0].length > 1) ms.forEach(v => v.splice(i, 1)); }) });
+};
+
+C.defs('studios', [
+  { id: 'room.mix.set', args: { value: 'num' }, label: 'THE FADER', noIcon: 'a bar', tip: 'Set the control this step is about', when: () => !!A.roomMixControl(), whyNot: () => 'No fader in this step', gen: () => ({ value: 50 }),
+    run: (c, a) => { const k = A.roomMixControl(); if (k) { if (U.room.phase === 'goal') C.exec('room.try'); k.set(+a.value); } } },
+  { id: 'room.mix.start', args: {}, label: 'START', icon: 'play', tip: 'Your turn, the song playing', when: () => !!A.roomMixControl(), whyNot: () => 'No mix here', gen: () => ({}),
+    run: () => { if (U.room.phase === 'goal') C.exec('room.try'); if (!A.playing()) C.exec('room.play'); } },
+  { id: 'room.chord', args: { d: 'int' }, label: 'A CHORD', icon: 'chord', tip: (c, a) => 'Put ' + (NUMS[a.d] || '') + ' in the next place', when: (c, a) => a.d >= 0 && a.d < 7 && !!step() && !!step().check && !!step().check.chords && U.room.phase !== 'show', whyNot: () => 'No chords to choose here', gen: () => ({ d: 0 }),
+    run: async (c, a) => { await putChord(a.d | 0); } },
+  { id: 'room.chord.clear', args: { i: 'int' }, label: 'TAKE IT OUT', icon: 'eraser', tip: 'Take this chord out', when: (c, a) => a.i >= 0 && a.i < 4 && ch.slots[a.i] >= 0, whyNot: () => 'Nothing there', gen: () => ({ i: 0 }),
+    run: (c, a) => { ch.slots[a.i] = -1; U.room.touches++; } },
+  { id: 'room.chords.play', args: {}, label: 'PLAY THE CHORDS', icon: 'play', tip: 'Hear your four chords, twice', when: () => !!step() && !!step().check && !!step().check.chords, whyNot: () => 'No chords here', gen: () => ({}),
+    run: async () => { if (ch.busy) { ch.busy = false; return; } await playChords(ch.slots, 2); } },
+  { id: 'room.block', args: { name: 'str' }, label: 'A SECTION', icon: 'pArrange', tip: (c, a) => 'Put ' + a.name + ' at the end of the song', when: (c, a) => blocks().includes(a.name) && U.room.phase !== 'show', whyNot: () => 'No such section', gen: () => ({ name: 'VERSE' }),
+    run: (c, a) => { putBlock(String(a.name)); } },
+  { id: 'room.block.take', args: { i: 'int' }, label: 'TAKE IT OUT', icon: 'eraser', tip: 'Take this section out of the song', when: (c, a) => a.i >= 0 && a.i < order.length, whyNot: () => 'Nothing there', gen: () => ({ i: 0 }),
+    run: (c, a) => { takeBlock(a.i | 0); } },
+  { id: 'room.form.play', args: {}, label: 'PLAY THE SONG', icon: 'play', tip: 'Hear the song in your order, from the start', when: () => order.length > 0, whyNot: () => 'Put a section in first', gen: () => ({}),
+    run: () => { if (A.playing()) { C.exec('transport.stop'); return; } playForm(); } },
+]);
+})();

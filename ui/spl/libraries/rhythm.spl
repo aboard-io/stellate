@@ -1,0 +1,78 @@
+# RHYTHM, part of SPL's standard library: where hits fall, how a step is counted aloud, and exact fractions of a beat.
+# It brings the euclid library along: euclid(8, 3, 0), onsets(8, 3, 0), picture(8, 3, 0).
+#   use "rhythm"
+#   say grid_hits("x..x..x.")                # [0, 3, 6]
+#   say count_aloud(6, 4)                    # 2 and
+#   say fraction_add(fraction(1, 3), fraction(1, 6))   # {count: 1, parts: 2}
+use "euclid"
+
+# the steps a drawn rhythm hits on: any letter but . and - is a hit, | between bars is for the eye ("x..X|x..." [0, 3, 4])
+def grid_hits(text)
+  let row = join(split(text, "|"), "")
+  let out = []
+  for c in row as i
+    if c != "." and c != "-" and c != " "
+      push(out, i)
+    end
+  end
+  return out
+end
+
+# step I as it is counted aloud, PER_BEAT steps a beat: sixteenths "1", "1 e", "1 and", "1 a"; triplets "1", "1 trip",
+# "1 let"; sixths (compound time, two triplets of eighths) "1 and", "1 trip", "1 let and"; eighths "1", "1 and". Other
+# divisions give the beat and the step in it, "1.3"
+def count_aloud(i, per_beat)
+  let beat = floor(i / per_beat)
+  let sub = i - beat * per_beat
+  let at = str(beat + 1)
+  if sub == 0
+    return at
+  end
+  if per_beat == 4
+    return at + [" ", " e", " and", " a"][sub]
+  end
+  if per_beat == 6
+    return at + ["", " and", " trip", " trip and", " let", " let and"][sub]
+  end
+  if per_beat == 3
+    return at + [" ", " trip", " let"][sub]
+  end
+  if per_beat == 2
+    return at + " and"
+  end
+  return at + "." + str(sub + 1)
+end
+
+# a duration in quarter-note beats, COUNT of PARTS, reduced: {count, parts}. The bound keeps both cross-products and
+# their sum inside the exact integer range
+def fraction(count, parts)
+  if count < 0 or count != floor(count) or parts < 1 or parts != floor(parts)
+    fail "Use whole numbers of beat parts and a positive denominator."
+  end
+  if count > 9007199254740991 or parts > 9007199254740991
+    fail "This beat fraction exceeds the exact integer range."
+  end
+  let x = count
+  let y = parts
+  while y > 0
+    let rem = x % y
+    x = y
+    y = rem
+  end
+  if count / x > 67108863 or parts / x > 67108863
+    fail "Simplify this rhythm before combining more subdivisions."
+  end
+  return {count: count / x, parts: parts / x}
+end
+
+# two fractions added
+def fraction_add(a, b)
+  let x = fraction(a.count, a.parts)
+  let y = fraction(b.count, b.parts)
+  return fraction(x.count * y.parts + y.count * x.parts, x.parts * y.parts)
+end
+
+# a fraction of a beat as steps of the grid, four a beat (exact only on the grid: 1/3 is 1.333...)
+def fraction_steps(f)
+  return 4 * f.count / f.parts
+end

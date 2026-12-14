@@ -54,6 +54,7 @@ Engine::~Engine() {
 
 void Engine::prepare(double rate, int block) {
     sr = rate;
+    for (auto& rt : trk) rt.board.prepare(sr);
     sing::pulseTables(); // the singing voice's glottal tables, built here rather than on the audio thread
     maxBlock = std::max(16, block);
     trackBuf.assign(size_t(numTracks * 2 * maxBlock), 0.f);
@@ -657,6 +658,7 @@ void Engine::stutter(bool on, int len, float mix) {
 }
 
 void Engine::allOff() {
+    for (auto& rt : trk) rt.board.silence();
     outNotesOff();
     for (auto& v : voices) v.on = false;
     for (auto& v : ghosts) v.on = false;
@@ -828,6 +830,23 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         }
         if (convMode[t] != DAC_CLEAN) padConvs[t][p].process(pL, pL + maxBlock, i0, i1, live);
     }
+    // Voices share one instrument on this track. The top octave and a
+    // half have no dampers. Sustain lifts every other damper.
+    TrackRt& rt = trk[size_t(t)];
+    const Patch& instrument = tr.sound(tr.soundOk(rt.snd));
+    if (tr.mode != MODE_DRUMS && (instrument.board > 0 || instrument.sympathy > 0)) {
+        bool open[88] = {};
+        if (instrument.sympathy > 0) {
+            std::fill(open + (rt.sustain ? 0 : 69), open + 88, true);
+            for (int j = 0; j < numVoices; ++j) {
+                const Voice& v = voices[size_t(t * numVoices + j)];
+                if (v.on && v.held && v.note >= 21 && v.note <= 108) open[v.note - 21] = true;
+            }
+        }
+        float* left = &trackBuf[size_t(t * 2 * maxBlock + i0)];
+        any |= rt.board.process(left, left + maxBlock, i1 - i0, any, open,
+            [&](int k) { return keyPitch(t, k); }, instrument.board, instrument.sympathy);
+    } else rt.board.silence();
     if (tail) trackTail(t, i0, i1, any);
     else trackAny[t] = trackAny[t] || any;
 }
@@ -982,6 +1001,17 @@ void Engine::voiceStatus(int t, float decay) {
             }
         }
         st.nPlayPos[t] = m;
+    }
+    for (int q = 0; q < numPaths; ++q) { // (every path's place on the newest voice: the moving point on the path)
+        st.pathOn[t][q] = vi >= 0 && q < P.npaths && P.paths[size_t(q)].n > 0;
+        if (!st.pathOn[t][q]) continue;
+        const PathRt& r = voices[size_t(t * numVoices + vi)].path[q];
+        float* o = st.pathPos[t][q];
+        o[0] = r.at[0]; o[1] = r.at[1]; o[2] = r.at[2]; o[3] = float(r.from); o[4] = float(r.seg); o[5] = r.hold ? 0.f : r.f;
+    }
+    for (int k = 0; k < numOps && k < 4; ++k) { // (every cube operator's place, for SOUND's cards)
+        st.cubeOn[t][k] = vi >= 0 && P.ops[size_t(k)].type == OP_TABLE;
+        if (st.cubeOn[t][k]) for (int a = 0; a < 3; ++a) st.cubePos[t][k][a] = voices[size_t(t * numVoices + vi)].ops[k].tpos[a];
     }
     for (int k = 0; k < numOps; ++k) {
         const Op& o = P.ops[size_t(k)];

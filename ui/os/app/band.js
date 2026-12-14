@@ -22,7 +22,7 @@ const recCache = new Map();
 function bandOf(rec) {
   if (!rec) return [];
   const band = bandApi();
-  try { const c = band.castOf && !band.stub ? band.castOf(rec.name) : null; if (c && c.sounds) return c.sounds.filter(Boolean).map(s => /** @type {string} */ (String(s).split(':').pop())); } catch (e) { /* the record's own */ }
+  try { const c = band.castOf && !band.stub ? band.castOf(rec.name) : null; if (c && c.sounds) return c.sounds.map(s => /** @type {string} */ (String(s).split(':').pop())); } catch (e) { /* the record's own */ }
   if (Array.isArray(rec.sounds)) return rec.sounds.map(s => /** @type {string} */ (String(s).split(':').pop()));
   if (rec.band && typeof rec.band === 'object') return Object.values(rec.band).map(String);
   return [];
@@ -33,9 +33,12 @@ function aboutOf(rec) {
   if (!rec) return '';
   const band = bandApi(); let scale = '';
   try { scale = band.scaleOfGenre && !band.stub ? band.scaleOfGenre(rec.name) || '' : ''; } catch (e) { scale = ''; }
-  return (rec.bpm || '?') + ' BPM · ' + (M.NOTE_NAMES[rec.key || 0] || '') + ' ' + (scale || rec.mode || '') + (rec.swing ? ' · SWUNG' : '');
+  return (rec.bpm || '?') + ' BPM · ' + (M.NOTE_NAMES[rec.key || 0] || '') + ' ' + (scale || rec.scale || rec.mode || '') + (rec.swing ? ' · SWUNG' : '');
 }
-function select(/** @type {string} */ name) { U.band.genre = name; U.band.reveal = name; }
+function select(/** @type {string} */ name) {
+  if (name !== U.band.genre) { delete U.band.dice; delete U.band.hold; }
+  U.band.genre = name; U.band.reveal = name;
+}
 const amount = () => AMOUNTS.includes(U.band.amount) ? U.band.amount : 50;
 // NEW SONG's members (drums, bass, keys, lead: on or off), length (LOOP: the peak alone; SHORT: 32 bars at most; FULL)
 // and lyric (empty: the style's words), as B.build's options (section 28.8)
@@ -60,7 +63,7 @@ const era = (/** @type {number | null} */ y) => y == null ? 'NO YEAR' : y < 0 ? 
 /** @param {GenreRow[]} list */
 function shownOf(list) {
   const q = String(U.band.q || '').toUpperCase().trim();
-  return q ? list.filter(g => [g.name, g.place, g.family, g.mode].some(v => v != null && String(v).toUpperCase().includes(q))) : list;
+  return q ? list.filter(g => [g.name, g.place, g.family, g.mode, g.subj, g.scale, g.melody, g.tag, g.practice, g.tuning?.name, g.meter && bandApi().pulse?.(g.meter).name, ...(g.tags || []), ...(g.sounds || [])].some(v => v != null && String(v).toUpperCase().includes(q))) : list;
 }
 // ======================================================================= what a change did, in plain words
 const names = (/** @type {string[]} */ a) => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
@@ -126,6 +129,16 @@ function mixIn(/** @type {string} */ name) {
 function undo() {
   const st = lastStep(); if (!st) return;
   A.undo();
+  const restored = M.song.band;
+  if (NEW_RX.test(st) && restored?.genre === U.band.genre && restored?.seed >= 1 && restored.seed <= 9999) {
+    U.band.seed = restored.seed;
+    U.band.dice = !!restored.score;
+    delete U.band.hold;
+    if (restored.score?.seeds) {
+      const part = restored.score.seeds.findIndex((/** @type {number} */ n) => n !== restored.seed);
+      if (part === 0 || part === 1) U.band.hold = { part, seed: restored.score.seeds[part] };
+    }
+  }
   if (M.flush) M.flush();
   tell('Undone: ' + st + '.');
 }

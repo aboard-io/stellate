@@ -1,9 +1,10 @@
-# PROTO-PUNK, of the BLUES family: 108 BPM, straight, 4/4, in G ION.
+# PROTO-PUNK, PUNK · 108 BPM, straight, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js proto_punk
 use "genres"
 use "grooves"
 
 genre("PROTO-PUNK", "BLUES")
+tradition("PUNK")
 tempo(108, 0)
 meter("4/4")
 key("G", "ION", "PMAJ")

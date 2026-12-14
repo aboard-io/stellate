@@ -1,9 +1,10 @@
-# TSABA-TSABA, of the SWING family: 138 BPM, straight, 4/4, in F ION.
+# TSABA-TSABA, SOUTH AFRICAN · 138 BPM, straight, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js tsaba_tsaba
 use "genres"
 use "grooves"
 
 genre("TSABA-TSABA", "SWING")
+tradition("SOUTH AFRICAN")
 tempo(138, 0)
 meter("4/4")
 key("F", "ION", "ION")
@@ -18,8 +19,8 @@ themes(themes_swing())
 
 drummer("DRUM:DRUM KIT", "STD", -7, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 15, 0)
-chair3("FM6:SAX", "SAX", "HORN", "STAB", 4, 0)
-lead("FM6:SAX", "SAX", "HORN", "VARY", "NONE", 7, 0)
+chair3("PATCH:TINE EP", "TINE EP", "KEYS", "STAB", 4, 0)
+lead("PATCH:TENOR SAX PLAYED", "TENOR SAX", "HORN", "VARY", "NONE", 7, 0)
 colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)

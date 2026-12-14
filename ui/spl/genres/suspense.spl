@@ -1,9 +1,10 @@
-# SUSPENSE, of the CITY POP family: 120 BPM, straight, 4/4, in E PHR.
+# SUSPENSE, FILM SCORE · 120 BPM, straight, 4/4, in E PHR.
 # Run from an empty machine: node tools/genres.js suspense
 use "genres"
 use "grooves"
 
 genre("SUSPENSE", "CITY POP")
+tradition("FILM SCORE")
 tempo(120, 0)
 meter("4/4")
 key("E", "PHR", "PHR")
@@ -18,7 +19,7 @@ themes(themes_city_pop())
 
 drummer("DRUM:DRUM KIT", "80", 2, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)
-chair3("ANALOG:VIOLIN", "VIOLIN", "HORN", "STAB", -10, 0)
+chair3("PATCH:STRING SECTION", "STRING SECTION", "HORN", "STAB", -10, 0)
 lead("ANALOG:VIOLIN", "VIOLIN", "HORN", "VARY", "NONE", -11, 1)
 colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)

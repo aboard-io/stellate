@@ -2,7 +2,7 @@
 // (os/hires/pages/v-help.js draws it). The manual is data: ui/manual/<chapter>.json, one a page of the machine and
 // THE MACHINE for what is everywhere (each its lead, its paragraphs, its areas with the commands that live there, its
 // how-tos), ui/manual/icons.json (every icon, what it is a picture of: tools/make_icons.mjs writes it) and
-// ui/spl/tutorials/*.spl (first songs, step by step: a step is done when its command runs). Every command a person
+// ui/tutorials/*.json (first songs, step by step: a step is done when its command runs). Every command a person
 // can run is in one chapter's area (tests/ui/help.js), so the manual cannot fall behind the machine. F1 (or ?) over a
 // control opens the manual at that control's command.
 (function () {
@@ -12,11 +12,12 @@ const C = window.S88C, L = window.S88L;
 const A = window.S88App;
 const U = window.S88State.U;
 /** the chapters in order: THE MACHINE, then the pages as their tabs run */
-const CHAPTERS = ['machine', 'arrange', 'chords', 'notes', 'sound', 'table', 'driver', 'chip', 'mod', 'sample', 'audio', 'memory', 'mix', 'doomed', 'library', 'vid', 'paint', 'band', 'files', 'design', 'genre', 'studios'];
+const CHAPTERS = ['machine', 'arrange', 'chords', 'notes', 'sound', 'table', 'cubes', 'driver', 'chip', 'mod', 'sample', 'audio', 'memory', 'mix', 'doomed', 'library', 'vid', 'paint', 'band', 'files', 'design', 'genre', 'studios'];
 // a chapter about a part of a page (the others are a page's each): its page, the command that shows the part, its icon
 /** @type {Record<string, { page: string, cmd?: string, args?: CommandArgs, icon: string, at: () => boolean }>} */
 const PARTS = { genre: { page: 'design', cmd: 'design.tool', args: { value: 0 }, icon: 'pBand', at: () => U.design.tool === 0 },
   studios: { page: 'design', cmd: 'design.tool', args: { value: 2 }, icon: 'folder', at: () => false },
+  cubes: { page: 'table', icon: 'cube16', at: () => false }, // (THE CUBES: the ideas every page's cube shares, CUBE's)
   doomed: { page: 'mix', icon: 'star', at: () => false }, // (the karaoke inserts of 37.1: MIX's, with no part of the page to show)
   paint: { page: 'vid', cmd: 'vid.view', args: { value: 8 }, icon: 'pVid', at: () => !!U.vid && U.vid.view === 8 } }; // (PAINT: VID's view 8, 43.18)
 // the chapters after the pages': the glossaries (THE ICONS, THE BLOCKS) and the tutorials

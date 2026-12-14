@@ -17,7 +17,7 @@ const SineTable sineTable;
 }
 
 namespace {
-float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, double lfoT, double dt, double bpm, uint32_t r, Memo& memo) {
+float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, double lfoT, double dt, double bpm, uint32_t r, Memo& memo, float posAdd) {
     const double hz = L.sync ? bpm / 60 / LFO_DIV_BEATS[L.sync] : 0.02 * memo.pow2(clampd(L.rate + rateAdd, 0, 127) / 127 * 12);
     const double prev = ph[k];
     double p = ph[k] + hz * dt;
@@ -46,6 +46,18 @@ float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, doub
         } else y = table(16)[std::min(255, int(p * 256))];
         break;
     case 12: { const float g = L.glide / 100; y = g > 0 && p < g ? hold[k + 2] + (hold[k] - hold[k + 2]) * float(p / g) : hold[k]; break; } // GLIDE S&H
+    case LFO_CUBE: // a wave set's frames as the shape, read where it stands (docs/CUBE.md): as stored, no band-limiting at this rate
+        if (L.tab != nullptr && L.tab->raw != nullptr && L.tab->frames > 0) {
+            const WaveSet& ws = *L.tab;
+            const float pt[3] = { clampf((L.pos + posAdd) / 127, 0, 1) * float(std::max(1, ws.dims[0]) - 1), clampf(L.posY / 127, 0, 1) * float(std::max(1, ws.dims[1]) - 1), 0 };
+            Corners c;
+            cornersOf(ws, pt, c);
+            const double x = p * 256;
+            const int i = int(x) & 255;
+            const float f = float(x - std::floor(x)), *R = ws.raw->data();
+            for (int q = 0; q < c.n; ++q) { const float* fr = R + size_t(c.frame[q]) * 256; y += (fr[i] + (fr[(i + 1) & 255] - fr[i]) * f) * c.w[q]; }
+        }
+        break;
     default: break;
     }
     if (L.uni) y = (y + 1) / 2;
@@ -198,6 +210,7 @@ const Patch& Engine::primeVoice(Voice& v, const Patch& base, int t) {
     float src[numModSrcs] = {};
     src[4] = glfo; src[5] = v.vel; src[6] = float(v.note - 60) / 24; src[7] = std::max(rt.modWheel, modWheelUi); src[10] = lane < 0 ? 0.f : float(lane - 64) / 64;
     src[MS_PRESSURE] = std::max(rt.pressure, rt.polyPressure[v.note & 127]); // (RELEASE VEL: 0, its key is down)
+    for (int q = 0; q < base.npaths; ++q) for (int a = 0; a < 3; ++a) src[MS_PATH1X + 3 * q + a] = base.paths[size_t(q)].n > 0 ? base.paths[size_t(q)].pl[0].p[a] / 127 : 0.f; // (a path at its first place)
     for (const Route& r : base.mod) if (r.slot >= 0 && r.src && r.amt != 0) gx[r.slot] += r.via ? src[r.src] * r.amt / 100 * src[r.via] : src[r.src] * r.amt / 100;
     for (int j = 0; j < tr.nGenV; ++j) {
         const DestDef& d = dests()[size_t(tr.genV[j])];
@@ -275,6 +288,8 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.released = false;
     v.note = note;
     v.vel = float(vel) / 127.f;
+    if (!drum && !layer && P0.sympathy > 0)
+        rt.board.strike(note, v.vel, P0.hammerNoise);
     v.relVel = 0;
     v.age = ++ageCount;
     rt.newestAge = v.age;
@@ -307,10 +322,12 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.menv = 0;
     v.mst = 1;
     v.mmg = MsegRt();
+    for (int q = 0; q < numPaths; ++q) pathStart(v.path[q], P.paths[size_t(q)]); // (docs/CUBE.md part two: each path from its first place)
     v.rnd = srand(t);
     v.lfoT = 0;
     v.fresh = true;
     v.lfoAdd[0] = v.lfoAdd[1] = v.lfoAdd[2] = v.lfoAdd[3] = 0;
+    v.lfoPosAdd[0] = v.lfoPosAdd[1] = v.lfoPosAdd[2] = v.lfoPosAdd[3] = 0;
     v.dacPh = 1;
     v.dacL = v.dacR = 0;
     v.dacX[0] = v.dacX[1] = v.dacY[0] = v.dacY[1] = 0;
@@ -346,6 +363,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         s.vary = 1;
         s.gain = 1;
         s.nlp = 0;
+        if (o.type == OP_TABLE && o.gen == GEN_NOISE) { oscStart(s, o, v.age * 4 + uint64_t(i)); } // (a meta cube's noise: seeded from the note)
         if (o.type == OP_OSC) { if (o.wave >= W_LIB0) oscStart(s, o, v.age * 4 + uint64_t(i)); else for (uint8_t& f : s.sflip) f = 0; } // (section 31: seeded from the note, no dice; SUB from the note's start)
         switch (o.type) {
         case OP_SAMPLE: {
@@ -550,6 +568,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
         else if (s.mg.tail && !s.fast && !s.mg.done) { const float o = s.mg.out; s.mg = MsegRt(); s.mg.from = s.mg.raw = s.mg.out = o; } // (from where it fell to)
     }
     if (v.mst == 3) v.mst = 2;
+    for (PathRt& r : v.path) if (r.rel) { r.rel = false; } // (a path let go and held again: on as if held)
     if (v.mmg.rel) { const float o = v.mmg.out; v.mmg = MsegRt(); v.mmg.from = v.mmg.raw = v.mmg.out = o; }
     v.graceAt = 0;
     if (v.spOn) { // the next word, sung straight on from this one (legato: one breath, the tract gliding)
@@ -693,14 +712,22 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     ol[0] = ol[1] = ol[2] = ol[3] = 1;
     float amp = 0;
     for (int k = 0; k < 4; ++k) if (A.out[k]) amp = std::max(amp, v.ops[k].env);
-    float lv0 = lfoValue(P.lfo[0], v.lfoAdd[0], v.lfoPh, v.lfoHold, 0, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[0]);
-    float lv1 = lfoValue(P.lfo[1], v.lfoAdd[1], v.lfoPh, v.lfoHold, 1, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[1]);
-    float lv2 = P.lfoUsed[2] ? lfoValue(P.lfo[2], v.lfoAdd[2], v.lfoPh + 2, v.lfoHold + 4, 0, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[2]) : 0.f;
-    float lv3 = P.lfoUsed[3] ? lfoValue(P.lfo[3], v.lfoAdd[3], v.lfoPh + 2, v.lfoHold + 4, 1, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[3]) : 0.f;
+    float lv0 = lfoValue(P.lfo[0], v.lfoAdd[0], v.lfoPh, v.lfoHold, 0, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[0], v.lfoPosAdd[0]);
+    float lv1 = lfoValue(P.lfo[1], v.lfoAdd[1], v.lfoPh, v.lfoHold, 1, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[1], v.lfoPosAdd[1]);
+    float lv2 = P.lfoUsed[2] ? lfoValue(P.lfo[2], v.lfoAdd[2], v.lfoPh + 2, v.lfoHold + 4, 0, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[2], v.lfoPosAdd[2]) : 0.f;
+    float lv3 = P.lfoUsed[3] ? lfoValue(P.lfo[3], v.lfoAdd[3], v.lfoPh + 2, v.lfoHold + 4, 1, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[3], v.lfoPosAdd[3]) : 0.f;
     lv0 *= v.lfoAmt[0]; lv1 *= v.lfoAmt[1]; lv2 *= v.lfoAmt[2]; lv3 *= v.lfoAmt[3]; // (LFO n AMOUNT, from the last block; its depth, section 31)
-    const float src[numModSrcs] = { 0, v.menv, lv0, lv1, glfo, v.vel, float(v.note - 60) / 24, std::max(rt.modWheel, modWheelUi), v.rnd, amp,
-                                    lane < 0 ? 0.f : float(lane - 64) / 64, singer, lv2, lv3, v.relVel, std::max(rt.pressure, rt.polyPressure[v.note & 127]) };
-    float lfoRate[4] = { 0, 0, 0, 0 };
+    float src[numModSrcs] = { 0, v.menv, lv0, lv1, glfo, v.vel, float(v.note - 60) / 24, std::max(rt.modWheel, modWheelUi), v.rnd, amp,
+                              lane < 0 ? 0.f : float(lane - 64) / 64, singer, lv2, lv3, v.relVel, std::max(rt.pressure, rt.polyPressure[v.note & 127]) };
+    // (docs/CUBE.md part two) the paths: on through their places (the voice card's envelope times, as the envelopes'), each
+    // a source of three, PATH n X Y Z, 0..1
+    for (int q = 0; q < P.npaths; ++q) {
+        const Path& pa = P.paths[size_t(q)];
+        if (pa.n <= 0) continue;
+        pathStep(v.path[q], pa, v.mst == 3, n * 1000.0 / esr, bpm);
+        for (int a = 0; a < 3; ++a) src[MS_PATH1X + 3 * q + a] = v.path[q].at[a] / 127;
+    }
+    float lfoRate[4] = { 0, 0, 0, 0 }, lfoPos[4] = { 0, 0, 0, 0 };
     float gx[Track::maxGen];
     if (v.gen) for (int j = 0; j < tr.nGenV; ++j) gx[j] = 0;
     // the track's destinations are moved by its most recent voice (a global source reads the same from any)
@@ -730,6 +757,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         case 22: tposZ += x * 127; break;
         case MD_LFO3RATE: lfoRate[2] += x * 64; break;
         case MD_LFO4RATE: lfoRate[3] += x * 64; break;
+        case MD_LFO1SHAPE: case MD_LFO1SHAPE + 1: case MD_LFO1SHAPE + 2: case MD_LFO4SHAPE: lfoPos[code - MD_LFO1SHAPE] += x * 127; break;
         default: break;
         }
     };
@@ -745,7 +773,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         moveByCode(r.code, x);
     }
     for (int j = 0; j < tr.nCodeLane; ++j) { const float ln = rt.glane[size_t(tr.codeLane[j])]; if (ln >= 0) moveByCode(dests()[size_t(tr.codeLane[j])].code, (ln - 64) / 64); }
-    for (int k = 0; k < 4; ++k) v.lfoAdd[k] = lfoRate[k];
+    for (int k = 0; k < 4; ++k) { v.lfoAdd[k] = lfoRate[k]; v.lfoPosAdd[k] = lfoPos[k]; }
     if (v.gen) { // the general voice destinations: from the song's patch, a lane's value, the routes; glided through two 2 ms lags
         const Patch& base = basePatchOf(v);
         const float g = float(1 - s88m::exp(-double(n) / (0.002 * sr)));
@@ -995,7 +1023,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         const int nu = s.live && o.liveProg >= 0 ? 1 : unisonOf(o); // (CHORUS doubles a single voice; a kind's model may take none: 57.2)
         nus[k] = nu;
         wp[k] = clampf(o.bend + bend, 0, 127);
-        pwv[k] = clampf(o.pw + pw, 2, 98) / 100;
+        pwv[k] = clampf(o.pw + pw + (o.lowY ? (tposY + tLane[1]) * 0.75f : 0.f), 2, 98) / 100; // (a cube's shape standing still: its Y is the width)
         // the wave it plays, and the chip tricks: its own, or the driver's WAVE and PULSE tables on the operators they drive
         int wv = o.wave;
         b.syncSrc[k] = o.sync - 1;
@@ -1056,7 +1084,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             }
             break;
         case OP_PD: { // the DCW, eased off high up as the phase-distortion synths' key follow did, so it does not fold over
-            float a = clampf((o.pos + tpos) / 127, 0, 1);
+            float a = clampf((o.pos + tpos + (o.lowY ? tposY + tLane[1] : 0.f)) / 127, 0, 1);
             if (opHz[k] > 1200) a *= float(1200 / opHz[k]);
             pdAmt[k] = isd::pdLimit(wv, a, opHz[k] / sr); // rev B: no edge steeper than two samples
             break;
@@ -1077,8 +1105,11 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                 envAdd[std::clamp(o.morph.axis, 0, 2)] = o.morph.depth / 100 * 127 * s.me;
             }
             // the operator's own point (X Y Z and a lane), glided through two 5 ms lags (no corner where a step starts or
-            // ends): a step (a slider's new song, a lane's next step) takes ~15 ms; still, it is exactly where it is set
-            const float own[3] = { o.pos + tLane[0], o.posY + tLane[1], o.posZ + tLane[2] };
+            // ends): a step (a slider's new song, a lane's next step) takes ~15 ms; still, it is exactly where it is set.
+            // (docs/CUBE.md part two) its origin is added here, glided with it; a path that drives it is its point in place of
+            // its own (and its lanes), not glided: the path is already a line
+            const PathRt* byPath = o.drive > 0 && o.drive <= P.npaths && P.paths[size_t(o.drive - 1)].n > 0 ? &v.path[o.drive - 1] : nullptr;
+            const float own[3] = { (byPath ? 0.f : o.pos + tLane[0]) + o.origin[0], (byPath ? 0.f : o.posY + tLane[1]) + o.origin[1], (byPath ? 0.f : o.posZ + tLane[2]) + o.origin[2] };
             if (!s.tOn) for (int a = 0; a < 3; ++a) s.tmid[a] = s.tbase[a] = own[a];
             else if (own[0] != s.tbase[0] || own[1] != s.tbase[1] || own[2] != s.tbase[2]) {
                 const float g = float(1 - s88m::exp(-double(n) / (0.005 * sr)));
@@ -1088,14 +1119,44 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                     if (std::fabs(own[a] - s.tbase[a]) < 1e-3f && std::fabs(own[a] - s.tmid[a]) < 1e-3f) s.tmid[a] = s.tbase[a] = own[a];
                 }
             }
-            const float axis[3] = { s.tbase[0] + tRoute[0] + envAdd[0], s.tbase[1] + tRoute[1] + envAdd[1], s.tbase[2] + tRoute[2] + envAdd[2] };
+            // (docs/CUBE.md) a chip's cube registers: X, Y, Z set a tick, at once (no glide: a register has none), over the
+            // operator's own place and its origin
+            float axis[3];
+            for (int a = 0; a < 3; ++a) axis[a] = (cOn && cs.cube[a] >= 0 ? float(cs.cube[a]) + o.origin[a] : (byPath ? byPath->at[a] : 0.f) + s.tbase[a]) + tRoute[a] + envAdd[a];
+            // the read rule: STEP (its own, or the chip's STEPPED) stands on a frame. Wrapped axes (b.wrap) go round
+            const bool stepped = o.rule == RULE_STEP || (cOn && P.chip.step && !morphing);
             float pt[3];
             for (int a = 0; a < 3; ++a) {
-                const float span = float(std::max(1, ws->dims[a]) - 1);
-                pt[a] = clampf((morphing ? s.mp[a] : 0.f) + axis[a] / 127 * span, 0, span);
-                s.tpos[a] = span > 0 ? pt[a] / span * 127 : 0.f; // (the status: 0..127, as pos)
+                const int nd = std::max(1, ws->dims[a]);
+                const float span = float(nd - 1);
+                const bool wr = ((o.wrap >> a) & 1) && nd > 1;
+                if (wr) { // a circle: the morph's lattice place and the point added, taken round
+                    const float u = (morphing ? s.mp[a] : 0.f) + latticeOf(axis[a], nd, true);
+                    pt[a] = u - float(nd) * std::floor(u / float(nd));
+                    s.tpos[a] = pt[a] / float(nd) * 128;
+                } else {
+                    pt[a] = clampf((morphing ? s.mp[a] : 0.f) + axis[a] / 127 * span, 0, span);
+                    s.tpos[a] = span > 0 ? pt[a] / span * 127 : 0.f; // (the status: 0..127, as pos)
+                }
             }
-            cornersOf(*ws, pt, tc[k]);
+            if (stepped) { // a stepped read: on a frame. A generated set's Y is a setting (a width), not frames
+                pt[0] = std::round(pt[0]);
+                if (ws->gen == GEN_NONE || ws->gen == GEN_NOISE) { pt[1] = std::round(pt[1]); pt[2] = std::round(pt[2]); }
+            }
+            b.gen[k] = ws->gen;
+            b.wrap[k] = o.wrap;
+            if (ws->gen != GEN_NONE) { // a generated set: X between its shapes (on one, when near); Y is a setting of them, not a frame
+                const float y = (o.wrap & 2) && ws->gen != GEN_NOISE ? axis[1] - 128 * std::floor(axis[1] / 128) // (a setting wrapped: round 0..127)
+                    : ws->dims[1] > 1 ? pt[1] / float(ws->dims[1] - 1) * 127 : 64.f;
+                if (ws->gen == GEN_NOISE) { b.gpd[k][0] = (o.wrap & 2) ? pt[1] : clampf(pt[1], 0, 3); b.gpd[k][1] = (o.wrap & 4) ? pt[2] : clampf(pt[2], 0, 3); } // (a meta cube: where on the colours, where on the waves)
+                b.gw[k] = ws->gen == GEN_NOISE ? 0.5f
+                    : clampf(genWidth(y) * 100 + pw, 2, 98) / 100; // (and PULSE WIDTH's routes, as an OSC's)
+                b.sub[k] = clampf(o.sub, 0, 100) / 100;
+                if (ws->gen == GEN_PD) for (int x = 0; x < int(PD_COUNT); ++x) { float a = clampf(y / 127, 0, 1); if (opHz[k] > 1200) a *= float(1200 / opHz[k]); b.gpd[k][x] = isd::pdLimit(x, a, opHz[k] / sr); }
+                if (std::fabs(pt[0] - std::round(pt[0])) <= genSnap) pt[0] = std::round(pt[0]);
+                pt[1] = pt[2] = 0;
+            }
+            cornersOf(*ws, pt, tc[k], o.wrap);
             s.liveShape = clampf(axis[0] / 127, 0, 1); // (52, LIVE: SHAPE, KNOB 1, from the table's X as the print's frames run)
             mip[k] = ws->levelFor(maxInc);
             VoiceBlock::TableMix& tm = b.tmx[k];
@@ -1103,7 +1164,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             if (!s.tOn || (pt[0] == s.tpt[0] && pt[1] == s.tpt[1] && pt[2] == s.tpt[2] && mip[k] == s.tmip)) tm.still = true;
             else { // from the last block's point (and level) to this one's, a weight per frame per sample
                 Corners c0;
-                cornersOf(*ws, s.tpt, c0);
+                cornersOf(*ws, s.tpt, c0, o.wrap);
                 tm.still = false;
                 tm.n = 0;
                 float w0[16], w1[16];

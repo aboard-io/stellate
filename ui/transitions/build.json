@@ -1,0 +1,11 @@
+{
+  "name": "BUILD",
+  "icon": "rx:BUILD",
+  "about": "Listen for the roll tightening as the bass disappears.",
+  "slot": 9,
+  "colour": "t1",
+  "pad": "rx:BUILD",
+  "steps": [
+    {"op": "BUILD", "parts": 1}
+  ]
+}

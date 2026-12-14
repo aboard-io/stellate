@@ -17,10 +17,10 @@ const RATE = 44100;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 // the editor's tools, in the engine's names (Audio.h AUDIO_EDIT_NAMES); sel: needs a selection
 /** @type {AudioTool[]} */
-const TOOLS = [{ op: 'CUT', icon: 'del', sel: true, tip: 'Cut the selection out, onto the clipboard' }, { op: 'COPY', icon: 'dup', sel: true, tip: 'Copy the selection onto the clipboard' },
-  { op: 'PASTE', icon: 'import', tip: 'Paste the clipboard at the selection (over it, if any)' }, { op: 'SILENCE', icon: 'mute', sel: true, tip: 'Silence the selection' },
+const TOOLS = [{ op: 'CUT', icon: 'del', sel: true, tip: 'Cut the selection out, onto the clipboard' }, { op: 'COPY', icon: 'dup', tip: 'Copy the selection (or the take) onto the clipboard' },
+  { op: 'PASTE', icon: 'import', tip: 'Paste the clipboard at the selection (over it, if any)' }, { op: 'SILENCE', icon: 'mute', tip: 'Silence the selection (or the take)' },
   { op: 'REVERSE', icon: 'flip', tip: 'Reverse the selection (or the take)' }, { op: 'NORMALISE', icon: 'stairs', tip: 'Raise the selection (or the take) to full scale' },
-  { op: 'FADE IN', icon: 'smooth', sel: true, tip: 'Fade the selection in' }, { op: 'FADE OUT', icon: 'slide', sel: true, tip: 'Fade the selection out' },
+  { op: 'FADE IN', icon: 'smooth', tip: 'Fade the selection (or the take) in' }, { op: 'FADE OUT', icon: 'slide', tip: 'Fade the selection (or the take) out' },
   { op: 'GAIN', icon: 'speaker', tip: 'Change the level of the selection (or the take) by GAIN' }, { op: 'CROP', icon: 'ruler', sel: true, tip: 'Keep the selection, nothing else' }];
 A.AUDIO_TOOLS = TOOLS;
 const FX_SRC = ['INSERT 1', 'INSERT 2', 'INSERT 3', 'EQ'];

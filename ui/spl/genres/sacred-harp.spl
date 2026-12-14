@@ -1,9 +1,10 @@
-# SACRED HARP, of the BARBERSHOP family: 96 BPM, straight, 4/4, in A# AEO.
+# SACRED HARP, SACRED VOCAL · 96 BPM, straight, 4/4, in A# AEO.
 # Run from an empty machine: node tools/genres.js sacred-harp
 use "genres"
 use "grooves"
 
 genre("SACRED HARP", "BARBERSHOP")
+tradition("SACRED VOCAL")
 tempo(96, 0)
 meter("4/4")
 key("A#", "AEO", "AEO")
@@ -17,7 +18,7 @@ drums({})
 themes(themes_barbershop())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("VOICE:WOW BASS", "BASS", 0, -13, 0)
+bass("PATCH:BASS SINGERS", "BASS SINGERS", 0, -13, 0)
 chair3("VOICE:CHOIR AAH", "CHOIR", "SINGER", "STAB", -30, 0)
 lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "HOLD", "NONE", -22, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

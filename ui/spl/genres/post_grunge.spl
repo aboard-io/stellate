@@ -1,9 +1,10 @@
-# POST-GRUNGE, of the GRUNGE family: 108 BPM, straight, 4/4, in E ION.
+# POST-GRUNGE, GRUNGE · 108 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js post_grunge
 use "genres"
 use "grooves"
 
 genre("POST-GRUNGE", "GRUNGE")
+tradition("GRUNGE")
 tempo(108, 0)
 meter("4/4")
 key("E", "ION", "ION")

@@ -1,0 +1,15 @@
+{
+  "title": "Down",
+  "about": "The top line arrives first. Multiply before dividing to keep the intermediate shades.",
+  "family": "CLASSIC",
+  "name": "DOWN",
+  "tiles": ["DOWN"],
+  "nodes": [
+    ["y", "Y", 20, 20],
+    ["spany", "MULT", 144, 20, {"a": "y", "b": 255}],
+    ["h", "HEIGHT", 20, 110],
+    ["lasty", "SUB", 144, 110, {"a": "h", "b": 1}],
+    ["sweepy", "DIV", 268, 110, {"a": "spany", "b": "lasty"}],
+    ["out", "OUT", 392, 110, {"v": "sweepy"}]
+  ]
+}

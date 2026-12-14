@@ -1,6 +1,0 @@
-# @icon rx:SHUFFLE
-# @about Pick out a drum hit. Where does it land when the slices change places?
-# @pad 6 t3 rx:SHUFFLE
-section.transition k=here.section mode="SHUFFLE" steps=[
-  {op: "SHUFFLE", parts: 1}
-]

@@ -1,9 +1,10 @@
-# ART ROCK, of the AMBIENT family: 87 BPM, straight, 4/4, in D AEO.
+# ART ROCK, ROCK · 87 BPM, straight, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js art-rock
 use "genres"
 use "grooves"
 
 genre("ART ROCK", "AMBIENT")
+tradition("ROCK")
 tempo(87, 0)
 meter("4/4")
 key("D", "AEO", "AEO")

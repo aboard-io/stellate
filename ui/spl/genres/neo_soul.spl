@@ -1,9 +1,10 @@
-# NEO-SOUL, a family of its own: 84 BPM, swung 45, 4/4, in E DOR.
+# NEO-SOUL, R&B · 84 BPM, swung 45, 4/4, in E DOR.
 # Run from an empty machine: node tools/genres.js neo_soul
 use "genres"
 use "grooves"
 
 genre("NEO-SOUL", "")
+tradition("R&B")
 tempo(84, 45)
 meter("4/4")
 key("E", "DOR", "DOR")

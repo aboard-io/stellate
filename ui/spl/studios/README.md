@@ -4,6 +4,93 @@
 
 [Pulse](pulse.spl) is a [drum studio](https://3.stellate.app/?studio=pulse). It uses the same player with a single part. Tap a pad to audition it. Choose **Hit** to enter hits, **Accent** to emphasize a hit or **Velocity** to change its strength. Swing applies to the whole song.
 
+## Write a room
+
+A room is a studio with a lesson: [East Coast](east-coast.spl), [West Coast](west-coast.spl),
+[Acid Line](acid-line.spl) and [Fux](fux.spl). The file is data. It says `use "room"` and declares `let room = {...}`
+with the constructors in the [room library](../libraries/room.spl):
+
+- `title`, and `surface`: `"rack"` (a rack built by a `setup` script, played from its faceplates) or `"counterpoint"`.
+- `tuning`, if the music needs one: `"RAST"`, `"BAYATI"`, `"SHUR"`, `"HOMAYUN"`, `"CHAHARGAH"`, `"SLENDRO"`, `"PELOG"`,
+  `"JUST"`, `"PYTHAGOREAN"`, `"MEANTONE"`, `"19 EQUAL"` or `"24 EQUAL"`. The room opens in it.
+- `steps: true` for a sixteen-step sequencer under the rack, `knobs` for the few controls drawn big, `tempo`, `track`.
+- `lesson`, a list of `step(goal, show, ask, check, recap)`. SHOW is what the room does once while you watch:
+  `cable`, `uncable`, `turn`, `hold`, `listen`, `tune`, `setstep`, `slideon`, `accenton`. CHECK is what it waits for:
+  `patched`, `unpatched`, `turned`, `played`, `tuned`, `slides`, `accents`, `changed`, or `both` of two.
+
+To try one, open a room and press **Make your own**. The room's script opens in the editor as *My ...*. Change it
+and press **Run**: it opens as your studio and stays on STUDIOS, tagged MINE. A mistake names its line.
+
+Write a check as a result you can hear, not a single control. A player who gets there their own way, before the
+lesson asks, is told *You found this yourself*, and the step counts. The recap offers **Hear before** and
+**Hear after**. It shows the touches and seconds only when the player asks for them (**How it went**).
+
+### Rooms from other musics
+
+The machine has the tunings above, and samples such as darbuka, koto, sitar, shakuhachi and kalimba. A room in one of
+those traditions should be written with someone who plays in it: their goals, their way of teaching, their words for
+what you hear. Write it as a room like the others. The text is collected for translation like all script text
+(`npm run spl:index`).
+
+### A room written from data
+
+[Genres](genres.spl) is one room for every genre in the catalogue, and it has you write a song in the genre. The
+machine makes the band's song for the genre you picked, then empties it to a song to write: a scene group for each
+kind of section (its chords still change underneath, so a bar of bass follows them), the band's own parts kept aside.
+It hands the room two things: `genre`, the genre's record, and `form`, the song's sections
+(`{name: "VERSE", lead: true, parts: [0, 1, 2, 3]}`). [genre-room](../libraries/genre-room.spl) writes the lesson
+from them: hear the band, then the most important section first (the chorus, the drop, the head: where the melody
+lives), a part at a time on NOTES, then the next section, until every section is yours. What it asks comes from the
+genre: the kick read from the drummer's lanes ("put the kick on every beat"), the bass's degrees, chords stacked or a
+line, a melody with room to breathe. `writestep(section, part, ...)` shows the band's part once and puts yours back;
+`fits(section, part)` checks yours against the genre's rules as you write, each rule shown beside NOTES. Change a
+sentence in genre-room and five hundred lessons change.
+
+### A room that listens
+
+[Ear Training](ear.spl) is the `ear` surface: a question played, two or three big buttons, nothing else on screen.
+`earstep(goal, ask, choices, need, recap)` makes a step; a choice is `together(label, tones)` (a chord),
+`oneafter(label, lines)` (a line, any of several) or `drumhit(label, pad)`, its tones in semitones from a root the room
+picks each time. SHOW ME plays each choice once, named; then each pick counts, a wrong one names and plays what it
+was, and `heard(need)` right finishes the step. Rooms may `use` the standard library (theory, rhythm, notes, lists), so
+the chords come from `chord_tones("7")`, the scales from `scale("MINOR")`.
+
+### Mix, Chords and Form
+
+Three more surfaces, each one thing at a time, kept in their own files (logic `os/app/room-surfaces.js`, drawing
+`os/hires/pages/v-room-surfaces.js`; a surface registers itself in `A.roomKinds` and `V.roomViews`).
+
+- [Mix](mix.spl) (`mix`): a band's song playing, every fader down. `mixstep(goal, track, control, to, ask, check,
+  recap)` names one control, "level", "pan" or "send" (to the reverb), drawn big; `between`, `under`, `panned` and
+  `spaced` check it.
+- [Chords](chords.spl) (`chords`): four places and seven numerals in the song's key. `chordstep(goal, ask, want, ends,
+  recap)`: WANT the numerals asked ("" any chord), ENDS the numerals the fourth may be.
+- [Form](form.spl) (`form`): the band's sections as blocks; your song an order of them, kept from step to step.
+  `formstep(goal, ask, example, rules, recap)`, the rules `starts`, `opens`, `twice`, `before`, `ends`, `blocks`; the
+  first one missing is named under the blocks. PLAY THE SONG plays the band's song in your order.
+
+### The DJ decks
+
+[DJ](dj.spl) (`dj`) is a lesson on two decks and a mixer (logic `os/app/dj.js`, drawing `os/hires/pages/v-dj.js`).
+The same decks are a page of their own, the **DJ DECKS** tile on Studios, where any two songs load.
+
+A deck holds one of the machine's songs: a genre's band, or the song you are writing. An engine of its own renders
+it to sound off line (as Render Karaoke does), and the browser plays it, so the two decks keep their own tempos beside
+the machine's transport. A deck goes round, so a record never runs out while you practise. Each has PLAY, CUE, SYNC,
+a nudge each way, a PITCH of ±8% (tempo and key move together, as on a turntable), HI, MID and LOW that go all the
+way to gone, and a fader; the crossfader runs between them. Along the top both decks scroll past on one time scale:
+when tempo and beat match, their beat lines stand one over the other.
+
+`room.records` names the two genres. A step is `djstep(goal, controls, set, show, ask, checks, recap)`.
+
+- CONTROLS are the only ones drawn: `"play0"`, `"play1"`, `"nudge1"`, `"pitch1"`, `"low0"`, `"low1"`, `"xf"`
+  (0 is deck A, the record playing; 1 is deck B, the one coming in).
+- SET is how the decks stand when the step starts: `spin(k)`, `cued(k)`, `pitched(k, pct)`, `tempomatched(k)`,
+  `offbeat(k, beats)`, `lowcut(k, db)`, `crossfader(x)`.
+- SHOW is what the room does once: `"play"`, `"drop"`, `"nudge"`, `"tempo"`, `"match"`, `"bass"`, `"cross"`, `"mix"`.
+- CHECKS must all hold: `spinning(k)`, `ontheone(tol)`, `locked(tol)`, `sametempo(tol)`, `lowat(k, lo, hi)`,
+  `crossed(beats)`. The first one that does not hold is said under the beats ("B IS BEHIND: NUDGE IT AHEAD").
+
 ## Wire a studio tool
 
 Open [Tape Loop](tool-tape-loop.spl) in Script. Find the three `Cx` nodes. Their values put the first three playback heads a quarter, a half and three quarters of the way around the tape. Try moving the first head to `0.125`. **Run** creates a separate patch in Music Effect Design. The original tool stays in the studio.

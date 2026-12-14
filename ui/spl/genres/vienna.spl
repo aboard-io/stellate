@@ -1,9 +1,10 @@
-# VIENNA, of the DUB family: 82 BPM, swung 62, 4/4, in G AEO.
+# VIENNA, SYNTHPOP · 82 BPM, swung 62, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js vienna
 use "genres"
 use "grooves"
 
 genre("VIENNA", "DUB")
+tradition("SYNTHPOP")
 tempo(82, 62)
 meter("4/4")
 key("G", "AEO", "AEO")

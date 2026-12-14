@@ -40,7 +40,7 @@ interface CommandSpec {
     also?(ctx: CommandCtx, args: CommandArgs, v: any): Op[] | null | undefined;
     /** ops that go first (a place the value goes made where it is missing) */
     prep?(ctx: CommandCtx, args: CommandArgs): Op[] | null | undefined;
-    show?(v: any): any; unshow?(v: any): any; choices?(ctx: CommandCtx, args: CommandArgs): any[];
+    show?(v: any): any; unshow?(v: any): any; choices?(ctx: CommandCtx, args: CommandArgs): any[] | undefined; fmtOf?(ctx: CommandCtx, args: CommandArgs): ((v: any) => string) | null | undefined;
   };
   confirm?: { title: Lazy<string>; text: Lazy<string>; ok?: string };
   prompt?: { title: Lazy<string>; text: Lazy<string>; value: Lazy<string>; max?: number; upper?: boolean };

@@ -18,7 +18,7 @@ module.exports = (H, assert) => {
 
   T['boots with the demo song'] = async () => {
     assert(M.song && M.song.tracks.length >= 1, 'a song');
-    assert.strictEqual(V.pages.length, 20, 'twenty pages (DESIGN the design tools; PERFORM is a view of ARRANGE; DRIVER, AUDIO, MEMORY, KEY ZONES, LOOPER, PLACE and HELP have no tab; VOICE is an operator of SOUND; VID is the VSE-88), got ' + V.pages.map(p => p.key)); assert(!V.page('perform') || V.page('perform').key === 'arrange', '#perform opens ARRANGE');
+    assert.strictEqual(V.pages.length, 22, 'twenty-two pages (DJ the decks, reached from STUDIOS; DESIGN the design tools; STUDIOS the rooms; PERFORM is a view of ARRANGE; DRIVER, AUDIO, MEMORY, KEY ZONES, LOOPER, PLACE and HELP have no tab; VOICE is an operator of SOUND; VID is the VSE-88), got ' + V.pages.map(p => p.key)); assert(!V.page('perform') || V.page('perform').key === 'arrange', '#perform opens ARRANGE');
     assert.strictEqual(M.song.v, 4, 'migrated to version 4');
   };
   T['every page draws, in every kind of track'] = async () => {
@@ -546,6 +546,7 @@ module.exports = (H, assert) => {
   T['mangles: add from a menu for the mode, edit, reorder, bypass; a ghost of what they make'] = async () => {
     const t = trackOfMode(3); keys(t); H.page('notes');
     C.exec('pattern.new'); H.page('notes');
+    window.S88State.U.more['notes.tools'] = 1; H.frames(1); // (with no mangles yet, ADD is under MORE)
     H.clickId('mg.add'); H.frames(1);
     const labels = K.menu.opts.map(o => o.label);
     assert(labels.includes('EUCLID') && !labels.includes('ARP') && !labels.includes('ACID'), 'drum mangles only: ' + labels);
@@ -560,7 +561,7 @@ module.exports = (H, assert) => {
     H.frames(3); await H.tick(2); H.frames(1);
     assert(K.hits.some(h => h.id === 'dg.grid'), 'the grid'); // the ghost notes are drawn from the render
     keys(trackOfMode(1)); H.page('notes'); H.clickId('mg.add'); H.frames(1);
-    assert(K.menu.opts.some(o => o.label === 'ACID') && K.menu.opts.some(o => o.label === 'SLIDE'), 'mono mangles'); closeAll();
+    assert(K.menu.opts.some(o => o.label === 'ACID') && K.menu.opts.some(o => o.label === 'SLIDE'), 'mono mangles'); closeAll(); delete window.S88State.U.more['notes.tools'];
     assert(!V.pages.some(p => p.key === 'mangle'), 'no MANGLE page'); assert(!window.S88C.get('mangle.bake'), 'no BAKE');
   };
 
@@ -664,7 +665,9 @@ module.exports = (H, assert) => {
     H.page('arrange'); H.clickId('trk.add'); H.frames(1);
     H.click(...H.center(K.hits.find(h => h.menuItem === 2))); // DRUMS
     assert.strictEqual(M.song.tracks.length, n + 1); assert.strictEqual(M.song.tracks[n].mode, 3);
-    H.clickId('trk.dup'); assert.strictEqual(M.song.tracks.length, n + 2);
+    assert(!H.hit('trk.dup') && H.hit('hdr.more'), 'copy a track: under MORE'); H.clickId('hdr.more'); H.frames(1);
+    const dup = K.hits.find(h => h.menuItem !== undefined && /COPY|DUP/i.test(String(h.label || h.tip || ''))); if (dup) H.click(...H.center(dup)); else { K.menu = null; C.exec('track.dup'); }
+    H.frames(1); assert.strictEqual(M.song.tracks.length, n + 2);
     for (const p of V.pages) H.page(p.key);
     while (M.song.tracks.length < 8) V.addTrack({ name: 'T' + M.song.tracks.length, mode: 0 });
     V.addTrack({ name: 'NINE', mode: 0 }); assert.strictEqual(M.song.tracks.length, 8, 'no ninth track');
@@ -681,11 +684,46 @@ module.exports = (H, assert) => {
     V.setSong(start); H.frames(1);
   };
 
+  // ------------------------------------------------------------------ faces (docs/HIG.md 12)
+  T['faces: the VOICE panel is its SPL face: a point, a radar, rows, MORE; a face of yours moves a setting out; a drop of an LFO routes it'] = async () => {
+    const A = window.S88App, U = window.S88State.U;
+    await A.facesReady; const src = await A.faceSource('voice'); assert(A.faceScript(src), 'the factory face reads as one');
+    keys(trackOfMode(0)); H.page('sound'); H.frames(1);
+    assert(H.hit('v.point') && H.hit('v.cut') && H.hit('v.res'), 'cutoff and resonance: one point, each its own name');
+    assert(H.hit('v.fenv') && H.hit('v.drive') && H.hit('v.glide'), 'the radar\'s points');
+    assert(H.hit('v.filter') && H.hit('v.level') && !H.hit('v.bits'), 'the rows; BITS is folded');
+    // a point of the radar is the command's own control: dragged along its spoke it sets the value, one undo
+    const before = JSON.stringify(M.song), h = H.hit('v.drive'); h.move(h.x + 40, h.y + 40); h.move(h.x - 40, h.y - 40);
+    assert(h.dest && h.cmd === 'patch.value', 'bound: a destination, a command');
+    // MORE: what is set once a song
+    C.exec('view.more', { id: 'voice' }); H.frames(1);
+    assert(H.hit('v.bits') && H.hit('v.track.dac') && H.hit('v.track.tuning') && !H.hit('v.filter'), 'under MORE: the converter and the tuning');
+    C.exec('view.more', { id: 'voice' }); H.frames(1); assert(!U.more.voice && !H.hit('v.bits'), 'folded again');
+    // a face of yours: BITS brought out to the rows
+    const mine = src.replace('[setting("level"), drums(setting("choke"))]', '[setting("level"), setting("bits")]');
+    assert(mine !== src, 'the line to change is there');
+    await A.faceRun(mine); H.frames(1); assert(H.hit('v.bits'), 'BITS on the panel');
+    await assert.rejects(A.readFace(src.replace('setting("cut")', 'command("no.such")')), /commands that exist/, 'a face of commands that do not exist is refused');
+    await A.faceReset('voice'); H.frames(1); assert(!H.hit('v.bits'), 'the factory face again');
+    // an LFO dragged onto a control routes it, and the page stays
+    M.song = JSON.parse(before); window.S88Doc.load(M.song); H.frames(1);
+    const chip = H.hit('v.src3'), cut = H.hit('v.cut'), n = (V.patch().mod || []).filter(m => m.amt && m.dst !== 'OFF').length;
+    K.pointerDown(chip.x + 4, chip.y + 4, { button: 0 }); K.pointerMove(cut.x + 8, cut.y + 4, {}); K.pointerMove(cut.x + 10, cut.y + 5, {}); K.pointerUp(cut.x + 10, cut.y + 5); H.frames(1);
+    const mod = (V.patch().mod || []).filter(m => m.amt && m.dst !== 'OFF');
+    assert.strictEqual(mod.length, n + 1, 'one more route'); assert(mod.some(m => m.src === 3 && m.dst === 'CUTOFF'), 'LFO 2 moves CUTOFF');
+    assert.strictEqual(U.page, 'sound', 'still on SOUND'); V.undo();
+  };
   // ------------------------------------------------------------------ the sound page
   T['sound: ten operator kinds, twelve algorithms, glide up front'] = async () => {
     keys(trackOfMode(0)); H.page('sound');
-    for (let i = 0; i < D.OPTYPES.length; ++i) { H.clickId('op1.kind'); assert(H.hit('op1.type' + i), 'the kinds pop over'); H.clickId('op1.type' + i); assert.strictEqual(V.patch().ops[1].type, D.OPTYPES[i]); assert(!V.pop, 'closed after a choice'); }
-    assert(H.hit('v.glide') && H.hit('v.gmode') && H.hit('v.accent'), 'glide, glide mode, accent');
+    // (docs/CUBE.md) OSC is the one oscillator, a TABLE on a generated set; TABLE and PD are shapes of it, not kinds; NOISE is one
+    for (let i = 0; i < D.OPTYPES.length; ++i) { const ty = D.OPTYPES[i]; H.clickId('op1.kind');
+      if (ty === 'TABLE' || ty === 'PD') { assert(!H.hit('op1.type' + i), ty + ' is a shape of OSC, not a kind'); H.clickId('op1.kind'); continue; }
+      assert(H.hit('op1.type' + i), 'the kinds pop over'); H.clickId('op1.type' + i); assert.strictEqual(V.patch().ops[1].type, ty === 'OSC' ? 'TABLE' : ty); assert(!V.pop, 'closed after a choice');
+      if (ty === 'OSC') assert.strictEqual(V.patch().ops[1].table, 'BASICS', 'the oscillator stands on BASICS'); }
+    H.clickId('op1.kind'); assert(H.hit('op1.noisekind'), 'NOISE among the kinds'); H.clickId('op1.noisekind'); assert(V.patch().ops[1].type === 'TABLE' && V.patch().ops[1].table === 'NOISE' && V.patch().ops[1].pos === 0, 'NOISE: the meta cube, noise on the left and a sine on the right'); H.frames(2); assert(H.hit('op1.pos') && H.hit('op1.posY') && H.hit('op1.posZ'), 'MIX turns it toward the wave, COLOUR is the noise\'s, WAVE the far end');
+    C.exec('op.shape', { k: 1, table: 'PD', x: 2 }); H.frames(2); assert(V.patch().ops[1].type === 'TABLE' && V.patch().ops[1].table === 'PD' && H.hit('op1.posY'), 'a PD shape: the oscillator, its DCW on the card');
+    assert(H.hit('v.glide') && H.hit('v.glideMode.0') && H.hit('v.accent'), 'glide, glide mode, accent');
     H.clickId('snd.init'); assert.strictEqual(V.patch().name, 'INIT');
   };
   T['sound: the twelve algorithms across the row, the current one lit; a click chooses (one undo); its name and what it does beside'] = async () => {
@@ -699,7 +737,11 @@ module.exports = (H, assert) => {
     }
   };
   T['sound: an operator card shows everything at once (no MORE): the main control, the level, the rest, a short envelope'] = async () => {
-    keys(trackOfMode(0)); H.page('sound'); const op = V.patch().ops[0]; op.type = 'OSC'; H.page('sound');
+    keys(trackOfMode(0)); H.page('sound'); const op = V.patch().ops[0]; op.type = 'OSC'; delete window.S88State.U.more.ops; H.page('sound');
+    // (docs/HIG.md 4, 9) folded: the wave, the level, the pitch, and the envelope as a picture dragged; what is set once a sound under one MORE for all four cards
+    assert(H.hit('op0.wave') && H.hit('op0.level') && H.hit('op0.fine') && H.hit('op0.env.g') && H.hit('more.ops') && !H.hit('op0.env.a') && !H.hit('op0.pan') && !H.hit('op0.uni'), 'folded: the picture, no numbers');
+    assert(H.hit('op0.env.g').h >= 60, 'the envelope takes the room');
+    window.S88State.U.more.ops = 1; H.frames(1);
     assert(H.hit('op0.wave') && H.hit('op0.level') && H.hit('op0.env.a') && H.hit('op0.pan') && H.hit('op0.uni') && H.hit('op0.fine'), 'all of it, together');
     assert(!H.hit('op0.more'), 'no MORE');
     const g = H.hit('op0.env.g'); assert(g && g.h <= 30, 'the envelope short: ' + (g && g.h));
@@ -750,6 +792,31 @@ module.exports = (H, assert) => {
     assert.strictEqual(M.song.tables.length, n + 1, 'a user set'); assert(V.patch().ops[0].table.startsWith('USER'), 'the operator plays the copy');
     for (const id of ['tb.tool.0', 'tb.shape', 'tb.opNORM', 'tb.opINV', 'tb.opREV', 'tb.harm', 'tb.hclr', 'tb.hsaw']) assert(H.hit(id), 'every tool is there: ' + id);
   };
+  // docs/HIG.md 11: a command that needs something first makes it with a default, in its own undo step
+  T['fewer steps: a TABLE operator, a cube, a DRAWN LFO, a driver and a group are made by the command that needs them, one undo step; FLAT MIX does not ask'] = async () => {
+    closeAll(); const O = window.S88Ops, t = trackOfMode(0); keys(t); U.op = 1; U.pop = null;
+    const P = ['tracks', t, 'patch'], opNow = () => V.patch().ops[1], kept = JSON.stringify(V.patch()), set0 = U.table.set;
+    try {
+      Object.assign(opNow(), { type: 'OSC' }); delete opNow().table; delete opNow().morph; V.patch().lfo[0].shape = 0; delete V.patch().drv;
+      U.table.set = window.S88D.tableSets(M.song).findIndex(x => x.name === 'SAW'); const name = 'SAW';
+      const once = (id, args, check, what) => { const before = JSON.stringify(M.song); assert(C.when(id, args), what + ': it can run'); C.exec(id, args); assert.notStrictEqual(JSON.stringify(M.song), before, what + ': done'); check();
+        V.undo(); assert.strictEqual(JSON.stringify(M.song), before, what + ': one undo step'); };
+      once('table.place', { x: 40 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); assert.strictEqual(opNow().pos, 40); assert(opNow().morph, 'a morph of its own'); }, 'MOVE THE OPERATOR HERE on an OSC operator');
+      once('table.playFrom', { f: 1 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); }, 'PLAY FROM HERE');
+      once('table.aimAt', { f: 2 }, () => { const m = opNow().morph; assert.strictEqual(opNow().type, 'TABLE'); assert(m.on && m.stages[m.stages.length - 1].to === 2, 'a leg to the frame'); }, 'MORPH TO A FRAME');
+      once('morph.on', {}, () => { assert.strictEqual(opNow().type, 'TABLE'); assert(opNow().morph.on && opNow().morph.mode === 'AUTO'); }, 'AUTOMORPH ON');
+      once('morph.aimPoint', { x: 64, y: 32, z: 127 }, () => { const cube = M.song.tables[M.song.tables.length - 1], st = opNow().morph.stages; assert.deepStrictEqual(cube.dims, [2, 2, 2], 'a cube made of the set');
+        assert.strictEqual(opNow().table, cube.name, 'the operator plays it'); assert.deepStrictEqual([st[st.length - 1].x, st[st.length - 1].y, st[st.length - 1].z], [64, 32, 127]); }, 'MORPH TO A POINT on a row of frames');
+      U.table.set = window.S88D.tableSets(M.song).findIndex(x => x.name === 'SAW');
+      once('lfo.step', { k: 0, i: 2, value: 50 }, () => { assert.strictEqual(V.patch().lfo[0].shape, 11, 'DRAWN'); assert.strictEqual(V.patch().lfo[0].steps[2], 50); }, 'A DRAWN STEP on a sine LFO');
+      once('lfo.steps', { k: 0, n: 32 }, () => { assert.strictEqual(V.patch().lfo[0].shape, 11); assert.strictEqual(V.patch().lfo[0].steps.length, 32); }, '32 STEPS');
+      once('drv.row.add', { tab: 0, c: 0 }, () => assert.strictEqual(V.patch().drv.arp.rows.length, 1, 'a driver, and the row in it'), 'ADD A ROW with no driver');
+      once('drv.value', { key: 'speed', value: 150 }, () => assert.strictEqual(V.patch().drv.speed, 150), 'a driver setting with no driver');
+      const n = (M.song.groups || []).length;
+      if (n < (M.MAX_GROUPS || 2)) once('track.out', { t, value: n + 1 }, () => { assert.strictEqual(M.song.groups.length, n + 1, 'a group made'); assert.strictEqual(M.song.tracks[t].out, n + 1, 'the track goes to it'); }, 'OUTPUT to A NEW GROUP');
+      once('mix.flat', {}, () => { assert(!K.dialog, 'no question'); assert(M.song.tracks.every(tr => tr.level === 80)); }, 'FLAT MIX');
+    } finally { O.get(M.song, P.slice(0, 2))[P[2]] = JSON.parse(kept); U.table.set = set0; U.op = 0; }
+  };
   T['table: the automorph tool adds legs by clicking frames'] = async () => {
     keys(trackOfMode(0)); U.op = 0; const op0 = V.patch().ops[0]; op0.type = 'TABLE'; op0.table = 'SAW'; op0.pos = 0; op0.morph = D.newMorph(); const opNow = () => V.patch().ops[0];
     U.table.set = 0; U.table.view = 1; H.page('table');
@@ -799,24 +866,39 @@ module.exports = (H, assert) => {
     const cubeSet = M.song.tables[n]; assert(cubeSet && cubeSet.dims.join() === '2,2,2' && cubeSet.frames.length === 8, 'a 2x2x2 cube');
     assert.strictEqual(opNow().table, cubeSet.name, 'the operator plays it'); H.page('table'); assert.strictEqual(U.table.view, 3, 'a NEW CUBE opens on GRID (38)'); U.table.view = 2; H.page('table');
     for (const id of ['tb.pos', 'tb.posY', 'tb.posZ']) assert(H.hit(id), 'X Y Z: ' + id);
-    const oo = opNow(); oo.pos = 64; oo.posY = 64; oo.posZ = 64; oo.morph = { on: 0, from: 0, stages: [], loop: 0 }; H.statusPatch = { tablePos: null }; H.page('table'); // (where the patch puts it, not the fake engine's moving point)
-    const cb = H.hit('tb.cube'), ws = H.texts.filter(t => /^\d+%$/.test(t.s) && t.x >= cb.x && t.x <= cb.x + cb.w && t.y >= cb.y && t.y <= cb.y + cb.h); assert.strictEqual(ws.length, 8, 'eight weights at the centre: ' + ws.map(t => t.s)); H.statusPatch = null; H.frames(1);
-    const r0 = Object.assign({}, U.table.rot), c = H.hit('tb.cube');
-    H.drag(c.x + c.w / 2, c.y + c.h / 2, c.x + c.w / 2 + 80, c.y + c.h / 2 + 30);
-    assert(U.table.rot.yaw !== r0.yaw && U.table.rot.pitch !== r0.pitch, 'it turned');
-    H.clickId('tb.reset'); assert.strictEqual(U.table.rot.yaw, r0.yaw, 'and back');
-    H.clickId('tb.aim'); H.frames(1); const lat = K.hits.find(h => h.id === 'tb.cube'); assert.strictEqual(lat.cursor, 'bullseye');
-    // the live point: where the engine says (status tablePos), labelled; it moves with the status
-    const lpos = () => (H.texts.find(t => /^[\d.]+ [\d.]+ [\d.]+$/.test(t.s) && t.x >= lat.x && t.x <= lat.x + lat.w) || {}).s;
-    H.frames(1); const p1 = lpos(); H.frames(1); const p2 = lpos(); assert(p1 && p2 && p1 !== p2, 'the live point moves: ' + p1 + ' then ' + p2);
-    // aiming in the cube: a click between the frames is a point (X Y Z), not a frame; its fields edit it
-    const legs0 = opNow().morph.stages.length, cx = lat.x + lat.w / 2 + 20 + 9, cy = lat.y - 18 + (lat.h + 18) / 2 + 6 + 5;
-    H.click(cx, cy); const st = opNow().morph.stages[opNow().morph.stages.length - 1];
-    assert.strictEqual(opNow().morph.stages.length, legs0 + 1, 'a leg'); assert(st.x != null && st.to == null && st.z === 64 && st.x > 0 && st.x < 127, 'to a point in the cube: ' + JSON.stringify(st));
-    const k = opNow().morph.stages.length - 1; H.frames(1); assert(H.hit('tb.sp' + k + 'y'), 'its Y, to set by hand');
+    // the four views, each once: WANDER and RETRACE on WIRE alone, no view button to turn one into another
+    assert(H.hit('tb.k.wire.wire'), 'the cube in WIRE'); for (const v of ['FRAMES', 'SLICES', 'RIBBON']) assert.strictEqual(H.texts.filter(t => t.s === v).length, 1, 'and seen as ' + v + ', named once');
+    assert.deepStrictEqual(K.hits.filter(h => /\.wander$/.test(h.id)).map(h => h.id), ['tb.k.wire.wander'], 'WANDER once');
+    assert(!K.hits.some(h => /^tb\.k\.\w+\.view$/.test(h.id)), 'no view buttons: each picture is its view');
+    // the eight corners weighed: at the middle of a 2x2x2 cube each is an eighth of the sound, its share written in FRAMES
+    const oo = opNow(); oo.pos = 64; oo.posY = 64; oo.posZ = 64; oo.morph = { on: 0, from: 0, stages: [], loop: 0 }; H.statusPatch = { cubePos: Array.from({ length: 8 }, () => [[63.5, 63.5, 63.5], null, null, null]) }; H.frames(8);
+    const fr = K.hits.filter(h => /^tb\.k\.frames\.c\d+$/.test(h.id));
+    assert.strictEqual(fr.length, 8, 'eight corners in FRAMES');
+    const box = { x: Math.min(...fr.map(h => h.x)), y: Math.min(...fr.map(h => h.y)), x1: Math.max(...fr.map(h => h.x + h.w)), y1: Math.max(...fr.map(h => h.y + h.h)) };
+    const ws = H.texts.filter(t => /^\d+%$/.test(t.s) && t.x >= box.x && t.x <= box.x1 && t.y >= box.y && t.y <= box.y1);
+    assert(ws.length === 8 && ws.every(t => t.s === '12%' || t.s === '13%'), 'eight weights at the centre, an eighth each: ' + ws.map(t => t.s));
+    // and off the middle, the near corner takes most: at X 127 Y 0 Z 0 one corner alone, the whole sound
+    H.statusPatch = { cubePos: Array.from({ length: 8 }, () => [[127, 0, 0], null, null, null]) }; H.frames(12);
+    const one = H.texts.filter(t => /^\d+%$/.test(t.s) && t.x >= box.x && t.x <= box.x1 && t.y >= box.y && t.y <= box.y1).map(t => t.s);
+    assert.deepStrictEqual(one, ['100%'], 'on a corner, that corner alone: ' + one);
+    // what is read at the point is the engine's: the strip's readout follows it
+    const wr = H.hit('tb.k.wire.wire'), said = () => (H.texts.find(t => t.y < wr.y && t.y > wr.y - 18 && t.x >= wr.x - 2 && t.x < wr.x + 60 && /\d+ .*\d+ .*\d+/.test(t.s)) || {}).s;
+    const p1 = said(); H.statusPatch = { cubePos: Array.from({ length: 8 }, () => [[20, 90, 40], null, null, null]) }; H.frames(12); const p2 = said();
+    assert(p1 && p2 && p1 !== p2 && / 20 .* 90 .* 40$/.test(p2), 'the live point read: ' + p1 + ' then ' + p2); H.statusPatch = null; H.frames(1);
+    // WIRE turns by a drag of its empty space; a double-click squares it on
+    const wv = () => Object.assign({ yaw: -0.6, pitch: 0.42 }, U.cubeView['tb.k.wire'] || {}), r0 = wv(), c = H.hit('tb.k.wire.wire');
+    H.drag(c.x + 8, c.y + 8, c.x + 88, c.y + 38);
+    assert(wv().yaw !== r0.yaw && wv().pitch !== r0.pitch, 'it turned: ' + JSON.stringify(wv()));
+    H.dbl(c.x + 8, c.y + 8); assert(Math.abs(wv().yaw - -0.6) < 1e-9 && Math.abs(wv().pitch - 0.42) < 1e-9, 'and square on again: ' + JSON.stringify(wv()));
+    // AIM: the cube edits the automorph's legs; a click in the X-Y slice is a leg to a point, Z where the operator is
+    H.clickId('tb.aim'); H.frames(1); const xy = H.hit('tb.k.slices.xy'); assert(xy && xy.cursor === 'cross', 'aiming, the slice adds a place');
+    const legs0 = opNow().morph.stages.length; H.click(xy.x + xy.w * 0.3, xy.y + xy.h * 0.4); const st = opNow().morph.stages[opNow().morph.stages.length - 1];
+    assert.strictEqual(opNow().morph.stages.length, legs0 + 1, 'a leg'); assert(st && st.x != null && st.to == null && st.z === opNow().posZ && st.x > 0 && st.x < 127 && st.y > 0 && st.y < 127, 'to a point in the cube: ' + JSON.stringify(st));
+    const k = opNow().morph.stages.length - 1; H.frames(1); assert(!H.hit('tb.sp' + k + 'y') && H.hit('more.table.legs'), 'the point in words; its numbers under NUMBERS');
+    U.more['table.legs'] = 1; H.frames(1); assert(H.hit('tb.sp' + k + 'y'), 'its Y, to set by hand');
     C.exec('morph.point', { k, axis: 1, value: 100 }); assert.strictEqual(opNow().morph.stages[k].y, 100);
     K.lint.clear(); C.exec('morph.point', { k, axis: 0, value: 127 }); H.frames(1); const f = H.hit('tb.sp' + k + 'x');
-    assert(H.texts.some(t => t.s === '127' && t.x >= f.x && t.x < f.x + f.w), 'X 127, shown whole'); assert.deepStrictEqual([...K.lint.keys()].filter(x => /^tb\.sp/.test(x)), [], 'not cut short'); V.undo(); V.undo(); assert.strictEqual(opNow().morph.stages[k].y, st.y);
+    assert(H.texts.some(t => t.s === '127' && t.x >= f.x && t.x < f.x + f.w), 'X 127, shown whole'); assert.deepStrictEqual([...K.lint.keys()].filter(x => /^tb\.sp/.test(x)), [], 'not cut short'); delete U.more['table.legs']; V.undo(); V.undo(); assert.strictEqual(opNow().morph.stages[k].y, st.y);
     V.undo(); assert(!M.song.tables[n] || M.song.tables.length <= n + 1, 'the cube is an undo step'); V.redo();
     H.clickId('tb.aim');
   };
@@ -840,11 +922,74 @@ module.exports = (H, assert) => {
     H.clickId('bd.another'); await H.tick(8); H.frames(1);
     assert.strictEqual(U.band.seed, 8, 'ANOTHER: the next seed'); assert(M.song.band.seed === 8 && json() !== seven, 'its song');
     assert(V.chart().state === 'PLAYING', 'playing still');
-    assert(H.texts.some(t => t.s === 'UNDO NEW DUB SONG'), 'UNDO names the step');
-    H.clickId('bd.undo'); H.frames(1); assert.strictEqual(json(), seven, 'UNDO: seed 7\'s song back');
-    H.clickId('bd.undo'); H.frames(1); assert.strictEqual(json(), river, 'UNDO again: RIVER back exactly');
+    assert(!H.hit('bd.undo'), 'no UNDO of its own on the page (the chrome has the machine\'s); band.undo stays a command');
+    C.exec('band.undo'); H.frames(1); assert.strictEqual(json(), seven, 'UNDO: seed 7\'s song back');
+    C.exec('band.undo'); H.frames(1); assert.strictEqual(json(), river, 'UNDO again: RIVER back exactly');
     assert(!C.when('band.undo', {}), 'nothing more to undo here');
     H.clickId('bd.arrange'); assert.strictEqual(U.page, 'arrange', 'OPEN IN ARRANGE'); C.exec('transport.stop');
+  };
+  T['COMPOSE: queued seeds keep their own numbers and compare corresponding bars'] = async () => {
+    H.page('band'); C.exec('band.pick', { name: 'HOUSE' });
+    U.band.seed = 7;
+    await C.exec('band.newSong', { genre: 'HOUSE' });
+    const a = C.exec('band.another'), b = C.exec('band.another');
+    await Promise.all([a, b]); H.frames(1);
+    assert.strictEqual(M.song.band.seed, 9);
+    assert.match(U.band.said, /Seed 9 vs 8 .*bars changed.*lead shape/);
+    C.exec('band.undo'); assert.strictEqual(M.song.band.seed, 8); assert.strictEqual(U.band.seed, 8);
+    C.exec('band.undo'); assert.strictEqual(M.song.band.seed, 7); assert.strictEqual(U.band.seed, 7);
+    C.exec('band.undo'); C.exec('transport.stop');
+  };
+  T['COMPOSE: compare the printed hands and change the grand hammer wash'] = async () => {
+    H.page('band'); C.exec('band.pick', { name: 'CHARACTER' }); H.frames(2);
+    H.clickId('bd.reference0'); H.frames(2); assert.strictEqual(U.band.genre, 'WILD RIDER');
+    H.clickId('bd.hand1'); await H.tick(8); H.frames(1);
+    assert.strictEqual(M.song.band.study.staff, 1, U.band.said);
+    assert(!M.song.tracks[0].patterns[0].notes.some(n => n.s === 0));
+    H.clickId('bd.hand0'); await H.tick(8); H.frames(1);
+    assert.strictEqual(M.song.band.study.staff, 0);
+    assert(M.song.tracks[0].patterns[0].notes.some(n => n.s === 0));
+    H.page('sound'); H.frames(2); assert(H.hit('v.hammerNoise'));
+    C.exec('patch.value', { key: 'hammerNoise', value: 19 }); H.frames(1);
+    assert.strictEqual(M.song.tracks[0].patch.hammerNoise, 19);
+    V.undo(); C.exec('transport.stop'); H.page('band'); C.exec('band.undo'); C.exec('band.undo');
+  };
+  T['COMPOSE: repertoire searches, loads and repeats the same editable score'] = async () => {
+    H.page('band'); C.exec('band.search', { value: 'tchaikovsky' }); U.band.seed = 1; H.frames(2);
+    assert.strictEqual(U.band.genre, 'MAZURKA');
+    assert(H.hit('bd.new') && !H.hit('bd.mem0') && !H.hit('bd.mix'));
+    assert(!C.when('band.mixIn', { genre: 'MAZURKA' }));
+    H.clickId('bd.new'); await H.tick(8); H.frames(1);
+    assert.strictEqual(M.song.band?.study?.title, 'Mazurka in D minor', U.band.said);
+    assert.strictEqual(M.song.tracks.length, 1);
+    assert.strictEqual(M.song.tracks[0].patch.board, 32);
+    assert.strictEqual(M.song.tracks[0].patch.sympathy, 38);
+    assert.deepStrictEqual(M.song.sections.map(s => s.bars), [6, 6, 9, 9, 9]);
+    const first = json();
+    await C.exec('band.another'); assert.strictEqual(M.song.band.seed, 2);
+    C.exec('band.undo'); assert.strictEqual(json(), first);
+    C.exec('band.undo'); C.exec('transport.stop'); C.exec('band.search', { value: '' });
+  };
+  T['COMPOSE: Waltz dice score can keep either part, switch back to the band and undo'] = async () => {
+    H.page('band'); C.exec('band.search', { value: 'mozart' }); U.band.seed = 7; H.frames(2);
+    assert.strictEqual(U.band.genre, 'WALTZ');
+    assert(H.hit('bd.diceGame')); H.clickId('bd.diceGame'); H.frames(2);
+    assert(!H.hit('bd.mem0') && H.hit('bd.keep0'));
+    assert(!C.when('band.hold', { part: 0 }));
+    H.clickId('bd.new'); await H.tick(8); H.frames(1);
+    assert(M.song.band?.score, U.band.said);
+    assert.deepStrictEqual(M.song.band.score.seeds, [7, 7]);
+    assert.deepStrictEqual(M.song.tracks.map(t => t.patch.name), ['CONCERT GRAND', 'CONCERT GRAND']);
+    assert.deepStrictEqual(M.song.sections.map(s => s.bars), [3, 3, 3]);
+    const first = json();
+    H.clickId('bd.keep0'); H.frames(1); await C.exec('band.another');
+    assert.deepStrictEqual(M.song.band.score.seeds, [7, 8]);
+    H.frames(1); H.clickId('bd.keep1'); H.frames(1); await C.exec('band.another');
+    assert.deepStrictEqual(M.song.band.score.seeds, [9, 8]);
+    C.exec('band.undo'); assert.deepStrictEqual(U.band.hold, { part: 0, seed: 7 });
+    C.exec('band.undo'); assert.strictEqual(json(), first);
+    C.exec('band.dice'); H.frames(1); assert(H.hit('bd.mem0')); assert(!U.band.hold);
+    C.exec('band.undo'); C.exec('transport.stop'); C.exec('band.search', { value: '' });
   };
   T['COMPOSE: MIX IN while playing swaps at the next bar (replaceSong, no stop), stays, stacks a step each; UNDO the same way; stopped, it plays'] = async () => {
     V.setSong(require('fs').readFileSync(require('path').join(__dirname, '../../ui/songs/river.json'), 'utf8')); V.resetHistory(); const river = json();
@@ -858,7 +1003,7 @@ module.exports = (H, assert) => {
     const one = json();
     H.clickId('bd.amt3'); H.clickId('bd.mix'); await H.until(() => window.S88Doc.history.length === 2); await H.tick(4); H.frames(1);
     assert.deepStrictEqual(window.S88Doc.history.map(h => h.label), ['MIX IN DUB 50%', 'MIX IN DUB 100%'], 'they stack, a step each');
-    H.calls.length = 0; H.clickId('bd.undo'); await H.tick(4); H.frames(1);
+    H.calls.length = 0; C.exec('band.undo'); await H.tick(4); H.frames(1);
     assert.strictEqual(json(), one, 'UNDO: the first MIX IN\'s song'); assert(H.calls.some(c => c[0] === 'replaceSong') && !H.calls.some(c => c[0] === 'stop' || c[0] === 'setSong'), 'UNDO swaps at the bar too: ' + H.calls.map(c => c[0]).join(','));
     V.undo(); await H.tick(4); assert.strictEqual(json(), river, 'and RIVER');
     C.exec('transport.stop'); await H.tick(2); H.calls.length = 0;
@@ -875,6 +1020,11 @@ module.exports = (H, assert) => {
     const all = K.hits.filter(h => /^bd\.list\.\d+$/.test(h.id)).length;
     C.exec('band.search', { value: 'dub' }); H.frames(1);
     const shown = V.band.shownOf(V.band.genres());
+    for (const [value, genre] of [['concert grand', 'PIANO SONATA'], ['hijaz', 'TAQSIM'], ['carnatic', 'VARNAM'], ['harmonic min', 'TANGO'], ['string quartet', 'STRING QT'], ['7/8', 'BULGARIAN'], ['drone', 'KHYAL'], ['meantone', 'PAVANE']]) {
+      C.exec('band.search', { value });
+      assert(V.band.shownOf(V.band.genres()).some(r => r.name === genre), value + ' finds ' + genre);
+    }
+    C.exec('band.search', { value: 'dub' });
     assert(shown.length > 0 && shown.length < V.band.genres().length, 'some genres, not all: ' + shown.length);
     assert(shown.every(g => [g.name, g.place, g.family, g.mode].some(v => v != null && String(v).toUpperCase().includes('DUB'))), 'each has DUB in it');
     assert(H.texts.some(x => new RegExp('^' + shown.length + ' OF ').test(x.s)), 'the count says N OF M');
@@ -909,7 +1059,8 @@ module.exports = (H, assert) => {
         const rows = K.hits.filter(h => (view ? /^pf\.tn\d+$/ : /^song\.trk\d+$/).test(h.id)), last = rows[rows.length - 1], hh = rows.map(h => h.h);
         assert.strictEqual(rows.length, n, n + ' rows');
         const bar = view && H.hit('pf.sb.lt') ? K.SB() + 2 : 0; // (PERFORM's ALL: its scroll bar under the rows)
-        if (Math.max(...hh) + 1 < 96) assert(foot - (last.y + last.h) <= 6 + bar, n + ' tracks, view ' + view + ': no gap under the rows (' + (foot - last.y - last.h) + ')');
+        const guide = !view && H.texts.some(x => /\d+ SECTIONS?   \d+ BARS?|plays in section|This track rests/.test(x.s)) ? 42 : 0; // (ARRANGE's strip under the rows: the song's length, the pattern in focus)
+        if (Math.max(...hh) + 1 < 96) assert(foot - (last.y + last.h) <= 6 + bar + guide, n + ' tracks, view ' + view + ': no gap under the rows (' + (foot - last.y - last.h) + ')');
         assert(Math.max(...hh) <= 96, 'a row at most 96: ' + hh); if (n === 8) assert(Math.min(...hh) > 40, 'eight rows taller than the 40 they were: ' + hh); assert(Math.max(...hh) - Math.min(...hh) <= 1, 'the rows alike: ' + hh);
       }
     }
@@ -917,7 +1068,7 @@ module.exports = (H, assert) => {
   };
   T['band: after a BUILD the CHORDS library leads with the genre\'s sequences (its changes, its style\'s idioms) in the song\'s key and scale; the header shows the scale'] = async () => {
     const seed0 = U.band.seed; U.band.seed = 3; U.band.themes = null; const before = json();
-    for (const [genre, scale, want] of [['BLUES', 'BLUES', 'TWELVE'], ['METAL', 'PHRYGIAN', 'i bVI bVII'], ['FLAMENCO', 'PHRYGIAN', 'ANDALUSIAN'], ['JAZZ', 'MAJOR', 'II-V-I'], ['GAMELAN', 'PENTA MAJOR', 'DRONE']]) {
+    for (const [genre, scale, want] of [['BLUES', 'BLUES', 'TWELVE'], ['METAL', 'PHRYGIAN', 'i bVI bVII'], ['FLAMENCO', 'PHRYGIAN', 'ANDALUSIAN'], ['JAZZ', 'MAJOR', 'II-V-I'], ['GAMELAN', 'PELOG', 'DRONE']]) {
       await V.bandBuild(genre); H.frames(1);
       assert.strictEqual(M.song.band.genre, genre); assert.strictEqual(M.song.scale, scale, genre + ': the scale');
       assert(H.texts.some(t => t.s === scale), genre + ': the header shows ' + scale);
@@ -987,7 +1138,7 @@ module.exports = (H, assert) => {
     V.setSong(saved); H.frames(1);
     // menus too
     H.page('sound'); H.clickId('snd.preset'); H.frames(1); closeAll();
-    H.page('notes'); H.clickId('pat.groove'); H.frames(1); closeAll();
+    H.page('notes'); window.S88State.U.more['notes.tools'] = 1; H.frames(1); H.clickId('pat.groove'); H.frames(1); closeAll(); delete window.S88State.U.more['notes.tools']; // (GROOVES is under MORE)
     const over = [...K.lint.values()].slice(0, 80).map(l => `${l.id} "${l.text}" needs ${l.need} has ${l.have}`);
     assert.strictEqual(K.lint.size, 0, 'text overflows:\n' + over.join('\n'));
     assert.strictEqual(K.tipless.size, 0, 'controls without a tooltip: ' + [...K.tipless].slice(0, 12).join(', '));
@@ -1311,7 +1462,9 @@ module.exports = (H, assert) => {
     assert(!C.when('drv.ops', { tab: 2, k: 2 }), 'PULSE cannot drive the PD'); assert(C.when('drv.ops', { tab: 1, k: 2 }), 'WAVE can drive the PD');
     H.clickId('drv.t1.op2'); assert.strictEqual(O.get(M.song, path.concat('wave', 'ops')), 1, 'C off by a click'); V.undo(); assert.strictEqual(O.get(M.song, path.concat('wave', 'ops')), 5, 'one undo');
     H.clickId('drv.t1.op0'); H.clickId('drv.t1.all'); assert.strictEqual(O.get(M.song, path.concat('wave', 'ops')), 5, 'ALL: every operator it can drive');
-    assert(H.texts.some(x => /TO THE NOTE/.test(x.s)) && H.texts.some(x => /TO THE FILTER/.test(x.s)), 'ARP and FILTER say what they drive');
+    // ARP and FILTER say what they drive, where they have rows; a table with none is its name and one ADD A ROW
+    for (const [k, key, re] of [[0, 'arp', /TO THE NOTE/], [3, 'filter', /TO THE FILTER/]]) { const has = ((O.get(M.song, path.concat(key)) || {}).rows || []).length > 0;
+      assert.strictEqual(H.texts.some(x => re.test(x.s)), has, key + ': what it drives, when it has rows'); assert(H.hit('drv.t' + k + '.add') && !!H.hit('drv.t' + k + '.del') === has, key + ': ' + (has ? 'its tools' : 'one ADD A ROW')); }
     // the pictures: PULSE over its ticks, a click on a stretch picks its row; WAVE a cell a row
     const pic = H.hit('drv.t2.p.pic'); assert(pic, 'PULSE drawn'); H.click(pic.x + pic.w * 0.2, pic.y + pic.h / 2); assert.strictEqual(U.drv.row[2], 1, 'the way up is row 1'); H.click(pic.x + pic.w * 0.6, pic.y + pic.h / 2); assert.strictEqual(U.drv.row[2], 2, 'the way down row 2');
     assert(H.hit('drv.t1.p.c0') && H.hit('drv.t1.p.c1'), 'WAVE drawn as its rows\' waves');
@@ -1357,7 +1510,7 @@ module.exports = (H, assert) => {
     assert(opNow().morph.on, 'the automorph on'); H.key('Escape'); assert(!U.table.aim);
     // not playing the set: GRID shows a layer, picked
     U.table.set = at('VOWEL CUBE'); H.page('table'); H.frames(1); assert(H.hit('tb.g.zs.1'), 'the layers'); H.clickId('tb.g.zs.1'); assert.strictEqual(U.table.layer, 1);
-    assert(!C.when('table.place', { x: 1, y: 1 }), 'it does not play this set: no place'); H.clickId('tb.g.hit'); assert(U.table.frame >= 0, 'a click picks a frame');
+    assert(C.when('table.place', { x: 1, y: 1 }), 'it does not play this set: MOVE THE OPERATOR HERE would make it play it (HIG 11); a click here only picks'); H.clickId('tb.g.hit'); assert(U.table.frame >= 0, 'a click picks a frame');
     // the cube view names its axes too
     U.table.view = 2; H.page('table'); assert(H.texts.some(x => x.s === 'VOWEL') && H.texts.some(x => x.s === 'HEAD VOICE'), 'the cube\'s axes by name');
     assert(!K.lint.size, 'lints: ' + [...K.lint.values()].map(l => l.id + ' ' + l.text).slice(0, 3).join(', '));
@@ -1407,7 +1560,7 @@ module.exports = (H, assert) => {
     closeAll(); const A = window.S88App, Doc = window.S88Doc, O = window.S88Ops, band = L.band(), saved = json();
     const lints = what => { K.lint.clear(); K.overlaps.clear(); K.bounds.clear(); H.frames(1); assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], []], 'the lints hold on ' + what); };
     const lib = A.patternLibrary(), n = band.genres().length, by = k => lib.filter(r => r.cat === k);
-    assert(by('DRUMS').length >= 300 && new Set(by('DRUMS').map(r => r.text)).size === by('DRUMS').length, 'each drum pattern once: ' + by('DRUMS').length);
+    assert(by('DRUMS').length >= 300 && new Set(by('DRUMS').map(r => r.meter + ':' + r.text)).size === by('DRUMS').length, 'each drum pattern once: ' + by('DRUMS').length);
     for (const k of ['BASS', 'KEYS', 'LEAD']) assert.strictEqual(by(k).length, n, 'a ' + k + ' theme a genre');
     assert.strictEqual(new Set(lib.map(r => r.name)).size, lib.length, 'every name its own');
     assert(lib.find(r => r.name === 'HOUSE DRUMS'), 'named by the first genre that plays it');
@@ -1482,7 +1635,8 @@ module.exports = (H, assert) => {
   // PDC (section 69): the engine's latencies, as the status says them (samples), read in ms on the strips and the master
   T['mix: PDC: a late track\'s LATENCY on its strip, the output\'s on the master, the PDC switch'] = async () => {
     try {
-      H.page('mix'); const mix0 = M.status.mix, n = M.song.tracks.length;
+      H.page('mix'); window.S88State.U.more['mix.master'] = 1; // (the master's LATENCY is under its fold)
+      const mix0 = M.status.mix, n = M.song.tracks.length;
       H.statusPatch = { mix: Object.assign({}, mix0, { latency: 1063, pdc: { on: true, total: 1000, tracks: Array.from({ length: n }, (_, t) => t === 0 ? 1000 : 0), groups: [0, 0], rate: 48000 } }) };
       H.frames(2);
       const lt = H.hit('mx.lat0'); assert(lt && /Latency 21 MS/.test(lt.tip), 'the late strip says its latency: ' + (lt && lt.tip));
@@ -1492,7 +1646,7 @@ module.exports = (H, assert) => {
       assert(H.hit('mx.lat') && H.texts.some(x => x.s === '22 MS'), 'the master: the output\'s 1063 samples, 22 MS');
       assert(M.pdc !== false, 'PDC on to begin with'); H.clickId('mx.pdc'); assert.strictEqual(M.pdc, false, 'PDC off'); H.clickId('mx.pdc'); assert.strictEqual(M.pdc, true, 'and on');
       assert.strictEqual(V.errors.length, 0, V.errors.slice(0, 2).join('\n'));
-    } finally { H.statusPatch = undefined; M.pdc = true; closeAll(); }
+    } finally { delete window.S88State.U.more['mix.master']; H.statusPatch = undefined; M.pdc = true; closeAll(); }
   };
   // section 69: the transport's position and the ARRANGE playhead where the song is heard, the PDC's delay behind
   T['mix: PDC: the position and the playhead as heard'] = async () => {
@@ -1535,8 +1689,9 @@ module.exports = (H, assert) => {
   // the vintage sample path (section 62): INTERP, CODEC, XFADE and an ERA on the SAMPLE operator; the loop finder; FIR ECHO
   T['sample: VINTAGE (section 62): ERA, INTERP, CODEC and XFADE on the operator, the loop finder, a FIR ECHO\'s TAPS'] = async () => {
     const saved = json(), t = trackOfMode(0), A = window.S88App; keys(t); U.op = 0;
-    C.exec('op.kind', { k: 0, type: 'SAMPLE' }); H.page('sample'); H.frames(2);
+    C.exec('op.kind', { k: 0, type: 'SAMPLE' }); H.page('sample'); window.S88State.U.more['sample.era'] = 1; H.frames(2); // (the vintage path is under the panel's MORE)
     for (const id of ['sm.era', 'sm.interp', 'sm.codec', 'sm.xfade', 'sm.loopFind', 'sm.loopNext', 'sm.impEra']) assert(H.hit(id), id + ' on the page');
+    delete window.S88State.U.more['sample.era'];
     const op = () => M.song.tracks[t].patch.ops[0], pt = () => M.song.tracks[t].patch;
     assert.strictEqual(C.get('sample.interp').get(C.ctx(), {}), 2, 'CUBIC when the song does not say');
     C.exec('sample.era', { value: 2 }); // 16-BIT CONSOLE

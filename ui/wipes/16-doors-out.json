@@ -1,0 +1,17 @@
+{
+  "title": "Doors Out",
+  "about": "The doors part down the middle. Move the centre to change the seam.",
+  "family": "CLASSIC",
+  "name": "DOORS OUT",
+  "tiles": ["DOORS OUT"],
+  "nodes": [
+    ["x", "X", 20, 20],
+    ["w", "WIDTH", 20, 110],
+    ["halfx", "SHIFT", 144, 110, {"a": "w", "n": -1}],
+    ["dx", "SUB", 268, 110, {"a": "x", "b": "halfx"}],
+    ["gapx", "ABS", 392, 110, {"a": "dx"}],
+    ["spanx", "MULT", 516, 110, {"a": "gapx", "b": 255}],
+    ["edgex", "DIV", 640, 110, {"a": "spanx", "b": "halfx"}],
+    ["out", "OUT", 764, 110, {"v": "edgex"}]
+  ]
+}

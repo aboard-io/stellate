@@ -1,5 +1,0 @@
-# @preset 1
-# @icon vidLava
-# @about Let the colours drift behind a still drawing.
-
-vid.backdrop name="LAVA LAMP" gen="PLASMA" speed=40 knobs=[2, 40, 60, 1, 1]

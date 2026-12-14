@@ -1,5 +1,0 @@
-# @preset 1
-# @icon vidTest
-# @about Hold the bars for one beat before the opening shot.
-
-vid.backdrop name="TEST CARD" gen="BARS" speed=64 knobs=[0, 0, 0, 0, 1]

@@ -1,9 +1,10 @@
-# SOUNDSYSTEM, of the REGGAETON family: 92 BPM, swung 50, 4/4, in D MIX.
+# SOUNDSYSTEM, JAMAICAN · 92 BPM, swung 50, 4/4, in D MIX.
 # Run from an empty machine: node tools/genres.js soundsystem
 use "genres"
 use "grooves"
 
 genre("SOUNDSYSTEM", "REGGAETON")
+tradition("JAMAICAN")
 tempo(92, 50)
 meter("4/4")
 key("D", "MIX", "BLUES")
@@ -17,8 +18,8 @@ drums({K: "x.....x.x.....x.", S: backbeat(), H: "x..xx..xx..xx..x"})
 themes(themes_reggaeton())
 
 drummer("DRUM:DRUM KIT", "STD", 6, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 16, 0)
-chair3("FM6:SAX", "SAX", "HORN", "STAB", 5, 0)
+bass("PATCH:SUB BASS", "SUB BASS", 0, 16, 0)
+chair3("PATCH:TENOR SAX PLAYED", "TENOR SAX", "HORN", "STAB", 5, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -8, 1)
 colour(0, "SOFT", 45, 80, 0, 0, 10, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 50, 80, 0, 0, 0, "NONE", 0, "FREE", 0)

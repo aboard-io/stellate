@@ -1,0 +1,387 @@
+# CUBE PATHS: a path is a list of places and the times between them (use "cube", which uses this): checked, moved,
+# timed, and made from Euclid's rhythms. A place is [x, y, z] (each 0 to 127) or a name a cube gives it. A library:
+# functions only (use "cube-paths").
+use "euclid"
+
+# (three numbers from one to three; missing ones 0)
+def cube_xyz(p, where)
+  if type(p) != "list" or len(p) < 1 or len(p) > 3
+    fail where + ": a place is [x, y, z], each 0 to 127"
+  end
+  let out = []
+  for v in p
+    if type(v) != "number"
+      fail where + ": a place is [x, y, z], each 0 to 127, not " + str(p)
+    end
+    push(out, v)
+  end
+  while len(out) < 3
+    push(out, 0)
+  end
+  return out
+end
+
+# (a move of a place: ["slide", [dx, dy, dz]] or ["mirror", [1, 0, 0]])
+def cube_move(at, mv)
+  let out = []
+  for v in at as a
+    if mv[0] == "slide"
+      push(out, v + mv[1][a])
+    else
+      if mv[1][a]
+        push(out, 127 - v)
+      else
+        push(out, v)
+      end
+    end
+  end
+  return out
+end
+
+# ---------------------------------------------------------------- paths
+# a path: places (names or [x, y, z]) and the time to reach each from the one before. A time after the last place is
+# the way back to the first, when it loops. A map anywhere sets {loop: a place's name or number, release: ..., smooth:
+# true}. Two places with no time between: a jump
+def path(items)
+  if type(items) != "list" or len(items) == 0
+    fail "path: a list of places and times, as [\"low\", 1, \"high\", 2]"
+  end
+  let places = 0
+  for x in items as i
+    let what = cube_item(x)
+    if what == "place"
+      places = places + 1
+    end
+    if what == "time"
+      cube_time(x, "path, item " + i)
+    end
+    if what == ""
+      fail "path, item " + i + ": " + slice(str(x), 0, 30) + " is no place, time or setting"
+    end
+  end
+  if places == 0
+    fail "path: no places in it"
+  end
+  if places > 16
+    fail "path: " + places + " places; a path holds 16"
+  end
+  return copy(items)
+end
+
+# (what an item of a path is: "place", "time", "set" or "")
+def cube_item(x)
+  let t = type(x)
+  if t == "number"
+    return "time"
+  end
+  if t == "list"
+    return "place"
+  end
+  if t == "map"
+    if has(x, "at")
+      return "place"
+    end
+    if has(x, "loop") or has(x, "release") or has(x, "smooth")
+      return "set"
+    end
+    return ""
+  end
+  if t == "string" and len(x) > 0
+    if index("0123456789.", x[0]) >= 0
+      return "time"
+    end
+    return "place"
+  end
+  return ""
+end
+
+# (a time in bars, or in ms: {bars: n} or {ms: n})
+def cube_time(x, where)
+  if type(x) == "number"
+    if x < 0
+      fail where + ": a time is 0 or more"
+    end
+    return {bars: x}
+  end
+  let s = upper(trim(x))
+  let divs = cube_divs()
+  if has(divs, s)
+    return {bars: divs[s]}
+  end
+  let w = split(s, " ")
+  let n = num(w[0])
+  if len(w) == 2 and n >= 0
+    if w[1] == "BARS" or w[1] == "BAR"
+      return {bars: n}
+    end
+    if w[1] == "BEATS" or w[1] == "BEAT"
+      return {bars: n / 4}
+    end
+    if w[1] == "MS"
+      return {ms: n}
+    end
+  end
+  fail where + ": a time is bars (a number), \"3 beats\", \"500 ms\" or a division as \"1/8 T\", not " + x
+end
+
+# (the tempo divisions a path's place can keep, in bars, by their names on the screen)
+def cube_divs()
+  return {"4 BARS": 4, "2 BARS": 2, "1 BAR": 1, "1/2": 0.5, "1/4": 0.25, "1/8": 0.125, "1/16": 0.0625, "1/32": 0.03125,
+    "1/4 T": 1 / 6, "1/8 T": 1 / 12, "1/16 T": 1 / 24, "1/8 DOT": 0.1875}
+end
+
+# (a leg as path.set takes it: a tempo division's number, else 0 and ms at the song's tempo)
+def cube_leg(t, where)
+  if has(t, "ms")
+    if t.ms > 600000
+      fail where + ": a leg of " + t.ms + " ms; ten minutes at most"
+    end
+    return {time: round(t.ms), sync: 0}
+  end
+  let names = ["MS", "4 BARS", "2 BARS", "1 BAR", "1/2", "1/4", "1/8", "1/16", "1/32", "1/4 T", "1/8 T", "1/16 T", "1/8 DOT"]
+  let divs = cube_divs()
+  let ms = t.bars * 4 * 60000 / song.bpm
+  for nm in names as s
+    if s > 0 and abs(divs[nm] - t.bars) < 0.000001
+      return {time: round(min(ms, 600000)), sync: s}
+    end
+  end
+  if ms > 600000
+    fail where + ": a leg of " + round(ms) + " ms at " + song.bpm + " BPM; ten minutes at most"
+  end
+  return {time: round(ms), sync: 0}
+end
+
+# the path moved by BY: [dx, dy, dz] (a number moves X). A transposition, a sequence
+def slide_path(p, by)
+  let d = by
+  if type(d) == "number"
+    d = [d, 0, 0]
+  end
+  d = cube_xyz(d, "slide_path")
+  return cube_moved(path(p), ["slide", d])
+end
+
+# the path mirrored across the middle of the cube along AXES ("y", "xz"; a list too): an inversion
+def mirror_path(p, axes)
+  let m = [0, 0, 0]
+  let s = axes
+  if type(s) == "list"
+    s = join(s, "")
+  end
+  for ch in lower(str(s))
+    let a = index("xyz", ch)
+    if a < 0
+      fail "mirror_path: the axes are letters x, y and z, not " + ch
+    end
+    m[a] = 1
+  end
+  return cube_moved(path(p), ["mirror", m])
+end
+
+# (each place of a path moved: a list at once, a name when the cube is known)
+def cube_moved(p, mv)
+  let out = []
+  for x in p
+    let what = cube_item(x)
+    if what == "place"
+      if type(x) == "list"
+        push(out, cube_move(cube_xyz(x, "path"), mv))
+      else
+        if type(x) == "map"
+          let y = copy(x)
+          push(y.moves, mv)
+          push(out, y)
+        else
+          push(out, {at: x, moves: [mv]})
+        end
+      end
+    else
+      push(out, x)
+    end
+  end
+  return out
+end
+
+# the path's times multiplied by K: 2 takes twice as long (augmentation), 0.5 half (diminution)
+def stretch_path(p, k)
+  if type(k) != "number" or k < 0
+    fail "stretch_path: a number, 0 or more"
+  end
+  let out = []
+  for x in path(p) as i
+    if cube_item(x) == "time"
+      let t = cube_time(x, "stretch_path, item " + i)
+      if has(t, "ms")
+        push(out, str(t.ms * k) + " ms")
+      else
+        push(out, t.bars * k)
+      end
+    else
+      push(out, x)
+    end
+  end
+  return out
+end
+
+# ---------------------------------------------------------------- rhythm: Euclid's recipe where a rhythm is wanted
+# a list of STEPS places: on each of Euclid's HITS (spread as evenly as STEPS allow, turned ROT) it goes on to the next
+# of PLACES, and holds between. For chip_ticks (a tick a step) or steps_path
+def euclid_walk(places, steps, hits, rot)
+  if type(places) != "list" or len(places) == 0
+    fail "euclid_walk: a list of places to go round"
+  end
+  let out = []
+  let at = -1
+  for h in euclid(steps, hits, rot)
+    if h or at < 0
+      at = (at + 1) % len(places)
+    end
+    push(out, places[at])
+  end
+  return out
+end
+
+# a path that jumps from place to place, each held EACH long (a time, as "1/16"): one place a step of a list such as
+# euclid_walk gives, round and round. Each change takes two of the path's 16 places, so eight changes at most
+def steps_path(places, each)
+  if type(places) != "list" or len(places) == 0
+    fail "steps_path: a list of places, one a step"
+  end
+  let t = cube_time(each, "steps_path")
+  let out = []
+  let i = 0
+  while i < len(places)
+    let n = 1
+    while i + n < len(places) and cube_same(places[i + n], places[i])
+      n = n + 1
+    end
+    if len(out) > 0
+      push(out, 0)
+    end
+    push(out, places[i])
+    if has(t, "ms")
+      push(out, str(t.ms * n) + " ms")
+    else
+      push(out, t.bars * n)
+    end
+    push(out, places[i])
+    i = i + n
+  end
+  push(out, 0)
+  push(out, {loop: 0})
+  return path(out)
+end
+
+# (two places the same: names by name, lists by their numbers)
+def cube_same(a, b)
+  if type(a) != type(b)
+    return false
+  end
+  if type(a) == "list"
+    if len(a) != len(b)
+      return false
+    end
+    for v in a as i
+      if v != b[i]
+        return false
+      end
+    end
+    return true
+  end
+  return a == b
+end
+
+# ---------------------------------------------------------------- paths, in a cube (drive's: cube_place is cube's)
+# (a path's places as path.set takes them, the names looked up in C, and its loop and release points)
+def cube_path(c, p)
+  let places = []
+  let names = []
+  let leg = none
+  let back = none
+  let loop = -1
+  let rel = -1
+  let smooth = 0
+  let sets = []
+  for x in p as i
+    let what = cube_item(x)
+    if what == "set"
+      push(sets, x)
+    end
+    if what == "time"
+      let t = cube_time(x, "path, item " + i)
+      if len(places) == 0
+        back = t
+      else
+        if leg != none
+          fail "path, item " + i + ": two times in a row"
+        end
+        leg = t
+      end
+    end
+    if what == "place"
+      let at = cube_place(c, x, "path, item " + i)
+      let l = {time: 0, sync: 0}
+      if leg != none
+        l = cube_leg(leg, "path, item " + i)
+      end
+      push(places, {x: at[0], y: at[1], z: at[2], time: l.time, sync: l.sync, smooth: 0})
+      if type(x) == "string"
+        push(names, x)
+      else
+        if type(x) == "map" and type(x.at) == "string"
+          push(names, x.at)
+        else
+          push(names, none)
+        end
+      end
+      leg = none
+    end
+  end
+  if leg != none
+    if back != none
+      fail "path: a time at both ends; one is the way back to the first place"
+    end
+    back = leg
+  end
+  if back != none and len(places) > 0
+    let l = cube_leg(back, "path, the way back")
+    places[0].time = l.time
+    places[0].sync = l.sync
+  end
+  for s in sets
+    if has(s, "loop")
+      loop = cube_point(s.loop, names, "loop")
+    end
+    if has(s, "release")
+      rel = cube_point(s.release, names, "release")
+    end
+    if has(s, "smooth") and s.smooth
+      smooth = 1
+    end
+  end
+  if smooth
+    for q in places
+      q.smooth = 1
+    end
+  end
+  if len(places) > 16
+    fail "path: " + len(places) + " places; a path holds 16"
+  end
+  return {places: places, loop: loop, rel: rel}
+end
+
+# (a loop or release point: a place's number, or the first place of that name)
+def cube_point(v, names, what)
+  if type(v) == "number"
+    if v < 0 or v >= len(names) or v != floor(v)
+      fail "path: the " + what + " point is a place, 0 to " + (len(names) - 1)
+    end
+    return v
+  end
+  let i = index(names, v)
+  if i < 0
+    fail "path: the " + what + " point " + str(v) + " is not a place on it"
+  end
+  return i
+end

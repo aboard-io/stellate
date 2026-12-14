@@ -1,9 +1,10 @@
-# CHRISTMAS, of the RAGTIME family: 84 BPM, straight, 4/4, in C ION.
+# CHRISTMAS, POPULAR SONG · 84 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js christmas
 use "genres"
 use "grooves"
 
 genre("CHRISTMAS", "RAGTIME")
+tradition("POPULAR SONG")
 tempo(84, 0)
 meter("4/4")
 key("C", "ION", "ION")

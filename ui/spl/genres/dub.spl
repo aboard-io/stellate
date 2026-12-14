@@ -6,6 +6,7 @@ use "genres"
 use "grooves"
 
 genre("DUB", "")
+tradition("JAMAICAN")
 tempo(70, 0)
 meter("4/4")
 key("G", "AEO", "PENT")

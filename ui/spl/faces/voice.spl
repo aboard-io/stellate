@@ -1,0 +1,20 @@
+# The VOICE panel on SOUND. RUN keeps your own.
+# point: two settings as one dot. radar: several as one shape. rows: always there. more: under MORE.
+# @face voice
+use "faces"
+let face = {
+  title: "VOICE",
+  point: [setting("cut"), setting("res")],
+  radar: [setting("fenv"), setting("keytrack"), setting("drive"), setting("width"), setting("accent"), setting("glide")],
+  rows: [
+    [setting("filter"), named(setting("glideMode"), "GLIDE")],
+    [setting("fshape"), setting("panMode")],
+    [setting("level"), drums(setting("choke"))],
+    [pitched(setting("board")), pitched(setting("sympathy")), pitched(setting("hammerNoise"))]
+  ],
+  more: [
+    [setting("age"), setting("rate"), pitched(command("track.tuning")), pitched(commandwith("tuning.import", {where: "track"}))],
+    [setting("slop"), setting("law"), pitched(command("track.para"))],
+    [setting("bits"), command("track.dac"), pitched(command("track.paraTrig"))]
+  ]
+}

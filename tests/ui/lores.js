@@ -389,7 +389,7 @@ module.exports = (H, assert) => {
     for (const mode of [3, 0, 1]) { V.selectTrack(trackOfMode(mode)); for (const p of LO.pages) { if (p.tab === 'more') C.exec('lo.card', { card: p.key }); else C.exec('lo.tab', { tab: p.key });
       for (const v of LO.viewsOk(p).length ? LO.viewsOk(p) : [{ key: null }]) { if (v.key) U.lo.view[p.key] = v.key; H.frames(1); yield p.key + '/' + (v.key || '') + ' (' + mode + ')'; } } }
     V.selectTrack(trackOfMode(0));
-    for (const kind of Object.keys(LO.SHEETS)) { C.exec('lo.sheet', { kind, slot: 0, mode: 'move', page: 'notes', k: 0, t: 0, i: 0, cmd: 'song.scale', args: {} }); H.frames(1); yield 'sheet ' + kind; C.exec('lo.sheetClose'); }
+    for (const kind of Object.keys(LO.SHEETS)) { const sa = { kind, slot: 0, mode: 'move', page: 'notes', k: 0, t: 0, i: 0, cmd: 'song.scale', args: {} }; if (!C.can('lo.sheet', sa)) continue; C.exec('lo.sheet', sa); H.frames(1); yield 'sheet ' + kind; C.exec('lo.sheetClose'); }
     for (const z of [0, 1, 2]) { C.exec('lo.tab', { tab: 'notes' }); view('notes', 'grid'); U.lo.zoom = z; H.frames(1); yield 'notes zoom ' + z; } U.lo.zoom = 1;
     U.lo.tip = { text: 'A card', id: 'x' }; H.frames(1); yield 'a tip'; U.lo.tip = null;
     LO.numpad('BPM', Object.assign(C.bind('song.bpm'), { step: 1 })); H.frames(1); yield 'the number pad'; U.lo.numpad = null;
@@ -924,7 +924,7 @@ module.exports = (H, assert) => {
         press('spl.compare','saved'); assert.strictEqual(heard.len,112);
         press('spl.compare','mix'); assert.strictEqual(heard.len,80);
         assert.strictEqual(json(),base);
-        press('spl.update'); assert(K.dialog); tapId('dlg.b1'); H.frames(2);
+        press('spl.update'); assert(!K.dialog,'no question: undo restores the SUB'); H.frames(2);
         assert.strictEqual(LO.viewOf('notes'),'subs');
         assert.deepStrictEqual(sub().vars.map(v=>v.rep),[1,2,1,1]);
         assert.strictEqual(Doc.history.length,n+1);
@@ -945,7 +945,7 @@ module.exports = (H, assert) => {
         const choose=K.hits.find(h=>h.cmd==='motion.scene');
         assert(choose); tap(...H.center(choose));
         const items=LO.sheetDef(U.lo.sheet).items;
-        assert.strictEqual(items[0].label,'1  PEAK HOLD'); assert.strictEqual(items[0].hint,'CH 1');
+        assert.strictEqual(items[0].label,'1  PEAK HOLD'); assert.strictEqual(items[0].hint,'LAYER 1');
         assert.strictEqual(items[1].label,'2  EMPTY');
         row('1  PEAK HOLD'); H.frames(2);
         const control=scene=>{
@@ -999,9 +999,9 @@ module.exports = (H, assert) => {
         await C.exec('spl.open',{name:A.wipePath(200),preview:true,ch:2}); H.frames(2);
         assert(hit('lo.sp.pixel.0') && hit('lo.sp.pixel.1'));
         tapId('lo.sp.pixel.0'); assert(await H.until(()=>A.pixelDraft()?.busy===false));
-        assert(!U.spl.src.includes('{"v":8}'));
+        assert(!U.spl.src.includes('{"v": 8}'));
         tapId('lo.sp.source'); H.frames(2); assert(A.pixelDraft().source);
-        tapId('lo.sp.picture'); assert(await H.until(()=>U.spl.src.includes('{"v":8}')));
+        tapId('lo.sp.picture'); assert(await H.until(()=>U.spl.src.includes('{"v": 8}')));
         assert.strictEqual(json(),base);
       });
     } finally {
@@ -2347,6 +2347,28 @@ module.exports = (H, assert) => {
     });
   };
 
+  T['lo-res: by touch, CUBE: the kit\'s cube (K.cube, HI-RES CUBE\'s), its views a tap each, the point dragged, WANDER a path, RETRACE where it went'] = async () => {
+    await lores(async () => {
+      const before = json(), p = trackOfMode(0); V.selectTrack(p); U.op = 0; C.exec('op.kind', { k: 0, type: 'TABLE' }); C.exec('table.newCube', {}); await H.tick(4); H.frames(1); C.exec('table.use', {});
+      C.exec('lo.card', { card: 'table' }); view('table', 'cube'); U.table.view = 2; delete U.cubeView['lo.tb.k']; H.frames(2);
+      assert(LO.pages.find(q => q.key === 'table').name === 'CUBE', 'the page is CUBE, as on HI-RES');
+      const pic = K.hits.find(h => /^lo\.tb\.k\./.test(h.id)); assert(pic, 'the kit\'s cube, drawn bare');
+      assert(!K.hits.some(h => /^lo\.tb\.k\.(view|wander|retrace)$/.test(h.id)), 'no small strip buttons: its own are finger-sized');
+      const tapCmd = (cmd, ok = () => true) => { let h = null; for (let k = 0; k < 30 && !h; ++k) { U.lo.scr['lo.tb.cb'] = { y: k * 20, v: 0 }; H.frames(1); h = K.hits.find(q => q.cmd === cmd && ok(q.args || {}) && q.h >= 20 && q.y >= LO.R.y && q.y + q.h <= LO.R.y + LO.R.h); }
+        assert(h, 'a control for ' + cmd); const r0 = C.reached.get(cmd) || 0; tap(...H.center(h)); assert(C.reached.get(cmd) > r0, cmd + ' by a tap'); assert(H.touched.has(cmd), cmd + ' by a finger'); };
+      for (const v of ['slices', 'frames', 'ribbon', 'wire']) { tapCmd('cube.view', a => a.v === v); assert.strictEqual(K.cube.state('lo.tb.k').view, v, 'seen as ' + v); }
+      tapCmd('table.view', a => a.v === 1); assert.strictEqual(U.table.view, 1, '3D: the waterfall'); tapCmd('cube.view', a => a.v === 'slices'); assert(U.table.view === 2 && K.cube.state('lo.tb.k').view === 'slices', 'and back to the cube');
+      U.lo.scr['lo.tb.cb'] = { y: 0, v: 0 }; H.frames(1);
+      const xy = H.hit('lo.tb.k.xy'); assert(xy && xy.h >= 30, 'the X-Y slice, finger-sized'); const x0 = V.patch().ops[0].pos;
+      const tch = { pointerType: 'touch', pointerId: 2, isPrimary: true }; H.drag(xy.x + xy.w * 0.2, xy.y + xy.h * 0.5, xy.x + xy.w * 0.8, xy.y + xy.h * 0.3, 6, tch);
+      assert(V.patch().ops[0].pos !== x0, 'the point dragged by a finger: X ' + x0 + ' to ' + V.patch().ops[0].pos); H.frames(10);
+      const paths = () => (V.patch().paths || []).length, n0 = paths();
+      tapCmd('cube.wander'); assert(paths() === n0 + 1 && V.patch().ops[0].drive === n0 + 1, 'WANDER: a path, walked');
+      tapCmd('cube.retrace'); assert(paths() >= n0 + 1, 'RETRACE: where the point went');
+      while (window.S88Doc.canUndo() && json() !== before) V.undo();
+    });
+  };
+
   // (the frames of a set of one's own, below the fold on a small screen: the walk reaches the view, a finger the tools)
   T['lo-res: by touch, a set of one\'s own: its frames added, copied, moved, deleted; MORPH TO HERE and PLAY FROM on the frame'] = async () => {
     await lores(async () => {
@@ -2721,7 +2743,8 @@ module.exports = (H, assert) => {
       await C.exec('song.init',{}, {confirmed:true});
       await lores(async()=>{
         G.icon=(name,...args)=>{drawn.add(name); return icon(name,...args);};
-        tapId('lo.tab.mix'); view('mix','master'); LO.scrollBy('lo.mx.ms',168); H.frames(2);
+        tapId('lo.tab.mix'); view('mix','master'); LO.scrollBy('lo.mx.ms',112); H.frames(2);
+        { const more=K.hits.find(h=>h.cmd==='view.more' && (h.args||{}).id==='lo.master' && h.y+h.h<=LO.TABY); assert(more,'MASTER OUTPUT is behind MORE: set once a song'); if(!K.isMore('lo.master')) tap(...H.center(more)); assert(K.isMore('lo.master'),'opened by a finger'); LO.scrollBy('lo.mx.ms',56); H.frames(2); }
         for(const [key,bar,label] of [['comp','gain','GAIN MATCH'],['monoBass','monoHz','MONO BASS'],
           ['limiter','ceiling','LIMITER'],['dither','bits','DITHER <16']]) {
           if (key==='dither') { LO.scrollBy('lo.mx.ms',64); H.frames(2); }
@@ -2870,6 +2893,16 @@ module.exports = (H, assert) => {
       assert(C.reached.get('band.mixIn') > 0 && M.song.band.moreLike && M.song.band.moreLike.to === g0, 'MIX IN'); assert(H.calls.some(c => c[0] === 'replaceSong') && !H.calls.some(c => c[0] === 'stop'), 'at the next bar, playing on');
       assert(H.texts.some(t => /^PUSHED 25% TOWARD /i.test(t.s)), 'the line says what changed');
       tapId('lo.bd.m.3.0'); H.frames(1); assert.strictEqual(json(), river, 'UNDO');
+      C.exec('band.pick', { name: 'WALTZ' }); view('band', 'new'); H.frames(1);
+      const gameButton = cmd => {
+        const h = K.hits.find(h => h.cmd === cmd && h.h >= 10);
+        assert(h, cmd + ' visible'); return h;
+      };
+      tap(...H.center(gameButton('band.dice'))); H.frames(1);
+      assert(U.band.dice && gameButton('band.hold'), 'the historical score has A and B controls');
+      tap(...H.center(gameButton('band.newSong'))); await H.until(() => M.song.band?.score); H.frames(1);
+      assert.strictEqual(M.song.band.score.seeds.length, 2);
+      C.exec('band.undo'); H.frames(1); assert.strictEqual(json(), river);
       // a double tap (two taps, the first a tap): its song on ARRANGE, playing; two flicks are not a double tap
       view('band', 'genres'); H.frames(1); const r1 = rows()[1], g1 = r1.args.name, [x1, y1] = H.center(r1);
       H.drag(x1, y1, x1, y1 - 30, 4, touch); H.down(x1, y1, touch); H.up(x1, y1, touch); H.frames(1); await H.tick(4); assert.strictEqual(json(), river, 'a flick then a tap: no song');
@@ -2898,8 +2931,9 @@ module.exports = (H, assert) => {
       LO.scrollBy('lo.md.lfo', 300); H.frames(1); const g = by('lfo.glide'); assert(g, 'GLIDE'); drag(g, g.x + 4, g.y + g.h / 2, g.x + g.w - 4, g.y + g.h / 2);
       assert(V.patch().lfo[0].glide > 0, 'GLIDE dragged up');
       C.exec('lo.card', { card: 'sound' }); view('sound', 'op'); U.op = 0; H.frames(1);
-      tapCmd('lo.sheet', a => a.kind === 'opKind'); row('OSC');
-      tapCmd('lo.sheet', a => a.kind === 'opWave'); row('ADDITIVE'); H.frames(1); assert.strictEqual(V.patch().ops[0].wave, 28, 'ADDITIVE');
+      // (docs/CUBE.md) OSC is the one oscillator now (a TABLE on BASICS); an OSC on ADDITIVE comes only from a kept sound
+      tapCmd('lo.sheet', a => a.kind === 'opKind'); row('OSC'); H.frames(1); assert(V.patch().ops[0].type === 'TABLE' && V.patch().ops[0].table === 'BASICS', 'OSC: the oscillator, on BASICS');
+      window.S88Doc.dispatch([window.S88Ops.set(['tracks', M.song.tracks.indexOf(V.tr()), 'patch', 'ops', 0], M.op({ type: 'OSC', wave: 28 }))], { label: 'ADDITIVE' }); H.frames(2); assert.strictEqual(V.patch().ops[0].wave, 28, 'ADDITIVE');
       LO.scrollBy('lo.op', 80); H.frames(1); const pb = hit('op0.parts'); drag(pb, pb.x + 3, pb.y + 4, pb.x + pb.w * 0.5, pb.y + 4);
       assert(V.patch().ops[0].partials.slice(1, 8).some(v => v > 50), 'partials drawn with a finger: ' + JSON.stringify(V.patch().ops[0].partials) + ' ' + JSON.stringify([pb.x, pb.y, pb.w, pb.h, !!pb.down, !!pb.move]));
       // TABLE on a track with no wavetable of its own: another track's
@@ -3066,6 +3100,8 @@ module.exports = (H, assert) => {
     const saved = json();
     await lores(async () => {
       V.selectTrack(trackOfMode(0)); tapId('lo.tab.more'); tapId('lo.more.sound'); view('sound', 'voice');
+      { const more = () => K.hits.find(h => h.cmd === 'view.more' && (h.args || {}).id === 'lo.dac' && h.y >= 20 && h.y + h.h <= 190); // (the DAC, PARAPHONIC and TUNING are behind MORE: set once a song)
+        for (let k = 0; k < 40 && !more(); ++k) { H.drag(160, 150, 160, 110, 6, touch); H.wait(400); H.frames(2); } assert(more(), 'the fold\'s MORE'); if (!K.isMore('lo.dac')) tap(...H.center(more())); assert(K.isMore('lo.dac') && H.touched.has('view.more'), 'opened by a finger'); H.frames(2); }
       const t = U.track, find = () => K.hits.find(h => h.cmd === 'track.tuning' && h.h >= 20 && h.y >= 20 && h.y + h.h <= 190);
       for (let k = 0; k < 20 && !find(); ++k) { H.drag(160, 160, 160, 60, 6, touch); H.wait(400); H.frames(2); }
       const h = find(); assert(h, 'the TUNING row');
@@ -3081,15 +3117,19 @@ module.exports = (H, assert) => {
   T['lo-res: SOUND VOICE: the DAC (the song\'s, and the track\'s own: 8-BIT) chosen by a finger, one undo'] = async () => {
     await lores(async () => {
       V.selectTrack(trackOfMode(0)); tapId('lo.tab.more'); tapId('lo.more.sound'); view('sound', 'voice');
+      // (short drags: a long one flings the short list past the row between looks)
+      { const more = () => K.hits.find(h => h.cmd === 'view.more' && (h.args || {}).id === 'lo.dac' && h.y >= 20 && h.y + h.h <= 190); // (the DAC, PARAPHONIC and TUNING are behind MORE: set once a song)
+        for (let k = 0; k < 40 && !more(); ++k) { H.drag(160, 150, 160, 110, 6, touch); H.wait(400); H.frames(2); } assert(more(), 'the fold\'s MORE'); if (!K.isMore('lo.dac')) tap(...H.center(more())); assert(K.isMore('lo.dac') && H.touched.has('view.more'), 'opened by a finger'); H.frames(2); }
       const find = () => K.hits.find(h => h.cmd === 'machine.dac' && h.h >= 20 && h.y >= 20 && h.y + h.h <= 190);
-      for (let k = 0; k < 20 && !find(); ++k) { H.drag(160, 160, 160, 60, 6, touch); H.wait(400); H.frames(2); }
+      for (let k = 0; k < 40 && !find(); ++k) { H.drag(160, 150, 160, 110, 6, touch); H.wait(400); H.frames(2); }
       const h = find(); assert(h, 'the DAC row');
       tap(...H.center(h)); row('CLEAN');
       assert.strictEqual((M.song.machine || {}).dac, 'CLEAN', 'CLEAN chosen');
       V.undo(); assert.notStrictEqual((M.song.machine || {}).dac, 'CLEAN', 'one undo');
       // the track's own converter, beside it: 8-BIT on this track only, SONG for the others
       const t = U.track, findT = () => K.hits.find(h => h.cmd === 'track.dac' && h.h >= 20 && h.y >= 20 && h.y + h.h <= 190);
-      for (let k = 0; k < 20 && !findT(); ++k) { H.drag(160, 160, 160, 60, 6, touch); H.wait(400); H.frames(2); }
+      // (the track's DAC is the row above the song's: back up the list)
+      for (let k = 0; k < 40 && !findT(); ++k) { H.drag(160, 110, 160, 150, 6, touch); H.wait(400); H.frames(2); }
       const ht = findT(); assert(ht, 'the track DAC row');
       tap(...H.center(ht)); row('8-BIT');
       assert.strictEqual(M.song.tracks[t].dac, '8-BIT', '8-BIT on the track');
@@ -3125,7 +3165,7 @@ module.exports = (H, assert) => {
       V.selectTrack(a); tapId('lo.tab.mix'); view('mix', 'inserts'); U.mix.slot = 0; H.frames(1);
       const seen = f => K.hits.find(h => f(h) && h.h >= 20 && h.y >= 20 && h.y + h.h <= 190);
       const find = f => { for (let k = 0; k < 20 && !seen(f); ++k) { H.drag(160, 170, 160, 90, 6, touch); H.wait(400); H.frames(2); } return seen(f); };
-      const p = find(h => h.cmd === 'insert.param'); assert(p, 'a setting');
+      const p = find(h => h.cmd === 'insert.param' && h.kind !== 'pick'); assert(p, 'a setting that is a bar (the first, RATE, is a choice)');
       const before = JSON.stringify(I(a)[0].p), [px, py] = H.center(p); drag(p, px, py, Math.min(p.x + p.w - 2, px + 40), py);
       assert.notStrictEqual(JSON.stringify(I(a)[0].p), before, 'a setting moved'); V.undo();
       const g = find(h => h.cmd === 'insert.gate'); assert(g, 'a gate step');
@@ -3268,6 +3308,116 @@ module.exports = (H, assert) => {
       while (window.S88Doc.canUndo() && json() !== saved) V.undo();
     });
     assert.strictEqual(json(), saved, 'back to the start');
+  };
+
+  // ------------------------------------------------------------------ STUDIOS as rooms, and the DJ decks, by a finger
+  // a control of a form by its command, scrolled to; a tap on it, and the room's time passing (its notes sound and stop)
+  const roomTools = form => {
+    const A = window.S88App, seen = f => K.hits.find(h => f(h) && h.h >= 20 && h.y >= 28 && h.y + h.h <= LO.TABY);
+    const find = f => { H.frames(1); for (let k = 0; k < 24 && !seen(f); ++k) { U.lo.scr[form()] = { y: k * 28, v: 0 }; H.frames(1); } return seen(f); };
+    const pass = async (n = 8) => { for (let i = 0; i < n; ++i) { H.wait(250); await H.tick(1); } H.frames(1); };
+    const tapCmd = async (cmd, f = () => true, n = 8) => { const h = find(q => q.cmd === cmd && f(q.args || {})); assert(h, 'a control for ' + cmd + ' on ' + form() + ' (' + U.room.phase + '): ' + K.hits.map(q => q.cmd || q.id).join(' ')); const r0 = C.reached.get(cmd) || 0; tap(...H.center(h)); await pass(n); assert(C.reached.get(cmd) > r0 && H.touched.has(cmd), cmd + ' by a finger in ' + U.room.id + ' (' + U.room.phase + ', ' + h.id + (h.disabled ? ', a ghost: ' + C.whyNot(cmd, h.args || {}) : '') + ')'); };
+    const sheetRow = async (label, n = 8) => { tapId('lo.rm.more'); row(label); await pass(n); };
+    const inRoom = async (name, body) => { const start = V.clone(M.song);
+      try { await lores(async () => { await C.exec('room.open', { name }); H.frames(2); assert.strictEqual(U.lo.card, 'studios', 'the room is STUDIOS\'s'); assert(H.hit('lo.rm.more') && H.hit('lo.back'), 'LEAVE, the name, MORE'); K.lint.clear(); await body(); H.frames(1); assert.deepStrictEqual([...K.lint.keys()], [], 'no lints in ' + name); }); }
+      finally { if (U.room.id) C.exec('room.leave'); C.exec('transport.stop'); A.setSong(JSON.stringify(start)); H.frames(1); } };
+    return { A, find, pass, tapCmd, sheetRow, inRoom };
+  };
+  T['lo-res: STUDIOS: a room by a finger: CHORDS from its tile; MY TURN, a numeral in each place, one taken out, PLAY, NEXT; its steps; the lesson put away; LEAVE'] = async () => {
+    const start = V.clone(M.song), { A, tapCmd, sheetRow, pass } = roomTools(() => A.room() ? 'lo.rm' : 'lo.studios');
+    try {
+      await lores(async () => {
+        LO.go('studios'); H.frames(2);
+        await tapCmd('room.open', a => a.name === 'chords', 16); assert(await H.until(() => A.room())); H.frames(2);
+        assert.strictEqual(A.room().surface, 'chords'); assert.strictEqual(U.lo.card, 'studios'); assert(!H.hit('lo.v.studios.cards'), 'the room, not the list of studios');
+        await sheetRow('3 '); assert.strictEqual(U.room.step, 2, 'a step from the list');
+        await tapCmd('room.try'); assert.strictEqual(U.room.phase, 'do', 'MY TURN');
+        for (const d of [0, 4, 3]) await tapCmd('room.chord', a => a.d === d); assert.strictEqual(U.room.phase, 'do', 'I V IV: not the four of pop');
+        await tapCmd('room.chord.clear', a => a.i === 2); await tapCmd('room.chord', a => a.d === 5); await tapCmd('room.chord', a => a.d === 3);
+        assert.strictEqual(U.room.phase, 'recap', 'I V vi IV');
+        await tapCmd('room.chords.play', () => true, 2); await tapCmd('room.chords.play', () => true, 4); // (and stopped)
+        await tapCmd('room.next'); assert.strictEqual(U.room.step, 3, 'NEXT');
+        await sheetRow('BACK A STEP'); assert.strictEqual(U.room.step, 2, 'BACK');
+        await tapCmd('room.show', () => true, 40); assert.strictEqual(U.room.phase, 'do', 'SHOW ME, then your turn');
+        await sheetRow('HOW IT WENT'); assert.strictEqual(U.room.counts, 1); await sheetRow('HOW IT WENT');
+        await sheetRow('PUT THE LESSON AWAY'); assert.strictEqual(U.room.lesson, 0); H.frames(1); await tapCmd('room.lesson'); assert.strictEqual(U.room.lesson, 1, 'the lesson back');
+        tapId('lo.back'); await pass(); assert(!A.room(), 'LEAVE'); assert(H.touched.has('room.leave'));
+        H.frames(1); assert(K.hits.some(h => h.cmd === 'room.open'), 'the studios again');
+      });
+    } finally { if (U.room.id) C.exec('room.leave'); C.exec('transport.stop'); A.setSong(JSON.stringify(start)); U.room.lesson = 1; U.room.counts = 0; H.frames(1); }
+  };
+  T['lo-res: STUDIOS: CUBES by a finger: the point as bars, WRAP, the chord walk, the density, a chip\'s ticks'] = async () => {
+    const { A, tapCmd, find, inRoom } = roomTools(() => 'lo.rm');
+    await inRoom('cubes', async () => {
+      await tapCmd('room.try'); assert(find(h => h.id === 'lo.rm.pos') && find(h => h.id === 'lo.rm.posZ'), 'the point: X, Y and Z as bars');
+      C.exec('room.step', { k: 2 }); await tapCmd('room.try'); await tapCmd('op.value', a => a.key === 'wrapX'); assert.strictEqual(U.room.phase, 'recap', 'X wrapped');
+      C.exec('room.step', { k: 4 }); await tapCmd('room.try'); for (const mv of ['R', 'L', 'UP']) await tapCmd('chord.walk', a => a.move === mv); assert.strictEqual(U.room.phase, 'recap', 'a walk of four');
+      C.exec('room.step', { k: 5 }); await tapCmd('room.try'); for (let i = 0; i < 4; ++i) await tapCmd('rhythm.density', a => a.d === 1); assert.strictEqual(U.room.phase, 'recap', 'swept');
+      C.exec('room.step', { k: 6 }); await tapCmd('room.try'); await tapCmd('chip.add'); await tapCmd('chip.set', a => a.v[1] === 42); assert.strictEqual(U.room.phase, 'recap', 'the chip steps the point');
+    });
+  };
+  T['lo-res: STUDIOS: MIX\'s one fader, FORM\'s blocks, EAR\'s choices, a part of GENRES on its grid, FUX\'s CHECK and a rack\'s knobs, each by a finger'] = async () => {
+    const { A, find, tapCmd, sheetRow, pass, inRoom } = roomTools(() => 'lo.rm');
+    await inRoom('mix', async () => {
+      await tapCmd('room.mix.start'); assert.strictEqual(U.room.phase, 'do');
+      const f = find(h => h.id === 'lo.rm.fader'); assert(f && f.h >= 26, 'the one fader, a finger high'); drag(f, f.x + 10, f.y + f.h / 2, f.x + f.w * 0.82, f.y + f.h / 2); await pass(2);
+      assert(M.song.tracks[0].level > 50 && H.touched.has('room.mix.set'), 'the drums brought up by a finger: ' + M.song.tracks[0].level);
+      await tapCmd('room.play', () => true, 2); C.exec('transport.stop');
+    });
+    await inRoom('form', async () => {
+      await tapCmd('room.try'); await tapCmd('room.block', a => a.name === 'VERSE'); await tapCmd('room.block', a => a.name === 'CHORUS');
+      assert.deepStrictEqual(A.roomBlocks().order, ['VERSE', 'CHORUS']);
+      await tapCmd('room.block.take', a => a.i === 0); assert.deepStrictEqual(A.roomBlocks().order, ['CHORUS']);
+      await tapCmd('room.form.play', () => true, 2); C.exec('transport.stop');
+    });
+    await inRoom('ear', async () => {
+      await tapCmd('room.ear.play', () => true, 40); assert.strictEqual(U.room.phase, 'do', 'START: the first question played');
+      const c = A.roomEar().c; await tapCmd('room.ear.pick', a => a.i === c, 40); assert.strictEqual(A.roomEar().right, 1, 'a pick right, by a finger');
+    });
+    await inRoom('genres', async () => {
+      const k = A.room().lesson.findIndex(st => st.section && st.part != null); assert(k >= 0, 'a part to write');
+      await C.exec('room.step', { k }); H.frames(2);
+      const g = find(h => h.id === 'lo.rm.pad'); assert(g && g.h >= 26, 'the part\'s grid'); const n0 = A.roomPad().notes.length;
+      tap(g.x + 4, g.y + 6); await pass(2); assert.strictEqual(U.room.phase, 'do', 'a tap on the grid is your turn'); assert.strictEqual(A.roomPad().notes.length, n0 + 1, 'and a note there');
+      await tapCmd('room.play', () => true, 2); C.exec('transport.stop'); await pass(2);
+      const kin = LO.sheetDef({ kind: 'room' }).items.filter(it => it.cmd === 'room.genre'); assert(kin.length > 0, 'its kin, to learn next');
+      await sheetRow(kin[0].label, 40); assert.strictEqual(U.room.genre, kin[0].label, 'another genre, by a finger'); assert(H.touched.has('room.genre'));
+    });
+    await inRoom('fux', async () => {
+      await tapCmd('room.try'); assert.strictEqual(U.lo.tab, 'notes', 'MY TURN: the line is written on NOTES'); U.course.open = 0; LO.go('studios'); H.frames(1);
+      await tapCmd('room.check'); assert(U.room.tries > 0, 'CHECK'); U.course.open = 0; LO.go('studios'); H.frames(1);
+      await tapCmd('lo.tab', a => a.tab === 'notes'); assert.strictEqual(U.lo.tab, 'notes', 'the line is written on NOTES'); LO.go('studios'); H.frames(1);
+    });
+    await inRoom('acid-line', async () => {
+      const kn = find(h => h.cmd === 'design.param'); assert(kn && kn.h >= 26, 'a knob the room chose, as a bar');
+      await sheetRow('START FRESH', 40); assert(A.room() && H.touched.has('room.fresh'), 'START FRESH');
+      U.room.phase = 'recap'; H.frames(1); await tapCmd('room.hear', a => a.which === 'after', 40);
+      await sheetRow('OPEN IN EDITOR'); assert(!A.room() && H.touched.has('room.edit'), 'OPEN IN EDITOR leaves with the song');
+    });
+  };
+  T['lo-res: DJ DECKS: a record loaded from its list, PLAY, CUE, a nudge, the PITCH and the place by a finger; SYNC; the mixer'] = async () => {
+    const A = window.S88App; let t = 100; A.dj.useClock(() => t);
+    const seen = f => K.hits.find(h => f(h) && h.h >= 26 && h.y >= 28 && h.y + h.h <= LO.TABY);
+    const find = f => { H.frames(1); const id = 'lo.dj.' + LO.viewOf('dj'); for (let k = 0; k < 16 && !seen(f); ++k) { U.lo.scr[id] = { y: k * 28, v: 0 }; H.frames(1); } return seen(f); };
+    const tapCmd = (cmd, f = () => true) => { const h = find(q => q.cmd === cmd && f(q.args || {})); assert(h, 'a control for ' + cmd + ': ' + K.hits.map(q => q.cmd || q.id).join(' ')); tap(...H.center(h)); assert(H.touched.has(cmd), cmd + ' by a finger'); };
+    const slide = id => { const h = find(q => q.id === id); assert(h && h.h >= 26, 'the bar ' + id); drag(h, h.x + h.w * 0.5, h.y + h.h / 2, h.x + h.w * 0.9, h.y + h.h / 2); };
+    const load = async (k, genre) => { tapCmd('lo.sheet', a => a.kind === 'djLoad' && a.i === k); row(genre); for (let i = 0; i < 400 && A.dj.deck(k).state !== 'READY'; ++i) await H.tick(1); assert.strictEqual(A.dj.deck(k).state, 'READY', 'deck ' + k + ' loaded'); H.frames(1); };
+    try {
+      await lores(async () => {
+        LO.go('dj'); H.frames(2); assert.strictEqual(U.page, 'dj', 'HI-RES\'s DJ page'); K.lint.clear();
+        assert(!K.hits.some(h => h.cmd === 'dj.play'), 'nothing on the deck: LOAD and nothing else');
+        await load(0, 'HOUSE'); assert(H.touched.has('dj.load'));
+        tapCmd('dj.play'); assert(A.dj.deck(0).playing, 'PLAY'); t += 2;
+        tapCmd('dj.nudge', a => a.dir === 1); slide('lo.dj.pitch0'); assert(A.dj.deck(0).pitch > 0 && H.touched.has('dj.pitch'), 'the PITCH up');
+        const o = find(q => q.id === 'lo.dj.over0'); tap(o.x + o.w * 0.5, o.y + o.h / 2); assert(H.touched.has('dj.seek'), 'a tap on the song moves there');
+        tapCmd('dj.cue'); assert(!A.dj.deck(0).playing, 'CUE: back and stopped');
+        view('dj', 'b'); await load(1, 'TECHNO'); tapCmd('dj.sync', a => a.deck === 1); assert(Math.abs(A.dj.apart().tempo) < 0.01, 'SYNC: one tempo');
+        view('dj', 'mixer'); slide('lo.dj.xf'); assert(A.dj.xf() > 50 && H.touched.has('dj.xfade'), 'the crossfader over');
+        slide('lo.dj.vol0'); assert(H.touched.has('dj.fader')); const low = find(q => q.id === 'lo.dj.low1'); drag(low, low.x + low.w * 0.6, low.y + low.h / 2, low.x + 1, low.y + low.h / 2);
+        assert.strictEqual(A.dj.deck(1).eq.low, A.dj.EQ_MIN, 'the LOW all the way down: gone'); assert(H.touched.has('dj.eq'));
+        H.frames(1); assert.deepStrictEqual([...K.lint.keys()], [], 'no lints');
+      });
+    } finally { A.dj.stopAll(); A.dj.set(0, { pitch: 0, eq: { low: 0 }, vol: 80 }); A.dj.set(1, { pitch: 0, eq: { low: 0 } }); A.dj.setXf(0); A.dj.useClock(null); C.exec('go.arrange'); H.frames(1); }
   };
   return T;
 };

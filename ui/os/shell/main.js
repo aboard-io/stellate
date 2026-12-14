@@ -126,12 +126,10 @@ function frontPanel() {
   K.button('t.undo', f.take(23), y, 23, h, { cmd: 'edit.undo', label: '' });
   K.button('t.redo', f.take(23), y, 23, h, { cmd: 'edit.redo', label: '' });
   f.take(2); K.button('t.console', f.take(23), y, 23, h, { cmd: 'console.open', label: '' }); // (THE CONSOLE in sight, not only on the backtick: Paul, 2026-12-12, "The REPL never showed up")
-  // the budget: the slots in use, the ROM and the RAM (section 22); then the master volume, always in reach, and the output
+  // the budget: the slots in use, the ROM and the RAM (section 22); then the master volume, always in reach
   if (V.budgetGauge) V.budgetGauge('t.budget', f.take(18), y, 18, h);
-  f.take(4); const mw = W - 6 - 14 - f.x;
-  if (V.masterBar && mw >= 50) { V.masterBar(f.x, y + 2, mw, h - 4);
-    const mx = W - 6 - 10; K.meterLR(mx, y, 10, h, M.masterLR, { up: true, segs: 8 });
-    K.region(mx, y, 10, h, { id: 't.meter', tip: 'Output level, left and right' }); }
+  f.take(4); const mw = W - 6 - f.x; // (the output's meter is the status line's: one, docs/HIG.md 7)
+  if (V.masterBar && mw >= 50) V.masterBar(f.x, y + 2, mw, h - 4);
 }
 
 // ======================================================================= row two: the song, and the page tabs
@@ -201,6 +199,8 @@ function sidebar() {
     K.elide('trk.n' + i, x + 30, y + 12, 66, t.name, silent ? 'g6' : 'ink', 'ui');
     const p = t.cur != null ? t.patterns[t.cur] : undefined;
     K.elide('trk.p' + i, x + 14, y + 28, 102, (p ? p.name : '—') + ' · ' + D.MODE_NAME(t.mode), 'g4', 'small');
+    // how the track's sound looks, in small (docs/HIG.md 9): its wave inside its envelope; a drum track's first pad
+    { const pad = /** @type {any} */ ((t.kit || [])[0]), snd = t.mode === 3 ? (pad && (pad.ops ? pad : pad.patch)) : t.mode === 4 ? null : t.patch; if (snd && ch >= 44) { G.well(x + 122, y + 25, 41, 12); G.waveArt(D.soundArt(snd, 4), x + 124, y + 27, 37, 8, silent ? 'wellDim' : 'wellText'); } }
     for (let v = 0; v < 8; ++v) { const a = act ? act[v] : 0; G.fill(x + 14 + v * 9, y + 40, 7, 6, a > 0.4 ? c : a > 0.05 ? c + 'd' : 'g8'); }
     K.meter(x + 14, y + ch - 10, 148, 5, lvl, { bg: 'g8', pad: 0, dim: silent });
     const mg = ((p && p.mangles) || []).filter(q => q.on).length; // (the pattern's chain: a track has none since version 2)
@@ -323,6 +323,7 @@ function statusBar() {
   K.elide('status', 98+width, 631, W-280-width, s, fresh ? 'recDk' : 'ink', 'ui');
   K.label('status.out', W - 168, 631, 30, 'OUT', 'g4', 'small');
   K.meterLR(W - 137, 625, 134, 12, M.masterLR, { segs: 24, bg: 'g13', unlit: 'g11' });
+  K.region(W - 137, 625, 134, 12, { id: 't.meter', tip: 'Output level, left and right' });
 }
 
 // ======================================================================= THE CONSOLE (54): a strip over the keyboard
@@ -527,7 +528,7 @@ let lastFrame = 0;
 function draw() {
   window.S88App.testSound.draft=null;
   window.S88App.testSound.voice=null;
-  K.hits = []; K.panels = []; K.bars = []; K.transient = null;
+  K.hits = []; K.panels = []; K.bars = []; K.transient = null; K.own = null;
   consoleTabOff();
   if (BS && BS.draw()) return; // the start-up screen, while the machine starts (ui/os/hires/boot.js)
   if (V.channel && V.channel.on()) V.channel.step(K.now()); // CHANNEL: the next slot when this one has run (43.12)
@@ -547,6 +548,7 @@ function draw() {
   V.headerCol = null;
   // ARRANGE, MIX, CHORDS and COMPOSE have no track list beside it (V.WIDE): the page takes that width too
   const PR = V.pageRect();
+  V.spot = null; // (a page that wants one thing seen sets the rect to keep lit: everything else is dimmed, over the chrome too)
   try {
     if (PR === CR) sidebar(); else G.fill(0, 58, PR.x, H - 120, 'g3');
     G.fill(PR.x - 4, PR.y - 4, PR.w + 8, PR.h + 8, 'g2');
@@ -559,6 +561,7 @@ function draw() {
   } catch (err) { typeof G.unclip === 'function' && G.g && G.g.restore && G.g.restore(); G.text(CR.x + 10, CR.y + 40, 'ERROR: ' + /** @type {Error} */ (err).message, 'rec'); V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   try { if (!U.help.tut && !window.S88App.studyVisible()) keyboard(); frontPanel(); tabRow(); statusBar(); consoleStrip(); } catch (err) { V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   V.studyStrip();
+  if (V.spot) { const r = V.spot; G.alpha(0.78); G.fill(0, 0, G.W, r.y, 'black'); G.fill(0, r.y + r.h, G.W, G.H - r.y - r.h, 'black'); G.fill(0, r.y, r.x, r.h, 'black'); G.fill(r.x + r.w, r.y, G.W - r.x - r.w, r.h, 'black'); G.alpha(1); }
   if (V.courseCard) V.courseCard(); // a course's card, over any page (os/hires/course-card.js)
   K.drawMenu();
   K.drawDialog();

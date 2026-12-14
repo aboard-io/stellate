@@ -1,9 +1,10 @@
-# SHOW TUNE, of the FADO family: 84 BPM, straight, 4/4, in E ION.
+# SHOW TUNE, POPULAR SONG · 84 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js show-tune
 use "genres"
 use "grooves"
 
 genre("SHOW TUNE", "FADO")
+tradition("POPULAR SONG")
 tempo(84, 0)
 meter("4/4")
 key("E", "ION", "ION")

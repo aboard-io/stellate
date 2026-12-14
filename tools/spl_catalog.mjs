@@ -1,6 +1,6 @@
 // Build the synchronous menus for the browser, native hosts and headless tests.
 // Parse contributions with the app grammar. Indexing never runs a contributed program.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { clipPanel } from './clip_panel.mjs';
@@ -8,7 +8,17 @@ import { loadG } from './icons/lib.mjs';
 import { createContext, runInContext } from 'node:vm';
 
 const ui = resolve(dirname(fileURLToPath(import.meta.url)), '../ui');
-const root = join(ui, 'spl'), out = join(ui, 'os/app/spl-catalog.js');
+// (S88_SPL, S88_WIPES, S88_TRANSITIONS, S88_BACKDROPS, S88_LOSS, S88_TUTORIALS and S88_SPL_CATALOG index another copy,
+// a translated one: tools/spl_strings.mjs --apply)
+const wipesDir = process.env.S88_WIPES ? resolve(process.env.S88_WIPES) : join(ui, 'wipes');
+// Transitions and backdrops are data too, one command and its tags: ui/transitions/NAME.json, ui/backdrops/NN-name.json.
+const dataDirs = { transitions: process.env.S88_TRANSITIONS ? resolve(process.env.S88_TRANSITIONS) : join(ui, 'transitions'),
+  backdrops: process.env.S88_BACKDROPS ? resolve(process.env.S88_BACKDROPS) : join(ui, 'backdrops') };
+// Loss Studio panels and tutorials are data that reads as a script: ui/loss/NAME.json and ui/tutorials/NAME.json are
+// checked as the script Script shows for each (S88Spl.lossScript, S88Spl.tutorialScript), in the script's place.
+const viewDirs = { loss: process.env.S88_LOSS ? resolve(process.env.S88_LOSS) : join(ui, 'loss'),
+  tutorials: process.env.S88_TUTORIALS ? resolve(process.env.S88_TUTORIALS) : join(ui, 'tutorials') };
+const root = process.env.S88_SPL ? resolve(process.env.S88_SPL) : join(ui, 'spl'), out = process.env.S88_SPL_CATALOG ? resolve(process.env.S88_SPL_CATALOG) : join(ui, 'os/app/spl-catalog.js');
 const read = file => readFileSync(file, 'utf8');
 const ctx = createContext({ window: {} });
 for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-mangle','spl-bands','spl-effect']) {
@@ -18,7 +28,14 @@ for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-man
 
 // Studio commands depend on the cards and tools. Read those literals first,
 // before loading the host that checks calls to tool() in other scripts.
-const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f)).sort();
+// ROM wipes, transitions, backdrops, Loss Studio panels and tutorials are data, not scripts: ui/wipes, ui/transitions,
+// ui/backdrops, ui/loss and ui/tutorials (read below), never their old folders in ui/spl.
+const programs = readdirSync(root, { recursive: true }).filter(f => /\.spl$/i.test(f) && !['wipes','transitions','backdrops','loss','tutorials'].includes(f.split(sep)[0])).sort();
+// Each transition and backdrop stands in the index where its script stood (kind/name.spl), so the menus keep their order.
+const dataFiles = new Map(Object.entries(dataDirs).flatMap(([kind,dir]) => readdirSync(dir).filter(f => /\.json$/i.test(f))
+  .map(f => [kind+sep+f.slice(0,-5)+'.spl', {kind, file:f, dir}])));
+const viewFiles = new Map(Object.entries(viewDirs).flatMap(([kind,dir]) => readdirSync(dir).filter(f => /\.json$/i.test(f))
+  .map(f => [kind+sep+f.slice(0,-5)+'.spl', {kind, file:f, dir}])));
 const {S88Spl:S,S88Pix:X,S88Micro:MC}=ctx.window;
 const templates=new Map(), studioPatches={}, patchNames=new Set();
 const sourceOf=path=>{
@@ -27,7 +44,7 @@ const sourceOf=path=>{
   return {source,parsed};
 };
 for (const path of programs) {
-  const [kind,file]=path.split(sep), studio=kind==='studios' && file.startsWith('tool-');
+  const parts=path.split(sep), kind=parts[0], file=parts.at(-1), studio=kind==='studios' && file.startsWith('tool-');
   if (!studio && !(kind==='effects' && file.startsWith('patch-'))) continue;
   const {source,parsed}=sourceOf(path);
   try {
@@ -86,28 +103,109 @@ if (!paletteSource.ok || !def || def.ps.length || def.body.length!==1 || def.bod
 const {rows:paletteRows}=ctx.window.S88Pix.literalArgs({rows:def.body[0].e});
 ctx.window.S88Pix.loadPalettes(paletteRows);
 
-const folders = ['songs','examples','panels','lessons','tutorials','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes'];
+const folders = ['songs','examples','panels','lessons','tutorials','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes','faces'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
-const artwork = loadG(), metadata = {}, libraries = {};
+const artwork = loadG(), metadata = {}, libraries = {}, paths = {};
 const editorStudios = [];
-const studios = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
-for (const path of programs) {
-  const parts = path.split(sep), kind = parts[0], file = parts.at(-1), name = file.slice(0,-4);
-  const source = read(join(root,path));
-  const fail = message => errors.push('ui/spl/' + path + ': ' + message);
+const faces = [], studios = [], rooms = [], modules = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
+// A transition or backdrop: the JSON, checked, and the script Script shows for it (S88Spl.transitionScript,
+// S88Pix.backdropScript) parsed as the machine will.
+function readData({kind, file, dir}) {
+  const name = file.slice(0,-5), fail = message => errors.push('ui/' + kind + '/' + file + ': ' + message);
+  if (!/^[a-z0-9][a-z0-9-]*\.json$/.test(file)) { fail('Use lowercase letters, digits and hyphens'); return; }
+  let d;
+  try { d = JSON.parse(read(join(dir,file))); } catch (e) { fail(e.message); return; }
+  const text = (v,max) => typeof v==='string' && v.trim()===v && v.length>0 && v.length<=max && !/[\r\n]/.test(v);
+  if (!d || typeof d!=='object' || Array.isArray(d)) { fail('Write one JSON object'); return; }
+  if (!text(d.icon,48) || !text(d.about,180)) { fail('Give an icon of 1 to 48 characters and an about of 1 to 180'); return; }
+  if (files[kind].includes(name)) fail('Another '+kind+' file is called '+name);
+  files[kind].push(name);
+  if (![12,24].every(n=>artwork.iconSizes(d.icon).includes(n))) fail('Choose an icon with 12 and 24 pixel drawings: '+d.icon);
+  try {
+    if (kind==='transitions') {
+      const keys=['name','icon','about','slot','colour','pad','steps'];
+      if (Object.keys(d).some(k=>!keys.includes(k))) throw Error('Use '+keys.join(', '));
+      if (typeof d.name!=='string' || !Number.isInteger(d.slot) || typeof d.colour!=='string' || (d.pad!==undefined && !text(d.pad,48)) || !Array.isArray(d.steps))
+        throw Error('Give a name, slot, colour, steps and an optional pad');
+      const parsed=S.parse(S.transitionScript(d));
+      if (!parsed.ok) throw Error('line '+parsed.line+' — '+parsed.error);
+      if (!S.transition(parsed)) throw Error('Give steps like [{"op": "DRY", "parts": 1}]');
+      metadata[kind+'/'+name] = { icon: d.icon, about: d.about, pad: d.slot+' '+d.colour+(d.pad!==undefined ? ' '+d.pad : '') };
+    } else {
+      const keys=['name','icon','about','preset','gen','speed','knobs','seed'];
+      if (Object.keys(d).some(k=>!keys.includes(k))) throw Error('Use '+keys.join(', '));
+      if (!Array.isArray(d.knobs)) throw Error('Give knobs as a list of numbers');
+      const info = metadata[kind+'/'+name] = { icon: d.icon, about: d.about };
+      const parsed=S.parse(X.backdropScript(d));
+      if (!parsed.ok) throw Error('line '+parsed.line+' — '+parsed.error);
+      if (parsed.uses.length || Object.keys(parsed.defs).length || parsed.prog.length!==1 || parsed.prog[0]?.id!=='vid.backdrop')
+        throw Error('Write one vid.backdrop command');
+      const args=X.literalArgs(parsed.prog[0].args);
+      const problem=X.backdropError(args);
+      if (problem) throw Error(problem);
+      const title=args.name.trim().toUpperCase();
+      if (backdrops.some(b=>b.name===title)) throw Error('Duplicate backdrop '+title);
+      info.title = title;
+      const preset=d.preset;
+      if (preset!==undefined && (![1,2,3].includes(preset) || backdrops.some(b=>b.gen===args.gen && b.preset!=null)))
+        throw Error('Choose one layer preset position from 1 to 3 per generator');
+      backdrops.push({...args,name:title,file:name,preset});
+    }
+  } catch (e) { fail(e.message); }
+}
+// A Loss Studio panel or tutorial, checked as data, then as the script it shows as
+function viewScript({kind, file, dir}) {
+  const d = JSON.parse(read(join(dir,file))), line = v => typeof v==='string' && !/[\r\n]/.test(v);
+  if (!d || typeof d!=='object' || Array.isArray(d)) throw Error('Write one JSON object');
+  if (kind==='loss') {
+    if (Object.keys(d).some(k=>!['title','about','panel'].includes(k)) || !line(d.title) || !line(d.about) || !Array.isArray(d.panel))
+      throw Error('Give a title, an about (one line each) and a panel');
+    return S.lossScript(d);
+  }
+  if (typeof d.title!=='string' || !Array.isArray(d.steps) || d.steps.some(st=>!st || typeof st!=='object' || typeof st.watch!=='string' || typeof st.say!=='string'))
+    throw Error('Give a title, the header and steps, each with watch and say');
+  return S.tutorialScript(d);
+}
+for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort()) {
+  if (dataFiles.has(path)) { readData(dataFiles.get(path)); continue; }
+  const parts = path.split(sep), kind = parts[0], file = parts.at(-1), name = file.slice(0,-4), view = viewFiles.get(path);
+  const fail = message => errors.push((view ? 'ui/' + kind + '/' + view.file : 'ui/spl/' + path) + ': ' + message);
+  let source;
+  try { source = view ? viewScript(view) : read(join(root,path)); } catch (e) { fail(e.message); continue; }
   const parsed = ctx.window.S88Spl.parse(source);
   if (!parsed.ok) { fail('line ' + parsed.line + ' — ' + parsed.error); continue; }
   const issue=app.studioToolIssue(parsed);
   if (issue) fail('line '+issue.line+' — '+issue.error);
   for (const lib of parsed.uses) imports.push({ lib, fail });
   // The genre and preset builders own their display order and compiled data.
-  if (kind === 'genres' || kind === 'presets') continue;
+  if (kind === 'genres' || kind === 'presets' || kind === 'repertoire') continue; // (repertoire: the studies, tools/genres.js reads them)
   // Alternate graph implementations live beside the direct mangle formulas.
   if (kind === 'mangles' && parts.length === 3 && parts[1] === 'patched') continue;
-  if (parts.length !== 2 || !folders.includes(kind)) { fail('Choose a folder in ui/spl/README.md'); continue; }
+  if (parts.length < 2 || parts.length > 3 || !folders.includes(kind)) { fail('Choose a folder in ui/spl/README.md'); continue; }
+  // A kind may file its scripts in one level of subfolders (effects/filter/zdf-ladder.spl). The name stays the id.
+  if (parts.length === 3) {
+    if (!/^[a-z][a-z0-9-]*$/.test(parts[1])) fail('Use lowercase letters, digits and hyphens for the folder');
+    paths[kind+'/'+name] = parts.slice(0,2).join('/')+'/'+name;
+  }
+  if (files[kind].includes(name)) fail('Another '+kind+' script is called '+name+'. Names are unique across subfolders.');
   if (!/^[a-z0-9][a-z0-9-]*\.spl$/.test(file)) fail('Use lowercase letters, digits and hyphens');
   if (source.length > 20000) fail('Script exceeds the editor limit of 20000 characters');
   if (kind === 'libraries' && (name.length > 32 || parsed.prog.length)) fail('A library needs a name of at most 32 characters and only functions and imports');
+  // A library's modules for a rack's ADD MODULE menu: "# @module TITLE NUMBERS" over the def that makes one, its
+  // comment the module's description (libraries/modular/east.spl)
+  if (kind === 'libraries') {
+    const lines = source.split('\n');
+    lines.forEach((line, i) => {
+      const m = /^# @module ([A-Z][A-Z0-9 ]*?)((?: -?[0-9.]+)*)$/.exec(line); if (!m) return;
+      const about = []; let j = i + 1;
+      for (; j < lines.length && lines[j].startsWith('#'); j++) about.push(lines[j].replace(/^# ?/, ''));
+      const def = /^def ([a-z_][a-z0-9_]*)\(r, name/.exec(lines[j] || '');
+      if (!def) { fail('line ' + (i + 1) + ' — Put @module over a def taking (r, name, …)'); return; }
+      const args = m[2].trim() ? m[2].trim().split(' ').map(Number) : [];
+      if (args.length !== parsed.defs[def[1]].ps.length - 2) { fail('line ' + (i + 1) + ' — Give @module one number for each of ' + def[1] + '\'s settings'); return; }
+      modules.push({ lib: name, fn: def[1], title: m[1], args, about: about.join(' ') });
+    });
+  }
   if (kind === 'libraries') libraries[name] = {
     funcs: Object.fromEntries(Object.entries(parsed.defs).map(([fn,def])=>[fn,def.ps])),
     // A direct map return describes its own completion list. No library code runs.
@@ -161,41 +259,32 @@ for (const path of programs) {
     }
     if (expected.size) fail('Missing editor studios: '+[...expected].join(', '));
   }
+  if (parsed.uses.includes('room') && kind !== 'libraries') { // (a library of room words, genre-room, is no room)
+    const decl=parsed.prog.find(st=>st.k==='let' && st.n==='room');
+    if (kind!=='studios' || !info.title || !info.icon || !info.about || !decl || parsed.prog.length!==1)
+      fail('A room studio lives in studios/ with @title, @icon and @about, and only declares let room.');
+    else rooms.push(name);
+  }
+  if (parsed.uses.includes('faces') && kind !== 'libraries') { // (docs/HIG.md 12: what a panel shows, declared)
+    const decl=parsed.prog.find(st=>st.k==='let' && st.n==='face'), id=/^# @face ([a-z][a-z0-9.-]*)\s*$/m.exec(source);
+    if (kind!=='faces' || !decl || parsed.prog.length!==1 || !id || id[1]!==name) fail('A face lives in faces/, is named by # @face <its file name>, and only declares let face.');
+    else faces.push(name);
+  }
   if (parsed.uses.includes('studio')) {
     if (kind!=='studios' || name==='preview' || !info.title || !info.icon || !info.about)
       fail('Put a studio in studios/ with @title, @icon and @about. The name preview is reserved.');
     else studios.push(name);
   }
   const pixel = /^# @pixel (\d+)\s*$/m.exec(source);
-  if (pixel || kind==='wipes') {
-    const X=ctx.window.S88Pix, cmd=parsed.prog[1], order=Number(pixel?.[1]);
-    if ((pixel ? kind!=='pictures' : !info.title) || parsed.prog[0]?.id!=='design.tool' || cmd?.id!=='design.pixel' || !info.about) fail('Supply a pixel design and @about. ROM wipes also need @title.');
+  if (pixel) {
+    const X=ctx.window.S88Pix, cmd=parsed.prog[1], order=Number(pixel[1]);
+    if (kind!=='pictures' || parsed.prog[0]?.id!=='design.tool' || cmd?.id!=='design.pixel' || !info.about) fail('Supply a pixel design and @about.');
     else try {
       const args=X.literalArgs(cmd.args), graph=X.patch(args);
       if (X.literalArgs(parsed.prog[0].args).value!==(args.wipe?4:1)) fail('Use tool 4 for wipes and 1 for pictures');
       const {ok,prog,error,cost}=X.compile(graph,args.name,args.wipe?'WIPE':undefined);
       if (!ok) fail(error);
-      else if (kind==='wipes') {
-        const first=Number(/^(\d{2,3})-/.exec(name)?.[1]);
-        const variants=X.wipeVariants(source);
-        const family=/^# @family ([A-Z]+)\s*$/m.exec(source)?.[1];
-        const labels=[...source.matchAll(/^# @tiles (.+)$/gm)].flatMap(m=>m[1].split('|').map(x=>x.trim()));
-        if (!family || labels.length!==variants.length) throw Error('Supply @family and one @tiles name per variant');
-        for (const [offset,src] of variants.entries()) {
-          const id=first+offset;
-          if (!Number.isInteger(id) || id>=372 || wipeCode[id]) throw Error('Invalid or duplicate wipe slot '+id);
-          const design=X.literalArgs(ctx.window.S88Spl.parse(src).prog[1].args);
-          const compiled=X.compile(X.patch(design),design.name,'WIPE');
-          if (!compiled.ok) throw Error(compiled.error);
-          if (design.wipe!==true || compiled.prog.px.some(q=>X.OPS[q[0]][0]==='WIPE'))
-            throw Error('ROM wipes must be self-contained wipe graphs');
-          const label=labels[offset];
-          if (!/^[A-Z0-9+ /]{1,14}$/.test(label) || wipeCode.some(w=>w.label===label))
-            throw Error('Duplicate or invalid wipe name '+label);
-          wipeFiles[id]=name;
-          wipeCode[id]={family,label,px:compiled.prog.px};
-        }
-      } else {
+      else {
         if (pixels.some(p=>p.order===order || p.name===args.name)) fail('Duplicate pixel name or order');
         const controls={};
         for (const statement of parsed.prog.filter(s=>s.id==='design.control')) {
@@ -217,7 +306,7 @@ for (const path of programs) {
     fail('An @insert needs @title, @icon and @about in effects/ and cannot also use @factory');
   if (info.factory && (kind!=='effects' || !/^[1-9]\d*$/.test(info.factory) || !info.title || !info.icon || !info.about))
     fail('A factory effect needs a positive @factory number, @title, @icon and @about in effects/');
-  if (info.pad && kind!=='transitions') fail('Only transitions use @pad');
+  if (info.pad) fail('Only transitions (ui/transitions) have a pad');
   if (Object.keys(info).length) metadata[kind+'/'+name] = info;
   if (kind==='loss') {
     const stmt=parsed.prog[0];
@@ -263,25 +352,6 @@ for (const path of programs) {
       lossPanels[name]=panel;
     } catch(e) { fail(e.message); }
   }
-  if (kind==='backdrops') {
-    try {
-      if (!info.about || !info.icon) throw Error('Supply @icon and @about');
-      if (parsed.uses.length || Object.keys(parsed.defs).length || parsed.prog.length!==1 || parsed.prog[0]?.id!=='vid.backdrop')
-        throw Error('Write one vid.backdrop command');
-      const args=ctx.window.S88Pix.literalArgs(parsed.prog[0].args);
-      const problem=ctx.window.S88Pix.backdropError(args);
-      if (problem) throw Error(problem);
-      const title=args.name.trim().toUpperCase();
-      if (info.title && info.title.toUpperCase()!==title) throw Error('Use the scene name as the title');
-      if (backdrops.some(b=>b.name===title)) throw Error('Duplicate backdrop '+title);
-      info.title ||= title;
-      const slots=[...source.matchAll(/^# @preset\b(.*)$/gm)];
-      const preset=slots.length ? Number(slots[0][1].trim()) : undefined;
-      if (preset!=null && (slots.length!==1 || ![1,2,3].includes(preset) || backdrops.some(b=>b.gen===args.gen && b.preset!=null)))
-        throw Error('Choose one layer preset position from 1 to 3 per generator');
-      backdrops.push({...args,name:title,file:name,preset});
-    } catch (e) { fail(e.message); }
-  }
   if (kind==='clip-mangles') {
     try {
       if (!info.title || !info.about || !info.icon || !info.section)
@@ -323,6 +393,40 @@ for (const path of programs) {
     else studies.push({ order: Number(meta[1]), entry: [name,title,meta[2].trim()] });
   }
 }
+// ROM wipes: one JSON file a family, its slots from the file's leading number, one tile a variant. Each variant is the
+// script Script opens (S88Pix.wipeScripts), parsed and compiled here as the machine will.
+for (const file of readdirSync(wipesDir).filter(f => /\.json$/i.test(f)).sort()) {
+  const name = file.slice(0,-5), fail = message => errors.push('ui/wipes/' + file + ': ' + message);
+  if (!/^[a-z0-9][a-z0-9-]*\.json$/.test(file)) { fail('Use lowercase letters, digits and hyphens'); continue; }
+  let wipe;
+  try { wipe = JSON.parse(read(join(wipesDir,file))); } catch (e) { fail(e.message); continue; }
+  const text = (v,max) => typeof v==='string' && v.trim()===v && v.length>0 && v.length<=max;
+  if (!text(wipe.title,40) || !text(wipe.about,180)) { fail('Give a title of 1 to 40 characters and an about of 1 to 180'); continue; }
+  files.wipes.push(name);
+  metadata['wipes/'+name] = { title: wipe.title, about: wipe.about };
+  try {
+    const X=ctx.window.S88Pix, first=Number(/^(\d{2,3})-/.exec(name)?.[1]);
+    const variants=X.wipeScripts(wipe), family=wipe.family, labels=wipe.tiles || [];
+    if (typeof family!=='string' || !/^[A-Z]+$/.test(family) || labels.length!==variants.length) throw Error('Supply a family and one tile name per variant');
+    for (const [offset,src] of variants.entries()) {
+      const id=first+offset;
+      if (!Number.isInteger(id) || id>=372 || wipeCode[id]) throw Error('Invalid or duplicate wipe slot '+id);
+      if (src.length > 20000) throw Error('Script exceeds the editor limit of 20000 characters');
+      const parsed=ctx.window.S88Spl.parse(src);
+      if (!parsed.ok) throw Error('line '+parsed.line+' — '+parsed.error);
+      const design=X.literalArgs(parsed.prog[1].args);
+      const compiled=X.compile(X.patch(design),design.name,'WIPE');
+      if (!compiled.ok) throw Error(compiled.error);
+      if (design.wipe!==true || compiled.prog.px.some(q=>X.OPS[q[0]][0]==='WIPE'))
+        throw Error('ROM wipes must be self-contained wipe graphs');
+      const label=labels[offset];
+      if (!/^[A-Z0-9+ /]{1,14}$/.test(label) || wipeCode.some(w=>w.label===label))
+        throw Error('Duplicate or invalid wipe name '+label);
+      wipeFiles[id]=name;
+      wipeCode[id]={family,label,px:compiled.prog.px};
+    }
+  } catch (e) { fail(e.message); }
+}
 if (!editorStudios.length || editorStudios.some(c=>studios.includes(c.id))) errors.push('Editor studios need distinct launch names');
 if (!backdrops.length) errors.push('Include at least one video backdrop');
 for (const id of ['machines','motion','digital','tape','room','film','disc'])
@@ -352,6 +456,11 @@ const text = [
   '// Generated by npm run spl:index from ui/spl. Edit the .spl files.',
   'window.S88App.splWipes = ' + JSON.stringify(wipeFiles,null,2) + ';',
   'window.S88App.splFiles = ' + JSON.stringify(files,null,2) + ';',
+  'window.S88App.splRooms = ' + JSON.stringify(rooms) + ';',
+  'window.S88App.splFaces = ' + JSON.stringify(faces) + ';',
+  'window.S88App.splModules = ' + JSON.stringify(modules,null,2) + ';',
+  'window.S88App.splPaths = ' + JSON.stringify(paths,null,2) + ';',
+  'if (window.S88L) window.S88L.splPaths = window.S88App.splPaths;',
   'window.S88App.splLibraries = {\n' + Object.entries(libraries).map(([name,lib]) =>
     '  '+JSON.stringify(name)+': '+JSON.stringify(lib)).join(',\n') + '\n};',
   'window.S88App.splMetadata = ' + JSON.stringify(metadata,null,2) + ';',
@@ -372,7 +481,7 @@ const romFile=join(ui,'../src/vse88/WipeRom.inc');
 // Store each graph once. NUMBER nodes compile to constants, so each tile
 // needs only its label and the literal values that change between variants.
 const families=[...new Set(wipeCode.map(w=>w.family))];
-const rom=['// Generated by npm run spl:index from ui/spl/wipes. Slot numbers belong to saved cues.',
+const rom=['// Generated by npm run spl:index from ui/wipes. Slot numbers belong to saved cues.',
   'static constexpr const char *families[] = {'+families.map(s=>JSON.stringify(s)).join(', ')+'};',
   'static void load(WipeRom &rom) {'];
 for (let first=0;first<wipeCode.length;) {
@@ -404,5 +513,6 @@ if (process.argv.includes('--check')) {
   if (romText!==read(romFile)) { console.error('Wipe ROM is stale. Run npm run spl:index.'); process.exit(1); }
   if (pixelText!==read(pixelFile)) { console.error('Pixel factory is stale. Run npm run spl:index.'); process.exit(1); }
   if (text !== read(out)) { console.error('SPL catalog is stale. Run npm run spl:index and include ui/os/app/spl-catalog.js.'); process.exit(1); }
-} else { writeFileSync(paletteFile,paletteText); writeFileSync(out,text); writeFileSync(romFile,romText); writeFileSync(pixelFile,pixelText); }
+} else if (process.env.S88_SPL_CATALOG) { mkdirSync(dirname(out),{recursive:true}); writeFileSync(out,text); writeFileSync(join(dirname(out),'micro-pictures.js'),pixelText); } // (a translated copy: the screen's two, beside each other; the native ROMs keep the machine's own)
+else { writeFileSync(paletteFile,paletteText); writeFileSync(out,text); writeFileSync(romFile,romText); writeFileSync(pixelFile,pixelText); }
 console.log(programs.length + ' SPL files parsed, ' + panels.length + ' panels, ' + studies.length + ' lessons, ' + tutorials.length + ' tutorials.');

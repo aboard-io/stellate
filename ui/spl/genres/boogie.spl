@@ -1,9 +1,10 @@
-# BOOGIE, of the DISCO family: 114 BPM, straight, 4/4, in D AEO.
+# BOOGIE, DISCO · 114 BPM, straight, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js boogie
 use "genres"
 use "grooves"
 
 genre("BOOGIE", "DISCO")
+tradition("DISCO")
 tempo(114, 0)
 meter("4/4")
 key("D", "AEO", "AEO")

@@ -9,13 +9,16 @@
   ],
   "areas": [
     {
+      "name": "THE HARMONY CUBE",
+      "where": "CUBE, the first of the page's views",
+      "text": "The 24 major and minor chords on their lattice: major thirds across, minor thirds up, major then minor. The sequence is a path over them. Click a chord to add it after the one chosen; drag one to another; double-click to take it out. From the chosen chord, P, L, R and the fifths are arrows: click one to add it. Drag HOME and the song changes key. VOICES and FIFTHS are the other views.",
+      "cmds": ["chords.view"]
+    },
+    {
       "name": "ONE STEP AROUND THE CIRCLE",
       "where": "FIFTHS above the keyboard",
       "text": "How far can you travel by changing one note? Open FIFTHS. Move one place clockwise and look for the six notes the two major scales share. In C major, the move to G replaces F with F sharp. Move another place and find the new note. Click the centre to come home. Your song stays in its original key. Choose VOICES to return to the keyboard.",
-      "cmds": [
-        "chords.circle",
-        "chords.inspect"
-      ]
+      "cmds": ["chords.inspect"]
     },
     {
       "name": "THE HEADER",
@@ -46,6 +49,18 @@
       "where": "under the blocks, when a chord is chosen",
       "text": "The chord's name, then DEGREE (or ROOT), QUALITY, INVERSION (which note is lowest), BASS (a note under it, or none) and BEATS. The chord plays as you change it. The buttons add a chord after it, duplicate it, delete it, transpose, and close the strip. NEXT offers chords that often come next: click one to add it.",
       "cmds": ["chord.deg", "chord.root", "chord.q", "chord.inv", "chord.bass", "chord.beats", "chord.dup", "chord.remove", "chord.close", "chord.suggest"]
+    },
+    {
+      "name": "WALK THE LATTICE",
+      "where": "the arrows in the harmony cube; under VOICES, the right of the chord's NEXT row",
+      "text": "Every major and minor chord has a place on the harmony cube: major thirds across, minor thirds up, major or minor deep. P, L and R flip the chord to its neighbour that keeps two notes (C to C minor, E minor, A minor); the arrows slide a fifth. Each adds the chord it reaches after this one. A script reads a sequence as a path of places and writes one back.",
+      "cmds": ["chord.walk", "prog.path"]
+    },
+    {
+      "name": "MOVE THE SONG",
+      "where": "under FIFTHS",
+      "text": "A key change moves the frame, not the chords: home moves a fifth down or up, to the relative (the same seven notes, a new home) or the parallel (the same home, the other mode). Every chord written as a degree and every note of a pitched track goes with it by its scale degree; fixed roots move with home. One undo takes it all back.",
+      "cmds": ["song.modulate"]
     },
     {
       "name": "FOLLOW",
@@ -85,7 +100,7 @@
     },
     {
       "title": "Try another tuning",
-      "steps": ["Open the TUNING list above the chords.", "Choose one, and play the keyboard to hear it.", "Or click SCL to load a Scala file."]
+      "steps": ["Click MORE on the chords panel, and open the TUNING list.", "Choose one, and play the keyboard to hear it.", "Or click LOAD SCALA to load a Scala file."]
     }
   ]
 }

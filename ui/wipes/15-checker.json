@@ -1,0 +1,23 @@
+{
+  "title": "Checker",
+  "about": "Alternate squares start halfway through. The sum of two remainders sweeps across each square.",
+  "family": "CLASSIC",
+  "name": "CHECKER",
+  "tiles": ["CHECKER"],
+  "nodes": [
+    ["x", "X", 20, 20],
+    ["column", "DIV", 144, 20, {"a": "x", "b": 40}],
+    ["y", "Y", 20, 110],
+    ["row", "DIV", 144, 110, {"a": "y", "b": 40}],
+    ["cell", "ADD", 268, 110, {"a": "column", "b": "row"}],
+    ["odd", "AND", 392, 110, {"a": "cell", "b": 1}],
+    ["start", "MULT", 516, 110, {"a": "odd", "b": 128}],
+    ["u", "MOD", 144, 200, {"a": "x", "b": 40}],
+    ["v", "MOD", 144, 290, {"a": "y", "b": 40}],
+    ["across", "ADD", 268, 290, {"a": "u", "b": "v"}],
+    ["span", "MULT", 392, 290, {"a": "across", "b": 127}],
+    ["local", "DIV", 516, 290, {"a": "span", "b": 78}],
+    ["edge", "ADD", 640, 290, {"a": "start", "b": "local"}],
+    ["out", "OUT", 764, 290, {"v": "edge"}]
+  ]
+}

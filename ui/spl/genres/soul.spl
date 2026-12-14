@@ -1,9 +1,10 @@
-# SOUL, a family of its own: 104 BPM, swung 25, 4/4, in C ION.
+# SOUL · 104 BPM, swung 25, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js soul
 use "genres"
 use "grooves"
 
 genre("SOUL", "")
+tradition("SOUL")
 tempo(104, 25)
 meter("4/4")
 key("C", "ION", "ION")

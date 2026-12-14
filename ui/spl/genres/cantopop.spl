@@ -1,9 +1,10 @@
-# CANTOPOP, of the CITY POP family: 96 BPM, straight, 4/4, in E ION.
+# CANTOPOP, EAST ASIAN POP · 96 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js cantopop
 use "genres"
 use "grooves"
 
 genre("CANTOPOP", "CITY POP")
+tradition("EAST ASIAN POP")
 tempo(96, 0)
 meter("4/4")
 key("E", "ION", "ION")

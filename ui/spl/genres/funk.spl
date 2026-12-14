@@ -1,9 +1,10 @@
-# FUNK, a family of its own: 100 BPM, swung 30, 4/4, in E DOR.
+# FUNK · 100 BPM, swung 30, 4/4, in E DOR.
 # Run from an empty machine: node tools/genres.js funk
 use "genres"
 use "grooves"
 
 genre("FUNK", "")
+tradition("FUNK")
 tempo(100, 30)
 meter("4/4")
 key("E", "DOR", "DOR")
@@ -17,7 +18,7 @@ drums({K: "x.....x..x......", S: "....X..x....X..x", H: "x.xxx.xxx.xxx.xx"})
 themes(themes_funk())
 
 drummer("DRUM:DRUM KIT", "STD", -11, 0)
-bass("ANALOG:SQR BASS", "BASS", 0, -16, 0)
+bass("PATCH:FINGER BASS", "FINGER BASS", 0, -16, 0)
 chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 18, 1)
 lead("TRIO:SYNC LEAD", "SYNTH", "SYNTH", "HOLD", "WAH", -13, 0)
 colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)

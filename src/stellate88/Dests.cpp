@@ -78,6 +78,10 @@ const Row ROWS[] = {
     { "LFO 2 RATE", "LFOS", DS_VOICE, DC_LIN, -64, 64, F_CODE, 1, 0, 17, false, "LFO2" },
     { "LFO 3 RATE", "LFOS", DS_VOICE, DC_LIN, -64, 64, F_CODE, 2, 0, 23, false, "LFO3" },
     { "LFO 4 RATE", "LFOS", DS_VOICE, DC_LIN, -64, 64, F_CODE, 3, 0, 24, false, "LFO4" },
+    { "LFO 1 SHAPE", "LFOS", DS_VOICE, DC_LIN, -127, 127, F_CODE, 0, 0, 25, false, "LFO1" },
+    { "LFO 2 SHAPE", "LFOS", DS_VOICE, DC_LIN, -127, 127, F_CODE, 1, 0, 26, false, "LFO2" },
+    { "LFO 3 SHAPE", "LFOS", DS_VOICE, DC_LIN, -127, 127, F_CODE, 2, 0, 27, false, "LFO3" },
+    { "LFO 4 SHAPE", "LFOS", DS_VOICE, DC_LIN, -127, 127, F_CODE, 3, 0, 28, false, "LFO4" },
     { "LFO 1 AMOUNT", "LFOS", DS_VOICE, DC_LIN, 0, 100, F_LFO_AMOUNT, 0, 0, 0, false, "LFO1" },
     { "LFO 2 AMOUNT", "LFOS", DS_VOICE, DC_LIN, 0, 100, F_LFO_AMOUNT, 1, 0, 0, false, "LFO2" },
     { "LFO 3 AMOUNT", "LFOS", DS_VOICE, DC_LIN, 0, 100, F_LFO_AMOUNT, 2, 0, 0, false, "LFO3" },
@@ -223,6 +227,11 @@ std::vector<DestDef> build() {
             for (int p = 0; p < 8; ++p)
                 put({ "", "", DS_TRACK, DC_LIN, -VR[p], VR[p], F_T_VID, 0, p, 0, false, "" }, "VID " + std::to_string(ch + 1) + " " + VP[p], "VIDEO", ch, 0);
     }
+    // (docs/CUBE.md part two; appended, the indexes above hold) a cube operator's ORIGIN, A..D: moved apart from its point
+    for (int k = 0; k < numOps; ++k) {
+        const std::string g = std::string("OP ") + char('A' + k);
+        for (int a = 0; a < 3; ++a) put({ "", "", DS_VOICE, DC_LIN, -127, 127, F_OP_OX + a, 0, 0, 0, false, "TABLE" }, g + " ORIGIN " + char('X' + a), g, k, 0);
+    }
     return d;
 }
 } // namespace
@@ -292,6 +301,9 @@ float* fieldOf(const DestDef& d, Patch& p, int op) {
     case F_OP_X: return &o.pos;
     case F_OP_Y: return &o.posY;
     case F_OP_Z: return &o.posZ;
+    case F_OP_OX: return &o.origin[0];
+    case F_OP_OY: return &o.origin[1];
+    case F_OP_OZ: return &o.origin[2];
     case F_OP_START: return &o.start;
     case F_OP_VEL: return &o.vel;
     case F_OP_VOWEL: return &o.vowel;
@@ -436,7 +448,7 @@ void resolveDests(Track& tr) {
         if (tr.nGenV >= Track::maxGen) return -1;
         // the SIMD lanes read an operator's FB and X (an FM operator's shape) and the patch's WIDTH from one voice's patch
         // for all four: a voice that moves one of them runs alone
-        if (D.field == F_OP_FB || D.field == F_OP_X || D.field == F_WIDTH || D.field == F_OP_SUB) tr.genSimd = false; // (SUB: which operators run in lanes)
+        if (D.field == F_OP_FB || D.field == F_OP_X || D.field == F_WIDTH || D.field == F_OP_SUB || (D.field >= F_OP_OX && D.field <= F_OP_OZ)) tr.genSimd = false; // (SUB: which operators run in lanes)
         tr.genV[tr.nGenV] = int16_t(d);
         return tr.nGenV++;
     };

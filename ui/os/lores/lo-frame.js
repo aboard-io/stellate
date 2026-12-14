@@ -141,7 +141,8 @@ C.defs('lores', [
     gen: () => ({}), run: () => { const l = lo(); l.explain = l.explain ? 0 : 1; l.tip = l.explain ? { text: 'Tap a control to see what it does', id: 'lo.info' } : null; } },
   { id: 'lo.tipClose', args: {}, label: 'CLOSE', icon: 'windowClose', when: () => !!lo().tip, tip: 'Close the card', gen: () => ({}), run: () => { lo().tip = null; } },
   { id: 'lo.sheet', args: { args: 'obj?', cmd: 'str?', i: 'int?', k: 'int?', kind: 'str', mode: 'str?', op: 'int?', p: 'int?', page: 'str?', slot: 'int?', t: 'int?', title: 'str?' }, label: (c, a) => (SHEET_NAMES[a.kind] || [])[0] || 'A LIST', icon: (c, a) => (SHEET_NAMES[a.kind] || [])[1] || 'more16',
-    when: (c, a) => !!SHEETS[a.kind] && (a.kind !== 'pick' || !!C.get(a.cmd)) && (a.kind !== 'views' || !!(LO.page(a.page) || {}).views), tip: (c, a) => (SHEET_NAMES[a.kind] || [])[2] || 'A list',
+    when: (c, a) => !!SHEETS[a.kind] && (a.kind !== 'pick' || !!C.get(a.cmd)) && (a.kind !== 'views' || !!(LO.page(a.page) || {}).views) && (!SHEET_WHEN[a.kind] || SHEET_WHEN[a.kind](a)),
+    whyNot: (c, a) => (SHEET_WHY[a.kind] && SHEET_WHY[a.kind](a)) || 'Nothing to list', tip: (c, a) => (SHEET_NAMES[a.kind] || [])[2] || 'A list',
     gen: (c, r) => { const ks = Object.keys(SHEETS).filter(k => k !== 'pick' && k !== 'views'), kind = ks[rnd(r, ks.length)]; return Object.assign({ kind }, /^slot/.test(kind) ? { slot: rnd(r, 3), mode: r() < 0.5 ? 'move' : 'copy' } : {}); },
     run: (c, a) => { lo().sheet = Object.assign({}, a, { sc: { y: 0, v: 0 } }); } },
   { id: 'lo.sheetClose', args: {}, label: 'CLOSE THE LIST', icon: 'windowClose', when: () => !!lo().sheet, tip: 'Close the list', gen: () => ({}), run: () => { lo().sheet = null; } },
@@ -222,17 +223,22 @@ function tabBar() {
 // ======================================================================= a page's header: back (a card), its views
 // A card of MORE: back to the list, its icon and name; a page of several views: one button a view (the one shown lit).
 // o.right: px kept on the right for the page's own buttons. Returns the rect under it.
-LO.header = (r, p, o = {}) => {
-  const x = r.x + 2, w = r.w - 4 - (o.right || 0), y = r.y + 1, card = p.tab === 'more';
+// The one way to show a title and its actions (docs/HIG.md 5): o.actions, the page's few actions, a button each from
+// the right end ({ id, w (30: an icon), o: the button's }); o.back, the button at the left when it is not MORE's list
+// (a room: LEAVE); o.icon, the title's.
+LO.header = (r, p, o0 = {}) => {
+  const o = /** @type {any} */ (o0), acts = /** @type {{ id: string, w?: number, o: ButtonOpts }[]} */ ((o.actions || []).filter(Boolean));
+  let ax = r.x + r.w - 2; acts.slice().reverse().forEach(a => { const aw = a.w || 30; ax -= aw; LO.btn(a.id, ax, r.y + 1, aw, 26, Object.assign({ label: '' }, a.o)); ax -= 2; });
+  const x = r.x + 2, w = r.w - 4 - (acts.length ? r.x + r.w - 2 - ax - 2 : o.right || 0), y = r.y + 1, card = p.tab === 'more';
   let cx = x;
-  if (card) { LO.btn('lo.back', cx, y, 28, 26, { cmd: 'lo.card', args: { card: '' }, label: '', ...(p.key === 'help' ? { icon: 'more16' } : {}) }); cx += 30; }
+  if (card) { LO.btn('lo.back', cx, y, 28, 26, o.back || { cmd: 'lo.card', args: { card: '' }, label: '', ...(p.key === 'help' ? { icon: 'more16' } : {}) }); cx += 30; }
   if (p.views && p.views.length > 1) {
     // (a linked view: reached from a button of another, not a tab. The tabs are of one width where that holds every
     // name; where it does not, each is as wide as its name asks: MIX's six at 320)
     const vs = p.views.filter(v => !v.linked), cur = LO.viewOf(p.key), need = vs.map(v => Math.ceil(G.tw(v.name, 'small')) + (v.icon ? 17 : 0) + 6), eq = K.cols(cx, x + w - cx, vs.map(v => v.w || '1fr'), 2);
     const cs = eq.every((c, i) => c[1] >= need[i]) ? eq : LO.fitCols(cx, x + w - cx, need, 2);
     vs.forEach((v, i) => LO.btn('lo.v.' + p.key + '.' + v.key, cs[i][0], y, cs[i][1], 26, { cmd: 'lo.view', args: { page: p.key, v: v.key }, label: v.name, icon: v.icon || null, on: cur === v.key || ((/** @type {Partial<LoView>} */ (/** @type {LoView[]} */ (p.views).find(q => q.key === cur) || {})).parent === v.key), col: 'select' }));
-  } else if (card) { G.icon(p.icon, cx + 2, y + 5, 'ink', 'amber', 16); LO.title(cx + 22, y + 13, x + w - cx - 24, o.title || p.name); }
+  } else if (card) { G.icon(o.icon || p.icon, cx + 2, y + 5, 'ink', 'amber', 16); LO.title(cx + 22, y + 13, x + w - cx - 24, o.title || p.name); }
   return { x: r.x, y: r.y + 29, w: r.w, h: r.h - 29 };
 };
 
@@ -240,13 +246,17 @@ LO.header = (r, p, o = {}) => {
 // SHEETS[kind](sheet) -> {title, items: [{label, hint, icon, col, on, cmd, args, act}]}: a row runs its command (or
 // act) and the sheet closes
 /** @type {Record<string, string[]>} */
-const SHEET_NAMES = { insertOwners: ['INSERTS','mixRoute','Choose a track, group or pad'], groupInputs: ['GROUP INPUTS','mixRoute','Choose tracks for this group'], sceneLinks: ['LINKED CLIPS','link','Find every clip that uses this scene'], chipPictures: ['CHIP PICTURES','pVid','Try a picture on the video chip'], videoScenes: ['SCENES', 'filmMotion', 'Choose a scene for this layer'], clipMangles: ['MANGLE', 'flip', 'Change this clip and leave the other appearances alone'], paintTools: ['PAINT TOOLS', 'pencil', 'Choose a drawing tool'], voices: ['VOICES', 'star', 'Load a voice: the factory\'s or one you saved'], word: ['THE WORD', 'pVoice', 'The word picked: its sounds, how early, how it is said'], tracks: ['TRACKS', 'hand', 'Choose a track, or add one'], patterns: ['PATTERNS', 'pPattern', "Choose a pattern"], presets: ['PRESETS', 'star', 'Load a preset into the track'],
+const SHEET_NAMES = { room: ['THE STUDIO', 'more16', 'Its steps, the lesson, the editor'], djLoad: ['LOAD', 'open', 'Load a song on this deck'], insertOwners: ['INSERTS','mixRoute','Choose a track, group or pad'], groupInputs: ['GROUP INPUTS','mixRoute','Choose tracks for this group'], sceneLinks: ['LINKED CLIPS','link','Find every clip that uses this scene'], chipPictures: ['CHIP PICTURES','pVid','Try a picture on the video chip'], videoScenes: ['SCENES', 'filmMotion', 'Choose a scene for this layer'], clipMangles: ['MANGLE', 'flip', 'Change this clip and leave the other appearances alone'], paintTools: ['PAINT TOOLS', 'pencil', 'Choose a drawing tool'], voices: ['VOICES', 'star', 'Load a voice: the factory\'s or one you saved'], word: ['THE WORD', 'pVoice', 'The word picked: its sounds, how early, how it is said'], tracks: ['TRACKS', 'hand', 'Choose a track, or add one'], patterns: ['PATTERNS', 'pPattern', "Choose a pattern"], presets: ['PRESETS', 'star', 'Load a preset into the track'],
   songs: ['OPEN A SONG', 'open', 'Open a song'], grooves: ['GROOVES', 'star', 'Load a groove into the pattern'], inserts: ['INSERTS', 'link', "The strip's inserts"],
   slot: ['THIS INSERT', 'link', 'Remove, move or copy this insert'], slotTo: ['MOVE OR COPY TO', 'hand', 'Move or copy the insert to'], smooth: ['SMOOTH', 'stairs', 'How long a move takes'],
   pick: ['CHOOSE', 'caret', 'The choices'], views: ['VIEWS', 'more16', "Choose a view"] };
+// a sheet that lists nothing until there is a thing to list for (a clip's mangles with no clip): LO.sheetWhen[kind](args)
+// says whether it can open, LO.sheetWhy[kind](args) why not. The button that opens it is then a ghost by itself
+/** @type {Record<string, (a: any) => boolean>} */ const SHEET_WHEN = {}; /** @type {Record<string, (a: any) => string>} */ const SHEET_WHY = {};
+/** @type {any} */ (LO).sheetWhen = SHEET_WHEN; /** @type {any} */ (LO).sheetWhy = SHEET_WHY;
 /** @type {S88LoApi['SHEETS']} */
 const SHEETS = LO.SHEETS = {
-  tracks: () => ({ title: 'TRACKS', items: /** @type {LoItem[]} */ (M.song.tracks.map((t, i) => ({ label: (i + 1) + ' ' + t.name, hint: window.S88App.trackListen(M.song,t).label || D.MODE_NAME(t.mode), cmd: 'track.select', args: { t: i }, on: i === U.track, col: G.TRACK[i % 8] })))
+  tracks: () => ({ title: 'TRACKS', items: /** @type {LoItem[]} */ (M.song.tracks.map((t, i) => ({ label: (i + 1) + ' ' + t.name, hint: window.S88App.trackListen(M.song,t).label || D.MODE_NAME(t.mode), cmd: 'track.select', args: { t: i }, on: i === U.track, col: G.TRACK[i % 8], art: t.patch && t.mode !== 3 && t.mode !== 4 ? D.soundArt(t.patch) : undefined })))
     .concat([{ head: 'ADD A TRACK' }, { label: '+ POLY', cmd: 'track.add', args: { mode: 0 } }, { label: '+ MONO', cmd: 'track.add', args: { mode: 1 } }, { label: '+ DRUMS', cmd: 'track.add', args: { mode: 3 } }]) // (greyed when the song is full: a tap says why)
     .concat(C.when('track.add', { mode: 0 }) ? V.addTrackItems().filter(it => it.cmd === 'track.addPreset').map(it => ({ label: '+ ' + /** @type {CommandArgs} */ (it.args).name, hint: it.hint, cmd: it.cmd, args: it.args })) : []) }), // (the presets: only when one can be added)
   patterns: () => { const tr = V.tr(); return { title: tr.name + ': PATTERNS', items: LO.patternActions().concat(tr.patterns.map((p, i) => ({ label: p.name + ' · ' + p.len + ' STEPS', cmd: 'pattern.queue', args: { t: U.track, value: i }, on: i === V.patternIndex(U.track), col: G.TRACK[U.track % 8] })))
@@ -273,7 +283,7 @@ const SHEETS = LO.SHEETS = {
   },
   // a choice (LO.pick): every option of a command's value
   pick: s => { const b = C.bind(s.cmd, s.args || {}), opts = LO.optsOf(s.cmd, s.args || {}), cur = LO.getOf(s.cmd, s.args || {});
-    const items = opts.map((op, i) => { const it = typeof op === 'string' ? { label: op } : op; return { label: it.label, hint: it.hint, icon: it.icon, col: it.col, leads: it.leads, disabled: it.disabled, tip: it.tip, on: cur === i, cmd: s.cmd, args: Object.assign({}, s.args, { value: it.value ?? i }), act: () => b.set(i) }; });
+    const items = opts.map((op, i) => { const it = typeof op === 'string' ? { label: op } : op; return { label: it.label, hint: it.hint, icon: it.icon, art: /** @type {any} */ (it).art, col: it.col, leads: it.leads, disabled: it.disabled, tip: it.tip, on: cur === i, cmd: s.cmd, args: Object.assign({}, s.args, { value: it.value ?? i }), act: () => b.set(i) }; });
     // options in groups (the filter's types, section 50): listed group by group under a heading each, as HI-RES's menu
     const g = K.groupRows(opts);
     return { title: s.title || C.labelOf(s.cmd, s.args || {}), items: g ? g.rows.map((r, j) => g.map[j] < 0 ? { head: r.label } : items[g.map[j]]) : items }; },
@@ -304,7 +314,6 @@ function sheet() {
   K.elide('lo.sh.title', 6, y0 + 15, W - 44, title, 'white', G.tw(title, 'title') <= W - 44 ? 'title' : 'small');
   LO.btn('lo.sh.x', W - 32, y0 + 1, 30, 26, { cmd: 'lo.sheetClose', label: '' });
   LO.list('lo.sh', { x: 0, y: y0 + 29, w: W, h: h - 29 }, def.items, { reveal:target, headInk: 'g12', per: def.per ?? (s.cmd==='motion.scene' || s.kind==='places' ? 1 : undefined), state: s.sc = s.sc || { y: 0, v: 0 }, after: () => { lo().sheet = null; } });
-  if (!def.items.length) K.label('lo.sh.none', 8, y0 + 44, W - 16, 'NOTHING HERE YET', 'g9', 'small');
 }
 
 // ======================================================================= what a thing does: a long press, or ? then a tap
@@ -424,6 +433,7 @@ LO.frame = () => {
   } catch (err) { G.text(8, 60, 'ERROR: ' + /** @type {Error} */ (err).message, 'rec', 'small'); V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); if (typeof console !== 'undefined') console.error(err); }
   try { transport(); } catch (err) { V.errors.push(String(err && /** @type {Error} */ (err).stack || err)); }
   longPress();
+  if (window.S88App.room && window.S88App.room() && !(l.tab === 'more' && l.card === 'studios')) window.S88App.roomTick(); // (a room's step is checked wherever its work is done: its line is written on NOTES)
   V.studyStrip();
   if (V.courseCard) V.courseCard(); // a course's card, over any page (os/hires/course-card.js)
   // The open course fills the screen. Its own words already report the phase and Check.

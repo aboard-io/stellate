@@ -1,9 +1,10 @@
-# JANGLE POP, of the ROCK family: 126 BPM, swung 82, 4/4, in E ION.
+# JANGLE POP, INDIE ROCK · 126 BPM, swung 82, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js jangle-pop
 use "genres"
 use "grooves"
 
 genre("JANGLE POP", "ROCK")
+tradition("INDIE ROCK")
 tempo(126, 82)
 meter("4/4")
 key("E", "ION", "ION")

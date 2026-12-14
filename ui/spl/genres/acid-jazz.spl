@@ -1,9 +1,10 @@
-# ACID JAZZ, of the FUNK family: 104 BPM, swung 38, 4/4, in E AEO.
+# ACID JAZZ, JAZZ FUSION · 104 BPM, swung 38, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js acid-jazz
 use "genres"
 use "grooves"
 
 genre("ACID JAZZ", "FUNK")
+tradition("JAZZ FUSION")
 tempo(104, 38)
 meter("4/4")
 key("E", "AEO", "BLUES")
@@ -18,7 +19,7 @@ themes(themes_funk())
 
 drummer("DRUM:DRUM KIT", "STD", 2, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", 6, 1)
+chair3("PATCH:TINE EP", "TINE EP", "KEYS", "STAB", 6, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -7, 0)
 colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)

@@ -6,35 +6,9 @@
 # Run from an empty machine: node tools/spl.js ui/spl/songs/quarterly-results.spl ui/songs/quarterly-results.json
 use "songs"
 
-# a bar of drums from lines of x, X and . (a line a pad: KICK SNARE CLAP HAT OPEN TOM RIM BELL), at bar BAR
+# a bar of drums from lines of x, X (accented) and . (a line a pad: KICK SNARE CLAP HAT OPEN TOM RIM BELL), at bar BAR
 def kit(bar, lines)
-  let out = []
-  for k in keys(lines)
-    let pad = index("KSCHOTRB", k)
-    let row = lines[k]
-    for s in range(len(row))
-      if row[s] == "X"
-        push(out, {s: bar * 16 + s, n: pad, l: 1, v: 122, a: 1})
-      end
-      if row[s] == "x"
-        let v = 100
-        if k == "H"
-          v = 72
-        end
-        push(out, {s: bar * 16 + s, n: pad, l: 1, v: v})
-      end
-    end
-  end
-  return out
-end
-def pattern(name, steps, notes)
-  pattern.name value=name
-  pattern.len value=steps
-  note.add notes=notes
-end
-def drums(t, name, kit, level, sends)
-  setup(t, 2, name, level, sends)
-  preset.load for="kit" name=kit t=t
+  return drum_grid(lines, {X: {v: 122, a: 1}, x: 100, hat: 72}, bar * 16)
 end
 def voice(t, mode, name, sound, level, sends)
   setup(t, mode, name, level, sends)

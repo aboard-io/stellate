@@ -108,13 +108,15 @@ V.paintPanels.PALETTE = (x, y, w, h) => {
 // and BG TO FG (its run set from the background to the drawing colour)
 V.paintPanels.CYCLE = (x, y, w, h) => {
   const u = PT.ui(), c = picture(), l = PT.cyclesOf(M.song), k = clamp(PT.cycleUi().sel | 0, 0, Math.max(0, l.length - 1)), hw = Math.floor((w - 4) / 2), rx = x + hw + 4, rw = w - hw - 4;
-  const cs = K.cols(x, w, [96, '1fr', '1fr', '1fr'], 4);
-  K.seg('paint.cy.n', cs[0][0], y, cs[0][1], 20, { items: [0, 1, 2, 3].map(i => ({ cmd: 'paint.cycleRange', args: { value: i }, label: String(i + 1) })), col: 'amber', ink: 'black', font: 'small' });
-  K.button('paint.cy.add', cs[1][0], y, cs[1][1], 20, { cmd: 'paint.cycleAdd', font: 'small' });
-  K.button('paint.cy.del', cs[2][0], y, cs[2][1], 20, { cmd: 'paint.cycleDel', args: { k }, font: 'small' });
-  K.button('paint.cy.pre', cs[3][0], y, cs[3][1], 20, { cmd: 'paint.cyclePreview', label: 'PREVIEW', col: 'amber', ink: 'black', font: 'small' });
+  // (docs/HIG.md 8) no cycle yet: the one button that adds the first; then a tab a cycle there is, not four slots
+  if (!l.length) { K.button('paint.cy.add', x, y, w, 24, { cmd: 'paint.cycleAdd', primary: true }); return; }
+  const cs = K.cols(x, w, [24 * l.length, '1fr', '1fr', '1fr'], 4);
+  K.seg('paint.cy.n', cs[0][0], y, cs[0][1], 18, { items: l.map((_, i) => i).map(i => ({ cmd: 'paint.cycleRange', args: { value: i }, label: String(i + 1) })), col: 'amber', ink: 'black', font: 'small' });
+  K.button('paint.cy.add', cs[1][0], y, cs[1][1], 18, { cmd: 'paint.cycleAdd', font: 'small' });
+  K.button('paint.cy.del', cs[2][0], y, cs[2][1], 18, { cmd: 'paint.cycleDel', args: { k }, font: 'small' });
+  K.button('paint.cy.pre', cs[3][0], y, cs[3][1], 18, { cmd: 'paint.cyclePreview', label: 'PREVIEW', col: 'amber', ink: 'black', font: 'small' });
   const q = l[k];
-  if (!q) { K.label('paint.cy.none', x, y + 36, w, 'NO CYCLES YET. + CYCLE ADDS ONE, BG TO FG', 'g5', 'small'); return; }
+  if (!q) return;
   const a = { k };
   strip(c ? PT.palShown(c) : PT.palOf(M.song), q.lo, q.hi, x, y + 26, w, 14);
   bar('paint.cy.lo', 'paint.cycleSet', Object.assign({ key: 'lo' }, a), x, y + 46, hw, 18, { label: 'FROM' });
@@ -123,9 +125,7 @@ V.paintPanels.CYCLE = (x, y, w, h) => {
   choice('paint.cy.beat', 'paint.cycleSet', Object.assign({ key: 'beat' }, a), rx, y + 68, rw);
   choice('paint.cy.rev', 'paint.cycleSet', Object.assign({ key: 'rev' }, a), x, y + 90, hw);
   choice('paint.cy.on', 'paint.cycleSet', Object.assign({ key: 'on' }, a), rx, y + 90, rw);
-  K.button('paint.cy.from', x, y + 114, hw, 20, { cmd: 'paint.cycleFrom', args: a, font: 'small' });
-  const n = Math.abs(q.hi - q.lo) + 1;
-  K.label('paint.cy.say', rx, y + 124, rw, n + ' COLOURS, ' + q.rate + (q.beat ? ' A BEAT' : ' A SECOND'), 'g5', 'small');
+  K.button('paint.cy.from', x, y + 114, w, 18, { cmd: 'paint.cycleFrom', args: a, font: 'small' });
 };
 // ======================================================================= TV
 // The safe areas over the canvas; the key as a checker and the TWITTER guide; the 256 colours with those a composite
@@ -134,8 +134,9 @@ V.paintPanels.TV = (x, y, w, h) => {
   const u = PT.ui(), pal = PT.palOf(M.song), bad = PT.illegal(pal), runs = PT.tvUi().twitter ? /** @type {() => number[][]} */ (V.paintTwitter)() : [];
   K.label('paint.tv.sl', x, y + 9, 70, 'SAFE AREAS', 'ink', 'small');
   choice('paint.tv.safe', 'paint.guides', {}, x + 72, y, w - 72);
-  K.seg('paint.tv.on', x, y + 24, w, 20, { items: [{ cmd: 'paint.key', label: 'SHOW THE KEY' }, { cmd: 'paint.twitter', label: 'TWITTER' }], col: 'amber', ink: 'black', font: 'small' });
-  K.label('paint.tv.ll', x, y + 56, w, bad.length ? bad.length + (bad.length === 1 ? ' COLOUR' : ' COLOURS') + ' TOO STRONG FOR TV, MARKED' : 'EVERY COLOUR IS LEGAL FOR TV', bad.length ? 'rec' : 'ink', 'small');
+  K.seg('paint.tv.on', x, y + 24, w, 18, { items: [{ cmd: 'paint.key', label: 'SHOW THE KEY' }, { cmd: 'paint.twitter', label: 'TWITTER' }], col: 'amber', ink: 'black', font: 'small' });
+  const rows = new Set(runs.map(r => r[0])).size, hw = Math.floor(w / 2);
+  K.label('paint.tv.ll', x, y + 56, PT.tvUi().twitter ? hw + 40 : w, bad.length ? bad.length + (bad.length === 1 ? ' COLOUR' : ' COLOURS') + (PT.tvUi().twitter ? ' TOO STRONG' : ' TOO STRONG FOR TV, MARKED') : 'EVERY COLOUR IS LEGAL FOR TV', bad.length ? 'rec' : 'ink', 'small');
   // the colours, 32 a row, the illegal ones with a mark
   const sw = Math.floor(w / 32), sh = 7, gx = x + Math.floor((w - 32 * sw) / 2), gy = y + 64, off = new Set(bad);
   for (let k = 0; k < 256; ++k) {
@@ -145,8 +146,7 @@ V.paintPanels.TV = (x, y, w, h) => {
   G.frame(gx + (u.fg % 32) * sw - 1, gy + Math.floor(u.fg / 32) * sh - 1, sw + 2, sh + 2, 'white');
   K.region(gx, gy, 32 * sw, 8 * sh, { id: 'paint.tv.pal', cursor: 'finger', cmd: 'paint.fg', tip: 'The colours, those a TV cannot carry marked. A press picks one',
     down: (mx, my, e) => { const k = clamp(Math.floor((my - gy) / sh) * 32 + Math.floor((mx - gx) / sw), 0, 255); C.exec(e && /** @type {MouseEvent} */ (e).button === 2 ? 'paint.bg' : 'paint.fg', { value: k }); } });
-  K.button('paint.tv.make', x, y + 128, 120, 20, { cmd: 'paint.makeSafe', label: 'MAKE SAFE', font: 'small' });
-  const rows = new Set(runs.map(r => r[0])).size;
-  K.label('paint.tv.tw', x + 126, y + 138, w - 126, PT.tvUi().twitter ? (rows ? 'TWITTER ON ' + rows + (rows === 1 ? ' ROW' : ' ROWS') : 'NO ROW TWITTERS') : '', rows ? 'rec' : 'g5', 'small');
+  if (PT.tvUi().twitter) K.label('paint.tv.tw', x + hw + 44, y + 56, w - hw - 44, rows ? 'TWITTER ON ' + rows + (rows === 1 ? ' ROW' : ' ROWS') : 'NO ROW TWITTERS', rows ? 'rec' : 'ink', 'small', 'right');
+  if (bad.length) K.button('paint.tv.make', x, y + 128, w, 18, { cmd: 'paint.makeSafe', label: 'MAKE SAFE', font: 'small' }); // (nothing too strong: nothing to make safe, no button)
 };
 })();

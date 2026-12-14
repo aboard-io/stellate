@@ -1,0 +1,11 @@
+{
+  "name": "ECHO OUT",
+  "icon": "rx:ECHO OUT",
+  "about": "Follow the last sound as its echoes fade into the next section.",
+  "slot": 10,
+  "colour": "t4",
+  "pad": "rx:ECHO OUT",
+  "steps": [
+    {"op": "ECHOOUT", "parts": 1}
+  ]
+}

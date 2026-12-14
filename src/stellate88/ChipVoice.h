@@ -21,6 +21,7 @@ struct ChipState {
     float arp = 0, cents = 0;
     bool arpAbs = false;
     int vol = 15, duty = -1, noise = CN_OWN;
+    int cube[3] = { -1, -1, -1 }; // the cube registers: X, Y, Z for the sound's cube operators (-1: each its own)
     // each chip voice: its tone, buzzer envelope, gating square and noise counters, and its LFSR
     double ph[4] = {}, eph[4] = {}, sph[4] = {}, nph[4] = {};
     uint32_t lfsr[4] = { 1, 1, 1, 1 };
@@ -90,6 +91,7 @@ inline void chipTick(ChipState& c, const ChipPatch& P) {
         case MAC_PITCH: c.cents = m.mode == 1 ? float(v) : std::clamp(c.cents + float(v), -4800.f, 4800.f); break;
         case MAC_VOL: c.vol = std::clamp(v, 0, 15); break;
         case MAC_DUTY: c.duty = std::clamp(v, 0, 7); break;
+        case MAC_CUBE: case MAC_CUBEY: case MAC_CUBEZ: c.cube[k - MAC_CUBE] = std::clamp(v, 0, 127); break;
         default: c.noise = std::clamp(v, 0, 2); break;
         }
     }

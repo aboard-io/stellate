@@ -1,0 +1,12 @@
+{
+  "name": "VAPOUR",
+  "icon": "rx:VAPOUR",
+  "about": "Close the filter and let a dotted echo hang in the air.",
+  "slot": 19,
+  "colour": "t5",
+  "pad": "rx:VAPOUR",
+  "steps": [
+    {"op": "FILTERDROP", "parts": 1},
+    {"op": "ECHOOUT", "parts": 1}
+  ]
+}

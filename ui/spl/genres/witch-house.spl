@@ -1,12 +1,13 @@
-# WITCH HOUSE, of the G-FUNK family: 72 BPM, straight, 4/4, in G PHR.
+# WITCH HOUSE, TRAP · 72 BPM, straight, 4/4, in G PHR.
 # Run from an empty machine: node tools/genres.js witch-house
 use "genres"
 use "grooves"
 
 genre("WITCH HOUSE", "G-FUNK")
+tradition("TRAP")
 tempo(72, 0)
 meter("4/4")
-key("G", "PHR", "AEO")
+key("G", "PHR", "PHR")
 harmony("PLAIN", "DEG")
 form("DANCE", 8)
 verse("I I VI VI")

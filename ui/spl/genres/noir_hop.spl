@@ -1,9 +1,10 @@
-# NOIR-HOP, of the TRIP HOP family: 76 BPM, swung 38, 4/4, in D AEO.
+# NOIR-HOP, DOWNTEMPO · 76 BPM, swung 38, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js noir_hop
 use "genres"
 use "grooves"
 
 genre("NOIR-HOP", "TRIP HOP")
+tradition("DOWNTEMPO")
 tempo(76, 38)
 meter("4/4")
 key("D", "AEO", "AEO")

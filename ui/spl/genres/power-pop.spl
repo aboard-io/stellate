@@ -1,9 +1,10 @@
-# POWER POP, of the ROCK family: 130 BPM, straight, 4/4, in E ION.
+# POWER POP, ROCK · 130 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js power-pop
 use "genres"
 use "grooves"
 
 genre("POWER POP", "ROCK")
+tradition("ROCK")
 tempo(130, 0)
 meter("4/4")
 key("E", "ION", "ION")

@@ -1,11 +1,13 @@
-# TAPPA, of the COUNTRY family: 116 BPM, straight, 4/4, in G DOR.
+# TAPPA, HINDUSTANI · 116 BPM, straight, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js tappa
 use "genres"
 use "grooves"
 
 genre("TAPPA", "COUNTRY")
+tradition("HINDUSTANI")
 tempo(116, 0)
 meter("4/4")
+practice("DRONE")
 key("G", "DOR", "DOR")
 harmony("PLAIN", "NONE")
 form("SONG", 8)
@@ -17,14 +19,14 @@ drums({K: "x..xx..x...x...x", H: backbeat(), R: "x.xxx.xxx.xxx.xx"})
 themes(themes_country())
 
 drummer("DRUM:DRUM KIT", "STD", -5, 1)
-bass("PHYS:PLUCK", "BASS", 0, 10, 0)
-chair3("PHYS:PLUCK", "SITAR", "GUITAR", "STAB", 26, 1)
+bass("PATCH:TANPURA", "TANPURA", 0, 10, 0)
+chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "LINE", 26, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -16, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
+rules(1, 0, 4, ["HUMAN"])
 
 began(1780, "Lucknow", "stellate")
 placed(0.4608, 0.4751, "near COUNTRY", ["COUNTRY", "NEOTRAD CTRY", "MTN CTRY", "SKIFFLE", "CUBAN RUMBA", "VARNAM"])

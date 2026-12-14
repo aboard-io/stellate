@@ -1,9 +1,10 @@
-# LATIN POP, of the SALSA family: 102 BPM, straight, 4/4, in D HAR.
+# LATIN POP, DANCE-POP · 102 BPM, straight, 4/4, in D HAR.
 # Run from an empty machine: node tools/genres.js latin-pop
 use "genres"
 use "grooves"
 
 genre("LATIN POP", "SALSA")
+tradition("DANCE-POP")
 tempo(102, 0)
 meter("4/4")
 key("D", "HAR", "HAR")

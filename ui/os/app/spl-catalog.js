@@ -391,6 +391,13 @@ window.S88App.splFiles = {
   ],
   "examples": [
     "answer",
+    "cube-euclid",
+    "cube-glass",
+    "cube-gravel",
+    "cube-growl",
+    "cube-lfo",
+    "cube-pipe",
+    "cube-tide",
     "first",
     "fugue"
   ],
@@ -406,6 +413,7 @@ window.S88App.splFiles = {
     "acid",
     "bell",
     "bounce",
+    "cube",
     "echo",
     "fugue",
     "ground",
@@ -432,8 +440,19 @@ window.S88App.splFiles = {
   ],
   "studios": [
     "acid",
+    "acid-line",
+    "chords",
+    "cubes",
+    "dj",
+    "ear",
+    "east-coast",
+    "form",
+    "fux",
+    "genre-ears",
+    "genres",
     "grain-keys",
     "grain-study",
+    "mix",
     "oscillator-study",
     "pulse",
     "splice-study",
@@ -447,7 +466,8 @@ window.S88App.splFiles = {
     "tool-ring-modulator",
     "tool-tape-loop",
     "tool-wobbulator",
-    "tool-wow-and-flutter"
+    "tool-wow-and-flutter",
+    "west-coast"
   ],
   "voices": [
     "abs-sine",
@@ -460,8 +480,11 @@ window.S88App.splFiles = {
     "triangle"
   ],
   "racks": [
+    "acid-box",
     "east",
-    "west"
+    "east-coast",
+    "west",
+    "west-coast"
   ],
   "pictures": [
     "80-cassette",
@@ -677,25 +700,41 @@ window.S88App.splFiles = {
     "broadcast",
     "controls",
     "course",
+    "cube",
+    "cube-frames",
+    "cube-harmony",
+    "cube-paths",
+    "cube-rhythm",
+    "east",
     "effects",
     "euclid",
+    "faces",
     "fm",
+    "genre-ears",
+    "genre-room",
     "genres",
     "grooves",
     "intervals",
     "lesson",
+    "lists",
     "mangles",
     "music",
     "neon",
+    "notes",
     "palettes",
     "panels",
     "pitch",
     "presets",
     "racks",
+    "rhythm",
     "river-form",
+    "room",
     "songs",
     "studio",
     "studios",
+    "theory",
+    "theory-tables",
+    "west",
     "writing"
   ],
   "wipes": [
@@ -762,32 +801,296 @@ window.S88App.splFiles = {
     "86-diagonal-cross",
     "91-heart",
     "96-pointed-star"
+  ],
+  "faces": [
+    "voice"
   ]
 };
+window.S88App.splRooms = ["acid-line","chords","cubes","dj","ear","east-coast","form","fux","genre-ears","genres","mix","west-coast"];
+window.S88App.splFaces = ["voice"];
+window.S88App.splModules = [
+  {
+    "lib": "east",
+    "fn": "oscillator",
+    "title": "OSCILLATOR",
+    "args": [
+      1
+    ],
+    "about": "A saw, pulse, triangle and sine at TUNE times the key, drifting a few cents the way a warm oscillator does. Jacks in: PITCH (octaves: an LFO here is vibrato), FM (through-zero, FM AMT deep), SYNC (hard sync), PWM. Knobs: TUNE, FINE (octaves), WIDTH, FM AMT."
+  },
+  {
+    "lib": "east",
+    "fn": "ladder",
+    "title": "LADDER FILTER",
+    "args": [],
+    "about": "The four-pole low-pass ladder, 24 dB an octave. CUTOFF is a harmonic of the note. Two CV inputs, each with its own amount (harmonics a unit), and a third at full depth. REGEN past 1 and it sings on its own. Jacks in: IN, CV 1, CV 2, CV 3. Out: OUT. Knobs: CUTOFF, REGEN, DRIVE, CV 1 AMT, CV 2 AMT."
+  },
+  {
+    "lib": "east",
+    "fn": "highpass",
+    "title": "HIGH PASS",
+    "args": [],
+    "about": "A two-pole high-pass to thin the bottom out before the ladder, or to make a band with it. CUTOFF a harmonic. Jacks: IN; OUT. Knobs: CUTOFF, PEAK."
+  },
+  {
+    "lib": "east",
+    "fn": "filterbank",
+    "title": "FILTER BANK",
+    "args": [],
+    "about": "The fixed filter bank: four bands at fixed harmonics (the body, the nose, the presence, the air), a level each. Push one up to give a plain wave a formant. Jacks: IN; OUT. Knobs: LOW, MID, HIGH, AIR."
+  },
+  {
+    "lib": "east",
+    "fn": "diode",
+    "title": "DIODE FILTER",
+    "args": [],
+    "about": "The diode ladder of the little silver bass boxes: thinner and squelchier than the ladder, and it screams when REGEN is up. CUTOFF is a harmonic of the note. ENV MOD is how far CV opens it, ACCENT how far an accented note opens it more. Jacks in: IN, CV, ACCENT. Out: OUT. Knobs: CUTOFF, REGEN, ENV MOD, ACCENT."
+  },
+  {
+    "lib": "east",
+    "fn": "velocity",
+    "title": "VELOCITY",
+    "args": [],
+    "about": "How hard each key was struck, 0 to 1: an accented step strikes hardest. Into a filter's CV it opens accented notes further; into a VCA's CV, they are louder. Jacks: OUT."
+  },
+  {
+    "lib": "east",
+    "fn": "adsr",
+    "title": "ENVELOPE",
+    "args": [
+      2,
+      300,
+      0.6
+    ],
+    "about": "ADSR: up over ATTACK ms while the key is held, down over DECAY to SUSTAIN, then RELEASE once it is let go. Jacks: OUT. Knobs: ATTACK, DECAY, SUSTAIN, RELEASE."
+  },
+  {
+    "lib": "east",
+    "fn": "amp",
+    "title": "VCA",
+    "args": [],
+    "about": "The amplifier: the signal times its CV. Patch an envelope into CV, or nothing comes out. Jacks: IN, CV; OUT. Knobs: LEVEL."
+  },
+  {
+    "lib": "east",
+    "fn": "mixer4",
+    "title": "MIXER",
+    "args": [],
+    "about": "Four signals, a level each. Jacks: IN 1 to IN 4; OUT. Knobs: LEVEL 1 to LEVEL 4."
+  },
+  {
+    "lib": "east",
+    "fn": "noisesource",
+    "title": "NOISE",
+    "args": [],
+    "about": "White noise, and a coloured noise darkened by a low-pass at COLOR (a harmonic). Jacks: WHITE, COLOR. Knobs: COLOR, LEVEL."
+  },
+  {
+    "lib": "east",
+    "fn": "lfo2",
+    "title": "LFO",
+    "args": [
+      5,
+      0.3
+    ],
+    "about": "A slow oscillator in real time (RATE cycles a second, the same at every pitch): a triangle and a square. Jacks: TRI, SQUARE. Knobs: RATE (Hz), DEPTH."
+  },
+  {
+    "lib": "east",
+    "fn": "ringmod",
+    "title": "RING MOD",
+    "args": [],
+    "about": "Two signals multiplied: the sum and difference of their pitches, bells and metal. Jacks: X, Y; OUT. Knobs: LEVEL."
+  },
+  {
+    "lib": "east",
+    "fn": "samplehold",
+    "title": "SAMPLE HOLD",
+    "args": [
+      20,
+      2
+    ],
+    "about": "Noise caught eight times a second, each step smoothed over SLEW ms. Into a cutoff: the classic burbling. Jacks: OUT. Knobs: SLEW, DEPTH."
+  },
+  {
+    "lib": "east",
+    "fn": "lag",
+    "title": "LAG",
+    "args": [],
+    "about": "A slew limiter: the input followed no faster than RISE seconds up and FALL seconds down. On a pitch, a glide; on a gate, a soft envelope. Jacks: IN; OUT. Knobs: RISE, FALL."
+  },
+  {
+    "lib": "east",
+    "fn": "attenuator",
+    "title": "ATTENUATOR",
+    "args": [],
+    "about": "A level for a cable: turn it down, or past 0 upside down. Jacks: IN; OUT. Knobs: AMOUNT."
+  },
+  {
+    "lib": "west",
+    "fn": "complexosc",
+    "title": "COMPLEX OSC",
+    "args": [],
+    "about": "The complex oscillator: a modulation oscillator (MOD RATIO times the key) pushes the principal oscillator's pitch through zero, INDEX deep, and its triangle is folded by TIMBRE. Jacks in: INDEX (more FM), TIMBRE (more fold), PITCH (octaves). Out: FINAL (folded), SINE (the principal, round), MOD (the modulator alone). Knobs: MOD RATIO, INDEX, TIMBRE, SYMMETRY."
+  },
+  {
+    "lib": "west",
+    "fn": "gate",
+    "title": "LOW PASS GATE",
+    "args": [],
+    "about": "The vactrol gate: a CV opens a filter and the level together and lets go slowly. A short pulse into CV and the signal is plucked, the way a struck wooden bar sounds. Jacks: IN, CV; OUT. Knobs: LAG, RANGE, OFFSET, RES."
+  },
+  {
+    "lib": "west",
+    "fn": "function",
+    "title": "FUNCTION",
+    "args": [
+      2,
+      400
+    ],
+    "about": "A function generator: fired by the key or by TRIG, it rises over RISE ms and falls over FALL ms. Turn CYCLE to 1 and it fires itself again and again, an LFO whose two halves you set apart. Jacks in: TRIG. Out: OUT, END (high while it rests: chain it into another function's TRIG). Knobs: RISE, FALL, CYCLE, SHAPE."
+  },
+  {
+    "lib": "west",
+    "fn": "uncertainty",
+    "title": "UNCERTAINTY",
+    "args": [
+      6
+    ],
+    "about": "The source of uncertainty: NOISE, a SMOOTH random voltage that wanders, and a STEPPED one that jumps RATE times a second. Patch STEPPED into a pitch for melodies nobody wrote. Jacks: NOISE, SMOOTH, STEPPED. Knobs: RATE, WANDER."
+  },
+  {
+    "lib": "west",
+    "fn": "wavefolder",
+    "title": "WAVEFOLDER",
+    "args": [],
+    "about": "A folder on its own, for any signal: past 1 the peaks turn back, a new harmonic each turn. Jacks: IN, CV; OUT. Knobs: FOLD, DEPTH."
+  },
+  {
+    "lib": "west",
+    "fn": "balanced",
+    "title": "BALANCED MOD",
+    "args": [],
+    "about": "The balanced modulator: carrier times signal, so only their sum and difference are heard. Jacks: CARRIER, SIGNAL; OUT. Knobs: LEVEL."
+  },
+  {
+    "lib": "west",
+    "fn": "mix3",
+    "title": "MIXER",
+    "args": [],
+    "about": "Three signals, a level each: the preset mixer that ends most West Coast patches. Jacks: IN 1 to IN 3; OUT."
+  }
+];
+window.S88App.splPaths = {
+  "effects/doubler": "effects/delay/doubler",
+  "effects/echo": "effects/delay/echo",
+  "effects/machine-echo": "effects/delay/machine-echo",
+  "effects/patch-tape-delay": "effects/delay/patch-tape-delay",
+  "effects/ping-pong": "effects/delay/ping-pong",
+  "effects/tape": "effects/delay/tape",
+  "effects/crusher": "effects/drive/crusher",
+  "effects/drive": "effects/drive/drive",
+  "effects/exciter": "effects/drive/exciter",
+  "effects/folder-2x": "effects/drive/folder-2x",
+  "effects/folder": "effects/drive/folder",
+  "effects/fuzz-2x": "effects/drive/fuzz-2x",
+  "effects/lo-fi": "effects/drive/lo-fi",
+  "effects/patch-bass-split": "effects/drive/patch-bass-split",
+  "effects/patch-cab-sim": "effects/drive/patch-cab-sim",
+  "effects/patch-dirt-box": "effects/drive/patch-dirt-box",
+  "effects/compressor": "effects/dynamics/compressor",
+  "effects/de-esser": "effects/dynamics/de-esser",
+  "effects/duck": "effects/dynamics/duck",
+  "effects/key-swell": "effects/dynamics/key-swell",
+  "effects/look-comp": "effects/dynamics/look-comp",
+  "effects/noise-gate": "effects/dynamics/noise-gate",
+  "effects/smoother": "effects/dynamics/smoother",
+  "effects/sponsor-duck": "effects/dynamics/sponsor-duck",
+  "effects/transient": "effects/dynamics/transient",
+  "effects/diode-wdf": "effects/filter/diode-wdf",
+  "effects/filter": "effects/filter/filter",
+  "effects/formant": "effects/filter/formant",
+  "effects/line-enhancer": "effects/filter/line-enhancer",
+  "effects/lowpass": "effects/filter/lowpass",
+  "effects/ota-filter": "effects/filter/ota-filter",
+  "effects/patch-auto-wah": "effects/filter/patch-auto-wah",
+  "effects/patch-isolator": "effects/filter/patch-isolator",
+  "effects/patch-steep-band": "effects/filter/patch-steep-band",
+  "effects/wah": "effects/filter/wah",
+  "effects/zdf-filter": "effects/filter/zdf-filter",
+  "effects/zdf-ladder": "effects/filter/zdf-ladder",
+  "effects/amp-tremolo": "effects/modulation/amp-tremolo",
+  "effects/autopan": "effects/modulation/autopan",
+  "effects/chopper": "effects/modulation/chopper",
+  "effects/ensemble-c": "effects/modulation/ensemble-c",
+  "effects/ensemble": "effects/modulation/ensemble",
+  "effects/flanger": "effects/modulation/flanger",
+  "effects/patch-orbit": "effects/modulation/patch-orbit",
+  "effects/patch-ring-mod": "effects/modulation/patch-ring-mod",
+  "effects/patch-tremolo": "effects/modulation/patch-tremolo",
+  "effects/ring-mod": "effects/modulation/ring-mod",
+  "effects/trance-gate": "effects/modulation/trance-gate",
+  "effects/tremolo": "effects/modulation/tremolo",
+  "effects/vhs": "effects/modulation/vhs",
+  "effects/diffuser": "effects/space/diffuser",
+  "effects/patch-fdn-4": "effects/space/patch-fdn-4",
+  "effects/wider": "effects/space/wider",
+  "effects/band-shuffle": "effects/spectral/band-shuffle",
+  "effects/chaos-vocoder": "effects/spectral/chaos-vocoder",
+  "effects/patch-bank-vocoder": "effects/spectral/patch-bank-vocoder",
+  "effects/patch-escalator": "effects/spectral/patch-escalator",
+  "effects/patch-spectral-blur": "effects/spectral/patch-spectral-blur",
+  "effects/patch-spectral-freeze": "effects/spectral/patch-spectral-freeze",
+  "effects/patch-spectral-morph": "effects/spectral/patch-spectral-morph",
+  "effects/patch-whisper-robot": "effects/spectral/patch-whisper-robot",
+  "effects/plucked-string": "effects/string/plucked-string",
+  "effects/stiff-string": "effects/string/stiff-string",
+  "effects/string": "effects/string/string",
+  "libraries/east": "libraries/modular/east",
+  "libraries/racks": "libraries/modular/racks",
+  "libraries/west": "libraries/modular/west"
+};
+if (window.S88L) window.S88L.splPaths = window.S88App.splPaths;
 window.S88App.splLibraries = {
   "broadcast": {"funcs":{"lettering":["words","face","x","y","size","ink"],"headline":["words","x","y","size","ink"],"settle":["x","y","travel","delay","length"],"bands":["x","y","size","speed","first"],"ribbons":["x","y","size","speed"],"strap":["x","y","width","height","colour"],"fittedline":["words","face","x","y","size","width","ink"],"fittedheadline":["words","x","y","size","width","ink"]},"fields":{},"uses":["neon"]},
   "controls": {"funcs":{"setting":["key","initial"],"slider":["key","label","low","high","initial"],"steps":["key","label","initial"],"choice":["key","label","options","initial"],"field":["key","label","limit","initial"]},"fields":{"slider":["kind","key","label","low","high","value"],"steps":["kind","key","label","value"],"choice":["kind","key","label","low","high","value","options","selected"],"field":["kind","key","label","limit","value"]},"uses":[]},
-  "course": {"funcs":{"course":["title"],"voices":["cantus","line","excantus","exline"],"phase":["title"],"card":["text"],"cue":["text"],"guide":["prompt","segments","duration"],"example":["species"],"mistake":["species"],"task":["text"],"cantus":["given","model","mend"],"answer":[],"check":["species"],"voice":["t","text","unit"],"silence":["t"]},"fields":{},"uses":["pitch"]},
+  "course": {"funcs":{"course":["title"],"voices":["cantus","line","excantus","exline"],"phase":["title"],"card":["text"],"cue":["text"],"guide":["prompt","segments","duration"],"example":["species"],"mistake":["species"],"task":["text"],"cantus":["given","model","mend"],"answer":[],"check":["species"],"voice":["t","text","unit"],"silence":["t"]},"fields":{},"uses":["pitch","notes"]},
+  "cube-frames": {"funcs":{"sine":[],"saw":[],"triangle":[],"square":[],"pulse_wave":["width"],"noise_wave":["amount","dice"],"blend":["a","b","t"],"fold":["w","amount"],"harmonics":["levels"],"curve":["spec"],"layer":["a","b"],"gain":["w","k"],"cube_frame":["v","where"],"cube_scaled":["f"]},"fields":{},"uses":[]},
+  "cube-harmony": {"funcs":{"harmony_mod":["a","n"],"harmony_scale":[],"harmony_name_pc":["name"],"harmony_root":["ch"],"harmony_on":[],"harmony_off":[],"place_of":["ch"],"chord_at":["place"],"progression_path":["p"],"set_progression":["p","path"],"harmony_move":["place","mv"],"walk_chord":["p","i","mv"],"modulate":["mv"],"lattice_point":["place"]},"fields":{"harmony_on":["MAJ","MIN","MAJ7","M7","M6","MIN9","ADD9"],"harmony_off":["DIM","M7B5","AUG","SUS2","SUS4"]},"uses":["theory-tables"]},
+  "cube-paths": {"funcs":{"cube_xyz":["p","where"],"cube_move":["at","mv"],"path":["items"],"cube_item":["x"],"cube_time":["x","where"],"cube_divs":[],"cube_leg":["t","where"],"slide_path":["p","by"],"mirror_path":["p","axes"],"cube_moved":["p","mv"],"stretch_path":["p","k"],"euclid_walk":["places","steps","hits","rot"],"steps_path":["places","each"],"cube_same":["a","b"],"cube_path":["c","p"],"cube_point":["v","names","what"]},"fields":{"cube_divs":[]},"uses":["euclid"]},
+  "cube-rhythm": {"funcs":{"rank_mod":["a","n"],"rank_digits":["n"],"rank_take":["rank","dist","i","k"],"rank_far":["n","first","prefer"],"rank_metric":["n"],"rank_sync":["n"],"rank_hits":["hits","n"],"rank_euclid":["n","k","t"],"rhythm_corner":["spec","n"],"rank_mix":["a","b","f"],"rank_turn":["rank","t"],"rank_play":["rank","d"],"rhythm_read":["n","place","a","b"],"rhythm_place":["hits","n","a","b"],"bar_place":["t","k","row"],"rhythm_make":["row","place"],"rhythm_make_from":["row","place","a","b"],"sweep_density":["row","d"],"feel_mix":["a","b","f"],"part_clock":["mode"]},"fields":{},"uses":["euclid"]},
+  "cube": {"funcs":{"cube":["kind","dims","corners"],"cube_as":["name","kind","dims","corners"],"cube_dims":["dims"],"cube_corner":["corners","d","i","j","k","at"],"cube_axis":["i","n"],"cube_key":["m","i","j","k","d"],"play_on":["c","where"],"cube_is":["c","where"],"mark":["c","name","place"],"cube_place":["c","p","where"],"read":["c","place"],"cube_corners":["c","p"],"nearest":["c","place"],"near":["c"],"point":["c"],"wrap":["c","axes"],"rule":["c","how"],"origin_at":["c","place"],"cube_settings":["c"],"cube_plain":["c"],"cube_track":["c"],"axis":["c","which"],"by_lfo":["n"],"chip_ticks":["ticks"],"drive":["target","mover"],"cube_slot":["c","a"],"cube_base":["c","a"]},"fields":{},"uses":["cube-frames","cube-paths","cube-harmony","cube-rhythm"]},
   "effects": {"funcs":{"effect_build":["p"],"turn_on":["t","slot","name","amount"],"turn":["name","amount"]},"fields":{},"uses":[]},
   "euclid": {"funcs":{"euclid":["steps","n","rot"],"onsets":["steps","n","rot"],"picture":["steps","n","rot"]},"fields":{},"uses":[]},
+  "faces": {"funcs":{"command":["id"],"commandwith":["id","args"],"setting":["key"],"named":["cell","label"],"drums":["cell"],"pitched":["cell"],"caption":["label"]},"fields":{"command":["cmd"],"commandwith":["cmd","args"],"setting":["cmd","args"],"named":["cmd","args","label"],"drums":["cmd","args","for"],"pitched":["cmd","args","for"],"caption":["head"]},"uses":[]},
   "fm": {"funcs":{"char_code":["c"],"name10":["s"],"op6":["o"],"fm6":["v"],"ratios4":[],"op4":["o"],"fm4":["v"],"fm_patch":["p","kind","numbers"]},"fields":{},"uses":[]},
-  "genres": {"funcs":{"genre":["name","family"],"tempo":["bpm","swing"],"meter":["m"],"key":["note","mode","scale"],"harmony":["chords","follow"],"form":["plan","bars"],"changes":["c","x"],"named":["name","chords"],"verse":["x"],"chorus":["x"],"bridge":["x"],"drums":["lanes"],"lane":["letter","line"],"four":[],"backbeat":[],"offbeats":[],"eighths":[],"sixteenths":[],"spread":["n","steps","rot"],"themes":["three"],"bassline":["line"],"comp":["line"],"tune":["line"],"drummer":["sound","kit","level","tone"],"bass":["sound","who","walk","level","tone"],"keyplayer":["sound","who","look","plays","level","tone"],"chair3":["sound","who","look","plays","level","tone"],"lead":["sound","who","look","sentence","amp","level","tone"],"colour":["m","insert","amount","mix","chorus","delay","reverb","lfo","depth","sync","pan"],"rules":["hold","anchor","glue","habits"],"began":["year","place","source"],"placed":["x","y","how","kin"],"notes":["text"],"tags":["words"],"tempos":["lo","hi"],"variation":["t","kind","n","w"],"edited":["t","line","w","name"],"vary":["pct"],"section":["role","bars","reps","keep","low","mid","top"],"sectiondrums":["role","bars","reps","keep","low","mid","top","drums"],"each":["n"],"songlength":["lo","hi"],"must":["roles"],"norepeat":[],"energy":["curve"],"keychange":["n"],"rulescode":["text"]},"fields":{"named":["name","chords"]},"uses":["euclid"]},
+  "genre-ears": {"funcs":{"listen_room":["g"]},"fields":{},"uses":["genre-room"]},
+  "genre-room": {"funcs":{"bar_steps":["g"],"beat_steps":["g"],"beats":["g"],"meter_words":["g"],"hits":["s","n"],"counted":["g","i"],"counts_list":["g","steps"],"and_list":["words"],"counts":["g","steps"],"lane":["g","k"],"on_beats":["g","steps"],"kick_words":["g"],"back_words":["g"],"hat_words":["g"],"degree_words":["t","n"],"bass_words":["g"],"mode_names":[],"chord_names":[],"chord_words":["g"],"plays":["g","k","otherwise"],"sent_names":[],"plan_names":[],"origin":["g"],"pitch_words":["g"],"tempo_words":["g"],"weight":["sec"],"by_weight":["form"],"part_name":["p"],"drums_ask":["g","sec"],"bass_ask":["g","sec"],"keys_ask":["g","sec"],"lead_ask":["g","sec"],"ask_for":["g","sec","p"],"section_words":["sec"],"recap_for":["g","sec","p","first"],"study_room":["g"],"practice_words":["g"],"genre_room":["g","form"]},"fields":{"mode_names":["ION","DOR","PHR","LYD","MIX","AEO","HAR"],"chord_names":["PLAIN","SEVENS","NINE","DOM7","JAZZ"],"sent_names":["VARY","LONG","HOLD","AABB","NONE"],"plan_names":["SONG","DANCE","HEAD","BLUES","DUB","ARC","AABA","STROPHIC","RAP","PUNK","RONDO","EDM"]},"uses":["room","theory","rhythm"]},
+  "genres": {"funcs":{"genre":["name","family"],"tradition":["group"],"tempo":["bpm","swing"],"motion_insert":["m","device","low","high"],"dice_score":["id"],"temperament":["name"],"practice":["name"],"meter":["m"],"key":["note","mode","scale"],"harmony":["chords","follow"],"form":["plan","bars"],"changes":["c","x"],"named":["name","chords"],"verse":["x"],"chorus":["x"],"bridge":["x"],"drums":["lanes"],"lane":["letter","line"],"four":[],"backbeat":[],"offbeats":[],"eighths":[],"sixteenths":[],"spread":["n","steps","rot"],"themes":["three"],"bassline":["line"],"comp":["line"],"tune":["line"],"drummer":["sound","kit","level","tone"],"bass":["sound","who","walk","level","tone"],"keyplayer":["sound","who","look","plays","level","tone"],"chair3":["sound","who","look","plays","level","tone"],"lead":["sound","who","look","sentence","amp","level","tone"],"colour":["m","insert","amount","mix","chorus","delay","reverb","lfo","depth","sync","pan"],"rules":["hold","anchor","glue","habits"],"began":["year","place","source"],"placed":["x","y","how","kin"],"notes":["text"],"tags":["words"],"tempos":["lo","hi"],"variation":["t","kind","n","w"],"edited":["t","line","w","name"],"vary":["pct"],"section":["role","bars","reps","keep","low","mid","top"],"sectiondrums":["role","bars","reps","keep","low","mid","top","drums"],"each":["n"],"songlength":["lo","hi"],"must":["roles"],"norepeat":[],"energy":["curve"],"keychange":["n"],"rulescode":["text"]},"fields":{"named":["name","chords"]},"uses":["euclid"]},
   "grooves": {"funcs":{"cycle":["name"],"drums_bigroom":[],"drums_nu_jazz":[],"drums_electro_body":[],"drums_bleep_techno":[],"drums_girl_group":[],"drums_psych_funk":[],"drums_boom_bap":[],"drums_rock":[],"drums_coastrock":[],"drums_jangle_pop":[],"drums_punk":[],"drums_death_metal":[],"drums_speed_metal":[],"drums_pop__punk":[],"drums_ska_punk":[],"drums_blues":[],"drums_sludge_metal":[],"drums_folk_rock":[],"drums_doom_metal":[],"drums_rap_rock":[],"drums_j_jazz":[],"drums_reggae":[],"drums_vaporwave":[],"drums_dramascore":[],"drums_chip":[],"drums_bolero":[],"drums_filmi":[],"drums_mtn_ctry":[],"drums_synth_soul":[],"drums_tango":[],"drums_new_wave":[],"drums_shidaiqu":[],"drums_west_swing":[],"drums_mandopop":[],"drums_fantasyscore":[],"drums_ballad":[],"drums_breakbeat":[],"drums_klezmer":[],"drums_firqa":[],"drums_kunqu":[],"themes_house":[],"themes_techno":[],"themes_disco":[],"themes_funk":[],"themes_boom_bap":[],"themes_rock":[],"themes_punk":[],"themes_blues":[],"themes_jazz":[],"themes_ambient":[],"themes_chip":[],"themes_country":[],"themes_synthpop":[],"themes_gospel":[],"themes_trap":[],"themes_afrobeat":[],"themes_dub":[],"themes_kraut":[],"themes_dream_pop":[],"themes_waltz":[],"themes_ska":[],"themes_cumbia":[],"themes_tango":[],"themes_polka":[],"themes_highlife":[],"themes_swing":[],"themes_samba":[],"themes_reggaeton":[],"themes_city_pop":[],"themes_ballad":[],"themes_garage":[],"themes_chorale":[],"themes_bluegrass":[],"themes_mariachi":[],"themes_trip_hop":[],"themes_salsa":[],"themes_ragtime":[],"themes_big_beat":[],"themes_merengue":[],"themes_bachata":[],"themes_grunge":[],"themes_prog_rock":[],"themes_yacht_rock":[],"themes_new_jack":[],"themes_g__funk":[],"themes_klezmer":[],"themes_fado":[],"themes_gamelan":[],"themes_barbershop":[]},"fields":{"drums_bigroom":["K","C","O"],"drums_nu_jazz":["K","S","H"],"drums_electro_body":["K","S","H"],"drums_bleep_techno":["K","H"],"drums_girl_group":["K","S","H"],"drums_psych_funk":["K","S","H"],"drums_boom_bap":["K","S","H"],"drums_rock":["K","S","H"],"drums_coastrock":["K","S","H","O"],"drums_jangle_pop":["K","S","H"],"drums_punk":["K","S","H"],"drums_death_metal":["K","S","H"],"drums_speed_metal":["K","S","H"],"drums_pop__punk":["K","S","H"],"drums_ska_punk":["K","S","H","R"],"drums_blues":["K","S","H"],"drums_sludge_metal":["K","S","H"],"drums_folk_rock":["K","S","H","R"],"drums_doom_metal":["K","S","H"],"drums_rap_rock":["K","S","H"],"drums_j_jazz":["K","S","H"],"drums_reggae":["K","R","H"],"drums_vaporwave":["K","S","H"],"drums_dramascore":["R"],"drums_chip":["K","S","H"],"drums_bolero":["H","R"],"drums_filmi":["K","H","R"],"drums_mtn_ctry":["K","S","H"],"drums_synth_soul":["K","S","H"],"drums_tango":["K","R"],"drums_new_wave":["K","S","H"],"drums_shidaiqu":["K","S","H"],"drums_west_swing":["K","S","H"],"drums_mandopop":["K","S","H"],"drums_fantasyscore":["T"],"drums_ballad":["K","R"],"drums_breakbeat":["K","S","H"],"drums_klezmer":["K","R"],"drums_firqa":["K","H","R"],"drums_kunqu":["H","R"]},"uses":[]},
   "intervals": {"funcs":{"tonalquality":["steps","span"]},"fields":{},"uses":[]},
   "lesson": {"funcs":{"lesson":["title"],"step":["title"],"play":["how"],"notesof":["t"]},"fields":{},"uses":["pitch"]},
+  "lists": {"funcs":{"unique":["xs"],"tally":["xs","v"],"wrap_at":["xs","i"],"rotate_list":["xs","k"],"flatten":["xs"],"lerp":["a","b","t"],"pad_left":["x","n","ch"],"pad_right":["x","n","ch"]},"fields":{},"uses":[]},
   "mangles": {"funcs":{"mangle_new":["name","makes","about"],"mangle_knob":["k","name","start"],"mangle_node":["id","kind","x","y"],"mangle_set":["id","name","value"],"mangle_socket":["kind","input"],"mangle_wire":["from","to","input"],"mangle_build":["name","g"]},"fields":{},"uses":[]},
-  "music": {"funcs":{"firstpitch":["notes","fallback"],"pitches":["root","offsets"],"transpose":["line","semitones"],"pulse":["line","start","spacing","duration","velocity"],"beats":["count","parts"],"plusbeats":["a","b"],"melody":["line","lengths"],"stretch":["phrase","count","parts"],"score":["phrase","start","velocity"]},"fields":{},"uses":["pitch"]},
+  "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
+  "racks": {"funcs":{"rack":["name"],"style":["r","name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"role":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
+  "west": {"funcs":{"complexosc":["r","name"],"gate":["r","name"],"function":["r","name","rise","fall"],"uncertainty":["r","name","rate"],"wavefolder":["r","name"],"balanced":["r","name"],"mix3":["r","name"]},"fields":{},"uses":["racks"]},
+  "music": {"funcs":{"firstpitch":["notes","fallback"],"pitches":["root","offsets"],"transpose":["line","semitones"],"pulse":["line","start","spacing","duration","velocity"],"beats":["count","parts"],"plusbeats":["a","b"],"melody":["line","lengths"],"stretch":["phrase","count","parts"],"score":["phrase","start","velocity"]},"fields":{},"uses":["pitch","rhythm"]},
   "neon": {"funcs":{"box":["x","y","w","h","ink"],"disc":["x","y","w","h","ink"],"caption":["words","x","y","size","ink"],"paper":["x","y","corners","ink"],"outline":[],"pose":["t","x","y","scale","angle"],"glide":["t","x","y"],"turn":["t","angle"]},"fields":{},"uses":[]},
+  "notes": {"funcs":{"note_at":["s","p","l","v"],"note_rows":["rows","v"],"shift_notes":["notes","steps"],"transpose_notes":["notes","semitones"],"notes_between":["notes","from","to"],"drum_grid":["lines","feel","start"],"parse_line":["text","unit"]},"fields":{"note_at":["s","n","l","v"]},"uses":[]},
   "palettes": {"funcs":{"palettes":[]},"fields":{},"uses":[]},
   "panels": {"funcs":{"caption":["label"],"roll":["label"],"button":["action","label"],"presetbutton":["key","label","value"],"loopbutton":["label","first","passes"],"newnote":["start","pitch","duration","velocity"],"omitnote":["i"],"levels":["label"],"keylights":["label","low","notes"]},"fields":{"caption":["kind","label"],"roll":["kind","label"],"button":["kind","label"],"presetbutton":["kind","key","label","value"],"loopbutton":["kind","label","first","passes"],"newnote":["add","s","n","l","v"],"omitnote":["i","remove"],"levels":["kind","label"],"keylights":["kind","label","low","value"]},"uses":["controls"]},
   "pitch": {"funcs":{"spelling":["word"],"pitch":["word"],"interval":["first","second"],"notename":["n"]},"fields":{},"uses":["intervals"]},
   "presets": {"funcs":{"operator":[],"lfo":["shape","rate"],"route":[],"voice":["name"],"patch":["p"],"op":["p"],"pad":["i"],"hat_choke":["i"],"kit":["k"],"fx":["f"],"insert":["i"],"steps":["s"],"chain":["c"],"mangles":["m"],"groove":["g"],"lanes":["m"],"bass_line":["spec"],"macro":["v","loop","rel"],"chip_of":["c"]},"fields":{"operator":["type","wave","pos","ratio","fine","fixed","hz","level","fb","unison","detune","pan","pw","bend","sample","rrMode","slice","start","rev","keytrack","vel","env","table","morph","damp","snap","choir","harmony","voiceType","vowel","cons","breath"],"lfo":["shape","rate","sync","delay","retrig","uni"],"route":["src","dst","amt"],"voice":["name","algo","filter","cut","res","drive","grit","keytrack","fenv","menv","glide","glideMode","accent","panMode","width","bits","rate","crush","age","level","note","choke","speech","ops","lfo","mod"],"macro":["v","loop","rel","mode"]},"uses":[]},
-  "racks": {"funcs":{"rack":["name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
+  "rhythm": {"funcs":{"grid_hits":["text"],"count_aloud":["i","per_beat"],"fraction":["count","parts"],"fraction_add":["a","b"],"fraction_steps":["f"]},"fields":{},"uses":["euclid"]},
   "river-form": {"funcs":{"players":[],"sections":["form"]},"fields":{},"uses":[]},
-  "songs": {"funcs":{"setup":["t","mode","name","level","sends"],"tracks":["n"],"sequence":["p","chords"],"beat":["name","lines","level","hat","loud","accent"],"part":["k","name","bars","pats"],"again":["k","i","bars"],"lane":["dst","vals"],"sub":["s","steps","lo","hi","rep","vars"],"fade":["dst","vals"],"ramp":["n","a","b"]},"fields":{},"uses":[]},
+  "room": {"funcs":{"cable":["from","to"],"uncable":["to"],"turn":["module","knob","value"],"tune":["name"],"hold":["note","ms"],"listen":["ms"],"passage":["measure","steps","ms"],"note":["text"],"setstep":["s","n"],"slideon":["s"],"accenton":["s"],"slides":["n"],"accents":["n"],"changed":["n"],"hear":["members"],"tempo":["bpm"],"swing":["percent"],"another":[],"example":["ms"],"write":["section","part"],"patched":["from","to"],"unpatched":["to"],"turned":["module","knob","way","value"],"played":["n"],"tuned":["name"],"hearing":["members"],"faster":["bpm"],"slower":["bpm"],"swung":["way","percent"],"fits":["section","part"],"ran":["command"],"passes":[],"both":["a","b"],"together":["label","tones"],"oneafter":["label","alts"],"drumhit":["label","pad"],"hearchoices":[],"heard":["n"],"earstep":["goal","ask","choices","need","recap"],"fader":["t","value"],"panto":["t","value"],"spacing":["t","value"],"slowly":["value"],"between":["t","lo","hi"],"under":["t","ref","lo","hi"],"panned":["t","amount"],"spaced":["t","lo","hi"],"mixstep":["goal","t","control","to","ask","check","recap"],"spin":["k"],"cued":["k"],"pitched":["k","pct"],"tempomatched":["k"],"offbeat":["k","beats"],"lowcut":["k","db"],"crossfader":["x"],"djshow":["what"],"spinning":["k"],"ontheone":["tol"],"locked":["tol"],"sametempo":["tol"],"lowat":["k","lo","hi"],"crossed":["beats"],"djstep":["goal","controls","set","show","ask","checks","recap"],"progression":["chords"],"chordstep":["goal","ask","want","ends","recap"],"cubeshow":["what"],"point_moved":["n"],"path_drawn":["n"],"axis_wrapped":[],"read_stepped":[],"chords_walked":["n"],"density_swept":["n"],"chip_ticked":["n"],"cubestep":["goal","cube","view","ask","show","check","recap"],"arrange":["order"],"starts":["name"],"opens":["names"],"twice":["name"],"before":["first","then"],"ends":["name"],"blocks":["n"],"formstep":["goal","ask","example","rules","recap"],"step":["goal","show","ask","check","recap"],"writestep":["section","part","goal","ask","recap"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"]},"fields":{"cable":["do","from","to"],"uncable":["do","to"],"turn":["do","module","knob","value"],"tune":["do","text"],"hold":["do","n","ms"],"listen":["do","ms"],"passage":["do","bar","ms"],"note":["do","text"],"setstep":["do","s","n"],"slideon":["do","s"],"accenton":["do","s"],"slides":["slides"],"accents":["accents"],"changed":["changed"],"hear":["do","members"],"tempo":["do","value"],"swing":["do","value"],"another":["do"],"example":["do","ms"],"write":["do","section","part"],"patched":["cable"],"unpatched":["free"],"turned":["knob","way","value"],"played":["played"],"tuned":["tuning"],"hearing":["hearing"],"faster":["bpm"],"slower":["bpm"],"swung":["swing"],"fits":["fits"],"ran":["ran"],"passes":["passes"],"both":["all"],"together":["label","alts","together"],"oneafter":["label","alts","together"],"drumhit":["label","pad"],"hearchoices":["do"],"heard":["heard"],"earstep":["goal","show","ask","check","recap","choices"],"fader":["do","t","value"],"panto":["do","t","value"],"spacing":["do","t","value"],"slowly":["do","value"],"between":["level"],"under":["under"],"panned":["panned"],"spaced":["spaced"],"mixstep":["goal","show","ask","check","recap","track","control"],"spin":["do","deck","playing"],"cued":["do","deck","playing","at"],"pitched":["do","deck","pitch"],"tempomatched":["do","deck","match"],"offbeat":["do","deck","with"],"lowcut":["do","deck","eq"],"crossfader":["do","value"],"djshow":["do","what"],"djstep":["goal","show","ask","check","recap","controls","set"],"progression":["do","chords"],"cubeshow":["do","what"],"point_moved":["cube","n"],"path_drawn":["cube","n"],"axis_wrapped":["cube"],"read_stepped":["cube"],"chords_walked":["cube","n"],"density_swept":["cube","n"],"chip_ticked":["cube","n"],"cubestep":["goal","show","ask","check","recap","cube","view"],"arrange":["do","order","ms"],"starts":["first"],"opens":["prefix"],"twice":["twice"],"before":["before"],"ends":["last"],"blocks":["min"],"formstep":["goal","show","ask","check","recap"],"step":["goal","show","ask","check","recap"],"writestep":["goal","show","ask","check","recap","section","part"],"phasestep":["phase","goal","recap"],"bigknob":["module","knob","label"]},"uses":[]},
+  "songs": {"funcs":{"setup":["t","mode","name","level","sends"],"tracks":["n"],"sequence":["p","chords"],"beat":["name","lines","level","hat","loud","accent"],"part":["k","name","bars","pats"],"again":["k","i","bars"],"lane":["dst","vals"],"sub":["s","steps","lo","hi","rep","vars"],"fade":["dst","vals"],"ramp":["n","a","b"],"n":["s","p","l","v"],"slide":["s","p","l","v"],"line":["notes","v"],"kit":["bar","lines"],"drumbars":["bars"],"bassline":["roots","figure"],"comp":["chords","hits","up"],"four":["notes","from"],"pattern":["name","steps","notes"],"sing":["notes","words"],"arp":[],"drums":["t","name","kit","level","sends"],"singer":["t","name","who","level","pan","sends"],"changes":["k","p"],"cue":["bar","ch","what","wipe","beats"],"lane_levels":["vals","level"]},"fields":{"slide":["s","n","l","v","g"]},"uses":["notes"]},
   "studio": {"funcs":{"part":["track","label"],"looppart":["track","label","steps"],"padbutton":["pad","label"],"looppad":["pad","label","steps"],"stepbutton":["action","label"],"manglebutton":["kind","label"],"envpanel":["target","label"],"tone":["key","label"],"takebar":["key","label"],"sendbar":["slot","label"],"timebar":["key","label"],"variation":[]},"fields":{"part":["track","label"],"looppart":["track","label","steps"],"padbutton":["pad","label"],"looppad":["pad","label","steps"],"stepbutton":["action","label"],"manglebutton":["type","label"],"envpanel":["target","label"],"tone":["key","label"],"takebar":["key","label","record"],"sendbar":["slot","label"],"timebar":["key","label"],"variation":["title","steps"]},"uses":[]},
   "studios": {"funcs":{"tool":["t","name","knobs"],"recording":["t","name","group","level","ring"],"keyboard":["t","name","group"],"backwards":["t","on"],"score":["name","steps","notes"],"sweep":["slot","k","a","b"],"glide":["dst","a","b"],"stage":["n","bars"],"editorstudios":[]},"fields":{},"uses":[]},
-  "writing": {"funcs":{"fresh":["t"],"wordlen":["w","unit"],"wordnotes":["w"],"chorale":["lo","hi","text","unit"],"quality":["rest"],"changes":["t","text"],"bassline":["t","text","unit"],"groove":["t","lines"]},"fields":{},"uses":["course"]}
+  "theory-tables": {"funcs":{"scale_table":[],"chord_qualities":[],"chord_table":[],"chord_symbols":[]},"fields":{"scale_table":["MAJOR","MINOR","DORIAN","PHRYGIAN","LYDIAN","MIXOLYDIAN","BLUES","HIJAZ","SHUR","HOMAYUN","CHAHARGAH","PELOG","CHROMATIC","ION","DOR","PHR","LYD","MIX","AEO","HAR","PENT","PMAJ"],"chord_table":["MAJ","MIN","MAJ7","M7","DIM","M7B5","AUG","SUS2","SUS4","M6","ADD9","MIN9"],"chord_symbols":["MAJ","MIN","MAJ7","M7","DIM","M7B5","AUG","SUS2","SUS4","M6","ADD9","MIN9"]},"uses":[]},
+  "theory": {"funcs":{"note_number":["x"],"pc":["p"],"scale":["name"],"scale_names":[],"degree":["root","name","d"],"scale_run":["root","name","count"],"scale_notes":["root","name","octaves"],"in_scale":["p","root","name"],"snap":["p","root","name"],"chord_tones":["quality"],"chord_quality":["symbol"],"chord":["root","quality"],"pitch_class":["name"],"chord_symbol":["word"],"triad":["root","name","d"],"seventh":["root","name","d"],"numeral":["name","d"],"numeral_root":["text","root","name"]},"fields":{},"uses":["pitch","theory-tables"]},
+  "writing": {"funcs":{"fresh":["t"],"wordlen":["w","unit"],"wordnotes":["w"],"chorale":["lo","hi","text","unit"],"quality":["rest"],"changes":["t","text"],"bassline":["t","text","unit"],"groove":["t","lines"]},"fields":{},"uses":["course","notes","theory"]}
 };
 window.S88App.splMetadata = {
   "backdrops/01-the-news": {
@@ -993,41 +1296,39 @@ window.S88App.splMetadata = {
     "icon": "vidAdjust",
     "about": "Start with this clip's settings. Try a change, then compare with Before."
   },
-  "effects/amp-tremolo": {
-    "title": "Amp Tremolo",
-    "insert": "TREMOLO",
-    "icon": "fx:TREMOLO",
-    "about": "Turn up Depth. Switch from Amp to Harmonic to hear the bass and treble take turns. Vibrato bends the pitch."
+  "effects/doubler": {
+    "title": "Doubler",
+    "insert": "DOUBLER",
+    "icon": "fx:DOUBLER",
+    "about": "Turn Spread up on headphones. The original moves left. Raise Depth and listen to the pitch of the copy on the right."
   },
-  "effects/autopan": {
-    "title": "Autopan",
-    "insert": "AUTOPAN",
-    "icon": "fx:AUTOPAN",
-    "about": "Use headphones. Raise Depth and listen to the sound cross the centre. Turn Shape up to make it jump between sides."
+  "effects/echo": {
+    "title": "Echo",
+    "icon": "mg:ECHO",
+    "about": "Each line marks a beat. Try Delay at 4/16, then 3/16. Where does the first repeat land?"
   },
-  "effects/band-shuffle": {
-    "title": "Band shuffle",
-    "factory": "2",
-    "icon": "fx:VOCODER",
-    "about": "Set Every to one beat. Listen for a different part of the buzz to jump forward each beat. Raise Spread to pull neighbouring bands apart."
+  "effects/machine-echo": {
+    "title": "Machine Echo",
+    "insert": "ECHO",
+    "icon": "fx:ECHO",
+    "about": "Raise Feedback to hear several repeats. Lower Tone and listen to the high frequencies fade with each trip around the loop."
   },
-  "effects/chaos-vocoder": {
-    "title": "Chaos vocoder",
-    "factory": "1",
-    "icon": "fx:VOCODER",
-    "about": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat."
+  "effects/patch-tape-delay": {
+    "title": "Tape Delay patch",
+    "icon": "link",
+    "about": "Raise Feedback to hear the repeats. Lower Tone to take a little more treble away on each pass."
   },
-  "effects/chopper": {
-    "title": "Chopper",
-    "insert": "CHOPPER",
-    "icon": "fx:CHOPPER",
-    "about": "Raise Chance to repeat earlier slices. Set Reverse to zero before trying Pitch down. Listen for a slower, lower copy."
+  "effects/ping-pong": {
+    "title": "Ping-Pong",
+    "insert": "PING-PONG",
+    "icon": "fx:PING-PONG",
+    "about": "Turn up Feedback. Follow the repeats from left to right, then bring Spread down to hear them meet in the middle."
   },
-  "effects/compressor": {
-    "title": "Compressor",
-    "insert": "COMPRESSOR",
-    "icon": "fx:COMPRESSOR",
-    "about": "Start at 1:1. Raise Ratio, then lengthen Attack to let the start of the hit through."
+  "effects/tape": {
+    "title": "Tape",
+    "insert": "TAPE",
+    "icon": "fx:TAPE",
+    "about": "Hold a pitch and raise Wow. Listen for a slow bend with a quicker tremble riding on it. Turn on Brake and let the reel coast."
   },
   "effects/crusher": {
     "title": "Crusher",
@@ -1035,76 +1336,17 @@ window.S88App.splMetadata = {
     "icon": "fx:CRUSHER",
     "about": "Raise Crush to see steps in the height of the wave. Raise Hold to stretch each step in time."
   },
-  "effects/de-esser": {
-    "title": "De-esser",
-    "insert": "DE-ESSER",
-    "icon": "fx:DE-ESSER",
-    "about": "Turn on Listen to isolate the hiss. Move Frequency until you hear the sharp edge, then turn Listen off and lower Threshold."
-  },
-  "effects/diffuser": {
-    "title": "Diffuser",
-    "factory": "10",
-    "icon": "fx:HALL",
-    "about": "Set Mix to 100 and Ring to zero. Raise Diffuse to scatter a single hit into a cloud of echoes."
-  },
-  "effects/diode-wdf": {
-    "title": "Diode WDF",
-    "factory": "9",
-    "icon": "fx:DRIVE",
-    "about": "Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix."
-  },
-  "effects/doubler": {
-    "title": "Doubler",
-    "insert": "DOUBLER",
-    "icon": "fx:DOUBLER",
-    "about": "Turn Spread up on headphones. The original moves left. Raise Depth and listen to the pitch of the copy on the right."
-  },
   "effects/drive": {
     "title": "Drive",
     "insert": "DRIVE",
     "icon": "fx:DRIVE",
     "about": "Raise Drive and watch the peaks flatten. Turn Bite up to clip one side sooner, then soften the edge with Tone."
   },
-  "effects/duck": {
-    "title": "Duck",
-    "icon": "mixSidechain",
-    "about": "Hear the dip as B hits. Raise Release."
-  },
-  "effects/echo": {
-    "title": "Echo",
-    "icon": "mg:ECHO",
-    "about": "Each line marks a beat. Try Delay at 4/16, then 3/16. Where does the first repeat land?"
-  },
-  "effects/ensemble-c": {
-    "title": "Ensemble C",
-    "insert": "ENSEMBLE",
-    "revision": "C",
-    "icon": "fx:ENSEMBLE",
-    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."
-  },
-  "effects/ensemble": {
-    "title": "Ensemble B",
-    "insert": "ENSEMBLE",
-    "icon": "fx:ENSEMBLE",
-    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."
-  },
   "effects/exciter": {
     "title": "Exciter",
     "insert": "EXCITER",
     "icon": "fx:EXCITER",
     "about": "Start with Amount at zero. Bring it up slowly and sweep Frequency to hear which part of the sound brightens."
-  },
-  "effects/filter": {
-    "title": "Sweeping filter",
-    "insert": "FILTER",
-    "icon": "fx:FILTER",
-    "about": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge."
-  },
-  "effects/flanger": {
-    "title": "Flanger",
-    "insert": "FLANGER",
-    "icon": "fx:FLANGER",
-    "about": "Start with Depth at its lowest. Move Manual to hear the notches shift, then raise Depth to widen the sweep."
   },
   "effects/folder-2x": {
     "title": "Folder 2X",
@@ -1117,73 +1359,17 @@ window.S88App.splMetadata = {
     "icon": "fx:DRIVE",
     "about": "Raise Drive slowly. Listen for new harmonics each time the wave folds back."
   },
-  "effects/formant": {
-    "title": "Formant",
-    "insert": "FORMANT",
-    "icon": "fx:FORMANT",
-    "about": "Drag Vowel from EE to OO. The pitch stays put. Three peaks in the sound move together."
-  },
   "effects/fuzz-2x": {
     "title": "Fuzz 2X",
     "factory": "6",
     "icon": "fx:FUZZ",
     "about": "Lower Fuzz, then raise Bias. Listen for a brighter edge as the two halves of the wave become uneven."
   },
-  "effects/key-swell": {
-    "title": "Key swell",
-    "icon": "fx:TRANSIENT",
-    "about": "Shorten Test hold to hear the release. Lower Velocity to hear a softer strike."
-  },
-  "effects/line-enhancer": {
-    "title": "Line enhancer",
-    "factory": "13",
-    "icon": "fx:FILTER",
-    "about": "Turn Mode from tones to noise. What can the filter predict?"
-  },
   "effects/lo-fi": {
     "title": "Lo-Fi",
     "insert": "LO-FI",
     "icon": "fx:LO-FI",
     "about": "Turn Noise down and compare Phone, Radio and Horn. Now bring the hiss back and listen for the occasional crackle."
-  },
-  "effects/look-comp": {
-    "title": "Look Comp",
-    "factory": "14",
-    "icon": "fx:COMPRESSOR",
-    "about": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften."
-  },
-  "effects/lowpass": {
-    "title": "Low pass",
-    "icon": "fx:FILTER",
-    "about": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle."
-  },
-  "effects/machine-echo": {
-    "title": "Machine Echo",
-    "insert": "ECHO",
-    "icon": "fx:ECHO",
-    "about": "Raise Feedback to hear several repeats. Lower Tone and listen to the high frequencies fade with each trip around the loop."
-  },
-  "effects/noise-gate": {
-    "title": "Noise Gate",
-    "insert": "NOISE GATE",
-    "icon": "fx:NOISE GATE",
-    "about": "Raise Threshold until the tail goes quiet. Lengthen Release to bring back a gentler fade."
-  },
-  "effects/ota-filter": {
-    "title": "OTA filter",
-    "factory": "5",
-    "icon": "fx:FILTER",
-    "about": "Set Cutoff near 400 Hz. Raise Resonance until the buzz whistles, then turn up Bass to bring back the bottom."
-  },
-  "effects/patch-auto-wah": {
-    "title": "Auto-Wah patch",
-    "icon": "link",
-    "about": "Play a soft sound followed by a loud one. Raise Range and listen for the filter opening wider."
-  },
-  "effects/patch-bank-vocoder": {
-    "title": "Bank Vocoder patch",
-    "icon": "link",
-    "about": "Choose a second input. Increase Release and listen to each band hold its level longer."
   },
   "effects/patch-bass-split": {
     "title": "Bass Split patch",
@@ -1200,20 +1386,162 @@ window.S88App.splMetadata = {
     "icon": "link",
     "about": "Raise Drive for a rougher edge. Bring Tone down until the high frequencies soften."
   },
-  "effects/patch-escalator": {
-    "title": "Escalator patch",
-    "icon": "link",
-    "about": "Choose how many strong frequencies to keep. Raise Climb and listen for them to move upwards."
+  "effects/compressor": {
+    "title": "Compressor",
+    "insert": "COMPRESSOR",
+    "icon": "fx:COMPRESSOR",
+    "about": "Start at 1:1. Raise Ratio, then lengthen Attack to let the start of the hit through."
   },
-  "effects/patch-fdn-4": {
-    "title": "Fdn 4 patch",
+  "effects/de-esser": {
+    "title": "De-esser",
+    "insert": "DE-ESSER",
+    "icon": "fx:DE-ESSER",
+    "about": "Turn on Listen to isolate the hiss. Move Frequency until you hear the sharp edge, then turn Listen off and lower Threshold."
+  },
+  "effects/duck": {
+    "title": "Duck",
+    "icon": "mixSidechain",
+    "about": "Hear the dip as B hits. Raise Release."
+  },
+  "effects/key-swell": {
+    "title": "Key swell",
+    "icon": "fx:TRANSIENT",
+    "about": "Shorten Test hold to hear the release. Lower Velocity to hear a softer strike."
+  },
+  "effects/look-comp": {
+    "title": "Look Comp",
+    "factory": "14",
+    "icon": "fx:COMPRESSOR",
+    "about": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften."
+  },
+  "effects/noise-gate": {
+    "title": "Noise Gate",
+    "insert": "NOISE GATE",
+    "icon": "fx:NOISE GATE",
+    "about": "Raise Threshold until the tail goes quiet. Lengthen Release to bring back a gentler fade."
+  },
+  "effects/smoother": {
+    "title": "Smoother",
+    "factory": "12",
+    "icon": "fx:FILTER",
+    "about": "Lower Base, then raise Sense. Listen for the attack returning as the tail stays soft."
+  },
+  "effects/sponsor-duck": {
+    "title": "Sponsor Duck",
+    "insert": "SPONSOR DUCK",
+    "icon": "fx:SPONSOR DUCK",
+    "about": "Listen for the dip at the end of bar eight. Switch Length to one beat, then raise Fade to soften the return."
+  },
+  "effects/transient": {
+    "title": "Transient",
+    "insert": "TRANSIENT",
+    "icon": "fx:TRANSIENT",
+    "about": "Turn Attack below zero to soften the click. Raise Sustain to bring out the tail. Set both to zero to hear the original shape."
+  },
+  "effects/diode-wdf": {
+    "title": "Diode WDF",
+    "factory": "9",
+    "icon": "fx:DRIVE",
+    "about": "Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix."
+  },
+  "effects/filter": {
+    "title": "Sweeping filter",
+    "insert": "FILTER",
+    "icon": "fx:FILTER",
+    "about": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge."
+  },
+  "effects/formant": {
+    "title": "Formant",
+    "insert": "FORMANT",
+    "icon": "fx:FORMANT",
+    "about": "Drag Vowel from EE to OO. The pitch stays put. Three peaks in the sound move together."
+  },
+  "effects/line-enhancer": {
+    "title": "Line enhancer",
+    "factory": "13",
+    "icon": "fx:FILTER",
+    "about": "Turn Mode from tones to noise. What can the filter predict?"
+  },
+  "effects/lowpass": {
+    "title": "Low pass",
+    "icon": "fx:FILTER",
+    "about": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle."
+  },
+  "effects/ota-filter": {
+    "title": "OTA filter",
+    "factory": "5",
+    "icon": "fx:FILTER",
+    "about": "Set Cutoff near 400 Hz. Raise Resonance until the buzz whistles, then turn up Bass to bring back the bottom."
+  },
+  "effects/patch-auto-wah": {
+    "title": "Auto-Wah patch",
     "icon": "link",
-    "about": "Begin with a short hit. Raise Decay and listen to four lines of echoes merge into a room."
+    "about": "Play a soft sound followed by a loud one. Raise Range and listen for the filter opening wider."
   },
   "effects/patch-isolator": {
     "title": "Isolator patch",
     "icon": "link",
     "about": "Turn Mid down. Move Split and listen for which frequencies disappear between the bass and treble."
+  },
+  "effects/patch-steep-band": {
+    "title": "Steep Band patch",
+    "icon": "link",
+    "about": "Raise Low to cut the bass. Lower High until only a narrow band remains."
+  },
+  "effects/wah": {
+    "title": "Wah",
+    "insert": "WAH",
+    "icon": "fx:WAH",
+    "about": "Start in Manual and sweep Position. Switch to Up and listen to the filter open with each hit."
+  },
+  "effects/zdf-filter": {
+    "title": "ZDF filter",
+    "factory": "3",
+    "icon": "fx:FILTER",
+    "about": "Raise Resonance and sweep Mode. At 50% the narrow band around Cutoff comes through on its own."
+  },
+  "effects/zdf-ladder": {
+    "title": "ZDF ladder",
+    "factory": "8",
+    "icon": "fx:FILTER",
+    "about": "Set Cutoff near 500 Hz. Sweep Poles from 2 to 4 and listen for the top of the buzz to soften."
+  },
+  "effects/amp-tremolo": {
+    "title": "Amp Tremolo",
+    "insert": "TREMOLO",
+    "icon": "fx:TREMOLO",
+    "about": "Turn up Depth. Switch from Amp to Harmonic to hear the bass and treble take turns. Vibrato bends the pitch."
+  },
+  "effects/autopan": {
+    "title": "Autopan",
+    "insert": "AUTOPAN",
+    "icon": "fx:AUTOPAN",
+    "about": "Use headphones. Raise Depth and listen to the sound cross the centre. Turn Shape up to make it jump between sides."
+  },
+  "effects/chopper": {
+    "title": "Chopper",
+    "insert": "CHOPPER",
+    "icon": "fx:CHOPPER",
+    "about": "Raise Chance to repeat earlier slices. Set Reverse to zero before trying Pitch down. Listen for a slower, lower copy."
+  },
+  "effects/ensemble-c": {
+    "title": "Ensemble C",
+    "insert": "ENSEMBLE",
+    "revision": "C",
+    "icon": "fx:ENSEMBLE",
+    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."
+  },
+  "effects/ensemble": {
+    "title": "Ensemble B",
+    "insert": "ENSEMBLE",
+    "icon": "fx:ENSEMBLE",
+    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."
+  },
+  "effects/flanger": {
+    "title": "Flanger",
+    "insert": "FLANGER",
+    "icon": "fx:FLANGER",
+    "about": "Start with Depth at its lowest. Move Manual to hear the notches shift, then raise Depth to widen the sweep."
   },
   "effects/patch-orbit": {
     "title": "Orbit patch",
@@ -1224,6 +1552,73 @@ window.S88App.splMetadata = {
     "title": "Ring Mod patch",
     "icon": "link",
     "about": "Move Pitch slowly. Listen for the two new tones spreading away from the original pitch."
+  },
+  "effects/patch-tremolo": {
+    "title": "Tremolo patch",
+    "icon": "link",
+    "about": "Turn Depth up and notice how far the level falls between pulses. Rate sets their speed."
+  },
+  "effects/ring-mod": {
+    "title": "Ring Mod",
+    "insert": "RING MOD",
+    "icon": "fx:RING MOD",
+    "about": "Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs."
+  },
+  "effects/trance-gate": {
+    "title": "Trance Gate",
+    "insert": "TRANCE GATE",
+    "icon": "fx:TRANCE GATE",
+    "about": "Turn Depth up and listen to the gaps. Raise Swing to delay every other opening. In Source, replace an x with a dot to skip that step."
+  },
+  "effects/tremolo": {
+    "title": "Tremolo",
+    "icon": "pMod",
+    "about": "Set Depth to full. Double the pulse and count the swells between beat lines."
+  },
+  "effects/vhs": {
+    "title": "VHS",
+    "insert": "VHS",
+    "icon": "fx:VHS",
+    "about": "Hold a key and raise Tracking. Listen for the pitch to drift. Turn Tracking down and raise Ticks to hear the rotating heads switch."
+  },
+  "effects/diffuser": {
+    "title": "Diffuser",
+    "factory": "10",
+    "icon": "fx:HALL",
+    "about": "Set Mix to 100 and Ring to zero. Raise Diffuse to scatter a single hit into a cloud of echoes."
+  },
+  "effects/patch-fdn-4": {
+    "title": "Fdn 4 patch",
+    "icon": "link",
+    "about": "Begin with a short hit. Raise Decay and listen to four lines of echoes merge into a room."
+  },
+  "effects/wider": {
+    "title": "Wider",
+    "insert": "WIDER",
+    "icon": "fx:WIDER",
+    "about": "Raise Width with headphones on. Switch Mono on and listen for what disappears when the channels meet."
+  },
+  "effects/band-shuffle": {
+    "title": "Band shuffle",
+    "factory": "2",
+    "icon": "fx:VOCODER",
+    "about": "Set Every to one beat. Listen for a different part of the buzz to jump forward each beat. Raise Spread to pull neighbouring bands apart."
+  },
+  "effects/chaos-vocoder": {
+    "title": "Chaos vocoder",
+    "factory": "1",
+    "icon": "fx:VOCODER",
+    "about": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat."
+  },
+  "effects/patch-bank-vocoder": {
+    "title": "Bank Vocoder patch",
+    "icon": "link",
+    "about": "Choose a second input. Increase Release and listen to each band hold its level longer."
+  },
+  "effects/patch-escalator": {
+    "title": "Escalator patch",
+    "icon": "link",
+    "about": "Choose how many strong frequencies to keep. Raise Climb and listen for them to move upwards."
   },
   "effects/patch-spectral-blur": {
     "title": "Spectral Blur patch",
@@ -1240,55 +1635,16 @@ window.S88App.splMetadata = {
     "icon": "link",
     "about": "Choose a second input. Move Levels first, then Phases, and compare what each takes from that sound."
   },
-  "effects/patch-steep-band": {
-    "title": "Steep Band patch",
-    "icon": "link",
-    "about": "Raise Low to cut the bass. Lower High until only a narrow band remains."
-  },
-  "effects/patch-tape-delay": {
-    "title": "Tape Delay patch",
-    "icon": "link",
-    "about": "Raise Feedback to hear the repeats. Lower Tone to take a little more treble away on each pass."
-  },
-  "effects/patch-tremolo": {
-    "title": "Tremolo patch",
-    "icon": "link",
-    "about": "Turn Depth up and notice how far the level falls between pulses. Rate sets their speed."
-  },
   "effects/patch-whisper-robot": {
     "title": "Whisper/Robot patch",
     "icon": "link",
     "about": "Turn Whisper up. Listen for the pitched robot voice turning into breath."
-  },
-  "effects/ping-pong": {
-    "title": "Ping-Pong",
-    "insert": "PING-PONG",
-    "icon": "fx:PING-PONG",
-    "about": "Turn up Feedback. Follow the repeats from left to right, then bring Spread down to hear them meet in the middle."
   },
   "effects/plucked-string": {
     "title": "Plucked string",
     "factory": "4",
     "icon": "oPLUCK",
     "about": "Raise Decay to hear the two strings ring together. Turn on Follow and move Test note."
-  },
-  "effects/ring-mod": {
-    "title": "Ring Mod",
-    "insert": "RING MOD",
-    "icon": "fx:RING MOD",
-    "about": "Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs."
-  },
-  "effects/smoother": {
-    "title": "Smoother",
-    "factory": "12",
-    "icon": "fx:FILTER",
-    "about": "Lower Base, then raise Sense. Listen for the attack returning as the tail stays soft."
-  },
-  "effects/sponsor-duck": {
-    "title": "Sponsor Duck",
-    "insert": "SPONSOR DUCK",
-    "icon": "fx:SPONSOR DUCK",
-    "about": "Listen for the dip at the end of bar eight. Switch Length to one beat, then raise Fade to soften the return."
   },
   "effects/stiff-string": {
     "title": "Stiff string",
@@ -1301,68 +1657,19 @@ window.S88App.splMetadata = {
     "icon": "oPLUCK",
     "about": "Move Test note to hear the string retune. Turn Follow off to use the fixed pitch."
   },
-  "effects/tape": {
-    "title": "Tape",
-    "insert": "TAPE",
-    "icon": "fx:TAPE",
-    "about": "Hold a pitch and raise Wow. Listen for a slow bend with a quicker tremble riding on it. Turn on Brake and let the reel coast."
-  },
-  "effects/trance-gate": {
-    "title": "Trance Gate",
-    "insert": "TRANCE GATE",
-    "icon": "fx:TRANCE GATE",
-    "about": "Turn Depth up and listen to the gaps. Raise Swing to delay every other opening. In Source, replace an x with a dot to skip that step."
-  },
-  "effects/transient": {
-    "title": "Transient",
-    "insert": "TRANSIENT",
-    "icon": "fx:TRANSIENT",
-    "about": "Turn Attack below zero to soften the click. Raise Sustain to bring out the tail. Set both to zero to hear the original shape."
-  },
-  "effects/tremolo": {
-    "title": "Tremolo",
-    "icon": "pMod",
-    "about": "Set Depth to full. Double the pulse and count the swells between beat lines."
-  },
-  "effects/vhs": {
-    "title": "VHS",
-    "insert": "VHS",
-    "icon": "fx:VHS",
-    "about": "Hold a key and raise Tracking. Listen for the pitch to drift. Turn Tracking down and raise Ticks to hear the rotating heads switch."
-  },
   "effects/vinyl": {
     "title": "Vinyl",
     "insert": "VINYL",
     "icon": "fx:VINYL",
     "about": "Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns."
   },
-  "effects/wah": {
-    "title": "Wah",
-    "insert": "WAH",
-    "icon": "fx:WAH",
-    "about": "Start in Manual and sweep Position. Switch to Up and listen to the filter open with each hit."
-  },
-  "effects/wider": {
-    "title": "Wider",
-    "insert": "WIDER",
-    "icon": "fx:WIDER",
-    "about": "Raise Width with headphones on. Switch Mono on and listen for what disappears when the channels meet."
-  },
-  "effects/zdf-filter": {
-    "title": "ZDF filter",
-    "factory": "3",
-    "icon": "fx:FILTER",
-    "about": "Raise Resonance and sweep Mode. At 50% the narrow band around Cutoff comes through on its own."
-  },
-  "effects/zdf-ladder": {
-    "title": "ZDF ladder",
-    "factory": "8",
-    "icon": "fx:FILTER",
-    "about": "Set Cutoff near 500 Hz. Sweep Poles from 2 to 4 and listen for the top of the buzz to soften."
-  },
   "lessons/bell": {
     "icon": "oFM",
     "title": "A bell from two waves"
+  },
+  "lessons/cube": {
+    "icon": "cube16",
+    "title": "A cube of waves"
   },
   "lessons/one": {
     "icon": "pPattern",
@@ -1670,9 +1977,30 @@ window.S88App.splMetadata = {
     "icon": "eqBands",
     "about": "Three slanted ribbons sweep together. Change 768 to 512 for two."
   },
+  "racks/acid-box": {
+    "icon": "studioAcid",
+    "title": "Acid box",
+    "about": "A saw through a diode filter, a short envelope and accents: the talking bass."
+  },
+  "racks/east-coast": {
+    "icon": "studioEast",
+    "title": "East Coast cabinet",
+    "about": "Three oscillators, a ladder filter, two envelopes, an LFO and sample and hold."
+  },
   "racks/east": {
     "icon": "T_OSC",
-    "title": "East bass"
+    "title": "East bass",
+    "about": "Two oscillators and noise through a swept four-pole filter: a classic bass."
+  },
+  "racks/west-coast": {
+    "icon": "studioWest",
+    "title": "West Coast cabinet",
+    "about": "A complex oscillator, two function generators, uncertainty and a low pass gate."
+  },
+  "racks/west": {
+    "icon": "studioWest",
+    "title": "West pluck",
+    "about": "A complex sine folded for harmonics and struck through a low-pass gate."
   },
   "songs/necklaces": {
     "icon": "mg:EUCLID"
@@ -1680,10 +2008,65 @@ window.S88App.splMetadata = {
   "songs/new-river": {
     "icon": "pSong"
   },
+  "studios/acid-line": {
+    "title": "Acid Line",
+    "icon": "studioAcid",
+    "about": "One saw, one squelchy filter and sixteen steps. Learn the slides, accents and sweeps that make a bass talk."
+  },
   "studios/acid": {
     "title": "Acid",
     "icon": "studioAcid",
     "about": "Edit two bass lines, tap in drums and record filter moves as you play."
+  },
+  "studios/chords": {
+    "title": "Chords",
+    "icon": "chord",
+    "about": "Four chords from big numerals: I, IV, V, vi. Find the oldest progression, the four chords of pop, then write your own."
+  },
+  "studios/cubes": {
+    "title": "Cubes",
+    "icon": "cube16",
+    "about": "Move a point through a cube of waves, then of chords and of drums"
+  },
+  "studios/dj": {
+    "title": "DJ",
+    "icon": "clipSpin",
+    "about": "Two records and a mixer. Start one, drop the next on the one, match its tempo, nudge it in, swap the bass, cross over."
+  },
+  "studios/ear": {
+    "title": "Ear Training",
+    "icon": "speaker",
+    "about": "Hear a sound, pick what it was. Up or down, kick or snare, major or minor, the intervals, the chords. Two or three big buttons, nothing else."
+  },
+  "studios/east-coast": {
+    "title": "East Coast",
+    "icon": "studioEast",
+    "about": "A big black cabinet modular. Patch oscillators through the ladder filter, shape them with envelopes and hear every cable."
+  },
+  "studios/form": {
+    "title": "Form",
+    "icon": "pSong",
+    "about": "A song's sections as big blocks. Put them in order a step at a time, intro to outro, and hear why the chorus lands."
+  },
+  "studios/fux": {
+    "title": "Fux",
+    "icon": "studioFux",
+    "about": "Two-voice counterpoint the way Fux taught it in 1725: a cantus, your line against it, one species at a time."
+  },
+  "studios/genre-ears": {
+    "title": "Genre ears",
+    "icon": "pBand",
+    "about": "Hear the band play any genre, a part at a time"
+  },
+  "studios/genres": {
+    "title": "Genres",
+    "icon": "pBand",
+    "about": "Pick any genre in the catalogue. The studio reads its rules and teaches them: the pulse, the feel, the bass, the chords, the lead."
+  },
+  "studios/mix": {
+    "title": "Mix",
+    "icon": "pMix",
+    "about": "A band's song playing, every fader down. Bring it up one thing at a time: drums, bass, lead, keys, then a side and a room."
   },
   "studios/pulse": {
     "title": "Pulse",
@@ -1739,6 +2122,11 @@ window.S88App.splMetadata = {
     "title": "Wow and Flutter",
     "icon": "studioTape",
     "about": "A transport never quite steady, so the pitch wanders and shakes"
+  },
+  "studios/west-coast": {
+    "title": "West Coast",
+    "icon": "studioWest",
+    "about": "A cream cabinet modular. Make timbre by bending sines, then strike it through a low pass gate."
   },
   "transitions/auto": {
     "icon": "rx:AUTO REMIX",
@@ -2196,6 +2584,7 @@ window.S88App.studies = [
   ["acid","THE TALKING BASS","Give a bass line a voice with slides, accents and a moving filter."],
   ["bounce","MAKE A BEAT VISIBLE","Watch a ball land on a kick drum. Change which beats feel strong."],
   ["fugue","FUGUE FOR THREE","Follow a tune as three voices take turns playing it."],
+  ["cube","A CUBE OF WAVES","Make a cube of waves from a function, name places in it and send the sound along a path."],
 ];
 window.S88App.lossPanels = {"digital":[{"key":"hz","widget":"bar","label":"Rate","initial":0,"tip":"Sampling rate inside the copy. Native and 16 bit together make an exact copy.","values":[0,32000,22050,16000,12000,8000,4000],"options":["Native","32 kHz","22.05 k","16 kHz","12 kHz","8 kHz","4 kHz"]},{"key":"bits","widget":"bar","label":"Depth","initial":16,"tip":"Round each sample to this word length before writing the next pass","values":[16,14,12,10,8,6,4,2],"options":["16 bit","14 bit","12 bit","10 bit","8 bit","6 bit","4 bit","2 bit"]},{"key":"linear","label":"Read","initial":1,"tip":"Join neighbouring samples with a slope or hold each until the next","values":[1,0],"options":["Linear","Hold"]}],"disc":[{"key":"rpm","widget":"bar","label":"Speed","initial":333,"tip":"Change the time between turns while the loop stays on the beat","values":[333,450,780],"options":["33 1/3","45 rpm","78 rpm"]},{"key":"groove","widget":"bar","label":"Wear","initial":20,"tip":"Soften fast changes in the groove","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"eccentric","widget":"bar","label":"Off centre","initial":10,"tip":"Bend the pitch once per turn with an off-centre spindle","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"bleed","widget":"bar","label":"Pre-echo","initial":0,"tip":"Hear a little of the sound one turn ahead, wrapping around the loop","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"scratch","widget":"bar","label":"Scratch","initial":0,"tip":"The same scratch meets the stylus a quarter turn after the start","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"crackle","widget":"bar","label":"Crackle","initial":10,"tip":"Scatter small clicks in new places on each pass","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]}],"film":[{"key":"slit","widget":"bar","label":"Slit","initial":60,"tip":"How much of the soundtrack the reader sees at once, in microseconds","values":[0,30,40,60,80,100,120,160],"options":["Point","30 us","40 us","60 us","80 us","100 us","120 us","160 us"]},{"key":"contrast","widget":"bar","label":"Contrast","initial":20,"tip":"Round off loud peaks with each new print","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"filmRate","widget":"bar","label":"Film speed","initial":24,"tip":"Set the number of frames passing the gate each second","values":[16,18,24,25,30],"options":["16 fps","18 fps","24 fps","25 fps","30 fps"]},{"key":"weave","widget":"bar","label":"Weave","initial":10,"tip":"Let the strip drift sideways so a little of each channel reaches the other","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"grain","widget":"bar","label":"Grain","initial":10,"tip":"Give each print a fresh grain pattern","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]},{"key":"dust","widget":"bar","label":"Dust","initial":0,"tip":"Block the light briefly at the same spots on every pass","values":[0,5,10,20,30,40,50,60,80,100],"options":["Off","5%","10%","20%","30%","40%","50%","60%","80%","100%"]}],"machines":[{"key":"medium","label":"Machine","initial":0,"tip":"Choose the machine that makes the next copy","values":[0,1,2,3,4],"options":["Digital","Tape","Room","Film","Disc"],"machines":[{"panel":"digital","listenFor":"Lower Rate to 12 kHz. Compare Original and Latest. What happens to the bright edges?","title":"Digital memory","button":"","colour":"Add digital grit","hint":"Choose 12 kHz and Recopy. Compare First and Latest. Freeze holds the last pass.","detail":"Compare First and Latest. Freeze holds the last pass."},{"panel":"tape","listenFor":"Playback changes pitch and timing. Lower Copy ips to 1.88 for faster loss of detail.","title":"Tape deck","button":"Deck","colour":"Drive the tape","hint":"Choose Deck for tape wear, speed drift and hiss. Recopy adds a generation each time the loop turns.","detail":"Playback changes pitch and timing now. Lower Copy ips to soften each new pass. Reset keeps the original."},{"panel":"room","listenFor":"Raise Reflections. Which pitches ring longer with each pass? Try changing Width.","title":"Room","button":"Space","colour":"Reduce reflections","hint":"Choose Space to move the walls. Select Recopy, then compare the first and latest passes.","detail":"Click a frequency to hear that pair of walls. Double their distance to halve the frequency."},{"panel":"film","listenFor":"Raise Dust and Grain. Listen for a click that repeats in the same place each time.","title":"Optical film","button":"Gate","colour":"Raise contrast","hint":"Choose Gate. Compare dust in the same spots with fresh grain on every print.","detail":"Open the slit to soften edges. Weave lets the left and right tracks leak into each other."},{"panel":"disc","listenFor":"Raise Scratch. Switch from 33 to 45 rpm and listen for the clicks to move closer together.","title":"Worn disc","button":"Stylus","colour":"Wear the groove","hint":"Choose Stylus to hear the next groove early. Pre-echo reaches back one turn.","detail":"Turn up Scratch. Try a four-bar loop so the stylus crosses the mark several times."}]},{"key":"copy","label":"Copy","initial":0,"tip":"Once makes one copy. Recopy feeds it back. Freeze holds the last full pass.","values":[0,1,2],"options":["Freeze","Once","Recopy"]},{"key":"listen","widget":"strip","label":"Listen","initial":0,"tip":"Match 1 and Match now bring each copy closer to the original listening level.","values":[1,2,0,3,4],"options":["Original","First","Latest","Match 1","Match now"]}],"motion":[{"key":"target","label":"Target","initial":0,"tip":"Playback bends the running loop. Other targets change the next copy.","values":[0,1,2,3,4,5,6],"options":["Off","Feedback","Head","Drift","Filter","Colour","Playback"]},{"key":"amount","widget":"bar","label":"Amount","initial":40,"tip":"How far the LFO moves the control","values":[0,5,10,20,30,40,50,60,70,80,90,100],"options":["0%","5%","10%","20%","30%","40%","50%","60%","70%","80%","90%","100%"]},{"key":"period","label":"Cycle","initial":4,"tip":"Beats follow tempo. Hertz runs at a constant rate","values":[1,2,3,4,6,8,12,16,32,64,-5,-10,-25,-50,-100,-200,-400,-800],"options":["1/4 beat","1/2 beat","3/4 beat","1 beat","1.5 beats","2 beats","3 beats","4 beats","8 beats","16 beats","0.05 Hz","0.1 Hz","0.25 Hz","0.5 Hz","1 Hz","2 Hz","4 Hz","8 Hz"]},{"key":"shape","label":"Shape","initial":0,"tip":"Trace a smooth curve, triangle, rising ramp or square wave","values":[0,1,2,3],"options":["Soft","Triangle","Ramp","Square"]},{"key":"offset","widget":"bar","label":"Phase","initial":0,"tip":"Shift the starting point within each cycle","values":[0,45,90,135,180,225,270,315],"options":["0 deg","45 deg","90 deg","135 deg","180 deg","225 deg","270 deg","315 deg"]}],"room":[{"key":"depth","widget":"bar","label":"Length","initial":600,"tip":"Distance between the front and back walls","values":[150,200,250,300,350,400,500,600,800,1000,1500,2000,3000],"options":["1.5 m","2 m","2.5 m","3 m","3.5 m","4 m","5 m","6 m","8 m","10 m","15 m","20 m","30 m"]},{"key":"width","widget":"bar","label":"Width","initial":400,"tip":"Distance between the side walls","values":[150,200,250,300,350,400,500,600,800,1000,1500,2000,3000],"options":["1.5 m","2 m","2.5 m","3 m","3.5 m","4 m","5 m","6 m","8 m","10 m","15 m","20 m","30 m"]},{"key":"height","widget":"bar","label":"Height","initial":300,"tip":"Distance from the floor to the ceiling","values":[150,200,250,300,350,400,500,600,800,1000,1500,2000,3000],"options":["1.5 m","2 m","2.5 m","3 m","3.5 m","4 m","5 m","6 m","8 m","10 m","15 m","20 m","30 m"]},{"key":"axis","label":"Listen along","initial":0,"tip":"Hear all three directions or isolate one pair of surfaces","values":[0,1,2,3],"options":["All walls","Length","Width","Height"]},{"key":"reflections","widget":"bar","label":"Reflections","initial":40,"tip":"Balance the direct signal and the echoes recorded on every pass","values":[0,10,25,40,60,80,100],"options":["Off","10%","25%","40%","60%","80%","100%"]},{"key":"damping","widget":"bar","label":"Damping","initial":40,"tip":"Soften the high frequencies of the reflected sound","values":[0,10,25,40,60,80,100],"options":["Hard","10%","25%","40%","60%","80%","Soft"]}],"tape":[{"key":"playback","widget":"bar","label":"Playback","initial":100,"tip":"Change pitch and loop length together. 50% is an octave down, 200% an octave up.","values":[25,50,75,90,95,100,105,110,125,150,200,300,400],"options":["25%","50%","75%","90%","95%","100%","105%","110%","125%","150%","200%","300%","400%"]},{"key":"stock","label":"Stock","initial":0,"tip":"Ferric, chrome or metal changes high frequency loss, hiss and headroom","values":[0,1,2],"options":["Ferric","Chrome","Metal"]},{"key":"speed","widget":"bar","label":"Copy ips","initial":750,"tip":"Tape speed in inches per second. Slower speeds soften the high end.","values":[188,375,750,1500,3000],"options":["1.88 ips","3.75 ips","7.5 ips","15 ips","30 ips"]},{"key":"bias","widget":"bar","label":"Bias","initial":0,"tip":"Overbias dulls the top end. Either extreme adds compression.","values":[-100,-50,0,50,100],"options":["-100","-50","Normal","+50","+100"]},{"key":"drive","widget":"bar","label":"Saturation","initial":25,"tip":"How strongly the tape compresses peaks","values":[0,10,25,50,75,100],"options":["Clean","10%","25%","50%","75%","100%"]},{"key":"wear","widget":"bar","label":"Head wear","initial":15,"tip":"A worn head loses fine detail on each pass","values":[0,15,35,60,80,100],"options":["New","15%","35%","60%","80%","Worn"]},{"key":"hiss","widget":"bar","label":"Hiss","initial":10,"tip":"Add a fresh layer of noise to each copy","values":[0,5,10,25,50,100],"options":["Off","5%","10%","25%","50%","100%"]},{"key":"wow","widget":"bar","label":"Wow","initial":10,"tip":"Slow pitch drift from the capstan","values":[0,5,10,25,50,100],"options":["Off","5%","10%","25%","50%","100%"]},{"key":"flutter","widget":"bar","label":"Flutter","initial":10,"tip":"Fast fluctuations in tape speed","values":[0,5,10,25,50,100],"options":["Off","5%","10%","25%","50%","100%"]},{"key":"dropout","widget":"bar","label":"Dropouts","initial":0,"tip":"Damaged patches return at the same places on every pass","values":[0,5,10,25,50,100],"options":["Off","5%","10%","25%","50%","100%"]},{"key":"seed","label":"Deck seed","initial":88,"tip":"Choose a repeatable deck and pattern of tape damage","values":[1,7,23,42,88,101,303,808,1234],"options":["1","7","23","42","88","101","303","808","1234"]}]};
 window.S88App.splPictureSources = [

@@ -1,12 +1,13 @@
-# ISORHYTHM, of the BARBERSHOP family: 84 BPM, straight, 4/4, in A# DOR.
+# ISORHYTHM, MEDIEVAL · 84 BPM, straight, 4/4, in A# DOR.
 # Run from an empty machine: node tools/genres.js isorhythm
 use "genres"
 use "grooves"
 
 genre("ISORHYTHM", "BARBERSHOP")
+tradition("MEDIEVAL")
 tempo(84, 0)
 meter("4/4")
-key("A#", "DOR", "AEO")
+key("A#", "DOR", "DOR")
 harmony("PLAIN", "DEG")
 form("ARC", 8)
 verse(cycle("FIFTIES"))
@@ -17,7 +18,7 @@ drums({})
 themes(themes_barbershop())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("VOICE:WOW BASS", "BASS", 0, -12, 0)
+bass("PATCH:BASS SINGERS", "BASS SINGERS", 0, -12, 0)
 chair3("VOICE:CHOIR AAH", "BARITONE", "SINGER", "STAB", -29, 0)
 lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "HOLD", "NONE", -25, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

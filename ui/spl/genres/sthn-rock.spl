@@ -1,9 +1,10 @@
-# STHN ROCK, of the BLUES family: 120 BPM, straight, 4/4, in G MIX.
+# STHN ROCK, HARD-ROCK · 120 BPM, straight, 4/4, in G MIX.
 # Run from an empty machine: node tools/genres.js sthn-rock
 use "genres"
 use "grooves"
 
 genre("STHN ROCK", "BLUES")
+tradition("HARD-ROCK")
 tempo(120, 0)
 meter("4/4")
 key("G", "MIX", "BLUES")

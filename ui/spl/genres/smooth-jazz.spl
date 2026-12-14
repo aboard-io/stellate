@@ -1,9 +1,10 @@
-# SMOOTH JAZZ, of the YACHT ROCK family: 92 BPM, straight, 4/4, in D MIX.
+# SMOOTH JAZZ, JAZZ FUSION · 92 BPM, straight, 4/4, in D MIX.
 # Run from an empty machine: node tools/genres.js smooth-jazz
 use "genres"
 use "grooves"
 
 genre("SMOOTH JAZZ", "YACHT ROCK")
+tradition("JAZZ FUSION")
 tempo(92, 0)
 meter("4/4")
 key("D", "MIX", "MIX")
@@ -19,7 +20,7 @@ themes(themes_yacht_rock())
 drummer("DRUM:TIGHT KIT", "TIGHT", 12, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 27, 0)
 chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -10, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -17, 0)
+lead("PATCH:TENOR SAX PLAYED", "TENOR SAX", "HORN", "HOLD", "NONE", -17, 0)
 colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 35, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 40, 15, 35, "TREM", 18, "8", -12)

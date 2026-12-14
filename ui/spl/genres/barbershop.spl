@@ -1,9 +1,10 @@
-# BARBERSHOP, a family of its own: 100 BPM, swung 30, 4/4, in A# ION.
+# BARBERSHOP, VOCAL GROUPS · 100 BPM, swung 30, 4/4, in A# ION.
 # Run from an empty machine: node tools/genres.js barbershop
 use "genres"
 use "grooves"
 
 genre("BARBERSHOP", "")
+tradition("VOCAL GROUPS")
 tempo(100, 30)
 meter("4/4")
 key("A#", "ION", "ION")
@@ -17,7 +18,7 @@ drums({})
 themes(themes_barbershop())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("VOICE:WOW BASS", "BASS", 0, -12, 0)
+bass("PATCH:BASS SINGERS", "BASS SINGERS", 0, -12, 0)
 chair3("VOICE:CHOIR AAH", "BARITONE", "SINGER", "STAB", -29, 0)
 lead("VOICE:VOX LEAD", "LEAD", "SINGER", "HOLD", "NONE", -16, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

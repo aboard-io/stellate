@@ -1,9 +1,10 @@
-# EURODISCO, of the FUNK family: 124 BPM, straight, 4/4, in E AEO.
+# EURODISCO, DISCO · 124 BPM, straight, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js eurodisco
 use "genres"
 use "grooves"
 
 genre("EURODISCO", "FUNK")
+tradition("DISCO")
 tempo(124, 0)
 meter("4/4")
 key("E", "AEO", "AEO")

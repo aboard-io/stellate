@@ -1,0 +1,15 @@
+{
+  "title": "Left",
+  "about": "The left edge arrives first. Swap X and WIDTH for Y and HEIGHT to move down.",
+  "family": "CLASSIC",
+  "name": "LEFT",
+  "tiles": ["LEFT"],
+  "nodes": [
+    ["x", "X", 20, 20],
+    ["spanx", "MULT", 144, 20, {"a": "x", "b": 255}],
+    ["w", "WIDTH", 20, 110],
+    ["lastx", "SUB", 144, 110, {"a": "w", "b": 1}],
+    ["sweepx", "DIV", 268, 110, {"a": "spanx", "b": "lastx"}],
+    ["out", "OUT", 392, 110, {"v": "sweepx"}]
+  ]
+}

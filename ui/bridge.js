@@ -149,6 +149,9 @@
 //     playStep: [n], playPass: [n] (the pass of the pattern playing, for its SUBs), cur: [n] (pattern playing), queued: [n] (-1 or the pattern waiting for the bar),
 //     tablePos: [n] (each track's first TABLE operator on its most recent voice: [x, y, z], 0..127 along each axis (as pos) of
 //       its set's lattice; before a note, where pos/posY/posZ put it; null on a track without a TABLE operator),
+//     cubePos: [n][4] (each cube operator's place on the newest voice, [x, y, z] 0..127, or null),
+//     pathPos: [n][4] (each path of the sound on the newest voice: [x, y, z (0..127), the place it left, the place it heads
+//       for, 0..1 along the leg], or null: docs/CUBE.md part two),
 //     eq: [n] (each strip EQ as heard, a lane applied: [low, mid, midF, high] 0..127; null when flat or off),
 //     playPos: [n] (where the sounding voices read, for a cursor over a waveform or a cube: up to four voices, the most
 //       recent first, each SAMPLE or TABLE operator: {op, voice, kind: 'SAMPLE', sample (its name), pos 0..1 through the
@@ -389,6 +392,8 @@ M.rec = null;
 M.scenePending = -1;
 M.stutterOn = false;
 M.tablePos = Array.from({ length: MAXT }, () => null);
+M.cubePos = Array.from({ length: MAXT }, () => null); // (docs/CUBE.md) [t][k]: [x, y, z] 0..127, where operator k of track t reads its cube now, or null
+M.pathPos = Array.from({ length: MAXT }, () => null); // (docs/CUBE.md part two) [t][n]: [x, y, z, from, to, f] where path n of track t's newest voice is, or null
 M.eqNow = Array.from({ length: MAXT }, () => null);
 M.playPos = Array.from({ length: MAXT }, () => null);
 M.drvRow = Array.from({ length: MAXT }, () => null); // the music driver (sections 24, 38): [arp, wave, pulse, filter row, pad, ticks, wave, width] its newest voice plays, or null
@@ -467,6 +472,8 @@ function onStatus(raw) {
   st.queued.forEach((q, t) => { M.trackState[t].queued = q; });
   for (let t = 0; t < MAXT; ++t) M.trackState[t].pass = st.playPass && t < n ? st.playPass[t] || 0 : 0; // (the pass a SUB counts: section 19)
   for (let t = 0; t < MAXT; ++t) M.tablePos[t] = st.tablePos && t < n ? st.tablePos[t] : null;
+  for (let t = 0; t < MAXT; ++t) M.cubePos[t] = st.cubePos && t < n ? st.cubePos[t] : null;
+  for (let t = 0; t < MAXT; ++t) M.pathPos[t] = st.pathPos && t < n ? st.pathPos[t] : null;
   for (let t = 0; t < MAXT; ++t) M.eqNow[t] = st.eq && t < n ? st.eq[t] : null;
   for (let t = 0; t < MAXT; ++t) M.playPos[t] = st.playPos && t < n ? st.playPos[t] : null;
   for (let t = 0; t < MAXT; ++t) M.drvRow[t] = st.drvRow && t < n ? st.drvRow[t] : null;
@@ -769,7 +776,9 @@ M.ready = (async () => {
   if (juce || native) B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
   if (juce) B.begin('audio', 'AUDIO OUT', { icon: 'bt:audio' });
   const studio = typeof document!=='undefined' && document.body?.dataset?.studio;
-  const [settings] = await Promise.all([call('settings'), studio ? null : M.loadLibrary()]);
+  // In a browser the library (the screen's copy of the ROMs) streams in behind: the machine starts without it
+  const lazy = !!(web && !web.native && web.banks), lib = studio ? null : M.loadLibrary();
+  const [settings] = await Promise.all([call('settings'), lazy ? null : lib]);
   if (!settings || typeof settings !== 'object') throw new Error('the engine did not answer');
   if (juce || native) B.done('engine', (juce ? 'PLUGIN, ' + String(settings.wrapper || 'HOST').toUpperCase() : 'NATIVE') + ', ATTACHED');
   if (juce) B.done('audio', 'THE HOST' + (settings.sampleRate > 0 ? ', ' + (settings.sampleRate | 0) + ' HZ' : ''), { rate: settings.sampleRate | 0 });
@@ -785,6 +794,11 @@ M.ready = (async () => {
   if ((settings.songVersion | 0) < 4) B.fail('song', 'the engine reads songs of version ' + (settings.songVersion | 0) + ', the screen writes version 4', 'update the plugin');
   if (studio) return M; // The studio supplies its own initial song and requested sound banks.
   await fetchSong();
+  if (lazy && lib) {
+    M.libraryLoaded = false;
+    Promise.all([lib, web.banks()]).then(refreshSamples).then(() => { M.libraryLoaded = true; if (M.onLibrary) M.onLibrary(); }, e => console.error('STELLATE 88: the library', e));
+    return M;
+  }
   await refreshSamples();
   M.libraryLoaded = true;
   return M;

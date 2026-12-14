@@ -1,7 +1,0 @@
-# @icon rx:BACKSPIN
-# @about Listen for a short scratch before the sound runs backwards.
-# @pad 18 t6 rx:BACKSPIN
-section.transition k=here.section mode="BACKSPIN" steps=[
-  {op: "SCRATCH", parts: 1},
-  {op: "REVERSE", parts: 3}
-]

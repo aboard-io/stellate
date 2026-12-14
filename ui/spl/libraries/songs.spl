@@ -1,5 +1,7 @@
 # The demo songs' own words (ui/spl/songs/*.spl): a track set up, a chord sequence, a drum pattern from lines, the song
-# in sections. use "songs"
+# in sections, and a score's words (notes, drum bars, a bass, chords, a pattern, a singer, a cue on the picture).
+# use "songs". A song may define any of these names again for itself: its own is the one it calls
+use "notes"
 
 # a track shown and set up: its mode (0 POLY, 1 MONO, 2 DRUMS), name, level and its three sends
 def setup(t, mode, name, level, sends)
@@ -40,28 +42,11 @@ end
 def beat(name, lines, level, hat, loud, accent)
   pattern.name value=name
   pattern.len value=16
-  let notes = []
-  for k in keys(lines)
-    let pad = index("KSCHOTRB", k)
-    let line = lines[k]
-    for s in range(len(line))
-      let c = line[s]
-      if c == "X"
-        let o = {s: s, n: pad, l: 1, v: loud}
-        if accent
-          o.a = 1
-        end
-        push(notes, o)
-      end
-      if c == "x"
-        let v = level
-        if k == "H"
-          v = hat
-        end
-        push(notes, {s: s, n: pad, l: 1, v: v})
-      end
-    end
+  let loud_hit = loud
+  if accent
+    loud_hit = {v: loud, a: 1}
   end
+  let notes = drum_grid(lines, {X: loud_hit, x: level, hat: hat}, 0)
   note.add notes=notes
 end
 
@@ -133,6 +118,133 @@ def ramp(n, a, b)
   let out = []
   for i in range(n)
     push(out, round(a + (b - a) * i / (n - 1)))
+  end
+  return out
+end
+
+# ---- a score's words: notes as note.add takes them, a pattern at a time
+# a note: step, pitch, length, level (notes' note_at)
+def n(s, p, l, v)
+  return note_at(s, p, l, v)
+end
+
+# the same, sliding into it
+def slide(s, p, l, v)
+  return {s: s, n: p, l: l, v: v, g: 1}
+end
+
+# a line of [step, pitch, length] at one level (notes' note_rows)
+def line(notes, v)
+  return note_rows(notes, v)
+end
+
+# a bar of drums from lines of x, X and . (a line a pad: KICK SNARE CLAP HAT OPEN TOM RIM BELL), at bar BAR: X at 120,
+# x at 104, an x on the hat at 74 (notes' drum_grid, for a feel of a song's own)
+def kit(bar, lines)
+  return drum_grid(lines, {X: 120, x: 104, hat: 74}, bar * 16)
+end
+
+# the bars of a drum part, one after another, as kit() plays them
+def drumbars(bars)
+  let out = []
+  for b in bars as i
+    out = out + drum_grid(b, {X: 120, x: 104, hat: 74}, i * 16)
+  end
+  return out
+end
+
+# the bass: a bar a root, each bar the FIGURE's [step, length, level, semitones above the root]
+def bassline(roots, figure)
+  let out = []
+  for r in roots as b
+    for f in figure
+      push(out, note_at(b * 16 + f[0], r + f[3], f[1], f[2]))
+    end
+  end
+  return out
+end
+
+# the chords: a bar a chord, struck at each of HITS' [step, length, level], UP semitones higher
+def comp(chords, hits, up)
+  let out = []
+  for c in chords as b
+    for h in hits
+      for p in c
+        push(out, note_at(b * 16 + h[0], p + up, h[1], h[2]))
+      end
+    end
+  end
+  return out
+end
+
+# the four bars of NOTES from bar FROM on, as a pattern's own (a pattern holds four bars: an eight-bar part is two)
+def four(notes, from)
+  return notes_between(notes, from * 16, from * 16 + 64)
+end
+
+# the pattern shown, named and sized, its notes
+def pattern(name, steps, notes)
+  pattern.name value=name
+  pattern.len value=steps
+  note.add notes=notes
+end
+
+# a sung line on the pattern shown: its notes, and WORDS a syllable a note ("wea- ther": a hyphen goes on into the next)
+def sing(notes, words)
+  note.add notes=notes words=words
+end
+
+# the ARP mangle on the pattern shown: up and down, in eighths, one octave
+def arp()
+  mangle.add type="ARP"
+  mangle.param i=0 k="mode" value=2
+  mangle.param i=0 k="rate" value=0
+  mangle.param i=0 k="oct" value=1
+  mangle.param i=0 k="gate" value=60
+end
+
+# a drum track: its kit, level and sends (its FOLLOW is OFF: a drum track follows nothing)
+def drums(t, name, kit, level, sends)
+  setup(t, 2, name, level, sends)
+  preset.load for="kit" name=kit t=t
+end
+
+# a singer: the track a VOX LEAD, one voice of the type WHO
+def singer(t, name, who, level, pan, sends)
+  setup(t, 1, name, level, sends)
+  preset.load for="patch" name="VOX LEAD" t=t
+  op.select k=0
+  voice.type value=who
+  track.pan t=t value=pan
+  track.follow t=t value=0
+end
+
+# section K plays chord sequence P
+def changes(k, p)
+  let id = song.sections[k].scene
+  for sc in song.scenes as i
+    if sc.id == id
+      scene.prog k=i p=p
+    end
+  end
+end
+
+# a cue on the picture: at BAR channel CH does WHAT (0 CUT IN, 1 CUT OUT, 2 WIPE IN, 3 WIPE OUT) with WIPE over BEATS
+def cue(bar, ch, what, wipe, beats)
+  vid.cueAdd
+  let k = len(song.video.cues) - 1
+  vid.cueCh k=k value=ch
+  vid.cueDo k=k value=what
+  vid.cueWipe k=k value=wipe
+  vid.cueBeats k=k value=beats
+  vid.cueBar k=k value=bar
+end
+
+# a LEVEL lane's values: a fraction of the track's level (0..100), as 0..127
+def lane_levels(vals, level)
+  let out = []
+  for v in vals
+    push(out, round(min(127, level * v / 100 * 127 / 100)))
   end
   return out
 end

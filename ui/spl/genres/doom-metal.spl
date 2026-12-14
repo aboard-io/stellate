@@ -1,12 +1,13 @@
-# DOOM METAL, of the BLUES family: 76 BPM, straight, 4/4, in G AEO.
+# DOOM METAL, EXTREME-METAL · 76 BPM, straight, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js doom-metal
 use "genres"
 use "grooves"
 
 genre("DOOM METAL", "BLUES")
+tradition("EXTREME-METAL")
 tempo(76, 0)
 meter("4/4")
-key("G", "AEO", "PMAJ")
+key("G", "AEO", "PENT")
 harmony("PLAIN", "NONE")
 form("BLUES", 12)
 verse(cycle("ONE"))

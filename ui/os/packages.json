@@ -39,14 +39,15 @@
   {
    "name": "music",
    "dir": "music",
-   "about": "Music theory the song needs everywhere: chord names, qualities and spellings, degrees in a key, what comes next, the chord library; a phrase as a line of text, read and written; two lines checked by the rules of counterpoint; four voices by the rules of harmony; a bass line against its chords; a drum groove.",
+   "about": "Music theory the song needs everywhere: chord names, qualities and spellings, degrees in a key, what comes next, the chord library; a phrase as a line of text, read and written; two lines checked by the rules of counterpoint; four voices by the rules of harmony; a bass line against its chords; a drum groove; the rhythm cube (a bar read by rank, feels).",
    "exports": [
     "S88Chords",
     "S88Phrase",
     "S88Counterpoint",
     "S88Harmony",
     "S88Bass",
-    "S88Drums"
+    "S88Drums",
+    "S88Rhythm"
    ],
    "uses": [
     "engine"
@@ -57,7 +58,8 @@
     "counterpoint.js",
     "harmony.js",
     "bassline.js",
-    "drums.js"
+    "drums.js",
+    "rhythm.js"
    ]
   },
   {
@@ -154,7 +156,13 @@
    "name": "app",
    "dir": "app",
    "about": "Each page's logic and commands, no drawing: what every surface runs by name. Shared helpers on S88App (A).",
-   "exports": ["S88Raster", "S88Dve", "S88Motion", "S88Solid", "S88SolidLib"],
+   "exports": [
+    "S88Raster",
+    "S88Dve",
+    "S88Motion",
+    "S88Solid",
+    "S88SolidLib"
+   ],
    "uses": [
     "engine",
     "host",
@@ -209,6 +217,7 @@
     "blocks.js",
     "budget.js",
     "cube.js",
+    "path.js",
     "shell.js",
     "zones.js",
     "looper.js",
@@ -225,6 +234,11 @@
     "console-inspect.js",
     "course.js",
     "studios.js",
+    "rooms.js",
+    "faces.js",
+    "room-surfaces.js",
+    "dj.js",
+    "modular.js",
     "gm.js",
     "archive.js"
    ]
@@ -264,6 +278,8 @@
     "iconpack.js",
     "text.js",
     "kit.js",
+    "form.js",
+    "cube.js",
     "studio.js"
    ]
   },
@@ -317,6 +333,9 @@
     "pages/v-faceplate.js",
     "spl-editor.js",
     "pages/v-design.js",
+    "pages/v-studios.js",
+    "pages/v-room-surfaces.js",
+    "pages/v-dj.js",
     "pages/v-design-genre.js",
     "vid.js",
     "channel.js",
@@ -372,6 +391,7 @@
     "lo-console.js",
     "lo-script.js",
     "lo-studios.js",
+    "lo-dj.js",
     "lo-genre.js",
     "lo-paint.js",
     "lo-motion.js",

@@ -1,9 +1,10 @@
-# CARMEN, of the RAGTIME family: 84 BPM, straight, 4/4, in C AEO.
+# CARMEN, ANCIENT · 84 BPM, straight, 4/4, in C AEO.
 # Run from an empty machine: node tools/genres.js carmen
 use "genres"
 use "grooves"
 
 genre("CARMEN", "RAGTIME")
+tradition("ANCIENT")
 tempo(84, 0)
 meter("4/4")
 key("C", "AEO", "AEO")
@@ -17,8 +18,8 @@ drums({})
 themes(themes_ragtime())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("SAMPLE:PIANO", "LEFT", 0, -14, 0)
-chair3("SAMPLE:PIANO", "CHORDS", "KEYS", "STAB", -2, 0)
+bass("PATCH:DRONE STRING", "DRONE STRING", 0, -14, 0)
+chair3("PATCH:LUTE", "LUTE", "GUITAR", "LINE", -2, 0)
 lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -14, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)

@@ -1,9 +1,10 @@
-# NUEVACANCION, of the COUNTRY family: 96 BPM, straight, 4/4, in G AEO.
+# NUEVACANCION, ANDEAN · 96 BPM, straight, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js nuevacancion
 use "genres"
 use "grooves"
 
 genre("NUEVACANCION", "COUNTRY")
+tradition("ANDEAN")
 tempo(96, 0)
 meter("4/4")
 key("G", "AEO", "AEO")
@@ -17,8 +18,8 @@ drums(drums_dramascore())
 themes(themes_country())
 
 drummer("DRUM:DRUM KIT", "STD", 8, 1)
-bass("TRIO:FAT BASS", "BASS", 0, 5, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 30, 1)
+bass("PATCH:UPRIGHT BASS", "UPRIGHT BASS", 0, 5, 0)
+chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 30, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NYLON", -18, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

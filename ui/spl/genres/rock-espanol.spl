@@ -1,9 +1,10 @@
-# ROCK ESPANOL, of the BLUES family: 110 BPM, straight, 4/4, in G MIX.
+# ROCK ESPANOL, ROCK · 110 BPM, straight, 4/4, in G MIX.
 # Run from an empty machine: node tools/genres.js rock-espanol
 use "genres"
 use "grooves"
 
 genre("ROCK ESPANOL", "BLUES")
+tradition("ROCK")
 tempo(110, 0)
 meter("4/4")
 key("G", "MIX", "MIX")

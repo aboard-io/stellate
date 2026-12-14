@@ -1,0 +1,290 @@
+# CUBE HARMONY: the harmony cube (docs/CUBE.md, part two, step 3). A library: functions only (use "cube", which uses
+# this, or use "cube-harmony").
+#
+# The lattice is [3, 4, 2]: X major thirds (a circle of 3), Y minor thirds (a circle of 4), Z the quality (0 major, 1
+# minor). A root is home + 4X + 3Y, so the twelve roots each once and the 24 triads each once. A key is a frame: home
+# is the song's key, the mode its scale; a place is written from home, so a progression is a path that a key change
+# carries along. A seventh or another colour is a setting on the place (add: "7", "MAJ7", "6", "9", "ADD9", "11",
+# "13"), not more lattice. DIM, M7B5, AUG, SUS2, SUS4 and 5 are not on it: they stand on their root's place, nearest
+# quality, and keep their own (q), so a sequence converts and back without loss.
+#
+#   say place_of({deg: "ii", q: "M7", beats: 4})   {at: [2, 1, 1], beats: 4, add: "7"} in C
+#   say chord_at({at: [1, 1, 0], beats: 4})        a fifth up from home: V
+#   say progression_path(0)                         the first sequence as places
+#   set_progression(0, [[0, 0, 0], [1, 1, 0]])      the sequence from a path (one undo)
+#   say harmony_move([0, 0, 0], "R")                the relative minor's place
+#   walk_chord(0, 2, "L")                           the chord a leading-tone flip from chord 2, added after it
+#   modulate("UP")                                  the song a fifth up: every chord and note written in the key goes
+#
+# The song's sequences stay the truth (song.progs): these read them and write them through the CHORDS commands.
+use "theory-tables"
+
+# (a whole number's place on a circle of N)
+def harmony_mod(a, n)
+  return ((a % n) + n) % n
+end
+
+# (the scale the numerals count in: the song's when it has seven notes, else MAJOR, as the chords are played)
+def harmony_scale()
+  let all = scale_table()
+  let k = upper(str(song.scale))
+  if has(all, k) and len(all[k]) == 7
+    return all[k]
+  end
+  return all["MAJOR"]
+end
+
+# (a note's name as a pitch class: "Bb" 10)
+def harmony_name_pc(name)
+  let w = str(name)
+  let at = index("CDEFGAB", upper(slice(w, 0, 1)))
+  if at < 0
+    fail "A root is a note's name, A to G: not " + w
+  end
+  let n = [0, 2, 4, 5, 7, 9, 11][at]
+  for c in slice(w, 1)
+    if c == "#"
+      n = n + 1
+    end
+    if c == "b"
+      n = n - 1
+    end
+  end
+  return harmony_mod(n, 12)
+end
+
+# (a chord's root, a pitch class: its fixed root, or its numeral in the song's key)
+def harmony_root(ch)
+  if has(ch, "root") and ch.root != "" and ch.root != none
+    return harmony_name_pc(ch.root)
+  end
+  let w = str(ch.deg)
+  let shift = 0
+  while slice(w, 0, 1) == "b" or slice(w, 0, 1) == "#"
+    if slice(w, 0, 1) == "#"
+      shift = shift + 1
+    else
+      shift = shift - 1
+    end
+    w = slice(w, 1)
+  end
+  let body = upper(w)
+  let romans = ["I", "II", "III", "IV", "V", "VI", "VII"]
+  for r in ["VII", "III", "VI", "IV", "II", "V", "I"]
+    if slice(body, 0, len(r)) == r
+      return harmony_mod(song.key + harmony_scale()[index(romans, r)] + shift, 12)
+    end
+  end
+  fail "A degree is a numeral from I to VII, as V, ii or bVII: not " + str(ch.deg)
+end
+
+# (the qualities on the lattice: their place on Z and their colour; those off it: the nearest Z)
+def harmony_on()
+  return {MAJ: [0, ""], MIN: [1, ""], "7": [0, "7"], MAJ7: [0, "MAJ7"], M7: [1, "7"], "6": [0, "6"], M6: [1, "6"], "9": [0, "9"], MIN9: [1, "9"], ADD9: [0, "ADD9"], "11": [0, "11"], "13": [0, "13"]}
+end
+
+def harmony_off()
+  return {DIM: 1, M7B5: 1, AUG: 0, SUS2: 0, SUS4: 0, "5": 0}
+end
+
+# the place of a chord ({deg or root, q, inv, bass, beats, tr}), written from home: {at: [x, y, z], beats, ...}
+def place_of(ch)
+  let q = ""
+  if has(ch, "q") and ch.q != none
+    q = str(ch.q)
+  else
+    let d = str(ch.deg)
+    while slice(d, 0, 1) == "b" or slice(d, 0, 1) == "#"
+      d = slice(d, 1)
+    end
+    if slice(d, 0, 1) == "i" or slice(d, 0, 1) == "v"
+      q = "MIN"
+    else
+      q = "MAJ"
+    end
+  end
+  let rel = harmony_mod(harmony_root(ch) - song.key, 12)
+  let on = harmony_on()
+  let z = 0
+  if has(on, q)
+    z = on[q][0]
+  else
+    if not has(harmony_off(), q)
+      fail "A quality the machine knows, as MAJ, M7 or SUS4: not " + q
+    end
+    z = harmony_off()[q]
+  end
+  let out = {at: [harmony_mod(rel, 3), harmony_mod(0 - rel, 4), z], beats: 4}
+  if has(ch, "beats")
+    out.beats = ch.beats
+  end
+  if has(on, q)
+    if on[q][1] != ""
+      out.add = on[q][1]
+    end
+  else
+    out.q = q
+  end
+  for k in ["root", "inv", "bass", "tr"]
+    if has(ch, k) and ch[k] != none and ch[k] != "" and ch[k] != 0
+      out[k] = ch[k]
+    end
+  end
+  return out
+end
+
+# the chord at a place ({at: [x, y, z], ...} or a bare [x, y, z]): a degree of the song's key (or the fixed root it
+# keeps), its quality from Z and the colour
+def chord_at(place)
+  let e = place
+  if type(e) == "list"
+    e = {at: e, beats: 4}
+  end
+  let x = harmony_mod(round(e.at[0]), 3)
+  let y = harmony_mod(round(e.at[1]), 4)
+  let z = 0
+  if e.at[2]
+    z = 1
+  end
+  let rel = harmony_mod(4 * x + 3 * y, 12)
+  let q = ""
+  if has(e, "q") and has(harmony_off(), str(e.q))
+    q = e.q
+  else
+    let add = ""
+    if has(e, "add")
+      add = str(e.add)
+    end
+    let tables = [{"": "MAJ", "7": "7", MAJ7: "MAJ7", "6": "6", "9": "9", ADD9: "ADD9", "11": "11", "13": "13"}, {"": "MIN", "7": "M7", "6": "M6", "9": "MIN9", MAJ7: "M7", ADD9: "MIN9", "11": "MIN9", "13": "MIN9"}]
+    if not has(tables[z], add)
+      fail "A colour is 7, MAJ7, 6, 9, ADD9, 11 or 13: not " + add
+    end
+    q = tables[z][add]
+  end
+  let out = {}
+  if has(e, "root")
+    let names = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
+    let pc = harmony_mod(song.key + rel, 12)
+    if harmony_name_pc(e.root) == pc
+      out.root = e.root
+    else
+      out.root = names[pc]
+    end
+  else
+    let sc = harmony_scale()
+    let romans = ["I", "II", "III", "IV", "V", "VI", "VII"]
+    let d = index(sc, rel)
+    let acc = ""
+    if d < 0
+      d = index(sc, harmony_mod(rel + 1, 12))
+      acc = "b"
+    end
+    if d < 0
+      d = index(sc, harmony_mod(rel - 1, 12))
+      acc = "#"
+    end
+    out.deg = acc + romans[max(0, d)]
+  end
+  out.q = q
+  out.inv = 0
+  out.beats = 4
+  if has(e, "inv")
+    out.inv = e.inv
+  end
+  if has(e, "beats")
+    out.beats = e.beats
+  end
+  for k in ["bass", "tr"]
+    if has(e, k)
+      out[k] = e[k]
+    end
+  end
+  return out
+end
+
+# a sequence of the song (from 0) as a path of places
+def progression_path(p)
+  if p < 0 or p >= len(song.progs)
+    fail "No sequence " + str(p) + ": the song has " + str(len(song.progs))
+  end
+  let out = []
+  for ch in song.progs[p].chords
+    push(out, place_of(ch))
+  end
+  return out
+end
+
+# the sequence's chords from a path (places, or bare [x, y, z]): one command, one undo
+def set_progression(p, path)
+  prog.path p=p path=path
+end
+
+# a place one move away: "P" (the parallel), "L" (the leading-tone flip), "R" (the relative): two notes kept; "UP",
+# "DOWN": a fifth, one kept. A quality off the lattice and a slash bass stay behind: the move lands on the triad
+def harmony_move(place, mv)
+  let e = place
+  if type(e) == "list"
+    e = {at: e, beats: 4}
+  end
+  let x = e.at[0]
+  let y = e.at[1]
+  let z = 0
+  if e.at[2]
+    z = 1
+  end
+  if mv == "P"
+    z = 1 - z
+  else
+    if mv == "R"
+      y = y + 1 - 2 * (1 - z)
+      z = 1 - z
+    else
+      if mv == "L"
+        x = x - 1 + 2 * (1 - z)
+        z = 1 - z
+      else
+        if mv == "UP" or mv == "DOWN"
+          let d = 1
+          if mv == "DOWN"
+            d = -1
+          end
+          x = x + d
+          y = y + d
+        else
+          fail "A move is P, L, R, UP or DOWN: not " + str(mv)
+        end
+      end
+    end
+  end
+  let out = {at: [harmony_mod(x, 3), harmony_mod(y, 4), z], beats: 4}
+  for k in ["beats", "add", "root", "inv", "tr"]
+    if has(e, k)
+      out[k] = e[k]
+    end
+  end
+  return out
+end
+
+# chord I of sequence P walked one move: the chord it reaches, added after it
+def walk_chord(p, i, mv)
+  chord.walk p=p i=i move=mv
+end
+
+# the song's frame moved: "UP", "DOWN" (a fifth), "RELATIVE" (the same notes, a new home), "PARALLEL" (the other
+# mode); every chord and every note written in the key goes with it, as one undo
+def modulate(mv)
+  song.modulate move=mv
+end
+
+# a place as a point of the cube, 0 to 127 an axis (a circle's frame k of n at 128k/n)
+def lattice_point(place)
+  let at = place
+  if type(at) == "map"
+    at = at.at
+  end
+  let z = 0
+  if at[2]
+    z = 127
+  end
+  return [round(128 * harmony_mod(at[0], 3) / 3), 32 * harmony_mod(at[1], 4), z]
+end

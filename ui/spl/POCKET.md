@@ -24,6 +24,22 @@ say pair.semitones
 
 The answer is `perfect fifth` and `7`. Change `Bb3` to `A#3`. Does the distance in semitones change? Does the written interval still span five letter names?
 
+## Make a cube of waves
+
+```spl
+use "cube"
+def corner(x, y, z)
+  return fold(blend("sine", "saw", x), y * 3)
+end
+let c = cube("wave", [4, 4, 1], corner)
+play_on(c, "A")
+mark(c, "hum", [0, 0, 0])
+mark(c, "grit", [127, 127, 0])
+drive(c, path(["hum", 1, "grit", 1, {loop: "hum"}]))
+```
+
+One function gives every corner: x, y and z run from 0 to 1 across the cube. Give the function by its name alone; `call(f, ...)` is how the [library](libraries/cube.spl) runs it. Operator A then walks from hum to grit and back, a bar each way. Try `mirror_path`, `stretch_path`, `reverse`, `drive(axis(c, "y"), by_lfo(1))` and `chip_ticks`. The lesson `lesson cube` takes it a step at a time.
+
 ## Read a script
 
 | When you see | Read it as |
@@ -37,6 +53,7 @@ The answer is `perfect fifth` and `7`. Change `Bb3` to `A#3`. Does the distance 
 | `for x in xs as i` … `end` | Read each item and its position |
 | `while n > 0` … `end` | Repeat while the condition holds |
 | `use "music"` | Bring in [functions](libraries/music.spl) you can open and read |
+| `call(f, 2)`, `let g = f` | Run a function given by its name; a function's name alone is the function |
 | `say song.bpm` | Read the tempo and print it |
 | `song.bpm value=124` | Change the tempo through the same command as the screen |
 

@@ -1,9 +1,10 @@
-# UK GARAGE, a family of its own: 132 BPM, swung 50, 4/4, in G AEO.
+# UK GARAGE · 132 BPM, swung 50, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js uk-garage
 use "genres"
 use "grooves"
 
 genre("UK GARAGE", "")
+tradition("UK GARAGE")
 tempo(132, 50)
 meter("4/4")
 key("G", "AEO", "AEO")

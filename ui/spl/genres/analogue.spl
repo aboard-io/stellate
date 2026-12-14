@@ -1,9 +1,10 @@
-# ANALOGUE, of the CITY POP family: 124 BPM, straight, 4/4, in E ION.
+# ANALOGUE, ELECTRONIC · 124 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js analogue
 use "genres"
 use "grooves"
 
 genre("ANALOGUE", "CITY POP")
+tradition("ELECTRONIC")
 tempo(124, 0)
 meter("4/4")
 key("E", "ION", "ION")

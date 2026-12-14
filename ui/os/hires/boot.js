@@ -187,7 +187,8 @@ const reveal = (/** @type {BootLine[]} */ lines, /** @type {number} */ el) => {
   if (S.skip || B.failed().length || el >= BS.MIN_MS[S.mode] || S.mode === 'off') return lines;
   return lines.slice(0, Math.ceil(lines.length * Math.min(1, el / BS.MIN_MS[S.mode])));
 };
-const busy = (/** @type {BootLine[]} */ lines) => lines.filter(l => l.state === 'busy');
+// (a part that loads behind the machine, the browser's ROMs, does not hold the start: B.behind lists them)
+const busy = (/** @type {BootLine[]} */ lines) => lines.filter(l => l.state === 'busy' && !(B.behind || []).includes(l.id));
 const msText = (/** @type {BootLine} */ l) => { const ms = l.state === 'busy' ? B.clock() - l.t : l.ms || 0; return ms < 1 ? '<1 MS' : Math.round(ms) + ' MS'; };
 const dots = () => '.'.repeat(1 + Math.floor(now() / 250) % 3);
 /** @type {Record<string, [string, Colour] | undefined>} */

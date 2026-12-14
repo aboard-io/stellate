@@ -67,7 +67,6 @@ function tables(r, p) {
   if (k === 1 || k === 2) rows.push({ row: /** @type {LoCell[]} */ ([{ label: 'TO', w: 22 }]).concat([0, 1, 2, 3].map(q => { const ty = ((patchOf(c).ops || [])[q] || {}).type || 'OFF'; return B('drv.ops', { tab: k, k: q }, 'ABCD'[q] + ' ' + ty.slice(0, 3), null, { col: 'op' + ty, ink: 'ink' }); }), [B('drv.ops', { tab: k, k: 4 }, 'ALL', null, { col: 'select' })]) });
   else rows.push({ text: k === 0 ? 'TO THE NOTE: EVERY OPERATOR' : 'TO THE FILTER: ' + ((patchOf(c).filter | 0) ? D.FILTERS[patchOf(c).filter | 0] : 'LOW 12, ADDED'), col: 'ink' });
   rows.push({ row: [B('drv.row.add', { tab: k, c: 0 }, 'ROW', 'plus'), B('drv.row.add', { tab: k, c: 1 }, 'LOOP', 'loop'), B('drv.row.add', { tab: k, c: 2 }, 'END', 'stop'), B('drv.row.del', { tab: k }, '', 'del', { w: 30 }), B('drv.clear', { tab: k }, '', 'init', { w: 30 })] });
-  if (!list.length) rows.push({ text: 'NO ROWS YET: ADD ONE', col: 'g5' });
   list.forEach((/** @type {{ c?: number, v: number, t?: number, m?: number, r?: number, f?: number }} */ rw, /** @type {number} */ i) => rows.push(B('drv.row.sel', { tab: k, i }, hex(i) + '  ' + said(k, rw) + (rw.c ? '' : '  X' + rw.t), null,
     { on: i === s || i === playing, col: i === playing ? 'amber' : 'select', ink: i === playing ? 'ink' : undefined })));
   const rw = list[s];
@@ -96,7 +95,7 @@ function tables(r, p) {
 /** @param {Rect} r @param {LoPage} p */
 function setup(r, p) {
   const b = LO.header(r, p), c = C.ctx(), drv = drvOf(c), rows = [];
-  if (!drv) { LO.form('lo.drv.s0', b, [{ text: 'NO DRIVER YET', col: 'ink' }, B('drv.add', {}, 'ADD A DRIVER', 'plus')]); return; }
+  if (!drv) { LO.form('lo.drv.s0', b, [B('drv.add', {}, 'ADD A DRIVER', 'plus', { primary: true })]); return; }
   const n = (/** @type {string} */ key, /** @type {string} */ label) => ({ num: 'drv.value', args: { key }, label });
   rows.push({ head: 'CHIP TRICKS' });
   for (let q = 0; q < 4; ++q) rows.push({ row: [{ label: 'ABCD'[q], w: 20 }, { pick: 'op.trick', args: { k: q, key: 'sync' }, label: 'SYNC' }, { pick: 'op.trick', args: { k: q, key: 'ring' }, label: 'RING' }] });

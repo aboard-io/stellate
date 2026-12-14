@@ -1,9 +1,10 @@
-# SCOTSFIDDLE, of the FADO family: 116 BPM, straight, 4/4, in E ION.
+# SCOTSFIDDLE, FIDDLE MUSIC · 116 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js scotsfiddle
 use "genres"
 use "grooves"
 
 genre("SCOTSFIDDLE", "FADO")
+tradition("FIDDLE MUSIC")
 tempo(116, 0)
 meter("4/4")
 key("E", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_fado())
 
 drummer("DRUM:PERC KIT", "PERC", -4, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 13, 0)
-chair3("ANALOG:VIOLIN", "FIDDLE", "HORN", "LINE", -3, 0)
+chair3("PATCH:STEEL GUITAR", "STEEL GUITAR", "GUITAR", "LINE", -3, 0)
 lead("ANALOG:VIOLIN", "FIDDLE", "HORN", "LONG", "NONE", -14, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)

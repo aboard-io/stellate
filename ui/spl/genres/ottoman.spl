@@ -1,12 +1,13 @@
-# OTTOMAN, of the CHORALE family: 72 BPM, straight, 4/4, in G PHR.
+# OTTOMAN, TURKISH · 72 BPM, straight, 4/4, in G HIJAZ.
 # Run from an empty machine: node tools/genres.js ottoman
 use "genres"
 use "grooves"
 
 genre("OTTOMAN", "CHORALE")
+tradition("TURKISH")
 tempo(72, 0)
 meter("4/4")
-key("G", "PHR", "PHR")
+key("G", "HIJAZ", "HIJAZ")
 harmony("PLAIN", "NONE")
 form("ARC", 8)
 verse(cycle("ONE"))
@@ -17,14 +18,14 @@ drums({})
 themes(themes_chorale())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("ANALOG:VIOLIN", "CELLO", "HORN", "STAB", -17, 0)
-lead("PHYS:PLUCK", "LEAD GTR", "GUITAR", "AABB", "NONE", 27, 2)
+bass("PATCH:DRONE STRING", "DRONE STRING", 0, -12, 0)
+chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "LINE", -17, 0)
+lead("PATCH:OUD", "OUD", "GUITAR", "AABB", "NONE", 27, 2)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
 colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT", "LEADGTR"])
+rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT", "LEADGTR"])
 
 began(1910, "Istanbul", "stellate")
 placed(0.4252, 0.5396, "parents", ["CHORALE", "TAQSIM", "DASTGAH", "DOINA", "ZEMA", "GREGORIAN"])

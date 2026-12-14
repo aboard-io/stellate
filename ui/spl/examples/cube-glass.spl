@@ -1,0 +1,10 @@
+# GLASS: a cube of bell-like waves. X brings in the upper partials, Y the odd ones over the even, Z folds the top.
+# The CUBE page's GALLERY makes it and plays it on the operator you are on. RUN it here to make it in your song,
+# then change glass() and run it again: the set of the same name is written over.
+use "cube"
+def glass(x, y, z)
+  let h = [1, 0.2 * (1 - y), 0.6 * x, 0.15 * (1 - y), 0.4 * x * y, 0, 0.3 * x, 0, 0.2 * x * y]
+  return fold(harmonics(h), z * 2)
+end
+let c = cube_as("GLASS", "wave", [4, 4, 2], glass)
+say "GLASS: a cube of " + str(len(c.frames)) + " waves"

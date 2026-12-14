@@ -183,6 +183,10 @@ ChipPatch chipFrom(const Json& j) {
     c.mac[MAC_VOL] = macroFrom(j["vol"], 0, 15, 1);
     c.mac[MAC_DUTY] = macroFrom(j["duty"], 0, 7, 1);
     c.mac[MAC_NOISE] = macroFrom(j["noise"], 0, 2, 1);
+    c.mac[MAC_CUBE] = macroFrom(j["cube"], 0, 127, 1);
+    c.mac[MAC_CUBEY] = macroFrom(j["cubeY"], 0, 127, 1);
+    c.mac[MAC_CUBEZ] = macroFrom(j["cubeZ"], 0, 127, 1);
+    c.step = j["step"].integer(0) != 0;
     return c;
 }
 

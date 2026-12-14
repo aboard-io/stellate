@@ -1,0 +1,158 @@
+{
+  "title": "ONE PICTURE",
+  "page": "files",
+  "chapters": ["vid", "paint"],
+  "about": "Paint one mark. Let its reflection answer from across the screen. How long should it wait?",
+  "finish": "Which felt better, one bar or two? Set LEN on the first clip to keep your choice.",
+  "order": 20,
+  "steps": [
+    {
+      "watch": "song.init",
+      "say": "Save any work you want to keep. Open EMPTY SONG in FILES to start your film.",
+      "touch": ["EMPTY SONG", "Save your work first."],
+      "page": "files",
+      "pointer": [0.7, 0.45],
+      "done": "The empty song is ready."
+    },
+    {
+      "watch": "paint.new",
+      "say": "Open VID. Choose SCENES, then NEW PAINT. This picture will appear twice.",
+      "touch": ["NEW SCENE", "Choose NEW PAINT."],
+      "page": "vid",
+      "try": {}
+    },
+    {
+      "watch": "paint.stroke",
+      "say": "Draw a long stroke on the left. Leave room on the right for its reflection.",
+      "touch": ["DRAW", "Draw on the left."],
+      "page": "vid",
+      "try": {"tool": "SOLIDBOX", "fg": 9, "pts": [[36, 46], [120, 154]]},
+      "pointer": [0.24, 0.25, 0.52, 0.62],
+      "mark": {"side": "left", "span": 24},
+      "done": "The right half is clear. Now give this picture two turns on screen."
+    },
+    {
+      "watch": "vid.view",
+      "say": "Choose SEQUENCE. A scene holds the picture. A clip is one appearance of it.",
+      "touch": ["OPEN SEQUENCE", "A scene is your picture."],
+      "page": "vid",
+      "args": {"value": 11}
+    },
+    {
+      "watch": "vid.sel",
+      "say": "Click the number 1 beside the top layer. Both clips will share this layer.",
+      "touch": ["LAYER 1", "Tap 1 above PLACE SCENE."],
+      "page": "vid",
+      "args": {"ch": 0}
+    },
+    {
+      "watch": "vid.solo",
+      "say": "Click SOLO below the layers. The moving background disappears so you can see the drawing clearly.",
+      "touch": ["SOLO", "Tap SOLO to see it alone."],
+      "page": "vid",
+      "args": {"ch": 0}
+    },
+    {
+      "watch": "vid.scrub",
+      "say": "Click the gold part of the ruler at bar 1. This sets the first entrance.",
+      "touch": ["RULER", "Tap bar 1 for the start."],
+      "page": "vid",
+      "bar": 1,
+      "try": {"step": 4}
+    },
+    {
+      "watch": "vid.place",
+      "say": "Choose SCENE AT BAR 1, then PAINT 1. The picture stays until the next cut.",
+      "touch": ["PLACE SCENE", "PAINT 1 starts a clip."],
+      "page": "vid",
+      "args": {"ch": 0, "bar": 0},
+      "painting": true
+    },
+    {
+      "watch": "vid.scrub",
+      "say": "Click the gold part of the ruler at bar 3. Count two bars from the start.",
+      "touch": ["RULER", "Tap bar 3, two bars on."],
+      "page": "vid",
+      "bar": 3,
+      "try": {"step": 36}
+    },
+    {
+      "watch": "vid.place",
+      "say": "Choose SCENE AT BAR 3, then PAINT 1 again. The chain links both clips to one drawing.",
+      "touch": ["PLACE SCENE", "Same scene, new clip."],
+      "page": "vid",
+      "args": {"ch": 0, "bar": 2},
+      "painting": true
+    },
+    {
+      "watch": "vid.mangle",
+      "say": "Choose MANGLE, then MIRROR. Look for your mark on the right. Choose APPLY.",
+      "touch": ["MANGLE AT BAR 3", "Pick MIRROR, then APPLY."],
+      "page": "vid",
+      "clipBar": 3,
+      "clipTool": "11-mirror",
+      "miss": "Choose Mirror."
+    },
+    {
+      "watch": "vid.mangle",
+      "say": "Choose BYPASS. Does the mark return to its original side?",
+      "touch": ["MANGLE AT BAR 3", "BYPASS. Back on the left?"],
+      "clipState": "mirror",
+      "page": "vid",
+      "clipBar": 3,
+      "args": {"bypass": 1}
+    },
+    {
+      "watch": "vid.mangle",
+      "say": "Choose RESTORE to bring back the reflection. The first clip stays on the left.",
+      "touch": ["MANGLE AT BAR 3", "RESTORE the reflection."],
+      "clipState": "bypassed",
+      "page": "vid",
+      "clipBar": 3,
+      "args": {"bypass": 0}
+    },
+    {
+      "watch": "vid.join",
+      "say": "Open CUT and choose DISSOLVE. Look for both marks halfway through the change.",
+      "touch": ["CUT AT BAR 3", "Pick DISSOLVE. See both?"],
+      "clipState": "mirror",
+      "page": "vid",
+      "clipBar": 3,
+      "args": {"value": 1},
+      "miss": "Choose Dissolve.",
+      "done": "The pictures now overlap. Watch one fade into the other."
+    },
+    {
+      "watch": "vid.scrub",
+      "say": "Drag across the gold bar. Pause when both marks look equally bright.",
+      "touch": ["RULER", "Find both marks at once."],
+      "midFade": true,
+      "clipBar": 3,
+      "clipState": "dissolve",
+      "page": "vid",
+      "bar": 3,
+      "try": {"step": 40}
+    },
+    {
+      "watch": "vid.clipLength",
+      "say": "Drag the first clip’s dotted right edge to bar 2. Or select that clip and set LEN to 1.",
+      "touch": ["FIRST CLIP", "Drag dots to bar 2."],
+      "page": "vid",
+      "clipBar": 1,
+      "args": {"value": 1},
+      "done": "One bar. The reflection now arrives a bar sooner."
+    },
+    {
+      "watch": "vid.scrub",
+      "say": "Find both marks again on the gold bar. Does the quicker answer feel like an echo or a surprise?",
+      "touch": ["RULER", "Find both marks again."],
+      "page": "vid",
+      "clipBar": 2,
+      "trimFrom": 1,
+      "clipState": "dissolve",
+      "midFade": true,
+      "bar": 2,
+      "try": {"step": 24}
+    }
+  ]
+}

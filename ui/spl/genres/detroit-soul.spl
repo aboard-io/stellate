@@ -1,9 +1,10 @@
-# DETROIT SOUL, of the GOSPEL family: 122 BPM, swung 30, 4/4, in F ION.
+# DETROIT SOUL, SOUL · 122 BPM, swung 30, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js detroit-soul
 use "genres"
 use "grooves"
 
 genre("DETROIT SOUL", "GOSPEL")
+tradition("SOUL")
 tempo(122, 30)
 meter("4/4")
 key("F", "ION", "ION")

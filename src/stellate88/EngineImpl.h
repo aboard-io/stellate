@@ -10,6 +10,8 @@
 #include "Micro.h"
 #include "Speech.h"
 #include "VoiceCard.h"
+#include "Soundboard.h"
+#include "Path.h"
 #include "Kinds.h"
 #include "Mseg.h"
 #include <cmath>
@@ -144,7 +146,9 @@ struct Engine::Voice {
     float menv = 0;
     int mst = 0;
     MsegRt mmg; // the mod envelope as an MSEG (section 64)
+    PathRt path[numPaths]; // (docs/CUBE.md part two) where each of its patch's paths is (Path.h)
     double lfoPh[4] = {}, lfoT = 0;
+    float lfoPosAdd[4] = {}; // (LFO n SHAPE's routes, from the last block)
     float lfoHold[8] = {}, lfoAdd[4] = {}; // (hold: LFO 1, 2 at 0, 1 and their last at 2, 3; LFO 3, 4 at 4, 5 and 6, 7)
     float rnd = 0, panOff = 0;
     double pitch = 60, pitchTarget = 60; // in semitones (MIDI note numbers); glides in pitch, acid style
@@ -220,6 +224,7 @@ struct LayerRt {
 };
 
 struct Engine::TrackRt : LiveRt {
+    Soundboard board;
     int cur = 0, songCur = -1, queued = -1;
     int snd = 0;     // the sound a note without one plays (live, MIDI): the last a scheduled note or a scene set
     uint32_t stolen = 0; // notes taken from this track by the budget (section 22): the screen flashes the track

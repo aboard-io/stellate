@@ -1,0 +1,11 @@
+{
+  "name": "SPLICER",
+  "icon": "rx:SPLICER",
+  "about": "Listen for pieces of the previous bar returning in a different order.",
+  "slot": 15,
+  "colour": "t2",
+  "pad": "rx:SPLICER",
+  "steps": [
+    {"op": "SPLICER", "parts": 1}
+  ]
+}

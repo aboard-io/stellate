@@ -85,6 +85,9 @@ interface S88DefsApi {
   INSERT_TIP_0: Record<string, string>; INSERT_TIP: Record<string, string>;
   /** a wave's picture: its value at phase p (0..1), by the song's number, at SHAPE (0..1) */
   waveFn(w: number, shape?: number, partials?: number[]): (p: number) => number;
+  /** pictures of sound (docs/HIG.md 9), each a function to plot */
+  filterCurve(type: number, cut?: number, res?: number, shape?: number): (x: number) => number; filterArt(type: number, cut?: number, res?: number, shape?: number): (p: number) => number;
+  envFn(e: { a?: number, d?: number, s?: number, r?: number }): (p: number) => number; soundArt(patch: any, cycles?: number): (p: number) => number; lfoArt(shape: number, L?: Partial<Lfo> | null): (p: number) => number; eqArt(e: any): (p: number) => number; settingArt(key: string, v: number): ((p: number, t: number) => number) | null;
   LFO_DIVS: string[]; SYNCS: string[];
   SMOOTH: string[]; SMOOTH_SHORT: string[]; SMOOTH_TIP: string[];
   TRACK_PARAMS: string[];
@@ -166,6 +169,7 @@ interface LocalStandIns {
 }
 
 interface S88LibApi {
+  /** an SPL script filed in a subfolder: its id (kind/name) to its path (kind/folder/name) */ splPaths: Record<string, string>;
   /** every api call, for the tests */
   calls: unknown[][];
   local: LocalStandIns;
@@ -256,6 +260,7 @@ interface UiState {
     editCell?: { t: number; k: number; p: number; existing?: boolean;
       pendingCopy?:Op; copies?:WeakMap<Op,{source:number; target:number; from:number; to:number}> };
     scroll: number; fscroll: number; fold: number; chord: number; view: number; tool: number; sel: number[]; selKey: string;
+    rhythm?: boolean;
     /** the notes copied */
     clip: { notes: Note[]; span: number; drum: boolean } | null;
     band: DragBox | null; lane: number; ltool: number; lline: DragBox | null; mangle: number;
@@ -268,7 +273,7 @@ interface UiState {
   words: { pick: number; edit?: WordEdit | null };
   arrange: { zoom: number; scroll: number; follow: number; manualAt: number; at: number; view: number };
   table: {
-    set: number; frame: number; tool: number; harm: number[]; view: number; rot: { yaw: number; pitch: number }; aim: boolean;
+    set: number; frame: number; tool: number; harm: number[]; view: number; aim: boolean;
     page: number; fresh: boolean; layer: number; zNow: number;
   };
   sample: { loops: { start: number, end: number, score: number }[]; loopsOf: number; loopAt: number; cat: string | null; sel: string | number | null; q: string; audition: string | null; last: number; chopBy: number };
@@ -287,10 +292,10 @@ interface UiState {
   };
   band: {
     genre: string | null; seed: number; amount: number; said: string; sort: string; desc: number; q: string; reveal: string | null;
-    members: number[]; length: string; lyric: string;
+    members: number[]; length: string; lyric: string; dice?: boolean; hold?: BandScoreHold;
   };
   files: { tab: number; kind: string; cat: string; q: string; feel: string; sel: number; songs: SongEntry[] | null; loading: boolean };
-  design: { test?: MicroProg; foldCode?: boolean; tool: number; prog: number; sel: string; wire: { from: string; out: number } | null; view: number;
+  design: { hear: number; hearNote: number; test?: MicroProg; foldCode?: boolean; tool: number; prog: number; sel: string; wire: { from: string; out: number } | null; view: number;
     /** the SPL view's: the text as typed (null: the design's own), what APPLY last said and its line */
     text: string | null; terr: string; tline: number;
     /** GENRE DESIGN's: the genre being designed, changed since saved, the search, the genre it was opened from */
@@ -300,6 +305,14 @@ interface UiState {
   /** SPL (53): the script, its last run's output, the line that failed and why, the commands it ran */
   spl: { src: string; out: string[]; err: string; line: number; ran: number; name: string; find: string; seek: number };
   console: { open: number; log: { k: 'in' | 'out' | 'err' | 'say', s: string }[]; hist: string[]; at: { kind: 'section' | 'scene' | 'track' | 'pattern', i: number }[]; more: string[]; draft: string; hi: number; focus: number; scroll: number; n: number; cur: { at: number, unit: string, sel: number[] | null, style: string } | null; links: { label: string, line: string }[] | null; clip: { steps: number, notes: { s: number, n: number, l: number }[] } | null; prefill: string; tab: { stem: string | null, i: number, at: string } | null };
+  more: Record<string, number>;
+  /** each cube's view and turn (K.cube), by its id; kept between visits */
+  cubeView: Record<string, { v?: string, yaw?: number, pitch?: number }>;
+  /** the selected place of each cube's path, by the cube's id */
+  cubeSel: Record<string, number>;
+  /** a cube operator shown the whole width of SOUND (cube.wide): which, on which track */
+  cubeWide?: number; cubeWideT?: number; cubeGallery?: number;
+  room: { id: string; title: string; genre: string; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; undos: number; keys: number; tries: number; done: boolean[]; stats: { touches: number; secs: number }[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; hDo: number; found: number; counts: number };
   course: { demoAt?:number; staffTouch?: boolean; lanes?: boolean; open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number; hearing: string };
   ui: UiToolkitState;
   /** KEY ZONES (59): the zone end the next key sets (LEARN; seen: the engine's last key when it was armed), Web MIDI on */
@@ -314,7 +327,7 @@ interface UiState {
   tapeSel: [number, number] | null;
   /** the pop-over open, by id */
   pop: string | null;
-  chords: { p: number; sel: number; circle?: boolean; fifth?: number };
+  chords: { p: number; sel: number; circle?: boolean; lattice?: boolean; fifth?: number };
   /** DRIVER: the table in focus, each table's row and scroll, LO-RES's table, the note AUDITION holds */
   drv: { tab: number; row: number[]; scroll: number[]; lo: number; held: { t: number; n: number } | null };
   chip: { mac: number; wave: number; lo: number }; // CHIP (section 63)
@@ -552,7 +565,31 @@ interface S88ChordsApi {
   /** what usually comes next */
   suggest(ch: ChordLike | null | undefined, s: KeyScale, genre?: unknown): SuggestedChord[];
   LIBRARY: ChordLibEntry[];
+  // ---- the harmony cube (docs/CUBE.md part two, step 3): the lattice [3, 4, 2], places from home, the moves, the frame
+  LATTICE: number[];
+  OFF_LATTICE: string[];
+  MOVES: string[];
+  latticeOf(rel: number): [number, number];
+  latticePc(x: number, y: number): number;
+  latticeQuality(z: number, add?: string): string;
+  /** a chord's place, written from home, with what else it carries */
+  place(ch: ChordLike, s: KeyScale): HarmonyPlace;
+  /** the chord at a place */
+  chordAt(e: HarmonyPlace, s: KeyScale): Chord;
+  pathOf(chords: ChordLike[], s: KeyScale): HarmonyPlace[];
+  chordsOf(path: HarmonyPlace[], s: KeyScale): Chord[];
+  move(e: HarmonyPlace, mv: string): HarmonyPlace;
+  walk(ch: ChordLike, s: KeyScale, mv: string): Chord;
+  placePoint(at: number[]): number[];
+  pointPlace(pt: number[]): number[];
+  frameShift(from: number, to: number): number;
+  modulateNote(n: number, a: KeyScale, b: KeyScale): number;
+  modulateChord<T extends ChordLike>(ch: T, a: KeyScale, b: KeyScale): T;
+  frameMove(s: KeyScale, mv: string): { key: number; scale: string };
 }
+/** a place of the harmony cube: [major thirds 0..2, minor thirds 0..3, quality 0 major 1 minor] from home, a colour
+ * (add: '7', 'MAJ7', '6', '9', 'ADD9', '11', '13'), an off-lattice quality kept (q), and what the chord carries */
+interface HarmonyPlace { at: number[]; beats: number; add?: string; q?: string; root?: string; inv?: number; bass?: string; tr?: number }
 declare var S88Chords: S88ChordsApi;
 
 // ======================================================================= phrase.js: window.S88Phrase, a phrase as a line
@@ -642,14 +679,37 @@ interface S88DrumsApi {
   course: CourseReader;
 }
 declare var S88Drums: S88DrumsApi;
+// ======================================================================= rhythm.js: window.S88Rhythm, the rhythm cube
+/** a rhythm cube over n steps: corner A at SYNCOPATION 0, B at 127 (METRIC, SYNC, 'EUCLID k [turn]', or a bar's steps) */
+interface RhythmCube { n: number; a?: string | number[] | null; b?: string | number[] | null }
+interface S88RhythmApi {
+  metric(n: number): number[];
+  syncopated(n: number): number[];
+  euclid(n: number, k: number, rot?: number): number[];
+  fromHits(hits: number[], n: number): number[];
+  corner(spec: string | number[] | null | undefined, n: number): number[] | null;
+  mix(a: number[], b: number[], f: number): number[];
+  turn(rank: number[], t: number): number[];
+  density(x: number, n: number): number;
+  turnOf(z: number, n: number): number;
+  rankAt(cube: RhythmCube, at: number[]): number[];
+  /** the steps a place plays */
+  read(cube: RhythmCube, at: number[]): number[];
+  /** the place nearest a bar, and how many of its steps it misses */
+  nearest(hits: number[], cube: RhythmCube): { at: number[]; miss: number };
+  FEELS: string[];
+  feel(a: string, b: string, f: number, n: number): { off: number[]; db: number[] };
+  feelNote(feel: { off: number[]; db: number[] }, step: number, accent?: boolean | number): { o: number; v: number };
+}
+declare var S88Rhythm: S88RhythmApi;
 
 // ======================================================================= micro.js: window.S88Micro, the DSP-88's microcode (section 49)
 /** a node of DESIGN's graph */
 interface MicroNode { slider?: [string,number,number]; id: string; type: string; x?: number; y?: number; p?: Record<string, number>; /** a FORMULA's (EXPR) formula */ f?: string; /** (49.6) a CONV's impulse: a sample's name */ ir?: string; /** a BLOCK's: the design inside it */ block?: { name: string; graph: MicroGraph } }
 /** (THE RACKS) a module's node: the module's name, and its sockets and settings shown on the faceplate, each by its name there */
 interface RackJackT { name: string; dir: 'in' | 'out'; node: string; port: number; kind: string; wired: boolean }
-interface RackModuleT { name: string; nodes: string[]; jacks: RackJackT[]; knobs: { name: string; node: string; param: string; value: number; min: number; max: number; def: number }[] }
-interface MicroNode { mod?: string; jin?: Record<string, string>; jout?: Record<string, string>; knobs?: Record<string, string> }
+interface RackModuleT { name: string; face?: string; nodes: string[]; jacks: RackJackT[]; knobs: { name: string; node: string; param: string; value: number; min: number; max: number; def: number }[] }
+interface MicroNode { mod?: string; face?: string; jin?: Record<string, string>; jout?: Record<string, string>; knobs?: Record<string, string> }
 /** a cable: from a node's output to another's input (a port's name or its place) */
 interface MicroWire { from: string; out: string | number; to: string; in: string | number }
 interface MicroGraph { controls?: Record<number, FaceControl>; name?: string; knobs?: string[]; defaults?: number[]; /** (a picture design) its palette, 0..8 */ pal?: number; black?: boolean; nodes: MicroNode[]; wires: MicroWire[] }
@@ -728,7 +788,8 @@ declare var S88MicroFrame: S88MicroFrameApi;
 interface S88PixApi {
   inspectPictures(parsed:ReturnType<S88SplApi['parse']>,hints?:Map<number,string>):{line:number;error:string}|null;
   starts(p:MicroProg):Record<number,number>;
-  wipeVariants(src:string):string[];
+  backdropScript(d:{name:string;about?:string;gen:string;speed:number;knobs:number[];seed?:number}):string;
+  wipeScripts(w:{title:string;about:string;family?:string;name:string;tiles?:string[];variants?:Record<string,number[]>;nodes:any[][]}):string[];
   schedule(p:Partial<MicroProg>,detail?:boolean):{cost:number;steps:{scope:string;sources:number[]}[]};
   patch(args:Record<string,any>):MicroGraph;
   registerError(args:Record<string,any>):string;
@@ -773,6 +834,10 @@ interface SplScope { bindings:Map<string,{fn:string;literals:unknown[]}>; parame
 type StudyGoal = {kind:'pitch';count:number} | {kind:'time'} | {kind:'pad';pad:number};
 interface StudyAction { source:string;cmd:string;args:CommandArgs }
 interface S88SplApi {
+  literalText(v:any,ind?:number):string;
+  tutorialScript(d:{title:string;steps:{watch:string;say:string}[]}&Record<string,any>):string;
+  lossScript(d:{title:string;about:string;panel:any[]}):string;
+  transitionScript(d:{name:string;about?:string;steps:{op:string;parts:number}[]}):string;
   controlNumber(c:FaceControl,t:number):number;
   knobUnits(unit:string):string[];
   knobValue(c:FaceControl,text:string):{value:number;error?:undefined}|{error:string;value?:undefined};

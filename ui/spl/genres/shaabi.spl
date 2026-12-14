@@ -1,9 +1,10 @@
-# SHAABI, of the GAMELAN family: 112 BPM, straight, 4/4, in C AEO.
+# SHAABI, ARAB POP · 112 BPM, straight, 4/4, in C AEO.
 # Run from an empty machine: node tools/genres.js shaabi
 use "genres"
 use "grooves"
 
 genre("SHAABI", "GAMELAN")
+tradition("ARAB POP")
 tempo(112, 0)
 meter("4/4")
 key("C", "AEO", "AEO")

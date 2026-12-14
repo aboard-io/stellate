@@ -1,9 +1,10 @@
-# HAMBONE, of the BLUES family: 128 BPM, swung 30, 4/4, in G AEO.
+# HAMBONE, BLUES · 128 BPM, swung 30, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js hambone
 use "genres"
 use "grooves"
 
 genre("HAMBONE", "BLUES")
+tradition("BLUES")
 tempo(128, 30)
 meter("4/4")
 key("G", "AEO", "BLUES")

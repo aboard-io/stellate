@@ -1,0 +1,9 @@
+{
+  "name": "WAVES",
+  "icon": "vidWaves",
+  "about": "Mirror a second clip and watch the ribbons change direction.",
+  "preset": 2,
+  "gen": "SWOOP",
+  "speed": 90,
+  "knobs": [3, 60, 4, 8, 6]
+}

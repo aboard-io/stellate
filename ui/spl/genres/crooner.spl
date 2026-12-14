@@ -1,9 +1,10 @@
-# CROONER, of the RAGTIME family: 88 BPM, swung 38, 4/4, in C ION.
+# CROONER, POPULAR SONG · 88 BPM, swung 38, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js crooner
 use "genres"
 use "grooves"
 
 genre("CROONER", "RAGTIME")
+tradition("POPULAR SONG")
 tempo(88, 38)
 meter("4/4")
 key("C", "ION", "ION")

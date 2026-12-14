@@ -1,9 +1,10 @@
-# MELODIC, of the HOUSE family: 130 BPM, straight, 4/4, in A DOR.
+# MELODIC, HOUSE · 130 BPM, straight, 4/4, in A DOR.
 # Run from an empty machine: node tools/genres.js melodic
 use "genres"
 use "grooves"
 
 genre("MELODIC", "HOUSE")
+tradition("HOUSE")
 tempo(130, 0)
 meter("4/4")
 key("A", "DOR", "DOR")
@@ -17,9 +18,9 @@ drums({K: "x.....x.x.....x.", S: "....x......xx...", H: eighths(), O: offbeats()
 themes(themes_house())
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 32, 1)
-bass("ANALOG:ACID", "ACID", 0, 9, 0)
-chair3("ANALOG:SOFT PAD", "SYNTH", "SYNTH", "STAB", -5, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -9, 0)
+bass("PATCH:SYNTH BASS", "SYNTH BASS", 0, 9, 0)
+chair3("PATCH:SYNTH PLUCK", "SYNTH PLUCK", "KEYS", "STAB", -5, 0)
+lead("PATCH:SAW LEAD", "SAW LEAD", "KEYS", "VARY", "NONE", -9, 0)
 colour(0, "SOFT", 45, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 55, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "PHASR", 50, 80, 20, 0, 30, "TREM", 25, "8", -10)

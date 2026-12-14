@@ -272,7 +272,7 @@ A control describes a knob already in the graph. Number knobs from zero. Keep la
 | Program | Native values | Try it |
 | --- | --- | --- |
 | Voice | 0–127 for position, 0–100 for knobs 1–3 | [WEST](../ui/spl/racks/west.spl) |
-| Insert | 0–100 | [Tremolo](../ui/spl/effects/tremolo.spl) uses the equivalent declaration inside an effect block |
+| Insert | 0–100 | [Tremolo](../ui/spl/effects/modulation/tremolo.spl.spl) uses the equivalent declaration inside an effect block |
 | Video | 0–255 for settings 0–7 | [Rings](../ui/spl/pictures/rings.spl) uses video channel 1 |
 
 The default display is linear from 0 to 100. Set `scale="exp"` for a positive exponential range or `scale="steps"` for a display with integer endpoints. These scales only change the readout. Use `scale="switch"` without a range or unit to toggle between the native endpoints. On video, a source and an effect can share a setting. The source supplies the label and the tip identifies the second use.
@@ -282,7 +282,7 @@ The default display is linear from 0 to 100. Set `scale="exp"` for a positive ex
 
 Controls appear in declaration order. Give related controls the same `group` of up to 16 characters. Each group begins where its first control appears. The knob number keeps its original automation and signal connection. Design shows headings when space permits. The compact controls on the playing pages carry the group name in their tips.
 
-In an effect block, put a group line before its controls. Keep the knob declarations in their original order. Try swapping the two control lines in [Echo](../ui/spl/effects/echo.spl).
+In an effect block, put a group line before its controls. Keep the knob declarations in their original order. Try swapping the two control lines in [Echo](../ui/spl/effects/delay/echo.spl.spl).
 
 ```spl
 group "Rhythm"

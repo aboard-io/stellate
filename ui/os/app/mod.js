@@ -21,6 +21,15 @@ const dstId = (/** @type {Partial<Route>} */ m) => M.destId ? M.destId(m.dst) : 
 const assigned = (/** @type {Route | null | undefined} */ m) => !!m && (dstId(m) !== 'OFF' || m.src > 0 || m.amt !== 0); // a route in use (an empty one is a free slot)
 const SRC_SHORT = ['OFF', 'MENV', 'LFO1', 'LFO2', 'GLFO', 'VEL', 'KEY', 'WHEEL', 'RAND', 'AENV', 'LANE', 'SING', 'LFO3', 'LFO4', 'RVEL', 'PRES'];
 const lfoOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (patchOf(c).lfo || [])[a.k] || /** @type {Partial<Lfo>} */ ({});
+// a CUBE LFO (shape 13, docs/CUBE.md): the sets it can read, the one it reads, and that one's size along X, Y and Z
+const CUBE = 13, isCube = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => hasLfo(c, a) && (lfoOf(c, a).shape | 0) === CUBE;
+const sets = () => D.tableSets(M.song);
+const setAt = (/** @type {unknown} */ name) => Math.max(0, sets().findIndex(s => s.name === (name || 'LFO SHAPES')));
+const dimsOfSet = (/** @type {TableSetView | undefined} */ s) => s ? (A.tableDims ? A.tableDims(s) : [s.frames.length, 1, 1]) : [1, 1, 1];
+const hasY = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => dimsOfSet(sets()[setAt(lfoOf(c, a).table)])[1] > 1;
+const frameArt = (/** @type {ArrayLike<number> | undefined} */ f) => (/** @type {number} */ p) => f && f.length ? Math.max(-1, Math.min(1, +f[Math.min(f.length - 1, Math.floor(p * f.length))] || 0)) : 0;
+// where a CUBE LFO stands, as a picture that runs (docs/HIG.md 9)
+const cubeArt = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const L = lfoOf(c, a); return (/** @type {number} */ p, /** @type {number} */ t) => M.cubeAt(L.table || 'LFO SHAPES', L.pos || 0, L.posY || 0, p + t * 0.5); };
 const divOf = (/** @type {Partial<Lfo>} */ L) => L.div != null ? L.div : M.lfoDivOfSync ? M.lfoDivOfSync((L.sync || 0) | 0) : 0;
 // DRAWN's steps: as drawn, or (none drawn yet) the old drawn curve at 16 steps
 const stepsOf = (/** @type {Partial<Lfo>} */ L) => Array.isArray(L.steps) && L.steps.length ? L.steps.slice() : Array.from({ length: 16 }, (_, i) => Math.round(M.lfoShapeAt(11, (i + 0.5) / 16, { steps: [] }) * 100));
@@ -38,14 +47,39 @@ const GSHORT = { 'OP A': 'OP A', 'OP B': 'OP B', 'OP C': 'OP C', 'OP D': 'OP D',
 // where a new route goes: the first free slot, else a new one (twelve at most)
 const freeSlot = (/** @type {CommandCtx} */ c) => { const mod = patchOf(c).mod || []; const k = mod.findIndex(m => !assigned(m)); return k >= 0 ? k : mod.length < NR() ? mod.length : -1; };
 
+// mod.wire's source: a number, or its name (LFO 1, PATH 2 Y ...); -1 none
+const wireSrc = (/** @type {unknown} */ v) => typeof v === 'number' ? (Number.isInteger(v) && v > 0 && v < M.MOD_SRCS.length ? v : -1) : M.MOD_SRCS.indexOf(String(v).toUpperCase());
+const wireIssue = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+  if (!c.tr || c.tr.mode === 4) return 'Only a track with a sound has routes';
+  if (wireSrc(a.src) <= 0) return 'No source ' + a.src + ': ' + M.MOD_SRCS.slice(1, 5).join(', ') + ' ...';
+  if (!(M.destOf && M.destOf(a.dst))) return 'No destination ' + a.dst;
+  if (typeof a.amt !== 'number' || !Number.isFinite(a.amt)) return 'The amount is a number, -100 to 100';
+  const src = wireSrc(a.src), have = (patchOf(c).mod || []).some(m => !!m && m.src === src && dstId(m) === a.dst);
+  return have || freeSlot(c) >= 0 ? '' : 'Every route is taken';
+};
 // ======================================================================= the commands (the page's)
 C.need('mod.lfo', hasLfo, 'an LFO of the sound (k)');
+// HIG 11: a step drawn on an LFO of another shape makes it DRAWN (shape 11), in the same undo step
+const asDrawn = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (lfoOf(c, a).shape | 0) === 11 ? [] : [O.set(PP(c).concat('lfo', a.k, 'shape'), 11)];
 C.need('mod.route', hasRoute, 'a route of the sound (k)');
 C.defs('mod', [
   { id: 'mod.init', args: {}, label: 'INIT MODULATION', short: 'INIT', icon: 'init', tip: 'Reset the LFOs, mod envelope and routes', gen: () => ({}),
     run: c => { const f = D.initPatch(), P = PP(c); return [O.set(P.concat('lfo'), M.patch({}).lfo), O.set(P.concat('mod'), f.mod), O.set(P.concat('menv'), f.menv)]; } },
   { id: 'lfo.shape', args: { k: 'int' }, label: 'LFO SHAPE', short: 'SHAPE', noIcon: 'a choice', requires: ['mod.lfo'], tip: (c, a) => (M.LFO_SHAPE_TIPS || [])[lfoOf(c, a).shape | 0] || 'LFO shape',
-    value: lfoV('shape', { choices: () => M.LFO_SHAPES.map((n, i) => ({ label: n, tip: (M.LFO_SHAPE_TIPS || [])[i] || n })) }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, M.LFO_SHAPES.length) }) },
+    value: lfoV('shape', { choices: (c, a) => M.LFO_SHAPES.map((n, i) => ({ label: n, tip: (M.LFO_SHAPE_TIPS || [])[i] || n, art: D.lfoArt(i, lfoOf(c, a)) })) }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, M.LFO_SHAPES.length) }) },
+  // CUBE (docs/CUBE.md): the set the LFO reads its shape from (kept by name), and where it stands along the set's X and Y
+  { id: 'lfo.table', args: { k: 'int' }, label: "THE LFO'S SET", short: 'SET', noIcon: 'a choice', when: isCube, needs: (c) => ['lfo.shape', { k: 0, value: CUBE }],
+    tip: 'The set of waves a CUBE LFO reads its shape from. SHAPE moves between its frames',
+    value: lfoV('table', { choices: () => sets().map(s => ({ label: s.name, art: frameArt(s.frames[0]) })), show: setAt, unshow: (/** @type {number} */ i) => (sets()[i | 0] || { name: 'LFO SHAPES' }).name,
+      map: (/** @type {unknown} */ v) => typeof v === 'number' ? (sets()[v | 0] || { name: 'LFO SHAPES' }).name : String(v) }),
+    gen: (c, r) => ({ k: 0, value: rnd(r, sets().length) }) },
+  { id: 'lfo.pos', args: { k: 'int' }, label: 'LFO SHAPE POSITION', short: 'SHAPE', noIcon: 'a slider', when: isCube, needs: (c) => ['lfo.shape', { k: 0, value: CUBE }], art: cubeArt,
+    tip: (c, a) => 'SHAPE moves between the frames of the set. A route to LFO ' + ((a.k | 0) + 1) + ' SHAPE moves it as the LFO runs',
+    value: lfoV('pos', { min: 0, max: 127, def: 0 }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
+  { id: 'lfo.posY', args: { k: 'int' }, label: 'LFO SHAPE Y', short: 'Y', noIcon: 'a slider', when: (c, a) => isCube(c, a) && hasY(c, a), art: cubeArt,
+    needs: (c) => ['lfo.table', { k: 0, value: Math.max(0, sets().findIndex(s => dimsOfSet(s)[1] > 1)) }],
+    tip: "Where the LFO stands along its set's second side, for a set that has one",
+    value: lfoV('posY', { min: 0, max: 127, def: 0 }), gen: (c, r) => ({ k: 0, value: rnd(r, 128) }) },
   // (section 31: divisions short to long, then 1, 2, 3, 4, 8, 16 and 32 bars; the command's id is as it was)
   { id: 'lfo.sync', args: { k: 'int' }, label: 'LFO SYNC', short: 'SYNC', noIcon: 'a choice', requires: ['mod.lfo'], tip: 'FREE, or a note length or a number of bars at the tempo', value: lfoV('div', { choices: () => D.LFO_DIVS }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, D.LFO_DIVS.length) }) },
   { id: 'lfo.depth', args: { k: 'int' }, label: 'LFO DEPTH', short: 'DEPTH', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'How much of the LFO the routes get. A route to LFO AMOUNT moves it',
@@ -53,14 +87,14 @@ C.defs('mod', [
   { id: 'lfo.glide', args: { k: 'int' }, label: 'LFO GLIDE', short: 'GLIDE', noIcon: 'a slider', when: (c, a) => hasLfo(c, a) && [11, 12].includes(lfoOf(c, a).shape | 0),
     tip: 'How much of each step glides from the last, for DRAWN and GLIDE S&H', needs: (c) => ['lfo.shape', { k: 0, value: 12 }],
     value: lfoV('glide', { fmt: C.fmt.pct }), gen: (c, r) => ({ k: 0, value: rnd(r, 101) }) },
-  { id: 'lfo.step', args: { i: 'int', k: 'int', value: 'int' }, label: 'A DRAWN STEP', noIcon: 'drawn', when: (c, a) => hasLfo(c, a) && (lfoOf(c, a).shape | 0) === 11 && a.i >= 0 && a.i < 32,
-    tip: 'Draw the steps with the mouse or a finger', needs: (c) => ['lfo.shape', { k: 0, value: 11 }],
+  { id: 'lfo.step', args: { i: 'int', k: 'int', value: 'int' }, label: 'A DRAWN STEP', noIcon: 'drawn', when: (c, a) => hasLfo(c, a) && a.i >= 0 && a.i < 32,
+    tip: 'Draw the steps with the mouse or a finger',
     gen: (c, r) => ({ k: 0, i: rnd(r, 16), value: rnd(r, 201) - 100 }),
-    run: (c, a) => { const st = stepsOf(lfoOf(c, a)); if (a.i >= st.length) return []; const v = Math.max(-100, Math.min(100, Math.round(a.value))); if (Array.isArray(lfoOf(c, a).steps) && lfoOf(c, a).steps.length && st[a.i] === v) return []; st[a.i] = v; return [O.set(PP(c).concat('lfo', a.k, 'steps'), st)]; } },
-  { id: 'lfo.steps', args: { k: 'int', n: 'int' }, label: (c, a) => (a.n === 32 ? '32' : '16') + ' STEPS', noIcon: 'its label', when: (c, a) => hasLfo(c, a) && (lfoOf(c, a).shape | 0) === 11 && (a.n === 16 || a.n === 32),
-    on: (c, a) => stepsOf(lfoOf(c, a)).length === a.n, tip: (c, a) => 'Draw ' + (a.n === 32 ? 'thirty-two' : 'sixteen') + ' steps', needs: (c) => ['lfo.shape', { k: 0, value: 11 }],
+    run: (c, a) => { const st = stepsOf(lfoOf(c, a)); if (a.i >= st.length) return []; const v = Math.max(-100, Math.min(100, Math.round(a.value))), drawn = asDrawn(c, a); if (!drawn.length && Array.isArray(lfoOf(c, a).steps) && lfoOf(c, a).steps.length && st[a.i] === v) return []; st[a.i] = v; return drawn.concat([O.set(PP(c).concat('lfo', a.k, 'steps'), st)]); } },
+  { id: 'lfo.steps', args: { k: 'int', n: 'int' }, label: (c, a) => (a.n === 32 ? '32' : '16') + ' STEPS', noIcon: 'its label', when: (c, a) => hasLfo(c, a) && (a.n === 16 || a.n === 32),
+    on: (c, a) => stepsOf(lfoOf(c, a)).length === a.n, tip: (c, a) => 'Draw ' + (a.n === 32 ? 'thirty-two' : 'sixteen') + ' steps',
     gen: (c, r) => ({ k: 0, n: r() < 0.5 ? 16 : 32 }),
-    run: (c, a) => { const st = stepsOf(lfoOf(c, a)); if (st.length === a.n && (lfoOf(c, a).steps || []).length) return []; const out = Array.from({ length: a.n }, (_, i) => st[Math.floor(i * st.length / a.n)]); return [O.set(PP(c).concat('lfo', a.k, 'steps'), out)]; } },
+    run: (c, a) => { const st = stepsOf(lfoOf(c, a)), drawn = asDrawn(c, a); if (!drawn.length && st.length === a.n && (lfoOf(c, a).steps || []).length) return []; const out = Array.from({ length: a.n }, (_, i) => st[Math.floor(i * st.length / a.n)]); return drawn.concat([O.set(PP(c).concat('lfo', a.k, 'steps'), out)]); } },
   { id: 'lfo.rate', args: { k: 'int' }, label: 'LFO RATE', short: 'RATE', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'Free rate, 0.02 Hz to 80 Hz', value: lfoV('rate'), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 128) }) },
   { id: 'lfo.delay', args: { k: 'int' }, label: 'LFO DELAY', short: 'DELAY', noIcon: 'a slider', requires: ['mod.lfo'], tip: 'Fade in after the note starts', value: lfoV('delay', { max: 5000, step: 10, fmt: C.fmt.ms }), gen: (c, r) => ({ k: rnd(r, NL()), value: rnd(r, 5000) }) },
   { id: 'lfo.retrig', args: { k: 'int' }, label: 'KEY SYNC', short: 'KEY', noIcon: 'its label', requires: ['mod.lfo'], on: (c, a) => !!O.get(c.s, PP(c).concat('lfo', a.k, 'retrig')), tip: 'Restart with each note', gen: (c, r) => ({ k: rnd(r, NL()) }), run: (c, a) => { const p = PP(c).concat('lfo', a.k, 'retrig'); return [O.set(p, O.get(c.s, p) ? 0 : 1)]; } },
@@ -76,6 +110,7 @@ C.defs('mod', [
   { id: 'mod.amt', args: { k: 'int' }, label: 'ROUTE AMOUNT', short: 'AMOUNT', noIcon: 'a slider', requires: ['mod.route'],
     tip: (c, a) => { const u = unitOf((patchOf(c).mod || [])[a.k]).unit; return 'Route amount, ' + ({ ct: 'in cents', st: 'in semitones', dB: 'in dB at the top of its source' }[u] || 'positive or negative'); },
     value: routeV('amt', { fmt: (/** @type {number} */ v) => C.fmt.signed(Math.round(v)) }), gen: (c, r) => ({ k: rnd(r, 6), value: rnd(r, 201) - 100 }) },
+  { id: 'menu.modAdd', args: { open: 'fn?' }, label: 'ADD ROUTE', icon: 'plus', tip: 'Add a route: choose what it moves', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
   { id: 'mod.add', args: { g: 'int' }, label: 'ADD A ROUTE', icon: 'plus', when: (c, a) => !!GROUPS()[a.g] && freeSlot(c) >= 0,
     tip: (c, a) => 'Add a route to ' + (GROUPS()[a.g] ? GROUPS()[a.g].name : ''), gen: (c, r) => ({ g: rnd(r, GROUPS().length) }),
     run: (c, a) => {
@@ -83,6 +118,14 @@ C.defs('mod', [
       const r = { src: 2, dst: groupDests(a.g)[0] || 'OFF', amt: 0 };
       return k < mod.length ? [O.set(P.concat(k), r)] : [O.insert(P, k, r)];
     } },
+  // a route from a script (the SPL library cube's drive): a source to a destination by an amount; the route already
+  // joining the two takes the amount, else the first free one. One op, one undo step
+  { id: 'mod.wire', args: { src: 'int|str', dst: 'str', amt: 'num' }, label: 'WIRE A ROUTE', noIcon: 'a script', when: (c, a) => !wireIssue(c, a), whyNot: (c, a) => wireIssue(c, a),
+    tip: 'A route from a script: a source, a destination and an amount, in a free slot',
+    gen: (c, r) => ({ src: 'LFO ' + (1 + rnd(r, 2)), dst: M.DESTS[1 + rnd(r, M.DESTS.length - 1)].id, amt: rnd(r, 201) - 100 }),
+    run: (c, a) => { const src = wireSrc(a.src), mod = patchOf(c).mod || [], have = mod.findIndex(m => !!m && m.src === src && dstId(m) === a.dst), k = have >= 0 ? have : freeSlot(c), P = PP(c).concat('mod');
+      const r = Object.assign({ via: 0 }, mod[k] || {}, { src, dst: a.dst, amt: Math.max(-100, Math.min(100, +a.amt)) });
+      return k < mod.length ? [O.set(P.concat(k), r)] : [O.insert(P, k, r)]; } },
   { id: 'mod.remove', args: { k: 'int' }, label: 'REMOVE THE ROUTE', icon: 'trash', when: (c, a) => assigned((patchOf(c).mod || [])[a.k]), tip: (c, a) => 'Remove route ' + (a.k + 1),
     gen: (c, r) => { const mod = patchOf(c).mod || []; const ks = mod.map((m, k) => assigned(m) ? k : -1).filter(k => k >= 0); return { k: ks.length ? ks[rnd(r, ks.length)] : 0 }; },
     run: (c, a) => [O.set(PP(c).concat('mod', a.k), { src: 0, dst: 'OFF', amt: 0 })] },
@@ -132,6 +175,7 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (cmd === 'fx.param' && a.j >= 0 && a.j < 4) id = 'FX ' + 'ABC'[a.k | 0] + ' P' + ((a.j | 0) + 1); // (song-wide, as FEED)
   else if (cmd === 'insert.param' && a.k >= 0 && a.k < 16) id = 'INSERT ' + ((a.slot | 0) + 1) + ' P' + (a.k + 1);
   else if (cmd === 'insert.mix') id = 'INSERT ' + ((a.slot | 0) + 1) + ' MIX';
+  else if (cmd === 'lfo.pos') id = 'LFO ' + ((a.k | 0) + 1) + ' SHAPE'; // (a CUBE LFO's place in its set)
   else if (cmd === 'lfo.rate' || cmd === 'lfo.delay' || cmd === 'lfo.glide' || cmd === 'lfo.depth') id = 'LFO ' + ((a.k | 0) + 1) + ({ 'lfo.rate': ' RATE', 'lfo.delay': ' DELAY', 'lfo.glide': ' GLIDE', 'lfo.depth': ' AMOUNT' }[cmd]);
   else if (VOICEKEY[cmd]) { const k = (A.patch().ops || []).findIndex(o => o && o.type === 'VOICE'); if (k >= 0) id = 'OP ' + OPN[k] + ' ' + VOICEKEY[cmd]; }
   else if (SPEECHKEY[cmd]) id = SPEECHKEY[cmd];
@@ -161,16 +205,16 @@ const anyDest = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => 
 C.need('mod.dest', okDest, 'a destination that exists, on a track that does (dst, t)');
 C.defs('global', [
   { id: 'menu.dest', args: { open: 'fn?' }, label: 'MODULATE OR AUTOMATE', icon: 'caret', tip: 'Right-click a control to modulate or automate it', gen: () => ({}), run: (c, a) => { if (a.open) a.open(); } },
-  { id: 'mod.modulate', args: { dst: 'str', t: 'int' }, label: (c, a) => 'MODULATE ' + A.destLabel(a.dst, a.t) + '…', icon: 'pMod', when: (c, a) => okDest(c, a) && (patchOfT(a.t != null ? a.t : c.t) || /** @type {Partial<Patch>} */ ({})).mod != null,
+  { id: 'mod.modulate', args: { dst: 'str', t: 'int', src: 'int?', stay: 'bool?' }, label: (c, a) => 'MODULATE ' + A.destLabel(a.dst, a.t) + '…', icon: 'pMod', when: (c, a) => okDest(c, a) && (patchOfT(a.t != null ? a.t : c.t) || /** @type {Partial<Patch>} */ ({})).mod != null,
     tip: (c, a) => 'Add an LFO route to ' + A.destLabel(a.dst, a.t) + ' and open MOD', gen: anyDest,
     run: (c, a) => {
       const t = a.t != null ? a.t : c.t; if (t !== U.track) A.selectTrack(t);
-      const p = /** @type {Patch} */ (patchOfT(t)), mod = p.mod || [], used = new Set(mod.filter(assigned).map(m => m.src)), src = LFO_SRCS.find(x => !used.has(x)) || 2;
+      const p = /** @type {Patch} */ (patchOfT(t)), mod = p.mod || [], used = new Set(mod.filter(assigned).map(m => m.src)), src = a.src != null && M.MOD_SRCS[a.src] ? a.src : LFO_SRCS.find(x => !used.has(x)) || 2; // (a source dragged onto a control: that one)
       const k = mod.findIndex(m => !assigned(m)), at = k >= 0 ? k : mod.length; if (at >= NR()) { Host.say('All ' + NR() + ' routes are in use'); return []; }
       const u = unitOf({ dst: a.dst }), amt = u.unit === 'ct' ? u.unshow(10) : 25; // (a pitch: 10 cents, a modest vibrato)
       const r = { src, dst: a.dst, amt }, P = PPt(t).concat('mod');
       Host.say(M.MOD_SRCS[src] + ' now moves ' + A.destLabel(a.dst, t) + ', route ' + (at + 1));
-      Host.go('mod'); U.modFocus = at;
+      if (!a.stay) Host.go('mod'); U.modFocus = at; // (dragged: stay where the control is)
       return at < mod.length ? [O.set(P.concat(at), r)] : [O.insert(P, at, r)];
     } },
   { id: 'lane.automate', args: { dst: 'str', t: 'int' }, label: (c, a) => 'AUTOMATE ' + A.destLabel(a.dst, a.t), icon: 'pPattern', requires: ['mod.dest'],

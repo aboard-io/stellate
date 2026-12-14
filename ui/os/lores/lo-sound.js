@@ -262,7 +262,6 @@ function fmBankView(r, p) {
   ]);
   for (let i = 0; i < 32; i += 2) rows.push({ row: [i, i + 1].map(j => B('fm.slot', { i: j }, String(j + 1).padStart(2, '0') + ' ' + F.name(bk.kind, bk.voices[j]), null, { on: sel === j, col: 'select' })) });
   rows.push({ head: 'PERFORMANCES · ' + bk.perfs.length });
-  if (!bk.perfs.length) rows.push({ text: 'NONE IN THIS BANK', col: 'g5' });
   bk.perfs.forEach(pf => {
     const names = Array.from({ length: F.PERF.INST }, (_, i) => F.inst(pf.data, i)).filter(q => q.NOTES > 0).map(q => !q['VOICE HI'] && q.VOICE < 32 ? F.name(bk.kind, bk.voices[q.VOICE]) : 'VOICE ' + (q['VOICE HI'] * 128 + q.VOICE + 1));
     rows.push({ text: (pf.name || 'PERFORMANCE') + ': ' + (names.join(', ') || 'NO INSTRUMENTS'), col: 'ink' });
@@ -292,12 +291,14 @@ function voice(r, p) {
   const b = LO.header(r, p), drum = V.drum();
   LO.form('lo.vc', b, [
     { head: 'GLIDE AND ACCENT' }, pRow('glide'), pRow('glideMode', 'GLIDE WHEN'), pRow('accent'),
-    { head: 'THE FILTER' }, pRow('filter'), pRow('cut', 'CUTOFF'), pRow('res', 'RESONANCE'), ...(D.filterShape(V.patch().filter) ? [pRow('fshape', D.filterShape(V.patch().filter))] : []), pRow('fenv', 'ENVELOPE'), pRow('drive'), pRow('keytrack', 'KEY TRACKING'),
+    { head: 'THE FILTER' }, { h: 30, row: [/** @type {any} */ ({ art: D.filterArt(V.patch().filter, V.patch().cut, V.patch().res, V.patch().fshape) })] }, pRow('filter'), pRow('cut', 'CUTOFF'), pRow('res', 'RESONANCE'), ...(D.filterShape(V.patch().filter) ? [pRow('fshape', D.filterShape(V.patch().filter))] : []), pRow('fenv', 'ENVELOPE'), pRow('drive'), pRow('keytrack', 'KEY TRACKING'),
     { head: 'THE VOICE' }, pRow('level'), pRow('width'), pRow('panMode', 'SPREAD'), drum ? pRow('choke') : pRow('age'), pRow('slop', 'VOICE CARDS'),
-    { head: 'THE DAC' }, pRow('bits'), pRow('rate'), pRow('law'), { pick: 'track.dac', label: 'DAC' }, { pick: 'machine.dac', label: 'SONG DAC' },
+    ...(drum ? [] : [pRow('board', 'SOUNDBOARD'), pRow('sympathy', 'OPEN STRINGS'), pRow('hammerNoise', 'HAMMER NOISE')]),
+    // set once a song: the converter, the paraphonic voice, the tuning, behind one MORE (HIG: a fold)
+    /** @type {any} */ ({ fold: 'lo.dac', head: 'THE DAC' + (V.tr().mode === 0 ? ', PARAPHONIC' : '') + (drum ? '' : ', TUNING') }), pRow('bits'), pRow('rate'), pRow('law'), { pick: 'track.dac', label: 'DAC' }, { pick: 'machine.dac', label: 'SONG DAC' },
     { row: [B('machine.led', {}, 'LED FILTER', null, { col: 'amber', ink: 'ink' })] },
-    ...(V.tr().mode === 0 ? [{ head: 'PARAPHONIC' }, { pick: 'track.para', label: 'PARA' }, { pick: 'track.paraTrig', label: 'TRIGGER' }] : []),
-    ...(drum ? [] : [{ head: 'THE TUNING' }, { pick: 'track.tuning', label: 'TUNING' }]),
+    ...(V.tr().mode === 0 ? [{ pick: 'track.para', label: 'PARAPHONIC' }, { pick: 'track.paraTrig', label: 'TRIGGER' }] : []),
+    ...(drum ? [] : [{ pick: 'track.tuning', label: 'TUNING' }]),
   ]);
 }
 

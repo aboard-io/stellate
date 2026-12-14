@@ -1,9 +1,10 @@
-# NORDIC FOLK, of the BALLAD family: 70 BPM, straight, 4/4, in D# AEO.
+# NORDIC FOLK, FIDDLE MUSIC · 70 BPM, straight, 4/4, in D# AEO.
 # Run from an empty machine: node tools/genres.js nordic-folk
 use "genres"
 use "grooves"
 
 genre("NORDIC FOLK", "BALLAD")
+tradition("FIDDLE MUSIC")
 tempo(70, 0)
 meter("4/4")
 key("D#", "AEO", "AEO")
@@ -18,7 +19,7 @@ themes(themes_ballad())
 
 drummer("DRUM:DRUM KIT", "STD", 1, 0)
 bass("PHYS:PLUCK", "BASS", 0, 23, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "LINE", -10, 0)
+chair3("PATCH:HARP", "HARP", "KEYS", "LINE", -10, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -21, 1)
 colour(0, "OFF", 0, 0, 0, 0, 18, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

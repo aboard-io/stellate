@@ -1,9 +1,10 @@
-# ALT HIP-HOP, of the FUNK family: 96 BPM, swung 65, 4/4, in E ION.
+# ALT HIP-HOP, HIP-HOP · 96 BPM, swung 65, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js alt-hip_hop
 use "genres"
 use "grooves"
 
 genre("ALT HIP-HOP", "FUNK")
+tradition("HIP-HOP")
 tempo(96, 65)
 meter("4/4")
 key("E", "ION", "ION")

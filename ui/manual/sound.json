@@ -14,7 +14,7 @@
     {
       "name": "THE TOP ROW",
       "where": "the top of the page",
-      "text": "The sound's name, then PRESET to load a ready-made sound (KITS on a drum track), INIT to start again from a plain saw, and SAVE to keep the sound in the library as a user preset. TRACK SOUNDS holds other sounds for this track, for a section to switch to where it starts. At the right, the track's kind: POLY, MONO, DRUMS or AUDIO.",
+      "text": "The sound's name, then PRESET to load a ready-made sound (KITS on a drum track), INIT to start again from a plain saw, and SAVE to keep the sound in the library as a user preset. TRACK SOUNDS holds other sounds for this track, for a section to switch to where it starts. KIND, at the right, is the track's kind: POLY, MONO, DRUMS or AUDIO.",
       "cmds": [
         "sound.name",
         "menu.soundPreset",
@@ -24,6 +24,7 @@
         "sound.add",
         "sound.edit",
         "sound.remove",
+        "menu.trackKind",
         "track.mode"
       ]
     },
@@ -105,10 +106,11 @@
       ]
     },
     {
-      "name": "A TABLE OPERATOR",
-      "where": "a TABLE card",
-      "text": "Choose the wavetable set; the picture beside it, and the button at the right, open TABLE. LIVE, beside a set printed on VOICE DESIGN, plays the design itself, per voice. TONE and MORPH turn the card's face: TONE holds pitch, unison and pan; MORPH the place along X, Y and Z, what moves each, and OFF, ENV (an envelope moves it, by DEPTH along AXIS) or AUTO (TABLE's path).",
+      "name": "THE OSCILLATOR",
+      "where": "an OSC card",
+      "text": "One oscillator. Its menu holds the plain waves, the combined ones, the phase distortion shapes, then the wave sets. SHAPE moves between shapes: between two, both sound. WIDTH is the pulse's width; DCW bends a PD shape. MORPH lets an envelope or TABLE's path move them. A wave set's picture opens TABLE; LIVE plays a voice design itself.",
       "cmds": [
+        "op.shape",
         "op.table",
         "op.live",
         "op.toTable",
@@ -117,6 +119,14 @@
         "op.morphDepth",
         "op.morphAxis",
         "op.morph"
+      ]
+    },
+    {
+      "name": "THE CUBE",
+      "where": "an OSC card, beside its envelope; EXPAND for the whole page",
+      "text": "Where the oscillator reads its set, in X, Y and Z. Drag the point; the arrow keys move it. The button at its top right turns the view. EXPAND opens it over the page: every view, the set, its PATH (NEW starts one at the point), MIX or STEP, WRAP and ORIGIN. The CUBES chapter says what a point, a path, wrap and the views are.",
+      "cmds": [
+        "cube.wide"
       ]
     },
     {

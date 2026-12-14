@@ -21,6 +21,10 @@ struct VoiceBlock {
     double inc[4][8], srate[4][8];
     int nus[4], mip[4];
     float wp[4], pwv[4], pdAmt[4], nk[4], fbScale[4];
+    // a TABLE on a generated set (docs/CUBE.md): which (0: none), its Y as a width, and each PD shape's DCW this block
+    int gen[4] = { 0, 0, 0, 0 };
+    int wrap[4] = { 0, 0, 0, 0 }; // (docs/CUBE.md part two) its wrapped axes (Op::wrap): a meta cube's Y and Z go round
+    float gw[4], gpd[4][PD_COUNT];
     Corners tc[4];
     // a TABLE operator that moved in this block: the frames (and mip levels) read from the last block's point to this
     // one's, each its weight sample by sample (both blocks' corners: a weight comes in from 0 or goes out to 0, so a frame
@@ -306,6 +310,49 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
         const WaveSet* ws = o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0];
         const Corners& c = tc[k];
         const VoiceBlock::TableMix& tm = b.tmx[k];
+        if (b.gen[k] != GEN_NONE) { // a generated set: each frame worked out as the oscillator it is, mixed as stored frames are
+            const int nx = std::max(1, ws->dims[0]), g = b.gen[k];
+            const double wd = b.gw[k];
+            float nz = 0; // (a meta cube's generator: one sample of noise, toned, whichever corners ask for it)
+            float fw = 0; // (and its far end: one of BASICS's four waves, or two of them mixed)
+            if (g == GEN_NOISE) {
+                const float x = nwhite(s.nrng), cy = b.gpd[k][0], cz = b.gpd[k][1];
+                const float pk = npink(s.pk, x) * 1.6f, vi = (x - s.nprev) * 0.6f; s.nprev = x;
+                s.nbr = (s.nbr + 0.02f * x) / 1.02f;
+                const float col[4] = { s.nbr * 6.f, pk, x, vi }; // BROWN, PINK, WHITE, VIOLET
+                const bool wy = (b.wrap[k] & 2) != 0, wz = (b.wrap[k] & 4) != 0; // (wrapped: past the last, on into the first)
+                const int y0 = std::clamp(int(cy), 0, wy ? 3 : 2), y1 = wy ? (y0 + 1) & 3 : y0 + 1; const float ay = cy - float(y0);
+                nz = col[y0] + (col[y1] - col[y0]) * ay;
+                auto basic = [&](int z) -> float {
+                    switch (z) {
+                    case 0: return fsin(p);
+                    case 1: return float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p);
+                    case 2: return float(2 * p - 1) - 2 * blep4(p, dtp);
+                    default: { double t2 = p - 0.5; if (t2 < 0) t2 += 1; return (p < 0.5 ? 1.f : -1.f) + 2 * blep4(p, dtp) - 2 * blep4(t2, dtp); }
+                    }
+                };
+                const int z0 = std::clamp(int(cz), 0, wz ? 3 : 2), z1 = wz ? (z0 + 1) & 3 : z0 + 1; const float az = cz - float(z0);
+                fw = az < 0.001f ? basic(z0) : az > 0.999f ? basic(z1) : basic(z0) + (basic(z1) - basic(z0)) * az;
+            }
+            auto rd = [&](int frame) -> float {
+                const int x = frame % nx;
+                if (g == GEN_NOISE) return x == 0 ? nz : fw;
+                if (g == GEN_PD) return pdWave(x, p, b.gpd[k][x]);
+                const int tri = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), saw = int(p * 4095), pul = p < wd ? 4095 : 0;
+                if (g == GEN_COMBINED) return float(x == 0 ? (tri & saw) : x == 1 ? (pul & saw) : x == 2 ? (pul & tri) : (pul & tri & saw)) / 2047.5f - 1;
+                switch (x) {
+                case 0: return fsin(p);
+                case 1: return float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p);
+                case 2: return float(2 * p - 1) - 2 * blep4(p, dtp);
+                default: { double t2 = p - wd; if (t2 < 0) t2 += 1; return (p < wd ? 1.f : -1.f) + 2 * blep4(p, dtp) - 2 * blep4(t2, dtp); }
+                }
+            };
+            w = 0;
+            if (!tm.still) { for (int q = 0; q < tm.n; ++q) w += rd(tm.frame[q]) * tm.w[q][j]; }
+            else for (int q = 0; q < c.n; ++q) w += rd(c.frame[q]) * c.w[q];
+            if (b.sub[k] > 0) w += b.sub[k] * subWave(s, u, inc[k][u]);
+            break;
+        }
         if (!tm.still) { w = 0; for (int q = 0; q < tm.n; ++q) w += ws->at(tm.frame[q], tm.lvl[q], p) * tm.w[q][j]; }
         else if (c.n == 1) w = ws->at(c.frame[0], mip[k], p);
         else if (c.n == 2) { const float a = ws->at(c.frame[0], mip[k], p); w = a + (ws->at(c.frame[1], mip[k], p) - a) * c.w[1]; }

@@ -1,5 +1,0 @@
-# @preset 1
-# @icon vidSpiral
-# @about Try Bounce on the second clip to unwind the spiral.
-
-vid.backdrop name="HYPNO SPIRAL" gen="CYCLE" speed=90 knobs=[6, 1, 3, 0, 0]

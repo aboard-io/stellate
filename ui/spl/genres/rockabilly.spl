@@ -1,9 +1,10 @@
-# ROCKABILLY, a family of its own: 176 BPM, swung 55, 4/4, in E MIX.
+# ROCKABILLY, ROCK AND ROLL · 176 BPM, swung 55, 4/4, in E MIX.
 # Run from an empty machine: node tools/genres.js rockabilly
 use "genres"
 use "grooves"
 
 genre("ROCKABILLY", "")
+tradition("ROCK AND ROLL")
 tempo(176, 55)
 meter("4/4")
 key("E", "MIX", "BLUES")

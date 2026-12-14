@@ -7,15 +7,18 @@
 const V = window.S88V, C = window.S88C, LO = /** @type {S88LoRes} */ (V.lo);
 
 // the frame's own (every LO-RES page has them): the transport, undo, the tempo, the tabs, the lists, the long press
+// (and the fold, view.more: a form's caption with MORE, LO.form's { fold })
 LO.FRAME = ['transport.play', 'transport.loop', 'transport.stop', 'transport.rec', 'edit.undo', 'song.bpm', 'lo.tab', 'lo.card', 'lo.view', 'lo.explain', 'lo.tipClose',
-  'lo.sheet', 'lo.sheetClose', 'view.scroll', 'text.type', 'menu.choose', 'dialog.answer'];
+  'lo.sheet', 'lo.sheetClose', 'view.more', 'view.scroll', 'text.type', 'menu.choose', 'dialog.answer'];
 
 // what LO-RES leaves out, and why (an id, or 'prefix.*')
 // HI-RES pages LO-RES has no page for yet, and why
 /** @type {Record<string, string>} */
 const LATER_PAGES = { design: "DESIGN, the patch editor: HI-RES's for now (LO-RES's own is with LO-RES, at the roadmap's end)" };
 LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own: LO.EXCLUDE[id] = 'why')
-  'chords.circle': 'The small display opens FIFTHS as its own view in CHORDS.',
+  'chords.view': 'The small display has its own CHORDS views (FIFTHS among them); the harmony cube drawn is HI-RES\'s for now, its walks and key moves are LO-RES buttons',
+  'morph.move': "a leg's end dragged in the cube (K.cube) on HI-RES CUBE; LO-RES CUBE draws the legs, MORPH sets a leg's numbers (morph.point)",
+  'rhythm.show': "HI-RES NOTES's rhythm cube panel; LO-RES PATTERN has the same cube as a sheet (RHYTHM) and FEWER, MORE",
   'loss.lfo': 'The small display keeps LOOP LFO in the scrolling machine controls.',
   'loss.deck': 'The small display keeps TRACK SENDS below the machine controls.',
   'console.open': "HI-RES's ` key; LO-RES opens THE CONSOLE as a card of MORE (lo.card)",
@@ -58,6 +61,13 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'track.level': "no control on either screen: the strips play LEVEL as PERFORM does (perform.gesture)",
   'track.pan': "no control on either screen: the strips play PAN as PERFORM does (perform.gesture)",
   'track.send': "no control on either screen: the strips play the sends as PERFORM does (perform.gesture)",
+  'table.put': "a whole set from a script (the SPL cube library): no control on either display; TABLE draws a set a frame at a time",
+  'mod.wire': "a route from a script (the SPL cube library's drive): no control on either display; MOD adds a route and sets it a field at a time",
+  'prog.path': "a sequence from a path through the harmony cube (docs/CUBE.md part two): a list of places a script (SPL) writes; CHORD's WALK steps on the lattice by touch",
+  'path.*': "a sound's paths (docs/CUBE.md part two) are drawn through the cube (K.cube) on both; LO-RES CUBE begins one (cube.path, WANDER, RETRACE) and walks it, a script (SPL) or the console edits its places; PATH n X Y Z are on LO-RES MOD's sources",
+  'cube.try': "the GALLERY's cubes, tried with a click: HI-RES CUBE's GALLERY view; LO-RES CUBE's FRAMES chooses a set (table.set) and plays it (table.use)",
+  'cube.make': "the GALLERY's script-made cubes, made with a click: HI-RES CUBE's GALLERY; on LO-RES, the script runs in SCRIPT",
+  'cube.wide': "HI-RES SOUND's EXPAND, one cube across the page: LO-RES CUBE is that page",
 });
 
 // what a HI-RES page shows that is not a command (a picture, a reading), and where LO-RES shows it: a page key, or a
@@ -114,6 +124,7 @@ LO.PATHS = Object.assign(LO.PATHS || {}, {
   'tutorial.start': [['help.chapter', {ch:'tutorials'}]],
   'tutorial.stop': [['tutorial.start', {key:'return'}]],
   'tutorial.skip': [['tutorial.start', {key:'return'}], ['help.chapter', {ch:'tutorials'}]],
+  'cube.wander': TABLE, 'cube.path': TABLE, 'cube.retrace': TABLE.concat([['op.value', { key: 'pos', value: 100 }]]), // (RETRACE: the point moved first)
   'morph.aimPoint': TABLE, 'morph.from': TABLE, 'morph.point': LEG, 'morph.leg': LEG, 'morph.time': LEG, 'morph.sync': LEG, 'morph.delLeg': LEG,
   'perform.clearLane': REC, 'perform.clearTrack': REC, 'insert.gate': [['insert.remove', {}], ['insert.add', { type: 'TRANCE GATE' }]], 'mix.smartClose': [['mix.smart', {}]], 'insert.remove': [['insert.add', {}]], 'follow.adopt': [['track.follow', { value: 0 }, PITCHED]], 'mix.smartUndo': [['mix.smart', {}]], 'band.pick': [['band.search', { value: '' }]], 'band.mixIn': [['band.search', { value: '' }]], 'band.play': [['band.search', { value: '' }]], 'band.undo': [['band.search', { value: '' }], ['band.newSong', {}]],
   'pad.mute': [['lo.tool', { value: 5 }, DRUM]], 'pad.solo': [['lo.tool', { value: 6 }, DRUM]],

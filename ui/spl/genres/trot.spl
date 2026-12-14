@@ -1,12 +1,13 @@
-# TROT, of the COUNTRY family: 108 BPM, swung 82, 4/4, in G AEO.
+# TROT, EAST ASIAN POP · 108 BPM, swung 82, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js trot
 use "genres"
 use "grooves"
 
 genre("TROT", "COUNTRY")
+tradition("EAST ASIAN POP")
 tempo(108, 82)
 meter("4/4")
-key("G", "AEO", "PMAJ")
+key("G", "AEO", "PENT")
 harmony("PLAIN", "DEG")
 form("SONG", 8)
 verse("I IV V I")

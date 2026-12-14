@@ -78,7 +78,7 @@ function inserts(r, p) {
   const badge=it && V.insertBadge(it);
   LO.trackHeader(b.x+2,b.y,b.w-4,26,{
     owner:sel,col,icon:badge?.glyph || (sel.g!=null?'mixRoute':sel.pad!=null?V.drumFace(M.song.tracks[t],sel.pad).icon || 'mDRUMS':undefined),
-    line:badge?(it.on===0?'OFF  ':'')+(slot+1)+'  '+badge.name:'NO INSERTS',
+    line:badge?(it.on===0?'OFF  ':'')+(slot+1)+'  '+badge.name:'',
     extra:it?[{id:'lo.mx.bypass',w:30,o:{cmd:'insert.bypass',args:insArgs(slot),label:'',col:'play',ink:'ink'}}]:[]
   });
   /** @type {LoRow[]} */ const rows = [];
@@ -99,7 +99,9 @@ function inserts(r, p) {
     if (track) row.push(menu(s));
     rows.push({row});
   });
-  if (list.length < V.insMax(sel)) rows.push({ row: [B('lo.sheet', { kind: 'insertAdd' }, 'ADD AN INSERT', 'plus', { primary: true })] });
+  // (no insert yet: the one button that adds the first. With one open, ADD is a small button of its row: its settings come first)
+  const room = list.length < V.insMax(sel);
+  if (room && !(it && badge)) rows.push({ row: [B('lo.sheet', { kind: 'insertAdd' }, 'ADD AN INSERT', 'plus', { primary: true })] });
   if (it && badge) {
     const A = insArgs(slot), ps = D.insertParams(it, M.song);
     const { program, face } = badge;
@@ -110,6 +112,7 @@ function inserts(r, p) {
       if (list.length===1) type.push(menu(slot));
       else for (const d of [-1,1]) type.push(B('insert.move',{...A,to:slot+d},'',d<0?'up':'down',{w:30}));
     } else type.push(B('insert.remove',A,'','trash',{w:30}));
+    if (room) type.push(B('lo.sheet',{kind:'insertAdd'},'','plus',{w:30,tip:'Add an insert'}));
     rows.push({row:type});
     if (it.type === 'USER') {
       if (program?.spl && !program.graph) {
@@ -161,7 +164,7 @@ LO.SHEETS.insertOwners=()=>{
     const list=V.insList(s,owner);
     const on=owner.g===sel.g && owner.t===sel.t && owner.pad===sel.pad;
     items.push({label:V.insName(s,owner),icon,col,on,cmd:'mix.slot',args:{...owner,slot:on?U.mix.slot:0},
-      hint:list.length?list.map(it=>V.insertBadge(it).name).join(' · '):'EMPTY'});
+      hint:list.length?list.map(it=>V.insertBadge(it).name).join(' · '):''});
   }
   items.push({head:'TRACKS'});
   s.tracks.forEach((tr,t)=>add({t},D.MODE_ICON[tr.mode] || 'mPOLY',G.TRACK[t%8]));
@@ -246,7 +249,7 @@ function groupsView(r, p) {
     { bar: 'group.level', args: A, label: 'LEVEL', col },
     { bar: 'group.pan', args: A, label: 'PAN', col: 'g3' },
     ...[0, 1, 2].map(k => ({ row: [{ bar: 'group.send', args: Object.assign({ k }, A), label: 'SEND ' + 'ABC'[k] + ' ' + ((M.song.fx[k] || {}).type || 'OFF'), col: SEND_COL[k] }, sendSwitch('group.sendPre', Object.assign({ k }, A))].map(wd) })),
-    { row: [B('group.eqOn', A, 'EQ', null, { col: 'select' })] },
+    { row: [B('group.eqOn', A, 'EQ', null, { col: 'select' }), /** @type {any} */ ({ art: D.eqArt(gr.eq) })] },
     ...EQB().map(([k, l, nm]) => ({ bar: 'group.eq', args: Object.assign({ band: k }, A), label: nm, col: eqOn ? col : 'g6', o: { min: 0, max: 127, def: k === 'cut' ? 0 : k === 'midF' ? 55 : 64, step: 1 } })),
     { head: 'GROUP INSERTS' },
     ...(gr.inserts || []).map((/** @type {Insert} */ it, /** @type {number} */ slot) => insertRow(it,{g,slot})),
@@ -325,7 +328,7 @@ function master(r, p) {
     ...smartRows(S),
     { bar: 'song.master', label: 'MASTER', col: 'g3' },
     ...[0, 1, 2].map(k => ({ bar: 'fx.ret', args: { k }, label: 'RETURN ' + 'ABC'[k] + ' ' + ((M.song.fx[k] || {}).type || 'OFF'), col: SEND_COL[k] })),
-    { head: 'MASTER OUTPUT' },
+    /** @type {any} */ ({ fold: 'lo.master', head: 'MASTER OUTPUT' }), // (set once a song: behind MORE)
     { row: pair('mix.comp','mix.gain') },
     { row: pair('mix.monoBass','mix.monoHz') },
     { bar:'mix.glue',col:'g3' },
@@ -334,7 +337,7 @@ function master(r, p) {
     { row: pair('mix.dither','mix.bits') },
     // the desk (section 35): the master EQ, MONO, A/B, the phase meter
     { head: 'THE MASTER EQ' },
-    { row: [B('mix.eqOn', {}, 'EQ', 'eqBands', { col: 'select' })] },
+    { row: [B('mix.eqOn', {}, 'EQ', 'eqBands', { col: 'select' }), /** @type {any} */ ({ art: D.eqArt((M.song.mix || {}).eq ? M.song.mix.eq : { on: 0 }) })] }, // (its curve beside its switch)
     ...EQB().map(([k, l, nm]) => ({ bar: 'mix.eq', args: { band: k }, label: nm, col: 'g3', o: { min: 0, max: 127, def: k === 'cut' ? 0 : k === 'midF' ? 55 : 64, step: 1 } })),
     { head: 'LISTEN' },
     { row: [B('mix.mono', {}, 'MONO', 'mixMono', { col: 'amber', ink: 'ink' }), B('mix.ab', { v: 0 }, 'MIX A', null, { col: 'select' }), B('mix.ab', { v: 1 }, 'MIX B', null, { col: 'select' }), B('mix.abForget', {}, 'KEEP', 'check', { w: 60 })].map(wd) },

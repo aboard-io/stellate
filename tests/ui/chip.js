@@ -9,6 +9,21 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what); };
   const trackOfMode = mode => M.song.tracks.findIndex(t => (t.mode === 2 ? 1 : t.mode) === mode);
 
+  T['chip: a kind of operator: CHIP among the kinds makes the chip and the voice in one step, the card says CHIP and picks the channel; OFF is an oscillator again'] = async () => {
+    const saved = JSON.stringify(M.song), t = trackOfMode(1);
+    try {
+      V.selectTrack(t); delete V.patch().chip; V.patch().ops[1].type = 'FM'; H.page('sound');
+      assert(H.hit('snd.chip') && H.hit('snd.driver') && H.hit('v.src2'), 'the tick tables sit beside the LFOs, each one home');
+      H.clickId('op1.kind'); H.frames(1); assert(H.hit('op1.chipkind'), 'CHIP is a kind'); const u0 = V.undoDepth ? V.undoDepth() : 0;
+      H.clickId('op1.chipkind'); H.frames(1);
+      const pt = V.patch(); assert(pt.chip && pt.chip.voice[1] === 1 && pt.ops[1].type === 'OSC', 'the chip made, the voice PULSE, the operator an OSC: ' + JSON.stringify([pt.chip && pt.chip.voice, pt.ops[1].type]));
+      if (V.undoDepth) assert.strictEqual(V.undoDepth(), u0 + 1, 'one undo step');
+      assert(H.texts.some(x => x.s === 'B CHIP'), 'the card says CHIP'); assert(H.hit('op1.chipv') && H.hit('op1.macros'), 'its channel, and its macros');
+      lints('SOUND with a chip operator');
+      C.exec('chip.voice', { k: 1, value: 0 }); H.frames(1); assert(H.texts.some(x => x.s === 'B OSC') && !H.hit('op1.chipv'), 'OFF: an oscillator again');
+    } finally { V.setSong(JSON.parse(saved)); H.frames(1); }
+  };
+
   T['chip: SOUND opens CHIP; add, draw the bars, length, loop and release, a voice, a start, undo; the tick lit'] = async () => {
     const saved = JSON.stringify(M.song), t = trackOfMode(1), path = ['tracks', t, 'patch', 'chip'];
     try {
@@ -41,11 +56,12 @@ module.exports = (H, assert) => {
       M.chipTick[t] = [1, 0]; H.frames(1); lints('CHIP, a tick playing'); M.chipTick[t] = null;
       // (63.1, 63.3) BLEP on the chip, the CONSOLE bus on the track
       C.exec('chip.value', { key: 'blep', value: 1 }); assert.strictEqual(O.get(M.song, path.concat('blep')), 1, 'BLEP on');
+      assert(!H.hit('chip.bus') && H.hit('more.chip.clock'), 'the clock, BLEP and the bus under MORE'); U.more['chip.clock'] = 1; H.frames(1);
       assert(H.hit('chip.bus') && !M.song.tracks[t].console, 'BUS, off'); H.clickId('chip.bus'); H.frames(1);
       assert.strictEqual(M.song.tracks[t].console, 1, 'the track on the CONSOLE bus'); lints('CHIP, BLEP and BUS');
       while (O.get(M.song, path)) V.undo();
       assert(!O.get(M.song, path), 'undo all the way: no chip');
-    } finally { K.menu = null; H.page('notes'); V.setSong(JSON.parse(saved)); H.frames(1); }
+    } finally { delete U.more['chip.clock']; K.menu = null; H.page('notes'); V.setSong(JSON.parse(saved)); H.frames(1); }
   };
 
   T['chip: LO-RES, the card of MORE, MACROS and VOICES'] = async () => {

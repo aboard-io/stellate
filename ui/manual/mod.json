@@ -27,6 +27,12 @@
       "cmds": ["lfo.step", "lfo.steps", "lfo.glide"]
     },
     {
+      "name": "CUBE",
+      "where": "an LFO panel whose SHAPE is CUBE",
+      "text": "CUBE reads the LFO's shape from a set of waves. SET chooses the set; LFO SHAPES holds nine plain ones, sine to expo rise. Under it the set as a cube: click or drag to where the LFO reads, SHAPE (and Y, on a set with a second side). A route to LFO 1 SHAPE moves it as the LFO runs, so one LFO can bend another.",
+      "cmds": ["lfo.table", "lfo.pos", "lfo.posY"]
+    },
+    {
       "name": "MOD ENVELOPE",
       "where": "the panel at the top right",
       "text": "An envelope for modulation, set as an operator's is: drag the corners, or set A, D, S and R. It moves nothing until a route uses MOD ENV as its source.",
@@ -35,14 +41,26 @@
     {
       "name": "MOD MATRIX",
       "where": "the lower half of the page",
-      "text": "The routes, gathered by what they move: a card a group, OP A to OP D across the top as on SOUND, then the voice, the filter, the amp, the envelopes, the LFOs, the DAC, the singer, the track's mix, the inserts and more. The + on a group's header adds a route there, from LFO 1. The title counts the routes in use.",
-      "cmds": ["mod.add"]
+      "text": "The routes, gathered by what they move: an operator, the voice, the filter, the envelopes, the LFOs, the track's mix, the inserts and more. Only groups with a route are shown. ADD ROUTE adds one to any group, from LFO 1; the + on a group's header adds another there. On SOUND, drag an LFO from the VOICE panel onto a control to route it.",
+      "cmds": ["menu.modAdd", "mod.add"]
     },
     {
       "name": "A ROUTE",
       "where": "each entry in the matrix",
       "text": "First line: the source, an arrow, and the destination. Second line: the group, VIA, and the button that removes the route. Third line: the amount. VIA scales the route by a second source, as the mod wheel scales vibrato. The amount is in the destination's own unit where it has one: cents for pitch, semitones for the cutoff, dB for a level.",
       "cmds": ["mod.src", "mod.dst", "mod.group", "mod.via", "mod.amt", "mod.remove"]
+    },
+    {
+      "name": "PATHS",
+      "where": "PATHS under the LFOs; drawn through an oscillator's cube on SOUND; a script",
+      "text": "A path moves a point through a cube by itself, place to place, each in its time. With a loop point it goes round; with a release point a held note waits. A sound has four; each is three sources, PATH n X, Y and Z. PATHS lists them, each with its cube: drag one onto a control and its X moves it, onto a cube oscillator's cube and the point walks it.",
+      "cmds": ["path.add", "path.remove", "path.place", "path.addPlace", "path.delPlace", "path.point", "path.set"]
+    },
+    {
+      "name": "A ROUTE FROM A SCRIPT",
+      "where": "no control: a script (SPL) or the console",
+      "text": "mod.wire joins a source to a destination by an amount in one step: src=\"LFO 1\" dst=\"CUTOFF\" amt=60. If a route already joins the two, its amount changes; else the first free route is used. The cube library's drive() wires LFOs and paths to a cube's point this way.",
+      "cmds": ["mod.wire"]
     }
   ],
   "howto": [

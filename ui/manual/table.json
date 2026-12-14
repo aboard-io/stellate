@@ -1,19 +1,19 @@
 {
   "key": "table",
-  "title": "TABLE",
-  "lead": "TABLE is where you see, draw and play wavetables: sets of single waves that a TABLE operator moves through.",
+  "title": "CUBE",
+  "lead": "CUBE is where you see, build and play wave sets as cubes: every way to see one at once, paths drawn through it, and a gallery of ready cubes to try.",
   "about": [
-    "A wavetable set is a row of frames, each one cycle of a wave. A TABLE operator on SOUND plays a set from a point in it. Between two frames it blends them, so moving the point changes the tone smoothly.",
+    "A wave set is frames, each one cycle of a wave. A TABLE operator on SOUND plays a set from a point in it, blending the frames around it, so moving the point changes the tone smoothly.",
     "Some sets are cubes: frames laid out along three directions, X, Y and Z, each with its own name. The operator then has a point in the cube, and the frames around it blend.",
     "The sets in the ROM are fixed. You can make sets of your own, or copy one to change it. The page opens from a TABLE operator on SOUND; the back arrow, or Esc, returns there.",
-    "The AUTOMORPH moves the operator along a path by itself, starting again on each note."
+    "The AUTOMORPH moves the operator along a path by itself, starting again on each note. On a cube its legs are a path drawn through it, like a sound's paths."
   ],
   "areas": [
     {
       "name": "THE TOP ROW",
       "where": "the top of the page",
-      "text": "The back arrow returns to SOUND. SET chooses the set to look at. The + makes a new set with one sine frame, and the next button copies the set to a new one of your own. A set of your own has its name, to change, and a button to delete it. At the right, PLAY ON OPERATOR puts this set on the selected operator; lit, the operator plays it.",
-      "cmds": ["table.back", "table.set", "table.new", "table.copy", "table.rename", "table.delete", "table.use"]
+      "text": "The back arrow returns to SOUND. SET chooses the set. GENERATE makes a set: from a script of the cube library, a cube of the first eight frames, or the sound resampled. The + makes a set with one sine, the next button copies this one. Your own set has a name and a delete button. PLAY ON OPERATOR puts the set on the operator.",
+      "cmds": ["table.back", "table.set", "menu.cubeMake", "table.new", "table.copy", "table.rename", "table.delete", "table.use"]
     },
     {
       "name": "THE STRIP OF FRAMES",
@@ -23,8 +23,8 @@
     },
     {
       "name": "THE VIEWS",
-      "where": "the four buttons at the left, under the strip",
-      "text": "DRAW shows one frame to draw. 3D shows every frame as a waterfall, the blends between them faint and the operator's wave moving through. CUBE shows the set as a cube you turn. GRID lays the frames flat, a layer at a time.",
+      "where": "the five buttons at the left, under the strip",
+      "text": "DRAW shows one frame to draw. 3D shows every frame as a waterfall. CUBE shows the set every way at once: WIRE, FRAMES, SLICES and RIBBON. GRID lays the frames flat, a layer at a time. GALLERY is the ready cubes.",
       "cmds": ["table.view"]
     },
     {
@@ -41,9 +41,15 @@
     },
     {
       "name": "CUBE",
-      "where": "the large picture, in the CUBE view",
-      "text": "The set as a cube. Drag to turn it; SQUARE ON puts it back as it was. The frames around the operator's point are lit, each with how much it counts.",
-      "cmds": ["table.turn", "table.squareOn"]
+      "where": "the four pictures, in the CUBE view",
+      "text": "The set four ways at once: WIRE, FRAMES, SLICES, RIBBON. Drag the point or a place of a path; click to add a place. The PATH the operator names is edited; with none, AIM edits the AUTOMORPH's legs: a click adds one, a drag moves its end. Drag WIRE to turn it, double-click to square it on. LO-RES shows one view at a time, its buttons under it.",
+      "cmds": ["morph.move"]
+    },
+    {
+      "name": "GALLERY",
+      "where": "the GALLERY view",
+      "text": "Ready cubes, each drawn live: the machine's sets, the ones made as they play, the LFO shapes, cubes made by scripts and the harmony cube. PLAY puts one on the operator (or LFO 1) and plays a note; a script's cube not made yet has MAKE, which runs its script first. The harmony cube opens CHORDS.",
+      "cmds": ["cube.try", "cube.make"]
     },
     {
       "name": "GRID",
@@ -68,6 +74,12 @@
       "where": "the list inside the AUTOMORPH panel",
       "text": "One line a leg of the path. Its time is in milliseconds; the metronome button syncs it to the tempo instead. The last button removes the leg. On a cube, FROM sets where the path starts and each leg's three numbers where it goes. The times are also written on the path in the picture: drag one across to change it.",
       "cmds": ["morph.time", "morph.sync", "morph.delLeg", "morph.from", "morph.point", "morph.leg"]
+    },
+    {
+      "name": "FROM A SCRIPT",
+      "where": "no control: a script (SPL) or the console",
+      "text": "table.put writes a whole set at once: its name, its frames (256 numbers each, -1 to 1) and its sides. A set of the song's with that name is written over. The cube library does this for you: use \"cube\", then cube(\"wave\", [4, 4, 2], a_function) works out every corner and puts the set in the song.",
+      "cmds": ["table.put"]
     }
   ],
   "howto": [
@@ -100,9 +112,9 @@
     {
       "title": "Explore a cube",
       "steps": [
-        "Choose a cube from SET, and click PLAY ON OPERATOR.",
-        "In the CUBE view, drag to turn it.",
-        "In the GRID view, click to move the operator's point, and play."
+        "Choose GALLERY and click PLAY on a cube.",
+        "In the CUBE view, drag the point in any picture, and play.",
+        "Click in a picture to lay a path; turn the AUTOMORPH ON to hear it walk."
       ]
     }
   ]

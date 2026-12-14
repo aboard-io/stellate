@@ -1,9 +1,10 @@
-# URLYRE, of the RAGTIME family: 76 BPM, straight, 4/4, in C ION.
+# URLYRE, ANCIENT · 76 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js urlyre
 use "genres"
 use "grooves"
 
 genre("URLYRE", "RAGTIME")
+tradition("ANCIENT")
 tempo(76, 0)
 meter("4/4")
 key("C", "ION", "ION")
@@ -17,8 +18,8 @@ drums({})
 themes(themes_ragtime())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("SAMPLE:PIANO", "LEFT", 0, -14, 0)
-chair3("PHYS:HARP", "HARP", "GUITAR", "STAB", 29, 0)
+bass("PATCH:DRONE STRING", "DRONE STRING", 0, -14, 0)
+chair3("PATCH:HARP", "HARP", "GUITAR", "LINE", 29, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -14, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)

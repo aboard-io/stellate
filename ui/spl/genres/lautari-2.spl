@@ -1,12 +1,13 @@
-# LAUTARI 2, of the GAMELAN family: 138 BPM, swung 25, 4/4, in C PHR.
+# LAUTARI 2, BALKAN · 138 BPM, swung 25, 4/4, in C PHR.
 # Run from an empty machine: node tools/genres.js lautari-2
 use "genres"
 use "grooves"
 
 genre("LAUTARI 2", "GAMELAN")
+tradition("BALKAN")
 tempo(138, 25)
 meter("4/4")
-key("C", "PHR", "AEO")
+key("C", "PHR", "PHR")
 harmony("PLAIN", "NONE")
 form("SONG", 8)
 verse(cycle("ONE"))
@@ -18,7 +19,7 @@ themes(themes_gamelan())
 
 drummer("DRUM:PERC KIT", "PERC", -3, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 16, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "LINE", 14, 1)
+chair3("PATCH:ACCORDION", "ACCORDION", "KEYS", "LINE", 14, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -15, 2)
 colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)

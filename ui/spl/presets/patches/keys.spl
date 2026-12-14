@@ -377,3 +377,41 @@ push(presets, patch({
   },
   note: "a sampled breath, then a plain saw: the ear hears one instrument",
 }))
+
+# The grand recorded at four dynamics carries the body of the sound.
+# The ROM piano keeps the softest attacks clear. The bridge opens the
+# other strings and carries a short wash of noise after the hammer.
+push(presets, patch({
+  name: "CONCERT GRAND", cat: "KEYS",
+  patch: {
+    board: 32, sympathy: 38, hammerNoise: 56,
+    filter: 1, cut: 64, res: 3, keytrack: 60, fenv: 12,
+    menv: {a: 0, d: 950, s: 0, r: 300},
+    panMode: 3, width: 45, slop: 0,
+    ops: [
+      {type: "SAMPLE", sample: "GRAND PIANO", vel: 100, level: 96, env: {a: 3, d: 14000, s: 0, r: 445}},
+      {type: "SAMPLE", sample: "WARM GRAND", vel: 60, level: 100, env: {a: 0, d: 7400, s: 0, r: 425}},
+      {type: "SAMPLE", sample: "GRAND PIANO", vel: 100, level: 61, fine: -2, pan: -18, env: {a: 9, d: 4800, s: 0, r: 390}},
+      {type: "SAMPLE", sample: "WARM GRAND", vel: 60, level: 75, fine: 2, pan: 18, env: {a: 12, d: 5300, s: 0, r: 430}},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 70}, {src: 6, dst: "OP A ENV D", amt: -20}, {src: 6, dst: "OP B ENV D", amt: -20}],
+  },
+  card: "PIANO",
+}))
+
+# Two choirs of strings. A is the long 8-foot register, B the 4-foot.
+# Solo A for one register. Both sets of dampers follow the keys.
+push(presets, patch({
+  name: "DOUBLE HARPSI", cat: "KEYS",
+  patch: {
+    cut: 115, keytrack: 42, res: 0, slop: 0, panMode: 3, width: 26,
+    board: 44, sympathy: 0,
+    ops: [
+      {type: "SAMPLE", sample: "HARPSICHORD", vel: 6, level: 93, env: {a: 0, d: 3500, s: 0, r: 106}},
+      {type: "SAMPLE", sample: "HARPSICHORD", ratio: 5, fine: -2, vel: 5, level: 42, pan: 9, env: {a: 2, d: 1450, s: 0, r: 68}},
+    ],
+    mod: [{src: 6, dst: "OP A ENV D", amt: -12}],
+  },
+  flat: {vel: "Both registers pluck at nearly the same level at every touch."},
+  card: "PIANO",
+}))

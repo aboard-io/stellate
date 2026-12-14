@@ -1,5 +1,0 @@
-# @preset 2
-# @icon vidTape
-# @about Cut to static for a beat. Does it make the next picture look sharper?
-
-vid.backdrop name="WORN TAPE" gen="NOISE" speed=64 knobs=[2, 0, 40, 140, 0]

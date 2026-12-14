@@ -32,7 +32,7 @@ function rangeIn(song, snd, m) {
 }
 function analyse(song) {
   // flatten each member's notes to absolute 16th positions
-  const g = band.genre(song.band.genre), N = g.meter === '44' ? 16 : 12, BEAT = g.meter === '128' ? 3 : 4;
+  const g = band.genre(song.band.genre), { steps: N, starts } = band.pulse(g.meter);
   const per = [[], [], [], []];
   const who = song.band.members.map((t, m) => [t, m]).concat((song.band.added || []).map(a => [a.track, ['drums', 'bass', 'keys', 'lead'].indexOf(a.role)]));
   who.forEach(([t, m]) => {
@@ -41,7 +41,7 @@ function analyse(song) {
   });
   const res = { notes: 0, out: 0, beatNotes: 0, clash: 0, range: 0, silent: [] };
   const chordPcs = band.chordInfo(song);
-  const scale = band.MODES[{ MAJOR: 'ION', DORIAN: 'DOR', PHRYGIAN: 'PHR', LYDIAN: 'LYD', MIXOLYDIAN: 'MIX', MINOR: 'AEO', 'HARMONIC MIN': 'HAR', 'PENTA MAJOR': 'PMAJ', 'PENTA MINOR': 'PENT', BLUES: 'BLUES' }[song.scale]];
+  const scale = band.MODES[Object.keys(band.SCALE_NAME).find(k => band.SCALE_NAME[k] === song.scale) || g.mode];
   const subj = band.MODES[g.subj] || scale;
   const lift = song.band.lift || { bar: 1e9, by: 0 };
   for (let m = 1; m < 4; ++m) per[m].forEach(n => {
@@ -51,7 +51,7 @@ function analyse(song) {
     if (m === 3 && n.n > 84 && !band.HIGH.has(snd)) { res.range++; rangeErr.push(song.band.genre + ' lead ' + snd + ' above C6: ' + n.n); }
     const bar = Math.floor(n.s / N), ch = chordPcs(bar, n.s % N), pc = mod(n.n - song.key - (bar >= lift.bar ? lift.by : 0), 12);
     if (!scale.includes(pc) && !subj.includes(pc) && !ch.includes(pc)) res.out++;
-    if (n.s % BEAT === 0) {
+    if (starts.includes(n.s % N)) {
       res.beatNotes++;
       const others = [];
       for (let k = 1; k < 4; ++k) if (k !== m) per[k].forEach(o => { if (o.s <= n.s && o.s + o.l > n.s) others.push(o.n); });
@@ -98,7 +98,7 @@ function prodCheck(song, name, seed) {
   if (!song.fx || song.fx.length !== 3 || !/HALL|PLATE|ROOM|GATED|SHIMMER|REVERSE|SPRING/.test(song.fx[2].type || '')) say('no reverb on send C');
   if (!song.mix || song.mix.glue == null || song.mix.tape == null) say('no master (song.mix)');
   { // the DSP-88's chain (docs/STELLATE88.md 3.1): A B C (no order of its own), the reverb in C, an echo with a reverb after it feeds it, rev C
-    const REV = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE'], o = [0, 1, 2];
+    const REV = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING'], o = [0, 1, 2];
     if (song.fxOrder != null || song.fxPin) say('a chain order of its own (fxOrder): ' + JSON.stringify(song.fxOrder));
     else {
       o.forEach((k, i) => { const f = song.fx[k], next = o.slice(i + 1).map(q => song.fx[q]).find(x => x.type !== 'OFF');
@@ -158,7 +158,7 @@ for (const { name, family } of band.genres()) {
     if (r.range) problems.push(name + ' seed ' + seed + ': ' + r.range + ' notes out of range');
     const L = song.band.lift, lifted = (song.progs || []).some(p => p.chords.some(c => c.tr)); // the last-chorus lift is the chords' too
     if (L ? !(song.progs || []).some(p => p.chords.every(c => c.tr === L.by)) : lifted) problems.push(name + ' seed ' + seed + ': the lift is not a lifted chord sequence');
-    if (song.v !== 3 || song.clips || !song.sections.length || !song.scenes.length) problems.push(name + ' seed ' + seed + ': not a version 3 song');
+    if (song.v !== 4 || song.clips || !song.sections.length || !song.scenes.length) problems.push(name + ' seed ' + seed + ': not a version 4 song');
     // the scale: the genre's mode on the machine, every mode named (no fallback), the header's choices hold it
     const want = g.scale || band.SCALE_NAME[g.mode];   // (the arranger's overlay can name the scale: the blues, section 28)
     if (!want) scaleBad.push(name + ': mode ' + g.mode + ' has no scale (SCALE_NAME)');
@@ -504,9 +504,12 @@ const castBad = [];
   { const s = built('MINNEAPOLIS'), t = m => memberTrack(s, m), v = vopOf(t(3)), ns = leadNotes(s), g = band.genre('MINNEAPOLIS');
     want([0, 1, 2, 3].every(m => t(m).sound === band.soundFor(g, m)) && t(0).sound === '12-BIT' && t(1).sound === 'LADDER BASS' && t(2).sound === 'CHORUS PAD' && [1, 2].every(m => band.soundFor(g, m) === band.ownSound(g, m)), 'MINNEAPOLIS: the band is ' + [0, 1, 2].map(m => t(m).sound).join(', '));
     want(v && v.voiceType === 1 && med(ns) >= 62 && s.band.cast.voice === 'FALSETTO', 'MINNEAPOLIS: the singer is not a falsetto (median ' + med(ns) + ')'); }
-  // the clear errors still fixed, by name: an upright bass in metal, Irish trad's gong and its template's gamelan, the
-  // COUNTRY family's steel guitar for a sitar
-  want(band.soundFor(band.genre('HEAVY METAL'), 1) === 'PICK BASS' && band.soundFor(band.genre('IRISH TRAD'), 1) === 'DRONE STRING' && band.soundFor(band.genre('IRISH TRAD'), 3) === 'VOX LEAD' && band.soundFor(band.genre('CARNATIC'), 2) === 'SITAR' && band.soundFor(band.genre('GOTHIC ROCK'), 1) === 'PICK BASS', 'clear errors: metal\'s upright, Irish trad\'s gong and gamelan, Carnatic\'s steel guitar, gothic rock\'s upright');
+  // Check actual presets, including explicit SPL patch choices.
+  for (const [genre, part, expected] of [
+    ['HEAVY METAL', 1, 'PICK BASS'], ['GOTHIC ROCK', 1, 'PICK BASS'],
+    ['IRISH TRAD', 1, 'DRONE STRING'], ['IRISH TRAD', 3, 'FIDDLE'],
+    ['CARNATIC', 2, 'SOLO VIOLIN']
+  ]) want(band.soundFor(band.genre(genre), part) === expected, genre + ' part ' + part + ' should use ' + expected);
   // the genre evaluation's doubled chair (layerSong) is the cast's chair again: its sound, its amp's chain, its role
   { const s = built('DEATH METAL'), L = (s.band.layers || [])[0];
     want(!!L, 'DEATH METAL: no doubled guitar');

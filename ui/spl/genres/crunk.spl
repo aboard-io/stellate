@@ -1,9 +1,10 @@
-# CRUNK, of the BOOM BAP family: 82 BPM, straight, 4/4, in D PHR.
+# CRUNK, SOUTHERN RAP · 82 BPM, straight, 4/4, in D PHR.
 # Run from an empty machine: node tools/genres.js crunk
 use "genres"
 use "grooves"
 
 genre("CRUNK", "BOOM BAP")
+tradition("SOUTHERN RAP")
 tempo(82, 0)
 meter("4/4")
 key("D", "PHR", "PHR")

@@ -1,0 +1,9 @@
+{
+  "name": "TEST CARD",
+  "icon": "vidTest",
+  "about": "Hold the bars for one beat before the opening shot.",
+  "preset": 1,
+  "gen": "BARS",
+  "speed": 64,
+  "knobs": [0, 0, 0, 0, 1]
+}

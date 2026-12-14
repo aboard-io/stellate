@@ -5,9 +5,9 @@
   "about": [
     "On touch, open INSERTS. The top card names the track, pad or group and the effect you are editing. Tap the name to switch tracks, groups or pads. Tap the green signal button to hear that strip without the effect. Tap again to bring it back. Mute and Solo beside it control the named strip.",
     "Each track has a strip, and the sound runs down it from top to bottom: in through the converter (DAC), through up to three INSERTS, the EQ, the TRIM, the pan and LEVEL, then out by the SENDS and on to the master or a GROUP.",
-    "Every value on a strip is a bar. Drag it, or turn the mouse wheel over it. While RECORD is on, a move of a bar is written into the pattern as a lane, so the mix can change as the song plays. The MOVES panel at the top right sets how a move is recorded and played back.",
-    "The master strip stands at the right end of the row of strips. Under the strips is the editor for the insert you picked; beside it are the master EQ and the listening tools. Down the right side are MOVES and the DSP-88's three effects, A, B and C.",
-    "The readouts at the top show S (loudness now), I (loudness since you pressed PLAY), TP (the true peak) and LIM (how much the limiter is taking off). TP and LIM turn amber when they run hot.",
+    "Every value on a strip is a bar. Drag it, or turn the mouse wheel over it. While RECORD is on, a move of a bar is written into the pattern as a lane, so the mix can change as the song plays. MOVES, on PERFORM, sets how a move is recorded and played back.",
+    "The master strip stands at the right end of the row of strips. Under the strips is the editor for the insert you picked; beside it are the master EQ and the listening tools. Down the right side are the DSP-88's three effects, A, B and C. MORE on the master strip opens what is set once a song: the converter, gain match, mono bass, the limiter, tape, dither and latency.",
+    "The readouts on the master strip show S (loudness now), I (loudness since you pressed PLAY), TP (the true peak) and LIM (how much the limiter is taking off). TP and LIM turn amber when they run hot.",
     "Try a drum pad as the SIDECHAIN for a compressor or gate. The amber frame marks the track it listens to. Raise LOW CUT to keep deep hits from triggering the effect. The track itself keeps its bass. On a vocoder, the source is called VOICE."
   ],
   "areas": [
@@ -78,6 +78,12 @@
       "cmds": ["insert.prog"]
     },
     {
+      "name": "TAPE LOOP",
+      "where": "the insert editor, with a tape loop insert",
+      "text": "LOOP sets the length of one turn of the tape, from 1/16 to 1 BAR. The loop takes up to one bar, less at a slow tempo. Choose FREE MS to set the time by hand with the knob beside it. Try a short loop, then a long one, and listen to how soon the sound comes round again.",
+      "cmds": ["insert.duration"]
+    },
+    {
       "name": "FIR ECHO",
       "where": "the insert editor, with a FIR ECHO insert",
       "text": "An early-90s console chip's echo. DELAY in 16 ms steps to 240 ms, FEEDBACK, LEVEL, and INVERT for a wide right side. The echo returns through eight taps of filter, heard and fed back. MODE picks the taps: CLEAR, DARK, WARM, THIN, HOLLOW, or OWN. TAPS sets each, -128 to 127; moving one makes them OWN.",
@@ -91,7 +97,7 @@
     },
     {
       "name": "LATENCY",
-      "where": "the master strip, under DAC",
+      "where": "the master strip, under MORE",
       "text": "Some inserts take time to process sound. Look beside INSERTS for the delay in milliseconds. The two pulses on PDC stand for delay compensation. Turn it on to line up the tracks, groups, sends and sidechains. Turn it off to hear the timing differences. LATENCY on the master includes the limiter's delay.",
       "cmds": ["mix.pdc"]
     },
@@ -103,8 +109,8 @@
     },
     {
       "name": "MOVES",
-      "where": "the top of the right side",
-      "text": "How a move of a bar is recorded and played back, the same setting as on ARRANGE.",
+      "where": "PERFORM, beside the rows",
+      "text": "How a move of a bar is recorded and played back. The setting lives on PERFORM; MIX follows it.",
       "cmds": []
     },
     {

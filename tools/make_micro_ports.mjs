@@ -3,6 +3,7 @@
 // for each, and ui/os/core/micro-ported.js (S88Micro.PORTED, which DESIGN opens) from the same SPL sources.
 //   node tools/make_micro_ports.mjs
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { splNames, splRead } from './spl_files.mjs'; // (a kind's scripts, in its subfolders too)
 import { createContext, runInContext } from 'node:vm';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,10 +21,10 @@ for (const name of ['micro','spl','spl-bands','spl-effect']) {
   const filename=join(UI,'os/core',name+'.js');
   runInContext(readFileSync(filename,'utf8'),chip,{filename});
 }
-const effects=join(UI,'spl/effects'), slots=new Map();
+const slots=new Map();
 const taken=new Set(chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name)));
-for (const file of readdirSync(effects).filter(f=>f.endsWith('.spl')).sort()) {
-  const src=readFileSync(join(effects,file),'utf8');
+for (const file of splNames('effects').map(n=>n+'.spl')) {
+  const src=splRead('effects',file.slice(0,-4));
   const fail=msg=>{ throw Error('effects/'+file+': '+msg); };
   const {factory,insert,revision}=chip.window.S88Spl.metadata(src,fail);
   if (revision && (!insert || revision!=='C')) fail('Use @revision C with an @insert');

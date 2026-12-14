@@ -1,9 +1,10 @@
-# SITCOM STING, of the YACHT ROCK family: 116 BPM, swung 50, 4/4, in D AEO.
+# SITCOM STING, SCREEN MUSIC · 116 BPM, swung 50, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js sitcom-sting
 use "genres"
 use "grooves"
 
 genre("SITCOM STING", "YACHT ROCK")
+tradition("SCREEN MUSIC")
 tempo(116, 50)
 meter("4/4")
 key("D", "AEO", "BLUES")

@@ -129,7 +129,7 @@ V.paintFilmstrip = (x, y, w, h) => {
       }
     }
     if (thumbs[i]) G.imageCrop(thumbs[i].surface.canvas, 0, 0, 64, 40, left + Math.floor((step - 2 - tw) / 2), y + 3, tw, th);
-    G.text(left + Math.floor((step - G.tw(String(k + 1), 'small')) / 2), y + h - 6, String(k + 1), active ? 'white' : 'g12', 'small');
+    K.elide('paint.fn' + k, left, y + h - 6, step, String(k + 1), active ? 'white' : 'g12', 'small', 'center');
     K.region(left, y, step - 2, h, { id: 'paint.thumb.' + k, cmd: 'paint.frame', args: { value: k }, cursor: 'finger',
       tip: 'Edit frame ' + (k + 1), click: () => C.exec('paint.frame', { value: k }) });
   }
@@ -138,13 +138,12 @@ V.paintFrames = (x, y, w, h) => {
   const u = PT.ui(), c = PT.clip(M.song, u.slot), play = PT.move.playing;
   G.fill(x - 2, y, w + 4, h, 'g2');
   const yy = y + Math.floor((h - 48) / 2);
-  K.button('paint.loop', x + 3, yy, 80, 22, { cmd: 'paint.move.play', label: play ? 'STOP' : 'PLAY', font: 'small' });
-  K.button('paint.onion', x + 3, yy + 26, 80, 22, { cmd: 'paint.onion', label: 'ONION', font: 'small' });
-  K.pick('paint.beats', x + 87, yy, 132, 22, Object.assign(C.bind('paint.beats', {}), { opts: PT.beatLabels, label: 'LOOP', lw: 36, lc: 'white', font: 'small' }));
-  K.menuButton('paint.default',x+87,yy+26,132,22,{cmd:'vid.scenes',label:'SET DEFAULT',font:'small',icon:'caret',
+  K.button('paint.loop', x + 3, yy, 80, 18, { cmd: 'paint.move.play', label: play ? 'STOP' : 'PLAY', font: 'small' });
+  K.button('paint.onion', x + 3, yy + 26, 80, 18, { cmd: 'paint.onion', label: 'ONION', font: 'small' });
+  K.pick('paint.beats', x + 87, yy, 132, 18, Object.assign(C.bind('paint.beats', {}), { opts: PT.beatLabels, label: 'LOOP', lw: 36, lc: 'white', font: 'small' }));
+  K.menuButton('paint.default',x+87,yy+26,132, 18, {cmd:'vid.scenes',label:'SET DEFAULT',font:'small',icon:'caret',
     tip:'Make this painting the default on a layer. Keep its cuts and wipes.',menuW:144,items:()=>V.layerDefaults(true)});
   if (c) V.paintFilmstrip?.(x + 226, y + 3, w - 226, h - 6);
-  if (!c || c.n === 1) K.elide('paint.animHint', x + (u.zoom > 1 ? 424 : 316), yy + 24, w - (u.zoom > 1 ? 428 : 320), c ? 'Choose + FRAME to draw the next pose.' : 'Draw here, then add a frame to animate it.', 'g12', 'small');
 };
 V.paintCanvas = (x, y, w, h) => {
   advance();
@@ -157,7 +156,7 @@ V.paintCanvas = (x, y, w, h) => {
   const covered = !stroke && !!V.paintCover && V.paintCover(v);
   if (covered) { /* drawn */ }
   else if (px) { refresh(px, pal, !!u.key, stroke ? stroke.n : 0); if (cvs) G.imageCrop(cvs.canvas, v.zx, v.zy, v.vw, v.vh, v.x, v.y, v.w, v.h); }
-  else { G.fill(v.x, v.y, v.w, v.h, 'black'); const say = 'SLOT ' + (u.slot + 1) + ' IS EMPTY: DRAW, AND IT IS A PICTURE'; K.label('paint.empty', v.x + 8, v.y + v.h / 2, v.w - 16, G.tw(say, 'ui') <= v.w - 16 ? say : 'SLOT ' + (u.slot + 1) + ' IS EMPTY', 'g8', 'ui', 'center'); }
+  else G.fill(v.x, v.y, v.w, v.h, 'black'); // (an empty slot: the canvas, bare; a mark on it makes the picture)
   for (const o of V.paintOverlays) if (o.on() && !(o.key === 'BRUSH' && (stroke || covered))) o.draw(v);
   if (covered) return;
   // a tool of its own command, dragged: its band, from the press to the pointer
@@ -211,17 +210,17 @@ V.paintPanel = (x, y, w, h) => {
     tip:'Remove this picture and all its frames. Undo brings them back.'});
   let yy = y + 26;
   // its frames: the one shown, back and on, one more, one less, CLEAR
-  K.button('paint.prev', x + 6, yy, 22, 20, { cmd: 'paint.step', args: { d: -1 }, label: '', icon: 'left' });
-  K.label('paint.fr', x + 32, yy + 10, 92, n ? 'FRAME ' + (u.frame + 1) + ' OF ' + n : 'NO FRAMES', 'ink', 'small');
-  K.button('paint.next', x + 126, yy, 22, 20, { cmd: 'paint.step', args: { d: 1 }, label: '', icon: 'right' });
+  K.button('paint.prev', x + 6, yy, 22, 18, { cmd: 'paint.step', args: { d: -1 }, label: '', icon: 'left' });
+  if (n) K.label('paint.fr', x + 32, yy + 10, 92, 'FRAME ' + (u.frame + 1) + ' OF ' + n, 'ink', 'small');
+  K.button('paint.next', x + 126, yy, 22, 18, { cmd: 'paint.step', args: { d: 1 }, label: '', icon: 'right' });
   const bw = Math.floor((w - 160) / 3);
-  K.button('paint.add', x + 154, yy, bw - 2, 20, { cmd: 'paint.addFrame', font: 'small' });
-  K.button('paint.del', x + 154 + bw, yy, bw - 2, 20, { cmd: 'paint.delFrame', font: 'small' });
-  K.button('paint.clr', x + 154 + 2 * bw, yy, bw - 2, 20, { cmd: 'paint.clear', font: 'small' });
+  K.button('paint.add', x + 154, yy, bw - 2, 18, { cmd: 'paint.addFrame', font: 'small' });
+  K.button('paint.del', x + 154 + bw, yy, bw - 2, 18, { cmd: 'paint.delFrame', font: 'small' });
+  K.button('paint.clr', x + 154 + 2 * bw, yy, bw - 2, 18, { cmd: 'paint.clear', font: 'small' });
   yy += 26;
   // the tools, eight a row, each its icon (its name is on the TOOL panel and its tip under the pointer)
   const TPR = 8, tw = Math.floor((w - 12) / TPR);
-  PT.tools.forEach((t, i) => K.button('paint.t.' + t.key, x + 6 + (i % TPR) * tw, yy + Math.floor(i / TPR) * 24, tw - 2, 22, { cmd: t.key === 'BRUSH' ? 'paint.pickup' : 'paint.tool', args: t.key === 'BRUSH' ? {} : { key: t.key }, label: '', icon: t.icon, on: u.tool === t.key }));
+  PT.tools.forEach((t, i) => K.button('paint.t.' + t.key, x + 6 + (i % TPR) * tw, yy + Math.floor(i / TPR) * 24, tw - 2, 18, { cmd: t.key === 'BRUSH' ? 'paint.pickup' : 'paint.tool', args: t.key === 'BRUSH' ? {} : { key: t.key }, label: '', icon: t.icon, on: u.tool === t.key }));
   yy += Math.ceil(PT.tools.length / TPR) * 24 + 4;
   // the brushes, each drawn as it is (and the one picked up), then the draw mode
   const nb = PT.BRUSHES.length + (PT.custom ? 1 : 0), bs = Math.min(26, Math.floor((w - 12) / nb));
@@ -244,12 +243,13 @@ V.paintPanel = (x, y, w, h) => {
   const swatch = (/** @type {number} */ k, /** @type {number} */ sx, /** @type {number} */ sy, /** @type {number} */ ww, /** @type {number} */ hh) => G.fill(sx, sy, ww, hh, V.hex12(pal[k] | 0));
   G.frame(x + 6, yy, 30, 30, 'black'); swatch(u.bg, x + 7, yy + 1, 28, 28); G.frame(x + 13, yy + 7, 16, 16, 'black'); swatch(u.fg, x + 14, yy + 8, 14, 14);
   K.region(x + 6, yy, 30, 30, { id: 'paint.fgbg', cursor: 'finger', cmd: 'paint.exchange', tip: C.tipOf('paint.exchange', {}), click: () => C.exec('paint.exchange') });
-  K.label('paint.fgL', x + 42, yy + 8, w - 196, 'COLOUR ' + u.fg + '  #' + hex(pal[u.fg]), 'ink', 'small');
-  K.label('paint.bgL', x + 42, yy + 22, w - 196, 'BACKGROUND ' + u.bg + '  #' + hex(pal[u.bg]), 'g5', 'small');
-  const sx = x + w - 150;
-  K.button('paint.protect', sx, yy, 68, 30, { cmd: 'paint.protect', label: 'PROTECT', font: 'small' });
-  K.button('paint.invert', sx + 70, yy, 74, 14, { cmd: 'paint.invertMask', label: 'INVERT', font: 'small' });
-  K.button('paint.free', sx + 70, yy + 16, 74, 14, { cmd: 'paint.freeMask', label: 'FREE ALL', font: 'small' });
+  K.label('paint.fgL', x + 42, yy + 8, w - 236, 'COLOUR ' + u.fg + '  #' + hex(pal[u.fg]), 'ink', 'small');
+  K.label('paint.bgL', x + 42, yy + 22, w - 236, 'BACKGROUND ' + u.bg + '  #' + hex(pal[u.bg]), 'g5', 'small');
+  // the stencil: PROTECT the drawing colour, INVERT, FREE ALL, three in a row over the palette they mark
+  { const sc = K.cols(x + w - 190, 184, ['1fr', '1fr', '1fr'], 2);
+    K.button('paint.protect', sc[0][0], yy + 6, sc[0][1], 18, { cmd: 'paint.protect', label: 'PROTECT', font: 'small' });
+    K.button('paint.invert', sc[1][0], yy + 6, sc[1][1], 18, { cmd: 'paint.invertMask', label: 'INVERT', font: 'small' });
+    K.button('paint.free', sc[2][0], yy + 6, sc[2][1], 18, { cmd: 'paint.freeMask', label: 'FREE ALL', font: 'small' }); }
   yy += 36;
   const gx = x + 6 + Math.floor((w - 12 - 32 * SW) / 2), gy = yy;
   for (let k = 0; k < 256; ++k) swatch(k, gx + (k % 32) * SW, gy + Math.floor(k / 32) * SW, SW, SW);
@@ -276,7 +276,7 @@ V.paintPanel = (x, y, w, h) => {
   // (each tab as wide as its name asks, what is left over shared out)
   const tws = ps.map(p => G.tw(p.name, 'small')), pad = (w - 12 - tws.reduce((a, b) => a + b, 0)) / ps.length;
   let px0 = 0;
-  ps.forEach((p, i) => { const a = Math.round(px0), b = Math.round(px0 += tws[i] + pad); K.button('paint.p.' + p.key, x + 6 + a, yy, b - a - 2, 20, { cmd: 'paint.panel', args: { key: p.key }, on: u.panel === p.key, label: p.name, font: 'small' }); });
+  ps.forEach((p, i) => { const a = Math.round(px0), b = Math.round(px0 += tws[i] + pad); K.button('paint.p.' + p.key, x + 6 + a, yy, b - a - 2, 18, { cmd: 'paint.panel', args: { key: p.key }, on: u.panel === p.key, label: p.name, font: 'small' }); });
   yy += 24;
   V.paintPanels[u.panel](x + 6, yy, w - 12, y + h - 4 - yy);
 };
@@ -286,7 +286,7 @@ V.paintPanels.TOOL = (x, y, w, h) => {
   const l = t.opts || [];
   const sequence = u.tool === 'DRAW' && u.brush < 0 && PT.brushFrames.length > 1;
   K.label('paint.tname', x + 4, y + 7, w - 8, sequence ? 'DRAW   ' + PT.brushFrames.length + ' FRAMES' : t.name, 'ink', 'small');
-  if (!l.length) { K.label('paint.noopt', x + 4, y + 21, w - 8, 'NO SETTINGS', 'g5', 'small'); return; }
+  if (!l.length) return;
   l.forEach((q, i) => {
     const ry = y + 16 + i * 24; if (ry + 20 > y + h) return;
     const b = Object.assign(C.bind('paint.opt', { key: q.key }), { label: q.label, col: 'amber' });

@@ -73,6 +73,16 @@ const CP = (/** @type {number} */ p, /** @type {number | null} */ i = null) => [
 // the one-line chord track the engine reads today follows the first sequence
 const sync = (/** @type {Song} */ s0, /** @type {Op[]} */ ops) => { const s = O.applyAll(s0, ops), first = PS(s)[0]; if (!first) return ops; const text = H.toText(first.chords), bars = clamp(Math.round(((first.chords[0] || {}).beats || 8) / 4), 1, 16);
   return s.prog && s.prog.text === text && s.prog.bars === bars ? ops : ops.concat([O.set(['prog'], { text, bars })]); };
+// the harmony cube's words: a move's name, a key move's, a place given bare ([x, y, z]) or as a map, what is wrong with a path
+/** @type {Record<string, string>} */
+const WALKS = { P: 'PARALLEL', L: 'LEADING TONE', R: 'RELATIVE', UP: 'A FIFTH UP', DOWN: 'A FIFTH DOWN' };
+/** @type {Record<string, string>} */
+const KEY_MOVES = { UP: 'A FIFTH UP', DOWN: 'A FIFTH DOWN', RELATIVE: 'TO THE RELATIVE', PARALLEL: 'TO THE PARALLEL' };
+const frameTo = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => a.move ? H.frameMove(s, a.move) : { key: a.key != null ? clamp(a.key | 0, 0, 11) : s.key || 0, scale: a.scale || s.scale || 'MAJOR' };
+const placeOf = (/** @type {any} */ e) => /** @type {HarmonyPlace} */ (Array.isArray(e) ? { at: e, beats: 4 } : e);
+const pathProblem = (/** @type {any} */ path) => !Array.isArray(path) || !path.length ? 'A path is a list of places' : path.length > 512 ? 'A sequence holds 512 chords at most'
+  : path.some(e => { const at = Array.isArray(e) ? e : e && e.at; return !Array.isArray(at) || at.length !== 3 || at.some(v => typeof v !== 'number' || !Number.isFinite(v)); }) ? 'Each place is [x, y, z] (or {at: [x, y, z], beats ...})'
+  : path.some(e => !Array.isArray(e) && e.q != null && !H.OFF_LATTICE.includes(e.q)) ? 'A quality kept on a place is one off the lattice: ' + H.OFF_LATTICE.join(', ') : '';
 const okChord = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!(PS(c.s)[a.p] && PS(c.s)[a.p].chords[a.i]);
 C.need('chords.chord', okChord, 'a chord of a sequence (p, i)');
 const chordArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const ps = PS(c.s).map((x, p) => x.chords.length ? p : -1).filter(p => p >= 0); if (!ps.length) return null; const p = ps[rnd(r, ps.length)]; return { p, i: rnd(r, PS(c.s)[p].chords.length) }; };
@@ -189,15 +199,20 @@ C.defs('global', [
     run: (c, a) => [O.set(a.where === 'track' ? ['tracks', c.t, 'tuning'] : ['tuning'], a.t)] },
   { id: 'tuning.import', args: { where: 'str' }, label: 'IMPORT SCALA', short: 'SCL', icon: 'import', tip: 'A Scala file: a scale, or a keyboard map over the tuning there', gen: (c, r) => ({ where: r() < 0.5 ? 'track' : 'song' }),
     run: (c, a) => { A.importTuning(a.where); } },
-  { id:'chords.circle',args:{},label:'FIFTHS',icon:'chord',tip:'Explore major and relative minor keys beside your chords',
-    on:()=>!!U.chords.circle,gen:()=>({}),run:()=>{ U.chords.circle=!U.chords.circle; U.chords.fifth=0; } },
+  // the page's three views: THE CUBE (the harmony cube, the sequence a path over the 24 triads), VOICES (each chord's
+  // notes and how the voices move), FIFTHS (the circle of fifths)
+  { id:'chords.view',args:{v:'int'},label:(c,a)=>['THE CUBE','VOICES','FIFTHS'][a.v]||'A VIEW',short:(c,a)=>['CUBE','VOICES','FIFTHS'][a.v]||'VIEW',noIcon:'its label',
+    when:(c,a)=>a.v>=0 && a.v<3,
+    tip:(c,a)=>['The 24 triads, your chords a path through them. Click a triad to add it','Each chord\'s notes, and how the voices move','Explore major and relative minor keys beside your chords'][a.v]||'',
+    on:(c,a)=>(U.chords.lattice?0:U.chords.circle?2:1)===a.v,gen:(c,r)=>({v:rnd(r,3)}),
+    run:(c,a)=>{ U.chords.lattice=a.v===0; U.chords.circle=a.v===2; U.chords.fifth=0; } },
   { id:'chords.inspect',args:{step:'int'},label:'INSPECT KEY',noIcon:'on the circle of fifths',
     tip:'Compare this key signature with the song. The song stays as it is.',
     gen:()=>({step:1}),run:(c,a)=>{ U.chords.fifth=((a.step%12)+12)%12; } },
   { id: 'chord.select', args: { i: 'int', p: 'int' }, label: 'A CHORD', icon: 'chord', requires: ['chords.chord'], tip: (c, a) => okChord(c, a) ? 'Edit ' + H.name(PS(c.s)[a.p].chords[a.i], c.s) : '', gen: chordArgs,
     run: (c, a) => { U.chords.p = a.p; U.chords.sel = a.i; hear(PS(c.s)[a.p].chords[a.i], c.s); } },
   { id: 'chord.close', args: {}, label: 'CLOSE', icon: 'windowClose', when: () => U.chords.sel >= 0, tip: 'Close the chord editor', gen: () => ({}), run: () => { U.chords.sel = -1; } },
-  { id: 'chord.deg', get: (c, a) => { const ch = (PS(c.s)[a.p].chords[a.i] || {}); return ch.root ? 7 : Math.max(0, H.DEGREES.indexOf(String(ch.deg || 'I').replace(/^[b#]/, ''))); }, opts: () => H.DEGREES.concat(['ROOT']), args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'DEGREE', noIcon: 'a choice', requires: ['chords.chord'], tip: 'The chord\'s degree in the song\'s key, or a fixed ROOT', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 8) }) : null; },
+  { id: 'chord.deg', get: (c, a) => { const ch = (PS(c.s)[a.p].chords[a.i] || {}); return ch.root ? 7 : Math.max(0, H.DEGREES.indexOf(String(ch.deg || 'I').replace(/^[b#]/, '').toUpperCase())); }, opts: () => H.DEGREES.concat(['ROOT']), args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'DEGREE', noIcon: 'a choice', requires: ['chords.chord'], tip: 'The chord\'s degree in the song\'s key, or a fixed ROOT', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 8) }) : null; },
     run: (c, a) => a.value >= 7 ? setChord(c, a, { root: H.rootNames(c.s)[H.rootPc(PS(c.s)[a.p].chords[a.i], c.s)], deg: '' }) : setChord(c, a, { deg: H.DEGREES[a.value], root: '' }) },
   { id: 'chord.root', get: (c, a) => H.rootPc(PS(c.s)[a.p].chords[a.i] || {}, c.s), opts: (c,a) => H.rootNames(c.s,PS(c.s)[a.p]?.chords[a.i]?.root), args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'ROOT', noIcon: 'a choice', requires: ['chords.chord'], tip: 'A fixed root note (it does not follow the key)', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 12) }) : null; }, run: (c, a) => setChord(c, a, { root: H.rootNames(c.s,PS(c.s)[a.p].chords[a.i].root)[a.value], deg: '' }) },
   { id: 'chord.q', get: (c, a) => Math.max(0, H.QUALS.indexOf((PS(c.s)[a.p].chords[a.i] || {}).q)), opts: () => H.QUALS, args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'QUALITY', noIcon: 'a choice', requires: ['chords.chord'], tip: 'The chord\'s quality: major, minor, sevenths, suspended ...', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, H.QUALS.length) }) : null; }, run: (c, a) => setChord(c, a, { q: H.QUALS[a.value] }) },
@@ -213,6 +228,33 @@ C.defs('global', [
   { id: 'chord.remove', args: { i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: 'DELETE THE CHORD', icon: 'trash', requires: ['chords.chord'], tip: 'Take the chord out of the sequence', gen: chordArgs, run: (c, a) => { U.chords.sel = Math.min(a.i, PS(c.s)[a.p].chords.length - 2); return sync(c.s, [O.remove(CP(a.p), a.i)]); } },
   { id: 'chord.move', args: { i: 'int', p: 'int', to: 'int' }, label: 'MOVE A CHORD', icon: 'hand', when: (c, a) => okChord(c, a) && a.to >= 0 && a.to < PS(c.s)[a.p].chords.length && a.to !== a.i, tip: 'Drag a chord to another place in the sequence', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { to: rnd(r, PS(c.s)[x.p].chords.length) }) : null; },
     run: (c, a) => { U.chords.sel = a.to; return sync(c.s, [O.move(CP(a.p), a.i, 1, a.to)]); } },
+  // ---- the harmony cube (docs/CUBE.md part two, step 3): walk the lattice from a chord, a sequence from a path, the
+  // song's frame moved (a key change). The sequences stay the truth: the cube is a way to see and edit them.
+  { id: 'chord.walk', args: { i: 'int', move: 'str', p: 'int' }, label: (c, a) => WALKS[a.move] || 'WALK THE LATTICE', icon: 'chord', when: (c, a) => okChord(c, a) && H.MOVES.includes(a.move) && PS(c.s)[a.p].chords.length < 512,
+    whyNot: (c, a) => okChord(c, a) && !H.MOVES.includes(a.move) ? 'A move is P, L, R, UP or DOWN' : '',
+    tip: (c, a) => { if (!okChord(c, a) || !H.MOVES.includes(a.move)) return 'One step on the lattice from this chord, added after it'; const ch = PS(c.s)[a.p].chords[a.i], to = H.walk(ch, c.s, a.move); return 'Add ' + H.name(to, c.s) + ' after ' + H.name(ch, c.s) + (a.move === 'UP' || a.move === 'DOWN' ? ': a fifth ' + a.move.toLowerCase() + ', one note kept' : ': two notes kept'); },
+    gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { move: H.MOVES[rnd(r, H.MOVES.length)] }) : null; },
+    run: (c, a) => /** @type {RunnableCommand} */ (C.get('chord.add')).run(c, { p: a.p, i: a.i, chord: H.walk(PS(c.s)[a.p].chords[a.i], c.s, a.move) }) },
+  { id: 'prog.path', args: { p: 'int', path: 'list' }, writes: ['progs', 'prog'], label: 'A SEQUENCE FROM A PATH', icon: 'chord', when: (c, a) => !!PS(c.s)[a.p] && !pathProblem(a.path), whyNot: (c, a) => PS(c.s)[a.p] ? pathProblem(a.path) : 'No such sequence',
+    tip: 'Set the chords from a path through the harmony cube, a chord a place',
+    gen: (c, r) => ({ p: rnd(r, PS(c.s).length), path: Array.from({ length: 1 + rnd(r, 6) }, () => ({ at: [rnd(r, 3), rnd(r, 4), rnd(r, 2)], beats: 4 })) }),
+    run: (c, a) => { const chords = H.chordsOf(a.path.map(placeOf), c.s); U.chords.sel = Math.min(U.chords.sel, chords.length - 1); return sync(c.s, [O.set(CP(a.p), chords)]); } },
+  { id: 'song.modulate', args: { key: 'int?', move: 'str?', scale: 'str?' }, label: (c, a) => a.move ? KEY_MOVES[a.move] || 'CHANGE KEY' : 'CHANGE KEY', icon: (c, a) => a.move === 'DOWN' ? 'down' : a.move === 'UP' ? 'up' : 'chord',
+    when: (c, a) => a.move ? !!KEY_MOVES[a.move] : a.key != null || a.scale != null ? (a.key == null || (a.key >= 0 && a.key < 12)) && (a.scale == null || !!M.SCALES[a.scale]) : false,
+    whyNot: 'A move (UP, DOWN, RELATIVE, PARALLEL), or a key 0..11 and a scale the machine knows',
+    tip: (c, a) => { const to = frameTo(c.s, a); return 'Move the song to ' + M.NOTE_NAMES[to.key] + ' ' + to.scale + ', every chord and note with it'; },
+    gen: (c, r) => ({ move: Object.keys(KEY_MOVES)[rnd(r, 4)] }),
+    run: (c, a) => { const from = { key: c.s.key || 0, scale: c.s.scale || 'MAJOR' }, to = frameTo(c.s, a);
+      if (to.key === from.key && to.scale === from.scale) return [];
+      /** @type {DocOp[]} */
+      const ops = [O.set(['key'], to.key), O.set(['scale'], to.scale)];
+      PS(c.s).forEach((pr, p) => { ops.push(O.set(CP(p), pr.chords.map(ch => H.modulateChord(ch, from, to)))); if (pr.home) ops.push(O.set(['progs', p, 'home'], H.modulateChord(pr.home, from, to))); });
+      const move = (/** @type {Note[]} */ ns) => ns.map(n => Object.assign({}, n, { n: clamp(H.modulateNote(n.n, from, to), 0, 127) }));
+      c.s.tracks.forEach((tr, t) => { if (tr.mode === 3 || tr.mode === 4) return; tr.patterns.forEach((pt, k) => {
+        if (pt.notes.length) ops.push(O.set(['tracks', t, 'patterns', k, 'notes'], move(pt.notes)));
+        (pt.subs || []).forEach((sb, j) => ops.push(O.set(['tracks', t, 'patterns', k, 'subs', j, 'vars'], sb.vars.map(v => Object.assign({}, v, { notes: move(v.notes) }))))); }); });
+      Host.say('The song is in ' + M.NOTE_NAMES[to.key] + ' ' + to.scale + ' now. Its chords and notes went with it');
+      return sync(c.s, ops); } },
   { id: 'prog.transpose', args: { d: 'int', p: 'int' }, label: 'TRANSPOSE THE SEQUENCE', icon: (c, a) => a.d < 0 ? 'down' : 'up', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length > 0, tip: (c, a) => 'Every chord of the sequence a step ' + (a.d < 0 ? 'down' : 'up') + '', gen: (c, r) => Object.assign(progArgs(c, r), { d: r() < 0.5 ? -1 : 1 }),
     run: (c, a) => sync(c.s, PS(c.s)[a.p].chords.map((ch, i) => { const n = Object.assign({}, ch); if (n.root) n.root = H.ROOTS[((H.rootPc(n,c.s)+a.d)%12+12)%12]; else { const m = /** @type {RegExpExecArray} */ (/^(b|#)?(.+)$/.exec(n.deg || 'I')), d = (H.DEGREES.indexOf(m[2]) + a.d + 7) % 7; n.deg = (m[1] || '') + H.DEGREES[d]; n.q = H.diatonic(H.DEGREES[d], c.s) === 'MIN' && n.q === 'MAJ' ? 'MIN' : H.diatonic(H.DEGREES[d], c.s) === 'MAJ' && n.q === 'MIN' ? 'MAJ' : n.q; } return O.set(CP(a.p, i), n); })) },
   { id: 'prog.new', args: {}, label: 'A NEW SEQUENCE', icon: 'newdoc', when: c => PS(c.s).length < 64, tip: 'A new chord sequence (I IV V I to start)', gen: () => ({}),
@@ -223,7 +265,7 @@ C.defs('global', [
     gen: (c, r) => { const ok = A.chordLib(c.s).map((x, i) => x.head ? -1 : i).filter(i => i >= 0); return { lib: ok[rnd(r, ok.length)] }; }, run: (c, a) => /** @type {RunnableCommand} */ (C.get('prog.new')).run(c, a) },
   { id: 'prog.dup', args: { p: 'int' }, label: 'DUPLICATE THE SEQUENCE', icon: 'dup', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s).length < 64, tip: 'Copy this sequence', gen: progArgs,
     run: (c, a) => { const x = A.copyProg(c.s, a.p); U.chords.p = PS(c.s).length; return [O.insert(['progs'], PS(c.s).length, x)]; } },
-  { id: 'prog.rename', args: { p: 'int' }, label: 'RENAME THE SEQUENCE', icon: 'rename', when: (c, a) => !!PS(c.s)[a.p], tip: 'Rename the sequence', prompt: { title: 'RENAME SEQUENCE', text: "The sequence's name:", value: (c, a) => PS(c.s)[a.p].name || '', max: 24 }, gen: (c, r) => Object.assign(progArgs(c, r), { value: 'SEQ ' + rnd(r, 99) }),
+  { id: 'prog.rename', args: { p: 'int' }, label: 'RENAME THE SEQUENCE', icon: 'rename', when: (c, a) => !!PS(c.s)[a.p], tip: 'Rename the sequence', prompt: { title: 'RENAME SEQUENCE', text: "The sequence's name:", value: (c, a) => PS(c.s)[a.p].name || 'SEQ ' + (a.p + 1), max: 24 }, gen: (c, r) => Object.assign(progArgs(c, r), { value: 'SEQ ' + rnd(r, 99) }),
     run: (c, a) => [O.set(['progs', a.p, 'name'], String(a.value).slice(0, 24))] },
   { id: 'prog.remove', args: { p: 'int' }, label: 'DELETE THE SEQUENCE', icon: 'trash', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s).length > 1, tip: 'Delete the sequence', gen: progArgs,
     run: (c, a) => { const id = PS(c.s)[a.p].id; U.chords.p = 0; U.chords.sel = -1; return sync(c.s, c.s.scenes.map((sc, k) => sc.prog === id ? O.set(['scenes', k, 'prog'], undefined) : null).filter(x => x !== null).concat([O.remove(['progs'], a.p)])); } },

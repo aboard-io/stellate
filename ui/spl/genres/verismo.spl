@@ -1,9 +1,10 @@
-# VERISMO, of the FADO family: 76 BPM, straight, 4/4, in E AEO.
+# VERISMO, OPERA · 76 BPM, straight, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js verismo
 use "genres"
 use "grooves"
 
 genre("VERISMO", "FADO")
+tradition("OPERA")
 tempo(76, 0)
 meter("4/4")
 key("E", "AEO", "AEO")

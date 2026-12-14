@@ -1,0 +1,13 @@
+{
+  "name": "TAKEOFF",
+  "icon": "rx:TAKEOFF",
+  "about": "Hear the tape speed up, jump to double time and end in an echo.",
+  "slot": 22,
+  "colour": "t3",
+  "pad": "rx:TAKEOFF",
+  "steps": [
+    {"op": "SPEEDUP", "parts": 2},
+    {"op": "DOUBLE", "parts": 1},
+    {"op": "ECHOOUT", "parts": 1}
+  ]
+}

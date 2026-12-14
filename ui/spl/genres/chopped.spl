@@ -1,9 +1,10 @@
-# CHOPPED, of the G-FUNK family: 70 BPM, swung 50, 4/4, in G AEO.
+# CHOPPED, SOUTHERN RAP · 70 BPM, swung 50, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js chopped
 use "genres"
 use "grooves"
 
 genre("CHOPPED", "G-FUNK")
+tradition("SOUTHERN RAP")
 tempo(70, 50)
 meter("4/4")
 key("G", "AEO", "BLUES")
@@ -17,7 +18,7 @@ drums({K: "x.........x.....", S: "....x.......x..x", H: "x...x...x...xx.."})
 themes(themes_g__funk())
 
 drummer("DRUM:TIGHT KIT", "80", 8, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 15, 0)
+bass("PATCH:SUB BASS", "SUB BASS", 0, 15, 0)
 chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -21, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -19, 0)
 colour(0, "SOFT", 40, 70, 0, 0, 15, "NONE", 0, "FREE", 0)

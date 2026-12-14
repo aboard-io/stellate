@@ -1,9 +1,10 @@
-# AFROBEAT, a family of its own: 112 BPM, swung 20, 4/4, in D DOR.
+# AFROBEAT, WEST AFRICAN · 112 BPM, swung 20, 4/4, in D DOR.
 # Run from an empty machine: node tools/genres.js afrobeat
 use "genres"
 use "grooves"
 
 genre("AFROBEAT", "")
+tradition("WEST AFRICAN")
 tempo(112, 20)
 meter("4/4")
 key("D", "DOR", "DOR")
@@ -17,7 +18,7 @@ drums({K: "x.......x.x.....", S: "....x.......x..x", H: "x.xxx.xxx.xxx.x.", O: "
 themes(themes_afrobeat())
 
 drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("ANALOG:SQR BASS", "BASS", 0, -1, 0)
+bass("PATCH:FINGER BASS", "FINGER BASS", 0, -1, 0)
 chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 14, 1)
 lead("FM6:BRASS", "HORNS", "HORN", "HOLD", "CLEAN", 1, 0)
 colour(0, "SOFT", 40, 70, 0, 0, 15, "NONE", 0, "FREE", 0)

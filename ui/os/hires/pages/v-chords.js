@@ -18,21 +18,28 @@ V.add({ key: 'chords', name: 'CHORDS', icon: 'chord', tip: 'Edit the song\'s cho
 // the sequence alone. The insert position belongs to the clicked button.
 /** @param {string} id @param {number} x @param {number} y @param {number} p @param {number} i @param {boolean} end */
 function addButton(id,x,y,p,i,end) {
-  K.menuButton(id,x,y,end?80:22,end?16:18,{
-    label:end?'CHORD':'',icon:'plus',primary:end,font:'small',menuW:200,
+  // (K.menuButton's part, done here so the region names the command its menu runs)
+  const w=end?80:22,h=end?24:K.H;
+  const open=()=>{
+    const items=/** @type {MenuItem[]} */ (window.S88App.chordAddItems(M.song,p,i).map(it=>
+      'head' in it?{sep:true,label:it.head}:Object.assign(C.itemOpts(it.cmd,it.args),it,{icon:null})));
+    K.openMenu(id,x,y+h+1,200,items,-1,k=>{const it=items[k]; if (it && it.cmd) C.exec(it.cmd,it.args);});
+  };
+  K.button(id,x,y,w,h,{
+    label:end?'CHORD':'',icon:'plus',primary:end,cmds:['chord.add'],args:{p,i},
+    on:!!K.menu && K.menu.id===id,click:null,
     disabled:!C.can('chord.add',{p,i}),tip:end?'Add a chord at the end':'Add a chord after this one',
-    items:()=>window.S88App.chordAddItems(M.song,p,i).map(it=>
-      'head' in it?{sep:true,label:it.head}:{...it,icon:null})
+    down:()=>{ if (K.menu && K.menu.id===id) { K.menu=null; return; } open(); }
   });
 }
 // ======================================================================= the editor of one chord: a strip
-/** @param {number} x @param {number} y @param {number} w @returns {number} */
-V.chordEditor = (x, y, w) => {
+/** @param {number} x @param {number} y @param {number} w @param {boolean} [walked] the harmony cube is shown: its arrows walk the lattice, not a row here @returns {number} */
+V.chordEditor = (x, y, w, walked) => {
   const s = M.song, p = U.chords.p, pr = s.progs[p], i = U.chords.sel, ch = pr && pr.chords[i];
   if (!ch) return 0;
   const A = { p, i }, f = K.flow(x, y, 4);
   G.fill(x - 2, y - 2, w + 4, 46, 'g12'); G.frame(x - 2, y - 2, w + 4, 46, 'g6');
-  K.label('ch.name', f.take(76), y + 9, 74, H.name(ch, s), 'ink', 'head');
+  K.label('ch.name', f.take(76), y + 9, 74, H.name(ch, s), 'ink', 'ui');
   K.pick('ch.deg', f.take(76), y, 76, 18, C.bind('chord.deg', A));
   if (ch.root) K.pick('ch.root', f.take(54), y, 54, 18, /** @type {PickOpts} */ (C.bind('chord.root', A, { cols: 2 })));
   K.pick('ch.q', f.take(80), y, 80, 18, /** @type {PickOpts} */ (C.bind('chord.q', A, { menuW:260, short:(/** @type {number} */ v)=>H.QUALS[v],
@@ -41,12 +48,16 @@ V.chordEditor = (x, y, w) => {
   K.pick('ch.bass', f.take(70), y, 70, 18, C.bind('chord.bass', A, { label: 'BASS', cols: 2 }));
   K.field('ch.beats', f.take(84), y, 84, 18, C.bind('chord.beats', A, { label: 'BEATS' }));
   if (f.x+22<=x+w) addButton('ch.add',f.take(22),y,p,i,false);
-  for (const [id, cmd, args] of /** @type {[string, string, CommandArgs][]} */ ([['ch.dup', 'chord.dup', A], ['ch.del', 'chord.remove', A], ['ch.tdn', 'prog.transpose', { p, d: -1 }], ['ch.tup', 'prog.transpose', { p, d: 1 }], ['ch.x', 'chord.close', {}]]))
+  for (const [id, cmd, args] of /** @type {[string, string, CommandArgs][]} */ ([['ch.dup', 'chord.dup', A], ['ch.del', 'chord.remove', A], ['ch.x', 'chord.close', {}]]))
     if (f.x + 22 <= x + w) K.button(id, f.take(22), y, 22, 18, { cmd, args, label: '' });
-  // what usually comes next
-  const g = K.flow(x, y + 22, 3);
+  // what usually comes next; on the right, a step on the harmony cube's lattice (P, L, R, a fifth up or down)
+  const g = K.flow(x, y + 22, 3), walkW = walked ? 0 : 44 + H.MOVES.length * 27;
   K.label('ch.nxt', g.take(70), y + 31, 68, 'NEXT:', 'g4', 'small');
-  H.suggest(ch, s).slice(0, 6).forEach((sg, k) => { const nm = H.name(sg, s), bw = Math.ceil(G.tw(nm, 'ui')) + 12; if (g.x + bw > x + w) return; K.button('ch.sg' + k, g.take(bw), y + 22, bw, 18, { cmd: 'chord.suggest', args: Object.assign({ chord: sg }, A), label: nm, icon: null, tip: 'Add ' + nm + ' after this one' }); });
+  H.suggest(ch, s).slice(0, 6).forEach((sg, k) => { const nm = H.name(sg, s), bw = Math.ceil(G.tw(nm, 'ui')) + 12; if (g.x + bw > x + w - walkW) return; K.button('ch.sg' + k, g.take(bw), y + 22, bw, 18, { cmd: 'chord.suggest', args: Object.assign({ chord: sg }, A), label: nm, icon: null, tip: 'Add ' + nm + ' after this one' }); });
+  if (walked) return 48;
+  const wf = K.flow(x + w - walkW, y + 22, 3);
+  K.label('ch.walkl', wf.take(41), y + 31, 41, 'WALK', 'g4', 'small');
+  H.MOVES.forEach(mv => K.button('ch.walk' + mv, wf.take(24), y + 22, 24, 18, { cmd: 'chord.walk', args: Object.assign({ move: mv }, A), label: mv === 'UP' || mv === 'DOWN' ? '' : mv, icon: mv === 'UP' ? 'up' : mv === 'DOWN' ? 'down' : null }));
   return 48;
 };
 
@@ -96,52 +107,58 @@ V.chordLane = (x, y, h, gx, gw, labW, bx, bw, b0, visBars, hwheel, vwheel) => {
 /** @param {Rect} r */
 function draw(r) {
   const s = M.song, progs = s.progs; U.chords.p = clamp(U.chords.p, 0, progs.length - 1);
-  const p = U.chords.p, pr = progs[p], c = V.header(r, 'CHORDS', 'chord');
-  K.pick('ch.pick', r.x + 140, r.y + 4, 220, 18, Object.assign(C.bind('chords.pick'), { opts: progs.map(q => /** @type {string} */ (q.name)), label: undefined, short: (/** @type {number} */ v) => String(progs[v].name).slice(0, 10) }));
-  const hb = K.flow(r.x + 366, r.y + 4, 4);
-  for (const [id, cmd, args] of /** @type {[string, string, CommandArgs][]} */ ([['ch.new', 'prog.new', {}], ['ch.pdup', 'prog.dup', { p }], ['ch.ren', 'prog.rename', { p }], ['ch.pdel', 'prog.remove', { p }], ['ch.ptdn', 'prog.transpose', { p, d: -1 }], ['ch.ptup', 'prog.transpose', { p, d: 1 }]])) K.button(id, hb.take(24), r.y + 4, 24, 18, { cmd, args, label: '' });
-  const used = s.scenes.filter(sc => (sc.prog || progs[0].id) === pr.id).map(sc => sc.name);
-  K.elide('ch.used', hb.x + 6, r.y + 13, r.x + r.w - hb.x - 12, used.length ? 'PLAYED BY ' + used.join(', ') : 'NO SCENE PLAYS IT', 'g11', 'small');
+  const p = U.chords.p, pr = progs[p], lattice = !!U.chords.lattice, circle = !lattice && !!U.chords.circle, view = lattice ? 0 : circle ? 2 : 1;
+  // the views: the harmony cube, how the voices move, or the circle of fifths. The sequence's own actions; DELETE, the sixth, under MORE
+  const c = V.header(r, 'CHORDS', 'chord', {
+    views: ['ch.cube', 'ch.voices', 'ch.fifths'].map((id, v) => ({ id, cmd: 'chords.view', args: { v }, label: ['CUBE', 'VOICES', 'FIFTHS'][v], icon: null, on: view === v })),
+    actions: /** @type {[string, string, CommandArgs][]} */ ([['ch.new', 'prog.new', {}], ['ch.pdup', 'prog.dup', { p }], ['ch.ren', 'prog.rename', { p }], ['ch.ptdn', 'prog.transpose', { p, d: -1 }], ['ch.ptup', 'prog.transpose', { p, d: 1 }], ['ch.pdel', 'prog.remove', { p }]]).map(([id, cmd, args]) => ({ id, cmd, args, label: '' })) });
+  K.pick('ch.pick', c.hx, r.y + 4, Math.min(220, c.hw), K.H, Object.assign(C.bind('chords.pick'), { opts: progs.map(q => /** @type {string} */ (q.name)), label: undefined, short: (/** @type {number} */ v) => String(progs[v].name).slice(0, 10) }));
   // the library, on the left
   const lw = 190, lx = c.x + 6;
   K.label('ch.libl', lx, c.y + 6, lw, 'START FROM', 'g4', 'small');
   const lib = V.chordLib(s);
   K.list('ch.lib', lx, c.y + 14, lw, c.h - 20, { n: lib.length, rowH: 30, cmd: 'prog.library',
     draw: (i, x, y, w, h, hv, sel) => { const L = lib[i];
-      if (L.head) { G.fill(x, y, w, h, 'g4'); K.elide('ch.lh' + i, x + 6, y + h / 2, w - 12, L.head, 'white', 'head'); return; }
+      if (L.head) { G.fill(x, y, w, h, 'g4'); K.elide('ch.lh' + i, x + 6, y + h / 2, w - 12, L.head, 'white', 'ui'); return; }
       const Q = /** @type {ChordLibSeq} */ (L); // (not a caption)
       K.elide('ch.ln' + i, x + 6, y + 10, w - 12, Q.name, sel ? 'white' : 'ink'); K.elide('ch.lt' + i, x + 6, y + 22, w - 12, Q.text, sel ? 'white' : 'g5', 'small'); },
     click: i => { if (!lib[i].head) C.exec('prog.library', { lib: i }); }, tip: i => lib[i].head ? lib[i].tip : C.tipOf('prog.library', { lib: i }) });
-  // the sequence: its chords as blocks, as long as their beats
-  const ex = lx + lw + 10, ew = c.x + c.w - 6 - ex, total = Math.max(16, pr.chords.reduce((a, q) => a + q.beats, 0)), bw = ew / total * 4;
-  let y = c.y;
-  K.pick('ch.tuning', ex + ew - 80 - 6 - 30 - 4 - 160, y, 160, 16, Object.assign(C.bind('song.tuning', {}, { label: 'TUNING', lw: 50 }), { opts: V.tuningOpts(s.tuning), menuW: 160 }));
-  K.button('ch.scl', ex + ew - 80 - 6 - 30, y, 30, 16, { cmd: 'tuning.import', args: { where: 'song' }, label: 'SCL', icon: null, font: 'small' });
-  K.button('ch.circle',ex+ew-376,y,90,16,{cmd:'chords.circle',label:U.chords.circle?'VOICES':'FIFTHS',font:'small'});
-  K.elide('ch.seq', ex, y + 6, Math.min(300, ew - 386), pr.name + ' · ' + pr.chords.length + ' CHORDS · ' + Math.round(pr.chords.reduce((a, q) => a + q.beats, 0) / 4 * 10) / 10 + ' BARS', 'g3', 'small');
-  addButton('ch.addend',ex+ew-80,y,p,pr.chords.length-1,true);
-  y += 20;
-  const by = y, bh = 40, playing = window.S88App.playingChord(p);
-  G.well(ex, by, ew, bh, 'well2');
+  // the sequence, a panel: its chords as blocks, as long as their beats; the chord chosen; who follows. The song's
+  // tuning, set once a song, under MORE.
+  const ex = lx + lw + 10, ew = c.x + c.w - 6 - ex, total = Math.max(16, pr.chords.reduce((a, q) => a + q.beats, 0));
+  const used = s.scenes.filter(sc => (sc.prog || progs[0].id) === pr.id).map(sc => sc.name), more = K.isMore('chords.tuning');
+  const editing = U.chords.sel >= 0 && !!pr.chords[U.chords.sel], bh = 40, ph = 30 + bh + 8 + (editing ? 54 : 0) + K.H + (more ? K.ROW : 0);
+  const title = G.fit(pr.name + ' · ' + pr.chords.length + ' CHORDS · ' + Math.round(pr.chords.reduce((a, q) => a + q.beats, 0) / 4 * 10) / 10 + ' BARS · ' + (used.length ? 'PLAYED BY ' + used.join(', ') : 'NO SCENE PLAYS IT'), ew - 96, 'ui');
+  const pn = K.panel(ex, c.y, ew, ph, title, { icon: 'chord', right: 64 });
+  K.more('chords.tuning', ex + ew - 60, c.y + 2, 54, { tip: 'The song\'s tuning, and a Scala file for it' });
+  let y = pn.y;
+  const by = y, gw = pn.w - 86, bw = gw / total * 4, playing = window.S88App.playingChord(p);
+  addButton('ch.addend', pn.x + pn.w - 80, by + 8, p, pr.chords.length - 1, true);
+  G.well(pn.x, by, gw, bh, 'well2');
   let beat = 0; const blocks = /** @type {{ k?: number, p: number, i: number, x0: number, ww: number, first: boolean }[]} */ ([]);
-  pr.chords.forEach((ch, i) => { const x0 = ex + beat * bw / 4, ww = ch.beats * bw / 4, sel = U.chords.sel === i; G.fill(x0 + 1, by + 2, ww - 2, bh - 4, sel ? 'select' : i % 2 ? 'wellLine2' : 'wellBar'); G.fill(x0, by + 2, 1, bh - 4, 'amber'); G.fill(x0 + ww - 3, by + 8, 2, bh - 16, 'wellText');
+  pr.chords.forEach((ch, i) => { const x0 = pn.x + beat * bw / 4, ww = ch.beats * bw / 4, sel = U.chords.sel === i; G.fill(x0 + 1, by + 2, ww - 2, bh - 4, sel ? 'select' : i % 2 ? 'wellLine2' : 'wellBar'); G.fill(x0, by + 2, 1, bh - 4, 'amber'); G.fill(x0 + ww - 3, by + 8, 2, bh - 16, 'wellText');
     if (playing === i) G.fill(x0 + 1, by + bh - 6, Math.max(1, ww - 2), 4, 'plus');
     K.elide('ch.b' + i, x0 + 4, by + bh / 2, ww - 8, H.name(ch, s), sel ? 'white' : 'wellHi', 'ui'); blocks.push({ p, i, x0, ww, first: true }); beat += ch.beats; });
   const at = (/** @type {number} */ mx) => blocks.find(b => mx >= b.x0 && mx < b.x0 + b.ww);
-  K.region(ex, by, ew, bh, { id: 'ch.blocks', cursor: 'finger', cmds: ['chord.select', 'chord.beats', 'chord.move'], tip: 'Click a chord to edit it',
+  K.region(pn.x, by, gw, bh, { id: 'ch.blocks', cursor: 'finger', cmds: ['chord.select', 'chord.beats', 'chord.move'], tip: 'Click a chord to edit it',
     down: mx => { const b = at(mx), d = /** @type {KitDrag} */ (K.drag); if (!b) return; C.exec('chord.select', { p, i: b.i }); d.b = b; d.mode = mx > b.x0 + b.ww - 6 ? 'len' : 'move'; d.beats0 = pr.chords[b.i].beats; },
     move: mx => { const d = /** @type {KitDrag} */ (K.drag); if (!d.b || !d.moved) return; const merge = { merge: 'drag:' + d.t0 }; if (d.mode === 'len') C.exec('chord.beats', { p, i: d.b.i, beats: d.beats0 + Math.round((mx - d.x0) / (bw / 4)) }, merge); else { const t = at(mx); if (t && t.i !== d.b.i) { C.exec('chord.move', { p, i: d.b.i, to: t.i }, merge); d.b = Object.assign({}, d.b, { i: t.i }); } } } });
   y += bh + 8;
-  if (U.chords.p === p && U.chords.sel >= 0) y += V.chordEditor(ex, y, ew) + 4;
+  if (editing) y += V.chordEditor(pn.x + 2, y + 2, pn.w - 4, lattice) + 6;
   // who follows the chords: a chip a pitched track (amber: the chords move it), and the way to make them all follow
   { const pitched = s.tracks.map((t, i) => t.mode !== 3 ? i : -1).filter(i => i >= 0), un = V.unfollowing(s);
-    K.label('ch.fl', ex, y + 9, 56, 'FOLLOW', un.length === pitched.length ? 'recDk' : 'g3', 'small');
-    const bwid = un.length ? 168 : 0, cw = Math.min(70, Math.floor((ew - 60 - bwid - 6) / Math.max(1, pitched.length)) - 2);
+    K.label('ch.fl', pn.x, y + 9, 56, 'FOLLOW', un.length === pitched.length ? 'recDk' : 'g3', 'small');
+    const bwid = un.length ? 168 : 0, cw = Math.min(70, Math.floor((pn.w - 60 - bwid - 6) / Math.max(1, pitched.length)) - 2);
     pitched.forEach((t, k) => { const tr = s.tracks[t], fo = tr.follow || 'DEGREE';
-      K.menuButton('ch.f' + t, ex + 58 + k * (cw + 2), y, cw, 18, { cmd: 'menu.follow', icon: null, label: G.fit(tr.name, cw - 8, 'small'), on: fo !== 'OFF', col: 'amber', ink: 'ink', inkOff: 'g6', font: 'small', menuW: 210,
+      K.menuButton('ch.f' + t, pn.x + 58 + k * (cw + 2), y, cw, K.H, { cmd: 'menu.follow', icon: null, label: G.fit(tr.name, cw - 8, 'small'), on: fo !== 'OFF', col: 'amber', ink: 'ink', inkOff: 'g6', font: 'small', menuW: 210,
         tip: tr.name + (fo !== 'OFF' ? ' follows the chords: ' + fo : ' does not follow the chords'), items: () => V.followItems(t) }); });
-    if (un.length) K.button('ch.adopt', ex + ew - bwid, y, bwid, 18, { cmd: 'follow.adopt', args: {}, icon: 'chord', face: 'amber', font: 'small', label: 'MAKE THEM FOLLOW' });
-    y += 24; }
+    if (un.length) K.button('ch.adopt', pn.x + pn.w - bwid, y, bwid, K.H, { cmd: 'follow.adopt', args: {}, icon: 'chord', face: 'amber', font: 'small', label: 'MAKE THEM FOLLOW' });
+    y += K.ROW; }
+  if (more) { const tc = K.cols(pn.x, Math.min(pn.w, 330), ['1fr', 110], 6);
+    K.pick('ch.tuning', tc[0][0], y, tc[0][1], K.H, Object.assign(C.bind('song.tuning', {}, { label: 'TUNING', lw: 50 }), { opts: V.tuningOpts(s.tuning), menuW: 160 }));
+    K.button('ch.scl', tc[1][0], y, tc[1][1], K.H, { cmd: 'tuning.import', args: { where: 'song' }, label: 'LOAD SCALA', icon: null }); }
+  K.panels.push({ stop: true, at: K.hits.length }); // (the keyboard under it is no panel's)
+  y = c.y + ph + 8;
   // the keyboard: each chord's notes, voice-led, and how the voices move from one to the next
   const selected = pr.chords[U.chords.sel];
   if (selected) {
@@ -155,7 +172,8 @@ function draw(r) {
     y += 18;
   }
   const ky = y, kh = c.y + c.h - 6 - ky, lo = 36, hi = 84, rows = hi - lo, rh = kh / rows, kw = 22;
-  if (U.chords.circle) { V.fifths({x:ex,y:ky,w:ew,h:kh}); return; }
+  if (circle) { V.fifths({x:ex,y:ky,w:ew,h:kh}); return; }
+  if (lattice) { V.harmonyCube('ch.cube', ex, ky, ew, kh, p); return; }
   G.well(ex, ky, ew, kh, 'well');
   for (let n = lo; n < hi; ++n) { const yy = ky + kh - (n - lo + 1) * rh, blk = [1, 3, 6, 8, 10].includes(n % 12); G.fill(ex, yy, kw, rh, blk ? 'g2' : 'g12'); if (n % 12 === 0) { G.fill(ex + kw, yy + rh - 1, ew - kw, 1, 'wellLine2'); K.label('ch.k' + n, ex + 2, yy + rh / 2, kw - 3, 'C' + (n / 12 - 1), blk ? 'white' : 'ink', 'small'); } }
   const voiced = H.voiceLead(pr.chords, s); let b2 = 0, /** @type {{ ns: number[], x1: number } | null} */ prev = null;
@@ -167,6 +185,43 @@ function draw(r) {
   });
   K.region(ex, ky, ew, kh, { id: 'ch.keys', tip: 'The voicing of each chord' });
 }
+// ======================================================================= THE CUBE: the harmony cube (docs/CUBE.md part two)
+// The 24 triads on their lattice [3, 4, 2] (X a circle of major thirds, Y of minor thirds, Z major or minor), drawn
+// where they are (C at the corner), so the key's HOME sits on its own triad and a key change moves it. The sequence
+// is a path over them: click a triad to add it after the chord chosen, drag a chord to another triad, double-click one
+// to take it out; from the chord chosen, P, L, R and a fifth up or down are arrows to where each lands (a click adds
+// it); drag HOME to another triad and the song modulates there, every chord and note going with it. Each one undo step
+// the harmony cube as K.cube sees it, wherever it is drawn (CHORDS, CUBE's GALLERY, HELP): the 24 triads, the axes
+// named, each place read as the chord there in song s (rel: a point drawn to the place it stands for)
+/** @param {{ key?: number, scale?: string }} s @param {(pt: number[]) => number[]} rel @returns {CubeDesc} */
+V.harmonyLook = (s, rel) => ({ dims: H.LATTICE, wrap: [true, true, false], axes: ['MAJOR 3RDS', 'MINOR 3RDS', 'MAJOR, MINOR'], depthNames: ['MAJOR TRIADS', 'MINOR TRIADS'],
+  col: 'amber', view: 'frames', views: ['frames', 'torus', 'wire'], read: (px, py, pz) => ({ label: H.name(H.chordAt({ at: rel([px, py, pz]), beats: 4 }, /** @type {any} */ (s)), /** @type {any} */ (s)) }) });
+/** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h @param {number} p */
+V.harmonyCube = (id, x, y, w, h, p) => {
+  const s = M.song, pr = s.progs[p], sc = M.SCALES[s.scale || 'MAJOR'] || [0, 2, 4, 5, 7, 9, 11], minor = sc.includes(3) && !sc.includes(4);
+  const mod = (/** @type {number} */ a, /** @type {number} */ n) => ((a % n) + n) % n, home = H.latticeOf(s.key || 0);
+  /** @param {number[]} at a place from home @returns {number[]} where it is drawn */
+  const abs = at => H.placePoint([mod(at[0] + home[0], 3), mod(at[1] + home[1], 4), at[2] ? 1 : 0]);
+  /** @param {number[]} pt a point drawn @returns {number[]} the place from home */
+  const rel = pt => { const a = H.pointPlace(pt); return [mod(a[0] - home[0], 3), mod(a[1] - home[1], 4), a[2]]; };
+  const path = H.pathOf(pr.chords, s), sel = U.chords.sel >= 0 && U.chords.sel < path.length ? U.chords.sel : -1;
+  const ms = (/** @type {number} */ beats) => Math.round(beats * 60000 / Math.max(1, s.bpm || 120));
+  const places = path.map(e => { const q = abs(e.at); return { x: q[0], y: q[1], z: q[2], time: ms(e.beats) }; });
+  const put = (/** @type {HarmonyPlace[]} */ np, /** @type {string | undefined} */ m) => C.exec('prog.path', { p, path: np }, m ? { merge: m } : {});
+  /** @type {CubePathEdit} */
+  const pe = { cmds: ['prog.path', 'prog.path', 'chord.remove'],
+    add: (at, pt) => { const np = path.slice(); np.splice(at, 0, { at: rel(pt), beats: 4 }); put(np); },
+    move: (i, pt, m) => { const np = path.slice(), e = Object.assign({}, np[i], { at: rel(pt) }); delete e.q; delete e.bass; np[i] = e; put(np, m); },
+    del: i => C.exec('chord.remove', { p, i }), select: i => { if (i >= 0 && i < pr.chords.length && i !== U.chords.sel) C.exec('chord.select', { p, i }); } };
+  U.cubeSel[id] = sel; // (the chord chosen is the page's: the cube's selected place)
+  const here = sel >= 0 ? path[sel] : null, WORDS = /** @type {Record<string, string>} */ ({ P: 'P', L: 'L', R: 'R', UP: '5TH UP', DOWN: '5TH DN' });
+  const homeAt = abs([0, 0, minor ? 1 : 0]);
+  K.cube(id, x, y, w, h, Object.assign(V.harmonyLook(s, rel), { title: M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR'),
+    marks: [{ name: 'HOME', at: homeAt, drop: { cmd: 'song.modulate', tip: 'Home is ' + M.NOTE_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR') + '. Drag it to another triad to move the song\'s key',
+      to: pt => { const a = H.pointPlace(pt), key = H.latticePc(a[0], a[1]), z = a[2], to = z === (minor ? 1 : 0) ? s.scale || 'MAJOR' : H.frameMove({ key, scale: s.scale || 'MAJOR' }, 'PARALLEL').scale; C.exec('song.modulate', { key, scale: to }); } } }],
+    moves: here ? H.MOVES.map(mv => ({ label: WORDS[mv], to: abs(H.move(here, mv).at), cmd: 'chord.walk', args: { p, i: sel, move: mv } })) : [],
+    paths: [{ places, loop: 0, col: 'amber' }], edit: 0, pathEdit: pe }));
+};
 // Major and minor share one sector. The wheel stays fixed while the player
 // looks around, so home, the selected chord and the comparison stay distinct.
 V.fifths=({x,y,w,h},compact=false)=>{
@@ -242,9 +297,13 @@ V.fifths=({x,y,w,h},compact=false)=>{
     const outside=[...new Set(tones)].filter(pc=>!pair.pitches.includes(pc)).map(pc=>pairs.find(p=>p.pc===pc)?.major);
     const fit=chord?(outside.length?'   OUTSIDE   '+outside.join(' '):'   ALL TONES IN SCALE'):'';
     line('chord',dy*9,status+fit,'amber');
-    line('hint',dy*10,'Choose a pair to compare. Your song stays in '+home+'.','wellText','small');
+    // a key change: the song's frame moved, every chord and note written in the key with it (one undo each)
+    const kw=Math.floor((width-72)/4);
+    K.label('ch.f.keyl',left,y+dy*10,70,'MOVE THE SONG','wellText','small');
+    ['DOWN','UP','RELATIVE','PARALLEL'].forEach((mv,j)=>K.button('ch.f.key'+j,left+72+j*kw,y+dy*10-9,kw-3,18,{cmd:'song.modulate',args:{move:mv},
+      label:['FIFTH DOWN','FIFTH UP','RELATIVE','PARALLEL'][j],icon:null,font:'small'}));
   }
-  const row=compact?26:22, by=y+h-row-4, gap=3, bw=Math.floor((width-2*gap)/3);
+  const row=compact?26:K.H, by=y+h-row-4, gap=3, bw=Math.floor((width-2*gap)/3);
   [prev,pairs[0],next].forEach((q,j)=>{
     const target=j===1?0:(step+(j===0?11:1))%12;
     K.button('ch.f.nav'+j,left+j*(bw+gap),by,bw,row,{cmd:'chords.inspect',args:{step:target},

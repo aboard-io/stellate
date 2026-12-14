@@ -22,10 +22,19 @@ interface S88ScreenApi {
   cubeNow: S88AppApi['cubeNow'];
   squareNow: S88AppApi['squareNow'];
   wordAt: S88AppApi['wordAt'];
-  cubeView: { (id: string, x: number, y: number, w: number, h: number): void; at?: { p: number[], x: number, y: number, z: number } | null }; // (v-voice.js: THE CUBE, 47.3)
+  cubeView: { (id: string, x: number, y: number, w: number, h: number): void; at?: { x: number, y: number, z: number } | null }; // (v-voice.js: THE CUBE, 47.3)
   /** a tutorial's step in the status bar's place (v-help.js): true when it drew */
   startStudy(key: string): void;
   studyStrip():void;
+  /** the one rect left lit this frame: the rest of the window dimmed, the chrome too */
+  spot: Rect | null;
+  /** the rooms drawn in their own file (v-room-surfaces.js), by surface */
+  roomViews: Record<string, (spec: any, x: number, y: number, w: number, h: number) => void>;
+  /** a room's top (step, progress, the sentence: returns where it ends) and its buttons for now (returns their top), for the room views */
+  roomTop(spec: any, x: number, y: number, w: number): number;
+  roomButtons(spec: any, x: number, y: number, w: number, h: number, start: string, mine: { id: string, cmd: string, label: string, icon?: string, args?: any }[]): number;
+  /** both decks close, around now (v-dj.js) */
+  djClose(x: number, y: number, w: number, h: number): void;
   rollHint(x:number,y:number,w:number,h:number,mx:number,my:number,pitches:number[]):void;
   studyTarget(x:number,y:number,w:number,h:number,first:boolean):void;
   tutorialPointer(x:number,y:number,size:number):void;

@@ -26,6 +26,18 @@
       "cmds": ["track.human", "track.groove"]
     },
     {
+      "name": "THE RHYTHM CUBE",
+      "where": "RHYTHM, under MORE beside GROOVES: a panel at the right",
+      "text": "A row's bar is a place in a cube: DENSITY (how many hits), SYNCOPATION (toward the off-beats) and TURN. RHYTHM shows it at the right, every place drawn as its bar: drag the point and the bar is rewritten, one undo a drag. Under it the feel as a curve; a feel button retimes the notes. MORE has Euclid, the density swept and the clock.",
+      "cmds": ["rhythm.show", "menu.rhythm", "rhythm.make", "rhythm.density", "rhythm.feel"]
+    },
+    {
+      "name": "A PART'S OWN CLOCK",
+      "where": "RHYTHM, under MORE",
+      "text": "A pattern keeps its own length: 7 steps against 16 come round together every 7 bars. At a new section a track's patterns start again (RESET), or carry on counting from the song's start (FREE), so a 7-step part keeps its cycle through the change.",
+      "cmds": ["track.clock"]
+    },
+    {
       "name": "THE TOOLS",
       "where": "the first row of the page",
       "text": "Choose DRAW (D), SELECT (S) or SUB (B). On a poly track, switch NOTE to TRIAD. Move across empty cells and watch the keys light up. Drag right to set the length of the whole chord. On touch, tap the tool name, choose CHORDS and hold the grid to see the pitches before you lift your finger. Choose NOTE to draw one pitch again.",
@@ -70,8 +82,8 @@
     {
       "name": "THE STEPS",
       "where": "the middle of the page, on a MONO track in STEPS view",
-      "text": "Drag a note up or down to change pitch. GATE turns a step on or off. Try TIE to hold one note into the next step. Try SLIDE on the next note to hear the pitch glide into it. ACCENT gives the attack more bite. On touch, choose TIE, SLIDE or ACCENT at the top, then tap the row below the notes. Steps remembers this choice separately from the drum grid.",
-      "cmds": ["step.pitch", "step.gate", "step.tie", "step.slide", "step.accent"]
+      "text": "Drag a note up or down to change pitch. GATE turns a step on or off. Try TIE to hold one note into the next step. Try SLIDE on the next note to hear the pitch glide into it. ACCENT gives the attack more bite. On touch, choose TIE, SLIDE or ACCENT at the top, then tap the row below the notes. Steps remembers this choice separately from the drum grid. A room's AC also sets how hard the note hits.",
+      "cmds": ["step.pitch", "step.gate", "step.tie", "step.slide", "step.accent", "step.velocity"]
     },
     {
       "name": "THE SUB CHAIN",

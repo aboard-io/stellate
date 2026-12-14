@@ -1,9 +1,10 @@
-# BOY BAND, of the GOSPEL family: 96 BPM, straight, 4/4, in F ION.
+# BOY BAND, TEEN POP · 96 BPM, straight, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js boy-band
 use "genres"
 use "grooves"
 
 genre("BOY BAND", "GOSPEL")
+tradition("TEEN POP")
 tempo(96, 0)
 meter("4/4")
 key("F", "ION", "ION")

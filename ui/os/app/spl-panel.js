@@ -458,7 +458,6 @@ C.defs('global', [
       const review = A.scriptPanel()?.review;
       return !!review && !busy && a.token === review.token && review.use.some(Boolean) && combined(review).vars.length >= 2;
     }, whyNot: 'Choose new variations and keep at least two letters',
-    confirm: { title: 'UPDATE SUB', text: 'Use the marked SPL variations and save this script and its controls? Undo restores the previous SUB.', ok: 'UPDATE' },
     run: (c,a) => {
       const view = A.scriptPanel(), review = view?.review;
       if (!view || !review || review.token !== a.token) return;

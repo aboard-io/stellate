@@ -1,0 +1,130 @@
+# WEST COAST modules: the other school of the 1960s. No bright wave carved down by a filter: a simple wave made
+# complex by modulation and folding, then struck through a low-pass gate that opens tone and level together. Function
+# generators instead of ADSRs, a source of uncertainty instead of a keyboard's certainties. A library (use "west"); the
+# rack itself is "racks". Pitches are harmonics of the note; times are milliseconds unless they say not.
+use "racks"
+
+# @module COMPLEX OSC
+# The complex oscillator: a modulation oscillator (MOD RATIO times the key) pushes the principal oscillator's pitch
+# through zero, INDEX deep, and its triangle is folded by TIMBRE. Jacks in: INDEX (more FM), TIMBRE (more fold),
+# PITCH (octaves). Out: FINAL (folded), SINE (the principal, round), MOD (the modulator alone).
+# Knobs: MOD RATIO, INDEX, TIMBRE, SYMMETRY.
+def complexosc(r, name)
+  role(r, "osc")
+  let m = module(r, name)
+  let pm = node(m, "pm", "ADD", "b=PITCH", "", "")
+  let mod = node(m, "mod", "VCO", "", "tri=MOD", "hz=MOD RATIO")
+  let icv = node(m, "icv", "CONTROL", "in=INDEX", "", "")
+  let idx = node(m, "idx", "C+", "", "", "b=INDEX")
+  let dev = node(m, "dev", "GAIN", "", "", "")
+  let osc = node(m, "osc", "VCO", "", "", "")
+  let tcv = node(m, "tcv", "CONTROL", "in=TIMBRE", "", "")
+  let tim = node(m, "tim", "C+", "", "", "b=TIMBRE")
+  let fold = node(m, "fold", "FOLD", "", "out=FINAL", "bias=SYMMETRY")
+  let sine = node(m, "sine", "DRIVE", "", "out=SINE", "")
+  set(mod, "hz", 2)
+  set(idx, "b", 0.3)
+  set(osc, "hz", 1)
+  set(osc, "fmamt", 4)
+  set(tim, "b", 1.2)
+  set(fold, "bias", 0)
+  set(sine, "drive", 1.6)
+  wire(pm, osc, 1)
+  wire(pm, mod, 1)
+  wire(icv, idx, 0)
+  design.wire from=mod out=2 to=dev in=0
+  wire(idx, dev, 1)
+  wire(dev, osc, 2)
+  design.wire from=osc out=2 to=fold in=0
+  wire(tcv, tim, 0)
+  wire(tim, fold, 1)
+  design.wire from=osc out=2 to=sine in=0
+  return {pitch: jack(pm, 1), index: jack(icv, 0), timbre: jack(tcv, 0),
+          out: jack(fold, 0), sine: jack(sine, 0), mod: jack(mod, 2)}
+end
+
+# @module LOW PASS GATE
+# The vactrol gate: a CV opens a filter and the level together and lets go slowly. A short pulse into CV and the
+# signal is plucked, the way a struck wooden bar sounds. Jacks: IN, CV; OUT. Knobs: LAG, RANGE, OFFSET, RES.
+def gate(r, name)
+  role(r, "vca")
+  return lpg(r, name)
+end
+
+# @module FUNCTION 2 400
+# A function generator: fired by the key or by TRIG, it rises over RISE ms and falls over FALL ms. Turn CYCLE to 1
+# and it fires itself again and again, an LFO whose two halves you set apart. Jacks in: TRIG. Out: OUT, END (high
+# while it rests: chain it into another function's TRIG). Knobs: RISE, FALL, CYCLE, SHAPE.
+def function(r, name, rise, fall)
+  role(r, "env")
+  let m = module(r, name)
+  let g = node(m, "gate", "GATE", "", "", "")
+  let tr = node(m, "trig", "ADD", "b=TRIG", "", "")
+  let up = node(m, "up", "NUMBER", "", "", "v=RISE")
+  let down = node(m, "down", "NUMBER", "", "", "v=FALL")
+  let us = node(m, "us", "Cx", "", "", "")
+  let ds = node(m, "ds", "Cx", "", "", "")
+  let f = node(m, "f", "FUNC", "", "out=OUT", "mode=CYCLE,shape=SHAPE")
+  let rest = formula(m, "rest", "1 - A", "out=END")
+  set(up, "v", rise)
+  set(down, "v", fall)
+  set(us, "b", 0.001)
+  set(ds, "b", 0.001)
+  set(f, "shape", 0.4)
+  wire(g, tr, 0)
+  wire(tr, f, 0)
+  wire(up, us, 0)
+  wire(down, ds, 0)
+  wire(us, f, 1)
+  wire(ds, f, 2)
+  wire(f, rest, 0)
+  return {trig: jack(tr, 1), out: jack(f, 0), done: jack(rest, 0)}
+end
+
+# @module UNCERTAINTY 6
+# The source of uncertainty: NOISE, a SMOOTH random voltage that wanders, and a STEPPED one that jumps RATE times a
+# second. Patch STEPPED into a pitch for melodies nobody wrote. Jacks: NOISE, SMOOTH, STEPPED. Knobs: RATE, WANDER.
+def uncertainty(r, name, rate)
+  role(r, "mod")
+  let m = module(r, name)
+  let n = node(m, "n", "NOISE", "", "out=NOISE", "")
+  let d = node(m, "d", "DRIFT", "", "out=SMOOTH", "rate=WANDER")
+  let hz = node(m, "rate", "NUMBER", "", "", "v=RATE")
+  let clk = node(m, "clock", "RAMP", "", "", "")
+  let h = node(m, "h", "SH", "", "out=STEPPED", "")
+  set(d, "rate", 1)
+  set(d, "depth", 0.6)
+  set(hz, "v", rate)
+  wire(hz, clk, 0)
+  wire(n, h, 0)
+  wire(clk, h, 1)
+  return {noise: jack(n, 0), smooth: jack(d, 0), stepped: jack(h, 0)}
+end
+
+# @module WAVEFOLDER
+# A folder on its own, for any signal: past 1 the peaks turn back, a new harmonic each turn. Jacks: IN, CV; OUT.
+# Knobs: FOLD, DEPTH.
+def wavefolder(r, name)
+  role(r, "filter")
+  return folder(r, name)
+end
+
+# @module BALANCED MOD
+# The balanced modulator: carrier times signal, so only their sum and difference are heard. Jacks: CARRIER, SIGNAL;
+# OUT. Knobs: LEVEL.
+def balanced(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let x = node(m, "x", "MULT", "a=CARRIER,b=SIGNAL", "", "")
+  let g = node(m, "g", "GAIN", "", "out=OUT", "amt=LEVEL")
+  set(g, "amt", 0.8)
+  wire(x, g, 0)
+  return {carrier: jack(x, 0), signal: jack(x, 1), out: jack(g, 0)}
+end
+
+# @module MIXER
+# Three signals, a level each: the preset mixer that ends most West Coast patches. Jacks: IN 1 to IN 3; OUT.
+def mix3(r, name)
+  role(r, "mix")
+  return mixer(r, name)
+end

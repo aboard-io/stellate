@@ -1,9 +1,10 @@
-# GOTHIC ROC 2, of the ROCK family: 118 BPM, straight, 4/4, in E DOR.
+# GOTHIC ROC 2, GOTH · 118 BPM, straight, 4/4, in E DOR.
 # Run from an empty machine: node tools/genres.js gothic-roc-2
 use "genres"
 use "grooves"
 
 genre("GOTHIC ROC 2", "ROCK")
+tradition("GOTH")
 tempo(118, 0)
 meter("4/4")
 key("E", "DOR", "DOR")

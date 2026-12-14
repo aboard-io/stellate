@@ -1,9 +1,10 @@
-# DANZON, of the COUNTRY family: 84 BPM, swung 25, 4/4, in G ION.
+# DANZON, AFRO-CUBAN · 84 BPM, swung 25, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js danzon
 use "genres"
 use "grooves"
 
 genre("DANZON", "COUNTRY")
+tradition("AFRO-CUBAN")
 tempo(84, 25)
 meter("4/4")
 key("G", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_country())
 
 drummer("DRUM:DRUM KIT", "STD", 5, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)
-chair3("ANALOG:CLARINET", "CLARINET", "HORN", "STAB", -16, 1)
+chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "STAB", -16, 1)
 lead("ANALOG:CLARINET", "CLARINET", "HORN", "VARY", "NONE", -12, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

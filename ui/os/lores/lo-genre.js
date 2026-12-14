@@ -23,10 +23,10 @@ function genres(r, p) {
     { row: [{ draw: (x, y, w, h) => K.textField('lo.gn.q', x, y, w, h, { cmd: 'design.genre.search', get: () => U.design.gq || '', set: v => C.exec('design.genre.search', { value: v }), allowEmpty: true, max: 24, font: 'small', elide: true, placeholder: 'FIND', title: 'FIND A GENRE', tip: C.tipOf('design.genre.search') }) },
       Object.assign(B('design.genre.blank', {}, 'NEW', 'plus'), { w: 70 })] }];
   for (let i = 0; i < found.length; i += 2) rows.push({ row: fill(found.slice(i, i + 2).map(x => B('design.genre.open', { name: x.name }, x.name, x.own ? 'star' : null, { col: 'select', on: !!g && (U.design.gsel === x.name || g.name === x.name) })), 2) });
-  if (!g) { rows.push({ text: 'NONE OPEN', col: 'g5' }); LO.form('lo.gn', b, rows); return; }
+  if (!g) { LO.form('lo.gn', b, rows); return; }
   const f = A.designGenreForm();
   rows.push({ head: g.name + (U.design.gdirty ? ' · CHANGED' : '') },
-    { text: [g.year ? String(g.year) : '', g.place || '', (g.bpmLo && g.bpmHi ? g.bpmLo + '-' + g.bpmHi : String(g.bpm)) + ' BPM', g.meter === '44' ? '4/4' : g.meter === '34' ? '3/4' : '12/8'].filter(Boolean).join(' · ') },
+    { text: [g.year ? String(g.year) : '', g.place || '', (g.bpmLo && g.bpmHi ? g.bpmLo + '-' + g.bpmHi : String(g.bpm)) + ' BPM', window.S88L.band().pulse(g.meter).name].filter(Boolean).join(' · ') },
     (g.tags || []).length ? { text: (g.tags || []).join(', '), col: 'g5' } : null,
     g.notes ? { text: g.notes, col: 'g5' } : null,
     { h: 30, row: [{ draw: (x, y, w, h) => LO.num('lo.gn.seed', x, y, w, h, Object.assign(C.bind('design.genre.seed', {}), { label: 'SEED', min: 1, max: 9999, step: 1, def: 1 })) },

@@ -1,0 +1,21 @@
+{
+  "title": "Rain",
+  "about": "Each column of eight pixels gets a different head start. Change 7 for a new shower.",
+  "family": "CLASSIC",
+  "name": "RAIN",
+  "tiles": ["RAIN"],
+  "nodes": [
+    ["x", "X", 20, 20],
+    ["column", "DIV", 144, 20, {"a": "x", "b": 8}],
+    ["grain", "HASHLOW", 268, 20, {"a": "column", "b": 7}],
+    ["delay", "AND", 392, 20, {"a": "grain", "b": 127}],
+    ["y", "Y", 20, 110],
+    ["spany", "MULT", 144, 110, {"a": "y", "b": 255}],
+    ["h", "HEIGHT", 20, 200],
+    ["lasty", "SUB", 144, 200, {"a": "h", "b": 1}],
+    ["sweepy", "DIV", 268, 200, {"a": "spany", "b": "lasty"}],
+    ["part", "DIV", 392, 200, {"a": "sweepy", "b": 2}],
+    ["edge", "ADD", 516, 200, {"a": "part", "b": "delay"}],
+    ["out", "OUT", 640, 200, {"v": "edge"}]
+  ]
+}

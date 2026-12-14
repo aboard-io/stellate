@@ -16,7 +16,7 @@ const SHAPE = {
   words: { pick: -1 }, // the note whose word is shown (NOTES' WORDS lane and LYRIC: spec 21.x)
   // ARRANGE: tool 0 DRAW, 1 SELECT; zoom 0..2; scroll in bars (fractions while a trackpad glides); follow the playhead
   arrange: { zoom: 1, scroll: 0, follow: 1, manualAt: -1e9, at: 0, view: 0 }, // view 0 ARRANGE, 1 PERFORM (14.3)
-  table: { set: 0, frame: 0, tool: 0, harm: Array(16).fill(0), view: 1, rot: { yaw: -0.65, pitch: 0.42 }, aim: false, page: 0, fresh: false, layer: 0, zNow: 0 }, // (layer: GRID's layer of Z looked at when the operator does not play the set)
+  table: { set: 0, frame: 0, tool: 0, harm: Array(16).fill(0), view: 1, aim: false, page: 0, fresh: false, layer: 0, zNow: 0 }, // (layer: GRID's layer of Z looked at when the operator does not play the set)
   voiceThroat: 0, fmSlot: 0,
   sample: { loops: [], loopsOf: -1, loopAt: 0, cat: null, sel: null, q: '', audition: null, last: 60, chopBy: 0 },
   audio: { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 }, // AUDIO (section 44): the clip chosen, the frames selected, the effect APPLY renders, GAIN's dB, the recorder's bars
@@ -25,9 +25,12 @@ const SHAPE = {
   band: { genre: null, seed: 1, amount: 50, said: '', sort: 'FAMILY', desc: 0, q: '', reveal: null, members: [1, 1, 1, 1], length: 'FULL', lyric: '' }, // amount: MIX IN's; said: what the last change did; members, length, lyric: NEW SONG's (28)
   files: { tab: 0, kind: 'patches', cat: 'ALL', q: '', feel: 'ALL', sel: -1, songs: null, loading: false },
   // DESIGN (section 49): the tool on the left, the program (song.micro) being designed, the node selected, a cable being drawn
-  design: { tool: 2, prog: 0, sel: '', wire: null, view: 0, text: null, terr: '', tline: 0, g: null, gdirty: 0, gq: '', gsel: '', gview: 0, gt: 0, gv: 0, gz: 2, gseed: 1, gsec: 0, grow: 2 }, // g: GENRE DESIGN's genre being designed
+  design: { tool: 2, prog: 0, sel: '', wire: null, view: 1, text: null, terr: '', tline: 0, g: null, gdirty: 0, gq: '', gsel: '', gview: 0, gt: 0, gv: 0, gz: 2, gseed: 1, gsec: 0, grow: 2, hear: 0, hearNote: 48 }, // g: GENRE DESIGN's genre being designed
+  cubeView: /** @type {Record<string, { v?: string, yaw?: number, pitch?: number }>} */ ({}), cubeSel: /** @type {Record<string, number>} */ ({}), cubeWide: -1, cubeWideT: -1, cubeGallery: 0, // (K.cube: each cube's view and turn, kept between visits; its path's selected place; SOUND's wide cube)
+  more: /** @type {Record<string, number>} */ ({}), // the folds that are open (K.more, docs/HIG.md 6), by id; kept between visits
   spl: { src: '', out: [], err: '', line: 0, ran: 0, name: '', find: '', seek: 0 }, // SPL (53): the script being written, its last run's output, the line that failed and why, the commands it ran, the shipped script opened (spl.open)
   console: { open: 0, log: /** @type {{ k: 'in' | 'out' | 'err' | 'say', s: string }[]} */ ([]), hist: /** @type {string[]} */ ([]), at: /** @type {any[]} */ ([]), more: /** @type {string[]} */ ([]), draft: '', hi: -1, focus: 0, scroll: 0, n: 0, cur: /** @type {any} */ (null), links: /** @type {{ label: string, line: string }[] | null} */ (null), clip: /** @type {any} */ (null), prefill: '', tab: null }, // THE CONSOLE (54): open, what it showed, the lines typed, the part worked in, a block being gathered
+  room: { id: '', title: '', genre: '', ran: /** @type {string[]} */ ([]), step: 0, phase: 'goal', lesson: 1, t0: 0, touches: 0, undos: 0, keys: 0, tries: 0, done: /** @type {boolean[]} */ ([]), stats: /** @type {{ touches: number, secs: number }[]} */ ([]), busy: 0, said: '', focus: /** @type {string[]} */ ([]), prev: /** @type {string | null} */ (null), track: 0, prog: -1, finished: 0, take: 0, moves: 0, hDo: 0, found: 0, counts: 0 }, // STUDIOS: the room open, its lesson's step and phase (goal, show, do, recap), what this try took (os/app/rooms.js)
   course: { open: 0, shown: '', mark: -1, target: null, marks: /** @type {any[]} */ ([]), mends: /** @type {any[]} */ ([]), lines: /** @type {string[]} */ ([]), ok: 0, checked: 0, hearing: '' }, // COURSES (54.1): the card open or tucked, the voices shown on NOTES, the last check's marks and its lines
   // the toolkit's: the open menu, the dialog, the field being typed in, the drag, what the pointer is over
   ui: { menu: null, dialog: null, edit: null, drag: null, hover: null, tipHide: false },
@@ -40,7 +43,7 @@ const SHAPE = {
   scrolls: {}, // lists' scroll positions, by list id
   tapeSel: null,
   pop: null, // the pop-over open (SOUND's algorithms and kinds, TABLE's)
-  chords: { p: 0, sel: -1 },
+  chords: { p: 0, sel: -1, lattice: true },
   drv: { tab: 0, row: [0, 0, 0, 0], scroll: [0, 0, 0, 0], lo: 0, held: null },
   chip: { mac: 0, wave: 0, lo: 0 }, // CHIP (section 63): the macro in focus, the wave RAM's wave, LO-RES's view of it // DRIVER (sections 24, 38): the table in focus, each table's selected row and scroll; LO-RES's table; the note AUDITION holds
   tableFace: [0, 0, 0, 0], // SOUND: a TABLE operator's card shows its TONE (0) or its MORPH (1): X, Y, Z and MORPH's envelope (14.8)

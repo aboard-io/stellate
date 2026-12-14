@@ -11,6 +11,25 @@ The last published build is `f89f34b0`. It includes the Arrange video monitor, d
 
 The sections below retain the full roadmap and evidence for completed work.
 
+## Genre catalogue
+
+[Review and listening notes](GENRES.md) · [516 genre records](GENRES.tsv)
+
+- [x] Share ten meters and their accent groups across Genre Design, Compose and the genre lessons.
+- [x] Expose tuning and ensemble practice in SPL and Genre Design. Check the drone, response and interlock parts after playback expansion.
+- [x] Measure [seed variation](GENRE-SEEDS.tsv) across 516 entries. Compare matching bars in Compose and the lesson recap.
+- [x] Add the [1793 score game](GENRES.md#a-score-you-can-roll) to Waltz with independent rolls for A and B.
+- [x] Trace [inserts, sends and lanes](GENRE-EFFECTS.tsv) through slot changes. Expose insert motion in SPL and check the engine signal.
+- [ ] Listen to the [five entries flagged by seed tests](GENRES.md#what-changes-with-the-seed) and review the assumptions of each test.
+- [ ] Review the 166 entries with fixed lead rhythm and shape. Identify which rely on a stable line and where a source score shows different treatment.
+- [ ] Support independent cycles and unmetered phrases. Let the player choose groupings within a meter.
+- [ ] Distinguish instrumental tuning, melodic intonation and ornament. Review substitutes and historical labels with practitioners.
+- [ ] Add technique-specific form checks. Start with the gap between the Piano Sonata label and the form it actually uses.
+- [x] Add [seven repertoire studies](GENRES.md#dance-scores), MIDI and MusicXML import, hands apart and listening cues that start near the change.
+- [x] Give Concert Grand separate hammer, string, board and room controls. Model unison strings and remove inherited pitch vibrato from nine piano leads.
+- [ ] Compare the solo keyboard studies with more examples of each dance. Review cross-track piano resonance and repeated strikes.
+- [ ] Research [candombe and Azerbaijani mugham](GENRES.md#missing-repertoire) before adding entries.
+
 ## Learn by making a piece
 
 - [ ] Record the result of a first-time player completing a piece without coaching. Revise the steps where they hesitate.
@@ -18,15 +37,15 @@ The sections below retain the full roadmap and evidence for completed work.
 
 [Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse lets players try linked repeats and independent copies on their draft, then points out the first changed hit and waits for playback to reach it in both sections. The [phone walkthrough](../tests/studio-guide.mjs) checks feedback through step 256, follows both playheads to the changed hit, compares both sections in song and loop playback and reverses the edits. A first-time player still needs to try it.
 
-[Listening steps](../ui/spl/tutorials/README.md#follow-a-return-by-ear) in The Return, Minuet and Rock follow the song through section changes. The [browser clock check](../tests/tutorial-listen.mjs) verifies that the spotlight follows a silent three-section song through a shared scene and waits for the ending before offering Next.
+[Listening steps](../ui/tutorials/README.md#follow-a-return-by-ear) in The Return, Minuet and Rock follow the song through section changes. The [browser clock check](../tests/tutorial-listen.mjs) verifies that the spotlight follows a silent three-section song through a shared scene and waits for the ending before offering Next.
 
-All five SPL tutorials now run on both displays. [Rock](../ui/spl/tutorials/rock.spl) keeps both pitches of the guitar chord visible and lets the player hear the backbeat before adding guitar. Its [touch test](../tests/ui/lores.js) checks the guitar entrance and a cancelled export followed by a successful retry.
+All five SPL tutorials now run on both displays. [Rock](../ui/tutorials/rock.json) keeps both pitches of the guitar chord visible and lets the player hear the backbeat before adding guitar. Its [touch test](../tests/ui/lores.js) checks the guitar entrance and a cancelled export followed by a successful retry.
 
-[One Picture](../ui/spl/tutorials/mirror.spl) checks the painted frame before the mirror exercise. The [browser check](../tests/tutorial-picture.mjs) draws on both halves, trims the shared edge and finds the earlier dissolve. The touch walkthrough covers the dotted grip and the compact LEN control.
+[One Picture](../ui/tutorials/mirror.json) checks the painted frame before the mirror exercise. The [browser check](../tests/tutorial-picture.mjs) draws on both halves, trims the shared edge and finds the earlier dissolve. The touch walkthrough covers the dotted grip and the compact LEN control.
 
-[Acid House](../ui/spl/tutorials/acid.spl) follows the player's own bass notes across both touch pages. The [filter exercise](../tests/tutorial-sweep.mjs) waits for a sweep in both directions during playback. The [touch walkthrough](../tests/ui/lores.js) changes an accent in a copied pattern, checks Undo, compares both sections and saves.
+[Acid House](../ui/tutorials/acid.json) follows the player's own bass notes across both touch pages. The [filter exercise](../tests/tutorial-sweep.mjs) waits for a sweep in both directions during playback. The [touch walkthrough](../tests/ui/lores.js) changes an accent in a copied pattern, checks Undo, compares both sections and saves.
 
-[Minuet](../ui/spl/tutorials/minuet.spl) now runs on both displays. The [touch walkthrough](../tests/ui/lores.js) checks Setup, preset choices, drawing through a beat, counting pattern repeats and saving. [Save checks](../tests/ui/help.js) cover refused writes and stale replies.
+[Minuet](../ui/tutorials/minuet.json) now runs on both displays. The [touch walkthrough](../tests/ui/lores.js) checks Setup, preset choices, drawing through a beat, counting pattern repeats and saving. [Save checks](../tests/ui/help.js) cover refused writes and stale replies.
 
 ## Read the instrument at playing size
 
@@ -40,6 +59,34 @@ All five SPL tutorials now run on both displays. [Rock](../ui/spl/tutorials/rock
 [Drum pad artwork](../tools/icons/src/zg-drums.mjs) follows the kit in Notes, Play, Mix, Arrange, Keys, Acid and Pulse. [Touch checks](../tests/ui/lores.js) follow a pad between Notes, Sound and Mix and check that choosing a drum leaves a group insert open. [Studio preview tests](../tests/studio-app.mjs) check SPL overrides and the return of the original drawing after unmuting.
 
 ## Compose in studios
+
+- [ ] Play through each room's lesson with someone who has not seen it. Measure where they hesitate (the recap keeps
+  touches and seconds per step) and rewrite those steps.
+- [ ] Give the East Coast and West Coast rooms a sequencer like ACID LINE's, so a patch can become a part of a song
+  without leaving the room.
+- [ ] Commission rooms from players of other musics (maqam, dastgah, gamelan, tala), written with them in their own
+  terms. The room language has what they need: [a tuning, `tune` and `tuned`](../ui/spl/studios/README.md#rooms-from-other-musics).
+- [ ] Two people in one studio: one plays the line, one rides the filter, on two machines or one.
+
+[STUDIOS](../ui/os/hires/pages/v-studios.js) is a page of its own: big tiles, each a room written in SPL
+([room words](../ui/spl/libraries/room.spl)) that chooses its instruments and its surface. A room's lesson is a loop:
+GOAL, SHOW ME (the machine does it once and undoes it), MY TURN (every touch and key counted, a step met before you
+move not counted as done) and RECAP. Progress is kept between visits; LESSON hides it to just play. OPEN IN EDITOR
+keeps the room's song in the full machine (a line made in ACID LINE opens on NOTES, in view); LEAVE puts back the song
+you had. [Room checks](../tests/ui/rooms.js) cover each.
+
+What you make in a room is never thrown away: LEAVE keeps it as a take and the room opens on it next time (START
+FRESH builds it anew). The recap leads with listening, HEAR BEFORE and HEAR AFTER; the touches and seconds a step
+took show only on HOW IT WENT. A step met by your own moves, before the lesson asks, is named: YOU FOUND THIS
+YOURSELF. MAKE YOUR OWN copies a room's script into the editor; RUN opens the copy as a studio of yours, kept with the
+others. HEAR on DESIGN plays a patched design with no track (a voice run LIVE, an effect over the test buzz), and AS I
+TURN plays it again after each knob or cable.
+
+[East Coast](../ui/spl/studios/east-coast.spl) and [West Coast](../ui/spl/studios/west-coast.spl) teach patching on
+racks built in SPL from the [modules](../ui/spl/libraries/modular) (a big black cabinet and a cream one).
+[ACID LINE](../ui/spl/studios/acid-line.spl) teaches slides, accents, sweeps and a line of your own on a sixteen-step
+sequencer; [Fux](../ui/spl/studios/fux.spl) teaches species counterpoint on the Notes page. MODULAR puts any rack on an
+operator, and ADD MODULE on DESIGN adds a module from the libraries.
 
 The [SPL icon picker](../ui/spl/studios/README.md) groups the six studio drawings together. Script headers and individual controls preview matching artwork as you type. [Editor checks](../tests/ui/spl.js) cover the picker, completion and corrections.
 
@@ -79,11 +126,27 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [Playback modulation](../ui/spl/README.md#move-a-loop-control) bends all five machines live. [Audio tests](../tests/s88loss.cpp) measure head motion on Freeze and Recopy at three playback rates and compare two block sizes. [Script checks](../tests/ui/spl.js) cover control completion, unit mistakes and undo. [Song volume](SCENES-AND-LOSS.md#how-much-of-the-original-do-you-want) blends the song under the returns without changing the recording feed.
 
-[Loss](IPHONE.md#try-loss-studio) opens a private copy of an Acid or Pulse draft in a standalone player. The SPL panels share stepped bars and menus across the two displays and the phone. [Capture tests](../tests/loss-phone.mjs) check timing before routing, starting the song from Capture, a single waveform request per take, all five machines, tape speed, solo and copy history. Each [machine](../ui/spl/loss/machines.spl) gives a listening cue during Recopy. [Offline startup](../tests/pwa-startup.mjs) covers the extra looper code.
+[Loss](IPHONE.md#try-loss-studio) opens a private copy of an Acid or Pulse draft in a standalone player. The SPL panels share stepped bars and menus across the two displays and the phone. [Capture tests](../tests/loss-phone.mjs) check timing before routing, starting the song from Capture, a single waveform request per take, all five machines, tape speed, solo and copy history. Each [machine](../ui/loss/machines.json) gives a listening cue during Recopy. [Offline startup](../tests/pwa-startup.mjs) covers the extra looper code.
 
 - [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Keep the full editor available separately. Try [the inline song](IPHONE.md#make-a-loop-in-acid) with two saved loops. Record a filter sweep, copy a section and try a Mangle and a transition. Check whether players can hear and explain which edits affect one section and which affect the whole song. Leave desktop feature parity out of the phone workflow.
 
 ## Build tools in SPL
+
+- [ ] Ask a translator for a first language from [the words](../ui/spl/strings.json) and deploy it with
+  `S88_LANG=xx S88_STRINGS=... node tools/build_pwa.mjs`. Then do the same for the screen's own words in ui/os.
+
+SPL scripts are [filed one folder down](../ui/spl/README.md#where-the-files-go) by family (effects/filter,
+effects/delay ...) with names unchanged. [The words](../ui/spl/README.md#words-and-their-translations) a script shows
+are kept in one list with an id, placeholders and the room each has on screen; a pseudo-translation, a third longer,
+passes every catalog check and runs the East Coast lesson ([checks](../tests/spl-strings.test.mjs)).
+
+DESIGN opens a patch on its rack, the cables, and with nothing open offers the machine's own as tiles to open.
+New presets were measured against the old in renders through the engine: CONCERT GRAND (twice the velocity range,
+string beating, hammer layers), TENOR and ALTO SAX PLAYED (a scoop into each note and a fall off it, dark and breathy
+soft, rasping loud) and NYLON GUITAR PLAYED (a recorded attack into a modelled string).
+
+The web machine starts before the sample and table ROMs arrive, and the bundle loses its comments and indentation (a
+sixth of its size); `FULL=1` keeps them.
 
 [Effect auditions](../ui/spl/README.md#follow-a-decision) keep the input and sweep running while you edit SPL in Script or Design. Knob and comment edits preserve chip memory. Changes to the circuit crossfade into a fresh chip over four milliseconds. Incomplete lines keep the last working sound.
 
@@ -105,63 +168,63 @@ All eight [factory voices](../ui/spl/voices) play from the keyboard before insta
 
 [DSP register allocation](../ui/spl/README.md#follow-an-effect-into-the-dsp) keeps state and per-chunk controls available across samples. The [compiler checks](../tests/spl.test.mjs) compare a 64-pass calculation with both engines, check the reserved addresses for knobs 5 through 16 and check source locations for register and instruction limits.
 
-[Tremolo](../ui/spl/effects/tremolo.spl) uses [beatPhase](../ui/spl/README.md#follow-the-beat) to follow song position with BCLOCK. Both displays preview one bar. The program costs 51 cycles, down from 60. Tests cover transport jumps, tempo edits, Undo, clock sharing and the source line of the period calculation.
+[Tremolo](../ui/spl/effects/modulation/tremolo.spl.spl) uses [beatPhase](../ui/spl/README.md#follow-the-beat) to follow song position with BCLOCK. Both displays preview one bar. The program costs 51 cycles, down from 60. Tests cover transport jumps, tempo edits, Undo, clock sharing and the source line of the period calculation.
 
-[Key Swell](../ui/spl/effects/key-swell.spl) uses `trackGate` and `trackVelocity` to shape the volume. [Engine tests](../tests/s88micro.cpp) cover overlapping notes, release and first-block inputs. Both Script displays simulate the release and strike strength without saving them in the song.
+[Key Swell](../ui/spl/effects/dynamics/key-swell.spl.spl) uses `trackGate` and `trackVelocity` to shape the volume. [Engine tests](../tests/s88micro.cpp) cover overlapping notes, release and first-block inputs. Both Script displays simulate the release and strike strength without saving them in the song.
 
-[Second String](../ui/spl/effects/string.spl) reads the latest MIDI note with `trackNote` (KNOTE 2). Both Script displays offer a temporary Test note. [The example](../ui/spl/README.md#let-the-track-tune-an-effect) uses a fixed pitch before the first note arrives.
+[Second String](../ui/spl/effects/string/string.spl.spl) reads the latest MIDI note with `trackNote` (KNOTE 2). Both Script displays offer a temporary Test note. [The example](../ui/spl/README.md#let-the-track-tune-an-effect) uses a fixed pitch before the first note arrives.
 
 [17 graph templates](../ui/spl/README.md#wire-a-dsp-patch) and [10 studio tools](../ui/spl/studios/README.md#wire-a-studio-tool) are built from `design.dsp` scripts. [Round-trip checks](../tests/dsp-patches.test.mjs) compare each script with its board and verify diagnostics for broken connections. [Studio checks](../tests/studio-patches.test.mjs) cover defaults, installation and Undo.
 
-25 of 56 machine inserts now open as editable SPL. [VHS](../ui/spl/effects/vhs.spl) shares two scalar seed operations with Tape. The 40 ms live scope spans audio blocks. Across 101 settings at 44.1, 48 and 96 kHz, with and without resets, the port stayed below 0.00001% relative RMS error through the mixer. It costs 437 cycles per sample. The native insert costs 60.
+25 of 56 machine inserts now open as editable SPL. [VHS](../ui/spl/effects/modulation/vhs.spl.spl) shares two scalar seed operations with Tape. The 40 ms live scope spans audio blocks. Across 101 settings at 44.1, 48 and 96 kHz, with and without resets, the port stayed below 0.00001% relative RMS error through the mixer. It costs 437 cycles per sample. The native insert costs 60.
 
-[Tape](../ui/spl/effects/tape.spl) uses `slideKnob` to smooth Wow and Hiss while Brake changes immediately. [Native comparisons](../tests/s88micro.cpp) cover a partial slowdown, a full stop, a restart and automation across uneven blocks. Native Tape remains available at 60 cycles per sample. The editable version costs 607.
+[Tape](../ui/spl/effects/delay/tape.spl.spl) uses `slideKnob` to smooth Wow and Hiss while Brake changes immediately. [Native comparisons](../tests/s88micro.cpp) cover a partial slowdown, a full stop, a restart and automation across uneven blocks. Native Tape remains available at 60 cycles per sample. The editable version costs 607.
 
 [Conditional expressions](../ui/spl/README.md#follow-a-decision) compile to direct comparisons and selections on DSP-88. Across 13 factory programs and 35 settings at each of 32, 48 and 96 kHz, the JavaScript chip matched every sample from the previous programs. Tape went from 330 instructions to 271 and from 842 cycles to 688. The [machine table](STELLATE88.md) gives the current cycle counts.
 
-[Formant](../ui/spl/effects/formant.spl) moves three resonances together. The chip updates the sweep every 16 samples even when the knobs stay still. Relative RMS error stayed below 0.0004% across 101 settings at 44.1, 48 and 96 kHz with and without resetting between settings.
+[Formant](../ui/spl/effects/filter/formant.spl.spl) moves three resonances together. The chip updates the sweep every 16 samples even when the knobs stay still. Relative RMS error stayed below 0.0004% across 101 settings at 44.1, 48 and 96 kHz with and without resetting between settings.
 
-Ensemble opens [B](../ui/spl/effects/ensemble.spl) or [C](../ui/spl/effects/ensemble-c.spl) according to the song. Both use immediate knob changes. Relative RMS error stayed below 0.00001% during a sweep of 101 settings at three sample rates.
+Ensemble opens [B](../ui/spl/effects/modulation/ensemble.spl.spl) or [C](../ui/spl/effects/modulation/ensemble-c.spl.spl) according to the song. Both use immediate knob changes. Relative RMS error stayed below 0.00001% during a sweep of 101 settings at three sample rates.
 
-[Sponsor Duck](../ui/spl/effects/sponsor-duck.spl) uses the DSP clock to release the gain when playback stops. Its seven-beat preview starts on beat 28 and shows the end of bar eight at every setting. [Mixer tests](../tests/s88micro.cpp) cover all twelve period and length combinations, seeks, negative positions and stops.
+[Sponsor Duck](../ui/spl/effects/dynamics/sponsor-duck.spl.spl) uses the DSP clock to release the gain when playback stops. Its seven-beat preview starts on beat 28 and shows the end of bar eight at every setting. [Mixer tests](../tests/s88micro.cpp) cover all twelve period and length combinations, seeks, negative positions and stops.
 
-[Flanger](../ui/spl/effects/flanger.spl) uses DLOOP for stereo feedback and [Doubler](../ui/spl/effects/doubler.spl) uses BDRIFT for repeatable tape drift. Both run in blocks. Across 101 fixed settings at 44.1, 48 and 96 kHz, relative RMS error stayed below 0.003% for both and for [Transient](../ui/spl/effects/transient.spl). The mixer keeps the cheaper native versions. Flanger uses a free-running oscillator and Doubler has a fixed seed.
+[Flanger](../ui/spl/effects/modulation/flanger.spl.spl) uses DLOOP for stereo feedback and [Doubler](../ui/spl/effects/delay/doubler.spl.spl) uses BDRIFT for repeatable tape drift. Both run in blocks. Across 101 fixed settings at 44.1, 48 and 96 kHz, relative RMS error stayed below 0.003% for both and for [Transient](../ui/spl/effects/dynamics/transient.spl.spl). The mixer keeps the cheaper native versions. Flanger uses a free-running oscillator and Doubler has a fixed seed.
 
-[Transient](../ui/spl/effects/transient.spl) declares `automation 16` to match native knob timing. Changing all four controls every 4,096 samples now gives 0.0017% relative RMS error across 44.1, 48 and 96 kHz, down from 7.2%. Its budget rises from 125 to 156 cycles. The [mixer regression](../tests/s88micro.cpp) also changes all four controls every 128 samples.
+[Transient](../ui/spl/effects/dynamics/transient.spl.spl) declares `automation 16` to match native knob timing. Changing all four controls every 4,096 samples now gives 0.0017% relative RMS error across 44.1, 48 and 96 kHz, down from 7.2%. Its budget rises from 125 to 156 cycles. The [mixer regression](../tests/s88micro.cpp) also changes all four controls every 128 samples.
 
-[Wider](../ui/spl/effects/wider.spl) uses DLOOP for a short delay, cutting the port from 99 to 51 cycles. [Ping-Pong](../ui/spl/effects/ping-pong.spl) uses a fixed list for nine beat divisions and previews nine beats. It costs 167 cycles. Across 2,482,176 samples per effect at three rates, peak differences from native were 2.98 × 10⁻⁸ and 1.19 × 10⁻⁷ respectively. The native inserts cost 32 and 68 cycles and remain the mixer defaults.
+[Wider](../ui/spl/effects/space/wider.spl.spl) uses DLOOP for a short delay, cutting the port from 99 to 51 cycles. [Ping-Pong](../ui/spl/effects/delay/ping-pong.spl.spl) uses a fixed list for nine beat divisions and previews nine beats. It costs 167 cycles. Across 2,482,176 samples per effect at three rates, peak differences from native were 2.98 × 10⁻⁸ and 1.19 × 10⁻⁷ respectively. The native inserts cost 32 and 68 cycles and remain the mixer defaults.
 
-[Machine Echo](../ui/spl/effects/machine-echo.spl) matched the native send sample for sample at four settings and three block sizes. A separate sweep of 101 settings across three sample rates matched the previous microcode across 2,482,176 samples. It costs 140 cycles, up from 139. The compiler folds single-precision rounding into arithmetic when the original result is no longer needed.
+[Machine Echo](../ui/spl/effects/delay/machine-echo.spl.spl) matched the native send sample for sample at four settings and three block sizes. A separate sweep of 101 settings across three sample rates matched the previous microcode across 2,482,176 samples. It costs 140 cycles, up from 139. The compiler folds single-precision rounding into arithmetic when the original result is no longer needed.
 
-[Trance Gate](../ui/spl/effects/trance-gate.spl) reads its pattern from a string. [Chopper](../ui/spl/effects/chopper.spl) shares a seeded stream across four decisions. [Amp Tremolo](../ui/spl/effects/amp-tremolo.spl) switches between a free rate and the song clock. Each matched the previous microcode across 2,482,176 samples at three sample rates. Costs rose from 100 to 113, 127 to 135 and 119 to 124 cycles respectively. The build tool no longer contains a separate assembler.
+[Trance Gate](../ui/spl/effects/modulation/trance-gate.spl.spl) reads its pattern from a string. [Chopper](../ui/spl/effects/modulation/chopper.spl.spl) shares a seeded stream across four decisions. [Amp Tremolo](../ui/spl/effects/modulation/amp-tremolo.spl.spl) switches between a free rate and the song clock. Each matched the previous microcode across 2,482,176 samples at three sample rates. Costs rose from 100 to 113, 127 to 135 and 119 to 124 cycles respectively. The build tool no longer contains a separate assembler.
 
-[Crusher](../ui/spl/effects/crusher.spl) holds samples on a rising edge. [Ring Mod](../ui/spl/effects/ring-mod.spl) uses separate clocks for drift and the carrier. [Lo-Fi](../ui/spl/effects/lo-fi.spl) uses three seeded noise streams. Each matched the previous microcode across 2,482,176 samples at three sample rates. Costs rose from 103 to 107, 49 to 57 and 121 to 128 cycles respectively.
+[Crusher](../ui/spl/effects/drive/crusher.spl.spl) holds samples on a rising edge. [Ring Mod](../ui/spl/effects/modulation/ring-mod.spl.spl) uses separate clocks for drift and the carrier. [Lo-Fi](../ui/spl/effects/drive/lo-fi.spl.spl) uses three seeded noise streams. Each matched the previous microcode across 2,482,176 samples at three sample rates. Costs rose from 103 to 107, 49 to 57 and 121 to 128 cycles respectively.
 
-[Autopan](../ui/spl/effects/autopan.spl) shows both channels over a bar. [Filter](../ui/spl/effects/filter.spl) and [Wah](../ui/spl/effects/wah.spl) expose the chip’s state-variable filter. Across 2,482,176 samples per insert, Autopan and Wah matched the previous microcode exactly. Filter differed on one sample by 4.66 × 10⁻¹⁰. Costs rose from 66 to 78, 77 to 80 and 159 to 166 cycles respectively.
+[Autopan](../ui/spl/effects/modulation/autopan.spl.spl) shows both channels over a bar. [Filter](../ui/spl/effects/filter/filter.spl.spl) and [Wah](../ui/spl/effects/filter/wah.spl.spl) expose the chip’s state-variable filter. Across 2,482,176 samples per insert, Autopan and Wah matched the previous microcode exactly. Filter differed on one sample by 4.66 × 10⁻¹⁰. Costs rose from 66 to 78, 77 to 80 and 159 to 166 cycles respectively.
 
-[Compressor](../ui/spl/effects/compressor.spl), [Noise Gate](../ui/spl/effects/noise-gate.spl) and [De-esser](../ui/spl/effects/de-esser.spl) use decibel conversions and block processing. Each matched the previous microcode across 2,482,176 samples. Costs rose from 103 to 111, 55 to 68 and 103 to 109 cycles respectively.
+[Compressor](../ui/spl/effects/dynamics/compressor.spl.spl), [Noise Gate](../ui/spl/effects/dynamics/noise-gate.spl.spl) and [De-esser](../ui/spl/effects/dynamics/de-esser.spl.spl) use decibel conversions and block processing. Each matched the previous microcode across 2,482,176 samples. Costs rose from 103 to 111, 55 to 68 and 103 to 109 cycles respectively.
 
-[Drive](../ui/spl/effects/drive.spl) filters the clipped wave. [Exciter](../ui/spl/effects/exciter.spl) filters a parallel signal before and after distortion. Each matched its previous program across 2,482,176 samples at 44.1, 48 and 96 kHz. The shared clipping curve reduced Drive from 85 to 81 cycles and Exciter from 126 to 118. Their original assembler versions cost 71 and 114.
+[Drive](../ui/spl/effects/drive/drive.spl.spl) filters the clipped wave. [Exciter](../ui/spl/effects/drive/exciter.spl.spl) filters a parallel signal before and after distortion. Each matched its previous program across 2,482,176 samples at 44.1, 48 and 96 kHz. The shared clipping curve reduced Drive from 85 to 81 cycles and Exciter from 126 to 118. Their original assembler versions cost 71 and 114.
 
-All 14 DSP-88 factory designs now come from editable SPL files. [Chaos Vocoder](../ui/spl/effects/chaos-vocoder.spl) and [Band Shuffle](../ui/spl/effects/band-shuffle.spl) use the [band compiler and stereo meter](../ui/spl/README.md#change-the-number-of-bands). Both compile with 1 through 32 bands. Tap a bar on either display to hear its first second in stereo and see its starting centre frequency. At 16 bands, each matched all 2,482,176 samples in native comparisons across three sample rates with and without Input B. Costs rose from 876 to 889 and 829 to 834 cycles. At 48 kHz native medians rose from 219 to 222 and 197 to 200 ns per stereo sample. The separate ported inserts and graph designs remain distinct from this set.
+All 14 DSP-88 factory designs now come from editable SPL files. [Chaos Vocoder](../ui/spl/effects/spectral/chaos-vocoder.spl.spl) and [Band Shuffle](../ui/spl/effects/spectral/band-shuffle.spl.spl) use the [band compiler and stereo meter](../ui/spl/README.md#change-the-number-of-bands). Both compile with 1 through 32 bands. Tap a bar on either display to hear its first second in stereo and see its starting centre frequency. At 16 bands, each matched all 2,482,176 samples in native comparisons across three sample rates with and without Input B. Costs rose from 876 to 889 and 829 to 834 cycles. At 48 kHz native medians rose from 219 to 222 and 197 to 200 ns per stereo sample. The separate ported inserts and graph designs remain distinct from this set.
 
-[OTA filter](../ui/spl/effects/ota-filter.spl) and [Diode WDF](../ui/spl/effects/diode-wdf.spl) supply slots 5 and 9. [Saturation](../ui/spl/README.md#hear-saturation-inside-a-filter) works inside feedback loops. The diode solver is an editable SPL function. Both ports matched all 2,482,176 samples across 101 settings at 44.1, 48 and 96 kHz. At 48 kHz, OTA rose from 263 to 285 cycles while the native median fell from 180 to 116 ns per stereo sample. The diode solver now costs 270 cycles, down from 358.
+[OTA filter](../ui/spl/effects/filter/ota-filter.spl.spl) and [Diode WDF](../ui/spl/effects/filter/diode-wdf.spl.spl) supply slots 5 and 9. [Saturation](../ui/spl/README.md#hear-saturation-inside-a-filter) works inside feedback loops. The diode solver is an editable SPL function. Both ports matched all 2,482,176 samples across 101 settings at 44.1, 48 and 96 kHz. At 48 kHz, OTA rose from 263 to 285 cycles while the native median fell from 180 to 116 ns per stereo sample. The diode solver now costs 270 cycles, down from 358.
 
-[ZDF filter](../ui/spl/effects/zdf-filter.spl) and [ZDF ladder](../ui/spl/effects/zdf-ladder.spl) supply slots 3 and 8. Both use [stereo iteration and prewarping](../ui/spl/README.md#build-a-stereo-filter). The filter marks the low, band and high positions on its continuous Mode control. Each port matched all 2,482,176 samples across 101 settings at 44.1, 48 and 96 kHz. Filter cost rose from 132 to 136 cycles and ladder cost fell from 272 to 220. With grouped DSP-88 arithmetic, the native 48 kHz medians fell from 73 to 66 and 193 to 164 ns per stereo sample respectively.
+[ZDF filter](../ui/spl/effects/filter/zdf-filter.spl.spl) and [ZDF ladder](../ui/spl/effects/filter/zdf-ladder.spl.spl) supply slots 3 and 8. Both use [stereo iteration and prewarping](../ui/spl/README.md#build-a-stereo-filter). The filter marks the low, band and high positions on its continuous Mode control. Each port matched all 2,482,176 samples across 101 settings at 44.1, 48 and 96 kHz. Filter cost rose from 132 to 136 cycles and ladder cost fell from 272 to 220. With grouped DSP-88 arithmetic, the native 48 kHz medians fell from 73 to 66 and 193 to 164 ns per stereo sample respectively.
 
-[Fuzz 2X](../ui/spl/effects/fuzz-2x.spl) and [Folder 2X](../ui/spl/effects/folder-2x.spl) supply slots 6 and 7. Their [waveform previews](../ui/spl/README.md#watch-a-wave-fold) show both halves of the wave. SPL targets the chip's rate converters at 2×, 4× and 8× and can run at 1×. At the factory settings for rate, each port matched all 2,482,176 samples across 101 control settings at three sample rates. Costs stayed at 190 and 130 cycles. Native medians at 48 kHz rose from 75 to 77 and 55 to 58 ns per stereo sample respectively.
+[Fuzz 2X](../ui/spl/effects/drive/fuzz-2x.spl.spl) and [Folder 2X](../ui/spl/effects/drive/folder-2x.spl.spl) supply slots 6 and 7. Their [waveform previews](../ui/spl/README.md#watch-a-wave-fold) show both halves of the wave. SPL targets the chip's rate converters at 2×, 4× and 8× and can run at 1×. At the factory settings for rate, each port matched all 2,482,176 samples across 101 control settings at three sample rates. Costs stayed at 190 and 130 cycles. Native medians at 48 kHz rose from 75 to 77 and 55 to 58 ns per stereo sample respectively.
 
-[Look Comp](../ui/spl/effects/look-comp.spl) supplies slot 14. Its [detector and delay](../ui/spl/README.md#catch-a-peak-before-it-arrives) use BENV and DLOOP. The mixer keeps the delay through Apply, Run and edits. Unity-ratio tests check both channels at five rates, including 48 samples inside a 64-sample preview block. The native comparison matched 2,482,176 samples at 44.1, 48 and 96 kHz. At 48 kHz the median was 24 ns per stereo sample against 22 ns before. Chip cost is 100 cycles, up from 94.
+[Look Comp](../ui/spl/effects/dynamics/look-comp.spl.spl) supplies slot 14. Its [detector and delay](../ui/spl/README.md#catch-a-peak-before-it-arrives) use BENV and DLOOP. The mixer keeps the delay through Apply, Run and edits. Unity-ratio tests check both channels at five rates, including 48 samples inside a 64-sample preview block. The native comparison matched 2,482,176 samples at 44.1, 48 and 96 kHz. At 48 kHz the median was 24 ns per stereo sample against 22 ns before. Chip cost is 100 cycles, up from 94.
 
-[Stiff String](../ui/spl/effects/stiff-string.spl) supplies slot 11. Its `mono()` input and shared filter histories bring the cost from 135 to 121 cycles. The native comparison matched 2,482,176 samples at three rates and measured 91 ns per stereo sample against 101 ns at 48 kHz. The [partials display](../ui/spl/README.md#see-a-string-go-sharp) uses the frame chip's FFT. The preview test checks that the first peak holds while the sixth moves with stiffness.
+[Stiff String](../ui/spl/effects/string/stiff-string.spl.spl) supplies slot 11. Its `mono()` input and shared filter histories bring the cost from 135 to 121 cycles. The native comparison matched 2,482,176 samples at three rates and measured 91 ns per stereo sample against 101 ns at 48 kHz. The [partials display](../ui/spl/README.md#see-a-string-go-sharp) uses the frame chip's FFT. The preview test checks that the first peak holds while the sixth moves with stiffness.
 
-[Diffuser](../ui/spl/effects/diffuser.spl) uses one [delay function](../ui/spl/README.md#reuse-a-delay-circuit) for six stages. DSP-88 dispatches adjacent delay and transfer instructions together inside SAMPLE. The new program matched 2,482,176 samples across three rates and took 169–170 ns per stereo sample against 205 ns in the 48 kHz native comparison. The published instruction prices give 337 cycles, up from 317. The scope shows the first 160 ms of the full audition.
+[Diffuser](../ui/spl/effects/space/diffuser.spl.spl) uses one [delay function](../ui/spl/README.md#reuse-a-delay-circuit) for six stages. DSP-88 dispatches adjacent delay and transfer instructions together inside SAMPLE. The new program matched 2,482,176 samples across three rates and took 169–170 ns per stereo sample against 205 ns in the 48 kHz native comparison. The published instruction prices give 337 cycles, up from 317. The scope shows the first 160 ms of the full audition.
 
-[Plucked String](../ui/spl/effects/plucked-string.spl) supplies factory slot 4. Its [input filter](../ui/spl/README.md#filter-the-input) and fractional delay taps compile to DSP-88 instructions. A comparison across 101 settings at 44.1, 48 and 96 kHz matched all 2,482,176 output samples. At 48 kHz the native median was 68 ns per stereo sample against 69 ns for the previous version. The chip budget rose from 118 to 119 cycles.
+[Plucked String](../ui/spl/effects/string/plucked-string.spl.spl) supplies factory slot 4. Its [input filter](../ui/spl/README.md#filter-the-input) and fractional delay taps compile to DSP-88 instructions. A comparison across 101 settings at 44.1, 48 and 96 kHz matched all 2,482,176 output samples. At 48 kHz the native median was 68 ns per stereo sample against 69 ns for the previous version. The chip budget rose from 118 to 119 cycles.
 
-[Smoother](../ui/spl/effects/smoother.spl) now supplies the factory program, panel and editable source. DSP-88 groups subtract, multiply and add in the sample loop. In a native timing check at 48 kHz with 128-sample buffers, SPL took 67 ns per stereo sample and the retired hand-written program took 81 ns. Changing four controls across 101 settings at three sample rates produced identical samples. [Regression tests](../tests/spl.test.mjs) check the factory output against independent filter equations at 44.1, 48 and 96 kHz.
+[Smoother](../ui/spl/effects/dynamics/smoother.spl.spl) now supplies the factory program, panel and editable source. DSP-88 groups subtract, multiply and add in the sample loop. In a native timing check at 48 kHz with 128-sample buffers, SPL took 67 ns per stereo sample and the retired hand-written program took 81 ns. Changing four controls across 101 settings at three sample rates produced identical samples. [Regression tests](../tests/spl.test.mjs) check the factory output against independent filter equations at 44.1, 48 and 96 kHz.
 
-[Line Enhancer](../ui/spl/effects/line-enhancer.spl) uses the [factory effect workflow](../ui/spl/README.md#add-a-factory-effect). Its input energy check prevents overflow on the full-Speed attack test. It costs 154 cycles, up from 139, and took 97 ns per stereo sample against 96 ns in the same native test. The tone separation test still measures a ratio of 11.49 from a 6.02 input. The compiler copies shared mono outputs after gain and schedules sample history shifts directly.
+[Line Enhancer](../ui/spl/effects/filter/line-enhancer.spl.spl) uses the [factory effect workflow](../ui/spl/README.md#add-a-factory-effect). Its input energy check prevents overflow on the full-Speed attack test. It costs 154 cycles, up from 139, and took 97 ns per stereo sample against 96 ns in the same native test. The tone separation test still measures a ratio of 11.49 from a 6.02 input. The compiler copies shared mono outputs after gain and schedules sample history shifts directly.
 
 The compiler moves final mix and gain calculations to block instructions, bringing Smoother from 120 to 108 DSP cycles. Reusing state registers after their last read saves 12 cycles in Lowpass, six in Echo and three in Tremolo.
 

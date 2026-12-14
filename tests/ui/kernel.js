@@ -400,10 +400,11 @@ module.exports = (H, assert) => {
       hover();
       assert(H.texts.some(t=>t.s==='8 LOOPS + 8 STEPS'));
       const patterns=json(M.song.tracks);
-      H.clickId('order.fit'); H.frames(2);
+      const fitItem=()=>{ const row=H.hit('song.scenes'); H.wait(450); H.click(row.x+4,row.y+row.h/2,{button:2}); H.frames(1); const j=(K.menu?.opts||[]).findIndex(o=>/^Fit loops/.test(o.label||'')); return j; };
+      let j=fitItem(); assert(j>=0,'the section menu offers to fit the loops'); H.clickId('menu.'+j); H.frames(2);
       assert.strictEqual(M.song.sections[0].bars,15);
       assert.strictEqual(json(M.song.tracks),patterns);
-      assert(!H.hit('order.fit'));
+      j=fitItem(); K.menu=null; H.frames(1); assert(j<0,'nothing left to fit');
       hover();
       assert(H.texts.some(t=>t.s==='16 LOOPS'));
       V.undo(); assert.strictEqual(M.song.sections[0].bars,8);
@@ -444,10 +445,10 @@ module.exports = (H, assert) => {
       assert(!M.song.sections[0].transition);
       popup(); choose('section.txLen','2 BARS');
       assert.strictEqual(M.song.sections[1].transition.length,'2 BARS');
-      click('order.len8'); assert.strictEqual(M.song.sections[1].bars,8);
-      click('order.earlier'); assert.strictEqual(U.arrange.at,0);
+      C.exec('section.bars',{k:1,bars:8}); H.frames(2); assert.strictEqual(M.song.sections[1].bars,8);
+      C.exec('section.move',{k:1,to:0}); C.exec('section.select',{k:0,show:true}); H.frames(2); assert.strictEqual(U.arrange.at,0);
       assert.strictEqual(M.song.sections[0].transition.mode,'BREATH');
-      click('order.later'); assert.strictEqual(U.arrange.at,1);
+      C.exec('section.move',{k:0,to:1}); C.exec('section.select',{k:1,show:true}); H.frames(2); assert.strictEqual(U.arrange.at,1);
       assert.strictEqual(M.song.sections[1].transition.length,'2 BARS');
       popup();
       assert.strictEqual(K.menu.opts.find(o=>o.label==='HEAR ENDING').args.bar,E.sectionStart(M.song,2)-3);
@@ -470,7 +471,7 @@ module.exports = (H, assert) => {
     assert.strictEqual(U.arrange.at, 1, 'chosen'); assert.strictEqual(V.chart().state, 'PLAYING', 'playing the song');
     assert.deepStrictEqual(got(n, 'locate', 'play', 'stop'), [['locate', 1], ['play']], 'located, then played');
     // playing: section 3, from the next bar (the engine's locate waits for it)
-    n = H.calls.length; H.wait(500); H.click(xOf(2), yy()); H.frames(1); assert.strictEqual(K.menu?.id,'song.txmenu'); K.menu=null; H.frames(1); H.clickId('order.play'); await H.tick(2); assert.strictEqual(U.arrange.at, 2); assert.strictEqual(V.chart().state, 'PLAYING');
+    n = H.calls.length; H.wait(500); H.click(xOf(2), yy()); H.frames(1); assert.strictEqual(K.menu?.id,'song.txmenu'); H.clickId('menu.0'); await H.tick(2); assert.strictEqual(U.arrange.at, 2); assert.strictEqual(V.chart().state, 'PLAYING');
     assert.deepStrictEqual(got(n, 'locate', 'play', 'stop'), [['locate', 2]], 'playing: located, nothing stopped');
     // a drag moves it and does not play; the grip stretches it and does not play
     const sc0 = s.sections[0].scene; n = H.calls.length; H.wait(500); H.drag(xOf(0), yy(), xOf(1), yy()); assert.strictEqual(M.song.sections[1].scene, sc0, 'dragged: moved'); V.undo();
@@ -522,7 +523,7 @@ module.exports = (H, assert) => {
     // a section that starts left of the view: its names are drawn at the view's edge, not over the track names
     U.arrange.scroll = 1.5; H.frames(1);
     const names = new Set(M.song.tracks.flatMap(t => t.patterns.map(p => p.name)));
-    const side = H.hit('order.play').x - 4, inGrid = H.texts.filter(t => names.has(t.s.replace(/…$/, '')) && t.y > g.y && t.y < g.y + g.h && t.x < side); // (not the panel beside: its HOLD is no pattern)
+    const side = g.x + g.w, inGrid = H.texts.filter(t => names.has(t.s.replace(/…$/, '')) && t.y > g.y && t.y < g.y + g.h && t.x < side); // (not the panel beside: its HOLD is no pattern)
     assert(inGrid.length > 0, 'cells drawn');
     for (const t of inGrid) assert(t.x >= g.x && t.x < g.x + g.w, 'a cell name inside the timeline: ' + t.s + ' at ' + t.x + ' (the timeline is ' + g.x + '..' + (g.x + g.w) + ')');
     U.arrange.zoom = 1; U.arrange.scroll = 0;
@@ -764,7 +765,7 @@ module.exports = (H, assert) => {
   T['notes: lane shapes: a lane\'s SHAPE picked and its INTENSITY dragged, one undo each; the curve drawn; the song carries them'] = async () => {
     H.page('notes'); const p = () => V.pattern(), n0 = p().lanes.length, start = json(M.song);
     C.exec('lane.add', { dst: 'CUTOFF' }); const j = n0; U.roll.lane = j;
-    C.exec('lane.line', { j, s0: 0, v0: 0, s1: p().len - 1, v1: 127 }); H.frames(2);
+    C.exec('lane.line', { j, s0: 0, v0: 0, s1: p().len - 1, v1: 127 }); window.S88State.U.more['notes.tools'] = 1; H.frames(2); // (a lane's tools are under MORE)
     // a new lane (and an old song's) is STEP: no key written, INTENSITY ghosted
     assert.strictEqual(p().lanes[j].shape, undefined, 'no shape written for a STEP lane');
     assert.strictEqual(H.hit('lane.shape').get(), 0, 'shown as STEP');
@@ -807,6 +808,7 @@ module.exports = (H, assert) => {
     assert(JSON.parse(json(M.song)).tracks.some(t => (t.patterns || []).some(q => (q.lanes || []).some(l => l.shape === 'FALL' && l.intensity === 100))), 'the song carries shape and intensity');
     assert.deepStrictEqual(S.validate(M.song), []);
     { const bad = JSON.parse(json(M.song)); bad.tracks.forEach(t => (t.patterns || []).forEach(q => (q.lanes || []).forEach(l => { if (l.shape === 'FALL') l.shape = 'WOBBLE'; }))); assert(S.validate(bad).length > 0, 'a shape not in the list is refused'); }
+    delete window.S88State.U.more['notes.tools'];
     while (p().lanes.length > n0) V.undo();
     assert.strictEqual(json(M.song), start, 'all of it undone');
   };
@@ -838,13 +840,13 @@ module.exports = (H, assert) => {
       assert(mean(fe, 2, 14, 0) > mean(fa, 2, 14, 0), 'EE: the throat open, the tongue forward');
       assert(H.texts.some(x => x.s === 'IY') && H.texts.some(x => x.s === 'SEE'), 'the phoneme and the word');
       // fitted to its box: the walls, the tongue and the nose all inside it (it ran off the top), and filling it (most of its height or its width)
-      const inBox = (id, what) => { const r = H.hit(id), all = []; const p0 = G.poly; G.poly = (pts, c, wd, close, fillc) => { all.push(...pts); return p0(pts, c, wd, close, fillc); };
+      const inBox = (id, what) => { const r = H.hit(id), all = []; const p0 = G.poly; G.poly = (pts, c, wd, close, fillc) => { if (pts.some(q => q[0] >= r.x && q[0] <= r.x + r.w && q[1] >= r.y && q[1] <= r.y + r.h)) all.push(...pts); return p0(pts, c, wd, close, fillc); }; // (the lines that touch the box: the page draws other pictures now, each sound's on its track)
         try { H.frames(1); } finally { G.poly = p0; }
         const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
         assert(all.length > 80 && Math.min(...xs) >= r.x && Math.max(...xs) <= r.x + r.w && Math.min(...ys) >= r.y && Math.max(...ys) <= r.y + r.h, what + ': the tract inside its box: ' + JSON.stringify([r.x, r.y, r.w, r.h, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]));
         assert(Math.max(...ys) - Math.min(...ys) >= 0.75 * r.h || Math.max(...xs) - Math.min(...xs) >= 0.75 * r.w, what + ': and filling it'); };
       inBox('vc.tract', 'HI-RES');
-      // THE CUBE (47.3): the wire cube, its three axes and five vowels named, the singer a point in it
+      // THE CUBE (47.3): the kit's cube, its three axes and five vowels named, the singer a point in it
       C.exec('voice.show', { v: 2 }); H.frames(2);
       assert(H.hit('vc.cube') && !H.hit('vc.tract') && !H.hit('vc.square') && U.voiceThroat === 2, 'CUBE: the cube instead');
       for (const w of ['REGISTER', 'VOWEL', 'EFFORT', 'IY', 'EH', 'AA', 'AO', 'UW', 'E2', 'C6']) assert(H.texts.some(x => x.s === w), 'the cube names ' + w + ': ' + H.texts.map(x => x.s).filter(x => x.length < 9).join(' '));
@@ -854,11 +856,12 @@ module.exports = (H, assert) => {
       assert.strictEqual(V.cubeRegister(40), 0); assert.strictEqual(V.cubeRegister(84), 7); assert.strictEqual(V.cubeRegister(100), 7); assert.strictEqual(V.cubeRegister(56), 2.5);
       const q0 = V.tractQ(rest); assert(Math.abs(q0[0]) < 0.01 && Math.abs(q0[1]) < 0.01, 'the neutral tube is (0, 0): ' + q0);
       // a tract made from a (q1, q2) is read back as it: the singer's vowel moves the point up the cube (IY low, UW high)
-      const cubeAt = sh => { H.statusPatch = { speechNow: { k: 'IY', word: 'see', f1: 300, f2: 2300, t: 1, area: sh, velum: 0, voice: 0.8 } }; H.frames(30); return V.cubeView.at; };
+      const cubeAt = sh => { H.statusPatch = { speechNow: { k: 'IY', word: 'see', f1: 300, f2: 2300, t: 1, area: sh, velum: 0, voice: 0.8 } }; H.frames(30); const st = K.cube.state('vc.cube.k'); return Object.assign({ p: st && st.drawn, k: st && st.at.slice() }, V.cubeView.at); };
       const ce = cubeAt(ee), ca = cubeAt(ah);
       assert(ce.y < 1 && ca.y > 1.5 && ca.y < 2.6, 'EE near IY, AH near AA: ' + ce.y + ' ' + ca.y);
-      assert(ca.p[1] < ce.p[1], 'and the point drawn higher for AH');
-      { const r = H.hit('vc.cube'); assert(ca.p[0] > r.x && ca.p[0] < r.x + r.w && ca.p[1] > r.y && ca.p[1] < r.y + r.h, 'the point inside the box'); }
+      assert(ca.k[1] > ce.k[1] + 16, 'the cube\'s point up the vowel axis for AH: ' + ce.k + ' then ' + ca.k);
+      assert(ce.p && ca.p && ca.p[1] < ce.p[1], 'and drawn higher for AH: ' + ce.p + ' then ' + ca.p);
+      { const r = H.hit('vc.cube.k.wire'); for (const q of [ce.p, ca.p]) assert(q[0] > r.x && q[0] < r.x + r.w && q[1] > r.y && q[1] < r.y + r.h, 'the point inside the box: ' + q + ' in ' + [r.x, r.y, r.w, r.h]); }
       K.lint.clear(); K.overlaps.clear(); K.bounds.clear(); H.frames(2);
       assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], []], 'the lints hold on THE CUBE');
       H.clickId('vc.show0'); H.frames(1); assert(H.hit('vc.square') && !U.voiceThroat, 'back to the square');
@@ -959,10 +962,10 @@ module.exports = (H, assert) => {
     C.exec('voice.coarse', { value: 12 }); C.exec('voice.fine', { value: -25 }); H.frames(1);
     assert.strictEqual(op().singCoarse, 12); assert.strictEqual(op().singFine, -25); assert.strictEqual(H.hit('op3.coarse').get(), 12);
     C.exec('voice.coarse', { value: 99 }); C.exec('voice.fine', { value: 80 }); assert.strictEqual(op().singCoarse, 48, 'COARSE -48..48'); assert.strictEqual(op().singFine, 50, 'FINE -50..50');
-    // the expanded choir: COARSE and FINE in its head line, beside SAY IT
+    // the expanded choir: COARSE and FINE in THE SINGER, a row with its peers under the voice's type
     C.exec('voice.wide', { k: 3 }); H.frames(2);
-    const wc = H.hit('vc.coarse'), wf = H.hit('vc.fine'), say = H.hit('vc.say');
-    assert(wc && wf && wc.y === say.y && wf.x + wf.w <= say.x, 'COARSE and FINE beside SAY IT');
+    const wc = H.hit('vc.coarse'), wf = H.hit('vc.fine'), ty = H.hit('vc.type');
+    assert(wc && wf && wc.y === wf.y && wc.y > ty.y && wc.x === ty.x, 'COARSE and FINE in THE SINGER, a row');
     assert.strictEqual(wc.get(), 48); assert.strictEqual(wf.get(), 50);
     // the characters: picked by name, their tract shown when TRACT LENGTH is 0
     assert.deepStrictEqual(D.VOICE_TYPES.slice(6, 20), ['CHILD', 'OLD MAN', 'OLD WOMAN', 'GIANT', 'CHIPMUNK', 'DIVA', 'MONK', 'GHOST CHOIR', 'BREATHER', 'GOBLINS', 'COCAINE', 'LUTEFISK', 'PRIMA SOW', 'POND TENOR']);
@@ -1887,7 +1890,7 @@ module.exports = (H, assert) => {
       });
     }
     try {
-      U.chords.circle=false; U.chords.sel=0; H.page('chords'); H.clickId('ch.circle'); H.frames(2);
+      U.chords.circle=false; U.chords.sel=0; H.page('chords'); H.clickId('ch.fifths'); H.frames(2);
       const wheel=H.hit('ch.wheel'), x=wheel.x+wheel.w/2, y=wheel.y+wheel.h/2;
       for (let i=0;i<12;i++) {
         H.click(x+Math.sin(i*Math.PI/6)*wheel.w*.4,y-Math.cos(i*Math.PI/6)*wheel.h*.4);
@@ -1900,7 +1903,7 @@ module.exports = (H, assert) => {
       H.clickId('ch.f.nav2'); assert.strictEqual(U.chords.fifth,0);
       H.clickId('ch.f.nav0'); assert.strictEqual(U.chords.fifth,11);
       H.click(x,y); assert.strictEqual(U.chords.fifth,0);
-      H.clickId('ch.circle'); H.frames(1); assert(H.hit('ch.keys'));
+      H.clickId('ch.voices'); H.frames(1); assert(H.hit('ch.keys'));
       assert.strictEqual(json(M.song),start);
     } finally { U.chords=old; }
   };
@@ -1920,20 +1923,21 @@ module.exports = (H, assert) => {
     const n0 = M.song.progs[0].chords.length; C.exec('chord.add', { p: 0, i: 0 }); assert.strictEqual(M.song.progs[0].chords.length, n0 + 1); C.exec('chord.remove', { p: 0, i: 1 }); assert.strictEqual(M.song.progs[0].chords.length, n0);
     C.exec('prog.library', { lib: 0 }); const id = M.song.progs[M.song.progs.length - 1].id; C.exec('scene.prog', { k: 1, p: M.song.progs.length - 1 }); assert.strictEqual(M.song.scenes[1].prog, id, 'a scene plays its own sequence');
     assert.deepStrictEqual(S.validate(M.song), []);
-    H.page('chords'); assert(H.hit('ch.blocks') && H.hit('ch.keys'), 'the CHORDS page');
+    C.exec('chords.view', { v: 1 }); H.page('chords'); assert(H.hit('ch.blocks') && H.hit('ch.keys'), 'the CHORDS page, VOICES'); C.exec('chords.view', { v: 0 });
     while (json(M.song) !== start && Doc.canUndo()) V.undo(); assert.strictEqual(json(M.song), start, 'undo all the way');
     U.chords.sel = -1;
   };
   T['follow: each pitched track says how it follows the chords, on its header and on NOTES'] = async () => {
     const t = M.song.tracks.findIndex(x => x.mode === 1); V.selectTrack(t); H.page('notes');
-    assert(H.hit('trk.f' + t) && H.hit('pat.follow'), 'a FOLLOW control on the header and on NOTES'); U.roll.lane = -1; H.page('notes'); assert(H.hit('pat.glide') && H.hit('pat.acc'), 'GLIDE and ACCENT beside the steps (MONO)');
+    window.S88State.U.more['notes.tools'] = 1; H.frames(1); // (on NOTES it is under MORE)
+    assert(H.hit('trk.f' + t) && H.hit('pat.follow'), 'a FOLLOW control on the header and on NOTES'); delete window.S88State.U.more['notes.tools']; U.roll.lane = -1; H.page('notes'); assert(!H.hit('pat.glide') && !H.hit('pat.acc'), 'GLIDE and ACCENT are SOUND\'s, not copied beside the steps');
     assert(!H.hit('trk.f' + M.song.tracks.findIndex(x => x.mode === 3)), 'not on a drum track');
     const had = M.song.tracks[t].follow; // (a demo track whose notes cannot be written against the home chord stays OFF: the engine's adoptFollow)
     assert(['DEGREE', 'OFF'].includes(had), 'a pitched track follows by degree, or not at all');
     C.exec('track.follow', { t, value: 3 }); assert.strictEqual(M.song.tracks[t].follow, 'CHORD TONES'); assert(/CHORD TONES/.test(C.tipOf('track.follow', { t })));
     V.undo(); assert.strictEqual(M.song.tracks[t].follow, had, 'undo brings back how it followed');
     // visible where the notes are: on ARRANGE a chip a pitched track, on CHORDS who follows and MAKE THEM FOLLOW
-    H.page('arrange'); assert(H.hit('song.f' + t), 'FOLLOW on the arranger\'s track'); H.page('chords'); assert(H.hit('ch.f' + t), 'and on CHORDS');
+    H.page('arrange'); assert(!H.hit('song.f' + t), 'no FOLLOW on the arranger\'s track: CHORDS is its home'); H.page('chords'); assert(H.hit('ch.f' + t), 'FOLLOW on CHORDS');
     // FOLLOW, KEEPING THE SOUND: the engine's adoptFollow, as ops (follow, the notes written against the home chord); one undo
     C.exec('track.follow', { t, value: 0 }); H.page('chords'); assert(H.hit('ch.adopt'), 'MAKE THEM FOLLOW, when one does not');
     const before = JSON.stringify(M.song.tracks[t]), p0 = M.song.tracks[t].patterns.findIndex(q => q.notes.length);
@@ -1982,7 +1986,7 @@ module.exports = (H, assert) => {
   T['mix: master switches show their state and keep separate identities from monitor mono'] = async () => {
     const original=V.clone(M.song);
     try {
-      await C.exec('song.init',{}, {confirmed:true}); H.page('mix'); H.frames(2);
+      await C.exec('song.init',{}, {confirmed:true}); H.page('mix'); window.S88State.U.more['mix.master'] = 1; H.frames(2); // (under the master's fold)
       for(const [id,key,icon] of [['comp','comp','mixGainMatch'],['mono','monoBass','mixBassCentre'],
         ['lim','limiter','mixLimit'],['dith','dither','mixDither']]) {
         const cmd='mix.'+key;
@@ -1995,7 +1999,7 @@ module.exports = (H, assert) => {
         }
       }
       assert.strictEqual(C.iconOf('mix.mono'),'mixMono');
-    } finally { V.setSong(original); H.frames(1); }
+    } finally { delete window.S88State.U.more['mix.master']; V.setSong(original); H.frames(1); }
   };
   T['icons: each mixer effect has distinct artwork at every shared size'] = () => {
     const ids = Object.keys(G.ICONS).filter(id => id.startsWith('fx:'));
@@ -2083,10 +2087,10 @@ module.exports = (H, assert) => {
     for (let k = 0; k < 4; ++k) assert(H.hit('md.l' + k + '.shape') && H.hit('md.l' + k + '.delay') && H.hit('md.l' + k + '.retrig'), 'LFO ' + (k + 1) + ' drawn');
     assert.strictEqual(M.song.tracks[t].patch.lfo.length, 4, 'a patch has four LFOs');
     assert(M.MOD_SRCS.includes('LFO 3') && M.MOD_SRCS.includes('LFO 4') && M.destOf('LFO 4 RATE') && M.destOf('OP C TABLE Y') && M.destOf('INSERT 3 MIX'), 'LFO 3 and 4 are sources; everything continuous a destination');
-    for (let g = 0; g < M.MOD_GROUPS.length; ++g) assert(H.hit('md.add' + g), 'a + for ' + M.MOD_GROUPS[g].name);
+    assert(H.hit('md.addroute'), 'one ADD ROUTE; a group with no route is not drawn');
     // a route to OP B: under OP B's header, from LFO 1; then LFO 3 moves it
     const before = JSON.stringify(M.song.tracks[t].patch.mod);
-    H.clickId('md.add1'); H.frames(1);
+    C.exec('mod.add', { g: 1 }); H.frames(1);
     const mod = M.song.tracks[t].patch.mod, k = mod.findIndex(m => (M.destOf(M.destId(m.dst)) || {}).group === 'OP B');
     assert(k >= 0 && M.MOD_SRCS[mod[k].src] === 'LFO 1', 'the new route moves OP B (its first: PITCH), from LFO 1: ' + JSON.stringify(mod));
     const head = H.hit('md.add1'), row = H.hit('md.src' + k);
@@ -2107,6 +2111,63 @@ module.exports = (H, assert) => {
     C.exec('mod.remove', { k }); assert.strictEqual(M.song.tracks[t].patch.mod[k].dst, 'OFF', 'removed');
     while (JSON.stringify(M.song.tracks[t].patch.mod) !== before && V.undo()) {}
     assert.strictEqual(JSON.stringify(M.song.tracks[t].patch.mod), before, 'undo takes them all back');
+  };
+  T['mod: a path by its commands (docs/CUBE.md part two): add, places, loop and release points, PATH n X Y Z as sources, an operator driven, removed, undo'] = async () => {
+    const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t);
+    const P = () => M.song.tracks[t].patch, before = JSON.stringify(P());
+    assert(!C.can('path.remove', { n: 0 }) && C.can('path.add', {}), 'no path yet; one can be added');
+    C.exec('path.add', {}); assert.strictEqual((P().paths || []).length, 1, 'a path');
+    C.exec('path.set', { n: 0, places: [{ x: 0 }, { x: 127, y: 64, z: 10, time: 300 }, { x: 20, time: 100 }], rel: 1 });
+    assert.deepStrictEqual(P().paths[0].places.map(q => q.x), [0, 127, 20], 'its places, from a script'); assert.strictEqual(P().paths[0].rel, 1, 'its release point');
+    C.exec('path.place', { n: 0, i: 2, key: 'smooth', value: 1 }); C.exec('path.place', { n: 0, i: 1, key: 'time', value: 900 });
+    assert(P().paths[0].places[2].smooth === 1 && P().paths[0].places[1].time === 900, 'a place set by its command');
+    C.exec('path.point', { n: 0, key: 'loop', value: 0 }); assert.strictEqual(P().paths[0].loop, 0, 'a loop point');
+    C.exec('path.addPlace', { n: 0, x: 50 }); assert.strictEqual(P().paths[0].places.length, 4, 'a place more');
+    C.exec('path.delPlace', { n: 0, i: 0 }); assert(P().paths[0].places.length === 3 && P().paths[0].loop === -1 && P().paths[0].rel === 0, 'a place off: the points move with it (the loop was on it: gone)');
+    assert.strictEqual(M.MOD_SRCS[M.PATH_SRC(0, 0)], 'PATH 1 X'); assert.strictEqual(M.MOD_SRCS[M.PATH_SRC(3, 2)], 'PATH 4 Z');
+    // a walk as the engine's (Path.h): held at the release point, then on to the last
+    const pth = P().paths[0], r = M.pathStart(pth); M.pathStep(r, pth, false, 2000); assert.strictEqual(r.at[0], pth.places[0].x, 'held on the release point');
+    M.pathStep(r, pth, true, 5000); assert.strictEqual(r.at[0], pth.places[2].x, 'let go: on to the last');
+    const k = P().ops.findIndex(o => o.type === 'TABLE'), kk = k >= 0 ? k : 0;
+    C.exec('op.value', { k: kk, key: 'drive', value: 1 }); assert.strictEqual(P().ops[kk].drive, 1, 'an operator driven by path 1');
+    C.exec('op.value', { k: kk, key: 'wrapX', value: 1 }); C.exec('op.value', { k: kk, key: 'originY', value: -30 }); C.exec('op.value', { k: kk, key: 'rule', value: 1 });
+    assert(P().ops[kk].wrapX === 1 && P().ops[kk].originY === -30 && P().ops[kk].rule === 1, 'WRAP, ORIGIN and the read rule, each a setting');
+    assert(M.destOf('OP A ORIGIN X') && M.destOf('OP D ORIGIN Z'), 'the origin is a destination');
+    C.exec('path.remove', { n: 0 }); assert(!(P().paths || []).length && !P().ops[kk].drive, 'removed: nothing drives the operator');
+    let undos = 0; while (JSON.stringify(P()) !== before && undos < 12) { V.undo(); ++undos; }
+    assert.strictEqual(JSON.stringify(P()), before, 'undone (' + undos + ' steps), the sound is as it was');
+  };
+  T['mod: a CUBE LFO reads its shape from a set: the set and SHAPE appear, SHAPE dragged is one undo step, a route can move it'] = async () => {
+    const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); H.page('mod');
+    const lfoNow = () => M.song.tracks[t].patch.lfo[0], before = JSON.stringify(lfoNow());
+    assert(!H.hit('md.l0.table') && !H.hit('md.l0.cube.c0') && !C.can('lfo.pos', { k: 0 }), 'no set and no cube on an LFO of another shape');
+    C.exec('lfo.shape', { k: 0, value: M.LFO_SHAPES.indexOf('CUBE') }); H.frames(1);
+    assert.strictEqual(lfoNow().shape, 13, 'CUBE is picked');
+    const nf = V.cubeOfSet.dims('LFO SHAPES')[0];
+    assert(H.hit('md.l0.table') && H.hit('md.l0.cube.c0') && H.hit('md.l0.cube.c' + (nf - 1)) && !C.can('lfo.posY', { k: 0 }), 'its set and its cube (K.cube, FRAMES: a frame a place) are drawn; LFO SHAPES has no second side, so no Y');
+    assert(!H.hit('md.l1.cube.c0'), 'only on the LFO that is CUBE');
+    const sy = H.hit('md.l0.sync'), last = H.hit('md.l0.retrig'), add = H.hit('md.addroute');
+    assert(sy.y > H.hit('md.l0.cube.c0').y && last.y + last.h <= add.y, 'the rows below move down and the panel grows to hold them: ' + JSON.stringify([last.y + last.h, add.y]));
+    assert(H.hit('md.lfo0.g'), 'the picture is drawn');
+    // the picture is the set's, at SHAPE: frame 0 a sine, the last EXPO RISE
+    const pic = () => JSON.stringify(M.lfoPicture(lfoNow(), 1, 16).map(v => Math.round(v * 100)));
+    const p0 = pic(); assert.strictEqual(Math.round(M.lfoPicture(lfoNow(), 1, 16)[4] * 100), 100, 'at 0 the set\'s first frame, a sine: ' + p0);
+    H.clickId('md.l0.cube.c' + (nf - 1)); H.frames(1);
+    assert(lfoNow().pos > 64, 'its last frame clicked in the cube moves lfo.pos: ' + lfoNow().pos); assert.notStrictEqual(pic(), p0, 'and the picture');
+    V.undo(); assert.strictEqual(lfoNow().pos, 0, 'one undo step takes the drag back'); assert.strictEqual(lfoNow().shape, 13, 'and only the drag');
+    // the set, by name; a set with a second side adds Y
+    const sets = D.tableSets(M.song), d = C.describe('lfo.table', { k: 0 });
+    assert(d.kind === 'choice' && d.text === 'LFO SHAPES' && d.opts.length === sets.length, 'the set is a choice among the sets: ' + d.text);
+    assert(C.bind('lfo.table', { k: 0 }).opts.every(o => typeof o.art === 'function'), 'each with its first frame');
+    const yi = sets.findIndex(s => window.S88App.tableDims(s)[1] > 1);
+    if (yi >= 0) { C.act('lfo.table', { k: 0 }, yi); H.frames(1); assert.strictEqual(lfoNow().table, sets[yi].name, 'kept by name'); assert(C.can('lfo.posY', { k: 0 }), 'a set with a second side: Y'); V.undo(); H.frames(1); }
+    assert.strictEqual(lfoNow().table, 'LFO SHAPES');
+    // SHAPE is a destination: the bar says so, and the route menu's LFOS group offers it
+    assert.deepStrictEqual(C.bind('lfo.pos', { k: 0 }).dest, { id: 'LFO 1 SHAPE', t }, 'the bar can be modulated and automated');
+    const g = M.MOD_GROUPS.find(x => x.id === 'LFOS'); assert([1, 2, 3, 4].every(n => g.dsts.includes('LFO ' + n + ' SHAPE')), 'LFO 1 to 4 SHAPE are in the LFOS group');
+    while (JSON.stringify(lfoNow()) !== before && V.undo()) {}
+    assert.strictEqual(JSON.stringify(lfoNow()), before, 'undo takes it all back'); H.frames(1);
+    assert(!H.hit('md.l0.table'), 'and the rows go');
   };
   T['mix: every strip value a bar, the EQ too; a move with RECORD on is a lane in the playing pattern, seen on NOTES'] = async () => {
     U.perform.hold = 0; const t = M.song.tracks.findIndex(x => x.mode === 0); V.selectTrack(t); H.page('mix');
@@ -2144,26 +2205,27 @@ module.exports = (H, assert) => {
     for (const k of V.PERF.map(P => P.k)) assert(H.hit('pfx.' + k + '.1'), 'opened: ' + k);
     assert(H.hit('pf.eq1'), 'and the EQ switch'); C.exec('perform.expand', { t: 1 }); H.frames(1); assert(!H.hit('pfx.LEVEL.1'), 'closed');
     C.exec('arrange.view',{v:0}); H.frames(1);
-    assert(!H.hit('pf.rx0') && H.hit('order.play') && H.hit('mon.scope') && H.hit('mon.video'));
+    assert(!H.hit('pf.rx0') && !H.hit('mon.song') && !H.hit('mon.scope') && !H.hit('mon.video'), 'ARRANGE: no panel beside, no copies of VID and MIX');
     C.exec('arrange.view',{v:1}); H.frames(1);
     for (const id of ['pf.rec', 'pf.play2', 'pf.smooth.3', 'pf.rx0', 'pf.rx12', 'pf.rxlen', 'pf.rxl', 'pf.rxtg', 'pf.rxmix', 'pf.m0']) assert(H.hit(id), 'PERFORM view has ' + id);
     // no track list beside ARRANGE (its rows are the tracks): the page takes the width; + TRACK and the rest in its header
-    for (const v of [0, 1]) { C.exec('arrange.view', { v }); H.frames(1); assert(!H.hit('trk.0') && H.hit('trk.add') && H.hit('trk.dup') && H.hit('trk.del'), 'no list; the track tools in the header');
+    for (const v of [0, 1]) { C.exec('arrange.view', { v }); H.frames(1); assert(!H.hit('trk.0') && H.hit('trk.add') && H.hit('hdr.more'), 'no list; + TRACK in the header, the rest under MORE');
       assert(H.hit('song.grid').x < 600 && H.hit('song.grid').w > 300, 'the timeline has the room: ' + H.hit('song.grid').x + '+' + H.hit('song.grid').w); }
     U.arrange.view = 0; H.frames(1); assert(H.hit('song.m0') && H.hit('song.s0') && H.hit('song.trk0'), 'an ARRANGE row: name, mute, solo');
     H.clickId('song.trk2'); assert.strictEqual(U.track, 2, 'a row selects its track');
     H.page('notes'); assert(H.hit('trk.0'), 'the other pages keep the list');
   };
-  T['RIVER on a cube (14.4): its little cube on the row (both views) opens TABLE; the automorph starts from a point you can edit'] = async () => {
+  T['RIVER on a cube (14.4): its little cube on the row (both views) opens CUBE; the automorph starts from a point you can edit'] = async () => {
     const t = M.song.tracks.findIndex((x, i) => V.tableOpOf(i) >= 0 && (x.patch.ops[V.tableOpOf(i)].morph || {}).from && typeof x.patch.ops[V.tableOpOf(i)].morph.from === 'object');
     assert(t >= 0, 'RIVER has a track on a cube, from a point');
     H.page('arrange'); assert(H.hit('song.cube' + t), 'ARRANGE: the cube on its row'); H.page('perform'); assert(H.hit('pf.cube' + t), 'PERFORM: and there');
     assert(!H.hit('song.cube' + M.song.tracks.findIndex(x => x.mode === 3)), 'not on a drum row');
-    H.clickId('pf.cube' + t); assert.strictEqual(U.page, 'table', 'a click opens TABLE'); assert.strictEqual(U.track, t); assert.strictEqual(U.table.view, 3, 'on the cube, laid flat as GRID (38)');
+    H.clickId('pf.cube' + t); assert.strictEqual(U.page, 'table', 'a click opens CUBE'); assert.strictEqual(U.track, t); assert.strictEqual(U.table.view, 2, 'on the cube, every view of it');
     U.arrange.view = 0; H.frames(1);
     const from = M.song.tracks[t].patch.ops[U.op].morph.from;
+    assert(H.texts.some(x => /^FROM X\d+ Y\d+ Z\d+$/.test(x.s)), 'FROM a point, in words'); U.more['table.legs'] = 1; H.frames(1); // (its numbers under NUMBERS)
     for (const [k, v] of [['x', from.x], ['y', from.y], ['z', from.z]]) { const f = H.hit('tb.mf' + k); assert(f, 'FROM ' + k); assert(H.texts.some(x => x.s === String(Math.round(v)) && x.x >= f.x && x.x < f.x + f.w), 'FROM ' + k + ' shows ' + v); }
-    assert(!H.texts.some(x => /^FROM FRAME/.test(x.s)), 'not "FROM FRAME 1"');
+    assert(!H.texts.some(x => /^FROM FRAME/.test(x.s)), 'not "FROM FRAME 1"'); delete U.more['table.legs'];
     C.exec('morph.from', { axis: 1, value: 30 }); assert.strictEqual(M.song.tracks[t].patch.ops[U.op].morph.from.y, 30); V.undo(); assert.strictEqual(M.song.tracks[t].patch.ops[U.op].morph.from.y, from.y, 'undo');
   };
   T['SMOOTH: a drag ramps over the SMOOTH length (not the drag\'s own time); JUMP lands at once; LOOP stretches; RECORD writes what you heard; MIX the same'] = async () => {
@@ -2201,7 +2263,7 @@ module.exports = (H, assert) => {
     H.clickId('op' + k + '.edit'); assert.strictEqual(U.page, 'table', 'OPEN TABLE on the operator card'); assert.strictEqual(V.patch().ops[U.op].type, 'TABLE');
     H.frames(1); const tab = K.hits.find(h => h.id === 'page.sound'); assert(tab, 'the tabs'); assert.strictEqual(V.tabOn, 'sound', 'SOUND lit as its parent');
     H.key('Escape'); assert.strictEqual(U.page, 'sound', 'Esc: back to SOUND');
-    C.exec('go.table'); assert.strictEqual(U.page, 'table', 'go.table still works'); H.clickId('tb.back'); assert.strictEqual(U.page, 'sound', 'and its back button');
+    C.exec('go.table'); assert.strictEqual(U.page, 'table', 'go.table still works'); H.clickId('hdr.back'); assert.strictEqual(U.page, 'sound', 'and its back button');
     C.exec('go.table'); C.exec('track.select', { t: noTab }); H.frames(1); assert.strictEqual(U.page, 'sound', 'a track without one: to SOUND');
   };
   T['the sound playing, seen: SAMPLE\'s playhead from the engine\'s playPos, its loop shaded, no hit region'] = async () => {
@@ -2385,7 +2447,7 @@ module.exports = (H, assert) => {
     const t = M.song.tracks.findIndex(x => x.mode === 0); V.selectTrack(t);
     if (!V.inserts(V.tr()).length) C.exec('insert.add', { t, type: 'TRANCE GATE' }); U.mix.slot = 0; H.page('mix'); check('MIX');
     H.clickId('mx.itype'); check('insert TYPE'); H.clickId('fx.type0'); check('send TYPE'); H.clickId('mx.ipre'); check('insert presets');
-    H.page('notes'); H.clickId('mg.add'); check('mangles');
+    H.page('notes'); window.S88State.U.more['notes.tools'] = 1; H.frames(1); H.clickId('mg.add'); check('mangles'); delete window.S88State.U.more['notes.tools']; // (ADD is under MORE until there is a mangle)
     U.roll.lane = -1; H.page('notes'); H.clickId('lane.add'); H.frames(1); const g = K.hits.filter(h => h.menuItem != null); H.click(...H.center(g[0])); check('lane picker: OP A');
     H.page('sound'); H.clickId('snd.preset'); check('sound presets'); H.clickId('op0.kind'); check('operator kinds');
     C.exec('mod.modulate', { dst: 'OP A LEVEL', t }); H.page('mod'); const dp = K.hits.find(h => /^md\.dst\d/.test(h.id)); if (dp) { H.click(...H.center(dp)); check('route destination'); } V.undo();
@@ -2408,15 +2470,16 @@ module.exports = (H, assert) => {
     U.perform.record = 0; U.perform.play = 0;
     const t = 1, P = M.paramIndex(t, 'LEVEL'), after = n => H.calls.slice(n).filter(c => c[0] === 'ramp');
     try {
-      V.selectTrack(t); H.page('mix'); assert(H.hit('pf.smooth.7') && H.hit('pf.mhold') && H.hit('pf.rec'), 'the moves panel on MIX');
-      H.clickId('pf.smooth.7'); assert.strictEqual(M.song.perform.smooth, '8 BARS'); H.page('perform'); assert(H.hit('pf.smooth.7'), 'and on ARRANGE / PERFORM, the same');
+      V.selectTrack(t); H.page('mix'); assert(!H.hit('pf.smooth.7') && !H.hit('pf.rec'), 'MOVES is not drawn on MIX: PERFORM is its home');
+      H.page('perform'); assert(H.hit('pf.smooth.7') && H.hit('pf.mhold') && H.hit('pf.rec'), 'the moves on ARRANGE / PERFORM');
+      H.clickId('pf.smooth.7'); assert.strictEqual(M.song.perform.smooth, '8 BARS');
       H.page('mix'); const b = H.hit('mx.LEVEL.' + t), was = M.song.tracks[t].level; let n0 = H.calls.length; H.wait(500);
       H.drag(b.x + b.w * 0.2, b.y + b.h / 2, b.x + b.w * 0.9, b.y + b.h / 2); await H.tick(1);
       let r = after(n0); assert(r.length && r[r.length - 1][1] === P && r[r.length - 1][3] === '8 BARS' && r[r.length - 1][2] > was, 'LATCH: a ramp over 8 BARS to where it was let go');
-      H.clickId('pf.mhold'); assert.strictEqual(U.perform.hold, 1); n0 = H.calls.length; H.wait(500); const b2 = H.hit('mx.LEVEL.' + t), song0 = JSON.stringify(M.song);
+      C.exec('perform.hold', { v: 1 }); H.frames(1); assert.strictEqual(U.perform.hold, 1); n0 = H.calls.length; H.wait(500); const b2 = H.hit('mx.LEVEL.' + t), song0 = JSON.stringify(M.song);
       H.down(b2.x + b2.w * 0.3, b2.y + b2.h / 2); H.move(b2.x + b2.w * 0.95, b2.y + b2.h / 2); r = after(n0); assert(r.length && r[r.length - 1][2] > 90, 'HOLD: heard while held');
       H.up(b2.x + b2.w * 0.95, b2.y + b2.h / 2); r = after(n0); assert.strictEqual(r[r.length - 1][2], M.song.tracks[t].level, 'HOLD: back to where it was on release'); assert.strictEqual(JSON.stringify(M.song), song0, 'the song unchanged');
-      H.clickId('pf.mlatch');
+      C.exec('perform.hold', { v: 0 });
     } finally { C.exec('perform.smooth', { v: 1 }); U.perform.hold = 0; }
   };
 
@@ -2552,11 +2615,12 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(kbm.map.slice(0, 5), [0, -1, 1, -1, 2], 'x is unmapped');
     assert.strictEqual(readMap('12\n0\n127\n60\n69\n440\n12\n', null), null, 'a map needs a scale');
     const start = json(M.song);
-    U.pop = null; K.menu = null; H.page('chords'); H.wait(400); H.frames(2);
+    U.pop = null; K.menu = null; H.page('chords'); H.wait(400); window.S88State.U.more['chords.tuning'] = 1; H.frames(2); // (the song's TUNING is under the sequence panel's MORE)
     const ch = H.hit('ch.tuning'); assert(ch, 'TUNING on CHORDS');
     H.click(...H.center(ch)); assert(K.menu, 'its menu');
     const just = K.menu.opts.findIndex(o => o.label === 'JUST'); assert(just > 0, 'JUST listed');
     H.click(...H.center(K.hits.find(h => h.menuItem === just)));
+    delete window.S88State.U.more['chords.tuning'];
     assert(M.song.tuning && M.song.tuning.name === 'JUST' && M.song.tuning.keyed === 1, 'the song in just intonation');
     // the keys on screen: each key's pitch against equal temperament, in its tooltip and as a dot (D.tuningTable, as the engine's)
     { V.selectTrack(M.song.tracks.findIndex(x => x.mode !== 3)); await H.until(()=>window.S88App.tuningTable(M.song.tuning,M.song.key)); const tab = pitches(M.song.tuning, M.song.key), e = (M.song.key + 4) % 12 + 60; H.frames(1);
@@ -2567,7 +2631,8 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(S.validate(M.song).filter(e => /tuning/.test(e)), [], 'the tuning valid');
     V.undo(); assert.strictEqual(json(M.song), start, 'one undo');
     const t = M.song.tracks.findIndex(x => x.mode !== 3); V.selectTrack(t); U.pop = null; K.menu = null; H.page('sound'); H.wait(400); H.frames(2);
-    const sp = H.hit('v.tuning'); assert(sp, 'TUNING on SOUND');
+    window.S88State.U.more.voice = 1; H.frames(1); // (TUNING is under the voice panel's MORE)
+    const sp = H.hit('v.track.tuning'); assert(sp, 'TUNING on SOUND');
     H.click(...H.center(sp)); assert(K.menu && /^SONG/.test(K.menu.opts[0].label), 'SONG first');
     const e19 = K.menu.opts.findIndex(o => o.label === '19 EQUAL'); H.click(...H.center(K.hits.find(h => h.menuItem === e19)));
     assert(M.song.tracks[t].tuning && M.song.tracks[t].tuning.scale.length === 19, 'the track in 19 equal');
@@ -2575,7 +2640,8 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(S.validate(M.song).filter(e => /tuning/.test(e)), [], 'the tuning valid');
     V.undo(); assert.strictEqual(json(M.song), start, 'one undo');
     const d = M.song.tracks.findIndex(x => x.mode === 3);
-    if (d >= 0) { V.selectTrack(d); H.frames(1); assert(!H.hit('v.tuning'), 'a DRUMS track has no tuning'); }
+    if (d >= 0) { V.selectTrack(d); H.frames(1); assert(!H.hit('v.track.tuning'), 'a DRUMS track has no tuning'); }
+    delete window.S88State.U.more.voice;
   };
   return T;
 };

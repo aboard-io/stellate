@@ -1,0 +1,9 @@
+{
+  "name": "FLOWER",
+  "icon": "vidFlower",
+  "about": "Freeze the tunnel as it opens into petals.",
+  "preset": 3,
+  "gen": "TUNNEL",
+  "speed": 60,
+  "knobs": [2, 1, 12, 3, 7]
+}

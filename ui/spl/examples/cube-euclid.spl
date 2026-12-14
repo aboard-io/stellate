@@ -1,0 +1,16 @@
+# Euclid's rhythm, five hits in sixteen, as jumps between places: the colour changes on the hits.
+# The path keeps time with the tempo; the chip's register does the same a tick at a time.
+use "cube"
+def edge(x, y, z)
+  return blend("triangle", pulse_wave(0.2 + y * 0.6), x)
+end
+song.init
+track.select t=2
+sound.init
+let c = cube_as("EDGE", "wave", [3, 3], edge)
+play_on(c, "A")
+mark(c, "round", [0, 0, 0])
+mark(c, "thin", [127, 0, 0])
+mark(c, "wide", [127, 127, 0])
+drive(c, steps_path(euclid_walk(["round", "thin", "wide"], 16, 5, 0), "1/16"))
+note.add notes=[{s: 0, n: 40, l: 16, v: 100}]

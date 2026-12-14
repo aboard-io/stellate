@@ -1,0 +1,59 @@
+{
+ "os/hires/boot.js": {
+  "colour": 1,
+  "text": 13
+ },
+ "os/hires/course-card.js": {
+  "height": 2,
+  "colour": 2,
+  "font": 2,
+  "text": 4
+ },
+ "os/hires/pages/v-chords.js": {
+  "font": 1,
+  "text": 2
+ },
+ "os/hires/pages/v-faceplate.js": {
+  "colour": 1
+ },
+ "os/hires/pages/v-help.js": {
+  "text": 3
+ },
+ "os/hires/pages/v-icon-editor.js": {
+  "colour": 16,
+  "font": 1,
+  "text": 4
+ },
+ "os/hires/pages/v-mix.js": {
+  "height": 1
+ },
+ "os/hires/pages/v-notes.js": {
+  "text": 1
+ },
+ "os/hires/pages/v-room-surfaces.js": {
+  "height": 1,
+  "text": 15
+ },
+ "os/hires/pages/v-sound.js": {
+  "height": 9,
+  "offset": 1,
+  "colour": 7,
+  "font": 2,
+  "text": 1
+ },
+ "os/hires/pages/v-table.js": {
+  "offset": 4
+ },
+ "os/hires/words.js": {
+  "colour": 1,
+  "text": 1
+ },
+ "os/shell/drop.js": {
+  "text": 2
+ },
+ "os/shell/main.js": {
+  "height": 10,
+  "colour": 3,
+  "text": 16
+ }
+}

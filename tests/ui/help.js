@@ -471,7 +471,7 @@ module.exports = (H, assert) => {
     try {
       const watch='tutorial("Length", {})\nwatch("pattern.len","Set Steps.",{part:{k:0,t:2},args:{value:12}})';
       assert(A.splInspect(watch).ok);
-      for(const bad of ['0','65','1.5']) assert.match(A.splInspect(watch.replace('12',bad)).error,/1 to 64/);
+      for(const bad of ['0','257','1.5']) assert.match(A.splInspect(watch.replace('12',bad)).error,/1 to 256/);
       C.exec('song.init',{},{confirmed:true});
       C.exec('tutorial.start',{key:'minuet'});
       while (A.help.step() && A.help.step().cmd!=='pattern.len') C.exec('tutorial.skip');

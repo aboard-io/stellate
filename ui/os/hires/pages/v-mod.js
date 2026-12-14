@@ -13,34 +13,59 @@ const App = window.S88App, { GROUPS, groupOf, groupDests, assigned, dstId, SRC_S
 /** @param {Rect} r */
 function draw(r) {
   const pt = V.patch();
-  const c = V.header(r, 'MOD', 'pMod', G.tc(U.track, 'd'));
-  K.label('md.p', r.x + 120, r.y + 13, 300, pt.name + (V.drum() ? ' · PAD ' + (U.pad + 1) : ''), 'white');
-  K.button('md.init', r.x + r.w - 96, r.y + 4, 90, 18, { cmd: 'mod.init' });
-  const n = NL(), cs = K.cols(c.x + 6, c.w - 12, Array(n).fill('1fr').concat(['1.15fr']), 6), ph = 190;
+  const c = /** @type {any} */ (V.header(r, 'MOD', 'pMod', { col: G.tc(U.track, 'd'), actions: [{ id: 'md.init', cmd: 'mod.init', w: 90 }] }));
+  K.elide('md.p', c.hx, r.y + 13, Math.min(300, c.hw), pt.name + (V.drum() ? ' · PAD ' + (U.pad + 1) : ''), 'white');
+  // a CUBE LFO has five rows more (its set, and its cube: where it stands in it): the panels grow by the most
+  const more = Math.max(0, ...(pt.lfo || []).slice(0, NL()).map((_, k) => C.can('lfo.pos', { k }) ? 5 : 0));
+  const n = NL(), cs = K.cols(c.x + 6, c.w - 12, Array(n).fill('1fr').concat(['1.15fr']), 6), ph = 190 + more * 20;
   for (let k = 0; k < n; ++k) lfo(pt, k, cs[k][0], c.y, cs[k][1], ph);
-  const er = K.panel(cs[n][0], c.y, cs[n][1], ph, 'MOD ENVELOPE', { col: 'g3', icon: 'pMod' });
+  const er = K.panel(cs[n][0], c.y, cs[n][1], ph, 'MOD ENVELOPE', { icon: 'pMod', own: 't3' });
   V.envBox(pt.menv, 'md.env', er.x, er.y, er.w, er.h - 4, 't3', 'menv');
-  matrix(pt, c.x + 6, c.y + ph + 8, c.w - 12, c.h - ph - 12);
+  const prh = 50;
+  paths(pt, c.x + 6, c.y + ph + 6, c.w - 12, prh);
+  matrix(pt, c.x + 6, c.y + ph + prh + 12, c.w - 12, c.h - ph - prh - 16);
+}
+// the sound's paths, sources as the LFOs are: each a chip with its cube, the path drawn through it and where a note has
+// it now; drag one onto a control and PATH n X moves it, onto a cube oscillator's cube and the whole point walks it
+/** @param {Patch} pt @param {number} x @param {number} y @param {number} w @param {number} h */
+function paths(pt, x, y, w, h) {
+  const ps = /** @type {SoundPath[]} */ (/** @type {any} */ (pt).paths || []), t = U.track, live = (M.pathPos && M.pathPos[t]) || [];
+  const r = K.panel(x, y, w, h, 'PATHS' + (ps.length ? ' · ' + ps.length + ' OF ' + M.NUM_PATHS : ''), { icon: 'cube16', own: 't3', right: 90 });
+  K.button('md.addpath', x + w - 86, y + 2, 82, 14, { cmd: 'path.add', label: 'ADD PATH', icon: 'plus', iconSize: 12, font: 'small', flat: true, face: 'faceLo', inkOff: 'white' });
+  if (!ps.length) { K.elide('md.nopath', r.x + 4, r.y + 10, r.w - 8, 'A point that moves through a cube by itself. ADD PATH, or on SOUND expand a cube and draw one through it.', 'g4', 'small'); return; }
+  const used = new Set((pt.mod || []).filter(m => m.amt && m.dst && m.dst !== 'OFF').map(m => m.src)), cw = Math.min(200, Math.floor((r.w - 6 * (ps.length - 1)) / Math.max(1, ps.length)));
+  ps.forEach((p, n) => { const pl = p.places || [], drives = (pt.ops || []).map((o, k) => (o.drive | 0) === n + 1 ? 'ABCD'[k] : '').filter(Boolean), lv = live[n];
+    const on = drives.length > 0 || [0, 1, 2].some(a => used.has(M.PATH_SRC(n, a)));
+    K.source('md.path' + n, r.x + n * (cw + 6), r.y, cw, r.h - 2, { label: 'PATH ' + (n + 1) + ' · ' + pl.length + (pl.length === 1 ? ' PLACE' : ' PLACES') + (drives.length ? ' · ' + drives.join(' ') : ''), picW: Math.min(30, r.h),
+      pic: (gx, gy, gw, gh) => K.cube('md.path' + n + '.c', gx, gy, Math.min(gw, gh), gh, { dims: [2, 2, 2], col: 't3', paths: [{ places: pl, loop: p.loop, rel: p.rel, col: 'white' }], live: lv ? [lv[0], lv[1], lv[2]] : null }),
+      on, cmds: ['mod.modulate', 'op.value'], tip: 'Path ' + (n + 1) + ': drag it onto a control and its X moves it, or onto a cube oscillator\'s cube and its point walks the path',
+      drop: dest => { const m = /^OP ([A-D]) TABLE [XYZ]$/.exec(String(dest.id || ''));
+        if (m) C.exec('op.value', { k: 'ABCD'.indexOf(m[1]), key: 'drive', value: n + 1 });
+        else C.exec('mod.modulate', { dst: dest.id, t: dest.t != null ? dest.t : t, src: M.PATH_SRC(n, 0), stay: true }); } }); });
 }
 // who reads LFO k (a dot on its title when a route does)
 const readers = (/** @type {Patch} */ pt, /** @type {number} */ k) => (pt.mod || []).filter(m => m.amt && dstId(m) !== 'OFF' && m.src === M.MOD_SRCS.indexOf('LFO ' + (k + 1))).length;
 /** @param {Patch} pt @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h */
 function lfo(pt, k, x, y, w, h) {
   const L = (pt.lfo || [])[k] || M.lfo(), used = readers(pt, k);
-  const r = K.panel(x, y, w, h, 'LFO ' + (k + 1) + (used ? ' · ' + used + (used > 1 ? ' ROUTES' : ' ROUTE') : ''), { col: used ? 't3' : 'g3', icon: 'pMod' });
+  const r = K.panel(x, y, w, h, 'LFO ' + (k + 1) + (used ? ' · ' + used + (used > 1 ? ' ROUTES' : ' ROUTE') : ''), { col: used ? 't3' : 'g3', icon: 'pMod', own: 't3' });
   const gh = 30, A = { k }, drawn = (L.shape | 0) === 11;
   if (drawn) V.lfoStepsBox('md.lfo' + k + '.draw', L, k, r.x, r.y, r.w, gh, used ? 't3' : 'g6');
   else V.lfoPic(L, r.x, r.y, r.w, gh, used ? 't3' : 'g6', 'md.lfo' + k + '.g', 'Two cycles of LFO ' + (k + 1));
   const rh = 20; let yy = r.y + gh + 5;
   K.pick('md.l' + k + '.shape', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.shape', A, { lw: 42 }), { cols: 2, short: (/** @type {number} */ v) => (M.LFO_SHAPES[v] || '').replace('SMOOTH RANDOM', 'SMOOTH RND') }))); yy += rh;
+  if ((L.shape | 0) === 13) { // CUBE: the set it reads, and where it stands in it (a bar with its picture, moving: docs/HIG.md 9)
+    K.pick('md.l' + k + '.table', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.table', A, { lw: 42 }), { cols: 3, menuW: 420 }))); yy += rh;
+    K.cube('md.l' + k + '.cube', r.x, yy, r.w, 4 * rh - 2, V.lfoCube(L, k, true)); yy += 4 * rh; // (its set as a cube, the point where it stands: drag it)
+  }
   K.pick('md.l' + k + '.sync', r.x, yy, r.w, 18, /** @type {PickOpts} */ (Object.assign(C.bind('lfo.sync', A, { lw: 42 }), { cols: 3, menuW: 210 }))); yy += rh;
-  if (!divOf(L)) K.slider('md.l' + k + '.rate', r.x, yy, r.w, 18, /** @type {SliderOpts} */ (C.bind('lfo.rate', A, { lw: 42, vw: 28, col: 't3' })));
+  if (!divOf(L)) K.slider('md.l' + k + '.rate', r.x, yy, r.w, 18, /** @type {SliderOpts} */ (C.bind('lfo.rate', A, { lw: 42, vw: 28 })));
   else K.label('md.l' + k + '.rl', r.x + 4, yy + 9, r.w - 8, 'RATE: ' + D.LFO_DIVS[divOf(L)], 'g4', 'small');
   yy += rh;
-  K.slider('md.l' + k + '.delay', r.x, yy, r.w, 18, /** @type {SliderOpts} */ (C.bind('lfo.delay', A, { lw: 42, vw: 40, col: 't3' }))); yy += rh;
+  K.slider('md.l' + k + '.delay', r.x, yy, r.w, 18, /** @type {SliderOpts} */ (C.bind('lfo.delay', A, { lw: 42, vw: 40 }))); yy += rh;
   const glides = [11, 12].includes(L.shape | 0), hw = r.w / 2 - 2;
-  K.slider('md.l' + k + '.depth', r.x, yy, glides ? hw : r.w, 18, /** @type {SliderOpts} */ (C.bind('lfo.depth', A, { lw: 42, vw: 30, col: 't3' })));
-  if (glides) K.slider('md.l' + k + '.glide', r.x + hw + 4, yy, hw, 18, /** @type {SliderOpts} */ (C.bind('lfo.glide', A, { lw: 40, vw: 30, col: 't3' })));
+  K.slider('md.l' + k + '.depth', r.x, yy, glides ? hw : r.w, 18, /** @type {SliderOpts} */ (C.bind('lfo.depth', A, { lw: 42, vw: 30 })));
+  if (glides) K.slider('md.l' + k + '.glide', r.x + hw + 4, yy, hw, 18, /** @type {SliderOpts} */ (C.bind('lfo.glide', A, { lw: 40, vw: 30 })));
   yy += rh;
   const third = (r.w - 8) / 3;
   if (drawn) { // KEY, UNI, and how many steps to draw
@@ -78,8 +103,11 @@ V.lfoStepsBox = (id, L, k, x, y, w, h, col) => {
 /** @param {Patch} pt @param {number} x @param {number} y @param {number} w @param {number} h */
 function matrix(pt, x, y, w, h) {
   const used = (pt.mod || []).filter(assigned).length;
-  const r = K.panel(x, y, w, h, 'MOD MATRIX · ' + used + ' OF ' + NR() + ' ROUTES', { col: 'g3', icon: 'link' });
+  const r = K.panel(x, y, w, h, used ? 'ROUTES · ' + used + ' OF ' + NR() : 'ROUTES', { icon: 'link', own: 't3', right: 110 });
   const gs = GROUPS(), mod = pt.mod || [];
+  // one way to add, to any group (docs/HIG.md 8: a group with no route is not drawn; a group with one has its own +)
+  K.menuButton('md.addroute', x + w - 106, y + 2, 100, 14, { cmd: 'menu.modAdd', label: 'ADD ROUTE', icon: 'plus', iconSize: 12, font: 'small', menuW: 200, cols: 2, items: () => gs.map((/** @type {ModGroup} */ g, /** @type {number} */ gi) => ({ cmd: 'mod.add', args: { g: gi }, label: g.name, icon: null })) });
+  if (!used) { K.label('md.none', r.x + 6, r.y + 14, r.w - 12, 'Nothing moves yet. ADD ROUTE here, or on SOUND drag an LFO onto a control, or right-click one and MODULATE.', 'g4'); return; }
   const byGroup = gs.map(() => /** @type {number[]} */ ([])), /** @type {number[]} */ loose = [];
   mod.forEach((m, k) => { if (!assigned(m)) return; const g = groupOf(m); (g >= 0 ? byGroup[g] : loose).push(k); });
   // laid out first (each group a header and its routes, down a column; OP A..D one a column, the rest each into the
@@ -94,8 +122,7 @@ function matrix(pt, x, y, w, h) {
     ks.forEach((/** @type {number} */ k) => { items.push({ c, y: colY[c], h: rh, draw: (X, Y, W) => route(mod[k], k, X, Y, W) }); colY[c] += rh; });
     colY[c] += cg;
   };
-  gs.forEach((/** @type {ModGroup} */ g, /** @type {number} */ gi) => { if (gi < 4) group(gi, gi); });
-  gs.forEach((/** @type {ModGroup} */ g, /** @type {number} */ gi) => { if (gi >= 4) group(gi, shortest()); });
+  gs.forEach((/** @type {ModGroup} */ g, /** @type {number} */ gi) => { if (byGroup[gi].length) group(gi, shortest()); });
   if (loose.length) group(-1, shortest());
   const total = Math.max(...colY), more = total > r.h, SB = K.SB(), iw = r.w - (more ? SB + 4 : 0);
   const cw = (iw - gap * (ncol - 1)) / ncol, X = (/** @type {number} */ c) => r.x + c * (cw + gap);
@@ -126,14 +153,14 @@ function route(m, k, x, y, w) {
   if (U.modFocus === k) K.selFrame(x, y + 1, w, hh); // (the route a MODULATE just made)
   K.label('md.mn' + k, x + 3, y + 10, 14, String(k + 1), 'g5', 'small');
   const c1 = K.cols(x + 17, w - 19, ['1fr', 10, '1.3fr'], 3), c2 = K.cols(x + 17, w - 19, lo ? ['0.6fr', '0.8fr', '1.3fr', 16] : ['1fr', '1fr', 16], 3), y1 = y + 2, y2 = y + 20;
-  K.pick('md.src' + k, c1[0][0], y1, c1[0][1], 16, Object.assign(C.bind('mod.src', A), { label: undefined, cols: 2, short: (/** @type {number} */ v) => SRC_SHORT[v] || '' }));
+  K.pick('md.src' + k, c1[0][0], y1, c1[0][1], 14, Object.assign(C.bind('mod.src', A), { label: undefined, cols: 2, short: (/** @type {number} */ v) => SRC_SHORT[v] || '' }));
   G.icon('right', c1[1][0] - 1, y1 + 2, 'g4');
-  K.pick('md.dst' + k, c1[2][0], y1, c1[2][1], 16, { cmd: 'mod.dst', args: A, tip: C.tipOf('mod.dst', Object.assign({ value: id }, A)), opts: ds.map((/** @type {string} */ x) => V.destLabel(x, null, true)), get: () => ds.indexOf(id),
+  K.pick('md.dst' + k, c1[2][0], y1, c1[2][1], 14, { cmd: 'mod.dst', args: A, tip: C.tipOf('mod.dst', Object.assign({ value: id }, A)), opts: ds.map((/** @type {string} */ x) => V.destLabel(x, null, true)), get: () => ds.indexOf(id),
     set: i => C.exec('mod.dst', { k, value: ds[i] }), cols: ds.length > 12 ? 3 : 2, none: '—', menuW: 170, short: i => (M.destShort(ds[i] || '') || '').replace('SAMPLE ', '').slice(0, 6) });
-  K.pick('md.grp' + k, c2[0][0], y2, c2[0][1], 16, { cmd: 'mod.group', args: A, tip: C.tipOf('mod.group', A), opts: GROUPS().map((/** @type {ModGroup} */ g) => GSHORT[g.id] || g.id), get: () => gi, set: i => C.exec('mod.group', { k, value: i }), cols: 2, none: '—', menuW: 120, short: i => (GSHORT[(GROUPS()[i] || {}).id] || '').slice(0, 4) });
-  K.pick('md.via' + k, c2[1][0], y2, c2[1][1], 16, Object.assign(C.bind('mod.via', A), { label: undefined, cols: 2, none: '—', short: (/** @type {number} */ v) => v ? 'x' + (SRC_SHORT[v] || '') : 'x1' }));
+  K.pick('md.grp' + k, c2[0][0], y2, c2[0][1], 14, { cmd: 'mod.group', args: A, tip: C.tipOf('mod.group', A), opts: GROUPS().map((/** @type {ModGroup} */ g) => GSHORT[g.id] || g.id), get: () => gi, set: i => C.exec('mod.group', { k, value: i }), cols: 2, none: '—', menuW: 120, short: i => (GSHORT[(GROUPS()[i] || {}).id] || '').slice(0, 4) });
+  K.pick('md.via' + k, c2[1][0], y2, c2[1][1], 14, Object.assign(C.bind('mod.via', A), { label: undefined, cols: 2, none: '—', short: (/** @type {number} */ v) => v ? 'x' + (SRC_SHORT[v] || '') : 'x1' }));
   const amt = lo ? [c2[2][0], y2, c2[2][1]] : [x + 17, y + 38, w - 20];
-  K.slider('md.amt' + k, amt[0], amt[1], amt[2], 16, Object.assign(C.bind('mod.amt', A, { lw: 0, vw: 50, col: 't3', label: undefined }), V.amtBind(m, k)));
+  K.slider('md.amt' + k, amt[0], amt[1], amt[2], 14, Object.assign(C.bind('mod.amt', A, { lw: 0, vw: 50, label: undefined }), V.amtBind(m, k)));
   const rm = c2[lo ? 3 : 2];
   K.button('md.rm' + k, rm[0], y2 + 1, rm[1], 14, { cmd: 'mod.remove', args: A, icon: 'trash', iconSize: 12, label: '' });
 }

@@ -1,0 +1,397 @@
+# THE RACKS (roadmap 6): a modular synth as an SPL program. A rack is a VOICE design (spec 49), played LIVE (spec 52):
+# run once a voice, every sample, as the note sounds. Each module is a function that adds its nodes, cables them inside,
+# names its knobs and returns its jacks; patch(a, b) is a cable. The rack view on DESIGN draws what these functions
+# leave in the graph: a node's module (mod), its sockets that are jacks (ins, outs) and its settings that are knobs.
+# A library: functions only (use "racks").
+#
+# What a voice design gives a module, and so what these are made of:
+#   KEYS' PHASE climbs 0 to 1 each cycle of the note; GATE is 1 while the key is held and 0 once it is let go, VELOCITY
+#   how hard it was struck (0 to 1). A Hz is a harmonic of the note (a VCO at HZ 1 is the note; a filter's cutoff 10 is
+#   the tenth harmonic); a time is real time (seconds or ms), so an envelope lasts as long at any pitch.
+# The insides are THE RACKS' blocks (spec 49): VCO, LADDER, FOLD, LPG, FUNC, SH and DRIFT, each one instruction of the
+# DSP-88's microcode with its loop over the samples inside it.
+
+# ---- the rack itself
+
+# a new rack: a VOICE design called NAME, empty but for KEYS and OUT. Its map carries where the next module goes
+def rack(name)
+  design.tool value=5
+  design.new
+  design.removeNode id="s"
+  design.rename value=name
+  design.move id="in" x=20 y=20
+  design.move id="out" x=20 y=120
+  return {name: name, x: 150, style: "", role: "", keys: {id: "in", port: 0}, out: {id: "out", port: 0}}
+end
+
+# The faceplates' look. STYLE "east" draws black panels with white legends, "west" cream panels with coloured jacks;
+# "" the plain grey of the first racks. Each module names its ROLE (osc, filter, env, vca, mix, mod, noise, util), and
+# the rack view colours its header by it, so a cable can be followed from a source to what it shapes.
+def style(r, name)
+  r.style = name
+end
+
+# a cable, from an output jack to an input jack
+def patch(a, b)
+  design.wire from=a.id out=a.port to=b.id in=b.port
+end
+
+# the rack on the shown track: printed into a wavetable set, operator A a TABLE playing it LIVE, the operator's own
+# envelope held open (HOLD ms after the key lifts) so the rack's envelopes are what is heard
+def play(r, hold)
+  op.select k=0
+  design.use
+  op.live k=0
+  env.value k=0 key="a" where="op" value=1
+  env.value k=0 key="s" where="op" value=100
+  env.value k=0 key="r" where="op" value=hold
+end
+
+# ---- a module's own words (used by the modules below)
+
+# a module begun: its name on the faceplate, the start of its nodes' names, its column on the board
+def module(r, name)
+  let face = r.style
+  if r.role != ""
+    face = r.style + ":" + r.role
+  end
+  let m = {name: name, p: lower(join(split(name, " "), "")), x: r.x, y: 20, face: face}
+  r.x = r.x + 140
+  r.role = ""
+  return m
+end
+
+# The next module's role, for its faceplate (see style)
+def role(r, name)
+  r.role = name
+end
+
+# a node of module M: PART its name inside (the node is "vco1.saw"), TYPE its kind; INS and OUTS its sockets that are
+# jacks, KNOBS its settings that are knobs ("hz=FM,depth=LEVEL": socket=name on the faceplate)
+def node(m, part, kind, ins, outs, knobs)
+  let id = m.p + "." + part
+  if m.face == ""
+    design.add type=kind id=id mod=m.name ins=ins outs=outs knobs=knobs x=m.x y=m.y
+  else
+    design.add type=kind id=id mod=m.name ins=ins outs=outs knobs=knobs x=m.x y=m.y face=m.face
+  end
+  m.y = m.y + 44
+  return id
+end
+
+# a formula node (EXPR): F over A and B
+def formula(m, part, f, outs)
+  let id = node(m, part, "EXPR", "", outs, "")
+  design.formula id=id value=f
+  return id
+end
+
+def set(id, name, value)
+  design.param id=id name=name value=value
+end
+
+def wire(from, to, port)
+  design.wire from=from out=0 to=to in=port
+end
+
+def jack(id, port)
+  return {id: id, port: port}
+end
+
+# ---- the panel: the voice's four knobs as jacks. SHAPE is the operator's (its table position: its modulation and its
+# lanes move it while the note sounds); the other three are the design's settings. NAMES: up to four names, START: where
+# knobs 2 to 4 sit (0 to 100). Jacks: k1 k2 k3 k4, each 0 to 1
+def panel(r, names, start)
+  let m = module(r, "PANEL")
+  let j = {}
+  for nm in names as k
+    let id = node(m, "k" + str(k + 1), "KNOB", "", "v=" + nm, "")
+    set(id, "knob", k)
+    design.knob k=k value=nm
+    if k > 0
+      design.setting k=k value=start[k - 1]
+    end
+    j["k" + str(k + 1)] = jack(id, 0)
+  end
+  return j
+end
+
+# ---- EAST
+
+# VCO: an oscillator locked to the key: its own band-limited saw, pulse and triangle at the note (HZ 1), hard-synced
+# to the key's phase (each cycle started where KEYS' PHASE starts one, so the operator's phase modulation and feedback
+# move it too). Jacks: key (in), pwm (in: the pulse's width moved); saw, pulse, tri, sine (the key's phase as a sine).
+# Knobs: WIDTH
+def vco(r, name)
+  let m = module(r, name)
+  let key = node(m, "key", "GAIN", "in=KEY", "", "")
+  let sine = node(m, "sine", "SINE", "", "out=SINE", "")
+  let w = node(m, "w", "NUMBER", "", "", "v=WIDTH")
+  let pw = node(m, "pw", "ADD", "b=PWM", "", "")
+  let osc = node(m, "osc", "VCO", "", "saw=SAW,pulse=PULSE,tri=TRI", "")
+  set(w, "v", 0.5)
+  set(osc, "hz", 1)
+  wire(key, sine, 0)
+  wire(sine, osc, 3)
+  wire(w, pw, 0)
+  wire(pw, osc, 4)
+  return {key: jack(key, 0), pwm: jack(pw, 1), saw: jack(osc, 0), pulse: jack(osc, 1), tri: jack(osc, 2), sine: jack(sine, 0)}
+end
+
+# VCO, free: an oscillator of its own, TUNE times the key (1.005 beats against a locked one; 2 an octave up; 0.5 one
+# down), wandering a few cents as an old one does (a DRIFT on its pitch, its own in each voice). Its pulse is its
+# triangle driven square, EDGE how hard. Jacks: saw, pulse, sine. Knobs: TUNE, EDGE
+def vco_free(r, name, tune)
+  let m = module(r, name)
+  let t = node(m, "tune", "NUMBER", "", "", "v=TUNE")
+  let dr = node(m, "drift", "DRIFT", "", "", "")
+  let osc = node(m, "osc", "VCO", "", "saw=SAW", "")
+  let pulse = node(m, "pulse", "DRIVE", "", "out=PULSE", "drive=EDGE")
+  let sine = node(m, "sine", "LFO", "", "out=SINE", "")
+  set(t, "v", tune)
+  set(dr, "rate", 0.4)
+  set(dr, "depth", 0.003)
+  set(pulse, "drive", 5)
+  wire(t, osc, 0)
+  wire(dr, osc, 1)
+  design.wire from=osc out=2 to=pulse in=0
+  wire(t, sine, 0)
+  return {saw: jack(osc, 0), pulse: jack(pulse, 0), sine: jack(sine, 0)}
+end
+
+# VCF: the ladder, four poles, its cutoff a harmonic's number. Jacks: input, cv (the envelope's), mod (a second
+# control); out. Knobs: CUTOFF, ENV (harmonics a unit of cv), MOD, RES (1 it sings)
+def vcf(r, name)
+  let m = module(r, name)
+  let cv = node(m, "cv", "CONTROL", "in=CV", "", "")
+  let amt = node(m, "amt", "Cx", "", "", "b=ENV")
+  let cut = node(m, "cut", "C+", "", "", "b=CUTOFF")
+  let cv2 = node(m, "cv2", "CONTROL", "in=MOD", "", "")
+  let amt2 = node(m, "amt2", "Cx", "", "", "b=MOD")
+  let tot = node(m, "sum", "C+", "", "", "")
+  let bright = node(m, "bright", "C+", "b=BRIGHT", "", "")
+  let f = node(m, "ladder", "LADDER", "in=IN", "out=OUT", "res=RES")
+  set(f, "res", 0.4)
+  set(amt, "b", 30)
+  set(cut, "b", 10)
+  set(amt2, "b", 6)
+  wire(cv, amt, 0)
+  wire(amt, cut, 0)
+  wire(cv2, amt2, 0)
+  wire(cut, tot, 0)
+  wire(amt2, tot, 1)
+  wire(tot, bright, 0)
+  wire(bright, f, 1)
+  return {input: jack(f, 0), bright: jack(bright, 1), cv: jack(cv, 0), mod: jack(cv2, 0), out: jack(f, 0)}
+end
+
+# ENV: the key's envelope. While the key is held: up over ATTACK ms, down over DECAY ms to SUSTAIN (0 to 1), held
+# there; let go, down to 0 over RELEASE ms. RELEASE starts as long as DECAY (as some old ones had it, one knob for both)
+# and is a knob of its own (spec 49.2). Two function generators on the GATE: one held while the key is (up over
+# ATTACK, let go down over RELEASE), one fired as it goes down (the fall over DECAY to SUSTAIN). Jacks: out.
+# Knobs: ATTACK, DECAY, SUSTAIN, RELEASE
+def env(r, name, attack, decay, sustain)
+  let m = module(r, name)
+  let gate = node(m, "gate", "GATE", "", "", "")
+  let a = node(m, "a", "NUMBER", "", "", "v=ATTACK")
+  let d = node(m, "d", "NUMBER", "", "", "v=DECAY")
+  let s = node(m, "s", "NUMBER", "", "", "v=SUSTAIN")
+  let rel = node(m, "r", "NUMBER", "", "", "v=RELEASE")
+  let ats = node(m, "as", "Cx", "", "", "")
+  let ds = node(m, "ds", "Cx", "", "", "")
+  let rs = node(m, "rs", "Cx", "", "", "")
+  let hold = node(m, "hold", "FUNC", "", "", "")
+  let fall = node(m, "fall", "FUNC", "", "", "")
+  let lvl = formula(m, "lvl", "A * (1 - B) + B", "")
+  let out = node(m, "out", "MULT", "", "out=OUT", "")
+  set(a, "v", attack)
+  set(d, "v", decay)
+  set(s, "v", sustain)
+  set(rel, "v", decay)
+  set(ats, "b", 0.001)
+  set(ds, "b", 0.001)
+  set(rs, "b", 0.001)
+  set(hold, "mode", 2)
+  set(fall, "rise", 0.0002)
+  set(fall, "shape", -0.6)
+  wire(a, ats, 0)
+  wire(d, ds, 0)
+  wire(rel, rs, 0)
+  wire(gate, hold, 0)
+  wire(ats, hold, 1)
+  wire(rs, hold, 2)
+  wire(gate, fall, 0)
+  wire(ds, fall, 2)
+  wire(fall, lvl, 0)
+  wire(s, lvl, 1)
+  wire(hold, out, 0)
+  wire(lvl, out, 1)
+  return {out: jack(out, 0)}
+end
+
+# VCA: the signal times its cv. Jacks: input, cv; out. Knobs: LEVEL
+def vca(r, name)
+  let m = module(r, name)
+  let g = node(m, "g", "MULT", "a=IN,b=CV", "", "")
+  let lvl = node(m, "lvl", "GAIN", "", "out=OUT", "amt=LEVEL")
+  wire(g, lvl, 0)
+  return {input: jack(g, 0), cv: jack(g, 1), out: jack(lvl, 0)}
+end
+
+# MIXER: three signals, a level each. Jacks: in1, in2, in3; out. Knobs: LEVEL 1, LEVEL 2, LEVEL 3
+def mixer(r, name)
+  let m = module(r, name)
+  let g1 = node(m, "g1", "GAIN", "in=IN 1", "", "amt=LEVEL 1")
+  let g2 = node(m, "g2", "GAIN", "in=IN 2", "", "amt=LEVEL 2")
+  let g3 = node(m, "g3", "GAIN", "in=IN 3", "", "amt=LEVEL 3")
+  let s1 = node(m, "s1", "ADD", "", "", "")
+  let s2 = node(m, "s2", "ADD", "", "out=OUT", "")
+  for g in [g1, g2, g3]
+    set(g, "amt", 0.5)
+  end
+  wire(g1, s1, 0)
+  wire(g2, s1, 1)
+  wire(s1, s2, 0)
+  wire(g3, s2, 1)
+  return {in1: jack(g1, 0), in2: jack(g2, 0), in3: jack(g3, 0), out: jack(s2, 0)}
+end
+
+# NOISE: white noise. Jacks: out. Knobs: LEVEL
+def noise(r, name)
+  let m = module(r, name)
+  let n = node(m, "n", "NOISE", "", "", "")
+  let lvl = node(m, "lvl", "GAIN", "", "out=OUT", "amt=LEVEL")
+  set(lvl, "amt", 0.5)
+  wire(n, lvl, 0)
+  return {out: jack(lvl, 0)}
+end
+
+# LFO: a slow sine, RATE cycles each cycle of the note (0.02: two a second at A2, faster up the keyboard).
+# Jacks: out. Knobs: RATE, DEPTH
+def lfo(r, name, rate, depth)
+  let m = module(r, name)
+  let o = node(m, "osc", "LFO", "", "out=OUT", "hz=RATE,depth=DEPTH")
+  set(o, "hz", rate)
+  set(o, "depth", depth)
+  return {out: jack(o, 0)}
+end
+
+# RANDOM: sample and hold: noise caught eight times a second (a function generator cycling, its clock), each step
+# smoothed over SLEW ms. Jacks: out. Knobs: SLEW, DEPTH
+def random(r, name, slew, depth)
+  let m = module(r, name)
+  let n = node(m, "n", "NOISE", "", "", "")
+  let clk = node(m, "clock", "FUNC", "", "", "")
+  let h = node(m, "h", "SH", "", "", "")
+  let s = node(m, "s", "SMOOTH", "", "", "ms=SLEW")
+  let g = node(m, "g", "GAIN", "", "out=OUT", "amt=DEPTH")
+  set(clk, "mode", 1)
+  set(clk, "rise", 0.0625)
+  set(clk, "fall", 0.0625)
+  set(s, "ms", slew)
+  set(g, "amt", depth)
+  wire(n, h, 0)
+  wire(clk, h, 1)
+  wire(h, s, 0)
+  wire(s, g, 0)
+  return {out: jack(g, 0)}
+end
+
+# ---- WEST
+
+# COMPLEX: the complex oscillator: a sine whose phase a second oscillator pushes (a band-limited triangle at RATIO
+# times the key, INDEX deep). Jacks: key (in), fm (in: the index moved); out, mod (the triangle alone).
+# Knobs: RATIO, INDEX
+def complex(r, name)
+  let m = module(r, name)
+  let key = node(m, "key", "GAIN", "in=KEY", "", "")
+  let mod = node(m, "mod", "VCO", "", "tri=MOD", "hz=RATIO")
+  let cv = node(m, "cv", "CONTROL", "in=FM", "", "")
+  let idx = node(m, "idx", "C+", "", "", "b=INDEX")
+  let dev = node(m, "dev", "GAIN", "", "", "")
+  let ph = node(m, "ph", "ADD", "", "", "")
+  let car = node(m, "car", "SINE", "", "out=OUT", "")
+  set(mod, "hz", 2)
+  set(idx, "b", 0.25)
+  wire(cv, idx, 0)
+  design.wire from=mod out=2 to=dev in=0
+  wire(idx, dev, 1)
+  wire(key, ph, 0)
+  wire(dev, ph, 1)
+  wire(ph, car, 0)
+  return {key: jack(key, 0), fm: jack(cv, 0), out: jack(car, 0), mod: jack(mod, 2)}
+end
+
+# FOLDER: the wavefolder: past FOLD 0.25 the signal's peaks fold back on themselves, new harmonics each turn (averaged
+# over each sample's travel, so it does not alias). Jacks: input, cv (more fold); out. Knobs: FOLD, DEPTH (fold a unit
+# of cv)
+def folder(r, name)
+  let m = module(r, name)
+  let cv = node(m, "cv", "CONTROL", "in=CV", "", "")
+  let dep = node(m, "dep", "Cx", "", "", "b=DEPTH")
+  let amt = node(m, "amt", "C+", "", "", "b=FOLD")
+  let x4 = node(m, "x4", "Cx", "", "", "")
+  let f = node(m, "f", "FOLD", "in=IN", "out=OUT", "")
+  set(dep, "b", 1)
+  set(amt, "b", 0.25)
+  set(x4, "b", 4)
+  wire(cv, dep, 0)
+  wire(dep, amt, 0)
+  wire(amt, x4, 0)
+  wire(x4, f, 1)
+  return {input: jack(f, 0), cv: jack(cv, 0), out: jack(f, 0)}
+end
+
+# LPG: the low-pass gate: one cv opens a filter and a VCA together, through the lamp and its cell (an LPG block on the
+# level alone: up in LAG ms, down slowly, slower near the bottom), the level opening a ladder. Jacks: input, cv; out.
+# Knobs: LAG (ms), RANGE (harmonics a unit of level), OFFSET, RES
+def lpg(r, name)
+  let m = module(r, name)
+  let one = node(m, "one", "NUMBER", "", "", "")
+  let vac = node(m, "vac", "LPG", "ctl=CV", "", "attack=LAG")
+  let c = node(m, "c", "CONTROL", "", "", "")
+  let open = node(m, "open", "Cx", "", "", "b=RANGE")
+  let cut = node(m, "cut", "C+", "", "", "b=OFFSET")
+  let lp = node(m, "lp", "LADDER", "in=IN", "", "res=RES")
+  let gate = node(m, "gate", "MULT", "", "out=OUT", "")
+  set(vac, "mode", 1)
+  set(vac, "attack", 4)
+  set(vac, "fall", 80)
+  set(open, "b", 50)
+  set(cut, "b", 10)
+  set(lp, "res", 0.3)
+  wire(one, vac, 0)
+  wire(vac, c, 0)
+  wire(c, open, 0)
+  wire(open, cut, 0)
+  wire(cut, lp, 1)
+  wire(lp, gate, 0)
+  wire(vac, gate, 1)
+  return {input: jack(lp, 0), cv: jack(vac, 1), out: jack(gate, 0)}
+end
+
+# FUNCTION: a function generator fired by the key: up over RISE ms, down over FALL ms, then at rest; as high as the
+# key was struck (VELOCITY). Jacks: out. Knobs: RISE, FALL
+def func(r, name, rise, fall)
+  let m = module(r, name)
+  let gate = node(m, "gate", "GATE", "", "", "")
+  let up = node(m, "up", "NUMBER", "", "", "v=RISE")
+  let down = node(m, "down", "NUMBER", "", "", "v=FALL")
+  let us = node(m, "us", "Cx", "", "", "")
+  let ds = node(m, "ds", "Cx", "", "", "")
+  let f = node(m, "f", "FUNC", "", "", "")
+  let vel = node(m, "vel", "VELOCITY", "", "", "")
+  let out = node(m, "out", "GAIN", "", "out=OUT", "")
+  set(up, "v", rise)
+  set(down, "v", fall)
+  set(us, "b", 0.001)
+  set(ds, "b", 0.001)
+  wire(up, us, 0)
+  wire(down, ds, 0)
+  wire(gate, f, 0)
+  wire(us, f, 1)
+  wire(ds, f, 2)
+  wire(f, out, 0)
+  wire(vel, out, 1)
+  return {out: jack(out, 0)}
+end

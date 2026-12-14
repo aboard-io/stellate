@@ -28,6 +28,8 @@ interface Operator {
   /** its voice's own values (missing: its voiceType's from the factory) */
   voice?: VoiceValues | null;
   sub: number; dens: number; pmod: number; partials: number[]; mangles?: any[]; sync?: number; ring?: number;
+  /** (docs/CUBE.md part two) a cube operator: the path driving its point (1..4, 0 none), its read rule (0 MIX, 1 STEP), its circles, its origin */
+  drive?: number; rule?: number; wrapX?: number; wrapY?: number; wrapZ?: number; originX?: number; originY?: number; originZ?: number;
   /** ADD RESYNTH's analysis kept (spec 57.8); none: analysed as it plays */
   rs?: Resynth | null;
   /** FM6 and FM4 (spec 70): the voice as its single-voice file's numbers */
@@ -40,6 +42,12 @@ interface Resynth { hop: number; g: number; n: number; r: number[]; a: number[][
 /** a point on a cube (0..127 each way) */
 interface MorphPoint { x: number; y: number; z: number }
 interface Morph { on: number; from: number | MorphPoint; stages: { to?: number; time: number; sync: number; x?: number; y?: number; z?: number }[]; loop: number; [k: string]: any }
+/** a place on a path (docs/CUBE.md part two; M.place): 0..127 each way, the ms to reach it (or sync, a division), its leg eased */
+interface PathPlace { x: number; y: number; z: number; time: number; sync?: number; smooth?: number }
+/** a sound's path (M.path): places, a loop point and a release point (-1 none) */
+interface SoundPath { places: PathPlace[]; loop?: number; rel?: number }
+/** a path's walk as it runs (M.pathStart, M.pathStep: Path.h's PathRt) */
+interface PathWalk { seg: number; from: number; t: number; f: number; a: number[]; at: number[]; rel: boolean; hold: boolean }
 /** an LFO (M.lfo); steps: DRAWN's table */
 interface Lfo {
   shape: number; rate: number; div: number; delay: number; retrig: number; uni: number; depth: number; glide: number; steps: number[];
@@ -51,9 +59,11 @@ interface Route { src: number; dst: string; amt: number; via: number; [k: string
 interface Patch {
   name: string; algo: number; filter: number; cut: number; res: number; drive: number; grit: number; keytrack: number; fenv: number;
   menv: Env; glide: number; glideMode: number; accent: number; panMode: number; width: number; bits: number; rate: number; law: number;
-  crush: number; age: number; level: number; gain: number; note: number; choke: number; slop: number; fshape: number;
+  crush: number; age: number; level: number; gain: number; note: number; choke: number; slop: number; board?: number; sympathy?: number; hammerNoise?: number; fshape: number;
   speech: { rate: number; size: number; vib: number; glide: number };
   ops: Operator[]; lfo: Lfo[]; mod: Route[]; drv?: any;
+  /** its paths (docs/CUBE.md part two): sources PATH n X Y Z */
+  paths?: SoundPath[];
   [k: string]: any;
 }
 
@@ -132,7 +142,7 @@ interface BootLine {
 }
 /** the start-up log (window.S88Boot) */
 interface BootLog {
-  clock(): number; t0: number; lines: BootLine[]; version: number;
+  clock(): number; t0: number; lines: BootLine[]; version: number; /** parts that load behind the machine and do not hold its start (the browser's ROMs) */ behind?: string[];
   line(id: string): BootLine | undefined;
   begin(id: string, label: string, o?: Record<string, any>): BootLine;
   done(id: string, detail?: string | null, o?: Record<string, any>): BootLine;
@@ -172,7 +182,7 @@ interface S88Model {
   opChainsV4<P extends { ops?: any } | null | undefined>(p: P, drums: boolean): P;
   BUDGET: { pool: number; poolExpanded: number; rom: number; ram: number; ramExpanded: number };
   MAX_SOUNDS: number;
-  opCost(o: { type: string; wave?: number } | null | undefined): number;
+  opCost(o: { type: string; wave?: number; drive?: number } | null | undefined): number;
   patchCost(p: Partial<Patch> | null | undefined): number;
   /** CHIP (section 63): the engine's chip arithmetic (Chip.cpp) */
   chip: { VOL: number[]; DUTY: number[]; step(m: any, s: { pos: number }, held: boolean): number; release(m: any, s: { pos: number }): void; run(m: any, n: number, relAt: number): number[];
@@ -257,6 +267,14 @@ interface S88Model {
   // sounds
   env(a: number, d: number, s: number, r: number): Env;
   morph(o?: Init): Morph;
+  /** THE PATH (docs/CUBE.md part two): a place, a path, and the walk (Path.h's) */
+  place(o?: Init): PathPlace;
+  path(o?: Init): SoundPath;
+  pathStart(path: SoundPath | null | undefined): PathWalk;
+  pathStep(r: PathWalk, path: SoundPath | null | undefined, released: boolean, ms: number, bpm?: number): PathWalk;
+  NUM_PATHS: number; PATH_MAX: number;
+  /** path n (0..3), axis a (0 X): its source in MOD_SRCS */
+  PATH_SRC(n: number, a: number): number;
   OP_TYPE_DEFAULTS: Record<string, Record<string, number | number[]>>;
   opTypeDefaults(type: string): Record<string, number | number[]>;
   SING_DEFAULTS: Record<string, number>;

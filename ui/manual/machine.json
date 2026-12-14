@@ -140,13 +140,15 @@
   {
    "name": "ON EVERY PAGE",
    "where": "on the controls of any page",
-   "text": "Right-click a value to MODULATE it (an LFO moves it, and MOD opens) or AUTOMATE it (a lane for it, and NOTES opens). Presets load wherever a preset list is shown. RESAMPLE TO CUBE, on SAMPLE and TABLE, records a POLY or MONO track's sound at 8 keys and 4 velocities as a cube.",
+   "text": "Right-click a value to MODULATE it (an LFO moves it, and MOD opens) or AUTOMATE it (a lane for it, and NOTES opens). MORE opens what a panel folds away or a header has no room for; LESS shuts it. Presets load wherever a preset list is shown. RESAMPLE TO CUBE, on SAMPLE and TABLE, records a POLY or MONO track's sound at 8 keys and 4 velocities as a cube.",
    "cmds": [
     "menu.dest",
     "mod.modulate",
     "lane.automate",
     "preset.load",
-    "table.cube"
+    "table.cube",
+        "view.more",
+        "menu.more"
    ]
   },
   {

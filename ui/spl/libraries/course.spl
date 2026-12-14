@@ -4,6 +4,7 @@
 # example, mistake, task, cantus, answer, check) are read by the course's runner (ui/os/app/course.js); here they
 # only say what they are, so a run of the whole script reads as the course does. use "course"
 use "pitch"
+use "notes"
 
 # the course's name
 def course(title)
@@ -70,31 +71,17 @@ def check(species)
 end
 
 # track T's shown pattern made 4 bars and written as a line, a word a note: c5 a unit long (UNIT steps), c5/2 half a
-# unit, c5/4 a quarter, c5*2 two units, ~ a rest (~/2 half a unit). Its notes before are taken away
+# unit, c5/4 a quarter, c5*2 two units, ~ a rest (~/2 half a unit), as notes' parse_line reads them. Its notes
+# before are taken away
 def voice(t, text, unit)
   track.select t=t
   pattern.clear
   pattern.len value=64
-  let at = 0
   let notes = []
-  for w in split(trim(text), " ")
-    if len(w) == 0
-      continue
+  for w in parse_line(text, unit)
+    if not w.rest
+      push(notes, {s: w.s, n: pitch(w.names[0]), l: w.l, v: 96})
     end
-    let l = unit
-    let parts = split(w, "/")
-    if len(parts) > 1
-      l = unit / num(parts[1])
-    end
-    let times = split(parts[0], "*")
-    if len(times) > 1
-      l = unit * num(times[1])
-    end
-    let nm = times[0]
-    if nm != "~"
-      push(notes, {s: at, n: pitch(nm), l: l, v: 96})
-    end
-    at = at + l
   end
   if len(notes) > 0
     note.add notes=notes

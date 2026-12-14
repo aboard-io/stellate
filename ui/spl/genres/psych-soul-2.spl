@@ -1,9 +1,10 @@
-# PSYCH SOUL 2, of the FUNK family: 120 BPM, swung 20, 4/4, in E DOR.
+# PSYCH SOUL 2, SOUL · 120 BPM, swung 20, 4/4, in E DOR.
 # Run from an empty machine: node tools/genres.js psych-soul-2
 use "genres"
 use "grooves"
 
 genre("PSYCH SOUL 2", "FUNK")
+tradition("SOUL")
 tempo(120, 20)
 meter("4/4")
 key("E", "DOR", "DOR")

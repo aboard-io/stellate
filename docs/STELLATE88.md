@@ -127,7 +127,7 @@ one value per active step. Shorter independent loops store later values
 in `tail` so extending the lane can restore them. Linking to the pattern
 fits the values to its current length and discards any excess. Undo restores them.
 
-`s` step, `n` MIDI note (or pad 0..7 on a drum track), `l` length in steps, `v` velocity, `p` chance %,
+`s` step, `n` MIDI note (or pad 0..7 on a drum track), `l` length in steps (positive, including fractional gates for ornaments), `v` velocity, `p` chance %,
 `c` condition, `r` ratchet, `o` offset; new: **`g` slide** (1 = glide into this note from the one
 before, acid style; on a drum track, nothing) and **`a` accent** (1 = accent).
 
@@ -147,6 +147,7 @@ New or changed fields over version 1, defaults in brackets:
 - `filter` 0 OFF | 1 LOW 12 | 2 LOW 24 | 3 BAND | 4 HIGH | 5 NOTCH | 6 ACID 24 [1] (section 12: ACID 24 is the nonlinear ladder); 7..34 the library's
   types (section 50).
 - `fshape` 0..127 [64]: the filter type's SHAPE (section 50); a type without one ignores it.
+- `board`, `sympathy` and `hammerNoise` each range from 0 to 100 and default to 0. They control the shared body, the strings and the short noise after a hammer strike. The hammer needs active strings. [Concert Grand](GENRES.md#concert-grand) uses 32, 38 and 56.
 - `slop` 0..100 [15]: how far the voice cards' tolerances go (section 12); 0 is an exact digital chip.
 - `gain` dB -24..24 [0]: the preset's loudness trim, set by the leveller (section 12), applied per track by the
   MXA-88. `level` stays the player's.
@@ -4328,6 +4329,8 @@ four ways. All of it is in the toolkit (ui/os/toolkit/kit.js); the views only sw
 
 ## 34. COMPOSE: a new song from a genre, a genre mixed in; JOURNEY removed (2026-12-06, branch s88-compose2)
 
+[Repertoire](GENRES.md#dance-scores) adds editable scores beside the band entries. Each SPL study in `ui/spl/repertoire` defines its source edition, meter, instrument, named parts and repeat order. The seed varies touch, tempo and room. Both staves use one instrument. The optional `staff` selects upper (0) or lower (1) alone. The lesson cue gives a one-based measure in played order, including repeats. The studio starts playback one transport block before the block containing the cue.
+
 Paul: *"The compose interface is very confusing. The stuff up top with the drum pattern and textual patterns is
 baffling and no one wants it. I think you should get rid of journeys entirely. I do like the ability to push a song
 towards a genre. I want to: 1) Make a new song from a template, with different seeds. 2) Mix another genre on top of
@@ -5241,8 +5244,8 @@ track's move, LEVEL, and the chip running on NOTES while the song plays.
 
 ### 43.9 The wipe pattern generator (2026-12-08, as built)
 
-The 32 ramps of 43.8 became the first family of a pattern generator. The [SPL source files](../ui/spl/wipes)
-define every shape, its variations and the names in the chooser. The catalog compiler stores each graph once
+The 32 ramps of 43.8 became the first family of a pattern generator. The [wipe files](../ui/wipes) (JSON: a graph,
+its variants and its tile names; Script shows each as a script) define every shape, its variations and the names in the chooser. The catalog compiler stores each graph once
 in `src/vse88/WipeRom.inc`, with one set of constants per tile. `Wipes.cpp` loads those graphs in saved cue
 order. The VSE-88 draws 372 shapes in 17 families.
 CLASSIC (the 32), LINEAR (16 angles), BAR (a bar out from a line, 8 angles), SHAPE (18 shapes: CIRCLE, ELLIPSE,
@@ -7327,7 +7330,7 @@ patches and 400 random programs; a rack voice LIVE), tests/s88micro.cpp (the tab
 - the engine owns the output: the USER insert takes a NaN or an infinity as silence and holds the level to +-4
   (+12 dBFS), whatever the program does; a register or a biquad gone to NaN starts over at 0.
 
-**ECHO** compiles from [Machine Echo](../ui/spl/effects/machine-echo.spl) into `ui/micro/echo.json`.
+**ECHO** compiles from [Machine Echo](../ui/spl/effects/delay/machine-echo.spl.spl) into `ui/micro/echo.json`.
 The chip glides to the delay time, adds slow wow and two faster flutter waves, then reads both tape lines.
 A low-pass filter and cubic saturation shape the repeats. The feedback calculation rounds to single precision
 at each multiply and add. The 57 instructions cost 140 cycles per sample. The native send costs 56.
@@ -7537,7 +7540,9 @@ step a degree of the scale `1`..`9`, `a`..`c` one to three degrees below 1, `.` 
 the chord cycles of the verse, the chorus and the bridge (2, 4 or 8 bars, each a degree of the mode), a tempo and a
 swing, twelve choices (METER, KEY, MODE, SCALE, FOLLOW, CHORDS, FORM, SECTION, KEYS, LEAD, KIT, AMP: the values
 genres.json's `fields` name) and the four members' sounds (ENGINE:PRESET; the choices are every sound a factory genre
-gives that member). A bar is 16 steps, or 12 in 3/4 and 12/8; changing the meter cuts or pads every lane and theme.
+gives that member). The ten meters, including 3/8, share the [genre pulse table](../ui/stellate.js). Each step is a sixteenth except in
+12/8, which uses twelve triplet steps. Changing meter fits each bar separately. Arrange groups complete bars into
+whole transport blocks. RULES selects a song tuning and how the ensemble shares the pulse. See [Genres](GENRES.md).
 
 - **The genres** (under the tools): yours first, each with a star, then the factory's in the band's order; a box
   finds them by a part of the name. A click opens one. A factory genre is never changed: it opens as a copy named
@@ -7818,7 +7823,7 @@ them, and prices each instruction by its lanes:
 The VOCODER's sixteen bands two deep are 320 cycles a bank; a vocoder's two banks, envelopes, product and stereo mix
 come to 673 of the 1536.
 
-*[CHAOS VOCODER](../ui/spl/effects/chaos-vocoder.spl)* (889 cycles, 355 instructions at 16 bands). The VOCODER's
+*[CHAOS VOCODER](../ui/spl/effects/spectral/chaos-vocoder.spl.spl)* (889 cycles, 355 instructions at 16 bands). The VOCODER's
 layout (16 bands 120 Hz to 7.2 kHz, Q 2.6 two deep, envelopes 1.5 ms up and 25 ms down, its gain 42, 30% of the
 modulator's highs over 5 kHz let through) the other way about: the track is the modulator, the KEY the carrier, and
 with no KEY two saws a few cents apart at the track's newest note (A2 until one plays) with a little noise. Each band
@@ -7827,7 +7832,7 @@ place in the stereo field (the odd bands' turned over, as the map leans to 1; as
 2, 4, 8, 16) the bands all come to the middle on the downbeat, eased in and out over SNAP of the cycle, and scatter
 again. MIX the vocoder against the track. On a KEY it is within a dB of the VOCODER's level.
 
-*[BAND SHUFFLE](../ui/spl/effects/band-shuffle.spl)* (834 cycles at 16 bands). The same bank; every EVERY beats the track's band envelopes are handed round, turned by 1
+*[BAND SHUFFLE](../ui/spl/effects/spectral/band-shuffle.spl.spl)* (834 cycles at 16 bands). The same bank; every EVERY beats the track's band envelopes are handed round, turned by 1
 to 15 bands (the cycle's count times the golden ratio: a new turn each time, never none), the envelopes taken after the
 turn so a band moves in at its attack and out at its RELEASE (8 to 248 ms); on the KEY, or with none the track's own
 bands (its level held, so the shuffle is as loud as the track): its spectrum scrambled a bar at a time. SPREAD the bands
@@ -7986,7 +7991,7 @@ track's is among the drum patterns and any other's among the themes; a factory p
 listed as USER after the factory's, and deleted as any preset of yours. `library.open` goes to FILES with THE LIBRARY
 shown.
 
-Each record carries what to browse it by: its `feel` (IN 3 a genre in 3/4 or 12/8, SWUNG one that swings, STRAIGHT the
+Each record carries what to browse it by: its `feel` (IN 3 a genre in 3/4, 6/8, 9/8 or 12/8, SWUNG one that swings, STRAIGHT the
 rest) and its `tempo` (SLOW below 95 BPM, FAST above 125, MID between); FILES's FEEL (`presets.feel`, `U.files.feel`,
 `band.LIB_FEELS`) shows those alone. And its member's look as the genre sets it, shown with the pick: the colour's
 effect (`colour[m][0]`: SOFT, CHOR, PHASR ...), the level `trim` and the `tone` (the band applies them, section 28).
@@ -8224,7 +8229,8 @@ fields in its order, then those it lacks in the order given), a list place by pl
 default's), anything else what is given; a copy, the default left as it was. Each time round a loop is a
 scope: a `let` inside is made anew each time. Functions: min max floor ceil round abs sign sqrt pow exp log log2 sin
 cos tan atan2 clamp; len str num type upper lower trim slice join split keys has index push pop range list sort
-reverse sum copy fill; seed rand randint pick (a random source the same on every run, seeded 88 at the start and by
+reverse sum copy fill format (`format("Turn {knob} up", {knob: k})`: a sentence with its values in place, kept whole for
+translation, ui/spl/README.md); seed rand randint pick (a random source the same on every run, seeded 88 at the start and by
 `seed(n)`: a script makes the same song every time). A read of the song is a copy all the way down. Bounds (53.1): 50000000
 steps (5000000 a typed line), 5000 commands, a list or string of 65536, REPEAT 1048576, calls 256 deep, 32 libraries.
 
@@ -9946,11 +9952,11 @@ defaults):
 - STIFF STRING (121): a line tuned to the fraction of a sample by a first-order allpass, three more allpasses in the
   loop delaying the highs less than the lows (STIFF: the partials go sharp), the last two samples averaged (TONE),
   fed back (DECAY); the line's length is the period less the allpasses' delay at the bottom. PITCH, DECAY, STIFF, TONE.
-- [SMOOTHER](../ui/spl/effects/smoother.spl) (108) uses two one-pole filters. Their cutoff rises as their outputs
+- [SMOOTHER](../ui/spl/effects/dynamics/smoother.spl.spl) (108) uses two one-pole filters. Their cutoff rises as their outputs
   diverge, so a slow change is smoothed and a jump followed. BASE, SENSE, MIX, LEVEL.
   DSP-88 dispatches consecutive KSUB, KMUL and KADD inside SAMPLE together when none requests float rounding.
   The three instructions retain their individual writes, costs and SPL source locations.
-- [LINE ENHANCER](../ui/spl/effects/line-enhancer.spl) (154) predicts the next mono sample from four previous
+- [LINE ENHANCER](../ui/spl/effects/filter/line-enhancer.spl.spl) (154) predicts the next mono sample from four previous
   samples. MODE fades from the prediction to the error. The energy of those four samples bounds the update when
   the input rises faster than the running power estimate. SPEED, MODE, MIX, LEVEL.
   Inside SAMPLE, DSP-88 can dispatch KMUL and KADD together under the same rounding rules as SMOOTHER.

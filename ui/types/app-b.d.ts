@@ -31,6 +31,7 @@ interface S88AppApi {
     firstOp(pt: Partial<Patch>, mask: number): Partial<Operator>; filterName(pt: Partial<Patch>): string; liveOf(c0: { drum: boolean }): number[] | null; tickMs(d: Driver): string;
   }; // (driver.js)
   chipParts: Record<string, any>; // (chip.js, section 63)
+  pathParts: Record<string, any>; // (path.js, docs/CUBE.md part two)
   /** an operator's MANGLE tab: any operator that sounds, on a pitched track */
   opChainOk(c: CommandCtx, k: number): boolean; // (sound.js)
   opTabOf(c: CommandCtx, k: number): 'MANGLE' | 'SOUND'; // (sound.js)
@@ -147,6 +148,9 @@ interface S88AppApi {
   }; // (voice.js)
   /** the operator shown the width of all four in SOUND, -1 none */
   voiceWideOp(pt: Patch): number; // (voice.js)
+  /** the cube operator shown the whole width of SOUND (cube.wide), else -1; a path's edits for K.cube (path.js) */
+  cubeWideOp(pt: Partial<Patch>): number;
+  cubePathEdit(n: number): CubePathEdit;
   voiceOpK(c: CommandCtx): number; // (voice.js: the VOICE operator the pages edit)
   voiceK(): number;
   voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: its own voice, or its type's)
@@ -186,7 +190,7 @@ interface S88AppApi {
   sampleLoopOf(s: { name?: string; user?: boolean; loop?: number | null; loopEnd?: number | null } | null | undefined): { loop: number; loopEnd: number }; // (sample.js)
   band: BandList; // (genres.js)
   bandBuild(name: string): Promise<void>; // (genres.js)
-  bandMake(name: string, seed: number): Promise<SongData>; // (genres.js)
+  bandMake(name: string, seed: number, lesson?: boolean): Promise<SongData>; // (genres.js)
   genreParts: { GS: GenreList; genres(): GenreRow[]; genreRec(name: string): GenreRow | null; famCol(f: string): string }; // (genres.js)
   /** a cube being made (RESAMPLE TO CUBE) */
   cubeBusy: boolean; // (cube.js)
@@ -214,6 +218,9 @@ interface BudgetNow { slots: number; pool: number; expanded: boolean; rom: numbe
 type BandOrStub = Partial<BandApi> & Pick<BandApi, 'genres' | 'genre' | 'build' | 'parseTheme' | 'themeText'> & { stub?: boolean };
 /** a genre as COMPOSE lists it: the composer's row over ui/genres.json's (genres.js) */
 interface GenreRow {
+  study?: boolean; hands?: boolean; related?: string; references?: string[]; title?: string; author?: string; instrument?: string; listen?: string; returnCue?: string;
+  score?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning;
+  tradition?: string; subj?: string; scale?: string; melody?: string;
   code?: string;
   name: string; family: string; place?: string; year?: number | number[]; bpm?: number; mode?: string; swing?: number; key?: number;
   parent?: unknown; plan?: string; tag?: string; sounds?: string[]; band?: Record<string, unknown>;
@@ -261,6 +268,7 @@ interface BandLineup {
   ready?: Promise<void>;
 }
 interface BandList {
+  compare(before: SongData, after: SongData): BandSeedDifference | null;
   lineup(rec: GenreRow): BandLineup;
   genres(): GenreRow[]; shownOf(list: GenreRow[]): GenreRow[]; COLS: GenreCol[]; famCol(f: string): string;
   genreRec(name: string): GenreRow | null; select(name: string): void; ROLES: string[]; AMOUNTS: number[]; amount(): number;
@@ -705,4 +713,41 @@ interface ScriptPanel {
   revising: boolean; review?: CycleReview;
   ghosts: Note[]; removed: Set<number>; added: number;
   cycle?: Sub; problem: string; title: string; selection: string; resultSelection: number[]; widgets: ScriptWidget[]; t: number; p: number; pat: Pattern; preview: Note[]; edits: Op[];
+}
+
+// STUDIOS as rooms (os/app/rooms.js) and MODULAR (os/app/modular.js)
+interface RoomTile { id: string; kind: 'room' | 'loop' | 'editor' | 'page'; page?: string; title: string; about: string; icon: string; tag: string }
+interface DjDeckView { state: string; name: string; genre: string; progress: number; playing: boolean; pos: number; secs: number; beat: number; bpm: number; tempo: number; pitch: number; cue: number; eq: { hi: number, mid: number, low: number }; vol: number; peaks: Float32Array; fine: Float32Array; fineRate: number }
+interface RoomKnob { name: string; node: string; param: string; value: number; min: number; max: number; def: number }
+interface S88AppApi {
+  splRooms: string[]; splPaths: Record<string, string>;
+  splModules: { lib: string; fn: string; title: string; args: number[]; about: string }[];
+  /** faces (os/app/faces.js): what a panel shows, declared in SPL */
+  splFaces: string[]; face(id: string): any; faceScript(src: string): boolean; readFace(src: string): Promise<any>; faceRun(src: string): Promise<string>; faceReset(id: string): Promise<void>; faceSource(id: string): Promise<string>; facesReady: Promise<void>;
+  readRoom(src: string, genre?: string, form?: { name: string, lead: boolean, parts?: number[] }[]): Promise<any>; roomGenre(): any; roomFit(): { ok: boolean, says: string[] } | null; roomForm(): { name: string, lead: boolean, k: number, pats: number[] }[]; roomPad(): { drum: boolean, steps: number, beat: number, rows: { label: string, n: number, root: boolean, ref: string }[], notes: Note[] } | null; roomTap(n: number, s: number): void; roomKinds: Record<string, { open: (room: any) => Promise<void>, met?: (c: any) => boolean | undefined, act?: (x: any) => Promise<boolean>, step?: () => void, begin?: () => void, close?: () => void }>;
+  /** pages that are studios: a tile on STUDIOS that opens the page */
+  pageStudios: { id: string, page: string, title: string, about: string, icon: string }[];
+  /** the DJ decks (os/app/dj.js) */
+  dj: { deck(k: number): DjDeckView; xf(): number; apart(): { tempo: number, beat: number, bar: number, ms: number }; xfBeats(): number; set(k: number, o: any): void; setXf(x: number): void;
+    load(k: number, genre: string, seed?: number): Promise<void>; stopAll(): void; ready(): boolean; useClock(f: (() => number) | null): void; genres(): string[]; EQ_MIN: number; EQ_MAX: number };
+  roomDj(): { ready: boolean, progress: number[], controls: string[], ok: boolean, hint: string };
+  roomMixControl(): { t: number, what: string, get: () => number, set: (v: number) => unknown, min: number, max: number, levels: number[], pans: number[], names: string[] } | null;
+  roomChords(): { slots: number[], at: number, busy: boolean, nums: string[], names: string[] };
+  /** the CUBES studio's step (os/app/room-surfaces.js): its cube (wave, harmony, rhythm, chip), the view it is about, the
+   * keys' cube oscillator, the chip's ticks, and how far each check has come */
+  roomCube(): { kind: string, view: string, id: string, op: Operator | null, chip: { ms: number[][], n: number, loop: number } | null, hits: number, moved: number, walk: number, swept: number } | null;
+  /** the region id of the cube the CUBES step shows */
+  roomCubeId(): string;
+  /** the chip's cube registers edited as a path through the keys' cube: a place a tick on all three */
+  roomChipEdit(): CubePathEdit;
+  roomBlocks(): { blocks: string[], order: string[], at: number, missing: string }; roomEar(): { right: number, wrong: number, c: number, picked: number, was: number, ok: boolean, busy: boolean, mine: boolean, need: number, choices: { label: string, alts?: number[][], together?: boolean, pad?: number }[] } | null; roomTiles(): RoomTile[]; room(): any; roomStep(): any;
+  roomRack(): MicroGraph | null; roomKnob(module: string, knob: string): RoomKnob | null; roomPattern(): Pattern | null;
+  roomMet(): boolean; roomTick(): void; roomProgress(id: string): number; roomTakes(id: string): number; roomDropTakes(id: string): void; designHeard(): { peak: number, length: number, prog: string } | null; roomRun(src: string): Promise<string>; roomDropMine(id: string): void; splEdit(src: string, name: string): void; openEditorStudio(id: string): void;
+  modularRacks(): { id: string; title: string; icon: string; about: string }[];
+  modularBuild(src: string): { src: string; hold: number } | null;
+  modularModules(): { lib: string; fn: string; title: string; args: number[]; about: string }[];
+}
+interface S88ScreenApi {
+  /** the rack view (os/hires/pages/v-design.js): big for a studio, its demonstration's jacks and knobs lit */
+  rackView(g: MicroGraph, x: number, y: number, w: number, h: number, o?: { big?: boolean; tool?: string; focus?: string[] }): void;
 }

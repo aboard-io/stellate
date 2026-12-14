@@ -1,0 +1,11 @@
+{
+  "name": "SPEED UP",
+  "icon": "rx:SPEED UP",
+  "about": "Hear the pitch climb as the tape comes up to speed.",
+  "slot": 2,
+  "colour": "t1",
+  "pad": "rx:SPEED UP",
+  "steps": [
+    {"op": "SPEEDUP", "parts": 1}
+  ]
+}

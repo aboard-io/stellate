@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { boot } from '../tests/ui/harness.js';
 
 const ui = new URL('../ui/', import.meta.url);
-const directory = new URL('spl/voices/', ui), output = new URL('os/core/micro-voices.js', ui);
+import { pathToFileURL } from 'node:url';
+// (S88_SPL and S88_VOICES build from another copy, a translated one: tools/spl_strings.mjs --apply)
+const directory = process.env.S88_SPL ? pathToFileURL(process.env.S88_SPL.replace(/\/?$/, '/voices/')) : new URL('spl/voices/', ui);
+const output = process.env.S88_VOICES ? pathToFileURL(process.env.S88_VOICES) : new URL('os/core/micro-voices.js', ui);
 const H = boot();
 await H.ready;
 const { S88App: A, S88Micro: MC } = global.window;

@@ -1,9 +1,10 @@
-# JAZZ RAP, of the FUNK family: 93 BPM, swung 45, 4/4, in E ION.
+# JAZZ RAP, HIP-HOP · 93 BPM, swung 45, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js jazz-rap
 use "genres"
 use "grooves"
 
 genre("JAZZ RAP", "FUNK")
+tradition("HIP-HOP")
 tempo(93, 45)
 meter("4/4")
 key("E", "ION", "ION")

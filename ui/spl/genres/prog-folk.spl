@@ -1,9 +1,10 @@
-# PROG FOLK, of the BLUES family: 108 BPM, swung 30, 4/4, in G DOR.
+# PROG FOLK, FOLK ROCK · 108 BPM, swung 30, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js prog-folk
 use "genres"
 use "grooves"
 
 genre("PROG FOLK", "BLUES")
+tradition("FOLK ROCK")
 tempo(108, 30)
 meter("4/4")
 key("G", "DOR", "DOR")
@@ -17,8 +18,8 @@ drums({K: "x.........x.....", S: backbeat(), H: "x..xx.x.x..xx.x.", R: ".......x
 themes(themes_blues())
 
 drummer("DRUM:DRUM KIT", "STD", 4, 0)
-bass("TRIO:FAT BASS", "BASS", 1, 13, 0)
-chair3("WHEEL:ROCK DRIVE", "ORGAN", "KEYS", "STAB", -9, 0)
+bass("PATCH:FINGER BASS", "FINGER BASS", 1, 13, 0)
+chair3("PATCH:STEEL GUITAR", "STEEL GUITAR", "GUITAR", "STAB", -9, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -9, 0)
 colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)

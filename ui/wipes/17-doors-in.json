@@ -1,0 +1,18 @@
+{
+  "title": "Doors In",
+  "about": "Two doors meet in the middle. Remove the last subtraction to open them.",
+  "family": "CLASSIC",
+  "name": "DOORS IN",
+  "tiles": ["DOORS IN"],
+  "nodes": [
+    ["x", "X", 20, 20],
+    ["w", "WIDTH", 20, 110],
+    ["halfx", "SHIFT", 144, 110, {"a": "w", "n": -1}],
+    ["dx", "SUB", 268, 110, {"a": "x", "b": "halfx"}],
+    ["gapx", "ABS", 392, 110, {"a": "dx"}],
+    ["spanx", "MULT", 516, 110, {"a": "gapx", "b": 255}],
+    ["edgex", "DIV", 640, 110, {"a": "spanx", "b": "halfx"}],
+    ["reverse", "SUB", 764, 110, {"a": 255, "b": "edgex"}],
+    ["out", "OUT", 888, 110, {"v": "reverse"}]
+  ]
+}

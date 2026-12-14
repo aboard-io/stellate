@@ -28,7 +28,7 @@ bool stepSource(const Song& S, int t, int mode, int curPat, bool silent, long k,
     if (sec < 0) return false;
     pat = S.scenes[size_t(S.sections[size_t(sec)].scene)].pats[t];
     if (pat < 0 || pat >= int(tr.patterns.size())) return false;
-    const long steps = long(std::lround((p16 - double(bar - into) * 16) / D)); // from the section's start
+    const long steps = tr.freeClock ? long(std::lround(p16 / D)) : long(std::lround((p16 - double(bar - into) * 16) / D)); // from the section's start (FREE: the song's)
     const int len = tr.patterns[size_t(pat)].len;
     local = int(steps % len);
     pass = int(steps / len);

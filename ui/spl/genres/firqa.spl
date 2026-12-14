@@ -1,12 +1,13 @@
-# FIRQA, of the GAMELAN family: 92 BPM, straight, 4/4, in C PHR.
+# FIRQA, ARAB MAQAM · 92 BPM, straight, 4/4, in C HIJAZ.
 # Run from an empty machine: node tools/genres.js firqa
 use "genres"
 use "grooves"
 
 genre("FIRQA", "GAMELAN")
+tradition("ARAB MAQAM")
 tempo(92, 0)
 meter("4/4")
-key("C", "PHR", "AEO")
+key("C", "HIJAZ", "HIJAZ")
 harmony("PLAIN", "NONE")
 form("SONG", 8)
 verse(cycle("ONE"))
@@ -18,8 +19,8 @@ themes(themes_gamelan())
 
 drummer("DRUM:DRUM KIT", "STD", -3, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "LINE", 28, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "JAZZ", -8, 2)
+chair3("PATCH:OUD", "OUD", "GUITAR", "LINE", 28, 1)
+lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -8, 2)
 colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)

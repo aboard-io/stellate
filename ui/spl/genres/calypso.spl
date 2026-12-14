@@ -1,9 +1,10 @@
-# CALYPSO, of the BACHATA family: 120 BPM, straight, 4/4, in A ION.
+# CALYPSO, TRINIDAD · 120 BPM, straight, 4/4, in A ION.
 # Run from an empty machine: node tools/genres.js calypso
 use "genres"
 use "grooves"
 
 genre("CALYPSO", "BACHATA")
+tradition("TRINIDAD")
 tempo(120, 0)
 meter("4/4")
 key("A", "ION", "ION")

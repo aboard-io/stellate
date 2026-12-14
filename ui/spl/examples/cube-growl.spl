@@ -1,0 +1,19 @@
+# A wave cube from one function: X turns a sine into a saw, Y folds it, Z adds noise.
+# Change growl(), or the places on the path, and run it again.
+use "cube"
+def growl(x, y, z)
+  return layer(noise_wave(z * 0.3, 7), fold(blend("sine", "saw", x), y * 4))
+end
+song.init
+song.bpm value=110
+track.select t=2
+sound.init
+let c = cube_as("GROWL", "wave", [4, 4, 2], growl)
+play_on(c, "A")
+mark(c, "low", [0, 0, 0])
+mark(c, "bite", [127, 90, 0])
+mark(c, "dirt", [64, 127, 127])
+let hook = path(["low", "1/4", "bite", "1/4", "dirt", "1/2", {loop: "low"}])
+drive(c, hook + slide_path(mirror_path(hook, "y"), [20, 0, 0]))
+note.add notes=[{s: 0, n: 36, l: 16, v: 100}]
+say read(c, "bite")[64]

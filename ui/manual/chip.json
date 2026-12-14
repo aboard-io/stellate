@@ -12,43 +12,68 @@
       "name": "THE TOP BAR",
       "where": "across the top, after the page's name",
       "text": "The sound's name, then STARTS, which sets the whole chip from a program (MAJOR ARP, DUTY SWEEP, NOISE SNARE, BUZZ BASS and more). Hold AUDITION to hear a note; let go to hear its release. REMOVE takes the chip off. SOUND goes back.",
-      "cmds": ["menu.chipStart", "chip.start", "chip.remove"]
+      "cmds": [
+        "menu.chipStart",
+        "chip.start",
+        "chip.remove"
+      ]
     },
     {
       "name": "NO CHIP YET",
       "where": "the middle of the page, when the sound has no chip",
       "text": "ADD A CHIP gives the sound empty macros and no chip voices. STARTS fills them from a program instead.",
-      "cmds": ["chip.add"]
+      "cmds": [
+        "chip.add"
+      ]
     },
     {
       "name": "MACROS",
       "where": "the large panel at the left",
-      "text": "A tab for each macro. The one picked is drawn as bars, a tick each: drag across them to draw. The arrow along the top is the loop; the white bar is the release point. The tick a note is on is lit amber. + and - add or drop a tick at the end; CLEAR empties it. A script writes one with chip.set.",
-      "cmds": ["chip.mac", "chip.bar", "chip.tick", "chip.clear", "chip.set"]
+      "text": "A tab for each macro. The one picked is drawn as bars, a tick each: drag across them to draw. The arrow along the top is the loop; the white bar is the release point. The tick a note is on is lit amber. + and - add or drop a tick at the end; CLEAR empties it. A script writes one with chip.set. CUBE is the cube register: where the sound's cube oscillators stand on SHAPE, a tick each.",
+      "cmds": [
+        "chip.mac",
+        "chip.bar",
+        "chip.tick",
+        "chip.clear",
+        "chip.set"
+      ]
     },
     {
       "name": "LOOP, REL, MODE",
       "where": "under the bars",
       "text": "LOOP is the tick the macro goes back to at its end (OFF: the last value holds). REL is the release point: a held note waits there, or loops back to LOOP if it comes first; let go, the macro goes on. ARP is REL (semitones) or FIXED (a note); PITCH ADDs cents each tick or SETs them.",
-      "cmds": ["chip.point", "chip.mode"]
+      "cmds": [
+        "chip.point",
+        "chip.mode"
+      ]
     },
     {
       "name": "VOICES",
       "where": "the panel at the right",
-      "text": "A voice for each operator, A to D: OFF plays it as ever; PULSE, TRI, WAVE, NOISE or BUZZ make it a chip channel with a 4-bit level. CLOCK sets the period register: high notes go out of tune as on the chips. MIX CONSOLE squeezes the voices together. RATE is the ticks a second. BUS puts the track on the CONSOLE bus, mixed with the others there.",
-      "cmds": ["chip.voice", "chip.value", "chip.bus"]
+      "text": "On SOUND, CHIP is a kind of operator. A voice for each operator, A to D: OFF plays it as ever; PULSE, TRI, WAVE, NOISE or BUZZ make it a chip channel with a 4-bit level. CLOCK sets the period register: high notes go out of tune as on the chips. MIX CONSOLE squeezes the voices together. RATE is the ticks a second. BUS puts the track on the CONSOLE bus, mixed with the others there.",
+      "cmds": [
+        "chip.voice",
+        "chip.op",
+        "chip.value",
+        "chip.bus"
+      ]
     },
     {
       "name": "WAVE RAM",
       "where": "the bottom left",
-      "text": "Up to eight waves of 32 steps, 0 to 15. Drag across the bars to draw the one shown; + adds a copy. A WAVE voice plays wave 0, or the one the DUTY macro names each tick.",
-      "cmds": ["chip.wave", "chip.wram"]
+      "text": "Up to eight waves of 32 steps, 0 to 15. Drag across the bars to draw the one shown; + adds a copy. A WAVE voice plays wave 0, or the one the DUTY macro names each tick. On SOUND an oscillator's shape menu offers CHIP RAM: these waves as a cube's frames. CUBE, under MORE, reads cubes MIXED or STEPPED (on a frame, never between two).",
+      "cmds": [
+        "chip.wave",
+        "chip.wram"
+      ]
     },
     {
       "name": "BUZZER",
       "where": "the bottom right",
       "text": "A BUZZ voice plays an envelope over and over, fast enough to be the wave. SHAPE picks it (the saws and triangles repeat, the others run once and hold). RATIO sets its period against the note. SQUARE gates it with a square at the note plus SEMI.",
-      "cmds": ["chip.ratio"]
+      "cmds": [
+        "chip.ratio"
+      ]
     }
   ],
   "howto": [

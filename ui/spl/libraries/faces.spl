@@ -1,0 +1,34 @@
+# A face is what a panel shows: commands in rows. The machine draws each one as the control it is.
+
+# A command with no arguments, by its name: "track.dac".
+def command(id)
+  return {cmd: id}
+end
+
+def commandwith(id, args)
+  return {cmd: id, args: args}
+end
+
+# A setting of the voice, by its key: "cut", "res", "glide".
+def setting(key)
+  return {cmd: "patch.value", args: {key: key}}
+end
+
+# The same cell under another name, or wider than its neighbours.
+def named(cell, label)
+  return {cmd: cell.cmd, args: cell.args, label: label}
+end
+
+# Only on a drum track, or only off one.
+def drums(cell)
+  return {cmd: cell.cmd, args: cell.args, for: "drum"}
+end
+
+def pitched(cell)
+  return {cmd: cell.cmd, args: cell.args, for: "!drum"}
+end
+
+# A caption over the rows that follow.
+def caption(label)
+  return {head: label}
+end

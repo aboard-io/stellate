@@ -66,7 +66,8 @@ module.exports = (H, assert) => {
   // the distances from 100 Hz
   const B = 100, SPIN = 'mx.monoHz';
   const val = id => H.hit(id).get() - (id === SPIN ? B : 0);
-  const at = (id, v) => { H.page('mix'); C.exec('mix.monoHz', { value: v + B }); H.frames(1); assert.strictEqual(val(id), v); };
+  const mixPage = () => { H.page('mix'); window.S88State.U.more['mix.master'] = 1; H.frames(1); }; // (the spinners tried are under the master's fold: open it)
+  const at = (id, v) => { mixPage(); C.exec('mix.monoHz', { value: v + B }); H.frames(1); assert.strictEqual(val(id), v); };
   const valueBox = id => { const h = H.hit(id); return [h.x + h.w - 30, h.y + h.h / 2]; }; // (on the value, left of the arrows)
 
   T['spinner: a drag up and a drag down the same distance move it the same amount, from any distance, at any speed'] = async () => {
@@ -79,7 +80,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(down, up, `up ${n}px in ${steps} moves raised it ${up}, down lowered it ${down}`);
     }
     // a value with a fractional step and a range below zero (MXA-88's GAIN, 0.5 dB)
-    H.page('mix'); const g0 = M.song.mix && M.song.mix.gain;
+    mixPage(); const g0 = M.song.mix && M.song.mix.gain;
     C.exec('mix.gain', { value: 0 }); H.frames(1); const [gx, gy] = valueBox('mx.gain');
     H.drag(gx, gy, gx, gy - 9, 9); const gu = val('mx.gain');
     C.exec('mix.gain', { value: 0 }); H.frames(1); H.drag(gx, gy, gx, gy + 9, 9); const gd = val('mx.gain');
@@ -107,7 +108,7 @@ module.exports = (H, assert) => {
     H.wait(500); H.click(x, y); H.type('133'); H.wait(500); H.click(5, 300); assert.strictEqual(K.edit, null); assert.strictEqual(val(id), 33, 'a click away keeps it');
     H.wait(500); H.click(x, y); H.type('abc'); H.key('Enter'); assert.strictEqual(val(id), 33, 'not a number: nothing');
     // a step of 0.5: what is typed lands on a step
-    H.page('mix'); [x, y] = valueBox('mx.gain'); H.wait(500); H.click(x, y); assert(K.edit && K.edit.id === 'mx.gain'); H.type('2.3'); H.key('Enter'); assert.strictEqual(val('mx.gain'), 2.5, 'on its steps');
+    mixPage(); [x, y] = valueBox('mx.gain'); H.wait(500); H.click(x, y); assert(K.edit && K.edit.id === 'mx.gain'); H.type('2.3'); H.key('Enter'); assert.strictEqual(val('mx.gain'), 2.5, 'on its steps');
     // a time typed in seconds (K.ms)
     assert.strictEqual(K.parseNum('1.5s', K.ms), 1500); assert.strictEqual(K.parseNum('250ms', K.ms), 250); assert.strictEqual(K.parseNum('L40', K.pan), -40); assert.strictEqual(K.parseNum('C', K.pan), 0);
     V.undo(); H.frames(1);

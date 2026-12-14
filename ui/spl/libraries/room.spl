@@ -1,0 +1,423 @@
+# A ROOM: a curated studio. It chooses its instruments and effects (a SETUP script run on a fresh song), a SURFACE
+# to play them through (the rack, the counterpoint roll), the few controls worth having big, and a LESSON. Everything
+# else in the machine stays one button away (Open in the editor). A library of constructors (use "room"): a room
+# file is data. It declares, the machine runs it.
+#
+# A lesson is a loop of steps. Each step sets a GOAL, SHOWs it done once (the machine performs the actions, you watch
+# and listen, then it puts things back), asks you to DO it (every touch counted, the CHECK watched as you go) and ends
+# with a RECAP: what you did, how it went and the one idea to keep.
+
+# ---- actions: what a demonstration does, and how a room starts
+
+# plug a cable from an output to an input, by faceplate names: cable("OSC 1 SAW", "LADDER IN")
+def cable(from, to)
+  return {do: "patch", from: from, to: to}
+end
+
+# pull the cable out of an input: uncable("LADDER IN")
+def uncable(to)
+  return {do: "unpatch", to: to}
+end
+
+# set a knob on a module: turn("LADDER", "CUTOFF", 3)
+def turn(module, knob, value)
+  return {do: "knob", module: module, knob: knob, value: value}
+end
+
+# lay a tuning on the song, by name (EQUAL, JUST, PYTHAGOREAN, MEANTONE, RAST, BAYATI, SHUR, HOMAYUN, CHAHARGAH,
+# SLENDRO, PELOG, 19 EQUAL, 24 EQUAL): tune("RAST"). A room declares its own as `tuning: "RAST"`
+def tune(name)
+  return {do: "tune", text: name}
+end
+
+# hold a key for MS milliseconds (a MIDI note number)
+def hold(note, ms)
+  return {do: "note", n: note, ms: ms}
+end
+
+# play the room's pattern for MS milliseconds
+def listen(ms)
+  return {do: "play", ms: ms}
+end
+
+# Start one transport block before a musical measure, counting repeats.
+def passage(measure, steps, ms)
+  return {do: "play", bar: max(0, floor((measure - 1) * steps / 16) - 1), ms: ms}
+end
+
+# say something while the demonstration runs
+def note(text)
+  return {do: "say", text: text}
+end
+
+# ---- the sequencer's (a room with steps: its track's pattern, sixteen steps a bar)
+
+# Put note N on step S (0 is the first), or a rest when N is 0
+def setstep(s, n)
+  return {do: "step", s: s, n: n}
+end
+
+# Slide into step S from the note before it
+def slideon(s)
+  return {do: "slide", s: s}
+end
+
+# Accent step S: struck harder, the filter opened further
+def accenton(s)
+  return {do: "accent", s: s}
+end
+
+# The pattern has at least N slides
+def slides(n)
+  return {slides: n}
+end
+
+# The pattern has at least N accents
+def accents(n)
+  return {accents: n}
+end
+
+# The pattern differs from where the step began in at least N steps (a note, a rest, a slide or an accent)
+def changed(n)
+  return {changed: n}
+end
+
+# ---- the band's (a room on the band's surface: a song from a genre, DRUMS BASS KEYS LEAD on tracks 0 to 3)
+
+# only these members play, the rest muted: hear([0, 1]) is the drums and the bass
+def hear(members)
+  return {do: "hear", members: members}
+end
+
+# set the tempo, in beats a minute
+def tempo(bpm)
+  return {do: "bpm", value: bpm}
+end
+
+# set the swing: 50 straight, 66 a triplet shuffle
+def swing(percent)
+  return {do: "swing", value: percent}
+end
+
+# the band writes another song from the same genre, at the next seed, and plays it: a new example (yours stays)
+def another()
+  return {do: "another"}
+end
+
+# hear the band's own song for MS milliseconds, every part; then yours comes back
+def example(ms)
+  return {do: "example", ms: ms}
+end
+
+# write the band's PART (0 drums, 1 bass, 2 keys, 3 lead) of SECTION ("CHORUS") into yours, to show how, and play it
+def write(section, part)
+  return {do: "write", section: section, part: part}
+end
+
+# ---- checks: what the machine watches for while you try
+
+# a cable from FROM into TO, by faceplate names
+def patched(from, to)
+  return {cable: [from, to]}
+end
+
+def unpatched(to)
+  return {free: to}
+end
+
+# a knob turned past a value: turned("LADDER", "CUTOFF", "below", 4)
+def turned(module, knob, way, value)
+  return {knob: [module, knob], way: way, value: value}
+end
+
+# N keys played, or the pattern played, since the step began
+def played(n)
+  return {played: n}
+end
+
+# The song is in the tuning NAME
+def tuned(name)
+  return {tuning: name}
+end
+
+# only these members play: hearing([0]) is the drums alone
+def hearing(members)
+  return {hearing: members}
+end
+
+# the tempo above BPM
+def faster(bpm)
+  return {bpm: ["above", bpm]}
+end
+
+# the tempo below BPM
+def slower(bpm)
+  return {bpm: ["below", bpm]}
+end
+
+# the swing past a value: swung("below", 53)
+def swung(way, percent)
+  return {swing: [way, percent]}
+end
+
+# your PART of SECTION fits the genre's rules: its kicks where the genre puts them, its notes in the scale...
+def fits(section, part)
+  return {fits: [section, part]}
+end
+
+# you used a command since the step began: ran("room.another")
+def ran(command)
+  return {ran: command}
+end
+
+# a counterpoint course's phase passes its check (Fux)
+def passes()
+  return {passes: true}
+end
+
+# all of a list of checks: both(patched(...), turned(...))
+def both(a, b)
+  return {all: [a, b]}
+end
+
+# ---- listening: a question played, and you pick what you heard (the "ear" surface)
+
+# a choice heard as a chord: its tones together, in semitones from a root the room picks each time
+def together(label, tones)
+  return {label: label, alts: [tones], together: true}
+end
+# a choice heard as a line: its tones one after another. ALTS, a list of lines, any one of them
+def oneafter(label, alts)
+  return {label: label, alts: alts, together: false}
+end
+# a choice heard as one drum: the kit's pad (0 KICK, 1 SNARE, 2 CLAP, 3 HAT, 4 OPEN, 5 TOM, 6 RIM, 7 BELL)
+def drumhit(label, pad)
+  return {label: label, pad: pad}
+end
+# SHOW: each choice played once, named
+def hearchoices()
+  return {do: "choices"}
+end
+# done when you have picked right N times
+def heard(n)
+  return {heard: n}
+end
+# a listening step: the choices shown once, then questions until NEED are right
+def earstep(goal, ask, choices, need, recap)
+  return {goal: goal, show: [hearchoices()], ask: ask, check: heard(need), recap: recap, choices: choices}
+end
+
+# ---- mixing: a band's song playing, one control at a time (the "mix" surface). Tracks: 0 DRUMS, 1 BASS, 2 KEYS, 3 LEAD
+
+# set a track's fader (0 to 100), its pan (-100 left to 100 right), or its send to the reverb (0 to 100)
+def fader(t, value)
+  return {do: "level", t: t, value: value}
+end
+def panto(t, value)
+  return {do: "pan", t: t, value: value}
+end
+def spacing(t, value)
+  return {do: "space", t: t, value: value}
+end
+# SHOW: the step's own control moved slowly to VALUE, the song playing
+def slowly(value)
+  return {do: "glide", value: value}
+end
+# done when track T's fader is between LO and HI
+def between(t, lo, hi)
+  return {level: [t, lo, hi]}
+end
+# done when track T sits under track REF: its fader LO to HI below REF's
+def under(t, ref, lo, hi)
+  return {under: [t, ref, lo, hi]}
+end
+# done when track T is panned at least AMOUNT, either way
+def panned(t, amount)
+  return {panned: [t, amount]}
+end
+# done when track T's reverb send is between LO and HI
+def spaced(t, lo, hi)
+  return {spaced: [t, lo, hi]}
+end
+# a mixing step: one CONTROL ("level", "pan" or "send") of track T, shown moved to TO, then yours
+def mixstep(goal, t, control, to, ask, check, recap)
+  return {goal: goal, show: [slowly(to), listen(2500)], ask: ask, check: check, recap: recap, track: t, control: control}
+end
+
+# ---- the DJ decks: two records, A playing and B coming in (the "dj" surface)
+# how a step finds the decks. Deck 0 is A, deck 1 is B
+def spin(k)
+  return {do: "deck", deck: k, playing: true}
+end
+# stopped, at the record's first beat
+def cued(k)
+  return {do: "deck", deck: k, playing: false, at: 0}
+end
+# the record's speed, in per cent (the pitch fader: -8 to 8)
+def pitched(k, pct)
+  return {do: "deck", deck: k, pitch: pct}
+end
+# the record's tempo set to the other deck's
+def tempomatched(k)
+  return {do: "deck", deck: k, match: true}
+end
+# the record put BEATS from the other deck's beat (0 on it; -0.25 a quarter of a beat behind)
+def offbeat(k, beats)
+  return {do: "deck", deck: k, with: beats}
+end
+# the record's LOW, in dB (0 full; -26 gone)
+def lowcut(k, db)
+  return {do: "deck", deck: k, eq: {low: db}}
+end
+# the crossfader: 0 all A, 100 all B
+def crossfader(x)
+  return {do: "xf", value: x}
+end
+# SHOW: the room does it once. WHAT: "play", "drop", "nudge", "tempo", "match", "bass", "cross", "mix"
+def djshow(what)
+  return {do: "djshow", what: what}
+end
+# done when deck K is playing
+def spinning(k)
+  return ["playing", k]
+end
+# done when B came in on the one: its bar within TOL beats of A's
+def ontheone(tol)
+  return ["one", tol]
+end
+# done when the two beats are within TOL of a beat of each other
+def locked(tol)
+  return ["beat", tol]
+end
+# done when the two tempos are within TOL BPM
+def sametempo(tol)
+  return ["tempo", tol]
+end
+# done when deck K's LOW is between LO and HI dB
+def lowat(k, lo, hi)
+  return ["low", k, lo, hi]
+end
+# done when the crossfader has gone from A to B, taking BEATS or more
+def crossed(beats)
+  return ["xf", beats]
+end
+# a DJ step: the CONTROLS it shows ("play0" "play1" "nudge1" "pitch1" "low0" "low1" "xf"), how the decks stand
+# (SET), what the room shows, and what done is (every one of CHECKS)
+def djstep(goal, controls, set, show, ask, checks, recap)
+  return {goal: goal, show: [djshow(show)], ask: ask, check: {dj: checks}, recap: recap, controls: controls, set: set}
+end
+
+# ---- chords: four places, a chord each, from numerals (the "chords" surface)
+
+# SHOW: these four chords put in and played
+def progression(chords)
+  return {do: "progression", chords: chords}
+end
+# a chord step: find WANT, four numerals ("" any chord); ENDS, if not empty, the numerals the fourth may be
+def chordstep(goal, ask, want, ends, recap)
+  let shown = []
+  for w in want
+    if w == ""
+      push(shown, "I")
+    else
+      push(shown, w)
+    end
+  end
+  return {goal: goal, show: [progression(shown)], ask: ask, check: {chords: want, ends: ends}, recap: recap}
+end
+
+# ---- cubes: one cube drawn big, in the view a step is about (the "cube" surface)
+
+# SHOW: the room moves the cube once while you watch: "glide" (the point corner to corner), "wander" (a path drawn),
+# "wrap" (X a circle), "step" (the nearest wave alone), "walk" (chords a move apart), "sweep" (hits added), "ticks"
+# (the chip sets the point)
+def cubeshow(what)
+  return {do: "cube", what: what}
+end
+# done when the point has moved N (X, Y and Z added up, 0..127 each)
+def point_moved(n)
+  return {cube: "moved", n: n}
+end
+# done when the sound's point walks a path of N places or more
+def path_drawn(n)
+  return {cube: "path", n: n}
+end
+# done when an axis is a circle
+def axis_wrapped()
+  return {cube: "wrap"}
+end
+# done when the cube is read a frame at a time
+def read_stepped()
+  return {cube: "rule"}
+end
+# done when the song's last N chords are each one move from the one before
+def chords_walked(n)
+  return {cube: "walk", n: n}
+end
+# done when the drum row's hits have gone up or down by N
+def density_swept(n)
+  return {cube: "sweep", n: n}
+end
+# done when the chip sets the point on N ticks or more, not all the same
+def chip_ticked(n)
+  return {cube: "chip", n: n}
+end
+# a cube step: its CUBE ("wave", "harmony", "rhythm", "chip") drawn in VIEW ("slices", "wire", "frames", "ribbon",
+# "torus"), what you are asked, what the room shows (SHOW, as cubeshow), when it is done (CHECK) and the idea to keep
+def cubestep(goal, cube, view, ask, show, check, recap)
+  return {goal: goal, show: [cubeshow(show)], ask: ask, check: check, recap: recap, cube: cube, view: view}
+end
+
+# ---- form: the band's sections as blocks, your song an order of them (the "form" surface)
+
+# SHOW: an order shown for a moment, then yours back
+def arrange(order)
+  return {do: "arrange", order: order, ms: 3500}
+end
+# what the order must be: rules, all of them
+def starts(name)
+  return {first: name}
+end
+def opens(names)
+  return {prefix: names}
+end
+def twice(name)
+  return {twice: name}
+end
+def before(first, then)
+  return {before: [first, then]}
+end
+def ends(name)
+  return {last: name}
+end
+def blocks(n)
+  return {min: n}
+end
+# a form step: the song so far must keep RULES (a list); EXAMPLE an order that does, shown
+def formstep(goal, ask, example, rules, recap)
+  return {goal: goal, show: [arrange(example)], ask: ask, check: {form: rules}, recap: recap}
+end
+
+# ---- a step, and the controls a room shows big
+
+# GOAL: a short line, what you are after. SHOW: a list of actions. ASK: what to do, in your hands. CHECK: when it is
+# done. RECAP: the idea to keep. HINT (in a step's map, optional): said after a few tries that miss.
+def step(goal, show, ask, check, recap)
+  return {goal: goal, show: show, ask: ask, check: check, recap: recap}
+end
+
+# a step that has you write PART of SECTION on NOTES: shown once (the band's own), then yours, checked as you go
+def writestep(section, part, goal, ask, recap)
+  return {goal: goal, show: [write(section, part), listen(4000)], ask: ask, check: fits(section, part), recap: recap,
+    section: section, part: part}
+end
+
+# a counterpoint phase, run as a step: the course's own card, example and check, with the room's recap
+def phasestep(phase, goal, recap)
+  return {phase: phase, goal: goal, recap: recap}
+end
+
+# a knob drawn big beside the surface: bigknob("LADDER", "CUTOFF", "Brightness")
+def bigknob(module, knob, label)
+  return {module: module, knob: knob, label: label}
+end

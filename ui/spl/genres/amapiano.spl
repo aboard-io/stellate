@@ -1,9 +1,10 @@
-# AMAPIANO, a family of its own: 112 BPM, swung 20, 4/4, in F DOR.
+# AMAPIANO, SA CLUB · 112 BPM, swung 20, 4/4, in F DOR.
 # Run from an empty machine: node tools/genres.js amapiano
 use "genres"
 use "grooves"
 
 genre("AMAPIANO", "")
+tradition("SA CLUB")
 tempo(112, 20)
 meter("4/4")
 key("F", "DOR", "DOR")

@@ -1,0 +1,9 @@
+{
+  "name": "DIAMOND",
+  "icon": "vidDiamond",
+  "about": "Set a slow dissolve between two views of the turning diamond.",
+  "preset": 2,
+  "gen": "CUBE",
+  "speed": 50,
+  "knobs": [2, 100, 170, 120, 2]
+}

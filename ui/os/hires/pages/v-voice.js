@@ -80,65 +80,39 @@ V.tractView = (id, x, y, w, h, o = {}) => {
   K.region(x, y, w, h, { id, cursor: 'arrow', tip: 'The throat as it sings: the tongue and the lips, the nose open or shut' });
 };
 
-// THE CUBE (spec 47.3): the SUNG VOWEL CUBE as a wire cube, the front face REGISTER across by VOWEL up, EFFORT going
-// back; the floor ruled a line a register and a line an effort, the vowels named up the front edge; and the singer in
-// it: a point (lit while it voices) on the plane of its vowel, a dotted line down to the floor and a cross there, the
-// last places it was behind it. Fitted to its box and centred; what is sung under it, or beside it in a wide box
+// THE CUBE (spec 47.3): the SUNG VOWEL CUBE drawn by the kit's cube (K.cube): REGISTER across, VOWEL up, EFFORT going
+// back, in whichever view (WIRE, SLICES, FRAMES: each place named by its vowel and note); the singer the live point in
+// it, gliding, the last places it was a dim path behind it. Beside it the five vowels, the one sung lit, the
+// registers' ends under them; what is sung under the cube, or beside it in a wide box
 const CUBE = { x: 3.5, y: 2, z: 2, trail: /** @type {number[][]} */ ([]) };
 /** @param {string} id @param {number} x @param {number} y @param {number} w @param {number} h */
 V.cubeView = (id, x, y, w, h) => {
-  G.well(x, y, w, h, 'well');
-  const SC = V.SUNG_CUBE, at = V.cubeNow(), sm = G.FONTS.small.size + 2, tws = (/** @type {string} */ s) => G.tw(s, 'small');
+  const SC = V.SUNG_CUBE, at = V.cubeNow(), sm = G.FONTS.small.size + 3, tws = (/** @type {string} */ s) => G.tw(s, 'small');
   // the point glides to where the singer is (a vowel is a few frames away; a note's register a jump made a slide)
   for (const k of /** @type {('x' | 'y' | 'z')[]} */ (['x', 'y', 'z'])) { CUBE[k] += (at[k] - CUBE[k]) * 0.35; if (Math.abs(at[k] - CUBE[k]) < 0.01) CUBE[k] = at[k]; }
-  const lo = M.noteName(SC.notes[0]), hi = M.noteName(SC.notes[7]);
-  const ml = Math.max(...SC.vowels.map(tws)) + 7, twE = tws(SC.axes[2]), DZ = 0.45;
-  // (a wide box: what is sung beside the cube, not under it. The cube is as tall as the box lets it be; the words have what is left)
-  const eh = (h - 8 - 2 * sm - 2) / (1 + DZ), spare = w - 8 - ml - Math.max(eh * (1 + DZ), eh * (1 + DZ / 2) + 6 + twE), side = spare >= 68, sw = side ? Math.min(132, spare - 8) : 0;
-  const wa = w - 8 - ml - (side ? sw + 8 : 0), ha = h - 8 - sm - (side ? sm : 2 * sm) - 2;
-  const e = Math.floor(Math.max(8, Math.min((wa - 6 - twE) / (1 + DZ / 2), wa / (1 + DZ), ha / (1 + DZ)))), dz = Math.round(e * DZ);
-  const gw = ml + Math.max(e + dz, e + dz / 2 + 6 + twE), gx = Math.round(x + (w - gw - (side ? sw + 8 : 0)) / 2), fx = gx + ml;
-  const fy = Math.round(y + 4 + sm + (ha - e - dz) / 2) + dz;
-  /** @param {number} i @param {number} j @param {number} k @returns {[number, number]} */
-  const P = (i, j, k) => [fx + i / 7 * e + k / 4 * dz, fy + e - j / 4 * e - k / 4 * dz];
-  const ln = (/** @type {number[]} */ a, /** @type {number[]} */ b2, /** @type {string} */ c) => G.line(a[0], a[1], b2[0], b2[1], c, 1);
-  // the floor, ruled; the back; the edges going back; the front
-  for (let i = 1; i < 7; ++i) ln(P(i, 0, 0), P(i, 0, 4), 'wellLine');
-  for (let k = 1; k < 4; ++k) ln(P(0, 0, k), P(7, 0, k), 'wellLine');
-  G.poly([P(0, 0, 4), P(7, 0, 4), P(7, 4, 4), P(0, 4, 4)], 'wellBar', 1, true);
-  ln(P(0, 0, 0), P(0, 0, 4), 'wellBar'); ln(P(0, 4, 0), P(0, 4, 4), 'wellDim'); ln(P(7, 4, 0), P(7, 4, 4), 'wellDim'); ln(P(7, 0, 0), P(7, 0, 4), 'wellDim');
-  // the vowel's plane, where the singer's vowel is now
-  const live = at.live, vy = CUBE.y;
-  G.alpha(live ? 0.9 : 0.5); G.poly([P(0, vy, 0), P(7, vy, 0), P(7, vy, 4), P(0, vy, 4)], 'amberDk', 1, true); G.alpha(1);
-  G.poly([P(0, 0, 0), P(7, 0, 0), P(7, 4, 0), P(0, 4, 0)], 'wellText', 1, true);
-  // the axes' marks: a register a tick under the front, an effort a tick along the right, a vowel named at the left
-  for (let i = 0; i < 8; ++i) { const q = P(i, 0, 0); G.fill(Math.round(q[0]), q[1] + 1, 1, 2, 'wellText'); }
-  for (let k = 0; k < 5; ++k) { const q = P(7, 0, k); G.fill(Math.round(q[0]) + 1, Math.round(q[1]), 2, 1, 'wellDim'); }
-  const near = Math.round(vy);
-  SC.vowels.forEach((/** @type {string} */ v, /** @type {number} */ j) => { const q = P(0, j, 0); G.fill(q[0] - 3, Math.round(q[1]), 3, 1, 'wellText');
-    K.label(id + '.v' + j, gx, Math.round(q[1]), ml - 5, v, j === near ? 'amber' : 'wellText', 'small', 'right'); });
-  // the axes named: VOWEL over the front's left edge, REGISTER under the front between its two ends, EFFORT beside the edge going back
-  K.label(id + '.ay', gx, Math.round(fy - dz - 1 - sm / 2), tws(SC.axes[1]) + 1, SC.axes[1], 'wellDim', 'small');
-  const by = fy + e + 3 + sm / 2;
-  if (e >= tws(lo) + tws(hi) + 6) { K.label(id + '.x0', fx, by, tws(lo) + 1, lo, 'wellText', 'small'); K.label(id + '.x1', fx + e - tws(hi), by, tws(hi) + 1, hi, 'wellText', 'small'); }
-  if (e - tws(lo) - tws(hi) - 8 >= tws(SC.axes[0])) K.label(id + '.ax', fx + tws(lo) + 4, by, e - tws(lo) - tws(hi) - 8, SC.axes[0], 'wellDim', 'small', 'center');
-  K.label(id + '.az', fx + e + dz / 2 + 6, fy + e - dz / 4 + 1, twE + 1, SC.axes[2], 'wellDim', 'small');
-  // the singer: its trail, the line down to the floor and the cross there, the point
-  const p = P(CUBE.x, CUBE.y, CUBE.z), f = P(CUBE.x, 0, CUBE.z), T = CUBE.trail, last = T[T.length - 1];
+  const T = CUBE.trail, last = T[T.length - 1];
   if (!last || Math.abs(last[0] - CUBE.x) + Math.abs(last[1] - CUBE.y) + Math.abs(last[2] - CUBE.z) > 0.02) { T.push([CUBE.x, CUBE.y, CUBE.z]); if (T.length > 20) T.shift(); }
-  ln(P(CUBE.x, 0, 0), P(CUBE.x, 0, 4), 'wellBar'); ln(P(0, 0, CUBE.z), P(7, 0, CUBE.z), 'wellBar');
-  G.dots([p, f], live ? 'amber' : 'wellDim', 1, 2, 1);
-  T.forEach((q, i) => { const s = P(q[0], q[1], q[2]); G.alpha((i + 1) / (T.length + 1) * 0.7); G.fill(Math.round(s[0]), Math.round(s[1]), 1, 1, 'amber'); }); G.alpha(1);
-  G.ring(p[0], p[1], 5, live ? 'amber' : 'g8', 1); G.disc(p[0], p[1], 2, live ? 'white' : 'g8');
-  V.cubeView.at = { p, x: CUBE.x, y: CUBE.y, z: CUBE.z };
+  V.cubeView.at = { x: CUBE.x, y: CUBE.y, z: CUBE.z };
+  const lo = M.noteName(SC.notes[0]), hi = M.noteName(SC.notes[7]), near = Math.round(CUBE.y), eff = SC.efforts[clamp(Math.round(CUBE.z), 0, 4)], note = at.note != null ? M.noteName(at.note) : '';
+  // the vowels, up a column at the left (as the cube has them: IY at the floor), the registers' ends under them
+  const ml = Math.max(...SC.vowels.map(tws), tws(lo + ' ' + hi), tws(SC.axes[1])) + 10, side = w - ml >= 360, sw = side ? 120 : 0, ch = h - (side ? 0 : sm + 4);
+  G.well(x, y, ml, h, 'well');
+  K.label(id + '.ay', x + 4, y + 8, ml - 8, SC.axes[1], 'wellDim', 'small');
+  SC.vowels.forEach((/** @type {string} */ v, /** @type {number} */ j) => K.label(id + '.v' + j, x + 4, Math.round(y + 8 + sm * (5 - j) + 4), ml - 8, v, j === near ? 'amber' : 'wellText', 'small'));
+  K.label(id + '.x0', x + 4, Math.round(y + 8 + sm * 6 + 8), tws(lo) + 1, lo, 'wellDim', 'small'); K.label(id + '.x1', x + ml - 4 - tws(hi) - 1, Math.round(y + 8 + sm * 6 + 8), tws(hi) + 1, hi, 'wellDim', 'small');
+  K.region(x, y, ml, h, { id, cursor: 'arrow', tip: 'The sung vowels as a cube, and where the singer is in it now' });
+  const q = (/** @type {number} */ v, /** @type {number} */ n) => Math.round(v / n * 127);
+  K.cube(id + '.k', x + ml + 4, y, w - ml - 4 - (side ? sw + 6 : 0), ch, { dims: [8, 5, 5], axes: SC.axes, col: 'amber', view: 'wire', bare: id.startsWith('lo.'), views: ['wire', 'slices', 'frames'],
+    title: SC.vowels[clamp(near, 0, 4)] + (note ? ' ' + note : '') + ' ' + eff,
+    read: (px, py, pz) => ({ label: SC.vowels[clamp(Math.round(py / 127 * 4), 0, 4)] + ' ' + M.noteName(SC.notes[clamp(Math.round(px / 127 * 7), 0, 7)]) }),
+    live: [q(CUBE.x, 7), q(CUBE.y, 4), q(CUBE.z, 4)],
+    paths: T.length > 1 ? [{ places: T.map(p => ({ x: q(p[0], 7), y: q(p[1], 4), z: q(p[2], 4) })), col: at.live ? 'amberDk' : 'wellDim' }] : [] });
   // what is sung: the phoneme and the word, the note and how hard
-  const eff = SC.efforts[Math.max(0, Math.min(4, Math.round(CUBE.z)))], note = at.note != null ? M.noteName(at.note) : '';
-  if (side) readout(id, gx + gw + 8, y + 4, sw, h - 8, [note, eff].filter(Boolean));
+  if (side) readout(id, x + w - sw, y + 4, sw, h - 8, [note, eff].filter(Boolean));
   else { const sp = M.speechNow || {}, k = sp.k ? String(sp.k) : '';
-    K.elide(id + '.now', x + 4, y + h - 4 - sm / 2, w - 8, k ? [k, note, eff].filter(Boolean).join('  ') : 'AT REST', k ? 'amber' : 'wellText', 'small', 'center'); }
-  K.region(x, y, w, h, { id, cursor: 'arrow', tip: 'The sung vowels as a cube, and where the singer is in it now' });
+    K.elide(id + '.now', x + ml + 4, y + h - sm / 2 - 1, w - ml - 8, k ? [k, note, eff].filter(Boolean).join('  ') : 'AT REST', k ? 'amber' : 'wellText', 'small', 'center'); }
 };
-/** @type {{ p: number[], x: number, y: number, z: number } | null} */
+/** @type {{ x: number, y: number, z: number } | null} */
 V.cubeView.at = null;
 
 // the square drawn in (x, y, s): its grid, the vowels, the point, the path; clicks set the point (or, aiming, add to the path)
@@ -183,24 +157,23 @@ V.vowelSquare = (id, x, y, s, o = {}) => {
     move: (mx, my) => { if (!SQ.aim) C.exec('voice.square', at(mx, my), { merge: 'drag:' + /** @type {KitDrag} */ (K.drag).t0 }); } });
 };
 
- // (the track it was expanded on)
+// the vibrato under its point: a held note's pitch, swinging as fast and as wide as it is set
+/** @param {Operator} op @returns {(p: number) => number} */
+const vibArt = op => { const b = C.bind('voice.vibRate'), d = C.bind('voice.vib'), r = (b.get() - b.min) / ((b.max - b.min) || 1), a = (d.get() - d.min) / ((d.max - d.min) || 1); void op; return p => 0.5 + 0.45 * a * Math.sin(p * 2 * Math.PI * (2 + 8 * r)); };
 /** @param {Operator} op @param {number} k @param {number} x @param {number} y @param {number} w @param {number} h */
 V.voicePanel = (op, k, x, y, w, h) => {
   // (the words are NOTES's: what this track sings, and SAY IT)
   const words = V.W ? V.W.summary(V.tr()) : '';
   // (the word sung now lit in the line, where the line fits whole)
-  const line = words ? '“' + words + '”' : 'NO WORDS YET. TYPE THEM IN NOTES', wat = words && G.tw(line, 'ui') <= w - 304 ? V.wordAt(line, U.track) : -1;
+  const line = words ? '“' + words + '”' : 'NO WORDS YET. TYPE THEM IN NOTES', wat = words && G.tw(line, 'ui') <= w - 104 ? V.wordAt(line, U.track) : -1;
   if (wat >= 0) { const wl = String(M.speechNow.word).length, a = line.slice(0, wat), b = line.slice(wat, wat + wl), c = line.slice(wat + wl), ax = x + 4 + G.tw(a, 'ui'), bw = G.tw(b, 'ui');
     G.fill(ax - 2, y + 3, bw + 4, 14, 'amber');
     if (a.trim()) K.elide('vc.words', x + 4, y + 10, G.tw(a, 'ui') + 1, a, 'ink', 'ui');
     K.elide('vc.words.now', ax, y + 10, bw + 1, b, 'ink', 'ui');
     if (c.trim()) K.elide('vc.words.after', ax + bw, y + 10, G.tw(c, 'ui') + 1, c, 'ink', 'ui'); }
-  else K.elide('vc.words', x + 4, y + 10, w - 304, line, words ? 'ink' : 'g5', 'ui');
+  else K.elide('vc.words', x + 4, y + 10, w - 104, line, words ? 'ink' : 'g5', 'ui');
   K.button('vc.say', x + w - 90, y + 1, 90, 18, { cmd: 'voice.say' });
   const sy = y + 26, sh = h - 26;
-  // the singers' tuning, beside the words they sing (the panels below are full)
-  K.field('vc.coarse', x + w - 298, y + 1, 98, 18, Object.assign(C.bind('voice.coarse'), { label: 'COARSE', lw: 52 }));
-  K.field('vc.fine', x + w - 194, y + 1, 98, 18, Object.assign(C.bind('voice.fine'), { label: 'FINE', lw: 52 }));
   const w1 = Math.floor(w * 0.27), w3 = Math.min(Math.floor(w * 0.24), sh + 10), w2 = w - w1 - w3 - 16;
   const x1 = x, x2 = x1 + w1 + 8, x3 = x2 + w2 + 8;
   /** @param {string} id @param {string} cmd @param {number} cx @param {number} cy @param {number} cw @param {number} [lw] */
@@ -209,56 +182,67 @@ V.voicePanel = (op, k, x, y, w, h) => {
   const SHORT = { 'voice.type': v => ['BASS', 'TEN', 'ALTO', 'SOP', 'ROBOT', 'WHSP', 'CHILD', 'OLD M', 'OLD W', 'GLCTS', 'CHIP', 'DIVA', 'MONK'][v] || (D.VOICE_TYPES[v] || '').split(' ')[0].slice(0, 7), 'voice.glottis': v => GLOTTIS[v] || '', 'voice.engine': v => ['KLT', 'TUBE', 'FOF', 'CUBE'][v] || '', 'voice.harmony': v => (D.HARMONY[v] || '').slice(0, 4) };
   /** @param {string} id @param {string} cmd @param {number} cx @param {number} cy @param {number} cw @param {number} [lw] */
   const P = (id, cmd, cx, cy, cw, lw) => K.pick(id, cx, cy, cw, 18, Object.assign(C.bind(cmd), { label: /** @type {string | undefined} */ (C.bind(cmd).label), lw: lw || 70, short: SHORT[cmd] }));
-  // ---- THE CHOIR: the singers (each its engine), how they sing together
-  const cr = K.panel(x1, sy, w1, sh, 'THE CHOIR', { col: 'g3', icon: 'oVOICE' });
+  // (docs/HIG.md 9) What a choir or a singer is like is a shape: a point a value, dragged. The rest, set once a
+  // sound, is under each panel's MORE (the folds 'voice.choir' and 'voice.singer').
+  const tcol = G.TRACK[U.track % 8];
+  // a radar's axis: the command's bound value, its handle keeping the field's id. Its least sits a little out from the
+  // middle (the scale starts below it), so points at rest stand apart on their spokes and each can be taken
+  /** @param {string} id @param {string} cmd @param {string} label */
+  const ax = (id, cmd, label) => { const b = /** @type {any} */ (C.bind(cmd)); return Object.assign(b, { id, label, min: b.min - 0.15 * (b.max - b.min) }); };
+  /** rows of fields, as many as fit above `bot` @param {[string, string][][]} rows @param {number} fx @param {number} fy @param {number} fw @param {number} bot @param {number} lw */
+  const fields = (rows, fx, fy, fw, bot, lw) => rows.forEach((row, j) => { if (fy + j * 22 + 18 > bot) return; const cs = K.cols(fx, fw, row.map(() => '1fr'), 6); row.forEach(([id, cmd], i) => F(id, cmd, cs[i][0], fy + j * 22, cs[i][1], lw)); });
+  // ---- THE CHOIR: the singers (each its engine), what they sing, how they sing together
+  const cmore = K.isMore('voice.choir'), cr = K.panel(x1, sy, w1, sh, 'THE CHOIR', { own: tcol, icon: 'oVOICE', right: 64 });
+  K.more('voice.choir', x1 + w1 - 58, sy + 2, 54, { tip: 'The breath, the diction and the legato' });
   const n = op.choir || 1, eng = (/** @type {number} */ s) => { const e = (op.seng || [])[s]; return e != null && e >= 0 ? e : op.engine | 0; };
   const hs = Math.floor(cr.w / 4);
   for (let s = 0; s < 4; ++s) {
     const hx = cr.x + s * hs, hy = cr.y + 2, lit = s < n;
-    G.icon('pVoice', hx, hy, lit ? G.TRACK[U.track % 8] + 'd' : 'g9', null, 24);
+    G.icon('pVoice', hx, hy, lit ? tcol + 'd' : 'g9', null, 24);
     K.region(hx, hy, 24, 24, { id: 'vc.head' + s, cursor: 'finger', cmd: 'voice.singers', tip: (s + 1) + ' singer' + (s ? 's' : ''), click: () => C.exec('voice.singers', { value: s + 1 }) });
     if (lit) K.pick('vc.seng' + s, hx + 26, hy + 3, Math.min(34, hs - 30), 18, { cmd: 'voice.singerEngine', args: { s }, opts: ENG_SHORT, get: () => eng(s), set: v => C.exec('voice.singerEngine', { s, value: v }), tip: C.tipOf('voice.singerEngine', { s }), short: v => ENG_SHORT[v] });
   }
-  const fit = Math.max(1, Math.min(7, Math.floor((cr.h - 30 + 4) / 22))); // (a drum pad's card is shorter: the last rows go)
-  const g = K.grid(cr.x, cr.y + 30, cr.w, 22 * 7, 2, 7, 6), at = (/** @type {number} */ i, /** @type {number} */ j) => g(i, j);
-  const F0 = F, P0 = P, rowOf = (/** @type {number} */ cy) => Math.round((cy - (cr.y + 30)) / 22);
-  { const Fx = /** @type {(id: string, cmd: string, cx: number, cy: number, cw: number, lw?: number) => void} */ ((id, cmd, cx, cy, cw, lw) => { if (rowOf(cy) < fit) F0(id, cmd, cx, cy, cw, lw); }); const Px = /** @type {(id: string, cmd: string, cx: number, cy: number, cw: number, lw?: number) => void} */ ((id, cmd, cx, cy, cw, lw) => { if (rowOf(cy) < fit) P0(id, cmd, cx, cy, cw, lw); });
-  const F = Fx, P = Px;
-  F('vc.choir', 'voice.singers', at(0, 0).x, at(0, 0).y, at(0, 0).w, 58); P('vc.harm', 'voice.harmony', at(1, 0).x, at(1, 0).y, at(1, 0).w, 36);
-  P('vc.eng', 'voice.engine', at(0, 1).x, at(0, 1).y, at(0, 1).w, 48); F('vc.just', 'voice.just', at(1, 1).x, at(1, 1).y, at(1, 1).w, 58);
-  F('vc.scatter', 'voice.scatter', at(0, 2).x, at(0, 2).y, at(0, 2).w, 58); F('vc.spread', 'voice.spread', at(1, 2).x, at(1, 2).y, at(1, 2).w, 58);
-  F('vc.blend', 'voice.blend', at(0, 3).x, at(0, 3).y, at(0, 3).w, 58); F('vc.stage', 'voice.stage', at(1, 3).x, at(1, 3).y, at(1, 3).w, 58);
-  F('vc.inhale', 'voice.inhale', at(0, 4).x, at(0, 4).y, at(0, 4).w, 58); F('vc.shape', 'voice.shape', at(1, 4).x, at(1, 4).y, at(1, 4).w, 58);
-  F('vc.diction', 'voice.diction', at(0, 5).x, at(0, 5).y, at(0, 5).w, 58); F('vc.legato', 'voice.legato', at(1, 5).x, at(1, 5).y, at(1, 5).w, 58);
-  F('vc.cons', 'voice.cons', at(0, 6).x, at(0, 6).y, at(0, 6).w, 58); F('vc.breath', 'voice.breath', at(1, 6).x, at(1, 6).y, at(1, 6).w, 58); }
-  // ---- THE SINGER: the throat, the glottis, the pitch (three columns)
+  { const cb = cr.y + cr.h, c2 = K.cols(cr.x, cr.w, ['1fr', '1fr'], 6); let cy = cr.y + 30;
+    P('vc.harm', 'voice.harmony', c2[0][0], cy, c2[0][1], 36); P('vc.eng', 'voice.engine', c2[1][0], cy, c2[1][1], 48); cy += 22;
+    const rows = /** @type {[string, string][][]} */ ([[['vc.inhale', 'voice.inhale'], ['vc.shape', 'voice.shape']], [['vc.diction', 'voice.diction'], ['vc.legato', 'voice.legato']], [['vc.cons', 'voice.cons'], ['vc.breath', 'voice.breath']]]);
+    const rh = Math.min(150, cb - cy - (cmore ? rows.length * 22 : 0));
+    if (rh >= 70) { K.radar('vc.together', cr.x, cy, cr.w, rh, [ax('vc.just', 'voice.just', 'PURE'), ax('vc.scatter', 'voice.scatter', 'SCATTER'), ax('vc.spread', 'voice.spread', 'SPREAD'), ax('vc.blend', 'voice.blend', 'BLEND'), ax('vc.stage', 'voice.stage', 'STAGE')]); cy += rh + 2; }
+    else rows.unshift([['vc.just', 'voice.just'], ['vc.blend', 'voice.blend']], [['vc.scatter', 'voice.scatter'], ['vc.spread', 'voice.spread']], [['vc.stage', 'voice.stage']]); // (a short card, a drum pad's: no room for the shape, its numbers)
+    if (cmore || rh < 70) fields(rows, cr.x, cy, cr.w, cb, 58); }
+  // ---- THE SINGER: who sings, its tuning, its character as a shape, its vibrato as a point
   const own = !!U.voiceValues; // THE VOICE: the voice's own values in THE SINGER's place
   const wv = own ? x3 + w3 - x2 : w2; // (THE VOICE takes the square's room too: its values in four columns)
-  const srr = K.panel(x2, sy, wv, sh, own ? 'THE VOICE' : 'THE SINGER', { col: 'g3', icon: 'pVoice' });
-  K.button('vc.values', x2 + wv - 64, sy + 2, 60, 16, { cmd: 'voice.values', label: own ? 'SINGER' : 'VOICE', font: 'small', icon: null });
-  if (own) K.menuButton('vc.presets', x2 + wv - 134, sy + 2, 66, 16, { cmd: 'menu.voicePreset', label: 'VOICES', font: 'small', icon: 'star', menuW: 220, items: () => window.S88App.voiceItems() });
-  const rows = Math.max(1, Math.floor((srr.h - 2) / 22));
-  const sg = K.grid(srr.x, srr.y + 2, srr.w, 22 * rows, 3, rows, 6);
+  const smore = !own && K.isMore('voice.singer');
+  const srr = K.panel(x2, sy, wv, sh, own ? 'THE VOICE' : 'THE SINGER', { own: tcol, icon: 'pVoice', right: own ? 200 : 180 });
+  const seeVoice = (/** @type {boolean} */ want) => () => { if (!!U.voiceValues !== want) C.exec('voice.values'); };
+  K.tabs('vc.values', x2 + wv - 114, sy + 2, 110, 14, [{ id: 'vc.values0', cmd: 'voice.values', label: 'SINGER', icon: null, on: !own, click: seeVoice(false), tip: 'The singer: who it is and how it sings' }, { id: 'vc.values1', cmd: 'voice.values', label: 'VOICE', icon: null, on: own, click: seeVoice(true), tip: 'Every value of the voice it sings with' }], { font: 'small' });
+  if (own) K.menuButton('vc.presets', x2 + wv - 184, sy + 2, 66, 14, { cmd: 'menu.voicePreset', label: 'VOICES', font: 'small', icon: 'star', menuW: 220, items: () => window.S88App.voiceItems() });
+  else K.more('voice.singer', x2 + wv - 172, sy + 2, 54, { tip: 'The vowel, the vibrato\'s onset, the scoop, the whistle, the fry and the glottis' });
   if (own) { // every value of the voice it sings with (its own once one is changed; choosing a VOICE writes them), the square's room too
-    const vg = K.grid(srr.x, srr.y + 2, srr.w, 22 * rows, 4, rows, 6);
+    const rows = Math.max(1, Math.floor((srr.h - 2) / 22)), vg = K.grid(srr.x, srr.y + 2, srr.w, 22 * rows, 4, rows, 6);
     window.S88App.VOICE_FIELDS.forEach((key, i) => { const cl = vg(i % 4, Math.floor(i / 4)); if (Math.floor(i / 4) < rows) F('vc.v.' + key, 'voice.own.' + key, cl.x, cl.y, cl.w, 68); });
     return; }
-  const cells = [['P', 'vc.type', 'voice.type'], ['P', 'vc.glot', 'voice.glottis'], ['F', 'vc.len', 'voice.len'], ['F', 'vc.rd', 'voice.rd'], ['F', 'vc.effort', 'voice.effort'], ['F', 'vc.ring', 'voice.ring'],
-    ['F', 'vc.open', 'voice.open'], ['F', 'vc.tongue', 'voice.tongue'], ['F', 'vc.nasal', 'voice.nasal'], ['F', 'vc.growl', 'voice.growl'], ['F', 'vc.fry', 'voice.fry'], ['F', 'vc.vowel', 'voice.vowel'],
-    ['F', 'vc.vibRate', 'voice.vibRate'], ['F', 'vc.vibDelay', 'voice.vibDelay'], ['F', 'vc.vibReg', 'voice.vibReg'], ['F', 'vc.scoop', 'voice.scoop'], ['F', 'vc.overshoot', 'voice.overshoot'], ['F', 'vc.whistle', 'voice.whistle'],
-    ['F', 'vc.wharm', 'voice.wharm'], ['F', 'vc.vib', 'voice.vib'], ['F', 'vc.srate', 'voice.rate']]; // (the last two the patch's: its vibrato's depth, the words' speed)
-  if (own) cells.length = 0;
-  if (!own && (op.glottis | 0) === 1) cells.push(['W', 'vc.wave', 'voice.wave'], ['F', 'vc.wavePos', 'voice.wavePos']);
-  cells.forEach(([kind, id, cmd], i) => { const cl = sg(i % 3, Math.floor(i / 3)); if (Math.floor(i / 3) >= rows) return;
-    if (kind === 'F') F(id, cmd, cl.x, cl.y, cl.w, 68);
-    else if (kind === 'W') { const sets = D.tableSets(M.song); K.pick(id, cl.x, cl.y, cl.w, 18, { cmd, opts: sets.map(s => ({ label: s.name, icon: s.rom ? 'oTABLE' : 'pencil' })), short: v => ((sets[v] || {}).name || '').replace(/ CUBE$/, '').slice(0, 8), // (a card set's long name, shown short in the narrow cell; whole in the list)
-      get: () => Math.max(0, sets.findIndex(s => s.name === op.table)), set: v => C.exec(cmd, { value: v }), tip: C.tipOf(cmd) }); }
-    else P(id, cmd, cl.x, cl.y, cl.w, 54); });
+  { const sb = srr.y + srr.h, c3 = K.cols(srr.x, srr.w, ['1fr', '1fr', '1fr'], 6); let cy = srr.y + 2;
+    P('vc.type', 'voice.type', c3[0][0], cy, c3[0][1], 54); P('vc.glot', 'voice.glottis', c3[1][0], cy, c3[1][1], 54); F('vc.len', 'voice.len', c3[2][0], cy, c3[2][1], 68); cy += 22;
+    F('vc.coarse', 'voice.coarse', c3[0][0], cy, c3[0][1], 68); F('vc.fine', 'voice.fine', c3[1][0], cy, c3[1][1], 68);
+    if ((op.glottis | 0) !== 1) F('vc.srate', 'voice.rate', c3[2][0], cy, c3[2][1], 68); // (the words' speed; a TABLE glottis has its wave's place here, and the speed is under MORE)
+    cy += 22;
+    if ((op.glottis | 0) === 1) { const sets = D.tableSets(M.song), cl = { x: c3[0][0], y: cy, w: c3[0][1] + 6 + c3[1][1] }; // (a glottis that reads a table: which, and where in it)
+      K.pick('vc.wave', cl.x, cl.y, cl.w, 18, { cmd: 'voice.wave', label: 'WAVE', lw: 54, opts: sets.map(s => ({ label: s.name, icon: s.rom ? 'oTABLE' : 'pencil' })), get: () => Math.max(0, sets.findIndex(s => s.name === op.table)), set: v => C.exec('voice.wave', { value: v }), tip: C.tipOf('voice.wave') });
+      F('vc.wavePos', 'voice.wavePos', c3[2][0], cy, c3[2][1], 68); cy += 22; }
+    const rows = /** @type {[string, string][][]} */ ([[['vc.vowel', 'voice.vowel'], ['vc.vibDelay', 'voice.vibDelay'], ['vc.vibReg', 'voice.vibReg']], [['vc.scoop', 'voice.scoop'], ['vc.overshoot', 'voice.overshoot'], ['vc.whistle', 'voice.whistle']], [['vc.wharm', 'voice.wharm'], ['vc.fry', 'voice.fry'], ['vc.rd', 'voice.rd']].concat((op.glottis | 0) === 1 ? [['vc.srate', 'voice.rate']] : [])]);
+    const rh = Math.min(190, sb - cy - (smore ? rows.length * 22 : 0));
+    if (rh >= 76) { const sc = K.cols(srr.x, srr.w, ['3fr', '2fr'], 8);
+      K.radar('vc.character', sc[0][0], cy, sc[0][1], rh, [ax('vc.effort', 'voice.effort', 'EFFORT'), ax('vc.ring', 'voice.ring', 'RING'), ax('vc.open', 'voice.open', 'OPEN'), ax('vc.tongue', 'voice.tongue', 'TONGUE'), ax('vc.nasal', 'voice.nasal', 'NASAL'), ax('vc.growl', 'voice.growl', 'GROWL')]);
+      K.xy('vc.vibrato', sc[1][0], cy, sc[1][1], rh, Object.assign(C.bind('voice.vibRate'), { label: 'RATE' }), Object.assign(C.bind('voice.vib'), { label: 'DEPTH' }), { title: 'VIBRATO', ids: ['vc.vibRate', 'vc.vib'], curve: vibArt(op) });
+      cy += rh + 2; }
+    else rows.unshift([['vc.effort', 'voice.effort'], ['vc.ring', 'voice.ring'], ['vc.open', 'voice.open']], [['vc.tongue', 'voice.tongue'], ['vc.nasal', 'voice.nasal'], ['vc.growl', 'voice.growl']], [['vc.vib', 'voice.vib'], ['vc.vibRate', 'voice.vibRate']]);
+    if (smore || rh < 76) fields(rows, srr.x, cy, srr.w, sb, 68); }
   // ---- THE VOWEL SQUARE
   // (three tabs for its title: THROAT, CUBE, SQUARE; the one lit is what the panel shows)
-  const show = U.voiceThroat | 0, vr = K.panel(x3, sy, w3, sh, '', { col: 'g3', icon: 'pVoice' });
+  const show = U.voiceThroat | 0, vr = K.panel(x3, sy, w3, sh, '', { own: tcol, icon: 'pVoice' });
   const tabW = Math.min(w3 - 26, 168), wide = (tabW - 4) / 3 >= G.tw('SQUARE', 'small') + 6;
-  K.tabs('vc.show', x3 + w3 - 4 - tabW, sy + 2, tabW, 16, [1, 2, 0].map(v => ({ id: 'vc.show' + v, cmd: 'voice.show', args: { v }, icon: null, label: wide ? ['SQUARE', 'THROAT', 'CUBE'][v] : ['SQ', 'THR', 'CUBE'][v] })), { font: 'small' });
+  K.tabs('vc.show', x3 + w3 - 4 - tabW, sy + 3, tabW, 14, [1, 2, 0].map(v => ({ id: 'vc.show' + v, cmd: 'voice.show', args: { v }, icon: null, label: wide ? ['SQUARE', 'THROAT', 'CUBE'][v] : ['SQ', 'THR', 'CUBE'][v] })), { font: 'small' });
   if (show === 1) { V.tractView('vc.tract', vr.x, vr.y + 2, vr.w, vr.h - 4); return; }
   if (show === 2) { V.cubeView('vc.cube', vr.x, vr.y + 2, vr.w, vr.h - 4); return; }
   const side = Math.max(40, Math.min(vr.w, vr.h - 46));

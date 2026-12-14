@@ -1,0 +1,38 @@
+# @title Mix
+# @icon pMix
+# @about A band's song playing, every fader down. Bring it up one thing at a time: drums, bass, lead, keys, then a side and a room.
+use "room"
+
+# one control a step, drawn big: the song plays while you move it. Tracks: 0 DRUMS, 1 BASS, 2 KEYS, 3 LEAD
+let room = {
+  title: "MIX",
+  surface: "mix",
+  sound: "HOUSE",
+  start: [fader(0, 0), fader(1, 0), fader(2, 0), fader(3, 0), panto(2, 0), spacing(3, 0)],
+  lesson: [
+    mixstep("Drums first", 0, "level", 80,
+      "Every fader is down. Bring up the drums until they are strong: about three quarters of the way.",
+      between(0, 70, 92),
+      "A mix starts with the drums. They are the floor; everything else stands on them."),
+    mixstep("The bass under them", 1, "level", 70,
+      "Bring up the bass until it sits just under the drums. Feel it with the kick, not over it.",
+      under(1, 0, 3, 22),
+      "The bass and the kick share the bottom. The bass a little lower, and the two lock together."),
+    mixstep("The lead on top", 3, "level", 78,
+      "Bring up the lead until it is about as loud as the drums. The tune is the part people sing.",
+      under(3, 0, -10, 10),
+      "The lead is what you hum on the way home. It sits on top, as loud as the beat."),
+    mixstep("The keys behind", 2, "level", 50,
+      "Bring in the keys, well under the lead. They fill the room; they do not talk over the tune.",
+      under(2, 3, 15, 45),
+      "Chords fill in behind. Too loud and they bury the lead; just under, and the song feels full."),
+    mixstep("Move the keys aside", 2, "pan", -50,
+      "The middle is crowded: kick, bass and lead. Turn the keys to one side.",
+      panned(2, 30),
+      "Low things and the lead stay in the middle. The rest moves to the sides, and everything gets its own place."),
+    mixstep("A room for the lead", 3, "send", 40,
+      "Send the lead to the reverb: a little, until it sounds like a room and not a cave.",
+      spaced(3, 20, 65),
+      "Reverb puts a sound in a space. A little makes it sing; too much pushes it far away.")
+  ]
+}

@@ -1,9 +1,10 @@
-# JIAHU, of the RAGTIME family: 76 BPM, straight, 4/4, in C ION.
+# JIAHU, ANCIENT · 76 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js jiahu
 use "genres"
 use "grooves"
 
 genre("JIAHU", "RAGTIME")
+tradition("ANCIENT")
 tempo(76, 0)
 meter("4/4")
 key("C", "ION", "PMAJ")
@@ -17,8 +18,8 @@ drums({})
 themes(themes_ragtime())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("SAMPLE:PIANO", "LEFT", 0, -14, 0)
-chair3("FM6:FLUTE", "SHAKU", "HORN", "STAB", -34, 0)
+bass("PATCH:DRONE STRING", "DRONE STRING", 0, -14, 0)
+chair3("FM6:FLUTE", "SHAKU", "HORN", "LINE", -34, 0)
 lead("FM6:FLUTE", "SHAKU", "HORN", "AABB", "NONE", -27, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)

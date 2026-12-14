@@ -1,0 +1,11 @@
+{
+  "name": "GATE",
+  "icon": "rx:GATE",
+  "about": "Listen for the downbeat through a shifting pattern of gaps.",
+  "slot": 8,
+  "colour": "t3",
+  "pad": "rx:GATE",
+  "steps": [
+    {"op": "GATE", "parts": 1}
+  ]
+}

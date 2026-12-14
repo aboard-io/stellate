@@ -1,0 +1,35 @@
+# Faces
+
+A face says what a panel shows. It is a list of commands; the machine draws each one as the control it is: a button,
+a bar, a field, a choice.
+
+```
+# @face voice
+use "faces"
+let face = {
+  title: "VOICE",
+  point: [setting("cut"), setting("res")],
+  radar: [setting("fenv"), setting("keytrack"), setting("drive")],
+  rows: [[setting("filter"), setting("level")]],
+  more: [[setting("bits"), command("track.dac")]]
+}
+```
+
+| Part | What it is |
+| --- | --- |
+| `rows` | Always on the panel. Each row holds up to six commands, side by side. |
+| `more` | Folded away until you press MORE. |
+| `point` | Two settings as one dot: the first across, the second up. |
+| `radar` | Three to eight settings as one shape. Drag a corner. |
+
+To bring a setting out of MORE, move its line from `more` to `rows` and press RUN. The machine keeps your face and
+shows it at once. Every control on a face can still be modulated: right-click it, or drag an LFO onto it.
+
+| Word | Gives |
+| --- | --- |
+| `setting("cut")` | a setting of the voice, by its key |
+| `command("track.dac")` | any command with no arguments |
+| `commandwith("tuning.import", {where: "track"})` | a command with arguments |
+| `named(cell, "GLIDE")` | the same control under another name |
+| `drums(cell)`, `pitched(cell)` | only on a drum track, or only off one |
+| `caption("WEAR")` | a caption over the rows that follow |

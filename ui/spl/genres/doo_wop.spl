@@ -1,9 +1,10 @@
-# DOO-WOP, a family of its own: 64 BPM, straight, 12/8, in C ION.
+# DOO-WOP, VOCAL GROUPS · 64 BPM, straight, 12/8, in C ION.
 # Run from an empty machine: node tools/genres.js doo_wop
 use "genres"
 use "grooves"
 
 genre("DOO-WOP", "")
+tradition("VOCAL GROUPS")
 tempo(64, 0)
 meter("12/8")
 key("C", "ION", "ION")

@@ -1,9 +1,10 @@
-# TAPEMUSIC, of the AMBIENT family: 88 BPM, straight, 4/4, in D PHR.
+# TAPEMUSIC, STUDIO EXPERIMENTS · 88 BPM, straight, 4/4, in D PHR.
 # Run from an empty machine: node tools/genres.js tapemusic
 use "genres"
 use "grooves"
 
 genre("TAPEMUSIC", "AMBIENT")
+tradition("STUDIO EXPERIMENTS")
 tempo(88, 0)
 meter("4/4")
 key("D", "PHR", "PHR")
@@ -24,6 +25,7 @@ colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)
 colour(1, "CHOR", 60, 100, 0, 0, 60, "NONE", 0, "FREE", 0)
 colour(2, "FLANG", 30, 80, 40, 30, 90, "WOB", 25, "4BAR", -15)
 colour(3, "OFF", 0, 0, 0, 75, 100, "VIB", 1, "FREE", 15)
+motion_insert(2, "TAPE", 24, 47)
 rules(1, 0, 2, ["NOKIT"])
 
 began(1948, "Paris", "stellate")

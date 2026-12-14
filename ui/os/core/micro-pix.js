@@ -546,38 +546,39 @@
   /** @type {S88PixApi['WIPE_OWN']} */
   const WIPE_OWN={};
 
-  // NUMBER lists form a product in cue order. The last list changes fastest.
-  // The catalog and Script expand the same text before parsing the graph.
-  function wipeVariants(/** @type {string} */ src) {
-    const lines=src.split('\n').filter(s=>!/^# @(family|tiles)\b/.test(s));
-    let variants=[lines];
-    for (const [index,line] of lines.entries()) {
-      const [row,list]=line.split(/#\s*@variants\b/);
-      if (list==null) continue;
-      const node=JSON.parse(row.trim().replace(/,$/,''));
-      if (node[1]!=='NUMBER') throw Error('Put @variants after a NUMBER node');
-      const values=list.trim().split(/\s+/).map(Number);
-      if (!list.trim() || new Set(values).size!==values.length || values[0]!==node[4]?.v ||
+  // A ROM wipe is data, not a script (ui/wipes/NN-name.json): its title, about, family, tile names, the graph's nodes
+  // and, for a family, the NUMBER nodes' variants ({"origin": [4, 0, 1, 2, 3]}: the first value the node's own). The
+  // variants form a product in node order, the last changing fastest; each is a wipe of its own, named by its tile.
+  // wipeScripts makes each the script Script edits and the catalogue compiles: the graph with the four commands that
+  // put it on a channel.
+  /** @param {{ title: string, about: string, family?: string, name: string, tiles?: string[], variants?: Record<string, number[]>, nodes: any[][] }} w */
+  function wipeScripts(w) {
+    const nodes=(w.nodes||[]).map(n=>JSON.parse(JSON.stringify(n)));
+    let variants=[nodes];
+    for (const [id,values] of Object.entries(w.variants||{})) {
+      const at=nodes.findIndex(n=>n[0]===id), node=nodes[at];
+      if (!node || node[1]!=='NUMBER') throw Error('Give variants to a NUMBER node: '+id);
+      if (!values.length || new Set(values).size!==values.length || values[0]!==node[4]?.v ||
           values.some(v=>!Number.isInteger(v) || Math.abs(v)>BIG))
         throw Error('List distinct integer variants starting with the NUMBER value');
       if (variants.length*values.length>128) throw Error('A family holds at most 128 variants');
-      const indent=row.slice(0,row.indexOf('[')), comma=row.trimEnd().endsWith(',') ? ',' : '';
-      variants=variants.flatMap(base=>values.map(v=>{
-        const copy=base.slice();
-        node[4].v=v;
-        copy[index]=indent+JSON.stringify(node)+comma;
-        return copy;
-      }));
+      variants=variants.flatMap(base=>values.map(v=>{ const copy=base.slice(); copy[at]=[...node.slice(0,4),{...node[4],v},...node.slice(5)]; return copy; }));
     }
-    const labels=[...src.matchAll(/^# @tiles (.+)$/gm)].flatMap(m=>m[1].split('|').map(x=>x.trim()));
-    return variants.map((lines,i)=>{
-      const text=lines.join('\n');
-      // A saved design should identify the chosen tile even when several
-      // designs were opened from the same family.
-      if (variants.length===1 || !labels[i]) return text;
-      return text.replace(/^(# @title ).+$/m,(_,prefix)=>prefix+labels[i])
-        .replace(/^design\.pixel name="[^"]+"/m,()=> 'design.pixel name='+JSON.stringify(labels[i]));
+    const tiles=w.tiles||[];
+    // one node a line, spaced as written by hand
+    const line=(/** @type {any[]} */ n)=>'  '+JSON.stringify(n).replace(/("(?:[^"\\]|\\.)*")|([,:])/g,(m,str,p)=>str||p+' ');
+    return variants.map((ns,i)=>{
+      const label=variants.length>1 && tiles[i] ? tiles[i] : '';
+      return ['# @title '+(label||w.title),'# @about '+w.about,'','design.tool value=4',
+        'design.pixel name='+JSON.stringify(label||w.name)+' wipe=true nodes=[',ns.map(line).join(',\n'),']','vid.sel ch=0','design.use',''].join('\n');
     });
+  }
+  // A backdrop is data (ui/backdrops/NN-name.json: name, icon, about, preset?, gen, speed, knobs, seed?); Script
+  // shows it as the one command that makes the scene
+  /** @param {{ name: string, about?: string, gen: string, speed: number, knobs: number[], seed?: number }} d */
+  function backdropScript(d) {
+    return (d.about ? '# @about '+d.about+'\n\n' : '')+'vid.backdrop name='+JSON.stringify(d.name)+' gen='+JSON.stringify(d.gen)+' speed='+Number(d.speed)+
+      ' knobs=['+d.knobs.map(Number).join(', ')+']'+(d.seed!=null ? ' seed='+Number(d.seed) : '')+'\n';
   }
   // The Script command and the catalogue accept the same VSE register values.
   /** @param {Record<string,any>} a */
@@ -598,5 +599,5 @@
     return '';
   }
 
-  window.S88Pix = { inspectPictures, loadPalettes, palette, backdropError, registerError, starts, wipeVariants, OPS, INS, KINDS, REGS, MAX, PALETTES, NODES, verify, cost, schedule, encode, run, listing, compile, patch, literalArgs, WIPE_OWN, FX_OWN, GEN_OWN };
+  window.S88Pix = { inspectPictures, loadPalettes, palette, backdropError, registerError, starts, wipeScripts, backdropScript, OPS, INS, KINDS, REGS, MAX, PALETTES, NODES, verify, cost, schedule, encode, run, listing, compile, patch, literalArgs, WIPE_OWN, FX_OWN, GEN_OWN };
 })();

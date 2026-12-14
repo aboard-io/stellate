@@ -1,11 +1,13 @@
-# ORGANUM, of the CHORALE family: 76 BPM, straight, 4/4, in G DOR.
+# ORGANUM, MEDIEVAL · 76 BPM, straight, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js organum
 use "genres"
 use "grooves"
 
 genre("ORGANUM", "CHORALE")
+tradition("MEDIEVAL")
 tempo(76, 0)
 meter("4/4")
+temperament("PYTHAGOREAN")
 key("G", "DOR", "DOR")
 harmony("PLAIN", "NONE")
 form("ARC", 8)

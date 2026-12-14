@@ -1,9 +1,10 @@
-# R&B, of the GOSPEL family: 72 BPM, straight, 4/4, in F ION.
+# R&B · 72 BPM, straight, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js r_b
 use "genres"
 use "grooves"
 
 genre("R&B", "GOSPEL")
+tradition("R&B")
 tempo(72, 0)
 meter("4/4")
 key("F", "ION", "ION")

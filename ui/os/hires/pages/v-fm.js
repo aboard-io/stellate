@@ -39,7 +39,7 @@ V.fmDiagram = (kind, alg, x, y, w, h, sel) => {
   for (let i = 1; i <= n; i++) {
     const p = at(i), car = Al.out.includes(i), bx = Math.round(p.x), byy = Math.round(p.y);
     G.fill(bx, byy, bw, bh, i === sel ? 'select' : car ? 'amber' : 'g12'); G.frame(bx, byy, bw, bh, 'ink');
-    G.ctext(bx, byy + bh / 2, bw, String(i), i === sel ? 'white' : 'ink', 'small');
+    K.elide('fmd.' + i, bx, byy + bh / 2, bw, String(i), i === sel ? 'white' : 'ink', 'small', 'center');
   }
 };
 
@@ -48,7 +48,7 @@ V.fmDiagram = (kind, alg, x, y, w, h, sel) => {
 // decay to D1 LEVEL, the second on down while held, the release. A corner dragged: up and down its level, across its rate
 /** @param {string} kind @param {number[]} fm @param {number} op @returns {{ pts: number[][], keys: [number, number][] }} points (time 0..1, level 0..1), and what each corner moves: [rate's number, level's number] */
 function envOf(kind, fm, op) {
-  const o = F.opAt(kind, op), wid = (/** @type {number} */ r, /** @type {number} */ max) => 0.03 + (1 - r / max) * 0.22;
+  const o = op ? F.opAt(kind, op) : 126, wid = (/** @type {number} */ r, /** @type {number} */ max) => 0.03 + (1 - r / max) * 0.22;
   if (kind === 'FM6') {
     const L = [fm[o + 4], fm[o + 5], fm[o + 6], fm[o + 7]].map(v => v / 99), R = [fm[o], fm[o + 1], fm[o + 2], fm[o + 3]];
     let t = 0; const pts = [[0, L[3]]];
@@ -63,7 +63,7 @@ function envOf(kind, fm, op) {
 }
 /** @param {Operator} op @param {number} k @param {number} n the operator 1.. @param {number} x @param {number} y @param {number} w @param {number} h */
 function envBox(op, k, n, x, y, w, h) {
-  const kind = op.type, fm = A.fmVoice(op), e = envOf(kind, fm, n), id = 'fm' + k + '.eg' + n;
+  const kind = op.type, fm = A.fmVoice(op), e = envOf(kind, fm, n), id = 'fm' + k + (n ? '.eg' + n : '.peg');
   G.well(x, y, w, h);
   const px = (/** @type {number[]} */ p) => [Math.round(x + 3 + p[0] * (w - 7)), Math.round(y + h - 3 - p[1] * (h - 6))];
   const pts = e.pts.map(px);
@@ -73,7 +73,7 @@ function envBox(op, k, n, x, y, w, h) {
   /** @type {{ j: number, r: number, l: number, mx: number, my: number } | null} */
   let g = null;
   K.region(x, y, w, h, { id, cursor: 'move', cmd: 'fm.value', args: { k, i: e.keys[0][0] },
-    tip: 'Operator ' + n + '\'s envelope: drag a corner up and down for its level, across for its rate',
+    tip: (n ? 'Operator ' + n + '\'s envelope' : 'The pitch envelope') + ': drag a corner up and down for its level, across for its rate',
     down: (mx, my) => {
       let j = 0, best = 1e9; pts.slice(1).forEach((p, i) => { if (e.keys[i][0] < 0) return; const d = Math.abs(p[0] - mx) + Math.abs(p[1] - my) * 0.5; if (d < best) { best = d; j = i; } });
       const [ri, li] = e.keys[j]; U.fmCorner = j; g = { j, r: ri >= 0 ? fm[ri] : 0, l: li >= 0 ? fm[li] : 0, mx, my };
@@ -90,36 +90,66 @@ function envBox(op, k, n, x, y, w, h) {
 function num(id, k, kind, i, x, y, w, o = {}) {
   if (i < 0) return;
   const label = o.label != null ? o.label : A.fmLabel(kind, i), opts = A.fmOpts(kind, i), b = C.bind('fm.value', { k, i });
-  if (opts) { K.pick(id, x, y, w, 16, Object.assign(b, { label, lw: o.lw, opts, def: F.INIT[kind][i] })); return; }
-  K.field(id, x, y, w, 16, Object.assign(b, { label, lw: o.lw, fmt: A.fmFmt(kind, i), bare: o.bare }));
+  if (opts) { K.pick(id, x, y + 1, w, 14, Object.assign(b, { label, lw: o.lw, opts, def: F.INIT[kind][i] })); return; }
+  K.field(id, x, y + 1, w, 14, Object.assign(b, { label, lw: o.lw, fmt: A.fmFmt(kind, i), bare: o.bare }));
+}
+// an FM6 operator's level across the keyboard (its scaling), drawn and dragged: the break point across; below it and
+// above it, how far the level leaves it (up and down: the depth; which way and how it bends: the curve's, a choice)
+/** @param {number} k @param {number} n the operator 1.. @param {number[]} fm @param {number} x @param {number} y @param {number} w @param {number} h */
+function scaleBox(k, n, fm, x, y, w, h) {
+  const a = (/** @type {string} */ key) => A.fmAt('FM6', n, key), id = 'fm' + k + '.ks' + n, iB = a('BREAK'), iL = a('L DEPTH'), iR = a('R DEPTH');
+  const bp = fm[iB] / F.MAX.FM6[iB], mid = y + Math.round(h / 2), amp = h / 2 - 4, gx = x + 3, gw = w - 7, bx = Math.round(gx + bp * gw);
+  const way = (/** @type {number} */ c) => c < 2 ? -1 : 1, bend = (/** @type {number} */ c, /** @type {number} */ d) => c === 1 || c === 2 ? d * d : d;
+  const lvl = (/** @type {number} */ t) => { const lo = t < bp, c = fm[a(lo ? 'L CURVE' : 'R CURVE')], d = lo ? (bp - t) / Math.max(0.05, bp) : (t - bp) / Math.max(0.05, 1 - bp); return way(c) * bend(c, d) * fm[lo ? iL : iR] / 99; };
+  G.well(x, y, w, h);
+  G.fill(x + 1, mid, w - 2, 1, 'wellLine2');
+  const pts = /** @type {number[][]} */ ([]); for (let i = 0; i <= gw; i += 2) pts.push([gx + i, Math.round(mid - lvl(i / gw) * amp)]);
+  G.alpha(0.4); G.fillPoly(pts.concat([[gx + gw, mid], [gx, mid]]), 'opFM6'); G.alpha(1); G.poly(pts, 'wellHi', 1);
+  G.fill(bx, y + 2, 1, h - 4, 'wellText'); G.fill(bx - 1, mid - 1, 3, 3, K.isDrag(id) ? 'select' : 'wellHi');
+  /** @type {{ i: number, v: number, s: number, mx: number, my: number } | null} */
+  let g = null;
+  K.region(x, y, w, h, { id, cursor: 'move', cmd: 'fm.value', args: { k, i: iB },
+    tip: 'Operator ' + n + '\'s level across the keyboard: drag the line across for the break point, either side up and down for its depth',
+    down: (mx, my) => { const i = Math.abs(mx - bx) <= 5 ? iB : mx < bx ? iL : iR; g = { i, v: fm[i], s: i === iB ? 0 : way(fm[a(i === iL ? 'L CURVE' : 'R CURVE')]), mx, my }; },
+    move: (mx, my) => {
+      if (!g) return; const top = F.MAX.FM6[g.i], merge = { merge: 'fmks:' + /** @type {KitDrag} */ (K.drag).t0 + ':' + g.i };
+      const v = clamp(Math.round(g.i === iB ? g.v + (mx - g.mx) / gw * top : g.v + g.s * (g.my - my) / amp * top), 0, top);
+      if (v !== fm[g.i]) C.exec('fm.value', { k, i: g.i, value: v }, merge);
+    } });
 }
 /** @type {S88ScreenApi['fmPanel']} */
 V.fmPanel = (op, k, x, y, w, h) => {
   const kind = op.type, fm = A.fmVoice(op), n = kind === 'FM6' ? 6 : 4, at = (/** @type {string} */ key) => A.fmG(kind, key), id = 'fm' + k + '.';
   const alg = fm[at('ALG')], Al = F.ALGS[kind][alg] || F.ALGS[kind][0], sel = clamp(U.fmOp || 1, 1, n), keys = U.fmView === 1;
-  // ---- the voice, down the left
+  // (docs/HIG.md 6, 9) The pictures are the controls: an operator's envelope, its keyboard scaling, the pitch envelope
+  // are dragged. Their numbers, the voice's LFO and sensitivities, the files and MIDI are under MORE (the fold 'fm').
+  const more = K.isMore('fm');
+  // ---- the voice, down the left: its name, the algorithm and its feedback, the diagram
   const lw = 196, lx = x, R = 18; let ly = y;
   K.button(id + 'name', lx, ly, lw, 18, { cmd: 'fm.name', args: { k }, label: F.name(kind, fm) || 'NO NAME', icon: null }); ly += R + 2;
-  num(id + 'alg', k, kind, at('ALG'), lx, ly, lw / 2 - 2, { label: 'ALG', lw: 28 }); num(id + 'fb', k, kind, at(kind === 'FM6' ? 'FB' : 'FB'), lx + lw / 2 + 2, ly, lw / 2 - 2, { label: 'FB', lw: 22 }); ly += R;
-  const dh = Math.min(104, Math.max(60, h - 10 * R - 40));
-  if (!keys) { V.fmDiagram(kind, alg, lx, ly, lw, dh, sel); K.region(lx, ly, lw, dh, { id: id + 'diag', tip: 'Algorithm ' + (alg + 1) + ': the yellow operators are heard, the rest modulate them; the amber line is the feedback' }); ly += dh + 4; }
-  else { // the pitch envelope (FM6) in the diagram's place
-    if (kind === 'FM6') { K.label(id + 'peg', lx, ly + 7, lw, 'PITCH ENVELOPE', 'g4', 'small'); ly += 14;
-      for (let j = 0; j < 4; j++) { num(id + 'pr' + j, k, kind, 126 + j, lx, ly, lw / 2 - 2, { label: 'R' + (j + 1), lw: 20 }); num(id + 'pl' + j, k, kind, 130 + j, lx + lw / 2 + 2, ly, lw / 2 - 2, { label: 'L' + (j + 1), lw: 20 }); ly += R; } ly += 4; }
-    else { num(id + 'rev', k, kind, at('REV'), lx, ly, lw, { lw: 80 }); ly += R + 4; }
+  num(id + 'alg', k, kind, at('ALG'), lx, ly, lw / 2 - 2, { label: 'ALG', lw: 28 }); num(id + 'fb', k, kind, at('FB'), lx + lw / 2 + 2, ly, lw / 2 - 2, { label: 'FB', lw: 22 }); ly += R;
+  const pitch = keys && kind === 'FM6', glob = kind === 'FM6' ? ['TRNSP', 'LFW', 'LFS', 'LFD', 'PMD', 'AMD', 'PMS', 'LKS', 'OKS'] : ['TRPS', 'LFW', 'LFS', 'LFD', 'PMD', 'AMD', 'PMS', 'AMS', 'SY'];
+  const foot = more ? 42 : 0, left = y + h - foot - ly; // (what the column has under ALG and FB)
+  const ph = pitch ? 44 : 0, under = more ? (pitch ? 4 * R + 4 : keys ? R + 4 : 0) + 4 * R : keys && !pitch ? R + 4 : 0;
+  const dh = Math.min(more ? 104 : 160, left - under - (ph ? ph + 4 : 0) - 4);
+  if (dh >= 40) { V.fmDiagram(kind, alg, lx, ly, lw, dh, sel); K.region(lx, ly, lw, dh, { id: id + 'diag', tip: 'Algorithm ' + (alg + 1) + ': the yellow operators are heard, the rest modulate them; the amber line is the feedback' }); ly += dh + 4; }
+  if (pitch) { // the pitch envelope, drawn and dragged; its numbers under MORE
+    envBox(op, k, 0, lx, ly, lw, ph); ly += ph + 4;
+    if (more) { for (let j = 0; j < 4; j++) { num(id + 'pr' + j, k, kind, 126 + j, lx, ly, lw / 2 - 2, { label: 'R' + (j + 1), lw: 20 }); num(id + 'pl' + j, k, kind, 130 + j, lx + lw / 2 + 2, ly, lw / 2 - 2, { label: 'L' + (j + 1), lw: 20 }); ly += R; } ly += 4; }
+  } else if (keys) { num(id + 'rev', k, kind, at('REV'), lx, ly, lw, { lw: 80 }); ly += R + 4; }
+  if (more) {
+    for (const key of glob) { if (ly + 16 > y + h - foot) break; num(id + key, k, kind, at(key), lx, ly, lw, { lw: 80 }); ly += R; }
+    // the files and MIDI, two rows at the foot
+    const fy = y + h - 38, fc = K.cols(lx, lw, ['1fr', '1fr', '1fr'], 2), sc = K.cols(lx, lw, ['1fr', '1fr'], 2);
+    /** @type {[string, CommandArgs][]} */ ([['fm.export', { k }], ['fm.exportBank', { k }], ['fm.import', {}]]).forEach(([cmd, args], j) => K.button(id + 'f' + j, fc[j][0], fy, fc[j][1], 18, { cmd, args, font: 'small', iconSize: 12 }));
+    K.button(id + 'send', sc[0][0], fy + 20, sc[0][1], 18, { cmd: 'fm.send', args: { k }, font: 'small', iconSize: 12 });
+    K.button(id + 'listen', sc[1][0], fy + 20, sc[1][1], 18, { cmd: 'fm.listen', args: {}, font: 'small', iconSize: 12, on: !!U.fmListen });
   }
-  const glob = kind === 'FM6' ? ['TRNSP', 'LFW', 'LFS', 'LFD', 'PMD', 'AMD', 'PMS', 'LKS', 'OKS'] : ['TRPS', 'LFW', 'LFS', 'LFD', 'PMD', 'AMD', 'PMS', 'AMS', 'SY'];
-  for (const key of glob) { if (ly + 16 > y + h - 42) break; num(id + key, k, kind, at(key), lx, ly, lw, { lw: 80 }); ly += R; }
-  // the files and MIDI, two rows at the foot
-  const fy = y + h - 38, bw = (lw - 4) / 3;
-  [['fm.export', { k }], ['fm.exportBank', { k }], ['fm.import', {}]].forEach(([cmd, args], j) => K.button(id + 'f' + j, lx + j * (bw + 2), fy, bw, 18, { cmd: /** @type {string} */ (cmd), args: /** @type {CommandArgs} */ (args), font: 'small', iconSize: 12 }));
-  K.button(id + 'send', lx, fy + 20, lw / 2 - 1, 18, { cmd: 'fm.send', args: { k }, font: 'small', iconSize: 12 });
-  K.button(id + 'listen', lx + lw / 2 + 1, fy + 20, lw / 2 - 1, 18, { cmd: 'fm.listen', args: {}, font: 'small', iconSize: 12, on: !!U.fmListen, col: 'select' });
   // ---- the operators, a column each, operator 1 on the left
   const ox = x + lw + 8, ow = w - lw - 8;
-  K.seg(id + 'view', ox, y, 210, 16, { items: [0, 1, 2].map(v => ({ cmd: 'fm.view', args: { v } })), idOf: v => id + 'view' + v, col: 'select', font: 'small' });
+  K.seg(id + 'view', ox, y, 210, 14, { items: [0, 1, 2].map(v => ({ cmd: 'fm.view', args: { v } })), idOf: v => id + 'view' + v, font: 'small' });
+  K.more('fm', x + w - 54, y, 54, { tip: 'Every number of the voice: the envelopes\', the LFO, the files and MIDI' });
   if (U.fmView === 2) { V.fmBankPanel(ox, y + 22, ow, h - 22); return; }
-  K.label(id + 'freq', ox + 218, y + 8, ow - 218, keys ? 'KEYBOARD AND VELOCITY' : 'ENVELOPE, LEVEL AND PITCH', 'g4', 'small');
   const cw = Math.floor((ow - (n - 1) * 4) / n), cy = y + 22;
   for (let j = 1; j <= n; j++) {
     const cx = ox + (j - 1) * (cw + 4), heard = Al.out.includes(j), a = (/** @type {string} */ key) => A.fmAt(kind, j, key), cid = id + 'o' + j + '.';
@@ -129,16 +159,21 @@ V.fmPanel = (op, k, x, y, w, h) => {
       num(cid + k1, k, kind, a(k1), cx, ry, cw / 2 - 1, { label: l1, lw: 20, bare: true }); num(cid + k2, k, kind, a(k2), cx + cw / 2 + 1, ry, cw / 2 - 1, { label: l2, lw: 20, bare: true }); ry += R; };
     const one = (/** @type {string} */ key, /** @type {string} */ label) => { num(cid + key, k, kind, a(key), cx, ry, cw, { label, lw: 44 }); ry += R; };
     if (!keys) {
-      const eh = Math.max(30, Math.min(56, h - 22 - 22 - 10 * R)); envBox(op, k, j, cx, ry, cw, eh); ry += eh + 4;
-      K.slider(cid + 'lv', cx, ry, cw, 16, Object.assign(C.bind('fm.value', { k, i: a(kind === 'FM6' ? 'LEVEL' : 'LEVEL') }), { label: 'LV', lw: 18, vw: 18, col: 'op' + kind })); ry += R;
+      const rows = (kind === 'FM6' ? 5 : 6) + (more ? (kind === 'FM6' ? 4 : 3) : 0);
+      const eh = Math.max(30, Math.min(more ? 56 : 120, h - 22 - 22 - rows * R - 6)); envBox(op, k, j, cx, ry, cw, eh); ry += eh + 4;
+      K.slider(cid + 'lv', cx, ry + 1, cw, 14, Object.assign(C.bind('fm.value', { k, i: a('LEVEL') }), { label: 'LV', lw: 18, vw: 18, col: 'op' + kind })); ry += R;
       // its frequency: a ratio or hertz, as it reads; RATIO or FIXED beside it
       const fixed = !!fm[a('MODE')];
       K.label(cid + 'hz', cx + 2, ry + 8, cw - 44, F.freq(kind, fm, j), 'ink', 'small');
-      K.button(cid + 'mode', cx + cw - 42, ry, 42, 16, { cmd: 'fm.value', args: { k, i: a('MODE'), value: fixed ? 0 : 1 }, label: 'FIXED', icon: null, on: fixed, col: 'select', font: 'small', tip: fixed ? 'Back to a ratio of the key' : 'A fixed pitch in hertz' }); ry += R;
+      K.button(cid + 'mode', cx + cw - 42, ry + 1, 42, 14, { cmd: 'fm.value', args: { k, i: a('MODE'), value: fixed ? 0 : 1 }, label: 'FIXED', icon: null, on: fixed, font: 'small', tip: fixed ? 'Back to a ratio of the key' : 'A fixed pitch in hertz' }); ry += R;
       one('COARSE', 'CRS'); one('FINE', 'FINE');
-      if (kind === 'FM6') { one('DETUNE', 'DET'); two('R1', 'L1', 'R1', 'L1'); two('R2', 'L2', 'R2', 'L2'); two('R3', 'L3', 'R3', 'L3'); two('R4', 'L4', 'R4', 'L4'); }
-      else { one('WAVE', 'WAVE'); one('DETUNE', 'DET'); two('ATTACK', 'DECAY 1', 'AR', 'D1'); two('DECAY 2', 'RELEASE', 'D2', 'RR'); two('D1 LEVEL', 'EG SHIFT', 'DL', 'SH'); }
-    } else if (kind === 'FM6') { one('VEL', 'VEL'); one('AMP MOD', 'AMS'); one('RATE KEY', 'RATE'); one('BREAK', 'BRK'); one('L DEPTH', 'L DPT'); one('R DEPTH', 'R DPT'); one('L CURVE', 'L CRV'); one('R CURVE', 'R CRV'); }
+      if (kind === 'FM6') { one('DETUNE', 'DET'); if (more) { two('R1', 'L1', 'R1', 'L1'); two('R2', 'L2', 'R2', 'L2'); two('R3', 'L3', 'R3', 'L3'); two('R4', 'L4', 'R4', 'L4'); } }
+      else { one('WAVE', 'WAVE'); one('DETUNE', 'DET'); if (more) { two('ATTACK', 'DECAY 1', 'AR', 'D1'); two('DECAY 2', 'RELEASE', 'D2', 'RR'); two('D1 LEVEL', 'EG SHIFT', 'DL', 'SH'); } }
+    } else if (kind === 'FM6') { // its level across the keyboard, drawn and dragged; the break point's and the depths' numbers under MORE
+      const rows = 5 + (more ? 3 : 0), sh = Math.max(30, Math.min(more ? 56 : 120, h - 22 - 22 - rows * R - 6)); scaleBox(k, j, fm, cx, ry, cw, sh); ry += sh + 4;
+      one('L CURVE', 'L CRV'); one('R CURVE', 'R CRV'); one('VEL', 'VEL'); one('AMP MOD', 'AMS'); one('RATE KEY', 'RATE');
+      if (more) { one('BREAK', 'BRK'); one('L DEPTH', 'L DPT'); one('R DEPTH', 'R DPT'); }
+    }
     else { one('VEL', 'VEL'); one('AMP MOD', 'AMS'); one('RATE KEY', 'RATE'); one('LEVEL KEY', 'LVL K'); one('EG BIAS', 'BIAS'); one('RANGE', 'RANGE'); }
   }
 };
@@ -150,19 +185,19 @@ V.fmPanel = (op, k, x, y, w, h) => {
 V.fmBankPanel = (x, y, w, h) => {
   const c = C.ctx(), b = A.fmBankNow(c), sel = clamp(U.fmSlot | 0, 0, 31), id = 'fmb.';
   K.elide(id + 'name', x + 2, y + 8, w - 200, b.name + ' · ' + b.kind + ' · 32', 'ink', 'small');
-  K.button(id + 'load', x + w - 196, y, 96, 16, { cmd: 'fm.import', args: {}, font: 'small', iconSize: 12 });
-  K.button(id + 'save', x + w - 98, y, 98, 16, { cmd: 'fm.bankSave', args: {}, font: 'small', iconSize: 12 });
-  const top = y + 20, rh = 16, cw = Math.floor((w - 3 * 4) / 4);
+  K.button(id + 'load', x + w - 196, y, 96, 14, { cmd: 'fm.import', args: {}, font: 'small', iconSize: 12 });
+  K.button(id + 'save', x + w - 98, y, 98, 14, { cmd: 'fm.bankSave', args: {}, font: 'small', iconSize: 12 });
+  const top = y + 20, rh = 14, cw = Math.floor((w - 3 * 4) / 4);
   for (let i = 0; i < 32; i++) {
     const cx = x + Math.floor(i / 8) * (cw + 4), cy = top + (i % 8) * (rh + 1);
-    K.button(id + 's' + i, cx, cy, cw, rh, { cmd: 'fm.slot', args: { i }, icon: null, on: sel === i, col: 'select', font: 'small' });
+    K.button(id + 's' + i, cx, cy, cw, rh, { cmd: 'fm.slot', args: { i }, icon: null, on: sel === i, font: 'small' });
   }
   const ay = top + 8 * (rh + 1) + 3, acts = /** @type {[string, CommandArgs][]} */ ([['fm.slotHear', { i: sel }], ['fm.slotSend', { i: sel }], ['fm.slotMove', { i: sel, d: -1 }], ['fm.slotMove', { i: sel, d: 1 }], ['fm.slotName', { i: sel }], ['fm.slotStore', { i: sel }]]);
   const aw = Math.floor((w - 5 * 4) / 6);
-  acts.forEach(([cmd, args], j) => K.button(id + 'a' + j, x + j * (aw + 4), ay, aw, 16, { cmd, args, font: 'small', iconSize: 12 }));
+  acts.forEach(([cmd, args], j) => K.button(id + 'a' + j, x + j * (aw + 4), ay, aw, 14, { cmd, args, font: 'small', iconSize: 12 }));
   // the performances: each its name and its instruments' voices (a voice of this bank by its slot)
   let py = ay + 20;
-  if (!b.perfs.length) { K.label(id + 'perf', x + 2, py + 6, w - 4, 'NO PERFORMANCES IN THIS BANK', 'g5', 'small'); return; }
+  if (!b.perfs.length) return;
   K.label(id + 'perf', x + 2, py + 6, w - 4, 'PERFORMANCES · ' + b.perfs.length, 'g4', 'small'); py += 13;
   b.perfs.forEach((p, j) => {
     if (py + 12 > y + h) return;

@@ -110,11 +110,11 @@ M.ALGOS = [ // mods[i]: operators modulating operator i; out: the ones you hear;
   { name: 'LAYER', mods: [[], [], [], []], out: [0, 1, 2, 3] },
 ];
 M.ALGO_LAYER = 11;
-M.LFO_SHAPES = ['SINE', 'TRIANGLE', 'SAW UP', 'SAW DOWN', 'SQUARE', 'PULSE', 'SAMPLE & HOLD', 'SMOOTH RANDOM', 'STEPS', 'BOUNCE', 'EXPO RISE', 'DRAWN', 'GLIDE S&H'];
+M.LFO_SHAPES = ['SINE', 'TRIANGLE', 'SAW UP', 'SAW DOWN', 'SQUARE', 'PULSE', 'SAMPLE & HOLD', 'SMOOTH RANDOM', 'STEPS', 'BOUNCE', 'EXPO RISE', 'DRAWN', 'GLIDE S&H', 'CUBE'];
 // what each shape does, in plain words (the shape picker's tips)
 M.LFO_SHAPE_TIPS = ['A smooth swing up and down', 'Straight up, straight down', 'Rises, then drops back', 'Drops, then jumps back up', 'Up half the cycle, down half',
   'A short blip up each cycle', 'A new random level each cycle, held', 'Random levels, glided smoothly from one to the next', 'A fixed pattern of eight levels',
-  'Bounces like a ball', 'Slow, then fast, then drops back', 'The steps you draw', 'Random steps that glide for GLIDE of each step, then hold'];
+  'Bounces like a ball', 'Slow, then fast, then drops back', 'The steps you draw', 'Random steps that glide for GLIDE of each step, then hold', 'A wave set\'s frames as the shape. SHAPE moves between them'];
 M.SYNCS = ['FREE', '4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32', '1/4 T', '1/8 T', '1/16 T', '1/8 DOT']; // (a morph stage's sync)
 const SYNC_BEATS = [0, 16, 8, 4, 2, 1, 0.5, 0.25, 0.125, 2 / 3, 1 / 3, 1 / 6, 0.75];
 // an LFO's divisions (section 31; patch.lfo[].div): short to long, then whole bars. An older song's lfo.sync (M.SYNCS) is
@@ -233,7 +233,7 @@ M.BUDGET = { pool: 256, poolExpanded: 512, rom: 16 << 20, ram: 2 << 20, ramExpan
 M.MAX_SOUNDS = 15; // a track's other sounds (sound 0 is its own)
 // the slots one note of a patch takes
 // one operator's slots a unison voice: its kind's, an OSC's SUPERSAW 3 and ADDITIVE 2 (section 31; Model.cpp's opCost)
-M.opCost = o => !o || !M.OP_COST[o.type] ? 0 : o.type === 'OSC' ? (o.wave === M.W.SUPERSAW ? 3 : o.wave === M.W.ADDITIVE ? 2 : 1) : M.OP_COST[o.type];
+M.opCost = o => !o || !M.OP_COST[o.type] ? 0 : o.type === 'OSC' ? (o.wave === M.W.SUPERSAW ? 3 : o.wave === M.W.ADDITIVE ? 2 : 1) : o.type === 'TABLE' && M.GEN && M.GEN[o.table] ? ((o.morph && o.morph.on) || o.drive > 0 ? 2 : 1) : M.OP_COST[o.type]; // (a generated set: worked out, one slot; moving (a morph, a path), two shapes at once)
 M.patchCost = p => (p && Array.isArray(p.ops) ? p.ops : []).reduce((a, o) => {
   if (!o || !M.OP_COST[o.type]) return a;
   const n = o.type === 'VOICE' ? Math.min(4, Math.max(1, o.choir || 1)) : M.unisonOf(o);
@@ -301,9 +301,12 @@ M.RRMODES = ['ONE SAMPLE', 'ROUND ROBIN', 'RANDOM', 'VARY'];
 M.DIVS = ['1/8', '1/16', '1/32', '1/8 T', '1/16 T'];
 const DIV_STEPS = [2, 1, 0.5, 4 / 3, 2 / 3]; // in sixteenths
 M.CONDS = ['ALWAYS', '1 IN 2', '1 IN 3', '1 IN 4', 'FILL', 'NOT FILL'];
-M.MOD_SRCS = ['OFF', 'MOD ENV', 'LFO 1', 'LFO 2', 'GLOBAL LFO', 'VELOCITY', 'KEY', 'MOD WHEEL', 'RANDOM', 'AMP ENV', 'LANE', 'SINGER', 'LFO 3', 'LFO 4', 'RELEASE VEL', 'PRESSURE']; // (RELEASE VEL, PRESSURE: spec 57.3)
+M.MOD_SRCS = ['OFF', 'MOD ENV', 'LFO 1', 'LFO 2', 'GLOBAL LFO', 'VELOCITY', 'KEY', 'MOD WHEEL', 'RANDOM', 'AMP ENV', 'LANE', 'SINGER', 'LFO 3', 'LFO 4', 'RELEASE VEL', 'PRESSURE'] // (RELEASE VEL, PRESSURE: spec 57.3)
+  .concat([1, 2, 3, 4].flatMap(n => ['X', 'Y', 'Z'].map(a => 'PATH ' + n + ' ' + a))); // (docs/CUBE.md part two: where the sound's path n is, 0..1 an axis; Model.h MS_PATH1X)
+M.NUM_PATHS = 4; M.PATH_MAX = 16; // (a sound's paths, each of up to sixteen places: Model.h numPaths, pathMax)
+M.PATH_SRC = (/** @type {number} */ n, /** @type {number} */ a) => 16 + 3 * n + a; // path n (0..3), axis a (0 X): its source
 M.MOD_DSTS = ['OFF', 'PITCH', 'CUTOFF', 'RESONANCE', 'DRIVE', 'TABLE X', 'FM AMOUNT', 'OP A LEVEL', 'OP B LEVEL', 'OP C LEVEL', 'OP D LEVEL',
-  'PAN', 'VOLUME', 'BEND', 'DETUNE', 'SAMPLE START', 'LFO 1 RATE', 'LFO 2 RATE', 'PULSE WIDTH', 'VOWEL', 'AGE', 'TABLE Y', 'TABLE Z', 'LFO 3 RATE', 'LFO 4 RATE'];
+  'PAN', 'VOLUME', 'BEND', 'DETUNE', 'SAMPLE START', 'LFO 1 RATE', 'LFO 2 RATE', 'PULSE WIDTH', 'VOWEL', 'AGE', 'TABLE Y', 'TABLE Z', 'LFO 3 RATE', 'LFO 4 RATE', 'LFO 1 SHAPE', 'LFO 2 SHAPE', 'LFO 3 SHAPE', 'LFO 4 SHAPE'];
 M.NUM_LFOS = 4; M.MAX_ROUTES = 32; // (a patch with two LFOs loads with LFO 3 and 4 at their defaults, unrouted; six routes padded, up to thirty-two)
 // Everything modulatable (docs/STELLATE88.md 15): one namespace of destinations for routes and lanes, made as the engine
 // makes its table (src/stellate88/Dests.cpp; tests/wasm.test.mjs checks they are the same). {id, group, scope ('voice'
@@ -344,6 +347,7 @@ M.DESTS = (() => {
   for (const x of 'ADSR') V('AMP ENV ' + x, 'ENVELOPES', x === 'S' ? 'lin' : 'log', 0, x === 'S' ? 100 : 60000, 0, 0, '');
   for (const x of 'ADSR') V('MOD ENV ' + x, 'ENVELOPES', x === 'S' ? 'lin' : 'log', 0, x === 'S' ? 100 : 60000, 0, 0, 'MENV');
   [16, 17, 23, 24].forEach((l, k) => V('LFO ' + (k + 1) + ' RATE', 'LFOS', 'lin', -64, 64, l, 0, 'LFO' + (k + 1)));
+  for (let k = 1; k <= 4; ++k) V('LFO ' + k + ' SHAPE', 'LFOS', 'lin', -127, 127, 24 + k, 0, 'LFO' + k); // (docs/CUBE.md: where a CUBE LFO stands in its set)
   for (let k = 1; k <= 4; ++k) V('LFO ' + k + ' AMOUNT', 'LFOS', 'lin', 0, 100, 0, 0, 'LFO' + k);
   for (let k = 1; k <= 4; ++k) V('LFO ' + k + ' DELAY', 'LFOS', 'lin', 0, 5000, 0, 0, 'LFO' + k);
   V('AGE', 'DAC', 'lin', 0, 127, 20, 0, ''); V('BITS', 'DAC', 'lin', 8, 16, 0, 1, ''); V('RATE', 'DAC', 'lin', 0, 3, 0, 1, ''); V('CRUSH', 'DAC', 'lin', 0, 100, 0, 0, '');
@@ -380,6 +384,8 @@ M.DESTS = (() => {
   for (let i = 1; i <= 3; ++i) for (let q = 5; q <= 16; ++q) row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'USER'); // (spec 73: a USER insert's P5..P16; appended, as the engine's)
   // VIDEO (appended, as the engine's): the VSE-88's channels moved by the routes and lanes, an offset from each one's own value
   for (let ch = 1; ch <= 4; ++ch) for (const [p, r] of /** @type {[string, number][]} */ ([['FADER', 255], ['ZOOM', 512], ['X', 320], ['Y', 200], ['ROT X', 360], ['ROT Y', 360], ['ROT Z', 360], ['SPEED', 128]])) row('VID ' + ch + ' ' + p, 'VIDEO', 'track', 'lin', -r, r, 0, 0, '');
+  // (docs/CUBE.md part two; appended, as the engine's) a cube operator's ORIGIN, moved apart from its point
+  for (let k = 0; k < 4; ++k) for (const a of 'XYZ') row('OP ' + 'ABCD'[k] + ' ORIGIN ' + a, 'OP ' + 'ABCD'[k], 'voice', 'lin', -127, 127, 0, 0, 'TABLE');
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -708,7 +714,7 @@ M.STUTTER_LENS = ['1/4', '1/8', '1/16', '1/32', 'SHRINK'];
 // pad pressed arms it for the end of the scene playing: it runs its length up to there (quant END), then the next scene
 // plays clean. song.remix is what it (and the STUTTER parameter, held, at once) does; the bridge's remix(mode, opts) can
 // override any of it. The JSON stores names (an index loads too; an older song's AUTO REMIX loads as AUTO).
-// Generated from ui/spl/transitions by tools/spl_transitions.mjs
+// Generated from ui/transitions by tools/spl_transitions.mjs
 M.TX_OPS = ["STUTTER","SLOWDOWN","SPEEDUP","HALF","DOUBLE","REVERSE","SHUFFLE","SCRATCH","GATE","BUILD","ECHOOUT","FILTERDROP","PICKUP","AUTO","CHOPPER","SPLICER","DRY","REST"];
 M.TRANSITIONS = [
   {"name":"STUTTER","icon":"rx:STUTTER","pad":"rx:STUTTER","colour":"t0","tip":"Repeat a slice faster and faster as the next bar approaches.","op":"STUTTER"},
@@ -834,6 +840,34 @@ M.env = env;
 // SYNCS beats; loop M.MORPH_LOOPS: 0 ONCE, 1 LOOP, 2 BACK AND FORTH
 M.morph = o => { const m = Object.assign({ on: 0, from: 0, stages: [{ to: 2, time: 400, sync: 0 }, { to: 7, time: 2000, sync: 0 }], loop: 0 }, o);
   if (m.loop === 3) m.loop = 1; return m; };
+// THE PATH (docs/CUBE.md part two; Model.h Path, Path.h): a point moving through a cube. Places {x, y, z (0..127), time
+// (ms to reach it from the one before), sync (SYNC_BEATS, 0: the ms), smooth (0 a straight leg, 1 eased)}; loop and rel
+// place numbers (-1 none). A sound has up to M.NUM_PATHS (patch.paths); each is a source of three, PATH n X Y Z
+M.place = o => Object.assign({ x: 0, y: 0, z: 0, time: 400, sync: 0, smooth: 0 }, o);
+M.path = o => { const p = Object.assign({ places: [{ x: 0, y: 0, z: 0 }, { x: 127, y: 127, z: 127, time: 1000 }], loop: -1, rel: -1 }, o);
+  p.places = (p.places || []).slice(0, M.PATH_MAX).map(M.place); return p; };
+// the walk, as Path.h's: pathStart(path) a walker at its first place; pathStep(r, path, released, ms, bpm) moves it on.
+// r: {seg (the place headed for), from (the place left), t (ms into the leg), f (0..1 along it), a (where the leg began),
+// at (where it is: [x, y, z]), rel, hold}
+M.pathStart = path => { const pl = (path && path.places) || [], n = pl.length, p0 = n ? [pl[0].x, pl[0].y, pl[0].z] : [0, 0, 0];
+  return { seg: n > 1 ? 1 : 0, from: 0, t: 0, f: 0, a: p0.slice(), at: p0.slice(), rel: false, hold: n <= 1 || path.rel === 0 }; };
+M.pathStep = (r, path, released, ms, bpm = 120) => {
+  const pl = (path && path.places) || [], n = pl.length; if (!n) return r;
+  const relAt = path.rel == null ? -1 : path.rel, loopAt = path.loop == null ? -1 : path.loop, hasRel = relAt >= 0 && relAt < n;
+  const legMs = (/** @type {number} */ i) => { const q = pl[Math.max(0, Math.min(n - 1, i))]; return Math.max(0, q.sync > 0 ? SYNC_BEATS[Math.min(12, q.sync)] * 60000 / Math.max(1, bpm) : +(q.time == null ? 400 : q.time)); };
+  if (released && !r.rel) { r.rel = true; if (hasRel) { r.a = r.at.slice(); r.seg = Math.min(relAt + 1, n - 1); r.t = 0; r.f = 0; r.hold = false; } }
+  let left = ms;
+  for (let guard = 0; guard < 64 && !r.hold; ++guard) {
+    const i = Math.max(0, Math.min(n - 1, r.seg)), q = pl[i], to = [q.x, q.y, q.z], T = legMs(i);
+    if (r.t + left < T) { r.t += left; r.f = r.t / T; const e = q.smooth ? r.f * r.f * (3 - 2 * r.f) : r.f; r.at = r.a.map((/** @type {number} */ v, /** @type {number} */ k) => v + (to[k] - v) * e); return r; }
+    left -= Math.max(0, T - r.t); r.a = to.slice(); r.at = to.slice(); r.from = i; r.t = 0; r.f = 0;
+    const turn = hasRel && !r.rel ? relAt : n - 1;
+    if (i === turn || i === n - 1) { if (loopAt >= 0 && loopAt < turn && !(r.rel && hasRel)) r.seg = loopAt; else { r.seg = i; r.hold = true; } }
+    else r.seg = i + 1;
+    if (left <= 0) break;
+  }
+  return r;
+};
 // what a new operator of a type starts with, over the defaults (the screen applies them when the type changes)
 M.OP_TYPE_DEFAULTS = { PD: { pos: 64 }, PLUCK: { pos: 90 }, DRUM: { pos: 64 },
   PHYS: { pos: 64, posY: 40 }, ADD: { pos: 64 }, SPECTRA: { posY: 64 }, VECTOR: { pos: 64, posY: 64 }, SPLICE: { pos: 40, posY: 90 }, SHAPER: { pos: 100 }, FORMANT: { posY: 64, posZ: 64 }, CHAOS: { pos: 30 } }; // (spec 54: Model.cpp applyTypeDefaults has the same)
@@ -854,11 +888,30 @@ M.op = o => Object.assign({ type: 'OFF', wave: 0, pos: 0, ratio: 3, fine: 0, fix
   table: 'SAW', posY: 0, posZ: 0, morph: M.morph(), damp: 40, snap: 50, choir: 1, harmony: 0, voiceType: 1, ...M.SING_DEFAULTS,
   sub: 0, dens: 50, pmod: 100, partials: [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }, o && o.type ? M.opTypeDefaults(o.type) : {}, o,
   o && o.morph ? { morph: M.morph(o.morph) } : {});
+// (docs/CUBE.md) the one oscillator. An OSC on SINE, TRIANGLE, SAW, PULSE or a combined wave, and a PD operator, become a
+// TABLE on the generated set that holds that shape: X on the shape, Y the width or the DCW. Left as they are: an operator
+// the chip plays as a voice or the driver's WAVE or PULSE table drives (they name waves by number), and one in a sound
+// whose routes move TABLE X (they would start turning one shape into the next)
+M.cubeOps = p => {
+  const chipV = (p.chip && p.chip.voice) || [], d = p.drv || {};
+  const mask = ['wave', 'pulse'].reduce((m, t) => { const T = d[t]; return T && Array.isArray(T.rows) && T.rows.length ? m | (T.ops == null ? 1 : T.ops) : m; }, 0);
+  const movesX = (p.mod || []).some((/** @type {any} */ r) => r && r.amt && r.src && (r.dst === 'TABLE X' || r.dst === 5));
+  (p.ops || []).forEach((/** @type {any} */ o, /** @type {number} */ k) => {
+    if (!o || chipV[k] || ((mask >> k) & 1) || movesX) return;
+    const w = o.wave | 0, b = [0, 1, 2, 3].indexOf(w), c = [4, 5, 11, 12].indexOf(w);
+    if (o.type === 'OSC' && (b >= 0 || c >= 0)) { o.table = b >= 0 ? 'BASICS' : 'COMBINED'; o.pos = M.genPos(o.table, b >= 0 ? b : c); o.posY = Math.max(0, Math.min(127, Math.round(64 + ((o.pw == null ? 50 : o.pw) - 50) / 0.75))); }
+    else if (o.type === 'PD') { const dcw = o.pos || 0; o.table = 'PD'; o.pos = M.genPos('PD', Math.max(0, Math.min(7, w))); o.posY = dcw; }
+    else return;
+    o.type = 'TABLE'; o.posZ = 0; o.wave = 0; o.live = 0; o.morph = M.morph(Object.assign({}, o.morph, { on: 0, axis: 'X' })); // (its envelope, when asked for, moves the shape)
+  });
+  return p;
+};
 M.patch = o => {
   const p = /** @type {Patch} */ (Object.assign({ name: 'INIT', algo: 11, filter: 1, cut: 110, res: 10, drive: 0, grit: 0, keytrack: 30, fenv: 0,
-    menv: env(5, 300, 0, 300), glide: 0, glideMode: 0, accent: 50, panMode: 0, width: 30, bits: 16, rate: 0, law: 0, crush: 0, age: 0, level: 90, gain: 0, note: 60, choke: 0, slop: 15, fshape: 64,
+    menv: env(5, 300, 0, 300), glide: 0, glideMode: 0, accent: 50, panMode: 0, width: 30, bits: 16, rate: 0, law: 0, crush: 0, age: 0, level: 90, gain: 0, note: 60, choke: 0, slop: 15, fshape: 64, board: 0, sympathy: 0, hammerNoise: 0,
     speech: { rate: 100, size: 100, vib: 30, glide: 35 } }, o));
   p.ops = (o && o.ops || []).map(M.op); while (p.ops.length < 4) p.ops.push(M.op({}));
+  M.cubeOps(p); // (docs/CUBE.md: an OSC's plain and combined waves, and a PD operator, are shapes of the one oscillator)
   M.opChainsV4(p, false); // (a sound kept before version 4 with a MANGLE operator: its chain on the operator it acted on)
   p.lfo = (o && o.lfo || []).slice(0, M.NUM_LFOS).map(lfo); while (p.lfo.length < M.NUM_LFOS) p.lfo.push(lfo(p.lfo.length === 1 ? { shape: 7, rate: 30 } : {}));
   p.mod = (o && o.mod || []).slice(0, M.MAX_ROUTES).map(route); while (p.mod.length < 6) p.mod.push(route());
@@ -868,7 +921,7 @@ M.patch = o => {
 // steps (DRAWN's drawn table, 16 or 32 steps -100..100; none: the old drawn curve)
 /** @param {Init} [o] @returns {Lfo} */
 function lfo(o) {
-  const l = /** @type {Lfo} */ (Object.assign({ shape: 0, rate: 50, div: 0, delay: 0, retrig: 1, uni: 0, depth: 100, glide: 0, steps: [] }, o));
+  const l = /** @type {Lfo} */ (Object.assign({ shape: 0, rate: 50, div: 0, delay: 0, retrig: 1, uni: 0, depth: 100, glide: 0, steps: [], table: 'LFO SHAPES', pos: 0, posY: 0 }, o)); // (table, pos, posY: a CUBE LFO's set and where it stands, docs/CUBE.md)
   if (o && o.div == null && o.sync != null) l.div = M.lfoDivOfSync(o.sync);
   delete l.sync;
   l.steps = Array.isArray(l.steps) ? l.steps.slice(0, 32) : [];
@@ -1020,6 +1073,43 @@ M.tables = [];
 // wavetable sets: { name, cat, frames: [Float32Array(256)] }. The ROM from tables.json + tables.wav, or the
 // built-in SAW, SQUARE and DRAWN sets; a song's own (song.tables, base64 int8 frames) are found by name first.
 M.TABLE_ROM = ['SAW', 'SQUARE', 'DRAWN'].map((name, k) => ({ name, cat: 'BASIC', dims: [8, 1, 1], frames: M.tables.slice(k * 8, k * 8 + 8) }));
+// (docs/CUBE.md) the generated sets: frames the oscillator works out (exact at any pitch). X is the shape, Y a setting of
+// it (a pulse's width, a PD wave's DCW). Their frames here are pictures (each shape at Y's two ends: dims [shapes, 2, 1]);
+// and LFO SHAPES, the row a CUBE LFO starts from. Tables.cpp's builtinTableRom makes the same
+// NOISE is a meta cube: a generator (noise) at one end, a wave at the other, and both between
+M.GEN = { BASICS: ['SINE', 'TRIANGLE', 'SAW', 'PULSE'], COMBINED: ['TRI&SAW', 'PULSE&SAW', 'PULSE&TRI', 'PULSE&TRI&SAW'], PD: M.PD_SHAPES, NOISE: ['NOISE', 'WAVE'] };
+M.GEN_Y = { BASICS: 'WIDTH', COMBINED: 'WIDTH', PD: 'DCW', NOISE: 'COLOUR' };
+M.GEN_Z = { NOISE: 'WAVE' }; // (a meta cube's third axis: which wave is at its far end)
+M.NOISE_COLOURS = ['BROWN', 'PINK', 'WHITE', 'VIOLET'];
+M.genPos = (name, i) => Math.round(i * 127 / (M.GEN[name].length - 1));                 // a shape's X, 0..127
+M.genFrame = (name, pos) => Math.round((pos || 0) / 127 * (M.GEN[name].length - 1));    // the shape X stands nearest
+M.genWidth = y => Math.max(2, Math.min(98, 50 + ((y == null ? 64 : y) - 64) * 0.75)) / 100; // Y as a pulse's width: 64 is the square
+M.genWave = (name, x, y, p, z = 0) => { // one shape of a generated set at phase p (0..1), Y 0..127: its picture
+  const wd = M.genWidth(y), tri = p < 0.5 ? 4 * p - 1 : 3 - 4 * p, saw = 2 * p - 1, pul = p < wd ? 1 : -1;
+  if (name === 'NOISE') { if (x) { const fz = Math.max(0, Math.min(3, z / 127 * 3)), z0 = Math.min(2, Math.floor(fz)), a = fz - z0; return M.genWave('BASICS', z0, 64, p) * (1 - a) + M.genWave('BASICS', z0 + 1, 64, p) * a; }
+    const n = Math.sin((Math.floor(p * (8 + (y == null ? 85 : y) / 127 * 56)) + 1) * 12.9898) * 43758.5453; return ((n - Math.floor(n)) * 2 - 1) * 0.9; } // (coarser as TONE falls)
+  if (name === 'BASICS') return x === 0 ? Math.sin(2 * Math.PI * p) : x === 1 ? tri : x === 2 ? saw : pul;
+  if (name === 'COMBINED') return x === 0 ? Math.min(tri, saw) : x === 1 ? Math.min(pul, saw) : x === 2 ? Math.min(pul, tri) : Math.min(pul, tri, saw);
+  const a = Math.max(0, Math.min(1, (y || 0) / 127)), k = 1 + a * (2 + (x % 4)), b = 0.5 / k; // (PD: the phase bent more as the DCW rises)
+  return Math.sin(2 * Math.PI * (p < b ? p * k : 0.5 + (p - b) / (1 - b) * 0.5)) * (x >= 5 ? 1 - p * 0.5 : 1);
+};
+{ const frame = (/** @type {(p: number) => number} */ fn) => Float32Array.from({ length: 256 }, (_, i) => fn((i + 0.5) / 256));
+  M.GEN_SETS = Object.keys(M.GEN).map(name => { const n = M.GEN[name].length;
+    if (name === 'NOISE') return { name, cat: 'OSC', gen: name, dims: [2, 4, 4], axes: ['SHAPE', 'COLOUR', 'WAVE'], frames: [0, 1, 2, 3].flatMap(z => [0, 1, 2, 3].flatMap(y => [0, 1].map(x => frame(p => M.genWave(name, x, y * 127 / 3, p, z * 127 / 3))))) };
+    return { name, cat: 'OSC', gen: name, dims: [n, 2, 1], axes: ['SHAPE', M.GEN_Y[name], ''], frames: [0, 1].flatMap(y => M.GEN[name].map((_, x) => frame(p => M.genWave(name, x, y ? 127 : 0, p)))) }; });
+  const st = [-1, 0.33, -0.33, 1, 0, -0.66, 0.66, -0.2];
+  M.GEN_SETS.push({ name: 'LFO SHAPES', cat: 'LFO', dims: [9, 1, 1], axes: ['SHAPE', '', ''], frames: [
+    p => Math.sin(2 * Math.PI * p), p => p < 0.5 ? 4 * p - 1 : 3 - 4 * p, p => 2 * p - 1, p => 1 - 2 * p, p => p < 0.5 ? 1 : -1, p => p < 0.2 ? 1 : -1,
+    p => st[Math.min(7, Math.floor(p * 8))], p => Math.abs(Math.sin(Math.PI * p)) * 2 - 1, p => (Math.exp(p * 4) - 1) / (Math.exp(4) - 1) * 2 - 1].map(fn => Float32Array.from({ length: 256 }, (_, i) => fn(i / 256))) });
+  M.GEN_SETS.forEach(g => M.TABLE_ROM.push(g)); }
+// a set by name (the ROM's; a song's own are found by the caller first) read as stored at a point: X and Y 0..127, phase 0..1
+M.cubeAt = (name, pos, posY, p) => {
+  const set = M.TABLE_ROM.find(t => t.name === name) || M.TABLE_ROM[0]; if (!set || !set.frames.length) return 0;
+  const d = set.dims || [set.frames.length, 1, 1], fx = Math.max(0, Math.min(1, pos / 127)) * (d[0] - 1), fy = Math.max(0, Math.min(1, posY / 127)) * (d[1] - 1);
+  const x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0, q = (p % 1 + 1) % 1 * 256, i = Math.floor(q) & 255, f = q - Math.floor(q);
+  const rd = (/** @type {number} */ x, /** @type {number} */ y) => { const fr = set.frames[Math.min(d[0] - 1, x) + d[0] * Math.min(d[1] - 1, y)]; return fr ? fr[i] + (fr[(i + 1) & 255] - fr[i]) * f : 0; };
+  return (rd(x0, y0) * (1 - ax) + rd(x0 + 1, y0) * ax) * (1 - ay) + (rd(x0, y0 + 1) * (1 - ax) + rd(x0 + 1, y0 + 1) * ax) * ay;
+};
 // The web backend also needs the ROM for worklet recovery. Only retain
 // the shared browser copy. Native and alternate libraries load independently.
 let tables = /** @type {Promise<ArrayBuffer>|undefined} */ (undefined);
@@ -1041,7 +1131,7 @@ M.loadTables = async (base = '') => {
         const out = new Float32Array(256); for (let i = 0; i < 256; ++i) { let s = 0; for (let k = 0; k < r; ++k) s += pcm[a + i * r + k]; out[i] = s / r; } return out; };
       return { name: m.name, cat: m.cat || 'ROM', card: m.card || null, dims: M.tableDims(m.dims, n), axes: Array.isArray(m.axes) ? m.axes.slice(0, 3).map(String) : null, // (axes: what grows along X, Y and Z, by hand)
         frames: Array.from({ length: n }, (_, f) => frame(f)) }; }));
-    if (rom.length) { M.TABLE_ROM.forEach(b => { if (!rom.some(r => r.name === b.name)) rom.push(b); }); M.TABLE_ROM = rom; }
+    if (rom.length) { M.TABLE_ROM.forEach(b => { if (!rom.some(r => r.name === b.name)) rom.push(b); }); M.TABLE_ROM = rom; } // (the built-in sets and the generated ones after the ROM's own, as the engine has them)
     BOOT.done('tables', M.bytesText(buf.byteLength) + ', ' + M.TABLE_ROM.length + ' SETS', { bytes: buf.byteLength, count: M.TABLE_ROM.length });
   } catch (e) { BOOT.done('tables', 'NOT FOUND, ' + M.TABLE_ROM.length + ' BUILT-IN SETS', { count: M.TABLE_ROM.length, warn: true }); } // (no ROM file: the built-in sets)
 };
@@ -1346,6 +1436,7 @@ function lfoValue(L, rateAdd, v, k, dt, bpm) {
       const x = p * n, i = Math.min(n - 1, Math.floor(x)), f = x - i, g = (L.glide || 0) / 100, cur = st[i] / 100, prev = st[(i + n - 1) % n] / 100;
       y = g > 0 && f < g ? prev + (cur - prev) * (f / g) : cur; break; }
     case 12: { const g = (L.glide || 0) / 100, a = v.lfoHold[k + 2], b = v.lfoHold[k]; y = g > 0 && p < g ? a + (b - a) * (p / g) : b; break; }
+    case 13: y = M.cubeAt(L.table || 'LFO SHAPES', L.pos || 0, L.posY || 0, p); break; // CUBE: its set's frames, where it stands
   }
   // (a shape past 12 leaves y undefined, and the value NaN, as it always has)
   if (L.uni) y = (/** @type {number} */ (y) + 1) / 2;

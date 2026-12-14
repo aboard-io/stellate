@@ -1,9 +1,10 @@
-# TANGO, a family of its own: 116 BPM, straight, 4/4, in D HAR.
+# TANGO, RIO DE LA PLATA · 116 BPM, straight, 4/4, in D HAR.
 # Run from an empty machine: node tools/genres.js tango
 use "genres"
 use "grooves"
 
 genre("TANGO", "")
+tradition("RIO DE LA PLATA")
 tempo(116, 0)
 meter("4/4")
 key("D", "HAR", "HAR")
@@ -17,8 +18,8 @@ drums(drums_tango())
 themes(themes_tango())
 
 drummer("DRUM:PERC KIT", "PERC", -2, 0)
-bass("PHYS:PLUCK", "BASS", 0, 16, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -18, 0)
+bass("PATCH:UPRIGHT BASS", "UPRIGHT BASS", 0, 16, 0)
+chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -18, 0)
 lead("ANALOG:WIND", "BANDO", "KEYS", "AABB", "NONE", -13, 0)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

@@ -1,0 +1,153 @@
+{
+  "title": "ROCK",
+  "page": "files",
+  "about": "Build a backbeat. Keep the opening spare and listen for the lift when the guitar enters.",
+  "finish": "Try resting the drums instead of the guitar in the opening. Which entrance makes the biggest change?",
+  "order": 40,
+  "steps": [
+    {
+      "watch": "song.init",
+      "say": "Save any work you want to keep. In FILES, open EMPTY SONG. Its first scene is LOOP.",
+      "touch": ["EMPTY SONG", "Save your work first."],
+      "page": "files",
+      "done": "The empty song is ready."
+    },
+    {
+      "watch": "song.bpm",
+      "say": "Set TEMPO on the top bar to 132.",
+      "args": {"value": 132},
+      "miss": "Set tempo to 132."
+    },
+    {
+      "watch": "track.select",
+      "say": "Choose DRUMS in the track list on the left.",
+      "page": "sound",
+      "args": {"t": 0}
+    },
+    {
+      "watch": "preset.load",
+      "say": "On SOUND, open KITS and pick POWER.",
+      "page": "sound",
+      "args": {"for": "kit", "name": "POWER"},
+      "miss": "Choose POWER."
+    },
+    {
+      "watch": "drum.hit",
+      "say": "Add the kicks. The last pair comes closer together.",
+      "page": "notes",
+      "args": {"pad": 0},
+      "hits": [1, 9, 11],
+      "done": "That quick second kick gives the beat a push."
+    },
+    {
+      "watch": "drum.hit",
+      "say": "Add the snare on beats two and four.",
+      "page": "notes",
+      "args": {"pad": 1},
+      "hits": [5, 13],
+      "done": "The snare answers the kick. That is the backbeat."
+    },
+    {
+      "watch": "drum.hit",
+      "say": "Add a hat every other step. Keep the gaps even.",
+      "page": "notes",
+      "args": {"pad": 3},
+      "hits": [1, 3, 5, 7, 9, 11, 13, 15],
+      "done": "The hats keep time while the kick changes its spacing."
+    },
+    {
+      "watch": "transport.play",
+      "say": "Press PLAY. Count one, TWO, three, FOUR with the snare. Keep the beat running as you add the guitar.",
+      "touch": ["PLAY", "Snare on two and four."],
+      "done": "Hear the backbeat?"
+    },
+    {
+      "watch": "track.select",
+      "say": "Select KEYS. This track will play the guitar.",
+      "page": "sound",
+      "args": {"t": 2}
+    },
+    {
+      "watch": "preset.load",
+      "say": "Open PRESET on SOUND and pick CUBE DRIVE GTR, under PLUCK.",
+      "page": "sound",
+      "args": {"for": "patch", "name": "CUBE DRIVE GTR"},
+      "miss": "Choose CUBE DRIVE GTR."
+    },
+    {
+      "watch": "note.add",
+      "say": "Draw the lower note first. Listen, then stack the second note above it. That distance is a perfect fifth. Together they make a power chord.",
+      "touch": ["POWER CHORD", "Stack a perfect fifth."],
+      "page": "notes",
+      "try": {"notes": [{"s": 0, "n": 52, "l": 4, "v": 100}, {"s": 0, "n": 59, "l": 4, "v": 100}]},
+      "part": {"k": 0, "t": 2, "check": "notes"},
+      "done": "Without a third, the chord leaves major or minor open. Listen to how the bass changes its color."
+    },
+    {"watch": "track.select", "say": "Choose BASS in the track list.", "page": "sound", "args": {"t": 1}},
+    {
+      "watch": "preset.load",
+      "say": "Open PRESET on SOUND and pick FAT BASS.",
+      "page": "sound",
+      "args": {"for": "patch", "name": "FAT BASS"},
+      "miss": "Choose FAT BASS."
+    },
+    {
+      "watch": "note.add",
+      "say": "Give the bass an even pulse. Choose the pitches. Can you hear two bass notes for every beat?",
+      "touch": ["BASS", "Two notes per beat."],
+      "page": "notes",
+      "try": {"notes": [{"s": 0, "n": 40, "l": 2, "v": 100}]},
+      "part": {"k": 0, "t": 1, "check": "beats"},
+      "done": "Hear how the bass divides each beat in two."
+    },
+    {
+      "watch": "section.add",
+      "say": "In ARRANGE, choose ADD SECTION. The current patterns will play for four more bars.",
+      "touch": ["ADD SECTION", "Keep all three parts."],
+      "page": "arrange",
+      "guide": "A scene chooses a pattern or a rest for each track. A section sets how long the scene plays.",
+      "done": "Both scenes start with the same patterns."
+    },
+    {
+      "watch": "section.ghost",
+      "say": "With section 2 selected, press REPEAT. That scene will play twice.",
+      "touch": ["REPEAT", "Repeat section 2."],
+      "page": "arrange",
+      "args": {"k": 1},
+      "guide": "An outline marks the return of a scene. Sections 2 and 3 share the same pattern choices.",
+      "miss": "Undo the repeat. Select section 2 and press REPEAT."
+    },
+    {
+      "watch": "cell.set",
+      "say": "Click the outlined guitar cell in section 1. Choose REST to let drums and bass open the song.",
+      "touch": ["GUITAR", "Choose REST in LOOP."],
+      "page": "arrange",
+      "args": {"k": 0, "t": 2, "p": -1},
+      "guide": "Follow the third row across. The guitar rests at first, then plays in sections 2 and 3.",
+      "miss": "Undo that change. Choose REST in row 3 of section 1."
+    },
+    {
+      "watch": "section.launch",
+      "say": "Click the first LOOP heading and choose PLAY FROM HERE. Listen for the guitar at bar 9.",
+      "touch": ["PLAY FROM LOOP", "Guitar enters at bar 9."],
+      "page": "arrange",
+      "args": {"k": 0},
+      "listen": ["Drums and bass alone.", "Guitar joins the beat."],
+      "done": "Did the guitar change how the same beat felt?",
+      "guide": "The backbeat stays steady. Which sounds bigger, the opening or the next section?",
+      "miss": "Start at the first section."
+    },
+    {
+      "watch": "mix.smart",
+      "say": "On MIX, press SMART MIX.",
+      "touch": ["SMART MIX", "Can you hear the bass?"],
+      "page": "mix"
+    },
+    {
+      "watch": "file.export",
+      "say": "Press EXPORT PNG on the song row. The disk picture contains the song. Use IMPORT in FILES to open it again.",
+      "touch": ["EXPORT", "Save a disk picture."],
+      "page": "files"
+    }
+  ]
+}

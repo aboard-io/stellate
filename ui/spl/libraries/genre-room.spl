@@ -1,0 +1,521 @@
+# A GENRE ROOM: a lesson in any genre, read from the genre itself (use "genre-room"). The machine hands the room the
+# genre you picked as `genre`, its record from the catalogue (ui/genres.json): tempo and swing, meter, mode, chords,
+# form, the drummer's lanes, the three themes and who plays them; and `form`, the sections of the song you will write,
+# in the song's order ({name: "VERSE", lead: true, parts: [0, 1, 2, 3]}). genre_room(genre, form) writes the lesson: hear the band's song,
+# then write it yourself, the most important section first (where the melody lives), a part at a time on NOTES, each
+# checked against the genre's rules, until every section is yours. Every genre in the catalogue makes one; change the
+# words here and every lesson changes. genre-ears.spl writes the other lesson (GENRE EARS): the band's song, heard
+# a part at a time.
+use "room"
+use "theory"
+use "rhythm"
+
+# ---- reading the record
+
+# steps in a bar, and steps in a beat: 4/4 counts sixteenths, 3/4 twelve sixteenths, 12/8 twelve triplet eighths
+def bar_steps(g)
+  return g.pulse.steps
+end
+
+def beat_steps(g)
+  return g.pulse.beat
+end
+
+def beats(g)
+  return len(g.pulse.starts)
+end
+
+def meter_words(g)
+  if g.meter == "38"
+    return "three eighth notes a bar"
+  end
+  if g.meter == "68"
+    return "two beats, each divided into three"
+  end
+  if g.meter == "98"
+    return "three beats, each divided into three"
+  end
+  if g.meter == "78"
+    return "seven eighths grouped 2 + 2 + 3"
+  end
+  if g.meter == "58"
+    return "five eighths grouped 2 + 3"
+  end
+  if g.meter == "24"
+    return "two beats a bar"
+  end
+  if g.meter == "54"
+    return "five beats a bar"
+  end
+  if g.meter == "34"
+    return "three beats a bar"
+  end
+  if g.meter == "128"
+    return "four beats a bar, each split in three"
+  end
+  return "four beats a bar"
+end
+
+# the steps of the first bar where a lane (or a theme) plays: "x...x..." -> [0, 4]
+def hits(s, n)
+  let out = []
+  for i in grid_hits(s)
+    if i < n
+      push(out, i)
+    end
+  end
+  return out
+end
+
+# a step as it is counted aloud: 0 -> "1", 2 -> "1 and", 1 -> "1 e", 3 -> "1 a" (triplets: "1", "1 trip", "1 let")
+def counted(g, i)
+  return count_aloud(i, beat_steps(g))
+end
+
+def counts_list(g, steps)
+  let out = []
+  for i in steps
+    push(out, counted(g, i))
+  end
+  return out
+end
+
+# "a", "a and b", "a, b and c"
+def and_list(words)
+  if len(words) < 2
+    return join(words, "")
+  end
+  return join(slice(words, 0, len(words) - 1), ", ") + " and " + words[len(words) - 1]
+end
+
+def counts(g, steps)
+  let out = []
+  for i in steps
+    push(out, counted(g, i))
+  end
+  return join(out, ", ")
+end
+
+def lane(g, k)
+  if has(g.drums, k)
+    return hits(g.drums[k], bar_steps(g))
+  end
+  return []
+end
+
+# every step of the list is a beat, and every beat is there
+def on_beats(g, steps)
+  if len(steps) != beats(g)
+    return false
+  end
+  for i in steps
+    if index(g.pulse.starts, i) < 0
+      return false
+    end
+  end
+  return true
+end
+
+def kick_words(g)
+  let k = lane(g, "K")
+  if len(k) == 0
+    return "There is no kick: the pulse lives in the hands and the other drums."
+  end
+  if on_beats(g, k) and g.meter != "44"
+    return "The kick marks each group in " + g.pulse.name + "."
+  end
+  if on_beats(g, k)
+    return "The kick lands on every beat: four on the floor, the pulse you dance to."
+  end
+  return "The kick plays on " + counts(g, k) + "."
+end
+
+def back_words(g)
+  let s = lane(g, "S")
+  let c = lane(g, "C")
+  for i in c
+    push(s, i)
+  end
+  if len(s) == 0
+    return ""
+  end
+  let b = beat_steps(g)
+  let who = "snare"
+  if len(c) > 0 and len(lane(g, "S")) == 0
+    who = "clap"
+  end
+  if len(s) == 2 and s[0] == b and s[1] == 3 * b
+    return " The " + who + " comes on 2 and 4: the backbeat."
+  end
+  return " The " + who + " answers on " + counts(g, sort(s)) + "."
+end
+
+def hat_words(g)
+  let h = lane(g, "H")
+  let o = lane(g, "O")
+  let n = bar_steps(g)
+  if len(h) == n
+    return " The hats run every step."
+  end
+  if len(o) == beats(g) and len(o) > 0 and o[0] == beat_steps(g) / 2
+    return " The open hat sits between the beats, pulling each one forward."
+  end
+  if len(h) * 2 == n
+    return " The hats tick every other step."
+  end
+  return ""
+end
+
+# ---- the band's parts
+
+def degree_words(t, n)
+  let ds = []
+  for i in hits(t, n)
+    let d = t[i]
+    if index(ds, d) < 0
+      push(ds, d)
+    end
+  end
+  return join(sort(ds), ", ")
+end
+
+def bass_words(g)
+  let t = g.themes[0]
+  let n = bar_steps(g)
+  let notes = hits(t, n)
+  if len(notes) == 0
+    return "The bass waits out the first bar. Listen for where it comes in."
+  end
+  let k = lane(g, "K")
+  let with = 0
+  for i in notes
+    if index(k, i) >= 0
+      with = with + 1
+    end
+  end
+  let ds = degree_words(t, n)
+  let on = "scale degrees " + ds
+  if len(ds) == 1
+    on = "scale degree " + ds + ", the root"
+  end
+  let many = format("{n} notes", {n: len(notes)})
+  if len(notes) == 1
+    many = "one note"
+  end
+  let words = "The bass plays " + many + " a bar, on " + on + "."
+  if len(k) == 0
+    return words
+  end
+  if with == len(notes)
+    return words + " Every one lands with the kick: the two are one instrument."
+  end
+  if with == 0
+    return words + " None lands with the kick: the bass fills the gaps the drums leave."
+  end
+  return words + format(" {w} land with the kick, the rest between.", {w: with})
+end
+
+def mode_names()
+  return {ION: "major", DOR: "dorian, a minor with a bright sixth", PHR: "phrygian, a minor that falls a half step home",
+    LYD: "lydian, a major with a raised fourth", MIX: "mixolydian, a major with a flat seventh", AEO: "natural minor",
+    HAR: "harmonic minor, with a leading tone"}
+end
+def chord_names()
+  return {PLAIN: "plain triads", SEVENS: "seventh chords", NINE: "ninth chords",
+    DOM7: "dominant sevenths on every chord", JAZZ: "sevenths, with a dominant V"}
+end
+
+def chord_words(g)
+  if g.follow == "NONE" or g.keys == "LINE" or g.chant != ""
+    return "This example uses " + pitch_words(g) + ". Listen for the pitch that feels like home when the line settles."
+  end
+  let mode = g.mode
+  if not has(mode_names(), mode)
+    return "Listen for the home note. The melodic scale here is " + pitch_words(g) + "."
+  end
+  let ns = []
+  let first = g.cycles[0][0]
+  let vamp = true
+  for d in g.cycles[0]
+    let n = numeral(mode, d)
+    if g.chord == "DOM7" or (g.chord == "JAZZ" and d == 4)
+      n = upper(n) + "7"
+    end
+    push(ns, n)
+    if d != first
+      vamp = false
+    end
+  end
+  if vamp
+    return "The chords are " + chord_names()[g.chord] + " in " + mode_names()[mode] + ", a vamp on " + ns[0] + ": one chord, all the way."
+  end
+  let words = "The chords are " + chord_names()[g.chord] + " in " + mode_names()[mode] + ": " + join(ns, " ")
+  if g.hold
+    return words + ", each held two bars."
+  end
+  return words + ", a chord a bar."
+end
+
+def plays(g, k, otherwise)
+  if len(g.who) > k and g.who[k] != ""
+    return lower(g.who[k])
+  end
+  return otherwise
+end
+
+def sent_names()
+  return {VARY: "changes each phrase a little", LONG: "sings long phrases that take their time",
+    HOLD: "holds its notes and lets them ring", AABB: "says a phrase twice, then answers it twice", NONE: "keeps quiet"}
+end
+def plan_names()
+  return {SONG: "verses and choruses, with a bridge", DANCE: "long sections that add and take away parts, to build and drop",
+    HEAD: "a tune, solos over its changes, the tune again", BLUES: "twelve-bar choruses, one after another",
+    DUB: "a mix that is itself the music: parts drop out and echo away", ARC: "one long rise and fall",
+    AABA: "two statements, a contrasting bridge and a return", STROPHIC: "successive verses set to the same music",
+    RAP: "verses and hooks", PUNK: "short verses and choruses", RONDO: "a refrain returning between episodes",
+    EDM: "builds and drops"}
+end
+
+# A map date is a reference point, not a claim about the birth of a tradition.
+def origin(g)
+  if has(g, "notes") and g.notes
+    return g.notes
+  end
+  if has(g, "place") and g.place
+    return g.family + " · " + g.place
+  end
+  return g.family
+end
+
+def pitch_words(g)
+  if has(g, "tuning") and g.tuning
+    return lower(g.subj) + " with the " + lower(g.tuning.name) + " tuning preset"
+  end
+  let colors = {PMAJ: "major pentatonic", PENT: "minor pentatonic", PELOG: "a five-note approximation of pelog",
+    HIJAZ: "a twelve-tone outline of Hijaz", HOMAYUN: "a twelve-tone outline of Homayun",
+    SHUR: "a twelve-tone outline of Shur", CHAHARGAH: "a twelve-tone outline of Chahargah", BLUES: "the blues scale"}
+  if has(colors, g.subj)
+    return colors[g.subj]
+  end
+  if has(mode_names(), g.subj)
+    return mode_names()[g.subj]
+  end
+  return lower(g.subj)
+end
+
+def tempo_words(g)
+  if g.bpm < 90
+    return "slow"
+  end
+  if g.bpm < 120
+    return "medium"
+  end
+  if g.bpm < 150
+    return "quick"
+  end
+  return "fast"
+end
+
+# ---- the order you write in: the section that carries the song first
+
+# how much a section carries, by its name: the chorus, the drop or the head first (where the melody lives), the
+# intro and the outro last. A name not listed sits in the middle, ahead if the lead plays in it
+def weight(sec)
+  let order = ["CHORUS", "DROP", "HEAD", "HOOK", "VERSE", "SOLO", "BRIDGE", "BUILD", "BREAK", "PRE", "INTRO", "OUTRO", "TAG"]
+  let k = index(order, sec.name)
+  if k >= 0
+    return k
+  end
+  if sec.lead
+    return 4
+  end
+  return 9
+end
+
+def by_weight(form)
+  let keys = []
+  for i in range(len(form))
+    push(keys, format("{w}:{i}", {w: 10 + weight(form[i]), i: 10 + i}))
+  end
+  let out = []
+  for k in sort(keys)
+    push(out, form[num(slice(k, 3, 5)) - 10])
+  end
+  return out
+end
+
+def part_name(p)
+  return ["drums", "bass", "keys", "lead"][p]
+end
+
+# ---- what to write, and what to keep, for each part
+
+def drums_ask(g, sec)
+  let k = lane(g, "K")
+  let line = "On the grid, write the " + sec + "'s drums. "
+  if len(k) == 0
+    return line + "This genre keeps the kick out: build the pulse from the other drums."
+  end
+  if on_beats(g, k)
+    line = line + "Put the kick on every beat"
+  else
+    line = line + "Put the kick on " + counts(g, k)
+  end
+  let s = lane(g, "S")
+  for i in lane(g, "C")
+    push(s, i)
+  end
+  if len(s) > 0
+    return line + ", and the backbeat on " + and_list(counts_list(g, sort(s))) + "."
+  end
+  return line + "."
+end
+
+def bass_ask(g, sec)
+  let t = g.themes[0]
+  let n = max(2, len(hits(t, bar_steps(g))))
+  let ds = degree_words(t, bar_steps(g))
+  let on = "the degrees " + ds
+  if len(ds) == 1
+    on = "the root"
+  end
+  return format("Write the {s}'s bass: about {n} notes in the bar, low down, on {o}. The chords move it for you.", {s: sec, n: n, o: on})
+end
+
+def keys_ask(g, sec)
+  if g.keys == "STAB"
+    return "Write the " + sec + "'s keys as chords: stack two or three notes on the same step, short and on the rhythm. Write against the first chord; the rest follow."
+  end
+  return "Write the " + sec + "'s keys as a line: a few notes in the scale that move with the changes. Write against the first chord; the rest follow."
+end
+
+def lead_ask(g, sec)
+  return "Write the " + sec + "'s melody: four notes or more, in the scale, with rests to breathe. Sing it first, then write it."
+end
+
+def ask_for(g, sec, p)
+  if p == 0
+    return drums_ask(g, sec)
+  end
+  if p == 1
+    return bass_ask(g, sec)
+  end
+  if p == 2
+    return keys_ask(g, sec)
+  end
+  return lead_ask(g, sec)
+end
+
+# what a kind of section is for, said when you start writing it
+def section_words(sec)
+  let w = {VERSE: "The verse tells the story: leave it thinner than the chorus, so the chorus lands.",
+    CHORUS: "The chorus is the part people sing back.", DROP: "The drop is where everything arrives at once.",
+    HEAD: "The head is the tune everyone plays together.", INTRO: "The intro sets the table: often a few parts, not all.",
+    OUTRO: "The outro lets the song go: drop parts away.", BUILD: "The build rises: more hits toward its end, held back at its start.",
+    BREAK: "The break takes things away, so their return is felt.", BRIDGE: "The bridge goes somewhere new before coming home.",
+    SOLO: "The solo leaves room for one voice to wander.", TAG: "The tag says the last line again, and ends."}
+  if has(w, sec)
+    return w[sec]
+  end
+  return "Each section says the song a little differently."
+end
+
+# the first time a part is written, what the genre does with it; after that, what this section asks of it
+def recap_for(g, sec, p, first)
+  if not first
+    return format("The {s} has its {p}. ", {s: lower(sec), p: part_name(p)}) + section_words(sec)
+  end
+  if p == 0
+    return kick_words(g) + back_words(g) + hat_words(g)
+  end
+  if p == 1
+    return bass_words(g)
+  end
+  if p == 2
+    return chord_words(g)
+  end
+  return "The lead " + sent_names()[g.sent] + ". It is the part people sing back: the rest of the song is built to hold it."
+end
+
+# ---- the lesson
+
+def study_room(g)
+  let lesson = []
+  let slow = max(40, g.bpm - 24)
+  push(lesson, step("Hear " + g.title, [listen(6000)],
+    "Press PLAY. " + g.listen, played(1), g.author + ". This reading uses " + g.instrument + "."))
+  push(lesson, step("Count one bar", [tempo(slow), listen(6000)],
+    format("Lower TEMPO below {b}. Count {m}.", {b: slow + 6, m: meter_words(g)}),
+    slower(slow + 6), "Tap the start of each bar. Keep tapping through the gaps."))
+  push(lesson, step("Follow one part", [listen(8000)],
+    "Play again slowly. " + g.question, played(1), g.answer))
+  push(lesson, step("Feel the pulse", [tempo(g.bpm + 12), listen(4500)],
+    format("Raise TEMPO past {b}. Tap just the strongest beats.", {b: g.bpm + 5}),
+    faster(g.bpm + 5), "The tempo changes how many details you can follow in one beat."))
+  push(lesson, step("Hear the change", [passage(g.cue, bar_steps(g), 8000)],
+    "Press PLAY. " + g.returnCue, played(1),
+    "Press PLAY again. Can you hear the change coming a beat early?"))
+  push(lesson, step("Compare two takes", [another(), listen(6000)],
+    "Choose ANOTHER. Listen for a change in touch, pace or distance.",
+    ran("room.another"), "The pitches and rhythms come from the same edition. The performance changes."))
+  push(lesson, step("Try the opening again", [listen(6000)],
+    "Press PLAY. Can you tap the pulse and hum the tune together?",
+    played(1), "Source edition · " + g.edition))
+  return {title: g.name, surface: "band", genre: g.name, track: 0, lesson: lesson}
+end
+
+# how the parts of a tradition's ensemble share the work, said while you listen (the genre's practice)
+def practice_words(g)
+  if not has(g, "practice")
+    return ""
+  end
+  if g.practice == "DRONE"
+    return " Hum the steady low note while the voice above it moves."
+  end
+  if g.practice == "RESPONSE"
+    return " Listen for one bar from the lead, then a bar from the keys."
+  end
+  if g.practice == "INTERLOCK"
+    return " Listen for the way the keys and the lead fit between each other's attacks."
+  end
+  return ""
+end
+
+def genre_room(g, form)
+  if has(g, "study") and g.study
+    return study_room(g)
+  end
+  let name = g.name
+  let lesson = []
+  push(lesson, step("Hear " + name,
+    [example(8000)],
+    "Choose HEAR THE BAND: a " + name + " song by the studio's band. Listen to what the drums, the bass, the keys and the lead each do." + practice_words(g),
+    ran("room.example"),
+    format("{o}. It runs at {b} beats a minute, {t}, in {m}. Now you write one.", {o: origin(g), b: g.bpm, t: tempo_words(g), m: meter_words(g)})))
+  let done = 0
+  for sec in by_weight(form)
+    # the parts this section has (a break may have no drums); a form without them: all three, and the lead if it sings
+    let parts = [0, 1, 2]
+    if sec.lead
+      push(parts, 3)
+    end
+    if has(sec, "parts")
+      parts = sec.parts
+    end
+    for p in parts
+      let goal = "Write the " + lower(sec.name) + "'s " + part_name(p)
+      let ask = ask_for(g, sec.name, p)
+      if p == 0 and done > 0
+        ask = section_words(sec.name) + " " + ask
+      end
+      push(lesson, writestep(sec.name, p, goal, ask, recap_for(g, sec.name, p, done == 0)))
+    end
+    done = done + 1
+  end
+  push(lesson, step("Hear your " + name + " song",
+    [listen(8000)],
+    "Press PLAY: every section is yours now. Choose HEAR THE BAND to compare.",
+    played(1),
+    "That is a " + name + " song, written by you. The song's form is " + plan_names()[g.plan] + ". Open it in the editor to keep going."))
+  return {title: name, surface: "band", genre: name, track: 0, lesson: lesson}
+end

@@ -8,6 +8,7 @@
 # @icon mg:EUCLID
 use "euclid"
 use "songs"
+use "theory"
 
 # ---- the score's words
 # a drum track, its kit, level, pan and sends (its FOLLOW is OFF: a drum track follows nothing)
@@ -86,12 +87,6 @@ def held(chords, up, level)
   end
   return out
 end
-# the pattern shown, sized, its notes; named by its necklace's picture where one is given
-def pattern(name, steps, notes)
-  pattern.name value=name
-  pattern.len value=steps
-  note.add notes=notes
-end
 # a necklace's name: its picture (16 letters are a pattern's name at most)
 def named(ring)
   return slice(picture(ring[0], ring[1], ring[2]), 0, 16)
@@ -115,7 +110,7 @@ sequence(0, [["I", "MIN"], ["VI", "MAJ"], ["VII", "MAJ"], ["I", "MIN"]])
 let roots = [40, 36, 38, 40]
 let chords = [[59, 64, 67], [60, 64, 67], [57, 62, 66], [59, 64, 67]]
 # the five notes the tunes walk on, over two octaves: E G A B D
-let five = [64, 67, 69, 71, 74, 76, 79, 81, 83, 86]
+let five = scale_notes("E4", "PENTA MINOR", 2)
 
 # ---- the necklaces: [steps, beads, turn]. The second set is the first, each turned so that another of its beads
 # (the random source picks which) comes on the one

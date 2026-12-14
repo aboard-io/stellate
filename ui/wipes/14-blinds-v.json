@@ -1,0 +1,14 @@
+{
+  "title": "Blinds V",
+  "about": "The columns open together. Change 32 and 31 to 16 and 15 for thinner slats.",
+  "family": "CLASSIC",
+  "name": "BLINDS V",
+  "tiles": ["BLINDS V"],
+  "nodes": [
+    ["x", "X", 20, 20],
+    ["slat", "MOD", 144, 20, {"a": "x", "b": 32}],
+    ["span", "MULT", 268, 20, {"a": "slat", "b": 255}],
+    ["edge", "DIV", 392, 20, {"a": "span", "b": 31}],
+    ["out", "OUT", 516, 20, {"v": "edge"}]
+  ]
+}

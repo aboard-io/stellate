@@ -286,6 +286,8 @@ interface RegionOpts {
   keepEdit?: boolean;
   /** its tooltip shows while a field is typed in (the console's list); noDoc: no command docs under it */
   tipInEdit?: boolean; noDoc?: boolean;
+  /** it takes the keys once pressed (K.focus, K.keyFor): the id they go to */
+  focus?: string;
   /** the overlap lint: a background meant to be covered */
   under?: boolean;
   /** the overlap lint: a handle drawn over what is under it */
@@ -528,6 +530,8 @@ interface SliderOpts extends BarOpts {
   typed?: boolean;
 }
 interface ListOpts {
+  /** rows that are no control (a picture spanning several rows, HELP's): no region of their own */
+  bare?: (i: number) => boolean;
   n: number; rowH?: number; sel?: number; /** a page of text: no stripes, no hover */ plain?: boolean;
   draw: (i: number, x: number, y: number, w: number, h: number, hover: boolean, selected: boolean) => void;
   click?: (i: number) => void; dbl?: (i: number) => void; tip?: (i: number) => string;
@@ -555,7 +559,11 @@ interface ScrollbarHandle { by(n: number): void; to(v: number): void; wheel(d: n
 /** a scroll bar drawn this frame (the scroll lint) */
 interface BarRecord { id: string; axis: 'x' | 'y'; x: number; y: number; w: number; h: number; area: Rect; pos: number; view: number; total: number }
 interface MeterOpts { up?: boolean; segs?: number; dim?: boolean | number; bg?: Colour; unlit?: Colour; pad?: number }
-interface PanelOpts { face?: Colour; col?: Colour; icon?: string; ink?: Colour; acc?: Colour | null; right?: number }
+interface PanelOpts { face?: Colour; col?: Colour; /** what the panel's things belong to: its bars, lit buttons and shapes take this colour */ own?: Colour | null; icon?: string; ink?: Colour; acc?: Colour | null; right?: number }
+/** a cell of K.form: a command's name, or the command with its own options, a caption, a shape, a fold */
+type FormCell = string | { cmd?: string; args?: CommandArgs; w?: string | number; h?: number; id?: string; label?: string | null; as?: 'bar' | 'field' | 'pick' | 'seg'; head?: string; gap?: number; text?: string; col?: Colour;
+  radar?: FormCell[]; xy?: FormCell[]; title?: string; more?: string; rows?: (FormCell | FormCell[])[]; tip?: string; [k: string]: unknown };
+interface FormOpts { args?: CommandArgs; lw?: number; h?: number; gap?: number; headCol?: Colour; tags?: Record<string, boolean> }
 /** a panel drawn this frame and where its regions start */
 interface PanelBox extends Rect { title: string; at: number; layer: number; stop?: false }
 /** where a page's panels end */
@@ -706,6 +714,28 @@ interface S88KitApi {
   panels: PanelRecord[];
   /** a panel; returns its inside */
   panel(x: number, y: number, w: number, h: number, title: string | null | undefined, o?: PanelOpts): Rect;
+  /** the owner colour the controls drawn now take (a panel's own; K.owner sets it where there is no panel) */
+  own: Colour | null; owner(col: Colour | null | undefined): void;
+  /** the cube (toolkit/cube.js, docs/HIG.md 1): a place in three axes, its paths, seen five ways */
+  cube: CubeKit;
+  /** the person asks for less motion: every moving picture stands still */
+  still: boolean;
+  /** what takes the keys: the id of what was pressed last (a region's focus), and each one's keys, set as it draws */
+  focus: string | null;
+  keyFor: Record<string, { fn: (e: KeyInfo) => boolean, hits: Region[] }>;
+  /** the smart controls (toolkit/form.js, docs/HIG.md) */
+  control(id: string, x: number, y: number, w: number, h: number, cmd: string, args?: CommandArgs, o?: any): unknown;
+  cellId(c: any, n?: number): string;
+  /** a moving picture, in small: fn(place 0..1, seconds) -> -1..1 */
+  tiny(x: number, y: number, w: number, h: number, fn: (p: number, t: number) => number, col?: Colour): void;
+  form(id: string, r: Rect, rows: (FormCell | FormCell[])[], o?: FormOpts): number; formHeight(rows: (FormCell | FormCell[])[], o?: FormOpts): number;
+  /** a chip dragged onto a control that can be moved (HIG 10) */
+  source(id: string, x: number, y: number, w: number, h: number, o: { label: string, art?: (p: number) => number, pic?: (x: number, y: number, w: number, h: number) => void, picW?: number, on?: boolean, col?: Colour, tip?: string, cmds?: string[], drop: (dest: any) => void, click?: () => void }): void; dropDest: any;
+  more(id: string, x: number, y: number, w: number, o?: { label?: string, less?: string, tip?: string, face?: Colour }): boolean; isMore(id: string): boolean;
+  /** a named control's name width: the widest among those at the same left edge (docs/HIG.md 2, tabular) */
+  labelW(x: number, w: number, label: string, lw?: number): number;
+  radar(id: string, x: number, y: number, w: number, h: number, axes: any[], o?: { title?: string, col?: Colour }): void;
+  xy(id: string, x: number, y: number, w: number, h: number, a: any, b: any, o?: { title?: string, col?: Colour, ids?: [string, string], curve?: (x: number) => number, draw?: (x: number, y: number, w: number, h: number) => void }): void;
   section(x: number, y: number, w: number, title: string, c?: Colour): void;
   bevel3(x: number, y: number, w: number, h: number, pressed: boolean | null | undefined, face: Colour, hi?: Colour, lo?: Colour): void;
   sunken(x: number, y: number, w: number, h: number, face: Colour): void;
@@ -804,3 +834,87 @@ interface S88KitApi {
   signed(v: number): string;
 }
 declare var S88K: S88KitApi;
+
+// ======================================================================= K.cube (toolkit/cube.js)
+/** a cube's view: the wire cube, three flat faces, the lattice laid flat, a path in time, a wrapped plane tiled */
+type CubeViewName = 'wire' | 'slices' | 'frames' | 'ribbon' | 'torus';
+/** what is at a place of a cube: a wave (one cycle, -1..1), a name (a chord), a colour */
+interface CubeRead { wave?: ((p: number) => number) | null; label?: string; col?: Colour }
+/** a place of a path, 0..127 on each axis; time in ms to reach it from the one before (or sync, a note length) */
+interface CubePlace { x: number; y: number; z: number; time?: number; sync?: number; smooth?: number }
+/** a path drawn through a cube. live: where it is now ([x, y, z, from, to, f], the engine's pathPos) */
+interface CubePath { places: CubePlace[]; loop?: number; rel?: number; col?: Colour; live?: number[] | null }
+/** how a path is changed: each through its command (the region names it), a drag's many one undo step (merge) */
+interface CubePathEdit {
+  cmds: string[];
+  add(at: number, p: number[], merge?: string): void;
+  move(i: number, p: number[], merge?: string): void;
+  del(i: number): void;
+  /** the loop and release points (none: no flags drawn) */
+  point?(key: 'loop' | 'rel', i: number, merge?: string): void;
+  /** a place's time (none: the ribbon's times are not dragged) */
+  time?(i: number, ms: number, merge?: string): void;
+  smooth?(i: number, on: boolean): void;
+  /** told when a place is selected (a page that keeps its own selection: CHORDS' chord) */
+  select?(i: number): void;
+  /** the place's time in ms, its note length read at the tempo */
+  ms?(p: CubePlace): number;
+}
+/** a cube, described (K.cube): what it holds and how it moves, never how it is drawn */
+interface CubeDesc {
+  dims: number[];
+  wrap?: boolean[];
+  axes?: string[];
+  origin?: number[] | null;
+  /** the point: three bound values (C.bind's), each dragged through its command; null: it is not set by hand */
+  point?: any[] | null;
+  /** where the engine has it now, 0..127 */
+  live?: number[] | null;
+  read?: ((x: number, y: number, z: number) => CubeRead | null) | null;
+  /** named places; one with drop is a tag dragged to another place (FRAMES), drop.to(the place) when let go */
+  marks?: { name: string, at: number[], drop?: { cmd: string, args?: CommandArgs, tip?: string, to(p: number[]): void } }[];
+  /** the moves from the selected place (FRAMES): an arrow to where each lands, a button there that runs it */
+  moves?: { label: string, to: number[], cmd: string, args?: CommandArgs, tip?: string }[];
+  /** the picture alone: no strip (its words, its buttons) over it */
+  bare?: boolean;
+  /** in FRAMES, a name under each depth's block (MAJOR, MINOR) */
+  depthNames?: string[];
+  /** the views it offers (all it can, else) */
+  views?: CubeViewName[];
+  /** a glyph's click (under 40 px: the cube at its smallest) */
+  click?: { cmd: string, args?: CommandArgs, tip?: string } | null;
+  paths?: CubePath[];
+  /** the path a click in space edits (an index of paths): while one is, the point is the path's */
+  edit?: number | null;
+  pathEdit?: CubePathEdit | null;
+  col?: Colour;
+  view?: CubeViewName;
+  title?: string;
+  /** the strip says only this (a view's name, where another cube beside it says what is at the point) */
+  name?: string;
+  /** the two commands every cube gets: a slow walk of its own, and a path of where it has been */
+  wander?: { cmd: string, args?: CommandArgs } | null;
+  retrace?: { cmd: string, args?: CommandArgs, key?: string } | null;
+  /** a button to show it larger (or smaller again) */
+  expand?: { cmd: string, args?: CommandArgs, label: string } | null;
+  still?: boolean;
+}
+/** a cube's own state between frames; drawn: where the point was drawn last, on the view's main space (x, y) */
+interface CubeState { at: number[]; trail: { at: number[], t: number }[]; key: string; view: CubeViewName; phase: number; sel: number; hover: number[] | null; drawn?: number[] | null }
+interface CubeKit {
+  (id: string, x: number, y: number, w: number, h: number, o: CubeDesc): void;
+  VIEWS: CubeViewName[];
+  /** each view's name, as its button says it */
+  NAMES: Record<string, string>;
+  /** the views a cube can show (TORUS only with an axis wrapped) */
+  viewsOf(o: CubeDesc): CubeViewName[];
+  /** the view it shows at a size (remembered per cube, else SLICES when small, else its own) */
+  viewOf(id: string, o: CubeDesc, w: number, h: number): CubeViewName;
+  state(id: string): CubeState | undefined;
+  /** a lighter tint of a colour (a path's) */
+  light(c: Colour): Colour;
+  /** lattice place k of n along an axis, 0..127 (a wrapped axis: one turn is 128) */
+  lattice(k: number, n: number, wrap?: boolean): number;
+  /** where a cube's point has been (its trail), as places to walk again: at most sixteen, the time between each */
+  retrace(id: string): CubePlace[];
+}

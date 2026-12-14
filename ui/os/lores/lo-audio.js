@@ -28,7 +28,7 @@ function clipsView(r, p) {
   const num = (/** @type {'at' | 'loops' | 'gain' | 'fadeIn' | 'fadeOut'} */ key) => ({ num: 'audio.value', args: { key }, label: F[key][0], o: { min: F[key][1], max: F[key][2], def: F[key][3], step: F[key][4], fmt: FM[key] } });
   LO.form('lo.au.c', b, [
     { row: [B('audio.import', {}, 'IMPORT', 'import'), B('audio.sample', {}, 'SAMPLE', 'oSAMPLE'), B('audio.remove', {}, 'REMOVE', 'trash')] },
-    { head: cls.length ? 'CLIPS' : 'NO CLIPS YET' },
+    { head: 'CLIPS' },
     ...cls.map((q, k) => { const t = takeOf(q.media); return { row: [B('audio.clip', { k }, fmtStep(q.at || 0) + ' ' + (t ? t.name : 'NO TAKE'), 'mAUDIO', { on: k === a.clip, col: G.TRACK[U.track % 8], ink: 'ink' })] }; }),
     cl ? { head: 'THE CLIP' } : null,
     cl ? { row: [num('at'), num('loops')] } : null,

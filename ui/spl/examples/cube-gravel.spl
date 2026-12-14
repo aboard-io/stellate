@@ -1,0 +1,6 @@
+# GRAVEL: a cube from sine to square across X, dirtier up Y. Its corners are a map of places, not a function:
+# each "i j" names one, and the ones between are worked out by blend.
+# The CUBE page's GALLERY makes it and plays it on the operator you are on. RUN it here to make it in your song.
+use "cube"
+let c = cube_as("GRAVEL", "wave", [2, 2], {"0 0": "sine", "1 0": "square", "0 1": layer(sine(), noise_wave(0.4, 7)), "1 1": fold("square", 2)})
+say "GRAVEL: a cube of " + str(len(c.frames)) + " waves"

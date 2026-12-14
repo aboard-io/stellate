@@ -1,9 +1,10 @@
-# SOFT FOLK, of the COUNTRY family: 88 BPM, straight, 4/4, in G ION.
+# SOFT FOLK, FOLK · 88 BPM, straight, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js soft-folk
 use "genres"
 use "grooves"
 
 genre("SOFT FOLK", "COUNTRY")
+tradition("FOLK")
 tempo(88, 0)
 meter("4/4")
 key("G", "ION", "PMAJ")

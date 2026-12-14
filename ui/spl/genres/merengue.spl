@@ -1,9 +1,10 @@
-# MERENGUE, a family of its own: 150 BPM, straight, 4/4, in C ION.
+# MERENGUE, LATIN DANCE · 150 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js merengue
 use "genres"
 use "grooves"
 
 genre("MERENGUE", "")
+tradition("LATIN DANCE")
 tempo(150, 0)
 meter("4/4")
 key("C", "ION", "ION")
@@ -19,7 +20,7 @@ themes(themes_merengue())
 drummer("DRUM:PERC KIT", "PERC", -11, 0)
 bass("PHYS:PLUCK", "BASS", 0, 19, 0)
 chair3("ANALOG:WIND", "SQUEEZE", "KEYS", "LINE", -9, 0)
-lead("FM6:SAX", "SAX", "HORN", "VARY", "NONE", 1, 0)
+lead("PATCH:TENOR SAX PLAYED", "TENOR SAX", "HORN", "VARY", "NONE", 1, 0)
 colour(0, "OFF", 0, 0, 0, 0, 15, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "CHOR", 40, 60, 0, 0, 20, "TREM", 16, "8", -10)

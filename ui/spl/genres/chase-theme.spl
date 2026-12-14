@@ -1,9 +1,10 @@
-# CHASE THEME, of the SYNTHPOP family: 124 BPM, straight, 4/4, in D AEO.
+# CHASE THEME, SCREEN MUSIC · 124 BPM, straight, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js chase-theme
 use "genres"
 use "grooves"
 
 genre("CHASE THEME", "SYNTHPOP")
+tradition("SCREEN MUSIC")
 tempo(124, 0)
 meter("4/4")
 key("D", "AEO", "AEO")

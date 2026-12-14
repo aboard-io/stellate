@@ -24,58 +24,53 @@ const ACTS = ['loop.rec', 'loop.play', 'loop.dub', 'loop.stop', 'loop.undo', 'lo
 
 /** @param {{ x: number, y: number, w: number, h: number }} r */
 function draw(r) {
-  const b = V.header(r, U.looper.loss?'LOSS STUDIO':'LOOPER', 'loop', 'g2'), lp = M.looper;
-  K.button('lp.loss',r.x+162,r.y+4,121,18,{cmd:'loss.view',label:U.looper.loss?'LOOPER':'LOSS STUDIO',icon:U.looper.loss?'loop':'studioLoss'});
-  K.button('lp.cycle', r.x + r.w - 110, r.y + 4, 104, 18, { cmd: 'loop.cycle', primary: true, label: 'FOOTSWITCH', font: 'small' });
-  if (U.looper.loss) K.slider('loss.dry',r.x+r.w-250,r.y+4,136,18,
-    C.bind('loss.dry',{},{label:'SONG',inside:true,fmt:v=>v+'%'}));
-  else {
-    K.button('lp.learn', r.x + r.w - 180, r.y + 4, 66, 18, { cmd: 'loop.learn', font: 'small', col: 'amber', icon: null });
-    K.field('lp.cc', r.x + r.w - 250, r.y + 4, 66, 18, Object.assign(C.bind('loop.cc'), { label: 'CC', fmt: (/** @type {number} */ v) => (v < 0 ? 'OFF' : String(v)) }));
-  }
+  const loss = !!U.looper.loss, lp = M.looper, view = (/** @type {boolean} */ want) => () => { if (!!U.looper.loss !== want) C.exec('loss.view'); };
+  const b = V.header(r, 'LOOPER', 'loop', { views: [
+      { id: 'lp.looper', cmd: 'loss.view', label: 'LOOPER', icon: 'loop', on: !loss, click: view(false), tip: 'The four loops' },
+      { id: 'lp.loss', cmd: 'loss.view', label: 'LOSS STUDIO', icon: 'studioLoss', on: loss, click: view(true) }],
+    actions: [loss && { id: 'loss.stopAll', cmd: 'loss.stopAll', label: 'STOP ALL', col: 'rec', w: 106 },
+      { id: 'lp.cycle', cmd: 'loop.cycle', primary: true, label: 'FOOTSWITCH', font: 'small', w: 104 }] });
   const cycle=A.playing() && A.loopCycle();
-  if (cycle) {
-    const left=U.looper.loss?402:290;
-    K.loopCount(r.x+left,r.y+13,r.w-left-256,cycle);
-  }
-  if (U.looper.loss) {
-    K.button('loss.stopAll',r.x+290,r.y+4,106,18,{cmd:'loss.stopAll',label:'STOP ALL',col:'rec'});
-    return studio(b);
-  }
-  const x0 = b.x + 8, w0 = b.w - 16;
-  let y = b.y + 6;
-  // ---- the input
-  const inp = (M.audioRec && M.audioRec.input) || 0;
-  K.label('lp.inL', x0, y + 6, 40, 'INPUT', 'g5', 'small');
-  K.meter(x0 + 44, y + 3, Math.min(240, w0 - 44), 6, inp, {});
-  K.region(x0 + 44, y, Math.min(240, w0 - 44), 12, { id: 'lp.in', tip: 'The input level: the microphone or the host\'s input' });
-  y += 20;
-  // ---- the loops, a row each
-  const RH = 18, cs = K.cols(x0, w0, [24, '2.2fr', '3fr'].concat(ACTS.map(() => 22)), 4);
-  const fs = K.cols(x0 + 28, w0 - 28, ['1fr', '1fr', '2fr', '1fr'], 6);
+  if (cycle) K.loopCount(b.hx,r.y+13,b.hw,cycle);
+  if (loss) return studio(b);
+  // (docs/HIG.md 1, 6) THE INPUT: its level and MONITOR; what is set once a studio (the bar KEEP lands on, the trim, the
+  // pedal's CC) under its MORE, the fold 'looper', which also brings each loop's rarer buttons and its FADE
+  const x0 = b.x + 6, w0 = b.w - 12, more = K.isMore('looper'), RH = K.H;
+  let y = b.y;
+  const inp = (M.audioRec && M.audioRec.input) || 0, ih = 18 + 12 + (more ? 2 : 1) * K.ROW;
+  const ip = K.panel(x0, y, w0, ih, 'THE INPUT', { own: 'select', icon: 'loop', right: 64 });
+  K.more('looper', x0 + w0 - 58, y + 2, 54, { tip: 'KEEP\'s bar, the trim, the pedal; each loop\'s HALF, DOUBLE, REVERSE and FADE' });
+  const ic = K.cols(ip.x, ip.w, ['1fr', 90], 6);
+  K.meter(ic[0][0], ip.y + 5, ic[0][1], 8, inp, {});
+  K.region(ic[0][0], ip.y, ic[0][1], RH, { id: 'lp.in', tip: 'The input level: the microphone or the host\'s input' });
+  K.button('lp.mon', ic[1][0], ip.y, ic[1][1], RH, { cmd: 'loop.monitor', label: 'MONITOR', font: 'small', col: 'amber' });
+  if (more) { const sc = K.cols(ip.x, ip.w, ['1fr', '1fr', '1fr', 90], 6), sy = ip.y + K.ROW;
+    K.field('lp.bar', sc[0][0], sy, sc[0][1], RH, Object.assign(C.bind('loop.bar'), { label: 'KEEP AT' }));
+    K.field('lp.trim', sc[1][0], sy, sc[1][1], RH, Object.assign(C.bind('loop.trim'), { label: 'TRIM', fmt: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v + ' MS' }));
+    K.field('lp.cc', sc[2][0], sy, sc[2][1], RH, Object.assign(C.bind('loop.cc'), { label: 'CC', fmt: (/** @type {number} */ v) => (v < 0 ? 'OFF' : String(v)) }));
+    K.button('lp.learn', sc[3][0], sy, sc[3][1], RH, { cmd: 'loop.learn', font: 'small', col: 'amber', icon: null }); }
+  y += ih + 8;
+  // a loop a panel: its title says which and how it stands (a click picks it for the footswitch); where it plays, its
+  // length and its buttons in a row; under them its level (a bar), what it plays through, and KEEP
+  const acts = more ? ACTS : ACTS.filter(id => !/half|double|reverse/.test(id)), PH = 18 + 12 + 2 * K.ROW;
   for (let k = 0; k < 4; ++k) {
-    const l = A.loopOf(k), a = { k }, ry = y + k * (RH * 2 + 14), sel = (lp.sel | 0) === k;
-    K.button('lp.k' + k, cs[0][0], ry, cs[0][1], RH * 2 + 4, { cmd: 'loop.pick', args: a, col: 'select' });
-    K.elide('lp.st' + k, cs[1][0], ry + RH / 2, cs[1][1], A.loopWord(l) + (l.steps ? ' · ' + A.loopLen(l) : ''), COL[l.state] || 'ink', 'small');
-    // where it plays: a bar along its length
-    const px = cs[2][0], pw = cs[2][1]-98;
-    duration('lp.length'+k,px+pw+4,ry,94,RH,k);
-    G.well(px, ry + 3, pw, RH - 6, 'well');
-    if (l.frames > 0) G.fill(px + 1, ry + 4, Math.max(1, (pw - 2) * Math.max(0, Math.min(1, A.loopProgress(k)))), RH - 8, COL[l.state] || 'select');
-    K.region(px, ry, pw, RH, { id: 'lp.pos' + k, tip: l.frames > 0 ? 'Where loop ' + (k + 1) + ' plays' : 'Loop ' + (k + 1) + ' is empty' });
-    ACTS.forEach((id, i) => K.button('lp.' + id.slice(5) + k, cs[3 + i][0], ry, cs[3 + i][1], RH, { cmd: id, args: a, label: '', col: id === 'loop.reverse' ? 'select' : undefined }));
-    const fy = ry + RH + 4;
-    K.field('lp.lv' + k, fs[0][0], fy, fs[0][1], RH, Object.assign(C.bind('loop.level', a), { label: 'LEVEL', fmt: (/** @type {number} */ v) => v + '%' }));
-    K.field('lp.fd' + k, fs[1][0], fy, fs[1][1], RH, Object.assign(C.bind('loop.fade', a), { label: 'FADE', fmt: (/** @type {number} */ v) => v + '%' }));
-    if (M.song.loss?.[k]?.on) K.button('lp.route'+k,fs[2][0],fy,fs[2][1],RH,{cmd:'loss.view',label:'TRACKS TO MASTER',font:'small'});
-    else K.pick('lp.tr' + k, fs[2][0], fy, fs[2][1], RH, Object.assign(C.bind('loop.track', a), { label: 'THROUGH', menuW: 150 }));
-    K.button('lp.keep' + k, fs[3][0], fy, fs[3][1], RH, { cmd: 'loop.keep', args: a, font: 'small' });
-    if (sel) G.fill(x0 - 6, ry, 3, RH * 2 + 4, 'select');
+    const l = A.loopOf(k), a = { k }, py = y + k * (PH + 8), sel = (lp.sel | 0) === k;
+    const p = K.panel(x0, py, w0, PH, 'LOOP ' + (k + 1) + ' · ' + A.loopWord(l) + (l.steps ? ' · ' + A.loopLen(l) : ''), { own: sel ? 'amber' : 'select', icon: 'loop' });
+    K.region(x0, py, w0, 18, { id: 'lp.k' + k, cursor: 'finger', cmd: 'loop.pick', args: a, tip: C.tipOf('loop.pick', a), click: () => C.exec('loop.pick', a) });
+    const cs = K.cols(p.x, p.w, ['1fr', 94].concat(acts.map(() => 22)), 4), px = cs[0][0], pw = cs[0][1];
+    G.well(px, p.y + 3, pw, RH - 6, 'well');
+    if (l.frames > 0) G.fill(px + 1, p.y + 4, Math.max(1, (pw - 2) * Math.max(0, Math.min(1, A.loopProgress(k)))), RH - 8, COL[l.state] || 'select');
+    K.region(px, p.y, pw, RH, { id: 'lp.pos' + k, tip: l.frames > 0 ? 'Where loop ' + (k + 1) + ' plays' : 'Loop ' + (k + 1) + ' is empty' });
+    duration('lp.length' + k, cs[1][0], p.y, cs[1][1], RH, k);
+    acts.forEach((id, i) => K.button('lp.' + id.slice(5) + k, cs[2 + i][0], p.y, cs[2 + i][1], RH, { cmd: id, args: a, label: '', col: id === 'loop.reverse' ? 'select' : undefined }));
+    const fy = p.y + K.ROW, fs = K.cols(p.x, p.w, more ? ['2fr', '1fr', '2fr', 90] : ['2fr', '2fr', 90], 6), n = fs.length;
+    K.slider('lp.lv' + k, fs[0][0], fy, fs[0][1], RH, Object.assign(C.bind('loop.level', a), { label: 'LEVEL', lw: 44, vw: 40, fmt: (/** @type {number} */ v) => v + '%' }));
+    if (more) K.field('lp.fd' + k, fs[1][0], fy, fs[1][1], RH, Object.assign(C.bind('loop.fade', a), { label: 'FADE', fmt: (/** @type {number} */ v) => v + '%' }));
+    if (M.song.loss?.[k]?.on) K.button('lp.route' + k, fs[n - 2][0], fy, fs[n - 2][1], RH, { cmd: 'loss.view', label: 'TRACKS TO MASTER', font: 'small' });
+    else K.pick('lp.tr' + k, fs[n - 2][0], fy, fs[n - 2][1], RH, Object.assign(C.bind('loop.track', a), { label: 'THROUGH', menuW: 150 }));
+    K.button('lp.keep' + k, fs[n - 1][0], fy, fs[n - 1][1], RH, { cmd: 'loop.keep', args: a, font: 'small' });
   }
-  y += 4 * (RH * 2 + 14) + 4;
-  K.field('lp.bar', x0, y, 120, RH, Object.assign(C.bind('loop.bar'), { label: 'KEEP AT' }));
-  K.button('lp.mon', x0 + 128, y, 80, RH, { cmd: 'loop.monitor', label:'MONITOR', font: 'small', col: 'amber' });
-  K.field('lp.trim', x0 + 216, y, 110, RH, Object.assign(C.bind('loop.trim'), { label: 'TRIM', fmt: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v + ' MS' }));
+  K.owner(null);
 }
 // One column per loop. The row of a track is its four independent sends.
 /** @param {{x:number,y:number,w:number,h:number}} b */
@@ -100,7 +95,7 @@ function studio(b) {
   text('inputs',foot+10,'INPUT / STATE');
   text('clock',foot+34,'START / LENGTH');
   const group=A.lossGroup();
-  if (group) K.button('loss.capture',x,foot+49,label-6,20,{cmd:'loss.capture',label:'REC '+group.names,col:'rec',font:'small'});
+  if (group) K.button('loss.capture',x,foot+49,label-6,18,{cmd:'loss.capture',label:'REC '+group.names,col:'rec',font:'small'});
   else text('loop',foot+59,'CAPTURE');
   text('position',foot+130,'LOOP POSITION');
   text('generation',foot+149,'GENERATION');
@@ -112,8 +107,8 @@ function studio(b) {
   columns.forEach(([cx,cw],k)=>{
     const route=M.song.loss?.[k], on=!!route?.on, l=A.loopOf(k), a={k};
     const half=Math.floor(cw/2)-2;
-    K.button('loss.pick'+k,cx,y,half,20,{cmd:'loop.pick',args:a,label:'LOOP '+(k+1),col:'select'});
-    K.button('loss.source'+k,cx+half+4,y,half,20,{cmd:'loss.source',args:a,label:on?'TRACKS':'EXTERNAL',col:'amber',font:'small'});
+    K.button('loss.pick'+k,cx,y,half,18,{cmd:'loop.pick',args:a,label:'LOOP '+(k+1)});
+    K.button('loss.source'+k,cx+half+4,y,half,18,{cmd:'loss.source',args:a,label:on?'TRACKS':'EXTERNAL',col:'amber',font:'small'});
     if (deck==null && lfo==null) M.song.tracks.forEach((t,i)=>{
       const level=t.lossSends?.[k]??0;
       K.slider('loss.send'+k+'.'+i,cx,y+26+i*row,cw,row-3,C.bind('loss.send',{k,t:i},{inside:true,label:'',col:on?G.TRACK[i]:'g4',fmt:()=>level?level+'%':'–'}));
@@ -122,18 +117,18 @@ function studio(b) {
     K.elide('loss.state'+k,cx,foot+8,cw,st+(l.steps?'   '+A.loopLen(l):''),COL[l.state]||'ink','small');
     K.meter(cx,foot+15,cw,5,on?l.inputPeak||0:0,{});
     const gridW=Math.floor(cw*.35);
-    K.button('loss.grid'+k,cx,foot+24,gridW,20,{cmd:'loss.grid',args:a,label:route?.grid===4?'BEAT':'BAR'});
-    duration('loss.len'+k,cx+gridW+4,foot+24,cw-gridW-4,20,k);
+    K.button('loss.grid'+k,cx,foot+24,gridW,18,{cmd:'loss.grid',args:a,label:route?.grid===4?'BEAT':'BAR'});
+    duration('loss.len'+k,cx+gridW+4,foot+24,cw-gridW-4,18,k);
     const acts=K.cols(cx,cw,['1fr','1fr','1fr','1fr','1fr','1fr'],2);
     ['rec','play','dub','stop','undo','clear'].forEach((id,j)=>{
       const [xx,ww]=acts[j];
-      K.button('loss.'+id+k,xx,foot+49,ww,20,{cmd:'loop.'+id,args:a,label:'',col:id==='rec'?'rec':undefined});
+      K.button('loss.'+id+k,xx,foot+49,ww,18,{cmd:'loop.'+id,args:a,label:'',col:id==='rec'?'rec':undefined});
     });
-    K.slider('loss.return'+k,cx,foot+74,cw,20,C.bind('loop.level',a,{inside:true,label:'',col:'select',fmt:()=>l.level+'%'}));
+    K.slider('loss.return'+k,cx,foot+74,cw,18,C.bind('loop.level',a,{inside:true,label:'',col:'select',fmt:()=>l.level+'%'}));
     const switches=K.cols(cx,cw,['1fr','1fr','1fr'],2);
     ['monitor','solo','bypass'].forEach((key,j)=>{
       const [xx,ww]=switches[j];
-      K.button('loss.'+key+k,xx,foot+100,ww,20,{cmd:'loss.listen',args:{k,key},label:['INPUT','SOLO','BYPASS'][j],font:'small',col:'amber'});
+      K.button('loss.'+key+k,xx,foot+100,ww,18,{cmd:'loss.listen',args:{k,key},label:['INPUT','SOLO','BYPASS'][j],font:'small',col:'amber'});
     });
     K.meter(cx,foot+95,cw,3,on && !route?.bypass ? (route?.monitor?(l.inputPeak||0)*l.level/100:l.peak) : 0,{});
     G.well(cx,foot+126,cw,8,'well');
@@ -148,10 +143,10 @@ function studio(b) {
     panel.forEach((o,i)=>{
       const py=foot+161+Math.floor(i/2)*23, px=cx+(i%2)*(half+4);
       if (!o) {
-        K.button('loss.deck'+k,px,py,half,20,{cmd:'loss.deck',args:a,label:deck===k?'SENDS':A.lossMachine(k).button.toUpperCase(),col:'amber'});
+        K.button('loss.deck'+k,px,py,half,18,{cmd:'loss.deck',args:a,label:deck===k?'SENDS':A.lossMachine(k).button.toUpperCase(),col:'amber'});
         return;
       }
-      K.pick('loss.'+o.key+k,px,py,half,20,Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',font:'small',menuW:104}));
+      K.pick('loss.'+o.key+k,px,py,half,18,Object.assign(C.bind('loss.set',{k,key:o.key}),{label:'',font:'small',menuW:104}));
     });
 
   });
@@ -159,8 +154,10 @@ function studio(b) {
   const help=lfo!=null?'Playback bends pitch live. Use Recopy for the other targets. Try a three-beat cycle on four beats.':
     machine?.detail || (focus>=0?A.lossMachine(focus).hint:'Raise a send to connect a track. Choose Input and Solo to hear the blend. Turn Input off to hear the loop.');
   const age=deck!=null && C.can('loss.age',{k:deck});
-  if (age) K.button('loss.age',x+w-108,foot+231,108,20,{cmd:'loss.age',args:{k:deck},font:'small'});
-  K.elide('loss.help',x,foot+241,w-(age?112:0),help,'ink','ui');
+  // how much of the song is heard beside the loops
+  K.slider('loss.dry',x+w-136,foot+232,136,18,C.bind('loss.dry',{},{label:'SONG',inside:true,fmt:v=>v+'%'}));
+  if (age) K.button('loss.age',x+w-248,foot+232,108,18,{cmd:'loss.age',args:{k:deck},font:'small'});
+  K.elide('loss.help',x,foot+241,w-(age?252:140),help,'ink','ui');
 }
 
 /** @param {number} x @param {number} y @param {number} display @param {number} h @param {number} k */

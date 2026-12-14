@@ -1,9 +1,10 @@
-# QIYAN COURT, of the FADO family: 72 BPM, straight, 4/4, in E AEO.
+# QIYAN COURT, ARAB MAQAM · 72 BPM, straight, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js qiyan-court
 use "genres"
 use "grooves"
 
 genre("QIYAN COURT", "FADO")
+tradition("ARAB MAQAM")
 tempo(72, 0)
 meter("4/4")
 key("E", "AEO", "AEO")
@@ -17,14 +18,14 @@ drums({})
 themes(themes_fado())
 
 drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PHYS:PLUCK", "BASS", 0, 18, 0)
+bass("PATCH:DRONE STRING", "DRONE STRING", 0, 18, 0)
 chair3("PHYS:PLUCK", "OUD", "GUITAR", "LINE", 27, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -20, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
 colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
+rules(0, 1, 3, ["HUMAN", "NOKIT"])
 
 began(705, "Medina", "stellate")
 placed(0.2011, 0.9303, "near FADO", ["FADO", "VERISMO", "ZAJAL", "SHOW TUNE", "MUSIKDRAMA", "OPERETTA"])

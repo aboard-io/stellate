@@ -1,9 +1,10 @@
-# INDO JAZZ, of the JAZZ family: 116 BPM, straight, 4/4, in F DOR.
+# INDO JAZZ, JAZZ FUSION · 116 BPM, straight, 4/4, in F DOR.
 # Run from an empty machine: node tools/genres.js indo-jazz
 use "genres"
 use "grooves"
 
 genre("INDO JAZZ", "JAZZ")
+tradition("JAZZ FUSION")
 tempo(116, 0)
 meter("4/4")
 key("F", "DOR", "DOR")
@@ -18,8 +19,8 @@ themes(themes_jazz())
 
 drummer("DRUM:DRUM KIT", "STD", -1, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("FM6:SAX", "SAX", "HORN", "STAB", 1, 0)
-lead("FM6:SAX", "SAX", "HORN", "VARY", "NONE", 6, 0)
+chair3("PATCH:TINE EP", "TINE EP", "KEYS", "STAB", 1, 0)
+lead("PATCH:SITAR", "SITAR", "GUITAR", "VARY", "NONE", 6, 0)
 colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)

@@ -587,9 +587,6 @@ interface TableParts {
   morphOf(): MorphEdit | null;
   paint(buf: Float32Array, i0: number, v0: number, i1: number, v1: number): void;
   build(hs: number[]): Float32Array;
-  pickInCube(proj: (x: number, y: number, z: number) => number[], lastU: number[], held: number, mx: number, my: number): number[] | null;
-  /** the drawing's: the live point's last places */
-  trail: { key: string; p: number[] }[];
 }
 
 // ======================================================================= notes.js: NOTES
@@ -770,6 +767,12 @@ interface S88AppApi {
   /** the sequence a scene plays */
   copyProg(s: Song, p: number): Prog;
   playingChord(p: number): number;
+  /** the rhythm cube's place nearest the row's hits (os/app/notes.js): DENSITY, SYNCOPATION, TURN 0..127, the steps missed, the row's steps and the row */
+  rhythmPlace(c: CommandCtx, a: CommandArgs): { at: number[]; miss: number; n: number; row: number };
+  rhythmBar(c: CommandCtx, at: number[]): { hits: number[]; n: number };
+  rhythmRow(c: CommandCtx): { row: number; hits: number[]; n: number };
+  /** the rhythm cube's choices for the row: a caption, or a command to run */
+  rhythmItems(c: CommandCtx): RhythmItem[];
   progOfScene(s: Song, sc: Scene | null | undefined): Prog;
   /** which tuning choice is on: 0 none, a built-in's, or after them an imported one */
   tuningAt(t: Tuning | null | undefined): number;
@@ -876,3 +879,5 @@ interface S88AppApi {
 }
 
 interface TransitionChoice {cmd:string;args:CommandArgs;label:string;icon:string|null;on:boolean}
+/** a rhythm cube choice (os/app/notes.js A.rhythmItems): a caption, or a command */
+type RhythmItem = { head: string } | { label: string; hint: string; cmd: string; args: CommandArgs };

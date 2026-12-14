@@ -1,5 +1,0 @@
-# @preset 2
-# @icon vidDiamond
-# @about Set a slow dissolve between two views of the turning diamond.
-
-vid.backdrop name="DIAMOND" gen="CUBE" speed=50 knobs=[2, 100, 170, 120, 2]

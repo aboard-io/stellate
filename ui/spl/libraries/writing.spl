@@ -2,6 +2,8 @@
 # a chord a bar on a track and in the song's chord sequence, a bass line with accents and slides, a drum groove from
 # lines. Each takes the track's shown pattern, makes it 4 bars and writes it afresh. use "writing"
 use "course"
+use "notes"
+use "theory"
 
 # track T's shown pattern emptied and made 4 bars
 def fresh(t)
@@ -10,23 +12,14 @@ def fresh(t)
   pattern.len value=64
 end
 
-# a word's length in steps: c4 a unit (UNIT steps), c4/2 half a unit, c4*3 three units
+# a word's length in steps: c4 a unit (UNIT steps), c4/2 half a unit, c4*3 three units (notes' parse_line)
 def wordlen(w, unit)
-  let l = unit
-  let parts = split(w, "/")
-  if len(parts) > 1
-    l = unit / num(parts[1])
-  end
-  let times = split(parts[0], "*")
-  if len(times) > 1
-    l = unit * num(times[1])
-  end
-  return l
+  return parse_line(w, unit)[0].l
 end
 
 # a word's notes: c3,e4,g4,c5 (bass to soprano), its length taken off
 def wordnotes(w)
-  return split(split(split(w, "/")[0], "*")[0], ",")
+  return parse_line(w, 1)[0].names
 end
 
 # four voices on two tracks, as a keyboard score's two staves: a word a chord, bass, tenor, alto, soprano
@@ -35,16 +28,10 @@ end
 def chorale(lo, hi, text, unit)
   let low = []
   let high = []
-  let at = 0
-  for w in split(trim(text), " ")
-    if len(w) == 0
-      continue
-    end
-    let l = wordlen(w, unit)
-    let ns = wordnotes(w)
-    if ns[0] != "~"
-      for x in ns as v
-        let o = {s: at, n: pitch(x), l: l, v: 90}
+  for w in parse_line(text, unit)
+    if not w.rest
+      for x in w.names as v
+        let o = {s: w.s, n: pitch(x), l: w.l, v: 90}
         if v < 2
           push(low, o)
         else
@@ -52,7 +39,6 @@ def chorale(lo, hi, text, unit)
         end
       end
     end
-    at = at + l
   end
   fresh(lo)
   if len(low) > 0
@@ -64,25 +50,14 @@ def chorale(lo, hi, text, unit)
   end
 end
 
-# a chord's quality from its symbol after the root: "" major, m minor, 7, maj7, m7, dim: [its place in the
-# machine's qualities, its intervals]
+# a chord's quality from its symbol after the root: "" major, m minor, 7, maj7, m7, dim (any of theory's
+# chord_symbols; one it lacks is major): [its place in the machine's qualities, its intervals]
 def quality(rest)
-  if rest == "m"
-    return [1, [0, 3, 7]]
+  let q = chord_quality(rest)
+  if q == none
+    q = "MAJ"
   end
-  if rest == "7"
-    return [2, [0, 4, 7, 10]]
-  end
-  if rest == "maj7"
-    return [3, [0, 4, 7, 11]]
-  end
-  if rest == "m7"
-    return [4, [0, 3, 7, 10]]
-  end
-  if rest == "dim"
-    return [5, [0, 3, 6]]
-  end
-  return [0, [0, 4, 7]]
+  return [index(chord_qualities(), q), chord_tones(q)]
 end
 
 # chords a bar each, by their names (c am f g, dm7 g7 cmaj7, eb bbm), struck on track T from the octave above C3,
@@ -93,22 +68,12 @@ def changes(t, text)
   let roots = []
   let quals = []
   for w in ws as i
-    let r = index("c d ef g a b", slice(w, 0, 1))
-    let k = 1
-    if slice(w, 1, 2) == "#"
-      r = r + 1
-      k = 2
-    end
-    if slice(w, 1, 2) == "b"
-      r = r - 1
-      k = 2
-    end
-    r = (r + 12) % 12
-    let q = quality(slice(w, k))
+    let c = chord_symbol(w)
+    let q = quality(c.symbol)
     for iv in q[1]
-      push(notes, {s: i * 16, n: 48 + r + iv, l: 16, v: 72})
+      push(notes, {s: i * 16, n: 48 + c.root + iv, l: 16, v: 72})
     end
-    push(roots, r)
+    push(roots, c.root)
     push(quals, q[0])
   end
   fresh(t)
@@ -130,27 +95,17 @@ end
 # ^ slides into it from the note before
 def bassline(t, text, unit)
   let notes = []
-  let at = 0
-  for w in split(trim(text), " ")
-    if len(w) == 0
-      continue
-    end
-    let acc = has(w, "!")
-    let sl = has(w, "^")
-    let bare = join(split(join(split(w, "!"), ""), "^"), "")
-    let l = wordlen(bare, unit)
-    let nm = wordnotes(bare)[0]
-    if nm != "~"
-      let o = {s: at, n: pitch(nm), l: l, v: 100}
-      if acc
+  for w in parse_line(text, unit)
+    if not w.rest
+      let o = {s: w.s, n: pitch(w.names[0]), l: w.l, v: 100}
+      if w.accent
         o.a = 1
       end
-      if sl
+      if w.slide
         o.g = 1
       end
       push(notes, o)
     end
-    at = at + l
   end
   fresh(t)
   if len(notes) > 0
@@ -163,32 +118,8 @@ end
 # hand), r a roll (the hit repeated three times in its step), . nothing (| between bars, for the eye). A line shorter
 # than four bars is played again until they are full
 def groove(t, lines)
-  let notes = []
-  let vel = {X: 120, x: 96, s: 64, g: 36, l: 64, r: 80}
-  for k in keys(lines)
-    let pad = index("KSCHOTRB", k)
-    let line = join(split(lines[k], "|"), "")
-    let full = line
-    while len(full) < 64
-      full = full + line
-    end
-    for s in range(64)
-      let c = slice(full, s, s + 1)
-      if has(vel, c)
-        let o = {s: s, n: pad, l: 1, v: vel[c]}
-        if c == "X"
-          o.a = 1
-        end
-        if c == "r"
-          o.r = 3
-        end
-        if c == "l"
-          o.o = 30
-        end
-        push(notes, o)
-      end
-    end
-  end
+  let feel = {X: {v: 120, a: 1}, x: 96, s: 64, g: 36, l: {v: 64, o: 30}, r: {v: 80, r: 3}, steps: 64}
+  let notes = drum_grid(lines, feel, 0)
   fresh(t)
   if len(notes) > 0
     note.add notes=notes

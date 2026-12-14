@@ -3,10 +3,14 @@
 # Two function generators fire with the note: a short one strikes the gate, a longer one lets the fold fall away. A
 # slow random, mixed with the panel's SHAPE, moves the oscillator's index, so no two notes are quite the same.
 # Run from an empty machine: node tools/spl.js ui/spl/racks/west.spl
+# @icon studioWest
+# @title West pluck
+# @about A complex sine folded for harmonics and struck through a low-pass gate.
 use "racks"
 
 track.select t=2
 let r = rack("WEST")
+style(r, "west")
 let pan = panel(r, ["SHAPE"], [])
 design.control k=0 label="FM depth" unit="%" tip="Hold a note and turn up the modulation. Listen for new pitches around it."
 let osc = complex(r, "COMPLEX")

@@ -1,4 +1,4 @@
-// Generated from ui/spl/transitions by tools/spl_transitions.mjs
+// Generated from ui/transitions by tools/spl_transitions.mjs
 inline constexpr int RM_COUNT = 24;
 inline constexpr const char* REMIX_MODES[RM_COUNT] = { "STUTTER", "SLOWDOWN", "SPEED UP", "HALF TIME", "DOUBLE TIME", "REVERSE", "SHUFFLE", "SCRATCH", "GATE", "BUILD", "ECHO OUT", "FILTER DROP", "PICKUP", "AUTO", "CHOPPER", "SPLICER", "BRAKE", "BOUNCE", "BACKSPIN", "VAPOUR", "TRIPWIRE", "RATCHET", "TAKEOFF", "BREATH" };
 inline constexpr TxOp TX_OPS[] = { { "STUTTER", RM_STUTTER }, { "SLOWDOWN", RM_SLOWDOWN }, { "SPEEDUP", RM_SPEEDUP }, { "HALF", RM_HALF }, { "DOUBLE", RM_DOUBLE }, { "REVERSE", RM_REVERSE }, { "SHUFFLE", RM_SHUFFLE }, { "SCRATCH", RM_SCRATCH }, { "GATE", RM_GATE }, { "BUILD", RM_BUILD }, { "ECHOOUT", RM_ECHOOUT }, { "FILTERDROP", RM_FILTERDROP }, { "PICKUP", RM_PICKUP }, { "AUTO", RM_AUTO }, { "CHOPPER", RM_CHOPPER }, { "SPLICER", RM_SPLICER }, { "DRY", RM_DRY }, { "REST", RM_REST } };
