@@ -107,6 +107,7 @@ interface S88WebApi {
   /** the audio context, null before it is made (the native machine's is a stand-in: only its state and its rate) */
   context(): AudioContext | null;
   ready(): Promise<void>;
+  /** the ROMs in the engine: they stream in behind the start */ banks?(): Promise<void>;
   midi(status: number, d1: number, d2: number): void;
   enableMidi(): Promise<boolean>;
   /** MIDI out and clock in (section 60): the devices, the setup, the clock in's state */

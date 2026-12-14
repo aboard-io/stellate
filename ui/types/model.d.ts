@@ -132,7 +132,7 @@ interface BootLine {
 }
 /** the start-up log (window.S88Boot) */
 interface BootLog {
-  clock(): number; t0: number; lines: BootLine[]; version: number;
+  clock(): number; t0: number; lines: BootLine[]; version: number; /** parts that load behind the machine and do not hold its start (the browser's ROMs) */ behind?: string[];
   line(id: string): BootLine | undefined;
   begin(id: string, label: string, o?: Record<string, any>): BootLine;
   done(id: string, detail?: string | null, o?: Record<string, any>): BootLine;

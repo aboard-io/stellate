@@ -110,10 +110,16 @@ async function boot() {
   await ready; // (the worklet compiled and instantiated the WebAssembly)
   B.done('engine', 'WASM ' + M.bytesText(wasm.byteLength) + ', RUNNING');
   if (studio) return;
-  await loadBanks(tables);
+  // The ROMs (38 MB of samples and wavetables) stream in behind: the machine starts on the engine alone, and the
+  // song is sent again once they are in, so sounds made from them are heard from then on.
   const demo = await fetch('songs/river.json').then(r => r.text()).catch(() => null);
   if (demo) await post({ type: 'call', cmd: 'setSong', args: [demo] });
+  banked = loadBanks(tables).then(() => { if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); } });
+  banked.catch(e => { const id = B.line('tables') && B.line('tables').state === 'busy' ? 'tables' : 'samples';
+    B.fail(id, 'The sound banks could not be read: ' + String(e && e.message || e), 'Sounds made from samples and wavetables will be silent. Reload to try again.'); });
 }
+/** the ROMs in the engine (after boot: they stream in behind it) @type {Promise<void> | null} */
+let banked = null;
 
 /** @param {Promise<ArrayBuffer>|null} tables */
 async function loadBanks(tables) {
@@ -447,6 +453,7 @@ window.S88Web = {
     await Promise.all([M.loadLibrary(),loadBanks(null)]);
   },
   ready: () => booted || (booted = boot()),
+  banks: async () => { await (booted || (booted = boot())); await banked; }, // (the ROMs in the engine: the bridge waits on them before it reads the engine's samples)
   midi: (status, d1, d2) => node && node.port.postMessage({ type: 'midi', status, d1, d2 }),
   async enableMidi() { // a MIDI keyboard on the computer, as the plugin gets MIDI from the host; and the ports out (section 60)
     if (midiOn || !navigator.requestMIDIAccess) return midiOn;
@@ -461,6 +468,7 @@ window.S88Web = {
   midiClock: () => (midiIO ? midiIO.clock() : null),
   midiSysex: (/** @type {ArrayLike<number>} */ b, /** @type {number} */ port) => (midiIO ? midiIO.sysex(b, port) : 0),
 };
+if (!document.body?.dataset?.studio) B.behind = ['samples', 'tables']; // (the ROMs stream in behind: the start does not wait for them)
 booted = boot();
 booted.catch(e => {
   console.error('STELLATE 88: the engine could not start:', e);

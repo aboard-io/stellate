@@ -769,7 +769,9 @@ M.ready = (async () => {
   if (juce || native) B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
   if (juce) B.begin('audio', 'AUDIO OUT', { icon: 'bt:audio' });
   const studio = typeof document!=='undefined' && document.body?.dataset?.studio;
-  const [settings] = await Promise.all([call('settings'), studio ? null : M.loadLibrary()]);
+  // In a browser the library (the screen's copy of the ROMs) streams in behind: the machine starts without it
+  const lazy = !!(web && !web.native && web.banks), lib = studio ? null : M.loadLibrary();
+  const [settings] = await Promise.all([call('settings'), lazy ? null : lib]);
   if (!settings || typeof settings !== 'object') throw new Error('the engine did not answer');
   if (juce || native) B.done('engine', (juce ? 'PLUGIN, ' + String(settings.wrapper || 'HOST').toUpperCase() : 'NATIVE') + ', ATTACHED');
   if (juce) B.done('audio', 'THE HOST' + (settings.sampleRate > 0 ? ', ' + (settings.sampleRate | 0) + ' HZ' : ''), { rate: settings.sampleRate | 0 });
@@ -785,6 +787,11 @@ M.ready = (async () => {
   if ((settings.songVersion | 0) < 4) B.fail('song', 'the engine reads songs of version ' + (settings.songVersion | 0) + ', the screen writes version 4', 'update the plugin');
   if (studio) return M; // The studio supplies its own initial song and requested sound banks.
   await fetchSong();
+  if (lazy && lib) {
+    M.libraryLoaded = false;
+    Promise.all([lib, web.banks()]).then(refreshSamples).then(() => { M.libraryLoaded = true; if (M.onLibrary) M.onLibrary(); }, e => console.error('STELLATE 88: the library', e));
+    return M;
+  }
   await refreshSamples();
   M.libraryLoaded = true;
   return M;

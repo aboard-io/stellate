@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { Script } from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { lite } from './minify_lite.mjs'; // (whole-line comments and indentation out: a sixth of the bundle; FULL=1 keeps them)
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI = path.join(ROOT, 'ui');
@@ -35,7 +36,8 @@ let group = [];
 function flush() {
   if (!group.length) return;
   const name = 'dmaos-' + generated.size + '.js';
-  const source = group.map(file => '// ' + file + '\n' + fs.readFileSync(path.join(UI,file),'utf8')).join('\n;\n');
+  const read = (/** @type {string} */ file) => { const s = fs.readFileSync(path.join(UI,file),'utf8'); return process.env.FULL ? s : lite(s).code; };
+  const source = group.map(file => '// ' + file + '\n' + read(file)).join('\n;\n');
   new Script(source, {filename:name}); // reject conflicting declarations before deployment
   generated.set(name, Buffer.from(source));
   scripts.push(name);
