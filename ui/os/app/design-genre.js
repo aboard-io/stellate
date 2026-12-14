@@ -145,6 +145,26 @@ A.designGenreLibItems = () => { const g = draft(); if (!g) return []; /** @type 
     if (!l.length) items.push({ label: 'NONE NEAR IT', disabled: true }); if (t < 3) items.push({ sep: true }); });
   return items; };
 A.DESIGN_GENRE = { LANES, LANE_NAMES, THEMES, MEMBERS, ROWS, KEYS, DEGREES, SECTIONS, CHOICES, NUMS, stepsOf, soundsOf, isOwn };
+// ======================================================================= the genre cube (docs/HIG.md 13, docs/CUBE.md "Genre")
+// A genre's feel is a place: TEMPO, SWING and DENSITY (drum hits a bar of 16 steps). The factory's genres are marks in
+// it; a genre's tradition, by year, is a path through it. Tempo and swing are the genre's own numbers; DENSITY steps: a
+// place on it takes the drums of the factory genre nearest it (of the same steps a bar), so picking a point makes a
+// genre of that tempo and swing with that beat.
+const D16 = 48; // DENSITY's top
+/** drum hits a bar of 16 steps @param {Partial<BandGenre> | null | undefined} g */
+const density = g => { if (!g) return 0; const n = stepsOf(g); let h = 0; for (const k of Object.keys(g.drums || {})) h += (fit(String((/** @type {Record<string, string>} */ (g.drums))[k]), n).match(/[xX]/g) || []).length; return Math.round(h * 16 / n); };
+/** @type {GenrePlace[] | null} */
+let PLACES = null;
+/** the factory's genres as places (made once) @returns {GenrePlace[]} */
+const places = () => { if (PLACES) return PLACES; /** @type {GenrePlace[]} */ const out = [];
+  for (const x of band().genres()) { const r = factory(x.name); if (r) out.push({ name: r.name, bpm: +r.bpm || 120, swing: +r.swing || 0, dens: density(r), steps: stepsOf(r), year: +(/** @type {any} */ (r).year) || 0, fam: String(r.tradition || r.family || '') }); }
+  if (out.length) PLACES = out; return out; };
+/** the factory genre nearest a place; wd weighs DENSITY, steps (if given) the steps a bar it must have
+ * @param {number} bpm @param {number} swing @param {number} dens @param {number} [wd] @param {number} [steps] */
+const nearest = (bpm, swing, dens, wd = 1, steps = 0) => { let best = /** @type {GenrePlace | null} */ (null), bd = Infinity;
+  for (const p of places()) { if (steps && p.steps !== steps) continue; const d = ((p.bpm - bpm) / 200) ** 2 + ((p.swing - swing) / 90) ** 2 + wd * ((p.dens - dens) / D16) ** 2; if (d < bd) { bd = d; best = p; } }
+  return best; };
+A.designGenreCube = { D16, density, places, nearest };
 
 // ======================================================================= themes and their variations; the song's rules
 // A sequence is a theme (v 0) or one of its variations (v k: vars[t][k - 1]). A variation worked out from the theme
@@ -422,6 +442,12 @@ C.defs('design', [
     get: (c, a) => { const g = /** @type {Record<string, any> | null} */ (draft()); return g ? +g[String(a.f)] || 0 : 0; },
     gen: (c, r) => has() ? { f: rnd(r, 2) ? 'bpm' : 'swing', value: 60 + rnd(r, 80) } : null,
     run: (c, a) => edit(g => { const q = /** @type {Record<string, { min: number, max: number }>} */ (NUMS)[String(a.f)]; /** @type {Record<string, any>} */ (g)[String(a.f)] = Math.round(clamp(+a.value || 0, q.min, q.max)); }) },
+  { id: 'design.genre.density', args: { value: 'int' }, label: 'DENSITY', noIcon: 'a place in the genre cube', when: has, whyNot: () => 'Open a genre first',
+    tip: (c, a) => { const g = draft(), p = g && a.value !== undefined ? nearest(g.bpm, g.swing, +a.value, 16, stepsOf(g)) : null; return p ? 'The drums of ' + p.name + ', ' + p.dens + ' hits a bar' : 'Drum hits a bar: the drums of the genre nearest'; },
+    get: () => density(draft()),
+    gen: (c, r) => has() ? { value: rnd(r, D16 + 1) } : null,
+    run: (c, a) => { const g = draft(); if (!g) return; const p = nearest(g.bpm, g.swing, clamp(+a.value || 0, 0, D16), 16, stepsOf(g)), r = p && factory(p.name); if (!r) return;
+      edit(d => { const n = stepsOf(d); d.drums = {}; for (const k of Object.keys(r.drums || {})) { const s = fit(String((/** @type {Record<string, string>} */ (r.drums))[k]), n); if (/[xX]/.test(s)) d.drums[k] = s; } }); } },
   { id: 'design.genre.sound', args: { m: 'int', value: 'int' }, label: (c, a) => a.m === undefined ? 'A MEMBER\'S SOUND' : MEMBERS[a.m | 0] || 'A SOUND', noIcon: 'a choice', when: (c, a) => has() && a.m >= 0 && a.m < 4 && soundsOf(a.m | 0).length > 0,
     tip: (c, a) => (a.m === undefined ? 'A member\'s' : ['The drums\'', 'The bass\'s', 'The keys\'', 'The lead\'s'][a.m | 0] || 'A member\'s') + ' sound: the engine, then its preset',
     get: (c, a) => { const g = draft(); return g ? Math.max(0, soundsOf(a.m | 0).indexOf(g.sounds[a.m | 0])) : 0; },

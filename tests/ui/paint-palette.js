@@ -58,9 +58,10 @@ module.exports = (H, assert) => {
     assert.deepStrictEqual(pal(), def.map((v, k) => k === 40 ? (3 << 8) | (v & 0xFF) : v), 'the default palette, colour 40 with red 3');
     V.undo(); assert(!PT.clip(M.song, slot), 'undone: the slot empty again'); V.redo(); assert.strictEqual(pal()[40] >> 8, 3);
     // a drag along GREEN is one undo step, the colour's green at the end
-    H.frames(1); { const h = H.hit('paint.pl.g1'); assert(h, 'the green bar'); const top1 = Doc.history[Doc.history.length - 1];
+    window.S88State.U.more['paint.pl'] = 1; H.frames(1); { const h = H.hit('paint.pl.g1'); assert(h, 'the green bar, under MORE'); const top1 = Doc.history[Doc.history.length - 1];
       H.drag(h.x + 2, h.y + 9, h.x + h.w - 1, h.y + 9, 8); H.frames(1);
       assert.strictEqual((pal()[40] >> 4) & 15, 15, 'green at full'); assert(Doc.history[Doc.history.length - 2] === top1, 'a drag: one undo step'); }
+    delete window.S88State.U.more['paint.pl']; H.frames(1);
     oneStep(() => C.exec('paint.gun', { gun: 2, value: 9 }), 'BLUE'); assert.strictEqual(pal()[40] & 15, 9);
     // a colour set whole, then SPREAD from 40 to 47: (0, 0, 15) to (15, 8, 15) over seven steps, each gun rounded
     oneStep(() => C.exec('paint.colour', { k: 40, value: 0x00F }), 'SET A COLOUR'); oneStep(() => C.exec('paint.colour', { k: 47, value: 0xF8F }), 'SET A COLOUR');
@@ -80,6 +81,27 @@ module.exports = (H, assert) => {
     oneStep(() => C.exec('paint.palette', { value: 2 }), 'TV SAFE'); assert.deepStrictEqual(PT.illegal(pal()), [], 'TV SAFE: every colour legal');
     oneStep(() => C.exec('paint.palette', { value: 0 }), 'DEFAULT'); assert.deepStrictEqual(pal(), def);
     lints('PALETTE with a picture');
+  };
+
+  T['paint-palette: the colour cube: the drawing colour a point (RED, GREEN, BLUE), a drag of it one undo step; the run to the background its path; the bars under MORE; the lints holding'] = async () => {
+    const slot = free(); open(slot); C.exec('paint.panel', { key: 'PALETTE' });
+    C.exec('paint.stroke', { tool: 'DRAW', fg: 42, pts: [[50, 50]] }); C.exec('paint.fg', { value: 40 }); C.exec('paint.bg', { value: 47 });
+    C.exec('paint.colour', { k: 40, value: 0x000 }); C.exec('paint.colour', { k: 47, value: 0xFFF }); H.frames(2);
+    assert(H.hit('paint.pl.cube.wire') || H.hit('paint.pl.cube.xy'), 'the colour cube is the face'); assert(!H.hit('paint.pl.g0'), 'the bars are folded');
+    lints('PALETTE, the cube');
+    // the point dragged: red and green change, the whole drag one undo step
+    const pt = H.hit('paint.pl.cube.wire.pt'); assert(pt, 'the point, on WIRE');
+    const top0 = Doc.history[Doc.history.length - 1], was = pal()[40];
+    H.drag(pt.x + 6, pt.y + 6, pt.x + 40, pt.y - 30, 8); H.frames(1);
+    assert.notStrictEqual(pal()[40], was, 'the drag moved the drawing colour: ' + pal()[40].toString(16));
+    assert(Doc.history[Doc.history.length - 2] === top0, 'the drag: one undo step');
+    V.undo(); assert.strictEqual(pal()[40], was, 'undone'); V.redo();
+    // the run from the drawing colour to the background is the path: a ramp is a straight line from black to white
+    C.exec('paint.rampPreview', { value: 1 }); H.frames(2); lints('PALETTE, TRY RAMP');
+    C.exec('paint.rampPreview', { value: 0 });
+    window.S88State.U.more['paint.pl'] = 1; H.frames(1);
+    assert(H.hit('paint.pl.g0') && H.hit('paint.pl.g2') && !H.hit('paint.pl.cube.wire'), 'MORE: the three bars in place of the cube'); lints('PALETTE, the bars');
+    delete window.S88State.U.more['paint.pl']; H.frames(1);
   };
 
   T['paint-palette: SWAP exchanges two colours and their pixels in every frame, so the picture looks the same: one undo step; a clip from a file too'] = async () => {

@@ -164,23 +164,50 @@ function chords(g, x, y, w, h) {
   }
 }
 
-/** the settings and the sounds, down the right
+/** the genre's feel as a cube, its settings and its sounds, down the right. FEEL is the face (TEMPO, SWING, DENSITY);
+ * SETTINGS shows the four choices heard most, the rest and the TEMPO and SWING bars under its MORE (then FEEL folds away)
  * @param {BandGenre} g @param {number} x @param {number} y @param {number} w @param {number} h */
 function side(g, x, y, w, h) {
-  const D = A.DESIGN_GENRE, RH = 19, sh = 30 + 2 * RH + D.CHOICES.length * RH;
-  const r = K.panel(x, y, w, sh, 'SETTINGS', { icon: 'pSong' });
-  Object.keys(D.NUMS).forEach((f, i) => {
-    const q = D.NUMS[f];
-    K.slider('dg.num.' + f, r.x, r.y + i * RH, r.w, 18, C.bind('design.genre.num', { f }, { label: q.label, lw: 66, vw: 40, min: q.min, max: q.max, step: 1, fmt: (/** @type {number} */ v) => String(Math.round(v)) }));
-  });
-  D.CHOICES.forEach((q, i) => K.pick('dg.pick.' + q.f, r.x, r.y + 2 * RH + i * RH, r.w, 18, C.bind('design.genre.pick', { f: q.f }, { label: q.label, lw: 66 })));
-  const y2 = y + sh + 6;
+  const D = A.DESIGN_GENRE, RH = 19, open = K.isMore('dg.set'), FACE = ['key', 'mode', 'chord', 'kit'];
+  const picks = open ? D.CHOICES : D.CHOICES.filter(q => FACE.includes(q.f)), nums = open ? Object.keys(D.NUMS) : [];
+  const ssh = 30 + 4 * RH, sh = 30 + (nums.length + picks.length) * RH, fh = h - sh - ssh - 12;
+  let yy = y;
+  if (!open && fh >= 90) { feel(g, x, y, w, fh); yy = y + fh + 6; }
+  const r = K.panel(x, yy, w, sh, 'SETTINGS', { icon: 'pSong', right: 64 });
+  K.more('dg.set', x + w - 60, yy + 2, 54, { tip: 'Every choice, and TEMPO and SWING as numbers' });
+  nums.forEach((f, i) => { const q = D.NUMS[f];
+    K.slider('dg.num.' + f, r.x, r.y + i * RH, r.w, 18, C.bind('design.genre.num', { f }, { label: q.label, lw: 66, vw: 40, min: q.min, max: q.max, step: 1, fmt: (/** @type {number} */ v) => String(Math.round(v)) })); });
+  picks.forEach((q, i) => K.pick('dg.pick.' + q.f, r.x, r.y + (nums.length + i) * RH, r.w, 18, C.bind('design.genre.pick', { f: q.f }, { label: q.label, lw: 66 })));
+  const y2 = yy + sh + 6;
   if (y2 + 30 + 18 > y + h) return;
-  const s = K.panel(x, y2, w, Math.min(30 + 4 * RH, y + h - y2), 'SOUNDS', { icon: 'pSound' });
+  const s = K.panel(x, y2, w, Math.min(ssh, y + h - y2), 'SOUNDS', { icon: 'pSound' });
   for (let m = 0; m < 4 && m * RH + 18 <= s.h; ++m) {
-    if (D.soundsOf(m).length) K.pick('dg.snd' + m, s.x, s.y + m * RH, s.w, 18, C.bind('design.genre.sound', { m }, { label: D.MEMBERS[m], lw: 66 }));
+    if (D.soundsOf(m).length) K.pick('dg.snd' + m, s.x, s.y + m * RH, s.w, 18, C.bind('design.genre.sound', { m }, { label: D.MEMBERS[m], lw: 66, short: (/** @type {number} */ v) => String(D.soundsOf(m)[v] || '').replace(/^[A-Z0-9]+:/, '') }));
     else K.label('dg.snd' + m, s.x, s.y + m * RH + 9, s.w, D.MEMBERS[m] + ': ' + String((g.sounds || [])[m] || ''), 'g5', 'small');
   }
+}
+/** FEEL, the genre cube (docs/HIG.md 13): TEMPO across, SWING up, DENSITY deep; the point is this genre (a drag sets its
+ * tempo and swing; along DENSITY it takes the drums of the genre nearest); the factory's genres are its marks, and the
+ * genre's tradition through the years its path
+ * @param {BandGenre} g @param {number} x @param {number} y @param {number} w @param {number} h */
+function feel(g, x, y, w, h) {
+  const GC = A.designGenreCube, N = A.DESIGN_GENRE.NUMS, all = GC.places(), hits = GC.density(g);
+  const r = K.panel(x, y, w, h, 'FEEL · ' + hits + ' HITS A BAR', { icon: 'cube16' });
+  const pos = (/** @type {number} */ bpm, /** @type {number} */ swing, /** @type {number} */ dens) => [(bpm - N.bpm.min) / (N.bpm.max - N.bpm.min) * 127, (swing - N.swing.min) / (N.swing.max - N.swing.min) * 127, dens / GC.D16 * 127].map(v => Math.max(0, Math.min(127, v)));
+  const back = (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pz) => [N.bpm.min + px / 127 * (N.bpm.max - N.bpm.min), N.swing.min + py / 127 * (N.swing.max - N.swing.min), pz / 127 * GC.D16];
+  const fam = String(g.tradition || g.family || ''), kin = all.filter(p => fam && p.fam === fam && p.year).sort((a, b) => a.year - b.year);
+  // the marks: the genre's tradition and its twelve nearest neighbours, none on the point itself (the point is this genre)
+  const at = pos(g.bpm, g.swing, hits), far = (/** @type {number[]} */ q) => Math.hypot(q[0] - at[0], q[1] - at[1], q[2] - at[2]) > 2;
+  const near = all.map(p => ({ p, q: pos(p.bpm, p.swing, p.dens) })).filter(o => far(o.q)).sort((a, b) => Math.hypot(a.q[0] - at[0], a.q[1] - at[1], a.q[2] - at[2]) - Math.hypot(b.q[0] - at[0], b.q[1] - at[1], b.q[2] - at[2]));
+  // (unnamed: they crowd round the point, so the strip names the nearest as the pointer passes, HERE NEAR ...)
+  const marks = near.slice(0, 12).concat(near.filter(o => o.p.fam === fam && near.indexOf(o) >= 12)).map(o => ({ name: '', at: o.q }));
+  K.cube('dg.feel', r.x, r.y, r.w, r.h, { dims: [5, 4, 5], axes: ['TEMPO', 'SWING', 'DENSITY'], views: ['wire'],
+    marks,
+    paths: kin.length > 1 ? [{ places: kin.map((p, i) => { const [px, py, pz] = pos(p.bpm, p.swing, p.dens); return { x: px, y: py, z: pz, time: i ? (p.year - kin[i - 1].year) * 100 : 0 }; }) }] : [],
+    read: (px, py, pz) => { const [bpm, swing, dens] = back(px, py, pz), p = GC.nearest(bpm, swing, dens); return p ? { label: 'NEAR ' + p.name } : null; },
+    point: [Object.assign(C.bind('design.genre.num', { f: 'bpm' }), { min: N.bpm.min, max: N.bpm.max, step: 1 }),
+      Object.assign(C.bind('design.genre.num', { f: 'swing' }), { min: N.swing.min, max: N.swing.max, step: 1 }),
+      Object.assign(C.bind('design.genre.density'), { min: 0, max: GC.D16, step: 1 })], fmt: [v => Math.round(back(v, 0, 0)[0]) + ' BPM', null, null] });
 }
 
 // ======================================================================= THEMES: the sequences, one large to edit

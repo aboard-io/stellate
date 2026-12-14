@@ -48,6 +48,14 @@ const PICS = {
   origin: (id, x, y, w, h) => { const o = swing(0.4) - 64; K.cube(id, x, y, w, h, { dims: [4, 4, 2], axes: WAVE_AXES, read: waveAt, origin: [o, 0, 0], live: [K.clamp(64 + o, 0, 127), 64, 0], bare: true, view: 'slices', col: 'opOSC',
     marks: [{ name: 'ORIGIN', at: [K.clamp(64 + o, 0, 127), 0, 0] }] }); },
   ribbon: (id, x, y, w, h) => { const at = walkAt(); K.cube(id, x, y, w, h, { dims: [4, 4, 2], axes: WAVE_AXES, read: waveAt, live: at, bare: true, view: 'ribbon', col: 'opFM', paths: [{ places: PATH, loop: 0, live: [at[0], at[1], at[2], 0, 1, 0] }] }); },
+  // PAINT's colour cube: the point wanders the colours, the run from black to white its straight path
+  colour: (id, x, y, w, h) => K.cube(id, x, y, w, h, { dims: [2, 2, 2], axes: ['RED', 'GREEN', 'BLUE'], live: [swing(0.5), swing(0.35, 1), swing(0.25, 2)], bare: true, view: 'wire',
+    read: (px, py, pz) => ({ label: '#' + [px, py, pz].map(v => Math.round(v / 127 * 15).toString(16).toUpperCase()).join('') }), paths: [{ places: [{ x: 0, y: 0, z: 0, time: 0 }, { x: 127, y: 127, z: 127, time: 900 }] }] }),
+  // GENRE DESIGN's FEEL: the factory's genres as dots, the point flying between them
+  genre: (id, x, y, w, h) => { const GC = window.S88App.designGenreCube, all = GC ? GC.places() : [], N = window.S88App.DESIGN_GENRE.NUMS;
+    const pos = (/** @type {GenrePlace} */ p) => [(p.bpm - N.bpm.min) / (N.bpm.max - N.bpm.min) * 127, (p.swing - N.swing.min) / (N.swing.max - N.swing.min) * 127, p.dens / (GC ? GC.D16 : 48) * 127].map(v => K.clamp(v, 0, 127));
+    const marks = all.filter((p, i) => i % 9 === 0).map(p => ({ name: '', at: pos(p) })), k = all.length ? Math.floor(tNow() / 1.5) % all.length : 0;
+    K.cube(id, x, y, w, h, { dims: [5, 4, 5], axes: ['TEMPO', 'SWING', 'DENSITY'], bare: true, view: 'wire', marks, live: all.length ? pos(all[(k * 37) % all.length]) : [64, 0, 64] }); },
   harmony: (id, x, y, w, h) => { const HC = window.S88Chords, s = { key: 0, scale: 'MAJOR' }, prog = [[0, 0, 0], [0, 3, 1], [2, 0, 0], [1, 0, 0]].map(at => ({ at, beats: 4 }));
     const places = prog.map(e => { const p = HC.placePoint(e.at); return { x: p[0], y: p[1], z: p[2], time: 600 }; }), k = Math.floor(tNow() / 1.2) % places.length;
     K.cube(id, x, y, w, h, Object.assign(V.harmonyLook(s, HC.pointPlace), { bare: true, live: [places[k].x, places[k].y, places[k].z], paths: [{ places, loop: 0, col: 'amber' }] })); },

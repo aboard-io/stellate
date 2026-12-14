@@ -141,7 +141,7 @@
     {
       "name": "THE PALETTE AND CYCLING",
       "where": "PAINT",
-      "text": "Leave a few swatches between your two colours. TRY RAMP blends the colours in that range. TRY CYCLE moves them eight places per beat. Compare with ORIGINAL, then KEEP RAMP or KEEP BOTH. One undo restores the whole palette. In CYCLE, set the speed and direction of up to four ranges. COPY replaces the background swatch. SWAP exchanges two colours and their pixels so the picture looks the same.",
+      "text": "The drawing colour is a point in a cube: RED, GREEN, BLUE. Drag it; MORE gives the three bars. The line is the run to the background colour. TRY RAMP makes it straight, TRY CYCLE turns it eight places a beat; KEEP it, one undo. In CYCLE, the speed and way of up to four runs. COPY replaces the background swatch. SWAP exchanges two colours and their pixels, so the picture looks the same.",
       "cmds": [
         "paint.gun",
         "paint.colour",

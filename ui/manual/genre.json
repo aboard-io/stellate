@@ -64,10 +64,11 @@
       ]
     },
     {
-      "name": "SETTINGS AND SOUNDS",
+      "name": "FEEL, SETTINGS AND SOUNDS",
       "where": "the right",
-      "text": "TEMPO and SWING, then the choices: METER, KEY, MODE (the chords' scale), SCALE (the themes'), FOLLOW (how themes move with the chords), CHORDS, FORM, SECTION (bars in a section), KEYS (chords or a line), LEAD, KIT and AMP. SOUNDS: the engine and preset each of the four members plays.",
+      "text": "FEEL is a cube: TEMPO across, SWING up, DENSITY deep. The point is this genre; the dots are its nearest genres, the line its tradition by year. Drag across for tempo and swing; along DENSITY it takes the drums of the genre nearest. SETTINGS: KEY, MODE, CHORDS, KIT; under MORE the rest, and TEMPO and SWING as bars. SOUNDS: what each member plays.",
       "cmds": [
+        "design.genre.density",
         "design.genre.num",
         "design.genre.pick",
         "design.genre.sound"

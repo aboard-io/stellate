@@ -836,6 +836,32 @@ module.exports = (H, assert) => {
   // command it names is one SPL may run, with arguments of names the command takes (the native machine is not built here)
   // GENRE DESIGN's THEMES (section 49): a theme or a variation large on a grid, edited with the mouse; variations added
   // from the menu, worked out from the theme until edited by hand
+  T['design: GENRE FEEL is a cube: TEMPO, SWING, DENSITY; the point is the genre, a drag sets its tempo and swing, DENSITY takes the nearest genre\'s drums; its tradition a path; the bars under MORE; the lints holding'] = async () => {
+    const GC = A.designGenreCube, start = V.clone(M.song), hist = Doc.history.length;
+    try {
+      H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.open', { name: 'DISCO' }); U.design.gview = 0; delete U.more['dg.set']; H.frames(2);
+      const g = () => U.design.g;
+      assert(H.hit('dg.feel.wire') && H.hit('dg.feel.wire.pt'), 'FEEL: the cube and its point'); assert(!H.hit('dg.num.bpm'), 'TEMPO and SWING bars folded');
+      assert(GC.places().length >= 500, 'the factory\'s genres are places: ' + GC.places().length);
+      lints('GENRE FEEL');
+      // a drag of the point: tempo and swing move, nothing in the song
+      const pt = H.hit('dg.feel.wire.pt'), b0 = g().bpm, s0 = g().swing;
+      H.drag(pt.x + 6, pt.y + 6, pt.x + 46, pt.y - 30, 8); H.frames(1);
+      assert(g().bpm !== b0 || g().swing !== s0, 'the drag moved the genre: ' + json([b0, s0, g().bpm, g().swing]));
+      assert.strictEqual(U.design.gdirty, 1, 'the genre is changed'); assert.strictEqual(Doc.history.length, hist, 'a draft, not the song: no undo step');
+      // DENSITY: the drums of the nearest genre with that many hits
+      const want = GC.nearest(g().bpm, g().swing, 40, 16, A.DESIGN_GENRE.stepsOf(g()));
+      C.exec('design.genre.density', { value: 40 });
+      assert.strictEqual(GC.density(g()), want.dens, 'DENSITY took ' + want.name + '\'s drums');
+      assert(Math.abs(GC.density(g()) - 40) <= 8, 'near the density asked: ' + GC.density(g()));
+      C.exec('design.genre.density', { value: 0 }); assert(GC.density(g()) <= 4, 'a sparse place, sparse drums: ' + GC.density(g()));
+      H.frames(1); lints('GENRE FEEL after a drag');
+      // MORE: every choice and the bars, FEEL folded away
+      U.more['dg.set'] = 1; H.frames(2);
+      assert(H.hit('dg.num.bpm') && H.hit('dg.num.swing') && H.hit('dg.pick.amp') && !H.hit('dg.feel.wire'), 'MORE: the bars and every choice');
+      lints('GENRE SETTINGS, MORE');
+    } finally { delete U.more['dg.set']; U.design.g = null; U.design.gdirty = 0; Doc.load(start); }
+  };
   T['design: GENRE THEMES: a theme edited on the large grid by click and drag, a variation added and edited, the lints holding'] = async () => {
     const D = A.DESIGN_GENRE, S = A.DESIGN_GENRE && A.designGenreSeq, g = () => U.design.g, rows = D.ROWS.length + 1;
     H.page('design'); C.exec('design.tool', { value: 0 }); C.exec('design.genre.blank'); U.design.gz = 1; H.frames(2);

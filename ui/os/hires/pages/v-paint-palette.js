@@ -85,22 +85,31 @@ const strip = (pal, lo, hi, x, y, w, h) => {
 V.paintStrip = strip; // (LO-RES's PALETTE and CYCLE rows show it too)
 const picture = () => { const u = PT.ui(); return PT.clip(M.song, u.slot); };
 // ======================================================================= PALETTE
-// The drawing colour's red, green and blue (each change of a drag one undo step), the colour and its 12-bit value;
-// SPREAD, COPY and SWAP from the drawing colour to the background, and the run between them; the ready-made palettes
+// The drawing colour is a place in the colour cube (docs/HIG.md 13): RED across, GREEN up, BLUE deep, each 0 to 15, the
+// corners black, the three guns, their mixes and white. A drag of the point sets it (one undo step a drag); the run of
+// colours from the drawing colour to the background is the path through it (as TRY shows it: a ramp is a straight
+// line, a cycle goes round it). Beside it: the run, TRY, SPREAD (KEEP what TRY shows), COPY and SWAP, the ready-made
+// palettes; RED, GREEN and BLUE as bars under MORE (the cube folds away for them)
+/** a 12-bit colour as a place in the colour cube (0..127 each) @param {number} c */
+const placeOf = c => [(c >> 8) & 15, (c >> 4) & 15, c & 15].map(v => v / 15 * 127);
 V.paintPanels.PALETTE = (x, y, w, h) => {
-  const u = PT.ui(), pal = PT.palOf(M.song), hw = Math.floor((w - 4) / 2), rx = x + hw + 4, rw = w - hw - 4;
-  /** @type {Colour[]} */ const GUN = ['rec', 'play', 'select'];
-  ['RED', 'GREEN', 'BLUE'].forEach((name, k) => bar('paint.pl.g' + k, 'paint.gun', { gun: k }, k === 1 ? rx : x, y + (k === 2 ? 22 : 0), k === 1 ? rw : hw, 18, { label: name, col: GUN[k] }));
-  G.frame(rx, y + 22, 18, 18, 'black'); G.fill(rx + 1, y + 23, 16, 16, V.hex12(pal[u.fg] | 0));
-  K.label('paint.pl.c', rx + 24, y + 31, rw - 24, 'COLOUR ' + u.fg + '  #' + hex(pal[u.fg]), 'ink', 'small');
-  const mode = PT.cycleUi().ramp || 0, fb = { from: u.fg, to: u.bg }, c = picture();
-  const shown = PT.palShown(c || { pal });
-  K.seg('paint.pl.try', x, y + 46, w, 18, { items: ['ORIGINAL', 'TRY RAMP', 'TRY CYCLE'].map((label, value) => ({ cmd: 'paint.rampPreview', args: { value }, label })), font: 'small' });
-  K.seg('paint.pl.do', x, y + 92, w, 18, { items: [{ cmd: 'paint.spread', args: { ...fb, cycle: mode === 2 ? 1 : 0 }, label: mode === 2 ? 'KEEP BOTH' : mode ? 'KEEP RAMP' : 'SPREAD' }, { cmd: 'paint.copyColour', args: fb, label: 'COPY' }, { cmd: 'paint.swap', args: { a: u.fg, b: u.bg }, label: 'SWAP' }], font: 'small' });
-  K.label('paint.pl.run', x, y + 78, 112, 'COLOURS ' + Math.min(u.fg, u.bg) + ' TO ' + Math.max(u.fg, u.bg), 'g5', 'small');
-  strip(shown, u.fg, u.bg, x + 116, y + 71, w - 116, 14);
-  K.label('paint.pl.rl', x, y + 126, 64, 'READY-MADE', 'ink', 'small');
-  K.seg('paint.pl.ready', x + 66, y + 117, w - 66, 18, { items: PT.READY.map((name, i) => ({ cmd: 'paint.palette', args: { value: i }, label: name })), col: 'amber', ink: 'black', font: 'small' });
+  const u = PT.ui(), pal = PT.palOf(M.song), mode = PT.cycleUi().ramp || 0, fb = { from: u.fg, to: u.bg }, c = picture(), shown = PT.palShown(c || { pal });
+  const bars = K.isMore('paint.pl'), cw = Math.min(h, Math.floor(w * 0.42)), rx = x + cw + 6, rw = w - cw - 6;
+  if (bars) { /** @type {Colour[]} */ const GUN = ['rec', 'play', 'select'];
+    ['RED', 'GREEN', 'BLUE'].forEach((name, k) => bar('paint.pl.g' + k, 'paint.gun', { gun: k }, x, y + k * 22, cw, 18, { label: name, col: GUN[k] })); }
+  else { const lo = Math.min(u.fg, u.bg), hi = Math.max(u.fg, u.bg), run = [];
+    for (let k = u.fg; ; k += u.fg <= u.bg ? 1 : -1) { const [px, py, pz] = placeOf(shown[k] | 0); run.push({ x: px, y: py, z: pz, time: 120 }); if (k === u.bg || run.length > 256) break; }
+    K.cube('paint.pl.cube', x, y, cw, h, { dims: [2, 2, 2], axes: ['RED', 'GREEN', 'BLUE'], views: ['wire', 'slices'],
+      paths: hi - lo >= 1 ? [{ places: run, loop: mode === 2 ? 0 : undefined }] : [],
+      read: (px, py, pz) => ({ label: '#' + [px, py, pz].map(v => Math.round(v / 127 * 15).toString(16).toUpperCase()).join('') }),
+      point: [0, 1, 2].map(gun => C.bind('paint.gun', { gun })) }); }
+  // the run and MORE; TRY; SPREAD, COPY and SWAP; the ready-made palettes (the colour itself is the toolbox's, over the swatches)
+  K.label('paint.pl.run', rx, y + 9, 46, Math.min(u.fg, u.bg) + ' TO ' + Math.max(u.fg, u.bg), 'g5', 'small');
+  strip(shown, u.fg, u.bg, rx + 48, y + 2, rw - 48 - 58, 14);
+  K.more('paint.pl', rx + rw - 54, y + 2, 54, { tip: 'RED, GREEN and BLUE as bars', less: 'CUBE' });
+  K.seg('paint.pl.try', rx, y + 22, rw, 18, { items: ['ORIGINAL', 'TRY RAMP', 'TRY CYCLE'].map((label, value) => ({ cmd: 'paint.rampPreview', args: { value }, label })), font: 'small' });
+  K.seg('paint.pl.do', rx, y + 44, rw, 18, { items: [{ cmd: 'paint.spread', args: { ...fb, cycle: mode === 2 ? 1 : 0 }, label: mode ? 'KEEP' : 'SPREAD' }, { cmd: 'paint.copyColour', args: fb, label: 'COPY' }, { cmd: 'paint.swap', args: { a: u.fg, b: u.bg }, label: 'SWAP' }], font: 'small' });
+  K.seg('paint.pl.ready', rx, y + 66, rw, 18, { items: PT.READY.map((name, i) => ({ cmd: 'paint.palette', args: { value: i }, label: name })), col: 'amber', ink: 'black', font: 'small' });
 };
 // ======================================================================= CYCLE
 // The picture's cycles (up to four; the one shown lit), + CYCLE, - CYCLE, PREVIEW; then the one shown: its run of
