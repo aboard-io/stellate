@@ -293,6 +293,7 @@ function voice(r, p) {
     { head: 'GLIDE AND ACCENT' }, pRow('glide'), pRow('glideMode', 'GLIDE WHEN'), pRow('accent'),
     { head: 'THE FILTER' }, { h: 30, row: [/** @type {any} */ ({ art: D.filterArt(V.patch().filter, V.patch().cut, V.patch().res, V.patch().fshape) })] }, pRow('filter'), pRow('cut', 'CUTOFF'), pRow('res', 'RESONANCE'), ...(D.filterShape(V.patch().filter) ? [pRow('fshape', D.filterShape(V.patch().filter))] : []), pRow('fenv', 'ENVELOPE'), pRow('drive'), pRow('keytrack', 'KEY TRACKING'),
     { head: 'THE VOICE' }, pRow('level'), pRow('width'), pRow('panMode', 'SPREAD'), drum ? pRow('choke') : pRow('age'), pRow('slop', 'VOICE CARDS'),
+    ...(drum ? [] : [pRow('board', 'SOUNDBOARD'), pRow('sympathy', 'OPEN STRINGS'), pRow('hammerNoise', 'HAMMER NOISE')]),
     // set once a song: the converter, the paraphonic voice, the tuning, behind one MORE (HIG: a fold)
     /** @type {any} */ ({ fold: 'lo.dac', head: 'THE DAC' + (V.tr().mode === 0 ? ', PARAPHONIC' : '') + (drum ? '' : ', TUNING') }), pRow('bits'), pRow('rate'), pRow('law'), { pick: 'track.dac', label: 'DAC' }, { pick: 'machine.dac', label: 'SONG DAC' },
     { row: [B('machine.led', {}, 'LED FILTER', null, { col: 'amber', ink: 'ink' })] },

@@ -1,9 +1,10 @@
-# NEWJACKBAND, of the NEW JACK family: 104 BPM, swung 55, 4/4, in C MIX.
+# NEWJACKBAND, R&B · 104 BPM, swung 55, 4/4, in C MIX.
 # Run from an empty machine: node tools/genres.js newjackband
 use "genres"
 use "grooves"
 
 genre("NEWJACKBAND", "NEW JACK")
+tradition("R&B")
 tempo(104, 55)
 meter("4/4")
 key("C", "MIX", "MIX")

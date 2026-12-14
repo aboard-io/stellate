@@ -1,11 +1,13 @@
-# DOINA, of the CHORALE family: 70 BPM, straight, 4/4, in G HAR.
+# DOINA, BALKAN · 70 BPM, straight, 4/4, in G HAR.
 # Run from an empty machine: node tools/genres.js doina
 use "genres"
 use "grooves"
 
 genre("DOINA", "CHORALE")
+tradition("BALKAN")
 tempo(70, 0)
 meter("4/4")
+practice("FLEXIBLE")
 key("G", "HAR", "HAR")
 harmony("PLAIN", "NONE")
 form("SONG", 8)
@@ -17,8 +19,8 @@ drums({})
 themes(themes_chorale())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -13, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -11, 0)
+bass("PATCH:DRONE STRING", "DRONE STRING", 0, -13, 0)
+chair3("PATCH:ACCORDION", "ACCORDION", "KEYS", "LINE", -11, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -16, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)

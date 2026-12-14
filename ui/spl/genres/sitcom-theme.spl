@@ -1,9 +1,10 @@
-# SITCOM THEME, of the YACHT ROCK family: 104 BPM, straight, 4/4, in D ION.
+# SITCOM THEME, SCREEN MUSIC · 104 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js sitcom-theme
 use "genres"
 use "grooves"
 
 genre("SITCOM THEME", "YACHT ROCK")
+tradition("SCREEN MUSIC")
 tempo(104, 0)
 meter("4/4")
 key("D", "ION", "ION")

@@ -1,9 +1,10 @@
-# NASHVILLE, of the COUNTRY family: 89 BPM, swung 82, 4/4, in G ION.
+# NASHVILLE, COUNTRY · 89 BPM, swung 82, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js nashville
 use "genres"
 use "grooves"
 
 genre("NASHVILLE", "COUNTRY")
+tradition("COUNTRY")
 tempo(89, 82)
 meter("4/4")
 key("G", "ION", "ION")

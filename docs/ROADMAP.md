@@ -1,5 +1,24 @@
 # Stellate 88 roadmap
 
+## Genre catalogue
+
+[Review and listening notes](GENRES.md) · [516 genre records](GENRES.tsv)
+
+- [x] Share ten meters and their accent groups across Genre Design, Compose and the genre lessons.
+- [x] Expose tuning and ensemble practice in SPL and Genre Design. Check the drone, response and interlock parts after playback expansion.
+- [x] Measure [seed variation](GENRE-SEEDS.tsv) across 516 entries. Compare matching bars in Compose and the lesson recap.
+- [x] Add the [1793 score game](GENRES.md#a-score-you-can-roll) to Waltz with independent rolls for A and B.
+- [x] Trace [inserts, sends and lanes](GENRE-EFFECTS.tsv) through slot changes. Expose insert motion in SPL and check the engine signal.
+- [ ] Listen to the [five entries flagged by seed tests](GENRES.md#what-changes-with-the-seed) and review the assumptions of each test.
+- [ ] Review the 166 entries with fixed lead rhythm and shape. Identify which rely on a stable line and where a source score shows different treatment.
+- [ ] Support independent cycles and unmetered phrases. Let the player choose groupings within a meter.
+- [ ] Distinguish instrumental tuning, melodic intonation and ornament. Review substitutes and historical labels with practitioners.
+- [ ] Add technique-specific form checks. Start with the gap between the Piano Sonata label and the form it actually uses.
+- [x] Add [seven repertoire studies](GENRES.md#dance-scores), MIDI and MusicXML import, hands apart and listening cues that start near the change.
+- [x] Give Concert Grand separate hammer, string, board and room controls. Model unison strings and remove inherited pitch vibrato from nine piano leads.
+- [ ] Compare the solo keyboard studies with more examples of each dance. Review cross-track piano resonance and repeated strikes.
+- [ ] Research [candombe and Azerbaijani mugham](GENRES.md#missing-repertoire) before adding entries.
+
 ## Learn by making a piece
 
 - [ ] Record the result of a first-time player completing a piece without coaching. Revise the steps where they hesitate.

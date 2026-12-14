@@ -1,9 +1,10 @@
-# KUNQU, of the GAMELAN family: 72 BPM, straight, 4/4, in C ION.
+# KUNQU, CHINESE OPERA · 72 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js kunqu
 use "genres"
 use "grooves"
 
 genre("KUNQU", "GAMELAN")
+tradition("CHINESE OPERA")
 tempo(72, 0)
 meter("4/4")
 key("C", "ION", "PMAJ")
@@ -18,7 +19,7 @@ themes(themes_gamelan())
 
 drummer("DRUM:DRUM KIT", "STD", 19, 1)
 bass("FM6:BELL", "GONG", 0, 0, 0)
-chair3("PHYS:PLUCK", "SHAMISEN", "GUITAR", "LINE", 31, 1)
+chair3("PATCH:FLUTE", "FLUTE", "HORN", "LINE", 31, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -10, 2)
 colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)

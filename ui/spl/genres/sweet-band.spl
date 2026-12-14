@@ -1,9 +1,10 @@
-# SWEET BAND, of the SWING family: 84 BPM, swung 82, 4/4, in F ION.
+# SWEET BAND, EARLY JAZZ · 84 BPM, swung 82, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js sweet-band
 use "genres"
 use "grooves"
 
 genre("SWEET BAND", "SWING")
+tradition("EARLY JAZZ")
 tempo(84, 82)
 meter("4/4")
 key("F", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_swing())
 
 drummer("DRUM:DRUM KIT", "STD", -5, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)
-chair3("FM6:SAX", "SAX", "HORN", "STAB", 5, 0)
+chair3("PATCH:ALTO SAX PLAYED", "ALTO SAX", "HORN", "STAB", 5, 0)
 lead("ANALOG:CLARINET", "CLARINET", "HORN", "VARY", "NONE", -6, 0)
 colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)

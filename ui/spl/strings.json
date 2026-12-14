@@ -1,7 +1,14 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 2117,
+ "count": 2175,
  "strings": [
+  {
+   "id": "0047937377",
+   "text": "Rock gently between the two main beats in each bar",
+   "at": [
+    "genres/barcarolle:33 notes(text)"
+   ]
+  },
   {
    "id": "004f15d109",
    "text": "A sync lead through DRIVE and ADT, an echo into a long hall",
@@ -432,6 +439,13 @@
    "max": 104
   },
   {
+   "id": "06cd279df0",
+   "text": "The tempo changes how many details you can follow in one beat.",
+   "at": [
+    "libraries/genre-room:453 step(recap)"
+   ]
+  },
+  {
    "id": "070e670aaa",
    "text": "Use zero to see through the gaps in Key mode. The original uses 31.",
    "at": [
@@ -570,6 +584,16 @@
    "max": 40
   },
   {
+   "id": "094b0a442c",
+   "text": "Raise TEMPO past {b}. Tap just the strongest beats.",
+   "at": [
+    "libraries/genre-room:452 step(ask)"
+   ],
+   "vars": [
+    "b"
+   ]
+  },
+  {
    "id": "0966856d88",
    "text": "This is a suspension. The oboe starts on a consonance, holds across the change, then steps down. Watch a seventh become a sixth or a fourth become a third.",
    "at": [
@@ -702,6 +726,13 @@
    "text": "Clap along with the rim. The pattern takes two bars to repeat.",
    "at": [
     "courses/drums:134 card(text)"
+   ]
+  },
+  {
+   "id": "0b7e5bfbc3",
+   "text": "Count two short groups and a long one in this example of 7/8",
+   "at": [
+    "genres/bulgarian:33 notes(text)"
    ]
   },
   {
@@ -843,6 +874,14 @@
     "effects/fuzz-2x:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "0ea1b4f400",
+   "text": "Press PLAY. ",
+   "at": [
+    "libraries/genre-room:445 step(ask)",
+    "libraries/genre-room:455 step(ask)"
+   ]
   },
   {
    "id": "0edea9f02b",
@@ -1219,6 +1258,13 @@
    ]
   },
   {
+   "id": "13d91ceceb",
+   "text": "Tap along with the left hand. Hear the right hand enter between taps and hold across the next beat.",
+   "at": [
+    "repertoire/maple-leaf-rag:9 map:listen"
+   ]
+  },
+  {
    "id": "13e8695a23",
    "text": "Choose SHOW. Write a violin line with a leap and a held note. Decide where the two players come closest.",
    "at": [
@@ -1239,6 +1285,13 @@
     "studios/ear:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "143a2d965a",
+   "text": "Each pulse splits into three. Nine eighth notes fill a bar, compared with six in a double jig.",
+   "at": [
+    "repertoire/slip-jig:12 map:answer"
+   ]
   },
   {
    "id": "1447dac386",
@@ -1287,6 +1340,13 @@
    "text": "Both scenes start with the same patterns.",
    "at": [
     "tutorials/rock:109 map:done"
+   ]
+  },
+  {
+   "id": "152390cd77",
+   "text": "Play again slowly. ",
+   "at": [
+    "libraries/genre-room:450 step(ask)"
    ]
   },
   {
@@ -1540,6 +1600,13 @@
    "max": 140
   },
   {
+   "id": "19141ade9b",
+   "text": "The Homayun preset places the second between two piano keys",
+   "at": [
+    "genres/tasnif:34 notes(text)"
+   ]
+  },
+  {
    "id": "192d609bc0",
    "text": "The balanced modulator: carrier times signal, so only their sum and difference are heard. Jacks: CARRIER, SIGNAL;",
    "at": [
@@ -1601,6 +1668,13 @@
    "text": "Follow each part with one hand. When they move apart, that is contrary motion.",
    "at": [
     "courses/counterpoint:85 card(text)"
+   ]
+  },
+  {
+   "id": "19ce587e29",
+   "text": "Teetotal",
+   "at": [
+    "repertoire/slip-jig:3 map:title"
    ]
   },
   {
@@ -1879,7 +1953,7 @@
    "id": "1e2719ddc4",
    "text": "Press PLAY: every section is yours now. Choose HEAR THE BAND to compare.",
    "at": [
-    "libraries/genre-room:431 step(ask)"
+    "libraries/genre-room:516 step(ask)"
    ]
   },
   {
@@ -2291,6 +2365,13 @@
    ]
   },
   {
+   "id": "2478924652",
+   "text": "Which hand tells you where the beat is when the tune seems to jump ahead?",
+   "at": [
+    "repertoire/maple-leaf-rag:11 map:question"
+   ]
+  },
+  {
    "id": "248a64d7b6",
    "text": "vi is the minor one, the bittersweet chord in the middle. These four, round and round, are half the radio.",
    "at": [
@@ -2318,6 +2399,13 @@
     "clip-mangles/22-shuttle:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "250e02c41a",
+   "text": "This five-note example takes its pitch collection from Mohanam",
+   "at": [
+    "genres/varnam:34 notes(text)"
+   ]
   },
   {
    "id": "252c77f595",
@@ -2686,6 +2774,13 @@
    ]
   },
   {
+   "id": "2b858ac127",
+   "text": "Mazurka in D minor",
+   "at": [
+    "repertoire/mazurka:3 map:title"
+   ]
+  },
+  {
    "id": "2b93692d75",
    "text": "Sample and hold catches noise at a steady rate. Each step is a new random cutoff: the sound of a lab in 1970.",
    "at": [
@@ -2986,6 +3081,13 @@
    ]
   },
   {
+   "id": "317b4415b1",
+   "text": "Polonaise in G minor",
+   "at": [
+    "repertoire/polonaise:3 map:title"
+   ]
+  },
+  {
    "id": "31844e7607",
    "text": "Two records and a mixer. Start one, drop the next on the one, match its tempo, nudge it in, swap the bass, cross over.",
    "at": [
@@ -3155,6 +3257,13 @@
     "effects/ensemble:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "33c9c2722d",
+   "text": "Maple Leaf Rag",
+   "at": [
+    "repertoire/maple-leaf-rag:4 map:title"
+   ]
   },
   {
    "id": "33e65c1c5a",
@@ -3581,6 +3690,13 @@
    ]
   },
   {
+   "id": "3964995d71",
+   "text": "Count to three. On which beat does the left hand answer the bass?",
+   "at": [
+    "repertoire/mazurka:11 map:question"
+   ]
+  },
+  {
    "id": "39854699c4",
    "text": "Editing the shared pattern changes both ends. Copy its notes to change just the return.",
    "at": [
@@ -3621,6 +3737,13 @@
    "text": "THREE AGAINST TWO",
    "at": [
     "lessons/three:12 lesson(title)"
+   ]
+  },
+  {
+   "id": "3a356a440b",
+   "text": "This tonal sketch does not enforce a twelve-tone row",
+   "at": [
+    "genres/serial:33 notes(text)"
    ]
   },
   {
@@ -3738,6 +3861,13 @@
    "max": 180
   },
   {
+   "id": "3b8eaf79ec",
+   "text": "Which hand plays the short, galloping notes in the opening?",
+   "at": [
+    "repertoire/wild-rider:10 map:question"
+   ]
+  },
+  {
    "id": "3b92badb6a",
    "text": "Run a border of lights around a square. Turn it into a diamond and widen the bulbs.",
    "at": [
@@ -3823,6 +3953,13 @@
    "text": "Count four steady beats over the organ. Can you keep counting with your eyes closed?",
    "at": [
     "lessons/tremolo:15 say"
+   ]
+  },
+  {
+   "id": "3cff7ffb46",
+   "text": "Try the opening again",
+   "at": [
+    "libraries/genre-room:460 step(goal)"
    ]
   },
   {
@@ -4073,6 +4210,13 @@
    ]
   },
   {
+   "id": "42047d670e",
+   "text": "Count one bar",
+   "at": [
+    "libraries/genre-room:446 step(goal)"
+   ]
+  },
+  {
    "id": "423840285b",
    "text": "Decay",
    "at": [
@@ -4141,6 +4285,13 @@
    "text": "ADSR: up over ATTACK ms while the key is held, down over DECAY to SUSTAIN, then RELEASE once it is let go.",
    "at": [
     "libraries/east:157 @module about"
+   ]
+  },
+  {
+   "id": "43a7c06cc9",
+   "text": "The pitches and rhythms come from the same edition. The performance changes.",
+   "at": [
+    "libraries/genre-room:459 step(recap)"
    ]
   },
   {
@@ -4243,6 +4394,13 @@
     "libraries/studios:175 map:hint"
    ],
    "max": 160
+  },
+  {
+   "id": "450a4a4730",
+   "text": "Follow the three registers of the piano. This sketch does not model a complete sonata form",
+   "at": [
+    "genres/piano-sonata:33 notes(text)"
+   ]
   },
   {
    "id": "4517a55558",
@@ -4354,6 +4512,13 @@
    "text": "Fifth species combines every rhythm you have learned. Variety in the line, agreement on the strong beats.",
    "at": [
     "studios/fux:26 phasestep(recap)"
+   ]
+  },
+  {
+   "id": "476844e215",
+   "text": "Follow the low D. The left hand leaves beat two empty, then answers on beat three.",
+   "at": [
+    "repertoire/mazurka:8 map:listen"
    ]
   },
   {
@@ -4677,6 +4842,13 @@
    "max": 180
   },
   {
+   "id": "4d67beb4e8",
+   "text": "Listen for the lowered second in the Shur tuning preset",
+   "at": [
+    "genres/dastgah:34 notes(text)"
+   ]
+  },
+  {
    "id": "4d8e943936",
    "text": "FOURTH SPECIES",
    "at": [
@@ -4906,7 +5078,7 @@
    "id": "50bf00b4ef",
    "text": ". Open it in the editor to keep going.",
    "at": [
-    "libraries/genre-room:433 step(recap)"
+    "libraries/genre-room:518 step(recap)"
    ]
   },
   {
@@ -5122,6 +5294,13 @@
    "text": "Give a whole key number from 0 to 127.",
    "at": [
     "libraries/pitch:63 fail"
+   ]
+  },
+  {
+   "id": "5418326c43",
+   "text": "The left hand descends from E through D and C to B. The upper notes hold across the third beat.",
+   "at": [
+    "repertoire/sarabande:11 map:answer"
    ]
   },
   {
@@ -5512,6 +5691,13 @@
    "text": "A seventh wants to move. Choose Hear to listen or Write to try.",
    "at": [
     "courses/counterpoint:44 cue(text)"
+   ]
+  },
+  {
+   "id": "5b166d5043",
+   "text": "Can you tap the short note just before beat two?",
+   "at": [
+    "repertoire/polonaise:11 map:question"
    ]
   },
   {
@@ -5951,6 +6137,13 @@
    ]
   },
   {
+   "id": "62965a640f",
+   "text": "The bass keeps time. A treble note starts early and continues across a strong beat. That is syncopation.",
+   "at": [
+    "repertoire/maple-leaf-rag:12 map:answer"
+   ]
+  },
+  {
    "id": "62b57a2dc3",
    "text": "Press SMART MIX. Listen again. Did the kick become clearer? Use Undo if you liked your balance better.",
    "at": [
@@ -6369,6 +6562,13 @@
    "max": 140
   },
   {
+   "id": "67d97ae618",
+   "text": "Let the first short note go by. Start counting on the next note, in two groups of three.",
+   "at": [
+    "repertoire/wild-rider:8 map:listen"
+   ]
+  },
+  {
    "id": "67e70c3c1a",
    "text": "Advance",
    "at": [
@@ -6419,6 +6619,13 @@
    "text": "Include these steps",
    "at": [
     "panels/orbit:6 steps(label)"
+   ]
+  },
+  {
+   "id": "6962767e35",
+   "text": "Listen for separate lines. The engine does not yet enforce a fugal exposition",
+   "at": [
+    "genres/fugue:33 notes(text)"
    ]
   },
   {
@@ -6631,6 +6838,13 @@
    "text": "GLIDE",
    "at": [
     "faces/voice:10 named(label)"
+   ]
+  },
+  {
+   "id": "6cbd94de3e",
+   "text": "The opening G lasts three sixteenths. A takes the last sixteenth and B flat lands on two.",
+   "at": [
+    "repertoire/polonaise:12 map:answer"
    ]
   },
   {
@@ -6891,7 +7105,7 @@
    "id": "70716730c0",
    "text": "Choose HEAR THE BAND: a ",
    "at": [
-    "libraries/genre-room:406 step(ask)"
+    "libraries/genre-room:491 step(ask)"
    ]
   },
   {
@@ -6960,6 +7174,13 @@
    "text": "Ripple",
    "at": [
     "panels/ripple:4 let title"
+   ]
+  },
+  {
+   "id": "7163c3adca",
+   "text": ". This reading uses ",
+   "at": [
+    "libraries/genre-room:445 step(recap)"
    ]
   },
   {
@@ -7292,6 +7513,13 @@
    "max": 16
   },
   {
+   "id": "768794759a",
+   "text": "The right hand plays the running eighth notes. The left hand plays chords on the two big beats.",
+   "at": [
+    "repertoire/wild-rider:11 map:answer"
+   ]
+  },
+  {
    "id": "768e0c1c69",
    "text": "Title",
    "at": [
@@ -7542,6 +7770,13 @@
    ]
   },
   {
+   "id": "7a3ffd9a70",
+   "text": "Tap three steady beats. Hear how the dotted opening figure leans into the second beat.",
+   "at": [
+    "repertoire/polonaise:8 map:listen"
+   ]
+  },
+  {
    "id": "7a96046b68",
    "text": "Two notes. Does the second go up, or down?",
    "at": [
@@ -7643,6 +7878,13 @@
    "text": "Try leaving a beat empty with ~ so the bass comes through.",
    "at": [
     "lessons/ground:36 say"
+   ]
+  },
+  {
+   "id": "7c6969c760",
+   "text": "Count ONE two three, TWO two three, THREE two three. The dotted figure starts each descent.",
+   "at": [
+    "repertoire/slip-jig:8 map:listen"
    ]
   },
   {
@@ -7900,7 +8142,7 @@
    "id": "816df32f74",
    "text": "Use whole numbers of beat parts and a positive denominator.",
    "at": [
-    "libraries/rhythm:46 fail"
+    "libraries/rhythm:49 fail"
    ]
   },
   {
@@ -7908,6 +8150,13 @@
    "text": "How far apart",
    "at": [
     "studios/ear:24 earstep(goal)"
+   ]
+  },
+  {
+   "id": "81ed09616c",
+   "text": "How many eighth notes fit in a bar if you tap the three big pulses?",
+   "at": [
+    "repertoire/slip-jig:11 map:question"
    ]
   },
   {
@@ -7965,7 +8214,7 @@
    "id": "822947f5da",
    "text": "{o}. It runs at {b} beats a minute, {t}, in {m}. Now you write one.",
    "at": [
-    "libraries/genre-room:408 step(recap)"
+    "libraries/genre-room:493 step(recap)"
    ],
    "vars": [
     "o",
@@ -8019,6 +8268,13 @@
    "text": "An octave takes you to the same letter name, higher or lower.",
    "at": [
     "courses/bass:91 card(text)"
+   ]
+  },
+  {
+   "id": "842f6f3d8c",
+   "text": "Musette in D",
+   "at": [
+    "repertoire/musette:4 map:title"
    ]
   },
   {
@@ -8351,6 +8607,13 @@
    "text": "The analog cube five voices wide, the lush ensemble into a sky of shimmer",
    "at": [
     "presets/chains:35 map:about"
+   ]
+  },
+  {
+   "id": "89abd9e6f8",
+   "text": "Press PLAY. Can you tap the pulse and hum the tune together?",
+   "at": [
+    "libraries/genre-room:461 step(ask)"
    ]
   },
   {
@@ -8712,7 +8975,7 @@
    "id": "8f34ff3a53",
    "text": "Hear your ",
    "at": [
-    "libraries/genre-room:429 step(goal)"
+    "libraries/genre-room:514 step(goal)"
    ]
   },
   {
@@ -9106,6 +9369,13 @@
    ]
   },
   {
+   "id": "9417aef8b3",
+   "text": "Listen for the two upper parts sharing the pulse. This is a five-note keyboard approximation",
+   "at": [
+    "genres/gamelan:34 notes(text)"
+   ]
+  },
+  {
    "id": "942ba00979",
    "text": "Let the string follow your track or tune it to a fixed pitch.",
    "at": [
@@ -9386,7 +9656,7 @@
    "id": "9910ecc40d",
    "text": "Simplify this rhythm before combining more subdivisions.",
    "at": [
-    "libraries/rhythm:59 fail"
+    "libraries/rhythm:62 fail"
    ]
   },
   {
@@ -10024,6 +10294,13 @@
    ]
   },
   {
+   "id": "a3e40474ad",
+   "text": "Compare two takes",
+   "at": [
+    "libraries/genre-room:457 step(goal)"
+   ]
+  },
+  {
    "id": "a46fdfdadb",
    "text": "Match the tempo",
    "at": [
@@ -10139,7 +10416,7 @@
    "id": "a5a2ef3f44",
    "text": " song",
    "at": [
-    "libraries/genre-room:429 step(goal)"
+    "libraries/genre-room:514 step(goal)"
    ]
   },
   {
@@ -10343,6 +10620,13 @@
     "loss/tape:54 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "a98595dabf",
+   "text": "Choose ANOTHER. Listen for a change in touch, pace or distance.",
+   "at": [
+    "libraries/genre-room:458 step(ask)"
+   ]
   },
   {
    "id": "a9d32466ee",
@@ -10727,7 +11011,7 @@
    "id": "af4010c2a2",
    "text": " song, written by you. The song's form is ",
    "at": [
-    "libraries/genre-room:433 step(recap)"
+    "libraries/genre-room:518 step(recap)"
    ]
   },
   {
@@ -10833,6 +11117,13 @@
    "text": "The verse is thinner and changes its words; the chorus is bigger and keeps them. That is why the chorus lands.",
    "at": [
     "studios/form:16 formstep(recap)"
+   ]
+  },
+  {
+   "id": "b0688f3987",
+   "text": "How many different pitch names do you hear in the opening bass?",
+   "at": [
+    "repertoire/musette:12 map:question"
    ]
   },
   {
@@ -10977,6 +11268,13 @@
    ]
   },
   {
+   "id": "b345413eaa",
+   "text": "This example uses a lute preset as a stand-in for the pipa",
+   "at": [
+    "genres/pipa:33 notes(text)"
+   ]
+  },
+  {
    "id": "b36d6ad240",
    "text": "Escalator patch",
    "at": [
@@ -11082,7 +11380,7 @@
    "id": "b45b37f29c",
    "text": "That is a ",
    "at": [
-    "libraries/genre-room:433 step(recap)"
+    "libraries/genre-room:518 step(recap)"
    ]
   },
   {
@@ -11133,7 +11431,8 @@
    "id": "b4d059d0e0",
    "text": "Hear ",
    "at": [
-    "libraries/genre-room:404 step(goal)"
+    "libraries/genre-room:444 step(goal)",
+    "libraries/genre-room:489 step(goal)"
    ]
   },
   {
@@ -11445,6 +11744,13 @@
    ]
   },
   {
+   "id": "ba19ed1774",
+   "text": "Hear the change",
+   "at": [
+    "libraries/genre-room:454 step(goal)"
+   ]
+  },
+  {
    "id": "ba291f7551",
    "text": "Modulation is one module's output moving another's control. The same cable into CUTOFF would be a wah.",
    "at": [
@@ -11664,7 +11970,7 @@
    "id": "be9b13af82",
    "text": " song by the studio's band. Listen to what the drums, the bass, the keys and the lead each do.",
    "at": [
-    "libraries/genre-room:406 step(ask)"
+    "libraries/genre-room:491 step(ask)"
    ]
   },
   {
@@ -12688,6 +12994,13 @@
    "max": 180
   },
   {
+   "id": "cf41e0162e",
+   "text": "Source edition · ",
+   "at": [
+    "libraries/genre-room:462 step(recap)"
+   ]
+  },
+  {
    "id": "cf56ddaf46",
    "text": "Mirror a second clip and watch the ribbons change direction.",
    "at": [
@@ -12715,6 +13028,13 @@
    "text": "Start with a high voice.",
    "at": [
     "tutorials/return:20 map:touch"
+   ]
+  },
+  {
+   "id": "cfc3bd36aa",
+   "text": "The Wild Rider",
+   "at": [
+    "repertoire/wild-rider:3 map:title"
    ]
   },
   {
@@ -12870,6 +13190,13 @@
    ]
   },
   {
+   "id": "d2606252cd",
+   "text": "Listen to beat two in the first bar. E and F rub together. E moves down to D while F stays.",
+   "at": [
+    "repertoire/sarabande:8 map:listen"
+   ]
+  },
+  {
    "id": "d29407356e",
    "text": "Sing the shared C through the change from C major to F major.",
    "at": [
@@ -12931,6 +13258,17 @@
    "text": "Copy Notes makes one pattern independent. You can also use it directly on a linked section.",
    "at": [
     "tutorials/acid:171 map:guide"
+   ]
+  },
+  {
+   "id": "d36d49ed15",
+   "text": "Lower TEMPO below {b}. Count {m}.",
+   "at": [
+    "libraries/genre-room:447 step(ask)"
+   ],
+   "vars": [
+    "b",
+    "m"
    ]
   },
   {
@@ -13215,6 +13553,13 @@
    "max": 40
   },
   {
+   "id": "d78e4c64d2",
+   "text": "The answer lands on beat three. Leaving the second beat empty makes that chord stand out.",
+   "at": [
+    "repertoire/mazurka:12 map:answer"
+   ]
+  },
+  {
    "id": "d7a59ec4b6",
    "text": "THE LOWS KEPT CLEAN UNDER SPLIT, THE REST DRIVEN",
    "at": [
@@ -13296,6 +13641,13 @@
    "at": [
     "studios/acid:16 stepbutton(label)",
     "studios/pulse:15 stepbutton(label)"
+   ]
+  },
+  {
+   "id": "d81d9369d8",
+   "text": "The left hand jumps between two Ds an octave apart. Listen for the switch to A in the middle.",
+   "at": [
+    "repertoire/musette:9 map:listen"
    ]
   },
   {
@@ -13944,6 +14296,13 @@
    ]
   },
   {
+   "id": "e175509510",
+   "text": "In bar two, which hand keeps moving under the held notes?",
+   "at": [
+    "repertoire/sarabande:10 map:question"
+   ]
+  },
+  {
    "id": "e181c91afb",
    "text": "Four groups of three meet the next section on ONE.",
    "at": [
@@ -14002,6 +14361,13 @@
     "transitions/speed-up:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "e2a66d90ee",
+   "text": "Sarabande, English Suite No. 2",
+   "at": [
+    "repertoire/sarabande:3 map:title"
+   ]
   },
   {
    "id": "e2af5307f2",
@@ -14116,7 +14482,7 @@
    "id": "e3eb624d55",
    "text": "This beat fraction exceeds the exact integer range.",
    "at": [
-    "libraries/rhythm:49 fail"
+    "libraries/rhythm:52 fail"
    ]
   },
   {
@@ -14190,6 +14556,13 @@
     "pictures/sundown:51 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "e5af838589",
+   "text": "Press PLAY again. Can you hear the change coming a beat early?",
+   "at": [
+    "libraries/genre-room:456 step(recap)"
+   ]
   },
   {
    "id": "e5d840200a",
@@ -14546,7 +14919,7 @@
    "id": "ebd2a2ba2c",
    "text": "Write the ",
    "at": [
-    "libraries/genre-room:420 let goal"
+    "libraries/genre-room:505 let goal"
    ]
   },
   {
@@ -14575,6 +14948,13 @@
     "pictures/spiral:75 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "ec15ee093a",
+   "text": "Tap the start of each bar. Keep tapping through the gaps.",
+   "at": [
+    "libraries/genre-room:448 step(recap)"
+   ]
   },
   {
    "id": "eccebefba7",
@@ -14640,6 +15020,13 @@
    "text": "A two-pole high-pass to thin the bottom out before the ladder, or to make a band with it. CUTOFF a harmonic.",
    "at": [
     "libraries/east:75 @module about"
+   ]
+  },
+  {
+   "id": "ed902a09d7",
+   "text": "Listen for the guitar against the programmed drums. In Ghanaian hiplife, listen also for how the rapper places words against that pulse.",
+   "at": [
+    "genres/hiplife:33 notes(text)"
    ]
   },
   {
@@ -14817,6 +15204,13 @@
    ]
   },
   {
+   "id": "f13a90f86c",
+   "text": "The koto patch stands in for the guqin here",
+   "at": [
+    "genres/guqin:33 notes(text)"
+   ]
+  },
+  {
    "id": "f1682f365c",
    "text": "HOLD PAST HALF: THE SOUND HELD STILL, STILL MOVING",
    "at": [
@@ -14940,6 +15334,13 @@
    "text": "Two signals multiplied: the sum and difference of their pitches, bells and metal. Jacks: X, Y; OUT. Knobs: LEVEL.",
    "at": [
     "libraries/east:233 @module about"
+   ]
+  },
+  {
+   "id": "f33613ec13",
+   "text": "Follow one part",
+   "at": [
+    "libraries/genre-room:449 step(goal)"
    ]
   },
   {
@@ -15228,6 +15629,13 @@
    ]
   },
   {
+   "id": "f7cb5fbdbe",
+   "text": "Feel the pulse",
+   "at": [
+    "libraries/genre-room:451 step(goal)"
+   ]
+  },
+  {
    "id": "f7e3ce70ac",
    "text": "Raise the scale to fit more waves across the frame.",
    "at": [
@@ -15315,6 +15723,13 @@
     "tutorials/return:116 map:listen"
    ],
    "max": 30
+  },
+  {
+   "id": "f8880d7539",
+   "text": "Both notes are D, an octave apart. This drone recalls a bagpipe.",
+   "at": [
+    "repertoire/musette:13 map:answer"
+   ]
   },
   {
    "id": "f8e5eecf75",

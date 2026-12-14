@@ -1,9 +1,10 @@
-# FORRO, of the MERENGUE family: 118 BPM, straight, 4/4, in C MIX.
+# FORRO, BRAZILIAN · 118 BPM, straight, 4/4, in C MIX.
 # Run from an empty machine: node tools/genres.js forro
 use "genres"
 use "grooves"
 
 genre("FORRO", "MERENGUE")
+tradition("BRAZILIAN")
 tempo(118, 0)
 meter("4/4")
 key("C", "MIX", "MIX")

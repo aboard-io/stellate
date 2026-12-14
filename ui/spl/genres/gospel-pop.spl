@@ -1,9 +1,10 @@
-# GOSPEL POP, of the SYNTHPOP family: 119 BPM, straight, 4/4, in D ION.
+# GOSPEL POP, GOSPEL · 119 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js gospel-pop
 use "genres"
 use "grooves"
 
 genre("GOSPEL POP", "SYNTHPOP")
+tradition("GOSPEL")
 tempo(119, 0)
 meter("4/4")
 key("D", "ION", "ION")

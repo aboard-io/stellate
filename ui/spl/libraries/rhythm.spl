@@ -30,6 +30,9 @@ def count_aloud(i, per_beat)
   if per_beat == 4
     return at + [" ", " e", " and", " a"][sub]
   end
+  if per_beat == 6
+    return at + ["", " and", " trip", " trip and", " let", " let and"][sub]
+  end
   if per_beat == 3
     return at + [" ", " trip", " let"][sub]
   end

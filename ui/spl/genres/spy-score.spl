@@ -1,9 +1,10 @@
-# SPY SCORE, of the CITY POP family: 136 BPM, swung 38, 4/4, in E DOR.
+# SPY SCORE, FILM SCORE · 136 BPM, swung 38, 4/4, in E DOR.
 # Run from an empty machine: node tools/genres.js spy-score
 use "genres"
 use "grooves"
 
 genre("SPY SCORE", "CITY POP")
+tradition("FILM SCORE")
 tempo(136, 38)
 meter("4/4")
 key("E", "DOR", "DOR")

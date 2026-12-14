@@ -186,7 +186,7 @@ interface S88AppApi {
   sampleLoopOf(s: { name?: string; user?: boolean; loop?: number | null; loopEnd?: number | null } | null | undefined): { loop: number; loopEnd: number }; // (sample.js)
   band: BandList; // (genres.js)
   bandBuild(name: string): Promise<void>; // (genres.js)
-  bandMake(name: string, seed: number): Promise<SongData>; // (genres.js)
+  bandMake(name: string, seed: number, lesson?: boolean): Promise<SongData>; // (genres.js)
   genreParts: { GS: GenreList; genres(): GenreRow[]; genreRec(name: string): GenreRow | null; famCol(f: string): string }; // (genres.js)
   /** a cube being made (RESAMPLE TO CUBE) */
   cubeBusy: boolean; // (cube.js)
@@ -214,6 +214,9 @@ interface BudgetNow { slots: number; pool: number; expanded: boolean; rom: numbe
 type BandOrStub = Partial<BandApi> & Pick<BandApi, 'genres' | 'genre' | 'build' | 'parseTheme' | 'themeText'> & { stub?: boolean };
 /** a genre as COMPOSE lists it: the composer's row over ui/genres.json's (genres.js) */
 interface GenreRow {
+  study?: boolean; hands?: boolean; related?: string; references?: string[]; title?: string; author?: string; instrument?: string; listen?: string; returnCue?: string;
+  score?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning;
+  tradition?: string; subj?: string; scale?: string; melody?: string;
   code?: string;
   name: string; family: string; place?: string; year?: number | number[]; bpm?: number; mode?: string; swing?: number; key?: number;
   parent?: unknown; plan?: string; tag?: string; sounds?: string[]; band?: Record<string, unknown>;
@@ -261,6 +264,7 @@ interface BandLineup {
   ready?: Promise<void>;
 }
 interface BandList {
+  compare(before: SongData, after: SongData): BandSeedDifference | null;
   lineup(rec: GenreRow): BandLineup;
   genres(): GenreRow[]; shownOf(list: GenreRow[]): GenreRow[]; COLS: GenreCol[]; famCol(f: string): string;
   genreRec(name: string): GenreRow | null; select(name: string): void; ROLES: string[]; AMOUNTS: number[]; amount(): number;

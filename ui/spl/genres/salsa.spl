@@ -1,9 +1,10 @@
-# SALSA, a family of its own: 100 BPM, straight, 4/4, in D AEO.
+# SALSA, LATIN DANCE · 100 BPM, straight, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js salsa
 use "genres"
 use "grooves"
 
 genre("SALSA", "")
+tradition("LATIN DANCE")
 tempo(100, 0)
 meter("4/4")
 key("D", "AEO", "AEO")

@@ -1,9 +1,10 @@
-# TRAD JAZZ, of the RAGTIME family: 132 BPM, swung 70, 4/4, in C ION.
+# TRAD JAZZ, EARLY JAZZ · 132 BPM, swung 70, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js trad-jazz
 use "genres"
 use "grooves"
 
 genre("TRAD JAZZ", "RAGTIME")
+tradition("EARLY JAZZ")
 tempo(132, 70)
 meter("4/4")
 key("C", "ION", "ION")
@@ -18,8 +19,8 @@ themes(themes_ragtime())
 
 drummer("DRUM:DRUM KIT", "STD", -6, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 17, 0)
-chair3("FM6:TRUMPET", "TRUMPET", "HORN", "STAB", 6, 0)
-lead("FM6:TRUMPET", "TRUMPET", "HORN", "AABB", "NONE", 5, 0)
+chair3("PATCH:BANJO", "BANJO", "GUITAR", "STAB", 6, 0)
+lead("PATCH:CLARINET", "CLARINET", "HORN", "AABB", "NONE", 5, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)

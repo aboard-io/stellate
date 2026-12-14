@@ -1,9 +1,10 @@
-# LUNDU, of the COUNTRY family: 92 BPM, swung 38, 4/4, in G ION.
+# LUNDU, BRAZILIAN · 92 BPM, swung 38, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js lundu
 use "genres"
 use "grooves"
 
 genre("LUNDU", "COUNTRY")
+tradition("BRAZILIAN")
 tempo(92, 38)
 meter("4/4")
 key("G", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_country())
 
 drummer("DRUM:DRUM KIT", "STD", 7, 1)
 bass("PHYS:PLUCK", "BASS", 0, 14, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 30, 1)
+chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 30, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NYLON", -18, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

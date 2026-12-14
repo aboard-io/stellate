@@ -1,9 +1,10 @@
-# HEAVY METAL, of the BLUES family: 84 BPM, straight, 4/4, in G PHR.
+# HEAVY METAL, METAL · 84 BPM, straight, 4/4, in G PHR.
 # Run from an empty machine: node tools/genres.js heavy-metal
 use "genres"
 use "grooves"
 
 genre("HEAVY METAL", "BLUES")
+tradition("METAL")
 tempo(84, 0)
 meter("4/4")
 key("G", "PHR", "PHR")

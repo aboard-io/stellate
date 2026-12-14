@@ -1,9 +1,10 @@
-# SOUKOUS, of the AFROBEAT family: 148 BPM, straight, 4/4, in D ION.
+# SOUKOUS, CENTRAL AFRICAN · 148 BPM, straight, 4/4, in D ION.
 # Run from an empty machine: node tools/genres.js soukous
 use "genres"
 use "grooves"
 
 genre("SOUKOUS", "AFROBEAT")
+tradition("CENTRAL AFRICAN")
 tempo(148, 0)
 meter("4/4")
 key("D", "ION", "ION")

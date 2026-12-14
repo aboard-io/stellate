@@ -1,12 +1,13 @@
-# STICHERON, of the CHORALE family: 72 BPM, straight, 4/4, in G PHR.
+# STICHERON, CHANT · 72 BPM, straight, 4/4, in G PHR.
 # Run from an empty machine: node tools/genres.js sticheron
 use "genres"
 use "grooves"
 
 genre("STICHERON", "CHORALE")
+tradition("CHANT")
 tempo(72, 0)
 meter("4/4")
-key("G", "PHR", "AEO")
+key("G", "PHR", "PHR")
 harmony("PLAIN", "NONE")
 form("ARC", 8)
 verse(cycle("ONE"))

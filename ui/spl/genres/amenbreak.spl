@@ -1,9 +1,10 @@
-# AMENBREAK, of the FUNK family: 136 BPM, swung 30, 4/4, in E MIX.
+# AMENBREAK, BREAKS · 136 BPM, swung 30, 4/4, in E MIX.
 # Run from an empty machine: node tools/genres.js amenbreak
 use "genres"
 use "grooves"
 
 genre("AMENBREAK", "FUNK")
+tradition("BREAKS")
 tempo(136, 30)
 meter("4/4")
 key("E", "MIX", "BLUES")

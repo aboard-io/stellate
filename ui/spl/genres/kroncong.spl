@@ -1,9 +1,10 @@
-# KRONCONG, of the FADO family: 84 BPM, straight, 4/4, in E ION.
+# KRONCONG, INDONESIAN · 84 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js kroncong
 use "genres"
 use "grooves"
 
 genre("KRONCONG", "FADO")
+tradition("INDONESIAN")
 tempo(84, 0)
 meter("4/4")
 key("E", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_fado())
 
 drummer("DRUM:PERC KIT", "PERC", -4, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "LINE", 21, 0)
+chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "LINE", 21, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NYLON", -24, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)

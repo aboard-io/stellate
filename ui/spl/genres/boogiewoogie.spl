@@ -1,9 +1,10 @@
-# BOOGIEWOOGIE, of the RAGTIME family: 126 BPM, swung 82, 4/4, in C ION.
+# BOOGIEWOOGIE, PIANO BLUES · 126 BPM, swung 82, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js boogiewoogie
 use "genres"
 use "grooves"
 
 genre("BOOGIEWOOGIE", "RAGTIME")
+tradition("PIANO BLUES")
 tempo(126, 82)
 meter("4/4")
 key("C", "ION", "ION")
@@ -17,9 +18,9 @@ drums({})
 themes(themes_ragtime())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -5, 0)
-lead("SAMPLE:PIANO", "PIANO", "KEYS", "AABB", "NONE", -8, 0)
+bass("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", 0, 17, 0)
+chair3("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "STAB", -5, 0)
+lead("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "AABB", "NONE", -8, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
@@ -28,3 +29,5 @@ rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
 
 began(1928, "Chicago", "stellate")
 placed(0.2351, 0.6904, "parents", ["RAGTIME", "DELPHIC", "TIN PAN", "JIAHU", "PIPA", "CHRISTMAS"])
+
+tags(["BOOGIE WOOGIE"])

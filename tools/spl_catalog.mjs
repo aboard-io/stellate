@@ -178,7 +178,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
   if (issue) fail('line '+issue.line+' — '+issue.error);
   for (const lib of parsed.uses) imports.push({ lib, fail });
   // The genre and preset builders own their display order and compiled data.
-  if (kind === 'genres' || kind === 'presets') continue;
+  if (kind === 'genres' || kind === 'presets' || kind === 'repertoire') continue; // (repertoire: the studies, tools/genres.js reads them)
   // Alternate graph implementations live beside the direct mangle formulas.
   if (kind === 'mangles' && parts.length === 3 && parts[1] === 'patched') continue;
   if (parts.length < 2 || parts.length > 3 || !folders.includes(kind)) { fail('Choose a folder in ui/spl/README.md'); continue; }

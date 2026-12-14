@@ -1,9 +1,10 @@
-# RAP ROCK, of the BLUES family: 105 BPM, straight, 4/4, in G AEO.
+# RAP ROCK, HARD-ROCK · 105 BPM, straight, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js rap-rock
 use "genres"
 use "grooves"
 
 genre("RAP ROCK", "BLUES")
+tradition("HARD-ROCK")
 tempo(105, 0)
 meter("4/4")
 key("G", "AEO", "BLUES")

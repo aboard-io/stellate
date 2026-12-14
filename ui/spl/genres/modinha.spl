@@ -1,12 +1,13 @@
-# MODINHA, of the RAGTIME family: 84 BPM, straight, 4/4, in C DOR.
+# MODINHA, BRAZILIAN · 84 BPM, straight, 4/4, in C DOR.
 # Run from an empty machine: node tools/genres.js modinha
 use "genres"
 use "grooves"
 
 genre("MODINHA", "RAGTIME")
+tradition("BRAZILIAN")
 tempo(84, 0)
 meter("4/4")
-key("C", "DOR", "AEO")
+key("C", "DOR", "DOR")
 harmony("PLAIN", "DEG")
 form("SONG", 8)
 verse("I V II V I IV V I")
@@ -18,7 +19,7 @@ themes(themes_ragtime())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
 bass("SAMPLE:PIANO", "LEFT", 0, -15, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 39, 0)
+chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 39, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NYLON", -15, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)

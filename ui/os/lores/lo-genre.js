@@ -26,7 +26,7 @@ function genres(r, p) {
   if (!g) { LO.form('lo.gn', b, rows); return; }
   const f = A.designGenreForm();
   rows.push({ head: g.name + (U.design.gdirty ? ' · CHANGED' : '') },
-    { text: [g.year ? String(g.year) : '', g.place || '', (g.bpmLo && g.bpmHi ? g.bpmLo + '-' + g.bpmHi : String(g.bpm)) + ' BPM', g.meter === '44' ? '4/4' : g.meter === '34' ? '3/4' : '12/8'].filter(Boolean).join(' · ') },
+    { text: [g.year ? String(g.year) : '', g.place || '', (g.bpmLo && g.bpmHi ? g.bpmLo + '-' + g.bpmHi : String(g.bpm)) + ' BPM', window.S88L.band().pulse(g.meter).name].filter(Boolean).join(' · ') },
     (g.tags || []).length ? { text: (g.tags || []).join(', '), col: 'g5' } : null,
     g.notes ? { text: g.notes, col: 'g5' } : null,
     { h: 30, row: [{ draw: (x, y, w, h) => LO.num('lo.gn.seed', x, y, w, h, Object.assign(C.bind('design.genre.seed', {}), { label: 'SEED', min: 1, max: 9999, step: 1, def: 1 })) },

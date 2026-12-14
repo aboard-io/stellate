@@ -1,9 +1,10 @@
-# GQOM, of the HOUSE family: 124 BPM, straight, 4/4, in A PHR.
+# GQOM, SA CLUB · 124 BPM, straight, 4/4, in A PHR.
 # Run from an empty machine: node tools/genres.js gqom
 use "genres"
 use "grooves"
 
 genre("GQOM", "HOUSE")
+tradition("SA CLUB")
 tempo(124, 0)
 meter("4/4")
 key("A", "PHR", "PENT")
@@ -17,7 +18,7 @@ drums({K: "x.....x...x.....", H: offbeats(), T: "...x.....x....x."})
 themes(themes_house())
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 7, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 13, 0)
+bass("PATCH:SUB BASS", "SUB BASS", 0, 13, 0)
 chair3("PHYS:BOWED METAL", "PAD", "SYNTH", "STAB", 25, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", 0, 0)
 colour(0, "SOFT", 45, 90, 0, 0, 10, "NONE", 0, "FREE", 0)

@@ -1,9 +1,10 @@
-# SIZHU, of the GAMELAN family: 78 BPM, straight, 4/4, in C ION.
+# SIZHU, CHINESE · 78 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js sizhu
 use "genres"
 use "grooves"
 
 genre("SIZHU", "GAMELAN")
+tradition("CHINESE")
 tempo(78, 0)
 meter("4/4")
 key("C", "ION", "PMAJ")
@@ -18,7 +19,7 @@ themes(themes_gamelan())
 
 drummer("DRUM:DRUM KIT", "STD", 19, 1)
 bass("FM6:BELL", "GONG", 0, 0, 0)
-chair3("FM6:FLUTE", "FLUTE", "HORN", "LINE", -36, 1)
+chair3("PATCH:HARP", "HARP", "HORN", "LINE", -36, 1)
 lead("FM6:FLUTE", "FLUTE", "HORN", "LONG", "NONE", -26, 2)
 colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)

@@ -1,9 +1,10 @@
-# COLOGNE, of the RAGTIME family: 88 BPM, straight, 4/4, in C PHR.
+# COLOGNE, STUDIO EXPERIMENTS · 88 BPM, straight, 4/4, in C PHR.
 # Run from an empty machine: node tools/genres.js cologne
 use "genres"
 use "grooves"
 
 genre("COLOGNE", "RAGTIME")
+tradition("STUDIO EXPERIMENTS")
 tempo(88, 0)
 meter("4/4")
 key("C", "PHR", "PHR")
@@ -19,7 +20,7 @@ themes(themes_ragtime())
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
 bass("SAMPLE:PIANO", "LEFT", 0, -15, 0)
 chair3("PHYS:BOWED METAL", "GLASS", "SYNTH", "STAB", 39, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -15, 0)
+lead("PATCH:RING BELL", "RING BELL", "SINGER", "AABB", "NONE", -15, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)

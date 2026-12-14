@@ -1,9 +1,10 @@
-# ETHIO-JAZZ, of the JAZZ family: 94 BPM, straight, 4/4, in F ION.
+# ETHIO-JAZZ, ETHIOPIAN JAZZ · 94 BPM, straight, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js ethio_jazz
 use "genres"
 use "grooves"
 
 genre("ETHIO-JAZZ", "JAZZ")
+tradition("ETHIOPIAN JAZZ")
 tempo(94, 0)
 meter("4/4")
 key("F", "ION", "PMAJ")

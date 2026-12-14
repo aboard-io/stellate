@@ -1,12 +1,13 @@
-# CONCERT, of the FADO family: 152 BPM, straight, 4/4, in E ION.
+# CONCERT, CLASSICAL · 152 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js concert
 use "genres"
 use "grooves"
 
 genre("CONCERT", "FADO")
+tradition("CLASSICAL")
 tempo(152, 0)
 meter("4/4")
-key("E", "ION", "AEO")
+key("E", "ION", "ION")
 harmony("PLAIN", "DEG")
 form("ARC", 8)
 verse("I VI VI I IV V I V")

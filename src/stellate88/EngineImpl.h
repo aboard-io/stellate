@@ -10,6 +10,7 @@
 #include "Micro.h"
 #include "Speech.h"
 #include "VoiceCard.h"
+#include "Soundboard.h"
 #include "Kinds.h"
 #include "Mseg.h"
 #include <cmath>
@@ -221,6 +222,7 @@ struct LayerRt {
 };
 
 struct Engine::TrackRt : LiveRt {
+    Soundboard board;
     int cur = 0, songCur = -1, queued = -1;
     int snd = 0;     // the sound a note without one plays (live, MIDI): the last a scheduled note or a scene set
     uint32_t stolen = 0; // notes taken from this track by the budget (section 22): the screen flashes the track

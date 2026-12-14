@@ -287,6 +287,8 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.released = false;
     v.note = note;
     v.vel = float(vel) / 127.f;
+    if (!drum && !layer && P0.sympathy > 0)
+        rt.board.strike(note, v.vel, P0.hammerNoise);
     v.relVel = 0;
     v.age = ++ageCount;
     rt.newestAge = v.age;

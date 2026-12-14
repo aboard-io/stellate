@@ -1,12 +1,13 @@
-# DUBSTEP, of the GARAGE family: 140 BPM, swung 38, 4/4, in E AEO.
+# DUBSTEP, UK GARAGE · 140 BPM, swung 38, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js dubstep
 use "genres"
 use "grooves"
 
 genre("DUBSTEP", "GARAGE")
+tradition("UK GARAGE")
 tempo(140, 38)
 meter("4/4")
-key("E", "AEO", "PMAJ")
+key("E", "AEO", "PENT")
 harmony("PLAIN", "NONE")
 form("DANCE", 8)
 verse(cycle("ONE"))
@@ -17,9 +18,9 @@ drums({K: "x.............x.", S: "........x.......", H: "..x.x..x..x.x..x"})
 themes(themes_garage())
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 10, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -21, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -14, 1)
+bass("PATCH:REESE BASS", "REESE BASS", 0, 19, 0)
+chair3("PATCH:SYNTH PLUCK", "SYNTH PLUCK", "KEYS", "STAB", -21, 0)
+lead("PATCH:SYNC LEAD", "SYNC LEAD", "KEYS", "VARY", "NONE", -14, 1)
 colour(0, "HARD", 50, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "FUZZ", 50, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

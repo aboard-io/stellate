@@ -1,9 +1,10 @@
-# POWER BALLAD, of the GOSPEL family: 80 BPM, straight, 4/4, in F ION.
+# POWER BALLAD, ROCK · 80 BPM, straight, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js power-ballad
 use "genres"
 use "grooves"
 
 genre("POWER BALLAD", "GOSPEL")
+tradition("ROCK")
 tempo(80, 0)
 meter("4/4")
 key("F", "ION", "ION")

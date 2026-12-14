@@ -54,6 +54,7 @@ Engine::~Engine() {
 
 void Engine::prepare(double rate, int block) {
     sr = rate;
+    for (auto& rt : trk) rt.board.prepare(sr);
     sing::pulseTables(); // the singing voice's glottal tables, built here rather than on the audio thread
     maxBlock = std::max(16, block);
     trackBuf.assign(size_t(numTracks * 2 * maxBlock), 0.f);
@@ -657,6 +658,7 @@ void Engine::stutter(bool on, int len, float mix) {
 }
 
 void Engine::allOff() {
+    for (auto& rt : trk) rt.board.silence();
     outNotesOff();
     for (auto& v : voices) v.on = false;
     for (auto& v : ghosts) v.on = false;
@@ -828,6 +830,23 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         }
         if (convMode[t] != DAC_CLEAN) padConvs[t][p].process(pL, pL + maxBlock, i0, i1, live);
     }
+    // Voices share one instrument on this track. The top octave and a
+    // half have no dampers. Sustain lifts every other damper.
+    TrackRt& rt = trk[size_t(t)];
+    const Patch& instrument = tr.sound(tr.soundOk(rt.snd));
+    if (tr.mode != MODE_DRUMS && (instrument.board > 0 || instrument.sympathy > 0)) {
+        bool open[88] = {};
+        if (instrument.sympathy > 0) {
+            std::fill(open + (rt.sustain ? 0 : 69), open + 88, true);
+            for (int j = 0; j < numVoices; ++j) {
+                const Voice& v = voices[size_t(t * numVoices + j)];
+                if (v.on && v.held && v.note >= 21 && v.note <= 108) open[v.note - 21] = true;
+            }
+        }
+        float* left = &trackBuf[size_t(t * 2 * maxBlock + i0)];
+        any |= rt.board.process(left, left + maxBlock, i1 - i0, any, open,
+            [&](int k) { return keyPitch(t, k); }, instrument.board, instrument.sympathy);
+    } else rt.board.silence();
     if (tail) trackTail(t, i0, i1, any);
     else trackAny[t] = trackAny[t] || any;
 }

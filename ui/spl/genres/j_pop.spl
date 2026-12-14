@@ -1,9 +1,10 @@
-# J-POP, of the CITY POP family: 104 BPM, straight, 4/4, in E ION.
+# J-POP, EAST ASIAN POP · 104 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js j_pop
 use "genres"
 use "grooves"
 
 genre("J-POP", "CITY POP")
+tradition("EAST ASIAN POP")
 tempo(104, 0)
 meter("4/4")
 key("E", "ION", "ION")

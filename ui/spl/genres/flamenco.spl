@@ -1,9 +1,10 @@
-# FLAMENCO, a family of its own: 150 BPM, straight, 3/4, in E PHR.
+# FLAMENCO, IBERIAN · 150 BPM, straight, 3/4, in E PHR.
 # Run from an empty machine: node tools/genres.js flamenco
 use "genres"
 use "grooves"
 
 genre("FLAMENCO", "")
+tradition("IBERIAN")
 tempo(150, 0)
 meter("3/4")
 key("E", "PHR", "PHR")
@@ -17,8 +18,8 @@ drums({C: "x..x..x.x.x.", R: "x.....x....."})
 themes(["1-----5-----", "1.1.1.1.1.1.", "5-4-3-2-1---"])
 
 drummer("DRUM:PERC KIT", "PERC", -9, 0)
-bass("PHYS:PLUCK", "BASS", 0, 7, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 18, 0)
+bass("PATCH:UPRIGHT BASS", "UPRIGHT BASS", 0, 7, 0)
+chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 18, 0)
 lead("VOICE:VOX LEAD", "CANTE", "SINGER", "VARY", "NYLON", -26, 0)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

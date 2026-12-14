@@ -1,12 +1,13 @@
-# GYPSY JAZZ, of the BLUEGRASS family: 160 BPM, swung 75, 4/4, in G DOR.
+# GYPSY JAZZ, JAZZ · 160 BPM, swung 75, 4/4, in G DOR.
 # Run from an empty machine: node tools/genres.js gypsy-jazz
 use "genres"
 use "grooves"
 
 genre("GYPSY JAZZ", "BLUEGRASS")
+tradition("JAZZ")
 tempo(160, 75)
 meter("4/4")
-key("G", "DOR", "AEO")
+key("G", "DOR", "DOR")
 harmony("PLAIN", "DEG")
 form("SONG", 8)
 verse("I I IV V I I V I")
@@ -19,7 +20,7 @@ themes(themes_bluegrass())
 drummer("DRUM:PERC KIT", "PERC", -12, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 15, 0)
 chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 40, 1)
-lead("PHYS:PLUCK", "LEAD GTR", "GUITAR", "AABB", "JAZZ", 13, 2)
+lead("PATCH:JAZZ GUITAR", "JAZZ GUITAR", "GUITAR", "AABB", "JAZZ", 13, 2)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -14)

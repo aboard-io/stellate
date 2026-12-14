@@ -1,9 +1,10 @@
-# WEST SWING, of the SWING family: 116 BPM, swung 62, 4/4, in F ION.
+# WEST SWING, COUNTRY · 116 BPM, swung 62, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js west-swing
 use "genres"
 use "grooves"
 
 genre("WEST SWING", "SWING")
+tradition("COUNTRY")
 tempo(116, 62)
 meter("4/4")
 key("F", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_swing())
 
 drummer("DRUM:DRUM KIT", "STD", -7, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 20, 0)
-chair3("FM6:TRUMPET", "TRUMPET", "HORN", "STAB", 3, 0)
+chair3("PATCH:STEEL GUITAR", "STEEL GUITAR", "GUITAR", "STAB", 3, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -15, 0)
 colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)

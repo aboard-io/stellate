@@ -1,9 +1,10 @@
-# DRILL, a family of its own: 142 BPM, straight, 4/4, in F# HAR.
+# DRILL, HIP-HOP · 142 BPM, straight, 4/4, in F# HAR.
 # Run from an empty machine: node tools/genres.js drill
 use "genres"
 use "grooves"
 
 genre("DRILL", "")
+tradition("HIP-HOP")
 tempo(142, 0)
 meter("4/4")
 key("F#", "HAR", "HAR")

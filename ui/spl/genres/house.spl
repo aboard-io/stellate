@@ -5,6 +5,7 @@ use "genres"
 use "grooves"
 
 genre("HOUSE", "")
+tradition("HOUSE")
 tempo(122, 0)
 meter("4/4")
 key("A", "ION", "ION")

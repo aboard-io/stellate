@@ -1,9 +1,10 @@
-# SOCA, a family of its own: 156 BPM, straight, 4/4, in F ION.
+# SOCA, TRINIDAD · 156 BPM, straight, 4/4, in F ION.
 # Run from an empty machine: node tools/genres.js soca
 use "genres"
 use "grooves"
 
 genre("SOCA", "")
+tradition("TRINIDAD")
 tempo(156, 0)
 meter("4/4")
 key("F", "ION", "ION")

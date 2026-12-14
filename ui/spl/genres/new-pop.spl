@@ -1,9 +1,10 @@
-# NEW POP, of the CITY POP family: 120 BPM, straight, 4/4, in E AEO.
+# NEW POP, SYNTHPOP · 120 BPM, straight, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js new-pop
 use "genres"
 use "grooves"
 
 genre("NEW POP", "CITY POP")
+tradition("SYNTHPOP")
 tempo(120, 0)
 meter("4/4")
 key("E", "AEO", "AEO")

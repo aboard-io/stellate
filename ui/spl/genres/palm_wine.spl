@@ -1,9 +1,10 @@
-# PALM-WINE, of the COUNTRY family: 96 BPM, swung 82, 4/4, in G ION.
+# PALM-WINE, WEST AFRICAN · 96 BPM, swung 82, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js palm_wine
 use "genres"
 use "grooves"
 
 genre("PALM-WINE", "COUNTRY")
+tradition("WEST AFRICAN")
 tempo(96, 82)
 meter("4/4")
 key("G", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_country())
 
 drummer("DRUM:DRUM KIT", "STD", 6, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 13, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 29, 1)
+chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 29, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NYLON", -14, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

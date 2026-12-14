@@ -1,9 +1,10 @@
-# DELTA BLUES, of the FADO family: 84 BPM, swung 90, 4/4, in E ION.
+# DELTA BLUES, BLUES · 84 BPM, swung 90, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js delta-blues
 use "genres"
 use "grooves"
 
 genre("DELTA BLUES", "FADO")
+tradition("BLUES")
 tempo(84, 90)
 meter("4/4")
 key("E", "ION", "ION")

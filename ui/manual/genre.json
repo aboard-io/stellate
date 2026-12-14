@@ -74,6 +74,12 @@
       ]
     },
     {
+      "name": "TUNING, ENSEMBLE AND TRADITION",
+      "where": "the right, under the settings",
+      "text": "TUNING tunes the whole song with a preset from CHORDS. ENSEMBLE says how the players share space: a drone under the voice, lead and keys taking turns, or interlocking between each other's notes. In a script, tradition() groups related genres in the catalogue, dice_score() plays a printed historical score instead, and motion_insert() moves one member's insert between two amounts.",
+      "cmds": ["design.genre.tuning", "design.genre.practice", "design.genre.tradition", "design.genre.score", "design.genre.motion"]
+    },
+    {
       "name": "THEMES AND VARIATIONS",
       "where": "THEMES",
       "text": "Left: each theme, the drums, and their variations; + adds one: UP, SHIFT, THIN, ORN, REV, FILL (a drum roll), EDIT (a copy). Right: the one picked, large. Click a note, drag right to hold it, click again for a rest; a drum step goes hit, accent, off. WEIGHT: how often. The speaker plays it alone. TEXT types it. - and + zoom.",

@@ -1,9 +1,10 @@
-# BAGGY, of the HOUSE family: 118 BPM, straight, 4/4, in A ION.
+# BAGGY, MADCHESTER · 118 BPM, straight, 4/4, in A ION.
 # Run from an empty machine: node tools/genres.js baggy
 use "genres"
 use "grooves"
 
 genre("BAGGY", "HOUSE")
+tradition("MADCHESTER")
 tempo(118, 0)
 meter("4/4")
 key("A", "ION", "ION")

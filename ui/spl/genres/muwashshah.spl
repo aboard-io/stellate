@@ -1,9 +1,10 @@
-# MUWASHSHAH, of the GAMELAN family: 88 BPM, straight, 4/4, in C PHR.
+# MUWASHSHAH, ARAB MAQAM · 88 BPM, straight, 4/4, in C PHR.
 # Run from an empty machine: node tools/genres.js muwashshah
 use "genres"
 use "grooves"
 
 genre("MUWASHSHAH", "GAMELAN")
+tradition("ARAB MAQAM")
 tempo(88, 0)
 meter("4/4")
 key("C", "PHR", "PHR")
@@ -17,7 +18,7 @@ drums({H: spread(6, 16, 0)})
 themes(themes_gamelan())
 
 drummer("DRUM:DRUM KIT", "STD", 14, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 22, 0)
+bass("PATCH:DRONE STRING", "DRONE STRING", 0, 22, 0)
 chair3("PHYS:PLUCK", "OUD", "GUITAR", "LINE", 29, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -9, 2)
 colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)

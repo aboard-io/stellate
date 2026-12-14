@@ -1,9 +1,10 @@
-# GRUNGE, a family of its own: 120 BPM, straight, 4/4, in E AEO.
+# GRUNGE · 120 BPM, straight, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js grunge
 use "genres"
 use "grooves"
 
 genre("GRUNGE", "")
+tradition("GRUNGE")
 tempo(120, 0)
 meter("4/4")
 key("E", "AEO", "PENT")

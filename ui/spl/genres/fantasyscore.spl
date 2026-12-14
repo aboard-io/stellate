@@ -1,12 +1,13 @@
-# FANTASYSCORE, of the CITY POP family: 92 BPM, straight, 4/4, in E DOR.
+# FANTASYSCORE, FILM SCORE · 92 BPM, straight, 4/4, in E DOR.
 # Run from an empty machine: node tools/genres.js fantasyscore
 use "genres"
 use "grooves"
 
 genre("FANTASYSCORE", "CITY POP")
+tradition("FILM SCORE")
 tempo(92, 0)
 meter("4/4")
-key("E", "DOR", "AEO")
+key("E", "DOR", "DOR")
 harmony("PLAIN", "DEG")
 form("ARC", 8)
 verse("I VII IV I I VII V I")

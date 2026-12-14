@@ -1,9 +1,10 @@
-# SAMBA, a family of its own: 100 BPM, straight, 4/4, in C ION.
+# SAMBA, BRAZILIAN · 100 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js samba
 use "genres"
 use "grooves"
 
 genre("SAMBA", "")
+tradition("BRAZILIAN")
 tempo(100, 0)
 meter("4/4")
 key("C", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_samba())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
 bass("PHYS:PLUCK", "BASS", 0, 22, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 28, 0)
+chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 28, 0)
 lead("FM6:FLUTE", "FLUTE", "HORN", "VARY", "NYLON", -26, 0)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)

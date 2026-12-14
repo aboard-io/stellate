@@ -135,19 +135,53 @@ function sequencer(x, y, w, h) {
   }
 }
 
-const MODE_NAMES = /** @type {Record<string, string>} */ ({ ION: 'MAJOR', DOR: 'DORIAN', PHR: 'PHRYGIAN', LYD: 'LYDIAN', MIX: 'MIXOLYDIAN', AEO: 'MINOR', HAR: 'HARMONIC MINOR' });
-const METERS = /** @type {Record<string, string>} */ ({ 44: '4/4', 34: '3/4', 128: '12/8' });
+// Show the actual two bars under the playhead. A study can have several
+// independent voices on one sound, so a single theme row would hide notes.
+/** @param {number} x @param {number} y @param {number} w @param {number} h @param {BandPulse} pulse @param {number} pickup */
+function studyBars(x, y, w, h, pulse, pickup) {
+  const tr = M.song.tracks[0], pattern = tr?.patterns[M.status?.cur?.[0] ?? tr.cur ?? 0] || tr?.patterns[0];
+  if (!pattern?.notes.length || h < 55) return;
+  const play = A.playStep(0), span = 2 * pulse.steps, first = Math.floor((play || 0) / span) * span;
+  const pitches = pattern.notes.map(n => n.n);
+  const lo = Math.min(...pitches), hi = Math.max(...pitches);
+  const dx = (w - 52) / span, dy = (h - 28) / (hi - lo + 1);
+  const left = x + 41, top = y + 21;
+  G.fill(left, top, w - 52, h - 28, 'black');
+  for (let k = lo; k <= hi; k++) {
+    if (k % 12) continue;
+    const cy = top + (hi - k + 0.5) * dy;
+    K.elide('room.study.oct' + k, x + 9, cy, 30, M.noteName(k), 'g10', 'small');
+    G.fill(left, cy, w - 52, 1, 'g3');
+  }
+  for (let bar = 0; bar < 2; ++bar) {
+    for (const step of pulse.starts) {
+      const bx = left + (bar * pulse.steps + step + pickup) * dx;
+      G.fill(bx, top, 1, h - 28, step ? 'g3' : 'g8');
+      if (!step) K.elide('room.study.bar' + bar, bx, y + 10, pulse.steps * dx - 4, pattern.name + ' · BAR ' + (first / pulse.steps + bar + 1), 'paper', 'small');
+    }
+  }
+  for (const note of pattern.notes) {
+    const start = note.s + (note.o || 0) / 100, end = start + (note.l || 1);
+    const a = Math.max(start - first, 0), b = Math.min(end - first, span);
+    if (b <= a) continue;
+    const on = play != null && play >= start && play < end;
+    G.fill(left + a * dx, top + (hi - note.n) * dy, Math.max(1, (b - a) * dx - 1), Math.max(2, dy - 1), on ? 'amber' : 'mG');
+  }
+  if (play != null) G.fill(left + (play - first) * dx, top, 1, h - 28, 'amber');
+}
+
+const MODE_NAMES = /** @type {Record<string, string>} */ ({ ION: 'MAJOR', DOR: 'DORIAN', PHR: 'PHRYGIAN', LYD: 'LYDIAN', MIX: 'MIXOLYDIAN', AEO: 'MINOR', HAR: 'HARMONIC MINOR', PMAJ: 'PENTA MAJOR', PENT: 'PENTA MINOR' });
 const LANE_NAMES = /** @type {Record<string, string>} */ ({ K: 'KICK', S: 'SNARE', C: 'CLAP', H: 'HAT', O: 'OPEN HAT', T: 'TOM', R: 'RIM', B: 'BELL' });
 /** a member's part as the genre writes it: the drummer's lanes, a row each, or a theme by scale degree; the step
  * playing lit. Returns the height drawn
  * @param {any} g @param {number} m @param {number} lx @param {number} y @param {number} gw @param {number} unit @param {boolean} on @param {number} at */
 function partRows(g, m, lx, y, gw, unit, on, at) {
-  const steps = g.meter === '34' || g.meter === '128' ? 12 : 16, beat = g.meter === '128' ? 3 : 4, cw = Math.floor(gw / steps);
+  const steps = g.pulse.steps, cw = Math.floor(gw / steps);
   /** @param {string} pat @param {number} ry @param {Colour} col */
   const cells = (pat, ry, col) => {
     for (let s = 0; s < steps; ++s) {
       const c = pat[s] || '.', cx = lx + s * cw, hit = c !== '.' && c !== '-';
-      G.fill(cx + 1, ry, cw - 2, unit - 2, s === at && on ? 'amber' : hit ? (on ? col : 'g6') : c === '-' ? 'g4' : s % beat === 0 ? 'g3' : 'g1');
+      G.fill(cx + 1, ry, cw - 2, unit - 2, s === at && on ? 'amber' : hit ? (on ? col : 'g6') : c === '-' ? 'g4' : g.pulse.starts.includes(s) ? 'g3' : 'g1');
       if (hit && m > 0 && cw > 14) K.elide('room.part.' + m + '.' + s, cx, ry + unit / 2 - 1, cw, /[a-i]/.test(c) ? '-' + (c.charCodeAt(0) - 96) : c, 'black', 'small', 'center');
     }
   };
@@ -169,19 +203,24 @@ function band(x, y, w, h) {
   const fam = A.band.famCol(g.family);
   G.fill(x, y, 6, 58, fam);
   K.label('room.band.name', x + 16, y + 18, w - 260, g.name, 'white', 'title');
-  const facts = [M.song.bpm + ' BPM', METERS[g.meter] || '4/4', (M.NOTE_NAMES[M.song.key] || '') + ' ' + (MODE_NAMES[g.mode] || g.mode), g.chord + ' CHORDS', g.plan + ' FORM'].join(' · ');
+  const facts = g.study ? [g.pulse.name, M.song.bpm + ' BPM', g.title, g.instrument].join(' · ') : [M.song.bpm + ' BPM', g.pulse.name, (M.NOTE_NAMES[M.song.key] || '') + ' ' + (MODE_NAMES[g.mode] || g.mode), g.keys === 'LINE' || g.chant ? 'LINES' : g.chord + ' CHORDS', (g.form || g.plan) + ' FORM'].join(' · ');
   K.label('room.band.facts', x + 16, y + 36, w - 260, facts, 'amber', 'small');
-  K.label('room.band.from', x + 16, y + 50, w - 260, g.family + ' FAMILY' + (g.place ? ' · ' + String(g.place).toUpperCase() : '') + (g.year ? ', ' + g.year : ''), 'g10', 'small');
+  K.label('room.band.from', x + 16, y + 50, w - 260, g.study ? g.author + ' · ' + g.year + ' edition' : g.family + ' FAMILY' + (g.place ? ' · ' + String(g.place).toUpperCase() : '') + (g.year ? ', ' + g.year : ''), 'g10', 'small');
+  if (g.study) { // (a study: its score, whole, to play; another take of it; the two bars under the playhead)
+    K.button('room.band.play', x + w - 236, y + 18, 110, 24, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing(), font: 'small' });
+    K.button('room.band.another', x + w - 120, y + 21, 110, 18, { cmd: 'room.another', label: 'ANOTHER', icon: 'dice' });
+    return studyBars(x, y + 60, w, h - 60, g.pulse, g.pickup || 0);
+  }
   K.button('room.band.example', x + w - 236, y + 18, 110, 24, { cmd: 'room.example', label: 'HEAR THE BAND', primary: true, font: 'small' });
   K.button('room.band.another', x + w - 120, y + 21, 110, 18, { cmd: 'room.another', label: 'ANOTHER', icon: 'dice' });
   const lanes = Object.keys(g.drums || {}), rows = [Math.max(2, lanes.length), 1, 1, 1], unit = Math.max(12, Math.min(22, Math.floor((h - 72) / (rows.reduce((a, b) => a + b, 0) + 4))));
-  const who = /** @type {string[]} */ (g.who || []), lx = x + 216, steps = g.meter === '34' || g.meter === '128' ? 12 : 16;
+  const who = /** @type {string[]} */ (g.who || []), lx = x + 216, steps = g.pulse.steps;
   let yy = y + 66;
   for (let m = 0; m < 4; ++m) {
-    const tr = M.song.tracks[m], rh = rows[m] * unit + 8; if (!tr) continue;
-    const on = !tr.mute, ps = A.playStep(m), at = ps == null ? -1 : Math.floor(ps) % steps;
+    const t = M.song.band?.members?.[m] ?? m, tr = M.song.tracks[t], rh = rows[m] * unit + 8; if (!tr) continue;
+    const on = !tr.mute, ps = A.playStep(t), at = ps == null ? -1 : Math.floor(ps) % steps;
     G.fill(x + 4, yy, w - 8, rh, on ? 'g2' : 'black');
-    K.button('room.band.mute' + m, x + 10, yy + 4, 132, K.H, { cmd: 'track.mute', args: { t: m }, label: A.band.ROLES[m], on: !on, col: 'rec', font: 'ui',
+    K.button('room.band.mute' + m, x + 10, yy + 4, 132, K.H, { cmd: 'track.mute', args: { t }, label: A.band.ROLES[m], on: !on, col: 'rec', font: 'ui',
       tip: (on ? 'Mute the ' : 'Bring back the ') + A.band.ROLES[m].toLowerCase() + (m && who[m - 1] ? ', the ' + who[m - 1].toLowerCase() : '') });
     if (m && who[m - 1] && rh > 40) K.label('room.band.who' + m, x + 12, yy + rh - 8, 128, who[m - 1], 'g10', 'small');
     partRows(g, m, lx, yy + 4, w - 226, unit, on, at);
@@ -297,10 +336,11 @@ function kin(x, y, w, h) {
   const list = A.band.genres(), here = list.findIndex(r => r.name === g.name), any = list[(here * 131 + 77) % list.length].name; // (a genre far from this one: a new one each time you move)
   K.button('room.anyGenre', x + 6, y + 6, w - 12, K.H, { cmd: 'room.genre', args: { name: any }, label: 'ANY GENRE', icon: 'dice', tip: 'Learn a genre far from this one: ' + any });
   const names = /** @type {string[]} */ ([]);
-  for (const n of [g.parent, ...(g.kin || [])]) if (n && n !== g.name && !names.includes(n) && list.some(r => r.name === n)) names.push(n);
+  for (const n of (g.tradition ? [] : [g.parent, ...(g.kin || [])])) if (n && n !== g.name && !names.includes(n) && list.some(r => r.name === n)) names.push(n);
+  if (g.tradition) for (const r of list) if (r.family === g.family && r.name !== g.name) names.push(r.name);
   const kinned = names.length > 0; // (no kin named: its family instead)
-  if (!kinned) for (const r of list) if (r.family === g.family && r.name !== g.name) names.push(r.name);
-  if (names.length) K.label('room.kinHead', x + 8, y + 44, w - 16, kinned ? 'ITS KIN: LEARN ONE NEXT' : 'ITS FAMILY: LEARN ONE NEXT', 'g10', 'small');
+  if (!kinned) for (const r of list) if ((g.tradition ? r.tag && r.tag === list[here]?.tag : r.family === g.family) && r.name !== g.name) names.push(r.name);
+  K.label('room.kinHead', x + 8, y + 44, w - 16, kinned ? 'ITS KIN: LEARN ONE NEXT' : names.length ? 'SIMILAR SOUND' : 'ALONE IN ITS FAMILY', 'g10', 'small');
   const fit = Math.max(0, Math.floor((h - 56) / 24));
   names.slice(0, fit).forEach((n, i) => K.button('room.kin' + i, x + 6, y + 54 + i * 24, w - 12, K.H, { cmd: 'room.genre', args: { name: n }, label: n, font: 'small', tip: 'Learn ' + n + ' next' }));
 }

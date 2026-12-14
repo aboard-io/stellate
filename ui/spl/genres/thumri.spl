@@ -1,11 +1,13 @@
-# THUMRI, of the COUNTRY family: 78 BPM, straight, 4/4, in G MIX.
+# THUMRI, HINDUSTANI · 78 BPM, straight, 4/4, in G MIX.
 # Run from an empty machine: node tools/genres.js thumri
 use "genres"
 use "grooves"
 
 genre("THUMRI", "COUNTRY")
+tradition("HINDUSTANI")
 tempo(78, 0)
 meter("4/4")
+practice("DRONE")
 key("G", "MIX", "MIX")
 harmony("PLAIN", "NONE")
 form("SONG", 8)
@@ -17,14 +19,14 @@ drums({K: "x.....x.x.....x.", H: offbeats(), R: "x.x.x.xxx.x.x.xx"})
 themes(themes_country())
 
 drummer("DRUM:DRUM KIT", "STD", 0, 1)
-bass("PHYS:PLUCK", "BASS", 0, 14, 0)
-chair3("PHYS:PLUCK", "SITAR", "GUITAR", "STAB", 29, 1)
+bass("PATCH:TANPURA", "TANPURA", 0, 14, 0)
+chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "LINE", 29, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -17, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
+rules(1, 0, 4, ["HUMAN"])
 
 began(1856, "Lucknow", "stellate")
 placed(0.463, 0.5186, "near COUNTRY", ["COUNTRY", "VARNAM", "MENTO", "SKIFFLE", "MTN CTRY", "ALT COUNTRY"])

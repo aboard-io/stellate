@@ -1,9 +1,10 @@
-# ROCK OPERA, of the PROG ROCK family: 109 BPM, straight, 4/4, in A AEO.
+# ROCK OPERA, ROCK · 109 BPM, straight, 4/4, in A AEO.
 # Run from an empty machine: node tools/genres.js rock-opera
 use "genres"
 use "grooves"
 
 genre("ROCK OPERA", "PROG ROCK")
+tradition("ROCK")
 tempo(109, 0)
 meter("4/4")
 key("A", "AEO", "AEO")

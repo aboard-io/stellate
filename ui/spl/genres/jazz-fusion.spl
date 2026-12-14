@@ -1,9 +1,10 @@
-# JAZZ FUSION, of the YACHT ROCK family: 100 BPM, swung 50, 4/4, in D DOR.
+# JAZZ FUSION · 100 BPM, swung 50, 4/4, in D DOR.
 # Run from an empty machine: node tools/genres.js jazz-fusion
 use "genres"
 use "grooves"
 
 genre("JAZZ FUSION", "YACHT ROCK")
+tradition("JAZZ FUSION")
 tempo(100, 50)
 meter("4/4")
 key("D", "DOR", "DOR")
@@ -19,7 +20,7 @@ themes(themes_yacht_rock())
 drummer("DRUM:DRUM KIT", "STD", 3, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 29, 0)
 chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -14, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -19, 0)
+lead("PATCH:ALTO SAX PLAYED", "ALTO SAX", "HORN", "HOLD", "NONE", -19, 0)
 colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 35, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 40, 15, 35, "TREM", 18, "8", -12)

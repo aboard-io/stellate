@@ -2871,6 +2871,16 @@ module.exports = (H, assert) => {
       assert(C.reached.get('band.mixIn') > 0 && M.song.band.moreLike && M.song.band.moreLike.to === g0, 'MIX IN'); assert(H.calls.some(c => c[0] === 'replaceSong') && !H.calls.some(c => c[0] === 'stop'), 'at the next bar, playing on');
       assert(H.texts.some(t => /^PUSHED 25% TOWARD /i.test(t.s)), 'the line says what changed');
       tapId('lo.bd.m.3.0'); H.frames(1); assert.strictEqual(json(), river, 'UNDO');
+      C.exec('band.pick', { name: 'WALTZ' }); view('band', 'new'); H.frames(1);
+      const gameButton = cmd => {
+        const h = K.hits.find(h => h.cmd === cmd && h.h >= 10);
+        assert(h, cmd + ' visible'); return h;
+      };
+      tap(...H.center(gameButton('band.dice'))); H.frames(1);
+      assert(U.band.dice && gameButton('band.hold'), 'the historical score has A and B controls');
+      tap(...H.center(gameButton('band.newSong'))); await H.until(() => M.song.band?.score); H.frames(1);
+      assert.strictEqual(M.song.band.score.seeds.length, 2);
+      C.exec('band.undo'); H.frames(1); assert.strictEqual(json(), river);
       // a double tap (two taps, the first a tap): its song on ARRANGE, playing; two flicks are not a double tap
       view('band', 'genres'); H.frames(1); const r1 = rows()[1], g1 = r1.args.name, [x1, y1] = H.center(r1);
       H.drag(x1, y1, x1, y1 - 30, 4, touch); H.down(x1, y1, touch); H.up(x1, y1, touch); H.frames(1); await H.tick(4); assert.strictEqual(json(), river, 'a flick then a tap: no song');

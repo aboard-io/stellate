@@ -13,24 +13,39 @@ use "rhythm"
 
 # steps in a bar, and steps in a beat: 4/4 counts sixteenths, 3/4 twelve sixteenths, 12/8 twelve triplet eighths
 def bar_steps(g)
-  if g.meter == "34" or g.meter == "128"
-    return 12
-  end
-  return 16
+  return g.pulse.steps
 end
 
 def beat_steps(g)
-  if g.meter == "128"
-    return 3
-  end
-  return 4
+  return g.pulse.beat
 end
 
 def beats(g)
-  return bar_steps(g) / beat_steps(g)
+  return len(g.pulse.starts)
 end
 
 def meter_words(g)
+  if g.meter == "38"
+    return "three eighth notes a bar"
+  end
+  if g.meter == "68"
+    return "two beats, each divided into three"
+  end
+  if g.meter == "98"
+    return "three beats, each divided into three"
+  end
+  if g.meter == "78"
+    return "seven eighths grouped 2 + 2 + 3"
+  end
+  if g.meter == "58"
+    return "five eighths grouped 2 + 3"
+  end
+  if g.meter == "24"
+    return "two beats a bar"
+  end
+  if g.meter == "54"
+    return "five beats a bar"
+  end
   if g.meter == "34"
     return "three beats a bar"
   end
@@ -93,7 +108,7 @@ def on_beats(g, steps)
     return false
   end
   for i in steps
-    if i - floor(i / beat_steps(g)) * beat_steps(g) != 0
+    if index(g.pulse.starts, i) < 0
       return false
     end
   end
@@ -104,6 +119,9 @@ def kick_words(g)
   let k = lane(g, "K")
   if len(k) == 0
     return "There is no kick: the pulse lives in the hands and the other drums."
+  end
+  if on_beats(g, k) and g.meter != "44"
+    return "The kick marks each group in " + g.pulse.name + "."
   end
   if on_beats(g, k)
     return "The kick lands on every beat: four on the floor, the pulse you dance to."
@@ -207,9 +225,12 @@ def chord_names()
 end
 
 def chord_words(g)
+  if g.follow == "NONE" or g.keys == "LINE" or g.chant != ""
+    return "This example uses " + pitch_words(g) + ". Listen for the pitch that feels like home when the line settles."
+  end
   let mode = g.mode
   if not has(mode_names(), mode)
-    mode = "AEO"
+    return "Listen for the home note. The melodic scale here is " + pitch_words(g) + "."
   end
   let ns = []
   let first = g.cycles[0][0]
@@ -248,18 +269,37 @@ end
 def plan_names()
   return {SONG: "verses and choruses, with a bridge", DANCE: "long sections that add and take away parts, to build and drop",
     HEAD: "a tune, solos over its changes, the tune again", BLUES: "twelve-bar choruses, one after another",
-    DUB: "a mix that is itself the music: parts drop out and echo away", ARC: "one long rise and fall"}
+    DUB: "a mix that is itself the music: parts drop out and echo away", ARC: "one long rise and fall",
+    AABA: "two statements, a contrasting bridge and a return", STROPHIC: "successive verses set to the same music",
+    RAP: "verses and hooks", PUNK: "short verses and choruses", RONDO: "a refrain returning between episodes",
+    EDM: "builds and drops"}
 end
 
+# A map date is a reference point, not a claim about the birth of a tradition.
 def origin(g)
-  let w = lower(g.name)
-  if has(g, "year") and g.year
-    if has(g, "place") and g.place
-      return format("{n} began in {p} around {y}", {n: g.name, p: g.place, y: g.year})
-    end
-    return format("{n} began around {y}", {n: g.name, y: g.year})
+  if has(g, "notes") and g.notes
+    return g.notes
   end
-  return g.name + " is in the " + g.family + " family"
+  if has(g, "place") and g.place
+    return g.family + " · " + g.place
+  end
+  return g.family
+end
+
+def pitch_words(g)
+  if has(g, "tuning") and g.tuning
+    return lower(g.subj) + " with the " + lower(g.tuning.name) + " tuning preset"
+  end
+  let colors = {PMAJ: "major pentatonic", PENT: "minor pentatonic", PELOG: "a five-note approximation of pelog",
+    HIJAZ: "a twelve-tone outline of Hijaz", HOMAYUN: "a twelve-tone outline of Homayun",
+    SHUR: "a twelve-tone outline of Shur", CHAHARGAH: "a twelve-tone outline of Chahargah", BLUES: "the blues scale"}
+  if has(colors, g.subj)
+    return colors[g.subj]
+  end
+  if has(mode_names(), g.subj)
+    return mode_names()[g.subj]
+  end
+  return lower(g.subj)
 end
 
 def tempo_words(g)
@@ -398,12 +438,57 @@ end
 
 # ---- the lesson
 
+def study_room(g)
+  let lesson = []
+  let slow = max(40, g.bpm - 24)
+  push(lesson, step("Hear " + g.title, [listen(6000)],
+    "Press PLAY. " + g.listen, played(1), g.author + ". This reading uses " + g.instrument + "."))
+  push(lesson, step("Count one bar", [tempo(slow), listen(6000)],
+    format("Lower TEMPO below {b}. Count {m}.", {b: slow + 6, m: meter_words(g)}),
+    slower(slow + 6), "Tap the start of each bar. Keep tapping through the gaps."))
+  push(lesson, step("Follow one part", [listen(8000)],
+    "Play again slowly. " + g.question, played(1), g.answer))
+  push(lesson, step("Feel the pulse", [tempo(g.bpm + 12), listen(4500)],
+    format("Raise TEMPO past {b}. Tap just the strongest beats.", {b: g.bpm + 5}),
+    faster(g.bpm + 5), "The tempo changes how many details you can follow in one beat."))
+  push(lesson, step("Hear the change", [passage(g.cue, bar_steps(g), 8000)],
+    "Press PLAY. " + g.returnCue, played(1),
+    "Press PLAY again. Can you hear the change coming a beat early?"))
+  push(lesson, step("Compare two takes", [another(), listen(6000)],
+    "Choose ANOTHER. Listen for a change in touch, pace or distance.",
+    ran("room.another"), "The pitches and rhythms come from the same edition. The performance changes."))
+  push(lesson, step("Try the opening again", [listen(6000)],
+    "Press PLAY. Can you tap the pulse and hum the tune together?",
+    played(1), "Source edition · " + g.edition))
+  return {title: g.name, surface: "band", genre: g.name, track: 0, lesson: lesson}
+end
+
+# how the parts of a tradition's ensemble share the work, said while you listen (the genre's practice)
+def practice_words(g)
+  if not has(g, "practice")
+    return ""
+  end
+  if g.practice == "DRONE"
+    return " Hum the steady low note while the voice above it moves."
+  end
+  if g.practice == "RESPONSE"
+    return " Listen for one bar from the lead, then a bar from the keys."
+  end
+  if g.practice == "INTERLOCK"
+    return " Listen for the way the keys and the lead fit between each other's attacks."
+  end
+  return ""
+end
+
 def genre_room(g, form)
+  if has(g, "study") and g.study
+    return study_room(g)
+  end
   let name = g.name
   let lesson = []
   push(lesson, step("Hear " + name,
     [example(8000)],
-    "Choose HEAR THE BAND: a " + name + " song by the studio's band. Listen to what the drums, the bass, the keys and the lead each do.",
+    "Choose HEAR THE BAND: a " + name + " song by the studio's band. Listen to what the drums, the bass, the keys and the lead each do." + practice_words(g),
     ran("room.example"),
     format("{o}. It runs at {b} beats a minute, {t}, in {m}. Now you write one.", {o: origin(g), b: g.bpm, t: tempo_words(g), m: meter_words(g)})))
   let done = 0

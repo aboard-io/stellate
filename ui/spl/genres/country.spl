@@ -1,9 +1,10 @@
-# COUNTRY, a family of its own: 118 BPM, swung 25, 4/4, in G ION.
+# COUNTRY · 118 BPM, swung 25, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js country
 use "genres"
 use "grooves"
 
 genre("COUNTRY", "")
+tradition("COUNTRY")
 tempo(118, 25)
 meter("4/4")
 key("G", "ION", "ION")
@@ -18,8 +19,8 @@ themes(themes_country())
 
 drummer("DRUM:DRUM KIT", "STD", -6, 1)
 bass("PHYS:PLUCK", "BASS", 0, 13, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 18, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "CLEAN", -19, 1)
+chair3("PATCH:STEEL GUITAR", "STEEL GUITAR", "GUITAR", "STAB", 18, 1)
+lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -19, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

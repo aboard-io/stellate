@@ -1,9 +1,10 @@
-# CHORO, of the COUNTRY family: 116 BPM, straight, 4/4, in G ION.
+# CHORO, BRAZILIAN · 116 BPM, straight, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js choro
 use "genres"
 use "grooves"
 
 genre("CHORO", "COUNTRY")
+tradition("BRAZILIAN")
 tempo(116, 0)
 meter("4/4")
 key("G", "ION", "ION")
@@ -18,7 +19,7 @@ themes(themes_country())
 
 drummer("DRUM:DRUM KIT", "STD", 5, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 10, 0)
-chair3("FM6:FLUTE", "FLUTE", "HORN", "STAB", -33, 1)
+chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", -33, 1)
 lead("FM6:FLUTE", "FLUTE", "HORN", "VARY", "NONE", -30, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

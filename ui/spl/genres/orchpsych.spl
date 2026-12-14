@@ -1,9 +1,10 @@
-# ORCHPSYCH, of the CITY POP family: 122 BPM, straight, 4/4, in E ION.
+# ORCHPSYCH, PSYCHEDELIA · 122 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js orchpsych
 use "genres"
 use "grooves"
 
 genre("ORCHPSYCH", "CITY POP")
+tradition("PSYCHEDELIA")
 tempo(122, 0)
 meter("4/4")
 key("E", "ION", "ION")

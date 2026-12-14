@@ -1,12 +1,13 @@
-# OUTRUN, of the CITY POP family: 138 BPM, straight, 4/4, in E MIX.
+# OUTRUN, SYNTHWAVE · 138 BPM, straight, 4/4, in E MIX.
 # Run from an empty machine: node tools/genres.js outrun
 use "genres"
 use "grooves"
 
 genre("OUTRUN", "CITY POP")
+tradition("SYNTHWAVE")
 tempo(138, 0)
 meter("4/4")
-key("E", "MIX", "AEO")
+key("E", "MIX", "MIX")
 harmony("PLAIN", "DEG")
 form("DANCE", 8)
 verse("I I IV IV V V I I")
@@ -24,6 +25,7 @@ colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
 colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
+motion_insert(3, "BBD", 10, 23)
 rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
 
 began(1986, "Tokyo", "stellate")

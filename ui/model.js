@@ -875,7 +875,7 @@ M.cubeOps = p => {
 };
 M.patch = o => {
   const p = /** @type {Patch} */ (Object.assign({ name: 'INIT', algo: 11, filter: 1, cut: 110, res: 10, drive: 0, grit: 0, keytrack: 30, fenv: 0,
-    menv: env(5, 300, 0, 300), glide: 0, glideMode: 0, accent: 50, panMode: 0, width: 30, bits: 16, rate: 0, law: 0, crush: 0, age: 0, level: 90, gain: 0, note: 60, choke: 0, slop: 15, fshape: 64,
+    menv: env(5, 300, 0, 300), glide: 0, glideMode: 0, accent: 50, panMode: 0, width: 30, bits: 16, rate: 0, law: 0, crush: 0, age: 0, level: 90, gain: 0, note: 60, choke: 0, slop: 15, fshape: 64, board: 0, sympathy: 0, hammerNoise: 0,
     speech: { rate: 100, size: 100, vib: 30, glide: 35 } }, o));
   p.ops = (o && o.ops || []).map(M.op); while (p.ops.length < 4) p.ops.push(M.op({}));
   M.cubeOps(p); // (docs/CUBE.md: an OSC's plain and combined waves, and a PD operator, are shapes of the one oscillator)

@@ -9,7 +9,8 @@ let face = {
   rows: [
     [setting("filter"), named(setting("glideMode"), "GLIDE")],
     [setting("fshape"), setting("panMode")],
-    [setting("level"), drums(setting("choke"))]
+    [setting("level"), drums(setting("choke"))],
+    [pitched(setting("board")), pitched(setting("sympathy")), pitched(setting("hammerNoise"))]
   ],
   more: [
     [setting("age"), setting("rate"), pitched(command("track.tuning")), pitched(commandwith("tuning.import", {where: "track"}))],

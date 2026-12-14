@@ -16,13 +16,39 @@ def genre(name, family)
   end
 end
 
+# The musical grouping in the catalogue, independent of the source template.
+def tradition(group)
+  design.genre.tradition value=group
+end
+
 # beats a minute, and how far the off-beats lean late (0 straight, to 90)
 def tempo(bpm, swing)
   design.genre.num f="bpm" value=bpm
   design.genre.num f="swing" value=swing
 end
 
-# "4/4" on 16 steps a bar; "3/4" or "12/8" on 12. Say it before the drums and the themes
+# Mix a built-in insert with the part's sweep or swell. Member 0..3, mix in percent.
+# Use "OFF" to remove it. Swap the two percentages to fade the effect out as the part opens.
+def motion_insert(m, device, low, high)
+  design.genre.motion m=m type=device low=low high=high
+end
+
+# An optional historical score game available in Compose.
+def dice_score(id)
+  design.genre.score value=id
+end
+
+# A named tuning from Chords, resolved when compiling the genre.
+def temperament(name)
+  design.genre.tuning value=name
+end
+
+# How the players share space. AUTO keeps the style defaults.
+def practice(name)
+  design.genre.practice value=name
+end
+
+# Set the meter before writing the parts. 12/8 uses triplet steps, the rest sixteenths.
 def meter(m)
   design.genre.pick f="meter" value=m
 end

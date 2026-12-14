@@ -1,9 +1,10 @@
-# AFGHAN POP, of the COUNTRY family: 96 BPM, straight, 4/4, in G HAR.
+# AFGHAN POP · 96 BPM, straight, 4/4, in G HAR.
 # Run from an empty machine: node tools/genres.js afghan-pop
 use "genres"
 use "grooves"
 
 genre("AFGHAN POP", "COUNTRY")
+tradition("AFGHAN POP")
 tempo(96, 0)
 meter("4/4")
 key("G", "HAR", "AEO")

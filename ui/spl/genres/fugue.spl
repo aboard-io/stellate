@@ -1,9 +1,10 @@
-# FUGUE, of the CHORALE family: 108 BPM, straight, 4/4, in G AEO.
+# FUGUE, BAROQUE · 108 BPM, straight, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js fugue
 use "genres"
 use "grooves"
 
 genre("FUGUE", "CHORALE")
+tradition("BAROQUE")
 tempo(108, 0)
 meter("4/4")
 key("G", "AEO", "AEO")
@@ -28,3 +29,5 @@ rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
 
 began(1725, "Leipzig", "stellate")
 placed(0.1788, 0.9562, "map", ["CHORALE", "ORATORIO", "REQUIEM", "SACRED CONC", "COUNTERPOINT", "KHYAL"])
+
+notes("Listen for separate lines. The engine does not yet enforce a fugal exposition")

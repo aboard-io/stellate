@@ -1,9 +1,10 @@
-# SERIAL, of the RAGTIME family: 96 BPM, straight, 4/4, in C AEO.
+# SERIAL, MODERN CLASSICAL · 96 BPM, straight, 4/4, in C AEO.
 # Run from an empty machine: node tools/genres.js serial
 use "genres"
 use "grooves"
 
 genre("SERIAL", "RAGTIME")
+tradition("MODERN CLASSICAL")
 tempo(96, 0)
 meter("4/4")
 key("C", "AEO", "AEO")
@@ -17,9 +18,9 @@ drums({})
 themes(themes_ragtime())
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("SAMPLE:PIANO", "LEFT", 0, -15, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -3, 0)
-lead("SAMPLE:PIANO", "PIANO", "KEYS", "AABB", "NONE", -7, 0)
+bass("PATCH:CONCERT GRAND", "CONCERT GRAND", 0, -15, 0)
+chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -3, 0)
+lead("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "AABB", "NONE", -7, 0)
 colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
@@ -28,3 +29,5 @@ rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
 
 began(1923, "Vienna", "stellate")
 placed(0.1788, 0.9562, "parents", ["RAGTIME", "OPERA SERIA", "MODINHA", "HURRIAN CULT", "CROONER", "ENKA"])
+
+notes("This tonal sketch does not enforce a twelve-tone row")

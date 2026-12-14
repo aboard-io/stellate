@@ -1,9 +1,10 @@
-# SKIFFLE, of the COUNTRY family: 148 BPM, swung 38, 4/4, in G ION.
+# SKIFFLE, FOLK · 148 BPM, swung 38, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js skiffle
 use "genres"
 use "grooves"
 
 genre("SKIFFLE", "COUNTRY")
+tradition("FOLK")
 tempo(148, 38)
 meter("4/4")
 key("G", "ION", "PMAJ")

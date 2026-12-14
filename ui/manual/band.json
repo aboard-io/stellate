@@ -34,6 +34,12 @@
       "cmds": ["band.seed", "band.another", "band.member", "band.length", "band.lyric", "band.newSong"]
     },
     {
+      "name": "SCORES",
+      "where": "the panel on the right, for a study or a score game",
+      "text": "A study plays a printed score, so ANOTHER TAKE changes only the touch, tempo and room. A score for two hands has LEFT ALONE and RIGHT ALONE: hear each hand by itself. A genre with a historical dice game has 1793 DICE GAME. Turn it on, ROLL THE DICE, then KEEP A or KEEP B to hold one half while the dice choose the other. Turn it off to hear the band again.",
+      "cmds": ["band.hand", "band.dice", "band.hold"]
+    },
+    {
       "name": "MIX IT INTO THIS SONG",
       "where": "the panel on the right, the middle",
       "text": "25%, 50%, 75% and 100% set how far MIX IN pushes your song toward the genre; at 100% the genre plays it. The big button below does it.",

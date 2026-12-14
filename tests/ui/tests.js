@@ -914,6 +914,69 @@ module.exports = (H, assert) => {
     assert(!C.when('band.undo', {}), 'nothing more to undo here');
     H.clickId('bd.arrange'); assert.strictEqual(U.page, 'arrange', 'OPEN IN ARRANGE'); C.exec('transport.stop');
   };
+  T['COMPOSE: queued seeds keep their own numbers and compare corresponding bars'] = async () => {
+    H.page('band'); C.exec('band.pick', { name: 'HOUSE' });
+    U.band.seed = 7;
+    await C.exec('band.newSong', { genre: 'HOUSE' });
+    const a = C.exec('band.another'), b = C.exec('band.another');
+    await Promise.all([a, b]); H.frames(1);
+    assert.strictEqual(M.song.band.seed, 9);
+    assert.match(U.band.said, /Seed 9 vs 8 .*bars changed.*lead shape/);
+    C.exec('band.undo'); assert.strictEqual(M.song.band.seed, 8); assert.strictEqual(U.band.seed, 8);
+    C.exec('band.undo'); assert.strictEqual(M.song.band.seed, 7); assert.strictEqual(U.band.seed, 7);
+    C.exec('band.undo'); C.exec('transport.stop');
+  };
+  T['COMPOSE: compare the printed hands and change the grand hammer wash'] = async () => {
+    H.page('band'); C.exec('band.pick', { name: 'CHARACTER' }); H.frames(2);
+    H.clickId('bd.reference0'); H.frames(2); assert.strictEqual(U.band.genre, 'WILD RIDER');
+    H.clickId('bd.hand1'); await H.tick(8); H.frames(1);
+    assert.strictEqual(M.song.band.study.staff, 1, U.band.said);
+    assert(!M.song.tracks[0].patterns[0].notes.some(n => n.s === 0));
+    H.clickId('bd.hand0'); await H.tick(8); H.frames(1);
+    assert.strictEqual(M.song.band.study.staff, 0);
+    assert(M.song.tracks[0].patterns[0].notes.some(n => n.s === 0));
+    H.page('sound'); H.frames(2); assert(H.hit('v.hammerNoise'));
+    C.exec('patch.value', { key: 'hammerNoise', value: 19 }); H.frames(1);
+    assert.strictEqual(M.song.tracks[0].patch.hammerNoise, 19);
+    V.undo(); C.exec('transport.stop'); H.page('band'); C.exec('band.undo'); C.exec('band.undo');
+  };
+  T['COMPOSE: repertoire searches, loads and repeats the same editable score'] = async () => {
+    H.page('band'); C.exec('band.search', { value: 'tchaikovsky' }); U.band.seed = 1; H.frames(2);
+    assert.strictEqual(U.band.genre, 'MAZURKA');
+    assert(H.hit('bd.new') && !H.hit('bd.mem0') && !H.hit('bd.mix'));
+    assert(!C.when('band.mixIn', { genre: 'MAZURKA' }));
+    H.clickId('bd.new'); await H.tick(8); H.frames(1);
+    assert.strictEqual(M.song.band?.study?.title, 'Mazurka in D minor', U.band.said);
+    assert.strictEqual(M.song.tracks.length, 1);
+    assert.strictEqual(M.song.tracks[0].patch.board, 32);
+    assert.strictEqual(M.song.tracks[0].patch.sympathy, 38);
+    assert.deepStrictEqual(M.song.sections.map(s => s.bars), [6, 6, 9, 9, 9]);
+    const first = json();
+    await C.exec('band.another'); assert.strictEqual(M.song.band.seed, 2);
+    C.exec('band.undo'); assert.strictEqual(json(), first);
+    C.exec('band.undo'); C.exec('transport.stop'); C.exec('band.search', { value: '' });
+  };
+  T['COMPOSE: Waltz dice score can keep either part, switch back to the band and undo'] = async () => {
+    H.page('band'); C.exec('band.search', { value: 'mozart' }); U.band.seed = 7; H.frames(2);
+    assert.strictEqual(U.band.genre, 'WALTZ');
+    assert(H.hit('bd.diceGame')); H.clickId('bd.diceGame'); H.frames(2);
+    assert(!H.hit('bd.mem0') && H.hit('bd.keep0'));
+    assert(!C.when('band.hold', { part: 0 }));
+    H.clickId('bd.new'); await H.tick(8); H.frames(1);
+    assert(M.song.band?.score, U.band.said);
+    assert.deepStrictEqual(M.song.band.score.seeds, [7, 7]);
+    assert.deepStrictEqual(M.song.tracks.map(t => t.patch.name), ['CONCERT GRAND', 'CONCERT GRAND']);
+    assert.deepStrictEqual(M.song.sections.map(s => s.bars), [3, 3, 3]);
+    const first = json();
+    H.clickId('bd.keep0'); H.frames(1); await C.exec('band.another');
+    assert.deepStrictEqual(M.song.band.score.seeds, [7, 8]);
+    H.frames(1); H.clickId('bd.keep1'); H.frames(1); await C.exec('band.another');
+    assert.deepStrictEqual(M.song.band.score.seeds, [9, 8]);
+    C.exec('band.undo'); assert.deepStrictEqual(U.band.hold, { part: 0, seed: 7 });
+    C.exec('band.undo'); assert.strictEqual(json(), first);
+    C.exec('band.dice'); H.frames(1); assert(H.hit('bd.mem0')); assert(!U.band.hold);
+    C.exec('band.undo'); C.exec('transport.stop'); C.exec('band.search', { value: '' });
+  };
   T['COMPOSE: MIX IN while playing swaps at the next bar (replaceSong, no stop), stays, stacks a step each; UNDO the same way; stopped, it plays'] = async () => {
     V.setSong(require('fs').readFileSync(require('path').join(__dirname, '../../ui/songs/river.json'), 'utf8')); V.resetHistory(); const river = json();
     H.page('band'); C.exec('band.pick', { name: 'DUB' }); H.frames(1); H.clickId('bd.amt1'); assert.strictEqual(U.band.amount, 50);
@@ -943,6 +1006,11 @@ module.exports = (H, assert) => {
     const all = K.hits.filter(h => /^bd\.list\.\d+$/.test(h.id)).length;
     C.exec('band.search', { value: 'dub' }); H.frames(1);
     const shown = V.band.shownOf(V.band.genres());
+    for (const [value, genre] of [['concert grand', 'PIANO SONATA'], ['hijaz', 'TAQSIM'], ['carnatic', 'VARNAM'], ['harmonic min', 'TANGO'], ['string quartet', 'STRING QT'], ['7/8', 'BULGARIAN'], ['drone', 'KHYAL'], ['meantone', 'PAVANE']]) {
+      C.exec('band.search', { value });
+      assert(V.band.shownOf(V.band.genres()).some(r => r.name === genre), value + ' finds ' + genre);
+    }
+    C.exec('band.search', { value: 'dub' });
     assert(shown.length > 0 && shown.length < V.band.genres().length, 'some genres, not all: ' + shown.length);
     assert(shown.every(g => [g.name, g.place, g.family, g.mode].some(v => v != null && String(v).toUpperCase().includes('DUB'))), 'each has DUB in it');
     assert(H.texts.some(x => new RegExp('^' + shown.length + ' OF ').test(x.s)), 'the count says N OF M');
@@ -986,7 +1054,7 @@ module.exports = (H, assert) => {
   };
   T['band: after a BUILD the CHORDS library leads with the genre\'s sequences (its changes, its style\'s idioms) in the song\'s key and scale; the header shows the scale'] = async () => {
     const seed0 = U.band.seed; U.band.seed = 3; U.band.themes = null; const before = json();
-    for (const [genre, scale, want] of [['BLUES', 'BLUES', 'TWELVE'], ['METAL', 'PHRYGIAN', 'i bVI bVII'], ['FLAMENCO', 'PHRYGIAN', 'ANDALUSIAN'], ['JAZZ', 'MAJOR', 'II-V-I'], ['GAMELAN', 'PENTA MAJOR', 'DRONE']]) {
+    for (const [genre, scale, want] of [['BLUES', 'BLUES', 'TWELVE'], ['METAL', 'PHRYGIAN', 'i bVI bVII'], ['FLAMENCO', 'PHRYGIAN', 'ANDALUSIAN'], ['JAZZ', 'MAJOR', 'II-V-I'], ['GAMELAN', 'PELOG', 'DRONE']]) {
       await V.bandBuild(genre); H.frames(1);
       assert.strictEqual(M.song.band.genre, genre); assert.strictEqual(M.song.scale, scale, genre + ': the scale');
       assert(H.texts.some(t => t.s === scale), genre + ': the header shows ' + scale);
@@ -1478,7 +1546,7 @@ module.exports = (H, assert) => {
     closeAll(); const A = window.S88App, Doc = window.S88Doc, O = window.S88Ops, band = L.band(), saved = json();
     const lints = what => { K.lint.clear(); K.overlaps.clear(); K.bounds.clear(); H.frames(1); assert.deepStrictEqual([[...K.lint.keys()], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], []], 'the lints hold on ' + what); };
     const lib = A.patternLibrary(), n = band.genres().length, by = k => lib.filter(r => r.cat === k);
-    assert(by('DRUMS').length >= 300 && new Set(by('DRUMS').map(r => r.text)).size === by('DRUMS').length, 'each drum pattern once: ' + by('DRUMS').length);
+    assert(by('DRUMS').length >= 300 && new Set(by('DRUMS').map(r => r.meter + ':' + r.text)).size === by('DRUMS').length, 'each drum pattern once: ' + by('DRUMS').length);
     for (const k of ['BASS', 'KEYS', 'LEAD']) assert.strictEqual(by(k).length, n, 'a ' + k + ' theme a genre');
     assert.strictEqual(new Set(lib.map(r => r.name)).size, lib.length, 'every name its own');
     assert(lib.find(r => r.name === 'HOUSE DRUMS'), 'named by the first genre that plays it');

@@ -1,9 +1,10 @@
-# MARCH, a family of its own: 120 BPM, straight, 4/4, in A# ION.
+# MARCH, BAND MUSIC · 120 BPM, straight, 4/4, in A# ION.
 # Run from an empty machine: node tools/genres.js march
 use "genres"
 use "grooves"
 
 genre("MARCH", "")
+tradition("BAND MUSIC")
 tempo(120, 0)
 meter("4/4")
 key("A#", "ION", "ION")

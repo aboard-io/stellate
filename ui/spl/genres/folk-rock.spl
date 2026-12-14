@@ -1,9 +1,10 @@
-# FOLK ROCK, of the BLUES family: 115 BPM, straight, 4/4, in G MIX.
+# FOLK ROCK · 115 BPM, straight, 4/4, in G MIX.
 # Run from an empty machine: node tools/genres.js folk-rock
 use "genres"
 use "grooves"
 
 genre("FOLK ROCK", "BLUES")
+tradition("FOLK ROCK")
 tempo(115, 0)
 meter("4/4")
 key("G", "MIX", "MIX")
@@ -17,8 +18,8 @@ drums(drums_folk_rock())
 themes(themes_blues())
 
 drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 13, 0)
-chair3("VOICE:CHOIR AAH", "CHOIR", "SINGER", "STAB", -14, 0)
+bass("PATCH:FINGER BASS", "FINGER BASS", 0, 13, 0)
+chair3("PATCH:STEEL GUITAR", "STEEL GUITAR", "GUITAR", "STAB", -14, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -12, 0)
 colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)

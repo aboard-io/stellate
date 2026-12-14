@@ -1,9 +1,10 @@
-# NEW JACK 2, of the GOSPEL family: 74 BPM, swung 70, 4/4, in F DOR.
+# NEW JACK 2, R&B · 74 BPM, swung 70, 4/4, in F DOR.
 # Run from an empty machine: node tools/genres.js new-jack-2
 use "genres"
 use "grooves"
 
 genre("NEW JACK 2", "GOSPEL")
+tradition("R&B")
 tempo(74, 70)
 meter("4/4")
 key("F", "DOR", "DOR")

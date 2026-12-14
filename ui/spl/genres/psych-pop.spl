@@ -1,9 +1,10 @@
-# PSYCH POP, of the CITY POP family: 112 BPM, straight, 4/4, in E ION.
+# PSYCH POP, PSYCHEDELIA · 112 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js psych-pop
 use "genres"
 use "grooves"
 
 genre("PSYCH POP", "CITY POP")
+tradition("PSYCHEDELIA")
 tempo(112, 0)
 meter("4/4")
 key("E", "ION", "ION")

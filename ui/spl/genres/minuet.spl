@@ -1,9 +1,10 @@
-# MINUET, a family of its own: 120 BPM, straight, 3/4, in G ION.
+# MINUET, SOCIAL DANCE · 120 BPM, straight, 3/4, in G ION.
 # Run from an empty machine: node tools/genres.js minuet
 use "genres"
 use "grooves"
 
 genre("MINUET", "")
+tradition("SOCIAL DANCE")
 tempo(120, 0)
 meter("3/4")
 key("G", "ION", "ION")

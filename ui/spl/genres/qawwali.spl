@@ -1,11 +1,13 @@
-# QAWWALI, of the COUNTRY family: 104 BPM, straight, 4/4, in G HAR.
+# QAWWALI, SOUTH ASIAN · 104 BPM, straight, 4/4, in G HAR.
 # Run from an empty machine: node tools/genres.js qawwali
 use "genres"
 use "grooves"
 
 genre("QAWWALI", "COUNTRY")
+tradition("SOUTH ASIAN")
 tempo(104, 0)
 meter("4/4")
+practice("DRONE")
 key("G", "HAR", "AEO")
 harmony("PLAIN", "DEG")
 form("ARC", 8)
@@ -17,7 +19,7 @@ drums({K: "x.....x.x.....x.", C: four(), R: "x.x.x..xx.x.x..x"})
 themes(themes_country())
 
 drummer("DRUM:DRUM KIT", "STD", -5, 1)
-bass("PHYS:PLUCK", "BASS", 0, 14, 0)
+bass("PATCH:TANPURA", "TANPURA", 0, 14, 0)
 chair3("ANALOG:ACCORDION", "HARMONIUM", "KEYS", "STAB", -6, 1)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -16, 1)
 colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)

@@ -1,9 +1,10 @@
-# LAUTARI, of the GAMELAN family: 132 BPM, straight, 4/4, in C HAR.
+# LAUTARI, BALKAN · 132 BPM, straight, 4/4, in C HAR.
 # Run from an empty machine: node tools/genres.js lautari
 use "genres"
 use "grooves"
 
 genre("LAUTARI", "GAMELAN")
+tradition("BALKAN")
 tempo(132, 0)
 meter("4/4")
 key("C", "HAR", "HAR")

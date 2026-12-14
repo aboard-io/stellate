@@ -1,11 +1,13 @@
-# FIELD HOLLER, of the CHORALE family: 70 BPM, straight, 4/4, in G AEO.
+# FIELD HOLLER, BLUES · 70 BPM, straight, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js field-holler
 use "genres"
 use "grooves"
 
 genre("FIELD HOLLER", "CHORALE")
+tradition("BLUES")
 tempo(70, 0)
 meter("4/4")
+practice("FLEXIBLE")
 key("G", "AEO", "BLUES")
 harmony("PLAIN", "NONE")
 form("ARC", 8)

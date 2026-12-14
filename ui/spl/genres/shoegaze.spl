@@ -1,9 +1,10 @@
-# SHOEGAZE, of the DREAM POP family: 104 BPM, straight, 4/4, in E ION.
+# SHOEGAZE · 104 BPM, straight, 4/4, in E ION.
 # Run from an empty machine: node tools/genres.js shoegaze
 use "genres"
 use "grooves"
 
 genre("SHOEGAZE", "DREAM POP")
+tradition("SHOEGAZE")
 tempo(104, 0)
 meter("4/4")
 key("E", "ION", "ION")
@@ -24,6 +25,7 @@ colour(0, "SOFT", 30, 60, 0, 20, 60, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(3, "OFF", 0, 0, 40, 30, 90, "WOB", 10, "2BAR", 10)
+motion_insert(2, "BBD", 12, 30)
 rules(1, 0, 4, ["HUMAN"])
 
 began(1991, "London", "stellate")

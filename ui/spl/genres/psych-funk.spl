@@ -1,9 +1,10 @@
-# PSYCH FUNK, of the FUNK family: 100 BPM, swung 45, 4/4, in E AEO.
+# PSYCH FUNK, FUNK · 100 BPM, swung 45, 4/4, in E AEO.
 # Run from an empty machine: node tools/genres.js psych-funk
 use "genres"
 use "grooves"
 
 genre("PSYCH FUNK", "FUNK")
+tradition("FUNK")
 tempo(100, 45)
 meter("4/4")
 key("E", "AEO", "BLUES")

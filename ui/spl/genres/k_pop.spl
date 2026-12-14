@@ -1,9 +1,10 @@
-# K-POP, a family of its own: 124 BPM, straight, 4/4, in C# AEO.
+# K-POP, EAST ASIAN POP · 124 BPM, straight, 4/4, in C# AEO.
 # Run from an empty machine: node tools/genres.js k_pop
 use "genres"
 use "grooves"
 
 genre("K-POP", "")
+tradition("EAST ASIAN POP")
 tempo(124, 0)
 meter("4/4")
 key("C#", "AEO", "AEO")

@@ -1,9 +1,10 @@
-# INDIE FOLK, of the COUNTRY family: 110 BPM, straight, 4/4, in G ION.
+# INDIE FOLK, FOLK ROCK · 110 BPM, straight, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js indie-folk
 use "genres"
 use "grooves"
 
 genre("INDIE FOLK", "COUNTRY")
+tradition("FOLK ROCK")
 tempo(110, 0)
 meter("4/4")
 key("G", "ION", "ION")

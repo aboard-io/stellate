@@ -1,9 +1,10 @@
-# MTN CTRY, of the COUNTRY family: 100 BPM, swung 25, 4/4, in G ION.
+# MTN CTRY, COUNTRY · 100 BPM, swung 25, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js mtn-ctry
 use "genres"
 use "grooves"
 
 genre("MTN CTRY", "COUNTRY")
+tradition("COUNTRY")
 tempo(100, 25)
 meter("4/4")
 key("G", "ION", "PMAJ")

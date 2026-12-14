@@ -1,9 +1,10 @@
-# GLAM ROCK, of the BLUES family: 100 BPM, swung 38, 4/4, in G ION.
+# GLAM ROCK, HARD-ROCK · 100 BPM, swung 38, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js glam-rock
 use "genres"
 use "grooves"
 
 genre("GLAM ROCK", "BLUES")
+tradition("HARD-ROCK")
 tempo(100, 38)
 meter("4/4")
 key("G", "ION", "ION")

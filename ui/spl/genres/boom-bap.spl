@@ -1,9 +1,10 @@
-# BOOM BAP, a family of its own: 92 BPM, swung 50, 4/4, in D DOR.
+# BOOM BAP, HIP-HOP · 92 BPM, swung 50, 4/4, in D DOR.
 # Run from an empty machine: node tools/genres.js boom-bap
 use "genres"
 use "grooves"
 
 genre("BOOM BAP", "")
+tradition("HIP-HOP")
 tempo(92, 50)
 meter("4/4")
 key("D", "DOR", "DOR")

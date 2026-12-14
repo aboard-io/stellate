@@ -1,9 +1,10 @@
-# LO-FI, a family of its own: 80 BPM, swung 55, 4/4, in D# DOR.
+# LO-FI, BEAT MUSIC · 80 BPM, swung 55, 4/4, in D# DOR.
 # Run from an empty machine: node tools/genres.js lo_fi
 use "genres"
 use "grooves"
 
 genre("LO-FI", "")
+tradition("BEAT MUSIC")
 tempo(80, 55)
 meter("4/4")
 key("D#", "DOR", "DOR")
@@ -24,6 +25,7 @@ colour(0, "CRUSH", 75, 60, 0, 0, 15, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "CHOR", 50, 80, 0, 10, 35, "VIB", 3, "FREE", -10)
 colour(3, "CRUSH", 80, 40, 0, 25, 40, "VIB", 2, "FREE", 10)
+motion_insert(2, "VINYL", 12, 26)
 rules(0, 0, 5, ["HUMAN", "LOCK", "SQUARE", "SPLIT"])
 
 began(2020, "Los Angeles", "stellate")

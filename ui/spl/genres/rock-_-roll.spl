@@ -1,9 +1,10 @@
-# ROCK & ROLL, of the BLUES family: 150 BPM, swung 38, 4/4, in G MIX.
+# ROCK & ROLL, ROCK AND ROLL · 150 BPM, swung 38, 4/4, in G MIX.
 # Run from an empty machine: node tools/genres.js rock-_-roll
 use "genres"
 use "grooves"
 
 genre("ROCK & ROLL", "BLUES")
+tradition("ROCK AND ROLL")
 tempo(150, 38)
 meter("4/4")
 key("G", "MIX", "MIX")
@@ -18,7 +19,7 @@ themes(themes_blues())
 
 drummer("DRUM:DRUM KIT", "STD", 1, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 32, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -13, 0)
+chair3("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "STAB", -13, 0)
 lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -11, 0)
 colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)

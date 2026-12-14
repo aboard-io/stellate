@@ -1,11 +1,12 @@
-# JIG, a family of its own: 116 BPM, straight, 12/8, in D MIX.
+# JIG, CELTIC DANCE · 116 BPM, straight, 6/8, in D MIX.
 # Run from an empty machine: node tools/genres.js jig
 use "genres"
 use "grooves"
 
 genre("JIG", "")
+tradition("CELTIC DANCE")
 tempo(116, 0)
-meter("12/8")
+meter("6/8")
 key("D", "MIX", "MIX")
 harmony("PLAIN", "DEG")
 form("SONG", 8)
@@ -18,8 +19,8 @@ themes(["1.....5.....", "1-.1-.1-.1-.", "5435325421-."])
 
 drummer("DRUM:PERC KIT", "PERC", -2, 0)
 bass("PHYS:PLUCK", "BASS", 0, 22, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 19, 1)
-lead("FM6:FLUTE", "WHISTLE", "HORN", "AABB", "CLEAN", -26, 0)
+chair3("PATCH:STEEL GUITAR", "STEEL GUITAR", "GUITAR", "STAB", 19, 1)
+lead("FM6:FLUTE", "WHISTLE", "HORN", "AABB", "NONE", -26, 0)
 colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
 colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

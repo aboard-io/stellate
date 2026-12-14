@@ -1,12 +1,13 @@
-# HARDCORERAVE, of the TECHNO family: 138 BPM, straight, 4/4, in A AEO.
+# HARDCORERAVE, RAVE · 138 BPM, straight, 4/4, in A AEO.
 # Run from an empty machine: node tools/genres.js hardcorerave
 use "genres"
 use "grooves"
 
 genre("HARDCORERAVE", "TECHNO")
+tradition("RAVE")
 tempo(138, 0)
 meter("4/4")
-key("A", "AEO", "PMAJ")
+key("A", "AEO", "PENT")
 harmony("PLAIN", "NONE")
 form("DANCE", 16)
 verse(cycle("ONE"))
@@ -18,7 +19,7 @@ themes(themes_techno())
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 11, 1)
 bass("ANALOG:ACID", "ACID", 0, 6, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "LINE", -4, 0)
+chair3("PATCH:RAVE STAB", "RAVE STAB", "SYNTH", "LINE", -4, 0)
 lead("TRIO:SYNC LEAD", "SYNTH", "SYNTH", "VARY", "NONE", -2, 0)
 colour(0, "SOFT", 55, 100, 0, 0, 8, "NONE", 0, "FREE", 0)
 colour(1, "HARD", 60, 80, 0, 0, 0, "WOB", 30, "2BAR", 0)

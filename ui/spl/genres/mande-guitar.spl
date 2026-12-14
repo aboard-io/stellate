@@ -1,9 +1,10 @@
-# MANDE GUITAR, of the AFROBEAT family: 112 BPM, straight, 4/4, in D MIX.
+# MANDE GUITAR, WEST AFRICAN · 112 BPM, straight, 4/4, in D MIX.
 # Run from an empty machine: node tools/genres.js mande-guitar
 use "genres"
 use "grooves"
 
 genre("MANDE GUITAR", "AFROBEAT")
+tradition("WEST AFRICAN")
 tempo(112, 0)
 meter("4/4")
 key("D", "MIX", "MIX")
@@ -18,8 +19,8 @@ themes(themes_afrobeat())
 
 drummer("DRUM:DRUM KIT", "STD", 1, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 23, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "JAZZ", -11, 0)
+chair3("PATCH:CLEAN GUITAR", "CLEAN GUITAR", "GUITAR", "STAB", 23, 1)
+lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "CLEAN", -11, 0)
 colour(0, "SOFT", 40, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 50, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
 colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)

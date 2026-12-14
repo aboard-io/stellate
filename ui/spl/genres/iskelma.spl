@@ -1,12 +1,13 @@
-# ISKELMA, of the TANGO family: 104 BPM, straight, 4/4, in D HAR.
+# ISKELMA, POPULAR SONG · 104 BPM, straight, 4/4, in D AEO.
 # Run from an empty machine: node tools/genres.js iskelma
 use "genres"
 use "grooves"
 
 genre("ISKELMA", "TANGO")
+tradition("POPULAR SONG")
 tempo(104, 0)
 meter("4/4")
-key("D", "HAR", "AEO")
+key("D", "AEO", "AEO")
 harmony("PLAIN", "DEG")
 form("SONG", 8)
 verse("V I IV I I IV VII III")

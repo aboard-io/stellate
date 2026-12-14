@@ -1,9 +1,10 @@
-# NHAC VANG, of the COUNTRY family: 70 BPM, straight, 4/4, in G AEO.
+# NHAC VANG, SOUTHEAST ASIAN · 70 BPM, straight, 4/4, in G AEO.
 # Run from an empty machine: node tools/genres.js nhac-vang
 use "genres"
 use "grooves"
 
 genre("NHAC VANG", "COUNTRY")
+tradition("SOUTHEAST ASIAN")
 tempo(70, 0)
 meter("4/4")
 key("G", "AEO", "AEO")

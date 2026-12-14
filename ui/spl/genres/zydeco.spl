@@ -1,9 +1,10 @@
-# ZYDECO, of the BLUES family: 132 BPM, straight, 4/4, in G ION.
+# ZYDECO, LOUISIANA · 132 BPM, straight, 4/4, in G ION.
 # Run from an empty machine: node tools/genres.js zydeco
 use "genres"
 use "grooves"
 
 genre("ZYDECO", "BLUES")
+tradition("LOUISIANA")
 tempo(132, 0)
 meter("4/4")
 key("G", "ION", "ION")

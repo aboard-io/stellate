@@ -1,9 +1,10 @@
-# HIGHLIFE, a family of its own: 120 BPM, straight, 4/4, in C ION.
+# HIGHLIFE, WEST AFRICAN · 120 BPM, straight, 4/4, in C ION.
 # Run from an empty machine: node tools/genres.js highlife
 use "genres"
 use "grooves"
 
 genre("HIGHLIFE", "")
+tradition("WEST AFRICAN")
 tempo(120, 0)
 meter("4/4")
 key("C", "ION", "ION")
@@ -17,8 +18,8 @@ drums({K: "x.......x.......", B: "x.x.xx.x.x.x.xx.", H: "x.xxx.xxx.xxx.x."})
 themes(themes_highlife())
 
 drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("ANALOG:SQR BASS", "BASS", 0, 4, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 11, 1)
+bass("PATCH:FINGER BASS", "FINGER BASS", 0, 4, 0)
+chair3("PATCH:CLEAN GUITAR", "CLEAN GUITAR", "GUITAR", "STAB", 11, 1)
 lead("FM6:BRASS", "HORNS", "HORN", "HOLD", "CLEAN", 4, 0)
 colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
 colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
