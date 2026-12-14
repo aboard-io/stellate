@@ -223,8 +223,18 @@ time to reach the peak and **Release** sets how long the tail lasts after
 you let go. Switch to **Volume env** to shape loudness instead. The graph
 shows the four stages with a short held note.
 
-**Sketch a sweep.** Under the piano, drag a flat line up or down to set
-the sound for the whole part. Double tap **Resonance** low on the left,
+**Change one section.** Select section 2. Under the piano, find **Resonance**. When the
+button says **Part default**, dragging the line changes this 303 in
+every section without its own resonance curve. Tap **Part default**
+and choose **Set for Section 2** to give the second section its own
+value. Drag anywhere along the flat line to adjust it.
+
+If you used **Repeat**, the button can show **Sections 1, 2**. Both
+sections hear the same moves. Choose **Unlink 2** to make independent
+copies of all the parts in section 2 and edit the value there. The chords
+stay shared. One **Undo** reverses the split.
+
+**Sketch a sweep.** Double tap **Resonance** low on the left,
 then high in the middle. Two amber handles appear. The white line rises
 and falls back to the first handle. Play the section and watch the blue
 stripe follow the sound. Drag a handle to change its height or timing.

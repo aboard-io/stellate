@@ -257,7 +257,7 @@ window.studioReady=(async () => {
   const sceneRoom = () => E.sceneRoom(M.song) &&
     tracks.every(t=>M.song.tracks[t].patterns.length<E.PATTERNS_MAX);
   const room=()=>M.song.sections.length<512 && sceneRoom();
-  function insertPart(source,k,unlink=false) {
+  function insertPart(source,k,unlink=false,localLane=null) {
     if (!sceneRoom() || (!unlink && M.song.sections.length>=512)) return;
     const song = M.song, at = unlink?k:index()+1;
     const scene = O.clone(E.sceneOf(song,index()));
@@ -270,6 +270,8 @@ window.studioReady=(async () => {
         O.clone(source.tracks[t].patterns[E.sceneOf(source,k).pats[t]]);
       scene.pats[t] = song.tracks[t].patterns.length;
       p.name = scene.name;
+      // Unlinking from a parameter must leave its next drag local too.
+      if (localLane && t===localLane.track) p.lanes.push(localLane.lane);
       return O.insert(['tracks',t,'patterns'],scene.pats[t],p);
     });
     ops.push(O.insert(['scenes'],song.scenes.length,scene));
@@ -826,7 +828,7 @@ window.studioReady=(async () => {
     row([{id:'beats',label:'Beats',min:1,max:64,get:()=>c.beats,set:value=>C.exec('chord.beats',{p,i,value})},btn('deleteChord','Remove chord',()=>C.exec('chord.remove',{p,i}),null,false,{icon:'trash'})]);
   }
   let envIndex=0;
-  function sketchControl(b,key,label,dest,lane,pos) {
+  function sketchControl(b,key,label,dest,lane,pos,sections) {
     const pat=pattern(), p=current().pats[t], len=lane?.vals.length||pat.len;
     const path=['tracks',t,'patterns',p,'lanes'], j=lane?pat.lanes.indexOf(lane):pat.lanes.length;
     const points=Array(len).fill(-1);
@@ -843,7 +845,29 @@ window.studioReady=(async () => {
       const op=laneFor(key)?O.set([...path,j],edited):O.insert(path,j,edited);
       Doc.dispatch([op],{merge:'sketch.'+key,label:'SHAPE '+label.toUpperCase()});
     };
-    surface.sketch(b,{steps:len,points,put,position:pos==null?null:takeStep(lane,pos),
+    const id=key+'Scope', linked=sections.length>1, local=sectionNames(sections);
+    const where=lane?local:'Part default';
+    const flat=length=>{
+      const initial=Array(length).fill(-1);
+      initial[0]=Math.round((b.get()-dest.min)*127/(dest.max-dest.min));
+      return initial;
+    };
+    const actions=[];
+    if (!lane) actions.push(btn(id+'Set','Set for '+local,()=>{
+      put(flat(len));surface.closePicker();
+    },null,false,{icon:'plus',font:'small'}));
+    if (linked) actions.push(btn(id+'Unlink','Unlink '+(index()+1),()=>{
+      insertPart(M.song,index(),true,lane?null:{track:t,lane:sketch(flat(len))});
+      surface.reveal(id);
+    },null,!sceneRoom(),{icon:'dup',width:108,help:'Give this section independent patterns on every part. Chords stay shared.'}));
+    const target={
+      button:btn(id,where,()=>surface.togglePicker(id),surface.picked(id),false,
+        {icon:lane?'scene':'pSong',font:'small',tip:label+' / '+where+'. Choose where to edit.'}),
+      hint:linked?'Unlink to edit just section '+(index()+1)+'. This separates all parts.':
+        lane?'Reset removes this curve and restores the part setting.':'The default applies wherever this part has no curve.',
+      actions,resetTip:lane?'Remove '+label+' moves in '+local:'Reset the '+label+' default for this part'
+    };
+    surface.sketch(b,{target,steps:len,points,put,position:pos==null?null:takeStep(lane,pos),
       math:A.notesParts,scope:[t,p,key,len].join('.'),name:label,parent:partLabel(),reset,
       resize:value=>{
         const length=value||pat.len;
@@ -852,29 +876,32 @@ window.studioReady=(async () => {
             C.exec('lane.length',{j,value});
           return;
         }
-        const initial=Array(length).fill(-1);
-        initial[0]=Math.round((b.get()-dest.min)*127/(dest.max-dest.min));
-        const created=sketch(initial,value);
+        const created=sketch(flat(length),value);
         const insert=()=>[O.insert(path,j,created)];
         if (!growSection(len,length,insert)) Doc.dispatch(insert(),{label:'SET '+label.toUpperCase()+' LENGTH'});
       }
     });
   }
+  function sectionNames(sections) {
+    if (sections.length===1) return 'Section '+(sections[0]+1);
+    const list=sections.map(k=>k+1).join(', ');
+    return list.length<=10?'Sections '+list:sections.length+' linked';
+  }
   function toneControls() {
     const recorded=pattern().lanes.some(l=>recordedIds.has(l.dst));
-    const section='Section '+(index()+1), pos=cursor();
+    const sections=E.sceneSections(M.song,index()), section=sectionNames(sections), pos=cursor();
     text(record?(pos==null?'Waiting for '+section:'Recording '+section+' / move a slider'):
       takes.size?'Double tap to add or remove a point. Drag to shape.':partLabel()+' / '+spec.group,record?'amber':'white');
     if (takes.size) row([btn('record',record?'End take':recordLabel,()=>{
       if (record) return disarm();
       Doc.seal(); record=true;
       if (A.chart().state!=='LOOPING SCENE'||sounding()!==index()) loop();
-    },record,false,{col:'rec',icon:record?'stop':'rec',help:'Loop this section and capture slider moves for '+partLabel()}),btn('erase','Clear take',erase,null,!recorded,{icon:'eraser',help:'Remove the recorded moves for this part in this section'})]);
+    },record,false,{col:'rec',icon:record?'stop':'rec',help:'Loop this section and capture slider moves for '+partLabel()+' in '+section}),btn('erase','Clear take',erase,null,!recorded,{icon:'eraser',help:'Remove the recorded moves for this part in '+section})]);
     for (const {key,label} of spec.sliders) {
       const local=takes.get(key), lane=local && laneFor(key);
       const scoped=local && (record || lane);
       const b=bar(key,scoped?label+' / '+section:label,'patch.value',{key});
-      b.help+=' on '+partLabel()+(scoped?' in '+section:' across all sections');
+      b.help+=' on '+partLabel()+(scoped?' in '+section:' in sections without a curve');
       if (lane) {
         const step=pos==null?s%lane.vals.length:takeStep(lane,pos)??0, values=A.notesParts.heldVals(lane.vals), base=b.get;
         b.take=lane; b.position=step; b.math=A.notesParts;
@@ -888,7 +915,7 @@ window.studioReady=(async () => {
         b.recording=true;
         b.set=v=>{held={key,v};write(key,v);};
       }
-      if(local && !record) sketchControl(b,key,label,local,lane,pos);
+      if(local && !record) sketchControl(b,key,label,local,lane,pos,sections);
       else row([b],local?52:36);
     }
     if (spec.envelopes?.length) {

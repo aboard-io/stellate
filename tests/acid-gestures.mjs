@@ -76,6 +76,32 @@ try {
   await press('Delete');assert.deepEqual((await read()).handles,[8]);
   await tap('resStepsReset');await press('Enter');
   assert.deepEqual((await read()).handles,[0]);
+  // Start a fresh linked pair. A private value and its split are one edit.
+  await tap('resStepsReset');await tap('repeatSection');
+  const scope=()=>p.locator('#resScope').getAttribute('aria-label');
+  const scenes=()=>p.evaluate(()=>S88.song.sections.map(q=>q.scene));
+  const pair=await scenes(), shared=(await state())[0];
+  assert.equal(pair[0],pair[1]);
+  assert.match(await scope(),/Part default/);
+  await tap('resScope');await tap('resScopeUnlink');
+  assert.match(await scope(),/Section 2/);
+  assert.notEqual((await scenes())[1],pair[0]);
+  assert.deepEqual((await read()).handles,[0]);
+  assert.equal((await read()).vals[0],shared);
+  await swipe(170,69-62*shared/127,60,false);
+  assert.equal((await state())[0],shared);
+  assert((await read()).vals.every(v=>v<shared));
+  await tap('undo');assert.equal((await read()).vals[0],shared);
+  await tap('undo');assert.deepEqual(await scenes(),pair);
+  assert.equal(await read(),undefined);
+  await tap('resScope');await tap('resScopeSet');
+  assert.match(await scope(),/Sections 1, 2/);
+  assert.match(await p.locator('#erase').getAttribute('title'),/Sections 1, 2/);
+  await tap('resScope');await tap('resScopeUnlink');
+  assert.equal((await state())[1].length,1);
+  await tap('resStepsReset');assert.equal(await read(),undefined);
+  await tap('jump0');assert.equal((await read()).vals[0],shared);
+  await tap('resStepsReset');
   // A finger can start downwards, cross a neighbouring row, then turn
   // sideways. The original parameter owns that gesture until release.
   await p.evaluate(()=>{

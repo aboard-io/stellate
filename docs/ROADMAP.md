@@ -38,6 +38,8 @@ The [SPL icon picker](../ui/spl/studios/README.md) groups the six studio drawing
 
 [Parameter sketches](../tests/acid-sketch.mjs) cover adding and dragging handles, separate loop lengths, section copies, recording, reset and undo. Each SPL `takebar` uses the same automation lane as Notes. [Gesture tests](../tests/acid-gestures.mjs) check scrolling, off-center drags and keyboard edits on a 64-step curve.
 
+[Section settings](IPHONE.md#make-a-loop-in-acid) distinguish a part default from a curve shared by linked repeats. [Touch checks](../tests/acid-gestures.mjs) cover splitting a repeat with its current value, dragging the line and undoing the split.
+
 [Acid controls](../tests/acid-controls.mjs) cover pitch stripes, restoring rests, mute and solo, the filter and volume envelopes, and recording filter depth. [Chord checks](../tests/acid-chords.mjs) exercise in-key triads, note spellings and the Quality menu. [Editor tests](../tests/ui/kernel.js) cover the same choices in the full editor. [Touch tests](../tests/ui/lores.js) check all twelve keys at 320 × 200 and verify the bass pitch in a flat key.
 
 [Pulse](../ui/spl/studios/pulse.spl) uses the same player with a single drum part. Its SPL file declares the hit, accent, velocity and swing controls. [Studio tests](../tests/studio-app.mjs) exercise menu launch and Script preview. [Phone tests](../tests/pulse-phone.mjs) cover standalone editing and draft isolation.

@@ -98,7 +98,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       const display=o.valueText || o.fmt?.(o.get());
       if (display) el.setAttribute('aria-valuetext',display);
       else el.removeAttribute('aria-valuetext');
-      if (K.isDrag(id) && !o.disabled && (!o.zones || !o.take))
+      if (K.isDrag(id) && !o.disabled && (!o.zones || !o.take || !o.locked))
         readout={label:o.label||label,value:String(o.recording?value.get():display??value.get())};
       el.onblur=o.sketchKey?()=>{cursor=null;invalidate();}:null;
       el.onkeydown=e=>{
@@ -132,12 +132,12 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   // One graph per SPL takebar. Double taps are local to a step and never
   // commit on a cancelled scroll. A drag edits from the initial snapshot.
   let lastTap, cursor=null;
-  function sketch(b,{steps,points,put,position,math,scope,name,parent,reset,resize}) {
+  function sketch(b,{steps,points,put,position,math,scope,name,parent,reset,resize,target}) {
     const id=b.id, lane=b.take;
     const raw=i=>lane?math.heldVals(lane.vals)[i]??0:Math.round((b.get()-b.min)*127/(b.max-b.min));
     const amount=v=>Math.round(b.min+v*(b.max-b.min)/127);
     const focus=cursor?.scope===scope?cursor.step:null;
-    loopLength({id:id+'Steps',name,unit:'steps',steps,linked:!lane?.steps,link:'Part',parent,
+    loopLength({id:id+'Steps',name,unit:'steps',steps,target,linked:!lane?.steps,link:'Part',parent,
       amount:focus!=null && lane?amount(raw(focus)):b.get(),reset,set:resize});
     const x=5,w=W-10,h=76, top=y+6, left=x+7, height=h-12, dx=(w-14)/steps;
     const px=i=>left+i*dx, py=v=>top+height-1-(height-2)*v/127;
@@ -168,7 +168,11 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     if (position!=null) G.fill(px(position),y+2,Math.max(2,dx),h-4,'select');
     G.fill(left,py(64),w-14,1,'g4');
     if (lane) K.laneCurve(math,lane,left,top,dx,height);
-    const zones=[], flat=!lane?py((b.get()-b.min)*127/(b.max-b.min)):null;
+    // A single handle sets one value for the entire cycle. Drag anywhere
+    // along its line to adjust the value without moving the handle in time.
+    const handle=lane?.handles?.length===1?lane.handles[0]:-1;
+    const single=handle>=0 && points.every((v,i)=>i===handle || v<0)?handle:-1;
+    const zones=[], flat=!lane?py((b.get()-b.min)*127/(b.max-b.min)):single>=0?py(points[single]):null;
     // Give fingers a wider target without changing the painted handles.
     const radius=Math.max(13,20/scale);
     const zone=(cx,cy,width)=>zones.push({x:(cx-x-width/2)*100/w,y:(cy-y-radius)*100/h,w:width*100/w,h:2*radius*100/h});
@@ -210,8 +214,8 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       down(xx,yy,e){
         cursor=null;
         const touch=e.pointerType==='touch';
-        dragLine=flat!=null && (!touch || Math.abs(yy-flat)<=radius);
         grab=nearest(xx,yy);
+        dragLine=grab<0 && flat!=null && ((!touch && !lane) || Math.abs(yy-flat)<=radius);
         if(grab>=0) {
           // A finger can land off-centre, especially on a long cycle.
           shiftX=xx-px(grab);shiftY=yy-py(points[grab]);
@@ -220,16 +224,14 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
       move(xx,yy){
         if(!K.drag?.moved) return;
         lastTap=null;
-        if(dragLine) {
-          b.set(amount(value(yy)));
-          return;
-        }
-        if(grab<0) return;
+        if(dragLine && !lane) return b.set(amount(value(yy)));
+        const from=dragLine?single:grab;
+        if(from<0) return;
         const next=points.slice();
-        let step=index(xx-shiftX);
+        let step=dragLine?from:index(xx-shiftX);
         // Moving through another point must not silently delete it.
-        while(step!==grab && next[step]>=0) step+=Math.sign(grab-step);
-        next[grab]=-1; next[step]=value(yy-shiftY);
+        while(step!==from && next[step]>=0) step+=Math.sign(from-step);
+        next[from]=-1; next[step]=value(yy-shiftY);
         cursor={scope,step};put(next);
       },
       click(xx,yy,d){
@@ -470,7 +472,7 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
   function stepChoices(id,steps,set) {
     if (stepLengths) grid(stepLengths.map(n=>btn(id+n,String(n),()=>set(n),n===steps)),4);
   }
-  function loopLength({id,name,unit,steps,linked,link,parent,set,initial=undefined,reset,amount}) {
+  function loopLength({id,name,unit,steps,linked,link,parent,set,initial=undefined,reset,amount,target}) {
     const drum=id==='drumLength';
     const less=btn(drum?'shorterPad':id+'Less','-',()=>set(steps-1),null,steps<=1,{width:42,tip:'Shorten '+name+' loop'});
     const more=btn(drum?'longerPad':id+'More','+',()=>set(steps+1),null,steps>=256,{width:42,tip:'Lengthen '+name+' loop'});
@@ -478,10 +480,15 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     const count=steps+' '+(steps===1?'step':unit);
     const choose=btn(id,reset?count:name+' / '+count,()=>togglePicker(id),choice===id,false,{font:'small',tip:name+' / '+count});
     if (reset) {
-      K.elide(id+'.label',6,y+16,96,name,'white','ui');
-      K.label(id+'.value',103,y+16,28,String(amount),'amber','ui','right');
-      row([null,{...choose,width:98,icon:linked?'link':'loop'},
-        btn(id+'Reset','Reset',reset,null,false,{width:62,font:'small',icon:'undo',tip:'Reset '+name})],32);
+      K.elide(id+'.label',6,y+10,W-60,name,'white','ui');
+      K.label(id+'.value',W-54,y+10,48,String(amount),'amber','ui','right');
+      y+=21;
+      row([target.button,{...choose,width:98,icon:linked?'link':'loop'},
+        btn(id+'Reset','Reset',reset,null,false,{width:62,font:'small',icon:'undo',tip:target.resetTip})],36);
+      if (choice===target.button.id) {
+        text(target.hint);
+        if (target.actions.length) row(target.actions,38);
+      }
       if (choice===id) row([less,{...follow,width:undefined,label:linked?'Following '+parent:'Follow '+parent},more]);
     } else row([less,choose,more,follow],36);
     if (choice!==id) return;
