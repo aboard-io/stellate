@@ -411,6 +411,7 @@ interface S88AppApi {
   listenTransition(draft: boolean): Promise<void>;
   effectPlan(src:string):S88EffectRead|null;
   effectDraft():EffectDraft|null;
+  designPreview(p:MicroProg,src:string):EffectDraft|null;
   voiceScript(src:string):boolean;
   voiceDraft():VoiceDraft|null;
   voiceCycle(d:VoiceDraft):Float32Array;

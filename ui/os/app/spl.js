@@ -151,15 +151,26 @@ A.effectPlan=src=>{
   return effectPlan;
 };
 A.effectDraft=()=>effect && effect.src===U.spl.src && effect.base===M.song ? effect : null;
+// The Design editor and Script may hold entirely different work.
+let bench=/** @type {EffectDraft|null} */ (null);
+A.designPreview=(p,src)=>{
+  if (bench?.design===p && bench.src===src && bench.bpm===(M.song.bpm||120)) return bench;
+  const read=A.effectPlan(src);
+  if (!read) return bench=null;
+  const same=bench?.design===p;
+  previewEffect(same?{hit:bench?.hit}:{},p,src);
+  return bench;
+};
 const testRate=32000;
 Doc.listeners.push((why,ops)=>{
+  if (why==='load' || ops.some(op=>!op.path.length)) bench=null;
   if (!effect) return;
   if (why==='load' || ops.some(op=>!op.path.length)) { effect=null; return; }
   effect.base=M.song;
   if (effect.bpm===M.song.bpm) return;
   const bpm=M.song.bpm || 120;
   const d=effect={...effect,...testBuffers(effect.read,bpm,effect.hit,!!effect.side,effect),
-    wet:undefined,peak:undefined,spectrum:undefined,error:undefined,bandPreview:undefined,bandMeter:undefined,heardBand:undefined};
+    wet:undefined,wave:undefined,peak:undefined,spectrum:undefined,error:undefined,bandPreview:undefined,bandMeter:undefined,heardBand:undefined};
   setTimeout(()=>renderEffect(d),60);
 });
 /** @param {boolean} hit */
@@ -217,7 +228,7 @@ function partialSpectrum(d) {
 /** @type {ReturnType<S88MicroFrameApi['makeFft']>|undefined} */ let previewFft;
 /** @param {EffectDraft} d */
 function renderEffect(d) {
-  if (A.effectDraft()!==d) return;
+  if ((d.design?bench:A.effectDraft())!==d) return;
   const silent=d.note===-1;
   const release=silent ? 0 : Math.round(d.dry.length*(d.hold??100)/100);
   const velocity=silent ? 0 : Math.fround((d.velocity??100)/127);
@@ -232,7 +243,7 @@ function renderEffect(d) {
   let i=0, peak=0;
   // Yield between blocks. A newer knob movement retires the old render.
   function block() {
-    if (A.effectDraft()!==d) return;
+    if ((d.design?bench:A.effectDraft())!==d) return;
     // Split at the simulated key release, even within a render block.
     if (i===release) dsp.note(0,velocity);
     const part=d.dry.subarray(i,Math.min(i+4096,i<release?release:d.dry.length));
@@ -242,14 +253,17 @@ function renderEffect(d) {
     if (!Number.isFinite(peak)) { d.error='Check the output level.'; return; }
     left.set(L,i); right.set(R,i);
     i+=part.length;
+    if (i===part.length && d.read.face.wave && i>=d.scopeSamples) {
+      d.wave=[left,right]; d.peak=peak;
+    }
     if (i<left.length) setTimeout(block,0);
     else { d.wet=[left,right]; d.peak=peak; d.spectrum=partialSpectrum(d); }
   }
   block();
 }
-/** @param {CommandArgs} a */
-function previewEffect(a) {
-  const prior=A.effectDraft(), read=A.effectPlan(U.spl.src);
+/** @param {CommandArgs} a @param {MicroProg} [design] @param {string} [src] */
+function previewEffect(a,design,src=U.spl.src) {
+  const prior=design?(bench?.design===design?bench:null):A.effectDraft(), read=A.effectPlan(src);
   if (!read) return;
   if (a.source!=null) { if (prior) prior.source=a.source; return; }
   if (a.dry!=null || a.band!=null) {
@@ -283,7 +297,7 @@ function previewEffect(a) {
   const hold=inputs.has(0) ? a.hold ?? (edit ? prior?.hold : 50) : undefined;
   const velocity=inputs.has(1) ? a.velocity ?? (edit ? prior?.velocity : 100) : undefined;
   if (edit && !prior) return;
-  const values=(edit && prior ? prior.values : read.prog.defaults || []).slice();
+  const values=(edit && prior && prior.src===src ? prior.values : read.prog.defaults || []).slice();
   if (a.k!=null) {
     if (!Number.isInteger(a.k) || !read.face.controls[a.k] || !Number.isInteger(a.value) || a.value<0 || a.value>100) return;
     values[a.k]=a.value;
@@ -291,9 +305,21 @@ function previewEffect(a) {
   const hit=a.hit ?? (edit ? prior?.hit : read.face.signal==='hit');
   const bpm=M.song.bpm || 120;
   const connected=a.side ?? (!edit || !!prior?.side);
-  const d=effect={...testBuffers(read,bpm,!!hit,connected,prior),src:U.spl.src,base:M.song,read,values,
+  const d={...testBuffers(read,bpm,!!hit,connected,prior),src,design,base:M.song,read,values,
     source:prior?.source||false,scroll:prior?.scroll||0,note,hold,velocity};
-  setTimeout(()=>renderEffect(d),a.k==null?0:60);
+  if (design) {
+    if (a.k!=null) {
+      const text=effectText(d);
+      if (text.length>20000) return;
+      C.exec('design.textDraft',{value:text});
+      d.src=text;
+    }
+    bench=d;
+  } else effect=d;
+  // Short oscilloscopes can draw from the first block during the drag.
+  // Coalesce the longer renders until the pointer settles.
+  const quick=read.face.wave && d.scopeSamples<=4096;
+  setTimeout(()=>renderEffect(d),a.k==null || quick?0:40);
 }
 // Only the compiler's knob declaration lines may change. Keep comments,
 // spacing, implicit defaults and the author's signal code intact.
@@ -1666,6 +1692,10 @@ async function runPicture(/** @type {string} */ src) {
   return r;
 }
 C.defs('global', [
+  { id:'design.preview',args:{k:'int?',value:'int?',hit:'bool?',side:'bool?',note:'int?',hold:'int?',velocity:'int?',dry:'bool?',band:'int?'},
+    label:'TEST EFFECT',icon:'speaker',tip:'Try this effect before applying it. Knobs edit the SPL draft.',
+    when:c=>!!bench && A.designProg(c.s)===bench.design,whyNot:'Open an SPL effect in Design',gen:()=>({}),
+    run:(c,a)=>{if (bench) previewEffect(a,bench.design,bench.src);} },
   { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',side:'bool?',note:'int?',hold:'int?',velocity:'int?',dry:'bool?',band:'int?'},label:'PREVIEW',icon:'pMix',
     tip:'Compare a test sound before and after this effect.',when:()=>!!A.effectPlan(U.spl.src),
     whyNot:'Open a single effect block',gen:()=>({}),run:(c,a)=>previewEffect(a) },

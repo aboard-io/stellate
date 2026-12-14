@@ -76,7 +76,8 @@ function draw(r) {
   const effect = p && A.designTool() === 'MUSIC EFFECT';
   const targets = effect ? A.effectTargets() : null, active = targets?.active;
   const routed = active && (active.where.g != null || active.where.pad != null || M.song.tracks[U.track]?.mode === 4);
-  const preview = (voice != null && !besideRack) || effect && (p.spl || U.design.view === 2) && (routed || M.song.tracks[U.track]?.mode !== 4);
+  const standalone=effect && p.spl && !p.graph && !active;
+  const preview = !standalone && ((voice != null && !besideRack) || effect && (p.spl || U.design.view === 2) && (routed || M.song.tracks[U.track]?.mode !== 4));
   const height = c.h - 6;
   draft = null;
   trace = null;
@@ -86,6 +87,10 @@ function draw(r) {
   else if (preview) instrumentPreview(mx, c.y + height - 94, mw, voice, active);
   const sx = mx + mw + 6, sw = RIGHT - 6, dy = targets?.list.length ? 24 : 0;
   if (targets && dy) targetPicker(targets.list,active,sx,c.y,sw);
+  if (p && (standalone || (effect && p.spl && draft?.trace)) && trace) {
+    const d=A.designPreview(p,trace.source.join('\n'));
+    if (d) return designEffect(d,trace.prog,!!draft,sx,c.y+dy,sw,height-dy);
+  }
   if (p && draft) draftSide(p, draft, sx, c.y + dy, sw, height - dy, active);
   else side(p, sx, c.y + dy, sw, height - dy, active);
 }
@@ -539,6 +544,8 @@ V.pixelView=(d,frame,x,y,w,h)=>{
 };
 // Use one scale for all traces so changes in gain and delay stay visible.
 const envelopes=new WeakMap();
+/** @param {EffectDraft} d */
+const previewCommand=d=>d.design?'design.preview':'spl.effect';
 V.effectScope=(d,x,y,w,h)=>{
   if (d.read.face.bands) {
     G.fill(x,y,w,h,'well');
@@ -568,13 +575,13 @@ V.effectScope=(d,x,y,w,h)=>{
       !lanes ? count : w<150 ? 'TAP A BAND ('+n+')' : count+'  TAP TO HEAR';
     G.text(x+Math.floor((w-G.tw(label,'small'))/2),y+h-6,label,'wellText','small');
     if (lanes?.length===n) {
-      K.region(x+12,y,width,h-10,{id:'sp.effect.bands',cmd:'spl.effect',cursor:'finger',
+      K.region(x+12,y,width,h-10,{id:'sp.effect.bands',cmd:previewCommand(d),cursor:'finger',
         tip:'Hear one band before the dry mix. Effect plays the full sound.',
         click:mx=>{
           // Invert the rounded bar edges, including the last pixel.
           const pixel=Math.floor(mx)-(x+12);
           const band=Math.ceil((pixel+1)*n/width)-1;
-          C.exec('spl.effect',{band:Math.max(0,Math.min(n-1,band))});
+          C.exec(previewCommand(d),{band:Math.max(0,Math.min(n-1,band))});
         }});
     }
     return;
@@ -636,7 +643,8 @@ V.effectScope=(d,x,y,w,h)=>{
   }
   const full=Math.max(1,d.peak||0);
   for (let row=0;row<rows;row++) {
-    const out=row===rows-1, channels=stereo ? (d.wet && [d.wet[row]]) : out ? d.wet : [row && d.side || d.dry];
+    const sound=d.wet || d.wave;
+    const out=row===rows-1, channels=stereo ? (sound && [sound[row]]) : out ? sound : [row && d.side || d.dry];
     const mid=y+2+Math.floor(height/2)+row*(height+2);
     G.text(x+4,mid,stereo?(row?'R':'L'):out?'FX':row?'B':'DRY','wellText','small');
     G.fill(x+left+2,mid,width,1,'wellLine');
@@ -678,7 +686,7 @@ V.effectSettings=d=>{
     k,heading,control:controls[k],value:d.values[k],def:d.read.prog.defaults?.[k]??50
   }));
 };
-V.effectButton=(d,dry)=>({cmd:'spl.effect',args:{dry},label:dry?'DRY':'EFFECT',icon:'speaker',
+V.effectButton=(d,dry)=>({cmd:previewCommand(d),args:{dry},label:dry?'DRY':'EFFECT',icon:'speaker',
   disabled:!dry && !d.wet,tip:dry?'Hear the test sound alone':'Hear the same sound through this effect'});
 V.effectTip=d=>{
   if (d.hold!=null && M.song.tracks[U.track]?.mode===3)
@@ -687,20 +695,20 @@ V.effectTip=d=>{
 };
 V.testInputs=d=>{
   const rows=/** @type {ReturnType<typeof V.testInputs>} */ ([]);
-  if (d.note!=null) rows.push({key:'note',cmd:'spl.effect',label:'Test note',min:-1,max:127,step:1,def:-1,
-    get:()=>d.note??-1,set:note=>C.exec('spl.effect',{note}),
+  if (d.note!=null) rows.push({key:'note',cmd:previewCommand(d),label:'Test note',min:-1,max:127,step:1,def:-1,
+    get:()=>d.note??-1,set:note=>C.exec(previewCommand(d),{note}),
     fmt:n=>n<0?'None':M.noteName(n),tip:'Simulate the latest track note. Slide fully left for no note.'});
-  if (d.hold!=null) rows.push({key:'hold',cmd:'spl.effect',label:'Test hold',min:0,max:100,step:1,def:50,
-    get:()=>d.hold??50,set:hold=>C.exec('spl.effect',{hold}),
+  if (d.hold!=null) rows.push({key:'hold',cmd:previewCommand(d),label:'Test hold',min:0,max:100,step:1,def:50,
+    get:()=>d.hold??50,set:hold=>C.exec(previewCommand(d),{hold}),
     fmt:n=>n+'%',tip:'Choose how far through the preview to release the test key. At 100% it stays held.'});
-  if (d.velocity!=null) rows.push({key:'velocity',cmd:'spl.effect',label:'Velocity',min:1,max:127,step:1,def:100,
-    get:()=>d.velocity??100,set:velocity=>C.exec('spl.effect',{velocity}),
+  if (d.velocity!=null) rows.push({key:'velocity',cmd:previewCommand(d),label:'Velocity',min:1,max:127,step:1,def:100,
+    get:()=>d.velocity??100,set:velocity=>C.exec(previewCommand(d),{velocity}),
     tip:'Try a soft or firm key strike in the preview.'});
   return rows;
 };
-V.sideButton=d=>({cmd:'spl.effect',args:{side:!d.side},label:d.side?'B HIT':'B OFF',on:!!d.side,icon:null,
+V.sideButton=d=>({cmd:previewCommand(d),args:{side:!d.side},label:d.side?'B HIT':'B OFF',on:!!d.side,icon:null,
   tip:d.side?'Disconnect the test hit from Input B':'Send one hit to Input B half a second into the preview'});
-V.signalButton=d=>({cmd:'spl.effect',args:{hit:!d.hit},label:d.hit?'HIT':'BUZZ',icon:'right',
+V.signalButton=d=>({cmd:previewCommand(d),args:{hit:!d.hit},label:d.hit?'HIT':'BUZZ',icon:'right',
   tip:d.hit?'Try a steady buzz to hear changes in tone or level':'Try a short hit to hear echoes and resonance'});
 /** @template T
  * @param {string} id @param {{scroll?:number}} d @param {Rect} r @param {T[]} rows
@@ -718,7 +726,7 @@ function scrollControls(id,d,r,rows,draw) {
   return y;
 }
 /**
- * @param {'voice'|'effect'} kind @param {VoiceDraft|EffectDraft} d @param {Rect} r
+ * @param {'voice'|'effect'|'design'} kind @param {VoiceDraft|EffectDraft} d @param {Rect} r
  * @param {(string|{k:number,control:FaceControl,value:number,def?:number})[]} rows
  */
 function audioControls(kind,d,r,rows) {
@@ -726,8 +734,36 @@ function audioControls(kind,d,r,rows) {
   return scrollControls(id,d,r,rows,(o,y,w)=>{
     if (typeof o==='string') G.text(r.x,y+10,o,'g4','small');
     else V.draftControl(id+'.'+o.k,{x:r.x,y,w,h:20},o.control,o.k,o.value,o.def??(o.k?50:0),
-      kind==='voice'?'spl.voice':'spl.effect');
+      kind==='voice'?'spl.voice':kind==='design'?'design.preview':'spl.effect');
   });
+}
+// Test the source on a private chip until Apply. The rack and track
+// controls remain live for effects already in the song.
+/** @param {EffectDraft} d @param {MicroProg} p @param {boolean} edited
+  * @param {number} x @param {number} y @param {number} w @param {number} h */
+function designEffect(d,p,edited,x,y,w,h) {
+  const inputs=V.testInputs(d);
+  const rows=V.effectSettings(d).flatMap(o=>o.heading?[o.heading,o]:[o]);
+  const count=Math.max(1,Math.min(rows.length,Math.floor((h-286)/22)-inputs.length));
+  const height=174+22*(count+inputs.length);
+  const r=K.panel(x,y,w,height,edited?'KNOBS   /   DRAFT':'KNOBS',{icon:'pMix'});
+  let top=audioControls('design',d,{x:r.x,y:r.y,w:r.w,h:count*22},rows);
+  for (const row of inputs) {
+    K.slider('dz.test.'+row.key,r.x,top,r.w,20,{...row,lw:68,vw:40});
+    top+=22;
+  }
+  V.effectScope(d,r.x,top+2,r.w,80);
+  top+=86;
+  const dual=d.side!==undefined;
+  const buttons=K.cols(r.x,r.w,dual?['*','*','*','*']:['*','*','*'],3);
+  const opts=[V.signalButton(d),...(dual?[V.sideButton(d)]:[]),V.effectButton(d,true),V.effectButton(d,false)];
+  const ids=dual?['signal','side','dry','wet']:['signal','dry','wet'];
+  opts.forEach((o,i)=>K.button('dz.test.'+ids[i],buttons[i][0],top,buttons[i][1],22,
+    {...o,icon:dual?null:o.icon,font:'small',primary:i===opts.length-1}));
+  const help=d.error || (edited?'Apply saves the defaults. Revert restores the design.':V.effectTip(d));
+  G.wrap(help,r.w,'small').slice(0,3).forEach((line,i)=>G.text(r.x,top+32+i*10,line,d.error?'rec':'ink','small'));
+  readPanel('dz.code',(edited?'DRAFT MICROCODE':'MICROCODE')+'  '+p.cost+' CYCLES','mMEMORY',p,
+    x,y+height+6,w,h-height-6,'ink');
 }
 /** @param {Rect} r @param {EffectDraft|null} d */
 function effectPanel(r,d) {
@@ -1534,6 +1570,8 @@ function nativeName(n) {
 function explainStep(op, args, p) {
   const [out, a, b] = args.map(name => /^P\d+$/.test(name) ? p.knobs?.[Number(name.slice(1)) - 1] || name : name);
   switch (op) {
+    case 'QVAR':
+      return out + ' = ' + ['low-pass','high-pass','all-pass','band-pass'][+args[3]] + ' at ' + a + ' Hz, Q ' + b;
     case 'QLP': case 'QHP': case 'QBP': case 'QAP':
       return out + ' = ' + ({QLP:'low-pass',QHP:'high-pass',QBP:'band-pass',QAP:'all-pass'})[op] + ' at ' + a + ' Hz, Q ' + b;
     case 'BUP': return 'Change sample rate ' + MC.RATES[+args[3]] + ' from ' + a + ' into ' + out + '.';

@@ -336,7 +336,7 @@ Try replacing `highpass(40, 0.7)` with `lowpass(1200, 0.7)` in the same file. Li
 | `bandpass(800, 3)` | Emphasizes a band around 800 Hz |
 | `allpass(800, 1)` | Shifts phase while keeping frequency levels even |
 
-The first argument can follow a knob. Try `lowpass(200 + 4000 * TONE, 0.7)`. The second argument, Q, is a constant from 0.1 to 40. Higher Q concentrates the effect near the chosen frequency. The chip has 16 stereo filter slots. Select a BQ row in the microcode listing to trace it to its filter settings.
+Both frequency and Q can follow knobs. Try `lowpass(200 + 4000 * TONE, 0.7 + 8 * RES)`. Q ranges from 0.1 to 128. The chip uses QVAR for moving Q or a fixed Q above 40. Higher Q concentrates the effect near the chosen frequency. The chip has 16 stereo filter slots. Select a BQ row in the microcode listing to trace it to its filter settings.
 
 ## Hold a sample
 
@@ -431,6 +431,10 @@ Only the preview uses Test hold and Velocity. Apply Key swell to a track with he
 | `trackNote` | The newest MIDI note, or −1 before the first note |
 
 These inputs describe the whole track. If two notes overlap and you release the newer key, the gate stays open and the latest strike still sets the level. Each input compiles to one `KNOTE` instruction, even when several expressions use it.
+
+## Try an effect before using it
+
+Open **ZDF Ladder** in **Design → Music Effect → Factory**. Compare **Dry** and **Effect**. Drag **Cutoff** left and watch the sharp corners round off in the lower trace. Switch **Buzz** to **Hit** and raise **Resonance** to hear the filter ring. The knobs update the SPL defaults in your draft. **Apply** keeps them and **Revert** restores the saved design. Once the effect is in the mix, its live knobs control the selected insert.
 
 ## Follow an effect into the DSP
 

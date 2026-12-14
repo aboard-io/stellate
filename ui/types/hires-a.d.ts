@@ -87,7 +87,7 @@ interface S88AppApi {
 interface S88ScreenApi {
   pixelView(d:PixelDraft,frame:PixelFrame,x:number,y:number,w:number,h:number):void;
   pixelChannel(plan:PixelPlan):ButtonOpts;
-  draftControl(id:string,r:Rect,c:FaceControl,j:number,value:number,def:number,cmd?:'spl.voice'|'spl.picture'|'spl.effect'):void;
+  draftControl(id:string,r:Rect,c:FaceControl,j:number,value:number,def:number,cmd?:'spl.voice'|'spl.picture'|'spl.effect'|'design.preview'):void;
   effectScope(d:EffectDraft,x:number,y:number,w:number,h:number):void;
   effectSettings(d:EffectDraft):{k:number;heading:string;control:FaceControl;value:number;def:number}[];
   effectButton(d:EffectDraft,dry:boolean):ButtonOpts;

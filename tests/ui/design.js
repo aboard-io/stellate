@@ -2086,6 +2086,37 @@ end`);
       assert.strictEqual(slot().p[15],90);
     } finally { Doc.load(start); H.frames(1); }
   };
+  T['design: ZDF Ladder knobs audition and edit only the design draft until Apply'] = async () => {
+    const song=V.clone(M.song), saved={...U.spl}, design={...U.design}, play=L.playBuffer, heard=[];
+    try {
+      await C.exec('song.init',{},{confirmed:true});
+      H.page('design'); C.exec('design.tool',{value:2});
+      C.exec('design.open',{value:A.DESIGN_MACHINE.findIndex(m=>m.name==='ZDF LADDER')});
+      H.frames(2); H.wait(600);
+      const p=A.designProg(M.song), src=A.designText(p), before=json(M.song), history=Doc.history.length;
+      const current=()=>A.designPreview(p,U.design.text??src);
+      const wet=current().wet[0];
+      assert(!H.hit('dz.preview.0') && !H.hit('dz.k0') && H.hit('dz.code.bgw'));
+      assert.deepStrictEqual([0,1,2,3].map(k=>H.hit('sp.design.'+k).get()),[55,40,0,100]);
+      L.playBuffer=(buf,hz)=>{assert.strictEqual(hz,32000); heard.push(buf); return true;};
+      H.clickId('dz.test.dry'); H.clickId('dz.test.wet');
+      assert(heard.length===2 && heard[0][0].some((x,i)=>x!==heard[1][0][i]));
+      H.hit('sp.design.0').set(20); H.frames(2);
+      H.hit('sp.design.1').set(80); H.frames(2); H.wait(600);
+      assert.strictEqual(U.design.text,src.replace('CUTOFF = 55','CUTOFF = 20').replace('RES = 40','RES = 80'));
+      assert(current().wet[0].some((x,i)=>x!==wet[i]));
+      assert.strictEqual(U.spl.src,saved.src);
+      assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,history);
+      lints('Ladder preview');
+      H.clickId('dz.revert'); H.frames(2); H.wait(600);
+      assert.equal(H.hit('sp.design.0').get(),55);
+      H.clickId('dz.test.signal'); H.frames(2); assert(current().hit);
+      H.hit('sp.design.0').set(33); H.frames(2);
+      await C.exec('design.text',{}); H.frames(2);
+      assert.equal(A.designProg(M.song).defaults[0],33);
+      Doc.undo(); H.frames(2); assert.equal(A.designProg(M.song).defaults[0],55);
+    } finally {L.playBuffer=play;Doc.load(song);Object.assign(U.design,design);Object.assign(U.spl,saved);H.frames(1);}
+  };
   T['design: SPL effect instructions jump to saved and draft lines without applying'] = async () => {
     const start = V.clone(M.song);
     try {
