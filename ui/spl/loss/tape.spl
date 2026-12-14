@@ -1,9 +1,12 @@
 # @title Tape
 # @about Keep the same deck and oxide scars while the transport slips differently on each pass.
 let panel = [
+  {key: "playback", widget: "bar", label: "Playback", initial: 100, tip: "Change pitch and loop length together. 50% is an octave down, 200% an octave up.",
+   values: [25, 50, 75, 90, 95, 100, 105, 110, 125, 150, 200, 300, 400],
+   options: ["25%", "50%", "75%", "90%", "95%", "100%", "105%", "110%", "125%", "150%", "200%", "300%", "400%"]},
   {key: "stock", label: "Stock", initial: 0, tip: "Ferric, chrome or metal changes high frequency loss, hiss and headroom",
    values: [0, 1, 2], options: ["Ferric", "Chrome", "Metal"]},
-  {key: "speed", widget: "bar", label: "Speed", initial: 750, tip: "Tape speed in inches per second. Slower speeds soften the high end.",
+  {key: "speed", widget: "bar", label: "Copy ips", initial: 750, tip: "Tape speed in inches per second. Slower speeds soften the high end.",
    values: [188, 375, 750, 1500, 3000], options: ["1.88 ips", "3.75 ips", "7.5 ips", "15 ips", "30 ips"]},
   {key: "bias", widget: "bar", label: "Bias", initial: 0, tip: "Overbias dulls the top end. Either extreme adds compression.",
    values: [-100, -50, 0, 50, 100], options: ["-100", "-50", "Normal", "+50", "+100"]},

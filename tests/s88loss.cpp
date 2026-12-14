@@ -356,7 +356,41 @@ static void returnChecks() {
     std::puts("Loss return: DC decay, linked stereo overload, invalid input, dry mix and block invariance passed");
 }
 
+static void varispeed() {
+    constexpr int frames=256;
+    Looper lp;
+    std::vector<uint64_t> mem(Looper::bytes(frames)/8+1);
+    lp.setBuffers(0,mem.data(),frames);
+    int16_t dry[2*frames]={};
+    dry[0]=dry[128]=16384;
+    assert(lp.load(0,dry,frames,1,0,false,1));
+    Looper::Ctx c;
+    c.lossPass=c.playing=c.bus[0].active=true;
+    c.sps=frames; c.sr=48000;
+    auto& copy=c.bus[0].copy;
+    copy.mode=2; copy.medium=1;
+    const auto run=[&](int percent,int n) {
+        copy.tape.playback=percent;
+        float a[512]={},b[512]={};
+        float* outL[numLoops]={a}, *outR[numLoops]={b};
+        c.n=n;
+        lp.process(c,nullptr,nullptr,outL,outR);
+        c.p0+=n/c.sps;
+        return a[0];
+    };
+    const auto& l=lp.loop(0);
+    assert(run(50,128)>.49f && l.pos==.25f);
+    assert(run(200,96)>.49f && l.pos==0); // same head at the speed change
+    run(400,64);
+    assert(l.memory.generation==1);
+    run(25,512);
+    assert(l.memory.generation==2 && l.pos==.5f);
+    run(100,129);
+    assert(l.memory.generation==3 && std::equal(dry,dry+2*frames,l.buf));
+}
+
 int main() {
+    varispeed();
     surfaceChecks();
     returnChecks();
     const auto live=longRun(128), film=longRun(73);

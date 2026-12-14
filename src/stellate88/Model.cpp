@@ -1488,6 +1488,7 @@ Song songFromJson(const Json& j0) {
         r.room.damping = std::clamp(entry["damping"].integer(40), 0, 100);
         r.room.axis = std::clamp(entry["axis"].integer(0), 0, 3);
         r.tape.stock = std::clamp(entry["stock"].integer(0), 0, 2);
+        r.tape.playback = std::clamp(entry["playback"].integer(100), 25, 400);
         r.tape.speed = std::clamp(entry["speed"].integer(750), 188, 3000);
         r.tape.bias = std::clamp(entry["bias"].integer(0), -100, 100);
         r.tape.wear = std::clamp(entry["wear"].integer(15), 0, 100);

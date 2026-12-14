@@ -9,6 +9,7 @@ namespace s88 {
 struct TapeSettings {
     int stock = 0, speed = 750, bias = 0, wear = 15, drive = 25;
     int hiss = 10, wow = 10, flutter = 10, dropout = 0, seed = 88;
+    int playback = 100; // percent of the song clock, independent of copy quality
 };
 
 class TapeCopy {

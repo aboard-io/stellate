@@ -98,7 +98,9 @@ window.studioReady=(async()=>{
     }
   }
   function command(id,label,cmd,args={k},icon) {
-    return btn(id,label,()=>{M.start();C.exec(cmd,args);message='';changed=true;},null,busy||!C.can(cmd,args),
+    return btn(id,label,()=>{M.start();
+      if (cmd==='loop.stop' && M.song.loss?.[args.k]?.solo) C.exec('loss.listen',{k:args.k,key:'solo'});
+      C.exec(cmd,args);message='';changed=true;},null,busy||!C.can(cmd,args),
       {icon,tip:C.tipOf(cmd,args),font:'small'});
   }
   function header() {
@@ -148,7 +150,9 @@ window.studioReady=(async()=>{
     const input=blend?feeds.map(tr=>tr.name).join(' + '):'No tracks';
     const length=A.durationName(l.steps||r.length||16);
     const wave=original(k,l);
-    text(input+'  >  '+machine.title+'  /  '+length+(wave?.data?'  /  Original waveform':''),'g12');
+    const tape=r.medium===1;
+    const take=l.state==='PLAY'||l.state==='STOP';
+    text(input+'  >  '+machine.title+'  /  '+length+(tape?' at '+(r.playback??100)+'%':''),'g12');
     surface.lossMonitor(l,r,machine,k+1,length,tab==='motion',A.loopProgress(k),wave?.data);
     const cycle=A.playing() && A.loopCycle();
     if (cycle) surface.loopCount(cycle);
@@ -172,12 +176,28 @@ window.studioReady=(async()=>{
         l.state==='ARMED'?command('returnStop','Cancel','loop.stop',{k},'stop'):
         stopped?command('returnPlay','Play loop','loop.play',{k},'play'):command('returnStop','Stop loop','loop.stop',{k},'stop');
       row([transport,
-        btn('solo','Solo loop',()=>C.exec('loss.listen',{k,key:'solo'}),!!r.solo,!connected||!r.solo&&!l.frames&&!r.monitor,{icon:'mixSolo',help:'Hear only this loop'}),
+        btn('solo','Solo loop',()=>{
+          M.start();
+          if (!r.solo && r.monitor) C.exec('loss.listen',{k,key:'monitor'});
+          C.exec('loss.listen',{k,key:'solo'});
+        },!!r.solo,!connected||!r.solo&&(!take||!!wave?.quiet),{icon:'mixSolo',help:'Play this recording without the song'}),
         btn('clear','',async()=>{const i=k;if(await surface.ask('Erase loop '+(i+1)+' and its copies?','Erase')) {
           if (M.song.loss?.[i]?.solo) C.exec('loss.listen',{k:i,key:'solo'});
           changed=true;C.exec('loop.clear',{k:i});
         }},
           null,!C.can('loop.clear',{k}),{width:40,icon:'trash',tip:'Erase loop'})],32);
+      if (wave?.quiet) text('Silent take. Erase it, raise a send on a playing track and capture again.','amber');
+      else if (take) {
+        const aging=tape && r.copy===2 && !r.listen && r.solo && !r.monitor && !r.bypass && !stopped;
+        if ((tape || !r.medium) && (tab!=='machine' || !aging)) row([aging?
+          btn('freeze','Freeze pass',()=>C.exec('loss.set',{k,key:'copy',value:0})):
+          command('age','Age tape','loss.age',{k},'studioTape'),
+          ...(tab==='machine'?[]:[btn('compare',r.listen===1?'Hear latest':'Hear original',()=>C.exec('loss.set',{k,key:'listen',value:r.listen===1?0:1}),null,!!r.monitor||!l.generation)])]);
+        text(l.pend==='PLAY'?'Playback starts on the next grid line.':stopped?'Stopped. Solo loop plays this take alone.':
+          r.bypass?'Loop muted':r.monitor?'Hearing the live input':
+          (r.solo?'Solo':'Song + loop')+' / '+(r.listen===1||!l.generation?'Original':r.listen===2||r.listen===3?'First copy':'Latest copy')+
+          (r.copy===2?' / Recopying':''),'g12');
+      }
       if (group && (group.mask & (1<<k))) row([btn('captureGroup','Capture '+group.names+' on '+group.grid,
         ()=>capture(true),null,false,{icon:'rec',tip:group.tip,help:group.tip})],32);
     }
@@ -185,7 +205,7 @@ window.studioReady=(async()=>{
       const written=feeds.some(tr=>tr.patterns.some(p=>p.notes.length));
       text(l.state==='ARMED'?'Waiting for the next '+(!l.armBar && r.grid===4?'beat.':'bar.'):
         l.state==='REC'?'Recording '+length+'. Playback starts at the end of the red bar.':
-        wave?.quiet?'No signal visible. Check the track and its send, then erase and capture again.':
+        wave?.quiet?'Watch the Input meter before recording.':
         l.frames?'Open Machine to change the sound of each pass.':
         !blend?hints.sends:!written?'These tracks are empty. Choose a draft with notes in Files.':
         !A.playing()?'Tap Capture to start the song and record '+length+'.':
@@ -208,6 +228,7 @@ window.studioReady=(async()=>{
         ()=>C.exec('loss.listen',{k,key}),!!r[key],false,{help:C.tipOf('loss.listen',{k,key})})));
     } else if (tab==='machine') {
       controls(A.lossPanels.machines);
+      if (tape) controls(A.lossControls(k).filter(o=>o.key==='playback'||o.key==='speed'));
       text(l.state==='ARMED'?'Waiting for the next '+(!l.armBar && r.grid===4?'beat.':'bar.'):
         l.state==='REC'?'Recording '+length+'. Playback follows automatically.':
         !l.frames?(!blend?'Raise a send in Tracks to choose what to record.':'Tap Capture to record '+length+'.'):
@@ -223,7 +244,7 @@ window.studioReady=(async()=>{
         !r.medium&&!r.hz&&(r.bits??16)===16&&!r.target?'Native at 16 bits makes an exact copy. Try Rate at 12 kHz.':
         r.copy===1?'Once makes a single copy. Recopy feeds each pass back in.':
         machine.listenFor);
-      controls(A.lossControls(k));
+      controls(A.lossControls(k).filter(o=>!tape || (o.key!=='playback' && o.key!=='speed')));
       if (l.generation) row([btn('reset','Discard copies',async()=>{
         const i=k;
         if (await surface.ask('Keep only the original recording on loop '+(i+1)+'?','Discard')) {

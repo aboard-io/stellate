@@ -88,12 +88,20 @@ try {
     S88.audioPeaks=(...args)=>{window.peakReads.push(args);return peaks(...args);};
   });
   assert.equal(await p.evaluate(()=>S88App.playing()),false);
+  await p.evaluate(()=>S88C.exec('loss.send',{k:0,t:1,value:100}));
   await tap('capture');
   await wait(()=>S88App.playing() && S88App.loopOf(0).state==='REC' && S88App.loopProgress(0)>.1);
   assert.equal(await p.evaluate(()=>S88.transport.mode),'SONG');
+  assert(await p.locator('#solo').isDisabled());
+  // Single test pulse, with no notes in the song to mask a silent return.
+  await p.evaluate(()=>S88.liveNoteOn(1,60,104));
+  await p.waitForTimeout(65);
+  await p.evaluate(()=>S88.liveNoteOff(1,60));
   await shot('recording');
   await wait(()=>S88App.loopOf(0).generation>=2);
-  await tap('machine');await tap('solo');
+  await tap('machine');await tap('age');
+  await wait(()=>S88App.loopOf(0).peak>.001);
+  assert.equal(await p.locator('#set-playback').getAttribute('aria-valuetext'),'100%');
   assert.equal(await p.evaluate(()=>S88.song.loss[0].solo),1);
   await shot('running');
   assert.deepEqual(await p.evaluate(()=>window.peakReads.map(a=>[a[0]===S88App.loopOf(0).media,a[3]])),[[true,300]]);
@@ -107,6 +115,7 @@ try {
   await tap('deck1');await tap('capture');
   await wait(()=>S88App.loopOf(1).state==='PLAY');
   assert.equal(await p.evaluate(()=>S88App.loopOf(1).steps),5);
+  await wait(()=>document.querySelector('#solo').disabled);
   await wait(()=>S88App.loopCycle()?.left===0);
   assert.equal(await p.evaluate(()=>S88App.loopCycle().period),20);
   await shot('meeting');
@@ -114,6 +123,16 @@ try {
   await tap('deck0');
   await tap('play');
   await wait(()=>!S88App.playing() && S88App.loopOf(0).state==='STOP');
+  await tap('bypass');
+  await p.evaluate(()=>S88C.exec('loop.level',{k:0,value:0}));
+  await tap('solo');
+  await wait(()=>S88App.playing() && S88App.loopOf(0).state==='PLAY' && S88App.loopOf(0).peak>.001);
+  assert.equal(await p.evaluate(()=>S88.song.loss[0].bypass),0);
+  await tap('machine');
+  await p.locator('#set-playback').press('ArrowRight');
+  await wait(()=>S88.song.loss[0].playback===105);
+  await tap('play');
+  await wait(()=>!S88App.playing());
   const generation=await p.evaluate(()=>S88App.loopOf(0).generation);
   await tap('save');
   await wait(()=>document.querySelector('#loss').getAttribute('aria-description').includes('saved in Files'));
@@ -134,6 +153,7 @@ try {
     return [medium,stock,target,length,l.steps,l.generation,l.state];
   }),[1,2,1,4,4,generation,'STOP']);
   assert.equal(await q.evaluate(()=>S88.song.loss[0].speed),1500);
+  assert.equal(await q.evaluate(()=>S88.song.loss[0].playback),105);
   await q.locator('#clear').tap();await q.locator('#confirm').tap();
   await q.waitForFunction(()=>!S88.song.loss[0].solo&&!S88App.loopOf(0).frames,null,{timeout:3000});
   await q.locator('#deck2').tap();

@@ -1074,7 +1074,9 @@ loss.set k=0 key="copy" value=2
 
 Set `copy` to zero to freeze. Use `loss.reset k=0` to go back to the original. The recording stays intact.
 
-To change the next pass to tape, select the medium before setting the deck controls. Speed uses hundredths of an inch per second. A value of 375 means 3.75 ips. The seed identifies the deck and the placement of damaged spots. Every pass draws a fresh sequence of hiss from that seed.
+After capture, run `loss.age k=0` to solo the latest copy and keep copying it through tape. The deck starts at 3.75 ips and 60% head wear unless you already chose those settings. Try `loss.set k=0 key="playback" value=50` to drop the loop an octave and double its duration. At 200 the loop runs twice as fast and makes two copies in the same time. Return to 100 for normal speed. Playback follows the current head position, so changing speed can shift the loop against the beat.
+
+To change the next pass to tape manually, select the medium before setting the deck controls. Copy ips (`speed`) uses hundredths of an inch per second. A value of 375 means 3.75 ips. The seed identifies the deck and the placement of damaged spots. Every pass draws a fresh sequence of hiss from that seed.
 
 ```spl
 loss.set k=0 key="medium" value=1

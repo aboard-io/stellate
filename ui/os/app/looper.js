@@ -102,7 +102,8 @@ A.loopCycle=(loops=M.looper.loops)=>{
   if (active.length<2) return null;
   let period=1, next=0, offset=false;
   for (const [i,l] of active.entries()) {
-    const n=l.steps;
+    const route=M.song.loss?.[M.looper.loops.indexOf(l)];
+    const n=route?.on && route.medium===1 ? l.steps*100/(route.playback??100) : l.steps;
     if (!Number.isInteger(n) || n<1 || n>1024 || !Number.isFinite(l.pos)) return null;
     const wait=(l.rev?l.pos:1-l.pos)*n;
     if (!i) { period=n; next=wait%n; continue; }
@@ -161,7 +162,25 @@ A.lossTiming=k=>{
   const seconds=A.loopOf(k).frames/(M.sampleRate()||48000);
   return {turn,seconds,fps,frames:Math.max(1,Math.round(seconds*fps))};
 };
+// A soloed return needs a running transport and a nonzero return level.
+function playReturn(/** @type {number} */ k) {
+  const l=A.loopOf(k);
+  if (!l.level) { l.level=100; M.loopSet(k,'level',100); }
+  if (l.state==='STOP' || l.pend==='STOP') act(k,'PLAY');
+}
 C.defs('looper', [
+  {id:'loss.age',args:{k:'int'},writes:['loss'],label:'AGE TAPE',icon:'studioTape',
+    tip:'Solo this loop and copy each pass through tape. Listen to the latest copy.',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on && has(a) && ready(a.k) && !L(a).passFull,
+    whyNot:'Finish a recording with space for copies first',gen:gk,
+    run:(c,a)=>{
+      const routes=c.s.loss;
+      if (!routes) return null;
+      playReturn(a.k);
+      return [O.set(['loss'],routes.map((r,i)=>i===a.k?
+        {...r,medium:1,copy:2,listen:0,solo:1,monitor:0,bypass:0,speed:r.speed??375,wear:r.wear??60}:
+        r.solo?{...r,solo:0}:r))];
+    }},
   {id:'loss.set',args:{k:'int',key:'str',value:'int'},writes:['loss'],noIcon:'a menu',
     label:(c,a)=>control(a)?.label||'DIGITAL',tip:(c,a)=>control(a)?.tip||'Choose a machine control',
     opts:(c,a)=>{const o=control(a);return o?o.values.map((value,i)=>({value,label:o.options[i]})):[];},
@@ -244,10 +263,20 @@ C.defs('looper', [
     run:(c,a)=>[route(c.s,a.k,{on:1,length:a.value})]},
   {id:'loss.listen',args:{k:'int',key:'str'},label:(c,a)=>a.key.toUpperCase(),noIcon:'a switch',writes:['loss'],
     tip:(c,a)=>a.key==='monitor'?'Hear the incoming blend in place of the loop':a.key==='solo'?'Listen to just the soloed returns':'Mute this return and keep its clock running',
-    when:(c,a)=>!!c.s.loss?.[a.k]?.on && ['monitor','solo','bypass'].includes(a.key),
+    when:(c,a)=>{
+      const r=c.s.loss?.[a.k];
+      return !!r?.on && (a.key==='solo'?!!r.solo || !!r.monitor || (has(a)&&ready(a.k)):['monitor','bypass'].includes(a.key));
+    },
     on:(c,a)=>!!c.s.loss?.[a.k]?.[/** @type {keyof LossRoute} */(a.key)],
     gen:(c,r)=>({...gk(c,r),key:'solo'}),
-    run:(c,a)=>[route(c.s,a.k,{[a.key]:c.s.loss?.[a.k]?.[/** @type {keyof LossRoute} */(a.key)]?0:1})]},
+    run:(c,a)=>{
+      const r=c.s.loss?.[a.k];
+      if (a.key==='solo' && !r?.solo && !r?.monitor) {
+        playReturn(a.k);
+        return [route(c.s,a.k,{solo:1,bypass:0})];
+      }
+      return [route(c.s,a.k,{[a.key]:r?.[/** @type {keyof LossRoute} */(a.key)]?0:1})];
+    }},
 
   { id: 'loop.pick', args: { k: 'int' }, label: (c, a) => 'LOOP ' + ((a.k | 0) + 1), short: (c, a) => String((a.k | 0) + 1), noIcon: 'a number on it', on: (c, a) => (M.looper.sel | 0) === (a.k | 0),
     when: (c, a) => a.k >= 0 && a.k < N, tip: 'The loop the footswitch works', gen: gk, run: (c, a) => { M.looper.sel = a.k | 0; M.loopSelect(a.k | 0); } },

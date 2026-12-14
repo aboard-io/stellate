@@ -230,7 +230,7 @@ for (const path of programs) {
         motion:{target:[0,5,0],amount:[0,100,40],period:[-800,64,4],shape:[0,3,0],offset:[0,360,0]},
         room:{depth:[100,3000,600],width:[100,3000,400],height:[100,3000,300],
           axis:[0,3,0],reflections:[0,100,40],damping:[0,100,40]},
-        tape:{stock:[0,2,0],speed:[188,3000,750],bias:[-100,100,0],wear:[0,100,15],drive:[0,100,25],
+        tape:{playback:[25,400,100],stock:[0,2,0],speed:[188,3000,750],bias:[-100,100,0],wear:[0,100,15],drive:[0,100,25],
           hiss:[0,100,10],wow:[0,100,10],flutter:[0,100,10],dropout:[0,100,0],seed:[0,65535,88]}
       };
       if (!Object.hasOwn(specs,name) || parsed.prog.length!==1 || stmt?.k!=='let' || stmt.n!=='panel' || parsed.uses.length || Object.keys(parsed.defs).length)

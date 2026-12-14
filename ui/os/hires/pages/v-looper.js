@@ -154,7 +154,9 @@ function studio(b) {
   const focus=M.song.loss?.[M.looper.sel]?.on ? M.looper.sel : M.song.loss?.findIndex(r=>r.on)??-1;
   const help=lfo!=null?'Choose a target and Recopy. Try a three-beat cycle on a four-beat loop. Freeze holds the last copy.':
     machine?.detail || (focus>=0?A.lossMachine(focus).hint:'Raise a send to connect a track. Choose Input and Solo to hear the blend. Turn Input off to hear the loop.');
-  K.elide('loss.help',x,foot+241,w,help,'ink','ui');
+  const age=deck!=null && C.can('loss.age',{k:deck});
+  if (age) K.button('loss.age',x+w-108,foot+231,108,20,{cmd:'loss.age',args:{k:deck},font:'small'});
+  K.elide('loss.help',x,foot+241,w-(age?112:0),help,'ink','ui');
 }
 
 /** @param {number} x @param {number} y @param {number} display @param {number} h @param {number} k */

@@ -64,6 +64,7 @@ public:
         int nSlots = 1, lay0 = 0, nApplied = 0, nRedo = 0, dubSlot = 0, jobSlot = 0;
         bool baseOn = false, baseUndone = false;
         unsigned ver = 0;
+        double headRate = 1, headOffset = 0;
         bool waitStart = false;  // free, done: its place is the transport's when it starts
         long job = -1;           // UNDO or REDO swapping the layer back, from this frame on (a few blocks)
         float inputPeak = 0;

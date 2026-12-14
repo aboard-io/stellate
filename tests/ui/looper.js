@@ -238,6 +238,8 @@ module.exports = (H, assert) => {
         assert(H.hit('deck.'+o.key),o.key);
         await run('loss.set',{k:0,key:o.key,value:o.values[1]});
       }
+      assert.strictEqual(M.song.loss[0].playback,50);
+      await run('loss.set',{k:0,key:'playback',value:100});
       lints('tape deck');
       await run('loss.set',{k:0,key:'copy',value:2});
       H.engAudio(1.9,0);

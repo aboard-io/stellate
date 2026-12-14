@@ -270,6 +270,7 @@ bool Looper::load(int k, const int16_t* pcm, long frames, double steps, double a
     if (l.buf == nullptr || pcm == nullptr || frames <= 0 || frames > l.cap || steps < 1) return false;
     std::memcpy(l.buf, pcm, size_t(frames) * 2 * sizeof(int16_t));
     l.len = frames; l.steps = steps;
+    l.headRate = 1; l.headOffset = 0;
     l.start16 = std::isfinite(at) ? at : 0;
     l.state = stopped ? LP_STOP : LP_PLAY; l.pend = -1; l.job = -1; l.pos = 0; l.peak = 0;
     l.rev = l.free = l.oneBar = l.waitStart = false;
@@ -303,6 +304,17 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
         const float* left = bus.active ? bus.left : inL;
         const float* right = bus.active ? bus.right : inR;
         const double late = bus.active ? 0 : c.late16;
+        // Pivot the new slope at the current read head. Changing speed
+        // mid-turn must not seek or invalidate the pass under construction.
+        const double speed = bus.active && bus.copy.medium == 1 ? bus.copy.tape.playback * .01 : 1.;
+        if (!c.playing || (l.state != LP_PLAY && l.state != LP_DUB) || l.steps <= 0 || !bus.active)
+            l.headOffset = 0;
+        else if (speed != l.headRate)
+            l.headOffset = std::fmod(l.headOffset + (l.headRate-speed)*(c.p0-l.start16), l.steps);
+        l.headRate = speed;
+        const auto position = [&](double p) {
+            return std::fmod((p-l.start16)*speed + l.headOffset, l.steps);
+        };
         const double grid = bus.active && !(l.state == LP_ARMED && l.armBar) ? bus.grid : 16;
         const double edgeAt = std::ceil(c.p0 / grid - 1e-9) * grid;
         // First frame on or past the line. The punch-out may be in this same block.
@@ -362,14 +374,14 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
             if ((l.state != LP_PLAY && l.state != LP_DUB) || !c.playing || l.len <= 0 || l.steps <= 0 || l.waitStart) continue;
             // ---- its place: the song's, from its first bar, round its length (a tempo change is a change of speed)
             const double p = c.p0 + double(i) / c.sps;
-            double q = std::fmod(p - l.start16, l.steps);
+            double q = position(p);
             if (q < 0) q += l.steps;
             // Accumulated block increments can put an exact splice a tiny
             // fraction of a sample before zero. Wrap before advancing either head.
             if (std::min(q, l.steps - q) * c.sps < 1e-4) q = 0;
             if (bus.active && l.state == LP_PLAY && l.job < 0) {
                 l.memory.motion.advance(bus.copy.motion, 1 / c.sps, c.sr);
-                l.memory.tick(bus.copy, l.buf, l.len, q / l.steps, 1 / (c.sps * l.steps), c.sr);
+                l.memory.tick(bus.copy, l.buf, l.len, q / l.steps, speed / (c.sps * l.steps), c.sr);
             }
             double f = q / l.steps * double(l.len);
             if (std::fabs(f - std::round(f)) < 1e-4) f = std::round(f);
@@ -411,7 +423,7 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
         if (bus.active) l.inputPeak = std::max(input, l.inputPeak * 0.9f);
         l.peak = std::max(pk, l.peak * 0.9f);
         if ((l.state == LP_PLAY || l.state == LP_DUB) && c.playing && l.steps > 0 && !l.waitStart) {
-            double q = std::fmod(c.p0 + double(c.n) / c.sps - l.start16, l.steps);
+            double q = position(c.p0 + double(c.n) / c.sps);
             if (q < 0) q += l.steps;
             l.pos = float(q / l.steps);
             if (l.rev) l.pos = 1 - l.pos;
