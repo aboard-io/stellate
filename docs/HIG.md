@@ -200,13 +200,16 @@ played (hold and move: the gesture is recorded and loops) or made (WANDER, a rec
 **Sizes.** Under 40 px a glyph. To 110 px SLICES. Above, WIRE. Given the page, four views at once. One view
 strip and one set of path tools a page, not one a cube (`K.cubeBar`): it speaks for the cube under the pointer, says
 each axis in the field's own units (BPM, metres, 0 to 15), never cut short (what fits least is dropped), names the
-path being edited, and holds WANDER, RETRACE, REC, KEEP and the view. NEW, a path's name and clock, MAKE, DUP and DEL
+path being edited, and holds WANDER, RETRACE, REC, KEEP and the view (REC on a cube with no point is the page's take:
+PERFORM's map). NEW, a path's name and clock, MAKE, DUP and DEL
 are the PATHS panel's (`K.paths`) and nowhere else.
 
 **Hands.** A drag on the point moves it (one undo a drag); with several points each has its handle, a press
 chooses it. A path's places drag by theirs, beside the point. A drag on empty space turns a WIRE cube and edits
 nothing; a double-click squares it on. A click on empty space with a path selected adds a place (on fixed places,
-a click on a mark). Hover shows what is there; hold plays it. Arrow keys move the chosen point.
+a click on a mark adds it after the selected place). A path whose places are fixed in number (an envelope's stages)
+adds and takes off none: its places drag, and empty space stays the point's. A modulator dropped on empty space moves
+the cube's first axis, a path edited or not. Hover shows what is there; hold plays it. Arrow keys move the chosen point.
 
 **Colour.** A cube takes its owner's colour (rule 4): an operator's, the track's (PLACE, the filter, the chip, the
 rhythm, the singer), none on a page about the song (grey). Its paths are that colour lighter, the selected path full.

@@ -94,6 +94,7 @@ function bar(id, x, y, w, o) {
   if (o.record) { const tr = st ? st.trail : [];
     put('retrace', 'RETRACE', { cmd: o.record.cmd, args: Object.assign({}, o.record.args || {}, { places: retrace(tr) }), tip: 'Make a path of where the point has been, to walk it again' });
     if (pb) put('rec', 'REC', { cmd: 'cube.rec', args: { id: key }, on: !!U().cubeRec[key], onCol: 'rec' }); }
+  if (o.take && !pb) put('rec', 'REC', { cmd: o.take.cmd, args: o.take.args || {}, on: !!o.take.on, onCol: 'rec', tip: o.take.tip });
   // the path being edited, by its name, in its colour (its tools are the PATHS panel's)
   const ep = o.edit != null && o.paths ? o.paths[o.edit] : null;
   if (ep && ep.name) { const pw = Math.ceil(G.tw(ep.name, 'small')) + 6; if (bx - x - pw >= 64) { bx -= pw; G.fill(bx, y + 2, 2, 10, ep.col || light(o.col || 'g9')); K.label(id + '.path', bx + 4, y + 7, pw - 4, ep.name, 'white', 'small'); bx -= 4; } }
@@ -169,7 +170,9 @@ K.paths = (id, x, y, w, h, o = {}) => {
   const sps = /** @type {SoundPath[]} */ ((pt && /** @type {any} */ (pt).paths) || []), own = o.sound ? sps.map((p, n) => ({ p, n })).filter(q => q.p && !q.p.lib) : [];
   const r = K.panel(x, y, w, h, 'PATHS' + (lib.length ? ' · ' + lib.length : ''), { icon: 'cube16', own: o.col || 'select', right: 44 });
   K.button(id + '.new', x + w - 42, y + 2, 40, 14, { cmd: 'paths.new', label: 'NEW', icon: null, font: 'small', flat: true, face: 'faceLo', inkOff: 'white' });
-  if (!lib.length && !own.length) { K.elide(id + '.none', r.x + 4, r.y + 9, r.w - 8, 'No paths yet: NEW, or on a cube WANDER, RETRACE or REC', 'g4', 'small'); return; }
+  if (!lib.length && !own.length) { // (said whole, on as many lines as it takes; too narrow for that, the shortest)
+    const ls = G.wrap('No paths yet: NEW, or on a cube WANDER, RETRACE or REC', r.w - 8, 'small'), fits = ls.length * 10 <= r.h - 4;
+    (fits ? ls : ['No paths yet']).forEach((l, i) => K.label(id + '.none' + (i || ''), r.x + 4, r.y + 9 + i * 10, r.w - 8, l, 'g4', 'small')); return; }
   const laidOn = (/** @type {string} */ name) => pt ? (pt.ops || []).map((op, k) => { const d = op.drive | 0; return d > 0 && (sps[d - 1] || /** @type {any} */ ({})).lib === name ? 'ABCD'[k] : ''; }).join('') : '';
   const ch = 20, gap = 4, tools = sel >= 0 && r.h >= ch + gap + K.H && o.tools !== false, area = tools ? r.h - K.H - gap : r.h;
   const cols = Math.max(1, Math.floor((r.w + gap) / 132)), cw = Math.floor((r.w - gap * (cols - 1)) / cols), rows = Math.max(1, Math.floor((area + gap) / (ch + gap)));
@@ -211,6 +214,9 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   const col = o.col || (K.own && K.own !== 'select' ? K.own : 'g9'), pcol = light(col), still = K.still, now = K.now(), t = still || o.still ? 0 : now / 1000; // (o.still: what is read stands; the cube still turns, coasts and eases)
   const view = viewOf(id, o, w, h), paths = o.paths || [], pe = o.pathEdit || null;
   const ed = o.edit != null && paths[o.edit] && pe ? paths[o.edit] : null, places = ed ? ed.places : [];
+  // a path of as many places as it has (pathEdit.fixed: an envelope's stages): none added, none taken off, and empty
+  // space still the point's, as with no path edited
+  const fixed = !!(ed && pe && pe.fixed), canAdd = !!(ed && pe && pe.add && !fixed), canDel = !!(ed && pe && pe.del && !fixed), own = !!ed && !fixed;
   const st = ST[id] = ST[id] || { at: [0, 0, 0], trail: [], key: '', view, phase: 0, sel: -1, hover: null };
   st.view = view; st.phase = t; st.seen = st.hover; st.hover = null; st.drawn = null;
   const sel = ed ? clamp(U().cubeSel[id] == null ? places.length - 1 : U().cubeSel[id], -1, places.length - 1) : -1; st.sel = sel;
@@ -227,7 +233,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   const flatSet = dims[2] <= 1 && o.flat !== false, SQ = flatSet ? SQUARE_FLAT : SQUARE; st.flat = flatSet && view === 'wire'; st.ridges = 0;
   // a click with a path edited (WIRE's empty space; a mark): its place is added once no second click came (a double-click squares on, or takes a place off)
   if (st.pend && (!ed || !pe || st.pend.view !== view)) st.pend = null;
-  else if (st.pend && pe && K.now() - st.pend.t >= DBL) { const q = st.pend; st.pend = null; pe.add(q.at, q.p, q.mg); select(q.at); }
+  else if (st.pend && pe && K.now() - st.pend.t >= DBL) { const q = st.pend; st.pend = null; if (canAdd && pe.add) { pe.add(q.at, q.p, q.mg); select(q.at); } }
   const pointNow = PB ? PB.map((b, a) => b ? norm(b) : st.at[a]) : null;
   // a path along one axis (an envelope): its places are values on that axis, the other two where the point is
   /** @param {CubePath | null | undefined} pa @returns {number} */
@@ -340,7 +346,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     const o0 = sp.proj(pointNow || at), e = (pointNow || at).slice(); e[a] = clamp(e[a] + 16, 0, 127); if (e[a] === (pointNow || at)[a]) e[a] -= 16;
     const o1 = sp.proj(e), dx = o1[0] - o0[0], dy = o1[1] - o0[1], L = Math.hypot(dx, dy); if (L < 0.5) return pts; // (the axis seen end on: the places one on another)
     const nx = -dy / L, ny = dx / L, cum = [0]; for (let i = 1; i < pl.length; ++i) cum.push(cum[i - 1] + Math.max(0, msOf(pl[i])));
-    const tot = cum[cum.length - 1], span = Math.min(40, Math.max(sp.r.w, sp.r.h) * 0.22);
+    const tot = cum[cum.length - 1], span = Math.min(120, Math.max(sp.r.w, sp.r.h) * 0.25); // (wider as the space is: its places clear of the point)
     return pts.map((q, i) => { const f = (tot > 0 ? cum[i] / tot : i / (pl.length - 1)) - 0.5; return [q[0] + nx * f * span, q[1] + ny * f * span]; });
   }
   /** a name written beside a place on a space, where it covers no handle, leg, name or the point: under it, over it, then
@@ -358,12 +364,12 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   /** what a space shows: the marks, the paths, the trail, the points; then its handles @param {Space} sp @param {{ drop?: boolean }} [so] */
   function scene(sp, so = {}) {
     const handles = ed ? screenOf(sp, ed) : []; // (a name is not written under a place's handle, nor a leg's)
-    const legs = handles.slice(1).map((q, i) => [(handles[i][0] + q[0]) / 2, (handles[i][1] + q[1]) / 2, Math.hypot(q[0] - handles[i][0], q[1] - handles[i][1])]).filter(q => q[2] >= 16);
+    const legs = canAdd && !lat ? handles.slice(1).map((q, i) => [(handles[i][0] + q[0]) / 2, (handles[i][1] + q[1]) / 2, Math.hypot(q[0] - handles[i][0], q[1] - handles[i][1])]).filter(q => q[2] >= 16) : [];
     const busy = handles.concat(legs);
     { const s = sp.proj(at); taken.push([Math.round(s[0]) - 7, Math.round(s[1]) - 7, 15, 15]); } // (nor over the point, drawn after)
     if (pts) pts.forEach((_, j) => { if (j === psel) return; const s = sp.proj(ptAt(j)); taken.push([Math.round(s[0]) - 5, Math.round(s[1]) - 5, 11, 11]); });
     (o.marks || []).forEach((m, n) => { const s = sp.proj(m.at);
-      if (lat) { G.fill(Math.round(s[0]) - 3, Math.round(s[1]) - 3, 7, 7, 'black'); G.frame(Math.round(s[0]) - 3, Math.round(s[1]) - 3, 7, 7, 'wellText'); } // (a place a path stands on: a stone)
+      if (lat) { G.fill(Math.round(s[0]) - 3, Math.round(s[1]) - 3, 7, 7, 'black'); G.frame(Math.round(s[0]) - 3, Math.round(s[1]) - 3, 7, 7, 'wellText'); taken.push([Math.round(s[0]) - 3, Math.round(s[1]) - 3, 7, 7]); } // (a place a path stands on: a stone, no axis's name over it)
       else G.fill(Math.round(s[0]) - 1, Math.round(s[1]) - 1, 3, 3, 'wellText');
       if (m.name && sp.r.w >= 150 && sp.main) nameBeside(sp, id + '.' + sp.key + '.m' + m.name, m.name, s, 'wellDim', busy); });
     paths.forEach((pa, n) => drawPath(sp, pa, n === o.edit && !!ed));
@@ -396,7 +402,8 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     const every = mine ? 1 : Math.ceil(pl.length / 16); // (a path only shown, of many places (a step each): a mark at most every sixteenth of it)
     pts2.forEach(([px, py], i) => { if (i % every) return; G.fill(Math.round(px) - 3, Math.round(py) - 3, 7, 7, 'black'); G.fill(Math.round(px) - 2, Math.round(py) - 2, 5, 5, mine && i === sel ? 'amber' : i === 0 ? 'white' : c); });
     // a path along one axis: each place's time beside it (when the space is the main one and big enough to read)
-    if (mine && axOf(pa) >= 0 && sp.main && sp.r.w >= 150) pts2.forEach((q, i) => { if (!i) return; const ms = Math.round(msOf(pl[i])); nameBeside(sp, id + '.' + sp.key + '.tm' + i, ms >= 1000 ? (ms / 1000).toFixed(1) + ' S' : ms + ' MS', q, 'wellDim', pts2); });
+    const legs = canAdd && !lat ? pts2.slice(1).map((q, i) => [(pts2[i][0] + q[0]) / 2, (pts2[i][1] + q[1]) / 2, Math.hypot(q[0] - pts2[i][0], q[1] - pts2[i][1])]).filter(q => q[2] >= 16) : [];
+    if (mine && axOf(pa) >= 0 && sp.main && sp.r.w >= 150) pts2.forEach((q, i) => { if (!i) return; const ms = Math.round(msOf(pl[i])); nameBeside(sp, id + '.' + sp.key + '.tm' + i, ms >= 1000 ? (ms / 1000).toFixed(1) + ' S' : ms + ' MS', q, 'wellDim', pts2.concat(legs)); });
     G.alpha(1);
     // where it is now: its own moving point, in its colour (every path through the cube, not only the one walked)
     const lv = pa.live || (pa.song ? songAt(id + ':' + paths.indexOf(pa), pa) : null);
@@ -408,17 +415,17 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     const bid = id + '.' + sp.key, r = sp.r, pairNow = () => K.mouse.shift && sp.alt ? sp.alt : sp.pair;
     const hv = K.isHover(bid) && !K.drag, selAt = () => ed && sel >= 0 ? P3(ed, places[sel]) : at;
     if (hv) { const p = snap(sp, sp.solve(K.mouse.x, K.mouse.y, selAt(), pairNow()), pairNow()); st.hover = p; preview(sp, p); }
-    const b0 = PB && PB[sp.pair[0]], adds = !!ed && !lat; // (a click on empty space adds a place: not where the places are fixed)
+    const b0 = PB && PB[sp.pair[0]], adds = canAdd && !lat; // (a click on empty space adds a place: not where the places are fixed, nor their number)
     if (!ed && !PB && !so.turn && !pts) { K.region(r.x, r.y, r.w, r.h, { id: bid, lay: o.lay, tip: sp.pair.map(a => axes[a]).join(' across, ') + ' up' }); return; } // (nothing here moves by hand: a picture)
-    K.region(r.x, r.y, r.w, r.h, { id: bid, focus: id, lay: o.lay, cursor: so.turn ? 'rotate' : adds ? 'cross' : ed ? 'arrow' : armed() ? 'pencil' : 'hand', kind: ed ? undefined : 'slider',
-      cmds: ed ? [pe ? pe.cmds[0] : 'path.addPlace'].concat(so.turn ? ['cube.view'] : []) : (PB || []).filter(Boolean).map(b => b.cmd).concat(so.turn ? ['cube.view'] : []).slice(0, 4),
-      cmd: ed || !b0 ? undefined : b0.cmd, args: ed || !b0 ? undefined : b0.args, dest: ed || !b0 ? null : b0.dest, // (WIRE too: a modulator dropped anywhere on the cube moves its first axis, docs/HIG.md 10)
-      tip: (so.turn ? 'Drag to turn the cube, double-click to square it on' + (adds ? '. Click to add a place' : '') : adds ? 'Click to add a place after the selected one' : lat ? 'Click a place to add it to the path' : 'Drag the point: ' + sp.pair.map(a => axes[a]).join(' across, ') + ' up') + (so.turn || ed ? '' : '. Arrow keys move it'),
-      down: (mx, my, e) => { if (e && e.button === 2) return; st.coast = null; if (!ed && !so.turn && PB) { pressPoint(e); setPoint(snap(sp, sp.solve(mx, my, at, sp.pair), sp.pair), merge()); } },
+    K.region(r.x, r.y, r.w, r.h, { id: bid, focus: id, lay: o.lay, cursor: so.turn ? 'rotate' : adds ? 'cross' : own ? 'arrow' : armed() ? 'pencil' : 'hand', kind: own ? undefined : 'slider',
+      cmds: own ? [pe ? pe.cmds[0] : 'path.addPlace'].concat(so.turn ? ['cube.view'] : []) : (PB || []).filter(Boolean).map(b => b.cmd).concat(so.turn ? ['cube.view'] : []).slice(0, 4),
+      cmd: own || !b0 ? undefined : b0.cmd, args: own || !b0 ? undefined : b0.args, dest: b0 ? b0.dest : null, // (WIRE too, and a path edited: a modulator dropped anywhere on the cube moves its first axis, docs/HIG.md 10)
+      tip: (so.turn ? 'Drag to turn the cube, double-click to square it on' + (adds ? '. Click to add a place' : '') : adds ? 'Click to add a place after the selected one' : lat ? 'Click a place to add it to the path' : 'Drag the point: ' + sp.pair.map(a => axes[a]).join(' across, ') + ' up') + (so.turn || own ? '' : '. Arrow keys move it'),
+      down: (mx, my, e) => { if (e && e.button === 2) return; st.coast = null; if (!own && !so.turn && PB) { pressPoint(e); setPoint(snap(sp, sp.solve(mx, my, at, sp.pair), sp.pair), merge()); } },
       move: (mx, my, dx, dy) => { const d = K.drag; if (!d || !d.moved) return;
         if (so.turn) { turn(dx * TURN, dy * TURN); st.spin = { v: [dx * TURN, dy * TURN], t: K.now() }; return; }
-        if (!ed && PB) setPoint(snap(sp, sp.solve(mx, my, at, sp.pair), sp.pair), merge()); },
-      up: (mx, my, d) => { if (d && !so.turn && !ed) letGo('cube:' + id + ':' + d.t0);
+        if (!own && PB) setPoint(snap(sp, sp.solve(mx, my, at, sp.pair), sp.pair), merge()); },
+      up: (mx, my, d) => { if (d && !so.turn && !own) letGo('cube:' + id + ':' + d.t0);
         if (d && d.moved && so.turn && st.spin && !still && K.now() - st.spin.t < 120) { const v = st.spin.v, m = Math.hypot(v[0], v[1]), k = m > COAST_MAX ? COAST_MAX / m : 1; st.coast = { v: [v[0] * k, v[1] * k], t: K.now(), t0: K.now(), done: 0 }; } // (let go while turning: it coasts a little, gently)
         if (!d || d.moved || (d.h && d.h.id !== bid)) return; const mg = 'cube:' + id + ':' + d.t0, pr = pairNow();
         if (!adds) return; // (no path chosen, or its places fixed: a click on empty space edits nothing; the point has its own handle)
@@ -427,11 +434,15 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
         else { if (pe) pe.add(sel + 1, p, mg); select(sel + 1); } },
       dbl: so.turn ? () => { st.coast = null; st.pend = null; C().exec('cube.view', { id, yaw: SQ[0], pitch: SQ[1] }); } : undefined, // (WIRE: square on again, editing nothing)
       wheel: dd => wheelThird(sp, dd) });
-    // (the point first, then the places over it: a place on the point is the place's to drag)
-    if (PB && pointNow && (so.turn || ed)) pointHand(sp, pairNow);
-    if (pts) pointsHands(sp, pairNow);
+    // (the marks first, the point over them (a genre under the point is the point's), then the places over it: a place
+    // on the point is the place's to drag)
     if (lat && ed && pe) marksHands(sp);
+    // (a path along one axis in a small space: its places stand close round the point, so the point is on top of them)
+    const ptTop = axOf(ed) >= 0 && Math.min(sp.r.w, sp.r.h) < 60;
+    if (PB && pointNow && (so.turn || ed) && !ptTop) pointHand(sp, pairNow);
+    if (pts) pointsHands(sp, pairNow);
     if (ed && pe) pathHands(sp, pairNow);
+    if (PB && pointNow && ptTop) pointHand(sp, pairNow);
   }
   /** the point's own handle (WIRE, whose background turns the cube; a path edited, whose background adds places) @param {Space} sp @param {() => number[]} pairNow */
   function pointHand(sp, pairNow) {
@@ -458,7 +469,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   function marksHands(sp) {
     (o.marks || []).forEach((m, n) => { const s = sp.proj(m.at), mid = id + '.' + sp.key + '.k' + n;
       K.region(Math.round(s[0]) - 6, Math.round(s[1]) - 6, 13, 13, { id: mid, focus: id, float: true, cursor: 'finger', cmd: /** @type {CubePathEdit} */ (pe).cmds[0], tip: short((m.name || 'This place') + ': click to add it to the path, after the selected place', 'Click to add ' + (m.name || 'it') + ' to the path'),
-        up: (mx, my, d) => { if (!d || d.moved) return; st.pend = { p: m.at.slice(), t: K.now(), mg: 'cube:' + id + ':' + d.t0, at: sel + 1, view }; } }); });
+        up: (mx, my, d) => { if (!d || d.moved) return; const m2 = markNear(sp, mx, my) || m; st.pend = { p: m2.at.slice(), t: K.now(), mg: 'cube:' + id + ':' + d.t0, at: sel + 1, view }; } }); }); // (marks that overlap: the nearest the pointer, not the last drawn)
   }
   /** the mark nearest a place on the screen, within reach (14 px) @param {Space} sp @param {number} mx @param {number} my */
   function markNear(sp, mx, my) { let best = null, bd = 14; for (const m of o.marks || []) { const s = sp.proj(m.at), dd = Math.hypot(s[0] - mx, s[1] - my); if (dd < bd) { bd = dd; best = m; } } return best; }
@@ -466,27 +477,27 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   function pathHands(sp, pairNow) {
     const pl = places, P = /** @type {CubePathEdit} */ (pe), pts2 = screenOf(sp, /** @type {CubePath} */ (ed)), base = (/** @type {number} */ i) => P3(ed, pl[i]);
     // the legs: a handle in the middle of each pulls out a new place; a double-click eases the leg (or not). None where the places are fixed
-    if (!lat) for (let i = 1; i < pts2.length; ++i) { const lx = Math.round((pts2[i - 1][0] + pts2[i][0]) / 2), ly = Math.round((pts2[i - 1][1] + pts2[i][1]) / 2);
+    if (!lat && canAdd) for (let i = 1; i < pts2.length; ++i) { const lx = Math.round((pts2[i - 1][0] + pts2[i][0]) / 2), ly = Math.round((pts2[i - 1][1] + pts2[i][1]) / 2);
       if (Math.hypot(pts2[i][0] - pts2[i - 1][0], pts2[i][1] - pts2[i - 1][1]) < 16) continue;
       const lid = id + '.' + sp.key + '.l' + i, lh = K.isHover(lid) || K.isDrag(lid);
       G.fill(lx - 2, ly - 2, 5, 5, 'black'); G.frame(lx - 2, ly - 2, 5, 5, lh ? 'white' : pcol);
       taken.push([lx - 4, ly - 4, 9, 9]);
       K.region(lx - 4, ly - 4, 9, 9, { id: lid, focus: id, float: true, cursor: 'hand', cmd: P.cmds[0], cmds: P.cmds, tip: 'Leg ' + i + ': drag to pull out a place, double-click to ' + (pl[i].smooth ? 'straighten it' : 'ease it'),
         move: (mx, my) => { const d = K.drag; if (!d || !d.moved) return; const p = onAxis(snap(sp, sp.solve(mx, my, base(i), pairNow()), pairNow()));
-          if (!d.pulled) { d.pulled = true; P.add(i, p, merge()); select(i); } else P.move(i, p, merge()); },
+          if (!d.pulled) { d.pulled = true; if (P.add) P.add(i, p, merge()); select(i); } else P.move(i, p, merge()); },
         dbl: () => { if (P.smooth) P.smooth(i, !pl[i].smooth); } });
     }
     pts2.forEach(([px, py], i) => {
       const pid = id + '.' + sp.key + '.p' + i;
       taken.push([Math.round(px) - 5, Math.round(py) - 5, 11, 11]);
       K.region(Math.round(px) - 5, Math.round(py) - 5, 11, 11, { id: pid, focus: id, float: true, cursor: 'finger', cmd: P.cmds[1], cmds: P.cmds,
-        tip: lat ? 'Place ' + (i + 1) + '. Click to add it again after it, drag it to another place, double-click to take it off' : 'Place ' + (i + 1) + '. Drag to move it, double-click to take it off',
-        down: () => select(i),
+        tip: lat ? 'Place ' + (i + 1) + '. Click to add it again after the selected place, drag it to another place, double-click to take it off' : 'Place ' + (i + 1) + (canDel ? '. Drag to move it, double-click to take it off' : '. Drag to move it'),
+        down: () => { if (!lat) select(i); }, // (fixed places: a click adds the mark under it after the selected place, so it chooses nothing; a drag chooses it)
         move: (mx, my) => { const d = K.drag; if (!d || !d.moved) return;
-          if (lat) { const m = markNear(sp, mx, my), q = pl[i]; if (m && (m.at[0] !== q.x || m.at[1] !== q.y || m.at[2] !== q.z)) P.move(i, m.at.slice(), merge()); return; } // (fixed places: from mark to mark)
+          if (lat) { if (sel !== i) select(i); const m = markNear(sp, mx, my), q = pl[i]; if (m && (m.at[0] !== q.x || m.at[1] !== q.y || m.at[2] !== q.z)) P.move(i, m.at.slice(), merge()); return; } // (fixed places: from mark to mark)
           const pr = pairNow(); P.move(i, onAxis(snap(sp, sp.solve(mx, my, base(i), pr), pr)), merge()); },
-        up: lat ? (mx, my, d) => { if (!d || d.moved) return; const q = pl[i]; st.pend = { p: [q.x, q.y, q.z], t: K.now(), mg: 'cube:' + id + ':' + d.t0, at: i + 1, view }; } : undefined,
-        dbl: () => { st.pend = null; if (pl.length > 1) { P.del(i); select(Math.max(0, i - 1)); } } });
+        up: lat ? (mx, my, d) => { if (!d || d.moved) return; const q = pl[i]; st.pend = { p: [q.x, q.y, q.z], t: K.now(), mg: 'cube:' + id + ':' + d.t0, at: sel + 1, view }; } : undefined,
+        dbl: () => { st.pend = null; if (canDel && P.del && pl.length > 1) { P.del(i); select(Math.max(0, i - 1)); } } });
     });
     if (!sp.main || !pl.length || !P.point) return;
     // the loop and release flags: over their places, or parked in the space's top right corner; drag one onto a place,
@@ -511,7 +522,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   function wheelThird(sp, dd) { const a = [0, 1, 2].find(q => !sp.pair.includes(q)); if (a == null) return; nudge(a, dd > 0 ? 1 : -1, false); }
   /** @param {number} a @param {number} dir @param {boolean} fine */
   function nudge(a, dir, fine) {
-    const n = dims[a], step = fine || n <= 1 ? (fine ? 1 : 8) : wrap[a] ? 128 / n : 127 / (n - 1), placeOn = ed && sel >= 0 && pe && !lat && (axOf(ed) < 0 || axOf(ed) === a);
+    const n = dims[a], step = fine || n <= 1 ? (fine ? 1 : 8) : wrap[a] ? 128 / n : 127 / (n - 1), placeOn = own && sel >= 0 && pe && !lat && (axOf(ed) < 0 || axOf(ed) === a);
     const from = placeOn ? P3(ed, places[sel]) : pointNow || at, p = from.slice();
     p[a] = fine || n <= 1 ? p[a] + dir * step : lattice(Math.round(p[a] / step) + dir, n, wrap[a]); p[a] = wrap[a] ? ((p[a] % 128) + 128) % 128 : clamp(p[a], 0, 127); p[a] = Math.min(127, p[a]);
     if (placeOn && pe) pe.move(sel, p); else setPoint(p);
@@ -523,7 +534,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     if (lat && ed && (k === 'ArrowLeft' || k === 'ArrowRight')) { if (places.length) select(clamp(sel + (k === 'ArrowRight' ? 1 : -1), 0, places.length - 1)); return true; }
     if (k === 'ArrowLeft' || k === 'ArrowRight') { nudge(0, k === 'ArrowRight' ? 1 : -1, !!e.altKey); return true; }
     if (k === 'ArrowUp' || k === 'ArrowDown') { nudge(e.shiftKey ? 2 : 1, k === 'ArrowUp' ? 1 : -1, !!e.altKey); return true; }
-    if ((k === 'Delete' || k === 'Backspace') && ed && pe && sel >= 0 && places.length > 1) { pe.del(sel); select(Math.max(0, sel - 1)); return true; }
+    if ((k === 'Delete' || k === 'Backspace') && canDel && pe && pe.del && sel >= 0 && places.length > 1) { pe.del(sel); select(Math.max(0, sel - 1)); return true; }
     return false;
   }
   // what is under the pointer before a click: what is read there, and (editing) where the next place lands
@@ -712,24 +723,36 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
   function slices() {
     // in a row when the box is wide (with what is read at the point fourth, when it fits as large), else two by two
     const r = { x: x + 2, y: by + 2, w: w - 4, h: bh - 4 }, row = r.w / r.h >= 1.6, gap = 4, s3 = Math.min(r.h, (r.w - 2 * gap) / 3), s4 = Math.min(r.h, (r.w - 3 * gap) / 4), four = !row || !!o.read || s4 >= s3 * 0.8;
+    // a set one layer deep, its depth not set by hand: X-Z and Z-Y would be empty lines, so the X-Y pad alone, larger, and what is read beside it
+    if (flatSet && !(PB && PB[2])) { const two = !!o.read, wide = r.w >= r.h, sd = Math.floor(two ? Math.min(wide ? (r.w - gap) / 2 : r.w, wide ? r.h : (r.h - gap) / 2) : Math.min(r.w, r.h));
+      const c0 = { x: r.x + Math.floor((r.w - (two && wide ? 2 * sd + gap : sd)) / 2), y: r.y + Math.floor((r.h - (two && !wide ? 2 * sd + gap : sd)) / 2), w: sd, h: sd };
+      slicePad('xy', 0, 1, c0, sd, true);
+      if (two) readCell({ x: wide ? c0.x + sd + gap : c0.x, y: wide ? c0.y : c0.y + sd + gap, w: sd, h: sd }, sd);
+      return; }
     const nr = four ? 4 : 3, side = Math.floor(row ? (four ? s4 : s3) : Math.min((r.w - gap) / 2, (r.h - gap) / 2));
     const ox = r.x + Math.floor((r.w - (row ? nr * side + (nr - 1) * gap : 2 * side + gap)) / 2), oy = r.y + Math.floor((r.h - (row ? side : 2 * side + gap)) / 2);
     const cell = (/** @type {number} */ i) => row ? { x: ox + i * (side + gap), y: oy, w: side, h: side } : { x: ox + (i % 2) * (side + gap), y: oy + Math.floor(i / 2) * (side + gap), w: side, h: side };
     // X-Y, Z-Y beside it (their Y lines up), X-Z under the first (their X lines up); in a row: X-Y, X-Z, Z-Y
     const spec = row ? [['xy', 0, 1], ['xz', 0, 2], ['zy', 2, 1]] : [['xy', 0, 1], ['zy', 2, 1], ['xz', 0, 2]];
-    spec.forEach(([key, a, b], i) => {
-      const c = cell(i), sp = flat(String(key), c, /** @type {number} */ (a), /** @type {number} */ (b), i === 0);
-      G.fill(c.x, c.y, c.w, c.h, 'well2'); G.frame(c.x, c.y, c.w, c.h, K.isHover(id + '.' + key) ? 'white' : 'wellLine2');
-      G.clip(c.x, c.y, c.w, c.h); field(sp); G.unclip();
-      grid(sp);
-      G.clip(c.x, c.y, c.w, c.h); waves(sp); scene(sp); G.unclip();
-      hands(sp);
-      const nw = c.w - 4, aw = Math.min(nw, Math.ceil(G.tw(axes[/** @type {number} */ (a)], 'small')) + 2); // (the axes' names whole: one at the right of the foot, one at the top of the left)
-      if (side >= 44) { axisName(id + '.' + key + '.a', /** @type {number} */ (a), c.x + c.w - aw - 2, c.y + c.h - 7, nw, c); axisName(id + '.' + key + '.b', /** @type {number} */ (b), c.x + 2, c.y + 7, nw, c); }
-    });
-    if (four) { const c = cell(3), rd = readAt(st.seen || at); /* (what is under the pointer, else at the point) */ G.fill(c.x, c.y, c.w, c.h, 'black'); G.frame(c.x, c.y, c.w, c.h, 'wellLine2');
-      if (rd && rd.wave) { const fn = rd.wave; G.waveArt(q => fn((q + t * 0.6) % 1), c.x + 3, c.y + 3, c.w - 6, c.h - 6, rd.col || col, side >= 60 ? 2 : 1); }
-      else if (rd && rd.label) K.elide(id + '.read', c.x + 3, c.y + c.h / 2, c.w - 6, rd.label, 'white', side >= 60 ? 'ui' : 'small', 'center'); }
+    spec.forEach(([key, a, b], i) => slicePad(String(key), /** @type {number} */ (a), /** @type {number} */ (b), cell(i), side, i === 0));
+    if (four) readCell(cell(3), side);
+  }
+  /** a pad of SLICES: two axes, the third where the point is @param {string} key @param {number} a @param {number} b @param {Rect} c @param {number} side @param {boolean} main */
+  function slicePad(key, a, b, c, side, main) {
+    const sp = flat(key, c, a, b, main);
+    G.fill(c.x, c.y, c.w, c.h, 'well2'); G.frame(c.x, c.y, c.w, c.h, K.isHover(id + '.' + key) ? 'white' : 'wellLine2');
+    G.clip(c.x, c.y, c.w, c.h); field(sp); G.unclip();
+    grid(sp);
+    G.clip(c.x, c.y, c.w, c.h); waves(sp); scene(sp); G.unclip();
+    hands(sp);
+    const nw = c.w - 4, aw = Math.min(nw, Math.ceil(G.tw(axes[a], 'small')) + 2); // (the axes' names whole: one at the right of the foot, one at the top of the left)
+    if (side >= 44) { axisName(id + '.' + key + '.a', a, c.x + c.w - aw - 2, c.y + c.h - 7, nw, c); axisName(id + '.' + key + '.b', b, c.x + 2, c.y + 7, nw, c); }
+  }
+  /** SLICES' fourth: what is read under the pointer, else at the point @param {Rect} c @param {number} side */
+  function readCell(c, side) {
+    const rd = readAt(st.seen || at); G.fill(c.x, c.y, c.w, c.h, 'black'); G.frame(c.x, c.y, c.w, c.h, 'wellLine2');
+    if (rd && rd.wave) { const fn = rd.wave; G.waveArt(q => fn((q + t * 0.6) % 1), c.x + 3, c.y + 3, c.w - 6, c.h - 6, rd.col || col, side >= 60 ? 2 : 1); }
+    else if (rd && rd.label) K.elide(id + '.read', c.x + 3, c.y + c.h / 2, c.w - 6, rd.label, 'white', side >= 60 ? 'ui' : 'small', 'center');
   }
 
   // ======================================================================= FRAMES
@@ -744,6 +767,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
       const one1 = (/** @type {number[]} */ f, /** @type {number} */ q) => (q === f[0] ? 1 - f[2] : 0) + (q === f[1] && f[1] !== f[0] ? f[2] : 0) + (q === f[0] && f[1] === f[0] ? f[2] : 0);
       return PB || LV ? one1(fx, i) * one1(fy, j) * one1(fz, k) : 0; }; // (nothing to light without a point: a path's places are its own)
     const onPath = new Set(); for (const pa of paths) for (const q of pa.places || []) onPath.add([0, 1, 2].map(a => { const n = dims[a], v = [q.x, q.y, q.z][a]; if (n <= 1) return 0; const f = wrap[a] ? v / 128 * n : v / 127 * (n - 1); return wrap[a] ? ((Math.round(f) % n) + n) % n : clamp(Math.round(f), 0, n - 1); }).join(','));
+    const tags = /** @type {[Rect, string, number][]} */ ([]), drawTags = () => tags.forEach(([c, cid, wt]) => { const s = Math.round(wt * 100) + '%', sw = Math.ceil(G.tw(s, 'small')) + 4; G.fill(c.x + c.w - sw, c.y + c.h - 12, sw, 9, 'amber'); K.label(cid + '.wt', c.x + c.w - sw + 2, c.y + c.h - 8, sw, s, 'ink', 'small'); });
     const cellAt = (/** @type {number} */ bi, /** @type {number} */ i, /** @type {number} */ j) => ({ x: Math.round(r.x + bi * ((nx + ex) * cw + gap) + i * cw), y: Math.round(r.y + (ny + ey - 1 - j) * ch), w: Math.max(1, Math.round(cw) - 1), h: Math.max(1, Math.round(ch) - 1) });
     zs.forEach((k, bi) => {
       for (let j = 0; j < ny + ey; ++j) for (let i = 0; i < nx + ex; ++i) {
@@ -757,13 +781,13 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
         if (mk && !mk.drop && c.w >= 30 && c.h >= 22) K.elide(cid + '.mk', c.x + 2, c.y + c.h - 5, c.w - 4, mk.name, 'wellDim', 'small');
         G.alpha(1);
         if (wt > 0.01) { G.alpha(Math.max(0.3, wt)); G.frame(c.x - 1, c.y - 1, c.w + 2, c.h + 2, 'amber'); G.alpha(1); G.fill(c.x, c.y + c.h - 2, Math.max(1, Math.round(c.w * wt)), 2, 'amber');
-          if (c.w >= 34 && c.h >= 26) { const s = Math.round(wt * 100) + '%', sw = Math.ceil(G.tw(s, 'small')) + 4; G.fill(c.x + c.w - sw, c.y + c.h - 12, sw, 9, 'amber'); K.label(cid + '.wt', c.x + c.w - sw + 2, c.y + c.h - 8, sw, s, 'ink', 'small'); } } // (how much of the sound it is)
+          if (c.w >= 34 && c.h >= 26) tags.push([c, cid, wt]); } // (how much of the sound it is: a tag, drawn over the paths)
         if (ghost) continue; // (the wrapped axis: its first place again, after the last)
         const where = XYZ.map((n, a) => dims[a] > 1 ? axes[a] + ' ' + (a ? a === 1 ? lj : k : li) : '').filter(Boolean).join(' '), ctip = short((rd && rd.label ? rd.label + ' at ' : 'At ') + where, rd && rd.label ? String(rd.label) : 'A corner of the cube');
         if (!ed && !PB) { K.region(c.x, c.y, c.w, c.h, { id: cid, tip: ctip }); continue; } // (nothing moves by hand here: a picture)
-        K.region(c.x, c.y, c.w, c.h, { id: cid, focus: id, lay: o.lay, cursor: 'finger', cmd: ed && pe ? pe.cmds[0] : PB && PB[0] ? PB[0].cmd : 'cube.view', cmds: ed && pe ? [pe.cmds[0]] : (PB || []).filter(Boolean).map(b => b.cmd),
-          tip: short((ed ? 'Click to add a place here' : 'Click to go there') + ', ' + (rd && rd.label ? rd.label + ' at ' : '') + where, (ed ? 'Click to add ' : 'Click to go to ') + (rd && rd.label ? rd.label : 'this corner')),
-          down: (mx, my, e) => { if (e && e.button === 2) return; if (ed && pe) { const mk2 = lat ? (o.marks || []).find(m => idxOf(m.at).join() === [li, lj, k].join()) : null; if (lat && !mk2) return; pe.add(sel + 1, mk2 ? mk2.at.slice() : p, merge()); select(sel + 1); } else { pressPoint(); setPoint(p, merge()); } } });
+        K.region(c.x, c.y, c.w, c.h, { id: cid, focus: id, lay: o.lay, cursor: 'finger', cmd: canAdd && pe ? pe.cmds[0] : PB && PB[0] ? PB[0].cmd : 'cube.view', cmds: canAdd && pe ? [pe.cmds[0]] : (PB || []).filter(Boolean).map(b => b.cmd),
+          tip: short((canAdd ? 'Click to add a place here' : 'Click to go there') + ', ' + (rd && rd.label ? rd.label + ' at ' : '') + where, (canAdd ? 'Click to add ' : 'Click to go to ') + (rd && rd.label ? rd.label : 'this corner')),
+          down: (mx, my, e) => { if (e && e.button === 2) return; if (own && !canAdd) return; if (canAdd && pe && pe.add) { const mk2 = lat ? (o.marks || []).find(m => idxOf(m.at).join() === [li, lj, k].join()) : null; if (lat && !mk2) return; pe.add(sel + 1, mk2 ? mk2.at.slice() : p, merge()); select(sel + 1); } else { pressPoint(); setPoint(p, merge()); } } });
       }
       // the seam where a wrapped axis comes round: a line in the cube's colour
       if (ex) { const a0 = cellAt(bi, nx, ny - 1), a1 = cellAt(bi, nx, 0); G.fill(a0.x - 1, a0.y, 1, a1.y + a1.h - a0.y, col); }
@@ -771,7 +795,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
       if (named) { const c0 = cellAt(bi, 0, 0), wB = Math.round((nx + ex) * cw) - 2; K.elide(id + '.dn' + k, c0.x + 2, c0.y + c0.h + 7, wB, String((/** @type {string[]} */ (o.depthNames))[k] || axes[2] + ' ' + (k + 1)), 'wellText', 'small'); }
       if (one && bw === 1 && r.h >= 30) K.elide(id + '.depth', r.x + 2, r.y + r.h - 4, r.w - 4, axes[2] + ' ' + (k + 1) + ' OF ' + nz, 'wellDim', 'small');
     });
-    if (cw < 14 || ch < 14) return; // (too small to put a path on: the cells alone)
+    if (cw < 14 || ch < 14) { drawTags(); return; } // (too small to put a path on: the cells alone)
     // the cell a place is in (the nearest corner), and a cell's place under the pointer
     const idxOf = (/** @type {number[]} */ p) => [0, 1, 2].map(a => { const n = dims[a]; if (n <= 1) return 0; const f = wrap[a] ? p[a] / 128 * n : p[a] / 127 * (n - 1); return wrap[a] ? ((Math.round(f) % n) + n) % n : clamp(Math.round(f), 0, n - 1); });
     const placeOf = (/** @type {number} */ i, /** @type {number} */ j, /** @type {number} */ k) => [lattice(i, nx, wrap[0]), lattice(j, ny, wrap[1]), lattice(k, nz, wrap[2])];
@@ -794,9 +818,9 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
       const P = pe;
       pts.forEach((q, i) => { if (!q) return; const pid = id + '.fp' + i;
         K.region(q[0] - 5, q[1] - 5, 11, 11, { id: pid, focus: id, float: true, cursor: 'hand', cmd: P.cmds[1], cmds: P.cmds,
-          tip: 'Place ' + (i + 1) + (o.read && (o.read(pl[i].x, pl[i].y, pl[i].z) || {}).label ? ', ' + (/** @type {CubeRead} */ (o.read(pl[i].x, pl[i].y, pl[i].z))).label : '') + '. Drag it, or double-click to take it off',
+          tip: 'Place ' + (i + 1) + (o.read && (o.read(pl[i].x, pl[i].y, pl[i].z) || {}).label ? ', ' + (/** @type {CubeRead} */ (o.read(pl[i].x, pl[i].y, pl[i].z))).label : '') + (canDel ? '. Drag it, or double-click to take it off' : '. Drag it'),
           down: () => select(i), move: (mx, my) => { const d = K.drag; if (!d || !d.moved) return; const p = under(mx, my), now = pl[i]; if (p && idxOf(p).join() !== idxOf([now.x, now.y, now.z]).join()) P.move(i, p, merge()); },
-          dbl: () => { if (pl.length > 1) { P.del(i); select(Math.max(0, i - 1)); } } });
+          dbl: () => { if (canDel && P.del && pl.length > 1) { P.del(i); select(Math.max(0, i - 1)); } } });
       });
       // the moves from the selected place: an arrow to each place a move goes, a button where it lands
       const from = sel >= 0 ? pts[sel] : null;
@@ -807,6 +831,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
         const bid = id + '.mv' + q, hv = K.isHover(bid); G.fill(bx, by2, bw2, 11, hv ? 'white' : 'amber'); K.label(bid + '.t', bx + 3, by2 + 6, bw2 - 4, mv.label, 'ink', 'small');
         K.region(bx, by2, bw2, 11, { id: bid, float: true, cursor: 'finger', kind: 'button', cmd: mv.cmd, args: mv.args, tip: mv.tip || C().tipOf(mv.cmd, mv.args || {}) || mv.label, click: () => C().exec(mv.cmd, mv.args || {}) }); });
     });
+    drawTags();
     // a mark that moves (the key's home): a tag in its cell, dragged to another
     (o.marks || []).forEach((m, q) => { const dr = m.drop; if (!dr || lat) return; /* (places fixed: no mark moves) */ const ix = idxOf(m.at), bi = zs.indexOf(ix[2]); if (bi < 0) return;
       const c = cellAt(bi, ix[0], ix[1]), mid2 = id + '.mk' + q, tw = Math.ceil(G.tw(m.name, 'small')) + 6, dragging = K.isDrag(mid2) && K.drag && K.drag.moved;
@@ -835,7 +860,12 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     G.fill(r.x, r.y, r.w, top, 'black');
     // what it reads along the way: a wave a column (a ridge in time), or a name a block
     const nC = clamp(Math.floor(r.w / 26), 2, 24), cwid = r.w / nC;
-    for (let c = 0; c < nC; ++c) { const ms = (c + 0.5) / nC * total, rd = readAt(posAt(ms)), cx0 = Math.round(r.x + c * cwid);
+    // (places fixed on named marks, a song's scenes: a block each from its place to the next, named by its mark, whole or not at all)
+    const markOf = (/** @type {CubePlace} */ q) => (o.marks || []).find(m => Math.abs(m.at[0] - q.x) < 1 && Math.abs(m.at[1] - q.y) < 1 && Math.abs(m.at[2] - q.z) < 1);
+    if (lat && src && pl.length > 1) pl.forEach((q, i) => { const m = markOf(q), x0 = Math.round(tx(cum[i])), x1 = Math.round(i < pl.length - 1 ? tx(cum[i + 1]) : r.x + r.w - 1);
+      G.alpha(i % 2 ? 0.22 : 0.35); G.fill(x0 + 1, r.y + 2, Math.max(1, x1 - x0 - 2), top - 4, col); G.alpha(1);
+      const nm = m && m.name ? m.name : ''; if (nm && G.tw(nm, 'small') + 4 <= x1 - x0 - 2) K.label(id + '.rb' + i, x0 + 3, r.y + top / 2, x1 - x0 - 4, nm, 'white', 'small'); });
+    else for (let c = 0; c < nC; ++c) { const ms = (c + 0.5) / nC * total, rd = readAt(posAt(ms)), cx0 = Math.round(r.x + c * cwid);
       if (c) G.fill(cx0, r.y + 2, 1, top - 4, 'wellLine'); // (a column a moment: each its own cycle)
       if (rd && rd.wave) G.waveArt(rd.wave, cx0 + 2, r.y + 3, Math.round(cwid) - 4, top - 6, rd.col || col);
       else if (rd && rd.label) { G.alpha(0.35); G.fill(cx0 + 1, r.y + 2, Math.round(cwid) - 2, top - 4, rd.col || col); G.alpha(1); if (cwid >= 20) K.elide(id + '.rb' + c, cx0 + 2, r.y + top / 2, Math.round(cwid) - 4, rd.label, 'white', 'small', 'center'); } }
@@ -859,6 +889,11 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
         K.region(px - 4, ly0 + lane - 9, 9, 9, { id: oid, focus: id, float: true, cursor: 'ew', cmd: P.cmds[1], tip: 'Place ' + (i + 1) + '. Drag it along to play it earlier or later',
           down: () => select(i), up: (mx, my, d) => { if (!d || !d.moved) return; const xs = pl.map((_, k2) => tx(cum[k2])); let to = xs.filter((q2, k2) => k2 !== i && q2 < mx).length; to = clamp(to, 0, pl.length - 1);
             if (to !== i) { ord(i, to, 'cube:' + id + ':' + d.t0); select(to); } } });
+        if (!pe.time || !i) return;
+        const gid = id + '.rt' + i, PT = pe.time, gh = K.isHover(gid) || K.isDrag(gid);
+        G.fill(px - 1, r.y + 3, 3, 9, gh ? 'white' : pcol);
+        K.region(px - 4, r.y + 1, 9, 13, { id: gid, focus: id, float: true, cursor: 'ew', cmd: P.cmds[1], tip: 'Place ' + (i + 1) + ', ' + Math.round(msOf(q)) + ' ms after the one before. Drag to change when',
+          down: () => select(i), move: (mx) => { const ms = clamp((mx - r.x - 4) / (r.w - 9) * total, cum[i - 1], cum[i - 1] + 600000); PT(i, ms - cum[i - 1], merge()); } });
         return; }
       if (!pe.time || !i) return;
       const hid = id + '.rt' + i, P = pe, PT = pe.time;

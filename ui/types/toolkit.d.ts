@@ -858,9 +858,14 @@ interface CubePoint { id: string; name?: string; col?: Colour; point: any[]; liv
 /** how a path is changed: each through its command (the region names it), a drag's many one undo step (merge) */
 interface CubePathEdit {
   cmds: string[];
-  add(at: number, p: number[], merge?: string): void;
+  /** a place put in at index at (none, or fixed: none is ever added) */
+  add?(at: number, p: number[], merge?: string): void;
   move(i: number, p: number[], merge?: string): void;
-  del(i: number): void;
+  /** place i taken off (none, or fixed: none is ever taken off) */
+  del?(i: number): void;
+  /** as many places as there are, always (an envelope's stages): no place added or taken off, no leg handles; a click on
+   * empty space edits nothing */
+  fixed?: boolean;
   /** the loop and release points (none: no flags drawn) */
   point?(key: 'loop' | 'rel', i: number, merge?: string): void;
   /** a place's time (none: the ribbon's times are not dragged) */
@@ -921,6 +926,9 @@ interface CubeDesc {
    * drag of the point: the gesture), the command given places: [{x, y, z, time | t}] */
   wander?: { cmd: string, args?: CommandArgs } | null;
   record?: { cmd: string, args?: CommandArgs } | null;
+  /** REC on the strip for a cube with no point to drag (the song's FORM, taken as it is played): the page's own take,
+   * on while it records */
+  take?: { cmd: string, args?: CommandArgs, on: boolean, tip?: string } | null;
   /** a press held still on the point plays it: the command, run with on: true, then on: false when let go */
   audition?: { cmd: string, args?: CommandArgs } | null;
   /** false: no strip of its own (the page draws one, K.cubeBar, for all its views of the cube) */
