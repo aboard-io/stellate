@@ -173,3 +173,35 @@ A panel of ordinary controls is a list of commands, not layout code. `K.form` la
 folded panels are **faces**: SPL scripts in `ui/spl/faces` that name the commands, their rows and their shapes
 (`use "faces"`). A face is in the library like everything else, so a person can open it and change what their
 machine shows. New controls go in a face before they go in JavaScript.
+
+## 13. Cubes and paths
+
+A cube is a place to be; a path is what you do there. The cubes are the style, the paths are the piece.
+
+**When a cube.** Three values that are one place are a cube; two are an X-Y point; one is a bar. The test, all
+three or it stays bars: a small move makes a small change; each axis has a name from the field's own words
+(DENSITY, not PARAM 2); the corners can be shown. A group of bars that passes folds behind its cube: the cube is
+the face, the bars are under MORE.
+
+**Never a cube without a path.** Anything that changes over time is a path and is drawn as one: an envelope, a
+morph, automation, a chord progression, a scene order, a tune. A path is a named, coloured thing in the song's
+PATHS library; it belongs to no one cube and is laid on a cube by dragging it there. It is drawn (click places),
+played (hold and move: the gesture is recorded and loops) or made (WANDER, a recipe, another path mirrored).
+
+**Sizes.** Under 40 px a glyph. To 110 px SLICES. Above, WIRE. Given the page, four views at once. One view
+strip and one set of path tools a page, not one a cube.
+
+**Hands.** A drag on the point moves it (one undo a drag). A drag on empty space turns a WIRE cube and edits
+nothing; a double-click squares it on. A click on empty space with a path selected adds a place. Hover shows
+what is there; hold plays it. Arrow keys move the point.
+
+**Colour.** A cube takes its owner's colour (rule 4). Its paths are that colour lighter, the selected path full.
+The live point, where the engine is now, is white. No other colour on a cube.
+
+**One main cube a page.** Other cubes on the page are small and open onto it.
+
+**LO-RES** is a cube, a point and a path: SLICES under the finger, the third axis on a strip, a held gesture
+recorded as a path. Lists and fields remain only for what is not a place: a name, a file, a lyric.
+
+**Where no cube.** A page whose values fail the test says so in docs/SIMPLIFY.md and stays bars. A forced cube is
+worse than a slider.
